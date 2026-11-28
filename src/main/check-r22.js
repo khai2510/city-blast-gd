@@ -104,8 +104,18 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     for (const q of AB ? ['', '&r22=0'] : ['']) {
       const p = await open(q, seed({ level: 2, coins: 600 }));
       await playIn(p); await openDone(p); await p.waitForTimeout(1500);
-      const m = (await members(p)).sort((a, b) => a.sy - b.sy).slice(-1)[0];
-      await p.touchscreen.tap(m.sx, m.sy); await p.waitForTimeout(600); await tap(p, '#blast');
+      // RC1 (28/11): the opening pan of the inner camera outlives the frame ease (~3 s at the harness' 5-8 fps, also on ?introfirst=0),
+      // so a member read at a fixed clock could be tapped after it slid ~30 px: the thin post was missed, no TNT went down, BLAST did
+      // nothing and C1 measured the untouched opening (refit null, fillW 0.857). Tap the member once its screen point is at rest, check
+      // the charge went down (retry with a fresh read), and wait for the blast to leave 'plan' before waiting for 'plan' again.
+      const pick = async () => { let m = null, prev = null; for (let j = 0; j < 120; j++) {
+        m = (await members(p)).sort((a, b) => a.sy - b.sy).slice(-1)[0];
+        if (prev && m && prev.i === m.i && Math.abs(prev.sx - m.sx) < 1 && Math.abs(prev.sy - m.sy) < 1) return m;
+        prev = m; await p.waitForTimeout(400); } return m; };
+      const placed = () => p.evaluate(() => window.__blast.state().placed || 0);
+      for (let k = 0; k < 3; k++) { const n0 = await placed(), m = await pick(); await p.touchscreen.tap(m.sx, m.sy); await p.waitForTimeout(600); if ((await placed()) > n0) break; }
+      await tap(p, '#blast');
+      await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase !== 'plan'; }, null, { timeout: 60000, polling: 100 }).catch(() => {});
       await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || (s.phase === 'plan'); }, null, { timeout: 600000, polling: 300 });
       await p.waitForTimeout(400);
       const s = await st(p); await p.waitForTimeout(1000); await settled(p);
