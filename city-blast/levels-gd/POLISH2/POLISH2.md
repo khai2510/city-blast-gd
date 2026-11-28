@@ -84,7 +84,19 @@ All under the guides (≤ 2,000 decor pieces, ≤ 105k triangles, ~35 calls). Mo
 
 ## 6. Checks on the final build
 
-@CHECKS@
+Build = `polish2` merged with `origin/main` 08661f5 (L1TWIN + INTROFIRST), 39 steps, sources `0b81af185047`.
+
+| Check | Result |
+|---|---|
+| `games/blast/tools/loadcheck.js` | ok, 0 errors |
+| `src/g7hard/check-order.js` | PASS |
+| `src/main/check-pad.js`, slots 1–56 | **0 buildings outside on non-H levels**; H only: slot 14 (W, 4 members) and slot 39 (133 members) → SYNC |
+| `src/main/check-sflay.js` | 16 PASS, 0 FAIL |
+| `src/main/check-r22.js` (by section, with timeouts) | boost 7 · open 8 · retry 2 · card 1 · pill 2 · map 1 · refit C1b = **22 PASS**; **refit C1 FAIL** (slot 3 Market Hall, a level this pass does not touch): it fails the same way on plain `origin/main` 08661f5 (two runs: `fillW` 0.857 / 0.856 against the 0.90 bar) and passed 2 / 0 on the POLISH2 build before that merge (`fillW` 0.916) → not from this pass; reported to the Lead |
+| physprof on the merged build | 7 11 12 52 53 55: the same six hashes as §3 |
+| mid-collapse shot (`tools/midshot.js`, slots 7 11) | no page error; the dress rides its members |
+
+Not run in this pass: the gate / foot / time / search bots (no member, TNT count, yaw or rule changed; §3), a phone fps run (decor adds 4–5 draw calls and 4–9k triangles a level).
 
 ## 7. Files
 
