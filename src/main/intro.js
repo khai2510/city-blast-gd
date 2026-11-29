@@ -37,6 +37,7 @@ var INTRO_SCHED = [
 ];
 // charge kinds: TNT only on L1-36 (levels6 tntOnly: every Cutter / Cluster in the level data is turned into TNT)
 var INTRO_FREE = 2;
+var FX1129 = QS.get("fx1129") !== "0";   // FIX-1129 (tester round 29/11, group A): ?fx1129=0 = the 28/11 behaviour (A/B)
 var IN = { on:!manual && QS.get("intro") !== "0" && !B2.all && !BST_ALL, card:null, forced:null, q:[], log:[], raf:0 };
 function boosterLv(k){ for(var i=0;i<INTRO_SCHED.length;i++) if(INTRO_SCHED[i].kind === "booster" && INTRO_SCHED[i].k === k) return INTRO_SCHED[i].lv; return null; }
 // save: save.intro = { id: { c:1 card done, f:1 forced tap done } } (the base loader drops unknown fields: read it here)
@@ -336,6 +337,29 @@ function inTarget(e, keep){
   // passes (the first that finds one wins): 0 the plan's own members (e.place), 1 a pier / column of the family on a ground storey,
   // 2 any pier / column of the family, 3 any member of the family (walls / panels / panes last: the card says "pier" / "column")
   var WALLK = { bkw:1, cpan:1, wwall:1, mglass:1 };
+  // FIX-1129 (tester round 29/11 UX-120 / GD-120; ?fx1129=0 = as before): a "keep" / "barrel" spotlight rings a point the player SEES
+  // on such a member. Before, it took the member's centre nearest the screen centre and never checked it was visible: on L7 that was
+  // the roof of a blue building behind the arch, and the ring sat on the arch's pier (the thing to blast). Now a few points on each
+  // member's box (top, upper sides, centre) are tried nearest-first, and one counts only when the game's own pick() at that pixel
+  // returns a member of the same kind. None visible -> no target (the existing skip after 4 s). Same ring, hand, time and text.
+  if(FX1129 && !fam && (e.pick === "keep" || e.pick === "barrel")){
+    var want = function(B){ return !B.dead && !B.anchor && (e.pick === "keep" ? !!B.keep : !!(B.def && B.def.volatile)); }, cand = [], _o = new THREE.Vector3(), FY = [0.85, 0.45, 0], FXZ = [[0, 0], [-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]];
+    blocks.forEach(function(B){ if(!want(B) || !B.P || !B.half) return;
+      FY.forEach(function(fy){ FXZ.forEach(function(q){ _o.set(q[0]*B.half[0], fy*B.half[1], q[1]*B.half[2]); if(B.Q) _o.applyQuaternion(B.Q); _o.add(B.P);
+        var s = toScreen(_o); if(!s.on || s.x < 56 || s.x > innerWidth - 56 || s.y < y0 || s.y > y1) return;
+        cand.push({ x:s.x, y:s.y, d:Math.hypot(s.x - cx, (s.y - cy)*1.3), p:_o.clone() }); }); }); });
+    cand.sort(function(a, b){ return a.d - b.d; });
+    var cell = {}; cand = cand.filter(function(c){ var k = Math.round(c.x/8) + "," + Math.round(c.y/8); if(cell[k]) return false; cell[k] = 1; return true; });   // one try per 8 px cell
+    for(var ci=0; ci<cand.length && ci<400; ci++){ var cc = cand[ci], hh = null; try{ hh = pick(cc.x, cc.y); }catch(x){}
+      if(hh && hh.block && want(hh.block)){ IN.vis = (IN.vis || 0) + 1;
+        // centre the ring on what shows of that building: the mean of the seen cells within 70 px (still a pixel on such a member)
+        var sx = 0, sy = 0, sn = 0;
+        cand.forEach(function(c){ if(Math.hypot(c.x - cc.x, c.y - cc.y) > 70) return; var q = null; try{ q = pick(c.x, c.y); }catch(x){} if(q && q.block && want(q.block)){ sx += c.x; sy += c.y; sn++; } });
+        if(sn > 1){ var mx = sx/sn, my = sy/sn, hm = null; try{ hm = pick(mx, my); }catch(x){}
+          if(hm && hm.block && want(hm.block)) return { x:mx, y:my, r:46, p:hm.point.clone(), i:blocks.indexOf(hm.block) }; }
+        return { x:cc.x, y:cc.y, r:46, p:hh.point.clone(), i:blocks.indexOf(hh.block) }; } }
+    IN.visMiss = (IN.visMiss || 0) + 1; return null;
+  }
   for(var pass=solSet ? 0 : (fam && vis ? 1 : 3); pass<4 && !best; pass++)
   for(var i=0;i<blocks.length;i++){ var B = blocks[i]; if(B.dead) continue;
     var ok = fam ? (!B.keep && !B.prop && !B.anchor && mfxClassOf(B.key) === fam)
@@ -591,8 +615,9 @@ window.__blast.intro = {
   sched:function(){ return JSON.parse(JSON.stringify(INTRO_SCHED)); },
   on:function(){ return IN.on; },
   state:function(){ var h = IN.t; return { on:IN.on, card:IN.card ? IN.card.id : null, forced:IN.forced ? IN.forced.id : null, hole:IN.forced && h ? { x:h.x, y:h.y, r:h.r } : null,
-    queue:IN.q.map(function(e){ return e.id; }), nudge:IN.nudge || 0, blastN:IN.blastN || 0, swipe:IN.sw ? IN.sw.id : null, moment:IN.mo ? IN.mo.id : null, blocked:IN.blocked || 0, log:IN.log.slice(-30), seen:JSON.parse(JSON.stringify(save.intro || {})), l1:document.body.classList.contains("inL1") }; },
+    queue:IN.q.map(function(e){ return e.id; }), nudge:IN.nudge || 0, blastN:IN.blastN || 0, swipe:IN.sw ? IN.sw.id : null, moment:IN.mo ? IN.mo.id : null, blocked:IN.blocked || 0, log:IN.log.slice(-30), seen:JSON.parse(JSON.stringify(save.intro || {})), l1:document.body.classList.contains("inL1"), vis:IN.vis || 0, visMiss:IN.visMiss || 0, fx1129:FX1129 }; },
   lockLv:function(k){ return boosterLv(k); },
+  target:function(id){ var e = INTRO_SCHED.filter(function(x){ return x.id === id; })[0]; if(!e) return null; var t = inTarget(e); return t ? { x:Math.round(t.x), y:Math.round(t.y), r:t.r, i:t.i != null ? t.i : null } : null; },   // FIX-1129 test hook: where that spotlight would ring now (read only)
   busy:function(){ return IN.on && (IN.q.length > 0 || !!IN.card || !!IN.forced); },   // FIX-1124: a card / spotlight is up or still to come on this level (tap2.js holds the L1 / L2 hand)
   setPass:function(f){ IN.pass = typeof f === "function" ? f : null; }   // main/polish.js R20
 };
