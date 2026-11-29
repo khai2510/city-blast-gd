@@ -1339,7 +1339,7 @@ P.fx27force = function(){ FX.force = 2; return true; };
 (function(){
 if(QS.get("fx29") === "0") return;
 document.documentElement.classList.add("fx29");
-var FX = { net:0, all:0, allN:0, plus:0, clamp:0, nudge:0, skip:0, log:[] };
+var FX = { net:0, all:0, allN:0, plus:0, clamp:0, nudge:0, skip:0, log:[] }, FX1129 = QS.get("fx1129") !== "0";   // FIX-1129 W1 extension (below)
 function lgx(s){ FX.log.push(s); if(FX.log.length > 40) FX.log.shift(); lg(s); }
 var st29 = document.createElement("style"); st29.id = "fx29Css";
 st29.textContent = [
@@ -1436,6 +1436,11 @@ if(plusEl && stampEl && plusEl.animate){ var pa29 = plusEl.animate, ELA = Elemen
       var sb = stampEl.offsetTop + stampEl.offsetHeight, ph = plusEl.offsetHeight || 40;
       var L0 = parseFloat(plusEl.style.left) || 0, T0 = parseFloat(plusEl.style.top) || 0;
       var cy = sb + 14 + 16 + ph/2, dx = innerWidth/2 - L0, dy = cy - T0;   // + 16: the stamp's -5 deg tilt and its 1.06 fade-out scale
+      // FIX-1129 (tester round 29/11, user: "+20" still touches "CLEARED!" on L11; ?fx1129=0 = as 28/11): the gap is taken from the stamp's
+      // DRAWN words, not its layout box: the word box (tilted, at rest: the stamp's own animation read at 400 ms = scale 1, then put back
+      // in the same task) + 5 px shadow + 3 px outline + 16 px clear. Font metrics differ per device (the box above assumed them).
+      if(FX1129){ try{ var sa0 = sa[0], ct0 = sa0.currentTime; sa0.currentTime = 400; var rg = document.createRange(); rg.selectNodeContents(stampEl); var ib = rg.getBoundingClientRect(); sa0.currentTime = ct0;
+        if(ib.height > 0){ var cy2 = Math.ceil(ib.bottom) + 5 + 3 + 16 + ph/2; FX.ink = { bottom:Math.round(ib.bottom), cy0:Math.round(cy), cy:Math.round(Math.max(cy, cy2)) }; if(cy2 > cy){ cy = cy2; dy = cy - T0; } } }catch(e){} }
       a.cancel(); FX.plus++;
       // appear 0.4 s on, under the stamp; hold there until the stamp has faded (its 1.5 s run), then fly to the pill as before (400 ms)
       var hold = Math.max(1000, left + 60), D = hold + 400, s = function(x, y, c){ return "translate(" + x + "px," + y + "px) " + c; };
@@ -1450,7 +1455,7 @@ if(plusEl && stampEl && plusEl.animate){ var pa29 = plusEl.animate, ELA = Elemen
       return ELA.call(plusEl, kf, { duration:D, fill:"both" });
     }catch(e){ return a; } }; }
 window.__blast.fx29 = function(){ var r = $("bRet"), tip = $("bAimTip"), tb = tip && !tip.classList.contains("hidden") && tip.offsetWidth ? tip.getBoundingClientRect() : null;
-  return { net:FX.net, all:FX.all, allN:FX.allN, allOn:allOn, plus:FX.plus, plusAt:FX.plusAt || null, clamp:FX.clamp, nudge:FX.nudge, skip:FX.skip,
+  return { net:FX.net, all:FX.all, allN:FX.allN, allOn:allOn, plus:FX.plus, plusAt:FX.plusAt || null, ink:FX.ink || null, fx1129:FX1129, clamp:FX.clamp, nudge:FX.nudge, skip:FX.skip,
     ret:r ? { shown:!r.classList.contains("hidden"), bad:r.classList.contains("bad") } : null, tip:tb ? { text:tip.innerText, x:Math.round(tb.left), r:Math.round(tb.right) } : null, log:FX.log.slice() }; };
 })();
 
