@@ -89,6 +89,9 @@ var css = document.createElement("style"); css.id = "introCss"; css.textContent 
   "#inCard .inS::after,#inCard.mat .inT::after{content:'';position:absolute;inset:0;z-index:-1;background:" + IN_RIB + " center/100% 100% no-repeat}",
   "#inCard.mat .inT{font-size:40px}",
   "#inCard.mat .inT.long{font-size:31px}",
+  // FIX-1129 (UX-125): the ribbon keeps >= 16 px to the screen edge (it ran 0-376 px on a 375 px screen): its overhang past the card
+  // shrinks from 27 px to what the width leaves (375: 10.5 px, 393: 19.5 px, >= 411: 27 px as before); the title is fitted in JS (inRibFit)
+  FX1129 ? "#inCard .inS,#inCard.mat .inT{margin-left:calc(-1*max(0px,min(27px,(100vw - min(330px,100vw - 32px))/2 - 12px)));margin-right:calc(-1*max(0px,min(27px,(100vw - min(330px,100vw - 32px))/2 - 12px)))}" : "",
   // the art: soft spotlight well, the 3D render drops in and bounces, then floats
   "#inCard .inIc{order:1;position:relative;width:250px;height:250px;margin:-10px 0 -8px;display:grid;place-items:center}",
   "#inCard .inIc::before{content:'';position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff 18%,rgba(255,220,120,.75) 42%,rgba(255,220,120,0) 70%)}",
@@ -259,16 +262,24 @@ function inCard(e){
   var B = e.kind === "booster" ? BOOST[e.k] : null;
   $("inT").textContent = B ? B.name : "New: " + e.name;
   $("inS").textContent = B ? "Unlocked!" : ""; $("inS").style.display = B ? "" : "none";
+  if(B && FX1129){ $("inS").textContent = B.name; $("inT").textContent = "Unlocked!"; }   // FIX-1129 (UX-125): the name in the ribbon (as "New: Brick"), "Unlocked!" under the art: the same two words, swapped
   $("inT").dataset.t = $("inT").textContent; $("inS").dataset.t = $("inS").textContent;   // the gold title layer (::before) repeats the text
   $("inT").classList.toggle("long", !B && $("inT").textContent.length > 15);
   $("inIco").innerHTML = icOf(e); $("inIco").className = "inDisc" + (IN_ART[artKey(e)] || IN_ART[e.id] ? "" : " noArt");
   $("inL").textContent = B ? B.line : e.line;
   $("inBtn").textContent = B ? "Claim \u00D7" + INTRO_FREE : "Got It";   // a gift, not a price (Owner: Free = 2 uses)
   clearTimeout(IN.outT); card.classList.remove("out", "fly"); card.classList.remove("hidden"); IN.log.push("card:" + e.id);
+  inRibFit(B ? $("inS") : $("inT"));   // FIX-1129 (UX-125), once the card has a layout
   inArtXY();
   if(B) bstSync();   // its tray chip opens behind the card (no locked chip under an Unlocked card)
   try{ snd("unlock"); if(window.SFX && SFX.haptic) SFX.haptic("upgrade", 1); }catch(x){}
 }
+// FIX-1129 (UX-125): the ribbon title fits inside the blue band (84 % of the ribbon, 12 px in from each end): 2 px steps down to 24 px
+function inRibFit(el){ if(!el) return; el.style.fontSize = ""; if(!FX1129 || el.style.display === "none") return;
+  try{ if(!el.clientWidth) return; var cs = getComputedStyle(el), av = el.clientWidth*0.842 - 24, fs = parseFloat(cs.fontSize), cx = (inRibFit.c || (inRibFit.c = document.createElement("canvas"))).getContext("2d");
+    var w = function(){ cx.font = cs.fontWeight + " " + fs + "px " + cs.fontFamily; return cx.measureText(el.textContent).width + 10; };   // + the 10 px ink outline (5 px a side)
+    while(fs > 24 && w() > av){ fs -= 2; } if(fs !== parseFloat(cs.fontSize)) el.style.fontSize = fs + "px";   // layout widths: the ribbon's pop (scale) does not count
+    IN.ribFit = { t:el.textContent, fs:fs, w:Math.round(w()), av:Math.round(av) }; }catch(x){} }
 // rays / glow centre = the art centre (layout offsets: the pop transform does not move them)
 function inArtXY(){ var bx = card.querySelector(".inBox"), ic = card.querySelector(".inIc"); if(!bx || !ic) return;
   card.style.setProperty("--ax", Math.round(bx.offsetLeft + ic.offsetLeft + ic.offsetWidth/2) + "px"); card.style.setProperty("--ay", Math.round(bx.offsetTop + ic.offsetTop + ic.offsetHeight/2) + "px"); }
@@ -615,7 +626,7 @@ window.__blast.intro = {
   sched:function(){ return JSON.parse(JSON.stringify(INTRO_SCHED)); },
   on:function(){ return IN.on; },
   state:function(){ var h = IN.t; return { on:IN.on, card:IN.card ? IN.card.id : null, forced:IN.forced ? IN.forced.id : null, hole:IN.forced && h ? { x:h.x, y:h.y, r:h.r } : null,
-    queue:IN.q.map(function(e){ return e.id; }), nudge:IN.nudge || 0, blastN:IN.blastN || 0, swipe:IN.sw ? IN.sw.id : null, moment:IN.mo ? IN.mo.id : null, blocked:IN.blocked || 0, log:IN.log.slice(-30), seen:JSON.parse(JSON.stringify(save.intro || {})), l1:document.body.classList.contains("inL1"), vis:IN.vis || 0, visMiss:IN.visMiss || 0, fx1129:FX1129 }; },
+    queue:IN.q.map(function(e){ return e.id; }), nudge:IN.nudge || 0, blastN:IN.blastN || 0, swipe:IN.sw ? IN.sw.id : null, moment:IN.mo ? IN.mo.id : null, blocked:IN.blocked || 0, log:IN.log.slice(-30), seen:JSON.parse(JSON.stringify(save.intro || {})), l1:document.body.classList.contains("inL1"), ribFit:IN.ribFit || null, vis:IN.vis || 0, visMiss:IN.visMiss || 0, fx1129:FX1129 }; },
   lockLv:function(k){ return boosterLv(k); },
   target:function(id){ var e = INTRO_SCHED.filter(function(x){ return x.id === id; })[0]; if(!e) return null; var t = inTarget(e); return t ? { x:Math.round(t.x), y:Math.round(t.y), r:t.r, i:t.i != null ? t.i : null } : null; },   // FIX-1129 test hook: where that spotlight would ring now (read only)
   busy:function(){ return IN.on && (IN.q.length > 0 || !!IN.card || !!IN.forced); },   // FIX-1124: a card / spotlight is up or still to come on this level (tap2.js holds the L1 / L2 hand)
