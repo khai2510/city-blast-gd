@@ -29,7 +29,7 @@
       stack:!OFF && Qt.get("nostack") !== "1", stacks:0, street:!OFF && Qt.get("street") !== "1", lot:!OFF && Qt.get("lot") !== "1", coin:!OFF && Qt.get("coin") !== "0", soon:!OFF && Qt.get("soon") !== "1" };
     var DBL_MS = 300, DBL_PX = 24, NEAR_PX = 24;
     var dblMs = function(){ return DBL_MS; };   // main/polish.js X9 (UX-9): L1 outside the lesson = 400 ms, via api.setDblMs
-    var t2Pick = function(){ return null; }, t2NoBlast = function(){ return false; }, syncNB = function(){}, tutL1 = function(){ return false; }, tutDone = function(){ return true; }, tutStep = function(){}, tutPop = function(){}, tutRef = function(){ return false; };
+    var tutB = function(){ return false; }, t2Pick = function(){ return null; }, t2NoBlast = function(){ return false; }, syncNB = function(){}, tutL1 = function(){ return false; }, tutDone = function(){ return true; }, tutStep = function(){}, tutPop = function(){}, tutRef = function(){ return false; };
     var TUT_DBL = { ms:600, px:40 };   // L1 teach only: a beginner's slower / looser double tap still counts (TUTORIAL-STATUS.md)
     var api = window.__blast.tap2 = {
       on:function(){ return T2.on; },
@@ -244,6 +244,7 @@
       stepHand = function(){
         MAG.pt = null; MAG.b = null;
         if(tutRef()) return;
+        if(tutB()) return;   // FIX-1129 UX-124: L1 mill B, a player who waits
         if(manual || screen !== "game" || levelIdx > 1 || tutDone(levelIdx) || wave > 1 ){ setMode(""); tutStep(null); return levelIdx > 1 || !tutDone(levelIdx) ? sh0.apply(this, arguments) : hand(null); }
         if(inCardEl && !inCardEl.classList.contains("hidden")){ setMode(""); hand(null); tutStep(null); return; }   // under an intro card: no hand
         // FIX-1124 (UX-88 / U-1, tester round 24/11): the L1 "Double-tap!" dim / ring / hand / label and the L2 hand wait for the opening camera
@@ -317,7 +318,7 @@
       var TUT = { pt:null, r:40, n:0, on:false, blocked:0, popped:-1, sawPlan:false, nearT:0 };
       tutStep = function(pt, n){
         var on = !!pt && tutL1();
-        if(levelIdx === 0 && TUT.sawPlan && phase !== "plan" && phase !== "count" && !tutDone(0) && screen === "game" && !manual) tutMark(0);   // the first blast ends the lesson
+        if(levelIdx === 0 && TUT.sawPlan && phase !== "plan" && phase !== "count" && !tutDone(0) && screen === "game" && !manual) { tutMark(0); TUT.markLv = lvStart; }   // the first blast ends the lesson
         if(levelIdx === 0 && phase === "plan") TUT.sawPlan = true;
         if(on !== TUT.on){ TUT.on = on; tDim.classList.toggle("hidden", !on); tLbl.classList.toggle("hidden", !on); if(on) T2.log.push("tut:l1");
           try{ var F10 = window.__blast.frame; if(F10 && F10.holdSway) F10.holdSway(on); }catch(e){} }   // FIX-1124: the camera's idle sway is held while the L1 prompt is up (the ring stays put)
@@ -356,6 +357,31 @@
         var lw = tLbl.offsetWidth || 150; tLbl.style.transform = "translate3d(" + Math.round(Math.max(12, Math.min(innerWidth - lw - 12, sp.x - lw/2))) + "px," + Math.round(sp.y < 190 ? sp.y + 100 : sp.y - 102) + "px,0)";
         return true;
       };
+      // FIX-1129 (tester round 29/11 UX-124 / GD-118; ?fx1129=0 = off): L1 Twin Mills, after the lesson dropped mill A in THIS visit, mill B
+      // is the player's own (no hand, no dim, no words). A player who waits 5 s in planning with no tap gets the K3 refresher's own nudge:
+      // the hand double-taps a visible leg of the standing mill (no label), or, once a TNT is down on it, that TNT + the existing label
+      // (polish X9: "Double-tap the TNT!"). No dim, nothing blocked, gone at the next tap; again after 5 s more; ends with the blast.
+      var FX1129 = Qt.get("fx1129") !== "0", TB = { on:false, planT:0, n:0 };
+      var tbLeg = function(){
+        var list = [], q, m, k;
+        for(q=0;q<((L.sol && L.sol.length) || 0);q++){ m = solM(q); if(m && list.indexOf(m) < 0) list.push(m); }
+        blocks.forEach(function(b){ if(!b.dead && !b.anchor && !b.keep && !b.prop && !b.bonus && b.floor === 0 && list.indexOf(b) < 0) list.push(b); });
+        for(k=0;k<list.length;k++){ var b = list[k], st = false; try{ st = standing(b); }catch(e){} if(!st) continue; var w = legVis(b); if(!w) continue; var sp = toScreen(w); if(sp.on) return sp; }
+        return null; };
+      tutB = function(){
+        var on = FX1129 && !manual && screen === "game" && levelIdx === 0 && tutDone(0) && TUT.markLv === lvStart && !selC;
+        if(!on || phase !== "plan"){ TB.planT = 0; } else if(!TB.planT) TB.planT = performance.now();
+        var dimOn = $("inDim") && !$("inDim").classList.contains("hidden"), cardOn = inCardEl && !inCardEl.classList.contains("hidden"), F = window.__blast.frame;
+        var idle = on && phase === "plan" && TB.planT && performance.now() - Math.max(TB.planT, TUT.lastTap) >= 5000 && !dimOn && !cardOn && !(F && F.opening && F.opening());
+        var c = idle ? lastLive() : null, sp = null;
+        if(idle){ if(c){ var s1 = toScreen(c.mesh.position); sp = s1.on ? s1 : null; } else sp = tbLeg(); }
+        if(!sp){ if(TB.on){ TB.on = false; tLbl.classList.add("hidden"); setMode(""); hand(null); T2.log.push("tutB:off"); } return false; }
+        if(!TB.on){ TB.on = true; TB.n++; T2.log.push("tutB:" + (c ? "tnt" : "leg")); }
+        setMode("dbl"); hand(sp);
+        if(c){ tLbl.classList.remove("hidden"); var lw = tLbl.offsetWidth || 150; tLbl.style.transform = "translate3d(" + Math.round(Math.max(12, Math.min(innerWidth - lw - 12, sp.x - lw/2))) + "px," + Math.round(sp.y < 190 ? sp.y + 100 : sp.y - 102) + "px,0)"; }
+        else tLbl.classList.add("hidden");
+        return true; };
+      api.tutB = function(){ return { on:TB.on, n:TB.n, fx1129:FX1129 }; };
       // block wrong taps on L1 before the first TNT: only the spotlight takes a tap
       var ot2 = onTap;
       onTap = function(x, y){

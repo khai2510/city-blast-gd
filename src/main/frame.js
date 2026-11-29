@@ -284,14 +284,27 @@
         for(c=0;c<8;c++){ _v.set(c&1 ? h[0] : -h[0], c&2 ? h[1] : -h[1], c&4 ? h[2] : -h[2]); if(q) _v.applyQuaternion(q); _v.add(p); if(_v.y < 0) _v.y = 0; P.push(_v.x, _v.y, _v.z);
           if(!b.keep){ x0 = Math.min(x0, _v.x); x1 = Math.max(x1, _v.x); z0 = Math.min(z0, _v.z); z1 = Math.max(z1, _v.z); } } });
       return P.length && x1 > x0 ? { pts:new Float32Array(P), hx:(x0 + x1)/2, hz:(z0 + z1)/2 } : null; };
-    API.refit = function(){
+    // FIX-1129 (tester round 29/11 GD-118; ?fx1129=0 = as before): what still STANDS (members at their spawn height and upright, the
+    // base standing()) with its drawn dress (L6_KD boxes: a mill's sails and cap) for the re-frame below. L1 (Twin Mills) after the
+    // lesson: the refit fitted the box of every remaining member, mill A's rubble included, and left the sails (dress, not members)
+    // out, so mill B sat at the right edge with its sails cut. On L1 the re-frame now fits and centres the standing mill with its dress
+    // (the same fitCH / placeCH of F6: one distance for the 4 faces, 16 px sides). Other levels: unchanged (R22 UX-71 as before).
+    var FX1129 = Qf.get("fx1129") !== "0";
+    var standPts = function(){ var P = [], c, k, n = 0;
+      blocks.forEach(function(b){ if(b.anchor || b.prop || b.bonus || b.dead || b.keep || !b.spawn || !b.P) return; var st = false; try{ st = standing(b); }catch(e){} if(!st) return; var p = b.P, q = b.Q, h = b.half; n++;
+        for(c=0;c<8;c++){ _v.set(c&1 ? h[0] : -h[0], c&2 ? h[1] : -h[1], c&4 ? h[2] : -h[2]); if(q) _v.applyQuaternion(q); _v.add(p); if(_v.y < 0) _v.y = 0; P.push(_v.x, _v.y, _v.z); }
+        (b.kd || []).forEach(function(d){ if(!d || !d.o || !d.s || d.hide || d.mark) return; for(k=0;k<8;k++){ var x = p.x + d.o.x + (k&1 ? 0.5 : -0.5)*d.s.x, y = p.y + d.o.y + (k&2 ? 0.5 : -0.5)*d.s.y, z = p.z + d.o.z + (k&4 ? 0.5 : -0.5)*d.s.z;
+          if(isFinite(x + y + z)) P.push(x, Math.max(0, y), z); } }); });
+      return n ? new Float32Array(P) : null; };
+        API.refit = function(){
       if(OFF || !R22 || manual || screen !== "game" || phase !== "plan" || !L || !blocks.length) return null;
       var ch = isCH(), lotLv = isHard() || !!L.boss || ch, H = remPts(lotLv); if(!H) return null;
       var S = { lv:levelIdx + 1, hard:lotLv, refit:true, pts:H.pts, hx:H.hx, hz:H.hz, yawD:0, yawOpen:baseYaw, pitch:pitch, fillH:FILL_HH, fillW:Math.max(0.5, (VW - 2*SIDE_PX)/VW),
         live:true, t:0, dur:REDUCED ? 0 : 0.5, D:dist, sx:0, sy:0, sxSp:{v:0}, sySp:{v:0}, closeO:0 };
       if(ch){ S.ch = true; var P0 = FR.S; if(P0 && P0.ch && P0.turn){ S.turn = P0.turn; S.yaw0D = P0.yaw0D; S.yawD = P0.yawD; S.turnDone = true; }   // F7: the ?cam45 view is kept
         // F8: the R22 re-frame keeps zooming onto what still counts (UX-71), not onto the pad
-        S.cpts = S.lpts = H.pts; fitCH(S); placeCH(S); zMax = Math.max(zMax, S.D/dist + 0.25); } else solve(S, true);   // F6: what still counts, one distance for the 4 faces
+        S.cpts = S.lpts = H.pts; var SP = FX1129 && levelIdx === 0 ? standPts() : null; if(SP){ S.cpts = S.lpts = SP; S.stand = true; }   // FIX-1129 GD-118 (L1 only)
+        fitCH(S); placeCH(S); zMax = Math.max(zMax, S.D/dist + 0.25); } else solve(S, true);   // F6: what still counts, one distance for the 4 faces
       S.zOpen = clampZoom(S.D/dist); S.zFrom = REDUCED ? S.zOpen : zoomK; S.zEnd = Math.max(1, S.zFrom, S.zOpen) + 0.25;
       S.sx = S.sxT; S.sy = S.syT; FR.S = S; FR.W = 0; FR.n++; FR.refits = (FR.refits || 0) + 1;
       if(REDUCED){ zoomT = zoomK = S.zOpen; zoomSp.v = 0; }
@@ -309,6 +322,10 @@
     API.measureRem = function(withKeep){ var H = remPts(withKeep == null ? (isHard() || !!(L && L.boss)) : !!withKeep); if(!H) return null; camera.updateMatrixWorld(); var A = area(), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, P = H.pts;
       for(var i=0;i<P.length;i+=3){ _v.set(P[i], P[i+1], P[i+2]).project(camera); var sx = (_v.x + 1)/2*VW, sy = (1 - _v.y)/2*VH; if(sx < x0) x0 = sx; if(sx > x1) x1 = sx; if(sy < y0) y0 = sy; if(sy > y1) y1 = sy; }
       return { VW:VW, VH:VH, top:Math.round(A.t), bot:Math.round(VH - A.b), box:[Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1)], fillH:+((y1 - y0)/A.h).toFixed(3), fillW:+((x1 - x0)/VW).toFixed(3), W:+FR.W.toFixed(3), refit:!!(FR.S && FR.S.refit), refits:FR.refits || 0, zoomK:+zoomK.toFixed(3) }; };
+    // FIX-1129 test API: the screen box of what still stands now, its dress included (the L1 mill B framing check)
+    API.measureStand = function(){ var P = standPts(); if(!P) return null; camera.updateMatrixWorld(); var A = area(), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for(var i=0;i<P.length;i+=3){ _v.set(P[i], P[i+1], P[i+2]).project(camera); var sx = (_v.x + 1)/2*VW, sy = (1 - _v.y)/2*VH; if(sx < x0) x0 = sx; if(sx > x1) x1 = sx; if(sy < y0) y0 = sy; if(sy > y1) y1 = sy; }
+      return { VW:VW, VH:VH, top:Math.round(A.t), bot:Math.round(VH - A.b), box:[Math.round(x0), Math.round(y0), Math.round(x1), Math.round(y1)], cx:Math.round((x0 + x1)/2), stand:!!(FR.S && FR.S.stand), fx1129:FX1129 }; };
     // test API: the hero on screen now (fractions of the playable area), the camera's clearance state
     API.measure = function(lot){ var H = heroPts(lot == null ? isHard() : !!lot); if(!H) return null; camera.updateMatrixWorld(); var A = area(), x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, P = H.pts;
       for(var i=0;i<P.length;i+=3){ _v.set(P[i], P[i+1], P[i+2]).project(camera); var sx = (_v.x + 1)/2*VW, sy = (1 - _v.y)/2*VH; if(sx < x0) x0 = sx; if(sx > x1) x1 = sx; if(sy < y0) y0 = sy; if(sy > y1) y1 = sy; }
