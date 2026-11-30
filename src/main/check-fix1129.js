@@ -8,7 +8,8 @@
  *   K2                  the same with ?fx1129=0 lands on a non-protected member (the 29/11 bug: A/B proof)
  *   K3                  the barrel spotlight (same rule) still rings a barrel
  *   K4 GD-118           L1 after the lesson: the standing mill B, sails included, inside the 16 px sides and centred (|dx| <= 40 px)
- *   K5 UX-124           L1 mill B: no hand for the first seconds, the hand (no label, no dim) after 5 s idle; after one single tap and
+ *   K5 UX-124           L1 mill B: no hand for the first seconds, the hand (no label, no dim) after 8 s idle (FIX-1130b GD-132: the first
+ *                       nudge 8 s, was 5 s); after one single tap and
  *                       5 s idle, the hand on that TNT + "Double-tap the TNT!"; a double tap on it wins L1
  *   K6 UX-125           booster card at 375 and 393: the ribbon says the booster's name, "Unlocked!" under the art, ribbon >= 16 px
  *                       from both edges, its title fitted to the band; a material card at 375 keeps the same margins
@@ -95,9 +96,9 @@ const spot = async (p, id) => { let st = null; for (let k = 0; k < 200; k++) { s
     const b = s1.m && s1.m.box, VW = 393, dx = b ? Math.round((b[0] + b[2]) / 2 - VW / 2) : null;
     item('K4', 'L1 after the lesson: mill B standing, sails included, inside the 16 px sides and the play rows, centred (|dx| <= 40) (GD-118)', s1.screen === 'game' && s1.phase === 'plan' && b && b[0] >= 16 && b[2] <= VW - 16 && b[1] >= s1.m.top - 2 && b[3] <= s1.m.bot + 2 && Math.abs(dx) <= 40 && s1.m.stand, JSON.stringify({ m: s1.m, dx, ms: Date.now() - t0 }));
     const wasEarly = early.some(Boolean), ms0 = Date.now() - t0;
-    let s2 = null; for (let k = 0; k < 60; k++) { s2 = await S(); if (s2.hand.on) break; await p.waitForTimeout(200); }
+    let s2 = null; for (let k = 0; k < 90; k++) { s2 = await S(); if (s2.hand.on) break; await p.waitForTimeout(200); }   // FIX-1130b: the first nudge at 8 s
     const ms1 = Date.now() - t0; if (s2.hand.on) await shot(p, 'fx-L1-millB-idle-hand');
-    const okIdle = !wasEarly && s2.hand.on && s2.hand.mode === 'dbl' && !s2.lbl && !s2.dim && ms1 >= 4500;
+    const okIdle = !wasEarly && s2.hand.on && s2.hand.mode === 'dbl' && !s2.lbl && !s2.dim && ms1 >= 7500;   // FIX-1130b GD-132: first nudge 8 s (was 5 s: 4500)
     // one single tap on a leg of B, then wait: the hand on that TNT + its label
     const leg = await p.evaluate(() => { const B = window.__blast, m = B.test.select('B:z+', 0)[0], v = m ? B.tap2.visPt(m.i) : null; return v ? { x: Math.round(v.x), y: Math.round(v.y) } : null; });
     if (leg) await p.touchscreen.tap(leg.x, leg.y); await p.waitForTimeout(300);
@@ -108,7 +109,7 @@ const spot = async (p, id) => { let st = null; for (let k = 0; k < 200; k++) { s
     let won = null; if (s4.hand.on) { const cdp = await p.context().newCDPSession(p), tt = Date.now() / 1000, pt = [{ x: Math.round(s4.hand.x), y: Math.round(s4.hand.y), id: 1 }];
       for (const [type, d] of [['touchStart', 0], ['touchEnd', 0.04], ['touchStart', 0.16], ['touchEnd', 0.2]]) await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? pt : [], timestamp: tt + d });
       won = await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen === 'result' || (s.result && s.result.ok != null) || s.screen === 'title' ? { screen: s.screen, ok: s.result ? s.result.ok : null } : null; }, null, { timeout: 600000, polling: 300 }).then(h => h.jsonValue()).catch(() => null); }
-    item('K5', 'L1 mill B (UX-124): no hand at first; after 5 s idle the hand double-taps a leg (no label, no dim); after one single tap and 5 s, the hand on that TNT + "Double-tap the TNT!"; its double tap wins',
+    item('K5', 'L1 mill B (UX-124): no hand at first; after 8 s idle (GD-132) the hand double-taps a leg (no label, no dim); after one single tap and 5 s, the hand on that TNT + "Double-tap the TNT!"; its double tap wins',
       okIdle && okTnt && !!won && won.ok !== false, JSON.stringify({ early: wasEarly, idleMs: ms1, idle: { hand: s2.hand.on, mode: s2.hand.mode, lbl: s2.lbl, dim: s2.dim }, afterTap: { hand: s3.hand.on }, tntMs: ms2, tnt: { hand: s4.hand.on, lbl: s4.lbl, dim: s4.dim }, tb: s4.tb, won, ms0 }));
     await close(p);
   }

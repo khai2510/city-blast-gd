@@ -361,7 +361,9 @@
       // is the player's own (no hand, no dim, no words). A player who waits 5 s in planning with no tap gets the K3 refresher's own nudge:
       // the hand double-taps a visible leg of the standing mill (no label), or, once a TNT is down on it, that TNT + the existing label
       // (polish X9: "Double-tap the TNT!"). No dim, nothing blocked, gone at the next tap; again after 5 s more; ends with the blast.
-      var FX1129 = Qt.get("fx1129") !== "0", TB = { on:false, planT:0, n:0 };
+      // FIX-1130b (tester round 30/11 GD-132; ?fx1130b=0 = 5 s): the FIRST nudge (no tap yet on mill B in this planning) waits 8 s, a
+      // first-timer who has just watched mill A fall gets time to look; every later one (after a tap, or the TNT + label refresher) 5 s.
+      var FX1129 = Qt.get("fx1129") !== "0", FX1130B = Qt.get("fx1130b") !== "0", TB = { on:false, planT:0, n:0 };
       var tbLeg = function(){
         var list = [], q, m, k;
         for(q=0;q<((L.sol && L.sol.length) || 0);q++){ m = solM(q); if(m && list.indexOf(m) < 0) list.push(m); }
@@ -370,9 +372,10 @@
         return null; };
       tutB = function(){
         var on = FX1129 && !manual && screen === "game" && levelIdx === 0 && tutDone(0) && TUT.markLv === lvStart && !selC;
-        if(!on || phase !== "plan"){ TB.planT = 0; } else if(!TB.planT) TB.planT = performance.now();
+        if(!on || phase !== "plan"){ TB.planT = 0; } else if(!TB.planT){ TB.planT = performance.now(); TB.n0 = TB.n; }
         var dimOn = $("inDim") && !$("inDim").classList.contains("hidden"), cardOn = inCardEl && !inCardEl.classList.contains("hidden"), F = window.__blast.frame;
-        var idle = on && phase === "plan" && TB.planT && performance.now() - Math.max(TB.planT, TUT.lastTap) >= 5000 && !dimOn && !cardOn && !(F && F.opening && F.opening());
+        var wait = FX1130B && TB.n === (TB.n0 || 0) && TUT.lastTap <= TB.planT ? 8000 : 5000; TB.wait = wait;
+        var idle = on && phase === "plan" && TB.planT && performance.now() - Math.max(TB.planT, TUT.lastTap) >= wait && !dimOn && !cardOn && !(F && F.opening && F.opening());
         var c = idle ? lastLive() : null, sp = null;
         if(idle){ if(c){ var s1 = toScreen(c.mesh.position); sp = s1.on ? s1 : null; } else sp = tbLeg(); }
         if(!sp){ if(TB.on){ TB.on = false; tLbl.classList.add("hidden"); setMode(""); hand(null); T2.log.push("tutB:off"); } return false; }
@@ -381,7 +384,7 @@
         if(c){ tLbl.classList.remove("hidden"); var lw = tLbl.offsetWidth || 150; tLbl.style.transform = "translate3d(" + Math.round(Math.max(12, Math.min(innerWidth - lw - 12, sp.x - lw/2))) + "px," + Math.round(sp.y < 190 ? sp.y + 100 : sp.y - 102) + "px,0)"; }
         else tLbl.classList.add("hidden");
         return true; };
-      api.tutB = function(){ return { on:TB.on, n:TB.n, fx1129:FX1129 }; };
+      api.tutB = function(){ return { on:TB.on, n:TB.n, fx1129:FX1129, fx1130b:FX1130B, wait:TB.wait || null }; };
       // block wrong taps on L1 before the first TNT: only the spotlight takes a tap
       var ot2 = onTap;
       onTap = function(x, y){
