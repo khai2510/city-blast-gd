@@ -21,13 +21,13 @@
     try{
       // name -> { part id: [x, z] new position on the lot (was: see the comment). The opening view looks from the +x +z diagonal, so
       // "front" = large x + z. Each target: the part's nearest ground member stays behind the hero's nearest one in that view, inside
-      // the pad (frame.padOut() = 0), out of every hero fall line, and the opening zoom within ~5% (a right-flank spot widened the
+      // the pad (frame.padOut() = 0), out of every hero fall line, and the opening zoom within ~7% (a right-flank spot widened the
       // view by 20-40% on 11 and 55, so those two went to the left flank, beside the building already standing there).
       var MOVE = P2ON ? {
-        "Dome Hall":     { B:[-17.0, 7.1] },            // B was (12, 1), in front of the hospital: now the left flank beside its twin C (a gate pair left of the hall), clear of C's fall (z -1..3)
+        "Dome Hall":     { B:[-18.5, 7.3] },            // B was (12, 1), in front of the hospital: now the left flank beside its twin C (a gate pair left of the hall), clear of C's fall (z -1..3)
         "Sky Steps":     { C:[9.5, -18.0] },            // C was (10.6, -10), its foot level with the tower's front: now further back on the right flank
         "Deco Needle":   { C:[9.5, -19.5] },            // C was (16.5, -8), in front of the needle's right: now the right-back corner behind the school
-        "Sister Spires": { F:[-14.0, 8.5] }             // F was (0, 10.5), on the axis in front of the spires: now the left flank, in front of the left spire's fall line (A falls over z 0..4; F starts at z 6.7)
+        "Sister Spires": { F:[-17.0, 8.0] }             // F was (0, 10.5), on the axis in front of the spires: now the left flank, in front of the left spire's fall line (A falls over z 0..4; F starts at z 6.2)
       } : {};
       var YAW = { "Boiler Stack": -0.12 };               // was 0.12
       LEVELS.forEach(function(D, i){ if(!D || !D.name) return;

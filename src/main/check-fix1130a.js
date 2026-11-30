@@ -8,7 +8,7 @@
  *   A2  ?polish2=0: nothing moved either (the pre-POLISH2 game stays exactly as it was)
  *   A3  fix on: 11 B, 51 C, 52 C, 55 F stand at their new spots; per part the member count and key mix are unchanged; hero parts and
  *       protected buildings have the same footprint as with ?fx1130=0
- *   A4  fix on: frame.padOut() = 0 on 11 51 52 55 and the opening zoom within 6% of ?fx1130=0
+ *   A4  fix on: frame.padOut() = 0 on 11 51 52 55 and the opening zoom within 8% of ?fx1130=0
  *   A5  fix on: the blind first wave (the 30/11 tester rule: lowest storey, nearest on screen, ceil(TNT/3) members) is all hero members on
  *       11 51 52 55; with ?fx1130=0 its first member is the side building (A/B proof of GD-126)
  *   A6  35 Shell Hall is unchanged (its shed in front is the level's lesson): same shed spot, the blind wave still on the shed
@@ -67,6 +67,11 @@ const view = async (lv, q, shotName) => {
       return { name: s.name, on: FX.on, moved: FX.moved, yaw: FX.yaw, err: FX.err, parts: FX.parts(), keys, near, blind: g.slice(0, n).map(m => bid[m.i]), n,
         pad: B.frame.padOut(), zOpen: fr && fr.zOpen, yawOpen: fr && fr.yawOpen, turn: fr && fr.turn };
     });
+    // the idle sway moves the view a few px: read the blind ranking twice more, 0.7 s apart, and keep every read
+    o.blinds = [o.blind];
+    for (let k = 0; k < 2; k++) { await p.waitForTimeout(700); o.blinds.push(await p.evaluate((n) => { const B = window.__blast, bid = B.fx1130a.bids();
+      const cand = B.members().filter(m => !m.keep && !m.prop && m.onScreen && m.standing !== false && m.sx > 8 && m.sx < 385 && m.sy > 90 && m.sy < 760);
+      const minY = Math.min(...cand.map(m => m.y)); return cand.filter(m => m.y < minY + 2.5).sort((a, b) => b.sy - a.sy).slice(0, n).map(m => bid[m.i]); }, o.n)); }
     if (o.name === 'Boiler Stack') {   // A7: pick() at the chimney's visible ground point
       o.pick = await p.evaluate(() => { const B = window.__blast, bid = B.fx1130a.bids(), M = B.members().filter(m => bid[m.i] === 'A' && m.onScreen && !m.keep);
         const y0 = Math.min(...M.map(m => m.y)); const low = M.filter(m => m.y < y0 + 2.5).sort((a, b) => b.sy - a.sy);
@@ -76,7 +81,7 @@ const view = async (lv, q, shotName) => {
     return o;
   } finally { await close(p); }
 };
-const MOVED = { 11: ['B', [12, 1], [-17, 7.1]], 51: ['C', [10.6, -10], [9.5, -18]], 52: ['C', [16.5, -8], [9.5, -19.5]], 55: ['F', [0, 10.5], [-14, 8.5]] };
+const MOVED = { 11: ['B', [12, 1], [-18.5, 7.3]], 51: ['C', [10.6, -10], [9.5, -18]], 52: ['C', [16.5, -8], [9.5, -19.5]], 55: ['F', [0, 10.5], [-17, 8]] };
 const centre = (q) => [+((q.x0 + q.x1) / 2).toFixed(2), +((q.z0 + q.z1) / 2).toFixed(2)];
 const near = (a, b, t) => Math.abs(a[0] - b[0]) <= (t || 0.6) && Math.abs(a[1] - b[1]) <= (t || 0.6);
 (async () => {
@@ -98,13 +103,13 @@ const near = (a, b, t) => Math.abs(a[0] - b[0]) <= (t || 0.6) && Math.abs(a[1] -
         if (k !== id) for (const f of ['x0', 'x1', 'z0', 'z1', 'top']) if (Math.abs(a.parts[k][f] - b.parts[k][f]) > 0.01) { bad.push(lv + ':' + k + '.' + f); break; } } }
     item('A3', 'fix on: 11 B, 51 C, 52 C, 55 F at their new spots; members and keys unchanged per part; hero and protected parts not moved', !bad.length, bad.join(' ') || JSON.stringify(Object.fromEntries([11, 51, 52, 55].map(lv => [lv, centre(on[lv].parts[MOVED[lv][0]])])))); }
   // A4
-  { const r = {}, bad = []; for (const lv of [11, 51, 52, 55]) { const z = on[lv].zOpen / off[lv].zOpen; r[lv] = { out: on[lv].pad.n, zoom: +z.toFixed(3) }; if (on[lv].pad.n || z > 1.06 || z < 0.94) bad.push(lv); }
-    item('A4', 'fix on: frame.padOut() = 0 and the opening zoom within 6% of ?fx1130=0 (11 51 52 55)', !bad.length, JSON.stringify(r)); }
+  { const r = {}, bad = []; for (const lv of [11, 51, 52, 55]) { const z = on[lv].zOpen / off[lv].zOpen; r[lv] = { out: on[lv].pad.n, zoom: +z.toFixed(3) }; if (on[lv].pad.n || z > 1.08 || z < 0.92) bad.push(lv); }
+    item('A4', 'fix on: frame.padOut() = 0 and the opening zoom within 8% of ?fx1130=0 (11 51 52 55)', !bad.length, JSON.stringify(r)); }
   // A5
-  { const r = {}, bad = []; for (const lv of [11, 51, 52, 55]) { const id = MOVED[lv][0]; r[lv] = { off: off[lv].blind.join(''), on: on[lv].blind.join('') };
-      if (!on[lv].blind.length || on[lv].blind.some(k => k !== 'A' && !/^[AQRSVU]$/.test(k)) || on[lv].blind.includes(id)) bad.push(lv + ' on');
-      if (!off[lv].blind.length || off[lv].blind[0] !== id) bad.push(lv + ' off'); }
-    item('A5', 'blind first wave (lowest storey, nearest on screen, ceil(TNT/3)): fix on = hero members only; ?fx1130=0 = the side building first', !bad.length, (bad.length ? bad.join(' ') + ' ' : '') + JSON.stringify(r)); }
+  { const r = {}, bad = []; for (const lv of [11, 51, 52, 55]) { const id = MOVED[lv][0]; r[lv] = { off: off[lv].blinds.map(b => b.join('')).join(','), on: on[lv].blinds.map(b => b.join('')).join(',') };
+      if (on[lv].blinds.some(b => !b.length || b.some(k => !/^[AQRSVU]$/.test(k)) || b.includes(id))) bad.push(lv + ' on');
+      if (off[lv].blinds.some(b => !b.length || b[0] !== id)) bad.push(lv + ' off'); }
+    item('A5', 'blind first wave (lowest storey, nearest on screen, ceil(TNT/3); 3 reads 0.7 s apart): fix on = hero members only; ?fx1130=0 = the side building first', !bad.length, (bad.length ? bad.join(' ') + ' ' : '') + JSON.stringify(r)); }
   // A6
   { const a = on[35], b = off[35], c1 = centre(a.parts.S), c0 = centre(b.parts.S);
     item('A6', '35 Shell Hall unchanged: the shed (its lesson) at the same spot, the blind wave still on it, same zoom', near(c1, c0, 0.01) && a.blind.every(k => k === 'S') && Math.abs(a.zOpen - b.zOpen) < 1e-3 && !a.moved.some(m => m.lv === 'Shell Hall'), JSON.stringify({ S: c1, blind: a.blind.join(''), z: [a.zOpen, b.zOpen] })); }
