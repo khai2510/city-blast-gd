@@ -74,6 +74,9 @@ const STEPS = [
   // ---- Agents-Game (POLISH2, Khai D-blast-POLISH2 28/11 "các tòa nhà phụ nhìn rất chán ... sắp layout như một câu chuyện"): decor-only dress of the old levels' generic side buildings + ground pieces, LAST (wraps the final V5_PARTS.mass / keep6)
   { id: 'polish2', what: 'side-building polish (POLISH2): P.p2 dress on generic mass parts (windows, shopfronts, floor bands, parapets, pitched roofs, roof furniture), K.p2 / P.p2 site pieces (paving, paths, fences, trees, lamps); decor only, same physics; ?polish2=0 = off', run: ['main/polish2-patch.js', '$IN', '$OUT'],
     src: ['main/polish2-patch.js', 'main/polish2.js'], marks: ['<!-- main/polish2.js -->', '// ---- main/polish2.js', '// ---- end main/polish2.js'] },
+  // ---- Agents-Game (FIX-1130a, tester round 30/11 GD-126 / GD-127): surroundings only, LAST (moves POLISH2-dressed side parts in the level data at load)
+  { id: 'fx1130a', what: 'FIX-1130a: GD-126 POLISH2 side buildings moved off the camera front on 11 51 52 55 (same part and look, only with POLISH2 on); GD-127 L9 opens on the side that shows the chimney; ?fx1130=0 = off', run: ['main/fx1130a-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1130a-patch.js', 'main/fx1130a.js'], marks: ['<!-- main/fx1130a.js -->', '// ---- main/fx1130a.js', '// ---- end main/fx1130a.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
