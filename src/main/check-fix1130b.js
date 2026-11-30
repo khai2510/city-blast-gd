@@ -115,7 +115,7 @@ const winLive = async (p) => { for (let k = 0; k < 8; k++) { const s = await p.e
       const t1 = Date.now(); let at65 = null, onMs = null;
       for (let k = 0; k < 120; k++) { const ms = Date.now() - t1; s = await S(); if (at65 == null && ms >= 6500) at65 = s.hand; if (s.hand) { onMs = ms; break; } await p.waitForTimeout(150); }
       if (!q) { await shot(p, 'b-L1-millB-first-nudge'); item('B4', 'L1 mill B (GD-132): no idle hand at 6.5 s, the first nudge at 8 s (seen 7-12 s after the opening settles: tap2 starts counting a little before)', at65 === false && onMs >= 7000 && onMs <= 12000 && s.tb.fx1130b === true, JSON.stringify({ at65, onMs, tb: s.tb, preOpening: t1 - t0 })); }
-      else item('B4b', 'L1 mill B with ?fx1130b=0: the first nudge at 5 s (seen 4.5-7.5 s; A/B proof)', onMs >= 4500 && onMs <= 7500 && s.tb.fx1130b === false, JSON.stringify({ onMs, tb: s.tb }));
+      else item('B4b', 'L1 mill B with ?fx1130b=0: the first nudge at 5 s (seen 4-7.5 s: tap2 starts counting a little before; A/B proof)', onMs >= 4000 && onMs <= 7500 && s.tb.fx1130b === false, JSON.stringify({ onMs, tb: s.tb }));
       await close(p);
     }
   }
