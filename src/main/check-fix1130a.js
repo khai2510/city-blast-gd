@@ -56,7 +56,10 @@ const view = async (lv, q, shotName) => {
   try {
     await playIn(p);
     await p.waitForFunction(() => { const s = window.__blast.frame.state(); return s && s.settled; }, null, { timeout: 60000, polling: 250 }).catch(() => {});
-    await p.waitForTimeout(1500);
+    // then until the members stop moving on screen (two reads in a row within 1.5 px, as the 30/11 tester's settle()): the opening
+    // ease runs for seconds at headless fps, and a read during it ranks the members differently (LEARNINGS FIX-1127)
+    for (let k = 0, last = null, same = 0; k < 60 && same < 2; k++) { const q = await p.evaluate(() => window.__blast.members().filter(x => x.onScreen).slice(0, 40).map(x => [x.sx, x.sy]));
+      if (last && q.length === last.length && q.every((v, i) => Math.abs(v[0] - last[i][0]) < 1.5 && Math.abs(v[1] - last[i][1]) < 1.5)) same++; else same = 0; last = q; await p.waitForTimeout(500); }
     const o = await p.evaluate(() => {
       const B = window.__blast, FX = B.fx1130a, M = B.members(), s = B.state(), bid = FX.bids(), fr = B.frame.state();
       const n = Math.ceil(((s.stock && s.stock.tnt) || s.tnt || 8) / 3);
