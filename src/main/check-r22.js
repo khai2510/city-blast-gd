@@ -50,7 +50,11 @@ const wk = (p) => p.evaluate(() => window.__blast.boost.inv().wreck || 0);
 const nearMiss = (p) => p.evaluate(() => { const r = window.__blast.state().result; r.ok = false; r.code = 'pct'; r.pct = 0.78; window.__blast.shop.resync(); });
 // a quick fail: 1 TNT left, one tap on a member, BLAST, wait for the result card
 const members = (p) => p.evaluate(() => window.__blast.members().filter(m => m.onScreen && m.pickable));
-const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock({ tnt: 1 })); const m = await members(p); await p.touchscreen.tap(m[0].sx, m[0].sy); await p.waitForTimeout(500); await tap(p, '#blast'); await p.waitForFunction(() => window.__blast.state().screen === 'result', null, { timeout: 600000, polling: 300 }); await p.waitForTimeout(1500); };
+// (30/11) the tap is aimed after the framing settles and repeated if it placed nothing: a tap aimed while the camera still eased could miss
+// (placed 0), BLAST then did nothing and the wait below timed out (r22 pill / card on the shared harness)
+const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock({ tnt: 1 })); await settled(p);
+  for (let k = 0; k < 4; k++) { const m = await members(p); if (m[k % m.length]) await p.touchscreen.tap(m[k % m.length].sx, m[k % m.length].sy); await p.waitForTimeout(500); if (await p.evaluate(() => window.__blast.state().placed > 0 || window.__blast.state().phase !== 'plan')) break; await settled(p); }
+  if (await p.evaluate(() => window.__blast.state().phase === 'plan')) await tap(p, '#blast'); await p.waitForFunction(() => window.__blast.state().screen === 'result', null, { timeout: 600000, polling: 300 }); await p.waitForTimeout(1500); };
 
 (async () => {
   browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
