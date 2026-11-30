@@ -38,6 +38,7 @@ var INTRO_SCHED = [
 // charge kinds: TNT only on L1-36 (levels6 tntOnly: every Cutter / Cluster in the level data is turned into TNT)
 var INTRO_FREE = 2;
 var FX1129 = QS.get("fx1129") !== "0";   // FIX-1129 (tester round 29/11, group A): ?fx1129=0 = the 28/11 behaviour (A/B)
+var FX1130B = QS.get("fx1130b") !== "0"; // FIX-1130b (tester round 30/11 UX-127 / U-4): ?fx1130b=0 = the 29/11 behaviour (A/B)
 var IN = { on:!manual && QS.get("intro") !== "0" && !B2.all && !BST_ALL, card:null, forced:null, q:[], log:[], raf:0 };
 function boosterLv(k){ for(var i=0;i<INTRO_SCHED.length;i++) if(INTRO_SCHED[i].kind === "booster" && INTRO_SCHED[i].k === k) return INTRO_SCHED[i].lv; return null; }
 // save: save.intro = { id: { c:1 card done, f:1 forced tap done } } (the base loader drops unknown fields: read it here)
@@ -115,6 +116,7 @@ var css = document.createElement("style"); css.id = "introCss"; css.textContent 
   "#inDim{position:fixed;inset:0;z-index:94;touch-action:none;cursor:pointer;animation:inFade .15s ease-out both}",
   "#inHole{position:absolute;border-radius:50%;box-shadow:0 0 0 200vmax var(--in-dim),0 0 18px 6px rgba(255,198,51,.55),inset 0 0 14px 2px rgba(255,198,51,.45);border:4px solid var(--in-ring);box-sizing:border-box;pointer-events:none;animation:inPulse 1.2s ease-in-out infinite}",
   "#inHand{position:absolute;width:64px;height:64px;pointer-events:none;--dir:1;animation:inTap 1.2s cubic-bezier(.45,0,.55,1) infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}",
+  "#inDim.inLook #inHand,#inDim.inLook #inRip{display:none}",   // FIX-1130b UX-127: the keep look spotlight = ring + dim, no tapping hand
   "#inRip{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:5px solid var(--in-light);box-sizing:border-box;pointer-events:none;opacity:0;animation:inRipple 1.2s ease-out infinite}",
   "#inPing{position:fixed;z-index:95;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:5px solid var(--in-light);pointer-events:none;animation:inPing .45s ease-out forwards}",
   "html body #bottom .bst.bst.inGot{animation:inGot .3s cubic-bezier(.2,.9,.3,1.3) both}",
@@ -309,8 +311,13 @@ function inForcedWait(e, n){
   var t = inTarget(e);
   if(!t){ if(n < 40){ IN.wt = setTimeout(function(){ inForcedWait(e, n + 1); }, 100); return; }
     IN.log.push("skip:" + e.id); inDone(e); return; }                        // nothing on screen to point at: never trap the player
-  IN.forced = e; IN.fb = 0; dim.classList.remove("hidden"); inPlace(t); IN.log.push((e.look ? "look:" : "forced:") + e.id);
-  if(e.look){ clearTimeout(IN.lt); IN.lt = setTimeout(function(){ if(IN.forced === e){ inRelease(); inDone(e); } }, 2200); }   // look only: released by itself (or by any tap)
+  // FIX-1130b (tester round 30/11 UX-127 / U-4; ?fx1130b=0 = as before): the keep (protected building) look spotlight shows the ring and
+  // the dim only: no tapping hand / ripple on a building that must NOT be touched (the barrel and material spotlights keep their hand).
+  // It holds until the player's first touch or 4 s (was 2.2 s by itself: 2.2-2.5 s on screen, missed by the user). No new text.
+  var keepLook = FX1130B && !!e.look && e.pick === "keep";
+  dim.classList.toggle("inLook", keepLook);
+  IN.forced = e; IN.fb = 0; dim.classList.remove("hidden"); inPlace(t); IN.log.push((e.look ? "look:" : "forced:") + e.id); IN.lookT0 = performance.now(); IN.lookMs = null;
+  if(e.look){ clearTimeout(IN.lt); IN.lt = setTimeout(function(){ if(IN.forced === e){ IN.lookMs = Math.round(performance.now() - IN.lookT0); IN.log.push("lookEnd:" + e.id); inRelease(); inDone(e); } }, keepLook ? 4000 : 2200); }   // look only: released by itself (or by any tap / touch)
   (function loop(){ if(IN.forced !== e) return; var tt = inTarget(e, true); if(tt) inPlace(tt); IN.raf = requestAnimationFrame(loop); })();
 }
 function inPlace(t){
@@ -403,7 +410,7 @@ dim.addEventListener("click", function(x){
   x.stopPropagation(); x.preventDefault();
   var e = IN.forced, t = IN.t; if(!e || !t) return;
   if(inBlastHit(x.clientX, x.clientY)){ clearTimeout(IN.lt); inRelease(); IN.log.push("dimBlast:" + e.id); inDone(e); inBlastNow(); return; }
-  if(e.look){ clearTimeout(IN.lt); inRelease(); IN.log.push("lookTap:" + e.id); inDone(e); return; }
+  if(e.look){ clearTimeout(IN.lt); IN.lookMs = Math.round(performance.now() - IN.lookT0); inRelease(); IN.log.push("lookTap:" + e.id); inDone(e); return; }
   var pb = e.kind === "booster" && $("pauseBtn") ? $("pauseBtn").getBoundingClientRect() : null;   // GD-76: Pause (the way out of the level) is never swallowed:
   if(pb && pb.width && x.clientX >= pb.left - 4 && x.clientX <= pb.right + 4 && x.clientY >= pb.top - 4 && x.clientY <= pb.bottom + 4){   // it ends the forced use (saved)
     inRelease(); IN.log.push("pause:" + e.id); inDone(e); $("pauseBtn").click(); return; }
@@ -420,7 +427,14 @@ dim.addEventListener("click", function(x){
   else { snd("ui_tap"); try{ if(window.SFX && SFX.haptic) SFX.haptic("ui_tap", 1); }catch(z){} IN.log.push("tap:" + e.id); }
   inDone(e);
 }, true);
-function inRelease(){ IN.forced = null; cancelAnimationFrame(IN.raf); dim.classList.add("hidden"); }
+function inRelease(){ IN.forced = null; cancelAnimationFrame(IN.raf); dim.classList.add("hidden"); dim.classList.remove("inLook"); }
+// FIX-1130b: the keep look spotlight ends at the end of the player's first touch on it (a drag included, which makes no click); the
+// touch itself is still swallowed by the dim (as the tap was before), the click that follows finds nothing forced
+["touchend", "pointerup"].forEach(function(ev){ dim.addEventListener(ev, function(){ var e = IN.forced;
+  if(!FX1130B || !e || !e.look || e.pick !== "keep" || IN.t && IN.t.btn) return;
+  if(inBlastHit(IN.lastX != null ? IN.lastX : -1, IN.lastY != null ? IN.lastY : -1)) return;   // a touch on BLAST: the click path (dimBlast) fires it
+  clearTimeout(IN.lt); IN.lookMs = Math.round(performance.now() - IN.lookT0); inRelease(); IN.log.push("lookTouch:" + e.id); inDone(e); }, true); });
+["touchstart", "pointerdown"].forEach(function(ev){ dim.addEventListener(ev, function(x){ var q = x.touches && x.touches[0] ? x.touches[0] : x; IN.lastX = q.clientX; IN.lastY = q.clientY; }, true); });
 function inDone(e){ inMark(e.id, "f"); if(IN.q[0] === e) IN.q.shift(); setTimeout(inNext, 350); }
 // GD-76 (23/11): a claimed booster whose forced first use is pending or showing when the level ends / retries / is left: that use is
 // done (saved), so the spotlight that swallows every other tap never comes back on a later level.
@@ -626,7 +640,8 @@ window.__blast.intro = {
   sched:function(){ return JSON.parse(JSON.stringify(INTRO_SCHED)); },
   on:function(){ return IN.on; },
   state:function(){ var h = IN.t; return { on:IN.on, card:IN.card ? IN.card.id : null, forced:IN.forced ? IN.forced.id : null, hole:IN.forced && h ? { x:h.x, y:h.y, r:h.r } : null,
-    queue:IN.q.map(function(e){ return e.id; }), nudge:IN.nudge || 0, blastN:IN.blastN || 0, swipe:IN.sw ? IN.sw.id : null, moment:IN.mo ? IN.mo.id : null, blocked:IN.blocked || 0, log:IN.log.slice(-30), seen:JSON.parse(JSON.stringify(save.intro || {})), l1:document.body.classList.contains("inL1"), ribFit:IN.ribFit || null, vis:IN.vis || 0, visMiss:IN.visMiss || 0, fx1129:FX1129 }; },
+    queue:IN.q.map(function(e){ return e.id; }), nudge:IN.nudge || 0, blastN:IN.blastN || 0, swipe:IN.sw ? IN.sw.id : null, moment:IN.mo ? IN.mo.id : null, blocked:IN.blocked || 0, log:IN.log.slice(-30), seen:JSON.parse(JSON.stringify(save.intro || {})), l1:document.body.classList.contains("inL1"), ribFit:IN.ribFit || null, vis:IN.vis || 0, visMiss:IN.visMiss || 0, fx1129:FX1129,
+    fx1130b:FX1130B, look:IN.forced && IN.forced.look ? { ms:Math.round(performance.now() - IN.lookT0), hand:!!($("inHand") && $("inHand").offsetWidth), rip:getComputedStyle($("inRip")).display !== "none" } : null, lookMs:IN.lookMs == null ? null : IN.lookMs }; },
   lockLv:function(k){ return boosterLv(k); },
   target:function(id){ var e = INTRO_SCHED.filter(function(x){ return x.id === id; })[0]; if(!e) return null; var t = inTarget(e); return t ? { x:Math.round(t.x), y:Math.round(t.y), r:t.r, i:t.i != null ? t.i : null } : null; },   // FIX-1129 test hook: where that spotlight would ring now (read only)
   busy:function(){ return IN.on && (IN.q.length > 0 || !!IN.card || !!IN.forced); },   // FIX-1124: a card / spotlight is up or still to come on this level (tap2.js holds the L1 / L2 hand)

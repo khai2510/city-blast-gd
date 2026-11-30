@@ -37,6 +37,7 @@ try{ (function(){
 if(QS.get("polish") === "0") return;
 var H = document.documentElement, BODY = document.body; H.classList.add("pol"); if(QS.get("polear") !== "0") H.classList.add("polEar");
 var R22ON = QS.get("r22") !== "0";   // tester round 22/11 (R22 block below): ?r22=0 = off
+var FX30B = QS.get("fx1130b") !== "0";   // FIX-1130b (tester round 30/11 UX-126 / UX-129 / UX-128; ?fx1130b=0 = the 29/11 behaviour)
 var TF6 = { lose:QS.get("pollose") === "1", hand:QS.get("polhand") === "1", card:QS.get("polcard") === "1", cam:/^(1|k2)$/.test(QS.get("collcam") || "") };   // D-blast-TF6 opt-ins
 var T2A = window.__blast.tap2 || {};
 var P = { log:[], pill:{ lock:false, pend:0, shown:null, writes:0, forced:0 }, win:{ n:0, stamp:0, cam:null, camN:0, plus:0, t0:0, home:0 }, demo:{ miss:0, at:0, shown:0, until:0, b:null }, lose:0 };
@@ -151,7 +152,22 @@ function rubbleC(){
   return n ? { x:x/n, y:y/n, z:z/n, n:n } : null;
 }
 function lookCam(){ try{ var lk = window.__blast.look; return !!(lk && lk.on() && lk.cam().on); }catch(e){ return false; } }
+// FIX-1130b (tester round 30/11 UX-126; ?fx1130b=0 = as before): on a WIN (result screen only; the planning / collapse cameras are
+// untouched) the view eases 400 ms (at once with Reduce Motion) so the centre of the lot's box (what is left of the targets, the rubble:
+// 5-95 % of their screen points, thrown pieces left out) sits at 50 % of the screen height. A view offset on top of the camera,
+// re-aimed every 4 frames while the rubble settles and the camera finishes its own ease, capped at 30 % of the height; undone at Home /
+// the next level (camEnd). The stamp, "+N" and coins are DOM: their offsets to each other do not change.
+function lotBox(){
+  var xs = [], ys = [];
+  for(var i=0;i<blocks.length;i++){ var b = blocks[i]; if(b.dead || b.anchor || b.keep || b.prop || b.bonus || !b.P) continue; var q = toScreen(b.P); if(!isFinite(q.y) || !isFinite(q.x)) continue; xs.push(q.x); ys.push(q.y); }
+  var n = ys.length; if(!n) return null; xs.sort(function(a, b){ return a - b; }); ys.sort(function(a, b){ return a - b; });
+  var lo = Math.floor(n*0.05), hi = Math.max(lo, Math.ceil(n*0.95) - 1);
+  return { x0:xs[lo], x1:xs[hi], y0:ys[lo], y1:ys[hi], cx:(xs[lo] + xs[hi])/2, cy:(ys[lo] + ys[hi])/2, n:n };
+}
+P.lotBox = lotBox;
 function camStart(){
+  if(!TF6.cam && FX30B && !lookCam()){ var bx0 = lotBox(); if(!bx0) return;
+    P.win.cam = { t0:performance.now(), off:0, k:0, sy0:bx0.cy, lot:true, f:0, tgt:null, app:0 }; P.win.camN++; P.win.camBy = "lot"; lg("cam:lot " + Math.round(bx0.cy)); return; }
   if(!TF6.cam){ P.win.camBy = null; lg("cam:off"); return; }   // D-blast-TF6 A10: no collapse / win camera move by default (the v53 camera); ?collcam=1 / k2
   if(lookCam()){ P.win.camBy = "look"; lg("cam:look"); return; }   // main/look.js K2 already frames hero + debris on the win (Lead 15/11): never a second camera on top
   var c = rubbleC(); if(!c) return;
@@ -163,6 +179,14 @@ function camEnd(){ if(!P.win.cam) return; P.win.cam = null; try{ camera.setViewO
 var uc0 = updateCamera; updateCamera = function(){
   var r = uc0.apply(this, arguments), c = P.win.cam;
   if(P.win.camBy === "look" && screen === "result" && P.win.r){ try{ var lm = window.__blast.look.measure(); if(lm && (!P.win.lookM || lm.W >= P.win.lookM.W)) P.win.lookM = lm; }catch(x){} }
+  if(c && c.lot && screen === "result"){   // FIX-1130b UX-126 (above)
+    var u1 = rmOn() ? 1 : Math.min(1, (performance.now() - c.t0)/400), e1 = u1 < 0.5 ? 4*u1*u1*u1 : 1 - Math.pow(-2*u1 + 2, 3)/2, base = viewShift > -1e8 ? viewShift : 0; c.k = e1;
+    try{ if(c.tgt == null || (c.f++ % 4) === 0){ var bx = lotBox(), ap = camera.view ? camera.view.offsetY - base : 0;
+        if(bx){ var raw = bx.cy + (isFinite(ap) ? ap : 0); c.raw = raw; c.tgt = Math.max(-0.3*VH, Math.min(0.3*VH, raw - innerHeight*0.5)); c.off = c.tgt; } }
+      c.app = (c.tgt || 0)*e1; camera.setViewOffset(VW, VH, camera.view ? camera.view.offsetX : 0, base + c.app, VW, VH);
+      if(e1 >= 1 && c.done == null && c.f > 8){ var rb = lotBox(); c.done = rb ? +(rb.cy/innerHeight).toFixed(3) : null; P.win.camDone = c.done; } }catch(x){}
+    return r;
+  }
   if(c && screen === "result"){
     var u = rmOn() ? 1 : Math.min(1, (performance.now() - c.t0)/400), e = u < 0.5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2; c.k = e;
     try{ camera.setViewOffset(VW, VH, 0, (viewShift > -1e8 ? viewShift : 0) + c.off*e, VW, VH); }catch(x){}
@@ -1458,6 +1482,50 @@ window.__blast.fx29 = function(){ var r = $("bRet"), tip = $("bAimTip"), tb = ti
   return { net:FX.net, all:FX.all, allN:FX.allN, allOn:allOn, plus:FX.plus, plusAt:FX.plusAt || null, ink:FX.ink || null, fx1129:FX1129, clamp:FX.clamp, nudge:FX.nudge, skip:FX.skip,
     ret:r ? { shown:!r.classList.contains("hidden"), bad:r.classList.contains("bad") } : null, tip:tb ? { text:tip.innerText, x:Math.round(tb.left), r:Math.round(tb.right) } : null, log:FX.log.slice() }; };
 })();
+
+// ---- FIX-1130b (tester round 30/11/2026, feedback/2026-11-30 DIGEST "3 fixes" items 2-3, group A; ?fx1130b=0 = the 29/11 behaviour).
+//      D-blast-NONEW: nothing new; restyles / re-places existing elements. (The L7 keep spotlight and the L1 first nudge: intro.js / tap2.js;
+//      the win camera UX-126: camStart / lotBox above.)
+//  U1  UX-129 Upgrades: a locked row's line ("Unlocks with your first booster") wraps instead of ending "Unlocks with yo…"; the grey
+//      "Lv.N" pill of that row (disabled, not a target) is 72 wide (was 96, its right edge stays), the line keeps 8 px from it; the
+//      row's pips move under the wrapped line (hidden only if a 3rd line would leave no room: all empty on a locked row anyway).
+//  W3  UX-128 (W1 / FIX-1129 family) with Reduce Motion the "+N" stays beside the coin pill (no flight): its drawn words (outline
+//      included) are kept >= 8 px under the progress meter's bottom edge where they share columns (375: it overlapped the corner by ~2 px).
+(function(){
+if(!FX30B) return;
+H.classList.add("fx30b");
+var F3 = { up:0, upHide:0, rm:0, rmLast:null };
+var st = document.createElement("style"); st.id = "fx30bCss";
+st.textContent = [
+  "html.fx30b body .up2.fx30Lock .ef2{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;right:92px!important;line-height:1.1!important}",
+  "html.fx30b.pol body .up2.fx30Lock .pb2.lock,html.fx30b body .up2.fx30Lock .pb2.lock{width:72px!important}"
+].join("\n");
+document.head.appendChild(st);
+// U1
+function upLock(){ try{ var rows = document.querySelectorAll("#ups .up2");
+  for(var i=0;i<rows.length;i++){ var d = rows[i], lk = !!d.querySelector(".pb2.lock"); d.classList.toggle("fx30Lock", lk); if(!lk) continue;
+    var ef = d.querySelector(".ef2"), pp = d.querySelector(".pip2"); if(!ef || !pp) continue; pp.style.top = ""; pp.style.visibility = "";
+    var b = ef.offsetTop + ef.offsetHeight; if(!ef.offsetHeight) continue; F3.up++;
+    if(b + 4 > pp.offsetTop){ var t = b + 5; if(t + pp.offsetHeight <= d.clientHeight - 3) pp.style.top = t + "px"; else { pp.style.visibility = "hidden"; F3.upHide++; } } } }catch(e){} }
+if(typeof renderShop === "function"){ var rs30 = renderShop; renderShop = function(){ var r = rs30.apply(this, arguments); upLock(); return r; }; }
+window.addEventListener("resize", function(){ if(screen === "shop") upLock(); });
+// W3
+var pl = $("uicPlus"), mt = $("meter"), busy = false;
+function rmPlus(){ if(busy || !pl || !mt || !rmOn()) return; try{
+  var cs = getComputedStyle(pl); if(+cs.opacity < 0.05 && !(pl.getAnimations && pl.getAnimations().length)) return;
+  var mr = mt.getBoundingClientRect(), mc = getComputedStyle(mt); if(!mr.width || mc.display === "none" || mc.visibility === "hidden") return;
+  var g = document.createRange(); g.selectNodeContents(pl); var ib = g.getBoundingClientRect(); if(!ib.width) return;
+  var sw = (parseFloat(cs.webkitTextStrokeWidth) || 0)/2 + 1, l = ib.left - sw, r = ib.right + sw, t = ib.top - sw;
+  var need = Math.ceil(mr.bottom + 8 - t);
+  F3.rmLast = { ink:[Math.round(l), Math.round(t), Math.round(r), Math.round(ib.bottom + sw)], meter:[Math.round(mr.left), Math.round(mr.top), Math.round(mr.right), Math.round(mr.bottom)], dy:0 };
+  if(r > mr.left && l < mr.right && need > 0){ busy = true; pl.style.top = ((parseFloat(pl.style.top) || 0) + need) + "px"; busy = false; F3.rm++; F3.rmLast.dy = need; lg("fx30b:rmPlus " + need); }
+}catch(e){ busy = false; } }
+if(pl) new MutationObserver(function(){ rmPlus(); }).observe(pl, { childList:true, attributes:true, attributeFilter:["style"] });
+window.__blast.fx30b = function(){ var c = P.win.cam, b = lotBox();
+  return { on:true, up:F3.up, upHide:F3.upHide, rm:F3.rm, rmLast:F3.rmLast, camBy:P.win.camBy || null, cam:c && c.lot ? { tgt:c.tgt == null ? null : Math.round(c.tgt), raw:c.raw == null ? null : Math.round(c.raw), k:+c.k.toFixed(2), done:c.done == null ? null : c.done } : null,
+    lot:b ? { y0:Math.round(b.y0), y1:Math.round(b.y1), cy:Math.round(b.cy), x0:Math.round(b.x0), x1:Math.round(b.x1), n:b.n } : null, H:innerHeight }; };
+})();
+if(!FX30B) window.__blast.fx30b = function(){ var b = lotBox(); return { on:false, camBy:P.win.camBy || null, lot:b ? { y0:Math.round(b.y0), y1:Math.round(b.y1), cy:Math.round(b.cy), x0:Math.round(b.x0), x1:Math.round(b.x1), n:b.n } : null, H:innerHeight }; };
 
 // ---- FX30 INTROFIRST (Khai D-blast-INTROFIRST, 28/11/2026; ?introfirst=0 = off). The level's intro cards (main/intro.js inFirst:
 //      "New: <thing>", "<Booster> Unlocked!") show when the level is started from Home / map / result / Shop (bstPlay), before the
