@@ -101,3 +101,7 @@ Not run in this pass: the gate / foot / time / search bots (no member, TNT count
 ## 7. Files
 
 `src/main/polish2.js`, `src/main/polish2-patch.js`, `src/tools/build-main.js` (step appended), `src/levels6/tools/src-l1-12.js` (slots 7 24 35), `src/levels6/tools/src-l13-36.js` + generated `levels-v6-l13-36.json` (slots 11 29 49 51 52 55), `src/levels6/patch/v14-monument.js` (slot 53 scene), `city-blast/levels-gd/POLISH2/` (this file, `AUDIT.md`, `audit/`, the jpgs, `tools/`), `city-blast/SYNC.md`, `city-blast/LEARNINGS.md`.
+
+## 8. FIX-1130a (30/11): side buildings moved off the camera front (GD-126 / U-3)
+
+The 30/11 testers found that a POLISH2-dressed side part standing in the camera-front sector of the 45-degree opening took a blind player's whole first wave for 1–3%. `src/main/fx1130a.js` (build step `fx1130a`, after `polish2`) moves only those parts, only with POLISH2 on (`?polish2=0` and `?fx1130=0` = unchanged): 11 B (12, 1) → (−18.5, 7.3), 51 C (10.6, −10) → (9.5, −18), 52 C (16.5, −8) → (9.5, −19.5), 55 F (0, 10.5) → (−17, 8). Same members, keys, dress and pad; heroes and protected buildings untouched; `frame.padOut()` = 0; opening zoom +6–7% on 11 and 55. 35's shed stays (it is that level's lesson). Physics changes on those four slots only (physprof 52 `b5324c18 550 93.343` → `3e40427e 589 99.203`; 12 and 53 unchanged). Check: `src/main/check-fix1130a.js`.
