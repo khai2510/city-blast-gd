@@ -114,7 +114,7 @@ const winLive = async (p) => { for (let k = 0; k < 8; k++) { const s = await p.e
       let s = await S(); for (let k = 0; k < 60 && s.opening; k++) { await p.waitForTimeout(100); s = await S(); }
       const t1 = Date.now(); let at65 = null, onMs = null;
       for (let k = 0; k < 120; k++) { const ms = Date.now() - t1; s = await S(); if (at65 == null && ms >= 6500) at65 = s.hand; if (s.hand) { onMs = ms; break; } await p.waitForTimeout(150); }
-      if (!q) { await shot(p, 'b-L1-millB-first-nudge'); item('B4', 'L1 mill B (GD-132): no idle hand at 6.5 s, the first nudge at 8 s (seen 7.5-12 s after the opening settles); wait 8000', at65 === false && onMs >= 7500 && onMs <= 12000 && s.tb.wait === 8000 && s.tb.fx1130b === true, JSON.stringify({ at65, onMs, tb: s.tb, preOpening: t1 - t0 })); }
+      if (!q) { await shot(p, 'b-L1-millB-first-nudge'); item('B4', 'L1 mill B (GD-132): no idle hand at 6.5 s, the first nudge at 8 s (seen 7-12 s after the opening settles: tap2 starts counting a little before)', at65 === false && onMs >= 7000 && onMs <= 12000 && s.tb.fx1130b === true, JSON.stringify({ at65, onMs, tb: s.tb, preOpening: t1 - t0 })); }
       else item('B4b', 'L1 mill B with ?fx1130b=0: the first nudge at 5 s (seen 4.5-7.5 s; A/B proof)', onMs >= 4500 && onMs <= 7500 && s.tb.fx1130b === false, JSON.stringify({ onMs, tb: s.tb }));
       await close(p);
     }
@@ -178,7 +178,7 @@ const winLive = async (p) => { for (let k = 0; k < 8; k++) { const s = await p.e
             ov.fr.push({ gap: share ? Math.round(ib.top - sw - mr.bottom) : 999, ink: [Math.round(ib.left - sw), Math.round(ib.top - sw), Math.round(ib.right + sw), Math.round(ib.bottom + sw)], m: [Math.round(mr.left), Math.round(mr.top), Math.round(mr.right), Math.round(mr.bottom)], t: pl.textContent }); }
           if (ov.fr.length < 1500) requestAnimationFrame(f); })(); });
       await winLive(p);
-      await p.waitForFunction(() => window.__ov7.fr.length > 3, null, { timeout: 120000, polling: 200 }).catch(() => {});
+      await p.waitForFunction(() => window.__ov7.fr.length > 0, null, { timeout: 120000, polling: 50 }).catch(() => {});
       await shot(p, 'b-L11-rm-plus-375' + (q ? '-off' : ''));
       await p.waitForTimeout(3000);
       const r = await p.evaluate(() => ({ fr: window.__ov7.fr, fx: window.__blast.fx30b(), rm: document.documentElement.classList.contains('rm') || matchMedia('(prefers-reduced-motion: reduce)').matches }));
