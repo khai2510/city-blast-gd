@@ -77,6 +77,9 @@ const STEPS = [
   // ---- Agents-Game (FIX-1130a, tester round 30/11 GD-126 / GD-127): surroundings only, LAST (moves POLISH2-dressed side parts in the level data at load)
   { id: 'fx1130a', what: 'FIX-1130a: GD-126 POLISH2 side buildings moved off the camera front on 11 51 52 55 (same part and look, only with POLISH2 on); GD-127 L9 opens on the side that shows the chimney; ?fx1130=0 = off', run: ['main/fx1130a-patch.js', '$IN', '$OUT'],
     src: ['main/fx1130a-patch.js', 'main/fx1130a.js'], marks: ['<!-- main/fx1130a.js -->', '// ---- main/fx1130a.js', '// ---- end main/fx1130a.js'] },
+  // ---- Agents-Game (FIX-1201b, tester round 01/12 UX-132..135 group A): screen fixes only (fail card tick label, Map node hit area / press / lock shake, Get more badge), LAST
+  { id: 'fx1201b', what: 'FIX-1201b: UX-132 fail card tick labelled with its goal (HUD style), UX-134 Map nodes >= 49 px hit area, UX-135 pressed state on cleared / locked nodes + locked shake (none with Reduce Motion), UX-133 Get more: pack size on the art, price only on the button; ?fx1201b=0 = off', run: ['main/fx1201b-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1201b-patch.js', 'main/fx1201b.js'], marks: ['<!-- main/fx1201b.js -->', '// ---- main/fx1201b.js', '// ---- end main/fx1201b.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
