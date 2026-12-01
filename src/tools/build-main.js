@@ -77,6 +77,9 @@ const STEPS = [
   // ---- Agents-Game (FIX-1130a, tester round 30/11 GD-126 / GD-127): surroundings only, LAST (moves POLISH2-dressed side parts in the level data at load)
   { id: 'fx1130a', what: 'FIX-1130a: GD-126 POLISH2 side buildings moved off the camera front on 11 51 52 55 (same part and look, only with POLISH2 on); GD-127 L9 opens on the side that shows the chimney; ?fx1130=0 = off', run: ['main/fx1130a-patch.js', '$IN', '$OUT'],
     src: ['main/fx1130a-patch.js', 'main/fx1130a.js'], marks: ['<!-- main/fx1130a.js -->', '// ---- main/fx1130a.js', '// ---- end main/fx1130a.js'] },
+  // ---- Agents-Game (FIX-1201a, tester round 01/12 GD-135 / GD-137): camera only, LAST (wraps the final updateCamera; frame.js refitFocus hook)
+  { id: 'fx1201a', what: 'FIX-1201a: GD-135 the idle camera sway is held while planning (same pixel = same member); GD-137 the post-blast refit frames the hero remains, not the whole lot; ?fx1201=0 = off', run: ['main/fx1201a-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1201a-patch.js', 'main/fx1201a.js'], marks: ['<!-- main/fx1201a.js -->', '// ---- main/fx1201a.js', '// ---- end main/fx1201a.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
