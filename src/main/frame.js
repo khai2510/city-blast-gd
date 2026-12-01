@@ -243,7 +243,11 @@
       // wrapper applied) for a few frames and nudge the offset (and, if it is too big, the zoom) until it sits 16 px inside the sides
       // and inside the play rect, + 3 px for the sway. The same correction holds a hard / boss opening's lot (F4 / F5 a): the engine's
       // yaw sway turns the view 1-3 degrees off the solved yaw.
-      var fixP = S.ch ? null : S.refit || S.hard ? S.pts : S.gpts;   // F6 holds its own fit (sway included)
+      // F6 holds its own fit (sway included). FIX-1201a (S.hero, only set through API.refitFocus; ?fx1201=0 never sets it): a refit on the
+      // hero remains can zoom in past 1 (rescue C1b: zoomK 0.78), where v14 levels the view and slides the look-at onto the hero's SPAWN
+      // axis (tiltK), which fitCH does not model: the framed box ran 24 px past the right side. So it gets the same live-camera
+      // correction as the other refits, on what it fitted (hero remains + protected buildings).
+      var fixP = S.ch ? (S.hero ? S.lpts : null) : S.refit || S.hard ? S.pts : S.gpts;
       if(R22 && fixP && S.live && FR.W > 0.98 && S.t >= S.dur && (S.fixN || 0) < 40 && ((S.fixF = (S.fixF || 0) + 1) % 3 === 0)){
         camera.updateMatrixWorld(); camera.updateProjectionMatrix(); var A2 = area(), P2 = fixP, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
         for(var i2=0;i2<P2.length;i2+=3){ _v.set(P2[i2], P2[i2+1], P2[i2+2]).project(camera); var px = (_v.x + 1)/2*VW, py = (1 - _v.y)/2*VH; if(px < x0) x0 = px; if(px > x1) x1 = px; if(py < y0) y0 = py; if(py > y1) y1 = py; }
