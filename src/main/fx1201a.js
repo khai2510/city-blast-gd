@@ -11,8 +11,9 @@
   //   moved side buildings were the tallest standing things in the frame and a blind wave 2 went there (52 lodge C, 55 house F, 11 gate
   //   C). The refit now frames the HERO's remains (frame.js API.refitFocus): its members that still stand (base standing(): at spawn
   //   height and upright, or upright with the top still >= 3 m up: a tower that sat down a storey) with their drawn dress; if none
-  //   stands, its members still alive (the rubble). Look-at, centre and fit are the
-  //   hero remains; the rest is frame.js as before (F6 fitCH / placeCH: one distance for the 4 faces and the sway, 16 px sides, FILL_HH of
+  //   stands, its members still alive (the rubble). Look-at and centre are the hero
+  //   remains; the fit holds them and the protected (blue) buildings (the player must still see what not to hit; the old refit fitted
+  //   those too); side buildings may fall off the frame. The rest is frame.js as before (F6 fitCH / placeCH: one distance for the 4 faces and the sway, 16 px sides, FILL_HH of
   //   the play height, zoom through clampZoom, so v14's clearance (camera never inside a building) and perf P3's ease still apply).
   //   Side buildings may stay at the frame edge. L1 keeps FIX-1129 (its standing mill B). No hero left: the old refit.
   // ?fx1201=0 = today's behaviour exactly (no hold, no refitFocus). Test API: window.__blast.fx1201a.
@@ -37,7 +38,9 @@
       var M = sel(upright); if(!M.length){ M = sel(null); tag = "alive"; } if(!M.length) return null;
       var P = [], x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
       M.forEach(function(b){ var p = b.P || b.spawn; x0 = Math.min(x0, p.x - b.half[0]); x1 = Math.max(x1, p.x + b.half[0]); z0 = Math.min(z0, p.z - b.half[2]); z1 = Math.max(z1, p.z + b.half[2]); corners(b, P, tag !== "alive"); });
-      return { pts:new Float32Array(P), hx:(x0 + x1)/2, hz:(z0 + z1)/2, tag:tag, n:M.length }; };
+      // the fit also holds the protected (blue) buildings still there, as the old refit did: the player must see what not to hit
+      var LP = P.slice(); blocks.forEach(function(b){ if(b.keep && !b.anchor && !b.prop && !b.bonus && !b.dead && b.spawn) corners(b, LP, true); });
+      return { pts:new Float32Array(P), lpts:new Float32Array(LP), hx:(x0 + x1)/2, hz:(z0 + z1)/2, tag:tag, n:M.length }; };
     // test API: per part, the screen box of what still STANDS (upright(): members + dress, clipped to the play rect between the HUD and the tray),
     // the part that reaches tallest on screen ("dominant"), and the hero remains' box centre
     FX.view = function(){ camera.updateMatrixWorld(); var top = topH(), bot = VH - botH(), parts = {}, ids = heroIds();

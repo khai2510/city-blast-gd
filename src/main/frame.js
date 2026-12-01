@@ -305,8 +305,9 @@
         // F8: the R22 re-frame keeps zooming onto what still counts (UX-71), not onto the pad
         S.cpts = S.lpts = H.pts; var SP = FX1129 && levelIdx === 0 ? standPts() : null; if(SP){ S.cpts = S.lpts = SP; S.stand = true; }   // FIX-1129 GD-118 (L1 only)
         // FIX-1201a GD-137 (main/fx1201a.js sets API.refitFocus; ?fx1201=0 = not set, the line above as before): what to frame after a
-        // blast = the hero's remains ({ pts, hx, hz }: look-at, centred and fitted), not every remaining member of the lot
-        else if(API.refitFocus){ var RF = null; try{ RF = API.refitFocus(); }catch(e){ console.error("main/frame.js refitFocus", e); } if(RF && RF.pts){ S.cpts = S.lpts = RF.pts; S.hx = RF.hx; S.hz = RF.hz; S.hero = RF.tag || true; } }
+        // blast = the hero's remains ({ pts, hx, hz, lpts }: look-at and centre = the hero remains; fitted = lpts (the hero remains + the
+        // protected buildings), not every remaining member of the lot
+        else if(API.refitFocus){ var RF = null; try{ RF = API.refitFocus(); }catch(e){ console.error("main/frame.js refitFocus", e); } if(RF && RF.pts){ S.cpts = RF.pts; S.lpts = RF.lpts || RF.pts; S.hx = RF.hx; S.hz = RF.hz; S.hero = RF.tag || true; } }
         fitCH(S); placeCH(S); zMax = Math.max(zMax, S.D/dist + 0.25); } else solve(S, true);   // F6: what still counts, one distance for the 4 faces
       S.zOpen = clampZoom(S.D/dist); S.zFrom = REDUCED ? S.zOpen : zoomK; S.zEnd = Math.max(1, S.zFrom, S.zOpen) + 0.25;
       S.sx = S.sxT; S.sy = S.syT; FR.S = S; FR.W = 0; FR.n++; FR.refits = (FR.refits || 0) + 1;
