@@ -80,6 +80,9 @@ const STEPS = [
   // ---- Agents-Game (FIX-1201a, tester round 01/12 GD-135 / GD-137): camera only, LAST (wraps the final updateCamera; frame.js refitFocus hook)
   { id: 'fx1201a', what: 'FIX-1201a: GD-135 the idle camera sway is held while planning (same pixel = same member); GD-137 the post-blast refit frames the hero remains, not the whole lot; ?fx1201=0 = off', run: ['main/fx1201a-patch.js', '$IN', '$OUT'],
     src: ['main/fx1201a-patch.js', 'main/fx1201a.js'], marks: ['<!-- main/fx1201a.js -->', '// ---- main/fx1201a.js', '// ---- end main/fx1201a.js'] },
+  // ---- Agents-Game (FIX-1201b, tester round 01/12 UX-132..135 group A): screen fixes only (fail card tick label, Map node hit area / press / lock shake, Get more badge), LAST
+  { id: 'fx1201b', what: 'FIX-1201b: UX-132 fail card tick labelled with its goal (HUD style), UX-134 Map nodes >= 49 px hit area, UX-135 pressed state on cleared / locked nodes + locked shake (none with Reduce Motion), UX-133 Get more: pack size on the art, price only on the button; ?fx1201b=0 = off', run: ['main/fx1201b-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1201b-patch.js', 'main/fx1201b.js'], marks: ['<!-- main/fx1201b.js -->', '// ---- main/fx1201b.js', '// ---- end main/fx1201b.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
