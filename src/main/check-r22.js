@@ -123,7 +123,14 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
       await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || (s.phase === 'plan'); }, null, { timeout: 600000, polling: 300 });
       await p.waitForTimeout(400);
       const s = await st(p); await p.waitForTimeout(1000); await settled(p);
-      const r = await p.evaluate(() => ({ m: window.__blast.frame.measureRem ? window.__blast.frame.measureRem() : null, x: window.__blast.polish.r22(), fs: window.__blast.frame.state() }));
+      // FIX-1201a (GD-137): with the fix on, the refit frames the HERO's remains (fx1201a.last set), not every remaining member, so a side
+      // building may now sit at or past the frame edge by design. C1 then measures the box the refit framed (fx1201a.view().rem, the
+      // hero remains clipped to the play rect) with the same 16 px sides / play rect / fill asserts; ?fx1201=0 and builds without the
+      // step measure measureRem() exactly as before. Nothing else in C1 changes.
+      const r = await p.evaluate(() => { const B = window.__blast, F = B.fx1201a, m0 = B.frame.measureRem ? B.frame.measureRem() : null, x = B.polish.r22(), fs = B.frame.state();
+        if (!(F && F.on && F.last) || !m0) return { m: m0, x, fs };
+        const v = F.view(), rm = v && v.rem; if (!rm) return { m: m0, x, fs, hero: null };
+        const top = v.top, bot = v.bot; return { m: Object.assign({}, m0, { box: rm.raw, fillH: +((rm.raw[3] - rm.raw[1]) / (bot - top)).toFixed(3), fillW: +((rm.raw[2] - rm.raw[0]) / v.VW).toFixed(3), hero: rm.tag, all: m0.box }), x, fs }; });
       await shot(p, 'r22-refit' + (q ? '-off' : ''));
       if (q) { console.log('     ?r22=0 after the blast:', JSON.stringify(r.m)); await close(p); continue; }
       const b = r.m && r.m.box, A = r.m;

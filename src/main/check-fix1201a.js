@@ -73,11 +73,13 @@ const tapMember = async (p, i) => { const v = await p.evaluate((i) => { const B 
 // the tester's blind wave: lowest standing storey, nearest on screen first, n members
 const blindPick = (p, n) => p.evaluate((n) => { const B = window.__blast;
   const cand = B.members().filter(m => !m.keep && !m.prop && m.onScreen && m.standing !== false && m.sx > 8 && m.sx < 385 && m.sy > 90 && m.sy < 760);
-  if (!cand.length) return []; const minY = Math.min(...cand.map(m => m.y)); return cand.filter(m => m.y < minY + 2.5).sort((a, b) => b.sy - a.sy).slice(0, n).map(m => m.i); }, n);
+  if (!cand.length) return []; const minY = Math.min(...cand.map(m => m.y));
+  return cand.filter(m => m.y < minY + 2.5 && (m.pickable || B.tap2.visPt(m.i))).sort((a, b) => b.sy - a.sy).slice(0, n).map(m => m.i); }, n);   // only what the player can see
 // the part that stands tallest on screen; its lowest, nearest standing member
 const tallPick = (p) => p.evaluate(() => { const B = window.__blast, v = B.fx1201a.view(), bid = B.fx1130a.bids(), k = v.dominant; if (!k) return null;
   const M = B.members().filter(m => bid[m.i] === k && m.onScreen && m.standing !== false && !m.keep && m.sx > 8 && m.sx < 385 && m.sy > v.top && m.sy < v.bot); if (!M.length) return null;
-  const y0 = Math.min(...M.map(m => m.y)); const g = M.filter(m => m.y < y0 + 2.5).sort((a, b) => b.sy - a.sy); return { part: k, i: g[0].i }; });
+  const V = M.filter(m => m.pickable || B.tap2.visPt(m.i)); if (!V.length) return { part: k, i: null };   // the lowest storey the player can see
+  const y0 = Math.min(...V.map(m => m.y)); const g = V.filter(m => m.y < y0 + 2.5).sort((a, b) => b.sy - a.sy); return { part: k, i: g[0].i }; });
 const tnt = (p) => p.evaluate(() => { const s = window.__blast.state(); return (s.stock && s.stock.tnt) != null ? s.stock.tnt : s.tnt; });
 const blastAndWait = async (p) => { await tap(p, '#blast');
   await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase !== 'plan'; }, null, { timeout: 60000, polling: 100 }).catch(() => {});
@@ -134,11 +136,11 @@ const ptMove = (S) => { let w = 0; for (const s of S) s.pts.forEach((v, i) => { 
         // wave 2 (measurement): the tallest-standing tap, then the tester's blind wave 2
         const t1 = await tnt(p), tall = await tallPick(p), w2 = { tall: null, blind: [] };
         if (o.phase === 'plan' && t1 > 0) {
-          if (tall) w2.tall = Object.assign({ want: tall.part }, (await tapMember(p, tall.i)) || { miss: true });
+          if (tall) w2.tall = Object.assign({ want: tall.part }, (tall.i != null && await tapMember(p, tall.i)) || { miss: true });
           const n2 = Math.max(0, Math.ceil(t1 / 3) - 1); for (const i of await blindPick(p, n2)) { await still(p); w2.blind.push(await tapMember(p, i)); }
         }
         res[tag] = { lv, off: !!q, att, t0, w1, after: o, w2 };
-        W2[tag] = { w1: w1.map(h => h && (h.miss ? 'miss' : h.part + '#' + h.i)).join(' '), pct1: +(o.pct * 100).toFixed(1), dominant: o.view && o.view.dominant, rem: o.view && o.view.rem, tall: w2.tall && (w2.tall.miss ? 'miss' : w2.tall.part + '#' + w2.tall.i), blind2: w2.blind.map(h => h && (h.miss ? 'miss' : h.part + '#' + h.i)).join(' ') };
+        W2[tag] = { w1: w1.map(h => h && (h.miss ? 'miss' : h.part + '#' + h.i)).join(' '), pct1: +(o.pct * 100).toFixed(1), dominant: o.view && o.view.dominant, rem: o.view && o.view.rem, tall: w2.tall && (w2.tall.miss ? 'miss(' + w2.tall.want + ')' : w2.tall.part + '#' + w2.tall.i), blind2: w2.blind.map(h => h && (h.miss ? 'miss' : h.part + '#' + h.i)).join(' ') };
         console.log('     ' + tag + ' ' + JSON.stringify(W2[tag]));
       } finally { await close(p); }
       if (!again) break;

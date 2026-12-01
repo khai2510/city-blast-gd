@@ -53,9 +53,10 @@
         if(!e.keep && h > domH){ domH = h; dom = k; }
         if(e.hero){ hb = hb ? [Math.min(hb[0], e.x0), Math.min(hb[1], e.y0), Math.max(hb[2], e.x1), Math.max(hb[3], e.y1)] : [e.x0, e.y0, e.x1, e.y1]; } });
       var R = heroRem(), rem = null;   // the hero remains the refit frames (upright members, else the rubble), clipped to the play rect
-      if(R){ var a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for(var j=0;j<R.pts.length;j+=3){ _w.set(R.pts[j], R.pts[j+1], R.pts[j+2]).project(camera); if(_w.z > 1 || _w.z < -1) continue;
-          var ux = Math.max(0, Math.min(VW, (_w.x + 1)/2*VW)), uy = Math.max(top, Math.min(bot, (1 - _w.y)/2*VH)); a0 = Math.min(a0, ux); a1 = Math.max(a1, ux); b0 = Math.min(b0, uy); b1 = Math.max(b1, uy); }
-        if(a1 >= a0) rem = { tag:R.tag, n:R.n, box:[Math.round(a0), Math.round(b0), Math.round(a1), Math.round(b1)], cx:Math.round((a0 + a1)/2), cy:Math.round((b0 + b1)/2), w:Math.round(a1 - a0), h:Math.round(b1 - b0) }; }
+      if(R){ var a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9, r0 = 1e9, r1 = -1e9, s0 = 1e9, s1 = -1e9; for(var j=0;j<R.pts.length;j+=3){ _w.set(R.pts[j], R.pts[j+1], R.pts[j+2]).project(camera); if(_w.z > 1 || _w.z < -1) continue;
+          var rx = (_w.x + 1)/2*VW, ry = (1 - _w.y)/2*VH, ux = Math.max(0, Math.min(VW, rx)), uy = Math.max(top, Math.min(bot, ry));
+          a0 = Math.min(a0, ux); a1 = Math.max(a1, ux); b0 = Math.min(b0, uy); b1 = Math.max(b1, uy); r0 = Math.min(r0, rx); r1 = Math.max(r1, rx); s0 = Math.min(s0, ry); s1 = Math.max(s1, ry); }
+        if(a1 >= a0) rem = { tag:R.tag, n:R.n, box:[Math.round(a0), Math.round(b0), Math.round(a1), Math.round(b1)], raw:[Math.round(r0), Math.round(s0), Math.round(r1), Math.round(s1)], cx:Math.round((a0 + a1)/2), cy:Math.round((b0 + b1)/2), w:Math.round(a1 - a0), h:Math.round(b1 - b0) }; }
       return { lv:levelIdx + 1, VW:VW, VH:VH, top:Math.round(top), bot:Math.round(bot), parts:out, rem:rem, dominant:dom, domHero:!!(dom && out[dom].hero), hero:ids,
         heroBox:hb ? hb.map(Math.round) : null, heroCx:hb ? Math.round((hb[0] + hb[2])/2) : null, heroCy:hb ? Math.round((hb[1] + hb[3])/2) : null }; };
     FX.sway = function(){ var t = 0; try{ t = swayT; }catch(e){} return { on:FX.on, held:FX.hold != null, swayT:+t.toFixed(4), idle:+(0.06*Math.sin(t*0.35)).toFixed(5), holds:FX.holds, yaw:+yaw.toFixed(5), baseYaw:+baseYaw.toFixed(5) }; };
