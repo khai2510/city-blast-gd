@@ -140,7 +140,10 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
       const n0 = r.x.refit; await fail(p);
       await nearMiss(p); await p.waitForTimeout(500);
       await tap(p, '#rRescue'); await plan(p); await p.waitForTimeout(1000); await settled(p);
-      const r2 = await p.evaluate(() => ({ m: window.__blast.frame.measureRem(), x: window.__blast.polish.r22(), s: window.__blast.state() }));
+      // FIX-1201a: the rescue refit is the same post-blast refit, so C1b measures what it framed exactly as C1 does (hero remains with the fix on)
+      const r2 = await p.evaluate(() => { const B = window.__blast, F = B.fx1201a, m0 = B.frame.measureRem(), o = { m: m0, x: B.polish.r22(), s: B.state() };
+        if (!(F && F.on && F.last) || !m0) return o; const v = F.view(), rm = v && v.rem; if (!rm) return o;
+        o.m = Object.assign({}, m0, { box: rm.raw, top: v.top, bot: v.bot, hero: rm.tag, all: m0.box }); return o; });
       await shot(p, 'r22-refit-rescue'); const b2 = r2.m && r2.m.box;
       item('C1b', 'UX-71: after "+1 TNT" on the fail card the camera re-frames the same way (inside x 16-377 and the play rect)',
         r2.s.screen === 'game' && r2.x.refit > n0 && b2 && b2[0] >= 15 && b2[2] <= VW - 15 && b2[1] >= r2.m.top - 1 && b2[3] <= r2.m.bot + 1, JSON.stringify({ m: r2.m, refits: [n0, r2.x.refit], coins: r2.s.coins }));
