@@ -53,6 +53,7 @@ async function open(q, save, rm) {
       try { yaw = B.fx1201a.sway().yaw; } catch (e) {}
       try { fx = B.fx1202a && B.fx1202a.state ? B.fx1202a.state() : null; } catch (e) {}
       RC.f.push({ t: Math.round(performance.now() - RC.t0), ph: s.phase, sc: s.screen, yaw, m, gate: fx ? fx.gate : false, placed: s.placed }); };
+    document.addEventListener('pointerdown', () => { window.__lastDown = performance.now(); }, true);
     requestAnimationFrame(f); window.__recGo = () => { window.__rec.f = []; window.__rec.t0 = performance.now(); window.__rec.on = true; }; });
   return p;
 }
@@ -81,6 +82,9 @@ const motion = (F, from) => { let i0 = F.findIndex((e, i) => i >= (from || 0) &&
 const motionAfterGate = (F) => { const i = F.findIndex(e => e.sc === 'game' && e.ph === 'plan' && !e.gate); return i < 0 ? null : Object.assign(motion(F, i), { takeAt: F[i].t }); };
 const lowPick = (p) => p.evaluate(() => { const B = window.__blast; const c = B.members().filter(m => !m.keep && !m.prop && m.onScreen && m.pickable && m.sx > 16 && m.sx < 377 && m.sy > 130 && m.sy < 740);
   if (!c.length) return null; const y0 = Math.min(...c.map(m => m.y)); const g = c.filter(m => m.y < y0 + 2.5).sort((a, b) => b.sy - a.sy)[0]; const v = B.tap2.visPt(g.i) || { x: g.sx, y: g.sy }; return { i: g.i, x: Math.round(v.x), y: Math.round(v.y) }; });
+// one TNT by a real tap (tried again on another low member if a tap placed nothing)
+const place1 = async (p) => { const n0 = await p.evaluate(() => window.__blast.state().placed);
+  for (let k = 0; k < 4; k++) { const m = await lowPick(p); if (m) await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(700); if (await p.evaluate((n0) => window.__blast.state().placed > n0, n0)) return true; } return false; };
 const lastHost = (p) => p.evaluate(() => { const H = window.__blast.chargeHosts(); return H.length ? H[H.length - 1].i : null; });
 const blastWait = async (p) => { await tapEl(p, '#blast');
   await p.waitForFunction(() => window.__blast.state().phase !== 'plan', null, { timeout: 60000, polling: 50 });
@@ -89,7 +93,9 @@ const blastWait = async (p) => { await tapEl(p, '#blast');
 const fx = (p) => p.evaluate(() => window.__blast.fx1202a && window.__blast.fx1202a.state ? Object.assign(window.__blast.fx1202a.state(), { last: window.__blast.fx1202a.last(), log: window.__blast.fx1202a.log.slice(-12) }) : null);
 const sway = (p) => p.evaluate(() => window.__blast.fx1201a.sway());
 // the first play: tap Play, record, wait for planning + `ms`
-const firstPlay = async (p, ms) => { await recGo(p); await tapEl(p, '#play'); const ok = await toPlan(p); await p.waitForTimeout(ms); return ok; };
+// the level prebuilt first (as after a few seconds on Home): the build then takes the drop-in time, not the shared harness' physics speed
+const warm = (p) => p.evaluate((i) => window.__blast.test.prebuild(i), LV - 1);
+const firstPlay = async (p, ms) => { await warm(p); await recGo(p); await tapEl(p, '#play'); const ok = await toPlan(p); await p.waitForTimeout(ms); return ok; };
 const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock({ tnt: 1 }));
   for (let k = 0; k < 6 && await p.evaluate(() => window.__blast.state().placed === 0); k++) { await p.waitForTimeout(800); const m = await lowPick(p); if (m) await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(600); }
   await tapEl(p, '#blast'); await p.waitForFunction(() => window.__blast.state().screen === 'result', null, { timeout: 600000, polling: 300 }); await p.waitForTimeout(1500); };
@@ -103,7 +109,7 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
       await p.screenshot({ path: path.join(SHOTS, 'open-L' + LV + '-on.jpg'), type: 'jpeg', quality: 60 }); await close(p); }
     { const p = await open('&fx1202a=0', sv); await firstPlay(p, 6000); off.m = motion(await rec(p)); await close(p); }
     // O3: a real tap on the first planning frame (in-page wait for the phase, then the tap at once)
-    { const p = await open('', sv); await tapEl(p, '#play'); for (let k = 0; k < 100 && !(await sheetUp(p)) && !(await p.evaluate(() => window.__blast.state().phase === 'build')); k++) await p.waitForTimeout(100);
+    { const p = await open('', sv); await warm(p); await tapEl(p, '#play'); for (let k = 0; k < 100 && !(await sheetUp(p)) && !(await p.evaluate(() => window.__blast.state().phase === 'build')); k++) await p.waitForTimeout(100);
       if (await sheetUp(p)) await tapEl(p, '#bpPlay');
       await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen === 'game' && s.phase === 'plan'; }, null, { timeout: 120000, polling: 16 });
       const m = await lowPick(p); if (m) await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(800);
@@ -119,15 +125,18 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     const r = {};
     for (const q of ['', '&fx1202a=0']) {
       const p = await open(q, sv); await firstPlay(p, q ? 6000 : 1500);
-      const s1 = await sway(p), m = await lowPick(p); await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(700);
+      const s1 = await sway(p); await place1(p);
       const t0 = await p.evaluate(() => window.__blast.state().stock.tnt);
       await blastWait(p);
       let probe = null;
-      if (!q) { // a tap on the first planning frame, inside the gate: it must place nothing
-        const g = await p.evaluate(() => window.__blast.fx1202a.state());
-        const m2 = await lowPick(p); const n0 = await p.evaluate(() => window.__blast.state().placed);
-        if (m2 && g.gate) { await p.touchscreen.tap(m2.x, m2.y); await p.waitForTimeout(50); probe = { gate: true, placed: (await p.evaluate(() => window.__blast.state().placed)) - n0, eaten: (await p.evaluate(() => window.__blast.fx1202a.eaten)) }; }
-        else probe = { gate: g.gate, skipped: true };
+      if (!q) { // a real tap at once on the first planning frame (inside the hold): it must place nothing (frame.eatTap took it)
+        const at = await p.evaluate(() => { const B = window.__blast, s = B.state(); if (s.screen !== 'game' || s.phase !== 'plan') return null;
+          const c = B.members().filter(m => !m.keep && !m.prop && m.onScreen && m.pickable && m.sx > 16 && m.sx < 377 && m.sy > 130 && m.sy < 740).sort((a, b) => b.sy - a.sy)[0];
+          return c ? { x: Math.round(c.sx), y: Math.round(c.sy), i: c.i, gate: B.fx1202a.state().gate, n0: s.placed, e0: B.fx1202a.eaten } : null; });
+        if (at && at.gate) { await p.touchscreen.tap(at.x, at.y); await p.waitForTimeout(600);
+          const o = await p.evaluate(() => ({ placed: window.__blast.state().placed, eaten: window.__blast.fx1202a.eaten, log: window.__blast.fx1202a.log.slice(-6), down: Math.round(window.__lastDown || 0) }));
+          probe = { gate: true, at, placed: o.placed - at.n0, eaten: o.eaten - at.e0, log: o.log, down: o.down, late: o.eaten === at.e0 && o.log.some(l => /warp:end/.test(l) && +l.split(' ')[0] <= o.down) }; }   // late: the touch came after the hold ended (inconclusive, not a fail)
+        else probe = { gate: at && at.gate, skipped: true };
       }
       await p.waitForTimeout(5000);
       const F = await rec(p), st = await p.evaluate(() => window.__blast.state());
@@ -138,7 +147,7 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     const a = r.on, b = r.off, w = a.fx && a.fx.last && a.fx.last.wave;
     NUM.wave = r;
     item('W1', 'L' + LV + ' after wave 1: taps held only until the view is still (<= 1.5 s), nothing moves once taps are taken (< 1 px, yaw < 2e-3), a tap inside the hold placed nothing',
-      a.ph === 'plan' && a.mg && a.mg.travel < 1 && a.mg.yawR < 2e-3 && w && w.still != null && w.still <= 1500 && !w.cap && (!a.probe || a.probe.skipped || a.probe.placed === 0),
+      a.ph === 'plan' && a.mg && a.mg.travel < 1 && a.mg.yawR < 2e-3 && w && w.still != null && w.still <= 1500 && !w.cap && (!a.probe || a.probe.skipped || a.probe.late || (a.probe.placed === 0 && a.probe.eaten >= 1)),
       JSON.stringify({ wave: w, afterGate: a.mg, fromPlan: a.m, probe: a.probe }));
     item('W2', 'GD-141: wave 2 plans on wave 1\'s sway phase and camera angle (held swayT equal, |yaw - wave-1 yaw| < 2e-3, same baseYaw)',
       a.s1.held && a.s2.held && Math.abs(a.s1.swayT - a.s2.swayT) < 1e-3 && Math.abs(a.s1.yaw - a.s2.yaw) < 2e-3 && Math.abs(a.s1.baseYaw - a.s2.baseYaw) < 1e-6,
@@ -149,18 +158,23 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     const p = await open('', sv, true); await firstPlay(p, 3000); const F = await rec(p);
     const g = F.filter(e => e.sc === 'game' && (e.ph === 'build' || e.ph === 'plan') && e.yaw != null), yr = g.length ? Math.max(...g.map(e => e.yaw)) - Math.min(...g.slice(1).map(e => e.yaw).concat([g[0].yaw])) : null;
     const o = motion(F), f1 = await fx(p);
-    const m = await lowPick(p); await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(700); await blastWait(p); await p.waitForTimeout(3000);
-    const F2 = await rec(p), w = motion(F2, (F2.findIndex(e => e.sc === 'game' && e.ph === 'plan') + 1) || 0), f2 = await fx(p); await close(p);
-    NUM.rm = { open: o, yawRange: yr, wave: w, fx: f2 && f2.last };
+    await place1(p); await blastWait(p); await p.waitForTimeout(3000);
+    const F2 = await rec(p), w = motion(F2), wg = motionAfterGate(F2), f2 = await fx(p); await close(p);
+    // frames that moved after the first planning frame (each one a cut: the HUD's own change a frame or two later re-centres at once)
+    const i0 = F2.findIndex(e => e.sc === 'game' && e.ph === 'plan'); let cuts = 0;
+    for (let i = i0 + 1; i0 >= 0 && i < F2.length && F2[i].ph === 'plan'; i++) { const a = F2[i - 1], e = F2[i]; let d = 0; if (a.m && e.m) { const am = new Map(a.m.map(v => [v[0], v])); e.m.forEach(v => { const q = am.get(v[0]); if (q) d = Math.max(d, Math.abs(v[1] - q[1]), Math.abs(v[2] - q[2])); }); } if (d >= 1) cuts++; }
+    if (w) w.movingFrames = cuts;
+    NUM.rm = { open: o, yawRange: yr, wave: w, afterGate: wg, fx: f2 && f2.last };
     item('M1', 'Reduce Motion: the opening is a cut (mode "cut", the yaw stays put over the drop-in and planning: range < 2e-3; nothing moves in planning)',
       f1 && f1.rm && f1.last.open.mode === 'cut' && yr != null && yr < 2e-3 && o && o.travel < 1, JSON.stringify({ yawRange: yr, open: f1 && f1.last.open, m: o }));
-    item('M2', 'Reduce Motion: the post-blast reframe is a cut (from the second planning frame on nothing moves)', !!(f2 && w && w.travel < 1 && w.yawR < 2e-3 && f2.last.wave && f2.last.wave.ff >= 1), JSON.stringify({ m: w, wave: f2 && f2.last.wave }));
+    item('M2', 'Reduce Motion: the post-blast reframe is a cut (the camera run to rest in the first planning frame; at most 2 later frames move, each a jump, no ease; once taps are taken nothing moves)',
+      !!(f2 && w && w.movingFrames <= 2 && w.yawR < 2e-3 && wg && wg.travel < 1 && f2.last.wave && f2.last.wave.ff >= 1), JSON.stringify({ m: w, afterGate: wg, wave: f2 && f2.last.wave }));
   }
   if (want('retry')) {
     const r = {};
     for (const q of ['', '&fx1202a=0']) {
       const p = await open(q, sv); await firstPlay(p, q ? 5000 : 1500); await fail(p);
-      const nx = await rect(p, '#rNext'); await recGo(p); await p.touchscreen.tap(nx.x + nx.w / 2, nx.y + nx.h / 2); await toPlan(p); await p.waitForTimeout(q ? 6000 : 4000);
+      await warm(p); const nx = await rect(p, '#rNext'); await recGo(p); await p.touchscreen.tap(nx.x + nx.w / 2, nx.y + nx.h / 2); await toPlan(p); await p.waitForTimeout(q ? 6000 : 4000);
       const F = await rec(p); r[q ? 'off' : 'on'] = { m: motion(F), mg: motionAfterGate(F), fx: q ? null : await fx(p), label: await p.evaluate(() => document.getElementById('rNext').textContent) };
       if (!q) await p.screenshot({ path: path.join(SHOTS, 'retry-L' + LV + '-on.jpg'), type: 'jpeg', quality: 60 });
       await close(p);

@@ -32,8 +32,9 @@
     // ---- frame.js hooks
     FA.fx2 = {
       open:function(S){ var m = REDUCED ? "cut" : FX.retryNow ? "cut" : S.turn ? "par" : null; if(m === "cut") FX.cuts++; if(cur) cur.mode = m || "zoom"; lg2("open:" + (m || "zoom") + (FX.retryNow ? ":retry" : "") + (REDUCED ? ":rm" : "")); return m; },
+      // 2 (offset + yaw) through the opening (+ 2 frames), and through a Reduce Motion reframe (a cut: a HUD change re-centres at once)
       lock:function(S){ var on = !!(S && S.live && !S.refit && live() && (phase === "build" || openMoving(S)));
-        if(on){ FX.lockTail = 2; return true; } if(FX.lockTail > 0){ FX.lockTail--; return true; } return false; } };
+        if(on){ FX.lockTail = 2; return 2; } if(FX.lockTail > 0){ FX.lockTail--; return 2; } return FX.w && FX.w.rm && phase === "plan" ? 2 : 0; } };
     // ---- the stillness meter: fixed world points (the lot's box at level start) projected each frame after the whole camera chain
     var _p = new THREE.Vector3(), PTS = null, prevS = null, prevT = 0;
     var lotPts = function(){ var x0 = 1e9, x1 = -1e9, y1 = 0, z0 = 1e9, z1 = -1e9;
@@ -103,7 +104,7 @@
       meter();
       if(cur && cur.still == null && ph === "plan" && still()) cur.still = Math.round(performance.now() - cur.t0);
       if(W2){ var el = performance.now() - W2.t0;
-        if(ph !== "plan" || (still() && W2.n >= 2) || el > WARP_MAX){ if(FX.wave){ FX.wave.still = Math.round(el); FX.wave.cap = el > WARP_MAX; FX.wave.eaten = FX.eaten - FX.wave.eaten0; FX.wave.ff = W2.ff; } FX.w = null; lg2("warp:end:" + Math.round(el) + (el > WARP_MAX ? ":cap" : "")); } }
+        if(ph !== "plan" || (FX.stillN >= 3 && W2.n >= 3) || el > WARP_MAX){ if(FX.wave){ FX.wave.still = Math.round(el); FX.wave.cap = el > WARP_MAX; FX.wave.eaten = FX.eaten - FX.wave.eaten0; FX.wave.ff = W2.ff; } FX.w = null; lg2("warp:end:" + Math.round(el) + (el > WARP_MAX ? ":cap" : "")); } }
       return r; };
     // test API
     FX.state = function(){ var o = fr(), S = o.S; return { on:FX.on, phase:phase, opening:openMoving(S), warp:!!FX.w, gate:gate(), still:still(), stillN:FX.stillN, mv:FX.mv, dYaw:FX.dYaw, h1:FX.h1, swayT:+swayT.toFixed(4), yaw:+yaw.toFixed(5), expYaw:+expYaw().toFixed(5),

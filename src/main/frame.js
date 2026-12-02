@@ -178,7 +178,7 @@
     //   "par": the front -> 45-degree turn runs WITH the zoom-in (from the level start, inside the drop-in), not after it (UX-144);
     //   "cut": the opening starts in its final pose: zoom-in over, turn done, view offset on its target (UX-152 Reduce Motion: before this
     //   REDUCED set yawD = turn but left the turn to run from 0 again, so the view swung back and returned; UX-147 Try Again).
-    //   API.fx2.lock(S) (each frame): while true the engine's yaw and the view offset sit on the scripted pose (no damping lag).
+    //   API.fx2.lock(S) (each frame): 1 = the view offset sits on its target, 2 = the engine's yaw too (the scripted pose, no damping lag).
     var fx2Open = function(S){ var m = null; if(!API.fx2 || !API.fx2.open) return; try{ m = API.fx2.open(S); }catch(e){ console.error("main/frame.js fx2", e); }
       if(m === "par"){ if(S.turn) S.par = true; return; } if(m !== "cut") return;
       S.t = S.dur; S.zFrom = S.zOpen; S.zEnd = Math.max(1, S.zFrom + 0.25); if(S.ch) zMax = Math.max(zMax, S.zEnd);
@@ -281,12 +281,12 @@
         if(S.ch){ if(S.live && S.t < S.dur && !S.refit && S.kfit !== [VW, VH, topH(), botH(), focusY.toFixed(2)].join()){ fitCH(S); S.zOpen = S.D/dist; zMax = Math.max(zMax, S.zOpen*CF.wide + 0.25); } placeCH(S); }   // F6: a turn moves the offset only
         else if(S.live && S.t < S.dur && !S.refit){ solve(S, true); S.zOpen = Math.min(S.hard || S.guard ? Math.max(1, zMax) : 1, S.D/dist); S.closeO = window.__blast.m14 && window.__blast.m14.flags().cam ? Math.max(0, Math.min(1, (1 - S.zOpen)/0.45)) : 0; } else solve(S, false); }
       S.sx = damp(S.sx, S.sxT, S.sxSp, 0.25, rdt); S.sy = damp(S.sy, S.syT, S.sySp, 0.25, rdt);
-      var LK2 = false; if(API.fx2 && API.fx2.lock){ try{ LK2 = !!API.fx2.lock(S); }catch(e){} } if(LK2){ S.sx = S.sxT; S.sy = S.syT; S.sxSp.v = S.sySp.v = 0; }   // FIX-1202a
+      var LK2 = 0; if(API.fx2 && API.fx2.lock){ try{ LK2 = +API.fx2.lock(S) || 0; }catch(e){} } if(LK2){ S.sx = S.sxT; S.sy = S.syT; S.sxSp.v = S.sySp.v = 0; }   // FIX-1202a: 1 = the view offset on its target, 2 = + the yaw
       var fx = focus.x, fz = focus.z, by = baseYaw, pt = pitch;
       if(W > 0){ var close = Math.max(0, Math.min(1, (1 - zoomK)/0.45));
         focus.x = fx + (S.hx - fx)*W; focus.z = fz + (S.hz - fz)*W; baseYaw = by + S.yawD*W;
         pitch = pt + (S.pitch + TILT*Math.min(close, S.closeO) - pt)*W;
-        if(LK2){ var sw2 = 0; try{ sw2 = ballAim ? 0 : 0.06*Math.sin((swayT + rdt)*0.35); }catch(e){} yaw = baseYaw + sw2; yawSp.v = 0; } }   // FIX-1202a: the yaw on the scripted turn (the inner camera adds rdt to swayT)
+        if(LK2 === 2){ var sw2 = 0; try{ sw2 = ballAim ? 0 : 0.06*Math.sin((swayT + rdt)*0.35); }catch(e){} yaw = baseYaw + sw2; yawSp.v = 0; } }   // FIX-1202a: the yaw on the scripted turn (the inner camera adds rdt to swayT)
       try{ uc0(rdt); } finally { focus.x = fx; focus.z = fz; baseYaw = by; pitch = pt; }
       // view offset: the inner camera sets its own (Q1 shift + shake) only when it changes; ours is added on top of it
       var v = camera.view; if(!v) return;
