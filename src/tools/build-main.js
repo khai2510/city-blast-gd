@@ -83,6 +83,9 @@ const STEPS = [
   // ---- Agents-Game (FIX-1201b, tester round 01/12 UX-132..135 group A): screen fixes only (fail card tick label, Map node hit area / press / lock shake, Get more badge), LAST
   { id: 'fx1201b', what: 'FIX-1201b: UX-132 fail card tick labelled with its goal (HUD style), UX-134 Map nodes >= 49 px hit area, UX-135 pressed state on cleared / locked nodes + locked shake (none with Reduce Motion), UX-133 Get more: pack size on the art, price only on the button; ?fx1201b=0 = off', run: ['main/fx1201b-patch.js', '$IN', '$OUT'],
     src: ['main/fx1201b-patch.js', 'main/fx1201b.js'], marks: ['<!-- main/fx1201b.js -->', '// ---- main/fx1201b.js', '// ---- end main/fx1201b.js'] },
+  // ---- Agents-Game (FIX-1202c, tester round 02/12 GD-139): surroundings only, LAST (moves side parts of 3 / 4 / 8 in the level data at load)
+  { id: 'fx1202c', what: 'FIX-1202c: GD-139 side parts moved off the camera front on 3 (arcade B), 4 (cottage C), 8 (baggage hall S, wing C); same part and look, the hero never changes; ?fx1202c=0 = off', run: ['main/fx1202c-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1202c-patch.js', 'main/fx1202c.js'], marks: ['<!-- main/fx1202c.js -->', '// ---- main/fx1202c.js', '// ---- end main/fx1202c.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
