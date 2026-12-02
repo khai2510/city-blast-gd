@@ -58,8 +58,8 @@
       function tickFix(){ try{ if(!rs || !mp || !rs.classList.contains("r18prot")) return;
         var lim = Math.round((((typeof L !== "undefined" && L && L.keepMax) || KEEP_MAX))*100) + "%"; if(mp.dataset.t !== lim){ mp.dataset.t = lim; FX.tick++; } }catch(e){ er(e); } }
       if(mp) new MutationObserver(tickFix).observe(mp, { attributes:true, attributeFilter:["data-t"] });
-      if(rs) new MutationObserver(function(){ tickFix(); if(rs.classList.contains("hidden")) rs.classList.remove("fx2Go"); }).observe(rs, { attributes:true, attributeFilter:["class"] });
-      var srY = showResult; showResult = function(){ if(rs) rs.classList.remove("fx2Go"); var o = srY.apply(this, arguments); tickFix(); return o; };
+      if(rs) new MutationObserver(function(){ tickFix(); if(rs.classList.contains("hidden") && rs.classList.contains("fx2Go")) rs.classList.remove("fx2Go"); }   // (classList.remove always writes the attribute: guard it, or this observer feeds itself)).observe(rs, { attributes:true, attributeFilter:["class"] });
+      var srY = showResult; showResult = function(){ if(rs && rs.classList.contains("fx2Go")) rs.classList.remove("fx2Go"); var o = srY.apply(this, arguments); tickFix(); return o; };
 
       // ---- UX-147: Try Again hides the card first, then starts the level once that frame is painted
       var gnY = goNext, goWait = false;

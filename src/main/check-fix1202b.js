@@ -96,7 +96,7 @@ const settingsRows = (p) => p.evaluate(() => { const c = document.querySelector(
     const p = await open(sa + q, seed({ level: 54, coins: 0 }), vw, vh);
     await playIn(p); await settled(p);
     // TNT on every hero ground member on the blue building's side, the charge facing it (test API = placement only), then a real BLAST tap
-    const n = await p.evaluate(() => { const T = window.__blast.test, B = T.blocks(), k = B.filter(b => b.keep && !b.anchor), t = B.filter(b => !b.keep && !b.anchor && !b.prop && b.floor === 0);
+    const n = await p.evaluate(() => { const T = window.__blast.test; T.setStock({}); const B = T.blocks(), k = B.filter(b => b.keep && !b.anchor), t = B.filter(b => !b.keep && !b.anchor && !b.prop && b.floor === 0);
       const c = (a) => a.reduce((s, b) => [s[0] + b.x / a.length, s[1] + b.z / a.length], [0, 0]), kc = c(k), tc = c(t), dx = kc[0] - tc[0], dz = kc[1] - tc[1], l = Math.hypot(dx, dz);
       let n = 0; t.filter(b => ((b.x - tc[0]) * dx + (b.z - tc[1]) * dz) / l > 0).forEach(b => { if (T.charge('tnt', b.i, dx / l, dz / l, -0.5)) n++; }); return n; });
     await tap(p, '#blast'); await toResult(p);
