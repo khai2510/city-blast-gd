@@ -14,7 +14,7 @@
  *   N  U-4        Boss Level 49: Safety Net picked on "Pick Your Boosters", Play: the net button shows the armed ring; a tap on it
  *                 keeps it armed (toast "Safety Net up on BLAST ...", ring on); ?fx1202d=0: "Safety Net off" (today).
  *   R  U-5        Level 9, one volley of real taps to a "not enough" fail (the harness widens RESCUE_GAP, test hook) with "+1 TNT" (<= 2 tries; INFO if never offered): buy it, then a real tap
- *                 on what still stands (alive members, leaning or not) places the TNT and BLAST! becomes active. */
+ *                 on what still stands (alive members, leaning or not) places the TNT (the last TNT starts the fuse). */
 'use strict';
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
@@ -168,7 +168,7 @@ const skyOn = (p) => p.evaluate(() => { const b = document.querySelector('#bbar 
       for (const m of seq.slice(0, 5)) { await p.touchscreen.tap(m.sx, m.sy); await p.waitForTimeout(700); s1 = await st(p); toasts.push(await toastTxt(p)); if (s1.pl > s0.pl || s1.ph !== 'plan') { used = m; break; } }
       const bl = await p.evaluate(() => { const b = document.getElementById('blast'); return { dis: b.disabled, ready: b.classList.contains('ready') }; });
       await shot(p, 'r-placed');
-      item('R1', 'U-5 after "+1 TNT" (' + s0.left + ' TNT, ' + ms.length + ' alive members on screen, ' + lean.length + ' leaning): a tap on ' + (used ? (used.st ? 'a standing' : 'a leaning') + ' ' + used.k : 'the remains') + ' places it, BLAST! ready',
+      item('R1', 'U-5 after "+1 TNT" (' + s0.left + ' TNT, ' + ms.length + ' alive members on screen, ' + lean.length + ' leaning): a tap on ' + (used ? (used.st ? 'a standing' : 'a leaning') + ' ' + used.k : 'the remains') + ' places it (the last TNT starts the fuse, as any last TNT)',
         s0.ph === 'plan' && s0.left === 1 && used && (s1.pl === s0.pl + 1 || s1.ph !== 'plan'), JSON.stringify({ s0, s1, used, bl, toasts }));
     } else info('R1', 'U-5 no "+1 TNT" offer reached in 2 tries (not counted)');
     await close(p);
