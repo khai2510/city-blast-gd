@@ -174,6 +174,17 @@
     // the pivot: the pad centre, when the lot is centred on the pad (always on the widened levels; a boss only within PIV_TOL m)
     var pivotPad = function(G){ if(!PADON || OFF || !G) return null; var wide = padK > 1;
       if(!wide && Math.hypot(G.hx, G.hz) > PIV_TOL) return null; var pp = padPts(padK), all = new Float32Array(G.pts.length + pp.length); all.set(G.pts); all.set(pp, G.pts.length); return { pad:pp, all:all }; };
+    // FIX-1202a (main/fx1202a.js sets API.fx2; ?fx1202a=0 = not set, so nothing of this runs): API.fx2.open(S) names the opening's mode.
+    //   "par": the front -> 45-degree turn runs WITH the zoom-in (from the level start, inside the drop-in), not after it (UX-144);
+    //   "cut": the opening starts in its final pose: zoom-in over, turn done, view offset on its target (UX-152 Reduce Motion: before this
+    //   REDUCED set yawD = turn but left the turn to run from 0 again, so the view swung back and returned; UX-147 Try Again).
+    //   API.fx2.lock(S) (each frame): while true the engine's yaw and the view offset sit on the scripted pose (no damping lag).
+    var fx2Open = function(S){ var m = null; if(!API.fx2 || !API.fx2.open) return; try{ m = API.fx2.open(S); }catch(e){ console.error("main/frame.js fx2", e); }
+      if(m === "par"){ if(S.turn) S.par = true; return; } if(m !== "cut") return;
+      S.t = S.dur; S.zFrom = S.zOpen; S.zEnd = Math.max(1, S.zFrom + 0.25); if(S.ch) zMax = Math.max(zMax, S.zEnd);
+      if(S.turn){ S.yawD = (S.yaw0D || 0) + S.turn; S.tt = CF.turnDur; S.turnDone = true; }
+      if(S.ch) placeCH(S); else solve(S, false); S.sx = S.sxT; S.sy = S.syT; S.sxSp.v = S.sySp.v = 0; S.cut = true;
+      zoomT = zoomK = S.zOpen; zoomSp.v = 0; yaw = baseYaw + S.yawD; yawSp.v = 0; };
     var openCH = function(){ var G = heroPts(true), C = heroPts(false, [heroIds()[0]]) || heroPts(false); if(!G || !C) return false;
       var y00 = baseYaw, face = Math.round(baseYaw/(Math.PI/2))*(Math.PI/2), own = ownYaw();
       if(!own) C = G;   // F7: an old level / boss: the LOT is centred (its main building is not on the lot's axis: centring it cost 1.7x the distance on L3)
@@ -187,7 +198,7 @@
       S.zOpen = S.D/dist; S.zFrom = REDUCED ? S.zOpen : S.zOpen*CF.wide; S.zEnd = Math.max(1, S.zFrom + 0.25); zMax = Math.max(zMax, S.zEnd);
       S.closeO = window.__blast.m14 && window.__blast.m14.flags().cam ? Math.max(0, Math.min(1, (1 - S.zOpen)/0.45)) : 0;
       S.sx = S.sxT; S.sy = S.syT; FR.S = S; FR.W = 1; FR.n++;
-      zoomT = zoomK = S.zFrom; zoomSp.v = 0; camDist = dist; distSp.v = 0; yaw = baseYaw + S.yawD; yawSp.v = 0; return true; };
+      zoomT = zoomK = S.zFrom; zoomSp.v = 0; camDist = dist; distSp.v = 0; yaw = baseYaw + S.yawD; yawSp.v = 0; fx2Open(S); return true; };
     var openLevel = function(){ FR.S = null; FR.W = 0;
       if(manual || screen !== "game" || !L || !blocks.length) return;
       if(isCH() && openCH()) return;   // F6
@@ -202,7 +213,7 @@
       S.closeO = window.__blast.m14 && window.__blast.m14.flags().cam ? Math.max(0, Math.min(1, (1 - S.zOpen)/0.45)) : 0;
       S.sx = S.sxT; S.sy = S.syT;
       FR.S = S; FR.W = 1; FR.n++;
-      zoomT = zoomK = S.zFrom; zoomSp.v = 0; camDist = dist; distSp.v = 0; yaw = yawOpen; yawSp.v = 0; };
+      zoomT = zoomK = S.zFrom; zoomSp.v = 0; camDist = dist; distSp.v = 0; yaw = yawOpen; yawSp.v = 0; fx2Open(S); };
     if(!OFF){   // ?frame=0: nothing below runs (the measure API stays, for before / after shots)
     var sl0 = startLevel;
     startLevel = function(){ FR.t0 = performance.now(); FR.hold = null; var r = sl0.apply(this, arguments); try{ padApply(); }catch(e){ console.error("main/frame.js F8", e); } try{ openLevel(); }catch(e){ FR.S = null; console.error("main/frame.js", e); } return r; };
@@ -222,6 +233,7 @@
     //    turn (the F9 double-tap miss). Later taps, also during the short yaw lag, place as usual. ?ff=0 = the F9 stop.
     var FF_ON = Qf.get("ff") !== "0", FF_S = 0.2;
     API.eatTap = function(){ var t = FR.downOpen; FR.downOpen = null; if(!FF_ON || t == null || phase !== "plan") return false; if(performance.now() - t > 2500) return false; FR.eaten = (FR.eaten || 0) + 1; return true; };
+    API.fx2 = null; API.fx2S = function(){ return { S:FR.S, W:FR.W }; };   // FIX-1202a hooks (main/fx1202a.js; ?fx1202a=0 = API.fx2 stays null)
     API.ffState = function(){ var S = FR.S; return { on:FF_ON, ff:!!(S && S.ffK), ffK:S && S.ffK ? +S.ffK.toFixed(2) : 0, eaten:FR.eaten || 0, touches:FR.touches || 0 }; };
     renderer.domElement.addEventListener("pointerdown", function(){ var S = FR.S;
       FR.downOpen = null; try{ if(phase === "plan" && S && S.live && (S.t < S.dur || (S.turn && !S.turnDone))){ FR.downOpen = performance.now(); FR.touches = (FR.touches || 0) + 1; } }catch(e){}   // only the touch that moves the camera on (not the yaw lag after it)
@@ -259,7 +271,7 @@
       // F2: the ease (game time of the render loop, capped like the rest of the camera)
       if(S.live && S.t < S.dur){ S.t = Math.min(S.dur, S.t + rdt); var e = 1 - Math.pow(1 - S.t/S.dur, 3); zoomT = zoomK = S.zFrom + (S.zOpen - S.zFrom)*e; zoomSp.v = 0; }
       // F7 ?cam45=1: once the zoom-in is over, the view turns from the front to 45 degrees (ease-in-out), stopped by any touch
-      if(S.turn && S.live && !S.turnDone && S.t >= S.dur){ S.tt = Math.min(CF.turnDur, S.tt + rdt*(S.ffK || 1)); var et = S.tt/CF.turnDur; et = et < 0.5 ? 4*et*et*et : 1 - Math.pow(-2*et + 2, 3)/2; S.yawD = S.yaw0D + S.turn*et; if(S.tt >= CF.turnDur) S.turnDone = true; }
+      if(S.turn && S.live && !S.turnDone && (S.t >= S.dur || S.par)){ S.tt = Math.min(CF.turnDur, S.tt + rdt*(S.ffK || 1)); var et = S.tt/CF.turnDur; et = et < 0.5 ? 4*et*et*et : 1 - Math.pow(-2*et + 2, 3)/2; S.yawD = S.yaw0D + S.turn*et; if(S.tt >= CF.turnDur) S.turnDone = true; }
       // F3: the weight (state x zoom: the whole-lot zoom 1 = no framing)
       var wz = Math.max(0, Math.min(1, (S.zEnd - zoomK)/(S.zEnd - Math.max(S.zFrom, S.zOpen + 0.05)))), wt = S.live && (phase === "build" || phase === "plan" || phase === "count") ? wz : 0;
       if(S.refit && S.dur > 0) wt = Math.min(wt, 1 - Math.pow(1 - Math.min(1, S.t/S.dur), 3));   // F5 (b): the look-at / offset ease in with the zoom
@@ -269,10 +281,12 @@
         if(S.ch){ if(S.live && S.t < S.dur && !S.refit && S.kfit !== [VW, VH, topH(), botH(), focusY.toFixed(2)].join()){ fitCH(S); S.zOpen = S.D/dist; zMax = Math.max(zMax, S.zOpen*CF.wide + 0.25); } placeCH(S); }   // F6: a turn moves the offset only
         else if(S.live && S.t < S.dur && !S.refit){ solve(S, true); S.zOpen = Math.min(S.hard || S.guard ? Math.max(1, zMax) : 1, S.D/dist); S.closeO = window.__blast.m14 && window.__blast.m14.flags().cam ? Math.max(0, Math.min(1, (1 - S.zOpen)/0.45)) : 0; } else solve(S, false); }
       S.sx = damp(S.sx, S.sxT, S.sxSp, 0.25, rdt); S.sy = damp(S.sy, S.syT, S.sySp, 0.25, rdt);
+      var LK2 = false; if(API.fx2 && API.fx2.lock){ try{ LK2 = !!API.fx2.lock(S); }catch(e){} } if(LK2){ S.sx = S.sxT; S.sy = S.syT; S.sxSp.v = S.sySp.v = 0; }   // FIX-1202a
       var fx = focus.x, fz = focus.z, by = baseYaw, pt = pitch;
       if(W > 0){ var close = Math.max(0, Math.min(1, (1 - zoomK)/0.45));
         focus.x = fx + (S.hx - fx)*W; focus.z = fz + (S.hz - fz)*W; baseYaw = by + S.yawD*W;
-        pitch = pt + (S.pitch + TILT*Math.min(close, S.closeO) - pt)*W; }
+        pitch = pt + (S.pitch + TILT*Math.min(close, S.closeO) - pt)*W;
+        if(LK2){ var sw2 = 0; try{ sw2 = ballAim ? 0 : 0.06*Math.sin((swayT + rdt)*0.35); }catch(e){} yaw = baseYaw + sw2; yawSp.v = 0; } }   // FIX-1202a: the yaw on the scripted turn (the inner camera adds rdt to swayT)
       try{ uc0(rdt); } finally { focus.x = fx; focus.z = fz; baseYaw = by; pitch = pt; }
       // view offset: the inner camera sets its own (Q1 shift + shake) only when it changes; ours is added on top of it
       var v = camera.view; if(!v) return;
