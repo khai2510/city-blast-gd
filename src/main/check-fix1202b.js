@@ -178,8 +178,9 @@ const settingsRows = (p) => p.evaluate(() => { const c = document.querySelector(
     await touch(p, 'touchStart', lk.x, lk.y); await p.waitForTimeout(40); await touch(p, 'touchEnd'); await p.waitForTimeout(600);
     const q = await p.evaluate(() => window.__m1.at); await close(p);
     const held = q.filter(x => x[1]).map(x => x[0]), last = held.length ? held[held.length - 1] : 0, want4 = +(10 * hl.s).toFixed(2);
-    const ok = (r) => /\bfxPr\b/.test(r.cls) && Math.abs(r.dy - 10 * r.s) < 0.15 && Math.abs(r.br - 0.82) < 0.005;
-    item('M1-' + vw, 'UX-149 ' + vw + ': held locked / cleared node down ' + hl.dy + ' / ' + hd.dy + ' px (10 plate px = ' + want4 + '), brightness ' + hl.br + ' / ' + hd.br + '; a 40 ms tap stays pressed to ' + last + ' ms (>= 120)', ok(hl) && ok(hd) && last >= 120 && held[0] <= 20, JSON.stringify({ hl, hd, quick: q.filter((x, k) => k % 3 === 0).slice(0, 14) }));
+    // the node's computed transform is in the plate's own px (the plate is scaled by s): 10 plate px = 10 * s screen px
+    const ok = (r) => /\bfxPr\b/.test(r.cls) && Math.abs(r.dy - 10) < 0.05 && Math.abs(r.br - 0.82) < 0.005;
+    item('M1-' + vw, 'UX-149 ' + vw + ': held locked / cleared node down ' + hl.dy + ' / ' + hd.dy + ' plate px (= ' + want4 + ' px on screen), brightness ' + hl.br + ' / ' + hd.br + '; a 40 ms tap stays pressed to ' + last + ' ms (>= 120)', ok(hl) && ok(hd) && last >= 120 && held[0] <= 20, JSON.stringify({ hl, hd, quick: q.filter((x, k) => k % 3 === 0).slice(0, 14) }));
   }
   // ================= B1 / B2 UX-150 / 151 "Get more"
   if (want('buy')) for (const [vw, vh, sa] of SIZES) {
