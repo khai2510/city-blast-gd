@@ -13,7 +13,7 @@
  *   W  U-3        Level 1 won with real taps: the win pays the same coins on the fix and on ?fx1202d=0, saved = shown.
  *   N  U-4        Boss Level 49: Safety Net picked on "Pick Your Boosters", Play: the net button shows the armed ring; a tap on it
  *                 keeps it armed (toast "Safety Net up on BLAST ...", ring on); ?fx1202d=0: "Safety Net off" (today).
- *   R  U-5        Level 9 played until a fail card offers "+1 TNT" (<= 3 tries; INFO if never offered): buy it, then a real tap
+ *   R  U-5        Level 9, one volley of real taps to a "not enough" fail (the harness widens RESCUE_GAP, test hook) with "+1 TNT" (<= 2 tries; INFO if never offered): buy it, then a real tap
  *                 on what still stands (alive members, leaning or not) places the TNT and BLAST! becomes active. */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -143,22 +143,22 @@ const skyOn = (p) => p.evaluate(() => { const b = document.querySelector('#bbar 
   }
   // ================= R  U-5 "+1 TNT" then a tap on the remains
   if (want('rescue')) {
+    // the offer needs a fail within RESCUE_GAP (15) points of the goal, which real taps cannot aim for: the harness widens the gap
+    // (__blast.fx1202d.gap, test only) so any "not enough" fail offers it; the TNT, the card, the buy and the taps are the game's own
     const p = await open('', seed({ level: 8, coins: 600 }));
+    await p.evaluate(() => window.__blast.fx1202d.gap(100));
     await toPlan(p); let offered = false;
-    for (let a = 0; a < 3 && !offered; a++) {
-      for (let w = 1; w <= 4; w++) {
-        const s = await st(p); if (s.res || s.ph !== 'plan') break;
-        const goal = w === 1 ? Math.ceil((s.left + s.pl) * [0.6, 0.45, 0.75][a]) : 99;
-        for (let k = 0; k < 14; k++) { const z = await st(p); if (!z.left || z.ph !== 'plan' || z.pl >= goal) break;
-          const ms = await members(p, true); if (!ms.length) break; const lo = ms.filter(m => m.f === Math.min(...ms.map(x => x.f))); const m = lo[(k * 3 + a) % lo.length];
-          await p.touchscreen.tap(m.sx, m.sy); await p.waitForTimeout(650); }
-        const z = await st(p); if (z.ph === 'plan' && z.pl) await tap(p, '#blast', 0); else if (z.ph === 'plan') break;
-        await waitWave(p, w + 1);
-      }
-      await p.waitForFunction(() => { const r = document.getElementById('result'); return r && !r.classList.contains('hidden'); }, null, { timeout: 120000, polling: 250 }).catch(() => {});
+    for (let a = 0; a < 2 && !offered; a++) {
+      // one volley: every TNT on the lowest floor (a = 0) or the highest (a = 1), spread left to right, then BLAST
+      for (let k = 0; k < 16; k++) { const z = await st(p); if (!z.left || z.ph !== 'plan') break;
+        const ms = await members(p, true); if (!ms.length) break; const fl = a ? Math.max(...ms.map(x => x.f)) : Math.min(...ms.map(x => x.f));
+        const row = ms.filter(m => m.f === fl).sort((u, v) => u.sx - v.sx), m = row[(k * 5) % row.length];
+        await p.touchscreen.tap(m.sx, m.sy); await p.waitForTimeout(650); }
+      if ((await st(p)).ph === 'plan') await tap(p, '#blast', 0);
+      await p.waitForFunction(() => { const r = document.getElementById('result'); return r && !r.classList.contains('hidden') && window.__blast.state().result; }, null, { timeout: 300000, polling: 250 }).catch(() => {});
       await p.waitForTimeout(1500);
       offered = !!(await rect(p, '#rRescue')) && !(await p.evaluate(() => document.getElementById('rRescue').disabled));
-      const s = await st(p); info('R-a' + a, 'attempt ' + (a + 1) + ': ' + (s.res ? (s.res.ok ? 'win ' : 'fail ') + s.pct + '%' : 'no result') + (offered ? ', "+1 TNT" offered' : ''));
+      const s = await st(p); info('R-a' + a, 'attempt ' + (a + 1) + ': ' + (s.res ? (s.res.ok ? 'win ' : 'fail ') + s.pct + '% ' + s.res.code : 'no result') + (offered ? ', "+1 TNT" offered' : ''));
       if (!offered) { if (await rect(p, '#rAgain')) await tap(p, '#rAgain', 1500); else break; if (await sheetUp(p)) await tap(p, '#bpPlay'); await plan(p).catch(() => {}); await p.waitForTimeout(1200); }
     }
     if (offered) {
@@ -170,7 +170,7 @@ const skyOn = (p) => p.evaluate(() => { const b = document.querySelector('#bbar 
       await shot(p, 'r-placed');
       item('R1', 'U-5 after "+1 TNT" (' + s0.left + ' TNT, ' + ms.length + ' alive members on screen, ' + lean.length + ' leaning): a tap on ' + (used ? (used.st ? 'a standing' : 'a leaning') + ' ' + used.k : 'the remains') + ' places it, BLAST! ready',
         s0.ph === 'plan' && s0.left === 1 && used && (s1.pl === s0.pl + 1 || s1.ph !== 'plan'), JSON.stringify({ s0, s1, used, bl, toasts }));
-    } else info('R1', 'U-5 no "+1 TNT" offer reached in 3 tries (not counted)');
+    } else info('R1', 'U-5 no "+1 TNT" offer reached in 2 tries (not counted)');
     await close(p);
   }
   await browser.close();

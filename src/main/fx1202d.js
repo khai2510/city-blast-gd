@@ -64,7 +64,8 @@
         if(!w.hit){ skyReset(); var s = bstSave(); s.sky = (s.sky || 0) + 1; writeSave(); FX.sky.cancel++; FX.sky.refund++; FX.sky.log.push("cancel:" + why); bstSync(); syncHUD(); }
         else { FX.sky.forceResolve++; FX.sky.log.push("resolve:" + why); skyResolve(w); if(skyLive === w) skyLive = null; bstSync(); syncHUD(); }
       }
-      FX.skyEnd = skyEnd; FX.live = function(){ return skyLive ? { hit:!!skyLive.hit } : null; };
+      FX.skyEnd = skyEnd; FX.gap = function(n){ RESCUE_GAP = +n || 15; return RESCUE_GAP; };   // test only (check-fix1202d R): widen the "+1 TNT" offer
+      FX.live = function(){ return skyLive ? { hit:!!skyLive.hit } : null; };
       setInterval(function(){
         try{
           if(!skyLive){ W.t = 0; return; }
