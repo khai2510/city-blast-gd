@@ -83,6 +83,8 @@ const STEPS = [
   // ---- Agents-Game (FIX-1201b, tester round 01/12 UX-132..135 group A): screen fixes only (fail card tick label, Map node hit area / press / lock shake, Get more badge), LAST
   { id: 'fx1201b', what: 'FIX-1201b: UX-132 fail card tick labelled with its goal (HUD style), UX-134 Map nodes >= 49 px hit area, UX-135 pressed state on cleared / locked nodes + locked shake (none with Reduce Motion), UX-133 Get more: pack size on the art, price only on the button; ?fx1201b=0 = off', run: ['main/fx1201b-patch.js', '$IN', '$OUT'],
     src: ['main/fx1201b-patch.js', 'main/fx1201b.js'], marks: ['<!-- main/fx1201b.js -->', '// ---- main/fx1201b.js', '// ---- end main/fx1201b.js'] },
+  { id: 'fx1202d', what: 'FIX-1202d: U-3 coins earned in an attempt stay pending until its result card (not saved, taken back on leaving without a result), U-2 a live Sky Strike keeps the world stepping + safety end (refund before impact), U-4 a tap on a picked armed Safety Net keeps it on; ?fx1202d=0 = off', run: ['main/fx1202d-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1202d-patch.js', 'main/fx1202d.js'], marks: ['<!-- main/fx1202d.js -->', '// ---- main/fx1202d.js', '// ---- end main/fx1202d.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
