@@ -5,7 +5,7 @@
  * One headless Chrome, 393 x 852 touch (?sa=59,0,34,0), real taps (Playwright touchscreen) on the game's own buttons and members.
  * Every section runs on the fix and on ?fx1202d=0. Prints PASS / FAIL (INFO lines are not counted), exits 1 on a FAIL or a page error.
  *   S  U-2 + U-3  Boss Level 49, 520 coins, 2 Sky Strikes: 1 TNT on the hero's top, BLAST; the moment wave 2 opens (the levels6 rest
- *                 procedure still running) Sky Strike + a tap on the building.
+ *                 procedure still running) Sky Strike + a tap on the building (the standing member farthest from the blue ones).
  *                 S1 fix: the strike lands, resolves, the bar / BLAST come back, a tap on the building then places a TNT;
  *                 S1o ?fx1202d=0: the strike is still live 25 s later (the U-2 hang, reproduced).
  *                 S2 fix: the save written by the strike (bstUse) still holds 520 while the live counter shows the wave's coins;
@@ -77,7 +77,12 @@ const skyOn = (p) => p.evaluate(() => { const b = document.querySelector('#bbar 
     const s2 = await st(p), l6 = await p.evaluate(() => { const r = window.__blast.test.l6(); return { frozen: r.frozen, rest: r.rest }; });
     if (s2.res) { item('S0' + tag, 'setup: wave 1 did not end the attempt', false, JSON.stringify(s2)); await close(p); continue; }
     await tap(p, '#bbar [data-k="sky"]', 300);
-    const tg = (await members(p, true)).sort((a, b) => a.sy - b.sy); const t = tg[Math.floor(tg.length / 3)];
+    // the target: the standing member farthest (world XZ) from every protected (blue) member, read with the camera of this moment.
+    // (FIX-1202e: "the upper third by screen y" became a left-tower member next to the blue school once FIX-1202a pinned the wave-1
+    //  sway phase; the struck tower fell on it and the level ended "collateral": a game rule, not the U-2 hang this item tests)
+    const far = await p.evaluate(() => { const all = window.__blast.members(), kp = all.filter(m => m.keep); const o = {};
+      all.forEach(m => { o[m.i] = kp.length ? Math.min(...kp.map(k => Math.hypot(k.x - m.x, k.z - m.z))) : 0; }); return o; });
+    const tg = (await members(p, true)).sort((a, b) => far[b.i] - far[a.i] || a.sy - b.sy); const t = tg[0];
     await p.touchscreen.tap(t.sx, t.sy); await p.waitForTimeout(600);
     const struck = await p.evaluate(() => window.__blast.sky.stats().strikes);
     await shot(p, 's-strike' + (off ? '-off' : ''));
