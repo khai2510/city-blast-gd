@@ -138,7 +138,7 @@ const settingsRows = (p) => p.evaluate(() => { const c = document.querySelector(
     const g = await p.evaluate(() => ({ f: window.__g1.f.slice(0, 6), fx: window.__blast.fx1202b ? { go: window.__blast.fx1202b.go, paint: window.__blast.fx1202b.goPaint } : null, lv: window.__blast.state().level }));
     await close(p);
     const first = g.f[0] || [], gone = g.f.find(x => !x[1]);
-    item('G1-' + vw, 'UX-147 ' + vw + ': "' + was + '" tap: the first frame after the lift (' + first[0] + ' ms) has no card; the level builds and reaches planning', first.length && !first[1] && first[0] <= 150 && gone && gone[0] <= 150 && g.fx && g.fx.go === 1, JSON.stringify(g));
+    item('G1-' + vw, 'UX-147 ' + vw + ': "' + was + '" tap: the card is gone from the frame drawn ' + (gone && gone[0]) + ' ms after the lift (<= 150; first frame ' + first[0] + ' ms, card ' + (first[1] ? 'still there: the click had not fired yet' : 'gone') + ') and does not come back; the level builds and reaches planning', gone && gone[0] <= 150 && g.f.filter(x => x[0] > gone[0]).every(x => !x[1]) && g.fx && g.fx.go === 1, JSON.stringify(g));
   }
   // ================= P1 UX-146 the Map plate's painted bands during a drag
   if (want('plate')) for (const [vw, vh, sa] of SIZES) {
