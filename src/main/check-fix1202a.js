@@ -52,9 +52,13 @@ async function open(q, save, rm) {
       try { m = B.members().filter(x => x.onScreen).slice(0, 30).map(x => [x.i, x.sx, x.sy]); } catch (e) {}
       try { yaw = B.fx1201a.sway().yaw; } catch (e) {}
       try { fx = B.fx1202a && B.fx1202a.state ? B.fx1202a.state() : null; } catch (e) {}
-      RC.f.push({ t: Math.round(performance.now() - RC.t0), ph: s.phase, sc: s.screen, yaw, m, gate: fx ? fx.gate : false, placed: s.placed }); };
+      // camera only: fixed world points (5 screen points at the record start, put at the camera's distance from the lot centre) projected through the live camera
+      let c = null; try { const cam = window.__blastPerf.meter.dev().camera; cam.updateMatrixWorld();
+        if (!RC.W) { const V = cam.position.constructor; RC.W = [[0.2, 0.3], [0.8, 0.3], [0.5, 0.5], [0.2, 0.75], [0.8, 0.75]].map(q => new V(q[0] * 2 - 1, 1 - q[1] * 2, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(cam.position.length()).add(cam.position)); }
+        c = RC.W.map(w => { const v = w.clone().project(cam); return [+((v.x + 1) / 2 * innerWidth).toFixed(2), +((1 - v.y) / 2 * innerHeight).toFixed(2)]; }); } catch (e) {}
+      RC.f.push({ t: Math.round(performance.now() - RC.t0), ph: s.phase, sc: s.screen, yaw, m, c, gate: fx ? fx.gate : false, placed: s.placed }); };
     document.addEventListener('pointerdown', () => { window.__lastDown = performance.now(); }, true);
-    requestAnimationFrame(f); window.__recGo = () => { window.__rec.f = []; window.__rec.t0 = performance.now(); window.__rec.on = true; }; });
+    requestAnimationFrame(f); window.__recGo = () => { window.__rec.f = []; window.__rec.W = null; window.__rec.t0 = performance.now(); window.__rec.on = true; }; });
   return p;
 }
 const close = (p) => p.context().close();
@@ -67,16 +71,17 @@ const recGo = (p) => p.evaluate(() => window.__recGo());
 const rec = (p) => p.evaluate(() => window.__rec.f);
 // from the first planning frame on: max travel of the members' points (vs that frame), the yaw range, the last frame that moved
 const motion = (F, from) => { let i0 = F.findIndex((e, i) => i >= (from || 0) && e.sc === 'game' && e.ph === 'plan'); if (i0 < 0) return null;
-  const ref = F[i0], map = new Map((ref.m || []).map(v => [v[0], v])); let mx = 0, y0 = 1e9, y1 = -1e9, last = null, gate = null;
+  const ref = F[i0], map = new Map((ref.m || []).map(v => [v[0], v])); let mx = 0, cx = 0, y0 = 1e9, y1 = -1e9, last = null, gate = null;
   for (let i = i0; i < F.length; i++) { const e = F[i]; if (e.sc !== 'game' || e.ph !== 'plan') break; if (e.gate) gate = e.t;
     if (e.yaw != null) { y0 = Math.min(y0, e.yaw); y1 = Math.max(y1, e.yaw); }
     const a = F[i - 1]; let d = 0; if (a && a.m && e.m) { const am = new Map(a.m.map(v => [v[0], v])); e.m.forEach(v => { const w = am.get(v[0]); if (w) d = Math.max(d, Math.abs(v[1] - w[1]), Math.abs(v[2] - w[2])); }); }
     if (i > i0 && (d >= 1 || (a && a.yaw != null && Math.abs(e.yaw - a.yaw) > 1e-3))) last = e.t;
-    (e.m || []).forEach(v => { const w = map.get(v[0]); if (w) mx = Math.max(mx, Math.abs(v[1] - w[1]), Math.abs(v[2] - w[2])); }); }
+    (e.m || []).forEach(v => { const w = map.get(v[0]); if (w) mx = Math.max(mx, Math.abs(v[1] - w[1]), Math.abs(v[2] - w[2])); });
+    if (e.c && ref.c) e.c.forEach((v, k) => { cx = Math.max(cx, Math.abs(v[0] - ref.c[k][0]), Math.abs(v[1] - ref.c[k][1])); }); }
   // game time (the engine's rdt = min(0.1 s, frame interval)) from the tap that started this record to planning / to the last move
   const gt = (j) => { let g = 0; for (let k = 1; k <= j && k < F.length; k++) g += Math.min(0.1, (F[k].t - F[k - 1].t)/1000); return +g.toFixed(2); };
   const iLast = last == null ? i0 : F.findIndex(e => e.t === last);
-  return { i0, planAt: ref.t, planG: gt(i0), stillAt: last == null ? ref.t : last, stillG: gt(iLast), yawPlan: ref.yaw != null ? +ref.yaw.toFixed(4) : null, travel: +mx.toFixed(1), yawR: +(y1 - y0).toFixed(5), lastMove: last == null ? null : last - ref.t, gateUntil: gate == null ? null : gate - ref.t, frames: F.length - i0 };
+  return { i0, planAt: ref.t, planG: gt(i0), stillAt: last == null ? ref.t : last, stillG: gt(iLast), yawPlan: ref.yaw != null ? +ref.yaw.toFixed(4) : null, travel: +mx.toFixed(1), camTravel: ref.c ? +cx.toFixed(2) : null, yawR: +(y1 - y0).toFixed(5), lastMove: last == null ? null : last - ref.t, gateUntil: gate == null ? null : gate - ref.t, frames: F.length - i0 };
 };
 // the moment taps are taken: the first planning frame without the gate (fix on); the first planning frame (fix off)
 const motionAfterGate = (F) => { const i = F.findIndex(e => e.sc === 'game' && e.ph === 'plan' && !e.gate); return i < 0 ? null : Object.assign(motion(F, i), { takeAt: F[i].t }); };
@@ -146,8 +151,8 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     }
     const a = r.on, b = r.off, w = a.fx && a.fx.last && a.fx.last.wave;
     NUM.wave = r;
-    item('W1', 'L' + LV + ' after wave 1: taps held only until the view is still (<= 1.5 s), nothing moves once taps are taken (< 1 px, yaw < 2e-3), a tap inside the hold placed nothing',
-      a.ph === 'plan' && a.mg && a.mg.travel < 1 && a.mg.yawR < 2e-3 && w && w.still != null && w.still <= 1500 && !w.cap && (!a.probe || a.probe.skipped || a.probe.late || (a.probe.placed === 0 && a.probe.eaten >= 1)),
+    item('W1', 'L' + LV + ' after wave 1: taps held only until the view is still (<= 1.5 s), the camera does not move once taps are taken (fixed world points < 1 px, yaw < 2e-3), a tap inside the hold placed nothing',
+      a.ph === 'plan' && a.mg && a.mg.camTravel != null && a.mg.camTravel < 1 && a.mg.yawR < 2e-3 && w && w.still != null && w.still <= 1500 && !w.cap && (!a.probe || a.probe.skipped || a.probe.late || (a.probe.placed === 0 && a.probe.eaten >= 1)),
       JSON.stringify({ wave: w, afterGate: a.mg, fromPlan: a.m, probe: a.probe }));
     item('W2', 'GD-141: wave 2 plans on wave 1\'s sway phase and camera angle (held swayT equal, |yaw - wave-1 yaw| < 2e-3, same baseYaw)',
       a.s1.held && a.s2.held && Math.abs(a.s1.swayT - a.s2.swayT) < 1e-3 && Math.abs(a.s1.yaw - a.s2.yaw) < 2e-3 && Math.abs(a.s1.baseYaw - a.s2.baseYaw) < 1e-6,
