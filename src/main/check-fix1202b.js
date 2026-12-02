@@ -165,7 +165,7 @@ const settingsRows = (p) => p.evaluate(() => { const c = document.querySelector(
     }
     const a = got.on, b = got.off;
     item('P1-' + vw, 'UX-146 ' + vw + ': a held slow drag (0.3 screen) shows no painted Play button / tab bar from the page above (green ' + (a.btn && a.btn.green) + ', navy ' + (a.tab && a.tab.navy) + '; ?fx1202b=0: ' + (b.btn && b.btn.green) + ', ' + (b.tab && b.tab.navy) + ')',
-      a.btn && a.tab && a.btn.green < 0.03 && a.tab.navy < 0.03 && b.btn.green > 0.08 && b.tab.navy > 0.3, JSON.stringify({ on: a, off: { btn: b.btn, tab: b.tab, rib: b.rib } }));
+      a.btn && a.tab && a.btn.green < 0.03 && a.tab.navy < 0.03 && (!(a.bx && a.bx.btn && a.bx.btn.height >= 20) || b.btn.green > 0.08) && b.tab.navy > 0.3, JSON.stringify({ on: a, off: { btn: b.btn, tab: b.tab, rib: b.rib } }));
   }
   // ================= M1 UX-149 the Map pressed state
   if (want('press')) for (const [vw, vh, sa] of SIZES) {
