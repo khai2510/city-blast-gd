@@ -12,7 +12,7 @@
  *              reads what was set (html.rm, save.rm, rmTog ON); ?fx1202b=0: Reduce motion OFF after the reload (the bug)
  *   G1 UX-147  L3 fail ▸ real tap on Try Again: the first frame after the tap has no card (<= 150 ms after the finger lifts), the
  *              level then builds and reaches planning
- *   P1 UX-146  City Map, a held 165 px drag: the painted Play button (bright green) and tab bar (navy) of the page above are not on
+ *   P1 UX-146  City Map, a held slow drag of 0.3 screen heights: the painted Play button (bright green) and tab bar (navy) of the page above are not on
  *              screen (< 3 % of their box), the painted ribbon of this page is gone; at rest the screen is unchanged above the live
  *              header / Play / tab bar is not tested by pixels (they cover those bands); ?fx1202b=0: they show
  *   M1 UX-149  a held touch on a locked and on a cleared node: down 10 plate px (4.3 px at 375) and brightness .82; a 40 ms tap on a
@@ -147,7 +147,7 @@ const settingsRows = (p) => p.evaluate(() => { const c = document.querySelector(
       const p = await open(sa + q, seed({ level: 23, coins: 480 }), vw, vh);
       await toMap(p);
       const x = Math.round(vw * 0.5), y0 = Math.round(vh * 0.42);
-      await touch(p, 'touchStart', x, y0); for (let k = 1; k <= 18; k++) { await touch(p, 'touchMove', x, y0 + k * 10); await p.waitForTimeout(30); }
+      await touch(p, 'touchStart', x, y0); const D = Math.round(vh * 0.3); for (let k = 1; k <= 20; k++) { await touch(p, 'touchMove', x, y0 + Math.round(k * D / 20)); await p.waitForTimeout(30); }   // 200 px at 375, 256 at 393 (the header is lower there)
       await p.waitForTimeout(400);
       // the page above: its painted Play box (plate 216..644 x 1230..1386) and tab band (1400..1536); this page: the ribbon (210..670 x 10..105)
       const bx = await p.evaluate(() => { const s = window.__ul.lay().s, X = window.__ul.lay().X, Y = window.__ul.lay().Y, sc = document.getElementById('cmScroll'), H = window.__ul.lay().H || innerHeight;
@@ -164,7 +164,7 @@ const settingsRows = (p) => p.evaluate(() => { const c = document.querySelector(
       got[q ? 'off' : 'on'] = res; await close(p);
     }
     const a = got.on, b = got.off;
-    item('P1-' + vw, 'UX-146 ' + vw + ': a held 165 px drag shows no painted Play button / tab bar from the page above (green ' + (a.btn && a.btn.green) + ', navy ' + (a.tab && a.tab.navy) + '; ?fx1202b=0: ' + (b.btn && b.btn.green) + ', ' + (b.tab && b.tab.navy) + ')',
+    item('P1-' + vw, 'UX-146 ' + vw + ': a held slow drag (0.3 screen) shows no painted Play button / tab bar from the page above (green ' + (a.btn && a.btn.green) + ', navy ' + (a.tab && a.tab.navy) + '; ?fx1202b=0: ' + (b.btn && b.btn.green) + ', ' + (b.tab && b.tab.navy) + ')',
       a.btn && a.tab && a.btn.green < 0.03 && a.tab.navy < 0.03 && b.btn.green > 0.08 && b.tab.navy > 0.3, JSON.stringify({ on: a, off: { btn: b.btn, tab: b.tab, rib: b.rib } }));
   }
   // ================= M1 UX-149 the Map pressed state
