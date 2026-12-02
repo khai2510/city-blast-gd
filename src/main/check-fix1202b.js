@@ -39,7 +39,10 @@ const K = 'blastRush.save.v2', R = [], errs = [];
 const SIG = (() => { const m = fs.readFileSync(FILE, 'utf8').match(/SLOTS = (\[[-0-9,]+\])/); return m ? 's:' + m[1].slice(1, -1) : null; })();
 const ALL = ['tnt', 'timber', 'dbltap', 't2l1', 't2l2', 't2ref', 'blast', 'brick', 'concrete', 'keep', 'rotate', 'steel', 'wreck', 'steps', 'rc', 'net', 'glass', 'sky', 'barrels', 'trap'];
 const done = () => { const o = {}; ALL.forEach(k => { o[k] = { c: 1, f: 1 }; }); return o; };
-const seed = (o) => `(()=>{try{if(!sessionStorage.getItem('fxSeed')){sessionStorage.setItem('fxSeed','1');${SIG ? `localStorage.setItem('${K}.lv7o','${SIG}');` : ''}localStorage.setItem('${K}',${JSON.stringify(JSON.stringify(Object.assign({ cv: 6, level: 0, coins: 0, upg: { power: 0, charge: 0, magnet: 0, slowmo: 0 }, best: {}, mute: true, music: false, tutv: 2, intro: done(), zh: 1, bseen: { wreck: 1, net: 1, sky: 1 }, bst: {} }, o)))});}}catch(e){}})()`;
+// the seed runs once per tab: the guard is window.name as well as sessionStorage (FIX-1202e: on a file:// p.reload() headless Chrome
+// sometimes hands the new document an empty sessionStorage while localStorage keeps the game's writes; the seed then ran again and
+// overwrote the save, R1 read the seed back; window.name survives the reload of the same tab)
+const seed = (o) => `(()=>{try{if(!sessionStorage.getItem('fxSeed')&&String(window.name).indexOf('fxSeed')<0){sessionStorage.setItem('fxSeed','1');window.name=String(window.name)+' fxSeed';${SIG ? `localStorage.setItem('${K}.lv7o','${SIG}');` : ''}localStorage.setItem('${K}',${JSON.stringify(JSON.stringify(Object.assign({ cv: 6, level: 0, coins: 0, upg: { power: 0, charge: 0, magnet: 0, slowmo: 0 }, best: {}, mute: true, music: false, tutv: 2, intro: done(), zh: 1, bseen: { wreck: 1, net: 1, sky: 1 }, bst: {} }, o)))});}}catch(e){}})()`;
 const item = (id, name, ok, note) => { R.push({ id, name, ok: !!ok, note: note == null ? '' : String(note) }); console.log((ok ? 'PASS ' : 'FAIL ') + id.padEnd(6) + name + (note != null && note !== '' ? '  [' + note + ']' : '')); };
 const SIZES = [[375, 667, ''], [393, 852, SA]];
 let browser;
