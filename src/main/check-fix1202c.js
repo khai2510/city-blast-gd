@@ -102,7 +102,7 @@ const LV = [3, 4, 8];
     item('C2', 'fix on: 3 B, 4 C, 8 S + C at their new spots; members and keys unchanged per part; the hero A and the other parts not moved', !bad.length, bad.join(' ') || JSON.stringify(at)); }
   // C3
   { const r = {}, bad = []; for (const lv of LV) { const z = on[lv].zOpen / off[lv].zOpen; r[lv] = { out: on[lv].pad.n, outOff: off[lv].pad.n, zoom: +z.toFixed(3) }; if (on[lv].pad.n || z > 1.6 || z < 0.88) bad.push(lv); }
-    item('C3', 'fix on: frame.padOut() = 0; the opening zoom-out vs ?fx1202c=0 printed (the deeper lot: 3 ~1.3, 4 ~1.5, 8 ~1.2), asserted <= 1.6', !bad.length, JSON.stringify(r)); }
+    item('C3', 'fix on: frame.padOut() = 0; the opening zoom-out vs ?fx1202c=0 printed (the deeper lot: 3 ~1.2, 4 ~1.5, 8 ~1.2), asserted <= 1.6', !bad.length, JSON.stringify(r)); }
   // C4
   { const r = {}, bad = []; for (const lv of LV) { const a = on[lv], b = off[lv]; r[lv] = { off: b.blinds.map(x => x.join('')).join(','), on: a.blinds.map(x => x.join('')).join(','), orderOn: a.order.join(''), orderOff: b.order.join('') };
       if (lv === 3) { if (a.blinds.some(x => !x.length || x.some(k => k !== 'A'))) bad.push('3 on'); if (b.blinds.some(x => !x.length || x[0] !== 'B')) bad.push('3 off'); }
