@@ -3,7 +3,9 @@
   //   opening view (CAM45), so a blind player's first waves went on it (arcade B on 3; cart lodge S then cottage C on 4; baggage hall S
   //   then wing C on 8) and the level failed blind 0/7 (designer 02/12 §3). The designer's measured moves (§4, local copy, 2/2 wins
   //   each) move those parts within the lot: same part, same members, same dress, same material and keys; only its x / z changes
-  //   (MOVE below). The hero (part A: the market halls, the kiln, the tower) never moves or changes. ?fx1202c=0 = today's game.
+  //   (MOVE below). Tuned from §4: the designer's C spots (behind B, on the left) hid the cottage / wing completely in the opening
+  //   view, so C stands behind the hero on the right instead (visible, out of the hero's fall lines, still after the hero's legs in
+  //   the blind order). The hero (part A: the market halls, the kiln, the tower) never moves or changes. ?fx1202c=0 = today's game.
   //   The level data is changed in place once, at load, before any level is built (as FIX-1130a).
   (function(){
     var QF = new URLSearchParams(location.search), OFFF = QF.get("fx1202c") === "0";
@@ -12,9 +14,9 @@
     try{
       // name -> { part id: [x, z] }. The opening view looks from the +x +z diagonal ("front" = large x + z).
       var MOVE = {
-        "Market Hall":    { B:[0, -10.6] },               // B timber arcade was (0, 7.4) in front of the halls: now along the back street (hall back z -8)
-        "Hop Kiln":       { C:[-8.8, -11.2] },            // C cottage was (8.8, -3.9) in the kiln's camera-facing x+ fall line: now behind cottage B (a row on the left)
-        "Airfield Tower": { S:[9.7, -4.7], C:[-9, -11.5] } // S baggage hall was (3.8, 5.7): now in the tower's x+ fall line (where C stood); C wing was (9, -4.1): now behind wing B
+        "Market Hall":    { B:[0, -12.5] },               // B timber arcade was (0, 7.4) in front of the halls: now along the back street, 3.9 m behind the halls (at -10.6 the halls fold back onto it: expert sol 79%)
+        "Hop Kiln":       { C:[3, -14.5] },               // C cottage was (8.8, -3.9) in the kiln's camera-facing x+ fall line: now behind the kiln, right (still in view)
+        "Airfield Tower": { S:[9.7, -4.7], C:[3, -15] }   // S baggage hall was (3.8, 5.7): now in the tower's x+ fall line (where C stood); C wing was (9, -4.1): now behind the tower, right (still in view)
       };
       LEVELS.forEach(function(D){ if(!D || !D.name) return;
         var mv = MOVE[D.name];
