@@ -88,6 +88,9 @@ const STEPS = [
   // ---- Agents-Game (FIX-1202c, tester round 02/12 GD-139): surroundings only, LAST (moves side parts of 3 / 4 / 8 in the level data at load)
   { id: 'fx1202c', what: 'FIX-1202c: GD-139 side parts moved off the camera front on 3 (arcade B), 4 (cottage C), 8 (baggage hall S, wing C); same part and look, the hero never changes; ?fx1202c=0 = off', run: ['main/fx1202c-patch.js', '$IN', '$OUT'],
     src: ['main/fx1202c-patch.js', 'main/fx1202c.js'], marks: ['<!-- main/fx1202c.js -->', '// ---- main/fx1202c.js', '// ---- end main/fx1202c.js'] },
+  // ---- Agents-Game (FIX-1202a, tester round 02/12 GD-141 / UX-144 / UX-152 / UX-147 camera part): camera / tap timing only, LAST (wraps the final updateCamera / stepBuild / startLevel / frame.eatTap; frame.js API.fx2 hooks)
+  { id: 'fx1202a', what: 'FIX-1202a: the view is still whenever a tap can place TNT: UX-144 opening turn with the zoom-in, planning opens once it is over; post-blast reframe settles ~0.5 s, taps wait; UX-152 Reduce Motion final view + cut; UX-147 retry opens in the final view; GD-141 every wave on wave 1\'s sway phase; ?fx1202a=0 = off', run: ['main/fx1202a-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1202a-patch.js', 'main/fx1202a.js'], marks: ['<!-- main/fx1202a.js -->', '// ---- main/fx1202a.js', '// ---- end main/fx1202a.js'] },
   { id: 'fx1202b', what: 'FIX-1202b: UX-143 collateral fail tick reads its limit, UX-145 Reduce motion read back on load, UX-147 Try Again hides the card first, UX-146 Map plate bands covered, UX-149 stronger Map press, UX-150/151 Get more (price only + shake, sheet hidden, fade out), UX-153 Settings top edge kept + "Confirm boosters", UX-154 boss node clear of Play, UX-138 Settings switches; ?fx1202b=0 = off', run: ['main/fx1202b-patch.js', '$IN', '$OUT'],
     src: ['main/fx1202b-patch.js', 'main/fx1202b.js'], marks: ['<!-- main/fx1202b.js -->', '// ---- main/fx1202b.js', '// ---- end main/fx1202b.js', '// FIX-1202b UX-145'] },
 ];
