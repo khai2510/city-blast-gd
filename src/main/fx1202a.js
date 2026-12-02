@@ -14,9 +14,10 @@
   //   turn: before, frame.js set the 45-degree yaw and then ran the turn again from the front) and the reframe is a cut (the camera is
   //   run to rest inside one frame).
   // UX-147 (camera part): Try Again / Restart of the same level opens in the final planning view (no zoom-in, no turn).
-  // GD-141: the idle sway is held at the level's first planning phase: held from the level start (the drop-in, so the first plan opens
-  //   on the same angle on every device and run) and put back to that phase whenever planning resumes, so every wave plans on the same
-  //   camera angle (FIX-1201a held it only inside one plan phase: each wave froze a different angle, up to 0.10 rad).
+  // GD-141: the idle sway is held at the level's first planning phase: the phase today's first plan had (the drop-in's end, swPhase), held
+  //   from the level start (so the first plan opens on today's angle on every device and run) and put back whenever planning resumes,
+  //   so every wave plans on the same camera angle (FIX-1201a held it only inside one plan phase: each wave froze a different angle, up to
+  //   0.10 rad).
   // ?fx1202a=0 = today's behaviour exactly (frame.js API.fx2 stays null, nothing below is installed). Test API: window.__blast.fx1202a.
   (function(){
     var QG = new URLSearchParams(location.search), OFFG = QG.get("fx1202a") === "0", FA = window.__blast.frame;
@@ -50,13 +51,17 @@
       FX.mv = +Math.min(mv, 9999).toFixed(3); FX.dYaw = +dy.toFixed(5);
       FX.stillN = mv < STILL_PX && mv/dt < STILL_RATE && dy < STILL_YAW ? FX.stillN + 1 : 0; prevS = sc; prevT = now; };
     var still = function(){ return !PTS || FX.stillN >= 2; };
+    // the sway phase the first plan had until now (swayT restarts at 0 at the level start and ran through the drop-in, which ends at
+    // buildT = min(last block delay + 0.26, buildDur + 0.3) on a prebuilt level): held from the start on, the first plan keeps today's
+    // angle (the wave-1 taps the testers measured hit the same points), now the same on every device, run and wave
+    var swPhase = function(){ var md = 0; try{ for(var i=0;i<blocks.length;i++) md = Math.max(md, blocks[i].delay || 0); return Math.min(md + 0.26, buildDur + 0.3); }catch(e){ return 0; } };
     // ---- level start: retry? (same level, from the game / its result card); points; sway phase back to 0
     var sl2 = startLevel;
     startLevel = function(i){
       var li = Math.max(0, i|0), rt = false; try{ rt = !manual && li === levelIdx && blocks.length > 0 && (screen === "game" || screen === "result") && FX.played === li; }catch(e){}
       FX.retryNow = rt; var t0 = performance.now(); cur = { lv:li + 1, retry:rt, rm:!!REDUCED, mode:null, t0:t0, plan:null, hold:0, still:null };
       try{ return sl2.apply(this, arguments); }
-      finally { FX.retryNow = false; FX.sw = 0; FX.h1 = null; FX.wave = null; FX.w = null; FX.holdT0 = null; FX.lockTail = 0; FX.stillN = 0; prevS = null;
+      finally { FX.retryNow = false; FX.sw = swPhase(); FX.h1 = null; FX.wave = null; FX.w = null; FX.holdT0 = null; FX.lockTail = 0; FX.stillN = 0; prevS = null;
         try{ PTS = manual ? null : lotPts(); }catch(e){ PTS = null; }
         if(!manual){ FX.played = levelIdx; FX.opens.push(cur); if(FX.opens.length > 12) FX.opens.shift(); } } };
     // ---- the drop-in's last frame is held while the opening still moves (phase stays "build": nothing is placed)
