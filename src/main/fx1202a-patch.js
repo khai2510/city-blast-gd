@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* City Blast! MAIN build step "fx1202a" (FIX-1202a, tester round 02/12, LAST, after fx1201b): appends main/fx1202a.js inside main():
+/* City Blast! MAIN build step "fx1202a" (FIX-1202a, tester round 02/12, LAST, after fx1202d): appends main/fx1202a.js inside main():
  * the view is still whenever a tap can place TNT: UX-144 the opening turn runs with the zoom-in and planning opens once it is over,
  * the post-blast reframe settles in ~0.5 s and taps wait for it; UX-152 Reduce Motion = final view, reframe by cut; UX-147 Try Again
  * opens in the final view; GD-141 every wave plans on the first wave's sway phase. Camera / tap timing only. ?fx1202a=0 = off.
