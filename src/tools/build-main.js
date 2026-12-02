@@ -85,6 +85,9 @@ const STEPS = [
     src: ['main/fx1201b-patch.js', 'main/fx1201b.js'], marks: ['<!-- main/fx1201b.js -->', '// ---- main/fx1201b.js', '// ---- end main/fx1201b.js'] },
   { id: 'fx1202d', what: 'FIX-1202d: U-3 coins earned in an attempt stay pending until its result card (not saved, taken back on leaving without a result), U-2 a live Sky Strike keeps the world stepping + safety end (refund before impact), U-4 a tap on a picked armed Safety Net keeps it on; ?fx1202d=0 = off', run: ['main/fx1202d-patch.js', '$IN', '$OUT'],
     src: ['main/fx1202d-patch.js', 'main/fx1202d.js'], marks: ['<!-- main/fx1202d.js -->', '// ---- main/fx1202d.js', '// ---- end main/fx1202d.js'] },
+  // ---- Agents-Game (FIX-1202c, tester round 02/12 GD-139): surroundings only, LAST (moves side parts of 3 / 4 / 8 in the level data at load)
+  { id: 'fx1202c', what: 'FIX-1202c: GD-139 side parts moved off the camera front on 3 (arcade B), 4 (cottage C), 8 (baggage hall S, wing C); same part and look, the hero never changes; ?fx1202c=0 = off', run: ['main/fx1202c-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1202c-patch.js', 'main/fx1202c.js'], marks: ['<!-- main/fx1202c.js -->', '// ---- main/fx1202c.js', '// ---- end main/fx1202c.js'] },
   { id: 'fx1202b', what: 'FIX-1202b: UX-143 collateral fail tick reads its limit, UX-145 Reduce motion read back on load, UX-147 Try Again hides the card first, UX-146 Map plate bands covered, UX-149 stronger Map press, UX-150/151 Get more (price only + shake, sheet hidden, fade out), UX-153 Settings top edge kept + "Confirm boosters", UX-154 boss node clear of Play, UX-138 Settings switches; ?fx1202b=0 = off', run: ['main/fx1202b-patch.js', '$IN', '$OUT'],
     src: ['main/fx1202b-patch.js', 'main/fx1202b.js'], marks: ['<!-- main/fx1202b.js -->', '// ---- main/fx1202b.js', '// ---- end main/fx1202b.js', '// FIX-1202b UX-145'] },
 ];
