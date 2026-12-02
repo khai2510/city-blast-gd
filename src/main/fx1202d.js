@@ -64,7 +64,7 @@
         if(!w.hit){ skyReset(); var s = bstSave(); s.sky = (s.sky || 0) + 1; writeSave(); FX.sky.cancel++; FX.sky.refund++; FX.sky.log.push("cancel:" + why); bstSync(); syncHUD(); }
         else { FX.sky.forceResolve++; FX.sky.log.push("resolve:" + why); skyResolve(w); if(skyLive === w) skyLive = null; bstSync(); syncHUD(); }
       }
-      FX.skyEnd = skyEnd;
+      FX.skyEnd = skyEnd; FX.live = function(){ return skyLive ? { hit:!!skyLive.hit } : null; };
       setInterval(function(){
         try{
           if(!skyLive){ W.t = 0; return; }
@@ -82,8 +82,9 @@
       var tbX = bstTapBtn; bstTapBtn = function(k){
         if(!netArmed) FX.net.picked = false;
         if(k === "net" && FX.net.picked && netArmed && !netBodies.length && bstUnlocked("net") && (phase === "plan" || phase === "build")){
-          hg("play", "booster_arm"); snd("select_charge"); snd("ui_tap");
-          skyDisarm(); toast("Safety Net up on BLAST · catches rubble, not buildings"); FX.net.kept++; bstSync(); return; }
+          // the tray's own arm path (its sound, its "Safety Net up on BLAST" line through every toast layer, fx26 R5 included):
+          // seen as off for this one call, so the toggle lands on "on"
+          netArmed = false; var r = tbX.apply(this, arguments); if(!netArmed){ netArmed = true; bstSync(); } FX.net.kept++; return r; }
         return tbX.apply(this, arguments); };
     }catch(e){ FX.err = String(e && e.stack || e).slice(0, 300); }
   })();
