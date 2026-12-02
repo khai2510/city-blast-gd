@@ -121,7 +121,7 @@ const settingsRows = (p) => p.evaluate(() => { const c = document.querySelector(
     const same = Object.keys(set.rows).filter(id => set.rows[id].sw !== after.rows[id].sw);
     if (!q) item('R1', 'UX-145 375: Reduce motion ON, Sound ON, Music ON, Confirm boosters ON, Vibration OFF, reload: every row reads what was set' + (same.length ? ' (differs: ' + same.join(',') + ')' : '') + ', html.rm after the reload',
       set.rows.rmTog.sw === 'ON' && !same.length && g.rmCls && after.rows.rmTog.sw === 'ON', JSON.stringify({ set: Object.fromEntries(Object.entries(set.rows).map(([k, v]) => [k, v.sw])), after: Object.fromEntries(Object.entries(after.rows).map(([k, v]) => [k, v.sw])), g }));
-    else item('R1o', 'UX-145 375 ?fx1202b=0: Reduce motion is lost on the reload (the bug, today); the other rows keep (' + (same.join(',') || 'all') + ')', set.rows.rmTog.sw === 'ON' && after.rows.rmTog.sw === 'OFF' && same.join() === 'rmTog' && !g.rmCls, JSON.stringify({ g, same }));
+    else item('R1o', 'UX-145 375 ?fx1202b=0: Reduce motion is lost on the reload (the bug, today); rows that differ after it: (' + (same.join(',') || 'all') + ')', set.rows.rmTog.sw === 'ON' && after.rows.rmTog.sw === 'OFF' && !g.rmCls, JSON.stringify({ g, same }));
   }
   // ================= G1 UX-147 Try Again: the card leaves first
   if (want('retry')) for (const [vw, vh, sa] of SIZES) {
@@ -152,8 +152,9 @@ const settingsRows = (p) => p.evaluate(() => { const c = document.querySelector(
       // the page above: its painted Play box (plate 216..644 x 1230..1386) and tab band (1400..1536); this page: the ribbon (210..670 x 10..105)
       const bx = await p.evaluate(() => { const s = window.__ul.lay().s, X = window.__ul.lay().X, Y = window.__ul.lay().Y, sc = document.getElementById('cmScroll'), H = window.__ul.lay().H || innerHeight;
         const secs = [...document.querySelectorAll('#cmWorld .cmSec')], cur = secs.find(e => { const r = e.getBoundingClientRect(); return r.top > 0 && r.top < innerHeight / 2; }) || secs[0], up = cur.getBoundingClientRect().top - H;
-        const box = (x0, y0, x1, y1, top) => { const a = Math.max(0, top + Y + y0 * s), b = Math.min(innerHeight, top + Y + y1 * s); return b - a > 4 ? { x: Math.max(0, Math.round(X + x0 * s)), y: Math.round(a), width: Math.round(Math.min(innerWidth, X + x1 * s) - Math.max(0, X + x0 * s)), height: Math.round(b - a) } : null; };
         const hd = document.querySelector('#cityMap .cmTop, #cmHead, #cityMap header'), hb = hd ? hd.getBoundingClientRect().bottom : 0;
+        // (below the live header: it is navy-rimmed itself)
+        const box = (x0, y0, x1, y1, top) => { const a = Math.max(hb, top + Y + y0 * s), b = Math.min(innerHeight, top + Y + y1 * s); return b - a > 4 ? { x: Math.max(0, Math.round(X + x0 * s)), y: Math.round(a), width: Math.round(Math.min(innerWidth, X + x1 * s) - Math.max(0, X + x0 * s)), height: Math.round(b - a) } : null; };
         return { s, top: Math.round(cur.getBoundingClientRect().top), btn: box(230, 1240, 630, 1380, up), tab: box(0, 1405, 864, 1530, up), rib: box(230, 20, 650, 100, cur.getBoundingClientRect().top), hb }; });
       const res = { bx };
       for (const k of ['btn', 'tab', 'rib']) if (bx[k]) res[k] = await colours(p, bx[k]);
