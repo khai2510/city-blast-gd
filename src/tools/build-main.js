@@ -93,6 +93,8 @@ const STEPS = [
     src: ['main/fx1202a-patch.js', 'main/fx1202a.js'], marks: ['<!-- main/fx1202a.js -->', '// ---- main/fx1202a.js', '// ---- end main/fx1202a.js'] },
   { id: 'fx1202b', what: 'FIX-1202b: UX-143 collateral fail tick reads its limit, UX-145 Reduce motion read back on load, UX-147 Try Again hides the card first, UX-146 Map plate bands covered, UX-149 stronger Map press, UX-150/151 Get more (price only + shake, sheet hidden, fade out), UX-153 Settings top edge kept + "Confirm boosters", UX-154 boss node clear of Play, UX-138 Settings switches; ?fx1202b=0 = off', run: ['main/fx1202b-patch.js', '$IN', '$OUT'],
     src: ['main/fx1202b-patch.js', 'main/fx1202b.js'], marks: ['<!-- main/fx1202b.js -->', '// ---- main/fx1202b.js', '// ---- end main/fx1202b.js', '// FIX-1202b UX-145'] },
+  { id: 'fx1203d', what: 'FIX-1203d (D-blast-SUBMIT 03/12): store build: Shop tab (tabs re-spaced), coin +, Daily, No Ads, Restore, Fail Offer hidden, map MORE SOON board reads CITY LIMITS; dev level picker only with ?dev=1; ?shop=1 = shop entries back; ?fx1203d=0 = off', run: ['main/fx1203d-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1203d-patch.js', 'main/fx1203d.js'], marks: ['<!-- main/fx1203d.js -->', '// ---- main/fx1203d.js', '// ---- end main/fx1203d.js', 'id="fx1203dCss"'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
