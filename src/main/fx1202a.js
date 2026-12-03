@@ -18,11 +18,14 @@
   //   from the level start (so the first plan opens on today's angle on every device and run) and put back whenever planning resumes,
   //   so every wave plans on the same camera angle (FIX-1201a held it only inside one plan phase: each wave froze a different angle, up to
   //   0.10 rad).
+  // FIX-1203a (03/12, owner: "the view jolts once right at the level start"): a touch during the "par" opening sped the locked turn up
+  //   5x (F11) and whipped the view; now the touch ends the zoom-in only and the turn keeps its pace (open() below). ?fx1203a=0 = off.
   // ?fx1202a=0 = today's behaviour exactly (frame.js API.fx2 stays null, nothing below is installed). Test API: window.__blast.fx1202a.
   (function(){
-    var QG = new URLSearchParams(location.search), OFFG = QG.get("fx1202a") === "0", FA = window.__blast.frame;
+    var QG = new URLSearchParams(location.search), OFFG = QG.get("fx1202a") === "0", OFF3 = QG.get("fx1203a") === "0", FA = window.__blast.frame;
     var FX = window.__blast.fx1202a = { on:!OFFG && !!(FA && FA.fx2S), opens:[], waves:[], eaten:0, holdN:0, warps:0, cuts:0, restores:0, sw:null, mv:0, stillN:0, log:[] };
     if(!FX.on) return;
+    FX.fx1203a = !OFF3;   // FIX-1203a below (open "par": a touch keeps the turn's pace); ?fx1203a=0 = FIX-1202a as merged
     var HOLD_MAX = 2500, WARP = 8, WARP_MAX = 1500, FF_N = 80, STILL_PX = 0.3, STILL_RATE = 3, STILL_YAW = 0.002;
     var lg2 = function(s){ FX.log.push(Math.round(performance.now()) + " " + s); if(FX.log.length > 40) FX.log.shift(); };
     var live = function(){ return screen === "game" && !manual && !!L && blocks.length > 0; };
@@ -32,7 +35,11 @@
     var cur = null;   // this level's opening record
     // ---- frame.js hooks
     FA.fx2 = {
-      open:function(S){ var m = REDUCED ? "cut" : FX.retryNow ? "cut" : S.turn ? "par" : null; if(m === "cut") FX.cuts++; if(cur) cur.mode = m || "zoom"; lg2("open:" + (m || "zoom") + (FX.retryNow ? ":retry" : "") + (REDUCED ? ":rm" : "")); return m; },
+      // FIX-1203a ("par" only): S.ffK = 1 up front, so frame.js F11's touch no longer plays the rest of the turn in 0.2 s (it sets
+      //   ffK only when it is unset). F11 cut a turn that started AFTER the zoom-in short; in "par" the turn runs from the level start
+      //   and the yaw is locked to it (no damping lag left to soften a 5x speed-up), so one touch in the first ~1 s whipped the view
+      //   (L11: 2.3 -> 10 px a frame, 1.9 -> 6.7 px in one frame). A touch still ends the zoom-in (F11) and the turn keeps its pace.
+      open:function(S){ var m = REDUCED ? "cut" : FX.retryNow ? "cut" : S.turn ? "par" : null; if(m === "cut") FX.cuts++; if(m === "par" && !OFF3) S.ffK = 1; if(cur) cur.mode = m || "zoom"; lg2("open:" + (m || "zoom") + (FX.retryNow ? ":retry" : "") + (REDUCED ? ":rm" : "")); return m; },
       // 2 (offset + yaw) through the opening (+ 2 frames), and through a Reduce Motion reframe (a cut: a HUD change re-centres at once)
       lock:function(S){ var on = !!(S && S.live && !S.refit && live() && (phase === "build" || openMoving(S)));
         if(on){ FX.lockTail = 2; return 2; } if(FX.lockTail > 0){ FX.lockTail--; return 2; } return FX.w && FX.w.rm && phase === "plan" ? 2 : 0; } };
