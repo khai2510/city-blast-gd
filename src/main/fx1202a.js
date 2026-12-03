@@ -39,9 +39,12 @@
       //   ffK only when it is unset). F11 cut a turn that started AFTER the zoom-in short; in "par" the turn runs from the level start
       //   and the yaw is locked to it (no damping lag left to soften a 5x speed-up), so one touch in the first ~1 s whipped the view
       //   (L11: 2.3 -> 10 px a frame, 1.9 -> 6.7 px in one frame). A touch still ends the zoom-in (F11) and the turn keeps its pace.
-      open:function(S){ var m = REDUCED ? "cut" : FX.retryNow ? "cut" : S.turn ? "par" : null; if(m === "cut") FX.cuts++; if(m === "par" && !OFF3) S.ffK = 1; if(cur) cur.mode = m || "zoom"; lg2("open:" + (m || "zoom") + (FX.retryNow ? ":retry" : "") + (REDUCED ? ":rm" : "")); return m; },
+      //   Only while the drop-in is held (phase "build": no tap places anything); once planning is open the preset is cleared, so a
+      //   touch there does exactly what it did before (F11: eaten, rest of the turn in 0.2 s; reached only if the hold hit HOLD_MAX).
+      open:function(S){ var m = REDUCED ? "cut" : FX.retryNow ? "cut" : S.turn ? "par" : null; if(m === "cut") FX.cuts++; if(m === "par" && !OFF3){ S.ffK = 1; S.ff3 = true; } if(cur) cur.mode = m || "zoom"; lg2("open:" + (m || "zoom") + (FX.retryNow ? ":retry" : "") + (REDUCED ? ":rm" : "")); return m; },
       // 2 (offset + yaw) through the opening (+ 2 frames), and through a Reduce Motion reframe (a cut: a HUD change re-centres at once)
-      lock:function(S){ var on = !!(S && S.live && !S.refit && live() && (phase === "build" || openMoving(S)));
+      lock:function(S){ if(S && S.ff3 && phase !== "build"){ S.ff3 = false; if(S.ffK === 1) S.ffK = 0; }   // FIX-1203a: planning open = F11 as before
+        var on = !!(S && S.live && !S.refit && live() && (phase === "build" || openMoving(S)));
         if(on){ FX.lockTail = 2; return 2; } if(FX.lockTail > 0){ FX.lockTail--; return 2; } return FX.w && FX.w.rm && phase === "plan" ? 2 : 0; } };
     // ---- the stillness meter: fixed world points (the lot's box at level start) projected each frame after the whole camera chain
     var _p = new THREE.Vector3(), PTS = null, prevS = null, prevT = 0;
