@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* City Blast! MAIN build step "fx1203c" (FIX-1203c, Khai D-blast-L14EASE 03/12, LAST): appends main/fx1203c.js inside main():
  * slot 14 Watch Keep (H2, Mac data) opens from the other front corner (level yaw 0.35 -> -0.35), so the keep, not the TNT-proof
- * hall, is nearest; nothing else changes (parts, physics, TNT, the hero).
+ * hall, is nearest, and its lose line is the level's own ftip again; nothing else changes (parts, physics, TNT, the hero).
  * ?fx1203c=0 = off. One text anchor, found exactly once, else exit 1 and nothing written.
  *   node main/fx1203c-patch.js <in.html> <out.html>
  * Never writes games/blast/index.html. */

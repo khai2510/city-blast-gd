@@ -8,20 +8,27 @@
   //   before slot 25; +TNT does nothing for a player whose TNT lands on stone. The one lever is lever 5, the opening yaw: the same
   //   45-degree view from the other front corner, so the keep (and the brick wall W) is nearest and a blind player's waves reach the
   //   keep's legs: the keep falls (wrong way, away from the hall) and the player sees why (blind 22 -> 53 %, still a fail). The trick
-  //   is unchanged: tip the keep onto the hall (its far face; the view turn is taught at slot 6). Physics, parts, TNT unchanged.
+  //   is unchanged: tip the keep onto the hall (a corner + the post next to it, both visible in the new view). Physics, parts, TNT unchanged.
   //   The keep (part A, the hero) never moves or changes; the hall keeps its members, dress, keys and powder store. ?fx1203c=0 = today's game.
   //   The level data is changed in place once, at load, before any level is built (as FIX-1130a / FIX-1202c).
   (function(){
     var QF = new URLSearchParams(location.search), OFFF = QF.get("fx1203c") === "0";
-    var FX = window.__blast.fx1203c = { on:!OFFF, moved:[], tnt:[], yaw:null, err:null };
+    var FX = window.__blast.fx1203c = { on:!OFFF, moved:[], tnt:[], yaw:null, ftip:null, err:null };
     if(OFFF) return;
     try{
-      var TUNE = { "Watch Keep": { yaw:-0.35 } };   //@TUNE  opening yaw 0.35 -> -0.35: the same 45-degree view from the other front corner
+      // yaw: opening yaw 0.35 -> -0.35, the same 45-degree view from the other front corner.
+      // ftip: the lose line goes back to the level's own principle line (Mac's release/g7-hard-levels.json ftip, replaced by
+      // src/g7hard/patch.js FTIP H2 "Stone ignores TNT. Dark piers need more blasts."). Measured (test API, 25 TNT): following the
+      // FTIP H2 line (blast the dark corner piers again and again) ends at 44-71 %, never a win, and a casual reading (all TNT on the
+      // keep's foot) 5 %; following "two legs side by side" (a corner + the post next to it, blast after blast) wins 85-89 %
+      // (coordinator 03/12: the tip must lead to a winnable plan). Principle, no spot (D-blast-NOHINT), 8 words.
+      var TUNE = { "Watch Keep": { yaw:-0.35, ftip:"Two legs side by side: it falls that way." } };   //@TUNE
       LEVELS.forEach(function(D){ if(!D || !D.name) return;
         var t = TUNE[D.name]; if(!t || D.fx1203c) return;
         if(t.move && D.parts) D.parts.forEach(function(pt){ var to = t.move[pt.id]; if(!to || pt.id === D.hero || pt.id === "A") return;   // never the hero part
           FX.moved.push({ lv:D.name, id:pt.id, from:[pt.x || 0, pt.z || 0], to:to.slice() }); pt.x = to[0]; pt.z = to[1]; });
         if(t.yaw != null && D.yaw != null){ FX.yaw = { lv:D.name, from:D.yaw, to:t.yaw }; D.yaw = t.yaw; }
+        if(t.ftip && D.ftip != null){ FX.ftip = { lv:D.name, from:D.ftip, to:t.ftip }; D.ftip = t.ftip; }
         if(t.tnt && D.charges && D.charges.tnt){ FX.tnt.push({ lv:D.name, from:D.charges.tnt, to:t.tnt }); D.charges.tnt = t.tnt; }
         D.fx1203c = 1;
       });
