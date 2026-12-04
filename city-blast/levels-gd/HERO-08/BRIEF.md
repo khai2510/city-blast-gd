@@ -35,3 +35,9 @@ on the tester agent's next run (Khai: no new bot rounds).
 
 ## Needs from other scopes
 - **Art:** a Figma tile of the tower + scene from the 3/4 camera (HERO-PROCESS step 2). Until it exists, the build follows this brief.
+
+## Result of the first pass (04/12, `round4-hero08.json`, build step wslv)
+Built with the existing O03 kit (g7oTwr / g7oWing / g7oBag) by parameters only: tower hx 5, ground storey 6 m, 11 shaft storeys of 4 m (53 m to the roof, about 59 m with the mast), wings nb 8 (25 m) at x ±13 on the tower's front line, hall 14 × 6 m at z +9.5.
+- At rest: 0 members dead, 0 moved (480 steps). Bodies: tower 201, level 422 (budget 270 / 450).
+- Gates: 1 front column alone → the tower stands (0 %); 2 neighbouring front columns, one blast or two → the tower falls whole and takes the hall (53–54 %); expert: that pair, then 2 TNT on the front of each wing → **WIN 86–87 %, 6 of 10 TNT** (60 % used: a little more spare than the 70–80 % band; the tester agent's run decides).
+- Not yet: Figma tile (asked of Art via the Lead); wings at 47 % of the tower's height (target 50–60 %: nb 9–10 is over the 450 body budget).
