@@ -114,7 +114,7 @@
     V5_PARTS.wsOreBin = function(P){
       var n0 = blocks.length, MT = api.mat("wood"), hx = P.hx || 4.6, hz = P.hz || 3.4, LH = P.lh || 5.2, SH = P.sh || 3.4, NB = P.nb || 4, side = P.side || 1, y = 0, s;
       var base = addBlock(0, -0.25, 0, 2*hx + 4, 0.5, 2*hz + 4, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 3.6, 0.06, 2*hz + 3.6);
-      var g = H.boxSt({ y0:0, h:LH, hx:hx, hz:hz, nx:P.lnx || 2, nz:2, pw:1.0, mw:0.9, fl:0, MT:MT, deck:"mdW", skin:"open", dk:0.36, tp:K.woodD, td:K.plankD, split:[2, 1] });
+      var g = H.boxSt({ y0:0, h:LH, hx:hx, hz:hz, nx:P.lnx || 2, nz:P.lnz || 2, pw:1.0, mw:0.9, fl:0, MT:MT, deck:"mdW", skin:"open", dk:0.36, tp:K.woodD, td:K.plankD, split:[2, 1] });
       g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.3, p.spawn.z, 2*p.half[0] + 0.4, 0.6, 2*p.half[2] + 0.4); kd(p, "ibox", K.iron, p.spawn.x, LH*0.55, p.spawn.z, 2*p.half[0] + 0.06, 0.12, 2*p.half[2] + 0.06); });
       [[0, 1], [0, -1]].forEach(function(f){ var ps = g.piers.filter(function(p){ return Math.sign(p.a1z) === f[1]; }).sort(function(m, n){ return m.a1x - n.a1x; });
         for(var q = 0; q < ps.length - 1; q++){ var A = ps[q], B = ps[q + 1]; bar(A, K.woodD, A.a1x, 0.8, A.a1z, B.a1x, LH - 0.8, B.a1z, 0.2); bar(B, K.woodD, B.a1x, 0.8, B.a1z, A.a1x, LH - 0.8, A.a1z, 0.2); } });
