@@ -502,5 +502,35 @@
       window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { tank:{ members:blocks.length - n0, top:y + TH + 4.5 } });
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
     };
+    // ============================================================== WOOD SET slot 10 "Fire Lookout" (aim the fall: wrap of the wood stage)
+    // A tall timber fire-lookout: 8 ground legs round an 11 m square (two side by side and it tips that way), P.ns tapering braced trestle
+    // storeys with a zig-zag stair, the glazed cab (board walls with a window band), its catwalk, a pyramid shingle roof, the fire finder.
+    V5_PARTS.wsLookout = function(P){
+      var n0 = blocks.length, MT = api.mat("wood"), hx = P.hx || 5.6, GH = P.gh || 5.0, SH = P.sh || 5.2, NS = P.ns || 4, y = 0;
+      var base = addBlock(0, -0.25, 0, 2*hx + 5, 0.5, 2*hx + 5, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 4.6, 0.06, 2*hx + 4.6);
+      var g = H.boxSt({ y0:0, h:GH, hx:hx, hz:hx, nx:3, nz:3, pw:1.1, mw:1.0, fl:0, MT:MT, deck:"mdW", skin:"open", dk:0.4, tp:K.logD, td:K.plankD, split:[2, 2] });
+      g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.35, p.spawn.z, 1.7, 0.7, 1.7); kd(p, "ibox", K.iron, p.spawn.x, 1.8, p.spawn.z, 2*p.half[0] + 0.06, 0.12, 2*p.half[2] + 0.06); });
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ xface(g, f, 0, GH, hx - 0.5, K.plank, 0.26); });
+      kd(g.decks[0], "box", K.plank, 0, GH - 0.1, 0, 2*hx + 0.4, 0.14, 2*hx + 0.4);
+      y = GH; var hs = hx - 0.6;
+      for(var s2 = 0; s2 < NS; s2++){ var w = hs - s2*0.55;
+        var st = H.boxSt({ y0:y, h:SH, hx:w, hz:w, nx:2, nz:2, pw:0.9, mw:0.9, fl:s2 + 1, MT:MT, deck:"mdW", skin:"open", dk:0.3, tp:K.woodD, td:K.plankD });
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ xface(st, f, y, SH, w - 0.45, K.plank, 0.22); });
+        var d = st.decks[0]; kd(d, "box", K.plank, 0, y + SH - 0.1, 0, 2*w + 0.4, 0.12, 2*w + 0.4);
+        for(var q = 0; q < 6; q++){ var t = q/5, xx = (s2 % 2 ? 1 : -1)*(w*0.55 - t*w*1.1); kd(d, "ibox", K.woodL, xx, y + 0.4 + t*(SH - 0.9), w*0.3, 0.9, 0.1, 0.7); }   // the stair flights
+        y += SH; }
+      // the cab: board walls with a window band on four posts, the catwalk and its rail, the pyramid roof body and the fire finder
+      var wc = hs - NS*0.55 + 0.3, CH = 3.2, cab = H.boxSt({ y0:y, h:CH, hx:wc, hz:wc, nx:2, nz:2, pw:0.45, mw:0.45, fl:NS + 1, MT:MT, deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.28, tp:K.woodD, td:K.plankD, tw:K.green });
+      cab.walls.forEach(function(wl, j){ var l = L2(wl); onF(wl, "box", K.greenD, 0, -CH*0.32, l, 0.9, 0.06); onF(wl, "box", K.cream, 0, -CH*0.12, l, 0.1, 0.08); for(var q = -1; q <= 1; q++) win(wl, q*l/3.2, CH*0.15, l/3.6, 1.05, j === 0 && q === 0, 0); });
+      var c0 = cab.decks[0], dk0 = H.near(st.decks, 0, 0), cw = wc + 1.0;
+      kd(dk0, "box", K.woodL, 0, y - 0.08, 0, 2*cw, 0.16, 2*cw); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0]; kd(dk0, "box", K.white, f[0]*cw, y + 0.95, f[1]*cw, X ? 0.08 : 2*cw, 0.1, X ? 2*cw : 0.08); for(var q = -3; q <= 3; q++) kd(dk0, "ibox", K.white, X ? f[0]*cw : q*cw/3.3, y + 0.48, X ? q*cw/3.3 : f[1]*cw, 0.07, 0.96, 0.07); });
+      kd(c0, "ibox", K.woodL, 0, y + 0.55, 0, 1.0, 0.9, 1.0); kd(c0, "icyl", K.cream, 0, y + 1.05, 0, 0.9, 0.06, 0.9); kd(c0, "lit", K.lit, 0, y + CH - 0.5, 0, 0.5, 0.35, 0.5);
+      y += CH;
+      var at = mem("g7roofL", 0, y + 0.35, 0, 2*wc - 0.1, 0.7, 2*wc - 0.1, NS + 2, null, null, K.shingle); at.tint = K.shingle;
+      kd(at, "box", K.woodD, 0, y + 0.72, 0, 2*wc + 1.8, 0.14, 2*wc + 1.8); kd(at, "cone", K.shingle, 0, y + 1.9, 0, 2*wc + 1.6, 2.4, 2*wc + 1.6); kd(at, "cone", K.shingleD, 0, y + 2.9, 0, 1.1, 0.6, 1.1);
+      kd(at, "icyl", K.iron, 0, y + 3.8, 0, 0.06, 1.6, 0.06); kd(at, "ibox", K.gold, 0.25, y + 4.2, 0, 0.6, 0.18, 0.04); kd(dk0, "icyl", K.white, cw, y + 0.8, cw, 0.08, 3.2, 0.08); kd(dk0, "ibox", 0xD8442E, cw + 0.45, y + 1.95, cw, 0.9, 0.55, 0.03);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { look:{ members:blocks.length - n0, top:y + 4.5 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
+    };
   })();
   // ---- end main/wslv-hero.js
