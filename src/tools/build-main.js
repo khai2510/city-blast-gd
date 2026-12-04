@@ -2,6 +2,7 @@
 /* City Blast! MAIN build (D-blast-ONELINK, Owner 12/11/2026): ONE build for every line. All future updates go here.
  *   node games/blast/tools/build-main.js [out.html]        default out: checkpoints/index-main.html
  *     env FEEL_DEFAULT=off   the same build with feel Q1-Q9 off by default (A/B twin for the bots; ?feel=... still wins)
+ *     env DEV_PICKER=1       TEST build (TestFlight, Khai 04/12): the dev level picker stays on (?dev=0 hides it); unset = store build
  *     env KEEP=<dir>         keep every intermediate file (NN-step.html) in <dir>
  *     --list                 print the steps and exit
  * Every step is one existing patcher / source script, run as its own process on the previous step's output. Nothing is copied
@@ -131,7 +132,7 @@ if (failed) { console.error('\nbuild-main: stopped at "' + failed + '"; ' + path
 let html = fs.readFileSync(cur, 'utf8');
 // build stamp: which sources made this file (no date: the same sources give the same bytes)
 const srcHash = crypto.createHash('sha256').update(stamp.map(x => x.join(' ')).join('\n')).digest('hex').slice(0, 12);
-const note = '<!-- City Blast! MAIN build (tools/build-main.js, D-blast-ONELINK) sources ' + srcHash + (process.env.FEEL_DEFAULT === 'off' ? ' FEEL_DEFAULT=off' : '') + '\n' +
+const note = '<!-- City Blast! MAIN build (tools/build-main.js, D-blast-ONELINK) sources ' + srcHash + (process.env.FEEL_DEFAULT === 'off' ? ' FEEL_DEFAULT=off' : '') + (process.env.DEV_PICKER === '1' ? ' DEV_PICKER=1 (test build: level picker on)' : '') + '\n' +
   stamp.map(x => '  ' + x[0].padEnd(15) + x[2] + '  ' + x[1]).join('\n') + '\n-->\n';
 const t = html.indexOf('<!doctype'), t2 = t >= 0 ? html.indexOf('>', t) + 1 : -1;
 html = t2 > 0 ? html.slice(0, t2) + '\n' + note + html.slice(t2).replace(/^\n/, '') : note + html;
