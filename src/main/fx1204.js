@@ -19,8 +19,8 @@
   // ?fx1204=0 = today's camera exactly (also frame.js FIX-1204 a / b); ?fx1204cam=0 = only the hard-level camera (frame.js a) off.
   // Test API: window.__blast.fx1204.
   (function(){
-    var Q4 = new URLSearchParams(location.search), OFF4 = Q4.get("fx1204") === "0", F2 = window.__blast.fx1202a, FR4 = window.__blast.frame;
-    var FX = window.__blast.fx1204 = { on:!OFF4, warps:0, maxK:0, frames:0, hcam:!OFF4 && Q4.get("fx1204cam") !== "0", log:[] };
+    var Q4 = new URLSearchParams(location.search), OFF4 = Q4.get("fx1204") === "0" || Q4.get("fx1204jit") === "0", F2 = window.__blast.fx1202a, FR4 = window.__blast.frame;   // ?fx1204jit=0 = the jolt fixes off, the hard-level camera kept
+    var FX = window.__blast.fx1204 = { on:!OFF4, warps:0, maxK:0, frames:0, hcam:Q4.get("fx1204") !== "0" && Q4.get("fx1204cam") !== "0", log:[] };
     if(OFF4 || !F2 || !F2.on) return;
     var K0 = 0.35, KMAX = 8, GROW = 1.5, VPX = 360, READY_K = 4;
     FX.cfg = { K0:K0, KMAX:KMAX, GROW:GROW, VPX:VPX, READY_K:READY_K, WARP_MAX:3000 };

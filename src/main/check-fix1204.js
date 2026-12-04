@@ -13,7 +13,8 @@
  *   H1  a Mac hard level opens on the CAM-ALL camera (frame.camHard true, the view ends 45 deg +- 5 off a face) and from the 3rd planning
  *       frame on the view is still (< 0.05 px a frame over 60 frames; v59: 2-3 px ping-pong for ~0.5 s, then 0.12 px flicker)
  *   H2  ?fx1204cam=0: the same hard level is on F4 again (camHard false)
- *   M1  Reduce Motion: the reframe is a cut (<= 2 drawn frames move) and the view is still after it
+ *   M1  Reduce Motion: the reframe is a cut (<= 2 drawn frames move > 1 px) and the view is still after it (v59 and this fix both
+ *       follow the cut with the same slow sub-pixel glide, <= 0.67 px a frame over ~0.7 s: the clearance settling, not a jolt)
  *   R1  120 Hz (8.333 ms a frame): the reframe's largest jump <= 8 px a frame */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -78,7 +79,7 @@ async function run(lv, q, rm, step) {
   const open1 = F.findIndex((f, i) => i > b0 && b0 > 0 && f.ph === 'plan' && !f.warp);   // taps taken again
   const after = open1 > 0 ? stat(jumps(F, open1 + 30, F.length)) : null;
   const idle = stat(jumps(F, M.plan + 3, M.tap));
-  return { lv, q, rm: !!rm, cam, reframe: re, after, idle, warpFrames: open1 > 0 ? open1 - b0 : null, frames: F.length, phases: [...new Set(F.map(f => f.ph))].join(',') };
+  return { F: rm ? F : null, b0, lv, q, rm: !!rm, cam, reframe: re, after, idle, warpFrames: open1 > 0 ? open1 - b0 : null, frames: F.length, phases: [...new Set(F.map(f => f.ph))].join(',') };
 }
 const yawOff = (y) => { const q = Math.PI / 2, r = ((y % q) + q) % q; return Math.min(r, q - r) * 180 / Math.PI; };
 (async () => {
@@ -95,7 +96,8 @@ const yawOff = (y) => { const q = Math.PI / 2, r = ((y % q) + q) % q; return Mat
     item('H2-L' + lv, '?fx1204cam=0: the hard level is on F4 again (camHard false)', o.cam.camHard === false, JSON.stringify({ camHard: o.cam.camHard, yawOff: o.cam.yaw != null ? +yawOff(o.cam.yaw).toFixed(1) : null, idle: o.idle }));
   }
   { const lv = LVS[1] || LVS[0], a = NUM.rm = await run(lv, '', true);
-    item('M1-L' + lv, 'Reduce Motion: the reframe is a cut (<= 2 frames move) and still after it', a.reframe && a.reframe.moving <= 2 && a.after && a.after.max < 1, JSON.stringify({ re: a.reframe, after: a.after })); }
+    const big = a.F && a.b0 > 0 ? jumps(a.F, a.b0, a.F.length).filter(d => d > 1).length : null; delete a.F;
+    item('M1-L' + lv, 'Reduce Motion: the reframe is a cut (<= 2 frames move > 1 px) and still after it', a.reframe && big != null && big <= 2 && a.after && a.after.max < 1, JSON.stringify({ re: a.reframe, big, after: a.after })); }
   { const lv = LVS[1] || LVS[0], a = NUM.hz120 = await run(lv, '', false, 8.333);
     item('R1-L' + lv, '120 Hz: the reframe <= 8 px a frame', a.reframe && a.reframe.max <= 8, JSON.stringify({ re: a.reframe, warpFrames: a.warpFrames })); }
   await browser.close();

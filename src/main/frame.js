@@ -84,7 +84,9 @@
     //   top and bottom) instead of pushing it against one side and then the other (it ping-ponged the view 1-3 px every 3rd frame
     //   for 2 s once planning opened on a hard level, then flickered 0.1 px until a touch); the offset eases onto a correction (it jumped
     //   up to 27 px in one frame after a post-blast refit) and the next reading waits until the view is there. ?fx1204=0 = both off.
-    var FX4 = Qf.get("fx1204") !== "0", HCAM = FX4 && Qf.get("fx1204cam") !== "0";
+    //   ?fx1204jit=0 = (b) off only; ?campitch=<rad> = the CAM-ALL pitch (default CF.pitch 0.26 = 14.9 deg; test option C only).
+    var FX4 = Qf.get("fx1204") !== "0" && Qf.get("fx1204jit") !== "0", HCAM = Qf.get("fx1204") !== "0" && Qf.get("fx1204cam") !== "0";
+    if(+Qf.get("campitch") > 0.1 && +Qf.get("campitch") < 0.7) CF.pitch = +Qf.get("campitch");
     var isCH = function(p){ if(!CAMHARD || !HARD) return false; if(p == null) p = levelIdx; var O = window.LV7O, Lv = typeof LEVELS !== "undefined" ? LEVELS[p] : null;
       if(!O || !O.on || !Lv || (O.isH && O.isH(p) && !(HCAM && CAMALL))) return false; if(CAMALL) return true;
       if(Lv.boss) return false; return !!((O.isE && O.isE(p)) || (O.isO && O.isO(p))); };
