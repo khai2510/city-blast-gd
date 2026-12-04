@@ -27,7 +27,7 @@ const A_MAIN = '\n} // main\n', A_FLAG = 'var on = q === "1" || (q !== "0" && fa
 for (const need of ['<!-- gemart -->', '<!-- main/fx1203d.js -->', 'id="ulPlate"', 'u2Hero', 'class="ulAv"', 'id="ulTabs"', '#inMom{', 'id="hand"', 'id="lvPill"', 'id="coinPill"', 'timber: { tex:"timber"'])
   if (!src.includes(need)) { console.error('MISSING engine text: ' + need); process.exit(1); }
 // ---- assets
-const AD = path.join(__dirname, '..', 'gemart', 'assets-1203e'), meta = JSON.parse(fs.readFileSync(path.join(AD, 'assets.json'), 'utf8'));
+const AD = process.env.FX3E_ASSETS ? path.resolve(process.env.FX3E_ASSETS) : path.join(__dirname, '..', 'gemart', 'assets-1203e'), meta = JSON.parse(fs.readFileSync(path.join(AD, 'assets.json'), 'utf8'));
 const uri = (n) => { if (!meta[n]) { console.error('missing asset ' + n + ' (run src/gemart/prep1203e.py)'); process.exit(1); } return 'data:image/webp;base64,' + fs.readFileSync(path.join(AD, n + '.webp')).toString('base64'); };
 const H2 = (n) => Math.round(meta[n].h / 2);
 // ---- CSS (all under html.fx3e; .gem as well where it re-points a gem-art slot, so it wins over gemart.css by specificity)
