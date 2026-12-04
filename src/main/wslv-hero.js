@@ -193,7 +193,7 @@
       // the spire: a light roof body under a tall copper cone, a lantern ring, the gold finial and a vane
       var at = mem("g7roofL", 0, y + 0.3, 0, 2*bw + 0.4, 0.6, 2*bw + 0.4, 5, null, null, K.copper); at.tint = K.copper;
       kd(at, "box", K.copperD, 0, y + 0.65, 0, 2*bw + 1.0, 0.2, 2*bw + 1.0); var SR = P.sr || 9.5;
-      var SD = 1.5*bw; kd(at, "cone", K.copper, 0, y + 0.75 + SR/2, 0, SD, SR, SD, 0, Math.PI/4, 0); for(var q = 1; q < 4; q++){ var f2 = 1 - q/4; kd(at, "cone", K.copperD, 0, y + 0.75 + SR*q/4, 0, SD*f2 + 0.08, 0.16, SD*f2 + 0.08, 0, Math.PI/4, 0); }
+      var SD = 2*bw + 0.3; kd(at, "cone", K.copper, 0, y + 0.75 + SR/2, 0, SD, SR, SD); for(var q = 1; q < 4; q++){ var f2 = 1 - q/4; kd(at, "cone", K.copperD, 0, y + 0.75 + SR*q/4, 0, SD*f2 + 0.08, 0.16, SD*f2 + 0.08); }
       kd(at, "ibush", K.gold, 0, y + SR + 1.0, 0, 0.5, 0.5, 0.5); kd(at, "icyl", K.gold, 0, y + SR + 1.8, 0, 0.07, 1.6, 0.07); kd(at, "ibox", K.gold, 0.35, y + SR + 2.3, 0, 0.8, 0.2, 0.04);
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0]; kd(at, "prism", K.copper, f[0]*(bw - 0.1), y + 1.6, f[1]*(bw - 0.1), X ? 0.2 : 1.8, 1.8, X ? 1.8 : 0.2, 0, X ? Math.PI/2 : 0, 0); kd(at, "box", K.white, f[0]*(bw + 0.05), y + 1.2, f[1]*(bw + 0.05), X ? 0.1 : 0.9, 0.9, X ? 0.9 : 0.1); });   // dormers
       window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { clock:{ members:blocks.length - n0, top:y + SR + 2.6 } });
@@ -239,6 +239,72 @@
       kd(at, "cone", K.red, 0, 0.6 + h + 1.3, 0, 2*r + 1.2, 2.0, 2*r + 1.2, 0, Math.PI/8, 0); kd(at, "cone", K.white, 0, 0.6 + h + 0.45, 0, 2*r + 1.25, 0.25, 2*r + 1.25, 0, Math.PI/8, 0);
       kd(at, "ibush", K.gold, 0, 0.6 + h + 2.5, 0, 0.35, 0.35, 0.35);
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*r + 3, d:2*r + 3 };
+    };
+    // ============================================================== SLOT 4 "Hop Kiln": the brick oast (wood + brick)
+    // brick courses and a cream band on a wall panel; an arched window with a white frame
+    function brickDress(w, h, lit, door){ var l = L2(w); onF(w, "box", K.brickL, 0, 0, l, h - 0.1, 0.04); for(var q = 0; q < 8; q++) onF(w, "ibox", K.brickD, 0, -h/2 + 0.3 + q*(h - 0.6)/7, l, 0.05, 0.06);
+      onF(w, "box", K.cream, 0, h/2 - 0.35, l + 0.08, 0.22, 0.09); onF(w, "box", K.stoneD, 0, -h/2 + 0.2, l + 0.08, 0.3, 0.09);
+      if(door){ onF(w, "box", K.woodD, 0, -h/2 + 1.25, 1.5, 2.3, 0.1); onF(w, "box", K.wood, 0, -h/2 + 1.2, 1.3, 2.1, 0.13); onF(w, "box", K.cream, 0, -h/2 + 2.5, 1.8, 0.24, 0.12); return; }
+      if(l > 1.4){ onF(w, "box", K.cream, 0, 0.1, 1.3, 1.9, 0.07); onF(w, "box", lit ? K.lit : K.glassD, 0, 0.05, 1.0, 1.6, 0.09); onF(w, "cyl", K.cream, 0, 0.95, 1.3, 0.1, 1.3, 0.08);
+        onF(w, "ibox", K.white, 0, 0.05, 0.06, 1.6, 0.11); onF(w, "ibox", K.white, 0, 0.35, 1.0, 0.06, 0.11); onF(w, "box", K.stone, 0, -0.85, 1.5, 0.12, 0.16); } }
+    // the white timber cowl (hood, vane) on a roof body at height y
+    function cowl(at, y, s){ s = s || 1; kd(at, "icyl", K.white, 0, y + 0.4*s, 0, 1.2*s, 0.8*s, 1.2*s); kd(at, "box", K.white, 0, y + 1.4*s, -0.2*s, 1.7*s, 1.6*s, 1.4*s); kd(at, "prism", K.white, 0, y + 2.5*s, -0.2*s, 1.7*s, 0.9*s, 1.5*s, 0, Math.PI/2, 0);
+      kd(at, "box", K.white, 0, y + 1.7*s, 0.85*s, 1.4*s, 0.25*s, 1.2*s, 0.45, 0, 0); kd(at, "box", K.ink, 0, y + 1.3*s, 0.55*s, 1.1*s, 0.9*s, 0.05); kd(at, "icyl", K.iron, 0, y + 3.3*s, -0.2*s, 0.06, 1.4*s, 0.06); kd(at, "ibox", K.ink, 0.35*s, y + 3.7*s, -0.2*s, 0.8*s, 0.2*s, 0.04); }
+    // The kiln tower (hero): an open brick arcade on 8 heavy piers (two side by side and it tips), two storeys of brick kiln with string
+    // courses, arched windows and the loading door with its hoist, a tall tiled pyramid (weatherboard band) under the white cowl.
+    V5_PARTS.wsOastTower = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 5.6, AH = P.ah || 6.4, KH = P.kh || 4.6, RH = P.rh || 10, y = 0;
+      var base = addBlock(0, -0.25, 0, 2*hx + 5, 0.5, 2*hx + 5, "base", {anchor:true}); kd(base, "box", K.stone, 0, 0.03, 0, 2*hx + 4.6, 0.06, 2*hx + 4.6);
+      for(var q = -3; q <= 3; q++) kd(base, "ibox", K.stoneD, q*hx/3.2, 0.065, 0, 0.06, 0.02, 2*hx + 4.4);
+      var g = H.boxSt({ y0:0, h:AH, hx:hx, hz:hx, nx:3, nz:3, pw:1.4, mw:1.25, fl:0, MT:MT, deck:"mdB", skin:"open", dk:0.45, tp:K.brick, td:K.brickD, split:[2, 2] });
+      g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.45, p.spawn.z, 2*p.half[0] + 0.3, 0.9, 2*p.half[2] + 0.3); kd(p, "box", K.cream, p.spawn.x, AH - 1.0, p.spawn.z, 2*p.half[0] + 0.2, 0.3, 2*p.half[2] + 0.2);
+        for(var q = 0; q < 7; q++) kd(p, "ibox", K.brickD, p.spawn.x, 1.2 + q*0.62, p.spawn.z, 2*p.half[0] + 0.02, 0.05, 2*p.half[2] + 0.02); });
+      // the arch heads over the eight openings: stepped brick under a cream keystone (decor on the deck nearest each)
+      [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(f){ var X = !!f[0]; [-1, 1].forEach(function(e){ var u = e*hx/2, fx = X ? f[0]*(hx - 0.25) : u, fz = X ? u : f[1]*(hx - 0.25), d = H.near(g.decks, fx, fz), sp = hx/2 - 1.0;
+        kd(d, "box", K.brick, fx, AH - 1.0, fz, X ? 0.5 : 2*sp + 0.4, 0.8, X ? 2*sp + 0.4 : 0.5);
+        for(var q = 0; q < 3; q++){ var w2 = (1 - q*0.3)*sp; [-1, 1].forEach(function(t){ kd(d, "ibox", K.brick, X ? fx : u + t*(sp - w2/2), AH - 1.6 - q*0.45, X ? u + t*(sp - w2/2) : fz, X ? 0.5 : w2*0.5 + 0.1, 0.46, X ? w2*0.5 + 0.1 : 0.5); }); }
+        kd(d, "box", K.cream, fx + (X ? f[0]*0.27 : 0), AH - 1.25, fz + (X ? 0 : f[1]*0.27), X ? 0.06 : 0.5, 0.8, X ? 0.5 : 0.06); }); });
+      g.decks.forEach(function(d, j){ var sx = d.spawn.x, sz = d.spawn.z; for(var q = 0; q < 3; q++) kd(d, "ibox", 0xD9CBA0, sx - 0.6 + q*0.6, 0.6, sz, 0.55, 1.2, 0.8); kd(d, "ibox", 0x6E8F4A, sx + 0.9, 0.45, sz + 0.6, 0.7, 0.9, 0.7); kd(d, "lit", K.lit, sx, AH - 1.6, sz, 0.4, 0.3, 0.4); });   // hop pockets, a basket, lamps
+      kd(g.decks[0], "box", K.cream, 0, AH - 0.1, 0, 2*hx + 0.4, 0.2, 2*hx + 0.4);
+      y = AH;
+      for(var s2 = 0; s2 < (P.nk || 2); s2++){ var k = H.boxSt({ y0:y, h:KH, hx:hx - 0.2, hz:hx - 0.2, nx:3, nz:3, pw:0.95, mw:0.85, fl:s2 + 1, MT:MT, deck:"mdB", skin:"wall", wall:"bkw", dk:0.4, tp:K.brickD, td:K.brickD, tw:K.brick });
+        k.walls.forEach(function(w, j){ brickDress(w, KH - 0.4, (j + s2) % 3 === 0, s2 === 0 && w.a1face === "z+" && j % 2 === 0); });
+        k.piers.forEach(function(p){ kd(p, "ibox", K.brickD, p.spawn.x, y + KH/2, p.spawn.z, 2*p.half[0] + 0.08, KH, 2*p.half[2] + 0.08); });
+        kd(k.decks[0], "box", K.cream, 0, y + KH - 0.12, 0, 2*hx + 0.1, 0.24, 2*hx + 0.1);
+        if(s2 === 0){ var kd0 = H.near(k.decks, 0, hx); kd(kd0, "box", K.woodD, -hx*0.25, y + KH + 0.2, hx + 0.9, 0.3, 0.3, 2.0); kd(kd0, "icyl", K.iron, -hx*0.25, y + KH - 0.8, hx + 1.7, 0.05, 1.9, 0.05);
+          kd(kd0, "ibox", 0xD9CBA0, -hx*0.25, y + KH - 2.0, hx + 1.7, 0.7, 1.0, 0.6); }   // the hoist beam, rope and a pocket on the hook
+        y += KH; }
+      // the roof: a light body (one TNT), a white weatherboard band, the tall tiled pyramid with darker courses, the cowl
+      var at = mem("g7roofL", 0, y + 0.4, 0, 2*hx - 0.5, 0.8, 2*hx - 0.5, 3, null, null, K.white); at.tint = K.white;
+      kd(at, "box", K.white, 0, y + 0.5, 0, 2*hx + 0.2, 1.0, 2*hx + 0.2); kd(at, "box", K.woodD, 0, y + 1.05, 0, 2*hx + 0.8, 0.14, 2*hx + 0.8);
+      var RB = 2*hx + 0.9; kd(at, "cone", K.tile, 0, y + 1.1 + RH/2, 0, RB, RH, RB);
+      for(var q = 1; q < 6; q++){ var f2 = 1 - q/6; kd(at, "cone", q % 2 ? K.tileD : K.tile, 0, y + 1.1 + RH*q/6, 0, RB*f2 + 0.08, 0.14, RB*f2 + 0.08); }
+      cowl(at, y + 1.1 + RH - 0.4, 1.25);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { oast:{ members:blocks.length - n0, top:y + RH + 5 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
+    };
+    // A round oast (the side pair): an eight-sided brick drum on 8 brick posts in two storeys (the panels on the four axis faces, the
+    // drum's curve as decor sectors), a cone roof body under the tiled cone and the white cowl, a lean-to stowage door on the front.
+    V5_PARTS.wsOastRound = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), r = P.r || 3.9, SH = P.sh || 4.4, NS = P.ns || 2, RH = P.rh || 6.0, y = 0;
+      var base = addBlock(0, -0.25, 0, 2*r + 4, 0.5, 2*r + 4, "base", {anchor:true}); H.oct(base, K.stone, 0, 0.12, r + 1.2);
+      var sts = [];
+      for(var s2 = 0; s2 < NS; s2++){ var st = H.boxSt({ y0:y, h:SH, hx:r, hz:r, nx:2, nz:2, pw:1.25, mw:1.25, fl:s2, MT:MT, deck:"mdB", skin:"wall", wall:"bkw", dk:0.4, tp:K.brickD, td:K.brickD, tw:K.brick }); sts.push(st);
+        // the round drum: 16 brick sectors (decor), each riding the wall or post nearest it, with courses and a cream band
+        var hosts = st.walls.concat(st.piers);
+        for(var q = 0; q < 16; q++){ var an = (q + 0.5)*Math.PI/8, rr = r + 0.15, x = Math.cos(an)*rr, z = Math.sin(an)*rr, h0 = H.near(hosts, x, z), wd = 2*rr*Math.sin(Math.PI/16) + 0.08;
+          kd(h0, "box", q % 2 ? K.brick : K.brickL, x, y + SH/2, z, 0.3, SH, wd, 0, -an, 0);
+          for(var c = 0; c < 6; c++) kd(h0, "ibox", K.brickD, x*1.01, y + 0.4 + c*(SH - 0.6)/5, z*1.01, 0.32, 0.05, wd, 0, -an, 0);
+          if(s2 === NS - 1 && q % 4 === 1){ kd(h0, "box", K.cream, x*1.03, y + SH*0.55, z*1.03, 0.1, 1.5, 0.9, 0, -an, 0); kd(h0, "box", (q === 5) ? K.lit : K.glassD, x*1.04, y + SH*0.55, z*1.04, 0.1, 1.2, 0.65, 0, -an, 0); } }
+        H.oct(st.decks[0], K.cream, y + SH - 0.3, 0.26, r + 0.35);
+        y += SH; }
+      var at = mem("g7roofL", 0, y + 0.3, 0, 2*r - 0.6, 0.6, 2*r - 0.6, NS, null, null, K.white); at.tint = K.white;
+      H.oct(at, K.white, y, 0.7, r + 0.3); kd(at, "cone", K.tile, 0, y + 0.7 + RH/2, 0, 2*r + 1.0, RH, 2*r + 1.0);
+      for(var q = 1; q < 5; q++){ var f2 = 1 - q/5; kd(at, "cone", q % 2 ? K.tileD : K.tile, 0, y + 0.7 + RH*q/5, 0, (2*r + 1.0)*f2 + 0.06, 0.14, (2*r + 1.0)*f2 + 0.06); }
+      cowl(at, y + 0.7 + RH - 0.3, 0.95);
+      var fw = H.near(sts[0].walls, 0, r);
+      if(fw){ kd(fw, "box", K.wood, 0, 1.4, r + 1.1, 2.6, 2.8, 1.4); kd(fw, "box", K.woodD, 0, 1.1, r + 1.82, 1.4, 2.0, 0.06); kq(fw, "box", K.tile, 0, 3.0, r + 1.1, 3.0, 0.14, 1.8, 0, 0.3, 0); }
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*r + 4, d:2*r + 4 };
     };
   })();
   // ---- end main/wslv-hero.js
