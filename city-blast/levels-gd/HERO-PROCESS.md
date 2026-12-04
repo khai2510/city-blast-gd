@@ -31,3 +31,28 @@ Sources: `docs/levels/L32-MONUMENT.md` (§1, §3–§3e, §5), `BENCHMARK-L32.md
 - The lesson picks the structure; the layout grammar picks where things stand.
 - Massive means height, not width: widening the hero makes the camera pull back, so it looks smaller.
 - The sand is clean: no scattered props; props that stay are lined up with the buildings.
+
+## 4. Hard gates (Khai 04/12 evening): a failed gate means rebuild, never a note
+
+After the first pass of slots 2-5 let misses through as notes (side pair 29-41 % of the hero, 3 TNT clearing 67-80 %), Khai: "đợt này rất hời hợt".
+
+| Gate | Pass | Tool |
+|---|---|---|
+| Best 3-TNT plan (one blast) | < 50 % | `gate.js`: every pair of hero legs within 5.5 m + 1 TNT anywhere (x4), plus 30 random 3-TNT plans on ground members |
+| Best half-TNT plan | < 85 % | `gate.js`: 30 plans, half of them start with the lesson pair |
+| Side pair height | 50-60 % of the hero (visible top, roofs included) | screenshot + member tops |
+| Casual bot first try (5 players) | 4/5, losses mostly 70-84 % | `dist.js` casual, then medium and expert |
+| Look | stands next to L32 in a screenshot: real architecture, decor riding on members | before/after sheet |
+
+## 5. What the rebuild of slots 2-5 taught (04/12 evening)
+
+1. **TNT reach is 3.8 m.** Ground legs closer than about 5 m die in pairs: one TNT dropped a 38 m headframe. Lesson legs at 5 m or more (3 x 3 grid on hx 5.6, or 4 corner legs 7 m apart).
+2. **Check the level's `base` rule.** Old slot data carried `"*":"weak"` / `weak-tip` (one leg gone and it goes). A "two side by side" lesson needs `stiff-tip` with `reach 1.6`; side buildings `stiff`.
+3. **Check the level's scoring.** `hard7` levels score mass only (no height term): every building then weighs the same and the hero's height does not count. A rebuilt level drops `hard7`.
+4. **A tall hero falling sideways sweeps the side pair** (the HERO-08 problem). Put the pair BEHIND the hero on the diagonal (x +-11..13, z -14..-17): a side fall lands in front of them, a back fall passes between them.
+5. **Nothing may hide another building's legs.** Rows going back from the camera hide every leg but the first (bots stuck at 78 %). Use an echelon: each next building steps out and back.
+6. **Many small buildings next to each other domino.** A pancaking pavilion hit its neighbour 4 m away. Use the ring rule (`api.ring`: two neighbours gone, the storey crushes in place) and wpost legs (not g7post) with 4.6 m gaps.
+7. **Share of the % per TNT.** Gate 3 < 50 % needs the solution to cost about 6+ TNT spread evenly: the hero's two legs should bring no more than ~35-45 %, each side unit ~10-15 %.
+8. **Cone roofs**: the 4-sided cone is already square to the walls; do not turn it by 45 degrees.
+
+Builders: `src/main/wslv-hero.js` (wsHeadframe, wsOreBin, wsClockTower, wsMarketRow, wsKiosk, wsOastTower, wsOastRound, wsShotTower, wsBrickWorks). Level data: `src/main/wslv.js` TUNE (`set` replaces the parts, `L` sets base / pad / hard7).

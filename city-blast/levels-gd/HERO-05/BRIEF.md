@@ -17,3 +17,5 @@
 - Cổng 3 quả: cao nhất 16 %, **đạt**.
 - Chơi thử: người chơi thường thắng 4/5 = **80 %, đạt**; dùng 77–100 % TNT; 1 lần thua xa 29 %. Bot vừa, giỏi thắng với 69–77 %.
 - Còn lại: cặp xưởng mới 29 % chiều cao tháp (mục tiêu 50–60 %).
+
+**Lượt 2 (04/12 tối, dựng lại cao cấp):** tháp đúc đạn gạch 40 m, thon, trên 4 chân cách 7 m (luật nghiêng), 6 tầng thu nhỏ dần, lan can sắt, đèn lồng kính, vòm đồng; 2 xưởng chì 4 tầng (~20 m, 50 %) chéo phía sau, ống khói. TNT 8, bỏ hard7. Cổng: 3 quả 48 %, 5 quả 65 %; bot thường 4/5, giỏi 5/5.

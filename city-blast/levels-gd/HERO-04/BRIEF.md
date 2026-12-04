@@ -17,3 +17,5 @@
 - Cổng 3 quả: cao nhất 59 %, **đạt**.
 - Chơi thử: người chơi thường thắng 5/5, dùng 80–100 % (**hơi dễ, lệch +10–20 % so với 80–90 %**); bot giỏi thắng với 70–80 %.
 - Còn lại: cặp nhà kho mới bằng 41 % chiều cao lò (mục tiêu 50–60 %); bộ dựng nhà kho không có thông số chiều cao.
+
+**Lượt 2 (04/12 tối, dựng lại cao cấp):** lò sấy vuông 30 m (vòng cuốn 8 trụ gạch, mái chóp ngói 12 m, chụp gió trắng); 2 lò tròn 19 m (63 %) chéo phía sau trên 4 trụ rộng; lán trên trục. TNT 10. Cổng: 3 quả 24 %, 5 quả 26 %; bot thường 5/5 nhưng sát nút 91 % và dùng hết bom (9 TNT thì 0/5), giỏi 5/5.

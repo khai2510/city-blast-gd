@@ -20,3 +20,5 @@
 - Cổng 3 quả ngẫu nhiên: lần đầu 91 % (mỗi nhà sập vì 1 quả) → thêm cặp nhà phía sau → cao nhất 67 %, **đạt**.
 - Chơi thử: người chơi thường thắng 5/5, dùng 80–100 % (chuẩn 80–90 %, **hơi dễ, lệch +10–20 %**); bot giỏi thắng với 70 %; bot vừa thua 57 % (chia 3 quả mỗi toà nên thiếu cho 5 toà).
 - Còn lại: số thật của tester AI quyết định có cần siết thêm không.
+
+**Lượt 2 (04/12 tối, dựng lại cao cấp):** khung giếng gỗ 38 m (8 chân cách 5 m, luật 2 chân cạnh nhau, bánh xe tời nan hoa, nhà đầu giếng đỏ); 2 tháp quặng gỗ 19 m (51 %) chéo phía sau, băng chuyền về khung; lán tời trên trục. TNT 8. Cổng: 3 quả 46 %, 4 quả 47 %, đứng yên 0; bot thường 4/5 lần đầu, giỏi 5/5.
