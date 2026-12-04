@@ -1,0 +1,34 @@
+/* Art WS UI QA fixes (04/12/2026, QA pass on iPhone 15 + SE). Only when the art skin is on (html.fx3e.gem). UI only: no tap target moves
+   except #bpClose (still 48 px, now on the card corner). Numbers = QA report. */
+/* #1 tab bar: the bar art gets a real middle band, so it reaches the home bar on notched phones */
+html.fx3e.gem body #ulTabs{border-image-slice:70 60 40 60 fill!important;border-image-width:24px 21px 14px 21px!important}
+/* #2 / #9 the active tab icon sits above its label; labels get a navy outline (white on yellow was too weak) */
+html.fx3e.gem body #ulTabs .ulTab.on .u2ic{top:-40px!important;width:64px!important;height:64px!important}
+/* on the map screen the map PLAY sits right above the bar, so the MAP icon goes beside its label inside the tab */
+html.fx3e.gem body #ulTabs #toMap.on .ic,html.fx3e.gem body #ulTabs #toMap .ic{position:absolute!important;left:18px!important;top:50%!important;width:46px!important;height:46px!important;max-height:none!important;margin:0!important;transform:translateY(-50%)!important}
+html.fx3e.gem body #ulTabs .ulTab span:not(.u2ic){-webkit-text-stroke:3px rgb(14,36,102)!important;paint-order:stroke fill}
+/* #4 the small "LEVEL N" under PLAY: a thin outline, not the headline's */
+html.fx3e.gem body #play::before{-webkit-text-stroke:1.5px rgb(20,70,15)!important;text-shadow:0 2px 0 rgb(20,70,15)!important}
+/* #20 / #14 popup titles: the old header band is gone, the title sits in the ribbon's band, centred */
+html.fx3e.gem body .bhead{background:none!important}
+html.fx3e.gem body #bPick .bhead{padding:2px 56px 20px!important;text-align:center!important}
+html.fx3e.gem body #pauseM .bhead{padding-bottom:30px!important}
+/* #15 the picker close button on the card's corner, off the ribbon */
+html.fx3e.gem body #bpClose{top:-16px!important;right:-16px!important}
+/* #10 the Settings ribbon gets air under the frame */
+html.fx3e.gem body #settings .chead{margin-top:10px!important}
+/* #6 / #13 round-button glyphs centred and a size that leaves the disc's ring visible */
+html.fx3e.gem body #cmBack{background-position:50% 50%,center!important;background-size:50% auto,100% 100%!important}
+html.fx3e.gem body #shopBack,html.fx3e.gem body #bbClose,html.fx3e.gem body #bpClose,html.fx3e.gem body .round.bx{background-position:50% 50%,center!important;background-size:44% auto,100% 100%!important}
+/* #7 Hard map nodes keep the node art (no purple shift); the HARD tag says it */
+html.fx3e.gem body .cmN.hard:not(.boss):not(.lock):not(.cur){filter:none!important}
+/* #16 picker booster art inside its slot */
+html.fx3e.gem body #bPick .bpt img.preArt{width:50px!important;height:50px!important;left:13px!important;top:13px!important;object-fit:contain}
+/* #18 in-level booster chips: the three P1 icons, one size */
+html.fx3e.gem body .bst[data-k="net"] svg.bi{background:var(--gm-net) center/contain no-repeat}
+html.fx3e.gem body .bst[data-k="sky"] svg.bi{background:var(--gm-sky) center/contain no-repeat}
+html.fx3e.gem body .bst[data-k="net"] svg.bi>*,html.fx3e.gem body .bst[data-k="sky"] svg.bi>*{display:none}
+html.fx3e.gem body .bst[data-k="wreck"] img.bi{content:var(--gm-ball)}
+html.fx3e.gem body .bst .bi{width:40px!important;height:40px!important;object-fit:contain}
+/* #17 the tutorial hand: the P1 fingertip lands where the old one did */
+html.fx3e.gem body #hand{width:76px!important;height:62px!important;background-position:18px 4px!important;background-size:56px 56px!important}

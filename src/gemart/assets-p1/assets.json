@@ -238,10 +238,10 @@
   "w": 160
  },
  "panel": {
-  "bytes": 10128,
+  "bytes": 9800,
   "h": 534,
   "id": "U11",
-  "src": "b2 cut",
+  "src": "b2 cut + fix_p1 sparkle",
   "w": 384
  },
  "pill-coin": {
@@ -308,10 +308,10 @@
   "w": 256
  },
  "tog-off": {
-  "bytes": 4376,
+  "bytes": 3858,
   "h": 71,
   "id": "U08",
-  "src": "b2 cut",
+  "src": "b2 cut + fix_p1 grey",
   "w": 128
  },
  "tog-on": {

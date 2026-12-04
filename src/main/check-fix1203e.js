@@ -24,6 +24,7 @@ const THREE = lib('three.min.js', 'three-r128.min.js'), RAPIER = lib('rapier3d-c
 fs.mkdirSync(SHOTS, { recursive: true });
 const HTML = fs.readFileSync(FILE, 'utf8');
 const AD = process.env.FX3E_ASSETS ? path.resolve(process.env.FX3E_ASSETS) : path.join(__dirname, '..', 'gemart', 'assets-p1');   // Art WS 04/12: the release set is P1
+const NOGROUND = process.env.FX3E_GROUND !== 'on';   // release: level dirt / grass stay original (Khai 04/12: ground = Level scope)
 const NOHOME = process.env.FX3E_HOME !== 'on';   // Art WS 04/12: the Home scene stays the game's own (build step env FX3E_HOME=off)
 const META = JSON.parse(fs.readFileSync(path.join(AD, 'assets.json'), 'utf8'));
 const URI = {}; Object.keys(META).forEach(n => { URI[n] = 'data:image/webp;base64,' + fs.readFileSync(path.join(AD, n + '.webp')).toString('base64'); });
@@ -134,7 +135,7 @@ const rects = (p) => p.evaluate((L) => { if(!document.getElementById('fxNoAnim')
     const img = (k, n) => tex.img[k] === URI[n].length + ':' + URI[n].slice(-24);
     const fams = ['glass', 'brick', 'concrete', 'steel', 'stone', 'timber'].map(f => f + ':' + (tex.fam[f] || {}).tex + '/' + (tex.fam[f] || {}).keys);
     item('A9', '3D inputs: ' + fams.join(' '), img('gem_glass', 'tx-glass') && img('gem_brick', 'tx-brick') && img('gem_concrete', 'tx-concrete') && img('gem_steel', 'tx-steel') && img('gem_stone', 'tx-stone') &&
-      img('gem_pier', 'tx-pier') && img('gem_wood', 'tx-wood') && img('la_sand', 'tx-dirt') && img('grass', 'tx-grass') && img('tnt', 'ic-tnt') &&
+      img('gem_pier', 'tx-pier') && img('gem_wood', 'tx-wood') && (NOGROUND ? !img('la_sand', 'tx-dirt') && !img('grass', 'tx-grass') : img('la_sand', 'tx-dirt') && img('grass', 'tx-grass')) && img('tnt', 'ic-tnt') &&
       tex.fam.brick.tex === 'gem_brick' && tex.fam.timber.tex === 'gem_wood' && tex.fam.brick.keys >= 5 && tex.fam.timber.keys >= 5, JSON.stringify(tex.img).slice(0, 300));
     await close(p);
   }

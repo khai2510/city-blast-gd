@@ -45,14 +45,14 @@ const pill = (sel, n, w) => sel.split(',').map(s => G + s).join(',') + '{backgro
 const HOME = process.env.FX3E_HOME !== 'off';   // FX3E_HOME=off (Khai 04/12): the Home scene stays the game's own; only the UI on top is re-skinned
 const css = [HOME ? vars : vars.replace('--ul-hp:var(--fx3e-hm-ground)!important', ''),
   // ---- 1. UI kit: gem-art slots, slices fitted to the new images (caps = half the image height)
-  G + '.big.mint,' + G + '.big.go,' + G + '#inCard .inB,' + G + '#result .card .big:not(.sec):not(.gold):not(.red):not(.hard){border-image-slice:' + H2('btn-green') + ' fill!important}',
-  G + '.big.mint:active,' + G + '.big.go:active,' + G + '#inCard .inB:active{border-image-slice:' + H2('btn-green-press') + ' fill!important}',
-  G + '.big.mint:disabled,' + G + '.big.mint.cant,' + G + '.big.go:disabled,' + G + '.big.cant{border-image-slice:' + H2('btn-green-off') + ' fill!important}',
+  G + '.big.mint,' + G + '.big.go,' + G + '#inCard .inB,' + G + '#result .card .big:not(.sec):not(.gold):not(.red):not(.hard){border-image-slice:0 ' + H2('btn-green') + ' fill!important;border-image-width:0 calc(var(--gh,60px)*.5)!important}',
+  G + '.big.mint:active,' + G + '.big.go:active,' + G + '#inCard .inB:active{border-image-slice:0 ' + H2('btn-green-press') + ' fill!important;border-image-width:0 calc(var(--gh,60px)*.5)!important}',
+  G + '.big.mint:disabled,' + G + '.big.mint.cant,' + G + '.big.go:disabled,' + G + '.big.cant{border-image-slice:0 ' + H2('btn-green-off') + ' fill!important;border-image-width:0 calc(var(--gh,60px)*.5)!important}',
   // Settings DONE: a later rule (fx1202b UX-138) wins over gemart.css's; the same green pill here
-  G + '#settings #setClose.big{background:none!important;box-shadow:none!important;border-color:transparent!important;border-style:solid!important;border-image:var(--gm-green) ' + H2('btn-green') + ' fill/50% calc(var(--gh,60px)*.5)/0 0 calc(var(--gh,60px)*.06) 0 stretch!important}',
+  G + '#settings #setClose.big{background:none!important;box-shadow:none!important;border-color:transparent!important;border-style:solid!important;border-image:var(--gm-green) 0 ' + H2('btn-green') + ' fill/0 calc(var(--gh,60px)*.5)/0 0 calc(var(--gh,60px)*.06) 0 stretch!important}',
   G + '#settings #setClose.big::before,' + G + '#settings #setClose.big::after{background:none!important;box-shadow:none!important;border:0!important}',
-  G + '.big.sec{border-image-slice:' + H2('btn-blue') + ' fill!important}',
-  G + '.pillbtn:not(.warn),' + G + '.pmRow{border-image-slice:' + H2('btn-cream') + ' fill!important}',
+  G + '.big.sec{border-image-slice:0 ' + H2('btn-blue') + ' fill!important;border-image-width:0 calc(var(--gh,60px)*.5)!important}',
+  G + '.pillbtn:not(.warn),' + G + '.pmRow{border-image-slice:0 ' + H2('btn-cream') + ' fill!important;border-image-width:0 calc(var(--gh,60px)*.5)!important}',
   G + '#meter,' + G + '#rMeter{border-image-slice:' + H2('bar-track') + ' fill!important}',
   G + '#mFill,' + G + '#result #rmFill{border-image-slice:' + H2('bar-fill') + ' fill!important}',
   G + '#settings .card,' + G + '#result .card,' + G + '.bcard,' + G + '#inCard{border-image-slice:' + Math.round(meta.panel.w * 0.2) + ' fill!important;border-image-width:44px!important;border-image-outset:10px!important}',
@@ -110,7 +110,7 @@ const css = [HOME ? vars : vars.replace('--ul-hp:var(--fx3e-hm-ground)!important
   G + '.cmN.boss:not(.lock){background-image:var(--fx3e-node-boss)!important}',
 ].join('\n');
 const TEX = {};
-for (const [k, n] of [['glass', 'tx-glass'], ['brick', 'tx-brick'], ['concrete', 'tx-concrete'], ['steel', 'tx-steel'], ['stone', 'tx-stone'], ['pier', 'tx-pier'], ['wood', 'tx-wood'], ['dirt', 'tx-dirt'], ['grass', 'tx-grass'], ['tnt', 'ic-tnt']])
+for (const [k, n] of [['glass', 'tx-glass'], ['brick', 'tx-brick'], ['concrete', 'tx-concrete'], ['steel', 'tx-steel'], ['stone', 'tx-stone'], ['pier', 'tx-pier'], ['wood', 'tx-wood']].concat(process.env.FX3E_GROUND === 'off' ? [] : [['dirt', 'tx-dirt'], ['grass', 'tx-grass']]).concat([['tnt', 'ic-tnt']]))   // FX3E_GROUND=off (Khai 04/12): the level ground (lot / lawn) is gameplay scope, it stays the game's own
   TEX[k] = { w: meta[n].w, h: meta[n].h, src: uri(n) };
 const ID = {}; Object.keys(meta).forEach(n => { ID[n] = meta[n].id; });
 const head = MARK + '\n<script>/* fx1203e: Gemini art test (main/fx1203e-patch.js); ?fx1203e=0 = off */(function(){try{var q=new URLSearchParams(location.search);' +
