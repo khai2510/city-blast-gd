@@ -41,7 +41,7 @@ const fx = ['ic-gear', 'ic-back', 'ic-close', 'pill-coin', 'pill-level', 'tabbar
 const vars = 'html.fx3e.gem,html.fx3e{' + slots.map(n => '--gm-' + gm[n] + ':url("' + uri(n) + '")!important;').join('') +
   '--ul-ic-tnt:var(--gm-tnt)!important;--ul-ic-ball:var(--gm-ball)!important;' + fx.map(n => '--fx3e-' + n + ':url("' + uri(n) + '");').join('') + '--ul-hp:var(--fx3e-hm-ground)!important}';
 const pill = (sel, n, w) => sel.split(',').map(s => G + s).join(',') + '{background:none!important;box-shadow:none!important;border-color:transparent!important;border-style:solid!important;' +
-  'border-image:var(--fx3e-' + n + ') ' + H2(n) + ' fill/' + (w || 'calc(var(--gh,48px)*.5)') + '/0 stretch!important}';
+  'border-image:var(--fx3e-' + n + ') 0 ' + H2(n) + ' fill/0 ' + (w || 'calc(var(--gh,48px)*.5)') + '/0 stretch!important}';   // 3-slice (ends + middle), no horizontal seam (Khai 04/12)
 const HOME = process.env.FX3E_HOME !== 'off';   // FX3E_HOME=off (Khai 04/12): the Home scene stays the game's own; only the UI on top is re-skinned
 const css = [HOME ? vars : vars.replace('--ul-hp:var(--fx3e-hm-ground)!important', ''),
   // ---- 1. UI kit: gem-art slots, slices fitted to the new images (caps = half the image height)
