@@ -9,7 +9,7 @@
  * one real tap on the most central member, BLAST, then frames until planning resumes (or the result) + 60.
  *   W1  planning resumes after the blast: the reframe's largest jump <= 14 px a frame and it never speeds up by > 4 px over one frame
  *       (v59: 8-105 px in one frame); 30 frames after taps are taken again the view moves < 1 px
- *   A   ?fx1204=0, same plan: the reframe jumps > 20 px in one frame (the check fails on the old code)
+ *   A   ?fx1204=0 (&fx1205=0: ws-feel FIX-1205's glide would smooth the old warp too), same plan: the reframe jumps > 20 px in one frame
  *   H1  a Mac hard level opens on the CAM-ALL camera (frame.camHard true, the view ends 45 deg +- 5 off a face) and from the 3rd planning
  *       frame on the view is still (< 0.05 px a frame over 60 frames; v59: 2-3 px ping-pong for ~0.5 s, then 0.12 px flicker)
  *   H2  ?fx1204cam=0: the same hard level is on F4 again (camHard false)
@@ -84,7 +84,7 @@ const yawOff = (y) => { const q = Math.PI / 2, r = ((y % q) + q) % q; return Mat
 (async () => {
   browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   for (const lv of LVS) {
-    const a = NUM['L' + lv] = await run(lv, ''), o = NUM['L' + lv + 'old'] = await run(lv, '&fx1204=0');
+    const a = NUM['L' + lv] = await run(lv, ''), o = NUM['L' + lv + 'old'] = await run(lv, '&fx1204=0&fx1205=0');
     item('W1-L' + lv, 'planning resumes: reframe <= 14 px a frame, speeds up <= 4 px a frame, still 30 frames after taps are taken (< 1 px)', a.reframe && a.reframe.max <= 14 && a.reframe.acc <= 4 && a.after && a.after.max < 1, JSON.stringify({ re: a.reframe, after: a.after, warpFrames: a.warpFrames }));
     item('A-L' + lv, '?fx1204=0, same plan: the reframe jumps > 20 px in one frame', o.reframe && o.reframe.max > 20, JSON.stringify({ re: o.reframe, warpFrames: o.warpFrames }));
   }
