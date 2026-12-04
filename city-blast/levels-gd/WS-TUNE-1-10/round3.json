@@ -1,0 +1,55 @@
+{
+ "Pit Head": {
+  "parts": {
+   "A": {
+    "hx": 3.8,
+    "hz": 3.6,
+    "lh": 7.6
+   }
+  }
+ },
+ "Market Hall": {
+  "tnt": 10,
+  "parts": {
+   "A": {
+    "n": 5,
+    "hz": 7.2,
+    "ph": 6.2
+   }
+  }
+ },
+ "Hop Kiln": {
+  "parts": {
+   "A": {
+    "hx": 4.2,
+    "kh": 7.2
+   }
+  }
+ },
+ "Shot Tower": {
+  "tnt": 13
+ },
+ "Gas Works": {
+  "tnt": 11
+ },
+ "Airfield Tower": {
+  "parts": {
+   "A": {
+    "hx": 4.2,
+    "sh": 4.5
+   }
+  }
+ },
+ "Boiler Stack": {
+  "tnt": 12
+ },
+ "Monorail Station": {
+  "tnt": 10,
+  "parts": {
+   "A": {
+    "hx": 6.0,
+    "hz": 3.2
+   }
+  }
+ }
+}

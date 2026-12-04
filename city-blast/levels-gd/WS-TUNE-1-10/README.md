@@ -19,3 +19,11 @@ Measure: `dist.js <game.html> <levels> <out.jsonl> 5 casual`. Each level gets 5 
 Result so far: the TNT-used band is met on 5, 6 and 9; first-try win is met on 5 only. A bigger hero alone does not make the casual
 player fail, because the casual player puts all the remaining TNT on the feet in wave 2. Next lever: a lesson that the feet alone do not
 answer (L32 method: RC piers, the storey rule, side buildings with roles). Widening a hero makes the camera pull back, so it does not look more massive: add height instead.
+
+## Round 3 (04/12): go by the tester agent's days, no new bot runs (Khai)
+
+Khai: "the testers already ran it many times; use those numbers". The tester agent's first tries, 24/11–03/12 (floormen feedback/<day>/user.md):
+L1 9/10 · L2 10/10 · L3 6/10 · L4 10/10 · L5 6/10 · L6 10/10 · L7 (Hard) 3/10 · L8 9/9 · L9 6/9 · L10 9/9. TNT noted: L3 4 of 6, L10 5 of 7.
+In the band: 1 and 7. A little hard: 3, 5, 9. Too easy: 2, 4, 6, 8, 10.
+Round 3 = round 2, except that Boiler Stack (9) is no longer made bigger (that went the wrong way for a level the tester already found hard): TNT 11→12 only.
+The real check is the tester agent's next daily run on this build.
