@@ -9,9 +9,9 @@ const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
   ['fx1205', 'FIX-1205 canh khung sau nổ: lướt 1 nhịp (không khựng)'],
-  ['fx1204', 'FIX-1204 camera: reframe êm + màn khó 3/4'],
-  ['fx1204cam', 'FIX-1204 chỉ camera màn khó 3/4'],
-  ['fx1203a', 'FIX-1203a chống giật lúc dựng màn'],
+  ['fx1204jit', 'FIX-1204 sửa rung (J1+J2, tắt luôn 1205)'],
+  ['fx1204cam', 'FIX-1204 camera chung 3/4'],
+  ['fx1203a', 'FIX-1203a chạm lúc mở màn không giật'],
 ];
 let h = fs.readFileSync(IN, 'utf8');
 const pre = `<script>/* ws-feel preview flags */(function(){var K='wsfeelFx',s='';try{s=localStorage.getItem(K)||''}catch(e){}

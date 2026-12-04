@@ -11,12 +11,12 @@
   //   ease-in-out (sine) of 0.45-1.0 s by how far the picture moves (<= ~8 px a frame at the peak for a 200 px reframe). The chain itself
   //   stays at rest under it: each frame the rest pose is put back before the chain runs and the glide pose set after it, so every reader
   //   (frame.js offset bookkeeping, taps, overlays) sees a coherent camera. Taps wait until the glide is over (FX.warpReady).
-  //   Reduce Motion: unchanged (the cut). ?fx1205=0 = FIX-1204 as merged. Test API: window.__blast.fx1205.
+  //   Reduce Motion: unchanged (the cut). ?fx1205=0 = FIX-1204 as merged; ?fx1204jit=0 (JOLT FIX OFF) turns it off too. Test API: window.__blast.fx1205.
   (function(){
-    var Q5 = new URLSearchParams(location.search), OFF5 = Q5.get("fx1205") === "0", F2 = window.__blast.fx1202a;
+    var Q5 = new URLSearchParams(location.search), OFF5 = Q5.get("fx1205") === "0" || Q5.get("fx1204jit") === "0",   /* the test panel's JOLT FIX OFF = the v59 jolt, this glide off too */ F2 = window.__blast.fx1202a;
     var FX = window.__blast.fx1205 = { on:!OFF5, glides:0, last:null, log:[] };
     if(OFF5 || !F2 || !F2.on) return;
-    var T_MIN = 0.45, T_MAX = 1.0, T0 = 0.35, PXS = 600, FF_N = 80;
+    var T_MIN = 0.45, T_MAX = 1.1, T0 = 0.35, PXS = 420, FF_N = 80;   // peak = pi/2 x d/T: <= ~7.5 px a 16.7 ms frame up to ~300 px
     FX.cfg = { T_MIN:T_MIN, T_MAX:T_MAX, T0:T0, PXS:PXS };
     var G = null, V3 = THREE.Vector3, _a = new V3(), _b = new V3(), _c = new V3(), _q = new THREE.Quaternion();
     var pose = function(){ var v = camera.view; return { p:camera.position.clone(), q:camera.quaternion.clone(), ox:v ? v.offsetX : 0, oy:v ? v.offsetY : 0, hv:!!v }; };

@@ -21,7 +21,7 @@ const SIG = (() => { const m = fs.readFileSync(FILE, 'utf8').match(/SLOTS = (\[[
 const ALL = ['tnt', 'timber', 'dbltap', 't2l1', 't2l2', 't2ref', 'blast', 'brick', 'concrete', 'keep', 'rotate', 'steel', 'wreck', 'steps', 'rc', 'net', 'glass', 'sky', 'barrels', 'trap'];
 const tut = {}; ALL.forEach(k => { tut[k] = { c: 1, f: 1 }; });
 let seedN = 1; const rnd = () => { seedN = (seedN * 16807) % 2147483647; return seedN / 2147483647; };
-const dtNext = () => { if (HZ === '60e') return 16.667; if (HZ === '120') { const r = rnd(); return r < 0.01 ? 40 + 30 * rnd() : r < 0.08 ? 16.667 : 8.333 + (rnd() - 0.5) * 2; }
+const dtNext = () => { if (HZ === '60e') return 16.667; if (HZ === '120e') return 8.333; if (HZ === '120') { const r = rnd(); return r < 0.01 ? 40 + 30 * rnd() : r < 0.08 ? 16.667 : 8.333 + (rnd() - 0.5) * 2; }
   const r = rnd(); return r < 0.007 ? 50 + 30 * rnd() : r < 0.04 ? 33.3 : 16.667 + (rnd() - 0.5) * 5; };
 async function run(browser, lv) {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: RM ? 'reduce' : 'no-preference' });
