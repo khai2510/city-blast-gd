@@ -19,3 +19,5 @@ Lượt đầu để dãy sạp phía trước: nó che hết cột gỗ, tức 
 - Chơi thử, chỉnh TNT 3 lần: 10 TNT người chơi thường thắng 0/5 (thua 49–79 %) → 12 TNT 3/5 → **14 TNT 4/5 = 80 %, dùng 79 % TNT, thắng 85–86 %, thua sát 78 %: đạt chuẩn**.
 
 **Lượt 2 (04/12 tối, dựng lại cao cấp):** tháp đồng hồ 31 m (chợ ở chân, 8 cột cách 5 m, tầng gỗ trát vôi, mặt đồng hồ, gác chuông, chóp đồng); 6 nhà chợ 2 tầng xếp bậc chéo hai bên (luật sập tại chỗ: 1 quả 1 nhà, không đổ dây chuyền); chòi nhạc trên trục. TNT 11, bỏ cách tính hard7. Cổng: 3 quả 49 %, 5 quả 59 %; bot thường 4/5, giỏi 5/5.
+
+**Lượt 2b (Khai 04/12: "toà thấp quá"):** tháp đồng hồ 2 tầng gỗ + chóp 12 m (khoảng 38 m); 6 nhà chợ lên 3 tầng (khoảng 20 m). TNT 11. Cổng: 3 quả 46 %, 5 quả 56 %, đứng yên 0; bot thường 5/5 (10 TNT thì 2/5), giỏi 5/5.

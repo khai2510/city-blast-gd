@@ -22,3 +22,5 @@
 - Còn lại: số thật của tester AI quyết định có cần siết thêm không.
 
 **Lượt 2 (04/12 tối, dựng lại cao cấp):** khung giếng gỗ 38 m (8 chân cách 5 m, luật 2 chân cạnh nhau, bánh xe tời nan hoa, nhà đầu giếng đỏ); 2 tháp quặng gỗ 19 m (51 %) chéo phía sau, băng chuyền về khung; lán tời trên trục. TNT 8. Cổng: 3 quả 46 %, 4 quả 47 %, đứng yên 0; bot thường 4/5 lần đầu, giỏi 5/5.
+
+**Lượt 2b (Khai 04/12):** bỏ 2 sợi dây từ bánh xe tời kéo ra giữa không trung.

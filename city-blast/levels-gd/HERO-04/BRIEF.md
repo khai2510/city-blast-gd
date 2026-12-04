@@ -19,3 +19,5 @@
 - Còn lại: cặp nhà kho mới bằng 41 % chiều cao lò (mục tiêu 50–60 %); bộ dựng nhà kho không có thông số chiều cao.
 
 **Lượt 2 (04/12 tối, dựng lại cao cấp):** lò sấy vuông 30 m (vòng cuốn 8 trụ gạch, mái chóp ngói 12 m, chụp gió trắng); 2 lò tròn 19 m (63 %) chéo phía sau trên 4 trụ rộng; lán trên trục. TNT 10. Cổng: 3 quả 24 %, 5 quả 26 %; bot thường 5/5 nhưng sát nút 91 % và dùng hết bom (9 TNT thì 0/5), giỏi 5/5.
+
+**Lượt 2b (Khai 04/12: "toà tự nhiên thấp đi"):** lò sấy lên 3 tầng lò (khoảng 38 m), 2 lò tròn 4 tầng (khoảng 24 m); bỏ lán trước mặt vì che chân tháp (bot thường không tìm ra 2 trụ cạnh nhau, kẹt 32 %). TNT 7. Cổng: 3 quả 36 %, 5 quả 36 %, đứng yên 0; bot thường 4/5 (1 lần 33 %), giỏi 5/5 dùng hết bom.
