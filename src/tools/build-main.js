@@ -97,6 +97,9 @@ const STEPS = [
     src: ['main/fx1203c-patch.js', 'main/fx1203c.js'], marks: ['<!-- main/fx1203c.js -->', '// ---- main/fx1203c.js', '// ---- end main/fx1203c.js'] },
   { id: 'fx1203d', what: 'FIX-1203d (D-blast-SUBMIT 03/12): store build: Shop tab (tabs re-spaced), coin +, Daily, No Ads, Restore, Fail Offer hidden, map MORE SOON board reads CITY LIMITS; dev level picker only with ?dev=1; ?shop=1 = shop entries back; ?fx1203d=0 = off', run: ['main/fx1203d-patch.js', '$IN', '$OUT'],
     src: ['main/fx1203d-patch.js', 'main/fx1203d.js'], marks: ['<!-- main/fx1203d.js -->', '// ---- main/fx1203d.js', '// ---- end main/fx1203d.js', 'id="fx1203dCss"'] },
+  // ---- Agents-Game (FIX-1203e, Khai 03/12: TEST build with the new Gemini art; view only, LAST): reuses gem-art (src/gemart) with src/gemart/assets-1203e
+  { id: 'fx1203e', what: 'FIX-1203e: Gemini art test (Sheet TASKS IDs): UI kit U01-U17 on the gem-art slots + new slots (round glyphs, pills, tab bar, bubble), icons I01-I14, textures T01-T07 + lot / lawn T09 / T10, Home rebuilt from H01-H09 + L14, map nodes L02-L06; ?fx1203e=0 = off', run: ['main/fx1203e-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1203e-patch.js', 'main/fx1203e.js', 'gemart/prep1203e.py', 'gemart/assets-1203e/assets.json'].concat(Object.keys(require('../gemart/assets-1203e/assets.json')).map(n => 'gemart/assets-1203e/' + n + '.webp')), marks: ['<!-- main/fx1203e.js -->', '// ---- main/fx1203e.js', '// ---- end main/fx1203e.js', 'id="fx1203eCss"'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
