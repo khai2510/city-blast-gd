@@ -53,8 +53,9 @@ Each level gets a screenshot from the opening camera and one from mid-collapse.
 ## 3. Open questions for Khai
 
 1. ~~Does the 10-TNT minimum also apply to tutorial levels 1–3?~~ Level 1: no, 4 TNT stays (Khai 04/12). Level 3 (6 TNT) is still open.
-2. Is "win rate" the first-try win rate? This file assumes it is.
-3. Does Boss share the Super Hard band?
+2. ~~Is "win rate" the first-try win rate?~~ Yes (Khai 04/12).
+3. ~~Does Boss share the Super Hard band?~~ Yes, Boss uses the Super Hard band (Khai 04/12).
+4. The 10-TNT minimum after the L32 method (L32 has 9 TNT): (1) drop it, or (2) 10 by default, 7–9 allowed for an L32-style hero. Open.
 
 ## 4. Measured against the bands on 04/12
 
