@@ -23,6 +23,7 @@ const U = (f) => f ? 'data:font/woff2;base64,' + fs.readFileSync(path.join(FD, f
 const FONTS = [['Lilita One + Nunito (gốc)'], ['Anton + Roboto', 'anton', 'roboto'], ['Anton + Inter', 'anton', 'inter'], ['Bebas Neue + Barlow', 'bebas-neue', 'barlow'],
   ['Oswald + Inter', 'oswald-700', 'inter'], ['Barlow Condensed + Barlow', 'barlow-condensed-800', 'barlow']]
   .map(([n, h, b]) => [n, U(h), b ? U(b + '-500') : null, b ? U(b + '-800') : null]);
+const TXCSS = 'html.txs body #play,html.txs body #ulSignT,html.txs body .chead,html.txs body #rTitle,html.txs body .bhead,html.txs body .big,html.txs body #uicMapB b,html.txs body #ulTabs span{text-transform:uppercase!important;letter-spacing:.02em!important}html.txs body #play{-webkit-text-stroke:4px rgb(20,70,15)!important;paint-order:stroke fill;text-shadow:0 .07em 0 rgb(20,70,15),0 .12em .14em rgba(0,0,0,.28)!important}html.txs body #ulSignT,html.txs body .big,html.txs body #setClose{-webkit-text-stroke:2px rgb(20,70,15)!important;paint-order:stroke fill;text-shadow:0 .07em 0 rgb(20,70,15),0 .12em .12em rgba(0,0,0,.25)!important}html.txs body .chead,html.txs body #rTitle,html.txs body .bhead{-webkit-text-stroke:0!important;text-shadow:0 .08em 0 rgb(122,58,12),0 .14em .14em rgba(0,0,0,.25)!important}html.txs body #ulTabs span{-webkit-text-stroke:0!important;text-shadow:0 2px 0 rgb(14,36,102),0 3px 4px rgba(0,0,0,.3)!important}html.txs body #uicMapB b{-webkit-text-stroke:0!important;text-shadow:0 2px 0 rgb(14,36,102)!important}';
 const m = src.match(/<head[^>]*>/i); if (!m) { console.error('MISSING <head>'); process.exit(1); }
 const JS = `(function(){var K="cbArtWs",v=null;try{v=localStorage.getItem(K)}catch(e){}
 if(!v){var mm=/(?:^|;)cbArtWs=(new|old)/.exec(window.name||"");if(mm)v=mm[1]}if(v!=="old")v="new";window.__artWs=v;
@@ -42,7 +43,12 @@ if(F[fi][1]){var st=document.createElement("style");st.textContent=ff("ULClean",
 var c=document.createElement("button");c.id="fontWsBtn";c.textContent="Font: "+F[fi][0];c.title="Đổi cặp font tiêu đề + chữ thường (chỉ bản xem thử)";
 c.style.cssText="position:fixed;z-index:2147483647;right:calc(6px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));font:700 11px/1 system-ui,sans-serif;padding:0 8px;height:36px;border-radius:10px;border:2px solid #1d2a4a;color:#fff;opacity:.85;cursor:pointer;background:#1d2a4a";
 c.addEventListener("click",function(e){e.stopPropagation();try{localStorage.setItem("cbFontWs",String((fi+1)%F.length))}catch(x){}location.reload()});
-document.body.appendChild(c)}
+document.body.appendChild(c);
+var tx=0;try{tx=+localStorage.getItem("cbTextWs")||0}catch(e){}if(tx===1){document.documentElement.classList.add("txs");var ts=document.createElement("style");ts.textContent=${JSON.stringify(TXCSS)};document.body.appendChild(ts)}
+var d=document.createElement("button");d.id="textWsBtn";d.textContent=tx===1?"Chữ: kiểu thể loại":"Chữ: gốc";d.title="Kiểu chữ tiêu đề: gốc / HOA + bóng đổ (chỉ bản xem thử)";
+d.style.cssText="position:fixed;z-index:2147483647;right:calc(6px + env(safe-area-inset-right));bottom:calc(154px + env(safe-area-inset-bottom));font:700 11px/1 system-ui,sans-serif;padding:0 8px;height:36px;border-radius:10px;border:2px solid #1d2a4a;color:#fff;opacity:.85;cursor:pointer;background:"+(tx===1?"#b45309":"#6b7280");
+d.addEventListener("click",function(e){e.stopPropagation();try{localStorage.setItem("cbTextWs",tx===1?"0":"1")}catch(x){}location.reload()});
+document.body.appendChild(d)}
 if(document.body)ui();else document.addEventListener("DOMContentLoaded",ui)})();`;
 src = src.replace(m[0], m[0] + '\n' + MARK + '\n<script>' + JS + '</script>\n');
 fs.writeFileSync(OUT, src);
