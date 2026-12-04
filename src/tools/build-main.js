@@ -97,6 +97,9 @@ const STEPS = [
     src: ['main/fx1203c-patch.js', 'main/fx1203c.js'], marks: ['<!-- main/fx1203c.js -->', '// ---- main/fx1203c.js', '// ---- end main/fx1203c.js'] },
   { id: 'fx1203d', what: 'FIX-1203d (D-blast-SUBMIT 03/12): store build: Shop tab (tabs re-spaced), coin +, Daily, No Ads, Restore, Fail Offer hidden, map MORE SOON board reads CITY LIMITS; dev level picker only with ?dev=1; ?shop=1 = shop entries back; ?fx1203d=0 = off', run: ['main/fx1203d-patch.js', '$IN', '$OUT'],
     src: ['main/fx1203d-patch.js', 'main/fx1203d.js'], marks: ['<!-- main/fx1203d.js -->', '// ---- main/fx1203d.js', '// ---- end main/fx1203d.js', 'id="fx1203dCss"'] },
+  // ---- Agents-Game (FIX-1204, Khai 04/12 "camera jolts at random" + "camera not fixed on hard levels"): camera only, LAST (hooks in fx1202a / frame.js)
+  { id: 'fx1204', what: 'FIX-1204: the post-blast reframe speed follows the view (<= ~6 px a frame, no 8x whip of 8-105 px), Mac hard levels take the CAM-ALL camera (front -> 45 degrees, one distance), F5 (b) centres a box that cannot fit (no ping-pong); ?fx1204=0 = off, ?fx1204cam=0 = hard-level camera off', run: ['main/fx1204-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1204-patch.js', 'main/fx1204.js'], marks: ['<!-- main/fx1204.js -->', '// ---- main/fx1204.js', '// ---- end main/fx1204.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));

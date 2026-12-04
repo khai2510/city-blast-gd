@@ -111,7 +111,7 @@
           if(k && camera.position.distanceToSquared(lp) < 1e-8 && Math.abs(camera.quaternion.dot(lq)) > 1 - 1e-10){ if(++q0 >= 2) break; } else q0 = 0;
           lp.copy(camera.position); lq.copy(camera.quaternion); }
         W2.ff = k; }
-      else if(W2 && ph === "plan" && !W2.rm){ if(!f1 && FX.h1 != null) swayT = FX.h1 - (rdt || 0)*WARP; r = uc2.call(this, (rdt || 0)*WARP); }
+      else if(W2 && ph === "plan" && !W2.rm){ var wk = FX.warpK ? FX.warpK(W2, rdt || 0) : WARP; if(!f1 && FX.h1 != null) swayT = FX.h1 - (rdt || 0)*wk; r = uc2.call(this, (rdt || 0)*wk); }   // FIX-1204: FX.warpK (main/fx1204.js) = the warp's speed this frame; unset = WARP as before
       else r = uc2.apply(this, arguments);
       if(W2) W2.n++;
       // the first plan of the level: its sway phase is the level's (GD-141)
@@ -119,7 +119,8 @@
       meter();
       if(cur && cur.still == null && ph === "plan" && still()) cur.still = Math.round(performance.now() - cur.t0);
       if(W2){ var el = performance.now() - W2.t0;
-        if(ph !== "plan" || (FX.stillN >= 3 && W2.n >= 3) || el > WARP_MAX){ if(FX.wave){ FX.wave.still = Math.round(el); FX.wave.cap = el > WARP_MAX; FX.wave.eaten = FX.eaten - FX.wave.eaten0; FX.wave.ff = W2.ff; } FX.w = null; lg2("warp:end:" + Math.round(el) + (el > WARP_MAX ? ":cap" : "")); } }
+        var wmx = FX.warpMax || WARP_MAX;   // FIX-1204: FX.warpMax / FX.warpReady (main/fx1204.js); unset = as before
+        if(ph !== "plan" || (FX.stillN >= 3 && W2.n >= 3 && (!FX.warpReady || FX.warpReady(W2))) || el > wmx){ if(FX.wave){ FX.wave.still = Math.round(el); FX.wave.cap = el > wmx; FX.wave.eaten = FX.eaten - FX.wave.eaten0; FX.wave.ff = W2.ff; } FX.w = null; lg2("warp:end:" + Math.round(el) + (el > wmx ? ":cap" : "")); } }
       return r; };
     // test API
     FX.state = function(){ var o = fr(), S = o.S; return { on:FX.on, phase:phase, opening:openMoving(S), warp:!!FX.w, gate:gate(), still:still(), stillN:FX.stillN, mv:FX.mv, dYaw:FX.dYaw, h1:FX.h1, swayT:+swayT.toFixed(4), yaw:+yaw.toFixed(5), expYaw:+expYaw().toFixed(5),
