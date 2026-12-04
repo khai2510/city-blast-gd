@@ -14,7 +14,7 @@ const G=JSON.parse(await p.evaluate(`(()=>{__blast.test.play(${idx},1);__blast.t
  const r=__blast.test.run(20);return JSON.stringify({g,B:(L.charges&&L.charges.tnt)||0,rest:Math.round(r.pct*1000)/10,n:I.filter(b=>b.bid&&!b.an).length,name:L.name})})()`));
 const run=async(ids)=>JSON.parse(await p.evaluate(`(()=>{const T=__blast.test;T.play(${idx},1);T.run(6);[${ids.join(',')}].forEach(i=>T.charge('tnt',i,0,1,0));T.fire();const r=T.run(25);return JSON.stringify(Math.round(r.pct*100))})()`));
 let s=11;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};const g=G.g,pick=a=>a[Math.floor(rnd()*a.length)];
-const hero=g.filter(m=>m.bid==='A');const pairs=[];hero.forEach((m,i)=>hero.forEach((n,j)=>{if(j>i&&Math.hypot(m.x-n.x,m.z-n.z)<5.5)pairs.push([m,n])}));
+const hero=g.filter(m=>m.bid==='A'&&/post|bk|concrete|g7/.test(m.key));const dmin=Math.min(...hero.map(m=>Math.min(...hero.filter(n=>n!==m).map(n=>Math.hypot(m.x-n.x,m.z-n.z)))));const pairs=[];hero.forEach((m,i)=>hero.forEach((n,j)=>{if(j>i&&Math.hypot(m.x-n.x,m.z-n.z)<Math.max(5.5,dmin*1.5))pairs.push([m,n])}));
 const r3=[];
 for(const pr of pairs) for(let k=0;k<4;k++){const t=pick(g.filter(m=>m!==pr[0]&&m!==pr[1]));r3.push([await run([pr[0].i,pr[1].i,t.i]),'AA'+t.bid+':'+[pr[0],pr[1],t].map(m=>m.x+','+m.z).join(';')]);}
 for(let k=0;k<nR;k++){const pk=[];while(pk.length<3){const m=pick(g);if(!pk.includes(m))pk.push(m)}r3.push([await run(pk.map(m=>m.i)),pk.map(m=>m.bid).join('')+':'+pk.map(m=>m.x.toFixed(1)+','+m.z.toFixed(1)).join(';')]);}
