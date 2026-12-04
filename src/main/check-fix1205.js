@@ -6,7 +6,7 @@
  * running peak and climbs back by >= 25 % of the peak (stop-and-go); jerk = the largest change of that speed between two frames
  * (px per 16.7 ms, per frame: a kick = what reads as a jolt).
  *   G1  each level: the reframe has no hunt, jerk <= 2, its first moving frame <= 2.5 px (eases in), <= 10 px a 16.7 ms frame, settles, and the view is still in idle3 (< 0.05 px)
- *   A   ?fx1205=0, L3: the old reframe hunts, jerks (> 2) or starts at speed (first frame > 3 px), i.e. the check sees the bug on the old code
+ *   A   ?fx1205=0, L3: the old reframe hunts, jerks (> 2) or starts at speed (first frame > 2.5 px, the G1 limit), i.e. the check sees the bug on the old code
  *   R1  120 Hz (HZ=120): no hunt, jerk <= 2, <= 12 px a 16.7 ms
  *   M1  Reduce Motion: unchanged, the reframe is a cut (<= 2 of its first 12 frames move). Known, not fixed here: ~0.3 s later a top-HUD
  *       height change re-solves frame.js' offset and the view slides ~14 px over ~0.7 s (no glide hides it with Reduce Motion) */
@@ -37,7 +37,7 @@ const an = (F) => { const ix = F.map((f, i) => i).filter(i => i > 0 && F[i].tag 
 const a = cj(LVS, {}, 'new');
 Object.keys(a).forEach(k => { const r = an(a[k].F); item('G1-' + k, 'one glide: no hunt, jerk <= 2, starts <= 2.5 px, <= 10 px a frame, settles, still after', r.hunts === 0 && r.jerk <= 2 && r.kick <= 2.5 && r.max <= 10 && r.settled && r.idle3 < 0.05 && !a[k].errs.length, JSON.stringify(r)); });
 const o = cj('3', { Q: '&fx1205=0' }, 'old');
-{ const r = an(o.L3.F); item('A-L3', '?fx1205=0: the old reframe hunts, jerks (> 2) or starts at speed (> 3 px)', r.hunts >= 1 || r.jerk > 2 || r.kick > 3, JSON.stringify(r)); }
+{ const r = an(o.L3.F); item('A-L3', '?fx1205=0: the old reframe hunts, jerks (> 2) or starts at speed (> 2.5 px, the G1 limit)', r.hunts >= 1 || r.jerk > 2 || r.kick > 2.5, JSON.stringify(r)); }
 const h = cj('9', { HZ: '120' }, 'hz120');
 { const r = an(h.L9.F); item('R1-L9', '120 Hz: no hunt, jerk <= 2, <= 10 px a 16.7 ms', r.hunts === 0 && r.jerk <= 2 && r.max <= 10, JSON.stringify(r)); }
 const m = cj('9', { RM: '1' }, 'rm');
