@@ -358,5 +358,22 @@
       var cs = H.near(sts[NS - 1].walls, side*hx, 0); kd(cs, "box", K.brickD, side*(hx + 0.7), y/2 + 2.0, -hz*0.4, 1.4, y + 4.0, 1.4); kd(cs, "box", K.cream, side*(hx + 0.7), y + 4.0, -hz*0.4, 1.7, 0.3, 1.7);
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 4, d:2*hz + 4 };
     };
+    // SLOT 2 third building (on the axis behind the headframe): the timber winding-engine house. Four wide corner posts (two of them
+    // gone and it goes), two board storeys with tall windows, the winding drum and the engine inside (decor), a gabled roof with a louvre.
+    V5_PARTS.wsWindHouse = function(P){
+      var n0 = blocks.length, MT = api.mat("wood"), hx = P.hx || 3.6, hz = P.hz || 3.0, SH = P.sh || 4.2, NS = P.ns || 2, y = 0, sts = [];
+      var base = addBlock(0, -0.25, 0, 2*hx + 4, 0.5, 2*hz + 4, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 3.6, 0.06, 2*hz + 3.6);
+      for(var s2 = 0; s2 < NS; s2++){ var st = H.boxSt({ y0:y, h:SH, hx:hx, hz:hz, nx:2, nz:2, pw:0.95, mw:0.95, fl:s2, MT:MT, deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.3, tp:K.woodD, td:K.plankD, tw:K.red }); sts.push(st);
+        st.walls.forEach(function(w, j){ boards(w, K.red, K.redD); onF(w, "box", K.white, 0, SH/2 - 0.3, L2(w) + 0.1, 0.2, 0.08);
+          if(s2 === 0 && w.a1face === "z+"){ onF(w, "box", K.white, 0, -SH/2 + 1.4, 2.3, 2.8, 0.08); onF(w, "box", K.woodD, 0, -SH/2 + 1.3, 2.0, 2.6, 0.1); return; }
+          var n = Math.max(1, Math.round(L2(w)/2.4)); for(var q = 0; q < n; q++) win(w, -L2(w)/2 + (q + 0.5)*L2(w)/n, 0.2, 0.9, 1.8, (q + j + s2) % 3 === 0, 0); });
+        st.piers.forEach(function(p){ kd(p, "ibox", K.white, p.spawn.x, y + SH/2, p.spawn.z, 2*p.half[0] + 0.08, SH, 2*p.half[2] + 0.08); if(!s2) kd(p, "box", K.stone, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.4, 0.7, 2*p.half[2] + 0.4); });
+        if(s2 === 0){ var d = st.decks[0]; kd(d, "cyl", K.iron, 0, 1.8, 0, 2.4, 2.6, 2.4, 0, 0, Math.PI/2); kd(d, "cyl", K.headPaint, 0, 1.8, 0, 2.6, 0.2, 2.6, 0, 0, Math.PI/2); kd(d, "ibox", K.ironL, 1.8, 1.0, -0.8, 1.2, 1.8, 1.6); kd(d, "lit", K.lit, 0, SH - 0.7, 0, 0.6, 0.3, 0.6); }
+        y += SH; }
+      var at = gable(0, 0, y, hx - 0.02, hz - 0.02, 2.6, NS, K.shingle, K.shingleD, K.red);
+      kd(at, "box", K.white, 0, y + 3.3, 0, 2.2, 0.9, 1.2); kd(at, "box", K.shingleD, 0, y + 3.85, 0, 2.6, 0.16, 1.6);   // the louvre
+      kd(at, "box", K.brickD, hx - 1.0, y + 2.6, -hz + 0.9, 0.9, 4.0, 0.9); kd(at, "box", K.stoneD, hx - 1.0, y + 4.65, -hz + 0.9, 1.1, 0.2, 1.1);   // the boiler stack
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 4, d:2*hz + 4 };
+    };
   })();
   // ---- end main/wslv-hero.js
