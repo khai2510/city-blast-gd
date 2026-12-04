@@ -9,7 +9,7 @@
     if(!FX.on) return;
     try{
       var pl = document.getElementById("ulPlate");
-      if(pl && !document.getElementById("fx3eHome")){
+      if(pl && !window.FX3E_NOHOME && !document.getElementById("fx3eHome")){
         var h = document.createElement("div"); h.id = "fx3eHome"; h.setAttribute("aria-hidden", "true");
         // back to front; the logo, LEVEL sign, Map bubble and Play stay above (they come later in #ulPlate)
         ["sk", "gr", "c1", "c2", "sh", "pi", "fe", "cr", "bu", "tx"].forEach(function(c){ var i = document.createElement("i"); i.className = c; h.appendChild(i); FX.layers++; });

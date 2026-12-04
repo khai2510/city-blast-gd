@@ -77,10 +77,27 @@
     //    ?camfit=pad = the F8 whole-pad framing (49c23ba).
     var FITPAD = Qf.get("camfit") === "pad";
     CF.turnDur = +(Qf.get("turndur") || 1.2);
+    // FIX-1204 (04/12, Khai "the camera angle is still not fixed on many levels, above all the hard ones"; main/fx1204.js): (a) HCAM: the
+    //   Mac hard levels (LV7O.isH: slots 14 19 34 39 44) take the CAM-ALL camera every other level has had since 23/11 (D-blast-CAMALL:
+    //   front-on first, then the turn to 45 degrees; one distance for the 4 faces; pivot and pad as before, so the hard pad stays x1.0);
+    //   ?fx1204cam=0 = F4 as before. (b) FIX4: the F5 (b) live correction below centres a box that cannot fit between both sides (or
+    //   top and bottom) instead of pushing it against one side and then the other (it ping-ponged the view 1-3 px every 3rd frame
+    //   for 2 s once planning opened on a hard level, then flickered 0.1 px until a touch); the offset eases onto a correction (it jumped
+    //   up to 27 px in one frame after a post-blast refit) and the next reading waits until the view is there. ?fx1204=0 = both off.
+    //   ?fx1204jit=0 = (b) off only; ?campitch=<rad> = the CAM-ALL pitch (default CF.pitch 0.26 = 14.9 deg; test option C only).
+    var FX4 = Qf.get("fx1204") !== "0" && Qf.get("fx1204jit") !== "0", HCAM = Qf.get("fx1204") !== "0" && Qf.get("fx1204cam") !== "0";
+    // FIX-1207 (ws-feel, Khai 04/12 "chọn góc 20"): the one camera looks down 20.6 deg (0.36 rad, test option C) instead of 14.9 deg on
+    // every level; ?fx1207=0 (or the whole ?fx1204=0) = 0.26 as before. ?campitch still wins (test panel).
+    if(Qf.get("fx1207") !== "0" && Qf.get("fx1204") !== "0") CF.pitch = 0.36;
+    if(+Qf.get("campitch") > 0.1 && +Qf.get("campitch") < 0.7) CF.pitch = +Qf.get("campitch");
     var isCH = function(p){ if(!CAMHARD || !HARD) return false; if(p == null) p = levelIdx; var O = window.LV7O, Lv = typeof LEVELS !== "undefined" ? LEVELS[p] : null;
-      if(!O || !O.on || !Lv || (O.isH && O.isH(p))) return false; if(CAMALL) return true;
+      if(!O || !O.on || !Lv || (O.isH && O.isH(p) && !(HCAM && CAMALL))) return false; if(CAMALL) return true;
       if(Lv.boss) return false; return !!((O.isE && O.isE(p)) || (O.isO && O.isO(p))); };
-    var ownYaw = function(p){ var O = window.LV7O; if(p == null) p = levelIdx; return !!(O && ((O.isE && O.isE(p)) || (O.isO && O.isO(p)))); };   // E / O: the level's own near-frontal yaw
+    // FIX-1204 (c) ONE RULE (Khai 04/12 via Lead: "the camera must be consistent across all levels"): with HCAM every level, E / O
+    //   included, opens as an old level / boss / hard level does under F7: front-on on its NEAREST FACE (BLAST, collapse and reset stay
+    //   on that face), the lot (or the pad pivot) centred, the one distance, pitch CF.pitch, then the turn to 45 degrees on the side
+    //   the level's yaw leans to. The level yaw (incl. tuned ones: fx1130a, fx1203c L14EASE) only picks the face and the side.
+    var ownYaw = function(p){ if(HCAM) return false; var O = window.LV7O; if(p == null) p = levelIdx; return !!(O && ((O.isE && O.isE(p)) || (O.isO && O.isO(p)))); };   // E / O: the level's own near-frontal yaw
     var FR = { on:!OFF, cf:CF, S:null, W:0, n:0 };
     var API = window.__blast.frame = { on:function(){ return FR.on; }, camFit:function(){ return FITPAD ? "pad" : "lot"; }, camHard:function(p){ return !OFF && isCH(p); }, camAll:function(){ return CAMALL; }, cam45:function(){ return CAM45; }, cfg:function(){ return CF; }, state:function(){ var S = FR.S; return S ? { lv:S.lv, live:S.live, W:+FR.W.toFixed(3), zOpen:+S.zOpen.toFixed(4), zFrom:+S.zFrom.toFixed(4), t:+S.t.toFixed(2), easing:S.t < S.dur, hard:!!S.hard, ch:!!S.ch, all:!!S.all, boss:!!(L && L.boss), piv:!!S.piv, padK:S.padK || 1, turn:+(S.turn || 0).toFixed(3), D:+S.D.toFixed(2), D0:S.D0 ? +S.D0.toFixed(2) : null, frz:FR.frz || 0, yawOpen:+S.yawOpen.toFixed(3), yawD:+S.yawD.toFixed(3), sx:Math.round(S.sx), sy:Math.round(S.sy), fitW:S.fitW, fitH:S.fitH, bind:S.bind, guard:!!S.guard, guardN:S.guardN || 0, refit:!!S.refit, sxT:Math.round(S.sxT), syT:Math.round(S.syT), fixN:S.fixN || 0, settled:!(S.t < S.dur) && Math.abs(S.sx - S.sxT) < 1 && Math.abs(S.sy - S.syT) < 1 && (!(R22 && (S.refit || S.hard || S.gpts)) || (S.fixN || 0) >= 40) } : null; }, measure:null };
     // F10 FIX-1124 (24/11/2026, tester round UX-88 / UX-91 / U-1 / U-12): API.opening() = the level's opening shot is still moving: the
@@ -193,7 +210,10 @@
       if(!own && Math.abs(baseYaw - face) > 1e-4){ baseYaw = defYaw = face; rfz0(); }   // F7: an old level / boss stands on its nearest face (as a hard level on its own yaw)
       var S = { lv:levelIdx + 1, hard:false, ch:true, all:!own, piv:!!PV, padK:padK, yaw00:y00, pts:C.pts, cpts:C.pts, lpts:G.pts, hx:C.hx, hz:C.hz, yawD:0, yawOpen:baseYaw, pitch:CF.pitch, fillH:FILL_HH, fillW:Math.max(0.5, (VW - 2*SIDE_PX)/VW),
         live:true, t:0, dur:REDUCED ? 0 : CF.dur, D:dist, sx:0, sy:0, sxSp:{v:0}, sySp:{v:0} };
-      if(CAM45){ S.turn = (own ? (baseYaw - face < 0 ? -1 : 1) : (y00 - face < 0 ? -1 : 1))*Math.PI/4 - (own ? baseYaw - face : 0); S.yaw0D = 0; S.tt = 0; if(REDUCED) S.yawD = S.turn; }   // F7 ?cam45=1: front -> 45 degrees
+      // FIX-1206 (ws-feel, Khai 04/12 "cùng chiều như các màn khác"): every level turns the same way (+45 deg; L7 / L9 / L14 turned -45
+      // because their own yaw sits a little left of the face). ?fx1206=0 = the turn follows the level's yaw side as before.
+      var TDIR = Qf.get("fx1206") === "0" ? null : 1;
+      if(CAM45){ S.turn = (TDIR || (own ? (baseYaw - face < 0 ? -1 : 1) : (y00 - face < 0 ? -1 : 1)))*Math.PI/4 - (own ? baseYaw - face : 0); S.yaw0D = 0; S.tt = 0; if(REDUCED) S.yawD = S.turn; }   // F7 ?cam45=1: front -> 45 degrees
       fitCH(S); placeCH(S);
       S.zOpen = S.D/dist; S.zFrom = REDUCED ? S.zOpen : S.zOpen*CF.wide; S.zEnd = Math.max(1, S.zFrom + 0.25); zMax = Math.max(zMax, S.zEnd);
       S.closeO = window.__blast.m14 && window.__blast.m14.flags().cam ? Math.max(0, Math.min(1, (1 - S.zOpen)/0.45)) : 0;
@@ -260,13 +280,15 @@
       // axis (tiltK), which fitCH does not model: the framed box ran 24 px past the right side. So it gets the same live-camera
       // correction as the other refits, on what it fitted (hero remains + protected buildings).
       var fixP = S.ch ? (S.hero ? S.lpts : null) : S.refit || S.hard ? S.pts : S.gpts;
-      if(R22 && fixP && S.live && FR.W > 0.98 && S.t >= S.dur && (S.fixN || 0) < 40 && ((S.fixF = (S.fixF || 0) + 1) % 3 === 0)){
+      if(R22 && fixP && S.live && FR.W > 0.98 && S.t >= S.dur && (S.fixN || 0) < 40 && !(FX4 && (Math.abs(S.sx - S.sxT) > 0.5 || Math.abs(S.sy - S.syT) > 0.5 || Math.abs(zoomK - zoomT) > 0.002)) && ((S.fixF = (S.fixF || 0) + 1) % 3 === 0)){
         camera.updateMatrixWorld(); camera.updateProjectionMatrix(); var A2 = area(), P2 = fixP, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
         for(var i2=0;i2<P2.length;i2+=3){ _v.set(P2[i2], P2[i2+1], P2[i2+2]).project(camera); var px = (_v.x + 1)/2*VW, py = (1 - _v.y)/2*VH; if(px < x0) x0 = px; if(px > x1) x1 = px; if(py < y0) y0 = py; if(py > y1) y1 = py; }
         var L0 = SIDE_PX + 3, R0 = VW - SIDE_PX - 3, T0 = A2.t + 3, B0 = VH - A2.b - 3, ddx = 0, ddy = 0, kz = Math.max((x1 - x0)/(R0 - L0), (y1 - y0)/(B0 - T0));
         if(kz > 1.01){ zoomT = clampZoom(zoomK*kz); S.zOpen = zoomT; S.zEnd = Math.max(S.zEnd, zoomT + 0.25); if(!S.refit) S.zFrom = Math.max(S.zFrom, zoomT); }
+        else if(FX4){ ddx = x1 - x0 > R0 - L0 ? (x0 + x1 - L0 - R0)/2 : x0 < L0 ? x0 - L0 : x1 > R0 ? x1 - R0 : 0; ddy = y1 - y0 > B0 - T0 ? (y0 + y1 - T0 - B0)/2 : y0 < T0 ? y0 - T0 : y1 > B0 ? y1 - B0 : 0;   // FIX-1204 (b): too wide / tall = centred
+          if(Math.abs(ddx) < 0.5) ddx = 0; if(Math.abs(ddy) < 0.5) ddy = 0; }
         else { if(x0 < L0) ddx = x0 - L0; else if(x1 > R0) ddx = x1 - R0; if(y0 < T0) ddy = y0 - T0; else if(y1 > B0) ddy = y1 - B0; }
-        if(ddx || ddy){ S.sxT += ddx; S.syT += ddy; S.sx += ddx; S.sy += ddy; }
+        if(ddx || ddy){ S.sxT += ddx; S.syT += ddy; if(!FX4){ S.sx += ddx; S.sy += ddy; } }   // FIX-1204 (b): the offset eases onto the correction (0.25 s, S.sx damp below) instead of jumping; the next reading waits until it is there
         S.fixN = (S.fixN || 0) + 1; if(!ddx && !ddy && kz <= 1.01) S.fixN = 40; }
       // F2: the ease (game time of the render loop, capped like the rest of the camera)
       if(S.live && S.t < S.dur){ S.t = Math.min(S.dur, S.t + rdt); var e = 1 - Math.pow(1 - S.t/S.dur, 3); zoomT = zoomK = S.zFrom + (S.zOpen - S.zFrom)*e; zoomSp.v = 0; }

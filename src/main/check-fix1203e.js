@@ -23,7 +23,9 @@ const lib = (...names) => { for (const d of LIBS) for (const n of names) { const
 const THREE = lib('three.min.js', 'three-r128.min.js'), RAPIER = lib('rapier3d-compat-0.19.3/rapier.mjs', 'rapier3d-compat-0.19.3.mjs');
 fs.mkdirSync(SHOTS, { recursive: true });
 const HTML = fs.readFileSync(FILE, 'utf8');
-const AD = path.join(__dirname, '..', 'gemart', 'assets-1203e'), META = JSON.parse(fs.readFileSync(path.join(AD, 'assets.json'), 'utf8'));
+const AD = process.env.FX3E_ASSETS ? path.resolve(process.env.FX3E_ASSETS) : path.join(__dirname, '..', 'gemart', 'assets-p1');   // Art WS 04/12: the release set is P1
+const NOHOME = process.env.FX3E_HOME !== 'on';   // Art WS 04/12: the Home scene stays the game's own (build step env FX3E_HOME=off)
+const META = JSON.parse(fs.readFileSync(path.join(AD, 'assets.json'), 'utf8'));
 const URI = {}; Object.keys(META).forEach(n => { URI[n] = 'data:image/webp;base64,' + fs.readFileSync(path.join(AD, n + '.webp')).toString('base64'); });
 const has = (v, n) => typeof v === 'string' && v.includes(URI[n]);
 const anyNew = (v) => typeof v === 'string' && Object.keys(URI).some(n => v.includes(URI[n]));
@@ -88,7 +90,7 @@ const rects = (p) => p.evaluate((L) => { if(!document.getElementById('fxNoAnim')
   {
     const p = await open('', seed({ level: 20, coins: 300 }));
     const fx = await p.evaluate(() => window.__blast.fx1203e);
-    item('A0', 'fx1203e on by default (on ' + fx.on + ', gem skin ' + fx.gem + ', ' + fx.layers + ' Home layers, err ' + fx.err + ')', fx.on && fx.gem && fx.layers === 10 && !fx.err);
+    item('A0', 'fx1203e on by default (on ' + fx.on + ', gem skin ' + fx.gem + ', ' + fx.layers + ' Home layers, err ' + fx.err + ')', fx.on && fx.gem && fx.layers === (NOHOME ? 0 : 10) && !fx.err);
     await magenta(p, 'home'); onRects = await rects(p);
     slot('A1a', 'Home Play', (await cs(p, '#play')).bi, 'btn-green');
     const g = (await cs(p, '#gearBtn')).bg; item('A1b', 'Home gear = I07 glyph on U06 disc', has(g, 'ic-gear') && has(g, 'btn-round'));
@@ -99,9 +101,9 @@ const rects = (p) => p.evaluate((L) => { if(!document.getElementById('fxNoAnim')
     slot('A1g', 'selected tab', (await cs(p, '#ulTabs .ulTab.on')).bi, 'tab-on');
     slot('A1h', 'Home tab icon', (await cs(p, '#toHome .u2ic')).bg, 'tab-home');
     slot('A1i', 'Upgrades tab icon', (await cs(p, '#toShop .u2ic')).bg, 'tab-upg');
-    for (const [c, n] of [['gr', 'hm-ground'], ['sk', 'hm-skyline'], ['cr', 'hm-crane'], ['bu', 'hm-building'], ['fe', 'hm-fence'], ['pi', 'hm-pile'], ['sh', 'hm-shop'], ['c1', 'hm-cloud'], ['tx', 'hm-taxi']])
+    if (!NOHOME) for (const [c, n] of [['gr', 'hm-ground'], ['sk', 'hm-skyline'], ['cr', 'hm-crane'], ['bu', 'hm-building'], ['fe', 'hm-fence'], ['pi', 'hm-pile'], ['sh', 'hm-shop'], ['c1', 'hm-cloud'], ['tx', 'hm-taxi']])
       slot('A1-' + c, 'Home layer .' + c, (await cs(p, '#fx3eHome .' + c)).bg, n);
-    const hero = await cs(p, '#u2Hero'); item('A1z', 'the baked hero layer (E2) hidden', hero && hero.disp === 'none');
+    const hero = await cs(p, '#u2Hero'); item('A1z', NOHOME ? 'the Home scene is the game\'s own (hero layer shown, no #fx3eHome)' : 'the baked hero layer (E2) hidden', NOHOME ? (hero && hero.disp !== 'none' && !(await p.evaluate(() => !!document.getElementById('fx3eHome')))) : (hero && hero.disp === 'none'));
     await tap(p, '#uicMapB', 2200); await magenta(p, 'map');
     const bk = (await cs(p, '#cmBack')).bg; item('A2a', 'Map back = I08 glyph on U06 disc', has(bk, 'ic-back') && has(bk, 'btn-round'));
     slot('A2b', 'Map locked node', (await cs(p, '.cmN.lock:not(.boss)')).bg, 'node-lock');

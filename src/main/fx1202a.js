@@ -18,11 +18,14 @@
   //   from the level start (so the first plan opens on today's angle on every device and run) and put back whenever planning resumes,
   //   so every wave plans on the same camera angle (FIX-1201a held it only inside one plan phase: each wave froze a different angle, up to
   //   0.10 rad).
+  // FIX-1203a (03/12, owner: "the view jolts once right at the level start"): a touch during the "par" opening sped the locked turn up
+  //   5x (F11) and whipped the view; now the touch ends the zoom-in only and the turn keeps its pace (open() below). ?fx1203a=0 = off.
   // ?fx1202a=0 = today's behaviour exactly (frame.js API.fx2 stays null, nothing below is installed). Test API: window.__blast.fx1202a.
   (function(){
-    var QG = new URLSearchParams(location.search), OFFG = QG.get("fx1202a") === "0", FA = window.__blast.frame;
+    var QG = new URLSearchParams(location.search), OFFG = QG.get("fx1202a") === "0", OFF3 = QG.get("fx1203a") === "0", FA = window.__blast.frame;
     var FX = window.__blast.fx1202a = { on:!OFFG && !!(FA && FA.fx2S), opens:[], waves:[], eaten:0, holdN:0, warps:0, cuts:0, restores:0, sw:null, mv:0, stillN:0, log:[] };
     if(!FX.on) return;
+    FX.fx1203a = !OFF3;   // FIX-1203a below (open "par": a touch keeps the turn's pace); ?fx1203a=0 = FIX-1202a as merged
     var HOLD_MAX = 2500, WARP = 8, WARP_MAX = 1500, FF_N = 80, STILL_PX = 0.3, STILL_RATE = 3, STILL_YAW = 0.002;
     var lg2 = function(s){ FX.log.push(Math.round(performance.now()) + " " + s); if(FX.log.length > 40) FX.log.shift(); };
     var live = function(){ return screen === "game" && !manual && !!L && blocks.length > 0; };
@@ -32,9 +35,16 @@
     var cur = null;   // this level's opening record
     // ---- frame.js hooks
     FA.fx2 = {
-      open:function(S){ var m = REDUCED ? "cut" : FX.retryNow ? "cut" : S.turn ? "par" : null; if(m === "cut") FX.cuts++; if(cur) cur.mode = m || "zoom"; lg2("open:" + (m || "zoom") + (FX.retryNow ? ":retry" : "") + (REDUCED ? ":rm" : "")); return m; },
+      // FIX-1203a ("par" only): S.ffK = 1 up front, so frame.js F11's touch no longer plays the rest of the turn in 0.2 s (it sets
+      //   ffK only when it is unset). F11 cut a turn that started AFTER the zoom-in short; in "par" the turn runs from the level start
+      //   and the yaw is locked to it (no damping lag left to soften a 5x speed-up), so one touch in the first ~1 s whipped the view
+      //   (L11: 2.3 -> 10 px a frame, 1.9 -> 6.7 px in one frame). A touch still ends the zoom-in (F11) and the turn keeps its pace.
+      //   Only while the drop-in is held (phase "build": no tap places anything); once planning is open the preset is cleared, so a
+      //   touch there does exactly what it did before (F11: eaten, rest of the turn in 0.2 s; reached only if the hold hit HOLD_MAX).
+      open:function(S){ var m = REDUCED ? "cut" : FX.retryNow ? "cut" : S.turn ? "par" : null; if(m === "cut") FX.cuts++; if(m === "par" && !OFF3){ S.ffK = 1; S.ff3 = true; } if(cur) cur.mode = m || "zoom"; lg2("open:" + (m || "zoom") + (FX.retryNow ? ":retry" : "") + (REDUCED ? ":rm" : "")); return m; },
       // 2 (offset + yaw) through the opening (+ 2 frames), and through a Reduce Motion reframe (a cut: a HUD change re-centres at once)
-      lock:function(S){ var on = !!(S && S.live && !S.refit && live() && (phase === "build" || openMoving(S)));
+      lock:function(S){ if(S && S.ff3 && phase !== "build"){ S.ff3 = false; if(S.ffK === 1) S.ffK = 0; }   // FIX-1203a: planning open = F11 as before
+        var on = !!(S && S.live && !S.refit && live() && (phase === "build" || openMoving(S)));
         if(on){ FX.lockTail = 2; return 2; } if(FX.lockTail > 0){ FX.lockTail--; return 2; } return FX.w && FX.w.rm && phase === "plan" ? 2 : 0; } };
     // ---- the stillness meter: fixed world points (the lot's box at level start) projected each frame after the whole camera chain
     var _p = new THREE.Vector3(), PTS = null, prevS = null, prevT = 0;
@@ -101,7 +111,7 @@
           if(k && camera.position.distanceToSquared(lp) < 1e-8 && Math.abs(camera.quaternion.dot(lq)) > 1 - 1e-10){ if(++q0 >= 2) break; } else q0 = 0;
           lp.copy(camera.position); lq.copy(camera.quaternion); }
         W2.ff = k; }
-      else if(W2 && ph === "plan" && !W2.rm){ if(!f1 && FX.h1 != null) swayT = FX.h1 - (rdt || 0)*WARP; r = uc2.call(this, (rdt || 0)*WARP); }
+      else if(W2 && ph === "plan" && !W2.rm){ var wk = FX.warpK ? FX.warpK(W2, rdt || 0) : WARP; if(!f1 && FX.h1 != null) swayT = FX.h1 - (rdt || 0)*wk; r = uc2.call(this, (rdt || 0)*wk); }   // FIX-1204: FX.warpK (main/fx1204.js) = the warp's speed this frame; unset = WARP as before
       else r = uc2.apply(this, arguments);
       if(W2) W2.n++;
       // the first plan of the level: its sway phase is the level's (GD-141)
@@ -109,7 +119,8 @@
       meter();
       if(cur && cur.still == null && ph === "plan" && still()) cur.still = Math.round(performance.now() - cur.t0);
       if(W2){ var el = performance.now() - W2.t0;
-        if(ph !== "plan" || (FX.stillN >= 3 && W2.n >= 3) || el > WARP_MAX){ if(FX.wave){ FX.wave.still = Math.round(el); FX.wave.cap = el > WARP_MAX; FX.wave.eaten = FX.eaten - FX.wave.eaten0; FX.wave.ff = W2.ff; } FX.w = null; lg2("warp:end:" + Math.round(el) + (el > WARP_MAX ? ":cap" : "")); } }
+        var wmx = FX.warpMax || WARP_MAX;   // FIX-1204: FX.warpMax / FX.warpReady (main/fx1204.js); unset = as before
+        if(ph !== "plan" || (FX.stillN >= 3 && W2.n >= 3 && (!FX.warpReady || FX.warpReady(W2))) || el > wmx){ if(FX.wave){ FX.wave.still = Math.round(el); FX.wave.cap = el > wmx; FX.wave.eaten = FX.eaten - FX.wave.eaten0; FX.wave.ff = W2.ff; } FX.w = null; lg2("warp:end:" + Math.round(el) + (el > wmx ? ":cap" : "")); } }
       return r; };
     // test API
     FX.state = function(){ var o = fr(), S = o.S; return { on:FX.on, phase:phase, opening:openMoving(S), warp:!!FX.w, gate:gate(), still:still(), stillN:FX.stillN, mv:FX.mv, dYaw:FX.dYaw, h1:FX.h1, swayT:+swayT.toFixed(4), yaw:+yaw.toFixed(5), expYaw:+expYaw().toFixed(5),

@@ -42,7 +42,8 @@ const vars = 'html.fx3e.gem,html.fx3e{' + slots.map(n => '--gm-' + gm[n] + ':url
   '--ul-ic-tnt:var(--gm-tnt)!important;--ul-ic-ball:var(--gm-ball)!important;' + fx.map(n => '--fx3e-' + n + ':url("' + uri(n) + '");').join('') + '--ul-hp:var(--fx3e-hm-ground)!important}';
 const pill = (sel, n, w) => sel.split(',').map(s => G + s).join(',') + '{background:none!important;box-shadow:none!important;border-color:transparent!important;border-style:solid!important;' +
   'border-image:var(--fx3e-' + n + ') ' + H2(n) + ' fill/' + (w || 'calc(var(--gh,48px)*.5)') + '/0 stretch!important}';
-const css = [vars,
+const HOME = process.env.FX3E_HOME !== 'off';   // FX3E_HOME=off (Khai 04/12): the Home scene stays the game's own; only the UI on top is re-skinned
+const css = [HOME ? vars : vars.replace('--ul-hp:var(--fx3e-hm-ground)!important', ''),
   // ---- 1. UI kit: gem-art slots, slices fitted to the new images (caps = half the image height)
   G + '.big.mint,' + G + '.big.go,' + G + '#inCard .inB,' + G + '#result .card .big:not(.sec):not(.gold):not(.red):not(.hard){border-image-slice:' + H2('btn-green') + ' fill!important}',
   G + '.big.mint:active,' + G + '.big.go:active,' + G + '#inCard .inB:active{border-image-slice:' + H2('btn-green-press') + ' fill!important}',
@@ -82,6 +83,7 @@ const css = [vars,
     'border-image:var(--fx3e-bubble) ' + Math.round(meta.bubble.h * 0.3) + ' ' + Math.round(meta.bubble.w * 0.2) + ' ' + Math.round(meta.bubble.h * 0.45) + ' fill/16px 22px 26px 22px/0 stretch!important;padding:8px 18px 18px!important}',
   // the TNT chip corner sticker of gem-art is not used: the new TNT icon is the chip's own dot (--ul-ic-tnt)
   G + '#chips .chip[data-k="tnt"]::after{display:none!important}',
+  ...(HOME ? [
   // ---- 4. Home rebuilt from pieces (layers made by main/fx1203e.js inside #ulPlate, plate px 864 x 1536)
   E + '#ulPlate{background:none!important}',
   E + '#ulPlate #u2Hero{display:none!important}' + E + '.fq9t{display:none!important}',
@@ -97,7 +99,8 @@ const css = [vars,
   E + '#fx3eHome .cr{left:372px;top:236px;width:390px;height:521px;background-image:var(--fx3e-hm-crane)}',
   E + '#fx3eHome .bu{left:262px;top:500px;width:350px;height:434px;background-image:var(--fx3e-hm-building)}',
   E + '#fx3eHome .bu::before{content:"";position:absolute;left:4%;width:92%;top:86%;height:16%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,rgba(62,40,10,.4),rgba(62,40,10,0))}',
-  E + '#fx3eHome .tx{left:30px;top:1180px;width:200px;height:173px;background-image:var(--fx3e-hm-taxi)}',
+  E + '#fx3eHome .tx{left:30px;top:1180px;width:200px;height:173px;background-image:var(--fx3e-hm-taxi)}'
+  ] : []),
   // ---- 5. map: nodes (open / current / locked / boss) and the Hard tag
   G + '.cmN:not(.boss){background:var(--fx3e-node-open) center/100% 100% no-repeat!important;border-color:transparent!important;box-shadow:none!important}',
   G + '.cmN.cur:not(.boss){background-image:var(--fx3e-node-cur)!important;filter:drop-shadow(0 0 14px rgba(255,220,90,.85))}',
@@ -111,7 +114,7 @@ for (const [k, n] of [['glass', 'tx-glass'], ['brick', 'tx-brick'], ['concrete',
   TEX[k] = { w: meta[n].w, h: meta[n].h, src: uri(n) };
 const ID = {}; Object.keys(meta).forEach(n => { ID[n] = meta[n].id; });
 const head = MARK + '\n<script>/* fx1203e: Gemini art test (main/fx1203e-patch.js); ?fx1203e=0 = off */(function(){try{var q=new URLSearchParams(location.search);' +
-  'window.FX3E_ON=q.get("fx1203e")!=="0";if(window.FX3E_ON)document.documentElement.classList.add("fx3e");window.FX3E_IDS=' + JSON.stringify(ID) + ';}catch(e){}})();</script>\n' +
+  'window.FX3E_ON=q.get("fx1203e")!=="0";if(window.FX3E_ON)document.documentElement.classList.add("fx3e");window.FX3E_NOHOME=' + (HOME ? 'false' : 'true') + ';window.FX3E_IDS=' + JSON.stringify(ID) + ';}catch(e){}})();</script>\n' +
   '<style id="fx1203eCss">\n' + css + '\n</style>\n';
 const eng = '\n// ---- fx1203e engine (main/fx1203e-patch.js): T07 wood on the timber family, T09 dirt on the lot, T10 grass on the lawn (FX3E_ON only)\n' +
   'if(window.FX3E_ON && GEM_ON){ if(FD.mats && FD_MAT.timber && GEM_TEX.wood){ FD_MAT.timber.tex = "gem_wood"; FD_MAT.timber.tile = [1.6, 1.6]; }\n' +
