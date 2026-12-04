@@ -86,6 +86,9 @@
     //   up to 27 px in one frame after a post-blast refit) and the next reading waits until the view is there. ?fx1204=0 = both off.
     //   ?fx1204jit=0 = (b) off only; ?campitch=<rad> = the CAM-ALL pitch (default CF.pitch 0.26 = 14.9 deg; test option C only).
     var FX4 = Qf.get("fx1204") !== "0" && Qf.get("fx1204jit") !== "0", HCAM = Qf.get("fx1204") !== "0" && Qf.get("fx1204cam") !== "0";
+    // FIX-1207 (ws-feel, Khai 04/12 "chọn góc 20"): the one camera looks down 20.6 deg (0.36 rad, test option C) instead of 14.9 deg on
+    // every level; ?fx1207=0 (or the whole ?fx1204=0) = 0.26 as before. ?campitch still wins (test panel).
+    if(Qf.get("fx1207") !== "0" && Qf.get("fx1204") !== "0") CF.pitch = 0.36;
     if(+Qf.get("campitch") > 0.1 && +Qf.get("campitch") < 0.7) CF.pitch = +Qf.get("campitch");
     var isCH = function(p){ if(!CAMHARD || !HARD) return false; if(p == null) p = levelIdx; var O = window.LV7O, Lv = typeof LEVELS !== "undefined" ? LEVELS[p] : null;
       if(!O || !O.on || !Lv || (O.isH && O.isH(p) && !(HCAM && CAMALL))) return false; if(CAMALL) return true;

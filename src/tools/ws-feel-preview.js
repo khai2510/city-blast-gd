@@ -8,6 +8,7 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1207', 'FIX-1207 góc nhìn 20,6° (tắt = 14,9°)'],
   ['fx1206', 'FIX-1206 mọi màn quay cùng chiều (+45°)'],
   ['fx1205', 'FIX-1205 canh khung sau nổ: lướt 1 nhịp (không khựng)'],
   ['fx1204jit', 'FIX-1204 sửa rung (J1+J2, tắt luôn 1205)'],
