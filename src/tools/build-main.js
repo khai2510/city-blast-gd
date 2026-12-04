@@ -2,6 +2,7 @@
 /* City Blast! MAIN build (D-blast-ONELINK, Owner 12/11/2026): ONE build for every line. All future updates go here.
  *   node games/blast/tools/build-main.js [out.html]        default out: checkpoints/index-main.html
  *     env FEEL_DEFAULT=off   the same build with feel Q1-Q9 off by default (A/B twin for the bots; ?feel=... still wins)
+ *     env DEV_PICKER=1       TEST build (TestFlight, Khai 04/12): the dev level picker stays on (?dev=0 hides it); unset = store build
  *     env KEEP=<dir>         keep every intermediate file (NN-step.html) in <dir>
  *     --list                 print the steps and exit
  * Every step is one existing patcher / source script, run as its own process on the previous step's output. Nothing is copied
@@ -97,6 +98,9 @@ const STEPS = [
     src: ['main/fx1203c-patch.js', 'main/fx1203c.js'], marks: ['<!-- main/fx1203c.js -->', '// ---- main/fx1203c.js', '// ---- end main/fx1203c.js'] },
   { id: 'fx1203d', what: 'FIX-1203d (D-blast-SUBMIT 03/12): store build: Shop tab (tabs re-spaced), coin +, Daily, No Ads, Restore, Fail Offer hidden, map MORE SOON board reads CITY LIMITS; dev level picker only with ?dev=1; ?shop=1 = shop entries back; ?fx1203d=0 = off', run: ['main/fx1203d-patch.js', '$IN', '$OUT'],
     src: ['main/fx1203d-patch.js', 'main/fx1203d.js'], marks: ['<!-- main/fx1203d.js -->', '// ---- main/fx1203d.js', '// ---- end main/fx1203d.js', 'id="fx1203dCss"'] },
+  // ---- Agents-Game (FIX-1204, Khai 04/12 "camera jolts at random" + "camera not fixed on hard levels"): camera only, LAST (hooks in fx1202a / frame.js)
+  { id: 'fx1204', what: 'FIX-1204: the post-blast reframe speed follows the view (<= ~6 px a frame, no 8x whip of 8-105 px), Mac hard levels take the CAM-ALL camera (front -> 45 degrees, one distance), F5 (b) centres a box that cannot fit (no ping-pong); ?fx1204=0 = off, ?fx1204cam=0 = hard-level camera off', run: ['main/fx1204-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1204-patch.js', 'main/fx1204.js'], marks: ['<!-- main/fx1204.js -->', '// ---- main/fx1204.js', '// ---- end main/fx1204.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
@@ -128,7 +132,7 @@ if (failed) { console.error('\nbuild-main: stopped at "' + failed + '"; ' + path
 let html = fs.readFileSync(cur, 'utf8');
 // build stamp: which sources made this file (no date: the same sources give the same bytes)
 const srcHash = crypto.createHash('sha256').update(stamp.map(x => x.join(' ')).join('\n')).digest('hex').slice(0, 12);
-const note = '<!-- City Blast! MAIN build (tools/build-main.js, D-blast-ONELINK) sources ' + srcHash + (process.env.FEEL_DEFAULT === 'off' ? ' FEEL_DEFAULT=off' : '') + '\n' +
+const note = '<!-- City Blast! MAIN build (tools/build-main.js, D-blast-ONELINK) sources ' + srcHash + (process.env.FEEL_DEFAULT === 'off' ? ' FEEL_DEFAULT=off' : '') + (process.env.DEV_PICKER === '1' ? ' DEV_PICKER=1 (test build: level picker on)' : '') + '\n' +
   stamp.map(x => '  ' + x[0].padEnd(15) + x[2] + '  ' + x[1]).join('\n') + '\n-->\n';
 const t = html.indexOf('<!doctype'), t2 = t >= 0 ? html.indexOf('>', t) + 1 : -1;
 html = t2 > 0 ? html.slice(0, t2) + '\n' + note + html.slice(t2).replace(/^\n/, '') : note + html;
