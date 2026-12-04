@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+/* ws-feel preview ONLY (never a STEPS entry, never in a release build): wraps a DEV_PICKER=1 build with a small "FX" button
+ * that toggles each fix flag (?fxNNNN=0) without query params (the artifact viewer may drop them). Choice is kept in
+ * localStorage / window.name and applied by wrapping URLSearchParams before any game script runs.
+ *   DEV_PICKER=1 node tools/build-main.js /tmp/x.html && node tools/ws-feel-preview.js /tmp/x.html out.html
+ * Edit FLAGS below when a new fix lands on ws-feel. */
+'use strict';
+const fs = require('fs');
+const [IN, OUT] = process.argv.slice(2);
+const FLAGS = [
+  ['fx1207', 'FIX-1207 góc nhìn 20,6° (tắt = 14,9°)'],
+  ['fx1206', 'FIX-1206 mọi màn quay cùng chiều (+45°)'],
+  ['fx1205', 'FIX-1205 canh khung sau nổ: lướt 1 nhịp (không khựng)'],
+  ['fx1204jit', 'FIX-1204 sửa rung (J1+J2, tắt luôn 1205)'],
+  ['fx1204cam', 'FIX-1204 camera chung 3/4'],
+  ['fx1203a', 'FIX-1203a chạm lúc mở màn không giật'],
+];
+let h = fs.readFileSync(IN, 'utf8');
+const pre = `<script>/* ws-feel preview flags */(function(){var K='wsfeelFx',s='';try{s=localStorage.getItem(K)||''}catch(e){}
+if(!s&&/^wsfeel:/.test(window.name||''))s=window.name.slice(7);window.__wsfeelFx=s;if(!s)return;
+var U=window.URLSearchParams;function W(i){var o=new U(i);if(typeof i==='string'&&i===location.search){new U(s).forEach(function(v,k){if(!o.has(k))o.set(k,v)})}return o}
+W.prototype=U.prototype;window.URLSearchParams=W;})();</script>`;
+const ui = `<div id="wsfx" style="position:fixed;left:6px;top:170px;z-index:2147483647;font:12px/1.3 system-ui,sans-serif">
+<button id="wsfxB" style="padding:4px 8px;border-radius:10px;border:0;background:#222c;color:#fff">FX</button>
+<div id="wsfxP" style="display:none;background:#111e;color:#fff;padding:8px;border-radius:8px;margin-bottom:4px;max-width:260px"></div></div>
+<script>(function(){var F=${JSON.stringify(FLAGS)},P=document.getElementById('wsfxP'),B=document.getElementById('wsfxB'),
+cur=new URLSearchParams((window.__wsfeelFx||'')),off=0;
+P.innerHTML='<b>Bật/tắt bản sửa (ws-feel)</b><br>'+F.map(function(f){var on=cur.get(f[0])!=='0';if(!on)off++;
+return '<label style="display:block;margin:4px 0"><input type="checkbox" data-k="'+f[0]+'"'+(on?' checked':'')+'> '+f[1]+'</label>'}).join('')+
+'<button id="wsfxA" style="margin-top:4px">Áp dụng (tải lại)</button>';
+if(off)B.textContent='FX ('+off+' tắt)';B.onclick=function(){P.style.display=P.style.display==='none'?'block':'none'};
+document.getElementById('wsfxA').onclick=function(){var o=[];P.querySelectorAll('input').forEach(function(i){if(!i.checked)o.push(i.dataset.k+'=0')});
+var s=o.join('&');try{localStorage.setItem('wsfeelFx',s)}catch(e){}window.name='wsfeel:'+s;location.reload()};})();</script>`;
+if (!/<head[^>]*>/i.test(h)) throw new Error('no <head>');
+h = h.replace(/<title>[^<]*<\/title>/i, '<title>City Blast · Feel WS</title>');
+h = h.replace(/<head[^>]*>/i, m => m + pre);
+h = h.replace(/<\/body>(?![\s\S]*<\/body>)/i, ui + '</body>');
+fs.writeFileSync(OUT, h);
+console.log('ws-feel preview ->', OUT, (h.length / 1e6).toFixed(2) + ' MB');
