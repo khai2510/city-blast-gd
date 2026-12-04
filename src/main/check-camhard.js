@@ -5,7 +5,8 @@
  *   non-hard: jump <= 1.01, the camera never inside, the opening within 4.5 deg (sway) of the level's front: its own yaw on E / O, the
  *   nearest face (a multiple of 90 deg) on the others, no turn during the zoom-in, then (D-blast-PAD, F8) the turn ends 45 deg (+-4.5, read 2.5 s after the turn so the engine's yaw damping has caught up)
  *   off the face (yawT; with ?cam45=0: no turn at all); hard: with a before file (env BEFORE=<json>)
- *   the same opening yaw / D (+-1.5 m, +-1 deg) and faces (+-2 m) as before.
+ *   the same opening yaw / D (+-1.5 m, +-1 deg) and faces (+-2 m) as before. FIX-1204 (window.__blast.fx1204.hcam, one rule for every
+ *   level): the hard levels take the non-hard verdict and the front is the nearest face on E / O too.
  *   NODE_PATH=/opt/node22/lib/node_modules BLAST_LIBS=/dev/shm/cb-rel-libs flock /dev/shm/chrome.lock node src/main/check-camhard.js <game.html> <slots csv|all> ["&camhard=0"] <out.json> [shots dir] */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -57,7 +58,7 @@ const snap = (p) => p.evaluate(() => { const B = window.__blast, c = B.m14.cam()
   // look-at from the camera pose: back along the view by D
   const yawR = m.yawDeg * Math.PI / 180;
   const look = [pos[0] - D * hy * Math.sin(yawR), pos[1] - D * Math.sin(dirY), pos[2] - D * hy * Math.cos(yawR)];
-  return { slot: st.level, name: st.name, isH: !!(window.LV7O && LV7O.isH(st.level - 1)), isE: !!(window.LV7O && LV7O.isE(st.level - 1)), isO: !!(window.LV7O && LV7O.isO(st.level - 1)),
+  return { slot: st.level, name: st.name, hcam: !!(window.__blast.fx1204 && window.__blast.fx1204.hcam), isH: !!(window.LV7O && LV7O.isH(st.level - 1)), isE: !!(window.LV7O && LV7O.isE(st.level - 1)), isO: !!(window.LV7O && LV7O.isO(st.level - 1)),
     hard7: null, yawDeg: m.yawDeg, baseYaw: +st.yaw.toFixed(3), pitchDeg: m.pitchDeg, D: m.D, dist: +c.dist.toFixed(1), zoomK: +c.zoomK.toFixed(3), look: look.map(v => +v.toFixed(1)), pos: pos.map(v => +v.toFixed(1)),
     hero: { box: m.box, dx: m.dx, dy: m.dy, fillW: m.fillW, fillH: m.fillH }, lot: { box: lot.box, dx: lot.dx, dy: lot.dy, fillW: lot.fillW, fillH: lot.fillH, inPlay: lot.inPlay }, inside: m.inside, W: m.W, fr: B.frame.state() && { hard: B.frame.state().hard, camhard: B.frame.state().camhard } }; });
 async function swipe(p, cdp, dx) {
@@ -96,10 +97,10 @@ async function swipe(p, cdp, dx) {
   const BEF = process.env.BEFORE ? JSON.parse(fs.readFileSync(process.env.BEFORE, 'utf8')).res : null; let nf = 0;
   const wrap = (a) => { a = ((a % 360) + 540) % 360 - 180; return a; };
   for (const r of res) { if (r.err) { nf++; console.log('FAIL L' + r.slot + ' ' + r.err); continue; } const why = [];
-    if (r.isH) { const b = BEF && BEF.find(x => x.slot === r.slot || (x.name === r.name && x.isH));
+    if (r.isH && !r.hcam) { const b = BEF && BEF.find(x => x.slot === r.slot || (x.name === r.name && x.isH));
       if (b) { if (Math.abs(b.D - r.D) > 1.5 || Math.abs(wrap(b.yawDeg - r.yawDeg)) > 1) why.push('hard opening changed ' + b.yawDeg + '/' + b.D + ' -> ' + r.yawDeg + '/' + r.D);
         r.faces.forEach((f, i) => { if (Math.abs(f.D - b.faces[i].D) > 2) why.push('hard face ' + (i + 1) + ' D ' + b.faces[i].D + ' -> ' + f.D); }); } }
-    else { const front = (r.isE || r.isO) ? r.lvYaw : Math.round(r.lvYaw / 90) * 90;
+    else { const front = (r.isE || r.isO) && !r.hcam ? r.lvYaw : Math.round(r.lvYaw / 90) * 90;
       if (r.jump > 1.01) why.push('jump ' + r.jump);
       if (r.yaw0 == null || Math.abs(wrap(r.yaw0 - front)) > 4.5) why.push('start yaw ' + r.yaw0 + ' front ' + front);
       if (r.yawE == null || Math.abs(wrap(r.yawE - r.yaw0)) > 4.5) why.push('turned during the zoom-in ' + r.yaw0 + ' -> ' + r.yawE);
