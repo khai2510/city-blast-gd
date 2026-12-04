@@ -389,7 +389,7 @@
         if(a !== b2){ bar(a, K.woodD, a.spawn.x, 1.0, a.spawn.z, b2.spawn.x, GH - 1.0, b2.spawn.z, 0.22); } }
       g.decks.forEach(function(d){ for(var q = 0; q < 4; q++) kd(d, "ibox", 0xE8D9B0, d.spawn.x - 1.2 + q*0.8, 0.5, d.spawn.z, 0.7, 1.0, 0.6); });
       y = GH;
-      for(var s2 = 0; s2 < NS; s2++){ var rr = r - 0.5 - s2*(P.taper || 0.55);
+      var ur = P.ur || (r - 0.5); for(var s2 = 0; s2 < NS; s2++){ var rr = ur - s2*(P.taper || 0.55);
         var st = H.octSt({ y0:y, h:SH, r:rr, cw:0.6, fl:s2 + 1, MT:MT, wall:"wwall", dk:0.3, tp:K.white, td:K.plankD, tw:K.white }); sts.push(st);
         st.walls.forEach(function(w){ w.a1face = w.a1f[0] > 0 ? "x+" : w.a1f[0] < 0 ? "x-" : w.a1f[1] > 0 ? "z+" : "z-"; var l = L2(w), hh = SH - 0.4;
           for(var c = 0; c < 9; c++) onF(w, "ibox", c % 2 ? K.white : K.cream, 0, -hh/2 + (c + 0.5)*hh/9, l, hh/9*0.9, 0.05);
@@ -401,7 +401,7 @@
         if(s2 === 0){ var d0 = st.decks[0]; H.oct(d0, K.plank, y - 0.1, 0.16, rr + 1.6); for(var q = 0; q < 16; q++){ var an = q*Math.PI/8; kd(d0, "ibox", K.white, Math.cos(an)*(rr + 1.5), y + 0.5, Math.sin(an)*(rr + 1.5), 0.08, 1.0, 0.08); } H.oct(d0, K.white, y + 1.0, 0.08, rr + 1.55); }   // the reefing stage
         y += SH; }
       // the boat-shaped cap (roof body, member) with the windshaft, four lattice sails facing the street, the fantail at the back
-      var rc = r - 0.5 - NS*(P.taper || 0.55) + 0.4, at = mem("g7roofL", 0, y + 0.35, 0, 2*rc - 0.4, 0.7, 2*rc - 0.4, NS + 1, null, null, K.shingleD); at.tint = K.shingleD;
+      var rc = ur - NS*(P.taper || 0.55) + 0.4, at = mem("g7roofL", 0, y + 0.35, 0, 2*rc - 0.4, 0.7, 2*rc - 0.4, NS + 1, null, null, K.shingleD); at.tint = K.shingleD;
       kd(at, "ibush", K.shingleD, 0, y + 0.9, 0, 2*rc + 0.6, 2.6, 2*rc + 1.4); kd(at, "box", K.white, 0, y + 0.35, 0, 2*rc + 0.4, 0.3, 2*rc + 0.4);
       var hz = rc + 0.9, hy = y + 1.4, SL = P.sail || 10.5; kd(at, "cyl", K.iron, 0, hy, rc*0.5, 0.5, 2.0, 0.5, Math.PI/2, 0, 0); kd(at, "cyl", K.woodD, 0, hy, hz, 1.2, 0.5, 1.2, Math.PI/2, 0, 0);
       for(var q = 0; q < 4; q++){ var an = Math.PI/4 + q*Math.PI/2, ca = Math.cos(an), sa = Math.sin(an), mx = ca*SL/2, my = sa*SL/2;
