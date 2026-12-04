@@ -21,6 +21,35 @@ The old rules still apply: no two Hard levels in a row; a relief level after eac
 - The layout is strategic and architectural: straight lines, right angles, symmetry, or another clear order. Buildings are never placed at random.
 - This builds on D-blast-SIDEARCH (04/12) and D-blast-HERO-MONUMENT.
 
+
+## 2b. How to build a building: the Level 32 method (Khai 04/12)
+
+Khai 04/12: "build the buildings by learning from level 32, the one we benchmarked: the brief, the investment, the art."
+Sources: `BENCHMARK-L32.md`, `docs/levels/L32-MONUMENT.md` (§1 what was built, §5 rules for every hero).
+
+| Step | L32 method | What a level must show |
+|---|---|---|
+| 1. Brief | an iconic building, painted first as a Figma tile; the level has one lesson | one-line brief: inspiration, silhouette, lesson; tile before the build |
+| 2. Investment (structure) | 427 real members: every pier, slab and pane is a body; 6 m storeys; corner and mid piers; RC tier (1 TNT chips, 2 show the rebar, 3 break; damage stays) | the hero is 70–90 m for a tower (1.5–2× now), with real storeys; side buildings 20–30 m; no "stacked concrete boxes" |
+| 3. Art (detail) | real glass that reflects the sky; an interior seen through it (floors, core, stairs, furniture, lamps) as decor on the members; round parts cut into 16 sectors that break with their members | readable from the overview camera; it breaks into pieces you can recognise |
+| 4. Side buildings | each has a role: red drums at the corner piers, a boundary ring, a road | each side building has a role (shield, gift, hard one, easy one, protected neighbour) and is real architecture (D-blast-SIDEARCH) |
+| 5. Layout | the hero in the middle; side buildings placed for the lesson; neighbours outside the hero's widest part + 8 m | straight lines, right angles, symmetry or another clear order; everything inside the yellow pad (D-blast-PAD) |
+| 6. Feel | storey rule (two neighbouring piers drop it); tip rule (it falls towards the blasted side); free chain from red drums | at least 10 TNT (level 1: 4); a big collapse |
+| 7. Checks | load, 0 bonds cracked at rest, bots, tile-vs-game picture | + the bands in §1 and a picture in the score sheet |
+
+**Conflict to settle:** L32 says "make a level easier by making the solution easier to find, never by giving spare TNT; the expert ends with 0–1
+left". The 04/12 bands give an Easy/Normal level 20–30 % spare TNT. This file follows the newer 04/12 bands (spare TNT on Easy/Normal,
+about 10 % on Hard and Super Hard), and keeps the L32 rule for Hard and Boss levels.
+
+### Score sheet for each level (task b), 0–5 per row
+1. Mass: the hero's height and members against L32 (70–90 m, 150–430 members).
+2. Architecture: a real building type with storeys, piers, glass and detail, not boxes.
+3. Side buildings: each has a role and is real architecture.
+4. Layout: order (axis, right angles, symmetry), everything inside the pad.
+5. Collapse: it breaks into big readable pieces, with a satisfying fall.
+6. Bands: first-try win and TNT used inside §1.
+Each level gets a screenshot from the opening camera and one from mid-collapse.
+
 ## 3. Open questions for Khai
 
 1. ~~Does the 10-TNT minimum also apply to tutorial levels 1–3?~~ Level 1: no, 4 TNT stays (Khai 04/12). Level 3 (6 TNT) is still open.
