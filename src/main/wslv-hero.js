@@ -114,7 +114,7 @@
     V5_PARTS.wsOreBin = function(P){
       var n0 = blocks.length, MT = api.mat("wood"), hx = P.hx || 4.6, hz = P.hz || 3.4, LH = P.lh || 5.2, SH = P.sh || 3.4, NB = P.nb || 4, side = P.side || 1, y = 0, s;
       var base = addBlock(0, -0.25, 0, 2*hx + 4, 0.5, 2*hz + 4, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 3.6, 0.06, 2*hz + 3.6);
-      var g = H.boxSt({ y0:0, h:LH, hx:hx, hz:hz, nx:P.lnx || 2, nz:P.lnz || 2, pw:1.0, mw:0.9, fl:0, MT:MT, deck:"mdW", skin:"open", dk:0.36, tp:K.woodD, td:K.plankD, split:[2, 1] });
+      var LB = P.legs === "brick", g = H.boxSt({ y0:0, h:LH, hx:hx, hz:hz, nx:P.lnx || 2, nz:P.lnz || 2, pw:LB ? 1.3 : 1.0, mw:LB ? 1.2 : 0.9, fl:0, MT:LB ? api.mat("brick") : MT, deck:LB ? "mdB" : "mdW", skin:"open", dk:0.36, tp:LB ? K.brick : K.woodD, td:K.plankD, split:[2, 1] });
       g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.3, p.spawn.z, 2*p.half[0] + 0.4, 0.6, 2*p.half[2] + 0.4); kd(p, "ibox", K.iron, p.spawn.x, LH*0.55, p.spawn.z, 2*p.half[0] + 0.06, 0.12, 2*p.half[2] + 0.06); });
       [[0, 1], [0, -1]].forEach(function(f){ var ps = g.piers.filter(function(p){ return Math.sign(p.a1z) === f[1]; }).sort(function(m, n){ return m.a1x - n.a1x; });
         for(var q = 0; q < ps.length - 1; q++){ var A = ps[q], B = ps[q + 1]; bar(A, K.woodD, A.a1x, 0.8, A.a1z, B.a1x, LH - 0.8, B.a1z, 0.2); bar(B, K.woodD, B.a1x, 0.8, B.a1z, A.a1x, LH - 0.8, A.a1z, 0.2); } });
@@ -531,6 +531,35 @@
       kd(at, "icyl", K.iron, 0, y + 3.8, 0, 0.06, 1.6, 0.06); kd(at, "ibox", K.gold, 0.25, y + 4.2, 0, 0.6, 0.18, 0.04); kd(dk0, "icyl", K.white, cw, y + 0.8, cw, 0.08, 3.2, 0.08); kd(dk0, "ibox", 0xD8442E, cw + 0.45, y + 1.95, cw, 0.9, 0.55, 0.03);
       window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { look:{ members:blocks.length - n0, top:y + 4.5 } });
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
+    };
+    // ============================================================== BRICK SET slot 13 "Market House" (timber on brick: break the brick first)
+    // A half-timbered market house on an open brick arcade: 8 brick piers round a 12 x 11 m ground (two side by side gone and the timber
+    // hall comes down that way), arch heads on the deck, two jettied timber storeys with cream infill and windows, a steep tiled roof
+    // with dormers and a white bell cupola; market stalls under the arcade.
+    V5_PARTS.wsMarketHouse = function(P){
+      var n0 = blocks.length, hx = P.hx || 6.0, hz = P.hz || 5.6, AH = P.ah || 5.4, y = 0;
+      var base = addBlock(0, -0.25, 0, 2*hx + 5, 0.5, 2*hz + 5, "base", {anchor:true}); kd(base, "box", K.stone, 0, 0.03, 0, 2*hx + 4.6, 0.06, 2*hz + 4.6);
+      var g = H.boxSt({ y0:0, h:AH, hx:hx, hz:hz, nx:3, nz:3, pw:1.35, mw:1.25, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"open", dk:0.45, tp:K.brick, td:K.brickD, split:[2, 2] });
+      g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.3, 0.8, 2*p.half[2] + 0.3); kd(p, "box", K.cream, p.spawn.x, AH - 0.9, p.spawn.z, 2*p.half[0] + 0.2, 0.28, 2*p.half[2] + 0.2);
+        for(var q = 0; q < 6; q++) kd(p, "ibox", K.brickD, p.spawn.x, 1.1 + q*0.58, p.spawn.z, 2*p.half[0] + 0.02, 0.05, 2*p.half[2] + 0.02); });
+      [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(f){ var X = !!f[0], half = X ? hz : hx; [-1, 1].forEach(function(e){ var u = e*half/2, fx = X ? f[0]*(hx - 0.25) : u, fz = X ? u : f[1]*(hz - 0.25), d = H.near(g.decks, fx, fz), sp = half/2 - 1.0;
+        for(var q = 0; q < 7; q++){ var an = Math.PI*(q + 0.5)/7, uu = u - Math.cos(an)*sp, v = AH - 2.2 + Math.sin(an)*sp*0.5; kd(d, "ibox", q % 2 ? K.brick : K.brickL, X ? fx : uu, v, X ? uu : fz, X ? 0.5 : 0.7, 0.5, X ? 0.7 : 0.5); }
+        kd(d, "box", K.brick, fx, AH - 0.9, fz, X ? 0.5 : 2*sp + 0.6, 1.0, X ? 2*sp + 0.6 : 0.5); kd(d, "box", K.cream, fx + (X ? f[0]*0.28 : 0), AH - 1.6, fz + (X ? 0 : f[1]*0.28), X ? 0.06 : 0.45, 0.6, X ? 0.45 : 0.06); }); });
+      g.decks.forEach(function(d, j){ stall(d, d.spawn.x, d.spawn.z, j, 0, Math.sign(d.spawn.z) || 1); kd(d, "lit", K.lit, d.spawn.x, AH - 1.4, d.spawn.z, 0.4, 0.3, 0.4); });
+      kd(g.decks[0], "box", K.cream, 0, AH - 0.1, 0, 2*hx + 0.4, 0.2, 2*hz + 0.4);
+      y = AH;
+      [4.4, 4.0].forEach(function(h, s2){ var jx = hx + 0.3 + s2*0.4, jz = hz + 0.3 + s2*0.4, st = H.boxSt({ y0:y, h:h, hx:jx, hz:jz, nx:3, nz:3, pw:0.7, mw:0.6, fl:s2 + 1, MT:api.mat("wood"), deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.3, tp:K.woodD, td:K.plankD, tw:K.cream });
+        st.walls.forEach(function(w, j){ halfTimber(w, h - 0.3, (j + s2) % 3 === 0); });
+        st.piers.forEach(function(p){ kd(p, "ibox", K.woodD, p.spawn.x, y + h/2, p.spawn.z, 2*p.half[0] + 0.06, h, 2*p.half[2] + 0.06); });
+        kd(st.decks[0], "box", K.woodD, 0, y + h - 0.12, 0, 2*jx + 0.2, 0.24, 2*jz + 0.2);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0]; for(var q = -4; q <= 4; q++) kd(st.decks[0], "ibox", K.woodD, X ? f[0]*(jx + 0.05) : q*jx/4.4, y - 0.25, X ? q*jz/4.4 : f[1]*(jz + 0.05), X ? 0.3 : 0.18, 0.5, X ? 0.18 : 0.3); });   // jetty brackets
+        y += h; });
+      // the steep tiled roof (ridge along x), three dormers a side, the bell cupola with its spire
+      var jx = hx + 0.7, jz = hz + 0.7, RR = P.rr || 6.0, at = gable(0, 0, y, jx, jz, RR, 3, K.tile, K.tileD, K.cream);
+      [-1, 0, 1].forEach(function(e){ [-1, 1].forEach(function(z){ kd(at, "box", K.cream, e*jx*0.55, y + RR*0.35, z*jz*0.55, 1.4, 1.4, 1.0); kd(at, "box", K.lit, e*jx*0.55, y + RR*0.35, z*(jz*0.55 + 0.5), 0.8, 0.8, 0.04); kq(at, "box", K.tileD, e*jx*0.55, y + RR*0.35 + 0.95, z*jz*0.55, 1.7, 0.14, 1.4, 0, 0, 0); }); });
+      H.oct(at, K.white, y + RR + 0.3, 2.4, 1.1); kd(at, "cone", K.gold, 0, y + RR + 1.6, 0, 1.0, 0.8, 1.0); kd(at, "cone", K.copper, 0, y + RR + 4.2, 0, 2.6, 3.4, 2.6); kd(at, "ibush", K.gold, 0, y + RR + 6.1, 0, 0.35, 0.35, 0.35); kd(at, "icyl", K.gold, 0, y + RR + 6.8, 0, 0.06, 1.2, 0.06);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { mhouse:{ members:blocks.length - n0, top:y + RR + 7.4 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hz + 5 };
     };
   })();
   // ---- end main/wslv-hero.js
