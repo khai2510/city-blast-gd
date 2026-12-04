@@ -122,7 +122,7 @@
       kd(base, "ibox", K.ironL, 0, 0.7, 0, 1.2, 0.8, 1.8); kd(base, "ibox", K.coalD, 0, 1.15, 0, 1.1, 0.16, 1.6);
       y = LH; var sts = [];
       for(s = 0; s < NB; s++){ var st = H.boxSt({ y0:y, h:SH, hx:hx, hz:hz, nx:3, nz:2, pw:0.55, mw:0.5, fl:s + 1, MT:MT, deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.3, tp:K.woodD, td:K.plankD, tw:K.red, split:[2, 1] }); sts.push(st);
-        st.walls.forEach(function(w, j){ boards(w, K.red, K.redD); onF(w, "box", K.white, 0, SH/2 - 0.38, L2(w) + 0.1, 0.2, 0.08);
+        st.walls.forEach(function(w, j){ boards(w, P.wc || K.red, P.wcD || K.redD); onF(w, "box", K.white, 0, SH/2 - 0.38, L2(w) + 0.1, 0.2, 0.08);
           if(w.a1face === (side > 0 ? "x-" : "x+") || (s === NB - 1 && w.a1face === "z+")) win(w, 0, 0.2, Math.min(1.0, L2(w)*0.35), 0.9, (j + s) % 3 === 0, 0); });
         st.piers.forEach(function(p){ kd(p, "ibox", K.white, p.spawn.x, y + SH/2, p.spawn.z, 2*p.half[0] + 0.06, SH, 2*p.half[2] + 0.06); });
         y += SH; }
@@ -474,6 +474,33 @@
         if(k === n - 1){ kd(d, "ibox", SEA.red, -hx*0.4, h + 1.0, cz, 1.4, 2.0, 1.4); kd(d, "cone", K.white, -hx*0.4, h + 2.5, cz, 2.0, 1.0, 2.0); }
         if(P.bg0) bgSet(nS, P.bg0 + k); }
       plain(n0); return { w:2*hx + 3, d:Lz + 3 };
+    };
+    // ============================================================== WOOD SET slot 9 "Water Tower" (the Wrecking Ball is taught here)
+    // A tall timber railway water tower: 4 wide legs (two of them gone and it goes), P.ns braced trestle storeys, a deck with a rail, the
+    // big stave tank (a roof-body member carries it: heavy, high, apart: the Ball's target) with iron hoops, a conical cap, the spout.
+    V5_PARTS.wsWaterTower = function(P){
+      var n0 = blocks.length, MT = api.mat("wood"), hx = P.hx || 4.2, LH = P.lh || 4.6, SH = P.sh || 4.6, NS = P.ns || 4, y = 0, sts = [];
+      var base = addBlock(0, -0.25, 0, 2*hx + 5, 0.5, 2*hx + 5, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 4.6, 0.06, 2*hx + 4.6);
+      [-1, 1].forEach(function(e){ kd(base, "box", K.iron, e*0.72, 0.1, hx + 2.0, 0.12, 0.08, 2*hx + 4.0); }); for(var q = -5; q <= 5; q++) kd(base, "ibox", K.woodD, 0, 0.06, q*0.8, 2.0, 0.06, 0.24);   // the track under it
+      for(var s2 = 0; s2 <= NS; s2++){ var w = hx - s2*0.28, h = s2 ? SH : LH;
+        var gx = !s2 && P.gx ? P.gx : w, st = H.boxSt({ y0:y, h:h, hx:gx, hz:gx, nx:s2 || !P.gx ? 2 : 3, nz:s2 || !P.gx ? 2 : 3, pw:s2 ? 0.75 : 1.1, mw:s2 ? 0.75 : 1.0, fl:s2, MT:MT, deck:"mdW", skin:"open", dk:0.32, tp:K.woodD, td:K.plankD }); sts.push(st);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ xface(st, f, y, h, gx - 0.45, K.plank, 0.24); });
+        st.piers.forEach(function(p){ if(!s2) kd(p, "box", K.stone, p.spawn.x, 0.4, p.spawn.z, 1.7, 0.8, 1.7); kd(p, "ibox", K.iron, p.spawn.x, y + 0.6, p.spawn.z, 2*p.half[0] + 0.06, 0.12, 2*p.half[2] + 0.06); });
+        kd(st.decks[0], "box", K.plank, 0, y + h - 0.1, 0, 2*gx + 0.3, 0.12, 2*gx + 0.3);
+        y += h; }
+      // the gallery deck round the tank, its rail and a ladder up the front
+      var top = sts[NS].decks[0], wt = hx - NS*0.28; kd(top, "box", K.plankD, 0, y + 0.05, 0, 2*wt + 2.4, 0.2, 2*wt + 2.4);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], c = wt + 1.15; kd(top, "box", K.white, f[0]*c, y + 1.0, f[1]*c, X ? 0.08 : 2*c, 0.08, X ? 2*c : 0.08); for(var q = -4; q <= 4; q++) kd(top, "ibox", K.white, X ? f[0]*c : q*c/4.5, y + 0.55, X ? q*c/4.5 : f[1]*c, 0.06, 0.9, 0.06); });
+      for(var q = 0; q < 14; q++) kd(top, "ibox", K.iron, 0.6, 1.0 + q*(y - 1.0)/14, hx + 0.35, 0.8, 0.06, 0.06); [-1, 1].forEach(function(e){ kd(top, "icyl", K.iron, 0.6 + e*0.4, y/2, hx + 0.35, 0.05, y, 0.05); });
+      // the tank: a member (heavy timber body) with staves and hoops as decor, the cap and finial, the spout swung toward the track
+      var TR = P.tr || 4.4, TH = P.th || 5.0, tank = mem("g7roofL", 0, y + 0.5, 0, 2*TR*0.86, 1.0, 2*TR*0.86, NS + 1, null, null, K.wood); tank.tint = K.wood;
+      kd(tank, "cyl", K.wood, 0, y + 0.2 + TH/2, 0, 2*TR, TH, 2*TR); for(var q = 0; q < 24; q++){ var an = q*Math.PI/12; kd(tank, "ibox", q % 2 ? K.woodD : K.plank, Math.cos(an)*TR, y + 0.2 + TH/2, Math.sin(an)*TR, 0.1, TH, 2*TR*0.26, 0, -an, 0); }
+      for(var q = 0; q < 4; q++) kd(tank, "cyl", K.iron, 0, y + 0.7 + q*(TH - 1.0)/3, 0, 2*TR + 0.16, 0.14, 2*TR + 0.16);
+      kd(tank, "cone", K.shingleD, 0, y + 0.2 + TH + 1.3, 0, 2*TR + 0.9, 2.6, 2*TR + 0.9); kd(tank, "cyl", K.shingle, 0, y + 0.2 + TH + 0.1, 0, 2*TR + 1.0, 0.25, 2*TR + 1.0);
+      kd(tank, "ibush", K.gold, 0, y + TH + 3.0, 0, 0.45, 0.45, 0.45); kd(tank, "icyl", K.iron, 0, y + TH + 3.8, 0, 0.06, 1.4, 0.06);
+      kq(tank, "box", K.iron, 0, y + 0.8, TR + 1.6, 0.6, 0.6, 3.4, 0, -0.5, 0); kd(tank, "icyl", K.iron, 0, y - 0.5, TR + 3.0, 0.08, 2.4, 0.08);   // the spout and its chain
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { tank:{ members:blocks.length - n0, top:y + TH + 4.5 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
     };
   })();
   // ---- end main/wslv-hero.js
