@@ -3,10 +3,13 @@
  * and the settled distance after each of 4 real swipes (CDP touch, release = the engine's 90-degree step). jump = max / min distance.
  * CAM-ALL (F7): also the first game frame (yaw0) and the yaw when the opening ease is over (yawE). Verdict per slot (printed, and FAIL count):
  *   non-hard: jump <= 1.01, the camera never inside, the opening within 4.5 deg (sway) of the level's front: its own yaw on E / O, the
- *   nearest face (a multiple of 90 deg) on the others, no turn during the zoom-in, then (D-blast-PAD, F8) the turn ends 45 deg (+-4.5, read 2.5 s after the turn so the engine's yaw damping has caught up)
+ *   nearest face (a multiple of 90 deg) on the others, then (D-blast-PAD, F8) the turn ends 45 deg (+-4.5, read 2.5 s after the turn so the engine's yaw damping has caught up)
  *   off the face (yawT; with ?cam45=0: no turn at all); hard: with a before file (env BEFORE=<json>)
  *   the same opening yaw / D (+-1.5 m, +-1 deg) and faces (+-2 m) as before. FIX-1204 (window.__blast.fx1204.hcam, one rule for every
  *   level): the hard levels take the non-hard verdict and the front is the nearest face on E / O too.
+ *   D-blast-CAM-ONE (04/12, ws-feel): the old "no turn during the zoom-in" assert is gone (FIX-1202a "par" turns during the zoom-in on
+ *   purpose; it failed every slot on main too). Added: every level turns to 45 deg, the lot stays in the play area on the opening and the
+ *   4 faces, and one pitch for every level (the mode, +-0.5 deg). Unchanged: start yaw, jump <= 1.01 (one distance), never inside.
  *   NODE_PATH=/opt/node22/lib/node_modules BLAST_LIBS=/dev/shm/cb-rel-libs flock /dev/shm/chrome.lock node src/main/check-camhard.js <game.html> <slots csv|all> ["&camhard=0"] <out.json> [shots dir] */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -103,12 +106,20 @@ async function swipe(p, cdp, dx) {
     else { const front = (r.isE || r.isO) && !r.hcam ? r.lvYaw : Math.round(r.lvYaw / 90) * 90;
       if (r.jump > 1.01) why.push('jump ' + r.jump);
       if (r.yaw0 == null || Math.abs(wrap(r.yaw0 - front)) > 4.5) why.push('start yaw ' + r.yaw0 + ' front ' + front);
-      if (r.yawE == null || Math.abs(wrap(r.yawE - r.yaw0)) > 4.5) why.push('turned during the zoom-in ' + r.yaw0 + ' -> ' + r.yawE);
+      // D-blast-CAM-ONE (04/12): the turn MAY run during the zoom-in (FIX-1202a "par", on main since 02/12; the old "no turn during the
+      // zoom-in" assert failed on every slot since then). Every level: a turn, and it ends 45 deg (+-4.5) off the nearest face.
+      if (r.hcam || !r.isH) { if (!r.turn) why.push('no 45 turn (CAM-ONE)'); }
       if (r.turn) { if (r.yawT == null || Math.abs(Math.abs(wrap(r.yawT - Math.round(r.lvYaw / 90) * 90)) - 45) > 4.5) why.push('45 turn ends at ' + r.yawT); }   // D-blast-PAD: front -> 45 (sway incl.)
       else if (r.yawT != null && Math.abs(wrap(r.yawT - r.yaw0)) > 4.5) why.push('turned ' + r.yaw0 + ' -> ' + r.yawT);
-      if ([r.inside].concat(r.faces.map(f => f.inside)).some(Boolean)) why.push('inside'); }
+      if ([r.inside].concat(r.faces.map(f => f.inside)).some(Boolean)) why.push('inside');
+      if (!r.lot.inPlay || r.faces.some(f => !f.lotIn)) why.push('lot out of the play area ' + [r.lot.inPlay].concat(r.faces.map(f => f.lotIn)).join(',')); }
     r.verdict = why.length ? 'FAIL' : 'PASS'; r.why = why; if (why.length) nf++;
     console.log(r.verdict + ' L' + r.slot + ' ' + r.name + (why.length ? ' ' + why.join('; ') : '')); }
+  // CAM-ONE: one pitch for every level (the mode of the settled openings, +-0.5 deg)
+  { const ok = res.filter(r => !r.err && (r.hcam || !r.isH)), cnt = {}; ok.forEach(r => { const k = Math.round(r.pitchDeg * 2) / 2; cnt[k] = (cnt[k] || 0) + 1; });
+    const mode = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    ok.forEach(r => { if (Math.abs(r.pitchDeg - mode) > 0.5) { if (r.verdict === 'PASS') nf++; r.verdict = 'FAIL'; r.why.push('pitch ' + r.pitchDeg + ' vs ' + mode); console.log('FAIL L' + r.slot + ' ' + r.name + ' pitch ' + r.pitchDeg + ' vs the common ' + mode); } });
+    console.log('CAM-ONE pitch: ' + mode + ' deg on ' + ok.filter(r => Math.abs(r.pitchDeg - mode) <= 0.5).length + '/' + ok.length); }
   console.log('CAM-ALL verdict: ' + (res.length - nf) + ' PASS, ' + nf + ' FAIL');
   fs.writeFileSync(OUT, JSON.stringify({ file: FILE, q: Q, res, errs }, null, 1));
   console.log('errors: ' + errs.length + (errs.length ? ' ' + errs.slice(0, 5).join(' | ') : ''));
