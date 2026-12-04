@@ -42,13 +42,13 @@
     if(want.length < n){ const rest = stand.filter(m => !want.includes(m) && m.anchorY < y0 + 3); evenPick(rest, n - want.length, want); }
     return want.slice(0, n);
   }
-  async function play(idx, prof, att){
-    rs = 7919 * (idx + 1) + 104729 * att + (prof === 'casual' ? 1 : 2);
+  async function play(idx, prof, att, seed){
+    seed = seed || att; rs = 7919 * (idx + 1) + 104729 * seed + (prof === 'casual' ? 1 : 2); for(let q = 0; q < 3; q++) rnd();
     const L = LV()[idx], B = (L.charges && L.charges.tnt) || 5;
-    if(prof === 'medium'){ const f = await P7.fair(idx, B, att); return { win: f.win, pct: f.pct, used: f.used, B, waves: f.waves, log: f.log, res: f.res }; }
+    if(prof === 'medium'){ const f = await P7.fair(idx, B, seed); return { win: f.win, pct: f.pct, used: f.used, B, waves: f.waves, log: f.log, res: f.res }; }
     const plan = prof === 'expert' ? att : 0;
     if(prof === 'expert' && plan === 3){ const f = await P7.fair(idx, B, att); return { win: f.win, pct: f.pct, used: f.used, B, waves: f.waves, log: 'fair ' + f.log, res: f.res }; }
-    T().play(idx, att); T().run(6); __blast.lv7.syncDraw();
+    T().play(idx, seed); T().run(6); __blast.lv7.syncDraw();
     const waves = []; let stuck = 0, w = 0;
     for(let q = 0; q < 30; q++){
       const st = __blast.state(); if(st.phase !== 'plan' || st.left <= 0) break;
