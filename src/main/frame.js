@@ -207,7 +207,10 @@
       if(!own && Math.abs(baseYaw - face) > 1e-4){ baseYaw = defYaw = face; rfz0(); }   // F7: an old level / boss stands on its nearest face (as a hard level on its own yaw)
       var S = { lv:levelIdx + 1, hard:false, ch:true, all:!own, piv:!!PV, padK:padK, yaw00:y00, pts:C.pts, cpts:C.pts, lpts:G.pts, hx:C.hx, hz:C.hz, yawD:0, yawOpen:baseYaw, pitch:CF.pitch, fillH:FILL_HH, fillW:Math.max(0.5, (VW - 2*SIDE_PX)/VW),
         live:true, t:0, dur:REDUCED ? 0 : CF.dur, D:dist, sx:0, sy:0, sxSp:{v:0}, sySp:{v:0} };
-      if(CAM45){ S.turn = (own ? (baseYaw - face < 0 ? -1 : 1) : (y00 - face < 0 ? -1 : 1))*Math.PI/4 - (own ? baseYaw - face : 0); S.yaw0D = 0; S.tt = 0; if(REDUCED) S.yawD = S.turn; }   // F7 ?cam45=1: front -> 45 degrees
+      // FIX-1206 (ws-feel, Khai 04/12 "cùng chiều như các màn khác"): every level turns the same way (+45 deg; L7 / L9 / L14 turned -45
+      // because their own yaw sits a little left of the face). ?fx1206=0 = the turn follows the level's yaw side as before.
+      var TDIR = Qf.get("fx1206") === "0" ? null : 1;
+      if(CAM45){ S.turn = (TDIR || (own ? (baseYaw - face < 0 ? -1 : 1) : (y00 - face < 0 ? -1 : 1)))*Math.PI/4 - (own ? baseYaw - face : 0); S.yaw0D = 0; S.tt = 0; if(REDUCED) S.yawD = S.turn; }   // F7 ?cam45=1: front -> 45 degrees
       fitCH(S); placeCH(S);
       S.zOpen = S.D/dist; S.zFrom = REDUCED ? S.zOpen : S.zOpen*CF.wide; S.zEnd = Math.max(1, S.zFrom + 0.25); zMax = Math.max(zMax, S.zEnd);
       S.closeO = window.__blast.m14 && window.__blast.m14.flags().cam ? Math.max(0, Math.min(1, (1 - S.zOpen)/0.45)) : 0;
