@@ -41,3 +41,9 @@ Built with the existing O03 kit (g7oTwr / g7oWing / g7oBag) by parameters only: 
 - At rest: 0 members dead, 0 moved (480 steps). Bodies: tower 201, level 422 (budget 270 / 450).
 - Gates: 1 front column alone → the tower stands (0 %); 2 neighbouring front columns, one blast or two → the tower falls whole and takes the hall (53–54 %); expert: that pair, then 2 TNT on the front of each wing → **WIN 86–87 %, 6 of 10 TNT** (60 % used: a little more spare than the 70–80 % band; the tester agent's run decides).
 - Not yet: Figma tile (asked of Art via the Lead); wings at 47 % of the tower's height (target 50–60 %: nb 9–10 is over the 450 body budget).
+
+## Khai's "3 TNT and it all falls" (04/12), found and measured
+- Path (first pass layout): 2 TNT on two neighbouring columns of a **side** face → the tower falls sideways and flattens the wing on that side (0–6 % left); 1 TNT on the other wing → it falls too. Bot best 83 % (Khai's real taps went over 85 %).
+- Two causes: (1) the wings stood inside the tower's sideways fall; (2) **a g7oWing falls whole from one TNT on any of its 6 columns** (measured at 8, 6 and 5 storeys: every single column → 0 % standing). The kit has no parameter for more columns.
+- Tried: the wings in front (U court) → they hide the tower's foot (the L32 round-4 failure), rejected. The wings behind as a backdrop (x ±14, z −19) → the tower's foot is clear and only 1 of 96 three-TNT plans still reaches 85 % (back-left pair + 1 on a wing), but cause (2) remains.
+- Not fixable by surroundings alone. Options for Khai: (A) four wing blocks (two per side, 1 TNT each) → minimum about 2 + 4 + 1 = 7, wider scene; (B) a new wing builder with more columns (needs 2 neighbouring columns like the tower; Level writes a new kind, does not touch Mac's g7oWing); (C) accept a minimum of about 4.
