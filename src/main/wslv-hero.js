@@ -306,5 +306,58 @@
       if(fw){ kd(fw, "box", K.wood, 0, 1.4, r + 1.1, 2.6, 2.8, 1.4); kd(fw, "box", K.woodD, 0, 1.1, r + 1.82, 1.4, 2.0, 0.06); kq(fw, "box", K.tile, 0, 3.0, r + 1.1, 3.0, 0.14, 1.8, 0, 0.3, 0); }
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*r + 4, d:2*r + 4 };
     };
+    // ============================================================== SLOT 5 "Shot Tower": the brick shot tower (wood + brick)
+    // The tower (hero): 8 heavy brick legs (two side by side and it tips that way: the lean rule), a tapering brick shaft of P.ns storeys
+    // with arched windows and cream string courses, a corbelled cornice, an iron gallery, the copper lantern dome with its finial.
+    V5_PARTS.wsShotTower = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 3.8, LH = P.lh || 6.8, SH = P.sh || 4.2, NS = P.ns || 6, y = 0, LN = P.legs || 2;
+      var base = addBlock(0, -0.25, 0, 2*hx + 5, 0.5, 2*hx + 5, "base", {anchor:true}); kd(base, "box", K.stone, 0, 0.03, 0, 2*hx + 4.6, 0.06, 2*hx + 4.6);
+      kd(base, "cyl", K.stoneD, 0, 0.1, 0, 3.2, 0.12, 3.2); kd(base, "cyl", 0x4C8DB0, 0, 0.17, 0, 2.6, 0.06, 2.6);   // the water tank the shot falls into
+      var g = H.boxSt({ y0:0, h:LH, hx:hx, hz:hx, nx:LN, nz:LN, pw:1.6, mw:1.4, fl:0, MT:MT, deck:"mdB", skin:"open", dk:0.45, tp:K.brick, td:K.brickD });
+      g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.45, p.spawn.z, 2*p.half[0] + 0.3, 0.9, 2*p.half[2] + 0.3); kd(p, "box", K.cream, p.spawn.x, LH - 1.0, p.spawn.z, 2*p.half[0] + 0.2, 0.3, 2*p.half[2] + 0.2);
+        for(var q = 0; q < 7; q++) kd(p, "ibox", K.brickD, p.spawn.x, 1.2 + q*0.66, p.spawn.z, 2*p.half[0] + 0.02, 0.05, 2*p.half[2] + 0.02); });
+      // a round-headed arch on each face between the two legs (stepped brick voussoirs, decor on the deck), the keystone in cream
+      [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(f){ var X = !!f[0], fx = X ? f[0]*(hx - 0.3) : 0, fz = X ? 0 : f[1]*(hx - 0.3), d = g.decks[0], sp = hx - 1.6;
+        for(var q = 0; q < 9; q++){ var an = Math.PI*(q + 0.5)/9, u = -Math.cos(an)*sp, v = LH - 2.6 + Math.sin(an)*sp*0.55; kd(d, "ibox", q % 2 ? K.brick : K.brickL, X ? fx : u, v, X ? u : fz, X ? 0.5 : 0.75, 0.55, X ? 0.75 : 0.5, 0, X ? 0 : 0, X ? 0 : 0); }
+        kd(d, "box", K.brick, fx, LH - 1.0, fz, X ? 0.5 : 2*hx - 2.6, 1.2, X ? 2*hx - 2.6 : 0.5); kd(d, "box", K.cream, fx + (X ? f[0]*0.28 : 0), LH - 1.95, fz + (X ? 0 : f[1]*0.28), X ? 0.06 : 0.5, 0.75, X ? 0.5 : 0.06); });
+      kd(g.decks[0], "box", K.cream, 0, LH - 0.1, 0, 2*hx + 0.4, 0.2, 2*hx + 0.4);
+      y = LH; var w = hx - 0.3;
+      for(var s2 = 0; s2 < NS; s2++){ var ww = w - s2*(P.taper || 0.16);
+        var st = H.boxSt({ y0:y, h:SH, hx:ww, hz:ww, nx:2, nz:2, pw:0.9, mw:0.9, fl:s2 + 1, MT:MT, deck:"mdB", skin:"wall", wall:"bkw", dk:0.4, tp:K.brickD, td:K.brickD, tw:K.brick });
+        st.walls.forEach(function(wl, j){ var l = L2(wl); onF(wl, "box", K.brickL, 0, 0, l, SH - 0.1, 0.04); for(var q = 0; q < 8; q++) onF(wl, "ibox", K.brickD, 0, -SH/2 + 0.3 + q*(SH - 0.6)/7, l, 0.05, 0.06);
+          onF(wl, "box", K.cream, 0, SH/2 - 0.3, l + 0.1, 0.22, 0.09);
+          [0].forEach(function(e){ var u = 0; onF(wl, "box", K.cream, u, 0.1, 0.95, 1.9, 0.07); onF(wl, "box", (j + s2 + e) % 4 === 0 ? K.lit : K.glassD, u, 0.05, 0.7, 1.6, 0.09); onF(wl, "cyl", K.cream, u, 0.95, 0.95, 0.1, 0.95, 0.08); onF(wl, "box", K.stone, u, -0.85, 1.1, 0.12, 0.16); }); });
+        st.piers.forEach(function(p){ kd(p, "ibox", K.brickD, p.spawn.x, y + SH/2, p.spawn.z, 2*p.half[0] + 0.1, SH, 2*p.half[2] + 0.1); kd(p, "ibox", K.cream, p.spawn.x, y + 0.25, p.spawn.z, 2*p.half[0] + 0.16, 0.2, 2*p.half[2] + 0.16); });
+        y += SH; }
+      var wt = w - (NS - 1)*(P.taper || 0.16), top = H.near(st.decks, 0, 0);
+      // the corbelled cornice, the iron gallery with its rail, the octagonal lantern (glass band), the copper dome and finial
+      kd(top, "box", K.cream, 0, y + 0.15, 0, 2*wt + 0.9, 0.3, 2*wt + 0.9); for(var q = 0; q < 3; q++) kd(top, "box", q % 2 ? K.brickD : K.cream, 0, y - 0.25 - q*0.25, 0, 2*wt + 0.6 - q*0.25, 0.22, 2*wt + 0.6 - q*0.25);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], c = wt + 0.4; kd(top, "box", K.iron, f[0]*c, y + 1.1, f[1]*c, X ? 0.08 : 2*c, 0.08, X ? 2*c : 0.08);
+        for(var q = -4; q <= 4; q++) kd(top, "ibox", K.iron, X ? f[0]*c : q*c/4.5, y + 0.7, X ? q*c/4.5 : f[1]*c, 0.06, 0.8, 0.06); });
+      var at = mem("g7roofL", 0, y + 0.6, 0, 2*wt - 1.0, 1.0, 2*wt - 1.0, NS + 1, null, null, K.copper); at.tint = K.copper; var lr = wt - 0.7;
+      H.oct(at, K.cream, y + 0.3, 0.5, lr + 0.2); H.oct(at, 0x8FB7D6, y + 0.8, 2.4, lr); for(var q = 0; q < 8; q++){ var an = q*Math.PI/4; kd(at, "ibox", K.cream, Math.cos(an)*lr, y + 2.0, Math.sin(an)*lr, 0.22, 2.4, 0.22); }
+      H.oct(at, K.cream, y + 3.2, 0.4, lr + 0.3); kd(at, "ibush", K.copper, 0, y + 3.6, 0, 2*lr + 0.4, 2*lr*0.75, 2*lr + 0.4); kd(at, "ibush", K.copperD, 0, y + 3.65, 0, 2*lr + 0.45, 0.25, 2*lr + 0.45);
+      kd(at, "icyl", K.gold, 0, y + 3.6 + lr*0.8 + 0.5, 0, 0.3, 1.0, 0.3); kd(at, "ibush", K.gold, 0, y + 3.6 + lr*0.8 + 1.2, 0, 0.5, 0.5, 0.5); kd(at, "icyl", K.gold, 0, y + 3.6 + lr*0.8 + 2.0, 0, 0.07, 1.4, 0.07);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { shot:{ members:blocks.length - n0, top:y + 3.6 + lr*0.8 + 2.7 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
+    };
+    // The lead works (side pair): a brick block on 4 wide piers per storey (two of them gone and it goes), P.ns storeys of brick walls
+    // with window bands and cream courses, a slate gable roof (ridge along z), a square brick chimney on the outer side.
+    V5_PARTS.wsBrickWorks = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 4.4, hz = P.hz || 3.8, SH = P.sh || 3.9, NS = P.ns || 4, side = P.side || 1, y = 0, sts = [];
+      var base = addBlock(0, -0.25, 0, 2*hx + 4, 0.5, 2*hz + 4, "base", {anchor:true}); kd(base, "box", K.stone, 0, 0.03, 0, 2*hx + 3.6, 0.06, 2*hz + 3.6);
+      for(var s2 = 0; s2 < NS; s2++){ var st = H.boxSt({ y0:y, h:SH, hx:hx, hz:hz, nx:2, nz:2, pw:1.2, mw:1.2, fl:s2, MT:MT, deck:"mdB", skin:"wall", wall:"bkw", dk:0.38, tp:K.brickD, td:K.brickD, tw:K.brick }); sts.push(st);
+        st.walls.forEach(function(wl, j){ var l = L2(wl); onF(wl, "box", s2 % 2 ? K.brick : K.brickL, 0, 0, l, SH - 0.1, 0.04); onF(wl, "box", K.cream, 0, SH/2 - 0.3, l + 0.1, 0.2, 0.09);
+          if(s2 === 0 && wl.a1face === "z+"){ onF(wl, "box", K.green, 0, -SH/2 + 1.3, 2.2, 2.5, 0.1); onF(wl, "box", K.cream, 0, -SH/2 + 2.7, 2.6, 0.3, 0.12); return; }
+          var n = Math.max(1, Math.round(l/2.0)); for(var q = 0; q < n; q++){ var u = -l/2 + (q + 0.5)*l/n; onF(wl, "box", K.cream, u, 0.1, 1.15, 1.75, 0.07); onF(wl, "box", (q + j + s2) % 3 === 0 ? K.lit : K.glassD, u, 0.1, 0.9, 1.5, 0.09); onF(wl, "ibox", K.white, u, 0.1, 0.06, 1.5, 0.11); onF(wl, "ibox", K.white, u, 0.3, 0.9, 0.06, 0.11); } });
+        st.piers.forEach(function(p){ kd(p, "ibox", K.brickD, p.spawn.x, y + SH/2, p.spawn.z, 2*p.half[0] + 0.1, SH, 2*p.half[2] + 0.1); if(!s2) kd(p, "box", K.stone, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.3, 0.8, 2*p.half[2] + 0.3); });
+        y += SH; }
+      // the slate roof: ridge along z (gable ends face the street), as gable() but turned: build with x/z swapped by hand
+      var RR = P.rr || 3.2, at = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hz, NS, null, null, K.slate); at.tint = K.slate; var yt = y + 0.6, sl = Math.atan2(RR, hx);
+      [-1, 1].forEach(function(e){ kq(at, "box", e > 0 ? K.slate : K.slateD, e*hx/2, yt + RR/2, 0, Math.hypot(hx, RR) + 0.45, 0.24, 2*hz + 0.7, 0, 0, -e*sl); });
+      kd(at, "box", K.slateD, 0, yt + RR + 0.04, 0, 0.4, 0.3, 2*hz + 0.8); [-1, 1].forEach(function(e){ kd(at, "prism", K.brick, 0, yt + RR/2, e*(hz - 0.06), 0.14, RR, 2*hx, 0, Math.PI/2, 0); kd(at, "box", K.cream, 0, yt + RR*0.4, e*(hz + 0.05), 1.0, 1.0, 0.08); kd(at, "box", K.lit, 0, yt + RR*0.4, e*(hz + 0.09), 0.7, 0.7, 0.04); });
+      var cs = H.near(sts[NS - 1].walls, side*hx, 0); kd(cs, "box", K.brickD, side*(hx + 0.7), y/2 + 2.0, -hz*0.4, 1.4, y + 4.0, 1.4); kd(cs, "box", K.cream, side*(hx + 0.7), y + 4.0, -hz*0.4, 1.7, 0.3, 1.7);
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 4, d:2*hz + 4 };
+    };
   })();
   // ---- end main/wslv-hero.js
