@@ -389,20 +389,27 @@
         if(a !== b2){ bar(a, K.woodD, a.spawn.x, 1.0, a.spawn.z, b2.spawn.x, GH - 1.0, b2.spawn.z, 0.22); } }
       g.decks.forEach(function(d){ for(var q = 0; q < 4; q++) kd(d, "ibox", 0xE8D9B0, d.spawn.x - 1.2 + q*0.8, 0.5, d.spawn.z, 0.7, 1.0, 0.6); });
       y = GH;
-      var ur = P.ur || (r - 0.5); for(var s2 = 0; s2 < NS; s2++){ var rr = ur - s2*(P.taper || 0.55);
-        var st = H.octSt({ y0:y, h:SH, r:rr, cw:0.6, fl:s2 + 1, MT:MT, wall:"wwall", dk:0.3, tp:K.white, td:K.plankD, tw:K.white }); sts.push(st);
+      var ur = P.ur || (r - 0.5); for(var s2 = 0; s2 < NS; s2++){ var rr = ur - s2*(P.taper || 0.55), cW = P.light && s2 % 2 ? K.red : K.white, cC = P.light && s2 % 2 ? K.redD : K.cream;
+        var st = H.octSt({ y0:y, h:SH, r:rr, cw:0.6, fl:s2 + 1, MT:MT, wall:"wwall", dk:0.3, tp:cW, td:K.plankD, tw:cW }); sts.push(st);
         st.walls.forEach(function(w){ w.a1face = w.a1f[0] > 0 ? "x+" : w.a1f[0] < 0 ? "x-" : w.a1f[1] > 0 ? "z+" : "z-"; var l = L2(w), hh = SH - 0.4;
-          for(var c = 0; c < 9; c++) onF(w, "ibox", c % 2 ? K.white : K.cream, 0, -hh/2 + (c + 0.5)*hh/9, l, hh/9*0.9, 0.05);
+          for(var c = 0; c < 9; c++) onF(w, "ibox", c % 2 ? cW : cC, 0, -hh/2 + (c + 0.5)*hh/9, l, hh/9*0.9, 0.05);
           if(s2 % 2 === 0 || w.a1face === "z+") win(w, 0, 0.1, 0.8, 1.1, (s2 + (w.a1face === "z+" ? 1 : 0)) % 2 === 1, 0); });
         // the diagonal faces: weatherboards riding on the corner posts
         for(var q = 0; q < 4; q++){ var an = Math.PI/4 + q*Math.PI/2, fx = Math.cos(an)*(rr - 0.15), fz = Math.sin(an)*(rr - 0.15), host = H.near(st.posts, fx, fz), wd = 2*rr*0.4142 + 0.1;
-          kd(host, "box", K.white, fx, y + SH/2 - 0.15, fz, 0.16, SH - 0.3, wd, 0, -an, 0); for(var c = 0; c < 5; c++) kd(host, "ibox", K.cream, fx*1.01, y + 0.4 + c*(SH - 0.8)/4, fz*1.01, 0.17, 0.06, wd, 0, -an, 0); }
+          kd(host, "box", cW, fx, y + SH/2 - 0.15, fz, 0.16, SH - 0.3, wd, 0, -an, 0); for(var c = 0; c < 5; c++) kd(host, "ibox", cC, fx*1.01, y + 0.4 + c*(SH - 0.8)/4, fz*1.01, 0.17, 0.06, wd, 0, -an, 0); }
         H.oct(st.decks[0], K.woodD, y + SH - 0.15, 0.2, rr + 0.12);
-        if(s2 === 0){ var d0 = st.decks[0]; H.oct(d0, K.plank, y - 0.1, 0.16, rr + 1.6); for(var q = 0; q < 16; q++){ var an = q*Math.PI/8; kd(d0, "ibox", K.white, Math.cos(an)*(rr + 1.5), y + 0.5, Math.sin(an)*(rr + 1.5), 0.08, 1.0, 0.08); } H.oct(d0, K.white, y + 1.0, 0.08, rr + 1.55); }   // the reefing stage
+        if(s2 === 0 && !P.light){ var d0 = st.decks[0]; H.oct(d0, K.plank, y - 0.1, 0.16, rr + 1.6); for(var q = 0; q < 16; q++){ var an = q*Math.PI/8; kd(d0, "ibox", K.white, Math.cos(an)*(rr + 1.5), y + 0.5, Math.sin(an)*(rr + 1.5), 0.08, 1.0, 0.08); } H.oct(d0, K.white, y + 1.0, 0.08, rr + 1.55); }   // the reefing stage
         y += SH; }
       // the boat-shaped cap (roof body, member) with the windshaft, four lattice sails facing the street, the fantail at the back
       var rc = ur - NS*(P.taper || 0.55) + 0.4, at = mem("g7roofL", 0, y + 0.35, 0, 2*rc - 0.4, 0.7, 2*rc - 0.4, NS + 1, null, null, K.shingleD); at.tint = K.shingleD;
-      kd(at, "ibush", K.shingleD, 0, y + 0.9, 0, 2*rc + 0.6, 2.6, 2*rc + 1.4); kd(at, "box", K.white, 0, y + 0.35, 0, 2*rc + 0.4, 0.3, 2*rc + 0.4);
+      if(!P.light) kd(at, "ibush", K.shingleD, 0, y + 0.9, 0, 2*rc + 0.6, 2.6, 2*rc + 1.4); kd(at, "box", K.white, 0, y + 0.35, 0, 2*rc + 0.4, 0.3, 2*rc + 0.4);
+      if(P.light){   // the lighthouse lantern: an iron gallery with rails, the glazed lantern room, the red dome and the vent ball
+        H.oct(at, K.ink, y + 0.75, 0.16, rc + 1.3); for(var q = 0; q < 16; q++){ var an = q*Math.PI/8; kd(at, "ibox", K.ink, Math.cos(an)*(rc + 1.2), y + 1.35, Math.sin(an)*(rc + 1.2), 0.08, 1.1, 0.08); } H.oct(at, K.ink, y + 1.9, 0.08, rc + 1.25);
+        kd(at, "cyl", K.ink, 0, y + 1.0, 0, 2*rc - 0.6, 0.5, 2*rc - 0.6); kd(at, "icyl", 0xCFEFF7, 0, y + 2.6, 0, 2*rc - 1.4, 2.6, 2*rc - 1.4); kd(at, "ibox", 0xFFE48A, 0, y + 2.6, 0, 1.2, 1.4, 1.2);
+        for(var q = 0; q < 8; q++){ var an = q*Math.PI/4; kd(at, "ibox", K.ink, Math.cos(an)*(rc - 0.7), y + 2.6, Math.sin(an)*(rc - 0.7), 0.12, 2.6, 0.12); }
+        kd(at, "cone", K.red, 0, y + 4.6, 0, 2*rc - 0.6, 1.6, 2*rc - 0.6); kd(at, "icyl", K.ink, 0, y + 5.6, 0, 0.5, 0.5, 0.5); kd(at, "cone", K.ink, 0, y + 6.1, 0, 0.6, 0.6, 0.6);
+        window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { light:{ members:blocks.length - n0, top:y + 6.4 } });
+        plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*r + 5, d:2*r + 5 }; }
       var hz = rc + 0.9, hy = y + 1.4, SL = P.sail || 10.5; kd(at, "cyl", K.iron, 0, hy, rc*0.5, 0.5, 2.0, 0.5, Math.PI/2, 0, 0); kd(at, "cyl", K.woodD, 0, hy, hz, 1.2, 0.5, 1.2, Math.PI/2, 0, 0);
       for(var q = 0; q < 4; q++){ var an = Math.PI/4 + q*Math.PI/2, ca = Math.cos(an), sa = Math.sin(an), mx = ca*SL/2, my = sa*SL/2;
         kq(at, "box", K.woodD, mx, hy + my, hz + 0.1, SL, 0.3, 0.25, 0, 0, an);   // the stock
