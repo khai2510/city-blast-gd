@@ -11,9 +11,10 @@
     var FX = window.__blast.wslv = { on:!OFF, changed:[], err:null };
     if(OFF) return;
     try{
-      var TUNE = {"Pit Head":{"parts":{"A":{"hx":3.8,"hz":3.6,"lh":7.6}}},"Market Hall":{"tnt":10,"parts":{"A":{"n":5,"hz":7.2,"ph":6.2}}},"Hop Kiln":{"parts":{"A":{"hx":4.2,"kh":7.2}}},"Shot Tower":{"tnt":13},"Gas Works":{"tnt":11},"Airfield Tower":{"tnt":10,"parts":{"A":{"x":0,"z":-6,"hx":5.0,"gh":6.0,"sh":4.0,"ns":11,"cab":3.4},"B":{"x":-13,"z":-6,"hx":5.0,"hz":3.6,"nb":8},"C":{"x":13,"z":-6,"hx":5.0,"hz":3.6,"nb":8},"S":{"x":0,"z":9.5,"hx":7.0,"hz":3.0,"h":4.0}}},"Boiler Stack":{"tnt":12},"Monorail Station":{"tnt":10,"parts":{"A":{"hx":6.0,"hz":3.2}}}};
+      var TUNE = {"Pit Head":{"tnt":10,"parts":{"A":{"x":0,"z":-4.6,"hx":3.8,"hz":3.6,"lh":10.0,"ph":3.0},"B":{"x":-11,"z":-4.6,"nb":3},"C":{"x":11,"z":-4.6,"nb":3},"S":{"x":0,"z":6.5}},"add":[{"id":"D","kind":"g7oCabin","x":-11,"z":-12.5,"nb":3,"side":-1,"bg":41},{"id":"E","kind":"g7oCabin","x":11,"z":-12.5,"nb":3,"side":1,"bg":42}]},"Market Hall":{"tnt":14,"parts":{"A":{"n":5,"ph":7.0,"ch":3.4,"rh":2.4,"hz":6.0},"B":{"x":0,"z":-15,"n":9,"len":26.0}}},"Hop Kiln":{"tnt":10,"parts":{"A":{"x":0,"z":-4.7,"hx":4.2,"kh":9.5,"ah":7.0},"S":{"x":0,"z":6.5},"B":{"x":-10.5,"z":-4.7},"C":{"x":10.5,"z":-4.7}}},"Shot Tower":{"tnt":13},"Gas Works":{"tnt":11},"Airfield Tower":{"tnt":10,"parts":{"A":{"x":0,"z":-6,"hx":5.0,"gh":6.0,"sh":4.0,"ns":11,"cab":3.4},"B":{"x":-13,"z":-6,"hx":5.0,"hz":3.6,"nb":8},"C":{"x":13,"z":-6,"hx":5.0,"hz":3.6,"nb":8},"S":{"x":0,"z":9.5,"hx":7.0,"hz":3.0,"h":4.0}}},"Boiler Stack":{"tnt":12},"Monorail Station":{"tnt":10,"parts":{"A":{"hx":6.0,"hz":3.2}}}};
       LEVELS.forEach(function(D){ var t = D && TUNE[D.name]; if(!t || D.wslv) return; D.wslv = 1;
         if(t.tnt && D.charges){ FX.changed.push({ lv:D.name, tnt:[D.charges.tnt, t.tnt] }); D.charges.tnt = t.tnt; }
+        if(t.add && D.parts) t.add.forEach(function(a){ D.parts.push(JSON.parse(JSON.stringify(a))); FX.changed.push({ lv:D.name, added:a.id }); });
         if(t.parts && D.parts) D.parts.forEach(function(p){ var q = t.parts[p.id]; if(!q) return; var was = {}; for(var k in q){ was[k] = p[k]; p[k] = q[k]; } FX.changed.push({ lv:D.name, part:p.id, from:was, to:q }); });
       });
     }catch(e){ FX.err = String(e && e.stack || e).slice(0, 300); }
