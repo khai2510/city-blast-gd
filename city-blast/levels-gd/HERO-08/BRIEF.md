@@ -47,3 +47,9 @@ Built with the existing O03 kit (g7oTwr / g7oWing / g7oBag) by parameters only: 
 - Two causes: (1) the wings stood inside the tower's sideways fall; (2) **a g7oWing falls whole from one TNT on any of its 6 columns** (measured at 8, 6 and 5 storeys: every single column → 0 % standing). The kit has no parameter for more columns.
 - Tried: the wings in front (U court) → they hide the tower's foot (the L32 round-4 failure), rejected. The wings behind as a backdrop (x ±14, z −19) → the tower's foot is clear and only 1 of 96 three-TNT plans still reaches 85 % (back-left pair + 1 on a wing), but cause (2) remains.
 - Not fixable by surroundings alone. Options for Khai: (A) four wing blocks (two per side, 1 TNT each) → minimum about 2 + 4 + 1 = 7, wider scene; (B) a new wing builder with more columns (needs 2 neighbouring columns like the tower; Level writes a new kind, does not touch Mac's g7oWing); (C) accept a minimum of about 4.
+
+## Tile (Art, 04/12): Figma PkzknMbXZskkHHQ8Eb6GlJ node 2-2, image ws-art 52bb864 docs/hero/HERO08-tile-p1.jpg
+Differences from the game build, to follow in the next pass (the build keeps the BRIEF's numbers, the tile gives proportions, layout and colour):
+- Tower: a thicker shaft (5–6 storeys) on a stepped podium of 8 square columns; a large flared cab with two galleries; about 2.2× the wings.
+- Wings: 4 storeys on an open ground storey of columns (pilotis), a grey column frame with brick infill: more columns than g7oWing → fits option B (a new wing kind where one column is not enough).
+- Layout: the wings flank the tower at mid-depth (front corners of the pad), the baggage hall on the axis in front, two carts beside it; one square yellow pad.
