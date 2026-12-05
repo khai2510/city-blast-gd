@@ -29,6 +29,10 @@ const NOHOME = process.env.FX3E_HOME !== 'on';   // Art WS 04/12: the Home scene
 const META = JSON.parse(fs.readFileSync(path.join(AD, 'assets.json'), 'utf8'));
 const URI = {}; Object.keys(META).forEach(n => { URI[n] = 'data:image/webp;base64,' + fs.readFileSync(path.join(AD, n + '.webp')).toString('base64'); });
 const has = (v, n) => typeof v === 'string' && v.includes(URI[n]);
+// QA r4: Home PLAY / coin pills are drawn as 3 cut pieces of the same art (main/ui1204-patch.js), no border-image
+const PIECE = (n, k) => 'data:image/webp;base64,' + fs.readFileSync(path.join(AD, n + '-' + k + '.webp')).toString('base64');
+const has3 = (v, n) => typeof v === 'string' && ['l', 'm', 'r'].every(k => v.includes(PIECE(n, k)));
+const slot3 = (id, what, c, n) => item(id, what + ' = ' + n + ' (' + (META[n] || {}).id + ', 3 pieces)', !!c && (has(c.bi, n) || has3(c.bg, n)), c ? String(c.bg).slice(0, 120) : 'none');
 const anyNew = (v) => typeof v === 'string' && Object.keys(URI).some(n => v.includes(URI[n]));
 const K = 'blastRush.save.v2', R = [], errs = [];
 const SIG = (() => { const m = HTML.match(/SLOTS = (\[[-0-9,]+\])/); return m ? 's:' + m[1].slice(1, -1) : null; })();
@@ -93,9 +97,9 @@ const rects = (p) => p.evaluate((L) => { if(!document.getElementById('fxNoAnim')
     const fx = await p.evaluate(() => window.__blast.fx1203e);
     item('A0', 'fx1203e on by default (on ' + fx.on + ', gem skin ' + fx.gem + ', ' + fx.layers + ' Home layers, err ' + fx.err + ')', fx.on && fx.gem && fx.layers === (NOHOME ? 0 : 10) && !fx.err);
     await magenta(p, 'home'); onRects = await rects(p);
-    slot('A1a', 'Home Play', (await cs(p, '#play')).bi, 'btn-green');
+    slot3('A1a', 'Home Play', await cs(p, '#play'), 'btn-green');
     const g = (await cs(p, '#gearBtn')).bg; item('A1b', 'Home gear = I07 glyph on U06 disc', has(g, 'ic-gear') && has(g, 'btn-round'));
-    slot('A1c', 'Home coin pill', (await cs(p, '#hCoins')).bi, 'pill-coin');
+    slot3('A1c', 'Home coin pill', await cs(p, '#hCoins'), 'pill-coin');
     slot('A1d', 'Home coin', (await cs(p, '#hCoins .coin')).bg, 'ic-coin');
     slot('A1e', 'Home avatar', (await cs(p, '#ulTop .ulAv')).bg, 'hm-avatar');
     slot('A1f', 'tab bar', (await cs(p, '#ulTabs')).bi, 'tabbar');

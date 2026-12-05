@@ -47,10 +47,6 @@ html.fx3e.gem body #bPick .bpt[data-k="sky"] img.preArt,html.fx3e.gem body #bPic
 /* r1-10 small text strokes on PLAY (Upgrades) subtitle and TRY AGAIN */
 html.fx3e.gem body #shopPlay::before{-webkit-text-stroke:1.5px rgb(20,70,15)!important;text-shadow:0 2px 0 rgb(20,70,15)!important}
 html.fx3e.gem body #result .card .big,html.fx3e.gem body #shop #shopPlay.big{-webkit-text-stroke:2.5px var(--ol2)!important}
-/* r1-8 / r1-9 hair-line seam where the cap meets the stretched middle (Chrome / Safari draw the 3 slices separately and antialias both
-   edges): the same art, stretched, sits behind as background, so the 1 px gap shows green / cream instead of the scene */
-html.fx3e.gem body #ulPlate #play#play{background:var(--gm-green) center/calc(100% - 4px) calc(100% - 8px) no-repeat!important;background-origin:border-box!important;background-clip:border-box!important}
-html.fx3e.gem body #ulTop #hCoins#hCoins,html.fx3e.gem body #cmCoins#cmCoins{background:var(--fx3e-pill-coin) center/calc(100% - 4px) calc(100% - 6px) no-repeat!important;background-origin:border-box!important}
 /* r1-2 Pause: the old blue header band is a background image on the title; only the ribbon stays */
 html.fx3e.gem body #pauseM .bcard .bhead.bhead{background-image:none!important;background-color:transparent!important}
 /* round 2 (QA r2) */
@@ -67,3 +63,20 @@ html.fx3e.gem body #inCard .inT{-webkit-text-stroke:3px rgb(14,36,102)!important
 html.fx3e.gem body #bbBuy:disabled,html.fx3e.gem body #bbBuy.off{filter:grayscale(1) brightness(1.08)!important;opacity:.85}
 /* r3-19 SE: the Settings card with the reset question open stays above the tab bar */
 @media (max-height:700px){html.fx3e.gem body #settings .card{margin-bottom:28px!important}html.fx3e.gem body #settings #resetAsk{margin-top:4px!important}}
+/* round 4 (QA r4) */
+/* r4 #8 #9 #27 seams: no border-image on these; the art is 3 background layers (left cap, right cap, middle column stretched) and the
+   middle runs 4 px under each cap, so there is no gap to antialias. Layout px: --gh = the element's own height. */
+html.fx3e.gem body #ulPlate #play#play,html.fx3e.gem body #inCard #inBtn#inBtn{border-image:none!important;border-color:transparent!important;
+  background:url(__P1:btn-green-l__) left center/auto 100% no-repeat,url(__P1:btn-green-r__) right center/auto 100% no-repeat,url(__P1:btn-green-m__) center/calc(100% - var(--gh,60px) + 8px) 100% no-repeat!important;background-origin:border-box!important;background-clip:border-box!important}
+html.fx3e.gem body #ulTop #hCoins#hCoins,html.fx3e.gem body #cmCoins#cmCoins{border-image:none!important;border-color:transparent!important;
+  background:url(__P1:pill-coin-l__) left center/auto 100% no-repeat,url(__P1:pill-coin-r__) right center/auto 100% no-repeat,url(__P1:pill-coin-m__) center/calc(100% - var(--gh,48px) + 8px) 100% no-repeat!important;background-origin:border-box!important;background-clip:border-box!important}
+/* r4-29 buy sheet / NEW! card: the P1 booster art (same as picker and HUD), not the old flat icons */
+html.fx3e.gem body #bbIcon,html.fx3e.gem body #bnIcon{background:center/96px 96px no-repeat}
+html.fx3e.gem body #bBuy[data-k] #bbIcon>*,html.fx3e.gem body #bNew[data-k] #bnIcon>*{visibility:hidden}
+html.fx3e.gem body #bBuy[data-k="wreck"] #bbIcon,html.fx3e.gem body #bNew[data-k="wreck"] #bnIcon{background-image:var(--gm-ball)}
+html.fx3e.gem body #bBuy[data-k="net"] #bbIcon,html.fx3e.gem body #bNew[data-k="net"] #bnIcon{background-image:var(--gm-net)}
+html.fx3e.gem body #bBuy[data-k="sky"] #bbIcon,html.fx3e.gem body #bNew[data-k="sky"] #bnIcon{background-image:var(--gm-sky)}
+/* r4-30 the HUD wrecking-ball chip uses the same ball as picker / buy sheet */
+html.fx3e.gem body #bottom .bst.bst[data-k="wreck"]::before{background-image:var(--gm-ball)!important}
+/* r4-24 "GET MORE" the same title size as the other popups */
+html.fx3e.gem body #bBuy .bhead{font-size:30px!important}

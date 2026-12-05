@@ -29,5 +29,14 @@ for y in range(rb.height):
         if sat > 0.25 and (h * 360 < 55 or h * 360 > 330):
             nr, ng, nb = colorsys.hsv_to_rgb(272 / 360, min(sat * 0.85, 1), v); px[x, y] = (round(nr * 255), round(ng * 255), round(nb * 255), al)
 rb.save(os.path.join(D, 'ribbon-hard.webp'), quality=90)   # used by main/ui1204-patch.js, not listed in assets.json
+# seams (QA r1-r4 #8 #9 #27): the 3-slice border-image leaves a 1 px antialias gap; cut caps + a middle column so CSS can lay them as
+# 3 background layers that overlap by a few px (used by main/ui1204-patch.js, not listed in assets.json)
+for n in ['btn-green', 'pill-coin']:
+    im = Image.open(os.path.join(D, n + '.webp')).convert('RGBA'); c = round(im.height / 2)
+    im.crop((0, 0, c, im.height)).save(os.path.join(D, n + '-l.webp'), quality=92)
+    im.crop((im.width - c, 0, im.width, im.height)).save(os.path.join(D, n + '-r.webp'), quality=92)
+    # middle: a 64 px blend from the column next to the left cap to the column next to the right cap, so both joins match in tone
+    A = np.array(im).astype(float); L, R = A[:, c:c + 1], A[:, im.width - c - 1:im.width - c]; t = np.linspace(0, 1, 64)[None, :, None]
+    Image.fromarray(np.clip(L * (1 - t) + R * t, 0, 255).round().astype(np.uint8), 'RGBA').save(os.path.join(D, n + '-m.webp'), quality=92)
 json.dump(meta, open(os.path.join(D, 'assets.json'), 'w'), indent=1, sort_keys=True)
 print('ok fix_p1: panel sparkle, tog-off grey ->', D)
