@@ -11,11 +11,11 @@ html.fx3e.gem body #ulTabs .ulTab span:not(.u2ic){-webkit-text-stroke:3px rgb(14
 html.fx3e.gem body #play::before{-webkit-text-stroke:1.5px rgb(20,70,15)!important;text-shadow:0 2px 0 rgb(20,70,15)!important}
 /* #20 / #14 popup titles: the old header band is gone, the title sits in the ribbon's band, centred */
 html.fx3e.gem body .bhead{background:none!important}
-html.fx3e.gem body #bPick .bhead{padding:2px 40px 20px!important;margin-left:16px!important;margin-right:24px!important;text-align:center!important}
+html.fx3e.gem body #bBuy .bhead,html.fx3e.gem body #bPick .bhead{padding:2px 40px 20px!important;margin-left:16px!important;margin-right:24px!important;text-align:center!important}
 html.fx3e.gem body #pauseM .bhead{padding-bottom:26px!important;margin-top:-14px!important;height:82px!important}
 html.fx3e.gem body #pauseM .bcard{padding-top:4px!important}
 /* #15 the picker close button on the card's corner, off the ribbon */
-html.fx3e.gem body #bpClose{top:-16px!important;right:-16px!important}
+html.fx3e.gem body #bpClose,html.fx3e.gem body #bbClose{top:-16px!important;right:-16px!important}
 /* #10 the Settings ribbon gets air under the frame */
 html.fx3e.gem body #settings .chead{margin-top:10px!important;margin-left:-8px!important;margin-right:-8px!important;margin-bottom:6px!important;padding-top:2px!important;padding-bottom:17px!important}
 /* #6 / #13 round-button glyphs centred and a size that leaves the disc's ring visible */
@@ -39,10 +39,10 @@ html.fx3e.gem body #resetYes{color:rgb(196,30,36)!important;-webkit-text-stroke:
 /* r1-3 SE: the Settings card fits between the top bar and the tab bar */
 @media (max-height:700px){html.fx3e.gem body #settings .chead{margin-top:0!important;margin-bottom:6px!important}html.fx3e.gem body #settings .pillbtn.tog{margin-top:6px!important}html.fx3e.gem body #settings #setReset{margin-bottom:4px!important}html.fx3e.gem body #settings #setClose{margin-top:8px!important}}
 /* r1-15 Hard picker: the ribbon goes purple like the PLAY under it */
-html.fx3e.gem body #bPick.hard .bhead{border-image-source:url(__RIBBON_HARD__)!important;text-shadow:0 .08em 0 rgb(74,20,128),0 .14em .14em rgba(0,0,0,.25)!important}
+html.fx3e.gem body #bPick.hard .bhead{border-image-source:url(__RIBBON_HARD__)!important;text-shadow:0 2px 0 rgba(74,20,128,.55),0 3px 4px rgba(0,0,0,.2)!important}
 /* r1-6 / r1-7 wrecking ball as big as the others; the sky bomb a bit smaller so its trail stays inside the ring */
 html.fx3e.gem body .bst[data-k="wreck"] .bi{width:46px!important;height:46px!important}
-html.fx3e.gem body .bst[data-k="sky"] svg.bi{background-size:84% auto!important}
+html.fx3e.gem body .bst[data-k="sky"] svg.bi{background-size:74% auto!important;background-position:42% 58%!important}
 html.fx3e.gem body #bPick .bpt[data-k="sky"] img.preArt,html.fx3e.gem body #bPick .bpt:nth-child(3) img.preArt{width:44px!important;height:44px!important;left:16px!important;top:18px!important}
 /* r1-10 small text strokes on PLAY (Upgrades) subtitle and TRY AGAIN */
 html.fx3e.gem body #shopPlay::before{-webkit-text-stroke:1.5px rgb(20,70,15)!important;text-shadow:0 2px 0 rgb(20,70,15)!important}
@@ -60,3 +60,10 @@ html.fx3e.gem body #bottom .bst.bst[data-k="wreck"]::before{width:48px!important
 html.fx3e.gem body #shopCoins,html.fx3e.gem body #shopCoins *{font-family:ULClean,Nunito,system-ui,sans-serif!important;font-weight:700!important}
 /* r2-18 SE: the Pause card stays above the BLAST button (rows and title a bit tighter on short screens) */
 @media (max-height:700px){html.fx3e.gem body #pauseM .bhead{height:72px!important;padding-bottom:22px!important}html.pol.fx3e.gem body #pauseM .polRows{gap:4px!important}html.pol.fx3e.gem body #pauseM .polRows .pmRow{height:44px!important;min-height:44px!important}html.fx3e.gem body #pauseM .big.sec{height:52px!important}}
+/* round 3 (QA r3) */
+/* r3-26 "NEW: X" intro title: one clean outline, no ghost copy under the letters */
+html.fx3e.gem body #inCard .inT{-webkit-text-stroke:3px rgb(14,36,102)!important;paint-order:stroke fill;text-shadow:0 3px 0 rgb(14,36,102),0 5px 6px rgba(0,0,0,.25)!important}
+/* r3-28 buy button when coins are short: a neutral grey pill, clearly off */
+html.fx3e.gem body #bbBuy:disabled,html.fx3e.gem body #bbBuy.off{filter:grayscale(1) brightness(1.08)!important;opacity:.85}
+/* r3-19 SE: the Settings card with the reset question open stays above the tab bar */
+@media (max-height:700px){html.fx3e.gem body #settings .card{margin-bottom:28px!important}html.fx3e.gem body #settings #resetAsk{margin-top:4px!important}}
