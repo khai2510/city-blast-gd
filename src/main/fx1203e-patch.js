@@ -63,8 +63,9 @@ const css = [HOME ? vars : vars.replace('--ul-hp:var(--fx3e-hm-ground)!important
     s.split(',').map(x => G + x).join(',') + '{background:var(--fx3e-' + n + ') 50% 47%/56% no-repeat,var(--gm-round) center/100% 100% no-repeat!important;border-color:transparent!important;box-shadow:none!important}' +
     s.split(',').map(x => G + x + ' .i,' + G + x + ' svg').join(',') + '{opacity:0!important}').join('\n'),
   // in-level gear: the disc is #pauseBtn::before (polish / rs-look), the glyph goes on that disc
-  G + '#top #pauseBtn{background:none!important}' + G + '#top #pauseBtn .i,' + G + '#top #pauseBtn svg{opacity:0!important}',
-  G + '#top #pauseBtn::before{background:var(--fx3e-ic-gear) 50% 47%/56% no-repeat,var(--gm-round) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}',
+  // UX-163 (05/12): this is PAUSE, not settings: the game's own pause glyph (white, navy shadow) on the P1 disc, no gear
+  G + '#top #pauseBtn{background:none!important}' + G + '#top #pauseBtn .i,' + G + '#top #pauseBtn svg{opacity:1!important;position:relative;z-index:1;color:#fff!important;filter:drop-shadow(0 2px 0 rgb(14,36,102))}',
+  G + '#top #pauseBtn::before{background:var(--gm-round) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important}',
   // coin pills (Home, Map, level HUD, Upgrades) and the level pill
   pill('#ulTop #hCoins,#cmCoins,#coinPill,#shopCoins', 'pill-coin'),
   pill('#lvPill', 'pill-level'),

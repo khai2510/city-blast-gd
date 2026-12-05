@@ -83,3 +83,24 @@ html.fx3e.gem body #bBuy .bhead{font-size:30px!important}
 /* round 5 (QA r5) */
 /* r5-7 picker: a booster the player has none of stays readable (the green + already says "get more"); was 45 % opacity, read as locked */
 html.fx3e.gem.pre2 body #bPick.pre .bpt.pre.empty .preArt{opacity:.85!important;filter:saturate(.75) drop-shadow(0 2px 1px rgba(43,33,64,.35))!important}
+/* Lead 05/12, tester UX/UI on main (group A, UI) */
+/* UX-162 toast: on a dark pill, not white text straight on sand */
+html.fx3e.gem body:not(.ulMenu) #toast{background:rgba(14,36,102,.86)!important;padding:8px 18px!important;border-radius:999px!important;-webkit-text-stroke:0!important;text-shadow:none!important;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+/* UX-159 Upgrades: price you can't afford yet readable (was 3.0:1), empty level pips visible (was 1.2:1), tap feedback, last row clears PLAY */
+html.fx3e.gem body .up2 .pb2.cant{opacity:1!important;filter:grayscale(.55)}
+html.fx3e.gem body .up2 .pb2.cant .price{color:rgb(92,62,20)!important}
+html.fx3e.gem body .up2 .pip2 i{background:rgb(214,190,150)!important;box-shadow:inset 0 0 0 1.5px rgb(150,118,72)}
+html.fx3e.gem body .up2 .pip2 i.on{background:#4DBA2F!important;box-shadow:inset 0 0 0 1.5px #2E8A1C}
+html.fx3e.gem body .up2{transition:transform .08s}
+html.fx3e.gem body .up2:active{transform:scale(.98)}
+html.fx3e.gem body .up2 .pb2.cant:active,html.fx3e.gem body .up2:has(.pb2.cant):active{animation:ui1204no .25s}
+@keyframes ui1204no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+html.fx3e.gem body #shop #ups{padding-bottom:28px!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+/* UX-160 sub-screens share one layout: back / close top-left, coins top-right at the same height (Map and Upgrades); Home keeps avatar + coins */
+html.fx3e.gem body #shop #shopCoins{position:fixed!important;right:calc(var(--px,10px) + 4px)!important;left:auto!important;top:calc(var(--top) + 10px)!important;margin:0!important;z-index:3}
+/* the column below keeps its place (the pill was 52 px of flow) */
+html.fx3e.gem body #shop h2{margin-bottom:52px!important}
+/* UX-158 the coin pill bumps when coins land (class set by the script in main/ui1204-patch.js) */
+html.fx3e.gem body #coinPill.ui1204bump{animation:ui1204bump .28s ease-out}
+@keyframes ui1204bump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+html.rm body #coinPill.ui1204bump,html.rm body #hCoins.ui1204bump{animation:none}

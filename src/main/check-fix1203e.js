@@ -160,7 +160,7 @@ const rects = (p) => p.evaluate((L) => { if(!document.getElementById('fxNoAnim')
     const ms = await members(p); if (ms.length) { await p.touchscreen.tap(ms[0].sx, ms[0].sy); await p.waitForTimeout(800); }
     await magenta(p, 'l2');
     slot('A7a', 'level pill', (await cs(p, '#lvPill')).bi, 'pill-level');
-    const pb = (await cs(p, '#top #pauseBtn', '::before')).bg; item('A7b', 'in-level gear = I07 on U06', has(pb, 'ic-gear') && has(pb, 'btn-round'));
+    const pb = (await cs(p, '#top #pauseBtn', '::before')).bg; item('A7b', 'in-level pause = pause glyph on U06 (no gear, UX-163)', !has(pb, 'ic-gear') && has(pb, 'btn-round'));
     const resUp = () => p.evaluate(() => { const r = document.getElementById('result'); return !!(r && !r.classList.contains('hidden') && window.__blast.state().result); });
     const t0 = Date.now();
     while (!(await resUp()) && Date.now() - t0 < 280000) {
