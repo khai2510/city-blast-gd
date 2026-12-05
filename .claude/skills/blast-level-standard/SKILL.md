@@ -110,12 +110,23 @@ Xong màn này mới sang màn sau.
 | 7 | TNT dùng khi thắng | đúng dải của bậc; lời giải ngắn nhất 70–80% số TNT (Dễ/Thường) | dist.js expert + lời giải tay |
 | 8 | Bãi vàng | mọi toà và mọi vật nằm trong bãi (D-blast-PAD) | check-pad |
 | 9 | Vật lý | mỗi toà ≤ 270 khối, cả màn ≤ 450; hash physprof của các màn không đổi giữ nguyên | physprof.js |
+| 9b | Chiều cao | đúng bảng chiều cao ở mục 4.4 theo chặng | đỉnh thành phần (`y1` từ shot2.js) |
 | 10 | Hình ảnh | đặt cạnh ảnh màn 32 không thua: kiến trúc thật, chi tiết gắn trên khối | ảnh góc mở + ảnh giữa lúc đổ |
 | 11 | Cảm giác | cảm giác, ấn tượng, bài học của thẻ nhìn thấy được trong ảnh/clip | ảnh + mô tả ngắn |
 
 ### 4.4 Toà và bố cục
 
 - Đồ sộ bằng chiều cao, không bằng chiều ngang (nới ngang thì camera lùi xa, toà nhỏ đi).
+- Chiều cao (đo đến đỉnh nhìn thấy, gồm mái):
+
+| Chặng | Toà cao nhất màn | Mọi toà khác |
+|---|---|---|
+| Gỗ (màn 1–10) | 25–40 m | ≥ 10 m |
+| Gạch (màn 11–20) | 30–50 m | ≥ 10 m |
+| Bê tông trở lên | 40–90 m (mốc trên: tháp màn 32, 82 m) | ≥ 10 m |
+| Màn "phá đã tay" (9–12 toà cao) | mỗi toà 15–25 m | — |
+
+- Số khối: mỗi toà ≤ 270, cả màn ≤ 450 (cổng 9). Toà cao nhất màn nên có từ 120 khối trở lên (tối đa 270) để đổ ra nhiều mảnh.
 - Mọi toà là kiến trúc thật, cân đối, có đầu tư (D-blast-SIDEARCH); không khối hộp xếp sơ sài.
 - Bố cục có trật tự (trục, góc vuông, đối xứng, hàng, đường chéo đều); không đặt ngẫu nhiên; không đặt "cho vừa chỗ trống".
 - Không toà nào che chân toà khác ở góc camera mở màn; góc mở nhìn vào mặt có lời giải.
