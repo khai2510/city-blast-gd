@@ -469,6 +469,32 @@
       kd(at, "icyl", K.iron, 0, y + 5.4, 0, 0.05, 1.6, 0.05); kd(at, "ibox", K.gold, 0.4, y + 5.9, 0, 0.8, 0.4, 0.03);
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 6, d:2*hx + 6 };
     };
+    // Slot 6 "Seaside Pier" (05/12 Figma option B): a Victorian bathing pavilion on the pier. 4 timber piles (two side by side gone and it
+    // tips that way), P.ns storeys of white boards with blue trim, a striped awning and a balcony rail on the front, a steep gabled roof
+    // (decor on a light roof body) with a finial. P.pier > 0 lays that many metres of pier deck over the water along +x (decor on the base).
+    V5_PARTS.wsBathHouse = function(P){
+      var n0 = blocks.length, MT = api.mat("wood"), hx = P.hx || 2.6, LH = P.lh || 4.0, SH = P.sh || 3.4, NS = P.ns || 3, y = 0, tint = P.tint || SEA.blue;
+      var base = addBlock(0, -0.25, 0, 2*hx + 5, 0.5, 2*hx + 5, "base", {anchor:true}); kd(base, "box", SEA.water, 0, 0.03, 0, 2*hx + 4.6, 0.06, 2*hx + 4.6);
+      if(P.pier){ var PL = P.pier; kd(base, "box", SEA.water, PL/2, 0.02, 0, PL + 6, 0.04, 2*hx + 8); kd(base, "box", K.plank, PL/2, 0.35, 0, PL + 2*hx + 4, 0.2, 4.2);
+        for(var q = 0; q * 3 < PL + 2*hx + 4; q++){ var xx = -hx - 2 + q*3; kd(base, "ibox", K.woodD, xx, 0.15, -1.9, 0.3, 0.5, 0.3); kd(base, "ibox", K.woodD, xx, 0.15, 1.9, 0.3, 0.5, 0.3); kd(base, "ibox", K.white, xx, 1.0, -2.05, 0.08, 1.1, 0.08); kd(base, "ibox", K.white, xx, 1.0, 2.05, 0.08, 1.1, 0.08); }
+        kd(base, "box", K.white, PL/2, 1.5, -2.05, PL + 2*hx + 4, 0.1, 0.1); kd(base, "box", K.white, PL/2, 1.5, 2.05, PL + 2*hx + 4, 0.1, 0.1); }
+      var g = H.boxSt({ y0:0, h:LH, hx:hx, hz:hx, nx:2, nz:2, pw:0.95, mw:0.95, fl:0, MT:MT, deck:"mdW", skin:"open", dk:0.35, tp:K.woodD, td:K.plankD, split:[2, 2] });
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ xface(g, f, 0, LH, hx - 0.5, K.woodD, 0.2); });
+      y = LH;
+      for(var s2 = 0; s2 < NS; s2++){
+        var st = H.boxSt({ y0:y, h:SH, hx:hx, hz:hx, nx:2, nz:2, pw:0.95, mw:0.6, fl:s2 + 1, MT:MT, deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.28, tp:K.white, td:K.plankD, tw:K.white });
+        st.walls.forEach(function(wl){ var l = L2(wl); for(var c = 0; c < 7; c++) onF(wl, "ibox", c % 2 ? SEA.cream : K.white, 0, -SH/2 + 0.15 + (c + 0.5)*(SH - 0.3)/7, l, (SH - 0.3)/7*0.9, 0.04);
+          onF(wl, "box", tint, 0, SH/2 - 0.2, l + 0.1, 0.22, 0.08); win(wl, 0, 0.2, 0.9, 1.3, s2 % 2 === 1, 0);
+          if(wl.a1face === "z+"){ for(var q = 0; q < 6; q++) onF(wl, "box", q % 2 ? K.white : tint, -l/2 + (q + 0.5)*l/6, -0.2, l/6, 0.12, 0.9);   // the striped awning
+            onF(wl, "ibox", K.white, 0, -SH/2 + 0.7, l + 0.2, 0.08, 0.7); } });
+        st.piers.forEach(function(p){ kd(p, "ibox", tint, p.spawn.x, y + SH/2, p.spawn.z, 2*p.half[0] + 0.06, SH, 2*p.half[2] + 0.06); });
+        y += SH; }
+      var at = mem("g7roofL", 0, y + 0.25, 0, 2*hx - 0.2, 0.5, 2*hx - 0.2, NS + 1, null, null, SEA.blue); at.tint = tint;
+      var RH = P.rh || 3.4; kd(at, "prism", tint, 0, y + 0.5 + RH/2, 0, 2*hx + 0.8, RH, 2*hx + 0.8, 0, 0, 0);
+      [-1, 1].forEach(function(e){ kd(at, "ibox", K.white, 0, y + 0.55, e*(hx + 0.35), 2*hx + 0.9, 0.16, 0.12); });
+      kd(at, "icyl", K.white, 0, y + 0.5 + RH + 0.5, 0, 0.12, 1.0, 0.12); kd(at, "ibox", SEA.red, 0.35, y + RH + 1.3, 0, 0.7, 0.4, 0.03);
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
+    };
     // The boardwalk (on the axis in front): P.n spans of a plank deck on timber bents (2 piles each), a rail, lamps, two kiosks (decor).
     V5_PARTS.wsBoardwalk = function(P){
       var n0 = blocks.length, MT = api.mat("wood"), n = P.n || 2, L = P.len || 5.5, hx = P.hx || 2.6, h = P.h || 3.0, Lz = n*L;
