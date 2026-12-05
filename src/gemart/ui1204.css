@@ -62,7 +62,7 @@ html.fx3e.gem body #inCard .inT{-webkit-text-stroke:3px rgb(14,36,102)!important
 /* r3-28 buy button when coins are short: a neutral grey pill, clearly off */
 html.fx3e.gem body #bbBuy:disabled,html.fx3e.gem body #bbBuy.off{filter:grayscale(1) brightness(1.08)!important;opacity:.85}
 /* r3-19 SE: the Settings card with the reset question open stays above the tab bar */
-@media (max-height:700px){html.fx3e.gem body #settings .card{margin-bottom:28px!important}html.fx3e.gem body #settings #resetAsk{margin-top:4px!important}}
+@media (max-height:700px){html.fx3e.gem body #settings .card{margin-bottom:40px!important}html.fx3e.gem body #settings #resetAsk{margin-top:4px!important}}
 /* round 4 (QA r4) */
 /* r4 #8 #9 #27 seams: no border-image on these; the art is 3 background layers (left cap, right cap, middle column stretched) and the
    middle runs 4 px under each cap, so there is no gap to antialias. Layout px: --gh = the element's own height. */
@@ -72,7 +72,7 @@ html.fx3e.gem body #ulTop #hCoins#hCoins,html.fx3e.gem body #cmCoins#cmCoins{bor
   background:url(__P1:pill-coin-l__) left center/auto 100% no-repeat,url(__P1:pill-coin-r__) right center/auto 100% no-repeat,url(__P1:pill-coin-m__) center/calc(100% - var(--gh,48px) + 8px) 100% no-repeat!important;background-origin:border-box!important;background-clip:border-box!important}
 /* r4-29 buy sheet / NEW! card: the P1 booster art (same as picker and HUD), not the old flat icons */
 html.fx3e.gem body #bbIcon,html.fx3e.gem body #bnIcon{background:center/96px 96px no-repeat}
-html.fx3e.gem body #bBuy[data-k] #bbIcon>*,html.fx3e.gem body #bNew[data-k] #bnIcon>*{visibility:hidden}
+html.fx3e.gem body #bBuy[data-k] #bbIcon>.bi,html.fx3e.gem body #bNew[data-k] #bnIcon>.bi{visibility:hidden}
 html.fx3e.gem body #bBuy[data-k="wreck"] #bbIcon,html.fx3e.gem body #bNew[data-k="wreck"] #bnIcon{background-image:var(--gm-ball)}
 html.fx3e.gem body #bBuy[data-k="net"] #bbIcon,html.fx3e.gem body #bNew[data-k="net"] #bnIcon{background-image:var(--gm-net)}
 html.fx3e.gem body #bBuy[data-k="sky"] #bbIcon,html.fx3e.gem body #bNew[data-k="sky"] #bnIcon{background-image:var(--gm-sky)}
@@ -80,3 +80,6 @@ html.fx3e.gem body #bBuy[data-k="sky"] #bbIcon,html.fx3e.gem body #bNew[data-k="
 html.fx3e.gem body #bottom .bst.bst[data-k="wreck"]::before{background-image:var(--gm-ball)!important}
 /* r4-24 "GET MORE" the same title size as the other popups */
 html.fx3e.gem body #bBuy .bhead{font-size:30px!important}
+/* round 5 (QA r5) */
+/* r5-7 picker: a booster the player has none of stays readable (the green + already says "get more"); was 45 % opacity, read as locked */
+html.fx3e.gem.pre2 body #bPick.pre .bpt.pre.empty .preArt{opacity:.85!important;filter:saturate(.75) drop-shadow(0 2px 1px rgba(43,33,64,.35))!important}
