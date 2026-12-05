@@ -45,11 +45,15 @@ File này là nguồn chuẩn duy nhất cho việc làm màn. Gặp mâu thuẫ
 | Bước | Làm gì | Đầu ra | Xong khi |
 |---|---|---|---|
 | B1 | Spec | `city-blast/levels-gd/LV/<slug>/1-GD-SPEC.md`: thẻ đã duyệt + kích thước theo mét, số tầng, vật liệu từng phần, tọa độ từng toà | đủ mục |
-| B2 | Khung Figma `<slot> · <tên> · design` | mặt đứng đúng tỷ lệ, mặt bằng có tọa độ và mũi tên hướng đổ, bảng vai trò từng toà, bảng "vì sao không thắng một lượt"; ảnh lưu `LV/<slug>/<slug>-fig.png` | `lv.js gate0 <slot>` đạt; Khai xem bố cục |
-| B3 | Dựng vào game theo đúng khung Figma | bộ dựng trong `src/main/wslv-hero.js`, dữ liệu trong `src/main/wslv.js` (TUNE) | ảnh game khớp khung Figma |
-| B4 | Kiểm toàn bộ cổng (mục 4.3) trong một lượt | bảng số đo + ảnh | mọi cổng đạt; trượt một cổng là dựng lại |
-| B5 | Chỉnh bằng một đòn bẩy mỗi lần (vị trí, chiều cao, TNT, góc mở), đo lại | bảng độ lệch so với chuẩn | hết độ lệch |
-| B6 | Gửi Khai (mục 5) | gói báo cáo | — |
+| B2a | Research công trình: từ thẻ (cảm giác, bố cục, vật liệu chặng, cấu trúc bài học cần) tìm 3–5 công trình hoặc kiểu kiến trúc nổi tiếng hợp dáng (`levels-gd/LANDMARKS.md` + web); ghi dáng tổng thể, số tầng, mái, chi tiết đặc trưng | bảng tham khảo trong spec, có link nguồn | chỉ lấy cảm hứng: không tên thật, không logo, không dựng y hệt |
+| B2b | Ghép vật liệu: mỗi phần toà chọn vật liệu engine trông gần bản gốc nhất, trong lịch mở của chặng; chọn bảng màu | bảng phần toà → vật liệu → màu | mọi phần có vật liệu hợp lệ |
+| B2c | Brainstorm trên Figma: đưa mặt bằng, tiêu chí cấu trúc, bảng vật liệu vào Figma; dựng 2–3 phương án mặt đứng mỗi toà; so với tiêu chí (cấu trúc bài học, vật liệu, đồ sộ theo chiều cao) | khung phương án | Khai chọn một phương án |
+| B2d | Khung Figma chốt `<slot> · <tên> · design` | mặt đứng đúng tỷ lệ, mặt bằng có tọa độ và mũi tên hướng đổ, bảng vai trò từng toà, bảng "vì sao không thắng một lượt"; ảnh lưu `LV/<slug>/<slug>-fig.png` | `lv.js gate0 <slot>` đạt |
+| B3 | Dựng vào game theo đúng kiến trúc trong khung Figma đã chốt. Chưa có khung chốt thì không dựng | bộ dựng trong `src/main/wslv-hero.js`, dữ liệu trong `src/main/wslv.js` (TUNE) | ảnh game khớp khung Figma |
+| B4 | Kiểm cổng 1–11 (mục 4.3) trong một lượt bằng máy đo và bot (gate.js, dist.js, physprof) | bảng số đo + ảnh | mọi cổng đạt; trượt một cổng là dựng lại (về B3) |
+| B5 | Chỉnh bằng một đòn bẩy mỗi lần (vị trí, chiều cao, TNT, góc mở), đo lại bài vừa trượt | bảng độ lệch so với chuẩn | hết độ lệch |
+| B5b | Tester AI (agent đóng vai người chơi mới) chơi bản thử: khoảng 5 người, tối đa 10; không chạy lại khi đã có số | thắng lần đầu, TNT dùng, tỉ lệ thua sát nút | đúng dải của bậc; trượt thì về B5 |
+| B6 | Gửi Khai (mục 5) | gói báo cáo, số tester AI đặt cạnh số bot | — |
 | B7 | Khai chơi bản thử và gõ "duyệt" → báo Lead gộp main | — | Khai duyệt |
 
 Xong màn này mới sang màn sau.
@@ -96,13 +100,13 @@ Xong màn này mới sang màn sau.
 
 | # | Cổng | Mức đạt | Công cụ |
 |---|---|---|---|
-| 0 | Có spec và khung Figma trước khi dựng | có cả hai | `lv.js gate0` |
+| 0 | Có spec và khung Figma đã chốt trước khi dựng | có cả hai | `lv.js gate0` |
 | 1 | Đứng yên | 0 khối gãy, 0% đổ khi chưa nổ | gate.js (`rest`) |
 | 2 | 1 quả bất kỳ | không làm đổ toà mà bài học nói cần nhiều quả | thăm dò 1 quả từng chân |
 | 3 | 3 quả đặt tốt nhất, một lần nổ | dưới 50% | gate.js |
 | 4 | Một nửa số bom, một lần nổ | dưới 85% | gate.js |
 | 5 | Bài riêng của thẻ (sai cách) | không đạt 80% | bot hoặc kịch bản riêng |
-| 6 | Bot thường, lần đầu (5 người, tối đa 10) | đúng dải thắng lần đầu của bậc | dist.js casual |
+| 6 | Bot thường, lần đầu (5 người, tối đa 10); xác nhận lại bằng tester AI ở B5b | đúng dải thắng lần đầu của bậc | dist.js casual, tester AI |
 | 7 | TNT dùng khi thắng | đúng dải của bậc; lời giải ngắn nhất 70–80% số TNT (Dễ/Thường) | dist.js expert + lời giải tay |
 | 8 | Bãi vàng | mọi toà và mọi vật nằm trong bãi (D-blast-PAD) | check-pad |
 | 9 | Vật lý | mỗi toà ≤ 270 khối, cả màn ≤ 450; hash physprof của các màn không đổi giữ nguyên | physprof.js |
@@ -136,7 +140,7 @@ Xong màn này mới sang màn sau.
 
 ## 5. Gửi Khai
 
-- Mỗi màn một gói: thẻ màn, ảnh Figma, ảnh mở màn, ảnh sau đợt nổ đầu, bảng cổng (số đo từng cổng, đạt/trượt), link bản thử.
+- Mỗi màn một gói: thẻ màn, bảng tham khảo công trình và vật liệu, ảnh Figma đã chốt, ảnh mở màn, ảnh sau đợt nổ đầu, bảng cổng (số đo từng cổng, đạt/trượt), số tester AI, link bản thử.
 - Nói rõ cảm giác, ấn tượng, bài học đã đạt chưa. Cái gì chưa làm hoặc chưa đạt thì nói thẳng.
 - Tiếng Việt, ngắn, giọng trung tính (xưng "mình", gọi "bạn").
 - Xong việc đáng kể thì gửi tóm tắt cho Lead để ghi trạng thái và quyết định.
