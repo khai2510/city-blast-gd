@@ -1,0 +1,151 @@
+---
+name: blast-level-standard
+description: Quy trình chuẩn và benchmark thiết kế màn City Blast (Level Design). Đọc trước khi lên ý tưởng, sửa, dựng, kiểm hay báo cáo bất kỳ màn nào; tra nhanh bằng node city-blast/graph/lv.js.
+---
+
+# City Blast · Chuẩn thiết kế màn
+
+File này là nguồn chuẩn duy nhất cho việc làm màn. Gặp mâu thuẫn với tài liệu cũ (HERO-PROCESS.md, STANDARD-1204.md, LEVEL-PROCESS.md, GDD Level) thì theo file này và báo Lead.
+
+## 0. Tra nhanh
+
+| Cần | Lệnh |
+|---|---|
+| Một luật trong file này | `node city-blast/graph/lv.js rule <từ khoá>` |
+| Thông tin một màn (toà, vị trí, TNT, bộ dựng, spec/Figma) | `node city-blast/graph/lv.js <slot hoặc tên>` |
+| Danh sách màn Level đang sửa | `node city-blast/graph/lv.js list` |
+| Cổng 0 (spec + Figma) | `node city-blast/graph/lv.js gate0 [slot]` |
+| Cập nhật bảng slot → tên | `BLAST_LIBS=… node city-blast/graph/lv.js slots <game.html>` |
+| Hàm, flag, bước build, quyết định | `node city-blast/graph/q.js <từ khoá>` |
+
+## 1. Nguyên tắc
+
+1. Thiết kế từ trải nghiệm của người chơi. Mỗi màn trả lời ba câu trước tiên: **cảm giác** game là gì, **ấn tượng** (khoảnh khắc wow) là gì, **bài học** là gì. Toà nhà, bố cục và con số là hệ quả.
+2. Không chia toà chính, toà phụ. Khi cần, chọn một toà làm trục cho camera quay quanh. Số toà, chiều cao và toà nào nổi bật do cảm giác game quyết định.
+3. Thiết kế theo chặng, không theo màn rời.
+4. Không có khuôn bố cục cố định. Bố cục phải vẽ ra được hướng đổ hoặc thứ tự nổ mà bài học cần.
+5. Cổng số là điều kiện cần, không đủ. Màn chỉ xong khi cảm giác, ấn tượng và bài học nhìn thấy được trong game.
+6. Duyệt trên giấy trước, dựng sau.
+7. Không bỏ bước nào, kể cả khi chạy theo lô hay chạy tự động. Mỗi màn đầu tư công sức cao nhất.
+
+## 2. Quy trình chuẩn
+
+### Giai đoạn A · Trên giấy, cho cả chặng
+
+| Bước | Làm gì | Đầu ra | Xong khi |
+|---|---|---|---|
+| A1 | Xếp nhịp cảm xúc cả chặng: học, nối dài, nghỉ, khó, thưởng, tổng kết | bảng nhịp: màn · nhịp · cảm giác chính · kỹ năng mới | mỗi màn một cảm giác chính; luật nhịp ở mục 4.2 đạt |
+| A2 | Viết thẻ từng màn theo mục 3, theo thứ tự cảm giác → ấn tượng → bài học → công trình → bố cục | thẻ màn | đủ 10 mục |
+| A3 | Vẽ sơ đồ nhìn từ trên của cả chặng trên một hình, các màn đặt cạnh nhau | một hình sơ đồ | thấy rõ vị trí toà, hướng đổ, thứ tự nổ |
+| A4 | Kiểm luật chống lặp (mục 4.4) | danh sách đạt/trượt | không trượt luật nào |
+| A5 | Gửi Khai duyệt tài liệu chặng; sửa và gửi lại tới khi Khai đồng ý | tài liệu chặng đã duyệt | Khai đồng ý |
+
+### Giai đoạn B · Từng màn một
+
+| Bước | Làm gì | Đầu ra | Xong khi |
+|---|---|---|---|
+| B1 | Spec | `city-blast/levels-gd/LV/<slug>/1-GD-SPEC.md`: thẻ đã duyệt + kích thước theo mét, số tầng, vật liệu từng phần, tọa độ từng toà | đủ mục |
+| B2 | Khung Figma `<slot> · <tên> · design` | mặt đứng đúng tỷ lệ, mặt bằng có tọa độ và mũi tên hướng đổ, bảng vai trò từng toà, bảng "vì sao không thắng một lượt"; ảnh lưu `LV/<slug>/<slug>-fig.png` | `lv.js gate0 <slot>` đạt; Khai xem bố cục |
+| B3 | Dựng vào game theo đúng khung Figma | bộ dựng trong `src/main/wslv-hero.js`, dữ liệu trong `src/main/wslv.js` (TUNE) | ảnh game khớp khung Figma |
+| B4 | Kiểm toàn bộ cổng (mục 4.3) trong một lượt | bảng số đo + ảnh | mọi cổng đạt; trượt một cổng là dựng lại |
+| B5 | Chỉnh bằng một đòn bẩy mỗi lần (vị trí, chiều cao, TNT, góc mở), đo lại | bảng độ lệch so với chuẩn | hết độ lệch |
+| B6 | Gửi Khai (mục 5) | gói báo cáo | — |
+| B7 | Khai chơi bản thử và gõ "duyệt" → báo Lead gộp main | — | Khai duyệt |
+
+Xong màn này mới sang màn sau.
+
+## 3. Thẻ màn: các mục bắt buộc
+
+| Mục | Câu hỏi phải trả lời |
+|---|---|
+| Cảm giác | Người chơi thấy gì trong lúc chơi màn này? |
+| Ấn tượng | Khoảnh khắc wow là gì? |
+| Bài học | Kỹ năng nào người chơi mang sang màn sau? (màn nghỉ: ghi "không có") |
+| Lần thử đầu thất bại | Thua lần đầu, người chơi nhìn thấy nguyên nhân gì mà không cần chữ? |
+| Công trình | Kiến trúc thật nào, đúng vật liệu của chặng? |
+| Bố cục | Vị trí nào làm bài học xảy ra? Toà nào làm trục camera (nếu có)? |
+| Cơ chế | Chỉ cơ chế đã có trong engine; cơ chế nào cần Khai duyệt? |
+| Bom và cách thắng | Đúng cách tốn bao nhiêu quả, sai cách tốn bao nhiêu, tổng TNT là bao nhiêu? |
+| Cần kiểm tra | Điều gì trên giấy chưa chắc, đo bằng gì? |
+| Tester kiểm thêm | Bài riêng nào chứng minh bài học (đúng cách thì thắng, sai cách thì thua)? |
+
+## 4. Benchmark chuẩn
+
+### 4.1 Bậc độ khó
+
+| Bậc | Thắng ngay lần đầu | TNT dùng khi thắng | TNT tối thiểu |
+|---|---|---|---|
+| Dễ / Thường (cả màn dạy, màn nghỉ) | 80–90% | 70–80% | 10 (màn 1: 4) |
+| Khó | 30–50% | khoảng 90% | 10 |
+| Siêu khó / Boss | 25–35% | khoảng 90% | 10 |
+
+- Mức qua màn: 85% toà đổ.
+- Thua ở màn Khó trở lên: 50–60% số lần thua là thua sát nút (70–84%), không thua xa (dưới 50%); phần lớn lần thắng là thắng sát nút.
+- Màn Dễ/Thường: hiếm thua; phần lớn thắng thoải mái, vài lần thắng sát nút 85–90%.
+- TNT tăng dần theo chặng vật liệu: gỗ 10–11, gạch 11–13, bê tông 12–15, thép/bê tông cốt thép 13–18.
+- Làm màn dễ hơn bằng cách làm lời giải dễ tìm hơn. Màn Khó trở lên không cho dư bom.
+
+### 4.2 Nhịp chặng
+
+- Không hai màn Khó liền nhau. Sau mỗi màn Khó hoặc Boss là một màn nghỉ.
+- Hai màn liền nhau không cùng bài học chính, trừ màn nghỉ.
+- Màn nghỉ "phá đã tay" dùng nhiều toà cao (khoảng 9–12 toà), không dùng một công trình đơn hay nhiều nhà nhỏ.
+- Vật liệu, chướng ngại và booster mở theo lịch mở khoá đã duyệt; không thêm yếu tố mới khi Khai chưa duyệt (D-blast-NONEW).
+
+### 4.3 Cổng bắt buộc (trượt là dựng lại, không ghi chú cho qua)
+
+| # | Cổng | Mức đạt | Công cụ |
+|---|---|---|---|
+| 0 | Có spec và khung Figma trước khi dựng | có cả hai | `lv.js gate0` |
+| 1 | Đứng yên | 0 khối gãy, 0% đổ khi chưa nổ | gate.js (`rest`) |
+| 2 | 1 quả bất kỳ | không làm đổ toà mà bài học nói cần nhiều quả | thăm dò 1 quả từng chân |
+| 3 | 3 quả đặt tốt nhất, một lần nổ | dưới 50% | gate.js |
+| 4 | Một nửa số bom, một lần nổ | dưới 85% | gate.js |
+| 5 | Bài riêng của thẻ (sai cách) | không đạt 80% | bot hoặc kịch bản riêng |
+| 6 | Bot thường, lần đầu (5 người, tối đa 10) | đúng dải thắng lần đầu của bậc | dist.js casual |
+| 7 | TNT dùng khi thắng | đúng dải của bậc; lời giải ngắn nhất 70–80% số TNT (Dễ/Thường) | dist.js expert + lời giải tay |
+| 8 | Bãi vàng | mọi toà và mọi vật nằm trong bãi (D-blast-PAD) | check-pad |
+| 9 | Vật lý | mỗi toà ≤ 270 khối, cả màn ≤ 450; hash physprof của các màn không đổi giữ nguyên | physprof.js |
+| 10 | Hình ảnh | đặt cạnh ảnh màn 32 không thua: kiến trúc thật, chi tiết gắn trên khối | ảnh góc mở + ảnh giữa lúc đổ |
+| 11 | Cảm giác | cảm giác, ấn tượng, bài học của thẻ nhìn thấy được trong ảnh/clip | ảnh + mô tả ngắn |
+
+### 4.4 Toà và bố cục
+
+- Đồ sộ bằng chiều cao, không bằng chiều ngang (nới ngang thì camera lùi xa, toà nhỏ đi).
+- Mọi toà là kiến trúc thật, cân đối, có đầu tư (D-blast-SIDEARCH); không khối hộp xếp sơ sài.
+- Bố cục có trật tự (trục, góc vuông, đối xứng, hàng, đường chéo đều); không đặt ngẫu nhiên; không đặt "cho vừa chỗ trống".
+- Không toà nào che chân toà khác ở góc camera mở màn; góc mở nhìn vào mặt có lời giải.
+- Toà đổ theo hướng bài học muốn phải không quét nhầm toà mà bài học chưa cho phá.
+- Luật chống lặp: không dùng lại một hình bố cục cho hai màn liền nhau; bỏ một toà mà bài học không đổi thì toà đó thừa.
+- Bãi sạch: không đồ rải rác; vật trang trí thẳng hàng với toà.
+- Góc camera chung mọi màn (D-blast-CAM-ONE) do scope Game Feel quyết; bố cục phải nằm gọn trong khung đó.
+
+### 4.5 Luật kỹ thuật của engine
+
+- TNT nổ bán kính 3,8 m, sát thương 260; một quả phá một khối gỗ (`wpost` 30 hp) hay gạch (`bk` 105 hp).
+- Chân dùng cho bài học cách nhau từ 5 m (tâm đến tâm); gần hơn thì một quả phá hai chân.
+- Một quả đặt giữa tường làm gãy cả hai cột hai bên nếu cột cách nhau dưới khoảng 8,6 m; toà cần 2 quả thì tầng trệt để thoáng (chân), không xây tường kín.
+- Luật đế theo bài học: "hai chân cạnh nhau thì đổ" dùng `stiff-tip` với `reach 1.6`; toà cần 2 quả dùng `stiff`; toà 1 quả dùng `weak`.
+- Màn dựng lại bỏ `hard7` (cách tính % chỉ theo khối lượng).
+- Cột tầng trên phải đứng thẳng trên chân tầng dưới; khối phải đặt khít, không thì lún khi đứng yên.
+- Phần nặng cao trên 4 chân đổ chỉ vì mất một chân: làm thân trên nhẹ hoặc đổi lưới chân.
+- Bot thường nhắm khối thấp nhất theo tâm; tầng trệt cao (tâm trên khoảng 2,8 m) không được nhắm khi có toà thấp hơn. Giữ tầng trệt toà cần nhắm ở khoảng 5 m trở xuống.
+- Nhiều toà nhỏ sát nhau đổ dây chuyền: muốn chặn thì dùng `api.ring` và khe từ 4,6 m; muốn chuỗi thì khe ngắn hơn chiều cao toà.
+- Toà nằm sát mép khung hình thì bot (và người) khó chạm: giữ trong khung ở góc mở.
+- Mái chóp 4 mặt đã vuông với tường; không xoay 45°.
+
+## 5. Gửi Khai
+
+- Mỗi màn một gói: thẻ màn, ảnh Figma, ảnh mở màn, ảnh sau đợt nổ đầu, bảng cổng (số đo từng cổng, đạt/trượt), link bản thử.
+- Nói rõ cảm giác, ấn tượng, bài học đã đạt chưa. Cái gì chưa làm hoặc chưa đạt thì nói thẳng.
+- Tiếng Việt, ngắn, giọng trung tính (xưng "mình", gọi "bạn").
+- Xong việc đáng kể thì gửi tóm tắt cho Lead để ghi trạng thái và quyết định.
+
+## 6. Phạm vi và quyền
+
+- Làm trên nhánh `ws-level`; không push lên main, không force-push. Lên main: báo Lead kèm commit và kết quả cổng; Lead gộp khi Khai gõ "duyệt".
+- Một link bản thử cố định (publish lại cùng file), nút chọn màn hiện sẵn.
+- Không tự đổi thứ tự màn hay quyết định đã chốt.
+- Cần Khai: tiền, publish/submit, tài khoản/API key, xoá vĩnh viễn, đổi quyết định đã chốt.
+- Ngoài scope (camera, cảm giác chạm, art/UI, kinh tế, release): chuyển scope tương ứng hoặc Lead.
+- Repo public: không bí mật, không dữ liệu cá nhân; không dùng tên, ảnh, bố cục của game khác.
