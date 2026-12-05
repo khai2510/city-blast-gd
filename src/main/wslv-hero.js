@@ -517,6 +517,20 @@
       kq(at, "box", K.iron, hx + 0.6, y - 2.5, 0, 0.3, 5.5, 0.3, 0, 0, 0.5);   // the spout
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hx + 3 };
     };
+    // Slot 8 "Coaling Tower" (05/12 Figma option A): the elevated coal trestle running along +x from its first bent. P.n spans of P.len m,
+    // each a 2 x 2 bent of tall timber piles with X braces, a plank deck with a rail line and a hand rail. All spans are one building.
+    V5_PARTS.wsTrestle = function(P){
+      var n0 = blocks.length, MT = api.mat("wood"), n = P.n || 4, L = P.len || 6, hz = P.hz || 2.6, h = P.h || 10, Lx = n*L;
+      var base = addBlock(Lx/2 - L/2, -0.25, 0, Lx + 3, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", K.gravel, Lx/2 - L/2, 0.03, 0, Lx + 2.6, 0.06, 2*hz + 2.6);
+      for(var k = 0; k < n; k++){ var cx = k*L, nS = blocks.length;
+        var st = H.boxSt({ y0:0, h:h, hx:L/2 - 0.05, hz:hz, cx:cx, nx:2, nz:2, pw:0.8, mw:0.8, fl:0, MT:MT, deck:"mdW", skin:"open", dk:0.4, tp:K.woodD, td:K.plank });
+        [[0, 1], [0, -1]].forEach(function(f){ xface(st, f, 0, h, L/2 - 0.5, K.woodD, 0.2); });
+        var d = st.decks[0]; kd(d, "ibox", K.iron, cx, h + 0.05, -0.75, L - 0.1, 0.12, 0.12); kd(d, "ibox", K.iron, cx, h + 0.05, 0.75, L - 0.1, 0.12, 0.12);
+        for(var q = -2; q <= 2; q++) kd(d, "ibox", K.woodD, cx + q*L/5, h + 0.0, 0, 0.25, 0.08, 2.2);
+        [-1, 1].forEach(function(e){ kd(d, "box", K.white, cx, h + 1.0, e*(hz - 0.05), L - 0.1, 0.08, 0.08); });
+        if(P.bg0) bgSet(nS, P.bg0 + k); }
+      plain(n0); return { w:Lx + 3, d:2*hz + 3 };
+    };
     // The boardwalk (on the axis in front): P.n spans of a plank deck on timber bents (2 piles each), a rail, lamps, two kiosks (decor).
     V5_PARTS.wsBoardwalk = function(P){
       var n0 = blocks.length, MT = api.mat("wood"), n = P.n || 2, L = P.len || 5.5, hx = P.hx || 2.6, h = P.h || 3.0, Lz = n*L;
