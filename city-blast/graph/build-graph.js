@@ -63,6 +63,13 @@ STEPS.forEach((s, i) => {
   cur.api.forEach(k => { if (!prev.api.has(k)) { node('api:' + k, { kind: 'api', label: 'window.__blast.' + k, from: s.id }); edge(sid, 'adds', 'api:' + k); } });
   prev = cur; prevHtml = html;
 });
+// source locations: where each function is defined in the files a step reads (so q.js can point at src/... :line, not the stage file)
+{ const loc = (t) => { const o = new Map(); let m; const idx = []; let q = -1; while ((q = t.indexOf('\n', q + 1)) >= 0) idx.push(q);
+    const ln = (i) => { let lo = 0, hi = idx.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (idx[mid] < i) lo = mid + 1; else hi = mid; } return lo + 1; };
+    for (const re of [reFn, reVarFn]) { re.lastIndex = 0; while ((m = re.exec(t))) if (!o.has(m[1])) o.set(m[1], ln(m.index)); } return o; };
+  const put = (fp, t) => { for (const [k, l] of loc(t)) { const n = N.get('fn:' + k); if (n && !n.src) { n.src = fp; n.srcLine = l; } } };
+  STEPS.forEach(s => (s.src || []).forEach(f => { const full = G(f); if (/\.(js|html)$/.test(f) && fs.existsSync(full)) put(rel(full), fs.readFileSync(full, 'utf8')); }));
+  put(rel(BASE), fs.readFileSync(BASE, 'utf8')); }
 // __blast object keys of the base (state, members, start, test, ...)
 { const h = fs.readFileSync(byId[STEPS[STEPS.length - 1].id] || BASE, 'utf8'), i0 = h.indexOf('\nwindow.__blast = {'); if (i0 >= 0) { const body = h.slice(i0, i0 + 60000); const re = /\n {2}([A-Za-z_$][\w$]*)\s*:\s*(?:function|\{)/g; let m; while ((m = re.exec(body))) { node('api:' + m[1], { kind: 'api', label: 'window.__blast.' + m[1], from: 'base' }); } } }
 // ---- 4. docs: decisions and mentions
