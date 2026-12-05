@@ -103,8 +103,6 @@ const STEPS = [
     src: ['main/fx1204-patch.js', 'main/fx1204.js'], marks: ['<!-- main/fx1204.js -->', '// ---- main/fx1204.js', '// ---- end main/fx1204.js'] },
   { id: 'fx1205', what: 'ws-feel FIX-1205: the post-blast reframe is ONE glide (the camera chain run to rest in its first frame, the drawn pose eased once old -> new; no hunting turn, no 2-step F5 (b) sideways slide); Reduce Motion unchanged; ?fx1205=0 = off', run: ['main/fx1205-patch.js', '$IN', '$OUT'],
     src: ['main/fx1205-patch.js', 'main/fx1205.js'], marks: ['<!-- main/fx1205.js -->', '// ---- main/fx1205.js', '// ---- end main/fx1205.js'] },
-  { id: 'fx1210', what: 'ws-feel FIX-1210 (tester 05/12 UX-158): the HUD coin counter shows the settled coins during an attempt (tap2 R3 pays 10 / 20 / 30 at the card; debris coins are a show): no climb to 86 then a drop; ?fx1210=0 = off', run: ['main/fx1210-patch.js', '$IN', '$OUT'],
-    src: ['main/fx1210-patch.js', 'main/fx1210.js'], marks: ['<!-- main/fx1210.js -->', '// ---- main/fx1210.js', '// ---- end main/fx1210.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
