@@ -20,5 +20,14 @@ g = (a[..., 0] * .3 + a[..., 1] * .59 + a[..., 2] * .11)[..., None]
 grey = np.concatenate([g * 1.02, g * 1.0, g * 0.96], axis=2)
 a[..., :3] = np.clip(grey * 0.9 + a[..., :3] * 0.1, 0, 255)
 save('tog-off', Image.fromarray(a.astype(np.uint8), 'RGBA'), 'fix_p1 grey')
+# #15 (QA r1/r2) Hard picker ribbon: the P1 ribbon with its warm (orange) pixels moved to purple hue 272; the navy outline stays navy
+import colorsys
+rb = Image.open(os.path.join(D, 'ribbon.webp')).convert('RGBA'); px = rb.load()
+for y in range(rb.height):
+    for x in range(rb.width):
+        r, g, b, al = px[x, y]; h, sat, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        if sat > 0.25 and (h * 360 < 55 or h * 360 > 330):
+            nr, ng, nb = colorsys.hsv_to_rgb(272 / 360, min(sat * 0.85, 1), v); px[x, y] = (round(nr * 255), round(ng * 255), round(nb * 255), al)
+rb.save(os.path.join(D, 'ribbon-hard.webp'), quality=90)   # used by main/ui1204-patch.js, not listed in assets.json
 json.dump(meta, open(os.path.join(D, 'assets.json'), 'w'), indent=1, sort_keys=True)
 print('ok fix_p1: panel sparkle, tog-off grey ->', D)

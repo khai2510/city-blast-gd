@@ -12,12 +12,12 @@ html.fx3e.gem body #play::before{-webkit-text-stroke:1.5px rgb(20,70,15)!importa
 /* #20 / #14 popup titles: the old header band is gone, the title sits in the ribbon's band, centred */
 html.fx3e.gem body .bhead{background:none!important}
 html.fx3e.gem body #bPick .bhead{padding:2px 40px 20px!important;margin-left:16px!important;margin-right:24px!important;text-align:center!important}
-html.fx3e.gem body #pauseM .bhead{padding-bottom:30px!important;margin-top:-6px!important}
-html.fx3e.gem body #pauseM .bcard{padding-top:14px!important}
+html.fx3e.gem body #pauseM .bhead{padding-bottom:26px!important;margin-top:-14px!important;height:82px!important}
+html.fx3e.gem body #pauseM .bcard{padding-top:4px!important}
 /* #15 the picker close button on the card's corner, off the ribbon */
 html.fx3e.gem body #bpClose{top:-16px!important;right:-16px!important}
 /* #10 the Settings ribbon gets air under the frame */
-html.fx3e.gem body #settings .chead{margin-top:10px!important;padding-top:2px!important;padding-bottom:17px!important}
+html.fx3e.gem body #settings .chead{margin-top:10px!important;margin-left:-8px!important;margin-right:-8px!important;margin-bottom:6px!important;padding-top:2px!important;padding-bottom:17px!important}
 /* #6 / #13 round-button glyphs centred and a size that leaves the disc's ring visible */
 html.fx3e.gem body #cmBack{background-position:50% 50%,center!important;background-size:50% auto,100% 100%!important}
 html.fx3e.gem body #shopBack,html.fx3e.gem body #bbClose,html.fx3e.gem body #bpClose,html.fx3e.gem body .round.bx{background-position:50% 50%,center!important;background-size:44% auto,100% 100%!important}
@@ -37,9 +37,9 @@ html.fx3e.gem body #hand{width:76px!important;height:62px!important;background-p
 /* r1-1 the reset confirm's Restart: red text on the cream pill (was white, unreadable) */
 html.fx3e.gem body #resetYes{color:rgb(196,30,36)!important;-webkit-text-stroke:0!important;text-shadow:none!important}
 /* r1-3 SE: the Settings card fits between the top bar and the tab bar */
-@media (max-height:700px){html.fx3e.gem body #settings .card{transform:scale(.88)!important;transform-origin:50% 50%}}
+@media (max-height:700px){html.fx3e.gem body #settings .chead{margin-top:0!important;margin-bottom:6px!important}html.fx3e.gem body #settings .pillbtn.tog{margin-top:6px!important}html.fx3e.gem body #settings #setReset{margin-bottom:4px!important}html.fx3e.gem body #settings #setClose{margin-top:8px!important}}
 /* r1-15 Hard picker: the ribbon goes purple like the PLAY under it */
-html.fx3e.gem body #bPick.hard .bhead{filter:hue-rotate(238deg) saturate(1.15)}
+html.fx3e.gem body #bPick.hard .bhead{border-image-source:url(__RIBBON_HARD__)!important;text-shadow:0 .08em 0 rgb(74,20,128),0 .14em .14em rgba(0,0,0,.25)!important}
 /* r1-6 / r1-7 wrecking ball as big as the others; the sky bomb a bit smaller so its trail stays inside the ring */
 html.fx3e.gem body .bst[data-k="wreck"] .bi{width:46px!important;height:46px!important}
 html.fx3e.gem body .bst[data-k="sky"] svg.bi{background-size:84% auto!important}
@@ -49,7 +49,14 @@ html.fx3e.gem body #shopPlay::before{-webkit-text-stroke:1.5px rgb(20,70,15)!imp
 html.fx3e.gem body #result .card .big,html.fx3e.gem body #shop #shopPlay.big{-webkit-text-stroke:2.5px var(--ol2)!important}
 /* r1-8 / r1-9 hair-line seam where the cap meets the stretched middle (Chrome / Safari draw the 3 slices separately and antialias both
    edges): the same art, stretched, sits behind as background, so the 1 px gap shows green / cream instead of the scene */
-html.fx3e.gem body #ulPlate #play#play,html.fx3e.gem body #cmPlay#cmPlay,html.fx3e.gem body #shop #shopPlay#shopPlay{background:var(--gm-green) center/calc(100% - 4px) calc(100% - 8px) no-repeat!important;background-origin:border-box!important;background-clip:border-box!important}
+html.fx3e.gem body #ulPlate #play#play{background:var(--gm-green) center/calc(100% - 4px) calc(100% - 8px) no-repeat!important;background-origin:border-box!important;background-clip:border-box!important}
 html.fx3e.gem body #ulTop #hCoins#hCoins,html.fx3e.gem body #cmCoins#cmCoins{background:var(--fx3e-pill-coin) center/calc(100% - 4px) calc(100% - 6px) no-repeat!important;background-origin:border-box!important}
 /* r1-2 Pause: the old blue header band is a background image on the title; only the ribbon stays */
 html.fx3e.gem body #pauseM .bcard .bhead.bhead{background-image:none!important;background-color:transparent!important}
+/* round 2 (QA r2) */
+/* r2-6 the wrecking-ball chip: same art size as net / sky */
+html.fx3e.gem body #bottom .bst.bst[data-k="wreck"]::before{width:48px!important;height:48px!important;background-size:contain!important}
+/* r2-23 Upgrades coin count in the headline font like the other coin pills */
+html.fx3e.gem body #shopCoins,html.fx3e.gem body #shopCoins *{font-family:ULClean,Nunito,system-ui,sans-serif!important;font-weight:700!important}
+/* r2-18 SE: the Pause card stays above the BLAST button (rows and title a bit tighter on short screens) */
+@media (max-height:700px){html.fx3e.gem body #pauseM .bhead{height:72px!important;padding-bottom:22px!important}html.pol.fx3e.gem body #pauseM .polRows{gap:4px!important}html.pol.fx3e.gem body #pauseM .polRows .pmRow{height:44px!important;min-height:44px!important}html.fx3e.gem body #pauseM .big.sec{height:52px!important}}

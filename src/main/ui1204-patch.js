@@ -12,7 +12,8 @@ const MARK = '<!-- main/ui1204.js -->';
 if (src.includes(MARK)) { console.error('already patched (ui1204): ' + IN); process.exit(1); }
 const n = src.split('</body>').length - 1; if (n !== 1) { console.error((n ? 'DUPLICATE' : 'MISSING') + ' anchor </body>'); process.exit(1); }
 for (const need of ['<!-- main/fx1203e.js -->', 'id="ulTabs"', 'id="bpClose"', 'id="hand"', 'id="cmBack"']) if (!src.includes(need)) { console.error('MISSING engine text: ' + need); process.exit(1); }
-const CSS = fs.readFileSync(path.join(__dirname, '..', 'gemart', 'ui1204.css'), 'utf8');
+const CSS = fs.readFileSync(path.join(__dirname, '..', 'gemart', 'ui1204.css'), 'utf8')
+  .split('__RIBBON_HARD__').join('data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '..', 'gemart', 'assets-p1', 'ribbon-hard.webp')).toString('base64'));   // Hard picker ribbon: P1 ribbon recoloured purple (gemart/fix_p1.py)
 src = src.replace('</body>', MARK + '\n<script>/* ui1204: UI QA fixes; ?ui1204=0 = off */(function(){try{if(new URLSearchParams(location.search).get("ui1204")==="0")return;' +
   'var s=document.createElement("style");s.id="ui1204Css";s.textContent=' + JSON.stringify(CSS) + ';document.body.appendChild(s);}catch(e){}})();</script>\n</body>');
 if (path.resolve(OUT) === path.resolve(__dirname, '..', 'index.html')) { console.error('refusing to write games/blast/index.html'); process.exit(2); }
