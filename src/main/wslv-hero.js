@@ -495,6 +495,28 @@
       kd(at, "icyl", K.white, 0, y + 0.5 + RH + 0.5, 0, 0.12, 1.0, 0.12); kd(at, "ibox", SEA.red, 0.35, y + RH + 1.3, 0, 0.7, 0.4, 0.03);
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
     };
+    // Slot 7 "Grain Elevators" (05/12 Figma option A): a slender timber grain elevator. 4 legs with knee braces, P.ns tall boarded shaft
+    // storeys in the given colour, a white sign band, a ladder and a spout (decor), a gabled headhouse with a cupola on a light roof body.
+    // Kept lean (about 33 bodies at ns 3) so twelve fit the level budget.
+    V5_PARTS.wsElevator = function(P){
+      var n0 = blocks.length, MT = api.mat("wood"), hx = P.hx || 2.6, LH = P.lh || 4.0, SH = P.sh || 5.0, NS = P.ns || 3, y = 0, cw = P.c || K.red, cd = P.cd || K.woodD;
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hx + 3, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hx + 2.6);
+      var g = H.boxSt({ y0:0, h:LH, hx:hx, hz:hx, nx:2, nz:2, pw:0.9, mw:0.9, fl:0, MT:MT, deck:"mdW", skin:"open", dk:0.35, tp:K.woodD, td:K.plankD });
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ xface(g, f, 0, LH, hx - 0.45, K.woodD, 0.2); });
+      g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.3, p.spawn.z, 1.3, 0.6, 1.3); });
+      y = LH;
+      for(var s2 = 0; s2 < NS; s2++){
+        var st = H.boxSt({ y0:y, h:SH, hx:hx, hz:hx, nx:2, nz:2, pw:0.6, mw:0.5, fl:s2 + 1, MT:MT, deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.28, tp:cd, td:K.plankD, tw:cw });
+        st.walls.forEach(function(wl){ var l = L2(wl); boards(wl, cw, cd);
+          if(s2 === NS - 1){ onF(wl, "box", K.white, 0, SH/2 - 1.0, l*0.9, 0.9, 0.06); onF(wl, "box", cd, 0, SH/2 - 1.0, l*0.6, 0.18, 0.08); }
+          if(wl.a1face === "z+") onF(wl, "ibox", K.ink, l*0.3, 0, 0.12, SH, 0.1); });
+        y += SH; }
+      var at = mem("g7roofL", 0, y + 0.25, 0, 2*hx - 0.2, 0.5, 2*hx - 0.2, NS + 1, null, null, K.slate); at.tint = K.slate;
+      kd(at, "box", cw, 0, y + 1.4, 0, 2*hx*0.7, 2.2, 2*hx*0.8); kd(at, "prism", K.slate, 0, y + 3.1, 0, 2*hx*0.7 + 0.5, 1.4, 2*hx*0.8 + 0.4, 0, 0, 0);
+      kd(at, "box", K.white, 0, y + 4.1, 0, 0.9, 0.8, 0.9); kd(at, "cone", K.slateD, 0, y + 4.8, 0, 1.2, 0.6, 1.2);
+      kq(at, "box", K.iron, hx + 0.6, y - 2.5, 0, 0.3, 5.5, 0.3, 0, 0, 0.5);   // the spout
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hx + 3 };
+    };
     // The boardwalk (on the axis in front): P.n spans of a plank deck on timber bents (2 piles each), a rail, lamps, two kiosks (decor).
     V5_PARTS.wsBoardwalk = function(P){
       var n0 = blocks.length, MT = api.mat("wood"), n = P.n || 2, L = P.len || 5.5, hx = P.hx || 2.6, h = P.h || 3.0, Lz = n*L;
