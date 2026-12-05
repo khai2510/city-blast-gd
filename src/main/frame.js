@@ -76,6 +76,7 @@
     //    45-degree turn. The pad edge may run off the screen. Pivot, pad x1.2, front-on start, zoom-in, turn: as F7 / F8.
     //    ?camfit=pad = the F8 whole-pad framing (49c23ba).
     var FITPAD = Qf.get("camfit") === "pad";
+    var FX8 = Qf.get("fx1208") !== "0" && Qf.get("fx1204") !== "0";   // FIX-1208: CAM-ALL levels keep their one camera after a blast (API.refit)
     CF.turnDur = +(Qf.get("turndur") || 1.2);
     // FIX-1204 (04/12, Khai "the camera angle is still not fixed on many levels, above all the hard ones"; main/fx1204.js): (a) HCAM: the
     //   Mac hard levels (LV7O.isH: slots 14 19 34 39 44) take the CAM-ALL camera every other level has had since 23/11 (D-blast-CAMALL:
@@ -238,7 +239,11 @@
     var sl0 = startLevel;
     startLevel = function(){ FR.t0 = performance.now(); FR.hold = null; var r = sl0.apply(this, arguments); try{ padApply(); }catch(e){ console.error("main/frame.js F8", e); } try{ openLevel(); }catch(e){ FR.S = null; console.error("main/frame.js", e); } return r; };
     var stop = function(){ if(FR.S) FR.S.live = false; };
-    var da0 = detonateAll; detonateAll = function(){ stop(); return da0.apply(this, arguments); };   // BLAST: back to the whole-lot framing (v14 resets zoom / pan)
+    // FIX-1209 (ws-feel, tester 05/12 U-2 "vụ nổ nằm ở 1/3 trên màn hình, nửa dưới là cỏ"): BLAST on a CAM-ALL level keeps the level's one
+    // camera (D-blast-CAM-ONE) through the boom and the settle: before, detonateAll dropped the framing, so the collapse was shown from the
+    // engine's flat front view (the 45-degree turn undone, the buildings in the top ~40 %, grass below). ?fx1209=0 = as before.
+    var FX9 = Qf.get("fx1209") !== "0" && Qf.get("fx1204") !== "0", keep9 = function(){ return FX9 && FR.S && FR.S.ch && FR.S.t >= FR.S.dur; };
+    var da0 = detonateAll; detonateAll = function(){ if(!keep9()) stop(); var z9 = keep9() ? zoomT : null, r = da0.apply(this, arguments); if(z9 != null){ zoomT = z9; FR.kept9 = (FR.kept9 || 0) + 1; } return r; };   // BLAST: back to the whole-lot framing (v14 resets zoom / pan); FIX-1209: not on CAM-ALL
     var rf0 = resetFraming; resetFraming = function(){ stop(); return rf0.apply(this, arguments); };
     // F6: a turn (the engine's refit() for the new face) keeps the one distance of a CAM-HARD framing: dist, zoom and its far limit stay
     var rfz0 = refit; refit = function(){ var S = FR.S, b = false; try{ b = !!ballAim; }catch(e){}
@@ -295,7 +300,7 @@
       // F7 ?cam45=1: once the zoom-in is over, the view turns from the front to 45 degrees (ease-in-out), stopped by any touch
       if(S.turn && S.live && !S.turnDone && (S.t >= S.dur || S.par)){ S.tt = Math.min(CF.turnDur, S.tt + rdt*(S.ffK || 1)); var et = S.tt/CF.turnDur; et = et < 0.5 ? 4*et*et*et : 1 - Math.pow(-2*et + 2, 3)/2; S.yawD = S.yaw0D + S.turn*et; if(S.tt >= CF.turnDur) S.turnDone = true; }
       // F3: the weight (state x zoom: the whole-lot zoom 1 = no framing)
-      var wz = Math.max(0, Math.min(1, (S.zEnd - zoomK)/(S.zEnd - Math.max(S.zFrom, S.zOpen + 0.05)))), wt = S.live && (phase === "build" || phase === "plan" || phase === "count") ? wz : 0;
+      var wz = Math.max(0, Math.min(1, (S.zEnd - zoomK)/(S.zEnd - Math.max(S.zFrom, S.zOpen + 0.05)))), wt = S.live && (phase === "build" || phase === "plan" || phase === "count" || (FX9 && S.ch && (phase === "boom" || phase === "settle"))) ? wz : 0;
       if(S.refit && S.dur > 0) wt = Math.min(wt, 1 - Math.pow(1 - Math.min(1, S.t/S.dur), 3));   // F5 (b): the look-at / offset ease in with the zoom
       FR.W = wt >= FR.W || REDUCED ? wt : damp(FR.W, wt, wSp, 0.3, rdt); if(FR.W < 1e-3 && wt === 0) FR.W = 0;
       var W = FR.W;
@@ -338,7 +343,15 @@
       return n ? new Float32Array(P) : null; };
         API.refit = function(){
       if(OFF || !R22 || manual || screen !== "game" || phase !== "plan" || !L || !blocks.length) return null;
-      var ch = isCH(), lotLv = isHard() || !!L.boss || ch, H = remPts(lotLv); if(!H) return null;
+      var ch = isCH(), lotLv = isHard() || !!L.boss || ch;
+      // FIX-1208 (ws-feel, tester 05/12 U-1 P0 "camera ở lần chơi thứ hai sai ở 4/7 màn"): on a CAM-ALL level planning resumes on the
+      // level's ONE camera (D-blast-CAM-ONE): the opening framing (its distance, pad pivot, 45-degree view) is taken up again as it was;
+      // no new fit onto what still stands (L3 D 124.9 -> 69.6, only the red roof; L2 / L4 / L6 the standing part pushed to an edge and a
+      // swipe orbiting the rubble; L7 D 156 -> 172). FR.W eases back from 0 (FIX-1205 glides). ?fx1208=0 = the R22 / GD-137 refit below.
+      var P8 = FR.S;
+      if(FX8 && ch && P8 && P8.ch && !P8.refit && P8.t >= P8.dur){ P8.live = true; P8.fixN = 40; zoomT = P8.zOpen; FR.W = 0; FR.n++; FR.kept8 = (FR.kept8 || 0) + 1;
+        return { zOpen:+P8.zOpen.toFixed(3), zFrom:+P8.zOpen.toFixed(3), fitW:P8.fitW, fitH:P8.fitH, bind:P8.bind, kept:true }; }
+      var H = remPts(lotLv); if(!H) return null;
       var S = { lv:levelIdx + 1, hard:lotLv, refit:true, pts:H.pts, hx:H.hx, hz:H.hz, yawD:0, yawOpen:baseYaw, pitch:pitch, fillH:FILL_HH, fillW:Math.max(0.5, (VW - 2*SIDE_PX)/VW),
         live:true, t:0, dur:REDUCED ? 0 : 0.5, D:dist, sx:0, sy:0, sxSp:{v:0}, sySp:{v:0}, closeO:0 };
       if(ch){ S.ch = true; var P0 = FR.S; if(P0 && P0.ch && P0.turn){ S.turn = P0.turn; S.yaw0D = P0.yaw0D; S.yawD = P0.yawD; S.turnDone = true; }   // F7: the ?cam45 view is kept
