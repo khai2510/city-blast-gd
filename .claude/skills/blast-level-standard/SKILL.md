@@ -28,6 +28,27 @@ File này là nguồn chuẩn duy nhất cho việc làm màn. Gặp mâu thuẫ
 6. Duyệt trên giấy trước, dựng sau.
 7. Không bỏ bước nào, kể cả khi chạy theo lô hay chạy tự động. Mỗi màn đầu tư công sức cao nhất.
 
+### 1b. Yêu cầu gốc của Khai (benchmark màn 32)
+
+Nguyên văn và ngày ở `city-blast/levels-gd/L32-KHAI-INPUT.md`.
+
+| Chủ đề | Yêu cầu |
+|---|---|
+| Thời lượng | Một màn chơi khoảng 2 phút. |
+| Bài học | Mỗi màn dạy một điều; không áp dụng điều đó thì thua. Dạy giãn ra: sau một bài học, cho 3–4 màn trải nghiệm nó (kèm cảm giác domino, bùng nổ) rồi mới sang bài mới. |
+| Đồ sộ | Toà phải to và đồ sộ, không chỉ cao; nhiều lớp, có kết cấu nhìn được bên trong (kính, xoay và zoom để xem từng tầng). Không làm hình trụ trông như đồ chơi. |
+| Đổ nhiều nhịp | Đặt yếu tố gãy ở giữa thân (tầng 3, 4, 7, 10…) để toà đổ thành nhiều lần, không chỉ nổ đế. |
+| Vật liệu | Thang gỗ < gạch < bê tông cốt thép < thép: TNT tác động giảm dần. Không có vật liệu miễn nhiễm hoàn toàn: hai quả đặt cùng chỗ thì cộng sức phá. Kính không nằm trong thang (chỉ trang trí). Vật liệu và chân đế chọn theo đường độ khó và thời điểm muốn mở, không phải màn nào cũng cứng. |
+| Độ khó | Khó vì vật liệu kiên cố và phải tìm cách, không phải vì vài quả đã sập cả toà. Người chơi giỏi vẫn chơi vừa hết bom. |
+| Chỉnh độ khó | Dựng công trình trước, chơi thử, xem số; chỉnh độ khó bằng toà bên cạnh và yếu tố xung quanh, không sửa công trình. |
+| Bố cục | Có tổ chức; không sát nhau chen chúc, không ngẫu nhiên. Mọi toà đều đầu tư kiến trúc như toà thật. |
+| Bom | Màn thường từ 10 TNT (màn 1: 4); có thể thấp hơn 10 với màn dựng theo kiểu màn 32 (màn 32 có 9). |
+
+Chỗ đang mâu thuẫn, chờ Khai chốt:
+- Khai (12/11) muốn dựng giống công trình nổi tiếng ("bê nguyên si cái biểu tượng"), rồi cho biến tấu (D-blast-ART-2). Quy định repo lại cấm sao chép công trình thật. File này đang theo "chỉ lấy cảm hứng".
+- Khai (12/11) nói không giới hạn số khối (D-blast-NOCAP). Cổng 9 đang giữ ngân sách vật lý: mỗi toà ≤ 270 khối, cả màn ≤ 450, để game không giật.
+- Bài học đòn bẩy (quét, chuỗi) gần như luôn làm cổng "3 quả < 50%" trượt.
+
 ## 2. Quy trình chuẩn
 
 ### Giai đoạn A · Trên giấy, cho cả chặng
