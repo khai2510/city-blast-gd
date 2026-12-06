@@ -109,6 +109,14 @@ const STEPS = [
     src: ['main/fx1213-patch.js', 'main/fx1213.js'], marks: ['<!-- main/fx1213.js -->', '// ---- main/fx1213.js', '// ---- end main/fx1213.js'] },
   { id: 'wslv', what: 'Level WS 04/12 (Khai, STANDARD-1204): slots 1-10 tuned at load: bigger hero on 2/4/8/10/3, TNT 3:6->10, 5:11->13, 6:17->11, 9:11->12, 10:7->10; ?wslv=0 off', run: ['main/wslv-patch.js', '$IN', '$OUT'],
     src: ['main/wslv-patch.js', 'main/wslv-hero.js', 'main/wslv.js'], marks: ['<!-- main/wslv.js -->', '// ---- main/wslv-hero.js', '// ---- end main/wslv-hero.js', '// ---- main/wslv.js', '// ---- end main/wslv.js'] },
+  // ---- Agents-Game (FIX-1203e, Khai 03/12: TEST build with the new Gemini art; view only, LAST): reuses gem-art (src/gemart) with src/gemart/assets-1203e
+  { id: 'fx1203e', what: 'FIX-1203e + Art WS 04/12 (Khai): Gemini art P1 (bright toy style, src/gemart/assets-p1) on the UI kit, icons, map nodes and level textures; the Home scene stays the game\'s own (FX3E_HOME=off); ?fx1203e=0 = off', run: ['main/fx1203e-patch.js', '$IN', '$OUT'], env: { FX3E_ASSETS: G('gemart', 'assets-p1'), FX3E_HOME: 'off', FX3E_GROUND: 'off' },
+    src: ['main/fx1203e-patch.js', 'main/fx1203e.js', 'gemart/prep1203e.py', 'gemart/prep_p1.py', 'gemart/fix_p1.py', 'gemart/assets-p1/assets.json'].concat(Object.keys(require('../gemart/assets-p1/assets.json')).map(n => 'gemart/assets-p1/' + n + '.webp')), marks: ['<!-- main/fx1203e.js -->', '// ---- main/fx1203e.js', '// ---- end main/fx1203e.js', 'id="fx1203eCss"'] },
+  // ---- Art WS (Khai 04/12): the chosen type, LAST
+  { id: 'art1204', what: 'Art WS 04/12 (Khai): type: Bebas Neue headlines + Barlow body (re-declared ULClean / Nunito), genre headlines (CAPS, thin outline, hard drop shadow); ?art1204=0 = off', run: ['main/art1204-patch.js', '$IN', '$OUT'],
+    src: ['main/art1204-patch.js', 'gemart/fonts/bebas-neue.woff2', 'gemart/fonts/barlow-500.woff2', 'gemart/fonts/barlow-800.woff2'], marks: ['<!-- main/art1204.js -->', 'art1204Css'] },
+  { id: 'ui1204', what: 'Art WS 04/12: UI QA fixes for the P1 skin (tab bar band, tab icons above labels, popup titles in the ribbon, close on the card corner, centred glyphs, one-size booster icons, tutorial fingertip); ?ui1204=0 = off', run: ['main/ui1204-patch.js', '$IN', '$OUT'],
+    src: ['main/ui1204-patch.js', 'gemart/ui1204.css', 'gemart/assets-p1/ribbon-hard.webp', 'gemart/assets-p1/btn-green-l.webp', 'gemart/assets-p1/btn-green-m.webp', 'gemart/assets-p1/btn-green-r.webp', 'gemart/assets-p1/pill-coin-l.webp', 'gemart/assets-p1/pill-coin-m.webp', 'gemart/assets-p1/pill-coin-r.webp', 'gemart/assets-p1/card-keep.webp'], marks: ['<!-- main/ui1204.js -->', 'ui1204Css'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
