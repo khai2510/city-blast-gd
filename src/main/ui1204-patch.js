@@ -12,6 +12,11 @@ const MARK = '<!-- main/ui1204.js -->';
 if (src.includes(MARK)) { console.error('already patched (ui1204): ' + IN); process.exit(1); }
 const n = src.split('</body>').length - 1; if (n !== 1) { console.error((n ? 'DUPLICATE' : 'MISSING') + ' anchor </body>'); process.exit(1); }
 for (const need of ['<!-- main/fx1203e.js -->', 'id="ulTabs"', 'id="bpClose"', 'id="hand"', 'id="cmBack"']) if (!src.includes(need)) { console.error('MISSING engine text: ' + need); process.exit(1); }
+// UX-172 (Lead 06/12): the "New: Blue Building" card art is redrawn to match the protected building in the levels (cream walls, yellow band,
+// blue roof; was an all-sky-blue house). gemart/assets-p1/card-keep.webp = the card's own render, recoloured (gemart/fix_p1.py notes).
+{ const K = /keep:"data:image\/webp;base64,[^"]+"/g, n = (src.match(K) || []).length;
+  if (n !== 1) { console.error((n ? 'DUPLICATE' : 'MISSING') + ' intro card art keep:"data:image/webp…"'); process.exit(1); }
+  src = src.replace(K, 'keep:"data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '..', 'gemart', 'assets-p1', 'card-keep.webp')).toString('base64') + '"'); }
 const CSS = fs.readFileSync(path.join(__dirname, '..', 'gemart', 'ui1204.css'), 'utf8')
   .replace(/__P1:([a-z-]+)__/g, (m, n) => 'data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '..', 'gemart', 'assets-p1', n + '.webp')).toString('base64'))   // cut P1 pieces (gemart/fix_p1.py)
   .split('__RIBBON_HARD__').join('data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '..', 'gemart', 'assets-p1', 'ribbon-hard.webp')).toString('base64'));   // Hard picker ribbon: P1 ribbon recoloured purple (gemart/fix_p1.py)
