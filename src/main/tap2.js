@@ -91,7 +91,7 @@
         Object.keys(inst).forEach(function(k){ if(k !== "base" && k !== "kbase" && k !== "crate" && inst[k] && inst[k].mesh && inst[k].mesh.visible) meshes.push(inst[k].mesh); });
         if(MB.mesh && MB.mesh.visible) meshes.push(MB.mesh);
         if(typeof L6_KD !== "undefined" && L6_KD.mesh) Object.keys(L6_KD.mesh).forEach(function(g){ var q = L6_KD.mesh[g]; if(q && q.visible){ kd.add(q); meshes.push(q); } });
-        var hits = ray.intersectObjects(meshes, false), kdA = null;, soft1 = null, softD = 0;
+        var hits = ray.intersectObjects(meshes, false), kdA = null, soft1 = null, softD = 0;
         for(var i=0;i<hits.length;i++){
           var h = hits[i], b, n;
           if(kd.has(h.object)){ b = kdHost(h.object, h.instanceId); if(!b || b.dead) continue; if(b.anchor){ if(pickOpt.kdThrough){ if(!kdA) kdA = h.point.clone(); continue; } return null; }   // dress on the ground slab: not a building (R20 kdThrough: the ray goes on, polish.js U-2)
