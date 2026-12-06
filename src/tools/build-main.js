@@ -103,6 +103,8 @@ const STEPS = [
     src: ['main/fx1204-patch.js', 'main/fx1204.js'], marks: ['<!-- main/fx1204.js -->', '// ---- main/fx1204.js', '// ---- end main/fx1204.js'] },
   { id: 'fx1205', what: 'ws-feel FIX-1205: the post-blast reframe is ONE glide (the camera chain run to rest in its first frame, the drawn pose eased once old -> new; no hunting turn, no 2-step F5 (b) sideways slide); Reduce Motion unchanged; ?fx1205=0 = off', run: ['main/fx1205-patch.js', '$IN', '$OUT'],
     src: ['main/fx1205-patch.js', 'main/fx1205.js'], marks: ['<!-- main/fx1205.js -->', '// ---- main/fx1205.js', '// ---- end main/fx1205.js'] },
+  { id: 'wslv', what: 'Level WS 04/12 (Khai, STANDARD-1204): slots 1-10 tuned at load: bigger hero on 2/4/8/10/3, TNT 3:6->10, 5:11->13, 6:17->11, 9:11->12, 10:7->10; ?wslv=0 off', run: ['main/wslv-patch.js', '$IN', '$OUT'],
+    src: ['main/wslv-patch.js', 'main/wslv-hero.js', 'main/wslv.js'], marks: ['<!-- main/wslv.js -->', '// ---- main/wslv-hero.js', '// ---- end main/wslv-hero.js', '// ---- main/wslv.js', '// ---- end main/wslv.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
