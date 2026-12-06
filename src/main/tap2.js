@@ -80,6 +80,8 @@
       //      2.5 m out from the pier: TNT left on the pilaster face did a third of a leg). main/occlude.js still DRAWS it on the
       //      dress the finger touched. Far dress (sails, crowns) keeps the old exact point. The bots / test API never use this path.
       var NOPICK = { a1lite:1 }, DRESS_SNAP = 3.0;
+      var FX12 = Qt.get("fx1212") !== "0", SOFT_M = 6, FX12N = api.fx1212 = { on:FX12, n:0 };   // FIX-1212: rubble / trees do not catch a tap meant for a standing member
+      var soft = function(b){ if(b.prop) return true; try{ return !!(b.spawn && b.P && !b.anchor && !standing(b)); }catch(e){ return false; } };
       var noPick = function(b){ return !!(b && (NOPICK[b.key] || b.noPick)); };
       api.noPick = function(){ return Object.keys(NOPICK); };
       t2Pick = function(cx, cy){
@@ -89,7 +91,7 @@
         Object.keys(inst).forEach(function(k){ if(k !== "base" && k !== "kbase" && k !== "crate" && inst[k] && inst[k].mesh && inst[k].mesh.visible) meshes.push(inst[k].mesh); });
         if(MB.mesh && MB.mesh.visible) meshes.push(MB.mesh);
         if(typeof L6_KD !== "undefined" && L6_KD.mesh) Object.keys(L6_KD.mesh).forEach(function(g){ var q = L6_KD.mesh[g]; if(q && q.visible){ kd.add(q); meshes.push(q); } });
-        var hits = ray.intersectObjects(meshes, false), kdA = null;
+        var hits = ray.intersectObjects(meshes, false), kdA = null;, soft1 = null, softD = 0;
         for(var i=0;i<hits.length;i++){
           var h = hits[i], b, n;
           if(kd.has(h.object)){ b = kdHost(h.object, h.instanceId); if(!b || b.dead) continue; if(b.anchor){ if(pickOpt.kdThrough){ if(!kdA) kdA = h.point.clone(); continue; } return null; }   // dress on the ground slab: not a building (R20 kdThrough: the ray goes on, polish.js U-2)
@@ -102,8 +104,15 @@
           if(!b || b.dead || noPick(b)) continue;
           n = h.face ? h.face.normal.clone().applyQuaternion(b.Q).normalize() : ray.ray.direction.clone().negate();
           if(n.dot(ray.ray.direction) > 0) n.negate();   // always the face toward the finger
+          // FIX-1212 (ws-feel, tester 06/12 L5: "TNT đặt vào chân nhà bị dính lên gạch vụn hoặc cây"): fallen rubble or a prop (tree)
+          // first on the ray is kept as the fallback only; a STANDING member right behind it (<= SOFT_M along the ray) takes the TNT.
+          // Nothing else changes: a tap with no standing member behind the rubble / tree is as before. ?fx1212=0 = off.
+          if(FX12 && soft(b)){ if(!soft1){ soft1 = { block:b, point:h.point.clone(), normal:n }; softD = h.distance; } continue; }
+          if(soft1 && h.distance - softD > SOFT_M) return soft1;
+          if(soft1) FX12N.n++;
           return { block:b, point:h.point.clone(), normal:n };
         }
+        if(soft1) return soft1;
         if(pickOpt.miss && !pickOpt.busy){ pickOpt.busy = true; try{ return pickOpt.miss(cx, cy, t2Pick, kdA) || null; } finally { pickOpt.busy = false; } }   // R20 (polish.js U-2): a tap in a gap inside a building
         return null;
       };
