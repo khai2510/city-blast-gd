@@ -105,6 +105,8 @@ const STEPS = [
     src: ['main/fx1205-patch.js', 'main/fx1205.js'], marks: ['<!-- main/fx1205.js -->', '// ---- main/fx1205.js', '// ---- end main/fx1205.js'] },
   { id: 'fx1211', what: 'ws-feel FIX-1211 (tester 06/12 UX-174): the Wrecking Ball chip is drawn armed (gold) only when a tap can use it, not during a swing (it is disabled then); ?fx1211=0 = off', run: ['main/fx1211-patch.js', '$IN', '$OUT'],
     src: ['main/fx1211-patch.js', 'main/fx1211.js'], marks: ['<!-- main/fx1211.js -->', '// ---- main/fx1211.js', '// ---- end main/fx1211.js'] },
+  { id: 'fx1213', what: 'ws-feel FIX-1213 (tester 06/12 UX-158): the mid-level booster card shows and spends the settled coins only (FIX-1202d pending debris coins set aside); the pill shows the settled count after a buy; ?fx1213=0 = off', run: ['main/fx1213-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1213-patch.js', 'main/fx1213.js'], marks: ['<!-- main/fx1213.js -->', '// ---- main/fx1213.js', '// ---- end main/fx1213.js'] },
   { id: 'wslv', what: 'Level WS 04/12 (Khai, STANDARD-1204): slots 1-10 tuned at load: bigger hero on 2/4/8/10/3, TNT 3:6->10, 5:11->13, 6:17->11, 9:11->12, 10:7->10; ?wslv=0 off', run: ['main/wslv-patch.js', '$IN', '$OUT'],
     src: ['main/wslv-patch.js', 'main/wslv-hero.js', 'main/wslv.js'], marks: ['<!-- main/wslv.js -->', '// ---- main/wslv-hero.js', '// ---- end main/wslv-hero.js', '// ---- main/wslv.js', '// ---- end main/wslv.js'] },
 ];
