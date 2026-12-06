@@ -40,10 +40,24 @@ const lowPick = (p) => p.evaluate(() => { const B = window.__blast; const c = B.
       await p.waitForFunction(() => window.__blast && window.__blast.state, null, { timeout: 120000 }); await p.waitForTimeout(1500);
       await tapEl(p, '#play'); await toPlan(p);
       const a = await meas(p); await p.screenshot({ path: path.join(OUT, 'L' + lv + '-1st.jpg'), type: 'jpeg', quality: 70 });
-      const WAVE = process.env.WAVE === '1';
+      const WAVE = process.env.WAVE === '1' || !!process.env.WAVES;
       if (!WAVE) await p.evaluate(() => window.__blast.test.setStock({ tnt: 1 }));
       for (let k = 0; k < 6 && await p.evaluate(() => window.__blast.state().placed === 0); k++) { const m = await lowPick(p); if (m) await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(700); }
       let label = 'wave2';
+      if (process.env.WAVES) { const NW = +process.env.WAVES, W = [];
+        const stand = () => p.evaluate(() => { const B = window.__blast, M = B.members().filter(m => !m.keep && !m.prop && m.standing !== false), top = 111, bot = 660;
+          const on = M.filter(m => m.sx >= 0 && m.sx <= 393 && m.sy >= top && m.sy <= bot); const out = M.filter(m => !(m.sx >= 0 && m.sx <= 393 && m.sy >= top && m.sy <= bot));
+          return { n: M.length, out: out.length, outL: out.filter(m => m.sx < 0).length, outR: out.filter(m => m.sx > 393).length, outB: out.filter(m => m.sy > bot).length, D: B.frame.measure(false).D, ph: B.state().phase, tnt: (B.state().stock || {}).tnt }; });
+        for (let w = 1; w <= NW; w++) {
+          const hosts = () => p.evaluate(() => window.__blast.chargeHosts().length), h0 = await hosts();
+          for (let k = 0; k < 6 && (await hosts()) === h0 && w > 1; k++) { const m = await lowPick(p); if (m) await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(700); }
+          if (w > 1 && (await hosts()) === h0) { console.log('  L' + lv + ' no TNT placed', JSON.stringify(await lowPick(p)), JSON.stringify(await p.evaluate(() => { const s = window.__blast.state(); return { ph: s.phase, sc: s.screen, placed: s.placed, stock: s.stock }; }))); break; }
+          await tapEl(p, '#blast'); await p.waitForFunction(() => window.__blast.state().phase !== 'plan', null, { timeout: 60000 });
+          await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase === 'plan'; }, null, { timeout: 300000, polling: 200 });
+          if (await p.evaluate(() => window.__blast.state().screen !== 'game')) { console.log('  L' + lv + ' level ended after placement ' + w); break; }
+          await toPlan(p); const st = await stand(); W.push(st); await p.screenshot({ path: path.join(OUT, 'L' + lv + '-w' + (w + 1) + '.jpg'), type: 'jpeg', quality: 65 });
+          console.log('  L' + lv + ' placement ' + (w + 1), JSON.stringify(st)); }
+        res['L' + lv] = { first: a, waves: W }; await ctx.close(); continue; }
       if (WAVE) { await tapEl(p, '#blast'); await p.waitForFunction(() => window.__blast.state().phase === 'boom', null, { timeout: 60000, polling: 16 }); await p.waitForTimeout(350); await p.screenshot({ path: path.join(OUT, 'L' + lv + '-boom.jpg'), type: 'jpeg', quality: 70 }); await p.waitForTimeout(900); await p.screenshot({ path: path.join(OUT, 'L' + lv + '-boom2.jpg'), type: 'jpeg', quality: 70 });
         await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase === 'plan' || s.phase === 'done'; }, null, { timeout: 300000, polling: 200 });
         await toPlan(p); }
