@@ -1,0 +1,3863 @@
+{
+ "1": {
+  "name": "Twin Mills",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    3
+   ],
+   "B": 4,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    4
+   ],
+   "B": 4,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    4
+   ],
+   "B": 4,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 4,
+  "tntMode": 4,
+  "tntMed": 4,
+  "tntMax": 4,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 100
+ },
+ "2": {
+  "name": "Pit Head",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    9
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    10
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    5
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 10,
+  "tntMode": 9,
+  "tntMed": 9,
+  "tntMax": 10,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 100
+ },
+ "3": {
+  "name": "Market Hall",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    90
+   ],
+   "used": [
+    4
+   ],
+   "B": 6,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    3
+   ],
+   "B": 6,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    3
+   ],
+   "B": 6,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 6,
+  "tntMode": 3,
+  "tntMed": 3,
+  "tntMax": 4,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 100
+ },
+ "4": {
+  "name": "Hop Kiln",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    8
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    10
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    4
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 10,
+  "tntMode": 8,
+  "tntMed": 8,
+  "tntMax": 10,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 99
+ },
+ "5": {
+  "name": "Shot Tower",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    92
+   ],
+   "used": [
+    11
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    9
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    91
+   ],
+   "used": [
+    8
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 11,
+  "tntMode": 11,
+  "tntMed": 9,
+  "tntMax": 11,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 92
+ },
+ "6": {
+  "name": "Gas Works",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    97
+   ],
+   "used": [
+    10
+   ],
+   "B": 17,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    14
+   ],
+   "B": 17,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    7
+   ],
+   "B": 17,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 17,
+  "tntMode": 10,
+  "tntMed": 10,
+  "tntMax": 14,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 97
+ },
+ "7": {
+  "name": "Grand Arch",
+  "casual": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    90,
+    96,
+    95,
+    96,
+    96
+   ],
+   "used": [
+    9,
+    10,
+    10,
+    10,
+    10
+   ],
+   "B": 10,
+   "why": [
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    62,
+    62,
+    62,
+    62,
+    62
+   ],
+   "used": [
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "B": 10,
+   "why": [
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral"
+   ]
+  },
+  "expert": {
+   "att": 2,
+   "n": 2,
+   "win": true,
+   "pcts": [
+    98,
+    95
+   ],
+   "used": [
+    8,
+    10
+   ],
+   "B": 10,
+   "why": [
+    "LOSE collateral",
+    "WIN"
+   ]
+  },
+  "B": 10,
+  "tntMode": 10,
+  "tntMed": 10,
+  "tntMax": 10,
+  "tries": 12,
+  "wins": 1,
+  "bins": {
+   "<50": 0,
+   "50-69": 5,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 6,
+   "nearWin85-90": 0,
+   "win91+": 1
+  },
+  "pctMed": 92.5
+ },
+ "8": {
+  "name": "Airfield Tower",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    7
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    10
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    97
+   ],
+   "used": [
+    5
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 10,
+  "tntMode": 7,
+  "tntMed": 7,
+  "tntMax": 10,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 97
+ },
+ "9": {
+  "name": "Boiler Stack",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    10
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    9
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    10
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 11,
+  "tntMode": 10,
+  "tntMed": 10,
+  "tntMax": 10,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 96
+ },
+ "10": {
+  "name": "Monorail Station",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    5
+   ],
+   "B": 7,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    5
+   ],
+   "B": 7,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    5
+   ],
+   "B": 7,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 7,
+  "tntMode": 5,
+  "tntMed": 5,
+  "tntMax": 5,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 100
+ },
+ "11": {
+  "name": "Dome Hall",
+  "casual": {
+   "att": 3,
+   "n": 3,
+   "win": true,
+   "pcts": [
+    84,
+    82,
+    85
+   ],
+   "used": [
+    8,
+    8,
+    7
+   ],
+   "B": 8,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    69,
+    69,
+    69,
+    74,
+    69
+   ],
+   "used": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "B": 8,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "expert": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    87,
+    27,
+    69,
+    85,
+    87
+   ],
+   "used": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "B": 8,
+   "why": [
+    "LOSE collateral",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE collateral",
+    "LOSE collateral"
+   ]
+  },
+  "B": 8,
+  "tntMode": 7,
+  "tntMed": 7,
+  "tntMax": 7,
+  "tries": 13,
+  "wins": 1,
+  "bins": {
+   "<50": 1,
+   "50-69": 5,
+   "nearLoss70-84": 3,
+   "lostBlue85+": 3,
+   "nearWin85-90": 1,
+   "win91+": 0
+  },
+  "pctMed": 74
+ },
+ "12": {
+  "name": "Drive-in",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    90
+   ],
+   "used": [
+    6
+   ],
+   "B": 16,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    8
+   ],
+   "B": 16,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    90
+   ],
+   "used": [
+    10
+   ],
+   "B": 16,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 16,
+  "tntMode": 6,
+  "tntMed": 8,
+  "tntMax": 10,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 2,
+   "win91+": 1
+  },
+  "pctMed": 90
+ },
+ "13": {
+  "name": "Pier Pavilion",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    8
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    90
+   ],
+   "used": [
+    12
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    89
+   ],
+   "used": [
+    8
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 14,
+  "tntMode": 8,
+  "tntMed": 8,
+  "tntMax": 12,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 2,
+   "win91+": 1
+  },
+  "pctMed": 90
+ },
+ "14": {
+  "name": "Watch Keep",
+  "casual": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    29,
+    25,
+    28,
+    28,
+    63
+   ],
+   "used": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "B": 25,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    28,
+    29,
+    27,
+    28,
+    28
+   ],
+   "used": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "B": 25,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "expert": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    14,
+    28,
+    27,
+    54,
+    27
+   ],
+   "used": [
+    25,
+    25,
+    25,
+    25,
+    25
+   ],
+   "B": 25,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "B": 25,
+  "tntMode": null,
+  "tntMed": null,
+  "tntMax": null,
+  "tries": 15,
+  "wins": 0,
+  "bins": {
+   "<50": 13,
+   "50-69": 2,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 0
+  },
+  "pctMed": 28
+ },
+ "15": {
+  "name": "Fire Station",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    8
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    9
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    6
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 11,
+  "tntMode": 8,
+  "tntMed": 8,
+  "tntMax": 9,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 99
+ },
+ "16": {
+  "name": "Valley Station",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    6
+   ],
+   "B": 13,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    89
+   ],
+   "used": [
+    7
+   ],
+   "B": 13,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    4
+   ],
+   "B": 13,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 13,
+  "tntMode": 6,
+  "tntMed": 6,
+  "tntMax": 7,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 94
+ },
+ "17": {
+  "name": "Floodlit Stand",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    6
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    76,
+    76,
+    76,
+    75,
+    75
+   ],
+   "used": [
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "B": 11,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    8
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 11,
+  "tntMode": 6,
+  "tntMed": 7.0,
+  "tntMax": 8,
+  "tries": 7,
+  "wins": 2,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 5,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 2
+  },
+  "pctMed": 76
+ },
+ "18": {
+  "name": "Roadside Motel",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    6
+   ],
+   "B": 15,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    11
+   ],
+   "B": 15,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    6
+   ],
+   "B": 15,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 15,
+  "tntMode": 6,
+  "tntMed": 6,
+  "tntMax": 11,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 99
+ },
+ "19": {
+  "name": "Grand Stage",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    24
+   ],
+   "B": 24,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    81,
+    81,
+    81,
+    81,
+    81
+   ],
+   "used": [
+    24,
+    24,
+    24,
+    24,
+    24
+   ],
+   "B": 24,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "expert": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    54,
+    71,
+    81,
+    68,
+    78
+   ],
+   "used": [
+    24,
+    24,
+    24,
+    24,
+    19
+   ],
+   "B": 24,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE collateral"
+   ]
+  },
+  "B": 24,
+  "tntMode": 24,
+  "tntMed": 24,
+  "tntMax": 24,
+  "tries": 11,
+  "wins": 1,
+  "bins": {
+   "<50": 0,
+   "50-69": 2,
+   "nearLoss70-84": 8,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 0
+  },
+  "pctMed": 81
+ },
+ "20": {
+  "name": "Needle Court",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    8
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    9
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    97
+   ],
+   "used": [
+    7
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 12,
+  "tntMode": 8,
+  "tntMed": 8,
+  "tntMax": 9,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 94
+ },
+ "21": {
+  "name": "Bathhouse",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    88
+   ],
+   "used": [
+    8
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    11
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    95
+   ],
+   "used": [
+    14
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 14,
+  "tntMode": 8,
+  "tntMed": 11,
+  "tntMax": 14,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 95
+ },
+ "22": {
+  "name": "Doorstop Corner",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    7
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    8
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    7
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 12,
+  "tntMode": 7,
+  "tntMed": 7,
+  "tntMax": 8,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 99
+ },
+ "23": {
+  "name": "Glass Point",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    9
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    10
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    95
+   ],
+   "used": [
+    6
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 14,
+  "tntMode": 9,
+  "tntMed": 9,
+  "tntMax": 10,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 96
+ },
+ "24": {
+  "name": "Lift Bridge",
+  "casual": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    51,
+    51,
+    48,
+    52,
+    29
+   ],
+   "used": [
+    4,
+    6,
+    6,
+    6,
+    6
+   ],
+   "B": 6,
+   "why": [
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE pct",
+    "LOSE collateral",
+    "LOSE collateral"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    69,
+    67,
+    68,
+    68,
+    71
+   ],
+   "used": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "B": 6,
+   "why": [
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral"
+   ]
+  },
+  "expert": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    39,
+    52,
+    66,
+    51,
+    55
+   ],
+   "used": [
+    6,
+    6,
+    6,
+    6,
+    5
+   ],
+   "B": 6,
+   "why": [
+    "LOSE pct",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE pct",
+    "LOSE collateral"
+   ]
+  },
+  "B": 6,
+  "tntMode": null,
+  "tntMed": null,
+  "tntMax": null,
+  "tries": 15,
+  "wins": 0,
+  "bins": {
+   "<50": 3,
+   "50-69": 11,
+   "nearLoss70-84": 1,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 0
+  },
+  "pctMed": 52
+ },
+ "25": {
+  "name": "Tram Depot",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    9
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    11
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    8
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 11,
+  "tntMode": 9,
+  "tntMed": 9,
+  "tntMax": 11,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 100
+ },
+ "26": {
+  "name": "Rail Terminus",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    88
+   ],
+   "used": [
+    4
+   ],
+   "B": 8,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    93
+   ],
+   "used": [
+    6
+   ],
+   "B": 8,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    93
+   ],
+   "used": [
+    5
+   ],
+   "B": 8,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 8,
+  "tntMode": 4,
+  "tntMed": 5,
+  "tntMax": 6,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 93
+ },
+ "27": {
+  "name": "Tock Yard",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    97
+   ],
+   "used": [
+    7
+   ],
+   "B": 20,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    13
+   ],
+   "B": 20,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    7
+   ],
+   "B": 20,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 20,
+  "tntMode": 7,
+  "tntMed": 7,
+  "tntMax": 13,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 98
+ },
+ "28": {
+  "name": "Rivet Depot",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    88
+   ],
+   "used": [
+    8
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    13
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    13
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 14,
+  "tntMode": 13,
+  "tntMed": 13,
+  "tntMax": 13,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 2,
+   "win91+": 1
+  },
+  "pctMed": 88
+ },
+ "29": {
+  "name": "Dome Works",
+  "casual": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    12,
+    56,
+    23,
+    23,
+    22
+   ],
+   "used": [
+    4,
+    8,
+    8,
+    8,
+    8
+   ],
+   "B": 8,
+   "why": [
+    "LOSE collateral",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    78,
+    79,
+    78,
+    81,
+    78
+   ],
+   "used": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "B": 8,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "expert": {
+   "att": 2,
+   "n": 2,
+   "win": true,
+   "pcts": [
+    27,
+    87
+   ],
+   "used": [
+    8,
+    8
+   ],
+   "B": 8,
+   "why": [
+    "LOSE pct",
+    "WIN"
+   ]
+  },
+  "B": 8,
+  "tntMode": 8,
+  "tntMed": 8,
+  "tntMax": 8,
+  "tries": 12,
+  "wins": 1,
+  "bins": {
+   "<50": 5,
+   "50-69": 1,
+   "nearLoss70-84": 5,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 0
+  },
+  "pctMed": 67.0
+ },
+ "30": {
+  "name": "Car Park",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    6
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    9
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    6
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 14,
+  "tntMode": 6,
+  "tntMed": 6,
+  "tntMax": 9,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 96
+ },
+ "31": {
+  "name": "Library",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    95
+   ],
+   "used": [
+    8
+   ],
+   "B": 15,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    12
+   ],
+   "B": 15,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    95
+   ],
+   "used": [
+    6
+   ],
+   "B": 15,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 15,
+  "tntMode": 8,
+  "tntMed": 8,
+  "tntMax": 12,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 95
+ },
+ "32": {
+  "name": "Old Tock Row",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    11
+   ],
+   "B": 19,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    13
+   ],
+   "B": 19,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    9
+   ],
+   "B": 19,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 19,
+  "tntMode": 11,
+  "tntMed": 11,
+  "tntMax": 13,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 98
+ },
+ "33": {
+  "name": "The Bullet",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    10
+   ],
+   "B": 16,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    86
+   ],
+   "used": [
+    14
+   ],
+   "B": 16,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    88
+   ],
+   "used": [
+    10
+   ],
+   "B": 16,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 16,
+  "tntMode": 10,
+  "tntMed": 10,
+  "tntMax": 14,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 2,
+   "win91+": 1
+  },
+  "pctMed": 88
+ },
+ "34": {
+  "name": "Glass Spine",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    24
+   ],
+   "B": 26,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    86
+   ],
+   "used": [
+    25
+   ],
+   "B": 26,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    88
+   ],
+   "used": [
+    24
+   ],
+   "B": 26,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 26,
+  "tntMode": 24,
+  "tntMed": 24,
+  "tntMax": 25,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 3,
+   "win91+": 0
+  },
+  "pctMed": 87
+ },
+ "35": {
+  "name": "Shell Hall",
+  "casual": {
+   "att": 2,
+   "n": 2,
+   "win": true,
+   "pcts": [
+    4,
+    87
+   ],
+   "used": [
+    6,
+    6
+   ],
+   "B": 6,
+   "why": [
+    "LOSE pct",
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    92
+   ],
+   "used": [
+    6
+   ],
+   "B": 6,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    93
+   ],
+   "used": [
+    6
+   ],
+   "B": 6,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 6,
+  "tntMode": 6,
+  "tntMed": 6,
+  "tntMax": 6,
+  "tries": 4,
+  "wins": 3,
+  "bins": {
+   "<50": 1,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 89.5
+ },
+ "36": {
+  "name": "Star Dome",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    88
+   ],
+   "used": [
+    7
+   ],
+   "B": 19,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    15
+   ],
+   "B": 19,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    11
+   ],
+   "B": 19,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 19,
+  "tntMode": 7,
+  "tntMed": 11,
+  "tntMax": 15,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 99
+ },
+ "37": {
+  "name": "Ice Rink",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    8
+   ],
+   "B": 9,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    9
+   ],
+   "B": 9,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    5
+   ],
+   "B": 9,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 9,
+  "tntMode": 8,
+  "tntMed": 8,
+  "tntMax": 9,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 94
+ },
+ "38": {
+  "name": "Telephone Exchange",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    9
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    4
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    92
+   ],
+   "used": [
+    7
+   ],
+   "B": 10,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 10,
+  "tntMode": 9,
+  "tntMed": 7,
+  "tntMax": 9,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 92
+ },
+ "39": {
+  "name": "Canal Row",
+  "casual": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    7,
+    8,
+    9,
+    8,
+    7
+   ],
+   "used": [
+    21,
+    21,
+    21,
+    21,
+    21
+   ],
+   "B": 21,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    21,
+    21,
+    21,
+    21,
+    21
+   ],
+   "used": [
+    21,
+    21,
+    21,
+    21,
+    21
+   ],
+   "B": 21,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "expert": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    8,
+    24,
+    21,
+    7,
+    8
+   ],
+   "used": [
+    21,
+    21,
+    21,
+    21,
+    21
+   ],
+   "B": 21,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "B": 21,
+  "tntMode": null,
+  "tntMed": null,
+  "tntMax": null,
+  "tries": 15,
+  "wins": 0,
+  "bins": {
+   "<50": 15,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 0
+  },
+  "pctMed": 9
+ },
+ "40": {
+  "name": "Harbour Crane",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    8
+   ],
+   "B": 13,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    11
+   ],
+   "B": 13,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    5
+   ],
+   "B": 13,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 13,
+  "tntMode": 8,
+  "tntMed": 8,
+  "tntMax": 11,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 96
+ },
+ "41": {
+  "name": "The Pencil",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    7
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    53,
+    53,
+    53,
+    53,
+    53
+   ],
+   "used": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "B": 12,
+   "why": [
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    6
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 12,
+  "tntMode": 7,
+  "tntMed": 6.5,
+  "tntMax": 7,
+  "tries": 7,
+  "wins": 2,
+  "bins": {
+   "<50": 0,
+   "50-69": 5,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 2
+  },
+  "pctMed": 53
+ },
+ "42": {
+  "name": "Tube Bundle",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    10
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    11
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    89
+   ],
+   "used": [
+    5
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 12,
+  "tntMode": 10,
+  "tntMed": 10,
+  "tntMax": 11,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 96
+ },
+ "43": {
+  "name": "The Splinter",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    97
+   ],
+   "used": [
+    9
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    11
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    6
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 14,
+  "tntMode": 9,
+  "tntMed": 9,
+  "tntMax": 11,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 96
+ },
+ "44": {
+  "name": "Five Eaves",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    85
+   ],
+   "used": [
+    37
+   ],
+   "B": 37,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    35
+   ],
+   "B": 37,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    89
+   ],
+   "used": [
+    37
+   ],
+   "B": 37,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 37,
+  "tntMode": 37,
+  "tntMed": 37,
+  "tntMax": 37,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 3,
+   "win91+": 0
+  },
+  "pctMed": 87
+ },
+ "45": {
+  "name": "Stack Tower",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    8
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    95
+   ],
+   "used": [
+    11
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    7
+   ],
+   "B": 14,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 14,
+  "tntMode": 8,
+  "tntMed": 8,
+  "tntMax": 11,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 96
+ },
+ "46": {
+  "name": "Radio Mast",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    7
+   ],
+   "B": 15,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    93
+   ],
+   "used": [
+    11
+   ],
+   "B": 15,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    13
+   ],
+   "B": 15,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 15,
+  "tntMode": 7,
+  "tntMed": 11,
+  "tntMax": 13,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 94
+ },
+ "47": {
+  "name": "Palm House",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    11
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    10
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    9
+   ],
+   "B": 12,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 12,
+  "tntMode": 11,
+  "tntMed": 10,
+  "tntMax": 11,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 99
+ },
+ "48": {
+  "name": "Parachute Tower",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    93
+   ],
+   "used": [
+    9
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    98
+   ],
+   "used": [
+    9
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    9
+   ],
+   "B": 11,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 11,
+  "tntMode": 9,
+  "tntMed": 9,
+  "tntMax": 9,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 94
+ },
+ "49": {
+  "name": "Big Bow",
+  "casual": {
+   "att": 2,
+   "n": 2,
+   "win": true,
+   "pcts": [
+    87,
+    87
+   ],
+   "used": [
+    3,
+    4
+   ],
+   "B": 6,
+   "why": [
+    "LOSE collateral",
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    86,
+    86,
+    86,
+    86,
+    86
+   ],
+   "used": [
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "B": 6,
+   "why": [
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    87
+   ],
+   "used": [
+    4
+   ],
+   "B": 6,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 6,
+  "tntMode": 4,
+  "tntMed": 4.0,
+  "tntMax": 4,
+  "tries": 8,
+  "wins": 2,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 6,
+   "nearWin85-90": 2,
+   "win91+": 0
+  },
+  "pctMed": 86.0
+ },
+ "50": {
+  "name": "Long Legs",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    95
+   ],
+   "used": [
+    18
+   ],
+   "B": 18,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 4,
+   "n": 4,
+   "win": true,
+   "pcts": [
+    83,
+    81,
+    82,
+    87
+   ],
+   "used": [
+    18,
+    18,
+    18,
+    17
+   ],
+   "B": 18,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    11
+   ],
+   "B": 18,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 18,
+  "tntMode": 18,
+  "tntMed": 17,
+  "tntMax": 18,
+  "tries": 6,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 3,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 85.0
+ },
+ "51": {
+  "name": "Sky Steps",
+  "casual": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    45,
+    6,
+    45,
+    44,
+    44
+   ],
+   "used": [
+    8,
+    8,
+    8,
+    8,
+    6
+   ],
+   "B": 8,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE collateral"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    89
+   ],
+   "used": [
+    8
+   ],
+   "B": 8,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    92
+   ],
+   "used": [
+    8
+   ],
+   "B": 8,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 8,
+  "tntMode": 8,
+  "tntMed": 8.0,
+  "tntMax": 8,
+  "tries": 7,
+  "wins": 2,
+  "bins": {
+   "<50": 5,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 1
+  },
+  "pctMed": 45
+ },
+ "52": {
+  "name": "Deco Needle",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    6
+   ],
+   "B": 7,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    97
+   ],
+   "used": [
+    7
+   ],
+   "B": 7,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    94
+   ],
+   "used": [
+    7
+   ],
+   "B": 7,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 7,
+  "tntMode": 7,
+  "tntMed": 7,
+  "tntMax": 7,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 94
+ },
+ "53": {
+  "name": "Sky Saucer",
+  "casual": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    13,
+    15,
+    14,
+    14,
+    15
+   ],
+   "used": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "B": 9,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    10,
+    9,
+    11,
+    10,
+    10
+   ],
+   "used": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "B": 9,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "expert": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    74,
+    75,
+    11,
+    73,
+    14
+   ],
+   "used": [
+    9,
+    9,
+    9,
+    9,
+    9
+   ],
+   "B": 9,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct",
+    "LOSE pct"
+   ]
+  },
+  "B": 9,
+  "tntMode": null,
+  "tntMed": null,
+  "tntMax": null,
+  "tries": 15,
+  "wins": 0,
+  "bins": {
+   "<50": 12,
+   "50-69": 0,
+   "nearLoss70-84": 3,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 0
+  },
+  "pctMed": 14
+ },
+ "54": {
+  "name": "Grain Elevator",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    88
+   ],
+   "used": [
+    21
+   ],
+   "B": 26,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    26
+   ],
+   "B": 26,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 3,
+   "n": 3,
+   "win": true,
+   "pcts": [
+    81,
+    81,
+    92
+   ],
+   "used": [
+    26,
+    26,
+    23
+   ],
+   "B": 26,
+   "why": [
+    "LOSE pct",
+    "LOSE pct",
+    "WIN"
+   ]
+  },
+  "B": 26,
+  "tntMode": 21,
+  "tntMed": 23,
+  "tntMax": 26,
+  "tries": 5,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 2,
+   "lostBlue85+": 0,
+   "nearWin85-90": 1,
+   "win91+": 2
+  },
+  "pctMed": 88
+ },
+ "55": {
+  "name": "Sister Spires",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    6
+   ],
+   "B": 8,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": null,
+   "n": 5,
+   "win": false,
+   "pcts": [
+    96,
+    96,
+    96,
+    96,
+    95
+   ],
+   "used": [
+    6,
+    6,
+    6,
+    6,
+    6
+   ],
+   "B": 8,
+   "why": [
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral",
+    "LOSE collateral"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    96
+   ],
+   "used": [
+    6
+   ],
+   "B": 8,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 8,
+  "tntMode": 6,
+  "tntMed": 6.0,
+  "tntMax": 6,
+  "tries": 7,
+  "wins": 2,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 5,
+   "nearWin85-90": 0,
+   "win91+": 2
+  },
+  "pctMed": 96
+ },
+ "56": {
+  "name": "High Cistern",
+  "casual": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    20
+   ],
+   "B": 20,
+   "why": [
+    "WIN"
+   ]
+  },
+  "medium": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    99
+   ],
+   "used": [
+    19
+   ],
+   "B": 20,
+   "why": [
+    "WIN"
+   ]
+  },
+  "expert": {
+   "att": 1,
+   "n": 1,
+   "win": true,
+   "pcts": [
+    100
+   ],
+   "used": [
+    19
+   ],
+   "B": 20,
+   "why": [
+    "WIN"
+   ]
+  },
+  "B": 20,
+  "tntMode": 19,
+  "tntMed": 19,
+  "tntMax": 20,
+  "tries": 3,
+  "wins": 3,
+  "bins": {
+   "<50": 0,
+   "50-69": 0,
+   "nearLoss70-84": 0,
+   "lostBlue85+": 0,
+   "nearWin85-90": 0,
+   "win91+": 3
+  },
+  "pctMed": 99
+ }
+}

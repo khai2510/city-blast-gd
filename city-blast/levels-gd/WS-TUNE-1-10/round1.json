@@ -1,0 +1,8 @@
+{"Pit Head":{"parts":{"A":{"hx":3.2,"hz":3.0,"lh":6.6}}},
+ "Market Hall":{"tnt":10,"parts":{"A":{"n":5}}},
+ "Hop Kiln":{"parts":{"A":{"hx":3.6,"kh":6.2}}},
+ "Shot Tower":{"tnt":13},
+ "Gas Works":{"tnt":13},
+ "Airfield Tower":{"parts":{"A":{"hx":3.6,"sh":3.9}}},
+ "Boiler Stack":{"parts":{"A":{"n":7}}},
+ "Monorail Station":{"tnt":10,"parts":{"A":{"hx":5.0}}}}

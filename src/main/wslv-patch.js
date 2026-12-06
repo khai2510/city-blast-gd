@@ -1,0 +1,21 @@
+#!/usr/bin/env node
+/* City Blast! MAIN build step "wslv" (Level WS 04/12, LAST): appends main/wslv.js inside main(): slots 1-10 tuned to STANDARD-1204
+ * (city-blast/levels-gd/WS-TUNE-1-10 round 3): TNT and hero size per level name. ?wslv=0 = off. One text anchor, found exactly once, else exit 1 and nothing written.
+ *   node main/wslv-patch.js <in.html> <out.html>
+ * Never writes games/blast/index.html. */
+'use strict';
+const fs = require('fs'), path = require('path');
+const [IN, OUT] = process.argv.slice(2);
+if (!IN || !OUT) { console.error('usage: node main/wslv-patch.js <in.html> <out.html>'); process.exit(2); }
+if (path.resolve(OUT) === path.resolve(__dirname, '..', 'index.html')) { console.error('refusing to write games/blast/index.html'); process.exit(2); }
+const src = fs.readFileSync(IN, 'utf8'), MARK = '<!-- main/wslv.js -->', A = '\n} // main\n';
+if (src.includes(MARK)) { console.error('already patched (wslv): ' + IN); process.exit(1); }
+const n = src.split(A).length - 1;
+if (n !== 1) { console.error((n ? 'DUPLICATE (' + n + ')' : 'MISSING') + ' anchor "} // main"'); process.exit(1); }
+for (const need of ['<!-- main/fx1203c.js -->', 'function buildScene(P){', 'var LEVELS']) if (!src.includes(need)) { console.error('MISSING engine text: ' + need); process.exit(1); }
+const t = src.indexOf('<title>'); if (t < 0) { console.error('no <title>'); process.exit(1); }
+const HERO = fs.readFileSync(path.join(__dirname, 'wslv-hero.js'), 'utf8').replace(/\s+$/, '');
+let out = src.replace(A, '\n' + HERO + '\n' + fs.readFileSync(path.join(__dirname, 'wslv.js'), 'utf8').replace(/\s+$/, '') + A);
+out = out.slice(0, t) + MARK + out.slice(t);
+fs.writeFileSync(OUT, out);
+console.log('ok   slots 1-10 tuned (WS-TUNE-1-10 round 3)  -> ' + path.basename(OUT));
