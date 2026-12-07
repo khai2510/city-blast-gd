@@ -1,5 +1,9 @@
 # Art WS UI QA harness (ws-art)
 
+**Before any UI change read `src/gemart/UI-STANDARDS.md`.** `uilint.js` measures a build against it (tap targets, text size, cut text,
+ribbon title centring on the screenshot, contrast, same-role sizes): `QA_BUILD=rel2 node src/gemart/qa/uilint.js i15,se [state,...]`
+(states: home map settings shop picker newcard unlock pause buy lose). `lib.js` = shared Playwright helpers (seeded saves, open, tap, plan).
+
 Screenshots every UI screen of a build on iPhone 15 (`i15`, 393x852, notch insets) and iPhone SE (`se`, 375x667), and diffs two sets so a
 fix can't silently change another screen (process agreed 05/12 after the 5 QA rounds: a fix is done only when the diff shows no change
 outside what it meant to change).

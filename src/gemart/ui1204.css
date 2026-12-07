@@ -145,3 +145,9 @@ html.fx3e.gem body #cityMap::before{content:"";position:fixed;left:0;right:0;top
 /* Feel -> Art 07/12 #1: a protected building's damage tag (.shield.hit) stays with its roof sign; while planning the sign is hidden
    (signDodge) and the tag floated alone. Like the % meter (sflay S3), the tag shows from BLAST on. */
 html.sfl:not(.sfBl) body .shield.hit{visibility:hidden!important}
+/* uilint L4 (07/12, measured on the screenshot): letters were 7-9 px under the ribbon band centre on Pause, the result card and the buy sheet */
+html.fx3e.gem body #pauseM .bhead{padding-bottom:40px!important}
+html.fx3e.gem body #result #rTitle{padding-bottom:45px!important}
+html.fx3e.gem body #bBuy .bhead{padding-top:0!important;padding-bottom:24px!important}
+@media (max-height:700px){html.fx3e.gem body #pauseM .bhead{padding-bottom:34px!important}}
+@media (max-height:700px){html.fx3e.gem body #pauseM .bhead{padding-bottom:28px!important}html.fx3e.gem body #result #rTitle{padding-bottom:35px!important}html.fx3e.gem body #bPick .bhead{padding-top:0!important;padding-bottom:30px!important}}
