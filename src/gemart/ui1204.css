@@ -115,3 +115,6 @@ html.fx3e.gem body.uicBoss #top #lvPill,html.fx3e.gem body.hardlv.uicBoss #top #
 /* Lead 07/12 (tester P2): the NEW card line was small and pale (and words in its .r20nw span lighter still): one dark ink, a size up */
 html.fx3e.gem body #inCard .inL,html.fx3e.gem body #inCard .inL *{color:rgb(58,46,84)!important;opacity:1!important;-webkit-text-fill-color:rgb(58,46,84)!important}
 html.fx3e.gem body #inCard .inL{font-size:20px!important;line-height:26px!important;position:relative;z-index:3}
+/* Lead 07/12 (tester ảnh 18): back to planning after a wave, the meter hides (sflay S3: only after BLAST) but its "85%" label (#mPass::after,
+   visibility:visible) stayed alone on the sky: it hides with the bar. Not art-only (the art-off build had it too). */
+html.sfl:not(.sfBl) body #top #meter #mPass::after,html.sfl:not(.sfBl) body #top #meter #mPass::before{opacity:0!important;visibility:hidden!important}
