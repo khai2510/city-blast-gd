@@ -78,13 +78,19 @@
     //   min width keeps its look but slides left under a clip that follows the bar's rounded inside edge (a thin sliver from the left
     //   end). ?fx1221=0 = before.
     FX.bar = Q16.get("fx1221") !== "0";
-    var fill21 = FX.fill21 = function(){ var mf = document.getElementById("rmFill"), tr = document.getElementById("rMeter"); if(!mf || !tr) return null;
+    var fillFix = function(fid, tid){ var mf = document.getElementById(fid), tr = document.getElementById(tid); if(!mf || !tr) return null;
       mf.style.visibility = ""; mf.style.clipPath = ""; mf.style.marginLeft = "";
       var m = /calc\(\s*(-?[\d.]+)%\s*-\s*(-?[\d.]+)px\s*\)/.exec(mf.style.width || ""); if(!m) return null;
       var f = +m[1]; if(!(f > 0.05)){ mf.style.visibility = "hidden"; return { f:f, hide:true }; }
       var cs = getComputedStyle(mf), minW = parseFloat(cs.minWidth) || 0, w = tr.clientWidth*f/100 - (+m[2]);
       if(minW > 0 && w < minW){ var d = minW - w; mf.style.marginLeft = (-d).toFixed(1) + "px"; mf.style.clipPath = "inset(0 0 0 " + d.toFixed(1) + "px round " + cs.borderTopLeftRadius + ")"; return { f:f, w:w, d:d }; }
       return { f:f, w:w }; };
+    var fill21 = FX.fill21 = function(){ return fillFix("rmFill", "rMeter"); };
+    FX.fillM = function(){ var r = fillFix("mFill", "meter"), t = document.getElementById("mPct"), e = document.getElementById("mFill");
+      if(r && !r.hide && t && /^\s*0\s*%/.test(t.textContent) && e){ e.style.visibility = "hidden"; r.hide = true; } return r; };   // the label reads 0 %: no fill
+    // + Art QA r2 #10 (i15, LEVEL 55, right after BLAST): the in-level meter #mFill has the same min width (46 units), so "0%" drew an
+    //   orange lump: same rule on the meter, re-applied whenever setMeter changes the width.
+    if(FX.bar){ var sm21 = setMeter, mw21 = null; setMeter = function(){ var o = sm21.apply(this, arguments); try{ var e = document.getElementById("mFill"); var k = e ? e.style.width + "|" + ((document.getElementById("mPct") || {}).textContent || "") : null; if(e && k !== mw21){ mw21 = k; FX.fillM(); } }catch(x){} return o; }; }
     // FIX-1222 (Art UI QA 07/12 round 2 item 4: "the Net line drops one word on iPhone SE"). Measured 375 x 667: the toast "Safety Net up
     //   on BLAST · catches rubble, not buildings" (max 343 px, 20 px caps) wraps with BUILDINGS alone on line 2. Every toast now balances
     //   its lines (text-wrap: balance; browsers without it wrap as before). ?fx1222=0 = before.
