@@ -39,5 +39,17 @@
         try{ audioInit(); snd("ui_tap", { gain:0.5 }); }catch(x){} toast(msg);
         var te = $("toast"); if(te){ te.style.setProperty("z-index", "130", "important"); clearTimeout(FX.zt); FX.zt = setTimeout(function(){ te.style.removeProperty("z-index"); }, 2100); } }, true);   // the toast (z 26) sat under the Upgrades cards
     }
+    // FIX-1218 (UX-178 via Art / Lead: "toast sau khi mua booster đang opacity 0 suốt, không bao giờ hiện"): bstBuy (the buy card, mid-level
+    //   or from the Pick sheet) never called toast(), and toast() is muted in a level anyway (uiclean NUDGE): #toast stayed at opacity 0. Now
+    //   a buy that adds the pack shows the base toast (its look, 1.7 s) in the Booster Pocket wording ("+3 Wrecking Ball"), lifted above the
+    //   Pick sheet: the one exception to the muted in-level words (Khai may veto). ?fx1218=0 = before.
+    FX.buyToast = Q16.get("fx1218") !== "0"; FX.bought = 0;
+    if(FX.buyToast){ var by18 = bstBuy; bstBuy = function(){ var k = bstBuyK, n0 = k ? (bstSave()[k] | 0) : 0, r = by18.apply(this, arguments);
+      try{ var d = k ? (bstSave()[k] | 0) - n0 : 0, te = $("toast"); if(d > 0 && BOOST[k] && te){ FX.bought++;
+        // toast() is muted in a level (uiclean NUDGE: only the 3 tap nudges pass), which is why it never showed: the confirmation is drawn
+        // on #toast directly, the base toast's own look and 1.7 s, as the one exception to the muted words
+        te.textContent = "+" + d + " " + BOOST[k].name; te.classList.add("on"); te.style.setProperty("z-index", "130", "important");
+        clearTimeout(FX.zt); FX.zt = setTimeout(function(){ te.classList.remove("on"); setTimeout(function(){ te.style.removeProperty("z-index"); }, 250); }, 1700); } }catch(e){}
+      return r; }; }
   })();
   // ---- end main/fx1216.js
