@@ -63,10 +63,10 @@
   "w": 320
  },
  "hm-avatar": {
-  "bytes": 9224,
+  "bytes": 10324,
   "h": 176,
   "id": "H09",
-  "src": "b1 raw keyed (to fix: v1)",
+  "src": "b1 raw keyed (to fix: v1) + desparkle_sprite",
   "w": 176
  },
  "hm-building": {
@@ -294,10 +294,10 @@
   "w": 160
  },
  "tabbar": {
-  "bytes": 5246,
+  "bytes": 5916,
   "h": 127,
   "id": "U15",
-  "src": "b2 raw keyed (to fix: v2)",
+  "src": "b2 raw keyed (to fix: v2) + desparkle_sprite",
   "w": 768
  },
  "tag-hard": {

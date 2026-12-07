@@ -6,6 +6,7 @@
 - Việc cần bên kia làm: ghi vào `SYNC.md`. Công cụ: `TOOLS.md`. Bàn giao màn khó: `release/INTEGRATE.md`.
 - **Tìm nhanh trong game (04/12, Mac):** `node city-blast/graph/q.js <tên hàm / flag / D-blast-… / #id / step:…>`. Dựng lại bản đồ sau khi repo đổi: `node city-blast/graph/build-graph.js`. Xem `city-blast/graph/README.md`.
 - **Làm màn (05/12, Level):** chuẩn và quy trình duy nhất ở `.claude/skills/blast-level-standard/SKILL.md`; tra nhanh `node city-blast/graph/lv.js rule <từ khoá>` / `lv.js <slot>` / `lv.js gate0`.
+- **Làm màn khó (07/12, Mac):** skill `city-blast/skills/city-blast-hard-level/` (tiêu chí chấm, quy trình, cách phát triển ý tưởng công trình, 5 màn mẫu H1–H5). Cài cho Claude Code: copy thư mục vào `~/.claude/skills/`.
 
 
 1. **Trước khi làm:**
