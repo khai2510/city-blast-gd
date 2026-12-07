@@ -26,10 +26,10 @@ const FIRST_BLUE = ORDER.findIndex(c => L[c] && L[c].el.has('blue')) + 1;
 if (FIRST_BLUE > 0) CARD.blue[2] = FIRST_BLUE;
 const CARD_ON_HARD_OK = ['blue'];
 const BOOSTER = ['Ball', 'Net', 'Sky'];
-const NOCARD = ['stone', 'drop', 'perblast'];   // + heavy (counted as "dark" by the audit; launch 50, no card yet: D-blast-NONEW proposal)
+const NOCARD = ['stone', 'drop', 'perblast', 'glass'];   // ORDER-1207: glass = decor only (Lịch v2), no card   // + heavy (counted as "dark" by the audit; launch 50, no card yet: D-blast-NONEW proposal)
 // SLOTS-50 status "convert" / "rebuild" / "rebuild + convert": the level sits in its slot in its current form until its conversion lands
 // + o2 / o3: SLOTS-50 places O02 / O03 there (D-blast-O23, 10 TNT), not wired yet in release/g7-old-levels.json: the old levels stand in
-const PENDING = ['o2', 'o3', 'o9', 'E04', 'E02', 'o19', 'E06', 'o15', 'o21', 'o14', 'o13', 'o12', 'o4', 'E07', 'o5', 'o25', 'E03', 'E10', 'o34', 'o33', 'o17', 'o18',   'o29', 'o26', 'o11', 'E05', 'o22', 'o23', 'o27', 'o31', 'E01'];
+const PENDING = ['o2', 'o3', 'o9', 'E04', 'E02', 'o19', 'E06', 'o15', 'o21', 'o14', 'o13', 'o12', 'o4', 'E07', 'o5', 'o25', 'E03', 'E10', 'o34', 'o33', 'o17', 'o18',   'o29', 'o26', 'o11', 'E05', 'o22', 'o23', 'o27', 'o31', 'E01', 'o6'];   // ORDER-1207: o6 Valley Station (slot 19, Net card) still has concrete: Lịch v2 'chuyển bê tông sang gạch' pending
 // PLACE-1124 (24/11): the live re-audit (audit-live.js) finds no element before its launch on any level of this list any more; the list
 // stays only because the tester walls (WALL) are still the pre-conversion results: emptying it turns 10 stale WALL rows into FAILs.
 // PLACE-1124 (24/11): the NEW slots hold E11-E15 (no placeholder any more); the leftovers stand after 51 (o24 o32 E08 o28 E09 at 52-56):
@@ -37,7 +37,7 @@ const PENDING = ['o2', 'o3', 'o9', 'E04', 'E02', 'o19', 'E06', 'o15', 'o21', 'o1
 const NEWSLOT = [];
 const LEFTOVER = (n) => n > 51;
 // tester walls (23/11 digest + 22/11): non-hard levels a first-timer failed, in their CURRENT form (pending / placeholder levels not judged)
-const WALL = ['o2', 'o3', 'o5', 'o11', 'o12', 'o17', 'o18', 'E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09'];
+const WALL = ['o32'];   // ORDER-1207 (07/12): refreshed from the casual-bot sweep of the live build (5 runs, first try): non-hard levels won <= 3/5. Only Sky Saucer (0/5).
 const pos = {}; ORDER.forEach((c, i) => { pos[c] = i + 1; });
 const NLV = Object.keys(L).length;   // 51
 if (ORDER.length !== NLV || new Set(ORDER).size !== NLV || Object.keys(L).some(c => !pos[c])) { console.log('FAIL PLACE is not a permutation of the ' + NLV + ' audited levels'); process.exit(1); }
