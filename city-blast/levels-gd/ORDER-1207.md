@@ -24,8 +24,8 @@ Bot: 5 lượt casual, lần chơi đầu, trên bản dựng ws-level. TNT dùn
 | 16 | Doorstop Corner | N | Xoay camera | 12→11 | gỗ+gạch+kính | 5/5 | 55% | từ màn 22 |
 | 17 | Bathhouse | N |  | 14→11 | gỗ+gạch+kính | 5/5 | 69% | từ màn 21 |
 | 18 | Watch Keep | H |  | 25 | gạch+bê tông | 0/5 | 100% | từ màn 14 |
-| 19 | Valley Station | N | Safety Net | 13→10 | gỗ+bê tông | 5/5 | 56% | từ màn 16; còn bê tông trước thẻ 21: cần chuyển sang gạch |
-| 20 | Needle Court | R |  | 12 | gỗ+gạch+bê tông+kính | 4/5 | 70% | còn bê tông trước thẻ 21: cần chuyển sang gạch |
+| 19 | Valley Station | N | Safety Net | 13→10 | gỗ+gạch | 5/5 | 56% | từ màn 16; bê tông → gạch (07/12); cổng 3 & nửa TNT vẫn trượt như bản bê tông (3 TNT 71 %, nửa TNT 99 %) |
+| 20 | Needle Court | R |  | 12 | gỗ+gạch+kính | 5/5 | 69% | bê tông → gạch (07/12); cổng 3 & nửa TNT vẫn trượt như bản cũ (98/100 %) |
 | 21 | Floodlit Stand | N | Bê tông | 11→10 | bê tông | 5/5 | 66% | từ màn 17 |
 | 22 | Roadside Motel | N |  | 15→10 | gỗ+gạch+bê tông | 5/5 | 58% | từ màn 18 |
 | 23 | Glass Point | N |  | 14→12 | gỗ+gạch+bê tông+kính | 5/5 | 72% |  |
