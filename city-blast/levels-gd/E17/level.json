@@ -1,0 +1,82 @@
+[
+ {
+  "name": "Twin Hoppers",
+  "bp": "E17",
+  "tier": "N",
+  "slot": 52,
+  "f": 8,
+  "kind": "scene",
+  "hero": "A,B",
+  "heroId": "G7-E17",
+  "teaches": "drop-aim",
+  "target": 0.85,
+  "yaw": 0,
+  "d": 1,
+  "sf": [],
+  "pattern": "drop + aim: two ore hoppers side by side behind two brick screening houses; two front legs drop each bin onto its house",
+  "parts": [
+   {
+    "id": "A",
+    "kind": "wsHopper",
+    "x": -7.5,
+    "z": -7,
+    "hx": 3.2,
+    "ns": 5,
+    "bg": 211,
+    "lw": 1.7
+   },
+   {
+    "id": "B",
+    "kind": "wsHopper",
+    "x": 7.5,
+    "z": -7,
+    "hx": 3.2,
+    "ns": 5,
+    "bg": 212,
+    "lw": 1.7
+   },
+   {
+    "id": "C",
+    "kind": "wsBrickWorks",
+    "x": -7.5,
+    "z": 7.5,
+    "hx": 3.8,
+    "hz": 3.2,
+    "ns": 3,
+    "side": -1,
+    "bg": 213
+   },
+   {
+    "id": "D",
+    "kind": "wsBrickWorks",
+    "x": 7.5,
+    "z": 7.5,
+    "hx": 3.8,
+    "hz": 3.2,
+    "ns": 3,
+    "side": 1,
+    "bg": 214
+   }
+  ],
+  "pad": {
+   "dx": 0,
+   "dz": -1,
+   "r": 20
+  },
+  "drop7": {
+   "keys": [
+    "hard7e"
+   ],
+   "fall": 1.5,
+   "armor": 0.97
+  },
+  "keeps": [],
+  "tanks": [],
+  "charges": {
+   "tnt": 12
+  },
+  "tip": "",
+  "ftip": "Drop each bin onto the house in front.",
+  "tntStart": 12
+ }
+]

@@ -576,6 +576,63 @@
     // gone -> it tips that way), P.ns open storeys tied by ring beams (concrete decks), a gallery deck, and the TANK: one heavy vault
     // member (hard7v) that shrugs off TNT while it stands (L.drop7) and cracks once it has fallen. Decor: drum staves, hoops, the
     // conical cap with its vent, the gallery rail, a zig-zag stair on the front face, pipe down the axis, leg plinths.
+    // ============================================================== CITY BLOCK (Khai 07/12: "các toà nhà là được rồi", 20+ TNT from L12)
+    // A plain city building of the slot's material: P.mat "brick" (brick piers, bkw walls, gable roof) / "concrete" (concrete posts, cpan
+    // walls, flat roof with parapet, stair hut) / "wood" (wpost, wwall, gable). P.nx x P.nz ground piers (corners + mids: one TNT one
+    // pier when they are >= 5 m apart), shop fronts on the ground storey (awning, sign, glazing as decor on the walls), P.ns storeys of
+    // windows (lit / dark, sills, cornices every storey), balconies on concrete fronts. Every structural box is a member; the rest decor.
+    var BLK = { brick:{ mat:"brick", deck:"mdB", wall:"bkw", tp:K.brickD, tw:K.brick, tw2:K.brickL, trim:K.cream, roof:K.slate, roofD:K.slateD },
+      concrete:{ mat:"concrete", deck:"mdC", wall:"cpan", tp:0xA9ACB0, tw:0xD9D4C8, tw2:0xC9C3B5, trim:K.white, roof:0x8E9196, roofD:0x6F7378 },
+      wood:{ mat:"wood", deck:"mdW", wall:"wwall", tp:K.woodD, tw:K.wood, tw2:K.woodL, trim:K.cream, roof:K.shingle, roofD:K.shingleD } };
+    var SHOP = [0x2F6FB0, 0x3F6F55, 0xB8432F, 0xE8B23A, 0x6A4C93];
+    V5_PARTS.wsBlock = function(P){
+      var n0 = blocks.length, C = BLK[P.mat || "brick"], MT = api.mat(C.mat), hx = P.hx || 5.0, hz = P.hz || 4.0, SH = P.sh || 3.6, NS = P.ns || 5, y = 0;
+      var nx = P.nx || (hx >= 6 ? 3 : 2), nz = P.nz || 2, tint = P.tint || C.tw, sid = (P.seed || 0) % SHOP.length;
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", K.stone, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hz + 2.6);
+      for(var s2 = 0; s2 < NS; s2++){ var gr = s2 === 0, h = gr ? SH + 0.6 : SH;
+        var st = H.boxSt({ y0:y, h:h, hx:hx, hz:hz, nx:nx, nz:nz, pw:gr ? 1.0 : 0.8, mw:gr ? 0.9 : 0.7, fl:s2, MT:MT, deck:C.deck, skin:"wall", mat:C.mat, wall:C.wall, dk:0.35, tp:C.tp, td:C.tp, tw:tint });
+        st.walls.forEach(function(wl, j){ var l = L2(wl); onF(wl, "box", (s2 + j) % 2 ? tint : C.tw2, 0, 0, l, h - 0.1, 0.03); onF(wl, "box", C.trim, 0, h/2 - 0.2, l + 0.12, 0.22, 0.08);
+          if(gr && (wl.a1face === "z+" || P.shop2)){ onF(wl, "box", K.glassD, 0, -0.2, l - 0.5, h - 1.6, 0.06); onF(wl, "box", K.lit, 0, -0.3, l - 0.9, h - 2.0, 0.08);
+            onF(wl, "box", SHOP[(sid + j) % SHOP.length], 0, h/2 - 0.75, l, 0.7, 0.14); onF(wl, "box", K.white, 0, h/2 - 0.75, l*0.5, 0.36, 0.17); return; }
+          var n = Math.max(1, Math.round(l/1.9)); for(var q = 0; q < n; q++){ var u = -l/2 + (q + 0.5)*l/n; win(wl, u, 0.15, 0.85, 1.45, (q*7 + j*3 + s2*5 + (P.seed || 0)) % 4 === 0);
+            if(C.mat === "concrete" && !gr && wl.a1face === "z+" && q % 2 === 0) onF(wl, "box", C.trim, u, -h/2 + 0.55, 1.5, 0.12, 0.9); } });
+        st.piers.forEach(function(p){ kd(p, "ibox", C.tp, p.spawn.x, y + h/2, p.spawn.z, 2*p.half[0] + 0.08, h, 2*p.half[2] + 0.08); if(gr) kd(p, "box", K.stoneD, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.3, 0.7, 2*p.half[2] + 0.3); });
+        y += h; }
+      if(C.mat === "concrete" || P.flat){ var rf = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hz, NS, null, null, C.roof); rf.tint = C.roof;
+        kd(rf, "box", C.trim, 0, y + 0.9, hz - 0.1, 2*hx, 0.7, 0.2); kd(rf, "box", C.trim, 0, y + 0.9, -hz + 0.1, 2*hx, 0.7, 0.2); kd(rf, "box", C.trim, hx - 0.1, y + 0.9, 0, 0.2, 0.7, 2*hz); kd(rf, "box", C.trim, -hx + 0.1, y + 0.9, 0, 0.2, 0.7, 2*hz);
+        kd(rf, "box", C.roofD, -hx*0.4, y + 1.6, -hz*0.3, 2.2, 2.0, 2.0); kd(rf, "box", K.glassD, -hx*0.4, y + 1.4, -hz*0.3 + 1.02, 0.8, 1.2, 0.04); kd(rf, "box", K.iron, hx*0.45, y + 1.0, hz*0.2, 1.2, 0.8, 1.2); }
+      else gable(0, 0, y, hx, hz, P.rr || 2.4, NS, C.roof, C.roofD);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { block:{ members:blocks.length - n0, top:y + 3 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hz + 3 };
+    };
+    // ============================================================== CHAPTER 51-60 · 52 "Twin Hoppers" (Figma opt B)
+    // An ore hopper on a concrete trestle: 4 thick grey legs round a P.hx square (6.4 m apart: one TNT one leg; two on one side gone ->
+    // it tips that way), P.ns braced storeys (X-braces and girts as decor on the legs), a walkway deck, the BIN: one heavy member (hard7e,
+    // L.drop7) under the rust-red plated box with its pyramid hopper bottom, chute and the gabled hut on top (decor on the bin).
+    V5_PARTS.wsHopper = function(P){
+      var n0 = blocks.length, MT = api.mat("concrete"), hx = P.hx || 3.2, LH = P.lh || 5.0, SH = P.sh || 5.2, NS = P.ns || 4, y = 0, sts = [];
+      var conc = 0xA9ACB0, concD = 0x83878D, rust = 0xB4472E, rustD = 0x8A3522, rustL = 0xC8613F, yel = 0xE3B53A;
+      var base = addBlock(0, -0.25, 0, 2*hx + 4, 0.5, 2*hx + 4, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 3.6, 0.06, 2*hx + 3.6);
+      for(var s2 = 0; s2 <= NS; s2++){ var h = s2 ? SH : LH, w = hx - s2*0.1;
+        var st = H.boxSt({ y0:y, h:h, hx:w, hz:w, nx:2, nz:2, pw:s2 ? 0.85 : (P.lw || 1.2), mw:s2 ? 0.85 : (P.lw || 1.2), fl:s2, MT:MT, deck:"mdC", skin:"open", dk:0.4, tp:conc, td:concD }); sts.push(st);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ xface(st, f, y, h, w - 0.4, K.ironL, 0.22); });
+        st.piers.forEach(function(p){ if(!s2) kd(p, "box", concD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.6, 0.8, 2*p.half[2] + 0.6); kd(p, "ibox", concD, p.spawn.x, y + h - 0.25, p.spawn.z, 2*p.half[0] + 0.14, 0.3, 2*p.half[2] + 0.14); });
+        y += h; }
+      var top = sts[NS].decks[0], wt = hx - NS*0.1, gr = wt + 1.0; kd(top, "box", concD, 0, y + 0.1, 0, 2*gr, 0.25, 2*gr);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0]; kd(top, "box", yel, f[0]*gr, y + 1.05, f[1]*gr, X ? 0.08 : 2*gr, 0.08, X ? 2*gr : 0.08);
+        for(var q = -4; q <= 4; q++) kd(top, "ibox", yel, X ? f[0]*gr : q*gr/4.5, y + 0.6, X ? q*gr/4.5 : f[1]*gr, 0.06, 0.9, 0.06); });
+      // the bin: one heavy member; plated box, pyramid bottom hanging into the trestle, chute, roof hut
+      var BW = P.bw || (wt + 0.6), BH = P.bh || 6.0, by = y + 0.25, bin = mem("hard7e", 0, by + 2.0, 0, 2*BW*0.7, 4.0, 2*BW*0.7, NS + 1, null, null, rust); bin.tint = rust;
+      kd(bin, "box", rust, 0, by + BH/2, 0, 2*BW, BH, 2*BW);
+      for(var q = -2; q <= 2; q++){ kd(bin, "ibox", rustD, q*BW/2.5, by + BH/2, BW + 0.04, 0.12, BH, 0.1); kd(bin, "ibox", rustD, BW + 0.04, by + BH/2, q*BW/2.5, 0.1, BH, 0.12); kd(bin, "ibox", rustD, -BW - 0.04, by + BH/2, q*BW/2.5, 0.1, BH, 0.12); kd(bin, "ibox", rustD, q*BW/2.5, by + BH/2, -BW - 0.04, 0.12, BH, 0.1); }
+      for(var q = 1; q < 3; q++) kd(bin, "box", rustL, 0, by + q*BH/3, 0, 2*BW + 0.12, 0.14, 2*BW + 0.12);
+      kd(bin, "cone", rustD, 0, by - 1.5, 0, 2*BW*1.15, 3.0, 2*BW*1.15, Math.PI, Math.PI/4, 0); kd(bin, "box", K.iron, 0, by - 3.6, 0, 0.9, 1.2, 0.9);
+      kq(bin, "box", K.iron, 0, by - 4.4, 1.2, 0.7, 0.5, 2.6, 0.5, 0, 0);   // the chute
+      kd(bin, "box", 0x9AA1A8, 0, by + BH + 1.3, 0, 3.2, 2.6, 2.6); kd(bin, "prism", 0x6E767E, 0, by + BH + 3.1, 0, 3.6, 1.1, 3.0, 0, Math.PI/2, 0);
+      kd(bin, "box", K.glassD, 0, by + BH + 1.5, 1.33, 1.0, 0.8, 0.06); kd(bin, "box", K.white, 0, by + BH + 1.5, 1.34, 1.2, 1.0, 0.04);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { hopper:{ members:blocks.length - n0, top:by + BH + 3.7 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 4, d:2*hx + 4 };
+    };
     V5_PARTS.wsConcWater = function(P){
       var n0 = blocks.length, MT = api.mat("concrete"), hx = P.hx || 5.0, LH = P.lh || 5.0, SH = P.sh || 5.6, NS = P.ns || 4, y = 0, sts = [];
       var conc = 0xB4B6B8, concD = 0x8E9196, concL = 0xCFD1D3;

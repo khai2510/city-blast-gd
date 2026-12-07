@@ -52,7 +52,7 @@ const PLACE = [   // ORDER-1207 (Khai 07/12): Lịch mở khoá v2
   'o13', 'o12', 'o25', 'o18', 'E03', 'E10', 'o34', 'o35', 'o17', 'o10',
   'E05', 'o26', 'o11', 'o33', 'H3', 'o8', 'E13', 'E15', 'o30', 'E11',
   'o22', 'o23', 'o27', 'H5', 'o31', 'E14', 'E12', 'H1', 'E01', 'o20',
-  'E16', 'E09', 'H4', 'o32', 'o24', 'E08', 'o28',   // ORDER-1207: E16-E25 = chapter 51-60 'Rơi trước' (CHAPTER-51-60.md), leftovers after
+  'E16', 'E17', 'E09', 'H4', 'o32', 'o24', 'E08', 'o28',   // ORDER-1207: E16-E25 = chapter 51-60 'Rơi trước' (CHAPTER-51-60.md), leftovers after
 ];
 // intro cards / spotlights: card id (main/intro.js INTRO_SCHED) -> the level (code as in PLACE) that carries it; 'off' = not shown in
 // this game (its launch is after level 50). The card fires when that level is played (LV7O.introAt), wherever it stands.

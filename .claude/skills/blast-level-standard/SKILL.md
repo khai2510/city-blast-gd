@@ -107,7 +107,7 @@ Xong màn này mới sang màn sau.
 - Mức qua màn: 85% toà đổ.
 - Thua ở màn Khó trở lên: 50–60% số lần thua là thua sát nút (70–84%), không thua xa (dưới 50%); phần lớn lần thắng là thắng sát nút.
 - Màn Dễ/Thường: hiếm thua; phần lớn thắng thoải mái, vài lần thắng sát nút 85–90%.
-- TNT tăng dần theo chặng vật liệu: gỗ 10–11, gạch 11–13, bê tông 12–15, thép/bê tông cốt thép 13–18.
+- TNT (Khai 07/12: "thả bom đủ cho đã cái tay, cục nổ hoành tráng"): màn 1–11 theo chặng (gỗ 10–13); **từ màn 12 trở đi trên 20 quả**. Muốn 20+ quả mà vẫn giữ dải thắng và dải TNT dùng thì làm màn to hơn (thêm toà, toà cao hơn), không chỉ cộng bom.
 - Làm màn dễ hơn bằng cách làm lời giải dễ tìm hơn. Màn Khó trở lên không cho dư bom.
 
 ### 4.2 Nhịp chặng
@@ -149,6 +149,7 @@ Xong màn này mới sang màn sau.
 
 - Số khối: mỗi toà ≤ 270, cả màn ≤ 450 (cổng 9). Toà cao nhất màn nên có từ 120 khối trở lên (tối đa 270) để đổ ra nhiều mảnh.
 - Mọi toà là kiến trúc thật, cân đối, có đầu tư (D-blast-SIDEARCH); không khối hộp xếp sơ sài.
+- Công trình là **toà nhà** (nhà ở, văn phòng, khối phố, toà thị chính…), không cần công trình kỹ thuật lạ như két nước, phễu, cần cẩu (Khai 07/12).
 - Bố cục có trật tự (trục, góc vuông, đối xứng, hàng, đường chéo đều); không đặt ngẫu nhiên; không đặt "cho vừa chỗ trống".
 - Không toà nào che chân toà khác ở góc camera mở màn; góc mở nhìn vào mặt có lời giải.
 - Toà đổ theo hướng bài học muốn phải không quét nhầm toà mà bài học chưa cho phá.
