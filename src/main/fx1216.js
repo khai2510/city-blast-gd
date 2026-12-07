@@ -64,5 +64,13 @@
     var fi19 = finish; finish = function(){ try{ var v = verdict(), P = window.__blast.polish, f = P && P.fx27 ? P.fx27() : null;
       FX.ends.push({ lv:levelIdx + 1, code:v && v.code, ok:!!(v && v.ok), pct:+(score()*100).toFixed(1), left:stockLeft(), wave:wave, lock:f ? f.lock : null }); if(FX.ends.length > 20) FX.ends.shift(); }catch(e){}
       return fi19.apply(this, arguments); };
+    // FIX-1220 (Khai 07/12: "khi đặt bom chỗ tnt box bị giựt hai lần, chỉnh lại giựt một lần"). Measured (L12, one real tap, every
+    //   animation on #chips .chip listed): TWO pops per placed TNT: uiclean K1 uicBomb() (Web Animation, scale 1 -> 1.18 -> 1, 220 ms, at
+    //   the count change) and rs-look R3 (polls the number every 80 ms, CSS rsBump 1 -> 1.16 -> 1, 220 ms) starting 0-80 ms later, so the
+    //   box pops, settles and pops again. Fix: while the single TNT counter is shown (body.uicOneBomb, where K1 pops at once) rsBump is
+    //   off; with several chips K1 does not pop and rsBump stays the one pop. ?fx1220=0 = before.
+    FX.onePop = Q16.get("fx1220") !== "0";
+    if(FX.onePop){ var st20 = document.createElement("style"); st20.id = "fx1220Css";
+      st20.textContent = "html body.uicOneBomb #chips .chip.rsBump{animation:none!important}"; document.head.appendChild(st20); }
   })();
   // ---- end main/fx1216.js
