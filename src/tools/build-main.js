@@ -107,6 +107,8 @@ const STEPS = [
     src: ['main/fx1211-patch.js', 'main/fx1211.js'], marks: ['<!-- main/fx1211.js -->', '// ---- main/fx1211.js', '// ---- end main/fx1211.js'] },
   { id: 'fx1213', what: 'ws-feel FIX-1213 (tester 06/12 UX-158): the mid-level booster card shows and spends the settled coins only (FIX-1202d pending debris coins set aside); the pill shows the settled count after a buy; ?fx1213=0 = off', run: ['main/fx1213-patch.js', '$IN', '$OUT'],
     src: ['main/fx1213-patch.js', 'main/fx1213.js'], marks: ['<!-- main/fx1213.js -->', '// ---- main/fx1213.js', '// ---- end main/fx1213.js'] },
+  { id: 'fx1215', what: 'ws-feel FIX-1215 (tester 07/12 P1): on the result screen the in-level Pause button is hidden and takes no taps (it sat above the fail card Home parked in its slot by polish UX-54: Home never got the tap); ?fx1215=0 = off', run: ['main/fx1215-patch.js', '$IN', '$OUT'],
+    src: ['main/fx1215-patch.js', 'main/fx1215.js'], marks: ['<!-- main/fx1215.js -->', '// ---- main/fx1215.js', '// ---- end main/fx1215.js'] },
   { id: 'wslv', what: 'Level WS 04/12 (Khai, STANDARD-1204): slots 1-10 tuned at load: bigger hero on 2/4/8/10/3, TNT 3:6->10, 5:11->13, 6:17->11, 9:11->12, 10:7->10; ?wslv=0 off', run: ['main/wslv-patch.js', '$IN', '$OUT'],
     src: ['main/wslv-patch.js', 'main/wslv-hero.js', 'main/wslv.js'], marks: ['<!-- main/wslv.js -->', '// ---- main/wslv-hero.js', '// ---- end main/wslv-hero.js', '// ---- main/wslv.js', '// ---- end main/wslv.js'] },
   // ---- Agents-Game (FIX-1203e, Khai 03/12: TEST build with the new Gemini art; view only, LAST): reuses gem-art (src/gemart) with src/gemart/assets-1203e
