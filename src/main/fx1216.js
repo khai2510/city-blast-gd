@@ -1,0 +1,43 @@
+  // ---- main/fx1216.js (ws-feel FIX-1216 + FIX-1217, tester UX 07/12 via Lead; D-blast-NONEW: no new element or text, existing toast /
+  // shake only; no economy change).
+  // FIX-1216 (UX-177 P1 "mua x3 bóng phá, chip ghi 3, vừa arm đã xuống 2 dù chưa vung"): ballBtn() spent the booster when the ball was
+  //   ARMED (bstUse + ballLeft = BALL.throws) and the chip then showed the swings left (x2). Now arming spends nothing: the booster is
+  //   taken at the FIRST swing of that ball (ballThrow starts it); putting the ball away / leaving the level before a swing costs nothing
+  //   (R22's own refund then has nothing to give back). While armed and not swung the chip keeps the booster count. After the first swing
+  //   the chip shows the swings left as before (how that number reads is Khai's call). ?fx1216=0 = before.
+  // FIX-1217 (UX-179 P2 "chạm giá không đủ tiền hoặc Lv.12 trong Upgrades không có phản hồi"): those buttons are DISABLED, so a tap fires
+  //   no click and the base's ".cant" shake (a document click listener) never ran; MAX and the locked "Lv.N" had nothing at all. Now a tap
+  //   on a disabled Upgrades button shakes it (the base .cant shake) and shows the existing toast: "Need N more" / "Max level" /
+  //   "Unlocks with your first booster". ?fx1217=0 = before.
+  (function(){
+    var Q16 = new URLSearchParams(location.search);
+    var FX = window.__blast.fx1216 = { ball:Q16.get("fx1216") !== "0", upg:Q16.get("fx1217") !== "0", owed:false, deferred:0, charged:0, freed:0, taps:0 };
+    if(FX.ball){
+      var free16 = function(){ if(FX.owed){ FX.owed = false; FX.freed++; bstSave().wreck = Math.max(0, (bstSave().wreck | 0) - 1); } };   // the ball leaves unswung: back to the base state (booster spent at arm), the base / R22 refund then runs as before
+      var bb16 = ballBtn; ballBtn = function(){
+        if(FX.owed && ballAim && !ballLive) free16();   // putting an armed, unswung ball away: nothing was spent, nothing to refund (R22 sees no ball)
+        var s0 = (bstSave().wreck | 0), l0 = ballLeft, r = bb16.apply(this, arguments);
+        try{ if(l0 <= 0 && ballLeft === BALL.throws && (bstSave().wreck | 0) === s0 - 1 && !manual){ bstSave().wreck = s0; FX.owed = true; FX.deferred++; writeSave(); bstSync(); } }catch(e){}
+        return r; };
+      var bt16 = ballThrow; ballThrow = function(){
+        var r = bt16.apply(this, arguments);
+        try{ if(FX.owed && ballLive){ FX.owed = false; FX.charged++; bstSave().wreck = Math.max(0, (bstSave().wreck | 0) - 1); writeSave(); bstSync(); } }catch(e){}
+        return r; };
+      var bo16 = ballAimOff; ballAimOff = function(){ if(FX.owed && !ballLive) free16(); var r = bo16.apply(this, arguments); return r; };
+      var bg16 = ballBadge; ballBadge = function(){ return FX.owed ? null : bg16.apply(this, arguments); };
+      var sl16 = startLevel; startLevel = function(){ free16(); return sl16.apply(this, arguments); };
+      var gh16 = goHome; goHome = function(){ free16(); return gh16.apply(this, arguments); };
+      var sr16 = showResult; showResult = function(){ free16(); return sr16.apply(this, arguments); };
+    }
+    if(FX.upg){
+      var ups = $("ups");
+      if(ups) ups.addEventListener("pointerup", function(e){
+        var b = e.target && e.target.closest ? e.target.closest("button.pb2") : null; if(!b || !b.disabled) return;
+        var d = b.closest(".up2"), u = d ? UPG.filter(function(x){ return x.id === d.dataset.id; })[0] : null; if(!u) return;
+        var l = save.upg[u.id] | 0, msg = b.classList.contains("maxd") ? "Max level" : b.classList.contains("lock") ? "Unlocks with your first booster" : "Need " + Math.max(0, u.price(l) - (save.coins | 0)) + " more";
+        FX.taps++; b.classList.add("cant"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); setTimeout(function(){ b.classList.remove("shake"); if(b.classList.contains("maxd") || b.classList.contains("lock")) b.classList.remove("cant"); }, 300);
+        try{ audioInit(); snd("ui_tap", { gain:0.5 }); }catch(x){} toast(msg);
+        var te = $("toast"); if(te){ te.style.setProperty("z-index", "130", "important"); clearTimeout(FX.zt); FX.zt = setTimeout(function(){ te.style.removeProperty("z-index"); }, 2100); } }, true);   // the toast (z 26) sat under the Upgrades cards
+    }
+  })();
+  // ---- end main/fx1216.js
