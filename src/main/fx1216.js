@@ -51,5 +51,18 @@
         te.textContent = "+" + d + " " + BOOST[k].name; te.classList.add("on"); te.style.setProperty("z-index", "130", "important");
         clearTimeout(FX.zt); FX.zt = setTimeout(function(){ te.classList.remove("on"); setTimeout(function(){ te.style.removeProperty("z-index"); }, 250); }, 1700); } }catch(e){}
       return r; }; }
+    // FIX-1219 (GD-14 via Lead, tester designer 07/12: "L11 at 84.3 % still sells +1 TNT for 150 coins (200 -> 57) though only rubble is
+    //   left, nothing standing to place on"): every lose-card offer (the rescue "+1 TNT", the rewarded "+1 TNT Free", the Fail Offer) asks
+    //   canRescue(r). Now canRescue is false when no member a tap could place a TNT on is left from any of the four views (the soft-lock
+    //   test polish fx27 C1 already uses, hostCount, read once per result). ?fx1219=0 = before.
+    //   + GD-13 / UX-168 ("lost at 49 % with 8 / 11 TNT left"): not reproduced by script; every level end now records why (verdict code,
+    //   stock left, wave, %, and whether the fx27 soft-lock ended it) in window.__blast.fx1216.ends, for the next round.
+    FX.noOffer = Q16.get("fx1219") !== "0"; FX.offerCut = 0; FX.ends = [];
+    if(FX.noOffer){ var cr19 = canRescue; canRescue = function(r){ var ok = cr19.apply(this, arguments); if(!ok || !r || r.ok) return ok;
+      if(r._fx19 == null){ var h = null; try{ h = window.__blast.polish.fx27hosts(); }catch(e){} r._fx19 = h && h.ok === 0 ? 0 : 1; if(!r._fx19){ FX.offerCut++; } }
+      return r._fx19 ? ok : false; }; }
+    var fi19 = finish; finish = function(){ try{ var v = verdict(), P = window.__blast.polish, f = P && P.fx27 ? P.fx27() : null;
+      FX.ends.push({ lv:levelIdx + 1, code:v && v.code, ok:!!(v && v.ok), pct:+(score()*100).toFixed(1), left:stockLeft(), wave:wave, lock:f ? f.lock : null }); if(FX.ends.length > 20) FX.ends.shift(); }catch(e){}
+      return fi19.apply(this, arguments); };
   })();
   // ---- end main/fx1216.js

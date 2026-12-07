@@ -54,7 +54,7 @@ const lowPick = (p) => p.evaluate(() => { const B = window.__blast; const c = B.
           if (w > 1 && (await hosts()) === h0) { console.log('  L' + lv + ' no TNT placed', JSON.stringify(await lowPick(p)), JSON.stringify(await p.evaluate(() => { const s = window.__blast.state(); return { ph: s.phase, sc: s.screen, placed: s.placed, stock: s.stock }; }))); break; }
           await tapEl(p, '#blast'); await p.waitForFunction(() => window.__blast.state().phase !== 'plan', null, { timeout: 60000 });
           await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase === 'plan'; }, null, { timeout: 300000, polling: 200 });
-          if (await p.evaluate(() => window.__blast.state().screen !== 'game')) { console.log('  L' + lv + ' level ended after placement ' + w); break; }
+          if (await p.evaluate(() => window.__blast.state().screen !== 'game' || window.__blast.state().phase === 'done')) { console.log('  L' + lv + ' level ended after placement ' + w, JSON.stringify(await p.evaluate(() => { const s = window.__blast.state(), P = window.__blast.polish; return { ph: s.phase, sc: s.screen, pct: +(s.pct * 100).toFixed(1), tnt: (s.stock || {}).tnt, wave: s.wave, fx27: P && P.fx27 ? P.fx27() : null, log: (window.__blast.log ? window.__blast.log().slice(-6) : null) }; }))); break; }
           await toPlan(p); const st = await stand(); W.push(st); await p.screenshot({ path: path.join(OUT, 'L' + lv + '-w' + (w + 1) + '.jpg'), type: 'jpeg', quality: 65 });
           console.log('  L' + lv + ' placement ' + (w + 1), JSON.stringify(st)); }
         res['L' + lv] = { first: a, waves: W }; await ctx.close(); continue; }
