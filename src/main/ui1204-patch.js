@@ -22,7 +22,8 @@ for (const need of ['<!-- main/fx1203e.js -->', 'id="ulTabs"', 'id="bpClose"', '
 { const i0 = src.indexOf('var IN_ART = {'), i1 = i0 < 0 ? -1 : src.indexOf('};', i0);
   if (i0 < 0 || i1 < 0 || src.indexOf('var IN_ART = {', i0 + 1) >= 0) { console.error('MISSING / DUPLICATE intro table var IN_ART'); process.exit(1); }
   let t = src.slice(i0, i1);
-  for (const [k, n] of [['wreck', 'ic-ball'], ['net', 'ic-net'], ['sky', 'ic-sky']]) {
+  // Art pick 07/12 (Khai, art picker page): brick / concrete / steel cards = the v4 matte renders (gemart/prep_v4.py)
+  for (const [k, n] of [['wreck', 'ic-ball'], ['net', 'ic-net'], ['sky', 'ic-sky'], ['brick', 'card-brick'], ['concrete', 'card-concrete'], ['steel', 'card-steel']]) {
     const K = new RegExp('([{,]\\s*)' + k + ':"data:image\\/webp;base64,[^"]+"', 'g'), m = t.match(K) || [];
     if (m.length !== 1) { console.error((m.length ? 'DUPLICATE' : 'MISSING') + ' intro card art ' + k); process.exit(1); }
     t = t.replace(K, (s0, pre) => pre + k + ':"data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '..', 'gemart', 'assets-p1', n + '.webp')).toString('base64') + '"'); }

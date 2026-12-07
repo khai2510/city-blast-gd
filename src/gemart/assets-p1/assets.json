@@ -13,6 +13,13 @@
   "src": "b2 cut",
   "w": 384
  },
+ "btn-blast": {
+  "bytes": 9688,
+  "h": 185,
+  "id": "U18",
+  "src": "v4 raw keyed (pick 07/12)",
+  "w": 384
+ },
  "btn-blue": {
   "bytes": 6464,
   "h": 167,
@@ -61,6 +68,27 @@
   "id": "U17",
   "src": "b2 cut",
   "w": 320
+ },
+ "card-brick": {
+  "bytes": 11206,
+  "h": 256,
+  "id": "C-BRICK",
+  "src": "v4 raw keyed (pick 07/12)",
+  "w": 256
+ },
+ "card-concrete": {
+  "bytes": 7010,
+  "h": 256,
+  "id": "C-CONC",
+  "src": "v4 raw keyed (pick 07/12)",
+  "w": 256
+ },
+ "card-steel": {
+  "bytes": 10006,
+  "h": 256,
+  "id": "C-STEEL",
+  "src": "v4 raw keyed (pick 07/12)",
+  "w": 256
  },
  "hm-avatar": {
   "bytes": 8032,
@@ -133,10 +161,10 @@
   "w": 220
  },
  "ic-back": {
-  "bytes": 2806,
+  "bytes": 3052,
   "h": 128,
   "id": "I08",
-  "src": "b2 cut",
+  "src": "v4 raw keyed (pick 07/12)",
   "w": 128
  },
  "ic-ball": {
@@ -147,10 +175,10 @@
   "w": 192
  },
  "ic-close": {
-  "bytes": 4374,
+  "bytes": 1130,
   "h": 128,
   "id": "I09",
-  "src": "b2 cut",
+  "src": "original game glyph (pick 07/12)",
   "w": 128
  },
  "ic-coin": {
@@ -161,17 +189,17 @@
   "w": 128
  },
  "ic-gear": {
-  "bytes": 4682,
+  "bytes": 6000,
   "h": 128,
   "id": "I07",
-  "src": "b2 raw keyed (to fix: v2)",
+  "src": "v4 raw keyed (pick 07/12)",
   "w": 128
  },
  "ic-hand": {
-  "bytes": 7310,
+  "bytes": 8116,
   "h": 192,
   "id": "I13",
-  "src": "b2 cut",
+  "src": "v4 raw keyed (pick 07/12)",
   "w": 192
  },
  "ic-lock": {
@@ -182,17 +210,17 @@
   "w": 128
  },
  "ic-net": {
-  "bytes": 12498,
-  "h": 192,
+  "bytes": 26002,
+  "h": 256,
   "id": "I04",
-  "src": "b2 cut",
-  "w": 192
+  "src": "26/11 set (pick 07/12)",
+  "w": 256
  },
  "ic-sky": {
-  "bytes": 9512,
+  "bytes": 9068,
   "h": 192,
   "id": "I05",
-  "src": "b2 cut",
+  "src": "v4 raw keyed (pick 07/12)",
   "w": 192
  },
  "ic-star": {
@@ -280,10 +308,10 @@
   "w": 160
  },
  "tab-on": {
-  "bytes": 5660,
-  "h": 141,
+  "bytes": 2954,
+  "h": 133,
   "id": "U16",
-  "src": "b2 cut",
+  "src": "v4 raw keyed (pick 07/12)",
   "w": 256
  },
  "tab-upg": {
