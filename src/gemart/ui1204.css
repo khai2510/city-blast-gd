@@ -134,3 +134,7 @@ html.fx3e.gem body .cmN.done.hard:not(.boss):not(.lock):not(.cur){filter:saturat
 html.fx3e.gem body #bBuy .bhead{padding-top:7px!important;padding-bottom:15px!important}
 /* QA 07/12 r2 #4: the result card's "85%" tick label matches the HUD one (was ~10 px, pale) */
 html.fx3e.gem body #result #rmPass::after{font-size:16px!important;line-height:1!important;color:rgb(14,36,102)!important;opacity:1!important}
+/* QA 07/12 r3 #1: Hard / Boss picker title centred on its ribbon band (sat low, worse on SE) */
+html.fx3e.gem body #bPick .bhead{padding-top:6px!important;padding-bottom:16px!important}
+/* r3 #2: on Hard levels the Pause and result ribbons are purple too (the rest of a Hard level is purple) */
+html.fx3e.gem body.hardlv:not(.uicBoss) #pauseM .bhead,html.fx3e.gem body.hardlv:not(.uicBoss) #result #rTitle{border-image-source:url(__RIBBON_HARD__)!important}
