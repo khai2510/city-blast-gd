@@ -1,0 +1,387 @@
+{
+ "bar-fill": {
+  "bytes": 3884,
+  "h": 74,
+  "id": "U10",
+  "src": "b1 cut",
+  "w": 384
+ },
+ "bar-track": {
+  "bytes": 3772,
+  "h": 78,
+  "id": "U09",
+  "src": "b1 cut",
+  "w": 384
+ },
+ "btn-blue": {
+  "bytes": 8832,
+  "h": 186,
+  "id": "U04",
+  "src": "b1 cut",
+  "w": 384
+ },
+ "btn-cream": {
+  "bytes": 7214,
+  "h": 162,
+  "id": "U05",
+  "src": "b2 cut",
+  "w": 384
+ },
+ "btn-green": {
+  "bytes": 11196,
+  "h": 208,
+  "id": "U01",
+  "src": "b1 cut",
+  "w": 384
+ },
+ "btn-green-off": {
+  "bytes": 10328,
+  "h": 199,
+  "id": "U03",
+  "src": "b1 cut",
+  "w": 384
+ },
+ "btn-green-press": {
+  "bytes": 8704,
+  "h": 155,
+  "id": "U02",
+  "src": "b2 cut",
+  "w": 384
+ },
+ "btn-round": {
+  "bytes": 7352,
+  "h": 160,
+  "id": "U06",
+  "src": "b1 cut",
+  "w": 160
+ },
+ "bubble": {
+  "bytes": 9194,
+  "h": 210,
+  "id": "U17",
+  "src": "b1 cut",
+  "w": 320
+ },
+ "hm-avatar": {
+  "bytes": 10324,
+  "h": 176,
+  "id": "H09",
+  "src": "b1 raw keyed (to fix: v1) + desparkle_sprite",
+  "w": 176
+ },
+ "hm-building": {
+  "bytes": 38660,
+  "h": 397,
+  "id": "H04",
+  "src": "b2 cut",
+  "w": 320
+ },
+ "hm-cloud": {
+  "bytes": 9260,
+  "h": 197,
+  "id": "H08",
+  "src": "b1 cut",
+  "w": 280
+ },
+ "hm-crane": {
+  "bytes": 51644,
+  "h": 534,
+  "id": "H03",
+  "src": "b2 cut",
+  "w": 400
+ },
+ "hm-fence": {
+  "bytes": 14754,
+  "h": 113,
+  "id": "H05",
+  "src": "b1 raw keyed (to fix: v1)",
+  "w": 480
+ },
+ "hm-ground": {
+  "bytes": 117106,
+  "h": 1290,
+  "id": "H01",
+  "src": "b2 raw, sparkle cloned out",
+  "w": 720
+ },
+ "hm-pile": {
+  "bytes": 10980,
+  "h": 184,
+  "id": "H06",
+  "src": "b2 cut",
+  "w": 200
+ },
+ "hm-shop": {
+  "bytes": 21700,
+  "h": 314,
+  "id": "H07",
+  "src": "b1 cut (to fix: v1)",
+  "w": 260
+ },
+ "hm-skyline": {
+  "bytes": 4992,
+  "h": 256,
+  "id": "H02",
+  "src": "b1 raw (to fix: v1), sparkle cloned out",
+  "w": 1032
+ },
+ "hm-taxi": {
+  "bytes": 11714,
+  "h": 190,
+  "id": "L14",
+  "src": "b2 cut",
+  "w": 220
+ },
+ "ic-back": {
+  "bytes": 4544,
+  "h": 128,
+  "id": "I08",
+  "src": "b1 cut",
+  "w": 128
+ },
+ "ic-ball": {
+  "bytes": 9476,
+  "h": 192,
+  "id": "I03",
+  "src": "b2 cut",
+  "w": 192
+ },
+ "ic-close": {
+  "bytes": 4840,
+  "h": 128,
+  "id": "I09",
+  "src": "b1 cut",
+  "w": 128
+ },
+ "ic-coin": {
+  "bytes": 5486,
+  "h": 128,
+  "id": "I02",
+  "src": "b2 cut",
+  "w": 128
+ },
+ "ic-gear": {
+  "bytes": 4814,
+  "h": 128,
+  "id": "I07",
+  "src": "b2 raw keyed (to fix: v2)",
+  "w": 128
+ },
+ "ic-hand": {
+  "bytes": 6108,
+  "h": 192,
+  "id": "I13",
+  "src": "b2 cut",
+  "w": 192
+ },
+ "ic-lock": {
+  "bytes": 4044,
+  "h": 128,
+  "id": "I06",
+  "src": "b2 cut",
+  "w": 128
+ },
+ "ic-net": {
+  "bytes": 19084,
+  "h": 192,
+  "id": "I04",
+  "src": "b2 cut",
+  "w": 192
+ },
+ "ic-sky": {
+  "bytes": 11522,
+  "h": 192,
+  "id": "I05",
+  "src": "b2 cut",
+  "w": 192
+ },
+ "ic-star": {
+  "bytes": 4194,
+  "h": 128,
+  "id": "I14",
+  "src": "b1 cut (to fix: v1)",
+  "w": 128
+ },
+ "ic-tnt": {
+  "bytes": 9400,
+  "h": 192,
+  "id": "I01",
+  "src": "b1 raw keyed (to fix: v1)",
+  "w": 192
+ },
+ "node-boss": {
+  "bytes": 8938,
+  "h": 192,
+  "id": "L05",
+  "src": "b2 cut",
+  "w": 192
+ },
+ "node-cur": {
+  "bytes": 7204,
+  "h": 160,
+  "id": "L03",
+  "src": "b1 cut",
+  "w": 160
+ },
+ "node-lock": {
+  "bytes": 5690,
+  "h": 160,
+  "id": "L04",
+  "src": "b1 cut",
+  "w": 160
+ },
+ "node-open": {
+  "bytes": 7262,
+  "h": 160,
+  "id": "L02",
+  "src": "b1 cut",
+  "w": 160
+ },
+ "panel": {
+  "bytes": 16302,
+  "h": 504,
+  "id": "U11",
+  "src": "b1 cut",
+  "w": 384
+ },
+ "pill-coin": {
+  "bytes": 6776,
+  "h": 125,
+  "id": "U13",
+  "src": "b1 cut",
+  "w": 320
+ },
+ "pill-level": {
+  "bytes": 7158,
+  "h": 134,
+  "id": "U14",
+  "src": "b1 cut",
+  "w": 320
+ },
+ "ribbon": {
+  "bytes": 15640,
+  "h": 175,
+  "id": "U12",
+  "src": "b1 cut",
+  "w": 384
+ },
+ "tab-home": {
+  "bytes": 9990,
+  "h": 160,
+  "id": "I10",
+  "src": "b2 cut",
+  "w": 160
+ },
+ "tab-map": {
+  "bytes": 6762,
+  "h": 160,
+  "id": "I11",
+  "src": "b1 cut (to fix: v1)",
+  "w": 160
+ },
+ "tab-on": {
+  "bytes": 3390,
+  "h": 139,
+  "id": "U16",
+  "src": "b2 cut",
+  "w": 256
+ },
+ "tab-upg": {
+  "bytes": 5138,
+  "h": 160,
+  "id": "I12",
+  "src": "b2 cut",
+  "w": 160
+ },
+ "tabbar": {
+  "bytes": 5916,
+  "h": 127,
+  "id": "U15",
+  "src": "b2 raw keyed (to fix: v2) + desparkle_sprite",
+  "w": 768
+ },
+ "tag-hard": {
+  "bytes": 4098,
+  "h": 108,
+  "id": "L06",
+  "src": "b2 cut",
+  "w": 256
+ },
+ "tog-off": {
+  "bytes": 3048,
+  "h": 79,
+  "id": "U08",
+  "src": "b1 cut",
+  "w": 128
+ },
+ "tog-on": {
+  "bytes": 3834,
+  "h": 77,
+  "id": "U07",
+  "src": "b1 cut",
+  "w": 128
+ },
+ "tx-brick": {
+  "bytes": 12114,
+  "h": 512,
+  "id": "T02",
+  "src": "b1 raw, sparkle cloned out",
+  "w": 512
+ },
+ "tx-concrete": {
+  "bytes": 1670,
+  "h": 512,
+  "id": "T03",
+  "src": "b1 raw, sparkle cloned out",
+  "w": 512
+ },
+ "tx-dirt": {
+  "bytes": 1582,
+  "h": 480,
+  "id": "T09",
+  "src": "b1 raw, sparkle cloned out",
+  "w": 320
+ },
+ "tx-glass": {
+  "bytes": 12036,
+  "h": 512,
+  "id": "T01",
+  "src": "b1 raw, sparkle cloned out",
+  "w": 512
+ },
+ "tx-grass": {
+  "bytes": 17424,
+  "h": 480,
+  "id": "T10",
+  "src": "b1 raw, sparkle cloned out",
+  "w": 320
+ },
+ "tx-pier": {
+  "bytes": 5242,
+  "h": 512,
+  "id": "T04",
+  "src": "b1 raw, sparkle cloned out",
+  "w": 512
+ },
+ "tx-steel": {
+  "bytes": 8360,
+  "h": 512,
+  "id": "T05",
+  "src": "b1 raw, sparkle cloned out",
+  "w": 512
+ },
+ "tx-stone": {
+  "bytes": 6764,
+  "h": 512,
+  "id": "T06",
+  "src": "b1 raw, sparkle cloned out",
+  "w": 512
+ },
+ "tx-wood": {
+  "bytes": 5236,
+  "h": 512,
+  "id": "T07",
+  "src": "b1 raw, sparkle cloned out",
+  "w": 512
+ }
+}
