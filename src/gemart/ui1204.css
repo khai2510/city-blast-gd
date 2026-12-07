@@ -138,3 +138,10 @@ html.fx3e.gem body #result #rmPass::after{font-size:16px!important;line-height:1
 html.fx3e.gem body #bPick .bhead{padding-top:6px!important;padding-bottom:16px!important}
 /* r3 #2: on Hard levels the Pause and result ribbons are purple too (the rest of a Hard level is purple) */
 html.fx3e.gem body.hardlv:not(.uicBoss) #pauseM .bhead,html.fx3e.gem body.hardlv:not(.uicBoss) #result #rTitle{border-image-source:url(__RIBBON_HARD__)!important}
+/* Feel -> Art 07/12 #11: the strip behind the status bar on the City Map was a flat blue with a hard edge where the map art starts:
+   it takes the map's sea blue and fades into the art (no new art) */
+html.fx3e.gem body #cityMap::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--sa-t,0px) + 44px);z-index:1;pointer-events:none;
+  background:linear-gradient(rgb(42,151,234) 0,rgb(42,151,234) calc(100% - 44px),rgba(42,151,234,0) 100%)}
+/* Feel -> Art 07/12 #1: a protected building's damage tag (.shield.hit) stays with its roof sign; while planning the sign is hidden
+   (signDodge) and the tag floated alone. Like the % meter (sflay S3), the tag shows from BLAST on. */
+html.sfl:not(.sfBl) body .shield.hit{visibility:hidden!important}
