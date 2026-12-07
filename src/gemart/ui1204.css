@@ -118,3 +118,12 @@ html.fx3e.gem body #inCard .inL{font-size:20px!important;line-height:26px!import
 /* Lead 07/12 (tester ảnh 18): back to planning after a wave, the meter hides (sflay S3: only after BLAST) but its "85%" label (#mPass::after,
    visibility:visible) stayed alone on the sky: it hides with the bar. Not art-only (the art-off build had it too). */
 html.sfl:not(.sfBl) body #top #meter #mPass::after,html.sfl:not(.sfBl) body #top #meter #mPass::before{opacity:0!important;visibility:hidden!important}
+/* Lead 07/12 tester UX-176: "HARD LEVEL n" / "GET MORE" sat high (top half on the cream): the title is centred on the ribbon's band */
+html.fx3e.gem body #bBuy .bhead,html.fx3e.gem body #bPick .bhead{padding-top:14px!important;padding-bottom:8px!important}
+/* UX-178 (display part): the price on the buy button with a clear coin; after a buy the chip that got the boosters bumps (script) */
+html.fx3e.gem body #bbBuy .coin{width:30px!important;height:30px!important;vertical-align:-6px!important;margin-right:4px}
+html.fx3e.gem body #bottom .bst.ui1204got{animation:ui1204bump .35s ease-out 2}
+/* P2: the meter's "85%" label a size up (condensed font read small); passed Map nodes stronger */
+html.fx3e.gem body #top #meter #mPass::after{font-size:20px!important}
+html.fx3e.gem body .cmN.done{filter:saturate(1.3) contrast(1.08)!important}
+html.fx3e.gem body .cmN.done.hard:not(.boss):not(.lock):not(.cur){filter:hue-rotate(55deg) saturate(2.1) brightness(.82) contrast(1.08)!important}
