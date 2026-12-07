@@ -18,8 +18,8 @@ const ORDER = lit('PLACE'), AT = lit('INTRO_AT');
 const A = JSON.parse(fs.readFileSync(path.join(__dirname, 'order-audit.json'), 'utf8')).levels;
 const L = Object.fromEntries(Object.entries(A).map(([c, l]) => [c, Object.assign({}, l, { el: new Set(l.el.filter(e => e !== 'rotate')) })]));   // rotate = a control (D-blast-LAUNCH)
 // element / booster -> [card id in INTRO_SCHED, the level that carries it originally, launch slot (SLOTS-50; 0 = after 50, card off)]
-const CARD = { wood:['timber','o1',1], brick:['brick','o3',4], concrete:['concrete','o4',8], Ball:['wreck','o11',12], blue:['keep','o5',15], glass:['glass','o25',20],
-  barrels:['barrels','o32',25], Net:['net','o21',30], steps:['steps','o11',35], steel:['steel','o8',40], Sky:['sky','o31',45], dark:['rc','o17',0], trap:['trap','o35',0] };
+const CARD = { wood:['timber','o1',1], brick:['brick','o3',11], concrete:['concrete','o4',21], Ball:['wreck','o11',9], blue:['keep','o5',15], glass:['glass','o25',0],
+  barrels:['barrels','o32',25], Net:['net','o21',19], steps:['steps','o11',33], steel:['steel','o8',36], Sky:['sky','o31',31], dark:['rc','o17',0], trap:['trap','o35',0] };   // ORDER-1207: Lịch mở khoá v2 (glass decor only, no card)
 // FIX-1124 (UX-89, tester round 24/11): the protect card goes on the FIRST level that has protected members, wherever it stands
 // (Hard or not): a rule the player can lose to is told before it can be met. Its launch slot is that level (7 Grand Arch now).
 const FIRST_BLUE = ORDER.findIndex(c => L[c] && L[c].el.has('blue')) + 1;
