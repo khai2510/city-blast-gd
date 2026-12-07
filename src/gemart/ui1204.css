@@ -43,7 +43,7 @@ html.fx3e.gem body #bPick.hard .bhead{border-image-source:url(__RIBBON_HARD__)!i
 /* r1-6 / r1-7 wrecking ball as big as the others; the sky bomb a bit smaller so its trail stays inside the ring */
 html.fx3e.gem body .bst[data-k="wreck"] .bi{width:46px!important;height:46px!important}
 html.fx3e.gem body .bst[data-k="sky"] svg.bi{background-size:74% auto!important;background-position:42% 58%!important}
-html.fx3e.gem body #bPick .bpt[data-k="sky"] img.preArt,html.fx3e.gem body #bPick .bpt:nth-child(3) img.preArt{width:44px!important;height:44px!important;left:16px!important;top:18px!important}
+html.fx3e.gem body #bPick .bpt[data-k="sky"] img.preArt,html.fx3e.gem body #bPick .bpt:nth-child(3) img.preArt{width:52px!important;height:52px!important;left:12px!important;top:12px!important}
 /* r1-10 small text strokes on PLAY (Upgrades) subtitle and TRY AGAIN */
 html.fx3e.gem body #shopPlay::before{-webkit-text-stroke:1.5px rgb(20,70,15)!important;text-shadow:0 2px 0 rgb(20,70,15)!important}
 html.fx3e.gem body #result .card .big,html.fx3e.gem body #shop #shopPlay.big{-webkit-text-stroke:2.5px var(--ol2)!important}
@@ -58,7 +58,7 @@ html.fx3e.gem body #shopCoins,html.fx3e.gem body #shopCoins *{font-family:ULClea
 @media (max-height:700px){html.fx3e.gem body #pauseM .bhead{height:72px!important;padding-bottom:22px!important}html.pol.fx3e.gem body #pauseM .polRows{gap:4px!important}html.pol.fx3e.gem body #pauseM .polRows .pmRow{height:44px!important;min-height:44px!important}html.fx3e.gem body #pauseM .big.sec{height:52px!important}}
 /* round 3 (QA r3) */
 /* r3-26 "NEW: X" intro title: one clean outline, no ghost copy under the letters */
-html.fx3e.gem body #inCard .inT{-webkit-text-stroke:3px rgb(14,36,102)!important;paint-order:stroke fill;text-shadow:0 3px 0 rgb(14,36,102),0 5px 6px rgba(0,0,0,.25)!important}
+html.fx3e.gem body #inCard.mat .inT{-webkit-text-stroke:3px rgb(14,36,102)!important;paint-order:stroke fill;text-shadow:0 3px 0 rgb(14,36,102),0 5px 6px rgba(0,0,0,.25)!important}
 /* r3-28 buy button when coins are short: a neutral grey pill, clearly off */
 html.fx3e.gem body #bbBuy:disabled,html.fx3e.gem body #bbBuy.off{filter:grayscale(1) brightness(1.08)!important;opacity:.85}
 /* r3-19 SE: the Settings card with the reset question open stays above the tab bar */
@@ -71,7 +71,7 @@ html.fx3e.gem body #ulPlate #play#play,html.fx3e.gem body #inCard #inBtn#inBtn{b
 html.fx3e.gem body #ulTop #hCoins#hCoins,html.fx3e.gem body #cmCoins#cmCoins{border-image:none!important;border-color:transparent!important;
   background:url(__P1:pill-coin-l__) left center/auto 100% no-repeat,url(__P1:pill-coin-r__) right center/auto 100% no-repeat,url(__P1:pill-coin-m__) center/calc(100% - var(--gh,48px) + 8px) 100% no-repeat!important;background-origin:border-box!important;background-clip:border-box!important}
 /* r4-29 buy sheet / NEW! card: the P1 booster art (same as picker and HUD), not the old flat icons */
-html.fx3e.gem body #bbIcon,html.fx3e.gem body #bnIcon{background:center/96px 96px no-repeat}
+html.fx3e.gem body #bbIcon,html.fx3e.gem body #bnIcon{background:center/contain no-repeat}
 html.fx3e.gem body #bBuy[data-k] #bbIcon>.bi,html.fx3e.gem body #bNew[data-k] #bnIcon>.bi{visibility:hidden}
 html.fx3e.gem body #bBuy[data-k="wreck"] #bbIcon,html.fx3e.gem body #bNew[data-k="wreck"] #bnIcon{background-image:var(--gm-ball)}
 html.fx3e.gem body #bBuy[data-k="net"] #bbIcon,html.fx3e.gem body #bNew[data-k="net"] #bnIcon{background-image:var(--gm-net)}
@@ -104,3 +104,11 @@ html.fx3e.gem body #shop h2{margin-bottom:52px!important}
 html.fx3e.gem body #coinPill.ui1204bump{animation:ui1204bump .28s ease-out}
 @keyframes ui1204bump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
 html.rm body #coinPill.ui1204bump,html.rm body #hCoins.ui1204bump{animation:none}
+/* QA 07/12 (daily) */
+/* #1 booster unlock cards: "Unlocked!" under the art is dark body-size text: no outline (it filled the condensed letters in) */
+html.fx3e.gem body #inCard:not(.mat) .inT{-webkit-text-stroke:0!important;text-shadow:none!important}
+/* #2 the card's line stays readable over the light rays */
+html.fx3e.gem body #inCard .inL{text-shadow:0 0 4px rgb(255,248,228),0 0 8px rgb(255,248,228),0 0 2px rgb(255,248,228)!important}
+/* #5 Hard / Boss levels: the level pill follows the TNT card (purple / orange), as it did before the art skin */
+html.fx3e.gem body.hardlv #top #lvPill{filter:hue-rotate(48deg) saturate(1.25)}
+html.fx3e.gem body.uicBoss #top #lvPill,html.fx3e.gem body.hardlv.uicBoss #top #lvPill{filter:none!important;border-image:none!important;border:3px solid #7A3200!important;border-radius:999px!important;background:linear-gradient(#FFB640,#FB8C18 60%)!important;box-shadow:0 3px 0 #7A3200!important}

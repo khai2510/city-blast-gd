@@ -17,6 +17,16 @@ for (const need of ['<!-- main/fx1203e.js -->', 'id="ulTabs"', 'id="bpClose"', '
 { const K = /keep:"data:image\/webp;base64,[^"]+"/g, n = (src.match(K) || []).length;
   if (n !== 1) { console.error((n ? 'DUPLICATE' : 'MISSING') + ' intro card art keep:"data:image/webp…"'); process.exit(1); }
   src = src.replace(K, 'keep:"data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '..', 'gemart', 'assets-p1', 'card-keep.webp')).toString('base64') + '"'); }
+// QA 07/12 #4: the booster cards (Unlocked!) show the same P1 booster art as the HUD chip, picker and buy sheet (net was a black-and-white net).
+// Only inside the intro's IN_ART table (other tables also key art by booster name).
+{ const i0 = src.indexOf('var IN_ART = {'), i1 = i0 < 0 ? -1 : src.indexOf('};', i0);
+  if (i0 < 0 || i1 < 0 || src.indexOf('var IN_ART = {', i0 + 1) >= 0) { console.error('MISSING / DUPLICATE intro table var IN_ART'); process.exit(1); }
+  let t = src.slice(i0, i1);
+  for (const [k, n] of [['wreck', 'ic-ball'], ['net', 'ic-net'], ['sky', 'ic-sky']]) {
+    const K = new RegExp('([{,]\\s*)' + k + ':"data:image\\/webp;base64,[^"]+"', 'g'), m = t.match(K) || [];
+    if (m.length !== 1) { console.error((m.length ? 'DUPLICATE' : 'MISSING') + ' intro card art ' + k); process.exit(1); }
+    t = t.replace(K, (s0, pre) => pre + k + ':"data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '..', 'gemart', 'assets-p1', n + '.webp')).toString('base64') + '"'); }
+  src = src.slice(0, i0) + t + src.slice(i1); }
 const CSS = fs.readFileSync(path.join(__dirname, '..', 'gemart', 'ui1204.css'), 'utf8')
   .replace(/__P1:([a-z-]+)__/g, (m, n) => 'data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '..', 'gemart', 'assets-p1', n + '.webp')).toString('base64'))   // cut P1 pieces (gemart/fix_p1.py)
   .split('__RIBBON_HARD__').join('data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, '..', 'gemart', 'assets-p1', 'ribbon-hard.webp')).toString('base64'));   // Hard picker ribbon: P1 ribbon recoloured purple (gemart/fix_p1.py)
