@@ -72,5 +72,48 @@
     FX.onePop = Q16.get("fx1220") !== "0";
     if(FX.onePop){ var st20 = document.createElement("style"); st20.id = "fx1220Css";
       st20.textContent = "html body.uicOneBomb #chips .chip.rsBump{animation:none!important}"; document.head.appendChild(st20); }
+    // FIX-1221 (Art UI QA 07/12 round 2 via Lead, item 3: "the 3 % fail bar is a round lump with a line through it; at 0 % the orange lump
+    //   is still drawn"). Cause: the result bar #rmFill has min-width 22 px and radius 15 px (sflay / art skin), so any value under ~22 px
+    //   (0-4 % of the bar) drew the same 22 px round lump, the PASS tick through it. Now 0 % draws no fill, and a fill narrower than the
+    //   min width keeps its look but slides left under a clip that follows the bar's rounded inside edge (a thin sliver from the left
+    //   end). ?fx1221=0 = before.
+    FX.bar = Q16.get("fx1221") !== "0";
+    var fill21 = FX.fill21 = function(){ var mf = document.getElementById("rmFill"), tr = document.getElementById("rMeter"); if(!mf || !tr) return null;
+      mf.style.visibility = ""; mf.style.clipPath = ""; mf.style.marginLeft = "";
+      var m = /calc\(\s*(-?[\d.]+)%\s*-\s*(-?[\d.]+)px\s*\)/.exec(mf.style.width || ""); if(!m) return null;
+      var f = +m[1]; if(!(f > 0.05)){ mf.style.visibility = "hidden"; return { f:f, hide:true }; }
+      var cs = getComputedStyle(mf), minW = parseFloat(cs.minWidth) || 0, w = tr.clientWidth*f/100 - (+m[2]);
+      if(minW > 0 && w < minW){ var d = minW - w; mf.style.marginLeft = (-d).toFixed(1) + "px"; mf.style.clipPath = "inset(0 0 0 " + d.toFixed(1) + "px round " + cs.borderTopLeftRadius + ")"; return { f:f, w:w, d:d }; }
+      return { f:f, w:w }; };
+    // FIX-1222 (Art UI QA 07/12 round 2 item 4: "the Net line drops one word on iPhone SE"). Measured 375 x 667: the toast "Safety Net up
+    //   on BLAST · catches rubble, not buildings" (max 343 px, 20 px caps) wraps with BUILDINGS alone on line 2. Every toast now balances
+    //   its lines (text-wrap: balance; browsers without it wrap as before). ?fx1222=0 = before.
+    if(Q16.get("fx1222") !== "0"){ var st22 = document.createElement("style"); st22.id = "fx1222Css";
+      st22.textContent = "#toast{text-wrap:balance}"; document.head.appendChild(st22); }
+    // FIX-1223 (Art UI QA 07/12 round 2 item 2: "the picked booster's badge / × differ per tile; Net has no ×"). Measured (393 x 852,
+    //   L56, net / wreck / sky x3): an aimed Wrecking Ball or Strike gets the gold armed ring (polish R20 r20arm) and the red × (polish
+    //   R22 #r22X); an armed Safety Net only the orange "on" ring of the base skin, no ×. Now an armed net (planning, no other booster
+    //   aimed, not yet dropped) takes the same gold ring and the same × at its tile; the × turns it off through the net tile's own path
+    //   (bstTapBtn("net"): its sound and its "Safety Net off" line). No new element. ?fx1223=0 = before.
+    FX.netX = Q16.get("fx1223") !== "0"; FX.netXn = 0;
+    if(FX.netX){ var H23 = document.documentElement, xOn23 = false;
+      var st23 = document.createElement("style"); st23.id = "fx1223Css";
+      st23.textContent = "html.sfl.fx23net body #r22X#r22X#r22X{bottom:calc(var(--sfB2) + var(--sfBs) - 30px)!important;left:max(16px, calc(var(--sfSide) - 14px))!important;right:auto!important}";
+      document.head.appendChild(st23);
+      var netX = function(){ var xb = document.getElementById("r22X"), ch = document.querySelector('#bbar .bst[data-k="net"]'), other = false, on = false;
+        try{ other = (typeof ballAim !== "undefined" && !!ballAim && !ballLive) || (typeof skyArmed !== "undefined" && !!skyArmed && !skyLive);
+          on = !!(xb && ch && netArmed && !(netBodies && netBodies.length) && screen === "game" && (phase === "plan" || phase === "build") && !manual && !other); }catch(e){}
+        if(ch && ch.classList.contains("r20arm") !== on) ch.classList.toggle("r20arm", on);
+        if(H23.classList.contains("fx23net") !== on) H23.classList.toggle("fx23net", on);
+        if(on){ var r = ch.getBoundingClientRect(); xb.style.left = Math.round(Math.max(16, Math.min(innerWidth - 64, r.left - 18))) + "px"; xb.style.top = Math.round(Math.max(16, r.top - 18)) + "px"; xb.classList.remove("hidden"); }
+        else if(xOn23 && xb && !other) xb.classList.add("hidden");
+        xOn23 = on; return on; };
+      FX.netXsync = netX;
+      var bs23 = bstSync; bstSync = function(){ var o = bs23.apply(this, arguments); try{ netX(); }catch(e){} return o; };
+      setInterval(function(){ try{ if(screen === "game" || xOn23) netX(); }catch(e){} }, 150);
+      var xb23 = document.getElementById("r22X");
+      if(xb23) xb23.addEventListener("click", function(e){ if(!xOn23) return; e.stopImmediatePropagation(); e.preventDefault(); FX.netXn++;
+        try{ bstTapBtn("net"); }catch(x){} try{ netX(); }catch(x){} }, true); }
+    if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js

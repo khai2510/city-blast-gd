@@ -8,6 +8,9 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1223', 'FIX-1223 Net bật có viền vàng + nút × như Wreck/Sky'],
+  ['fx1222', 'FIX-1222 thông báo chia đều 2 dòng (không rớt 1 chữ)'],
+  ['fx1221', 'FIX-1221 thanh kết quả 0–4% không thành cục tròn'],
   ['fx1220', 'FIX-1220 ô TNT nảy 1 lần khi đặt bom (tắt = 2 lần)'],
   ['fx1207', 'FIX-1207 góc nhìn 20,6° (tắt = 14,9°)'],
   ['fx1206', 'FIX-1206 mọi màn quay cùng chiều (+45°)'],
