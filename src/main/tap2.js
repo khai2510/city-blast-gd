@@ -389,10 +389,19 @@
         if(idle){ if(c){ var s1 = toScreen(c.mesh.position); sp = s1.on ? s1 : null; } else sp = tbLeg(); }
         if(!sp){ if(TB.on){ TB.on = false; tLbl.classList.add("hidden"); setMode(""); hand(null); T2.log.push("tutB:off"); } return false; }
         if(!TB.on){ TB.on = true; TB.n++; T2.log.push("tutB:" + (c ? "tnt" : "leg")); }
-        setMode("dbl"); hand(sp);
+        TB.sp = sp; setMode("dbl"); hand(sp);
         if(c){ tLbl.classList.remove("hidden"); var lw = tLbl.offsetWidth || 150; tLbl.style.transform = "translate3d(" + Math.round(Math.max(12, Math.min(innerWidth - lw - 12, sp.x - lw/2))) + "px," + Math.round(sp.y < 190 ? sp.y + 100 : sp.y - 102) + "px,0)"; }
         else tLbl.classList.add("hidden");
         return true; };
+      // FIX-1214 (ws-feel, Art UI test 07/12 no. 15 "bài màn 1 chỉ bước đầu có vòng sáng"): the mill-B nudge (tutB) shows the same gold ring
+      // as the first step around the hand's point, WITHOUT the dim (mill B stays the player's own: nothing blocked, gone at the next tap).
+      var FX14 = Qt.get("fx1214") !== "0", tRing = null;
+      var ring14 = function(sp){ if(!FX14) return; if(!tRing){ tRing = document.createElement("div"); tRing.id = "t2Ring"; tRing.setAttribute("aria-hidden", "true");
+          tRing.style.cssText = "position:fixed;z-index:22;pointer-events:none;border-radius:50%;box-sizing:border-box;border:4px solid #FFC633;box-shadow:0 0 18px 6px rgba(255,198,51,.55),inset 0 0 14px 2px rgba(255,198,51,.45);animation:t2Pulse 1.6s ease-in-out infinite;display:none";
+          document.body.appendChild(tRing); }
+        if(!sp){ tRing.style.display = "none"; return; }
+        var d = TUT.r*2; tRing.style.width = tRing.style.height = d + "px"; tRing.style.left = Math.round(sp.x - TUT.r) + "px"; tRing.style.top = Math.round(sp.y - TUT.r) + "px"; tRing.style.display = "block"; };
+      var tutB0 = tutB; tutB = function(){ var r = tutB0.apply(this, arguments); try{ var h = api.hand(); ring14(r && TB.on && h && h.on ? { x:TB.sp ? TB.sp.x : h.x, y:TB.sp ? TB.sp.y : h.y } : null); }catch(e){} return r; };
       api.tutB = function(){ return { on:TB.on, n:TB.n, fx1129:FX1129, fx1130b:FX1130B, wait:TB.wait || null }; };
       // block wrong taps on L1 before the first TNT: only the spotlight takes a tap
       var ot2 = onTap;
