@@ -1467,5 +1467,75 @@
    ]
   ],
   "tntStart": 11
+ },
+ {
+  "name": "Water Tower Hill",
+  "bp": "E16",
+  "tier": "N",
+  "slot": 51,
+  "f": 8,
+  "kind": "scene",
+  "hero": "A",
+  "heroId": "G7-E16",
+  "teaches": "drop",
+  "target": 0.85,
+  "yaw": 0,
+  "d": 1,
+  "sf": [],
+  "pattern": "drop first: the tank on top shrugs off TNT while it stands; two legs side by side tip the tower, the tank falls, a second blast cracks it",
+  "parts": [
+   {
+    "id": "A",
+    "kind": "wsConcWater",
+    "x": 0,
+    "z": -2,
+    "hx": 5,
+    "ns": 5,
+    "bg": 201,
+    "lw": 1.5
+   },
+   {
+    "id": "B",
+    "kind": "wsBrickWorks",
+    "x": -15,
+    "z": 0,
+    "hx": 5.2,
+    "hz": 3.8,
+    "ns": 5,
+    "side": -1,
+    "bg": 202
+   },
+   {
+    "id": "C",
+    "kind": "wsBrickWorks",
+    "x": 15,
+    "z": 0,
+    "hx": 5.2,
+    "hz": 3.8,
+    "ns": 5,
+    "side": 1,
+    "bg": 203
+   }
+  ],
+  "pad": {
+   "dx": 0,
+   "dz": -1,
+   "r": 20
+  },
+  "drop7": {
+   "keys": [
+    "hard7e"
+   ],
+   "fall": 1.5,
+   "armor": 0.97
+  },
+  "keeps": [],
+  "tanks": [],
+  "charges": {
+   "tnt": 12
+  },
+  "tip": "",
+  "ftip": "Heavy tanks shrug off TNT. Drop them first.",
+  "tntStart": 12
  }
 ]

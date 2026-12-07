@@ -571,6 +571,41 @@
       window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { tank:{ members:blocks.length - n0, top:y + TH + 4.5 } });
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
     };
+    // ============================================================== CHAPTER 51-60 "Rơi trước" · 51 "Water Tower Hill" (Figma opt A)
+    // A 1930s reinforced-concrete water tower: 8 grey concrete legs round a 10 m square (5 m apart: one TNT one leg; two side by side
+    // gone -> it tips that way), P.ns open storeys tied by ring beams (concrete decks), a gallery deck, and the TANK: one heavy vault
+    // member (hard7v) that shrugs off TNT while it stands (L.drop7) and cracks once it has fallen. Decor: drum staves, hoops, the
+    // conical cap with its vent, the gallery rail, a zig-zag stair on the front face, pipe down the axis, leg plinths.
+    V5_PARTS.wsConcWater = function(P){
+      var n0 = blocks.length, MT = api.mat("concrete"), hx = P.hx || 5.0, LH = P.lh || 5.0, SH = P.sh || 5.6, NS = P.ns || 4, y = 0, sts = [];
+      var conc = 0xB4B6B8, concD = 0x8E9196, concL = 0xCFD1D3;
+      var base = addBlock(0, -0.25, 0, 2*hx + 5, 0.5, 2*hx + 5, "base", {anchor:true}); kd(base, "box", K.stone, 0, 0.03, 0, 2*hx + 4.6, 0.06, 2*hx + 4.6);
+      for(var s2 = 0; s2 <= NS; s2++){ var h = s2 ? SH : LH;
+        var st = H.boxSt({ y0:y, h:h, hx:hx, hz:hx, nx:3, nz:3, pw:s2 ? 0.8 : (P.lw || 1.0), mw:s2 ? 0.8 : (P.lw || 1.0)*0.95, fl:s2, MT:MT, deck:"mdC", skin:"open", dk:0.45, tp:conc, td:concD }); sts.push(st);
+        st.piers.forEach(function(p){ if(!s2) kd(p, "box", concD, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.5, 0.7, 2*p.half[2] + 0.5);
+          kd(p, "ibox", concL, p.spawn.x, y + h - 0.3, p.spawn.z, 2*p.half[0] + 0.12, 0.25, 2*p.half[2] + 0.12); });
+        st.decks.forEach(function(d){ kd(d, "box", concD, 0, y + h - 0.05, 0, 2*hx + 0.5, 0.5, 2*hx + 0.5); kd(d, "ibox", concL, 0, y + h + 0.22, 0, 2*hx + 0.6, 0.06, 2*hx + 0.6); });
+        y += h; }
+      // the zig-zag stair up the front face (decor on the ground-storey and upper decks) and the pipe down the axis
+      var d0 = sts[0].decks[0], fz = hx + 0.9;
+      for(var q = 0; q < NS + 1; q++){ var yy = q ? LH + (q - 1)*SH : 0, hh = q ? SH : LH, dd = sts[q].decks[0], e = q % 2 ? 1 : -1;
+        kq(dd, "box", K.ironL, 0, yy + hh/2, fz, 0.9, 0.12, Math.hypot(hh, 2*hx - 1.4), Math.atan2(hh, 2*hx - 1.4)*e, 0, 0);
+        kd(dd, "box", K.iron, 0, yy + hh - 0.05, fz, 2*hx - 1.0, 0.1, 1.1); kd(dd, "ibox", K.white, 0, yy + hh + 0.5, fz + 0.5, 2*hx - 1.0, 0.06, 0.06); }
+      kd(d0, "icyl", concD, 0, y/2, 0, 0.5, y, 0.5);
+      // the gallery round the tank foot, its rail
+      var top = sts[NS].decks[0], gr = hx + 1.3; kd(top, "box", concD, 0, y + 0.15, 0, 2*gr, 0.3, 2*gr);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0]; kd(top, "box", K.white, f[0]*gr, y + 1.1, f[1]*gr, X ? 0.08 : 2*gr, 0.08, X ? 2*gr : 0.08);
+        for(var q = -5; q <= 5; q++) kd(top, "ibox", K.white, X ? f[0]*gr : q*gr/5.5, y + 0.65, X ? q*gr/5.5 : f[1]*gr, 0.06, 0.9, 0.06); });
+      // the tank: ONE heavy vault member (drop7 key); the drum, staves, hoops, cap and vent ride on it
+      var TR = P.tr || 5.6, TH = P.th || 7.0, ty = y + 0.3, tank = mem(P.tk || "hard7e", 0, ty + (P.tmh || 4.0)/2, 0, 2*TR*(P.tmw || 0.55), P.tmh || 4.0, 2*TR*(P.tmw || 0.55), NS + 1, null, null, conc); tank.tint = conc;
+      kd(tank, "cyl", concL, 0, ty + TH/2, 0, 2*TR, TH, 2*TR);
+      for(var q = 0; q < 24; q++){ var an = q*Math.PI/12; kd(tank, "ibox", q % 2 ? conc : concL, Math.cos(an)*TR, ty + TH/2, Math.sin(an)*TR, 0.12, TH - 0.2, 2*TR*0.24, 0, -an, 0); }
+      for(var q = 0; q < 3; q++) kd(tank, "cyl", concD, 0, ty + 0.4 + q*(TH - 0.8)/2, 0, 2*TR + 0.2, 0.3, 2*TR + 0.2);
+      kd(tank, "cone", concD, 0, ty + TH + 1.5, 0, 2*TR + 0.4, 3.0, 2*TR + 0.4); kd(tank, "cyl", conc, 0, ty + TH + 3.3, 0, 1.4, 0.8, 1.4); kd(tank, "cyl", concD, 0, ty + TH + 3.8, 0, 1.8, 0.2, 1.8);
+      kd(tank, "box", K.white, 0, ty + TH*0.6, TR + 0.05, 3.6, 1.0, 0.08); kd(tank, "box", 0x2F6FB0, 0, ty + TH*0.6, TR + 0.1, 3.3, 0.75, 0.06);   // the water-board plate
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { cwater:{ members:blocks.length - n0, top:ty + TH + 3.9 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 5, d:2*hx + 5 };
+    };
     // ============================================================== WOOD SET slot 10 "Fire Lookout" (aim the fall: wrap of the wood stage)
     // A tall timber fire-lookout: 8 ground legs round an 11 m square (two side by side and it tips that way), P.ns tapering braced trestle
     // storeys with a zig-zag stair, the glazed cab (board walls with a window band), its catwalk, a pyramid shingle roof, the fire finder.
