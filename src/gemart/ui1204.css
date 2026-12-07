@@ -112,3 +112,6 @@ html.fx3e.gem body #inCard .inL{text-shadow:0 0 4px rgb(255,248,228),0 0 8px rgb
 /* #5 Hard / Boss levels: the level pill follows the TNT card (purple / orange), as it did before the art skin */
 html.fx3e.gem body.hardlv #top #lvPill{filter:hue-rotate(48deg) saturate(1.25)}
 html.fx3e.gem body.uicBoss #top #lvPill,html.fx3e.gem body.hardlv.uicBoss #top #lvPill{filter:none!important;border-image:none!important;border:3px solid #7A3200!important;border-radius:999px!important;background:linear-gradient(#FFB640,#FB8C18 60%)!important;box-shadow:0 3px 0 #7A3200!important}
+/* Lead 07/12 (tester P2): the NEW card line was small and pale (and words in its .r20nw span lighter still): one dark ink, a size up */
+html.fx3e.gem body #inCard .inL,html.fx3e.gem body #inCard .inL *{color:rgb(58,46,84)!important;opacity:1!important;-webkit-text-fill-color:rgb(58,46,84)!important}
+html.fx3e.gem body #inCard .inL{font-size:20px!important;line-height:26px!important;position:relative;z-index:3}
