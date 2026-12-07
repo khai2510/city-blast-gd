@@ -63,10 +63,10 @@
   "w": 320
  },
  "hm-avatar": {
-  "bytes": 7200,
+  "bytes": 8032,
   "h": 176,
   "id": "H09",
-  "src": "b1 raw keyed (to fix: v1)",
+  "src": "b1 raw keyed (to fix: v1) + desparkle_sprite",
   "w": 176
  },
  "hm-building": {
