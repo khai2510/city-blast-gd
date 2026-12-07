@@ -154,3 +154,9 @@ html.fx3e.gem body #bBuy .bhead{padding-top:0!important;padding-bottom:24px!impo
 /* Art pick 07/12 (Khai): the BLAST! button = the v4 matte red pill with the gold rim (gemart/prep_v4.py, U18); same 3-slice box as
    before (the button's own width / height rules stay), disabled keeps its grey filter (pol) */
 html.fx3e body #blast#blast#blast,html.fx3e body #blast#blast#blast:active,html.fx3e body #blast#blast#blast:disabled{border-image-source:url(__P1:btn-blast__)!important;border-image-slice:0 92 fill!important;border-image-width:0 calc(var(--fdbh,62px)*.5)!important;border-image-repeat:stretch!important;background:none!important;box-shadow:none!important}
+/* QA 08/12 r1 (uilint L5): the buy sheet's "×3" badge: cream on #FF6A1A was ~2.7:1; the darker badge orange (UI-STANDARDS §4) */
+html.fx3e body #bBuy #bbIcon .fxQty{background:#D9480F!important}
+/* QA 08/12 r1 (uilint L1, SE): Home's LEVEL sign and the done Map nodes are drawn inside a scaled plate (x0.42 on SE), so they measured
+   81x38 / 42x42 px. A transparent hit area around them (::after, no art) makes the tap target >= 44 px without changing the picture */
+html.fx3e body #ulSign::after{content:""!important;position:absolute!important;inset:-14px -8px!important;background:none!important}
+html.fx3e body .cmN.done::after{content:""!important;position:absolute!important;inset:-6px!important;background:none!important;border:0!important;box-shadow:none!important}

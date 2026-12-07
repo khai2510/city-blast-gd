@@ -29,7 +29,13 @@ function measure() {
   const where = (e) => { const a = []; let x = e; while (x && x !== document.body && a.length < 3) { a.unshift(name(x)); x = x.parentElement; } return a.join(' > '); };
   // L1 tap targets
   document.querySelectorAll('button,[role=button],.round').forEach(b => {
-    if (!vis(b) || b.disabled) return; const r = b.getBoundingClientRect();
+    if (!vis(b) || b.disabled) return; const r0 = b.getBoundingClientRect(); let r = { x: r0.x, y: r0.y, width: r0.width, height: r0.height };
+    // a transparent hit area (::before / ::after, absolute, negative insets, pointer events on) counts as part of the target
+    const k = b.offsetWidth ? r0.width / b.offsetWidth : 1;
+    ['::before', '::after'].forEach(ps => { const c = getComputedStyle(b, ps); if (c.content === 'none' || c.position !== 'absolute' || c.pointerEvents === 'none' || c.display === 'none') return;
+      const t = parseFloat(c.top), l = parseFloat(c.left), rr = parseFloat(c.right), bb = parseFloat(c.bottom); if ([t, l, rr, bb].some(isNaN)) return;
+      const x0 = Math.min(r.x, r0.x + l * k), y0 = Math.min(r.y, r0.y + t * k), x1 = Math.max(r.x + r.width, r0.right - rr * k), y1 = Math.max(r.y + r.height, r0.bottom - bb * k);
+      r = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }; });
     if (r.width < 44 - 0.5 || r.height < 44 - 0.5) R.push({ rule: 'L1', el: where(b), msg: 'tap target ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' < 44x44', box: [r.x, r.y, r.width, r.height] });
   });
   // text leaves
@@ -45,7 +51,12 @@ function measure() {
   const titles = [...document.querySelectorAll('.bhead,.chead,#rTitle,#bpLv')].filter(vis).filter(t => (getComputedStyle(t).borderImageSource || 'none') !== 'none')
     .map(t => { const r = t.getBoundingClientRect(), cs = getComputedStyle(t), out = (cs.borderImageOutset || '0').split(' ').map(parseFloat), ot = out[0] || 0, ob = (out.length > 2 ? out[2] : out[0]) || 0; return { el: where(t), box: [r.x, r.top - ot, r.width, r.height + ot + ob] }; });
   // L5 contrast candidates (text boxes) are sampled in node from the screenshot
-  const texts = leaves.filter(e => e.textContent.trim().length > 1).map(e => { const r = e.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(e); const q = rg.getBoundingClientRect(); return { el: where(e), t: e.textContent.trim().slice(0, 24), box: [q.x, q.y, q.width, q.height], fs: parseFloat(getComputedStyle(e).fontSize) }; }).filter(o => o.box[2] > 4 && o.box[3] > 4);
+  // the text's own box: only the element's direct text nodes (a row with a label and a switch is judged on the label, not the switch)
+  // text inside a scroller's fade-out mask (the last 40 px of an ancestor with a gradient mask) is skipped: it is meant to fade
+  const fading = (e, q) => { let x = e.parentElement; while (x && x !== document.body) { const c = getComputedStyle(x), m = c.maskImage || c.webkitMaskImage || 'none'; if (/gradient/.test(m)) { const a = x.getBoundingClientRect(); if (q.bottom > a.bottom - 40) return true; } x = x.parentElement; } return false; };
+  const texts = leaves.filter(e => e.textContent.trim().length > 1).map(e => { const r = e.getBoundingClientRect(); let q = null;
+    [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim()).forEach(n => { const rg = document.createRange(); rg.selectNodeContents(n); const b = rg.getBoundingClientRect(); if (b.width < 1) return; q = q ? { x: Math.min(q.x, b.x), y: Math.min(q.y, b.y), right: Math.max(q.right, b.right), bottom: Math.max(q.bottom, b.bottom) } : { x: b.x, y: b.y, right: b.right, bottom: b.bottom }; });
+    if (!q || fading(e, q)) return null; q = { x: q.x, y: q.y, width: q.right - q.x, height: q.bottom - q.y, bottom: q.bottom }; return { el: where(e), t: e.textContent.trim().slice(0, 24), box: [q.x, q.y, q.width, q.height], fs: parseFloat(getComputedStyle(e).fontSize) }; }).filter(o => o && o.box[2] > 4 && o.box[3] > 4);
   // L6 same role, same size
   const groups = { close: '#bbClose,#bpClose,#shopBack,#cmBack,.round.bx,#rHome', primary: '.big:not(.sec):not(.ghost),#play,#cmPlay,#shopPlay,#bpPlay,#inBtn,#bnOk,#setClose', title: '.bhead,.chead,#rTitle' };
   const size = {};
