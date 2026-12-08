@@ -605,6 +605,35 @@
       window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { block:{ members:blocks.length - n0, top:y + 3 } });
       plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hz + 3 };
     };
+    // ============================================================== CH12-20 · 12 "Lakeside Tower" (Figma CH12-20 opt-12 B)
+    // An 1890s Chicago-school brick skyscraper (inspired, not a copy): a two-storey granite base on 8 piers round a P.hx x P.hz plan
+    // (5 m apart: one TNT one pier; two side by side gone -> it tips that way), P.ns orange-brick storeys (4 corner piers, brick walls,
+    // a deck), two projecting bay-window strips up the front, white stone bands every 4 storeys, an arcaded top storey, a deep cornice,
+    // a flat roof with parapet and a brick stair hut. Structure = members, the rest decor on them.
+    V5_PARTS.wsSkyscraper = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 5.0, hz = P.hz || 4.5, SH = P.sh || 3.6, NS = P.ns || 16, y = 0, sts = [];
+      var br = P.tint || 0xC2643C, brD = 0x9C4A2B, brL = 0xD27A4E, gran = 0xB9B2A6, granD = 0x8E877C, stone = 0xEFE6D2;
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", K.stone, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hz + 2.6);
+      for(var s2 = 0; s2 < NS; s2++){ var gb = s2 < 2, h = s2 === 0 ? SH + 0.8 : SH;
+        var st = H.boxSt({ y0:y, h:h, hx:hx, hz:hz, nx:gb ? 3 : (P.unx || 2), nz:gb ? 3 : 2, pw:gb ? 1.1 : (P.pw || 1.2), mw:gb ? 1.0 : (P.pw || 1.2)*0.9, fl:s2, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.35, tp:gb ? granD : brD, td:brD, tw:gb ? gran : br }); sts.push(st);
+        st.walls.forEach(function(wl, j){ var l = L2(wl), fr = wl.a1face === "z+";
+          onF(wl, "box", gb ? gran : ((s2 + j) % 2 ? br : brL), 0, 0, l, h - 0.1, 0.03);
+          if(gb){ var n = Math.max(1, Math.round(l/2.6)); for(var q = 0; q < n; q++){ var u = -l/2 + (q + 0.5)*l/n; onF(wl, "box", granD, u, -0.2, 1.9, h - 1.2, 0.06); onF(wl, "box", s2 === 0 ? K.lit : K.glassD, u, -0.3, 1.5, h - 1.6, 0.08); } if(s2 === 0 && fr) onF(wl, "box", 0x2F5D62, 0, h/2 - 0.5, l, 0.5, 0.12); return; }
+          var n2 = Math.max(2, Math.round(l/1.6)), top = s2 === NS - 1; for(var q = 0; q < n2; q++){ var u = -l/2 + (q + 0.5)*l/n2;
+            if(top){ onF(wl, "box", stone, u, 0.2, 1.0, 1.9, 0.07); onF(wl, "box", (q + j) % 3 ? K.glassD : K.lit, u, 0.1, 0.7, 1.5, 0.09); onF(wl, "box", stone, u, 1.05, 0.85, 0.25, 0.12); }
+            else win(wl, u, 0.15, 0.7, 1.55, (q*5 + j*3 + s2*7) % 5 === 0); }
+          if(s2 % 4 === 1) onF(wl, "box", stone, 0, h/2 - 0.15, l + 0.2, 0.3, 0.1);
+          if(fr && !top) [-1, 1].forEach(function(e){ onF(wl, "box", brD, e*l*0.27, 0, 2.2, h, 0.5); onF(wl, "box", K.glassD, e*l*0.27, 0.1, 1.6, 1.5, 0.55); onF(wl, "box", stone, e*l*0.27, -h/2 + 0.2, 2.3, 0.14, 0.6); }); });
+        st.piers.forEach(function(p){ kd(p, "ibox", gb ? granD : brD, p.spawn.x, y + h/2, p.spawn.z, 2*p.half[0] + 0.1, h, 2*p.half[2] + 0.1); if(s2 === 0) kd(p, "box", granD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4); });
+        y += h; }
+      // the cornice, parapet, stair hut, flagpole (decor on the roof member)
+      var rf = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hz, NS, null, null, brD); rf.tint = brD;
+      kd(rf, "box", stone, 0, y + 0.2, 0, 2*hx + 1.4, 0.5, 2*hz + 1.4); kd(rf, "box", brD, 0, y + 0.6, 0, 2*hx + 1.0, 0.35, 2*hz + 1.0);
+      [[0, hz], [0, -hz], [hx, 0], [-hx, 0]].forEach(function(c){ var X = c[0] !== 0; kd(rf, "box", brL, c[0]*0.98, y + 1.2, c[1]*0.98, X ? 0.3 : 2*hx, 0.9, X ? 2*hz : 0.3); });
+      kd(rf, "box", brD, -hx*0.35, y + 1.9, -hz*0.3, 2.6, 2.6, 2.4); kd(rf, "box", stone, -hx*0.35, y + 3.25, -hz*0.3, 2.9, 0.2, 2.7); kd(rf, "icyl", K.iron, hx*0.5, y + 3.0, hz*0.4, 0.07, 4.6, 0.07); kd(rf, "box", 0x2F6FB0, hx*0.5 + 0.55, y + 4.8, hz*0.4, 1.0, 0.6, 0.04);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { sky:{ members:blocks.length - n0, top:y + 5.3 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hz + 3 };
+    };
     // ============================================================== CHAPTER 51-60 · 52 "Twin Hoppers" (Figma opt B)
     // An ore hopper on a concrete trestle: 4 thick grey legs round a P.hx square (6.4 m apart: one TNT one leg; two on one side gone ->
     // it tips that way), P.ns braced storeys (X-braces and girts as decor on the legs), a walkway deck, the BIN: one heavy member (hard7e,

@@ -1,0 +1,14 @@
+CỔNG KIẾN TRÚC · màn 12 Lakeside Tower · 6 toà (không tính toà xanh)
+ĐẠT   toà chính cao ≥ 45 m (chặng gạch): A 59.0 m
+ĐẠT   toà phụ E cao ≥ 15 m: 26.4 m
+ĐẠT   toà phụ F cao ≥ 15 m: 26.4 m
+ĐẠT   toà phụ B cao ≥ 15 m: 22.8 m
+ĐẠT   toà phụ G cao ≥ 15 m: 22.8 m
+ĐẠT   toà phụ C cao ≥ 15 m: 19.2 m
+ĐẠT   cả màn ≤ 450 khối: 445
+ĐẠT   mọi toà trong bãi (r 24): ok
+ĐẠT   bố cục khác màn 11 (Hop Kiln): khác (50 %)
+ĐẠT   bố cục khác màn 13 (Market House): khác (50 %)
+ĐẠT   có spec + khung Figma chốt: spec · figma
+ảnh so sánh: city-blast/levels-gd/LV/lakeside-tower/check-compare.png
+ĐẠT: còn phải soát ảnh so sánh bằng mắt (kiến trúc thật, không thua màn 32)
