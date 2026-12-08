@@ -91,6 +91,10 @@
     // every level; ?fx1207=0 (or the whole ?fx1204=0) = 0.26 as before. ?campitch still wins (test panel).
     if(Qf.get("fx1207") !== "0" && Qf.get("fx1204") !== "0") CF.pitch = 0.36;
     if(+Qf.get("campitch") > 0.1 && +Qf.get("campitch") < 0.7) CF.pitch = +Qf.get("campitch");
+    // CAM-NEAR (Khai 08/12: "gần hơn một tí để nhìn được các tòa nhà, góc vẽ, độ đẹp"): ?camnear=k (0.5-1) scales the level's ONE camera
+    //   distance (all 4 faces, the 45-degree view, the post-blast reframe: same k), so the buildings fill more of the screen; the lot's
+    //   edges may then leave the frame (a swipe / pinch-out still shows them). Default 1 = as before; the ws-feel preview offers 0.85 / 0.72.
+    CF.near = (+Qf.get("camnear") >= 0.5 && +Qf.get("camnear") < 1) ? +Qf.get("camnear") : 1;
     var isCH = function(p){ if(!CAMHARD || !HARD) return false; if(p == null) p = levelIdx; var O = window.LV7O, Lv = typeof LEVELS !== "undefined" ? LEVELS[p] : null;
       if(!O || !O.on || !Lv || (O.isH && O.isH(p) && !(HCAM && CAMALL))) return false; if(CAMALL) return true;
       if(Lv.boss) return false; return !!((O.isE && O.isE(p)) || (O.isO && O.isO(p))); };
@@ -154,7 +158,7 @@
         for(it=0; it<16; it++){ g = ndc(S.lpts, yw, S.pitch, d, S.hx, focusY, S.hz); h = ndc(S.cpts, yw, S.pitch, d, S.hx, focusY, S.hz); c = (h.x0 + h.x1)/2;
           k = Math.max(Math.max(c - g.x0, g.x1 - c)*VW/2/(VW/2 - SIDE_PX), (g.y1 - g.y0)/2*VH/(FILL_HH*A.h)); d = Math.max(6, d*k); if(Math.abs(k - 1) < 0.002) break; }
         if(!q && !s && !u) S.D0 = d; D = Math.max(D, d); }
-      S.D = D; };
+      S.D = Math.max(6, D*CF.near); };
     // F6: the view offset for the current yaw at the fixed distance: the main building centred across, the lot centred in the play height
     var placeCH = function(S){ var A = area(), yw = baseYaw + S.yawD, d = S.D, g = ndc(S.lpts, yw, S.pitch, d, S.hx, focusY, S.hz), h = ndc(S.cpts, yw, S.pitch, d, S.hx, focusY, S.hz);
       S.sxT = (1 + (h.x0 + h.x1)/2)/2*VW - VW/2; S.syT = (1 - (g.y0 + g.y1)/2)/2*VH - A.cy;

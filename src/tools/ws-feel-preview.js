@@ -33,12 +33,13 @@ const ui = `<div id="wsfx" style="position:fixed;left:6px;top:170px;z-index:2147
 <button id="wsfxB" style="padding:4px 8px;border-radius:10px;border:0;background:#222c;color:#fff">FX</button>
 <div id="wsfxP" style="display:none;background:#111e;color:#fff;padding:8px;border-radius:8px;margin-bottom:4px;max-width:260px"></div></div>
 <script>(function(){var F=${JSON.stringify(FLAGS)},P=document.getElementById('wsfxP'),B=document.getElementById('wsfxB'),
-cur=new URLSearchParams((window.__wsfeelFx||'')),off=0;
+cur=new URLSearchParams((window.__wsfeelFx||'')),off=0,CAMS=[['1','Như hiện tại'],['0.85','Gần A: gần hơn 15%'],['0.72','Gần B: gần hơn 28%']];
 P.innerHTML='<b>Bật/tắt bản sửa (ws-feel)</b><br>'+F.map(function(f){var on=cur.get(f[0])!=='0';if(!on)off++;
 return '<label style="display:block;margin:4px 0"><input type="checkbox" data-k="'+f[0]+'"'+(on?' checked':'')+'> '+f[1]+'</label>'}).join('')+
+'<div style="margin:8px 0 4px"><b>Camera gần (Khai 08/12)</b>'+CAMS.map(function(c){return '<label style="display:block;margin:4px 0"><input type="radio" name="camnear" value="'+c[0]+'"'+((cur.get('camnear')||'1')===c[0]?' checked':'')+'> '+c[1]+'</label>'}).join('')+'</div>'+
 '<button id="wsfxA" style="margin-top:4px">Áp dụng (tải lại)</button>';
-if(off)B.textContent='FX ('+off+' tắt)';B.onclick=function(){P.style.display=P.style.display==='none'?'block':'none'};
-document.getElementById('wsfxA').onclick=function(){var o=[];P.querySelectorAll('input').forEach(function(i){if(!i.checked)o.push(i.dataset.k+'=0')});
+if(off)B.textContent='FX ('+off+' tắt)';if(cur.get('camnear'))B.textContent+=' cam '+cur.get('camnear');B.onclick=function(){P.style.display=P.style.display==='none'?'block':'none'};
+document.getElementById('wsfxA').onclick=function(){var o=[];P.querySelectorAll('input[type=checkbox]').forEach(function(i){if(!i.checked)o.push(i.dataset.k+'=0')});var cn=P.querySelector('input[name=camnear]:checked');if(cn&&cn.value!=='1')o.push('camnear='+cn.value);
 var s=o.join('&');try{localStorage.setItem('wsfeelFx',s)}catch(e){}window.name='wsfeel:'+s;location.reload()};})();</script>`;
 if (!/<head[^>]*>/i.test(h)) throw new Error('no <head>');
 h = h.replace(/<title>[^<]*<\/title>/i, '<title>City Blast · Feel WS</title>');
