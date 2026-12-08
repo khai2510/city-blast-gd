@@ -214,3 +214,23 @@ html.fx3e.gem body #result #rMeter{text-shadow:0 0 3px rgba(14,36,102,.95),0 1px
 html.fx3e body #bPick .bpt .bn:not(.plus):not(.lk):not(.live){color:#fff!important}
 /* QA 08/12 r3 (tester idea 2): lose-card hint lines balanced (no orphan word: "...It falls / that way.") */
 html.fx3e.gem body #result #rTip,html.fx3e.gem body #result #rWhy{text-wrap:balance}
+/* ux1208 (Khai 08/12 "adopt from the competitor scan, upgrade the UX/UI"; gemart/ux1208.js; ?ux1208=0 off) */
+/* 1. win stamp: dim + squash-in stamp + confetti, 1.8 s, never takes a tap */
+#ux8Stamp{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:rgba(6,12,40,.55);animation:ux8in .18s ease-out both}
+#ux8Stamp.ux8out{opacity:0;transition:opacity .25s}
+#ux8Stamp .ux8s{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 84px/1 var(--ul-fr,"ULClean"),Impact,sans-serif;color:#fff;-webkit-text-stroke:7px #0E2466;paint-order:stroke fill;text-shadow:0 7px 0 #0E2466,0 12px 18px rgba(0,0,0,.4);letter-spacing:.03em;animation:ux8sq .55s cubic-bezier(.2,1.6,.4,1) both}
+#ux8Stamp .ux8s small{display:block;font-size:34px;-webkit-text-stroke:4px #0E2466;color:#FFCB2E;margin-top:8px}
+#ux8Stamp .ux8s b{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font:400 40px/1 var(--ul-fr,"ULClean"),sans-serif;-webkit-text-stroke:4px #0E2466;color:#fff}
+#ux8Stamp .ux8coin{width:40px;height:40px;background:url(__P1:ic-coin__) center/contain no-repeat;-webkit-text-stroke:0}
+#ux8Stamp .ux8c{position:absolute;inset:0;overflow:hidden}
+#ux8Stamp .ux8c i{position:absolute;top:-24px;width:9px;height:14px;border-radius:2px;animation:ux8fall 1.6s linear both}
+#ux8Stamp.ux8rm .ux8s{animation:none}
+@keyframes ux8in{from{opacity:0}to{opacity:1}}
+@keyframes ux8sq{0%{transform:scale(.2);opacity:0}35%{transform:scale(1.22,.82);opacity:1}60%{transform:scale(.94,1.06)}100%{transform:scale(1)}}
+@keyframes ux8fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
+/* 2. lose card "hold to see": a pill under the card; held = card + dim fade out */
+#ux8Peek{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),34px) + 16px);z-index:2147483001;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #7FA6FF;background:rgba(14,36,102,.9);color:#fff;font:800 15px/1 var(--fn,Nunito),system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#ux8Peek svg{width:20px;height:20px;flex:none}
+html.ux8peek body #result{background:transparent!important;backdrop-filter:none!important}
+html.ux8peek body #result>*:not(#ux8Peek){opacity:0!important;transition:opacity .15s}
+html.ux8peek body #ux8Peek{background:rgba(14,36,102,.6)}
