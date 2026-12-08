@@ -195,3 +195,22 @@ html.fx3e.gem body #pauseM #pmResume,html.fx3e.gem body #settings #setClose.big,
    the line's baseline, so the Wrecking Ball sheet was still 12 px taller. Box aligned to the top, old art the box's size */
 html.fx3e.gem body #bBuy #bbIcon{vertical-align:top!important}
 html.fx3e.gem body #bBuy #bbIcon>.bi{width:84px!important;height:84px!important}
+/* QA 08/12 r3 (tester #2): Home on Hard / Boss: the PLAY label and the LEVEL sign kept the green drop shadow / outline of the normal level;
+   each surface takes its own dark (§4: Hard #2A0B4D, Boss #7A3200) */
+html.fx3e.gem body #ulPlate #play#play.hard,html.fx3e.gem body #ulPlate #play#play.hard::before{text-shadow:0 .07em 0 #2A0B4D,0 .12em .14em rgba(0,0,0,.28)!important}
+html.fx3e.gem body #ulPlate #play#play.uicBossT,html.fx3e.gem body #ulPlate #play#play.uicBossT::before{text-shadow:0 .07em 0 #7A3200,0 .12em .14em rgba(0,0,0,.28)!important}
+html.fx3e.gem body #ulPlate #ulSign.hard span{-webkit-text-stroke-color:#2A0B4D!important;text-shadow:0 .07em 0 #2A0B4D,0 .12em .12em rgba(0,0,0,.25)!important}
+html.fx3e.gem body #ulPlate:has(#play.uicBossT) #ulSign.hard span{-webkit-text-stroke-color:#7A3200!important;text-shadow:0 .07em 0 #7A3200,0 .12em .12em rgba(0,0,0,.25)!important}
+/* QA 08/12 r3 (tester #1): NEW / unlock card ribbon: it was 23 px wider than the card, tails 6.5 px from the screen edge (art-off 21.5);
+   the tails now end on the card frame (§5), long titles ("WRECKING BALL" on SE) shrink a little instead */
+html.fx3e.gem body #inCard .inT{margin-left:-6px!important;margin-right:-6px!important}
+@media (max-width:389px){html.fx3e.gem body #inCard .inT{font-size:34px!important}}
+/* QA 08/12 r3 (tester #3): buy button when coins are short: the light grey pill made the white price ~1.5:1; a darker grey keeps the
+   label readable (§5 disabled = grayscale + label still readable) */
+html.fx3e.gem body #bbBuy:disabled,html.fx3e.gem body #bbBuy.off{filter:grayscale(1) brightness(.78)!important;opacity:1!important}
+/* QA 08/12 r3 (tester #4): lose-card meter label over the red fill (SE boss card): a navy halo keeps the white letters readable on any fill */
+html.fx3e.gem body #result #rMeter{text-shadow:0 0 3px rgba(14,36,102,.95),0 1px 1px rgba(14,36,102,.95)}
+/* QA 08/12 r3 (tester #6): count-badge text one colour (white) in the picker and on the HUD */
+html.fx3e body #bPick .bpt .bn:not(.plus):not(.lk):not(.live){color:#fff!important}
+/* QA 08/12 r3 (tester idea 2): lose-card hint lines balanced (no orphan word: "...It falls / that way.") */
+html.fx3e.gem body #result #rTip,html.fx3e.gem body #result #rWhy{text-wrap:balance}
