@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+/* Bộ điều khiển cho TESTER AI (Level 08/12, Khai: "vì sao không bật tester AI khi làm xong level?").
+ * Giữ một ván game mở như điện thoại (393×852, chạm thật), nhận lệnh qua HTTP để một agent đóng vai người chơi mới:
+ * agent chỉ được nhìn ảnh màn hình và chạm như người, không đọc dữ liệu màn.
+ *   BLAST_LIBS=… NODE_PATH=… node city-blast/graph/play.js <game.html> <port> <outdir>
+ *   curl localhost:<port>/start?slot=12     vào màn (đã qua hết thẻ dạy trước đó), chờ tới lúc đặt bom
+ *   curl localhost:<port>/shot              chụp màn hình -> <outdir>/shot-<n>.png, trả trạng thái
+ *   curl "localhost:<port>/tap?x=196&y=600" chạm một điểm (đặt / gỡ bom, bấm nút)
+ *   curl "localhost:<port>/swipe?dx=160"    vuốt ngang để xoay camera
+ *   curl localhost:<port>/blast             bấm BLAST, chờ nổ xong, trả trạng thái (màn tiếp theo / kết quả)
+ *   curl localhost:<port>/retry             chơi lại màn (sau khi thua)
+ *   curl localhost:<port>/quit              tắt
+ * Trạng thái trả về: màn hình, pha, đợt, số bom đã đặt, số bom còn, % đã phá, thắng/thua. */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const [FILEa, PORTa, OUTa] = process.argv.slice(2);
+if (!FILEa || !PORTa) { console.log('play.js <game.html> <port> <outdir>'); process.exit(1); }
+const FILE = path.resolve(FILEa), PORT = +PORTa, OUT = path.resolve(OUTa || '.'); fs.mkdirSync(OUT, { recursive: true });
+const LIBS = process.env.BLAST_LIBS; if (!LIBS) { console.log('cần BLAST_LIBS'); process.exit(1); }
+const THREE = path.join(LIBS, 'three.min.js'), RAPIER = path.join(LIBS, 'rapier3d-compat-0.19.3/rapier.mjs');
+const K = 'blastRush.save.v2';
+const SIG = (() => { const m = fs.readFileSync(FILE, 'utf8').match(/SLOTS = (\[[-0-9,]+\])/); return m ? 's:' + m[1].slice(1, -1) : null; })();
+// mọi thẻ dạy coi như đã xem, trừ thẻ của chính màn đang thử (tester phải gặp thẻ đó như người thật)
+const ALL = ['tnt', 'timber', 'dbltap', 't2l1', 't2l2', 'blast', 'brick', 'concrete', 'keep', 'rotate', 'steel', 'wreck', 'steps', 'rc', 'net', 'glass', 'sky', 'barrels', 'trap'];
+const seed = (lv) => `(()=>{try{if(!sessionStorage.getItem('tSeed')){sessionStorage.setItem('tSeed','1');${SIG ? `localStorage.setItem('${K}.lv7o','${SIG}');` : ''}const d={};${JSON.stringify(ALL)}.forEach(k=>{d[k]={c:1,f:1}});localStorage.setItem('${K}',JSON.stringify({cv:6,level:${lv},coins:0,upg:{},intro:d}));}}catch(e){}})()`;
+let ctx = null, p = null, n = 0;
+const rect = (sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; }, sel);
+const tapSel = async (sel) => { const b = await rect(sel); if (!b) return false; await p.touchscreen.tap(b.x + b.w / 2, b.y + b.h / 2); await p.waitForTimeout(500); return true; };
+const state = () => p.evaluate(() => { const B = window.__blast, s = B.state ? B.state() : {}; let pct = null, left = null;
+  try { const v = B.test.verdict ? B.test.verdict() : null; if (v && v.pct != null) pct = Math.round(v.pct * 100); } catch (e) {}
+  try { left = B.test.level().charges ? null : null; } catch (e) {}
+  const hud = (document.querySelector('#tntCount, .tnt-count, #hudTnt') || {}).textContent;
+  return { screen: s.screen, phase: s.phase, wave: s.wave, placed: s.placed, level: s.level, name: s.name, tntLeft: s.tnt != null ? s.tnt : (hud || null), pct: s.pct != null ? Math.round(s.pct) : pct, result: s.result || s.win || null }; });
+async function start(slot) {
+  if (ctx) { await ctx.close(); ctx = null; }
+  const prof = '/tmp/claude-play-' + PORT; fs.rmSync(prof, { recursive: true, force: true });
+  ctx = await chromium.launchPersistentContext(prof, { args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'], viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  p = ctx.pages()[0] || await ctx.newPage();
+  await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
+  await p.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(THREE), contentType: 'application/javascript' }));
+  await p.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(RAPIER), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
+  await p.addInitScript(seed(slot - 1));
+  await p.goto('file://' + FILE + '?x=1');
+  await p.waitForFunction(() => window.__blast && window.__blast.state, null, { timeout: 120000 }); await p.waitForTimeout(1500);
+  await p.waitForFunction(() => !document.getElementById('hmStudio'), null, { timeout: 15000 }).catch(() => {});
+  await tapSel('#play'); await p.waitForTimeout(1500);
+  for (let k = 0; k < 10; k++) { const st = await p.evaluate(() => window.__blast.state()); if (st.screen === 'game' && st.phase === 'plan') break;
+    if (await tapSel('#bpPlay')) continue; await p.waitForTimeout(1000); }
+  await p.waitForFunction(() => window.__blast.state().phase === 'plan', null, { timeout: 120000, polling: 250 }).catch(() => {});
+  await p.waitForTimeout(2500);
+  return state();
+}
+async function shot() { n++; const f = path.join(OUT, 'shot-' + String(n).padStart(3, '0') + '.png'); await p.screenshot({ path: f }); return Object.assign({ shot: f }, await state()); }
+async function blast() {
+  if (!(await tapSel('#blast'))) return Object.assign({ note: 'không thấy nút BLAST' }, await state());
+  await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen === 'result' || (s.phase === 'plan' && s.wave > 1) || s.phase === 'done'; }, null, { timeout: 150000, polling: 400 }).catch(() => {});
+  await p.waitForTimeout(2500); return shot();
+}
+http.createServer(async (req, res) => {
+  const u = new URL(req.url, 'http://x'), q = u.searchParams; let out;
+  try {
+    if (u.pathname === '/start') out = await start(+q.get('slot'));
+    else if (u.pathname === '/shot') out = await shot();
+    else if (u.pathname === '/tap') { await p.touchscreen.tap(+q.get('x'), +q.get('y')); await p.waitForTimeout(700); out = await state(); }
+    else if (u.pathname === '/swipe') { const dx = +q.get('dx') || 160, cdp = await p.context().newCDPSession(p), y = 470, x0 = 196 - dx / 2;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y, id: 1 }] });
+      for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + dx * i / 10, y, id: 1 }] }); await p.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(1800); out = await shot(); }
+    else if (u.pathname === '/blast') out = await blast();
+    else if (u.pathname === '/retry') { const ok = (await tapSel('#retry')) || (await tapSel('#again')) || (await tapSel('.retry')); await p.waitForTimeout(2500); out = Object.assign({ retried: ok }, await state()); }
+    else if (u.pathname === '/quit') { res.end('bye\n'); if (ctx) await ctx.close(); process.exit(0); }
+    else out = { err: 'lệnh: /start?slot= /shot /tap?x=&y= /swipe?dx= /blast /retry /quit' };
+  } catch (e) { out = { err: String(e.message || e).slice(0, 300) }; }
+  res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(out) + '\n');
+}).listen(PORT, () => console.log('play.js sẵn sàng ở cổng ' + PORT));

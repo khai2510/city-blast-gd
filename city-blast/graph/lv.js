@@ -93,6 +93,7 @@ if (cmd === 'check') {
     const simil = (A, C) => { const [a, c] = A.length <= C.length ? [A, C] : [C, A]; if (!a.length) return 0; return a.filter(u => c.some(v => Math.hypot(u.x - v.x, u.z - v.z) < 4)).length / a.length; };
     const same = (A, C) => simil(A, C) >= 0.6;
     [prev, next].forEach(o => { if (o) row(!same(sig(me), sig(o)), 'bố cục khác màn ' + o.n + ' (' + o.name + ')', same(sig(me), sig(o)) ? 'TRÙNG KIỂU (' + Math.round(100 * simil(sig(me), sig(o))) + ' % toà cùng chỗ so với toà chính)' : 'khác (' + Math.round(100 * simil(sig(me), sig(o))) + ' %)'); });
+    { const tf = path.join(LVDIR, slug(me.name), 'tester.md'); row(fs.existsSync(tf), 'có kết quả tester AI (LV/' + slug(me.name) + '/tester.md, ≥ 3 người, chạy bằng city-blast/graph/play.js)', fs.existsSync(tf) ? 'có' : 'THIẾU'); }
     const f = files(me.name); row(f.spec && f.fig, 'có spec + khung Figma chốt', (f.spec ? 'spec' : 'thiếu spec') + ' · ' + (f.fig ? 'figma' : 'thiếu figma'));
     // ảnh so sánh: màn trước · màn này · màn sau · màn 32 (soát bằng mắt: kiến trúc thật, chi tiết, khác nhau)
     const shots = [prev, me, next, ref].filter(Boolean), dir = path.join(LVDIR, slug(me.name)); fs.mkdirSync(dir, { recursive: true });

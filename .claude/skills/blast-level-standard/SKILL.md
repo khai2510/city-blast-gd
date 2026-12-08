@@ -76,7 +76,7 @@ Chỗ đang mâu thuẫn, chờ Khai chốt:
 | B3 | Dựng vào game theo đúng kiến trúc trong khung Figma đã chốt. Chưa có khung chốt thì không dựng | bộ dựng trong `src/main/wslv-hero.js`, dữ liệu trong `src/main/wslv.js` (TUNE) | ảnh game khớp khung Figma |
 | B4 | Chạy `lv.js check <build> <slot>` trước tiên (cổng kiến trúc: chiều cao, trùng bố cục, bãi, spec+Figma); exit 1 thì dựng lại, không đo tiếp. Rồi kiểm cổng 1–11 (mục 4.3) trong một lượt bằng máy đo và bot (gate.js, dist.js, physprof) | bảng số đo + ảnh | mọi cổng đạt; trượt một cổng là dựng lại (về B3) |
 | B5 | Chỉnh bằng một đòn bẩy mỗi lần (vị trí, chiều cao, TNT, góc mở), đo lại bài vừa trượt | bảng độ lệch so với chuẩn | hết độ lệch |
-| B5b | Tester AI (agent đóng vai người chơi mới) chơi bản thử: khoảng 5 người, tối đa 10; không chạy lại khi đã có số | thắng lần đầu, TNT dùng, tỉ lệ thua sát nút | đúng dải của bậc; trượt thì về B5 |
+| B5b | Tester AI (agent đóng vai người chơi mới, chỉ nhìn ảnh và chạm qua `city-blast/graph/play.js`) chơi bản thử: khoảng 5 người (tối thiểu 3), tối đa 10; kết quả ghi `LV/<slug>/tester.md` — thiếu file này thì `lv.js check` trượt; không chạy lại khi đã có số | thắng lần đầu, TNT dùng, tỉ lệ thua sát nút | đúng dải của bậc; trượt thì về B5 |
 | B6 | Gửi Khai (mục 5), kèm ảnh `LV/<slug>/check-compare.png` (màn trước · màn này · màn sau · màn 32) | gói báo cáo, số tester AI đặt cạnh số bot | — |
 | B7 | Khai chơi bản thử và gõ "duyệt" → báo Lead gộp main | — | Khai duyệt |
 
