@@ -59,7 +59,7 @@ if (cmd === 'check') {
   // CỔNG KIẾN TRÚC (Khai 08/12: "lần thứ 2 rồi mà không đạt… luôn miss kiểm tra kiến trúc cấu trúc và độ cao toà nhà").
   // Đo trên bản build thật, không theo ý mình: đỉnh khối cao nhất từng toà (mét), so với mức tối thiểu của chặng; bố cục so với màn
   // trước và sau (trùng = cùng số toà, cùng chỗ trong 3 m, cùng cỡ); số khối; bãi; spec + Figma. In bảng ĐẠT/TRƯỢT, ghép ảnh so sánh.
-  const F = args[1], SL = +args[2]; if (!F || !SL) { console.log('lv.js check <game.html> <slot>'); process.exit(1); }
+  const F = args[1], SL = +args[2], FAST = args.includes('--fast'); if (!F || !SL) { console.log('lv.js check <game.html> <slot> [--fast]'); process.exit(1); }
   const LIB = process.env.BLAST_LIBS; if (!LIB) { console.log('cần BLAST_LIBS (xem TOOLS.md)'); process.exit(1); }
   // mức tối thiểu (chuẩn mục 4.4; toà chính lấy từ GIỮA dải trở lên, không lấy mép dưới)
   const STAGE = n => n <= 10 ? { st: 'gỗ', main: 30, side: 12 } : n <= 20 ? { st: 'gạch', main: 45, side: 15 } : { st: 'bê tông trở lên', main: 60, side: 15 };
@@ -75,17 +75,52 @@ if (cmd === 'check') {
         const I = __blast.lv7.info().filter(b => b.bid && !b.an), bb = {}, keep = {};
         I.forEach(b => { if (b.kp) { keep[b.bid] = 1; } const r = bb[b.bid] || (bb[b.bid] = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, top: 0, n: 0 });
           r.x0 = Math.min(r.x0, b.x - b.hx); r.x1 = Math.max(r.x1, b.x + b.hx); r.z0 = Math.min(r.z0, b.z - b.hz); r.z1 = Math.max(r.z1, b.z + b.hz); r.top = Math.max(r.top, b.y + (b.h || 0)); r.n++; });
-        return { name: L.name, tier: L.tier || '', hard: !!L.hard, pad: L.pad || null, bb, keep, keeps: (L.keeps || []).length }; }, n - 1);
+        return { name: L.name, tier: L.tier || '', hard: !!L.hard, boss: !!L.boss, pad: L.pad || null, bb, keep, keeps: (L.keeps || []).length, tnt: (L.charges && L.charges.tnt) || 0, yaw: L.yaw || 0 }; }, n - 1);
       await p.waitForTimeout(300); const shot = await p.screenshot(); return Object.assign(r, { n, shot }); };
     const me = await read(SL), prev = SL > 1 ? await read(SL - 1) : null, next = SL < N ? await read(SL + 1) : null, ref = L32 && L32 !== SL ? await read(L32) : null;
+    // §8 dây chuyền: nổ RIÊNG chân tầng trệt một mặt của một toà (đủ bom); có toà KHÁC đổ ≥ 50 % khối = có dây chuyền
+    const chain = FAST ? null : await p.evaluate((i) => { const T = __blast.test, best = { from: null, to: null, frac: 0 };
+      T.play(i, 1); T.run(3); const ids = [...new Set(__blast.lv7.info().filter(b => b.bid && !b.an && !b.kp).map(b => b.bid))];
+      for (const id of ids) for (const f of ['z+', 'z-', 'x+', 'x-']) { T.play(i, 1); T.run(3); T.setStock({ tnt: 60 });
+        const m = (T.select(id + ':' + f, 0) || []).length; if (!m) continue; T.solve(Array.from({ length: m }, (_, k) => ['tnt', id + ':' + f, 0, k])); T.fire(); T.run(25);
+        const I = __blast.lv7.info().filter(b => b.bid && !b.an && !b.kp), by = {}; I.forEach(b => { const o = by[b.bid] || (by[b.bid] = [0, 0]); o[1]++; if (b.dead || (b.sy - b.y) > 1.5) o[0]++; });
+        for (const k in by) if (k !== id && by[k][0] / by[k][1] > best.frac) Object.assign(best, { from: id + ':' + f, to: k, frac: by[k][0] / by[k][1] }); }
+      return best; }, SL - 1);
     await b.close();
     const S = STAGE(SL), out = []; let fail = 0; const row = (ok, what, val) => { if (!ok) fail++; out.push((ok ? 'ĐẠT   ' : 'TRƯỢT ') + what + ': ' + val); };
     const B = Object.entries(me.bb).filter(([k]) => !me.keep[k]).map(([k, v]) => Object.assign({ id: k, cx: (v.x0 + v.x1) / 2, cz: (v.z0 + v.z1) / 2, w: v.x1 - v.x0, d: v.z1 - v.z0 }, v));
     B.sort((a, c) => c.top - a.top); const main = B[0];
-    row(main && main.top >= S.main, 'toà chính cao ≥ ' + S.main + ' m (chặng ' + S.st + ')', main ? main.id + ' ' + main.top.toFixed(1) + ' m' : 'không có toà');
-    B.slice(1).forEach(q => row(q.top >= S.side, 'toà phụ ' + q.id + ' cao ≥ ' + S.side + ' m', q.top.toFixed(1) + ' m'));
-    const nm = B.reduce((a, q) => a + q.n, 0); row(nm <= 450, 'cả màn ≤ 450 khối', nm); B.forEach(q => { if (q.n > 270) row(false, 'toà ' + q.id + ' ≤ 270 khối', q.n); });
-    if (me.pad) { const out2 = B.filter(q => Math.hypot(Math.max(Math.abs(q.cx - me.pad.dx) , 0) + q.w / 2, Math.abs(q.cz - me.pad.dz) + q.d / 2) > me.pad.r + 0.5); row(!out2.length, 'mọi toà trong bãi (r ' + me.pad.r + ')', out2.length ? 'ra ngoài: ' + out2.map(q => q.id).join(',') : 'ok'); }
+    const tierOf = (t, boss) => boss || t === 'B' || t === 'SH' ? 'SH' : t === 'H' ? 'H' : t === 'R' ? 'R' : 'N';
+    const TIER = tierOf(me.tier, me.boss), BAND = { N: { win: [80, 90], used: [70, 80], name: 'Thường/Dạy/Nghỉ' }, H: { win: [30, 50], used: [85, 100], name: 'Khó' }, SH: { win: [25, 35], used: [85, 100], name: 'Siêu khó/Boss' } }[TIER === 'R' ? 'N' : TIER];
+    if (TIER === 'R' || TIER === 'H' || TIER === 'SH') out.push('MIỄN  chiều cao (bậc ' + TIER + ', RULES §4 mặc định)');
+    else { row(main && main.top >= S.main, 'toà chính cao ≥ ' + S.main + ' m (chặng ' + S.st + ')', main ? main.id + ' ' + main.top.toFixed(1) + ' m' : 'không có toà');
+      B.slice(1).forEach(q => row(q.top >= S.side, 'toà phụ ' + q.id + ' cao ≥ ' + S.side + ' m', q.top.toFixed(1) + ' m')); }
+    const nm = B.reduce((a, q) => a + q.n, 0); out.push((nm <= 450 ? 'ĐẠT   ' : 'CẢNH BÁO ') + 'cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): ' + nm); B.forEach(q => { if (q.n > 270) out.push('CẢNH BÁO toà ' + q.id + ' ' + q.n + ' khối > 270'); });
+    if (me.pad) { const ALL = Object.entries(me.bb).map(([k, v]) => ({ id: k + (me.keep[k] ? '(xanh)' : ''), cx: (v.x0 + v.x1) / 2, cz: (v.z0 + v.z1) / 2, w: v.x1 - v.x0, d: v.z1 - v.z0 }));
+      const out2 = ALL.filter(q => Math.hypot(Math.abs(q.cx - me.pad.dx) + q.w / 2, Math.abs(q.cz - me.pad.dz) + q.d / 2) > me.pad.r + 0.5);
+      row(!out2.length, 'mọi toà, kể cả toà xanh, trong bãi (r ' + me.pad.r + ')', out2.length ? 'ra ngoài: ' + out2.map(q => q.id).join(',') : 'ok'); }
+    row(!me.yaw, 'không góc camera riêng (CAM-ONE)', me.yaw ? 'yaw ' + me.yaw : 'ok');
+    { const need = SL === 1 ? [4, 4] : SL <= 11 ? [10, 99] : [21, 999]; row(me.tnt >= need[0] && me.tnt <= need[1], 'TNT cho theo §3 (' + (SL === 1 ? '4' : SL <= 11 ? '≥ 10' : '> 20') + ')', me.tnt); }
+    if (chain) row(chain.frac >= 0.5, '§8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %', chain.from ? chain.from + ' → ' + chain.to + ' ' + Math.round(100 * chain.frac) + ' %' : 'không');
+    // §9 cổng 1, 3, 4, 6, 7 và §8 sập lớn: chạy bot + gate.js trên chính bản build (không dùng số cũ)
+    if (!FAST) { const cp = require('child_process'), tmp = require('os').tmpdir(), env = Object.assign({}, process.env);
+      const bj = path.join(tmp, 'lvcheck-bots-' + process.pid + '.jsonl'); try { fs.unlinkSync(bj); } catch (e) {}
+      cp.spawnSync('node', [path.join(__dirname, 'bots.js'), F, String(SL), bj, '10', 'casual'], { env, stdio: 'ignore', timeout: 3600e3 });
+      cp.spawnSync('node', [path.join(__dirname, 'bots.js'), F, String(SL), bj, '3', 'expert'], { env, stdio: 'ignore', timeout: 3600e3 });
+      const R = fs.existsSync(bj) ? fs.readFileSync(bj, 'utf8').trim().split('\n').map(l => JSON.parse(l)) : [];
+      const runs = (prof) => ((R.find(r => r.prof === prof) || {}).res || []).filter(x => 'pct' in x);
+      const cas = runs('casual'), exp = runs('expert'), wins = cas.concat(exp).filter(x => x.win);
+      const wr = cas.length ? Math.round(100 * cas.filter(x => x.win).length / cas.length) : -1;
+      row(cas.length >= 10 && wr >= BAND.win[0] && wr <= BAND.win[1] + (TIER === 'N' || TIER === 'R' ? 10 : 0), 'cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải ' + BAND.win.join('–') + ' % (' + BAND.name + ')', cas.filter(x => x.win).length + '/' + cas.length + ' = ' + wr + ' %');
+      const used = wins.map(x => Math.round(100 * x.used / x.B)), um = used.length ? Math.round(used.reduce((a, c) => a + c, 0) / used.length) : -1;
+      row(used.length && um >= BAND.used[0] && um <= BAND.used[1], 'cổng 7 · TNT dùng khi thắng trong dải ' + BAND.used.join('–') + ' %', used.length ? 'TB ' + um + ' % (' + used.join(',') + ')' : 'không có lượt thắng');
+      const jumps = wins.map(x => { let prev = 0, mx = 0; String(x.log || '').split(/\s+/).forEach(t => { const m = t.match(/=(\d+)/); if (m) { mx = Math.max(mx, +m[1] - prev); prev = +m[1]; } }); return mx; });
+      row(jumps.length && jumps.filter(j => j >= 50).length * 2 >= jumps.length, '§8 sập lớn: lượt thắng có một đợt phá ≥ 50 %', jumps.length ? jumps.join(',') + ' (điểm nhảy lớn nhất mỗi lượt thắng)' : 'không có lượt thắng');
+      if (TIER === 'H' || TIER === 'SH') { const ls = cas.filter(x => !x.win).map(x => x.pct); row(!ls.some(v => v < 50), '§2 thua sát: không thua dưới 50 %', ls.join(',') || 'không thua'); }
+      const gr = cp.spawnSync('node', [path.join(__dirname, 'gate.js'), F, String(SL), '30', '30'], { env, encoding: 'utf8', timeout: 3600e3 });
+      let g = null; try { g = JSON.parse((gr.stdout || '').trim().split('\n').pop()); } catch (e) {}
+      if (!g) row(false, 'cổng 1/3/4 (gate.js)', 'không chạy được');
+      else { row(g.rest <= 0.5, 'cổng 1 · đứng yên (≤ 0,5 % lún)', g.rest + ' %'); row(g.best3 < 50, 'cổng 3 · 3 quả tốt nhất một lần nổ < 50 %', g.best3 + ' %'); row(g.bestHalf < 85, 'cổng 4 · nửa số bom một lần nổ < 85 %', g.bestHalf + ' % (' + g.half + ' quả)'); } }
     // kiểu bố cục: vị trí các toà so với toà chính (toà chính = toà to nhất: đáy × cao) (gập đối xứng trái/phải), bỏ qua số toà và cỡ. Trùng kiểu = ≥ 60 % toà của màn ít toà hơn
     // có toà ở cùng chỗ (trong 4 m) bên màn kia. Bắt được "toà chính giữa + các khối đối xứng ở góc" lặp lại dù số toà khác nhau.
     const sig = (r) => { const q = Object.entries(r.bb).filter(([k]) => !r.keep[k]).map(([, v]) => ({ cx: (v.x0 + v.x1) / 2, cz: (v.z0 + v.z1) / 2, top: v.top, vol: (v.x1 - v.x0) * (v.z1 - v.z0) * v.top }));
@@ -93,7 +128,10 @@ if (cmd === 'check') {
     const simil = (A, C) => { const [a, c] = A.length <= C.length ? [A, C] : [C, A]; if (!a.length) return 0; return a.filter(u => c.some(v => Math.hypot(u.x - v.x, u.z - v.z) < 4)).length / a.length; };
     const same = (A, C) => simil(A, C) >= 0.6;
     [prev, next].forEach(o => { if (o) row(!same(sig(me), sig(o)), 'bố cục khác màn ' + o.n + ' (' + o.name + ')', same(sig(me), sig(o)) ? 'TRÙNG KIỂU (' + Math.round(100 * simil(sig(me), sig(o))) + ' % toà cùng chỗ so với toà chính)' : 'khác (' + Math.round(100 * simil(sig(me), sig(o))) + ' %)'); });
-    { const tf = path.join(LVDIR, slug(me.name), 'tester.md'); row(fs.existsSync(tf), 'có kết quả tester AI (LV/' + slug(me.name) + '/tester.md, ≥ 3 người, chạy bằng city-blast/graph/play.js)', fs.existsSync(tf) ? 'có' : 'THIẾU'); }
+    { const tf = path.join(LVDIR, slug(me.name), 'tester.md'); const tx = fs.existsSync(tf) ? fs.readFileSync(tf, 'utf8') : '';
+      const m = [...tx.matchAll(/TỔNG:\s*người\s*(\d+)\s*·\s*thắng lần đầu\s*(\d+)\/(\d+)\s*·\s*phê\s*([\d.]+)\/5/g)].pop();
+      if (!m) row(false, 'tester AI (LV/' + slug(me.name) + '/tester.md, dòng "TỔNG: người N · thắng lần đầu W/N · phê P/5")', tx ? 'thiếu dòng TỔNG' : 'THIẾU file');
+      else { const n = +m[1], w = Math.round(100 * m[2] / m[3]), ph = +m[4]; row(n >= 3 && w >= BAND.win[0] - 5 && w <= BAND.win[1] + 10 && ph >= 4, 'tester AI ≥ 3 người, thắng lần đầu trong dải ' + BAND.win.join('–') + ' %, phê ≥ 4/5', n + ' người · ' + w + ' % · phê ' + ph); } }
     const f = files(me.name); row(f.spec && f.fig, 'có spec + khung Figma chốt', (f.spec ? 'spec' : 'thiếu spec') + ' · ' + (f.fig ? 'figma' : 'thiếu figma'));
     // ảnh so sánh: màn trước · màn này · màn sau · màn 32 (soát bằng mắt: kiến trúc thật, chi tiết, khác nhau)
     const shots = [prev, me, next, ref].filter(Boolean), dir = path.join(LVDIR, slug(me.name)); fs.mkdirSync(dir, { recursive: true });
