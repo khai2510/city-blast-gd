@@ -29,3 +29,20 @@ Vòng chỉnh: **2 / 2 — dừng (RULES §10.4).** Thêm: hàng sau F/G/H bị 
 
 **Vì sao không qua:** bài học của màn là đòn bẩy (tháp 59 m đổ quật dãy phố). Tháp càng cao thì một cú đổ càng phủ cả bãi r 25, nên 3 quả / nửa số bom luôn vượt ngưỡng (RULES §11 OPEN: "gate 3 for lever lessons"). Muốn TNT dùng 70–80 % mà không phá cổng 3/4 thì phải có ≥ 40 % khối lượng nằm NGOÀI tầm đổ của tháp mà vẫn nhìn thấy ở góc mở — bãi r 25 không đủ chỗ.
 Ảnh: `check-compare.png` (11 · 12 · 13 · 32), `collapse-1/2/3.png` (cú sập vòng 2).
+
+## 5b. Phương án B (Khai 08/12 "B": tháp ~45 m + bãi rộng) — 2 vòng
+
+| # | Cổng | Ngưỡng | B vòng 1 (1a34961) | B vòng 2 (c9c38ee) | Đạt |
+|---|---|---|---|---|---|
+| A | kiến trúc | exit 0 | tháp 48 m, phụ 23–26 m, bãi r34 ok, không yaw, không che | tháp 48 m, phụ 19–26 m, ok | ✓ |
+| 1 | đứng yên | 0 % | 0 % | 0 % | ✓ |
+| 3 | 3 quả tốt nhất | < 50 % | 64 % | **65 %** | ✗ |
+| 4 | nửa số bom (11) | < 85 % | 97 % | **93 %** | ✗ |
+| 6 | bot thường lần đầu | 80–90 % | 10/10 | 10/10 | ✓ (cao) |
+| 7 | TNT dùng khi thắng | 70–80 % | 48 % | **55 %** | ✗ |
+| 8 | tester AI | ≥ 3, phê ≥ 4 | — | chưa chạy | ✗ |
+| 9 | khối | 450 cảnh báo | 372 | 345 | ✓ |
+| 11 | phê | sập ≥ 50 %, dây chuyền | sập 70–97 %; dây chuyền đo sai (chỉ thử một mặt) | sập 56–90 %, góc x+&z- → B 100 % | ✓ |
+
+Vòng chỉnh B: **2 / 2 — dừng.**
+**Vì sao vẫn trượt 3/4/7:** điểm = 0,6 khối lượng + 0,4 chiều cao. Toà cao nhất đổ một mình đã ăn gần hết phần chiều cao (0,4) cộng khối lượng của nó, rồi quật dãy phố → một cú tháp ≈ 60–65 %. Chân tháp cần 2 quả/trụ, góc tháp chỉ cần 2 trụ → 3–4 quả là đổ. Muốn qua cổng 3 (< 50 %) với toà chính đồ sộ thì phải (i) toà chính đổ cần ≥ 6 quả (luật đế / chân đá dày hơn nữa), hoặc (ii) đổi cách tính điểm / ngưỡng cổng 3 cho màn có toà chính cao (Lead + Khai).
