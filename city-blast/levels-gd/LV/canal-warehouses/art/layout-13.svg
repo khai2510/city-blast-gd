@@ -4,7 +4,6 @@
 <circle cx="450" cy="345" r="270" fill="#E9B877" stroke="#D9A15C" stroke-width="3"/>
 <polygon points="387,615 409.5,210 490.5,210 513,615" fill="#CDBFA6"/>
 <polygon points="414,606 426.6,210 473.4,210 486,606" fill="#3F7F86"/>
-<rect x="412.2" y="372" width="75.60000000000001" height="12.6" fill="#3A3A40"/><text x="495" y="384.6" font-size="13">cầu sắt (decor, ⚙)</text>
 <rect x="409.5" y="124.5" width="81.0" height="81.0" fill="#8A3522" stroke="#222" stroke-width="2"/>
 <text x="450" y="170" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">T</text>
 <rect x="346.5" y="250.5" width="63.0" height="99.0" fill="#B8452E" stroke="#222" stroke-width="2"/>

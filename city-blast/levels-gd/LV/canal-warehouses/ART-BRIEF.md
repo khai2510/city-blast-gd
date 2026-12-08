@@ -23,7 +23,7 @@ Chiều cao tính tới đỉnh khối vật lý (cách `lv.js check` đo), khô
 | **T** tháp kho góc (toà chính) | tháp kho Gothic gạch | 12 / ≈ 48 m (+ chóp đồng ≈ 10 m trang trí) | 9 × 9 m | cửa sổ vòm nhọn đôi; gờ đá kem mỗi 4 tầng (3 khúc thân); 4 trụ góc gạch đậm chạy suốt | gờ đá kem + chóp tháp đồng xanh 8 mặt, 4 chóp nhỏ ở góc | cửa vòm nhọn lớn trên trục kênh (mặt z+), viền đá kem | (1) chóp đồng xanh + 4 chóp góc · (2) cửa sổ hoa hồng tròn ở tầng 10 mặt z+ (vòng kem + kính tối) |
 | **W2 / E2** kho giữa | kho hàng gạch | 7 / ≈ 26 m | 7 × 11 m (dài theo kênh) | 3 trục cửa sổ vòm nhọn; gờ kem mỗi 3 tầng | **đầu hồi bậc thang** quay về camera (mặt z+), mái đá phiến dốc dọc kênh | cửa kho vòm thấp ở tầng trệt, mặt z+ | (1) ô nâng hàng gỗ treo trên mặt tường hướng kênh, có dầm tời nhô ra · (2) chóp đồng nhỏ ở góc hồi ngoài |
 | **W1 / E1** kho đầu kênh | kho hàng gạch thấp | 5 / ≈ 19 m | 7 × 9 m | như W2 nhưng 2 trục cửa; tầng trệt có cửa cuốn gỗ | đầu hồi bậc thang về camera | cửa kho gỗ đôi mặt z+ | (1) ô nâng hàng gỗ quay ra kênh · (2) dãy cột neo gỗ (bollard) trên mép kè (decor đế) |
-| **W3 / E3** ⚙ tuỳ chọn | nhà văn phòng kho | 6 / ≈ 22 m | 6 × 8 m | cửa sổ chữ nhật đầu vòm, ít trang trí hơn (cho hai dãy nổi) | mái đá phiến bốn mái (hip) | cửa giữa mặt z+ | (1) ống khói gạch đôi · (2) đồng hồ tròn trơn (không số, không chữ) ở đầu hồi. Chỉ thêm nếu Level cần thêm khối để TNT dùng khi thắng vào dải §2 |
+| **W3 / E3** ⚙ tuỳ chọn: cặp toà thứ 3, đứng ngoài hai dãy, phía sau-ngoài (x ∓24, z −10), không giáp kênh | nhà văn phòng kho | 6 / ≈ 22 m | 6 × 8 m | cửa sổ chữ nhật đầu vòm, ít trang trí hơn (cho hai dãy nổi) | mái đá phiến bốn mái (hip) | cửa giữa mặt z+ | (1) ống khói gạch đôi · (2) đồng hồ tròn trơn (không số, không chữ) ở đầu hồi. Chỉ thêm nếu Level cần thêm khối để TNT dùng khi thắng vào dải §2 |
 
 Hai dãy đối xứng gương, nhưng mỗi cặp khác nhau một chút để không thành bản sao: W là gạch đỏ, E là gạch đỏ sẫm hơn; chóp góc của W ở góc ngoài trước, của E ở góc ngoài sau.
 
@@ -37,7 +37,7 @@ Gợi ý dựng (Level quyết):
 - Gạch: mọi tường, trụ, đầu hồi.
 - Gỗ: ô nâng hàng, cửa kho, cột neo bờ kè. Ô nâng hàng có thể là khối gỗ nhỏ nếu Level muốn nó văng ra khi nổ; mặc định là trang trí.
 - Đá kem, đồng xanh, đá phiến: chỉ là màu trang trí trên khối gạch/mái, không phải vật liệu vật lý mới.
-- Kênh nước: tấm trang trí phẳng trên đế, cùng kiểu mặt biển ở màn 6 (`wsPierPavilion`), nên không phải yếu tố mới. Cầu sắt đi bộ bắc ngang kênh: trang trí, **⚙ cần Lead xác nhận** không tính là "trang trí có ý nghĩa" (NONEW). Không có thì cảnh vẫn đứng được.
+- Kênh nước: chỉ là mặt đất trang trí phẳng trên đế, dùng đúng kiểu mặt biển đã có ở màn 6 (`wsPierPavilion`: `kd(base, "box", water…)`). Không phá được, không vật lý, không tính điểm. **Không có cầu** (Level 08/12: Khai chỉ cho toà nhà, NONEW).
 
 ## 5. Bảng màu
 | Vai | Hex | Ghi chú |
@@ -78,5 +78,6 @@ Camera chuẩn đo trên build: ở +z, nhìn về −z, nghiêng thấp (~12–
 ## 8. Cần thống nhất với Level trước khi dựng
 1. Màn kế tiếp Level nhận đúng là 13 (phố kho ven kênh, chọn B)?
 2. Bài học màn 13 trong phiếu Lead là gì? Brief chưa gắn hướng đổ. Nếu bài học cần tháp T đổ dọc kênh: tháp rộng 9 m, mép đúng mép trong W2/E2, nên khi đổ về +z nó quệt cả hai kho giữa, tức có dây chuyền (§8). Muốn đập mạnh hơn thì kéo W2/E2 vào 0,5–1 m, nhưng chân tháp sẽ bị che một phần.
-3. Cầu sắt và nước kênh: giữ hay bỏ (NONEW).
-4. W3/E3: chỉ thêm khi cổng 7 cần thêm khối.
+3. ~~Cầu sắt~~: bỏ (Level 08/12). Nước kênh: giữ, chỉ là mặt đất trang trí có sẵn (như màn 6).
+4. W3/E3 = cặp toà thứ 3 (một bên trái W3, một bên phải E3), đứng ngoài hai dãy kho, phía sau. Chỉ thêm khi cổng 7 (TNT dùng khi thắng 70–80 %) cần thêm khối; 5 toà chính (T, W1, W2, E1, E2) là đủ cho bố cục.
+5. Thứ tự: brief này chờ màn 12 qua cổng; bài học đưa vào phiếu 1-GD-SPEC cho Khai duyệt trước khi dựng.
