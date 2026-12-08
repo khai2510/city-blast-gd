@@ -81,8 +81,11 @@ if (cmd === 'check') {
     // §8 dây chuyền: nổ RIÊNG chân tầng trệt một mặt của một toà (đủ bom); có toà KHÁC đổ ≥ 50 % khối = có dây chuyền
     const chain = FAST ? null : await p.evaluate((i) => { const T = __blast.test, best = { from: null, to: null, frac: 0 };
       T.play(i, 1); T.run(3); const ids = [...new Set(__blast.lv7.info().filter(b => b.bid && !b.an && !b.kp).map(b => b.bid))];
-      for (const id of ids) for (const f of ['z+', 'z-', 'x+', 'x-']) { T.play(i, 1); T.run(3); T.setStock({ tnt: 60 });
-        const m = (T.select(id + ':' + f, 0) || []).length; if (!m) continue; T.solve(Array.from({ length: m }, (_, k) => ['tnt', id + ':' + f, 0, k])); T.fire(); T.run(25);
+      const PL = []; ['z+', 'z-', 'x+', 'x-'].forEach(f => PL.push([f]));   // một mặt; và một góc = hai mặt kề nhau (tháp đổ chéo)
+      [['x+', 'z+'], ['x+', 'z-'], ['x-', 'z+'], ['x-', 'z-']].forEach(c => PL.push(c));
+      for (const id of ids) for (const fs of PL) { T.play(i, 1); T.run(3); T.setStock({ tnt: 60 });
+        const sol = []; fs.forEach(f => { const m = (T.select(id + ':' + f, 0) || []).length; for (let k = 0; k < m; k++) sol.push(['tnt', id + ':' + f, 0, k], ['tnt', id + ':' + f, 0, k]); });
+        if (!sol.length) continue; T.solve(sol); T.fire(); T.run(25); const f = fs.join('&');
         const I = __blast.lv7.info().filter(b => b.bid && !b.an && !b.kp), by = {}; I.forEach(b => { const o = by[b.bid] || (by[b.bid] = [0, 0]); o[1]++; if (b.dead || (b.sy - b.y) > 1.5) o[0]++; });
         for (const k in by) if (k !== id && by[k][0] / by[k][1] > best.frac) Object.assign(best, { from: id + ':' + f, to: k, frac: by[k][0] / by[k][1] }); }
       return best; }, SL - 1);
