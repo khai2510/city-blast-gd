@@ -6,3 +6,26 @@
 - **Figma:** `CH12-20/opt-12.jpg`, chọn **B** (gạch cam, gờ đá trắng, tầng đỉnh vòm). Khung chốt `lakeside-tower-fig.png`.
 - **Bố cục (đường chéo, nhìn yaw −0.785):** A tháp (−9,−9) 10×9 m, 16 tầng; B (1,1) 6 tầng; C (9.5,9.5) 5 tầng — dãy bậc thang theo đường chéo; E (7,−11) 5 tầng phía sau phải. Bãi r 22.
 - **Bom:** 22 TNT (luật 20+ từ màn 12). Đúng cách: 2 trụ cạnh nhau phía đường chéo → tháp đổ dọc phố.
+
+## 5. Bảng cổng (RULES §9) — chạy thử RULES1, 08/12 · build ws-level a52dce7 · `lv.js check` đủ (bot 10 casual + 3 expert, gate.js 30/30)
+
+| # | Cổng | Ngưỡng | Vòng 1 (b98e4ee) | Vòng 2 (a52dce7) | Đạt |
+|---|---|---|---|---|---|
+| 0 | phiếu + hình chốt | có, đã duyệt | phiếu 0-CARD-RULES1 (Khai cho chạy thử), Figma CH12-20 B | như vòng 1 | ✓ |
+| A | lv.js check (kiến trúc) | exit 0 | tháp 59 m, phụ 19–26 m; toà E ra ngoài bãi | tháp 59 m, phụ 19–26 m, bãi ok, không yaw | ✓ (phần kiến trúc) |
+| 1 | đứng yên | 0 % | 0 % | 0 % | ✓ |
+| 2 | 1 TNT | không đổ toà cần nhiều quả | — | chân tháp trụ đá 2,3 m (2 quả/trụ) | chưa đo riêng |
+| 3 | 3 quả tốt nhất | < 50 % | 93 % | **84 %** | ✗ |
+| 4 | nửa số bom (11) | < 85 % | 96 % | **92 %** | ✗ |
+| 5 | sai bài học | < 80 % | — | — | chưa đo |
+| 6 | bot thường lần đầu (10) | 80–90 % | 10/10 | 10/10 | ✓ (cao) |
+| 7 | TNT dùng khi thắng | 70–80 % | 44 % | **66 %** | ✗ |
+| 8 | tester AI (≥ 3) | dải, phê ≥ 4/5 | — | chưa chạy (màn chưa qua cổng máy) | ✗ |
+| 9 | perf / physprof | §4 | 381 khối | **473 khối** (cảnh báo > 450) | ⚠ |
+| 10 | điểm kiến trúc (người chấm độc lập) | ≥ 4 | — | chưa chấm (chờ cổng máy) | — |
+| 11 | phê §8 | sập lớn ≥ 50 %, dây chuyền | 72–96 %, A→B 100 % | 57–68 %, A→B 100 % | ✓ |
+
+Vòng chỉnh: **2 / 2 — dừng (RULES §10.4).** Thêm: hàng sau F/G/H bị dãy phố che ở góc camera chuẩn (RULES §6 "góc mở") — trượt bằng mắt.
+
+**Vì sao không qua:** bài học của màn là đòn bẩy (tháp 59 m đổ quật dãy phố). Tháp càng cao thì một cú đổ càng phủ cả bãi r 25, nên 3 quả / nửa số bom luôn vượt ngưỡng (RULES §11 OPEN: "gate 3 for lever lessons"). Muốn TNT dùng 70–80 % mà không phá cổng 3/4 thì phải có ≥ 40 % khối lượng nằm NGOÀI tầm đổ của tháp mà vẫn nhìn thấy ở góc mở — bãi r 25 không đủ chỗ.
+Ảnh: `check-compare.png` (11 · 12 · 13 · 32), `collapse-1/2/3.png` (cú sập vòng 2).
