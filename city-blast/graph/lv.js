@@ -123,7 +123,10 @@ if (cmd === 'check') {
       const gr = cp.spawnSync('node', [path.join(__dirname, 'gate.js'), F, String(SL), '30', '30'], { env, encoding: 'utf8', timeout: 3600e3 });
       let g = null; try { g = JSON.parse((gr.stdout || '').trim().split('\n').pop()); } catch (e) {}
       if (!g) row(false, 'cổng 1/3/4 (gate.js)', 'không chạy được');
-      else { row(g.rest <= 0.5, 'cổng 1 · đứng yên (≤ 0,5 % lún)', g.rest + ' %'); row(g.best3 < 50, 'cổng 3 · 3 quả tốt nhất một lần nổ < 50 %', g.best3 + ' %'); row(g.bestHalf < 85, 'cổng 4 · nửa số bom một lần nổ < 85 %', g.bestHalf + ' % (' + g.half + ' quả)'); } }
+      else { row(g.rest <= 0.5, 'cổng 1 · đứng yên (≤ 0,5 % lún)', g.rest + ' %');
+        // Khai 08/12 (ii): màn có toà chính cao trội (≥ 1,6 × toà cao thứ hai) đo cổng 3/4 theo KHỐI LƯỢNG đổ, không tính phần chiều cao
+        const tall = B.length > 1 && B[0].top >= 1.6 * B[1].top, k3 = tall ? g.best3mass : g.best3, kh = tall ? g.bestHalfMass : g.bestHalf, tag = tall ? ' theo khối lượng (toà chính ' + B[0].top.toFixed(0) + ' m ≥ 1,6 × ' + B[1].top.toFixed(0) + ' m)' : '';
+        row(k3 < 50, 'cổng 3 · 3 quả tốt nhất một lần nổ < 50 %' + tag, k3 + ' % (điểm game ' + g.best3 + ' %)'); row(kh < 85, 'cổng 4 · nửa số bom một lần nổ < 85 %' + tag, kh + ' % (điểm game ' + g.bestHalf + ' %, ' + g.half + ' quả)'); } }
     // kiểu bố cục: vị trí các toà so với toà chính (toà chính = toà to nhất: đáy × cao) (gập đối xứng trái/phải), bỏ qua số toà và cỡ. Trùng kiểu = ≥ 60 % toà của màn ít toà hơn
     // có toà ở cùng chỗ (trong 4 m) bên màn kia. Bắt được "toà chính giữa + các khối đối xứng ở góc" lặp lại dù số toà khác nhau.
     const sig = (r) => { const q = Object.entries(r.bb).filter(([k]) => !r.keep[k]).map(([, v]) => ({ cx: (v.x0 + v.x1) / 2, cz: (v.z0 + v.z1) / 2, top: v.top, vol: (v.x1 - v.x0) * (v.z1 - v.z0) * v.top }));
