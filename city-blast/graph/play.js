@@ -30,7 +30,8 @@ const tapSel = async (sel) => { const b = await rect(sel); if (!b) return false;
 const state = () => p.evaluate(() => { const s = window.__blast.state ? window.__blast.state() : {};
   const tnt = s.stock && s.stock.tnt != null ? s.stock.tnt : (s.left != null ? s.left : null);
   return { screen: s.screen, phase: s.phase, wave: s.wave, placed: s.placed, level: s.level, name: s.name, tntLeft: tnt,
-    pct: s.pct != null ? Math.round((s.pct <= 1 ? s.pct * 100 : s.pct)) : null, need: s.target != null ? Math.round(s.target * 100) : 85, result: s.result || null }; });
+    pct: s.pct != null ? Math.round((s.pct <= 1 ? s.pct * 100 : s.pct)) : null, need: s.target != null ? Math.round(s.target * 100) : 85, result: s.result || null,
+    card: s.screen === 'result' ? ['rTitle', 'rPct', 'rWhy', 'rTip'].map(i => (document.getElementById(i) || {}).textContent || '').filter(Boolean).join(' · ') : undefined }; });
 async function start(slot) {
   if (ctx) { await ctx.close(); ctx = null; }
   const prof = '/tmp/claude-play-' + PORT; fs.rmSync(prof, { recursive: true, force: true });
@@ -73,7 +74,7 @@ http.createServer(async (req, res) => {
       for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + dx * i / 10, y, id: 1 }] }); await p.waitForTimeout(16); }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(1800); out = await shot(); }
     else if (u.pathname === '/blast') out = await blast();
-    else if (u.pathname === '/retry') { const ok = (await tapSel('#retry')) || (await tapSel('#again')) || (await tapSel('.retry')); await p.waitForTimeout(2500); out = Object.assign({ retried: ok }, await state()); }
+    else if (u.pathname === '/retry') { const ok = (await tapSel('#rNext')) || (await tapSel('#rAgain')); /* TRY AGAIN = the big result button (rNext on a loss), not the grey +1 TNT offer */ await p.waitForTimeout(2500); out = Object.assign({ retried: ok }, await state()); }
     else if (u.pathname === '/quit') { res.end('bye\n'); if (ctx) await ctx.close(); process.exit(0); }
     else out = { err: 'lệnh: /start?slot= /shot /tap?x=&y= /swipe?dx= /blast /retry /quit' };
   } catch (e) { out = { err: String(e.message || e).slice(0, 300) }; }
