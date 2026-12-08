@@ -8,6 +8,7 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1227', 'FIX-1227 không tự kết thúc màn (kẹt) khi đang vuốt / còn chỗ đặt'],
   ['fx1225', 'FIX-1225 chạm lúc màn dựng lại sau TRY AGAIN được giữ và đặt TNT'],
   ['fx1223', 'FIX-1223 Net bật có viền vàng + nút × như Wreck/Sky'],
   ['fx1222', 'FIX-1222 thông báo chia đều 2 dòng (không rớt 1 chữ)'],

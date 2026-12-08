@@ -141,6 +141,47 @@
         cv25.addEventListener("pointerup", function(e){ var d = down25; down25 = null; if(!d || phase !== "build" || screen !== "game") return;
           if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
           var had = !!keep25; keep25 = { x:e.clientX, y:e.clientY, t:performance.now() }; FX.tapKept++; if(!had) requestAnimationFrame(watch25); }, { capture:true, passive:true }); }catch(e){} }
+    // FIX-1227 (Lead 08/12 from Level, HIGH: L7 Grain Elevators "NOT ENOUGH, only 45 % down" with 9 TNT left, right after the first camera
+    //   swipe of wave 2; 2 testers, once on a clean build; not reproduced by Level nor here: ws-level c1a1153, 6 / 7 / 8 / 9 TNT on the
+    //   front row, the tester's swipe 0 / 200 / 600 ms into wave 2). The only rule that ends a level in planning with TNT left on a
+    //   "pct" verdict is polish fx27 C1 (soft-lock: 2 checks 1 s apart find no member a tap could place on). Its probe is thin: one
+    //   pick() at each live member's CENTRE, at the far zoom only, run whatever the player is doing (mid-swipe the views are offset by
+    //   the drag, a centre hidden by rubble counts as "no place"). Now a C1 end is only let through when (a) no touch / drag for 2.5 s,
+    //   (b) the camera has not moved for 1 s, and (c) a wider probe also finds nothing: 9 points per member (centre + 8 inner corners),
+    //   the current view and the four views at the current and the far zoom. Else the end is vetoed (logged: FX.lockVeto); a real
+    //   soft-lock still ends, a few seconds later, through the same C1 path. ?fx1227=0 = before.
+    FX.lockGuard = Q16.get("fx1227") !== "0"; FX.lockVeto = []; FX.lockPass = 0;
+    if(FX.lockGuard){ var lastPtr27 = 0, lastMove27 = 0, ptrs27 = 0, cm27 = null;
+      ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function(t){ document.addEventListener(t, function(e){ lastPtr27 = performance.now();
+        if(t === "pointerdown") ptrs27++; else if(t !== "pointermove") ptrs27 = Math.max(0, ptrs27 - 1); }, { capture:true, passive:true }); });
+      var mv27 = function(){ try{ var e = camera.matrixWorld.elements, d = 0; if(cm27){ for(var i = 0; i < 16; i++) d += Math.abs(e[i] - cm27[i]); } else cm27 = new Float32Array(16);
+        if(d > 1e-3) lastMove27 = performance.now(); for(var j = 0; j < 16; j++) cm27[j] = e[j]; }catch(x){} requestAnimationFrame(mv27); }; requestAnimationFrame(mv27);
+      var _p27 = new THREE.Vector3(), _q27 = new THREE.Vector3(), lc27 = null;
+      var wide27 = function(){ var cam0 = camera, tc = lc27 || (lc27 = camera.clone()), hit = null, tried = 0;
+        var live = blocks.filter(function(b){ return !b.dead && b.rb && !b.anchor && !b.keep && !b.prop && !b.bonus && !b.rack && !(b.def && b.def.decor); });
+        if(!live.length) return { live:0, ok:0 };
+        var dx = cam0.position.x - focus.x, dz = cam0.position.z - focus.z, cy = cam0.position.y, d0 = Math.hypot(dx, cy - camFocusY, dz), farK = 1;
+        try{ if(d0 > 0.1 && isFinite(zMax*dist)) farK = Math.max(1, zMax*dist/d0); }catch(e){}
+        var views = [{ k:0, f:1 }]; [1, farK].forEach(function(f){ for(var k = 0; k < 4; k++) views.push({ k:k, f:f }); });
+        try{
+          for(var v = 0; v < views.length && !hit; v++){ var a = views[v].k*Math.PI/2, ca = Math.cos(a), sa = Math.sin(a), f = views[v].f;
+            if(v === 0) camera = cam0; else { tc.copy(cam0); tc.position.set(focus.x + (dx*ca + dz*sa)*f, camFocusY + (cy - camFocusY)*f, focus.z + (-dx*sa + dz*ca)*f); tc.lookAt(focus.x, camFocusY, focus.z); tc.updateMatrixWorld(); tc.updateProjectionMatrix(); camera = tc; }
+            for(var i = 0; i < live.length && !hit; i++){ var b = live[i];
+              for(var c = 0; c < 9 && !hit; c++){ var q = c - 1; if(c === 0) _p27.set(0, 0, 0); else _p27.set((q & 1 ? 0.8 : -0.8)*b.half[0], (q & 2 ? 0.8 : -0.8)*b.half[1], (q & 4 ? 0.8 : -0.8)*b.half[2]);
+                _p27.applyQuaternion(b.Q).add(b.P); _q27.copy(_p27).project(camera); if(_q27.z > 1 || Math.abs(_q27.x) > 0.98 || Math.abs(_q27.y) > 0.98) continue;
+                tried++; var h = pick(VX + (_q27.x + 1)/2*VW, VY + (1 - _q27.y)/2*VH);
+                if(h && h.block && !h.block.keep && !h.block.anchor && !h.block.rack && !h.block.dead && !h.block.prop) hit = { key:h.block.key, view:v }; } } }
+        } finally { camera = cam0; }
+        return { live:live.length, ok:hit ? 1 : 0, hit:hit, tried:tried }; };
+      FX.wide = wide27;
+      var lk27 = 0; try{ var f0 = window.__blast.polish.fx27(); lk27 = f0 ? f0.lock : 0; }catch(e){}
+      var forced27 = 0; try{ var PB = window.__blast.polish, ff27 = PB.fx27force; if(ff27){ PB.fx27force = function(){ forced27 = 1; return ff27.apply(this, arguments); }; FX.forceGuarded = function(){ forced27 = 0; return ff27.apply(this, arguments); }; } }catch(e){}   // a staged lock (test API) ends as before
+      var fi27 = finish; finish = function(){ var f = null; try{ f = window.__blast.polish.fx27(); }catch(e){}
+        if(f && f.lock > lk27 && screen === "game" && phase === "plan" && stockLeft() > 0){ lk27 = f.lock; var now = performance.now(), why = null, w = null;
+          if(forced27){ forced27 = 0; } else if(ptrs27 > 0 || now - lastPtr27 < 2500) why = "touch"; else if(now - lastMove27 < 1000) why = "camera"; else { try{ w = wide27(); }catch(e){} if(w && w.ok) why = "probe"; }
+          if(why){ FX.lockVeto.push({ why:why, lv:levelIdx + 1, wave:wave, left:stockLeft(), pct:+(score()*100).toFixed(1), hit:w && w.hit, t:Math.round(now) }); if(FX.lockVeto.length > 20) FX.lockVeto.shift(); return; }
+          FX.lockPass++; }
+        if(f) lk27 = f.lock; return fi27.apply(this, arguments); }; }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js
