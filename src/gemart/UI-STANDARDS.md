@@ -102,5 +102,8 @@ L1 counts a transparent hit area (`::before` / `::after`, absolute, negative ins
 scaled plate (Home plate, City Map: x0.42 on SE) instead of enlarging the art. L5 judges an element's own text (a settings row is
 judged on its label, not its switch); text inside a scroller's fade-out mask (last 40 px) is skipped, it is meant to fade.
 Known gaps (check by eye, 08/12 tester): side gutter of fixed pills, one title style
-across every ribbon, same-role art box sizes on one sheet (booster icons), body text colour on cream.
+across every ribbon, same-role art box sizes on one sheet (booster icons), body text colour on cream, one outline weight per button
+role, one badge colour, Hard / Boss colour on EVERY surface incl. Home PLAY + level sign (a 3-piece art skin drops the game's colour
+classes: give each variant its own recoloured pieces). An inline-block art box with a bigger hidden child still moves the line:
+`vertical-align:top` on inline art boxes.
 L5 is a sampling estimate: an item at 2.5-3.0:1 is a "look at it", not an automatic fix.

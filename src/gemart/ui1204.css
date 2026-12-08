@@ -178,3 +178,19 @@ html.fx3e.gem body #bBuy #bbLine,html.fx3e.gem body #bBuy #bbHave,html.fx3e.gem 
 /* QA 08/12 r1 (tester #16): i15 tab bar: 1 px sky columns at x 0 / 392 and sky in the bar's rounded bottom corners; the bar's own navy
    continues behind the art below its top edge (the top corners stay round) */
 html.fx3e.gem body #ulTabs{background:linear-gradient(transparent 34px,#16205A 34px)!important}
+/* QA 08/12 r2 (tester #1): Home PLAY on Hard / Boss levels: the P1 3-piece art made it always green (art-off: purple / orange).
+   Recoloured pieces from gemart/fix_r2.py (§4 Hard purple, Boss orange); the Boss level sign on Home = the Boss orange too */
+html.fx3e.gem body #ulPlate #play#play.hard{background:url(__P1:btn-hard-l__) left center/auto 100% no-repeat,url(__P1:btn-hard-r__) right center/auto 100% no-repeat,url(__P1:btn-hard-m__) center/calc(100% - var(--gh,60px) + 8px) 100% no-repeat!important;background-origin:border-box!important}
+html.fx3e.gem body #ulPlate #play#play.uicBossT{background:url(__P1:btn-boss-l__) left center/auto 100% no-repeat,url(__P1:btn-boss-r__) right center/auto 100% no-repeat,url(__P1:btn-boss-m__) center/calc(100% - var(--gh,60px) + 8px) 100% no-repeat!important;background-origin:border-box!important}
+html.fx3e.gem body #ulPlate #play#play.hard,html.fx3e.gem body #ulPlate #play#play.hard::before{-webkit-text-stroke-color:var(--ul-purple-ol,#2A0B4D)!important}
+html.fx3e.gem body #ulPlate #play#play.uicBossT,html.fx3e.gem body #ulPlate #play#play.uicBossT::before{-webkit-text-stroke-color:#7A3200!important}
+html.fx3e.gem body #ulPlate:has(#play.uicBossT) #ulSign.hard{border-color:#7A3200!important;background:linear-gradient(#FFC766,#FFB640 40%,#FB8C18)!important;box-shadow:inset 0 0 0 4px #FFD27A,inset 0 -6px 0 rgba(0,0,0,.2),0 6px 0 #7A3200!important}
+html.fx3e.gem body #ulPlate:has(#play.uicBossT) #ulSign.hard span{-webkit-text-stroke-color:#7A3200!important}
+/* QA 08/12 r2 (tester #5): every count badge with light text = the badge orange #D9480F (§4): HUD booster chips, picker tiles, buy sheet */
+html.fx3e body #bottom .bst .bn,html.fx3e body #bPick .bpt .bn{background:#D9480F!important}
+/* QA 08/12 r2 (tester #6): primary button labels one outline weight (§3: #14460F 2-2.5 px): RESUME, DONE and the buy price were 4 px */
+html.fx3e.gem body #pauseM #pmResume,html.fx3e.gem body #settings #setClose.big,html.fx3e.gem body #bBuy #bbBuy{-webkit-text-stroke:2.5px #14460F!important;paint-order:stroke fill}
+/* QA 08/12 r2 (tester #3, r1 #12 not enough): the hidden old Wrecking Ball art (.bi.kit, 96x96) inside the inline 84x90 icon box moved
+   the line's baseline, so the Wrecking Ball sheet was still 12 px taller. Box aligned to the top, old art the box's size */
+html.fx3e.gem body #bBuy #bbIcon{vertical-align:top!important}
+html.fx3e.gem body #bBuy #bbIcon>.bi{width:84px!important;height:84px!important}
