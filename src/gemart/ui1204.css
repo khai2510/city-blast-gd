@@ -186,8 +186,9 @@ html.fx3e.gem body #ulPlate #play#play.hard,html.fx3e.gem body #ulPlate #play#pl
 html.fx3e.gem body #ulPlate #play#play.uicBossT,html.fx3e.gem body #ulPlate #play#play.uicBossT::before{-webkit-text-stroke-color:#7A3200!important}
 html.fx3e.gem body #ulPlate:has(#play.uicBossT) #ulSign.hard{border-color:#7A3200!important;background:linear-gradient(#FFC766,#FFB640 40%,#FB8C18)!important;box-shadow:inset 0 0 0 4px #FFD27A,inset 0 -6px 0 rgba(0,0,0,.2),0 6px 0 #7A3200!important}
 html.fx3e.gem body #ulPlate:has(#play.uicBossT) #ulSign.hard span{-webkit-text-stroke-color:#7A3200!important}
-/* QA 08/12 r2 (tester #5): every count badge with light text = the badge orange #D9480F (§4): HUD booster chips, picker tiles, buy sheet */
-html.fx3e body #bottom .bst .bn,html.fx3e body #bPick .bpt .bn{background:#D9480F!important}
+/* QA 08/12 r2 (tester #5): every COUNT badge with light text = the badge orange #D9480F (§4): HUD booster chips, picker tiles, buy sheet
+   (the green "+" buy badge, the grey lock and the blue live badge keep their own colours) */
+html.fx3e body #bottom .bst:not(:disabled) .bn:not(.plus):not(.lk):not(.live),html.fx3e body #bPick .bpt .bn:not(.plus):not(.lk):not(.live){background:#D9480F!important}
 /* QA 08/12 r2 (tester #6): primary button labels one outline weight (§3: #14460F 2-2.5 px): RESUME, DONE and the buy price were 4 px */
 html.fx3e.gem body #pauseM #pmResume,html.fx3e.gem body #settings #setClose.big,html.fx3e.gem body #bBuy #bbBuy{-webkit-text-stroke:2.5px #14460F!important;paint-order:stroke fill}
 /* QA 08/12 r2 (tester #3, r1 #12 not enough): the hidden old Wrecking Ball art (.bi.kit, 96x96) inside the inline 84x90 icon box moved
