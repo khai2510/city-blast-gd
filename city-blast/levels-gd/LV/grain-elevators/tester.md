@@ -26,3 +26,14 @@ Sửa (08/12): TNT 13 → 15; câu thua → "Break two legs on one side. It fall
 
 Hai trong ba lượt đầu bị nút thử của bản dev ("Level", "CAM C", "JOLT FIX ON") làm hỏng. Tự tái hiện: đứng yên 60 s, vuốt, bấm BLAST rỗng đều KHÔNG kết thúc màn → nghi lỡ chạm nút thử.
 Từ vòng sau: tester chơi trên bản dựng không DEV_PICKER (không có các nút đó). Nhận xét vẫn dùng được: camera sát đống đổ nát sau mỗi đợt (Feel); hàng sau bị hàng trước che; hai hàng tháp giống nhau.
+
+## Vòng 3 (08/12, 15 TNT, bản sạch không nút thử)
+
+| Người | Lượt 1 | Lượt 2 | Chấm |
+|---|---|---|---|
+| t7 | thua 45 %, 6/15 — màn kết thúc ngay sau cú vuốt dx −160 ở đợt 2 (còn 9 TNT) | thắng 97 %, 15/15, 3 đợt | vừa |
+| t8 | thua 56 %, 15/15 — phí 7 TNT vì camera sát đống đổ nát, không thấy tháp còn đứng | thắng 97 %, 11/15, 2 đợt | vừa |
+| t9 | **thắng** 99 %, 15/15, 2 đợt | — | dễ |
+
+Thắng lần đầu **1/3**, nhưng cả hai lần thua là do camera/kết thúc màn, không do cách đặt bom; lượt 2 cả hai thắng 97 %.
+**Giữ 15 TNT.** Chuyển scope Game Feel: (1) camera sát đống đổ nát sau mỗi đợt, không thấy toà còn đứng (cả 3 người); (2) màn kết thúc thua khi còn bom ngay sau cú vuốt ở đầu đợt 2 — gặp 2 lần, Level chưa tái hiện được (đứng yên 60 s, vuốt ±160, BLAST rỗng đều không kết thúc).
