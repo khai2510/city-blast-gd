@@ -8,6 +8,7 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1228', 'FIX-1228 Home/Map phủ kín bề ngang trên SE (không viền mờ)'],
   ['fx1227', 'FIX-1227 không tự kết thúc màn (kẹt) khi đang vuốt / còn chỗ đặt'],
   ['fx1225', 'FIX-1225 chạm lúc màn dựng lại sau TRY AGAIN được giữ và đặt TNT'],
   ['fx1223', 'FIX-1223 Net bật có viền vàng + nút × như Wreck/Sky'],
