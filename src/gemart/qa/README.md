@@ -29,3 +29,10 @@ Before every publish:
 3. Open the preview once with the switches at default: the Home scene and the HUD must match a build of origin/main (same Home art,
    only the art-skin changes on top). Preview-only experiments (headline caps, compact buttons, fonts) default OFF.
 4. Things Khai has not approved (e.g. the Gemini Home layers, FX3E_HOME) never appear by default, only behind a labelled switch.
+
+## Main -> preview -> main loop (Khai 08/12)
+1. When origin/main gets a new commit: merge it into ws-art (no force, no rebase), build rel2, wrap with ws-preview.js and republish the
+   preview link the same day. Check: the preview = main + ws-art (Home / HUD / Map identical to a build of origin/main except the art skin).
+2. Khai gives feedback on the preview link; Art fixes on ws-art and republishes the same link.
+3. When Khai approves ("duyệt"), Lead merges ws-art into main; step 1 then runs again on the new main.
+A scheduled check (every 2 h) does step 1 automatically and tells Khai only when the link changed.
