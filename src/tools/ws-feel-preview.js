@@ -8,6 +8,7 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1225', 'FIX-1225 chạm lúc màn dựng lại sau TRY AGAIN được giữ và đặt TNT'],
   ['fx1223', 'FIX-1223 Net bật có viền vàng + nút × như Wreck/Sky'],
   ['fx1222', 'FIX-1222 thông báo chia đều 2 dòng (không rớt 1 chữ)'],
   ['fx1221', 'FIX-1221 thanh kết quả 0–4% không thành cục tròn'],

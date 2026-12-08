@@ -120,6 +120,27 @@
       var xb23 = document.getElementById("r22X");
       if(xb23) xb23.addEventListener("click", function(e){ if(!xOn23) return; e.stopImmediatePropagation(); e.preventDefault(); FX.netXn++;
         try{ bstTapBtn("net"); }catch(x){} try{ netX(); }catch(x){} }, true); }
+    // FIX-1225 (Lead 08/12 from Level, AI tester L6 Seaside Pier, 3 new players: "a tap while the scene is still coming back after TRY
+    //   AGAIN is lost, nothing happens"). Measured (i15, L6, fail -> Try Again): the level is rebuilt in phase "build" (the drop-in,
+    //   then held until the physics pre-settle ends: long on a slow phone, HUD hidden); onTap returns at once outside "plan", so every
+    //   tap there was dropped with no sign. On a retry the camera does not move between "build" and "plan" (no opening on a retry:
+    //   frame settled the frame planning starts), so the tap is kept: the LAST short tap made during "build" of a retried level is
+    //   played as a tap the moment planning starts (only if the camera is settled then; else dropped, as frame F11 does for a view
+    //   that moves). First plays and tutorials unchanged; no physics change (the pre-settle runs as before). ?fx1225=0 = before.
+    FX.retryTap = Q16.get("fx1225") !== "0"; FX.tapKept = 0; FX.tapPlayed = 0; FX.tapDropped = 0;
+    if(FX.retryTap){ var last25 = -1, retry25 = false, keep25 = null, down25 = null;
+      var sl25 = startLevel; startLevel = function(i){ retry25 = (i === last25) && !manual; last25 = i; keep25 = null; return sl25.apply(this, arguments); };
+      var watch25 = function(){ if(!keep25) return; if(screen !== "game" || performance.now() - keep25.t > 15000){ keep25 = null; return; }
+        if(phase === "plan"){ var k = keep25, st = null; keep25 = null; try{ st = window.__blast.frame.state(); }catch(e){}
+          if(st && st.live && !st.settled){ FX.tapDropped++; return; }
+          FX.tapPlayed++; try{ onTap(k.x, k.y); }catch(e){} return; }
+        if(phase !== "build"){ keep25 = null; return; }
+        requestAnimationFrame(watch25); };
+      try{ var cv25 = renderer.domElement;
+        cv25.addEventListener("pointerdown", function(e){ down25 = (retry25 && !manual && screen === "game" && phase === "build" && e.isPrimary !== false) ? { x:e.clientX, y:e.clientY, t:performance.now() } : null; }, { capture:true, passive:true });
+        cv25.addEventListener("pointerup", function(e){ var d = down25; down25 = null; if(!d || phase !== "build" || screen !== "game") return;
+          if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
+          var had = !!keep25; keep25 = { x:e.clientX, y:e.clientY, t:performance.now() }; FX.tapKept++; if(!had) requestAnimationFrame(watch25); }, { capture:true, passive:true }); }catch(e){} }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js
