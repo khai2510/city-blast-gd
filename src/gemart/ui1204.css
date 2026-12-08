@@ -239,3 +239,15 @@ html.ux8peek body #ux8Peek{background:rgba(14,36,102,.6)}
 #ux8Burst{position:fixed;left:50%;top:42%;width:0;height:0;z-index:2147482000;pointer-events:none}
 #ux8Burst i{position:absolute;left:0;top:0;width:10px;height:15px;border-radius:2px;opacity:0;animation:ux8burst 1.2s cubic-bezier(.15,.7,.3,1) both}
 @keyframes ux8burst{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 160px)) rotate(420deg);opacity:0}}
+/* popup contrast 08/12 (Khai: "contrast and design of the popups not pretty, study competitors"): the scene behind a popup was only
+   ~35-50 % dimmed (the bright lawn competed with the cream card); the competitor reference dims ~80 % with a navy vignette so the card
+   is the only bright thing. One scrim for every popup (picker, pause, buy, lose / result), a darker one with a gold glow for NEW cards */
+html.fx3e.gem body #pauseM,html.fx3e.gem body #bBuy,html.fx3e.gem body #bPick,html.fx3e.gem body #result.dim{background:radial-gradient(ellipse 120% 80% at 50% 45%,rgba(14,24,70,.74),rgba(5,9,28,.9))!important}
+html.fx3e.gem body #inCard{background:radial-gradient(ellipse 110% 75% at 50% 42%,rgba(28,46,110,.9),rgba(6,10,32,.96))!important;border-image:none!important;border-color:transparent!important}
+/* the NEW card itself (.inBox) keeps its cream body; it gets the panel frame the full-screen layer used to carry */
+html.fx3e.gem body #inCard .inBox{border:4px solid #0E2466!important;border-radius:26px!important;box-shadow:0 0 0 4px #2C4AA8,0 10px 0 #0A1A4E,0 18px 36px rgba(0,0,0,.45)!important}
+html.fx3e.gem body #inCard .inRays{opacity:.35!important;mix-blend-mode:screen;filter:saturate(1.3)}
+html.ux8peek body #result.dim{background:transparent!important}
+/* win stamp: a gold glow behind the letters (the stamp reads as a prize, not just text) */
+#ux8Stamp .ux8s::before{content:"";position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-300px 0 0 -260px;z-index:-1;background:radial-gradient(circle,rgba(255,214,90,.55),rgba(255,180,40,.18) 38%,rgba(255,180,40,0) 62%);pointer-events:none}
+#ux8Stamp .ux8s{isolation:isolate}
