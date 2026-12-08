@@ -6,6 +6,8 @@ crown, palette) is used here. Preview: the Art preview link; mockup of the full 
 |---|---|---|---|
 | 1 | Instant win celebration (< 0.5 s): dim, "CLEARED! / LEVEL N" stamp with squash, confetti, coins earned; 1.8 s, takes no tap | **done** (gemart/ux1208.js, ?ux1208=0 off) | Art |
 | 2 | Lose card "Hold to see": hide the card while held to look at what is still standing | **done** (gemart/ux1208.js) | Art |
+| 2b | Coins on the win stamp count up from 0 (0.7 s) | **done** | Art |
+| 2c | Confetti burst when a NEW / unlock card opens | **done** | Art |
 | 3 | Home PLAY + level sign coloured by difficulty (Hard purple, Boss orange) | **done** 08/12 r2-r3 | Art |
 | 4 | Short win card: coins, leftover-TNT bonus, progress to the next unlock, one NEXT LEVEL button (Hard/Boss named) | mockup ready; needs the flow (today the win goes Home) | Feel + Khai |
 | 5 | Fair continue on the lose card ("+1 TNT" for coins, once per level), styled as a secondary button | exists on ws-feel (SO CLOSE); Art restyles once on main | Feel |
