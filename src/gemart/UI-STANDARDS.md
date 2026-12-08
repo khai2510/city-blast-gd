@@ -40,6 +40,7 @@ camera, ground, physics or rules. The style is the chosen P1 "toy-box" art + Beb
 - Ink `#0E2466` (outlines, dark text on light), cream `#FEF5E1` (card body), gold `#FFCB2E`, orange `#FD702A`, green outline `#14460F`.
 - **Hard = one purple**: `--ul-purple #7A2BC4` / outline `--ul-purple-ol #2A0B4D`, ribbon `ribbon-hard.webp`, node `node-open-hard.webp`.
   Every Hard surface (TNT tile, level pill, picker ribbon + PLAY, Pause ribbon, result ribbon, Map node) uses it.
+- **Badge orange (white text)** `#D9480F` (>= 3:1 with cream / white); the lighter `#FD702A` / `#FF6A1A` only for art, never behind text.
 - **Boss = one orange**: `#FFB640 -> #FB8C18`, outline `#7A3200`.
 - Do not tint art with `filter: hue-rotate()` on an element that has children: it recolours everything inside (rubble, flags, digits).
   Make a recoloured asset instead (see `gemart/fix_p1.py`), or tint only a pseudo-element that holds the art.
@@ -95,5 +96,11 @@ Unlocked card. Same visual size in every slot (art fills ~75 % of its disc).
 | L4 | ribbon title letters vs ribbon band centre (screenshot) | ±4 px |
 | L5 | text vs background contrast (screenshot, 10th/90th luminance) | >= 3:1 |
 | L6 | same role, same size in one state (close, primary) | <= 6 px apart |
+| L7 | buttons stacked in one card (horizontal overlap > 20 px) | >= 12 px apart |
 Elements covered by a card / dim layer are skipped (what the player can't see now isn't judged now).
+L1 counts a transparent hit area (`::before` / `::after`, absolute, negative insets) as part of the target: use one when the art sits in a
+scaled plate (Home plate, City Map: x0.42 on SE) instead of enlarging the art. L5 judges an element's own text (a settings row is
+judged on its label, not its switch); text inside a scroller's fade-out mask (last 40 px) is skipped, it is meant to fade.
+Known gaps (check by eye, 08/12 tester): side gutter of fixed pills, one title style
+across every ribbon, same-role art box sizes on one sheet (booster icons), body text colour on cream.
 L5 is a sampling estimate: an item at 2.5-3.0:1 is a "look at it", not an automatic fix.

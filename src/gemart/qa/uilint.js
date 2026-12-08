@@ -6,6 +6,7 @@
 //   L3 overflow    no text cut by its own box, no element half off-screen
 //   L4 ribbon      a title on a ribbon has its letters centred on the ribbon's band (measured on the screenshot, ±4 px)
 //   L5 contrast    text vs what is behind it >= 3:1 (sampled from the screenshot)
+//   L7 stacking    buttons stacked in one card >= 12 px apart
 //   L6 same role, same size: close buttons, primary buttons, popup titles, booster tiles
 // Usage (server from setup.sh running):  QA_BUILD=rel node src/gemart/qa/uilint.js [i15,se] [state,...]
 //   writes $QA_ROOT/shots/lint/<dev>-<state>.png and prints a report; exit code 1 when a rule fails.
@@ -38,6 +39,11 @@ function measure() {
       r = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }; });
     if (r.width < 44 - 0.5 || r.height < 44 - 0.5) R.push({ rule: 'L1', el: where(b), msg: 'tap target ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' < 44x44', box: [r.x, r.y, r.width, r.height] });
   });
+  // L7 stacked buttons in one card: >= 12 px apart (UI-STANDARDS §2), rims never touch (tester 08/12 r1: Pause RESUME under HOME)
+  document.querySelectorAll('.bcard,.card,#inCard').forEach(c => { if (!vis(c)) return;
+    const bs = [...c.querySelectorAll('button')].filter(b => vis(b) && b.getBoundingClientRect().height >= 40).map(b => ({ b, r: b.getBoundingClientRect() }));
+    bs.forEach(A => bs.forEach(B => { if (A === B || B.r.top < A.r.bottom - 2) return; const ov = Math.min(A.r.right, B.r.right) - Math.max(A.r.left, B.r.left); const gap = B.r.top - A.r.bottom;
+      if (ov > 20 && gap < 12 - 0.5 && !bs.some(C => C !== A && C !== B && C.r.top >= A.r.bottom - 2 && C.r.bottom <= B.r.top + 2)) R.push({ rule: 'L7', el: where(A.b) + ' / ' + name(B.b), msg: 'stacked buttons ' + gap.toFixed(0) + ' px apart < 12', box: [B.r.x, A.r.bottom, B.r.width, Math.max(1, gap)] }); })); });
   // text leaves
   const leaves = [...document.querySelectorAll('body *')].filter(e => vis(e) && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
   leaves.forEach(e => {

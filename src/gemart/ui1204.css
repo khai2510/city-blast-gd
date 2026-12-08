@@ -160,3 +160,21 @@ html.fx3e body #bBuy #bbIcon .fxQty{background:#D9480F!important}
    81x38 / 42x42 px. A transparent hit area around them (::after, no art) makes the tap target >= 44 px without changing the picture */
 html.fx3e body #ulSign::after{content:""!important;position:absolute!important;inset:-14px -8px!important;background:none!important}
 html.fx3e body .cmN.done::after{content:""!important;position:absolute!important;inset:-6px!important;background:none!important;border:0!important;box-shadow:none!important}
+/* QA 08/12 r1 (tester #5): Pause: RESUME's rim touched the RESTART / HOME row (0 px box gap); UI-STANDARDS §2 stacked buttons >= 12 px
+   (card bottom i15 657 < BLAST 736, SE 565 < 583: still above BLAST) */
+html.fx3e.gem body #pauseM #pmResume{margin-top:12px!important}
+/* QA 08/12 r1 (tester #6): Upgrades coin pill: side gutter 4 -> 12 px (§1) */
+html.fx3e.gem body #shop #shopCoins{right:max(12px,calc(var(--px,10px) + 4px))!important}
+/* QA 08/12 r1 (tester #7): NEW / unlock card primary label: the heavy 7 px dark outline filled the letters in; the primary role of §3
+   (white, #14460F 2.5 px, soft shadow), same as TRY AGAIN / DONE / RESUME */
+html.fx3e.gem body #inCard #inBtn#inBtn,html.fx3e.gem body #bNew #bnOk{color:#fff!important;-webkit-text-stroke:2.5px #14460F!important;paint-order:stroke fill;text-shadow:0 2px 0 rgba(20,70,15,.55)!important}
+/* QA 08/12 r1 (tester #10): every ribbon title in one style (§3: white, navy outline, soft drop shadow); Get more / Hard picker / Settings
+   had lost the outline (art4t) and only kept a brown shadow. Pause and the result card already had it */
+html.fx3e.gem body .bhead,html.fx3e.gem body #settings .chead{-webkit-text-stroke:4px var(--ul-ink,#0E2466)!important;paint-order:stroke fill;text-shadow:0 2px 2px rgba(14,36,102,.45)!important}
+/* QA 08/12 r1 (tester #12): buy sheet: the Wrecking Ball art box was 96x102, Net / Sky 84x90, so the sheet's height jumped per booster */
+html.fx3e.gem body #bBuy #bbIcon{width:84px!important;height:90px!important}
+/* QA 08/12 r1 (tester #13): body text on cream is never lighter than the ink #3A2E54 (§3): buy sheet line / "You have", Upgrades stat lines */
+html.fx3e.gem body #bBuy #bbLine,html.fx3e.gem body #bBuy #bbHave,html.fx3e.gem body #ups .ef2{color:#3A2E54!important}
+/* QA 08/12 r1 (tester #16): i15 tab bar: 1 px sky columns at x 0 / 392 and sky in the bar's rounded bottom corners; the bar's own navy
+   continues behind the art below its top edge (the top corners stay round) */
+html.fx3e.gem body #ulTabs{background:linear-gradient(transparent 34px,#16205A 34px)!important}
