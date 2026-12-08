@@ -37,7 +37,7 @@ Gợi ý dựng (Level quyết):
 - Gạch: mọi tường, trụ, đầu hồi.
 - Gỗ: ô nâng hàng, cửa kho, cột neo bờ kè. Ô nâng hàng có thể là khối gỗ nhỏ nếu Level muốn nó văng ra khi nổ; mặc định là trang trí.
 - Đá kem, đồng xanh, đá phiến: chỉ là màu trang trí trên khối gạch/mái, không phải vật liệu vật lý mới.
-- Kênh nước: chỉ là mặt đất trang trí phẳng trên đế, dùng đúng kiểu mặt biển đã có ở màn 6 (`wsPierPavilion`: `kd(base, "box", water…)`). Không phá được, không vật lý, không tính điểm. **Không có cầu** (Level 08/12: Khai chỉ cho toà nhà, NONEW).
+- Kênh nước: chỉ là mặt đất trang trí phẳng trên đế, dùng đúng kiểu mặt biển đã có ở màn 6 (`wsPierPavilion`: `kd(base, "box", water…)`). Không phá được, không vật lý, không tính điểm. **Cầu sắt: tuỳ chọn, chờ Khai** (Lead hỏi trên Planner 08/12, vì là vật thể mới theo NONEW). Level dựng bản **không cầu** trước.
 
 ## 5. Bảng màu
 | Vai | Hex | Ghi chú |
@@ -78,6 +78,6 @@ Camera chuẩn đo trên build: ở +z, nhìn về −z, nghiêng thấp (~12–
 ## 8. Cần thống nhất với Level trước khi dựng
 1. Màn kế tiếp Level nhận đúng là 13 (phố kho ven kênh, chọn B)?
 2. Bài học màn 13 trong phiếu Lead là gì? Brief chưa gắn hướng đổ. Nếu bài học cần tháp T đổ dọc kênh: tháp rộng 9 m, mép đúng mép trong W2/E2, nên khi đổ về +z nó quệt cả hai kho giữa, tức có dây chuyền (§8). Muốn đập mạnh hơn thì kéo W2/E2 vào 0,5–1 m, nhưng chân tháp sẽ bị che một phần.
-3. ~~Cầu sắt~~: bỏ (Level 08/12). Nước kênh: giữ, chỉ là mặt đất trang trí có sẵn (như màn 6).
+3. Cầu sắt: tuỳ chọn, chờ Khai (Lead 08/12); dựng bản không cầu trước. Nước kênh: giữ, chỉ là mặt đất trang trí có sẵn (như màn 6).
 4. W3/E3 = cặp toà thứ 3 (một bên trái W3, một bên phải E3), đứng ngoài hai dãy kho, phía sau. Chỉ thêm khi cổng 7 (TNT dùng khi thắng 70–80 %) cần thêm khối; 5 toà chính (T, W1, W2, E1, E2) là đủ cho bố cục.
 5. Thứ tự: brief này chờ màn 12 qua cổng; bài học đưa vào phiếu 1-GD-SPEC cho Khai duyệt trước khi dựng.
