@@ -19,3 +19,13 @@ python3 src/gemart/qa/snapdiff.py /tmp/cbqa/shots/base /tmp/cbqa/shots/after /tm
 ```
 Known noise in the diff: the win-flow frames (`wf*`), tutorial rays (`tut*`), the taxi on Home, the BLAST pulse.
 Scope: UI only (HUD, buttons, panels, icons, text, cards). Never level data, camera, ground or gameplay.
+
+## Preview link rules (Khai 08/12, after the p1.html mistake)
+The preview artifact (Kq7Q7tQ14wPnFj2qEYE91L) shows **approved main + ws-art only**: `bash src/gemart/qa/setup.sh rel2` then
+`node src/gemart/ws-preview.js /tmp/cbqa/rel2.html <scratchpad>/city-blast-art-ws.html`, publish that one file.
+Before every publish:
+1. The artifact holds exactly ONE file (`Artifact list scope:files` → only index.html). Old pages left in an artifact keep being served.
+2. Never merge other workspaces (ws-feel, ws-level) into the preview: they are not approved.
+3. Open the preview once with the switches at default: the Home scene and the HUD must match a build of origin/main (same Home art,
+   only the art-skin changes on top). Preview-only experiments (headline caps, compact buttons, fonts) default OFF.
+4. Things Khai has not approved (e.g. the Gemini Home layers, FX3E_HOME) never appear by default, only behind a labelled switch.
