@@ -17,3 +17,16 @@ Nhận xét chung:
 - Wow: đợt đầu cả dãy nhà đổ ào, mái xanh đập xuống. Công trình: đẹp, giống nhà cổ trên cọc ở bến cảng.
 
 Sửa (08/12): TNT 10 → 12; câu thua → "Drop the tall pavilion onto the row." Chạy lại 3 tester trên bản sửa.
+
+## Vòng 2 (08/12, 12 TNT, câu thua mới, play.js có % và ảnh giữa lúc đổ)
+
+| Người | Lượt 1 | Lượt 2 | Chấm |
+|---|---|---|---|
+| t4 | **thắng** 94 %, 12/12, 3 đợt (đợt 2 dừng 84 %) | — | vừa |
+| t5 | **thắng** 99 %, 11/12, 2 đợt | — | dễ |
+| t6 | thua **83 %**, 12/12 | thắng 92 %, 11/12 | vừa |
+
+Thắng lần đầu **2/3**, lần thua là thua sát (83 %). TNT dùng 92–100 % (dải 70–80 %) → vẫn hơi chặt.
+Sửa: 12 → **13 TNT** (vẫn trong dải gỗ 10–13).
+Ghi thêm cho scope Game Feel: camera sát đống đổ nát sau đợt 2 (phải vuốt mới thấy cột sót); bom cuối tự nổ khiến bất ngờ; thanh % không hiện lúc đặt bom.
+Bot casual 5 lượt ở 13 TNT: thắng 5/5, dùng 62–69 %.
