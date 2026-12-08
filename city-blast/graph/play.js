@@ -27,11 +27,10 @@ const seed = (lv) => `(()=>{try{if(!sessionStorage.getItem('tSeed')){sessionStor
 let ctx = null, p = null, n = 0;
 const rect = (sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; }, sel);
 const tapSel = async (sel) => { const b = await rect(sel); if (!b) return false; await p.touchscreen.tap(b.x + b.w / 2, b.y + b.h / 2); await p.waitForTimeout(500); return true; };
-const state = () => p.evaluate(() => { const B = window.__blast, s = B.state ? B.state() : {}; let pct = null, left = null;
-  try { const v = B.test.verdict ? B.test.verdict() : null; if (v && v.pct != null) pct = Math.round(v.pct * 100); } catch (e) {}
-  try { left = B.test.level().charges ? null : null; } catch (e) {}
-  const hud = (document.querySelector('#tntCount, .tnt-count, #hudTnt') || {}).textContent;
-  return { screen: s.screen, phase: s.phase, wave: s.wave, placed: s.placed, level: s.level, name: s.name, tntLeft: s.tnt != null ? s.tnt : (hud || null), pct: s.pct != null ? Math.round(s.pct) : pct, result: s.result || s.win || null }; });
+const state = () => p.evaluate(() => { const s = window.__blast.state ? window.__blast.state() : {};
+  const tnt = s.stock && s.stock.tnt != null ? s.stock.tnt : (s.left != null ? s.left : null);
+  return { screen: s.screen, phase: s.phase, wave: s.wave, placed: s.placed, level: s.level, name: s.name, tntLeft: tnt,
+    pct: s.pct != null ? Math.round((s.pct <= 1 ? s.pct * 100 : s.pct)) : null, need: s.target != null ? Math.round(s.target * 100) : 85, result: s.result || null }; });
 async function start(slot) {
   if (ctx) { await ctx.close(); ctx = null; }
   const prof = '/tmp/claude-play-' + PORT; fs.rmSync(prof, { recursive: true, force: true });
@@ -54,8 +53,14 @@ async function start(slot) {
 async function shot() { n++; const f = path.join(OUT, 'shot-' + String(n).padStart(3, '0') + '.png'); await p.screenshot({ path: f }); return Object.assign({ shot: f }, await state()); }
 async function blast() {
   if (!(await tapSel('#blast'))) return Object.assign({ note: 'không thấy nút BLAST' }, await state());
-  await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen === 'result' || (s.phase === 'plan' && s.wave > 1) || s.phase === 'done'; }, null, { timeout: 150000, polling: 400 }).catch(() => {});
-  await p.waitForTimeout(2500); return shot();
+  // giữa lúc đổ: chụp 1 ảnh sau ~2 s (cảnh toà đổ), rồi theo dõi tới khi xong đợt / ra kết quả; ghi % cao nhất và kết quả NGAY khi có
+  const t0 = Date.now(); let mid = null, best = 0, last = null;
+  await p.waitForTimeout(2000); n++; mid = path.join(OUT, 'shot-' + String(n).padStart(3, '0') + '-dang-do.png'); await p.screenshot({ path: mid });
+  while (Date.now() - t0 < 150000) { last = await state(); if (last.pct != null) best = Math.max(best, last.pct);
+    if (last.screen === 'result' || last.result || (last.phase === 'plan' && last.wave > 1) || last.phase === 'done' || last.screen === 'title' || last.screen === 'home') break;
+    await p.waitForTimeout(300); }
+  await p.waitForTimeout(600); const after = await shot();
+  return Object.assign(after, { midShot: mid, pctMax: best, ended: last && (last.result || (last.screen === 'result' ? 'màn kết quả' : (last.screen !== 'game' ? 'game tự rời màn (thường là đã thắng)' : 'đợt tiếp theo'))) });
 }
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), q = u.searchParams; let out;
