@@ -8,6 +8,8 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1230', 'FIX-1230 câu gợi ý thua không lặp quá 2 lần'],
+  ['fx1229', 'FIX-1229 chơi lại về góc camera mở màn'],
   ['fx1228', 'FIX-1228 Home/Map phủ kín bề ngang trên SE (không viền mờ)'],
   ['fx1227', 'FIX-1227 không tự kết thúc màn (kẹt) khi đang vuốt / còn chỗ đặt'],
   ['fx1225', 'FIX-1225 chạm lúc màn dựng lại sau TRY AGAIN được giữ và đặt TNT'],

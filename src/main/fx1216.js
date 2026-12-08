@@ -182,6 +182,29 @@
           if(why){ FX.lockVeto.push({ why:why, lv:levelIdx + 1, wave:wave, left:stockLeft(), pct:+(score()*100).toFixed(1), hit:w && w.hit, t:Math.round(now) }); if(FX.lockVeto.length > 20) FX.lockVeto.shift(); return; }
           FX.lockPass++; }
         if(f) lk27 = f.lock; return fi27.apply(this, arguments); }; }
+    // FIX-1229 (Lead 08/12 tester round U-4: "Retry keeps the camera angle I swiped to, so the taps I planned miss"). Measured (i15, L6):
+    //   opening yaw 45.6 deg, one swipe -> 128.6, fail, Try Again -> the level opens at 135.6 (frame openCH takes the face NEAREST the
+    //   current baseYaw, which the swipe moved). Now a retry of the same level puts baseYaw / defYaw back to what that level started
+    //   with on its first play before it is rebuilt, so the opening framing is the same every time. ?fx1229=0 = before.
+    if(Q16.get("fx1229") !== "0"){ FX.yawReset = 0; var lv29 = -1, by29 = null, dy29 = null;
+      var sl29 = startLevel; startLevel = function(i){ var re = (i === lv29) && !manual && by29 != null;
+        if(re){ try{ baseYaw = by29; defYaw = dy29; yaw = by29; FX.yawReset++; }catch(e){} }
+        var o = sl29.apply(this, arguments);
+        if(!re){ lv29 = i; try{ by29 = baseYaw; dy29 = defYaw; }catch(e){ by29 = null; } }
+        return o; }; }
+    // FIX-1230 (Lead 08/12 tester round U-2, L10: "the lose line repeats the same sentence 3 times"). failTip returns the level's own
+    //   line (L.ftip) on every pct / height / core fail, so a player stuck on one level read the same words every attempt. Now the same
+    //   line is not shown a 3rd time in a row on a level: from then on every other fail gets the base game's own state-based hint
+    //   (failTip without L.ftip: "Aim LOW: the ground floor.", "Spread them out.", "Hit the columns that still stand." ...) and the
+    //   level line comes back on the next. No new words. ?fx1230=0 = before.
+    if(Q16.get("fx1230") !== "0"){ FX.tipAlt = 0; var tl30 = { lv:-1, t:null, n:0 };
+      var ft30 = failTip; failTip = function(r){ if(!r || r !== lastResult) return ft30.apply(this, arguments);   // only the real fail card counts (not check / copy probes)
+        if(tl30.r === r) return tl30.last; var t = ft30.apply(this, arguments);
+        try{ if(levelIdx !== tl30.lv){ tl30 = { lv:levelIdx, t:null, n:0 }; }
+          if(t && t === tl30.t && tl30.n >= 2 && L && L.ftip){ var f0 = L.ftip, t2 = null; L.ftip = null; try{ t2 = ft30.apply(this, arguments); } finally { L.ftip = f0; }
+            if(t2 && t2 !== t){ FX.tipAlt++; tl30.n = 0; tl30.t = t2; tl30.r = r; tl30.last = t2; return t2; } }
+          if(t === tl30.t) tl30.n++; else { tl30.t = t; tl30.n = 1; } tl30.r = r; tl30.last = t; }catch(e){}
+        return t; }; }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js
