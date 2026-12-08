@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # Vì sao lần thứ 2 vẫn không đạt (08/12)
 
 Khai 08/12: "kiến trúc không mới lạ, không mang tính architecture cao, không cao đủ, sắp xếp không có gì mới lạ, trùng sắp xếp level 12 13" và "đây là lần thứ 2 rồi mà không đạt… luôn luôn miss kiểm tra kiến trúc cấu trúc và độ cao, mặc dù đã nói trong file working".

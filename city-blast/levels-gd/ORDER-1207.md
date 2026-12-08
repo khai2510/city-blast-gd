@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # ORDER-1207: 56 màn theo Lịch mở khoá v2 (Khai 07/12)
 
 Khai 07/12: "sắp xếp lại cho đúng với kế hoạch launch các obstacle, boosters" + "tester chạy qua các level, có level nào độ khó không hợp lý? Chỉnh lại".

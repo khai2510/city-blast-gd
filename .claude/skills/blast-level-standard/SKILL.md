@@ -5,7 +5,7 @@ description: Quy trình chuẩn và benchmark thiết kế màn City Blast (Leve
 
 # City Blast · Chuẩn thiết kế màn
 
-File này là nguồn chuẩn duy nhất cho việc làm màn. Gặp mâu thuẫn với tài liệu cũ (HERO-PROCESS.md, STANDARD-1204.md, LEVEL-PROCESS.md, GDD Level) thì theo file này và báo Lead.
+**Từ 08/12 (D-blast-RULES1): mọi CON SỐ và LUẬT nằm ở `city-blast/levels-gd/RULES.md` — đọc file đó trước, nó thắng mọi số trong skill này.** Skill này chỉ còn là QUY TRÌNH (các bước, lệnh, bẫy kỹ thuật). Cách làm bắt buộc: RULES §10 (một màn một lúc, phiếu Khai duyệt trước, người dựng ≠ người chấm, tối đa 2 vòng chỉnh, báo cáo = bảng cổng §9 có số). Tài liệu cũ (HERO-PROCESS.md, STANDARD-1204.md, LEVEL-PROCESS.md…) đã ghi ARCHIVED.
 
 ## 0. Tra nhanh
 

@@ -1,3 +1,5 @@
+> **REDO (D-blast-BLDG-TNT20, RULES.md v1):** this chapter plan has < 20 TNT and non-building props (water towers, cisterns, hoppers); redo from stage A before any build.
+
 # Chặng 51–60 "Rơi trước" (10 màn mới, 07/12)
 
 Khai 07/12: "10 màn thêm vào… theo kế hoạch đã đưa ra từ đầu… vị trí, launching cái gì, mục tiêu gì thì mày tự thêm vào".
