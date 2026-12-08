@@ -16,20 +16,30 @@
     function stamp(r) {
       var old = document.getElementById('ux8Stamp'); if (old) old.remove();
       var d = document.createElement('div'); d.id = 'ux8Stamp'; d.setAttribute('aria-hidden', 'true');
-      var lv = r && r.level ? r.level : '', c = r ? (r.coins || 0) + (r.bonus || 0) + (r.debrisCoins || 0) : 0;
+      var lv = r && r.level ? r.level : '', c = r ? (r.t2Reward != null ? +r.t2Reward : (+r.coins || 0)) + (+r.debrisCoins || 0) : 0;   // coins the wallet really gets (not the score bonus)
       var conf = '';
       if (!rm()) { var cols = ['#FFCB2E', '#FD702A', '#4DBA2F', '#2F7CF6', '#FFFFFF', '#E5352B']; for (var i = 0; i < 36; i++) conf += '<i style="left:' + Math.round(Math.random() * 100) + '%;background:' + cols[i % 6] + ';animation-delay:' + (Math.random() * 0.5).toFixed(2) + 's;animation-duration:' + (1.2 + Math.random() * 0.8).toFixed(2) + 's"></i>'; }
-      d.innerHTML = '<div class="ux8c">' + conf + '</div><div class="ux8s">CLEARED!' + (lv ? '<small>LEVEL ' + (+lv) + '</small>' : '') + (c > 0 ? '<b><span class="ux8coin"></span>+<em class="ux8n">' + (rm() ? (+c) : 0) + '</em></b>' : '') + '</div>';
-      document.body.appendChild(d);
+      d.innerHTML = '<div class="ux8c">' + conf + '</div><div class="ux8s">CLEARED!' + (lv ? '<small>LEVEL ' + (+lv) + '</small>' : '') + '<b class="ux8cr"' + (c > 0 ? '' : ' hidden') + '><span class="ux8coin"></span>+<em class="ux8n">0</em></b>' + '</div>';
+      document.documentElement.appendChild(d);   // on <html>: the screen change to Home must not take it away
       if (rm()) d.classList.add('ux8rm');
-      else if (c > 0) { var n = d.querySelector('.ux8n'), t0 = performance.now() + 250, dur = 700; (function tick(now) { var k = Math.max(0, Math.min(1, (now - t0) / dur)); n.textContent = Math.round(c * (1 - Math.pow(1 - k, 3))); if (k < 1 && d.isConnected) requestAnimationFrame(tick); })(performance.now()); }
-      clearTimeout(stampT); stampT = setTimeout(function () { d.classList.add('ux8out'); setTimeout(function () { d.remove(); }, 260); }, 1800);
+      // the reward is final a moment after the result appears (t2Reward / coins): follow it for 1.5 s, count up to it
+      var n = d.querySelector('.ux8n'), row = d.querySelector('.ux8cr'), tgt = c, shown = 0, t0 = performance.now() + 200;
+      var val = function (x) { return x ? (x.t2Reward != null ? +x.t2Reward : (+x.coins || 0)) + (+x.debrisCoins || 0) : 0; };
+      (function tick(now) { var b = B(), x = b && b.state && b.state().result; if (x && x.ok) tgt = Math.max(tgt, val(x));
+        if (tgt > 0) { row.hidden = false; var k = rm() ? 1 : Math.max(0, Math.min(1, (now - t0) / 700)); shown = Math.round(tgt * (1 - Math.pow(1 - k, 3))); n.textContent = shown; }
+        if (d.isConnected && now - t0 < 1600) requestAnimationFrame(tick); else if (tgt > 0) n.textContent = tgt; })(performance.now());
+      // the game's screen change (tutorial levels go Home at once) clears foreign overlays: put the stamp back until its 1.8 s are up
+      var alive = true, mo = window.MutationObserver ? new MutationObserver(function () { if (alive && !d.isConnected) document.documentElement.appendChild(d); }) : null;
+      if (mo) { mo.observe(document.documentElement, { childList: true }); mo.observe(document.body, { childList: true }); }
+      clearTimeout(stampT); stampT = setTimeout(function () { d.classList.add('ux8out'); setTimeout(function () { alive = false; if (mo) mo.disconnect(); d.remove(); }, 260); }, 1800);
     }
     function peekPill() {
       var res = document.getElementById('result'); if (!res) return;
       var p = document.getElementById('ux8Peek');
       var show = !res.classList.contains('hidden') && B() && B().state && B().state().result && B().state().result.ok === false;
-      if (!show) { if (p) p.remove(); document.documentElement.classList.remove('ux8peek'); return; }
+      if (!show) { if (p) p.remove(); var sb = document.getElementById('ux8Lv'); if (sb) sb.remove(); document.documentElement.classList.remove('ux8peek'); return; }
+      var tt = document.getElementById('rTitle'), lvn = B().state().result.level;
+      if (tt && lvn && !document.getElementById('ux8Lv')) { var sub = document.createElement('div'); sub.id = 'ux8Lv'; sub.textContent = 'LEVEL ' + (+lvn); tt.insertAdjacentElement('afterend', sub); }
       if (p) return;
       p = document.createElement('button'); p.id = 'ux8Peek'; p.type = 'button';
       p.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Hold to see</span>';

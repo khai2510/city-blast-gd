@@ -251,3 +251,8 @@ html.ux8peek body #result.dim{background:transparent!important}
 /* win stamp: a gold glow behind the letters (the stamp reads as a prize, not just text) */
 #ux8Stamp .ux8s::before{content:"";position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-300px 0 0 -260px;z-index:-1;background:radial-gradient(circle,rgba(255,214,90,.55),rgba(255,180,40,.18) 38%,rgba(255,180,40,0) 62%);pointer-events:none}
 #ux8Stamp .ux8s{isolation:isolate}
+/* expert review 08/12: (3) "Hold to see" must clear the new popup scrim too (the scrim rule had won on specificity);
+   (1) the win stamp a bit darker so it reads over a bright lawn; (5) the lose card names its level under the ribbon */
+html.fx3e.gem.ux8peek body #result.dim,html.ux8peek body #result.dim{background:transparent!important}
+#ux8Stamp{background:rgba(6,12,40,.68)}
+#ux8Lv{margin:-6px 0 6px;text-align:center;font:400 18px/1 var(--ul-fr,"ULClean"),sans-serif;letter-spacing:.06em;color:#3A2E54}
