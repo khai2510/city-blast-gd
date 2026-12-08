@@ -149,6 +149,24 @@ Một màn đạt dải của bậc vẫn có thể sai **vị trí trên đư�
 - Cổng 6 chỉ đạt khi D nằm trong dải của bậc **và** đúng chiều lên của đoạn (luật 1–2 ở trên).
 - Mỗi lần có số mới: cập nhật bảng và đường cong ở trang performance, cập nhật danh sách màn chưa đạt trong `levels-gd/CURVE-1208.md`.
 
+### 4.1c Bài học: phải khác nhau giữa các màn (Khai 08/12)
+
+Mỗi màn (trừ màn học 1–5 và màn nghỉ) dạy **một** bài trong danh mục dưới đây, để mỗi lần chơi có cảm giác khác. Chữ hiện khi thua (`ftip`) phải nói đúng bài đó. Danh mục đầy đủ + ví dụ: `levels-gd/LESSONS-6-10.md` §2.
+
+| # | Bài học | Cơ chế có sẵn |
+|---|---|---|
+| L1 | Ngắm hướng đổ (2 chân một bên) | `stiff-tip` |
+| L2 | Quét / đổ chùm (toà nặng đè cả dãy) | toà nặng ngã đè |
+| L3 | Phá trước, mở sau (dọn lớp trước, đợt sau mới tới toà sau) | nhiều đợt nổ |
+| L4 | Phá trên, gỡ dưới (phần trên nặng rơi đè vỡ phần dưới cứng) | `drop7`, đặt bom tầng trên |
+| L5 | Thứ tự nổ (toà nào ngã trước) | nổ theo thứ tự đặt |
+| L6 | Dồn bom vào chỗ cứng | sức phá cộng dồn |
+| L7 | Lái tránh toà xanh | toà xanh |
+
+- Hai màn liền nhau không cùng bài (trừ màn nghỉ). Một bài mới được dùng lại 2–3 màn (có biến tấu) rồi mới sang bài khác.
+- Thẻ màn ghi mã bài (L1–L7) ở mục "Bài học"; `lv.js check` so với màn trước/sau.
+- Không thêm cơ chế ngoài danh mục khi Khai chưa duyệt (D-blast-NONEW).
+
 ### 4.2 Nhịp chặng
 
 - Không hai màn Khó liền nhau. Sau mỗi màn Khó hoặc Boss là một màn nghỉ.
