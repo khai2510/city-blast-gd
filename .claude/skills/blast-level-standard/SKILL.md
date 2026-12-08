@@ -113,6 +113,42 @@ Xong màn này mới sang màn sau.
 - TNT (Khai 07/12: "thả bom đủ cho đã cái tay, cục nổ hoành tráng"): màn 1–11 theo chặng (gỗ 10–13); **từ màn 12 trở đi trên 20 quả**. Muốn 20+ quả mà vẫn giữ dải thắng và dải TNT dùng thì làm màn to hơn (thêm toà, toà cao hơn), không chỉ cộng bom.
 - Làm màn dễ hơn bằng cách làm lời giải dễ tìm hơn. Màn Khó trở lên không cho dư bom.
 
+### 4.1b Đường cong độ khó (Khai 08/12: phải cân nhắc khi làm mọi màn)
+
+Một màn đạt dải của bậc vẫn có thể sai **vị trí trên đường cong**. Trước khi viết thẻ (A1/B1) và khi báo cáo (B6), đặt màn lên đường cong của cả game.
+
+**Khung chung của hybrid-casual puzzle** (Royal Match, SayGames…): răng cưa theo chu kỳ khoảng 10 màn. Khó dần lên → màn Khó / Siêu khó có nhãn → một màn nghỉ để thở. Nguồn và số tham khảo: `levels-gd/CURVE-1208.md`.
+
+**Chỉ số (metric):**
+
+| Chỉ số | Cách tính | Nguồn số |
+|---|---|---|
+| **D: độ khó** (chỉ số chính) | D = 100 − % thắng ngay lần đầu | bot thường 10 lượt (`bots.js … 10 casual`) + tester AI ≥ 3 người; có cả hai thì lấy tester AI |
+| Số lần chơi TB | ≈ 100 / % thắng lần đầu (50% thắng ≈ 2 lần) | suy từ D |
+| % TNT dùng khi thắng | TB các lượt thắng | bot thường |
+| Tỉ lệ thua sát | % lượt thua đạt 70–84% | bot thường + tester |
+| Sập lớn | lượt thắng có một đợt phá ≥ 50% | `lv.js check` |
+
+**Mục tiêu theo bậc** (RULES §2, không đổi số):
+
+| Bậc | Thắng lần đầu | D | Số lần chơi TB | TNT dùng |
+|---|---|---|---|---|
+| Dạy / Thường / Nghỉ | 80–90% | 10–20 | 1,1–1,25 | 70–80% |
+| Khó | 30–50% | 50–70 | 2–3,3 | ≈ 90% |
+| Siêu khó / Boss | 25–35% | 65–75 | 3–4 | ≈ 90% |
+
+**"Khó dần lên" được định nghĩa thế này** (nằm trong dải RULES §2, không đổi dải):
+1. **Trong một đoạn giữa hai màn Khó/Boss**, các màn Thường đi lên trong dải 10–20. Màn ngay sau Khó/Boss (màn nghỉ) ở đáy dải: D ≈ 10, thắng ~90%, TNT dùng ~70%. Màn ngay trước Khó/Boss ở đỉnh dải: D ≈ 20, thắng ~80%, TNT dùng ~80%.
+2. **D của màn Thường không được tụt quá 5 điểm** so với màn Thường liền trước trong cùng đoạn. Bot 10 lượt có sai số khoảng ±10, nên khi lệch thì đo lại hoặc chạy tester AI trước khi kết luận.
+3. **Đỉnh là thua sát, không phải vách.** Màn Khó/Boss có 50–60% số lần thua ở 70–84%, không lần nào dưới 50%. D = 100 (không ai qua) là lỗi, không phải "rất khó".
+4. **Qua các chặng, dải thắng giữ nguyên.** Cái tăng là độ phức tạp của lời giải (vật liệu cứng hơn, thứ tự nổ, toà xanh), số TNT (> 20 từ màn 12) và độ đồ sộ, không phải tỉ lệ thua.
+5. **Thứ tự và bậc của màn** theo ORDER hiện hành. Không tự dời màn (Khai quyết). Nếu nhịp sai (hai màn Khó liền nhau, đoạn Thường quá dài), ghi vào báo cáo cho Khai.
+
+**Kiểm đường cong:**
+- Mỗi màn dựng hoặc sửa xong: đo D, đặt vào biểu đồ đường cong ở trang performance (link cố định trong mục 6). Ghi trong báo cáo D của màn đó, D mục tiêu theo vị trí, và độ lệch.
+- Cổng 6 chỉ đạt khi D nằm trong dải của bậc **và** đúng chiều lên của đoạn (luật 1–2 ở trên).
+- Mỗi lần có số mới: cập nhật bảng và đường cong ở trang performance, cập nhật danh sách màn chưa đạt trong `levels-gd/CURVE-1208.md`.
+
 ### 4.2 Nhịp chặng
 
 - Không hai màn Khó liền nhau. Sau mỗi màn Khó hoặc Boss là một màn nghỉ.
@@ -130,7 +166,7 @@ Xong màn này mới sang màn sau.
 | 3 | 3 quả đặt tốt nhất, một lần nổ | dưới 50% | gate.js |
 | 4 | Một nửa số bom, một lần nổ | dưới 85% | gate.js |
 | 5 | Bài riêng của thẻ (sai cách) | không đạt 80% | bot hoặc kịch bản riêng |
-| 6 | Bot thường, lần đầu (5 người, tối đa 10); xác nhận lại bằng tester AI ở B5b | đúng dải thắng lần đầu của bậc | dist.js casual, tester AI |
+| 6 | Bot thường, lần đầu (10 lượt); xác nhận lại bằng tester AI ở B5b | đúng dải thắng lần đầu của bậc **và** đúng chiều lên của đường cong (mục 4.1b) | bots.js casual, tester AI, trang performance |
 | 7 | TNT dùng khi thắng | đúng dải của bậc; lời giải ngắn nhất 70–80% số TNT (Dễ/Thường) | dist.js expert + lời giải tay |
 | 8 | Bãi vàng | mọi toà và mọi vật nằm trong bãi (D-blast-PAD) | check-pad |
 | 9 | Vật lý | mỗi toà ≤ 270 khối, cả màn ≤ 450; hash physprof của các màn không đổi giữ nguyên | physprof.js |
@@ -185,6 +221,7 @@ Xong màn này mới sang màn sau.
 
 - Làm trên nhánh `ws-level`; không push lên main, không force-push. Lên main: báo Lead kèm commit và kết quả cổng; Lead gộp khi Khai gõ "duyệt".
 - Một link bản thử cố định (publish lại cùng file), nút chọn màn hiện sẵn.
+- Một trang performance cố định (bảng số từng màn + đường cong độ khó): https://claude.ai/artifact/AisBAq7pvehDKVrjob3zbz. Chỉ đo lại màn đã đổi sau lần đo trước (Khai 08/12).
 - Không tự đổi thứ tự màn hay quyết định đã chốt.
 - Cần Khai: tiền, publish/submit, tài khoản/API key, xoá vĩnh viễn, đổi quyết định đã chốt.
 - Ngoài scope (camera, cảm giác chạm, art/UI, kinh tế, release): chuyển scope tương ứng hoặc Lead.
