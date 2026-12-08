@@ -51,6 +51,9 @@ Chỗ đang mâu thuẫn, chờ Khai chốt:
 
 ## 2. Quy trình chuẩn
 
+- **Mọi yêu cầu làm đổi nội dung màn** (thêm bom, thêm toà, đổi bố cục, đổi vật liệu) **là làm lại màn đó từ B1**, từng màn một. Không sửa hàng loạt bằng script đặt toà.
+- Cổng chiều cao, bố cục, kiến trúc được đo bằng `lv.js check`, không tự đánh giá bằng mắt rồi bỏ qua.
+
 ### Giai đoạn A · Trên giấy, cho cả chặng
 
 | Bước | Làm gì | Đầu ra | Xong khi |
@@ -71,10 +74,10 @@ Chỗ đang mâu thuẫn, chờ Khai chốt:
 | B2c | Brainstorm trên Figma: đưa mặt bằng, tiêu chí cấu trúc, bảng vật liệu vào Figma; dựng 3 phương án mặt đứng mỗi toà; chấm từng phương án theo tiêu chí (cấu trúc bài học, vật liệu, đồ sộ theo chiều cao, hợp cảm giác của thẻ) và tự chọn phương án điểm cao nhất, không chờ Khai chọn | khung 3 phương án + bảng chấm + lý do chọn | đã chọn một phương án, có lý do |
 | B2d | Khung Figma chốt `<slot> · <tên> · design` | mặt đứng đúng tỷ lệ, mặt bằng có tọa độ và mũi tên hướng đổ, bảng vai trò từng toà, bảng "vì sao không thắng một lượt"; ảnh lưu `LV/<slug>/<slug>-fig.png` | `lv.js gate0 <slot>` đạt |
 | B3 | Dựng vào game theo đúng kiến trúc trong khung Figma đã chốt. Chưa có khung chốt thì không dựng | bộ dựng trong `src/main/wslv-hero.js`, dữ liệu trong `src/main/wslv.js` (TUNE) | ảnh game khớp khung Figma |
-| B4 | Kiểm cổng 1–11 (mục 4.3) trong một lượt bằng máy đo và bot (gate.js, dist.js, physprof) | bảng số đo + ảnh | mọi cổng đạt; trượt một cổng là dựng lại (về B3) |
+| B4 | Chạy `lv.js check <build> <slot>` trước tiên (cổng kiến trúc: chiều cao, trùng bố cục, bãi, spec+Figma); exit 1 thì dựng lại, không đo tiếp. Rồi kiểm cổng 1–11 (mục 4.3) trong một lượt bằng máy đo và bot (gate.js, dist.js, physprof) | bảng số đo + ảnh | mọi cổng đạt; trượt một cổng là dựng lại (về B3) |
 | B5 | Chỉnh bằng một đòn bẩy mỗi lần (vị trí, chiều cao, TNT, góc mở), đo lại bài vừa trượt | bảng độ lệch so với chuẩn | hết độ lệch |
 | B5b | Tester AI (agent đóng vai người chơi mới) chơi bản thử: khoảng 5 người, tối đa 10; không chạy lại khi đã có số | thắng lần đầu, TNT dùng, tỉ lệ thua sát nút | đúng dải của bậc; trượt thì về B5 |
-| B6 | Gửi Khai (mục 5) | gói báo cáo, số tester AI đặt cạnh số bot | — |
+| B6 | Gửi Khai (mục 5), kèm ảnh `LV/<slug>/check-compare.png` (màn trước · màn này · màn sau · màn 32) | gói báo cáo, số tester AI đặt cạnh số bot | — |
 | B7 | Khai chơi bản thử và gõ "duyệt" → báo Lead gộp main | — | Khai duyệt |
 
 Xong màn này mới sang màn sau.
@@ -131,20 +134,20 @@ Xong màn này mới sang màn sau.
 | 7 | TNT dùng khi thắng | đúng dải của bậc; lời giải ngắn nhất 70–80% số TNT (Dễ/Thường) | dist.js expert + lời giải tay |
 | 8 | Bãi vàng | mọi toà và mọi vật nằm trong bãi (D-blast-PAD) | check-pad |
 | 9 | Vật lý | mỗi toà ≤ 270 khối, cả màn ≤ 450; hash physprof của các màn không đổi giữ nguyên | physprof.js |
-| 9b | Chiều cao | đúng bảng chiều cao ở mục 4.4 theo chặng | đỉnh thành phần (`y1` từ shot2.js) |
-| 10 | Hình ảnh | đặt cạnh ảnh màn 32 không thua: kiến trúc thật, chi tiết gắn trên khối | ảnh góc mở + ảnh giữa lúc đổ |
+| 9b | Chiều cao | toà chính ≥ mức tối thiểu ở mục 4.4 (giữa dải trở lên), mọi toà phụ ≥ mức phụ | `lv.js check` |
+| 10 | Hình ảnh | đặt cạnh ảnh màn 32 không thua: kiến trúc thật, chi tiết gắn trên khối; bố cục không trùng kiểu màn trước / sau | `lv.js check` (ảnh check-compare + so bố cục) |
 | 11 | Cảm giác | cảm giác, ấn tượng, bài học của thẻ nhìn thấy được trong ảnh/clip | ảnh + mô tả ngắn |
 
 ### 4.4 Toà và bố cục
 
 - Đồ sộ bằng chiều cao, không bằng chiều ngang (nới ngang thì camera lùi xa, toà nhỏ đi).
-- Chiều cao (đo đến đỉnh nhìn thấy, gồm mái):
+- Chiều cao (đo bằng `lv.js check`: đỉnh khối kết cấu cao nhất của toà, chưa tính mái chóp / trang trí). Toà chính lấy từ **giữa dải trở lên**, không lấy mép dưới:
 
-| Chặng | Toà cao nhất màn | Mọi toà khác |
+| Chặng | Toà cao nhất màn (tối thiểu · dải) | Mọi toà khác (tối thiểu) |
 |---|---|---|
-| Gỗ (màn 1–10) | 25–40 m | ≥ 10 m |
-| Gạch (màn 11–20) | 30–50 m | ≥ 10 m |
-| Bê tông trở lên | 40–90 m (mốc trên: tháp màn 32, 82 m) | ≥ 10 m |
+| Gỗ (màn 1–10) | ≥ 30 m · 25–40 m | ≥ 12 m |
+| Gạch (màn 11–20) | ≥ 45 m · 30–60 m | ≥ 15 m |
+| Bê tông trở lên | ≥ 60 m · 40–90 m (mốc trên: tháp màn 32, 82 m) | ≥ 15 m |
 | Màn "phá đã tay" (9–12 toà cao) | mỗi toà 15–25 m | — |
 
 - Số khối: mỗi toà ≤ 270, cả màn ≤ 450 (cổng 9). Toà cao nhất màn nên có từ 120 khối trở lên (tối đa 270) để đổ ra nhiều mảnh.
