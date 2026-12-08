@@ -256,3 +256,26 @@ html.ux8peek body #result.dim{background:transparent!important}
 html.fx3e.gem.ux8peek body #result.dim,html.ux8peek body #result.dim{background:transparent!important}
 #ux8Stamp{background:rgba(6,12,40,.68)}
 #ux8Lv{margin:-6px 0 6px;text-align:center;font:400 18px/1 var(--ul-fr,"ULClean"),sans-serif;letter-spacing:.06em;color:#3A2E54}
+/* r4 08/12 (Khai: "lệch đối thủ nhiều... animation"): card frame by difficulty (gemart/fix_r4.py: P1 panel, blue rim -> Hard purple / Boss orange)
+   on the booster picker, pause and lose cards; normal levels keep the navy frame */
+html.fx3e.gem body.hardlv #bPick .bcard,html.fx3e.gem body.hardlv #pauseM .bcard,html.fx3e.gem body.hardlv #result .card{border-image-source:url(__P1:panel-hard__)!important}
+html.fx3e.gem body #bPick.boss .bcard,html.fx3e.gem body.hardlv.uicBoss #pauseM .bcard,html.fx3e.gem body.hardlv.uicBoss #result .card{border-image-source:url(__P1:panel-boss__)!important}
+/* r4 motion pack (UI only; off under Reduce motion): title ribbon drops in, booster tiles + badges pop one by one,
+   pause scrim fades, the main button of each card breathes, every big button squashes when pressed.
+   Uses the separate scale/translate properties so it never fights the game's own transform/:active rules. */
+@keyframes ux9Rib{0%{translate:0 -26px;scale:.7;opacity:0}60%{translate:0 3px;scale:1.06;opacity:1}100%{translate:0 0;scale:1}}
+@keyframes ux9Pop{0%{scale:.3;opacity:0}65%{scale:1.14;opacity:1}100%{scale:1}}
+@keyframes ux9Badge{0%,40%{scale:0}75%{scale:1.3}100%{scale:1}}
+@keyframes ux9Breath{0%,100%{scale:1}50%{scale:1.045}}
+@keyframes ux9Fade{from{opacity:0}to{opacity:1}}
+html.fx3e body #bpLv,html.fx3e body #pauseM .bhead,html.fx3e body #bBuy .bhead,html.fx3e body #result .card .chead{animation:ux9Rib .42s .08s cubic-bezier(.3,1.4,.5,1) both}
+html.fx3e body #bPick .bpt.pre{animation:ux9Pop .34s cubic-bezier(.3,1.5,.5,1) both}
+html.fx3e body #bPick .bpt.pre:nth-child(1){animation-delay:.14s}html.fx3e body #bPick .bpt.pre:nth-child(2){animation-delay:.21s}html.fx3e body #bPick .bpt.pre:nth-child(3){animation-delay:.28s}html.fx3e body #bPick .bpt.pre:nth-child(n+4){animation-delay:.35s}
+html.fx3e body #bPick .bpt.pre .bn{animation:ux9Badge .5s .3s cubic-bezier(.3,1.6,.5,1) both}
+html.fx3e body #pauseM:not(.hidden){animation:ux9Fade .18s ease-out both}
+html.fx3e body #bpPlay,html.fx3e body #pmResume{animation:ux9Breath 1.6s .6s ease-in-out infinite}
+html.fx3e body button.big:active,html.fx3e body #play:active,html.fx3e body #blast:active{scale:1.05 .9;transition:scale .08s}
+html.fx3e body button.big,html.fx3e body #play,html.fx3e body #blast{transition-property:transform,box-shadow,scale}
+html.rm body #bpLv,html.rm body #pauseM .bhead,html.rm body #bBuy .bhead,html.rm body #result .card .chead,html.rm body #bPick .bpt.pre,html.rm body #bPick .bpt.pre .bn,html.rm body #pauseM,html.rm body #bpPlay,html.rm body #pmResume{animation:none!important}
+html.rm body button.big:active,html.rm body #play:active,html.rm body #blast:active{scale:none}
+@media (prefers-reduced-motion:reduce){#bpLv,#pauseM .bhead,#bBuy .bhead,#result .card .chead,#bPick .bpt.pre,#bPick .bpt.pre .bn,#pauseM,#bpPlay,#pmResume{animation:none!important}button.big:active,#play:active,#blast:active{scale:none}}
