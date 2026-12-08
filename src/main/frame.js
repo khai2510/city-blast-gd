@@ -93,8 +93,9 @@
     if(+Qf.get("campitch") > 0.1 && +Qf.get("campitch") < 0.7) CF.pitch = +Qf.get("campitch");
     // CAM-NEAR (Khai 08/12: "gần hơn một tí để nhìn được các tòa nhà, góc vẽ, độ đẹp"): ?camnear=k (0.5-1) scales the level's ONE camera
     //   distance (all 4 faces, the 45-degree view, the post-blast reframe: same k), so the buildings fill more of the screen; the lot's
-    //   edges may then leave the frame (a swipe / pinch-out still shows them). Default 1 = as before; the ws-feel preview offers 0.85 / 0.72.
-    CF.near = (+Qf.get("camnear") >= 0.5 && +Qf.get("camnear") < 1) ? +Qf.get("camnear") : 1;
+    //   edges may then leave the frame (a swipe / pinch-out still shows them). 
+    //   Khai 08/12 picked 20 % closer for EVERY level: default k = 0.8; ?camnear=1 = the distance before.
+    CF.near = (+Qf.get("camnear") >= 0.5 && +Qf.get("camnear") <= 1) ? +Qf.get("camnear") : 0.8;
     var isCH = function(p){ if(!CAMHARD || !HARD) return false; if(p == null) p = levelIdx; var O = window.LV7O, Lv = typeof LEVELS !== "undefined" ? LEVELS[p] : null;
       if(!O || !O.on || !Lv || (O.isH && O.isH(p) && !(HCAM && CAMALL))) return false; if(CAMALL) return true;
       if(Lv.boss) return false; return !!((O.isE && O.isE(p)) || (O.isO && O.isO(p))); };
