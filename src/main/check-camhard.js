@@ -73,7 +73,7 @@ async function swipe(p, cdp, dx) {
 (async () => {
   browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   let slots;
-  if (SLOTSa === 'all') slots = Array.from({ length: 51 }, (_, i) => i + 1); else slots = SLOTSa.split(',').map(Number);
+  if (SLOTSa === 'all') slots = Array.from({ length: SIG ? SIG.slice(2).split(',').length : 51 }, (_, i) => i + 1);   // every level of the build (56 on 08/12), not a fixed 51 else slots = SLOTSa.split(',').map(Number);
   const res = [];
   for (const s of slots) {
     let p;
