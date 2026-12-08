@@ -18,7 +18,7 @@ camera, ground, physics or rules. The style is the chosen P1 "toy-box" art + Beb
 
 ## 2. Spacing (4 px grid)
 - Use multiples of 4: 4 / 8 / 12 / 16 / 24 / 32.
-- Inside a card: 16 px side padding, 12 px between rows, 16-24 px above the primary button, >= 12 px under it to the card edge.
+- Inside a card: 16 px side padding, 12 px between rows (a list of setting rows / toggles: 4-8 px, it is one list; SE Pause has no room for more), 16-24 px above the primary button, >= 12 px under it to the card edge.
 - Between two buttons side by side: >= 12 px. Between stacked buttons: >= 12 px. **Never** let one button's rim touch another.
 - A card never covers the HUD the player needs next (BLAST, booster chips, coin pill): shrink rows on SE instead (scale() is forbidden on
   9-slice art: it makes seams, see §6).
@@ -96,7 +96,7 @@ Unlocked card. Same visual size in every slot (art fills ~75 % of its disc).
 | L4 | ribbon title letters vs ribbon band centre (screenshot) | ±4 px |
 | L5 | text vs background contrast (screenshot, 10th/90th luminance) | >= 3:1 |
 | L6 | same role, same size in one state (close, primary) | <= 6 px apart |
-| L7 | buttons stacked in one card (horizontal overlap > 20 px) | >= 12 px apart |
+| L7 | action buttons stacked in one card (horizontal overlap > 20 px; not list rows / text links) | >= 12 px apart |
 Elements covered by a card / dim layer are skipped (what the player can't see now isn't judged now).
 L1 counts a transparent hit area (`::before` / `::after`, absolute, negative insets) as part of the target: use one when the art sits in a
 scaled plate (Home plate, City Map: x0.42 on SE) instead of enlarging the art. L5 judges an element's own text (a settings row is

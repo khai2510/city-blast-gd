@@ -41,7 +41,8 @@ function measure() {
   });
   // L7 stacked buttons in one card: >= 12 px apart (UI-STANDARDS §2), rims never touch (tester 08/12 r1: Pause RESUME under HOME)
   document.querySelectorAll('.bcard,.card,#inCard').forEach(c => { if (!vis(c)) return;
-    const bs = [...c.querySelectorAll('button')].filter(b => vis(b) && b.getBoundingClientRect().height >= 40).map(b => ({ b, r: b.getBoundingClientRect() }));
+    const isLink = (b) => { const k = getComputedStyle(b); return k.backgroundImage === 'none' && k.borderImageSource === 'none' && /rgba\(0, 0, 0, 0\)|transparent/.test(k.backgroundColor); };
+    const bs = [...c.querySelectorAll('button')].filter(b => vis(b) && b.getBoundingClientRect().height >= 40 && !b.matches('.tog,.pmRow') && !b.closest('.polRows') && !isLink(b)).map(b => ({ b, r: b.getBoundingClientRect() }));
     bs.forEach(A => bs.forEach(B => { if (A === B || B.r.top < A.r.bottom - 2) return; const ov = Math.min(A.r.right, B.r.right) - Math.max(A.r.left, B.r.left); const gap = B.r.top - A.r.bottom;
       if (ov > 20 && gap < 12 - 0.5 && !bs.some(C => C !== A && C !== B && C.r.top >= A.r.bottom - 2 && C.r.bottom <= B.r.top + 2)) R.push({ rule: 'L7', el: where(A.b) + ' / ' + name(B.b), msg: 'stacked buttons ' + gap.toFixed(0) + ' px apart < 12', box: [B.r.x, A.r.bottom, B.r.width, Math.max(1, gap)] }); })); });
   // text leaves
