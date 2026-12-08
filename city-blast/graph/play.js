@@ -31,6 +31,7 @@ const state = () => p.evaluate(() => { const s = window.__blast.state ? window._
   const tnt = s.stock && s.stock.tnt != null ? s.stock.tnt : (s.left != null ? s.left : null);
   return { screen: s.screen, phase: s.phase, wave: s.wave, placed: s.placed, level: s.level, name: s.name, tntLeft: tnt,
     pct: s.pct != null ? Math.round((s.pct <= 1 ? s.pct * 100 : s.pct)) : null, need: s.target != null ? Math.round(s.target * 100) : 85, result: s.result || null,
+    endWhy: (function(){ try { const f = window.__blast.fx1216; return f ? JSON.stringify({ ends: f.ends, lockVeto: f.lockVeto }).slice(0, 300) : undefined; } catch (e) { return undefined; } })(),   // Feel 08/12: why the level ended (soft-lock C1)
     card: s.screen === 'result' ? ['rTitle', 'rPct', 'rWhy', 'rTip'].map(i => (document.getElementById(i) || {}).textContent || '').filter(Boolean).join(' · ') : undefined }; });
 async function start(slot) {
   if (ctx) { await ctx.close(); ctx = null; }
