@@ -25,3 +25,12 @@ Bản: next aaf400e (lane B; tháp 48 m, 22 TNT). Camera chuẩn 393×852.
 3. Kênh là dải nền phẳng: không có kè, không có độ sâu; cầu chờ Khai.
 4. Khoảng 35 % màn hình dưới là cỏ (camera, fx1237).
 Đã dùng 2 vòng chỉnh nhìn = hết hạn mức (RULES §10.4).
+
+## Dấu TNT trên gạch đỏ (Lead 19:36, next b8a7592, camera B, dấu 25 px)
+Đo trên ảnh 393 px (2x), dấu TNT ở thân tháp và gạch ngay bên cạnh:
+| Phương án | Tương phản dấu vs nền |
+|---|---|
+| hiện tại | TNT (191,71,60) vs gạch (143,93,77): **1,08 : 1** (gần như cùng độ sáng) |
+| `?lookrim=1` (có sẵn, D-blast-TF6 đang tắt) | viền trắng quanh dấu vs gạch: **5,5 : 1** (`lv13-tnt-contrast-rim.png` trái tắt / phải bật) |
+| gạch sẫm hơn (lvart tint bk/bkw) | không đổi (1,09): gạch có vân, bỏ qua tint; phải đổi màu từng mảnh trang trí ở cả 7 toà → nhiều rủi ro, ít lợi |
+Đề xuất: bật lại viền của dấu (chỉ phần viền sprite của K4, không phải viền khối) cho mọi màn. Đây là quyết định của Khai (TF6).
