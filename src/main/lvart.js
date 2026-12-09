@@ -215,8 +215,52 @@
             else if(q.g === "box" && q.c === 0xf3e6cc && m.spawn.y + q.o.y > wt - 0.3){ q.c = CR; q.s.y *= 1.6; } }); }); }); };
     // L3 Market Hall (lane A rebuild, tower 30.2 m): two market stalls (counters, striped awnings, goods) stood between the tower's
     // ground posts, right on the lesson's members. They go (the stalls under the side houses stay); the posts read clean.
+    // (21:30, Lead: "legs still do not read at the opening camera") the posts stood brown on the grey paving in the tower's own shadow:
+    // the paving under the tower goes pale stone and the ground-storey posts one value darker, so the post / gap rhythm reads.
     RECIPES["Market Hall"] = function(by){ var A = by.A; if(!A) return;
-      H.drop(A, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); }); };
+      H.drop(A, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); });
+      if(by.A_base) H.paint(by.A_base, { 0xb9b2a6:0xE6DCC6, 0x8e877c:0xCFC3AA }, "box");
+      A.forEach(function(m){ if(m.key !== "wpost" || m.spawn.y - m.half[1] > 0.5) return; if(m.tint === 0x8a5a33) m.tint = 0x5A3A22;
+        (m.kd || []).forEach(function(q){ if((q.g === "box" || q.g === "ibox") && q.c === 0x8a5a33) q.c = 0x5A3A22; }); }); };
+    // L14 Crescent Row (lane B rebuild ed59bea) vs ART-BRIEF: two signature details missing on T. The slate dome over the clock
+    // storey is a "bush" mesh that does not render (cream disc, then the lantern floating 4 m above); it becomes four stepped slate
+    // drums (a low round dome) stopping just under the lantern. The 4-column portico has no pediment; a cream entablature + triangular pediment go on it.
+    RECIPES["Crescent Row"] = function(by){ var T = by.T || by.A; if(!T) return; var b = H.box(T), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+      var top = T.reduce(function(a, m){ return !a || m.spawn.y > a.spawn.y ? m : a; }, null), dy = 0;
+      T.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "bush" && q.c === 0x5b6470){ dy = m.spawn.y + q.o.y; } }); });
+      H.drop(T, function(q){ return q.g === "bush" && q.c === 0x5b6470; });
+      if(top && dy){ [[6.8, 1.0, 0], [6.0, 0.9, 0.9], [4.8, 0.8, 1.7], [3.0, 0.7, 2.4]].forEach(function(r){ H.add(top, "cyl", 0x5B6470, cx, dy + r[2] + r[1]/2 - 0.3, cz, r[0], r[1], r[0]); });
+        H.add(top, "cyl", 0xE9E1CF, cx, dy - 0.25, cz, 7.0, 0.25, 7.0); }
+      var cols = []; T.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "cyl" && q.c === 0xf6f2ea && q.s.y > 8) cols.push({ m:m, x:m.spawn.x + q.o.x, y:m.spawn.y + q.o.y + q.s.y/2, z:m.spawn.z + q.o.z }); }); });
+      if(cols.length >= 2){ var yt = Math.max.apply(null, cols.map(function(c){ return c.y; })), z = cols[0].z, xs = cols.map(function(c){ return c.x; }), w = Math.max.apply(null, xs) - Math.min.apply(null, xs) + 2.4;
+        var host = T.filter(function(m){ return Math.abs(m.spawn.y - yt) < 2.2; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0] || cols[0].m;
+        H.add(host, "box", 0xE9E1CF, cx, yt + 0.35, z, w, 0.7, 1.4); H.add(host, "box", 0xCFC6B3, cx, yt + 0.75, z + 0.05, w + 0.3, 0.12, 1.5);
+        H.add(host, "prism", 0xE9E1CF, cx, yt + 0.8 + 1.1, z, 1.3, 2.2, w + 0.2, 0, Math.PI/2, 0);
+        H.add(host, "prism", 0xCFC6B3, cx, yt + 0.8 + 1.0, z + 0.62, 0.06, 1.4, w - 2.0, 0, Math.PI/2, 0); } };
+    // L44 Glass Spine (Level, SH): AI testers could not FIND the core (4 concrete columns 1.5 m at x/z +-1.7, ground to roof) behind
+    // the glass and the podium; they spread TNT on the podium / glass. Look only: the core is drawn on the street face as a dark
+    // "spine": a solid strip as wide as the core, one piece per core storey hosted on that core member (it falls with the core),
+    // down through the podium face to the ground, with a cream edge so it reads against the dark mullions.
+    RECIPES["Glass Spine"] = function(by){ var A = by.A; if(!A) return; var b = H.box(A);
+      var core = A.filter(function(m){ return (m.key === "core7" || m.key === "hrc") && m.spawn.z > 0 && m.spawn.x < 0; });
+      var zt = Math.max.apply(null, A.filter(function(m){ return m.key === "mglass"; }).map(function(m){ return m.spawn.z + m.half[2]; })), zp = b.z1;
+      core.forEach(function(m){ var y0 = m.spawn.y - m.half[1], y1 = m.spawn.y + m.half[1], ym = (y0 + y1)/2, h = y1 - y0;
+        var inPod = A.some(function(o){ return (o.key === "cpan" || o.key === "a1lite") && Math.abs(o.spawn.y - ym) < o.half[1] + 0.1 && o.spawn.z + o.half[2] > zt + 0.5; });
+        var z = (inPod ? zp : zt) + 0.12;
+        H.add(m, "box", 0x5A6068, 0, ym, z, 4.6, h, 0.16); H.add(m, "box", 0xE9E1CF, -2.45, ym, z + 0.02, 0.3, h, 0.18); H.add(m, "box", 0xE9E1CF, 2.45, ym, z + 0.02, 0.3, h, 0.18); }); };
+    // L39 Sky Steps (Boss): AI testers lost far: on the black steel tower Q they "can't see which legs are cut", and two hit the blue
+    // (protected) house. Look only:
+    //  - Q's ground storey steel legs get the yellow / ink hazard band of L50 (STYLE-GUIDE §5 tape colours), hosted on each leg: a leg
+    //    that is cut takes its band with it, so the remaining banded legs say what still stands
+    //  - the protected house gets a pale kerb round its footprint on the ground, so its edge reads against the tower base
+    RECIPES["Sky Steps"] = function(by){ var Q = by.Q;
+      if(Q){ var legs = Q.filter(function(m){ return m.key === "steel" && m.spawn.y - m.half[1] < 0.3; });
+        legs.forEach(function(m){ var w = 2*m.half[0] + 0.14, d = 2*m.half[2] + 0.14, y0 = m.spawn.y - m.half[1] + 0.4;
+          for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + k*0.45 + 0.2, m.spawn.z, w, 0.45, d); }); }
+      var K = blocks.filter(function(b){ return b.keep && b.key === "kbase"; })[0];
+      if(K){ var x0 = K.spawn.x - K.half[0] - 0.5, x1 = K.spawn.x + K.half[0] + 0.5, z0 = K.spawn.z - K.half[2] - 0.5, z1 = K.spawn.z + K.half[2] + 0.5, y = 0.12, c = 0xF3EEE4;
+        H.add(K, "box", c, (x0 + x1)/2, y, z0, x1 - x0, 0.24, 0.4); H.add(K, "box", c, (x0 + x1)/2, y, z1, x1 - x0, 0.24, 0.4);
+        H.add(K, "box", c, x0, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); H.add(K, "box", c, x1, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); } };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
