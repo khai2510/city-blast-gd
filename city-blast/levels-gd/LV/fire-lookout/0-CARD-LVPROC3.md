@@ -20,3 +20,7 @@ lv.js --fast: lookout 29.7 m (wood ≥ 30), sheds B/C 3.7 m, cabins E/F 4.2 m (�
 - Lookout `wsLookout` 4 → 5 storeys (34.9 m, same design).
 - Sheds and cabins removed; two half-timbered lodges (`wsMarketRow`, 16.8 m) added; ore bins D, G (19.4 m) kept.
 - Asymmetric layout: lookout left (−14, −6); bins back right (3, −17), (19, −17); lodges in the gaps (11, −3), (−4, 8). Pad (1, −4) r 28.
+
+## Proposal (for Level to collect)
+L4 "break the top, undo the bottom" for slot 10 (LESSONS-6-10 plan): would need the lookout cab as one heavy `drop7` member and stiff legs
+(a hero-structure change). Lead 09/12: not in LVPROC3; Level + Khai to decide in the curriculum. Slot 10 keeps L1.
