@@ -1033,20 +1033,20 @@
    "name": "Five Eaves",
    "tier": "SH",
    "lesson": "Thả rơi trước: khối nặng chỉ vỡ khi rơi",
-   "tnt": 35,
-   "firstTryWin": "0/10",
+   "tnt": 36,
+   "firstTryWin": "9/10 thường · 3/10 giỏi",
    "band": "thắng lần đầu 25–35%, TNT dùng 85–95%",
-   "tntUsedOnWin": null,
+   "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
     "6"
    ],
    "meetsStandard": false,
-   "issue": "quá khó",
-   "next": "đang thử 36 TNT (35: 0/10 sát 84–85%, 37: 10/10)",
-   "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "issue": "thường dễ hơn dải, giỏi đạt dải; mọi lần thua sát 82–85%",
+   "next": "vòng 2: nắn bằng toà xung quanh để bot thường về 25–35%",
+   "updated": "2026-12-09",
+   "source": "bot thường + giỏi 10 lượt ở 36 TNT, 09/12"
   },
   {
    "n": 49,
