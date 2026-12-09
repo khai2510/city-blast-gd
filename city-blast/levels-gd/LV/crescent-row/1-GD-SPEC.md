@@ -33,3 +33,27 @@ Phiếu: lane B viết → Lead duyệt (LVPROC3). Hình chốt: tờ chặng `C
 | D / E | `wsbTerrace` 7,5 × 7 m (sẫm) | ∓14,25 | −6,5 |
 | F / G | `wsbTerrace` 3,2 × 7 m, đầu vòng cung | ∓19,6 | 0,5 |
 Nhà liền vách theo x (khe 0–0,5 m): không che chân nhau, khối xa trục gần camera hơn.
+
+## 4. Vòng chỉnh (LVPROC3: tối đa 4)
+| Vòng | Đổi gì | Cổng 3 (khối / game) | Cổng 4 | Bot thường | TNT dùng |
+|---|---|---|---|---|---|
+| dựng 0 | nhà liền vách theo brief | 92 / 73 ✗ | 100 / 95 ✗ | 10/10 | 41 % ✗ |
+| 1 | khe 1 m giữa các nhà, pierTnt 3 | 13 / 8 ✓ | 80 / 64 ✓ | 10/10 | 56 % ✗ |
+| 2 | khe 2 m (nhà ∓9,5 / ∓18,25 / ∓25,6), bãi r 30 | 3 / 2 ✓ | 35 / 21 ✓ | 10/10 | 56 % ✗ |
+| 3 | + chân nhà 3 trụ mặt dài | — | — | 10/10 | 50 % ✗ |
+| 4 | nhà sụp tại chỗ (`crush`) thay vì đổ nghiêng | — | — | 10/10 | 57 % ✗ |
+Chốt: **vòng 2** (cổng 3/4 đạt, TNT dùng không đổi qua các vòng). Nguyên nhân: mỗi nhà đổ khi 2 chân một mặt ăn ~1 TNT (ghi chú engine RULES §3); 7 toà × 2 chân ≈ 14 chân, và tháp đổ quét thêm 1–2 nhà → lời giải ~10–12 TNT trên 22. Muốn TNT dùng 70–80 % cần ~20 chân thật: toà rộng hơn có 3 chân mỗi mặt cách ≥ 4 m, hoặc thêm toà (đổi nội dung = về B1, cần Lead).
+
+## 5. Bảng cổng (RULES §9) — vòng 2 chốt, `lv.js check` build ws-lv-b · PARK (gate 7)
+| # | Cổng | Ngưỡng | Kết quả | Đạt |
+|---|---|---|---|---|
+| 0 | phiếu + hình chốt | có | spec + `crescent-row-fig.png` (CH12-20 B + layout Level Art) | ĐẠT |
+| A | kiến trúc | exit 0 | A 45,8 m ≥ 45; B–E 22,8, F/G 19,2 ≥ 15; 421 khối; bãi r 30; yaw 0; bố cục khác 13 (0 %), 15 (50 %); bài học khác 13 | ĐẠT |
+| 1 | đứng yên | 0 % | 0 % | ĐẠT |
+| 3 | 3 quả tốt nhất | < 50 % | 3 % khối (2 % game) | ĐẠT |
+| 4 | nửa số bom | < 85 % | 35 % khối (21 % game), 0/30 | ĐẠT |
+| 5 | sai bài học | < 80 % | nổ chân trước tháp: tháp đổ xuống bãi cỏ, 1 toà (≈ 15–20 %) | ĐẠT |
+| 6 | bot thường | 80–90 % (+10) | 10/10 | ĐẠT |
+| 7 | TNT dùng khi thắng | 70–80 % | TB 57 % (41–77) | **TRƯỢT** |
+| 8 | tester AI | | không chạy (màn đã quá dễ theo bot; chờ làm lại) | — |
+| 11 | phê | sập lớn, dây chuyền | sập lớn 65–96 %; A → B 100 % | ĐẠT |
