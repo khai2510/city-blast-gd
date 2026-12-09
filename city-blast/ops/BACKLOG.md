@@ -78,3 +78,9 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Lane C: L25 hero:"T" (camhard 57/58) · 26c/27c/31c/32c/34c behind ?wip=1 until gate 7.
 - [ ] Feel: result card "par 9" vs 24–35 TNT; L44 generic fail line duplicates level tip.
 - [ ] Lane A L3 r4 testers · L5 r1 · Lane B L18 r5 · Level L44 testers @24.
+- [x] 09/12 21:00 merged: L14 Crescent Row r2 (lane B, parked gate 7), L25 hero=T fix (lane C, camhard), L44 testers @24 (Level; 25 TNT approved, park). next pushed.
+- [ ] Level Art: L14 look pass; L44 core-contrast look fix. Level: L44 → 25 TNT; L56 parked (kept-hero <20 TNT, Khai TNT>20 question); L39 testers.
+- [x] 09/12 22:00 merged since 21:00: lvart L14 portico/dome + L44 core spine (843942f), L5 Red Barn (lane A, 6662c6b), L39 stripes + L1/6/7 review, FIX-1240/1241 (0fbce10), L3 contrast (eba2f36), FIX-1242 Retry P0 (23ce85e), L39 footings (da507d7), FIX-1243 win during planning (8ef042e). Cards 58–66.
+- [ ] Level: L44 core7 keeps damage per level (Lead chose (a), c39230e WIP) → re-tune TNT + testers · L39 testers w/ footings · L49 r2.
+- [ ] Lane A: L10 TNT 11 → merge (parked, arch 9→0) · L5 barn 4 m left · L3 re-run. Lane C: 31 r3 · 26c · 27. Lane B: L15 / L14 B1 (last push 20:55).
+- [ ] Khai row 21 data: tap grid L39 41 % / L44 33 % hit nothing; ~1/3 of hero hits land on glass; tapping a TNT adds one (no remove by design).
