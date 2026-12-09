@@ -302,6 +302,12 @@
     FX.tntPx = function(){ return charges.filter(function(c){ return !c.fired; }).map(function(c){ var g = c.mesh, sp = null; if(!g) return null; g.traverse(function(o){ if(!sp && o.isSprite) sp = o; }); if(!sp) return null;
       g.getWorldPosition(_v38); var d = Math.max(0.1, camera.position.distanceTo(_v38)), pxm = innerHeight/(2*Math.tan(camera.fov*Math.PI/360)*d);
       return { base:Math.round(sp.scale.y*pxm), shown:Math.round(sp.scale.y*g.scale.y*pxm), k:+g.scale.y.toFixed(2) }; }); };
+    // FIX-1239 (Lead 09/12 from lane A, AI tester L6: "the last TNT went off by itself"): the base game starts the countdown when the last
+    //   TNT is placed; its "tap a charge to stop the fuse" toast is hidden (levels6) and the stop is gone (tap2 T2), so it read as a bug.
+    //   Now the player presses BLAST (or double taps) as after every other placement. L1 keeps it (no BLAST button there; tap2 T5).
+    //   ?fx1239=0 = before. window.__noAutoN counts the skipped auto starts.
+    FX.noAuto = Q16.get("fx1239") !== "0";
+    if(FX.noAuto) window.__noAuto = function(i){ return i !== 0; };
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".

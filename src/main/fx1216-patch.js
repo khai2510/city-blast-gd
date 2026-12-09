@@ -28,7 +28,11 @@ if (src.split(FF_OLD).length < 2) { console.error('MISSING ff rate text (FIX-123
 // marker stayed 10-16 px tall. The floor and the cap read window.__tntMin / __tntCap (fx1216.js sets them; unset = 34 / 2.2 as before).
 const TF_OLD = 'if(hp < 34) m.scale.multiplyScalar(Math.min(2.2, 34/hp));', TF_NEW = 'if(hp < (window.__tntMin || 34)) m.scale.multiplyScalar(Math.min(window.__tntCap || 2.2, (window.__tntMin || 34)/hp));   /* FIX-1238 */';
 if (src.split(TF_OLD).length !== 2) { console.error('MISSING / DUPLICATE chargeFace min-size line (FIX-1238)'); process.exit(1); }
-let out = src.split(FF_OLD).join(FF_NEW).replace(TF_OLD, TF_NEW).replace(FIT_OLD, FIT_NEW).replace(A, '\n' + fs.readFileSync(path.join(__dirname, 'fx1216.js'), 'utf8').replace(/\s+$/, '') + A);
+// FIX-1239: the base auto-countdown when the last TNT is placed (its "tap a charge to stop the fuse" toast is hidden by levels6 and tap2
+// removed the stop) is skipped while window.__noAuto(levelIdx) says so (fx1216.js: every level but L1, which has no BLAST button).
+const AU_OLD = 'if(L6.notes) toast("All set! Tap a charge to stop the fuse"); startCountdown(true); }', AU_NEW = 'if(window.__noAuto && window.__noAuto(levelIdx)){ window.__noAutoN = (window.__noAutoN || 0) + 1; } else { if(L6.notes) toast("All set! Tap a charge to stop the fuse"); startCountdown(true); } }   /* FIX-1239 */';
+if (src.split(AU_OLD).length !== 2) { console.error('MISSING / DUPLICATE the last-TNT auto countdown (FIX-1239)'); process.exit(1); }
+let out = src.split(FF_OLD).join(FF_NEW).replace(TF_OLD, TF_NEW).replace(AU_OLD, AU_NEW).replace(FIT_OLD, FIT_NEW).replace(A, '\n' + fs.readFileSync(path.join(__dirname, 'fx1216.js'), 'utf8').replace(/\s+$/, '') + A);
 out = out.slice(0, t) + MARK + out.slice(t);
 fs.writeFileSync(OUT, out);
 console.log('ok   camera: the post-blast reframe is one glide (rest pose solved in frame 1, eased once)  -> ' + path.basename(OUT));
