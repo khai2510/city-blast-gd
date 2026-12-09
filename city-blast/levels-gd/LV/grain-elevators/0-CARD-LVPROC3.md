@@ -43,3 +43,24 @@ Opening view: every leg visible (screen gap between neighbours ≈ 0.9 m).
 | §8 chain | A→B | A→B | A→B | C→D | **A z+ → B** |
 | layout vs 6 | SAME (100 %) | 0 % | 50 % | 50 % | **50 % (differs)** |
 | hidden legs | back row hidden | none | none | none | **none** |
+
+## 5. Gate table (RULES §9) — final, R4, ws-lv-a
+| # | Gate | Pass | Result | |
+|---|---|---|---|---|
+| 0 | card + drawing | card approved | card approved by the Lead 09/12; layout drawn in game (no new Figma frame) | ✓ (card) |
+| A | lv.js check | exit 0 | all machine rows pass; only row left was the tester line, now written (4/5, phê 4) | ✓ |
+| 1 | rest | 0 % | 0 % | ✓ |
+| 2 | 1 TNT | no lesson building needing several | relief, no lesson; 1 TNT on one leg drops most towers 15–21 %, a few corner legs 55–100 % | n/a |
+| 3 | best 3, one blast | < 50 % | 39 % | ✓ |
+| 4 | half (9), one blast | < 85 % | 61 % | ✓ |
+| 5 | wrong way | < 80 % | relief, no lesson | n/a |
+| 6 | casual first try | 80–90 % | bots 10/10; **AI tester 4/5 = 80 %** | ✓ (tester) |
+| 7 | TNT used on a win | 70–80 % | 75 % (bots, 13 wins); AI tester first-try wins 84–100 % | ✓ (bots) |
+| 8 | tester AI | ≥ 3, band, phê ≥ 4 | 5 players, 4/5, phê 4/5 | ✓ |
+| 9 | perf / physprof | ≤ 450 bodies | 243 bodies; other slots: only this level's data changed (Lead's hash check at merge) | ✓ |
+| 10 | architecture score | ≥ 4, independent | wsElevator unchanged, not re-scored | — |
+| 11 | fun | big collapse, chain | big collapse 52–99 %; chain A z+ → B 100 %; testers' best moment = an arm going over together | ✓ |
+
+Headline: AI-tester first try 1/3 → 4/5 (80 %); gate 4 88 % → 61 %; gate 7 83 % → 75 %.
+Image: `docs/levels/7-grain-elevators-before-after.png` (opening camera, left before, right after).
+TNT note: the Lead's card said 16; 16 on the 30° chevron gave gate 4 = 99 %. The final 45° layout needs 19 for gate 4 < 85 % and gate 7 inside 70–80 %.
