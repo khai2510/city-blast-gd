@@ -99,7 +99,8 @@ const toPlay = async (p) => { await L.tap(p, '#play', 2000); for (let i = 0; i <
 // The lesson / booster cards sit on the level the intro schedule says, and the level order can change (58-level order 09/12 moved
 // Brick from L4 to L11): read the schedule from the build once instead of hard-coding the slot.
 let SCHED = null;
-const cardLv = async (id, dflt) => { if (!SCHED) { const q = await L.open('i15', L.seed({ level: 0, coins: 0 })); SCHED = await q.evaluate(() => { const o = {}; try { window.__blast.intro.sched().forEach(e => { o[e.id] = e.lv; }); } catch (e) {} return o; }); await q.context().close(); }
+const cardLv = async (id, dflt) => { if (!SCHED) { const q = await L.open('i15', L.seed({ level: 0, coins: 0 })); SCHED = await q.evaluate(() => { const o = {}; try { window.__blast.intro.sched().forEach(e => { o[e.id] = e.lv; }); } catch (e) {}
+    try { const h = window.__blast.tap2.table().filter(r => r.hard && !r.boss && r.L >= 13).map(r => r.L).sort((a, b) => Math.abs(a - 34) - Math.abs(b - 34) || a - b); if (h.length) o.$hard = h[0]; } catch (e) {} return o; }); await q.context().close(); }
   return SCHED[id] > 0 && SCHED[id] < 999 ? SCHED[id] - 1 : dflt; };
 const mustCard = (r, s) => { if (r !== 'card') console.log('WARN ' + s + ': no card came up (' + r + '): the seed no longer reaches it'); };
 const STATES = {
@@ -107,7 +108,8 @@ const STATES = {
   map: async (d) => { const p = await L.open(d, L.seed({ level: 19, coins: 300 })); await L.tap(p, '#uicMapB', 2500); return p; },
   settings: async (d) => { const p = await L.open(d, L.seed({ level: 19, coins: 300 })); await L.tap(p, '#gearBtn', 1200); return p; },
   shop: async (d) => { const p = await L.open(d, L.seed({ level: 19, coins: 300 })); await L.tap(p, '#toShop', 1500); return p; },
-  picker: async (d) => { const p = await L.open(d, L.seed({ level: 10, coins: 300 })); await toPlay(p); await p.waitForTimeout(800); return p; },
+  // the booster picker opens on a Hard level: the Hard, non-boss slot nearest 34 from the level table (was L11, not Hard in the 58 order)
+  picker: async (d) => { const p = await L.open(d, L.seed({ level: await cardLv('$hard', 10), coins: 300 })); const r = await toPlay(p); if (r !== 'pick') console.log('WARN picker: no picker came up (' + r + ')'); await p.waitForTimeout(800); return p; },
   newcard: async (d) => { const p = await L.open(d, L.seed({ level: await cardLv('brick', 3), coins: 50, intro: L.done(['brick']) })); mustCard(await toPlay(p), 'newcard'); await p.waitForTimeout(1500); return p; },
   unlock: async (d) => { const p = await L.open(d, L.seed({ level: await cardLv('wreck', 11), coins: 400, intro: L.done(['wreck']), bseen: {}, bst: {}, pre: { t: {} } })); mustCard(await toPlay(p), 'unlock'); await p.waitForTimeout(1500); return p; },
   pause: async (d) => { const p = await L.open(d, L.seed({ level: 4, coins: 100 })); const r = await toPlay(p); if (r === 'pick') await L.tap(p, '#bpPlay'); await L.plan(p); await p.waitForTimeout(1200); await L.tap(p, '#pauseBtn', 1200); return p; },
