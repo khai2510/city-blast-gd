@@ -30,33 +30,7 @@
     // world height of a decor entry
     var wy = function(q, b){ return b.spawn.y + q.o.y; };
     H.paintIf = function(list, m, f){ list.forEach(function(b){ (b.kd || []).forEach(function(q){ if(m[q.c] != null && f(q, b)) q.c = m[q.c]; }); }); };
-    // the two-storey log cabin (g7oCabin, the front pair of L2 / L4 / L5): the logs were a hard light/dark stripe and the roof the same
-    // brown as the walls, so it read as a crate. Logs: one warm timber in two close tones; roof: dark weathered shingle; a fieldstone
-    // chimney on the roof (a ranger's hearth) so the house has a top.
-    function cabin(list){ if(!list || !list.length) return;
-      H.paint(list, { 0x7a4e2a:0x87573A, 0xa8703f:0x9E6B42, 0x7c5a3c:0x4E4038 });
-      var rf = list.filter(function(b){ return b.key === "g7roofL"; })[0]; if(!rf) return;
-      var x = rf.spawn.x + rf.half[0]*0.45, z = rf.spawn.z + rf.half[2]*0.25, y = rf.spawn.y + rf.half[1];
-      H.add(rf, "box", 0x9A9286, x, y + 1.1, z, 1.0, 2.6, 1.0); H.add(rf, "box", 0x7D766B, x, y + 2.45, z, 1.25, 0.2, 1.25);
-      H.add(rf, "box", 0x3B3530, x, y + 2.58, z, 0.6, 0.06, 0.6); }
-    // L1 Twin Mills (round 2, Khai 09/12: round 1 was "trẻ con", not architecture): a real tarred smock mill. Weatherboard body in
-    // tar-black (two close tones), the storey curbs, cap and sail lattice in white lead paint, natural canvas cloth, a dark green door;
-    // the trestle stays raw timber. Contrast comes from paint on the details, not from candy colours.
-    RECIPES["Twin Mills"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
-      H.paint(L, { 0xe7c590:0x3F3833, 0xf0d2a0:0x4A423B, 0x5b4a3e:0xE9E3D6, 0xb8432f:0x2F4A3A, 0xfbf6ea:0xD6C8AE });
-      H.paintIf(L, { 0x8a5a33:0xE9E3D6, 0xc58b55:0xE9E3D6 }, function(q, b){ return wy(q, b) > 5.2; });
-      H.paintIf(L, { 0x8a5a33:0x5A4032 }, function(q, b){ return wy(q, b) <= 5.2; }); }); };
-    // L2 Pit Head: the headframe and bins already tell the story; the cabins get the cabin dress.
-    RECIPES["Pit Head"] = function(by){ cabin(by.E); cabin(by.F); };
-    // L3 Market Hall (round 2): a half-timbered market street. Oak frame near black-brown; infill in historic limewash tones that
-    // differ by pair front to back (lime white, ochre lime, rose lime: low saturation, the timber carries the read); the hall itself
-    // in lime white; stall awnings in deep madder instead of toy red.
-    RECIPES["Market Hall"] = function(by){ var fill = { A:0xEDE6D6, B:0xEDE6D6, C:0xEDE6D6, D:0xE2CFA6, E:0xE2CFA6, F:0xDCC3AE, G:0xDCC3AE };
-      Object.keys(fill).forEach(function(id){ var L = by[id]; if(!L) return; var m = {}; m[0xf1e6cc] = fill[id];
-        H.tint(L, m, "wwall"); H.paint(L.map(function(b){ return { tint:null, kd:b.kd }; }), m, "box");
-        H.paint(L, { 0x8a5a33:0x4A3323, 0xd8442e:0x9A3A2C }); }); };
-    RECIPES["Lighthouse"] = function(by){ cabin(by.E); cabin(by.F); };
-    RECIPES["Red Barn"] = function(by){ cabin(by.E); cabin(by.F); };
+    // per-level recipes go here (only levels whose design is too plain; Khai 09/12)
     LA.RECIPES = RECIPES;
     var bs0 = buildScene;
     buildScene = function(P){ var r = bs0.apply(this, arguments); LA.lv = P && P.name;
