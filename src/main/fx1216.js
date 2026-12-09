@@ -285,7 +285,18 @@
       // the first 300 ms of planning: taps kept during "build" are replayed here (polish R22 / FIX-1225), not a player's double tap
       var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
       var blast36 = function(){ if(placedCount() > 0){ FX.dbl36.blast++; audioInit(); startCountdown(); } };
+      // FIX-1242 (Lead 09/12 P0, L44 AI testers: after Retry the level sat in "build" ignoring taps, then wave 1 fired by itself): polish
+      //   R22 queues the taps made during "build" on hard / boss levels and replays them 150 + k*520 ms into planning; FIX-1236 read two
+      //   replays on the same spot as a double tap = BLAST. Only a REAL release (a pointerup < 150 ms ago) goes through the double-tap
+      //   rules now; a replayed tap is placed as before, and a replay on the spot of an earlier replay of the same burst (<= 40 px, < 3 s)
+      //   is dropped (3 impatient taps on one spot = 1 TNT, not 3). ?fx1242=0 = before.
+      var up36 = -1e9, rp36 = null, ON42 = Q16.get("fx1242") !== "0"; FX.replayDup = 0; FX.replayIn = 0;
+      try{ window.addEventListener("pointerup", function(){ up36 = performance.now(); }, true); }catch(e){}
       var ot36 = onTap; onTap = function(x, y){
+        if(ON42 && performance.now() - up36 > 150){ var tn = performance.now();
+          if(rp36 && tn - rp36.t < 3000 && rp36.pts.some(function(q){ return Math.hypot(q[0] - x, q[1] - y) <= 40; })){ FX.replayDup++; return; }
+          if(!rp36 || tn - rp36.t >= 3000) rp36 = { t:tn, pts:[] }; rp36.t = tn; rp36.pts.push([x, y]); FX.replayIn++;
+          pend36 = null; last36 = null; return ot36.apply(this, arguments); }
         if(skip36()){ pend36 = null; last36 = null; return ot36.apply(this, arguments); }
         var now = performance.now();
         if(pend36){ var p = pend36; pend36 = null; clearTimeout(p.tm);
