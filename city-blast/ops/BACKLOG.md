@@ -35,6 +35,6 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Waits on Khai P1–P7. Meanwhile, write the exact placement spec for the 1.1 ads (where, when, frequency caps) against the current 58-level order, so Art and Feel can build it once approved.
 
 ## Lead
-- [ ] Merge ws-art 15119e9 (UX-200 fixed) into next after the build and checks.
+- [x] Merge ws-art 15119e9 (UX-200 fixed) into next: build OK, physprof identical to main on slots 1,5,20,40 (09/12).
 - [ ] Merge the ws-level 58-level order into next after the gates; this needs a merge plan with ws-lvart's build-main.js step.
 - [ ] Get a benchmark of the competitor's numbers (first-try win, time per level, collapse share) from the Mac play-through brief; fill the benchmark column.
