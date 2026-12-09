@@ -18,15 +18,15 @@ const ORDER = lit('PLACE'), AT = lit('INTRO_AT');
 const A = JSON.parse(fs.readFileSync(path.join(__dirname, 'order-audit.json'), 'utf8')).levels;
 const L = Object.fromEntries(Object.entries(A).map(([c, l]) => [c, Object.assign({}, l, { el: new Set(l.el.filter(e => e !== 'rotate')) })]));   // rotate = a control (D-blast-LAUNCH)
 // element / booster -> [card id in INTRO_SCHED, the level that carries it originally, launch slot (SLOTS-50; 0 = after 50, card off)]
-const CARD = { wood:['timber','o1',1], brick:['brick','o3',4], concrete:['concrete','o4',8], Ball:['wreck','o11',12], blue:['keep','o5',15], glass:['glass','o25',20],
-  barrels:['barrels','o32',25], Net:['net','o21',30], steps:['steps','o11',35], steel:['steel','o8',40], Sky:['sky','o31',45], dark:['rc','o17',0], trap:['trap','o35',0] };
+const CARD = { wood:['timber','o1',1], brick:['brick','o3',11], concrete:['concrete','o4',21], Ball:['wreck','o11',9], blue:['keep','o5',15], glass:['glass','o25',0],
+  barrels:['barrels','o32',25], Net:['net','o21',19], steps:['steps','o11',33], steel:['steel','o8',36], Sky:['sky','o31',31], dark:['rc','o17',0], trap:['trap','o35',0] };   // ORDER-1207: Lịch mở khoá v2 (glass decor only, no card)
 // FIX-1124 (UX-89, tester round 24/11): the protect card goes on the FIRST level that has protected members, wherever it stands
 // (Hard or not): a rule the player can lose to is told before it can be met. Its launch slot is that level (7 Grand Arch now).
 const FIRST_BLUE = ORDER.findIndex(c => L[c] && L[c].el.has('blue')) + 1;
 if (FIRST_BLUE > 0) CARD.blue[2] = FIRST_BLUE;
 const CARD_ON_HARD_OK = ['blue'];
 const BOOSTER = ['Ball', 'Net', 'Sky'];
-const NOCARD = ['stone', 'drop', 'perblast'];   // + heavy (counted as "dark" by the audit; launch 50, no card yet: D-blast-NONEW proposal)
+const NOCARD = ['stone', 'drop', 'perblast', 'glass'];   // ORDER-1207: glass = decor only (Lịch v2), no card   // + heavy (counted as "dark" by the audit; launch 50, no card yet: D-blast-NONEW proposal)
 // SLOTS-50 status "convert" / "rebuild" / "rebuild + convert": the level sits in its slot in its current form until its conversion lands
 // + o2 / o3: SLOTS-50 places O02 / O03 there (D-blast-O23, 10 TNT), not wired yet in release/g7-old-levels.json: the old levels stand in
 const PENDING = ['o2', 'o3', 'o9', 'E04', 'E02', 'o19', 'E06', 'o15', 'o21', 'o14', 'o13', 'o12', 'o4', 'E07', 'o5', 'o25', 'E03', 'E10', 'o34', 'o33', 'o17', 'o18',   'o29', 'o26', 'o11', 'E05', 'o22', 'o23', 'o27', 'o31', 'E01'];
@@ -37,7 +37,7 @@ const PENDING = ['o2', 'o3', 'o9', 'E04', 'E02', 'o19', 'E06', 'o15', 'o21', 'o1
 const NEWSLOT = [];
 const LEFTOVER = (n) => n > 51;
 // tester walls (23/11 digest + 22/11): non-hard levels a first-timer failed, in their CURRENT form (pending / placeholder levels not judged)
-const WALL = ['o2', 'o3', 'o5', 'o11', 'o12', 'o17', 'o18', 'E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09'];
+const WALL = ['o32'];   // ORDER-1207 (07/12): refreshed from the casual-bot sweep of the live build (5 runs, first try): non-hard levels won <= 3/5. Only Sky Saucer (0/5).
 const pos = {}; ORDER.forEach((c, i) => { pos[c] = i + 1; });
 const NLV = Object.keys(L).length;   // 51
 if (ORDER.length !== NLV || new Set(ORDER).size !== NLV || Object.keys(L).some(c => !pos[c])) { console.log('FAIL PLACE is not a permutation of the ' + NLV + ' audited levels'); process.exit(1); }

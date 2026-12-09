@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 <!-- Copied from the team's internal level-build standard (agent skill 'blast-level-standard'), 15/11/2026. Paths refer to the original project layout: levels6/... = src/levels6/... in this repo. -->
 
 # City Blast level standard (benchmark: L32 "Sky Saucer")

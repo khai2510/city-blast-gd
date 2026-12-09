@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # Level standard 04/12 (Khai)
 
 Khai, 04/12, in the Level Design chat. This standard replaces the first-try win bands of `docs/GAME-DESIGN-CHECKLIST.md` §3 for City Blast levels.

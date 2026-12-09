@@ -14,6 +14,8 @@ node city-blast/graph/q.js step:g7-hard        # một bước build: file ngu�
 node city-blast/graph/q.js "#blast"            # phần tử DOM
 ```
 
+Tra cứu cho Level Design (chuẩn GD, thông tin một màn, cổng spec + Figma): `node city-blast/graph/lv.js` (xem đầu file, chuẩn ở `.claude/skills/blast-level-standard/SKILL.md`).
+
 Tổng quan dạng bảng: `GAME-MAP.md` (48 bước build, danh sách flag, API `window.__blast.*`).
 
 ## Dựng lại (sau khi repo đổi)

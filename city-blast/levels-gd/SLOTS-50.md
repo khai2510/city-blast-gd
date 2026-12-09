@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # SLOTS-50: blueprint for levels 1–50 (plan, 23/11, Agents-Game)
 
 Khai 23/11, **D-blast-L50** + addendum: focus on 1–50 by the launch schedule (**D-blast-LAUNCH**). Hard-quality levels keep Hard slots

@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # CAM-HARD: the hard levels' camera on the easy pack and the rebuilt old levels (Agents-Game, 23/11)
 
 Khai 23/11: "Level hard của máy mac làm có góc quay đúng, học theo góc quay đó." Earlier: L46 opened off-centre from its building; on L45 the camera zoomed in and out by itself when the view was turned.

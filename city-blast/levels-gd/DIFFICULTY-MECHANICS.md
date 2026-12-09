@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # Cơ chế tạo độ khó cho City Blast (nghiên cứu 20/11)
 
 Câu hỏi của Khai: làm sao để người chơi **không thắng quá nhanh**, nhưng **không** dùng "đế dày, bom không nhích":
