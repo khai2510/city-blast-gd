@@ -249,6 +249,22 @@
     //   said once, on the card with the reward. Without ux1208 (?ux1208=0) the stamp shows as before. ?fx1233=0 = before.
     FX.oneWord = Q16.get("fx1233") !== "0" && Q16.get("ux1208") !== "0" && [].some.call(document.scripts, function(sc){ return (sc.textContent || "").indexOf("ux8Stamp") >= 0; });
     if(FX.oneWord){ var st33 = document.createElement("style"); st33.id = "fx1233Css"; st33.textContent = "#feelStamp{visibility:hidden!important}"; document.head.appendChild(st33); }
+    // FIX-1234 (Lead 09/12, group A, after FIX-1233: "a 30-TNT volley takes 6 s of sequential pops"). detonateAll schedules charge i at
+    //   i*FUSE_STEP (0.2 s) of GAME time and the boom ends at n*0.2 + 0.3 s: 10 TNT 2.3 s, 20 TNT 4.3 s, 30 TNT 6.3 s of real time at 1x.
+    //   The force timing must not move (physics hashes), so the schedule is kept and only the boom phase runs faster in REAL time with
+    //   the game's own fast-forward (same fixed steps, more per frame): rate = boom length / 2.5 s, 1x-6x, so any volley plays in about
+    //   2.5 s. A slow-mo that starts in the boom plays at its own speed (no boost while it runs). ?fx1234=0 = before.
+    FX.volleyCap = Q16.get("fx1234") !== "0"; FX.volleyK = 1; FX.volleyN = 0;
+    if(FX.volleyCap){ var CAP34 = 2.5, own34 = false, k34 = 1;
+      var da34 = detonateAll; detonateAll = function(){ var n = 0; try{ n = charges.filter(function(c){ return !c.fired && c.def.kind !== "wreck"; }).length; }catch(e){}
+        var o = da34.apply(this, arguments);
+        try{ var T = n*FUSE_STEP + 0.3; k34 = Math.min(6, T/CAP34); own34 = false; FX.volleyN = n; FX.volleyK = +k34.toFixed(2); if(k34 > 1.05 && !manual) requestAnimationFrame(tick34); }catch(e){}
+        return o; };
+      var tick34 = function(){ try{
+          if(phase !== "boom" || screen !== "game"){ if(own34){ own34 = false; ffwd = false; window.__ffK = 3; } return; }
+          if(slowLeft > 0){ if(own34){ own34 = false; ffwd = false; window.__ffK = 3; } }
+          else if(!own34 && !ffwd){ own34 = true; ffwd = true; window.__ffK = k34; }
+        }catch(e){} requestAnimationFrame(tick34); }; }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js
