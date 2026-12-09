@@ -24,3 +24,7 @@ TỔNG: người 5 · thắng lần đầu 3/5 · phê 3.2/5
 First try 4/5 = 80 % (round 3: 3/5). Silos fall reliably to two legs side by side; the barn's legs are harder to see.
 
 TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.6/5
+
+## Barn-visibility fix (Level Art review): barn 4 m left, front silo 2 m right, 15 TNT, 3 runs
+win 92 % 8/15 · lose 66 % 15/15 (mid-height TNT only punched holes) · win 92 % 12/15 → 2/3; phê 4, 2, 4.
+With round 4 (same level, barn only moved): 6/8 = 75 %. lv.js on this build: used 80 %, best-3 39 %, half 66 %, casual 10/10.

@@ -35,3 +35,7 @@ TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.6/5
 ## Round 4 (next b129954 + Level Art: stalls between the tower columns removed), 14 TNT, 5 runs
 win 97 · lose 73 · win 99 · lose 50 · win 97 → first try 3/5; phê 4,2,4,2,4 = 3.2. Losses: tower legs still read as hidden behind the front houses (run 2); one 14-TNT single blast on bodies (run 4).
 Result: fun < 4 → **L3 parked** (Lead 09/12). Best state stays round 3 (34ac630: 4/5, phê 3.6). Across rounds 1–4 (20 runs) first try 13/20 = 65 %; the gap is that the tower legs are not read from the start camera.
+
+## Re-run on next eba2f36 (Level Art post/ground contrast 2.05 → 4.75:1), 5 runs — measures the art change only
+lose 74 · lose 29 · win 95 · lose 74 · lose 75 → 1/5; phê 3, 1, 5, 2, 3. The tower legs are still not read from the start camera
+(found only after turning or after the front houses fall); near misses stop at 74–75 %. Contrast alone does not fix L3. L3 stays parked.
