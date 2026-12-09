@@ -341,7 +341,7 @@
     // FIX-1244 (Lead 09/12 feedback pass L3/L5/L14/L39/L44): after the level is over (phase "done" / the result screen) the rubble keeps
     //   breaking members and comboEvent kept popping "COMBO x67 ... x75" + its sound over the win card (L14: 5 pops after the win). Now
     //   the combo is still counted there (stats unchanged) but shows / sounds nothing once the level is done. ?fx1244=0 = before.
-    FX.comboQuiet = 0;
+    FX.comboQuiet = 0; if(Q16.get("debug") === "1") FX._ce = function(){ for(var i=0;i<4;i++) comboEvent(); };   // test hook: 4 breaks in a row now
     if(Q16.get("fx1244") !== "0" && typeof comboEvent === "function"){ var ce44 = comboEvent; comboEvent = function(label){
         if(phase === "done" || screen !== "game"){ FX.comboQuiet++; try{ if(typeof v5Stats !== "undefined") v5Stats.combo++; if(gameT - comboT < 1.0) combo++; else combo = 1; comboT = gameT; maxCombo = Math.max(maxCombo, combo); }catch(e){} return; }
         return ce44.apply(this, arguments); }; }
