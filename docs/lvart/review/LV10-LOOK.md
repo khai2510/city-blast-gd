@@ -9,5 +9,5 @@ Bản: next d00d7b1 (lane A, tạm dừng ở cổng 3; tháp canh 34,9 m, lodge
 | Điểm yếu | chân 5 toà lộ, không che nhau |
 
 Sửa (chỉ nhìn): bỏ sạp dưới B, C; nhà, mái, cột giữ nguyên. `lv10-stalls-off.png` (trái trước / phải sau).
-Không làm (Khai: không màu kẹo, chỉ chỉnh đơn sơ / thừa): mái đỏ lodge vẫn giống L3; nếu muốn khác L3 thì đổi sang mái ván nâu như kho (cần Lead).
+Mái lodge (Lead duyệt 23:00): đỏ của nhà chợ L3 → ván nâu của kho D, G (2 tông có sẵn `#5E4330` / `#7C5A3C`), không đổi khối. `lv10-roof-brown.png`.
 Vật lý: lvart bật / tắt: ac8210b3f3da / 29a93fd077d4; 58/58 màn bật = tắt. **Kết quả: ĐẠT.**

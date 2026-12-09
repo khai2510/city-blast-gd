@@ -280,7 +280,10 @@
     // L10 Fire Lookout (lane A d00d7b1): the two lodges B, C are the market-house kit of L3 and still carry its market stalls (counters,
     // striped awnings, goods) on the ground storey: a market at a forest lookout tells the wrong story and repeats L3. Stalls go.
     RECIPES["Fire Lookout"] = function(by){ ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
-      H.drop(L, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); }); }); };
+      H.drop(L, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); });
+      // (Lead 09/12 23:00, approved) the red market-house roof -> the brown board roof of the bins D, G (their own two tones)
+      var top = H.top(L); L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < top - 2.5) return;
+        if(q.c === 0x8e3e2d) q.c = 0x5E4330; else if(q.c === 0xb0503a) q.c = 0x7C5A3C; }); }); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
