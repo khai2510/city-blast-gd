@@ -265,6 +265,15 @@
           if(slowLeft > 0){ if(own34){ own34 = false; ffwd = false; window.__ffK = 3; } }
           else if(!own34 && !ffwd){ own34 = true; ffwd = true; window.__ffK = k34; }
         }catch(e){} requestAnimationFrame(tick34); }; }
+    // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
+    //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
+    //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
+    if(Q16.get("debug") === "1"){ FX.winLog = []; var w35 = null;
+      var sr35 = showResult; showResult = function(){ var r = lastResult, o = sr35.apply(this, arguments); try{ if(r && r.ok && !manual) w35 = { lv:levelIdx + 1, t0:performance.now(), touches:0, lastTouch:0 }; }catch(e){} return o; };
+      document.addEventListener("pointerdown", function(){ if(w35){ w35.touches++; w35.lastTouch = performance.now(); } }, { capture:true, passive:true });
+      var gh35 = goHome; goHome = function(){ try{ if(w35){ var now = performance.now(), e = { lv:w35.lv, ms:Math.round(now - w35.t0), touches:w35.touches, how:w35.lastTouch && now - w35.lastTouch < 400 ? "tap" : "auto" };
+            FX.winLog.push(e); if(FX.winLog.length > 30) FX.winLog.shift(); try{ console.log("[win->home]", JSON.stringify(e)); }catch(x){} w35 = null; } }catch(e){} return gh35.apply(this, arguments); };
+      var sl35 = startLevel; startLevel = function(){ w35 = null; return sl35.apply(this, arguments); }; }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js
