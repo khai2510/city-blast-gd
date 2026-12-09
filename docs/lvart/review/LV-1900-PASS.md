@@ -13,3 +13,14 @@ Tháp văn phòng bê tông thập niên 60:
 - 2 gân dọc sẫm (2F333B, rộng 1,2 m) suốt chiều cao ở mặt phố, mỗi tầng một đoạn gắn vào chính tầng đó nên đổ theo tầng;
 - dải phòng máy sẫm ở đỉnh.
 Chân cổng và thùng đỏ giữ nguyên (đó là bài học).
+
+# L6 Seaside Pier: lượt soát nhìn chính thức (19:10, next fb1f57b, lane A f748915, 6 nhà tắm + nhà vọng lâu, 16 TNT)
+| Mục | Kết quả |
+|---|---|
+| Điểm yếu thấy | CÓ: cọc gỗ dưới cả 6 nhà và dưới nhà vọng lâu thấy rõ, không nhà nào che cọc nhà khác |
+| Đọc ở 393 px | 6 nhà phân biệt được (mái, ban công, 3 màu). Cụm chiếm ~25 % chiều cao (y 300–515), thấp hơn bản cũ, giống L7/L28 → camera (fx1237) |
+| Trang trí lvart | màn không có công thức; không thêm (không đơn sơ: ban công, mái, chóp vọng lâu, cờ) |
+| Vật lý giữ nguyên | lvart bật / tắt: spawn 8fec82f8f151, rest bbb6af7f4133 (giống nhau) |
+| Ghi chú | 3 nhà xanh mòng két (teal) gần với màu xanh dành cho toà được bảo vệ; màn không có toà bảo vệ nên không lẫn, nhưng nếu Khai giữ luật "xanh chỉ cho toà bảo vệ" chặt thì đổi sang xanh rêu (chỉ nhìn, lvart làm được) |
+| Trước / sau | `lv06-before-after.png` |
+| **Kết quả** | **ĐẠT** |
