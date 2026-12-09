@@ -38,6 +38,10 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [x] (7b0e156: 46/46) check-fix1203e A5b/A5c hard-code slot 34 as the Hard level; in the 58 order 34 is not Hard → 44/46 on next. Make the check pick a Hard slot from the level data.
 - [x] (cc143cc + 3c2ee5e: panel only with ?debug=1, never with ?dev=0) Hide the dev chips "Level / CAM C / JOLT FIX ON" when dev=0 (UX-207); they cover titles and the Blast Power price.
 - [x] (9a6da9e) UX-201: the Home coin pill reads 0 then 10 right after the win stamp.
+- [x] (ws-art2 439193b/f38ef63, next 144f6f0) In-level top coin pill counts with the win stamp (was 0 for 2.4 s).
+- [x] (FIX-1233 9ba4518) CLEARED! shown once per win (2 → 1).
+- [x] (FIX-1234 4c09fb8) Volley length cap: 30 TNT 12.3 → 5.8 s, force timing unchanged.
+- [ ] Khai: approve chapter sheet 21–30 (docs/lvart/CH21-30-ARCH-DRAFT.md; sheet Cần Khai row 18). Then Level Art draws 3 options per level.
 - [x] (66924e3) UX-203: NEW-card confetti drawn over the button label. UX-204: Resume / BLAST breathe forever under Pause, including with Reduce Motion.
 - [x] (0a27691, image ebf93c5) UX-202: the "Hold to see" pill is 44 px high with a 15 px label and shows no % while held.
 - [x] (abf5ea6 / ebf93c5) UX-206 + UX-208: Map node 1 sits 3 px from Play. UX-208: Upgrades hides the fifth row at rest.
