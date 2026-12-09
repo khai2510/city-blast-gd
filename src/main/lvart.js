@@ -284,6 +284,15 @@
       // (Lead 09/12 23:00, approved) the red market-house roof -> the brown board roof of the bins D, G (their own two tones)
       var top = H.top(L); L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < top - 2.5) return;
         if(q.c === 0x8e3e2d) q.c = 0x5E4330; else if(q.c === 0xb0503a) q.c = 0x7C5A3C; }); }); }); };
+    // L4 Lighthouse (lane A 989eeac): the two bath houses E, F are L6's kit in L6's own teal / red, and the two bins B, C are the
+    // green-board bins of L7 / L10: three levels in a row looked alike. Same kits, new story by tone only (a fishing harbour):
+    //  - E, F keeper's / boat houses: white boards kept, trims + roof weathered sea-green and ochre
+    //  - B, C net sheds: tarred black timber instead of green boards
+    RECIPES["Lighthouse"] = function(by){
+      [["E", 0x3d8cb0, 0x4F7A6A], ["F", 0xd8482e, 0xB8873A]].forEach(function(t){ var L = by[t[0]]; if(!L) return;
+        L.forEach(function(m){ if(m.tint === t[1]) m.tint = t[2]; (m.kd || []).forEach(function(q){ if(q.c === t[1]) q.c = t[2]; }); }); });
+      ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
+        L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x3A3632; else if(q.c === 0x3f6f55) q.c = 0x4A4540; }); }); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
