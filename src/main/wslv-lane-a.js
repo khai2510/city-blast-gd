@@ -3,7 +3,112 @@
   //   New hero/side builders for this lane go in their own (function(){ ... })() block below, copying the helper header of wslv-hero.js.
   (function(){
     var L = {
+      "Grand Arch":{"tnt":19,"L":{"name":"Grain Elevators","tier":"R","hard7":null,"keeps":[],"tip":"","ftip":"Break two legs on one side. It falls there.","base":{"*":"stiff-tip"},"pad":{"dx":0,"dz":0.5,"r":32.5},"yaw":0,"hard":false,"sol":[["tnt","A:x-",0,0],["tnt","A:x-",0,1],["tnt","C:z+",0,0],["tnt","C:z+",0,1],["tnt","D:z+",0,0],["tnt","D:z+",0,1],["tnt","E:z+",0,0],["tnt","E:z+",0,1],["tnt","G:x-",0,0],["tnt","G:x-",0,1],["tnt","H:z+",0,0],["tnt","H:z+",0,1],["tnt","I:z+",0,0],["tnt","I:z+",0,1]]},"set":[{"id":"A","kind":"wsElevator","x":0,"z":-14.5,"ns":3,"sh":5.6,"hx":3.0,"c":12597547},{"id":"B","kind":"wsElevator","x":-6.36,"z":-6.64,"ns":3,"sh":5.6,"hx":3.0,"c":13734952},{"id":"C","kind":"wsElevator","x":-12.73,"z":-0.27,"ns":2,"sh":5.6,"hx":3.0,"c":8952696},{"id":"D","kind":"wsElevator","x":-19.09,"z":6.09,"ns":2,"sh":5.6,"hx":3.0,"c":9539985},{"id":"E","kind":"wsElevator","x":-25.46,"z":12.46,"ns":2,"sh":5.0,"hx":3.0,"c":12597547},{"id":"F","kind":"wsElevator","x":6.36,"z":-6.64,"ns":3,"sh":5.6,"hx":3.0,"c":8952696},{"id":"G","kind":"wsElevator","x":12.73,"z":-0.27,"ns":2,"sh":5.6,"hx":3.0,"c":9539985},{"id":"H","kind":"wsElevator","x":19.09,"z":6.09,"ns":2,"sh":5.6,"hx":3.0,"c":12597547},{"id":"I","kind":"wsElevator","x":25.46,"z":12.46,"ns":2,"sh":5.0,"hx":3.0,"c":13734952}]},
     };
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
+  })();
+  // ---- lane A builders (slot 12 Lakeside Tower, LVPROC3 option a). Helper header copied from wslv-hero.js.
+  //   laSkyscraper = wsSkyscraper, same members; decor from LV/lakeside-tower/ART-REVIEW.md (granite base, arched door, bay windows,
+  //   stone bands, arched top storey, deep cornice). laBlock = wsBlock, same members; P.style gives each side building its own facade
+  //   (wh warehouse, club sandstone, corner shop with green awning, row rowhouses with dormers). Decor only rides on members.
+  (function(){
+    if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined" || typeof V5_PARTS === "undefined") return;
+    var H = A1.h, kd = l6KdAdd, api = M14.api, kq = H.kq, bar = H.bar, mem = H.mem;
+    var K = { wood:0xC58B55, woodD:0x8A5A33, woodL:0xE2B77E, woodW:0xB98A5E, log:0xA8703F, logD:0x7A4E2A, plank:0xD3A06A, plankD:0xA9784A,
+      red:0xB8432F, redD:0x8E3324, cream:0xF1E6CC, white:0xF6F2EA, glassD:0x6E97AD, lit:0xFFD98A, shingle:0x7C5A3C, shingleD:0x5E4330,
+      stone:0xB9B2A6, stoneD:0x8E877C, iron:0x3B4048, ironL:0x5C636D, gravel:0xB8AE9B, coal:0x5E5A57, coalD:0x45423F, ink:0x2B2F36,
+      headPaint:0x9B3B2E, headPaintD:0x742C22, green:0x3F6F55, greenD:0x2E5541, leaf:0x4F8F46, leafD:0x3C7438, trunk:0x7A5236, gold:0xE8B23A,
+      brick:0xB5543A, brickD:0x8C3E2B, brickL:0xC9714E, tile:0xB0503A, tileD:0x8E3E2D, slate:0x4F5A68, slateD:0x3B4450, copper:0x5FA08A, copperD:0x4A8270 };
+    var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
+    var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor) blocks[q].bg = g; };
+    var PLAIN = { a1mdC:"mdC", a1mdB:"mdB", a1slab:"mdC" };
+    var plain = function(n0){ for(var q = n0; q < blocks.length; q++){ var b = blocks[q], pk = PLAIN[b.key]; if(pk && MEMBERS[pk]){ b.key = pk; b.def = MEMBERS[pk]; b.hp = b.hp0 = MEMBERS[pk].hp; } } };
+    function onF(b, g, c, u, v, w, h, t, off){ var n = FN[b.a1face]; if(!n) return; var X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + (off || 0) + t/2;
+      kd(b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+    var L2 = function(w){ return 2*Math.max(w.half[0], w.half[2]); };
+    function win(w, u, v, ww, hh, lit, shut){ onF(w, "box", K.white, u, v, ww + 0.22, hh + 0.22, 0.07); onF(w, "box", lit ? K.lit : K.glassD, u, v, ww, hh, 0.09);
+      onF(w, "ibox", K.white, u, v, 0.06, hh, 0.11); onF(w, "ibox", K.white, u, v, ww, 0.06, 0.11); onF(w, "box", K.woodD, u, v - hh/2 - 0.12, ww + 0.4, 0.1, 0.16);
+      if(shut) [-1, 1].forEach(function(s){ onF(w, "box", shut, u + s*(ww/2 + 0.28), v, 0.42, hh + 0.1, 0.08); }); }
+    function gable(cx, cz, y, hx, hz, r, fl, col, colD, tint){
+      var at = mem("g7roofL", cx, y + 0.3, cz, 2*hx, 0.6, 2*hz, fl, null, null, tint || col); at.tint = tint || col; var yt = y + 0.6, sl = Math.atan2(r, hz);
+      [-1, 1].forEach(function(s){ kq(at, "box", s > 0 ? col : colD, cx, yt + r/2, cz + s*hz/2, 2*hx + 0.7, 0.24, Math.hypot(hz, r) + 0.45, 0, s*sl, 0);
+        for(var q = 1; q < 4; q++) kq(at, "ibox", colD, cx, yt + r*q/4 + 0.13, cz + s*hz*(1 - q/4), 2*hx + 0.72, 0.06, 0.12, 0, s*sl, 0);
+        kd(at, "box", K.woodD, cx + s*(hx + 0.32), yt + r/2 - 0.1, cz, 0.1, 0.2, 2*hz + 0.6); });
+      kd(at, "box", colD, cx, yt + r + 0.04, cz, 2*hx + 0.8, 0.3, 0.4);
+      [-1, 1].forEach(function(s){ kd(at, "prism", tint || col, cx + s*(hx - 0.06), yt + r/2, cz, 0.14, r, 2*hz, 0, 0, 0); });
+      return at; }
+    var STONE = 0xEFE6D2;
+    // ---- slot 12 tower (members as wsSkyscraper)
+    V5_PARTS.laSkyscraper = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 5.0, hz = P.hz || 4.5, SH = P.sh || 3.6, NS = P.ns || 16, y = 0, sts = [];
+      var br = P.tint || 0xC2643C, brD = 0x9C4A2B, brL = 0xD27A4E, gran = 0x9E958A, granD = 0x7A7268, stone = STONE;
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", K.stone, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hz + 2.6);
+      kd(base, "box", stone, 0, 0.12, hz + 1.1, 3.6, 0.2, 1.2); kd(base, "box", stone, 0, 0.3, hz + 0.8, 3.0, 0.2, 0.7);   // the entrance steps
+      for(var s2 = 0; s2 < NS; s2++){ var gb = s2 < 2, h = s2 === 0 ? SH + 0.8 : SH;
+        var st = H.boxSt({ y0:y, h:h, hx:hx, hz:hz, nx:gb ? (s2 === 0 && P.gnx || 3) : (P.unx || 2), nz:gb ? (s2 === 0 && P.gnz || 3) : 2, pw:gb ? (s2 === 0 && P.gpw || 1.1) : (P.pw || 1.2), mw:gb ? (s2 === 0 && P.gpw ? P.gpw*0.95 : 1.0) : (P.pw || 1.2)*0.9, fl:s2, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.35, tp:gb ? granD : brD, td:brD, tw:gb ? gran : br }); sts.push(st);
+        st.walls.forEach(function(wl, j){ var l = L2(wl), fr = wl.a1face === "z+", sd = wl.a1face === "x+";
+          onF(wl, "box", gb ? gran : ((s2 + j) % 2 ? br : brL), 0, 0, l, h - 0.1, 0.03);
+          if(gb){ for(var r = 0; r < 3; r++) onF(wl, "ibox", granD, 0, -h/2 + (r + 1)*h/4, l, 0.08, 0.06);   // rusticated granite courses
+            var door = s2 === 0 && fr && Math.abs(wl.spawn.x) < 1.2;
+            if(door){ onF(wl, "box", K.ink, 0, -h/2 + 1.6, 2.4, 3.2, 0.08); onF(wl, "box", stone, -1.35, -h/2 + 1.7, 0.35, 3.4, 0.14); onF(wl, "box", stone, 1.35, -h/2 + 1.7, 0.35, 3.4, 0.14);
+              onF(wl, "box", stone, 0, -h/2 + 3.45, 3.1, 0.45, 0.16); onF(wl, "box", stone, 0, -h/2 + 3.75, 0.5, 0.5, 0.2); onF(wl, "box", K.lit, 0, -h/2 + 3.0, 1.6, 0.4, 0.1); }
+            else { var n = Math.max(1, Math.round(l/2.6)); for(var q = 0; q < n; q++){ var u = -l/2 + (q + 0.5)*l/n; onF(wl, "box", granD, u, -0.2, 1.9, h - 1.2, 0.06); onF(wl, "box", K.glassD, u, -0.3, 1.5, h - 1.6, 0.08); onF(wl, "box", K.lit, u, h/2 - 1.0, 1.2, 0.3, 0.1); } }
+            if(s2 === 1) onF(wl, "box", stone, 0, h/2 - 0.25, l + 0.8, 0.5, 0.4);   // the cornice of the granite base
+            if(s2 === 0 && fr && !door) onF(wl, "box", 0x2F5D62, 0, h/2 - 0.5, l, 0.5, 0.12); return; }
+          var n2 = Math.max(2, Math.round(l/1.6)), top = s2 === NS - 1; for(var q = 0; q < n2; q++){ var u = -l/2 + (q + 0.5)*l/n2;
+            if(top){ onF(wl, "box", stone, u, 0.2, 1.0, 1.9, 0.07); onF(wl, "box", (q + j) % 3 ? K.glassD : K.lit, u, 0.1, 0.7, 1.5, 0.09); onF(wl, "box", stone, u, 1.05, 0.85, 0.25, 0.12);
+              onF(wl, "box", stone, u, 1.3, 0.55, 0.22, 0.14); onF(wl, "box", stone, u, 1.48, 0.25, 0.16, 0.15); }   // round-headed arches (stepped)
+            else win(wl, u, 0.15, 0.7, 1.55, (q*5 + j*3 + s2*7) % 5 === 0); }
+          if(s2 % 4 === 1) onF(wl, "box", stone, 0, h/2 - 0.22, l + 0.5, 0.45, 0.25);   // a stone band every 4 storeys, all round
+          if((fr || sd) && !top) [-1, 1].forEach(function(e){ onF(wl, "box", brD, e*l*0.27, 0, 2.2, h, 0.9); onF(wl, "box", K.glassD, e*l*0.27, 0.25, 1.6, 1.5, 0.95); onF(wl, "box", stone, e*l*0.27, -h/2 + 0.45, 2.2, 0.75, 0.95); }); });
+        st.piers.forEach(function(p){ kd(p, "ibox", gb ? granD : brD, p.spawn.x, y + h/2, p.spawn.z, 2*p.half[0] + 0.1, h, 2*p.half[2] + 0.1); if(s2 === 0) kd(p, "box", granD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4); });
+        y += h; }
+      var rf = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hz, NS, null, null, brD); rf.tint = brD;
+      kd(rf, "box", stone, 0, y + 0.15, 0, 2*hx + 2.4, 0.9, 2*hz + 2.4); kd(rf, "box", brD, 0, y + 0.75, 0, 2*hx + 1.6, 0.35, 2*hz + 1.6);   // the deep cornice
+      for(var e = -1; e <= 1; e += 2) for(var q = -hx + 0.3; q <= hx - 0.2; q += 0.6){ kd(rf, "ibox", stone, q, y - 0.45, e*(hz + 0.35), 0.3, 0.3, 0.3); }   // dentils front / back
+      for(var q2 = -hz + 0.3; q2 <= hz - 0.2; q2 += 0.6) [-1, 1].forEach(function(e){ kd(rf, "ibox", stone, e*(hx + 0.35), y - 0.45, q2, 0.3, 0.3, 0.3); });
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(c){ kd(rf, "box", stone, c[0]*(hx + 0.5), y - 0.6, c[1]*(hz + 0.5), 0.6, 1.2, 0.6); });   // corner brackets
+      [[0, hz], [0, -hz], [hx, 0], [-hx, 0]].forEach(function(c){ var X = c[0] !== 0; kd(rf, "box", brL, c[0]*0.98, y + 1.3, c[1]*0.98, X ? 0.3 : 2*hx, 0.9, X ? 2*hz : 0.3); });
+      kd(rf, "box", brD, -hx*0.35, y + 1.9, -hz*0.3, 2.6, 2.6, 2.4); kd(rf, "box", stone, -hx*0.35, y + 3.25, -hz*0.3, 2.9, 0.2, 2.7); kd(rf, "icyl", K.iron, hx*0.5, y + 3.0, hz*0.4, 0.07, 4.6, 0.07); kd(rf, "box", 0x2F6FB0, hx*0.5 + 0.55, y + 4.8, hz*0.4, 1.0, 0.6, 0.04);
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hz + 3 };
+    };
+    // ---- slot 12 side buildings (members as wsBlock, brick). P.style: wh | club | corner | row
+    V5_PARTS.laBlock = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 5.0, hz = P.hz || 4.0, SH = P.sh || 3.6, NS = P.ns || 5, y = 0, sty = P.style || "wh";
+      var nx = P.nx || (hx >= 6 ? 3 : 2), nz = P.nz || 2, tint = P.tint || K.brick, tD = P.tintD || K.brickD, trim = STONE;
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", K.stone, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hz + 2.6);
+      kd(base, "box", 0x8E877C, 0, 0.08, hz + 1.0, 2*hx + 2.4, 0.1, 1.0);   // the pavement in front
+      for(var s2 = 0; s2 < NS; s2++){ var gr = s2 === 0, top = s2 === NS - 1, h = gr ? SH + 0.6 : SH;
+        var st = H.boxSt({ y0:y, h:h, hx:hx, hz:hz, nx:nx, nz:nz, pw:gr ? (P.gpw || 1.0) : 0.8, mw:gr ? (P.gpw ? P.gpw*0.95 : 0.9) : 0.7, fl:s2, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.35, tp:tD, td:tD, tw:tint });
+        st.walls.forEach(function(wl, j){ var l = L2(wl), fr = wl.a1face === "z+" || wl.a1face === "x-", n, q, u;
+          onF(wl, "box", tint, 0, 0, l, h - 0.1, 0.03);
+          if(sty === "corner" && gr && fr){ onF(wl, "box", K.glassD, 0, -0.3, l - 0.4, h - 1.6, 0.06); onF(wl, "box", K.lit, 0, -0.4, l - 0.9, h - 2.2, 0.08);
+            onF(wl, "box", K.green, 0, h/2 - 1.0, l + 0.3, 0.25, 1.3); onF(wl, "box", K.greenD, 0, h/2 - 1.25, l + 0.3, 0.3, 1.35); onF(wl, "box", trim, 0, h/2 - 0.3, l + 0.1, 0.3, 0.12); return; }
+          if(sty === "row" && gr && fr){ n = 3; for(q = 0; q < n; q++){ u = -l/2 + (q + 0.5)*l/n; onF(wl, "box", K.ink, u - 0.6, -h/2 + 1.3, 1.0, 2.4, 0.07); onF(wl, "box", trim, u - 0.6, -h/2 + 2.65, 1.3, 0.25, 0.12);
+              onF(wl, "box", trim, u - 0.6, -h/2 + 0.2, 1.6, 0.4, 0.6); win(wl, u + 0.8, 0.2, 0.8, 1.5, q === 1); } return; }
+          if(sty === "club" && fr && s2 <= 1){ if(gr){ onF(wl, "box", K.ink, 0, 0.6, 2.2, h + 1.4, 0.07); onF(wl, "box", K.glassD, 0, 1.4, 1.8, 2.6, 0.09); }
+            onF(wl, "box", trim, -1.4, 0, 0.4, h, 0.18); onF(wl, "box", trim, 1.4, 0, 0.4, h, 0.18);
+            [-1, 1].forEach(function(e){ onF(wl, "box", trim, e*(l/2 - 0.3), 0, 0.5, h, 0.2); });
+            if(!gr){ onF(wl, "box", trim, 0, h/2 - 0.2, 2.4, 0.3, 0.16); onF(wl, "box", trim, 0, h/2 + 0.05, 1.4, 0.3, 0.16); } return; }
+          if(gr){ onF(wl, "box", 0x8E877C, 0, -h/2 + 0.5, l, 1.0, 0.08); }
+          n = Math.max(1, Math.round(l/(sty === "wh" ? 2.0 : 1.9)));
+          for(q = 0; q < n; q++){ u = -l/2 + (q + 0.5)*l/n;
+            if(sty === "wh" && top){ onF(wl, "box", trim, u, 0.2, 1.1, 1.9, 0.07); onF(wl, "box", K.glassD, u, 0.1, 0.8, 1.5, 0.09); onF(wl, "box", trim, u, 1.05, 0.6, 0.25, 0.12); onF(wl, "box", trim, u, 1.25, 0.3, 0.15, 0.13); }
+            else win(wl, u, 0.15, sty === "wh" ? 1.1 : 0.85, 1.45, (q*7 + j*3 + s2*5 + (P.seed || 0)) % 4 === 0, sty === "row" ? K.greenD : 0); }
+          if(sty === "club") [-1, 1].forEach(function(e){ onF(wl, "box", trim, e*(l/2 - 0.3), 0, 0.5, h, 0.2); });
+          onF(wl, "box", trim, 0, h/2 - 0.15, l + 0.2, 0.25, 0.1); });
+        st.piers.forEach(function(p){ kd(p, "ibox", sty === "wh" ? 0x6E3524 : tD, p.spawn.x, y + h/2, p.spawn.z, 2*p.half[0] + 0.12, h, 2*p.half[2] + 0.12); if(gr) kd(p, "box", K.stoneD, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.3, 0.7, 2*p.half[2] + 0.3); });
+        y += h; }
+      if(sty === "row"){ var at = gable(0, 0, y, hx, hz, P.rr || 2.6, NS, K.slate, K.slateD);
+        [-1, 1].forEach(function(e){ kd(at, "box", tint, e*hx*0.45, y + 1.5, hz*0.55, 1.4, 1.4, 1.0); kd(at, "box", K.glassD, e*hx*0.45, y + 1.5, hz*0.55 + 0.52, 0.8, 0.9, 0.04); kd(at, "prism", K.slateD, e*hx*0.45, y + 2.5, hz*0.55, 1.6, 0.7, 1.2, 0, Math.PI/2, 0); });
+        kd(at, "box", tD, hx*0.6, y + 3.2, 0, 0.8, 1.6, 0.8); }
+      else { var rf = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hz, NS, null, null, K.slate); rf.tint = K.slate;
+        var cH = sty === "wh" ? 1.1 : 0.7; kd(rf, "box", trim, 0, y + 0.2, 0, 2*hx + (sty === "wh" ? 1.4 : 0.8), 0.6, 2*hz + (sty === "wh" ? 1.4 : 0.8));
+        [[0, hz], [0, -hz], [hx, 0], [-hx, 0]].forEach(function(c){ var X = c[0] !== 0; kd(rf, "box", tD, c[0]*0.98, y + 0.9, c[1]*0.98, X ? 0.3 : 2*hx, cH, X ? 2*hz : 0.3); });
+        if(sty === "wh"){ [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(c){ kd(rf, "box", trim, c[0]*(hx + 0.4), y - 0.4, c[1]*(hz + 0.4), 0.5, 0.9, 0.5); }); kd(rf, "box", tD, -hx*0.4, y + 1.7, -hz*0.3, 2.2, 2.2, 2.0); }
+        if(sty === "club"){ kd(rf, "prism", trim, 0, y + 1.6, hz - 0.1, 4.0, 1.2, 0.4, 0, 0, 0); }
+        if(sty === "corner"){ kd(rf, "box", trim, 0, y + 1.3, hz - 0.1, 2*hx, 0.25, 0.3); kd(rf, "box", K.iron, hx*0.4, y + 1.0, -hz*0.2, 1.2, 0.8, 1.2); } }
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hz + 3 };
+    };
   })();
   // ---- end main/wslv-lane-a.js
