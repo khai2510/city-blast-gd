@@ -147,6 +147,11 @@
           H.add(top, "prism", 0xC4985F, cx, H0 - 0.2 + 1.05, z1 + 0.42, 0.06, 1.4, W - 1.6, 0, Math.PI/2, 0); }
       });
     };
+    // P1 readability (Lead 09/12, docs/lvart/weakpoint): make the lesson's load members read at 393 px. Look only.
+    // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
+    RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
+      L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
+        (b.kd || []).forEach(function(q){ if(q.g === "box" || q.g === "ibox") q.c = q.c === 0x4a5560 ? q.c : 0x8E7F6A; }); }); }); };
     RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
