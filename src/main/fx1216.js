@@ -274,7 +274,9 @@
     FX.dblTnt = Q16.get("fx1236") !== "0"; FX.dbl36 = { held:0, blast:0, late:0, placedLate:0 };
     if(FX.dblTnt){ var pend36 = null, last36 = null, MS36 = 600, PX36 = 40;
       var t2c36 = function(){ try{ return window.__blast.tap2 && window.__blast.tap2.on() ? window.__blast.tap2.charges() : []; }catch(e){ return []; } };
-      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || !!document.querySelector("#bbar .r20arm"); };
+      var ph36 = "", plan36 = 0; (function tk36(){ try{ if(phase !== ph36){ ph36 = phase; if(phase === "plan") plan36 = performance.now(); } }catch(e){} requestAnimationFrame(tk36); })();
+      // the first 300 ms of planning: taps kept during "build" are replayed here (polish R22 / FIX-1225), not a player's double tap
+      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
       var blast36 = function(){ if(placedCount() > 0){ FX.dbl36.blast++; audioInit(); startCountdown(); } };
       var ot36 = onTap; onTap = function(x, y){
         if(skip36()){ pend36 = null; last36 = null; return ot36.apply(this, arguments); }
