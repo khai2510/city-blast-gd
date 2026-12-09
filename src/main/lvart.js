@@ -39,20 +39,22 @@
       var x = rf.spawn.x + rf.half[0]*0.45, z = rf.spawn.z + rf.half[2]*0.25, y = rf.spawn.y + rf.half[1];
       H.add(rf, "box", 0x9A9286, x, y + 1.1, z, 1.0, 2.6, 1.0); H.add(rf, "box", 0x7D766B, x, y + 2.45, z, 1.25, 0.2, 1.25);
       H.add(rf, "box", 0x3B3530, x, y + 2.58, z, 0.6, 0.06, 0.6); }
-    // L1 Twin Mills: the smock mills' boards were the colour of the sand lot (beige on beige: the mill sank into the ground). A
-    // whitewashed weatherboard body with tarred posts and belts, red-framed sails; mill B gets a green door so the twins differ.
+    // L1 Twin Mills (round 2, Khai 09/12: round 1 was "trẻ con", not architecture): a real tarred smock mill. Weatherboard body in
+    // tar-black (two close tones), the storey curbs, cap and sail lattice in white lead paint, natural canvas cloth, a dark green door;
+    // the trestle stays raw timber. Contrast comes from paint on the details, not from candy colours.
     RECIPES["Twin Mills"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
-      H.paint(L, { 0xe7c590:0xF2ECE0, 0xf0d2a0:0xE6DCCA, 0x8a5a33:0x5A4032 });
-      H.paintIf(L, { 0xc58b55:0xA03A2A }, function(q, b){ return wy(q, b) > 12; });
-      if(id === "B") H.paint(L, { 0xb8432f:0x3F6F55 }); }); };
+      H.paint(L, { 0xe7c590:0x3F3833, 0xf0d2a0:0x4A423B, 0x5b4a3e:0xE9E3D6, 0xb8432f:0x2F4A3A, 0xfbf6ea:0xD6C8AE });
+      H.paintIf(L, { 0x8a5a33:0xE9E3D6, 0xc58b55:0xE9E3D6 }, function(q, b){ return wy(q, b) > 5.2; });
+      H.paintIf(L, { 0x8a5a33:0x5A4032 }, function(q, b){ return wy(q, b) <= 5.2; }); }); };
     // L2 Pit Head: the headframe and bins already tell the story; the cabins get the cabin dress.
     RECIPES["Pit Head"] = function(by){ cabin(by.E); cabin(by.F); };
-    // L3 Market Hall: six identical half-timbered rows. Paired colours front to back (symmetry kept): butter, salmon, cream infill;
-    // the timber frame one step darker so the half-timbering reads at phone size.
-    RECIPES["Market Hall"] = function(by){ var fill = { B:0xF3D98F, C:0xF3D98F, D:0xF2C3A4, E:0xF2C3A4, F:0xF1E6CC, G:0xF1E6CC };
+    // L3 Market Hall (round 2): a half-timbered market street. Oak frame near black-brown; infill in historic limewash tones that
+    // differ by pair front to back (lime white, ochre lime, rose lime: low saturation, the timber carries the read); the hall itself
+    // in lime white; stall awnings in deep madder instead of toy red.
+    RECIPES["Market Hall"] = function(by){ var fill = { A:0xEDE6D6, B:0xEDE6D6, C:0xEDE6D6, D:0xE2CFA6, E:0xE2CFA6, F:0xDCC3AE, G:0xDCC3AE };
       Object.keys(fill).forEach(function(id){ var L = by[id]; if(!L) return; var m = {}; m[0xf1e6cc] = fill[id];
         H.tint(L, m, "wwall"); H.paint(L.map(function(b){ return { tint:null, kd:b.kd }; }), m, "box");
-        H.paint(L, { 0x8a5a33:0x6A4329 }); }); };
+        H.paint(L, { 0x8a5a33:0x4A3323, 0xd8442e:0x9A3A2C }); }); };
     RECIPES["Lighthouse"] = function(by){ cabin(by.E); cabin(by.F); };
     RECIPES["Red Barn"] = function(by){ cabin(by.E); cabin(by.F); };
     LA.RECIPES = RECIPES;
