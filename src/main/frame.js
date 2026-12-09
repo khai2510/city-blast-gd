@@ -157,15 +157,23 @@
         S.sxT = Math.max(lx1 - VW + SIDE_PX, Math.min(lx0 - SIDE_PX, S.sxT)); S.syT = Math.max(ly1 - (VH - A.b), Math.min(ly0 - A.t, S.syT)); S.guardN = it; }
       S.key = [VW, VH, A.t, A.b, yw.toFixed(3), focusY.toFixed(2)].join(); };
     // F6: one distance for the 4 faces (and the sway): the lot (S.lpts) fitted on both sides of the main building's projected centre
-    var fitCH = function(S){ var A = area(), y0 = baseYaw + (S.turn ? S.yaw0D || 0 : S.yawD), D = 6, DE = 0, q, s, it, d, g, h, c, k, tn = S.turn ? 4 : 1;   // F7 ?cam45=1: the turn's yaws too
+    var fitCH = function(S){ var A = area(), y0 = baseYaw + (S.turn ? S.yaw0D || 0 : S.yawD), D = 6, DE = 0, GY = [], q, s, it, d, g, h, c, k, tn = S.turn ? 4 : 1;   // F7 ?cam45=1: the turn's yaws too
       for(q=0;q<4;q++) for(var u=0;u<tn;u++) for(s=-1;s<=1;s++){ var yw = y0 + q*Math.PI/2 + (S.turn || 0)*u/3 + s*0.06; d = Math.max(6, S.D || dist);
         for(it=0; it<16; it++){ g = ndc(S.lpts, yw, S.pitch, d, S.hx, focusY, S.hz); h = ndc(S.cpts, yw, S.pitch, d, S.hx, focusY, S.hz); c = (h.x0 + h.x1)/2;
           k = Math.max(Math.max(c - g.x0, g.x1 - c)*VW/2/(VW/2 - SIDE_PX), (g.y1 - g.y0)/2*VH/(FILL_HH*A.h)); d = Math.max(6, d*k); if(Math.abs(k - 1) < 0.002) break; }
         if(!q && !s && !u) S.D0 = d; D = Math.max(D, d);
-        if(CF.near < 1 && (CF.nearG === "all" || (u === tn - 1 && !q && !s))){ g = ndc(S.lpts, yw, S.pitch, d, S.hx, focusY, S.hz); h = ndc(S.cpts, yw, S.pitch, d, S.hx, focusY, S.hz); c = (h.x0 + h.x1)/2;
-          // CAM-NEAR guard: never so close that a building leaves the screen (sides) or the play height, on any face / sway / turn yaw
-          var ex = Math.max(c - g.x0, g.x1 - c)/0.97, ey = (g.y1 - g.y0)/2*VH/(0.97*A.h); DE = Math.max(DE, d*Math.max(ex, ey)); } }
-      S.D = Math.max(6, D*CF.near, CF.near < 1 && CF.nearG !== "off" ? DE : 0); S.nearK = +(S.D/D).toFixed(3); };
+        if(CF.near < 1 && (CF.nearG === "all" || (u === tn - 1 && !q && !s))) GY.push(yw); }
+      // CAM-NEAR guard: never so close that a building leaves the screen (16 px sides) or the play height on the guarded yaws. It sees what the
+      // opening checks see (the lot + every target / protected member + dress), with a 5 % margin: the inner camera (m14 tilt / its own
+      // position) ends a few % closer than this model (L18 measured 367 px wide where the model said 361), and both centrings are checked
+      // (on the main building and with no view offset: on L18 the inner camera did not apply the 17 px offset, the lot sat 22 px right).
+      DE = Math.max(6, D*CF.near);
+      if(CF.near < 1 && CF.nearG !== "off" && GY.length){ var GP = S.lpts; try{ var HP = heroPts(true); if(HP && HP.pts && HP.pts.length){ GP = new Float32Array(S.lpts.length + HP.pts.length); GP.set(S.lpts); GP.set(HP.pts, S.lpts.length); } }catch(eG){ console.error("main/frame.js CAM-NEAR guard", eG); }
+        for(it=0; it<6; it++){ var pg = S.pitch, de = 0;
+          GY.forEach(function(yw){ var g2 = ndc(GP, yw, pg, DE, S.hx, focusY, S.hz), h2 = ndc(S.cpts, yw, pg, DE, S.hx, focusY, S.hz), c2 = (h2.x0 + h2.x1)/2;
+            de = Math.max(de, 1.05*DE*Math.max(Math.max(c2 - g2.x0, g2.x1 - c2, -g2.x0, g2.x1)*VW/2/(VW/2 - SIDE_PX), (g2.y1 - g2.y0)/2*VH/(0.97*A.h))); });
+          if(de <= DE*1.002) break; DE = de; } }
+      S.D = Math.max(6, D*CF.near, DE); S.nearK = +(S.D/D).toFixed(3); };
     // F6: the view offset for the current yaw at the fixed distance: the main building centred across, the lot centred in the play height
     var placeCH = function(S){ var A = area(), yw = baseYaw + S.yawD, d = S.D, g = ndc(S.lpts, yw, S.pitch, d, S.hx, focusY, S.hz), h = ndc(S.cpts, yw, S.pitch, d, S.hx, focusY, S.hz);
       S.sxT = (1 + (h.x0 + h.x1)/2)/2*VW - VW/2; S.syT = (1 - (g.y0 + g.y1)/2)/2*VH - A.cy;

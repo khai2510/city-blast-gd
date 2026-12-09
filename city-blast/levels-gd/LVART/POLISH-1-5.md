@@ -13,7 +13,7 @@
 | 21 Floodlit Stand | khán đài xám một khối, hai cột đèn |
 | 23 Glass Point | hai toà hộp nhỏ 3 tầng hai bên, giống nhau |
 | 47 Telephone Exchange | khối xám trơn, cửa sổ lưới đều |
-| 54 Canal Row | các tháp mảnh nhỏ, đứng xa, không chi tiết đọc được |
+| ~~54 Canal Row~~ | soát lại 09/12 16:10 (`lv54-check-0912.jpg`): 8 nhà kênh đã có mái hồi, 6 màu gạch khác nhau, cửa hàng tầng trệt, chóp tháp giữa → **không còn đơn sơ, không chỉnh** (đúng ý Khai: chỉ chỉnh màn đơn sơ). Nhà nhỏ ở 393 px là chuyện camera/bố cục của Level (màn đang là "tường" CURVE ưu tiên 2), không phải trang trí. |
 | 22 Roadside Motel, 32 The Bullet, 41 The Pencil, 42 Tube Bundle, 43 The Splinter | nhà gạch mái đỏ phụ cùng một mẫu, dùng lại ở nhiều màn |
 
 Lưu ý: màn 12–20 Level đang dựng lại theo chặng CH12-20, nên không đụng.
