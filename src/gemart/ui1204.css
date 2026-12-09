@@ -296,3 +296,21 @@ html.rm body button.big:active,html.rm body #play:active,html.rm body #blast:act
    8 px under node 2, so the first two nodes (and the pin of the current one) lift together by 32 map px (~14 screen px; the map
    layer is scaled x0.43-0.46). They stay on their road. translate is its own property: the pressed state's transform still works. */
 html body #cityMap .cmIn>button.cmN:nth-of-type(-n+2),html body #cityMap .cmIn>button.cmN:nth-of-type(-n+2).cur+.cmPin{translate:0 -32px}
+/* UX-208 (tester 09/12): Upgrades showed 4.3 rows at rest on i15 (5 x 104 px rows + 12 px gaps = 568 px in a 527 px list), the fifth
+   (Slow-Mo) under the fade. One list = 8 px gaps (UI-STANDARDS §2); rows 92 px with the same content re-centred (icon 72, name, line,
+   pips, price 96 x 48): all 5 rows clear on i15. SE (413 px) cannot hold 5: rows 84 px so 4 are whole and the 5th peeks (it scrolls). */
+html.fx3e body #ups.sh2Ups{gap:8px!important}
+html.fx3e body #ups .up2{height:92px!important}
+html.fx3e body #ups .up2 .ic2{top:7px!important}
+html.fx3e body #ups .up2 .nm2{top:6px!important}
+html.fx3e body #ups .up2 .ef2{top:37px!important}
+html.fx3e body #ups .up2 .pip2{top:63px!important}
+html.fx3e body #ups .up2 .pb2{top:19px!important}
+@media (max-height:700px){
+html.fx3e body #ups .up2{height:84px!important}
+html.fx3e body #ups .up2 .ic2{top:3px!important}
+html.fx3e body #ups .up2 .nm2{top:3px!important}
+html.fx3e body #ups .up2 .ef2{top:32px!important}
+html.fx3e body #ups .up2 .pip2{top:57px!important}
+html.fx3e body #ups .up2 .pb2{top:15px!important}
+}
