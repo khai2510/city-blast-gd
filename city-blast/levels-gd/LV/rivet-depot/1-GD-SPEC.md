@@ -7,3 +7,5 @@ Bậc Thường. Bài học: "Drop it on the barrels. They do the rest." Kiến 
 | 6 thùng | tanks x 4,5…9,5, z −0,6 / 2,4 | | | |
 r1 (lv.js check 09/12): bot thường 10/10, TNT dùng 50 % (trượt 70–80), 3 quả 47 % theo khối lượng (đạt), nửa bom 100 % (trượt), sập lớn 70–98 %, dây chuyền T → W 81 %, đứng yên 0 %. Chi tiết: check-r1.txt.
 Theo Lead 09/12: để sau ?wip=1 tới khi Level Art thêm 1 cặp toà (~+6 chân) hoặc Khai trả lời luật TNT > 20.
+
+r2 (PICK-34c, + P kho phụ tùng x −8,5 / Q nhà điều độ x 7, z −13; check-r2-34c.txt): bot thường 10/10, **TNT dùng 72 % (đạt cổng 7)**, 3 quả 39 % theo khối lượng (đạt), nửa bom 100 % theo khối lượng (game 96 %) trượt, dây chuyền T → P 98 %, đứng yên 0 %. Vẫn để sau ?wip=1 chờ Lead (cổng 4).

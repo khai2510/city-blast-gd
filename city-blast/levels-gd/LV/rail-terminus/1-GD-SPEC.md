@@ -11,3 +11,5 @@ Bậc Thường (D ≈ 18). Bài học L5 thứ tự: "Tower out first, then the
 | 4 | 26b, 2 mái ga ra hai bên sảnh (x ±23, z −15) | 10/10 | 48 % (10/21) | — | không che chân |
 
 Vì sao dừng: tháp đổ với 2 quả, mỗi toà còn lại đổ với ~1 quả/chân mặt trước; tổng chân thật sự cần ≈ 10. Muốn TNT dùng 70–80 % với 21 quả thì cần ~16 chân độc lập phải phá. Đạt: tháp 62,2 m, sảnh 17,8 m, mái ga 15,6 m, CAM-ONE, TNT 21, đứng yên.
+
+r5 (PICK-26c, + 2 ki-ốt K/J x ±6,25 z 17,5; cb41dab): bot thường thắng với 10–12/21 — tháp đổ về trước đè luôn ki-ốt, không thêm TNT cần. Giữ PARKED, sau ?wip=1.
