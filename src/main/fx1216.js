@@ -265,6 +265,29 @@
           if(slowLeft > 0){ if(own34){ own34 = false; ffwd = false; window.__ffK = 3; } }
           else if(!own34 && !ffwd){ own34 = true; ffwd = true; window.__ffK = k34; }
         }catch(e){} requestAnimationFrame(tick34); }; }
+    // FIX-1236 (Lead 09/12 from lane A, AI tester L7, 4 of 5 players): the hint "Double-tap the TNT!" made players tap a PLACED TNT twice;
+    //   a beginner's two taps are often > 300 ms apart (tap2 T4 window), so each became a stacked TNT (STACKOK): 2 TNT lost, no BLAST.
+    //   Now (outside the L1 lesson, no booster aimed): (a) a tap ON an unfired TNT waits 600 ms: a 2nd tap within 40 px in that time =
+    //   BLAST and nothing placed; no 2nd tap = the stack is placed as before (late by 0.6 s, stacking stays allowed). (b) a 2nd tap within
+    //   600 ms / 40 px of a tap that just placed a TNT = BLAST, nothing more placed (tap2 already does this under 300 ms).
+    //   Same 600 ms / 40 px as the L1 lesson's beginner double tap (tap2 TUT_DBL). Input only, no physics change. ?fx1236=0 = before.
+    FX.dblTnt = Q16.get("fx1236") !== "0"; FX.dbl36 = { held:0, blast:0, late:0, placedLate:0 };
+    if(FX.dblTnt){ var pend36 = null, last36 = null, MS36 = 600, PX36 = 40;
+      var t2c36 = function(){ try{ return window.__blast.tap2 && window.__blast.tap2.on() ? window.__blast.tap2.charges() : []; }catch(e){ return []; } };
+      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || !!document.querySelector("#bbar .r20arm"); };
+      var blast36 = function(){ if(placedCount() > 0){ FX.dbl36.blast++; audioInit(); startCountdown(); } };
+      var ot36 = onTap; onTap = function(x, y){
+        if(skip36()){ pend36 = null; last36 = null; return ot36.apply(this, arguments); }
+        var now = performance.now();
+        if(pend36){ var p = pend36; pend36 = null; clearTimeout(p.tm);
+          if(now - p.t <= MS36 && Math.hypot(x - p.x, y - p.y) <= PX36){ last36 = null; blast36(); return; }
+          ot36.call(this, p.x, p.y); FX.dbl36.placedLate++; }   // a different tap came first: the held stack is placed now, then this tap as usual
+        if(last36 && now - last36.t <= MS36 && Math.hypot(x - last36.x, y - last36.y) <= PX36 && placedCount() > last36.n){ last36 = null; FX.dbl36.late++; blast36(); return; }
+        var onT = t2c36().some(function(c){ return c.on && Math.hypot(c.x - x, c.y - y) <= 24; });
+        if(onT){ FX.dbl36.held++; var self = this; pend36 = { x:x, y:y, t:now, tm:setTimeout(function(){ var p = pend36; pend36 = null; if(p && !skip36()){ FX.dbl36.placedLate++; ot36.call(self, p.x, p.y); } }, MS36) }; last36 = null; return; }
+        var n0 = placedCount(), r = ot36.apply(this, arguments);
+        last36 = placedCount() > n0 && phase === "plan" ? { x:x, y:y, t:now, n:n0 } : null;
+        return r; }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
