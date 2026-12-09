@@ -37,3 +37,7 @@ L4 "break the top, undo the bottom" for slot 10 (LESSONS-6-10 plan): would need 
 Final positions: lookout (−14, −6), bins (3, −17), (21, 6), lodges (11, 2), (−4, 8). Pad (1, −4) r 28. TNT 12.
 Headline: architecture rows 9 fail → 0; TNT used 100 % → 67 %. Image `docs/levels/10-fire-lookout-before-after.png`.
 Left: gate 3 54 % (lookout + 1 is just over half by mass), gate 7 67 %. Next step if allowed: TNT 12 → 11 (gate 7 ≈ 73 %); AI tester not run on a parked level.
+
+## 5. Follow-up (Lead 09/12): TNT 12 → 11
+lv.js: TNT used 78 % ✓ · half 80 % (mass) ✓ · casual 10/10 · chain G→B · big collapse 53–99 % · best-3 54 % (mass) ✗ · architecture ✓.
+AI tester 3/3, phê 4. Still parked on gate 3 only (54 % vs < 50 %).
