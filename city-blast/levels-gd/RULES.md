@@ -34,6 +34,7 @@ Other bands (game-designer skill §3, hard-level skill criteria.md §3) do NOT a
 | ≥ 12 | > 20, and the level must really NEED it: TNT used on a win inside §2 (a level won with 9 of 22 fails) | BLDG-TNT20, RULES1 |
 | Sky Saucer (53) | 9 today — OPEN: exception or retune | L32-AT53, BLDG-TNT20 |
 Reach > 20 with a bigger level (more / taller buildings), never by padding the count.
+Engine fact for counting TNT (lanes A/C, 09/12): a building falls when the ground legs of ONE face each take about 1 TNT; `pierTnt` does not change this on walled storeys, and it only counts TNT in the same blast (spreading single TNT over waves never drops it). So real TNT need ≈ ground legs on the falling faces + barrels; > 20 real TNT needs about 20 such legs across the level.
 
 ## 4. Buildings and architecture
 | Rule | Value | D |
