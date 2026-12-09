@@ -90,6 +90,7 @@
     RECIPES["The Bullet"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0x9C4A33, 0x8E4430], pier:0x6E3324, shut:0x2B2F36, quoin:0xE3DCCB }); }); };
     RECIPES["The Pencil"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xC4B08A, 0xB9A47E], pier:0x9E8A66, shut:0xF1E6CC, roof:0x4F5560, roofD:0x3E434C, band:0xA0503A }); }); };
     RECIPES["Tube Bundle"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { render:0xEDE6D6, brick:[0xB5543A, 0xB5543A], pier:0x8C3E2B, shut:0x7A2E2A, roof:0x4A4F5C, roofD:0x3A3E48 }); }); };
+    RECIPES["Tock Yard"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0x8E5A44, 0x835240], pier:0x5E3A2C, shut:0x2E5541, quoin:0xD9CFBD }); }); };
     RECIPES["The Splinter"] = function(by){ wing(by.B); wing(by.C); };
     RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
