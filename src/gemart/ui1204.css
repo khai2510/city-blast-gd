@@ -323,3 +323,7 @@ html.fx3e.gem body #settings .chead{font-size:32px!important;min-height:62px!imp
 html.fx3e.gem body #bBuy #bbIcon#bbIcon{width:120px!important;height:120px!important}
 html.fx3e.gem body #bBuy #bbIcon#bbIcon>.bi{width:120px!important;height:120px!important}
 @media (max-height:700px){html.fx3e.gem body #bBuy #bbIcon#bbIcon,html.fx3e.gem body #bBuy #bbIcon#bbIcon>.bi{width:104px!important;height:104px!important}}
+/* Settings card (Art pick 09/12, UI-STANDARDS §2: 16-24 px above the primary button): Restart link box to DONE was 28 px on i15 and
+   14 px on SE. Now 20 / 16. The link keeps its 48 px tap box. */
+html.fx3e.gem body #settings #setReset{margin-bottom:6px!important}
+@media (max-height:700px){html.fx3e.gem body #settings #setReset{margin-bottom:8px!important}}
