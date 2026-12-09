@@ -31,3 +31,5 @@ Chồng x 3 m (S/U −11…−8, U/V 2…5) theo phương án.
 
 r2 (thử, không giữ): chồng 1,5 m và 0,5 m → 3 quả ở phiến đầu vẫn hạ cả 3 phiến (87 %); bot thắng với 10–11 / 21.
 Vì sao: bài học dây chuyền = 2–3 quả hạ cả màn. Với 3 toà, không thể vừa dây chuyền vừa cần > 20 quả thật. Cần Khai/Lead: miễn §3/cổng 3 cho bài dây chuyền, hoặc thêm 6–8 toà độc lập (Level Art).
+
+r2 (PICK-27b A, lv.js check 09/12, check-r2-27b.txt): 8 toà, bot thường 10/10, TNT dùng 59 % (r1 46 %), 3 quả 72 % (r1 90 %), nửa bom 93 %, 641 khối (cảnh báo). Vẫn trượt cổng 3/4/7; để sau ?wip=1.
