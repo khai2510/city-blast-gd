@@ -314,3 +314,7 @@ html.fx3e body #ups .up2 .ef2{top:32px!important}
 html.fx3e body #ups .up2 .pip2{top:57px!important}
 html.fx3e body #ups .up2 .pb2{top:15px!important}
 }
+/* One ribbon title size (UI-STANDARDS §3: 30-33 px i15 / 26-29 px SE; uilint 09/12: Settings 24 px on both, Buy 30 px on SE). The ribbon
+   grows with the letters (min-height) so they stay on its front band (uilint L4). */
+html.fx3e.gem body #settings .chead{font-size:32px!important;min-height:62px!important}
+@media (max-height:700px){html.fx3e.gem body #settings .chead{font-size:28px!important;min-height:56px!important}html.fx3e.gem body #bBuy .bhead{font-size:28px!important}}
