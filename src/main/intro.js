@@ -162,6 +162,11 @@ var css = document.createElement("style"); css.id = "introCss"; css.textContent 
   "html body.inL1 #tip,html body.inL1 #zhint,html body.inL1.m14Hint:not(.ulMenu) #zhint:not(.hidden){display:none!important}"
 ].join("\n");
 document.head.appendChild(css);
+// FIX-1214 (ws-feel, Art UI test 07/12 no. 8 "vài bài hướng dẫn không làm tối nút bánh răng"): polish R21 UX-66 keeps the top row above the
+// material / keep spotlights so Pause stays live, and left Pause at full strength there, while the booster and L1 spotlights dim it. Pause
+// now looks dimmed like the rest of the row in every spotlight; it stays above the dim and live (GD-76 / UX-66 unchanged). ?fx1214=0 = off.
+var FX1214 = QS.get("fx1214") !== "0";
+if(FX1214){ var css14 = document.createElement("style"); css14.id = "fx1214Css"; css14.textContent = "html.r21 body.r21tut #top #pauseBtn{filter:brightness(.45)!important}"; document.head.appendChild(css14); }
 var HAND_SVG = '<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M20 30V9a5 5 0 0 1 10 0v15l3-1a5 5 0 0 1 6 3l1 1a5 5 0 0 1 6 4v7c0 9-6 15-15 15h-3c-6 0-10-3-13-8l-6-10a4.5 4.5 0 0 1 7-5z" fill="#fff" stroke="#2B2140" stroke-width="3" stroke-linejoin="round"/><path d="M30 24v8M36 26v6M42 31v4" stroke="#2B2140" stroke-width="2.5" stroke-linecap="round"/></svg>';
 var LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5" fill="#6E6880"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="#6E6880" stroke-width="2.6"/></svg>';
 // plain icons of the new things (no logos)
@@ -329,7 +334,10 @@ function inPlace(t){
   // leg). Turned 180 deg the tip is at (35, 59): left / top put it 10 px right of and 21 px above the centre, the mirror of the
   // hand from below (10 px right, 21 px below). The tray (boosters, t.btn) keeps the hand above the chip.
   var fld = up && !t.btn;
-  hd.style.left = Math.round(fld ? t.x - 25 : t.x - 18) + "px"; hd.style.top = Math.round(fld ? t.y - 80 : up ? t.y - t.r - 58 : t.y + t.r*0.35) + "px";
+  // FIX-1214 (ws-feel, Art UI test 07/12 no. 7 "bàn tay hướng dẫn che mất số trên chip"): on a tray chip the hand comes from above-LEFT:
+  // its fingertip lands on the chip's left half, the hand clear of the count badge on the chip's right. ?fx1214=0 = as before.
+  var tl = t.btn && FX1214 ? 40 : 0;
+  hd.style.left = Math.round(fld ? t.x - 25 : t.x - 18 - tl) + "px"; hd.style.top = Math.round(fld ? t.y - 80 : up ? t.y - t.r - 58 : t.y + t.r*0.35) + "px";
   hd.style.transformOrigin = "30% 10%"; hd.firstChild.style.transform = up ? "rotate(180deg)" : ""; hd.style.setProperty("--dir", up ? -1 : 1);   // the press goes toward the target
   var rp = $("inRip"); rp.style.left = Math.round(t.x) + "px"; rp.style.top = Math.round(t.y) + "px";
 }

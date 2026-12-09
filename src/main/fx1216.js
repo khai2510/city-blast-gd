@@ -1,0 +1,210 @@
+  // ---- main/fx1216.js (ws-feel FIX-1216 + FIX-1217, tester UX 07/12 via Lead; D-blast-NONEW: no new element or text, existing toast /
+  // shake only; no economy change).
+  // FIX-1216 (UX-177 P1 "mua x3 bóng phá, chip ghi 3, vừa arm đã xuống 2 dù chưa vung"): ballBtn() spent the booster when the ball was
+  //   ARMED (bstUse + ballLeft = BALL.throws) and the chip then showed the swings left (x2). Now arming spends nothing: the booster is
+  //   taken at the FIRST swing of that ball (ballThrow starts it); putting the ball away / leaving the level before a swing costs nothing
+  //   (R22's own refund then has nothing to give back). While armed and not swung the chip keeps the booster count. After the first swing
+  //   the chip shows the swings left as before (how that number reads is Khai's call). ?fx1216=0 = before.
+  // FIX-1217 (UX-179 P2 "chạm giá không đủ tiền hoặc Lv.12 trong Upgrades không có phản hồi"): those buttons are DISABLED, so a tap fires
+  //   no click and the base's ".cant" shake (a document click listener) never ran; MAX and the locked "Lv.N" had nothing at all. Now a tap
+  //   on a disabled Upgrades button shakes it (the base .cant shake) and shows the existing toast: "Need N more" / "Max level" /
+  //   "Unlocks with your first booster". ?fx1217=0 = before.
+  (function(){
+    var Q16 = new URLSearchParams(location.search);
+    var FX = window.__blast.fx1216 = { ball:Q16.get("fx1216") !== "0", upg:Q16.get("fx1217") !== "0", owed:false, deferred:0, charged:0, freed:0, taps:0 };
+    if(FX.ball){
+      var free16 = function(){ if(FX.owed){ FX.owed = false; FX.freed++; bstSave().wreck = Math.max(0, (bstSave().wreck | 0) - 1); } };   // the ball leaves unswung: back to the base state (booster spent at arm), the base / R22 refund then runs as before
+      var bb16 = ballBtn; ballBtn = function(){
+        if(FX.owed && ballAim && !ballLive) free16();   // putting an armed, unswung ball away: nothing was spent, nothing to refund (R22 sees no ball)
+        var s0 = (bstSave().wreck | 0), l0 = ballLeft, r = bb16.apply(this, arguments);
+        try{ if(l0 <= 0 && ballLeft === BALL.throws && (bstSave().wreck | 0) === s0 - 1 && !manual){ bstSave().wreck = s0; FX.owed = true; FX.deferred++; writeSave(); bstSync(); } }catch(e){}
+        return r; };
+      var bt16 = ballThrow; ballThrow = function(){
+        var r = bt16.apply(this, arguments);
+        try{ if(FX.owed && ballLive){ FX.owed = false; FX.charged++; bstSave().wreck = Math.max(0, (bstSave().wreck | 0) - 1); writeSave(); bstSync(); } }catch(e){}
+        return r; };
+      var bo16 = ballAimOff; ballAimOff = function(){ if(FX.owed && !ballLive) free16(); var r = bo16.apply(this, arguments); return r; };
+      var bg16 = ballBadge; ballBadge = function(){ return FX.owed ? null : bg16.apply(this, arguments); };
+      var sl16 = startLevel; startLevel = function(){ free16(); return sl16.apply(this, arguments); };
+      var gh16 = goHome; goHome = function(){ free16(); return gh16.apply(this, arguments); };
+      var sr16 = showResult; showResult = function(){ free16(); return sr16.apply(this, arguments); };
+    }
+    if(FX.upg){
+      var ups = $("ups");
+      if(ups) ups.addEventListener("pointerup", function(e){
+        var b = e.target && e.target.closest ? e.target.closest("button.pb2") : null; if(!b || !b.disabled) return;
+        var d = b.closest(".up2"), u = d ? UPG.filter(function(x){ return x.id === d.dataset.id; })[0] : null; if(!u) return;
+        var l = save.upg[u.id] | 0, msg = b.classList.contains("maxd") ? "Max level" : b.classList.contains("lock") ? "Unlocks with your first booster" : "Need " + Math.max(0, u.price(l) - (save.coins | 0)) + " more";
+        FX.taps++; b.classList.add("cant"); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); setTimeout(function(){ b.classList.remove("shake"); if(b.classList.contains("maxd") || b.classList.contains("lock")) b.classList.remove("cant"); }, 300);
+        try{ audioInit(); snd("ui_tap", { gain:0.5 }); }catch(x){} toast(msg);
+        var te = $("toast"); if(te){ te.style.setProperty("z-index", "130", "important"); clearTimeout(FX.zt); FX.zt = setTimeout(function(){ te.style.removeProperty("z-index"); }, 2100); } }, true);   // the toast (z 26) sat under the Upgrades cards
+    }
+    // FIX-1218 (UX-178 via Art / Lead: "toast sau khi mua booster đang opacity 0 suốt, không bao giờ hiện"): bstBuy (the buy card, mid-level
+    //   or from the Pick sheet) never called toast(), and toast() is muted in a level anyway (uiclean NUDGE): #toast stayed at opacity 0. Now
+    //   a buy that adds the pack shows the base toast (its look, 1.7 s) in the Booster Pocket wording ("+3 Wrecking Ball"), lifted above the
+    //   Pick sheet: the one exception to the muted in-level words (Khai may veto). ?fx1218=0 = before.
+    FX.buyToast = Q16.get("fx1218") !== "0"; FX.bought = 0;
+    if(FX.buyToast){ var by18 = bstBuy; bstBuy = function(){ var k = bstBuyK, n0 = k ? (bstSave()[k] | 0) : 0, r = by18.apply(this, arguments);
+      try{ var d = k ? (bstSave()[k] | 0) - n0 : 0, te = $("toast"); if(d > 0 && BOOST[k] && te){ FX.bought++;
+        // toast() is muted in a level (uiclean NUDGE: only the 3 tap nudges pass), which is why it never showed: the confirmation is drawn
+        // on #toast directly, the base toast's own look and 1.7 s, as the one exception to the muted words
+        te.textContent = "+" + d + " " + BOOST[k].name; te.classList.add("on"); te.style.setProperty("z-index", "130", "important");
+        clearTimeout(FX.zt); FX.zt = setTimeout(function(){ te.classList.remove("on"); setTimeout(function(){ te.style.removeProperty("z-index"); }, 250); }, 1700); } }catch(e){}
+      return r; }; }
+    // FIX-1219 (GD-14 via Lead, tester designer 07/12: "L11 at 84.3 % still sells +1 TNT for 150 coins (200 -> 57) though only rubble is
+    //   left, nothing standing to place on"): every lose-card offer (the rescue "+1 TNT", the rewarded "+1 TNT Free", the Fail Offer) asks
+    //   canRescue(r). Now canRescue is false when no member a tap could place a TNT on is left from any of the four views (the soft-lock
+    //   test polish fx27 C1 already uses, hostCount, read once per result). ?fx1219=0 = before.
+    //   + GD-13 / UX-168 ("lost at 49 % with 8 / 11 TNT left"): not reproduced by script; every level end now records why (verdict code,
+    //   stock left, wave, %, and whether the fx27 soft-lock ended it) in window.__blast.fx1216.ends, for the next round.
+    FX.noOffer = Q16.get("fx1219") !== "0"; FX.offerCut = 0; FX.ends = [];
+    if(FX.noOffer){ var cr19 = canRescue; canRescue = function(r){ var ok = cr19.apply(this, arguments); if(!ok || !r || r.ok) return ok;
+      if(r._fx19 == null){ var h = null; try{ h = window.__blast.polish.fx27hosts(); }catch(e){} r._fx19 = h && h.ok === 0 ? 0 : 1; if(!r._fx19){ FX.offerCut++; } }
+      return r._fx19 ? ok : false; }; }
+    var fi19 = finish; finish = function(){ try{ var v = verdict(), P = window.__blast.polish, f = P && P.fx27 ? P.fx27() : null;
+      FX.ends.push({ lv:levelIdx + 1, code:v && v.code, ok:!!(v && v.ok), pct:+(score()*100).toFixed(1), left:stockLeft(), wave:wave, lock:f ? f.lock : null }); if(FX.ends.length > 20) FX.ends.shift(); }catch(e){}
+      return fi19.apply(this, arguments); };
+    // FIX-1220 (Khai 07/12: "khi đặt bom chỗ tnt box bị giựt hai lần, chỉnh lại giựt một lần"). Measured (L12, one real tap, every
+    //   animation on #chips .chip listed): TWO pops per placed TNT: uiclean K1 uicBomb() (Web Animation, scale 1 -> 1.18 -> 1, 220 ms, at
+    //   the count change) and rs-look R3 (polls the number every 80 ms, CSS rsBump 1 -> 1.16 -> 1, 220 ms) starting 0-80 ms later, so the
+    //   box pops, settles and pops again. Fix: while the single TNT counter is shown (body.uicOneBomb, where K1 pops at once) rsBump is
+    //   off; with several chips K1 does not pop and rsBump stays the one pop. ?fx1220=0 = before.
+    FX.onePop = Q16.get("fx1220") !== "0";
+    if(FX.onePop){ var st20 = document.createElement("style"); st20.id = "fx1220Css";
+      st20.textContent = "html body.uicOneBomb #chips .chip.rsBump{animation:none!important}"; document.head.appendChild(st20); }
+    // FIX-1221 (Art UI QA 07/12 round 2 via Lead, item 3: "the 3 % fail bar is a round lump with a line through it; at 0 % the orange lump
+    //   is still drawn"). Cause: the result bar #rmFill has min-width 22 px and radius 15 px (sflay / art skin), so any value under ~22 px
+    //   (0-4 % of the bar) drew the same 22 px round lump, the PASS tick through it. Now 0 % draws no fill, and a fill narrower than the
+    //   min width keeps its look but slides left under a clip that follows the bar's rounded inside edge (a thin sliver from the left
+    //   end). ?fx1221=0 = before.
+    FX.bar = Q16.get("fx1221") !== "0";
+    var fillFix = function(fid, tid){ var mf = document.getElementById(fid), tr = document.getElementById(tid); if(!mf || !tr) return null;
+      mf.style.visibility = ""; mf.style.clipPath = ""; mf.style.marginLeft = "";
+      var m = /calc\(\s*(-?[\d.]+)%\s*-\s*(-?[\d.]+)px\s*\)/.exec(mf.style.width || ""); if(!m) return null;
+      var f = +m[1]; if(!(f > 0.05)){ mf.style.visibility = "hidden"; return { f:f, hide:true }; }
+      var cs = getComputedStyle(mf), minW = parseFloat(cs.minWidth) || 0, w = tr.clientWidth*f/100 - (+m[2]);
+      if(minW > 0 && w < minW){ var d = minW - w; mf.style.marginLeft = (-d).toFixed(1) + "px"; mf.style.clipPath = "inset(0 0 0 " + d.toFixed(1) + "px round " + cs.borderTopLeftRadius + ")"; return { f:f, w:w, d:d }; }
+      return { f:f, w:w }; };
+    var fill21 = FX.fill21 = function(){ return fillFix("rmFill", "rMeter"); };
+    FX.fillM = function(){ var r = fillFix("mFill", "meter"), t = document.getElementById("mPct"), e = document.getElementById("mFill");
+      if(r && !r.hide && t && /^\s*0\s*%/.test(t.textContent) && e){ e.style.visibility = "hidden"; r.hide = true; } return r; };   // the label reads 0 %: no fill
+    // + Art QA r2 #10 (i15, LEVEL 55, right after BLAST): the in-level meter #mFill has the same min width (46 units), so "0%" drew an
+    //   orange lump: same rule on the meter, re-applied whenever setMeter changes the width.
+    if(FX.bar){ var sm21 = setMeter, mw21 = null; setMeter = function(){ var o = sm21.apply(this, arguments); try{ var e = document.getElementById("mFill"); var k = e ? e.style.width + "|" + ((document.getElementById("mPct") || {}).textContent || "") : null; if(e && k !== mw21){ mw21 = k; FX.fillM(); } }catch(x){} return o; }; }
+    // FIX-1222 (Art UI QA 07/12 round 2 item 4: "the Net line drops one word on iPhone SE"). Measured 375 x 667: the toast "Safety Net up
+    //   on BLAST · catches rubble, not buildings" (max 343 px, 20 px caps) wraps with BUILDINGS alone on line 2. Every toast now balances
+    //   its lines (text-wrap: balance; browsers without it wrap as before). ?fx1222=0 = before.
+    if(Q16.get("fx1222") !== "0"){ var st22 = document.createElement("style"); st22.id = "fx1222Css";
+      st22.textContent = "#toast{text-wrap:balance}"; document.head.appendChild(st22); }
+    // FIX-1223 (Art UI QA 07/12 round 2 item 2: "the picked booster's badge / × differ per tile; Net has no ×"). Measured (393 x 852,
+    //   L56, net / wreck / sky x3): an aimed Wrecking Ball or Strike gets the gold armed ring (polish R20 r20arm) and the red × (polish
+    //   R22 #r22X); an armed Safety Net only the orange "on" ring of the base skin, no ×. Now an armed net (planning, no other booster
+    //   aimed, not yet dropped) takes the same gold ring and the same × at its tile; the × turns it off through the net tile's own path
+    //   (bstTapBtn("net"): its sound and its "Safety Net off" line). No new element. ?fx1223=0 = before.
+    FX.netX = Q16.get("fx1223") !== "0"; FX.netXn = 0;
+    if(FX.netX){ var H23 = document.documentElement, xOn23 = false;
+      var st23 = document.createElement("style"); st23.id = "fx1223Css";
+      st23.textContent = "html.sfl.fx23net body #r22X#r22X#r22X{bottom:calc(var(--sfB2) + var(--sfBs) - 30px)!important;left:max(16px, calc(var(--sfSide) - 14px))!important;right:auto!important}";
+      document.head.appendChild(st23);
+      var netX = function(){ var xb = document.getElementById("r22X"), ch = document.querySelector('#bbar .bst[data-k="net"]'), other = false, on = false;
+        try{ other = (typeof ballAim !== "undefined" && !!ballAim && !ballLive) || (typeof skyArmed !== "undefined" && !!skyArmed && !skyLive);
+          on = !!(xb && ch && netArmed && !(netBodies && netBodies.length) && screen === "game" && (phase === "plan" || phase === "build") && !manual && !other); }catch(e){}
+        if(ch && ch.classList.contains("r20arm") !== on) ch.classList.toggle("r20arm", on);
+        if(H23.classList.contains("fx23net") !== on) H23.classList.toggle("fx23net", on);
+        if(on){ var r = ch.getBoundingClientRect(); xb.style.left = Math.round(Math.max(16, Math.min(innerWidth - 64, r.left - 18))) + "px"; xb.style.top = Math.round(Math.max(16, r.top - 18)) + "px"; xb.classList.remove("hidden"); }
+        else if(xOn23 && xb && !other) xb.classList.add("hidden");
+        xOn23 = on; return on; };
+      FX.netXsync = netX;
+      var bs23 = bstSync; bstSync = function(){ var o = bs23.apply(this, arguments); try{ netX(); }catch(e){} return o; };
+      setInterval(function(){ try{ if(screen === "game" || xOn23) netX(); }catch(e){} }, 150);
+      var xb23 = document.getElementById("r22X");
+      if(xb23) xb23.addEventListener("click", function(e){ if(!xOn23) return; e.stopImmediatePropagation(); e.preventDefault(); FX.netXn++;
+        try{ bstTapBtn("net"); }catch(x){} try{ netX(); }catch(x){} }, true); }
+    // FIX-1225 (Lead 08/12 from Level, AI tester L6 Seaside Pier, 3 new players: "a tap while the scene is still coming back after TRY
+    //   AGAIN is lost, nothing happens"). Measured (i15, L6, fail -> Try Again): the level is rebuilt in phase "build" (the drop-in,
+    //   then held until the physics pre-settle ends: long on a slow phone, HUD hidden); onTap returns at once outside "plan", so every
+    //   tap there was dropped with no sign. On a retry the camera does not move between "build" and "plan" (no opening on a retry:
+    //   frame settled the frame planning starts), so the tap is kept: the LAST short tap made during "build" of a retried level is
+    //   played as a tap the moment planning starts (only if the camera is settled then; else dropped, as frame F11 does for a view
+    //   that moves). First plays and tutorials unchanged; no physics change (the pre-settle runs as before). ?fx1225=0 = before.
+    FX.retryTap = Q16.get("fx1225") !== "0"; FX.tapKept = 0; FX.tapPlayed = 0; FX.tapDropped = 0;
+    if(FX.retryTap){ var last25 = -1, retry25 = false, keep25 = null, down25 = null;
+      var sl25 = startLevel; startLevel = function(i){ retry25 = (i === last25) && !manual; last25 = i; keep25 = null; return sl25.apply(this, arguments); };
+      var watch25 = function(){ if(!keep25) return; if(screen !== "game" || performance.now() - keep25.t > 15000){ keep25 = null; return; }
+        if(phase === "plan"){ var k = keep25, st = null; keep25 = null; try{ st = window.__blast.frame.state(); }catch(e){}
+          if(st && st.live && !st.settled){ FX.tapDropped++; return; }
+          FX.tapPlayed++; try{ onTap(k.x, k.y); }catch(e){} return; }
+        if(phase !== "build"){ keep25 = null; return; }
+        requestAnimationFrame(watch25); };
+      try{ var cv25 = renderer.domElement;
+        cv25.addEventListener("pointerdown", function(e){ down25 = (retry25 && !manual && screen === "game" && phase === "build" && e.isPrimary !== false) ? { x:e.clientX, y:e.clientY, t:performance.now() } : null; }, { capture:true, passive:true });
+        cv25.addEventListener("pointerup", function(e){ var d = down25; down25 = null; if(!d || phase !== "build" || screen !== "game") return;
+          if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
+          var had = !!keep25; keep25 = { x:e.clientX, y:e.clientY, t:performance.now() }; FX.tapKept++; if(!had) requestAnimationFrame(watch25); }, { capture:true, passive:true }); }catch(e){} }
+    // FIX-1227 (Lead 08/12 from Level, HIGH: L7 Grain Elevators "NOT ENOUGH, only 45 % down" with 9 TNT left, right after the first camera
+    //   swipe of wave 2; 2 testers, once on a clean build; not reproduced by Level nor here: ws-level c1a1153, 6 / 7 / 8 / 9 TNT on the
+    //   front row, the tester's swipe 0 / 200 / 600 ms into wave 2). The only rule that ends a level in planning with TNT left on a
+    //   "pct" verdict is polish fx27 C1 (soft-lock: 2 checks 1 s apart find no member a tap could place on). Its probe is thin: one
+    //   pick() at each live member's CENTRE, at the far zoom only, run whatever the player is doing (mid-swipe the views are offset by
+    //   the drag, a centre hidden by rubble counts as "no place"). Now a C1 end is only let through when (a) no touch / drag for 2.5 s,
+    //   (b) the camera has not moved for 1 s, and (c) a wider probe also finds nothing: 9 points per member (centre + 8 inner corners),
+    //   the current view and the four views at the current and the far zoom. Else the end is vetoed (logged: FX.lockVeto); a real
+    //   soft-lock still ends, a few seconds later, through the same C1 path. ?fx1227=0 = before.
+    FX.lockGuard = Q16.get("fx1227") !== "0"; FX.lockVeto = []; FX.lockPass = 0;
+    if(FX.lockGuard){ var lastPtr27 = 0, lastMove27 = 0, ptrs27 = 0, cm27 = null;
+      ["pointerdown", "pointermove", "pointerup", "pointercancel"].forEach(function(t){ document.addEventListener(t, function(e){ lastPtr27 = performance.now();
+        if(t === "pointerdown") ptrs27++; else if(t !== "pointermove") ptrs27 = Math.max(0, ptrs27 - 1); }, { capture:true, passive:true }); });
+      var mv27 = function(){ try{ var e = camera.matrixWorld.elements, d = 0; if(cm27){ for(var i = 0; i < 16; i++) d += Math.abs(e[i] - cm27[i]); } else cm27 = new Float32Array(16);
+        if(d > 1e-3) lastMove27 = performance.now(); for(var j = 0; j < 16; j++) cm27[j] = e[j]; }catch(x){} requestAnimationFrame(mv27); }; requestAnimationFrame(mv27);
+      var _p27 = new THREE.Vector3(), _q27 = new THREE.Vector3(), lc27 = null;
+      var wide27 = function(){ var cam0 = camera, tc = lc27 || (lc27 = camera.clone()), hit = null, tried = 0;
+        var live = blocks.filter(function(b){ return !b.dead && b.rb && !b.anchor && !b.keep && !b.prop && !b.bonus && !b.rack && !(b.def && b.def.decor); });
+        if(!live.length) return { live:0, ok:0 };
+        var dx = cam0.position.x - focus.x, dz = cam0.position.z - focus.z, cy = cam0.position.y, d0 = Math.hypot(dx, cy - camFocusY, dz), farK = 1;
+        try{ if(d0 > 0.1 && isFinite(zMax*dist)) farK = Math.max(1, zMax*dist/d0); }catch(e){}
+        var views = [{ k:0, f:1 }]; [1, farK].forEach(function(f){ for(var k = 0; k < 4; k++) views.push({ k:k, f:f }); });
+        try{
+          for(var v = 0; v < views.length && !hit; v++){ var a = views[v].k*Math.PI/2, ca = Math.cos(a), sa = Math.sin(a), f = views[v].f;
+            if(v === 0) camera = cam0; else { tc.copy(cam0); tc.position.set(focus.x + (dx*ca + dz*sa)*f, camFocusY + (cy - camFocusY)*f, focus.z + (-dx*sa + dz*ca)*f); tc.lookAt(focus.x, camFocusY, focus.z); tc.updateMatrixWorld(); tc.updateProjectionMatrix(); camera = tc; }
+            for(var i = 0; i < live.length && !hit; i++){ var b = live[i];
+              for(var c = 0; c < 9 && !hit; c++){ var q = c - 1; if(c === 0) _p27.set(0, 0, 0); else _p27.set((q & 1 ? 0.8 : -0.8)*b.half[0], (q & 2 ? 0.8 : -0.8)*b.half[1], (q & 4 ? 0.8 : -0.8)*b.half[2]);
+                _p27.applyQuaternion(b.Q).add(b.P); _q27.copy(_p27).project(camera); if(_q27.z > 1 || Math.abs(_q27.x) > 0.98 || Math.abs(_q27.y) > 0.98) continue;
+                tried++; var h = pick(VX + (_q27.x + 1)/2*VW, VY + (1 - _q27.y)/2*VH);
+                if(h && h.block && !h.block.keep && !h.block.anchor && !h.block.rack && !h.block.dead && !h.block.prop) hit = { key:h.block.key, view:v }; } } }
+        } finally { camera = cam0; }
+        return { live:live.length, ok:hit ? 1 : 0, hit:hit, tried:tried }; };
+      FX.wide = wide27;
+      var lk27 = 0; try{ var f0 = window.__blast.polish.fx27(); lk27 = f0 ? f0.lock : 0; }catch(e){}
+      var forced27 = 0; try{ var PB = window.__blast.polish, ff27 = PB.fx27force; if(ff27){ PB.fx27force = function(){ forced27 = 1; return ff27.apply(this, arguments); }; FX.forceGuarded = function(){ forced27 = 0; return ff27.apply(this, arguments); }; } }catch(e){}   // a staged lock (test API) ends as before
+      var fi27 = finish; finish = function(){ var f = null; try{ f = window.__blast.polish.fx27(); }catch(e){}
+        if(f && f.lock > lk27 && screen === "game" && phase === "plan" && stockLeft() > 0){ lk27 = f.lock; var now = performance.now(), why = null, w = null;
+          if(forced27){ forced27 = 0; } else if(ptrs27 > 0 || now - lastPtr27 < 2500) why = "touch"; else if(now - lastMove27 < 1000) why = "camera"; else { try{ w = wide27(); }catch(e){} if(w && w.ok) why = "probe"; }
+          if(why){ FX.lockVeto.push({ why:why, lv:levelIdx + 1, wave:wave, left:stockLeft(), pct:+(score()*100).toFixed(1), hit:w && w.hit, t:Math.round(now) }); if(FX.lockVeto.length > 20) FX.lockVeto.shift(); return; }
+          FX.lockPass++; }
+        if(f) lk27 = f.lock; return fi27.apply(this, arguments); }; }
+    // FIX-1229 (Lead 08/12 tester round U-4: "Retry keeps the camera angle I swiped to, so the taps I planned miss"). Measured (i15, L6):
+    //   opening yaw 45.6 deg, one swipe -> 128.6, fail, Try Again -> the level opens at 135.6 (frame openCH takes the face NEAREST the
+    //   current baseYaw, which the swipe moved). Now a retry of the same level puts baseYaw / defYaw back to what that level started
+    //   with on its first play before it is rebuilt, so the opening framing is the same every time. ?fx1229=0 = before.
+    if(Q16.get("fx1229") !== "0"){ FX.yawReset = 0; var lv29 = -1, by29 = null, dy29 = null;
+      var sl29 = startLevel; startLevel = function(i){ var re = (i === lv29) && !manual && by29 != null;
+        if(re){ try{ baseYaw = by29; defYaw = dy29; yaw = by29; FX.yawReset++; }catch(e){} }
+        var o = sl29.apply(this, arguments);
+        if(!re){ lv29 = i; try{ by29 = baseYaw; dy29 = defYaw; }catch(e){ by29 = null; } }
+        return o; }; }
+    // FIX-1230 (Lead 08/12 tester round U-2, L10: "the lose line repeats the same sentence 3 times"). failTip returns the level's own
+    //   line (L.ftip) on every pct / height / core fail, so a player stuck on one level read the same words every attempt. Now the same
+    //   line is not shown a 3rd time in a row on a level: from then on every other fail gets the base game's own state-based hint
+    //   (failTip without L.ftip: "Aim LOW: the ground floor.", "Spread them out.", "Hit the columns that still stand." ...) and the
+    //   level line comes back on the next. No new words. ?fx1230=0 = before.
+    if(Q16.get("fx1230") !== "0"){ FX.tipAlt = 0; var tl30 = { lv:-1, t:null, n:0 };
+      var ft30 = failTip; failTip = function(r){ if(!r || r !== lastResult) return ft30.apply(this, arguments);   // only the real fail card counts (not check / copy probes)
+        if(tl30.r === r) return tl30.last; var t = ft30.apply(this, arguments);
+        try{ if(levelIdx !== tl30.lv){ tl30 = { lv:levelIdx, t:null, n:0 }; }
+          if(t && t === tl30.t && tl30.n >= 2 && L && L.ftip){ var f0 = L.ftip, t2 = null; L.ftip = null; try{ t2 = ft30.apply(this, arguments); } finally { L.ftip = f0; }
+            if(t2 && t2 !== t){ FX.tipAlt++; tl30.n = 0; tl30.t = t2; tl30.r = r; tl30.last = t2; return t2; } }
+          if(t === tl30.t) tl30.n++; else { tl30.t = t; tl30.n = 1; } tl30.r = r; tl30.last = t; }catch(e){}
+        return t; }; }
+    if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
+  })();
+  // ---- end main/fx1216.js
