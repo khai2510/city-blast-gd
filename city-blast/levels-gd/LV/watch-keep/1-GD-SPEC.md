@@ -43,5 +43,19 @@ Trần điểm đo bằng lời giải tay (đổ tháp đúng hướng +x, rồ
 Bot thường không bao giờ ngắm hướng đổ (rải bom), nên cổng 6 đo bằng tester AI.
 Chốt thử: yaw 0 · layer7.n 2 · G hx 4 · TNT 30 · câu khi thua "Two legs side by side. Drop it on stone." (nêu mẹo, 9 chữ).
 
-## 5. Bảng cổng (RULES §9)
-(điền sau tester AI)
+## 5. Bảng cổng (RULES §9) — vòng 4, build ws-lv-b (next + lane B), PARK
+| # | Cổng | Ngưỡng (Khó) | Kết quả | Đạt |
+|---|---|---|---|---|
+| 0 | phiếu | Lead duyệt | duyệt 09/12 | ĐẠT |
+| A | kiến trúc | Hard đặt như cũ: miễn chiều cao | toà giữ nguyên; yaw 0 | ĐẠT |
+| 1 | đứng yên | 0 % | 0 % (vòng 0) | ĐẠT |
+| 3 / 4 | 3 quả / nửa bom | < 50 / < 85 | 3 % / 28 % (vòng 0; tháp cần nhiều đợt) | ĐẠT |
+| 6 | bot thường lần đầu | 30–50 % | 0/10 (6/10 thua sát 68–70 %) | TRƯỢT |
+| 7 | TNT dùng khi thắng | ~90 % | không có lượt thắng; lời giải đúng 11/30 (37 %) | TRƯỢT |
+| 8 | tester AI | 30–50 %, phê ≥ 4 | 0/3 thắng, thua 81 / 71 / 67 % (đều sát hoặc gần sát), phê 3 | TRƯỢT |
+| §2 | thua sát | 50–60 % thua ở 70–84, không < 50 | tester 2/3 ở 70–84, 1 ở 67; bot 6/10 sát, 4/10 ~31 % | gần đạt |
+| 9 | màn khác | không đổi | chỉ đổi dòng "Watch Keep" | ĐẠT (Lead kiểm) |
+
+**Park (hết 4 vòng).** Số tốt nhất: vòng 4. Cải thiện chính: thua xa 27–30 % → thua sát 67–81 %.
+Nguyên nhân còn lại (tester AI): ở góc camera chung, sảnh R che chân mặt +x (phía sảnh) của tháp → người chơi chỉ phá chân mặt trước, tháp đổ về trước lên cát, không đè sảnh.
+Đề xuất vòng sau (cần Lead cho thêm vòng): dời sảnh R và cổng tháp G sang phải ~3 m (x 2,5 → 5,5; 17 → 20) để lộ chân mặt +x của tháp; rồi giảm TNT về ~25 nếu có lượt thắng (cổng 7).
