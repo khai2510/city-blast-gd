@@ -329,6 +329,15 @@
     //   record (lastResult.par, what testers / tools read) carried it. It now tracks the level's TNT budget. Data only. ?fx1241=0 = before.
     if(Q16.get("fx1241") !== "0"){ var sl41 = startLevel; startLevel = function(){ var r = sl41.apply(this, arguments);
         try{ if(L && L.charges && L.charges.tnt > 0 && (L.par == null || L.par === 9)) L.par = L.charges.tnt; }catch(e){} return r; }; }
+    // FIX-1243 (Lead 09/12 from L39 AI testers: "reached exactly 85 % and the win showed only after the next BLAST"): the win is decided
+    //   at waveEnd; a wave may end while a few pieces still move (waveDone: < 3 movers / timber 2.5 s), and when that rubble then pushes
+    //   the share over the target during planning nothing looked again until the next wave ended. Now, while planning (not a test / bot
+    //   run, no booster in flight, nothing placed yet), the same verdict() is checked every 0.5 s; once it passes the level finishes
+    //   at once (the normal win). The rule itself (>= target, v5Pass) is unchanged. FX.planWin counts these. ?fx1243=0 = before.
+    FX.planWin = 0;
+    if(Q16.get("fx1243") !== "0"){ var t43 = 0; (function tk43(){ try{
+        if(screen === "game" && phase === "plan" && !manual && wave >= 2 && placedCount() === 0 && !(typeof bstHold === "function" && bstHold()) && performance.now() - t43 > 500){
+          t43 = performance.now(); updateLiveHUD(); var v43 = (Q16.get("debug") === "1" && FX.v43) ? FX.v43() : verdict();   /* FX.v43: test hook, ?debug=1 only */ if(v43 && v43.ok && phase === "plan"){ FX.planWin++; finish(); } } }catch(e){} requestAnimationFrame(tk43); })(); }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".

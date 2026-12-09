@@ -243,6 +243,23 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     item('G5', 'UX-74: at 393 px with 1,234 coins every district plaque beside the coin pill ends >= 8 px left of it; plaque words >= 16 px, none cut', !!m && (m.gap == null || m.gap >= 8) && fs >= 15.9 && cut === 0, JSON.stringify({ m, minFs: +fs.toFixed(1), cutPx: cut }));
     await close(p);
   }
+  // ================= W1 (Lead 09/12, L39 AI testers: "85 % reached, the win only after the next BLAST", FIX-1243): when the rubble crosses
+  // the target during planning the level is won at once. The crossing is simulated with the ?debug=1 hook fx1216.v43 (verdict() = ok).
+  if (want('win')) {
+    const p = await open('&debug=1', seed({ level: 4, coins: 30 }));
+    await playIn(p); await openDone(p); await settled(p);
+    const m = (await members(p)).filter(x => !x.keep)[0]; await p.touchscreen.tap(m.sx, m.sy); await p.waitForTimeout(900); await tap(p, '#blast');
+    await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase === 'plan' || s.phase === 'done'; }, null, { timeout: 300000, polling: 100 }).catch(() => {});
+    await p.waitForTimeout(300);
+    await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase === 'plan' || s.phase === 'done'; }, null, { timeout: 300000, polling: 100 });
+    const a = await p.evaluate(() => ({ ph: window.__blast.state().phase, wave: window.__blast.state().wave }));
+    await p.evaluate(() => { if (window.__blast.fx1216) window.__blast.fx1216.v43 = () => ({ ok: true, code: 'ok' }); });
+    const t0 = Date.now(); let b = null;
+    for (let k = 0; k < 12; k++) { await p.waitForTimeout(250); b = await p.evaluate(() => ({ ph: window.__blast.state().phase, sc: window.__blast.state().screen })); if (b.ph === 'done' || b.sc !== 'game') break; }
+    const ms = Date.now() - t0;
+    item('W1', 'FIX-1243: a target reached while planning (after a wave) wins within 1.5 s, not at the next BLAST', a.ph === 'plan' && (b.ph === 'done' || b.sc !== 'game') && ms <= 1500, JSON.stringify({ before: a, after: b, ms }));
+    await close(p);
+  }
   await browser.close();
   const bad = R.filter(r => !r.ok), KNOWN = /reading 'setMatrixAt'/;   // KNOWN: the engine's setMatrixAt page error (check-main intro Z1, before R22)
   const known = errs.filter(e => KNOWN.test(e)).length; errs.splice(0, errs.length, ...errs.filter(e => !KNOWN.test(e)));
