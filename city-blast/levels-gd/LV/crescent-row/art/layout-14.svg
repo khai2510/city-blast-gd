@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="720" font-family="sans-serif"><rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="30" font-size="20" font-weight="bold">Màn 14 · vòng cung giật cấp (mặt bằng, camera ở dưới, nhìn −z)</text>
+<circle cx="450" cy="370" r="312" fill="#E9B877" stroke="#D9A15C" stroke-width="3"/>
+<ellipse cx="450" cy="466" rx="108" ry="60" fill="#7FB069" opacity="0.8"/><text x="450" y="471" font-size="13" text-anchor="middle">bãi cỏ bầu dục (trang trí mặt đất, ⚙)</text>
+<rect x="402" y="154" width="96" height="96" fill="#E3DCCB" stroke="#333" stroke-width="2"/>
+<text x="450" y="207" font-size="14" text-anchor="middle" font-weight="bold">T</text>
+<text x="450" y="265" font-size="11" text-anchor="middle">T · tháp đồng hồ 12 tầng ≈45 m</text>
+<rect x="324.0" y="190.0" width="72" height="84.0" fill="#D2A86E" stroke="#333" stroke-width="2"/>
+<text x="360.0" y="237.0" font-size="14" text-anchor="middle" font-weight="bold">W1</text>
+<text x="360.0" y="289.0" font-size="11" text-anchor="middle">W1 6 tầng ≈23 m</text>
+<rect x="504.0" y="190.0" width="72" height="84.0" fill="#D2A86E" stroke="#333" stroke-width="2"/>
+<text x="540.0" y="237.0" font-size="14" text-anchor="middle" font-weight="bold">E1</text>
+<text x="540.0" y="289.0" font-size="11" text-anchor="middle">E1 6 tầng</text>
+<rect x="235.20000000000002" y="250.0" width="88.80000000000001" height="84.0" fill="#C99B60" stroke="#333" stroke-width="2"/>
+<text x="279.6" y="297.0" font-size="14" text-anchor="middle" font-weight="bold">W2</text>
+<text x="279.6" y="349.0" font-size="11" text-anchor="middle">W2 6 tầng</text>
+<rect x="576.0" y="250.0" width="88.80000000000001" height="84.0" fill="#C99B60" stroke="#333" stroke-width="2"/>
+<text x="620.4" y="297.0" font-size="14" text-anchor="middle" font-weight="bold">E2</text>
+<text x="620.4" y="349.0" font-size="11" text-anchor="middle">E2 6 tầng</text>
+<rect x="196.79999999999998" y="334.0" width="38.400000000000006" height="84.0" fill="#C99B60" stroke="#333" stroke-width="2"/>
+<text x="216.0" y="381.0" font-size="14" text-anchor="middle" font-weight="bold">W3</text>
+<text x="216.0" y="433.0" font-size="11" text-anchor="middle">W3 đầu hồi 5 tầng</text>
+<rect x="664.8" y="334.0" width="38.400000000000006" height="84.0" fill="#C99B60" stroke="#333" stroke-width="2"/>
+<text x="684.0" y="381.0" font-size="14" text-anchor="middle" font-weight="bold">E3</text>
+<text x="684.0" y="433.0" font-size="11" text-anchor="middle">E3 5 tầng</text>
+<path d="M198,394 Q450,10 702,394" fill="none" stroke="#555" stroke-dasharray="6 5"/>
+<text x="450" y="658" font-size="14" text-anchor="middle">▲ camera · mỗi khối sâu hơn thì gần trục hơn: không che chân nhau · bãi r ≈ 26</text></svg>
