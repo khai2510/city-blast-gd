@@ -235,8 +235,9 @@ html.fx3e.gem body #result #rTip,html.fx3e.gem body #result #rWhy{text-wrap:bala
 @keyframes ux8sq{0%{transform:scale(.2);opacity:0}35%{transform:scale(1.22,.82);opacity:1}60%{transform:scale(.94,1.06)}100%{transform:scale(1)}}
 @keyframes ux8fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
 /* 2. lose card "hold to see": a pill under the card; held = card + dim fade out */
-#ux8Peek{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),34px) + 16px);z-index:2147483001;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #7FA6FF;background:rgba(14,36,102,.9);color:#fff;font:800 15px/1 var(--fn,Nunito),system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
-#ux8Peek svg{width:20px;height:20px;flex:none}
+#ux8Peek{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),34px) + 16px);z-index:2147483001;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 22px;border-radius:26px;border:2px solid #7FA6FF;background:rgba(14,36,102,.9);color:#fff;font:400 22px/1 var(--ul-fr,"ULClean"),Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#ux8Peek svg{width:24px;height:24px;flex:none}   /* UX-202: secondary size (52 px, 22 px Bebas, UI-STANDARDS §3 / §5) */
+#ux8Peek.ux8pct{color:#FFCB2E}   /* UX-202: while held it reads the % (gold, like the stamp's level line) */
 html.ux8peek body #result{background:transparent!important;backdrop-filter:none!important}
 html.ux8peek body #result>*:not(#ux8Peek){opacity:0!important;transition:opacity .15s}
 html.ux8peek body #ux8Peek{background:rgba(14,36,102,.6)}

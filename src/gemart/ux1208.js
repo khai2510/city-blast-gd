@@ -71,8 +71,11 @@
       p = document.createElement('button'); p.id = 'ux8Peek'; p.type = 'button';
       p.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Hold to see</span>';
       p.setAttribute('aria-label', 'Hold to see the site');
-      var on = function (e) { if (e) e.preventDefault(); document.documentElement.classList.add('ux8peek'); };
-      var off = function () { document.documentElement.classList.remove('ux8peek'); };
+      // UX-202 (tester 09/12): while held, the pill says how close it was (the card's own "72% · need 80%" line), since the card is hidden
+      var lab = p.querySelector('span'), pctTxt = function () { var e = document.getElementById('rPct'), t = e ? e.textContent.trim() : '';
+        if (!/\d/.test(t)) { var x = B() && B().state && B().state().result; t = x && x.pct != null ? Math.round(+x.pct <= 1 ? x.pct * 100 : x.pct) + '%' : ''; } return t; };
+      var on = function (e) { if (e) e.preventDefault(); document.documentElement.classList.add('ux8peek'); var t = pctTxt(); if (t) { lab.textContent = t; p.classList.add('ux8pct'); } };
+      var off = function () { document.documentElement.classList.remove('ux8peek'); lab.textContent = 'Hold to see'; p.classList.remove('ux8pct'); };
       p.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(function (t) { p.addEventListener(t, off); });
       p.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') on(e); });
       p.addEventListener('keyup', off);
