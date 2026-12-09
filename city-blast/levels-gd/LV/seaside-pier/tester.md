@@ -30,3 +30,16 @@ Thắng lần đầu **2/3**, lần thua là thua sát (83 %). TNT dùng 92–10
 Sửa: 12 → **13 TNT** (vẫn trong dải gỗ 10–13).
 Ghi thêm cho scope Game Feel: camera sát đống đổ nát sau đợt 2 (phải vuốt mới thấy cột sót); bom cuối tự nổ khiến bất ngờ; thanh % không hiện lúc đặt bom.
 Bot casual 5 lượt ở 13 TNT: thắng 5/5, dùng 62–69 %.
+
+
+## Vòng 1 sau sửa (09/12): 7 tầng toà chính, B 3 tầng, yaw 0, 12 TNT, build sạch
+
+| Người | Lượt 1 | Phê | Ghi chú |
+|---|---|---|---|
+| u1 | **thắng** 91 %, 10/12, 2 đợt (6 bom → 61 %) | 4 | wow: tháp giữa đổ cùng toà đỏ |
+| u2 | **thắng** 98 %, 12/12, 2 đợt (8 bom → 72 %) | 4 | bom cuối tự nổ; camera sát đống đổ nát |
+| u3 | **thắng** 97 %, 11/12, 2 đợt (7 bom → 65 %) | 4 | phải xoay camera sau đợt 1 |
+
+Cả 3 "dễ", dùng 10–12/12 bom. Không ai nói ra bài "thả tháp đè dãy nhà"; họ đặt bom vào chân từng toà.
+
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4/5
