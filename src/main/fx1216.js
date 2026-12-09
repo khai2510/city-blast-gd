@@ -127,12 +127,14 @@
     //   frame settled the frame planning starts), so the tap is kept: the LAST short tap made during "build" of a retried level is
     //   played as a tap the moment planning starts (only if the camera is settled then; else dropped, as frame F11 does for a view
     //   that moves). First plays and tutorials unchanged; no physics change (the pre-settle runs as before). ?fx1225=0 = before.
-    FX.retryTap = Q16.get("fx1225") !== "0"; FX.tapKept = 0; FX.tapPlayed = 0; FX.tapDropped = 0;
+    FX.retryTap = Q16.get("fx1225") !== "0"; FX.tapKept = 0; FX.tapPlayed = 0; FX.tapDropped = 0; FX.tapDup = 0;
     if(FX.retryTap){ var last25 = -1, retry25 = false, keep25 = null, down25 = null;
+      var q25 = function(){ try{ return +window.__blast.polish.r22().queued || 0; }catch(e){ return 0; } };
       var sl25 = startLevel; startLevel = function(i){ retry25 = (i === last25) && !manual; last25 = i; keep25 = null; return sl25.apply(this, arguments); };
       var watch25 = function(){ if(!keep25) return; if(screen !== "game" || performance.now() - keep25.t > 15000){ keep25 = null; return; }
         if(phase === "plan"){ var k = keep25, st = null; keep25 = null; try{ st = window.__blast.frame.state(); }catch(e){}
           if(st && st.live && !st.settled){ FX.tapDropped++; return; }
+          if(q25() > k.q){ FX.tapDup++; return; }   // polish R22 G1 (hard / boss) queued this tap and replays it itself 150 ms into planning: once is enough (both = 2 TNT; Lead 09/12)
           FX.tapPlayed++; try{ onTap(k.x, k.y); }catch(e){} return; }
         if(phase !== "build"){ keep25 = null; return; }
         requestAnimationFrame(watch25); };
@@ -140,7 +142,7 @@
         cv25.addEventListener("pointerdown", function(e){ down25 = (retry25 && !manual && screen === "game" && phase === "build" && e.isPrimary !== false) ? { x:e.clientX, y:e.clientY, t:performance.now() } : null; }, { capture:true, passive:true });
         cv25.addEventListener("pointerup", function(e){ var d = down25; down25 = null; if(!d || phase !== "build" || screen !== "game") return;
           if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
-          var had = !!keep25; keep25 = { x:e.clientX, y:e.clientY, t:performance.now() }; FX.tapKept++; if(!had) requestAnimationFrame(watch25); }, { capture:true, passive:true }); }catch(e){} }
+          var had = !!keep25; keep25 = { x:e.clientX, y:e.clientY, t:performance.now(), q:q25() }; FX.tapKept++; if(!had) requestAnimationFrame(watch25); }, { capture:true, passive:true }); }catch(e){} }
     // FIX-1227 (Lead 08/12 from Level, HIGH: L7 Grain Elevators "NOT ENOUGH, only 45 % down" with 9 TNT left, right after the first camera
     //   swipe of wave 2; 2 testers, once on a clean build; not reproduced by Level nor here: ws-level c1a1153, 6 / 7 / 8 / 9 TNT on the
     //   front row, the tester's swipe 0 / 200 / 600 ms into wave 2). The only rule that ends a level in planning with TNT left on a
