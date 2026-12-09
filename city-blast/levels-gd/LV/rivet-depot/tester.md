@@ -18,3 +18,12 @@ TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
 | t3 | tiết kiệm | thắng | 89 | 9/21 | 4 | 3 | có | **thùng nổ nhưng không phá gì (0 %)**; tháp chỉ sụp thẳng khi 2 quả ở chân, không đè sang bên |
 Chung: thắng 3/3; TNT dùng 62 / 57 / 43 % (TB 54 %); phê 3,7; **3/3 thấy và dùng thùng** (r2: 0/3). Nhưng thùng không đủ sức phá chân tháp (bê tông, chân 1,2 m) → bài "thả tháp lên thùng" vẫn chưa chạy đúng: cần thùng sát hẳn mặt chân (≤ 0,5 m) hoặc chân phải tháp yếu hơn (đế stiff-tip với pierTnt 1 ở mặt x+).
 TỔNG r3: người 3 · thắng lần đầu 3/3 · phê 3.7/5
+
+## r4 (Lead phương án 1 + reach 2.6: thùng sát mặt chân phải, E x 14, Q x 3) — 09/12, 3 agents
+| Người | Kiểu | Kết quả | % | TNT dùng | Đợt | Phê | Dùng thùng | Thùng có tác dụng? | Ghi chú |
+|---|---|---|---|---|---|---|---|---|---|
+| t1 | thường | thắng | 93 | 13/21 | 2 | 4 | có | không rõ | tháp đổ đè khối gạch TRÁI (74 %) |
+| t2 | nóng vội | thắng | 91 | 14/21 | 3 | 4 | có | không rõ | tháp đổ đè khối TRÁI (71 %); tháp mảnh sau + khối xám mất 2 đợt |
+| t3 | tiết kiệm | thắng | 90 | 8/21 | 3 | 4 | có | không rõ | **3 quả → tháp đổ PHẢI đè xưởng phải (65 %)**; khối xám sau mất 2 đợt |
+Chung: thắng 3/3; TNT dùng 62 / 67 / 38 % (TB 56 %); phê 4,0 (r3: 3,7); 3/3 dùng thùng nhưng không ai thấy rõ thùng nổ riêng (khói lẫn với TNT của mình). 1/3 đổ đúng hướng thùng → xưởng phải.
+TỔNG r4: người 3 · thắng lần đầu 3/3 · phê 4/5
