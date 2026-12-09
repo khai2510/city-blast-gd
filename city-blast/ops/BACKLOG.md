@@ -12,6 +12,8 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] "SO CLOSE" with nothing standing: buildings hang on 1–2 supports, the L11 dome floats at 7 % (U-1/U-2). Find which levels end with floating pieces and fix the support or the end check (with Feel when it is engine).
 - [ ] Big-collapse share 26 % → ≥50 % of wins (GD-39).
 - [ ] 54 Canal Row is a wall (bot 0/10) — CURVE priority 2.
+- [ ] Order vs launch schedule (moved from Level Art 09/12): 31 (multi-wave before card 33) and 49 (heavy before 50) — options A/B/C in levels-gd/LAUNCH-1209.md, waits on Khai (rec. B).
+- [ ] L12 after round 4 (bc5d783, limit reached): waits on Khai a/b/c (rec. a: stepped row for the look, difficulty from B–G needing 2–3 TNT each). Commit the r4 before/after PNG.
 - [ ] L6–10: three levels teach the same "two side by side" lesson (GD-36); lesson plan in the Level chat.
 
 ## Feel (ws-feel)
@@ -25,15 +27,16 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [x] (7b0e156: 46/46) check-fix1203e A5b/A5c hard-code slot 34 as the Hard level; in the 58 order 34 is not Hard → 44/46 on next. Make the check pick a Hard slot from the level data.
 - [x] (cc143cc + 3c2ee5e: panel only with ?debug=1, never with ?dev=0) Hide the dev chips "Level / CAM C / JOLT FIX ON" when dev=0 (UX-207); they cover titles and the Blast Power price.
 - [x] (9a6da9e) UX-201: the Home coin pill reads 0 then 10 right after the win stamp.
-- [ ] UX-203: NEW-card confetti drawn over the button label. UX-204: Resume / BLAST breathe forever under Pause, including with Reduce Motion.
-- [ ] UX-202: the "Hold to see" pill is 44 px high with a 15 px label and shows no % while held.
-- [ ] UX-206: Map node 1 sits 3 px from Play. UX-208: Upgrades hides the fifth row at rest.
+- [x] (66924e3) UX-203: NEW-card confetti drawn over the button label. UX-204: Resume / BLAST breathe forever under Pause, including with Reduce Motion.
+- [x] (0a27691, image ebf93c5) UX-202: the "Hold to see" pill is 44 px high with a 15 px label and shows no % while held.
+- [x] (abf5ea6 / ebf93c5) UX-206: Map node 1 sits 3 px from Play. UX-208: Upgrades hides the fifth row at rest.
 - [ ] Main fail card is pale and hides the scene: art868's dark card fixes it (ships with the Art bundle).
 
 ## Level Art Design (ws-lvart)
 - [x] (dropped: Khai 09/12 'trẻ con'; polished 21 23 27 29 43 47 + cottages 22 32 41 42 instead) Polish L1–5 (POLISH-1-5.md) to a merge-ready commit; coordinate the build-main.js step with ws-level.
-- [ ] Order vs launch schedule: 31 (multi-wave before card 33) and 49 (heavy before 50) — options A/B/C in levels-gd/LAUNCH-1209.md, waits on Khai (rec. B).
-- [ ] L12 decor (stone base, cornices, 4 distinct side buildings) with Level's round 4.
+- [ ] L12 decor (stone base (done baeeadb/aec6c9d); street band + 3 small fixes wait on Khai's a/b/c for L12 layout, cornices, 4 distinct side buildings) with Level's round 4.
+
+- [ ] Art queue empty: propose the biggest visual gaps vs the scorecard as new items (Art, 09/12).
 
 ## Monetization (floormen ws-mon)
 - [ ] Waits on Khai P1–P7. Meanwhile, write the exact placement spec for the 1.1 ads (where, when, frequency caps) against the current 58-level order, so Art and Feel can build it once approved.
