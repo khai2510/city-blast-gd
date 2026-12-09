@@ -215,8 +215,13 @@
             else if(q.g === "box" && q.c === 0xf3e6cc && m.spawn.y + q.o.y > wt - 0.3){ q.c = CR; q.s.y *= 1.6; } }); }); }); };
     // L3 Market Hall (lane A rebuild, tower 30.2 m): two market stalls (counters, striped awnings, goods) stood between the tower's
     // ground posts, right on the lesson's members. They go (the stalls under the side houses stay); the posts read clean.
+    // (21:30, Lead: "legs still do not read at the opening camera") the posts stood brown on the grey paving in the tower's own shadow:
+    // the paving under the tower goes pale stone and the ground-storey posts one value darker, so the post / gap rhythm reads.
     RECIPES["Market Hall"] = function(by){ var A = by.A; if(!A) return;
-      H.drop(A, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); }); };
+      H.drop(A, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); });
+      if(by.A_base) H.paint(by.A_base, { 0xb9b2a6:0xE6DCC6, 0x8e877c:0xCFC3AA }, "box");
+      A.forEach(function(m){ if(m.key !== "wpost" || m.spawn.y - m.half[1] > 0.5) return; if(m.tint === 0x8a5a33) m.tint = 0x5A3A22;
+        (m.kd || []).forEach(function(q){ if((q.g === "box" || q.g === "ibox") && q.c === 0x8a5a33) q.c = 0x5A3A22; }); }); };
     // L14 Crescent Row (lane B rebuild ed59bea) vs ART-BRIEF: two signature details missing on T. The slate dome over the clock
     // storey is a "bush" mesh that does not render (cream disc, then the lantern floating 4 m above); it becomes four stepped slate
     // drums (a low round dome) stopping just under the lantern. The 4-column portico has no pediment; a cream entablature + triangular pediment go on it.

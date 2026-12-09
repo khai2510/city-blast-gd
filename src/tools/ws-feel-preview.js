@@ -8,6 +8,7 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1242', 'FIX-1242 chạm lúc màn khó dựng lại: 1 TNT, không tự nổ'],
   ['fx1241', 'FIX-1241 par = số TNT của màn (dữ liệu kết quả)'],
   ['fx1240', 'FIX-1240 thua lặp lại: giữ một giọng gợi ý của màn, không chen câu chung'],
   ['fx1239', 'FIX-1239 hết TNT không tự nổ, chờ bấm BLAST'],
