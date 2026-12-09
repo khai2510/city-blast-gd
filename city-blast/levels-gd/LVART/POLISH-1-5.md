@@ -30,3 +30,4 @@ Lưu ý: màn 12–20 Level đang dựng lại theo chặng CH12-20, nên không
 | 27 Tock Yard (nhà gạch phụ) | cùng mẫu nhà gạch đỏ của 22/32/41/42 | gạch nâu, trụ góc đá, cửa chớp xanh rêu, giữ mái ngói; chỉ đá ở sàn tầng | 58/58 · `lv27-before-after.jpg` |
 
 Soát thêm, không cần chỉnh: 37 Radio Mast (nhà ga gỗ phía trước đã chi tiết), 45 Stack Tower (kho gạch có hồi, khối hộp chồng là ý tưởng của toà chính).
+| 12 Lakeside Tower (theo ART-REVIEW, backlog "L12 decor") | chân tháp granite nhạt trông rỗng; mái đua mỏng; 4 toà phụ cùng mẫu, cùng đỏ | chân granite đậm + cửa vòm chính đá kem + bậc; dải đá 4 tầng dày hơn; mái đua nhô 1,1 m + hàng răng cưa; cửa sổ lồi sâu hơn; 4 toà phụ 4 mặt: nâu sẫm (B), gạch cát (C), đỏ cam + mái hiên xanh rêu (F), mặt đá vôi (G), mỗi toà có gờ mái đá | 58/58 · `LV/lakeside-tower/art/decor-before-after.jpg`; cổng 10 cần người chấm khác (mình vừa làm trang trí) |

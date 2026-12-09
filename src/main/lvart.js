@@ -92,6 +92,39 @@
     RECIPES["Tube Bundle"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { render:0xEDE6D6, brick:[0xB5543A, 0xB5543A], pier:0x8C3E2B, shut:0x7A2E2A, roof:0x4A4F5C, roofD:0x3A3E48 }); }); };
     RECIPES["Tock Yard"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0x8E5A44, 0x835240], pier:0x5E3A2C, shut:0x2E5541, quoin:0xD9CFBD }); }); };
     RECIPES["The Splinter"] = function(by){ wing(by.B); wing(by.C); };
+    // L12 Lakeside Tower (ART-REVIEW 08/12, gate 10 failed on details 2 / drawing match 2): an 1890s brick skyscraper and a stepped
+    // brick street. Surface only (Level round 4 changes only the base rule):
+    //  - tower: a darker, warmer granite base with an arched main door on the front; the bay-window strips deeper; the stone bands
+    //    every four storeys thicker and deeper; a deep cornice with a dentil course
+    //  - side blocks: four distinct facades from the approved drawing (brown loft, sand-brick club, red-orange corner shop with
+    //    green awnings, terracotta row) and a stone cornice on each
+    function cornice(L, col, colD){ var b = H.box(L), top = L.reduce(function(a, m){ return !a || m.spawn.y + m.half[1] > a.spawn.y + a.half[1] ? m : a; }, null);
+      var W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, y = top.spawn.y - top.half[1];
+      H.add(top, "box", col, cx, y + 0.1, cz, W + 0.7, 0.5, D + 0.7); H.add(top, "box", colD, cx, y - 0.25, cz, W + 0.4, 0.22, D + 0.4); }
+    RECIPES["Lakeside Tower"] = function(by){ var A = by.A;
+      if(A){ var bx = H.box(A);
+        H.paint(A, { 0xb9b2a6:0x8A8176, 0x8e877c:0x625A52 });
+        A.forEach(function(b){ (b.kd || []).forEach(function(q){ var wyq = b.spawn.y + q.o.y;
+          if(q.g === "box" && q.c === 0xefe6d2 && q.s.y < 0.35 && Math.max(q.s.x, q.s.z) > 4){ q.s.y = 0.5; if(q.s.x > q.s.z) q.s.z += 0.3; else q.s.x += 0.3; }
+          if(q.g === "box" && q.c === 0x9c4a2b && q.s.z > 0.4 && q.s.z < 0.6 && q.s.x > 2){ q.s.z = 0.95; q.o.z += 0.22; }
+          if(q.g === "box" && q.c === 0x6e97ad && q.s.z > 0.5 && q.s.z < 0.6){ q.s.z = 1.0; q.o.z += 0.22; } }); });
+        // arched main door on the front of the ground storey
+        var fw = A.filter(function(b){ return b.key === "bkw" && b.spawn.y < 3 && b.spawn.z > bx.z1 - 0.5 && Math.abs(b.spawn.x) < 2; })[0] || A.filter(function(b){ return b.key === "bkw" && b.spawn.y < 3 && b.spawn.z > bx.z1 - 0.5; })[0];
+        if(fw){ var z = bx.z1 + 0.08, x = (bx.x0 + bx.x1)/2; H.add(fw, "box", 0x2B2622, x, 1.6, z, 2.2, 3.0, 0.1); H.add(fw, "cyl", 0x2B2622, x, 3.1, z, 2.2, 0.1, 2.2, Math.PI/2, 0, 0);
+          H.add(fw, "box", 0xEFE6D2, x - 1.3, 1.7, z + 0.05, 0.4, 3.4, 0.16); H.add(fw, "box", 0xEFE6D2, x + 1.3, 1.7, z + 0.05, 0.4, 3.4, 0.16); H.add(fw, "box", 0xEFE6D2, x, 4.45, z + 0.05, 3.0, 0.4, 0.16);
+          H.add(fw, "box", 0xB9B2A6, x, 0.12, z + 0.6, 3.2, 0.24, 1.2); }
+        var top = A.filter(function(b){ return b.key === "g7roofL"; })[0];
+        if(top){ var y = top.spawn.y, W = bx.x1 - bx.x0, D = bx.z1 - bx.z0, cx = (bx.x0 + bx.x1)/2, cz = (bx.z0 + bx.z1)/2;
+          H.add(top, "box", 0xEFE6D2, cx, y - 0.1, cz, W + 2.2, 0.7, D + 2.2);
+          for(var k = 0; k < 15; k++){ var u = -W/2 + (k + 0.5)*W/15; H.add(top, "box", 0xD9CFBD, cx + u, y - 0.6, bx.z1 + 0.45, 0.3, 0.3, 0.5); H.add(top, "box", 0xD9CFBD, bx.x1 + 0.45, y - 0.6, cz + u*D/W, 0.5, 0.3, 0.3); } } }
+      var ST = { B:{ brick:0x7E4630, brickL:0x8E5440, cor:0xE3DCCB }, C:{ brick:0xC4985F, brickL:0xD0A46C, cor:0xEFE6D2 },
+        F:{ brick:0xB9502F, brickL:0xC85E3A, cor:0xE3DCCB, awn:0x3F6F55 }, G:{ brick:0xC9BDA6, brickL:0xD6CBB6, cor:0xEFE6D2 } };
+      Object.keys(ST).forEach(function(id){ var L = by[id]; if(!L) return; var st = ST[id], m = {};
+        L.forEach(function(b){ if(b.key === "bkw") b.tint = st.brick; });
+        L.forEach(function(b){ (b.kd || []).forEach(function(q){ if(q.g === "box" && (q.c === 0x8c4a36 || q.c === 0xb5543a || q.c === 0xc0673f || q.c === 0x9e5a3c)) q.c = st.brick; else if(q.g === "box" && q.c === 0xc9714e) q.c = st.brickL;
+          if(st.awn && q.g === "box" && (q.c === 0x2f6fb0 || q.c === 0x3f6f55 || q.c === 0xb8432f || q.c === 0xe8b23a || q.c === 0x6a4c93)) q.c = st.awn; }); });
+        cornice(L, st.cor, 0xB9B2A6); });
+    };
     RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
