@@ -1346,10 +1346,10 @@
    "name": "Sky Saucer",
    "tier": "N",
    "lesson": "Break two legs side by side: it falls",
-   "tnt": 9,
-   "firstTryWin": "0/10 casual · 0/10 expert",
+   "tnt": 14,
+   "firstTryWin": "5/10 casual · 0/10 expert (all expert losses 74–77 %)",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": null,
+   "tntUsedOnWin": 64,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
@@ -1357,10 +1357,10 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, far losses (< 50 %), TNT 9 ≤ 20 (RULES §3 needs > 20)",
-   "next": "waiting on Khai: back to 32 or keep at 55",
+   "issue": "wall removed; plays as Hard (5/10, near-miss losses) in a Normal slot; TNT 14 ≤ 20 (RULES §3)",
+   "next": "waiting on Khai: tag Hard, slot 32 or 55",
    "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "source": "lane D fix on ws-level, casual 10 runs in build",
    "best3": 7,
    "half": 11
   },
