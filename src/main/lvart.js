@@ -71,6 +71,26 @@
     //  - tower: a dark spandrel band at every floor slab on the visible faces (the floors read), a cream crown band under the
     //    pyramid, a dark lobby canopy over the entrance bay
     //  - cafe awning deep green / cream; wings as L29
+    // the two-storey brick cottage (g7oCott): the same red-brick, red-roof pair flanked the hero on 22 / 32 / 41 / 42 (and 14 / 27).
+    // Each level gets its own brick, roof, shutters and one signature detail; all get a stone string course at the floor slab.
+    //   st = { brick:[ground, upper], pier, shut, roof, quoin, render, band }
+    function cott(L, st){ if(!L) return; var m = {};
+      m[0xb5543a] = st.render || st.brick[0]; m[0xc9714e] = st.brick[1]; m[0x8c3e2b] = st.pier; if(st.shut != null) m[0x3f6f55] = st.shut;
+      L.forEach(function(b){ if(b.tint != null && m[b.tint] != null) b.tint = m[b.tint]; });
+      L.forEach(function(b){ (b.kd || []).forEach(function(q){
+        if(b.key === "g7roofL" && st.roof != null && q.g === "box" && (q.c === 0xb0503a || q.c === 0x8e3e2d)){ q.c = q.c === 0xb0503a ? st.roof : st.roofD; return; }
+        if(m[q.c] != null) q.c = m[q.c]; }); });
+      var bx = H.box(L), W = bx.x1 - bx.x0, D = bx.z1 - bx.z0, cx = (bx.x0 + bx.x1)/2, cz = (bx.z0 + bx.z1)/2;
+      L.forEach(function(b){ if(b.key !== "mdB") return; var y = b.spawn.y;
+        if(y < 5) H.add(b, "box", st.band || 0xE3DCCB, cx, y, cz, W + 0.16, 0.26, D + 0.16); else H.add(b, "box", st.band || 0xE3DCCB, cx, y + 0.05, cz, W + 0.3, 0.3, D + 0.3); });
+      if(st.quoin != null) L.forEach(function(b){ if(b.key !== "bk") return; var corner = Math.abs(b.spawn.x - cx) > W/2 - 0.8; if(!corner) return;
+        for(var k = 0; k < 6; k++){ var yy = b.spawn.y - b.half[1] + 0.3 + k*(2*b.half[1] - 0.4)/6; H.add(b, "box", st.quoin, b.spawn.x, yy, b.spawn.z, 2*b.half[0] + (k % 2 ? 0.06 : 0.22), 0.26, 2*b.half[2] + (k % 2 ? 0.22 : 0.06)); } });
+    }
+    RECIPES["Roadside Motel"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xD2A86E, 0xC99B60], pier:0xA67A48, shut:0x2E5541, roof:0x5B6470, roofD:0x464E58 }); }); };
+    RECIPES["The Bullet"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0x9C4A33, 0x8E4430], pier:0x6E3324, shut:0x2B2F36, quoin:0xE3DCCB }); }); };
+    RECIPES["The Pencil"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xC4B08A, 0xB9A47E], pier:0x9E8A66, shut:0xF1E6CC, roof:0x4F5560, roofD:0x3E434C, band:0xA0503A }); }); };
+    RECIPES["Tube Bundle"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { render:0xEDE6D6, brick:[0xB5543A, 0xB5543A], pier:0x8C3E2B, shut:0x7A2E2A, roof:0x4A4F5C, roofD:0x3A3E48 }); }); };
+    RECIPES["The Splinter"] = function(by){ wing(by.B); wing(by.C); };
     RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
