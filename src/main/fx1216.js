@@ -127,12 +127,14 @@
     //   frame settled the frame planning starts), so the tap is kept: the LAST short tap made during "build" of a retried level is
     //   played as a tap the moment planning starts (only if the camera is settled then; else dropped, as frame F11 does for a view
     //   that moves). First plays and tutorials unchanged; no physics change (the pre-settle runs as before). ?fx1225=0 = before.
-    FX.retryTap = Q16.get("fx1225") !== "0"; FX.tapKept = 0; FX.tapPlayed = 0; FX.tapDropped = 0;
+    FX.retryTap = Q16.get("fx1225") !== "0"; FX.tapKept = 0; FX.tapPlayed = 0; FX.tapDropped = 0; FX.tapDup = 0;
     if(FX.retryTap){ var last25 = -1, retry25 = false, keep25 = null, down25 = null;
+      var q25 = function(){ try{ return +window.__blast.polish.r22().queued || 0; }catch(e){ return 0; } };
       var sl25 = startLevel; startLevel = function(i){ retry25 = (i === last25) && !manual; last25 = i; keep25 = null; return sl25.apply(this, arguments); };
       var watch25 = function(){ if(!keep25) return; if(screen !== "game" || performance.now() - keep25.t > 15000){ keep25 = null; return; }
         if(phase === "plan"){ var k = keep25, st = null; keep25 = null; try{ st = window.__blast.frame.state(); }catch(e){}
           if(st && st.live && !st.settled){ FX.tapDropped++; return; }
+          if(q25() > k.q){ FX.tapDup++; return; }   // polish R22 G1 (hard / boss) queued this tap and replays it itself 150 ms into planning: once is enough (both = 2 TNT; Lead 09/12)
           FX.tapPlayed++; try{ onTap(k.x, k.y); }catch(e){} return; }
         if(phase !== "build"){ keep25 = null; return; }
         requestAnimationFrame(watch25); };
@@ -140,7 +142,7 @@
         cv25.addEventListener("pointerdown", function(e){ down25 = (retry25 && !manual && screen === "game" && phase === "build" && e.isPrimary !== false) ? { x:e.clientX, y:e.clientY, t:performance.now() } : null; }, { capture:true, passive:true });
         cv25.addEventListener("pointerup", function(e){ var d = down25; down25 = null; if(!d || phase !== "build" || screen !== "game") return;
           if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
-          var had = !!keep25; keep25 = { x:e.clientX, y:e.clientY, t:performance.now() }; FX.tapKept++; if(!had) requestAnimationFrame(watch25); }, { capture:true, passive:true }); }catch(e){} }
+          var had = !!keep25; keep25 = { x:e.clientX, y:e.clientY, t:performance.now(), q:q25() }; FX.tapKept++; if(!had) requestAnimationFrame(watch25); }, { capture:true, passive:true }); }catch(e){} }
     // FIX-1227 (Lead 08/12 from Level, HIGH: L7 Grain Elevators "NOT ENOUGH, only 45 % down" with 9 TNT left, right after the first camera
     //   swipe of wave 2; 2 testers, once on a clean build; not reproduced by Level nor here: ws-level c1a1153, 6 / 7 / 8 / 9 TNT on the
     //   front row, the tester's swipe 0 / 200 / 600 ms into wave 2). The only rule that ends a level in planning with TNT left on a
@@ -211,8 +213,8 @@
     //   BALL.settleMax). Option b ends the hold once the contact is over (the ball is gone + 0.5 s): the swing is resolved then, so the
     //   next swing / a tap on the chip / TNT placing works at once. The win / fail check the resolve did after the settle is kept: a
     //   watcher runs the same verdict (ok / collateral / street -> finish) once the scene has settled, if no new swing started.
-    //   Physics unchanged (the same bodies, the same steps; only when input is accepted). ?fx1231=1 = on, default off.
-    FX.ballEarly = Q16.get("fx1231") === "1"; FX.ballEarlyN = 0; FX.ballLate = 0;
+    //   Physics unchanged (the same bodies, the same steps; only when input is accepted). ?fx1231=0 = off, default on (Lead 09/12 go).
+    FX.ballEarly = Q16.get("fx1231") !== "0"; /* Lead 09/12 "go": default ON, ?fx1231=0 = off */ FX.ballEarlyN = 0; FX.ballLate = 0;
     if(FX.ballEarly){ var watch31 = false;
       var bs31 = ballStep; ballStep = function(){ var o = bs31.apply(this, arguments);
         try{ var w = ballLive;
@@ -265,6 +267,47 @@
           if(slowLeft > 0){ if(own34){ own34 = false; ffwd = false; window.__ffK = 3; } }
           else if(!own34 && !ffwd){ own34 = true; ffwd = true; window.__ffK = k34; }
         }catch(e){} requestAnimationFrame(tick34); }; }
+    // FIX-1236 (Lead 09/12 from lane A, AI tester L7, 4 of 5 players): the hint "Double-tap the TNT!" made players tap a PLACED TNT twice;
+    //   a beginner's two taps are often > 300 ms apart (tap2 T4 window), so each became a stacked TNT (STACKOK): 2 TNT lost, no BLAST.
+    //   Now (outside the L1 lesson, no booster aimed): (a) a tap ON an unfired TNT waits 600 ms: a 2nd tap within 40 px in that time =
+    //   BLAST and nothing placed; no 2nd tap = the stack is placed as before (late by 0.6 s, stacking stays allowed). (b) a 2nd tap within
+    //   600 ms / 40 px of a tap that just placed a TNT = BLAST, nothing more placed (tap2 already does this under 300 ms).
+    //   Same 600 ms / 40 px as the L1 lesson's beginner double tap (tap2 TUT_DBL). Input only, no physics change. ?fx1236=0 = before.
+    FX.dblTnt = Q16.get("fx1236") !== "0"; FX.dbl36 = { held:0, blast:0, late:0, placedLate:0 };
+    if(FX.dblTnt){ var pend36 = null, last36 = null, MS36 = 600, PX36 = 40;
+      var t2c36 = function(){ try{ return window.__blast.tap2 && window.__blast.tap2.on() ? window.__blast.tap2.charges() : []; }catch(e){ return []; } };
+      var ph36 = "", plan36 = 0; (function tk36(){ try{ if(phase !== ph36){ ph36 = phase; if(phase === "plan") plan36 = performance.now(); } }catch(e){} requestAnimationFrame(tk36); })();
+      // the first 300 ms of planning: taps kept during "build" are replayed here (polish R22 / FIX-1225), not a player's double tap
+      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
+      var blast36 = function(){ if(placedCount() > 0){ FX.dbl36.blast++; audioInit(); startCountdown(); } };
+      var ot36 = onTap; onTap = function(x, y){
+        if(skip36()){ pend36 = null; last36 = null; return ot36.apply(this, arguments); }
+        var now = performance.now();
+        if(pend36){ var p = pend36; pend36 = null; clearTimeout(p.tm);
+          if(now - p.t <= MS36 && Math.hypot(x - p.x, y - p.y) <= PX36){ last36 = null; blast36(); return; }
+          ot36.call(this, p.x, p.y); FX.dbl36.placedLate++; }   // a different tap came first: the held stack is placed now, then this tap as usual
+        if(last36 && now - last36.t <= MS36 && Math.hypot(x - last36.x, y - last36.y) <= PX36 && placedCount() > last36.n){ last36 = null; FX.dbl36.late++; blast36(); return; }
+        var onT = t2c36().some(function(c){ return c.on && Math.hypot(c.x - x, c.y - y) <= 24; });
+        if(onT){ FX.dbl36.held++; var self = this; pend36 = { x:x, y:y, t:now, tm:setTimeout(function(){ var p = pend36; pend36 = null; if(p && !skip36()){ FX.dbl36.placedLate++; ot36.call(self, p.x, p.y); } }, MS36) }; last36 = null; return; }
+        var n0 = placedCount(), r = ot36.apply(this, arguments);
+        last36 = placedCount() > n0 && phase === "plan" ? { x:x, y:y, t:now, n:n0 } : null;
+        return r; }; }
+    // FIX-1238 (Lead 09/12 from lane A, AI tester L6: "the TNT marks on the building are too small"): the marker is a sprite sized in metres;
+    //   chargeFace keeps its largest extent >= 34 px but only up to x2.2, so on today's far cameras it stayed 10-16 px tall (L7 base 5 px).
+    //   Now the floor is MIN38 px with up to x CAP38 (fx1216-patch.js makes chargeFace read window.__tntMin / __tntCap). Look only: the
+    //   charge, its attach point and the blast are unchanged. FX.tntPx() = the markers' on-screen heights. ?fx1238=0 = before.
+    FX.tntMin = Q16.get("fx1238") === "0" ? 0 : (+Q16.get("tntmin") || 46);
+    if(FX.tntMin){ window.__tntMin = FX.tntMin; window.__tntCap = +Q16.get("tntcap") || 4; }
+    var _v38 = new THREE.Vector3();
+    FX.tntPx = function(){ return charges.filter(function(c){ return !c.fired; }).map(function(c){ var g = c.mesh, sp = null; if(!g) return null; g.traverse(function(o){ if(!sp && o.isSprite) sp = o; }); if(!sp) return null;
+      g.getWorldPosition(_v38); var d = Math.max(0.1, camera.position.distanceTo(_v38)), pxm = innerHeight/(2*Math.tan(camera.fov*Math.PI/360)*d);
+      return { base:Math.round(sp.scale.y*pxm), shown:Math.round(sp.scale.y*g.scale.y*pxm), k:+g.scale.y.toFixed(2) }; }); };
+    // FIX-1239 (Lead 09/12 from lane A, AI tester L6: "the last TNT went off by itself"): the base game starts the countdown when the last
+    //   TNT is placed; its "tap a charge to stop the fuse" toast is hidden (levels6) and the stop is gone (tap2 T2), so it read as a bug.
+    //   Now the player presses BLAST (or double taps) as after every other placement. L1 keeps it (no BLAST button there; tap2 T5).
+    //   ?fx1239=0 = before. window.__noAutoN counts the skipped auto starts.
+    FX.noAuto = Q16.get("fx1239") !== "0";
+    if(FX.noAuto) window.__noAuto = function(i){ return i !== 0; };
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".

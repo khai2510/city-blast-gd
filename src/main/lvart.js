@@ -112,7 +112,8 @@
           if(q.g === "box" && q.c === 0x9c4a2b && q.s.z > 0.4 && q.s.z < 0.6 && q.s.x > 2){ q.s.z = 0.95; q.o.z += 0.22; q.c = 0xE6DCC8; }
           if(q.g === "box" && q.c === 0x6e97ad && q.s.z > 0.5 && q.s.z < 0.6){ q.s.z = 1.0; q.o.z += 0.22; q.s.y *= 0.8; }
           if(q.g === "box" && q.c === 0xefe6d2 && Math.abs(q.s.x - 1.0) < 0.05 && Math.abs(q.s.y - 1.9) < 0.05 && q.s.z < 0.1) adds.push([b, b.spawn.x + q.o.x, b.spawn.y + q.o.y + 0.95, b.spawn.z + q.o.z]); }); });
-        adds.forEach(function(t){ H.add(t[0], "cyl", 0xEFE6D2, t[1], t[2], t[3] + 0.02, 1.0, 0.1, 1.0, Math.PI/2, 0, 0); H.add(t[0], "cyl", 0x3B4450, t[1], t[2] - 0.02, t[3] + 0.06, 0.7, 0.1, 0.7, Math.PI/2, 0, 0); });
+        // (09/12 18:30) the arched heads over the top storey are dropped: lane A's laSkyscraper builds its own round-headed top
+        // arcade, and on top of it these read as a row of black dots at 393 px.
         var fw = A.filter(function(b){ return b.key === "bkw" && b.spawn.y < 3 && b.spawn.z > bx.z1 - 0.5; })[0];
         if(fw){ var z = bx.z1 + 0.08, x = (bx.x0 + bx.x1)/2; H.add(fw, "box", 0x2B2622, x, 1.6, z, 2.2, 3.0, 0.1); H.add(fw, "cyl", 0x2B2622, x, 3.1, z, 2.2, 0.1, 2.2, Math.PI/2, 0, 0);
           H.add(fw, "box", 0xEFE6D2, x - 1.3, 1.7, z + 0.05, 0.4, 3.4, 0.16); H.add(fw, "box", 0xEFE6D2, x + 1.3, 1.7, z + 0.05, 0.4, 3.4, 0.16); H.add(fw, "box", 0xEFE6D2, x, 4.45, z + 0.05, 3.0, 0.4, 0.16);
@@ -121,8 +122,31 @@
         if(top){ var y = top.spawn.y, W = bx.x1 - bx.x0, D = bx.z1 - bx.z0, cx = (bx.x0 + bx.x1)/2, cz = (bx.z0 + bx.z1)/2;
           H.add(top, "box", 0xEFE6D2, cx, y - 0.1, cz, W + 2.2, 0.8, D + 2.2);
           for(var k = 0; k < 15; k++){ var u = -W/2 + (k + 0.5)*W/15; H.add(top, "box", 0xD9CFBD, cx + u, y - 0.65, bx.z1 + 0.45, 0.3, 0.32, 0.5); H.add(top, "box", 0xD9CFBD, bx.x1 + 0.45, y - 0.65, cz + u*D/W, 0.5, 0.32, 0.3); } } }
+      // round 3 (09/12 18:40, independent gate-10 review on lane A's rebuild 0cf3f6e: 3·2·3·3·3). Look only.
+      //  - tower: per-storey cream sills -> dark brick, so only the 4-storey stone bands (made 2x thick) split the shaft;
+      //    granite base 2 storeys dark; an arched cream door surround on the street face; cream round heads on the top arcade
+      //  - all five buildings: teal glass -> dark slate glass; B cream arch rings bigger
+      if(A){ var tb = H.box(A), tcx = (tb.x0 + tb.x1)/2;
+        A.forEach(function(b){ if(b.tint === 0x7a7268) b.tint = 0x5A554F;
+          (b.kd || []).forEach(function(q){ if(q.g !== "box") return;
+            if(q.c === 0xefe6d2 && Math.abs(q.s.y - 0.75) < 0.02 && Math.abs(Math.max(q.s.x, q.s.z) - 2.2) < 0.05) q.c = 0x7A3A28;
+            else if(q.c === 0xefe6d2 && Math.abs(q.s.y - 0.45) < 0.02 && Math.max(q.s.x, q.s.z) > 6){ q.s.y = 0.9; if(q.s.x > q.s.z) q.s.z = 0.45; else q.s.x = 0.45; }
+            else if(q.c === 0x7a7268) q.c = 0x5A554F; else if(q.c === 0x9e958a) q.c = 0x6A645D; }); });
+        var fr = A.filter(function(b){ return b.spawn.y < 3 && Math.abs(b.spawn.z + b.half[2] - tb.z1) < 0.3; }).sort(function(p, q){ return Math.abs(p.spawn.x - tcx) - Math.abs(q.spawn.x - tcx); })[0];
+        if(fr){ var dz = tb.z1 + 0.1; H.add(fr, "box", 0x2B2622, tcx, 1.5, dz, 1.8, 3.0, 0.1); H.add(fr, "cyl", 0x2B2622, tcx, 3.0, dz, 1.8, 0.1, 1.8, Math.PI/2, 0, 0);
+          H.add(fr, "cyl", 0xE6D9BC, tcx, 3.0, dz - 0.04, 2.8, 0.12, 2.8, Math.PI/2, 0, 0); H.add(fr, "box", 0xE6D9BC, tcx - 1.2, 1.5, dz - 0.02, 0.5, 3.0, 0.16); H.add(fr, "box", 0xE6D9BC, tcx + 1.2, 1.5, dz - 0.02, 0.5, 3.0, 0.16);
+          H.add(fr, "box", 0x8A8176, tcx, 0.1, dz + 0.5, 3.0, 0.2, 1.0); }
+        A.forEach(function(b){ (b.kd || []).slice().forEach(function(q){ if(q.g === "box" && q.c === 0xefe6d2 && Math.abs(q.s.y - 1.9) < 0.05 && Math.min(q.s.x, q.s.z) < 0.1){
+          var X = b.spawn.x + q.o.x, Y = b.spawn.y + q.o.y + 0.95, Z = b.spawn.z + q.o.z, onZ = q.s.x > q.s.z;
+          H.add(b, "cyl", 0xE6D9BC, X, Y, Z + (onZ ? 0.03 : 0), 1.25, 0.1, 1.25, onZ ? Math.PI/2 : 0, 0, onZ ? 0 : Math.PI/2); } }); }); }
+      ["A", "B", "C", "F", "G"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0x6e97ad:0x3A4652 }, "box"); });
       var ST = { B:{ brick:0x7E4630, brickL:0x8E5440 }, C:{ brick:0xC4985F, brickL:0xD0A46C }, F:{ brick:0xB9502F, brickL:0xC85E3A }, G:{ brick:0xC9BDA6, brickL:0xD6CBB6 } };
-      Object.keys(ST).forEach(function(id){ var L = by[id]; if(!L) return; var st = ST[id], b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2, z1 = b.z1, H0 = b.y1;
+      Object.keys(ST).forEach(function(id){ var L = by[id]; if(!L) return;
+        // lane A rebuild (LVPROC3, 09/12): a side building that already carries its own pitched slate roof + shutters is detailed
+        // enough; leave it as built (Khai 09/12: only dress what is plain). Pilasters etc. stop at the wall top, never into a roof.
+        if(L.some(function(m){ return (m.kd || []).some(function(q){ return q.g === "prism" && q.c === 0x4f5a68; }); })) return;
+        var bw = L.filter(function(m){ return m.key === "bkw"; });
+        var st = ST[id], b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2, z1 = b.z1, H0 = b.y1, Hw = bw.length ? Math.max.apply(null, bw.map(function(m){ return m.spawn.y + m.half[1]; })) : H0;
         L.forEach(function(m){ if(m.key === "bkw") m.tint = st.brick; });
         L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "box" && (q.c === 0x8c4a36 || q.c === 0xb5543a || q.c === 0xc0673f || q.c === 0x9e5a3c)) q.c = st.brick; else if(q.g === "box" && q.c === 0xc9714e) q.c = st.brickL; }); });
         // the shared shop front (lit glazing + colour sign + white bar on the ground storey front) goes
@@ -133,14 +157,14 @@
         if(id === "G"){   // limestone: a two-storey arched door in the middle, four cream pilasters
           H.add(host, "box", 0x2B2622, cx, 3.2, z1 + 0.08, 2.6, 6.4, 0.1); H.add(host, "cyl", 0x2B2622, cx, 6.4, z1 + 0.08, 2.6, 0.1, 2.6, Math.PI/2, 0, 0);
           H.add(host, "box", 0xF3EEE4, cx, 7.85, z1 + 0.15, 3.6, 0.5, 0.2);
-          [-W/2 + 0.35, -2.0, 2.0, W/2 - 0.35].forEach(function(dx){ for(var y = 0; y < H0 - 0.8; y += 3.6){ var hm = wallsAt(y + 1.8); H.add(hm, "box", 0xF3EEE4, cx + dx, y + 1.8, z1 + 0.15, 0.6, 3.6, 0.3); } }); }
+          [-W/2 + 0.35, -2.0, 2.0, W/2 - 0.35].forEach(function(dx){ for(var y = 0; y < Math.min(H0, Hw + 0.8) - 0.8; y += 3.6){ var hm = wallsAt(y + 1.8); H.add(hm, "box", 0xF3EEE4, cx + dx, y + 1.8, z1 + 0.15, 0.6, 3.6, 0.3); } }); }
         if(id === "F"){   // red-orange corner shop: a green awning the whole length of the ground storey
           H.add(host, "box", 0x2E5541, cx, 3.75, z1 + 0.8, W + 0.2, 0.22, 1.6, 0.25, 0, 0); H.add(host, "box", 0x2E5541, cx, 3.35, z1 + 1.58, W + 0.2, 0.55, 0.08);
           H.add(host, "box", 0xF1E6CC, cx, 3.06, z1 + 1.6, W + 0.2, 0.08, 0.1); H.add(host, "box", 0x3B4450, cx, 1.6, z1 + 0.06, W - 1.2, 2.6, 0.08); }
         if(id === "B"){   // brown loft: arched top-storey windows, dark corner piers
           L.forEach(function(m){ if(m.key === "bk" && (Math.abs(m.spawn.x - b.x0) < 0.9 || Math.abs(m.spawn.x - b.x1) < 0.9)){ m.tint = 0x4A2A1E; H.add(m, "box", 0x4A2A1E, m.spawn.x, m.spawn.y, m.spawn.z, 2*m.half[0] + 0.12, 2*m.half[1], 2*m.half[2] + 0.12); } });
           var ty = H0 - 2.4, tw = wallsAt(ty); [-W*0.3, 0, W*0.3].forEach(function(dx){ H.add(tw, "box", 0x3B4450, cx + dx, ty, z1 + 0.1, 1.3, 2.0, 0.08); H.add(tw, "cyl", 0x3B4450, cx + dx, ty + 1.0, z1 + 0.1, 1.3, 0.08, 1.3, Math.PI/2, 0, 0);
-            H.add(tw, "cyl", 0xE3DCCB, cx + dx, ty + 1.0, z1 + 0.06, 1.7, 0.08, 1.7, Math.PI/2, 0, 0); H.add(tw, "box", 0xE3DCCB, cx + dx, ty - 1.05, z1 + 0.14, 1.6, 0.16, 0.2); }); }
+            H.add(tw, "cyl", 0xE6D9BC, cx + dx, ty + 1.0, z1 + 0.06, 2.1, 0.08, 2.1, Math.PI/2, 0, 0); H.add(tw, "box", 0xE3DCCB, cx + dx, ty - 1.05, z1 + 0.14, 1.6, 0.16, 0.2); }); }
         if(id === "C"){   // sand-brick club: a pediment over the front eave
           var top = L.reduce(function(a, m){ return !a || m.spawn.y > a.spawn.y ? m : a; }, null);
           H.add(top, "prism", 0xEFE6D2, cx, H0 - 0.2 + 1.1, z1 + 0.15, 0.5, 2.2, W + 0.4, 0, Math.PI/2, 0); H.add(top, "box", 0xE3DCCB, cx, H0 - 0.2, z1 + 0.15, W + 0.7, 0.35, 0.6);
@@ -148,6 +172,47 @@
       });
     };
     // P1 readability (Lead 09/12, docs/lvart/weakpoint): make the lesson's load members read at 393 px. Look only.
+    // L25 Tram Depot (lane C rebuild, Level Art pick C): the 63 m tower-gate read as one pale slab lost in the sky haze. A 1960s
+    // concrete office tower: body one value darker (warm concrete) so the cream slab edges carry the storeys; two dark full-height
+    // fins on the street face frame the shaft (one segment per storey, hosted on that storey, so they fall with it); a dark plant-
+    // room band at the crown. The open gate legs and the red drums stay as built (that is the lesson).
+    RECIPES["Tram Depot"] = function(by){ var T = by.T; if(!T) return; var b = H.box(T), z = b.z1 + 0.12;
+      H.paint(T, { 0xcfcac0:0x8F887C }, "box"); T.forEach(function(m){ if(m.tint === 0xcfcac0) m.tint = 0x8F887C; });
+      var sl = T.filter(function(m){ return m.key === "mdC"; }).map(function(m){ return m.spawn.y; }).sort(function(p, q){ return p - q; });
+      sl.forEach(function(y, i){ var y2 = i + 1 < sl.length ? sl[i + 1] : b.y1 - 0.8; if(y2 - y < 0.5) return; var ym = (y + y2)/2;
+        var host = T.filter(function(m){ return m.key !== "mdC" && Math.abs(m.spawn.y - ym) < 1.9; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0]; if(!host) return;
+        [b.x0 + 0.6, b.x1 - 0.6].forEach(function(x){ H.add(host, "box", 0x2F333B, x, ym, z, 1.2, y2 - y, 0.4); }); });
+      var top = T.filter(function(m){ return m.key === "g7roofL"; })[0];
+      if(top) H.add(top, "box", 0x2F333B, (b.x0 + b.x1)/2, b.y1 - 0.9, (b.z0 + b.z1)/2, b.x1 - b.x0 + 0.6, 2.2, b.z1 - b.z0 + 0.6); };
+    // L13 Canal Warehouses (lane B rebuild, gate-10 independent review 09/12 19:30: 4·2·3·3·3). Hanseatic brick warehouse
+    // tower + six stepped-gable warehouses. Look only:
+    //  - tower: cream string course every 3 storeys + a cream parapet band (base / middle / top), dark brick corner piers per
+    //    storey, a round rose window (cream ring, dark glass, cross tracery) on the storey under the parapet
+    //  (the spire is left as built: its faces are one mesh, a recolour by kd broke it into floating bands)
+    //  - warehouses: one value warmer brick (orange-red) than the tower; gable copings thicker cream
+    RECIPES["Canal Warehouses"] = function(by){ var A = by.A, CR = 0xE8DCB8;
+      if(A){ var b = H.box(A), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, W = b.x1 - b.x0, D = b.z1 - b.z0;
+        var bw = A.filter(function(m){ return m.key === "bkw" || m.key === "bk"; }), wt = H.top(bw);
+        var sl = A.filter(function(m){ return m.key === "mdB"; }).map(function(m){ return m.spawn.y; }).sort(function(p, q){ return p - q; });
+        var at = function(y){ return bw.filter(function(m){ return Math.abs(m.spawn.y - y) < 1.9; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0]; };
+        sl.forEach(function(y, i){ if(i === 0 || i % 3 !== 0) return; var h = at(y + 0.5) || at(y - 0.5); if(h) H.add(h, "box", CR, cx, y, cz, W + 0.5, 0.7, D + 0.5); });
+        var hp = at(wt - 1); if(hp) H.add(hp, "box", CR, cx, wt - 0.35, cz, W + 0.6, 0.7, D + 0.6);
+        var ys = sl.concat([wt]); for(var i = 0; i + 1 < ys.length; i++){ var y0 = ys[i], y1 = ys[i + 1]; if(y1 - y0 < 0.5) continue; var h2 = at((y0 + y1)/2); if(!h2) continue;
+          [b.x0 + 0.5, b.x1 - 0.5].forEach(function(x){ H.add(h2, "box", 0x6A2519, x, (y0 + y1)/2, b.z1 + 0.12, 1.0, y1 - y0, 0.3); }); }
+        var ry = (sl[sl.length - 3] + sl[sl.length - 2])/2 - 0.2, hr = at(ry);   // the storey with the old square window
+        if(hr){ var z = b.z1 + 0.14; H.add(hr, "cyl", CR, cx, ry, z, 3.4, 0.12, 3.4, Math.PI/2, 0, 0); H.add(hr, "cyl", 0x2E3A4A, cx, ry, z + 0.05, 2.6, 0.12, 2.6, Math.PI/2, 0, 0);
+          H.add(hr, "box", CR, cx, ry, z + 0.1, 2.6, 0.2, 0.1); H.add(hr, "box", CR, cx, ry, z + 0.1, 0.2, 2.6, 0.1); H.add(hr, "cyl", CR, cx, ry, z + 0.12, 0.8, 0.12, 0.8, Math.PI/2, 0, 0); }
+        // round 2 (re-score 4·3·3·3·4): a base. Dark granite plinth all round the ground storey with a cream cap, a tall
+        // cream-framed entrance arch on the canal face; the four corner turret caps 1.7x (grown upward from their base)
+        var g0 = sl[0], hb = at(g0/2); if(hb){ H.add(hb, "box", 0x5A4A40, cx, 0.6, cz, W + 0.3, 1.2, D + 0.3); H.add(hb, "box", CR, cx, 1.25, cz, W + 0.4, 0.2, D + 0.4);
+          var zb = b.z1 + 0.16; H.add(hb, "box", CR, cx, 1.9, zb, 3.0, 3.8, 0.12); H.add(hb, "cyl", CR, cx, 3.8, zb, 3.0, 0.12, 3.0, Math.PI/2, 0, 0);
+          H.add(hb, "box", 0x3A2A22, cx, 1.7, zb + 0.05, 2.0, 3.4, 0.12); H.add(hb, "cyl", 0x3A2A22, cx, 3.4, zb + 0.05, 2.0, 0.12, 2.0, Math.PI/2, 0, 0); }
+        A.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "cone" && (q.c === 0x6e9c9a || q.c === 0x4f7f7c) && q.s.y < 5 && Math.abs(m.spawn.x + q.o.x - cx) > W/2 - 1.8 && Math.abs(m.spawn.z + q.o.z - cz) > D/2 - 1.8){ var h0 = q.s.y; q.s.x *= 1.7; q.s.y *= 1.7; q.s.z *= 1.7; q.o.y += (q.s.y - h0)/2; } }); });
+      }
+      ["B", "C", "D", "E", "F", "G"].forEach(function(id){ var L = by[id]; if(!L) return; var wt = H.top(L.filter(function(m){ return m.key === "bkw" || m.key === "bk"; }));
+        L.forEach(function(m){ if(m.tint === 0xb8452e) m.tint = 0xC0583C; else if(m.tint === 0x7e2e1f) m.tint = 0x9A3A28; else if(m.tint === 0x9c3a26) m.tint = 0xB04A32;
+          (m.kd || []).forEach(function(q){ if(q.g === "box" && q.c === 0xb8452e) q.c = 0xC0583C; else if(q.g === "box" && q.c === 0x9c3a26) q.c = 0xB04A32;
+            else if(q.g === "box" && q.c === 0xf3e6cc && m.spawn.y + q.o.y > wt - 0.3){ q.c = CR; q.s.y *= 1.6; } }); }); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
@@ -198,19 +263,39 @@
       var g = A.filter(function(m){ return m.key === "cpan" && m.spawn.y < 2; });
       g.forEach(function(w){ var fx = w.half[0] > w.half[2]; H.add(w, "box", 0x4A4A4E, w.spawn.x, 0.35, w.spawn.z, 2*w.half[0] + (fx ? 0 : 0.16), 0.7, 2*w.half[2] + (fx ? 0.16 : 0)); });
     };
+    // L29 Car Park (lane C rebuild 5b93f73 = Level Art pick A: 9 blocks in two staggered rows). Lane C built all nine as the same
+    // windowed block, so the "car park" read as offices. Look only, each block its own type (PICK-29):
+    //  - F, I (front, outer) open-deck car parks: windows / shop fronts off; per deck a concrete parapet band and a dark open void
+    //    behind it, three slim columns per bay; nothing else
+    //  - A, E (back, outer) offices: continuous dark ribbon glazing per storey (horizontal strips)
+    //  - B, D (back) flats: a balcony slab + railing per storey on the street face
+    //  - C (back, middle) brick store: a slate pitched roof, gable to the camera
+    //  every band / void / balcony is one piece per storey, hosted on that storey's slab, so it falls with it
     RECIPES["Car Park"] = function(by){
-      var A = by.A; if(A){ var dk = A.filter(function(b){ return b.key === "mdC"; }), bx = H.box(A);
-        dk.forEach(function(d){ var y = d.spawn.y + d.half[1], x0 = d.spawn.x - d.half[0], x1 = d.spawn.x + d.half[0], z0 = d.spawn.z - d.half[2], z1 = d.spawn.z + d.half[2];
-          var band = function(cx, cz, w, dd){ H.add(d, "box", CP.band, cx, y + 0.5, cz, w, 0.9, dd); H.add(d, "box", CP.recess, cx, y + 0.02, cz, w + (dd < w ? 0 : 0.04), 0.14, dd + (dd < w ? 0.04 : 0));
-            H.add(d, "box", CP.stripe, cx, y + 0.78, cz, w + (dd < w ? 0.002 : 0.03), 0.1, dd + (dd < w ? 0.03 : 0.002)); };
-          if(z1 > bx.z1 - 0.5) band((x0 + x1)/2, z1 + 0.08, x1 - x0, 0.16);
-          if(x0 < bx.x0 + 0.5) band(x0 - 0.08, (z0 + z1)/2, 0.16, z1 - z0);
-          if(x1 > bx.x1 - 0.5) band(x1 + 0.08, (z0 + z1)/2, 0.16, z1 - z0); });
-        // the entrance barrier on the front middle bay, on the column at its left
-        var col = A.filter(function(b){ return b.key === "concrete" && b.spawn.y < 2 && b.spawn.z > 3 && Math.abs(b.spawn.x + 1.53) < 0.1; })[0];
-        if(col){ var cz = col.spawn.z + 0.2; H.add(col, "box", 0x3B4048, col.spawn.x + 0.45, 0.55, cz, 0.3, 1.1, 0.3);
-          for(var k = 0; k < 5; k++) H.add(col, "box", k % 2 ? 0xF4F1E8 : 0xD8442E, col.spawn.x + 0.75 + k*0.5, 1.0, cz, 0.5, 0.12, 0.12); } }
-      wing(by.B); wing(by.C);
+      var decks = function(L, key){ return L.filter(function(m){ return m.key === key; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; }); };
+      ["F", "I"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, top = b.y1;
+        H.drop(L, function(q){ return (q.g === "box" || q.g === "ibox") && (q.c === 0xf6f2ea || q.c === 0x6e97ad || q.c === 0xffd98a || q.c === 0x8a5a33 || q.c === 0xc9c3b5 || q.c === 0x3f6f55 || q.c === 0xb8432f || q.c === 0xe8b23a || q.c === 0x2f6fb0 || q.c === 0x6a4c93); });
+        var sl = decks(L, "mdC"), lv = [0].concat(sl.map(function(d){ return d.spawn.y + d.half[1]; }));
+        lv.forEach(function(y, i){ var host = i ? sl[i - 1] : L.filter(function(m){ return m.spawn.y < 2.5; })[0]; if(!host) return; var y2 = i + 1 < lv.length ? lv[i + 1] - sl[i].half[1]*2 : top - 0.4;
+          if(i){ H.add(host, "box", 0xCFCAC0, cx, y + 0.5, b.z1 + 0.1, W + 0.2, 1.0, 0.2); H.add(host, "box", 0xCFCAC0, b.x0 - 0.1, y + 0.5, cz, 0.2, 1.0, D + 0.2); H.add(host, "box", 0xCFCAC0, b.x1 + 0.1, y + 0.5, cz, 0.2, 1.0, D + 0.2);
+            H.add(host, "box", 0x9E988C, cx, y + 0.06, b.z1 + 0.12, W + 0.22, 0.12, 0.2); }
+          var v0 = i ? y + 1.0 : 0.1, vh = y2 - v0; if(vh < 0.4) return;
+          H.add(host, "box", 0x3A3F44, cx, v0 + vh/2, b.z1 + 0.04, W - 0.2, vh, 0.08); H.add(host, "box", 0x3A3F44, b.x0 - 0.04, v0 + vh/2, cz, 0.08, vh, D - 0.2); H.add(host, "box", 0x3A3F44, b.x1 + 0.04, v0 + vh/2, cz, 0.08, vh, D - 0.2);
+          [-W/3, 0, W/3].forEach(function(dx){ H.add(host, "box", 0xBDB7AB, cx + dx, v0 + vh/2, b.z1 + 0.08, 0.35, vh, 0.12); }); }); });
+      ["A", "E"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+        H.drop(L, function(q, m){ return m.spawn.y + q.o.y > 3.8 && (q.g === "box" || q.g === "ibox") && (q.c === 0xf6f2ea || q.c === 0x6e97ad || q.c === 0xffd98a || q.c === 0x8a5a33); });
+        var sl = decks(L, "mdC"), lv = [0].concat(sl.map(function(d){ return d.spawn.y + d.half[1]; }));
+        lv.forEach(function(y, i){ if(i === 0) return; var host = sl[i - 1]; var ym = y + 1.7;
+          if(ym + 0.8 > b.y1 - 0.5) return;
+          H.add(host, "box", 0x3A4652, cx, ym, b.z1 + 0.08, W - 0.6, 1.5, 0.08); H.add(host, "box", 0x3A4652, b.x0 - 0.08, ym, cz, 0.08, 1.5, D - 0.6); H.add(host, "box", 0x3A4652, b.x1 + 0.08, ym, cz, 0.08, 1.5, D - 0.6);
+          H.add(host, "box", 0xE3DCCB, cx, ym + 0.8, b.z1 + 0.1, W - 0.4, 0.1, 0.12); }); });
+      ["B", "D"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2;
+        decks(L, "mdC").forEach(function(d, i, all){ var y = d.spawn.y + d.half[1]; if(i === all.length - 1) return;
+          H.add(d, "box", 0xE3DCCB, cx, y + 0.12, b.z1 + 0.55, W - 1.2, 0.24, 1.1); H.add(d, "box", 0x6E737A, cx, y + 0.7, b.z1 + 1.07, W - 1.2, 0.9, 0.06);
+          H.add(d, "box", 0x6E737A, cx - (W - 1.2)/2, y + 0.7, b.z1 + 0.55, 0.06, 0.9, 1.1); H.add(d, "box", 0x6E737A, cx + (W - 1.2)/2, y + 0.7, b.z1 + 0.55, 0.06, 0.9, 1.1); }); });
+      var C = by.C; if(C){ var b = H.box(C), W = b.x1 - b.x0, D = b.z1 - b.z0, top = C.filter(function(m){ return m.key === "g7roofL"; })[0];
+        if(top){ H.add(top, "prism", 0x4F5A68, (b.x0 + b.x1)/2, b.y1 + 1.6, (b.z0 + b.z1)/2, D + 0.5, 3.2, W + 0.6, 0, Math.PI/2, 0);
+          H.add(top, "box", 0xE3DCCB, (b.x0 + b.x1)/2, b.y1 - 0.1, (b.z0 + b.z1)/2, W + 0.5, 0.35, D + 0.5); } }
     };
     LA.RECIPES = RECIPES;
     var bs0 = buildScene;
