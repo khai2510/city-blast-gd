@@ -164,6 +164,12 @@
       var to = k % 2 ? 0x6E6A66 : 0x8A6A52;
       L.forEach(function(b){ (b.kd || []).forEach(function(q){ if(q.c === c && q.g === "box" && b.spawn.y + q.o.y > top - 4.5) q.c = to; }); });
       L.forEach(function(b){ if(b.key === "g7roofL" && b.tint === c) b.tint = to; }); }); };
+    // L50 Big Bow: the lesson is the whole OUTER row of piers; a yellow / ink hazard band (STYLE-GUIDE §5 target tape colours) wraps
+    // the foot of every outer-row pier on both pylons.
+    RECIPES["Big Bow"] = function(by){ [["A", -1], ["Q", 1]].forEach(function(t){ var L = by[t[0]]; if(!L) return; var b = H.box(L), edge = t[1] < 0 ? b.x0 : b.x1;
+      var piers = L.filter(function(m){ return m.key === "concrete" && Math.abs((m.spawn.x + t[1]*m.half[0]) - edge) < 0.6; }), y0 = Math.min.apply(null, piers.map(function(m){ return m.spawn.y - m.half[1]; }));
+      piers.forEach(function(m){ if(m.spawn.y - m.half[1] > y0 + 0.2) return;
+        for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + 0.35 + k*0.3, m.spawn.z, 2*m.half[0] + 0.1, 0.3, 2*m.half[2] + 0.1); }); }); };
     RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
