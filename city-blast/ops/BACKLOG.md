@@ -63,3 +63,6 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Get a benchmark of the competitor's numbers (first-try win, time per level, collapse share) from the Mac play-through brief; fill the benchmark column.
 - [x] 09/12 17:05 CAM-NEAR guard (Feel 23da3d5): camera B không cắt toà lúc mở màn (L18/L30/L35/L48), merged next 8fa2f7f, gates xanh.
 - [ ] Làn A L7 r4 + L12 card · Làn B L13 · Làn C L28 r2: WIP, gộp khi lane báo xong.
+- [x] 09/12 18:05 L7 Grain Elevators (lane A ed17811, AI tester 1/3→4/5) + Level Art LV07-LOOK đạt; L28 Dome Works parked (lane C d368102, 0/10→9/10, sảnh 2 nửa → Khai); FIX-1236 chạm kép TNT = BLAST + CAM-NEAR mọi mặt (Feel). next 75fbd72, gates xanh.
+- [ ] Lane C: L30/L35 (giữ toà chính H/SH) chỉ sửa tầm nhìn rồi park tới khi Khai chọn luật TNT>20 (Cần Khai dòng 15). Đang L25.
+- [ ] Feel: hạ khung mở màn cho cụm thấp (L7 21% → ~35% chiều cao).
