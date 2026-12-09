@@ -172,6 +172,18 @@
       });
     };
     // P1 readability (Lead 09/12, docs/lvart/weakpoint): make the lesson's load members read at 393 px. Look only.
+    // L25 Tram Depot (lane C rebuild, Level Art pick C): the 63 m tower-gate read as one pale slab lost in the sky haze. A 1960s
+    // concrete office tower: body one value darker (warm concrete) so the cream slab edges carry the storeys; two dark full-height
+    // fins on the street face frame the shaft (one segment per storey, hosted on that storey, so they fall with it); a dark plant-
+    // room band at the crown. The open gate legs and the red drums stay as built (that is the lesson).
+    RECIPES["Tram Depot"] = function(by){ var T = by.T; if(!T) return; var b = H.box(T), z = b.z1 + 0.12;
+      H.paint(T, { 0xcfcac0:0x8F887C }, "box"); T.forEach(function(m){ if(m.tint === 0xcfcac0) m.tint = 0x8F887C; });
+      var sl = T.filter(function(m){ return m.key === "mdC"; }).map(function(m){ return m.spawn.y; }).sort(function(p, q){ return p - q; });
+      sl.forEach(function(y, i){ var y2 = i + 1 < sl.length ? sl[i + 1] : b.y1 - 0.8; if(y2 - y < 0.5) return; var ym = (y + y2)/2;
+        var host = T.filter(function(m){ return m.key !== "mdC" && Math.abs(m.spawn.y - ym) < 1.9; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0]; if(!host) return;
+        [b.x0 + 0.6, b.x1 - 0.6].forEach(function(x){ H.add(host, "box", 0x2F333B, x, ym, z, 1.2, y2 - y, 0.4); }); });
+      var top = T.filter(function(m){ return m.key === "g7roofL"; })[0];
+      if(top) H.add(top, "box", 0x2F333B, (b.x0 + b.x1)/2, b.y1 - 0.9, (b.z0 + b.z1)/2, b.x1 - b.x0 + 0.6, 2.2, b.z1 - b.z0 + 0.6); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
