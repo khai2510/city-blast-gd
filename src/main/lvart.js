@@ -256,11 +256,34 @@
     RECIPES["Sky Steps"] = function(by){ var Q = by.Q;
       if(Q){ var legs = Q.filter(function(m){ return m.key === "steel" && m.spawn.y - m.half[1] < 0.3; });
         legs.forEach(function(m){ var w = 2*m.half[0] + 0.14, d = 2*m.half[2] + 0.14, y0 = m.spawn.y - m.half[1] + 0.4;
-          for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + k*0.45 + 0.2, m.spawn.z, w, 0.45, d); }); }
+          for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + k*0.45 + 0.35, m.spawn.z, w, 0.45, d); });
+        // (21:50, Lead: testers still cannot tell a cut leg from a standing one) each leg stands on a concrete footing that belongs
+        // to the GROUND (hosted on Q_base, which never moves), with a yellow top edge. A cut leg leaves its footing bare: an empty
+        // yellow-rimmed pad = a leg that is gone. Nothing new is shown on the leg itself.
+        var G = by.Q_base && by.Q_base[0];
+        if(G) legs.forEach(function(m){ var w = 2*m.half[0] + 0.7, d = 2*m.half[2] + 0.7;
+          H.add(G, "box", 0x8A8478, m.spawn.x, 0.25, m.spawn.z, w, 0.5, d); H.add(G, "box", 0xFFB400, m.spawn.x, 0.53, m.spawn.z, w + 0.04, 0.08, d + 0.04); }); }
       var K = blocks.filter(function(b){ return b.keep && b.key === "kbase"; })[0];
       if(K){ var x0 = K.spawn.x - K.half[0] - 0.5, x1 = K.spawn.x + K.half[0] + 0.5, z0 = K.spawn.z - K.half[2] - 0.5, z1 = K.spawn.z + K.half[2] + 0.5, y = 0.12, c = 0xF3EEE4;
         H.add(K, "box", c, (x0 + x1)/2, y, z0, x1 - x0, 0.24, 0.4); H.add(K, "box", c, (x0 + x1)/2, y, z1, x1 - x0, 0.24, 0.4);
         H.add(K, "box", c, x0, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); H.add(K, "box", c, x1, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); } };
+    // L34 Rivet Depot (lane C WIP, PICK-34c): AI testers never used the red drums: six small drums loose on the sand did not read as a
+    // fuel store. Look only, with what a real depot has: a dark oil-stained concrete apron under the drums and a low concrete bund
+    // wall round it (open towards the tower). No marker, no colour accent: concrete tones only.
+    RECIPES["Rivet Depot"] = function(by){ var G = by.T_base && by.T_base[0]; if(!G) return;
+      var D = blocks.filter(function(b){ return b.key === "tank" && !b.dead; }); if(!D.length) return;
+      var x0 = Math.min.apply(null, D.map(function(b){ return b.spawn.x - b.half[0]; })) - 1.2, x1 = Math.max.apply(null, D.map(function(b){ return b.spawn.x + b.half[0]; })) + 1.2;
+      var z0 = Math.min.apply(null, D.map(function(b){ return b.spawn.z - b.half[2]; })) - 1.2, z1 = Math.max.apply(null, D.map(function(b){ return b.spawn.z + b.half[2]; })) + 1.2;
+      var cx = (x0 + x1)/2, cz = (z0 + z1)/2, c = 0xA9A398;
+      H.add(G, "box", 0x5E5A55, cx, 0.04, cz, x1 - x0, 0.08, z1 - z0);
+      H.add(G, "box", c, cx, 0.3, z0, x1 - x0 + 0.4, 0.6, 0.3); H.add(G, "box", c, cx, 0.3, z1, x1 - x0 + 0.4, 0.6, 0.3); H.add(G, "box", c, x1, 0.3, cz, 0.3, 0.6, z1 - z0); };
+    // L10 Fire Lookout (lane A d00d7b1): the two lodges B, C are the market-house kit of L3 and still carry its market stalls (counters,
+    // striped awnings, goods) on the ground storey: a market at a forest lookout tells the wrong story and repeats L3. Stalls go.
+    RECIPES["Fire Lookout"] = function(by){ ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
+      H.drop(L, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); });
+      // (Lead 09/12 23:00, approved) the red market-house roof -> the brown board roof of the bins D, G (their own two tones)
+      var top = H.top(L); L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < top - 2.5) return;
+        if(q.c === 0x8e3e2d) q.c = 0x5E4330; else if(q.c === 0xb0503a) q.c = 0x7C5A3C; }); }); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;

@@ -285,7 +285,18 @@
       // the first 300 ms of planning: taps kept during "build" are replayed here (polish R22 / FIX-1225), not a player's double tap
       var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
       var blast36 = function(){ if(placedCount() > 0){ FX.dbl36.blast++; audioInit(); startCountdown(); } };
+      // FIX-1242 (Lead 09/12 P0, L44 AI testers: after Retry the level sat in "build" ignoring taps, then wave 1 fired by itself): polish
+      //   R22 queues the taps made during "build" on hard / boss levels and replays them 150 + k*520 ms into planning; FIX-1236 read two
+      //   replays on the same spot as a double tap = BLAST. Only a REAL release (a pointerup < 150 ms ago) goes through the double-tap
+      //   rules now; a replayed tap is placed as before, and a replay on the spot of an earlier replay of the same burst (<= 40 px, < 3 s)
+      //   is dropped (3 impatient taps on one spot = 1 TNT, not 3). ?fx1242=0 = before.
+      var up36 = -1e9, rp36 = null, ON42 = Q16.get("fx1242") !== "0"; FX.replayDup = 0; FX.replayIn = 0;
+      try{ window.addEventListener("pointerup", function(){ up36 = performance.now(); }, true); }catch(e){}
       var ot36 = onTap; onTap = function(x, y){
+        if(ON42 && performance.now() - up36 > 150){ var tn = performance.now();
+          if(rp36 && tn - rp36.t < 3000 && rp36.pts.some(function(q){ return Math.hypot(q[0] - x, q[1] - y) <= 40; })){ FX.replayDup++; return; }
+          if(!rp36 || tn - rp36.t >= 3000) rp36 = { t:tn, pts:[] }; rp36.t = tn; rp36.pts.push([x, y]); FX.replayIn++;
+          pend36 = null; last36 = null; return ot36.apply(this, arguments); }
         if(skip36()){ pend36 = null; last36 = null; return ot36.apply(this, arguments); }
         var now = performance.now();
         if(pend36){ var p = pend36; pend36 = null; clearTimeout(p.tm);
@@ -318,6 +329,22 @@
     //   record (lastResult.par, what testers / tools read) carried it. It now tracks the level's TNT budget. Data only. ?fx1241=0 = before.
     if(Q16.get("fx1241") !== "0"){ var sl41 = startLevel; startLevel = function(){ var r = sl41.apply(this, arguments);
         try{ if(L && L.charges && L.charges.tnt > 0 && (L.par == null || L.par === 9)) L.par = L.charges.tnt; }catch(e){} return r; }; }
+    // FIX-1243 (Lead 09/12 from L39 AI testers: "reached exactly 85 % and the win showed only after the next BLAST"): the win is decided
+    //   at waveEnd; a wave may end while a few pieces still move (waveDone: < 3 movers / timber 2.5 s), and when that rubble then pushes
+    //   the share over the target during planning nothing looked again until the next wave ended. Now, while planning (not a test / bot
+    //   run, no booster in flight, nothing placed yet), the same verdict() is checked every 0.5 s; once it passes the level finishes
+    //   at once (the normal win). The rule itself (>= target, v5Pass) is unchanged. FX.planWin counts these. ?fx1243=0 = before.
+    FX.planWin = 0;
+    if(Q16.get("fx1243") !== "0"){ var t43 = 0; (function tk43(){ try{
+        if(screen === "game" && phase === "plan" && !manual && wave >= 2 && placedCount() === 0 && !(typeof bstHold === "function" && bstHold()) && performance.now() - t43 > 500){
+          t43 = performance.now(); updateLiveHUD(); var v43 = (Q16.get("debug") === "1" && FX.v43) ? FX.v43() : verdict();   /* FX.v43: test hook, ?debug=1 only */ if(v43 && v43.ok && phase === "plan"){ FX.planWin++; finish(); } } }catch(e){} requestAnimationFrame(tk43); })(); }
+    // FIX-1244 (Lead 09/12 feedback pass L3/L5/L14/L39/L44): after the level is over (phase "done" / the result screen) the rubble keeps
+    //   breaking members and comboEvent kept popping "COMBO x67 ... x75" + its sound over the win card (L14: 5 pops after the win). Now
+    //   the combo is still counted there (stats unchanged) but shows / sounds nothing once the level is done. ?fx1244=0 = before.
+    FX.comboQuiet = 0; if(Q16.get("debug") === "1") FX._ce = function(){ for(var i=0;i<4;i++) comboEvent(); };   // test hook: 4 breaks in a row now
+    if(Q16.get("fx1244") !== "0" && typeof comboEvent === "function"){ var ce44 = comboEvent; comboEvent = function(label){
+        if(phase === "done" || screen !== "game"){ FX.comboQuiet++; try{ if(typeof v5Stats !== "undefined") v5Stats.combo++; if(gameT - comboT < 1.0) combo++; else combo = 1; comboT = gameT; maxCombo = Math.max(maxCombo, combo); }catch(e){} return; }
+        return ce44.apply(this, arguments); }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".

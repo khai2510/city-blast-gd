@@ -7,6 +7,8 @@ await p.route(/three\.min\.js/,r=>r.fulfill({body:fs.readFileSync(LIB+'three.min
 await p.route(/rapier\.mjs/,r=>r.fulfill({body:fs.readFileSync(LIB+'rapier3d-compat-0.19.3/rapier.mjs'),contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}}));
 await p.route('http://game.local/**',r=>r.fulfill({body:fs.readFileSync(F),contentType:'text/html'}));
 await p.goto('http://game.local/');for(let i=0;i<80;i++){await p.waitForTimeout(500);if(await p.evaluate('!!(window.__blast&&__blast.test)'))break;}await p.waitForTimeout(1500);
+if(process.env.TUNE)await p.evaluate(`(()=>{const T=${process.env.TUNE};for(const k in T){const L=__blast.lv7.L()[k-1];for(const path in T[k]){const ks=path.split('.');let o=L;while(ks.length>1)o=o[ks.shift()];o[ks[0]]=T[k][path];}}})()`);   // TUNE env as bots.js (Level 09/12)
+
 const idx=+LV-1;
 const G=JSON.parse(await p.evaluate(`(()=>{__blast.test.play(${idx},1);__blast.test.run(6);const I=__blast.lv7.info();const L=__blast.lv7.L()[${idx}];
  const bs={};I.filter(b=>b.bid&&!b.an&&!b.kp).forEach(b=>{bs[b.bid]=Math.min(bs[b.bid]??1e9,b.sy)});
