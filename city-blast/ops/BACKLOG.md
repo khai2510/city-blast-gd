@@ -27,7 +27,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 
 ## Feel (ws-feel)
 - [x] (merged 3c2ee5e: CAM-NEAR behind flag, default unchanged) Prepare feel-merge-1206 for `next`: rebased on next, checks green, list of what it changes.
-- [ ] BLAST → next plan median 17.7 s → ≤10 s (GD-37): measure where the time goes and cut waits that don't add feel.
+- [x] (FIX-1232, next 41b8733: median 9.5 → 6.4 s, worst 14.2 → 10.0 s; tester to re-measure on phone) BLAST → next plan median 17.7 s → ≤10 s (GD-37): measure where the time goes and cut waits that don't add feel.
 - [ ] Win moment on main is a small "CLEARED! +10" for 2 s: coordinate with Art's win card so the collapse + reward lands (≤2 celebrations rule).
 - [ ] Wrecking-ball tap hold: implement option b (end the hold once the ball has hit) — default if Khai is silent by 10/12 20:00.
 - [ ] Camera closer: option B — default if Khai is silent by 10/12 20:00.
@@ -38,14 +38,15 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [x] (9a6da9e) UX-201: the Home coin pill reads 0 then 10 right after the win stamp.
 - [x] (66924e3) UX-203: NEW-card confetti drawn over the button label. UX-204: Resume / BLAST breathe forever under Pause, including with Reduce Motion.
 - [x] (0a27691, image ebf93c5) UX-202: the "Hold to see" pill is 44 px high with a 15 px label and shows no % while held.
-- [x] (abf5ea6 / ebf93c5) UX-206: Map node 1 sits 3 px from Play. UX-208: Upgrades hides the fifth row at rest.
+- [x] (abf5ea6 / ebf93c5) UX-206 + UX-208: Map node 1 sits 3 px from Play. UX-208: Upgrades hides the fifth row at rest.
 - [ ] Main fail card is pale and hides the scene: art868's dark card fixes it (ships with the Art bundle).
 
 ## Level Art Design (ws-lvart)
 - [x] (dropped: Khai 09/12 'trẻ con'; polished 21 23 27 29 43 47 + cottages 22 32 41 42 instead) Polish L1–5 (POLISH-1-5.md) to a merge-ready commit; coordinate the build-main.js step with ws-level.
 - [ ] L12 decor (stone base (done baeeadb/aec6c9d); street band + 3 small fixes wait on Khai's a/b/c for L12 layout, cornices, 4 distinct side buildings) with Level's round 4.
 
-- [ ] Art queue empty: propose the biggest visual gaps vs the scorecard as new items (Art, 09/12).
+- [x] (fc20e86 ribbon titles, c6bf196 Buy icon, 49842a3 Settings gap, 5f4a385 card drop; HUD gutters OK) Art queue empty: propose the biggest visual gaps vs the scorecard as new items (Art, 09/12).
+- [ ] Win results screen (stars/coins): new screen = Khai decides (Cần Khai row 17; Art recommends no).
 
 ## Monetization (floormen ws-mon)
 - [ ] Waits on Khai P1–P7. Meanwhile, write the exact placement spec for the 1.1 ads (where, when, frequency caps) against the current 58-level order, so Art and Feel can build it once approved.
