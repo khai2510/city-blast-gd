@@ -1,0 +1,58 @@
+# L44 Glass Spine (Super Hard), AI testers 09/12 at 26 TNT, ws-level build (sources 393792ee5cd9)
+
+| Player | Run 1 | Run 2 | Run 3 | Phê |
+|---|---|---|---|---|
+| x1 | **win** 86 %, 22/26 TNT, 3 waves | — | — | 4 |
+| x2 | **win** 86 % (near-win), 26/26, 4 waves | — | — | 4 |
+| x3 | lose 81 % ("SO CLOSE"), 26/26, 5 waves | lose 75 % | lose 78 % | 3 |
+
+First try 2/3 at 26: too easy for SH (25–35 %). Every loss a near-miss (75–81 %). Fail lines read as conflicting ("more blasts, not more TNT" vs "aim LOW") → for Feel/UI.
+Bots (casual / expert first try): 26 10/10·10/10, 25 7/10·10/10, 24 6/10·10/10, 23 7/10·0/10, 22 4/10·0/10; bot losses below 26 include far ones (38–39 %) from under-blasting, not seen in AI testers.
+Lead card: TNT 24 if testers win ≥ 2/3 at 26 → set 24 (x1 used 22, x2 needed 26). Expected ~1/3 for players.
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
+
+## Round 2: AI testers 09/12 at 24 TNT (build sources 03cf44213dc0 / fixed)
+
+| Player | Run 1 | Run 2 | Run 3 | Phê |
+|---|---|---|---|---|
+| k1 | lose 23 % (TNT spread on podium/glass) | lose 78 % | lose 82 % | 3 |
+| k2 | lose 28 % | lose 81 % | lose 76 % | 4 |
+| k3 | lose 82 % ("3 % short") | **win** 85 % | — | 4 |
+
+First try 0/3 at 24, and two first-try losses are FAR (23 %, 28 %): too hard. At 26 it was 2/3. Players learn "hit the core, several waves" by run 2, then miss by 3–9 %.
+4-round limit reached. Recommendation: 25 TNT (between 24 = 0/3 and 26 = 2/3), then park.
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.7/5
+
+## Round 3: AI testers 09/12 at 25 TNT, new look (core shown on the street face, Level Art next 843942f, physics unchanged)
+
+| Player | Run 1 | Run 2 | Run 3 | Phê |
+|---|---|---|---|---|
+| m1 | lose 82.7 % (tower fell wave 3) | lose 68 % | lose 82–83 % | 3 |
+| m2 | lose 76 % (tower fell wave 2) | lose 79 % | lose 82 % | 3 |
+| m3 | lose 25 % (tower never fell) | lose 16 % | lose 15 % | 1.5 |
+
+First try 0/3 at 25 (SH band 25–35 %). Two near misses (76–83 %), one far (25 %).
+Core: all three saw the dark strip before the first blast, all first bombed it at mid height (wasted). The lose line
+("Hit the core low, at the ground floor…", lane D ftip) reached the card for all three and fixed the plan for m1/m2.
+m3 opened the podium, found a grey block inside, could not tell if it was the core, ~20 TNT only chipped it: no damage feedback.
+Side towers: low TNT/% payoff, decide the last 3–9 %. Bugs seen (Feel): after /retry the game sat in "build" and ignored taps or fired wave 1 by itself.
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.5/5
+
+## Round 4 (core rule, Lead 09/12 option a): AI testers at 24 TNT, rcKeep flag build a2a8e37 (stages NOT visible yet)
+
+| Player | Run 1 | Run 2 | Run 3 | Phê |
+|---|---|---|---|---|
+| c1 | lose 81 % (tower fell wave 2) | lose 51 % | lose 16 % | 2.5 |
+| c2 | lose 15 % | lose 17 % | lose 17 % | 2 |
+| c3 | lose 20 % | lose 18 % | lose 75–76 % (tower fell wave 4) | 3 |
+
+First try 0/3; all three: "the core never looked damaged", so blasts on it felt wasted.
+Root cause found after this run (probe via window.__laneD.rc()): layer7 ALREADY keeps the core damage between blasts (it sets hp0 = hp
+after each hit, so the v10 restore restores the damaged hp; Feel's "heals every BLAST" was the hp0 read, not the hp). What was broken is
+the SIGHT: v14 rcStage reads 1 - hp/hp0 = this blast's share only (<= 1/3), so stage 1 at most and on core members hidden behind the
+glass, never on the street strip players look at. Fix (lane D, L.rcKeep = core7 + hrc, L44 only): stage reads the whole layer7 hp;
+the same v14 stages also go on the Level Art spine strip. Probe: 2 blasts on the street core column -> hp 200 -> 133 -> 67, stage 1 -> 2,
+rebar shows on the strip (docs/level/L44-core-stages-before-after.png). Next: 3 AI testers on that build.

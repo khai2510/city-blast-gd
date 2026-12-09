@@ -65,8 +65,26 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Làn A L7 r4 + L12 card · Làn B L13 · Làn C L28 r2: WIP, gộp khi lane báo xong.
 - [x] 09/12 18:05 L7 Grain Elevators (lane A ed17811, AI tester 1/3→4/5) + Level Art LV07-LOOK đạt; L28 Dome Works parked (lane C d368102, 0/10→9/10, sảnh 2 nửa → Khai); FIX-1236 chạm kép TNT = BLAST + CAM-NEAR mọi mặt (Feel). next 75fbd72, gates xanh.
 - [ ] Lane C: L30/L35 (giữ toà chính H/SH) chỉ sửa tầm nhìn rồi park tới khi Khai chọn luật TNT>20 (Cần Khai dòng 15). Đang L25.
-- [ ] Feel: hạ khung mở màn cho cụm thấp (L7 21% → ~35% chiều cao).
+- [x] Feel: hạ khung mở màn cho cụm thấp (FIX-1237, b8a7592).
 - [x] 09/12 19:00 merged: L12 lane A parked (2f43372), lvart L12 r3 + L28/L7 look pass, L25 r3 + L30 look fix (lane C), P0-1 all-58 re-measure + RULES §3 engine note (Level), L52 wall fix (Level), FIX-1236 double-tap. next 01e2a70.
-- [ ] Feel: FIX-1225 replay + FIX-1237 frame-on-counted-members — merge after Feel's final numbers.
+- [x] Feel: FIX-1225 + FIX-1237 merged b8a7592.
 - [ ] Lane A L6 r3 (16 TNT, AI tester) · Lane B L13 r4 (no push since 15:31, nudged) · Lane C L29/L25 r4, 33 look fix · Level L55 TNT-only.
 - [ ] Khai: TNT>20 rule (28/30/33/35 parked on it), L28 hall 2-stage, L12 lesson, L55 slot/tier.
+- [x] 09/12 20:05 merged since 19:00: L13 lane B final (parked, gate 8) + L13 look pass; Feel bundle (FIX-1225/1237/1238/1239, camhard 58/58); L29 Car Park lane C + look pass; L33 look fix; L48 35 TNT, L50 testers (Level); L26 re-pick + CH31-36 draft (Level Art). next 0f9cbab. Cards 44–51.
+- [ ] Lane C: 27 r2 → 26b (PICK-26b A) → 31/32/34 (option A) → 36. 35 parked.
+- [ ] Lane A L3 r3 (14 TNT) · Lane B L18 (AI testers) · Level L48 testers @35 → L44 @26 · Level Art gate-10 score L29.
+- [ ] Khai: TNT sprite rim (TF6, Cần Khai 23); % bar + blue-limit + tap-miss UI (row 21).
+- [x] 09/12 20:50 merged: L18 r4 (lane B), L3 r3 (lane A) + L3 stalls off (lvart), L29 testers + look r2, L36 Harbour Crane + testers (lane C), L44 24 TNT (+ syntax fix e48466d), L48 keep 35 (Level), lvart c-sheets 26/27/31/32/34. next b129954. Cards 52–56.
+- [ ] Lane C: L25 hero:"T" (camhard 57/58) · 26c/27c/31c/32c/34c behind ?wip=1 until gate 7.
+- [ ] Feel: result card "par 9" vs 24–35 TNT; L44 generic fail line duplicates level tip.
+- [ ] Lane A L3 r4 testers · L5 r1 · Lane B L18 r5 · Level L44 testers @24.
+- [x] 09/12 21:00 merged: L14 Crescent Row r2 (lane B, parked gate 7), L25 hero=T fix (lane C, camhard), L44 testers @24 (Level; 25 TNT approved, park). next pushed.
+- [ ] Level Art: L14 look pass; L44 core-contrast look fix. Level: L44 → 25 TNT; L56 parked (kept-hero <20 TNT, Khai TNT>20 question); L39 testers.
+- [x] 09/12 22:00 merged since 21:00: lvart L14 portico/dome + L44 core spine (843942f), L5 Red Barn (lane A, 6662c6b), L39 stripes + L1/6/7 review, FIX-1240/1241 (0fbce10), L3 contrast (eba2f36), FIX-1242 Retry P0 (23ce85e), L39 footings (da507d7), FIX-1243 win during planning (8ef042e). Cards 58–66.
+- [ ] Level: L44 core7 keeps damage per level (Lead chose (a), c39230e WIP) → re-tune TNT + testers · L39 testers w/ footings · L49 r2.
+- [ ] Lane A: L10 TNT 11 → merge (parked, arch 9→0) · L5 barn 4 m left · L3 re-run. Lane C: 31 r3 · 26c · 27. Lane B: L15 / L14 B1 (last push 20:55).
+- [ ] Khai row 21 data: tap grid L39 41 % / L44 33 % hit nothing; ~1/3 of hero hits land on glass; tapping a TNT adds one (no remove by design).
+- [x] 09/12 23:00 merged since 22:00: L10 Fire Lookout 11 TNT (lane A, parked gate 3) + lvart stalls off/brown roof; L5 barn visibility (measured 2a90f57); L35 yaw (lane C); L34c/L10 look (lvart); FIX-1244 combo after end; L44 core wear stages visible (Level 2bf2d92, TNT kept 25). next ce5ac11. Cards 67–71.
+- [ ] Level: L44 3 AI testers @25 with wear stages → L39 pedestal re-run → 37/38/40/41. L49 parked (wip, Khai row 15).
+- [ ] Lane A: L4 Lighthouse rounds (WIP) → one L3 layout round. Lane B: L15 r4 → L14 B1. Lane C: 31 r5 (497 bodies, off), 34 r3 per LV34C-LOOK (off).
+- [ ] Feel: FIX-1243 win path completeness check. Khai row 15 now has AI tester evidence (31/34c 3/3 first try, half-TNT 93–96 %).

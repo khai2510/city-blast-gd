@@ -22,4 +22,4 @@ Cc = ('C · Tháp trước trục', lambda p: (hall(p, -20, 20), canopy(p, -9, 9
 crit = [('A', [('bài học', 3), ('vật liệu', 5), ('đồ sộ', 4), ('cảm giác', 4), ('khác kề', 4)]),
         ('B', [('bài học', 5), ('vật liệu', 5), ('đồ sộ', 4), ('cảm giác', 4), ('khác kề', 2)]),
         ('C', [('bài học', 5), ('vật liệu', 5), ('đồ sộ', 4), ('cảm giác', 5), ('khác kề', 5)])]
-sheet(26, 'Rail Terminus · nhà ga vỏ vòm 1950s', 'Bài học (Level): thứ tự nổ, tháp đồng hồ đổ trước ra ngoài, rồi mới hạ vòm. Tháp ≥ 60 m.', [A, B, Cc], 'C', crit, 'opt-26.svg')
+if __name__ == "__main__": sheet(26, 'Rail Terminus · nhà ga vỏ vòm 1950s', 'Bài học (Level): thứ tự nổ, tháp đồng hồ đổ trước ra ngoài, rồi mới hạ vòm. Tháp ≥ 60 m.', [A, B, Cc], 'C', crit, 'opt-26.svg')

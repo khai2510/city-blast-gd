@@ -1,0 +1,41 @@
+# Tester AI · slot 3 Market Hall (lane A, 09/12, play.js, clean build ws-lv-a)
+
+## Round 0: unchanged level (stalls 3 storeys, 11 TNT), 6 runs
+First try 4/6 = 67 %; losses 54 %, 48 % (TNT on stall bodies only popped roofs); phê 4,4,2,4,2,5.
+
+## Round 1: stalls 2 storeys, 12 TNT, 5 runs
+| Run | First try | % | TNT | Blasts | Feel | Phê | Best moment | Confusion |
+|---|---|---|---|---|---|---|---|---|
+| 1 | win | 88 | 11/12 | 3 | ok | 4 | clock tower toppling onto the front row | tower stilts hidden behind front houses |
+| 2 | win | 93 | 9/12 | 3 | easy | 4 | front row falls, tower stilts show | first blast 23 % |
+| 3 | lose | 72 | 12/12 | 3 | hard | 2 | spire crumpling | roof/spire TNT wasted |
+| 4 | win | 93 | 12/12 | 2 | easy | 4 | 8-TNT chain wipes the front row | tower survived with legs half-gone |
+| 5 | win | 98 | 10/12 | 2 | easy | 5 | rotated camera shows the stilts | tap in rotated view missed |
+First try 4/5 = 80 % (band 80–90 %), the loss is near (72 %). TNT used on wins 75–100 % (avg 88 %).
+Open: from the front, the tower's legs sit behind the front stalls; 2 of 5 found them only after the camera turn or the first blast.
+
+TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.8/5
+
+## Round 2: yaw 0, tower 30.2 m, kiosk removed, 12 TNT, 5 runs
+win 97 % · lose 76 % · lose 74 % · lose 72 % · win 99 % → first try 2/5; phê 4,2,3,2,5. Losses are near (72–76 %), all 12/12 used on walls/tops.
+Tower legs still found only after turning the camera (2 of 5). → Round 3: 14 TNT.
+
+## Round 3: as round 2 + 14 TNT, 5 runs
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| 1 | win | 99 | 8/14 | 2 | ok | 4 | tower + four houses in one blast; tower base hidden from start camera |
+| 2 | win | 91 | 14/14 | 4 | hard | 3 | mid-wall TNT only blew out walls |
+| 3 | win | 99 | 10/14 | 3 | ok | 4 | rotated view showed the stilts, then it toppled |
+| 4 | lose | 52 | 14/14 | 2 | hard | 2 | high hits only took off roofs |
+| 5 | win | 98 | 8/14 | 3 | easy | 5 | two side-by-side leg TNTs dropped the tower |
+First try 4/5 = 80 % (band 80–90 %). Lesson read by the winners (legs / stilts). Open: tower legs behind the front stalls at the start camera.
+
+TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.6/5
+
+## Round 4 (next b129954 + Level Art: stalls between the tower columns removed), 14 TNT, 5 runs
+win 97 · lose 73 · win 99 · lose 50 · win 97 → first try 3/5; phê 4,2,4,2,4 = 3.2. Losses: tower legs still read as hidden behind the front houses (run 2); one 14-TNT single blast on bodies (run 4).
+Result: fun < 4 → **L3 parked** (Lead 09/12). Best state stays round 3 (34ac630: 4/5, phê 3.6). Across rounds 1–4 (20 runs) first try 13/20 = 65 %; the gap is that the tower legs are not read from the start camera.
+
+## Re-run on next eba2f36 (Level Art post/ground contrast 2.05 → 4.75:1), 5 runs — measures the art change only
+lose 74 · lose 29 · win 95 · lose 74 · lose 75 → 1/5; phê 3, 1, 5, 2, 3. The tower legs are still not read from the start camera
+(found only after turning or after the front houses fall); near misses stop at 74–75 %. Contrast alone does not fix L3. L3 stays parked.

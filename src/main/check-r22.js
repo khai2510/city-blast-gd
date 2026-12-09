@@ -182,8 +182,24 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     await plan(p); await p.waitForTimeout(2500);
     const r = await p.evaluate(() => ({ x: window.__blast.polish.r22(), ch: window.__blast.tap2.charges().length }));
     item('G1', 'GD-68: the Hard / Boss sheet shows on the first try, not on the retry after 2 fails', sh1 && !sh2 && r.x.skip >= 1, JSON.stringify({ first: sh1, retry: sh2, skip: r.x.skip }));
-    item('G2', 'GD-68: a tap made while the hard level builds is not lost: it is replayed when planning starts (1 TNT placed)', t.phase !== 'build' || (r.x.queued >= 1 && r.x.replayed >= 1 && r.ch >= 1), JSON.stringify({ tap: t, queued: r.x.queued, replayed: r.x.replayed, charges: r.ch }));
+    item('G2', 'GD-68: a tap made while the hard level builds is not lost: it is replayed when planning starts (exactly 1 TNT placed: not replayed twice, Lead 09/12)', t.phase !== 'build' || (r.x.queued >= 1 && r.x.replayed >= 1 && r.ch === 1), JSON.stringify({ tap: t, queued: r.x.queued, replayed: r.x.replayed, charges: r.ch }));
     await close(p);
+    // G3 (Lead 09/12 P0, L44 AI testers): three impatient taps on one spot while the retried hard level builds = ONE TNT, and the level
+    // waits for BLAST (the replays used to read as a double tap and fire wave 1 by themselves: FIX-1242)
+    { const p3 = await open('', seed({ level: INFO.hard, coins: 0 }));
+      await playIn(p3); await openDone(p3); await p3.waitForTimeout(1000); await fail(p3);
+      const rn3 = await rect(p3, '#rNext'); await p3.touchscreen.tap(rn3.x + rn3.w / 2, rn3.y + rn3.h / 2);
+      await p3.waitForFunction(() => { const s = window.__blast.state(); return s.screen === 'game' && (s.phase === 'build' || s.phase === 'plan'); }, null, { timeout: 120000, polling: 20 }).catch(() => {});
+      const t3 = await p3.evaluate(() => new Promise(res => { const s = window.__blast.state(); if (s.phase !== 'build') return res({ phase: s.phase });
+        const m = window.__blast.members().filter(q => q.onScreen && q.pickable)[0]; if (!m) return res({ phase: s.phase, none: true }); const el = document.querySelector('canvas'); let k = 0;
+        const one = () => { const o = { bubbles: true, cancelable: true, clientX: m.sx, clientY: m.sy, pointerId: 78 + k, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1 };
+          el.dispatchEvent(new PointerEvent('pointerdown', o)); el.dispatchEvent(new PointerEvent('pointerup', Object.assign({}, o, { buttons: 0 }))); if (++k < 3) setTimeout(one, 300); else res({ phase: window.__blast.state().phase, taps: k }); };
+        one(); }));
+      await sheetUp(p3); await plan(p3); await p3.waitForTimeout(3000);
+      const r3 = await p3.evaluate(() => ({ ph: window.__blast.state().phase, ch: window.__blast.tap2.charges().length, x: window.__blast.polish.r22() }));
+      item('G3', 'P0 09/12: 3 taps on one spot while the retried hard level builds = exactly 1 TNT, and the level waits for BLAST (no wave fired by itself)',
+        t3.phase !== 'build' || (r3.ph === 'plan' && r3.ch === 1), JSON.stringify({ tap: t3, phase: r3.ph, charges: r3.ch, queued: r3.x.queued, replayed: r3.x.replayed }));
+      await close(p3); }
     if (AB) { const q = await open('&r22=0', seed({ level: INFO.hard, coins: 0 })); await playIn(q); await q.waitForTimeout(1000); await fail(q); await q.evaluate(() => window.__blast.shop.fails(2)); await tap(q, '#rNext'); await q.waitForTimeout(1500);
       console.log('     ?r22=0: sheet on the retry after 2 fails:', await sheetUp(q)); await close(q); }
   }
@@ -225,6 +241,23 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     const fs = await p.evaluate(() => Math.min(...[...document.querySelectorAll('#cityMap .cmBoard b, #cityMap .cmBoard span')].filter(e => e.getBoundingClientRect().width).map(e => parseFloat(getComputedStyle(e).fontSize) * e.getBoundingClientRect().height / (e.offsetHeight || 1))));
     await shot(p, 'r22-map');
     item('G5', 'UX-74: at 393 px with 1,234 coins every district plaque beside the coin pill ends >= 8 px left of it; plaque words >= 16 px, none cut', !!m && (m.gap == null || m.gap >= 8) && fs >= 15.9 && cut === 0, JSON.stringify({ m, minFs: +fs.toFixed(1), cutPx: cut }));
+    await close(p);
+  }
+  // ================= W1 (Lead 09/12, L39 AI testers: "85 % reached, the win only after the next BLAST", FIX-1243): when the rubble crosses
+  // the target during planning the level is won at once. The crossing is simulated with the ?debug=1 hook fx1216.v43 (verdict() = ok).
+  if (want('win')) {
+    const p = await open('&debug=1', seed({ level: 4, coins: 30 }));
+    await playIn(p); await openDone(p); await settled(p);
+    const m = (await members(p)).filter(x => !x.keep)[0]; await p.touchscreen.tap(m.sx, m.sy); await p.waitForTimeout(900); await tap(p, '#blast');
+    await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase === 'plan' || s.phase === 'done'; }, null, { timeout: 300000, polling: 100 }).catch(() => {});
+    await p.waitForTimeout(300);
+    await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase === 'plan' || s.phase === 'done'; }, null, { timeout: 300000, polling: 100 });
+    const a = await p.evaluate(() => ({ ph: window.__blast.state().phase, wave: window.__blast.state().wave }));
+    await p.evaluate(() => { if (window.__blast.fx1216) window.__blast.fx1216.v43 = () => ({ ok: true, code: 'ok' }); });
+    const t0 = Date.now(); let b = null;
+    for (let k = 0; k < 12; k++) { await p.waitForTimeout(250); b = await p.evaluate(() => ({ ph: window.__blast.state().phase, sc: window.__blast.state().screen })); if (b.ph === 'done' || b.sc !== 'game') break; }
+    const ms = Date.now() - t0;
+    item('W1', 'FIX-1243: a target reached while planning (after a wave) wins within 1.5 s, not at the next BLAST', a.ph === 'plan' && (b.ph === 'done' || b.sc !== 'game') && ms <= 1500, JSON.stringify({ before: a, after: b, ms }));
     await close(p);
   }
   await browser.close();
