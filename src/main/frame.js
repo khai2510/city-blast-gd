@@ -98,7 +98,7 @@
     //   (Lead 09/12 "go": B is the default now. ?camnear=0 = off (the old distance), ?camnear=k in [0.5,1] = that scale.)
     var CAM_NEAR_DEFAULT = 0.8;
     CF.near = Qf.get("camnear") === "0" ? 1 : (+Qf.get("camnear") >= 0.5 && +Qf.get("camnear") <= 1) ? +Qf.get("camnear") : CAM_NEAR_DEFAULT;
-    CF.nearG = Qf.get("camguard") === "all" ? "all" : Qf.get("camguard") === "off" ? "off" : "view";   // the guard: "view" = every face a swipe stops on (45-degree view) keeps every building on screen (the sway may crop at the edges); "all" = every face; "off" = none
+    CF.nearG = Qf.get("camguard") === "all" ? "all" : Qf.get("camguard") === "open" ? "open" : Qf.get("camguard") === "off" ? "off" : "view";   // the guard: "view" = every face a swipe stops on (45-degree view) keeps every building on screen (the sway may crop at the edges); "all" = every face; "off" = none
     var isCH = function(p){ if(!CAMHARD || !HARD) return false; if(p == null) p = levelIdx; var O = window.LV7O, Lv = typeof LEVELS !== "undefined" ? LEVELS[p] : null;
       if(!O || !O.on || !Lv || (O.isH && O.isH(p) && !(HCAM && CAMALL))) return false; if(CAMALL) return true;
       if(Lv.boss) return false; return !!((O.isE && O.isE(p)) || (O.isO && O.isO(p))); };
@@ -162,7 +162,7 @@
         for(it=0; it<16; it++){ g = ndc(S.lpts, yw, S.pitch, d, S.hx, focusY, S.hz); h = ndc(S.cpts, yw, S.pitch, d, S.hx, focusY, S.hz); c = (h.x0 + h.x1)/2;
           k = Math.max(Math.max(c - g.x0, g.x1 - c)*VW/2/(VW/2 - SIDE_PX), (g.y1 - g.y0)/2*VH/(FILL_HH*A.h)); d = Math.max(6, d*k); if(Math.abs(k - 1) < 0.002) break; }
         if(!q && !s && !u) S.D0 = d; D = Math.max(D, d);
-        if(CF.near < 1 && (CF.nearG === "all" || (u === tn - 1 && !s))) GY.push(yw); }   // "view": the 4 faces a swipe stops on (45-degree view), no sway
+        if(CF.near < 1 && (CF.nearG === "all" || (u === tn - 1 && !s && (CF.nearG !== "open" || !q)))) GY.push(yw); }   // "view": the 4 faces a swipe stops on (45-degree view), no sway
       // CAM-NEAR guard: never so close that a building leaves the screen (16 px sides) or the play height on the guarded yaws. It sees what the
       // opening checks see (the lot + every target / protected member + dress), with a 5 % margin: the inner camera (m14 tilt / its own
       // position) ends a few % closer than this model (L18 measured 367 px wide where the model said 361), and both centrings are checked
