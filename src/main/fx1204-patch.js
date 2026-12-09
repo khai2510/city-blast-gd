@@ -22,7 +22,9 @@ const t = src.indexOf('<title>'); if (t < 0) { console.error('no <title>'); proc
 // CAM-ALL level); JOLT FIX ON / OFF = FIX-1204 J1 + J2 and FIX-1203a on / off. The choice is kept in localStorage (window.name as a
 // fallback) and applied by a URLSearchParams subclass that adds the matching flags to location.search (a real URL flag still wins);
 // a tap saves and reloads. Store builds (DEV_PICKER unset) carry none of this.
-const TESTUI = process.env.DEV_PICKER === '1' ? '<script>/* fx1204 test panel (DEV_PICKER=1 only) */(function(){var K="fx1204t",o={cam:"C",jit:1};' +
+// ?dev=0 (UX-207, tester 09/12: the chips covered titles and the Blast Power price and got tapped by mistake) = no panel and none of
+// its saved flags: the same game and camera as a store build, like the level picker (fx1203d) which ?dev=0 also hides.
+const TESTUI = process.env.DEV_PICKER === '1' ? '<script>/* fx1204 test panel (DEV_PICKER=1 only) */(function(){if(new URLSearchParams(location.search).get("dev")==="0")return;var K="fx1204t",o={cam:"C",jit:1};' +
   'try{var j=JSON.parse(localStorage.getItem(K)||"null");if(j)o=j;}catch(e){try{var m=/fx1204t=([^;]*)/.exec(window.name||"");if(m)o=JSON.parse(decodeURIComponent(m[1]));}catch(e2){}}' +
   'var F={};if(o.cam==="A")F.fx1204cam="0";if(o.cam==="B")F.campitch="0.26";if(o.cam==="C")F.campitch="0.36";if(!o.jit){F.fx1204jit="0";F.fx1203a="0";}window.__fx1204t={opt:o,flags:F};' +
   'var U=window.URLSearchParams;try{var X=function(i){var u=new U(i);if(typeof i==="string"&&i===location.search)for(var k in F)if(!u.has(k))u.set(k,F[k]);return u;};X.prototype=U.prototype;window.URLSearchParams=X;}catch(e){}' +
