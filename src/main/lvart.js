@@ -263,19 +263,39 @@
       var g = A.filter(function(m){ return m.key === "cpan" && m.spawn.y < 2; });
       g.forEach(function(w){ var fx = w.half[0] > w.half[2]; H.add(w, "box", 0x4A4A4E, w.spawn.x, 0.35, w.spawn.z, 2*w.half[0] + (fx ? 0 : 0.16), 0.7, 2*w.half[2] + (fx ? 0.16 : 0)); });
     };
+    // L29 Car Park (lane C rebuild 5b93f73 = Level Art pick A: 9 blocks in two staggered rows). Lane C built all nine as the same
+    // windowed block, so the "car park" read as offices. Look only, each block its own type (PICK-29):
+    //  - F, I (front, outer) open-deck car parks: windows / shop fronts off; per deck a concrete parapet band and a dark open void
+    //    behind it, three slim columns per bay; nothing else
+    //  - A, E (back, outer) offices: continuous dark ribbon glazing per storey (horizontal strips)
+    //  - B, D (back) flats: a balcony slab + railing per storey on the street face
+    //  - C (back, middle) brick store: a slate pitched roof, gable to the camera
+    //  every band / void / balcony is one piece per storey, hosted on that storey's slab, so it falls with it
     RECIPES["Car Park"] = function(by){
-      var A = by.A; if(A){ var dk = A.filter(function(b){ return b.key === "mdC"; }), bx = H.box(A);
-        dk.forEach(function(d){ var y = d.spawn.y + d.half[1], x0 = d.spawn.x - d.half[0], x1 = d.spawn.x + d.half[0], z0 = d.spawn.z - d.half[2], z1 = d.spawn.z + d.half[2];
-          var band = function(cx, cz, w, dd){ H.add(d, "box", CP.band, cx, y + 0.5, cz, w, 0.9, dd); H.add(d, "box", CP.recess, cx, y + 0.02, cz, w + (dd < w ? 0 : 0.04), 0.14, dd + (dd < w ? 0.04 : 0));
-            H.add(d, "box", CP.stripe, cx, y + 0.78, cz, w + (dd < w ? 0.002 : 0.03), 0.1, dd + (dd < w ? 0.03 : 0.002)); };
-          if(z1 > bx.z1 - 0.5) band((x0 + x1)/2, z1 + 0.08, x1 - x0, 0.16);
-          if(x0 < bx.x0 + 0.5) band(x0 - 0.08, (z0 + z1)/2, 0.16, z1 - z0);
-          if(x1 > bx.x1 - 0.5) band(x1 + 0.08, (z0 + z1)/2, 0.16, z1 - z0); });
-        // the entrance barrier on the front middle bay, on the column at its left
-        var col = A.filter(function(b){ return b.key === "concrete" && b.spawn.y < 2 && b.spawn.z > 3 && Math.abs(b.spawn.x + 1.53) < 0.1; })[0];
-        if(col){ var cz = col.spawn.z + 0.2; H.add(col, "box", 0x3B4048, col.spawn.x + 0.45, 0.55, cz, 0.3, 1.1, 0.3);
-          for(var k = 0; k < 5; k++) H.add(col, "box", k % 2 ? 0xF4F1E8 : 0xD8442E, col.spawn.x + 0.75 + k*0.5, 1.0, cz, 0.5, 0.12, 0.12); } }
-      wing(by.B); wing(by.C);
+      var decks = function(L, key){ return L.filter(function(m){ return m.key === key; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; }); };
+      ["F", "I"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, top = b.y1;
+        H.drop(L, function(q){ return (q.g === "box" || q.g === "ibox") && (q.c === 0xf6f2ea || q.c === 0x6e97ad || q.c === 0xffd98a || q.c === 0x8a5a33 || q.c === 0xc9c3b5 || q.c === 0x3f6f55 || q.c === 0xb8432f || q.c === 0xe8b23a || q.c === 0x2f6fb0 || q.c === 0x6a4c93); });
+        var sl = decks(L, "mdC"), lv = [0].concat(sl.map(function(d){ return d.spawn.y + d.half[1]; }));
+        lv.forEach(function(y, i){ var host = i ? sl[i - 1] : L.filter(function(m){ return m.spawn.y < 2.5; })[0]; if(!host) return; var y2 = i + 1 < lv.length ? lv[i + 1] - sl[i].half[1]*2 : top - 0.4;
+          if(i){ H.add(host, "box", 0xCFCAC0, cx, y + 0.5, b.z1 + 0.1, W + 0.2, 1.0, 0.2); H.add(host, "box", 0xCFCAC0, b.x0 - 0.1, y + 0.5, cz, 0.2, 1.0, D + 0.2); H.add(host, "box", 0xCFCAC0, b.x1 + 0.1, y + 0.5, cz, 0.2, 1.0, D + 0.2);
+            H.add(host, "box", 0x9E988C, cx, y + 0.06, b.z1 + 0.12, W + 0.22, 0.12, 0.2); }
+          var v0 = i ? y + 1.0 : 0.1, vh = y2 - v0; if(vh < 0.4) return;
+          H.add(host, "box", 0x3A3F44, cx, v0 + vh/2, b.z1 + 0.04, W - 0.2, vh, 0.08); H.add(host, "box", 0x3A3F44, b.x0 - 0.04, v0 + vh/2, cz, 0.08, vh, D - 0.2); H.add(host, "box", 0x3A3F44, b.x1 + 0.04, v0 + vh/2, cz, 0.08, vh, D - 0.2);
+          [-W/3, 0, W/3].forEach(function(dx){ H.add(host, "box", 0xBDB7AB, cx + dx, v0 + vh/2, b.z1 + 0.08, 0.35, vh, 0.12); }); }); });
+      ["A", "E"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+        H.drop(L, function(q, m){ return m.spawn.y + q.o.y > 3.8 && (q.g === "box" || q.g === "ibox") && (q.c === 0xf6f2ea || q.c === 0x6e97ad || q.c === 0xffd98a || q.c === 0x8a5a33); });
+        var sl = decks(L, "mdC"), lv = [0].concat(sl.map(function(d){ return d.spawn.y + d.half[1]; }));
+        lv.forEach(function(y, i){ if(i === 0) return; var host = sl[i - 1]; var ym = y + 1.7;
+          if(ym + 0.8 > b.y1 - 0.5) return;
+          H.add(host, "box", 0x3A4652, cx, ym, b.z1 + 0.08, W - 0.6, 1.5, 0.08); H.add(host, "box", 0x3A4652, b.x0 - 0.08, ym, cz, 0.08, 1.5, D - 0.6); H.add(host, "box", 0x3A4652, b.x1 + 0.08, ym, cz, 0.08, 1.5, D - 0.6);
+          H.add(host, "box", 0xE3DCCB, cx, ym + 0.8, b.z1 + 0.1, W - 0.4, 0.1, 0.12); }); });
+      ["B", "D"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2;
+        decks(L, "mdC").forEach(function(d, i, all){ var y = d.spawn.y + d.half[1]; if(i === all.length - 1) return;
+          H.add(d, "box", 0xE3DCCB, cx, y + 0.12, b.z1 + 0.55, W - 1.2, 0.24, 1.1); H.add(d, "box", 0x6E737A, cx, y + 0.7, b.z1 + 1.07, W - 1.2, 0.9, 0.06);
+          H.add(d, "box", 0x6E737A, cx - (W - 1.2)/2, y + 0.7, b.z1 + 0.55, 0.06, 0.9, 1.1); H.add(d, "box", 0x6E737A, cx + (W - 1.2)/2, y + 0.7, b.z1 + 0.55, 0.06, 0.9, 1.1); }); });
+      var C = by.C; if(C){ var b = H.box(C), W = b.x1 - b.x0, D = b.z1 - b.z0, top = C.filter(function(m){ return m.key === "g7roofL"; })[0];
+        if(top){ H.add(top, "prism", 0x4F5A68, (b.x0 + b.x1)/2, b.y1 + 1.6, (b.z0 + b.z1)/2, D + 0.5, 3.2, W + 0.6, 0, Math.PI/2, 0);
+          H.add(top, "box", 0xE3DCCB, (b.x0 + b.x1)/2, b.y1 - 0.1, (b.z0 + b.z1)/2, W + 0.5, 0.35, D + 0.5); } }
     };
     LA.RECIPES = RECIPES;
     var bs0 = buildScene;
