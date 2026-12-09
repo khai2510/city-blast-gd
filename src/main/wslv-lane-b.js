@@ -3,7 +3,192 @@
   //   New hero/side builders for this lane go in their own (function(){ ... })() block below, copying the helper header of wslv-hero.js.
   (function(){
     var L = {
+      // 13 · Canal Warehouses (CH12-20 B, LV/canal-warehouses): a Gothic brick warehouse tower at the head of a canal, two rows of
+      // stepped-gable warehouses facing over the water. Lesson L2: drop the tall tower down the canal onto the rows.
+      "Pier Pavilion":{"tnt":22,"L":{"name":"Canal Warehouses","tier":"N","hard":false,"hard7":null,"keeps":[],"tanks":[],"yaw":0,"tip":"","ftip":"Drop the tall tower onto the low ones.","base":{"A":{"preset":"stiff-tip","reach":1.6,"shove":2.5,"pierTnt":3},"*":{"preset":"stiff","pierTnt":3}},"pad":{"dx":0,"dz":-5,"r":32},"sol":[["tnt","A:z+",0,0],["tnt","A:z+",0,1],["tnt","A:z+",0,0],["tnt","A:z+",0,1],["tnt","D:z+",0,0],["tnt","D:z+",0,1],["tnt","E:z+",0,0],["tnt","E:z+",0,1]]},"set":[{"id":"A","kind":"wsbGothTower","x":0,"z":-20,"hx":6,"ns":13,"canal":1},{"id":"B","kind":"wsbWharf","x":-9,"z":-5,"hx":3.5,"hz":5.5,"ns":6,"side":1,"seed":1},{"id":"C","kind":"wsbWharf","x":9,"z":-5,"hx":3.5,"hz":5.5,"ns":6,"side":-1,"seed":2,"dark":1},{"id":"D","kind":"wsbWharf","x":-16.5,"z":9,"hx":3.5,"hz":4.5,"ns":5,"side":1,"seed":3},{"id":"E","kind":"wsbWharf","x":16.5,"z":9,"hx":3.5,"hz":4.5,"ns":5,"side":-1,"seed":4,"dark":1},{"id":"F","kind":"wsbWharf","x":-26,"z":-14,"hx":3,"hz":4,"ns":5,"side":1,"seed":5,"office":1,"dark":1},{"id":"G","kind":"wsbWharf","x":26,"z":-14,"hx":3,"hz":4,"ns":5,"side":-1,"seed":6,"office":1}]}
+      // 14 · Crescent Row (CH12-20 B, LV/crescent-row): a Georgian crescent of buff-brick terrace houses stepping round an oval lawn,
+      // the centre house a portico clock tower. Lesson L1 + chain: tip the tower sideways and the touching houses go down the row.
+      // (L14 in progress, not active yet) "Old Tock Row":{"tnt":22,"L":{"name":"Crescent Row","tier":"N","hard":false,"hard7":null,"keeps":[],"tanks":[],"yaw":0,"tip":"","ftip":"Tip the tower sideways into the row.","base":{"A":{"preset":"stiff-tip","reach":1.6,"shove":2.5},"*":"stiff"},"pad":{"dx":0,"dz":-6,"r":25},"sol":[["tnt","A:x-",0,0],["tnt","A:x-",0,1],["tnt","A:x-",0,0],["tnt","A:x-",0,1],["tnt","C:z+",0,0],["tnt","C:z+",0,1],["tnt","E:z+",0,0],["tnt","E:z+",0,1],["tnt","G:z+",0,0],["tnt","G:z+",0,1]]},"set":[{"id":"A","kind":"wsbCrescentTower","x":0,"z":-14,"hx":4.5,"ns":12,"lawn":19},{"id":"B","kind":"wsbTerrace","x":-7.5,"z":-11.5,"hx":3,"hz":3.5,"ns":6,"seed":1},{"id":"C","kind":"wsbTerrace","x":7.5,"z":-11.5,"hx":3,"hz":3.5,"ns":6,"seed":2},{"id":"D","kind":"wsbTerrace","x":-14.25,"z":-6.5,"hx":3.75,"hz":3.5,"ns":6,"seed":3,"dark":1},{"id":"E","kind":"wsbTerrace","x":14.25,"z":-6.5,"hx":3.75,"hz":3.5,"ns":6,"seed":4,"dark":1},{"id":"F","kind":"wsbTerrace","x":-19.6,"z":0.5,"hx":1.6,"hz":3.5,"ns":5,"seed":5,"dark":1,"end":-1},{"id":"G","kind":"wsbTerrace","x":19.6,"z":0.5,"hx":1.6,"hz":3.5,"ns":5,"seed":6,"dark":1,"end":1}]}
     };
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
+  })();
+  // Lane B builders (CH12-20, brick stage). Helper header copied from wslv-hero.js; structure = real members of the slot's ladder
+  // material (no new member key: D-blast-NONEW), everything seen on them is decor riding on a member.
+  (function(){
+    if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined" || typeof V5_PARTS === "undefined") return;
+    var H = A1.h, kd = l6KdAdd, api = M14.api, kq = H.kq, bar = H.bar, mem = H.mem;
+    var K = { wood:0xC58B55, woodD:0x8A5A33, white:0xF6F2EA, glassD:0x2E3A4A, lit:0xFFD27A, stone:0xCDBFA6, stoneD:0x8E877C, iron:0x3B4048,
+      brick:0xB8452E, brickD:0x9C3A26, brickK:0x7E2E1F, brickL:0xC8613F, cream:0xF3E6CC, slate:0x4A4F5C, slateD:0x3A3E48, copper:0x6E9C9A, copperD:0x4F7F7C,
+      oak:0x8A5A3C, oakD:0x5A3A24, water:0x3F7F86, waterL:0x5E9EA3, quay:0xCDBFA6, quayD:0xA89A82 };
+    var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
+    var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor) blocks[q].bg = g; };
+    var PLAIN = { a1mdC:"mdC", a1mdB:"mdB", a1slab:"mdC" };
+    var plain = function(n0){ for(var q = n0; q < blocks.length; q++){ var b = blocks[q], pk = PLAIN[b.key]; if(pk && MEMBERS[pk]){ b.key = pk; b.def = MEMBERS[pk]; b.hp = b.hp0 = MEMBERS[pk].hp; } } };
+    function onF(b, g, c, u, v, w, h, t, off){ var n = FN[b.a1face]; if(!n) return; var X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + (off || 0) + t/2;
+      kd(b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+    var L2 = function(w){ return 2*Math.max(w.half[0], w.half[2]); };
+    // a pointed-arch opening on a wall panel: cream surround, dark (or lit) pane, the pointed head (a prism turned into the wall plane)
+    function parch(w, u, v, ww, hh, lit, trim){ var n = FN[w.a1face]; if(!n) return; var X = !!n[0], d = (X ? w.half[0] : w.half[2]);
+      onF(w, "box", trim || K.cream, u, v, ww + 0.24, hh + 0.12, 0.07); onF(w, "box", lit ? K.lit : K.glassD, u, v, ww, hh, 0.09);
+      var hd = ww*0.55, y = w.spawn.y + v + hh/2 + hd/2;
+      [[trim || K.cream, ww + 0.24, hd + 0.12, 0.07], [lit ? K.lit : K.glassD, ww, hd, 0.09]].forEach(function(a){ var dd = d + a[3]/2;
+        kd(w, "prism", a[0], w.spawn.x + (X ? n[0]*dd : u), y, w.spawn.z + (X ? u : n[1]*dd), a[3], a[2], a[1], 0, X ? 0 : Math.PI/2, 0); });
+      onF(w, "ibox", trim || K.cream, u, v, 0.06, hh, 0.11); }
+    // a slate roof with the ridge along z over a hx x hz box: one light roof member, two slopes, eaves; returns the member
+    function gableZ(cx, cz, y, hx, hz, r, fl, col, colD){
+      var at = mem("g7roofL", cx, y + 0.3, cz, 2*hx, 0.6, 2*hz, fl, null, null, col); at.tint = col; var yt = y + 0.6, sl = Math.atan2(r, hx);
+      [-1, 1].forEach(function(s){ kq(at, "box", s > 0 ? col : colD, cx + s*hx/2, yt + r/2, cz, Math.hypot(hx, r) + 0.45, 0.24, 2*hz + 0.5, 0, 0, -s*sl);
+        for(var q = 1; q < 4; q++) kq(at, "ibox", colD, cx + s*hx*(1 - q/4), yt + r*q/4 + 0.13, cz, 0.12, 0.06, 2*hz + 0.52, 0, 0, -s*sl); });
+      kd(at, "box", colD, cx, yt + r + 0.04, cz, 0.4, 0.3, 2*hz + 0.6);
+      return at; }
+    // a stepped (crow-stepped) brick gable on the z face s of a roof: n steps up to the ridge, a cream coping on each step, a copper finial
+    function stepGable(at, cx, cz, yt, hx, r, s, col, n){ n = n || 5; var z = cz + s*0.1;
+      for(var q = 0; q < n; q++){ var w = 2*hx*(1 - q/(n + 0.6)) + 0.3, h = r/n + 0.35, y = yt + q*r/n + h/2;
+        kd(at, "box", col, cx, y, z, w, h, 0.5); kd(at, "box", K.cream, cx, y + h/2 + 0.04, z, w + 0.16, 0.12, 0.62); }
+      kd(at, "box", K.cream, cx, yt + r*0.45, z + s*0.28, 0.9, 1.2, 0.06); kd(at, "box", K.glassD, cx, yt + r*0.45, z + s*0.3, 0.6, 0.9, 0.06);
+      kd(at, "cone", K.copper, cx, yt + r + 1.3, z, 0.7, 1.6, 0.7); }
+
+    // ============================================================== 13 "Canal Warehouses" · T: the Gothic warehouse tower (brief CH12-20 B)
+    // A late-19th-century north-European brick warehouse tower (inspired, not a copy): a tall ground storey on 8 brick piers round a
+    // 10 m square (5 m apart: one TNT one pier; two side by side gone -> it tips that way), P.ns storeys of 4 corner piers + brick walls
+    // + a deck, cream stone bands every 4 storeys (three shaft sections), twin pointed windows, a rose window near the top on the canal
+    // face, dark corner buttresses, a big pointed gate on the canal axis, a parapet, an eight-sided copper spire and 4 corner pinnacles.
+    // P.canal: the canal (decor on the tower's base slab, nothing physical): quays and water from the tower foot to the pad edge.
+    V5_PARTS.wsbGothTower = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 5.0, SH = P.sh || 3.6, NS = P.ns || 13, y = 0;
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hx + 3, "base", {anchor:true}); kd(base, "box", K.quay, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hx + 2.6);
+      if(P.canal){ var z0 = hx + 1.6, z1 = 43, wd0 = 5.2, wd1 = 8; kd(base, "box", K.quayD, 0, 0.02, (z0 + z1)/2, wd1 + 4.4, 0.05, z1 - z0);
+        for(var c = 0; c < 6; c++){ var za = z0 + (z1 - z0)*c/6, zb = z0 + (z1 - z0)*(c + 1)/6, wc = wd0 + (wd1 - wd0)*(c + 0.5)/6;
+          kd(base, "box", K.water, 0, 0.05, (za + zb)/2, wc, 0.04, zb - za + 0.02); kd(base, "box", K.waterL, 0, 0.075, (za + zb)/2, wc*0.35, 0.01, zb - za - 0.4);
+          [-1, 1].forEach(function(e){ kd(base, "box", K.quay, e*(wc/2 + 0.35), 0.16, (za + zb)/2, 0.7, 0.3, zb - za + 0.02); if(c % 2 === 0) kd(base, "icyl", K.iron, e*(wc/2 + 0.55), 0.45, (za + zb)/2, 0.14, 0.5, 0.14); }); } }
+      for(var s2 = 0; s2 < NS; s2++){ var gr = s2 === 0, h = gr ? SH + 0.8 : SH, top = s2 === NS - 1;
+        var st = H.boxSt({ y0:y, h:h, hx:hx, hz:hx, nx:gr ? 3 : 2, nz:gr ? 3 : 2, pw:gr ? 1.2 : 1.2, mw:gr ? 1.1 : 1.0, fl:s2, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.35, tp:K.brickK, td:K.brickD, tw:K.brick });
+        st.walls.forEach(function(wl, j){ var l = L2(wl), fr = wl.a1face === "z+";
+          onF(wl, "box", (s2 + j) % 2 ? K.brick : K.brickL, 0, 0, l, h - 0.1, 0.03);
+          if(gr){ if(fr && Math.abs(wl.spawn.x) < 1.5){ parch(wl, 0, -0.35, 1.9, h - 2.1, true); return; } parch(wl, 0, -0.2, 0.9, h - 2.4, false); return; }
+          if(top - 1 === s2 - 1 && false) return;
+          if(s2 === NS - 2 && fr){ onF(wl, "icyl", K.cream, 0, 0, 2.6, 2.6, 0.08); onF(wl, "icyl", K.glassD, 0, 0, 2.0, 2.0, 0.12); onF(wl, "ibox", K.cream, 0, 0, 0.12, 2.0, 0.16); onF(wl, "ibox", K.cream, 0, 0, 2.0, 0.12, 0.16); return; }
+          var n2 = Math.max(2, Math.round(l/2.4)); for(var q = 0; q < n2; q++){ var u = -l/2 + (q + 0.5)*l/n2; parch(wl, u - 0.38, -0.25, 0.55, 1.7, (q*5 + j*3 + s2*7) % 6 === 0); parch(wl, u + 0.38, -0.25, 0.55, 1.7, (q*3 + j*5 + s2*7) % 7 === 0); }
+          if(s2 % 4 === 0) onF(wl, "box", K.cream, 0, h/2 - 0.15, l + 0.3, 0.32, 0.12); });
+        st.piers.forEach(function(p){ kd(p, "ibox", K.brickK, p.spawn.x, y + h/2, p.spawn.z, 2*p.half[0] + 0.14, h, 2*p.half[2] + 0.14);
+          if(gr) kd(p, "box", K.stoneD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);
+          else if(Math.abs(p.a1x) > hx - 1 && Math.abs(p.a1z) > hx - 1) kd(p, "ibox", K.brickK, p.spawn.x*1.04, y + h/2, p.spawn.z*1.04, 0.8, h, 0.8); });
+        y += h; }
+      // parapet, spire and pinnacles: decor on the roof member
+      var rf = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hx, NS, null, null, K.brickK); rf.tint = K.brickK;
+      kd(rf, "box", K.cream, 0, y + 0.2, 0, 2*hx + 1.0, 0.45, 2*hx + 1.0);
+      [[0, hx], [0, -hx], [hx, 0], [-hx, 0]].forEach(function(c){ var X = c[0] !== 0; kd(rf, "box", K.brickD, c[0]*0.97, y + 1.1, c[1]*0.97, X ? 0.4 : 2*hx, 1.2, X ? 2*hx : 0.4);
+        for(var q = -2; q <= 2; q++) kd(rf, "box", K.brickD, X ? c[0]*0.97 : q*hx/2.6, y + 1.95, X ? q*hx/2.6 : c[1]*0.97, X ? 0.4 : 0.8, 0.5, X ? 0.8 : 0.4); });
+      var sr = hx*0.82, SR = P.sr || 10; kd(rf, "box", K.copperD, 0, y + 1.0, 0, 2*sr, 1.4, 2*sr); kd(rf, "box", K.copperD, 0, y + 1.0, 0, 2*sr, 1.4, 2*sr, 0, Math.PI/4, 0);
+      kd(rf, "cone", K.copper, 0, y + 1.7 + SR/2, 0, 2*sr, SR, 2*sr); for(var q2 = 1; q2 < 4; q2++){ var f2 = 1 - q2/4; kd(rf, "cone", K.copperD, 0, y + 1.7 + SR*q2/4, 0, 2*sr*f2 + 0.1, 0.18, 2*sr*f2 + 0.1); }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0]; kd(rf, "prism", K.copper, f[0]*(sr - 0.2), y + 3.0, f[1]*(sr - 0.2), X ? 0.2 : 1.6, 1.8, X ? 1.6 : 0.2, 0, X ? Math.PI/2 : 0, 0);
+        kd(rf, "box", K.cream, f[0]*(sr - 0.05), y + 2.4, f[1]*(sr - 0.05), X ? 0.12 : 1.0, 1.1, X ? 1.0 : 0.12); });
+      kd(rf, "icyl", K.cream, 0, y + SR + 2.2, 0, 0.08, 1.8, 0.08); kd(rf, "ibush", K.cream, 0, y + SR + 1.8, 0, 0.4, 0.4, 0.4);
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(c){ kd(rf, "box", K.brickK, c[0]*(hx - 0.3), y + 2.2, c[1]*(hx - 0.3), 0.9, 1.4, 0.9); kd(rf, "cone", K.copper, c[0]*(hx - 0.3), y + 4.0, c[1]*(hx - 0.3), 1.0, 2.6, 1.0); });
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { gtower:{ members:blocks.length - n0, top:y + 0.6 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hx + 3 };
+    };
+    // ============================================================== 13 "Canal Warehouses" · W/E: the canal warehouses
+    // A brick warehouse, P.ns storeys on 4 corner piers round P.hx x P.hz (long along the canal), brick walls, a deck per storey; a slate
+    // roof with the ridge along z and a crow-stepped brick gable facing the camera (z+); pointed windows; cream bands every 3 storeys;
+    // on the canal face (P.side: +1 = canal at x+) a column of oak loading doors with a hoist beam under the eaves; a copper pinnacle on
+    // the outer gable corner. P.dark = the darker brick of the east row.
+    V5_PARTS.wsbWharf = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 3.5, hz = P.hz || 5.5, SH = P.sh || 3.6, NS = P.ns || 5, y = 0, sd = P.side || 1;
+      var br = P.dark ? K.brickD : K.brick, brL = P.dark ? K.brick : K.brickL, cf = sd > 0 ? "x+" : "x-";
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", K.quay, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hz + 2.6);
+      for(var s2 = 0; s2 < NS; s2++){ var gr = s2 === 0, h = gr ? SH + 0.8 : SH;
+        var st = H.boxSt({ y0:y, h:h, hx:hx, hz:hz, nx:2, nz:gr ? 3 : 2, pw:1.1, mw:1.0, fl:s2, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.35, tp:K.brickK, td:K.brickD, tw:br });
+        st.walls.forEach(function(wl, j){ var l = L2(wl), cn = wl.a1face === cf, fr = wl.a1face === "z+";
+          onF(wl, "box", (s2 + j) % 2 ? br : brL, 0, 0, l, h - 0.1, 0.03);
+          if(gr && fr){ parch(wl, 0, -0.3, 2.2, h - 1.9, false, K.cream); onF(wl, "box", K.oakD, 0, -0.6, 1.9, h - 2.4, 0.11); onF(wl, "ibox", K.oak, 0, -0.6, 0.08, h - 2.4, 0.13); return; }
+          if(cn && !gr && !P.office && Math.abs(wl.spawn.z) < hz*0.6){ onF(wl, "box", K.cream, 0, 0, 1.9, h - 0.5, 0.07); onF(wl, "box", K.oak, 0, -0.1, 1.5, h - 1.0, 0.11);
+            onF(wl, "ibox", K.oakD, 0, -0.1, 1.5, 0.1, 0.13); onF(wl, "ibox", K.oakD, 0, -0.1, 0.08, h - 1.0, 0.13); return; }
+          var n2 = Math.max(1, Math.round(l/2.0)); for(var q = 0; q < n2; q++){ var u = -l/2 + (q + 0.5)*l/n2; parch(wl, u, -0.2, 0.75, gr ? h - 2.6 : 1.7, (q*7 + j*3 + s2*5 + (P.seed || 0)) % 5 === 0); }
+          if(s2 % 3 === 0 && !gr) onF(wl, "box", K.cream, 0, -h/2 + 0.12, l + 0.2, 0.22, 0.1); });
+        st.piers.forEach(function(p){ kd(p, "ibox", K.brickK, p.spawn.x, y + h/2, p.spawn.z, 2*p.half[0] + 0.1, h, 2*p.half[2] + 0.1); if(gr) kd(p, "box", K.stoneD, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.3, 0.7, 2*p.half[2] + 0.3); });
+        y += h; }
+      var r = hx*1.25, at = gableZ(0, 0, y, hx, hz, r, NS, K.slate, K.slateD), yt = y + 0.6;
+      if(P.office){ [-1, 1].forEach(function(e){ kd(at, "prism", br, 0, yt + r/2, e*(hz - 0.06), 2*hx, r, 0.14, 0, Math.PI/2, 0); kd(at, "box", K.brickK, e*hx*0.45, yt + r*0.7, e*hz*0.55, 0.8, r + 1.2, 0.8); kd(at, "box", K.cream, e*hx*0.45, yt + r*1.2 + 0.7, e*hz*0.55, 1.0, 0.2, 1.0); });
+        kd(at, "icyl", K.cream, 0, yt + r*0.42, hz + 0.05, 1.3, 1.3, 0.1); kd(at, "icyl", K.white, 0, yt + r*0.42, hz + 0.1, 1.0, 1.0, 0.1); kd(at, "ibox", K.ink || K.iron, 0, yt + r*0.42 + 0.2, hz + 0.16, 0.06, 0.45, 0.04);
+        window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { office:{ members:blocks.length - n0, top:y + 0.6 } }); plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hz + 3 }; }
+      stepGable(at, 0, hz, yt, hx, r, 1, br, 5); stepGable(at, 0, -hz, yt, hx, r, -1, br, 5);
+      // the hoist beam and its wheel housing under the canal-side eave, the outer-corner copper pinnacle
+      kd(at, "box", K.oakD, sd*(hx + 0.9), yt - 0.2, 0, 1.8, 0.35, 0.35); kd(at, "box", K.oak, sd*(hx + 0.5), yt + 0.6, 0, 1.0, 1.4, 1.4); kd(at, "icyl", K.iron, sd*(hx + 1.7), yt - 1.6, 0, 0.04, 2.6, 0.04);
+      kd(at, "box", K.brickK, -sd*(hx - 0.2), yt + 0.4, hz - 0.2, 0.7, 1.4, 0.7); kd(at, "cone", K.copper, -sd*(hx - 0.2), yt + 2.1, hz - 0.2, 0.8, 2.0, 0.8);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { wharf:{ members:blocks.length - n0, top:y + 0.6 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hz + 3 };
+    };
+
+    // ============================================================== 14 "Crescent Row" (brief CH12-20 B, LV/crescent-row)
+    // Georgian crescent (late 18th / early 19th c., inspired, not a copy): buff-brick terrace houses stepping round an oval lawn, the
+    // centre house a clock tower. Colours from the brief: buff brick, cream stucco ground floor, slate mansards, black doors and railings.
+    var G = { buff:0xD2A86E, buffD:0xC99B60, buffK:0xA97E48, stucco:0xE9E1CF, stuccoD:0xCFC6B3, slate:0x4F5A68, slateD:0x3B4450, ink:0x2B2F36,
+      glass:0x3B4A66, lit:0xFFD27A, chim:0xA0503A, dome:0x5B6470, lant:0xF3EEE4, lawn:0x7FA65A, lawnD:0x6C9449, path:0xE2D3B0 };
+    // a sash window with a white frame and glazing bars on a wall panel
+    function sash(w, u, v, ww, hh, lit){ onF(w, "box", G.stucco, u, v, ww + 0.22, hh + 0.22, 0.07); onF(w, "box", lit ? G.lit : G.glass, u, v, ww, hh, 0.09);
+      onF(w, "ibox", K.white, u, v, 0.05, hh, 0.11); onF(w, "ibox", K.white, u, v + hh*0.17, ww, 0.05, 0.11); onF(w, "ibox", K.white, u, v - hh*0.17, ww, 0.05, 0.11); onF(w, "box", G.stuccoD, u, v - hh/2 - 0.1, ww + 0.36, 0.1, 0.16); }
+    // a mansard on a roof member: four steep slate slopes to a flat top, dormers on the front and back, a red chimney stack per end
+    function mansard(at, hx, hz, y, mh, nd, chim){ var ins = 1.0, sl = Math.atan2(mh, ins);
+      [[0, 1], [0, -1]].forEach(function(f){ kq(at, "box", G.slate, 0, y + mh/2, f[1]*(hz - ins/2), 2*hx + 0.2, Math.hypot(mh, ins) + 0.1, 0.22, 0, f[1]*(Math.PI/2 - sl), 0); });
+      [[1, 0], [-1, 0]].forEach(function(f){ kq(at, "box", G.slateD, f[0]*(hx - ins/2), y + mh/2, 0, 0.22, Math.hypot(mh, ins) + 0.1, 2*hz + 0.2, 0, 0, -f[0]*(Math.PI/2 - sl)); });
+      kd(at, "box", G.slateD, 0, y + mh, 0, 2*(hx - ins) + 0.2, 0.2, 2*(hz - ins) + 0.2); kd(at, "box", G.stucco, 0, y + 0.05, 0, 2*hx + 0.5, 0.35, 2*hz + 0.5);
+      [1, -1].forEach(function(s){ for(var q = 0; q < nd; q++){ var u = -hx + (q + 0.5)*2*hx/nd; kd(at, "box", G.slateD, u, y + mh*0.45, s*(hz - ins*0.45), 1.1, 1.4, 0.8); kd(at, "box", G.glass, u, y + mh*0.45, s*(hz - ins*0.45 + 0.41), 0.7, 0.9, 0.04); kd(at, "box", K.white, u, y + mh*0.45 + 0.75, s*(hz - ins*0.45), 1.25, 0.14, 0.95); } });
+      if(chim) [-1, 1].forEach(function(e){ kd(at, "box", G.chim, e*(hx - 0.6), y + mh + 0.8, 0, 0.9, 1.8, 1.8); kd(at, "box", G.stuccoD, e*(hx - 0.6), y + mh + 1.75, 0, 1.0, 0.15, 1.9); [-0.5, 0, 0.5].forEach(function(o){ kd(at, "icyl", G.chim, e*(hx - 0.6), y + mh + 2.0, o, 0.2, 0.4, 0.2); }); }); }
+    // T: the clock tower house. Ground storey on 4 corner piers round P.hx (9 m: a TNT takes one pier; two on one side gone -> it tips
+    // that way), a stucco base storey with a 4-column portico and pediment (decor on the front piers / walls), buff-brick shaft storeys with
+    // tall sashes and stucco bands, the clock storey (4 plain faces, no numbers), then a slate dome and a white lantern (decor on the roof).
+    // P.lawn: the oval lawn and gravel path in front (ground decor on the base slab).
+    V5_PARTS.wsbCrescentTower = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 4.5, SH = P.sh || 3.7, NS = P.ns || 12, y = 0, PH = 3;   // PH: portico storeys
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hx + 3, "base", {anchor:true}); kd(base, "box", G.path, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hx + 2.6);
+      if(P.lawn){ var lz = P.lawn; for(var q = 0; q < 9; q++){ var a = -1 + (q + 0.5)*2/9, w = 2*11*Math.sqrt(1 - a*a); kd(base, "box", G.path, 0, 0.035, lz + a*8, w + 2.4, 0.05, 16/9 + 0.02); kd(base, "box", q % 2 ? G.lawn : G.lawnD, 0, 0.06, lz + a*7, Math.max(1, w*0.86), 0.05, 14/9 + 0.02); }
+        kd(base, "box", G.path, 0, 0.04, (lz + hx + 1.5)/2 + 1, 2.2, 0.05, lz - hx - 1.5); }
+      for(var s2 = 0; s2 < NS; s2++){ var gr = s2 === 0, h = gr ? SH + 0.8 : SH, por = s2 < PH, ck = s2 === NS - 1;
+        var st = H.boxSt({ y0:y, h:h, hx:hx, hz:hx, nx:2, nz:2, pw:1.2, mw:1.0, fl:s2, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.35, tp:por ? G.stuccoD : G.buffK, td:G.buffK, tw:por ? G.stucco : G.buff });
+        st.walls.forEach(function(wl, j){ var l = L2(wl), fr = wl.a1face === "z+";
+          onF(wl, "box", por ? (s2 === 0 ? G.stucco : G.stuccoD) : ((s2 + j) % 2 ? G.buff : G.buffD), 0, 0, l, h - 0.1, 0.03);
+          if(s2 === 0) for(var r = 0; r < 3; r++) onF(wl, "ibox", G.stuccoD, 0, -h/2 + 0.9 + r*1.1, l, 0.06, 0.05);   // rusticated stucco
+          if(ck){ onF(wl, "icyl", G.stucco, 0, 0, 2.9, 2.9, 0.1); onF(wl, "icyl", K.white, 0, 0, 2.5, 2.5, 0.14); onF(wl, "ibox", G.ink, 0.35, 0.1, 0.9, 0.12, 0.18); onF(wl, "ibox", G.ink, 0, 0.5, 0.12, 1.1, 0.18); return; }
+          if(gr && fr){ onF(wl, "box", G.stuccoD, 0, -0.4, 2.4, h - 1.6, 0.07); onF(wl, "box", G.ink, 0, -0.6, 1.8, h - 2.2, 0.1); onF(wl, "icyl", G.glass, 0, h/2 - 1.35, 1.8, 1.0, 0.1); return; }
+          var n2 = Math.max(2, Math.round(l/2.4)); for(var q = 0; q < n2; q++) sash(wl, -l/2 + (q + 0.5)*l/n2, 0, 0.9, h - 1.5, (q*5 + j*3 + s2*7) % 6 === 0);
+          if(s2 === PH || s2 % 4 === 3) onF(wl, "box", G.stucco, 0, -h/2 + 0.1, l + 0.3, 0.3, 0.12); });
+        st.piers.forEach(function(p){ kd(p, "ibox", por ? G.stuccoD : G.buffK, p.spawn.x, y + h/2, p.spawn.z, 2*p.half[0] + 0.1, h, 2*p.half[2] + 0.1);
+          if(gr) kd(p, "box", G.stuccoD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);
+          if(p.a1z > 0){ // the portico: two giant columns per front pier, the entablature, and (on the first front pier) the pediment, all over PH storeys
+            if(s2 === 0) [-1, 1].forEach(function(e){ var cx = p.spawn.x*0.5 + e*hx*0.2*Math.sign(p.spawn.x); kd(p, "cyl", K.white, cx, (PH*SH + 0.8)/2, hx + 1.3, 0.8, PH*SH + 0.8 - 1.2, 0.8); kd(p, "box", G.stucco, cx, 0.3, hx + 1.3, 1.1, 0.6, 1.1); kd(p, "box", G.stucco, cx, PH*SH + 0.8 - 0.75, hx + 1.3, 1.1, 0.4, 1.1); });
+            if(s2 === PH - 1 && p.spawn.x < 0){ kd(p, "box", G.stucco, 0, y + h - 0.3, hx + 1.3, 2*hx - 0.6, 0.8, 1.6); kd(p, "prism", G.stucco, 0, y + h + 1.1, hx + 1.3, 2*hx - 0.4, 2.0, 1.6, 0, Math.PI/2, 0); kd(p, "icyl", G.stuccoD, 0, y + h + 0.9, hx + 2.12, 1.0, 1.0, 0.06); } } });
+        y += h; }
+      var rf = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hx, NS, null, null, G.slate); rf.tint = G.slate;
+      kd(rf, "box", G.stucco, 0, y + 0.35, 0, 2*hx + 0.8, 0.5, 2*hx + 0.8);
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(c){ kd(rf, "ibush", G.stucco, c[0]*(hx - 0.2), y + 1.0, c[1]*(hx - 0.2), 0.6, 0.8, 0.6); });
+      var dr = hx*0.8; kd(rf, "cyl", G.stucco, 0, y + 1.3, 0, 2*dr, 1.6, 2*dr); kd(rf, "bush", G.dome, 0, y + 2.1, 0, 2*dr, 2*dr*0.75, 2*dr);
+      kd(rf, "cyl", G.lant, 0, y + 2.1 + dr*0.75 + 0.6, 0, 1.4, 1.6, 1.4); kd(rf, "cone", G.dome, 0, y + 2.1 + dr*0.75 + 1.8, 0, 1.6, 1.0, 1.6); kd(rf, "ibush", K.white, 0, y + 2.1 + dr*0.75 + 2.5, 0, 0.35, 0.35, 0.35);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { ctower:{ members:blocks.length - n0, top:y + 0.6 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hx + 3 };
+    };
+    // W/E: a Georgian terrace house of the crescent. P.ns storeys on 4 corner piers round P.hx x P.hz, buff brick (P.dark = a shade
+    // deeper), a rusticated stucco ground storey with a black door under a fanlight, sash windows, an iron balcony on the first floor, a
+    // slate mansard with dormers and red chimney stacks. P.end: the crescent's end house: a tall round-headed window on its outer side face.
+    V5_PARTS.wsbTerrace = function(P){
+      var n0 = blocks.length, MT = api.mat("brick"), hx = P.hx || 3, hz = P.hz || 3.5, SH = P.sh || 3.6, NS = P.ns || 6, y = 0, bf = P.dark ? G.buffD : G.buff, bfL = P.dark ? G.buff : 0xDDB47C;
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", G.path, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hz + 2.6);
+      for(var s2 = 0; s2 < NS; s2++){ var gr = s2 === 0, h = gr ? SH + 0.6 : SH;
+        var st = H.boxSt({ y0:y, h:h, hx:hx, hz:hz, nx:2, nz:2, pw:1.0, mw:0.9, fl:s2, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.35, tp:gr ? G.stuccoD : G.buffK, td:G.buffK, tw:gr ? G.stucco : bf });
+        st.walls.forEach(function(wl, j){ var l = L2(wl), fr = wl.a1face === "z+", side = wl.a1face === (P.end > 0 ? "x+" : "x-");
+          onF(wl, "box", gr ? G.stucco : ((s2 + j) % 2 ? bf : bfL), 0, 0, l, h - 0.1, 0.03);
+          if(gr){ for(var r = 0; r < 3; r++) onF(wl, "ibox", G.stuccoD, 0, -h/2 + 0.9 + r*1.0, l, 0.06, 0.05);
+            if(fr){ var nd = l > 5.5 ? 2 : 1; for(var d = 0; d < nd; d++){ var u = nd > 1 ? (d ? 1.4 : -1.4) : 0; onF(wl, "box", G.ink, u, -0.55, 1.1, h - 2.0, 0.09); onF(wl, "icyl", G.glass, u, h/2 - 1.2, 1.1, 0.7, 0.09); onF(wl, "box", G.stuccoD, u, -h/2 + 0.12, 1.6, 0.24, 0.5); }
+              if(nd === 1) [-1, 1].forEach(function(e){ sash(wl, e*l*0.32, 0.1, 0.8, 1.7, false); }); return; } }
+          if(P.end && side && s2 >= 1 && s2 <= 2){ if(s2 === 1){ onF(wl, "box", G.stucco, 0, SH/2, 1.8, 2*SH - 0.6, 0.07); onF(wl, "box", G.glass, 0, SH/2 - 0.2, 1.4, 2*SH - 1.4, 0.09); onF(wl, "icyl", G.glass, 0, SH*1.5 - 0.7, 1.4, 1.4, 0.09); } return; }
+          var n2 = Math.max(1, Math.round(l/2.1)); for(var q = 0; q < n2; q++) sash(wl, -l/2 + (q + 0.5)*l/n2, 0.1, 0.8, s2 === 1 ? 2.2 : 1.8, (q*7 + j*3 + s2*5 + (P.seed || 0)) % 5 === 0);
+          if(s2 === 1 && fr){ onF(wl, "box", G.ink, 0, -h/2 + 0.15, l - 0.4, 0.1, 0.7); for(var b = -l/2 + 0.4; b <= l/2 - 0.3; b += 0.35) onF(wl, "ibox", G.ink, b, -h/2 + 0.6, 0.04, 0.8, 0.72); onF(wl, "ibox", G.ink, 0, -h/2 + 1.0, l - 0.4, 0.06, 0.75); }
+          if(s2 === 1) onF(wl, "box", G.stucco, 0, -h/2 + 0.06, l + 0.2, 0.16, 0.1); });
+        st.piers.forEach(function(p){ kd(p, "ibox", gr ? G.stuccoD : G.buffK, p.spawn.x, y + h/2, p.spawn.z, 2*p.half[0] + 0.08, h, 2*p.half[2] + 0.08); if(gr) kd(p, "box", G.stuccoD, p.spawn.x, 0.3, p.spawn.z, 2*p.half[0] + 0.3, 0.6, 2*p.half[2] + 0.3); });
+        y += h; }
+      var at = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hz, NS, null, null, G.slate); at.tint = G.slate; mansard(at, hx, hz, y + 0.6, 2.6, hx > 3.4 ? 3 : 2, true);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { terrace:{ members:blocks.length - n0, top:y + 0.6 } });
+      plain(n0); if(P.bg) bgSet(n0, P.bg); return { w:2*hx + 3, d:2*hz + 3 };
+    };
   })();
   // ---- end main/wslv-lane-b.js

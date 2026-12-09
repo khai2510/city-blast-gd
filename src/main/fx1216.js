@@ -127,12 +127,14 @@
     //   frame settled the frame planning starts), so the tap is kept: the LAST short tap made during "build" of a retried level is
     //   played as a tap the moment planning starts (only if the camera is settled then; else dropped, as frame F11 does for a view
     //   that moves). First plays and tutorials unchanged; no physics change (the pre-settle runs as before). ?fx1225=0 = before.
-    FX.retryTap = Q16.get("fx1225") !== "0"; FX.tapKept = 0; FX.tapPlayed = 0; FX.tapDropped = 0;
+    FX.retryTap = Q16.get("fx1225") !== "0"; FX.tapKept = 0; FX.tapPlayed = 0; FX.tapDropped = 0; FX.tapDup = 0;
     if(FX.retryTap){ var last25 = -1, retry25 = false, keep25 = null, down25 = null;
+      var q25 = function(){ try{ return +window.__blast.polish.r22().queued || 0; }catch(e){ return 0; } };
       var sl25 = startLevel; startLevel = function(i){ retry25 = (i === last25) && !manual; last25 = i; keep25 = null; return sl25.apply(this, arguments); };
       var watch25 = function(){ if(!keep25) return; if(screen !== "game" || performance.now() - keep25.t > 15000){ keep25 = null; return; }
         if(phase === "plan"){ var k = keep25, st = null; keep25 = null; try{ st = window.__blast.frame.state(); }catch(e){}
           if(st && st.live && !st.settled){ FX.tapDropped++; return; }
+          if(q25() > k.q){ FX.tapDup++; return; }   // polish R22 G1 (hard / boss) queued this tap and replays it itself 150 ms into planning: once is enough (both = 2 TNT; Lead 09/12)
           FX.tapPlayed++; try{ onTap(k.x, k.y); }catch(e){} return; }
         if(phase !== "build"){ keep25 = null; return; }
         requestAnimationFrame(watch25); };
@@ -140,7 +142,7 @@
         cv25.addEventListener("pointerdown", function(e){ down25 = (retry25 && !manual && screen === "game" && phase === "build" && e.isPrimary !== false) ? { x:e.clientX, y:e.clientY, t:performance.now() } : null; }, { capture:true, passive:true });
         cv25.addEventListener("pointerup", function(e){ var d = down25; down25 = null; if(!d || phase !== "build" || screen !== "game") return;
           if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
-          var had = !!keep25; keep25 = { x:e.clientX, y:e.clientY, t:performance.now() }; FX.tapKept++; if(!had) requestAnimationFrame(watch25); }, { capture:true, passive:true }); }catch(e){} }
+          var had = !!keep25; keep25 = { x:e.clientX, y:e.clientY, t:performance.now(), q:q25() }; FX.tapKept++; if(!had) requestAnimationFrame(watch25); }, { capture:true, passive:true }); }catch(e){} }
     // FIX-1227 (Lead 08/12 from Level, HIGH: L7 Grain Elevators "NOT ENOUGH, only 45 % down" with 9 TNT left, right after the first camera
     //   swipe of wave 2; 2 testers, once on a clean build; not reproduced by Level nor here: ws-level c1a1153, 6 / 7 / 8 / 9 TNT on the
     //   front row, the tester's swipe 0 / 200 / 600 ms into wave 2). The only rule that ends a level in planning with TNT left on a
@@ -274,7 +276,9 @@
     FX.dblTnt = Q16.get("fx1236") !== "0"; FX.dbl36 = { held:0, blast:0, late:0, placedLate:0 };
     if(FX.dblTnt){ var pend36 = null, last36 = null, MS36 = 600, PX36 = 40;
       var t2c36 = function(){ try{ return window.__blast.tap2 && window.__blast.tap2.on() ? window.__blast.tap2.charges() : []; }catch(e){ return []; } };
-      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || !!document.querySelector("#bbar .r20arm"); };
+      var ph36 = "", plan36 = 0; (function tk36(){ try{ if(phase !== ph36){ ph36 = phase; if(phase === "plan") plan36 = performance.now(); } }catch(e){} requestAnimationFrame(tk36); })();
+      // the first 300 ms of planning: taps kept during "build" are replayed here (polish R22 / FIX-1225), not a player's double tap
+      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
       var blast36 = function(){ if(placedCount() > 0){ FX.dbl36.blast++; audioInit(); startCountdown(); } };
       var ot36 = onTap; onTap = function(x, y){
         if(skip36()){ pend36 = null; last36 = null; return ot36.apply(this, arguments); }
@@ -288,6 +292,22 @@
         var n0 = placedCount(), r = ot36.apply(this, arguments);
         last36 = placedCount() > n0 && phase === "plan" ? { x:x, y:y, t:now, n:n0 } : null;
         return r; }; }
+    // FIX-1238 (Lead 09/12 from lane A, AI tester L6: "the TNT marks on the building are too small"): the marker is a sprite sized in metres;
+    //   chargeFace keeps its largest extent >= 34 px but only up to x2.2, so on today's far cameras it stayed 10-16 px tall (L7 base 5 px).
+    //   Now the floor is MIN38 px with up to x CAP38 (fx1216-patch.js makes chargeFace read window.__tntMin / __tntCap). Look only: the
+    //   charge, its attach point and the blast are unchanged. FX.tntPx() = the markers' on-screen heights. ?fx1238=0 = before.
+    FX.tntMin = Q16.get("fx1238") === "0" ? 0 : (+Q16.get("tntmin") || 46);
+    if(FX.tntMin){ window.__tntMin = FX.tntMin; window.__tntCap = +Q16.get("tntcap") || 4; }
+    var _v38 = new THREE.Vector3();
+    FX.tntPx = function(){ return charges.filter(function(c){ return !c.fired; }).map(function(c){ var g = c.mesh, sp = null; if(!g) return null; g.traverse(function(o){ if(!sp && o.isSprite) sp = o; }); if(!sp) return null;
+      g.getWorldPosition(_v38); var d = Math.max(0.1, camera.position.distanceTo(_v38)), pxm = innerHeight/(2*Math.tan(camera.fov*Math.PI/360)*d);
+      return { base:Math.round(sp.scale.y*pxm), shown:Math.round(sp.scale.y*g.scale.y*pxm), k:+g.scale.y.toFixed(2) }; }); };
+    // FIX-1239 (Lead 09/12 from lane A, AI tester L6: "the last TNT went off by itself"): the base game starts the countdown when the last
+    //   TNT is placed; its "tap a charge to stop the fuse" toast is hidden (levels6) and the stop is gone (tap2 T2), so it read as a bug.
+    //   Now the player presses BLAST (or double taps) as after every other placement. L1 keeps it (no BLAST button there; tap2 T5).
+    //   ?fx1239=0 = before. window.__noAutoN counts the skipped auto starts.
+    FX.noAuto = Q16.get("fx1239") !== "0";
+    if(FX.noAuto) window.__noAuto = function(i){ return i !== 0; };
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".

@@ -182,7 +182,7 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     await plan(p); await p.waitForTimeout(2500);
     const r = await p.evaluate(() => ({ x: window.__blast.polish.r22(), ch: window.__blast.tap2.charges().length }));
     item('G1', 'GD-68: the Hard / Boss sheet shows on the first try, not on the retry after 2 fails', sh1 && !sh2 && r.x.skip >= 1, JSON.stringify({ first: sh1, retry: sh2, skip: r.x.skip }));
-    item('G2', 'GD-68: a tap made while the hard level builds is not lost: it is replayed when planning starts (1 TNT placed)', t.phase !== 'build' || (r.x.queued >= 1 && r.x.replayed >= 1 && r.ch >= 1), JSON.stringify({ tap: t, queued: r.x.queued, replayed: r.x.replayed, charges: r.ch }));
+    item('G2', 'GD-68: a tap made while the hard level builds is not lost: it is replayed when planning starts (exactly 1 TNT placed: not replayed twice, Lead 09/12)', t.phase !== 'build' || (r.x.queued >= 1 && r.x.replayed >= 1 && r.ch === 1), JSON.stringify({ tap: t, queued: r.x.queued, replayed: r.x.replayed, charges: r.ch }));
     await close(p);
     if (AB) { const q = await open('&r22=0', seed({ level: INFO.hard, coins: 0 })); await playIn(q); await q.waitForTimeout(1000); await fail(q); await q.evaluate(() => window.__blast.shop.fails(2)); await tap(q, '#rNext'); await q.waitForTimeout(1500);
       console.log('     ?r22=0: sheet on the retry after 2 fails:', await sheetUp(q)); await close(q); }
