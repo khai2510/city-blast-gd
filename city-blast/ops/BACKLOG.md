@@ -11,6 +11,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] P3 Missing spikes: 39 Boss, 44 SH, 48 SH (round 2), 56 H are too easy.
 - [ ] P4 Normal mass 13–47 too easy: after P0 and Khai's answer on TNT > 20 (Cần Khai); batches of 5, ≤ 2 rounds.
 - Parked: L12 (Khai a/b/c), L6 (Khai 11/12 TNT), GD-33 Brick card on L4 (small, fill-in).
+- When you reach L8: Level Art (09/12) found the main building reads as a crate at 393 px and look-only fixes do not help; change its shape (narrow tall bin + steep roof, or a machine house on top). Level Art is checking readability of the weak points for P1 levels (7, 33, 28, 30, 49, 50, 52).
 **Older items (kept for reference):**
 - [x] (a085036, synced to sheet 09/12) Write city-blast/levels-gd/LEVEL-STATUS.json (58 levels: tier, lesson, numbers, gates failed) for Khai's sheet — top priority.
 - [x] (c68e59c: PASS 58 levels) src/g7hard/check-order.js fails: order-audit.json still has 56 levels; refresh it for the 58 order.
