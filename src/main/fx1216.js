@@ -205,6 +205,42 @@
             if(t2 && t2 !== t){ FX.tipAlt++; tl30.n = 0; tl30.t = t2; tl30.r = r; tl30.last = t2; return t2; } }
           if(t === tl30.t) tl30.n++; else { tl30.t = t; tl30.n = 1; } tl30.r = r; tl30.last = t; }catch(e){}
         return t; }; }
+    // FIX-1231 (Lead 09/12 BACKLOG Feel, tester round 09/12 "taps lost right after the Wrecking Ball, 8/8 on L12"; option b, default
+    //   ONLY if Khai is silent by 10/12 20:00: until then ?fx1231=1 turns it on). The ball holds every tap ("Swinging…", then "Wait
+    //   until it stops moving") from the swing through the short contact AND until the whole building has settled (stab 0.4 s or
+    //   BALL.settleMax). Option b ends the hold once the contact is over (the ball is gone + 0.5 s): the swing is resolved then, so the
+    //   next swing / a tap on the chip / TNT placing works at once. The win / fail check the resolve did after the settle is kept: a
+    //   watcher runs the same verdict (ok / collateral / street -> finish) once the scene has settled, if no new swing started.
+    //   Physics unchanged (the same bodies, the same steps; only when input is accepted). ?fx1231=1 = on, default off.
+    FX.ballEarly = Q16.get("fx1231") === "1"; FX.ballEarlyN = 0; FX.ballLate = 0;
+    if(FX.ballEarly){ var watch31 = false;
+      var bs31 = ballStep; ballStep = function(){ var o = bs31.apply(this, arguments);
+        try{ var w = ballLive;
+          if(w && w.gone >= 0 && !w.rb && gameT - w.gone > 0.5){ FX.ballEarlyN++; watch31 = true; ballResolve(w); }
+          else if(watch31 && !ballLive && phase === "plan" && !manual && settled()){ watch31 = false; updateLiveHUD(); var v = verdict();
+            if(v.ok || v.code === "collateral" || v.code === "street"){ FX.ballLate++; if(ballAim) ballAimOff(); finish(); } }
+          else if(watch31 && (phase !== "plan" || screen !== "game")) watch31 = false; }catch(e){}
+        return o; }; }
+    // FIX-1232 (Lead 09/12 BACKLOG Feel GD-37: BLAST -> next plan median 17.7 s, target <= 10 s). Measured at a true 60 fps (Playwright
+    //   fake clock: rAF, timers and performance.now all virtual) on L2 / L5 / L9: fuse + volley ~2 s, then the "settle" phase 4-12 s
+    //   until waveDone (0.5 s at rest, or 2.5 s after the main collapse, cap 4 s / hard 10 s) - most of it a few pieces rolling after
+    //   the collapse and its slow-mo. The game already runs the settle 3x (same fixed steps, more per frame: the outcome is unchanged)
+    //   after a tap in the collapse and after a decided win (FEEL q6). Now the settle TAIL runs 3x by itself too: once the slow-mo is
+    //   over, 1.6 s of game time after the blast, and fewer than 8 pieces still move fast. No button shown. ?fx1232=0 = before.
+    FX.ffTail = Q16.get("fx1232") !== "0"; FX.ffTailN = 0;
+    FX.wlog = []; var wl32 = null;
+    if(FX.ffTail){ var wd32 = waveDone; waveDone = function(){
+        try{ var t = gameT - lastBlastT; if(!wl32 || t < wl32.t0) wl32 = { t0:t, ff:null, mvMax:0 };
+          var mv = movingCount(); wl32.mvMax = Math.max(wl32.mvMax, mv);
+          // the collapse's own slow-mo always plays at its speed: a tail fast-forward this fix started stops when a slow-mo begins
+          if(wl32.own && ffwd && slowLeft > 0){ ffwd = false; window.__ffK = 3; wl32.own = false; wl32.paused = (wl32.paused || 0) + 1; }
+          if(!ffwd && !manual && phase === "settle" && slowLeft <= 0 && ((t > 1.6 && mv < 8) || t > 4.0)){ ffwd = true; wl32.own = true; FX.ffTailN++; if(wl32.ff == null) wl32.ff = +t.toFixed(2); }
+          // only a few pieces rocking (the ones that keep the wave open to the 10 s hard cap): 6x
+          if(ffwd && !manual && phase === "settle" && slowLeft <= 0 && t > 2.5 && mv <= 5){ if(window.__ffK !== 6){ window.__ffK = 6; wl32.ff6 = +t.toFixed(2); } } }catch(e){}
+        var r = wd32.apply(this, arguments);
+        if(r) window.__ffK = 3;
+        try{ if(r && wl32){ FX.wlog.push({ end:+(gameT - lastBlastT).toFixed(2), ff:wl32.ff, ff6:wl32.ff6 || null, paused:wl32.paused || 0, mvMax:wl32.mvMax, mvEnd:movingCount(), stable:+stableT.toFixed(2), timber:typeof l6TimberT !== "undefined" ? l6TimberT : null, dud:dudWave }); if(FX.wlog.length > 40) FX.wlog.shift(); wl32 = null; } }catch(e){}
+        return r; }; }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js

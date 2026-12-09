@@ -20,7 +20,11 @@ const t = src.indexOf('<title>'); if (t < 0) { console.error('no <title>'); proc
 const FIT_OLD = 'var s = (H - st - sb)/1536, X = (W - 864*s)/2, Y = st, e = X < 0 ? -X/s + 10 : 0;';
 const FIT_NEW = 'var s = (H - st - sb)/1536; try{ if(new URLSearchParams(location.search).get("fx1228") !== "0" && W > 864*s && W - 864*s < 32) s = W/864; }catch(e28){} /* FIX-1228 */ var X = (W - 864*s)/2, Y = st, e = X < 0 ? -X/s + 10 : 0;';
 if (src.split(FIT_OLD).length !== 2) { console.error('MISSING / DUPLICATE ulLay fit line (FIX-1228)'); process.exit(1); }
-let out = src.replace(FIT_OLD, FIT_NEW).replace(A, '\n' + fs.readFileSync(path.join(__dirname, 'fx1216.js'), 'utf8').replace(/\s+$/, '') + A);
+// FIX-1232: the fast-forward rate of the physics loop (base + the fps overlay's copy) reads window.__ffK (3 when unset = as before),
+// so the settle tail can run at 6x while only a few pieces still rock (fx1216.js); the loop's own cap (MAX_STEPS*3 steps / frame) stays.
+const FF_OLD = 'ts*(ffwd ? 3 : 1)', FF_NEW = 'ts*(ffwd ? (window.__ffK || 3) : 1)';
+if (src.split(FF_OLD).length < 2) { console.error('MISSING ff rate text (FIX-1232)'); process.exit(1); }
+let out = src.split(FF_OLD).join(FF_NEW).replace(FIT_OLD, FIT_NEW).replace(A, '\n' + fs.readFileSync(path.join(__dirname, 'fx1216.js'), 'utf8').replace(/\s+$/, '') + A);
 out = out.slice(0, t) + MARK + out.slice(t);
 fs.writeFileSync(OUT, out);
 console.log('ok   camera: the post-blast reframe is one glide (rest pose solved in frame 1, eased once)  -> ' + path.basename(OUT));
