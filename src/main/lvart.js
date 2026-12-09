@@ -156,6 +156,14 @@
     RECIPES["Long Legs"] = function(by){ var A = by.A; if(A){ var y0 = Math.min.apply(null, A.filter(function(b){ return b.key === "mdC"; }).map(function(b){ return b.spawn.y; }));
         A.forEach(function(b){ if(b.key !== "concrete" || b.spawn.y > y0) return; b.tint = 0x5E6B7D; (b.kd || []).forEach(function(q){ if(q.g === "box" || q.g === "ibox" || q.g === "icyl") q.c = 0x5E6B7D; }); }); }
       if(by.A_base) H.paint(by.A_base, { 0x7fb069:0xCFC8B8 }, "box"); };
+    // L7 Grain Elevators: twelve caps in five loud colours pulled the eye to the roofline; the lesson is at the legs. The cap houses
+    // (top decor in the silo's own colour) go to two muted weathered tones, alternating by silo.
+    RECIPES["Grain Elevators"] = function(by){ Object.keys(by).sort().forEach(function(id, k){ var L = by[id]; if(!L || /_base$/.test(id)) return;
+      var wall = L.filter(function(b){ return b.key === "wwall"; })[0]; if(!wall) return; var c = wall.tint, top = -1e9;
+      L.forEach(function(b){ (b.kd || []).forEach(function(q){ top = Math.max(top, b.spawn.y + q.o.y); }); });
+      var to = k % 2 ? 0x6E6A66 : 0x8A6A52;
+      L.forEach(function(b){ (b.kd || []).forEach(function(q){ if(q.c === c && q.g === "box" && b.spawn.y + q.o.y > top - 4.5) q.c = to; }); });
+      L.forEach(function(b){ if(b.key === "g7roofL" && b.tint === c) b.tint = to; }); }); };
     RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
