@@ -8,6 +8,7 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1244', 'FIX-1244 hết màn thì không nổi chữ / tiếng COMBO đè thẻ kết quả'],
   ['fx1243', 'FIX-1243 đạt mục tiêu lúc lên kế hoạch = thắng ngay'],
   ['fx1242', 'FIX-1242 chạm lúc màn khó dựng lại: 1 TNT, không tự nổ'],
   ['fx1241', 'FIX-1241 par = số TNT của màn (dữ liệu kết quả)'],
