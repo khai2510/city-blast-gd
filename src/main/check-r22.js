@@ -69,10 +69,12 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
   if (want('boost')) {
     const p = await open('', seed({ level: INFO.plainAfterBall, coins: 0, bst: { wreck: 1 } }));
     await playIn(p); await p.waitForTimeout(1500);
+    // FIX-1216 (ws-feel 07/12, UX-177): the ball is taken at its FIRST SWING, not when armed: with it on, arming keeps the stock (ARM = 1)
+    const ARM = (await p.evaluate(() => !!(window.__blast.fx1216 && window.__blast.fx1216.ball))) ? 1 : 0;
     const w0 = await wk(p); await tap(p, '#bbar .bst[data-k="wreck"]'); await p.waitForTimeout(1200);
     const a1 = await p.evaluate(() => window.__blast.polish.r22()); const w1 = await wk(p); await shot(p, 'r22-boost-armed');
-    item('B1', 'UX-70: the chip tap arms the Ball (stock 1 -> 0 as before); a 48 x 48 ✕ sits on the chip\'s top-left corner; the tip reads "Tap to swing" / "Tap the chip to cancel"',
-      w0 === 1 && w1 === 0 && a1.ball.aim && a1.x && a1.x.w >= 48 && a1.x.h >= 48 && /Tap the chip to cancel/.test(a1.tip || '') && a1.tip.split('\n').length === 2, JSON.stringify({ w0, w1, x: a1.x, tip: a1.tip }));
+    item('B1', 'UX-70: the chip tap arms the Ball (stock 1 -> 0 as before; with FIX-1216 the stock stays 1 until the first swing); a 48 x 48 ✕ sits on the chip\'s top-left corner; the tip reads "Tap to swing" / "Tap the chip to cancel"',
+      w0 === 1 && w1 === ARM && a1.ball.aim && a1.x && a1.x.w >= 48 && a1.x.h >= 48 && /Tap the chip to cancel/.test(a1.tip || '') && a1.tip.split('\n').length === 2, JSON.stringify({ w0, w1, x: a1.x, tip: a1.tip }));
     const ch = await rect(p, '#bbar .bst[data-k="wreck"]'), x = a1.x;
     // FIX-1125 UX-99 (tester 25/11): the ✕ stays 16 px inside the screen sides, so on a chip 12-14 px from the edge it sits on the chip's top corner instead of past its left edge
     item('B2', 'the ✕ overlaps the chip\'s top corner and stays 16 px inside the screen (UX-99)', !!(ch && x && x.x < ch.x + ch.w && x.x + x.w > ch.x && x.y < ch.y && x.y + x.h > ch.y && x.x >= 16 && x.x + x.w <= VW - 16 && x.y >= 16), JSON.stringify({ ch, x }));
@@ -81,23 +83,23 @@ const fail = async (p) => { await p.evaluate(() => window.__blast.test.setStock(
     item('B3', 'BUG-1: the ✕ disarms and gives the unswung use back (stock 0 -> 1, chip back to its count)', w2 === 1 && !a2.ball.aim && a2.ball.left === 0 && !a2.x && a2.refund === 1, JSON.stringify({ w2, ball: a2.ball, refund: a2.refund }));
     await tap(p, '#bbar .bst[data-k="wreck"]'); await p.waitForTimeout(900); const w3a = await wk(p);
     await tap(p, '#bbar .bst[data-k="wreck"]'); await p.waitForTimeout(600); const w3 = await wk(p), a3 = await p.evaluate(() => window.__blast.polish.r22());
-    item('B4', 'a 2nd tap on the armed chip cancels and gives the use back', w3a === 0 && w3 === 1 && !a3.ball.aim && a3.cancel >= 1, JSON.stringify({ w3a, w3, cancel: a3.cancel }));
+    item('B4', 'a 2nd tap on the armed chip cancels and gives the use back', w3a === ARM && w3 === 1 && !a3.ball.aim && a3.cancel >= 1, JSON.stringify({ w3a, w3, cancel: a3.cancel }));
     await tap(p, '#bbar .bst[data-k="wreck"]'); await p.waitForTimeout(900); const w4a = await wk(p);
     await tap(p, '#pauseBtn'); await p.waitForTimeout(600); await tap(p, '#pmHome'); await p.waitForTimeout(1500);
     const w4 = await wk(p);
-    item('B5', 'BUG-1: armed, never swung, then leaving the level (Pause -> Home): the use comes back', w4a === 0 && w4 === 1, JSON.stringify({ w4a, w4, log: (await p.evaluate(() => window.__blast.polish.r22().log)).slice(-4) }));
+    item('B5', 'BUG-1: armed, never swung, then leaving the level (Pause -> Home): the use comes back', w4a === ARM && w4 === 1, JSON.stringify({ w4a, w4, log: (await p.evaluate(() => window.__blast.polish.r22().log)).slice(-4) }));
     await playIn(p); await p.waitForTimeout(1500);
     await tap(p, '#bbar .bst[data-k="wreck"]'); await p.waitForTimeout(900); const w5a = await wk(p);
     await p.evaluate(() => { window.__blast.polish.r22(); }); await tap(p, '#r22X').catch(() => {}); await p.waitForTimeout(300);
     await tap(p, '#bbar .bst[data-k="wreck"]'); await p.waitForTimeout(900);
     await p.evaluate(() => window.__blast.start(window.__blast.state().level - 1)); await p.waitForTimeout(800);   // restart = a new start of the same level
     const w5 = await wk(p);
-    item('B6', 'BUG-1: armed, never swung, then Restart (a new start of the level): the use comes back', w5a === 0 && w5 === 1, JSON.stringify({ w5a, w5 }));
+    item('B6', 'BUG-1: armed, never swung, then Restart (a new start of the level): the use comes back', w5a === ARM && w5 === 1, JSON.stringify({ w5a, w5 }));
     await plan(p); await p.waitForTimeout(800);
     await tap(p, '#bbar .bst[data-k="wreck"]'); await p.waitForTimeout(900); const w6a = await wk(p);
     await p.evaluate(() => window.__blast.boost && window.__blast.boost.aim && window.__blast.boost.aim(false)); await p.waitForTimeout(300);
     await fail(p); const w6 = await wk(p);
-    item('B7', 'armed, put away (not swung), then the level ends (result card): the use comes back', w6a === 0 && w6 === 1, JSON.stringify({ w6a, w6, scr: (await st(p)).screen }));
+    item('B7', 'armed, put away (not swung), then the level ends (result card): the use comes back', w6a === ARM && w6 === 1, JSON.stringify({ w6a, w6, scr: (await st(p)).screen }));
     await close(p);
     if (AB) { const q = await open('&r22=0', seed({ level: INFO.plainAfterBall, coins: 0, bst: { wreck: 1 } })); await playIn(q); await p.waitForTimeout(0); await q.waitForTimeout(1500);
       await tap(q, '#bbar .bst[data-k="wreck"]'); await q.waitForTimeout(900); await tap(q, '#pauseBtn'); await q.waitForTimeout(600); await tap(q, '#pmHome'); await q.waitForTimeout(1500);
