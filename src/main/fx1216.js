@@ -292,6 +292,16 @@
         var n0 = placedCount(), r = ot36.apply(this, arguments);
         last36 = placedCount() > n0 && phase === "plan" ? { x:x, y:y, t:now, n:n0 } : null;
         return r; }; }
+    // FIX-1238 (Lead 09/12 from lane A, AI tester L6: "the TNT marks on the building are too small"): the marker is a sprite sized in metres;
+    //   chargeFace keeps its largest extent >= 34 px but only up to x2.2, so on today's far cameras it stayed 10-16 px tall (L7 base 5 px).
+    //   Now the floor is MIN38 px with up to x CAP38 (fx1216-patch.js makes chargeFace read window.__tntMin / __tntCap). Look only: the
+    //   charge, its attach point and the blast are unchanged. FX.tntPx() = the markers' on-screen heights. ?fx1238=0 = before.
+    FX.tntMin = Q16.get("fx1238") === "0" ? 0 : (+Q16.get("tntmin") || 46);
+    if(FX.tntMin){ window.__tntMin = FX.tntMin; window.__tntCap = +Q16.get("tntcap") || 4; }
+    var _v38 = new THREE.Vector3();
+    FX.tntPx = function(){ return charges.filter(function(c){ return !c.fired; }).map(function(c){ var g = c.mesh, sp = null; if(!g) return null; g.traverse(function(o){ if(!sp && o.isSprite) sp = o; }); if(!sp) return null;
+      g.getWorldPosition(_v38); var d = Math.max(0.1, camera.position.distanceTo(_v38)), pxm = innerHeight/(2*Math.tan(camera.fov*Math.PI/360)*d);
+      return { base:Math.round(sp.scale.y*pxm), shown:Math.round(sp.scale.y*g.scale.y*pxm), k:+g.scale.y.toFixed(2) }; }); };
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
