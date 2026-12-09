@@ -12,7 +12,7 @@
     if (new URLSearchParams(location.search).get('ux1208') === '0') return;
     var B = function () { return window.__blast; };
     var rm = function () { return document.documentElement.classList.contains('rm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
-    var last = null, stampT = 0;
+    var last = null, stampT = 0, gift = null, scr0 = '';   // gift: the reward the last stamp showed {c, t} (UX-201 hand-off)
     function stamp(r) {
       var old = document.getElementById('ux8Stamp'); if (old) old.remove();
       var d = document.createElement('div'); d.id = 'ux8Stamp'; d.setAttribute('aria-hidden', 'true');
@@ -26,9 +26,10 @@
       var n = d.querySelector('.ux8n'), row = d.querySelector('.ux8cr'), tgt = c, shown = 0, t0 = performance.now() + 200;
       // run 09/12: the first result frame carries a provisional total (coins and debrisCoins both 181 -> "+362") before the
       // game settles on t2Reward (+10, what the wallet gets). Only t2Reward is trusted; plain coins only if it never comes.
-      var lock = c > 0;
+      var lock = c > 0; gift = { c:c, t:performance.now(), el:d };
       (function tick(now) { var b = B(), x = b && b.state && b.state().result;
         if (x && x.ok && x.t2Reward != null) { tgt = +x.t2Reward; lock = true; }
+        if (gift && tgt > 0) gift.c = tgt;
         else if (!lock && x && x.ok && now - t0 > 1200) tgt = +x.coins || 0;
         if (tgt > 0) { row.hidden = false; var k = rm() ? 1 : Math.max(0, Math.min(1, (now - t0) / 700)); shown = Math.round(tgt * (1 - Math.pow(1 - k, 3))); n.textContent = shown; }
         if (d.isConnected && now - t0 < 1600) requestAnimationFrame(tick); else if (tgt > 0) n.textContent = tgt; })(performance.now());
@@ -36,6 +37,20 @@
       var alive = true, mo = window.MutationObserver ? new MutationObserver(function () { if (alive && !d.isConnected) document.documentElement.appendChild(d); }) : null;
       if (mo) { mo.observe(document.documentElement, { childList: true }); mo.observe(document.body, { childList: true }); }
       clearTimeout(stampT); stampT = setTimeout(function () { d.classList.add('ux8out'); setTimeout(function () { alive = false; if (mo) mo.disconnect(); d.remove(); }, 260); }, 1800);
+    }
+    // UX-201 (tester 09/12: the Home coin pill reads 0 right after the stamp said +10, then jumps to 10): Home starts the pill at the
+    // old value and flies the coins in from the middle of the screen (main/polish.js homeCount, from x 50 %, y 45 %). The stamp's own
+    // "+N" row is carried over to Home at that spot, so the coins visibly leave the "+N" and the 0 reads as "before", not as a loss.
+    // It fades as the last coin lands (~1.1 s). Only right after a stamp (< 4.5 s), only when coins were earned. Reduce motion: plain fade.
+    function handOff() {
+      if (!gift || !(gift.c > 0) || performance.now() - gift.t > 4500) return; var c = gift.c; gift = null;
+      var old = document.getElementById('ux8Gift'); if (old) old.remove();
+      var g = document.createElement('div'); g.id = 'ux8Gift'; g.setAttribute('aria-hidden', 'true');
+      g.innerHTML = '<b><span class="ux8coin"></span>+' + c + '</b>'; if (rm()) g.classList.add('ux8rm');
+      var st = document.getElementById('ux8Stamp'); if (st) { st.classList.add('ux8out'); }   // a stamp still up hands over at once
+      document.documentElement.appendChild(g);
+      setTimeout(function () { g.classList.add('ux8go'); }, rm() ? 300 : 520);
+      setTimeout(function () { g.remove(); }, rm() ? 700 : 1250);
     }
     // run 09/12: on a tall lose card (Hard levels) the bottom-pinned pill sat on TRY AGAIN. Keep it just under the card
     // (its frame overhangs ~10 px), or above the card when there is no room below.
@@ -82,6 +97,8 @@
       var b = B(); if (!b || !b.state) return;
       var s = b.state(), r = s.result || null;
       if (r && r !== last && r.ok === true && !last) stamp(r);
+      if (s.screen === 'title' && scr0 && scr0 !== 'title') handOff();
+      scr0 = s.screen || '';
       last = r;
       peekPill();
     }, 120);
