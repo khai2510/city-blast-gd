@@ -80,6 +80,8 @@
       //      2.5 m out from the pier: TNT left on the pilaster face did a third of a leg). main/occlude.js still DRAWS it on the
       //      dress the finger touched. Far dress (sails, crowns) keeps the old exact point. The bots / test API never use this path.
       var NOPICK = { a1lite:1 }, DRESS_SNAP = 3.0;
+      var FX12 = Qt.get("fx1212") !== "0", SOFT_M = 6, FX12N = api.fx1212 = { on:FX12, n:0 };   // FIX-1212: rubble / trees do not catch a tap meant for a standing member
+      var soft = function(b){ if(b.prop) return true; try{ return !!(b.spawn && b.P && !b.anchor && !standing(b)); }catch(e){ return false; } };
       var noPick = function(b){ return !!(b && (NOPICK[b.key] || b.noPick)); };
       api.noPick = function(){ return Object.keys(NOPICK); };
       t2Pick = function(cx, cy){
@@ -89,7 +91,7 @@
         Object.keys(inst).forEach(function(k){ if(k !== "base" && k !== "kbase" && k !== "crate" && inst[k] && inst[k].mesh && inst[k].mesh.visible) meshes.push(inst[k].mesh); });
         if(MB.mesh && MB.mesh.visible) meshes.push(MB.mesh);
         if(typeof L6_KD !== "undefined" && L6_KD.mesh) Object.keys(L6_KD.mesh).forEach(function(g){ var q = L6_KD.mesh[g]; if(q && q.visible){ kd.add(q); meshes.push(q); } });
-        var hits = ray.intersectObjects(meshes, false), kdA = null;
+        var hits = ray.intersectObjects(meshes, false), kdA = null, soft1 = null, softD = 0;
         for(var i=0;i<hits.length;i++){
           var h = hits[i], b, n;
           if(kd.has(h.object)){ b = kdHost(h.object, h.instanceId); if(!b || b.dead) continue; if(b.anchor){ if(pickOpt.kdThrough){ if(!kdA) kdA = h.point.clone(); continue; } return null; }   // dress on the ground slab: not a building (R20 kdThrough: the ray goes on, polish.js U-2)
@@ -102,8 +104,15 @@
           if(!b || b.dead || noPick(b)) continue;
           n = h.face ? h.face.normal.clone().applyQuaternion(b.Q).normalize() : ray.ray.direction.clone().negate();
           if(n.dot(ray.ray.direction) > 0) n.negate();   // always the face toward the finger
+          // FIX-1212 (ws-feel, tester 06/12 L5: "TNT đặt vào chân nhà bị dính lên gạch vụn hoặc cây"): fallen rubble or a prop (tree)
+          // first on the ray is kept as the fallback only; a STANDING member right behind it (<= SOFT_M along the ray) takes the TNT.
+          // Nothing else changes: a tap with no standing member behind the rubble / tree is as before. ?fx1212=0 = off.
+          if(FX12 && soft(b)){ if(!soft1){ soft1 = { block:b, point:h.point.clone(), normal:n }; softD = h.distance; } continue; }
+          if(soft1 && h.distance - softD > SOFT_M) return soft1;
+          if(soft1) FX12N.n++;
           return { block:b, point:h.point.clone(), normal:n };
         }
+        if(soft1) return soft1;
         if(pickOpt.miss && !pickOpt.busy){ pickOpt.busy = true; try{ return pickOpt.miss(cx, cy, t2Pick, kdA) || null; } finally { pickOpt.busy = false; } }   // R20 (polish.js U-2): a tap in a gap inside a building
         return null;
       };
@@ -380,10 +389,19 @@
         if(idle){ if(c){ var s1 = toScreen(c.mesh.position); sp = s1.on ? s1 : null; } else sp = tbLeg(); }
         if(!sp){ if(TB.on){ TB.on = false; tLbl.classList.add("hidden"); setMode(""); hand(null); T2.log.push("tutB:off"); } return false; }
         if(!TB.on){ TB.on = true; TB.n++; T2.log.push("tutB:" + (c ? "tnt" : "leg")); }
-        setMode("dbl"); hand(sp);
+        TB.sp = sp; setMode("dbl"); hand(sp);
         if(c){ tLbl.classList.remove("hidden"); var lw = tLbl.offsetWidth || 150; tLbl.style.transform = "translate3d(" + Math.round(Math.max(12, Math.min(innerWidth - lw - 12, sp.x - lw/2))) + "px," + Math.round(sp.y < 190 ? sp.y + 100 : sp.y - 102) + "px,0)"; }
         else tLbl.classList.add("hidden");
         return true; };
+      // FIX-1214 (ws-feel, Art UI test 07/12 no. 15 "bài màn 1 chỉ bước đầu có vòng sáng"): the mill-B nudge (tutB) shows the same gold ring
+      // as the first step around the hand's point, WITHOUT the dim (mill B stays the player's own: nothing blocked, gone at the next tap).
+      var FX14 = Qt.get("fx1214") !== "0", tRing = null;
+      var ring14 = function(sp){ if(!FX14) return; if(!tRing){ tRing = document.createElement("div"); tRing.id = "t2Ring"; tRing.setAttribute("aria-hidden", "true");
+          tRing.style.cssText = "position:fixed;z-index:22;pointer-events:none;border-radius:50%;box-sizing:border-box;border:4px solid #FFC633;box-shadow:0 0 18px 6px rgba(255,198,51,.55),inset 0 0 14px 2px rgba(255,198,51,.45);animation:t2Pulse 1.6s ease-in-out infinite;display:none";
+          document.body.appendChild(tRing); }
+        if(!sp){ tRing.style.display = "none"; return; }
+        var d = TUT.r*2; tRing.style.width = tRing.style.height = d + "px"; tRing.style.left = Math.round(sp.x - TUT.r) + "px"; tRing.style.top = Math.round(sp.y - TUT.r) + "px"; tRing.style.display = "block"; };
+      var tutB0 = tutB; tutB = function(){ var r = tutB0.apply(this, arguments); try{ var h = api.hand(); ring14(r && TB.on && h && h.on ? { x:TB.sp ? TB.sp.x : h.x, y:TB.sp ? TB.sp.y : h.y } : null); }catch(e){} return r; };
       api.tutB = function(){ return { on:TB.on, n:TB.n, fx1129:FX1129, fx1130b:FX1130B, wait:TB.wait || null }; };
       // block wrong taps on L1 before the first TNT: only the spotlight takes a tap
       var ot2 = onTap;

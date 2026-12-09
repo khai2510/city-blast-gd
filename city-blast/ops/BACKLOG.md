@@ -3,36 +3,50 @@
 Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its report) · `[x]` done (Lead ticks after the merge to next). Source in brackets.
 
 ## Level (ws-level)
-- [ ] Write city-blast/levels-gd/LEVEL-STATUS.json (58 levels: tier, lesson, numbers, gates failed) for Khai's sheet — top priority.
-- [ ] src/g7hard/check-order.js fails: order-audit.json still has 56 levels; refresh it for the 58 order.
-- [ ] Refresh the stored expert solutions for L3 Market Hall and L5 Red Barn (GD-30).
+**Priority plan 09/12 (Lead, from LEVEL-STATUS vs RULES; top-down):**
+- [ ] P0-1 Re-measure all 58 on current next (gates 3, 4, 6, 7; one commit, same tools). Most numbers are the 04/12 table. No tuning in this step.
+- [ ] P0-2 Gate A fails on 45 levels: lv.js check all 58, report the top failing rows; propose one batch fix if 1–2 rows cause most.
+- [ ] P1 Too-hard walls in play order: 7, 33, 18 (Khai A/B/C), 28, 30, 49, 50, 52, 55 (Khai), 54 (Khai). Easier to FIND, never spare TNT on H+. ≤ 2 rounds each.
+- [ ] P2 L1–10: tune only after tomorrow's real-tester numbers on next.
+- [ ] P3 Missing spikes: 39 Boss, 44 SH, 48 SH (round 2), 56 H are too easy.
+- [ ] P4 Normal mass 13–47 too easy: after P0 and Khai's answer on TNT > 20 (Cần Khai); batches of 5, ≤ 2 rounds.
+- Parked: L12 (Khai a/b/c), L6 (Khai 11/12 TNT), GD-33 Brick card on L4 (small, fill-in).
+**Older items (kept for reference):**
+- [x] (a085036, synced to sheet 09/12) Write city-blast/levels-gd/LEVEL-STATUS.json (58 levels: tier, lesson, numbers, gates failed) for Khai's sheet — top priority.
+- [x] (c68e59c: PASS 58 levels) src/g7hard/check-order.js fails: order-audit.json still has 56 levels; refresh it for the 58 order.
+- [x] (ca6dcb9 + cbb1602: 47/58 run; left 18 38 44 48 49 53 54 55 57 need multi-wave) Refresh the stored expert solutions for L3 Market Hall and L5 Red Barn (GD-30).
 - [ ] Stop the "New: Brick" card showing on wood L4 (GD-33); check INTRO_AT on the 58-level order.
 - [ ] Early curve: L1–20 first-try win rate 50 % → 80–90 % (GD-18, CURVE-1208). Tune the surroundings only, ≤4 rounds, each round measured.
 - [ ] Hard levels 7 % → 30–50 % first try (GD-34), starting with the levels where losses end below 50 %.
 - [ ] "SO CLOSE" with nothing standing: buildings hang on 1–2 supports, the L11 dome floats at 7 % (U-1/U-2). Find which levels end with floating pieces and fix the support or the end check (with Feel when it is engine).
 - [ ] Big-collapse share 26 % → ≥50 % of wins (GD-39).
 - [ ] 54 Canal Row is a wall (bot 0/10) — CURVE priority 2.
+- [ ] Order vs launch schedule (moved from Level Art 09/12): 31 (multi-wave before card 33) and 49 (heavy before 50) — options A/B/C in levels-gd/LAUNCH-1209.md, waits on Khai (rec. B).
+- [ ] L12 after round 4 (bc5d783, limit reached): waits on Khai a/b/c (rec. a: stepped row for the look, difficulty from B–G needing 2–3 TNT each). Commit the r4 before/after PNG.
 - [ ] L6–10: three levels teach the same "two side by side" lesson (GD-36); lesson plan in the Level chat.
 
 ## Feel (ws-feel)
-- [ ] Prepare feel-merge-1206 for `next`: rebased on next, checks green, list of what it changes.
-- [ ] BLAST → next plan median 17.7 s → ≤10 s (GD-37): measure where the time goes and cut waits that don't add feel.
+- [x] (merged 3c2ee5e: CAM-NEAR behind flag, default unchanged) Prepare feel-merge-1206 for `next`: rebased on next, checks green, list of what it changes.
+- [x] (FIX-1232, next 41b8733: median 9.5 → 6.4 s, worst 14.2 → 10.0 s; tester to re-measure on phone) BLAST → next plan median 17.7 s → ≤10 s (GD-37): measure where the time goes and cut waits that don't add feel.
 - [ ] Win moment on main is a small "CLEARED! +10" for 2 s: coordinate with Art's win card so the collapse + reward lands (≤2 celebrations rule).
 - [ ] Wrecking-ball tap hold: implement option b (end the hold once the ball has hit) — default if Khai is silent by 10/12 20:00.
 - [ ] Camera closer: option B — default if Khai is silent by 10/12 20:00.
 
 ## Art (ws-art)
-- [ ] check-fix1203e A5b/A5c hard-code slot 34 as the Hard level; in the 58 order 34 is not Hard → 44/46 on next. Make the check pick a Hard slot from the level data.
-- [ ] Hide the dev chips "Level / CAM C / JOLT FIX ON" when dev=0 (UX-207); they cover titles and the Blast Power price.
-- [ ] UX-201: the Home coin pill reads 0 then 10 right after the win stamp.
-- [ ] UX-203: NEW-card confetti drawn over the button label. UX-204: Resume / BLAST breathe forever under Pause, including with Reduce Motion.
-- [ ] UX-202: the "Hold to see" pill is 44 px high with a 15 px label and shows no % while held.
-- [ ] UX-206: Map node 1 sits 3 px from Play. UX-208: Upgrades hides the fifth row at rest.
+- [x] (7b0e156: 46/46) check-fix1203e A5b/A5c hard-code slot 34 as the Hard level; in the 58 order 34 is not Hard → 44/46 on next. Make the check pick a Hard slot from the level data.
+- [x] (cc143cc + 3c2ee5e: panel only with ?debug=1, never with ?dev=0) Hide the dev chips "Level / CAM C / JOLT FIX ON" when dev=0 (UX-207); they cover titles and the Blast Power price.
+- [x] (9a6da9e) UX-201: the Home coin pill reads 0 then 10 right after the win stamp.
+- [x] (66924e3) UX-203: NEW-card confetti drawn over the button label. UX-204: Resume / BLAST breathe forever under Pause, including with Reduce Motion.
+- [x] (0a27691, image ebf93c5) UX-202: the "Hold to see" pill is 44 px high with a 15 px label and shows no % while held.
+- [x] (abf5ea6 / ebf93c5) UX-206 + UX-208: Map node 1 sits 3 px from Play. UX-208: Upgrades hides the fifth row at rest.
 - [ ] Main fail card is pale and hides the scene: art868's dark card fixes it (ships with the Art bundle).
 
 ## Level Art Design (ws-lvart)
-- [ ] Polish L1–5 (POLISH-1-5.md) to a merge-ready commit; coordinate the build-main.js step with ws-level.
-- [ ] L12 decor (stone base, cornices, 4 distinct side buildings) with Level's round 4.
+- [x] (dropped: Khai 09/12 'trẻ con'; polished 21 23 27 29 43 47 + cottages 22 32 41 42 instead) Polish L1–5 (POLISH-1-5.md) to a merge-ready commit; coordinate the build-main.js step with ws-level.
+- [ ] L12 decor (stone base (done baeeadb/aec6c9d); street band + 3 small fixes wait on Khai's a/b/c for L12 layout, cornices, 4 distinct side buildings) with Level's round 4.
+
+- [x] (fc20e86 ribbon titles, c6bf196 Buy icon, 49842a3 Settings gap, 5f4a385 card drop; HUD gutters OK) Art queue empty: propose the biggest visual gaps vs the scorecard as new items (Art, 09/12).
+- [ ] Win results screen (stars/coins): new screen = Khai decides (Cần Khai row 17; Art recommends no).
 
 ## Monetization (floormen ws-mon)
 - [ ] Waits on Khai P1–P7. Meanwhile, write the exact placement spec for the 1.1 ads (where, when, frequency caps) against the current 58-level order, so Art and Feel can build it once approved.

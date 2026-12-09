@@ -16,7 +16,7 @@
     var Q5 = new URLSearchParams(location.search), OFF5 = Q5.get("fx1205") === "0" || Q5.get("fx1204jit") === "0",   /* the test panel's JOLT FIX OFF = the v59 jolt, this glide off too */ F2 = window.__blast.fx1202a;
     var FX = window.__blast.fx1205 = { on:!OFF5, glides:0, last:null, log:[] };
     if(OFF5 || !F2 || !F2.on) return;
-    var T_MIN = 0.45, T_MAX = 1.1, T0 = 0.35, PXS = 420, FF_N = 80;   // peak = pi/2 x d/T: <= ~7.5 px a 16.7 ms frame up to ~300 px
+    var T_MIN = 0.45, T_MAX = 1.3, T0 = 0.35, PXS = 420, FF_N = 80;   // peak = pi/2 x d/T: <= ~7.5 px a 16.7 ms frame up to ~300 px
     FX.cfg = { T_MIN:T_MIN, T_MAX:T_MAX, T0:T0, PXS:PXS };
     var G = null, V3 = THREE.Vector3, _a = new V3(), _b = new V3(), _c = new V3(), _q = new THREE.Quaternion();
     var pose = function(){ var v = camera.view; return { p:camera.position.clone(), q:camera.quaternion.clone(), ox:v ? v.offsetX : 0, oy:v ? v.offsetY : 0, hv:!!v }; };

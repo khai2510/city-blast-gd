@@ -1,0 +1,25 @@
+CỔNG KIẾN TRÚC · màn 12 Lakeside Tower · 5 toà (không tính toà xanh)
+ĐẠT   toà chính cao ≥ 45 m (chặng gạch): A 48.2 m
+ĐẠT   toà phụ B cao ≥ 15 m: 33.6 m
+ĐẠT   toà phụ C cao ≥ 15 m: 26.4 m
+ĐẠT   toà phụ F cao ≥ 15 m: 19.2 m
+ĐẠT   toà phụ G cao ≥ 15 m: 15.6 m
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 379
+ĐẠT   mọi toà, kể cả toà xanh, trong bãi (r 31): ok
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+ĐẠT   TNT cho theo §3 (> 20): 22
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: A:x+ → B 100 %
+ĐẠT   cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 80–90 % (Thường/Dạy/Nghỉ): 10/10 = 100 %
+TRƯỢT cổng 7 · TNT dùng khi thắng trong dải 70–80 %: TB 58 % (55,55,64,64,64,64,64,64,64,64,45,45,45)
+ĐẠT   §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 86,86,86,86,88,87,86,88,87,86,73,73,73 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+TRƯỢT cổng 3 · 3 quả tốt nhất một lần nổ < 50 %: 83 % (điểm game 83 %)
+TRƯỢT cổng 4 · nửa số bom một lần nổ < 85 %: 95 % (điểm game 95 %, 11 quả)
+ĐẠT   bài học khác màn 13 (Market House): "Break a whole side of piers. It falls there." ≠ "Brick piers carry it. Two side by side."
+ĐẠT   bố cục khác màn 11 (Hop Kiln): khác (0 %)
+ĐẠT   bố cục khác màn 13 (Market House): khác (0 %)
+TRƯỢT tester AI ≥ 3 người, thắng lần đầu trong dải 80–90 %, phê ≥ 4/5: 3 người · 100 % · phê 3.7
+ĐẠT   có spec + khung Figma chốt: spec · figma
+ảnh so sánh: city-blast/levels-gd/LV/lakeside-tower/check-compare.png
+TRƯỢT 4 mục: dựng lại, chưa được báo
+exit=1
