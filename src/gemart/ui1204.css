@@ -327,3 +327,8 @@ html.fx3e.gem body #bBuy #bbIcon#bbIcon>.bi{width:120px!important;height:120px!i
    14 px on SE. Now 20 / 16. The link keeps its 48 px tap box. */
 html.fx3e.gem body #settings #setReset{margin-bottom:6px!important}
 @media (max-height:700px){html.fx3e.gem body #settings #setReset{margin-bottom:8px!important}}
+/* NEW / unlock card pop-in (Lead 09/12, tester frame): the art's drop overshoot (intro.js inDrop: +6 px down, x1.08 from the centre) ran
+   the 250 px art box 24-26 px into the text line under it for ~0.3 s. Same drop, but it grows from its bottom edge and never goes below
+   its resting place: the overshoot goes up. Reduce Motion keeps the game's own rule (no animation). */
+@keyframes ux9Drop{0%{transform:translateY(-60px) scale(.5);opacity:0}60%{transform:translateY(-6px) scale(1.06);opacity:1}100%{transform:none;opacity:1}}
+html.fx3e body #inCard .inDisc{animation-name:ux9Drop;transform-origin:50% 100%}
