@@ -184,6 +184,35 @@
         [b.x0 + 0.6, b.x1 - 0.6].forEach(function(x){ H.add(host, "box", 0x2F333B, x, ym, z, 1.2, y2 - y, 0.4); }); });
       var top = T.filter(function(m){ return m.key === "g7roofL"; })[0];
       if(top) H.add(top, "box", 0x2F333B, (b.x0 + b.x1)/2, b.y1 - 0.9, (b.z0 + b.z1)/2, b.x1 - b.x0 + 0.6, 2.2, b.z1 - b.z0 + 0.6); };
+    // L13 Canal Warehouses (lane B rebuild, gate-10 independent review 09/12 19:30: 4·2·3·3·3). Hanseatic brick warehouse
+    // tower + six stepped-gable warehouses. Look only:
+    //  - tower: cream string course every 3 storeys + a cream parapet band (base / middle / top), dark brick corner piers per
+    //    storey, a round rose window (cream ring, dark glass, cross tracery) on the storey under the parapet
+    //  (the spire is left as built: its faces are one mesh, a recolour by kd broke it into floating bands)
+    //  - warehouses: one value warmer brick (orange-red) than the tower; gable copings thicker cream
+    RECIPES["Canal Warehouses"] = function(by){ var A = by.A, CR = 0xE8DCB8;
+      if(A){ var b = H.box(A), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, W = b.x1 - b.x0, D = b.z1 - b.z0;
+        var bw = A.filter(function(m){ return m.key === "bkw" || m.key === "bk"; }), wt = H.top(bw);
+        var sl = A.filter(function(m){ return m.key === "mdB"; }).map(function(m){ return m.spawn.y; }).sort(function(p, q){ return p - q; });
+        var at = function(y){ return bw.filter(function(m){ return Math.abs(m.spawn.y - y) < 1.9; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0]; };
+        sl.forEach(function(y, i){ if(i === 0 || i % 3 !== 0) return; var h = at(y + 0.5) || at(y - 0.5); if(h) H.add(h, "box", CR, cx, y, cz, W + 0.5, 0.7, D + 0.5); });
+        var hp = at(wt - 1); if(hp) H.add(hp, "box", CR, cx, wt - 0.35, cz, W + 0.6, 0.7, D + 0.6);
+        var ys = sl.concat([wt]); for(var i = 0; i + 1 < ys.length; i++){ var y0 = ys[i], y1 = ys[i + 1]; if(y1 - y0 < 0.5) continue; var h2 = at((y0 + y1)/2); if(!h2) continue;
+          [b.x0 + 0.5, b.x1 - 0.5].forEach(function(x){ H.add(h2, "box", 0x6A2519, x, (y0 + y1)/2, b.z1 + 0.12, 1.0, y1 - y0, 0.3); }); }
+        var ry = (sl[sl.length - 3] + sl[sl.length - 2])/2 - 0.2, hr = at(ry);   // the storey with the old square window
+        if(hr){ var z = b.z1 + 0.14; H.add(hr, "cyl", CR, cx, ry, z, 3.4, 0.12, 3.4, Math.PI/2, 0, 0); H.add(hr, "cyl", 0x2E3A4A, cx, ry, z + 0.05, 2.6, 0.12, 2.6, Math.PI/2, 0, 0);
+          H.add(hr, "box", CR, cx, ry, z + 0.1, 2.6, 0.2, 0.1); H.add(hr, "box", CR, cx, ry, z + 0.1, 0.2, 2.6, 0.1); H.add(hr, "cyl", CR, cx, ry, z + 0.12, 0.8, 0.12, 0.8, Math.PI/2, 0, 0); }
+        // round 2 (re-score 4·3·3·3·4): a base. Dark granite plinth all round the ground storey with a cream cap, a tall
+        // cream-framed entrance arch on the canal face; the four corner turret caps 1.7x (grown upward from their base)
+        var g0 = sl[0], hb = at(g0/2); if(hb){ H.add(hb, "box", 0x5A4A40, cx, 0.6, cz, W + 0.3, 1.2, D + 0.3); H.add(hb, "box", CR, cx, 1.25, cz, W + 0.4, 0.2, D + 0.4);
+          var zb = b.z1 + 0.16; H.add(hb, "box", CR, cx, 1.9, zb, 3.0, 3.8, 0.12); H.add(hb, "cyl", CR, cx, 3.8, zb, 3.0, 0.12, 3.0, Math.PI/2, 0, 0);
+          H.add(hb, "box", 0x3A2A22, cx, 1.7, zb + 0.05, 2.0, 3.4, 0.12); H.add(hb, "cyl", 0x3A2A22, cx, 3.4, zb + 0.05, 2.0, 0.12, 2.0, Math.PI/2, 0, 0); }
+        A.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "cone" && (q.c === 0x6e9c9a || q.c === 0x4f7f7c) && q.s.y < 5 && Math.abs(m.spawn.x + q.o.x - cx) > W/2 - 1.8 && Math.abs(m.spawn.z + q.o.z - cz) > D/2 - 1.8){ var h0 = q.s.y; q.s.x *= 1.7; q.s.y *= 1.7; q.s.z *= 1.7; q.o.y += (q.s.y - h0)/2; } }); });
+      }
+      ["B", "C", "D", "E", "F", "G"].forEach(function(id){ var L = by[id]; if(!L) return; var wt = H.top(L.filter(function(m){ return m.key === "bkw" || m.key === "bk"; }));
+        L.forEach(function(m){ if(m.tint === 0xb8452e) m.tint = 0xC0583C; else if(m.tint === 0x7e2e1f) m.tint = 0x9A3A28; else if(m.tint === 0x9c3a26) m.tint = 0xB04A32;
+          (m.kd || []).forEach(function(q){ if(q.g === "box" && q.c === 0xb8452e) q.c = 0xC0583C; else if(q.g === "box" && q.c === 0x9c3a26) q.c = 0xB04A32;
+            else if(q.g === "box" && q.c === 0xf3e6cc && m.spawn.y + q.o.y > wt - 0.3){ q.c = CR; q.s.y *= 1.6; } }); }); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
