@@ -213,6 +213,10 @@
         L.forEach(function(m){ if(m.tint === 0xb8452e) m.tint = 0xC0583C; else if(m.tint === 0x7e2e1f) m.tint = 0x9A3A28; else if(m.tint === 0x9c3a26) m.tint = 0xB04A32;
           (m.kd || []).forEach(function(q){ if(q.g === "box" && q.c === 0xb8452e) q.c = 0xC0583C; else if(q.g === "box" && q.c === 0x9c3a26) q.c = 0xB04A32;
             else if(q.g === "box" && q.c === 0xf3e6cc && m.spawn.y + q.o.y > wt - 0.3){ q.c = CR; q.s.y *= 1.6; } }); }); }); };
+    // L3 Market Hall (lane A rebuild, tower 30.2 m): two market stalls (counters, striped awnings, goods) stood between the tower's
+    // ground posts, right on the lesson's members. They go (the stalls under the side houses stay); the posts read clean.
+    RECIPES["Market Hall"] = function(by){ var A = by.A; if(!A) return;
+      H.drop(A, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
