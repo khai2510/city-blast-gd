@@ -217,6 +217,21 @@
     // ground posts, right on the lesson's members. They go (the stalls under the side houses stay); the posts read clean.
     RECIPES["Market Hall"] = function(by){ var A = by.A; if(!A) return;
       H.drop(A, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); }); };
+    // L14 Crescent Row (lane B rebuild ed59bea) vs ART-BRIEF: two signature details missing on T. The slate dome over the clock
+    // storey is a "bush" mesh that does not render (cream disc, then the lantern floating 4 m above); it becomes four stepped slate
+    // drums (a low round dome) stopping just under the lantern. The 4-column portico has no pediment; a cream entablature + triangular pediment go on it.
+    RECIPES["Crescent Row"] = function(by){ var T = by.T || by.A; if(!T) return; var b = H.box(T), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+      var top = T.reduce(function(a, m){ return !a || m.spawn.y > a.spawn.y ? m : a; }, null), dy = 0;
+      T.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "bush" && q.c === 0x5b6470){ dy = m.spawn.y + q.o.y; } }); });
+      H.drop(T, function(q){ return q.g === "bush" && q.c === 0x5b6470; });
+      if(top && dy){ [[6.8, 1.0, 0], [6.0, 0.9, 0.9], [4.8, 0.8, 1.7], [3.0, 0.7, 2.4]].forEach(function(r){ H.add(top, "cyl", 0x5B6470, cx, dy + r[2] + r[1]/2 - 0.3, cz, r[0], r[1], r[0]); });
+        H.add(top, "cyl", 0xE9E1CF, cx, dy - 0.25, cz, 7.0, 0.25, 7.0); }
+      var cols = []; T.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "cyl" && q.c === 0xf6f2ea && q.s.y > 8) cols.push({ m:m, x:m.spawn.x + q.o.x, y:m.spawn.y + q.o.y + q.s.y/2, z:m.spawn.z + q.o.z }); }); });
+      if(cols.length >= 2){ var yt = Math.max.apply(null, cols.map(function(c){ return c.y; })), z = cols[0].z, xs = cols.map(function(c){ return c.x; }), w = Math.max.apply(null, xs) - Math.min.apply(null, xs) + 2.4;
+        var host = T.filter(function(m){ return Math.abs(m.spawn.y - yt) < 2.2; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0] || cols[0].m;
+        H.add(host, "box", 0xE9E1CF, cx, yt + 0.35, z, w, 0.7, 1.4); H.add(host, "box", 0xCFC6B3, cx, yt + 0.75, z + 0.05, w + 0.3, 0.12, 1.5);
+        H.add(host, "prism", 0xE9E1CF, cx, yt + 0.8 + 1.1, z, 1.3, 2.2, w + 0.2, 0, Math.PI/2, 0);
+        H.add(host, "prism", 0xCFC6B3, cx, yt + 0.8 + 1.0, z + 0.62, 0.06, 1.4, w - 2.0, 0, Math.PI/2, 0); } };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
