@@ -1,0 +1,157 @@
+{
+ "tnt": 22,
+ "L": {
+  "hard7": null,
+  "base": {
+   "A": "stiff",
+   "*": "stiff"
+  },
+  "pad": {
+   "dx": 8,
+   "dz": 0,
+   "r": 31
+  },
+  "name": "Lakeside Tower",
+  "tier": "N",
+  "hard": false,
+  "keeps": [],
+  "tanks": [],
+  "yaw": 0,
+  "tip": "",
+  "ftip": "Break a whole side of piers. It falls there.",
+  "sol": [
+   [
+    "tnt",
+    "A:z+",
+    0,
+    0
+   ],
+   [
+    "tnt",
+    "A:z+",
+    0,
+    1
+   ],
+   [
+    "tnt",
+    "A:z+",
+    0,
+    3
+   ],
+   [
+    "tnt",
+    "A:z+",
+    0,
+    4
+   ],
+   [
+    "tnt",
+    "B:z+",
+    0,
+    1
+   ],
+   [
+    "tnt",
+    "C:z+",
+    0,
+    0
+   ],
+   [
+    "tnt",
+    "C:z+",
+    0,
+    1
+   ],
+   [
+    "tnt",
+    "F:z+",
+    0,
+    0
+   ],
+   [
+    "tnt",
+    "F:z+",
+    0,
+    1
+   ],
+   [
+    "tnt",
+    "G:z+",
+    0,
+    0
+   ],
+   [
+    "tnt",
+    "G:z+",
+    0,
+    1
+   ]
+  ]
+ },
+ "set": [
+  {
+   "id": "A",
+   "kind": "wsSkyscraper",
+   "x": -16,
+   "z": 0,
+   "hx": 5.0,
+   "hz": 4.5,
+   "ns": 13,
+   "gpw": 1.3,
+   "gnx": 5,
+   "gnz": 5
+  },
+  {
+   "id": "B",
+   "kind": "wsBlock",
+   "mat": "brick",
+   "x": -2,
+   "z": 0,
+   "hx": 3.8,
+   "hz": 3.8,
+   "ns": 9,
+   "seed": 3,
+   "tint": 9194038,
+   "flat": true
+  },
+  {
+   "id": "C",
+   "kind": "wsBlock",
+   "mat": "brick",
+   "x": 9.5,
+   "z": 0,
+   "hx": 3.8,
+   "hz": 3.8,
+   "ns": 7,
+   "seed": 5,
+   "tint": 11883578
+  },
+  {
+   "id": "F",
+   "kind": "wsBlock",
+   "mat": "brick",
+   "x": 21,
+   "z": 0,
+   "hx": 5.0,
+   "hz": 3.8,
+   "ns": 5,
+   "seed": 11,
+   "tint": 12609343,
+   "gpw": 3.2
+  },
+  {
+   "id": "G",
+   "kind": "wsBlock",
+   "mat": "brick",
+   "x": 32.5,
+   "z": 0,
+   "hx": 5.0,
+   "hz": 3.8,
+   "ns": 4,
+   "seed": 13,
+   "tint": 10377788,
+   "flat": true,
+   "gpw": 3.2
+  }
+ ]
+}
