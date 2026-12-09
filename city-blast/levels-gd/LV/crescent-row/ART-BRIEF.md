@@ -2,7 +2,7 @@
 
 Người viết: Level Art Design, 09/12/2026. Nguồn: tờ chặng `CH12-20/CH12-20-sheet.jpg`, màn 14 "Dãy nhà vành trăng · vòng cung", chọn **B** (`CH12-20/opt-14.jpg`).
 - Tên màn, thư mục `crescent-row`: tạm.
-- Bài học, TNT, bậc: theo phiếu `1-GD-SPEC` Khai duyệt.
+- Bài học, TNT, bậc: theo phiếu `1-GD-SPEC` Khai duyệt. Brief không gắn số độ khó: Level đo lại cả 58 màn trước (P0).
 - Level giữ quyền đổi kết cấu nếu làm trượt cổng.
 - Hình phác: `art/layout-14.png` (nguồn `.svg`).
 
