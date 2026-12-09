@@ -41,3 +41,27 @@ Level Art Design, 09/12/2026.
 3. **Hai màn kề không trùng "tháp đồng hồ"**: 26 (tháp đồng hồ bê tông) và 27. Đề xuất đổi 27 sang khu nhà ở bê tông thay cho tháp đồng hồ gạch hiện tại.
 4. Mọi kiểu ở đây là kiểu chung của thời kỳ (hiện đại 1950s, tân cổ điển 1920s, Deco 1930s…), không chép một toà cụ thể. Khi vẽ phương án (B2c) sẽ soát lại từng hình.
 5. Chưa có hình. Bước sau Khai duyệt: 3 phương án vẽ cho mỗi màn rồi chọn 1 (RULES §10), như tờ CH12-20.
+
+## Level: nhịp & bài học (Level, 09/12, NHÁP)
+
+Bậc và thứ tự theo game sống (ORDER-1207). D = 100 − % thắng lần đầu; mục tiêu theo skill blast-level-standard §4.1b (màn Thường đi lên trong dải 10–20, đỉnh Khó là thua sát). TNT từ màn 12 phải > 20 (RULES §3); việc này đi cùng lần dựng lại cho cao ≥ 60 m.
+
+| # | Bậc · nhịp | D mục tiêu | Bài học (một dòng) | Mã |
+|---|---|---|---|---|
+| 21 | Dạy (thẻ bê tông) | ≈ 10 | Hai tháp đèn đổ theo chân bị phá: ngắm cả hai vào trong khán đài | L1 |
+| 22 | Thường | ≈ 12 | Phá bệ motel trước để mở chân tháp khách sạn, rồi hạ tháp | L3 |
+| 23 | Thường | ≈ 14 | Kính không chịu lực: phá khung bê tông, không phí bom vào kính | L1 + kính |
+| 24 | Thường | ≈ 15 | Thả tháp kho sách đè phòng đọc: một cú quét | L2 |
+| 25 | Dạy (thẻ thùng đỏ) | ≈ 12 | Thùng đỏ tự nổ: đặt một quả cạnh thùng để có thêm cú nổ miễn phí | thùng |
+| 26 | Thường | ≈ 18 | Thứ tự nổ: tháp đồng hồ đổ trước ra ngoài, rồi mới hạ vòm | L5 |
+| 27 | Thường (đỉnh đoạn) | ≈ 20 | Cho dãy nhà phiến đổ dây chuyền tới chỗ thùng nổ | L2 + thùng |
+| 28 | Khó | 50–70 | Chỉ phá mặt ngoài, tránh để thùng nổ kéo đổ sai hướng (giữ toà) | — |
+| 29 | Nghỉ | ≈ 10 | Phá đã tay: lưới 9–12 toà, không bài mới | — |
+| 30 | Siêu khó (Boss) | 65–75 | Phá mặt trong: hai nửa cầu đổ vào nhau (giữ toà) | — |
+
+Nhịp: 21–27 khó dần trong dải Thường, hai màn dạy (21, 25) nằm ở đáy. 28 Khó → 29 Nghỉ → 30 Boss. Không có hai màn Khó liền nhau. Hai màn kề không dạy cùng bài: 24 (quét) và 27 (dây chuyền) cách nhau hai màn.
+
+**Ý kiến của Level về 3 điểm Level Art nêu:**
+1. Luật ≥ 60 m buộc dựng lại 21–27: **đồng ý**, đi từng màn sau chặng 12–20. Lần dựng lại cũng là lúc đưa TNT lên > 20, nên làm cả hai trong một lần.
+2. 22 và 25 đổi sang tháp khách sạn / văn phòng: **đồng ý**. Biển hiệu 60 m là phi lý, tháp nước thì RULES §4 cấm; tháp trên bệ còn tạo được bài "phá trước, mở sau" cho 22.
+3. 27 thành khu nhà ở bê tông: **đồng ý**. Hai phiến song song hợp với bài dây chuyền tới thùng nổ, và tránh trùng tháp đồng hồ với 26.
