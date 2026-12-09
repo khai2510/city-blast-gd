@@ -43,3 +43,18 @@ Bot casual 5 lượt ở 13 TNT: thắng 5/5, dùng 62–69 %.
 Cả 3 "dễ", dùng 10–12/12 bom. Không ai nói ra bài "thả tháp đè dãy nhà"; họ đặt bom vào chân từng toà.
 
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 4/5
+
+## Lane A · LVPROC3 round 3 (09/12): 6 bath houses (F added), 16 TNT, build ws-lv-a (no DEV_PICKER)
+
+| Player | First try | % | TNT | Blasts | Feel | Phê |
+|---|---|---|---|---|---|---|
+| v1 | **win** | 99.6 | 16/16 | 3 | ok | 4 |
+| v2 | **win** | 96 | 16/16 | 2 | easy | 4 |
+| v3 | **win** | 92 | 16/16 | 2 | ok | 4 |
+
+First try 3/3. All three use every TNT: after the first blast (46–47 %) they put all the rest into the second, and the last TNT fires the blast by itself.
+So tester "TNT used" = 100 % whatever the stock (round 1 at 12 TNT: 10–12/12). Bots: 74 %.
+Best moment (all 3): the first blast drops the pavilion with the two right-hand houses.
+Confusions: tiny TNT markers; % bar not shown while planning; the last TNT auto-blasts (Feel/UI, reported).
+
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4/5
