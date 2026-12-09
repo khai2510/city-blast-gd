@@ -36,3 +36,22 @@ Bot thường 10/10 lần đầu, TNT dùng 76 %, TNT 11 (§3 cần > 20), toà 
 | W | wsSawShed hx 12,5 hz 8 ns 4 nx 7 | −18,6 | 1 | 18,8 m | gạch |
 | E | wsSawShed (như W) | 18,6 | 1 | 18,8 m | gạch |
 Bãi r 33. Đế: T stiff-tip (2 chân kề), còn lại weak.
+
+## 5. Bảng cổng (RULES §9) — r3, PARKED 09/12 (lv.js check, bot 10 casual + 3 expert, gate.js 30/30)
+| # | Cổng | Ngưỡng | Kết quả | Đạt |
+|---|---|---|---|---|
+| 0 | phiếu + hình chốt | có | phiếu + phương án C của Level Art (opt-25.png); lv.js không thấy `tram-depot-fig.png` | trượt (tên file) |
+| A | lv.js check | exit 0 | exit 1 (5 mục) | trượt |
+| A | toà chính ≥ 60 m · toà phụ ≥ 15 m | | T 63,6 m · W/E 18,8 m | đạt |
+| 1 | đứng yên | 0 % | 0 % | đạt |
+| 2 | 1 TNT | — | 1 TNT cạnh hàng thùng → tháp đổ (đúng bài học) | đạt |
+| 3 | 3 quả tốt nhất (theo khối lượng) | < 50 % | 100 % (game 96 %): chân sau tháp + chân kho → tháp đổ ngang đè kho | **trượt** |
+| 4 | nửa số bom (10) | < 85 % | 100 % (game 94 %) | **trượt** |
+| 6 | bot thường lần đầu | 80–90 % (+10 cho Dạy) | 10/10 | đạt (lv.js) |
+| 7 | TNT dùng khi thắng | 70–80 % | TB 60 % (48–67) | **trượt** |
+| 9 | khối | ≤ 450 | 407 | đạt |
+| 11 | sập lớn · dây chuyền | ≥ 50 % · có | 93–97 % · T → W 100 % | đạt |
+| 8, 10 | tester AI · điểm kiến trúc | | chưa chạy / chưa chấm | — |
+
+Vòng: r1 thùng giữa 2 chân (2 TNT = 96 %, tháp đổ ngang đè 2 kho) → r2 hàng 4 thùng trước cổng, tháp đổ về trước; kho 25 m × 7 chân → r3 kho 8 chân.
+Vì sao dừng: tháp 63 m đứng giữa 2 kho thì đổ ngang hướng nào cũng đè kho (cổng 3/4). Làm chân tháp cứng hơn (pierTnt 2–4) thì thùng không còn đánh đổ được tháp (mất bài học). Bot thường thắng trong 1 đợt (~0,6 × 21 = 13 quả) nên TNT dùng ≈ 60 %: muốn 70–80 % thì màn phải cần > 15 quả thật (thêm toà/chân). Đề xuất cho Level Art: kho đặt TRƯỚC/SAU tháp theo trục lối tàu, hoặc tháp lệch một đầu (phương án A) để đổ ngang không đè gì.
