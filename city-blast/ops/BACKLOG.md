@@ -8,6 +8,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] P0-2 Gate A fails on 45 levels: lv.js check all 58, report the top failing rows; propose one batch fix if 1–2 rows cause most.
 - [ ] P1 Too-hard walls in play order: 7, 33, 18 (Khai A/B/C), 28, 30, 49, 50, 52, 55 (Khai), 54 (Khai). Easier to FIND, never spare TNT on H+. ≤ 2 rounds each.
 - [ ] P2 L1–10: tune only after tomorrow's real-tester numbers on next.
+- [ ] Tester 10/12: open next with ?debug=1; after each win read window.__blast.fx1216.winLog (win → Home ms, taps, auto/tap; PROBE-1235). Feel tunes the card → Home hand-off only from these numbers.
 - [ ] P3 Missing spikes: 39 Boss, 44 SH, 48 SH (round 2), 56 H are too easy.
 - [ ] P4 Normal mass 13–47 too easy: after P0 and Khai's answer on TNT > 20 (Cần Khai); batches of 5, ≤ 2 rounds.
 - Parked: L12 (Khai a/b/c), L6 (Khai 11/12 TNT), GD-33 Brick card on L4 (small, fill-in).
