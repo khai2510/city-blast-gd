@@ -25,3 +25,15 @@ Market stalls (`wsMarketRow`) 3 → 2 storeys (16.8 → 13.4 m, wood side minimu
 ## 4. Update 09/12: tier T exemption (Lead: "T: gates 3/4/7 do not apply")
 Round 1 (stalls 2 storeys) dropped before measuring: with gates 3/4/7 exempt for T, L3 only fails gate 6 by bot (10/10).
 L3 stays as on next (no data change). Gate 6 is checked with the AI tester (person-like first try) on the unchanged level.
+
+## 5. AI tester round 0 (unchanged level, 11 TNT, clean build, 6 runs)
+| Run | First try | % | TNT | Feel | Phê | Note |
+|---|---|---|---|---|---|---|
+| 1 | win | 93 | 10/11 | ok | 4 | tower tap too high, wasted |
+| 2 | win | 99 | 11/11 | ok | 4 | 2 TNT on clock base did little |
+| 3 | lose | 54 | 11/11 | hard | 2 | mid-height taps only took roofs off |
+| 4 | win | 93 | 10/11 | ok | 4 | tiny TNT markers |
+| 5 | lose | 48 | 11/11 | hard | 2 | mid-body TNT only popped roofs |
+| 6 | win | 96 | 8/11 | easy | 5 | front view hides tower legs |
+First try 4/6 = 67 % (band 80–90 %), both losses far (48–54 %), both from TNT on 3-storey stall bodies.
+→ Round 1 (Lead-approved): stalls 3 → 2 storeys (taps land nearer the legs), 11 → 12 TNT. Testing.
