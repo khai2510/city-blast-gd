@@ -334,7 +334,7 @@
     //   the share over the target during planning nothing looked again until the next wave ended. Now, while planning (not a test / bot
     //   run, no booster in flight, nothing placed yet), the same verdict() is checked every 0.5 s; once it passes the level finishes
     //   at once (the normal win). The rule itself (>= target, v5Pass) is unchanged. FX.planWin counts these. ?fx1243=0 = before.
-    FX.planWin = 0;
+    FX.planWin = 0; if(Q16.get("debug") === "1") FX._target = function(t){ if(L){ L.target = t; L.maxH = 999; } return L && { target:L.target, maxH:L.maxH, core:!!L.core }; };   // test hook: a real win at a lower target
     if(Q16.get("fx1243") !== "0"){ var t43 = 0; (function tk43(){ try{
         if(screen === "game" && phase === "plan" && !manual && wave >= 2 && placedCount() === 0 && !(typeof bstHold === "function" && bstHold()) && performance.now() - t43 > 500){
           t43 = performance.now(); updateLiveHUD(); var v43 = (Q16.get("debug") === "1" && FX.v43) ? FX.v43() : verdict();   /* FX.v43: test hook, ?debug=1 only */ if(v43 && v43.ok && phase === "plan"){ FX.planWin++; finish(); } } }catch(e){} requestAnimationFrame(tk43); })(); }
