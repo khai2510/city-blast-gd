@@ -56,4 +56,4 @@ Chốt vòng 4. Bài học đọc được: đổ tháp về trước = đè tr�
 | 5 | sai bài học | thua | đổ tháp về trước (4 quả mặt z+): 39 %, trường hư 22 % → THUA | ĐẠT |
 | 6 | bot thường | 80–90 % | 8/10 (2 thua vì đè trường) | ĐẠT |
 | 7 | TNT dùng khi thắng | 70–80 % | TB 74 % (68–82) | ĐẠT |
-| 8 | tester AI | | xem `tester.md` | (điền) |
+| 8 | tester AI ≥ 3 | 75–100 %, phê ≥ 4 | 2/3 thắng (86, 89 %), 1 thua 53 % (dồn bom tháp), phê 3,3 | TRƯỢT (phê; 2/3 dưới dải) |
