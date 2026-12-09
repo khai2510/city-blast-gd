@@ -132,7 +132,8 @@ const rects = (p) => p.evaluate((L) => { if(!document.getElementById('fxNoAnim')
     const p = await open('', seed({ level: 33, coins: 300 }));
     await tap(p, '#play', 2200); await magenta(p, 'picker');
     item('A5a', 'picker close = I09 glyph', has((await cs(p, '#bpClose')).bg, 'ic-close'));
-    slot('A5b', 'picker panel', (await cs(p, '#bPick .bcard')).bi, 'panel');
+    { const v = (await cs(p, '#bPick .bcard')).bi;   // Art WS r4 08/12: a Hard level's picker wears the purple frame (gemart/fix_r4.py: P1 panel recoloured)
+      item('A5b', 'picker panel = panel-hard (U11 recoloured, Hard level)', typeof v === 'string' && v.includes(PIECE('panel', 'hard')), String(v).slice(0, 120)); }
     const ic = await p.evaluate(() => [...document.querySelectorAll('.bpt')].map(e => { const i = e.querySelector('img,.bi'); return i ? getComputedStyle(i).content : ''; }));
     item('A5c', 'picker booster icons = I03 / I04 / I05 (' + ic.length + ' tiles)', ic.length >= 3 && ['ic-ball', 'ic-net', 'ic-sky'].every(n => ic.some(v => has(v, n))));
     const tex = await p.evaluate(() => window.__blast.fx1203e.tex());
