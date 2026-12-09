@@ -292,3 +292,7 @@ html.fx3e body button.big,html.fx3e body #play,html.fx3e body #blast{transition-
 html.rm body #bpLv,html.rm body #pauseM .bhead,html.rm body #bBuy .bhead,html.rm body #result .card .chead,html.rm body #bPick .bpt.pre,html.rm body #bPick .bpt.pre .bn,html.rm body #pauseM,html.rm body #bpPlay,html.rm body #pmResume{animation:none!important}
 html.rm body button.big:active,html.rm body #play:active,html.rm body #blast:active{scale:none}
 @media (prefers-reduced-motion:reduce){#bpLv,#pauseM .bhead,#bBuy .bhead,#result .card .chead,#bPick .bpt.pre,#bPick .bpt.pre .bn,#pauseM,#bpPlay,#pmResume{animation:none!important}button.big:active,#play:active,#blast:active{scale:none}}
+/* UX-206 (tester 09/12): each world's first node rested 2-5 px above the Map PLAY button (UI-STANDARDS §2: >= 12 px). Node 1 sits only
+   8 px under node 2, so the first two nodes (and the pin of the current one) lift together by 32 map px (~14 screen px; the map
+   layer is scaled x0.43-0.46). They stay on their road. translate is its own property: the pressed state's transform still works. */
+html body #cityMap .cmIn>button.cmN:nth-of-type(-n+2),html body #cityMap .cmIn>button.cmN:nth-of-type(-n+2).cur+.cmPin{translate:0 -32px}
