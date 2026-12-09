@@ -37,3 +37,23 @@ Từ vòng sau: tester chơi trên bản dựng không DEV_PICKER (không có c�
 
 Thắng lần đầu **1/3**, nhưng cả hai lần thua là do camera/kết thúc màn, không do cách đặt bom; lượt 2 cả hai thắng 97 %.
 **Giữ 15 TNT.** Chuyển scope Game Feel: (1) camera sát đống đổ nát sau mỗi đợt, không thấy toà còn đứng (cả 3 người); (2) màn kết thúc thua khi còn bom ngay sau cú vuốt ở đầu đợt 2 — gặp 2 lần, Level chưa tái hiện được (đứng yên 60 s, vuốt ±160, BLAST rỗng đều không kết thúc).
+
+## Lane A · LVPROC3 (09/12): chevron of 9, yaw 0, 19 TNT · build ws-lv-a (no DEV_PICKER) · play.js · 5 new players
+
+| Player | First try | % | TNT | Blasts | Later | Feel | Phê |
+|---|---|---|---|---|---|---|---|
+| t1 | lose | 80 | 19/19 | 3 | win 100 %, 19/19 | hard | 4 |
+| t2 | **win** | 92 | 16/19 | 3 | — | ok | 4 |
+| t3 | **win** | 93 | 19/19 | 4 | — | ok | 4 |
+| t4 | **win** | 99 | 17/19 | 2 | — | ok | 4 |
+| t5 | **win** | 99 | 17/19 | 2 | — | ok | 4 |
+
+First try 4/5 = 80 % (band 80–90 %). Loss is a near miss (80 %). TNT used on first-try wins 84–100 % (bots: 75 %).
+Best moment (all 5): the second blast, when a whole arm of elevators goes over together (24→51 %, 29→64 %, 32→99 %, 28→99 %).
+Confusions:
+- 4 of 5 lost 2 TNT to the "DOUBLE-TAP THE TNT!" hint: double-tapping a placed TNT placed 2 more. UI/tutorial, not this level → reported to the Lead.
+- Small TNT markers on the legs.
+- How % counts the tall towers (t2).
+- First blasts of single TNTs on legs do little until two legs on one side go (the lesson, learnt by the second blast).
+
+TỔNG: người 5 · thắng lần đầu 4/5 · phê 4/5

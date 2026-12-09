@@ -1,0 +1,350 @@
+{
+ "1": {
+  "name": "Twin Mills",
+  "n": 84,
+  "spawn": "dd1684bfa67a",
+  "rest": "5fb5af6840d6"
+ },
+ "2": {
+  "name": "Pit Head",
+  "n": 203,
+  "spawn": "e3ca99255135",
+  "rest": "d06292313979"
+ },
+ "3": {
+  "name": "Market Hall",
+  "n": 313,
+  "spawn": "ff1305c13617",
+  "rest": "fab24bf334c3"
+ },
+ "4": {
+  "name": "Lighthouse",
+  "n": 170,
+  "spawn": "46db4089e0df",
+  "rest": "fab45e65b0a8"
+ },
+ "5": {
+  "name": "Red Barn",
+  "n": 164,
+  "spawn": "1e19a92b6dc8",
+  "rest": "5404494178a6"
+ },
+ "6": {
+  "name": "Seaside Pier",
+  "n": 299,
+  "spawn": "3ed7d58ce106",
+  "rest": "73ddccf3022d"
+ },
+ "7": {
+  "name": "Grain Elevators",
+  "n": 369,
+  "spawn": "f47909bd4679",
+  "rest": "5c0e70590687"
+ },
+ "8": {
+  "name": "Coaling Tower",
+  "n": 148,
+  "spawn": "08a5c86e3ca2",
+  "rest": "eb44ba7c845b"
+ },
+ "9": {
+  "name": "Water Tower",
+  "n": 156,
+  "spawn": "4c068a43ed82",
+  "rest": "bf58f9d357ab"
+ },
+ "10": {
+  "name": "Fire Lookout",
+  "n": 224,
+  "spawn": "12e83c7e9bad",
+  "rest": "5057b4f0bb22"
+ },
+ "11": {
+  "name": "Hop Kiln",
+  "n": 166,
+  "spawn": "5ee6fc933ce1",
+  "rest": "0508e564372a"
+ },
+ "12": {
+  "name": "Lakeside Tower",
+  "n": 361,
+  "spawn": "3330254cae4a",
+  "rest": "6a87e047fa31"
+ },
+ "13": {
+  "name": "Market House",
+  "n": 173,
+  "spawn": "8607921399b1",
+  "rest": "b991cf223e0a"
+ },
+ "14": {
+  "name": "Old Tock Row",
+  "n": 188,
+  "spawn": "e49548ec651f",
+  "rest": "6c92a9565bc9"
+ },
+ "15": {
+  "name": "Fire Station",
+  "n": 126,
+  "spawn": "856440119687",
+  "rest": "acf15f1fc34a"
+ },
+ "16": {
+  "name": "Doorstop Corner",
+  "n": 193,
+  "spawn": "aaccad538cf5",
+  "rest": "d871ab5c9370"
+ },
+ "17": {
+  "name": "Bathhouse",
+  "n": 90,
+  "spawn": "ad7d112205cd",
+  "rest": "23b42a7a1148"
+ },
+ "18": {
+  "name": "Watch Keep",
+  "n": 310,
+  "spawn": "0c7d1364d0e5",
+  "rest": "c8922f8aea47"
+ },
+ "19": {
+  "name": "Valley Station",
+  "n": 159,
+  "spawn": "33c9f1f32fa6",
+  "rest": "0a9df6c16e59"
+ },
+ "20": {
+  "name": "Needle Court",
+  "n": 187,
+  "spawn": "e5c227cecd71",
+  "rest": "df7a79a43031"
+ },
+ "21": {
+  "name": "Floodlit Stand",
+  "n": 81,
+  "spawn": "88fc5f0d80f9",
+  "rest": "ff0ec4fbfc9a"
+ },
+ "22": {
+  "name": "Roadside Motel",
+  "n": 115,
+  "spawn": "64b361b016c7",
+  "rest": "6749541f257f"
+ },
+ "23": {
+  "name": "Glass Point",
+  "n": 171,
+  "spawn": "d632e959984e",
+  "rest": "eb2eb397dc8b"
+ },
+ "24": {
+  "name": "Library",
+  "n": 158,
+  "spawn": "ee8f76535d43",
+  "rest": "4b13f9c707ed"
+ },
+ "25": {
+  "name": "Tram Depot",
+  "n": 132,
+  "spawn": "e51c3b837cf0",
+  "rest": "698a8279e90c"
+ },
+ "26": {
+  "name": "Rail Terminus",
+  "n": 89,
+  "spawn": "ff4beeb83fac",
+  "rest": "862ad589420f"
+ },
+ "27": {
+  "name": "Tock Yard",
+  "n": 185,
+  "spawn": "e46c3a86ce83",
+  "rest": "12bf8e209fb1"
+ },
+ "28": {
+  "name": "Dome Works",
+  "n": 202,
+  "spawn": "9858d2283add",
+  "rest": "42710fa4ad1b"
+ },
+ "29": {
+  "name": "Car Park",
+  "n": 134,
+  "spawn": "bf7fe01bf3be",
+  "rest": "9d4e1c1dccfd"
+ },
+ "30": {
+  "name": "Lift Bridge",
+  "n": 292,
+  "spawn": "b0677a541ee2",
+  "rest": "597bbd0f31d1"
+ },
+ "31": {
+  "name": "Star Dome",
+  "n": 121,
+  "spawn": "b1db0a010775",
+  "rest": "199f4aacf908"
+ },
+ "32": {
+  "name": "The Bullet",
+  "n": 158,
+  "spawn": "b8e6adfe5754",
+  "rest": "6f3d71521db3"
+ },
+ "33": {
+  "name": "Shell Hall",
+  "n": 141,
+  "spawn": "058a0a43212b",
+  "rest": "d853cb67671d"
+ },
+ "34": {
+  "name": "Rivet Depot",
+  "n": 134,
+  "spawn": "8997b5ff4110",
+  "rest": "d839810f624a"
+ },
+ "35": {
+  "name": "Grand Stage",
+  "n": 360,
+  "spawn": "4bd973431d05",
+  "rest": "c99ad9bc3b3c"
+ },
+ "36": {
+  "name": "Harbour Crane",
+  "n": 120,
+  "spawn": "03f08e3aa9d0",
+  "rest": "b996b0133bfb"
+ },
+ "37": {
+  "name": "Radio Mast",
+  "n": 114,
+  "spawn": "28fb848a06f6",
+  "rest": "d91a9002bf58"
+ },
+ "38": {
+  "name": "Parachute Tower",
+  "n": 90,
+  "spawn": "f049557dc393",
+  "rest": "acb1e99bcb79"
+ },
+ "39": {
+  "name": "Sky Steps",
+  "n": 203,
+  "spawn": "e1eb759b2ee3",
+  "rest": "7a09bf4d1c5f"
+ },
+ "40": {
+  "name": "Ice Rink",
+  "n": 126,
+  "spawn": "62a9f65f0ee7",
+  "rest": "0b7ddfc01d2c"
+ },
+ "41": {
+  "name": "The Pencil",
+  "n": 210,
+  "spawn": "3115e43c1d86",
+  "rest": "b7b626cd7f4e"
+ },
+ "42": {
+  "name": "Tube Bundle",
+  "n": 318,
+  "spawn": "4fa9fb1c965d",
+  "rest": "ccba6d3c12c3"
+ },
+ "43": {
+  "name": "The Splinter",
+  "n": 217,
+  "spawn": "ffe1dd15b1e2",
+  "rest": "d951f48ab85e"
+ },
+ "44": {
+  "name": "Glass Spine",
+  "n": 498,
+  "spawn": "2a9dc6eab342",
+  "rest": "32d8c6cd500b"
+ },
+ "45": {
+  "name": "Stack Tower",
+  "n": 193,
+  "spawn": "7313cc1ed5bf",
+  "rest": "ac463b72748b"
+ },
+ "46": {
+  "name": "Palm House",
+  "n": 76,
+  "spawn": "ecd66602b0c9",
+  "rest": "d9174ebe40fb"
+ },
+ "47": {
+  "name": "Telephone Exchange",
+  "n": 144,
+  "spawn": "d3e7e8e3448e",
+  "rest": "c91eabc46166"
+ },
+ "48": {
+  "name": "Five Eaves",
+  "n": 164,
+  "spawn": "cea177b875d8",
+  "rest": "743f7d42a5a1"
+ },
+ "49": {
+  "name": "Long Legs",
+  "n": 281,
+  "spawn": "1369db6c6c9f",
+  "rest": "11808b549353"
+ },
+ "50": {
+  "name": "Big Bow",
+  "n": 285,
+  "spawn": "9fba3499ba25",
+  "rest": "8b8032d2d4ca"
+ },
+ "51": {
+  "name": "Water Tower Hill",
+  "n": 147,
+  "spawn": "de2585844d1c",
+  "rest": "c923824e110c"
+ },
+ "52": {
+  "name": "Twin Hoppers",
+  "n": 118,
+  "spawn": "703b9a35c3ca",
+  "rest": "d0e39ccfa03e"
+ },
+ "53": {
+  "name": "High Cistern",
+  "n": 84,
+  "spawn": "70fed640fb1e",
+  "rest": "ec7bd61f9cdf"
+ },
+ "54": {
+  "name": "Canal Row",
+  "n": 738,
+  "spawn": "b21fcb93910e",
+  "rest": "d3ba50177720"
+ },
+ "55": {
+  "name": "Sky Saucer",
+  "n": 427,
+  "spawn": "317f544e0ebe",
+  "rest": "2c628f42ceb8"
+ },
+ "56": {
+  "name": "Deco Needle",
+  "n": 275,
+  "spawn": "f6750fe4be4a",
+  "rest": "305b692aab39"
+ },
+ "57": {
+  "name": "Grain Elevator",
+  "n": 149,
+  "spawn": "b7bdadc5e31f",
+  "rest": "0308d251e681"
+ },
+ "58": {
+  "name": "Sister Spires",
+  "n": 305,
+  "spawn": "4745165e1cd7",
+  "rest": "2b093e5ac215"
+ }
+}

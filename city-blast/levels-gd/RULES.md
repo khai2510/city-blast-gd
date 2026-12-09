@@ -108,6 +108,13 @@ Reach > 20 with a bigger level (more / taller buildings), never by padding the c
 | 11 | fun | §8 rows | bots + shots |
 
 ## 10. Way of working (D-blast-LVPROC2)
+
+> **D-blast-LVPROC3 (Khai 09/12, overrides 1, 2 and 4 below for slots 1–36):** "các số từ level 1 tới 36 đã có thì bắt đầu chạy cùng một lúc làm level design lại, coi đã đạt chuẩn hay chưa và làm luôn; tự làm, tự chạy, không cần Khai involve nhiều; 4 tiếng một lần kiểm tra kết quả."
+> - Three lanes run at once: **A = slots 1–12, B = 13–24, C = 25–36**, each its own session and branch (`ws-lv-a`, `ws-lv-b`, `ws-lv-c`). Level (`ws-level`) keeps P0-1 for 37–58, the shared tools and review.
+> - A lane edits only its own levels: data in `src/main/wslv-lane-<x>.js`, its own `levels-gd/LV/<level>/` folders, its own lines of `wslv.js` TUNE (one level per line). Shared tools, RULES, LEVEL-STATUS.json: Level only.
+> - Cards are approved by the Lead (not Khai). Khai reviews results every 4 hours on the sheet and the before/after page; a "sửa"/"bad" there sends the level back.
+> - Tuning rounds: up to 4 per level, then the level is parked with numbers and the lane moves on (never stop the lane to wait).
+> - Rules that still need Khai: new game elements (D-blast-NONEW), changing a decided rule (e.g. BLDG-TNT20), money/publish.
 1. **One level at a time.** Next level only after this one passed every gate and the Lead re-checked it.
 2. **Card first.** The Lead writes the card (template), Khai approves it; then the drawing (3 options, 1 picked); then build.
 3. **Builder ≠ reviewer.** The level agent builds; a separate reviewer scores gate 10–11; the Lead re-runs `lv.js check` + bots on the reported commit before the Planner.
