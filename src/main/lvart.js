@@ -6,7 +6,7 @@
     var QA = new URLSearchParams(location.search), OFFA = QA.get("lvart") === "0";
     var LA = window.__blast.lvart = { on:!OFFA, lv:null, n:0, err:null, dump:null };
     if(typeof buildScene !== "function" || typeof l6KdAdd !== "function") { LA.err = "no buildScene / l6KdAdd"; return; }
-    function parts(){ var by = {}; blocks.forEach(function(b){ if(b.anchor || b.keep || b.prop || b.bid == null) return; (by[b.bid] = by[b.bid] || []).push(b); }); return by; }
+    function parts(){ var by = {}; blocks.forEach(function(b){ if(b.keep || b.prop || b.bid == null) return; var k = b.anchor ? b.bid + "_base" : b.bid; (by[k] = by[k] || []).push(b); }); return by; }
     var hx = function(c){ return c == null ? "-" : (typeof c === "number" ? "#" + ("00000" + c.toString(16)).slice(-6) : String(c)); };
     LA.dump = function(){ var by = parts(), out = {}; Object.keys(by).forEach(function(id){ var keys = {}, tints = {}, kdc = {}, kdg = {};
         by[id].forEach(function(b){ keys[b.key] = (keys[b.key] || 0) + 1; tints[hx(b.tint)] = (tints[hx(b.tint)] || 0) + 1;
@@ -37,6 +37,24 @@
     //    horizontal banding that tells "car park"; a striped barrier arm at the entrance bay
     //  - brick blocks: stone cornice with a dentil course and coping, a stone string course at each floor slab, a stone plinth,
     //    the corner piers tinted stone so they read as pilasters
+    // L21 Floodlit Stand: a concrete football grandstand between two floodlight towers. Before: bare grey box, seats striped red /
+    // white row by row (toy), open ends, a flat roof slab with no edge. Surface only:
+    //  - seats one deep red, the treads concrete (no candy stripes); stepped concrete end screens following the rake, with coping
+    //  - a dark roof fascia with a cream edge under the roof slab; turnstile doors dark grey (blue is for protected buildings)
+    RECIPES["Floodlit Stand"] = function(by){ var A = by.A; if(!A) return;
+      H.paint(A, { 0xb8432f:0x9A3A2C, 0xf6f2ea:0xCFCBC2 }, "box");
+      ["A_base", "A", "B", "C", "B_base", "C_base"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0x2f4a6e:0x2B2F36, 0x376c86:0x4A5560 }); });
+      // one continuous row of red seats on every tread (the white tread surface between the old half-width seat strips read as candy stripes)
+      A.forEach(function(b){ if(b.key !== "mdC" || b.tint !== 0xe6e3dc) return; var y = b.spawn.y + b.half[1], z = b.spawn.z + b.half[2] - 0.55;
+        H.add(b, "box", 0x9A3A2C, b.spawn.x, y + 0.24, z, 2*b.half[0] - 0.06, 0.46, 0.75); H.add(b, "box", 0x7E2E24, b.spawn.x, y + 0.6, z - 0.33, 2*b.half[0] - 0.06, 0.4, 0.1); });
+      ["B", "C"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0x2f4a6e:0x2B2F36 }); });
+      var dk = A.filter(function(b){ return b.key === "mdC" && b.tint === 0xe6e3dc; }), bx = H.box(A);
+      dk.forEach(function(d){ var ex = d.spawn.x + d.half[0]; if(Math.abs(Math.abs(d.spawn.x) - 4.35) > 0.2) return; var sg = d.spawn.x > 0 ? 1 : -1, x = d.spawn.x + sg*(d.half[0] + 0.12);
+        var top = d.spawn.y + d.half[1] + 1.1; H.add(d, "box", 0xCFCBC2, x, top/2, d.spawn.z, 0.24, top, 2*d.half[2] + 0.02); H.add(d, "box", 0xE3DCCB, x, top + 0.06, d.spawn.z, 0.36, 0.12, 2*d.half[2] + 0.04); });
+      var rf = A.filter(function(b){ return b.key === "mdC" && b.tint === 0x9ea2a8; }); var ry = rf.reduce(function(a, b){ return Math.max(a, b.spawn.y); }, 0);
+      rf.forEach(function(r){ if(r.spawn.y < ry - 0.1) return; var y = r.spawn.y - r.half[1], z1 = r.spawn.z + r.half[2];
+        H.add(r, "box", 0x3B4450, r.spawn.x, y - 0.25, z1 + 0.06, 2*r.half[0], 0.6, 0.14); H.add(r, "box", 0xE3DCCB, r.spawn.x, y - 0.58, z1 + 0.1, 2*r.half[0], 0.08, 0.16); });
+    };
     var CP = { band:0xD3CEC4, recess:0x8C9096, stripe:0xC9963A, stone:0xE3DCCB, stoneD:0xB9B2A6, dent:0xCFC6B3 };
     RECIPES["Car Park"] = function(by){
       var A = by.A; if(A){ var dk = A.filter(function(b){ return b.key === "mdC"; }), bx = H.box(A);

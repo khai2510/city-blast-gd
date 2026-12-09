@@ -22,3 +22,4 @@ Lưu ý: màn 12–20 Level đang dựng lại theo chặng CH12-20, nên không
 | Màn | Trước | Sau (chỉ bề ngoài) | Kiểm |
 |---|---|---|---|
 | 29 Car Park | bãi xe = 4 sàn xám trơn không có mặt; 2 toà gạch hộp mái bằng | bãi xe: dải lan can bê tông đúc sẵn quanh mép mỗi sàn (chỉ lõm + chỉ màu đất), thanh chắn ở lối vào; toà gạch: gờ mái đá có chỉ răng cưa và viền, chỉ đá ở mỗi sàn, chân tường đá, trụ góc màu đá | 58/58 màn cấu trúc không đổi · `lv29-before-after.jpg` |
+| 21 Floodlit Stand | khán đài xám một khối; ghế sọc đỏ/trắng xen nhau (đồ chơi); mái không có mép; cửa xanh dương (màu toà được bảo vệ) | dãy ghế đỏ liền mỗi bậc có lưng ghế; viền mái sẫm + chỉ kem; tường đầu khán đài; cửa soát vé xám đậm | 58/58 cấu trúc không đổi · `lv21-before-after.jpg` |
