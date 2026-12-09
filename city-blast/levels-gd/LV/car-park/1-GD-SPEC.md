@@ -23,3 +23,20 @@ Bot thường 10/10, TNT dùng 62 %, TNT 10 (§3 cần > 20), 3 toà (bãi xe + 
 | Chiều cao | hàng sau 22,8 / 26,4 / 22,8 / 26,4 / 22,8 m; hàng trước 15,6 / 19,2 / 19,2 / 15,6 m (R: 15–25 m, hai toà 26,4 m hơi cao) |
 | Đế | tất cả `stiff` (2 chân kề) |
 | Chưa làm | kiểu "bãi xe sàn hở" và lan can tầng (phương án ghi) chưa có bộ dựng riêng: đang là khối văn phòng; Level Art làm lượt nhìn |
+
+## 5. Bảng cổng (RULES §9) — r4, 09/12 (lv.js check, bot 10 casual + 3 expert, gate.js 30/30)
+Bố cục r4: hàng sau z −5, hàng trước z 6; TNT 21; đế stiff.
+| # | Cổng | Ngưỡng | Kết quả | Đạt |
+|---|---|---|---|---|
+| 0 | phiếu + hình chốt | có | phiếu + phương án A của Level Art (opt-29.png); lv.js không thấy `car-park-fig.png` | trượt (tên file) |
+| A | lv.js check | exit 0 | exit 1: chỉ thiếu tester + figma | trượt (2 mục giấy tờ) |
+| 1 | đứng yên | 0 % | 0 % | đạt |
+| 3 | 3 quả tốt nhất | < 50 % | 48 % | đạt |
+| 4 | nửa số bom (10) | < 85 % | 57 % | đạt |
+| 6 | bot thường lần đầu | 80–90 % (+10 cho R) | 10/10 | đạt |
+| 7 | TNT dùng khi thắng | 70–80 % | TB 76 % (62–86) | đạt |
+| 9 | khối | ≤ 450 (cảnh báo) | 459 (cảnh báo) | cảnh báo |
+| 11 | sập lớn · dây chuyền | ≥ 50 % · có | 51–65 % · A → F 100 % | đạt |
+| 8, 10 | tester AI · điểm kiến trúc | | chưa chạy / chưa chấm | — |
+
+Vòng: r1 TNT 23 → dùng 67 % · r2 TNT 21 → nửa bom 85 % (trượt sát) · r3 TNT 22 → dùng 66 % · r4 TNT 21 + hàng trước lùi ra z 6 → đạt cả 4 cổng số.
