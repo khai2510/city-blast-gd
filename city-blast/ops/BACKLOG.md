@@ -3,6 +3,15 @@
 Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its report) · `[x]` done (Lead ticks after the merge to next). Source in brackets.
 
 ## Level (ws-level)
+**Priority plan 09/12 (Lead, from LEVEL-STATUS vs RULES; top-down):**
+- [ ] P0-1 Re-measure all 58 on current next (gates 3, 4, 6, 7; one commit, same tools). Most numbers are the 04/12 table. No tuning in this step.
+- [ ] P0-2 Gate A fails on 45 levels: lv.js check all 58, report the top failing rows; propose one batch fix if 1–2 rows cause most.
+- [ ] P1 Too-hard walls in play order: 7, 33, 18 (Khai A/B/C), 28, 30, 49, 50, 52, 55 (Khai), 54 (Khai). Easier to FIND, never spare TNT on H+. ≤ 2 rounds each.
+- [ ] P2 L1–10: tune only after tomorrow's real-tester numbers on next.
+- [ ] P3 Missing spikes: 39 Boss, 44 SH, 48 SH (round 2), 56 H are too easy.
+- [ ] P4 Normal mass 13–47 too easy: after P0 and Khai's answer on TNT > 20 (Cần Khai); batches of 5, ≤ 2 rounds.
+- Parked: L12 (Khai a/b/c), L6 (Khai 11/12 TNT), GD-33 Brick card on L4 (small, fill-in).
+**Older items (kept for reference):**
 - [x] (a085036, synced to sheet 09/12) Write city-blast/levels-gd/LEVEL-STATUS.json (58 levels: tier, lesson, numbers, gates failed) for Khai's sheet — top priority.
 - [x] (c68e59c: PASS 58 levels) src/g7hard/check-order.js fails: order-audit.json still has 56 levels; refresh it for the 58 order.
 - [x] (ca6dcb9 + cbb1602: 47/58 run; left 18 38 44 48 49 53 54 55 57 need multi-wave) Refresh the stored expert solutions for L3 Market Hall and L5 Red Barn (GD-30).
