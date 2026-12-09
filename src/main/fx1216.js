@@ -228,9 +228,17 @@
     //   after a tap in the collapse and after a decided win (FEEL q6). Now the settle TAIL runs 3x by itself too: once the slow-mo is
     //   over, 1.6 s of game time after the blast, and fewer than 8 pieces still move fast. No button shown. ?fx1232=0 = before.
     FX.ffTail = Q16.get("fx1232") !== "0"; FX.ffTailN = 0;
+    FX.wlog = []; var wl32 = null;
     if(FX.ffTail){ var wd32 = waveDone; waveDone = function(){
-        try{ if(!ffwd && !manual && phase === "settle" && slowLeft <= 0 && gameT - lastBlastT > 1.6 && movingCount() < 8){ ffwd = true; FX.ffTailN++; } }catch(e){}
-        return wd32.apply(this, arguments); }; }
+        try{ var t = gameT - lastBlastT; if(!wl32 || t < wl32.t0) wl32 = { t0:t, ff:null, mvMax:0 };
+          var mv = movingCount(); wl32.mvMax = Math.max(wl32.mvMax, mv);
+          if(!ffwd && !manual && phase === "settle" && slowLeft <= 0 && t > 1.6 && mv < 8){ ffwd = true; FX.ffTailN++; wl32.ff = +t.toFixed(2); }
+          // only a few pieces rocking (the ones that keep the wave open to the 10 s hard cap): 6x
+          if(ffwd && !manual && phase === "settle" && slowLeft <= 0 && t > 2.5 && mv <= 5){ if(window.__ffK !== 6){ window.__ffK = 6; wl32.ff6 = +t.toFixed(2); } } }catch(e){}
+        var r = wd32.apply(this, arguments);
+        if(r) window.__ffK = 3;
+        try{ if(r && wl32){ FX.wlog.push({ end:+(gameT - lastBlastT).toFixed(2), ff:wl32.ff, mvMax:wl32.mvMax, mvEnd:movingCount(), stable:+stableT.toFixed(2), timber:typeof l6TimberT !== "undefined" ? l6TimberT : null, dud:dudWave }); if(FX.wlog.length > 40) FX.wlog.shift(); wl32 = null; } }catch(e){}
+        return r; }; }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js
