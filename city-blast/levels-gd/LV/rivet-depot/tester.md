@@ -9,3 +9,12 @@
 Chung: thắng lần đầu 3/3; TNT dùng 48–67 % (TB 59 %, bot 72 %); phê 3,7. Bài thùng ("Drop it on the barrels") không thấy rõ: không ai nhắc thùng nổ có tác dụng. Hàng sau (P/Q) bị tháp che một phần lúc đầu.
 
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
+
+## r3 (LV34C-LOOK: tháp x −4,5, bãi 10 thùng sát chân phải, P x −10, Q x 9) — 09/12, 3 agents, một lần đầu mỗi người
+| Người | Kiểu | Kết quả | % | TNT dùng | Đợt | Phê | Dùng thùng | Ghi chú |
+|---|---|---|---|---|---|---|---|---|
+| t1 | thường | thắng | 97 | 13/21 | 2 | 4 | có | tháp đổ đè khối gạch bên cạnh (73 %) |
+| t2 | nóng vội | thắng | 87 | 12/21 | 2 | 4 | có | 1 quả cạnh cụm thùng; không chắc thùng góp bao nhiêu |
+| t3 | tiết kiệm | thắng | 89 | 9/21 | 4 | 3 | có | **thùng nổ nhưng không phá gì (0 %)**; tháp chỉ sụp thẳng khi 2 quả ở chân, không đè sang bên |
+Chung: thắng 3/3; TNT dùng 62 / 57 / 43 % (TB 54 %); phê 3,7; **3/3 thấy và dùng thùng** (r2: 0/3). Nhưng thùng không đủ sức phá chân tháp (bê tông, chân 1,2 m) → bài "thả tháp lên thùng" vẫn chưa chạy đúng: cần thùng sát hẳn mặt chân (≤ 0,5 m) hoặc chân phải tháp yếu hơn (đế stiff-tip với pierTnt 1 ở mặt x+).
+TỔNG r3: người 3 · thắng lần đầu 3/3 · phê 3.7/5
