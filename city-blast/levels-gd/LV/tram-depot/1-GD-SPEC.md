@@ -55,3 +55,7 @@ Bãi r 33. Đế: T stiff-tip (2 chân kề), còn lại weak.
 
 Vòng: r1 thùng giữa 2 chân (2 TNT = 96 %, tháp đổ ngang đè 2 kho) → r2 hàng 4 thùng trước cổng, tháp đổ về trước; kho 25 m × 7 chân → r3 kho 8 chân.
 Vì sao dừng: tháp 63 m đứng giữa 2 kho thì đổ ngang hướng nào cũng đè kho (cổng 3/4). Làm chân tháp cứng hơn (pierTnt 2–4) thì thùng không còn đánh đổ được tháp (mất bài học). Bot thường thắng trong 1 đợt (~0,6 × 21 = 13 quả) nên TNT dùng ≈ 60 %: muốn 70–80 % thì màn phải cần > 15 quả thật (thêm toà/chân). Đề xuất cho Level Art: kho đặt TRƯỚC/SAU tháp theo trục lối tàu, hoặc tháp lệch một đầu (phương án A) để đổ ngang không đè gì.
+
+### Vòng 4 (Lead 09/12: kho dọc theo lối tàu) — không đạt, giữ bản r3
+Kho dời ra sau-trái / sau-phải (x ±19, z −14, ngoài dải đổ ngang z −3,5…5,5 và dải đổ ngược |x| < 5,5), đế kho stiff.
+gate.js: 3 quả tốt nhất vẫn 94 % (theo khối lượng 100 %); nửa bom 96 %. Bot thường thắng với 10–11 / 21 (≈ 50 %, tệ hơn r3 60 %): tháp 63 m đổ ngược / chéo, mảnh vỡ vẫn tới kho. **Park hẳn ở r3** (bản đã gộp next).
