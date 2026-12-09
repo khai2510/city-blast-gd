@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # Building a hero level in one pass (lessons of L32's six rounds), 04/12
 
 Khai 04/12: "L32 took six rounds. What matters is to learn the process and the benchmark from it, so the next levels do not take as long."

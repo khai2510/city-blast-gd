@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # CAM-ALL: the hard levels' opening camera on every level (Agents-Game, 23/11, D-blast-CAMALL)
 
 Khai 23/11: "Sửa lại view camera cho tất cả các level hiện tại theo góc camera của level khó, nghĩa là đi từ góc chính diện trước rồi mới xoay qua góc 45."

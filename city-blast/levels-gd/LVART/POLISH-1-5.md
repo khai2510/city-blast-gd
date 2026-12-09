@@ -1,0 +1,27 @@
+# Polish kiến trúc · Level Art Design
+
+## Trạng thái 09/12
+- Khai 09/12: "không phải level nào cũng phải chỉnh; level nào design quá đơn sơ thì chỉnh". Vòng 1 (màu kẹo) và vòng 2 (hắc ín) không đúng ý, nên **đã bỏ hết**.
+- **Màn 1–5 (đã chốt trên main) giữ nguyên:** soát cả 58 màn (`survey-sheet1..3.jpg`), 1–5 đã đủ chi tiết, không màn nào đơn sơ.
+- Bước build `lvart` (`src/main/lvart.js`) giữ lại làm khung, hiện **không có công thức nào**, nên game không đổi gì. Chỉ đổi màu hiển thị và mảnh trang trí, không đụng khối; `?lvart=0` tắt.
+- Kiểm cấu trúc cho các vòng trước: 58/58 màn không đổi (`fingerprint-58.json`).
+
+## Màn trông đơn sơ (soát bằng mắt ảnh mở màn, chờ Khai chọn)
+| Màn | Vì sao đơn sơ |
+|---|---|
+| 29 Car Park | 3 khối hộp, mặt tiền lặp, không mái, không lối vào rõ |
+| 21 Floodlit Stand | khán đài xám một khối, hai cột đèn |
+| 23 Glass Point | hai toà hộp nhỏ 3 tầng hai bên, giống nhau |
+| 47 Telephone Exchange | khối xám trơn, cửa sổ lưới đều |
+| 54 Canal Row | các tháp mảnh nhỏ, đứng xa, không chi tiết đọc được |
+| 22 Roadside Motel, 32 The Bullet, 41 The Pencil, 42 Tube Bundle, 43 The Splinter | nhà gạch mái đỏ phụ cùng một mẫu, dùng lại ở nhiều màn |
+
+Lưu ý: màn 12–20 Level đang dựng lại theo chặng CH12-20, nên không đụng.
+
+## Đã làm
+| Màn | Trước | Sau (chỉ bề ngoài) | Kiểm |
+|---|---|---|---|
+| 29 Car Park | bãi xe = 4 sàn xám trơn không có mặt; 2 toà gạch hộp mái bằng | bãi xe: dải lan can bê tông đúc sẵn quanh mép mỗi sàn (chỉ lõm + chỉ màu đất), thanh chắn ở lối vào; toà gạch: gờ mái đá có chỉ răng cưa và viền, chỉ đá ở mỗi sàn, chân tường đá, trụ góc màu đá | 58/58 màn cấu trúc không đổi · `lv29-before-after.jpg` |
+| 21 Floodlit Stand | khán đài xám một khối; ghế sọc đỏ/trắng xen nhau (đồ chơi); mái không có mép; cửa xanh dương (màu toà được bảo vệ) | dãy ghế đỏ liền mỗi bậc có lưng ghế; viền mái sẫm + chỉ kem; tường đầu khán đài; cửa soát vé xám đậm | 58/58 cấu trúc không đổi · `lv21-before-after.jpg` |
+| 23 Glass Point | tháp kính = các hộp kính giống nhau xếp chồng; mái hiên quán sọc cam/trắng; 2 toà gạch trơn | tháp: chỉ sàn xám thép ở mỗi tầng, vành đỉnh kem dưới mái chóp; quán: mái hiên xanh rêu/kem; toà gạch như L29 (hàm `wing` dùng chung) | 58/58 cấu trúc không đổi · `lv23-before-after.jpg` |
+| 47 Telephone Exchange | khối panel xám, cửa sổ vuông nhỏ, không đọc ra thời kỳ | trật tự đứng Art Deco: mỗi cửa thành một ô đứng (kính + ô tường sẫm từ sàn tới sàn) giữa 2 trụ đá kem; gờ đỉnh đá giật cấp; gờ khối đế; chân đá granite sẫm | 58/58 cấu trúc không đổi · `lv47-before-after.jpg` |

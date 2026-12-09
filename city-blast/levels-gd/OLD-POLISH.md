@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # Old polish: the early play slots rebuilt to the easy-pack bar (plan, 22/11)
 
 Khai 22/11: the new easy levels E01–E06 are good; bring the old levels "from 1 to ten-something" to the same quality.

@@ -46,33 +46,18 @@ const HBP = { H1: 'L01v4', H2: 'L02', H3: 'L03', H4: 'L04', H5: 'L05' };
 // PLACE-1124 (24/11, Lead): the 5 NEW levels go into their SLOTS-50 slots: E11 Ice Rink 37, E12 Telephone Exchange 38, E13 Radio Mast 46,
 // E14 Palm House 47, E15 Parachute Tower 48 (levels-gd/EASY-PACK.md "SLOTS-50"). The placeholders they replace stay in the game after 51,
 // in their old relative order: o24 52, o32 53, E08 54, o28 55, E09 56. Hards / bosses and 1-36, 39-45, 49-51 unchanged.
-const PLACE = [
+const PLACE = [   // ORDER-1207 (Khai 07/12): Lịch mở khoá v2
   'o1', 'o9', 'E04', 'o2', 'E02', 'o19', 'o7', 'o3', 'E06', 'o15',
-  'o16', 'o21', 'o14', 'H2', 'o36', 'o6', 'o13', 'o12', 'H3', 'o4',
-  'E07', 'o5', 'o25', 'o10', 'E03', 'E10', 'o34', 'o33', 'o35', 'o17',
-  'o18', 'o29', 'o26', 'H5', 'o11', 'E05', 'E11', 'E12', 'H4', 'o8',
-  'o22', 'o23', 'o27', 'H1', 'o31', 'E13', 'E14', 'E15', 'o20', 'E01',
-  'o30', 'o24', 'o32', 'E08', 'o28', 'E09',
+  'o16', 'o21', 'o14', 'o29', 'o36', 'o5', 'E07', 'H2', 'o6', 'o4',
+  'o13', 'o12', 'o25', 'o18', 'E03', 'E10', 'o34', 'o35', 'o17', 'o10',
+  'E05', 'o26', 'o11', 'o33', 'H3', 'o8', 'E13', 'E15', 'o30', 'E11',
+  'o22', 'o23', 'o27', 'H5', 'o31', 'E14', 'E12', 'H1', 'E01', 'o20',
+  'E16', 'E17', 'E09', 'H4', 'o32', 'o24', 'E08', 'o28',   // ORDER-1207: E16-E25 = chapter 51-60 'Rơi trước' (CHAPTER-51-60.md), leftovers after
 ];
 // intro cards / spotlights: card id (main/intro.js INTRO_SCHED) -> the level (code as in PLACE) that carries it; 'off' = not shown in
 // this game (its launch is after level 50). The card fires when that level is played (LV7O.introAt), wherever it stands.
 // ORDER1123: every card on its SLOTS-50 launch slot (the first non-hard level of its element once the conversions land).
-const INTRO_AT = {
-  blast:'o9',                  // 2 Pit Head (O07): "Tap to place. BLAST" goes with the L2 hand (slot-keyed, tap2.js)
-  brick:'o2', concrete:'o3',   // 4 Stripey Point / O02, 8 Old Tock / O03
-  wreck:'o21',                 // 12 Drive-in (O12), the rest level after Hard 11
-  keep:'o7',                   // FIX-1124 (UX-89 / U-4, tester round 24/11): 7 Grand Arch, the FIRST level with protected members (7 and 11
-                               // stood before the card's launch slot 15 Fire Station and the player lost to an untold rule); a Hard by
-                               // tier, but an old level (o7, not Mac data): the card is the existing "New: Blue Building" + look spotlight
-  rotate:'o6',                 // 16 Valley Station (O05): "Swipe to turn" (a control)
-  glass:'o4',                  // 20 Needle Court, after Hard 19
-  barrels:'E03',               // 25 Tram Depot, after boss 24 (an easy-pack level: cards are allowed on g7 levels that are not Hard)
-  net:'o17',                   // 30 Car Park (O17), after Hard 29
-  steps:'o11',                 // 35 Shell Hall (O14 when wired), after SH 34; window lv .. upto = 4 levels
-  steel:'o8',                  // 40 Harbour Crane (O06), after SH 39
-  sky:'o31',                   // 45 Stack Tower, after SH 44
-  rc:'off', trap:'off',        // dark RC (60) and trap barrels (80) launch after 50: no card in this game
-};
+const INTRO_AT = { blast:'o9', brick:'o16', concrete:'o13', wreck:'E06', keep:'o36', rotate:'o5', glass:'off', barrels:'E03', net:'o6', steps:'o11', steel:'o8', sky:'E05', rc:'off', trap:'off' };   // ORDER-1207 v2: glass = decor only
 const LEGACY = { '1': ['o1', 'o2', 'o3', 'H2', 'o4', 'H3', 'o5', 'H1', 'o6', 'H4', 'o7', 'H5'] };
 
 // fail lines (L.ftip: the lose card's line when a hard level ends short, levels6 failTip; 21/11 tester round GD-55): each names the real

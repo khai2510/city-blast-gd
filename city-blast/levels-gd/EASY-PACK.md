@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # Easy pack E01–E10 (plan, 20/11)
 
 Khai asked for **10 easy levels**. This is the plan. E01 is built and tested (`E01/`); E02–E10 wait until Khai has played E01 ("xong màn nào gửi Khai màn đó").
