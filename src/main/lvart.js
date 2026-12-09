@@ -295,6 +295,22 @@
         L.forEach(function(m){ if(m.tint === t[1]) m.tint = t[2]; (m.kd || []).forEach(function(q){ if(q.c === t[1]) q.c = t[2]; }); }); });
       ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
         L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x3A3632; else if(q.c === 0x3f6f55) q.c = 0x4A4540; }); }); }); };
+    // L15 Bell Tower Hall (lane B f20e96e): built from the same brick kit as L13 Canal Warehouses (same bricks, stepped gables, copper
+    // pyramid tower), two levels apart: it read as L13 again. ART-BRIEF 15 = a Victorian civic hall. Look only, by its stone dressing:
+    //  - every hall / wing: a cream stone string course at every floor + alternating cream quoins on the two street corners
+    //  - the bell tower: thick cream bands at storeys 1, 6 and 11 (brief §2)
+    RECIPES["Bell Tower Hall"] = function(by){ var CR = 0xE9E1CF;
+      ["B", "C", "D", "E", "F", "G", "H", "I"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+        var sl = L.filter(function(m){ return m.key === "mdB"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
+        var lv = [0].concat(sl.map(function(m){ return m.spawn.y + m.half[1]; }));
+        sl.forEach(function(m){ var y = m.spawn.y + m.half[1]; H.add(m, "box", CR, cx, y - 0.1, cz, W + 0.3, 0.4, D + 0.3); });
+        for(var i = 0; i + 1 < lv.length; i++){ var y0 = lv[i], y1 = lv[i + 1], host = i ? sl[i - 1] : L.filter(function(m){ return m.spawn.y < 2.5; })[0]; if(!host) continue;
+          var n = Math.max(2, Math.round((y1 - y0)/0.9)), h = (y1 - y0 - 0.4)/n;
+          for(var k = 0; k < n; k++){ var w = (k + i) % 2 ? 1.0 : 0.6, yy = y0 + 0.2 + (k + 0.5)*h;
+            [[b.x0, -1], [b.x1, 1]].forEach(function(c){ H.add(host, "box", CR, c[0] - c[1]*(w/2 - 0.12), yy, b.z1 + 0.06, w, h - 0.08, 0.16); H.add(host, "box", CR, c[0] + c[1]*0.06, yy, b.z1 - w/2 + 0.12, 0.16, h - 0.08, w); }); } } });
+      var A = by.A; if(A){ var b = H.box(A), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+        var sl = A.filter(function(m){ return m.key === "mdB"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
+        [1, 6, 11].forEach(function(i){ var m = sl[i - 1]; if(!m) return; H.add(m, "box", CR, cx, m.spawn.y + m.half[1] - 0.2, cz, W + 0.5, 0.9, D + 0.5); }); } };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
