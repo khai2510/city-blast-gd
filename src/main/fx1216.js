@@ -241,6 +241,14 @@
         if(r) window.__ffK = 3;
         try{ if(r && wl32){ FX.wlog.push({ end:+(gameT - lastBlastT).toFixed(2), ff:wl32.ff, ff6:wl32.ff6 || null, paused:wl32.paused || 0, mvMax:wl32.mvMax, mvEnd:movingCount(), stable:+stableT.toFixed(2), timber:typeof l6TimberT !== "undefined" ? l6TimberT : null, dud:dudWave }); if(FX.wlog.length > 40) FX.wlog.shift(); wl32 = null; } }catch(e){}
         return r; }; }
+    // FIX-1233 (Lead 09/12 BACKLOG Feel: "win moment: coordinate with Art's win card, <= 2 celebrations"). Measured on next (L2 win, 60 fps
+    //   strip): the meter passes 85 % mid-collapse and Feel Q7 stamps "CLEARED!" into the scene (+ confetti, sting, haptic); ~2 s later, on
+    //   the result, Art's ux1208 stamp dims the screen and says "CLEARED! LEVEL n +N coins" (its own confetti). Two celebrations (the
+    //   limit) but the same word twice, and the first one sits on the falling building. When Art's stamp is in the build, Feel's in-scene
+    //   WORD is not drawn: the pass keeps its sting, haptic, meter glow and confetti, the collapse stays in clear view, and "CLEARED!" is
+    //   said once, on the card with the reward. Without ux1208 (?ux1208=0) the stamp shows as before. ?fx1233=0 = before.
+    FX.oneWord = Q16.get("fx1233") !== "0" && Q16.get("ux1208") !== "0" && [].some.call(document.scripts, function(sc){ return (sc.textContent || "").indexOf("ux8Stamp") >= 0; });
+    if(FX.oneWord){ var st33 = document.createElement("style"); st33.id = "fx1233Css"; st33.textContent = "#feelStamp{visibility:hidden!important}"; document.head.appendChild(st33); }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js
