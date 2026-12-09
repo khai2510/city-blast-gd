@@ -1274,10 +1274,10 @@
    "name": "Twin Hoppers",
    "tier": "N",
    "lesson": "Drop each bin onto the house in front",
-   "tnt": 12,
-   "firstTryWin": "3/10 casual · 10/10 expert",
+   "tnt": 13,
+   "firstTryWin": "9/10 casual (TUNE test) · 10/10 casual in build · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 100,
+   "tntUsedOnWin": 92,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
@@ -1287,10 +1287,10 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, tight on TNT, best-3 55 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
-   "next": "re-measure, then tune into band",
+   "issue": "wall removed; now slightly too easy and tight on TNT (~92 %); houses 8.4 m < 15 m (architecture); TNT 13 ≤ 20 (RULES §3 needs > 20)",
+   "next": "rebuild later with taller side buildings and > 20 TNT (concrete stage)",
    "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "source": "lane D fix b7bbd20 on ws-level, casual 10 runs in build + TUNE test",
    "best3": 55,
    "half": 29
   },
