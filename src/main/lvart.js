@@ -232,6 +232,17 @@
         H.add(host, "box", 0xE9E1CF, cx, yt + 0.35, z, w, 0.7, 1.4); H.add(host, "box", 0xCFC6B3, cx, yt + 0.75, z + 0.05, w + 0.3, 0.12, 1.5);
         H.add(host, "prism", 0xE9E1CF, cx, yt + 0.8 + 1.1, z, 1.3, 2.2, w + 0.2, 0, Math.PI/2, 0);
         H.add(host, "prism", 0xCFC6B3, cx, yt + 0.8 + 1.0, z + 0.62, 0.06, 1.4, w - 2.0, 0, Math.PI/2, 0); } };
+    // L44 Glass Spine (Level, SH): AI testers could not FIND the core (4 concrete columns 1.5 m at x/z +-1.7, ground to roof) behind
+    // the glass and the podium; they spread TNT on the podium / glass. Look only: the core is drawn on the street face as a dark
+    // "spine": a solid strip as wide as the core, one piece per core storey hosted on that core member (it falls with the core),
+    // down through the podium face to the ground, with a cream edge so it reads against the dark mullions.
+    RECIPES["Glass Spine"] = function(by){ var A = by.A; if(!A) return; var b = H.box(A);
+      var core = A.filter(function(m){ return (m.key === "core7" || m.key === "hrc") && m.spawn.z > 0 && m.spawn.x < 0; });
+      var zt = Math.max.apply(null, A.filter(function(m){ return m.key === "mglass"; }).map(function(m){ return m.spawn.z + m.half[2]; })), zp = b.z1;
+      core.forEach(function(m){ var y0 = m.spawn.y - m.half[1], y1 = m.spawn.y + m.half[1], ym = (y0 + y1)/2, h = y1 - y0;
+        var inPod = A.some(function(o){ return (o.key === "cpan" || o.key === "a1lite") && Math.abs(o.spawn.y - ym) < o.half[1] + 0.1 && o.spawn.z + o.half[2] > zt + 0.5; });
+        var z = (inPod ? zp : zt) + 0.12;
+        H.add(m, "box", 0x5A6068, 0, ym, z, 4.6, h, 0.16); H.add(m, "box", 0xE9E1CF, -2.45, ym, z + 0.02, 0.3, h, 0.18); H.add(m, "box", 0xE9E1CF, 2.45, ym, z + 0.02, 0.3, h, 0.18); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
