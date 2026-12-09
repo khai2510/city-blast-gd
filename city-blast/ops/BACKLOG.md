@@ -85,3 +85,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Level: L44 core7 keeps damage per level (Lead chose (a), c39230e WIP) → re-tune TNT + testers · L39 testers w/ footings · L49 r2.
 - [ ] Lane A: L10 TNT 11 → merge (parked, arch 9→0) · L5 barn 4 m left · L3 re-run. Lane C: 31 r3 · 26c · 27. Lane B: L15 / L14 B1 (last push 20:55).
 - [ ] Khai row 21 data: tap grid L39 41 % / L44 33 % hit nothing; ~1/3 of hero hits land on glass; tapping a TNT adds one (no remove by design).
+- [x] 09/12 23:00 merged since 22:00: L10 Fire Lookout 11 TNT (lane A, parked gate 3) + lvart stalls off/brown roof; L5 barn visibility (measured 2a90f57); L35 yaw (lane C); L34c/L10 look (lvart); FIX-1244 combo after end; L44 core wear stages visible (Level 2bf2d92, TNT kept 25). next ce5ac11. Cards 67–71.
+- [ ] Level: L44 3 AI testers @25 with wear stages → L39 pedestal re-run → 37/38/40/41. L49 parked (wip, Khai row 15).
+- [ ] Lane A: L4 Lighthouse rounds (WIP) → one L3 layout round. Lane B: L15 r4 → L14 B1. Lane C: 31 r5 (497 bodies, off), 34 r3 per LV34C-LOOK (off).
+- [ ] Feel: FIX-1243 win path completeness check. Khai row 15 now has AI tester evidence (31/34c 3/3 first try, half-TNT 93–96 %).
