@@ -1,0 +1,19 @@
+CỔNG KIẾN TRÚC · màn 27 Tock Yard · 3 toà (không tính toà xanh)
+ĐẠT   toà chính cao ≥ 60 m (chặng bê tông trở lên): S 62.6 m
+ĐẠT   toà phụ U cao ≥ 15 m: 46.2 m
+ĐẠT   toà phụ V cao ≥ 15 m: 29.7 m
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 360
+ĐẠT   mọi toà, kể cả toà xanh, trong bãi (r 25): ok
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+ĐẠT   TNT cho theo §3 (> 20): 21
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: S:z+ → U 100 %
+ĐẠT   cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 80–90 % (Thường/Dạy/Nghỉ): 10/10 = 100 %
+TRƯỢT cổng 7 · TNT dùng khi thắng trong dải 70–80 %: TB 46 % (48,48,48,48,43,43,48,48,43,48,43,43,43)
+ĐẠT   §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 93,92,92,92,92,94,93,93,92,93,89,89,89 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+TRƯỢT cổng 3 · 3 quả tốt nhất một lần nổ < 50 %: 90 % (điểm game 90 %)
+TRƯỢT cổng 4 · nửa số bom một lần nổ < 85 %: 93 % (điểm game 93 %, 10 quả)
+TRƯỢT tester AI (LV/tock-yard/tester.md, dòng "TỔNG: người N · thắng lần đầu W/N · phê P/5"): THIẾU file
+TRƯỢT có spec + khung Figma chốt: thiếu spec · thiếu figma
+ảnh so sánh: city-blast/levels-gd/LV/tock-yard/check-compare.png
+TRƯỢT 5 mục: dựng lại, chưa được báo
