@@ -56,6 +56,29 @@
         H.add(r, "box", 0x3B4450, r.spawn.x, y - 0.25, z1 + 0.06, 2*r.half[0], 0.6, 0.14); H.add(r, "box", 0xE3DCCB, r.spawn.x, y - 0.58, z1 + 0.1, 2*r.half[0], 0.08, 0.16); });
     };
     var CP = { band:0xD3CEC4, recess:0x8C9096, stripe:0xC9963A, stone:0xE3DCCB, stoneD:0xB9B2A6, dent:0xCFC6B3 };
+    // the brick office wing (g7oWing, L23 / L29): stone cornice with dentils and coping, string course per slab, stone plinth, stone piers
+    function wing(L){ if(!L) return; var b = H.box(L), sl = L.filter(function(m){ return m.key === "mdC"; });
+        L.forEach(function(m){ if(m.key === "concrete") m.tint = CP.stone; });
+        var roof = sl.reduce(function(a, m){ return !a || m.spawn.y > a.spawn.y ? m : a; }, null), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+        sl.forEach(function(m){ var y = m.spawn.y + m.half[1];
+          if(m === roof){ H.add(m, "box", CP.stone, cx, y + 0.3, cz, W + 0.5, 0.42, D + 0.5); H.add(m, "box", CP.dent, cx, y - 0.12, cz, W + 0.3, 0.2, D + 0.3);
+            H.add(m, "box", CP.stoneD, cx, y + 0.55, cz, W + 0.6, 0.08, D + 0.6); }
+          else H.add(m, "box", CP.stone, cx, y - 0.05, cz, W + 0.18, 0.24, D + 0.18); });
+        var gw = L.filter(function(m){ return m.key === "bkw" && m.spawn.y < 2; });
+        gw.forEach(function(w){ var fx = w.half[0] > w.half[2]; H.add(w, "box", CP.stoneD, w.spawn.x, 0.3, w.spawn.z, 2*w.half[0] + (fx ? 0 : 0.14), 0.6, 2*w.half[2] + (fx ? 0.14 : 0)); }); }
+    // L23 Glass Point: a glass office tower with a pyramid glass roof, a corner cafe in front, two brick wings. Before: the tower a
+    // stack of identical glass boxes, the cafe awning orange / white candy stripes, the wings plain. Surface only:
+    //  - tower: a dark spandrel band at every floor slab on the visible faces (the floors read), a cream crown band under the
+    //    pyramid, a dark lobby canopy over the entrance bay
+    //  - cafe awning deep green / cream; wings as L29
+    RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
+      if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
+      var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
+      var W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+      sl.forEach(function(m, i){ var y = m.spawn.y; if(i === sl.length - 1){ H.add(m, "box", CP.stone, cx, y + 0.1, cz, W + 0.4, 0.7, D + 0.4); H.add(m, "box", CP.stoneD, cx, y - 0.32, cz, W + 0.3, 0.14, D + 0.3); return; }
+        H.add(m, "box", 0x5E6B7D, cx, y, b.z1 + 0.03, W + 0.04, 0.3, 0.08); H.add(m, "box", 0x5E6B7D, b.x1 + 0.03, y, cz, 0.08, 0.3, D + 0.04); H.add(m, "box", 0x5E6B7D, b.x0 - 0.03, y, cz, 0.08, 0.3, D + 0.04); });
+      if(sl[0]){ var m = sl[0]; H.add(m, "box", 0x3B4450, cx, m.spawn.y - 0.9, b.z1 + 0.9, W*0.7, 0.18, 1.8); H.add(m, "box", CP.stone, cx, m.spawn.y - 0.78, b.z1 + 1.78, W*0.7, 0.1, 0.06); }
+    };
     RECIPES["Car Park"] = function(by){
       var A = by.A; if(A){ var dk = A.filter(function(b){ return b.key === "mdC"; }), bx = H.box(A);
         dk.forEach(function(d){ var y = d.spawn.y + d.half[1], x0 = d.spawn.x - d.half[0], x1 = d.spawn.x + d.half[0], z0 = d.spawn.z - d.half[2], z1 = d.spawn.z + d.half[2];
@@ -68,15 +91,7 @@
         var col = A.filter(function(b){ return b.key === "concrete" && b.spawn.y < 2 && b.spawn.z > 3 && Math.abs(b.spawn.x + 1.53) < 0.1; })[0];
         if(col){ var cz = col.spawn.z + 0.2; H.add(col, "box", 0x3B4048, col.spawn.x + 0.45, 0.55, cz, 0.3, 1.1, 0.3);
           for(var k = 0; k < 5; k++) H.add(col, "box", k % 2 ? 0xF4F1E8 : 0xD8442E, col.spawn.x + 0.75 + k*0.5, 1.0, cz, 0.5, 0.12, 0.12); } }
-      ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), sl = L.filter(function(m){ return m.key === "mdC"; });
-        L.forEach(function(m){ if(m.key === "concrete") m.tint = CP.stone; });
-        var roof = sl.reduce(function(a, m){ return !a || m.spawn.y > a.spawn.y ? m : a; }, null), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
-        sl.forEach(function(m){ var y = m.spawn.y + m.half[1];
-          if(m === roof){ H.add(m, "box", CP.stone, cx, y + 0.3, cz, W + 0.5, 0.42, D + 0.5); H.add(m, "box", CP.dent, cx, y - 0.12, cz, W + 0.3, 0.2, D + 0.3);
-            H.add(m, "box", CP.stoneD, cx, y + 0.55, cz, W + 0.6, 0.08, D + 0.6); }
-          else H.add(m, "box", CP.stone, cx, y - 0.05, cz, W + 0.18, 0.24, D + 0.18); });
-        var gw = L.filter(function(m){ return m.key === "bkw" && m.spawn.y < 2; });
-        gw.forEach(function(w){ var fx = w.half[0] > w.half[2]; H.add(w, "box", CP.stoneD, w.spawn.x, 0.3, w.spawn.z, 2*w.half[0] + (fx ? 0 : 0.14), 0.6, 2*w.half[2] + (fx ? 0.14 : 0)); }); });
+      wing(by.B); wing(by.C);
     };
     LA.RECIPES = RECIPES;
     var bs0 = buildScene;
