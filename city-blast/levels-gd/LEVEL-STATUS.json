@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-09",
- "order": "58 màn, ORDER-1207 (ws-level)",
+ "order": "58 levels, ORDER-1207 (ws-level)",
  "summary": {
   "levels": 58,
   "measured": 58,
@@ -12,17 +12,17 @@
    12
   ],
   "meetsStandard": 0,
-  "note": "Chỉ màn 6 và 12 có đủ bộ cổng (lv.js check). Các màn khác mới có số bot (08/12 hoặc 04/12); cổng chưa đo để trống, không tính là đạt."
+  "note": "Only L6 and L12 have the full gate run (lv.js check). The others have bot numbers only (08/12 or 04/12); unmeasured gates are left empty and do not count as passed."
  },
  "levels": [
   {
    "n": 1,
    "name": "Twin Mills",
    "tier": "T",
-   "lesson": "Cột giữ toà: phá cột thì toà đổ",
+   "lesson": "A post holds a building up. Hit the posts",
    "tnt": 4,
-   "firstTryWin": "90% (tester AI)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "firstTryWin": "90% (AI tester)",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -30,19 +30,19 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "thắng lần đầu đạt dải, chặt bom",
+   "issue": "first-try win in band, tight on TNT",
    "next": "",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 2,
    "name": "Pit Head",
    "tier": "T",
-   "lesson": "Phá 2 chân cạnh nhau, toà nghiêng đổ",
+   "lesson": "Two legs side by side tip it over",
    "tnt": 11,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -51,19 +51,19 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 3,
    "name": "Market Hall",
    "tier": "T",
-   "lesson": "Phá 2 chân tháp cạnh nhau, tháp nghiêng đổ",
+   "lesson": "Two tower legs side by side tip it over",
    "tnt": 11,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 93,
    "bigCollapse": null,
    "testerPhe": null,
@@ -72,19 +72,19 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 4,
    "name": "Lighthouse",
    "tier": "N",
-   "lesson": "Phá 2 chân cạnh nhau, toà nghiêng đổ",
+   "lesson": "Two legs side by side tip it over",
    "tnt": 12,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 71,
    "bigCollapse": null,
    "testerPhe": null,
@@ -92,19 +92,19 @@
     "6"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 5,
    "name": "Red Barn",
    "tier": "N",
-   "lesson": "Phá 2 chân cạnh nhau, toà nghiêng đổ",
+   "lesson": "Two legs side by side tip it over",
    "tnt": 13,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 95,
    "bigCollapse": null,
    "testerPhe": null,
@@ -113,19 +113,19 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 6,
    "name": "Seaside Pier",
    "tier": "N",
-   "lesson": "Quét: thả tháp cao đè cả dãy nhà",
+   "lesson": "Sweep: drop the tall pavilion onto the row",
    "tnt": 11,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 87,
    "bigCollapse": 100,
    "testerPhe": 4.0,
@@ -136,19 +136,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom",
-   "next": "chờ Khai: 11 hay 12 TNT (khuyến nghị 12)",
+   "issue": "too easy, tight on TNT",
+   "next": "waiting on Khai: 11 or 12 TNT (recommend 12)",
    "updated": "2026-12-09",
-   "source": "lv.js check vòng 2 (11 TNT) 09/12; tester AI 3/3 ở 12 TNT"
+   "source": "lv.js check round 2 (11 TNT) 09/12; AI testers 3/3 at 12 TNT"
   },
   {
    "n": 7,
    "name": "Grain Elevators",
    "tier": "R",
-   "lesson": "Nghỉ: phá 2 chân một bên, tháp đổ về bên đó",
+   "lesson": "Breather: break two legs on one side, it falls there",
    "tnt": 15,
-   "firstTryWin": "1/3 (tester AI)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "firstTryWin": "1/3 (AI tester)",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": null,
    "bigCollapse": null,
    "testerPhe": null,
@@ -157,19 +157,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá khó",
-   "next": "đổi bố cục khác màn 6, bỏ góc riêng; đo lại khi Feel sửa camera",
+   "issue": "too hard",
+   "next": "new layout different from L6, drop own camera angle; re-measure after Feel fixes the camera",
    "updated": "2026-12-08",
-   "source": "tester AI 08/12 (2 lần thua do camera)"
+   "source": "AI testers 08/12 (2 losses caused by the camera)"
   },
   {
    "n": 8,
    "name": "Coaling Tower",
    "tier": "H",
-   "lesson": "Phá 2 chân cạnh nhau ở mọi toà (dự kiến: phá trước, mở sau)",
+   "lesson": "Two legs side by side on every building (planned: clear the front to reach the back)",
    "tnt": 11,
    "firstTryWin": "4/10",
-   "band": "thắng lần đầu 30–50%, TNT dùng 85–95%",
+   "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -179,19 +179,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "thắng lần đầu đạt dải, chặt bom",
-   "next": "giữ bản cũ; bài \"phá trước mở sau\" chuyển sang màn Thường (khuyến nghị)",
+   "issue": "first-try win in band, tight on TNT",
+   "next": "keep the old version; move the \"clear the front, reach the back\" lesson to a Normal level (recommended)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 9,
    "name": "Water Tower",
    "tier": "R",
-   "lesson": "Nghỉ: phá 2 chân cạnh nhau",
+   "lesson": "Breather: two legs side by side tip it over",
    "tnt": 10,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 84,
    "bigCollapse": null,
    "testerPhe": null,
@@ -202,19 +202,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom",
-   "next": "đưa 2 toà vào bãi, đổi bố cục",
+   "issue": "too easy, tight on TNT",
+   "next": "move 2 buildings inside the pad, new layout",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 10,
    "name": "Fire Lookout",
    "tier": "N",
-   "lesson": "Phá 2 chân cạnh nhau, lái hướng đổ (dự kiến: phá trên, gỡ dưới)",
+   "lesson": "Two legs side by side, aim the fall (planned: break the top to undo the bottom)",
    "tnt": 12,
    "firstTryWin": "8/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -224,19 +224,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "thắng lần đầu đạt dải, chặt bom",
-   "next": "bài mới \"phá trên, gỡ dưới\"; nhà phụ ≥ 12 m",
+   "issue": "first-try win in band, tight on TNT",
+   "next": "new lesson \"break the top, undo the bottom\"; side buildings ≥ 12 m",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 11,
    "name": "Hop Kiln",
    "tier": "R",
-   "lesson": "Nghỉ: phá 2 trụ gạch cạnh nhau",
+   "lesson": "Breather: two brick piers side by side bring it down",
    "tnt": 12,
    "firstTryWin": "8/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 99,
    "bigCollapse": null,
    "testerPhe": null,
@@ -244,19 +244,19 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "thắng lần đầu đạt dải, chặt bom",
+   "issue": "first-try win in band, tight on TNT",
    "next": "",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 12,
    "name": "Lakeside Tower",
    "tier": "N",
-   "lesson": "Phá hết một hàng trụ một bên, toà đổ về bên đó",
+   "lesson": "Break a whole side of piers, it falls there",
    "tnt": 22,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 53,
    "bigCollapse": 100,
    "testerPhe": 3.7,
@@ -269,19 +269,19 @@
     "8"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom",
-   "next": "vòng 4: móng stiff + trang trí Art (chờ Khai)",
+   "issue": "too easy, TNT to spare",
+   "next": "round 4: stiff base did not help (best-3 78 %); testing a stepped row layout (approved drawing B)",
    "updated": "2026-12-08",
-   "source": "lv.js check vòng 3 08/12; tester AI 3/3 (vòng 2)"
+   "source": "lv.js check round 3 08/12; AI testers 3/3 (round 2)"
   },
   {
    "n": 13,
    "name": "Market House",
    "tier": "N",
-   "lesson": "Trụ gạch giữ toà: phá 2 trụ cạnh nhau",
+   "lesson": "Brick piers carry it. Two side by side",
    "tnt": 12,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -291,19 +291,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom, TNT 12 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 14,
    "name": "Old Tock Row",
    "tier": "N",
-   "lesson": "Một cú đẩy: cho toà đổ vào dãy nhà",
+   "lesson": "One push. Let it fall into the row",
    "tnt": 14,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 65,
    "bigCollapse": null,
    "testerPhe": null,
@@ -313,19 +313,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 14 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 14 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 15,
    "name": "Fire Station",
    "tier": "R",
-   "lesson": "Nghỉ: cho toà đổ ra trước, giữ toà xanh",
+   "lesson": "Breather: Bring it down in front. Keep the blue safe",
    "tnt": 11,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 73,
    "bigCollapse": null,
    "testerPhe": null,
@@ -334,19 +334,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, TNT 11 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 16,
    "name": "Doorstop Corner",
    "tier": "N",
-   "lesson": "Xoay góc nhìn, phá mặt sau",
+   "lesson": "Turn the view. Blast the back",
    "tnt": 11,
    "firstTryWin": "9/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
@@ -355,19 +355,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "thắng lần đầu đạt dải, dư bom, TNT 11 ≤ 20",
+   "issue": "first-try win in band, TNT to spare, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 17,
    "name": "Bathhouse",
    "tier": "N",
-   "lesson": "Nổ nhỏ cho toà sập tại chỗ, không chạm toà xanh",
+   "lesson": "Small blasts drop it in place. Keep blue clear",
    "tnt": 11,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 64,
    "bigCollapse": null,
    "testerPhe": null,
@@ -377,19 +377,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 11 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 18,
    "name": "Watch Keep",
    "tier": "H",
-   "lesson": "Phá 2 chân cạnh nhau, toà đổ về phía đó",
+   "lesson": "Two legs side by side: it falls that way",
    "tnt": 25,
-   "firstTryWin": "0% (tester AI)",
-   "band": "thắng lần đầu 30–50%, TNT dùng 85–95%",
+   "firstTryWin": "0% (AI tester)",
+   "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": null,
    "bigCollapse": null,
    "testerPhe": null,
@@ -397,19 +397,19 @@
     "6"
    ],
    "meetsStandard": false,
-   "issue": "quá khó",
-   "next": "chờ Khai chọn A/B/C",
+   "issue": "too hard",
+   "next": "waiting on Khai: option A/B/C",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 19,
    "name": "Valley Station",
    "tier": "N",
-   "lesson": "Toà đổ về phía chân bị phá: xoay vòng để chọn",
+   "lesson": "It falls toward the legs you break. Turn around",
    "tnt": 10,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 55,
    "bigCollapse": null,
    "testerPhe": null,
@@ -419,19 +419,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 10 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 20,
    "name": "Needle Court",
    "tier": "R",
-   "lesson": "Nghỉ: kính vỡ nhưng không chịu lực",
+   "lesson": "Breather: Glass breaks. It holds nothing up",
    "tnt": 12,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 67,
    "bigCollapse": null,
    "testerPhe": null,
@@ -441,19 +441,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 12 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 21,
    "name": "Floodlit Stand",
    "tier": "N",
-   "lesson": "Tháp cao đổ theo chân: ngắm vào trong",
+   "lesson": "Tall towers fall where their feet go. Aim inward",
    "tnt": 10,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 65,
    "bigCollapse": null,
    "testerPhe": null,
@@ -463,19 +463,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 10 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 22,
    "name": "Roadside Motel",
    "tier": "N",
-   "lesson": "Toà đổ theo chân bị phá: nhìn quanh",
+   "lesson": "It falls where the legs go. Look round",
    "tnt": 10,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
@@ -485,19 +485,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 10 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 23,
    "name": "Glass Point",
    "tier": "N",
-   "lesson": "Kính không chịu lực: phá khung",
+   "lesson": "Glass holds nothing. Hit the frame",
    "tnt": 12,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 69,
    "bigCollapse": null,
    "testerPhe": null,
@@ -507,19 +507,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 12 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 24,
    "name": "Library",
    "tier": "N",
-   "lesson": "Ngắm toà đổ vào hội trường, xoay góc nhìn",
+   "lesson": "Aim it at the hall. Turn the view",
    "tnt": 15,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 53,
    "bigCollapse": null,
    "testerPhe": null,
@@ -529,19 +529,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 15 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 15 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 25,
    "name": "Tram Depot",
    "tier": "N",
-   "lesson": "Thùng đỏ tự nổ, phá miễn phí",
+   "lesson": "Red drums blast for free",
    "tnt": 11,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 82,
    "bigCollapse": null,
    "testerPhe": null,
@@ -551,19 +551,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom, TNT 11 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 26,
    "name": "Rail Terminus",
    "tier": "N",
-   "lesson": "Đọc màn trước: chân nào, phía nào, cái gì giữ lại",
+   "lesson": "Read it first: which legs, which side, what stays",
    "tnt": 8,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
@@ -573,19 +573,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 8 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 8 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 27,
    "name": "Tock Yard",
    "tier": "N",
-   "lesson": "Cho dãy nhà đổ tới chỗ thùng nổ",
+   "lesson": "Let the row reach the barrels",
    "tnt": 11,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 59,
    "bigCollapse": null,
    "testerPhe": null,
@@ -595,19 +595,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 11 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 28,
    "name": "Dome Works",
    "tier": "H",
-   "lesson": "Chỉ phá mặt ngoài, cẩn thận thùng nổ",
+   "lesson": "Outer sides only. Mind the barrels",
    "tnt": 8,
    "firstTryWin": "0% (bot)",
-   "band": "thắng lần đầu 30–50%, TNT dùng 85–95%",
+   "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -617,19 +617,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá khó, chặt bom, TNT 8 ≤ 20",
-   "next": "đo lại rồi nắn về dải (CURVE-1208)",
+   "issue": "too hard, tight on TNT, TNT 8 ≤ 20 (RULES §3 needs > 20)",
+   "next": "re-measure, then tune into band",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 29,
    "name": "Car Park",
    "tier": "R",
-   "lesson": "Nghỉ: phá chân, các sàn đổ cùng lúc",
+   "lesson": "Breather: Break the legs. The decks come down together",
    "tnt": 10,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
@@ -639,19 +639,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 10 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 30,
    "name": "Lift Bridge",
    "tier": "B",
-   "lesson": "Phá mặt trong: hai toà đổ vào nhau",
+   "lesson": "Inner sides: they fall together",
    "tnt": 6,
    "firstTryWin": "0% (bot)",
-   "band": "thắng lần đầu 25–35%, TNT dùng 85–95%",
+   "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": null,
    "bigCollapse": null,
    "testerPhe": null,
@@ -660,19 +660,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá khó, TNT 6 ≤ 20",
-   "next": "đo lại rồi nắn về dải (CURVE-1208)",
+   "issue": "too hard, TNT 6 ≤ 20 (RULES §3 needs > 20)",
+   "next": "re-measure, then tune into band",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 31,
    "name": "Star Dome",
    "tier": "N",
-   "lesson": "Mở vỏ trước, lõi vẫn tính điểm",
+   "lesson": "Open the shell first. The core still counts",
    "tnt": 19,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 58,
    "bigCollapse": null,
    "testerPhe": null,
@@ -682,19 +682,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 19 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 19 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 32,
    "name": "The Bullet",
    "tier": "N",
-   "lesson": "Kính không chịu lực: phá 2 chân cạnh nhau",
+   "lesson": "Glass holds nothing. Two legs side by side",
    "tnt": 13,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 72,
    "bigCollapse": null,
    "testerPhe": null,
@@ -703,19 +703,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, TNT 13 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT 13 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 33,
    "name": "Shell Hall",
    "tier": "R",
-   "lesson": "Nghỉ: phá nhà kho che trước, rồi tới trụ",
+   "lesson": "Breather: Shed first. Then the piers",
    "tnt": 6,
    "firstTryWin": "50% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -725,19 +725,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá khó, chặt bom, TNT 6 ≤ 20",
-   "next": "đo lại rồi nắn về dải (CURVE-1208)",
+   "issue": "too hard, tight on TNT, TNT 6 ≤ 20 (RULES §3 needs > 20)",
+   "next": "re-measure, then tune into band",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 34,
    "name": "Rivet Depot",
    "tier": "N",
-   "lesson": "Thả toà lên thùng nổ, thùng làm nốt",
+   "lesson": "Drop it on the barrels. They do the rest",
    "tnt": 13,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 64,
    "bigCollapse": null,
    "testerPhe": null,
@@ -747,19 +747,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 13 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 13 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 35,
    "name": "Grand Stage",
    "tier": "H",
-   "lesson": "Hạ tháp ra xa toà xanh",
+   "lesson": "Bring the tower down, away from the blue",
    "tnt": 24,
    "firstTryWin": "50% (bot)",
-   "band": "thắng lần đầu 30–50%, TNT dùng 85–95%",
+   "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -767,19 +767,19 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "thắng lần đầu đạt dải, chặt bom",
+   "issue": "first-try win in band, tight on TNT",
    "next": "",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 36,
    "name": "Harbour Crane",
    "tier": "R",
-   "lesson": "Nghỉ: thép chịu được, phá chỗ nó đứng",
+   "lesson": "Breather: Steel holds. Break what it stands on",
    "tnt": 13,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
@@ -789,19 +789,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, dư bom, TNT 13 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT to spare, TNT 13 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 37,
    "name": "Radio Mast",
    "tier": "N",
-   "lesson": "TNT không cắt thép: cắt cái giữ nó",
+   "lesson": "TNT cannot cut steel. Cut what holds it",
    "tnt": 11,
    "firstTryWin": "9/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 85,
    "bigCollapse": null,
    "testerPhe": null,
@@ -810,19 +810,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "thắng lần đầu đạt dải, chặt bom, TNT 11 ≤ 20",
+   "issue": "first-try win in band, tight on TNT, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 38,
    "name": "Parachute Tower",
    "tier": "N",
-   "lesson": "Thép đổ về phía mở ra, tránh toà xanh",
+   "lesson": "Steel falls where you open it. Keep blue clear",
    "tnt": 11,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 82,
    "bigCollapse": null,
    "testerPhe": null,
@@ -832,19 +832,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom, TNT 11 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 39,
    "name": "Sky Steps",
    "tier": "B",
-   "lesson": "Tháp ra sau, cột ra sau: chồng lên nhau",
+   "lesson": "Tower back. Mast back: stack",
    "tnt": 8,
    "firstTryWin": "50% (bot)",
-   "band": "thắng lần đầu 25–35%, TNT dùng 85–95%",
+   "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -854,19 +854,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom, TNT 8 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT, TNT 8 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 40,
    "name": "Ice Rink",
    "tier": "N",
-   "lesson": "Mở tấm chắn trước, để thùng nổ làm việc",
+   "lesson": "Open the shield first. Then let the drums work",
    "tnt": 9,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 89,
    "bigCollapse": null,
    "testerPhe": null,
@@ -876,19 +876,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom, TNT 9 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT, TNT 9 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 41,
    "name": "The Pencil",
    "tier": "N",
-   "lesson": "Xoay góc nhìn, phá mặt sau",
+   "lesson": "Turn the view. Blast the back",
    "tnt": 11,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 75,
    "bigCollapse": null,
    "testerPhe": null,
@@ -897,19 +897,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, TNT 11 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 42,
    "name": "Tube Bundle",
    "tier": "N",
-   "lesson": "Phá 2 chân cạnh nhau, toà đổ về phía đó",
+   "lesson": "Two legs side by side. It falls that way",
    "tnt": 11,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 78,
    "bigCollapse": null,
    "testerPhe": null,
@@ -918,19 +918,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, TNT 11 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 43,
    "name": "The Splinter",
    "tier": "N",
-   "lesson": "Phá khung ở phía muốn toà đổ",
+   "lesson": "Hit the frame on the side it should fall",
    "tnt": 11,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 78,
    "bigCollapse": null,
    "testerPhe": null,
@@ -939,19 +939,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, TNT 11 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 44,
    "name": "Glass Spine",
    "tier": "SH",
-   "lesson": "Lõi cần nhiều đợt nổ, không phải nhiều TNT",
+   "lesson": "The core needs more blasts, not more TNT",
    "tnt": 26,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 25–35%, TNT dùng 85–95%",
+   "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 92,
    "bigCollapse": null,
    "testerPhe": null,
@@ -959,19 +959,19 @@
     "6"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 45,
    "name": "Stack Tower",
    "tier": "R",
-   "lesson": "Nghỉ: phá 2 chân cạnh nhau",
+   "lesson": "Breather: Two legs side by side. It falls that way",
    "tnt": 12,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 72,
    "bigCollapse": null,
    "testerPhe": null,
@@ -980,19 +980,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, TNT 12 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 46,
    "name": "Palm House",
    "tier": "N",
-   "lesson": "Thùng nổ cũng không cắt thép: phá chân đế",
+   "lesson": "Drums cannot cut steel either. Hit the bases",
    "tnt": 12,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 83,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1002,19 +1002,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom, TNT 12 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 47,
    "name": "Telephone Exchange",
    "tier": "N",
-   "lesson": "Phá khối dưới trước, khối trên rơi xuống an toàn",
+   "lesson": "Lower block first. The upper one lands safe",
    "tnt": 10,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 70,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1023,19 +1023,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, TNT 10 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 48,
    "name": "Five Eaves",
    "tier": "SH",
-   "lesson": "Thả rơi trước: khối nặng chỉ vỡ khi rơi",
+   "lesson": "Drop it first. It only breaks once it falls",
    "tnt": 36,
-   "firstTryWin": "9/10 thường · 3/10 giỏi",
-   "band": "thắng lần đầu 25–35%, TNT dùng 85–95%",
+   "firstTryWin": "9/10 casual · 3/10 expert",
+   "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1043,19 +1043,19 @@
     "6"
    ],
    "meetsStandard": false,
-   "issue": "thường dễ hơn dải, giỏi đạt dải; mọi lần thua sát 82–85%",
-   "next": "vòng 2: nắn bằng toà xung quanh để bot thường về 25–35%",
+   "issue": "casual above band, expert in band; every loss a near-miss at 82–85%",
+   "next": "round 2: tune with surrounding buildings so casual drops to 25–35 %",
    "updated": "2026-12-09",
-   "source": "bot thường + giỏi 10 lượt ở 36 TNT, 09/12"
+   "source": "casual + expert bots, 10 runs each at 36 TNT, 09/12"
   },
   {
    "n": 49,
    "name": "Long Legs",
    "tier": "N",
-   "lesson": "Phá chân: khối nặng vẫn tính điểm",
+   "lesson": "Hit the legs. Heavy pieces still count",
    "tnt": 18,
    "firstTryWin": "70% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 94,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1065,19 +1065,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá khó, chặt bom, TNT 18 ≤ 20",
-   "next": "đo lại rồi nắn về dải (CURVE-1208)",
+   "issue": "too hard, tight on TNT, TNT 18 ≤ 20 (RULES §3 needs > 20)",
+   "next": "re-measure, then tune into band",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 50,
    "name": "Big Bow",
    "tier": "B",
-   "lesson": "Cả hai đổ ra ngoài: phá cả hàng ngoài",
+   "lesson": "Both fall outward: the whole outer row",
    "tnt": 6,
    "firstTryWin": "20% (bot)",
-   "band": "thắng lần đầu 25–35%, TNT dùng 85–95%",
+   "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 67,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1087,19 +1087,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá khó, dư bom, TNT 6 ≤ 20",
-   "next": "đo lại rồi nắn về dải (CURVE-1208)",
+   "issue": "too hard, TNT to spare, TNT 6 ≤ 20 (RULES §3 needs > 20)",
+   "next": "re-measure, then tune into band",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 51,
    "name": "Water Tower Hill",
    "tier": "N",
-   "lesson": "Bồn nặng không sợ TNT: cho rơi trước",
+   "lesson": "Heavy tanks shrug off TNT. Drop them first",
    "tnt": 12,
    "firstTryWin": "10/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 82,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1109,19 +1109,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom, TNT 12 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 52,
    "name": "Twin Hoppers",
    "tier": "N",
-   "lesson": "Thả từng phễu đè lên nhà phía trước",
+   "lesson": "Drop each bin onto the house in front",
    "tnt": 12,
    "firstTryWin": "5/10",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1131,19 +1131,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá khó, chặt bom, TNT 12 ≤ 20",
-   "next": "đo lại rồi nắn về dải (CURVE-1208)",
+   "issue": "too hard, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "next": "re-measure, then tune into band",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 53,
    "name": "High Cistern",
    "tier": "N",
-   "lesson": "Hạ khối nặng xuống trước, rồi phá vỡ",
+   "lesson": "Bring the heavy piece down first. Then crack it",
    "tnt": 20,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 95,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1153,19 +1153,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom, TNT 20 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT, TNT 20 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 54,
    "name": "Canal Row",
    "tier": "SH",
-   "lesson": "Trụ tối cần nhiều lần nổ, đá không sợ TNT",
+   "lesson": "Dark piers need more blasts. Stone ignores TNT",
    "tnt": 24,
    "firstTryWin": "0/10",
-   "band": "thắng lần đầu 25–35%, TNT dùng 85–95%",
+   "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": null,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1173,19 +1173,19 @@
     "6"
    ],
    "meetsStandard": false,
-   "issue": "quá khó",
-   "next": "vách: mở lời giải, toà xanh vào bãi",
+   "issue": "too hard",
+   "next": "wall: needs a redesign (stone ignores TNT, 11-step sequence); recommend Mac redesigns",
    "updated": "2026-12-08",
-   "source": "bot thường 10 lượt (perf 08/12)"
+   "source": "casual bot, 10 runs (perf 08/12)"
   },
   {
    "n": 55,
    "name": "Sky Saucer",
    "tier": "N",
-   "lesson": "Phá 2 chân cạnh nhau, tháp đổ",
+   "lesson": "Break two legs side by side: it falls",
    "tnt": 9,
    "firstTryWin": "0% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": null,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1194,19 +1194,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá khó, TNT 9 ≤ 20",
-   "next": "chờ Khai: về 32 hay giữ 55",
+   "issue": "too hard, TNT 9 ≤ 20 (RULES §3 needs > 20)",
+   "next": "waiting on Khai: back to 32 or keep at 55",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 56,
    "name": "Deco Needle",
    "tier": "H",
-   "lesson": "Phá cả hàng sau",
+   "lesson": "Blast the whole back row",
    "tnt": 7,
    "firstTryWin": "100% (bot)",
-   "band": "thắng lần đầu 30–50%, TNT dùng 85–95%",
+   "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1216,19 +1216,19 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "quá dễ, chặt bom, TNT 7 ≤ 20",
-   "next": "nâng đường cong (CURVE-1208 ưu tiên 5)",
+   "issue": "too easy, tight on TNT, TNT 7 ≤ 20 (RULES §3 needs > 20)",
+   "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 57,
    "name": "Grain Elevator",
    "tier": "N",
-   "lesson": "Bê tông nứt thì vẫn nứt: nổ lại lần nữa",
+   "lesson": "Cracked concrete stays cracked. Hit it again",
    "tnt": 26,
    "firstTryWin": "80% (bot)",
-   "band": "thắng lần đầu 80–90%, TNT dùng 70–80%",
+   "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 88,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1236,19 +1236,19 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "thắng lần đầu đạt dải, chặt bom",
+   "issue": "first-try win in band, tight on TNT",
    "next": "",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   },
   {
    "n": 58,
    "name": "Sister Spires",
    "tier": "H",
-   "lesson": "Tháp trái đổ trái, các tháp khác ra sau",
+   "lesson": "Left spire left. The others back",
    "tnt": 8,
-   "firstTryWin": "40% (tester AI)",
-   "band": "thắng lần đầu 30–50%, TNT dùng 85–95%",
+   "firstTryWin": "40% (AI tester)",
+   "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 75,
    "bigCollapse": null,
    "testerPhe": null,
@@ -1257,10 +1257,10 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "thắng lần đầu đạt dải, dư bom, TNT 8 ≤ 20",
+   "issue": "first-try win in band, TNT to spare, TNT 8 ≤ 20 (RULES §3 needs > 20)",
    "next": "",
    "updated": "2026-12-04",
-   "source": "3 bot + tester AI 24/11–03/12 (bảng 04/12, màn chưa đổi từ đó)"
+   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
   }
  ]
 }
