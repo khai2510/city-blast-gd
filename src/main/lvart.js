@@ -282,7 +282,7 @@
           var v0 = i ? y + 1.0 : 0.1, vh = y2 - v0; if(vh < 0.4) return;
           H.add(host, "box", 0x3A3F44, cx, v0 + vh/2, b.z1 + 0.04, W - 0.2, vh, 0.08); H.add(host, "box", 0x3A3F44, b.x0 - 0.04, v0 + vh/2, cz, 0.08, vh, D - 0.2); H.add(host, "box", 0x3A3F44, b.x1 + 0.04, v0 + vh/2, cz, 0.08, vh, D - 0.2);
           [-W/3, 0, W/3].forEach(function(dx){ H.add(host, "box", 0xBDB7AB, cx + dx, v0 + vh/2, b.z1 + 0.08, 0.35, vh, 0.12); }); }); });
-      ["A", "E"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+      ["A", "E", "G", "H"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
         H.drop(L, function(q, m){ return m.spawn.y + q.o.y > 3.8 && (q.g === "box" || q.g === "ibox") && (q.c === 0xf6f2ea || q.c === 0x6e97ad || q.c === 0xffd98a || q.c === 0x8a5a33); });
         var sl = decks(L, "mdC"), lv = [0].concat(sl.map(function(d){ return d.spawn.y + d.half[1]; }));
         lv.forEach(function(y, i){ if(i === 0) return; var host = sl[i - 1]; var ym = y + 1.7;
@@ -291,9 +291,14 @@
           H.add(host, "box", 0xE3DCCB, cx, ym + 0.8, b.z1 + 0.1, W - 0.4, 0.1, 0.12); }); });
       ["B", "D"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2;
         decks(L, "mdC").forEach(function(d, i, all){ var y = d.spawn.y + d.half[1]; if(i === all.length - 1) return;
-          H.add(d, "box", 0xE3DCCB, cx, y + 0.12, b.z1 + 0.55, W - 1.2, 0.24, 1.1); H.add(d, "box", 0x6E737A, cx, y + 0.7, b.z1 + 1.07, W - 1.2, 0.9, 0.06);
-          H.add(d, "box", 0x6E737A, cx - (W - 1.2)/2, y + 0.7, b.z1 + 0.55, 0.06, 0.9, 1.1); H.add(d, "box", 0x6E737A, cx + (W - 1.2)/2, y + 0.7, b.z1 + 0.55, 0.06, 0.9, 1.1); }); });
+          H.add(d, "box", 0xE3DCCB, cx, y + 0.18, b.z1 + 0.85, W - 0.8, 0.36, 1.7); H.add(d, "box", 0xF3EEE4, cx, y + 0.75, b.z1 + 1.68, W - 0.8, 0.85, 0.1);
+          H.add(d, "box", 0x4A4F5C, cx, y + 0.75, b.z1 + 1.62, W - 1.0, 0.6, 0.04); }); });
       var C = by.C; if(C){ var b = H.box(C), W = b.x1 - b.x0, D = b.z1 - b.z0, top = C.filter(function(m){ return m.key === "g7roofL"; })[0];
+        // r2: a concrete store, not a brick tenement: grey walls, the window grid off, two small high openings a storey
+        C.forEach(function(m){ if(m.key === "bk" || m.key === "bkw") m.tint = 0xA9A398; (m.kd || []).forEach(function(q){ if(q.g === "box" || q.g === "ibox"){ if(q.c === 0xb5543a || q.c === 0x8c3e2b || q.c === 0xc9714e) q.c = 0xA9A398; } }); });
+        H.drop(C, function(q, m){ return m.spawn.y + q.o.y > 3.8 && (q.g === "box" || q.g === "ibox") && (q.c === 0xf6f2ea || q.c === 0x6e97ad || q.c === 0xffd98a || q.c === 0x8a5a33 || q.c === 0xf1e6cc); });
+        decks(C, "mdB").forEach(function(d, i, all){ if(i === all.length - 1) return; var y = d.spawn.y + d.half[1] + 2.3;
+          [-W/4, W/4].forEach(function(dx){ H.add(d, "box", 0x3A3F44, (b.x0 + b.x1)/2 + dx, y, b.z1 + 0.06, 1.2, 0.6, 0.08); }); });
         if(top){ H.add(top, "prism", 0x4F5A68, (b.x0 + b.x1)/2, b.y1 + 1.6, (b.z0 + b.z1)/2, D + 0.5, 3.2, W + 0.6, 0, Math.PI/2, 0);
           H.add(top, "box", 0xE3DCCB, (b.x0 + b.x1)/2, b.y1 - 0.1, (b.z0 + b.z1)/2, W + 0.5, 0.35, D + 0.5); } }
     };

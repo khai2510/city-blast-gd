@@ -70,3 +70,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Feel: FIX-1225 replay + FIX-1237 frame-on-counted-members — merge after Feel's final numbers.
 - [ ] Lane A L6 r3 (16 TNT, AI tester) · Lane B L13 r4 (no push since 15:31, nudged) · Lane C L29/L25 r4, 33 look fix · Level L55 TNT-only.
 - [ ] Khai: TNT>20 rule (28/30/33/35 parked on it), L28 hall 2-stage, L12 lesson, L55 slot/tier.
+- [x] 09/12 20:05 merged since 19:00: L13 lane B final (parked, gate 8) + L13 look pass; Feel bundle (FIX-1225/1237/1238/1239, camhard 58/58); L29 Car Park lane C + look pass; L33 look fix; L48 35 TNT, L50 testers (Level); L26 re-pick + CH31-36 draft (Level Art). next 0f9cbab. Cards 44–51.
+- [ ] Lane C: 27 r2 → 26b (PICK-26b A) → 31/32/34 (option A) → 36. 35 parked.
+- [ ] Lane A L3 r3 (14 TNT) · Lane B L18 (AI testers) · Level L48 testers @35 → L44 @26 · Level Art gate-10 score L29.
+- [ ] Khai: TNT sprite rim (TF6, Cần Khai 23); % bar + blue-limit + tap-miss UI (row 21).
