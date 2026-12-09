@@ -61,3 +61,5 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [x] Merge ws-art 15119e9 (UX-200 fixed) into next: build OK, physprof identical to main on slots 1,5,20,40 (09/12).
 - [x] Merge ws-level (58 order) + ws-lvart 7b1fa2e into next (09/12): build OK 55 steps, physprof identical to ws-level on 1/12/29/48. check-order.js FAILs the same on ws-level (audit file still lists 56 levels).
 - [ ] Get a benchmark of the competitor's numbers (first-try win, time per level, collapse share) from the Mac play-through brief; fill the benchmark column.
+- [x] 09/12 17:05 CAM-NEAR guard (Feel 23da3d5): camera B không cắt toà lúc mở màn (L18/L30/L35/L48), merged next 8fa2f7f, gates xanh.
+- [ ] Làn A L7 r4 + L12 card · Làn B L13 · Làn C L28 r2: WIP, gộp khi lane báo xong.
