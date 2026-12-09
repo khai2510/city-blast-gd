@@ -7,7 +7,7 @@
  *   A*   default build, every new slot shows its new image (computed style of the live element = the asset's data URI):
  *        A1 Home (Play, gear, coin pill + coin, avatar, tab bar, selected tab, tab icons, the 10 Home layers H01-H09 / L14, the baked
  *        hero layer hidden), A2 City map (back, locked / current node, Map tab icon), A3 Settings (panel, ribbon, toggles, Done),
- *        A4 Upgrades (close, coin pill), A5 Hard 34 booster picker (close, panel, booster icons), A6 L1 tutorial (hand, speech bubble),
+ *        A4 Upgrades (close, coin pill), A5 Hard booster picker, the Hard slot nearest 34 (close, panel, booster icons), A6 L1 tutorial (hand, speech bubble),
  *        A7 L2 planning (level pill, gear disc), A8 lose card (panel, ribbon, meter track / fill, Try Again), A9 the 3D inputs
  *        (GEM_TEX textures T01-T07, lot T09, lawn T10, charge sprite I01; the timber / brick / concrete families carry the g7 keys)
  *   B1   ?fx1203e=0: no fx3e / gem class, no element on Home / Map / Settings / L2 shows any new image, the baked hero is back
@@ -127,9 +127,15 @@ const rects = (p) => p.evaluate((L) => { if(!document.getElementById('fxNoAnim')
     slot('A4b', 'Upgrades coin pill', (await cs(p, '#shopCoins')).bi, 'pill-coin');
     await close(p);
   }
-  // ================= A5 Hard 34 booster picker
+  // ================= A5 Hard booster picker (was slot 34; the 58-level order 09/12 moved it: the Hard slot nearest 34 is read from the
+  // level data, boss slots left out)
   {
-    const p = await open('', seed({ level: 33, coins: 300 }));
+    let HL = 33;
+    { const q = await open('', seed({ level: 0, coins: 0 }));
+      const t = await q.evaluate(() => window.__blast.tap2 && window.__blast.tap2.table ? window.__blast.tap2.table() : []).catch(() => []);
+      const hs = t.filter(r => r.hard && !r.boss && r.L >= 13).map(r => r.L - 1).sort((a, b) => Math.abs(a - 33) - Math.abs(b - 33) || a - b);
+      if (hs.length) HL = hs[0]; console.log('     A5 Hard level = ' + (HL + 1) + ' (of ' + t.length + ')'); await close(q); }
+    const p = await open('', seed({ level: HL, coins: 300 }));
     await tap(p, '#play', 2200); await magenta(p, 'picker');
     item('A5a', 'picker close = I09 glyph', has((await cs(p, '#bpClose')).bg, 'ic-close'));
     { const v = (await cs(p, '#bPick .bcard')).bi;   // Art WS r4 08/12: a Hard level's picker wears the purple frame (gemart/fix_r4.py: P1 panel recoloured)
