@@ -12,6 +12,15 @@
     if (new URLSearchParams(location.search).get('ux1208') === '0') return;
     var B = function () { return window.__blast; };
     var rm = function () { return document.documentElement.classList.contains('rm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
+    // the game's own result flight (flyBonus) restarts the pill from the old bank when its coins leave the card: once the stamp has
+    // counted the pill to the bank, lower writes are put back until the screen changes (its coins still land and bump the pill)
+    var hold = { v:null, mo:null, t:0 };
+    function holdPill(v) { var ct = document.getElementById('coinTxt'); if (!ct || !window.MutationObserver) return; hold.v = v; hold.t = performance.now();
+      if (hold.mo) return;
+      hold.mo = new MutationObserver(function () { var b = B() && B().state && B().state(); if (hold.v == null) return;
+        if (!b || b.screen === 'title' || b.screen === 'game' || performance.now() - hold.t > 6000) { hold.v = null; hold.mo.disconnect(); hold.mo = null; return; }
+        var cur = +String(ct.textContent).replace(/\D/g, '') || 0; if (cur < hold.v) ct.textContent = hold.v; });
+      hold.mo.observe(ct, { childList:true, characterData:true, subtree:true }); }
     var last = null, stampT = 0, gift = null, scr0 = '';   // gift: the reward the last stamp showed {c, t} (UX-201 hand-off)
     function stamp(r) {
       var old = document.getElementById('ux8Stamp'); if (old) old.remove();
@@ -27,12 +36,19 @@
       // run 09/12: the first result frame carries a provisional total (coins and debrisCoins both 181 -> "+362") before the
       // game settles on t2Reward (+10, what the wallet gets). Only t2Reward is trusted; plain coins only if it never comes.
       var lock = c > 0; gift = { c:c, t:performance.now(), el:d };
+      // Feel via Lead 09/12: the in-level coin pill at the top kept the old bank (0) while the stamp counted +N, then jumped (L3) or never
+      // moved before Home (L2). It now counts with the stamp, from the old bank to the bank Home shows (the wallet is already written at
+      // the result: #hCoinTxt holds it). Display only; it never goes down and never above the wallet.
+      var ct = document.getElementById('coinTxt'), hc = document.getElementById('hCoinTxt');
+      var pill = function (t, sh) { if (!ct || !hc) return; var b = B() && B().state && B().state(); if (b && b.screen === 'title') return;
+        var wal = +String(hc.textContent).replace(/\D/g, ''); if (!(wal >= t)) return; var cur = +String(ct.textContent).replace(/\D/g, '') || 0;
+        var v = Math.min(wal, Math.max(cur, wal - t + sh)); if (v !== cur) ct.textContent = v; if (v === wal) holdPill(wal); };
       (function tick(now) { var b = B(), x = b && b.state && b.state().result;
         if (x && x.ok && x.t2Reward != null) { tgt = +x.t2Reward; lock = true; }
         if (gift && tgt > 0) gift.c = tgt;
         else if (!lock && x && x.ok && now - t0 > 1200) tgt = +x.coins || 0;
-        if (tgt > 0) { row.hidden = false; var k = rm() ? 1 : Math.max(0, Math.min(1, (now - t0) / 700)); shown = Math.round(tgt * (1 - Math.pow(1 - k, 3))); n.textContent = shown; }
-        if (d.isConnected && now - t0 < 1600) requestAnimationFrame(tick); else if (tgt > 0) n.textContent = tgt; })(performance.now());
+        if (tgt > 0) { row.hidden = false; var k = rm() ? 1 : Math.max(0, Math.min(1, (now - t0) / 700)); shown = Math.round(tgt * (1 - Math.pow(1 - k, 3))); n.textContent = shown; pill(tgt, shown); }
+        if (d.isConnected && now - t0 < 1600) requestAnimationFrame(tick); else if (tgt > 0) { n.textContent = tgt; pill(tgt, tgt); } })(performance.now());
       // the game's screen change (tutorial levels go Home at once) clears foreign overlays: put the stamp back until its 1.8 s are up
       var alive = true, mo = window.MutationObserver ? new MutationObserver(function () { if (alive && !d.isConnected) document.documentElement.appendChild(d); }) : null;
       if (mo) { mo.observe(document.documentElement, { childList: true }); mo.observe(document.body, { childList: true }); }
