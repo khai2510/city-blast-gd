@@ -1,0 +1,22 @@
+# Slot 10 · Fire Lookout · card (lane A, D-blast-LVPROC3, 09/12)
+
+Stage: wood. Tier: N. Lesson kept: "Two legs side by side tip it that way." (L1). Level's plan for 10 is L4 "break the top, undo the bottom"
+(heavy drop7 cab) — asked the Lead 09/12, open.
+
+## 1. Card
+| Item | Content |
+|---|---|
+| Feel | "Tip the 35 m lookout tower across the ranger yard." |
+| Wow | the lookout falling onto the ore bins |
+| First try fails because | TNT on single legs: the tower leans and stays |
+| TNT | 12. Used on a win 70–80 % |
+| First-try band | 80–90 % |
+
+## 2. Round 0 (next)
+P0-1: casual 8/10 · expert 10/10 · TNT used 100 % (FAIL 7) · best-3 43 · half 44.
+lv.js --fast: lookout 29.7 m (wood ≥ 30), sheds B/C 3.7 m, cabins E/F 4.2 m (≥ 12), same layout type as 9 and 11 → 9 rows fail.
+
+## 3. Round 1
+- Lookout `wsLookout` 4 → 5 storeys (34.9 m, same design).
+- Sheds and cabins removed; two half-timbered lodges (`wsMarketRow`, 16.8 m) added; ore bins D, G (19.4 m) kept.
+- Asymmetric layout: lookout left (−14, −6); bins back right (3, −17), (19, −17); lodges in the gaps (11, −3), (−4, 8). Pad (1, −4) r 28.
