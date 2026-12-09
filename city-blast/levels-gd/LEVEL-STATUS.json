@@ -3,16 +3,18 @@
  "order": "58 levels, ORDER-1207 (ws-level)",
  "summary": {
   "levels": 58,
-  "measured": 58,
+  "measuredOn": "next 7af2a05, 2026-12-09",
+  "gate3_best3_under50": 19,
+  "gate4_half_under85": 31,
   "gate6_firstTryInBand": 9,
-  "gate7_tntUsedInBand": 9,
+  "gate7_tntUsedInBand": 14,
   "tntRule_s3_ok": 18,
-  "fullGateRun": [
-   6,
-   12
-  ],
-  "meetsStandard": 0,
-  "note": "Only L6 and L12 have the full gate run (lv.js check). The others have bot numbers only (08/12 or 04/12); unmeasured gates are left empty and do not count as passed."
+  "tooEasy": 39,
+  "tooHard": 10,
+  "inBand": 9,
+  "note": "Bots only (casual first-try for gate 6; casual TNT used for gate 7). Gates 0, 8, 10, 11 are not part of this batch. Real-tester numbers on next will replace bot first-try for 1–10.",
+  "passesAllBotGates": 1,
+  "meetsStandard": 0
  },
  "levels": [
   {
@@ -21,19 +23,24 @@
    "tier": "T",
    "lesson": "A post holds a building up. Hit the posts",
    "tnt": 4,
-   "firstTryWin": "90% (AI tester)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 100,
+   "tntUsedOnWin": 75,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
+    "6",
     "7"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT",
+   "issue": "too easy, TNT used in band, best-3 100 %",
    "next": "",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 100,
+   "half": 100
   },
   {
    "n": 2,
@@ -41,20 +48,21 @@
    "tier": "T",
    "lesson": "Two legs side by side tip it over",
    "tnt": 11,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "6",
-    "7"
+    "6"
    ],
    "meetsStandard": false,
    "issue": "too easy, tight on TNT",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 45,
+   "half": 47
   },
   {
    "n": 3,
@@ -62,20 +70,22 @@
    "tier": "T",
    "lesson": "Two tower legs side by side tip it over",
    "tnt": 11,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 93,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "6",
-    "7"
+    "3",
+    "6"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT",
+   "issue": "too easy, tight on TNT, best-3 52 %",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 52,
+   "half": 58
   },
   {
    "n": 4,
@@ -83,19 +93,22 @@
    "tier": "N",
    "lesson": "Two legs side by side tip it over",
    "tnt": 12,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 71,
+   "tntUsedOnWin": 70,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "6"
+    "6",
+    "7"
    ],
    "meetsStandard": false,
-   "issue": "too easy",
+   "issue": "too easy, TNT used in band",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 48,
+   "half": 62
   },
   {
    "n": 5,
@@ -103,7 +116,7 @@
    "tier": "N",
    "lesson": "Two legs side by side tip it over",
    "tnt": 13,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 95,
    "bigCollapse": null,
@@ -115,8 +128,10 @@
    "meetsStandard": false,
    "issue": "too easy, tight on TNT",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 47,
+   "half": 51
   },
   {
    "n": 6,
@@ -124,22 +139,23 @@
    "tier": "N",
    "lesson": "Sweep: drop the tall pavilion onto the row",
    "tnt": 11,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 87,
+   "tntUsedOnWin": 88,
    "bigCollapse": 100,
    "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "6",
-    "7",
-    "A"
+    "7"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT",
+   "issue": "too easy, tight on TNT, best-3 54 %",
    "next": "waiting on Khai: 11 or 12 TNT (recommend 12)",
    "updated": "2026-12-09",
-   "source": "lv.js check round 2 (11 TNT) 09/12; AI testers 3/3 at 12 TNT"
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 54,
+   "half": 55
   },
   {
    "n": 7,
@@ -147,20 +163,21 @@
    "tier": "R",
    "lesson": "Breather: break two legs on one side, it falls there",
    "tnt": 15,
-   "firstTryWin": "1/3 (AI tester)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": null,
+   "tntUsedOnWin": 87,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "6",
-    "A"
+    "6"
    ],
    "meetsStandard": false,
-   "issue": "too hard",
+   "issue": "too easy, tight on TNT",
    "next": "new layout different from L6, drop own camera angle; re-measure after Feel fixes the camera",
-   "updated": "2026-12-08",
-   "source": "AI testers 08/12 (2 losses caused by the camera)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 44,
+   "half": 50
   },
   {
    "n": 8,
@@ -168,21 +185,22 @@
    "tier": "H",
    "lesson": "Two legs side by side on every building (planned: clear the front to reach the back)",
    "tnt": 11,
-   "firstTryWin": "4/10",
+   "firstTryWin": "4/10 casual · 10/10 expert",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
     "0",
-    "7",
-    "A"
+    "7"
    ],
    "meetsStandard": false,
    "issue": "first-try win in band, tight on TNT",
    "next": "keep the old version; move the \"clear the front, reach the back\" lesson to a Normal level (recommended)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 46,
+   "half": 82
   },
   {
    "n": 9,
@@ -190,7 +208,7 @@
    "tier": "R",
    "lesson": "Breather: two legs side by side tip it over",
    "tnt": 10,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 84,
    "bigCollapse": null,
@@ -198,14 +216,15 @@
    "gatesFailed": [
     "0",
     "6",
-    "7",
-    "A"
+    "7"
    ],
    "meetsStandard": false,
    "issue": "too easy, tight on TNT",
    "next": "move 2 buildings inside the pad, new layout",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 41,
+   "half": 43
   },
   {
    "n": 10,
@@ -213,21 +232,22 @@
    "tier": "N",
    "lesson": "Two legs side by side, aim the fall (planned: break the top to undo the bottom)",
    "tnt": 12,
-   "firstTryWin": "8/10",
+   "firstTryWin": "8/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
     "0",
-    "7",
-    "A"
+    "7"
    ],
    "meetsStandard": false,
    "issue": "first-try win in band, tight on TNT",
    "next": "new lesson \"break the top, undo the bottom\"; side buildings ≥ 12 m",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 43,
+   "half": 44
   },
   {
    "n": 11,
@@ -235,19 +255,19 @@
    "tier": "R",
    "lesson": "Breather: two brick piers side by side bring it down",
    "tnt": 12,
-   "firstTryWin": "8/10",
+   "firstTryWin": "8/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 99,
+   "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
-   "gatesFailed": [
-    "7"
-   ],
+   "gatesFailed": [],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT",
+   "issue": "first-try win in band, tight on TNT; passes all bot gates, still needs gates 8 (AI tester) and 10 (architecture review)",
    "next": "",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 31,
+   "half": 35
   },
   {
    "n": 12,
@@ -255,24 +275,24 @@
    "tier": "N",
    "lesson": "Break a whole side of piers, it falls there",
    "tnt": 22,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 53,
+   "tntUsedOnWin": 52,
    "bigCollapse": 100,
    "testerPhe": 3.7,
    "gatesFailed": [
     "10",
-    "3",
-    "4",
     "6",
     "7",
     "8"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare",
+   "issue": "too easy, TNT to spare, best-3/half not measured (gate.js timed out)",
    "next": "round 4: stiff base did not help (best-3 78 %); testing a stepped row layout (approved drawing B)",
-   "updated": "2026-12-08",
-   "source": "lv.js check round 3 08/12; AI testers 3/3 (round 2)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": null,
+   "half": null
   },
   {
    "n": 13,
@@ -280,21 +300,22 @@
    "tier": "N",
    "lesson": "Brick piers carry it. Two side by side",
    "tnt": 12,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
     "6",
-    "7",
     "A"
    ],
    "meetsStandard": false,
    "issue": "too easy, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 32,
+   "half": 36
   },
   {
    "n": 14,
@@ -302,21 +323,25 @@
    "tier": "N",
    "lesson": "One push. Let it fall into the row",
    "tnt": 14,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 65,
+   "tntUsedOnWin": 64,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 14 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 76 %, TNT 14 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 76,
+   "half": 99
   },
   {
    "n": 15,
@@ -324,20 +349,25 @@
    "tier": "R",
    "lesson": "Breather: Bring it down in front. Keep the blue safe",
    "tnt": 11,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 73,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
+    "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 95 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 95,
+   "half": 100
   },
   {
    "n": 16,
@@ -345,20 +375,25 @@
    "tier": "N",
    "lesson": "Turn the view. Blast the back",
    "tnt": 11,
-   "firstTryWin": "9/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 62,
+   "tntUsedOnWin": 60,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
+    "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, TNT to spare, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 71,
+   "half": 98
   },
   {
    "n": 17,
@@ -366,21 +401,25 @@
    "tier": "N",
    "lesson": "Small blasts drop it in place. Keep blue clear",
    "tnt": 11,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 64,
+   "tntUsedOnWin": 65,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 88 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 88,
+   "half": 91
   },
   {
    "n": 18,
@@ -388,7 +427,7 @@
    "tier": "H",
    "lesson": "Two legs side by side: it falls that way",
    "tnt": 25,
-   "firstTryWin": "0% (AI tester)",
+   "firstTryWin": "0/10 casual · 0/10 expert",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": null,
    "bigCollapse": null,
@@ -397,10 +436,12 @@
     "6"
    ],
    "meetsStandard": false,
-   "issue": "too hard",
+   "issue": "too hard, far losses (< 50 %)",
    "next": "waiting on Khai: option A/B/C",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 3,
+   "half": 28
   },
   {
    "n": 19,
@@ -408,21 +449,25 @@
    "tier": "N",
    "lesson": "It falls toward the legs you break. Turn around",
    "tnt": 10,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 55,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 71 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 71,
+   "half": 97
   },
   {
    "n": 20,
@@ -430,21 +475,25 @@
    "tier": "R",
    "lesson": "Breather: Glass breaks. It holds nothing up",
    "tnt": 12,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 67,
+   "tntUsedOnWin": 68,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 98 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 98,
+   "half": 100
   },
   {
    "n": 21,
@@ -452,21 +501,23 @@
    "tier": "N",
    "lesson": "Tall towers fall where their feet go. Aim inward",
    "tnt": 10,
-   "firstTryWin": "10/10",
+   "firstTryWin": "9/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 65,
+   "tntUsedOnWin": 64,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "6",
-    "7",
+    "3",
+    "4",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "first-try win in band, TNT to spare, best-3 91 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 91,
+   "half": 97
   },
   {
    "n": 22,
@@ -474,21 +525,25 @@
    "tier": "N",
    "lesson": "It falls where the legs go. Look round",
    "tnt": 10,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 68 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 68,
+   "half": 100
   },
   {
    "n": 23,
@@ -496,21 +551,25 @@
    "tier": "N",
    "lesson": "Glass holds nothing. Hit the frame",
    "tnt": 12,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 69,
+   "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 60 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 60,
+   "half": 100
   },
   {
    "n": 24,
@@ -518,21 +577,24 @@
    "tier": "N",
    "lesson": "Aim it at the hall. Turn the view",
    "tnt": 15,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "9/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 53,
+   "tntUsedOnWin": 64,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "6",
+    "3",
+    "4",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 15 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "first-try win in band, TNT to spare, best-3 98 %, TNT 15 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 98,
+   "half": 99
   },
   {
    "n": 25,
@@ -540,21 +602,25 @@
    "tier": "N",
    "lesson": "Red drums blast for free",
    "tnt": 11,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 82,
+   "tntUsedOnWin": 80,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 89 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 89,
+   "half": 94
   },
   {
    "n": 26,
@@ -562,21 +628,25 @@
    "tier": "N",
    "lesson": "Read it first: which legs, which side, what stays",
    "tnt": 8,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 8 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 87 %, TNT 8 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 87,
+   "half": 88
   },
   {
    "n": 27,
@@ -584,21 +654,25 @@
    "tier": "N",
    "lesson": "Let the row reach the barrels",
    "tnt": 11,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 59,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 70 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 70,
+   "half": 100
   },
   {
    "n": 28,
@@ -606,21 +680,22 @@
    "tier": "H",
    "lesson": "Outer sides only. Mind the barrels",
    "tnt": 8,
-   "firstTryWin": "0% (bot)",
+   "firstTryWin": "0/10 casual · 0/10 expert",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
-   "tntUsedOnWin": 100,
+   "tntUsedOnWin": null,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
     "6",
-    "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, tight on TNT, TNT 8 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too hard, TNT 8 ≤ 20 (RULES §3 needs > 20)",
    "next": "re-measure, then tune into band",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 45,
+   "half": 48
   },
   {
    "n": 29,
@@ -628,12 +703,13 @@
    "tier": "R",
    "lesson": "Breather: Break the legs. The decks come down together",
    "tnt": 10,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "4",
     "6",
     "7",
     "A"
@@ -641,8 +717,10 @@
    "meetsStandard": false,
    "issue": "too easy, TNT to spare, TNT 10 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 49,
+   "half": 96
   },
   {
    "n": 30,
@@ -650,20 +728,24 @@
    "tier": "B",
    "lesson": "Inner sides: they fall together",
    "tnt": 6,
-   "firstTryWin": "0% (bot)",
+   "firstTryWin": "1/10 casual · 0/10 expert",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
-   "tntUsedOnWin": null,
+   "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "6",
+    "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, TNT 6 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too hard, tight on TNT, best-3 82 %, TNT 6 ≤ 20 (RULES §3 needs > 20)",
    "next": "re-measure, then tune into band",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 82,
+   "half": 38
   },
   {
    "n": 31,
@@ -671,21 +753,24 @@
    "tier": "N",
    "lesson": "Open the shell first. The core still counts",
    "tnt": 19,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 58,
+   "tntUsedOnWin": 74,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 19 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 76 %, TNT 19 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 76,
+   "half": 74
   },
   {
    "n": 32,
@@ -693,20 +778,25 @@
    "tier": "N",
    "lesson": "Glass holds nothing. Two legs side by side",
    "tnt": 13,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 72,
+   "tntUsedOnWin": 71,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
+    "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT 13 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 66 %, TNT 13 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 66,
+   "half": 99
   },
   {
    "n": 33,
@@ -714,21 +804,24 @@
    "tier": "R",
    "lesson": "Breather: Shed first. Then the piers",
    "tnt": 6,
-   "firstTryWin": "50% (bot)",
+   "firstTryWin": "6/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, tight on TNT, TNT 6 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too hard, tight on TNT, best-3 92 %, far losses (< 50 %), TNT 6 ≤ 20 (RULES §3 needs > 20)",
    "next": "re-measure, then tune into band",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 92,
+   "half": 82
   },
   {
    "n": 34,
@@ -736,21 +829,25 @@
    "tier": "N",
    "lesson": "Drop it on the barrels. They do the rest",
    "tnt": 13,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 64,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 13 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 53 %, TNT 13 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 53,
+   "half": 98
   },
   {
    "n": 35,
@@ -758,19 +855,22 @@
    "tier": "H",
    "lesson": "Bring the tower down, away from the blue",
    "tnt": 24,
-   "firstTryWin": "50% (bot)",
+   "firstTryWin": "7/10 casual · 0/10 expert",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "6",
     "7"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT",
+   "issue": "too easy, tight on TNT",
    "next": "",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 7,
+   "half": 54
   },
   {
    "n": 36,
@@ -778,21 +878,25 @@
    "tier": "R",
    "lesson": "Breather: Steel holds. Break what it stands on",
    "tnt": 13,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 62,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, TNT 13 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 50 %, TNT 13 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 50,
+   "half": 98
   },
   {
    "n": 37,
@@ -800,20 +904,23 @@
    "tier": "N",
    "lesson": "TNT cannot cut steel. Cut what holds it",
    "tnt": 11,
-   "firstTryWin": "9/10",
+   "firstTryWin": "9/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 85,
+   "tntUsedOnWin": 79,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "7",
+    "3",
+    "4",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "first-try win in band, TNT used in band, best-3 85 %, far losses (< 50 %), TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 85,
+   "half": 88
   },
   {
    "n": 38,
@@ -821,21 +928,24 @@
    "tier": "N",
    "lesson": "Steel falls where you open it. Keep blue clear",
    "tnt": 11,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 82,
+   "tntUsedOnWin": 76,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 95 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 95,
+   "half": 83
   },
   {
    "n": 39,
@@ -843,21 +953,24 @@
    "tier": "B",
    "lesson": "Tower back. Mast back: stack",
    "tnt": 8,
-   "firstTryWin": "50% (bot)",
+   "firstTryWin": "0/10 casual · 10/10 expert",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, TNT 8 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too hard, tight on TNT, best-3 75 %, far losses (< 50 %), TNT 8 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 75,
+   "half": 46
   },
   {
    "n": 40,
@@ -865,21 +978,22 @@
    "tier": "N",
    "lesson": "Open the shield first. Then let the drums work",
    "tnt": 9,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "8/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 89,
+   "tntUsedOnWin": 93,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "6",
-    "7",
+    "3",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, TNT 9 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "first-try win in band, tight on TNT, best-3 95 %, TNT 9 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 95,
+   "half": 72
   },
   {
    "n": 41,
@@ -887,20 +1001,25 @@
    "tier": "N",
    "lesson": "Turn the view. Blast the back",
    "tnt": 11,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 75,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
+    "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 77 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 77,
+   "half": 98
   },
   {
    "n": 42,
@@ -908,20 +1027,25 @@
    "tier": "N",
    "lesson": "Two legs side by side. It falls that way",
    "tnt": 11,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 78,
+   "tntUsedOnWin": 77,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
+    "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 71,
+   "half": 97
   },
   {
    "n": 43,
@@ -929,20 +1053,25 @@
    "tier": "N",
    "lesson": "Hit the frame on the side it should fall",
    "tnt": 11,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 78,
+   "tntUsedOnWin": 79,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
+    "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 64 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 64,
+   "half": 98
   },
   {
    "n": 44,
@@ -950,19 +1079,21 @@
    "tier": "SH",
    "lesson": "The core needs more blasts, not more TNT",
    "tnt": 26,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
-   "tntUsedOnWin": 92,
+   "tntUsedOnWin": 95,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
     "6"
    ],
    "meetsStandard": false,
-   "issue": "too easy",
+   "issue": "too easy, TNT used in band",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 3,
+   "half": 28
   },
   {
    "n": 45,
@@ -970,20 +1101,25 @@
    "tier": "R",
    "lesson": "Breather: Two legs side by side. It falls that way",
    "tnt": 12,
-   "firstTryWin": "10/10",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 72,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
+    "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 67 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 67,
+   "half": 99
   },
   {
    "n": 46,
@@ -991,21 +1127,25 @@
    "tier": "N",
    "lesson": "Drums cannot cut steel either. Hit the bases",
    "tnt": 12,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 83,
+   "tntUsedOnWin": 75,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 92 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 92,
+   "half": 96
   },
   {
    "n": 47,
@@ -1013,20 +1153,24 @@
    "tier": "N",
    "lesson": "Lower block first. The upper one lands safe",
    "tnt": 10,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 70,
+   "tntUsedOnWin": 80,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 88 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 88,
+   "half": 91
   },
   {
    "n": 48,
@@ -1034,19 +1178,22 @@
    "tier": "SH",
    "lesson": "Drop it first. It only breaks once it falls",
    "tnt": 36,
-   "firstTryWin": "9/10 casual · 3/10 expert",
+   "firstTryWin": "0/10 casual · 10/10 expert",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "6"
+    "6",
+    "7"
    ],
    "meetsStandard": false,
-   "issue": "casual above band, expert in band; every loss a near-miss at 82–85%",
+   "issue": "too hard, tight on TNT",
    "next": "round 2: tune with surrounding buildings so casual drops to 25–35 %",
    "updated": "2026-12-09",
-   "source": "casual + expert bots, 10 runs each at 36 TNT, 09/12"
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 8,
+   "half": 25
   },
   {
    "n": 49,
@@ -1054,21 +1201,24 @@
    "tier": "N",
    "lesson": "Hit the legs. Heavy pieces still count",
    "tnt": 18,
-   "firstTryWin": "70% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 94,
+   "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, tight on TNT, TNT 18 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, tight on TNT, best-3 66 %, TNT 18 ≤ 20 (RULES §3 needs > 20)",
    "next": "re-measure, then tune into band",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 66,
+   "half": 67
   },
   {
    "n": 50,
@@ -1076,21 +1226,25 @@
    "tier": "B",
    "lesson": "Both fall outward: the whole outer row",
    "tnt": 6,
-   "firstTryWin": "20% (bot)",
+   "firstTryWin": "0/10 casual · 10/10 expert",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 67,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
+    "4",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, TNT to spare, TNT 6 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too hard, TNT to spare, best-3 89 %, TNT 6 ≤ 20 (RULES §3 needs > 20)",
    "next": "re-measure, then tune into band",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 89,
+   "half": 90
   },
   {
    "n": 51,
@@ -1098,43 +1252,47 @@
    "tier": "N",
    "lesson": "Heavy tanks shrug off TNT. Drop them first",
    "tnt": 12,
-   "firstTryWin": "10/10",
+   "firstTryWin": "9/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 82,
+   "tntUsedOnWin": 89,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
-    "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "first-try win in band, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 17,
+   "half": 41
   },
   {
    "n": 52,
    "name": "Twin Hoppers",
    "tier": "N",
    "lesson": "Drop each bin onto the house in front",
-   "tnt": 12,
-   "firstTryWin": "5/10",
+   "tnt": 13,
+   "firstTryWin": "9/10 casual (TUNE test) · 10/10 casual in build · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 100,
+   "tntUsedOnWin": 92,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
-   "next": "re-measure, then tune into band",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "issue": "wall removed; now slightly too easy and tight on TNT (~92 %); houses 8.4 m < 15 m (architecture); TNT 13 ≤ 20 (RULES §3 needs > 20)",
+   "next": "rebuild later with taller side buildings and > 20 TNT (concrete stage)",
+   "updated": "2026-12-09",
+   "source": "lane D fix b7bbd20 on ws-level, casual 10 runs in build + TUNE test",
+   "best3": 55,
+   "half": 29
   },
   {
    "n": 53,
@@ -1142,21 +1300,24 @@
    "tier": "N",
    "lesson": "Bring the heavy piece down first. Then crack it",
    "tnt": 20,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 95,
+   "tntUsedOnWin": 98,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, TNT 20 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, tight on TNT, best-3 65 %, TNT 20 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 65,
+   "half": 70
   },
   {
    "n": 54,
@@ -1164,7 +1325,7 @@
    "tier": "SH",
    "lesson": "Dark piers need more blasts. Stone ignores TNT",
    "tnt": 24,
-   "firstTryWin": "0/10",
+   "firstTryWin": "0/10 casual · 0/10 expert",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": null,
    "bigCollapse": null,
@@ -1173,10 +1334,12 @@
     "6"
    ],
    "meetsStandard": false,
-   "issue": "too hard",
+   "issue": "too hard, far losses (< 50 %)",
    "next": "wall: needs a redesign (stone ignores TNT, 11-step sequence); recommend Mac redesigns",
-   "updated": "2026-12-08",
-   "source": "casual bot, 10 runs (perf 08/12)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 2,
+   "half": 5
   },
   {
    "n": 55,
@@ -1184,7 +1347,7 @@
    "tier": "N",
    "lesson": "Break two legs side by side: it falls",
    "tnt": 9,
-   "firstTryWin": "0% (bot)",
+   "firstTryWin": "0/10 casual · 0/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": null,
    "bigCollapse": null,
@@ -1194,10 +1357,12 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, TNT 9 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too hard, far losses (< 50 %), TNT 9 ≤ 20 (RULES §3 needs > 20)",
    "next": "waiting on Khai: back to 32 or keep at 55",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 7,
+   "half": 11
   },
   {
    "n": 56,
@@ -1205,21 +1370,24 @@
    "tier": "H",
    "lesson": "Blast the whole back row",
    "tnt": 7,
-   "firstTryWin": "100% (bot)",
+   "firstTryWin": "10/10 casual · 10/10 expert",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
-   "tntUsedOnWin": 100,
+   "tntUsedOnWin": 81,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, TNT 7 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT to spare, best-3 82 %, TNT 7 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 82,
+   "half": 72
   },
   {
    "n": 57,
@@ -1227,19 +1395,22 @@
    "tier": "N",
    "lesson": "Cracked concrete stays cracked. Hit it again",
    "tnt": 26,
-   "firstTryWin": "80% (bot)",
+   "firstTryWin": "10/10 casual · 0/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 88,
+   "tntUsedOnWin": 100,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "6",
     "7"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT",
+   "issue": "too easy, tight on TNT",
    "next": "",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 22,
+   "half": 30
   },
   {
    "n": 58,
@@ -1247,20 +1418,23 @@
    "tier": "H",
    "lesson": "Left spire left. The others back",
    "tnt": 8,
-   "firstTryWin": "40% (AI tester)",
+   "firstTryWin": "4/10 casual · 10/10 expert",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 75,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
+    "3",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, TNT to spare, TNT 8 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "first-try win in band, TNT to spare, best-3 90 %, TNT 8 ≤ 20 (RULES §3 needs > 20)",
    "next": "",
-   "updated": "2026-12-04",
-   "source": "3 bots + AI testers 24/11–03/12 (04/12 table; level unchanged since)"
+   "updated": "2026-12-09",
+   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "best3": 90,
+   "half": 47
   }
  ]
 }

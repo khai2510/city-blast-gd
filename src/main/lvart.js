@@ -112,7 +112,8 @@
           if(q.g === "box" && q.c === 0x9c4a2b && q.s.z > 0.4 && q.s.z < 0.6 && q.s.x > 2){ q.s.z = 0.95; q.o.z += 0.22; q.c = 0xE6DCC8; }
           if(q.g === "box" && q.c === 0x6e97ad && q.s.z > 0.5 && q.s.z < 0.6){ q.s.z = 1.0; q.o.z += 0.22; q.s.y *= 0.8; }
           if(q.g === "box" && q.c === 0xefe6d2 && Math.abs(q.s.x - 1.0) < 0.05 && Math.abs(q.s.y - 1.9) < 0.05 && q.s.z < 0.1) adds.push([b, b.spawn.x + q.o.x, b.spawn.y + q.o.y + 0.95, b.spawn.z + q.o.z]); }); });
-        adds.forEach(function(t){ H.add(t[0], "cyl", 0xEFE6D2, t[1], t[2], t[3] + 0.02, 1.0, 0.1, 1.0, Math.PI/2, 0, 0); H.add(t[0], "cyl", 0x3B4450, t[1], t[2] - 0.02, t[3] + 0.06, 0.7, 0.1, 0.7, Math.PI/2, 0, 0); });
+        // (09/12 18:30) the arched heads over the top storey are dropped: lane A's laSkyscraper builds its own round-headed top
+        // arcade, and on top of it these read as a row of black dots at 393 px.
         var fw = A.filter(function(b){ return b.key === "bkw" && b.spawn.y < 3 && b.spawn.z > bx.z1 - 0.5; })[0];
         if(fw){ var z = bx.z1 + 0.08, x = (bx.x0 + bx.x1)/2; H.add(fw, "box", 0x2B2622, x, 1.6, z, 2.2, 3.0, 0.1); H.add(fw, "cyl", 0x2B2622, x, 3.1, z, 2.2, 0.1, 2.2, Math.PI/2, 0, 0);
           H.add(fw, "box", 0xEFE6D2, x - 1.3, 1.7, z + 0.05, 0.4, 3.4, 0.16); H.add(fw, "box", 0xEFE6D2, x + 1.3, 1.7, z + 0.05, 0.4, 3.4, 0.16); H.add(fw, "box", 0xEFE6D2, x, 4.45, z + 0.05, 3.0, 0.4, 0.16);
@@ -121,8 +122,31 @@
         if(top){ var y = top.spawn.y, W = bx.x1 - bx.x0, D = bx.z1 - bx.z0, cx = (bx.x0 + bx.x1)/2, cz = (bx.z0 + bx.z1)/2;
           H.add(top, "box", 0xEFE6D2, cx, y - 0.1, cz, W + 2.2, 0.8, D + 2.2);
           for(var k = 0; k < 15; k++){ var u = -W/2 + (k + 0.5)*W/15; H.add(top, "box", 0xD9CFBD, cx + u, y - 0.65, bx.z1 + 0.45, 0.3, 0.32, 0.5); H.add(top, "box", 0xD9CFBD, bx.x1 + 0.45, y - 0.65, cz + u*D/W, 0.5, 0.32, 0.3); } } }
+      // round 3 (09/12 18:40, independent gate-10 review on lane A's rebuild 0cf3f6e: 3·2·3·3·3). Look only.
+      //  - tower: per-storey cream sills -> dark brick, so only the 4-storey stone bands (made 2x thick) split the shaft;
+      //    granite base 2 storeys dark; an arched cream door surround on the street face; cream round heads on the top arcade
+      //  - all five buildings: teal glass -> dark slate glass; B cream arch rings bigger
+      if(A){ var tb = H.box(A), tcx = (tb.x0 + tb.x1)/2;
+        A.forEach(function(b){ if(b.tint === 0x7a7268) b.tint = 0x5A554F;
+          (b.kd || []).forEach(function(q){ if(q.g !== "box") return;
+            if(q.c === 0xefe6d2 && Math.abs(q.s.y - 0.75) < 0.02 && Math.abs(Math.max(q.s.x, q.s.z) - 2.2) < 0.05) q.c = 0x7A3A28;
+            else if(q.c === 0xefe6d2 && Math.abs(q.s.y - 0.45) < 0.02 && Math.max(q.s.x, q.s.z) > 6){ q.s.y = 0.9; if(q.s.x > q.s.z) q.s.z = 0.45; else q.s.x = 0.45; }
+            else if(q.c === 0x7a7268) q.c = 0x5A554F; else if(q.c === 0x9e958a) q.c = 0x6A645D; }); });
+        var fr = A.filter(function(b){ return b.spawn.y < 3 && Math.abs(b.spawn.z + b.half[2] - tb.z1) < 0.3; }).sort(function(p, q){ return Math.abs(p.spawn.x - tcx) - Math.abs(q.spawn.x - tcx); })[0];
+        if(fr){ var dz = tb.z1 + 0.1; H.add(fr, "box", 0x2B2622, tcx, 1.5, dz, 1.8, 3.0, 0.1); H.add(fr, "cyl", 0x2B2622, tcx, 3.0, dz, 1.8, 0.1, 1.8, Math.PI/2, 0, 0);
+          H.add(fr, "cyl", 0xE6D9BC, tcx, 3.0, dz - 0.04, 2.8, 0.12, 2.8, Math.PI/2, 0, 0); H.add(fr, "box", 0xE6D9BC, tcx - 1.2, 1.5, dz - 0.02, 0.5, 3.0, 0.16); H.add(fr, "box", 0xE6D9BC, tcx + 1.2, 1.5, dz - 0.02, 0.5, 3.0, 0.16);
+          H.add(fr, "box", 0x8A8176, tcx, 0.1, dz + 0.5, 3.0, 0.2, 1.0); }
+        A.forEach(function(b){ (b.kd || []).slice().forEach(function(q){ if(q.g === "box" && q.c === 0xefe6d2 && Math.abs(q.s.y - 1.9) < 0.05 && Math.min(q.s.x, q.s.z) < 0.1){
+          var X = b.spawn.x + q.o.x, Y = b.spawn.y + q.o.y + 0.95, Z = b.spawn.z + q.o.z, onZ = q.s.x > q.s.z;
+          H.add(b, "cyl", 0xE6D9BC, X, Y, Z + (onZ ? 0.03 : 0), 1.25, 0.1, 1.25, onZ ? Math.PI/2 : 0, 0, onZ ? 0 : Math.PI/2); } }); }); }
+      ["A", "B", "C", "F", "G"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0x6e97ad:0x3A4652 }, "box"); });
       var ST = { B:{ brick:0x7E4630, brickL:0x8E5440 }, C:{ brick:0xC4985F, brickL:0xD0A46C }, F:{ brick:0xB9502F, brickL:0xC85E3A }, G:{ brick:0xC9BDA6, brickL:0xD6CBB6 } };
-      Object.keys(ST).forEach(function(id){ var L = by[id]; if(!L) return; var st = ST[id], b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2, z1 = b.z1, H0 = b.y1;
+      Object.keys(ST).forEach(function(id){ var L = by[id]; if(!L) return;
+        // lane A rebuild (LVPROC3, 09/12): a side building that already carries its own pitched slate roof + shutters is detailed
+        // enough; leave it as built (Khai 09/12: only dress what is plain). Pilasters etc. stop at the wall top, never into a roof.
+        if(L.some(function(m){ return (m.kd || []).some(function(q){ return q.g === "prism" && q.c === 0x4f5a68; }); })) return;
+        var bw = L.filter(function(m){ return m.key === "bkw"; });
+        var st = ST[id], b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2, z1 = b.z1, H0 = b.y1, Hw = bw.length ? Math.max.apply(null, bw.map(function(m){ return m.spawn.y + m.half[1]; })) : H0;
         L.forEach(function(m){ if(m.key === "bkw") m.tint = st.brick; });
         L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "box" && (q.c === 0x8c4a36 || q.c === 0xb5543a || q.c === 0xc0673f || q.c === 0x9e5a3c)) q.c = st.brick; else if(q.g === "box" && q.c === 0xc9714e) q.c = st.brickL; }); });
         // the shared shop front (lit glazing + colour sign + white bar on the ground storey front) goes
@@ -133,14 +157,14 @@
         if(id === "G"){   // limestone: a two-storey arched door in the middle, four cream pilasters
           H.add(host, "box", 0x2B2622, cx, 3.2, z1 + 0.08, 2.6, 6.4, 0.1); H.add(host, "cyl", 0x2B2622, cx, 6.4, z1 + 0.08, 2.6, 0.1, 2.6, Math.PI/2, 0, 0);
           H.add(host, "box", 0xF3EEE4, cx, 7.85, z1 + 0.15, 3.6, 0.5, 0.2);
-          [-W/2 + 0.35, -2.0, 2.0, W/2 - 0.35].forEach(function(dx){ for(var y = 0; y < H0 - 0.8; y += 3.6){ var hm = wallsAt(y + 1.8); H.add(hm, "box", 0xF3EEE4, cx + dx, y + 1.8, z1 + 0.15, 0.6, 3.6, 0.3); } }); }
+          [-W/2 + 0.35, -2.0, 2.0, W/2 - 0.35].forEach(function(dx){ for(var y = 0; y < Math.min(H0, Hw + 0.8) - 0.8; y += 3.6){ var hm = wallsAt(y + 1.8); H.add(hm, "box", 0xF3EEE4, cx + dx, y + 1.8, z1 + 0.15, 0.6, 3.6, 0.3); } }); }
         if(id === "F"){   // red-orange corner shop: a green awning the whole length of the ground storey
           H.add(host, "box", 0x2E5541, cx, 3.75, z1 + 0.8, W + 0.2, 0.22, 1.6, 0.25, 0, 0); H.add(host, "box", 0x2E5541, cx, 3.35, z1 + 1.58, W + 0.2, 0.55, 0.08);
           H.add(host, "box", 0xF1E6CC, cx, 3.06, z1 + 1.6, W + 0.2, 0.08, 0.1); H.add(host, "box", 0x3B4450, cx, 1.6, z1 + 0.06, W - 1.2, 2.6, 0.08); }
         if(id === "B"){   // brown loft: arched top-storey windows, dark corner piers
           L.forEach(function(m){ if(m.key === "bk" && (Math.abs(m.spawn.x - b.x0) < 0.9 || Math.abs(m.spawn.x - b.x1) < 0.9)){ m.tint = 0x4A2A1E; H.add(m, "box", 0x4A2A1E, m.spawn.x, m.spawn.y, m.spawn.z, 2*m.half[0] + 0.12, 2*m.half[1], 2*m.half[2] + 0.12); } });
           var ty = H0 - 2.4, tw = wallsAt(ty); [-W*0.3, 0, W*0.3].forEach(function(dx){ H.add(tw, "box", 0x3B4450, cx + dx, ty, z1 + 0.1, 1.3, 2.0, 0.08); H.add(tw, "cyl", 0x3B4450, cx + dx, ty + 1.0, z1 + 0.1, 1.3, 0.08, 1.3, Math.PI/2, 0, 0);
-            H.add(tw, "cyl", 0xE3DCCB, cx + dx, ty + 1.0, z1 + 0.06, 1.7, 0.08, 1.7, Math.PI/2, 0, 0); H.add(tw, "box", 0xE3DCCB, cx + dx, ty - 1.05, z1 + 0.14, 1.6, 0.16, 0.2); }); }
+            H.add(tw, "cyl", 0xE6D9BC, cx + dx, ty + 1.0, z1 + 0.06, 2.1, 0.08, 2.1, Math.PI/2, 0, 0); H.add(tw, "box", 0xE3DCCB, cx + dx, ty - 1.05, z1 + 0.14, 1.6, 0.16, 0.2); }); }
         if(id === "C"){   // sand-brick club: a pediment over the front eave
           var top = L.reduce(function(a, m){ return !a || m.spawn.y > a.spawn.y ? m : a; }, null);
           H.add(top, "prism", 0xEFE6D2, cx, H0 - 0.2 + 1.1, z1 + 0.15, 0.5, 2.2, W + 0.4, 0, Math.PI/2, 0); H.add(top, "box", 0xE3DCCB, cx, H0 - 0.2, z1 + 0.15, W + 0.7, 0.35, 0.6);
