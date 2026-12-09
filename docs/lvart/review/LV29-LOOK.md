@@ -17,3 +17,13 @@ Bản: next 5b93f73 (lane C 74ef29f = phương án A của Level Art: 9 toà hai
 | C (sau, giữa) | kho gạch mái dốc | mái đá phiến dốc, đầu hồi quay về camera; gờ đá dưới mái |
 | G, H (trước, giữa) | văn phòng | giữ như dựng |
 Mỗi dải / khoảng hở / ban công là một mảnh theo tầng, gắn vào sàn tầng đó, nên đổ theo tầng.
+
+## Cổng 10 (người chấm độc lập, mỗi vòng một agent mới) · 20:20
+| Vòng | Đọc | Chi tiết | Tỷ lệ | Không đồ chơi | Khớp hình | Kết quả |
+|---|---|---|---|---|---|---|
+| lvart r1 (3ea3898) | 4 | 3 | 4 | 4 | 3 | TRƯỢT |
+| lvart r2 (cuối) | 3 | 3 | 4 | 4 | 4 | TRƯỢT |
+
+r2 (chỉ nhìn): kho C thành bê tông xám (bỏ lưới cửa sổ, 2 ô nhỏ mỗi tầng, giữ mái đá phiến); văn phòng G, H trước có dải kính ngang như A, E; ban công B, D sâu 1,7 m + lan can kem đọc được ở 393 px.
+Giới hạn không do trang trí: (1) cụm chỉ ~25 % chiều cao, hàng trước che nửa dưới hàng sau → camera (fx1237); (2) kho cao 24 m khó đọc là kho (thẻ ghi 24 m; muốn đọc là kho thì thấp + rộng ~12 m → đổi phiếu, Level); (3) mặt tiền cửa hàng giống nhau ở 7 toà là của builder chung.
+Hết 2 vòng chỉnh → dừng. Vật lý: 58/58 bật = tắt.
