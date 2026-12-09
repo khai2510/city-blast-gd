@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # ORDER-1123: the play order (23/11; 56 levels since PLACE-1124, 24/11)
 
 Khai 23/11: "sắp xếp lại level xong rồi gửi lên TestFlight". Then **D-blast-LAUNCH** (launch schedule), the Hard exemption (Khai 23/11: Hard / boss

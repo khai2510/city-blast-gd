@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # Benchmark: Level 32 "Sky Saucer" (chuẩn chất lượng hình ảnh và cảm giác chơi)
 
 Nguồn: patch `levels6 v14 MONUMENT` (D-blast-HERO-MONUMENT, Khai 12/11, tile Figma F04) cùng các vòng sửa 3–6 và chuẩn STD-v3 (14/11), đọc trong build 18/11. Ảnh: `L32-bench.jpg` (chụp trong build).

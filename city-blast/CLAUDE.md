@@ -5,22 +5,14 @@
 - **Agents-Game** (máy ảo) làm mọi thứ còn lại và màn dễ, xếp vị trí mọi màn, dựng và đăng bản chính.
 - Việc cần bên kia làm: ghi vào `SYNC.md`. Công cụ: `TOOLS.md`. Bàn giao màn khó: `release/INTEGRATE.md`.
 - **Tìm nhanh trong game (04/12, Mac):** `node city-blast/graph/q.js <tên hàm / flag / D-blast-… / #id / step:…>`. Dựng lại bản đồ sau khi repo đổi: `node city-blast/graph/build-graph.js`. Xem `city-blast/graph/README.md`.
+- **Làm màn (05/12, Level; 08/12 RULES.md):** luật ở `city-blast/levels-gd/RULES.md`, quy trình ở `.claude/skills/blast-level-standard/SKILL.md`; tra nhanh `node city-blast/graph/lv.js rule <từ khoá>` / `lv.js <slot>` / `lv.js gate0`.
 - **Làm màn khó (07/12, Mac):** skill `city-blast/skills/city-blast-hard-level/` (tiêu chí chấm, quy trình, cách phát triển ý tưởng công trình, 5 màn mẫu H1–H5). Cài cho Claude Code: copy thư mục vào `~/.claude/skills/`.
 
 
-1. **Trước khi làm:**
-   - Chạy `git pull`.
-   - Đọc `city-blast/LEARNINGS.md` từ đầu đến cuối.
-   - Đọc thêm `levels-gd/LEVEL-PROCESS.md` nếu làm màn mới.
-2. **Làm màn theo 4 bước:** spec, Figma, builder, tester (LEARNINGS mục 2). Mỗi màn một thư mục `levels-gd/Lxx/`. Xong màn nào gửi Khai màn đó.
-3. **Chạy tester:**
-   - Từ `pipeline7/`: `LEVEL_JSON=../levels-gd/Lxx/level.json perl -e 'alarm 2700; exec @ARGV' node run.mjs`.
-   - Chỉ một Chrome headless mỗi lúc.
-   - Cần Node ≥ 20 và Google Chrome (đường dẫn trong `pipeline7/cdp.mjs`).
-4. **Khi xong:**
-   - Ghi bài học mới vào `LEARNINGS.md` (mục 5 cho lỗi, mục 6 cho trạng thái).
-   - Commit và push lên `main` (không force-push).
-   - Không ghi đè file ngoài `city-blast/` (`BRIEF.md`, `src/`, `data/`, `docs/`, `index.html` là của repo gốc).
+1. **Làm màn (08/12, D-blast-RULES1):** luật DUY NHẤT `city-blast/levels-gd/RULES.md`; quy trình + lệnh: skill `.claude/skills/blast-level-standard/SKILL.md`; phiếu mỗi màn: `levels-gd/LV/_TEMPLATE/1-GD-SPEC.md`. Các file luật cũ trong `levels-gd/` ghi "ARCHIVED" chỉ để tra lịch sử.
+2. **Cách làm (RULES §10):** một màn một lúc; phiếu Khai duyệt trước khi dựng; người dựng ≠ người chấm; tối đa 2 vòng chỉnh; báo cáo = bảng cổng RULES §9 có số.
+3. **Nhánh:** Level làm trên `ws-level`, không đẩy `main`; Lead gộp khi Khai duyệt. Màn khó của Mac: skill `city-blast/skills/city-blast-hard-level/` là tham khảo thiết kế, số độ khó theo RULES.md (D-blast-HARDSKILL).
+4. **Rút kinh nghiệm:** Khai chê gì → 1 dòng `city-blast/LEARNINGS.md` §5 và, nếu đo được, 1 phép kiểm mới trong `lv.js`, cùng commit.
 5. **Không bao giờ:**
    - thêm gợi ý trong game;
    - sao chép công trình thật hay bố cục, ảnh, tên của Smash Fest;

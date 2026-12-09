@@ -1,3 +1,5 @@
+> **ARCHIVED 08/12/2026 — history only, NOT a rule source.** Rules: `city-blast/levels-gd/RULES.md` (D-blast-RULES1). Process: skill `blast-level-standard`.
+
 # City Blast: quy trình làm một màn khó
 
 Cập nhật ngày 20/11. Viết lại sau Màn 1 "Five Eaves", màn Khai đánh giá "làm rất tốt". File này là cách làm chuẩn cho mọi màn khó từ nay về sau.
