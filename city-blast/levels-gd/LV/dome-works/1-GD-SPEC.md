@@ -41,3 +41,33 @@ Phiếu: lane C viết → Lead duyệt (LVPROC3) → dựng. Gửi Lead 09/12.
 | trường (xanh) | keep6 | 0 | 18 | 2 tầng | — |
 | thùng mặt ngoài B/C | tanks | ±14,8 | −0,8…2,8 | | |
 | thùng bẫy cạnh trường | tanks | ±5,6 | 16,4 / 19,6 | | |
+
+## 5. Bảng cổng (RULES §9) — r4, PARKED 09/12 (lv.js check trên ws-lv-c, bot 10 casual + 3 expert, gate.js 30/30)
+Bố cục r4: hall A giữ nguyên; B/C văn phòng (thùng ngoài 2 bên B, 1 bên C; B đế stiff); tháp D/E x ±19; văn phòng F/G x ±26, z 4; trường z 18, thùng bẫy ±5,6 cạnh trường; yaw 0; TNT 21. Lời giải lưu 17 TNT → 85,2 %.
+| # | Cổng | Ngưỡng | Kết quả | Đạt |
+|---|---|---|---|---|
+| 0 | phiếu + hình chốt | có, duyệt | phiếu Lead duyệt 09/12; không có khung Figma (toà chính giữ nguyên, không có phương án Level Art) | trượt (thiếu figma) |
+| A | lv.js check | exit 0 | exit 1 (5 mục, xem dưới) | trượt |
+| 1 | đứng yên | 0 % | 0 % | đạt |
+| 2 | 1 TNT | không đổ toà cần nhiều quả | chưa đo riêng | — |
+| 3 | 3 quả tốt nhất | < 50 % | 19 % | đạt |
+| 4 | nửa số bom (10) | < 85 % | 27 % | đạt |
+| 5 | sai bài học (nổ thùng cạnh trường) | < 80 % | 1 thùng/1 quả cạnh trường = thua "HIT A BLUE BUILDING" | đạt |
+| 6 | bot thường lần đầu (10) | 30–50 % | 9/10 = 90 % | **trượt** |
+| 7 | TNT dùng khi thắng | ~90 % | TB 99 % (95–100) | đạt |
+| 8 | tester AI | ≥ 3 người | chưa chạy | — |
+| 9 | perf / physprof | ≤ 450 khối | 355 khối; chỉ đổi dữ liệu "Dome Works" (khoá theo tên), màn khác không đổi | đạt |
+| 10 | điểm kiến trúc | ≥ 4 | chưa chấm (người chấm độc lập) | — |
+| 11 | phê | sập lớn ≥ 50 %, có dây chuyền | sập lớn 48–54 %; dây chuyền 3 % | trượt |
+| §2 | thua sát | không thua < 50 % | thua duy nhất 50 % | đạt (sát mép) |
+
+Vòng chỉnh (4/4, dừng theo LVPROC3):
+| Vòng | Đổi | Bot thường | TNT dùng | Thua ở |
+|---|---|---|---|---|
+| 0 | gốc (TNT 8, yaw 0.35) | 0/10 | — | 12–84 % (trường che chân hall) |
+| 1 | + tháp D/E, yaw 0, TNT 22 | 0/10 | — | 41–46 % (đụng trường) |
+| 2 | trường lên z 18, thùng bẫy cạnh trường, tháp ±21 | 5/10 | 59 % | 48 % (bot kẹt 1 chân tháp) |
+| 3 | quảng trường 7 toà (thêm F/G), TNT 21 | 10/10 | 86–90 % | — |
+| 4 | thùng ngoài 2/1, B stiff | 9/10 | 99 % | 50 % |
+
+Vì sao dừng: điểm % có "cục" lớn: hall ≈ 48 % điểm, mỗi tháp 6–7 %. Thua = hall còn đứng ≈ 50 %, nên thua sát 70–84 % không đạt được nếu không đổi toà chính. Bot thường gần như tất định trên màn 21 TNT (10 lượt cho 1–2 kết quả), một thay đổi nhỏ (1 thùng) lật 1/10 ↔ 10/10. Cần: tester AI người thật để đo lần đầu; hoặc Lead/Khai cho phép hall đổ 2 nhịp (đổi kết cấu toà chính).
