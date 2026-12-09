@@ -8,6 +8,7 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1231', 'FIX-1231 bóng phá: hết chặn chạm khi bóng đã va (tắt = chờ bóng dừng hẳn)'],
   ['fx1230', 'FIX-1230 câu gợi ý thua không lặp quá 2 lần'],
   ['fx1229', 'FIX-1229 chơi lại về góc camera mở màn'],
   ['fx1228', 'FIX-1228 Home/Map phủ kín bề ngang trên SE (không viền mờ)'],
@@ -33,13 +34,13 @@ const ui = `<div id="wsfx" style="position:fixed;left:6px;top:170px;z-index:2147
 <button id="wsfxB" style="padding:4px 8px;border-radius:10px;border:0;background:#222c;color:#fff">FX</button>
 <div id="wsfxP" style="display:none;background:#111e;color:#fff;padding:8px;border-radius:8px;margin-bottom:4px;max-width:260px"></div></div>
 <script>(function(){var F=${JSON.stringify(FLAGS)},P=document.getElementById('wsfxP'),B=document.getElementById('wsfxB'),
-cur=new URLSearchParams((window.__wsfeelFx||'')),off=0,CAMS=[['B','B: gần hơn tới mức góc chính vẫn đủ toà (TB ~11%)'],['A','A: gần hơn đủ 20% (có màn cắt toà ở mép)'],['old','Xa như cũ']],camCur=cur.get('camguard')==='off'?'A':cur.get('camnear')==='0.8'?'B':'old';
+cur=new URLSearchParams((window.__wsfeelFx||'')),off=0,CAMS=[['B','B (mặc định): gần hơn, góc chính vẫn đủ toà'],['A','A: gần hơn đủ 20% (có màn cắt toà ở mép)'],['old','Xa như cũ']],camCur=cur.get('camguard')==='off'?'A':cur.get('camnear')==='0'?'old':'B';
 P.innerHTML='<b>Bật/tắt bản sửa (ws-feel)</b><br>'+F.map(function(f){var on=cur.get(f[0])!=='0';if(!on)off++;
 return '<label style="display:block;margin:4px 0"><input type="checkbox" data-k="'+f[0]+'"'+(on?' checked':'')+'> '+f[1]+'</label>'}).join('')+
 '<div style="margin:8px 0 4px"><b>Camera gần (Khai 08/12)</b>'+CAMS.map(function(c){return '<label style="display:block;margin:4px 0"><input type="radio" name="camnear" value="'+c[0]+'"'+(camCur===c[0]?' checked':'')+'> '+c[1]+'</label>'}).join('')+'</div>'+
 '<button id="wsfxA" style="margin-top:4px">Áp dụng (tải lại)</button>';
-if(off)B.textContent='FX ('+off+' tắt)';if(camCur!=='old')B.textContent+=' cam '+camCur;B.onclick=function(){P.style.display=P.style.display==='none'?'block':'none'};
-document.getElementById('wsfxA').onclick=function(){var o=[];P.querySelectorAll('input[type=checkbox]').forEach(function(i){if(!i.checked)o.push(i.dataset.k+'=0')});var cn=P.querySelector('input[name=camnear]:checked');if(cn&&cn.value==='A'){o.push('camnear=0.8');o.push('camguard=off');}if(cn&&cn.value==='B')o.push('camnear=0.8');
+if(off)B.textContent='FX ('+off+' tắt)';if(camCur!=='B')B.textContent+=' cam '+camCur;B.onclick=function(){P.style.display=P.style.display==='none'?'block':'none'};
+document.getElementById('wsfxA').onclick=function(){var o=[];P.querySelectorAll('input[type=checkbox]').forEach(function(i){if(!i.checked)o.push(i.dataset.k+'=0')});var cn=P.querySelector('input[name=camnear]:checked');if(cn&&cn.value==='A'){o.push('camnear=0.8');o.push('camguard=off');}if(cn&&cn.value==='old')o.push('camnear=0');
 var s=o.join('&');try{localStorage.setItem('wsfeelFx',s)}catch(e){}window.name='wsfeel:'+s;location.reload()};})();</script>`;
 if (!/<head[^>]*>/i.test(h)) throw new Error('no <head>');
 h = h.replace(/<title>[^<]*<\/title>/i, '<title>City Blast · Feel WS</title>');

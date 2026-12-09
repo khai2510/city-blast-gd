@@ -211,8 +211,8 @@
     //   BALL.settleMax). Option b ends the hold once the contact is over (the ball is gone + 0.5 s): the swing is resolved then, so the
     //   next swing / a tap on the chip / TNT placing works at once. The win / fail check the resolve did after the settle is kept: a
     //   watcher runs the same verdict (ok / collateral / street -> finish) once the scene has settled, if no new swing started.
-    //   Physics unchanged (the same bodies, the same steps; only when input is accepted). ?fx1231=1 = on, default off.
-    FX.ballEarly = Q16.get("fx1231") === "1"; FX.ballEarlyN = 0; FX.ballLate = 0;
+    //   Physics unchanged (the same bodies, the same steps; only when input is accepted). ?fx1231=0 = off, default on (Lead 09/12 go).
+    FX.ballEarly = Q16.get("fx1231") !== "0"; /* Lead 09/12 "go": default ON, ?fx1231=0 = off */ FX.ballEarlyN = 0; FX.ballLate = 0;
     if(FX.ballEarly){ var watch31 = false;
       var bs31 = ballStep; ballStep = function(){ var o = bs31.apply(this, arguments);
         try{ var w = ballLive;
