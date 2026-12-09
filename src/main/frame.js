@@ -230,11 +230,17 @@
       if(!own && Math.abs(baseYaw - face) > 1e-4){ baseYaw = defYaw = face; rfz0(); }   // F7: an old level / boss stands on its nearest face (as a hard level on its own yaw)
       var S = { lv:levelIdx + 1, hard:false, ch:true, all:!own, piv:!!PV, padK:padK, yaw00:y00, pts:C.pts, cpts:C.pts, lpts:G.pts, hx:C.hx, hz:C.hz, yawD:0, yawOpen:baseYaw, pitch:CF.pitch, fillH:FILL_HH, fillW:Math.max(0.5, (VW - 2*SIDE_PX)/VW),
         live:true, t:0, dur:REDUCED ? 0 : CF.dur, D:dist, sx:0, sy:0, sxSp:{v:0}, sySp:{v:0} };
+      // FIX-1237 (Lead 09/12, lanes L7 / L28: the cluster filled 21-27 % of the screen height, half the screen was grass): the opening frame
+      //   (distance over the 4 faces + the centre) fits the members that COUNT (targets + protected + their dress: frame.measure(true), what
+      //   the checks measure) instead of the whole lot / pad, so a low cluster off the pad's centre is centred and framed closer. The look-at /
+      //   turn pivot is the pad's centre or the cluster's centre, whichever frames closer (measured: the cluster pivot +7 pts of height on L3,
+      //   -2 on L28 / L33; ?fx1237p=0 = always the pad's); the sand pad may now run past the edges. ?fx1237=0 = the lot as before.
+      if(Qf.get("fx1237") !== "0"){ try{ var HP37 = heroPts(true); if(HP37 && HP37.pts && HP37.pts.length >= 3){ S.cpts = S.lpts = HP37.pts; S.c37 = { hx:HP37.hx, hz:HP37.hz }; } }catch(e37){ console.error("main/frame.js FIX-1237", e37); } }
       // FIX-1206 (ws-feel, Khai 04/12 "cùng chiều như các màn khác"): every level turns the same way (+45 deg; L7 / L9 / L14 turned -45
       // because their own yaw sits a little left of the face). ?fx1206=0 = the turn follows the level's yaw side as before.
       var TDIR = Qf.get("fx1206") === "0" ? null : 1;
       if(CAM45){ S.turn = (TDIR || (own ? (baseYaw - face < 0 ? -1 : 1) : (y00 - face < 0 ? -1 : 1)))*Math.PI/4 - (own ? baseYaw - face : 0); S.yaw0D = 0; S.tt = 0; if(REDUCED) S.yawD = S.turn; }   // F7 ?cam45=1: front -> 45 degrees
-      fitCH(S); placeCH(S);
+      fitCH(S); if(S.c37 && Qf.get("fx1237p") !== "0"){ var hx37 = S.hx, hz37 = S.hz, d37 = S.D; S.hx = S.c37.hx; S.hz = S.c37.hz; fitCH(S); if(S.D >= d37 - 0.01){ S.hx = hx37; S.hz = hz37; fitCH(S); } else S.p37 = true; } placeCH(S);   // FIX-1237: the closer pivot
       S.zOpen = S.D/dist; S.zFrom = REDUCED ? S.zOpen : S.zOpen*CF.wide; S.zEnd = Math.max(1, S.zFrom + 0.25); zMax = Math.max(zMax, S.zEnd);
       S.closeO = window.__blast.m14 && window.__blast.m14.flags().cam ? Math.max(0, Math.min(1, (1 - S.zOpen)/0.45)) : 0;
       S.sx = S.sxT; S.sy = S.syT; FR.S = S; FR.W = 1; FR.n++;
