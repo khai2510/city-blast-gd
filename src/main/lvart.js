@@ -122,7 +122,12 @@
           H.add(top, "box", 0xEFE6D2, cx, y - 0.1, cz, W + 2.2, 0.8, D + 2.2);
           for(var k = 0; k < 15; k++){ var u = -W/2 + (k + 0.5)*W/15; H.add(top, "box", 0xD9CFBD, cx + u, y - 0.65, bx.z1 + 0.45, 0.3, 0.32, 0.5); H.add(top, "box", 0xD9CFBD, bx.x1 + 0.45, y - 0.65, cz + u*D/W, 0.5, 0.32, 0.3); } } }
       var ST = { B:{ brick:0x7E4630, brickL:0x8E5440 }, C:{ brick:0xC4985F, brickL:0xD0A46C }, F:{ brick:0xB9502F, brickL:0xC85E3A }, G:{ brick:0xC9BDA6, brickL:0xD6CBB6 } };
-      Object.keys(ST).forEach(function(id){ var L = by[id]; if(!L) return; var st = ST[id], b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2, z1 = b.z1, H0 = b.y1;
+      Object.keys(ST).forEach(function(id){ var L = by[id]; if(!L) return;
+        // lane A rebuild (LVPROC3, 09/12): a side building that already carries its own pitched slate roof + shutters is detailed
+        // enough; leave it as built (Khai 09/12: only dress what is plain). Pilasters etc. stop at the wall top, never into a roof.
+        if(L.some(function(m){ return (m.kd || []).some(function(q){ return q.g === "prism" && q.c === 0x4f5a68; }); })) return;
+        var bw = L.filter(function(m){ return m.key === "bkw"; });
+        var st = ST[id], b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2, z1 = b.z1, H0 = b.y1, Hw = bw.length ? Math.max.apply(null, bw.map(function(m){ return m.spawn.y + m.half[1]; })) : H0;
         L.forEach(function(m){ if(m.key === "bkw") m.tint = st.brick; });
         L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "box" && (q.c === 0x8c4a36 || q.c === 0xb5543a || q.c === 0xc0673f || q.c === 0x9e5a3c)) q.c = st.brick; else if(q.g === "box" && q.c === 0xc9714e) q.c = st.brickL; }); });
         // the shared shop front (lit glazing + colour sign + white bar on the ground storey front) goes
@@ -133,7 +138,7 @@
         if(id === "G"){   // limestone: a two-storey arched door in the middle, four cream pilasters
           H.add(host, "box", 0x2B2622, cx, 3.2, z1 + 0.08, 2.6, 6.4, 0.1); H.add(host, "cyl", 0x2B2622, cx, 6.4, z1 + 0.08, 2.6, 0.1, 2.6, Math.PI/2, 0, 0);
           H.add(host, "box", 0xF3EEE4, cx, 7.85, z1 + 0.15, 3.6, 0.5, 0.2);
-          [-W/2 + 0.35, -2.0, 2.0, W/2 - 0.35].forEach(function(dx){ for(var y = 0; y < H0 - 0.8; y += 3.6){ var hm = wallsAt(y + 1.8); H.add(hm, "box", 0xF3EEE4, cx + dx, y + 1.8, z1 + 0.15, 0.6, 3.6, 0.3); } }); }
+          [-W/2 + 0.35, -2.0, 2.0, W/2 - 0.35].forEach(function(dx){ for(var y = 0; y < Math.min(H0, Hw + 0.8) - 0.8; y += 3.6){ var hm = wallsAt(y + 1.8); H.add(hm, "box", 0xF3EEE4, cx + dx, y + 1.8, z1 + 0.15, 0.6, 3.6, 0.3); } }); }
         if(id === "F"){   // red-orange corner shop: a green awning the whole length of the ground storey
           H.add(host, "box", 0x2E5541, cx, 3.75, z1 + 0.8, W + 0.2, 0.22, 1.6, 0.25, 0, 0); H.add(host, "box", 0x2E5541, cx, 3.35, z1 + 1.58, W + 0.2, 0.55, 0.08);
           H.add(host, "box", 0xF1E6CC, cx, 3.06, z1 + 1.6, W + 0.2, 0.08, 0.1); H.add(host, "box", 0x3B4450, cx, 1.6, z1 + 0.06, W - 1.2, 2.6, 0.08); }
