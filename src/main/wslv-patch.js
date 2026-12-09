@@ -15,7 +15,8 @@ if (n !== 1) { console.error((n ? 'DUPLICATE (' + n + ')' : 'MISSING') + ' ancho
 for (const need of ['<!-- main/fx1203c.js -->', 'function buildScene(P){', 'var LEVELS']) if (!src.includes(need)) { console.error('MISSING engine text: ' + need); process.exit(1); }
 const t = src.indexOf('<title>'); if (t < 0) { console.error('no <title>'); process.exit(1); }
 const HERO = fs.readFileSync(path.join(__dirname, 'wslv-hero.js'), 'utf8').replace(/\s+$/, '');
-let out = src.replace(A, '\n' + HERO + '\n' + fs.readFileSync(path.join(__dirname, 'wslv.js'), 'utf8').replace(/\s+$/, '') + A);
+const LANES = ['a', 'b', 'c'].map(function(l){ return fs.readFileSync(path.join(__dirname, 'wslv-lane-' + l + '.js'), 'utf8').replace(/\s+$/, ''); }).join('\n');
+let out = src.replace(A, '\n' + HERO + '\n' + LANES + '\n' + fs.readFileSync(path.join(__dirname, 'wslv.js'), 'utf8').replace(/\s+$/, '') + A);
 // Lịch mở khoá v2 (Khai 04/12): the intro cards follow the new stage plan (brick 11, blue building 15, concrete 21, Ball taught on 9). The
 // schedule lives inside the intro closure, so its slot lookup reads the Level table first (?wslv=0 = the old slots).
 const IA = 'INTRO_SCHED.forEach(function(e){ var a = LV7O.introAt(e.id);';
