@@ -1,0 +1,24 @@
+CỔNG KIẾN TRÚC · màn 6 Seaside Pier · 5 toà (không tính toà xanh)
+ĐẠT   toà chính cao ≥ 30 m (chặng gỗ): A 31.6 m
+ĐẠT   toà phụ E cao ≥ 12 m: 21.5 m
+ĐẠT   toà phụ D cao ≥ 12 m: 18.1 m
+ĐẠT   toà phụ B cao ≥ 12 m: 14.7 m
+ĐẠT   toà phụ C cao ≥ 12 m: 14.7 m
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 299
+ĐẠT   mọi toà, kể cả toà xanh, trong bãi (r 25): ok
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+ĐẠT   TNT cho theo §3 (≥ 10): 12
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: A:x- → B 100 %
+ĐẠT   cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 80–90 % (Thường/Dạy/Nghỉ): 10/10 = 100 %
+ĐẠT   cổng 7 · TNT dùng khi thắng trong dải 70–80 %: TB 78 % (67,67,67,92,92,67,67,67,92,92,83,83,83)
+ĐẠT   §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 97,97,97,69,69,97,97,97,69,69,51,51,51 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+TRƯỢT cổng 3 · 3 quả tốt nhất một lần nổ < 50 %: 54 % (điểm game 54 %)
+TRƯỢT cổng 4 · nửa số bom một lần nổ < 85 %: 94 % (điểm game 94 %, 6 quả)
+ĐẠT   bố cục khác màn 5 (Red Barn): khác (0 %)
+TRƯỢT bố cục khác màn 7 (Grain Elevators): TRÙNG KIỂU (100 % toà cùng chỗ so với toà chính)
+TRƯỢT tester AI (LV/seaside-pier/tester.md, dòng "TỔNG: người N · thắng lần đầu W/N · phê P/5"): thiếu dòng TỔNG
+ĐẠT   có spec + khung Figma chốt: spec · figma
+ảnh so sánh: city-blast/levels-gd/LV/seaside-pier/check-compare.png
+TRƯỢT 4 mục: dựng lại, chưa được báo
+exit=1
