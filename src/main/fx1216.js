@@ -221,6 +221,16 @@
             if(v.ok || v.code === "collateral" || v.code === "street"){ FX.ballLate++; if(ballAim) ballAimOff(); finish(); } }
           else if(watch31 && (phase !== "plan" || screen !== "game")) watch31 = false; }catch(e){}
         return o; }; }
+    // FIX-1232 (Lead 09/12 BACKLOG Feel GD-37: BLAST -> next plan median 17.7 s, target <= 10 s). Measured at a true 60 fps (Playwright
+    //   fake clock: rAF, timers and performance.now all virtual) on L2 / L5 / L9: fuse + volley ~2 s, then the "settle" phase 4-12 s
+    //   until waveDone (0.5 s at rest, or 2.5 s after the main collapse, cap 4 s / hard 10 s) - most of it a few pieces rolling after
+    //   the collapse and its slow-mo. The game already runs the settle 3x (same fixed steps, more per frame: the outcome is unchanged)
+    //   after a tap in the collapse and after a decided win (FEEL q6). Now the settle TAIL runs 3x by itself too: once the slow-mo is
+    //   over, 1.6 s of game time after the blast, and fewer than 8 pieces still move fast. No button shown. ?fx1232=0 = before.
+    FX.ffTail = Q16.get("fx1232") !== "0"; FX.ffTailN = 0;
+    if(FX.ffTail){ var wd32 = waveDone; waveDone = function(){
+        try{ if(!ffwd && !manual && phase === "settle" && slowLeft <= 0 && gameT - lastBlastT > 1.6 && movingCount() < 8){ ffwd = true; FX.ffTailN++; } }catch(e){}
+        return wd32.apply(this, arguments); }; }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js
