@@ -57,3 +57,13 @@ Chốt vòng 4. Bài học đọc được: đổ tháp về trước = đè tr�
 | 6 | bot thường | 80–90 % | 8/10 (2 thua vì đè trường) | ĐẠT |
 | 7 | TNT dùng khi thắng | 70–80 % | TB 74 % (68–82) | ĐẠT |
 | 8 | tester AI ≥ 3 | 75–100 %, phê ≥ 4 | 2/3 thắng (86, 89 %), 1 thua 53 % (dồn bom tháp), phê 3,3 | TRƯỢT (phê; 2/3 dưới dải) |
+
+## 6. Perf (Lead 09/12: bodies 508 → ghi peak ms/step)
+Đo trong container (Chrome headless, swiftshader, 4 nhân; không phải iPhone 11): 12 TNT rải chân, 12 s mô phỏng, `__blast.test.perf()`.
+| Màn | Khối | Peak ms/step | p95 | TB |
+|---|---|---|---|---|
+| 12 Lakeside Tower | 363 | 24,9 | 8,4 | 4,5 |
+| 13 Canal Warehouses | 444 | 30,4 | 10,9 | 6,7 |
+| **15 Bell Tower Hall** | **508** | **33,6** | **15,1** | **12,3** |
+| 32 The Bullet | 158 | 18,8 | 4,8 | 2,4 |
+TB của 15 gấp ~1,8 × màn 13 và ~2,7 × màn 12 trên cùng máy. Ngưỡng RULES §4 (≤ 8 ms/step trên iPhone 11) cần đo trên máy thật; nếu vượt, bỏ cặp gác cổng H/I (−82 khối → 426) là bước đầu.
