@@ -243,6 +243,7 @@ html.ux8peek body #ux8Peek{background:rgba(14,36,102,.6)}
 /* ux1208 #1b / #3: count-up digits keep their width; card-open confetti burst (z-index under the card's own layer: the card stays on top) */
 #ux8Stamp .ux8n{font-style:normal;display:inline-block;min-width:2.2ch;text-align:left;font-variant-numeric:tabular-nums}
 #ux8Burst{position:fixed;left:50%;top:42%;width:0;height:0;z-index:2147482000;pointer-events:none}
+#inCard>#ux8Burst{z-index:0}   /* UX-203: behind the card box (.inBox comes after it), above the rays */
 #ux8Burst i{position:absolute;left:0;top:0;width:10px;height:15px;border-radius:2px;opacity:0;animation:ux8burst 1.2s cubic-bezier(.15,.7,.3,1) both}
 @keyframes ux8burst{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 160px)) rotate(420deg);opacity:0}}
 /* popup contrast 08/12 (Khai: "contrast and design of the popups not pretty, study competitors"): the scene behind a popup was only
@@ -279,7 +280,12 @@ html.fx3e body #bPick .bpt.pre{animation:ux9Pop .34s cubic-bezier(.3,1.5,.5,1) b
 html.fx3e body #bPick .bpt.pre:nth-child(1){animation-delay:.14s}html.fx3e body #bPick .bpt.pre:nth-child(2){animation-delay:.21s}html.fx3e body #bPick .bpt.pre:nth-child(3){animation-delay:.28s}html.fx3e body #bPick .bpt.pre:nth-child(n+4){animation-delay:.35s}
 html.fx3e body #bPick .bpt.pre .bn{animation:ux9Badge .5s .3s cubic-bezier(.3,1.6,.5,1) both}
 html.fx3e body #pauseM:not(.hidden){animation:ux9Fade .18s ease-out both}
-html.fx3e body #bpPlay,html.fx3e body #pmResume{animation:ux9Breath 1.6s .6s ease-in-out infinite}
+/* UX-204 (tester 09/12): the main button breathes 3 times, then rests (it was forever); under Pause the game's BLAST pulse and shine
+   stop (the scene is paused, only the card speaks); Reduce Motion (setting or OS) also stops the BLAST ready / fuse pulse */
+html.fx3e body #bpPlay,html.fx3e body #pmResume{animation:ux9Breath 1.6s .6s ease-in-out 3}
+html body:has(#pauseM:not(.hidden)) #blast#blast#blast,html body:has(#pauseM:not(.hidden)) #blast#blast#blast::after{animation:none!important}
+html.rm body #blast#blast#blast,html.rm body #blast#blast#blast::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){html body #blast#blast#blast,html body #blast#blast#blast::after{animation:none!important}}
 html.fx3e body button.big:active,html.fx3e body #play:active,html.fx3e body #blast:active{scale:1.05 .9;transition:scale .08s}
 html.fx3e body button.big,html.fx3e body #play,html.fx3e body #blast{transition-property:transform,box-shadow,scale}
 html.rm body #bpLv,html.rm body #pauseM .bhead,html.rm body #bBuy .bhead,html.rm body #result .card .chead,html.rm body #bPick .bpt.pre,html.rm body #bPick .bpt.pre .bn,html.rm body #pauseM,html.rm body #bpPlay,html.rm body #pmResume{animation:none!important}

@@ -87,8 +87,10 @@
       if (open && !cardOpen && !rm()) {
         var old = document.getElementById('ux8Burst'); if (old) old.remove();
         var d = document.createElement('div'); d.id = 'ux8Burst'; d.setAttribute('aria-hidden', 'true'); var cols = ['#FFCB2E', '#FD702A', '#4DBA2F', '#2F7CF6', '#FFFFFF', '#E5352B'], h = '';
-        for (var i = 0; i < 28; i++) { var a = Math.random() * Math.PI * 2, r = 140 + Math.random() * 160; h += '<i style="--dx:' + Math.round(Math.cos(a) * r) + 'px;--dy:' + Math.round(Math.sin(a) * r - 60) + 'px;background:' + cols[i % 6] + ';animation-delay:' + (Math.random() * 0.15).toFixed(2) + 's"></i>'; }
-        d.innerHTML = h; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1500);
+        for (var i = 0; i < 36; i++) { var a = Math.random() * Math.PI * 2, r = 210 + Math.random() * 170; /* UX-203: wider, so the pieces clear the card edges */ h += '<i style="--dx:' + Math.round(Math.cos(a) * r) + 'px;--dy:' + Math.round(Math.sin(a) * r - 60) + 'px;background:' + cols[i % 6] + ';animation-delay:' + (Math.random() * 0.15).toFixed(2) + 's"></i>'; }
+        // UX-203 (tester 09/12: the confetti crossed the text and the GOT IT label): the burst goes inside the card layer, between the
+        // rays and the card box (later in the DOM, so it paints over the burst): it flies out from behind the card, never over it
+        d.innerHTML = h; var box = c.querySelector('.inBox'); if (box) c.insertBefore(d, box); else document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1500);
       }
       cardOpen = open;
     }
