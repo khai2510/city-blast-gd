@@ -152,6 +152,10 @@
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
         (b.kd || []).forEach(function(q){ if(q.g === "box" || q.g === "ibox") q.c = q.c === 0x4a5560 ? q.c : 0x8E7F6A; }); }); }); };
+    // L49 Long Legs: pale legs over a green lawn. The ground-storey legs (and their cladding) gunmetal; the lawn under the block paved.
+    RECIPES["Long Legs"] = function(by){ var A = by.A; if(A){ var y0 = Math.min.apply(null, A.filter(function(b){ return b.key === "mdC"; }).map(function(b){ return b.spawn.y; }));
+        A.forEach(function(b){ if(b.key !== "concrete" || b.spawn.y > y0) return; b.tint = 0x5E6B7D; (b.kd || []).forEach(function(q){ if(q.g === "box" || q.g === "ibox" || q.g === "icyl") q.c = 0x5E6B7D; }); }); }
+      if(by.A_base) H.paint(by.A_base, { 0x7fb069:0xCFC8B8 }, "box"); };
     RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
