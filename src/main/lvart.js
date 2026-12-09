@@ -243,6 +243,19 @@
         var inPod = A.some(function(o){ return (o.key === "cpan" || o.key === "a1lite") && Math.abs(o.spawn.y - ym) < o.half[1] + 0.1 && o.spawn.z + o.half[2] > zt + 0.5; });
         var z = (inPod ? zp : zt) + 0.12;
         H.add(m, "box", 0x5A6068, 0, ym, z, 4.6, h, 0.16); H.add(m, "box", 0xE9E1CF, -2.45, ym, z + 0.02, 0.3, h, 0.18); H.add(m, "box", 0xE9E1CF, 2.45, ym, z + 0.02, 0.3, h, 0.18); }); };
+    // L39 Sky Steps (Boss): AI testers lost far: on the black steel tower Q they "can't see which legs are cut", and two hit the blue
+    // (protected) house. Look only:
+    //  - Q's ground storey steel legs get the yellow / ink hazard band of L50 (STYLE-GUIDE §5 tape colours), hosted on each leg: a leg
+    //    that is cut takes its band with it, so the remaining banded legs say what still stands
+    //  - the protected house gets a pale kerb round its footprint on the ground, so its edge reads against the tower base
+    RECIPES["Sky Steps"] = function(by){ var Q = by.Q;
+      if(Q){ var legs = Q.filter(function(m){ return m.key === "steel" && m.spawn.y - m.half[1] < 0.3; });
+        legs.forEach(function(m){ var w = 2*m.half[0] + 0.14, d = 2*m.half[2] + 0.14, y0 = m.spawn.y - m.half[1] + 0.4;
+          for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + k*0.45 + 0.2, m.spawn.z, w, 0.45, d); }); }
+      var K = blocks.filter(function(b){ return b.keep && b.key === "kbase"; })[0];
+      if(K){ var x0 = K.spawn.x - K.half[0] - 0.5, x1 = K.spawn.x + K.half[0] + 0.5, z0 = K.spawn.z - K.half[2] - 0.5, z1 = K.spawn.z + K.half[2] + 0.5, y = 0.12, c = 0xF3EEE4;
+        H.add(K, "box", c, (x0 + x1)/2, y, z0, x1 - x0, 0.24, 0.4); H.add(K, "box", c, (x0 + x1)/2, y, z1, x1 - x0, 0.24, 0.4);
+        H.add(K, "box", c, x0, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); H.add(K, "box", c, x1, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); } };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;

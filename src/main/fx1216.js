@@ -203,7 +203,12 @@
       var ft30 = failTip; failTip = function(r){ if(!r || r !== lastResult) return ft30.apply(this, arguments);   // only the real fail card counts (not check / copy probes)
         if(tl30.r === r) return tl30.last; var t = ft30.apply(this, arguments);
         try{ if(levelIdx !== tl30.lv){ tl30 = { lv:levelIdx, t:null, n:0 }; }
-          if(t && t === tl30.t && tl30.n >= 2 && L && L.ftip){ var f0 = L.ftip, t2 = null; L.ftip = null; try{ t2 = ft30.apply(this, arguments); } finally { L.ftip = f0; }
+          if(t && t === tl30.t && tl30.n >= 2 && L && L.ftip){ var f0 = L.ftip, t2 = null;
+            // FIX-1240 (Lead 09/12, L44 AI testers: "more blasts, not more TNT" then "Aim LOW: the ground floor" read as conflicting): the
+            //   alternate is the level's OWN tip when it has one (L.tip / tip2: "Hit the core low, at the ground floor..."), a level without one keeps its own line
+            //   (repeating it beats contradicting it). ?fx1240=0 = the generic hint as FIX-1230 did.
+            try{ if(Q16.get("fx1240") !== "0" && typeof levelTip === "function"){ var lt = levelTip(); if(lt){ lt = String(lt).replace(/\n/g, " "); if(lt !== t){ t2 = lt; FX.tipOwn = (FX.tipOwn || 0) + 1; } } } }catch(e40){}
+            if(!t2 && Q16.get("fx1240") === "0"){ L.ftip = null; try{ t2 = ft30.apply(this, arguments); } finally { L.ftip = f0; } }   // FIX-1240: no own alternate = keep the level's line (one voice), never the generic hint
             if(t2 && t2 !== t){ FX.tipAlt++; tl30.n = 0; tl30.t = t2; tl30.r = r; tl30.last = t2; return t2; } }
           if(t === tl30.t) tl30.n++; else { tl30.t = t; tl30.n = 1; } tl30.r = r; tl30.last = t; }catch(e){}
         return t; }; }
@@ -308,6 +313,11 @@
     //   ?fx1239=0 = before. window.__noAutoN counts the skipped auto starts.
     FX.noAuto = Q16.get("fx1239") !== "0";
     if(FX.noAuto) window.__noAuto = function(i){ return i !== 0; };
+    // FIX-1241 (Lead 09/12, L48 / L44 AI testers: "par 9" next to 34-35 TNT used read as "I played badly"): L.par is levels6's default 9
+    //   on every level (Object.assign({..., par:9, ...}, levelDef)); no level sets its own and the player never sees it, but the result
+    //   record (lastResult.par, what testers / tools read) carried it. It now tracks the level's TNT budget. Data only. ?fx1241=0 = before.
+    if(Q16.get("fx1241") !== "0"){ var sl41 = startLevel; startLevel = function(){ var r = sl41.apply(this, arguments);
+        try{ if(L && L.charges && L.charges.tnt > 0 && (L.par == null || L.par === 9)) L.par = L.charges.tnt; }catch(e){} return r; }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
