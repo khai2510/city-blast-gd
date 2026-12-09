@@ -61,3 +61,20 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [x] Merge ws-art 15119e9 (UX-200 fixed) into next: build OK, physprof identical to main on slots 1,5,20,40 (09/12).
 - [x] Merge ws-level (58 order) + ws-lvart 7b1fa2e into next (09/12): build OK 55 steps, physprof identical to ws-level on 1/12/29/48. check-order.js FAILs the same on ws-level (audit file still lists 56 levels).
 - [ ] Get a benchmark of the competitor's numbers (first-try win, time per level, collapse share) from the Mac play-through brief; fill the benchmark column.
+- [x] 09/12 17:05 CAM-NEAR guard (Feel 23da3d5): camera B không cắt toà lúc mở màn (L18/L30/L35/L48), merged next 8fa2f7f, gates xanh.
+- [ ] Làn A L7 r4 + L12 card · Làn B L13 · Làn C L28 r2: WIP, gộp khi lane báo xong.
+- [x] 09/12 18:05 L7 Grain Elevators (lane A ed17811, AI tester 1/3→4/5) + Level Art LV07-LOOK đạt; L28 Dome Works parked (lane C d368102, 0/10→9/10, sảnh 2 nửa → Khai); FIX-1236 chạm kép TNT = BLAST + CAM-NEAR mọi mặt (Feel). next 75fbd72, gates xanh.
+- [ ] Lane C: L30/L35 (giữ toà chính H/SH) chỉ sửa tầm nhìn rồi park tới khi Khai chọn luật TNT>20 (Cần Khai dòng 15). Đang L25.
+- [x] Feel: hạ khung mở màn cho cụm thấp (FIX-1237, b8a7592).
+- [x] 09/12 19:00 merged: L12 lane A parked (2f43372), lvart L12 r3 + L28/L7 look pass, L25 r3 + L30 look fix (lane C), P0-1 all-58 re-measure + RULES §3 engine note (Level), L52 wall fix (Level), FIX-1236 double-tap. next 01e2a70.
+- [x] Feel: FIX-1225 + FIX-1237 merged b8a7592.
+- [ ] Lane A L6 r3 (16 TNT, AI tester) · Lane B L13 r4 (no push since 15:31, nudged) · Lane C L29/L25 r4, 33 look fix · Level L55 TNT-only.
+- [ ] Khai: TNT>20 rule (28/30/33/35 parked on it), L28 hall 2-stage, L12 lesson, L55 slot/tier.
+- [x] 09/12 20:05 merged since 19:00: L13 lane B final (parked, gate 8) + L13 look pass; Feel bundle (FIX-1225/1237/1238/1239, camhard 58/58); L29 Car Park lane C + look pass; L33 look fix; L48 35 TNT, L50 testers (Level); L26 re-pick + CH31-36 draft (Level Art). next 0f9cbab. Cards 44–51.
+- [ ] Lane C: 27 r2 → 26b (PICK-26b A) → 31/32/34 (option A) → 36. 35 parked.
+- [ ] Lane A L3 r3 (14 TNT) · Lane B L18 (AI testers) · Level L48 testers @35 → L44 @26 · Level Art gate-10 score L29.
+- [ ] Khai: TNT sprite rim (TF6, Cần Khai 23); % bar + blue-limit + tap-miss UI (row 21).
+- [x] 09/12 20:50 merged: L18 r4 (lane B), L3 r3 (lane A) + L3 stalls off (lvart), L29 testers + look r2, L36 Harbour Crane + testers (lane C), L44 24 TNT (+ syntax fix e48466d), L48 keep 35 (Level), lvart c-sheets 26/27/31/32/34. next b129954. Cards 52–56.
+- [ ] Lane C: L25 hero:"T" (camhard 57/58) · 26c/27c/31c/32c/34c behind ?wip=1 until gate 7.
+- [ ] Feel: result card "par 9" vs 24–35 TNT; L44 generic fail line duplicates level tip.
+- [ ] Lane A L3 r4 testers · L5 r1 · Lane B L18 r5 · Level L44 testers @24.

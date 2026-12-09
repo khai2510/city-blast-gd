@@ -98,7 +98,7 @@
     //   (Lead 09/12 "go": B is the default now. ?camnear=0 = off (the old distance), ?camnear=k in [0.5,1] = that scale.)
     var CAM_NEAR_DEFAULT = 0.8;
     CF.near = Qf.get("camnear") === "0" ? 1 : (+Qf.get("camnear") >= 0.5 && +Qf.get("camnear") <= 1) ? +Qf.get("camnear") : CAM_NEAR_DEFAULT;
-    CF.nearG = Qf.get("camguard") === "all" ? "all" : Qf.get("camguard") === "off" ? "off" : "view";   // the guard: "view" = the opening 45-degree view keeps every building on screen (other faces may crop at the edges); "all" = every face; "off" = none
+    CF.nearG = Qf.get("camguard") === "all" ? "all" : Qf.get("camguard") === "open" ? "open" : Qf.get("camguard") === "off" ? "off" : "view";   // the guard: "view" = every face a swipe stops on (45-degree view) keeps every building on screen (the sway may crop at the edges); "all" = every face; "off" = none
     var isCH = function(p){ if(!CAMHARD || !HARD) return false; if(p == null) p = levelIdx; var O = window.LV7O, Lv = typeof LEVELS !== "undefined" ? LEVELS[p] : null;
       if(!O || !O.on || !Lv || (O.isH && O.isH(p) && !(HCAM && CAMALL))) return false; if(CAMALL) return true;
       if(Lv.boss) return false; return !!((O.isE && O.isE(p)) || (O.isO && O.isO(p))); };
@@ -157,15 +157,23 @@
         S.sxT = Math.max(lx1 - VW + SIDE_PX, Math.min(lx0 - SIDE_PX, S.sxT)); S.syT = Math.max(ly1 - (VH - A.b), Math.min(ly0 - A.t, S.syT)); S.guardN = it; }
       S.key = [VW, VH, A.t, A.b, yw.toFixed(3), focusY.toFixed(2)].join(); };
     // F6: one distance for the 4 faces (and the sway): the lot (S.lpts) fitted on both sides of the main building's projected centre
-    var fitCH = function(S){ var A = area(), y0 = baseYaw + (S.turn ? S.yaw0D || 0 : S.yawD), D = 6, DE = 0, q, s, it, d, g, h, c, k, tn = S.turn ? 4 : 1;   // F7 ?cam45=1: the turn's yaws too
+    var fitCH = function(S){ var A = area(), y0 = baseYaw + (S.turn ? S.yaw0D || 0 : S.yawD), D = 6, DE = 0, GY = [], q, s, it, d, g, h, c, k, tn = S.turn ? 4 : 1;   // F7 ?cam45=1: the turn's yaws too
       for(q=0;q<4;q++) for(var u=0;u<tn;u++) for(s=-1;s<=1;s++){ var yw = y0 + q*Math.PI/2 + (S.turn || 0)*u/3 + s*0.06; d = Math.max(6, S.D || dist);
         for(it=0; it<16; it++){ g = ndc(S.lpts, yw, S.pitch, d, S.hx, focusY, S.hz); h = ndc(S.cpts, yw, S.pitch, d, S.hx, focusY, S.hz); c = (h.x0 + h.x1)/2;
           k = Math.max(Math.max(c - g.x0, g.x1 - c)*VW/2/(VW/2 - SIDE_PX), (g.y1 - g.y0)/2*VH/(FILL_HH*A.h)); d = Math.max(6, d*k); if(Math.abs(k - 1) < 0.002) break; }
         if(!q && !s && !u) S.D0 = d; D = Math.max(D, d);
-        if(CF.near < 1 && (CF.nearG === "all" || (u === tn - 1 && !q && !s))){ g = ndc(S.lpts, yw, S.pitch, d, S.hx, focusY, S.hz); h = ndc(S.cpts, yw, S.pitch, d, S.hx, focusY, S.hz); c = (h.x0 + h.x1)/2;
-          // CAM-NEAR guard: never so close that a building leaves the screen (sides) or the play height, on any face / sway / turn yaw
-          var ex = Math.max(c - g.x0, g.x1 - c)/0.97, ey = (g.y1 - g.y0)/2*VH/(0.97*A.h); DE = Math.max(DE, d*Math.max(ex, ey)); } }
-      S.D = Math.max(6, D*CF.near, CF.near < 1 && CF.nearG !== "off" ? DE : 0); S.nearK = +(S.D/D).toFixed(3); };
+        if(CF.near < 1 && (CF.nearG === "all" || (u === tn - 1 && !s && (CF.nearG !== "open" || !q)))) GY.push(yw); }   // "view": the 4 faces a swipe stops on (45-degree view), no sway
+      // CAM-NEAR guard: never so close that a building leaves the screen (16 px sides) or the play height on the guarded yaws. It sees what the
+      // opening checks see (the lot + every target / protected member + dress), with a 5 % margin: the inner camera (m14 tilt / its own
+      // position) ends a few % closer than this model (L18 measured 367 px wide where the model said 361), and both centrings are checked
+      // (on the main building and with no view offset: on L18 the inner camera did not apply the 17 px offset, the lot sat 22 px right).
+      DE = Math.max(6, D*CF.near); var GM = +(Qf.get("camgm") || 1);   // ?camgm = the guard's safety factor (test)
+      if(CF.near < 1 && CF.nearG !== "off" && GY.length){ var GP = S.lpts; try{ var HP = heroPts(true); if(HP && HP.pts && HP.pts.length){ GP = new Float32Array(S.lpts.length + HP.pts.length); GP.set(S.lpts); GP.set(HP.pts, S.lpts.length); } }catch(eG){ console.error("main/frame.js CAM-NEAR guard", eG); }
+        for(it=0; it<6; it++){ var pg = S.pitch, de = 0;
+          GY.forEach(function(yw){ var g2 = ndc(GP, yw, pg, DE, S.hx, focusY, S.hz), h2 = ndc(S.cpts, yw, pg, DE, S.hx, focusY, S.hz), c2 = (h2.x0 + h2.x1)/2;
+            de = Math.max(de, GM*DE*Math.max(Math.max(c2 - g2.x0, g2.x1 - c2, -g2.x0, g2.x1)*VW/2/(VW/2 - SIDE_PX), (g2.y1 - g2.y0)/2*VH/(0.97*A.h))); });
+          if(de <= DE*1.002) break; DE = de; } }
+      S.D = Math.max(6, Math.min(D, Math.max(D*CF.near, DE))); S.nearK = +(S.D/D).toFixed(3); };
     // F6: the view offset for the current yaw at the fixed distance: the main building centred across, the lot centred in the play height
     var placeCH = function(S){ var A = area(), yw = baseYaw + S.yawD, d = S.D, g = ndc(S.lpts, yw, S.pitch, d, S.hx, focusY, S.hz), h = ndc(S.cpts, yw, S.pitch, d, S.hx, focusY, S.hz);
       S.sxT = (1 + (h.x0 + h.x1)/2)/2*VW - VW/2; S.syT = (1 - (g.y0 + g.y1)/2)/2*VH - A.cy;
@@ -222,11 +230,17 @@
       if(!own && Math.abs(baseYaw - face) > 1e-4){ baseYaw = defYaw = face; rfz0(); }   // F7: an old level / boss stands on its nearest face (as a hard level on its own yaw)
       var S = { lv:levelIdx + 1, hard:false, ch:true, all:!own, piv:!!PV, padK:padK, yaw00:y00, pts:C.pts, cpts:C.pts, lpts:G.pts, hx:C.hx, hz:C.hz, yawD:0, yawOpen:baseYaw, pitch:CF.pitch, fillH:FILL_HH, fillW:Math.max(0.5, (VW - 2*SIDE_PX)/VW),
         live:true, t:0, dur:REDUCED ? 0 : CF.dur, D:dist, sx:0, sy:0, sxSp:{v:0}, sySp:{v:0} };
+      // FIX-1237 (Lead 09/12, lanes L7 / L28: the cluster filled 21-27 % of the screen height, half the screen was grass): the opening frame
+      //   (distance over the 4 faces + the centre) fits the members that COUNT (targets + protected + their dress: frame.measure(true), what
+      //   the checks measure) instead of the whole lot / pad, so a low cluster off the pad's centre is centred and framed closer. The look-at /
+      //   turn pivot is the pad's centre or the cluster's centre, whichever frames closer (measured: the cluster pivot +7 pts of height on L3,
+      //   -2 on L28 / L33; ?fx1237p=0 = always the pad's); the sand pad may now run past the edges. ?fx1237=0 = the lot as before.
+      if(Qf.get("fx1237") !== "0"){ try{ var HP37 = heroPts(true); if(HP37 && HP37.pts && HP37.pts.length >= 3){ S.cpts = S.lpts = HP37.pts; S.c37 = { hx:HP37.hx, hz:HP37.hz }; } }catch(e37){ console.error("main/frame.js FIX-1237", e37); } }
       // FIX-1206 (ws-feel, Khai 04/12 "cùng chiều như các màn khác"): every level turns the same way (+45 deg; L7 / L9 / L14 turned -45
       // because their own yaw sits a little left of the face). ?fx1206=0 = the turn follows the level's yaw side as before.
       var TDIR = Qf.get("fx1206") === "0" ? null : 1;
       if(CAM45){ S.turn = (TDIR || (own ? (baseYaw - face < 0 ? -1 : 1) : (y00 - face < 0 ? -1 : 1)))*Math.PI/4 - (own ? baseYaw - face : 0); S.yaw0D = 0; S.tt = 0; if(REDUCED) S.yawD = S.turn; }   // F7 ?cam45=1: front -> 45 degrees
-      fitCH(S); placeCH(S);
+      fitCH(S); if(S.c37 && Qf.get("fx1237p") !== "0"){ var hx37 = S.hx, hz37 = S.hz, d37 = S.D; S.hx = S.c37.hx; S.hz = S.c37.hz; fitCH(S); if(S.D >= d37 - 0.01){ S.hx = hx37; S.hz = hz37; fitCH(S); } else S.p37 = true; } placeCH(S);   // FIX-1237: the closer pivot
       S.zOpen = S.D/dist; S.zFrom = REDUCED ? S.zOpen : S.zOpen*CF.wide; S.zEnd = Math.max(1, S.zFrom + 0.25); zMax = Math.max(zMax, S.zEnd);
       S.closeO = window.__blast.m14 && window.__blast.m14.flags().cam ? Math.max(0, Math.min(1, (1 - S.zOpen)/0.45)) : 0;
       S.sx = S.sxT; S.sy = S.syT; FR.S = S; FR.W = 1; FR.n++;

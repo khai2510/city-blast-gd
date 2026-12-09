@@ -8,6 +8,10 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1239', 'FIX-1239 hết TNT không tự nổ, chờ bấm BLAST'],
+  ['fx1238', 'FIX-1238 dấu TNT trên toà to hơn (≥46 px, tối đa x4)'],
+  ['fx1237', 'FIX-1237 khung mở màn theo các toà được tính (canh giữa cụm)'],
+  ['fx1236', 'FIX-1236 chạm 2 lần lên TNT đã đặt = BLAST (không đặt thêm); cửa sổ 0,6 s'],
   ['fx1231', 'FIX-1231 bóng phá: hết chặn chạm khi bóng đã va (tắt = chờ bóng dừng hẳn)'],
   ['fx1230', 'FIX-1230 câu gợi ý thua không lặp quá 2 lần'],
   ['fx1229', 'FIX-1229 chơi lại về góc camera mở màn'],
