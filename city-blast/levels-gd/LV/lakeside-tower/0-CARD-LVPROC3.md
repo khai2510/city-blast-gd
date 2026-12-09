@@ -38,3 +38,18 @@ stands within one tower height, so either it is crushed by the tower or it knock
 on brick). So the cheapest win is ≈ 3 + 2·3 = 9–10 of 22 TNT (≈ 45 %), and gate 7 (70–80 %) cannot be met with 22 TNT without a stacking trap
 (`pierTnt` 2) or many more buildings out of the tower's reach (a much wider pad). Parked: the Lead / Khai to choose (a) accept TNT used ≈ 50–60 % on
 this lever slot, (b) more buildings on a wider lot (r ≥ 38), or (c) teach stacking (2 TNT on one pier) as this level's lesson.
+
+## 5. Gate table — PARKED state (lv.js check, ws-lv-a)
+| # | Gate | Pass | Result | |
+|---|---|---|---|---|
+| A | architecture | exit 0 rows | A 48.2 m; B 33.6, C 26.4, F 19.2, G 15.6 m; 363 bodies; pad r 33 ok; yaw 0; layout differs from 11/13; lesson line differs from 13 | ✓ |
+| 1 | rest | 0 % | 0 % | ✓ |
+| 3 | best 3 | < 50 % (open for lever) | 87 % | open |
+| 4 | half (11) | < 85 % (open for lever) | 97 % | open |
+| 6 | casual first try | 80–90 % | 10/10 | high |
+| 7 | TNT used | 70–80 % | **46 %** (P0-1: 52 casual / 36 expert) | ✗ |
+| 8 | tester AI | | old 08/12 run (3/3, phê 3.7); not re-run on a parked level | — |
+| 10 | architecture score | ≥ 4, independent | new decor per ART-REVIEW; needs Level Art re-score | pending |
+| 11 | fun | big collapse, chain | big collapse 95–96 %; A x+ → B 100 % | ✓ |
+
+Headline: TNT used on a win 36–52 % → 46 % (still out of band: parked). Image: `docs/levels/12-lakeside-tower-before-after.png`.
