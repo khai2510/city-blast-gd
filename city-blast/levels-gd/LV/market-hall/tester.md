@@ -15,3 +15,7 @@ First try 4/5 = 80 % (band 80–90 %), the loss is near (72 %). TNT used on wins
 Open: from the front, the tower's legs sit behind the front stalls; 2 of 5 found them only after the camera turn or the first blast.
 
 TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.8/5
+
+## Round 2: yaw 0, tower 30.2 m, kiosk removed, 12 TNT, 5 runs
+win 97 % · lose 76 % · lose 74 % · lose 72 % · win 99 % → first try 2/5; phê 4,2,3,2,5. Losses are near (72–76 %), all 12/12 used on walls/tops.
+Tower legs still found only after turning the camera (2 of 5). → Round 3: 14 TNT.
