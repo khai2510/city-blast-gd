@@ -239,14 +239,16 @@
         H.add(host, "prism", 0xCFC6B3, cx, yt + 0.8 + 1.0, z + 0.62, 0.06, 1.4, w - 2.0, 0, Math.PI/2, 0); } };
     // L44 Glass Spine (Level, SH): AI testers could not FIND the core (4 concrete columns 1.5 m at x/z +-1.7, ground to roof) behind
     // the glass and the podium; they spread TNT on the podium / glass. Look only: the core is drawn on the street face as a dark
-    // "spine": a solid strip as wide as the core, one piece per core storey hosted on that core member (it falls with the core),
-    // down through the podium face to the ground, with a cream edge so it reads against the dark mullions.
+    // "spine": a solid strip as wide as the core on the podium face (the storeys whose core counts), one piece per core storey hosted
+    // on that core member (it falls with the core), with a cream edge.
     RECIPES["Glass Spine"] = function(by){ var A = by.A; if(!A) return; var b = H.box(A);
       var core = A.filter(function(m){ return (m.key === "core7" || m.key === "hrc") && m.spawn.z > 0 && m.spawn.x < 0; });
       var zt = Math.max.apply(null, A.filter(function(m){ return m.key === "mglass"; }).map(function(m){ return m.spawn.z + m.half[2]; })), zp = b.z1;
       core.forEach(function(m){ var y0 = m.spawn.y - m.half[1], y1 = m.spawn.y + m.half[1], ym = (y0 + y1)/2, h = y1 - y0;
         var inPod = A.some(function(o){ return (o.key === "cpan" || o.key === "a1lite") && Math.abs(o.spawn.y - ym) < o.half[1] + 0.1 && o.spawn.z + o.half[2] > zt + 0.5; });
-        var z = (inPod ? zp : zt) + 0.12;
+        // (23:35, Lead: testers threw TNT at the strip on storeys 2-6, +0 %: only the core INSIDE the podium counts, so a full-height
+        // strip taught the wrong target) the spine is drawn only where it counts: the podium storeys. Above it the glass is back.
+        if(!inPod) return; var z = zp + 0.12;
         H.add(m, "box", 0x5A6068, 0, ym, z, 4.6, h, 0.16); H.add(m, "box", 0xE9E1CF, -2.45, ym, z + 0.02, 0.3, h, 0.18); H.add(m, "box", 0xE9E1CF, 2.45, ym, z + 0.02, 0.3, h, 0.18); }); };
     // L39 Sky Steps (Boss): AI testers lost far: on the black steel tower Q they "can't see which legs are cut", and two hit the blue
     // (protected) house. Look only:
