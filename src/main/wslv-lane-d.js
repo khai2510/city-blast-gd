@@ -20,6 +20,10 @@
   //   No new element (D-blast-NONEW): the same stages the L32 monument piers use. Other levels: no flag, no change (physics hash kept).
   (function(){
     if(typeof detonateAll !== "function" || typeof buildScene !== "function" || typeof M14 === "undefined" || !M14.api || !M14.api.rcDecor) return;
+    // RC_K: the stage marks this lane adds are drawn RC_K times bigger (Lead 09/12, L44 testers: "too small at phone size"); only the
+    // marks added here (core faces + Level Art strip of a level with L.rcKeep), v14's own rcDecor calls elsewhere are untouched
+    var RC_K = 1.8;
+    var rcBig = function(b, n0){ for(var q = n0; q < b.kd.length; q++){ var e = b.kd[q]; if(e && e.m14){ e.m14.s.multiplyScalar(RC_K); e.m14.v *= RC_K; } } };
     var keys = function(){ try{ return (typeof L !== "undefined" && L && L.rcKeep) || null; }catch(e){ return null; } };
     window.__laneD = { rc:function(){ var ks = keys() || []; return blocks.map(function(b, i){ return ks.indexOf(b.key) >= 0 ? { i:i, hp:Math.round(b.hp), hp0:b.hp0, l7:b.l7max, dead:!!b.dead, st:b.m14s } : null; }).filter(Boolean); } };   // test read-out (Level probes)
     // layer7 (g7 hard levels) already keeps the damage between blasts: it sets hp0 = hp after each hit, so the v10 restore at BLAST
@@ -33,7 +37,7 @@
     buildScene = function(P){ var r = bs.apply(this, arguments);
       try{ var ks = P && P.rcKeep; if(ks) blocks.forEach(function(b){ if(ks.indexOf(b.key) < 0 || b.m14s != null) return;
         var w = 2*Math.min(b.half[0], b.half[2]);
-        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(n){ M14.api.rcDecor(b, n[0], n[1], b.spawn.x + n[0]*(b.half[0] + 0.012), b.spawn.z + n[1]*(b.half[2] + 0.012), w); }); });
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(n){ var k0 = b.kd ? b.kd.length : 0; M14.api.rcDecor(b, n[0], n[1], b.spawn.x + n[0]*(b.half[0] + 0.012), b.spawn.z + n[1]*(b.half[2] + 0.012), w); rcBig(b, k0); }); });
         window.__blast && (window.__blast.rcKeepN = ks ? blocks.filter(function(b){ return ks.indexOf(b.key) >= 0; }).length : 0); }catch(e){ window.__laneDerr = String(e && e.stack || e).slice(0, 300); }
       return r; };
     if(typeof LANDMARK_BUILD !== "undefined" && LANDMARK_BUILD.scene === bs) LANDMARK_BUILD.scene = buildScene;
@@ -43,7 +47,7 @@
     var strip = function(P){ var n = 0, ks = P && P.rcKeep; if(!ks) return 0;
       blocks.forEach(function(b){ if(ks.indexOf(b.key) < 0 || !b.kd) return;
         b.kd.slice().forEach(function(e){ if(e.m14 || e.c !== 0x5A6068 || !e.o || !e.s || e.s.z > 0.5) return;
-          M14.api.rcDecor(b, 0, 1, b.spawn.x + e.o.x, b.spawn.z + e.o.z + e.s.z/2 + 0.02, Math.min(e.s.x, 4.6)*0.8); n++; }); });
+          var k0 = b.kd.length; M14.api.rcDecor(b, 0, 1, b.spawn.x + e.o.x, b.spawn.z + e.o.z + e.s.z/2 + 0.02, Math.min(e.s.x, 4.6)*0.8); rcBig(b, k0); n++; }); });
       return n; };
     var outer = false;
     if(typeof startLevel === "function"){ var sl = startLevel;
