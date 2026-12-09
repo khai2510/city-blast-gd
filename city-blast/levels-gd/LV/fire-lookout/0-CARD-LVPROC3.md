@@ -24,3 +24,16 @@ lv.js --fast: lookout 29.7 m (wood ≥ 30), sheds B/C 3.7 m, cabins E/F 4.2 m (�
 ## Proposal (for Level to collect)
 L4 "break the top, undo the bottom" for slot 10 (LESSONS-6-10 plan): would need the lookout cab as one heavy `drop7` member and stiff legs
 (a hero-structure change). Lead 09/12: not in LVPROC3; Level + Khai to decide in the curriculum. Slot 10 keeps L1.
+
+## 4. Rounds (lv.js check) — PARKED after round 4
+| Gate | R0 | R1 | R2 (G forward) | R3 (G front-right) | **R4 (B forward)** |
+|---|---|---|---|---|---|
+| architecture rows | 9 FAIL | ✓ | ✓ | ✓ | **✓** |
+| 3 best 3 (mass) | 43 (score) | 67 | 80 | 66 | **54** ✗ |
+| 4 half (mass) | 44 | 61 | 81 | 61 | **80** ✓ |
+| 7 TNT used | 100 | 72 | 72 | 69 | **67** ✗ |
+| 6 casual | 8/10 | 10/10 | 10/10 | 10/10 | **10/10** |
+| chain / big collapse | | D→G / ✓ | G→B / ✓ | G→B / ✓ | **G→B / 63–99 %** |
+Final positions: lookout (−14, −6), bins (3, −17), (21, 6), lodges (11, 2), (−4, 8). Pad (1, −4) r 28. TNT 12.
+Headline: architecture rows 9 fail → 0; TNT used 100 % → 67 %. Image `docs/levels/10-fire-lookout-before-after.png`.
+Left: gate 3 54 % (lookout + 1 is just over half by mass), gate 7 67 %. Next step if allowed: TNT 12 → 11 (gate 7 ≈ 73 %); AI tester not run on a parked level.
