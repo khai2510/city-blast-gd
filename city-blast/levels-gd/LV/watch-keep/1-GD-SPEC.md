@@ -31,5 +31,17 @@ Vấn đề chính: **vách**. Không ai đổ được tháp khi chưa biết "
 2. Theo phương án Level chọn trong HARD-1207 (đang hỏi): thêm toà phụ phía đổ sai / hoặc chỉnh sảnh, cổng tháp, TNT.
 3. Đo: bot 10 casual + 3 expert, gate.js, và tester AI ≥ 3 người (bot không đo được màn "ngắm hướng đổ").
 
-## 4. Bảng cổng (RULES §9)
-(điền sau vòng chỉnh)
+## 4. Vòng chỉnh (Lead duyệt phiếu 09/12; Level chọn phương án 1 + đòn bẩy 2 `layer7.n 2`)
+Trần điểm đo bằng lời giải tay (đổ tháp đúng hướng +x, rồi phá cổng tháp G + tường W): **82 % với 12 TNT; 85 % cần thêm 24 TNT vào 6 khối đá sảnh** → bản cũ gần như không thắng được bằng cách nào. Đây là gốc của vách.
+| Vòng | Đổi gì (xung quanh, tháp A giữ nguyên) | Bot thường 10 | Thua |
+|---|---|---|---|
+| 0 | gốc (yaw −0,35) | 0/10 | 27–30 % (xa) |
+| 1 | yaw 0 (CAM-ONE) | 0/6 | 27–30 % |
+| 2 | + chân tối 2 đợt (`layer7.n` 3 → 2) | 0/10 | 3/10 sát 66–71 %, 7/10 ~27 % |
+| 3 | + TNT 30 / 35 (thử TUNE) | 0/8 · 0/8 | 30: 5/8 sát · 35: 7/8 sát 66–73 % |
+| 4 | + cổng tháp G to hơn (hx 3 → 4): lời giải đúng thắng 85 % với 11 TNT | 30 TNT: 0/10 (6/10 sát 68–70 %) · 35: 0/10 (8/10 sát) | |
+Bot thường không bao giờ ngắm hướng đổ (rải bom), nên cổng 6 đo bằng tester AI.
+Chốt thử: yaw 0 · layer7.n 2 · G hx 4 · TNT 30 · câu khi thua "Two legs side by side. Drop it on stone." (nêu mẹo, 9 chữ).
+
+## 5. Bảng cổng (RULES §9)
+(điền sau tester AI)
