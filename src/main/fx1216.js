@@ -205,6 +205,22 @@
             if(t2 && t2 !== t){ FX.tipAlt++; tl30.n = 0; tl30.t = t2; tl30.r = r; tl30.last = t2; return t2; } }
           if(t === tl30.t) tl30.n++; else { tl30.t = t; tl30.n = 1; } tl30.r = r; tl30.last = t; }catch(e){}
         return t; }; }
+    // FIX-1231 (Lead 09/12 BACKLOG Feel, tester round 09/12 "taps lost right after the Wrecking Ball, 8/8 on L12"; option b, default
+    //   ONLY if Khai is silent by 10/12 20:00: until then ?fx1231=1 turns it on). The ball holds every tap ("Swinging…", then "Wait
+    //   until it stops moving") from the swing through the short contact AND until the whole building has settled (stab 0.4 s or
+    //   BALL.settleMax). Option b ends the hold once the contact is over (the ball is gone + 0.5 s): the swing is resolved then, so the
+    //   next swing / a tap on the chip / TNT placing works at once. The win / fail check the resolve did after the settle is kept: a
+    //   watcher runs the same verdict (ok / collateral / street -> finish) once the scene has settled, if no new swing started.
+    //   Physics unchanged (the same bodies, the same steps; only when input is accepted). ?fx1231=1 = on, default off.
+    FX.ballEarly = Q16.get("fx1231") === "1"; FX.ballEarlyN = 0; FX.ballLate = 0;
+    if(FX.ballEarly){ var watch31 = false;
+      var bs31 = ballStep; ballStep = function(){ var o = bs31.apply(this, arguments);
+        try{ var w = ballLive;
+          if(w && w.gone >= 0 && !w.rb && gameT - w.gone > 0.5){ FX.ballEarlyN++; watch31 = true; ballResolve(w); }
+          else if(watch31 && !ballLive && phase === "plan" && !manual && settled()){ watch31 = false; updateLiveHUD(); var v = verdict();
+            if(v.ok || v.code === "collateral" || v.code === "street"){ FX.ballLate++; if(ballAim) ballAimOff(); finish(); } }
+          else if(watch31 && (phase !== "plan" || screen !== "game")) watch31 = false; }catch(e){}
+        return o; }; }
     if(FX.bar){ var sr21 = showResult; showResult = function(){ var o = sr21.apply(this, arguments); try{ fill21(); }catch(e){} return o; }; }
   })();
   // ---- end main/fx1216.js
