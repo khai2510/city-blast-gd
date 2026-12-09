@@ -24,4 +24,4 @@ Cc = ('C · Nhà bậc thang', lambda p: (zig(p), drums(p, [-23, 23])),
 crit = [('A', [('bài học', 5), ('vật liệu', 5), ('đồ sộ', 4), ('cảm giác', 5), ('khác kề', 5)]),
         ('B', [('bài học', 3), ('vật liệu', 5), ('đồ sộ', 5), ('cảm giác', 4), ('khác kề', 2)]),
         ('C', [('bài học', 2), ('vật liệu', 5), ('đồ sộ', 4), ('cảm giác', 4), ('khác kề', 4)])]
-sheet(27, 'Tock Yard → khu nhà ở bê tông 1960s', 'Bài học (Level): cho dãy nhà phiến đổ dây chuyền tới chỗ thùng nổ. Toà cao nhất ≥ 60 m.', [A, B, Cc], 'A', crit, 'opt-27.svg')
+if __name__ == "__main__": sheet(27, 'Tock Yard → khu nhà ở bê tông 1960s', 'Bài học (Level): cho dãy nhà phiến đổ dây chuyền tới chỗ thùng nổ. Toà cao nhất ≥ 60 m.', [A, B, Cc], 'A', crit, 'opt-27.svg')
