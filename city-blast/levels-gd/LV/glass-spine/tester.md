@@ -40,3 +40,19 @@ m3 opened the podium, found a grey block inside, could not tell if it was the co
 Side towers: low TNT/% payoff, decide the last 3–9 %. Bugs seen (Feel): after /retry the game sat in "build" and ignored taps or fired wave 1 by itself.
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.5/5
+
+## Round 4 (core rule, Lead 09/12 option a): AI testers at 24 TNT, rcKeep flag build a2a8e37 (stages NOT visible yet)
+
+| Player | Run 1 | Run 2 | Run 3 | Phê |
+|---|---|---|---|---|
+| c1 | lose 81 % (tower fell wave 2) | lose 51 % | lose 16 % | 2.5 |
+| c2 | lose 15 % | lose 17 % | lose 17 % | 2 |
+| c3 | lose 20 % | lose 18 % | lose 75–76 % (tower fell wave 4) | 3 |
+
+First try 0/3; all three: "the core never looked damaged", so blasts on it felt wasted.
+Root cause found after this run (probe via window.__laneD.rc()): layer7 ALREADY keeps the core damage between blasts (it sets hp0 = hp
+after each hit, so the v10 restore restores the damaged hp; Feel's "heals every BLAST" was the hp0 read, not the hp). What was broken is
+the SIGHT: v14 rcStage reads 1 - hp/hp0 = this blast's share only (<= 1/3), so stage 1 at most and on core members hidden behind the
+glass, never on the street strip players look at. Fix (lane D, L.rcKeep = core7 + hrc, L44 only): stage reads the whole layer7 hp;
+the same v14 stages also go on the Level Art spine strip. Probe: 2 blasts on the street core column -> hp 200 -> 133 -> 67, stage 1 -> 2,
+rebar shows on the strip (docs/level/L44-core-stages-before-after.png). Next: 3 AI testers on that build.

@@ -5,7 +5,7 @@
     var L = {
       "Twin Hoppers": {"tnt":13,"parts":{"C":{"ns":2},"D":{"ns":2}}},   // P1 09/12: brick houses 3 -> 2 storeys so the hopper legs show; casual 3/10 -> 9/10
       "Sky Saucer": {"tnt":14},   // P1 09/12 (Lead card: TNT only, structure untouched): 9 -> 14; casual 0/10 -> 5/10, losses near-miss 75-77 %
-      "Glass Spine": {"tnt":24,"L":{"rcKeep":["core7"],"ftip":"Hit the core low, at the ground floor. It takes several blasts."}},  // P3 09/12 (Lead card): AI testers 2/3 at 26, 0/3 at 24 -> 25 final (Lead), parked; one fail tip instead of two conflicting ones
+      "Glass Spine": {"tnt":24,"L":{"rcKeep":["core7","hrc"],"ftip":"Hit the core low, at the ground floor. It takes several blasts."}},  // P3 09/12 (Lead card): AI testers 2/3 at 26, 0/3 at 24 -> 25 final (Lead), parked; one fail tip instead of two conflicting ones
       "Long Legs": {"tnt":24,"parts":{"A":{"x":-10,"secs":2},"B":{"x":-22},"C":{"x":22}},"add":[{"id":"D","kind":"g7slab","x":10,"z":0,"hx":3.5,"hz":4.5,"secs":2,"legH":6,"floors":5,"bg0":86,"softDeck":1,"legKey":"concrete"}]},   // N 09/12 round 2 (Lead batch), PARKED, NOT FOR MERGE: two raised blocks on their own legs 20 m apart, 24 TNT. TUNE-env: casual 9/10 (loss 84 %), expert needs 12-15 (was 9), best-3 65 % (gate 3 FAIL: a block tips from one front-leg pair; RULES gate 3 "lever lessons" question open). Rounds: r1 4 sections best-3 70, stiff legs no effect, r2 two blocks 61-65.
   "Five Eaves": {"tnt":35}    // P3 09/12 round 2: AI testers 2/3 at 36 (too easy for SH); bots at 35: casual 0/10, every loss 84-85 %
     };
@@ -14,18 +14,21 @@
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
   })();
-  // ---- lane D: per-level RC damage (Lead 09/12, option a, ONLY where a level sets L.rcKeep, today L44 Glass Spine).
-  //   v10 restores every member's hp at BLAST except the RC keys of v14 (RC_KEEP hrc / mdeck, global, untouched). A level with
-  //   L.rcKeep = [member keys] also keeps the damage of those keys between blasts, and each such member gets the existing RC damage
-  //   stages of v14 (M14.api.rcDecor: chips + cracks at stage 1, cover gone + rebar at stage 2, shown by v14's rcStage on damage).
+  // ---- lane D: per-level RC damage stages (Lead 09/12, option a, ONLY where a level sets L.rcKeep, today L44 Glass Spine).
+  //   Each member of the L.rcKeep keys gets the existing RC damage stages of v14 (M14.api.rcDecor: chips + cracks at stage 1, cover
+  //   gone + rebar at stage 2, shown by v14's rcStage on damage), read against the member's whole layer7 hp (see below).
   //   No new element (D-blast-NONEW): the same stages the L32 monument piers use. Other levels: no flag, no change (physics hash kept).
   (function(){
     if(typeof detonateAll !== "function" || typeof buildScene !== "function" || typeof M14 === "undefined" || !M14.api || !M14.api.rcDecor) return;
     var keys = function(){ try{ return (typeof L !== "undefined" && L && L.rcKeep) || null; }catch(e){ return null; } };
-    var da = detonateAll;
-    detonateAll = function(){ var ks = keys(); if(!ks) return da.apply(this, arguments);
-      var keep = []; blocks.forEach(function(b){ if(ks.indexOf(b.key) >= 0 && !b.dead && b.hp < b.hp0) keep.push([b, b.hp]); });
-      var r = da.apply(this, arguments); keep.forEach(function(q){ if(!q[0].dead && q[0].hp > q[1]) q[0].hp = q[1]; }); return r; };
+    window.__laneD = { rc:function(){ var ks = keys() || []; return blocks.map(function(b, i){ return ks.indexOf(b.key) >= 0 ? { i:i, hp:Math.round(b.hp), hp0:b.hp0, l7:b.l7max, dead:!!b.dead, st:b.m14s } : null; }).filter(Boolean); } };   // test read-out (Level probes)
+    // layer7 (g7 hard levels) already keeps the damage between blasts: it sets hp0 = hp after each hit, so the v10 restore at BLAST
+    // restores the damaged hp. But v14's rcStage reads 1 - hp/hp0, i.e. only THIS blast's share (<= 1/n): stage 1 at most, never
+    // stage 2, and the player sees no wear (L44 AI testers 09/12). For the flagged keys the stage reads the whole damage (l7max).
+    var dmD = damage;
+    damage = function(b, amount, pierce, cause){ var ks = keys();
+      if(ks && b && !b.dead && b.l7max != null && ks.indexOf(b.key) >= 0){ b.hp0 = b.l7max; }
+      return dmD.apply(this, arguments); };
     var bs = buildScene;
     buildScene = function(P){ var r = bs.apply(this, arguments);
       try{ var ks = P && P.rcKeep; if(ks) blocks.forEach(function(b){ if(ks.indexOf(b.key) < 0 || b.m14s != null) return;
@@ -34,5 +37,22 @@
         window.__blast && (window.__blast.rcKeepN = ks ? blocks.filter(function(b){ return ks.indexOf(b.key) >= 0; }).length : 0); }catch(e){ window.__laneDerr = String(e && e.stack || e).slice(0, 300); }
       return r; };
     if(typeof LANDMARK_BUILD !== "undefined" && LANDMARK_BUILD.scene === bs) LANDMARK_BUILD.scene = buildScene;
+    // the stages must show where the player looks: Level Art draws the core on the street face as a dark strip hosted on the core
+    // member (lvart "Glass Spine", a buildScene wrapper made AFTER this file). So at the first level start this wraps buildScene once
+    // more (outermost, after the Level Art recipe, still inside the build) and puts the same stages on that strip's face.
+    var strip = function(P){ var n = 0, ks = P && P.rcKeep; if(!ks) return 0;
+      blocks.forEach(function(b){ if(ks.indexOf(b.key) < 0 || !b.kd) return;
+        b.kd.slice().forEach(function(e){ if(e.m14 || e.c !== 0x5A6068 || !e.o || !e.s || e.s.z > 0.5) return;
+          M14.api.rcDecor(b, 0, 1, b.spawn.x + e.o.x, b.spawn.z + e.o.z + e.s.z/2 + 0.02, Math.min(e.s.x, 4.6)*0.8); n++; }); });
+      return n; };
+    var outer = false;
+    if(typeof startLevel === "function"){ var sl = startLevel;
+      startLevel = function(){
+        if(!outer){ outer = true; var bs2 = buildScene;
+          buildScene = function(P){ var r = bs2.apply(this, arguments);
+            try{ var n = strip(P); if(window.__blast) window.__blast.rcStripN = n; }catch(e){ window.__laneDerr = String(e && e.stack || e).slice(0, 300); }
+            return r; };
+          if(typeof LANDMARK_BUILD !== "undefined" && LANDMARK_BUILD.scene === bs2) LANDMARK_BUILD.scene = buildScene; }
+        return sl.apply(this, arguments); }; }
   })();
   // ---- end main/wslv-lane-d.js
