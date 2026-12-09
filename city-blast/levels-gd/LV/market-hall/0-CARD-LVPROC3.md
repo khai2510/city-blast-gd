@@ -37,3 +37,20 @@ L3 stays as on next (no data change). Gate 6 is checked with the AI tester (pers
 | 6 | win | 96 | 8/11 | easy | 5 | front view hides tower legs |
 First try 4/6 = 67 % (band 80–90 %), both losses far (48–54 %), both from TNT on 3-storey stall bodies.
 → Round 1 (Lead-approved): stalls 3 → 2 storeys (taps land nearer the legs), 11 → 12 TNT. Testing.
+
+## 6. Final gate table — round 3 (ws-lv-a; tier T: gates 3/4/7 do not apply, Lead 09/12)
+| # | Gate | Pass | Result | |
+|---|---|---|---|---|
+| 0 | spec + drawing | | card (this file); no 1-GD-SPEC / Figma frame for slot 3 | ✗ (docs) |
+| A | architecture | rows | tower 30.2 m (was 24.8 ✗), stalls 13.4 m, kiosk (3.4 m ✗) removed, yaw 0 (was 0.12 ✗), pad, layout differs from 2/4, 264 bodies | ✓ |
+| 1 | rest | 0 % | 0 % | ✓ |
+| 3 / 4 | best 3 / half | — | 78 % / 100 % by mass | n/a (T) |
+| 6 | first try | 80–90 % | **AI tester 4/5 = 80 %** (round 0: 4/6 = 67 %); bots 10/10 | ✓ |
+| 7 | TNT used | — | 71 % (bots) | n/a (T), in band anyway |
+| 8 | tester | ≥ 3, phê ≥ 4 | 5 players, phê 3.6 | ✗ (phê) |
+| 11 | fun | collapse, chain | big collapse 68–98 %; chain B → D | ✓ |
+
+Changes on next's data: stalls 3 → 2 storeys; clock tower hall storeys [5, 4.6] → [5, 5, 5] (24.8 → 30.2 m, wood ≥ 30 m); kiosk removed (3.4 m, not a building); yaw 0.12 → 0; TNT 11 → 14.
+Headline: AI-tester first try 67 % → 80 %. Image `docs/levels/3-market-hall-before-after.png`.
+Open (phê 3.6): from the start camera the tower legs sit behind the front stalls; players who never turn the camera tap walls/roofs (8–28 %).
+A fix is layout (open the front pair B/C wider) or the camera rule (Feel); not done in this round.

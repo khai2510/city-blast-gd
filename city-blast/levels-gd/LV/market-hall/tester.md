@@ -19,3 +19,15 @@ TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.8/5
 ## Round 2: yaw 0, tower 30.2 m, kiosk removed, 12 TNT, 5 runs
 win 97 % · lose 76 % · lose 74 % · lose 72 % · win 99 % → first try 2/5; phê 4,2,3,2,5. Losses are near (72–76 %), all 12/12 used on walls/tops.
 Tower legs still found only after turning the camera (2 of 5). → Round 3: 14 TNT.
+
+## Round 3: as round 2 + 14 TNT, 5 runs
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| 1 | win | 99 | 8/14 | 2 | ok | 4 | tower + four houses in one blast; tower base hidden from start camera |
+| 2 | win | 91 | 14/14 | 4 | hard | 3 | mid-wall TNT only blew out walls |
+| 3 | win | 99 | 10/14 | 3 | ok | 4 | rotated view showed the stilts, then it toppled |
+| 4 | lose | 52 | 14/14 | 2 | hard | 2 | high hits only took off roofs |
+| 5 | win | 98 | 8/14 | 3 | easy | 5 | two side-by-side leg TNTs dropped the tower |
+First try 4/5 = 80 % (band 80–90 %). Lesson read by the winners (legs / stilts). Open: tower legs behind the front stalls at the start camera.
+
+TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.6/5
