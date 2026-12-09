@@ -33,3 +33,5 @@ r2 (thử, không giữ): chồng 1,5 m và 0,5 m → 3 quả ở phiến đầu
 Vì sao: bài học dây chuyền = 2–3 quả hạ cả màn. Với 3 toà, không thể vừa dây chuyền vừa cần > 20 quả thật. Cần Khai/Lead: miễn §3/cổng 3 cho bài dây chuyền, hoặc thêm 6–8 toà độc lập (Level Art).
 
 r2 (PICK-27b A, lv.js check 09/12, check-r2-27b.txt): 8 toà, bot thường 10/10, TNT dùng 59 % (r1 46 %), 3 quả 72 % (r1 90 %), nửa bom 93 %, 641 khối (cảnh báo). Vẫn trượt cổng 3/4/7; để sau ?wip=1.
+
+r3 thử (Lead: 5 toà chéo 3 → 4 chân, văn phòng giữa 5): bot thường thắng với 10–12/21, không cải thiện (giống 32). Giữ r2 (27b), sau ?wip=1.
