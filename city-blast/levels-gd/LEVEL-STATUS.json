@@ -282,17 +282,18 @@
    "testerPhe": 3.7,
    "gatesFailed": [
     "10",
+    "3",
     "6",
     "7",
     "8"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, best-3/half not measured (gate.js timed out)",
+   "issue": "too easy, TNT to spare, best-3 63 % (mass 73 %), half 73 % (mass 84 %)",
    "next": "round 4: stiff base did not help (best-3 78 %); testing a stepped row layout (approved drawing B)",
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": null,
-   "half": null
+   "best3": 63,
+   "half": 73
   },
   {
    "n": 13,
