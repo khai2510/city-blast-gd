@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="720" font-family="sans-serif"><rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="30" font-size="20" font-weight="bold">Màn 15 · chữ U + toà xanh (mặt bằng, camera ở dưới, nhìn −z)</text>
+<circle cx="450" cy="370" r="312" fill="#E9B877" stroke="#D9A15C" stroke-width="3"/>
+<rect x="318" y="250" width="264" height="180" fill="#D9CFBD" opacity="0.7"/><text x="450" y="346" font-size="13" text-anchor="middle">sân lát đá (trang trí mặt đất, ⚙)</text>
+<rect x="408.0" y="160.0" width="84.0" height="84.0" fill="#B8452E" stroke="#333" stroke-width="2"/>
+<text x="450" y="207" font-size="14" text-anchor="middle" font-weight="bold" fill="#fff">T</text>
+<text x="450" y="259.0" font-size="11" text-anchor="middle">T tháp chuông 12 tầng ≈46 m</text>
+<rect x="300.0" y="166" width="108.0" height="72" fill="#C8573A" stroke="#333" stroke-width="2"/>
+<text x="354" y="207" font-size="14" text-anchor="middle" font-weight="bold" fill="#fff">RW</text>
+<text x="354" y="253" font-size="11" text-anchor="middle">RW sảnh 5 tầng</text>
+<rect x="492.0" y="166" width="108.0" height="72" fill="#C8573A" stroke="#333" stroke-width="2"/>
+<text x="546" y="207" font-size="14" text-anchor="middle" font-weight="bold" fill="#fff">RE</text>
+<text x="546" y="253" font-size="11" text-anchor="middle">RE sảnh 5 tầng</text>
+<rect x="234" y="238" width="72" height="192" fill="#B04A30" stroke="#333" stroke-width="2"/>
+<text x="270" y="339" font-size="14" text-anchor="middle" font-weight="bold" fill="#fff">WL</text>
+<text x="270" y="445" font-size="11" text-anchor="middle">WL cánh 5 tầng, hồi bậc thang về camera</text>
+<rect x="594" y="238" width="72" height="192" fill="#B04A30" stroke="#333" stroke-width="2"/>
+<text x="630" y="339" font-size="14" text-anchor="middle" font-weight="bold" fill="#fff">WR</text>
+<text x="630" y="445" font-size="11" text-anchor="middle">WR cánh 5 tầng</text>
+<rect x="390" y="442" width="120" height="72" fill="#D9E8FF" stroke="#2F56C4" stroke-width="4"/>
+<text x="450" y="483" font-size="14" text-anchor="middle" font-weight="bold" fill="#1E2F6B">K</text>
+<text x="450" y="529" font-size="11" text-anchor="middle">K toà xanh (bảo vệ) 1,5 tầng, mái ≤ 6 m</text>
+<text x="450" y="658" font-size="13" text-anchor="middle">▲ camera · K thấp và đẩy lên trước (z +9) để không che chân tháp T · bãi r ≈ 26</text></svg>
