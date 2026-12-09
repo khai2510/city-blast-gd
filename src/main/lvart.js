@@ -102,28 +102,50 @@
       var W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, y = top.spawn.y - top.half[1];
       H.add(top, "box", col, cx, y + 0.1, cz, W + 0.7, 0.5, D + 0.7); H.add(top, "box", colD, cx, y - 0.25, cz, W + 0.4, 0.22, D + 0.4); }
     RECIPES["Lakeside Tower"] = function(by){ var A = by.A;
+      // round 2 (independent gate-10 review 09/12: 3·3·4·3·2): one BIG detail per side building readable at 393 px, the tower the
+      // most stone-dressed object in the scene (bands doubled, the bay strips in cream stone, arched heads on the top storey)
       if(A){ var bx = H.box(A);
         H.paint(A, { 0xb9b2a6:0x8A8176, 0x8e877c:0x625A52 });
-        A.forEach(function(b){ (b.kd || []).forEach(function(q){ var wyq = b.spawn.y + q.o.y;
-          if(q.g === "box" && q.c === 0xefe6d2 && q.s.y < 0.35 && Math.max(q.s.x, q.s.z) > 4){ q.s.y = 0.5; if(q.s.x > q.s.z) q.s.z += 0.3; else q.s.x += 0.3; }
-          if(q.g === "box" && q.c === 0x9c4a2b && q.s.z > 0.4 && q.s.z < 0.6 && q.s.x > 2){ q.s.z = 0.95; q.o.z += 0.22; }
-          if(q.g === "box" && q.c === 0x6e97ad && q.s.z > 0.5 && q.s.z < 0.6){ q.s.z = 1.0; q.o.z += 0.22; } }); });
-        // arched main door on the front of the ground storey
-        var fw = A.filter(function(b){ return b.key === "bkw" && b.spawn.y < 3 && b.spawn.z > bx.z1 - 0.5 && Math.abs(b.spawn.x) < 2; })[0] || A.filter(function(b){ return b.key === "bkw" && b.spawn.y < 3 && b.spawn.z > bx.z1 - 0.5; })[0];
+        var adds = [];
+        A.forEach(function(b){ (b.kd || []).forEach(function(q){
+          if(q.g === "box" && q.c === 0xefe6d2 && q.s.y < 0.35 && Math.max(q.s.x, q.s.z) > 4){ q.s.y = 0.95; if(q.s.x > q.s.z) q.s.z += 0.5; else q.s.x += 0.5; }
+          if(q.g === "box" && q.c === 0x9c4a2b && q.s.z > 0.4 && q.s.z < 0.6 && q.s.x > 2){ q.s.z = 0.95; q.o.z += 0.22; q.c = 0xE6DCC8; }
+          if(q.g === "box" && q.c === 0x6e97ad && q.s.z > 0.5 && q.s.z < 0.6){ q.s.z = 1.0; q.o.z += 0.22; q.s.y *= 0.8; }
+          if(q.g === "box" && q.c === 0xefe6d2 && Math.abs(q.s.x - 1.0) < 0.05 && Math.abs(q.s.y - 1.9) < 0.05 && q.s.z < 0.1) adds.push([b, b.spawn.x + q.o.x, b.spawn.y + q.o.y + 0.95, b.spawn.z + q.o.z]); }); });
+        adds.forEach(function(t){ H.add(t[0], "cyl", 0xEFE6D2, t[1], t[2], t[3] + 0.02, 1.0, 0.1, 1.0, Math.PI/2, 0, 0); H.add(t[0], "cyl", 0x3B4450, t[1], t[2] - 0.02, t[3] + 0.06, 0.7, 0.1, 0.7, Math.PI/2, 0, 0); });
+        var fw = A.filter(function(b){ return b.key === "bkw" && b.spawn.y < 3 && b.spawn.z > bx.z1 - 0.5; })[0];
         if(fw){ var z = bx.z1 + 0.08, x = (bx.x0 + bx.x1)/2; H.add(fw, "box", 0x2B2622, x, 1.6, z, 2.2, 3.0, 0.1); H.add(fw, "cyl", 0x2B2622, x, 3.1, z, 2.2, 0.1, 2.2, Math.PI/2, 0, 0);
           H.add(fw, "box", 0xEFE6D2, x - 1.3, 1.7, z + 0.05, 0.4, 3.4, 0.16); H.add(fw, "box", 0xEFE6D2, x + 1.3, 1.7, z + 0.05, 0.4, 3.4, 0.16); H.add(fw, "box", 0xEFE6D2, x, 4.45, z + 0.05, 3.0, 0.4, 0.16);
           H.add(fw, "box", 0xB9B2A6, x, 0.12, z + 0.6, 3.2, 0.24, 1.2); }
         var top = A.filter(function(b){ return b.key === "g7roofL"; })[0];
         if(top){ var y = top.spawn.y, W = bx.x1 - bx.x0, D = bx.z1 - bx.z0, cx = (bx.x0 + bx.x1)/2, cz = (bx.z0 + bx.z1)/2;
-          H.add(top, "box", 0xEFE6D2, cx, y - 0.1, cz, W + 2.2, 0.7, D + 2.2);
-          for(var k = 0; k < 15; k++){ var u = -W/2 + (k + 0.5)*W/15; H.add(top, "box", 0xD9CFBD, cx + u, y - 0.6, bx.z1 + 0.45, 0.3, 0.3, 0.5); H.add(top, "box", 0xD9CFBD, bx.x1 + 0.45, y - 0.6, cz + u*D/W, 0.5, 0.3, 0.3); } } }
-      var ST = { B:{ brick:0x7E4630, brickL:0x8E5440, cor:0xE3DCCB }, C:{ brick:0xC4985F, brickL:0xD0A46C, cor:0xEFE6D2 },
-        F:{ brick:0xB9502F, brickL:0xC85E3A, cor:0xE3DCCB, awn:0x3F6F55 }, G:{ brick:0xC9BDA6, brickL:0xD6CBB6, cor:0xEFE6D2 } };
-      Object.keys(ST).forEach(function(id){ var L = by[id]; if(!L) return; var st = ST[id], m = {};
-        L.forEach(function(b){ if(b.key === "bkw") b.tint = st.brick; });
-        L.forEach(function(b){ (b.kd || []).forEach(function(q){ if(q.g === "box" && (q.c === 0x8c4a36 || q.c === 0xb5543a || q.c === 0xc0673f || q.c === 0x9e5a3c)) q.c = st.brick; else if(q.g === "box" && q.c === 0xc9714e) q.c = st.brickL;
-          if(st.awn && q.g === "box" && (q.c === 0x2f6fb0 || q.c === 0x3f6f55 || q.c === 0xb8432f || q.c === 0xe8b23a || q.c === 0x6a4c93)) q.c = st.awn; }); });
-        cornice(L, st.cor, 0xB9B2A6); });
+          H.add(top, "box", 0xEFE6D2, cx, y - 0.1, cz, W + 2.2, 0.8, D + 2.2);
+          for(var k = 0; k < 15; k++){ var u = -W/2 + (k + 0.5)*W/15; H.add(top, "box", 0xD9CFBD, cx + u, y - 0.65, bx.z1 + 0.45, 0.3, 0.32, 0.5); H.add(top, "box", 0xD9CFBD, bx.x1 + 0.45, y - 0.65, cz + u*D/W, 0.5, 0.32, 0.3); } } }
+      var ST = { B:{ brick:0x7E4630, brickL:0x8E5440 }, C:{ brick:0xC4985F, brickL:0xD0A46C }, F:{ brick:0xB9502F, brickL:0xC85E3A }, G:{ brick:0xC9BDA6, brickL:0xD6CBB6 } };
+      Object.keys(ST).forEach(function(id){ var L = by[id]; if(!L) return; var st = ST[id], b = H.box(L), W = b.x1 - b.x0, cx = (b.x0 + b.x1)/2, z1 = b.z1, H0 = b.y1;
+        L.forEach(function(m){ if(m.key === "bkw") m.tint = st.brick; });
+        L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "box" && (q.c === 0x8c4a36 || q.c === 0xb5543a || q.c === 0xc0673f || q.c === 0x9e5a3c)) q.c = st.brick; else if(q.g === "box" && q.c === 0xc9714e) q.c = st.brickL; }); });
+        // the shared shop front (lit glazing + colour sign + white bar on the ground storey front) goes
+        H.drop(L, function(q, m){ var y = m.spawn.y + q.o.y, z = m.spawn.z + q.o.z; return y < 4.2 && z > z1 - 0.6 && q.g === "box" && (q.c === 0xffd98a || q.c === 0x2f6fb0 || q.c === 0x3f6f55 || q.c === 0xb8432f || q.c === 0xe8b23a || q.c === 0x6a4c93 || (q.c === 0xf6f2ea && q.s.y < 0.25 && q.s.x < 1.0)); });
+        var fw = L.filter(function(m){ return m.key === "bkw" && m.spawn.y < 3 && m.spawn.z > z1 - 0.5; }), host = fw[0] || L[0];
+        var wallsAt = function(y){ return L.filter(function(m){ return m.key === "bkw" && m.spawn.z > z1 - 0.5 && Math.abs(m.spawn.y - y) < 1.9; })[0] || host; };
+        cornice(L, 0xE3DCCB, 0xB9B2A6);
+        if(id === "G"){   // limestone: a two-storey arched door in the middle, four cream pilasters
+          H.add(host, "box", 0x2B2622, cx, 3.2, z1 + 0.08, 2.6, 6.4, 0.1); H.add(host, "cyl", 0x2B2622, cx, 6.4, z1 + 0.08, 2.6, 0.1, 2.6, Math.PI/2, 0, 0);
+          H.add(host, "box", 0xF3EEE4, cx, 7.85, z1 + 0.15, 3.6, 0.5, 0.2);
+          [-W/2 + 0.35, -2.0, 2.0, W/2 - 0.35].forEach(function(dx){ for(var y = 0; y < H0 - 0.8; y += 3.6){ var hm = wallsAt(y + 1.8); H.add(hm, "box", 0xF3EEE4, cx + dx, y + 1.8, z1 + 0.15, 0.6, 3.6, 0.3); } }); }
+        if(id === "F"){   // red-orange corner shop: a green awning the whole length of the ground storey
+          H.add(host, "box", 0x2E5541, cx, 3.75, z1 + 0.8, W + 0.2, 0.22, 1.6, 0.25, 0, 0); H.add(host, "box", 0x2E5541, cx, 3.35, z1 + 1.58, W + 0.2, 0.55, 0.08);
+          H.add(host, "box", 0xF1E6CC, cx, 3.06, z1 + 1.6, W + 0.2, 0.08, 0.1); H.add(host, "box", 0x3B4450, cx, 1.6, z1 + 0.06, W - 1.2, 2.6, 0.08); }
+        if(id === "B"){   // brown loft: arched top-storey windows, dark corner piers
+          L.forEach(function(m){ if(m.key === "bk" && (Math.abs(m.spawn.x - b.x0) < 0.9 || Math.abs(m.spawn.x - b.x1) < 0.9)){ m.tint = 0x4A2A1E; H.add(m, "box", 0x4A2A1E, m.spawn.x, m.spawn.y, m.spawn.z, 2*m.half[0] + 0.12, 2*m.half[1], 2*m.half[2] + 0.12); } });
+          var ty = H0 - 2.4, tw = wallsAt(ty); [-W*0.3, 0, W*0.3].forEach(function(dx){ H.add(tw, "box", 0x3B4450, cx + dx, ty, z1 + 0.1, 1.3, 2.0, 0.08); H.add(tw, "cyl", 0x3B4450, cx + dx, ty + 1.0, z1 + 0.1, 1.3, 0.08, 1.3, Math.PI/2, 0, 0);
+            H.add(tw, "cyl", 0xE3DCCB, cx + dx, ty + 1.0, z1 + 0.06, 1.7, 0.08, 1.7, Math.PI/2, 0, 0); H.add(tw, "box", 0xE3DCCB, cx + dx, ty - 1.05, z1 + 0.14, 1.6, 0.16, 0.2); }); }
+        if(id === "C"){   // sand-brick club: a pediment over the front eave
+          var top = L.reduce(function(a, m){ return !a || m.spawn.y > a.spawn.y ? m : a; }, null);
+          H.add(top, "prism", 0xEFE6D2, cx, H0 - 0.2 + 1.1, z1 + 0.15, 0.5, 2.2, W + 0.4, 0, Math.PI/2, 0); H.add(top, "box", 0xE3DCCB, cx, H0 - 0.2, z1 + 0.15, W + 0.7, 0.35, 0.6);
+          H.add(top, "prism", 0xC4985F, cx, H0 - 0.2 + 1.05, z1 + 0.42, 0.06, 1.4, W - 1.6, 0, Math.PI/2, 0); }
+      });
     };
     RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
