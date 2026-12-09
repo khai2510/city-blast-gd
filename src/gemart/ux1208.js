@@ -73,7 +73,8 @@
       p.setAttribute('aria-label', 'Hold to see the site');
       // UX-202 (tester 09/12): while held, the pill says how close it was (the card's own "72% · need 80%" line), since the card is hidden
       var lab = p.querySelector('span'), pctTxt = function () { var e = document.getElementById('rPct'), t = e ? e.textContent.trim() : '';
-        if (!/\d/.test(t)) { var x = B() && B().state && B().state().result; t = x && x.pct != null ? Math.round(+x.pct <= 1 ? x.pct * 100 : x.pct) + '%' : ''; } return t; };
+        if (!/\d/.test(t)) { var x = B() && B().state && B().state().result; t = x && x.pct != null ? Math.round(+x.pct <= 1 ? x.pct * 100 : x.pct) + '%' : ''; }
+        var mp = document.getElementById('mPass'), need = mp && mp.getAttribute('data-pol'); if (t && need && !/need/i.test(t)) t += ' \u00b7 need ' + need; return t; };
       var on = function (e) { if (e) e.preventDefault(); document.documentElement.classList.add('ux8peek'); var t = pctTxt(); if (t) { lab.textContent = t; p.classList.add('ux8pct'); } };
       var off = function () { document.documentElement.classList.remove('ux8peek'); lab.textContent = 'Hold to see'; p.classList.remove('ux8pct'); };
       p.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(function (t) { p.addEventListener(t, off); });
