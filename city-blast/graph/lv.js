@@ -75,7 +75,7 @@ if (cmd === 'check') {
         const I = __blast.lv7.info().filter(b => b.bid && !b.an), bb = {}, keep = {};
         I.forEach(b => { if (b.kp) { keep[b.bid] = 1; } const r = bb[b.bid] || (bb[b.bid] = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, top: 0, n: 0 });
           r.x0 = Math.min(r.x0, b.x - b.hx); r.x1 = Math.max(r.x1, b.x + b.hx); r.z0 = Math.min(r.z0, b.z - b.hz); r.z1 = Math.max(r.z1, b.z + b.hz); r.top = Math.max(r.top, b.y + (b.h || 0)); r.n++; });
-        return { name: L.name, tier: L.tier || '', hard: !!L.hard, boss: !!L.boss, pad: L.pad || null, bb, keep, keeps: (L.keeps || []).length, tnt: (L.charges && L.charges.tnt) || 0, yaw: L.yaw || 0 }; }, n - 1);
+        return { name: L.name, tier: L.tier || '', hard: !!L.hard, boss: !!L.boss, pad: L.pad || null, bb, keep, keeps: (L.keeps || []).length, tnt: (L.charges && L.charges.tnt) || 0, yaw: L.yaw || 0, ftip: L.ftip || '' }; }, n - 1);
       await p.waitForTimeout(300); const shot = await p.screenshot(); return Object.assign(r, { n, shot }); };
     const me = await read(SL), prev = SL > 1 ? await read(SL - 1) : null, next = SL < N ? await read(SL + 1) : null, ref = L32 && L32 !== SL ? await read(L32) : null;
     // §8 dây chuyền: nổ RIÊNG chân tầng trệt một mặt của một toà (đủ bom); có toà KHÁC đổ ≥ 50 % khối = có dây chuyền
@@ -133,6 +133,9 @@ if (cmd === 'check') {
       q.sort((a, c) => c.vol - a.vol); const h = q[0]; return q.slice(1).map(c => ({ x: Math.abs(c.cx - h.cx), z: c.cz - h.cz })); };
     const simil = (A, C) => { const [a, c] = A.length <= C.length ? [A, C] : [C, A]; if (!a.length) return 0; return a.filter(u => c.some(v => Math.hypot(u.x - v.x, u.z - v.z) < 4)).length / a.length; };
     const same = (A, C) => simil(A, C) >= 0.6;
+    // Khai 08/12: mỗi màn (trừ màn học 1–5 và màn nghỉ) dạy một bài khác màn kề (skill 4.1c); đo bằng câu hiện khi thua (ftip)
+    const restT = (o) => o.tier === 'R' || o.n <= 5, norm = (t) => String(t || '').toLowerCase().replace(/[^a-z ]/g, '').trim();
+    if (!restT(me)) [prev, next].forEach(o => { if (o && !restT(o)) row(!me.ftip || norm(me.ftip) !== norm(o.ftip), 'bài học khác màn ' + o.n + ' (' + o.name + ')', me.ftip ? (norm(me.ftip) === norm(o.ftip) ? 'TRÙNG câu bài học: "' + me.ftip + '"' : '"' + me.ftip + '" ≠ "' + o.ftip + '"') : 'thiếu câu bài học (ftip)'); });
     [prev, next].forEach(o => { if (o) row(!same(sig(me), sig(o)), 'bố cục khác màn ' + o.n + ' (' + o.name + ')', same(sig(me), sig(o)) ? 'TRÙNG KIỂU (' + Math.round(100 * simil(sig(me), sig(o))) + ' % toà cùng chỗ so với toà chính)' : 'khác (' + Math.round(100 * simil(sig(me), sig(o))) + ' %)'); });
     { const tf = path.join(LVDIR, slug(me.name), 'tester.md'); const tx = fs.existsSync(tf) ? fs.readFileSync(tf, 'utf8') : '';
       const m = [...tx.matchAll(/TỔNG:\s*người\s*(\d+)\s*·\s*thắng lần đầu\s*(\d+)\/(\d+)\s*·\s*phê\s*([\d.]+)\/5/g)].pop();

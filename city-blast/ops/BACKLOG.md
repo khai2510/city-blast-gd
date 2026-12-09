@@ -3,6 +3,8 @@
 Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its report) · `[x]` done (Lead ticks after the merge to next). Source in brackets.
 
 ## Level (ws-level)
+- [ ] Write city-blast/levels-gd/LEVEL-STATUS.json (58 levels: tier, lesson, numbers, gates failed) for Khai's sheet — top priority.
+- [ ] src/g7hard/check-order.js fails: order-audit.json still has 56 levels; refresh it for the 58 order.
 - [ ] Refresh the stored expert solutions for L3 Market Hall and L5 Red Barn (GD-30).
 - [ ] Stop the "New: Brick" card showing on wood L4 (GD-33); check INTRO_AT on the 58-level order.
 - [ ] Early curve: L1–20 first-try win rate 50 % → 80–90 % (GD-18, CURVE-1208). Tune the surroundings only, ≤4 rounds, each round measured.
@@ -20,6 +22,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Camera closer: option B — default if Khai is silent by 10/12 20:00.
 
 ## Art (ws-art)
+- [ ] check-fix1203e A5b/A5c hard-code slot 34 as the Hard level; in the 58 order 34 is not Hard → 44/46 on next. Make the check pick a Hard slot from the level data.
 - [ ] Hide the dev chips "Level / CAM C / JOLT FIX ON" when dev=0 (UX-207); they cover titles and the Blast Power price.
 - [ ] UX-201: the Home coin pill reads 0 then 10 right after the win stamp.
 - [ ] UX-203: NEW-card confetti drawn over the button label. UX-204: Resume / BLAST breathe forever under Pause, including with Reduce Motion.
@@ -35,6 +38,6 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Waits on Khai P1–P7. Meanwhile, write the exact placement spec for the 1.1 ads (where, when, frequency caps) against the current 58-level order, so Art and Feel can build it once approved.
 
 ## Lead
-- [ ] Merge ws-art 15119e9 (UX-200 fixed) into next after the build and checks.
-- [ ] Merge the ws-level 58-level order into next after the gates; this needs a merge plan with ws-lvart's build-main.js step.
+- [x] Merge ws-art 15119e9 (UX-200 fixed) into next: build OK, physprof identical to main on slots 1,5,20,40 (09/12).
+- [x] Merge ws-level (58 order) + ws-lvart 7b1fa2e into next (09/12): build OK 55 steps, physprof identical to ws-level on 1/12/29/48. check-order.js FAILs the same on ws-level (audit file still lists 56 levels).
 - [ ] Get a benchmark of the competitor's numbers (first-try win, time per level, collapse share) from the Mac play-through brief; fill the benchmark column.
