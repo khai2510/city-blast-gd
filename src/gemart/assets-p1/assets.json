@@ -21,8 +21,8 @@
   "w": 384
  },
  "btn-blue": {
-  "bytes": 7200,
-  "h": 154,
+  "bytes": 8180,
+  "h": 153,
   "id": "U04",
   "src": "v5 raw keyed (THEME 08/12)",
   "w": 384
@@ -63,8 +63,8 @@
   "w": 160
  },
  "bubble": {
-  "bytes": 6184,
-  "h": 251,
+  "bytes": 8500,
+  "h": 250,
   "id": "U17",
   "src": "v5 raw keyed (THEME 08/12)",
   "w": 320
@@ -168,7 +168,7 @@
   "w": 128
  },
  "ic-ball": {
-  "bytes": 5872,
+  "bytes": 6404,
   "h": 192,
   "id": "I-BALL",
   "src": "v5 raw keyed (THEME 08/12)",
@@ -182,7 +182,7 @@
   "w": 128
  },
  "ic-coin": {
-  "bytes": 5924,
+  "bytes": 6088,
   "h": 128,
   "id": "I02",
   "src": "v5 raw keyed (THEME 08/12)",
@@ -224,14 +224,14 @@
   "w": 192
  },
  "ic-star": {
-  "bytes": 4828,
+  "bytes": 5042,
   "h": 128,
   "id": "I14",
   "src": "v5 raw keyed (THEME 08/12)",
   "w": 128
  },
  "ic-tnt": {
-  "bytes": 8316,
+  "bytes": 8516,
   "h": 192,
   "id": "I01",
   "src": "v5 raw keyed (THEME 08/12)",
@@ -287,8 +287,8 @@
   "w": 320
  },
  "ribbon": {
-  "bytes": 10138,
-  "h": 123,
+  "bytes": 10968,
+  "h": 122,
   "id": "U12",
   "src": "v5 raw keyed (THEME 08/12)",
   "w": 384
@@ -315,7 +315,7 @@
   "w": 256
  },
  "tab-upg": {
-  "bytes": 5358,
+  "bytes": 5834,
   "h": 160,
   "id": "I-UPG",
   "src": "v5 raw keyed (THEME 08/12)",
@@ -336,14 +336,14 @@
   "w": 256
  },
  "tog-off": {
-  "bytes": 2718,
+  "bytes": 2422,
   "h": 65,
   "id": "U08",
   "src": "v5 raw keyed (THEME 08/12)",
   "w": 128
  },
  "tog-on": {
-  "bytes": 2740,
+  "bytes": 3002,
   "h": 64,
   "id": "U07",
   "src": "v5 raw keyed (THEME 08/12)",
