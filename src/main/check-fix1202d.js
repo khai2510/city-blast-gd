@@ -121,8 +121,11 @@ const skyOn = (p) => p.evaluate(() => { const b = document.querySelector('#bbar 
       const p = await open(q, seed({ level: 1, coins: 100 }));
       await toPlan(p);
       for (let k = 0; k < 8; k++) { const s = await st(p); if (!s.left || s.ph !== 'plan') break; const ms = await members(p, true); const m = ms.sort((a, b) => a.f - b.f)[(k * 5) % Math.max(1, ms.length)]; if (!m) break; await p.touchscreen.tap(m.sx, m.sy); await p.waitForTimeout(700); }
-      if ((await st(p)).ph === 'plan') await tap(p, '#blast', 0);
-      await p.waitForFunction(() => { const r = document.getElementById('result'); return r && !r.classList.contains('hidden') && window.__blast.state().result; }, null, { timeout: 240000, polling: 250 });
+      // a won level has no card (uiclean S1: coins fly, then Home) and a short wave returns to planning: blast again until a result
+      for (let wv = 0; wv < 6; wv++) {
+        if ((await st(p)).ph === 'plan') { if (!(await st(p)).left) break; for (let k2 = 0; k2 < 3; k2++) { const s2 = await st(p); if (!s2.left || s2.ph !== 'plan') break; const ms2 = await members(p, true); const m2 = ms2.sort((a, b) => a.f - b.f)[(k2 * 3) % Math.max(1, ms2.length)]; if (!m2) break; await p.touchscreen.tap(m2.sx, m2.sy); await p.waitForTimeout(500); } if ((await st(p)).ph === 'plan') await tap(p, '#blast', 0); }
+        await p.waitForFunction(() => { const s = window.__blast.state(); return !!s.result || (s.phase === 'plan' && s.screen === 'game'); }, null, { timeout: 240000, polling: 250 });
+        if (await p.evaluate(() => !!window.__blast.state().result)) break; }
       await p.waitForTimeout(1500);
       got[q ? 'off' : 'on'] = await st(p); await shot(p, 'w-card' + (q ? '-off' : '')); await close(p);
     }
@@ -131,9 +134,12 @@ const skyOn = (p) => p.evaluate(() => { const b = document.querySelector('#bbar 
       a.res && b.res && a.res.ok === b.res.ok && a.saved === b.saved && a.saved === a.coins && b.saved === b.coins && (!a.res.ok || a.saved > 100), JSON.stringify({ on: a, off: b }));
   }
   // ================= N  U-4 picked Safety Net stays on
+  // the boss level (pre-level booster card) is read from the build's own level list, not a fixed slot (Lead 09/12: the 58-level order moves them)
+  let BOSS = 48;
+  if (want('net')) { const p0 = await open('', seed({ level: 0, coins: 0 })); try { const i = await p0.evaluate(() => { const L = window.__blast.levels ? window.__blast.levels() : []; const bb = L.findIndex(l => l && l.boss && l.name === 'Big Bow'); if (bb >= 0) return bb; for (let k = 13; k < L.length; k++) if (L[k] && L[k].boss && L[k].keep) return k; return -1; }); if (i >= 0) BOSS = i; } catch (e) {} await close(p0); }
   if (want('net')) for (const q of ['', '&fx1202d=0']) {
     const off = !!q;
-    const p = await open(q, seed({ level: 48, coins: 520, bst: { wreck: 0, net: 2, sky: 0 } }));
+    const p = await open(q, seed({ level: BOSS, coins: 520, bst: { wreck: 0, net: 2, sky: 0 } }));
     await tap(p, '#play', 1500);
     if (!(await sheetUp(p))) { item('N0', 'setup: Boss card', false); await close(p); continue; }
     await tap(p, '#bPick .bpt[data-k="net"]', 500); const sel = await p.evaluate(() => !!document.querySelector('#bPick .bpt[data-k="net"].sel'));

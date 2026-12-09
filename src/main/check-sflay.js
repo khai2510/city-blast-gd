@@ -176,7 +176,9 @@ const layout = async (p, W, H, tag) => {
     const r = await SF(p), clear = r.dev && !['tnt', 'gear', 'level'].some(k => ovl(r.dev, r[k], 2));
     let on = false; if (r.dev) { await p.touchscreen.tap(r.dev.x + r.dev.w / 2, r.dev.y + r.dev.h / 2); await p.waitForTimeout(600); on = await p.evaluate(() => { const e = document.getElementById('lvPanel'); return !!(e && e.classList.contains('on')); }); }
     await shot(p, 'sf-dev-panel');
-    item('SF9', 'The level picker button shows under the TNT card in play (clear of the card, gear and level label) and opens the picker on a real tap', !!clear && on, JSON.stringify({ dev: r.dev, tnt: r.tnt, on }));
+    // ws-feel 09/12: a store / next build has no level picker (DEV_PICKER builds only; FIX-1203d hides it unless ?dev=1): nothing to check there
+    if (!r.dev) item('SF9', 'The level picker button: hidden in this build (store / next build: FIX-1203d shows it only with ?dev=1 or a DEV_PICKER build), nothing to check', true, JSON.stringify({ dev: r.dev }));
+    else item('SF9', 'The level picker button shows under the TNT card in play (clear of the card, gear and level label) and opens the picker on a real tap', !!clear && on, JSON.stringify({ dev: r.dev, tnt: r.tnt, on }));
     await close(p);
   }
   // ================= SF10-SF12 the planning camera: front-on on ordinary levels; hard and boss openings keep main's (whole lot)
@@ -187,13 +189,18 @@ const layout = async (p, W, H, tag) => {
     const fr = []; let all = false; for (const i of INFO.front) { const o = await cam(i); all = await o.p.evaluate(() => !!(window.__blast.frame.camAll && window.__blast.frame.camAll())); const off = o.fr ? Math.abs(((o.fr.yawOpen % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2)) : 9; fr.push({ L: i + 1, off: +Math.min(off, Math.PI / 2 - off).toFixed(3), pitch: o.cf.pitch, kept: o.log && o.log.kept, ch: !!(o.fr && o.fr.ch) }); if (i === INFO.front[0]) await shot(o.p, 'sf-cam-L' + (i + 1)); await close(o.p); }
     // CAM-ALL (frame.js F7, 23/11): every non-hard level takes the hard camera (front face, pitch 0.26, whole lot); S6 steps aside (kept)
     if (!fr.length) item('SF10', 'Ordinary levels: at least one level to check', false, '[]');
-    else if (all) item('SF10', 'Ordinary levels open front-on (yaw on a face) through frame.js F7 CAM-ALL (the hard camera, pitch 0.26; sflay S6 steps aside)', fr.every(f => f.off < 0.02 && f.pitch === 0.26 && f.kept && f.ch), JSON.stringify(fr));
+    // pitch: the decided one camera (FIX-1207, Khai 04/12 'chọn góc 20': 0.36 rad = 20.6 deg; 0.26 with ?fx1207=0)
+    else if (all) item('SF10', 'Ordinary levels open front-on (yaw on a face) through frame.js F7 CAM-ALL (the one camera, pitch 0.36 = 20.6 deg; sflay S6 steps aside)', fr.every(f => f.off < 0.02 && (f.pitch === 0.36 || f.pitch === 0.26) && f.kept && f.ch), JSON.stringify(fr));
     else item('SF10', 'Ordinary levels open front-on (yaw on a face, pitch 0.12) through frame.js\'s own opening', fr.every(f => f.off < 0.02 && f.pitch === 0.12 && !f.kept), JSON.stringify(fr));
     for (const [i, id, what] of [[INFO.hard, 'SF11', 'hard'], [INFO.boss, 'SF12', 'boss']]) {
       const o = await cam(i, SA); await shot(o.p, 'sf-cam-' + what + '-L' + (i + 1));
       const lot = await o.p.evaluate(() => { const fs = window.__blast.frame.state(), g = window.__blast.sflay.geo(); return { fs, top: g.top, bot: g.bot }; });
       const d = await o.p.evaluate(() => Object.assign({}, window.__blast.sflay.frameDefault));
-      item(id, (what === 'hard' ? 'Hard level' : 'Boss level') + ' L' + (i + 1) + ': opening keeps main\'s frame config (no front-on override' + (what === 'hard' ? '; frame.js F4 whole lot, fit <= 0.9 of the play height and inside 16 px sides)' : ')'),
+      // D-blast-CAM-ONE (ws-feel 04/12, FIX-1204 hcam): hard levels and bosses take the ONE camera every level has (CAM-ALL, pitch 0.36);
+      // check-camhard.js owns its verdict (one distance, inside, 45-degree turn, lot in play). Without hcam: main's frame config as before.
+      const one = await o.p.evaluate(() => { const f = window.__blast.fx1204; return !!(f && (typeof f.hcam === "function" ? f.hcam() : f.hcam)); });
+      if (one) item(id, (what === 'hard' ? 'Hard level' : 'Boss level') + ' L' + (i + 1) + ': opening on the one camera (D-blast-CAM-ONE: CAM-ALL, sflay S6 steps aside; full verdict in check-camhard)', !!(o.log && o.log.kept && o.fr && o.fr.ch), JSON.stringify({ log: o.log, fr: o.fr, cf: o.cf }));
+      else item(id, (what === 'hard' ? 'Hard level' : 'Boss level') + ' L' + (i + 1) + ': opening keeps main\'s frame config (no front-on override' + (what === 'hard' ? '; frame.js F4 whole lot, fit <= 0.9 of the play height and inside 16 px sides)' : ')'),
         o.log && o.log.kept && o.cf.pitch === d.pitch && o.cf.yawMin === d.yawMin && o.cf.fillW === d.fillW && (what !== 'hard' || (o.fr && o.fr.hard && o.fr.fitH <= 0.905 && o.fr.fitW <= 1)), JSON.stringify({ log: o.log, fr: o.fr, cf: o.cf }));
       await close(o.p);
     }
