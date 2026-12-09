@@ -59,3 +59,7 @@ Chốt thử: yaw 0 · layer7.n 2 · G hx 4 · TNT 30 · câu khi thua "Two legs
 **Park (hết 4 vòng).** Số tốt nhất: vòng 4. Cải thiện chính: thua xa 27–30 % → thua sát 67–81 %.
 Nguyên nhân còn lại (tester AI): ở góc camera chung, sảnh R che chân mặt +x (phía sảnh) của tháp → người chơi chỉ phá chân mặt trước, tháp đổ về trước lên cát, không đè sảnh.
 Đề xuất vòng sau (cần Lead cho thêm vòng): dời sảnh R và cổng tháp G sang phải ~3 m (x 2,5 → 5,5; 17 → 20) để lộ chân mặt +x của tháp; rồi giảm TNT về ~25 nếu có lượt thắng (cổng 7).
+
+## 6. Vòng 5 (Lead cho thêm, 09/12): dời sảnh R x 2,5 → 5,5 và cổng tháp G x 17 → 20, TNT 30 → 26
+Chân mặt +x của tháp lộ rõ ở góc mở. Kết quả: bot thường 0/10 (2 sát 68–69 %, còn lại 14–32 %); tester AI 0/3: 24 % (rải bom), 62 %, 74 %; phê 2,7. Người chơi đã đổ tháp đúng hướng (t3) nhưng sảnh đứng trên cột trong sau 2 đợt; 26 TNT không đủ.
+Kém hơn vòng 4 (81 / 71 / 67 %) → **giữ vòng 4, park** (theo Lead). Đã trả dữ liệu về vòng 4.
