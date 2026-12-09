@@ -57,7 +57,7 @@ Chốt: **vòng 1** (tốt nhất). Thử thêm: máu chân tháp 70→180 và b
 | 5 | sai bài học | < 80 % | nổ từng kho 3–4 quả: 7 toà × 3–4 = 24–28 quả > 22 (mỗi kho 6–10 %) | ĐẠT |
 | 6 | bot thường lần đầu | 80–90 % | 9/10 = 90 % | ĐẠT |
 | 7 | TNT dùng khi thắng | 70–80 % | TB 79 % (64–91) | ĐẠT |
-| 8 | tester AI ≥ 3 | dải, phê ≥ 4 | xem `tester.md` | (điền) |
+| 8 | tester AI ≥ 3 | 75–100 %, phê ≥ 4 | 2/3 thắng lần đầu (t2 thua 41 %), phê 3,3; không ai tự thấy mẹo thả tháp trước khi thua | **TRƯỢT** (hết 4 vòng: park, số tốt nhất) |
 | 9 | perf / physprof | màn khác không đổi | chỉ đổi dòng "Pier Pavilion" (lane B) | ĐẠT (Lead kiểm hash) |
 | 10 | điểm kiến trúc | người chấm độc lập | chưa chấm (cần Level Art) | CHỜ |
 | 11 | phê §8 | sập lớn ≥ 50 %, dây chuyền | sập lớn 56–74 % mọi lượt thắng; dây chuyền A → G 100 % | ĐẠT |
