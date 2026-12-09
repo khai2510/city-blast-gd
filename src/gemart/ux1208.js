@@ -12,6 +12,15 @@
     if (new URLSearchParams(location.search).get('ux1208') === '0') return;
     var B = function () { return window.__blast; };
     var rm = function () { return document.documentElement.classList.contains('rm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
+    // the game's own result flight (flyBonus) restarts the pill from the old bank when its coins leave the card: once the stamp has
+    // counted the pill to the bank, lower writes are put back until the screen changes (its coins still land and bump the pill)
+    var hold = { v:null, mo:null, t:0 };
+    function holdPill(v) { var ct = document.getElementById('coinTxt'); if (!ct || !window.MutationObserver) return; hold.v = v; hold.t = performance.now();
+      if (hold.mo) return;
+      hold.mo = new MutationObserver(function () { var b = B() && B().state && B().state(); if (hold.v == null) return;
+        if (!b || b.screen === 'title' || b.screen === 'game' || performance.now() - hold.t > 6000) { hold.v = null; hold.mo.disconnect(); hold.mo = null; return; }
+        var cur = +String(ct.textContent).replace(/\D/g, '') || 0; if (cur < hold.v) ct.textContent = hold.v; });
+      hold.mo.observe(ct, { childList:true, characterData:true, subtree:true }); }
     var last = null, stampT = 0, gift = null, scr0 = '';   // gift: the reward the last stamp showed {c, t} (UX-201 hand-off)
     function stamp(r) {
       var old = document.getElementById('ux8Stamp'); if (old) old.remove();
@@ -33,7 +42,7 @@
       var ct = document.getElementById('coinTxt'), hc = document.getElementById('hCoinTxt');
       var pill = function (t, sh) { if (!ct || !hc) return; var b = B() && B().state && B().state(); if (b && b.screen === 'title') return;
         var wal = +String(hc.textContent).replace(/\D/g, ''); if (!(wal >= t)) return; var cur = +String(ct.textContent).replace(/\D/g, '') || 0;
-        var v = Math.min(wal, Math.max(cur, wal - t + sh)); if (v !== cur) ct.textContent = v; };
+        var v = Math.min(wal, Math.max(cur, wal - t + sh)); if (v !== cur) ct.textContent = v; if (v === wal) holdPill(wal); };
       (function tick(now) { var b = B(), x = b && b.state && b.state().result;
         if (x && x.ok && x.t2Reward != null) { tgt = +x.t2Reward; lock = true; }
         if (gift && tgt > 0) gift.c = tgt;
