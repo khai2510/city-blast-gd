@@ -21,10 +21,10 @@
   "w": 384
  },
  "btn-blue": {
-  "bytes": 6464,
-  "h": 167,
+  "bytes": 7200,
+  "h": 154,
   "id": "U04",
-  "src": "b2 cut",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 384
  },
  "btn-cream": {
@@ -63,10 +63,10 @@
   "w": 160
  },
  "bubble": {
-  "bytes": 9098,
-  "h": 250,
+  "bytes": 6184,
+  "h": 251,
   "id": "U17",
-  "src": "b2 cut",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 320
  },
  "card-brick": {
@@ -168,10 +168,10 @@
   "w": 128
  },
  "ic-ball": {
-  "bytes": 9498,
+  "bytes": 5872,
   "h": 192,
-  "id": "I03",
-  "src": "b2 cut",
+  "id": "I-BALL",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 192
  },
  "ic-close": {
@@ -182,10 +182,10 @@
   "w": 128
  },
  "ic-coin": {
-  "bytes": 5222,
+  "bytes": 5924,
   "h": 128,
   "id": "I02",
-  "src": "b2 cut",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 128
  },
  "ic-gear": {
@@ -224,17 +224,17 @@
   "w": 192
  },
  "ic-star": {
-  "bytes": 4598,
+  "bytes": 4828,
   "h": 128,
   "id": "I14",
-  "src": "b1 cut (to fix: v1)",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 128
  },
  "ic-tnt": {
-  "bytes": 7278,
+  "bytes": 8316,
   "h": 192,
   "id": "I01",
-  "src": "b1 raw keyed (to fix: v1)",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 192
  },
  "node-boss": {
@@ -287,10 +287,10 @@
   "w": 320
  },
  "ribbon": {
-  "bytes": 11410,
-  "h": 151,
+  "bytes": 10138,
+  "h": 123,
   "id": "U12",
-  "src": "b2 cut",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 384
  },
  "tab-home": {
@@ -315,10 +315,10 @@
   "w": 256
  },
  "tab-upg": {
-  "bytes": 4252,
+  "bytes": 5358,
   "h": 160,
-  "id": "I12",
-  "src": "b2 cut",
+  "id": "I-UPG",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 160
  },
  "tabbar": {
@@ -336,17 +336,17 @@
   "w": 256
  },
  "tog-off": {
-  "bytes": 3858,
-  "h": 71,
+  "bytes": 2718,
+  "h": 65,
   "id": "U08",
-  "src": "b2 cut + fix_p1 grey",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 128
  },
  "tog-on": {
-  "bytes": 2928,
-  "h": 75,
+  "bytes": 2740,
+  "h": 64,
   "id": "U07",
-  "src": "b2 cut",
+  "src": "v5 raw keyed (THEME 08/12)",
   "w": 128
  },
  "tx-brick": {

@@ -150,7 +150,7 @@ html.fx3e.gem body #pauseM .bhead{padding-bottom:40px!important}
 html.fx3e.gem body #result #rTitle{padding-bottom:45px!important}
 html.fx3e.gem body #bBuy .bhead{padding-top:0!important;padding-bottom:24px!important}
 @media (max-height:700px){html.fx3e.gem body #pauseM .bhead{padding-bottom:34px!important}}
-@media (max-height:700px){html.fx3e.gem body #pauseM .bhead{padding-bottom:28px!important}html.fx3e.gem body #result #rTitle{padding-bottom:35px!important}html.fx3e.gem body #bPick .bhead{padding-top:0!important;padding-bottom:30px!important}}
+@media (max-height:700px){html.fx3e.gem body #pauseM .bhead{padding-bottom:28px!important}html.fx3e.gem body #result #rTitle{padding-bottom:24px!important}html.fx3e.gem body #bPick .bhead{padding-top:0!important;padding-bottom:30px!important}}
 /* Art pick 07/12 (Khai): the BLAST! button = the v4 matte red pill with the gold rim (gemart/prep_v4.py, U18); same 3-slice box as
    before (the button's own width / height rules stay), disabled keeps its grey filter (pol) */
 html.fx3e body #blast#blast#blast,html.fx3e body #blast#blast#blast:active,html.fx3e body #blast#blast#blast:disabled{border-image-source:url(__P1:btn-blast__)!important;border-image-slice:0 92 fill!important;border-image-width:0 calc(var(--fdbh,62px)*.5)!important;border-image-repeat:stretch!important;background:none!important;box-shadow:none!important}
