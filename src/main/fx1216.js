@@ -338,6 +338,13 @@
     if(Q16.get("fx1243") !== "0"){ var t43 = 0; (function tk43(){ try{
         if(screen === "game" && phase === "plan" && !manual && wave >= 2 && placedCount() === 0 && !(typeof bstHold === "function" && bstHold()) && performance.now() - t43 > 500){
           t43 = performance.now(); updateLiveHUD(); var v43 = (Q16.get("debug") === "1" && FX.v43) ? FX.v43() : verdict();   /* FX.v43: test hook, ?debug=1 only */ if(v43 && v43.ok && phase === "plan"){ FX.planWin++; finish(); } } }catch(e){} requestAnimationFrame(tk43); })(); }
+    // FIX-1244 (Lead 09/12 feedback pass L3/L5/L14/L39/L44): after the level is over (phase "done" / the result screen) the rubble keeps
+    //   breaking members and comboEvent kept popping "COMBO x67 ... x75" + its sound over the win card (L14: 5 pops after the win). Now
+    //   the combo is still counted there (stats unchanged) but shows / sounds nothing once the level is done. ?fx1244=0 = before.
+    FX.comboQuiet = 0;
+    if(Q16.get("fx1244") !== "0" && typeof comboEvent === "function"){ var ce44 = comboEvent; comboEvent = function(label){
+        if(phase === "done" || screen !== "game"){ FX.comboQuiet++; try{ if(typeof v5Stats !== "undefined") v5Stats.combo++; if(gameT - comboT < 1.0) combo++; else combo = 1; comboT = gameT; maxCombo = Math.max(maxCombo, combo); }catch(e){} return; }
+        return ce44.apply(this, arguments); }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
