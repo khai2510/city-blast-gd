@@ -18,7 +18,15 @@ const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '
 const args = process.argv.slice(2), cmd = args[0];
 if (!cmd) { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 8).join('\n')); process.exit(0); }
 
-function tune() { const s = fs.readFileSync(WSLV, 'utf8'), m = s.match(/var TUNE = (\{.*?\});\n/); return m ? JSON.parse(m[1]) : {}; }
+// TUNE is one level per line since 09/12 (lanes, D-blast-LVPROC3); lane files src/main/wslv-lane-{a,b,c,d}.js add entries that win over it.
+function tune() {
+  const s = fs.readFileSync(WSLV, 'utf8'), m = s.match(/var TUNE = (\{[\s\S]*?\n\s*\});\n/) || s.match(/var TUNE = (\{.*?\});\n/);
+  const T = m ? JSON.parse(m[1]) : {};
+  for (const l of ['a', 'b', 'c', 'd']) { const f = path.join(ROOT, 'src/main/wslv-lane-' + l + '.js'); if (!fs.existsSync(f)) continue;
+    const win = {}; try { require('vm').runInNewContext(fs.readFileSync(f, 'utf8'), { window: win, location: { search: '' }, URLSearchParams }); } catch (e) { console.error('lane ' + l + ': ' + e.message); }
+    Object.assign(T, win.__wslvLane || {}); }
+  return T;
+}
 function slots() { try { return JSON.parse(fs.readFileSync(SLOTS, 'utf8')); } catch (e) { return null; } }
 function builders() { const out = {}; fs.readFileSync(HERO, 'utf8').split('\n').forEach((l, i) => { const m = l.match(/V5_PARTS\.(ws\w+)\s*=\s*function/); if (m) out[m[1]] = i + 1; }); return out; }
 // one entry per level Level overrides: key (original name in TUNE), shown name, slot

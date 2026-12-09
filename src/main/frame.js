@@ -95,9 +95,9 @@
     //   distance (all 4 faces, the 45-degree view, the post-blast reframe: same k), so the buildings fill more of the screen; the lot's
     //   edges may then leave the frame (a swipe / pinch-out still shows them). 
     //   Khai 08/12 asked for 20 % closer; option B (k 0.8 + the opening-view guard) is behind ?camnear=0.8 until Khai picks A / B
-    //   (Lead 09/12: B becomes the default if Khai is silent by 10/12 20:00: set CAM_NEAR_DEFAULT = 0.8 then).
-    var CAM_NEAR_DEFAULT = 1;
-    CF.near = (+Qf.get("camnear") >= 0.5 && +Qf.get("camnear") <= 1) ? +Qf.get("camnear") : CAM_NEAR_DEFAULT;
+    //   (Lead 09/12 "go": B is the default now. ?camnear=0 = off (the old distance), ?camnear=k in [0.5,1] = that scale.)
+    var CAM_NEAR_DEFAULT = 0.8;
+    CF.near = Qf.get("camnear") === "0" ? 1 : (+Qf.get("camnear") >= 0.5 && +Qf.get("camnear") <= 1) ? +Qf.get("camnear") : CAM_NEAR_DEFAULT;
     CF.nearG = Qf.get("camguard") === "all" ? "all" : Qf.get("camguard") === "off" ? "off" : "view";   // the guard: "view" = the opening 45-degree view keeps every building on screen (other faces may crop at the edges); "all" = every face; "off" = none
     var isCH = function(p){ if(!CAMHARD || !HARD) return false; if(p == null) p = levelIdx; var O = window.LV7O, Lv = typeof LEVELS !== "undefined" ? LEVELS[p] : null;
       if(!O || !O.on || !Lv || (O.isH && O.isH(p) && !(HCAM && CAMALL))) return false; if(CAMALL) return true;
