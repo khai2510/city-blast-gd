@@ -318,3 +318,8 @@ html.fx3e body #ups .up2 .pb2{top:15px!important}
    grows with the letters (min-height) so they stay on its front band (uilint L4). */
 html.fx3e.gem body #settings .chead{font-size:32px!important;min-height:62px!important}
 @media (max-height:700px){html.fx3e.gem body #settings .chead{font-size:28px!important;min-height:56px!important}html.fx3e.gem body #bBuy .bhead{font-size:28px!important}}
+/* Buy sheet (Art pick 09/12, UI-STANDARDS §5 booster icon): the booster is the hero of its card but drew smaller than on a picker tile
+   (84 px box, the ball ~40 px). 120 px box (SE 104 px); the x3 badge stays on its corner. */
+html.fx3e.gem body #bBuy #bbIcon#bbIcon{width:120px!important;height:120px!important}
+html.fx3e.gem body #bBuy #bbIcon#bbIcon>.bi{width:120px!important;height:120px!important}
+@media (max-height:700px){html.fx3e.gem body #bBuy #bbIcon#bbIcon,html.fx3e.gem body #bBuy #bbIcon#bbIcon>.bi{width:104px!important;height:104px!important}}
