@@ -17,3 +17,8 @@
 | 22 Roadside Motel, 32 The Bullet, 41 The Pencil, 42 Tube Bundle, 43 The Splinter | nhà gạch mái đỏ phụ cùng một mẫu, dùng lại ở nhiều màn |
 
 Lưu ý: màn 12–20 Level đang dựng lại theo chặng CH12-20, nên không đụng.
+
+## Đã làm
+| Màn | Trước | Sau (chỉ bề ngoài) | Kiểm |
+|---|---|---|---|
+| 29 Car Park | bãi xe = 4 sàn xám trơn không có mặt; 2 toà gạch hộp mái bằng | bãi xe: dải lan can bê tông đúc sẵn quanh mép mỗi sàn (chỉ lõm + chỉ màu đất), thanh chắn ở lối vào; toà gạch: gờ mái đá có chỉ răng cưa và viền, chỉ đá ở mỗi sàn, chân tường đá, trụ góc màu đá | 58/58 màn cấu trúc không đổi · `lv29-before-after.jpg` |
