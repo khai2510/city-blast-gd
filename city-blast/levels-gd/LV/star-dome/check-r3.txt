@@ -1,0 +1,23 @@
+CỔNG KIẾN TRÚC · màn 31 Star Dome · 7 toà (không tính toà xanh)
+ĐẠT   toà chính cao ≥ 60 m (chặng bê tông trở lên): T 60.5 m
+ĐẠT   toà phụ F cao ≥ 15 m: 17.8 m
+ĐẠT   toà phụ K cao ≥ 15 m: 17.8 m
+ĐẠT   toà phụ B cao ≥ 15 m: 15.6 m
+ĐẠT   toà phụ C cao ≥ 15 m: 15.6 m
+ĐẠT   toà phụ P cao ≥ 15 m: 15.6 m
+ĐẠT   toà phụ Q cao ≥ 15 m: 15.6 m
+CẢNH BÁO cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 659
+ĐẠT   mọi toà, kể cả toà xanh, trong bãi (r 30): ok
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+ĐẠT   TNT cho theo §3 (> 20): 26
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: T:z+ → F 100 %
+ĐẠT   cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 80–90 % (Thường/Dạy/Nghỉ): 10/10 = 100 %
+ĐẠT   cổng 7 · TNT dùng khi thắng trong dải 70–80 %: TB 79 % (77,85,85,96,85,81,85,77,88,100,54,54,54)
+ĐẠT   §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 69,63,68,68,62,64,64,69,62,68,49,49,49 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+ĐẠT   cổng 3 · 3 quả tốt nhất một lần nổ < 50 % theo khối lượng (toà chính 60 m ≥ 1,6 × 18 m): 34 % (điểm game 18 %)
+TRƯỢT cổng 4 · nửa số bom một lần nổ < 85 % theo khối lượng (toà chính 60 m ≥ 1,6 × 18 m): 100 % (điểm game 93 %, 13 quả)
+TRƯỢT tester AI (LV/star-dome/tester.md, dòng "TỔNG: người N · thắng lần đầu W/N · phê P/5"): THIẾU file
+TRƯỢT có spec + khung Figma chốt: thiếu spec · thiếu figma
+ảnh so sánh: city-blast/levels-gd/LV/star-dome/check-compare.png
+TRƯỢT 3 mục: dựng lại, chưa được báo
