@@ -512,9 +512,9 @@
     //   pays a fixed reward at the win (10 / 20 / 30), debris coins never reach the wallet, yet the base fountain (#coins) and the Feel Q5
     //   stream (#feelLay) still flew them into the coin pill during the level. While a level is played with T2 on, those flying coins are
     //   hidden (the wallet, the result's +N flight and every number are unchanged; the pill's own count-up at the win stays).
-    //   ?fx1263=0 = before.
+    //   OFF by default until Khai picks (Lead 10/12, Can Khai row 41: the Q5 stream / fountain are decided visuals): ?fx1263=1 = on.
     FX.coinHide = 0;
-    if(Q16.get("fx1263") !== "0"){ var st63 = document.createElement("style"); st63.id = "fx1263css";
+    if(Q16.get("fx1263") === "1"){ var st63 = document.createElement("style"); st63.id = "fx1263css";
       st63.textContent = "html.fx1263g #coins .coin, html.fx1263g #feelLay .coin{visibility:hidden!important}"; document.head.appendChild(st63);
       (function tk63(){ try{ var on = screen === "game" && !manual && !!(window.__blast.tap2 && window.__blast.tap2.flags && window.__blast.tap2.flags().coin);
           if(on !== document.documentElement.classList.contains("fx1263g")){ document.documentElement.classList.toggle("fx1263g", on); if(on) FX.coinHide++; } }catch(e){} setTimeout(tk63, 120); })(); }
