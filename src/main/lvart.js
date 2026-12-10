@@ -111,7 +111,19 @@
       if(st.quoin != null) L.forEach(function(b){ if(b.key !== "bk") return; var corner = Math.abs(b.spawn.x - cx) > W/2 - 0.8; if(!corner) return;
         for(var k = 0; k < 6; k++){ var yy = b.spawn.y - b.half[1] + 0.3 + k*(2*b.half[1] - 0.4)/6; H.add(b, "box", st.quoin, b.spawn.x, yy, b.spawn.z, 2*b.half[0] + (k % 2 ? 0.06 : 0.22), 0.26, 2*b.half[2] + (k % 2 ? 0.22 : 0.06)); } });
     }
-    RECIPES["Roadside Motel"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xD2A86E, 0xC99B60], pier:0xA67A48, shut:0x2E5541, roof:0x5B6470, roofD:0x464E58 }); }); };
+    // L22 r1 (Level WIP: hotel tower T 62 m behind the L motel podium P; AI testers: tower reads thin, floor debris like cardboard,
+    // the tower "grows out of the motel roof"). Look only, all above the motel roof (the tower feet are behind the podium, not touched):
+    //  - a continuous balcony (0.45 m slab + rail) on the street face of every storey above the podium, returning 1.5 m on both sides:
+    //    the PICK-22 hotel read, a wider silhouette, and every floor piece that falls carries its balcony (thicker debris)
+    //  - the motel: a stone cornice + dark coping on its roof edge, so the roof line reads as its own building in front of the tower
+    var motelR1 = function(by){ var T = by.T, P = by.P; if(!T || !P) return; var b = H.box(T), cx = (b.x0 + b.x1)/2, W = b.x1 - b.x0, pTop = H.top(P);
+      T.filter(function(m){ return m.key === "mdC" && m.spawn.y > pTop + 1; }).forEach(function(m){ var y = m.spawn.y;
+        H.add(m, "box", 0xE3DED4, cx, y, b.z1 + 0.75, W + 0.6, 0.45, 1.5); H.add(m, "box", 0x9EA2A8, cx, y + 0.65, b.z1 + 1.45, W + 0.6, 0.85, 0.06);
+        [-1, 1].forEach(function(sx){ var x = sx < 0 ? b.x0 - 0.75 : b.x1 + 0.75; H.add(m, "box", 0xE3DED4, x, y, b.z1 - 0.75, 1.5, 0.45, 3.0); H.add(m, "box", 0x9EA2A8, x + sx*0.7, y + 0.65, b.z1 - 0.75, 0.06, 0.85, 3.0); }); });
+      var pb = H.box(P), top = P.filter(function(m){ return m.key === "g7roofL"; })[0] || P[0];
+      H.add(top, "box", 0xE9E1CF, (pb.x0 + pb.x1)/2, pTop - 0.15, (pb.z0 + pb.z1)/2, pb.x1 - pb.x0 + 0.5, 0.5, pb.z1 - pb.z0 + 0.5);
+      H.add(top, "box", 0x3B4450, (pb.x0 + pb.x1)/2, pTop + 0.15, (pb.z0 + pb.z1)/2, pb.x1 - pb.x0 + 0.6, 0.18, pb.z1 - pb.z0 + 0.6); };
+    RECIPES["Roadside Motel"] = function(by){ if(by.T && by.P){ motelR1(by); return; } [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xD2A86E, 0xC99B60], pier:0xA67A48, shut:0x2E5541, roof:0x5B6470, roofD:0x464E58 }); }); };
     RECIPES["The Bullet"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0x9C4A33, 0x8E4430], pier:0x6E3324, shut:0x2B2F36, quoin:0xE3DCCB }); }); };
     RECIPES["The Pencil"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xC4B08A, 0xB9A47E], pier:0x9E8A66, shut:0xF1E6CC, roof:0x4F5560, roofD:0x3E434C, band:0xA0503A }); }); };
     RECIPES["Tube Bundle"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { render:0xEDE6D6, brick:[0xB5543A, 0xB5543A], pier:0x8C3E2B, shut:0x7A2E2A, roof:0x4A4F5C, roofD:0x3A3E48 }); }); };
