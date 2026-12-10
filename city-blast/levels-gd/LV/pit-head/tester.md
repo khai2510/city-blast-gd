@@ -13,3 +13,12 @@ TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.6/5
 
 ## Re-check on next with Level Art bin tones (1a42983), 2 runs
 win 97 % 10/13 phê 4 · win 99 % 13/13 phê 4 → 2/2, phê 4.0 → **L2 done** (Lead 10/12: phê ≥ 4).
+
+# Re-test 10/12 on next 9d88625 (Lead): bots.js spread 3/3, 99 %
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| casual | win | 98 | 9/13 | 1 | easy | 4 | 3 on the headframe legs, 6 on the stilts |
+| spread | lose | 69 | 13/13 | 1 | unfair | 2 | TNT up the bodies; tip named "ore bins" the player never saw |
+| impatient | lose | 76 | 13/13 | 2 | hard | 2 | first taps after TRY AGAIN ignored (build phase) |
+Lose tip changed to words on screen: "Break two tower legs on the same side."
+TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.7/5
