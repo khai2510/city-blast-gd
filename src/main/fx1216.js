@@ -345,6 +345,46 @@
     if(Q16.get("fx1244") !== "0" && typeof comboEvent === "function"){ var ce44 = comboEvent; comboEvent = function(label){
         if(phase === "done" || screen !== "game"){ FX.comboQuiet++; try{ if(typeof v5Stats !== "undefined") v5Stats.combo++; if(gameT - comboT < 1.0) combo++; else combo = 1; comboT = gameT; maxCombo = Math.max(maxCombo, combo); }catch(e){} return; }
         return ce44.apply(this, arguments); }; }
+    // FIX-1245 (Lead 10/12, lane A L9 AI testers: "after a swing the camera zooms back out, my next TNT taps miss"): ballAimOff puts the
+    //   camera back on the zoom saved when the ball was armed (ballCam0.zoom), dropping a zoom the player chose WHILE aiming. Now the zoom
+    //   in use when the swing was tapped is kept when the ball is put away, if the player had changed it from the aim pose (> 3 %);
+    //   no change while aiming = the pre-arm zoom as before. Camera only. ?fx1245=0 = before.
+    FX.zoomKept = 0;
+    if(Q16.get("fx1245") !== "0" && typeof ballThrow === "function" && typeof ballAimOff === "function"){ var z45 = null;
+      var bt45 = ballThrow; ballThrow = function(){ try{ if(!manual && ballCam0 && ballAim && Math.abs(zoomT - BALL.zoom) > 0.03*BALL.zoom) z45 = zoomT; }catch(e){} return bt45.apply(this, arguments); };
+      var ao45 = ballAimOff; ballAimOff = function(){ try{ if(ballAim && ballCam0 && z45 != null){ ballCam0.zoom = z45; FX.zoomKept++; } }catch(e){} z45 = null; return ao45.apply(this, arguments); };
+      var an45 = ballAimOn; if(typeof ballAimOn === "function") ballAimOn = function(){ z45 = null; return an45.apply(this, arguments); }; }
+    // FIX-1246 (Lead 10/12, lane A L9 AI testers: "the first ball tap sometimes does nothing"): arming the ball eases the camera to the aim
+    //   pose (~0.3 s); a tap on the crosshair in that time was hit-tested against the moving view and refused (measured: a tap 100 ms after
+    //   the chip = no swing, 300 ms+ = swing). Now a tap inside the crosshair ring (its on-screen box when tapped, >= 44 px) while the ball
+    //   is aimed swings at the crosshair's own spot (the suggested swing, the same call as boost.throwSug). Taps elsewhere: as before.
+    //   ?fx1246=0 = before.
+    FX.retTap = 0;
+    if(Q16.get("fx1246") !== "0"){ var dn46 = null, tr46 = [];
+      // the ring slides with the camera for ~0.3 s after arming (~100 px between seeing it and the finger landing): a touch counts as on the
+      // crosshair if it is inside the ring where the ring was at any moment of the last 400 ms
+      (function tk46(){ try{ if(ballAim && !ballLive && ballSug){ var re = document.getElementById("bRet"), r = re && re.getBoundingClientRect(); if(r && r.width){ var now = performance.now(); tr46.push([r.left + r.width/2, r.top + r.height/2, Math.max(22, r.width/2), now]); while(tr46.length && now - tr46[0][3] > 400) tr46.shift(); } } else tr46.length = 0; }catch(e){} requestAnimationFrame(tk46); })();
+      try{ window.addEventListener("pointerdown", function(e){ dn46 = null; try{ if(!(ballAim && !ballLive && ballSug)) return;
+          if(tr46.some(function(q){ return Math.hypot(e.clientX - q[0], e.clientY - q[1]) <= q[2]; })) dn46 = { x:e.clientX, y:e.clientY, t:performance.now() }; }catch(x){} }, { capture:true, passive:true }); }catch(e){}
+      var ot46 = onTap; onTap = function(x, y){
+        try{ var d = dn46; dn46 = null;
+          if(d && performance.now() - d.t < 700 && Math.hypot(x - d.x, y - d.y) < 30 && !manual && screen === "game" && phase === "plan" && ballAim && !ballLive && ballSug && ballLeft > 0){
+            var res = window.__blast.boost.throwSug(); if(ballLive){ FX.retTap++; return; } } }catch(e){}
+        return ot46.apply(this, arguments); }; }
+    // FIX-1247 (Lead 10/12, lane A L9 AI testers: "a stuck 2nd ball can only be cancelled with the small red X"): with the ball aimed and
+    //   unswung, a real tap on the ball chip (what the tip says: "Tap the chip to cancel") left it armed; only the X (#r22X) put it away
+    //   (cause: polish R22's ballBtn wrapper sees its pend flag from the FIRST arm, tries the refund, which is refused once a swing was
+    //   made, and returns without putting the ball away; the X does put it away). Now a tap on the ball chip while the ball
+    //   is aimed and not swinging calls the chip's own path when the R22 refund applies (no swing yet), else the X's put-away, so the big chip (62 px) cancels as the tip says.
+    //   Nothing new on screen. ?fx1247=0 = before.
+    FX.chipCancel = 0;
+    if(Q16.get("fx1247") !== "0"){ try{ document.addEventListener("click", function(e){ try{
+        var b = e.target && e.target.closest && e.target.closest('#bbar [data-k="wreck"]'); if(!b || !e.isTrusted) return;
+        if(!(ballAim && !ballLive) || manual) return;
+        e.stopImmediatePropagation(); e.preventDefault(); FX.chipCancel++;
+        var pd47 = null; try{ pd47 = window.__blast.polish.r22().pend; }catch(x){} if(pd47 && pd47.n === ballStats.throws){ bstTapBtn("wreck"); }   // an unswung fresh ball: the chip's own path (R22 gives the use back)
+        else { ballAimOff(); toast(ballLeft ? "Ball put away · " + ballLeft + " left this level" : "Ball put away"); try{ bstSync(); }catch(x){} }   // the X's put-away (works where ballBtn did not)
+        }catch(er){} }, true); }catch(e){} }   // the chip's own path (R22 refund on a 2nd tap included), called directly
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
