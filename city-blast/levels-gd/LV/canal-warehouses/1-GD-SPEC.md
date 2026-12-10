@@ -69,3 +69,5 @@ Chốt: **vòng 1** (tốt nhất). Thử thêm: máu chân tháp 70→180 và b
 | R1 | 24 | 10/10 | 68 % ✗ | 51 / 48 | 65 / 55 |
 | R2 | 23 | 10/10 | 69 % (sát dải) | 51 / 48 | 71 / 57 |
 R2 đang thử với 3 tester AI (kiểu rải đều, kiểu "1 quả chân mọi toà", kiểu nóng vội).
+Tester AI R2 (TNT 23): **1/3** (78 %, 94 %, 71 %), phê 3,7 — không hơn bản gộp (2/3). Cổng spread (Lead 10/12, bot rải hết bom một đợt lên tầng thấp mọi toà, N cần ≥ 70 %): bản gộp **75 %** ✓, R2 74 %. **Giữ bản gộp (22 TNT)**; bỏ phần thử sau ?wip=1.
+Ghi chú tester: cả 2 trận thua đặt bom giữa/cao tường (17 % sau đợt 1); kiểu "1 quả chân mọi toà" thắng 94 % với 16/23, phê 5.
