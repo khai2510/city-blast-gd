@@ -3,6 +3,7 @@
   //   New hero/side builders for this lane go in their own (function(){ ... })() block below, copying the helper header of wslv-hero.js.
   (function(){
     var L = {
+      "Parachute Tower": {"parts":{"B":{"x":-10.15}}},   // N r1 10/12 (Lead OK): brick warehouse B 1.5 m further left so the tower's left leg bases are not hidden behind its corner on screen (lvlegs testers: leg taps landed on brick). TNT 11 kept; r2 = 12 if < 2/3.
       "Tube Bundle": {"tnt":12},   // N r1 10/12 (Lead priority L42, TNT/surroundings only): 11 -> 12. Lane A: careful even spread (6 tower + 2 per house, one blast) lost 77.6 %, the house shells stay; one more TNT for the spread player.
       "Telephone Exchange": {"tnt":12},   // N r1 10/12 (Lead priority L47, TNT/surroundings only): 10 -> 12. Bots: casual 6/6 at 10 (uses 8); even spread on the 16 ground piers 38 % at 10, 49 % at 13: only a cluster on one face topples it (hero tip rule hold 1.5/3 tested by TUNE: no change, 40 %). Testers 0/3 at 84/76/58: give the near-misses slack.
       "Sky Saucer": {"tnt":12,"parts":{"E":{"x":-14,"z":-20,"tiers":[{"f":2,"cx":2,"cz":2,"mat":"conc","skin":"alt"},{"f":5,"cx":2,"cz":2,"mat":"conc","skin":"alt"}]}}},   // P1 09/12 (Lead card: TNT only, structure untouched): 9 -> 14; casual 0/10 -> 5/10, losses near-miss 75-77 %; 37-58 tester pass 10/12: AI testers 1/3 at 14 (near misses 79-82 %) -> 16 (1/3); spread 14 % -> Lead 10/12 b+c: back block E out from behind the tower, its steel storeys concrete, 12 TNT (RC piers kept, D-blast-RC)
