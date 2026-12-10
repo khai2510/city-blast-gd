@@ -21,3 +21,36 @@ Hình chốt: tờ chặng `CH12-20` màn 16 phương án **A** (Khai đồng ý
 | 3 chi tiết đặc trưng | 1. dải đá vàng ngang mỗi tầng + tầng trệt đá có hàng cửa vòm · 2. tháp đồng hồ: cổng vòm xuyên chân, ban công đá ở tầng đồng hồ, chóp 4 mặt thấp + lan can · 3. sân ga mái vòm kính sườn xám trên tường cuốn gạch. |
 | Toà | A tháp 12 tầng 45,8 m · B/C khách sạn 6 tầng 23 m (11 × 9 m, 3 chân mỗi mặt) · D sân ga 3 tầng cao 17 m (12 × 16 m) · E kho hàng 4 tầng 15,8 m (sau tháp) · F nhà tín hiệu 5 tầng 19,4 m. |
 | Khác màn kề | 15: chữ U, gạch đỏ trơn, đầu hồi bậc thang, L7. 16: chữ L, polychrome, mái vòm kính, L1 nhìn ra sau. |
+
+## 3. Bố cục (không yaw riêng)
+| Toà | Bộ dựng (`wsbStation`) | x | z |
+|---|---|---|---|
+| A tháp đồng hồ | tower, 7 × 7 m, ns 12 | −6 | 4 |
+| B / C khách sạn | hotel 11 × 9 m, 3 chân/mặt, ns 6 | −16,5 / 4,5 | 4 |
+| D sân ga | shed 12 × 16 m, ns 3, mái vòm kính | 19 | −4 |
+| E kho hàng | hotel 10 × 9 m, ns 4 (sau tháp: phải xoay camera mới thấy chân) | −6 | −13 |
+| F nhà tín hiệu | lodge 6 × 6 m, ns 5 | −18,5 | −12 |
+Bãi r 27 (tâm 2, −3). 354 khối.
+
+## 4. Vòng chỉnh (LVPROC3: tối đa 4)
+| Vòng | Đổi gì | Cổng 3 (khối / game) | Cổng 4 (khối / game) | Bot thường | TNT dùng |
+|---|---|---|---|---|---|
+| 1 | dựng theo brief + 3 chân/mặt cho khách sạn, kho hàng | **49 / 45** ✓ | **86 / 71** ✗ (1 điểm) | **10/10** | **74 %** |
+| 2 | sân ga 4 tầng | 56 / 49 ✗ | 90 / 75 ✗ | 9/10 | 71 % |
+| 3 | + nhà tín hiệu G sau khách sạn C | 44 ✓ | 79 ✓ | 6/10 ✗ (G khuất, không ai phá) | 72 % |
+| 4 | G ra góc trước phải | 57 / 49 ✗ | 81 ✓ | 9/10 | 84 % ✗ |
+Chốt **vòng 1** (chỉ trượt cổng 4 một điểm), dời nhà tín hiệu F vào bãi (x −20 → −18,5; không đổi độ khó).
+
+## 5. Bảng cổng (RULES §9) — chốt (vòng 1 + F vào bãi), `lv.js check` · PARK (cổng 3, 4)
+| # | Cổng | Ngưỡng | Kết quả | Đạt |
+|---|---|---|---|---|
+| 0 | phiếu + hình | có | spec + `station-hotel-fig.png` | ĐẠT |
+| A | kiến trúc | exit 0 | A 45,8 m ≥ 45; B/C 23, F 19,4, D 17, E 15,8 ≥ 15; 354 khối; bãi r 27; yaw 0; bố cục khác 15, 17; bài học khác 17 | ĐẠT |
+| 1 | đứng yên | 0 % | 0 % | ĐẠT |
+| 3 | 3 quả tốt nhất | < 50 % | 50 % khối (44 % game) | **TRƯỢT** (bằng ngưỡng) |
+| 4 | nửa số bom | < 85 % | 92 % khối (69 % game) | **TRƯỢT** |
+| 6 | bot thường | 80–90 % (+10) | 10/10 | ĐẠT |
+| 7 | TNT dùng | 70–80 % | 71 % | ĐẠT |
+| 11 | phê | sập lớn, dây chuyền | sập lớn 58–67 %; A → C 100 % | ĐẠT |
+| 8 | tester AI | | xem `tester.md` | (điền) |
+Ghi chú: cổng 3/4 dao động 5–10 điểm theo vị trí một toà nhỏ (F x −20 → −18,5: cổng 4 86 → 92 %), nên coi các số này có sai số ±5.
