@@ -421,11 +421,11 @@
    "meetsStandard": false,
    "issue": "too easy, TNT to spare, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 71,
    "half": 98,
-   "spread-touch": "67 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "76 % OK (bots.js tap, all TNT one blast, next fee8dd0: lane B V2)",
    "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
