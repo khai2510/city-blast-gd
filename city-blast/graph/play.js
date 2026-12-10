@@ -93,6 +93,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/start') out = await start(+q.get('slot'));
     else if (u.pathname === '/shot') out = await shot();
     else if (u.pathname === '/tap') { await p.touchscreen.tap(+q.get('x'), +q.get('y')); await p.waitForTimeout(700); out = await state();
+      if (pending && out.screen === 'game') pending = false;   // Feel 10/12: a card that starts the level itself (CLAIM) left pending on, and a later /tap on Home ran enter(): its tap on #play landed on the city map the tap had just opened (L1 node) = "MAP opens Level 1"
       if (pending && out.screen !== 'game' && !(await cardUp())) out = await enter(); }
     else if (u.pathname === '/swipe') { const dx = +q.get('dx') || 160, cdp = await p.context().newCDPSession(p), y = 470, x0 = 196 - dx / 2;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y, id: 1 }] });
