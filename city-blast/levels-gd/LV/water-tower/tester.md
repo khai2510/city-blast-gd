@@ -29,3 +29,13 @@ TỔNG: người 8 · thắng lần đầu 7/8 · phê 3.4/5
 | impatient | lose | 56 | 10/10 | 1 | unfair | 2 | tutorial dim came ~1 s late, then TNT taps did nothing silently; accidental first swing into a cabin; level ended with 1 ball charge unused |
 Hand now points at the ball chip (fixed). Open UI: TNT silently blocked during the forced step; level ends with ball charges left; after a win MAP started Level 1 (no replay).
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.0/5
+
+# New-player run (lane A, 10/12: player who cleared L1-6 plays L7->L9 in order, next 21b0b87; casual / careful / impatient; seconds include thinking)
+| Player | First try | Tries | Blasts | TNT | Seconds | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes (99.8 %) | 1 | 1 + 1 swing | 6/10 | 59 | 5 |
+| careful | yes (96.1 %) | 1 | 1 + 1 swing | 6/10 | 77 | 5 |
+| impatient | yes (91.7 %) | 1 | 2 + 2 swings | 10/10 | 112 | 4 |
+Confusing: after a swing the camera moves and taps on legs do nothing for a few seconds (impatient: 5 taps lost); the swing takes ~6 s to show a result; '1 swing' label after both swings; the building behind the water tower is two, not one.
+Samey: NOT samey for 3/3 (the ball is a new tool), though the win still needs TNT on legs.
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.7/5

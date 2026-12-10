@@ -71,3 +71,13 @@ bots.js spread (tap bot): 3/3 wins, 92 %.
 Same opening view on next without ws-feel (play.js shot): the chevron's right arm runs along the 45-degree sight line, 4 elevators stacked; the level is small on screen, legs tiny.
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 1.7/5
+
+# New-player run (lane A, 10/12: player who cleared L1-6 plays L7->L9 in order, next 21b0b87; casual / careful / impatient; seconds include thinking)
+| Player | First try | Tries | Blasts | TNT | Seconds | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes (92 %) | 1 | 3 | 17/19 | 149 | 3 |
+| careful | no (52 %) | 2 | 2 | 18/19 | 287 | 3 |
+| impatient | no (46 %) | 2 | 3 | 19/19 | 262 | 3 |
+Confusing: target not shown while planning; the right row is seen end-on and looks like one tower; 1 TNT per leg drops almost nothing; the rule 'two legs on one side' is only on the lose card; the two camera angles look mirrored and TNT lands on other silos than meant.
+Samey: casual 'yes, a grind'; careful + impatient 'new: aim the fall and make dominoes' once the lose tip was read.
+TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.0/5
