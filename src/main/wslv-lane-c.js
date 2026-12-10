@@ -24,6 +24,11 @@
       {"kind":"keep6","x":-14.2,"z":0,"floors":2,"cx":2,"cz":3,"name":"the school","role":"school","fixType":"school","p2":{"site":[["pave",0,1.4,6.2,10.4,14275262],["fence",-3.1,-3.6,-3.1,6.4],["fence",-3.1,6.4,3.1,6.4],["tree",-1.8,5.2,0.8],["flag",2.0,5.4],["bench",0.4,5.6,1]]}},
       {"kind":"keep6","x":18,"z":-5,"floors":2,"cx":2,"cz":3,"name":"the school","role":"school","fixType":"hospital","p2":{"site":[["pave",0,1.4,6.2,10.4],["bay",0,5.2,4.8,2.2,1],["hedge",3.1,-3.6,3.1,6.4],["lamp",-2.4,6.2],["plant",2.2,6.0]]}}];
       L["Shell Hall"] = sh; }
+    // 35 r3 (Lead 10/12, last layout round, WIP only until it measures better): tower A unchanged; the two keeps from beside the tower to the front corners (out of every side fall), auditorium R and lobby F a step forward so the tower's front legs show, lobby F tips once 2 front legs go
+    if(/[?&]wip=1/.test(location.search)){ var gs = JSON.parse(JSON.stringify(L["Grand Stage"])), GK = window.__wsGS || {kx:16, kz:13, rz:0, fz:9, fb:"stiff-tip"};
+      gs.L.keeps = [{"kind":"keep6","x":-GK.kx,"z":GK.kz,"floors":4,"cx":3,"cz":3,"name":"the hospital","role":"hospital","fixType":"hospital"},{"kind":"keep6","x":GK.kx,"z":GK.kz,"floors":4,"cx":3,"cz":3,"name":"the school","role":"school","fixType":"school"}];
+      gs.parts = {"R":{"z":GK.rz},"F":{"z":GK.fz}}; gs.L.base = {"F":GK.fb};
+      L["Grand Stage"] = gs; }
     // 25 r4 (Lead 10/12, WIP only until it measures better): 4 stiff 23 m sheds (pierTnt 2: 2 legs x 2 TNT) in two rows along the tram lane (x +-14, z -15 / +17), out of the tower's side-fall band; the lane ahead stays clear for the forward fall
     if(/[?&]wip=1/.test(location.search)){ var td = JSON.parse(JSON.stringify(L["Tram Depot"])), SH4 = [["W",-14,-15,2],["V",-14,17,4],["E",14,-15,6],["F",14,17,8]], NX = 3;
       td.set = td.set.filter(function(b){ return b.id === "T"; }).concat(SH4.map(function(q){ return {"id":q[0],"kind":"wsSawShed","x":q[1],"z":q[2],"hx":7,"hz":8,"ns":5,"nx":NX,"sh":4.4,"seed":q[3]}; }));
