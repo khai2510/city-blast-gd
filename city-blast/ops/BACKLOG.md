@@ -165,3 +165,10 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] '+15% BONUS' trên thẻ kết quả là phần vượt 85 %, người chơi tưởng có thưởng (E10 nói thẻ CLEARED không hiện dòng này) — chủ: Art/UI, chờ giao.
 - [ ] L7 %: silo nằm bẹp chỉ tính một nửa (tâm ≥ 1,5 m) — ghi chú cho Khai nếu chọn a.
 - Đang làm: lane A L6 r1 · lane B chạy liền 1→10 trên 11df7ba · lane C L4 r1 (diff qua Level D) · Feel 'Skip ahead' · Level Art phương án biển L4/L6 (ac89fe2, chờ Khai).
+
+## 14:00 (Lead, 10/12) — focus L1–10
+- Lên next: d02f0ff (FIX-1279 'Tap the building' mặc định), 07f577e (L6 r1 lane A: tháp ở đầu chữ L; 'lại màn 3' 3/3→0/3, phê 2,3→3,7; ?l6live=1), cbd73b9 (FIX-1280 nút tua ghi ×3; ?fx1280=0). Thẻ c127–c129.
+- L4 lane C: 2 vòng chưa đạt (r1 0/3 phê 3,2; r2 0/2 phê 3,0) → giữ live; vòng 3 = Cần Khai dòng 50 (docs lane C gộp vào next).
+- [ ] FIX-1281 (Feel, cờ tắt): giữ lần chạm TNT lúc toà đang đổ, đặt khi tới lượt nếu chỗ đó còn đứng — đang đo.
+- [ ] Lane B chạy liền 1→10 trên 07f577e → chọn việc tiếp cho lane A/C.
+- [ ] '+15% BONUS' trên thẻ kết quả (chủ Art/UI) vẫn mở.
