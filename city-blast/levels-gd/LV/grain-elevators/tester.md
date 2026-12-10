@@ -91,3 +91,17 @@ r1 tint not noticed by either (all elevators read warm); views still mirror imag
 
 ## Finding for Level D (surroundings question): "2 TNT per elevator caps at ~64 %"
 Plan (casual tester, tries 1 and 3): 2 TNT on the visible front legs of every elevator (both lines), one blast, then the rest on stumps. Every elevator falls, but leg stumps and broken shells stay standing: 64.1 % and 64.6 % (shots r1/shot-024, shot-063/065). 85 % needs elevators to fall onto each other (two legs on the side toward the neighbour), and the end-on line's leg faces along the line are hidden in every view. Spread bot (bots.js) gets 92 % because it taps evenly per building, not 2 front legs.
+
+# Re-test 10/12, &lvl7=2 (Level Art dcd1d05: left wing brick red, right wing weathered grey incl. roofs + ground; physics unchanged), play.js ws-feel a0d5eff; 3 fresh players who cleared L1-6
+| Player | First try | Blasts | TNT | Seconds | % per blast | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes | 2 | 11/19 | 106 | 45 → 92 | 4 |
+| careful | yes | 2 | 15/19 | 157 | 41 → 100 | 4 |
+| impatient | yes | 5 | 19/19 | 191 | 22 → 37 → 42 → 48 → 99.9 | 3 |
+- Lines told apart: 3/3, by roof colour (red vs grey); only the corner tower (brown roof) is unclear. Views still near-mirror (2/2 who rotated), "roof colour is what stops the mix-up".
+- End-on line found: 3/3; only its front tower's legs are reachable until you rotate once (impatient never rotated and took it down one tower per blast).
+- TNT on the wrong building: 0/3 (r1: 1/2).
+- Armed towers: mostly visible; far-line TNT hidden behind the near line after rotating; stacked TNT hard to count.
+- Still confusing: towers with 1 TNT on a leg survive with no visible damage (3/3); the 85 % target only shows during the blast; the impatient run felt like losing until the last blast (48 → 99.9).
+vs before (next): first try 1/3 -> 3/3, phê 3.0 -> 3.7.
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
