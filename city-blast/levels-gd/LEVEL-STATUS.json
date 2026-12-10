@@ -1117,7 +1117,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (93-98 %), ->7 10/10 (87-97 %, TNT used 86-100 %). Too easy by structure (one tower fall clears the block); numbers alone cannot reach the band without breaking gate 7 and moving away from RULES §3.",
+   "issue": "too easy, TNT used in band, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (93-98 %), ->7 10/10 (87-97 %, TNT used 86-100 %). Too easy by structure (one tower fall clears the block); numbers alone cannot reach the band without breaking gate 7 and moving away from RULES §3. | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 2/3 (99.7/77.6/93.9), phê 3.0; spread bot 3/3 at 87 %; even spread loses, centre pile wins; tip 'Two legs side by side' does not match the tubes on screen.",
    "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
@@ -1145,7 +1145,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 64 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (94-99 %), ->7 8/10 but TNT used 86-100 % (gate 7 fail). Too easy by structure; numbers alone cannot reach the band cleanly.",
+   "issue": "too easy, TNT used in band, best-3 64 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (94-99 %), ->7 8/10 but TNT used 86-100 % (gate 7 fail). Too easy by structure; numbers alone cannot reach the band cleanly. | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 2/3 (99.1/89.3/77.0), phê 3.7; spread 3/3 at 96 %; tip 'Hit the frame on the side it should fall' abstract, no visible lean.",
    "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
@@ -1197,7 +1197,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 67 %, TNT 12 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 12->8 10/10 (94-98 %), ->6 6/10 bimodal (29-33 % or 94-98 %: the tower drop is all-or-nothing), TNT used 100 %. Numbers alone cannot reach the band.",
+   "issue": "too easy, TNT used in band, best-3 67 %, TNT 12 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 12->8 10/10 (94-98 %), ->6 6/10 bimodal (29-33 % or 94-98 %: the tower drop is all-or-nothing), TNT used 100 %. Numbers alone cannot reach the band. | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 2/3 (99.7/98.9/68.2), phê 3.0; spread 3/3 at 96 %; too easy, ~99 % on any sensible spread, 2 TNT left, no near-miss.",
    "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
@@ -1252,7 +1252,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 88 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 88 %, TNT 10 ≤ 20 (RULES §3 needs > 20) | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 0/3 (83.9/76.0/58.0), phê 2.0; spread 0/3 at 38 % (frame stands after 6 TNT, 15.9 m left); blue building unmarked until tapped; tip 'Lower block first' cryptic.",
    "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
