@@ -25,6 +25,7 @@ const FLAGS = [
   ['fx1279', 'FIX-1279 chạm gạch vụn: chữ "Tap the building"'],
   ['fx1280', 'FIX-1280 nút tua nhanh ghi ×3'],
   ['fx1282', 'FIX-1282 chạm lúc bóng đang vung: thành TNT khi bóng xong'],
+  ['fx1284', 'FIX-1284 chạm lúc màn đang dựng (lần đầu): đặt TNT khi vào lượt'],
   ['fx1275', 'FIX-1275 chân toà vỡ mà toà còn đứng: bụi + vết cháy to hơn'],
   ['fx1276', 'FIX-1276 bấm BLAST lúc bóng đang bay: giữ lại, nổ khi bóng xong'],
 
