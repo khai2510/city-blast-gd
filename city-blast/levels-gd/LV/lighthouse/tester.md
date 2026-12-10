@@ -10,3 +10,29 @@
 First try 5/5 (band 80–90 %, upper side). TNT used on wins 69–100 %.
 
 TỔNG: người 5 · thắng lần đầu 5/5 · phê 3.8/5
+
+## Level D r1 10/12 (Lead: Khai focus L1–10) — ws-level 91086f5 (WIPX, ?wip=1) on next 7764b06 (lvart L4 recolour + GD-42 pads included)
+Change: no yaw (CAM-ONE). Side buildings re-spaced so none hides behind another from the opening view: E (-14,3)→(-20,6), F (2,5)→(-4,6), B (-21,-16)→(-12,-14), C (-7,-16)→(-1,-15). TNT 13 → 11. Hero untouched.
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b (spreader) | thua | 49.1 | 11/11,1w | 4 | TNT on the walls; saw 5, nothing hidden (2 brown houses overlap a little); run 2 win 98.2 % on the stilts |
+| c (impatient) | thua | 71 | 11/11,2w | 4 | TNT on the lighthouse body; saw 5, nothing hidden; run 2 win 99 % (two front legs) |
+| a (careful) | thua | 80.9 | 11/11,2w | 4 | house frames survived; one brown house partly behind the orange tower; run 2 win 93.8 % (lighthouse legs) |
+
+Before (Lead, today): 3/3, phê 3.3, each camera angle hides one building. Now 0/3 (49 / 71 / 80.9), phê 4.0, all 3 won run 2 after the lose tip; all saw all 5 buildings.
+
+### RULES §9 gates (r1 vs before)
+| # | Gate | Before (13 TNT) | r1 (11 TNT) | Pass |
+|---|---|---|---|---|
+| 3 | best 3 TNT, one blast (< 50 %) | 38 % | 46 % | PASS both |
+| 4 | half the TNT, one blast (< 85 %) | 40 %, 0/10 | 39 %, 0/10 | PASS both |
+| 6 | casual bot first try (band 80–90 %) | 5/5 | 5/5 | above band both |
+| — | spread bot (gate.js / bots.js) | 100 % / lose 80 % (5/5) | 99 % / win 98–99 % (5/5) | spread now wins (all legs reachable) |
+| 7 | TNT used on a win (70–80 %) | casual 8–9/13 = 62–69 % | casual 8–11/11 = 73–100 % | r1 closer |
+| 8 | tester AI (≥ 3, in band, phê ≥ 4) | 3/3, phê 3.3 | 0/3, phê 4.0 | phê PASS, first try below band |
+| A, 9, 10 | architecture / physprof / score | not changed by this round (hero untouched; only positions + TNT) | — | — |
+
+Reading: readability fixed and phê up, but first try overshot from 3/3 to 0/3 (target ~2/3). Every loss is the lesson (legs, not walls/body) and all are recovered on run 2; the near-miss (80.9 %) suggests 12 TNT would land near 2/3.
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 4.0/5
