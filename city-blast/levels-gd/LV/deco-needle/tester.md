@@ -39,3 +39,5 @@ TỔNG: người 3 · thắng lần đầu 2/3 · phê 4.0/5
 Lane A before (13.5): 1/3, losses on blue 9 % and 44 %, phê 2.7. Now 2/3, no blue damage in 5 runs, the loss is a near-miss on the lesson (one way down), phê 3.3. 2/3 is above the H target (≈ 1/3); the wins used only 5 of 7 TNT.
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5
+
+Notes for Level Art / Feel (phê 3.3 < 3.7): the spreader said the needle "blows apart in place" and folds straight down instead of tipping; in one run its top broke off as a big comic burst floating in the sky; in another the upper spire lay on the rubble as one rigid stick (toy-like). The lose card's "Only one way down is open" doesn't say which way and nothing in the scene points to it.
