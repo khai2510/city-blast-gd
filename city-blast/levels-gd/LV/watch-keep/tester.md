@@ -13,3 +13,15 @@ Chung:
 - Quả TNT thứ 30 tự nổ không cần BLAST (UI, FIX-1239 của Feel).
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 3/5
+
+## Xem lại (10/12): vòng 4 + TNT 30 → 34, chỉ với ?wip=1 — lần đầu + 1 lần chơi lại
+| Người | Kiểu | Lần 1 | Lần 2 | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| t7 | rải đều | thua 74 % (34/34) | thua 69 % (34/34) | 2 | bom rải lên tường chỉ khoét lỗ; tháp đổ ra xa sảnh |
+| t8 | "1 quả chân mọi toà" | thua 67 % (34/34) | **thắng 88 %** (34/34) | 3 | lần 2: 4 quả vào chân phía sảnh, tháp đổ 7 → 51 % một đợt |
+| t9 | nghĩ hướng đổ | thua sát 77 % (34/34) | **thắng 85 %** (24/34) | 4 | lần 2: cắt hai chân cạnh nhau phía sảnh, tháp đè đầu sảnh 6 → 71 % |
+Lần đầu 0/3 (cả 3 thua sát/gần sát 67–77 %), lần hai 2/3. Bot thường 0/10, 9/10 thua sát 68–72 %; spread 33 %.
+
+TỔNG (TNT 34): người 3 · thắng lần đầu 0/3 · thắng lần hai 2/3 · phê 3/5
+
+Lead 10/12: chọn (a) TNT 34, bật live.

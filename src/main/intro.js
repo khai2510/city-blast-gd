@@ -337,7 +337,8 @@ function inPlace(t){
   // FIX-1214 (ws-feel, Art UI test 07/12 no. 7 "bàn tay hướng dẫn che mất số trên chip"): on a tray chip the hand comes from above-LEFT:
   // its fingertip lands on the chip's left half, the hand clear of the count badge on the chip's right. ?fx1214=0 = as before.
   var tl = t.btn && FX1214 ? 40 : 0;
-  hd.style.left = Math.round(fld ? t.x - 25 : Math.max(tl ? 4 : -1e9, t.x - 18 - tl)) + "px";   // FIX-1214: the shifted hand stays 4 px inside the screen (the Ball chip sits in the bottom-left corner) hd.style.top = Math.round(fld ? t.y - 80 : up ? t.y - t.r - 58 : t.y + t.r*0.35) + "px";
+  hd.style.left = Math.round(fld ? t.x - 25 : Math.max(tl ? 4 : -1e9, t.x - 18 - tl)) + "px";   // FIX-1214: the shifted hand stays 4 px inside the screen (the Ball chip sits in the bottom-left corner)
+  hd.style.top = Math.round(fld ? t.y - 80 : up ? t.y - t.r - 58 : t.y + t.r*0.35) + "px";
   hd.style.transformOrigin = "30% 10%"; hd.firstChild.style.transform = up ? "rotate(180deg)" : ""; hd.style.setProperty("--dir", up ? -1 : 1);   // the press goes toward the target
   var rp = $("inRip"); rp.style.left = Math.round(t.x) + "px"; rp.style.top = Math.round(t.y) + "px";
 }

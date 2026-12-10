@@ -14,3 +14,13 @@ Bots said casual 10/10 (deterministic hints that know the drums); players do not
 Learning: for a Normal level with a low hero, added side buildings turn the lesson into cleanup and steal the hero (HERO-MONUMENT).
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
+
+## AI tester 10/12 — live (ws-level c15d25a) (play.js, 3 players, first-time, up to 3 runs)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c | thua | 52 | 9/9,1w | 3 | drums invisible; grey block stubborn; lose 52,80,74 |
+| b | thua | 76 | 9/9,2w | 2 | drums invisible; roof looks pre-smashed; camera only 2 views; waves unexplained |
+| a | thua | 73 | 9/9,2w | 2 | drums invisible; hall shell stays; roof looks like paper |
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
