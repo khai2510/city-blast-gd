@@ -490,9 +490,10 @@
         return false; }; }
     // FIX-1258 (Lead 10/12, UX/UI tester UX-215: "3 grey lock chips with no label on the HUD from L1"): a locked booster chip is shown
     //   only from 1 level before it opens (intro.lockLv - 1); earlier it is hidden (display none on the chip and its tap catcher; sflay places each chip absolutely, so nothing else moves). Removes, adds
-    //   nothing. ?fx1258=0 = before.
+    //   nothing. ?fx1258=0 = before. ?fx1258z=1 (OFF, Lead 10/12 lane B L8 "lock next to BLAST never explained"): no lead level, the chip
+    //   appears only when the booster opens (its own unlock card explains it), so no unexplained lock is ever on the HUD.
     if(Q16.get("fx1258") !== "0"){ (function tk58(){ try{ var bar = document.getElementById("bbar"); if(bar) bar.querySelectorAll("[data-k]").forEach(function(e){ var k = e.dataset.k, hide = false;
-            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - 1; } }catch(x){}
+            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - (Q16.get("fx1258z") === "1" ? 0 : 1); } }catch(x){}
             if(hide !== (e.dataset.h58 === "1")){ e.dataset.h58 = hide ? "1" : ""; [e, document.querySelector('.sfLk[data-k="' + k + '"]')].forEach(function(o){ if(o){ if(hide) o.style.setProperty("display", "none", "important"); else o.style.removeProperty("display"); } }); } }); }catch(e){}
         setTimeout(tk58, 200); })(); }
     // FIX-1260 (Lead 10/12, L52 lane B: "waves stop at 82-84 %, I can't tell what counts"), OFF by default: ?wavegain=1 (new information
