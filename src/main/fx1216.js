@@ -634,7 +634,7 @@
           var h = null; try{ h = window.__blast.tap2.pickExact(e.clientX, e.clientY); }catch(x){} if(!h || h.keep || h.i < 0) return;
           if(keep81.some(function(k){ return k.i === h.i; }) || keep81.length >= 3) return;
           keep81.push({ i:h.i, t:performance.now() }); FX.st81.kept++; if(!run81){ run81 = true; setTimeout(play81, 200); } }, { capture:true, passive:true }); }catch(e){} }
-    // FIX-1282 (Lead 10/12, lane B L1-10 run: "on L9 the ball tutorial / aim swallow the first 6-7 TNT taps"), OFF by default: ?fx1282=1.
+    // FIX-1282 (Lead 10/12, lane B L1-10 run: "on L9 the ball tutorial / aim swallow the first 6-7 TNT taps").
     //   Measured (next 0a3e471, fresh L9): (1) the forced chip step BLOCKS taps on the building (3/3), the only answer is the chip's nudge;
     //   (2) in aim a building tap is the swing (intended, unchanged); (3) during the swing taps are swallowed ("Swinging..."). Now:
     //   (a) a blocked tap ON A BUILDING during the Wrecking Ball's forced step also says "Try the Wrecking Ball first" (new copy: Khai
@@ -642,9 +642,11 @@
     //   once the ball has resolved and is put away (aim off, planning), only if that member still stands, has no TNT and its centre picks
     //   it; else dropped. Up to 3, 0.8 s apart, through onTap. No physics change, no tutorial timing change (Khai row 47).
     FX.b82 = { said:0, kept:0, placed:0, dropped:0 };
-    if(Q16.get("fx1282") === "1"){ var tm82 = 0;
+    //   Lead 10/12 after 6 A/B testers (0 unwanted TNT, taps not doing what was meant 8 vs 10): (b) default ON (?fx1282=0 = before);
+    //   (a) is new copy (Khai's sheet): only with ?fx1282a=1.
+    if(Q16.get("fx1282") !== "0"){ var tm82 = 0;
       var say82 = function(msg){ var t = document.getElementById("toast"); if(!t) return; t.textContent = msg; t.classList.add("on"); clearTimeout(tm82); tm82 = setTimeout(function(){ t.classList.remove("on"); }, 1700); };
-      try{ var dim82 = document.getElementById("inDim"), bl82 = 0;
+      if(Q16.get("fx1282a") === "1") try{ var dim82 = document.getElementById("inDim"), bl82 = 0;
         if(dim82) dim82.addEventListener("click", function(e){ try{ var I = window.__blast.intro, st = I && I.state(); if(!st) return; var b = st.blocked || 0, nb = b > bl82; bl82 = b;
             if(!nb || st.forced !== "wreck" || screen !== "game" || phase !== "plan") return;
             var h = window.__blast.tap2.pickExact(e.clientX, e.clientY); if(!h || h.keep) return;
