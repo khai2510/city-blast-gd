@@ -343,6 +343,11 @@
         [[0, D/2 + 0.95, W + 2.0, 0.18], [0, -D/2 - 0.95, W + 2.0, 0.18], [W/2 + 0.95, 0, 0.18, D + 2.0], [-W/2 - 0.95, 0, 0.18, D + 2.0]].forEach(function(r){
           H.add(cs, "box", CR, cx + r[0], y + 0.75, cz + r[1], r[2], 0.12, r[3]); });
         for(var k = -3; k <= 3; k++) H.add(cs, "box", CR, cx + k*(W + 1.8)/6, y + 0.5, b.z1 + 0.95, 0.16, 0.5, 0.16); } };
+    // L11 Hop Kiln (lane A 9477c33): the two flank cottages E, F (g7oCott) wear the same red roof tone as the kiln cones: four red
+    // cones of the same value fight for the eye. Tone only: cottage roofs slate, shutters dark; the kilns' red cones stay the only red.
+    RECIPES["Hop Kiln"] = function(by){ ["E", "F"].forEach(function(id){ var L = by[id]; if(!L) return; var top = H.top(L);
+      L.forEach(function(m){ if(m.key === "g7roofL" && m.tint === 0xc9714e) m.tint = 0x4F5A68;
+        (m.kd || []).forEach(function(q){ if(q.c === 0x3f6f55) q.c = 0x2B2F36; else if(m.spawn.y + q.o.y > top - 3 && (q.c === 0xb0503a || q.c === 0xc9714e)) q.c = 0x4F5A68; else if(m.spawn.y + q.o.y > top - 3 && q.c === 0x8e3e2d && q.g !== "box") q.c = 0x3B4450; }); }); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
