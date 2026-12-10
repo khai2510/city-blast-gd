@@ -237,8 +237,8 @@
     FX.ffTail = Q16.get("fx1232") !== "0"; FX.ffTailN = 0;
     FX.wlog = []; var wl32 = null;
     // FIX-1272 (Lead 10/12, L1-L10 wave-1 table: L4 6.1 / L5 6.4 game-s): the 6x tail starts at <= 8 movers (was <= 5) after 2.5 s.
-    //   The same fixed steps, only more of them per frame: result and hash unchanged. ?fx1272=0 = <= 5 as before.
-    var MV72 = Q16.get("fx1272") === "0" ? 5 : 8;
+    //   The same fixed steps, only more of them per frame. ?fx1272=1 = on (OFF by default, see below).
+    var MV72 = Q16.get("fx1272") === "1" ? 8 : 5;   // OFF by default (10/12: real-play runs vary too much to show a gain, and one L4 run ended at a different %)
     if(FX.ffTail){ var wd32 = waveDone; waveDone = function(){
         try{ var t = gameT - lastBlastT; if(!wl32 || t < wl32.t0) wl32 = { t0:t, ff:null, mvMax:0 };
           var mv = movingCount(); wl32.mvMax = Math.max(wl32.mvMax, mv);
