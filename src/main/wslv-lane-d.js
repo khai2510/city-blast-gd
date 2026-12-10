@@ -3,7 +3,6 @@
   //   New hero/side builders for this lane go in their own (function(){ ... })() block below, copying the helper header of wslv-hero.js.
   (function(){
     var L = {
-      "Twin Hoppers": {"tnt":13,"parts":{"C":{"ns":2,"z":4.6,"hx":4.6},"D":{"ns":2,"z":4.6,"hx":4.6}},"L":{"drop7":{"keys":["hard7e"],"fall":1.5,"armor":0.9},"base":{"A":{"preset":"stiff-tip","reach":1.6,"shove":2.5},"B":{"preset":"stiff-tip","reach":1.6,"shove":2.5},"*":"weak"}}},   // P1 09/12: brick houses 3 -> 2 storeys so the hopper legs show; casual 3/10 -> 9/10; 37-58 tester pass 10/12 r1: AI testers 0/3 (bins landed beside/behind the houses): houses 2.9 m closer + wider, tank armor 0.9; r1 testers 0/2+ (towers dropped straight) -> r2 hopper bases stiff-tip, houses weak (as L51 r2)
       "Sky Saucer": {"tnt":12,"parts":{"E":{"x":-14,"z":-20,"tiers":[{"f":2,"cx":2,"cz":2,"mat":"conc","skin":"alt"},{"f":5,"cx":2,"cz":2,"mat":"conc","skin":"alt"}]}}},   // P1 09/12 (Lead card: TNT only, structure untouched): 9 -> 14; casual 0/10 -> 5/10, losses near-miss 75-77 %; 37-58 tester pass 10/12: AI testers 1/3 at 14 (near misses 79-82 %) -> 16 (1/3); spread 14 % -> Lead 10/12 b+c: back block E out from behind the tower, its steel storeys concrete, 12 TNT (RC piers kept, D-blast-RC)
       "Glass Spine": {"tnt":26,"parts":{"A":{"pod":1,"n":10},"L":{"n":2},"R":{"n":2}},"L":{"rcKeep":["core7","hrc"],"ftip":"Hit the core low, at the ground floor. It takes several blasts."}},  // P3 09/12 (Lead card): AI testers 2/3 at 26, 0/3 at 24 -> 25 final (Lead), parked; one fail tip instead of two conflicting ones
       "Long Legs": {"tnt":24,"parts":{"A":{"x":-10,"secs":2},"B":{"x":-22},"C":{"x":22}},"add":[{"id":"D","kind":"g7slab","x":10,"z":0,"hx":3.5,"hz":4.5,"secs":2,"legH":6,"floors":5,"bg0":86,"softDeck":1,"legKey":"concrete"}]},   // N 09/12 round 2 (Lead batch), PARKED, NOT FOR MERGE: two raised blocks on their own legs 20 m apart, 24 TNT. TUNE-env: casual 9/10 (loss 84 %), expert needs 12-15 (was 9), best-3 65 % (gate 3 FAIL: a block tips from one front-leg pair; RULES gate 3 "lever lessons" question open). Rounds: r1 4 sections best-3 70, stiff legs no effect, r2 two blocks 61-65.
@@ -23,9 +22,6 @@
     var WIP = ["Long Legs","Ice Rink","Floodlit Stand","Roadside Motel","Glass Point","Library"];
     // WIPX: a parked level's next round that replaces its live entry only with ?wip=1 (the live entry stays as it is without it)
     var WIPX = {
-      // 52 r3 (Lead 10/12, one layout round): the houses move from in front of the hoppers (they hid the legs from the 3/4 camera)
-      // to beside them, outboard; the two legs facing a house tip the bin onto it. Hero and lesson kept.
-      "Twin Hoppers": {"tnt":13,"parts":{"A":{"x":-5.5,"z":-3},"B":{"x":5.5,"z":-3},"C":{"ns":2,"x":-17,"z":-3,"hx":3.8,"hz":4.2},"D":{"ns":2,"x":17,"z":-3,"hx":3.8,"hz":4.2}},"L":{"pad":{"dx":0,"dz":-2,"r":23},"drop7":{"keys":["hard7e"],"fall":1.5,"armor":0.9},"base":{"A":{"preset":"stiff-tip","reach":1.6,"shove":2.5},"B":{"preset":"stiff-tip","reach":1.6,"shove":2.5},"*":"weak"},"ftip":"Cut the two legs facing a house. The bin falls on it."}}
     };
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     else for(var wx in WIPX) L[wx] = WIPX[wx];
