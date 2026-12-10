@@ -80,3 +80,6 @@ TB của 15 gấp ~1,8 × màn 13 và ~2,7 × màn 12 trên cùng máy. Ngưỡn
 | cổng 3 (khối / game) | 62 / 55 | 63 / 57 |
 | cổng 4 (khối / game) | 71 / 62 | 90 / 72 ✗ |
 Kết luận: perf và chân tháp tốt hơn, chơi kém hơn (mất 2 toà = mất TNT cần và khối ngoài vệt đổ). Chờ Lead chọn; mặc định giữ bản gộp.
+
+## 8. Biến thể (d) (Lead 10/12): chỉ đổi toà xanh sang kiểu bệnh viện, giữ H/I
+508 khối; bot thường **5/10** (thua dừng ở 52–65 %), bot giỏi 0/10 (58 %). Trượt điều kiện của Lead (≥ 8/10) → không đưa lên. Bản gộp giữ nguyên; bản xem lại (bỏ H/I, 426 khối) để sau `?wip=1` làm phương án perf.
