@@ -581,6 +581,17 @@
         if(!skip) return br68.apply(this, arguments);
         var off68 = ballAimOff; ballAimOff = function(){ if(phase === "plan" && ballLeft > 0){ FX.keep68++; return; } return off68.apply(this, arguments); };
         try{ return br68.apply(this, arguments); } finally { ballAimOff = off68; } }; }
+    // FIX-1271 (Lead 10/12, L6 lane C 3 testers: "taps at the foot of the stilt houses land on the pier deck"), OFF by default:
+    //   ?fx1271=1 (TAPEXACT = the member under the finger; Khai row 37). At the 45-degree view a flat deck member (a slab: its height
+    //   well under its width) lies in front of the foot of the posts that stand on it, so a tap aimed at a post foot hits the deck. With
+    //   the flag, a tap whose exact hit is such a slab looks up to 20 px above the finger: if a standing, non-protected, non-flat member
+    //   is hit there, the tap is placed on it (where the finger aimed); otherwise the deck as before. FX.deck71 counts the remaps.
+    FX.deck71 = 0; FX.flat71 = function(b){ return !!b && b.half[1] < 0.45*Math.min(b.half[0], b.half[2]); };
+    if(Q16.get("fx1271") === "1"){ var ot71 = onTap; onTap = function(x, y){
+        try{ if(screen === "game" && phase === "plan" && !manual && !(typeof ballAim !== "undefined" && ballAim)){ var T = window.__blast.tap2, h = T && T.pickExact(x, y), b = h && blocks[h.i];
+            if(b && !b.keep && FX.flat71(b)){ for(var d = 4; d <= 20; d += 4){ var h2 = T.pickExact(x, y - d), b2 = h2 && blocks[h2.i];
+                if(b2 && b2 !== b && !b2.keep && !b2.dead && !FX.flat71(b2)){ FX.deck71++; return ot71.call(this, x, y - d); } } } } }catch(e){}
+        return ot71.apply(this, arguments); }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
