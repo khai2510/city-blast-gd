@@ -373,15 +373,18 @@
         return ot46.apply(this, arguments); }; }
     // FIX-1247 (Lead 10/12, lane A L9 AI testers: "a stuck 2nd ball can only be cancelled with the small red X"): with the ball aimed and
     //   unswung, a real tap on the ball chip (what the tip says: "Tap the chip to cancel") left it armed; only the X (#r22X) put it away
-    //   (measured: chip tap -> still armed; X -> away; a scripted .click() on the chip -> away). Now a tap on the ball chip while the ball
-    //   is aimed and not swinging runs the X's own cancel (the same refund / put-away), so the big chip (62 px) cancels as the tip says.
+    //   (cause: polish R22's ballBtn wrapper sees its pend flag from the FIRST arm, tries the refund, which is refused once a swing was
+    //   made, and returns without putting the ball away; the X does put it away). Now a tap on the ball chip while the ball
+    //   is aimed and not swinging calls the chip's own path when the R22 refund applies (no swing yet), else the X's put-away, so the big chip (62 px) cancels as the tip says.
     //   Nothing new on screen. ?fx1247=0 = before.
     FX.chipCancel = 0;
     if(Q16.get("fx1247") !== "0"){ try{ document.addEventListener("click", function(e){ try{
         var b = e.target && e.target.closest && e.target.closest('#bbar [data-k="wreck"]'); if(!b || !e.isTrusted) return;
         if(!(ballAim && !ballLive) || manual) return;
-        var x = document.getElementById("r22X"); e.stopImmediatePropagation(); e.preventDefault(); FX.chipCancel++;
-        if(x && !x.classList.contains("hidden")) x.click(); else ballBtn(); }catch(er){} }, true); }catch(e){} }
+        e.stopImmediatePropagation(); e.preventDefault(); FX.chipCancel++;
+        var pd47 = null; try{ pd47 = window.__blast.polish.r22().pend; }catch(x){} if(pd47 && pd47.n === ballStats.throws){ bstTapBtn("wreck"); }   // an unswung fresh ball: the chip's own path (R22 gives the use back)
+        else { ballAimOff(); toast(ballLeft ? "Ball put away · " + ballLeft + " left this level" : "Ball put away"); try{ bstSync(); }catch(x){} }   // the X's put-away (works where ballBtn did not)
+        }catch(er){} }, true); }catch(e){} }   // the chip's own path (R22 refund on a 2nd tap included), called directly
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
