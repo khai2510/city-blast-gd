@@ -7,3 +7,19 @@
 | 3 spread | lose | 23 | 11/11 | 1 | unfair | 1 | 2nd lattice tower hidden behind the coaling tower; TNT on bodies |
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.3/5
+
+<!-- merged by Lead 10/12: ws-level notes below -->
+
+## Level D r1 10/12 (Lead: surroundings/TNT only, one round) — ws-level 5858e98 (WIPX) on next 077cd94
+Change: water tower B (-13.5,-16) → (-19,-8) so it stands beside the coaling tower instead of behind it (only its cap showed); TNT 11 → 10. Hero untouched (hero change = Khai row 34).
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c (impatient) | thắng | 97 | 7/10,1w | 3 | 1 TNT per building won, 3 spare; "too easy"; saw 7, none hidden |
+| a (careful) | thắng | 98 | 9/10,2w | 3 | 47 % then 98 %; "easy, no tension" |
+| b (spreader) | thua | 46 | 10/10,1w | 3 | TNT on walls; run 2 win 96 % on the legs; "first run felt unfair" |
+
+Bots: base casual 3/5, spread 5/5 (95 %); r1 casual 2/5 (50/50/88/50/90), spread 5/5 (99 % at the earlier B spot).
+Before (lane A / Lead): 2/3, phê 3.7. Now 2/3, phê 3.0: no gain. The wins are easy (97–98 % with TNT spare), the loss is far (46 %), not a near-miss. Visibility fixed (all buildings seen), but showing B made it easier, and 1 TNT less did not offset it. Not for live; r1 stays in WIPX.
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.0/5
