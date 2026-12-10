@@ -604,6 +604,36 @@
         try{ new MutationObserver(function(){ if(!ff80.classList.contains("hidden")){ FX.ff80.shown++; lab80(); } }).observe(ff80, { attributes:true, attributeFilter:["class"], childList:true }); }catch(e){}
         lab80();
         ff80.addEventListener("click", function(){ FX.ff80.taps++; }, true); } }
+    // FIX-1281 (Lead 10/12, 6 L6/L7 testers: 62/424 taps fell during the collapse, 4/6 of them meant "put TNT here"), OFF by default:
+    //   ?fx1281=1. Like FIX-1225 for the rebuild: a short tap on a member during boom / settle is KEPT (the member, not the screen point:
+    //   the post-blast refit moves the camera) and placed when planning opens and the view has settled, only if that member is still
+    //   standing (standing(): not dropped / tilted), is not protected, has no TNT on it yet, and a tap on its centre on screen picks it
+    //   (tap2.pickExact). Otherwise it is dropped silently. Up to 3 distinct members, played 0.8 s apart (never a double tap), in tap
+    //   order, through the game's own onTap (same rules, sounds and stock). The tap still fast-forwards as before. No physics change.
+    FX.st81 = { kept:0, placed:0, dropped:0 };
+    if(Q16.get("fx1281") === "1"){ var keep81 = [], down81 = null, run81 = false;
+      var sl81 = startLevel; startLevel = function(){ keep81 = []; return sl81.apply(this, arguments); };
+      var plan81 = 0, ph81 = ""; (function tk81(){ try{ if(phase !== ph81){ ph81 = phase; if(phase === "plan") plan81 = performance.now(); } }catch(e){} requestAnimationFrame(tk81); })();
+      // the game ignores taps in the first moments of planning (measured: a replay at once placed nothing, the same call 1 s later did),
+      //   so a kept tap waits for >= 0.5 s of planning and a settled view, and is retried (up to 3 s) until the TNT count moves
+      var play81 = function(){ if(!keep81.length){ run81 = false; return; } if(screen !== "game" || manual || (phase !== "plan" && phase !== "boom" && phase !== "settle" && phase !== "countdown")){ FX.st81.dropped += keep81.length; keep81 = []; run81 = false; return; }
+          if(phase !== "plan" || performance.now() - plan81 < 500){ setTimeout(play81, 150); return; }
+          var st = null; try{ st = window.__blast.frame.state(); }catch(e){} var k = keep81[0]; if(!k.pt) k.pt = performance.now();
+          if(st && st.live && !st.settled && performance.now() - k.pt < 4000){ setTimeout(play81, 150); return; }
+          var b = blocks[k.i], ok = false, valid = false;
+          try{ if(b && !b.dead && !b.keep && !b.anchor && standing(b) && !charges.some(function(c){ return !c.fired && c.host === b; }) && stockLeft() > 0){
+              var sc = toScreen(b.P), h = sc && sc.on ? window.__blast.tap2.pickExact(sc.x, sc.y) : null;
+              if(h && h.i === k.i && !h.keep){ valid = true; var n0 = stockLeft(); onTap(sc.x, sc.y); ok = stockLeft() < n0; } } }catch(e){}
+          if(valid && !ok && performance.now() - k.pt < 3000){ setTimeout(play81, 250); return; }   // not taken yet: try again shortly
+          keep81.shift(); if(ok) FX.st81.placed++; else FX.st81.dropped++;
+          if(keep81.length){ setTimeout(play81, ok ? 800 : 0); } else run81 = false; };
+      try{ var cv81 = renderer.domElement;
+        cv81.addEventListener("pointerdown", function(e){ down81 = (!manual && screen === "game" && (phase === "boom" || phase === "settle") && e.isPrimary !== false) ? { x:e.clientX, y:e.clientY, t:performance.now() } : null; }, { capture:true, passive:true });
+        cv81.addEventListener("pointerup", function(e){ var d = down81; down81 = null; if(!d || screen !== "game" || (phase !== "boom" && phase !== "settle")) return;
+          if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
+          var h = null; try{ h = window.__blast.tap2.pickExact(e.clientX, e.clientY); }catch(x){} if(!h || h.keep || h.i < 0) return;
+          if(keep81.some(function(k){ return k.i === h.i; }) || keep81.length >= 3) return;
+          keep81.push({ i:h.i, t:performance.now() }); FX.st81.kept++; if(!run81){ run81 = true; setTimeout(play81, 200); } }, { capture:true, passive:true }); }catch(e){} }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
