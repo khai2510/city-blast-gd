@@ -57,3 +57,7 @@ Chốt: **vòng 2** (cổng 3/4 đạt, TNT dùng không đổi qua các vòng).
 | 7 | TNT dùng khi thắng | 70–80 % | TB 57 % (41–77) | **TRƯỢT** |
 | 8 | tester AI | | không chạy (màn đã quá dễ theo bot; chờ làm lại) | — |
 | 11 | phê | sập lớn, dây chuyền | sập lớn 65–96 %; A → B 100 % | ĐẠT |
+
+## 6. Làm lại B1 (Lead duyệt 09/12): mặt tiền 3 chân ≥ 4 m
+Vòng R1: tháp 3 chân/mặt; B–E nhà 9 × 9 m, 3 chân mỗi mặt (∓11 / ∓22); F/G đầu vòng ∓30. Kết quả (`lv.js check`): TNT dùng 57 → **67 %** (vẫn < 70), bot 10/10, cổng 3 2 % ✓, nhưng **cổng 4 94 % ✗** (tháp đổ quét 2 nhà + 8 quả = gần hết), F/G ra ngoài bãi r 33, 461 khối.
+Mỗi đòn bẩy kéo ngược cái khác trong khuôn vòng cung (nhà to hơn → ít toà hơn trong bãi → tháp quét phần lớn hơn). Giữ **bản vòng 2 đã gộp (next ed59bea)**; ghi lại cho Lead: muốn đạt cổng 7 cần màn to hơn (≥ 9 toà hoặc bãi lớn hơn), quyết ở cấp chặng.
