@@ -87,3 +87,13 @@ L10 live here is the r2 layout (TNT 11, D (3,−7), C (−1,16)). 3 fresh L9 →
 
 **First try 1/3 · phê 3.5.** Across today's 9 fresh L9 → L10 players (r2 measure, full run, this check): first try **4/9**, phê ~3.5.
 Readout: the drop is mostly the impatient style (0/2 first try today, and they never won L10 on any run in this check), plus a small L9 carry-over: the ball is the star of L9 and gone on L10. The level itself is ~1 TNT short. The losses at 81 % here and 79/80 % on live run 1 are near misses, so r3 tries TNT 12 on the r2 layout.
+
+## r3 step 1 (Lead 10/12, ?wip=1 only; code 8964f6b): TNT 11 → 12 on the live r2 layout
+| Player | Style | L9 | L10 run 1 | L10 run 2 | Phê | Note |
+|---|---|---|---|---|---|---|
+| m | impatient, tallest | lose 82, 83, win 100 | lose 62 % (12/12, 1w) | win 97 % (8 + 4) | 4 | one side's legs → tower onto the row, 70 % in one blast |
+| n | spreads evenly | win 100 | lose 64 % (12/12, 2w) | win 95 % (7/12, 1w) | 4 | tower fell but the tall green stilt building G soaked up 4 more TNT and stood |
+| o | aims at supports | win 99 | **win 99 %** (12/12, 2w) | — | 4 | 6 on stilts/legs → 4 of 5 down, 61 %; "too easy"; one TNT on G's stilts didn't drop it |
+
+**First try 1/3 · phê 4.0.** Bots: spread 99, casual 10/10, gate 7 71 % ✓, gate 4 80 % ✓ (r2 87 ✗), gate 3 80 % ✗.
+Readout: one more TNT fixes phê (3.5 → 4.0) but not first try (still 1/3; losses 62/64 are clear misses). Both losses and o's note point at G (21, 6): the tall green stilt building at the far right is off the tower's fall line and soaks up bombs. Step 2 moves G into the fall line.
