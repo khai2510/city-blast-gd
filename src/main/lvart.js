@@ -311,6 +311,13 @@
       var A = by.A; if(A){ var b = H.box(A), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
         var sl = A.filter(function(m){ return m.key === "mdB"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
         [1, 6, 11].forEach(function(i){ var m = sl[i - 1]; if(!m) return; H.add(m, "box", CR, cx, m.spawn.y + m.half[1] - 0.2, cz, W + 0.5, 0.9, D + 0.5); }); } };
+    // L2 Pit Head (lane A 817d905): four identical red-board ore bins (phê 3.6). Same kit and blocks; each bin its own board tone
+    // from tones already in the game (a pit head is built and patched over years): F keeps the red oxide, B weathered grey timber,
+    // C yellow ochre, E dark creosote brown. Battens follow one value darker.
+    RECIPES["Pit Head"] = function(by){
+      [["B", 0x8C8478, 0x6F675E], ["C", 0xB8873A, 0x8E6A2E], ["E", 0x5E4330, 0x4A3526]].forEach(function(t){ var L = by[t[0]]; if(!L) return;
+        L.forEach(function(m){ if(m.tint === 0xb8432f) m.tint = t[1];
+          (m.kd || []).forEach(function(q){ if(q.c === 0xb8432f) q.c = t[1]; else if(q.c === 0x8e3324) q.c = t[2]; }); }); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
