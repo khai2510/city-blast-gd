@@ -90,3 +90,22 @@ TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.8/5
 
 ## Lane A fresh players on next (Lead 10/12 10:23): 3/3 first try (98.9 / 94 / 93), phê 3.7. With Level D's 1/3 → 4/6 overall, in band for Normal: L4 stays, no r2.
 Notes for a later r2 only if L4 leaves the band: (b) the two middle stilt houses overlap on screen and taps go to the wrong one → move one stilt house apart; (c) the yellow tower drops from 1 TNT while the look-alike green one does not → feels random (colour/material cue = Level Art).
+<!-- merged by Lead 10/12: ws-lv-a notes below -->
+# Re-test 10/12 on next 99b0d4e (lane D r1 live: 12 TNT), 3 fresh players who cleared L1-3
+| Player | First try | Blasts | TNT | Seconds | % per blast | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes | 1 | 11/12 | 65 | 98.9 | 3 |
+| careful | yes | 2 | 12/12 | 125 | 45 → 94 | 4 |
+| impatient | yes | 3 | 12/12 | 122 | 66 → 72 → 93 | 4 |
+Where the short blasts came from (no losses): 1 TNT on one leg of a 4-legged building leaves it standing (green tower leaning, both stilt houses) (2/3); the two middle stilt houses overlap on screen, so taps go to the wrong house's legs (2/3); the impatient player skipped the small houses in blast 1. The yellow tower falls from 1 TNT while the look-alike green one does not ("felt random").
+Casual: "looks scary, plays easy, no real puzzle". 85 % target only visible during a blast (3/3).
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
+
+# Re-test 10/12 on next cd24fec with &fx1275=1 (dust puff + x1.8 scorch + small camera kick when one charge kills a leg and the building stays up), 3 fresh players; each put ONE TNT on a single leg in blast 1
+| Player | First try | % per blast | TNT | Phê | Did the single TNT read as "something happened"? |
+|---|---|---|---|---|---|
+| casual | win | 52 → 98 | 12/12 | 4 | yes: green tower lost the leg and leaned ("I could tell it was hurt") |
+| careful | win | 44 → 98 | 12/12 | 4 | kind of: yellow tower straight on 3 legs, dark patch ("only if you look for it") |
+| impatient | lose 75, win 99 on retry | 32 → 75 · 74 → 99 | 12/12 | 3 | barely: lighthouse unmoved, scorch + 2 chips ("felt like that TNT was wasted") |
+Reads only where the lost leg makes the building lean; camera kick not seen in any run (stills / slow container).
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
