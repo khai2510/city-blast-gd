@@ -72,6 +72,9 @@ async function enter() {
   for (let k = 0; k < 10; k++) { if (await cardUp()) return Object.assign({ note: 'a teaching card is up: look at it (/shot) and tap its button; the level starts after it' }, await state());
     const st = await p.evaluate(() => window.__blast.state()); if (st.screen === 'game' && st.phase === 'plan') break;
     if (await tapSel('#bpPlay')) continue; await p.waitForTimeout(1000); }
+  if (process.env.EARLY) {   // Feel 10/12 (FIX-1284 A/B): hand control back while the level still drops in, as a player's thumb is already there
+    await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen === 'game' && (s.phase === 'build' || s.phase === 'plan'); }, null, { timeout: 120000, polling: 100 }).catch(() => {});
+    pending = false; return state(); }
   await p.waitForFunction(() => window.__blast.state().phase === 'plan', null, { timeout: 120000, polling: 250 }).catch(() => {});
   await p.waitForTimeout(2500); pending = false;
   return state();
