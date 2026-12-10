@@ -17,7 +17,14 @@
     };
     // parked / work in progress (not gated): off unless ?wip=1, so a merge of ws-level never ships them (as lane C, Lead 09/12)
     var WIP = ["Long Legs","Ice Rink","Floodlit Stand","Roadside Motel","Glass Point","Library"];
+    // WIPX: a parked level's next round that replaces its live entry only with ?wip=1 (the live entry stays as it is without it)
+    var WIPX = {
+      // 52 r3 (Lead 10/12, one layout round): the houses move from in front of the hoppers (they hid the legs from the 3/4 camera)
+      // to beside them, outboard; the two legs facing a house tip the bin onto it. Hero and lesson kept.
+      "Twin Hoppers": {"tnt":13,"parts":{"A":{"x":-5.5,"z":-3},"B":{"x":5.5,"z":-3},"C":{"ns":2,"x":-17,"z":-3,"hx":3.8,"hz":4.2},"D":{"ns":2,"x":17,"z":-3,"hx":3.8,"hz":4.2}},"L":{"pad":{"dx":0,"dz":-2,"r":23},"drop7":{"keys":["hard7e"],"fall":1.5,"armor":0.9},"base":{"A":{"preset":"stiff-tip","reach":1.6,"shove":2.5},"B":{"preset":"stiff-tip","reach":1.6,"shove":2.5},"*":"weak"},"ftip":"Cut the two legs facing a house. The bin falls on it."}}
+    };
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
+    else for(var wx in WIPX) L[wx] = WIPX[wx];
     // P0-2 gate A (10/12, look only, physics checked with physprof): CAM-ONE (every level on the one 3/4 camera: no per-level yaw)
     // for this lane's slots, and the yellow pad grown to hold every building (D-blast-PAD) where lv.js check found one outside.
     var LOOK = { yaw0:["Radio Mast","Parachute Tower","Sky Steps","Ice Rink","Glass Spine","Palm House","Telephone Exchange","Five Eaves","Long Legs","Big Bow","High Cistern","Canal Row","Sky Saucer","Deco Needle","Grain Elevator","Sister Spires"],
