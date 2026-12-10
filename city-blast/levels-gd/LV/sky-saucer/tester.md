@@ -19,3 +19,13 @@ TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.3/5
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.0/5
 
 Nhận xét: bài học là thùng đỏ (tip 'Red drums blast for free'); không tester nào nhận ra thùng đỏ ở chân giàn giáo trước khi thua. Thêm TNT 14 -> 16 giúp bot (5/10 -> 7/10) nhưng không giúp người (1/3 -> 1/3).
+
+## AI tester 10/12 — b+c (Lead): block E out from behind the tower, steel storeys concrete, 12 TNT (ws-level 8c94954)
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| a | thắng | 86 | 12/12,2w | 4 | saucer frisbee; side towers ignore 1 TNT; one slid |
+| b | thắng | 91 | 11/12,2w | 4 | easy; saucer ring whole like hat |
+| c | thua | 71 | 12/12,2w | 4 | 3rd side tower hidden behind main from start; won run2 stacking legs |
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 4.0/5
+Bot: spread 17 % (RC piers kept), casual 0/10 (19 %): bots spread, the lesson is stacking on the drum legs (Lead: human 2/3 accepted, as 37/47/53).
