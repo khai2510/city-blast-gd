@@ -36,7 +36,10 @@ if (src.split(AU_OLD).length !== 2) { console.error('MISSING / DUPLICATE the las
 // 2.0 s; ?uichome=<ms> still wins, ?fx1255=0 = 2.0 s as before.
 const WH_OLD = 'var UIC_HOME_MS = Math.max(800, +(QS.get("uichome") || 2000));', WH_NEW = 'var UIC_HOME_MS = Math.max(800, +(QS.get("uichome") || (QS.get("fx1255") === "0" ? 2000 : 3000)));';
 if (src.split(WH_OLD).length !== 2) { console.error('MISSING / DUPLICATE the win-moment hold (FIX-1255)'); process.exit(1); }
-let out = src.split(FF_OLD).join(FF_NEW).replace(TF_OLD, TF_NEW).replace(AU_OLD, AU_NEW).replace(WH_OLD, WH_NEW).replace(FIT_OLD, FIT_NEW).replace(A, '\n' + fs.readFileSync(path.join(__dirname, 'fx1216.js'), 'utf8').replace(/\s+$/, '') + A);
+// FIX-1275: expose the Feel Q4 scorch decal adder (render-only) to fx1216.js
+const SC_OLD = 'function scAdd(o, R){', SC_NEW = 'window.__scAdd = function(o, R){ try{ scAdd(o, R); }catch(e){} }; function scAdd(o, R){';
+if (src.split(SC_OLD).length !== 2) { console.error('MISSING / DUPLICATE scAdd (FIX-1275)'); process.exit(1); }
+let out = src.split(FF_OLD).join(FF_NEW).replace(TF_OLD, TF_NEW).replace(AU_OLD, AU_NEW).replace(WH_OLD, WH_NEW).replace(SC_OLD, SC_NEW).replace(FIT_OLD, FIT_NEW).replace(A, '\n' + fs.readFileSync(path.join(__dirname, 'fx1216.js'), 'utf8').replace(/\s+$/, '') + A);
 out = out.slice(0, t) + MARK + out.slice(t);
 fs.writeFileSync(OUT, out);
 console.log('ok   camera: the post-blast reframe is one glide (rest pose solved in frame 1, eased once)  -> ' + path.basename(OUT));
