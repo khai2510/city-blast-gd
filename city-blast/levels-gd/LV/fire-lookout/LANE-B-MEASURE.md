@@ -97,3 +97,26 @@ Readout: the drop is mostly the impatient style (0/2 first try today, and they n
 
 **First try 1/3 · phê 4.0.** Bots: spread 99, casual 10/10, gate 7 71 % ✓, gate 4 80 % ✓ (r2 87 ✗), gate 3 80 % ✗.
 Readout: one more TNT fixes phê (3.5 → 4.0) but not first try (still 1/3; losses 62/64 are clear misses). Both losses and o's note point at G (21, 6): the tall green stilt building at the far right is off the tower's fall line and soaks up bombs. Step 2 moves G into the fall line.
+
+## r3 step 2 (code b18cd51, reverted): TNT 12 + tall bin G (21,6) → (17,−9) into the tower's fall line
+Probe: 3 TNT on the tower's x+ legs now also drop G (60 % vs 49 %). Bots: spread 100, casual 10/10, gate 7 74 % ✓, but gate 4 **100 %** ✗ (half the bombs win in one blast) and gate 3 87 % ✗.
+
+| Player | Style | L9 | L10 run 1 | L10 run 2 | Phê | Note |
+|---|---|---|---|---|---|---|
+| p | spreads evenly | lose 84, win 100 | lose 54 % (12/12, 1w; walls and upper floors) | win 98 % (6 + 6) | 4 | tower legs hidden behind the front-left house; a tap meant for the legs landed on the house |
+| q | aims at supports | win 89 | **win 98 %** (12/12, 2w) | — | 4 | wave 1 three stilt houses, wave 2 the tower |
+| r | impatient, tallest | lose 53, 55, win 99 | lose 55 % (12/12, 1w) | win 98 % (2 on one side's legs → tower toppled, then 10) | 4 | the tower tipped toward the camera, not onto the houses |
+
+**First try 1/3 · phê 4.0**, the same as step 1, with worse bot gates.
+
+### §9 summary, L10 (fresh L9 → L10 testers)
+| | Live r2 (TNT 11) | r3 step 1 (TNT 12) | r3 step 2 (TNT 12 + G moved) |
+|---|---|---|---|
+| First try | 1/3 (check) · 2/3 (r2 measure) · 1/3 (full run) | 1/3 | 1/3 |
+| Phê | 3.5 (check) · 3.67 (r2 measure) | **4.0** | 4.0 |
+| Gate 7 TNT used 70–80 % | 76 ✓ | 71 ✓ | 74 ✓ |
+| Gate 4 half bombs < 85 % | 87 ✗ | **80 ✓** | 100 ✗ |
+| Gate 3 best-3 < 50 % | 80 ✗ | 80 ✗ | 87 ✗ |
+| Spread / casual | 99 / 10/10 | 99 / 10/10 | 100 / 10/10 |
+
+Verdict (both rounds used): first try does not move with TNT or surroundings. Every first-try loss across both steps (6 players, 4 losses at 54–64 %) is a one-wave, bombs-on-the-bodies try, and every loser won the retry after reading the lose card ("Blow one side's legs to tip the tower."). That is a teaching problem (the rule only appears after losing), not a layout one, so it's outside surroundings/TNT. Recommendation: **step 1 (TNT 12)** is the better build: phê 3.5 → 4.0, gate 4 back in band, gate 7 in band, nothing else moved. Step 2 is reverted; step 1 stays behind ?wip=1, parked for the Lead's call.
