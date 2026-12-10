@@ -219,3 +219,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - L9 r1 live (next 202a867 + 55c02a7): tank body 1.0→4.8 m, so knocking the tank off scores ~16 % (was 4–9 %). Across 9 testers: ~6/9 first try (was 7/8, within noise). Level D bot check, 20 runs per cell: tank-first is not a trap. Good leg pairs win 20/20 either way; sloppy play wins 14/20 tank-first vs 12/20 legs-first. Card c134.
 - FIX-1289 (L9 crosshair on the tank, ?fx1289=1) is merged OFF. It lifts first-swing tank hits 0/3→3/3, but first-try clears went 2/3→1/3 at n=3, so it stays OFF until real testers have played.
 - No Khai inputs or reviews. The other lanes are idle and waiting on Khai rows (34, 36, 45–57) or TestFlight.
+
+## 10/12 21:00 Lead hourly
+- Merged ws-lvart cb4de47, the L9 r1 look pass. The tank reads the same, slightly darker wood, and needs no fix. Docs only.
+- No Khai inputs or reviews. FIX-1289 stays OFF until real-tester numbers. All lanes are idle on Khai rows (34, 36, 45–57) or TestFlight.
