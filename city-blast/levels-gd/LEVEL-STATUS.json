@@ -40,7 +40,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 100,
-   "half": 100
+   "half": 100,
+   "spread": "99 % WIN · 4/4 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 2,
@@ -62,7 +63,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 45,
-   "half": 47
+   "half": 47,
+   "spread": "99 % WIN · 13/13 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 3,
@@ -85,7 +87,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 52,
-   "half": 58
+   "half": 58,
+   "spread": "99 % WIN · 13/14 TNT one blast (2 waves: a tap failed) · EASY (next f852714, 10/12)"
   },
   {
    "n": 4,
@@ -108,7 +111,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 48,
-   "half": 62
+   "half": 62,
+   "spread": "98 % WIN · 13/13 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 5,
@@ -131,7 +135,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 47,
-   "half": 51
+   "half": 51,
+   "spread": "66 % LOSE pct · 15/15 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 6,
@@ -155,7 +160,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 54,
-   "half": 55
+   "half": 55,
+   "spread": "99 % WIN · 16/16 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 7,
@@ -177,7 +183,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 44,
-   "half": 50
+   "half": 50,
+   "spread": "92 % WIN · 19/19 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 8,
@@ -200,7 +207,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 46,
-   "half": 82
+   "half": 82,
+   "spread": "95 % WIN · 11/11 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 9,
@@ -224,7 +232,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 41,
-   "half": 43
+   "half": 43,
+   "spread": "91 % WIN · 10/10 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 10,
@@ -247,7 +256,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 43,
-   "half": 44
+   "half": 44,
+   "spread": "98 % WIN · 11/11 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 11,
@@ -267,7 +277,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 31,
-   "half": 35
+   "half": 35,
+   "spread": "97 % WIN · 15/15 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 12,
@@ -293,7 +304,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 63,
-   "half": 73
+   "half": 73,
+   "spread": "98 % WIN · 22/22 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 13,
@@ -316,7 +328,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 32,
-   "half": 36
+   "half": 36,
+   "spread": "75 % LOSE pct · 22/22 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 14,
@@ -342,7 +355,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 76,
-   "half": 99
+   "half": 99,
+   "spread": "96 % WIN · 22/22 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 15,
@@ -368,7 +382,8 @@
    "updated": "2026-12-09",
    "source": "Lead 09/12 (lane B numbers, next f20e96e)",
    "best3": 55,
-   "half": 100
+   "half": 100,
+   "spread": "70 % LOSE collateral · 22/22 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 16,
@@ -394,7 +409,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 71,
-   "half": 98
+   "half": 98,
+   "spread": "67 % LOSE pct · 22/22 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 17,
@@ -418,7 +434,8 @@
    "updated": "2026-12-10",
    "source": "lane B ws-lv-b LV/guild-square/1-GD-SPEC.md + tester.md",
    "best3": 68,
-   "half": 73
+   "half": 73,
+   "spread": "89 % WIN · 11/11 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 18,
@@ -440,7 +457,8 @@
    "updated": "2026-12-09",
    "source": "Lead 09/12 (lane B)",
    "best3": 3,
-   "half": 28
+   "half": 28,
+   "spread": "43 % LOSE pct · 30/30 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 19,
@@ -464,7 +482,8 @@
    "updated": "2026-12-10",
    "source": "lane A ws-lv-a LV/college-towers/0-CARD-LVPROC3.md",
    "best3": 67,
-   "half": 89
+   "half": 89,
+   "spread": "100 % WIN · 10/10 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 20,
@@ -490,7 +509,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 98,
-   "half": 100
+   "half": 100,
+   "spread": "75 % LOSE pct · 12/12 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 21,
@@ -514,7 +534,8 @@
    "updated": "2026-12-10",
    "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
    "best3": 11,
-   "half": 97
+   "half": 97,
+   "spread": "77 % LOSE pct · 10/10 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 22,
@@ -540,7 +561,8 @@
    "updated": "2026-12-10",
    "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
    "best3": 17,
-   "half": 98
+   "half": 98,
+   "spread": "100 % WIN · 10/10 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 23,
@@ -566,7 +588,8 @@
    "updated": "2026-12-10",
    "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
    "best3": 14,
-   "half": 97
+   "half": 97,
+   "spread": "92 % WIN · 12/12 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 24,
@@ -591,7 +614,8 @@
    "updated": "2026-12-10",
    "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
    "best3": 10,
-   "half": 97
+   "half": 97,
+   "spread": "68 % LOSE pct · 15/15 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 25,
@@ -616,7 +640,8 @@
    "updated": "2026-12-10",
    "source": "lane C via Lead 10/12 + LV/tram-depot/1-GD-SPEC.md",
    "best3": 100,
-   "half": 100
+   "half": 100,
+   "spread": "98 % WIN · 21/21 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 26,
@@ -642,7 +667,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 87,
-   "half": 88
+   "half": 88,
+   "spread": "92 % WIN · 8/8 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 27,
@@ -668,7 +694,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 70,
-   "half": 100
+   "half": 100,
+   "spread": "99 % WIN · 11/11 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 28,
@@ -691,7 +718,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 45,
-   "half": 48
+   "half": 48,
+   "spread": "96 % WIN · 21/21 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 29,
@@ -716,7 +744,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 49,
-   "half": 96
+   "half": 96,
+   "spread": "97 % WIN · 21/21 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 30,
@@ -741,7 +770,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 82,
-   "half": 38
+   "half": 38,
+   "spread": "39 % LOSE collateral · 6/6 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 31,
@@ -766,7 +796,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 76,
-   "half": 74
+   "half": 74,
+   "spread": "81 % LOSE pct · 19/19 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 32,
@@ -792,7 +823,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 66,
-   "half": 99
+   "half": 99,
+   "spread": "80 % LOSE pct · 13/13 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 33,
@@ -816,7 +848,8 @@
    "updated": "2026-12-10",
    "source": "lane C via Lead 10/12, ws-lv-c 4a060db",
    "best3": 92,
-   "half": 82
+   "half": 82,
+   "spread": "8 % LOSE pct · 6/6 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 34,
@@ -842,7 +875,8 @@
    "updated": "2026-12-09",
    "source": "Lead 09/12 (lane C)",
    "best3": 53,
-   "half": 98
+   "half": 98,
+   "spread": "75 % LOSE pct · 13/13 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 35,
@@ -865,7 +899,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 7,
-   "half": 54
+   "half": 54,
+   "spread": "31 % LOSE pct · 24/24 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 36,
@@ -891,7 +926,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 50,
-   "half": 98
+   "half": 98,
+   "spread": "99 % WIN · 21/21 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 37,
@@ -915,7 +951,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 85,
-   "half": 88
+   "half": 88,
+   "spread": "46 % LOSE pct · 11/11 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 38,
@@ -940,7 +977,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 95,
-   "half": 83
+   "half": 83,
+   "spread": "72 % LOSE pct · 11/11 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 39,
@@ -965,7 +1003,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 75,
-   "half": 46
+   "half": 46,
+   "spread": "46 % LOSE pct · 8/8 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 40,
@@ -988,7 +1027,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 95,
-   "half": 72
+   "half": 72,
+   "spread": "97 % WIN · 9/9 TNT one blast (2 waves: a tap failed) · EASY (next f852714, 10/12)"
   },
   {
    "n": 41,
@@ -1014,7 +1054,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 77,
-   "half": 98
+   "half": 98,
+   "spread": "88 % WIN · 11/11 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 42,
@@ -1040,7 +1081,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 71,
-   "half": 97
+   "half": 97,
+   "spread": "87 % WIN · 11/11 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 43,
@@ -1066,7 +1108,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 64,
-   "half": 98
+   "half": 98,
+   "spread": "96 % WIN · 11/11 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 44,
@@ -1088,7 +1131,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 3,
-   "half": 28
+   "half": 28,
+   "spread": "25 % LOSE pct · 26/26 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 45,
@@ -1114,7 +1158,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 67,
-   "half": 99
+   "half": 99,
+   "spread": "96 % WIN · 12/12 TNT one blast · EASY (next f852714, 10/12)"
   },
   {
    "n": 46,
@@ -1140,7 +1185,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 92,
-   "half": 96
+   "half": 96,
+   "spread": "88 % WIN · 12/12 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 47,
@@ -1165,7 +1211,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 88,
-   "half": 91
+   "half": 91,
+   "spread": "38 % LOSE pct · 10/10 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 48,
@@ -1187,7 +1234,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 8,
-   "half": 25
+   "half": 25,
+   "spread": "54 % LOSE pct · 35/35 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 49,
@@ -1212,7 +1260,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 66,
-   "half": 67
+   "half": 67,
+   "spread": "96 % WIN · 18/18 TNT one blast (2 waves: a tap failed) · EASY (next f852714, 10/12)"
   },
   {
    "n": 50,
@@ -1237,7 +1286,8 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 89,
-   "half": 90
+   "half": 90,
+   "spread": "88 % LOSE collateral · 6/6 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 51,
@@ -1259,7 +1309,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 17,
-   "half": 41
+   "half": 41,
+   "spread": "85 % WIN · 12/12 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 52,
@@ -1284,7 +1335,8 @@
    "updated": "2026-12-10",
    "source": "lane D fix b7bbd20 on ws-level, casual 10 runs in build + TUNE test",
    "best3": 55,
-   "half": 29
+   "half": 29,
+   "spread": "75 % LOSE pct · 13/13 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 53,
@@ -1309,7 +1361,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 65,
-   "half": 70
+   "half": 70,
+   "spread": "69 % LOSE pct · 20/20 TNT one blast (2 waves: a tap failed) · WALL (next f852714, 10/12)"
   },
   {
    "n": 54,
@@ -1331,7 +1384,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 2,
-   "half": 5
+   "half": 5,
+   "spread": "21 % LOSE pct · 24/24 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 55,
@@ -1354,7 +1408,8 @@
    "updated": "2026-12-10",
    "source": "lane D fix on ws-level, casual 10 runs in build",
    "best3": 7,
-   "half": 11
+   "half": 11,
+   "spread": "14 % LOSE pct · 14/14 TNT one blast · WALL (next f852714, 10/12)"
   },
   {
    "n": 56,
@@ -1379,7 +1434,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 82,
-   "half": 72
+   "half": 72,
+   "spread": "78 % LOSE pct · 7/7 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 57,
@@ -1402,7 +1458,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 22,
-   "half": 30
+   "half": 30,
+   "spread": "85 % WIN · 26/26 TNT one blast · OK (next f852714, 10/12)"
   },
   {
    "n": 58,
@@ -1426,7 +1483,8 @@
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 90,
-   "half": 47
+   "half": 47,
+   "spread": "85 % LOSE collateral · 8/8 TNT one blast · OK (next f852714, 10/12)"
   }
  ]
 }
