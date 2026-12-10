@@ -577,12 +577,12 @@
    "name": "Library",
    "tier": "N",
    "lesson": "Aim it at the hall. Turn the view",
-   "tnt": 15,
-   "firstTryWin": "9/10 casual · 10/10 expert",
+   "tnt": 21,
+   "firstTryWin": "3/3 AI testers (WIP r2) · casual 10/10 · expert 10/10",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 64,
+   "tntUsedOnWin": 52,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.8,
    "gatesFailed": [
     "3",
     "4",
@@ -590,12 +590,12 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, TNT to spare, best-3 98 %, TNT 15 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 98,
-   "half": 99
+   "issue": "rebuilt WIP by Level (moved from lane B 10/12): stack tower ~62 m at the head of the old small reading hall + 2 blocks; gate 3 PASS, gate 4 FAIL (lever); reading hall 7 m reads as a house",
+   "next": "WIP hidden, 2 rounds spent; needs a PICK-24 reading hall builder (Lead); gate 4 with Khai",
+   "updated": "2026-12-10",
+   "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
+   "best3": 10,
+   "half": 97
   },
   {
    "n": 25,
