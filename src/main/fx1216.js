@@ -672,6 +672,31 @@
           var h = null; try{ h = window.__blast.tap2.pickExact(e.clientX, e.clientY); }catch(x){} if(!h || h.keep || h.i < 0) return;
           if(keep82.some(function(k){ return k.i === h.i; }) || keep82.length >= 3) return;
           keep82.push({ i:h.i, t:performance.now() }); FX.b82.kept++; if(!run82){ run82 = true; setTimeout(play82, 200); } }, { capture:true, passive:true }); }catch(e){} }
+    // FIX-1283 (Lead 10/12, L9 A/B: 4/6 runs lost their first 1-2 taps BEFORE the forced ball step's dim was up), OFF by default:
+    //   ?fx1283=1. Measured (fresh L9): the tap lands in "build" (the level drop-in, first play: FIX-1225 only keeps retries), tap2
+    //   answers with its grey ring only; the forced step opens ~1 s later. Now on a level whose intro still has a forced step to show
+    //   (intro.busy()), a short tap on a member during "build" is held, and once the forced step's dim is up it is played on the dim as
+    //   a click at the same point: the dim's own blocked-tap path (chip nudge; + "Try the Wrecking Ball first" with ?fx1282a=1). Up to 2.
+    //   No TNT is ever placed from a held tap; if no forced step opens within 2 s of planning, they are dropped.
+    FX.pd83 = { held:0, played:0, dropped:0 };
+    if(Q16.get("fx1283") === "1"){ var held83 = [], down83 = null;
+      var sl83 = startLevel; startLevel = function(){ held83 = []; return sl83.apply(this, arguments); };
+      var busy83 = function(){ try{ return window.__blast.intro.busy(); }catch(e){ return false; } };
+      try{ var cv83 = renderer.domElement;
+        cv83.addEventListener("pointerdown", function(e){ down83 = (!manual && screen === "game" && phase === "build" && busy83()) ? { x:e.clientX, y:e.clientY, t:performance.now() } : null; }, { capture:true, passive:true });
+        cv83.addEventListener("pointerup", function(e){ var d = down83; down83 = null; if(!d || phase !== "build" || held83.length >= 2) return;
+          if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
+          var h = null; try{ h = window.__blast.tap2.pickExact(e.clientX, e.clientY); }catch(x){} if(!h || h.keep) return;
+          held83.push({ x:e.clientX, y:e.clientY, t:performance.now() }); FX.pd83.held++; }, { capture:true, passive:true }); }catch(e){}
+      var plan83 = 0;
+      (function tk83(){ try{ if(held83.length){
+            if(screen !== "game"){ FX.pd83.dropped += held83.length; held83 = []; }
+            else if(phase === "plan"){ if(!plan83) plan83 = performance.now();
+              var st = window.__blast.intro.state(), dim = document.getElementById("inDim");
+              if(st && st.forced && dim && !dim.classList.contains("hidden")){ var k = held83.shift(); FX.pd83.played++;
+                try{ dim.dispatchEvent(new MouseEvent("click", { clientX:k.x, clientY:k.y, bubbles:true, cancelable:true })); }catch(x){} }
+              else if(performance.now() - plan83 > 2000){ FX.pd83.dropped += held83.length; held83 = []; } } }
+          if(phase !== "plan") plan83 = 0; }catch(e){} setTimeout(tk83, held83.length ? 300 : 250); })(); }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
