@@ -373,6 +373,12 @@
     RECIPES["Hop Kiln"] = function(by){ ["E", "F"].forEach(function(id){ var L = by[id]; if(!L) return; var top = H.top(L);
       L.forEach(function(m){ if(m.key === "g7roofL" && m.tint === 0xc9714e) m.tint = 0x4F5A68;
         (m.kd || []).forEach(function(q){ if(q.c === 0x3f6f55) q.c = 0x2B2F36; else if(m.spawn.y + q.o.y > top - 3 && (q.c === 0xb0503a || q.c === 0xc9714e)) q.c = 0x4F5A68; else if(m.spawn.y + q.o.y > top - 3 && q.c === 0x8e3e2d && q.g !== "box") q.c = 0x3B4450; }); }); }); };
+    // L23 / L24 round 1 (Level WIP, ws-level): the ~62 m heroes reuse the floodlight-tower builder (wsdFlood), so they still carry its
+    // lamp bank on the crown (a dark frame + lit lamp panels): a stadium floodlight on a glass office / a library stack tower. The lamp
+    // bank (frame + lamps) goes; the stepped crown stays. Nothing below the crown is touched.
+    var dropFloodLamps = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return; var top = H.top(L);
+      H.drop(L, function(q, m){ var y = m.spawn.y + q.o.y; return y > top - 4 && q.g === "box" && ((q.c === 0x2b2f36 && q.s.x > 4 && q.s.y > 1.5) || (q.c === 0xffd27a && q.s.y < 1.0 && q.s.x > 1.0)); }); }); };
+    RECIPES["Library"] = function(by){ dropFloodLamps(by); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
@@ -395,7 +401,7 @@
       var piers = L.filter(function(m){ return m.key === "concrete" && Math.abs((m.spawn.x + t[1]*m.half[0]) - edge) < 0.6; }), y0 = Math.min.apply(null, piers.map(function(m){ return m.spawn.y - m.half[1]; }));
       piers.forEach(function(m){ if(m.spawn.y - m.half[1] > y0 + 0.2) return;
         for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + 0.35 + k*0.3, m.spawn.z, 2*m.half[0] + 0.1, 0.3, 2*m.half[2] + 0.1); }); }); };
-    RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
+    RECIPES["Glass Point"] = function(by){ dropFloodLamps(by); wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
       var W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
