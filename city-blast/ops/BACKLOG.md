@@ -214,3 +214,8 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - Merged ws-feel 83fc781 + 01649da → next 1875a81 (FIX-1287 rotate lesson on L6, FIX-1288 retry build taps; both OFF). L1/4/6/8/10 hashes are unchanged and check-fix is 46/46.
 - FIX-1287 waits for Khai on Cần Khai row 57 (rec a: pin rotate lesson to slot 6). The L6 hint "Drop the tall pavilion onto the row" can't be acted on (2/6) and has the same root as row 48 b. Fix the hint together with b.
 - No Khai inputs, no reviews. Lanes A/B/C, Level and Feel are idle. L1–10 work waits on Khai rows 34, 36, 45–57 or a phone/TestFlight check.
+
+## 10/12 20:00 Lead hourly
+- L9 r1 live (next 202a867 + 55c02a7): tank body 1.0→4.8 m, so knocking the tank off scores ~16 % (was 4–9 %). Across 9 testers: ~6/9 first try (was 7/8, within noise). Level D bot check, 20 runs per cell: tank-first is not a trap. Good leg pairs win 20/20 either way; sloppy play wins 14/20 tank-first vs 12/20 legs-first. Card c134.
+- FIX-1289 (L9 crosshair on the tank, ?fx1289=1) is merged OFF. It lifts first-swing tank hits 0/3→3/3, but first-try clears went 2/3→1/3 at n=3, so it stays OFF until real testers have played.
+- No Khai inputs or reviews. The other lanes are idle and waiting on Khai rows (34, 36, 45–57) or TestFlight.
