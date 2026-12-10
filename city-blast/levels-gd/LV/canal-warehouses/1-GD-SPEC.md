@@ -61,3 +61,11 @@ Chốt: **vòng 1** (tốt nhất). Thử thêm: máu chân tháp 70→180 và b
 | 9 | perf / physprof | màn khác không đổi | chỉ đổi dòng "Pier Pavilion" (lane B) | ĐẠT (Lead kiểm hash) |
 | 10 | điểm kiến trúc | người chấm độc lập | chưa chấm (cần Level Art) | CHỜ |
 | 11 | phê §8 | sập lớn ≥ 50 %, dây chuyền | sập lớn 56–74 % mọi lượt thắng; dây chuyền A → G 100 % | ĐẠT |
+
+## 6. Xem lại (Lead 10/12), chỉ với ?wip=1: thêm TNT cho lần thử đầu của người (tester 2/3)
+| Bản | TNT | Bot thường | TNT dùng | Cổng 3 | Cổng 4 |
+|---|---|---|---|---|---|
+| gộp (vòng 1) | 22 | 9/10 | 79 % | 51 / 48 | 71 / 57 |
+| R1 | 24 | 10/10 | 68 % ✗ | 51 / 48 | 65 / 55 |
+| R2 | 23 | 10/10 | 69 % (sát dải) | 51 / 48 | 71 / 57 |
+R2 đang thử với 3 tester AI (kiểu rải đều, kiểu "1 quả chân mọi toà", kiểu nóng vội).
