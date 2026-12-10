@@ -605,21 +605,22 @@
         return ot71.apply(this, arguments); }; }
     // FIX-1275 (Lead 10/12, lane A L7 3/3: "1 TNT on a leg, the tower stands, nothing seems to happen"), OFF by default: ?fx1275=1.
     //   Measured: the leg IS destroyed, but on the 45-degree view it is a 4-8 px strip; one small scorch, no dust / wobble on the tower.
-    //   When a charge kills its host and the members it carried (its bonded partners above) are still in place 0.9 game-s later: a dust
+    //   When a charge kills its host and the top of the structure above it (same part, within 8 m) is still up (dropped < 1.5 m) 0.9-3 game-s later: a dust
     //   puff at the leg's foot (the PX "smoke" particles dust() uses, but Math.random: the seeded rnd() stays untouched), the Feel Q4
     //   scorch decal at x1.8 there, and once per blast a small camera kick. Render-only: no body, bond, step or seeded random is touched.
-    FX.leg75 = { puffs:0, kicks:0 };
+    FX.leg75 = { puffs:0, kicks:0, fired:0 };
     if(Q16.get("fx1275") === "1" && typeof fireCharge === "function"){ var pend75 = [], kick75 = -1;
       var fc75 = fireCharge; fireCharge = function(c){ try{ if(c && c.host && !c.fired && c.def && c.def.kind !== "wreck" && !manual){ var h = c.host, up = [];
-            (h.links || []).forEach(function(l){ if(!l.alive) return; var o = l.a === h ? l.b : l.a; if(o && !o.anchor && o.P.y > h.P.y + 0.2) up.push({ b:o, y:o.P.y, x:o.P.x, z:o.P.z }); });
-            if(up.length) pend75.push({ h:h, up:up, t:gameT, x:h.P.x, y:Math.max(0.3, h.P.y - h.half[1]), z:h.P.z, w:wave }); } }catch(e){}
+            var top = null; blocks.forEach(function(o){ if(o === h || o.dead || o.anchor || o.keep || o.prop || o.bid == null || o.bid !== h.bid) return; if(Math.hypot(o.P.x - h.P.x, o.P.z - h.P.z) > 8) return; if(!top || o.P.y > top.P.y) top = o; });   // the top of the structure the leg carries (same part, within 8 m)
+            if(top && top.P.y > h.P.y + 1) up.push({ b:top, y:top.P.y, x:top.P.x, z:top.P.z });
+            FX.leg75.fired++; if(up.length) pend75.push({ h:h, up:up, t:gameT, x:h.P.x, y:Math.max(0.3, h.P.y - h.half[1]), z:h.P.z, w:wave }); } }catch(e){}
         return fc75.apply(this, arguments); };
       var puff75 = function(x, y, z, size){ for(var i=0;i<10;i++){ var q = PX.add(); if(!q) break; q.x = x + (Math.random() - 0.5)*size*0.6; q.y = Math.max(0.3, y + Math.random()*size*0.3); q.z = z + (Math.random() - 0.5)*size*0.6;
           q.vy = (0.4 + Math.random()*0.8)*0.6; q.drag = 1.2; q.life = 0.6 + Math.random()*0.25; q.s0 = size*0.3; q.s1 = size*(0.45 + 0.3*Math.random()); q.ease = 1; q.a0 = 0.8; q.fout = 0.4; q.rot = Math.random()*6.28; q.spin = (Math.random() - 0.5)*1.2;
           PX.frame(q, "smoke"); PX.tint(q, 0xFFF4DC, typeof dustTint !== "undefined" ? dustTint : 0xD8C8A8); } };
-      (function tk75(){ try{ if(screen !== "game"){ pend75.length = 0; } else for(var i = pend75.length - 1; i >= 0; i--){ var e = pend75[i]; if(gameT - e.t < 0.9) continue; pend75.splice(i, 1);
-            if(!e.h.dead) continue; var still = e.up.filter(function(u){ return !u.b.dead && Math.hypot(u.b.P.x - u.x, u.b.P.y - u.y, u.b.P.z - u.z) < 0.4; }).length;
-            if(still < Math.ceil(e.up.length/2)) continue;   // the structure came down: the collapse already shows it
+      (function tk75(){ try{ if(screen !== "game"){ pend75.length = 0; } else for(var i = pend75.length - 1; i >= 0; i--){ var e = pend75[i]; if(gameT - e.t < 0.9) continue; if(!e.h.dead && gameT - e.t < 3) continue; pend75.splice(i, 1); FX.leg75.seen = (FX.leg75.seen || 0) + 1;
+            if(!e.h.dead){ FX.leg75.alive = (FX.leg75.alive || 0) + 1; continue; } var still = e.up.filter(function(u){ return !u.b.dead && u.y - u.b.P.y < 1.5 && Math.hypot(u.b.P.x - u.x, u.b.P.z - u.z) < 1.5; }).length;   // still up: dropped < 1.5 m (a leg loss lets it sag a little)
+            if(still < Math.ceil(e.up.length/2)){ FX.leg75.fell = (FX.leg75.fell || 0) + 1; continue; }   // the structure came down: the collapse already shows it
             FX.leg75.puffs++; puff75(e.x, e.y, e.z, 2.2); if(window.__scAdd) window.__scAdd({ x:e.x, y:0, z:e.z }, 1.8*Math.max(1.2, 2*Math.max(e.h.half[0], e.h.half[2])));
             if(kick75 !== e.w){ kick75 = e.w; FX.leg75.kicks++; try{ feel.kick(5); }catch(x){} } } }catch(err){} requestAnimationFrame(tk75); })(); }
     // FIX-1276 (Lead 10/12, lane B L9/L10 P1: "after a ball swing the first BLAST did not fire the placed TNT"): BLAST is disabled while
