@@ -731,6 +731,17 @@
           var h = null; try{ h = window.__blast.tap2.pickExact(e.clientX, e.clientY); }catch(x){} if(!h || h.keep || h.i < 0) return;
           if(keep84.some(function(k){ return k.i === h.i; }) || keep84.length >= 3) return;
           keep84.push({ i:h.i, t:performance.now() }); FX.bt84.kept++; if(!run84){ run84 = true; setTimeout(play84, 200); } }, { capture:true, passive:true }); }catch(e){} }
+    // FIX-1285 (Lead 10/12, lane C full run ff2e47b: "tapping the ball chip again re-arms instead of cancelling"), OFF by default:
+    //   ?fx1285=1. Measured (L9, t107s): the cancel works (chip tap while aimed -> crosshair and tip gone, the swing given back; 2/2),
+    //   a 3rd tap arms again (the chip is a toggle). What is missing is the answer: the game's own "Ball put away · N left this level"
+    //   toast is muted in a level (uiclean lets only the 3 tap nudges through), so on a slow frame the player sees no change and taps
+    //   again = re-arm. Now that existing line is drawn on #toast when the ball goes from aimed to put away. Existing text, no new UI.
+    FX.pa85 = 0;
+    if(Q16.get("fx1285") === "1"){ var aim85 = false, t85 = 0;
+      (function tk85(){ try{ var a = !!(typeof ballAim !== "undefined" && ballAim); if(aim85 && !a && screen === "game" && phase === "plan" && !ballLive){
+            var t = document.getElementById("toast"); if(t){ t.textContent = ballLeft ? "Ball put away \u00b7 " + ballLeft + " left this level" : "Ball put away"; t.classList.add("on"); FX.pa85++;
+              clearTimeout(t85); t85 = setTimeout(function(){ t.classList.remove("on"); }, 1700); } }
+          aim85 = a; }catch(e){} requestAnimationFrame(tk85); })(); }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
