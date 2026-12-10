@@ -29,10 +29,10 @@
       gs.L.keeps = [{"kind":"keep6","x":-GK.kx,"z":GK.kz,"floors":4,"cx":3,"cz":3,"name":"the hospital","role":"hospital","fixType":"hospital"},{"kind":"keep6","x":GK.kx,"z":GK.kz,"floors":4,"cx":3,"cz":3,"name":"the school","role":"school","fixType":"school"}];
       gs.parts = {"R":{"z":GK.rz},"F":{"z":GK.fz}}; gs.L.base = {"F":GK.fb}; gs.tnt = 22;
       L["Grand Stage"] = gs; }
-    // 30 r1 (Lead 10/12, Boss, WIP only until it measures better): towers + bridge unchanged; the 2 front keeps out of the towers' forward-fall lanes to the front corners, brick block C out from behind tower A (x -24), TNT 6 -> 7 (bots: 6 -> 0/10, 7 -> 0/10 at ~70 %, 8 -> 10/10)
-    if(/[?&]wip=1/.test(location.search)){ var lb = JSON.parse(JSON.stringify(L["Lift Bridge"])), LB = window.__wsLB || {fx:24, fz:12, cx:-24, cz:-14, tnt:7};
+    // 30 r2 (testers r1 0/2: the camera-side taps tip the towers right onto the right side keep -> it goes back-right (22, -12)); r1 (Lead 10/12, Boss, WIP only until it measures better): towers + bridge unchanged; the 2 front keeps out of the towers' forward-fall lanes to the front corners, brick block C out from behind tower A (x -24), TNT 6 -> 7 (bots: 6 -> 0/10, 7 -> 0/10 at ~70 %, 8 -> 10/10)
+    if(/[?&]wip=1/.test(location.search)){ var lb = JSON.parse(JSON.stringify(L["Lift Bridge"])), LB = window.__wsLB || {fx:24, fz:12, cx:-24, cz:-14, rx:22, rz:-12, tnt:7};
       lb.L.keeps[0].x = -LB.fx; lb.L.keeps[0].z = LB.fz; lb.L.keeps[1].x = LB.fx; lb.L.keeps[1].z = LB.fz;
-      lb.parts.C.x = LB.cx; lb.parts.C.z = LB.cz; lb.tnt = LB.tnt;
+      lb.L.keeps[3].x = LB.rx; lb.L.keeps[3].z = LB.rz; lb.parts.C.x = LB.cx; lb.parts.C.z = LB.cz; lb.tnt = LB.tnt;
       L["Lift Bridge"] = lb; }
     // 25 r4 (Lead 10/12, WIP only until it measures better): 4 stiff 23 m sheds (pierTnt 2: 2 legs x 2 TNT) in two rows along the tram lane (x +-14, z -15 / +17), out of the tower's side-fall band; the lane ahead stays clear for the forward fall
     if(/[?&]wip=1/.test(location.search)){ var td = JSON.parse(JSON.stringify(L["Tram Depot"])), SH4 = [["W",-14,-15,2],["V",-14,17,4],["E",14,-15,6],["F",14,17,8]], NX = 3;

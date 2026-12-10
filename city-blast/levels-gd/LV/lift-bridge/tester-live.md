@@ -7,3 +7,6 @@
 | 3 | thrifty | lose | 84.4 | pct (−0.6) | 6/6 | 4 | 3 | a TNT aimed at the right tower stuck to the fallen bridge deck (dud); no slack at 6 TNT |
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
+
+## r1 (WIP): front keeps to the corners (±24, 12), brick C to (-24, -14), TNT 7 — 2 testers, both lost in wave 1 on the right side keep (16 %, 13 %), phê 2/2. The camera-side taps tip the towers right. Tester 3 skipped (same failure twice).
+Bots r1: TNT 6 → 0/10, 7 → 0/10 (~70 %), 8 → 10/10.
