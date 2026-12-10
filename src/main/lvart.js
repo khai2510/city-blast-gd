@@ -318,6 +318,13 @@
       [["B", 0x8C8478, 0x6F675E], ["C", 0xB8873A, 0x8E6A2E], ["E", 0x5E4330, 0x4A3526]].forEach(function(t){ var L = by[t[0]]; if(!L) return;
         L.forEach(function(m){ if(m.tint === 0xb8432f) m.tint = t[1];
           (m.kd || []).forEach(function(q){ if(q.c === 0xb8432f) q.c = t[1]; else if(q.c === 0x8e3324) q.c = t[2]; }); }); }); };
+    // L40 Ice Rink (Level WIP, agreed with Level 10/12): the brick cottages round the rink hall had bright red-orange roofs that pulled
+    // the eye off the hall (and read as candy). Tone only: their roofs go slate; the hall stays the brightest object.
+    RECIPES["Ice Rink"] = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return;
+      if(!L.some(function(m){ return m.key === "g7roofL" && m.tint === 0xc9714e; })) return;
+      var top = H.top(L);
+      L.forEach(function(m){ if(m.key === "g7roofL" && m.tint === 0xc9714e) m.tint = 0x4F5A68;
+        (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < top - 3) return; if(q.c === 0xc9714e) q.c = 0x4F5A68; else if(q.c === 0xb0503a) q.c = 0x4F5A68; else if(q.c === 0x8e3e2d && q.g !== "box") q.c = 0x3B4450; }); }); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
