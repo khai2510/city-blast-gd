@@ -36,3 +36,5 @@ Không chồng x giữa hàng trước/sau → chân lộ. Bãi r 28,5 (r 27 đ�
 | PAD | mọi toà trong bãi | | r 28,5 ok | đạt |
 | 8, 10 | tester AI · điểm kiến trúc | | chưa | — |
 Vòng: r1 bãi r 27 (F/G ra ngoài) → r2 bãi r 28,5.
+
+Lưu ý (Lead 10/12): play.js cũ coi mọi thẻ dạy là đã xem → tester AI ở trên KHÔNG thấy thẻ mở khoá và booster bị khoá. Số tester AI của màn này chưa tính thẻ dạy; đo lại khi màn tới lượt (play.js đã sửa trên next). (36 = thẻ thép: người thua ở cẩu thép có thể do thiếu thẻ.)
