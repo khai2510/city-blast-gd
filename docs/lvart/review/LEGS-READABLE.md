@@ -25,3 +25,8 @@ Quét L1–14 (decor của các khối nền, màu xanh dương):
 - Còn lại (1–3, 5, 7–12, 14): không có nền xanh.
 - Lưu ý L6: chính 3 toà cầu cảng sơn xanh dương; nếu tester vẫn né thì cân nhắc đổi màu thân toà.
 Vật lý: 58 màn 0 khác.
+
+## 3. Lead duyệt 10/12 (2c4fde5)
+- Chân dễ đọc **bật mặc định** cho L3, L5, L7, L8; `?lvlegs=0` để tắt. L44 vẫn chỉ với `?lvlegs=1` (Level chạy tester).
+- L6: tường / mái 3 toà cầu cảng `#3d8cb0` (xanh dương như ô bảo vệ) → xanh xô thơm `#6B8A5E`. `gd42-l6-houses-before-after.jpg` (trái: trước, giữa: sau, phải: L7 mặc định mới).
+- Vật lý: 58 màn 0 khác so với bản trước (spawn/rest).
