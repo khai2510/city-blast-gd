@@ -69,3 +69,9 @@ C was already at (−4,8) in live and r1 and hid the tower's right legs. Screens
 **Verdict (Lead's ship rule: first try ≈ 2/3, phê ≥ 3.7, gate 7 ≥ 70 %): first try ✓, gate 7 ✓, phê 3.67 misses by 0.03 → PARKED after 2 rounds, live (lane A) stays.** r2 stays in lane B behind ?wip=1.
 Readout: r2 is the best of the three (first try 1/3 → 2/3, phê 3.3 → 3.67, gate 7 back in band). Remaining fun loss: the impatient player's first run (bodies, not legs) still loses, and for the other two it reads easy.
 Not level (for Feel/Lead): on L9 the tutorial hand pushes the wrecking ball before any TNT, and one tester spent the swing on the tower (56 %, "a trap"); after a ball swing the first BLAST didn't fire the placed TNT (needed a second press); the ball chip on L10 shows "+" with no count; "HOLD TO SEE" on the result card; taps on hidden stilts give no feedback.
+
+## Lead 10/12 decision: r2 is the default for L10
+The Lead overrode the ship rule. r2 beats live on every player measure; its only regression is bot gate 4 (80 → 87). The `?wip=1` gate is gone; `?l10live=1` shows lane A's previous layout.
+physprof (scripted charges), previous live build vs new default:
+- L1–9, L12, L32 unchanged: 5449e90e · f3bce871 · 77a09a9e · 804a4809 · e0b18303 · 33054d51 · 5f70303a · 3f9736a2 · 8457597f · b27bdf33 · 0ad23797.
+- L10 changes: e5cc0ce0 763 96.7 → 31ee4e78 884 97.2. With `?l10live=1` it is back to e5cc0ce0 763 96.7.

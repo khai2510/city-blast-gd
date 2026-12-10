@@ -32,10 +32,10 @@
     var WIP = [];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
-    // L10 Fire Lookout r2 (Lead 10/12, last round, ?wip=1 only): lane A's live entry, TNT stays 11; bin D moved out from behind the
+    // L10 Fire Lookout r2 (Lead 10/12: default; ?l10live=1 shows lane A's previous layout): lane A's entry, TNT stays 11; bin D moved out from behind the
     // tower into its fall line (3,-7) (r1); front house C moved so the tower's legs show at the opening view (r2). Tower untouched,
     // yaw stays 0 (CAM-ONE). r1 (TNT 12) measured too easy: LV/fire-lookout/LANE-B-MEASURE.md.
-    if(/[?&]wip=1/.test(location.search) && W["Monorail Station"]){ var e10 = JSON.parse(JSON.stringify(W["Monorail Station"]));
+    if(!/[?&]l10live=1/.test(location.search) && W["Monorail Station"]){ var e10 = JSON.parse(JSON.stringify(W["Monorail Station"]));
       (e10.set||[]).forEach(function(p){ if(p.id === "D"){ p.x = 3; p.z = -7; } if(p.id === "C"){ p.x = -1; p.z = 16; } }); W["Monorail Station"] = e10; }
     // L10 Fire Lookout (Lead 10/12): loss line names only what the opening view shows; text only, lane A's layout untouched.
     if(W["Monorail Station"] && W["Monorail Station"].L) W["Monorail Station"].L.ftip = "Blow one side's legs to tip the tower.";
