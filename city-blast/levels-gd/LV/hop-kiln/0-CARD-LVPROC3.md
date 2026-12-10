@@ -17,3 +17,16 @@ Stage: brick (opens here). Tier: R. Lesson: "Two piers side by side bring it dow
 ## 3. Round 1
 - Round oast B moved beside the kiln (−12, −4) so a fall carries on; cottages out to the flanks (−21, 2), (21, −4) so no leg is hidden.
 - TNT 12 → 14. Kiln, oasts and cottages unchanged. Pad (0, −5) r 25.
+
+## 4. Gate table (round 2, ws-lv-a)
+| # | Gate | Result | |
+|---|---|---|---|
+| A | architecture | pad r 26.5 ok, yaw 0, layout differs from 10 and 12 (R: heights exempt) | ✓ |
+| 1 | rest | 0 % | ✓ |
+| 3 | best 3 | 42 % | ✓ |
+| 4 | half (7) | 46 % | ✓ |
+| 6 | first try | AI tester 5/5; bots 10/10 | ✓ (easy side) |
+| 7 | TNT used | 76 % (R0 93 %) | ✓ |
+| 8 | tester | 5, phê 3.6 | ✗ (phê) |
+| 11 | chain / collapse | A x− → B 100 % (R0: none) / 45–78 % | ✓ |
+Headline: TNT used 93 % → 76 %; chain none → kiln onto the oast. Image `docs/levels/11-hop-kiln-before-after.png`.
