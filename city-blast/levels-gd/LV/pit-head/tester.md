@@ -22,3 +22,12 @@ win 97 % 10/13 phê 4 · win 99 % 13/13 phê 4 → 2/2, phê 4.0 → **L2 done**
 | impatient | lose | 76 | 13/13 | 2 | hard | 2 | first taps after TRY AGAIN ignored (build phase) |
 Lose tip changed to words on screen: "Break two tower legs on the same side."
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.7/5
+
+# New-player run (lane A, 10/12: first-time-player session L1->L6 in order, next 1a07ea6, fixed play.js; 3 fresh players: casual / careful / impatient; seconds include the tester's thinking)
+| Player | First try | Tries | Blasts | TNT | Seconds | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes | 1 | 1 | 10/13 | 54 | 4 |
+| careful | yes | 1 | 2 | 13/13 | 114 | 4 |
+| impatient | yes | 1 | 3 | 13/13 | 124 | 4 |
+Confusing: the NEW: BLAST card comes one level late (after L1 had none); a 2nd wave is not explained and the % bar is hidden while planning; roof/strut taps place nothing.
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5

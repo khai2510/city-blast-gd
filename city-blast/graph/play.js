@@ -38,7 +38,7 @@ const state = () => p.evaluate(() => { const s = window.__blast.state ? window._
     tntLeft: tnt, wallet: s.screen === 'game' ? undefined : s.coins,   // Feel 10/12: the saved coin total, ONLY off the level (mid-level save.coins still holds the debris coins the T2 rule takes back at the result: testers read ~400 vs "+10"); judge coins by what is on screen
     pct: s.pct != null ? Math.floor((s.pct <= 1 ? s.pct * 100 : s.pct) + 1e-6) : null, pctExact: s.pct != null ? Math.floor((s.pct <= 1 ? s.pct * 1000 : s.pct * 10) + 1e-6) / 10 : null,   // Feel 10/12: floored like the game's own bar (v5Pct); was Math.round, so 84.7 read "85" and then lost need: s.target != null ? Math.round(s.target * 100) : 85, result: s.result || null,
     endWhy: (function(){ try { const f = window.__blast.fx1216; return f ? JSON.stringify({ ends: f.ends, lockVeto: f.lockVeto }).slice(0, 300) : undefined; } catch (e) { return undefined; } })(),   // Feel 08/12: why the level ended (soft-lock C1)
-    card: s.screen === 'result' ? ['rTitle', 'rPct', 'rWhy', 'rTip'].map(i => (document.getElementById(i) || {}).textContent || '').filter(Boolean).join(' · ') : undefined }; });
+    card: s.screen === 'result' ? ['rTitle', 'rPct', 'rWhy', 'rTip'].map(i => { const e = document.getElementById(i); return e && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.classList.contains('hidden') ? e.textContent : ''; }).filter(Boolean).join(' · ') : undefined   /* Feel 10/12: visible lines only (a win hides #rTip, which still held the last loss's tip) */ }; });
 async function start(slot) {
   if (ctx) { await ctx.close(); ctx = null; }
   const prof = '/tmp/claude-play-' + PORT; fs.rmSync(prof, { recursive: true, force: true });

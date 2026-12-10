@@ -44,3 +44,12 @@ AI spread testers on R1 (15 TNT):
 | 3 | lose | 64 | 15/15 | 1 | hard | 2 | far side: 4th silo hidden behind the barn; tip "Each silo needs two legs on one side." felt unclear |
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.3/5
+
+# New-player run (lane A, 10/12: first-time-player session L1->L6 in order, next 1a07ea6, fixed play.js; 3 fresh players: casual / careful / impatient; seconds include the tester's thinking)
+| Player | First try | Tries | Blasts | TNT | Seconds | Phê |
+|---|---|---|---|---|---|---|
+| casual | no (82 %) | 2 | 2 | 15/15 | 215 | 4 |
+| careful | yes | 1 | 1 | 11/15 | 91 | 3 |
+| impatient | yes | 1 | 2 | 11/15 | 67 | 4 |
+Confusing (3/3): the red barn the level is named after is hidden behind the silos; nothing says you can rotate. The lose tip 'Each silo needs two legs on one side' was the most useful line of the session, but only after a loss. Lose card '+1 TNT · 150 · NEED MORE' not understood.
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5

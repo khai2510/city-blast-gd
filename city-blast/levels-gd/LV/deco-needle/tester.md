@@ -82,3 +82,15 @@ Lane A before (13.5): 1/3, losses on blue 9 % and 44 %, phê 2.7. Now 2/3, no bl
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5
 
 Notes for Level Art / Feel (phê 3.3 < 3.7): the spreader said the needle "blows apart in place" and folds straight down instead of tipping; in one run its top broke off as a big comic burst floating in the sky; in another the upper spire lay on the rubble as one rigid stick (toy-like). The lose card's "Only one way down is open" doesn't say which way and nothing in the scene points to it.
+
+## AI tester 10/12 — r2 (WIPX: r1 + TNT 7 -> 6), next f3afbf3 (play.js ws-feel 4fdd4d4)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b (spreader) | thắng | 88.8 | 6/6,1w | 3 | even spread now wins; no blue |
+| a (careful) | thắng | 88.6 | 6/6,2w | 4 | 77.5 % after wave 1, the last TNT took it to 88.6 %; needle sank in place, spire stood upright |
+| c (impatient) | thua | 81.4 | 6/6,1w | 3 | needle sinks or stays; 78.4, 76.3 next; no blue |
+
+Bots at 6: casual 4/4 (uses 4), spread 4/4 at 91–92 %, blue 0. First try still 2/3 (testers), but the wins are now tight (88–89 %, all 6 TNT used; r1 wins 95–97 % with 2 spare) and the loss is a near-miss. Blue 0 in 5 runs.
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5
