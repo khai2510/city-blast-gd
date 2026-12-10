@@ -8,3 +8,8 @@
 | 3 | Cottage cao ngang sảnh + mái đỏ tươi → mắt nhìn cottage trước sảnh | cottage thấp hơn sảnh (nếu luật chiều cao cho phép) hoặc mái đá phiến / ván nâu (lvart làm được: chỉ tông) để sảnh gạch + mái trắng là vật nổi nhất |
 | 4 | Mái đỏ tươi `#E86A4A`-ish gần "màu kẹo" Khai chê | như 3 |
 Lvart: khi WIP chốt, mình đổi tông mái cottage (3/4) nếu Level đồng ý; 1 là bố cục (Level).
+
+## 00:45: mái cottage (Level đồng ý)
+- lvart "Ice Rink": cottage có mái `g7roofL` đỏ `#C9714E` → mái đá phiến `#4F5A68` (chỉ tông). Sảnh gạch + mái trắng thành vật nổi nhất. `lv40-wip-slate-roofs.png` (trên trước / dưới sau, bản WIP).
+- Chỉ áp cho toà có mái đỏ của bộ cottage → bản L40 hiện hành (chỉ sảnh) không đổi. 58/58 màn bật = tắt.
+- Loại nhà thấp có sẵn trong bộ dựng (trả lời Level): `g7oShed` (tham số h, vd h 2,4, nx) và `g7oCabin` (nb, side); dùng trong wslv.js. Không thấy loại **gạch** 1 tầng riêng; `g7oCott` cố định 2 tầng.
