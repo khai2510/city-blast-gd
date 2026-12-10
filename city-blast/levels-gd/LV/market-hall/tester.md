@@ -71,3 +71,17 @@ TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.7/5
 | impatient | yes | 1 | 2 | 11/14 | 77 | 5 |
 Confusing: after the 1st blast the screen sat at 75 % ~30 s, then back to planning with no 'wave 2' message; here the last TNT did NOT auto-fire (L1 did). No reward for unused TNT.
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5
+
+# Re-test 10/12: &lvl3=1 (Level Art f0b553f, no stalls) × FIX-1267 off/on (ws-feel c7b7f1f), local merge build, play.js ws-feel a0d5eff; players who cleared L1-2
+| Set | Player | First try | % per blast | TNT | Blast-1 s | Turn cue after wave 1 | Phê |
+|---|---|---|---|---|---|---|---|
+| fx off | casual | win | 96.7 | 9/14 | – | – | 4 |
+| fx off | careful | lose | 59.4 → 75.7 | 14/14 | – | TNT counter only; BLAST dim | 2 |
+| fx off | impatient | win | 69.3 → 98.8 | 14/14 | 42 | TNT counter only; BLAST dim | 4 |
+| fx on | casual | lose | 39 → 77 | 14/14 | 37.2 | TNT counter only; no pulse | 2 |
+| fx on | careful | win | 68 → 97 | 14/14 | 41.8 | TNT counter only; no pulse | 4 |
+| fx on | impatient | win | 43 → 95 | 14/14 | 46.7 | TNT counter only; no pulse | 3 |
+- The "silent 75 %" is the first blast itself: 37–47 s of settle before control returns; after it, nothing marks wave 2 (no bar, no 85 % target, BLAST dim, no message).
+- FIX-1267 never showed: it glows BLAST only when TNT is already placed in the new wave and no touch for 4 s; with 0 placed it relies on the idle "tap a building" hint, which none of the 6 testers saw.
+- lvl3: the tower's stilts read as legs (6/6), short and partly behind the houses. 9 TNT on legs wins in one blast (easy).
+TỔNG: người 6 · thắng lần đầu 4/6 · phê 3.2/5
