@@ -193,3 +193,10 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Level D: 3 người mới L7→L8 trên 7 TNT (gộp với 3 người lane B = 6).
 - [ ] Art/Khai: nhãn 'HARD' ở màn 8 bị tester thấy lạ; 'CLAIM ×2' đọc sai; chip quả cầu vs số trên tâm ngắm là 2 đơn vị khác nhau (by design, cần chữ/hình).
 - Lane A, B, C: rảnh, chưa giao việc L1–10.
+
+## 17:00 (Lead, 10/12) — focus L1–10
+- Lên next: FIX-1282b (giữ lần chạm lúc quả cầu vung) BẬT (ff2e47b); L8 chốt 7 TNT (6 người: 4/6, thắng sát vạch, phê 3,9); docs Level D + lane C.
+- Baseline chạy liền L1→10 (lane C, ff2e47b): 27/30 thắng lần đầu (quá dễ), phê 3,2, na ná 19,5/30. Sửa chạm không kéo phê lên → cần Khai (dòng 48–53).
+- [ ] Feel: FIX-1284 BẬT + 1282b quiet (ws-feel 290a641) chờ cổng kiểm; đo camera lùi sau cú vung; chip quả cầu bật lại thay vì huỷ; L9 dừng 83 % còn 2 TNT.
+- [ ] Khai: L8 toà chính nhìn như cái thùng ở 393 px (đổi dáng = đổi toà chính, sau số người thật) — Cần Khai dòng 54.
+- FIX-1283 GIỮ TẮT (chỉ có ích kèm câu chữ dòng 51). Ví 0 xu = lỗi công cụ test, không phải game.
