@@ -9,3 +9,10 @@
 ## L4 Lighthouse r1 (Level D ws-level 91086f5, ?wip=1)
 - Bố cục mới (E, F, B, C dời chỗ, id giữ nguyên): công thức lvart L4 vẫn bắt đúng: E xanh xám, F vàng đất, nền E/F lát trung tính (GD-42), thùng B/C gỗ tối. Cả 5 toà đọc được từ góc mở màn.
 - `l4-r1-lvart-off-on.jpg`: trái lvart tắt (E/F xanh dương / đỏ trên nền xanh = đọc như "toà xanh phải giữ"), phải lvart bật. Đã nhắc Level D chạy tester với lvart (mặc định bật trên next từ f3afbf3).
+
+## Ghi chú làn A L1–L6 (3def04b) → phần nhìn
+- L1, L6: chỉ có vấn đề UI (không nút BLAST / thẻ / xu): không phải Level Art.
+- L2: "thùng phía sau khó thấy": ở góc mở màn hiện tại cả 4 thùng một hàng, thấy rõ (ảnh trong ghi chú). Không đổi.
+- L3: "cột chống trông như trang trí". Cờ `?lvl3=1`: bỏ các sạp sọc đỏ trắng ở chân 6 nhà (chỉ bớt) → hàng cột tối đọc ra là chân. `l3-stalls-off-before-after.jpg` (trên: hiện tại, dưới: cờ bật).
+- L4: xem phần L4 r1.
+- L5: `?lvbarn=1` (trên).
