@@ -634,6 +634,42 @@
           var h = null; try{ h = window.__blast.tap2.pickExact(e.clientX, e.clientY); }catch(x){} if(!h || h.keep || h.i < 0) return;
           if(keep81.some(function(k){ return k.i === h.i; }) || keep81.length >= 3) return;
           keep81.push({ i:h.i, t:performance.now() }); FX.st81.kept++; if(!run81){ run81 = true; setTimeout(play81, 200); } }, { capture:true, passive:true }); }catch(e){} }
+    // FIX-1282 (Lead 10/12, lane B L1-10 run: "on L9 the ball tutorial / aim swallow the first 6-7 TNT taps"), OFF by default: ?fx1282=1.
+    //   Measured (next 0a3e471, fresh L9): (1) the forced chip step BLOCKS taps on the building (3/3), the only answer is the chip's nudge;
+    //   (2) in aim a building tap is the swing (intended, unchanged); (3) during the swing taps are swallowed ("Swinging..."). Now:
+    //   (a) a blocked tap ON A BUILDING during the Wrecking Ball's forced step also says "Try the Wrecking Ball first" (new copy: Khai
+    //   sees it before it goes default); (b) a tap on a member during a live swing is kept (by member, as FIX-1281) and placed as a TNT
+    //   once the ball has resolved and is put away (aim off, planning), only if that member still stands, has no TNT and its centre picks
+    //   it; else dropped. Up to 3, 0.8 s apart, through onTap. No physics change, no tutorial timing change (Khai row 47).
+    FX.b82 = { said:0, kept:0, placed:0, dropped:0 };
+    if(Q16.get("fx1282") === "1"){ var tm82 = 0;
+      var say82 = function(msg){ var t = document.getElementById("toast"); if(!t) return; t.textContent = msg; t.classList.add("on"); clearTimeout(tm82); tm82 = setTimeout(function(){ t.classList.remove("on"); }, 1700); };
+      try{ var dim82 = document.getElementById("inDim"), bl82 = 0;
+        if(dim82) dim82.addEventListener("click", function(e){ try{ var I = window.__blast.intro, st = I && I.state(); if(!st) return; var b = st.blocked || 0, nb = b > bl82; bl82 = b;
+            if(!nb || st.forced !== "wreck" || screen !== "game" || phase !== "plan") return;
+            var h = window.__blast.tap2.pickExact(e.clientX, e.clientY); if(!h || h.keep) return;
+            FX.b82.said++; say82("Try the Wrecking Ball first"); }catch(x){} }, true); }catch(e){}
+      var keep82 = [], down82 = null, run82 = false, free82 = 0;
+      var sl82 = startLevel; startLevel = function(){ keep82 = []; return sl82.apply(this, arguments); };
+      (function tk82(){ try{ if(typeof ballLive !== "undefined" && (ballLive || ballAim)) free82 = 0; else if(!free82) free82 = performance.now(); }catch(e){} requestAnimationFrame(tk82); })();
+      var play82 = function(){ if(!keep82.length){ run82 = false; return; } if(screen !== "game" || manual){ FX.b82.dropped += keep82.length; keep82 = []; run82 = false; return; }
+          var k = keep82[0]; if(!k.pt) k.pt = performance.now();
+          if(phase !== "plan"){ FX.b82.dropped += keep82.length; keep82 = []; run82 = false; return; }   // BLAST / level end first: the taps are stale
+          if(ballLive || ballAim || !free82 || performance.now() - free82 < 500){ setTimeout(play82, 200); return; }   // wait for the ball however long it takes
+          var b = blocks[k.i], ok = false, valid = false;
+          try{ if(b && !b.dead && !b.keep && !b.anchor && standing(b) && !charges.some(function(c){ return !c.fired && c.host === b; }) && stockLeft() > 0){
+              var sc = toScreen(b.P), h = sc && sc.on ? window.__blast.tap2.pickExact(sc.x, sc.y) : null;
+              if(h && h.i === k.i && !h.keep){ valid = true; var n0 = stockLeft(); onTap(sc.x, sc.y); ok = stockLeft() < n0; } } }catch(e){}
+          if(valid && !ok && performance.now() - k.pt < 3000){ setTimeout(play82, 250); return; }
+          keep82.shift(); if(ok) FX.b82.placed++; else FX.b82.dropped++;
+          if(keep82.length){ keep82[0].pt = 0; setTimeout(play82, ok ? 800 : 0); } else run82 = false; };
+      try{ var cv82 = renderer.domElement;
+        cv82.addEventListener("pointerdown", function(e){ down82 = (!manual && screen === "game" && phase === "plan" && typeof ballLive !== "undefined" && ballLive && e.isPrimary !== false) ? { x:e.clientX, y:e.clientY, t:performance.now() } : null; }, { capture:true, passive:true });
+        cv82.addEventListener("pointerup", function(e){ var d = down82; down82 = null; if(!d || screen !== "game") return;
+          if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
+          var h = null; try{ h = window.__blast.tap2.pickExact(e.clientX, e.clientY); }catch(x){} if(!h || h.keep || h.i < 0) return;
+          if(keep82.some(function(k){ return k.i === h.i; }) || keep82.length >= 3) return;
+          keep82.push({ i:h.i, t:performance.now() }); FX.b82.kept++; if(!run82){ run82 = true; setTimeout(play82, 200); } }, { capture:true, passive:true }); }catch(e){} }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
