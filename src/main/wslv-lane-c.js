@@ -19,9 +19,16 @@
     // work in progress (not gated yet): off unless ?wip=1, so a merge of this branch never ships them (Lead 09/12)
     var WIP = ["Rail Terminus","Tock Yard","Rivet Depot","The Bullet","Star Dome"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
-    // 36 r2 (Lead 10/12, WIP only until it measures better): D/E forward out of the crane's sight line, F/G a step forward
+    // 25 r4 (Lead 10/12, WIP only until it measures better): 4 stiff 23 m sheds (pierTnt 2: 2 legs x 2 TNT) in two rows along the tram lane (x +-14, z -15 / +17), out of the tower's side-fall band; the lane ahead stays clear for the forward fall
+    if(/[?&]wip=1/.test(location.search)){ var td = JSON.parse(JSON.stringify(L["Tram Depot"])), SH4 = [["W",-14,-15,2],["V",-14,17,4],["E",14,-15,6],["F",14,17,8]], NX = 3;
+      td.set = td.set.filter(function(b){ return b.id === "T"; }).concat(SH4.map(function(q){ return {"id":q[0],"kind":"wsSawShed","x":q[1],"z":q[2],"hx":7,"hz":8,"ns":5,"nx":NX,"sh":4.4,"seed":q[3]}; }));
+      SH4.forEach(function(q){ td.L.base[q[0]] = {"preset":"stiff","pierTnt":2}; });
+      td.L.sol = [["tnt","T:z+",0,0]]; td.L.bot.hints = [["A","T:z+",1]];
+      SH4.forEach(function(q){ [0,0,1,1].forEach(function(k){ td.L.sol.push(["tnt",q[0]+":z+",0,k]); td.L.bot.hints.push(["A",q[0]+":z+",1]); }); });
+      L["Tram Depot"] = td; }
+    // 36 r3 (Lead 10/12, WIP only until it measures better): D forward out of the crane's sight line, F/G a step forward and one-TNT, relief block H at the back (need stays 12)
     if(/[?&]wip=1/.test(location.search)){ var hc = JSON.parse(JSON.stringify(L["Harbour Crane"])), HCP = {"D":[-20,-3],"E":[17,-12],"F":[-23,5],"G":[23,5]};
-      hc.add.forEach(function(a){ var q = HCP[a.id]; if(q){ a.x = q[0]; a.z = q[1]; } }); ["F","G"].forEach(function(k){ delete hc.L.base[k]; }); hc.L.base.D = hc.L.base.E = {"preset":"stiff","pierTnt":3}; L["Harbour Crane"] = hc; }
+      hc.add.forEach(function(a){ var q = HCP[a.id]; if(q){ a.x = q[0]; a.z = q[1]; } }); ["F","G"].forEach(function(k){ delete hc.L.base[k]; }); hc.L.base.H = "stiff"; hc.add.push({"id":"H","kind":"wsBlock","mat":"concrete","x":-19,"z":-15,"hx":3,"hz":3,"ns":4,"seed":11,"flat":true}); hc.L.sol = hc.L.sol.concat([["tnt","H:z+",0,0],["tnt","H:z+",0,1]]); hc.L.bot.hints = hc.L.bot.hints.concat([["A","H:z+",1],["A","H:z+",1]]); L["Harbour Crane"] = hc; }
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
   })();
   // ---- lane C builders (copied helper header of wslv-hero.js; structure = ladder members, everything seen = decor on them; no new member key, D-blast-NONEW)
