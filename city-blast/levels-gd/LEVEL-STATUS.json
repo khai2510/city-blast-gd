@@ -551,12 +551,12 @@
    "name": "Glass Point",
    "tier": "N",
    "lesson": "Glass holds nothing. Hit the frame",
-   "tnt": 12,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "tnt": 21,
+   "firstTryWin": "2/3 AI testers (WIP r2) · casual 10/10 · expert 10/10",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 62,
+   "tntUsedOnWin": 57,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.5,
    "gatesFailed": [
     "3",
     "4",
@@ -565,12 +565,12 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, best-3 60 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 60,
-   "half": 100
+   "issue": "rebuilt WIP by Level (moved from lane B 10/12): glass tower ~62 m on an open frame + podium + 4 blocks; gate 3 PASS, gate 4 FAIL (lever); cleanup waves feel like a chore",
+   "next": "WIP hidden, 2 rounds spent; gate 4 with Khai; Level Art look pass",
+   "updated": "2026-12-10",
+   "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
+   "best3": 14,
+   "half": 97
   },
   {
    "n": 24,
