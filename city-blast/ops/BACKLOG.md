@@ -34,6 +34,9 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Win moment on main is a small "CLEARED! +10" for 2 s: coordinate with Art's win card so the collapse + reward lands (≤2 celebrations rule).
 - [ ] Wrecking-ball tap hold: implement option b (end the hold once the ball has hit) — default if Khai is silent by 10/12 20:00.
 - [ ] Camera closer: option B — default if Khai is silent by 10/12 20:00.
+- [ ] (owner Feel, 10/12 L9 A/B 4/6 confused) Ball count: the aim crosshair badge ("2") and the chip ("1") disagree during / after a swing. Fix only if it is a count bug (no new visual); else log for Art.
+- [ ] (owner Art/UI copy → Khai, 10/12 L9 A/B 2/6) "CLAIM ×2" on the Wrecking Ball card read as "2 per try"; it is 2 for the level (the stock carries over retries).
+- [ ] (owner Feel to measure, then Level/boosters, 10/12 L9 A/B 2/6) a swing at the L9 water-tank hits and bounces off with 0 % and no visible damage.
 
 ## Art (ws-art)
 - [x] (7b0e156: 46/46) check-fix1203e A5b/A5c hard-code slot 34 as the Hard level; in the 58 order 34 is not Hard → 44/46 on next. Make the check pick a Hard slot from the level data.
@@ -111,3 +114,64 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - L36: r3 last try (D/E stiff, +1 relief). L15: variant (d) hospital-blue only check. L19 quad ≤2 rounds. L21 r2 running.
 - Feel next: L11 title "Dome Hall" mismatch (all 58), report on phê 3.2–3.8 causes.
 - Playtest artifact: https://claude.ai/artifact/LprZHWUt3put7GTozXcahq (republish on notable merges).
+
+## 10/12 06:00–07:00 Lead hourly
+- Lên next: fee8dd0 (staging70: L16 V2, L39 3×2, L56 r2, L57 rcKeep, lvart L39/L57, Feel FIX-1254…1258 + CAM_NEAR 0.8 + FIX-1231), 430e685 (staging71: L3 r2, L44 r1, L52 r2 lane B + d4d7646, Feel FIX-1259 bật / FIX-1260 tắt). Hash: chỉ slot sở hữu đổi; 46/46 cả hai.
+- Park sau 2 vòng → Cần Khai: L5 (dòng 33, hàng silo), L8 (34, khung lưới trong), L7 (35, chữ V + chân 4,7 px), L30 (32, nhà bảo vệ sát tháp).
+- Designer 10/12: 2,5/5; GD-40 P0 màn nghỉ khó hơn màn thường (Cần Khai 36, đổi chỗ L15); vùng chạm chân ≥ 44 pt (37, TAPEXACT).
+- Mở: Level Art "chân dễ đọc" L44 → L7 → L3/L5/L8 + nền xanh L4 (GD-42); Feel GD-44 (bàn tay L9), GD-45 (đo 3 màn gạch ở 60 fps); Level GD-46 (độ lệch chạm cho gate 6, đề xuất); lane A L9 /retry trên fee8dd0 rồi L11/L10/L1/L2; lane B rà 13–18 spread-touch; lane C L27 → L29.
+
+## 10/12 07:00–09:00 Lead hourly
+- Lên next: f3afbf3 (s73: chân dễ đọc L3/5/7/8, L6 nhà xanh), bf3e178 (s74: FIX-1261/1262 L9), 1a07ea6 (s75: trống đỏ L40/L46, L47 giữ màu trường, L38 chân sau cờ), 62635e8 (s76: L38 lvlegs bật, dấu thắng hiện %, FIX-1263 tắt), 0c8b276 (s77: L38 r1, L40 r3, L47 r1), e8d9366 (s78: L42 r2, L37 chân thép xám, L51 nhà kem/đỏ). Mỗi lần: chỉ slot sở hữu đổi hash; 46/46.
+- Duyệt: L28/L29/L36 giữ; L47 r1 (0/3→2/3, 3,7); L38 r1 (2/3, 4,0); L40 r3 (0/3→2/3, 4,0); L42 r2 (3/3, 3,5). Đóng GD-45, GD-46.
+- → Cần Khai: dòng 39 (L29 sóng đầu tịt), 40 (L44 vẫn 0/3), 41 (FIX-1263 xu bay), 42 (sát thương nhà xanh khó thấy).
+- Chờ: Level L50 → L56 → L58 → L48; lane C L31 đo lại; lane A L1–L6 người mới; lane B L52/53/55/57.
+- Playtest v9 = e8d9366; thẻ before/after c107–c113.
+
+## 10/12 08:45 FOCUS L1–10 (Khai)
+- Khai: dừng làm level, chỉ làm màn 1–10. Màn 11–58 dừng, các WIP (L58 r2, L31…) để nguyên.
+- Giao: Level D → L4 (camera che nhà, dễ quá) · lane C → L6 (nhãn thắng sai màn, dễ quá; chưa đổi TNT, chờ Khai 11/12) · lane A → đo người mới L7–L10 · lane B chờ slot · Feel FIX-1264 → FIX-1267 (L3 im 30 s, TNT cuối tự nổ L1 nhưng không ở L3) + nhãn L6 · Level Art → L5 chuồng đỏ khuất sau silo, rồi L7–L10.
+
+## 10/12 09:00 Lead hourly (focus L1–10)
+- Lên next: ba86908 (FIX-1264 Sky Strike hết khoá chạm; FIX-1266 nút mối nối, chưa dùng), 96454e1 (FIX-1267 BLAST sáng sau 4 s, cờ tắt; play.js chỉ đọc dòng hiện; lvart ?lvbarn=1 L5 + ?lvspire=1 L58 tắt; số đo lane A/B/C; L32 r1 chỉ WIP). Hash 1/3/5/7/12/32/40/58 giữ; 46/46.
+- Giữ lại (đóng băng 11–58): ws-level L56 r2 (6 TNT) + L58 r1 (8 TNT) đã duyệt, chờ Khai mở lại. L4 r1 (WIPX) đang thử 12 TNT.
+- Cần Khai mới: 43 (L48 chùa), 44 (L56 ngọn kim), 45 (L1 nút BLAST/thẻ thắng), 46 (L3 'Blast again!' sớm).
+- Chờ: lane A L7–9 → L5 lvbarn → L3 fx1267 · lane B L10 · lane C L6 · Level D L4 @12 TNT · Level Art L7–10 sau ghi chú lane A.
+
+## 10/12 10:00 Lead hourly (focus L1–10)
+- next ea3ebaa (staging86): lane A L3/L7 notes, Feel FIX-1272 OFF + FIX-1267 r2 (counter pulse, flag off) + play.js game-s, Level Art L7 r2 (&lvl7=2). physprof L1/3/4/6/7/8/10/12/32 identical, check-fix 46/46.
+- FIX-1272 closed: wave-1 waits 3.8–6.4 game-s; tester "30–47 s" = box wall time.
+- Feel tap audit L1–10: placement 6–21 ms except FIX-1236 double-tap hold (600–900 ms on L3/L6/L8) → FIX-1273 approved (hold only on the TNT's own member; default ON if TAP2 + hashes + ms pass). FIX-1274 (nearest-visible snap) parked under Khai row 37 (TAPEXACT). Haptic: phone check.
+- L10 r1 (lane B, wip): 2/3 phê 3.5, gates 3/7 fail → r2 approved (last round): 11 TNT, bin D in fall line, house C moved. Ships only if ~2/3, phê ≥ 3.7, TNT used ≥ 70 %.
+- L7: colour r1 failed (0/4 tries); Level Art r2 strong red/grey wings (&lvl7=2), lane A testing. Then Level D surroundings round if still failing (2 TNT per elevator caps ~64 %).
+- Sheet "Level · Hiện trạng" rows L1–10 rewritten with tester numbers (English).
+
+## 10/12 11:00 Lead hourly (focus L1–10)
+- Merged since 10:00: f6f1117 L7 colour r2 default (lane A 3/3, phê 3.7); 3218fa3 L10 r2 default (2/3, phê 3.67, Lead override: beats live on every player metric); 99b0d4e FIX-1273 ON (tap→TNT 600–900 ms → 8–16 ms); cd24fec FIX-1276 ON (BLAST during a ball swing fires after it) + FIX-1275 off; fbe9d0f lvid (per-level sky/ground, flag) + FIX-1267 r3 (flag, parked: needs phone). All gates: hashes same except owned slot, 46/46.
+- L4 stays (4/6, phê 3.7). L9 fx1268 data → Khai row 39 (phê 3.7→4.0, lost taps 5→0).
+- Lane C full run L1→10 (a56602b): 26/30 first try, phê ~2.9, samey 23/30 → Khai row 48 (a visual identity in progress, b hero change, c reorder). Lane C re-running on cd24fec, then &lvid=1.
+- FIX-1275: helps only when the building leans → default ON (dust+scorch) + r2 render-only lean/wobble requested.
+- Lane A: L6→L10 difficulty-order check. Khai row 47 new (L9 ball hint timing).
+
+## 10/12 12:00 Lead hourly (focus L1–10)
+- Merged: 18f2dfb lvid r2 (flag); 644acbc L5 option a (lane B, ?wip=1, for Khai row 33: 2/3, phê 3.7→4.0, spread 66→94); 077238e FIX-1275 default ON (dust + scorch on a single-leg hit; lean r2b flag) + lane notes; this staging96: Level D L7 r1 (WIPX, one straight line of 9 elevators = hero layout → Khai row 35) + lane A order note + lane B row 34 check. Hashes same on 1/5/6/7/8/12/32/40, 46/46.
+- Lane C full run on cd24fec: 26/30, phê 3.2 (was 2.9), samey 16.5/30 (was 23). Weakest: L6 "L3 retextured" 2.3, L9 (ball tutorial swallows taps, Khai row 47). Lane C now on &lvid=1.
+- Lane A order L6–10: L7 hardest (mean rank 4.3) though R tier. CAM-ONE forbids per-level yaw (Level D flagged it). L7 r1b (surroundings/TNT only) requested in parallel.
+- Row 34 (L8 inner frame) closed: stall gone on r2 live (2/3, phê 3.67, first waves 81–91 %). L8 a bit easy for H.
+- Next: lane A L6 "why like L3"; lane B L1→L3 distinctiveness; Feel UI clarity (lock button, "+1 TNT · 150 · NEED MORE", HOLD TO SEE).
+
+## 13:00 (Lead, 10/12) — focus L1–10
+- Lên next: 9aa7cfc (FIX-1258z ON, FIX-1278 pill ON; FIX-1279 cờ; L6 r1 lane A + L8 r3 lane B dưới ?wip=1), 11df7ba (L8 TNT 8→7 mặc định, ?l8live=1 = 8). Hash: chỉ màn 8 đổi; 46/46.
+- Thẻ trước/sau: c125 (FIX-1258z/1278), c126 (L8 7 TNT).
+- Đo: L7 r1 line @14 TNT 3/3, phê 3.7 (chờ Khai dòng 36). lvid r2: không giảm 'na ná' → tắt (Khai dòng 48). L6 = 'L3 lần nữa' 6/6 người → lane A r1 xung quanh.
+- [ ] FIX-1279 copy mặc định ON (Feel đang làm), bỏ nhấp nháy.
+- [ ] '+15% BONUS' trên thẻ kết quả là phần vượt 85 %, người chơi tưởng có thưởng (E10 nói thẻ CLEARED không hiện dòng này) — chủ: Art/UI, chờ giao.
+- [ ] L7 %: silo nằm bẹp chỉ tính một nửa (tâm ≥ 1,5 m) — ghi chú cho Khai nếu chọn a.
+- Đang làm: lane A L6 r1 · lane B chạy liền 1→10 trên 11df7ba · lane C L4 r1 (diff qua Level D) · Feel 'Skip ahead' · Level Art phương án biển L4/L6 (ac89fe2, chờ Khai).
+
+## 14:00 (Lead, 10/12) — focus L1–10
+- Lên next: d02f0ff (FIX-1279 'Tap the building' mặc định), 07f577e (L6 r1 lane A: tháp ở đầu chữ L; 'lại màn 3' 3/3→0/3, phê 2,3→3,7; ?l6live=1), cbd73b9 (FIX-1280 nút tua ghi ×3; ?fx1280=0). Thẻ c127–c129.
+- L4 lane C: 2 vòng chưa đạt (r1 0/3 phê 3,2; r2 0/2 phê 3,0) → giữ live; vòng 3 = Cần Khai dòng 50 (docs lane C gộp vào next).
+- [ ] FIX-1281 (Feel, cờ tắt): giữ lần chạm TNT lúc toà đang đổ, đặt khi tới lượt nếu chỗ đó còn đứng — đang đo.
+- [ ] Lane B chạy liền 1→10 trên 07f577e → chọn việc tiếp cho lane A/C.
+- [ ] '+15% BONUS' trên thẻ kết quả (chủ Art/UI) vẫn mở.
