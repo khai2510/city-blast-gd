@@ -52,5 +52,5 @@ Chốt **vòng 1** (chỉ trượt cổng 4 một điểm), dời nhà tín hi�
 | 6 | bot thường | 80–90 % (+10) | 10/10 | ĐẠT |
 | 7 | TNT dùng | 70–80 % | 71 % | ĐẠT |
 | 11 | phê | sập lớn, dây chuyền | sập lớn 58–67 %; A → C 100 % | ĐẠT |
-| 8 | tester AI | | xem `tester.md` | (điền) |
+| 8 | tester AI ≥ 3 | 75–100 %, phê ≥ 4 | 3/3 thắng (89, 87, 97 %), TNT 22, 22, 18; phê 3,3 | TRƯỢT (phê) |
 Ghi chú: cổng 3/4 dao động 5–10 điểm theo vị trí một toà nhỏ (F x −20 → −18,5: cổng 4 86 → 92 %), nên coi các số này có sai số ±5.

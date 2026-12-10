@@ -22,7 +22,7 @@
       "Old Tock Row":{"tnt":22,"L":{"name":"Crescent Row","tier":"N","hard":false,"hard7":null,"keeps":[],"tanks":[],"yaw":0,"tip":"","ftip":"Tip the tower sideways into the row.","base":{"A":{"preset":"stiff-tip","reach":1.6,"shove":2.5,"pierTnt":3},"*":{"preset":"stiff","pierTnt":3}},"pad":{"dx":0,"dz":-6,"r":30},"sol":[["tnt","A:x-",0,0],["tnt","A:x-",0,1],["tnt","A:x-",0,0],["tnt","A:x-",0,1],["tnt","C:z+",0,0],["tnt","C:z+",0,1],["tnt","E:z+",0,0],["tnt","E:z+",0,1],["tnt","G:z+",0,0],["tnt","G:z+",0,1]]},"set":[{"id":"A","kind":"wsbCrescentTower","x":0,"z":-14,"hx":4.5,"ns":12,"lawn":19},{"id":"B","kind":"wsbTerrace","x":-9.5,"z":-11.5,"hx":3,"hz":3.5,"ns":6,"seed":1},{"id":"C","kind":"wsbTerrace","x":9.5,"z":-11.5,"hx":3,"hz":3.5,"ns":6,"seed":2},{"id":"D","kind":"wsbTerrace","x":-18.25,"z":-6.5,"hx":3.75,"hz":3.5,"ns":6,"seed":3,"dark":1},{"id":"E","kind":"wsbTerrace","x":18.25,"z":-6.5,"hx":3.75,"hz":3.5,"ns":6,"seed":4,"dark":1},{"id":"F","kind":"wsbTerrace","x":-25.6,"z":0.5,"hx":1.6,"hz":3.5,"ns":5,"seed":5,"dark":1,"end":-1},{"id":"G","kind":"wsbTerrace","x":25.6,"z":0.5,"hx":1.6,"hz":3.5,"ns":5,"seed":6,"dark":1,"end":1}]}
     };
     // work in progress: off unless ?wip=1, so a merge of ws-lv-b never ships them (as lanes C/D, Lead 09/12)
-    var WIP = ["Doorstop Corner","Bathhouse"];
+    var WIP = ["Bathhouse"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
   })();
