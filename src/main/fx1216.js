@@ -410,6 +410,20 @@
         try{ var lg = window.__blast.tap2.stats().log, last = lg[lg.length - 1] || ""; if(lg.length !== n0 && /^(tap|stack):empty/.test(last) && screen === "game" && phase === "plan" && !manual && !(typeof t2NoBlast === "function" && t2NoBlast())){
             var t = document.getElementById("toast"); if(t){ t.textContent = "Tap BLAST!"; t.classList.add("on"); clearTimeout(FX.t50); FX.t50 = setTimeout(function(){ t.classList.remove("on"); }, 1700); FX.emptySaid++; } } }catch(e){}
         return r; }; }
+    // FIX-1251 (Lead 10/12, AI testers L9: "after the swing the crosshair and 'Tap to swing' stay, did it hit?"): from the swing on
+    //   (ballLeft < BALL.throws; the swing, its settle and any re-arm, while the tip is up), the aim tip's first line reads "1 swing" (the game's own "N swing(s)" words from the
+    //   arm toast) instead of "Tap to swing"; its second line, a refusal line or a fresh ball are untouched. ?fx1251=0 = before.
+    if(Q16.get("fx1251") !== "0"){ (function tk51(){ try{ if(screen === "game" && ballAim && ballLeft > 0 && ballLeft < BALL.throws){
+          var tip = document.getElementById("bAimTip"); if(tip && !tip.classList.contains("hidden") && tip.firstChild && tip.firstChild.nodeType === 3 && tip.firstChild.textContent === "Tap to swing")
+            tip.firstChild.textContent = ballLeft + " swing" + (ballLeft === 1 ? "" : "s"); } }catch(e){} requestAnimationFrame(tk51); })(); }
+    // FIX-1252 (Lead 10/12, AI testers: "I tapped the falling tank, nothing happened, no word"): a tap during the collapse (boom / settle)
+    //   answers with the tap ring only (by design). The first such tap of an attempt now also shows the game's existing line "Wait until it
+    //   stops moving" (the ball's wait line) on #toast, once per attempt. ?fx1252=0 = before.
+    FX.waitSaid = 0;
+    if(Q16.get("fx1252") !== "0"){ var said52 = false, sl52 = startLevel; startLevel = function(){ said52 = false; return sl52.apply(this, arguments); };
+      var ot52 = onTap; onTap = function(x, y){ try{ if(!said52 && !manual && screen === "game" && (phase === "boom" || phase === "settle")){ var t = document.getElementById("toast");
+            if(t){ said52 = true; FX.waitSaid++; t.textContent = "Wait until it stops moving"; t.classList.add("on"); clearTimeout(FX.t52); FX.t52 = setTimeout(function(){ t.classList.remove("on"); }, 1700); } } }catch(e){}
+        return ot52.apply(this, arguments); }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
