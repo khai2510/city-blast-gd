@@ -642,7 +642,10 @@
     var legsPiers = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
       by[id].forEach(function(m){ if(m.key !== "concrete" || m.spawn.y - m.half[1] > 0.6 || 2*m.half[1] < 1.6 || 2*Math.max(m.half[0], m.half[2]) > 1.5) return;
         m.tint = 0x8E3A2E; n++; (m.kd || []).forEach(function(q){ if(q.g === "box" || q.g === "ibox") q.c = 0x7A2F25; }); }); }); return n; };
-    var LEGFIX = { "Parachute Tower":legsPiers, "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood, "Glass Spine":legsSpine };
+    // L9 Water Tower / L10 Fire Lookout (Lead 10/12): the same creosote timber legs, each behind its own flag (?lvl9=1 / ?lvl10=1) so
+    // lane A / lane B measure them one at a time
+    var legsWoodIf = function(flag){ return function(by){ return QA.get(flag) === "1" ? legsWood(by) : 0; }; };
+    var LEGFIX = { "Water Tower":legsWoodIf("lvl9"), "Fire Lookout":legsWoodIf("lvl10"), "Parachute Tower":legsPiers, "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood, "Glass Spine":legsSpine };
     LA.legs = { on:LEGS, n:0 };
     // ?lvlegdbg=1 / 2 (measurement only): legs black / white, the walls of the storeys above cyan: two screenshots give the leg mask (the pixels that change), one the wall mask
     var LEGDBG = QA.get("lvlegdbg"), LEGDC = LEGDBG === "2" ? 0xFFFFFF : 0x000000;
