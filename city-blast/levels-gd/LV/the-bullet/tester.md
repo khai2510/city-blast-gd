@@ -18,3 +18,6 @@ TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.0/5
 | 2 | impatient | win | 85.6 | 10/13 | 2 | 3 | wave 1 22.8 % (tower barely moved); tight finish |
 | 3 | thrifty | win | 98 | 4/13 | 2 | 3 | 3 TNT = 66.9 %; back house hidden behind the tower; "far too easy" |
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.0/5 · used 62/77/31 → avg 56 % → tighten (one round)
+
+## r1 (WIP, PAUSED 10/12 by Khai: focus L1–10): keep behind the tower + side blocks D/E, pad r 23, TNT 13
+Bots (check-live-r1.txt): casual 6/10 (band 80–90), used 85 %, big collapse 44–47 % (no ≥ 50 % wave), best-3 31 %, half 66 %; layout same type as 31 and 33. Not tester-measured. Over-corrected: r2 would drop one side block.
