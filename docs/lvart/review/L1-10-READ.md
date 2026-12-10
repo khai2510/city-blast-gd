@@ -22,3 +22,7 @@
 - Đổi: cánh trái B–E tông ấm (đỏ / vàng đất xen kẽ), cánh phải F–I tông lạnh (xanh rêu / xám xen kẽ), A giữa giữ đỏ. Chỉ tường silo; chân không đụng.
 - Số đo: khoảng cách màu trung bình cánh trái / cánh phải 7 → 15. `l7-wings-before-after.jpg` (trên: hiện tại, dưới: cờ bật).
 ## L5: dừng (Lead: lvbarn tắt, gốc là bố cục, Khai dòng 33). L10: làn B đang dời thùng xanh, chờ.
+
+## L7 r2 · `?lvl7=2` (Lead 10/12: r1 chỉ ra một chút sắc độ)
+- Mỗi cánh một màu mạnh trên mọi mặt, mái chóp và nền: trái đỏ gạch `#B0352A`, chóp `#7A2A22`, nền đất nung `#C08A62`; phải xám nhạt phong hoá `#C9C6BE`, chóp `#8E9196`, nền bê tông `#9EA2A6`. Không vật mới; chân không đụng. `?lvl7=1` (r1) giữ nguyên cho tester đang chạy.
+- `l7-r2-open-swipe-vs-next.jpg`: trên = góc mở màn, dưới = sau một lần vuốt; trái = next, phải = r2.
