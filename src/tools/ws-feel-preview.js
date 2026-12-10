@@ -20,6 +20,8 @@ const FLAGS = [
   ['fx1264', 'FIX-1264 Sky Strike: hết chặn chạm 0,5 s sau khi nổ; chạm vào mảnh nào cũng nhắm được'],
   ['fx1269', 'FIX-1269 nhãn "N swing" về 0 ở cú vung cuối'],
   ['fx1273', 'FIX-1273 chạm 2 lần chỉ giữ khi đúng toà có TNT'],
+  ['fx1258z', 'FIX-1258z không hiện ô khoá trước màn mở booster'],
+  ['fx1278', 'FIX-1278 nút thẻ thua: HOLD TO SEE THE SITE'],
   ['fx1275', 'FIX-1275 chân toà vỡ mà toà còn đứng: bụi + vết cháy to hơn'],
   ['fx1276', 'FIX-1276 bấm BLAST lúc bóng đang bay: giữ lại, nổ khi bóng xong'],
 

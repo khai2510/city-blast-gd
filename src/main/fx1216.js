@@ -490,10 +490,10 @@
         return false; }; }
     // FIX-1258 (Lead 10/12, UX/UI tester UX-215: "3 grey lock chips with no label on the HUD from L1"): a locked booster chip is shown
     //   only from 1 level before it opens (intro.lockLv - 1); earlier it is hidden (display none on the chip and its tap catcher; sflay places each chip absolutely, so nothing else moves). Removes, adds
-    //   nothing. ?fx1258=0 = before. ?fx1258z=1 (OFF, Lead 10/12 lane B L8 "lock next to BLAST never explained"): no lead level, the chip
+    //   nothing. ?fx1258=0 = before. FIX-1258z (default ON, Lead 10/12 lane B L8 "lock next to BLAST never explained"; ?fx1258z=0 = 1 level lead): no lead level, the chip
     //   appears only when the booster opens (its own unlock card explains it), so no unexplained lock is ever on the HUD.
     if(Q16.get("fx1258") !== "0"){ (function tk58(){ try{ var bar = document.getElementById("bbar"); if(bar) bar.querySelectorAll("[data-k]").forEach(function(e){ var k = e.dataset.k, hide = false;
-            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - (Q16.get("fx1258z") === "1" ? 0 : 1); } }catch(x){}
+            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - (Q16.get("fx1258z") === "0" ? 1 : 0); } }catch(x){}
             if(hide !== (e.dataset.h58 === "1")){ e.dataset.h58 = hide ? "1" : ""; [e, document.querySelector('.sfLk[data-k="' + k + '"]')].forEach(function(o){ if(o){ if(hide) o.style.setProperty("display", "none", "important"); else o.style.removeProperty("display"); } }); } }); }catch(e){}
         setTimeout(tk58, 200); })(); }
     // FIX-1260 (Lead 10/12, L52 lane B: "waves stop at 82-84 %, I can't tell what counts"), OFF by default: ?wavegain=1 (new information
@@ -579,6 +579,23 @@
             if(el67 && el67.getBoundingClientRect().width && el67.animate){ done67 = true; if(placedCount() > 0) FX.glow67++; else FX.pulse67 = (FX.pulse67 || 0) + 1;
               anim67 = el67.animate([{ transform:"scale(1)", filter:"brightness(1)" }, { transform:"scale(1.15)", filter:"brightness(1.35) drop-shadow(0 0 8px #FFD34D)" }, { transform:"scale(1)", filter:"brightness(1)" }], { duration:700, iterations:Infinity, easing:"ease-in-out" }); } } }catch(e){}
         setTimeout(tk67, 250); })(); }
+    // FIX-1279 (Lead 10/12, Level D L7 testers: "cleanup waves are dull, rubble taps place nothing"), OFF by default: ?fx1279=1.
+    //   Measured L7 (both layouts): after the main fall about half the rubble on screen picks nothing (14/26, 13/29), and a lost tap
+    //   says "Tap a building" over the building's own remains. Existing feedback only: (a) a miss whose finger is on a rubble piece shows
+    //   the existing "Tap the building" toast instead; (b) the FIX-1267 look (1.15x bump + glow) plays 3 beats on BLAST when TNT is
+    //   placed, else on the TNT counter, once per wave. No placement change, no physics.
+    FX.rub79 = { miss:0, rubble:0, cue:0 };
+    if(Q16.get("fx1279") === "1"){ var tp79 = null, cueW79 = -1;
+      try{ window.addEventListener("pointerdown", function(e){ tp79 = { x:e.clientX, y:e.clientY, t:performance.now() }; }, true); }catch(e){}
+      var onRub79 = function(x, y){ for(var i = 0; i < blocks.length; i++){ var b = blocks[i]; if(!b.dead || !b.rubble) continue; var s = toScreen(b.P); if(!s || !s.on) continue;
+          var e = toScreen({ x:b.P.x + Math.max(b.half[0], b.half[1], b.half[2]), y:b.P.y, z:b.P.z }), r = Math.max(14, e ? Math.hypot(e.x - s.x, e.y - s.y) : 0);
+          if(Math.hypot(s.x - x, s.y - y) <= r) return true; } return false; };
+      var t079 = toast; toast = function(msg){ try{ if(msg === "Tap a building" && screen === "game" && phase === "plan" && tp79 && performance.now() - tp79.t < 600){ FX.rub79.miss++;
+            if(onRub79(tp79.x, tp79.y)){ FX.rub79.rubble++; msg = "Tap the building";
+              if(cueW79 !== wave){ var el = placedCount() > 0 ? document.getElementById("blast") : (stockLeft() > 0 ? document.querySelector("#hud .chip, .chip") : null);
+                if(el && el.animate && el.getBoundingClientRect().width){ cueW79 = wave; FX.rub79.cue++;
+                  el.animate([{ transform:"scale(1)", filter:"brightness(1)" }, { transform:"scale(1.15)", filter:"brightness(1.35) drop-shadow(0 0 8px #FFD34D)" }, { transform:"scale(1)", filter:"brightness(1)" }], { duration:700, iterations:3 }); } } } } }catch(e){}
+        return t079.apply(this, arguments.length > 1 ? [msg].concat([].slice.call(arguments, 1)) : [msg]); }; }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
@@ -666,8 +683,9 @@
     // FIX-1278 (Lead 10/12, lane B L7->L8 testers: "+1 TNT · 150 · NEED MORE" and "HOLD TO SEE" are not understood): copy swaps only,
     //   using the game's own longer strings: the rescue that cannot be paid says "not enough coins" (its aria text already did), the
     //   lose-card pill says "Hold to see the site" (its aria text). ?fx1278=1 = on (OFF: the copy belongs to Art/Monetization).
-    if(Q16.get("fx1278") === "1"){ var sw78 = function(){ try{
-        var sm = document.querySelector("#rRescue small"); if(sm && / · need more$/.test(sm.textContent)) sm.textContent = sm.textContent.replace(/need more$/, "not enough coins");
+    //   Lead 10/12 split: the pill swap is default ON (?fx1278=0 = before); the rescue line is the Owner's call (Polish Q5/UX-40): ?fx1278c=1 only.
+    if(Q16.get("fx1278") !== "0"){ var sw78 = function(){ try{
+        var sm = document.querySelector("#rRescue small"); if(sm && Q16.get("fx1278c") === "1" && / · need more$/.test(sm.textContent)) sm.textContent = sm.textContent.replace(/need more$/, "not enough coins");
         var pl = document.querySelector("#ux8Peek span"); if(pl && pl.textContent === "Hold to see") pl.textContent = "Hold to see the site"; }catch(e){} };
       try{ var res78 = document.getElementById("result"), pl78 = null, mo78 = new MutationObserver(function(){ var p = document.getElementById("ux8Peek");
           if(p && p !== pl78){ pl78 = p; mo78.observe(p, { childList:true, subtree:true, characterData:true }); } sw78(); });   // the pill lives in body
