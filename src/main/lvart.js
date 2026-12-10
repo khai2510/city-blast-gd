@@ -41,7 +41,7 @@
     // white row by row (toy), open ends, a flat roof slab with no edge. Surface only:
     //  - seats one deep red, the treads concrete (no candy stripes); stepped concrete end screens following the rake, with coping
     //  - a dark roof fascia with a cream edge under the roof slab; turnstile doors dark grey (blue is for protected buildings)
-    RECIPES["Floodlit Stand"] = function(by){ var A = by.A; if(!A) return;
+    var floodlitR1 = function(by){ var A = by.A; if(!A) return;
       H.paint(A, { 0xb8432f:0x9A3A2C, 0xf6f2ea:0xCFCBC2 }, "box");
       ["A_base", "A", "B", "C", "B_base", "C_base"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0x2f4a6e:0x2B2F36, 0x376c86:0x4A5560 }); });
       // one continuous row of red seats on every tread (the white tread surface between the old half-width seat strips read as candy stripes)
@@ -56,6 +56,31 @@
         H.add(r, "box", 0x3B4450, r.spawn.x, y - 0.25, z1 + 0.06, 2*r.half[0], 0.6, 0.14); H.add(r, "box", 0xE3DCCB, r.spawn.x, y - 0.58, z1 + 0.1, 2*r.half[0], 0.08, 0.16); });
     };
     var CP = { band:0xD3CEC4, recess:0x8C9096, stripe:0xC9963A, stone:0xE3DCCB, stoneD:0xB9B2A6, dent:0xCFC6B3 };
+    var floodlitR2 = function(by){ var STEEL = 0x707A84, DARK = 0x3E454E;
+      // r2 (Level ws-level a40615c: two 61 m towers on 4 RC legs; AI testers read them as "office blocks on stilts", not floodlight
+      // masts). Look only, from storey 2 up (nothing on the leg storey, the TNT spot): window slits off, panels steel grey, columns
+      // dark steel, an X-brace lattice on the street face and the outer face of every storey, and a big lamp bank on the crown.
+      ["T", "Q"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, W = b.x1 - b.x0, D = b.z1 - b.z0;
+        var outer = Math.abs(b.x0) > Math.abs(b.x1) ? -1 : 1;
+        H.drop(L, function(q){ return q.g === "box" && (q.c === 0x6e7f88 || (q.c === 0xffd27a && q.s.y > 2)); });
+        var sl = L.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; }), yLeg = sl.length ? sl[0].spawn.y : 6;
+        L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < yLeg) return;   // the leg storey keeps its built tones
+          if(q.c === 0xcfcac0 && q.s.y > 3.5) q.c = STEEL; else if(q.c === 0xa9a398 && q.s.y > 4) q.c = DARK; }); });
+        for(var i = 0; i + 1 < sl.length; i++){ var y0 = sl[i].spawn.y, y1 = sl[i + 1].spawn.y, h = y1 - y0, ym = (y0 + y1)/2, host = sl[i];
+          var wf = W - 1.8, lf = Math.sqrt(wf*wf + h*h), af = Math.atan2(h, wf), wd = D - 1.8, ld = Math.sqrt(wd*wd + h*h), ad = Math.atan2(h, wd);
+          [af, -af].forEach(function(r){ H.add(host, "box", DARK, cx, ym, b.z1 + 0.1, lf, 0.22, 0.12, 0, 0, r); });
+          [ad, -ad].forEach(function(r){ H.add(host, "box", DARK, outer > 0 ? b.x1 + 0.1 : b.x0 - 0.1, ym, cz, 0.12, 0.22, ld, r, 0, 0); }); }
+        var top = L.filter(function(m){ return m.key === "g7roofL"; })[0] || sl[sl.length - 1];
+        if(top){ var yt = b.y1 + 3.2, zf = b.z1 + 0.6;
+          H.add(top, "box", DARK, cx, b.y1 + 1.0, cz, 0.5, 2.0, 0.5); H.add(top, "box", DARK, cx - 2.6, b.y1 + 1.2, cz, 0.35, 2.4, 0.35); H.add(top, "box", DARK, cx + 2.6, b.y1 + 1.2, cz, 0.35, 2.4, 0.35);
+          H.add(top, "box", 0x2B2F36, cx, yt, zf, 8.4, 4.2, 0.4, -0.22, 0, 0);
+          for(var r = 0; r < 3; r++) for(var c = 0; c < 4; c++) H.add(top, "box", 0xFFE7A8, cx - 3.0 + c*2.0, yt - 1.3 + r*1.3, zf + 0.25, 1.6, 0.95, 0.1, -0.22, 0, 0); } });
+      // the stand: its steel and roof were saturated blue (the colour kept for the protected building) -> steel grey
+      if(by.S) by.S.forEach(function(m){ if(m.tint === 0x4e8fb0) m.tint = 0x6E737A; (m.kd || []).forEach(function(q){ if(q.c === 0x2f4a6e || q.c === 0x376c86) q.c = 0x5A6068; else if(q.c === 0x4e8fb0) q.c = 0x6E737A; }); });
+    };
+    // L21: round 1 layout (stand between two towers, built on next) keeps its dressing; Level's round 2 (two 61 m RC-leg towers T, Q
+    // + stand S + U, V) gets the floodlight-mast reading.
+    RECIPES["Floodlit Stand"] = function(by){ if(by.T && by.Q && by.S) floodlitR2(by); else floodlitR1(by); };
     // the brick office wing (g7oWing, L23 / L29): stone cornice with dentils and coping, string course per slab, stone plinth, stone piers
     function wing(L){ if(!L) return; var b = H.box(L), sl = L.filter(function(m){ return m.key === "mdC"; });
         L.forEach(function(m){ if(m.key === "concrete") m.tint = CP.stone; });
