@@ -55,7 +55,10 @@
         "Twin Hoppers":{"L":{"sol":[["tnt","A:z+",0,0],["tnt","A:z+",0,1],["tnt","B:z+",0,0],["tnt","B:z+",0,1],["tnt","C:z+",0,0],["tnt","C:z+",0,1],["tnt","D:z+",0,0],["tnt","D:z+",0,1]]}}
       };
       // Level lanes A/B/C (Lead 09/12, Khai: tune 1-36 in parallel): each lane file registers its own entries in window.__wslvLane; they win over the table above.
-      var LN = window.__wslvLane || {}; for(var lk in LN) TUNE[lk] = LN[lk];
+      // an entry marked merge:1 adds to this table's entry instead of replacing it (lane D look fixes 10/12: yaw / pad only)
+      var LN = window.__wslvLane || {}; for(var lk in LN){ var ln = LN[lk], tb = TUNE[lk];
+        if(ln && ln.merge && tb){ var m = JSON.parse(JSON.stringify(tb)); for(var mk in ln){ if(mk === "merge") continue; if(mk === "L" || mk === "parts"){ m[mk] = m[mk] || {}; for(var q in ln[mk]) m[mk][q] = ln[mk][q]; } else m[mk] = ln[mk]; } TUNE[lk] = m; }
+        else TUNE[lk] = ln; }
       LEVELS.forEach(function(D){ var t = D && TUNE[D.name]; if(!t || D.wslv) return; D.wslv = 1;
         if(t.tnt && D.charges){ FX.changed.push({ lv:D.name, tnt:[D.charges.tnt, t.tnt] }); D.charges.tnt = t.tnt; }
         if(t.L){ FX.changed.push({ lv:D.name, L:Object.keys(t.L) }); Object.assign(D, JSON.parse(JSON.stringify(t.L))); }

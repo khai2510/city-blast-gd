@@ -13,6 +13,12 @@
     // parked / work in progress (not gated): off unless ?wip=1, so a merge of ws-level never ships them (as lane C, Lead 09/12)
     var WIP = ["Long Legs","Ice Rink"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
+    // P0-2 gate A (10/12, look only, physics checked with physprof): CAM-ONE (every level on the one 3/4 camera: no per-level yaw)
+    // for this lane's slots, and the yellow pad grown to hold every building (D-blast-PAD) where lv.js check found one outside.
+    var LOOK = { yaw0:["Radio Mast","Parachute Tower","Sky Steps","Ice Rink","Glass Spine","Palm House","Telephone Exchange","Five Eaves","Long Legs","Big Bow","High Cistern","Canal Row","Sky Saucer","Deco Needle","Grain Elevator","Sister Spires"],
+      pad:{ "The Pencil":{"dx":0,"dz":4.4,"r":18.3}, "The Splinter":{"dx":0,"dz":6.4,"r":18.4}, "Water Tower Hill":{"dx":0,"dz":-1,"r":21.4} } };
+    LOOK.yaw0.forEach(function(k){ var e = L[k] = L[k] || { merge:1 }; e.L = e.L || {}; e.L.yaw = 0; });
+    for(var pk in LOOK.pad){ var e2 = L[pk] = L[pk] || { merge:1 }; e2.L = e2.L || {}; e2.L.pad = LOOK.pad[pk]; }
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
   })();
   // ---- lane D: per-level RC damage stages (Lead 09/12, option a, ONLY where a level sets L.rcKeep, today L44 Glass Spine).
