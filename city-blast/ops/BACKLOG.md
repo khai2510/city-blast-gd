@@ -89,3 +89,10 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Level: L44 3 AI testers @25 with wear stages → L39 pedestal re-run → 37/38/40/41. L49 parked (wip, Khai row 15).
 - [ ] Lane A: L4 Lighthouse rounds (WIP) → one L3 layout round. Lane B: L15 r4 → L14 B1. Lane C: 31 r5 (497 bodies, off), 34 r3 per LV34C-LOOK (off).
 - [ ] Feel: FIX-1243 win path completeness check. Khai row 15 now has AI tester evidence (31/34c 3/3 first try, half-TNT 93–96 %).
+
+## 10/12 00:00 Lead hourly
+- Merged: lvart L15 look (9210d31), lvart PICK 21c–24c docs (0dffb11), Level L44 marks x1.8 + LEVEL-STATUS (89c29aa^), lane C L34 r4 off (89c29aa). Gates: syntax ok, hashes L1/7/12/15/32/34/40/44 unchanged, 46/46.
+- Not merged: ws-lv-a (L2 WIP), ws-lv-b (L14 B1 WIP).
+- New Khai proposals: Cần Khai row 24 (situational fail line, Feel), row 25 (drum-blast cue, L34).
+- Lane B later: L15 school cupola hides tower foot; 508 bodies → drop lodges H/I (426); then 21–24 from PICK c.
+- Cards 76 (L15 look), 77 (L44 marks).

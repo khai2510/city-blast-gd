@@ -1,0 +1,21 @@
+CỔNG KIẾN TRÚC · màn 34 Rivet Depot · 5 toà (không tính toà xanh)
+ĐẠT   toà chính cao ≥ 60 m (chặng bê tông trở lên): T 62.1 m
+ĐẠT   toà phụ Q cao ≥ 15 m: 19.2 m
+ĐẠT   toà phụ W cao ≥ 15 m: 15.6 m
+ĐẠT   toà phụ E cao ≥ 15 m: 15.6 m
+ĐẠT   toà phụ P cao ≥ 15 m: 15.6 m
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 428
+ĐẠT   mọi toà, kể cả toà xanh, trong bãi (r 28): ok
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+ĐẠT   TNT cho theo §3 (> 20): 21
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: T:z- → P 100 %
+ĐẠT   cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 80–90 % (Thường/Dạy/Nghỉ): 10/10 = 100 %
+TRƯỢT cổng 7 · TNT dùng khi thắng trong dải 70–80 %: TB 68 % (57,67,57,86,67,76,76,76,67,67,62,62,62)
+ĐẠT   §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 92,77,81,54,77,42,42,42,65,62,79,79,79 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+ĐẠT   cổng 3 · 3 quả tốt nhất một lần nổ < 50 % theo khối lượng (toà chính 62 m ≥ 1,6 × 19 m): 39 % (điểm game 22 %)
+TRƯỢT cổng 4 · nửa số bom một lần nổ < 85 % theo khối lượng (toà chính 62 m ≥ 1,6 × 19 m): 100 % (điểm game 98 %, 10 quả)
+TRƯỢT tester AI ≥ 3 người, thắng lần đầu trong dải 80–90 %, phê ≥ 4/5: 3 người · 100 % · phê 3.7
+TRƯỢT có spec + khung Figma chốt: spec · thiếu figma
+ảnh so sánh: city-blast/levels-gd/LV/rivet-depot/check-compare.png
+TRƯỢT 4 mục: dựng lại, chưa được báo
