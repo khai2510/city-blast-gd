@@ -294,8 +294,12 @@
     //  - the protected house gets a pale kerb round its footprint on the ground, so its edge reads against the tower base
     RECIPES["Sky Steps"] = function(by){ var Q = by.Q;
       if(Q){ var legs = Q.filter(function(m){ return m.key === "steel" && m.spawn.y - m.half[1] < 0.3; });
-        legs.forEach(function(m){ var w = 2*m.half[0] + 0.14, d = 2*m.half[2] + 0.14, y0 = m.spawn.y - m.half[1] + 0.4;
-          for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + k*0.45 + 0.35, m.spawn.z, w, 0.45, d); });
+        // (Lead 10/12, testers 0/3: from the opening view the back legs hide exactly behind the front ones and players put two TNT
+        // on the same front legs) bands hug the leg (+0.04, was +0.14: the fat bands hid the back legs' edges) and the back pair
+        // wears white / ink so the sliver that shows beside a front leg reads as a second leg, not as its shadow.
+        var zMid = legs.reduce(function(a, m){ return a + m.spawn.z; }, 0)/(legs.length || 1);
+        legs.forEach(function(m){ var w = 2*m.half[0] + 0.04, d = 2*m.half[2] + 0.04, y0 = m.spawn.y - m.half[1] + 0.4, back = m.spawn.z < zMid;
+          for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : (back ? 0xF3EEE4 : 0xFFB400), m.spawn.x, y0 + k*0.45 + 0.35, m.spawn.z, w, 0.45, d); });
         // (21:50, Lead: testers still cannot tell a cut leg from a standing one) each leg stands on a concrete footing that belongs
         // to the GROUND (hosted on Q_base, which never moves), with a yellow top edge. A cut leg leaves its footing bare: an empty
         // yellow-rimmed pad = a leg that is gone. Nothing new is shown on the leg itself.
