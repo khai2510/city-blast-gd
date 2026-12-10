@@ -622,6 +622,17 @@
             if(still < Math.ceil(e.up.length/2)) continue;   // the structure came down: the collapse already shows it
             FX.leg75.puffs++; puff75(e.x, e.y, e.z, 2.2); if(window.__scAdd) window.__scAdd({ x:e.x, y:0, z:e.z }, 1.8*Math.max(1.2, 2*Math.max(e.h.half[0], e.h.half[2])));
             if(kick75 !== e.w){ kick75 = e.w; FX.leg75.kicks++; try{ feel.kick(5); }catch(x){} } } }catch(err){} requestAnimationFrame(tk75); })(); }
+    // FIX-1276 (Lead 10/12, lane B L9/L10 P1: "after a ball swing the first BLAST did not fire the placed TNT"): BLAST is disabled while
+    //   a swung ball (or a Sky Strike) is live (~2 s), and a disabled button gets no click, so a press then did nothing; a press right
+    //   after could also meet the still-armed ball. Now a press on BLAST while a booster is live is kept, and fires as soon as the booster
+    //   has resolved (planning, TNT placed, the ball put away first). One press = one blast. ?fx1276=0 = before.
+    FX.blastQ = 0;
+    if(Q16.get("fx1276") !== "0"){ var pend76 = false;
+      try{ window.addEventListener("pointerdown", function(e){ try{ var b = document.getElementById("blast"); if(!b || !e.target || !(e.target === b || b.contains(e.target))) return;
+          if(screen === "game" && phase === "plan" && !manual && placedCount() > 0 && ballBusyNow()){ pend76 = true; } }catch(x){} }, true); }catch(e){}
+      (function tk76(){ try{ if(pend76){ if(screen !== "game" || phase !== "plan" || !placedCount()) pend76 = false;
+            else if(!ballBusyNow()){ pend76 = false; FX.blastQ++; if(typeof ballAim !== "undefined" && ballAim) ballAimOff(); audioInit(); startCountdown(); } } }catch(e){}
+        requestAnimationFrame(tk76); })(); }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
