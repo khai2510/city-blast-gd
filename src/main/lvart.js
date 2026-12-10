@@ -396,6 +396,14 @@
         if(q.s.y < 0.1 && q.s.x < 1.4 && q.s.z > 1.0) return true;                           // awning stripes
         if(q.c === 0x8e8676 && q.s.y <= 0.6) return true;                                    // pier collars, shop side trims
         return false; }); }); };
+    // L57 Grain Elevator (AI testers 10/12, phê 3.0: "after wave 1 a weightless doll-house skeleton stands", nobody saw that the big
+    // RC columns were hurt). The 4 big RC columns (hrc) already carry v14's hidden damage stages (rcDecor: chips + cracks at stage 1,
+    // cover gone + rebar at stage 2), drawn at the L32 pier size: on a 4.9 m column at phone size they vanish. Size only, like lane D's
+    // RC_K for L44: each stage mark 1.5x taller (offset 1.3x, so it stays on the 4.9 m column), 1.25x wider. No mark is added and no member gets the stage logic it
+    // did not have (m14s stays as built), so the damage path is the same code on the same members.
+    RECIPES["Grain Elevator"] = function(by){ var A = by.A; if(!A) return;
+      A.forEach(function(b){ if(b.key !== "hrc" || b.m14s == null || !b.kd || b.lvartRC) return; b.lvartRC = 1;
+        b.kd.forEach(function(e){ if(!e.m14) return; var crack = Math.min(e.m14.s.x, e.m14.s.z) < 0.07 && e.m14.s.y > 1.2; e.m14.s.x *= 1.25; e.m14.s.z *= 1.25; e.m14.s.y *= crack ? 1.15 : 1.5; e.m14.v *= crack ? 1.0 : 1.3; }); }); };
     // L40 Ice Rink (Level WIP, agreed with Level 10/12): the brick cottages round the rink hall had bright red-orange roofs that pulled
     // the eye off the hall (and read as candy). Tone only: their roofs go slate; the hall stays the brightest object.
     RECIPES["Ice Rink"] = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return;
