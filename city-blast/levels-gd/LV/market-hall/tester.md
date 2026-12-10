@@ -39,3 +39,7 @@ Result: fun < 4 → **L3 parked** (Lead 09/12). Best state stays round 3 (34ac63
 ## Re-run on next eba2f36 (Level Art post/ground contrast 2.05 → 4.75:1), 5 runs — measures the art change only
 lose 74 · lose 29 · win 95 · lose 74 · lose 75 → 1/5; phê 3, 1, 5, 2, 3. The tower legs are still not read from the start camera
 (found only after turning or after the front houses fall); near misses stop at 74–75 %. Contrast alone does not fix L3. L3 stays parked.
+
+## Layout round (Lead-allowed): front stall pairs wider (B/C ±12, D/E ±17, F/G ±22), tower legs fully visible, 14 TNT, 5 runs
+win 100 · win 99 · win 99 · lose 57 · win 97 → 4/5; phê 4, 3, 4, 2, 4 = 3.4. Legs now found; losses are TNT on wall bodies / roofs.
+Fun < 4 → stays parked at 34ac630 (lane entry reverted to that state).
