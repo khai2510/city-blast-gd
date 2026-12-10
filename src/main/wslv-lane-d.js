@@ -12,7 +12,7 @@
   "Five Eaves": {"tnt":35,"L":{"ftip":"Clear the fallen pieces. They still count."}}    // P3 09/12 round 2: AI testers 2/3 at 36 (too easy for SH); bots at 35: casual 0/10, every loss 84-85 %
     };
     // parked / work in progress (not gated): off unless ?wip=1, so a merge of ws-level never ships them (as lane C, Lead 09/12)
-    var WIP = ["Long Legs","Ice Rink"];
+    var WIP = ["Long Legs","Ice Rink","Floodlit Stand"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     // P0-2 gate A (10/12, look only, physics checked with physprof): CAM-ONE (every level on the one 3/4 camera: no per-level yaw)
     // for this lane's slots, and the yellow pad grown to hold every building (D-blast-PAD) where lv.js check found one outside.
