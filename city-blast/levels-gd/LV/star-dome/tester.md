@@ -19,3 +19,5 @@ bots.js spread 0/3, 81 % (A 32/51 down)
 | impatient | win | 89 | 8/19 +strike | 1 | easy | 2 | ~20 taps ignored for ~6 s after the strike |
 Too easy: the strike does most of the work; half the TNT left in 2 runs.
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 2.7/5
+
+> NOTE (Lead 10/12): the runs above used play.js before ws-feel 6d5a144. On L28 lane C found 1 tap = 3 TNT in every run (harness bug, not the level); its re-measure on the fixed play.js won 2/2, phê 4. Treat the L28 numbers above as INVALID; the L36 "swipe placed TNT" note and possibly its TNT counts are suspect too. L31/L32 had no such symptom but were not re-run.

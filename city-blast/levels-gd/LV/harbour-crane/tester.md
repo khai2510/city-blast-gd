@@ -52,3 +52,5 @@ bots.js spread 3/3, 99 %
 | impatient | lose | 49 | 21/21 | 2 | unfair | 1 | 11 TNT 25 %, crane stands |
 Bot spread says EASY (99 %), people say too hard: tiny on screen, steel rule unclear.
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.0/5
+
+> NOTE (Lead 10/12): the runs above used play.js before ws-feel 6d5a144. On L28 lane C found 1 tap = 3 TNT in every run (harness bug, not the level); its re-measure on the fixed play.js won 2/2, phê 4. Treat the L28 numbers above as INVALID; the L36 "swipe placed TNT" note and possibly its TNT counts are suspect too. L31/L32 had no such symptom but were not re-run.
