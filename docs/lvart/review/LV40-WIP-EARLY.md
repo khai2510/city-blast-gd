@@ -13,3 +13,9 @@ Lvart: khi WIP chốt, mình đổi tông mái cottage (3/4) nếu Level đồng
 - lvart "Ice Rink": cottage có mái `g7roofL` đỏ `#C9714E` → mái đá phiến `#4F5A68` (chỉ tông). Sảnh gạch + mái trắng thành vật nổi nhất. `lv40-wip-slate-roofs.png` (trên trước / dưới sau, bản WIP).
 - Chỉ áp cho toà có mái đỏ của bộ cottage → bản L40 hiện hành (chỉ sảnh) không đổi. 58/58 màn bật = tắt.
 - Loại nhà thấp có sẵn trong bộ dựng (trả lời Level): `g7oShed` (tham số h, vd h 2,4, nx) và `g7oCabin` (nb, side); dùng trong wslv.js. Không thấy loại **gạch** 1 tầng riêng; `g7oCott` cố định 2 tầng.
+
+## 00:50: bố cục hàng sau (ws-level 5ccf8e2) + mái đá phiến
+`lv40-backrow-slate.png` (trái WIP cũ mái đỏ, phải bố cục mới + lvart).
+- Khung: sảnh lại chiếm ~75 % bề ngang ✓ (trước ~45 %). Sảnh là vật nổi nhất ✓.
+- Vật lý: lvart bật = tắt (1518c5d2f9f9 / 4f95cc9b527d).
+- **Chân cottage:** 4 nhà hàng sau đứng thẳng sau sảnh → chân **không thấy** ở camera mở màn (chỉ mái + tầng 2 lộ); 2 nhà ngoài (x ±10,8) lộ một phần ở hai đầu. Nếu bài học là "đổ sảnh ra sau đè cottage" thì đây là đúng (chân không cần thấy); nếu người chơi phải tự nổ cottage thì cần chân lộ → lùi hàng z −18 sang x ±14 (ra ngoài bề ngang sảnh) hoặc chấp nhận.
