@@ -16,3 +16,13 @@ Chung: thanh % chỉ hiện khi nổ (UI, ngoài scope). Bản play.js dùng ở
 Không có thẻ giới thiệu bật ra; chỉ có bong bóng "SWIPE TO TURN" (bàn tay + mũi tên) tới khi đặt quả đầu tiên. Bom thừa không có thưởng thấy được (UI/kinh tế, ngoài scope).
 
 TỔNG: người 5 · thắng lần đầu 5/5 · phê 3.4/5
+
+## Xem lại V2 (10/12): văn phòng ga 8 × 8 m ở góc trước phải, bãi r 31 — đưa lên
+| Người | Kiểu | Kết quả lần đầu | % | TNT dùng | Đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|---|---|
+| t6 | rải đều | thắng | 91 | 18/22 | 3 | 4 | đợt 1 tháp + cánh trái đổ cùng lúc |
+| t7 | "1 quả chân mọi toà" + tháp | thua sát | 79 | 22/22 | 3 | 2 | một nhà nhỏ bên trái đứng qua 2 đợt bom chân; câu khi thua "Turn the view. Tip it over the back." |
+| t8 | nóng vội (18 quả một lần) | thắng | 96 | 22/22 | 2 | 5 | 73 % một đợt |
+Spread 72 % ✓ · bot thường 10/10 · TNT dùng 70 %.
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5

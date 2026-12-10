@@ -62,4 +62,4 @@ Bot spread (mọi TNT một đợt, đều mọi toà, tầng thấp) trên bả
 | gộp | — | 67 % | 10/10 | 71 % | 50 / 44 | 92 / 69 | r 27 |
 | V1 | nhà tín hiệu F ra góc trước phải (26, 10) | **81 %** | 9/10 | 61 % ✗ | 62 / 56 | 91 / 73 | F ra ngoài |
 | V2 | F thành văn phòng ga 8 × 8 m, 3 chân mỗi mặt, ns 4, ở (24, 10); bãi r 31 | **72 %** ✓ | **10/10** | **70 %** | 53 / 48 | 90 / 77 | ok (r 31) |
-Kho hàng E vẫn khuất sau tháp (đó là bài học xoay camera). V2: tester AI đang chạy.
+Kho hàng E vẫn khuất sau tháp (đó là bài học xoay camera). V2 tester AI: 2/3 (91, 79, 96 %), phê 3,7 → đạt cả 3 mục tiêu của Lead; **V2 đưa lên** (chỉ slot 16).
