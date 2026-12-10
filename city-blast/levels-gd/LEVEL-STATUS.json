@@ -525,12 +525,12 @@
    "name": "Roadside Motel",
    "tier": "N",
    "lesson": "It falls where the legs go. Look round",
-   "tnt": 10,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "tnt": 21,
+   "firstTryWin": "3/3 AI testers (WIP r1) · casual 10/10 · expert 10/10",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 62,
+   "tntUsedOnWin": 66,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "4",
@@ -539,12 +539,12 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, best-3 68 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 68,
-   "half": 100
+   "issue": "rebuilt WIP by Level (moved from lane B 10/12): 1950s hotel ~62 m on 4 legs behind an L motel + 2 concrete blocks; gate 3 PASS, gate 4 FAIL (lever); legs seen only after rotating",
+   "next": "WIP hidden; gate 4 with Khai (lever lessons); Level Art look pass",
+   "updated": "2026-12-10",
+   "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
+   "best3": 17,
+   "half": 98
   },
   {
    "n": 23,
