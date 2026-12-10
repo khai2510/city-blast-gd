@@ -134,3 +134,11 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - Giữ lại (đóng băng 11–58): ws-level L56 r2 (6 TNT) + L58 r1 (8 TNT) đã duyệt, chờ Khai mở lại. L4 r1 (WIPX) đang thử 12 TNT.
 - Cần Khai mới: 43 (L48 chùa), 44 (L56 ngọn kim), 45 (L1 nút BLAST/thẻ thắng), 46 (L3 'Blast again!' sớm).
 - Chờ: lane A L7–9 → L5 lvbarn → L3 fx1267 · lane B L10 · lane C L6 · Level D L4 @12 TNT · Level Art L7–10 sau ghi chú lane A.
+
+## 10/12 10:00 Lead hourly (focus L1–10)
+- next ea3ebaa (staging86): lane A L3/L7 notes, Feel FIX-1272 OFF + FIX-1267 r2 (counter pulse, flag off) + play.js game-s, Level Art L7 r2 (&lvl7=2). physprof L1/3/4/6/7/8/10/12/32 identical, check-fix 46/46.
+- FIX-1272 closed: wave-1 waits 3.8–6.4 game-s; tester "30–47 s" = box wall time.
+- Feel tap audit L1–10: placement 6–21 ms except FIX-1236 double-tap hold (600–900 ms on L3/L6/L8) → FIX-1273 approved (hold only on the TNT's own member; default ON if TAP2 + hashes + ms pass). FIX-1274 (nearest-visible snap) parked under Khai row 37 (TAPEXACT). Haptic: phone check.
+- L10 r1 (lane B, wip): 2/3 phê 3.5, gates 3/7 fail → r2 approved (last round): 11 TNT, bin D in fall line, house C moved. Ships only if ~2/3, phê ≥ 3.7, TNT used ≥ 70 %.
+- L7: colour r1 failed (0/4 tries); Level Art r2 strong red/grey wings (&lvl7=2), lane A testing. Then Level D surroundings round if still failing (2 TNT per elevator caps ~64 %).
+- Sheet "Level · Hiện trạng" rows L1–10 rewritten with tester numbers (English).
