@@ -37,7 +37,7 @@ Idea: each bin falls about one tower length, so the house sits right in its fall
 - Coins: "+1 TNT · 150 · NEED MORE" and "+10" were unclear (economy UI, outside scope).
 
 ## Verdict
-After 2 rounds (max): tester 3/3 ✓, spread 82 % ✓, phê 3.5 ✗ (goal 3.7). Parked at r2 with numbers. Next lever if Lead wants one: TNT 14 → 12 for tension (risk: back to the r1 near-misses).
+After 2 rounds (max): tester 3/3 ✓, spread 82 % ✓, phê 3.5 ✗ (goal 3.7). Parked at r2 (2 rounds used). Phê 3.5 still below 3.7. Lead 10/12: r2 clearly beats live → approved for live (?wip=1 guard removed); merged together with Level's commit removing lane D's two Twin Hoppers lines. House height 4.5 m is an lv.js line, noted only.
 
 ## lv.js check --fast (r2 build, lane D L52 lines removed)
 Fails, same as live (spec §A, 10/12): main tower 35 m < 60 m (concrete stage), houses C/D < 15 m (r2: 4.5 m; live 8.4 m), TNT 14 ≤ 20 (§3), layout same type as slot 51 (Water Tower Hill). The tester line reads lane D's `tester.md`, not these runs. Passes: 82 bodies, all inside pad r 22, CAM-ONE, lesson differs from slots 51/53, spec + figure.
