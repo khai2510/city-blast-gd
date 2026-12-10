@@ -41,12 +41,6 @@
     // stop hiding each other and the barn's legs show. Silo sizes, barn, TNT and rules unchanged; yaw 0 (CAM-ONE).
     if(/[?&]wip=1/.test(location.search) && W["Shot Tower"]){ var e5 = JSON.parse(JSON.stringify(W["Shot Tower"]));
       var P5 = {"B":[-3,-12],"C":[13,-12],"E":[5,6],"F":[20,4]}; (e5.set||[]).forEach(function(p){ if(P5[p.id]){ p.x = P5[p.id][0]; p.z = P5[p.id][1]; } }); W["Shot Tower"] = e5; }
-    // L8 Coaling Tower r3 (Lead 10/12, ?wip=1 only): tier H measured too easy (first try 2/3). L8's live entry is lane D's merge:1 entry
-    // (TNT 8, B moved), and lane D loads after lane B, so under ?wip=1 only this key gets a getter that returns lane D's entry with
-    // lane B's change on top (wslv.js reads the lane entries after all lanes load). Hero unchanged, no yaw. Off ?wip=1 nothing is touched.
-    if(/[?&]wip=1/.test(location.search)){ var l8 = W["Airfield Tower"];
-      Object.defineProperty(W, "Airfield Tower", { enumerable:true, configurable:true, set:function(v){ l8 = v; },
-        get:function(){ if(!l8) return l8; var e = JSON.parse(JSON.stringify(l8)); e.tnt = 7; return e; } }); }
     // L10 Fire Lookout (Lead 10/12): loss line names only what the opening view shows; text only, lane A's layout untouched.
     if(W["Monorail Station"] && W["Monorail Station"].L) W["Monorail Station"].L.ftip = "Blow one side's legs to tip the tower.";
   })();
