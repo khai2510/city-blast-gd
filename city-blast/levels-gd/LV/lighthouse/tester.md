@@ -34,3 +34,13 @@ TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5
 | impatient | yes | 1 | 3 | 13/13 | 96 | 3 |
 Confusing: each camera angle hides one building (back house at the start, a tower behind the lighthouse after rotating); the lighthouse base survived 3 TNT; leftover bits cost extra blasts.
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.3/5
+
+# Re-test 10/12 on next 99b0d4e (lane D r1 live: 12 TNT), 3 fresh players who cleared L1-3
+| Player | First try | Blasts | TNT | Seconds | % per blast | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes | 1 | 11/12 | 65 | 98.9 | 3 |
+| careful | yes | 2 | 12/12 | 125 | 45 → 94 | 4 |
+| impatient | yes | 3 | 12/12 | 122 | 66 → 72 → 93 | 4 |
+Where the short blasts came from (no losses): 1 TNT on one leg of a 4-legged building leaves it standing (green tower leaning, both stilt houses) (2/3); the two middle stilt houses overlap on screen, so taps go to the wrong house's legs (2/3); the impatient player skipped the small houses in blast 1. The yellow tower falls from 1 TNT while the look-alike green one does not ("felt random").
+Casual: "looks scary, plays easy, no real puzzle". 85 % target only visible during a blast (3/3).
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
