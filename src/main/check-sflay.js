@@ -89,7 +89,9 @@ const layout = async (p, W, H, tag) => {
   }
   // ================= SF3 fresh save, L1: three padlocks; a real tap on one = wiggle, nothing placed, no toast
   if (want('lock')) {
-    const p = await open('', seed({ level: INFO.plain, bseen: {}, bst: {} }));
+    // (10/12) FIX-1256 opens a booster on any level past its unlock level and FIX-1258 hides a locked chip until 1 level before: this
+    // item tests the padlock itself, so it runs with both off (their own effect: docs/feel/fix1256-58.png)
+    const p = await open('&fx1256=0&fx1258=0', seed({ level: INFO.plain, bseen: {}, bst: {} }));
     await playIn(p); await openDone(p); await p.waitForTimeout(800);
     const r = await SF(p), locks = ['wreck', 'net', 'sky'].filter(k => r[k] && r[k].lock && r[k + 'Lk']);
     const w0 = await p.evaluate(() => window.__blast.sflay.wig().n), s0 = await p.evaluate(() => window.__blast.state().placed);

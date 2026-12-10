@@ -316,7 +316,10 @@
     //   Now the floor is MIN38 px with up to x CAP38 (fx1216-patch.js makes chargeFace read window.__tntMin / __tntCap). Look only: the
     //   charge, its attach point and the blast are unchanged. FX.tntPx() = the markers' on-screen heights. ?fx1238=0 = before.
     FX.tntMin = Q16.get("fx1238") === "0" ? 0 : (+Q16.get("tntmin") || 46);
-    if(FX.tntMin){ window.__tntMin = FX.tntMin; window.__tntCap = +Q16.get("tntcap") || 4; }
+    // FIX-1257 (Lead 10/12, UX/UI tester UX-213, L15: "a placed TNT is ~20 px, lost on red brick"): the x4 cap stopped the 46 px floor on
+    //   far cameras (L15 marker 26 px tall, the red sticks inside it ~15 px). Cap x8, so the floor holds (sticks ~28 px). Size only, no
+    //   outline (TNT outline waits for Khai, TF6). ?fx1257=0 = x4 as before.
+    if(FX.tntMin){ window.__tntMin = FX.tntMin; window.__tntCap = +Q16.get("tntcap") || (Q16.get("fx1257") === "0" ? 4 : 8); }
     var _v38 = new THREE.Vector3();
     FX.tntPx = function(){ return charges.filter(function(c){ return !c.fired; }).map(function(c){ var g = c.mesh, sp = null; if(!g) return null; g.traverse(function(o){ if(!sp && o.isSprite) sp = o; }); if(!sp) return null;
       g.getWorldPosition(_v38); var d = Math.max(0.1, camera.position.distanceTo(_v38)), pxm = innerHeight/(2*Math.tan(camera.fov*Math.PI/360)*d);
@@ -458,6 +461,21 @@
     FX.winSkip = 0;
     if(Q16.get("fx1255t") === "1"){ var w55 = 0, sr55 = showResult; showResult = function(){ var r = lastResult, o = sr55.apply(this, arguments); try{ w55 = r && r.ok && !manual ? performance.now() : 0; }catch(e){} return o; };
       document.addEventListener("pointerdown", function(){ try{ if(w55 && screen === "result" && lastResult && lastResult.ok && performance.now() - w55 >= 800){ var nc = document.getElementById("bNew"); if(nc && !nc.classList.contains("hidden")) return; w55 = 0; FX.winSkip++; goHome(); } }catch(e){} }, { capture:true, passive:true }); }
+    // FIX-1256 (Lead 10/12, UX/UI tester UX-216, L30: the ball chip said "Unlocks at Level 19"): bstUnlocked read only save.bseen (set
+    //   when the booster's NEW! card is claimed), never the level, so a save without that mark kept a booster locked forever. Now a booster
+    //   is also usable on any level AFTER its unlock level (intro.lockLv); on the unlock level itself its card still introduces it.
+    //   ?fx1256=0 = before.
+    FX.unl56 = 0;
+    if(Q16.get("fx1256") !== "0" && typeof bstUnlocked === "function"){ var bu56 = bstUnlocked; bstUnlocked = function(k){ if(bu56.apply(this, arguments)) return true;
+        try{ if(BOOST[k] && BOOST[k].hidden) return false; var n = window.__blast.intro && window.__blast.intro.lockLv(k); if(n && levelIdx + 1 > n){ FX.unl56++; return true; } }catch(e){}
+        return false; }; }
+    // FIX-1258 (Lead 10/12, UX/UI tester UX-215: "3 grey lock chips with no label on the HUD from L1"): a locked booster chip is shown
+    //   only from 1 level before it opens (intro.lockLv - 1); earlier it is hidden (display none on the chip and its tap catcher; sflay places each chip absolutely, so nothing else moves). Removes, adds
+    //   nothing. ?fx1258=0 = before.
+    if(Q16.get("fx1258") !== "0"){ (function tk58(){ try{ var bar = document.getElementById("bbar"); if(bar) bar.querySelectorAll("[data-k]").forEach(function(e){ var k = e.dataset.k, hide = false;
+            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - 1; } }catch(x){}
+            if(hide !== (e.dataset.h58 === "1")){ e.dataset.h58 = hide ? "1" : ""; [e, document.querySelector('.sfLk[data-k="' + k + '"]')].forEach(function(o){ if(o){ if(hide) o.style.setProperty("display", "none", "important"); else o.style.removeProperty("display"); } }); } }); }catch(e){}
+        setTimeout(tk58, 200); })(); }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
