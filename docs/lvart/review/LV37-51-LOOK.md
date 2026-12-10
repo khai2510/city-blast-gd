@@ -9,3 +9,7 @@
 "Chân bồn nào hướng về nhà nào": hai nhà hai bên cùng gạch đỏ. Hai cách bằng màu:
 - (a) sơn hai cặp chân bồn theo màu của nhà phía đó → đây là gợi ý chỗ đặt (NOHINT), Level Art không khuyên.
 - (b) **đề xuất**: cho hai nhà hai màu khác hẳn nhau (ví dụ trái gạch đỏ, phải gạch vàng / kem), chân bồn giữ trung tính. Người chơi gọi được "nhà đỏ / nhà vàng" và tự nhìn hướng đổ; không có dấu trên chân.
+
+## L51 làm theo (b) (Lead 10/12, 76de5ef)
+- Nhà C (bên phải) gạch vàng kem `#D2B06E` (mạch / gờ `#A8864E`, `#C9A463`); nhà B giữ gạch đỏ; chân bồn không đổi.
+- Ảnh `l51-houses-before-after.jpg`. Vật lý: 58 màn 0 khác.
