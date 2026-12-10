@@ -565,6 +565,8 @@
     // nothing at the TNT spot itself: the ground-storey timber legs (wpost, bottom at the ground, > 2 m) and their own brackets go
     // creosote dark, so the legs read as the dark load-bearing frame against the sand and the plank walls above.
     // Lead 10/12: ON by default for 3 / 5 / 7 / 8 (?lvlegs=0 turns it off); L44 stays behind ?lvlegs=1 (testers first)
+    // ?lvdrumdbg=1 / 2 (measurement only): red drums black / white (render tint only), for the drum / surround contrast measure
+    var DRUMDBG = QA.get("lvdrumdbg");
     var LEGQ = QA.get("lvlegs"), LEGS = LEGQ !== "0", LEGDK = 0x3E2C20, LEGOPT = { "Glass Spine":1 };
     var BROWN = { 0x8a5a33:1, 0x7a4e2a:1, 0x5a3a22:1, 0x6b4428:1 };
     var legsWood = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
@@ -592,6 +594,7 @@
     buildScene = function(P){ var r = bs0.apply(this, arguments); LA.lv = P && P.name;
       if(!OFFA && P && RECIPES[P.name]){ try{ RECIPES[P.name](parts(), H, P); LA.n++; }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
       if(!OFFA && LEGS && P && LEGFIX[P.name] && (!LEGOPT[P.name] || LEGQ === "1")){ try{ LA.legs.n = LEGFIX[P.name](parts(), H, P); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
+      if(DRUMDBG){ blocks.forEach(function(b){ if(b.key === "tank"){ b.tint = DRUMDBG === "2" ? 0xFFFFFF : 0x000000; (b.kd || []).forEach(function(q){ q.c = b.tint; }); } }); }
       if(LEGDBG){ try{ legDbg(parts()); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
       return r; };
     if(typeof LANDMARK_BUILD !== "undefined" && LANDMARK_BUILD.scene === bs0) LANDMARK_BUILD.scene = buildScene;
