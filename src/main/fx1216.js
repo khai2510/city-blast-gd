@@ -671,7 +671,10 @@
           if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
           var h = null; try{ h = window.__blast.tap2.pickExact(e.clientX, e.clientY); }catch(x){} if(!h || h.keep || h.i < 0) return;
           if(keep82.some(function(k){ return k.i === h.i; }) || keep82.length >= 3) return;
-          keep82.push({ i:h.i, t:performance.now() }); FX.b82.kept++; if(!run82){ run82 = true; setTimeout(play82, 200); } }, { capture:true, passive:true }); }catch(e){} }
+          keep82.push({ i:h.i, t:performance.now() }); FX.b82.kept++; if(!run82){ run82 = true; setTimeout(play82, 200); }
+          // Lead 10/12 (FIX-1283 A/B on2: "WAIT UNTIL IT STOPS MOVING, then the TNT came anyway: confusing"): a kept tap is not refused,
+          //   so the polish wait toast this same tap raises ("Swinging…" / "Wait until it stops moving") is taken down; the TNT is the answer
+          [0, 60, 200].forEach(function(ms){ setTimeout(function(){ try{ var t = document.getElementById("toast"); if(t && /^(Swinging|Wait until it stops moving)/.test(t.textContent) && t.classList.contains("on")){ t.classList.remove("on"); FX.b82.quiet = (FX.b82.quiet || 0) + 1; } }catch(x){} }, ms); }); }, { capture:true, passive:true }); }catch(e){} }
     // FIX-1283 (Lead 10/12, L9 A/B: 4/6 runs lost their first 1-2 taps BEFORE the forced ball step's dim was up), OFF by default:
     //   ?fx1283=1. Measured (fresh L9): the tap lands in "build" (the level drop-in, first play: FIX-1225 only keeps retries), tap2
     //   answers with its grey ring only; the forced step opens ~1 s later. Now on a level whose intro still has a forced step to show
