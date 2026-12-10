@@ -1453,8 +1453,8 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT",
-   "next": "",
+   "issue": "too easy, tight on TNT | 10/12 TUNE test: weaker mid piers (rc) or hold 1.5 drop casual bots 7/10 -> 2/10 (early lopsided fall spoils the cleanup); the standing frame after wave 1 IS the lesson (cracked RC stays cracked). Low phê (3.0) is the silent settle between waves (Feel) and the dollhouse skeleton look (Level Art).",
+   "next": "no change (Lead 10/12); Feel: settle feedback; Level Art: cracked piers / wall chunks",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 22,
