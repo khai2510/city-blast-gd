@@ -38,3 +38,8 @@ Idea: each bin falls about one tower length, so the house sits right in its fall
 
 ## Verdict
 After 2 rounds (max): tester 3/3 ✓, spread 82 % ✓, phê 3.5 ✗ (goal 3.7). Parked at r2 with numbers. Next lever if Lead wants one: TNT 14 → 12 for tension (risk: back to the r1 near-misses).
+
+## lv.js check --fast (r2 build, lane D L52 lines removed)
+Fails, same as live (spec §A, 10/12): main tower 35 m < 60 m (concrete stage), houses C/D < 15 m (r2: 4.5 m; live 8.4 m), TNT 14 ≤ 20 (§3), layout same type as slot 51 (Water Tower Hill). The tester line reads lane D's `tester.md`, not these runs. Passes: 82 bodies, all inside pad r 22, CAM-ONE, lesson differs from slots 51/53, spec + figure.
+These architecture fails need a rebuild (hero ≥ 60 m, side buildings ≥ 15 m, TNT > 20), which is outside this revisit's brief (hero unchanged). Note: r2 trades house height for visible legs.
+Before/after: `docs/levels/52-twin-hoppers-laneb-before-after.png`.
