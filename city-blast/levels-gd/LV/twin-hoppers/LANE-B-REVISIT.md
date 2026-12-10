@@ -43,3 +43,12 @@ After 2 rounds (max): tester 3/3 ✓, spread 82 % ✓, phê 3.5 ✗ (goal 3.7). 
 Fails, same as live (spec §A, 10/12): main tower 35 m < 60 m (concrete stage), houses C/D < 15 m (r2: 4.5 m; live 8.4 m), TNT 14 ≤ 20 (§3), layout same type as slot 51 (Water Tower Hill). The tester line reads lane D's `tester.md`, not these runs. Passes: 82 bodies, all inside pad r 22, CAM-ONE, lesson differs from slots 51/53, spec + figure.
 These architecture fails need a rebuild (hero ≥ 60 m, side buildings ≥ 15 m, TNT > 20), which is outside this revisit's brief (hero unchanged). Note: r2 trades house height for visible legs.
 Before/after: `docs/levels/52-twin-hoppers-laneb-before-after.png`.
+
+## Live vs lane B r2 (10/12, Lead asked for live numbers)
+| | Live (ws-level c15d25a) | Lane B r2 |
+|---|---|---|
+| AI testers, first try | 0/3 (83 · 83 · 76) | 3/3 (89.3 · 88.5 · 85) |
+| Phê | 3.2 | 3.5 |
+| Spread bot | 76 % (lose) | 82 % (lose) |
+| Houses C/D height | 8.4 m | 4.5 m |
+Live tester rows are from lane D's `tester.md`; the live spread figure was measured here on the live build. Lead 10/12: parked, kept behind ?wip=1, not merged; no TNT 12 trial.
