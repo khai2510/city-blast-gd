@@ -16,7 +16,7 @@ Rankings (easiest → hardest):
 Mean rank (1 = easiest): L9 2.0 · L6 2.3 · L10 2.3 · L8 4.0 · L7 4.3.
 
 Reading:
-- L7 (Normal) is the hardest in practice: the only level lost on first try (2/3 lost), 1 TNT per elevator is not enough and the end-on row hides elevators until you rotate; the "two legs on one side" rule only on the lose card. (These runs are without &lvl7=2.)
+- L7 (Normal) is the hardest in practice: the only level lost on first try (2/3 lost), 1 TNT per elevator is not enough and the end-on row hides elevators until you rotate; the "two legs on one side" rule only on the lose card. (These runs already had the &lvl7=2 colours: default since f6f1117, Lead 10/12.)
 - L8 (Hard) is won first try 3/3 but always at the line (85 / 86 / 87, careful with 0 TNT left): it reads as "tense" (careful: hardest) or "lucky / hard only on paper" (2/3). Not the easiest here (lane C's "easiest for 2/3" not reproduced), but no near-miss losses either.
 - L9 is the easiest for 2/3 because the wrecking ball does most of the work.
 - Careful player bought Blast Power +8 % after L8, so L9-L10 were easier for them.
