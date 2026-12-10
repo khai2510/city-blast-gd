@@ -72,3 +72,4 @@ Bãi lớn hơn / thêm toà có sẵn (bố cục, không phải yếu tố m�
 | W1 | + cặp nhà phố H/I hai bên bãi cỏ (∓20, z +12), bãi r 32 | 513 ⚠ | 10/10 | **78 %** ✓ | 3 % | 22 % | 8,3 |
 | W2 | W1, mỗi nhà bớt 1 tầng (B–E 5 tầng 19,0 m; F–I 4 tầng 15,6 m) | **441** ✓ | 10/10 | **74 %** ✓ | 3 % | 20 % | **7,1** |
 W2: mọi cổng tự động đạt (kiến trúc, 1, 3, 4, 6, 7, 11); chờ tester AI.
+Tester AI W2: **1/3** thắng lần đầu (47 %, 95 %, 81 %), phê 3,0 — người chơi thường đặt bom cao hơn bot nên thua; kiểu "1 quả chân mọi toà" thắng dễ. Hết 2 vòng: W2 để sau `?wip=1`, chờ Lead chọn (bản gộp: TNT dùng 57 %, người chưa đo; W2: mọi cổng tự động đạt, người 1/3). Ảnh: `docs/levels/14-crescent-row-wide-before-after.png`.
