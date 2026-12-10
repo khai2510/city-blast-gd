@@ -518,6 +518,24 @@
       st63.textContent = "html.fx1263g #coins .coin, html.fx1263g #feelLay .coin{visibility:hidden!important}"; document.head.appendChild(st63);
       (function tk63(){ try{ var on = screen === "game" && !manual && !!(window.__blast.tap2 && window.__blast.tap2.flags && window.__blast.tap2.flags().coin);
           if(on !== document.documentElement.classList.contains("fx1263g")){ document.documentElement.classList.toggle("fx1263g", on); if(on) FX.coinHide++; } }catch(e){} setTimeout(tk63, 120); })(); }
+    // FIX-1264 (Lead 10/12, L31 lane C 5/9 runs: "after a Sky Strike no TNT for 3-20 s, no feedback; targeting can stay stuck"): the
+    //   strike held every tap (skyTap returns true while skyLive) from the marker until the whole building settled (stab 0.4 s or
+    //   SKY.settleMax). Same cure as the ball (FIX-1231): the hold ends 0.5 s after the impact; the win / fail check the resolve did is
+    //   kept by a watcher that runs the same verdict once the scene settles (if no new strike / wave started). Also a tap on a member
+    //   whose roof column skyTop() could not find returned "none" and stayed armed with no word: it now strikes the tapped member's own
+    //   top. Input / timing only: the same bodies and steps. ?fx1264=0 = before.
+    FX.skyEarly = 0; FX.skyLate = 0; FX.skyTopFb = 0;
+    if(Q16.get("fx1264") !== "0" && typeof skyStep === "function"){ var watch64 = false;
+      var ss64 = skyStep; skyStep = function(){ var w = skyLive;
+        if(w && w.hit && !manual && gameT - w.hitT > 0.5){ FX.skyEarly++; watch64 = true; skyLive = null; try{ if(typeof l6Frozen !== "undefined") l6Frozen = false; bstSync(); syncHUD(); }catch(e){} return; }
+        var o = ss64.apply(this, arguments);
+        try{ if(watch64 && !skyLive && phase === "plan" && !manual && settled()){ watch64 = false; if(typeof l6RestStart === "function" && !noFinish) l6RestStart(); updateLiveHUD(); var v = verdict();
+              if(v.ok || v.code === "collateral" || v.code === "street"){ FX.skyLate++; finish(); } else { bstSync(); syncHUD(); } }
+            else if(watch64 && (phase !== "plan" || screen !== "game")) watch64 = false; }catch(e){}
+        return o; };
+      if(typeof skyTop === "function"){ var st64 = skyTop; skyTop = function(x, z){ var r = st64.apply(this, arguments); if(r || !FX.pick64) return r;
+          var b = FX.pick64; FX.skyTopFb++; return { y:b.P.y + b.half[1], b:b }; };
+        var sk64 = skyStrike; skyStrike = function(b){ FX.pick64 = b && !b.dead && b.rb && !b.anchor && !b.keep ? b : null; try{ return sk64.apply(this, arguments); } finally { FX.pick64 = null; } }; } }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
