@@ -12,3 +12,17 @@ Bots: base casual 3/5, spread 5/5 (95 %); r1 casual 2/5 (50/50/88/50/90), spread
 Before (lane A / Lead): 2/3, phê 3.7. Now 2/3, phê 3.0: no gain. The wins are easy (97–98 % with TNT spare), the loss is far (46 %), not a near-miss. Visibility fixed (all buildings seen), but showing B made it easier, and 1 TNT less did not offset it. Not for live; r1 stays in WIPX.
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.0/5
+
+## Level D r2 10/12 (Lead OK, last round) — ws-level ddafed3 (WIPX): r1 layout + TNT 10 → 8; testers have cleared L1–7
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c (impatient) | thắng | 87 | 8/8,2w | 4 | 45 % then 87 %; "close only at the end" |
+| a (careful) | thắng | 87 | 6/8,2w | 3.5 | 37 % then 87 %; back tower hidden after rotating |
+| b (spreader) | thua | 78 | 8/8,2w | 4 | 7 % short (3 TNT wasted on the bunker); run 2 win 88 % with 2 on each tower |
+
+Bots at 8: casual 0/5 (19–51 %), spread 5/5 (98 %).
+vs r1 (10 TNT): 2/3 still, but now the wins are tight (87 %, 2 % over) and the loss is a near-miss (78 %), phê 3.8 (r1 3.0, before 3.7). The far "walls not legs" loss is gone for players who know L1–7.
+Lead bar was ~1/3 + near-misses + phê ≥ 3.7: phê and near-miss met, win count 2/3 (above 1/3). Kept in WIPX for the Lead's call.
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.8/5

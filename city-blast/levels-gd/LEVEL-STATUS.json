@@ -209,7 +209,7 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT | Level D r1 10/12 (WIPX: water tower B visible, TNT 10): testers 2/3 (97/98/46), phê 3.0; wins easy, loss far; not for live.",
+   "issue": "first-try win in band, tight on TNT | Level D r1 10/12 (WIPX: water tower B visible, TNT 10): testers 2/3 (97/98/46), phê 3.0; wins easy, loss far; not for live. | r2 10/12 (WIPX, TNT 8): testers 2/3 (87/87 tight, 78 near-miss), phê 3.8; bots casual 0/5, spread 5/5 (98 %).",
    "next": "keep the old version; move the \"clear the front, reach the back\" lesson to a Normal level (recommended)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
