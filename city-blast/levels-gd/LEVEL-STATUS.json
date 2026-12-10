@@ -40,7 +40,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 100,
-   "half": 100
+   "half": 100,
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 2,
@@ -62,7 +64,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 45,
-   "half": 47
+   "half": 47,
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "96 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 3,
@@ -85,7 +89,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 52,
-   "half": 58
+   "half": 58,
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "33 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 4,
@@ -93,22 +99,24 @@
    "tier": "N",
    "lesson": "Two legs side by side tip it over",
    "tnt": 12,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "1/3 AI testers (Level D r1: side buildings re-spaced, 12 TNT, ws-level on next 7764b06); r1 at 11 TNT 0/3 phê 4.0",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 70,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.8,
    "gatesFailed": [
     "6",
     "7"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band",
+   "issue": "too easy, TNT used in band | Level D r1 10/12: all 5 buildings readable from the opening view; 11 TNT 0/3 phê 4.0, 12 TNT 1/3 (94.2/61/83.4) phê 3.8; bots casual 5/5, spread 98-99 %; gate 3 46 %, gate 4 39 %.",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 48,
-   "half": 62
+   "half": 62,
+   "spread-touch": "98 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "100 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 5,
@@ -131,7 +139,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 47,
-   "half": 51
+   "half": 51,
+   "spread-touch": "66 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 6,
@@ -155,7 +165,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 54,
-   "half": 55
+   "half": 55,
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 7,
@@ -177,30 +189,34 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 44,
-   "half": 50
+   "half": 50,
+   "spread-touch": "92 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "100 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 8,
    "name": "Coaling Tower",
    "tier": "H",
    "lesson": "Two legs side by side on every building (planned: clear the front to reach the back)",
-   "tnt": 11,
-   "firstTryWin": "4/10 casual · 10/10 expert",
+   "tnt": 8,
+   "firstTryWin": "2/3 AI testers (Level D r2: water tower B visible, 8 TNT; wins 87/87, loss 78)",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.8,
    "gatesFailed": [
     "0",
     "7"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT",
-   "next": "keep the old version; move the \"clear the front, reach the back\" lesson to a Normal level (recommended)",
-   "updated": "2026-12-09",
+   "issue": "first-try win in band, tight on TNT | Level D r1 10/12 (WIPX: water tower B visible, TNT 10): testers 2/3 (97/98/46), phê 3.0; wins easy, loss far; not for live. | r2 10/12 (WIPX, TNT 8): testers 2/3 (87/87 tight, 78 near-miss), phê 3.8; bots casual 0/5, spread 5/5 (98 %).",
+   "next": "LIVE 10/12 (Lead OK). Hero change still with Khai row 34.",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 46,
-   "half": 82
+   "half": 82,
+   "spread-touch": "95 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "28 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 9,
@@ -224,7 +240,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 41,
-   "half": 43
+   "half": 43,
+   "spread-touch": "91 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "91 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 10,
@@ -247,7 +265,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 43,
-   "half": 44
+   "half": 44,
+   "spread-touch": "98 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "97 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 11,
@@ -267,7 +287,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 31,
-   "half": 35
+   "half": 35,
+   "spread-touch": "97 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 12,
@@ -293,7 +315,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 63,
-   "half": 73
+   "half": 73,
+   "spread-touch": "98 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "93 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 13,
@@ -313,10 +337,12 @@
    "meetsStandard": false,
    "issue": "too easy, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 32,
-   "half": 36
+   "half": 36,
+   "spread-touch": "75 % OK (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "37 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 14,
@@ -339,10 +365,12 @@
    "meetsStandard": false,
    "issue": "too easy, TNT to spare, best-3 76 %, TNT 14 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 76,
-   "half": 99
+   "half": 99,
+   "spread-touch": "79 % OK (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "38 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 15,
@@ -365,10 +393,12 @@
    "meetsStandard": false,
    "issue": "rebuilt by lane B (f20e96e): Bell Tower Hall, 22 TNT; gate 3 FAIL (best-3 55 %), bots use 74 % of TNT, phê 3.3",
    "next": "parked on gate 3 (lever-lesson question to Khai)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "Lead 09/12 (lane B numbers, next f20e96e)",
    "best3": 55,
-   "half": 100
+   "half": 100,
+   "spread-touch": "70 % OK (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "17 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 16,
@@ -391,36 +421,38 @@
    "meetsStandard": false,
    "issue": "too easy, TNT to spare, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 71,
-   "half": 98
+   "half": 98,
+   "spread-touch": "76 % OK (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 17,
-   "name": "Bathhouse",
+   "name": "Guild Square",
    "tier": "N",
-   "lesson": "Small blasts drop it in place. Keep blue clear",
-   "tnt": 11,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "lesson": "Steer it away from the blue hospital",
+   "tnt": 22,
+   "firstTryWin": "9/10 casual",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 65,
+   "tntUsedOnWin": 64,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
-    "4",
-    "6",
     "7",
-    "A"
+    "8"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, best-3 88 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 88,
-   "half": 91
+   "issue": "lane B r1 live: gate 3 best-3 68 % (block) / 61 % (game), TNT used 64 %; AI testers 2/3 first try (87, 90 %; 1 loss 58 %), phê 4.0",
+   "next": "parked at r1 (gate 3 = lever lesson, Cần Khai row 15)",
+   "updated": "2026-12-10",
+   "source": "lane B ws-lv-b LV/guild-square/1-GD-SPEC.md + tester.md",
+   "best3": 68,
+   "half": 73,
+   "spread-touch": "78 % OK (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "83 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 18,
@@ -439,36 +471,38 @@
    "meetsStandard": false,
    "issue": "lane B round 4 kept (30 TNT, layer7 hrc n=2); round 5 rejected",
    "next": "parked at r4",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "Lead 09/12 (lane B)",
    "best3": 3,
-   "half": 28
+   "half": 28,
+   "spread-touch": "33 % WALL (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "26 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 19,
-   "name": "Valley Station",
+   "name": "College Towers",
    "tier": "N",
    "lesson": "It falls toward the legs you break. Turn around",
-   "tnt": 10,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "tnt": 21,
+   "firstTryWin": "9/10 casual (r1) · 7/10 (r2)",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 55,
+   "tntUsedOnWin": 60,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
     "3",
     "4",
-    "6",
-    "7",
-    "A"
+    "7"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, best-3 71 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 71,
-   "half": 97
+   "issue": "lane A r1/r2: twins 46.4/42.6 m + six 15.6 m halls; best-3 67 % (r1) / 69 % (r2), half 89 % / 73 %, TNT used 60 % / 56 %: a falling tower clears its hall arm in one blast",
+   "next": "needs a layout with no hall row in a tower's fall band, or Khai's lever decision (row 15)",
+   "updated": "2026-12-10",
+   "source": "lane A ws-lv-a LV/college-towers/0-CARD-LVPROC3.md",
+   "best3": 67,
+   "half": 89,
+   "spread-touch": "100 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 20,
@@ -494,43 +528,47 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 98,
-   "half": 100
+   "half": 100,
+   "spread-touch": "75 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "99 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 21,
    "name": "Floodlit Stand",
    "tier": "N",
    "lesson": "Tall towers fall where their feet go. Aim inward",
-   "tnt": 10,
-   "firstTryWin": "9/10 casual · 10/10 expert",
+   "tnt": 21,
+   "firstTryWin": "3/3 AI testers (WIP r2, ?wip=1) · casual 10/10 · expert 10/10",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 64,
+   "tntUsedOnWin": 76,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.7,
    "gatesFailed": [
     "3",
     "4",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, TNT to spare, best-3 91 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 91,
-   "half": 97
+   "issue": "rebuilt WIP by Level (moved from lane B 10/12): 2 Deco floodlight towers ~61 m on RC legs + grandstand (hero group) + 2 concrete halls; gate 3 PASS, gate 4 FAIL (half 97 %, lever lesson); towers read as office towers, stand toy-small",
+   "next": "WIP hidden; gate 4 with Khai (Can Khai row 15, lever lessons); stand scale + look with Level Art next round",
+   "updated": "2026-12-10",
+   "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
+   "best3": 11,
+   "half": 97,
+   "spread-touch": "77 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "80 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 22,
    "name": "Roadside Motel",
    "tier": "N",
    "lesson": "It falls where the legs go. Look round",
-   "tnt": 10,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "tnt": 21,
+   "firstTryWin": "3/3 AI testers (WIP r1) · casual 10/10 · expert 10/10",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 62,
+   "tntUsedOnWin": 66,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "4",
@@ -539,24 +577,26 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, best-3 68 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 68,
-   "half": 100
+   "issue": "rebuilt WIP by Level (moved from lane B 10/12): 1950s hotel ~62 m on 4 legs behind an L motel + 2 concrete blocks; gate 3 PASS, gate 4 FAIL (lever); legs seen only after rotating",
+   "next": "WIP hidden; gate 4 with Khai (lever lessons); Level Art look pass",
+   "updated": "2026-12-10",
+   "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
+   "best3": 17,
+   "half": 98,
+   "spread-touch": "100 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 23,
    "name": "Glass Point",
    "tier": "N",
    "lesson": "Glass holds nothing. Hit the frame",
-   "tnt": 12,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "tnt": 21,
+   "firstTryWin": "2/3 AI testers (WIP r2) · casual 10/10 · expert 10/10",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 62,
+   "tntUsedOnWin": 57,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.5,
    "gatesFailed": [
     "3",
     "4",
@@ -565,24 +605,26 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, best-3 60 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 60,
-   "half": 100
+   "issue": "rebuilt WIP by Level (moved from lane B 10/12): glass tower ~62 m on an open frame + podium + 4 blocks; gate 3 PASS, gate 4 FAIL (lever); cleanup waves feel like a chore",
+   "next": "WIP hidden, 2 rounds spent; gate 4 with Khai; Level Art look pass",
+   "updated": "2026-12-10",
+   "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
+   "best3": 14,
+   "half": 97,
+   "spread-touch": "92 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 24,
    "name": "Library",
    "tier": "N",
    "lesson": "Aim it at the hall. Turn the view",
-   "tnt": 15,
-   "firstTryWin": "9/10 casual · 10/10 expert",
+   "tnt": 21,
+   "firstTryWin": "3/3 AI testers (next f852714, 10/12) · 3/3 AI testers (WIP r2) · casual 10/10 · expert 10/10",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 64,
+   "tntUsedOnWin": 52,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "4",
@@ -590,38 +632,41 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, TNT to spare, best-3 98 %, TNT 15 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 98,
-   "half": 99
+   "issue": "rebuilt WIP by Level (moved from lane B 10/12): stack tower ~62 m at the head of the old small reading hall + 2 blocks; gate 3 PASS, gate 4 FAIL (lever); reading hall 7 m reads as a house | Spread 68 % is a bot artefact: humans 3/3 first try (99-100 %, 9-11/15 TNT), slightly easy.",
+   "next": "WIP hidden, 2 rounds spent; needs a PICK-24 reading hall builder (Lead); gate 4 with Khai",
+   "updated": "2026-12-10",
+   "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
+   "best3": 10,
+   "half": 97,
+   "spread-touch": "68 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "97 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 25,
    "name": "Tram Depot",
    "tier": "N",
    "lesson": "Red drums blast for free",
-   "tnt": 11,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "tnt": 21,
+   "firstTryWin": "10/10 casual (r3)",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 80,
+   "tntUsedOnWin": 60,
    "bigCollapse": null,
    "testerPhe": null,
    "gatesFailed": [
     "3",
     "4",
-    "6",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 89 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
-   "best3": 89,
-   "half": 94
+   "issue": "r3 live (tower 63.6 m, sheds 18.8 m): best-3 100 % block / 96 % game, half 100 % / 94 %, TNT used 60 %. r4 WIP (sheds along the tram line): gate 3 34 %, gate 4 69 % on the machine, but an AI tester won 94 % with 6/21 TNT (1 TNT by a drum drops the 63 m tower onto the two front sheds)",
+   "next": "keep r3; r4 parked (notes in LV/tram-depot/1-GD-SPEC.md)",
+   "updated": "2026-12-10",
+   "source": "lane C via Lead 10/12 + LV/tram-depot/1-GD-SPEC.md",
+   "best3": 100,
+   "half": 100,
+   "spread-touch": "98 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "94 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 26,
@@ -647,7 +692,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 87,
-   "half": 88
+   "half": 88,
+   "spread-touch": "92 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "88 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 27,
@@ -673,7 +720,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 70,
-   "half": 100
+   "half": 100,
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "100 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 28,
@@ -696,7 +745,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 45,
-   "half": 48
+   "half": 48,
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "39 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 29,
@@ -721,7 +772,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 49,
-   "half": 96
+   "half": 96,
+   "spread-touch": "97 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 30,
@@ -746,7 +799,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 82,
-   "half": 38
+   "half": 38,
+   "spread-touch": "39 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "94 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 31,
@@ -771,7 +826,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 76,
-   "half": 74
+   "half": 74,
+   "spread-touch": "81 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 32,
@@ -797,32 +854,35 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 66,
-   "half": 99
+   "half": 99,
+   "spread-touch": "80 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "99 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 33,
    "name": "Shell Hall",
    "tier": "R",
    "lesson": "Breather: Shed first. Then the piers",
-   "tnt": 6,
-   "firstTryWin": "6/10 casual · 10/10 expert",
+   "tnt": 12,
+   "firstTryWin": "10/10 casual",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
-   "tntUsedOnWin": 100,
-   "bigCollapse": null,
+   "tntUsedOnWin": 76,
+   "bigCollapse": "84–94 %",
    "testerPhe": null,
    "gatesFailed": [
     "3",
-    "6",
-    "7",
+    "4",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too hard, tight on TNT, best-3 92 %, far losses (< 50 %), TNT 6 ≤ 20 (RULES §3 needs > 20)",
-   "next": "re-measure, then tune into band",
-   "updated": "2026-12-09",
-   "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
+   "issue": "lane C r1 live (ws-lv-c 4a060db): TNT 6 -> 12, layout kept; rest 0; gate 3/4 fail (the 11 m hall is 92 % of the score); TNT 12 ≤ 20 (RULES §3 needs > 20); layout same type as 32/34",
+   "next": "AI testers running (lane C)",
+   "updated": "2026-12-10",
+   "source": "lane C via Lead 10/12, ws-lv-c 4a060db",
    "best3": 92,
-   "half": 82
+   "half": 82,
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next 9d88625: lane C r2)",
+   "spread-gate": "5 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 34,
@@ -848,7 +908,9 @@
    "updated": "2026-12-09",
    "source": "Lead 09/12 (lane C)",
    "best3": 53,
-   "half": 98
+   "half": 98,
+   "spread-touch": "75 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 35,
@@ -871,7 +933,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 7,
-   "half": 54
+   "half": 54,
+   "spread-touch": "31 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "54 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 36,
@@ -897,7 +961,9 @@
    "updated": "2026-12-09",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 50,
-   "half": 98
+   "half": 98,
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "99 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 37,
@@ -905,23 +971,25 @@
    "tier": "N",
    "lesson": "TNT cannot cut steel. Cut what holds it",
    "tnt": 11,
-   "firstTryWin": "9/10 casual · 10/10 expert",
+   "firstTryWin": "2/3 AI testers (live (ws-level c15d25a)) · 9/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 79,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "4",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, TNT used in band, best-3 85 %, far losses (< 50 %), TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "first-try win in band, TNT used in band, best-3 85 %, far losses (< 50 %), TNT 11 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next f3afbf3 (ws-lv-b bb20cee): testers 1/3 (42/86.4/38), phê 3.7, spread 46; steel not readable as steel before the lose card.",
    "next": "",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 85,
-   "half": 88
+   "half": 88,
+   "spread-touch": "46 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "96 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 38,
@@ -929,11 +997,11 @@
    "tier": "N",
    "lesson": "Steel falls where you open it. Keep blue clear",
    "tnt": 11,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "2/3 AI testers (r1 warehouse 1.5 m left + lvlegs, ws-level 1bbc7ea on next f3afbf3)",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 76,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "6",
@@ -941,12 +1009,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 95 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 95 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 1/3 (71/93/76), phê 3.3; leg vs slab unclear. | lvlegs (ws-lvart 7d58762) testers 10/12: 1/3 (95.1/80/84.5), phê 4.0; legs now read; losses are near-misses; leg/warehouse overlap at the base on screen. | r1 10/12: warehouse B 1.5 m left; testers 2/3 (93.1/88/76), phê 4.0; taps land on the legs.",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 95,
-   "half": 83
+   "half": 83,
+   "spread-touch": "72 % OK (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "91 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 39,
@@ -954,11 +1024,11 @@
    "tier": "B",
    "lesson": "Tower back. Mast back: stack",
    "tnt": 8,
-   "firstTryWin": "2/9 AI testers over 3 rounds (1/3, 1/3, 0/3 with pads) · 0/10 casual · 10/10 expert",
+   "firstTryWin": "last round (3x2, front steel legs): 2/3 AI testers · bots casual 5/10 · 0/3 AI testers (next f852714, 10/12) · 2/9 AI testers over 3 rounds (1/3, 1/3, 0/3 with pads) · 0/10 casual · 10/10 expert",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
-   "testerPhe": 3.8,
+   "testerPhe": 3.3,
    "gatesFailed": [
     "3",
     "6",
@@ -966,35 +1036,39 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "Boss band within noise (2/9 = 22 %); phê 3.3 -> 3.8; empty pads not seen (dust, legs 40 px apart); everyone wins by run 2-3 after the lose line",
-   "next": "parked; no level change",
-   "updated": "2026-12-09",
+   "issue": "Boss band within noise (2/9 = 22 %); phê 3.3 -> 3.8; empty pads not seen (dust, legs 40 px apart); everyone wins by run 2-3 after the lose line | 10/12 on next: humans 0/3 first try (44-50 %), all won run 2-3 from the fail tip (fall away from blue; one TNT per steel leg). Steel legs hidden from the default view. | Last round (bc37355 + lvart c4a5e1c): 2/3 first try (97.9, 92 %; loss 81 % near miss), phê 3.3: legs now read; above the Boss band (~1/3), phê < 3.7. | Lane A hard measure 10/12 on next bf3e178 (ws-lv-a): testers 0/3 (60/47/42), phê 1.7; spread bot 100 %; 2 losses on blue damage (24 %, 28 %): the tower drops onto the blue building in its footprint.",
+   "next": "Lead chose (a) 10/12: keep bc37355 (no wall, steel legs read, near misses). Boss now easier than band (2/3, one win with 4/8 TNT), phê 3.3 -> parked, waits on Khai / a later round",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 75,
-   "half": 46
+   "half": 46,
+   "spread-touch": "46 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "48 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 40,
    "name": "Ice Rink",
    "tier": "N",
    "lesson": "Open the shield first. Then let the drums work",
-   "tnt": 9,
-   "firstTryWin": "8/10 casual · 10/10 expert",
+   "tnt": 11,
+   "firstTryWin": "2/3 AI testers (r3 shorter shield + red drums, ws-level on next f3afbf3) · bots casual 10/10",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 93,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT, best-3 95 %, TNT 9 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "first-try win in band, tight on TNT, best-3 95 %, TNT 9 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 1/3 (95/69/67), phê 3.0; drums hidden; lose line is the only clue. | lvart drums (ws-lvart 7d58762) testers 10/12: 0/3 (47/73/81), phê 2.7; drums still unseen behind the shield. Backup r3 WIP bots casual 10/10, spread 77-82 %. | r3 10/12: shield 12 m, 4 bays, 11 TNT + Level Art drums: testers 2/3 (86.6/88.7/74), phê 4.0; no one used the 3-TNT shortcut.",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 95,
-   "half": 72
+   "half": 72,
+   "spread-touch": "81 % OK (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "90 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 41,
@@ -1002,11 +1076,11 @@
    "tier": "N",
    "lesson": "Turn the view. Blast the back",
    "tnt": 11,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "2/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 75,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "4",
@@ -1015,12 +1089,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 77 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 77 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next f3afbf3: testers 1/3 (84/92/74), phê 3.8, spread 88; back house hidden from the start view.",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 77,
-   "half": 98
+   "half": 98,
+   "spread-touch": "88 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "100 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 42,
@@ -1028,11 +1104,11 @@
    "tier": "N",
    "lesson": "Two legs side by side. It falls that way",
    "tnt": 11,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "3/3 AI testers (r2 huts forward, 11 TNT, WIPX ws-level 6c2cae3 on next f3afbf3)",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 77,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.5,
    "gatesFailed": [
     "3",
     "4",
@@ -1041,12 +1117,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "issue": "too easy, TNT used in band, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (93-98 %), ->7 10/10 (87-97 %, TNT used 86-100 %). Too easy by structure (one tower fall clears the block); numbers alone cannot reach the band without breaking gate 7 and moving away from RULES §3. | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 2/3 (99.7/77.6/93.9), phê 3.0; spread bot 3/3 at 87 %; even spread loses, centre pile wins; tip 'Two legs side by side' does not match the tubes on screen. | r1 12 TNT: 2/3, phê 3.3, dropped. r2 huts row 3.1 m forward, 11 TNT: 3/3 (88.8 spreader/99.6/89.5), phê 3.5; spread no longer loses.",
+   "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 71,
-   "half": 97
+   "half": 97,
+   "spread-touch": "87 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 43,
@@ -1054,11 +1132,11 @@
    "tier": "N",
    "lesson": "Hit the frame on the side it should fall",
    "tnt": 11,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "3/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 79,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.0,
    "gatesFailed": [
     "3",
     "4",
@@ -1067,12 +1145,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 64 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "issue": "too easy, TNT used in band, best-3 64 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (94-99 %), ->7 8/10 but TNT used 86-100 % (gate 7 fail). Too easy by structure; numbers alone cannot reach the band cleanly. | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 2/3 (99.1/89.3/77.0), phê 3.7; spread 3/3 at 96 %; tip 'Hit the frame on the side it should fall' abstract, no visible lean.",
+   "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 64,
-   "half": 98
+   "half": 98,
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "97 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 44,
@@ -1080,21 +1160,23 @@
    "tier": "SH",
    "lesson": "The core needs more blasts, not more TNT",
    "tnt": 26,
-   "firstTryWin": "0/3 AI testers at 25 (final: podium strip + marks x1.8) · 0/12 over 4 rounds at 24-25 · 2/3 at 26 (round 1)",
+   "firstTryWin": "0/3 AI testers (next f852714, 10/12) · 0/3 AI testers at 25 (final: podium strip + marks x1.8) · 0/12 over 4 rounds at 24-25 · 2/3 at 26 (round 1)",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 95,
    "bigCollapse": null,
-   "testerPhe": 3.0,
+   "testerPhe": 2.3,
    "gatesFailed": [
     "6"
    ],
    "meetsStandard": false,
-   "issue": "players now reach the ground core; the tower drops after 3-4 core blasts; losses 59-83 % on cleanup (side towers, rubble taps); marks readable for 1 of 3",
-   "next": "parked at 26 TNT (Lead 10/12)",
+   "issue": "players now reach the ground core; the tower drops after 3-4 core blasts; losses 59-83 % on cleanup (side towers, rubble taps); marks readable for 1 of 3 | 10/12 on next: 0/3 first try (first runs 17-23 %, far), later runs 68-80 %, phê 2.3: the tower stands floating on its core / thin columns for 2-3 waves after the podium goes, waves 1-2 only strip glass (2-9 %), no sign where the core is before the fail card. | lvlegs (ws-lvart 25d605c) testers 10/12: 0/3 (68/17/14), phê 3.0, same as r1; near-misses 83-85 % on later runs; podium hides ground floor, annexes eat last ~8 %.",
+   "next": "Lead 10/12: r1 (19a72b5) accepted (phê 2.3 -> 3.0), no r2 (layer7 n2 / base weak: no change, bots never reach the core foot). Level Art makes the core + core foot read through the glass; then 3 testers again (not a round).",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 3,
-   "half": 28
+   "half": 28,
+   "spread-touch": "25 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "37 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 45,
@@ -1102,11 +1184,11 @@
    "tier": "R",
    "lesson": "Breather: Two legs side by side. It falls that way",
    "tnt": 12,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "3/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 72,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.3,
    "gatesFailed": [
     "3",
     "4",
@@ -1115,12 +1197,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 67 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "issue": "too easy, TNT used in band, best-3 67 %, TNT 12 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 12->8 10/10 (94-98 %), ->6 6/10 bimodal (29-33 % or 94-98 %: the tower drop is all-or-nothing), TNT used 100 %. Numbers alone cannot reach the band. | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 2/3 (99.7/98.9/68.2), phê 3.0; spread 3/3 at 96 %; too easy, ~99 % on any sensible spread, 2 TNT left, no near-miss.",
+   "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 67,
-   "half": 99
+   "half": 99,
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 46,
@@ -1128,11 +1212,11 @@
    "tier": "N",
    "lesson": "Drums cannot cut steel either. Hit the bases",
    "tnt": 12,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "3/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 75,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.7,
    "gatesFailed": [
     "3",
     "4",
@@ -1141,24 +1225,26 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 92 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 92 %, TNT 12 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 3/3 (98/86.7/85.9), phê 3.7; barrels seem to do nothing.",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 92,
-   "half": 96
+   "half": 96,
+   "spread-touch": "88 % OK (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "91 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 47,
    "name": "Telephone Exchange",
    "tier": "N",
    "lesson": "Lower block first. The upper one lands safe",
-   "tnt": 10,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "tnt": 12,
+   "firstTryWin": "2/3 AI testers (r1 12 TNT, ws-level 179c506 on next f3afbf3) · casual 6/6 at 10",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 80,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.7,
    "gatesFailed": [
     "3",
     "4",
@@ -1166,12 +1252,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 88 %, TNT 10 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 88 %, TNT 10 ≤ 20 (RULES §3 needs > 20) | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 0/3 (83.9/76.0/58.0), phê 2.0; spread 0/3 at 38 % (frame stands after 6 TNT, 15.9 m left); blue building unmarked until tapped; tip 'Lower block first' cryptic. | r1 10/12: 10 -> 12 TNT; testers 2/3 (85.9/67/93), phê 3.7. Even spread still 38-49 % (needs a base cluster = the lesson). Blue keep marking -> Level Art.",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 88,
-   "half": 91
+   "half": 91,
+   "spread-touch": "38 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "33 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 48,
@@ -1188,12 +1276,14 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "in SH band on AI testers (1/3, near-miss losses 79–80 %)",
+   "issue": "in SH band on AI testers (1/3, near-miss losses 79–80 %) | Lane A hard measure 10/12 on next bf3e178: testers 0/3 (59/40/78), phê 2.3; spread 54 %; pagoda slumps in place, 35 hand-placed TNT tedious.",
    "next": "done for now; re-check with real testers",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 8,
-   "half": 25
+   "half": 25,
+   "spread-touch": "54 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "28 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 49,
@@ -1201,11 +1291,11 @@
    "tier": "N",
    "lesson": "Hit the legs. Heavy pieces still count",
    "tnt": 18,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "2/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.7,
    "gatesFailed": [
     "3",
     "6",
@@ -1213,12 +1303,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, best-3 66 %, TNT 18 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, tight on TNT, best-3 66 %, TNT 18 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 3/3 (93/98/87), phê 3.7; too easy.",
    "next": "re-measure, then tune into band",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 66,
-   "half": 67
+   "half": 67,
+   "spread-touch": "72 % OK (lane B, bots.js tap, next ee010dc)",
+   "spread-gate": "68 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 50,
@@ -1238,12 +1330,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "bots: casual 0/10 (all collateral), expert 10/10; AI testers 1/3 first try (in Boss band), losses by hitting the blue building, phê 4",
-   "next": "no change (Lead card); AI testers in band",
-   "updated": "2026-12-09",
+   "issue": "bots: casual 0/10 (all collateral), expert 10/10; AI testers 1/3 first try (in Boss band), losses by hitting the blue building, phê 4 | Lane A hard measure 10/12 on next bf3e178: testers 1/3 (90.9 lost on blue 9 % / 29 / 88.9 win), phê 2.3; spread 88 % lost on blue; result turns on 1-4 % blue damage the player can't judge. | r1 10/12 (WIPX, schools to x -15.5): testers 0/3 (96.8 blue 7 %/82.8/28), 1 win in 9 runs, phê 3.3; blue still hit when the left pair falls outward/forward. Not for live.",
+   "next": "PARKED 10/12 (Lead): no r2; r1 stays in WIPX. Root cause = blue 5 % rule not visible while planning (Khai row 42). Finding: TNT on outer/front faces tips the left pair outward/forward onto the schools; bots topple along x and miss it.",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 89,
-   "half": 90
+   "half": 90,
+   "spread-touch": "88 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 51,
@@ -1251,22 +1345,23 @@
    "tier": "N",
    "lesson": "Heavy tanks shrug off TNT. Drop them first",
    "tnt": 12,
-   "firstTryWin": "9/10 casual · 10/10 expert",
+   "firstTryWin": "3/3 AI testers (fix r2 on ws-level) · 9/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 89,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.3,
    "gatesFailed": [
-    "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "issue": "AI testers on live: 0/3 first try (tank fell whole into the gap between the houses, house shells stood). Fix r1 (houses 2.4 m closer, tank armor 0.9, clearer fail tip): 1/3. Fix r2 (+ tower base stiff-tip, houses weak): 3/3 first try (85-88 %), bots 10/10 with 75 % TNT used. TNT 12 ≤ 20 (RULES §3) still open. | Lane B measure 10/12 on next f3afbf3: testers 2/3 (85.8/93.9/61), phê 3.2, spread 85; tank never dropped onto a house on purpose, legs-to-house direction unreadable.",
+   "next": "Lead: merge r2 (ws-level 90291b2) if OK; TNT > 20 waits on Khai",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 17,
-   "half": 41
+   "half": 41,
+   "spread-touch": "85 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "86 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 52,
@@ -1274,11 +1369,11 @@
    "tier": "N",
    "lesson": "Drop each bin onto the house in front",
    "tnt": 13,
-   "firstTryWin": "9/10 casual (TUNE test) · 10/10 casual in build · 10/10 expert",
+   "firstTryWin": "lane B r2 (Lead approved live 10/12): 3/3 AI testers (was 0/3) · lane D history: live 0/3, r1 0/3, r2 1/3, r3 (?wip) 0/3",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 92,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.5,
    "gatesFailed": [
     "3",
     "6",
@@ -1286,12 +1381,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "wall removed; now slightly too easy and tight on TNT (~92 %); houses 8.4 m < 15 m (architecture); TNT 13 ≤ 20 (RULES §3 needs > 20)",
-   "next": "rebuild later with taller side buildings and > 20 TNT (concrete stage)",
-   "updated": "2026-12-09",
-   "source": "lane D fix b7bbd20 on ws-level, casual 10 runs in build + TUNE test",
+   "issue": "Lane B r2 new layout went live (Lead 10/12): testers first try 0/3 -> 3/3, phê 3.2 -> 3.5. Lane D entries removed (d4d7646). | Lane B measure 10/12 on next 62635e8 (ws-lv-b b7ad99e): testers 2/3, phê 3.7, spread 82.",
+   "next": "owned by lane B (LV/twin-hoppers)",
+   "updated": "2026-12-10",
+   "source": "Lead 10/12 (lane B r2) + lane D history",
    "best3": 55,
-   "half": 29
+   "half": 29,
+   "spread-touch": "75 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "83 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 53,
@@ -1299,11 +1396,11 @@
    "tier": "N",
    "lesson": "Bring the heavy piece down first. Then crack it",
    "tnt": 20,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "3/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 10/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 98,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "6",
@@ -1311,12 +1408,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, best-3 65 %, TNT 20 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "issue": "too easy, tight on TNT, best-3 65 %, TNT 20 ≤ 20 (RULES §3 needs > 20) | 10/12 review: spread 69 % but humans 3/3 first try (96-100 %, 16-20/20 TNT, phê 4.0); the lesson is 'bring the heavy piece down, then crack it' (2 waves), so spread one-blast is low by design. N band 80-90 %: 3/3 on 3 players is not out of band; TNT used 80-100 %. | Lane B 10/12 next 62635e8: testers 3/3 (too easy at 20 TNT), phê 3.5, spread 69.",
+   "next": "no change (Level D 10/12): in band for N; spread exemption like 37/47 (humans prove the lesson)",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 65,
-   "half": 70
+   "half": 70,
+   "spread-touch": "69 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "72 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 54,
@@ -1324,44 +1423,48 @@
    "tier": "SH",
    "lesson": "Dark piers need more blasts. Stone ignores TNT",
    "tnt": 24,
-   "firstTryWin": "0/10 casual · 0/10 expert",
+   "firstTryWin": "0/3 AI testers (live (ws-level c15d25a)) · 0/10 casual · 0/10 expert",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": null,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.0,
    "gatesFailed": [
     "6"
    ],
    "meetsStandard": false,
    "issue": "too hard, far losses (< 50 %)",
    "next": "wall: needs a redesign (stone ignores TNT, 11-step sequence); recommend Mac redesigns",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 2,
-   "half": 5
+   "half": 5,
+   "spread-touch": "21 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "9 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 55,
    "name": "Sky Saucer",
    "tier": "N",
    "lesson": "Break two legs side by side: it falls",
-   "tnt": 14,
-   "firstTryWin": "5/10 casual · 0/10 expert (all expert losses 74–77 %)",
+   "tnt": 12,
+   "firstTryWin": "AI testers: 1/3 at 14 · 1/3 at 16 · 2/3 after b+c (12 TNT) · bots casual 0/10, spread 17 % (stack lesson)",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 64,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "6",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "wall removed; plays as Hard (5/10, near-miss losses) in a Normal slot; TNT 14 ≤ 20 (RULES §3)",
-   "next": "waiting on Khai: tag Hard, slot 32 or 55",
-   "updated": "2026-12-09",
+   "issue": "b+c done (Lead 10/12): testers 2/3 first try, phê 4.0. Spread / casual bots stay low because the RC piers need stacking (lesson; RC = D-blast-RC, a) is with Khai). One side tower still sits behind the main tower from the opening view (tester c). | Lane B 10/12 next 62635e8 (partial, 2 testers): 0/2 first try, both won on retry, phê 3.5, spread 17; 'same legs' lose line misleads.",
+   "next": "Lead: merge 8c94954 (accepted like 37/47/53); RC pier option a) waits on Khai",
+   "updated": "2026-12-10",
    "source": "lane D fix on ws-level, casual 10 runs in build",
    "best3": 7,
-   "half": 11
+   "half": 11,
+   "spread-touch": "14 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "17 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 56,
@@ -1369,11 +1472,11 @@
    "tier": "H",
    "lesson": "Blast the whole back row",
    "tnt": 7,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "AI testers: live 1/3 · r1 2/3 (8 TNT) · r2 2/3 (7 TNT) · bots r1 casual 10/10, spread 79 %",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 81,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "6",
@@ -1381,12 +1484,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, best-3 82 %, TNT 7 ≤ 20 (RULES §3 needs > 20)",
-   "next": "parked: kept-hero H monument under 20 TNT; look/visibility fixes only until Khai answers TNT > 20",
-   "updated": "2026-12-09",
+   "issue": "r2 (blue houses 2.5 m out, 7 TNT): testers 2/3 first try (87.8, 88.6 %), the loss a near miss 84 % (blue hit), phê 4.0. Slightly above the H band (~1/3) but losses now near (was 32-79 % on blue hits). | Lane A hard measure 10/12 on next bf3e178: testers 1/3 (76 blue 9 % / 78 blue 44 % / 93 win), phê 2.7; spread 79 %; careful plans lose on blue, quick low placement wins. | r1 10/12 (WIPX, blue to ±16.5): testers 2/3 (97.2/95.2/81 near-miss), phê 3.3; no blue damage in 5 runs; wins used 5/7 TNT (easier than H). | r2 10/12 (WIPX, TNT 6): testers 2/3 (88.8/88.6/81.4), phê 3.3; wins now tight (all 6 used), loss near-miss; bots casual 4/4, spread 4/4 at 91-92 %.",
+   "next": "Lead: accept r2 (40b3e18) or keep live; 2 rounds used",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 82,
-   "half": 72
+   "half": 72,
+   "spread-touch": "78 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 57,
@@ -1394,22 +1499,24 @@
    "tier": "N",
    "lesson": "Cracked concrete stays cracked. Hit it again",
    "tnt": 26,
-   "firstTryWin": "10/10 casual · 0/10 expert",
+   "firstTryWin": "r1 rcKeep: 3/3 AI testers, bots casual 6/10 · 3/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 0/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.7,
    "gatesFailed": [
     "6",
     "7"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT",
-   "next": "",
-   "updated": "2026-12-09",
+   "issue": "too easy, tight on TNT | 10/12 TUNE test: weaker mid piers (rc) or hold 1.5 drop casual bots 7/10 -> 2/10 (early lopsided fall spoils the cleanup); the standing frame after wave 1 IS the lesson (cracked RC stays cracked). Low phê (3.0) is the silent settle between waves (Feel) and the dollhouse skeleton look (Level Art). | r1 rcKeep (ab7f50c): testers 3/3, phê 3.0 -> 3.7; N band kept. | Lane B 10/12 next 62635e8: spread 85 (no testers).",
+   "next": "Lead: merge ab7f50c (phê up, band kept)",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 22,
-   "half": 30
+   "half": 30,
+   "spread-touch": "85 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "79 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 58,
@@ -1417,23 +1524,25 @@
    "tier": "H",
    "lesson": "Left spire left. The others back",
    "tnt": 8,
-   "firstTryWin": "4/10 casual · 10/10 expert",
+   "firstTryWin": "AI testers: live 1/3 · r1 1/3 (81bff86)",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 75,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.3,
    "gatesFailed": [
     "3",
     "7",
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, TNT to spare, best-3 90 %, TNT 8 ≤ 20 (RULES §3 needs > 20)",
-   "next": "",
-   "updated": "2026-12-09",
+   "issue": "r1 (blue houses further out) parked by Lead: H band 1/3 reached; phê 3.3 < 3.7 because the third tower R hides behind the right tower from the opening view (all 3 testers). Moving R + bridge U is a hero change -> Cần Khai. | Lane B measure 10/12 on next f3afbf3: testers 0/3 (1/9 runs won), phê 2.7, spread 87; spire beside the blue tower sinks onto it (blue 11-36 %) even when hit on the far side; 3 spires read as 2. | r1 10/12 (WIPX, school x -13): testers 2/3 (94.7/88.4/38), phê 3.8, blue 0 in 5 runs; wins used 3-5 of 8 TNT (easier than H). | r2 10/12 (WIPX, TNT 6) 6 testers: 1/6 (plain 1/3 phê 3.2, lvspire 0/3 phê 3.7); blue losses back (7/42/20 %); everyone saw 2 spires at start even with lvspire. r2 not for live; r1 stays.",
+   "next": "Lead merges 81bff86; R/U move waits on Khai",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 90,
-   "half": 47
+   "half": 47,
+   "spread-touch": "85 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "99 % EASY (gate.js direct charges, next f852714)"
   }
  ]
 }

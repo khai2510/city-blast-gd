@@ -10,3 +10,11 @@
 First try 5/5 (relief: easy is the brief). UI: title card shows the data name "Dome Hall" (game shows "Hop Kiln"); double-tap hint; camera turn after the first TNT → Lead/Feel.
 
 TỔNG: người 5 · thắng lần đầu 5/5 · phê 3.6/5
+
+# Re-test 10/12 on next 9d88625 (Lead): bots.js spread 3/3, 97 %
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| casual | win | 98 | 15/15 | 2 | ok | 4 | 2nd round tower hidden behind the kiln until the 1st blast |
+| spread | lose | 42 | 15/15 | 1 | unfair | 2 | 3 per building, towers and kiln only crumbled |
+| impatient | lose | 46 | 15/15 | 1 | hard | 2 | TNT up the facades, not on the piers |
+TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.7/5

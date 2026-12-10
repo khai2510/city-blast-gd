@@ -59,3 +59,12 @@ Vì sao dừng: tháp 63 m đứng giữa 2 kho thì đổ ngang hướng nào c
 ### Vòng 4 (Lead 09/12: kho dọc theo lối tàu) — không đạt, giữ bản r3
 Kho dời ra sau-trái / sau-phải (x ±19, z −14, ngoài dải đổ ngang z −3,5…5,5 và dải đổ ngược |x| < 5,5), đế kho stiff.
 gate.js: 3 quả tốt nhất vẫn 94 % (theo khối lượng 100 %); nửa bom 96 %. Bot thường thắng với 10–11 / 21 (≈ 50 %, tệ hơn r3 60 %): tháp 63 m đổ ngược / chéo, mảnh vỡ vẫn tới kho. **Park hẳn ở r3** (bản đã gộp next).
+
+### Vòng 4 lần 2 (Lead 10/12: dãy xưởng thẳng hàng đường tàu) — không đạt, giữ bản r3 (WIP ?wip=1 only)
+4 kho 14 × 16 m, 23 m, hai hàng dọc lối tàu (x ±14, z −15 / +17), đế stiff pierTnt 2 (2 chân × 2 TNT). 405 khối.
+- Tháp riêng 1 TNT: 44 % (r3: 52,5 %), không chạm kho (probe).
+- lv.js check (check-r4.txt): cổng 3 **34 %** theo khối lượng (r3 100 %), cổng 4 **69 %** (r3 100 %): lần đầu đạt. Cổng 7 TNT dùng 85 % (dải 70–80; r3 60 %). Cổng 6 10/10, sập lớn 63 %, bố cục khác 24/26.
+- Thử phụ: kho "weak" → cổng 3 80 %; 2 kho sau "stiff" thường → cổng 4 85 %. Bỏ.
+- Tester AI 1 (camera chơi, xéo trước-phải): **thắng 94 % với 6/21 TNT**, phê 3. Tháp đổ về trước vào lối 14 m giữa 2 kho trước, đè cả hai (đợt 1 = 72 %); kho trước-phải che hàng thùng và chân tháp. Tester 2/3 không chạy (đã trượt rõ).
+- Kết luận: tháp 63 m đổ về trước thì kho trước phải cách lối ≥ 12 m (bãi > 33) hoặc bỏ kho trước. Hết vòng.
+Trạng thái (gửi Lead ghi LEVEL-STATUS): giữ r3; cổng trượt r3: 3, 4, 7, A.

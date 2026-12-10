@@ -1,6 +1,7 @@
 // 3 bot testers (Level WS 04/12): casual / medium / expert. Screen taps only (like pipeline7 tester.js P7.fair), the level's own TNT.
 //   casual = the human tester's habit: lowest parts it can see, spread left to right, ~60% of the TNT first, the rest next wave.
 //   medium = P7.fair (3 per part per wave, the lowest storey, then the heap).
+//   spread = the skilled spread player (Lead 10/12): every TNT in one wave, even per building, lowest storeys; keeps off blue.
 //   expert = reads the building: hard / dark members first (2 each), the lowest storeys of the main building, ~45% per wave,
 //            and changes plan after a fail (attempt 2: all on the foot in one wave; 3: fair; 4: hard-first small waves; 5: spread).
 (function(){
@@ -10,7 +11,9 @@
   const tgt = b => !b.an && !b.kp && b.key !== 'plinth7' && !b.rack;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let rs = 1; const rnd = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
-  const TAP = (x, y) => { const cv = document.querySelector('canvas');
+  // GD-46 (10/12): optional finger error for the tap bots: window.__JIT = N px (gaussian-ish, |offset| <= N), off by default
+  const JIT = () => { const n = +(window.__JIT || 0); if(!n) return 0; return ((rnd() + rnd() + rnd()) / 3 * 2 - 1) * n; };
+  const TAP = (x, y) => { x += JIT(); y += JIT(); const cv = document.querySelector('canvas');
     for(const t of ['pointerdown','pointerup']) cv.dispatchEvent(new PointerEvent(t, { clientX:x, clientY:y, bubbles:true, pointerId:1, isPrimary:true, pointerType:'touch' }));
     cv.dispatchEvent(new MouseEvent('click', { clientX:x, clientY:y, bubbles:true })); };
   const spaced = (list, m) => !list.some(u => Math.hypot(u.sx - m.sx, u.sy - m.sy) < 45 || Math.hypot(u.x - m.x, u.y - m.y, u.z - m.z) < 1.2);
@@ -29,6 +32,22 @@
       let c = stand.filter(m => m.anchorY < y0 + 0.8); evenPick(c, Math.min(n, left), want, rnd());
       if(want.length < Math.min(n, left)){ c = stand.filter(m => m.anchorY < y0 + 3.5 && !want.includes(m)); evenPick(c, Math.min(n, left) - want.length, want); }
       return want.slice(0, Math.min(n, left));
+    }
+    if(prof === 'spread'){   // Lead 10/12: the skilled "spread" player: ALL the TNT in one wave, split evenly over every standing
+      // building (remainder to the main one), each building's share on its lowest storey (legs / piers first), spaced left to right
+      if(w > 0 && !heap.length && !stand.length) return [];
+      if(w > 0){ const o = []; evenPick(stand.length ? stand : heap, left, o); return o.slice(0, left); }   // only if a TNT could not be placed in wave 1
+      const by = {}; stand.forEach(m => { const k = inf[m.i].bid; (by[k] = by[k] || []).push(m); });
+      const ks = Object.keys(by).sort((a, b) => (b === 'A') - (a === 'A') || by[b].length - by[a].length);
+      const q = {}; ks.forEach(k => q[k] = Math.floor(left / ks.length)); for(let r = left - ks.length * Math.floor(left / ks.length), j = 0; r > 0; r--, j++) q[ks[j % ks.length]]++;
+      for(const k of ks){ const c = by[k], yb = Math.min(...c.map(m => m.anchorY)), out = [];
+        evenPick(c.filter(m => m.anchorY < yb + 0.8), q[k], out); if(out.length < q[k]) evenPick(c.filter(m => m.anchorY < yb + 3.5 && !out.includes(m)), q[k] - out.length, out);
+        if(out.length < q[k]) evenPick(c.filter(m => !out.includes(m)), q[k] - out.length, out);
+        want.push(...out.slice(0, q[k])); }
+      // top up so EVERY TNT goes in this one blast: looser spacing (20 px / 0.6 m), lowest first, any building
+      const loose = (list, m) => !list.some(u => u === m || Math.hypot(u.sx - m.sx, u.sy - m.sy) < 20 || Math.hypot(u.x - m.x, u.y - m.y, u.z - m.z) < 0.6);
+      for(const m of stand.slice().sort((a, b) => a.anchorY - b.anchorY)){ if(want.length >= left) break; if(loose(want, m)) want.push(m); }
+      return want.slice(0, left);
     }
     // expert
     const A = stand.filter(m => inf[m.i].bid === 'A'), main = A.length ? A : stand, yA = Math.min(...main.map(m => m.anchorY));
@@ -55,13 +74,13 @@
       __blast.lv7.syncDraw();
       const inf = INF(), M = __blast.members().filter(m => !m.keep && inf[m.i] && !inf[m.i].an && m.pickable);
       const KP = __blast.members().filter(m => m.keep), near = m => KP.some(k => Math.hypot(k.x - m.x, k.z - m.z) < 2.8);
-      const careful = prof === 'expert' || att >= 2;   // the casual player learns the blue building after one hit
+      const careful = prof === 'expert' || prof === 'spread' || att >= 2;   // the casual player learns the blue building after one hit
       let stand = M.filter(m => inf[m.i].st && inf[m.i].bid && tgt(inf[m.i]));
       if(careful && KP.length){ const f = stand.filter(m => !near(m)); if(f.length) stand = f;
         // and knock the far side out first, so the building falls away from the blue one
         const dk = m => Math.min(...KP.map(k => Math.hypot(k.x - m.x, k.z - m.z))); stand.forEach(m => m.dk = dk(m));
         const ds = stand.map(m => m.dk).sort((a, b) => a - b), med = ds[Math.floor(ds.length / 2)];
-        if(w === 0){ const far = stand.filter(m => m.dk >= med); if(far.length) stand = far; } }
+        if(w === 0 && prof !== 'spread'){ const far = stand.filter(m => m.dk >= med); if(far.length) stand = far; } }
       const heap = M.filter(m => !inf[m.i].st && !inf[m.i].dead && tgt(inf[m.i]));
       const want = choose(prof, plan, w, st.left, B, stand, heap, inf);
       if(!want.length) break;

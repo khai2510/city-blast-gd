@@ -1,0 +1,20 @@
+CỔNG KIẾN TRÚC · màn 30 Lift Bridge · 4 toà (không tính toà xanh)
+MIỄN  chiều cao (bậc SH, RULES §4 mặc định)
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 185
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+TRƯỢT TNT cho theo §3 (> 20): 8
+TRƯỢT §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: B:x- → A 12 %
+TRƯỢT cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 25–35 % (Siêu khó/Boss): 10/10 = 100 %
+ĐẠT   cổng 7 · TNT dùng khi thắng trong dải 85–100 %: TB 94 % (100,100,100,100,100,100,100,100,100,100,75,75,75)
+ĐẠT   §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 69,69,69,69,69,69,69,69,69,69,66,66,66 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   §2 thua sát: không thua dưới 50 %: không thua
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+TRƯỢT cổng 3 · 3 quả tốt nhất một lần nổ < 50 %: 56 % (điểm game 56 %)
+ĐẠT   cổng 4 · nửa số bom một lần nổ < 85 %: 84 % (điểm game 84 %, 4 quả)
+ĐẠT   bài học khác màn 31 (Star Dome): "Inner sides: they fall together." ≠ "Open the shell first. The core still counts."
+ĐẠT   bố cục khác màn 29 (Car Park): khác (33 %)
+ĐẠT   bố cục khác màn 31 (Star Dome): khác (0 %)
+TRƯỢT tester AI (LV/lift-bridge/tester.md, dòng "TỔNG: người N · thắng lần đầu W/N · phê P/5"): THIẾU file
+TRƯỢT có spec + khung Figma chốt: spec · thiếu figma
+ảnh so sánh: city-blast/levels-gd/LV/lift-bridge/check-compare.png
+TRƯỢT 6 mục: dựng lại, chưa được báo

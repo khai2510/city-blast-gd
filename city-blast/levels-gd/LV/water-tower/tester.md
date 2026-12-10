@@ -20,3 +20,36 @@ TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.2/5
 First try 3/3; phê 3.7. Ball UI notes (zoom-out after a swing, dead taps, wrong count, cancel) → Feel.
 
 TỔNG: người 8 · thắng lần đầu 7/8 · phê 3.4/5
+
+# Re-test 10/12 on next fee8dd0 (Feel FIX-1254..1258, CAM_NEAR): bots.js spread 3/3, 91 %
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| casual | win | 86 | 9/10 | 1 + 3 swings | ok | 3 | 2 forced swings 9.5 %; after the blast 63 %, a 3rd swing + settle -> 86 % |
+| spread | win | 98 | 10/10 | 1 | easy | 4 | cancelled the ball via the chip's X; 3/3/2/2 split, clean |
+| impatient | lose | 56 | 10/10 | 1 | unfair | 2 | tutorial dim came ~1 s late, then TNT taps did nothing silently; accidental first swing into a cabin; level ended with 1 ball charge unused |
+Hand now points at the ball chip (fixed). Open UI: TNT silently blocked during the forced step; level ends with ball charges left; after a win MAP started Level 1 (no replay).
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.0/5
+
+# New-player run (lane A, 10/12: player who cleared L1-6 plays L7->L9 in order, next 21b0b87; casual / careful / impatient; seconds include thinking)
+| Player | First try | Tries | Blasts | TNT | Seconds | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes (99.8 %) | 1 | 1 + 1 swing | 6/10 | 59 | 5 |
+| careful | yes (96.1 %) | 1 | 1 + 1 swing | 6/10 | 77 | 5 |
+| impatient | yes (91.7 %) | 1 | 2 + 2 swings | 10/10 | 112 | 4 |
+Confusing: after a swing the camera moves and taps on legs do nothing for a few seconds (impatient: 5 taps lost); the swing takes ~6 s to show a result; '1 swing' label after both swings; the building behind the water tower is two, not one.
+Samey: NOT samey for 3/3 (the ball is a new tool), though the win still needs TNT on legs.
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.7/5
+
+# Re-test 10/12 on next 99b0d4e: FIX-1268 (?fx1268=1, ball keeps aim + view between its 2 swings) OFF vs ON, 3 fresh players each (cleared L1-8)
+Swing1→2 seconds are container wall time incl. the tester's reaction (container ~8× slow): compare only OFF vs ON.
+| Set | Player | First try | % | TNT | Swing1→2 s | Taps lost | Phê |
+|---|---|---|---|---|---|---|---|
+| OFF | casual | yes | 99 | 7/10 | 4–10 | 0 | 4 |
+| OFF | careful | yes | 99 | 6/10 | 18–21 | 1 (just off the crosshair) | 4 |
+| OFF | impatient | yes | 87 | 8/10 | 29–34 | 4 silent + 2 "wait until it stops" | 3 |
+| ON | casual | yes | 87 | 8/10 | ~4 | 8 before the tutorial hand, 0 after a swing | 4 |
+| ON | careful | yes | 96 | 7/10 | ~5 | 0 | 5 |
+| ON | impatient | yes | 100 | 9/10 | 10–15 | 3 before the tutorial + ~6 of 8 mashed during swing 1; 1 TNT placed by accident | 3 |
+OFF: first try 3/3, phê 3.7, swing1→2 4–34 s. ON: 3/3, phê 4.0, swing1→2 4–15 s; "taps lost after a swing" 5 -> 0 for casual+careful (still for mashing).
+Both: the default crosshair sits on the tower TOP (6–10 % per swing); a low swing at the legs drops the tower (best moment, 2/6 found it). The ball goes where you tap, but taps off the crosshair are sometimes ignored silently (OFF). Badges: chip "1" after both swings reads as "1 swing left". Taps in the ~2 s between CLAIM and the tutorial hand are swallowed (ON 2/3; OFF 1/3). No % bar while the ball swings.
+TỔNG: người 6 · thắng lần đầu 6/6 · phê 3.8/5

@@ -1,4 +1,5 @@
 // Level WS gates (Khai 04/12 evening): rest 0 down, best 3-TNT plan < 50 %, best half-TNT plan < 85 % (one blast each).
+// + spread (Lead 10/12): all TNT in one blast, even per building, ground members: < 70 % WALL, > 95 % EASY.
 // node gate.js <game.html> <level 1-based> [nRandom3=40] [nHalf=40]
 const {chromium}=require('playwright'),fs=require('fs');const LIB=(process.env.BLAST_LIBS||'')+'/';
 (async()=>{const [F,LV,NR,NH]=process.argv.slice(2);const nR=+(NR||40),nH=+(NH||40);
@@ -27,5 +28,10 @@ for(let k=0;k<nH;k++){const pk=[];
  let guard=0;while(pk.length<H&&guard++<200){const bd=bids[(k+pk.length)%bids.length];const c=g.filter(m=>m.bid===bd&&!pk.includes(m));const m=c.length?pick(c):pick(g);if(!pk.includes(m))pk.push(m)}
  rh.push([...(await run(pk.map(m=>m.i))),pk.map(m=>m.bid).join('')+':'+pk.map(m=>m.x.toFixed(1)+','+m.z.toFixed(1)).join(';')]);}
 rh.sort((a,c)=>c[0]-a[0]);const bestHalfMass=Math.max(...rh.map(x=>x[1]));
+// spread (Lead 10/12): the skilled spread player, ALL the TNT in one blast, split evenly over every building (remainder to A),
+// each share on that building's ground members spaced along x. < 70 % = a wall (as L3/L4), > 95 % = too easy (> 10 % over 85).
+const sp=[];{const bq={};bids.forEach(k=>bq[k]=Math.floor(G.B/bids.length));const ord=bids.slice().sort((a,c)=>(c==='A')-(a==='A'));for(let r=G.B-bids.length*Math.floor(G.B/bids.length),j=0;r>0;r--,j++)bq[ord[j%ord.length]]++;
+ for(const k of bids){const c=g.filter(m=>m.bid===k).sort((a,c2)=>a.x-c2.x);const n=bq[k];for(let q=0;q<n&&c.length;q++)sp.push(c[Math.min(c.length-1,Math.floor((q+0.5)*c.length/n))]);}}
+const spr=await run(sp.map(m=>m.i));const spread=spr[0],gateSpread=spread<70?'WALL':spread>95?'EASY':'OK';
 console.log(JSON.stringify({lv:+LV,name:G.name,B:G.B,members:G.n,ground:g.length,pairs:pairs.length,rest:G.rest,best3:r3[0][0],best3mass,top3:r3.slice(0,4).map(x=>x.join('@')),n3:r3.length,half:H,bestHalf:rh[0][0],bestHalfMass,topHalf:rh.slice(0,3).map(x=>x.join('@')),halfWins:rh.filter(x=>x[0]>=85).length+'/'+rh.length,
- gate3:r3[0][0]<50?'PASS':'FAIL',gateHalf:rh[0][0]<85?'PASS':'FAIL'}));await b.close()})();
+ spread,gateSpread,gate3:r3[0][0]<50?'PASS':'FAIL',gateHalf:rh[0][0]<85?'PASS':'FAIL'}));await b.close()})();

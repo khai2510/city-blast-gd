@@ -23,3 +23,13 @@ First try 1/3, inside the SH band (25–35 %); both losses are near-misses and b
 UI note (Feel): the result card's "par 9" next to 34–35 TNT used makes players feel they played badly.
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 4/5
+
+# Re-test (lane A measure for Level, 10/12, next bf3e178 with fixed play.js; no tap placed more than 1 TNT)
+bots.js spread 0/3, 54 % (A 92/134 down)
+| Run | First try | % / target | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| careful | lose | 59 / 85 | 35/35 | 1 | hard | 2 | pagoda slumps in place, rubble still counts |
+| spread | lose | 40 / 85 | 35/35 | 1 | hard | 2 | ~9 per building, parts stood |
+| impatient | lose | 78 / 85 | 35/35 | 1 | ok | 3 | 'SO CLOSE', 7 short |
+35 hand-placed TNT is tedious; no satisfying break-up, just a slump.
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5

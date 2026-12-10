@@ -13,3 +13,8 @@ Chung:
 - t2: đặt quả cuối tự nổ không cần bấm BLAST (UI/flow, ngoài scope làn).
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5
+
+## Thử lại với TNT 23 (10/12, ?wip=1, play.js đã sửa) — không đưa lên
+| t4 rải giữa/cao | thua 78 % | 23/23 | phê 3 |
+| t5 "1 quả chân mọi toà" + tháp | thắng 94 % | 16/23 | phê 5 |
+| t6 nóng vội 23 quả một lần | thua 71 % | 23/23 | phê 3 |

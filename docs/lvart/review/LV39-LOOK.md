@@ -17,3 +17,15 @@ Chưa làm (không phải trang trí): hiện vết nứt / máu của chân th�
 - Không thêm hiệu ứng hay phần tử giao diện; bệ chân là chi tiết kiến trúc (như đệm đá của L7).
 - Đề xuất cần Khai (KHÔNG làm): nếu sau đo vẫn khó, hiện "vết cắt" (đầu thép cụt sáng) ở chỗ chân đứt → hiệu ứng mới, của Feel.
 - Vật lý: bật = tắt (e1eb759b2ee3 / 7a09bf4d1c5f); 58/58 màn.
+
+## Vòng 10/12 (Lead: chân thép không thấy từ góc mở màn, tester 0/3)
+- Nguyên nhân: 2 chân sau nằm đúng sau 2 chân trước (cùng x −14,3 / −11,7; z −4,3 sau −1,6). Màn ở danh sách yaw0, camera nhìn thẳng, nên chân sau gần như bị che hết.
+- Đổi (chỉ phần nhìn): dải sọc ôm sát chân (+0,04, trước +0,14); chân sau sọc trắng/đen thay vì vàng/đen.
+- Kết quả (`lv39-legs-before-after.jpg`): một vệt sọc trắng của chân sau ló ra cạnh mỗi chân trước. Có cải thiện nhưng **nhỏ**: phần nhìn chỉ làm được đến đây.
+- Vật lý: spawn `e1eb759b2ee3`, rest `7a09bf4d1c5f`, trùng hash cũ; cả 58 màn 0 khác.
+- Đề xuất (ngoài phần nhìn): bỏ L39 khỏi danh sách yaw0 (`wslv-lane-d.js`), mở màn yaw ≈ 0,35 như L14/L32, để 4 chân tách ra.
+
+## Lưới 3×2 của Level (ws-level bc37355, Lead duyệt 10/12)
+- Chỉ 3 chân thép hàng trước nhận sọc vàng/đen + đế; chân bê tông phía sau không có gì (`lv39-grid3x2-before-after.jpg`: trái lvart tắt, phải lvart c4a5e1c).
+- Sửa c4a5e1c: phép chia chân trước/sau cần lệch ≥ 0,5 m (một hàng thép: sai số làm tròn đã làm chân trước nhận màu chân sau).
+- Vật lý bản bc37355: lvart bật = tắt, spawn `b2de05aedc89`, rest `fce4de271fb2`.
