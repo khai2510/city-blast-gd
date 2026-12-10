@@ -85,7 +85,7 @@ async function blast() {
     if (last.screen === 'result' || last.result || (last.phase === 'plan' && last.wave > 1) || last.phase === 'done' || last.screen === 'title' || last.screen === 'home') break;
     await p.waitForTimeout(300); }
   await p.waitForTimeout(600); const after = await shot();
-  return Object.assign(after, { midShot: mid, pctMax: best, ended: last && (last.result || (last.screen === 'result' ? 'màn kết quả' : (last.screen !== 'game' ? 'game tự rời màn (thường là đã thắng)' : 'đợt tiếp theo'))) });
+  return Object.assign(after, { midShot: mid, pctMax: best, ended: last && (last.result || (last.screen === 'result' ? 'result screen' : (last.screen !== 'game' ? 'left the level by itself (usually a win: 3 s win moment, then Home)' : 'next wave'))) });
 }
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), q = u.searchParams; let out;
@@ -100,7 +100,10 @@ http.createServer(async (req, res) => {
       for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + dx * i / 10, y, id: 1 }] }); await p.waitForTimeout(16); }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(1800); out = await shot(); }
     else if (u.pathname === '/blast') out = await blast();
-    else if (u.pathname === '/retry') { const ok = (await tapSel('#rNext')) || (await tapSel('#rAgain')); /* TRY AGAIN = the big result button (rNext on a loss), not the grey +1 TNT offer */ await p.waitForTimeout(2500); out = Object.assign({ retried: ok }, await state()); }
+    else if (u.pathname === '/retry') { const ok = (await tapSel('#rNext')) || (await tapSel('#rAgain')); /* TRY AGAIN = the big result button (rNext on a loss), not the grey +1 TNT offer */ await p.waitForTimeout(2500);
+      // Feel 10/12 (L44 testers: "retry stuck in build"): the rebuild + physics pre-settle takes ~30 s on this software-GL box (0.4-0.8 s on a phone); wait for planning like /start does
+      if (ok) await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase !== 'build'; }, null, { timeout: 180000, polling: 250 }).catch(() => {});
+      out = Object.assign({ retried: ok }, await state()); }
     else if (u.pathname === '/quit') { res.end('bye\n'); if (ctx) await ctx.close(); process.exit(0); }
     else out = { err: 'lệnh: /start?slot= /shot /tap?x=&y= /swipe?dx= /blast /retry /quit' };
   } catch (e) { out = { err: String(e.message || e).slice(0, 300) }; }

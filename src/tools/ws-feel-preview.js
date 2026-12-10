@@ -17,6 +17,7 @@ const FLAGS = [
   ['fx1259', 'FIX-1259 tự thắng lúc đặt bom: hiện CLEARED! + nhạc rồi 0,6 s mới ra thẻ'],
   ['fx1261', 'FIX-1261 màn bóng: bước bắt dùng bóng bắt đầu ngay khi camera yên; chạm bị chặn có phản hồi từ lần 1'],
   ['fx1262', 'FIX-1262 chạm < 350 ms sau khi bật bóng không vung (không phí cú vung)'],
+
   ['fx1252', 'FIX-1252 chạm lúc toà đổ: "Wait until it stops moving" 1 lần/lượt'],
   ['fx1251', 'FIX-1251 sau cú vung: tip ghi "1 swing"'],
   ['fx1250', 'FIX-1250 hết TNT mà chạm toà: hiện "Tap BLAST!"'],
