@@ -33,7 +33,8 @@
     }
     if(prof === 'spread'){   // Lead 10/12: the skilled "spread" player: ALL the TNT in one wave, split evenly over every standing
       // building (remainder to the main one), each building's share on its lowest storey (legs / piers first), spaced left to right
-      if(w > 0) return [];
+      if(w > 0 && !heap.length && !stand.length) return [];
+      if(w > 0){ const o = []; evenPick(stand.length ? stand : heap, left, o); return o.slice(0, left); }   // only if a TNT could not be placed in wave 1
       const by = {}; stand.forEach(m => { const k = inf[m.i].bid; (by[k] = by[k] || []).push(m); });
       const ks = Object.keys(by).sort((a, b) => (b === 'A') - (a === 'A') || by[b].length - by[a].length);
       const q = {}; ks.forEach(k => q[k] = Math.floor(left / ks.length)); for(let r = left - ks.length * Math.floor(left / ks.length), j = 0; r > 0; r--, j++) q[ks[j % ks.length]]++;
@@ -41,6 +42,9 @@
         evenPick(c.filter(m => m.anchorY < yb + 0.8), q[k], out); if(out.length < q[k]) evenPick(c.filter(m => m.anchorY < yb + 3.5 && !out.includes(m)), q[k] - out.length, out);
         if(out.length < q[k]) evenPick(c.filter(m => !out.includes(m)), q[k] - out.length, out);
         want.push(...out.slice(0, q[k])); }
+      // top up so EVERY TNT goes in this one blast: looser spacing (20 px / 0.6 m), lowest first, any building
+      const loose = (list, m) => !list.some(u => u === m || Math.hypot(u.sx - m.sx, u.sy - m.sy) < 20 || Math.hypot(u.x - m.x, u.y - m.y, u.z - m.z) < 0.6);
+      for(const m of stand.slice().sort((a, b) => a.anchorY - b.anchorY)){ if(want.length >= left) break; if(loose(want, m)) want.push(m); }
       return want.slice(0, left);
     }
     // expert
