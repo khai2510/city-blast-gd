@@ -29,3 +29,8 @@ Nhận xét: bài học là thùng đỏ (tip 'Red drums blast for free'); khôn
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 4.0/5
 Bot: spread 17 % (RC piers kept), casual 0/10 (19 %): bots spread, the lesson is stacking on the drum legs (Lead: human 2/3 accepted, as 37/47/53).
+
+## Sau khi dời toà C và E (629dfcd, đã revert)
+| a | thua | 78 | 12/12 · 2 đợt | 3.5 | giàn cao bị giàn thấp che; thắng lần 3 |
+
+Kết luận: dời C/E làm E chồng lên B ở góc mở màn → hoàn lại bản 8c94954 (2/3).
