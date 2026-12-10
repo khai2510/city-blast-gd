@@ -42,3 +42,12 @@ Wave-1 and the hidden tower are fixed (no tester lost D behind the crane); all 3
 Machine gates (check-r3.txt): gate 7 FAILS (TNT used 85 %, band 70–80 %) and §8 big collapse FAILS (largest wave 37–49 %, no win has a ≥ 50 % wave).
 Live 36 passes both. Wave 1, one TNT per building: 35 %. H's upper floors read from the opening camera; its legs sit behind B, as every back-row spot does.
 No AI testers were run: it cannot merge with two machine gates red. Live 36 kept (Lead: "if it misses, keep live 36 and rest").
+
+## Live re-measure on the fixed play.js (fc60364), 10/12 — lane A's 1/3, phê 2.0 was on the pre-fix harness
+| # | Persona | Result | % | TNT | Waves | Phê | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | general | win | 91 | 13/21 | 2 | 4 | wave 1 36 %: the 2 tall red towers need 2 TNT each |
+| 2 | impatient | win | 93 | 17/21 | 3 | 4 | wave 1 22 % (7 TNT); wave 2 crane + towers 22 → 76 % |
+| 3 | thrifty | win | 91.6 | 11/21 | 3 | 4 | used the steel hint ring; wave 2 brick row 23 → 73 % |
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5
+Used 62 / 81 / 52 → avg 65 % (band 70–80, R tier). No change proposed (R relief level, phê 4.0).
