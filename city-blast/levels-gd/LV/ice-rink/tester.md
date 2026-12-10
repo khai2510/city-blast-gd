@@ -36,3 +36,15 @@ TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
 Red skin alone does not help: the drums sit behind the shield piers (Level Art said the same). Backup r3 (WIP, ws-level 90119a7: shorter, lower shield, 11 TNT) bots: casual 10/10, even spread 77-82 %.
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.7/5
+
+## AI tester 10/12 — r3 (ws-level 90119a7: shield B 17.6 -> 12 m, 4 bays, lower; 11 TNT) + Level Art red drums (ws-lvart 7d58762), next f3afbf3 (play.js ws-feel 4fdd4d4, 3 players)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c | thắng | 86.6 | 11/11,2w | 4 | found the 2-wave way in run 1; saw the drum at the seam, effect unclear; roof looks pre-broken |
+| b | thắng | 88.7 | 11/11,2w | 4 | TNT on the drum, bigger burst there; kept 4 for wave 2 in run 1 |
+| a | thua | 74 | 11/11,2w | 4 | even spread, too few for wave 2; run 2 win 97 % (6 on the grey base) |
+
+Before (live 9 TNT + red drums): 0/3, phê 2.7. Now 2/3, phê 4.0. gate.js best-3 89 % shortcut: no tester found or used it (all used 11 TNT in 2 waves). Lead condition (≥ 2/3, phê ≥ 3.7) met → r3 goes live.
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 4.0/5
