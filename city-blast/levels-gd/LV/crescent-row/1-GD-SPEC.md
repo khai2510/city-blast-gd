@@ -61,3 +61,6 @@ Chốt: **vòng 2** (cổng 3/4 đạt, TNT dùng không đổi qua các vòng).
 ## 6. Làm lại B1 (Lead duyệt 09/12): mặt tiền 3 chân ≥ 4 m
 Vòng R1: tháp 3 chân/mặt; B–E nhà 9 × 9 m, 3 chân mỗi mặt (∓11 / ∓22); F/G đầu vòng ∓30. Kết quả (`lv.js check`): TNT dùng 57 → **67 %** (vẫn < 70), bot 10/10, cổng 3 2 % ✓, nhưng **cổng 4 94 % ✗** (tháp đổ quét 2 nhà + 8 quả = gần hết), F/G ra ngoài bãi r 33, 461 khối.
 Mỗi đòn bẩy kéo ngược cái khác trong khuôn vòng cung (nhà to hơn → ít toà hơn trong bãi → tháp quét phần lớn hơn). Giữ **bản vòng 2 đã gộp (next ed59bea)**; ghi lại cho Lead: muốn đạt cổng 7 cần màn to hơn (≥ 9 toà hoặc bãi lớn hơn), quyết ở cấp chặng.
+
+## 7. Phương án L14 để sau (Lead 10/12)
+Bãi lớn hơn / thêm toà có sẵn (bố cục, không phải yếu tố mới) để đạt TNT dùng 70–80 %: Lead có thể duyệt; làm sau L16 và lần xem lại L15.
