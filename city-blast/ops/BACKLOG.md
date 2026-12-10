@@ -96,3 +96,11 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - New Khai proposals: Cần Khai row 24 (situational fail line, Feel), row 25 (drum-blast cue, L34).
 - Lane B later: L15 school cupola hides tower foot; 508 bodies → drop lodges H/I (426); then 21–24 from PICK c.
 - Cards 76 (L15 look), 77 (L44 marks).
+
+## 10/12 01:00 Lead hourly
+- Merged: L2 tones (1a42983), L9 Water Tower r2 (f7cb727), play.js intro-card fix (8bde736), L44 26 TNT parked, docs from lanes (2df7516), gate A CAM-ONE 19→3 + pad 4→1 (Level cb80cbc) + L9 bin tones grey (lvart db5ce61). All: hashes unchanged outside owned slots, 46/46.
+- Parked waiting Khai row 15: 37, 38, 40, 41, 49 (two levers failed on low-hero Normal levels).
+- Lead decision: L9 keeps the water tower as hero (legacy exemption from RULES §4; tested 3/3, fun 3.7).
+- Feel: Wrecking Ball UI bugs (camera zoom-out after swing, first tap ignored, count off by one, cancel hit area).
+- Lane C: L36 one tuning round (back tower visible, wave 1). Lane B: L16 r2 WIP. Lane A: L11.
+- Level next: GD-33 Brick card on L4, then spec files 37–58.
