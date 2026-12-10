@@ -24,7 +24,7 @@
     var WIP = ["Long Legs","Floodlit Stand","Roadside Motel","Glass Point","Library"];
     // WIPX: a parked level's next round that replaces its live entry only with ?wip=1 (the live entry stays as it is without it)
     var WIPX = {
-      "Tube Bundle": {"tnt":12},   // N r1 10/12 (Lead priority L42, TNT/surroundings only): 11 -> 12. Lane A: careful even spread (6 tower + 2 per house, one blast) lost 77.6 %, the house shells stay; one more TNT for the spread player.
+      "Tube Bundle": {"tnt":11,"parts":{"S":{"z":8.2}}},   // N r2 10/12 (WIPX until numbers): r1 (12 TNT) gave 2/3, phê 3.3, the even spreader still lost 68 % ("legs tiny, hidden behind the huts"). r2: TNT back to 11, the hut row S 3.1 m further forward (z 5.1 -> 8.2) so the two front legs show and the bundle still lies down along the huts.
     };
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     else for(var wx in WIPX) L[wx] = WIPX[wx];
