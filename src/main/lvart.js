@@ -239,14 +239,16 @@
         H.add(host, "prism", 0xCFC6B3, cx, yt + 0.8 + 1.0, z + 0.62, 0.06, 1.4, w - 2.0, 0, Math.PI/2, 0); } };
     // L44 Glass Spine (Level, SH): AI testers could not FIND the core (4 concrete columns 1.5 m at x/z +-1.7, ground to roof) behind
     // the glass and the podium; they spread TNT on the podium / glass. Look only: the core is drawn on the street face as a dark
-    // "spine": a solid strip as wide as the core, one piece per core storey hosted on that core member (it falls with the core),
-    // down through the podium face to the ground, with a cream edge so it reads against the dark mullions.
+    // "spine": a solid strip as wide as the core on the podium face (the storeys whose core counts), one piece per core storey hosted
+    // on that core member (it falls with the core), with a cream edge.
     RECIPES["Glass Spine"] = function(by){ var A = by.A; if(!A) return; var b = H.box(A);
       var core = A.filter(function(m){ return (m.key === "core7" || m.key === "hrc") && m.spawn.z > 0 && m.spawn.x < 0; });
       var zt = Math.max.apply(null, A.filter(function(m){ return m.key === "mglass"; }).map(function(m){ return m.spawn.z + m.half[2]; })), zp = b.z1;
       core.forEach(function(m){ var y0 = m.spawn.y - m.half[1], y1 = m.spawn.y + m.half[1], ym = (y0 + y1)/2, h = y1 - y0;
         var inPod = A.some(function(o){ return (o.key === "cpan" || o.key === "a1lite") && Math.abs(o.spawn.y - ym) < o.half[1] + 0.1 && o.spawn.z + o.half[2] > zt + 0.5; });
-        var z = (inPod ? zp : zt) + 0.12;
+        // (23:35, Lead: testers threw TNT at the strip on storeys 2-6, +0 %: only the core INSIDE the podium counts, so a full-height
+        // strip taught the wrong target) the spine is drawn only where it counts: the podium storeys. Above it the glass is back.
+        if(!inPod) return; var z = zp + 0.12;
         H.add(m, "box", 0x5A6068, 0, ym, z, 4.6, h, 0.16); H.add(m, "box", 0xE9E1CF, -2.45, ym, z + 0.02, 0.3, h, 0.18); H.add(m, "box", 0xE9E1CF, 2.45, ym, z + 0.02, 0.3, h, 0.18); }); };
     // L39 Sky Steps (Boss): AI testers lost far: on the black steel tower Q they "can't see which legs are cut", and two hit the blue
     // (protected) house. Look only:
@@ -293,6 +295,40 @@
         L.forEach(function(m){ if(m.tint === t[1]) m.tint = t[2]; (m.kd || []).forEach(function(q){ if(q.c === t[1]) q.c = t[2]; }); }); });
       ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
         L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x3A3632; else if(q.c === 0x3f6f55) q.c = 0x4A4540; }); }); }); };
+    // L15 Bell Tower Hall (lane B f20e96e): built from the same brick kit as L13 Canal Warehouses (same bricks, stepped gables, copper
+    // pyramid tower), two levels apart: it read as L13 again. ART-BRIEF 15 = a Victorian civic hall. Look only, by its stone dressing:
+    //  - every hall / wing: a cream stone string course at every floor + alternating cream quoins on the two street corners
+    //  - the bell tower: thick cream bands at storeys 1, 6 and 11 (brief §2)
+    RECIPES["Bell Tower Hall"] = function(by){ var CR = 0xE9E1CF;
+      ["B", "C", "D", "E", "F", "G", "H", "I"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+        var sl = L.filter(function(m){ return m.key === "mdB"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
+        var lv = [0].concat(sl.map(function(m){ return m.spawn.y + m.half[1]; }));
+        sl.forEach(function(m){ var y = m.spawn.y + m.half[1]; H.add(m, "box", CR, cx, y - 0.1, cz, W + 0.3, 0.4, D + 0.3); });
+        for(var i = 0; i + 1 < lv.length; i++){ var y0 = lv[i], y1 = lv[i + 1], host = i ? sl[i - 1] : L.filter(function(m){ return m.spawn.y < 2.5; })[0]; if(!host) continue;
+          var n = Math.max(2, Math.round((y1 - y0)/0.9)), h = (y1 - y0 - 0.4)/n;
+          for(var k = 0; k < n; k++){ var w = (k + i) % 2 ? 1.0 : 0.6, yy = y0 + 0.2 + (k + 0.5)*h;
+            [[b.x0, -1], [b.x1, 1]].forEach(function(c){ H.add(host, "box", CR, c[0] - c[1]*(w/2 - 0.12), yy, b.z1 + 0.06, w, h - 0.08, 0.16); H.add(host, "box", CR, c[0] + c[1]*0.06, yy, b.z1 - w/2 + 0.12, 0.16, h - 0.08, w); }); } } });
+      var A = by.A; if(A){ var b = H.box(A), W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
+        var sl = A.filter(function(m){ return m.key === "mdB"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
+        [1, 6, 11].forEach(function(i){ var m = sl[i - 1]; if(!m) return; H.add(m, "box", CR, cx, m.spawn.y + m.half[1] - 0.2, cz, W + 0.5, 0.9, D + 0.5); }); } };
+    // L2 Pit Head (lane A 817d905): four identical red-board ore bins (phê 3.6). Same kit and blocks; each bin its own board tone
+    // from tones already in the game (a pit head is built and patched over years): F keeps the red oxide, B weathered grey timber,
+    // C yellow ochre, E dark creosote brown. Battens follow one value darker.
+    RECIPES["Pit Head"] = function(by){
+      [["B", 0x8C8478, 0x6F675E], ["C", 0xB8873A, 0x8E6A2E], ["E", 0x5E4330, 0x4A3526]].forEach(function(t){ var L = by[t[0]]; if(!L) return;
+        L.forEach(function(m){ if(m.tint === 0xb8432f) m.tint = t[1];
+          (m.kd || []).forEach(function(q){ if(q.c === 0xb8432f) q.c = t[1]; else if(q.c === 0x8e3324) q.c = t[2]; }); }); }); };
+    // L40 Ice Rink (Level WIP, agreed with Level 10/12): the brick cottages round the rink hall had bright red-orange roofs that pulled
+    // the eye off the hall (and read as candy). Tone only: their roofs go slate; the hall stays the brightest object.
+    RECIPES["Ice Rink"] = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return;
+      if(!L.some(function(m){ return m.key === "g7roofL" && m.tint === 0xc9714e; })) return;
+      var top = H.top(L);
+      L.forEach(function(m){ if(m.key === "g7roofL" && m.tint === 0xc9714e) m.tint = 0x4F5A68;
+        (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < top - 3) return; if(q.c === 0xc9714e) q.c = 0x4F5A68; else if(q.c === 0xb0503a) q.c = 0x4F5A68; else if(q.c === 0x8e3e2d && q.g !== "box") q.c = 0x3B4450; }); }); }); };
+    // L9 Water Tower (lane A f7cb727): the two bins B, C are the green-board bins of L7 / L10 (L10 is the next level). Tone only:
+    // weathered silver-grey boards (the green kit stays the L7 / L10 look; L4 uses tarred black).
+    RECIPES["Water Tower"] = function(by){ ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
+      L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x8C8478; else if(q.c === 0x3f6f55) q.c = 0x6F675E; }); }); }); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;

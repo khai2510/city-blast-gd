@@ -1,0 +1,15 @@
+# Tester AI · slot 2 Pit Head (lane A, 10/12, play.js, clean build ws-lv-a, round 1, 13 TNT)
+
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| 1 | win | 99 | 10/13 | 2 | easy | 4 | headframe + a bin toppled together; one leg tap placed nothing |
+| 2 | lose | 78 | 13/13 | 3 | hard | 2 | 4 TNT on upper floors before aiming at the base |
+| 3 | win | 98 | 11/13 | 2 | easy | 4 | back bins hard to see |
+| 4 | win | 92 | 13/13 | 2 | ok | 4 | TNT high on walls only broke the tops off |
+| 5 | win | 96 | 13/13 | 2 | easy | 4 | four bins fell like dominoes |
+First try 4/5 = 80 %; the loss is near (78 %). (Runs 3–5 after a container restart killed the server; same build.)
+
+TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.6/5
+
+## Re-check on next with Level Art bin tones (1a42983), 2 runs
+win 97 % 10/13 phê 4 · win 99 % 13/13 phê 4 → 2/2, phê 4.0 → **L2 done** (Lead 10/12: phê ≥ 4).

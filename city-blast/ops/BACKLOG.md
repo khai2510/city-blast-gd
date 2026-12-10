@@ -13,6 +13,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] P4 Normal mass 13–47 too easy: after P0 and Khai's answer on TNT > 20 (Cần Khai); batches of 5, ≤ 2 rounds.
 - Parked: L12 (Khai a/b/c), L6 (Khai 11/12 TNT), GD-33 Brick card on L4 (small, fill-in).
 - When you reach L8: Level Art (09/12) found the main building reads as a crate at 393 px and look-only fixes do not help; change its shape (narrow tall bin + steep roof, or a machine house on top). Level Art is checking readability of the weak points for P1 levels (7, 33, 28, 30, 49, 50, 52).
+- [ ] Tools: bots.js loses L44 Glass Spine at 37 % on every build (old and new identical, 25 and 22 TNT): its hints stop after the podium; refresh the L44 bot hints / stored multi-wave solution (not blocking; AI testers decide L44).
 **Older items (kept for reference):**
 - [x] (a085036, synced to sheet 09/12) Write city-blast/levels-gd/LEVEL-STATUS.json (58 levels: tier, lesson, numbers, gates failed) for Khai's sheet — top priority.
 - [x] (c68e59c: PASS 58 levels) src/g7hard/check-order.js fails: order-audit.json still has 56 levels; refresh it for the 58 order.
@@ -88,3 +89,18 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Level: L44 3 AI testers @25 with wear stages → L39 pedestal re-run → 37/38/40/41. L49 parked (wip, Khai row 15).
 - [ ] Lane A: L4 Lighthouse rounds (WIP) → one L3 layout round. Lane B: L15 r4 → L14 B1. Lane C: 31 r5 (497 bodies, off), 34 r3 per LV34C-LOOK (off).
 - [ ] Feel: FIX-1243 win path completeness check. Khai row 15 now has AI tester evidence (31/34c 3/3 first try, half-TNT 93–96 %).
+
+## 10/12 00:00 Lead hourly
+- Merged: lvart L15 look (9210d31), lvart PICK 21c–24c docs (0dffb11), Level L44 marks x1.8 + LEVEL-STATUS (89c29aa^), lane C L34 r4 off (89c29aa). Gates: syntax ok, hashes L1/7/12/15/32/34/40/44 unchanged, 46/46.
+- Not merged: ws-lv-a (L2 WIP), ws-lv-b (L14 B1 WIP).
+- New Khai proposals: Cần Khai row 24 (situational fail line, Feel), row 25 (drum-blast cue, L34).
+- Lane B later: L15 school cupola hides tower foot; 508 bodies → drop lodges H/I (426); then 21–24 from PICK c.
+- Cards 76 (L15 look), 77 (L44 marks).
+
+## 10/12 01:00 Lead hourly
+- Merged: L2 tones (1a42983), L9 Water Tower r2 (f7cb727), play.js intro-card fix (8bde736), L44 26 TNT parked, docs from lanes (2df7516), gate A CAM-ONE 19→3 + pad 4→1 (Level cb80cbc) + L9 bin tones grey (lvart db5ce61). All: hashes unchanged outside owned slots, 46/46.
+- Parked waiting Khai row 15: 37, 38, 40, 41, 49 (two levers failed on low-hero Normal levels).
+- Lead decision: L9 keeps the water tower as hero (legacy exemption from RULES §4; tested 3/3, fun 3.7).
+- Feel: Wrecking Ball UI bugs (camera zoom-out after swing, first tap ignored, count off by one, cancel hit area).
+- Lane C: L36 one tuning round (back tower visible, wave 1). Lane B: L16 r2 WIP. Lane A: L11.
+- Level next: GD-33 Brick card on L4, then spec files 37–58.

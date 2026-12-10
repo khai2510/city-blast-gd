@@ -1,0 +1,22 @@
+# Tester AI · slot 9 Water Tower (lane A, 10/12, play.js, clean build ws-lv-a, round 2, 10 TNT)
+
+| Run | First try | % | TNT | Blasts | Ball | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|---|
+| 1 | win | 99 | 9/10 | 2 | no | ok | 4 | whole tower folding down at once |
+| 2 | win | 94 | 10/10 | 2 | no | ok | 4 | coins as the tower dropped |
+| 3 | win | 92 | 10/10 | 3 | no | ok | 3 | tower frame ignored two leg TNT |
+| 4 | lose | 58 | 10/10 | 1 | no | hard | 2 | ten TNT spread everywhere |
+| 5 | win | 85 | 5/10 | 1 | no | easy | 3 | level ended at 85 % with 5 TNT left |
+First try 4/5 = 80 %. No tester saw the Wrecking Ball card; booster buttons were locked (play.js seed / unlock schedule, not the level) → Lead.
+
+TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.2/5
+
+## Re-run with the fixed play.js (Wrecking Ball card shown), next f7cb727+, 3 runs
+| Run | First try | % | TNT | Blasts | Ball | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| 1 | win | 97 | 7/10 | 1 | claimed, 1 swing (tower frame, ~6 %) | 4 | camera zoomed out after the swing, taps missed |
+| 2 | win | 89 | 9/10 | 2 | claimed, swings flattened a stilt house + a roof | 4 | first ball tap did nothing; count showed 2 with 1 left |
+| 3 | win | 92 | 8/10 | 1 | claimed, 1 swing knocked the tank off (13 %) | 3 | 2nd ball stuck; only the small red X cancels |
+First try 3/3; phê 3.7. Ball UI notes (zoom-out after a swing, dead taps, wrong count, cancel) → Feel.
+
+TỔNG: người 8 · thắng lần đầu 7/8 · phê 3.4/5

@@ -24,3 +24,18 @@ Stripes: all three found the legs at once and aimed there (helped). Still unread
 Feel items: tap on overlapping buildings goes to the front one, removing a TNT by tap often misses or adds one, win at exactly 85 % only shows after the next BLAST press.
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.5/5
+
+## Round 3: AI testers 09/12, concrete pads under the steel legs (Level Art b8b5d2a, next da507d7, physics unchanged), 8 TNT
+
+| Player | Run 1 | Run 2 | Run 3 | Phê |
+|---|---|---|---|---|
+| e1 | lose 86 % (blue hit 12 %) | lose 33 % (blue hit 20 %) | **win** 91 % | 3.5 |
+| e2 | lose 52 % (steel stood) | **win** 97 %, 1 wave | — | 4 |
+| e3 | lose 46 % (steel stood) | lose 77 % | **win** 93 % | 4 |
+
+First try 0/3 (round 1–2: 1/3; Boss band 25–35 %). Phê 3.3 → 3.5 → 3.8. Everyone wins by run 2–3 once the lose line "one TNT each" lands.
+Pads: nobody noticed an empty pad after a cut (dust / rubble cover the base; the legs are ~40 px apart and overlap). The stripes still
+help aiming. Loss causes: steel stood (2 TNT on the same front legs), blue hit by the glass tower.
+Read: in band within noise (0–1/3 over 9 first tries = 2/9 = 22 %); losses now mostly near or "blue", not far. No level change; parked.
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.8/5
