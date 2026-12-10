@@ -37,6 +37,9 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] (owner Art/UI → Khai, 10/12 L9 A/B 4/6 confused; Feel checked: NOT a count bug) Ball count: the chip shows BALLS left in stock (bstSave().wreck), the aim crosshair badge #bRetN shows SWINGS left of the ball in use (ballLeft, BALL.throws = 2 per ball). Claim ×2 = 2 balls = 4 swings; after the 1st chip tap: chip "1", crosshair "2". Two numbers for two units on one object: needs one unit or a label (new visual / copy).
 - [ ] (owner Art/UI copy → Khai, 10/12 L9 A/B 2/6) "CLAIM ×2" on the Wrecking Ball card read as "2 per try"; it is 2 for the level (the stock carries over retries).
 - [ ] (owner Feel to measure, then Level/boosters, 10/12 L9 A/B 2/6) a swing at the L9 water-tank hits and bounces off with 0 % and no visible damage.
+- [ ] (owner Khai — decided design, not a bug; lane A 3/3 L3→L6, Feel L6/L7 A/B 6/6) The win has no card and no button: uiclean S1 (Owner 11/11 "Smash Fest": CLEARED! stamp, coins fly, Home by itself after FIX-1255's 3 s). Testers read it as "skipped my win screen". Re-open only if Khai wants a CONTINUE button.
+- [ ] (owner Khai, row 20 — decided design; lane A 3/3, Feel A/B 6/6) The 85 % meter is hidden while planning (UX-212) and shows only from BLAST: players can't judge what is left. Feel numbers are on row 20.
+- [ ] (owner Feel, flag OFF; lane A 3/3, Feel L9 measure) Taps during the "build" drop-in of a FIRST play are dropped with a grey ring only (FIX-1225 keeps retries only: on a first play the opening camera moves, so a screen point can't be replayed). FIX-1283 covers levels with a forced booster step; the general case = keep by MEMBER and place when planning opens (~1 s, FIX-1282b-like). Proposal, not built.
 
 ## Art (ws-art)
 - [x] (7b0e156: 46/46) check-fix1203e A5b/A5c hard-code slot 34 as the Hard level; in the 58 order 34 is not Hard → 44/46 on next. Make the check pick a Hard slot from the level data.
