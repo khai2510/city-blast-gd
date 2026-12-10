@@ -10,3 +10,13 @@ First-try win 1/3 (Boss band 25–35 %). Every first-try loss was the blue build
 Asks (Feel/UI scope): show the 5 % blue limit during play; tap misses give no feedback.
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 4/5
+
+# Re-test (lane A measure for Level, 10/12, next bf3e178 with fixed play.js; no tap placed more than 1 TNT)
+bots.js spread 0/3, 88 % (pct over the target; the loss must come from blue damage)
+| Run | First try | % / target | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| careful | lose | 90.9 / 85 | 6/6 | 1 | unfair | 2 | passed the target, lost on blue 9 % (max 5) |
+| spread | lose | 29 / 85 | 6/6 | 1 | unfair | 1 | arch + a pylon stood, blue 6 % |
+| impatient | win | 88.9 / 85 | 6/6 | 1 | ok | 4 | low-middle of all four pylons |
+Win/lose decided by 1-4 % of blue damage the player cannot judge beforehand.
+TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.3/5

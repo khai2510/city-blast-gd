@@ -27,3 +27,13 @@ TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
 | a | thua | 84 | 5/7,1w | 4 | needle fell on front blue; won run2 92.6 |
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 4.0/5
+
+# Re-test (lane A measure for Level, 10/12, next bf3e178 with fixed play.js; no tap placed more than 1 TNT)
+bots.js spread 0/3, 79 % (B 21/56 down, 14.7 m standing)
+| Run | First try | % / target | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| careful | lose | 76 / 85 | 7/7 | 1 | hard | 2 | tower hit away from the blues, still blue 9 % |
+| spread | lose | 78 / 85 | 7/7 | 1 | unfair | 2 | tower toppled onto a blue building (44 %) |
+| impatient | win | 93 / 85 | 6/7 | 1 | easy | 4 | 3 low on the tower + 1 per house |
+Quick low placement wins, careful plans lose to blue damage: feels random.
+TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.7/5

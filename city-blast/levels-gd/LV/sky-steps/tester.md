@@ -57,3 +57,13 @@ TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.3/5
 | a | thua | 81 | 8/8,2w | 3 | so close; then blue hits; fall direction unclear |
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5 · bot casual 5/10 (thua ~45 %)
+
+# Re-test (lane A measure for Level, 10/12, next bf3e178 with fixed play.js; no tap placed more than 1 TNT)
+bots.js spread 3/3, 100 %
+| Run | First try | % / target | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| careful | lose | 60 / 85 | 8/8 | 1 | unfair | 2 | lost on blue damage 24 % (max 5): the skyscraper drops onto the blue building at its base |
+| spread | lose | 47 / 85 | 8/8 | 1 | unfair | 1 | blue 28 % |
+| impatient | lose | 42 / 85 | 8/8 | 1 | hard | 2 | blue safe, 43 points short; tip 'Steel is tough. Hit more legs' |
+Losses far, not close; the blue building sits in the tower's footprint and the 5 % rule is only shown on failing.
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 1.7/5
