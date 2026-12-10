@@ -178,3 +178,12 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - Đo: L2 2/3, phê ~4, thua do thói quen 'tường không phải chân' → giữ. Lane B chạy liền 1→10 (11df7ba): 20/30, phê 3,33, na ná 16,5/30; màn 8 phê 4,0 cao nhất; thấp: màn 5, 7 (2,7).
 - [ ] Đề xuất cho Khai (hình mới): dấu TNT mờ hiện ngay khi chạm lúc toà đang đổ (điều kiện để FIX-1281 dùng được).
 - [ ] L10 r3 (lane B) · L6 r2 (lane A) · FIX-1282 A/B (Feel) đang đo.
+
+## 16:00 (Lead, 10/12) — focus L1–10
+- Lên next: L10 TNT 11→12 mặc định (lane B 6fc70ae → 157b73f; phê 3,5→4,0, thắng lần đầu vẫn 1/3). L8: thử lại 8 TNT (ba6e75e) dựa trên số đo của bản màn 8 CŨ (lỗi của Lead: build Feel 542538b chưa có L8 r1/r2) → 8 TNT đo thật 3/3 thắng ngay 98–100 %, phê 3,7, quá dễ cho H → hoàn về 7 (Level D c1e092c → 5587c7f, hash L8 = 3afad0da như cũ). L6 r2 bỏ (phê 3,7→3,0), r1 giữ (05ad67c chỉ comment).
+- Quy tắc mới cho mọi người đo: build tester phải merge origin/next mới nhất trước khi đo; báo kèm hash next đã dùng.
+- [ ] Khai: Cần Khai dòng 51 (câu 'Try the Wrecking Ball first' màn 9), 52 (dạy luật 'nổ chân một bên' màn 10 trước khi thua), 53 (câu gợi ý khi thua màn 8), 48 thêm: tháp màn 6 luôn đổ về phía camera = chỉnh toà chính.
+- [ ] Feel: FIX-1282 (b) mặc định BẬT chờ cổng kiểm (ws-feel 42adf8e); FIX-1283 (giữ 1–2 lần chạm trước khi dim hiện) + FIX-1284 (giữ lần chạm lúc nhà đang dựng, lần chơi đầu) đang đo 3+3 mỗi cái, play.js EARLY=1.
+- [ ] Level D: 3 người mới L7→L8 trên 7 TNT (gộp với 3 người lane B = 6).
+- [ ] Art/Khai: nhãn 'HARD' ở màn 8 bị tester thấy lạ; 'CLAIM ×2' đọc sai; chip quả cầu vs số trên tâm ngắm là 2 đơn vị khác nhau (by design, cần chữ/hình).
+- Lane A, B, C: rảnh, chưa giao việc L1–10.
