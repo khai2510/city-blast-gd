@@ -1,0 +1,9 @@
+# L6 Seaside Pier · lane C measure on next 7764b06 (TNT 16, fixed play.js), 10/12
+Bots: casual 10/10 (93–100 %, used 10–14/16); gate.js (ws-level) spread 98 % EASY, best-3 51 %, half 92 %.
+| # | Persona | Result | % | TNT | Waves | Phê | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | general | win | 97 | 13/16 | 2 | 3 | wave 1: 1 TNT per building's stilts = 9.9 % (dud) |
+| 2 | impatient | win | 90 | 11/16 | 2 | 3 | wave 1: 6 TNT one per base = 19.9 %; tower/red house charges "did nothing" |
+| 3 | thrifty | win | 95 | 10/16 | 3 | 4 | first 3 TNT on the wooden deck (default camera) = 3 %; stilts clear only after rotating |
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.3/5 · used 81/69/63 → 71 %
+Win cards showed no tip (only "CLEARED! / LEVEL 6 · x % / +10 coins"). The "silo" text is L5 Red Barn's ftip ("Each silo needs two legs on one side.", wslv-lane-a.js) — if it shows on L6, it is the result/fail card picking the previous level's ftip (Feel / card code), not L6 data.
