@@ -236,6 +236,9 @@
     //   over, 1.6 s of game time after the blast, and fewer than 8 pieces still move fast. No button shown. ?fx1232=0 = before.
     FX.ffTail = Q16.get("fx1232") !== "0"; FX.ffTailN = 0;
     FX.wlog = []; var wl32 = null;
+    // FIX-1272 (Lead 10/12, L1-L10 wave-1 table: L4 6.1 / L5 6.4 game-s): the 6x tail starts at <= 8 movers (was <= 5) after 2.5 s.
+    //   The same fixed steps, only more of them per frame: result and hash unchanged. ?fx1272=0 = <= 5 as before.
+    var MV72 = Q16.get("fx1272") === "0" ? 5 : 8;
     if(FX.ffTail){ var wd32 = waveDone; waveDone = function(){
         try{ var t = gameT - lastBlastT; if(!wl32 || t < wl32.t0) wl32 = { t0:t, ff:null, mvMax:0 };
           var mv = movingCount(); wl32.mvMax = Math.max(wl32.mvMax, mv);
@@ -243,7 +246,7 @@
           if(wl32.own && ffwd && slowLeft > 0){ ffwd = false; window.__ffK = 3; wl32.own = false; wl32.paused = (wl32.paused || 0) + 1; }
           if(!ffwd && !manual && phase === "settle" && slowLeft <= 0 && ((t > 1.6 && mv < 8) || t > 4.0)){ ffwd = true; wl32.own = true; FX.ffTailN++; if(wl32.ff == null) wl32.ff = +t.toFixed(2); }
           // only a few pieces rocking (the ones that keep the wave open to the 10 s hard cap): 6x
-          if(ffwd && !manual && phase === "settle" && slowLeft <= 0 && t > 2.5 && mv <= 5){ if(window.__ffK !== 6){ window.__ffK = 6; wl32.ff6 = +t.toFixed(2); } } }catch(e){}
+          if(ffwd && !manual && phase === "settle" && slowLeft <= 0 && t > 2.5 && mv <= MV72){ if(window.__ffK !== 6){ window.__ffK = 6; wl32.ff6 = +t.toFixed(2); } } }catch(e){}
         var r = wd32.apply(this, arguments);
         if(r) window.__ffK = 3;
         try{ if(r && wl32){ FX.wlog.push({ end:+(gameT - lastBlastT).toFixed(2), ff:wl32.ff, ff6:wl32.ff6 || null, paused:wl32.paused || 0, mvMax:wl32.mvMax, mvEnd:movingCount(), stable:+stableT.toFixed(2), timber:typeof l6TimberT !== "undefined" ? l6TimberT : null, dud:dudWave }); if(FX.wlog.length > 40) FX.wlog.shift(); wl32 = null; } }catch(e){}
