@@ -19,6 +19,11 @@
     // work in progress (not gated yet): off unless ?wip=1, so a merge of this branch never ships them (Lead 09/12)
     var WIP = ["Rail Terminus","Tock Yard","Rivet Depot","The Bullet","Star Dome"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
+    // 33 r2 (Lead 10/12, WIP only until it measures better): the right keep (hospital) out of the hall's right-side debris (x 14.2 -> 18, z 0 -> -5); school as before
+    if(/[?&]wip=1/.test(location.search)){ var sh = JSON.parse(JSON.stringify(L["Shell Hall"])); sh.L.keeps = [
+      {"kind":"keep6","x":-14.2,"z":0,"floors":2,"cx":2,"cz":3,"name":"the school","role":"school","fixType":"school","p2":{"site":[["pave",0,1.4,6.2,10.4,14275262],["fence",-3.1,-3.6,-3.1,6.4],["fence",-3.1,6.4,3.1,6.4],["tree",-1.8,5.2,0.8],["flag",2.0,5.4],["bench",0.4,5.6,1]]}},
+      {"kind":"keep6","x":18,"z":-5,"floors":2,"cx":2,"cz":3,"name":"the school","role":"school","fixType":"hospital","p2":{"site":[["pave",0,1.4,6.2,10.4],["bay",0,5.2,4.8,2.2,1],["hedge",3.1,-3.6,3.1,6.4],["lamp",-2.4,6.2],["plant",2.2,6.0]]}}];
+      L["Shell Hall"] = sh; }
     // 25 r4 (Lead 10/12, WIP only until it measures better): 4 stiff 23 m sheds (pierTnt 2: 2 legs x 2 TNT) in two rows along the tram lane (x +-14, z -15 / +17), out of the tower's side-fall band; the lane ahead stays clear for the forward fall
     if(/[?&]wip=1/.test(location.search)){ var td = JSON.parse(JSON.stringify(L["Tram Depot"])), SH4 = [["W",-14,-15,2],["V",-14,17,4],["E",14,-15,6],["F",14,17,8]], NX = 3;
       td.set = td.set.filter(function(b){ return b.id === "T"; }).concat(SH4.map(function(q){ return {"id":q[0],"kind":"wsSawShed","x":q[1],"z":q[2],"hx":7,"hz":8,"ns":5,"nx":NX,"sh":4.4,"seed":q[3]}; }));
