@@ -390,7 +390,21 @@
     // bank (frame + lamps) goes; the stepped crown stays. Nothing below the crown is touched.
     var dropFloodLamps = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return; var top = H.top(L);
       H.drop(L, function(q, m){ var y = m.spawn.y + q.o.y; return y > top - 4 && q.g === "box" && ((q.c === 0x2b2f36 && q.s.x > 4 && q.s.y > 1.5) || (q.c === 0xffd27a && q.s.y < 1.0 && q.s.x > 1.0)); }); }); };
-    RECIPES["Library"] = function(by){ dropFloodLamps(by); };
+    // L24 Library r1 (Level WIP): the reading hall R is a 7 m brick cottage ("a suburban house", Lead). PICK-24: a reading hall with a
+    // portico and a copper dome. Look only: R in stone tones (no red brick / red roof), a 6-column cream portico with entablature and
+    // pediment on the street face, and a copper dome on a stone drum on the roof. Physics unchanged; nothing on the tower T.
+    RECIPES["Library"] = function(by){ dropFloodLamps(by); var R = by.R; if(!R) return;
+      var b = H.box(R), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, W = b.x1 - b.x0, top = b.y1, ST = 0xE3DCCB, STD = 0xCFC6B3, CR = 0xEFE6D2;
+      var mp = {}; mp[0xb5543a] = ST; mp[0x8c3e2b] = STD; mp[0xc9714e] = STD; mp[0xb0503a] = 0x6E9C9A; mp[0x8e3e2d] = 0x4F7F7C;
+      R.forEach(function(m){ if(m.tint != null && mp[m.tint] != null) m.tint = (m.key === "g7roofL" ? 0x6E9C9A : mp[m.tint]); (m.kd || []).forEach(function(q){ if(mp[q.c] != null) q.c = mp[q.c]; }); });
+      var g = R.filter(function(m){ return m.spawn.y < 2.5; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0] || R[0];
+      var z = b.z1 + 1.4, ch = top - 1.4;
+      H.add(g, "box", STD, cx, 0.2, z, W + 1.2, 0.4, 3.2); H.add(g, "box", ST, cx, 0.5, z - 0.3, W + 0.6, 0.3, 2.4);
+      for(var k = 0; k < 6; k++){ var x = b.x0 + 0.9 + k*(W - 1.8)/5; H.add(g, "cyl", CR, x, 0.65 + ch/2, z, 0.7, ch, 0.7); }
+      var t = R.reduce(function(a, m){ return !a || m.spawn.y > a.spawn.y ? m : a; }, null);
+      H.add(t, "box", CR, cx, top + 0.15, z, W + 0.6, 0.7, 1.4); H.add(t, "prism", CR, cx, top + 0.5 + 1.2, z, 1.3, 2.4, W + 0.6, 0, Math.PI/2, 0);
+      H.add(t, "cyl", ST, cx, top + 1.3, cz, 5.2, 2.0, 5.2); [[5.6, 0.9, 0], [4.8, 0.9, 0.8], [3.6, 0.8, 1.6], [2.0, 0.7, 2.3]].forEach(function(r){ H.add(t, "cyl", 0x6E9C9A, cx, top + 2.3 + r[2] + r[1]/2, cz, r[0], r[1], r[0]); });
+      H.add(t, "cyl", CR, cx, top + 5.4, cz, 0.9, 1.1, 0.9); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
@@ -413,7 +427,11 @@
       var piers = L.filter(function(m){ return m.key === "concrete" && Math.abs((m.spawn.x + t[1]*m.half[0]) - edge) < 0.6; }), y0 = Math.min.apply(null, piers.map(function(m){ return m.spawn.y - m.half[1]; }));
       piers.forEach(function(m){ if(m.spawn.y - m.half[1] > y0 + 0.2) return;
         for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + 0.35 + k*0.3, m.spawn.z, 2*m.half[0] + 0.1, 0.3, 2*m.half[2] + 0.1); }); }); };
-    RECIPES["Glass Point"] = function(by){ dropFloodLamps(by); wing(by.B); wing(by.C);
+    RECIPES["Glass Point"] = function(by){ dropFloodLamps(by);
+      // r1 WIP (Level): the glass storeys' 0.35 m slabs fell as "plastic tables". Each slab of the glass tower T gets a 0.6 m concrete
+      // edge beam round it (same footprint, on the slab): the floor pieces read as concrete floors. Only where the tower is the r1 one.
+      if(by.T && by.T.some(function(m){ return m.key === "mglass"; })) by.T.filter(function(m){ return m.key === "mdC"; }).forEach(function(m){
+        H.add(m, "box", 0xCFCAC0, m.spawn.x, m.spawn.y - 0.3, m.spawn.z, 2*m.half[0] + 0.12, 0.6, 2*m.half[2] + 0.12); }); wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
       var W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
