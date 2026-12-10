@@ -385,6 +385,21 @@
         var pd47 = null; try{ pd47 = window.__blast.polish.r22().pend; }catch(x){} if(pd47 && pd47.n === ballStats.throws){ bstTapBtn("wreck"); }   // an unswung fresh ball: the chip's own path (R22 gives the use back)
         else { ballAimOff(); toast(ballLeft ? "Ball put away · " + ballLeft + " left this level" : "Ball put away"); try{ bstSync(); }catch(x){} }   // the X's put-away (works where ballBtn did not)
         }catch(er){} }, true); }catch(e){} }   // the chip's own path (R22 refund on a 2nd tap included), called directly
+    // FIX-1248 (Lead 10/12, L2-L11 AI testers "the camera turns after my first TNT", phê 3.2-3.8): a tap during the opening turn finishes
+    //   the turn (frame F11) and was eaten (FIX-1125: "aimed at a view that is about to turn"). The turn is now 0.6 s (frame.js), and a tap
+    //   that came down while the view was TURNING and lands on a member a TNT can go on (tap2.pickExact: a hit, not a protected building)
+    //   is used: it places where the finger was. Taps that hit nothing, a protected building, or come during FIX-1202a's warp are still
+    //   eaten. ?fx1248=0 = before (1.2 s, every such tap eaten).
+    FX.openKept = 0;
+    if(Q16.get("fx1248") !== "0"){ var dn48 = null;
+      try{ window.addEventListener("pointerdown", function(e){ dn48 = null; try{ var st = window.__blast.frame.state(); if(screen === "game" && phase === "plan" && st && st.turn && st.live && st.yawD < st.turn - 0.005) dn48 = { x:e.clientX, y:e.clientY, t:performance.now() }; }catch(x){} }, { capture:true, passive:true }); }catch(e){}
+      try{ var FA48 = window.__blast.frame, et48 = FA48.eatTap; FA48.eatTap = function(){ var r = et48.apply(this, arguments); var d = dn48; dn48 = null;
+          if(r && d && performance.now() - d.t < 1500){ try{ var h = window.__blast.tap2.pickExact(d.x, d.y); if(h && !h.keep){ FX.openKept++; return false; } }catch(x){} }
+          return r; }; }catch(e){} }
+    // FIX-1249 (Lead 10/12, testers: the "Double-tap the TNT!" hint was unclear): the L1 label (#t2Lbl, polish X9) reads "Tap twice fast to
+    //   BLAST" once a TNT is down; same place, same style, words only. ?fx1249=0 = before.
+    if(Q16.get("fx1249") !== "0" && typeof stepHand === "function"){ var sh49 = stepHand; stepHand = function(){ var r = sh49.apply(this, arguments);
+        try{ var l = document.getElementById("t2Lbl"); if(l && l.textContent === "Double-tap the TNT!") l.textContent = "Tap twice fast to BLAST"; }catch(e){} return r; }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
