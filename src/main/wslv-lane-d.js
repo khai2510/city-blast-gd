@@ -12,7 +12,7 @@
   "Five Eaves": {"tnt":35,"L":{"ftip":"Clear the fallen pieces. They still count."}}    // P3 09/12 round 2: AI testers 2/3 at 36 (too easy for SH); bots at 35: casual 0/10, every loss 84-85 %
     };
     // parked / work in progress (not gated): off unless ?wip=1, so a merge of ws-level never ships them (as lane C, Lead 09/12)
-    var WIP = ["Long Legs","Ice Rink","Floodlit Stand"];
+    var WIP = ["Long Legs","Ice Rink"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     // P0-2 gate A (10/12, look only, physics checked with physprof): CAM-ONE (every level on the one 3/4 camera: no per-level yaw)
     // for this lane's slots, and the yellow pad grown to hold every building (D-blast-PAD) where lv.js check found one outside.
@@ -87,6 +87,11 @@
       var n0 = blocks.length, MT = api.mat("concrete"), hx = P.hx || 2.5, hz = P.hz || hx, GH = P.gh || 6, SH = P.sh || 3.8, NS = P.ns || 13, lw = P.lw || 0.9, y = 0;
       var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", C.stoneD, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hz + 2.6);
       var g = H.boxSt({ y0:0, h:GH, hx:hx, hz:hz, nx:2, nz:2, pw:lw, mw:lw, fl:0, MT:MT, deck:"mdC", skin:"open", mat:"concrete", tp:C.groove, td:C.conc, dk:0.7 });
+      // P.hrc: the four legs are massive RC (key hrc, the v14 / lane B L18 member: with L.layer7 {keys:["hrc"], n} a leg loses at most 1/n per
+      // BLAST and keeps the damage; the v14 RC stages show the wear on the leg faces). No new member key (D-blast-NONEW).
+      if(P.hrc && MEMBERS.hrc) g.piers.forEach(function(p){ p.key = "hrc"; p.def = MEMBERS.hrc; p.hp = p.hp0 = MEMBERS.hrc.hp;
+        var sx = Math.sign(p.spawn.x - (g.piers.reduce(function(a, q){ return a + q.spawn.x; }, 0)/g.piers.length)) || 1, sz = Math.sign(p.spawn.z - (g.piers.reduce(function(a, q){ return a + q.spawn.z; }, 0)/g.piers.length)) || 1;
+        api.rcDecor(p, sx, 0, p.spawn.x + sx*(p.half[0] + 0.02), p.spawn.z, 2*p.half[2]); api.rcDecor(p, 0, sz, p.spawn.x, p.spawn.z + sz*(p.half[2] + 0.02), 2*p.half[0]); });
       g.piers.forEach(function(p){ kd(p, "ibox", C.groove, p.spawn.x, GH/2, p.spawn.z, 2*p.half[0] + 0.1, GH - 0.7, 2*p.half[2] + 0.1); kd(p, "box", C.stoneD, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.4, 0.7, 2*p.half[2] + 0.4);
         kd(p, "box", C.ledge, p.spawn.x, GH - 1.0, p.spawn.z, 2*p.half[0] + 0.3, 0.25, 2*p.half[2] + 0.3); });
       g.decks.forEach(function(d){ kd(d, "box", C.ledge, 0, GH - 0.35, 0, 2*hx + 0.4, 0.7, 2*hz + 0.4); });
