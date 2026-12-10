@@ -616,6 +616,38 @@
           H.add(top, "box", 0xE3DCCB, (b.x0 + b.x1)/2, b.y1 - 0.1, (b.z0 + b.z1)/2, W + 0.5, 0.35, D + 0.5); } }
     };
     LA.RECIPES = RECIPES;
+    // ---- ?lvid=1 per-level visual identity for L1-10 (Lead 10/12: lane C's full run L1->L10 read 23/30 "samey"; L1-10 all use
+    // district A). Only the existing theme levers (applyTheme): sky gradient, fog, hemisphere / key / fill light colour + intensity
+    // (= time of day) and the lot ground colour. No new element, no shape, no physics.
+    var IDQ = QA.get("lvid") === "1";
+    var TOD = {
+      noon:{ sky:["#6EC6FF", "#BDE6FF", "#FFE7B3"], fog:0xDDF0C8, hemi:[0xFFF6E0, 0xB08A60, 0.70], key:[0xFFF8EC, 0.72], fill:[0xBFE0FF, 0.08] },
+      morning:{ sky:["#86CFFF", "#D3EEFF", "#FFF4DC"], fog:0xE4F2DA, hemi:[0xF4F8FF, 0xA8906A, 0.74], key:[0xFFF2DC, 0.66], fill:[0xCDE6FF, 0.12] },
+      overcast:{ sky:["#9DB0C2", "#C8D2DB", "#E3E6E3"], fog:0xD8DDD8, hemi:[0xEEF2F6, 0x9A9284, 0.86], key:[0xEEF0F3, 0.50], fill:[0xDDE6F0, 0.16] },
+      seaside:{ sky:["#45ADFF", "#A8DDFF", "#F2FAFF"], fog:0xE0F1F4, hemi:[0xF6FBFF, 0xA8987A, 0.72], key:[0xFFFFFF, 0.78], fill:[0xC4E6FF, 0.10] },
+      golden:{ sky:["#6A9FE0", "#FFC6A4", "#FFD98C"], fog:0xF2E0BE, hemi:[0xFFE6C8, 0xA07656, 0.62], key:[0xFFD49A, 0.84], fill:[0xC8C8FF, 0.10] } };
+    var LVID = {
+      "Twin Mills":     { t:"noon",     ground:0xE6C79A, lot:0xFFFFFF },
+      "Pit Head":       { t:"overcast", ground:0x958B7C, lot:0x8C8680 },
+      "Market Hall":    { t:"morning",  ground:0xD9B68C, lot:0xE8D2C0 },
+      "Lighthouse":     { t:"seaside",  ground:0xEFE3C4, lot:0xFFF6E6 },
+      "Red Barn":       { t:"golden",   ground:0xD3B66E, lot:0xD8C08A },
+      "Seaside Pier":   { t:"overcast", ground:0xC9C0AA, lot:0xC8C4BA },
+      "Grain Elevators":{ t:"noon",     ground:0xDDB978, lot:0xF2D9A0 },
+      "Coaling Tower":  { t:"overcast", ground:0x877F74, lot:0x7A746E },
+      "Water Tower":    { t:"morning",  ground:0xBBC98E, lot:0xD9D2BE },
+      "Fire Lookout":   { t:"golden",   ground:0xB39065, lot:0xB89470 } };
+    if(IDQ && typeof applyTheme === "function"){ var at1 = applyTheme;
+      applyTheme = function(d){ var id = LVID[LA.lv];
+        if(!id){ if(LA.idOn){ LA.idOn = false; curD = -1; } return at1.apply(this, arguments); }
+        curD = -1; var r = at1.apply(this, arguments), T = TOD[id.t], rs = document.documentElement.style;
+        try{ rs.setProperty("--sky1", T.sky[0]); rs.setProperty("--sky2", T.sky[1]); rs.setProperty("--sky3", T.sky[2]);
+          scene.fog.color.setHex(T.fog); linSet(hemi.color, T.hemi[0]); linSet(hemi.groundColor, T.hemi[1]); hemi.intensity = T.hemi[2];
+          linSet(sun.color, T.key[0]); sun.intensity = T.key[1]; linSet(fillLt.color, T.fill[0]); fillLt.intensity = T.fill[1];
+          linSet(grass.material.color, id.ground);
+          if(typeof lot !== "undefined" && lot && lot.material && lot.material.color) linSet(lot.material.color, id.lot || 0xFFFFFF);
+          shadowDirty = true; LA.idOn = true; LA.id = id.t; }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); }
+        return r; }; }
     // ---- legs readable (Lead 10/12; see LEGS below for what is on by default): on 3 / 5 / 7 / 8 players do not see that the
     // legs are the target (L7 leg / wall luminance ratio 1.33, the legs LIGHTER than the walls). Tone only, no new piece, no outline,
     // nothing at the TNT spot itself: the ground-storey timber legs (wpost, bottom at the ground, > 2 m) and their own brackets go
