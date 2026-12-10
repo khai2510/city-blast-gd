@@ -593,16 +593,17 @@
       var t079 = toast; toast = function(msg){ try{ if(msg === "Tap a building" && screen === "game" && phase === "plan" && tp79 && performance.now() - tp79.t < 600){ FX.rub79.miss++;
             if(onRub79(tp79.x, tp79.y)){ FX.rub79.rubble++; msg = "Tap the building"; } } }catch(e){}
         return t079.apply(this, arguments.length > 1 ? [msg].concat([].slice.call(arguments, 1)) : [msg]); }; }
-    // FIX-1280 (Lead 10/12, 3/6 L6/L7 testers: "Skip ahead did nothing"), OFF by default: ?fx1280=1. Measured: the pill only appears
+    // FIX-1280 (Lead 10/12, 3/6 L6/L7 testers: "Skip ahead did nothing"), default ON (Lead, after 6 A/B testers: "x3" read as fast-forward
+    //   3/3 vs "can't tell if Skip ahead worked" 2/3; the tap bump noticed 0/3 -> dropped); ?fx1280=0 = before. Measured: the pill only appears
     //   once a tap on the world has ALREADY started the 3x fast-forward (fastForward() both speeds up and shows it), so a tap on the pill
     //   adds nothing (L6: 0.074 -> 0.119 game-s/s on the world tap, 0.131 after the pill tap). Feedback only, no speed change: the pill
-    //   says what is happening ("x3" with its glyph, not "Skip ahead"), and a tap on it plays one 1.15x bump so it visibly answers.
+    //   says what is happening ("x3" with its glyph, not "Skip ahead").
     FX.ff80 = { shown:0, taps:0 };
-    if(Q16.get("fx1280") === "1"){ var ff80 = document.getElementById("ff");
+    if(Q16.get("fx1280") !== "0"){ var ff80 = document.getElementById("ff");
       if(ff80){ var lab80 = function(){ var l = ff80.querySelector(".r21l"); if(l && l.textContent !== "\u00d73"){ l.textContent = "\u00d73"; } ff80.setAttribute("aria-label", "Fast forward \u00d73"); };
         try{ new MutationObserver(function(){ if(!ff80.classList.contains("hidden")){ FX.ff80.shown++; lab80(); } }).observe(ff80, { attributes:true, attributeFilter:["class"], childList:true }); }catch(e){}
         lab80();
-        ff80.addEventListener("click", function(){ FX.ff80.taps++; try{ if(ff80.animate) ff80.animate([{ transform:"scale(1)" }, { transform:"scale(1.15)", filter:"brightness(1.25)" }, { transform:"scale(1)" }], { duration:300 }); }catch(e){} }, true); } }
+        ff80.addEventListener("click", function(){ FX.ff80.taps++; }, true); } }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
