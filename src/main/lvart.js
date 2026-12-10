@@ -287,6 +287,12 @@
         // strip taught the wrong target) the spine is drawn only where it counts: the podium storeys. Above it the glass is back.
         if(!inPod) return; var z = zp + 0.12;
         H.add(m, "box", 0x5A6068, 0, ym, z, 4.6, h, 0.16); H.add(m, "box", 0xE9E1CF, -2.45, ym, z + 0.02, 0.3, h, 0.18); H.add(m, "box", 0xE9E1CF, 2.45, ym, z + 0.02, 0.3, h, 0.18); }); };
+    // the pale kerb round a protected building's footprint (first drawn for L39; Lead 10/12 also L47, where testers saw the protected
+    // building only after tapping it): ground decor on the keep's own base, the same on every level that uses it
+    var keepKerb = function(){ blocks.forEach(function(K){ if(!K.keep || K.key !== "kbase") return;
+      var x0 = K.spawn.x - K.half[0] - 0.5, x1 = K.spawn.x + K.half[0] + 0.5, z0 = K.spawn.z - K.half[2] - 0.5, z1 = K.spawn.z + K.half[2] + 0.5, y = 0.12, c = 0xF3EEE4;
+      H.add(K, "box", c, (x0 + x1)/2, y, z0, x1 - x0, 0.24, 0.4); H.add(K, "box", c, (x0 + x1)/2, y, z1, x1 - x0, 0.24, 0.4);
+      H.add(K, "box", c, x0, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); H.add(K, "box", c, x1, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); }); };
     // L39 Sky Steps (Boss): AI testers lost far: on the black steel tower Q they "can't see which legs are cut", and two hit the blue
     // (protected) house. Look only:
     //  - Q's ground storey steel legs get the yellow / ink hazard band of L50 (STYLE-GUIDE §5 tape colours), hosted on each leg: a leg
@@ -306,10 +312,7 @@
         var G = by.Q_base && by.Q_base[0];
         if(G) legs.forEach(function(m){ var w = 2*m.half[0] + 0.7, d = 2*m.half[2] + 0.7;
           H.add(G, "box", 0x8A8478, m.spawn.x, 0.25, m.spawn.z, w, 0.5, d); H.add(G, "box", 0xFFB400, m.spawn.x, 0.53, m.spawn.z, w + 0.04, 0.08, d + 0.04); }); }
-      var K = blocks.filter(function(b){ return b.keep && b.key === "kbase"; })[0];
-      if(K){ var x0 = K.spawn.x - K.half[0] - 0.5, x1 = K.spawn.x + K.half[0] + 0.5, z0 = K.spawn.z - K.half[2] - 0.5, z1 = K.spawn.z + K.half[2] + 0.5, y = 0.12, c = 0xF3EEE4;
-        H.add(K, "box", c, (x0 + x1)/2, y, z0, x1 - x0, 0.24, 0.4); H.add(K, "box", c, (x0 + x1)/2, y, z1, x1 - x0, 0.24, 0.4);
-        H.add(K, "box", c, x0, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); H.add(K, "box", c, x1, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); } };
+      keepKerb(); };
     // L34 Rivet Depot (lane C WIP, PICK-34c): AI testers never used the red drums: six small drums loose on the sand did not read as a
     // fuel store. Look only, with what a real depot has: a dark oil-stained concrete apron under the drums and a low concrete bund
     // wall round it (open towards the tower). No marker, no colour accent: concrete tones only.
@@ -386,6 +389,17 @@
     // red drums (L.tanks, prop "tank": red cylinder 0.9 x 1.2): AI testers 10/12 on 40 / 55 did not see them before losing. The
     // game's drum look stays (red body); two white hoops per drum make the "fuel drum" read at 393 px. Decor on the prop itself, so
     // it goes with the drum when it pops.
+    // drum skin (Lead 10/12, L40 / L46: drums in shade beside red-orange brick read dark and brownish): a bright signal-red skin and a
+    // dark lid on the drum itself (decor on the prop, same size + 1.5 cm), under the white hoops. Collider untouched.
+    var drumSkin = function(){ blocks.forEach(function(b){ if(b.key !== "tank" || b.dead) return; var d = 2*b.half[0] + 0.03, h = 2*b.half[1];
+      H.add(b, "cyl", 0xF2362A, b.spawn.x, b.spawn.y, b.spawn.z, d, h + 0.01, d); H.add(b, "cyl", 0x2E3238, b.spawn.x, b.spawn.y + h/2 + 0.02, b.spawn.z, d*0.92, 0.04, d*0.92); }); };
+    // drum pad (behind ?lvdrumpad=1, Lead 10/12 L40 fallback): each drum stands on a dark asphalt pad with a yellow rim, the same
+    // pad as the L39 leg footings / the L55 drum plate; ground decor on the level's base under the drum, the drum itself untouched
+    var drumPad = function(by){ if(QA.get("lvdrumpad") !== "1") return 0; var G = null, n = 0;
+      Object.keys(by).forEach(function(id){ if(!G && /_base$/.test(id)) G = by[id][0]; });
+      if(!G) return 0;
+      blocks.forEach(function(b){ if(b.key !== "tank" || b.dead) return; var d = 2*b.half[0] + 0.7;
+        H.add(G, "box", 0x3A3D42, b.spawn.x, 0.04, b.spawn.z, d, 0.08, d); H.add(G, "box", 0xFFB400, b.spawn.x, 0.05, b.spawn.z, d + 0.16, 0.06, d + 0.16); n++; }); return n; };
     var drumHoops = function(){ var n = 0; blocks.forEach(function(b){ if(b.key !== "tank" || b.dead) return; var d = 2*b.half[0] + 0.05, y = b.spawn.y;
       [-0.3, 0.3].forEach(function(o){ H.add(b, "cyl", 0xF4F1EA, b.spawn.x, y + o, b.spawn.z, d, 0.12, d); }); n++; }); return n; };
     // L55 Sky Saucer: the lesson is the red drums at the tower foot; the yellow / ink hazard plate under them was the loudest thing
@@ -422,7 +436,9 @@
       // AI testers 10/12: "the roof looks like paper / pre-smashed" (white folded sheets over the rink hall) and "drums invisible".
       // Hall roof sheets -> zinc grey (two tones keep the folds); hoops on the red drums.
       if(by.A){ var tA = H.top(by.A); H.paintIf(by.A, { 0xd9d3c6:0x8C939B, 0xeee9df:0x9EA5AD }, function(q, m){ return q.g === "box" && q.s.y < 0.3 && q.s.x > 4 && m.spawn.y + q.o.y > tA - 2.5; }); }
-      drumHoops(); };
+      drumSkin(); drumHoops(); drumPad(by); };
+    // L46 Palm House (Lead 10/12: the red drums "look like they do nothing"): the same drum skin + hoops as L40 / L55.
+    RECIPES["Palm House"] = function(by){ drumSkin(); drumHoops(); };
     // L9 Water Tower (lane A f7cb727): the two bins B, C are the green-board bins of L7 / L10 (L10 is the next level). Tone only:
     // weathered silver-grey boards (the green kit stays the L7 / L10 look; L4 uses tarred black).
     RECIPES["Water Tower"] = function(by){ ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
@@ -519,6 +535,7 @@
         H.add(wide, "box", 0xE3DCCB, (pw.x0 + pw.x1)/2, py + 0.15, (pw.z0 + pw.z1)/2, pw.x1 - pw.x0 + 0.4, 0.3, pw.z1 - pw.z0 + 0.4); }
       var g = A.filter(function(m){ return m.key === "cpan" && m.spawn.y < 2; });
       g.forEach(function(w){ var fx = w.half[0] > w.half[2]; H.add(w, "box", 0x4A4A4E, w.spawn.x, 0.35, w.spawn.z, 2*w.half[0] + (fx ? 0 : 0.16), 0.7, 2*w.half[2] + (fx ? 0.16 : 0)); });
+      keepKerb();
     };
     // L29 Car Park (lane C rebuild 5b93f73 = Level Art pick A: 9 blocks in two staggered rows). Lane C built all nine as the same
     // windowed block, so the "car park" read as offices. Look only, each block its own type (PICK-29):
@@ -564,7 +581,10 @@
     // legs are the target (L7 leg / wall luminance ratio 1.33, the legs LIGHTER than the walls). Tone only, no new piece, no outline,
     // nothing at the TNT spot itself: the ground-storey timber legs (wpost, bottom at the ground, > 2 m) and their own brackets go
     // creosote dark, so the legs read as the dark load-bearing frame against the sand and the plank walls above.
-    // Lead 10/12: ON by default for 3 / 5 / 7 / 8 (?lvlegs=0 turns it off); L44 stays behind ?lvlegs=1 (testers first)
+    // Lead 10/12: ON by default for 3 / 5 / 7 / 8 and 38 (L38 testers: phê 3.3 -> 4.0, legs vs deck now read); ?lvlegs=0 turns it off;
+    // L44 stays behind ?lvlegs=1 (testers 0/3 with it)
+    // ?lvdrumdbg=1 / 2 (measurement only): red drums black / white (render tint only), for the drum / surround contrast measure
+    var DRUMDBG = QA.get("lvdrumdbg");
     var LEGQ = QA.get("lvlegs"), LEGS = LEGQ !== "0", LEGDK = 0x3E2C20, LEGOPT = { "Glass Spine":1 };
     var BROWN = { 0x8a5a33:1, 0x7a4e2a:1, 0x5a3a22:1, 0x6b4428:1 };
     var legsWood = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
@@ -580,18 +600,24 @@
         if((m.key === "core7" || m.key === "hrc") && bot < top){ m.tint = 0x4A5058; }
         else if(m.key === "cpan" && bot < top){ if(m.tint === 0xd8d2c4) m.tint = 0xEFEBE3; (m.kd || []).forEach(function(q){ if(q.c === 0xd8d2c4) q.c = 0xEFEBE3; }); } });
       return n; };
-    var LEGFIX = { "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood, "Glass Spine":legsSpine };
+    // L38 Parachute Tower (Lead 10/12): the tower stands on four short concrete piers (2 m) as pale as the pad under them, under a dark
+    // bottom deck: they read as the plinth, not as legs. Tone only: the piers (and their own trim) take the maroon of the tower posts above, so they read as the frame running down to the ground, not as grey plinth blocks under a grey deck.
+    var legsPiers = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
+      by[id].forEach(function(m){ if(m.key !== "concrete" || m.spawn.y - m.half[1] > 0.6 || 2*m.half[1] < 1.6 || 2*Math.max(m.half[0], m.half[2]) > 1.5) return;
+        m.tint = 0x8E3A2E; n++; (m.kd || []).forEach(function(q){ if(q.g === "box" || q.g === "ibox") q.c = 0x7A2F25; }); }); }); return n; };
+    var LEGFIX = { "Parachute Tower":legsPiers, "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood, "Glass Spine":legsSpine };
     LA.legs = { on:LEGS, n:0 };
     // ?lvlegdbg=1 / 2 (measurement only): legs black / white, the walls of the storeys above cyan: two screenshots give the leg mask (the pixels that change), one the wall mask
     var LEGDBG = QA.get("lvlegdbg"), LEGDC = LEGDBG === "2" ? 0xFFFFFF : 0x000000;
     var legDbg = function(by){ Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
-      by[id].forEach(function(m){ var bot = m.spawn.y - m.half[1], leg = bot < 0.6 && 2*m.half[1] > 2 && 2*Math.max(m.half[0], m.half[2]) < 1.7 && /^(wpost|steel|hrc|core7|concrete|bk|rc|hard7i|mcol)$/.test(m.key);
+      by[id].forEach(function(m){ var bot = m.spawn.y - m.half[1], leg = bot < 0.6 && 2*m.half[1] > 1.8 && 2*Math.max(m.half[0], m.half[2]) < 1.7 && /^(wpost|steel|hrc|core7|concrete|bk|rc|hard7i|mcol)$/.test(m.key);
         if(leg){ m.tint = LEGDC; (m.kd || []).forEach(function(q){ if(!(q.s.y < 0.6 && q.s.x > 0.9 && q.s.z > 0.9)) q.c = LEGDC; }); }
         else if(bot >= 0.6 && bot < 12){ m.tint = 0x00FFFF; (m.kd || []).forEach(function(q){ q.c = 0x00FFFF; }); } }); }); };
     var bs0 = buildScene;
     buildScene = function(P){ var r = bs0.apply(this, arguments); LA.lv = P && P.name;
       if(!OFFA && P && RECIPES[P.name]){ try{ RECIPES[P.name](parts(), H, P); LA.n++; }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
       if(!OFFA && LEGS && P && LEGFIX[P.name] && (!LEGOPT[P.name] || LEGQ === "1")){ try{ LA.legs.n = LEGFIX[P.name](parts(), H, P); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
+      if(DRUMDBG){ blocks.forEach(function(b){ if(b.key === "tank"){ b.tint = DRUMDBG === "2" ? 0xFFFFFF : 0x000000; (b.kd || []).forEach(function(q){ q.c = b.tint; }); } }); }
       if(LEGDBG){ try{ legDbg(parts()); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
       return r; };
     if(typeof LANDMARK_BUILD !== "undefined" && LANDMARK_BUILD.scene === bs0) LANDMARK_BUILD.scene = buildScene;
