@@ -124,3 +124,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - → Cần Khai: dòng 39 (L29 sóng đầu tịt), 40 (L44 vẫn 0/3), 41 (FIX-1263 xu bay), 42 (sát thương nhà xanh khó thấy).
 - Chờ: Level L50 → L56 → L58 → L48; lane C L31 đo lại; lane A L1–L6 người mới; lane B L52/53/55/57.
 - Playtest v9 = e8d9366; thẻ before/after c107–c113.
+
+## 10/12 08:45 FOCUS L1–10 (Khai)
+- Khai: dừng làm level, chỉ làm màn 1–10. Màn 11–58 dừng, các WIP (L58 r2, L31…) để nguyên.
+- Giao: Level D → L4 (camera che nhà, dễ quá) · lane C → L6 (nhãn thắng sai màn, dễ quá; chưa đổi TNT, chờ Khai 11/12) · lane A → đo người mới L7–L10 · lane B chờ slot · Feel FIX-1264 → FIX-1267 (L3 im 30 s, TNT cuối tự nổ L1 nhưng không ở L3) + nhãn L6 · Level Art → L5 chuồng đỏ khuất sau silo, rồi L7–L10.
