@@ -400,6 +400,16 @@
     //   BLAST" once a TNT is down; same place, same style, words only. ?fx1249=0 = before.
     if(Q16.get("fx1249") !== "0" && typeof stepHand === "function"){ var sh49 = stepHand; stepHand = function(){ var r = sh49.apply(this, arguments);
         try{ var l = document.getElementById("t2Lbl"); if(l && l.textContent === "Double-tap the TNT!") l.textContent = "Tap twice fast to BLAST"; }catch(e){} return r; }; }
+    // FIX-1250 (Lead 10/12, AI testers L2 / L9: "a tap placed nothing and said nothing"): a tap with no TNT left returns "empty" and tap2
+    //   calls toast("Tap BLAST!"), but uiclean mutes every in-level toast except its 3 tap nudges, so nothing showed (rubble taps that hit
+    //   no member already get "Tap a building"; taps on fallen members place). Now that existing line shows, the way the nudges do (the
+    //   same #toast, 1.7 s). ?fx1250=0 = before.
+    FX.emptySaid = 0;
+    if(Q16.get("fx1250") !== "0"){ var ot50 = onTap; onTap = function(x, y){ var n0 = 0; try{ n0 = window.__blast.tap2.stats().log.length; }catch(e){}
+        var r = ot50.apply(this, arguments);
+        try{ var lg = window.__blast.tap2.stats().log, last = lg[lg.length - 1] || ""; if(lg.length !== n0 && /^(tap|stack):empty/.test(last) && screen === "game" && phase === "plan" && !manual && !(typeof t2NoBlast === "function" && t2NoBlast())){
+            var t = document.getElementById("toast"); if(t){ t.textContent = "Tap BLAST!"; t.classList.add("on"); clearTimeout(FX.t50); FX.t50 = setTimeout(function(){ t.classList.remove("on"); }, 1700); FX.emptySaid++; } } }catch(e){}
+        return r; }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
