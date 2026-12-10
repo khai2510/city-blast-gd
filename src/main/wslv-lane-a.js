@@ -18,7 +18,7 @@
       "Grand Arch":{"tnt":19,"L":{"name":"Grain Elevators","tier":"R","hard7":null,"keeps":[],"tip":"","ftip":"Break two legs on one side. It falls there.","base":{"*":"stiff-tip"},"pad":{"dx":0,"dz":0.5,"r":32.5},"yaw":0,"hard":false,"sol":[["tnt","A:x-",0,0],["tnt","A:x-",0,1],["tnt","C:z+",0,0],["tnt","C:z+",0,1],["tnt","D:z+",0,0],["tnt","D:z+",0,1],["tnt","E:z+",0,0],["tnt","E:z+",0,1],["tnt","G:x-",0,0],["tnt","G:x-",0,1],["tnt","H:z+",0,0],["tnt","H:z+",0,1],["tnt","I:z+",0,0],["tnt","I:z+",0,1]]},"set":[{"id":"A","kind":"wsElevator","x":0,"z":-14.5,"ns":3,"sh":5.6,"hx":3.0,"c":12597547},{"id":"B","kind":"wsElevator","x":-6.36,"z":-6.64,"ns":3,"sh":5.6,"hx":3.0,"c":13734952},{"id":"C","kind":"wsElevator","x":-12.73,"z":-0.27,"ns":2,"sh":5.6,"hx":3.0,"c":8952696},{"id":"D","kind":"wsElevator","x":-19.09,"z":6.09,"ns":2,"sh":5.6,"hx":3.0,"c":9539985},{"id":"E","kind":"wsElevator","x":-25.46,"z":12.46,"ns":2,"sh":5.0,"hx":3.0,"c":12597547},{"id":"F","kind":"wsElevator","x":6.36,"z":-6.64,"ns":3,"sh":5.6,"hx":3.0,"c":8952696},{"id":"G","kind":"wsElevator","x":12.73,"z":-0.27,"ns":2,"sh":5.6,"hx":3.0,"c":9539985},{"id":"H","kind":"wsElevator","x":19.09,"z":6.09,"ns":2,"sh":5.6,"hx":3.0,"c":12597547},{"id":"I","kind":"wsElevator","x":25.46,"z":12.46,"ns":2,"sh":5.0,"hx":3.0,"c":13734952}]},
     };
     // work in progress: off unless ?wip=1, so a merge of ws-lv-a never ships them (Lead 10/12, as lanes B/C/D)
-    var WIP = ["Valley Station", "Needle Court"];
+    var WIP = ["Valley Station", "Needle Court", "Airfield Tower"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
   })();
