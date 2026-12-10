@@ -519,7 +519,13 @@
       L.forEach(function(b){ (b.kd || []).forEach(function(q){ top = Math.max(top, b.spawn.y + q.o.y); }); });
       var to = k % 2 ? 0x6E6A66 : 0x8A6A52;
       L.forEach(function(b){ (b.kd || []).forEach(function(q){ if(q.c === c && q.g === "box" && b.spawn.y + q.o.y > top - 4.5) q.c = to; }); });
-      L.forEach(function(b){ if(b.key === "g7roofL" && b.tint === c) b.tint = to; }); }); };
+      L.forEach(function(b){ if(b.key === "g7roofL" && b.tint === c) b.tint = to; }); });
+      // ?lvl7=1 (Lead 10/12, lane A: the right row is seen end-on and the two camera angles look mirrored): the silo colours were
+      // mirror-symmetric (E/H red, D/G grey, C/F green). Each wing gets one family so the two views differ: left wing warm (red /
+      // ochre), right wing cool (grey / sage), centre A stays red. Walls only (the silo's own colour), legs untouched.
+      if(QA.get("lvl7") === "1"){ var W = { B:0xd19428, C:0xc0392b, D:0xd19428, E:0xc0392b, F:0x889b78, G:0x919191, H:0x889b78, I:0x919191 };
+        Object.keys(W).forEach(function(id){ var L = by[id]; if(!L) return; var wall = L.filter(function(b){ return b.key === "wwall"; })[0]; if(!wall) return; var c = wall.tint, to = W[id]; if(c === to) return;
+          L.forEach(function(b){ if(b.key === "wwall" && b.tint === c) b.tint = to; (b.kd || []).forEach(function(q){ if(q.c === c) q.c = to; }); }); }); } };
     // L50 Big Bow: the lesson is the whole OUTER row of piers; a yellow / ink hazard band (STYLE-GUIDE §5 target tape colours) wraps
     // the foot of every outer-row pier on both pylons.
     RECIPES["Big Bow"] = function(by){ [["A", -1], ["Q", 1]].forEach(function(t){ var L = by[t[0]]; if(!L) return; var b = H.box(L), edge = t[1] < 0 ? b.x0 : b.x1;

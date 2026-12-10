@@ -16,3 +16,9 @@
 - L3: "cột chống trông như trang trí". Cờ `?lvl3=1`: bỏ các sạp sọc đỏ trắng ở chân 6 nhà (chỉ bớt) → hàng cột tối đọc ra là chân. `l3-stalls-off-before-after.jpg` (trên: hiện tại, dưới: cờ bật).
 - L4: xem phần L4 r1.
 - L5: `?lvbarn=1` (trên).
+
+## L7 Grain Elevators · `?lvl7=1` (mặc định tắt)
+- Làn A: dãy phải nhìn từ đầu hồi, hai góc máy trông như gương. Màu silo đối xứng gương (E/H đỏ, D/G xám, C/F xanh).
+- Đổi: cánh trái B–E tông ấm (đỏ / vàng đất xen kẽ), cánh phải F–I tông lạnh (xanh rêu / xám xen kẽ), A giữa giữ đỏ. Chỉ tường silo; chân không đụng.
+- Số đo: khoảng cách màu trung bình cánh trái / cánh phải 7 → 15. `l7-wings-before-after.jpg` (trên: hiện tại, dưới: cờ bật).
+## L5: dừng (Lead: lvbarn tắt, gốc là bố cục, Khai dòng 33). L10: làn B đang dời thùng xanh, chờ.
