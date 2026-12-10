@@ -85,3 +85,27 @@ New in L6: nothing the players named except the taller, skinnier houses (frames 
 No pier / no water on screen although the level is "Seaside Pier" (casual).
 Fixes proposed by the players: change the trick, not the skin — row beside the tower (not in line), a visibly weak / leaning side so the fall direction reads, or a real pier over water where the deck/supports are the key; break the row–tower–row symmetry (L-shape / ring).
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 2.3/5
+
+# L6 r1 (lane A, ?wip=1, 784f37a): right pair moved behind the left row (tower at the end of an L); hero A untouched, TNT 16
+## RULES §9 gates (lv.js check on a copy with the wip block on; next + ws-lv-a)
+| Gate | Value | |
+|---|---|---|
+| architecture rows (heights, pad r 33, CAM-ONE, TNT 16) | all pass | ✓ |
+| §8 chain | A:x- → C 100 % | ✓ |
+| 6 casual first try 80–90 (+10 N) | 10/10 | ✓ |
+| 7 TNT used 70–80 % | 72 % | ✓ |
+| §8 big collapse | 13/13 runs ≥ ~50 % | ✓ |
+| 1 rest | 0 % | ✓ |
+| 3 best 3 < 50 % | 59 % | ✗ (open as before: the sweep lesson, Lead-accepted) |
+| 4 half < 85 % | 66 % | ✓ |
+| layout vs L5 / L7 | different (25 % / 20 %) | ✓ |
+| bots.js spread | 3/3, 98 % | EASY (side gate) |
+## 3 fresh players L3 → L6 in order (next + ws-lv-a, ?wip=1)
+| Player | L6 first try | L6 tries / % | L6 phê | "already played?" |
+|---|---|---|---|---|
+| casual | yes | 1 / 99 | 3 | "level 4 again" (tower on a stilt platform on the right, row on its left, same two-legs trick) |
+| careful | yes | 1 / 92 | 4 | "partly level 4"; own level: castle tower on a pier deck that tips onto its neighbours |
+| impatient | no | 3 / 67 → 68 → 91 | 4 | "partly level 3 with the camera moved"; own level: "direction mattered for the first time" |
+vs before (same protocol, next 077238e): first try 2/3 → 2/3, phê 2.3 → 3.7 (3.67), "L3 again" 3/3 → 0/3 (1 "partly L3", 2 "L4 / partly L4").
+Still open: the fall direction is not readable from the opening view (3/3); the ramp/deck pulls the eye right, the row reads as a separate group; the row-side legs are clearest after one swipe. Back-row house stilts hard to reach (careful).
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
