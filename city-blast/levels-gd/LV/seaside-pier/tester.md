@@ -109,3 +109,28 @@ TỔNG: người 3 · thắng lần đầu 2/3 · phê 2.3/5
 vs before (same protocol, next 077238e): first try 2/3 → 2/3, phê 2.3 → 3.7 (3.67), "L3 again" 3/3 → 0/3 (1 "partly L3", 2 "L4 / partly L4").
 Still open: the fall direction is not readable from the opening view (3/3); the ramp/deck pulls the eye right, the row reads as a separate group; the row-side legs are clearest after one swipe. Back-row house stilts hard to reach (careful).
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
+
+# L6 r2 (lane A, ?wip=1, 6c7febf on next 0a3e471): short leg J/K moved from behind the row (z -12) to in front of it (z +12); hero A, TNT 16, yaw untouched
+Tried first (opening shots + gates, dropped): leg forward at the far-left end (x -28.5 / -24 / -21): gate 4 93–95 %, spread 0/3, J/K out of pad r33 at -28.5 / -24.
+Leg next to the tower (x -10, z+) hides the row; leg behind the tower (x -10, z-) reads "falls backwards".
+## RULES §9 gates (lv.js check on a copy with the wip block on; next 0a3e471 + lane file)
+| Gate | r1 (same base) | r2 | |
+|---|---|---|---|
+| architecture rows (heights, pad r 33, CAM-ONE, TNT 16) | pass | pass | ✓ |
+| §8 chain | A:x- → C 100 % | pass | ✓ |
+| 6 casual first try 80–90 (+10 N) | 10/10 | 10/10 | ✓ |
+| 7 TNT used 70–80 % | 72 % | 72 % | ✓ |
+| 3 best 3 < 50 % | 59 % ✗ | **46 %** | ✓ (open gate now closed) |
+| 4 half < 85 % | 66 % | 66 % | ✓ |
+| bots.js spread | 3/3, 98 % | 0/3, 72 % | side gate: no longer EASY |
+## 3 fresh players L3 → L6 in order (next 0a3e471 + ws-lv-a, ?wip=1)
+| Player | L6 first try | L6 blasts / % | L6 phê | opening-view guess | tower onto the row on blast 1 | "already played?" |
+|---|---|---|---|---|---|---|
+| casual | yes | 2 / 89 | 3 | left onto the row ("lined up next to it") | yes: front-left over the front pair (J/K), back houses stand | "L3: tower + stilt row" |
+| careful | yes | 3 / 98 | 3 | left onto the row ("right side is only sand and the pier") | no: 2 TNT on the left legs, tower did not fall; blast 2 fell toward the camera onto sand | "L4" |
+| impatient | yes | 2 / 92 | 3 | left onto the row ("like dominoes, nothing on its right") | yes (partly): left + toward camera over the front row, back row stands | "L4" |
+vs r1: first try 2/3 → 3/3; opening view read "falls left onto the row" 0/3 → 3/3 (all three still call it a guess: no tilt/crack cue); tower onto the row on blast 1 2/3 → 2/3;
+"L3 again" 0/3 → 1/3; phê 3.7 → 3.0 ✗ (bar ≥ 3.7 missed).
+Still open: the tower falls toward the camera (front-left) in 4/4 falls seen; with the pair now in front that lands on them, so the hit looks lucky, not steered. Back row survives blast 1 (2/2). Not a surroundings fix (hero lean / leg strength = hero, not allowed).
+Also seen (Feel/UI): "CLEARED!" card has no button (3/3), the 85 % line shows only after BLAST, taps during the build animation are dropped.
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.0/5
