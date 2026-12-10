@@ -318,6 +318,31 @@
       [["B", 0x8C8478, 0x6F675E], ["C", 0xB8873A, 0x8E6A2E], ["E", 0x5E4330, 0x4A3526]].forEach(function(t){ var L = by[t[0]]; if(!L) return;
         L.forEach(function(m){ if(m.tint === 0xb8432f) m.tint = t[1];
           (m.kd || []).forEach(function(q){ if(q.c === 0xb8432f) q.c = t[1]; else if(q.c === 0x8e3324) q.c = t[2]; }); }); }); };
+    // L40 Ice Rink (Level WIP, agreed with Level 10/12): the brick cottages round the rink hall had bright red-orange roofs that pulled
+    // the eye off the hall (and read as candy). Tone only: their roofs go slate; the hall stays the brightest object.
+    RECIPES["Ice Rink"] = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return;
+      if(!L.some(function(m){ return m.key === "g7roofL" && m.tint === 0xc9714e; })) return;
+      var top = H.top(L);
+      L.forEach(function(m){ if(m.key === "g7roofL" && m.tint === 0xc9714e) m.tint = 0x4F5A68;
+        (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < top - 3) return; if(q.c === 0xc9714e) q.c = 0x4F5A68; else if(q.c === 0xb0503a) q.c = 0x4F5A68; else if(q.c === 0x8e3e2d && q.g !== "box") q.c = 0x3B4450; }); }); }); };
+    // L9 Water Tower (lane A f7cb727): the two bins B, C are the green-board bins of L7 / L10 (L10 is the next level). Tone only:
+    // weathered silver-grey boards (the green kit stays the L7 / L10 look; L4 uses tarred black).
+    RECIPES["Water Tower"] = function(by){ ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
+      L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x8C8478; else if(q.c === 0x3f6f55) q.c = 0x6F675E; }); }); }); };
+    // L16 Station Hotel (lane B rebuild) vs ART-BRIEF 16: the clock tower's two signature details were missing / too small:
+    //  (1) the great arched gateway at the tower foot: NOT drawn (Lead 10/12: it frames the TNT spot, NOHINT; L16 sits at the gate-3
+    //      limit) -> the built small arched door stays
+    //  (2) the clock storey's stone balcony -> a stone slab all round under the clock storey with a low balustrade
+    RECIPES["Station Hotel"] = function(by){ var T = null, th = -1;
+      Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return; var t = H.top(by[id]); if(t > th){ th = t; T = by[id]; } }); if(!T) return;
+      var b = H.box(T), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, W = b.x1 - b.x0, D = b.z1 - b.z0, CR = 0xE9DCC0;
+      var at = function(y){ return T.filter(function(m){ return Math.abs(m.spawn.y - y) < 2.2; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0]; };
+      var sl = T.filter(function(m){ return /^md/.test(m.key); }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
+      var cs = sl[sl.length - 2]; if(cs){ var y = cs.spawn.y + cs.half[1];
+        H.add(cs, "box", CR, cx, y + 0.15, cz, W + 2.0, 0.35, D + 2.0);
+        [[0, D/2 + 0.95, W + 2.0, 0.18], [0, -D/2 - 0.95, W + 2.0, 0.18], [W/2 + 0.95, 0, 0.18, D + 2.0], [-W/2 - 0.95, 0, 0.18, D + 2.0]].forEach(function(r){
+          H.add(cs, "box", CR, cx + r[0], y + 0.75, cz + r[1], r[2], 0.12, r[3]); });
+        for(var k = -3; k <= 3; k++) H.add(cs, "box", CR, cx + k*(W + 1.8)/6, y + 0.5, b.z1 + 0.95, 0.16, 0.5, 0.16); } };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;

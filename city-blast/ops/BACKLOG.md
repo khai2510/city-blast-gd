@@ -18,7 +18,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [x] (a085036, synced to sheet 09/12) Write city-blast/levels-gd/LEVEL-STATUS.json (58 levels: tier, lesson, numbers, gates failed) for Khai's sheet — top priority.
 - [x] (c68e59c: PASS 58 levels) src/g7hard/check-order.js fails: order-audit.json still has 56 levels; refresh it for the 58 order.
 - [x] (ca6dcb9 + cbb1602: 47/58 run; left 18 38 44 48 49 53 54 55 57 need multi-wave) Refresh the stored expert solutions for L3 Market Hall and L5 Red Barn (GD-30).
-- [ ] Stop the "New: Brick" card showing on wood L4 (GD-33); check INTRO_AT on the 58-level order.
+- [x] (10/12, checked on ws-level 119898f with the fixed play.js) Stop the "New: Brick" card showing on wood L4 (GD-33): L4 Lighthouse starts with no card; "New: Brick" shows on L11 (wslv brick:11).
 - [ ] Early curve: L1–20 first-try win rate 50 % → 80–90 % (GD-18, CURVE-1208). Tune the surroundings only, ≤4 rounds, each round measured.
 - [ ] Hard levels 7 % → 30–50 % first try (GD-34), starting with the levels where losses end below 50 %.
 - [ ] "SO CLOSE" with nothing standing: buildings hang on 1–2 supports, the L11 dome floats at 7 % (U-1/U-2). Find which levels end with floating pieces and fix the support or the end check (with Feel when it is engine).
@@ -96,3 +96,11 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - New Khai proposals: Cần Khai row 24 (situational fail line, Feel), row 25 (drum-blast cue, L34).
 - Lane B later: L15 school cupola hides tower foot; 508 bodies → drop lodges H/I (426); then 21–24 from PICK c.
 - Cards 76 (L15 look), 77 (L44 marks).
+
+## 10/12 01:00 Lead hourly
+- Merged: L2 tones (1a42983), L9 Water Tower r2 (f7cb727), play.js intro-card fix (8bde736), L44 26 TNT parked, docs from lanes (2df7516), gate A CAM-ONE 19→3 + pad 4→1 (Level cb80cbc) + L9 bin tones grey (lvart db5ce61). All: hashes unchanged outside owned slots, 46/46.
+- Parked waiting Khai row 15: 37, 38, 40, 41, 49 (two levers failed on low-hero Normal levels).
+- Lead decision: L9 keeps the water tower as hero (legacy exemption from RULES §4; tested 3/3, fun 3.7).
+- Feel: Wrecking Ball UI bugs (camera zoom-out after swing, first tap ignored, count off by one, cancel hit area).
+- Lane C: L36 one tuning round (back tower visible, wave 1). Lane B: L16 r2 WIP. Lane A: L11.
+- Level next: GD-33 Brick card on L4, then spec files 37–58.

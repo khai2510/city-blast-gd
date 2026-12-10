@@ -10,3 +10,13 @@
 First try 4/5 = 80 %. No tester saw the Wrecking Ball card; booster buttons were locked (play.js seed / unlock schedule, not the level) → Lead.
 
 TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.2/5
+
+## Re-run with the fixed play.js (Wrecking Ball card shown), next f7cb727+, 3 runs
+| Run | First try | % | TNT | Blasts | Ball | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| 1 | win | 97 | 7/10 | 1 | claimed, 1 swing (tower frame, ~6 %) | 4 | camera zoomed out after the swing, taps missed |
+| 2 | win | 89 | 9/10 | 2 | claimed, swings flattened a stilt house + a roof | 4 | first ball tap did nothing; count showed 2 with 1 left |
+| 3 | win | 92 | 8/10 | 1 | claimed, 1 swing knocked the tank off (13 %) | 3 | 2nd ball stuck; only the small red X cancels |
+First try 3/3; phê 3.7. Ball UI notes (zoom-out after a swing, dead taps, wrong count, cancel) → Feel.
+
+TỔNG: người 8 · thắng lần đầu 7/8 · phê 3.4/5
