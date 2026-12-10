@@ -335,7 +335,13 @@
       [["E", 0x3d8cb0, 0x4F7A6A], ["F", 0xd8482e, 0xB8873A]].forEach(function(t){ var L = by[t[0]]; if(!L) return;
         L.forEach(function(m){ if(m.tint === t[1]) m.tint = t[2]; (m.kd || []).forEach(function(q){ if(q.c === t[1]) q.c = t[2]; }); }); });
       ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
-        L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x3A3632; else if(q.c === 0x3f6f55) q.c = 0x4A4540; }); }); }); };
+        L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x3A3632; else if(q.c === 0x3f6f55) q.c = 0x4A4540; }); }); });
+      // GD-42 (designer 10/12): E and F stood on a saturated blue pad (#4c8db0), the colour of the protected-building pad (taught at
+      // L15): the designer kept them and lost. Their pads go the neutral paving of the early levels.
+      ["E_base", "F_base"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0x4c8db0:0xB9B2A6 }, "box"); }); };
+    // L6 Seaside Pier (GD-42 scan 10/12): the sea under every pier building was the same saturated blue as the protected pad. The
+    // water stays (it is the pier's story) but goes a grey-green sea tone, far from the protected blue.
+    RECIPES["Seaside Pier"] = function(by){ Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) H.paint(by[id], { 0x4c8db0:0x4F7C78, 0x7fb3cf:0x7FA39C }, "box"); }); };
     // L15 Bell Tower Hall (lane B f20e96e): built from the same brick kit as L13 Canal Warehouses (same bricks, stepped gables, copper
     // pyramid tower), two levels apart: it read as L13 again. ART-BRIEF 15 = a Victorian civic hall. Look only, by its stone dressing:
     //  - every hall / wing: a cream stone string course at every floor + alternating cream quoins on the two street corners
