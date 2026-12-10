@@ -104,3 +104,10 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - Feel: Wrecking Ball UI bugs (camera zoom-out after swing, first tap ignored, count off by one, cancel hit area).
 - Lane C: L36 one tuning round (back tower visible, wave 1). Lane B: L16 r2 WIP. Lane A: L11.
 - Level next: GD-33 Brick card on L4, then spec files 37–58.
+
+## 10/12 02:00 Lead hourly
+- Merged since 01:00: L16 Station Hotel r1 parked (7d35fd0) + look (balcony only, arch removed: NOHINT) (3c53534), L48 fail line (c4a7454), L11 Hop Kiln r2 (11076f0), Feel FIX-1245/1246/1247 Wrecking Ball (zoom kept after swing, crosshair tap swings, chip tap cancels), L15 revisit + L36 r2 behind ?wip=1 (live unchanged).
+- Slot reassignment: 19–20 → lane A, 21–24 → Level (lane D). Lane B keeps 13–18.
+- L36: r3 last try (D/E stiff, +1 relief). L15: variant (d) hospital-blue only check. L19 quad ≤2 rounds. L21 r2 running.
+- Feel next: L11 title "Dome Hall" mismatch (all 58), report on phê 3.2–3.8 causes.
+- Playtest artifact: https://claude.ai/artifact/LprZHWUt3put7GTozXcahq (republish on notable merges).
