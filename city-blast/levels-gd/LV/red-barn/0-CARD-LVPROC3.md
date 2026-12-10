@@ -47,3 +47,8 @@ cabins E/F 4.2 m (≥ 12), B/C off the pad, same layout type as L4 (shared 04/12
 | 11 | fun | collapse, chain | big collapse 61–66 %; B → C 100 % | ✓ |
 Headline: architecture rows 9 fail → 0; TNT used 95 % → 71 %. Image `docs/levels/5-red-barn-before-after.png`.
 Open: the front silo F stands in front of the barn's legs at the opening (testers: barn legs hard to see).
+
+## LVPROC3 spread rounds (10/12): PARKED after 2 rounds
+- R1 barn past the end of the silo row: bots.js spread 66 -> 86 %, all gates but 7 (used 83 %). R2 16 TNT reverted (gate 4 99 %).
+- AI spread testers 1/3 (95 / 32 / 64). The silos are one straight diagonal row (17,-15) -> (-8,12.6): from any turned view they stack, so back legs or a whole silo are hidden.
+- Proposal for one more round (Lead's OK): break the silo row (stagger 2 forward / 2 back, off both 45-degree sight lines, as L3 r2), barn kept where it is now.

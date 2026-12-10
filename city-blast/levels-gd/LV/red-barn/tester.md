@@ -28,3 +28,19 @@ TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.6/5
 ## Barn-visibility fix (Level Art review): barn 4 m left, front silo 2 m right, 15 TNT, 3 runs
 win 92 % 8/15 · lose 66 % 15/15 (mid-height TNT only punched holes) · win 92 % 12/15 → 2/3; phê 4, 2, 4.
 With round 4 (same level, barn only moved): 6/8 = 75 %. lv.js on this build: used 80 %, best-3 39 %, half 66 %, casual 10/10.
+
+# LVPROC3 spread rounds (10/12; Lead: bots.js spread 66 % = wall)
+
+- Cause: in the opening 45-degree view the 4 silos stand in one row square to the camera, with the barn right behind them. The tap bot's barn picks fell off-screen and the barn stood (13/64 down) in every run.
+- R1 (26a010e): barn moved past the end of the silo row to (-22, 8), pad (-2, -1.5) r 32. bots.js spread 66 -> 86 % (3/3 wins). lv.js: casual 10/10, used 83 % (band 70-80, over by 3), best3 39 %, half 66 %, chain A:x+ -> F, rest 0.
+- R2: 16 TNT gave used 75 %, but half-TNT 99 % (gate 4 FAIL) and spread 99 % (EASY), so reverted to 15 TNT (3a0c263).
+
+AI spread testers on R1 (15 TNT):
+
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| 1 | win | 95 | 15/15 | 1 | easy | 4 | opening view: all 4 silos + most of the barn visible |
+| 2 | lose | 32 | 15/15 | 1 | unfair | 1 | turned +160: the silos line up one behind another, only the front silo's legs reachable |
+| 3 | lose | 64 | 15/15 | 1 | hard | 2 | far side: 4th silo hidden behind the barn; tip "Each silo needs two legs on one side." felt unclear |
+
+TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.3/5
