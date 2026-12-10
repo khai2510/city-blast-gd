@@ -1009,13 +1009,13 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 95 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 95 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 1/3 (71/93/76), phê 3.3; leg vs slab unclear.",
    "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 95,
    "half": 83,
-   "spread-touch": "72 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "72 % OK (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "91 % OK (gate.js direct charges, next f852714)"
   },
   {
@@ -1061,13 +1061,13 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT, best-3 95 %, TNT 9 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "first-try win in band, tight on TNT, best-3 95 %, TNT 9 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 1/3 (95/69/67), phê 3.0; drums hidden; lose line is the only clue.",
    "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 95,
    "half": 72,
-   "spread-touch": "97 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "81 % OK (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "90 % OK (gate.js direct charges, next f852714)"
   },
   {
@@ -1225,13 +1225,13 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 92 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, TNT used in band, best-3 92 %, TNT 12 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 3/3 (98/86.7/85.9), phê 3.7; barrels seem to do nothing.",
    "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 92,
    "half": 96,
-   "spread-touch": "88 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "88 % OK (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "91 % OK (gate.js direct charges, next f852714)"
   },
   {
@@ -1303,13 +1303,13 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, best-3 66 %, TNT 18 ≤ 20 (RULES §3 needs > 20)",
+   "issue": "too easy, tight on TNT, best-3 66 %, TNT 18 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 3/3 (93/98/87), phê 3.7; too easy.",
    "next": "re-measure, then tune into band",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 66,
    "half": 67,
-   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "72 % OK (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "68 % WALL (gate.js direct charges, next f852714)"
   },
   {
