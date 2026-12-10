@@ -343,7 +343,17 @@
     FX.planWin = 0; if(Q16.get("debug") === "1") FX._target = function(t){ if(L){ L.target = t; L.maxH = 999; } return L && { target:L.target, maxH:L.maxH, core:!!L.core }; };   // test hook: a real win at a lower target
     if(Q16.get("fx1243") !== "0"){ var t43 = 0; (function tk43(){ try{
         if(screen === "game" && phase === "plan" && !manual && wave >= 2 && placedCount() === 0 && !(typeof bstHold === "function" && bstHold()) && performance.now() - t43 > 500){
-          t43 = performance.now(); updateLiveHUD(); var v43 = (Q16.get("debug") === "1" && FX.v43) ? FX.v43() : verdict();   /* FX.v43: test hook, ?debug=1 only */ if(v43 && v43.ok && phase === "plan"){ FX.planWin++; finish(); } } }catch(e){} requestAnimationFrame(tk43); })(); }
+          t43 = performance.now(); updateLiveHUD(); var v43 = (Q16.get("debug") === "1" && FX.v43) ? FX.v43() : verdict();   /* FX.v43: test hook, ?debug=1 only */ if(v43 && v43.ok && phase === "plan" && !FX.p59){ FX.planWin++;
+            // FIX-1259 (Lead 10/12, L52 lane B: "84.2 % became CLEARED with no blast, why did I win?"): the win moment (Feel Q7 stamp
+            //   "CLEARED!" + confetti + the star stinger) plays when the share holds over the target during the collapse; a crossing found
+            //   here called finish(), which played the stamp UNDER the win card at the same instant. Now the same moment plays first and the level finishes 0.6 s later
+            //   (existing elements only; the verdict and the result are unchanged; played even if the meter showed CLEARED in an earlier wave that
+            //   did not win on another rule). ?fx1259=0 = finish at once as before.
+            if(Q16.get("fx1259") !== "0"){ FX.p59 = true; FX.clr59 = (FX.clr59 || 0) + 1;
+              { clearedShown = true; var st59 = false; try{ var FA = window.__blast.feelApi; if(FA && FA.stamp && window.__blast.feel && window.__blast.feel.q7) st59 = !!FA.stamp(); }catch(e){ FX.err59 = String(e && e.message || e).slice(0, 80); }
+                if(!st59){ try{ snd("star", { index:2 }); }catch(e){} try{ screenFlash(0.12); }catch(e){} } FX.st59 = st59; }
+              setTimeout(function(){ FX.p59 = false; try{ if(screen === "game" && phase === "plan") finish(); }catch(e){} }, 600); }
+            else finish(); } } }catch(e){} requestAnimationFrame(tk43); })(); }
     // FIX-1244 (Lead 09/12 feedback pass L3/L5/L14/L39/L44): after the level is over (phase "done" / the result screen) the rubble keeps
     //   breaking members and comboEvent kept popping "COMBO x67 ... x75" + its sound over the win card (L14: 5 pops after the win). Now
     //   the combo is still counted there (stats unchanged) but shows / sounds nothing once the level is done. ?fx1244=0 = before.
@@ -476,6 +486,20 @@
             try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - 1; } }catch(x){}
             if(hide !== (e.dataset.h58 === "1")){ e.dataset.h58 = hide ? "1" : ""; [e, document.querySelector('.sfLk[data-k="' + k + '"]')].forEach(function(o){ if(o){ if(hide) o.style.setProperty("display", "none", "important"); else o.style.removeProperty("display"); } }); } }); }catch(e){}
         setTimeout(tk58, 200); })(); }
+    // FIX-1260 (Lead 10/12, L52 lane B: "waves stop at 82-84 %, I can't tell what counts"), OFF by default: ?wavegain=1 (new information
+    //   shown to the player: Khai decides, with UX-212). A: when a wave ends and planning resumes, #toast says what that wave gained
+    //   ("+23 %"). B: while the share is under the target by < 5 points, the in-level meter label shows one decimal ("84.2 %"), floored
+    //   like v5Pct, so the slow creep reads as progress. No placement hint (NOHINT), look only, no physics change.
+    FX.wg = { waves:0, dec:0 };
+    if(Q16.get("wavegain") === "1"){ var p60 = 0, ph60 = "";
+      var we60 = waveEnd; waveEnd = function(){ var r = we60.apply(this, arguments);
+        try{ if(!manual && screen === "game" && phase === "plan"){ var pc = typeof livePct === "function" ? livePct() : (window.__blast.state().pct || 0), g = Math.floor(pc*100 + 1e-6) - Math.floor(p60*100 + 1e-6); p60 = pc;
+            if(g > 0){ var t = document.getElementById("toast"); if(t){ t.textContent = "+" + g + " %"; t.classList.add("on"); clearTimeout(FX.t60); FX.t60 = setTimeout(function(){ t.classList.remove("on"); }, 1700); FX.wg.waves++; } } } }catch(e){}
+        return r; };
+      var sl60 = startLevel; startLevel = function(){ p60 = 0; return sl60.apply(this, arguments); };
+      var sm60 = setMeter; setMeter = function(p){ var o = sm60.apply(this, arguments);
+        try{ var e = document.getElementById("mPct"); if(e && L && p < L.target && L.target - p < 0.05){ var tx = (Math.floor(p*1000 + 1e-6)/10).toFixed(1) + "%"; if(e.textContent !== tx){ e.textContent = tx; FX.wg.dec++; } meterPct = -1; } }catch(x){}
+        return o; }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
