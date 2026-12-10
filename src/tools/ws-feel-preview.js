@@ -14,6 +14,7 @@ const FLAGS = [
   ['fx1256', 'FIX-1256 booster mở theo màn (không kẹt khoá khi thiếu dấu đã xem)'],
   ['fx1257', 'FIX-1257 TNT đã đặt to hơn trên camera xa (trần x8)'],
   ['fx1258', 'FIX-1258 ẩn ô booster khoá tới 1 màn trước khi mở'],
+  ['fx1259', 'FIX-1259 tự thắng lúc đặt bom: hiện CLEARED! + nhạc rồi 0,6 s mới ra thẻ'],
   ['fx1252', 'FIX-1252 chạm lúc toà đổ: "Wait until it stops moving" 1 lần/lượt'],
   ['fx1251', 'FIX-1251 sau cú vung: tip ghi "1 swing"'],
   ['fx1250', 'FIX-1250 hết TNT mà chạm toà: hiện "Tap BLAST!"'],
