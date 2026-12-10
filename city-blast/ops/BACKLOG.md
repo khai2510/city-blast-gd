@@ -34,7 +34,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Win moment on main is a small "CLEARED! +10" for 2 s: coordinate with Art's win card so the collapse + reward lands (≤2 celebrations rule).
 - [ ] Wrecking-ball tap hold: implement option b (end the hold once the ball has hit) — default if Khai is silent by 10/12 20:00.
 - [ ] Camera closer: option B — default if Khai is silent by 10/12 20:00.
-- [ ] (owner Feel, 10/12 L9 A/B 4/6 confused) Ball count: the aim crosshair badge ("2") and the chip ("1") disagree during / after a swing. Fix only if it is a count bug (no new visual); else log for Art.
+- [ ] (owner Art/UI → Khai, 10/12 L9 A/B 4/6 confused; Feel checked: NOT a count bug) Ball count: the chip shows BALLS left in stock (bstSave().wreck), the aim crosshair badge #bRetN shows SWINGS left of the ball in use (ballLeft, BALL.throws = 2 per ball). Claim ×2 = 2 balls = 4 swings; after the 1st chip tap: chip "1", crosshair "2". Two numbers for two units on one object: needs one unit or a label (new visual / copy).
 - [ ] (owner Art/UI copy → Khai, 10/12 L9 A/B 2/6) "CLAIM ×2" on the Wrecking Ball card read as "2 per try"; it is 2 for the level (the stock carries over retries).
 - [ ] (owner Feel to measure, then Level/boosters, 10/12 L9 A/B 2/6) a swing at the L9 water-tank hits and bounces off with 0 % and no visible damage.
 
