@@ -552,9 +552,38 @@
           H.add(top, "box", 0xE3DCCB, (b.x0 + b.x1)/2, b.y1 - 0.1, (b.z0 + b.z1)/2, W + 0.5, 0.35, D + 0.5); } }
     };
     LA.RECIPES = RECIPES;
+    // ---- legs readable (Lead 10/12, behind ?lvlegs=1, default OFF until Lead decides): on 3 / 5 / 7 / 8 players do not see that the
+    // legs are the target (L7 leg / wall luminance ratio 1.33, the legs LIGHTER than the walls). Tone only, no new piece, no outline,
+    // nothing at the TNT spot itself: the ground-storey timber legs (wpost, bottom at the ground, > 2 m) and their own brackets go
+    // creosote dark, so the legs read as the dark load-bearing frame against the sand and the plank walls above.
+    var LEGS = QA.get("lvlegs") === "1", LEGDK = 0x3E2C20;
+    var BROWN = { 0x8a5a33:1, 0x7a4e2a:1, 0x5a3a22:1, 0x6b4428:1 };
+    var legsWood = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
+      by[id].forEach(function(m){ if(m.key !== "wpost" || m.spawn.y - m.half[1] > 0.6 || 2*m.half[1] < 2) return;
+        m.tint = LEGDK; n++; (m.kd || []).forEach(function(q){ if((q.g === "box" || q.g === "ibox") && BROWN[q.c]) q.c = LEGDK; }); }); }); return n; };
+    // L44 Glass Spine (testers 0/3, bots never hit it): the core inside the podium is the target; the podium's pale concrete panels and
+    // the mid-grey spine strip read alike. Tone only: the spine strip (already drawn on the core, podium storeys only) and the core
+    // members go charcoal, the podium panels go a paler stone, so the dark core reads through the podium front. No new piece, no edge.
+    var legsSpine = function(by){ var A = by.A; if(!A) return 0; var n = 0, top = 0;
+      A.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "box" && q.c === 0x5A6068){ q.c = 0x2E3238; n++; top = Math.max(top, m.spawn.y + q.o.y + q.s.y/2); } }); });
+      if(!n) return 0;
+      A.forEach(function(m){ var bot = m.spawn.y - m.half[1];
+        if((m.key === "core7" || m.key === "hrc") && bot < top){ m.tint = 0x4A5058; }
+        else if(m.key === "cpan" && bot < top){ if(m.tint === 0xd8d2c4) m.tint = 0xEFEBE3; (m.kd || []).forEach(function(q){ if(q.c === 0xd8d2c4) q.c = 0xEFEBE3; }); } });
+      return n; };
+    var LEGFIX = { "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood, "Glass Spine":legsSpine };
+    LA.legs = { on:LEGS, n:0 };
+    // ?lvlegdbg=1 / 2 (measurement only): legs black / white, the walls of the storeys above cyan: two screenshots give the leg mask (the pixels that change), one the wall mask
+    var LEGDBG = QA.get("lvlegdbg"), LEGDC = LEGDBG === "2" ? 0xFFFFFF : 0x000000;
+    var legDbg = function(by){ Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
+      by[id].forEach(function(m){ var bot = m.spawn.y - m.half[1], leg = bot < 0.6 && 2*m.half[1] > 2 && 2*Math.max(m.half[0], m.half[2]) < 1.7 && /^(wpost|steel|hrc|core7|concrete|bk|rc|hard7i|mcol)$/.test(m.key);
+        if(leg){ m.tint = LEGDC; (m.kd || []).forEach(function(q){ if(!(q.s.y < 0.6 && q.s.x > 0.9 && q.s.z > 0.9)) q.c = LEGDC; }); }
+        else if(bot >= 0.6 && bot < 12){ m.tint = 0x00FFFF; (m.kd || []).forEach(function(q){ q.c = 0x00FFFF; }); } }); }); };
     var bs0 = buildScene;
     buildScene = function(P){ var r = bs0.apply(this, arguments); LA.lv = P && P.name;
       if(!OFFA && P && RECIPES[P.name]){ try{ RECIPES[P.name](parts(), H, P); LA.n++; }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
+      if(!OFFA && LEGS && P && LEGFIX[P.name]){ try{ LA.legs.n = LEGFIX[P.name](parts(), H, P); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
+      if(LEGDBG){ try{ legDbg(parts()); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
       return r; };
     if(typeof LANDMARK_BUILD !== "undefined" && LANDMARK_BUILD.scene === bs0) LANDMARK_BUILD.scene = buildScene;
   })();
