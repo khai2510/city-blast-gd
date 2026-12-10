@@ -552,6 +552,19 @@
         if(bs && typeof bs === "object") for(var i = n0; i < links.length; i++){ var lk = links[i], fa = bs[lk.a.bid], fb = bs[lk.b.bid], fp = bs[lk.a.bid + "-" + lk.b.bid] != null ? bs[lk.a.bid + "-" + lk.b.bid] : bs[lk.b.bid + "-" + lk.a.bid], k = fp != null && lk.a.bid !== lk.b.bid ? +fp : Math.min(fa != null ? +fa : 1, fb != null ? +fb : 1);
             if(k > 0 && k < 1){ lk.cap = { t:lk.cap.t*k, s:lk.cap.s*k, m:lk.cap.m*k, c:lk.cap.c*k }; FX.bond66.scaled++; } }
         FX.bond66.lv = L && L.name; return r; }; }
+    // FIX-1267 (Lead 10/12, lane A L3 first-timers: "~30 s of nothing at 75 % before wave 2"), OFF by default: ?fx1267=1. After a wave
+    //   that ended short of the target, planning resumes with TNT left and nothing says another BLAST is allowed (the "Blast again!"
+    //   moment is scheduled from L11). With TNT placed and no touch for 4 s, the BLAST button plays the existing tap2 glow (t2Glow2),
+    //   once per attempt; with nothing placed the game's own idle "tap a building" hint already covers it. Existing animation only.
+    FX.glow67 = 0;
+    if(Q16.get("fx1267") === "1"){ var short67 = false, done67 = false, plan67 = 0, touch67 = 0;
+      try{ window.addEventListener("pointerdown", function(){ touch67 = performance.now(); }, true); }catch(e){}
+      var sl67 = startLevel; startLevel = function(){ short67 = false; done67 = false; return sl67.apply(this, arguments); };
+      var ph67 = "";
+      (function tk67(){ try{ if(phase !== ph67){ (FX.ph67 = FX.ph67 || []).push(ph67 + ">" + phase); if(FX.ph67.length > 20) FX.ph67.shift(); if(phase === "plan" && (ph67 === "settle" || ph67 === "boom") && !manual && screen === "game"){ short67 = true; plan67 = performance.now(); } ph67 = phase; }
+          if(short67 && !done67 && screen === "game" && phase === "plan" && !manual && placedCount() > 0 && stockLeft() >= 0 && performance.now() - Math.max(plan67, touch67) > 4000){
+            var b = document.getElementById("blast"); if(b && b.getBoundingClientRect().width){ done67 = true; FX.glow67++; b.classList.remove("t2Glow2"); void b.offsetWidth; b.classList.add("t2Glow2"); setTimeout(function(){ b.classList.remove("t2Glow2"); }, 2600); } } }catch(e){}
+        setTimeout(tk67, 250); })(); }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
