@@ -52,3 +52,4 @@ Open: the front silo F stands in front of the barn's legs at the opening (tester
 - R1 barn past the end of the silo row: bots.js spread 66 -> 86 %, all gates but 7 (used 83 %). R2 16 TNT reverted (gate 4 99 %).
 - AI spread testers 1/3 (95 / 32 / 64). The silos are one straight diagonal row (17,-15) -> (-8,12.6): from any turned view they stack, so back legs or a whole silo are hidden.
 - Proposal for one more round (Lead's OK): break the silo row (stagger 2 forward / 2 back, off both 45-degree sight lines, as L3 r2), barn kept where it is now.
+- Lead 10/12: parked r2, next step = separate the silo row from the two 45-degree sight lines, waiting for Khai (the silo row is the main building). R1 not merged (testers 1/3, phê 2.3); next version kept.
