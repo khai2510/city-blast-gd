@@ -1,0 +1,19 @@
+CỔNG KIẾN TRÚC · màn 36 Harbour Crane · 8 toà (không tính toà xanh)
+MIỄN  chiều cao (bậc R, RULES §4 mặc định)
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 268
+ĐẠT   mọi toà, kể cả toà xanh, trong bãi (r 28.5): ok
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+ĐẠT   TNT cho theo §3 (> 20): 21
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: A:x+&z+ → C 100 %
+ĐẠT   cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 80–90 % (Thường/Dạy/Nghỉ): 10/10 = 100 %
+ĐẠT   cổng 7 · TNT dùng khi thắng trong dải 70–80 %: TB 77 % (67,67,71,81,71,67,81,76,86,95,81,81,81)
+ĐẠT   §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 58,58,48,72,59,65,48,76,74,47,66,66,66 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+ĐẠT   cổng 3 · 3 quả tốt nhất một lần nổ < 50 %: 26 % (điểm game 26 %)
+ĐẠT   cổng 4 · nửa số bom một lần nổ < 85 %: 43 % (điểm game 43 %, 10 quả)
+ĐẠT   bố cục khác màn 35 (Grand Stage): khác (33 %)
+ĐẠT   bố cục khác màn 37 (Radio Mast): khác (33 %)
+TRƯỢT tester AI ≥ 3 người, thắng lần đầu trong dải 80–90 %, phê ≥ 4/5: 3 người · 67 % · phê 3.7
+TRƯỢT có spec + khung Figma chốt: spec · thiếu figma
+ảnh so sánh: city-blast/levels-gd/LV/harbour-crane/check-compare.png
+TRƯỢT 2 mục: dựng lại, chưa được báo
