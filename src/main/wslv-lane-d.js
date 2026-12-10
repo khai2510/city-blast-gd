@@ -8,10 +8,11 @@
       "Glass Spine": {"tnt":26,"L":{"rcKeep":["core7","hrc"],"ftip":"Hit the core low, at the ground floor. It takes several blasts."}},  // P3 09/12 (Lead card): AI testers 2/3 at 26, 0/3 at 24 -> 25 final (Lead), parked; one fail tip instead of two conflicting ones
       "Long Legs": {"tnt":24,"parts":{"A":{"x":-10,"secs":2},"B":{"x":-22},"C":{"x":22}},"add":[{"id":"D","kind":"g7slab","x":10,"z":0,"hx":3.5,"hz":4.5,"secs":2,"legH":6,"floors":5,"bg0":86,"softDeck":1,"legKey":"concrete"}]},   // N 09/12 round 2 (Lead batch), PARKED, NOT FOR MERGE: two raised blocks on their own legs 20 m apart, 24 TNT. TUNE-env: casual 9/10 (loss 84 %), expert needs 12-15 (was 9), best-3 65 % (gate 3 FAIL: a block tips from one front-leg pair; RULES gate 3 "lever lessons" question open). Rounds: r1 4 sections best-3 70, stiff legs no effect, r2 two blocks 61-65.
       "Ice Rink": {"tnt":22,"add":[{"id":"C","kind":"g7oCott","x":-10.8,"z":-11.5,"hx":3.2,"hz":2.8,"side":-1},{"id":"D","kind":"g7oCott","x":-3.6,"z":-11.5,"hx":3.2,"hz":2.8,"side":-1},{"id":"E","kind":"g7oCott","x":3.6,"z":-11.5,"hx":3.2,"hz":2.8,"side":1},{"id":"F","kind":"g7oCott","x":10.8,"z":-11.5,"hx":3.2,"hz":2.8,"side":1},{"id":"G","kind":"g7oCott","x":-7.2,"z":-18,"hx":3.2,"hz":2.8,"side":-1},{"id":"H","kind":"g7oCott","x":7.2,"z":-18,"hx":3.2,"hz":2.8,"side":1}]},   // N round 2 (Lead batch; Level Art review: nothing in front, keep inside the hall width): two rows of brick cottages behind the hall (4 + 2), nothing in front or at the ends, 9 -> 22 TNT. TUNE-env at 23: casual 10/10 (TNT used ~80 %), expert ~20 TNT, best-3 95 -> 39 % (gate 3 PASS), best-half 71 %
+      "Floodlit Stand": {"tnt":21,"L":{"yaw":0,"hard7":null,"keeps":[],"tanks":[],"hero":"T","base":{"T":{"preset":"stiff-tip","reach":1.6},"Q":{"preset":"stiff-tip","reach":1.6},"*":"stiff"},"pad":{"dx":0,"dz":-1,"r":28.5},"sol":[["tnt","T:x+",0,0],["tnt","T:x+",0,1],["tnt","Q:x-",0,0],["tnt","Q:x-",0,1],["tnt","U:z+",0,0],["tnt","U:z+",0,1],["tnt","U:z+",0,2],["tnt","V:z+",0,0],["tnt","V:z+",0,1],["tnt","V:z+",0,2]]},"set":[{"id":"T","kind":"wsdFlood","x":-16,"z":0,"hx":2.5,"gh":6,"ns":13,"sh":3.8},{"id":"Q","kind":"wsdFlood","x":16,"z":0,"hx":2.5,"gh":6,"ns":13,"sh":3.8},{"id":"S","kind":"g7oStand","x":0,"z":0},{"id":"U","kind":"wsBlock","mat":"concrete","flat":true,"x":-22.5,"z":-9.5,"hx":2.5,"hz":2.5,"nx":3,"ns":4,"seed":2},{"id":"V","kind":"wsBlock","mat":"concrete","flat":true,"x":22.5,"z":-9.5,"hx":2.5,"hz":2.5,"nx":3,"ns":4,"seed":4}]},   // 21 (moved from lane B, Lead 10/12) round 1 WIP: Level Art PICK-21 A + 21c: two Deco floodlight towers on 4 open legs (~62 m, new wsdFlood), the old grandstand between, two 15 m concrete ticket halls behind-outside (3 front legs each); 10 -> 21 TNT
   "Five Eaves": {"tnt":35,"L":{"ftip":"Clear the fallen pieces. They still count."}}    // P3 09/12 round 2: AI testers 2/3 at 36 (too easy for SH); bots at 35: casual 0/10, every loss 84-85 %
     };
     // parked / work in progress (not gated): off unless ?wip=1, so a merge of ws-level never ships them (as lane C, Lead 09/12)
-    var WIP = ["Long Legs","Ice Rink"];
+    var WIP = ["Long Legs","Ice Rink","Floodlit Stand"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     // P0-2 gate A (10/12, look only, physics checked with physprof): CAM-ONE (every level on the one 3/4 camera: no per-level yaw)
     // for this lane's slots, and the yellow pad grown to hold every building (D-blast-PAD) where lv.js check found one outside.
@@ -65,5 +66,45 @@
             return r; };
           if(typeof LANDMARK_BUILD !== "undefined" && LANDMARK_BUILD.scene === bs2) LANDMARK_BUILD.scene = buildScene; }
         return sl.apply(this, arguments); }; }
+  })();
+  // ---- lane D builders (copied helper header of wslv-hero.js / lane C; structure = ladder members, everything seen = decor on them; no new member key, D-blast-NONEW)
+  (function(){
+    if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined" || typeof V5_PARTS === "undefined") return;
+    var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem;
+    var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
+    var PLAIN = { a1mdC:"mdC", a1mdB:"mdB", a1slab:"mdC" };
+    var plain = function(n0){ for(var q = n0; q < blocks.length; q++){ var b = blocks[q], pk = PLAIN[b.key]; if(pk && MEMBERS[pk]){ b.key = pk; b.def = MEMBERS[pk]; b.hp = b.hp0 = MEMBERS[pk].hp; } } };
+    function onF(b, g, c, u, v, w, h, t, off){ var n = FN[b.a1face]; if(!n) return; var X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + (off || 0) + t/2;
+      kd(b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+    var L2 = function(w){ return 2*Math.max(w.half[0], w.half[2]); };
+    // PICK-21 colours (Level Art 09/12): concrete, grooves / legs, ledges, lamp frame + lamps. No blue, no bright colour.
+    var C = { conc:0xCFCAC0, groove:0xA9A398, ledge:0xE3DED4, frame:0x2B2F36, lamp:0xFFD27A, stoneD:0x8E877C, glass:0x6E7F88 };
+    // ============================================================== 21 "Floodlit Stand" (Level Art pick A, PICK-21.md): a 1930s Deco floodlight
+    // tower. Four open concrete legs P.gh high (the lesson: two legs on one side gone -> it falls that way), a transfer deck, P.ns concrete
+    // storeys P.sh high round a P.hx square (4 corner piers, concrete panels, a deck), vertical grooves + a horizontal ledge every 3 storeys,
+    // a three-step setback crown and the lamp frame on the roof (decor on the roof member).
+    V5_PARTS.wsdFlood = function(P){
+      var n0 = blocks.length, MT = api.mat("concrete"), hx = P.hx || 2.5, hz = P.hz || hx, GH = P.gh || 6, SH = P.sh || 3.8, NS = P.ns || 13, lw = P.lw || 0.9, y = 0;
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", C.stoneD, 0, 0.03, 0, 2*hx + 2.6, 0.06, 2*hz + 2.6);
+      var g = H.boxSt({ y0:0, h:GH, hx:hx, hz:hz, nx:2, nz:2, pw:lw, mw:lw, fl:0, MT:MT, deck:"mdC", skin:"open", mat:"concrete", tp:C.groove, td:C.conc, dk:0.7 });
+      g.piers.forEach(function(p){ kd(p, "ibox", C.groove, p.spawn.x, GH/2, p.spawn.z, 2*p.half[0] + 0.1, GH - 0.7, 2*p.half[2] + 0.1); kd(p, "box", C.stoneD, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.4, 0.7, 2*p.half[2] + 0.4);
+        kd(p, "box", C.ledge, p.spawn.x, GH - 1.0, p.spawn.z, 2*p.half[0] + 0.3, 0.25, 2*p.half[2] + 0.3); });
+      g.decks.forEach(function(d){ kd(d, "box", C.ledge, 0, GH - 0.35, 0, 2*hx + 0.4, 0.7, 2*hz + 0.4); });
+      y = GH;
+      for(var s = 1; s <= NS; s++){
+        var st = H.boxSt({ y0:y, h:SH, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.85, fl:s, MT:MT, deck:"mdC", skin:"wall", mat:"concrete", wall:"cpan", dk:0.35, tp:C.groove, td:C.conc, tw:C.conc });
+        st.walls.forEach(function(wl){ var l = L2(wl); onF(wl, "box", C.conc, 0, 0, l, SH - 0.1, 0.03);
+          [-0.28, 0, 0.28].forEach(function(f){ onF(wl, "box", C.groove, f*l, 0, 0.22, SH + 0.02, 0.06); });
+          [-0.14, 0.14].forEach(function(f){ onF(wl, "box", (s % 4) ? C.glass : C.lamp, f*l, 0.2, 0.42, SH - 1.4, 0.08); });
+          if(s % 3 === 0) onF(wl, "box", C.ledge, 0, SH/2 - 0.15, l + 0.3, 0.3, 0.14); });
+        st.piers.forEach(function(p){ kd(p, "ibox", C.groove, p.spawn.x, y + SH/2, p.spawn.z, 2*p.half[0] + 0.1, SH, 2*p.half[2] + 0.1); });
+        y += SH; }
+      var rf = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hz, NS + 1, null, null, C.groove); rf.tint = C.groove;
+      for(var k = 0; k < 3; k++){ var w = 2*hx - 0.7*k, d2 = 2*hz - 0.7*k; kd(rf, "box", k % 2 ? C.ledge : C.conc, 0, y + 0.6 + 0.6 + 1.2*k, 0, w, 1.2, d2); }
+      var yL = y + 0.6 + 3.6; kd(rf, "box", C.frame, 0, yL + 1.1, 0, 2*hx + 0.6, 2.2, 0.35);
+      for(var r = 0; r < 2; r++) for(var c2 = 0; c2 < 4; c2++) kd(rf, "box", C.lamp, -hx - 0.3 + (c2 + 0.5)*(2*hx + 0.6)/4, yL + 0.55 + r*1.1, 0.2, (2*hx + 0.6)/4 - 0.25, 0.8, 0.12);
+      window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { flood:{ members:blocks.length - n0, top:yL + 2.2 } });
+      plain(n0); if(P.bg) blocks.slice(n0).forEach(function(b){ if(!b.anchor) b.bg = P.bg; }); return { w:2*hx + 3, d:2*hz + 3 };
+    };
   })();
   // ---- end main/wslv-lane-d.js
