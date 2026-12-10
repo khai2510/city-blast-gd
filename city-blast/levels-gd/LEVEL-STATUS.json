@@ -337,11 +337,11 @@
    "meetsStandard": false,
    "issue": "too easy, tight on TNT, TNT 12 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 32,
    "half": 36,
-   "spread-touch": "75 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "75 % OK (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "37 % WALL (gate.js direct charges, next f852714)"
   },
   {
@@ -365,11 +365,11 @@
    "meetsStandard": false,
    "issue": "too easy, TNT to spare, best-3 76 %, TNT 14 ≤ 20 (RULES §3 needs > 20)",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 76,
    "half": 99,
-   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "79 % OK (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "38 % WALL (gate.js direct charges, next f852714)"
   },
   {
@@ -393,11 +393,11 @@
    "meetsStandard": false,
    "issue": "rebuilt by lane B (f20e96e): Bell Tower Hall, 22 TNT; gate 3 FAIL (best-3 55 %), bots use 74 % of TNT, phê 3.3",
    "next": "parked on gate 3 (lever-lesson question to Khai)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "Lead 09/12 (lane B numbers, next f20e96e)",
    "best3": 55,
    "half": 100,
-   "spread-touch": "70 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "70 % OK (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "17 % WALL (gate.js direct charges, next f852714)"
   },
   {
@@ -421,11 +421,11 @@
    "meetsStandard": false,
    "issue": "too easy, TNT to spare, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
    "next": "",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 71,
    "half": 98,
-   "spread-touch": "67 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "76 % OK (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
@@ -451,7 +451,7 @@
    "source": "lane B ws-lv-b LV/guild-square/1-GD-SPEC.md + tester.md",
    "best3": 68,
    "half": 73,
-   "spread-touch": "89 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "78 % OK (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "83 % OK (gate.js direct charges, next f852714)"
   },
   {
@@ -471,11 +471,11 @@
    "meetsStandard": false,
    "issue": "lane B round 4 kept (30 TNT, layer7 hrc n=2); round 5 rejected",
    "next": "parked at r4",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "Lead 09/12 (lane B)",
    "best3": 3,
    "half": 28,
-   "spread-touch": "43 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "33 % WALL (lane B, bots.js tap, next ee010dc)",
    "spread-gate": "26 % WALL (gate.js direct charges, next f852714)"
   },
   {
