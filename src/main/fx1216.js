@@ -490,9 +490,10 @@
         return false; }; }
     // FIX-1258 (Lead 10/12, UX/UI tester UX-215: "3 grey lock chips with no label on the HUD from L1"): a locked booster chip is shown
     //   only from 1 level before it opens (intro.lockLv - 1); earlier it is hidden (display none on the chip and its tap catcher; sflay places each chip absolutely, so nothing else moves). Removes, adds
-    //   nothing. ?fx1258=0 = before.
+    //   nothing. ?fx1258=0 = before. ?fx1258z=1 (OFF, Lead 10/12 lane B L8 "lock next to BLAST never explained"): no lead level, the chip
+    //   appears only when the booster opens (its own unlock card explains it), so no unexplained lock is ever on the HUD.
     if(Q16.get("fx1258") !== "0"){ (function tk58(){ try{ var bar = document.getElementById("bbar"); if(bar) bar.querySelectorAll("[data-k]").forEach(function(e){ var k = e.dataset.k, hide = false;
-            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - 1; } }catch(x){}
+            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - (Q16.get("fx1258z") === "1" ? 0 : 1); } }catch(x){}
             if(hide !== (e.dataset.h58 === "1")){ e.dataset.h58 = hide ? "1" : ""; [e, document.querySelector('.sfLk[data-k="' + k + '"]')].forEach(function(o){ if(o){ if(hide) o.style.setProperty("display", "none", "important"); else o.style.removeProperty("display"); } }); } }); }catch(e){}
         setTimeout(tk58, 200); })(); }
     // FIX-1260 (Lead 10/12, L52 lane B: "waves stop at 82-84 %, I can't tell what counts"), OFF by default: ?wavegain=1 (new information
@@ -662,6 +663,15 @@
       (function tk76(){ try{ if(pend76){ if(screen !== "game" || phase !== "plan" || !placedCount()) pend76 = false;
             else if(!ballBusyNow()){ pend76 = false; FX.blastQ++; if(typeof ballAim !== "undefined" && ballAim) ballAimOff(); audioInit(); startCountdown(); } } }catch(e){}
         requestAnimationFrame(tk76); })(); }
+    // FIX-1278 (Lead 10/12, lane B L7->L8 testers: "+1 TNT · 150 · NEED MORE" and "HOLD TO SEE" are not understood): copy swaps only,
+    //   using the game's own longer strings: the rescue that cannot be paid says "not enough coins" (its aria text already did), the
+    //   lose-card pill says "Hold to see the site" (its aria text). ?fx1278=1 = on (OFF: the copy belongs to Art/Monetization).
+    if(Q16.get("fx1278") === "1"){ var sw78 = function(){ try{
+        var sm = document.querySelector("#rRescue small"); if(sm && / · need more$/.test(sm.textContent)) sm.textContent = sm.textContent.replace(/need more$/, "not enough coins");
+        var pl = document.querySelector("#ux8Peek span"); if(pl && pl.textContent === "Hold to see") pl.textContent = "Hold to see the site"; }catch(e){} };
+      try{ var res78 = document.getElementById("result"), pl78 = null, mo78 = new MutationObserver(function(){ var p = document.getElementById("ux8Peek");
+          if(p && p !== pl78){ pl78 = p; mo78.observe(p, { childList:true, subtree:true, characterData:true }); } sw78(); });   // the pill lives in body
+        if(res78) mo78.observe(res78, { childList:true, subtree:true, characterData:true }); mo78.observe(document.body, { childList:true }); }catch(e){} }
     // FIX-1277 (Lead 10/12, lane A L9: "the default ball crosshair sits on the tower top, a low swing at the legs is the strong one"),
     //   OFF by default: ?fx1277=<floor> (0 / 1). ballSuggest prefers members on floor BALL.fl (2, fix2 tuning); the flag sets that floor
     //   for the suggestion only (the same ballCheck / ballThrow rules decide what can be swung at). Physics of the swing unchanged.
