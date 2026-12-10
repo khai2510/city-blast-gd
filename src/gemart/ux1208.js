@@ -28,11 +28,11 @@
       var lv = r && r.level ? r.level : '', c = r && r.t2Reward != null ? +r.t2Reward : 0;   // coins the wallet really gets (not the score bonus)
       var conf = '';
       if (!rm()) { var cols = ['#FFCB2E', '#FD702A', '#4DBA2F', '#2F7CF6', '#FFFFFF', '#E5352B']; for (var i = 0; i < 36; i++) conf += '<i style="left:' + Math.round(Math.random() * 100) + '%;background:' + cols[i % 6] + ';animation-delay:' + (Math.random() * 0.5).toFixed(2) + 's;animation-duration:' + (1.2 + Math.random() * 0.8).toFixed(2) + 's"></i>'; }
-      d.innerHTML = '<div class="ux8c">' + conf + '</div><div class="ux8s">CLEARED!' + (lv ? '<small>LEVEL ' + (+lv) + '</small>' : '') + '<b class="ux8cr"' + (c > 0 ? '' : ' hidden') + '><span class="ux8coin"></span>+<em class="ux8n">0</em></b>' + '</div>';
+      d.innerHTML = '<div class="ux8c">' + conf + '</div><div class="ux8s">CLEARED!' + (lv ? '<small>LEVEL ' + (+lv) + '<span class="ux8pc"></span></small>' : '') + '<b class="ux8cr"' + (c > 0 ? '' : ' hidden') + '><span class="ux8coin"></span>+<em class="ux8n">0</em></b>' + '</div>';
       document.documentElement.appendChild(d);   // on <html>: the screen change to Home must not take it away
       if (rm()) d.classList.add('ux8rm');
       // the reward is final a moment after the result appears (t2Reward / coins): follow it for 1.5 s, count up to it
-      var n = d.querySelector('.ux8n'), row = d.querySelector('.ux8cr'), tgt = c, shown = 0, t0 = performance.now() + 200;
+      var pc = d.querySelector('.ux8pc'), n = d.querySelector('.ux8n'), row = d.querySelector('.ux8cr'), tgt = c, shown = 0, t0 = performance.now() + 200;
       // run 09/12: the first result frame carries a provisional total (coins and debrisCoins both 181 -> "+362") before the
       // game settles on t2Reward (+10, what the wallet gets). Only t2Reward is trusted; plain coins only if it never comes.
       var lock = c > 0; gift = { c:c, t:performance.now(), el:d };
@@ -46,6 +46,9 @@
       (function tick(now) { var b = B(), x = b && b.state && b.state().result;
         if (x && x.ok && x.t2Reward != null) { tgt = +x.t2Reward; lock = true; }
         if (gift && tgt > 0) gift.c = tgt;
+        // lane B via Lead 10/12: the win stamp said nothing about how much came down. The final % joins the stamp's own LEVEL line
+        // ("LEVEL 3 · 94%"), floored like the game's meter (v5Pct). No new element: the same small line, same style.
+        if (x && x.ok && x.pct != null && pc) { var pv = Math.floor((+x.pct <= 1.5 ? +x.pct * 100 : +x.pct) + 1e-6); if (pv > 0 && pv <= 100) pc.textContent = ' \u00b7 ' + pv + '%'; }
         else if (!lock && x && x.ok && now - t0 > 1200) tgt = +x.coins || 0;
         if (tgt > 0) { row.hidden = false; var k = rm() ? 1 : Math.max(0, Math.min(1, (now - t0) / 700)); shown = Math.round(tgt * (1 - Math.pow(1 - k, 3))); n.textContent = shown; pill(tgt, shown); }
         if (d.isConnected && now - t0 < 1600) requestAnimationFrame(tick); else if (tgt > 0) { n.textContent = tgt; pill(tgt, tgt); } })(performance.now());

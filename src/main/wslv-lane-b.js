@@ -21,9 +21,6 @@
       "Watch Keep":{"tnt":34,"L":{"yaw":0,"layer7":{"keys":["hrc"],"n":2},"ftip":"Two legs side by side. Drop it on stone."},"parts":{"G":{"hx":4}}},
       "Old Tock Row":{"tnt":22,"L":{"name":"Crescent Row","tier":"N","hard":false,"hard7":null,"keeps":[],"tanks":[],"yaw":0,"tip":"","ftip":"Tip the tower sideways into the row.","base":{"A":{"preset":"stiff-tip","reach":1.6,"shove":2.5,"pierTnt":3},"*":{"preset":"stiff","pierTnt":3}},"pad":{"dx":0,"dz":-5,"r":32},"sol":[["tnt","A:x-",0,0],["tnt","A:x-",0,1],["tnt","A:x-",0,0],["tnt","A:x-",0,1],["tnt","C:z+",0,0],["tnt","C:z+",0,1],["tnt","E:z+",0,0],["tnt","E:z+",0,1],["tnt","G:z+",0,0],["tnt","G:z+",0,1]]},"set":[{"id":"A","kind":"wsbCrescentTower","x":0,"z":-14,"hx":4.5,"ns":12,"lawn":19},{"id":"B","kind":"wsbTerrace","x":-9.5,"z":-11.5,"hx":3,"hz":3.5,"ns":5,"seed":1},{"id":"C","kind":"wsbTerrace","x":9.5,"z":-11.5,"hx":3,"hz":3.5,"ns":5,"seed":2},{"id":"D","kind":"wsbTerrace","x":-18.25,"z":-6.5,"hx":3.75,"hz":3.5,"ns":5,"seed":3,"dark":1},{"id":"E","kind":"wsbTerrace","x":18.25,"z":-6.5,"hx":3.75,"hz":3.5,"ns":5,"seed":4,"dark":1},{"id":"F","kind":"wsbTerrace","x":-25.6,"z":0.5,"hx":1.6,"hz":3.5,"ns":4,"seed":5,"dark":1,"end":-1},{"id":"G","kind":"wsbTerrace","x":25.6,"z":0.5,"hx":1.6,"hz":3.5,"ns":4,"seed":6,"dark":1,"end":1},{"id":"H","kind":"wsbTerrace","x":-20,"z":12,"hx":3,"hz":3.5,"ns":4,"seed":7},{"id":"I","kind":"wsbTerrace","x":20,"z":12,"hx":3,"hz":3.5,"ns":4,"seed":8}]},
     };
-    // 10 Fire Lookout (moved from lane A, Lead 10/12): too easy (spread > 95 %, casual 10/10). Lane A's entry stays live; this override
-    // (TNT and surroundings only, <= 2 rounds) applies only with ?wip=1.
-    if(/[?&]wip=1/.test(location.search)) L["Monorail Station"] = {"tnt":10,"L":{"name":"Fire Lookout","tier":"N","hard":false,"hard7":null,"keeps":[],"yaw":0,"tip":"","ftip":"Tip the lookout onto the market stalls.","base":{"A":{"preset":"stiff-tip","reach":1.6,"shove":2.5},"D":"stiff","G":"stiff","*":"stiff-tip"},"pad":{"dx":0,"dz":-3,"r":29},"sol":[["tnt","A:x+",0,0],["tnt","A:x+",0,1],["tnt","D:z+",0,0],["tnt","D:z+",0,1],["tnt","G:z+",0,0],["tnt","G:z+",0,1],["tnt","B:z+",0,0],["tnt","B:z+",0,1],["tnt","C:z+",0,0],["tnt","C:z+",0,1]]},"set":[{"id":"A","kind":"wsLookout","x":-14,"z":-6,"ns":5},{"id":"D","kind":"wsOreBin","x":3,"z":-17,"hx":3.8,"hz":3.2,"nb":4,"side":-1,"wc":4157269,"wcD":3036481},{"id":"G","kind":"wsOreBin","x":21,"z":6,"hx":3.8,"hz":3.2,"nb":4,"side":1,"wc":4157269,"wcD":3036481},{"id":"B","kind":"wsMarketRow","x":11,"z":2,"n":1,"hx":3.4,"hz":2.8,"nu":3,"side":1,"bg0":156},{"id":"C","kind":"wsMarketRow","x":-4,"z":8,"n":1,"hx":3.4,"hz":2.8,"nu":3,"side":1,"bg0":157},{"id":"H","kind":"wsMarketRow","x":-18,"z":10,"n":1,"hx":3.4,"hz":2.8,"nu":3,"side":-1,"bg0":158}]};
     // 52 Twin Hoppers (moved from Level, Lead 10/12; hero kept): the bin lands about one tower length from the legs, so the houses stand
     // that far out in front, where they no longer hide the front legs; the front legs (the ones a player sees) drop each bin on its house.
     // Live (Lead 10/12). Lane D's entries must go in the same merge (lane D loads after lane B).
@@ -35,6 +32,17 @@
     var WIP = [];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
+    // L10 Fire Lookout r2 (Lead 10/12: default; ?l10live=1 shows lane A's previous layout): lane A's entry, TNT stays 11; bin D moved out from behind the
+    // tower into its fall line (3,-7) (r1); front house C moved so the tower's legs show at the opening view (r2). Tower untouched,
+    // yaw stays 0 (CAM-ONE). r1 (TNT 12) measured too easy: LV/fire-lookout/LANE-B-MEASURE.md.
+    if(!/[?&]l10live=1/.test(location.search) && W["Monorail Station"]){ var e10 = JSON.parse(JSON.stringify(W["Monorail Station"]));
+      (e10.set||[]).forEach(function(p){ if(p.id === "D"){ p.x = 3; p.z = -7; } if(p.id === "C"){ p.x = -1; p.z = 16; } }); W["Monorail Station"] = e10; }
+    // L5 Red Barn option a (Lead 10/12, waits on Khai, ?wip=1 only): lane A's entry with the 4 silos rearranged 2 front / 2 back so they
+    // stop hiding each other and the barn's legs show. Silo sizes, barn, TNT and rules unchanged; yaw 0 (CAM-ONE).
+    if(/[?&]wip=1/.test(location.search) && W["Shot Tower"]){ var e5 = JSON.parse(JSON.stringify(W["Shot Tower"]));
+      var P5 = {"B":[-3,-12],"C":[13,-12],"E":[5,6],"F":[20,4]}; (e5.set||[]).forEach(function(p){ if(P5[p.id]){ p.x = P5[p.id][0]; p.z = P5[p.id][1]; } }); W["Shot Tower"] = e5; }
+    // L10 Fire Lookout (Lead 10/12): loss line names only what the opening view shows; text only, lane A's layout untouched.
+    if(W["Monorail Station"] && W["Monorail Station"].L) W["Monorail Station"].L.ftip = "Blow one side's legs to tip the tower.";
   })();
   // Lane B builders (CH12-20, brick stage). Helper header copied from wslv-hero.js; structure = real members of the slot's ladder
   // material (no new member key: D-blast-NONEW), everything seen on them is decor riding on a member.

@@ -114,3 +114,24 @@ TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
 | impatient | lose 82, win 92 on retry | 11 → 40 → 82 · 31 → 92 | 19/19 ×2 | 3 | 1 of 4 singles fell, 3 survived with almost no mark ("I wasted three TNT") |
 A single TNT sometimes fells a tower and sometimes leaves only a scorch: reads as random. Some taps placed nothing (count unchanged).
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
+<!-- merged by Lead 10/12: Level D notes below -->
+## Level D r1 / r1b 10/12 (Lead: surroundings/TNT only, no yaw per CAM-ONE) on next 077238e, testers cleared L1–6
+
+r1 (WIPX 2358d7f, hero layout → Khai row 35 option a): the V becomes one straight line of 9 elevators, 7 m apart, across the view; TNT 19.
+r1b (TNT only, V kept): TNT 19 → 22.
+
+| Variant | Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|---|
+| r1 line | a (careful) | thắng | 92.3 | 12/19,2w | 3 | all 9 + legs visible; 1 TNT per silo → 80 % domino; "too easy"; reads like a wall |
+| r1 line | b (spreader) | thắng | 92.3 | 14/19,2w | 4 | all visible; 1 per silo → 57 %, rest tips by itself |
+| r1 line | c (impatient) | thắng | 99.7 | 17/19,3w | 3 | 9 → 79.8 %; cleanup waves dull, taps on rubble place nothing, bonus jump 81 → 99.7 |
+| r1b V 22 | b (spreader) | thắng | 99.8 | 18/22,1w | 3 | 2 per tower, 4 spare; grey row partly hidden at start; "too easy" |
+| r1b V 22 | a (careful) | thắng | 92.4 | 22/22,3w | 4 | 1 per tower → 10 %, 2 per tower worked; grey row stacked behind, rotate needed |
+| r1b V 22 | c (impatient) | thua | 57 | 22/22,4w | 3 | 1 per leg area then tank bodies; run 2 win 97 % with two legs on one side |
+
+Bots (5 each): base casual 5/5, spread 5/5 (92 %); r1 casual 5/5 (90–98 %), spread 5/5 (92 %); r1b casual 5/5 (93–99 %), spread 5/5 (92 %).
+Before (lane A live): 1/3, phê 3.0; lane C: 3/3, phê 3.3.
+Reading: r1 fixes visibility (3/3 saw everything) but is too easy (3/3, TNT used 63–89 %) and phê stays 3.3 (cleanup waves dull). r1b (in my scope) 2/3 ≈ 67 %, TNT used on wins 82–100 %, phê 3.3; the end-on grey row still hides from the start view. Neither reaches phê 3.7.
+
+TỔNG r1: người 3 · thắng lần đầu 3/3 · phê 3.3/5
+TỔNG r1b: người 3 · thắng lần đầu 2/3 · phê 3.3/5

@@ -110,3 +110,15 @@ TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
 | a | thua | 17 | 26/26,3w | 2 | lost all 3 (17,77,47); floats on 2-3 columns several waves |
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.0/5 (trước 2,3) · 2/3 thắng ở lần 2 · bot casual 0/10, spread 0/10 (25 %)
+
+## AI tester 10/12 — lvlegs (Level Art ws-lvart 25d605c, `?lvlegs=1`: readable core feet) on ws-level r1 (play.js, 3 players, first-time, up to 3 runs)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| a | thua | 68 | 26/26,3w | 3 | first blast only glass (6 %); annex frames read indestructible; then 77, 77 |
+| b | thua | 17 | 26/26,3w | 3 | spread up the tower useless; run 2 84.7 % near-miss, run 3 win 87.8 % |
+| c | thua | 14 | 26/26,4w | 3 | tower stands on one thin core column for waves; run 3 83 % near-miss |
+
+Same as r1 (0/3, phê 3.0): readable feet alone do not lift first try. Shared notes: the first blast only strips glass and feels like a dud; the podium hides the ground floor; annexes eat the last ~8 %; retry left the game stuck in "build" (UI, not level).
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.0/5

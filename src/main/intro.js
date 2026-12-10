@@ -312,7 +312,10 @@ $("inBtn").addEventListener("click", function(){
 function inForcedWait(e, n){
   if(screen !== "game" || levelIdx !== IN.lv || IN.q[0] !== e) return;
   if(e.noForce){ IN.log.push("noforce:" + e.id); inDone(e); return; }
-  if(phase !== "plan" || n < 6){ clearTimeout(IN.wt); IN.wt = setTimeout(function(){ inForcedWait(e, phase === "plan" ? n + 1 : 0); }, 100); return; }   // plan + 0.6 s: the opening camera settles
+  // FIX-1261 (Lead 10/12, lane A L9: "the forced ball step starts ~1 s late, my TNT taps meanwhile did nothing"): the wait is cut short
+  //   once the framing reports settled (frame.state().settled, >= 0.1 s into planning); the 0.6 s stays the cap. ?fx1261=0 = before.
+  var st61 = false; try{ var fs61 = QS.get("fx1261") !== "0" && window.__blast.frame && window.__blast.frame.state(); st61 = !!(fs61 && fs61.settled && !fs61.easing && n >= 1); }catch(x){}
+  if(phase !== "plan" || (n < 6 && !st61)){ clearTimeout(IN.wt); IN.wt = setTimeout(function(){ inForcedWait(e, phase === "plan" ? n + 1 : 0); }, 100); return; }   // plan + 0.6 s: the opening camera settles
   var t = inTarget(e);
   if(!t){ if(n < 40){ IN.wt = setTimeout(function(){ inForcedWait(e, n + 1); }, 100); return; }
     IN.log.push("skip:" + e.id); inDone(e); return; }                        // nothing on screen to point at: never trap the player
@@ -426,7 +429,8 @@ dim.addEventListener("click", function(x){
   if(Math.hypot(x.clientX - t.x, x.clientY - t.y) > t.r + 6){
     if(e.place && phase === "plan" && IN.pass && IN.pass(x.clientX, x.clientY, e)){ inRelease(); audioInit(); IN.log.push("pass:" + e.id); onTap(x.clientX, x.clientY); inDone(e); return; }   // R20 (polish.js GD-43): a tap on another valid member places there, the hand goes
     IN.log.push("blocked"); IN.blocked = (IN.blocked || 0) + 1; IN.fb = (IN.fb || 0) + 1;
-    if(IN.fb >= 2 && t.btn){ var nb = t.btn, ho = $("inHole"); nb.classList.remove("inGot", "inNudge"); ho.classList.remove("inNo"); void nb.offsetWidth; nb.classList.add("inNudge"); ho.classList.add("inNo"); IN.nudge = (IN.nudge || 0) + 1; IN.log.push("nudge:" + e.id);
+    if(IN.fb >= (QS.get("fx1261") === "0" ? 2 : 1) && t.btn){   // FIX-1261: the chip nudge answers the FIRST blocked tap (was the 2nd: the 1st was silent)
+      var nb = t.btn, ho = $("inHole"); nb.classList.remove("inGot", "inNudge"); ho.classList.remove("inNo"); void nb.offsetWidth; nb.classList.add("inNudge"); ho.classList.add("inNo"); IN.nudge = (IN.nudge || 0) + 1; IN.log.push("nudge:" + e.id);
       clearTimeout(IN.nt); IN.nt = setTimeout(function(){ nb.classList.remove("inNudge"); ho.classList.remove("inNo"); }, 2800); }   // GD-76: from the 2nd swallowed tap the booster pops (existing inGot); FIX-1124 GD-84 b: + the existing gold glow (3 beats) and the ring shake of the L1 spotlight
     return; }
   inRelease(); audioInit();

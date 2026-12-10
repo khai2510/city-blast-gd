@@ -1,0 +1,20 @@
+CỔNG KIẾN TRÚC · màn 35 Grand Stage · 4 toà (không tính toà xanh)
+MIỄN  chiều cao (bậc H, RULES §4 mặc định)
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 275
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+ĐẠT   TNT cho theo §3 (> 20): 22
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: A:z- → D 100 %
+TRƯỢT cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 30–50 % (Khó): 6/10 = 60 %
+ĐẠT   cổng 7 · TNT dùng khi thắng trong dải 85–100 %: TB 100 % (100,100,100,100,100,100)
+TRƯỢT §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 29,29,30,29,29,29 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   §2 thua sát: không thua dưới 50 %: 79,64,81,83
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+ĐẠT   cổng 3 · 3 quả tốt nhất một lần nổ < 50 % theo khối lượng (toà chính 22 m ≥ 1,6 × 13 m): 35 % (điểm game 33 %)
+TRƯỢT cổng 4 · nửa số bom một lần nổ < 85 % theo khối lượng (toà chính 22 m ≥ 1,6 × 13 m): 100 % (điểm game 88 %, 11 quả)
+ĐẠT   bài học khác màn 34 (Rivet Depot): "Bring the tower down, away from the blue." ≠ "Drop it on the barrels. They do the rest."
+ĐẠT   bố cục khác màn 34 (Rivet Depot): khác (0 %)
+ĐẠT   bố cục khác màn 36 (Harbour Crane): khác (0 %)
+TRƯỢT tester AI ≥ 3 người, thắng lần đầu trong dải 30–50 %, phê ≥ 4/5: 3 người · 0 % · phê 2.7
+TRƯỢT có spec + khung Figma chốt: spec · thiếu figma
+ảnh so sánh: city-blast/levels-gd/LV/grand-stage/check-compare.png
+TRƯỢT 5 mục: dựng lại, chưa được báo
