@@ -41,7 +41,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 100,
    "half": 100,
-   "spread": "99 % WIN · 4/4 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 2,
@@ -64,7 +65,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 45,
    "half": 47,
-   "spread": "99 % WIN · 13/13 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "96 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 3,
@@ -88,7 +90,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 52,
    "half": 58,
-   "spread": "99 % WIN · 13/14 TNT one blast (2 waves: a tap failed) · EASY (next f852714, 10/12)"
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "33 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 4,
@@ -112,7 +115,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 48,
    "half": 62,
-   "spread": "98 % WIN · 13/13 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "98 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "100 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 5,
@@ -136,7 +140,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 47,
    "half": 51,
-   "spread": "66 % LOSE pct · 15/15 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "66 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 6,
@@ -161,7 +166,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 54,
    "half": 55,
-   "spread": "99 % WIN · 16/16 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 7,
@@ -184,7 +190,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 44,
    "half": 50,
-   "spread": "92 % WIN · 19/19 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "92 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "100 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 8,
@@ -208,7 +215,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 46,
    "half": 82,
-   "spread": "95 % WIN · 11/11 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "95 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "28 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 9,
@@ -233,7 +241,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 41,
    "half": 43,
-   "spread": "91 % WIN · 10/10 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "91 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "91 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 10,
@@ -257,7 +266,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 43,
    "half": 44,
-   "spread": "98 % WIN · 11/11 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "98 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "97 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 11,
@@ -278,7 +288,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 31,
    "half": 35,
-   "spread": "97 % WIN · 15/15 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "97 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 12,
@@ -305,7 +316,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 63,
    "half": 73,
-   "spread": "98 % WIN · 22/22 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "98 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "93 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 13,
@@ -329,7 +341,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 32,
    "half": 36,
-   "spread": "75 % LOSE pct · 22/22 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "75 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "37 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 14,
@@ -356,7 +369,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 76,
    "half": 99,
-   "spread": "96 % WIN · 22/22 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "38 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 15,
@@ -383,7 +397,8 @@
    "source": "Lead 09/12 (lane B numbers, next f20e96e)",
    "best3": 55,
    "half": 100,
-   "spread": "70 % LOSE collateral · 22/22 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "70 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "17 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 16,
@@ -410,7 +425,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 71,
    "half": 98,
-   "spread": "67 % LOSE pct · 22/22 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "67 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 17,
@@ -435,7 +451,8 @@
    "source": "lane B ws-lv-b LV/guild-square/1-GD-SPEC.md + tester.md",
    "best3": 68,
    "half": 73,
-   "spread": "89 % WIN · 11/11 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "89 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "83 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 18,
@@ -458,7 +475,8 @@
    "source": "Lead 09/12 (lane B)",
    "best3": 3,
    "half": 28,
-   "spread": "43 % LOSE pct · 30/30 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "43 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "26 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 19,
@@ -483,7 +501,8 @@
    "source": "lane A ws-lv-a LV/college-towers/0-CARD-LVPROC3.md",
    "best3": 67,
    "half": 89,
-   "spread": "100 % WIN · 10/10 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "100 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 20,
@@ -510,7 +529,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 98,
    "half": 100,
-   "spread": "75 % LOSE pct · 12/12 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "75 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "99 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 21,
@@ -535,7 +555,8 @@
    "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
    "best3": 11,
    "half": 97,
-   "spread": "77 % LOSE pct · 10/10 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "77 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "80 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 22,
@@ -562,7 +583,8 @@
    "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
    "best3": 17,
    "half": 98,
-   "spread": "100 % WIN · 10/10 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "100 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 23,
@@ -589,7 +611,8 @@
    "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
    "best3": 14,
    "half": 97,
-   "spread": "92 % WIN · 12/12 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "92 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 24,
@@ -615,7 +638,8 @@
    "source": "Level 10/12 WIP build (gate.js 10/10, bots 10+10, 3 AI testers)",
    "best3": 10,
    "half": 97,
-   "spread": "68 % LOSE pct · 15/15 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "68 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "97 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 25,
@@ -641,7 +665,8 @@
    "source": "lane C via Lead 10/12 + LV/tram-depot/1-GD-SPEC.md",
    "best3": 100,
    "half": 100,
-   "spread": "98 % WIN · 21/21 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "98 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "94 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 26,
@@ -668,7 +693,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 87,
    "half": 88,
-   "spread": "92 % WIN · 8/8 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "92 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "88 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 27,
@@ -695,7 +721,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 70,
    "half": 100,
-   "spread": "99 % WIN · 11/11 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "100 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 28,
@@ -719,7 +746,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 45,
    "half": 48,
-   "spread": "96 % WIN · 21/21 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "39 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 29,
@@ -745,7 +773,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 49,
    "half": 96,
-   "spread": "97 % WIN · 21/21 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "97 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 30,
@@ -771,7 +800,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 82,
    "half": 38,
-   "spread": "39 % LOSE collateral · 6/6 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "39 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "94 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 31,
@@ -797,7 +827,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 76,
    "half": 74,
-   "spread": "81 % LOSE pct · 19/19 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "81 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 32,
@@ -824,7 +855,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 66,
    "half": 99,
-   "spread": "80 % LOSE pct · 13/13 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "80 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "99 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 33,
@@ -849,7 +881,8 @@
    "source": "lane C via Lead 10/12, ws-lv-c 4a060db",
    "best3": 92,
    "half": 82,
-   "spread": "8 % LOSE pct · 6/6 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next 9d88625: lane C r2)",
+   "spread-gate": "5 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 34,
@@ -876,7 +909,8 @@
    "source": "Lead 09/12 (lane C)",
    "best3": 53,
    "half": 98,
-   "spread": "75 % LOSE pct · 13/13 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "75 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 35,
@@ -900,7 +934,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 7,
    "half": 54,
-   "spread": "31 % LOSE pct · 24/24 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "31 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "54 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 36,
@@ -927,7 +962,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 50,
    "half": 98,
-   "spread": "99 % WIN · 21/21 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "99 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "99 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 37,
@@ -952,7 +988,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 85,
    "half": 88,
-   "spread": "46 % LOSE pct · 11/11 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "46 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "96 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 38,
@@ -978,7 +1015,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 95,
    "half": 83,
-   "spread": "72 % LOSE pct · 11/11 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "72 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "91 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 39,
@@ -986,7 +1024,7 @@
    "tier": "B",
    "lesson": "Tower back. Mast back: stack",
    "tnt": 8,
-   "firstTryWin": "0/3 AI testers (next f852714, 10/12) · 2/9 AI testers over 3 rounds (1/3, 1/3, 0/3 with pads) · 0/10 casual · 10/10 expert",
+   "firstTryWin": "last round (3x2, front steel legs): 2/3 AI testers · bots casual 5/10 · 0/3 AI testers (next f852714, 10/12) · 2/9 AI testers over 3 rounds (1/3, 1/3, 0/3 with pads) · 0/10 casual · 10/10 expert",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
@@ -998,13 +1036,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "Boss band within noise (2/9 = 22 %); phê 3.3 -> 3.8; empty pads not seen (dust, legs 40 px apart); everyone wins by run 2-3 after the lose line | 10/12 on next: humans 0/3 first try (44-50 %), all won run 2-3 from the fail tip (fall away from blue; one TNT per steel leg). Steel legs hidden from the default view.",
-   "next": "parked; no level change",
+   "issue": "Boss band within noise (2/9 = 22 %); phê 3.3 -> 3.8; empty pads not seen (dust, legs 40 px apart); everyone wins by run 2-3 after the lose line | 10/12 on next: humans 0/3 first try (44-50 %), all won run 2-3 from the fail tip (fall away from blue; one TNT per steel leg). Steel legs hidden from the default view. | Last round (bc37355 + lvart c4a5e1c): 2/3 first try (97.9, 92 %; loss 81 % near miss), phê 3.3: legs now read; above the Boss band (~1/3), phê < 3.7.",
+   "next": "Lead chose (a) 10/12: keep bc37355 (no wall, steel legs read, near misses). Boss now easier than band (2/3, one win with 4/8 TNT), phê 3.3 -> parked, waits on Khai / a later round",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 75,
    "half": 46,
-   "spread": "46 % LOSE pct · 8/8 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "46 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "48 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 40,
@@ -1028,7 +1067,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 95,
    "half": 72,
-   "spread": "97 % WIN · 9/9 TNT one blast (2 waves: a tap failed) · EASY (next f852714, 10/12)"
+   "spread-touch": "97 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "90 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 41,
@@ -1055,7 +1095,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 77,
    "half": 98,
-   "spread": "88 % WIN · 11/11 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "88 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "100 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 42,
@@ -1082,7 +1123,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 71,
    "half": 97,
-   "spread": "87 % WIN · 11/11 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "87 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 43,
@@ -1109,7 +1151,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 64,
    "half": 98,
-   "spread": "96 % WIN · 11/11 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "97 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 44,
@@ -1117,22 +1160,23 @@
    "tier": "SH",
    "lesson": "The core needs more blasts, not more TNT",
    "tnt": 26,
-   "firstTryWin": "0/3 AI testers at 25 (final: podium strip + marks x1.8) · 0/12 over 4 rounds at 24-25 · 2/3 at 26 (round 1)",
+   "firstTryWin": "0/3 AI testers (next f852714, 10/12) · 0/3 AI testers at 25 (final: podium strip + marks x1.8) · 0/12 over 4 rounds at 24-25 · 2/3 at 26 (round 1)",
    "band": "first-try win 25–35 %, TNT used 85–95 %",
    "tntUsedOnWin": 95,
    "bigCollapse": null,
-   "testerPhe": 3.0,
+   "testerPhe": 2.3,
    "gatesFailed": [
     "6"
    ],
    "meetsStandard": false,
-   "issue": "players now reach the ground core; the tower drops after 3-4 core blasts; losses 59-83 % on cleanup (side towers, rubble taps); marks readable for 1 of 3",
-   "next": "parked at 26 TNT (Lead 10/12)",
+   "issue": "players now reach the ground core; the tower drops after 3-4 core blasts; losses 59-83 % on cleanup (side towers, rubble taps); marks readable for 1 of 3 | 10/12 on next: 0/3 first try (first runs 17-23 %, far), later runs 68-80 %, phê 2.3: the tower stands floating on its core / thin columns for 2-3 waves after the podium goes, waves 1-2 only strip glass (2-9 %), no sign where the core is before the fail card.",
+   "next": "Lead 10/12: r1 (19a72b5) accepted (phê 2.3 -> 3.0), no r2 (layer7 n2 / base weak: no change, bots never reach the core foot). Level Art makes the core + core foot read through the glass; then 3 testers again (not a round).",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 3,
    "half": 28,
-   "spread": "25 % LOSE pct · 26/26 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "25 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "37 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 45,
@@ -1159,7 +1203,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 67,
    "half": 99,
-   "spread": "96 % WIN · 12/12 TNT one blast · EASY (next f852714, 10/12)"
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 46,
@@ -1186,7 +1231,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 92,
    "half": 96,
-   "spread": "88 % WIN · 12/12 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "88 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "91 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 47,
@@ -1212,7 +1258,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 88,
    "half": 91,
-   "spread": "38 % LOSE pct · 10/10 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "38 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "33 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 48,
@@ -1235,7 +1282,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 8,
    "half": 25,
-   "spread": "54 % LOSE pct · 35/35 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "54 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "28 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 49,
@@ -1261,7 +1309,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 66,
    "half": 67,
-   "spread": "96 % WIN · 18/18 TNT one blast (2 waves: a tap failed) · EASY (next f852714, 10/12)"
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "68 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 50,
@@ -1287,7 +1336,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 89,
    "half": 90,
-   "spread": "88 % LOSE collateral · 6/6 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "88 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "95 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 51,
@@ -1310,7 +1360,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 17,
    "half": 41,
-   "spread": "85 % WIN · 12/12 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "85 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "86 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 52,
@@ -1318,11 +1369,11 @@
    "tier": "N",
    "lesson": "Drop each bin onto the house in front",
    "tnt": 13,
-   "firstTryWin": "AI testers: live 0/3 · r1 0/3 · r2 1/3 · bots r1 6/10 casual · r3 (?wip=1) 0/3, all 3 won run 2; expert 1 pass 95 %; bots 10/10",
+   "firstTryWin": "lane B r2 (Lead approved live 10/12): 3/3 AI testers (was 0/3) · lane D history: live 0/3, r1 0/3, r2 1/3, r3 (?wip) 0/3",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 92,
    "bigCollapse": null,
-   "testerPhe": 3.0,
+   "testerPhe": 3.5,
    "gatesFailed": [
     "3",
     "6",
@@ -1330,13 +1381,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "Players cannot steer the topple: hopper legs hidden behind the houses from the default view, towers drop straight or tip sideways, bins miss the houses. Two rounds (houses closer/wider, bin armor 0.9; then hopper bases stiff-tip, houses weak) raised testers 0/3 -> 1/3 only. TNT 13 ≤ 20 (RULES §3). r3 layout (houses beside, ?wip=1): testers 0/3 first try but phê 3.7 and all won run 2 from the fail tip; legs still overlap from the default 3/4 view.",
-   "next": "PARKED (Lead r3 limit): live keeps r2; r3 stays behind ?wip=1 (WIPX). Next step needs the lesson shown before the first blast (no in-game hints: D-blast-NOHINT) or legs that read from the 3/4 view - Lead/Khai",
+   "issue": "Lane B r2 new layout went live (Lead 10/12): testers first try 0/3 -> 3/3, phê 3.2 -> 3.5. Lane D entries removed (d4d7646).",
+   "next": "owned by lane B (LV/twin-hoppers)",
    "updated": "2026-12-10",
-   "source": "lane D fix b7bbd20 on ws-level, casual 10 runs in build + TUNE test",
+   "source": "Lead 10/12 (lane B r2) + lane D history",
    "best3": 55,
    "half": 29,
-   "spread": "75 % LOSE pct · 13/13 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "75 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "83 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 53,
@@ -1356,13 +1408,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, best-3 65 %, TNT 20 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
+   "issue": "too easy, tight on TNT, best-3 65 %, TNT 20 ≤ 20 (RULES §3 needs > 20) | 10/12 review: spread 69 % but humans 3/3 first try (96-100 %, 16-20/20 TNT, phê 4.0); the lesson is 'bring the heavy piece down, then crack it' (2 waves), so spread one-blast is low by design. N band 80-90 %: 3/3 on 3 players is not out of band; TNT used 80-100 %.",
+   "next": "no change (Level D 10/12): in band for N; spread exemption like 37/47 (humans prove the lesson)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 65,
    "half": 70,
-   "spread": "69 % LOSE pct · 20/20 TNT one blast (2 waves: a tap failed) · WALL (next f852714, 10/12)"
+   "spread-touch": "69 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "72 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 54,
@@ -1385,7 +1438,8 @@
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 2,
    "half": 5,
-   "spread": "21 % LOSE pct · 24/24 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "21 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "9 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 55,
@@ -1409,7 +1463,8 @@
    "source": "lane D fix on ws-level, casual 10 runs in build",
    "best3": 7,
    "half": 11,
-   "spread": "14 % LOSE pct · 14/14 TNT one blast · WALL (next f852714, 10/12)"
+   "spread-touch": "14 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "17 % WALL (gate.js direct charges, next f852714)"
   },
   {
    "n": 56,
@@ -1417,11 +1472,11 @@
    "tier": "H",
    "lesson": "Blast the whole back row",
    "tnt": 7,
-   "firstTryWin": "1/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 10/10 expert",
+   "firstTryWin": "AI testers: live 1/3 · r1 2/3 (8 TNT) · r2 2/3 (7 TNT) · bots r1 casual 10/10, spread 79 %",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 81,
    "bigCollapse": null,
-   "testerPhe": 3.3,
+   "testerPhe": 4.0,
    "gatesFailed": [
     "3",
     "6",
@@ -1429,13 +1484,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT to spare, best-3 82 %, TNT 7 ≤ 20 (RULES §3 needs > 20)",
-   "next": "parked: kept-hero H monument under 20 TNT; look/visibility fixes only until Khai answers TNT > 20",
+   "issue": "r2 (blue houses 2.5 m out, 7 TNT): testers 2/3 first try (87.8, 88.6 %), the loss a near miss 84 % (blue hit), phê 4.0. Slightly above the H band (~1/3) but losses now near (was 32-79 % on blue hits).",
+   "next": "Lead: accept r2 (40b3e18) or keep live; 2 rounds used",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 82,
    "half": 72,
-   "spread": "78 % LOSE pct · 7/7 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "78 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "98 % EASY (gate.js direct charges, next f852714)"
   },
   {
    "n": 57,
@@ -1443,23 +1499,24 @@
    "tier": "N",
    "lesson": "Cracked concrete stays cracked. Hit it again",
    "tnt": 26,
-   "firstTryWin": "3/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 0/10 expert",
+   "firstTryWin": "r1 rcKeep: 3/3 AI testers, bots casual 6/10 · 3/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 0/10 expert",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 100,
    "bigCollapse": null,
-   "testerPhe": 3.0,
+   "testerPhe": 3.7,
    "gatesFailed": [
     "6",
     "7"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT",
-   "next": "",
+   "issue": "too easy, tight on TNT | 10/12 TUNE test: weaker mid piers (rc) or hold 1.5 drop casual bots 7/10 -> 2/10 (early lopsided fall spoils the cleanup); the standing frame after wave 1 IS the lesson (cracked RC stays cracked). Low phê (3.0) is the silent settle between waves (Feel) and the dollhouse skeleton look (Level Art). | r1 rcKeep (ab7f50c): testers 3/3, phê 3.0 -> 3.7; N band kept.",
+   "next": "Lead: merge ab7f50c (phê up, band kept)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 22,
    "half": 30,
-   "spread": "85 % WIN · 26/26 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "85 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "79 % OK (gate.js direct charges, next f852714)"
   },
   {
    "n": 58,
@@ -1467,7 +1524,7 @@
    "tier": "H",
    "lesson": "Left spire left. The others back",
    "tnt": 8,
-   "firstTryWin": "1/3 AI testers (live (ws-level c15d25a)) · 4/10 casual · 10/10 expert",
+   "firstTryWin": "AI testers: live 1/3 · r1 1/3 (81bff86)",
    "band": "first-try win 30–50 %, TNT used 85–95 %",
    "tntUsedOnWin": 75,
    "bigCollapse": null,
@@ -1478,13 +1535,14 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, TNT to spare, best-3 90 %, TNT 8 ≤ 20 (RULES §3 needs > 20)",
-   "next": "",
+   "issue": "r1 (blue houses further out) parked by Lead: H band 1/3 reached; phê 3.3 < 3.7 because the third tower R hides behind the right tower from the opening view (all 3 testers). Moving R + bridge U is a hero change -> Cần Khai.",
+   "next": "Lead merges 81bff86; R/U move waits on Khai",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 90,
    "half": 47,
-   "spread": "85 % LOSE collateral · 8/8 TNT one blast · OK (next f852714, 10/12)"
+   "spread-touch": "85 % OK (bots.js tap, all TNT one blast, next f852714)",
+   "spread-gate": "99 % EASY (gate.js direct charges, next f852714)"
   }
  ]
 }

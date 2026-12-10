@@ -9,3 +9,12 @@
 | c | thắng | 86.2 | 26/26,3w | 3 | hollow skeleton stands 2 waves; stuck between waves |
 
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.0/5
+
+## AI tester 10/12 — r1 rcKeep on the hrc piers (ab7f50c)
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| a | thắng | 93 | 13/26,1w | 3 | very easy; 1 wave |
+| b | thắng | 96 | 16/26,2w | 4 | easy; silos 2nd wave |
+| c | thắng | 89 | 18/26,2w | 4 | main collapse great; w2 rubble chore |
+
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5 (trước 3,0) · bot casual 6/10, spread 10/10

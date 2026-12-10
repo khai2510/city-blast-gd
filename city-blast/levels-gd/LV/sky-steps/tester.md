@@ -48,3 +48,12 @@ TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.8/5
 | c | thua | 50 | 8/8,1w | 3 | steel legs hidden from default view; won run3 one per leg |
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.3/5
+
+## AI tester 10/12 — last round: steel grid 3x2, steel legs front row (bc37355) + lvart c4a5e1c stripes
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c | thắng | 97.9 | 4/8,1w | 3 | easy with half TNT; no win screen |
+| b | thắng | 92 | 8/8,2w | 4 | dark frame stands after w1; cleanup |
+| a | thua | 81 | 8/8,2w | 3 | so close; then blue hits; fall direction unclear |
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5 · bot casual 5/10 (thua ~45 %)

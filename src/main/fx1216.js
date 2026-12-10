@@ -316,7 +316,10 @@
     //   Now the floor is MIN38 px with up to x CAP38 (fx1216-patch.js makes chargeFace read window.__tntMin / __tntCap). Look only: the
     //   charge, its attach point and the blast are unchanged. FX.tntPx() = the markers' on-screen heights. ?fx1238=0 = before.
     FX.tntMin = Q16.get("fx1238") === "0" ? 0 : (+Q16.get("tntmin") || 46);
-    if(FX.tntMin){ window.__tntMin = FX.tntMin; window.__tntCap = +Q16.get("tntcap") || 4; }
+    // FIX-1257 (Lead 10/12, UX/UI tester UX-213, L15: "a placed TNT is ~20 px, lost on red brick"): the x4 cap stopped the 46 px floor on
+    //   far cameras (L15 marker 26 px tall, the red sticks inside it ~15 px). Cap x8, so the floor holds (sticks ~28 px). Size only, no
+    //   outline (TNT outline waits for Khai, TF6). ?fx1257=0 = x4 as before.
+    if(FX.tntMin){ window.__tntMin = FX.tntMin; window.__tntCap = +Q16.get("tntcap") || (Q16.get("fx1257") === "0" ? 4 : 8); }
     var _v38 = new THREE.Vector3();
     FX.tntPx = function(){ return charges.filter(function(c){ return !c.fired; }).map(function(c){ var g = c.mesh, sp = null; if(!g) return null; g.traverse(function(o){ if(!sp && o.isSprite) sp = o; }); if(!sp) return null;
       g.getWorldPosition(_v38); var d = Math.max(0.1, camera.position.distanceTo(_v38)), pxm = innerHeight/(2*Math.tan(camera.fov*Math.PI/360)*d);
@@ -340,7 +343,17 @@
     FX.planWin = 0; if(Q16.get("debug") === "1") FX._target = function(t){ if(L){ L.target = t; L.maxH = 999; } return L && { target:L.target, maxH:L.maxH, core:!!L.core }; };   // test hook: a real win at a lower target
     if(Q16.get("fx1243") !== "0"){ var t43 = 0; (function tk43(){ try{
         if(screen === "game" && phase === "plan" && !manual && wave >= 2 && placedCount() === 0 && !(typeof bstHold === "function" && bstHold()) && performance.now() - t43 > 500){
-          t43 = performance.now(); updateLiveHUD(); var v43 = (Q16.get("debug") === "1" && FX.v43) ? FX.v43() : verdict();   /* FX.v43: test hook, ?debug=1 only */ if(v43 && v43.ok && phase === "plan"){ FX.planWin++; finish(); } } }catch(e){} requestAnimationFrame(tk43); })(); }
+          t43 = performance.now(); updateLiveHUD(); var v43 = (Q16.get("debug") === "1" && FX.v43) ? FX.v43() : verdict();   /* FX.v43: test hook, ?debug=1 only */ if(v43 && v43.ok && phase === "plan" && !FX.p59){ FX.planWin++;
+            // FIX-1259 (Lead 10/12, L52 lane B: "84.2 % became CLEARED with no blast, why did I win?"): the win moment (Feel Q7 stamp
+            //   "CLEARED!" + confetti + the star stinger) plays when the share holds over the target during the collapse; a crossing found
+            //   here called finish(), which played the stamp UNDER the win card at the same instant. Now the same moment plays first and the level finishes 0.6 s later
+            //   (existing elements only; the verdict and the result are unchanged; played even if the meter showed CLEARED in an earlier wave that
+            //   did not win on another rule). ?fx1259=0 = finish at once as before.
+            if(Q16.get("fx1259") !== "0"){ FX.p59 = true; FX.clr59 = (FX.clr59 || 0) + 1;
+              { clearedShown = true; var st59 = false; try{ var FA = window.__blast.feelApi; if(FA && FA.stamp && window.__blast.feel && window.__blast.feel.q7) st59 = !!FA.stamp(); }catch(e){ FX.err59 = String(e && e.message || e).slice(0, 80); }
+                if(!st59){ try{ snd("star", { index:2 }); }catch(e){} try{ screenFlash(0.12); }catch(e){} } FX.st59 = st59; }
+              setTimeout(function(){ FX.p59 = false; try{ if(screen === "game" && phase === "plan") finish(); }catch(e){} }, 600); }
+            else finish(); } } }catch(e){} requestAnimationFrame(tk43); })(); }
     // FIX-1244 (Lead 09/12 feedback pass L3/L5/L14/L39/L44): after the level is over (phase "done" / the result screen) the rubble keeps
     //   breaking members and comboEvent kept popping "COMBO x67 ... x75" + its sound over the win card (L14: 5 pops after the win). Now
     //   the combo is still counted there (stats unchanged) but shows / sounds nothing once the level is done. ?fx1244=0 = before.
@@ -458,6 +471,35 @@
     FX.winSkip = 0;
     if(Q16.get("fx1255t") === "1"){ var w55 = 0, sr55 = showResult; showResult = function(){ var r = lastResult, o = sr55.apply(this, arguments); try{ w55 = r && r.ok && !manual ? performance.now() : 0; }catch(e){} return o; };
       document.addEventListener("pointerdown", function(){ try{ if(w55 && screen === "result" && lastResult && lastResult.ok && performance.now() - w55 >= 800){ var nc = document.getElementById("bNew"); if(nc && !nc.classList.contains("hidden")) return; w55 = 0; FX.winSkip++; goHome(); } }catch(e){} }, { capture:true, passive:true }); }
+    // FIX-1256 (Lead 10/12, UX/UI tester UX-216, L30: the ball chip said "Unlocks at Level 19"): bstUnlocked read only save.bseen (set
+    //   when the booster's NEW! card is claimed), never the level, so a save without that mark kept a booster locked forever. Now a booster
+    //   is also usable on any level AFTER its unlock level (intro.lockLv); on the unlock level itself its card still introduces it.
+    //   ?fx1256=0 = before.
+    FX.unl56 = 0;
+    if(Q16.get("fx1256") !== "0" && typeof bstUnlocked === "function"){ var bu56 = bstUnlocked; bstUnlocked = function(k){ if(bu56.apply(this, arguments)) return true;
+        try{ if(BOOST[k] && BOOST[k].hidden) return false; var n = window.__blast.intro && window.__blast.intro.lockLv(k); if(n && levelIdx + 1 > n){ FX.unl56++; return true; } }catch(e){}
+        return false; }; }
+    // FIX-1258 (Lead 10/12, UX/UI tester UX-215: "3 grey lock chips with no label on the HUD from L1"): a locked booster chip is shown
+    //   only from 1 level before it opens (intro.lockLv - 1); earlier it is hidden (display none on the chip and its tap catcher; sflay places each chip absolutely, so nothing else moves). Removes, adds
+    //   nothing. ?fx1258=0 = before.
+    if(Q16.get("fx1258") !== "0"){ (function tk58(){ try{ var bar = document.getElementById("bbar"); if(bar) bar.querySelectorAll("[data-k]").forEach(function(e){ var k = e.dataset.k, hide = false;
+            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - 1; } }catch(x){}
+            if(hide !== (e.dataset.h58 === "1")){ e.dataset.h58 = hide ? "1" : ""; [e, document.querySelector('.sfLk[data-k="' + k + '"]')].forEach(function(o){ if(o){ if(hide) o.style.setProperty("display", "none", "important"); else o.style.removeProperty("display"); } }); } }); }catch(e){}
+        setTimeout(tk58, 200); })(); }
+    // FIX-1260 (Lead 10/12, L52 lane B: "waves stop at 82-84 %, I can't tell what counts"), OFF by default: ?wavegain=1 (new information
+    //   shown to the player: Khai decides, with UX-212). A: when a wave ends and planning resumes, #toast says what that wave gained
+    //   ("+23 %"). B: while the share is under the target by < 5 points, the in-level meter label shows one decimal ("84.2 %"), floored
+    //   like v5Pct, so the slow creep reads as progress. No placement hint (NOHINT), look only, no physics change.
+    FX.wg = { waves:0, dec:0 };
+    if(Q16.get("wavegain") === "1"){ var p60 = 0, ph60 = "";
+      var we60 = waveEnd; waveEnd = function(){ var r = we60.apply(this, arguments);
+        try{ if(!manual && screen === "game" && phase === "plan"){ var pc = typeof livePct === "function" ? livePct() : (window.__blast.state().pct || 0), g = Math.floor(pc*100 + 1e-6) - Math.floor(p60*100 + 1e-6); p60 = pc;
+            if(g > 0){ var t = document.getElementById("toast"); if(t){ t.textContent = "+" + g + " %"; t.classList.add("on"); clearTimeout(FX.t60); FX.t60 = setTimeout(function(){ t.classList.remove("on"); }, 1700); FX.wg.waves++; } } } }catch(e){}
+        return r; };
+      var sl60 = startLevel; startLevel = function(){ p60 = 0; return sl60.apply(this, arguments); };
+      var sm60 = setMeter; setMeter = function(p){ var o = sm60.apply(this, arguments);
+        try{ var e = document.getElementById("mPct"); if(e && L && p < L.target && L.target - p < 0.05){ var tx = (Math.floor(p*1000 + 1e-6)/10).toFixed(1) + "%"; if(e.textContent !== tx){ e.textContent = tx; FX.wg.dec++; } meterPct = -1; } }catch(x){}
+        return o; }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".

@@ -54,3 +54,12 @@ Chốt **vòng 1** (chỉ trượt cổng 4 một điểm), dời nhà tín hi�
 | 11 | phê | sập lớn, dây chuyền | sập lớn 58–67 %; A → C 100 % | ĐẠT |
 | 8 | tester AI ≥ 3 | 75–100 %, phê ≥ 4 | 5/5 thắng (89, 87, 97, 89, 93 %); phê 3,4 | TRƯỢT (phê) |
 Ghi chú: cổng 3/4 dao động 5–10 điểm theo vị trí một toà nhỏ (F x −20 → −18,5: cổng 4 86 → 92 %), nên coi các số này có sai số ±5.
+
+## 6. Xem lại (Lead 10/12: spread ≥ 70 %, tester lần đầu ≥ 2/3, phê ≥ 3,7; chỉ xung quanh, ≤ 2 vòng; sau ?wip=1)
+Bot spread (mọi TNT một đợt, đều mọi toà, tầng thấp) trên bản gộp: **67 %** — kho hàng E (5/45) và nhà tín hiệu F (0/46) khuất sau khách sạn, không bao giờ bị chạm.
+| Vòng | Đổi gì | Spread | Bot thường | TNT dùng | Cổng 3 | Cổng 4 | Bãi |
+|---|---|---|---|---|---|---|---|
+| gộp | — | 67 % | 10/10 | 71 % | 50 / 44 | 92 / 69 | r 27 |
+| V1 | nhà tín hiệu F ra góc trước phải (26, 10) | **81 %** | 9/10 | 61 % ✗ | 62 / 56 | 91 / 73 | F ra ngoài |
+| V2 | F thành văn phòng ga 8 × 8 m, 3 chân mỗi mặt, ns 4, ở (24, 10); bãi r 31 | **72 %** ✓ | **10/10** | **70 %** | 53 / 48 | 90 / 77 | ok (r 31) |
+Kho hàng E vẫn khuất sau tháp (đó là bài học xoay camera). V2 tester AI: 2/3 (91, 79, 96 %), phê 3,7 → đạt cả 3 mục tiêu của Lead; **V2 đưa lên** (chỉ slot 16).

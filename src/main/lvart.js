@@ -294,8 +294,12 @@
     //  - the protected house gets a pale kerb round its footprint on the ground, so its edge reads against the tower base
     RECIPES["Sky Steps"] = function(by){ var Q = by.Q;
       if(Q){ var legs = Q.filter(function(m){ return m.key === "steel" && m.spawn.y - m.half[1] < 0.3; });
-        legs.forEach(function(m){ var w = 2*m.half[0] + 0.14, d = 2*m.half[2] + 0.14, y0 = m.spawn.y - m.half[1] + 0.4;
-          for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + k*0.45 + 0.35, m.spawn.z, w, 0.45, d); });
+        // (Lead 10/12, testers 0/3: from the opening view the back legs hide exactly behind the front ones and players put two TNT
+        // on the same front legs) bands hug the leg (+0.04, was +0.14: the fat bands hid the back legs' edges) and the back pair
+        // wears white / ink so the sliver that shows beside a front leg reads as a second leg, not as its shadow.
+        var zMid = legs.reduce(function(a, m){ return a + m.spawn.z; }, 0)/(legs.length || 1);
+        legs.forEach(function(m){ var w = 2*m.half[0] + 0.04, d = 2*m.half[2] + 0.04, y0 = m.spawn.y - m.half[1] + 0.4, back = m.spawn.z < zMid - 0.5;
+          for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : (back ? 0xF3EEE4 : 0xFFB400), m.spawn.x, y0 + k*0.45 + 0.35, m.spawn.z, w, 0.45, d); });
         // (21:50, Lead: testers still cannot tell a cut leg from a standing one) each leg stands on a concrete footing that belongs
         // to the GROUND (hosted on Q_base, which never moves), with a yellow top edge. A cut leg leaves its footing bare: an empty
         // yellow-rimmed pad = a leg that is gone. Nothing new is shown on the leg itself.
@@ -392,6 +396,14 @@
         if(q.s.y < 0.1 && q.s.x < 1.4 && q.s.z > 1.0) return true;                           // awning stripes
         if(q.c === 0x8e8676 && q.s.y <= 0.6) return true;                                    // pier collars, shop side trims
         return false; }); }); };
+    // L57 Grain Elevator (AI testers 10/12, phê 3.0: "after wave 1 a weightless doll-house skeleton stands", nobody saw that the big
+    // RC columns were hurt). The 4 big RC columns (hrc) already carry v14's hidden damage stages (rcDecor: chips + cracks at stage 1,
+    // cover gone + rebar at stage 2), drawn at the L32 pier size: on a 4.9 m column at phone size they vanish. Size only, like lane D's
+    // RC_K for L44: each stage mark 1.5x taller (offset 1.3x, so it stays on the 4.9 m column), 1.25x wider. No mark is added and no member gets the stage logic it
+    // did not have (m14s stays as built), so the damage path is the same code on the same members.
+    RECIPES["Grain Elevator"] = function(by){ var A = by.A; if(!A) return;
+      A.forEach(function(b){ if(b.key !== "hrc" || b.m14s == null || !b.kd || b.lvartRC) return; b.lvartRC = 1;
+        b.kd.forEach(function(e){ if(!e.m14) return; var crack = Math.min(e.m14.s.x, e.m14.s.z) < 0.07 && e.m14.s.y > 1.2; e.m14.s.x *= 1.25; e.m14.s.z *= 1.25; e.m14.s.y *= crack ? 1.15 : 1.5; e.m14.v *= crack ? 1.0 : 1.3; }); }); };
     // L40 Ice Rink (Level WIP, agreed with Level 10/12): the brick cottages round the rink hall had bright red-orange roofs that pulled
     // the eye off the hall (and read as candy). Tone only: their roofs go slate; the hall stays the brightest object.
     RECIPES["Ice Rink"] = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return;

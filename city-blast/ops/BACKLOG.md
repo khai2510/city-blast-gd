@@ -111,3 +111,9 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - L36: r3 last try (D/E stiff, +1 relief). L15: variant (d) hospital-blue only check. L19 quad ≤2 rounds. L21 r2 running.
 - Feel next: L11 title "Dome Hall" mismatch (all 58), report on phê 3.2–3.8 causes.
 - Playtest artifact: https://claude.ai/artifact/LprZHWUt3put7GTozXcahq (republish on notable merges).
+
+## 10/12 06:00–07:00 Lead hourly
+- Lên next: fee8dd0 (staging70: L16 V2, L39 3×2, L56 r2, L57 rcKeep, lvart L39/L57, Feel FIX-1254…1258 + CAM_NEAR 0.8 + FIX-1231), 430e685 (staging71: L3 r2, L44 r1, L52 r2 lane B + d4d7646, Feel FIX-1259 bật / FIX-1260 tắt). Hash: chỉ slot sở hữu đổi; 46/46 cả hai.
+- Park sau 2 vòng → Cần Khai: L5 (dòng 33, hàng silo), L8 (34, khung lưới trong), L7 (35, chữ V + chân 4,7 px), L30 (32, nhà bảo vệ sát tháp).
+- Designer 10/12: 2,5/5; GD-40 P0 màn nghỉ khó hơn màn thường (Cần Khai 36, đổi chỗ L15); vùng chạm chân ≥ 44 pt (37, TAPEXACT).
+- Mở: Level Art "chân dễ đọc" L44 → L7 → L3/L5/L8 + nền xanh L4 (GD-42); Feel GD-44 (bàn tay L9), GD-45 (đo 3 màn gạch ở 60 fps); Level GD-46 (độ lệch chạm cho gate 6, đề xuất); lane A L9 /retry trên fee8dd0 rồi L11/L10/L1/L2; lane B rà 13–18 spread-touch; lane C L27 → L29.
