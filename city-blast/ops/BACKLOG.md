@@ -172,3 +172,9 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] FIX-1281 (Feel, cờ tắt): giữ lần chạm TNT lúc toà đang đổ, đặt khi tới lượt nếu chỗ đó còn đứng — đang đo.
 - [ ] Lane B chạy liền 1→10 trên 07f577e → chọn việc tiếp cho lane A/C.
 - [ ] '+15% BONUS' trên thẻ kết quả (chủ Art/UI) vẫn mở.
+
+## 15:00 (Lead, 10/12) — focus L1–10
+- Lên next (chỉ cờ/WIP, bản mặc định không đổi; hash L1/2/6/7/10/12 giống, 46/46): L6 r2 (?wip=1), L10 r3 (?wip=1), FIX-1281 (?fx1281=1, GIỮ TẮT: 2/3 người bị đặt TNT ngoài ý muốn, phê 4,0→3,7), FIX-1282 (?fx1282=1, đang đo), lvart L6 review.
+- Đo: L2 2/3, phê ~4, thua do thói quen 'tường không phải chân' → giữ. Lane B chạy liền 1→10 (11df7ba): 20/30, phê 3,33, na ná 16,5/30; màn 8 phê 4,0 cao nhất; thấp: màn 5, 7 (2,7).
+- [ ] Đề xuất cho Khai (hình mới): dấu TNT mờ hiện ngay khi chạm lúc toà đang đổ (điều kiện để FIX-1281 dùng được).
+- [ ] L10 r3 (lane B) · L6 r2 (lane A) · FIX-1282 A/B (Feel) đang đo.
