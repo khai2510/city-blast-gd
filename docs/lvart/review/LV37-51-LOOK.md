@@ -13,3 +13,8 @@
 ## L51 làm theo (b) (Lead 10/12, 76de5ef)
 - Nhà C (bên phải) gạch vàng kem `#D2B06E` (mạch / gờ `#A8864E`, `#C9A463`); nhà B giữ gạch đỏ; chân bồn không đổi.
 - Ảnh `l51-houses-before-after.jpg`. Vật lý: 58 màn 0 khác.
+
+## L58 tháp sau (Lead 10/12, Level D r1 dcbc0c6) · cờ `?lvspire=1`
+- Tháp sau R: kính xanh xám đậm `#5F7F92`, khung `#7C828A` / `#3B4450` → đọc ra một tháp riêng phía sau, không lẫn vào tháp trước. `l58-back-spire-before-after.jpg` (trái: tắt, phải: bật; dựng trên ws-level dcbc0c6). Vật lý 58 màn 0 khác (cờ tắt); cờ chỉ đổi màu.
+## L56: không làm
+- "Cho thấy kim sẽ đổ hướng nào" bằng màu = chỉ hướng / chỗ đặt (NOHINT). Kim gập thẳng xuống và phần trên nằm cứng một khối là vật lý (Feel).
