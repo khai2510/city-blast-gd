@@ -142,3 +142,10 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - L10 r1 (lane B, wip): 2/3 phê 3.5, gates 3/7 fail → r2 approved (last round): 11 TNT, bin D in fall line, house C moved. Ships only if ~2/3, phê ≥ 3.7, TNT used ≥ 70 %.
 - L7: colour r1 failed (0/4 tries); Level Art r2 strong red/grey wings (&lvl7=2), lane A testing. Then Level D surroundings round if still failing (2 TNT per elevator caps ~64 %).
 - Sheet "Level · Hiện trạng" rows L1–10 rewritten with tester numbers (English).
+
+## 10/12 11:00 Lead hourly (focus L1–10)
+- Merged since 10:00: f6f1117 L7 colour r2 default (lane A 3/3, phê 3.7); 3218fa3 L10 r2 default (2/3, phê 3.67, Lead override: beats live on every player metric); 99b0d4e FIX-1273 ON (tap→TNT 600–900 ms → 8–16 ms); cd24fec FIX-1276 ON (BLAST during a ball swing fires after it) + FIX-1275 off; fbe9d0f lvid (per-level sky/ground, flag) + FIX-1267 r3 (flag, parked: needs phone). All gates: hashes same except owned slot, 46/46.
+- L4 stays (4/6, phê 3.7). L9 fx1268 data → Khai row 39 (phê 3.7→4.0, lost taps 5→0).
+- Lane C full run L1→10 (a56602b): 26/30 first try, phê ~2.9, samey 23/30 → Khai row 48 (a visual identity in progress, b hero change, c reorder). Lane C re-running on cd24fec, then &lvid=1.
+- FIX-1275: helps only when the building leans → default ON (dust+scorch) + r2 render-only lean/wobble requested.
+- Lane A: L6→L10 difficulty-order check. Khai row 47 new (L9 ball hint timing).
