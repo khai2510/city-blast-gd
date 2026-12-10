@@ -54,3 +54,8 @@ Changes on next's data: stalls 3 → 2 storeys; clock tower hall storeys [5, 4.6
 Headline: AI-tester first try 67 % → 80 %. Image `docs/levels/3-market-hall-before-after.png`.
 Open (phê 3.6): from the start camera the tower legs sit behind the front stalls; players who never turn the camera tap walls/roofs (8–28 %).
 A fix is layout (open the front pair B/C wider) or the camera rule (Feel); not done in this round.
+
+## LVPROC3 spread rounds (10/12): PARKED after 2 rounds
+- R1 reach 2.6: probe spread 1/8 -> 8/8, bot spread 33 -> 98 %; AI spread testers 1/3 (75 % losses: legs hidden in the turned view).
+- R2 stall rows beside the tower + tip about legs: legs visible in every view; AI spread testers still 1/3 blind (81/75 % losses, TNT on the tower WALLS; win only after reading the tip).
+- Not the camera now: the lesson "TNT on the legs, not the walls" is never shown before the first blast. Options for the Lead: (a) a teach card / pre-blast hint on L3 (new lesson type: needs Khai, D-blast-NONEW); (b) let wall TNT on the tower's 1st storey count for the tip rule (rule change, Level/v15 owner); (c) keep r2 and accept.
