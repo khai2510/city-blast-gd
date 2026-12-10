@@ -1,0 +1,40 @@
+# L52 Twin Hoppers — lane B revisit (10/12, Lead: goals tester ≥ 2/3, phê ≥ 3.7, spread ≥ 70 %, ≤ 2 rounds, behind ?wip=1)
+
+Hero unchanged (two hopper towers A/B, stiff-tip). Camera unchanged. Edit lives in `src/main/wslv-lane-b.js` (`// 52 Twin Hoppers`, only with `?wip=1`).
+Measured on a local build with lane D's two L52 lines removed (lane D loads after lane B and would override). Level removes them in a separate commit; Lead merges both together.
+
+## Layout
+| | Live (lane D) | Lane B r1 | Lane B r2 (proposed) |
+|---|---|---|---|
+| Hoppers A/B | close together | (∓8, −12) | (∓8, −12) |
+| Houses C/D | in front, hide legs | wsBrickWorks ns2 at (∓8, 14), 9.2 × 8.4 m | **ns1** at (∓8, **8**), 9.2 × 8.4 m |
+| TNT | 13 | 13 | **14** |
+| Pad | — | dz 1 r 22 | dz 1 r 22 |
+
+Idea: each bin falls about one tower length, so the house sits right in its fall path, and it is one storey low so the hopper legs stay visible down to the base.
+
+## Numbers
+| | r1 | r2 |
+|---|---|---|
+| Spread bot (needs ≥ 70 %) | 84 % | 82 % ✓ |
+| Casual bot win | 10/10, used 85 % | 10/10, used 86–100 % |
+| Expert bot win | 10/10, used 62 % | 10/10, used 86 % |
+| AI testers, first try | 1/3 (84.4 lose · 87.9 win · 73 lose) | **3/3** (89.3 · 88.5 · 85) ✓ |
+| Phê | 3.3 (3 · 4 · 3) | **3.5** (3.5 · 4 · 3) ✗ (goal 3.7) |
+
+## Testers r2
+| Tester | Style | Result | TNT | Waves | Phê | Note |
+|---|---|---|---|---|---|---|
+| t4 | spreads evenly | win 89.3 | 11/14 | 2 | 3.5 | wave 1 82 %, then bombed the fallen tanks |
+| t5 | impatient, tallest first | win 88.5 | 14/14 | 2 | 4 | 12 TNT in one go → 84.1, "TIMBER!" moment |
+| t6 | aims at what holds it up | win 85 | 6/14 | 2 | 3 | legs only → both towers fell forward, 72 %; 1 per house → win |
+
+## What testers said (r1 + r2)
+- Best moment every time: towers buckle and the red tanks crash down.
+- r1 losses: towers sank in place / fell back; houses 20 m away were missed; the tip ("Drop each bin onto the house in front.") only appears on the loss card.
+- r2: easy, little tension (t6 won with 6/14). Many waves end just short of 85 % (82, 84.1, 84.2), and there is no hint which leftover piece is worth %.
+- t6: the game said 84.2 %, waited for the next wave, then switched to CLEARED a few seconds later as debris settled (game/UI, outside lane scope; reported).
+- Coins: "+1 TNT · 150 · NEED MORE" and "+10" were unclear (economy UI, outside scope).
+
+## Verdict
+After 2 rounds (max): tester 3/3 ✓, spread 82 % ✓, phê 3.5 ✗ (goal 3.7). Parked at r2 with numbers. Next lever if Lead wants one: TNT 14 → 12 for tension (risk: back to the r1 near-misses).
