@@ -1035,8 +1035,8 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
+   "issue": "too easy, TNT used in band, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (93-98 %), ->7 10/10 (87-97 %, TNT used 86-100 %). Too easy by structure (one tower fall clears the block); numbers alone cannot reach the band without breaking gate 7 and moving away from RULES §3.",
+   "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 71,
@@ -1061,8 +1061,8 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 64 %, TNT 11 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
+   "issue": "too easy, TNT used in band, best-3 64 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (94-99 %), ->7 8/10 but TNT used 86-100 % (gate 7 fail). Too easy by structure; numbers alone cannot reach the band cleanly.",
+   "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 64,
@@ -1109,8 +1109,8 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 67 %, TNT 12 ≤ 20 (RULES §3 needs > 20)",
-   "next": "raise the curve (CURVE-1208 priority 5)",
+   "issue": "too easy, TNT used in band, best-3 67 %, TNT 12 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 12->8 10/10 (94-98 %), ->6 6/10 bimodal (29-33 % or 94-98 %: the tower drop is all-or-nothing), TNT used 100 %. Numbers alone cannot reach the band.",
+   "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 67,
