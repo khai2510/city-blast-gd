@@ -555,15 +555,17 @@
     // FIX-1267 (Lead 10/12, lane A L3 first-timers: "~30 s of nothing at 75 % before wave 2"), OFF by default: ?fx1267=1. After a wave
     //   that ended short of the target, planning resumes with TNT left and nothing says another BLAST is allowed (the "Blast again!"
     //   moment is scheduled from L11). With TNT placed and no touch for 4 s, the BLAST button plays the existing tap2 glow (t2Glow2),
-    //   once per attempt; with nothing placed the game's own idle "tap a building" hint already covers it. Existing animation only.
+    //   once per attempt; with nothing placed (lane A L3: the usual case) the TNT counter does the coin pill's 1.15x bump 3 times instead (the idle "tap a building" hand is L1 only). Existing animations only.
     FX.glow67 = 0;
     if(Q16.get("fx1267") === "1"){ var short67 = false, done67 = false, plan67 = 0, touch67 = 0;
       try{ window.addEventListener("pointerdown", function(){ touch67 = performance.now(); }, true); }catch(e){}
       var sl67 = startLevel; startLevel = function(){ short67 = false; done67 = false; return sl67.apply(this, arguments); };
       var ph67 = "";
       (function tk67(){ try{ if(phase !== ph67){ (FX.ph67 = FX.ph67 || []).push(ph67 + ">" + phase); if(FX.ph67.length > 20) FX.ph67.shift(); if(phase === "plan" && (ph67 === "settle" || ph67 === "boom") && !manual && screen === "game"){ short67 = true; plan67 = performance.now(); } ph67 = phase; }
-          if(short67 && !done67 && screen === "game" && phase === "plan" && !manual && placedCount() > 0 && stockLeft() >= 0 && performance.now() - Math.max(plan67, touch67) > 4000){
-            var b = document.getElementById("blast"); if(b && b.getBoundingClientRect().width){ done67 = true; FX.glow67++; b.classList.remove("t2Glow2"); void b.offsetWidth; b.classList.add("t2Glow2"); setTimeout(function(){ b.classList.remove("t2Glow2"); }, 2600); } } }catch(e){}
+          if(short67 && !done67 && screen === "game" && phase === "plan" && !manual && performance.now() - Math.max(plan67, touch67) > 4000){
+            if(placedCount() > 0){ var b = document.getElementById("blast"); if(b && b.getBoundingClientRect().width){ done67 = true; FX.glow67++; b.classList.remove("t2Glow2"); void b.offsetWidth; b.classList.add("t2Glow2"); setTimeout(function(){ b.classList.remove("t2Glow2"); }, 2600); } }
+            else if(stockLeft() > 0){ var ch = document.querySelector("#hud .chip, .chip"); if(ch && ch.getBoundingClientRect().width && ch.animate){ done67 = true; FX.pulse67 = (FX.pulse67 || 0) + 1;   // lane A 10/12: players come back with 0 placed: the TNT counter pulses (same 1.15x bump as the coin pill)
+                ch.animate([{ transform:"scale(1)" }, { transform:"scale(1.15)" }, { transform:"scale(1)" }], { duration:420, iterations:3, easing:"ease-in-out" }); } } } }catch(e){}
         setTimeout(tk67, 250); })(); }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
