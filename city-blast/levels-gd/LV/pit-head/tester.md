@@ -10,3 +10,6 @@
 First try 4/5 = 80 %; the loss is near (78 %). (Runs 3–5 after a container restart killed the server; same build.)
 
 TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.6/5
+
+## Re-check on next with Level Art bin tones (1a42983), 2 runs
+win 97 % 10/13 phê 4 · win 99 % 13/13 phê 4 → 2/2, phê 4.0 → **L2 done** (Lead 10/12: phê ≥ 4).
