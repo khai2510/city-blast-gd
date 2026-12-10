@@ -24,3 +24,8 @@ Chưa làm (không phải trang trí): hiện vết nứt / máu của chân th�
 - Kết quả (`lv39-legs-before-after.jpg`): một vệt sọc trắng của chân sau ló ra cạnh mỗi chân trước. Có cải thiện nhưng **nhỏ**: phần nhìn chỉ làm được đến đây.
 - Vật lý: spawn `e1eb759b2ee3`, rest `7a09bf4d1c5f`, trùng hash cũ; cả 58 màn 0 khác.
 - Đề xuất (ngoài phần nhìn): bỏ L39 khỏi danh sách yaw0 (`wslv-lane-d.js`), mở màn yaw ≈ 0,35 như L14/L32, để 4 chân tách ra.
+
+## Lưới 3×2 của Level (ws-level bc37355, Lead duyệt 10/12)
+- Chỉ 3 chân thép hàng trước nhận sọc vàng/đen + đế; chân bê tông phía sau không có gì (`lv39-grid3x2-before-after.jpg`: trái lvart tắt, phải lvart c4a5e1c).
+- Sửa c4a5e1c: phép chia chân trước/sau cần lệch ≥ 0,5 m (một hàng thép: sai số làm tròn đã làm chân trước nhận màu chân sau).
+- Vật lý bản bc37355: lvart bật = tắt, spawn `b2de05aedc89`, rest `fce4de271fb2`.
