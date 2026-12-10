@@ -85,3 +85,5 @@ TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5
 - FIX-1267 never showed: it glows BLAST only when TNT is already placed in the new wave and no touch for 4 s; with 0 placed it relies on the idle "tap a building" hint, which none of the 6 testers saw.
 - lvl3: the tower's stilts read as legs (6/6), short and partly behind the houses. 9 TNT on legs wins in one blast (easy).
 TỔNG: người 6 · thắng lần đầu 4/6 · phê 3.2/5
+
+> CORRECTION (Lead/Feel 10/12): the "Blast-1 s" 37–47 s above is WALL time in this container (swiftshader, ~8× slower than real); Feel measured the L3 wave-1 settle at 4.5 game-s. The real L3 issue is the missing cue after wave 1, not the wait. Waits from now on in game-s (play.js gameT).
