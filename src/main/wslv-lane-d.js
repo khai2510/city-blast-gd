@@ -25,6 +25,7 @@
     var WIP = ["Long Legs","Floodlit Stand","Roadside Motel","Glass Point","Library"];
     // WIPX: a parked level's next round that replaces its live entry only with ?wip=1 (the live entry stays as it is without it)
     var WIPX = {
+      "Big Bow": {"merge":1,"L":{"keeps":[{"kind":"keep6","x":-15.5,"z":9.6,"floors":2,"cx":2,"cz":2,"fixType":"school","name":"the school","role":"school","p2":{"site":[["pave",0,0.8,6.4,6.6,14275262],["fence",-3.2,-2.4,-3.2,4],["fence",-3.2,4,3.2,4],["flag",2.2,3.2],["tree",-2,3,0.8]]}},{"kind":"keep6","x":-15.5,"z":-9.6,"floors":2,"cx":2,"cz":2,"fixType":"school","name":"the school","role":"school","p2":{"site":[["pave",0,0.8,6.4,6.6,14275262],["fence",-3.2,-2.4,-3.2,4],["bench",1.8,3.4,1],["tree",-2,3,0.8]]}},{"kind":"keep6","x":-4,"z":-5.5,"floors":2,"cx":2,"cz":2,"fixType":"hospital","name":"the hospital","role":"hospital","p2":{"site":[["pave",0,0.8,6.4,6.6],["bay",0,3.4,4.6,2,1],["hedge",3.2,-2.2,3.2,2.6],["lamp",-2.6,3.6]]}}]}},   // SH r1 10/12 (WIPX until numbers; Lead: blue out of the fall line): the two schools beside tower A from x -13/-13.6 to -15.5. Bots (TUNE): base casual 0/4 + spread 0/4, all LOSE on blue 2.4-9.2 %; at -15.5 casual 2/4, spread 4/4 at 86 % (blue 0). -17 was 3/4 + 4/4 (too safe for SH).
     };
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     else for(var wx in WIPX) L[wx] = WIPX[wx];
