@@ -1104,11 +1104,11 @@
    "tier": "N",
    "lesson": "Two legs side by side. It falls that way",
    "tnt": 11,
-   "firstTryWin": "3/3 AI testers (live (ws-level c15d25a)) · 10/10 casual · 10/10 expert",
+   "firstTryWin": "3/3 AI testers (r2 huts forward, 11 TNT, WIPX ws-level 6c2cae3 on next f3afbf3)",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 77,
    "bigCollapse": null,
-   "testerPhe": 3.3,
+   "testerPhe": 3.5,
    "gatesFailed": [
     "3",
     "4",
@@ -1117,7 +1117,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (93-98 %), ->7 10/10 (87-97 %, TNT used 86-100 %). Too easy by structure (one tower fall clears the block); numbers alone cannot reach the band without breaking gate 7 and moving away from RULES §3. | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 2/3 (99.7/77.6/93.9), phê 3.0; spread bot 3/3 at 87 %; even spread loses, centre pile wins; tip 'Two legs side by side' does not match the tubes on screen.",
+   "issue": "too easy, TNT used in band, best-3 71 %, TNT 11 ≤ 20 (RULES §3 needs > 20) | TNT-only test 10/12 (TUNE, casual 10): 11->9 10/10 (93-98 %), ->7 10/10 (87-97 %, TNT used 86-100 %). Too easy by structure (one tower fall clears the block); numbers alone cannot reach the band without breaking gate 7 and moving away from RULES §3. | Lane A measure 10/12 on next f3afbf3 (ws-lv-a): AI testers first try 2/3 (99.7/77.6/93.9), phê 3.0; spread bot 3/3 at 87 %; even spread loses, centre pile wins; tip 'Two legs side by side' does not match the tubes on screen. | r1 12 TNT: 2/3, phê 3.3, dropped. r2 huts row 3.1 m forward, 11 TNT: 3/3 (88.8 spreader/99.6/89.5), phê 3.5; spread no longer loses.",
    "next": "no change (TNT kept); waits on Khai row 15 (layout rebuild with > 20 TNT)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",

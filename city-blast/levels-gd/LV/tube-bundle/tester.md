@@ -9,3 +9,27 @@
 | a | thắng | 92 | 8/11,1w | 3 | easy; double-tap hint spent TNT |
 
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.3/5
+
+## AI tester 10/12 — r1 (12 TNT, ws-level 8503185) on next f3afbf3 (play.js, 3 players)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| a | thắng | 88.2 | 7/12,1w | 3 | too easy, no stakes |
+| c | thắng | 99.6 | 12/12,2w | 3 | easy, no tension |
+| b (careful spreader) | thua | 68 | 12/12,1w | 4 | even spread; legs tiny, hidden behind the huts/left house; run 3 win 98.9 % with 8 on two front legs |
+
+No gain vs 11 TNT: the spreader still loses because the legs are hidden. Dropped.
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5
+
+## AI tester 10/12 — r2 (ws-level 6c2cae3, WIPX: 11 TNT, hut row S z 5.1 -> 8.2 so the front legs show) + Level Art, next f3afbf3 (play.js ws-feel 4fdd4d4)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b (careful spreader) | thắng | 88.8 | 11/11,1w | 3 | 6 down the tower, 2+2 houses, 1 huts: the even spread now wins |
+| c (impatient) | thắng | 99.6 | 11/11,2w | 4 | tower 55 %, then houses; "too easy" |
+| a | thắng | 89.5 | 9/11,2w | 3.5 | 3 on the base legs + 1 mid -> 66 %; houses in wave 2 |
+
+The lane A inversion (careful spread loses, centre pile wins) is gone: the spreader wins at 88.8 %. 3/3 is a bit over the Normal band (80–90 %), but two wins are 88–89 %. phê 3.5.
+
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.5/5
