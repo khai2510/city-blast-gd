@@ -111,7 +111,19 @@
       if(st.quoin != null) L.forEach(function(b){ if(b.key !== "bk") return; var corner = Math.abs(b.spawn.x - cx) > W/2 - 0.8; if(!corner) return;
         for(var k = 0; k < 6; k++){ var yy = b.spawn.y - b.half[1] + 0.3 + k*(2*b.half[1] - 0.4)/6; H.add(b, "box", st.quoin, b.spawn.x, yy, b.spawn.z, 2*b.half[0] + (k % 2 ? 0.06 : 0.22), 0.26, 2*b.half[2] + (k % 2 ? 0.22 : 0.06)); } });
     }
-    RECIPES["Roadside Motel"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xD2A86E, 0xC99B60], pier:0xA67A48, shut:0x2E5541, roof:0x5B6470, roofD:0x464E58 }); }); };
+    // L22 r1 (Level WIP: hotel tower T 62 m behind the L motel podium P; AI testers: tower reads thin, floor debris like cardboard,
+    // the tower "grows out of the motel roof"). Look only, all above the motel roof (the tower feet are behind the podium, not touched):
+    //  - a continuous balcony (0.45 m slab + rail) on the street face of every storey above the podium, returning 1.5 m on both sides:
+    //    the PICK-22 hotel read, a wider silhouette, and every floor piece that falls carries its balcony (thicker debris)
+    //  - the motel: a stone cornice + dark coping on its roof edge, so the roof line reads as its own building in front of the tower
+    var motelR1 = function(by){ var T = by.T, P = by.P; if(!T || !P) return; var b = H.box(T), cx = (b.x0 + b.x1)/2, W = b.x1 - b.x0, pTop = H.top(P);
+      T.filter(function(m){ return m.key === "mdC" && m.spawn.y > pTop + 1; }).forEach(function(m){ var y = m.spawn.y;
+        H.add(m, "box", 0xE3DED4, cx, y, b.z1 + 0.75, W + 0.6, 0.45, 1.5); H.add(m, "box", 0x9EA2A8, cx, y + 0.65, b.z1 + 1.45, W + 0.6, 0.85, 0.06);
+        [-1, 1].forEach(function(sx){ var x = sx < 0 ? b.x0 - 0.75 : b.x1 + 0.75; H.add(m, "box", 0xE3DED4, x, y, b.z1 - 0.75, 1.5, 0.45, 3.0); H.add(m, "box", 0x9EA2A8, x + sx*0.7, y + 0.65, b.z1 - 0.75, 0.06, 0.85, 3.0); }); });
+      var pb = H.box(P), top = P.filter(function(m){ return m.key === "g7roofL"; })[0] || P[0];
+      H.add(top, "box", 0xE9E1CF, (pb.x0 + pb.x1)/2, pTop - 0.15, (pb.z0 + pb.z1)/2, pb.x1 - pb.x0 + 0.5, 0.5, pb.z1 - pb.z0 + 0.5);
+      H.add(top, "box", 0x3B4450, (pb.x0 + pb.x1)/2, pTop + 0.15, (pb.z0 + pb.z1)/2, pb.x1 - pb.x0 + 0.6, 0.18, pb.z1 - pb.z0 + 0.6); };
+    RECIPES["Roadside Motel"] = function(by){ if(by.T && by.P){ motelR1(by); return; } [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xD2A86E, 0xC99B60], pier:0xA67A48, shut:0x2E5541, roof:0x5B6470, roofD:0x464E58 }); }); };
     RECIPES["The Bullet"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0x9C4A33, 0x8E4430], pier:0x6E3324, shut:0x2B2F36, quoin:0xE3DCCB }); }); };
     RECIPES["The Pencil"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xC4B08A, 0xB9A47E], pier:0x9E8A66, shut:0xF1E6CC, roof:0x4F5560, roofD:0x3E434C, band:0xA0503A }); }); };
     RECIPES["Tube Bundle"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { render:0xEDE6D6, brick:[0xB5543A, 0xB5543A], pier:0x8C3E2B, shut:0x7A2E2A, roof:0x4A4F5C, roofD:0x3A3E48 }); }); };
@@ -373,6 +385,12 @@
     RECIPES["Hop Kiln"] = function(by){ ["E", "F"].forEach(function(id){ var L = by[id]; if(!L) return; var top = H.top(L);
       L.forEach(function(m){ if(m.key === "g7roofL" && m.tint === 0xc9714e) m.tint = 0x4F5A68;
         (m.kd || []).forEach(function(q){ if(q.c === 0x3f6f55) q.c = 0x2B2F36; else if(m.spawn.y + q.o.y > top - 3 && (q.c === 0xb0503a || q.c === 0xc9714e)) q.c = 0x4F5A68; else if(m.spawn.y + q.o.y > top - 3 && q.c === 0x8e3e2d && q.g !== "box") q.c = 0x3B4450; }); }); }); };
+    // L23 / L24 round 1 (Level WIP, ws-level): the ~62 m heroes reuse the floodlight-tower builder (wsdFlood), so they still carry its
+    // lamp bank on the crown (a dark frame + lit lamp panels): a stadium floodlight on a glass office / a library stack tower. The lamp
+    // bank (frame + lamps) goes; the stepped crown stays. Nothing below the crown is touched.
+    var dropFloodLamps = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return; var top = H.top(L);
+      H.drop(L, function(q, m){ var y = m.spawn.y + q.o.y; return y > top - 4 && q.g === "box" && ((q.c === 0x2b2f36 && q.s.x > 4 && q.s.y > 1.5) || (q.c === 0xffd27a && q.s.y < 1.0 && q.s.x > 1.0)); }); }); };
+    RECIPES["Library"] = function(by){ dropFloodLamps(by); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
@@ -395,7 +413,7 @@
       var piers = L.filter(function(m){ return m.key === "concrete" && Math.abs((m.spawn.x + t[1]*m.half[0]) - edge) < 0.6; }), y0 = Math.min.apply(null, piers.map(function(m){ return m.spawn.y - m.half[1]; }));
       piers.forEach(function(m){ if(m.spawn.y - m.half[1] > y0 + 0.2) return;
         for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + 0.35 + k*0.3, m.spawn.z, 2*m.half[0] + 0.1, 0.3, 2*m.half[2] + 0.1); }); }); };
-    RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
+    RECIPES["Glass Point"] = function(by){ dropFloodLamps(by); wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
       var W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
