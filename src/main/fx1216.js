@@ -603,6 +603,25 @@
             if(b && !b.keep && FX.flat71(b)){ for(var d = 4; d <= 20; d += 4){ var h2 = T.pickExact(x, y - d), b2 = h2 && blocks[h2.i];
                 if(b2 && b2 !== b && !b2.keep && !b2.dead && !FX.flat71(b2)){ FX.deck71++; return ot71.call(this, x, y - d); } } } } }catch(e){}
         return ot71.apply(this, arguments); }; }
+    // FIX-1275 (Lead 10/12, lane A L7 3/3: "1 TNT on a leg, the tower stands, nothing seems to happen"), OFF by default: ?fx1275=1.
+    //   Measured: the leg IS destroyed, but on the 45-degree view it is a 4-8 px strip; one small scorch, no dust / wobble on the tower.
+    //   When a charge kills its host and the members it carried (its bonded partners above) are still in place 0.9 game-s later: a dust
+    //   puff at the leg's foot (the PX "smoke" particles dust() uses, but Math.random: the seeded rnd() stays untouched), the Feel Q4
+    //   scorch decal at x1.8 there, and once per blast a small camera kick. Render-only: no body, bond, step or seeded random is touched.
+    FX.leg75 = { puffs:0, kicks:0 };
+    if(Q16.get("fx1275") === "1" && typeof fireCharge === "function"){ var pend75 = [], kick75 = -1;
+      var fc75 = fireCharge; fireCharge = function(c){ try{ if(c && c.host && !c.fired && c.def && c.def.kind !== "wreck" && !manual){ var h = c.host, up = [];
+            (h.links || []).forEach(function(l){ if(!l.alive) return; var o = l.a === h ? l.b : l.a; if(o && !o.anchor && o.P.y > h.P.y + 0.2) up.push({ b:o, y:o.P.y, x:o.P.x, z:o.P.z }); });
+            if(up.length) pend75.push({ h:h, up:up, t:gameT, x:h.P.x, y:Math.max(0.3, h.P.y - h.half[1]), z:h.P.z, w:wave }); } }catch(e){}
+        return fc75.apply(this, arguments); };
+      var puff75 = function(x, y, z, size){ for(var i=0;i<10;i++){ var q = PX.add(); if(!q) break; q.x = x + (Math.random() - 0.5)*size*0.6; q.y = Math.max(0.3, y + Math.random()*size*0.3); q.z = z + (Math.random() - 0.5)*size*0.6;
+          q.vy = (0.4 + Math.random()*0.8)*0.6; q.drag = 1.2; q.life = 0.6 + Math.random()*0.25; q.s0 = size*0.3; q.s1 = size*(0.45 + 0.3*Math.random()); q.ease = 1; q.a0 = 0.8; q.fout = 0.4; q.rot = Math.random()*6.28; q.spin = (Math.random() - 0.5)*1.2;
+          PX.frame(q, "smoke"); PX.tint(q, 0xFFF4DC, typeof dustTint !== "undefined" ? dustTint : 0xD8C8A8); } };
+      (function tk75(){ try{ if(screen !== "game"){ pend75.length = 0; } else for(var i = pend75.length - 1; i >= 0; i--){ var e = pend75[i]; if(gameT - e.t < 0.9) continue; pend75.splice(i, 1);
+            if(!e.h.dead) continue; var still = e.up.filter(function(u){ return !u.b.dead && Math.hypot(u.b.P.x - u.x, u.b.P.y - u.y, u.b.P.z - u.z) < 0.4; }).length;
+            if(still < Math.ceil(e.up.length/2)) continue;   // the structure came down: the collapse already shows it
+            FX.leg75.puffs++; puff75(e.x, e.y, e.z, 2.2); if(window.__scAdd) window.__scAdd({ x:e.x, y:0, z:e.z }, 1.8*Math.max(1.2, 2*Math.max(e.h.half[0], e.h.half[2])));
+            if(kick75 !== e.w){ kick75 = e.w; FX.leg75.kicks++; try{ feel.kick(5); }catch(x){} } } }catch(err){} requestAnimationFrame(tk75); })(); }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
