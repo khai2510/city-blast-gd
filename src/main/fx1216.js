@@ -565,6 +565,22 @@
           if(short67 && !done67 && screen === "game" && phase === "plan" && !manual && placedCount() > 0 && stockLeft() >= 0 && performance.now() - Math.max(plan67, touch67) > 4000){
             var b = document.getElementById("blast"); if(b && b.getBoundingClientRect().width){ done67 = true; FX.glow67++; b.classList.remove("t2Glow2"); void b.offsetWidth; b.classList.add("t2Glow2"); setTimeout(function(){ b.classList.remove("t2Glow2"); }, 2600); } } }catch(e){}
         setTimeout(tk67, 250); })(); }
+    // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
+    //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
+    //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
+    if(Q16.get("fx1269") !== "0"){ (function tk69(){ try{ if(screen === "game" && ballAim && ballLeft === 0){
+          var tip = document.getElementById("bAimTip"); if(tip && tip.firstChild && tip.firstChild.nodeType === 3 && /^\d+ swings?$/.test(tip.firstChild.textContent) && tip.firstChild.textContent !== "0 swings") tip.firstChild.textContent = "0 swings"; } }catch(e){} requestAnimationFrame(tk69); })(); }
+    // FIX-1268 (Lead 10/12, lane A L9: "after a swing the camera moves, and the 2nd swing needs the chip again"), OFF by default:
+    //   ?fx1268=1 (overrides the decided polish R20 T4 "the ball is put away after each swing"). Between the 2 swings of ONE booster the
+    //   aim and the view are kept: right after a swing that leaves ballLeft > 0 (no win / fail, no chip tapped during the swing), the
+    //   put-away is skipped, so the 2nd swing is one tap on the crosshair with no zoom-out / zoom-in. Look / input only.
+    FX.keep68 = 0;
+    if(Q16.get("fx1268") === "1" && typeof ballResolve === "function"){ var br68 = ballResolve; ballResolve = function(){
+        var skip = false; try{ var aw = typeof ballAwayQ !== "undefined" && ballAwayQ, v = (phase === "plan" && !manual) ? verdict() : null;
+          skip = !manual && screen === "game" && phase === "plan" && !aw && !(v && (v.ok || v.code === "collateral" || v.code === "street")); }catch(e){ skip = false; }
+        if(!skip) return br68.apply(this, arguments);
+        var off68 = ballAimOff; ballAimOff = function(){ if(phase === "plan" && ballLeft > 0){ FX.keep68++; return; } return off68.apply(this, arguments); };
+        try{ return br68.apply(this, arguments); } finally { ballAimOff = off68; } }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
