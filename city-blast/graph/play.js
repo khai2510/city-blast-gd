@@ -35,7 +35,7 @@ const tapSel = async (sel) => { const b = await rect(sel); if (!b) return false;
 const state = () => p.evaluate(() => { const s = window.__blast.state ? window.__blast.state() : {};
   const tnt = s.stock && s.stock.tnt != null ? s.stock.tnt : (s.left != null ? s.left : null);
   return { screen: s.screen, phase: s.phase, wave: s.wave, placed: s.placed, level: s.level, name: (function(){ try { const l = window.__blast.levels()[(s.level || 1) - 1]; return (l && l.name) || s.name; } catch (e) { return s.name; } })(),   // Feel 10/12: the displayed name (s.name is the data name until the level is built: L11 'Dome Hall' vs 'Hop Kiln')
-    tntLeft: tnt, coins: s.coins,   // Feel 10/12: the saved coin total (a win moment lasts 2 s then Home: compare before / after)
+    tntLeft: tnt, wallet: s.screen === 'game' ? undefined : s.coins,   // Feel 10/12: the saved coin total, ONLY off the level (mid-level save.coins still holds the debris coins the T2 rule takes back at the result: testers read ~400 vs "+10"); judge coins by what is on screen
     pct: s.pct != null ? Math.floor((s.pct <= 1 ? s.pct * 100 : s.pct) + 1e-6) : null, pctExact: s.pct != null ? Math.floor((s.pct <= 1 ? s.pct * 1000 : s.pct * 10) + 1e-6) / 10 : null,   // Feel 10/12: floored like the game's own bar (v5Pct); was Math.round, so 84.7 read "85" and then lost need: s.target != null ? Math.round(s.target * 100) : 85, result: s.result || null,
     endWhy: (function(){ try { const f = window.__blast.fx1216; return f ? JSON.stringify({ ends: f.ends, lockVeto: f.lockVeto }).slice(0, 300) : undefined; } catch (e) { return undefined; } })(),   // Feel 08/12: why the level ended (soft-lock C1)
     card: s.screen === 'result' ? ['rTitle', 'rPct', 'rWhy', 'rTip'].map(i => (document.getElementById(i) || {}).textContent || '').filter(Boolean).join(' · ') : undefined }; });
@@ -52,11 +52,11 @@ async function start(slot) {
       await q.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(THREE), contentType: 'application/javascript' }));
       await q.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(RAPIER), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
       await q.addInitScript(SIG ? `localStorage.setItem('${K}.lv7o','${SIG}')` : '');
-      await q.goto('file://' + FILE + '?x=1'); await q.waitForFunction(() => window.__blast && window.__blast.intro && window.__blast.intro.sched, null, { timeout: 120000 });
+      await q.goto('file://' + FILE + '?x=1' + (process.env.QS || '')); await q.waitForFunction(() => window.__blast && window.__blast.intro && window.__blast.intro.sched, null, { timeout: 120000 });
       SCHED = await q.evaluate(() => window.__blast.intro.sched().map(e => ({ id: e.id, lv: e.lv }))); await q.evaluate(() => localStorage.clear()); await q.close(); } catch (e) { SCHED = []; } }
   const skip = SCHED.filter(e => e.lv >= slot).map(e => e.id);   // cards of this slot and later: not seen yet
   await p.addInitScript(seed(slot - 1, skip));
-  await p.goto('file://' + FILE + '?x=1');
+  await p.goto('file://' + FILE + '?x=1' + (process.env.QS || ''));
   await p.waitForFunction(() => window.__blast && window.__blast.state, null, { timeout: 120000 }); await p.waitForTimeout(1500);
   await p.waitForFunction(() => !document.getElementById('hmStudio'), null, { timeout: 15000 }).catch(() => {});
   pending = true; return enter();
@@ -85,7 +85,7 @@ async function blast() {
     if (last.screen === 'result' || last.result || (last.phase === 'plan' && last.wave > 1) || last.phase === 'done' || last.screen === 'title' || last.screen === 'home') break;
     await p.waitForTimeout(300); }
   await p.waitForTimeout(600); const after = await shot();
-  return Object.assign(after, { midShot: mid, pctMax: best, ended: last && (last.result || (last.screen === 'result' ? 'màn kết quả' : (last.screen !== 'game' ? 'game tự rời màn (thường là đã thắng)' : 'đợt tiếp theo'))) });
+  return Object.assign(after, { midShot: mid, pctMax: best, ended: last && (last.result || (last.screen === 'result' ? 'result screen' : (last.screen !== 'game' ? 'left the level by itself (usually a win: 3 s win moment, then Home)' : 'next wave'))) });
 }
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), q = u.searchParams; let out;
@@ -93,13 +93,17 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/start') out = await start(+q.get('slot'));
     else if (u.pathname === '/shot') out = await shot();
     else if (u.pathname === '/tap') { await p.touchscreen.tap(+q.get('x'), +q.get('y')); await p.waitForTimeout(700); out = await state();
+      if (pending && out.screen === 'game') pending = false;   // Feel 10/12: a card that starts the level itself (CLAIM) left pending on, and a later /tap on Home ran enter(): its tap on #play landed on the city map the tap had just opened (L1 node) = "MAP opens Level 1"
       if (pending && out.screen !== 'game' && !(await cardUp())) out = await enter(); }
     else if (u.pathname === '/swipe') { const dx = +q.get('dx') || 160, cdp = await p.context().newCDPSession(p), y = 470, x0 = 196 - dx / 2;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y, id: 1 }] });
       for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + dx * i / 10, y, id: 1 }] }); await p.waitForTimeout(16); }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(1800); out = await shot(); }
     else if (u.pathname === '/blast') out = await blast();
-    else if (u.pathname === '/retry') { const ok = (await tapSel('#rNext')) || (await tapSel('#rAgain')); /* TRY AGAIN = the big result button (rNext on a loss), not the grey +1 TNT offer */ await p.waitForTimeout(2500); out = Object.assign({ retried: ok }, await state()); }
+    else if (u.pathname === '/retry') { const ok = (await tapSel('#rNext')) || (await tapSel('#rAgain')); /* TRY AGAIN = the big result button (rNext on a loss), not the grey +1 TNT offer */ await p.waitForTimeout(2500);
+      // Feel 10/12 (L44 testers: "retry stuck in build"): the rebuild + physics pre-settle takes ~30 s on this software-GL box (0.4-0.8 s on a phone); wait for planning like /start does
+      if (ok) await p.waitForFunction(() => { const s = window.__blast.state(); return s.screen !== 'game' || s.phase !== 'build'; }, null, { timeout: 180000, polling: 250 }).catch(() => {});
+      out = Object.assign({ retried: ok }, await state()); }
     else if (u.pathname === '/quit') { res.end('bye\n'); if (ctx) await ctx.close(); process.exit(0); }
     else out = { err: 'lệnh: /start?slot= /shot /tap?x=&y= /swipe?dx= /blast /retry /quit' };
   } catch (e) { out = { err: String(e.message || e).slice(0, 300) }; }
