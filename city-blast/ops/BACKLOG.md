@@ -117,3 +117,14 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - Park sau 2 vòng → Cần Khai: L5 (dòng 33, hàng silo), L8 (34, khung lưới trong), L7 (35, chữ V + chân 4,7 px), L30 (32, nhà bảo vệ sát tháp).
 - Designer 10/12: 2,5/5; GD-40 P0 màn nghỉ khó hơn màn thường (Cần Khai 36, đổi chỗ L15); vùng chạm chân ≥ 44 pt (37, TAPEXACT).
 - Mở: Level Art "chân dễ đọc" L44 → L7 → L3/L5/L8 + nền xanh L4 (GD-42); Feel GD-44 (bàn tay L9), GD-45 (đo 3 màn gạch ở 60 fps); Level GD-46 (độ lệch chạm cho gate 6, đề xuất); lane A L9 /retry trên fee8dd0 rồi L11/L10/L1/L2; lane B rà 13–18 spread-touch; lane C L27 → L29.
+
+## 10/12 07:00–09:00 Lead hourly
+- Lên next: f3afbf3 (s73: chân dễ đọc L3/5/7/8, L6 nhà xanh), bf3e178 (s74: FIX-1261/1262 L9), 1a07ea6 (s75: trống đỏ L40/L46, L47 giữ màu trường, L38 chân sau cờ), 62635e8 (s76: L38 lvlegs bật, dấu thắng hiện %, FIX-1263 tắt), 0c8b276 (s77: L38 r1, L40 r3, L47 r1), e8d9366 (s78: L42 r2, L37 chân thép xám, L51 nhà kem/đỏ). Mỗi lần: chỉ slot sở hữu đổi hash; 46/46.
+- Duyệt: L28/L29/L36 giữ; L47 r1 (0/3→2/3, 3,7); L38 r1 (2/3, 4,0); L40 r3 (0/3→2/3, 4,0); L42 r2 (3/3, 3,5). Đóng GD-45, GD-46.
+- → Cần Khai: dòng 39 (L29 sóng đầu tịt), 40 (L44 vẫn 0/3), 41 (FIX-1263 xu bay), 42 (sát thương nhà xanh khó thấy).
+- Chờ: Level L50 → L56 → L58 → L48; lane C L31 đo lại; lane A L1–L6 người mới; lane B L52/53/55/57.
+- Playtest v9 = e8d9366; thẻ before/after c107–c113.
+
+## 10/12 08:45 FOCUS L1–10 (Khai)
+- Khai: dừng làm level, chỉ làm màn 1–10. Màn 11–58 dừng, các WIP (L58 r2, L31…) để nguyên.
+- Giao: Level D → L4 (camera che nhà, dễ quá) · lane C → L6 (nhãn thắng sai màn, dễ quá; chưa đổi TNT, chờ Khai 11/12) · lane A → đo người mới L7–L10 · lane B chờ slot · Feel FIX-1264 → FIX-1267 (L3 im 30 s, TNT cuối tự nổ L1 nhưng không ở L3) + nhãn L6 · Level Art → L5 chuồng đỏ khuất sau silo, rồi L7–L10.

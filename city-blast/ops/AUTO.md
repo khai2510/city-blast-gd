@@ -2,6 +2,9 @@
 
 Khai: "mày cứ chạy đi, rồi đưa outcome cho tao … chất lượng cao nhất có thể … giống competitor … cứ 4 tiếng một lần report".
 
+## FOCUS (Khai 10/12 08:45, overrides LVPROC3)
+Khai: "dừng việc làm level lại, tập trung màn 1-10". Level work only on L1–L10 until Khai says otherwise. 11–58: no new rounds and no live changes; WIPs stay parked. Feel/Level Art: items for L1–10 first.
+
 ## Goal
 A game whose quality matches the competitor benchmark on the scorecard in the Google Sheet "City Blast · Workspace (Khai ↔ Lead)", tab "Bảng điểm". Every change should move a scorecard number. Work that moves no number is low priority.
 
