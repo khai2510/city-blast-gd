@@ -209,3 +209,8 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - L9 dừng 83 % còn 2 TNT: chưa rõ (không có log); FIX-1227 đã chặn khoá sai; lane C từ nay lưu replies.jsonl.
 - [ ] Danh sách thử trên điện thoại (cần TestFlight, Khai): ×3 speed, camera lùi 0,3 s sau cú vung, toà nghiêng khi gãy chân.
 - [ ] Feel: tự chọn vấn đề tiếp theo L1–10 (thuộc Feel, chỉ dùng thứ có sẵn, đo được).
+
+## 10/12 19:00 Lead hourly
+- Merged ws-feel 83fc781 + 01649da → next 1875a81 (FIX-1287 rotate lesson on L6, FIX-1288 retry build taps; both OFF). L1/4/6/8/10 hashes are unchanged and check-fix is 46/46.
+- FIX-1287 waits for Khai on Cần Khai row 57 (rec a: pin rotate lesson to slot 6). The L6 hint "Drop the tall pavilion onto the row" can't be acted on (2/6) and has the same root as row 48 b. Fix the hint together with b.
+- No Khai inputs, no reviews. Lanes A/B/C, Level and Feel are idle. L1–10 work waits on Khai rows 34, 36, 45–57 or a phone/TestFlight check.

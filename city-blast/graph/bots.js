@@ -8,7 +8,7 @@ await p.route(/fonts\.(googleapis|gstatic)/,r=>r.fulfill({status:200,body:'',con
 await p.route(/three\.min\.js/,r=>r.fulfill({body:fs.readFileSync(LIB+'three.min.js'),contentType:'application/javascript'}));
 await p.route(/rapier\.mjs/,r=>r.fulfill({body:fs.readFileSync(LIB+'rapier3d-compat-0.19.3/rapier.mjs'),contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}}));
 await p.route('http://game.local/**',r=>r.fulfill({body:fs.readFileSync(G),contentType:'text/html'}));
-await p.goto('http://game.local/');
+await p.goto('http://game.local/'+(process.env.QS?'?'+process.env.QS.replace(/^[?&]/,''):''));
 for(let i=0;i<80;i++){await p.waitForTimeout(500);if(await p.evaluate('!!(window.__blast&&__blast.lv7&&__blast.lv7.info&&__blast.test)'))break;}
 await p.waitForTimeout(2000);
 await p.evaluate(fs.readFileSync(__dirname+'/../pipeline7/tester.js','utf8'));

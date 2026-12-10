@@ -562,7 +562,7 @@
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], c = wt + 1.15; kd(top, "box", K.white, f[0]*c, y + 1.0, f[1]*c, X ? 0.08 : 2*c, 0.08, X ? 2*c : 0.08); for(var q = -4; q <= 4; q++) kd(top, "ibox", K.white, X ? f[0]*c : q*c/4.5, y + 0.55, X ? q*c/4.5 : f[1]*c, 0.06, 0.9, 0.06); });
       for(var q = 0; q < 14; q++) kd(top, "ibox", K.iron, 0.6, 1.0 + q*(y - 1.0)/14, hx + 0.35, 0.8, 0.06, 0.06); [-1, 1].forEach(function(e){ kd(top, "icyl", K.iron, 0.6 + e*0.4, y/2, hx + 0.35, 0.05, y, 0.05); });
       // the tank: a member (heavy timber body) with staves and hoops as decor, the cap and finial, the spout swung toward the track
-      var TR = P.tr || 4.4, TH = P.th || 5.0, tank = mem("g7roofL", 0, y + 0.5, 0, 2*TR*0.86, 1.0, 2*TR*0.86, NS + 1, null, null, K.wood); tank.tint = K.wood;
+      var TR = P.tr || 4.4, TH = P.th || 5.0, TMH = P.tmh || 1.0, tank = mem("g7roofL", 0, y + TMH/2, 0, 2*TR*0.86, TMH, 2*TR*0.86, NS + 1, null, null, K.wood);   // P.tmh (Level 10/12): the tank body's member height; 1.0 = the old light cap, up to TH fills the stave tank (Ball target) tank.tint = K.wood;
       kd(tank, "cyl", K.wood, 0, y + 0.2 + TH/2, 0, 2*TR, TH, 2*TR); for(var q = 0; q < 24; q++){ var an = q*Math.PI/12; kd(tank, "ibox", q % 2 ? K.woodD : K.plank, Math.cos(an)*TR, y + 0.2 + TH/2, Math.sin(an)*TR, 0.1, TH, 2*TR*0.26, 0, -an, 0); }
       for(var q = 0; q < 4; q++) kd(tank, "cyl", K.iron, 0, y + 0.7 + q*(TH - 1.0)/3, 0, 2*TR + 0.16, 0.14, 2*TR + 0.16);
       kd(tank, "cone", K.shingleD, 0, y + 0.2 + TH + 1.3, 0, 2*TR + 0.9, 2.6, 2*TR + 0.9); kd(tank, "cyl", K.shingle, 0, y + 0.2 + TH + 0.1, 0, 2*TR + 1.0, 0.25, 2*TR + 1.0);

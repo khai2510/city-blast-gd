@@ -53,3 +53,17 @@ Swing1→2 seconds are container wall time incl. the tester's reaction (containe
 OFF: first try 3/3, phê 3.7, swing1→2 4–34 s. ON: 3/3, phê 4.0, swing1→2 4–15 s; "taps lost after a swing" 5 -> 0 for casual+careful (still for mashing).
 Both: the default crosshair sits on the tower TOP (6–10 % per swing); a low swing at the legs drops the tower (best moment, 2/6 found it). The ball goes where you tap, but taps off the crosshair are sometimes ignored silently (OFF). Badges: chip "1" after both swings reads as "1 swing left". Taps in the ~2 s between CLAIM and the tutorial hand are swallowed (ON 2/3; OFF 1/3). No % bar while the ball swings.
 TỔNG: người 6 · thắng lần đầu 6/6 · phê 3.8/5
+
+## Level D r1 10/12 (Lead OK, group A, 1 round) — WIPX ?wip=1, ws-level 901252f on next 677a727+
+Change: tank body member height 1.0 → 4.8 m (same look, footprint and height; 10 TNT; same legs). Tank share of site mass 3.7 → 15.6 %; knocking it off scores 16.3 % (was 3.9 %). Image: docs/level/L9-r1-tank-heavy.png.
+Bots: casual 10/10 (90–100) · spread 10/10 (88; was 91). Unchanged band.
+
+| Player | First try | % | TNT | Waves | Ball swings (target → gain) | Phê |
+|---|---|---|---|---|---|---|
+| careful | win | 87.8 | 5/10 | 1 | default crosshair at mid-tower → hit a hidden shed +8.7; fallen tank +4.7 | 4 |
+| spreader | win | 99.9 | 8/10 | 1 | the tank → **+16.5** (tank flew off) | 4 |
+| impatient | win | 98.3 | 9/10 | 2 | mid-tower +7; top of the grey stilt house +16.8 | 4 |
+
+First try 3/3, phê 4.0 (was 7/8, phê 3.4). A swing aimed at the tank now gives +16.5 (was +4–9). The tutorial crosshair sits on the middle of the tower, not on the tank, so 2/3 first swings missed the tank (Feel: crosshair default / reach).
+Other notes (Feel/UI): camera swipe locked during the ball tutorial; % keeps rising for seconds after a swing; no target % while planning; camera zooms out after a swing, so taps miss.
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4/5
