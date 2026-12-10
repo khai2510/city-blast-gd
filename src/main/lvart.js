@@ -574,10 +574,11 @@
     // legs are the target (L7 leg / wall luminance ratio 1.33, the legs LIGHTER than the walls). Tone only, no new piece, no outline,
     // nothing at the TNT spot itself: the ground-storey timber legs (wpost, bottom at the ground, > 2 m) and their own brackets go
     // creosote dark, so the legs read as the dark load-bearing frame against the sand and the plank walls above.
-    // Lead 10/12: ON by default for 3 / 5 / 7 / 8 (?lvlegs=0 turns it off); L44 stays behind ?lvlegs=1 (testers first)
+    // Lead 10/12: ON by default for 3 / 5 / 7 / 8 and 38 (L38 testers: phê 3.3 -> 4.0, legs vs deck now read); ?lvlegs=0 turns it off;
+    // L44 stays behind ?lvlegs=1 (testers 0/3 with it)
     // ?lvdrumdbg=1 / 2 (measurement only): red drums black / white (render tint only), for the drum / surround contrast measure
     var DRUMDBG = QA.get("lvdrumdbg");
-    var LEGQ = QA.get("lvlegs"), LEGS = LEGQ !== "0", LEGDK = 0x3E2C20, LEGOPT = { "Glass Spine":1, "Parachute Tower":1 };
+    var LEGQ = QA.get("lvlegs"), LEGS = LEGQ !== "0", LEGDK = 0x3E2C20, LEGOPT = { "Glass Spine":1 };
     var BROWN = { 0x8a5a33:1, 0x7a4e2a:1, 0x5a3a22:1, 0x6b4428:1 };
     var legsWood = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
       by[id].forEach(function(m){ if(m.key !== "wpost" || m.spawn.y - m.half[1] > 0.6 || 2*m.half[1] < 2) return;
