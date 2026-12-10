@@ -508,6 +508,16 @@
       var bo62 = ballAimOn; ballAimOn = function(){ arm62 = performance.now(); return bo62.apply(this, arguments); };
       var bt62 = bstTap; bstTap = function(x, y){ try{ if(ballAim && !ballLive && performance.now() - arm62 < MS62){ FX.armEat++; return true; } }catch(e){} return bt62.apply(this, arguments); };
       try{ var BB = window.__blast.boost, ts62 = BB && BB.throwSug; if(ts62) BB.throwSug = function(){ try{ if(ballAim && !ballLive && performance.now() - arm62 < MS62){ FX.armEat++; return null; } }catch(e){} return ts62.apply(this, arguments); }; }catch(e){} }
+    // FIX-1263 (Lead 10/12, lane B L41: "a stream of coins flies into the pill and it still says 0"): under the T2 coin rule the level
+    //   pays a fixed reward at the win (10 / 20 / 30), debris coins never reach the wallet, yet the base fountain (#coins) and the Feel Q5
+    //   stream (#feelLay) still flew them into the coin pill during the level. While a level is played with T2 on, those flying coins are
+    //   hidden (the wallet, the result's +N flight and every number are unchanged; the pill's own count-up at the win stays).
+    //   ?fx1263=0 = before.
+    FX.coinHide = 0;
+    if(Q16.get("fx1263") !== "0"){ var st63 = document.createElement("style"); st63.id = "fx1263css";
+      st63.textContent = "html.fx1263g #coins .coin, html.fx1263g #feelLay .coin{visibility:hidden!important}"; document.head.appendChild(st63);
+      (function tk63(){ try{ var on = screen === "game" && !manual && !!(window.__blast.tap2 && window.__blast.tap2.flags && window.__blast.tap2.flags().coin);
+          if(on !== document.documentElement.classList.contains("fx1263g")){ document.documentElement.classList.toggle("fx1263g", on); if(on) FX.coinHide++; } }catch(e){} setTimeout(tk63, 120); })(); }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
