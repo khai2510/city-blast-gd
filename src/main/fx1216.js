@@ -746,6 +746,20 @@
             var t = document.getElementById("toast"); if(t){ t.textContent = ballLeft ? "Ball put away \u00b7 " + ballLeft + " left this level" : "Ball put away"; t.classList.add("on"); FX.pa85++;
               clearTimeout(t85); t85 = setTimeout(function(){ t.classList.remove("on"); }, 1700); } }
           aim85 = a; }catch(e){} requestAnimationFrame(tk85); })(); }
+    // FIX-1289 (Lead 10/12, Level D L9 testers 2/3: "first swing missed the tank, hit the stilt house / hidden shed"), OFF by default:
+    //   ?fx1289=1. The Ball's default spot (ballSuggest) only looks at the lowest floors (BALL.fl + 2) so on L9 the crosshair sits mid-tower.
+    //   On a level that names its ball target (L.ballTop = part id; L9 "Water Tower" = the hero A by default under this flag) the spot is
+    //   moved to the HIGHEST standing member of that part, on its face toward the swing, only if the game's own ballCheck says a swing
+    //   there is "ok"; else the old spot stays. Same crosshair, same tip, same swing; only where it starts.
+    FX.bt89 = { on:0, moved:0, kept:0 };
+    if(Q16.get("fx1289") === "1" && typeof ballSuggest === "function"){ FX.bt89.on = 1; var bs89 = ballSuggest;
+      ballSuggest = function(){ var r = bs89.apply(this, arguments);
+        try{ var part = L && (L.ballTop || (L.name === "Water Tower" ? "A" : null)); if(!part) return r;
+          var d = new THREE.Vector3(Math.sin(ballYaw), 0, Math.cos(ballYaw)), ax = Math.abs(d.x) > Math.abs(d.z) ? 0 : 2, sg = Math.sign(ax ? d.z : d.x) || 1;
+          var top = null; blocks.forEach(function(b){ if(b.bid !== part || b.dead || !b.rb || b.keep || b.anchor || b.prop || b.bonus || b2Steel(b)) return; if(!top || b.P.y > top.P.y) top = b; });
+          if(!top) return r; var pt = top.P.clone(); if(ax) pt.z += sg*top.half[2]; else pt.x += sg*top.half[0]; pt.y -= 0.3*top.half[1];
+          if(ballCheck(top, pt) === "ok"){ ballSug = pt; ballSugN = d.clone(); FX.bt89.moved++; var tip = document.getElementById("bAimTip"); if(tip){ tip.textContent = "Tap to swing"; tip.classList.remove("hidden"); } return ballSug; }
+          FX.bt89.kept++; }catch(e){} return r; }; }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
