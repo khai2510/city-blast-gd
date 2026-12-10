@@ -202,3 +202,10 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [ ] Feel: FIX-1284 BẬT + 1282b quiet (ws-feel 290a641) chờ cổng kiểm; đo camera lùi sau cú vung; chip quả cầu bật lại thay vì huỷ; L9 dừng 83 % còn 2 TNT.
 - [ ] Khai: L8 toà chính nhìn như cái thùng ở 393 px (đổi dáng = đổi toà chính, sau số người thật) — Cần Khai dòng 54.
 - FIX-1283 GIỮ TẮT (chỉ có ích kèm câu chữ dòng 51). Ví 0 xu = lỗi công cụ test, không phải game.
+
+## 18:00 (Lead, 10/12) — focus L1–10
+- Lên next: FIX-1284 (giữ lần chạm lúc nhà đang dựng) + 1282b không còn toast 'Wait' BẬT (af1db5b); FIX-1285 (chỉ cờ, TẮT, không giúp được); bằng chứng L9 83 % của lane C.
+- Đo Feel: toà nghiêng khi gãy 1 chân (?fx1275lean=1) không đo được trên công cụ test (ảnh trễ) → thử trên điện thoại; 5/6 người: '1 chân chưa đủ mà không có gì báo' → Cần Khai dòng 55. Đếm quả cầu rối 5/6 → Cần Khai dòng 56. Bồn màn 9 'bật ra' = nắp mái nhẹ, không phải lỗi.
+- L9 dừng 83 % còn 2 TNT: chưa rõ (không có log); FIX-1227 đã chặn khoá sai; lane C từ nay lưu replies.jsonl.
+- [ ] Danh sách thử trên điện thoại (cần TestFlight, Khai): ×3 speed, camera lùi 0,3 s sau cú vung, toà nghiêng khi gãy chân.
+- [ ] Feel: tự chọn vấn đề tiếp theo L1–10 (thuộc Feel, chỉ dùng thứ có sẵn, đo được).
