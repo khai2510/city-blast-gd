@@ -80,13 +80,15 @@ async function shot() { n++; const f = path.join(OUT, 'shot-' + String(n).padSta
 async function blast() {
   if (!(await tapSel('#blast'))) return Object.assign({ note: 'không thấy nút BLAST' }, await state());
   // giữa lúc đổ: chụp 1 ảnh sau ~2 s (cảnh toà đổ), rồi theo dõi tới khi xong đợt / ra kết quả; ghi % cao nhất và kết quả NGAY khi có
-  const t0 = Date.now(); let mid = null, best = 0, last = null;
+  const t0 = Date.now(); let mid = null, best = 0, last = null; const g0 = await p.evaluate(() => { const s = window.__blast.state(); return s.gameT || 0; });
   await p.waitForTimeout(2000); n++; mid = path.join(OUT, 'shot-' + String(n).padStart(3, '0') + '-dang-do.png'); await p.screenshot({ path: mid });
   while (Date.now() - t0 < 150000) { last = await state(); if (last.pct != null) best = Math.max(best, last.pct);
     if (last.screen === 'result' || last.result || (last.phase === 'plan' && last.wave > 1) || last.phase === 'done' || last.screen === 'title' || last.screen === 'home') break;
     await p.waitForTimeout(300); }
   await p.waitForTimeout(600); const after = await shot();
-  return Object.assign(after, { midShot: mid, pctMax: best, ended: last && (last.result || (last.screen === 'result' ? 'result screen' : (last.screen !== 'game' ? 'left the level by itself (usually a win: 3 s win moment, then Home)' : 'next wave'))) });
+  const g1 = await p.evaluate(() => { const s = window.__blast.state(); return s.gameT || 0; });
+  return Object.assign(after, { waitGameS: +(g1 - g0).toFixed(1), waitWallS: Math.round((Date.now() - t0) / 1000), midShot: mid, pctMax: best,   // Feel 10/12: report BOTH; judge waits on game-s (this box runs game time several x slower)
+    ended: last && (last.result || (last.screen === 'result' ? 'result screen' : (last.screen !== 'game' ? 'left the level by itself (usually a win: 3 s win moment, then Home)' : 'next wave'))) });
 }
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), q = u.searchParams; let out;
