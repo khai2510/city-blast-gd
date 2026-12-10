@@ -18,3 +18,5 @@ Perf (physprof PERF-1124, máy cloud này, 09/12, cùng lượt so sánh): 31 = 
 
 r4 (cắt vòm: 3 bậc, nhịp 5,25 m, nửa vòm z ±8,4): 497 khối (r3 659), physprof đỉnh 10,75 ms/bước (r3 16,4; cùng lượt 29 = 9,1), TB 5,4; dùng 87 % ở TNT 26.
 r5 TNT 29: dùng 82 % (dải 70–80, lố 2), 3 quả 43 %, đứng yên 0 %, nửa bom 97 % game. Dừng theo Lead (chờ Khai), để sau ?wip=1.
+
+Lưu ý (Lead 10/12): play.js cũ coi mọi thẻ dạy là đã xem → tester AI ở trên KHÔNG thấy thẻ mở khoá và booster bị khoá. Số tester AI của màn này chưa tính thẻ dạy; đo lại khi màn tới lượt (play.js đã sửa trên next). (31 = thẻ Sky Strike; số tester là r3 TNT 26, không phải r5.)
