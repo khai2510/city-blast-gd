@@ -1,0 +1,25 @@
+CỔNG KIẾN TRÚC · màn 32 The Bullet · 6 toà (không tính toà xanh)
+TRƯỢT toà chính cao ≥ 60 m (chặng bê tông trở lên): A 17.0 m
+ĐẠT   toà phụ D cao ≥ 15 m: 15.6 m
+ĐẠT   toà phụ E cao ≥ 15 m: 15.6 m
+TRƯỢT toà phụ B cao ≥ 15 m: 7.4 m
+TRƯỢT toà phụ C cao ≥ 15 m: 7.4 m
+TRƯỢT toà phụ S cao ≥ 15 m: 6.9 m
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 232
+ĐẠT   mọi toà, kể cả toà xanh, trong bãi (r 23): ok
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+TRƯỢT TNT cho theo §3 (> 20): 13
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: B:x- → D 100 %
+TRƯỢT cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 80–90 % (Thường/Dạy/Nghỉ): 6/10 = 60 %
+TRƯỢT cổng 7 · TNT dùng khi thắng trong dải 70–80 %: TB 85 % (69,92,100,100,77,100,77,77,77)
+TRƯỢT §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 47,45,47,44,47,47,46,46,46 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+ĐẠT   cổng 3 · 3 quả tốt nhất một lần nổ < 50 %: 31 % (điểm game 31 %)
+ĐẠT   cổng 4 · nửa số bom một lần nổ < 85 %: 66 % (điểm game 66 %, 6 quả)
+ĐẠT   bài học khác màn 31 (Star Dome): "Glass holds nothing. Two legs side by side." ≠ "Open the shell first. The core still counts."
+TRƯỢT bố cục khác màn 31 (Star Dome): TRÙNG KIỂU (80 % toà cùng chỗ so với toà chính)
+TRƯỢT bố cục khác màn 33 (Shell Hall): TRÙNG KIỂU (100 % toà cùng chỗ so với toà chính)
+TRƯỢT tester AI ≥ 3 người, thắng lần đầu trong dải 80–90 %, phê ≥ 4/5: 3 người · 100 % · phê 3
+TRƯỢT có spec + khung Figma chốt: spec · thiếu figma
+ảnh so sánh: city-blast/levels-gd/LV/the-bullet/check-compare.png
+TRƯỢT 12 mục: dựng lại, chưa được báo
