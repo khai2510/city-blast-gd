@@ -579,23 +579,31 @@
             if(el67 && el67.getBoundingClientRect().width && el67.animate){ done67 = true; if(placedCount() > 0) FX.glow67++; else FX.pulse67 = (FX.pulse67 || 0) + 1;
               anim67 = el67.animate([{ transform:"scale(1)", filter:"brightness(1)" }, { transform:"scale(1.15)", filter:"brightness(1.35) drop-shadow(0 0 8px #FFD34D)" }, { transform:"scale(1)", filter:"brightness(1)" }], { duration:700, iterations:Infinity, easing:"ease-in-out" }); } } }catch(e){}
         setTimeout(tk67, 250); })(); }
-    // FIX-1279 (Lead 10/12, Level D L7 testers: "cleanup waves are dull, rubble taps place nothing"), OFF by default: ?fx1279=1.
+    // FIX-1279 (Lead 10/12, Level D L7 testers: "cleanup waves are dull, rubble taps place nothing"), default ON (Lead, after 6 A/B
+    //   testers: lost L7 taps 2/77 on vs 8/120 off; the only clue for 2/2 who met it); ?fx1279=0 = before. (b) the pulse is DROPPED (0/6 noticed).
     //   Measured L7 (both layouts): after the main fall about half the rubble on screen picks nothing (14/26, 13/29), and a lost tap
     //   says "Tap a building" over the building's own remains. Existing feedback only: (a) a miss whose finger is on a rubble piece shows
-    //   the existing "Tap the building" toast instead; (b) the FIX-1267 look (1.15x bump + glow) plays 3 beats on BLAST when TNT is
-    //   placed, else on the TNT counter, once per wave. No placement change, no physics.
-    FX.rub79 = { miss:0, rubble:0, cue:0 };
-    if(Q16.get("fx1279") === "1"){ var tp79 = null, cueW79 = -1;
+    //   the existing "Tap the building" toast instead. No placement change, no physics.
+    FX.rub79 = { miss:0, rubble:0 };
+    if(Q16.get("fx1279") !== "0"){ var tp79 = null;
       try{ window.addEventListener("pointerdown", function(e){ tp79 = { x:e.clientX, y:e.clientY, t:performance.now() }; }, true); }catch(e){}
       var onRub79 = function(x, y){ for(var i = 0; i < blocks.length; i++){ var b = blocks[i]; if(!b.dead || !b.rubble) continue; var s = toScreen(b.P); if(!s || !s.on) continue;
           var e = toScreen({ x:b.P.x + Math.max(b.half[0], b.half[1], b.half[2]), y:b.P.y, z:b.P.z }), r = Math.max(14, e ? Math.hypot(e.x - s.x, e.y - s.y) : 0);
           if(Math.hypot(s.x - x, s.y - y) <= r) return true; } return false; };
       var t079 = toast; toast = function(msg){ try{ if(msg === "Tap a building" && screen === "game" && phase === "plan" && tp79 && performance.now() - tp79.t < 600){ FX.rub79.miss++;
-            if(onRub79(tp79.x, tp79.y)){ FX.rub79.rubble++; msg = "Tap the building";
-              if(cueW79 !== wave){ var el = placedCount() > 0 ? document.getElementById("blast") : (stockLeft() > 0 ? document.querySelector("#hud .chip, .chip") : null);
-                if(el && el.animate && el.getBoundingClientRect().width){ cueW79 = wave; FX.rub79.cue++;
-                  el.animate([{ transform:"scale(1)", filter:"brightness(1)" }, { transform:"scale(1.15)", filter:"brightness(1.35) drop-shadow(0 0 8px #FFD34D)" }, { transform:"scale(1)", filter:"brightness(1)" }], { duration:700, iterations:3 }); } } } } }catch(e){}
+            if(onRub79(tp79.x, tp79.y)){ FX.rub79.rubble++; msg = "Tap the building"; } } }catch(e){}
         return t079.apply(this, arguments.length > 1 ? [msg].concat([].slice.call(arguments, 1)) : [msg]); }; }
+    // FIX-1280 (Lead 10/12, 3/6 L6/L7 testers: "Skip ahead did nothing"), default ON (Lead, after 6 A/B testers: "x3" read as fast-forward
+    //   3/3 vs "can't tell if Skip ahead worked" 2/3; the tap bump noticed 0/3 -> dropped); ?fx1280=0 = before. Measured: the pill only appears
+    //   once a tap on the world has ALREADY started the 3x fast-forward (fastForward() both speeds up and shows it), so a tap on the pill
+    //   adds nothing (L6: 0.074 -> 0.119 game-s/s on the world tap, 0.131 after the pill tap). Feedback only, no speed change: the pill
+    //   says what is happening ("x3" with its glyph, not "Skip ahead").
+    FX.ff80 = { shown:0, taps:0 };
+    if(Q16.get("fx1280") !== "0"){ var ff80 = document.getElementById("ff");
+      if(ff80){ var lab80 = function(){ var l = ff80.querySelector(".r21l"); if(l && l.textContent !== "\u00d73"){ l.textContent = "\u00d73"; } ff80.setAttribute("aria-label", "Fast forward \u00d73"); };
+        try{ new MutationObserver(function(){ if(!ff80.classList.contains("hidden")){ FX.ff80.shown++; lab80(); } }).observe(ff80, { attributes:true, attributeFilter:["class"], childList:true }); }catch(e){}
+        lab80();
+        ff80.addEventListener("click", function(){ FX.ff80.taps++; }, true); } }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
