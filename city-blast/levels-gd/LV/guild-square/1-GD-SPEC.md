@@ -50,5 +50,5 @@ Chốt **vòng 1** (đạt cổng 6, 4; trượt 3, 7). Cổng 3 là cú đổ n
 | 4 | nửa bom | < 85 % | 73 % khối / 64 % game | ĐẠT |
 | 6 | bot thường | 80–90 % | 9/10 | ĐẠT |
 | 7 | TNT dùng | 70–80 % | 64 % | **TRƯỢT** |
-| 8 | tester AI | | xem `tester.md` | (điền) |
+| 8 | tester AI ≥ 3 | 75–100 %, phê ≥ 4 | 2/3 thắng (87, 90 %), 1 thua 58 % (dồn bom tháp); phê 4,0 | TRƯỢT (2/3 dưới dải 75 %), phê ĐẠT |
 | 11 | phê | | sập lớn 58–94 %; A → B 100 % | ĐẠT |
