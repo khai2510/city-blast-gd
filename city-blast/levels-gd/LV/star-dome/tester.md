@@ -9,3 +9,22 @@
 Chung: thắng lần đầu 3/3; TNT dùng 69 / 81 / 77 % (TB 76 %, dải 70–80 ĐẠT); phê 3,7. Nửa số bom một lần nổ (cổng 4) theo % trong game: 93 % (r3 lv.js). Lõi dễ đổ; vòm giật cấp là phần "cày".
 
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
+
+# Live re-measure + tune on the fixed play.js (lane C, 10/12)
+## Live (TNT 19, 3 buildings, forced Sky Strike ×2)
+| # | Persona | Result | % | TNT | Waves | Phê | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | general | win | 92 | 6/19 | 1 | 4 | strike alone → 53–71 % |
+| 2 | impatient | win | 92 | 9/19 | 1 | 4 | strike → 54–70 % |
+| 3 | thrifty | win | 88 | 7/19 | 1 | 3 | strike → 69 %; got stuck in strike mode (13 taps ignored, BLAST dead) until the red X |
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5 · used 32/47/37 → 39 %
+
+## r1 (WIP): + brick blocks D/E (x ±18, 15.6 m, stiff), TNT 19 kept
+Bots (check-live-r1.txt): casual 10/10, used 61 %, best-3 49 %, half 85 % (edge), big collapse 81–88 %; layout same type as 32.
+| # | Persona | Result | % | TNT | Waves | Phê | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | general | win | 85.2 | 14/19 | 2 | 3 | strike stuck ("TAP A BUILDING", nothing dropped) until the red X; wave 1 14 % |
+| 2 | impatient | win | 92 | 11/19 | 1 | 4 | strike → 27 %; ~6 taps ignored while debris settled |
+| 3 | thrifty | win | 89.7 | 7/19 | 1 | 4 | strike → 34 %; taps ignored ~10 s after the strike |
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5 · used 74/58/37 → 56 % (live 39 %)
+Bug for Feel: after the forced Sky Strike, taps are silently ignored for 4–10 s (debris settling) and the strike mode can stick (2 of 6 testers).
