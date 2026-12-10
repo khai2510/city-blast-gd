@@ -128,3 +128,9 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 ## 10/12 08:45 FOCUS L1–10 (Khai)
 - Khai: dừng làm level, chỉ làm màn 1–10. Màn 11–58 dừng, các WIP (L58 r2, L31…) để nguyên.
 - Giao: Level D → L4 (camera che nhà, dễ quá) · lane C → L6 (nhãn thắng sai màn, dễ quá; chưa đổi TNT, chờ Khai 11/12) · lane A → đo người mới L7–L10 · lane B chờ slot · Feel FIX-1264 → FIX-1267 (L3 im 30 s, TNT cuối tự nổ L1 nhưng không ở L3) + nhãn L6 · Level Art → L5 chuồng đỏ khuất sau silo, rồi L7–L10.
+
+## 10/12 09:00 Lead hourly (focus L1–10)
+- Lên next: ba86908 (FIX-1264 Sky Strike hết khoá chạm; FIX-1266 nút mối nối, chưa dùng), 96454e1 (FIX-1267 BLAST sáng sau 4 s, cờ tắt; play.js chỉ đọc dòng hiện; lvart ?lvbarn=1 L5 + ?lvspire=1 L58 tắt; số đo lane A/B/C; L32 r1 chỉ WIP). Hash 1/3/5/7/12/32/40/58 giữ; 46/46.
+- Giữ lại (đóng băng 11–58): ws-level L56 r2 (6 TNT) + L58 r1 (8 TNT) đã duyệt, chờ Khai mở lại. L4 r1 (WIPX) đang thử 12 TNT.
+- Cần Khai mới: 43 (L48 chùa), 44 (L56 ngọn kim), 45 (L1 nút BLAST/thẻ thắng), 46 (L3 'Blast again!' sớm).
+- Chờ: lane A L7–9 → L5 lvbarn → L3 fx1267 · lane B L10 · lane C L6 · Level D L4 @12 TNT · Level Art L7–10 sau ghi chú lane A.
