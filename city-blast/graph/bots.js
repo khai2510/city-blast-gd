@@ -13,6 +13,7 @@ for(let i=0;i<80;i++){await p.waitForTimeout(500);if(await p.evaluate('!!(window
 await p.waitForTimeout(2000);
 await p.evaluate(fs.readFileSync(__dirname+'/../pipeline7/tester.js','utf8'));
 await p.evaluate(fs.readFileSync(__dirname+'/../levels-gd/WS-BOT3/testers3.js','utf8'));
+if(process.env.JIT)await p.evaluate(`window.__JIT=${+process.env.JIT}`);   // GD-46: tap finger error, px
 if(process.env.TUNE)await p.evaluate(`(()=>{const T=${process.env.TUNE};for(const k in T){const L=__blast.lv7.L()[k-1];for(const path in T[k]){const ks=path.split('.');let o=L;while(ks.length>1)o=o[ks.shift()];o[ks[0]]=T[k][path];}}})()`);
 return {p,ctx};}
 let pg=await page();const n=await pg.p.evaluate('__blast.lv7.L().length');let fresh=true;
