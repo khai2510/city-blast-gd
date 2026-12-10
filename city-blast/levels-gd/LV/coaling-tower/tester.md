@@ -26,3 +26,12 @@ vs r1 (10 TNT): 2/3 still, but now the wins are tight (87 %, 2 % over) and the l
 Lead bar was ~1/3 + near-misses + phê ≥ 3.7: phê and near-miss met, win count 2/3 (above 1/3). Kept in WIPX for the Lead's call.
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.8/5
+
+## 10/12 ~15:45: 8 TNT back to default (round 2, final), 3 fresh testers L7→L8 on next ba6e75e
+Build: next 428ab85 + e5c84c8 (equal to ba6e75e for levels). Live (no wip).
+- careful: L8 win 100 % (8/8 TNT, 2 waves), phê 4
+- spreader: L8 win 98 % (7/8, 1 wave), phê 4
+- impatient: L8 win 99 % (7/8, 1 wave), phê 3
+L8 first try 3/3 (98–100), phê 3.7. Target was ~2/3 with near-misses, so it is easier than the band. Round limit reached: no change, Lead decides.
+Note: Feel's FIX-1282 L8 run (542538b) played the OLD L8 (TNT 11, water tower hidden); it does not measure this layout.
+(L7 live 19 TNT on the same run: 3/3, 92–99 %, phê 3.7.)
