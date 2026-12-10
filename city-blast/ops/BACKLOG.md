@@ -134,3 +134,25 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - Giữ lại (đóng băng 11–58): ws-level L56 r2 (6 TNT) + L58 r1 (8 TNT) đã duyệt, chờ Khai mở lại. L4 r1 (WIPX) đang thử 12 TNT.
 - Cần Khai mới: 43 (L48 chùa), 44 (L56 ngọn kim), 45 (L1 nút BLAST/thẻ thắng), 46 (L3 'Blast again!' sớm).
 - Chờ: lane A L7–9 → L5 lvbarn → L3 fx1267 · lane B L10 · lane C L6 · Level D L4 @12 TNT · Level Art L7–10 sau ghi chú lane A.
+
+## 10/12 10:00 Lead hourly (focus L1–10)
+- next ea3ebaa (staging86): lane A L3/L7 notes, Feel FIX-1272 OFF + FIX-1267 r2 (counter pulse, flag off) + play.js game-s, Level Art L7 r2 (&lvl7=2). physprof L1/3/4/6/7/8/10/12/32 identical, check-fix 46/46.
+- FIX-1272 closed: wave-1 waits 3.8–6.4 game-s; tester "30–47 s" = box wall time.
+- Feel tap audit L1–10: placement 6–21 ms except FIX-1236 double-tap hold (600–900 ms on L3/L6/L8) → FIX-1273 approved (hold only on the TNT's own member; default ON if TAP2 + hashes + ms pass). FIX-1274 (nearest-visible snap) parked under Khai row 37 (TAPEXACT). Haptic: phone check.
+- L10 r1 (lane B, wip): 2/3 phê 3.5, gates 3/7 fail → r2 approved (last round): 11 TNT, bin D in fall line, house C moved. Ships only if ~2/3, phê ≥ 3.7, TNT used ≥ 70 %.
+- L7: colour r1 failed (0/4 tries); Level Art r2 strong red/grey wings (&lvl7=2), lane A testing. Then Level D surroundings round if still failing (2 TNT per elevator caps ~64 %).
+- Sheet "Level · Hiện trạng" rows L1–10 rewritten with tester numbers (English).
+
+## 10/12 11:00 Lead hourly (focus L1–10)
+- Merged since 10:00: f6f1117 L7 colour r2 default (lane A 3/3, phê 3.7); 3218fa3 L10 r2 default (2/3, phê 3.67, Lead override: beats live on every player metric); 99b0d4e FIX-1273 ON (tap→TNT 600–900 ms → 8–16 ms); cd24fec FIX-1276 ON (BLAST during a ball swing fires after it) + FIX-1275 off; fbe9d0f lvid (per-level sky/ground, flag) + FIX-1267 r3 (flag, parked: needs phone). All gates: hashes same except owned slot, 46/46.
+- L4 stays (4/6, phê 3.7). L9 fx1268 data → Khai row 39 (phê 3.7→4.0, lost taps 5→0).
+- Lane C full run L1→10 (a56602b): 26/30 first try, phê ~2.9, samey 23/30 → Khai row 48 (a visual identity in progress, b hero change, c reorder). Lane C re-running on cd24fec, then &lvid=1.
+- FIX-1275: helps only when the building leans → default ON (dust+scorch) + r2 render-only lean/wobble requested.
+- Lane A: L6→L10 difficulty-order check. Khai row 47 new (L9 ball hint timing).
+
+## 10/12 12:00 Lead hourly (focus L1–10)
+- Merged: 18f2dfb lvid r2 (flag); 644acbc L5 option a (lane B, ?wip=1, for Khai row 33: 2/3, phê 3.7→4.0, spread 66→94); 077238e FIX-1275 default ON (dust + scorch on a single-leg hit; lean r2b flag) + lane notes; this staging96: Level D L7 r1 (WIPX, one straight line of 9 elevators = hero layout → Khai row 35) + lane A order note + lane B row 34 check. Hashes same on 1/5/6/7/8/12/32/40, 46/46.
+- Lane C full run on cd24fec: 26/30, phê 3.2 (was 2.9), samey 16.5/30 (was 23). Weakest: L6 "L3 retextured" 2.3, L9 (ball tutorial swallows taps, Khai row 47). Lane C now on &lvid=1.
+- Lane A order L6–10: L7 hardest (mean rank 4.3) though R tier. CAM-ONE forbids per-level yaw (Level D flagged it). L7 r1b (surroundings/TNT only) requested in parallel.
+- Row 34 (L8 inner frame) closed: stall gone on r2 live (2/3, phê 3.67, first waves 81–91 %). L8 a bit easy for H.
+- Next: lane A L6 "why like L3"; lane B L1→L3 distinctiveness; Feel UI clarity (lock button, "+1 TNT · 150 · NEED MORE", HOLD TO SEE).

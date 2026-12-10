@@ -67,3 +67,21 @@ TỔNG: người 3 · thắng lần đầu 3/3 · phê 4/5
 | impatient | yes | 1 | 2 | 13/16 | 92 | 3 |
 Confusing: the win card still showed L5's silo tip; all rubble after the 1st blast but only 80.6 % (what still counts?); UPGRADES red dot never explained. Best moment of the session for the casual player (tower tips onto the houses).
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
+
+# "Is L6 just L3 retextured?" (Lead 10/12, next 077238e): 3 fresh players played L3 → L6 in order
+| Player | L3 | L4 | L5 | L6 first try | L6 tries / % | L6 phê |
+|---|---|---|---|---|---|---|
+| casual | win 98, phê 3 | win 91, 3.5 | win 98, 4 | yes | 1 / 99 | 2.5 |
+| careful | lost 79, win 99, phê 4 | win 97, 4 | win 96, 3.5 | yes | 1 / 93 | 2.5 |
+| impatient | win 96, phê 4 | win 88, 3 | win 86, 4 | NO | 4 lost: 57 / 66 / 62 / 56 | 2 |
+L6 = lowest phê of L3-L6 for all 3 (2.3 mean); first try 2/3.
+What makes it L3 (3/3 said "level 3 again"):
+- layout: one tall decorated tower dead centre, straight row of narrow stilt houses each side, all in one diagonal line, same sand patch / road / fence;
+- main building: tall narrow tower with a pointed decorated top on short legs; only the skin changes (clock spire -> banded pagoda with turrets/flags);
+- trick: "TNT on the centre tower's legs, then the houses" = L3's lose-card advice (careful: "I won first try only because L3 taught me");
+- camera: same 3/4 opening angle with the tower centred, same view after one swipe;
+- flow: wave 1 drops the centre, wave 2 cleans the end houses (as L4/L5). Colours differ (cream/teal/green/red) but the silhouette is the same.
+New in L6: nothing the players named except the taller, skinnier houses (frames stay as shells) and, for the impatient player, the lose tip "Drop the tall pavilion onto the row" — his tower fell straight down or toward the camera in all 4 tries, even with all TNT on one side.
+No pier / no water on screen although the level is "Seaside Pier" (casual).
+Fixes proposed by the players: change the trick, not the skin — row beside the tower (not in line), a visibly weak / leaning side so the fall direction reads, or a real pier over water where the deck/supports are the key; break the row–tower–row symmetry (L-shape / ring).
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 2.3/5

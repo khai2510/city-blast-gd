@@ -523,6 +523,17 @@
       // ?lvl7=1 (Lead 10/12, lane A: the right row is seen end-on and the two camera angles look mirrored): the silo colours were
       // mirror-symmetric (E/H red, D/G grey, C/F green). Each wing gets one family so the two views differ: left wing warm (red /
       // ochre), right wing cool (grey / sage), centre A stays red. Walls only (the silo's own colour), legs untouched.
+      // ?lvl7=2 (r2, Lead 10/12: r1 read as a slight tint): one strong colour per wing on every face, cap and roof, and the ground
+      // under each line in the wing's tone. Left: barn red on terracotta paving. Right: pale weathered grey on grey concrete.
+      // Lead 10/12: r2 passed (lane A 3/3 first try, phê 3.0 -> 3.7) -> DEFAULT. ?lvl7=0 = before, ?lvl7=1 = r1 (kept reachable).
+      // The centre A (red walls, the corner of the V) kept a brown cap and read ambiguous: its cap goes the red wing's dark red.
+      var L7Q = QA.get("lvl7"); if(L7Q !== "0" && L7Q !== "1"){ var WING = { A:-1, B:-1, C:-1, D:-1, E:-1, F:1, G:1, H:1, I:1 };
+        Object.keys(WING).forEach(function(id){ var L = by[id]; if(!L) return; var left = WING[id] < 0, wallC = id === "A" ? null : (left ? 0xB0352A : 0xC9C6BE), capC = left ? 0x7A2A22 : 0x8E9196;
+          var wall = L.filter(function(b){ return b.key === "wwall"; })[0]; var c = wall ? wall.tint : null, top = -1e9;
+          L.forEach(function(b){ (b.kd || []).forEach(function(q){ top = Math.max(top, b.spawn.y + q.o.y); }); });
+          L.forEach(function(b){ if(b.key === "wwall" && wallC != null) b.tint = wallC; if(b.key === "g7roofL") b.tint = capC;
+            (b.kd || []).forEach(function(q){ if(q.c === c && wallC != null) q.c = wallC; else if((q.c === 0x6E6A66 || q.c === 0x8A6A52) && b.spawn.y + q.o.y > top - 4.5) q.c = capC; }); });
+          var G = by[id + "_base"]; if(G) G.forEach(function(g){ (g.kd || []).forEach(function(q){ if(q.g === "box" && q.s.y < 0.3) q.c = left ? 0xC08A62 : 0x9EA2A6; }); }); }); }
       if(QA.get("lvl7") === "1"){ var W = { B:0xd19428, C:0xc0392b, D:0xd19428, E:0xc0392b, F:0x889b78, G:0x919191, H:0x889b78, I:0x919191 };
         Object.keys(W).forEach(function(id){ var L = by[id]; if(!L) return; var wall = L.filter(function(b){ return b.key === "wwall"; })[0]; if(!wall) return; var c = wall.tint, to = W[id]; if(c === to) return;
           L.forEach(function(b){ if(b.key === "wwall" && b.tint === c) b.tint = to; (b.kd || []).forEach(function(q){ if(q.c === c) q.c = to; }); }); }); } };
@@ -605,6 +616,52 @@
           H.add(top, "box", 0xE3DCCB, (b.x0 + b.x1)/2, b.y1 - 0.1, (b.z0 + b.z1)/2, W + 0.5, 0.35, D + 0.5); } }
     };
     LA.RECIPES = RECIPES;
+    // ---- ?lvid=1 per-level visual identity for L1-10 (Lead 10/12: lane C's full run L1->L10 read 23/30 "samey"; L1-10 all use
+    // district A). Only the existing theme levers (applyTheme): sky gradient, fog, hemisphere / key / fill light colour + intensity
+    // (= time of day) and the lot ground colour. No new element, no shape, no physics.
+    var IDQ = QA.get("lvid") === "1";
+    var TOD = {
+      noon:{ sky:["#6EC6FF", "#BDE6FF", "#FFE7B3"], fog:0xDDF0C8, hemi:[0xFFF6E0, 0xB08A60, 0.70], key:[0xFFF8EC, 0.72], fill:[0xBFE0FF, 0.08] },
+      morning:{ sky:["#86CFFF", "#D3EEFF", "#FFF4DC"], fog:0xE4F2DA, hemi:[0xF4F8FF, 0xA8906A, 0.74], key:[0xFFF2DC, 0.66], fill:[0xCDE6FF, 0.12] },
+      overcast:{ sky:["#9DB0C2", "#C8D2DB", "#E3E6E3"], fog:0xD8DDD8, hemi:[0xEEF2F6, 0x9A9284, 0.86], key:[0xEEF0F3, 0.50], fill:[0xDDE6F0, 0.16] },
+      seaside:{ sky:["#45ADFF", "#A8DDFF", "#F2FAFF"], fog:0xE0F1F4, hemi:[0xF6FBFF, 0xA8987A, 0.72], key:[0xFFFFFF, 0.78], fill:[0xC4E6FF, 0.10] },
+      golden:{ sky:["#6A9FE0", "#FFC6A4", "#FFD98C"], fog:0xF2E0BE, hemi:[0xFFE6C8, 0xA07656, 0.62], key:[0xFFD49A, 0.84], fill:[0xC8C8FF, 0.10] } };
+    var LVID = {
+      "Twin Mills":     { t:"noon",     ground:0xE6C79A, lot:0xFFFFFF, lawn:[1.00, 1.00, 1.00] },
+      "Pit Head":       { t:"overcast", ground:0x958B7C, lot:0x8C8680, lawn:[0.80, 0.84, 0.74] },
+      "Market Hall":    { t:"morning",  ground:0xD9B68C, lot:0xE8D2C0, lawn:[0.94, 1.04, 0.90] },
+      "Lighthouse":     { t:"seaside",  ground:0xEFE3C4, lot:0xFFF6E6, lawn:[0.88, 0.96, 0.92] },
+      "Red Barn":       { t:"golden",   ground:0xD3B66E, lot:0xD8C08A, lawn:[1.16, 1.02, 0.58] },
+      "Seaside Pier":   { t:"overcast", ground:0xC9C0AA, lot:0xC8C4BA, lawn:[0.80, 0.90, 0.88] },
+      "Grain Elevators":{ t:"noon",     ground:0xDDB978, lot:0xF2D9A0, lawn:[1.20, 1.00, 0.56] },
+      "Coaling Tower":  { t:"overcast", ground:0x877F74, lot:0x7A746E, lawn:[0.66, 0.76, 0.62] },
+      "Water Tower":    { t:"morning",  ground:0xBBC98E, lot:0xD9D2BE, lawn:[1.02, 1.06, 0.90] },
+      "Fire Lookout":   { t:"golden",   ground:0xB39065, lot:0xB89470, lawn:[0.62, 0.72, 0.56] } };
+    // lawn tint: the near lawn's colour comes from the Figma lawn texture (the lawn shader replaces diffuseColor), so the material
+    // colour does not reach it. A multiply uniform after that replacement (render only) gives each level its own field tone.
+    var uLawn = { value:new THREE.Vector3(1, 1, 1) }, lawnHooked = false;
+    var hookLawn = function(){ if(lawnHooked || typeof grass === "undefined" || !grass.material) return; lawnHooked = true; var m = grass.material, prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+      m.onBeforeCompile = function(sh, r){ if(prev) prev.call(this, sh, r); sh.uniforms.uLvidLawn = uLawn;
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uLvidLawn;").replace("\nfloat gd", "\ndiffuseColor.rgb *= uLvidLawn;\nfloat gd"); };
+      m.customProgramCacheKey = function(){ return (key ? key.call(this) : "") + "-lvid"; }; m.needsUpdate = true; };
+    // ?lvidbd=1 / 2 (mock for Khai, Cần Khai row 48): take zone B / C's sky, light and city backdrop as the base under the level's
+    // identity, instead of zone A
+    var IDBD = QA.get("lvidbd");
+    if(IDQ && typeof applyTheme === "function"){ var at1 = applyTheme;
+      applyTheme = function(d){ var id = LVID[LA.lv];
+        if(!id){ if(LA.idOn){ LA.idOn = false; curD = -1; uLawn.value.set(1, 1, 1); } return at1.apply(this, arguments); }
+        curD = -1; var r = at1.apply(this, (IDBD === "1" || IDBD === "2") ? [+IDBD] : arguments), T = TOD[id.t], rs = document.documentElement.style;
+        try{ hookLawn(); uLawn.value.set(id.lawn[0], id.lawn[1], id.lawn[2]); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); }
+        if(IDBD === "1" || IDBD === "2"){ try{ linSet(grass.material.color, id.ground); if(typeof lot !== "undefined" && lot && lot.material) linSet(lot.material.color, id.lot || 0xFFFFFF); }catch(e){} return r; }
+        try{ rs.setProperty("--sky1", T.sky[0]); rs.setProperty("--sky2", T.sky[1]); rs.setProperty("--sky3", T.sky[2]);
+          scene.fog.color.setHex(T.fog); linSet(hemi.color, T.hemi[0]); linSet(hemi.groundColor, T.hemi[1]); hemi.intensity = T.hemi[2];
+          linSet(sun.color, T.key[0]); sun.intensity = T.key[1]; linSet(fillLt.color, T.fill[0]); fillLt.intensity = T.fill[1];
+          linSet(grass.material.color, id.ground);
+          if(typeof lot !== "undefined" && lot && lot.material && lot.material.color) linSet(lot.material.color, id.lot || 0xFFFFFF);
+          shadowDirty = true; LA.idOn = true; LA.id = id.t;
+          if(QA.get("lviddbg") === "1"){ LA.meshes = []; scene.traverse(function(x){ if(!x.isMesh || !x.geometry || !x.material || x.material.length) return; var p = x.geometry.parameters || {};
+            if(/Circle|Plane|Ring/.test(x.geometry.type)) LA.meshes.push([x.geometry.type, p.radius || p.width || p.outerRadius, !!x.material.map, x.material.color ? x.material.color.getHexString() : null, x === grass, typeof lot !== "undefined" && x === lot, +x.position.y.toFixed(2), x.name || ""]); }); } }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); }
+        return r; }; }
     // ---- legs readable (Lead 10/12; see LEGS below for what is on by default): on 3 / 5 / 7 / 8 players do not see that the
     // legs are the target (L7 leg / wall luminance ratio 1.33, the legs LIGHTER than the walls). Tone only, no new piece, no outline,
     // nothing at the TNT spot itself: the ground-storey timber legs (wpost, bottom at the ground, > 2 m) and their own brackets go
@@ -633,7 +690,10 @@
     var legsPiers = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
       by[id].forEach(function(m){ if(m.key !== "concrete" || m.spawn.y - m.half[1] > 0.6 || 2*m.half[1] < 1.6 || 2*Math.max(m.half[0], m.half[2]) > 1.5) return;
         m.tint = 0x8E3A2E; n++; (m.kd || []).forEach(function(q){ if(q.g === "box" || q.g === "ibox") q.c = 0x7A2F25; }); }); }); return n; };
-    var LEGFIX = { "Parachute Tower":legsPiers, "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood, "Glass Spine":legsSpine };
+    // L9 Water Tower / L10 Fire Lookout (Lead 10/12): the same creosote timber legs, each behind its own flag (?lvl9=1 / ?lvl10=1) so
+    // lane A / lane B measure them one at a time
+    var legsWoodIf = function(flag){ return function(by){ return QA.get(flag) === "1" ? legsWood(by) : 0; }; };
+    var LEGFIX = { "Water Tower":legsWoodIf("lvl9"), "Fire Lookout":legsWoodIf("lvl10"), "Parachute Tower":legsPiers, "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood, "Glass Spine":legsSpine };
     LA.legs = { on:LEGS, n:0 };
     // ?lvlegdbg=1 / 2 (measurement only): legs black / white, the walls of the storeys above cyan: two screenshots give the leg mask (the pixels that change), one the wall mask
     var LEGDBG = QA.get("lvlegdbg"), LEGDC = LEGDBG === "2" ? 0xFFFFFF : 0x000000;

@@ -236,6 +236,9 @@
     //   over, 1.6 s of game time after the blast, and fewer than 8 pieces still move fast. No button shown. ?fx1232=0 = before.
     FX.ffTail = Q16.get("fx1232") !== "0"; FX.ffTailN = 0;
     FX.wlog = []; var wl32 = null;
+    // FIX-1272 (Lead 10/12, L1-L10 wave-1 table: L4 6.1 / L5 6.4 game-s): the 6x tail starts at <= 8 movers (was <= 5) after 2.5 s.
+    //   The same fixed steps, only more of them per frame. ?fx1272=1 = on (OFF by default, see below).
+    var MV72 = Q16.get("fx1272") === "1" ? 8 : 5;   // OFF by default (10/12: real-play runs vary too much to show a gain, and one L4 run ended at a different %)
     if(FX.ffTail){ var wd32 = waveDone; waveDone = function(){
         try{ var t = gameT - lastBlastT; if(!wl32 || t < wl32.t0) wl32 = { t0:t, ff:null, mvMax:0 };
           var mv = movingCount(); wl32.mvMax = Math.max(wl32.mvMax, mv);
@@ -243,7 +246,7 @@
           if(wl32.own && ffwd && slowLeft > 0){ ffwd = false; window.__ffK = 3; wl32.own = false; wl32.paused = (wl32.paused || 0) + 1; }
           if(!ffwd && !manual && phase === "settle" && slowLeft <= 0 && ((t > 1.6 && mv < 8) || t > 4.0)){ ffwd = true; wl32.own = true; FX.ffTailN++; if(wl32.ff == null) wl32.ff = +t.toFixed(2); }
           // only a few pieces rocking (the ones that keep the wave open to the 10 s hard cap): 6x
-          if(ffwd && !manual && phase === "settle" && slowLeft <= 0 && t > 2.5 && mv <= 5){ if(window.__ffK !== 6){ window.__ffK = 6; wl32.ff6 = +t.toFixed(2); } } }catch(e){}
+          if(ffwd && !manual && phase === "settle" && slowLeft <= 0 && t > 2.5 && mv <= MV72){ if(window.__ffK !== 6){ window.__ffK = 6; wl32.ff6 = +t.toFixed(2); } } }catch(e){}
         var r = wd32.apply(this, arguments);
         if(r) window.__ffK = 3;
         try{ if(r && wl32){ FX.wlog.push({ end:+(gameT - lastBlastT).toFixed(2), ff:wl32.ff, ff6:wl32.ff6 || null, paused:wl32.paused || 0, mvMax:wl32.mvMax, mvEnd:movingCount(), stable:+stableT.toFixed(2), timber:typeof l6TimberT !== "undefined" ? l6TimberT : null, dud:dudWave }); if(FX.wlog.length > 40) FX.wlog.shift(); wl32 = null; } }catch(e){}
@@ -306,7 +309,13 @@
           if(now - p.t <= MS36 && Math.hypot(x - p.x, y - p.y) <= PX36){ last36 = null; blast36(); return; }
           ot36.call(this, p.x, p.y); FX.dbl36.placedLate++; }   // a different tap came first: the held stack is placed now, then this tap as usual
         if(last36 && now - last36.t <= MS36 && Math.hypot(x - last36.x, y - last36.y) <= PX36 && placedCount() > last36.n){ last36 = null; FX.dbl36.late++; blast36(); return; }
-        var onT = t2c36().some(function(c){ return c.on && Math.hypot(c.x - x, c.y - y) <= 24; });
+        // FIX-1273 (Lead 10/12, tap audit L1-10: L3/L6/L8 placements 600-900 ms late): the 600 ms double-tap hold took any tap within
+        //   24 px of a placed TNT, and on compact levels the NEXT member is often that close (L8: 9 px apart). Now the hold needs the exact
+        //   pick to be that TNT's own member (<= 24 px), or no member at all under the finger within 12 px of the TNT (its sprite); a tap
+        //   whose exact pick is ANOTHER member places at once. Timing only (which member is picked is
+        //   unchanged). ?fx1273=0 = 24 px as before.
+        var ON73 = Q16.get("fx1273") !== "0", hx73 = null; if(ON73){ try{ var hp = window.__blast.tap2.pickExact(x, y); hx73 = hp ? hp.i : -1; }catch(e){ hx73 = null; } }
+        var onT = t2c36().some(function(c){ if(!c.on) return false; var d = Math.hypot(c.x - x, c.y - y); if(!ON73 || hx73 === null) return d <= 24; return (d <= 24 && c.host === hx73) || (d <= 12 && hx73 === -1); });
         if(onT){ FX.dbl36.held++; var self = this; pend36 = { x:x, y:y, t:now, tm:setTimeout(function(){ var p = pend36; pend36 = null; if(p && !skip36()){ FX.dbl36.placedLate++; ot36.call(self, p.x, p.y); } }, MS36) }; last36 = null; return; }
         var n0 = placedCount(), r = ot36.apply(this, arguments);
         last36 = placedCount() > n0 && phase === "plan" ? { x:x, y:y, t:now, n:n0 } : null;
@@ -481,9 +490,10 @@
         return false; }; }
     // FIX-1258 (Lead 10/12, UX/UI tester UX-215: "3 grey lock chips with no label on the HUD from L1"): a locked booster chip is shown
     //   only from 1 level before it opens (intro.lockLv - 1); earlier it is hidden (display none on the chip and its tap catcher; sflay places each chip absolutely, so nothing else moves). Removes, adds
-    //   nothing. ?fx1258=0 = before.
+    //   nothing. ?fx1258=0 = before. FIX-1258z (default ON, Lead 10/12 lane B L8 "lock next to BLAST never explained"; ?fx1258z=0 = 1 level lead): no lead level, the chip
+    //   appears only when the booster opens (its own unlock card explains it), so no unexplained lock is ever on the HUD.
     if(Q16.get("fx1258") !== "0"){ (function tk58(){ try{ var bar = document.getElementById("bbar"); if(bar) bar.querySelectorAll("[data-k]").forEach(function(e){ var k = e.dataset.k, hide = false;
-            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - 1; } }catch(x){}
+            try{ if(screen === "game" && !bstUnlocked(k)){ var n = window.__blast.intro && window.__blast.intro.lockLv(k); hide = !!n && levelIdx + 1 < n - (Q16.get("fx1258z") === "0" ? 1 : 0); } }catch(x){}
             if(hide !== (e.dataset.h58 === "1")){ e.dataset.h58 = hide ? "1" : ""; [e, document.querySelector('.sfLk[data-k="' + k + '"]')].forEach(function(o){ if(o){ if(hide) o.style.setProperty("display", "none", "important"); else o.style.removeProperty("display"); } }); } }); }catch(e){}
         setTimeout(tk58, 200); })(); }
     // FIX-1260 (Lead 10/12, L52 lane B: "waves stop at 82-84 %, I can't tell what counts"), OFF by default: ?wavegain=1 (new information
@@ -555,16 +565,37 @@
     // FIX-1267 (Lead 10/12, lane A L3 first-timers: "~30 s of nothing at 75 % before wave 2"), OFF by default: ?fx1267=1. After a wave
     //   that ended short of the target, planning resumes with TNT left and nothing says another BLAST is allowed (the "Blast again!"
     //   moment is scheduled from L11). With TNT placed and no touch for 4 s, the BLAST button plays the existing tap2 glow (t2Glow2),
-    //   once per attempt; with nothing placed the game's own idle "tap a building" hint already covers it. Existing animation only.
+    //   once per attempt; with nothing placed (lane A L3: the usual case) the TNT counter does the coin pill's 1.15x bump 3 times instead (the idle "tap a building" hand is L1 only). Existing animations only.
     FX.glow67 = 0;
     if(Q16.get("fx1267") === "1"){ var short67 = false, done67 = false, plan67 = 0, touch67 = 0;
-      try{ window.addEventListener("pointerdown", function(){ touch67 = performance.now(); }, true); }catch(e){}
-      var sl67 = startLevel; startLevel = function(){ short67 = false; done67 = false; return sl67.apply(this, arguments); };
+      var anim67 = null; try{ window.addEventListener("pointerdown", function(){ touch67 = performance.now(); if(anim67){ try{ anim67.cancel(); }catch(x){} anim67 = null; } }, true); }catch(e){}
+      var sl67 = startLevel; startLevel = function(){ short67 = false; done67 = false; if(anim67){ try{ anim67.cancel(); }catch(x){} anim67 = null; } return sl67.apply(this, arguments); };
       var ph67 = "";
-      (function tk67(){ try{ if(phase !== ph67){ (FX.ph67 = FX.ph67 || []).push(ph67 + ">" + phase); if(FX.ph67.length > 20) FX.ph67.shift(); if(phase === "plan" && (ph67 === "settle" || ph67 === "boom") && !manual && screen === "game"){ short67 = true; plan67 = performance.now(); } ph67 = phase; }
-          if(short67 && !done67 && screen === "game" && phase === "plan" && !manual && placedCount() > 0 && stockLeft() >= 0 && performance.now() - Math.max(plan67, touch67) > 4000){
-            var b = document.getElementById("blast"); if(b && b.getBoundingClientRect().width){ done67 = true; FX.glow67++; b.classList.remove("t2Glow2"); void b.offsetWidth; b.classList.add("t2Glow2"); setTimeout(function(){ b.classList.remove("t2Glow2"); }, 2600); } } }catch(e){}
+      (function tk67(){ try{ if(anim67 && (screen !== "game" || phase !== "plan")){ try{ anim67.cancel(); }catch(x){} anim67 = null; } if(phase !== ph67){ (FX.ph67 = FX.ph67 || []).push(ph67 + ">" + phase); if(FX.ph67.length > 20) FX.ph67.shift(); if(phase === "plan" && (ph67 === "settle" || ph67 === "boom") && !manual && screen === "game"){ short67 = true; plan67 = performance.now(); } ph67 = phase; }
+          if(short67 && !done67 && screen === "game" && phase === "plan" && !manual && performance.now() - Math.max(plan67, touch67) > 4000){
+            // r3 (lane A: a 3-beat bump was missed / read as "level over"): the cue LOOPS (the 1.15x bump + a brightness glow, the t2Glow
+            //   look) until the first touch, on BLAST when TNT is placed, else on the TNT counter.
+            var el67 = placedCount() > 0 ? document.getElementById("blast") : (stockLeft() > 0 ? document.querySelector("#hud .chip, .chip") : null);
+            if(el67 && el67.getBoundingClientRect().width && el67.animate){ done67 = true; if(placedCount() > 0) FX.glow67++; else FX.pulse67 = (FX.pulse67 || 0) + 1;
+              anim67 = el67.animate([{ transform:"scale(1)", filter:"brightness(1)" }, { transform:"scale(1.15)", filter:"brightness(1.35) drop-shadow(0 0 8px #FFD34D)" }, { transform:"scale(1)", filter:"brightness(1)" }], { duration:700, iterations:Infinity, easing:"ease-in-out" }); } } }catch(e){}
         setTimeout(tk67, 250); })(); }
+    // FIX-1279 (Lead 10/12, Level D L7 testers: "cleanup waves are dull, rubble taps place nothing"), OFF by default: ?fx1279=1.
+    //   Measured L7 (both layouts): after the main fall about half the rubble on screen picks nothing (14/26, 13/29), and a lost tap
+    //   says "Tap a building" over the building's own remains. Existing feedback only: (a) a miss whose finger is on a rubble piece shows
+    //   the existing "Tap the building" toast instead; (b) the FIX-1267 look (1.15x bump + glow) plays 3 beats on BLAST when TNT is
+    //   placed, else on the TNT counter, once per wave. No placement change, no physics.
+    FX.rub79 = { miss:0, rubble:0, cue:0 };
+    if(Q16.get("fx1279") === "1"){ var tp79 = null, cueW79 = -1;
+      try{ window.addEventListener("pointerdown", function(e){ tp79 = { x:e.clientX, y:e.clientY, t:performance.now() }; }, true); }catch(e){}
+      var onRub79 = function(x, y){ for(var i = 0; i < blocks.length; i++){ var b = blocks[i]; if(!b.dead || !b.rubble) continue; var s = toScreen(b.P); if(!s || !s.on) continue;
+          var e = toScreen({ x:b.P.x + Math.max(b.half[0], b.half[1], b.half[2]), y:b.P.y, z:b.P.z }), r = Math.max(14, e ? Math.hypot(e.x - s.x, e.y - s.y) : 0);
+          if(Math.hypot(s.x - x, s.y - y) <= r) return true; } return false; };
+      var t079 = toast; toast = function(msg){ try{ if(msg === "Tap a building" && screen === "game" && phase === "plan" && tp79 && performance.now() - tp79.t < 600){ FX.rub79.miss++;
+            if(onRub79(tp79.x, tp79.y)){ FX.rub79.rubble++; msg = "Tap the building";
+              if(cueW79 !== wave){ var el = placedCount() > 0 ? document.getElementById("blast") : (stockLeft() > 0 ? document.querySelector("#hud .chip, .chip") : null);
+                if(el && el.animate && el.getBoundingClientRect().width){ cueW79 = wave; FX.rub79.cue++;
+                  el.animate([{ transform:"scale(1)", filter:"brightness(1)" }, { transform:"scale(1.15)", filter:"brightness(1.35) drop-shadow(0 0 8px #FFD34D)" }, { transform:"scale(1)", filter:"brightness(1)" }], { duration:700, iterations:3 }); } } } } }catch(e){}
+        return t079.apply(this, arguments.length > 1 ? [msg].concat([].slice.call(arguments, 1)) : [msg]); }; }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
@@ -581,6 +612,89 @@
         if(!skip) return br68.apply(this, arguments);
         var off68 = ballAimOff; ballAimOff = function(){ if(phase === "plan" && ballLeft > 0){ FX.keep68++; return; } return off68.apply(this, arguments); };
         try{ return br68.apply(this, arguments); } finally { ballAimOff = off68; } }; }
+    // FIX-1271 (Lead 10/12, L6 lane C 3 testers: "taps at the foot of the stilt houses land on the pier deck"), OFF by default:
+    //   ?fx1271=1 (TAPEXACT = the member under the finger; Khai row 37). At the 45-degree view a flat deck member (a slab: its height
+    //   well under its width) lies in front of the foot of the posts that stand on it, so a tap aimed at a post foot hits the deck. With
+    //   the flag, a tap whose exact hit is such a slab looks up to 20 px above the finger: if a standing, non-protected, non-flat member
+    //   is hit there, the tap is placed on it (where the finger aimed); otherwise the deck as before. FX.deck71 counts the remaps.
+    FX.deck71 = 0; FX.flat71 = function(b){ return !!b && b.half[1] < 0.45*Math.min(b.half[0], b.half[2]); };
+    if(Q16.get("fx1271") === "1"){ var ot71 = onTap; onTap = function(x, y){
+        try{ if(screen === "game" && phase === "plan" && !manual && !(typeof ballAim !== "undefined" && ballAim)){ var T = window.__blast.tap2, h = T && T.pickExact(x, y), b = h && blocks[h.i];
+            if(b && !b.keep && FX.flat71(b)){ for(var d = 4; d <= 20; d += 4){ var h2 = T.pickExact(x, y - d), b2 = h2 && blocks[h2.i];
+                if(b2 && b2 !== b && !b2.keep && !b2.dead && !FX.flat71(b2)){ FX.deck71++; return ot71.call(this, x, y - d); } } } } }catch(e){}
+        return ot71.apply(this, arguments); }; }
+    // FIX-1275 (Lead 10/12, lane A L7 3/3: "1 TNT on a leg, the tower stands, nothing seems to happen"), OFF by default: ?fx1275=1.
+    //   Measured: the leg IS destroyed, but on the 45-degree view it is a 4-8 px strip; one small scorch, no dust / wobble on the tower.
+    //   When a charge kills its host and the top of the structure above it (same part, within 8 m) is still up (dropped < 1.5 m) 0.9-3 game-s later: a dust
+    //   puff at the leg's foot (the PX "smoke" particles dust() uses, but Math.random: the seeded rnd() stays untouched), the Feel Q4
+    //   scorch decal at x1.8 there, and once per blast a small camera kick. Render-only: no body, bond, step or seeded random is touched.
+    FX.leg75 = { puffs:0, kicks:0, fired:0 };
+    // Lead 10/12 after lane A: default ON (dust + scorch); the kick only with ?fx1275k=1 (nobody saw it). ?fx1275=0 = before.
+    if(Q16.get("fx1275") !== "0" && typeof fireCharge === "function"){ var pend75 = [], kick75 = -1;
+      var fc75 = fireCharge; fireCharge = function(c){ try{ if(c && c.host && !c.fired && c.def && c.def.kind !== "wreck" && !manual){ var h = c.host, up = [];
+            var top = null; blocks.forEach(function(o){ if(o === h || o.dead || o.anchor || o.keep || o.prop || o.bid == null || o.bid !== h.bid) return; if(Math.hypot(o.P.x - h.P.x, o.P.z - h.P.z) > 8) return; if(!top || o.P.y > top.P.y) top = o; });   // the top of the structure the leg carries (same part, within 8 m)
+            if(top && top.P.y > h.P.y + 1) up.push({ b:top, y:top.P.y, x:top.P.x, z:top.P.z });
+            FX.leg75.fired++; if(up.length) pend75.push({ h:h, up:up, t:gameT, x:h.P.x, y:Math.max(0.3, h.P.y - h.half[1]), z:h.P.z, w:wave }); } }catch(e){}
+        return fc75.apply(this, arguments); };
+      // r2 (?fx1275lean=1, OFF; Lead 10/12 r2b): the surviving structure SHUDDERS then LEANS on screen: its members (same part, within
+      //   8 m) and their dress are drawn rotated about their base toward the lost leg: a shudder sized to ~9 px at the top (max 6 deg)
+      //   decaying over 0.4 s, then a 4 deg lean easing in to 0.5 s and back over 1 s (game time, so slow-mo slows it too). Only the
+      //   instance matrices written for the frame are changed: bodies, steps and the seeded random are never touched.
+      var LEAN75 = Q16.get("fx1275lean") === "1", leans75 = [], _lm = new THREE.Matrix4(), _lr = new THREE.Matrix4(), _lt = new THREE.Matrix4(), _lq = new THREE.Quaternion(), _lp = new THREE.Vector3(), _lq2 = new THREE.Quaternion(), _la = new THREE.Vector3();
+      var tilt75 = function(ln, ang){ _lr.makeRotationAxis(ln.ax, ang); _lt.makeTranslation(ln.px, 0, ln.pz); _lt.multiply(_lr); _lm.makeTranslation(-ln.px, 0, -ln.pz); _lt.multiply(_lm); return _lt; };   // T(p) R T(-p)
+      var topPx75 = function(ln, ang){ if(!ln.hi || typeof camera === "undefined") return 0; tilt75(ln, ang); _lp.copy(ln.hi.P).project(camera); _la.copy(ln.hi.P).applyMatrix4(_lt).project(camera);
+          return Math.hypot((_la.x - _lp.x)*innerWidth/2, (_la.y - _lp.y)*innerHeight/2); };
+      var lean75 = function(e){ var top = e.up[0] && e.up[0].b; if(!top) return; var mem = blocks.filter(function(o){ return !o.dead && !o.anchor && o.bid === e.h.bid && Math.hypot(o.P.x - top.P.x, o.P.z - top.P.z) < 8; }); if(!mem.length) return;
+          var cx = 0, cz = 0; mem.forEach(function(o){ cx += o.P.x; cz += o.P.z; }); cx /= mem.length; cz /= mem.length; var dx = e.x - cx, dz = e.z - cz, L = Math.hypot(dx, dz) || 1;
+          var ln = { mem:mem, t0:gameT, px:cx, pz:cz, ax:new THREE.Vector3(dz/L, 0, -dx/L), hi:mem.reduce(function(a, o){ return (!a || o.P.y > a.P.y) ? o : a; }, null) };
+          var d1 = topPx75(ln, Math.PI/180); ln.sh = Math.min(6, d1 > 0 ? 9/d1 : 4)*Math.PI/180;   // shudder amplitude: ~9 px at the top
+          leans75.push(ln); FX.leg75.leans = (FX.leg75.leans || 0) + 1; FX.leg75.leanT0 = gameT; FX.leg75.shDeg = +(ln.sh*180/Math.PI).toFixed(2); };
+      var ang75 = function(t, ln){ var sh = t < 0.4 ? ln.sh*Math.sin(2*Math.PI*11*t)*(1 - t/0.4) : 0, L4 = 4*Math.PI/180,
+          k = t < 0.1 ? 0 : t < 0.5 ? (t - 0.1)/0.4 : Math.max(0, 1 - (t - 0.5)/1.0); return sh + L4*k*k*(3 - 2*k); };
+      if(LEAN75) FX.leg75.gT = function(){ return gameT; };   // checks read the game clock
+      if(LEAN75 && typeof renderer !== "undefined"){ var rr75 = renderer.render.bind(renderer); renderer.render = function(){
+          try{ for(var i = leans75.length - 1; i >= 0; i--){ var ln = leans75[i], t = gameT - ln.t0, ang = ang75(t, ln);
+              if(t > 1.55 || t < 0){ ln.mem.forEach(function(o){ if(!o.dead && o.im) writeMatrix(o, 0); if(o.kd && !o.dead && typeof l6KdWrite === "function") l6KdWrite(o, o.P, o.Q); }); leans75.splice(i, 1); continue; }
+              FX.leg75.leanPx = Math.max(FX.leg75.leanPx || 0, +topPx75(ln, ang).toFixed(1)); tilt75(ln, ang);
+              ln.mem.forEach(function(o){ if(o.dead || !o.im) return; writeMatrix(o, 0);
+                o.im.getMatrixAt(o.ii, _lm); _lm.premultiply(_lt); o.im.setMatrixAt(o.ii, _lm); o.im.instanceMatrix.needsUpdate = true;
+                if(o.kd && typeof l6KdWrite === "function"){ _lp.copy(o.P).applyMatrix4(_lt); _lq.setFromAxisAngle(ln.ax, ang); _lq2.copy(o.Q).premultiply(_lq); l6KdWrite(o, _lp, _lq2); } }); } }catch(e){}
+          return rr75.apply(this, arguments); }; }
+      var puff75 = function(x, y, z, size){ for(var i=0;i<10;i++){ var q = PX.add(); if(!q) break; q.x = x + (Math.random() - 0.5)*size*0.6; q.y = Math.max(0.3, y + Math.random()*size*0.3); q.z = z + (Math.random() - 0.5)*size*0.6;
+          q.vy = (0.4 + Math.random()*0.8)*0.6; q.drag = 1.2; q.life = 0.6 + Math.random()*0.25; q.s0 = size*0.3; q.s1 = size*(0.45 + 0.3*Math.random()); q.ease = 1; q.a0 = 0.8; q.fout = 0.4; q.rot = Math.random()*6.28; q.spin = (Math.random() - 0.5)*1.2;
+          PX.frame(q, "smoke"); PX.tint(q, 0xFFF4DC, typeof dustTint !== "undefined" ? dustTint : 0xD8C8A8); } };
+      (function tk75(){ try{ if(screen !== "game"){ pend75.length = 0; } else for(var i = pend75.length - 1; i >= 0; i--){ var e = pend75[i]; if(gameT - e.t < 0.9) continue; if(!e.h.dead && gameT - e.t < 3) continue; pend75.splice(i, 1); FX.leg75.seen = (FX.leg75.seen || 0) + 1;
+            if(!e.h.dead){ FX.leg75.alive = (FX.leg75.alive || 0) + 1; continue; } var still = e.up.filter(function(u){ return !u.b.dead && u.y - u.b.P.y < 1.5 && Math.hypot(u.b.P.x - u.x, u.b.P.z - u.z) < 1.5; }).length;   // still up: dropped < 1.5 m (a leg loss lets it sag a little)
+            if(still < Math.ceil(e.up.length/2)){ FX.leg75.fell = (FX.leg75.fell || 0) + 1; continue; }   // the structure came down: the collapse already shows it
+            FX.leg75.puffs++; puff75(e.x, e.y, e.z, 2.2); if(window.__scAdd) window.__scAdd({ x:e.x, y:0, z:e.z }, 1.8*Math.max(1.2, 2*Math.max(e.h.half[0], e.h.half[2])));
+            if(kick75 !== e.w && Q16.get("fx1275k") === "1"){ kick75 = e.w; FX.leg75.kicks++; try{ feel.kick(5); }catch(x){} }
+            if(LEAN75) lean75(e); } }catch(err){} requestAnimationFrame(tk75); })(); }
+    // FIX-1276 (Lead 10/12, lane B L9/L10 P1: "after a ball swing the first BLAST did not fire the placed TNT"): BLAST is disabled while
+    //   a swung ball (or a Sky Strike) is live (~2 s), and a disabled button gets no click, so a press then did nothing; a press right
+    //   after could also meet the still-armed ball. Now a press on BLAST while a booster is live is kept, and fires as soon as the booster
+    //   has resolved (planning, TNT placed, the ball put away first). One press = one blast. ?fx1276=0 = before.
+    FX.blastQ = 0;
+    if(Q16.get("fx1276") !== "0"){ var pend76 = false;
+      try{ window.addEventListener("pointerdown", function(e){ try{ var b = document.getElementById("blast"); if(!b || !e.target || !(e.target === b || b.contains(e.target))) return;
+          if(screen === "game" && phase === "plan" && !manual && placedCount() > 0 && ballBusyNow()){ pend76 = true; } }catch(x){} }, true); }catch(e){}
+      (function tk76(){ try{ if(pend76){ if(screen !== "game" || phase !== "plan" || !placedCount()) pend76 = false;
+            else if(!ballBusyNow()){ pend76 = false; FX.blastQ++; if(typeof ballAim !== "undefined" && ballAim) ballAimOff(); audioInit(); startCountdown(); } } }catch(e){}
+        requestAnimationFrame(tk76); })(); }
+    // FIX-1278 (Lead 10/12, lane B L7->L8 testers: "+1 TNT · 150 · NEED MORE" and "HOLD TO SEE" are not understood): copy swaps only,
+    //   using the game's own longer strings: the rescue that cannot be paid says "not enough coins" (its aria text already did), the
+    //   lose-card pill says "Hold to see the site" (its aria text). ?fx1278=1 = on (OFF: the copy belongs to Art/Monetization).
+    //   Lead 10/12 split: the pill swap is default ON (?fx1278=0 = before); the rescue line is the Owner's call (Polish Q5/UX-40): ?fx1278c=1 only.
+    if(Q16.get("fx1278") !== "0"){ var sw78 = function(){ try{
+        var sm = document.querySelector("#rRescue small"); if(sm && Q16.get("fx1278c") === "1" && / · need more$/.test(sm.textContent)) sm.textContent = sm.textContent.replace(/need more$/, "not enough coins");
+        var pl = document.querySelector("#ux8Peek span"); if(pl && pl.textContent === "Hold to see") pl.textContent = "Hold to see the site"; }catch(e){} };
+      try{ var res78 = document.getElementById("result"), pl78 = null, mo78 = new MutationObserver(function(){ var p = document.getElementById("ux8Peek");
+          if(p && p !== pl78){ pl78 = p; mo78.observe(p, { childList:true, subtree:true, characterData:true }); } sw78(); });   // the pill lives in body
+        if(res78) mo78.observe(res78, { childList:true, subtree:true, characterData:true }); mo78.observe(document.body, { childList:true }); }catch(e){} }
+    // FIX-1277 (Lead 10/12, lane A L9: "the default ball crosshair sits on the tower top, a low swing at the legs is the strong one"),
+    //   OFF by default: ?fx1277=<floor> (0 / 1). ballSuggest prefers members on floor BALL.fl (2, fix2 tuning); the flag sets that floor
+    //   for the suggestion only (the same ballCheck / ballThrow rules decide what can be swung at). Physics of the swing unchanged.
+    FX.fl77 = null;
+    if(Q16.get("fx1277") != null && typeof BALL !== "undefined" && isFinite(+Q16.get("fx1277"))){ FX.fl77 = Math.max(0, Math.min(4, +Q16.get("fx1277"))); BALL.fl = FX.fl77; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".

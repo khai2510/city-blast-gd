@@ -19,6 +19,15 @@
     // work in progress: off unless ?wip=1, so a merge of ws-lv-a never ships them (Lead 10/12, as lanes B/C/D)
     var WIP = ["Valley Station", "Needle Court"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
+    // L6 Seaside Pier r1 (Lead 10/12, ?wip=1 only, surroundings only; hero A untouched): players read row-tower-row as "L3 again".
+    //   The right pair (E, F) leaves the tower's line for the back right, so the tower stands at the END of one row (an L), not in
+    //   its middle; the row it should fall onto (B, C, D, x-) stays in its fall line. New ids J, K so lane C's B..F spacing does not move them.
+    if(/[?&]wip=1/.test(location.search) && L["Gas Works"]){ var g6 = JSON.parse(JSON.stringify(L["Gas Works"])), L6P = window.__laL6 || { J:[-14, -12, 5], K:[-24, -12, 4] };
+      g6.set = g6.set.filter(function(b){ return b.id !== "E" && b.id !== "F"; });
+      [["J", 4033712], ["K", 14174254]].forEach(function(q){ var p = L6P[q[0]]; g6.set.push({ "id":q[0], "kind":"wsBathHouse", "x":p[0], "z":p[1], "ns":p[2], "tint":q[1], "hx":3 }); g6.L.base[q[0]] = "stiff-tip"; });
+      delete g6.L.base.E; delete g6.L.base.F;
+      g6.L.sol = g6.L.sol.filter(function(s){ return !/^[EF]:/.test(s[1]); }).concat([["tnt","J:z+",0,0],["tnt","J:z+",0,1],["tnt","K:z+",0,0],["tnt","K:z+",0,1]]);
+      L["Gas Works"] = g6; }
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
   })();
   // ---- lane A builders (slot 12 Lakeside Tower, LVPROC3 option a). Helper header copied from wslv-hero.js.

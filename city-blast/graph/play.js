@@ -35,6 +35,7 @@ const tapSel = async (sel) => { const b = await rect(sel); if (!b) return false;
 const state = () => p.evaluate(() => { const s = window.__blast.state ? window.__blast.state() : {};
   const tnt = s.stock && s.stock.tnt != null ? s.stock.tnt : (s.left != null ? s.left : null);
   return { screen: s.screen, phase: s.phase, wave: s.wave, placed: s.placed, level: s.level, name: (function(){ try { const l = window.__blast.levels()[(s.level || 1) - 1]; return (l && l.name) || s.name; } catch (e) { return s.name; } })(),   // Feel 10/12: the displayed name (s.name is the data name until the level is built: L11 'Dome Hall' vs 'Hop Kiln')
+    gameS: s.gameT != null ? +s.gameT.toFixed(1) : undefined,   // Feel 10/12: game time (s); on this software-GL box it runs several x slower than wall time: judge waits in game-s
     tntLeft: tnt, wallet: s.screen === 'game' ? undefined : s.coins,   // Feel 10/12: the saved coin total, ONLY off the level (mid-level save.coins still holds the debris coins the T2 rule takes back at the result: testers read ~400 vs "+10"); judge coins by what is on screen
     pct: s.pct != null ? Math.floor((s.pct <= 1 ? s.pct * 100 : s.pct) + 1e-6) : null, pctExact: s.pct != null ? Math.floor((s.pct <= 1 ? s.pct * 1000 : s.pct * 10) + 1e-6) / 10 : null,   // Feel 10/12: floored like the game's own bar (v5Pct); was Math.round, so 84.7 read "85" and then lost need: s.target != null ? Math.round(s.target * 100) : 85, result: s.result || null,
     endWhy: (function(){ try { const f = window.__blast.fx1216; return f ? JSON.stringify({ ends: f.ends, lockVeto: f.lockVeto }).slice(0, 300) : undefined; } catch (e) { return undefined; } })(),   // Feel 08/12: why the level ended (soft-lock C1)
@@ -56,7 +57,7 @@ async function start(slot) {
       SCHED = await q.evaluate(() => window.__blast.intro.sched().map(e => ({ id: e.id, lv: e.lv }))); await q.evaluate(() => localStorage.clear()); await q.close(); } catch (e) { SCHED = []; } }
   const skip = SCHED.filter(e => e.lv >= slot).map(e => e.id);   // cards of this slot and later: not seen yet
   await p.addInitScript(seed(slot - 1, skip));
-  await p.goto('file://' + FILE + '?x=1' + (process.env.QS || ''));
+  await p.goto('file://' + FILE + '?x=1' + (process.env.QS || process.env.PQ || ''));   // QS / PQ (Feel): extra query (feature flags) for A/B tester runs
   await p.waitForFunction(() => window.__blast && window.__blast.state, null, { timeout: 120000 }); await p.waitForTimeout(1500);
   await p.waitForFunction(() => !document.getElementById('hmStudio'), null, { timeout: 15000 }).catch(() => {});
   pending = true; return enter();
@@ -79,13 +80,15 @@ async function shot() { n++; const f = path.join(OUT, 'shot-' + String(n).padSta
 async function blast() {
   if (!(await tapSel('#blast'))) return Object.assign({ note: 'không thấy nút BLAST' }, await state());
   // giữa lúc đổ: chụp 1 ảnh sau ~2 s (cảnh toà đổ), rồi theo dõi tới khi xong đợt / ra kết quả; ghi % cao nhất và kết quả NGAY khi có
-  const t0 = Date.now(); let mid = null, best = 0, last = null;
+  const t0 = Date.now(); let mid = null, best = 0, last = null; const g0 = await p.evaluate(() => { const s = window.__blast.state(); return s.gameT || 0; });
   await p.waitForTimeout(2000); n++; mid = path.join(OUT, 'shot-' + String(n).padStart(3, '0') + '-dang-do.png'); await p.screenshot({ path: mid });
   while (Date.now() - t0 < 150000) { last = await state(); if (last.pct != null) best = Math.max(best, last.pct);
     if (last.screen === 'result' || last.result || (last.phase === 'plan' && last.wave > 1) || last.phase === 'done' || last.screen === 'title' || last.screen === 'home') break;
     await p.waitForTimeout(300); }
   await p.waitForTimeout(600); const after = await shot();
-  return Object.assign(after, { midShot: mid, pctMax: best, ended: last && (last.result || (last.screen === 'result' ? 'result screen' : (last.screen !== 'game' ? 'left the level by itself (usually a win: 3 s win moment, then Home)' : 'next wave'))) });
+  const g1 = await p.evaluate(() => { const s = window.__blast.state(); return s.gameT || 0; });
+  return Object.assign(after, { waitGameS: +(g1 - g0).toFixed(1), waitWallS: Math.round((Date.now() - t0) / 1000), midShot: mid, pctMax: best,   // Feel 10/12: report BOTH; judge waits on game-s (this box runs game time several x slower)
+    ended: last && (last.result || (last.screen === 'result' ? 'result screen' : (last.screen !== 'game' ? 'left the level by itself (usually a win: 3 s win moment, then Home)' : 'next wave'))) });
 }
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), q = u.searchParams; let out;

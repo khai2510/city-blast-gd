@@ -32,10 +32,21 @@
     var WIP = [];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
-    // L10 Fire Lookout r1 (Lead 10/12, ?wip=1 only): lane A's live entry with TNT 11 -> 12 and bin D moved out from behind the tower
-    // into the open, in the tower's fall line. Surroundings/TNT only; yaw stays 0 (CAM-ONE).
-    if(/[?&]wip=1/.test(location.search) && W["Monorail Station"]){ var e10 = JSON.parse(JSON.stringify(W["Monorail Station"])); e10.tnt = 12;
-      (e10.set||[]).forEach(function(p){ if(p.id === "D"){ p.x = 3; p.z = -7; } }); W["Monorail Station"] = e10; }
+    // L10 Fire Lookout r2 (Lead 10/12: default; ?l10live=1 shows lane A's previous layout): lane A's entry, TNT stays 11; bin D moved out from behind the
+    // tower into its fall line (3,-7) (r1); front house C moved so the tower's legs show at the opening view (r2). Tower untouched,
+    // yaw stays 0 (CAM-ONE). r1 (TNT 12) measured too easy: LV/fire-lookout/LANE-B-MEASURE.md.
+    if(!/[?&]l10live=1/.test(location.search) && W["Monorail Station"]){ var e10 = JSON.parse(JSON.stringify(W["Monorail Station"]));
+      (e10.set||[]).forEach(function(p){ if(p.id === "D"){ p.x = 3; p.z = -7; } if(p.id === "C"){ p.x = -1; p.z = 16; } }); W["Monorail Station"] = e10; }
+    // L5 Red Barn option a (Lead 10/12, waits on Khai, ?wip=1 only): lane A's entry with the 4 silos rearranged 2 front / 2 back so they
+    // stop hiding each other and the barn's legs show. Silo sizes, barn, TNT and rules unchanged; yaw 0 (CAM-ONE).
+    if(/[?&]wip=1/.test(location.search) && W["Shot Tower"]){ var e5 = JSON.parse(JSON.stringify(W["Shot Tower"]));
+      var P5 = {"B":[-3,-12],"C":[13,-12],"E":[5,6],"F":[20,4]}; (e5.set||[]).forEach(function(p){ if(P5[p.id]){ p.x = P5[p.id][0]; p.z = P5[p.id][1]; } }); W["Shot Tower"] = e5; }
+    // L8 Coaling Tower r3 (Lead 10/12, ?wip=1 only): tier H measured too easy (first try 2/3). L8's live entry is lane D's merge:1 entry
+    // (TNT 8, B moved), and lane D loads after lane B, so under ?wip=1 only this key gets a getter that returns lane D's entry with
+    // lane B's change on top (wslv.js reads the lane entries after all lanes load). Hero unchanged, no yaw. Off ?wip=1 nothing is touched.
+    if(/[?&]wip=1/.test(location.search)){ var l8 = W["Airfield Tower"];
+      Object.defineProperty(W, "Airfield Tower", { enumerable:true, configurable:true, set:function(v){ l8 = v; },
+        get:function(){ if(!l8) return l8; var e = JSON.parse(JSON.stringify(l8)); e.tnt = 7; return e; } }); }
     // L10 Fire Lookout (Lead 10/12): loss line names only what the opening view shows; text only, lane A's layout untouched.
     if(W["Monorail Station"] && W["Monorail Station"].L) W["Monorail Station"].L.ftip = "Blow one side's legs to tip the tower.";
   })();

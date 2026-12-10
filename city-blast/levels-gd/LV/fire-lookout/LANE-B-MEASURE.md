@@ -15,3 +15,63 @@ Readout:
 - the start view hides the green bin D behind the tower and doesn't show which side faces the row;
 - L9 → L10: L9 is won with the free wrecking ball; L10 has no ball (chip shows "+" and a 360-coin shop), so L9's habit (ball + spread) led tester a into the 79–80 % near-misses. Only b (legs/stilts) carried a lesson across.
 Not level: the ball chip "+" / shop at 0 coins; "+1 TNT 150 · NEED MORE"; home pill count-up.
+
+## Round 1 (Lead 10/12, ?wip=1 only; ws-lv-b f3b30bf): TNT 11 → 12, bin D (3,−17) → (3,−7)
+Probe on live: cutting the lookout's +x legs drops it toward +x along z ≈ −7, landing around x 3, so D now sits in the open, in that fall line (the middle green bin of the row, fully visible). Before/after: `docs/levels/10-fire-lookout-laneb-r1-before-after.png`.
+
+| Player | Style | L9 | L10 run 1 | L10 run 2 | Phê | Note |
+|---|---|---|---|---|---|---|
+| d | spreads evenly | win 90 % | win 91 % (10/12, 1w) | — | 3 | one wave, 3 → 91 %; "too easy, no tension" |
+| e | aims at supports | win 98 % | win 99 % (12/12, 2w) | — | 3.5 | wave 1 tower + 3 houses chain, 65 %; one green tower left for wave 2 |
+| f | impatient, tallest | win 100 % | lose 68 % (12/12, 1w) | win 92 % (1w) | 4 | run 2: turned the view, blew the tower's left legs → it fell onto the row; tower legs hidden behind the front house at the start view |
+
+### RULES §9 gate table (lv.js check full + bots + testers)
+| Gate | Live (next 7764b06) | r1 |
+|---|---|---|
+| 0 card / A architecture (tower 34.9 m ≥ 30, sides ≥ 12, pad r 28, CAM-ONE, TNT ≥ 10, chain §8) | pass (spec + Figma missing) | pass (spec + Figma missing) |
+| 1 rest | 0 % ✓ | 0 % ✓ |
+| 3 best-3 one blast < 50 % (mass) | 54 % ✗ (game 50) | 80 % ✗ (game 62) |
+| 4 half bombs < 85 % (mass) | 80 % ✓ | 80 % ✓ |
+| 6 casual bot first try 80–90 % (+10 N) | 10/10 ✓ | 10/10 ✓ |
+| 7 TNT used 70–80 % | 78 % ✓ | 63 % ✗ |
+| spread-touch ≥ 70 % | 98 % ✓ (EASY) | 99 % ✓ (EASY) |
+| 8 AI testers first try ~2/3, phê ≥ 3.7 | 1/3 ✗, phê 3.3 ✗ | **2/3 ✓**, phê 3.5 ✗ |
+| 9 perf | 253 bodies | 253 bodies |
+
+Readout: r1 fixes the even-spread near-miss (d won 91 in one wave where a lost 79/64/80) and makes the tip visible (f), so first try reaches 2/3. Phê stays 3.5: the testers now call it "too easy, no tension", and gates 3/7 confirm it (three good bombs = 80 % of the mass; TNT used 63 %). The impatient player still loses run 1 because the tower legs are hidden behind the front house at the start view.
+Possible r2 (Lead to approve): keep D in the fall line, TNT back to 11 (tension, gate 7), and/or move front house C (−4, 8) so the tower's legs show at the start view.
+
+## Round 2 (Lead 10/12, last round, ?wip=1 only; code ws-lv-b 0fec6a2): TNT back to 11, D stays (3,−7), front house C (−4,8) → (−1,16)
+C was already at (−4,8) in live and r1 and hid the tower's right legs. Screenshots of 4 spots: (−4,14) still covers them, (9,13) hides B's legs, (−24,8) widens the frame. (−1,16) shows the tower legs fully, ~25 m from the tower, off the fall line (z ≈ −7), inside the pad; it partly hides D's legs. Before/after: `docs/levels/10-fire-lookout-laneb-r2-before-after.png`.
+
+| Player | Style | L9 | L10 run 1 | L10 run 2 | L10 run 3 | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| g | spreads evenly | win 100 % | win 98 % (10/11, 2w) | — | — | 3.5 | wave 1 tower + 3 houses 0 → 67 %; "too easy, never close to losing" |
+| h | aims at supports | win 97 % | win 98 % (10/11, 2w) | — | — | 4 | 2 per tower leg/stilt cluster → 71 % chain; one house's stilts hidden behind another, tap placed nothing |
+| i | impatient, tallest | lose 56, lose 59, win 100 | lose 49 % (11/11, 1w) | lose 74 % | win 85.0 % (8/11) | 3.5 | bodies first = 49 %; 2 legs not enough, 3 legs on the house side tipped it; "an impatient player always loses the first try" |
+
+### RULES §9 gate table, r1 vs r2 (lv.js check full + bots + testers + physprof)
+| Gate | Live | r1 (TNT 12) | r2 (TNT 11, C moved) |
+|---|---|---|---|
+| 0 / A architecture (tower 34.9 m, sides ≥ 12 m, pad r 28, CAM-ONE, TNT ≥ 10, chain §8) | pass | pass | pass |
+| spec + Figma | missing | missing | missing |
+| 1 rest | 0 % ✓ | 0 % ✓ | 0 % ✓ |
+| 3 best-3 one blast < 50 % (mass) | 54 % ✗ | 80 % ✗ | 80 % ✗ (game 64) |
+| 4 half bombs < 85 % (mass) | 80 % ✓ | 80 % ✓ | 87 % ✗ (game 70) |
+| 6 casual bot first try | 10/10 | 10/10 | 10/10 |
+| 7 TNT used 70–80 % | 78 % ✓ | 63 % ✗ | **76 % ✓** |
+| spread-touch ≥ 70 % | 98 % | 99 % | 99 % |
+| 8 testers L9 → L10 first try ≈ 2/3 | 1/3 ✗ | 2/3 ✓ | **2/3 ✓** (98 · 98 · lose 49) |
+| 8 phê ≥ 3.7 | 3.3 ✗ | 3.5 ✗ | **3.67 ✗** (3.5 · 4 · 3.5) |
+| 9 bodies | 253 | 253 | 253 |
+| 9 physprof L1–9 hashes | — | — | unchanged vs live (5449e90e · f3bce871 · 77a09a9e · 804a4809 · e0b18303 · 33054d51 · 5f70303a · 3f9736a2 · 8457597f) |
+
+**Verdict (Lead's ship rule: first try ≈ 2/3, phê ≥ 3.7, gate 7 ≥ 70 %): first try ✓, gate 7 ✓, phê 3.67 misses by 0.03 → PARKED after 2 rounds, live (lane A) stays.** r2 stays in lane B behind ?wip=1.
+Readout: r2 is the best of the three (first try 1/3 → 2/3, phê 3.3 → 3.67, gate 7 back in band). Remaining fun loss: the impatient player's first run (bodies, not legs) still loses, and for the other two it reads easy.
+Not level (for Feel/Lead): on L9 the tutorial hand pushes the wrecking ball before any TNT, and one tester spent the swing on the tower (56 %, "a trap"); after a ball swing the first BLAST didn't fire the placed TNT (needed a second press); the ball chip on L10 shows "+" with no count; "HOLD TO SEE" on the result card; taps on hidden stilts give no feedback.
+
+## Lead 10/12 decision: r2 is the default for L10
+The Lead overrode the ship rule. r2 beats live on every player measure; its only regression is bot gate 4 (80 → 87). The `?wip=1` gate is gone; `?l10live=1` shows lane A's previous layout.
+physprof (scripted charges), previous live build vs new default:
+- L1–9, L12, L32 unchanged: 5449e90e · f3bce871 · 77a09a9e · 804a4809 · e0b18303 · 33054d51 · 5f70303a · 3f9736a2 · 8457597f · b27bdf33 · 0ad23797.
+- L10 changes: e5cc0ce0 763 96.7 → 31ee4e78 884 97.2. With `?l10live=1` it is back to e5cc0ce0 763 96.7.

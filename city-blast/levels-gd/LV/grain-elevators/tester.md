@@ -81,3 +81,69 @@ TỔNG: người 3 · thắng lần đầu 0/3 · phê 1.7/5
 Confusing: target not shown while planning; the right row is seen end-on and looks like one tower; 1 TNT per leg drops almost nothing; the rule 'two legs on one side' is only on the lose card; the two camera angles look mirrored and TNT lands on other silos than meant.
 Samey: casual 'yes, a grind'; careful + impatient 'new: aim the fall and make dominoes' once the lose tip was read.
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.0/5
+
+# Re-test 10/12, &lvl7=1 (Level Art 525de0d, r1 tint), play.js ws-feel a0d5eff; players who cleared L1-6 (r1 dropped after 2 testers for r2)
+| Player | First try | Tries | % per blast | TNT | Phê |
+|---|---|---|---|---|---|
+| casual | no, 0/4 tries | 4 | 20→44→64.1 · 13→41.9→43.8 · 36→64.6 · 11→18.3→42→46.1 | 19/19 each | 2 |
+| careful | yes | 1 | 43.6 → 99.9 | 17/19 | 4 |
+r1 tint not noticed by either (all elevators read warm); views still mirror images (2/2); armed elevators hidden from the far side (2/2); casual: a swipe-1 tap put TNT on the near tower of the end-on line.
+
+## Finding for Level D (surroundings question): "2 TNT per elevator caps at ~64 %"
+Plan (casual tester, tries 1 and 3): 2 TNT on the visible front legs of every elevator (both lines), one blast, then the rest on stumps. Every elevator falls, but leg stumps and broken shells stay standing: 64.1 % and 64.6 % (shots r1/shot-024, shot-063/065). 85 % needs elevators to fall onto each other (two legs on the side toward the neighbour), and the end-on line's leg faces along the line are hidden in every view. Spread bot (bots.js) gets 92 % because it taps evenly per building, not 2 front legs.
+
+# Re-test 10/12, &lvl7=2 (Level Art dcd1d05: left wing brick red, right wing weathered grey incl. roofs + ground; physics unchanged), play.js ws-feel a0d5eff; 3 fresh players who cleared L1-6
+| Player | First try | Blasts | TNT | Seconds | % per blast | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes | 2 | 11/19 | 106 | 45 → 92 | 4 |
+| careful | yes | 2 | 15/19 | 157 | 41 → 100 | 4 |
+| impatient | yes | 5 | 19/19 | 191 | 22 → 37 → 42 → 48 → 99.9 | 3 |
+- Lines told apart: 3/3, by roof colour (red vs grey); only the corner tower (brown roof) is unclear. Views still near-mirror (2/2 who rotated), "roof colour is what stops the mix-up".
+- End-on line found: 3/3; only its front tower's legs are reachable until you rotate once (impatient never rotated and took it down one tower per blast).
+- TNT on the wrong building: 0/3 (r1: 1/2).
+- Armed towers: mostly visible; far-line TNT hidden behind the near line after rotating; stacked TNT hard to count.
+- Still confusing: towers with 1 TNT on a leg survive with no visible damage (3/3); the 85 % target only shows during the blast; the impatient run felt like losing until the last blast (48 → 99.9).
+vs before (next): first try 1/3 -> 3/3, phê 3.0 -> 3.7.
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
+
+# Re-test 10/12 on next cd24fec with &fx1275=1, 3 fresh players; each put ONE TNT on single legs of >= 2 elevators in blast 1
+| Player | First try | % per blast | TNT | Phê | Did the single TNT read as "something happened"? |
+|---|---|---|---|---|---|
+| casual | win | 31 → 99 | 16/19 | 4 | yes, but the singles' towers also fell from neighbours, so unclear |
+| careful | win | 19 → 99 | 17/19 | 4 | for the one that fell yes; 2 survivors only a small black scorch, had to zoom ("for a casual player: nothing happened") |
+| impatient | lose 82, win 92 on retry | 11 → 40 → 82 · 31 → 92 | 19/19 ×2 | 3 | 1 of 4 singles fell, 3 survived with almost no mark ("I wasted three TNT") |
+A single TNT sometimes fells a tower and sometimes leaves only a scorch: reads as random. Some taps placed nothing (count unchanged).
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
+<!-- merged by Lead 10/12: Level D notes below -->
+## Level D r1 / r1b 10/12 (Lead: surroundings/TNT only, no yaw per CAM-ONE) on next 077238e, testers cleared L1–6
+
+r1 (WIPX 2358d7f, hero layout → Khai row 35 option a): the V becomes one straight line of 9 elevators, 7 m apart, across the view; TNT 19.
+r1b (TNT only, V kept): TNT 19 → 22.
+
+| Variant | Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|---|
+| r1 line | a (careful) | thắng | 92.3 | 12/19,2w | 3 | all 9 + legs visible; 1 TNT per silo → 80 % domino; "too easy"; reads like a wall |
+| r1 line | b (spreader) | thắng | 92.3 | 14/19,2w | 4 | all visible; 1 per silo → 57 %, rest tips by itself |
+| r1 line | c (impatient) | thắng | 99.7 | 17/19,3w | 3 | 9 → 79.8 %; cleanup waves dull, taps on rubble place nothing, bonus jump 81 → 99.7 |
+| r1b V 22 | b (spreader) | thắng | 99.8 | 18/22,1w | 3 | 2 per tower, 4 spare; grey row partly hidden at start; "too easy" |
+| r1b V 22 | a (careful) | thắng | 92.4 | 22/22,3w | 4 | 1 per tower → 10 %, 2 per tower worked; grey row stacked behind, rotate needed |
+| r1b V 22 | c (impatient) | thua | 57 | 22/22,4w | 3 | 1 per leg area then tank bodies; run 2 win 97 % with two legs on one side |
+
+Bots (5 each): base casual 5/5, spread 5/5 (92 %); r1 casual 5/5 (90–98 %), spread 5/5 (92 %); r1b casual 5/5 (93–99 %), spread 5/5 (92 %).
+Before (lane A live): 1/3, phê 3.0; lane C: 3/3, phê 3.3.
+Reading: r1 fixes visibility (3/3 saw everything) but is too easy (3/3, TNT used 63–89 %) and phê stays 3.3 (cleanup waves dull). r1b (in my scope) 2/3 ≈ 67 %, TNT used on wins 82–100 %, phê 3.3; the end-on grey row still hides from the start view. Neither reaches phê 3.7.
+
+TỔNG r1: người 3 · thắng lần đầu 3/3 · phê 3.3/5
+TỔNG r1b: người 3 · thắng lần đầu 2/3 · phê 3.3/5
+
+## Level D r1 at TNT 14 (Lead: in-band version for Khai row 35) — WIPX 98e0177 on next 077238e, testers cleared L1–6
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b (spreader) | thắng | 87.5 | 9/14,1w | 3 | 1 TNT per tower → 87.5 % in one blast; "no puzzle" |
+| c (impatient) | thắng | 91.9 | 13/14,2w | 4 | 1 per tower → 79.5 %, wave 2 cleanup; relaxed |
+| a (careful) | thắng | 92.8 | 14/14,2w | 4 | 9 → 77 %, wave 2 on a standing red section; relaxed |
+
+All saw every elevator and its legs from the start view. First try 3/3 (wins 87.5–92.8 %, tighter than at 19: 92–99.7 %), phê 3.7 (19 TNT: 3.3), TNT used 64 / 93 / 100 %. The winning idea needs 9 TNT (one per tower), so fewer TNT tightens the cleanup, not the first wave.
+
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
