@@ -32,7 +32,11 @@ if (src.split(TF_OLD).length !== 2) { console.error('MISSING / DUPLICATE chargeF
 // removed the stop) is skipped while window.__noAuto(levelIdx) says so (fx1216.js: every level but L1, which has no BLAST button).
 const AU_OLD = 'if(L6.notes) toast("All set! Tap a charge to stop the fuse"); startCountdown(true); }', AU_NEW = 'if(window.__noAuto && window.__noAuto(levelIdx)){ window.__noAutoN = (window.__noAutoN || 0) + 1; } else { if(L6.notes) toast("All set! Tap a charge to stop the fuse"); startCountdown(true); } }   /* FIX-1239 */';
 if (src.split(AU_OLD).length !== 2) { console.error('MISSING / DUPLICATE the last-TNT auto countdown (FIX-1239)'); process.exit(1); }
-let out = src.split(FF_OLD).join(FF_NEW).replace(TF_OLD, TF_NEW).replace(AU_OLD, AU_NEW).replace(FIT_OLD, FIT_NEW).replace(A, '\n' + fs.readFileSync(path.join(__dirname, 'fx1216.js'), 'utf8').replace(/\s+$/, '') + A);
+// FIX-1255 (Lead 10/12, testers 37-58 "no win screen"): the win moment (uiclean: CLEARED + coin fly, then Home) holds 3.0 s instead of
+// 2.0 s; ?uichome=<ms> still wins, ?fx1255=0 = 2.0 s as before.
+const WH_OLD = 'var UIC_HOME_MS = Math.max(800, +(QS.get("uichome") || 2000));', WH_NEW = 'var UIC_HOME_MS = Math.max(800, +(QS.get("uichome") || (QS.get("fx1255") === "0" ? 2000 : 3000)));';
+if (src.split(WH_OLD).length !== 2) { console.error('MISSING / DUPLICATE the win-moment hold (FIX-1255)'); process.exit(1); }
+let out = src.split(FF_OLD).join(FF_NEW).replace(TF_OLD, TF_NEW).replace(AU_OLD, AU_NEW).replace(WH_OLD, WH_NEW).replace(FIT_OLD, FIT_NEW).replace(A, '\n' + fs.readFileSync(path.join(__dirname, 'fx1216.js'), 'utf8').replace(/\s+$/, '') + A);
 out = out.slice(0, t) + MARK + out.slice(t);
 fs.writeFileSync(OUT, out);
 console.log('ok   camera: the post-blast reframe is one glide (rest pose solved in frame 1, eased once)  -> ' + path.basename(OUT));
