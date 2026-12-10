@@ -9,3 +9,5 @@
 Chung: bot thắng 10/10 nhưng người thua 2/3: bot đặt bom chân, người thường đặt cao hơn. Câu khi thua chỉ hiện sau khi thua. Gợi ý "DOUBLE-TAP THE TNT!" hiện sau lần xoay đầu (UI, ngoài scope).
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 3/5
+
+Lead 10/12: chọn đưa W2 lên (mọi cổng máy đạt; 2 trận thua có lý do đọc được). Vòng tester tới: thêm 3 tester để xác nhận; nếu vẫn ≤ 1/3 thì làm một vòng dễ hơn.
