@@ -54,6 +54,9 @@
     if(/[?&]wip=1/.test(location.search)){ var hc = JSON.parse(JSON.stringify(L["Harbour Crane"])), HCP = {"D":[-20,-3],"E":[17,-12],"F":[-23,5],"G":[23,5]};
       hc.add.forEach(function(a){ var q = HCP[a.id]; if(q){ a.x = q[0]; a.z = q[1]; } }); ["F","G"].forEach(function(k){ delete hc.L.base[k]; }); hc.L.base.H = "stiff"; hc.add.push({"id":"H","kind":"wsBlock","mat":"concrete","x":-19,"z":-15,"hx":3,"hz":3,"ns":4,"seed":11,"flat":true}); hc.L.sol = hc.L.sol.concat([["tnt","H:z+",0,0],["tnt","H:z+",0,1]]); hc.L.bot.hints = hc.L.bot.hints.concat([["A","H:z+",1],["A","H:z+",1]]); L["Harbour Crane"] = hc; }
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
+    // L6 Seaside Pier r1 (Lead 10/12, WIP only until approved): lane A's live entry (loads before this file) copied, bath houses spaced a little apart (yaw tried: the opening camera snaps to the nearest face and turns 45 deg, so yaw changes nothing; kept 0); TNT 16 kept
+    if(/[?&]wip=1/.test(location.search) && W["Gas Works"]){ var gw = JSON.parse(JSON.stringify(W["Gas Works"])), GX = window.__wsGW || {yaw:0, xs:{"B":-28.5,"C":-18.5,"D":-10,"E":19.5,"F":29}, r:33};
+      gw.L.yaw = GX.yaw; gw.L.pad = {"dx":0,"dz":0,"r":GX.r}; gw.set.forEach(function(b){ if(GX.xs[b.id] != null) b.x = GX.xs[b.id]; }); W["Gas Works"] = gw; }
   })();
   // ---- lane C builders (copied helper header of wslv-hero.js; structure = ladder members, everything seen = decor on them; no new member key, D-blast-NONEW)
   (function(){
