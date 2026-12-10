@@ -33,7 +33,8 @@ const rect = (sel) => p.evaluate((s) => { const e = document.querySelector(s); i
 const tapSel = async (sel) => { const b = await rect(sel); if (!b) return false; await p.touchscreen.tap(b.x + b.w / 2, b.y + b.h / 2); await p.waitForTimeout(500); return true; };
 const state = () => p.evaluate(() => { const s = window.__blast.state ? window.__blast.state() : {};
   const tnt = s.stock && s.stock.tnt != null ? s.stock.tnt : (s.left != null ? s.left : null);
-  return { screen: s.screen, phase: s.phase, wave: s.wave, placed: s.placed, level: s.level, name: s.name, tntLeft: tnt,
+  return { screen: s.screen, phase: s.phase, wave: s.wave, placed: s.placed, level: s.level, name: (function(){ try { const l = window.__blast.levels()[(s.level || 1) - 1]; return (l && l.name) || s.name; } catch (e) { return s.name; } })(),   // Feel 10/12: the displayed name (s.name is the data name until the level is built: L11 'Dome Hall' vs 'Hop Kiln')
+    tntLeft: tnt,
     pct: s.pct != null ? Math.round((s.pct <= 1 ? s.pct * 100 : s.pct)) : null, need: s.target != null ? Math.round(s.target * 100) : 85, result: s.result || null,
     endWhy: (function(){ try { const f = window.__blast.fx1216; return f ? JSON.stringify({ ends: f.ends, lockVeto: f.lockVeto }).slice(0, 300) : undefined; } catch (e) { return undefined; } })(),   // Feel 08/12: why the level ended (soft-lock C1)
     card: s.screen === 'result' ? ['rTitle', 'rPct', 'rWhy', 'rTip'].map(i => (document.getElementById(i) || {}).textContent || '').filter(Boolean).join(' · ') : undefined }; });
