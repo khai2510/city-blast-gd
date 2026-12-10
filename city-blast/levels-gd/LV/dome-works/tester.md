@@ -9,3 +9,12 @@ bots.js spread 3/3, 96 %
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.0/5
 
 > NOTE (Lead 10/12): the runs above used play.js before ws-feel 6d5a144. On L28 lane C found 1 tap = 3 TNT in every run (harness bug, not the level); its re-measure on the fixed play.js won 2/2, phê 4. Treat the L28 numbers above as INVALID; the L36 "swipe placed TNT" note and possibly its TNT counts are suspect too. L31/L32 had no such symptom but were not re-run.
+
+<!-- merged by Lead 10/12: lane C notes below -->
+
+# Lane C re-check (10/12, play.js fc60364 = after the ws-feel "pending" fix)
+r5 trial (WIP, TNT 23): testers 2/2 (90.8 % @ 12/23, 90 % @ 11/23), phê 4/4.
+LIVE (TNT 21) on the fixed harness: testers 2/2 (86 % @ 12/21, 91 % @ 17/21), phê 4/4; blue building never touched.
+TỔNG (live, fixed harness): người 2 · thắng lần đầu 2/2 · phê 4.0/5
+→ lane A's 0/3 (all 21/21 TNT spent) came from the harness bug (1 tap = 3 placements), not the level. r5 dropped; live 28 unchanged.
+Left: the dome needs 4–5 TNT stacked on its base (first single charge on it does nothing); 85 % target not shown while planning (Feel/Khai).

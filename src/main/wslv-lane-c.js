@@ -36,8 +36,6 @@
       L["Lift Bridge"] = lb; }
     // 27 r1 LIVE (Lead approved 10/12; "too easy, TNT to spare": testers 3/3 at 36-64 % TNT, no blue): live layout kept; one blue keep behind the clock tower (a back-side charge drops the tower on it), pad r 19.1 -> 22, TNT 11 -> 8 (picked over r2 at 7: testers used 90 %, bots 87 %)
     { L["Tock Yard"] = {"tnt":8,"L":{"pad":{"dx":0,"dz":-1,"r":22},"keeps":[{"kind":"keep6","x":0,"z":-14,"floors":2,"cx":2,"cz":2,"name":"the school","role":"school","fixType":"school"}]}}; }
-    // 28 r5 (Lead 10/12; lane A testers 0/3 at 78-83 %, phê 2.0: close losses, every run 3-8 % short): layout kept, TNT 21 -> 23
-    if(/[?&]wip=1/.test(location.search)){ var dw = JSON.parse(JSON.stringify(L["Dome Works"])); dw.tnt = 23; L["Dome Works"] = dw; }
     // 25 r4 (Lead 10/12, WIP only until it measures better): 4 stiff 23 m sheds (pierTnt 2: 2 legs x 2 TNT) in two rows along the tram lane (x +-14, z -15 / +17), out of the tower's side-fall band; the lane ahead stays clear for the forward fall
     if(/[?&]wip=1/.test(location.search)){ var td = JSON.parse(JSON.stringify(L["Tram Depot"])), SH4 = [["W",-14,-15,2],["V",-14,17,4],["E",14,-15,6],["F",14,17,8]], NX = 3;
       td.set = td.set.filter(function(b){ return b.id === "T"; }).concat(SH4.map(function(q){ return {"id":q[0],"kind":"wsSawShed","x":q[1],"z":q[2],"hx":7,"hz":8,"ns":5,"nx":NX,"sh":4.4,"seed":q[3]}; }));
