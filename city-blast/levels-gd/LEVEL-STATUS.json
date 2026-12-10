@@ -1061,7 +1061,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "first-try win in band, tight on TNT, best-3 95 %, TNT 9 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 1/3 (95/69/67), phê 3.0; drums hidden; lose line is the only clue.",
+   "issue": "first-try win in band, tight on TNT, best-3 95 %, TNT 9 ≤ 20 (RULES §3 needs > 20) | Lane B measure 10/12 on next ee010dc (ws-lv-b 6c44a01): AI testers first try 1/3 (95/69/67), phê 3.0; drums hidden; lose line is the only clue. | lvart drums (ws-lvart 7d58762) testers 10/12: 0/3 (47/73/81), phê 2.7; drums still unseen behind the shield. Backup r3 WIP bots casual 10/10, spread 77-82 %.",
    "next": "raise the curve (CURVE-1208 priority 5)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",

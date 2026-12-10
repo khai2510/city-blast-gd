@@ -24,3 +24,15 @@ TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
 | a | thua | 73 | 9/9,2w | 2 | drums invisible; hall shell stays; roof looks like paper |
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
+
+## AI tester 10/12 — live L40 + Level Art drums (ws-lvart 7d58762: signal-red skin, dark lid) on next f3afbf3, 9 TNT (play.js, 3 players)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c | thua | 47 | 9/9,1w | 3 | never found the drums; run 2 win 88.6 % (shield first, then the rink) |
+| b | thua | 73 | 9/9,1w | 2 | drums tiny behind the front, seen only after turning; no visible chain; 53, 66 next |
+| a | thua | 81 | 9/9,2w | 3 | one tiny red barrel, did nothing; following the hint literally made it worse; run 3 win 97 % |
+
+Red skin alone does not help: the drums sit behind the shield piers (Level Art said the same). Backup r3 (WIP, ws-level 90119a7: shorter, lower shield, 11 TNT) bots: casual 10/10, even spread 77-82 %.
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.7/5
