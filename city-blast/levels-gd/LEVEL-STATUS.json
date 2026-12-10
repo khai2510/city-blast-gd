@@ -99,19 +99,19 @@
    "tier": "N",
    "lesson": "Two legs side by side tip it over",
    "tnt": 12,
-   "firstTryWin": "10/10 casual · 10/10 expert",
+   "firstTryWin": "1/3 AI testers (Level D r1: side buildings re-spaced, 12 TNT, ws-level on next 7764b06); r1 at 11 TNT 0/3 phê 4.0",
    "band": "first-try win 80–90 %, TNT used 70–80 %",
    "tntUsedOnWin": 70,
    "bigCollapse": null,
-   "testerPhe": null,
+   "testerPhe": 3.8,
    "gatesFailed": [
     "6",
     "7"
    ],
    "meetsStandard": false,
-   "issue": "too easy, TNT used in band",
+   "issue": "too easy, TNT used in band | Level D r1 10/12: all 5 buildings readable from the opening view; 11 TNT 0/3 phê 4.0, 12 TNT 1/3 (94.2/61/83.4) phê 3.8; bots casual 5/5, spread 98-99 %; gate 3 46 %, gate 4 39 %.",
    "next": "raise the curve (CURVE-1208 priority 5)",
-   "updated": "2026-12-09",
+   "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 48,
    "half": 62,
@@ -1381,7 +1381,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "Lane B r2 new layout went live (Lead 10/12): testers first try 0/3 -> 3/3, phê 3.2 -> 3.5. Lane D entries removed (d4d7646).",
+   "issue": "Lane B r2 new layout went live (Lead 10/12): testers first try 0/3 -> 3/3, phê 3.2 -> 3.5. Lane D entries removed (d4d7646). | Lane B measure 10/12 on next 62635e8 (ws-lv-b b7ad99e): testers 2/3, phê 3.7, spread 82.",
    "next": "owned by lane B (LV/twin-hoppers)",
    "updated": "2026-12-10",
    "source": "Lead 10/12 (lane B r2) + lane D history",
@@ -1408,7 +1408,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT, best-3 65 %, TNT 20 ≤ 20 (RULES §3 needs > 20) | 10/12 review: spread 69 % but humans 3/3 first try (96-100 %, 16-20/20 TNT, phê 4.0); the lesson is 'bring the heavy piece down, then crack it' (2 waves), so spread one-blast is low by design. N band 80-90 %: 3/3 on 3 players is not out of band; TNT used 80-100 %.",
+   "issue": "too easy, tight on TNT, best-3 65 %, TNT 20 ≤ 20 (RULES §3 needs > 20) | 10/12 review: spread 69 % but humans 3/3 first try (96-100 %, 16-20/20 TNT, phê 4.0); the lesson is 'bring the heavy piece down, then crack it' (2 waves), so spread one-blast is low by design. N band 80-90 %: 3/3 on 3 players is not out of band; TNT used 80-100 %. | Lane B 10/12 next 62635e8: testers 3/3 (too easy at 20 TNT), phê 3.5, spread 69.",
    "next": "no change (Level D 10/12): in band for N; spread exemption like 37/47 (humans prove the lesson)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
@@ -1457,7 +1457,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "b+c done (Lead 10/12): testers 2/3 first try, phê 4.0. Spread / casual bots stay low because the RC piers need stacking (lesson; RC = D-blast-RC, a) is with Khai). One side tower still sits behind the main tower from the opening view (tester c).",
+   "issue": "b+c done (Lead 10/12): testers 2/3 first try, phê 4.0. Spread / casual bots stay low because the RC piers need stacking (lesson; RC = D-blast-RC, a) is with Khai). One side tower still sits behind the main tower from the opening view (tester c). | Lane B 10/12 next 62635e8 (partial, 2 testers): 0/2 first try, both won on retry, phê 3.5, spread 17; 'same legs' lose line misleads.",
    "next": "Lead: merge 8c94954 (accepted like 37/47/53); RC pier option a) waits on Khai",
    "updated": "2026-12-10",
    "source": "lane D fix on ws-level, casual 10 runs in build",
@@ -1484,7 +1484,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "r2 (blue houses 2.5 m out, 7 TNT): testers 2/3 first try (87.8, 88.6 %), the loss a near miss 84 % (blue hit), phê 4.0. Slightly above the H band (~1/3) but losses now near (was 32-79 % on blue hits). | Lane A hard measure 10/12 on next bf3e178: testers 1/3 (76 blue 9 % / 78 blue 44 % / 93 win), phê 2.7; spread 79 %; careful plans lose on blue, quick low placement wins. | r1 10/12 (WIPX, blue to ±16.5): testers 2/3 (97.2/95.2/81 near-miss), phê 3.3; no blue damage in 5 runs; wins used 5/7 TNT (easier than H).",
+   "issue": "r2 (blue houses 2.5 m out, 7 TNT): testers 2/3 first try (87.8, 88.6 %), the loss a near miss 84 % (blue hit), phê 4.0. Slightly above the H band (~1/3) but losses now near (was 32-79 % on blue hits). | Lane A hard measure 10/12 on next bf3e178: testers 1/3 (76 blue 9 % / 78 blue 44 % / 93 win), phê 2.7; spread 79 %; careful plans lose on blue, quick low placement wins. | r1 10/12 (WIPX, blue to ±16.5): testers 2/3 (97.2/95.2/81 near-miss), phê 3.3; no blue damage in 5 runs; wins used 5/7 TNT (easier than H). | r2 10/12 (WIPX, TNT 6): testers 2/3 (88.8/88.6/81.4), phê 3.3; wins now tight (all 6 used), loss near-miss; bots casual 4/4, spread 4/4 at 91-92 %.",
    "next": "Lead: accept r2 (40b3e18) or keep live; 2 rounds used",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
@@ -1509,7 +1509,7 @@
     "7"
    ],
    "meetsStandard": false,
-   "issue": "too easy, tight on TNT | 10/12 TUNE test: weaker mid piers (rc) or hold 1.5 drop casual bots 7/10 -> 2/10 (early lopsided fall spoils the cleanup); the standing frame after wave 1 IS the lesson (cracked RC stays cracked). Low phê (3.0) is the silent settle between waves (Feel) and the dollhouse skeleton look (Level Art). | r1 rcKeep (ab7f50c): testers 3/3, phê 3.0 -> 3.7; N band kept.",
+   "issue": "too easy, tight on TNT | 10/12 TUNE test: weaker mid piers (rc) or hold 1.5 drop casual bots 7/10 -> 2/10 (early lopsided fall spoils the cleanup); the standing frame after wave 1 IS the lesson (cracked RC stays cracked). Low phê (3.0) is the silent settle between waves (Feel) and the dollhouse skeleton look (Level Art). | r1 rcKeep (ab7f50c): testers 3/3, phê 3.0 -> 3.7; N band kept. | Lane B 10/12 next 62635e8: spread 85 (no testers).",
    "next": "Lead: merge ab7f50c (phê up, band kept)",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
@@ -1535,7 +1535,7 @@
     "A"
    ],
    "meetsStandard": false,
-   "issue": "r1 (blue houses further out) parked by Lead: H band 1/3 reached; phê 3.3 < 3.7 because the third tower R hides behind the right tower from the opening view (all 3 testers). Moving R + bridge U is a hero change -> Cần Khai. | Lane B measure 10/12 on next f3afbf3: testers 0/3 (1/9 runs won), phê 2.7, spread 87; spire beside the blue tower sinks onto it (blue 11-36 %) even when hit on the far side; 3 spires read as 2. | r1 10/12 (WIPX, school x -13): testers 2/3 (94.7/88.4/38), phê 3.8, blue 0 in 5 runs; wins used 3-5 of 8 TNT (easier than H).",
+   "issue": "r1 (blue houses further out) parked by Lead: H band 1/3 reached; phê 3.3 < 3.7 because the third tower R hides behind the right tower from the opening view (all 3 testers). Moving R + bridge U is a hero change -> Cần Khai. | Lane B measure 10/12 on next f3afbf3: testers 0/3 (1/9 runs won), phê 2.7, spread 87; spire beside the blue tower sinks onto it (blue 11-36 %) even when hit on the far side; 3 spires read as 2. | r1 10/12 (WIPX, school x -13): testers 2/3 (94.7/88.4/38), phê 3.8, blue 0 in 5 runs; wins used 3-5 of 8 TNT (easier than H). | r2 10/12 (WIPX, TNT 6) 6 testers: 1/6 (plain 1/3 phê 3.2, lvspire 0/3 phê 3.7); blue losses back (7/42/20 %); everyone saw 2 spires at start even with lvspire. r2 not for live; r1 stays.",
    "next": "Lead merges 81bff86; R/U move waits on Khai",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",

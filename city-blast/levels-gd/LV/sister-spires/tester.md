@@ -30,3 +30,18 @@ TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.3/5 — park (Lead): th
 Lane B before (x -9): 0/3 (1 win in 9 runs), blue 11–36 %, phê 2.7. Now 2/3, blue 0 in 5 runs, phê 3.8. 2/3 is above H ≈ 1/3 and the wins used 3–5 of 8 TNT. Still seen: the 3rd spire hides behind the tall one from the start view (Level Art / opening); bridge slab hangs after one tower falls.
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.8/5
+
+## AI tester 10/12 — r2 (WIPX: r1 + TNT 8 -> 6), with and without Level Art `&lvspire=1` (ws-lvart bef9c42, back spire R darkened), next 7764b06 (play.js ws-feel 4fdd4d4)
+
+| Build | Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|---|
+| plain | c (impatient) | thắng | 91 | 6/6,2w | 3 | saw 2 spires; bridge hangs |
+| plain | b (spreader) | thua | 37.7 | 6/6,1w | 3.5 | saw 2 (overlap); run 2 win 91.7 % after rotating |
+| plain | a (careful) | thua | 90.6 | 6/6,1w | 3 | blue 7 % (faces toward the camera); 38, 23.9 next |
+| lvspire | a (careful) | thua | 91 | 3/6,1w | 4 | blue 42 %; saw 2 at start, 3 after a swipe; run 2 win 90.7 % |
+| lvspire | b (spreader) | thua | 38 | 6/6,1w | 4 | dark spire hidden behind the right one; run 2 win 90 % |
+| lvspire | c (impatient) | thua | 60 | 6/6,2w | 3 | dark steel cage stands after 2 TNT; 44, 90 (blue 20 %) next |
+
+First try 1/6 (plain 1/3, phê 3.2; lvspire 0/3, phê 3.7). All 6 counted 2 spires at the start, with or without lvspire: darkening R does not reveal it, it sits almost exactly behind Q from the opening view. Blue losses are back at 6 TNT (7, 42, 20 %): with less TNT people put charges on the camera-facing faces and the spires fall toward the blue. r2 is too hard and loses the blue fix; not for live. r1 (8 TNT, live) stays.
+
+TỔNG: người 6 · thắng lần đầu 1/6 · phê 3.4/5
