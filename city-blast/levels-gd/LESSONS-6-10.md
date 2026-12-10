@@ -46,3 +46,20 @@ Số: bot thường 10 lượt 08/12 + tester AI (màn 6, 7) + `lv.js check --fa
 Với đề xuất này, đoạn 6–10 dạy 3 bài khác nhau: quét (6), mở lớp (8), trọng lực (10). Các màn nghỉ 7 và 9 xen giữa. Câu "hai chân cạnh nhau" chỉ còn ở màn học 1–5.
 
 Cách làm: một màn một lúc, theo thứ tự 6 → 8 → 10 → 7 → 9. Mỗi màn: phiếu → Figma → dựng → `lv.js check` → tester AI → báo cáo bảng cổng.
+
+## 4. Số hiện tại 10/12 (chưa sửa thêm; P2: chờ số tester thật ngày mai trên next)
+
+| Màn | Bậc | Bản live | Tester AI thắng lần đầu | Phê | Bot 10/12 (casual · spread) | So với dải | Bài học thực tế đang chơi |
+|---|---|---|---|---|---|---|---|
+| 6 Seaside Pier | Thường | 16 TNT, 6 nhà tắm | 3/3 (92–99,6) | 4,0 | 5/5 · 5/5 | đúng dải trên (dễ) | quét: thả toà cao lên dãy nhà ✓ |
+| 7 Grain Elevators | Nghỉ | 19 TNT, chữ V 9 tháp | 6/6 hôm nay (92–100) | 3,7 | 5/5 · 5/5 | dễ hơn dải; bản 14 TNT chờ Khai dòng 36 | 2 hàng tháp đổ chùm, cần xoay camera thấy hàng sau |
+| 8 Coaling Tower | Khó | **7 TNT chốt** (c1e092c), tháp nước B dời ra (−19,−8) | 4/6 (86–87,5 + 2 thua của làn B) | 3,9 | 0/5 · 5/5 | đúng Khó: thắng sát vạch, lật kèo bằng quả cuối | dồn bom vào 3 tháp cao, cabin để đổ theo |
+| 9 Water Tower | Nghỉ | 10 TNT + Wrecking Ball | 7/8 (85–97) | 3,4 | 5/5 · 5/5 | đúng dải nghỉ | thử quả lắc (Ball), không phải bài học phá |
+| 10 Fire Lookout | Thường | 11 TNT | 3/3 (91–99) | 4,0 | 5/5 · 5/5 | đúng dải trên (dễ) | dãy nhà đổ chùm + tháp canh rơi |
+
+**Nhận xét:**
+- Bài học 6–10 đã khác nhau hơn 08/12: quét (6), đổ chùm 2 hàng (7), dồn bom tháp cao (8), quả lắc (9), dãy nhà + tháp (10). Bài "Phá trước, mở sau" (L3) và "Phá trên, gỡ dưới" (L4) trong §3 chưa được dựng. Đây là thay đổi lớn, chờ Khai duyệt phiếu.
+- Màn 6 và 10 đều dùng 100 % TNT: tester dồn hết số còn lại vào đợt cuối, nên "TNT dùng" của tester không đo độ chặt. Dùng % bot spread để đo thay.
+- Màn 7 dễ hơn dải. Bản 14 TNT (3/3 ở 87,5–92,8, phê 3,7) đang ở WIPX, chờ Khai dòng 36.
+- Câu gợi ý thua màn 8 "Two legs side by side, on every building" không làm được với 7 TNT (6 toà × 2). Câu đề xuất "Two legs side by side on each tower. It falls that way." đã gửi Khai qua Lead.
+- Cả 9 tester hôm nay đều muốn thấy % cần đạt khi đang đặt TNT. Việc này thuộc Feel/UI, đã vào dòng 20/40 của Khai.
