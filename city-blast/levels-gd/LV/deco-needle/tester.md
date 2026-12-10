@@ -9,3 +9,21 @@
 | c | thua | 32 | 5/7,1w | 3 | lost all 3 (32 blue,73,69 blue); fall direction random; timber stumps |
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.3/5
+
+## AI tester 10/12 — r1 (81bff86): blue houses 2.5 m out, TNT 8
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c | thắng | 85.1 | 8/8,2w | 4 | timber stubs need 2nd wave; thin margin |
+| a | thắng | 88.1 | 8/8,2w | 4 | needle folds straight down |
+| b | thua | 35 | 6/8,1w | 3 | blue hit; timber skeletons stand; tap-remove adds TNT |
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
+
+## AI tester 10/12 — r2 (40b3e18): blue houses kept out, TNT 7
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b | thắng | 88.6 | 7/7,2w | 4 | w1 83% then cleanup |
+| c | thắng | 87.8 | 7/7,2w | 4 | needle straight down; cleanup wave |
+| a | thua | 84 | 5/7,1w | 4 | needle fell on front blue; won run2 92.6 |
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 4.0/5
