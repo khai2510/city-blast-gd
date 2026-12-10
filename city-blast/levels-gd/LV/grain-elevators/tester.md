@@ -57,3 +57,17 @@ Confusions:
 - First blasts of single TNTs on legs do little until two legs on one side go (the lesson, learnt by the second blast).
 
 TỔNG: người 5 · thắng lần đầu 4/5 · phê 4/5
+
+# Re-test 10/12 (Lead: after Feel's camera, next + ws-feel 21a9a18 local build, not pushed)
+
+bots.js spread (tap bot): 3/3 wins, 92 %.
+
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| 1 casual | lose | 31 | 19/19 | 2 | unfair | 2 | TNT on the middle of each elevator: walls blown, frames stand (12 %); taps aimed at the legs landed on the walls |
+| 2 spread | lose | 25 | 19/19 | 1 | unfair | 1 | the right arm stacks into one column in the opening 45-degree view; could not tell which elevator a TNT was on |
+| 3 impatient | lose | 36 | 19/19 | 2 | hard | 2 | 2 elevators tipped (legs hit by chance); 3 empty frames left |
+
+Same opening view on next without ws-feel (play.js shot): the chevron's right arm runs along the 45-degree sight line, 4 elevators stacked; the level is small on screen, legs tiny.
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 1.7/5

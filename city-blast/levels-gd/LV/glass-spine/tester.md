@@ -92,3 +92,21 @@ Over 4 rounds at 24–25 TNT: 0/12 first tries; at 26 (round 1, healing-look cor
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 3/5
 
 Lead 10/12: 26 TNT approved (SH band; losses now come from cleanup = the right kind). Parked.
+
+## AI tester 10/12 — live on next f852714 (26 TNT, rcKeep)
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b | thua | 23 | 26/26,3w | 2 | lost all 3 (23,17,68); tower floats on core after base gone; core shrugs 11 TNT |
+| c | thua | 17 | 26/26,4w | 2 | lost all 3 (17,70,77); tower floats on columns after podium gone; core blocks shrug 14 TNT |
+| a | thua | 20 | 26/26,3w | 3 | lost all 3 (20,80,80); glass-only waves; wings grind; tower froze leaning |
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
+
+## AI tester 10/12 — r1 (19a72b5): podium 1 storey, wings 2 storeys
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b | thua | 13 | 26/26,3w | 4 | glass only; won run2 86 (podium then core 6 TNT) |
+| c | thua | 23 | 26/26,5w | 3 | core ground hidden by podium; won run2 87 |
+| a | thua | 17 | 26/26,3w | 2 | lost all 3 (17,77,47); floats on 2-3 columns several waves |
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.0/5 (trước 2,3) · 2/3 thắng ở lần 2 · bot casual 0/10, spread 0/10 (25 %)

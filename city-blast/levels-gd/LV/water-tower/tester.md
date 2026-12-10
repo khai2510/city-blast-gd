@@ -20,3 +20,12 @@ TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.2/5
 First try 3/3; phê 3.7. Ball UI notes (zoom-out after a swing, dead taps, wrong count, cancel) → Feel.
 
 TỔNG: người 8 · thắng lần đầu 7/8 · phê 3.4/5
+
+# Re-test 10/12 on next fee8dd0 (Feel FIX-1254..1258, CAM_NEAR): bots.js spread 3/3, 91 %
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| casual | win | 86 | 9/10 | 1 + 3 swings | ok | 3 | 2 forced swings 9.5 %; after the blast 63 %, a 3rd swing + settle -> 86 % |
+| spread | win | 98 | 10/10 | 1 | easy | 4 | cancelled the ball via the chip's X; 3/3/2/2 split, clean |
+| impatient | lose | 56 | 10/10 | 1 | unfair | 2 | tutorial dim came ~1 s late, then TNT taps did nothing silently; accidental first swing into a cabin; level ended with 1 ball charge unused |
+Hand now points at the ball chip (fixed). Open UI: TNT silently blocked during the forced step; level ends with ball charges left; after a win MAP started Level 1 (no replay).
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.0/5

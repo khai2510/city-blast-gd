@@ -26,8 +26,9 @@ const ALL = ['t2ref', 'tnt', 'timber', 'dbltap', 't2l1', 't2l2', 'blast', 'brick
 // Feel 10/12 (lane A L9, 5/5 testers never saw the Wrecking Ball card, booster locked): the seed marked EVERY card claimed, the comment's
 // "except the current level's" was not implemented. Now a card whose level (this build's INTRO schedule, read once from the game) is the
 // tested slot or later stays unseen, as for a fresh player who just reached it (the card fires, its free uses are granted).
+// Feel 10/12 (UX-216): boosters whose card came before the slot are also marked introduced (save.bseen), as for a player who claimed them.
 let SCHED = null;
-const seed = (lv, skip) => `(()=>{try{if(!sessionStorage.getItem('tSeed')){sessionStorage.setItem('tSeed','1');${SIG ? `localStorage.setItem('${K}.lv7o','${SIG}');` : ''}const d={};${JSON.stringify(ALL.filter(k => !(skip || []).includes(k)))}.forEach(k=>{d[k]={c:1,f:1}});localStorage.setItem('${K}',JSON.stringify({cv:6,level:${lv},coins:0,upg:{},intro:d,tutv:2}));}}catch(e){}})()`;
+const seed = (lv, skip) => `(()=>{try{if(!sessionStorage.getItem('tSeed')){sessionStorage.setItem('tSeed','1');${SIG ? `localStorage.setItem('${K}.lv7o','${SIG}');` : ''}const d={};${JSON.stringify(ALL.filter(k => !(skip || []).includes(k)))}.forEach(k=>{d[k]={c:1,f:1}});localStorage.setItem('${K}',JSON.stringify({cv:6,level:${lv},coins:0,upg:{},intro:d,tutv:2,bseen:${JSON.stringify(Object.fromEntries(['wreck', 'net', 'sky'].filter(k => !(skip || []).includes(k)).map(k => [k, 2])))}}));}}catch(e){}})()`;
 let ctx = null, p = null, n = 0;
 const rect = (sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; }, sel);
 const tapSel = async (sel) => { const b = await rect(sel); if (!b) return false; await p.touchscreen.tap(b.x + b.w / 2, b.y + b.h / 2); await p.waitForTimeout(500); return true; };

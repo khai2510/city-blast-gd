@@ -14,7 +14,7 @@ First try 4/6 = 67 %; losses 54 %, 48 % (TNT on stall bodies only popped roofs);
 First try 4/5 = 80 % (band 80–90 %), the loss is near (72 %). TNT used on wins 75–100 % (avg 88 %).
 Open: from the front, the tower's legs sit behind the front stalls; 2 of 5 found them only after the camera turn or the first blast.
 
-TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.8/5
+(earlier total) người 5 · thắng lần đầu 4/5 · phê 3.8/5
 
 ## Round 2: yaw 0, tower 30.2 m, kiosk removed, 12 TNT, 5 runs
 win 97 % · lose 76 % · lose 74 % · lose 72 % · win 99 % → first try 2/5; phê 4,2,3,2,5. Losses are near (72–76 %), all 12/12 used on walls/tops.
@@ -30,7 +30,7 @@ Tower legs still found only after turning the camera (2 of 5). → Round 3: 14 T
 | 5 | win | 98 | 8/14 | 3 | easy | 5 | two side-by-side leg TNTs dropped the tower |
 First try 4/5 = 80 % (band 80–90 %). Lesson read by the winners (legs / stilts). Open: tower legs behind the front stalls at the start camera.
 
-TỔNG: người 5 · thắng lần đầu 4/5 · phê 3.6/5
+(earlier total) người 5 · thắng lần đầu 4/5 · phê 3.6/5
 
 ## Round 4 (next b129954 + Level Art: stalls between the tower columns removed), 14 TNT, 5 runs
 win 97 · lose 73 · win 99 · lose 50 · win 97 → first try 3/5; phê 4,2,4,2,4 = 3.2. Losses: tower legs still read as hidden behind the front houses (run 2); one 14-TNT single blast on bodies (run 4).
@@ -43,3 +43,22 @@ lose 74 · lose 29 · win 95 · lose 74 · lose 75 → 1/5; phê 3, 1, 5, 2, 3. 
 ## Layout round (Lead-allowed): front stall pairs wider (B/C ±12, D/E ±17, F/G ±22), tower legs fully visible, 14 TNT, 5 runs
 win 100 · win 99 · win 99 · lose 57 · win 97 → 4/5; phê 4, 3, 4, 2, 4 = 3.4. Legs now found; losses are TNT on wall bodies / roofs.
 Fun < 4 → stays parked at 34ac630 (lane entry reverted to that state).
+
+# LVPROC3 spread rounds (10/12, Lead: spread tester lost 3/3; bot spread one blast 33 %)
+
+## Round 1 (f643640): tower pair reach 1.6 -> 2.6, stall V 1.7 m wider
+Probe spread 1/8 -> 8/8; bot spread gate 33 -> 98 %. AI spread testers: win 97 / lose 75 / lose 75 (phê 4/2/2).
+Replay of a loss (76 %): from the turned view the stall trio hides the tower legs, TNT goes on the tower wall, only the top breaks.
+
+## Round 2 (ec15f69): stall rows beside the tower (off both 45-degree sight lines), tip "Blast the clock tower's legs, not its walls."
+lv.js: casual 10/10, chain A:z+ -> B, rest 0 %, big collapse 13/13 (gates 3/4/7 exempt, T tier).
+
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| 1 | lose | 81 | 14/14 | 1 | hard | 2 | opening view: 4 TNT on the tower WALLS, houses fell, tower barely moved; card shows 80 vs state 81 |
+| 2 | lose | 75 | 14/14 | 1 | hard | 2 | turned view: tower legs visible but "stilts look decorative"; TNT on walls again |
+| 3 | win | 99 | 14/14 | 1 | ok | 4 | 4 on the stilts after reading the tip twice (not blind) |
+
+Camera: nothing hidden any more. Cause: players read the stilts as decoration and put TNT on the walls; the rule "legs, not walls" is only said on the lose card.
+
+TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.7/5
