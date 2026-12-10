@@ -9,10 +9,11 @@
       "Long Legs": {"tnt":24,"parts":{"A":{"x":-10,"secs":2},"B":{"x":-22},"C":{"x":22}},"add":[{"id":"D","kind":"g7slab","x":10,"z":0,"hx":3.5,"hz":4.5,"secs":2,"legH":6,"floors":5,"bg0":86,"softDeck":1,"legKey":"concrete"}]},   // N 09/12 round 2 (Lead batch), PARKED, NOT FOR MERGE: two raised blocks on their own legs 20 m apart, 24 TNT. TUNE-env: casual 9/10 (loss 84 %), expert needs 12-15 (was 9), best-3 65 % (gate 3 FAIL: a block tips from one front-leg pair; RULES gate 3 "lever lessons" question open). Rounds: r1 4 sections best-3 70, stiff legs no effect, r2 two blocks 61-65.
       "Ice Rink": {"tnt":22,"add":[{"id":"C","kind":"g7oCott","x":-10.8,"z":-11.5,"hx":3.2,"hz":2.8,"side":-1},{"id":"D","kind":"g7oCott","x":-3.6,"z":-11.5,"hx":3.2,"hz":2.8,"side":-1},{"id":"E","kind":"g7oCott","x":3.6,"z":-11.5,"hx":3.2,"hz":2.8,"side":1},{"id":"F","kind":"g7oCott","x":10.8,"z":-11.5,"hx":3.2,"hz":2.8,"side":1},{"id":"G","kind":"g7oCott","x":-7.2,"z":-18,"hx":3.2,"hz":2.8,"side":-1},{"id":"H","kind":"g7oCott","x":7.2,"z":-18,"hx":3.2,"hz":2.8,"side":1}]},   // N round 2 (Lead batch; Level Art review: nothing in front, keep inside the hall width): two rows of brick cottages behind the hall (4 + 2), nothing in front or at the ends, 9 -> 22 TNT. TUNE-env at 23: casual 10/10 (TNT used ~80 %), expert ~20 TNT, best-3 95 -> 39 % (gate 3 PASS), best-half 71 %
       "Floodlit Stand": {"tnt":21,"L":{"yaw":0,"layer7":{"keys":["hrc"],"n":3},"rcKeep":["hrc"],"hard7":null,"keeps":[],"tanks":[],"hero":"T","base":{"T":{"preset":"stiff-tip","reach":1.6},"Q":{"preset":"stiff-tip","reach":1.6},"*":"stiff"},"pad":{"dx":0,"dz":-1,"r":28.5},"sol":[["tnt","T:x+",0,0],["tnt","T:x+",0,1],["tnt","Q:x-",0,0],["tnt","Q:x-",0,1],["tnt","U:z+",0,0],["tnt","U:z+",0,1],["tnt","U:z+",0,2],["tnt","V:z+",0,0],["tnt","V:z+",0,1],["tnt","V:z+",0,2]]},"set":[{"id":"T","kind":"wsdFlood","x":-16,"z":0,"hx":2.5,"gh":6,"ns":13,"sh":4.2,"hrc":1},{"id":"Q","kind":"wsdFlood","x":16,"z":0,"hx":2.5,"gh":6,"ns":13,"sh":4.2,"hrc":1},{"id":"S","kind":"g7oStand","x":0,"z":0},{"id":"U","kind":"wsBlock","mat":"concrete","flat":true,"x":-22.5,"z":-9.5,"hx":2.5,"hz":2.5,"nx":3,"ns":4,"seed":2},{"id":"V","kind":"wsBlock","mat":"concrete","flat":true,"x":22.5,"z":-9.5,"hx":2.5,"hz":2.5,"nx":3,"ns":4,"seed":4}]},   // 21 (moved from lane B, Lead 10/12) round 1 WIP: Level Art PICK-21 A + 21c: two Deco floodlight towers on 4 open legs (~62 m, new wsdFlood), the old grandstand between, two 15 m concrete ticket halls behind-outside (3 front legs each); 10 -> 21 TNT
+      "Roadside Motel": {"tnt":21,"L":{"yaw":0,"hard7":null,"keeps":[],"tanks":[],"hero":"T","base":{"T":{"preset":"stiff-tip","reach":1.6},"*":"stiff"},"pad":{"dx":0,"dz":0,"r":30},"sol":[["tnt","P:z+",0,2],["tnt","P:z+",0,3],["tnt","T:z+",0,0],["tnt","T:z+",0,1],["tnt","V:z+",0,0],["tnt","V:z+",0,1],["tnt","V:z+",0,2],["tnt","W:z+",0,0],["tnt","W:z+",0,1],["tnt","W:z+",0,2]]},"set":[{"id":"T","kind":"wsdFlood","hotel":1,"x":0,"z":-2.5,"hx":5.5,"hz":3.5,"gh":7,"ns":15,"sh":3.6,"lw":1.2},{"id":"P","kind":"wsBlock","mat":"brick","x":-4,"z":5.5,"hx":18,"hz":3.5,"nx":7,"ns":2,"sh":3.4,"flat":true,"seed":1},{"id":"Q","kind":"wsBlock","mat":"brick","x":-18.5,"z":-4,"hx":3.5,"hz":6,"nx":2,"nz":3,"ns":2,"sh":3.4,"flat":true,"seed":3},{"id":"V","kind":"wsBlock","mat":"concrete","flat":true,"x":18.5,"z":-5,"hx":2.5,"hz":3,"nx":3,"ns":4,"seed":5},{"id":"W","kind":"wsBlock","mat":"concrete","flat":true,"x":24,"z":7,"hx":3,"hz":3,"nx":3,"ns":4,"seed":6}]},   // 22 (moved from lane B, Lead 10/12) round 1 WIP: PICK-22 A + 22c: 1950s hotel slab on 4 legs (~62 m, wsdFlood hotel) behind an L-shaped brick motel (front wing hides the legs), two 15 m concrete blocks right; 10 -> 21 TNT
   "Five Eaves": {"tnt":35,"L":{"ftip":"Clear the fallen pieces. They still count."}}    // P3 09/12 round 2: AI testers 2/3 at 36 (too easy for SH); bots at 35: casual 0/10, every loss 84-85 %
     };
     // parked / work in progress (not gated): off unless ?wip=1, so a merge of ws-level never ships them (as lane C, Lead 09/12)
-    var WIP = ["Long Legs","Ice Rink","Floodlit Stand"];
+    var WIP = ["Long Legs","Ice Rink","Floodlit Stand","Roadside Motel"];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     // P0-2 gate A (10/12, look only, physics checked with physprof): CAM-ONE (every level on the one 3/4 camera: no per-level yaw)
     // for this lane's slots, and the yellow pad grown to hold every building (D-blast-PAD) where lv.js check found one outside.
@@ -79,6 +80,8 @@
     var L2 = function(w){ return 2*Math.max(w.half[0], w.half[2]); };
     // PICK-21 colours (Level Art 09/12): concrete, grooves / legs, ledges, lamp frame + lamps. No blue, no bright colour.
     var C = { conc:0xCFCAC0, groove:0xA9A398, ledge:0xE3DED4, frame:0x2B2F36, lamp:0xFFD27A, stoneD:0x8E877C, glass:0x6E7F88 };
+    // P.hotel (22 "Roadside Motel", PICK-22 A): the 1950s hotel slab on the same frame: ribbon windows, a continuous balcony band on the
+    // front, a plant room and a plain sign frame (no letters) on the roof instead of the Deco grooves / crown / lamps.
     // ============================================================== 21 "Floodlit Stand" (Level Art pick A, PICK-21.md): a 1930s Deco floodlight
     // tower. Four open concrete legs P.gh high (the lesson: two legs on one side gone -> it falls that way), a transfer deck, P.ns concrete
     // storeys P.sh high round a P.hx square (4 corner piers, concrete panels, a deck), vertical grooves + a horizontal ledge every 3 storeys,
@@ -99,15 +102,21 @@
       for(var s = 1; s <= NS; s++){
         var st = H.boxSt({ y0:y, h:SH, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.85, fl:s, MT:MT, deck:"mdC", skin:"wall", mat:"concrete", wall:"cpan", dk:0.35, tp:C.groove, td:C.conc, tw:C.conc });
         st.walls.forEach(function(wl){ var l = L2(wl); onF(wl, "box", C.conc, 0, 0, l, SH - 0.1, 0.03);
+          if(P.hotel){ onF(wl, "box", C.groove, 0, 0.25, l - 0.4, 1.6, 0.06); var nw = Math.max(2, Math.round(l/1.6)); for(var q = 0; q < nw; q++){ var u = -l/2 + 0.2 + (q + 0.5)*(l - 0.4)/nw; onF(wl, "box", (q*3 + s*5) % 7 === 0 ? C.lamp : C.glass, u, 0.25, (l - 0.4)/nw - 0.2, 1.4, 0.08); }
+            if(wl.a1face === "z+"){ onF(wl, "box", C.ledge, 0, -SH/2 + 0.2, l + 0.3, 0.22, 1.1); onF(wl, "box", 0x5E6B7D, 0, -SH/2 + 0.75, l + 0.3, 0.9, 0.06, 1.05); } return; }
           [-0.28, 0, 0.28].forEach(function(f){ onF(wl, "box", C.groove, f*l, 0, 0.22, SH + 0.02, 0.06); });
           [-0.14, 0.14].forEach(function(f){ onF(wl, "box", (s % 4) ? C.glass : C.lamp, f*l, 0.2, 0.42, SH - 1.4, 0.08); });
           if(s % 3 === 0) onF(wl, "box", C.ledge, 0, SH/2 - 0.15, l + 0.3, 0.3, 0.14); });
         st.piers.forEach(function(p){ kd(p, "ibox", C.groove, p.spawn.x, y + SH/2, p.spawn.z, 2*p.half[0] + 0.1, SH, 2*p.half[2] + 0.1); });
         y += SH; }
       var rf = mem("g7roofL", 0, y + 0.3, 0, 2*hx, 0.6, 2*hz, NS + 1, null, null, C.groove); rf.tint = C.groove;
-      for(var k = 0; k < 3; k++){ var w = 2*hx - 0.7*k, d2 = 2*hz - 0.7*k; kd(rf, "box", k % 2 ? C.ledge : C.conc, 0, y + 0.6 + 0.6 + 1.2*k, 0, w, 1.2, d2); }
-      var yL = y + 0.6 + 3.6; kd(rf, "box", C.frame, 0, yL + 1.1, 0, 2*hx + 0.6, 2.2, 0.35);
-      for(var r = 0; r < 2; r++) for(var c2 = 0; c2 < 4; c2++) kd(rf, "box", C.lamp, -hx - 0.3 + (c2 + 0.5)*(2*hx + 0.6)/4, yL + 0.55 + r*1.1, 0.2, (2*hx + 0.6)/4 - 0.25, 0.8, 0.12);
+      var yL;
+      if(P.hotel){ kd(rf, "box", C.ledge, 0, y + 0.5, 0, 2*hx + 0.6, 0.5, 2*hz + 0.6); kd(rf, "box", C.groove, -hx*0.4, y + 1.8, -hz*0.2, 3.2, 2.6, 2.6);
+        // the plain sign frame on the roof (PICK-22: no letters, a blank face): two posts and a pale panel
+        yL = y + 1.0; [-hx*0.45, hx*0.45].forEach(function(x){ kd(rf, "box", C.frame, x, yL + 1.6, hz*0.3, 0.25, 3.2, 0.25); }); kd(rf, "box", C.ledge, 0, yL + 3.6, hz*0.3, hx*1.3, 1.8, 0.25); kd(rf, "box", C.frame, 0, yL + 3.6, hz*0.3 - 0.05, hx*1.3 + 0.3, 2.1, 0.12); yL += 2.6; }
+      else { for(var k = 0; k < 3; k++){ var w = 2*hx - 0.7*k, d2 = 2*hz - 0.7*k; kd(rf, "box", k % 2 ? C.ledge : C.conc, 0, y + 0.6 + 0.6 + 1.2*k, 0, w, 1.2, d2); }
+        yL = y + 0.6 + 3.6; kd(rf, "box", C.frame, 0, yL + 1.1, 0, 2*hx + 0.6, 2.2, 0.35);
+        for(var r = 0; r < 2; r++) for(var c2 = 0; c2 < 4; c2++) kd(rf, "box", C.lamp, -hx - 0.3 + (c2 + 0.5)*(2*hx + 0.6)/4, yL + 0.55 + r*1.1, 0.2, (2*hx + 0.6)/4 - 0.25, 0.8, 0.12); }
       window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { flood:{ members:blocks.length - n0, top:yL + 2.2 } });
       plain(n0); if(P.bg) blocks.slice(n0).forEach(function(b){ if(!b.anchor) b.bg = P.bg; }); return { w:2*hx + 3, d:2*hz + 3 };
     };
