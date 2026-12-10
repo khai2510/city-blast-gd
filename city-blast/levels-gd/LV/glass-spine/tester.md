@@ -75,3 +75,20 @@ storey counts. Rec (Lead): strip = ground + podium storeys only, or the upper st
 TNT stays 25, parked (rounds spent).
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
+
+## Round 6 (final): AI testers 10/12 at 25 TNT, strip on the podium only (Level Art 638ad59) + core marks x1.8 (3c984d5)
+
+| Player | Run 1 | Run 2 | Run 3 | Phê |
+|---|---|---|---|---|
+| f1 | lose 67 % (tower fell wave 4) | lose 83 % | lose 22 % | 3 |
+| f2 | lose 12 % | lose 80 % | lose 73 % | 3 |
+| f3 | lose 59 % (tower fell wave 4) | lose 75 % | lose 81 % | 3 |
+
+First try 0/3; first losses 67, 59 % (round 5: 9–17 %) and one far (12 %). Phê 2.3 -> 3. Players now go for the ground core (podium strip),
+the tower drops after 3–4 core blasts, and the loss is the cleanup: side towers + rubble taps that place nothing, 3–5 % short.
+Marks: one player read the rebar stump and aimed by it; two still needed to zoom; the % stays flat (9-12 %) until the drop.
+Over 4 rounds at 24–25 TNT: 0/12 first tries; at 26 (round 1, healing-look core): 2/3. Rec: 26 TNT (SH band 25–35 %), then park.
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 3/5
+
+Lead 10/12: 26 TNT approved (SH band; losses now come from cleanup = the right kind). Parked.
