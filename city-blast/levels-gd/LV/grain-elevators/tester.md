@@ -81,3 +81,13 @@ TỔNG: người 3 · thắng lần đầu 0/3 · phê 1.7/5
 Confusing: target not shown while planning; the right row is seen end-on and looks like one tower; 1 TNT per leg drops almost nothing; the rule 'two legs on one side' is only on the lose card; the two camera angles look mirrored and TNT lands on other silos than meant.
 Samey: casual 'yes, a grind'; careful + impatient 'new: aim the fall and make dominoes' once the lose tip was read.
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.0/5
+
+# Re-test 10/12, &lvl7=1 (Level Art 525de0d, r1 tint), play.js ws-feel a0d5eff; players who cleared L1-6 (r1 dropped after 2 testers for r2)
+| Player | First try | Tries | % per blast | TNT | Phê |
+|---|---|---|---|---|---|
+| casual | no, 0/4 tries | 4 | 20→44→64.1 · 13→41.9→43.8 · 36→64.6 · 11→18.3→42→46.1 | 19/19 each | 2 |
+| careful | yes | 1 | 43.6 → 99.9 | 17/19 | 4 |
+r1 tint not noticed by either (all elevators read warm); views still mirror images (2/2); armed elevators hidden from the far side (2/2); casual: a swipe-1 tap put TNT on the near tower of the end-on line.
+
+## Finding for Level D (surroundings question): "2 TNT per elevator caps at ~64 %"
+Plan (casual tester, tries 1 and 3): 2 TNT on the visible front legs of every elevator (both lines), one blast, then the rest on stumps. Every elevator falls, but leg stumps and broken shells stay standing: 64.1 % and 64.6 % (shots r1/shot-024, shot-063/065). 85 % needs elevators to fall onto each other (two legs on the side toward the neighbour), and the end-on line's leg faces along the line are hidden in every view. Spread bot (bots.js) gets 92 % because it taps evenly per building, not 2 front legs.
