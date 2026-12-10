@@ -35,6 +35,8 @@
     var WIP = [];
     if(!/[?&]wip=1/.test(location.search)) WIP.forEach(function(k){ delete L[k]; });
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
+    // L10 Fire Lookout (Lead 10/12): loss line names only what the opening view shows; text only, lane A's layout untouched.
+    if(W["Monorail Station"] && W["Monorail Station"].L) W["Monorail Station"].L.ftip = "Blow one side's legs to tip the tower.";
   })();
   // Lane B builders (CH12-20, brick stage). Helper header copied from wslv-hero.js; structure = real members of the slot's ladder
   // material (no new member key: D-blast-NONEW), everything seen on them is decor riding on a member.
