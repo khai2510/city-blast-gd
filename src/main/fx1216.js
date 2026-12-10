@@ -272,6 +272,9 @@
           if(slowLeft > 0){ if(own34){ own34 = false; ffwd = false; window.__ffK = 3; } }
           else if(!own34 && !ffwd){ own34 = true; ffwd = true; window.__ffK = k34; }
         }catch(e){} requestAnimationFrame(tick34); }; }
+    // FIX-1253 (Lead 10/12, tester L1: "tapping the TNT twice stacked one more, then blasted with 2/4 left"): FIX-1236 skipped L1
+    //   entirely; now it is skipped only while the L1 lesson itself runs (tap2.tut().l1: the lesson's own double tap); after it (mill B, the
+    //   "Tap twice fast" nudge) a tap on a placed TNT waits 600 ms for the 2nd tap as on every other level. ?fx1253=0 = L1 skipped as before.
     // FIX-1236 (Lead 09/12 from lane A, AI tester L7, 4 of 5 players): the hint "Double-tap the TNT!" made players tap a PLACED TNT twice;
     //   a beginner's two taps are often > 300 ms apart (tap2 T4 window), so each became a stacked TNT (STACKOK): 2 TNT lost, no BLAST.
     //   Now (outside the L1 lesson, no booster aimed): (a) a tap ON an unfired TNT waits 600 ms: a 2nd tap within 40 px in that time =
@@ -283,7 +286,7 @@
       var t2c36 = function(){ try{ return window.__blast.tap2 && window.__blast.tap2.on() ? window.__blast.tap2.charges() : []; }catch(e){ return []; } };
       var ph36 = "", plan36 = 0; (function tk36(){ try{ if(phase !== ph36){ ph36 = phase; if(phase === "plan") plan36 = performance.now(); } }catch(e){} requestAnimationFrame(tk36); })();
       // the first 300 ms of planning: taps kept during "build" are replayed here (polish R22 / FIX-1225), not a player's double tap
-      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
+      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || (levelIdx === 0 && (Q16.get("fx1253") === "0" || (function(){ try{ return !!window.__blast.tap2.tut().l1; }catch(e){ return true; } })())) || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
       var blast36 = function(){ if(placedCount() > 0){ FX.dbl36.blast++; audioInit(); startCountdown(); } };
       // FIX-1242 (Lead 09/12 P0, L44 AI testers: after Retry the level sat in "build" ignoring taps, then wave 1 fired by itself): polish
       //   R22 queues the taps made during "build" on hard / boss levels and replays them 150 + k*520 ms into planning; FIX-1236 read two
@@ -385,6 +388,45 @@
         var pd47 = null; try{ pd47 = window.__blast.polish.r22().pend; }catch(x){} if(pd47 && pd47.n === ballStats.throws){ bstTapBtn("wreck"); }   // an unswung fresh ball: the chip's own path (R22 gives the use back)
         else { ballAimOff(); toast(ballLeft ? "Ball put away · " + ballLeft + " left this level" : "Ball put away"); try{ bstSync(); }catch(x){} }   // the X's put-away (works where ballBtn did not)
         }catch(er){} }, true); }catch(e){} }   // the chip's own path (R22 refund on a 2nd tap included), called directly
+    // FIX-1248 (Lead 10/12, L2-L11 AI testers "the camera turns after my first TNT", phê 3.2-3.8): a tap during the opening turn finishes
+    //   the turn (frame F11) and was eaten (FIX-1125: "aimed at a view that is about to turn"). The turn is now 0.6 s (frame.js), and a tap
+    //   that came down while the view was TURNING and lands on a member a TNT can go on (tap2.pickExact: a hit, not a protected building)
+    //   is used: it places where the finger was. Taps that hit nothing, a protected building, or come during FIX-1202a's warp are still
+    //   eaten. ?fx1248=0 = before (1.2 s, every such tap eaten).
+    FX.openKept = 0;
+    if(Q16.get("fx1248") !== "0"){ var dn48 = null;
+      try{ window.addEventListener("pointerdown", function(e){ dn48 = null; try{ var st = window.__blast.frame.state(); if(screen === "game" && phase === "plan" && st && st.turn && st.live && st.yawD < st.turn - 0.005) dn48 = { x:e.clientX, y:e.clientY, t:performance.now() }; }catch(x){} }, { capture:true, passive:true }); }catch(e){}
+      try{ var FA48 = window.__blast.frame, et48 = FA48.eatTap; FA48.eatTap = function(){ var r = et48.apply(this, arguments); var d = dn48; dn48 = null;
+          if(r && d && performance.now() - d.t < 1500){ try{ var h = window.__blast.tap2.pickExact(d.x, d.y); if(h && !h.keep){ FX.openKept++; return false; } }catch(x){} }
+          return r; }; }catch(e){} }
+    // FIX-1249 (Lead 10/12, testers: the "Double-tap the TNT!" hint was unclear): the L1 label (#t2Lbl, polish X9) reads "Tap twice fast to
+    //   BLAST" once a TNT is down; same place, same style, words only. ?fx1249=0 = before.
+    if(Q16.get("fx1249") !== "0" && typeof stepHand === "function"){ var sh49 = stepHand; stepHand = function(){ var r = sh49.apply(this, arguments);
+        try{ var l = document.getElementById("t2Lbl"); if(l && l.textContent === "Double-tap the TNT!") l.textContent = "Tap twice fast to BLAST"; }catch(e){} return r; }; }
+    // FIX-1250 (Lead 10/12, AI testers L2 / L9: "a tap placed nothing and said nothing"): a tap with no TNT left returns "empty" and tap2
+    //   calls toast("Tap BLAST!"), but uiclean mutes every in-level toast except its 3 tap nudges, so nothing showed (rubble taps that hit
+    //   no member already get "Tap a building"; taps on fallen members place). Now that existing line shows, the way the nudges do (the
+    //   same #toast, 1.7 s). ?fx1250=0 = before.
+    FX.emptySaid = 0;
+    if(Q16.get("fx1250") !== "0"){ var ot50 = onTap; onTap = function(x, y){ var n0 = 0; try{ n0 = window.__blast.tap2.stats().log.length; }catch(e){}
+        var r = ot50.apply(this, arguments);
+        try{ var lg = window.__blast.tap2.stats().log, last = lg[lg.length - 1] || ""; if(lg.length !== n0 && /^(tap|stack):empty/.test(last) && screen === "game" && phase === "plan" && !manual && !(typeof t2NoBlast === "function" && t2NoBlast())){
+            var t = document.getElementById("toast"); if(t){ t.textContent = "Tap BLAST!"; t.classList.add("on"); clearTimeout(FX.t50); FX.t50 = setTimeout(function(){ t.classList.remove("on"); }, 1700); FX.emptySaid++; } } }catch(e){}
+        return r; }; }
+    // FIX-1251 (Lead 10/12, AI testers L9: "after the swing the crosshair and 'Tap to swing' stay, did it hit?"): from the swing on
+    //   (ballLeft < BALL.throws; the swing, its settle and any re-arm, while the tip is up), the aim tip's first line reads "1 swing" (the game's own "N swing(s)" words from the
+    //   arm toast) instead of "Tap to swing"; its second line, a refusal line or a fresh ball are untouched. ?fx1251=0 = before.
+    if(Q16.get("fx1251") !== "0"){ (function tk51(){ try{ if(screen === "game" && ballAim && ballLeft > 0 && ballLeft < BALL.throws){
+          var tip = document.getElementById("bAimTip"); if(tip && !tip.classList.contains("hidden") && tip.firstChild && tip.firstChild.nodeType === 3 && tip.firstChild.textContent === "Tap to swing")
+            tip.firstChild.textContent = ballLeft + " swing" + (ballLeft === 1 ? "" : "s"); } }catch(e){} requestAnimationFrame(tk51); })(); }
+    // FIX-1252 (Lead 10/12, AI testers: "I tapped the falling tank, nothing happened, no word"): a tap during the collapse (boom / settle)
+    //   answers with the tap ring only (by design). The first such tap of an attempt now also shows the game's existing line "Wait until it
+    //   stops moving" (the ball's wait line) on #toast, once per attempt. ?fx1252=0 = before.
+    FX.waitSaid = 0;
+    if(Q16.get("fx1252") !== "0"){ var said52 = false, sl52 = startLevel; startLevel = function(){ said52 = false; return sl52.apply(this, arguments); };
+      var ot52 = onTap; onTap = function(x, y){ try{ if(!said52 && !manual && screen === "game" && (phase === "boom" || phase === "settle")){ var t = document.getElementById("toast");
+            if(t){ said52 = true; FX.waitSaid++; t.textContent = "Wait until it stops moving"; t.classList.add("on"); clearTimeout(FX.t52); FX.t52 = setTimeout(function(){ t.classList.remove("on"); }, 1700); } } }catch(e){}
+        return ot52.apply(this, arguments); }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
