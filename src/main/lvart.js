@@ -440,6 +440,11 @@
     // on the legs: NOHINT).
     RECIPES["Water Tower Hill"] = function(by){ var C = by.C; if(!C) return;
       H.paint(C, { 0xb5543a:0xD2B06E, 0x8c3e2b:0xA8864E, 0xc9714e:0xC9A463 }); };
+    // L5 Red Barn (?lvbarn=1, Lead 10/12, lane A first-time notes: 3/3 testers lost the red barn behind the silos). The four silos were
+    // the same warm orange timber as the barn's red boards, so barn and silos merged. Tone only: the silos go weathered silver-grey
+    // timber (the L2 / L9 tone), the barn keeps its red and white: it is the one warm building on the yard.
+    RECIPES["Red Barn"] = function(by){ if(QA.get("lvbarn") !== "1") return;
+      ["B", "C", "E", "F"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0xc58b55:0x9C968C, 0xd3a06a:0xB3ADA2, 0x8a5a33:0x7E786E }); }); };
     // L40 Ice Rink (Level WIP, agreed with Level 10/12): the brick cottages round the rink hall had bright red-orange roofs that pulled
     // the eye off the hall (and read as candy). Tone only: their roofs go slate; the hall stays the brightest object.
     RECIPES["Ice Rink"] = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return;
