@@ -525,12 +525,14 @@
       // ochre), right wing cool (grey / sage), centre A stays red. Walls only (the silo's own colour), legs untouched.
       // ?lvl7=2 (r2, Lead 10/12: r1 read as a slight tint): one strong colour per wing on every face, cap and roof, and the ground
       // under each line in the wing's tone. Left: barn red on terracotta paving. Right: pale weathered grey on grey concrete.
-      if(QA.get("lvl7") === "2"){ var WING = { B:-1, C:-1, D:-1, E:-1, F:1, G:1, H:1, I:1 };
-        Object.keys(WING).forEach(function(id){ var L = by[id]; if(!L) return; var left = WING[id] < 0, wallC = left ? 0xB0352A : 0xC9C6BE, capC = left ? 0x7A2A22 : 0x8E9196;
+      // Lead 10/12: r2 passed (lane A 3/3 first try, phê 3.0 -> 3.7) -> DEFAULT. ?lvl7=0 = before, ?lvl7=1 = r1 (kept reachable).
+      // The centre A (red walls, the corner of the V) kept a brown cap and read ambiguous: its cap goes the red wing's dark red.
+      var L7Q = QA.get("lvl7"); if(L7Q !== "0" && L7Q !== "1"){ var WING = { A:-1, B:-1, C:-1, D:-1, E:-1, F:1, G:1, H:1, I:1 };
+        Object.keys(WING).forEach(function(id){ var L = by[id]; if(!L) return; var left = WING[id] < 0, wallC = id === "A" ? null : (left ? 0xB0352A : 0xC9C6BE), capC = left ? 0x7A2A22 : 0x8E9196;
           var wall = L.filter(function(b){ return b.key === "wwall"; })[0]; var c = wall ? wall.tint : null, top = -1e9;
           L.forEach(function(b){ (b.kd || []).forEach(function(q){ top = Math.max(top, b.spawn.y + q.o.y); }); });
-          L.forEach(function(b){ if(b.key === "wwall") b.tint = wallC; if(b.key === "g7roofL") b.tint = capC;
-            (b.kd || []).forEach(function(q){ if(q.c === c) q.c = wallC; else if((q.c === 0x6E6A66 || q.c === 0x8A6A52) && b.spawn.y + q.o.y > top - 4.5) q.c = capC; }); });
+          L.forEach(function(b){ if(b.key === "wwall" && wallC != null) b.tint = wallC; if(b.key === "g7roofL") b.tint = capC;
+            (b.kd || []).forEach(function(q){ if(q.c === c && wallC != null) q.c = wallC; else if((q.c === 0x6E6A66 || q.c === 0x8A6A52) && b.spawn.y + q.o.y > top - 4.5) q.c = capC; }); });
           var G = by[id + "_base"]; if(G) G.forEach(function(g){ (g.kd || []).forEach(function(q){ if(q.g === "box" && q.s.y < 0.3) q.c = left ? 0xC08A62 : 0x9EA2A6; }); }); }); }
       if(QA.get("lvl7") === "1"){ var W = { B:0xd19428, C:0xc0392b, D:0xd19428, E:0xc0392b, F:0x889b78, G:0x919191, H:0x889b78, I:0x919191 };
         Object.keys(W).forEach(function(id){ var L = by[id]; if(!L) return; var wall = L.filter(function(b){ return b.key === "wwall"; })[0]; if(!wall) return; var c = wall.tint, to = W[id]; if(c === to) return;

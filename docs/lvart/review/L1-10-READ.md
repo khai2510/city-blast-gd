@@ -31,3 +31,7 @@
 - Cùng hàm chân gỗ tẩm dầu sẫm của L3/5/7/8 (cột gỗ chạm đất, cao > 2 m, và giằng của nó). Mỗi màn một cờ riêng.
 - Tương phản chân / tường (cùng cách đo LEGS-READABLE): L9 1,66 → **2,51**; L10 1,98 → **3,09**.
 - `l9-l10-legs-before-after.jpg`: trên L9, dưới L10 (L10 dựng trên next, chưa có r2 của làn B); trái tắt, phải bật, cùng camera.
+
+## L7 r2 = mặc định (Lead 10/12: làn A 3/3 thắng lần đầu, phê 3,0 → 3,7)
+- `?lvl7=0` = trước, `?lvl7=1` = r1 (giữ để so). Silo giữa A (góc chữ V, tường đỏ) có chóp đỏ sẫm của cánh đỏ (trước là nâu, người chơi thấy mơ hồ).
+- `l7-r2-default-before-after.jpg` (trên mở màn, dưới sau một lần vuốt; trái `?lvl7=0`, phải mặc định).
