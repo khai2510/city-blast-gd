@@ -11,3 +11,6 @@ Used on win 64/64/36 → avg 55 % (< 70) → tighten (Lead rule). Bots casual 10
 
 ## r1 (WIP ?wip=1 only): one blue keep behind the clock tower (0, −14), pad r 22, TNT 11 → 8
 Bots (check-live-r1.txt): casual 10/10, used 79 %, big collapse 63–97 %; gate 4 100 % (as before); TNT 7 gave 8/10 at 87 % used.
+r1 testers: 3/3 (86.5 / 95 / 87.6), TNT 6/8, 5/8, 5/8 → avg 67 %, phê 4/4/4 = 4.0; spread 97 % (EASY). Keep never hit; "a bit easy"; kiosk hidden behind the tower from the opening camera.
+
+## r2 (WIP): same as r1, TNT 8 → 7
