@@ -149,3 +149,10 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - Lane C full run L1→10 (a56602b): 26/30 first try, phê ~2.9, samey 23/30 → Khai row 48 (a visual identity in progress, b hero change, c reorder). Lane C re-running on cd24fec, then &lvid=1.
 - FIX-1275: helps only when the building leans → default ON (dust+scorch) + r2 render-only lean/wobble requested.
 - Lane A: L6→L10 difficulty-order check. Khai row 47 new (L9 ball hint timing).
+
+## 10/12 12:00 Lead hourly (focus L1–10)
+- Merged: 18f2dfb lvid r2 (flag); 644acbc L5 option a (lane B, ?wip=1, for Khai row 33: 2/3, phê 3.7→4.0, spread 66→94); 077238e FIX-1275 default ON (dust + scorch on a single-leg hit; lean r2b flag) + lane notes; this staging96: Level D L7 r1 (WIPX, one straight line of 9 elevators = hero layout → Khai row 35) + lane A order note + lane B row 34 check. Hashes same on 1/5/6/7/8/12/32/40, 46/46.
+- Lane C full run on cd24fec: 26/30, phê 3.2 (was 2.9), samey 16.5/30 (was 23). Weakest: L6 "L3 retextured" 2.3, L9 (ball tutorial swallows taps, Khai row 47). Lane C now on &lvid=1.
+- Lane A order L6–10: L7 hardest (mean rank 4.3) though R tier. CAM-ONE forbids per-level yaw (Level D flagged it). L7 r1b (surroundings/TNT only) requested in parallel.
+- Row 34 (L8 inner frame) closed: stall gone on r2 live (2/3, phê 3.67, first waves 81–91 %). L8 a bit easy for H.
+- Next: lane A L6 "why like L3"; lane B L1→L3 distinctiveness; Feel UI clarity (lock button, "+1 TNT · 150 · NEED MORE", HOLD TO SEE).
