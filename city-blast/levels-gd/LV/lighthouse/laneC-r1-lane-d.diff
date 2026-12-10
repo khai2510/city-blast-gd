@@ -1,0 +1,101 @@
+diff --git a/city-blast/graph/slots.json b/city-blast/graph/slots.json
+index eb59a8b..00d2d31 100644
+--- a/city-blast/graph/slots.json
++++ b/city-blast/graph/slots.json
+@@ -1,5 +1,5 @@
+ {
+- "built": "2026-12-05",
++ "built": "2026-12-09",
+  "names": [
+   "Twin Mills",
+   "Pit Head",
+@@ -12,50 +12,52 @@
+   "Water Tower",
+   "Fire Lookout",
+   "Hop Kiln",
+-  "Shot Tower",
++  "Lakeside Tower",
+   "Market House",
+-  "Watch Keep",
++  "Old Tock Row",
+   "Fire Station",
++  "Doorstop Corner",
++  "Bathhouse",
++  "Watch Keep",
+   "Valley Station",
++  "Needle Court",
+   "Floodlit Stand",
+   "Roadside Motel",
+-  "Grand Stage",
+-  "Needle Court",
+-  "Bathhouse",
+-  "Doorstop Corner",
+   "Glass Point",
+-  "Lift Bridge",
++  "Library",
+   "Tram Depot",
+   "Rail Terminus",
+   "Tock Yard",
+-  "Rivet Depot",
+   "Dome Works",
+   "Car Park",
+-  "Library",
+-  "Old Tock Row",
++  "Lift Bridge",
++  "Star Dome",
+   "The Bullet",
+-  "Glass Spine",
+   "Shell Hall",
+-  "Star Dome",
+-  "Ice Rink",
+-  "Telephone Exchange",
+-  "Canal Row",
++  "Rivet Depot",
++  "Grand Stage",
+   "Harbour Crane",
++  "Radio Mast",
++  "Parachute Tower",
++  "Sky Steps",
++  "Ice Rink",
+   "The Pencil",
+   "Tube Bundle",
+   "The Splinter",
+-  "Five Eaves",
++  "Glass Spine",
+   "Stack Tower",
+-  "Radio Mast",
+   "Palm House",
+-  "Parachute Tower",
+-  "Big Bow",
++  "Telephone Exchange",
++  "Five Eaves",
+   "Long Legs",
+-  "Sky Steps",
+-  "Deco Needle",
++  "Big Bow",
++  "Water Tower Hill",
++  "Twin Hoppers",
++  "High Cistern",
++  "Canal Row",
+   "Sky Saucer",
++  "Deco Needle",
+   "Grain Elevator",
+-  "Sister Spires",
+-  "High Cistern"
++  "Sister Spires"
+  ]
+ }
+diff --git a/src/main/wslv-lane-d.js b/src/main/wslv-lane-d.js
+index 23a51b9..b9a3845 100644
+--- a/src/main/wslv-lane-d.js
++++ b/src/main/wslv-lane-d.js
+@@ -40,6 +40,9 @@
+     LOOK.yaw0.forEach(function(k){ var e = L[k] = L[k] || { merge:1 }; e.L = e.L || {}; e.L.yaw = 0; });
+     for(var pk in LOOK.pad){ var e2 = L[pk] = L[pk] || { merge:1 }; e2.L = e2.L || {}; e2.L.pad = LOOK.pad[pk]; }
+     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
++    // L4 Lighthouse r1 (lane C, Lead 10/12, WIP only until approved): hero A unchanged; both ore bins lined up in the lighthouse's fall line (it topples towards -x onto them), bath houses kept in front; TNT 12 -> 9 so the domino is the cut
++    if(/[?&]wip=1/.test(location.search) && W["Hop Kiln"]){ var lh = JSON.parse(JSON.stringify(W["Hop Kiln"])), LP = window.__wsLH || {B:[3,-8], C:[-7,-8], tnt:9};
++      lh.set.forEach(function(b){ if(LP[b.id]){ b.x = LP[b.id][0]; b.z = LP[b.id][1]; } }); lh.tnt = LP.tnt; W["Hop Kiln"] = lh; }
+   })();
+   // ---- lane D: per-level RC damage stages (Lead 09/12, option a, ONLY where a level sets L.rcKeep, today L44 Glass Spine).
+   //   Each member of the L.rcKeep keys gets the existing RC damage stages of v14 (M14.api.rcDecor: chips + cracks at stage 1, cover
