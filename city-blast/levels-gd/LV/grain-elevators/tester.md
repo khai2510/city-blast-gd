@@ -135,3 +135,15 @@ Reading: r1 fixes visibility (3/3 saw everything) but is too easy (3/3, TNT used
 
 TỔNG r1: người 3 · thắng lần đầu 3/3 · phê 3.3/5
 TỔNG r1b: người 3 · thắng lần đầu 2/3 · phê 3.3/5
+
+## Level D r1 at TNT 14 (Lead: in-band version for Khai row 35) — WIPX 98e0177 on next 077238e, testers cleared L1–6
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b (spreader) | thắng | 87.5 | 9/14,1w | 3 | 1 TNT per tower → 87.5 % in one blast; "no puzzle" |
+| c (impatient) | thắng | 91.9 | 13/14,2w | 4 | 1 per tower → 79.5 %, wave 2 cleanup; relaxed |
+| a (careful) | thắng | 92.8 | 14/14,2w | 4 | 9 → 77 %, wave 2 on a standing red section; relaxed |
+
+All saw every elevator and its legs from the start view. First try 3/3 (wins 87.5–92.8 %, tighter than at 19: 92–99.7 %), phê 3.7 (19 TNT: 3.3), TNT used 64 / 93 / 100 %. The winning idea needs 9 TNT (one per tower), so fewer TNT tightens the cleanup, not the first wave.
+
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
