@@ -92,3 +92,12 @@ Over 4 rounds at 24–25 TNT: 0/12 first tries; at 26 (round 1, healing-look cor
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 3/5
 
 Lead 10/12: 26 TNT approved (SH band; losses now come from cleanup = the right kind). Parked.
+
+## AI tester 10/12 — live on next f852714 (26 TNT, rcKeep)
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b | thua | 23 | 26/26,3w | 2 | lost all 3 (23,17,68); tower floats on core after base gone; core shrugs 11 TNT |
+| c | thua | 17 | 26/26,4w | 2 | lost all 3 (17,70,77); tower floats on columns after podium gone; core blocks shrug 14 TNT |
+| a | thua | 20 | 26/26,3w | 3 | lost all 3 (20,80,80); glass-only waves; wings grind; tower froze leaning |
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 2.3/5
