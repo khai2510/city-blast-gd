@@ -23,6 +23,7 @@ const FLAGS = [
   ['fx1258z', 'FIX-1258z không hiện ô khoá trước màn mở booster'],
   ['fx1278', 'FIX-1278 nút thẻ thua: HOLD TO SEE THE SITE'],
   ['fx1279', 'FIX-1279 chạm gạch vụn: chữ "Tap the building"'],
+  ['fx1280', 'FIX-1280 nút tua nhanh ghi ×3'],
   ['fx1275', 'FIX-1275 chân toà vỡ mà toà còn đứng: bụi + vết cháy to hơn'],
   ['fx1276', 'FIX-1276 bấm BLAST lúc bóng đang bay: giữ lại, nổ khi bóng xong'],
 
