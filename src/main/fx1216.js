@@ -565,6 +565,11 @@
           if(short67 && !done67 && screen === "game" && phase === "plan" && !manual && placedCount() > 0 && stockLeft() >= 0 && performance.now() - Math.max(plan67, touch67) > 4000){
             var b = document.getElementById("blast"); if(b && b.getBoundingClientRect().width){ done67 = true; FX.glow67++; b.classList.remove("t2Glow2"); void b.offsetWidth; b.classList.add("t2Glow2"); setTimeout(function(){ b.classList.remove("t2Glow2"); }, 2600); } } }catch(e){}
         setTimeout(tk67, 250); })(); }
+    // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
+    //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
+    //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
+    if(Q16.get("fx1269") !== "0"){ (function tk69(){ try{ if(screen === "game" && ballAim && ballLeft === 0){
+          var tip = document.getElementById("bAimTip"); if(tip && tip.firstChild && tip.firstChild.nodeType === 3 && /^\d+ swings?$/.test(tip.firstChild.textContent) && tip.firstChild.textContent !== "0 swings") tip.firstChild.textContent = "0 swings"; } }catch(e){} requestAnimationFrame(tk69); })(); }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
