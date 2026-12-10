@@ -67,3 +67,16 @@ Chốt vòng 4. Bài học đọc được: đổ tháp về trước = đè tr�
 | **15 Bell Tower Hall** | **508** | **33,6** | **15,1** | **12,3** |
 | 32 The Bullet | 158 | 18,8 | 4,8 | 2,4 |
 TB của 15 gấp ~1,8 × màn 13 và ~2,7 × màn 12 trên cùng máy. Ngưỡng RULES §4 (≤ 8 ms/step trên iPhone 11) cần đo trên máy thật; nếu vượt, bỏ cặp gác cổng H/I (−82 khối → 426) là bước đầu.
+
+## 7. Xem lại (Lead 10/12) — chỉ với ?wip=1, bản mặc định vẫn là bản đã gộp
+Đổi: toà xanh kiểu bệnh viện (mái bằng, chòi cầu thang nhỏ, không chóp đồng hồ) cùng chỗ z +6; bỏ hai nhà gác cổng H/I.
+| Đo | Bản gộp (vòng 4) | Xem lại |
+|---|---|---|
+| khối | 508 | **426** |
+| ms/step (container, TB / p95 / peak) | 12,3 / 15,1 / 33,6 | **6,5 / 10,0 / 27,2** |
+| chân tháp ở góc mở | chân giữa bị chóp trường che | **lộ đủ** |
+| bot thường | 8/10 | 7/10 ✗ |
+| TNT dùng | 74 % | 61 % ✗ |
+| cổng 3 (khối / game) | 62 / 55 | 63 / 57 |
+| cổng 4 (khối / game) | 71 / 62 | 90 / 72 ✗ |
+Kết luận: perf và chân tháp tốt hơn, chơi kém hơn (mất 2 toà = mất TNT cần và khối ngoài vệt đổ). Chờ Lead chọn; mặc định giữ bản gộp.
