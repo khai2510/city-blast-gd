@@ -287,6 +287,12 @@
         // strip taught the wrong target) the spine is drawn only where it counts: the podium storeys. Above it the glass is back.
         if(!inPod) return; var z = zp + 0.12;
         H.add(m, "box", 0x5A6068, 0, ym, z, 4.6, h, 0.16); H.add(m, "box", 0xE9E1CF, -2.45, ym, z + 0.02, 0.3, h, 0.18); H.add(m, "box", 0xE9E1CF, 2.45, ym, z + 0.02, 0.3, h, 0.18); }); };
+    // the pale kerb round a protected building's footprint (first drawn for L39; Lead 10/12 also L47, where testers saw the protected
+    // building only after tapping it): ground decor on the keep's own base, the same on every level that uses it
+    var keepKerb = function(){ blocks.forEach(function(K){ if(!K.keep || K.key !== "kbase") return;
+      var x0 = K.spawn.x - K.half[0] - 0.5, x1 = K.spawn.x + K.half[0] + 0.5, z0 = K.spawn.z - K.half[2] - 0.5, z1 = K.spawn.z + K.half[2] + 0.5, y = 0.12, c = 0xF3EEE4;
+      H.add(K, "box", c, (x0 + x1)/2, y, z0, x1 - x0, 0.24, 0.4); H.add(K, "box", c, (x0 + x1)/2, y, z1, x1 - x0, 0.24, 0.4);
+      H.add(K, "box", c, x0, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); H.add(K, "box", c, x1, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); }); };
     // L39 Sky Steps (Boss): AI testers lost far: on the black steel tower Q they "can't see which legs are cut", and two hit the blue
     // (protected) house. Look only:
     //  - Q's ground storey steel legs get the yellow / ink hazard band of L50 (STYLE-GUIDE §5 tape colours), hosted on each leg: a leg
@@ -306,10 +312,7 @@
         var G = by.Q_base && by.Q_base[0];
         if(G) legs.forEach(function(m){ var w = 2*m.half[0] + 0.7, d = 2*m.half[2] + 0.7;
           H.add(G, "box", 0x8A8478, m.spawn.x, 0.25, m.spawn.z, w, 0.5, d); H.add(G, "box", 0xFFB400, m.spawn.x, 0.53, m.spawn.z, w + 0.04, 0.08, d + 0.04); }); }
-      var K = blocks.filter(function(b){ return b.keep && b.key === "kbase"; })[0];
-      if(K){ var x0 = K.spawn.x - K.half[0] - 0.5, x1 = K.spawn.x + K.half[0] + 0.5, z0 = K.spawn.z - K.half[2] - 0.5, z1 = K.spawn.z + K.half[2] + 0.5, y = 0.12, c = 0xF3EEE4;
-        H.add(K, "box", c, (x0 + x1)/2, y, z0, x1 - x0, 0.24, 0.4); H.add(K, "box", c, (x0 + x1)/2, y, z1, x1 - x0, 0.24, 0.4);
-        H.add(K, "box", c, x0, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); H.add(K, "box", c, x1, y, (z0 + z1)/2, 0.4, 0.24, z1 - z0); } };
+      keepKerb(); };
     // L34 Rivet Depot (lane C WIP, PICK-34c): AI testers never used the red drums: six small drums loose on the sand did not read as a
     // fuel store. Look only, with what a real depot has: a dark oil-stained concrete apron under the drums and a low concrete bund
     // wall round it (open towards the tower). No marker, no colour accent: concrete tones only.
@@ -525,6 +528,7 @@
         H.add(wide, "box", 0xE3DCCB, (pw.x0 + pw.x1)/2, py + 0.15, (pw.z0 + pw.z1)/2, pw.x1 - pw.x0 + 0.4, 0.3, pw.z1 - pw.z0 + 0.4); }
       var g = A.filter(function(m){ return m.key === "cpan" && m.spawn.y < 2; });
       g.forEach(function(w){ var fx = w.half[0] > w.half[2]; H.add(w, "box", 0x4A4A4E, w.spawn.x, 0.35, w.spawn.z, 2*w.half[0] + (fx ? 0 : 0.16), 0.7, 2*w.half[2] + (fx ? 0.16 : 0)); });
+      keepKerb();
     };
     // L29 Car Park (lane C rebuild 5b93f73 = Level Art pick A: 9 blocks in two staggered rows). Lane C built all nine as the same
     // windowed block, so the "car park" read as offices. Look only, each block its own type (PICK-29):
