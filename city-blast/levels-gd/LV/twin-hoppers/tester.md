@@ -26,3 +26,13 @@ TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.3/5
 | c | thua | 80 | 13/13,2w | 3 | lost all 3 (80,84 HUD85,76); hoppers fall sideways right |
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.0/5
+
+## AI tester 10/12 — r3 layout (?wip=1, houses beside the hoppers)
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b | thua | 83 | 13/13,2w | 4 | towers fell into middle gap; won run2 with house-side legs |
+| c | thua | 80 | 13/13,2w | 4 | fell into gap; won run2 91 with house-facing legs; legs overlap from default view |
+| a | thua | 77 | 13/13,2w | 3 | towers dropped in place; tap-remove adds TNT; won run2 100 |
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.7/5 · cả 3 thắng lần 2 (89–100 %) theo câu thua
+Người giỏi (rải hết lên chân mọi toà, 1 lượt): thắng 95 %. Bot casual 10/10 (93–95 %), TNT dùng 69–77 %.
