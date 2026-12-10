@@ -335,7 +335,15 @@
       [["E", 0x3d8cb0, 0x4F7A6A], ["F", 0xd8482e, 0xB8873A]].forEach(function(t){ var L = by[t[0]]; if(!L) return;
         L.forEach(function(m){ if(m.tint === t[1]) m.tint = t[2]; (m.kd || []).forEach(function(q){ if(q.c === t[1]) q.c = t[2]; }); }); });
       ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
-        L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x3A3632; else if(q.c === 0x3f6f55) q.c = 0x4A4540; }); }); }); };
+        L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x3A3632; else if(q.c === 0x3f6f55) q.c = 0x4A4540; }); }); });
+      // GD-42 (designer 10/12): E and F stood on a saturated blue pad (#4c8db0), the colour of the protected-building pad (taught at
+      // L15): the designer kept them and lost. Their pads go the neutral paving of the early levels.
+      ["E_base", "F_base"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0x4c8db0:0xB9B2A6 }, "box"); }); };
+    // L6 Seaside Pier (GD-42 scan 10/12): the sea under every pier building was the same saturated blue as the protected pad. The
+    // water stays (it is the pier's story) but goes a grey-green sea tone, far from the protected blue.
+    // Lead 10/12: the three pier houses painted protected-blue (#3d8cb0 walls / roof) still read as "keep it": sage green instead.
+    RECIPES["Seaside Pier"] = function(by){ Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) H.paint(by[id], { 0x4c8db0:0x4F7C78, 0x7fb3cf:0x7FA39C }, "box");
+      else H.paint(by[id], { 0x3d8cb0:0x6B8A5E }); }); };
     // L15 Bell Tower Hall (lane B f20e96e): built from the same brick kit as L13 Canal Warehouses (same bricks, stepped gables, copper
     // pyramid tower), two levels apart: it read as L13 again. ART-BRIEF 15 = a Victorian civic hall. Look only, by its stone dressing:
     //  - every hall / wing: a cream stone string course at every floor + alternating cream quoins on the two street corners
@@ -552,9 +560,39 @@
           H.add(top, "box", 0xE3DCCB, (b.x0 + b.x1)/2, b.y1 - 0.1, (b.z0 + b.z1)/2, W + 0.5, 0.35, D + 0.5); } }
     };
     LA.RECIPES = RECIPES;
+    // ---- legs readable (Lead 10/12; see LEGS below for what is on by default): on 3 / 5 / 7 / 8 players do not see that the
+    // legs are the target (L7 leg / wall luminance ratio 1.33, the legs LIGHTER than the walls). Tone only, no new piece, no outline,
+    // nothing at the TNT spot itself: the ground-storey timber legs (wpost, bottom at the ground, > 2 m) and their own brackets go
+    // creosote dark, so the legs read as the dark load-bearing frame against the sand and the plank walls above.
+    // Lead 10/12: ON by default for 3 / 5 / 7 / 8 (?lvlegs=0 turns it off); L44 stays behind ?lvlegs=1 (testers first)
+    var LEGQ = QA.get("lvlegs"), LEGS = LEGQ !== "0", LEGDK = 0x3E2C20, LEGOPT = { "Glass Spine":1 };
+    var BROWN = { 0x8a5a33:1, 0x7a4e2a:1, 0x5a3a22:1, 0x6b4428:1 };
+    var legsWood = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
+      by[id].forEach(function(m){ if(m.key !== "wpost" || m.spawn.y - m.half[1] > 0.6 || 2*m.half[1] < 2) return;
+        m.tint = LEGDK; n++; (m.kd || []).forEach(function(q){ if((q.g === "box" || q.g === "ibox") && BROWN[q.c]) q.c = LEGDK; }); }); }); return n; };
+    // L44 Glass Spine (testers 0/3, bots never hit it): the core inside the podium is the target; the podium's pale concrete panels and
+    // the mid-grey spine strip read alike. Tone only: the spine strip (already drawn on the core, podium storeys only) and the core
+    // members go charcoal, the podium panels go a paler stone, so the dark core reads through the podium front. No new piece, no edge.
+    var legsSpine = function(by){ var A = by.A; if(!A) return 0; var n = 0, top = 0;
+      A.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "box" && q.c === 0x5A6068){ q.c = 0x2E3238; n++; top = Math.max(top, m.spawn.y + q.o.y + q.s.y/2); } }); });
+      if(!n) return 0;
+      A.forEach(function(m){ var bot = m.spawn.y - m.half[1];
+        if((m.key === "core7" || m.key === "hrc") && bot < top){ m.tint = 0x4A5058; }
+        else if(m.key === "cpan" && bot < top){ if(m.tint === 0xd8d2c4) m.tint = 0xEFEBE3; (m.kd || []).forEach(function(q){ if(q.c === 0xd8d2c4) q.c = 0xEFEBE3; }); } });
+      return n; };
+    var LEGFIX = { "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood, "Glass Spine":legsSpine };
+    LA.legs = { on:LEGS, n:0 };
+    // ?lvlegdbg=1 / 2 (measurement only): legs black / white, the walls of the storeys above cyan: two screenshots give the leg mask (the pixels that change), one the wall mask
+    var LEGDBG = QA.get("lvlegdbg"), LEGDC = LEGDBG === "2" ? 0xFFFFFF : 0x000000;
+    var legDbg = function(by){ Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
+      by[id].forEach(function(m){ var bot = m.spawn.y - m.half[1], leg = bot < 0.6 && 2*m.half[1] > 2 && 2*Math.max(m.half[0], m.half[2]) < 1.7 && /^(wpost|steel|hrc|core7|concrete|bk|rc|hard7i|mcol)$/.test(m.key);
+        if(leg){ m.tint = LEGDC; (m.kd || []).forEach(function(q){ if(!(q.s.y < 0.6 && q.s.x > 0.9 && q.s.z > 0.9)) q.c = LEGDC; }); }
+        else if(bot >= 0.6 && bot < 12){ m.tint = 0x00FFFF; (m.kd || []).forEach(function(q){ q.c = 0x00FFFF; }); } }); }); };
     var bs0 = buildScene;
     buildScene = function(P){ var r = bs0.apply(this, arguments); LA.lv = P && P.name;
       if(!OFFA && P && RECIPES[P.name]){ try{ RECIPES[P.name](parts(), H, P); LA.n++; }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
+      if(!OFFA && LEGS && P && LEGFIX[P.name] && (!LEGOPT[P.name] || LEGQ === "1")){ try{ LA.legs.n = LEGFIX[P.name](parts(), H, P); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
+      if(LEGDBG){ try{ legDbg(parts()); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
       return r; };
     if(typeof LANDMARK_BUILD !== "undefined" && LANDMARK_BUILD.scene === bs0) LANDMARK_BUILD.scene = buildScene;
   })();

@@ -16,12 +16,12 @@ Lead 10/12: the gate number is **spread-touch** (bots.js profile `spread`: taps 
 | 10 | Fire Lookout | N | 98 | EASY | 97 | EASY |  |
 | 11 | Hop Kiln | R | 97 | EASY | 95 | OK |  |
 | 12 | Lakeside Tower | N | 98 | EASY | 93 | OK |  |
-| 13 | Market House | N | 75 | OK | 37 | WALL |  |
-| 14 | Old Tock Row | N | 96 | EASY | 38 | WALL |  |
-| 15 | Bell Tower Hall | R | 70 | OK | 17 | WALL |  |
-| 16 | Doorstop Corner | N | 67 | WALL | 95 | OK | ⚑ |
-| 17 | Guild Square | N | 89 | OK | 83 | OK |  |
-| 18 | Watch Keep | H | 43 | WALL | 26 | WALL |  |
+| 13 | Market House | N | 75 (next ee010dc, lane B) | OK | 37 | WALL |  |
+| 14 | Old Tock Row | N | 79 (next ee010dc, lane B) | OK | 38 | WALL |  |
+| 15 | Bell Tower Hall | R | 70 (next ee010dc, lane B) | OK | 17 | WALL |  |
+| 16 | Doorstop Corner | N | 76 (next ee010dc, lane B) | OK | 95 (f852714, old) | OK |  |
+| 17 | Guild Square | N | 78 (next ee010dc, lane B) | OK | 83 | OK |  |
+| 18 | Watch Keep | H | 33 (next ee010dc, lane B) | WALL | 26 | WALL |  |
 | 19 | College Towers | N | 100 | EASY | 98 | EASY |  |
 | 20 | Needle Court | R | 75 | OK | 99 | EASY |  |
 | 21 | Floodlit Stand | N | 77 | OK | 80 | OK |  |
@@ -63,8 +63,11 @@ Lead 10/12: the gate number is **spread-touch** (bots.js profile `spread`: taps 
 | 57 | Grain Elevator | N | 85 | OK | 79 | OK |  |
 | 58 | Sister Spires | H | 85 | OK | 99 | EASY |  |
 
-Flagged (N/R, touch < 70 %): 5 Red Barn touch 66 / gate 95; 16 Doorstop Corner touch 67 / gate 95; 24 Library touch 68 / gate 97; 37 Radio Mast touch 46 / gate 96; 47 Telephone Exchange touch 38 / gate 33; 53 High Cistern touch 69 / gate 72; 55 Sky Saucer touch 14 / gate 17
+Flagged (N/R, touch < 70 %): 5 Red Barn touch 66 / gate 95; 24 Library touch 68 / gate 97; 37 Radio Mast touch 46 / gate 96; 47 Telephone Exchange touch 38 / gate 33; 53 High Cistern touch 69 / gate 72; 55 Sky Saucer touch 14 / gate 17
 
 Why the two differ: the tap bot only reaches members it can see and pick from the 3/4 camera (L3 99 vs 33, L5 66 vs 95, L8 95 vs 28).
 
 Update 10/12: L33 re-measured on next 9d88625 (lane C r2): touch 96 %. L16 waits for staging70 (lane B V2).
+Update 10/12: L16 re-measured on next fee8dd0 (lane B V2): touch 76 % (OK).
+
+Update 10/12: lane B re-measured 13-18 on next ee010dc: 13 75, 14 79, 15 70, 16 76, 17 78, 18 33 (H).
