@@ -36,7 +36,7 @@ Lead 10/12: the gate number is **spread-touch** (bots.js profile `spread`: taps 
 | 30 | Lift Bridge | B | 39 | WALL | 94 | OK |  |
 | 31 | Star Dome | N | 81 | OK | 98 | EASY |  |
 | 32 | The Bullet | N | 80 | OK | 99 | EASY |  |
-| 33 | Shell Hall | R | 96 (next 9d88625, lane C r2) | EASY | 5 | WALL | ⚑ |
+| 33 | Shell Hall | R | 96 (next 9d88625, lane C r2) | EASY | 5 (f852714, old r1) | WALL | |
 | 34 | Rivet Depot | N | 75 | OK | 98 | EASY |  |
 | 35 | Grand Stage | H | 31 | WALL | 54 | WALL |  |
 | 36 | Harbour Crane | R | 99 | EASY | 99 | EASY |  |
