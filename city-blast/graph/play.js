@@ -23,7 +23,11 @@ const K = 'blastRush.save.v2';
 const SIG = (() => { const m = fs.readFileSync(FILE, 'utf8').match(/SLOTS = (\[[-0-9,]+\])/); return m ? 's:' + m[1].slice(1, -1) : null; })();
 // mọi thẻ dạy coi như đã xem, trừ thẻ của chính màn đang thử (tester phải gặp thẻ đó như người thật)
 const ALL = ['tnt', 'timber', 'dbltap', 't2l1', 't2l2', 'blast', 'brick', 'concrete', 'keep', 'rotate', 'steel', 'wreck', 'steps', 'rc', 'net', 'glass', 'sky', 'barrels', 'trap'];
-const seed = (lv) => `(()=>{try{if(!sessionStorage.getItem('tSeed')){sessionStorage.setItem('tSeed','1');${SIG ? `localStorage.setItem('${K}.lv7o','${SIG}');` : ''}const d={};${JSON.stringify(ALL)}.forEach(k=>{d[k]={c:1,f:1}});localStorage.setItem('${K}',JSON.stringify({cv:6,level:${lv},coins:0,upg:{},intro:d}));}}catch(e){}})()`;
+// Feel 10/12 (lane A L9, 5/5 testers never saw the Wrecking Ball card, booster locked): the seed marked EVERY card claimed, the comment's
+// "except the current level's" was not implemented. Now a card whose level (this build's INTRO schedule, read once from the game) is the
+// tested slot or later stays unseen, as for a fresh player who just reached it (the card fires, its free uses are granted).
+let SCHED = null;
+const seed = (lv, skip) => `(()=>{try{if(!sessionStorage.getItem('tSeed')){sessionStorage.setItem('tSeed','1');${SIG ? `localStorage.setItem('${K}.lv7o','${SIG}');` : ''}const d={};${JSON.stringify(ALL.filter(k => !(skip || []).includes(k)))}.forEach(k=>{d[k]={c:1,f:1}});localStorage.setItem('${K}',JSON.stringify({cv:6,level:${lv},coins:0,upg:{},intro:d}));}}catch(e){}})()`;
 let ctx = null, p = null, n = 0;
 const rect = (sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; }, sel);
 const tapSel = async (sel) => { const b = await rect(sel); if (!b) return false; await p.touchscreen.tap(b.x + b.w / 2, b.y + b.h / 2); await p.waitForTimeout(500); return true; };
@@ -41,7 +45,15 @@ async function start(slot) {
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await p.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(THREE), contentType: 'application/javascript' }));
   await p.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(RAPIER), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
-  await p.addInitScript(seed(slot - 1));
+  if (!SCHED) { try { const q = await ctx.newPage();   // the schedule of THIS build (card id -> level), read once from a clean page
+      await q.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
+      await q.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(THREE), contentType: 'application/javascript' }));
+      await q.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(RAPIER), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
+      await q.addInitScript(SIG ? `localStorage.setItem('${K}.lv7o','${SIG}')` : '');
+      await q.goto('file://' + FILE + '?x=1'); await q.waitForFunction(() => window.__blast && window.__blast.intro && window.__blast.intro.sched, null, { timeout: 120000 });
+      SCHED = await q.evaluate(() => window.__blast.intro.sched().map(e => ({ id: e.id, lv: e.lv }))); await q.evaluate(() => localStorage.clear()); await q.close(); } catch (e) { SCHED = []; } }
+  const skip = SCHED.filter(e => e.lv >= slot).map(e => e.id);   // cards of this slot and later: not seen yet
+  await p.addInitScript(seed(slot - 1, skip));
   await p.goto('file://' + FILE + '?x=1');
   await p.waitForFunction(() => window.__blast && window.__blast.state, null, { timeout: 120000 }); await p.waitForTimeout(1500);
   await p.waitForFunction(() => !document.getElementById('hmStudio'), null, { timeout: 15000 }).catch(() => {});
