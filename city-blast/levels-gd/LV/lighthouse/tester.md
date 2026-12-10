@@ -87,3 +87,6 @@ First try 1/3, phê 3.8; all saw 5 buildings. Lead condition (1–3/3, phê ≥ 
 Note: "Two nearby legs" doesn't say which side (fail tip is Khai's row 24, not changed).
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 3.8/5
+
+## Lane A fresh players on next (Lead 10/12 10:23): 3/3 first try (98.9 / 94 / 93), phê 3.7. With Level D's 1/3 → 4/6 overall, in band for Normal: L4 stays, no r2.
+Notes for a later r2 only if L4 leaves the band: (b) the two middle stilt houses overlap on screen and taps go to the wrong one → move one stilt house apart; (c) the yellow tower drops from 1 TNT while the look-alike green one does not → feels random (colour/material cue = Level Art).
