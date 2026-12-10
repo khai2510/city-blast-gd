@@ -45,6 +45,7 @@ Engine fact for counting TNT (lanes A/C, 09/12): a building falls when the groun
 | Every other building | ≥ 12 m (wood) · ≥ 15 m (brick+); may be taller than the "main" one | CH12-20, SIDEARCH |
 | Relief "phá đã tay" | 9–12 buildings, 15–25 m — OPEN (default: allowed on relief levels, lv.js exempts tier R) | — |
 | Hard levels placed as-is | keep their buildings; heights exempt — OPEN (default: exempt) | — |
+| Legacy exemption: L9 Water Tower | keeps its water tower hero (a tank, not a building) and its height; "buildings only" does not apply to it (Lead 10/12) | Lead 10/12 |
 | Architecture | real architecture: storeys, facade, roof, entrance, signature details; never stacked boxes or a toy | SIDEARCH, POLISH2 |
 | Architecture brief (card) | style + era, silhouette from far, 3 signature details, storeys, materials, 2–3 reference images | RULES1 |
 | Architecture score | independent reviewer, 1–5 on: reads at phone size · signature details · proportions · not a toy · game shot matches the approved drawing. Every item ≥ 4 | RULES1 |

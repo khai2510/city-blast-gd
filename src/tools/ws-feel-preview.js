@@ -8,6 +8,17 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1253', 'FIX-1253 L1 sau bài học: chạm 2 lần vào TNT = nổ, không đặt chồng'],
+  ['fx1254', 'FIX-1254 quả cầu: chạm trượt → vòng đỏ tại chỗ chạm + chữ nháy; chữ dời lên dưới ô tên màn'],
+  ['fx1255', 'FIX-1255 khoảnh khắc thắng giữ 3 s (trước 2 s)'],
+  ['fx1252', 'FIX-1252 chạm lúc toà đổ: "Wait until it stops moving" 1 lần/lượt'],
+  ['fx1251', 'FIX-1251 sau cú vung: tip ghi "1 swing"'],
+  ['fx1250', 'FIX-1250 hết TNT mà chạm toà: hiện "Tap BLAST!"'],
+  ['fx1249', 'FIX-1249 chữ gợi ý L1: Tap twice fast to BLAST'],
+  ['fx1248', 'FIX-1248 xoay mở màn 0,6 s; chạm trúng toà lúc xoay vẫn đặt TNT'],
+  ['fx1247', 'FIX-1247 chạm chip bóng = huỷ bóng đang ngắm'],
+  ['fx1246', 'FIX-1246 chạm tâm ngắm lúc camera còn lướt = vung'],
+  ['fx1245', 'FIX-1245 vung xong giữ mức zoom người chơi chọn'],
   ['fx1244', 'FIX-1244 hết màn thì không nổi chữ / tiếng COMBO đè thẻ kết quả'],
   ['fx1243', 'FIX-1243 đạt mục tiêu lúc lên kế hoạch = thắng ngay'],
   ['fx1242', 'FIX-1242 chạm lúc màn khó dựng lại: 1 TNT, không tự nổ'],

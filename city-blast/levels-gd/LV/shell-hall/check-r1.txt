@@ -1,0 +1,18 @@
+CỔNG KIẾN TRÚC · màn 33 Shell Hall · 2 toà (không tính toà xanh)
+MIỄN  chiều cao (bậc R, RULES §4 mặc định)
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 96
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+TRƯỢT TNT cho theo §3 (> 20): 12
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: S:x+&z- → A 100 %
+ĐẠT   cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 80–90 % (Thường/Dạy/Nghỉ): 10/10 = 100 %
+ĐẠT   cổng 7 · TNT dùng khi thắng trong dải 70–80 %: TB 76 % (67,67,67,67,83,83,83,83,67,67,83,83,83)
+ĐẠT   §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 90,90,90,90,94,94,94,94,84,84,89,89,89 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+TRƯỢT cổng 3 · 3 quả tốt nhất một lần nổ < 50 % theo khối lượng (toà chính 11 m ≥ 1,6 × 6 m): 100 % (điểm game 92 %)
+TRƯỢT cổng 4 · nửa số bom một lần nổ < 85 % theo khối lượng (toà chính 11 m ≥ 1,6 × 6 m): 100 % (điểm game 94 %, 6 quả)
+TRƯỢT bố cục khác màn 32 (The Bullet): TRÙNG KIỂU (100 % toà cùng chỗ so với toà chính)
+TRƯỢT bố cục khác màn 34 (Rivet Depot): TRÙNG KIỂU (100 % toà cùng chỗ so với toà chính)
+TRƯỢT tester AI (LV/shell-hall/tester.md, dòng "TỔNG: người N · thắng lần đầu W/N · phê P/5"): THIẾU file
+TRƯỢT có spec + khung Figma chốt: thiếu spec · thiếu figma
+ảnh so sánh: city-blast/levels-gd/LV/shell-hall/check-compare.png
+TRƯỢT 7 mục: dựng lại, chưa được báo

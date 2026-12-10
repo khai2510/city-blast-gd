@@ -272,6 +272,9 @@
           if(slowLeft > 0){ if(own34){ own34 = false; ffwd = false; window.__ffK = 3; } }
           else if(!own34 && !ffwd){ own34 = true; ffwd = true; window.__ffK = k34; }
         }catch(e){} requestAnimationFrame(tick34); }; }
+    // FIX-1253 (Lead 10/12, tester L1: "tapping the TNT twice stacked one more, then blasted with 2/4 left"): FIX-1236 skipped L1
+    //   entirely; now it is skipped only while the L1 lesson itself runs (tap2.tut().l1: the lesson's own double tap); after it (mill B, the
+    //   "Tap twice fast" nudge) a tap on a placed TNT waits 600 ms for the 2nd tap as on every other level. ?fx1253=0 = L1 skipped as before.
     // FIX-1236 (Lead 09/12 from lane A, AI tester L7, 4 of 5 players): the hint "Double-tap the TNT!" made players tap a PLACED TNT twice;
     //   a beginner's two taps are often > 300 ms apart (tap2 T4 window), so each became a stacked TNT (STACKOK): 2 TNT lost, no BLAST.
     //   Now (outside the L1 lesson, no booster aimed): (a) a tap ON an unfired TNT waits 600 ms: a 2nd tap within 40 px in that time =
@@ -283,7 +286,7 @@
       var t2c36 = function(){ try{ return window.__blast.tap2 && window.__blast.tap2.on() ? window.__blast.tap2.charges() : []; }catch(e){ return []; } };
       var ph36 = "", plan36 = 0; (function tk36(){ try{ if(phase !== ph36){ ph36 = phase; if(phase === "plan") plan36 = performance.now(); } }catch(e){} requestAnimationFrame(tk36); })();
       // the first 300 ms of planning: taps kept during "build" are replayed here (polish R22 / FIX-1225), not a player's double tap
-      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
+      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || (levelIdx === 0 && (Q16.get("fx1253") === "0" || (function(){ try{ return !!window.__blast.tap2.tut().l1; }catch(e){ return true; } })())) || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
       var blast36 = function(){ if(placedCount() > 0){ FX.dbl36.blast++; audioInit(); startCountdown(); } };
       // FIX-1242 (Lead 09/12 P0, L44 AI testers: after Retry the level sat in "build" ignoring taps, then wave 1 fired by itself): polish
       //   R22 queues the taps made during "build" on hard / boss levels and replays them 150 + k*520 ms into planning; FIX-1236 read two
@@ -345,6 +348,116 @@
     if(Q16.get("fx1244") !== "0" && typeof comboEvent === "function"){ var ce44 = comboEvent; comboEvent = function(label){
         if(phase === "done" || screen !== "game"){ FX.comboQuiet++; try{ if(typeof v5Stats !== "undefined") v5Stats.combo++; if(gameT - comboT < 1.0) combo++; else combo = 1; comboT = gameT; maxCombo = Math.max(maxCombo, combo); }catch(e){} return; }
         return ce44.apply(this, arguments); }; }
+    // FIX-1245 (Lead 10/12, lane A L9 AI testers: "after a swing the camera zooms back out, my next TNT taps miss"): ballAimOff puts the
+    //   camera back on the zoom saved when the ball was armed (ballCam0.zoom), dropping a zoom the player chose WHILE aiming. Now the zoom
+    //   in use when the swing was tapped is kept when the ball is put away, if the player had changed it from the aim pose (> 3 %);
+    //   no change while aiming = the pre-arm zoom as before. Camera only. ?fx1245=0 = before.
+    FX.zoomKept = 0;
+    if(Q16.get("fx1245") !== "0" && typeof ballThrow === "function" && typeof ballAimOff === "function"){ var z45 = null;
+      var bt45 = ballThrow; ballThrow = function(){ try{ if(!manual && ballCam0 && ballAim && Math.abs(zoomT - BALL.zoom) > 0.03*BALL.zoom) z45 = zoomT; }catch(e){} return bt45.apply(this, arguments); };
+      var ao45 = ballAimOff; ballAimOff = function(){ try{ if(ballAim && ballCam0 && z45 != null){ ballCam0.zoom = z45; FX.zoomKept++; } }catch(e){} z45 = null; return ao45.apply(this, arguments); };
+      var an45 = ballAimOn; if(typeof ballAimOn === "function") ballAimOn = function(){ z45 = null; return an45.apply(this, arguments); }; }
+    // FIX-1246 (Lead 10/12, lane A L9 AI testers: "the first ball tap sometimes does nothing"): arming the ball eases the camera to the aim
+    //   pose (~0.3 s); a tap on the crosshair in that time was hit-tested against the moving view and refused (measured: a tap 100 ms after
+    //   the chip = no swing, 300 ms+ = swing). Now a tap inside the crosshair ring (its on-screen box when tapped, >= 44 px) while the ball
+    //   is aimed swings at the crosshair's own spot (the suggested swing, the same call as boost.throwSug). Taps elsewhere: as before.
+    //   ?fx1246=0 = before.
+    FX.retTap = 0;
+    if(Q16.get("fx1246") !== "0"){ var dn46 = null, tr46 = [];
+      // the ring slides with the camera for ~0.3 s after arming (~100 px between seeing it and the finger landing): a touch counts as on the
+      // crosshair if it is inside the ring where the ring was at any moment of the last 400 ms
+      (function tk46(){ try{ if(ballAim && !ballLive && ballSug){ var re = document.getElementById("bRet"), r = re && re.getBoundingClientRect(); if(r && r.width){ var now = performance.now(); tr46.push([r.left + r.width/2, r.top + r.height/2, Math.max(22, r.width/2), now]); while(tr46.length && now - tr46[0][3] > 400) tr46.shift(); } } else tr46.length = 0; }catch(e){} requestAnimationFrame(tk46); })();
+      try{ window.addEventListener("pointerdown", function(e){ dn46 = null; try{ if(!(ballAim && !ballLive && ballSug)) return;
+          if(tr46.some(function(q){ return Math.hypot(e.clientX - q[0], e.clientY - q[1]) <= q[2]; })) dn46 = { x:e.clientX, y:e.clientY, t:performance.now() }; }catch(x){} }, { capture:true, passive:true }); }catch(e){}
+      var ot46 = onTap; onTap = function(x, y){
+        try{ var d = dn46; dn46 = null;
+          if(d && performance.now() - d.t < 700 && Math.hypot(x - d.x, y - d.y) < 30 && !manual && screen === "game" && phase === "plan" && ballAim && !ballLive && ballSug && ballLeft > 0){
+            var res = window.__blast.boost.throwSug(); if(ballLive){ FX.retTap++; return; } } }catch(e){}
+        return ot46.apply(this, arguments); }; }
+    // FIX-1247 (Lead 10/12, lane A L9 AI testers: "a stuck 2nd ball can only be cancelled with the small red X"): with the ball aimed and
+    //   unswung, a real tap on the ball chip (what the tip says: "Tap the chip to cancel") left it armed; only the X (#r22X) put it away
+    //   (cause: polish R22's ballBtn wrapper sees its pend flag from the FIRST arm, tries the refund, which is refused once a swing was
+    //   made, and returns without putting the ball away; the X does put it away). Now a tap on the ball chip while the ball
+    //   is aimed and not swinging calls the chip's own path when the R22 refund applies (no swing yet), else the X's put-away, so the big chip (62 px) cancels as the tip says.
+    //   Nothing new on screen. ?fx1247=0 = before.
+    FX.chipCancel = 0;
+    if(Q16.get("fx1247") !== "0"){ try{ document.addEventListener("click", function(e){ try{
+        var b = e.target && e.target.closest && e.target.closest('#bbar [data-k="wreck"]'); if(!b || !e.isTrusted) return;
+        if(!(ballAim && !ballLive) || manual) return;
+        e.stopImmediatePropagation(); e.preventDefault(); FX.chipCancel++;
+        var pd47 = null; try{ pd47 = window.__blast.polish.r22().pend; }catch(x){} if(pd47 && pd47.n === ballStats.throws){ bstTapBtn("wreck"); }   // an unswung fresh ball: the chip's own path (R22 gives the use back)
+        else { ballAimOff(); toast(ballLeft ? "Ball put away · " + ballLeft + " left this level" : "Ball put away"); try{ bstSync(); }catch(x){} }   // the X's put-away (works where ballBtn did not)
+        }catch(er){} }, true); }catch(e){} }   // the chip's own path (R22 refund on a 2nd tap included), called directly
+    // FIX-1248 (Lead 10/12, L2-L11 AI testers "the camera turns after my first TNT", phê 3.2-3.8): a tap during the opening turn finishes
+    //   the turn (frame F11) and was eaten (FIX-1125: "aimed at a view that is about to turn"). The turn is now 0.6 s (frame.js), and a tap
+    //   that came down while the view was TURNING and lands on a member a TNT can go on (tap2.pickExact: a hit, not a protected building)
+    //   is used: it places where the finger was. Taps that hit nothing, a protected building, or come during FIX-1202a's warp are still
+    //   eaten. ?fx1248=0 = before (1.2 s, every such tap eaten).
+    FX.openKept = 0;
+    if(Q16.get("fx1248") !== "0"){ var dn48 = null;
+      try{ window.addEventListener("pointerdown", function(e){ dn48 = null; try{ var st = window.__blast.frame.state(); if(screen === "game" && phase === "plan" && st && st.turn && st.live && st.yawD < st.turn - 0.005) dn48 = { x:e.clientX, y:e.clientY, t:performance.now() }; }catch(x){} }, { capture:true, passive:true }); }catch(e){}
+      try{ var FA48 = window.__blast.frame, et48 = FA48.eatTap; FA48.eatTap = function(){ var r = et48.apply(this, arguments); var d = dn48; dn48 = null;
+          if(r && d && performance.now() - d.t < 1500){ try{ var h = window.__blast.tap2.pickExact(d.x, d.y); if(h && !h.keep){ FX.openKept++; return false; } }catch(x){} }
+          return r; }; }catch(e){} }
+    // FIX-1249 (Lead 10/12, testers: the "Double-tap the TNT!" hint was unclear): the L1 label (#t2Lbl, polish X9) reads "Tap twice fast to
+    //   BLAST" once a TNT is down; same place, same style, words only. ?fx1249=0 = before.
+    if(Q16.get("fx1249") !== "0" && typeof stepHand === "function"){ var sh49 = stepHand; stepHand = function(){ var r = sh49.apply(this, arguments);
+        try{ var l = document.getElementById("t2Lbl"); if(l && l.textContent === "Double-tap the TNT!") l.textContent = "Tap twice fast to BLAST"; }catch(e){} return r; }; }
+    // FIX-1250 (Lead 10/12, AI testers L2 / L9: "a tap placed nothing and said nothing"): a tap with no TNT left returns "empty" and tap2
+    //   calls toast("Tap BLAST!"), but uiclean mutes every in-level toast except its 3 tap nudges, so nothing showed (rubble taps that hit
+    //   no member already get "Tap a building"; taps on fallen members place). Now that existing line shows, the way the nudges do (the
+    //   same #toast, 1.7 s). ?fx1250=0 = before.
+    FX.emptySaid = 0;
+    if(Q16.get("fx1250") !== "0"){ var ot50 = onTap; onTap = function(x, y){ var n0 = 0; try{ n0 = window.__blast.tap2.stats().log.length; }catch(e){}
+        var r = ot50.apply(this, arguments);
+        try{ var lg = window.__blast.tap2.stats().log, last = lg[lg.length - 1] || ""; if(lg.length !== n0 && /^(tap|stack):empty/.test(last) && screen === "game" && phase === "plan" && !manual && !(typeof t2NoBlast === "function" && t2NoBlast())){
+            var t = document.getElementById("toast"); if(t){ t.textContent = "Tap BLAST!"; t.classList.add("on"); clearTimeout(FX.t50); FX.t50 = setTimeout(function(){ t.classList.remove("on"); }, 1700); FX.emptySaid++; } } }catch(e){}
+        return r; }; }
+    // FIX-1251 (Lead 10/12, AI testers L9: "after the swing the crosshair and 'Tap to swing' stay, did it hit?"): from the swing on
+    //   (ballLeft < BALL.throws; the swing, its settle and any re-arm, while the tip is up), the aim tip's first line reads "1 swing" (the game's own "N swing(s)" words from the
+    //   arm toast) instead of "Tap to swing"; its second line, a refusal line or a fresh ball are untouched. ?fx1251=0 = before.
+    if(Q16.get("fx1251") !== "0"){ (function tk51(){ try{ if(screen === "game" && ballAim && ballLeft > 0 && ballLeft < BALL.throws){
+          var tip = document.getElementById("bAimTip"); if(tip && !tip.classList.contains("hidden") && tip.firstChild && tip.firstChild.nodeType === 3 && tip.firstChild.textContent === "Tap to swing")
+            tip.firstChild.textContent = ballLeft + " swing" + (ballLeft === 1 ? "" : "s"); } }catch(e){} requestAnimationFrame(tk51); })(); }
+    // FIX-1252 (Lead 10/12, AI testers: "I tapped the falling tank, nothing happened, no word"): a tap during the collapse (boom / settle)
+    //   answers with the tap ring only (by design). The first such tap of an attempt now also shows the game's existing line "Wait until it
+    //   stops moving" (the ball's wait line) on #toast, once per attempt. ?fx1252=0 = before.
+    FX.waitSaid = 0;
+    if(Q16.get("fx1252") !== "0"){ var said52 = false, sl52 = startLevel; startLevel = function(){ said52 = false; return sl52.apply(this, arguments); };
+      var ot52 = onTap; onTap = function(x, y){ try{ if(!said52 && !manual && screen === "game" && (phase === "boom" || phase === "settle")){ var t = document.getElementById("toast");
+            if(t){ said52 = true; FX.waitSaid++; t.textContent = "Wait until it stops moving"; t.classList.add("on"); clearTimeout(FX.t52); FX.t52 = setTimeout(function(){ t.classList.remove("on"); }, 1700); } } }catch(e){}
+        return ot52.apply(this, arguments); }; }
+    // FIX-1254 (Lead 10/12 A1+A2, tester L9: "a tap off the crosshair is ignored, no feedback; the text box covers the target"): a ball
+    //   tap that hits no building already turned the ring red + shook it and set the tip to "Tap the building", but the next frame put the
+    //   ring back on the suggested target (it follows ballSug every frame) and the tip already read "Tap the building", so nothing seemed
+    //   to happen. Now (A1) the miss lets go of the suggestion for that moment: the red ring stays where the finger landed and the tip
+    //   flashes; polish FX26's own 1.4 s restore puts the ring back on the target. (A2) the aim tip leaves the ring and sits at the top of
+    //   the screen under the level pill (same words, same look), so it no longer covers the tower's legs. ?fx1254=0 = before.
+    FX.miss54 = 0;
+    if(Q16.get("fx1254") !== "0"){ document.documentElement.classList.add("fx1254");
+      var st54 = document.createElement("style"); st54.id = "fx1254css";
+      st54.textContent = "html.fx1254 body #bAimTip{position:fixed!important;left:50%!important;top:calc(env(safe-area-inset-top) + 96px)!important;transform:translateX(-50%)!important;z-index:30}" +
+        "html.fx1254 body #bRet.hidden + #bAimTip{display:none!important}" +
+        "html.fx1254 body #bAimTip.f54{animation:f54 .5s ease-out}" +
+        "@keyframes f54{0%{scale:1;background:#FF5A3C}35%{scale:1.14;background:#FF5A3C}100%{scale:1}}" +
+        "@media (prefers-reduced-motion:reduce){html.fx1254 body #bAimTip.f54{animation:none}}";
+      document.head.appendChild(st54);
+      try{ var re54 = document.getElementById("bRet"), tp54 = document.getElementById("bAimTip"); if(re54 && tp54 && tp54.parentNode === re54) re54.parentNode.insertBefore(tp54, re54.nextSibling); }catch(e){}
+      if(typeof bstTap === "function"){ var bt54 = bstTap; bstTap = function(x, y){
+          var aim = false, r0 = 0; try{ aim = !!ballAim && !ballLive; r0 = ballStats.refused; }catch(e){}
+          var o = bt54.apply(this, arguments);
+          try{ var ret = document.getElementById("bRet");
+            if(aim && ballAim && !ballLive && ballStats.refused === r0 && ret && ret.classList.contains("bad")){
+              FX.miss54++; ballSug = null; try{ BR.preview.visible = false; }catch(e){}
+              ret.style.left = Math.round(x) + "px"; ret.style.top = Math.round(y) + "px";
+              var tip = document.getElementById("bAimTip"); if(tip){ tip.classList.remove("f54"); void tip.offsetWidth; tip.classList.add("f54"); }
+              clearTimeout(FX.t54); FX.t54 = setTimeout(function(){ try{ if(screen === "game" && phase === "plan" && ballAim && !ballLive && !ballSug){ ballRet(true); ballSuggest(); } }catch(e){} }, 1600); } }catch(e){}
+          return o; }; } }
+    // FIX-1255t (Lead 10/12, NOT on by default: a new interaction rule, waits for Khai): ?fx1255t=1 = a tap on the win moment, 0.8 s or
+    //   more after it starts, goes Home at once (the same goHome the 3 s timer calls). Off = the win moment always plays its full hold.
+    FX.winSkip = 0;
+    if(Q16.get("fx1255t") === "1"){ var w55 = 0, sr55 = showResult; showResult = function(){ var r = lastResult, o = sr55.apply(this, arguments); try{ w55 = r && r.ok && !manual ? performance.now() : 0; }catch(e){} return o; };
+      document.addEventListener("pointerdown", function(){ try{ if(w55 && screen === "result" && lastResult && lastResult.ok && performance.now() - w55 >= 800){ var nc = document.getElementById("bNew"); if(nc && !nc.classList.contains("hidden")) return; w55 = 0; FX.winSkip++; goHome(); } }catch(e){} }, { capture:true, passive:true }); }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".

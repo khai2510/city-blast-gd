@@ -77,7 +77,7 @@
     //    ?camfit=pad = the F8 whole-pad framing (49c23ba).
     var FITPAD = Qf.get("camfit") === "pad";
     var FX8 = Qf.get("fx1208") !== "0" && Qf.get("fx1204") !== "0";   // FIX-1208: CAM-ALL levels keep their one camera after a blast (API.refit)
-    CF.turnDur = +(Qf.get("turndur") || 1.2);
+    CF.turnDur = +(Qf.get("turndur") || (Qf.get("fx1248") === "0" ? 1.2 : 0.6));   // FIX-1248 (Lead 10/12, testers "the camera turns after my first TNT"): the opening turn 1.2 -> 0.6 s; ?fx1248=0 = 1.2
     // FIX-1204 (04/12, Khai "the camera angle is still not fixed on many levels, above all the hard ones"; main/fx1204.js): (a) HCAM: the
     //   Mac hard levels (LV7O.isH: slots 14 19 34 39 44) take the CAM-ALL camera every other level has had since 23/11 (D-blast-CAMALL:
     //   front-on first, then the turn to 45 degrees; one distance for the 4 faces; pivot and pad as before, so the hard pad stays x1.0);

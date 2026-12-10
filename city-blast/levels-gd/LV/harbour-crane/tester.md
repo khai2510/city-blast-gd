@@ -21,3 +21,24 @@ TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
 First-try wins 2/3 (same as old run), phê 2/4/4, TNT used 54/21 = 86 % avg (wins 79 %).
 Notes: wave 1 feels weak (19–41 %); tall towers need 2 TNT each but only lose a corner on 1;
 back red tower hidden behind the crane; hint ring meaning unclear to tester 2.
+
+## r2 (WIP ?wip=1 only, Lead 10/12): D to (-20,-3) out of the crane sight line, F/G one-TNT (base weak), D/E pierTnt 3
+
+Machine gates (check-r2.txt): all pass. Casual 10/10, used 77 %, best-3 26 %, half 43 %, layout ≠ 35/37 (33 %).
+Wave 1 one TNT per building: 21 % live → 38.5 %.
+
+| # | Persona | Result | % | TNT used | Waves | Phê | Wave 1 |
+|---|---|---|---|---|---|---|---|
+| 1 | general | win | 87 | 15/21 | 2 | 4 | 44 % |
+| 2 | impatient | win | 86 | 18/21 | 3 | 3 | 31 % |
+| 3 | thrifty | win | 86 | 17/21 | 6 | 3 | 43 % |
+
+Wins 3/3 (live 2/3), phê 4/3/3 (live 2/4/4). Lead merge bar (phê ≥ 4 on ≥ 2/3) NOT met → stays WIP, live 36 unchanged.
+Why: D/E pierTnt 3 reads as a dud: "TNT right on its legs did nothing twice" (t3), "lost ground floor but kept standing on stilts" (t2).
+Wave-1 and the hidden tower are fixed (no tester lost D behind the crane); all 3 wins sat just over 85 %.
+
+## r3 (WIP ?wip=1 only, Lead 10/12): D/E plain stiff (no pierTnt), relief block H (concrete 15.6 m, stiff) at (-19,-15) behind D, D keeps (-20,-3)
+
+Machine gates (check-r3.txt): gate 7 FAILS (TNT used 85 %, band 70–80 %) and §8 big collapse FAILS (largest wave 37–49 %, no win has a ≥ 50 % wave).
+Live 36 passes both. Wave 1, one TNT per building: 35 %. H's upper floors read from the opening camera; its legs sit behind B, as every back-row spot does.
+No AI testers were run: it cannot merge with two machine gates red. Live 36 kept (Lead: "if it misses, keep live 36 and rest").

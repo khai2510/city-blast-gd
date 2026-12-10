@@ -41,7 +41,7 @@
     // white row by row (toy), open ends, a flat roof slab with no edge. Surface only:
     //  - seats one deep red, the treads concrete (no candy stripes); stepped concrete end screens following the rake, with coping
     //  - a dark roof fascia with a cream edge under the roof slab; turnstile doors dark grey (blue is for protected buildings)
-    RECIPES["Floodlit Stand"] = function(by){ var A = by.A; if(!A) return;
+    var floodlitR1 = function(by){ var A = by.A; if(!A) return;
       H.paint(A, { 0xb8432f:0x9A3A2C, 0xf6f2ea:0xCFCBC2 }, "box");
       ["A_base", "A", "B", "C", "B_base", "C_base"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0x2f4a6e:0x2B2F36, 0x376c86:0x4A5560 }); });
       // one continuous row of red seats on every tread (the white tread surface between the old half-width seat strips read as candy stripes)
@@ -56,6 +56,31 @@
         H.add(r, "box", 0x3B4450, r.spawn.x, y - 0.25, z1 + 0.06, 2*r.half[0], 0.6, 0.14); H.add(r, "box", 0xE3DCCB, r.spawn.x, y - 0.58, z1 + 0.1, 2*r.half[0], 0.08, 0.16); });
     };
     var CP = { band:0xD3CEC4, recess:0x8C9096, stripe:0xC9963A, stone:0xE3DCCB, stoneD:0xB9B2A6, dent:0xCFC6B3 };
+    var floodlitR2 = function(by){ var STEEL = 0x707A84, DARK = 0x3E454E;
+      // r2 (Level ws-level a40615c: two 61 m towers on 4 RC legs; AI testers read them as "office blocks on stilts", not floodlight
+      // masts). Look only, from storey 2 up (nothing on the leg storey, the TNT spot): window slits off, panels steel grey, columns
+      // dark steel, an X-brace lattice on the street face and the outer face of every storey, and a big lamp bank on the crown.
+      ["T", "Q"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, W = b.x1 - b.x0, D = b.z1 - b.z0;
+        var outer = Math.abs(b.x0) > Math.abs(b.x1) ? -1 : 1;
+        H.drop(L, function(q){ return q.g === "box" && (q.c === 0x6e7f88 || (q.c === 0xffd27a && q.s.y > 2)); });
+        var sl = L.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; }), yLeg = sl.length ? sl[0].spawn.y : 6;
+        L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < yLeg) return;   // the leg storey keeps its built tones
+          if(q.c === 0xcfcac0 && q.s.y > 3.5) q.c = STEEL; else if(q.c === 0xa9a398 && q.s.y > 4) q.c = DARK; }); });
+        for(var i = 0; i + 1 < sl.length; i++){ var y0 = sl[i].spawn.y, y1 = sl[i + 1].spawn.y, h = y1 - y0, ym = (y0 + y1)/2, host = sl[i];
+          var wf = W - 1.8, lf = Math.sqrt(wf*wf + h*h), af = Math.atan2(h, wf), wd = D - 1.8, ld = Math.sqrt(wd*wd + h*h), ad = Math.atan2(h, wd);
+          [af, -af].forEach(function(r){ H.add(host, "box", DARK, cx, ym, b.z1 + 0.1, lf, 0.22, 0.12, 0, 0, r); });
+          [ad, -ad].forEach(function(r){ H.add(host, "box", DARK, outer > 0 ? b.x1 + 0.1 : b.x0 - 0.1, ym, cz, 0.12, 0.22, ld, r, 0, 0); }); }
+        var top = L.filter(function(m){ return m.key === "g7roofL"; })[0] || sl[sl.length - 1];
+        if(top){ var yt = b.y1 + 3.2, zf = b.z1 + 0.6;
+          H.add(top, "box", DARK, cx, b.y1 + 1.0, cz, 0.5, 2.0, 0.5); H.add(top, "box", DARK, cx - 2.6, b.y1 + 1.2, cz, 0.35, 2.4, 0.35); H.add(top, "box", DARK, cx + 2.6, b.y1 + 1.2, cz, 0.35, 2.4, 0.35);
+          H.add(top, "box", 0x2B2F36, cx, yt, zf, 8.4, 4.2, 0.4, -0.22, 0, 0);
+          for(var r = 0; r < 3; r++) for(var c = 0; c < 4; c++) H.add(top, "box", 0xFFE7A8, cx - 3.0 + c*2.0, yt - 1.3 + r*1.3, zf + 0.25, 1.6, 0.95, 0.1, -0.22, 0, 0); } });
+      // the stand: its steel and roof were saturated blue (the colour kept for the protected building) -> steel grey
+      if(by.S) by.S.forEach(function(m){ if(m.tint === 0x4e8fb0) m.tint = 0x6E737A; (m.kd || []).forEach(function(q){ if(q.c === 0x2f4a6e || q.c === 0x376c86) q.c = 0x5A6068; else if(q.c === 0x4e8fb0) q.c = 0x6E737A; }); });
+    };
+    // L21: round 1 layout (stand between two towers, built on next) keeps its dressing; Level's round 2 (two 61 m RC-leg towers T, Q
+    // + stand S + U, V) gets the floodlight-mast reading.
+    RECIPES["Floodlit Stand"] = function(by){ if(by.T && by.Q && by.S) floodlitR2(by); else floodlitR1(by); };
     // the brick office wing (g7oWing, L23 / L29): stone cornice with dentils and coping, string course per slab, stone plinth, stone piers
     function wing(L){ if(!L) return; var b = H.box(L), sl = L.filter(function(m){ return m.key === "mdC"; });
         L.forEach(function(m){ if(m.key === "concrete") m.tint = CP.stone; });
@@ -86,7 +111,19 @@
       if(st.quoin != null) L.forEach(function(b){ if(b.key !== "bk") return; var corner = Math.abs(b.spawn.x - cx) > W/2 - 0.8; if(!corner) return;
         for(var k = 0; k < 6; k++){ var yy = b.spawn.y - b.half[1] + 0.3 + k*(2*b.half[1] - 0.4)/6; H.add(b, "box", st.quoin, b.spawn.x, yy, b.spawn.z, 2*b.half[0] + (k % 2 ? 0.06 : 0.22), 0.26, 2*b.half[2] + (k % 2 ? 0.22 : 0.06)); } });
     }
-    RECIPES["Roadside Motel"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xD2A86E, 0xC99B60], pier:0xA67A48, shut:0x2E5541, roof:0x5B6470, roofD:0x464E58 }); }); };
+    // L22 r1 (Level WIP: hotel tower T 62 m behind the L motel podium P; AI testers: tower reads thin, floor debris like cardboard,
+    // the tower "grows out of the motel roof"). Look only, all above the motel roof (the tower feet are behind the podium, not touched):
+    //  - a continuous balcony (0.45 m slab + rail) on the street face of every storey above the podium, returning 1.5 m on both sides:
+    //    the PICK-22 hotel read, a wider silhouette, and every floor piece that falls carries its balcony (thicker debris)
+    //  - the motel: a stone cornice + dark coping on its roof edge, so the roof line reads as its own building in front of the tower
+    var motelR1 = function(by){ var T = by.T, P = by.P; if(!T || !P) return; var b = H.box(T), cx = (b.x0 + b.x1)/2, W = b.x1 - b.x0, pTop = H.top(P);
+      T.filter(function(m){ return m.key === "mdC" && m.spawn.y > pTop + 1; }).forEach(function(m){ var y = m.spawn.y;
+        H.add(m, "box", 0xE3DED4, cx, y, b.z1 + 0.75, W + 0.6, 0.45, 1.5); H.add(m, "box", 0x9EA2A8, cx, y + 0.65, b.z1 + 1.45, W + 0.6, 0.85, 0.06);
+        [-1, 1].forEach(function(sx){ var x = sx < 0 ? b.x0 - 0.75 : b.x1 + 0.75; H.add(m, "box", 0xE3DED4, x, y, b.z1 - 0.75, 1.5, 0.45, 3.0); H.add(m, "box", 0x9EA2A8, x + sx*0.7, y + 0.65, b.z1 - 0.75, 0.06, 0.85, 3.0); }); });
+      var pb = H.box(P), top = P.filter(function(m){ return m.key === "g7roofL"; })[0] || P[0];
+      H.add(top, "box", 0xE9E1CF, (pb.x0 + pb.x1)/2, pTop - 0.15, (pb.z0 + pb.z1)/2, pb.x1 - pb.x0 + 0.5, 0.5, pb.z1 - pb.z0 + 0.5);
+      H.add(top, "box", 0x3B4450, (pb.x0 + pb.x1)/2, pTop + 0.15, (pb.z0 + pb.z1)/2, pb.x1 - pb.x0 + 0.6, 0.18, pb.z1 - pb.z0 + 0.6); };
+    RECIPES["Roadside Motel"] = function(by){ if(by.T && by.P){ motelR1(by); return; } [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xD2A86E, 0xC99B60], pier:0xA67A48, shut:0x2E5541, roof:0x5B6470, roofD:0x464E58 }); }); };
     RECIPES["The Bullet"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0x9C4A33, 0x8E4430], pier:0x6E3324, shut:0x2B2F36, quoin:0xE3DCCB }); }); };
     RECIPES["The Pencil"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { brick:[0xC4B08A, 0xB9A47E], pier:0x9E8A66, shut:0xF1E6CC, roof:0x4F5560, roofD:0x3E434C, band:0xA0503A }); }); };
     RECIPES["Tube Bundle"] = function(by){ [by.B, by.C].forEach(function(L){ cott(L, { render:0xEDE6D6, brick:[0xB5543A, 0xB5543A], pier:0x8C3E2B, shut:0x7A2E2A, roof:0x4A4F5C, roofD:0x3A3E48 }); }); };
@@ -318,17 +355,97 @@
       [["B", 0x8C8478, 0x6F675E], ["C", 0xB8873A, 0x8E6A2E], ["E", 0x5E4330, 0x4A3526]].forEach(function(t){ var L = by[t[0]]; if(!L) return;
         L.forEach(function(m){ if(m.tint === 0xb8432f) m.tint = t[1];
           (m.kd || []).forEach(function(q){ if(q.c === 0xb8432f) q.c = t[1]; else if(q.c === 0x8e3324) q.c = t[2]; }); }); }); };
+    // L58 Sister Spires (AI tester 10/12: "looks like a real famous twin tower"; public repo rule, no copy of a real building).
+    // The tell was the stepped glass crown + centred pinnacle on each slim glass tower, plus the sky bridge between them. Look only:
+    // the stepped crown, its 4 corner posts and the centre mast go; each tower gets a flat dark cornice and an open steel crown
+    // frame around a plant box (the back tower R taller, with one short mast off-centre); the every-3-storeys bands go dark so the
+    // shafts read as horizontal stacks, not silver needles. Nothing at the foot.
+    RECIPES["Sister Spires"] = function(by){ var DK = 0x3B4450, FR = 0x4A525C;
+      ["A", "Q", "R"].forEach(function(id){ var L = by[id]; if(!L) return; var b = H.box(L), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, w = b.x1 - b.x0, d = b.z1 - b.z0;
+        if(w > 7 || d > 7) return;   // only the slim glass towers this recipe was written for
+        H.drop(L, function(q, m){ return q.g === "box" && m.spawn.y + q.o.y > b.y1 - 0.3 && (q.c === 0x8d9aa3 || q.c === 0x86ccdd || q.c === 0x8e9299); });
+        L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "box" && q.c === 0x8d9aa3 && q.s.y < 0.35 && q.s.x >= w - 0.1) q.c = FR; }); });
+        var top = L.reduce(function(a, m){ return (!a || m.spawn.y + m.half[1] > a.spawn.y + a.half[1]) ? m : a; }, null), y = b.y1, hf = id === "R" ? 4.2 : 3.0;
+        H.add(top, "box", DK, cx, y + 0.35, cz, w + 0.5, 0.7, d + 0.5);
+        H.add(top, "box", 0x6E7680, cx, y + 0.7 + 0.7, cz, w*0.5, 1.4, d*0.5);
+        [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ H.add(top, "box", FR, cx + q[0]*(w/2 - 0.1), y + 0.7 + hf/2, cz + q[1]*(d/2 - 0.1), 0.28, hf, 0.28); });
+        [-1, 1].forEach(function(s){ H.add(top, "box", FR, cx, y + 0.7 + hf - 0.15, cz + s*(d/2 - 0.1), w, 0.3, 0.28); H.add(top, "box", FR, cx + s*(w/2 - 0.1), y + 0.7 + hf - 0.15, cz, 0.28, 0.3, d); });
+        if(id === "R") H.add(top, "box", 0x8E9299, cx + w*0.28, y + 0.7 + hf + 1.2, cz - d*0.28, 0.18, 2.4, 0.18); }); };
+    // red drums (L.tanks, prop "tank": red cylinder 0.9 x 1.2): AI testers 10/12 on 40 / 55 did not see them before losing. The
+    // game's drum look stays (red body); two white hoops per drum make the "fuel drum" read at 393 px. Decor on the prop itself, so
+    // it goes with the drum when it pops.
+    var drumHoops = function(){ var n = 0; blocks.forEach(function(b){ if(b.key !== "tank" || b.dead) return; var d = 2*b.half[0] + 0.05, y = b.spawn.y;
+      [-0.3, 0.3].forEach(function(o){ H.add(b, "cyl", 0xF4F1EA, b.spawn.x, y + o, b.spawn.z, d, 0.12, d); }); n++; }); return n; };
+    // L55 Sky Saucer: the lesson is the red drums at the tower foot; the yellow / ink hazard plate under them was the loudest thing
+    // there (a "target mat"). Plate dark asphalt with yellow chevrons so the red drums are the brightest; hoops on the drums.
+    RECIPES["Sky Saucer"] = function(by){ if(by.A_base) H.paint(by.A_base, { 0xf2c230:0x3A3D42, 0x2b2140:0xE8B23A }, "box"); drumHoops(); };
+    // L54 Canal Row (AI testers 10/12: 0/3 first try, "dark piers invisible / unmarked"). The dark piers of each house's ground
+    // storey sat inside a full shopfront (glass, lit panes, striped awnings, stone collars round every pier) and read as a shop
+    // frame. Subtraction only, no accent on the piers (L44 rule): the shopfront decor of the ground storey goes, so the dark piers
+    // stand as posts between the house's own coloured panels; the fascia band and the cornice line stay.
+    RECIPES["Canal Row"] = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return;
+      if(!L.some(function(m){ return (m.key === "hrc" || m.key === "hard7i") && m.tint === 0x6e6a60; })) return;
+      H.drop(L, function(q, m){ var y = m.spawn.y + q.o.y; if(y > 4.0) return false;
+        if(q.g === "lit") return true;
+        if(q.g !== "box") return false;
+        if(q.c === 0x9fc3d6 && q.s.y > 2) return true;                                    // shop glass
+        if(q.s.y < 0.1 && q.s.x < 1.4 && q.s.z > 1.0) return true;                           // awning stripes
+        if(q.c === 0x8e8676 && q.s.y <= 0.6) return true;                                    // pier collars, shop side trims
+        return false; }); }); };
     // L40 Ice Rink (Level WIP, agreed with Level 10/12): the brick cottages round the rink hall had bright red-orange roofs that pulled
     // the eye off the hall (and read as candy). Tone only: their roofs go slate; the hall stays the brightest object.
     RECIPES["Ice Rink"] = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return;
       if(!L.some(function(m){ return m.key === "g7roofL" && m.tint === 0xc9714e; })) return;
       var top = H.top(L);
       L.forEach(function(m){ if(m.key === "g7roofL" && m.tint === 0xc9714e) m.tint = 0x4F5A68;
-        (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < top - 3) return; if(q.c === 0xc9714e) q.c = 0x4F5A68; else if(q.c === 0xb0503a) q.c = 0x4F5A68; else if(q.c === 0x8e3e2d && q.g !== "box") q.c = 0x3B4450; }); }); }); };
+        (m.kd || []).forEach(function(q){ if(m.spawn.y + q.o.y < top - 3) return; if(q.c === 0xc9714e) q.c = 0x4F5A68; else if(q.c === 0xb0503a) q.c = 0x4F5A68; else if(q.c === 0x8e3e2d && q.g !== "box") q.c = 0x3B4450; }); }); });
+      // AI testers 10/12: "the roof looks like paper / pre-smashed" (white folded sheets over the rink hall) and "drums invisible".
+      // Hall roof sheets -> zinc grey (two tones keep the folds); hoops on the red drums.
+      if(by.A){ var tA = H.top(by.A); H.paintIf(by.A, { 0xd9d3c6:0x8C939B, 0xeee9df:0x9EA5AD }, function(q, m){ return q.g === "box" && q.s.y < 0.3 && q.s.x > 4 && m.spawn.y + q.o.y > tA - 2.5; }); }
+      drumHoops(); };
     // L9 Water Tower (lane A f7cb727): the two bins B, C are the green-board bins of L7 / L10 (L10 is the next level). Tone only:
     // weathered silver-grey boards (the green kit stays the L7 / L10 look; L4 uses tarred black).
     RECIPES["Water Tower"] = function(by){ ["B", "C"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.c === 0x2e5541) q.c = 0x8C8478; else if(q.c === 0x3f6f55) q.c = 0x6F675E; }); }); }); };
+    // L16 Station Hotel (lane B rebuild) vs ART-BRIEF 16: the clock tower's two signature details were missing / too small:
+    //  (1) the great arched gateway at the tower foot: NOT drawn (Lead 10/12: it frames the TNT spot, NOHINT; L16 sits at the gate-3
+    //      limit) -> the built small arched door stays
+    //  (2) the clock storey's stone balcony -> a stone slab all round under the clock storey with a low balustrade
+    RECIPES["Station Hotel"] = function(by){ var T = null, th = -1;
+      Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return; var t = H.top(by[id]); if(t > th){ th = t; T = by[id]; } }); if(!T) return;
+      var b = H.box(T), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, W = b.x1 - b.x0, D = b.z1 - b.z0, CR = 0xE9DCC0;
+      var at = function(y){ return T.filter(function(m){ return Math.abs(m.spawn.y - y) < 2.2; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0]; };
+      var sl = T.filter(function(m){ return /^md/.test(m.key); }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
+      var cs = sl[sl.length - 2]; if(cs){ var y = cs.spawn.y + cs.half[1];
+        H.add(cs, "box", CR, cx, y + 0.15, cz, W + 2.0, 0.35, D + 2.0);
+        [[0, D/2 + 0.95, W + 2.0, 0.18], [0, -D/2 - 0.95, W + 2.0, 0.18], [W/2 + 0.95, 0, 0.18, D + 2.0], [-W/2 - 0.95, 0, 0.18, D + 2.0]].forEach(function(r){
+          H.add(cs, "box", CR, cx + r[0], y + 0.75, cz + r[1], r[2], 0.12, r[3]); });
+        for(var k = -3; k <= 3; k++) H.add(cs, "box", CR, cx + k*(W + 1.8)/6, y + 0.5, b.z1 + 0.95, 0.16, 0.5, 0.16); } };
+    // L11 Hop Kiln (lane A 9477c33): the two flank cottages E, F (g7oCott) wear the same red roof tone as the kiln cones: four red
+    // cones of the same value fight for the eye. Tone only: cottage roofs slate, shutters dark; the kilns' red cones stay the only red.
+    RECIPES["Hop Kiln"] = function(by){ ["E", "F"].forEach(function(id){ var L = by[id]; if(!L) return; var top = H.top(L);
+      L.forEach(function(m){ if(m.key === "g7roofL" && m.tint === 0xc9714e) m.tint = 0x4F5A68;
+        (m.kd || []).forEach(function(q){ if(q.c === 0x3f6f55) q.c = 0x2B2F36; else if(m.spawn.y + q.o.y > top - 3 && (q.c === 0xb0503a || q.c === 0xc9714e)) q.c = 0x4F5A68; else if(m.spawn.y + q.o.y > top - 3 && q.c === 0x8e3e2d && q.g !== "box") q.c = 0x3B4450; }); }); }); };
+    // L23 / L24 round 1 (Level WIP, ws-level): the ~62 m heroes reuse the floodlight-tower builder (wsdFlood), so they still carry its
+    // lamp bank on the crown (a dark frame + lit lamp panels): a stadium floodlight on a glass office / a library stack tower. The lamp
+    // bank (frame + lamps) goes; the stepped crown stays. Nothing below the crown is touched.
+    var dropFloodLamps = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return; var top = H.top(L);
+      H.drop(L, function(q, m){ var y = m.spawn.y + q.o.y; return y > top - 4 && q.g === "box" && ((q.c === 0x2b2f36 && q.s.x > 4 && q.s.y > 1.5) || (q.c === 0xffd27a && q.s.y < 1.0 && q.s.x > 1.0)); }); }); };
+    // L24 Library r1 (Level WIP): the reading hall R is a 7 m brick cottage ("a suburban house", Lead). PICK-24: a reading hall with a
+    // portico and a copper dome. Look only: R in stone tones (no red brick / red roof), a 6-column cream portico with entablature and
+    // pediment on the street face, and a copper dome on a stone drum on the roof. Physics unchanged; nothing on the tower T.
+    RECIPES["Library"] = function(by){ dropFloodLamps(by); var R = by.R; if(!R) return;
+      var b = H.box(R), cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2, W = b.x1 - b.x0, top = b.y1, ST = 0xE3DCCB, STD = 0xCFC6B3, CR = 0xEFE6D2;
+      var mp = {}; mp[0xb5543a] = ST; mp[0x8c3e2b] = STD; mp[0xc9714e] = STD; mp[0xb0503a] = 0x6E9C9A; mp[0x8e3e2d] = 0x4F7F7C;
+      R.forEach(function(m){ if(m.tint != null && mp[m.tint] != null) m.tint = (m.key === "g7roofL" ? 0x6E9C9A : mp[m.tint]); (m.kd || []).forEach(function(q){ if(mp[q.c] != null) q.c = mp[q.c]; }); });
+      var g = R.filter(function(m){ return m.spawn.y < 2.5; }).sort(function(p, q){ return (q.spawn.z + q.half[2]) - (p.spawn.z + p.half[2]); })[0] || R[0];
+      var z = b.z1 + 1.4, ch = top - 1.4;
+      H.add(g, "box", STD, cx, 0.2, z, W + 1.2, 0.4, 3.2); H.add(g, "box", ST, cx, 0.5, z - 0.3, W + 0.6, 0.3, 2.4);
+      for(var k = 0; k < 6; k++){ var x = b.x0 + 0.9 + k*(W - 1.8)/5; H.add(g, "cyl", CR, x, 0.65 + ch/2, z, 0.7, ch, 0.7); }
+      var t = R.reduce(function(a, m){ return !a || m.spawn.y > a.spawn.y ? m : a; }, null);
+      H.add(t, "box", CR, cx, top + 0.15, z, W + 0.6, 0.7, 1.4); H.add(t, "prism", CR, cx, top + 0.5 + 1.2, z, 1.3, 2.4, W + 0.6, 0, Math.PI/2, 0);
+      H.add(t, "cyl", ST, cx, top + 1.3, cz, 5.2, 2.0, 5.2); [[5.6, 0.9, 0], [4.8, 0.9, 0.8], [3.6, 0.8, 1.6], [2.0, 0.7, 2.3]].forEach(function(r){ H.add(t, "cyl", 0x6E9C9A, cx, top + 2.3 + r[2] + r[1]/2, cz, r[0], r[1], r[0]); });
+      H.add(t, "cyl", CR, cx, top + 5.4, cz, 0.9, 1.1, 0.9); };
     // L30 Lift Bridge: the two towers' piers were the same beige as the panel walls; piers (and their cladding) one value darker.
     RECIPES["Lift Bridge"] = function(by){ ["A", "B"].forEach(function(id){ var L = by[id]; if(!L) return;
       L.forEach(function(b){ if(b.key !== "concrete") return; b.tint = 0x8E7F6A;
@@ -351,7 +468,11 @@
       var piers = L.filter(function(m){ return m.key === "concrete" && Math.abs((m.spawn.x + t[1]*m.half[0]) - edge) < 0.6; }), y0 = Math.min.apply(null, piers.map(function(m){ return m.spawn.y - m.half[1]; }));
       piers.forEach(function(m){ if(m.spawn.y - m.half[1] > y0 + 0.2) return;
         for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : 0xFFB400, m.spawn.x, y0 + 0.35 + k*0.3, m.spawn.z, 2*m.half[0] + 0.1, 0.3, 2*m.half[2] + 0.1); }); }); };
-    RECIPES["Glass Point"] = function(by){ wing(by.B); wing(by.C);
+    RECIPES["Glass Point"] = function(by){ dropFloodLamps(by);
+      // r1 WIP (Level): the glass storeys' 0.35 m slabs fell as "plastic tables". Each slab of the glass tower T gets a 0.6 m concrete
+      // edge beam round it (same footprint, on the slab): the floor pieces read as concrete floors. Only where the tower is the r1 one.
+      if(by.T && by.T.some(function(m){ return m.key === "mglass"; })) by.T.filter(function(m){ return m.key === "mdC"; }).forEach(function(m){
+        H.add(m, "box", 0xCFCAC0, m.spawn.x, m.spawn.y - 0.3, m.spawn.z, 2*m.half[0] + 0.12, 0.6, 2*m.half[2] + 0.12); }); wing(by.B); wing(by.C);
       if(by.S) H.paint(by.S, { 0xe0863f:0x2E5541 });
       var A = by.A; if(!A) return; var b = H.box(A), sl = A.filter(function(m){ return m.key === "mdC"; }).sort(function(p, q){ return p.spawn.y - q.spawn.y; });
       var W = b.x1 - b.x0, D = b.z1 - b.z0, cx = (b.x0 + b.x1)/2, cz = (b.z0 + b.z1)/2;
