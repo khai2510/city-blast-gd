@@ -51,11 +51,11 @@ async function start(slot) {
       await q.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(THREE), contentType: 'application/javascript' }));
       await q.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(RAPIER), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
       await q.addInitScript(SIG ? `localStorage.setItem('${K}.lv7o','${SIG}')` : '');
-      await q.goto('file://' + FILE + '?x=1'); await q.waitForFunction(() => window.__blast && window.__blast.intro && window.__blast.intro.sched, null, { timeout: 120000 });
+      await q.goto('file://' + FILE + '?x=1' + (process.env.QS || '')); await q.waitForFunction(() => window.__blast && window.__blast.intro && window.__blast.intro.sched, null, { timeout: 120000 });
       SCHED = await q.evaluate(() => window.__blast.intro.sched().map(e => ({ id: e.id, lv: e.lv }))); await q.evaluate(() => localStorage.clear()); await q.close(); } catch (e) { SCHED = []; } }
   const skip = SCHED.filter(e => e.lv >= slot).map(e => e.id);   // cards of this slot and later: not seen yet
   await p.addInitScript(seed(slot - 1, skip));
-  await p.goto('file://' + FILE + '?x=1');
+  await p.goto('file://' + FILE + '?x=1' + (process.env.QS || ''));
   await p.waitForFunction(() => window.__blast && window.__blast.state, null, { timeout: 120000 }); await p.waitForTimeout(1500);
   await p.waitForFunction(() => !document.getElementById('hmStudio'), null, { timeout: 15000 }).catch(() => {});
   await tapSel('#play'); await p.waitForTimeout(1500);
