@@ -90,3 +90,5 @@ Marks: one player read the rebar stump and aimed by it; two still needed to zoom
 Over 4 rounds at 24–25 TNT: 0/12 first tries; at 26 (round 1, healing-look core): 2/3. Rec: 26 TNT (SH band 25–35 %), then park.
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 3/5
+
+Lead 10/12: 26 TNT approved (SH band; losses now come from cleanup = the right kind). Parked.
