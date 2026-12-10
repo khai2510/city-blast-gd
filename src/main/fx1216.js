@@ -500,6 +500,14 @@
       var sm60 = setMeter; setMeter = function(p){ var o = sm60.apply(this, arguments);
         try{ var e = document.getElementById("mPct"); if(e && L && p < L.target && L.target - p < 0.05){ var tx = (Math.floor(p*1000 + 1e-6)/10).toFixed(1) + "%"; if(e.textContent !== tx){ e.textContent = tx; FX.wg.dec++; } meterPct = -1; } }catch(x){}
         return o; }; }
+    // FIX-1262 (Lead 10/12, lane A L9: "a fast player wastes the first swing"): a tap within 350 ms of arming the ball (a second tap of a
+    //   double tap on the chip, or a tap already on its way) does not swing; it is dropped silently and the aim stays. Later taps swing as
+    //   before (FIX-1246 ring trail included). ?fx1262=0 = before.
+    FX.armEat = 0;
+    if(Q16.get("fx1262") !== "0" && typeof ballAimOn === "function" && typeof bstTap === "function"){ var arm62 = -1e9, MS62 = +Q16.get("armms") || 350;   // ?armms=<ms>: test hook (a slow harness cannot tap twice within 350 ms)
+      var bo62 = ballAimOn; ballAimOn = function(){ arm62 = performance.now(); return bo62.apply(this, arguments); };
+      var bt62 = bstTap; bstTap = function(x, y){ try{ if(ballAim && !ballLive && performance.now() - arm62 < MS62){ FX.armEat++; return true; } }catch(e){} return bt62.apply(this, arguments); };
+      try{ var BB = window.__blast.boost, ts62 = BB && BB.throwSug; if(ts62) BB.throwSug = function(){ try{ if(ballAim && !ballLive && performance.now() - arm62 < MS62){ FX.armEat++; return null; } }catch(e){} return ts62.apply(this, arguments); }; }catch(e){} }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
