@@ -57,7 +57,7 @@ async function start(slot) {
       SCHED = await q.evaluate(() => window.__blast.intro.sched().map(e => ({ id: e.id, lv: e.lv }))); await q.evaluate(() => localStorage.clear()); await q.close(); } catch (e) { SCHED = []; } }
   const skip = SCHED.filter(e => e.lv >= slot).map(e => e.id);   // cards of this slot and later: not seen yet
   await p.addInitScript(seed(slot - 1, skip));
-  await p.goto('file://' + FILE + '?x=1');
+  await p.goto('file://' + FILE + '?x=1' + (process.env.PQ || ''));   // PQ: extra query (feature flags) for A/B tester runs
   await p.waitForFunction(() => window.__blast && window.__blast.state, null, { timeout: 120000 }); await p.waitForTimeout(1500);
   await p.waitForFunction(() => !document.getElementById('hmStudio'), null, { timeout: 15000 }).catch(() => {});
   pending = true; return enter();
