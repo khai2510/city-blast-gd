@@ -611,12 +611,37 @@
     //   puff at the leg's foot (the PX "smoke" particles dust() uses, but Math.random: the seeded rnd() stays untouched), the Feel Q4
     //   scorch decal at x1.8 there, and once per blast a small camera kick. Render-only: no body, bond, step or seeded random is touched.
     FX.leg75 = { puffs:0, kicks:0, fired:0 };
-    if(Q16.get("fx1275") === "1" && typeof fireCharge === "function"){ var pend75 = [], kick75 = -1;
+    // Lead 10/12 after lane A: default ON (dust + scorch); the kick only with ?fx1275k=1 (nobody saw it). ?fx1275=0 = before.
+    if(Q16.get("fx1275") !== "0" && typeof fireCharge === "function"){ var pend75 = [], kick75 = -1;
       var fc75 = fireCharge; fireCharge = function(c){ try{ if(c && c.host && !c.fired && c.def && c.def.kind !== "wreck" && !manual){ var h = c.host, up = [];
             var top = null; blocks.forEach(function(o){ if(o === h || o.dead || o.anchor || o.keep || o.prop || o.bid == null || o.bid !== h.bid) return; if(Math.hypot(o.P.x - h.P.x, o.P.z - h.P.z) > 8) return; if(!top || o.P.y > top.P.y) top = o; });   // the top of the structure the leg carries (same part, within 8 m)
             if(top && top.P.y > h.P.y + 1) up.push({ b:top, y:top.P.y, x:top.P.x, z:top.P.z });
             FX.leg75.fired++; if(up.length) pend75.push({ h:h, up:up, t:gameT, x:h.P.x, y:Math.max(0.3, h.P.y - h.half[1]), z:h.P.z, w:wave }); } }catch(e){}
         return fc75.apply(this, arguments); };
+      // r2 (?fx1275lean=1, OFF; Lead 10/12 r2b): the surviving structure SHUDDERS then LEANS on screen: its members (same part, within
+      //   8 m) and their dress are drawn rotated about their base toward the lost leg: a shudder sized to ~9 px at the top (max 6 deg)
+      //   decaying over 0.4 s, then a 4 deg lean easing in to 0.5 s and back over 1 s (game time, so slow-mo slows it too). Only the
+      //   instance matrices written for the frame are changed: bodies, steps and the seeded random are never touched.
+      var LEAN75 = Q16.get("fx1275lean") === "1", leans75 = [], _lm = new THREE.Matrix4(), _lr = new THREE.Matrix4(), _lt = new THREE.Matrix4(), _lq = new THREE.Quaternion(), _lp = new THREE.Vector3(), _lq2 = new THREE.Quaternion(), _la = new THREE.Vector3();
+      var tilt75 = function(ln, ang){ _lr.makeRotationAxis(ln.ax, ang); _lt.makeTranslation(ln.px, 0, ln.pz); _lt.multiply(_lr); _lm.makeTranslation(-ln.px, 0, -ln.pz); _lt.multiply(_lm); return _lt; };   // T(p) R T(-p)
+      var topPx75 = function(ln, ang){ if(!ln.hi || typeof camera === "undefined") return 0; tilt75(ln, ang); _lp.copy(ln.hi.P).project(camera); _la.copy(ln.hi.P).applyMatrix4(_lt).project(camera);
+          return Math.hypot((_la.x - _lp.x)*innerWidth/2, (_la.y - _lp.y)*innerHeight/2); };
+      var lean75 = function(e){ var top = e.up[0] && e.up[0].b; if(!top) return; var mem = blocks.filter(function(o){ return !o.dead && !o.anchor && o.bid === e.h.bid && Math.hypot(o.P.x - top.P.x, o.P.z - top.P.z) < 8; }); if(!mem.length) return;
+          var cx = 0, cz = 0; mem.forEach(function(o){ cx += o.P.x; cz += o.P.z; }); cx /= mem.length; cz /= mem.length; var dx = e.x - cx, dz = e.z - cz, L = Math.hypot(dx, dz) || 1;
+          var ln = { mem:mem, t0:gameT, px:cx, pz:cz, ax:new THREE.Vector3(dz/L, 0, -dx/L), hi:mem.reduce(function(a, o){ return (!a || o.P.y > a.P.y) ? o : a; }, null) };
+          var d1 = topPx75(ln, Math.PI/180); ln.sh = Math.min(6, d1 > 0 ? 9/d1 : 4)*Math.PI/180;   // shudder amplitude: ~9 px at the top
+          leans75.push(ln); FX.leg75.leans = (FX.leg75.leans || 0) + 1; FX.leg75.leanT0 = gameT; FX.leg75.shDeg = +(ln.sh*180/Math.PI).toFixed(2); };
+      var ang75 = function(t, ln){ var sh = t < 0.4 ? ln.sh*Math.sin(2*Math.PI*11*t)*(1 - t/0.4) : 0, L4 = 4*Math.PI/180,
+          k = t < 0.1 ? 0 : t < 0.5 ? (t - 0.1)/0.4 : Math.max(0, 1 - (t - 0.5)/1.0); return sh + L4*k*k*(3 - 2*k); };
+      if(LEAN75) FX.leg75.gT = function(){ return gameT; };   // checks read the game clock
+      if(LEAN75 && typeof renderer !== "undefined"){ var rr75 = renderer.render.bind(renderer); renderer.render = function(){
+          try{ for(var i = leans75.length - 1; i >= 0; i--){ var ln = leans75[i], t = gameT - ln.t0, ang = ang75(t, ln);
+              if(t > 1.55 || t < 0){ ln.mem.forEach(function(o){ if(!o.dead && o.im) writeMatrix(o, 0); if(o.kd && !o.dead && typeof l6KdWrite === "function") l6KdWrite(o, o.P, o.Q); }); leans75.splice(i, 1); continue; }
+              FX.leg75.leanPx = Math.max(FX.leg75.leanPx || 0, +topPx75(ln, ang).toFixed(1)); tilt75(ln, ang);
+              ln.mem.forEach(function(o){ if(o.dead || !o.im) return; writeMatrix(o, 0);
+                o.im.getMatrixAt(o.ii, _lm); _lm.premultiply(_lt); o.im.setMatrixAt(o.ii, _lm); o.im.instanceMatrix.needsUpdate = true;
+                if(o.kd && typeof l6KdWrite === "function"){ _lp.copy(o.P).applyMatrix4(_lt); _lq.setFromAxisAngle(ln.ax, ang); _lq2.copy(o.Q).premultiply(_lq); l6KdWrite(o, _lp, _lq2); } }); } }catch(e){}
+          return rr75.apply(this, arguments); }; }
       var puff75 = function(x, y, z, size){ for(var i=0;i<10;i++){ var q = PX.add(); if(!q) break; q.x = x + (Math.random() - 0.5)*size*0.6; q.y = Math.max(0.3, y + Math.random()*size*0.3); q.z = z + (Math.random() - 0.5)*size*0.6;
           q.vy = (0.4 + Math.random()*0.8)*0.6; q.drag = 1.2; q.life = 0.6 + Math.random()*0.25; q.s0 = size*0.3; q.s1 = size*(0.45 + 0.3*Math.random()); q.ease = 1; q.a0 = 0.8; q.fout = 0.4; q.rot = Math.random()*6.28; q.spin = (Math.random() - 0.5)*1.2;
           PX.frame(q, "smoke"); PX.tint(q, 0xFFF4DC, typeof dustTint !== "undefined" ? dustTint : 0xD8C8A8); } };
@@ -624,7 +649,8 @@
             if(!e.h.dead){ FX.leg75.alive = (FX.leg75.alive || 0) + 1; continue; } var still = e.up.filter(function(u){ return !u.b.dead && u.y - u.b.P.y < 1.5 && Math.hypot(u.b.P.x - u.x, u.b.P.z - u.z) < 1.5; }).length;   // still up: dropped < 1.5 m (a leg loss lets it sag a little)
             if(still < Math.ceil(e.up.length/2)){ FX.leg75.fell = (FX.leg75.fell || 0) + 1; continue; }   // the structure came down: the collapse already shows it
             FX.leg75.puffs++; puff75(e.x, e.y, e.z, 2.2); if(window.__scAdd) window.__scAdd({ x:e.x, y:0, z:e.z }, 1.8*Math.max(1.2, 2*Math.max(e.h.half[0], e.h.half[2])));
-            if(kick75 !== e.w){ kick75 = e.w; FX.leg75.kicks++; try{ feel.kick(5); }catch(x){} } } }catch(err){} requestAnimationFrame(tk75); })(); }
+            if(kick75 !== e.w && Q16.get("fx1275k") === "1"){ kick75 = e.w; FX.leg75.kicks++; try{ feel.kick(5); }catch(x){} }
+            if(LEAN75) lean75(e); } }catch(err){} requestAnimationFrame(tk75); })(); }
     // FIX-1276 (Lead 10/12, lane B L9/L10 P1: "after a ball swing the first BLAST did not fire the placed TNT"): BLAST is disabled while
     //   a swung ball (or a Sky Strike) is live (~2 s), and a disabled button gets no click, so a press then did nothing; a press right
     //   after could also meet the still-armed ball. Now a press on BLAST while a booster is live is kept, and fires as soon as the booster
