@@ -11,7 +11,9 @@
   const tgt = b => !b.an && !b.kp && b.key !== 'plinth7' && !b.rack;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let rs = 1; const rnd = () => { rs = (rs * 16807) % 2147483647; return rs / 2147483647; };
-  const TAP = (x, y) => { const cv = document.querySelector('canvas');
+  // GD-46 (10/12): optional finger error for the tap bots: window.__JIT = N px (gaussian-ish, |offset| <= N), off by default
+  const JIT = () => { const n = +(window.__JIT || 0); if(!n) return 0; return ((rnd() + rnd() + rnd()) / 3 * 2 - 1) * n; };
+  const TAP = (x, y) => { x += JIT(); y += JIT(); const cv = document.querySelector('canvas');
     for(const t of ['pointerdown','pointerup']) cv.dispatchEvent(new PointerEvent(t, { clientX:x, clientY:y, bubbles:true, pointerId:1, isPrimary:true, pointerType:'touch' }));
     cv.dispatchEvent(new MouseEvent('click', { clientX:x, clientY:y, bubbles:true })); };
   const spaced = (list, m) => !list.some(u => Math.hypot(u.sx - m.sx, u.sy - m.sy) < 45 || Math.hypot(u.x - m.x, u.y - m.y, u.z - m.z) < 1.2);
