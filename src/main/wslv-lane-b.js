@@ -37,7 +37,7 @@
     // yaw stays 0 (CAM-ONE). r1 (TNT 12) measured too easy: LV/fire-lookout/LANE-B-MEASURE.md.
     if(!/[?&]l10live=1/.test(location.search) && W["Monorail Station"]){ var e10 = JSON.parse(JSON.stringify(W["Monorail Station"]));
       (e10.set||[]).forEach(function(p){ if(p.id === "D"){ p.x = 3; p.z = -7; } if(p.id === "C"){ p.x = -1; p.z = 16; } });
-      if(/[?&]wip=1/.test(location.search)) e10.tnt = 12;   // r3 (Lead 10/12, ?wip=1 only): one more TNT on the r2 layout (near misses at 79-81 %)
+      e10.tnt = 12;   // r3 step 1 (Lead 10/12: default): one more TNT on the r2 layout (phê 3.5 -> 4.0); ?l10live=1 skips this whole block (TNT 11)
       W["Monorail Station"] = e10; }
     // L5 Red Barn option a (Lead 10/12, waits on Khai, ?wip=1 only): lane A's entry with the 4 silos rearranged 2 front / 2 back so they
     // stop hiding each other and the barn's legs show. Silo sizes, barn, TNT and rules unchanged; yaw 0 (CAM-ONE).
