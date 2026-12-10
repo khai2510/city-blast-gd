@@ -453,6 +453,11 @@
               var tip = document.getElementById("bAimTip"); if(tip){ tip.classList.remove("f54"); void tip.offsetWidth; tip.classList.add("f54"); }
               clearTimeout(FX.t54); FX.t54 = setTimeout(function(){ try{ if(screen === "game" && phase === "plan" && ballAim && !ballLive && !ballSug){ ballRet(true); ballSuggest(); } }catch(e){} }, 1600); } }catch(e){}
           return o; }; } }
+    // FIX-1255t (Lead 10/12, NOT on by default: a new interaction rule, waits for Khai): ?fx1255t=1 = a tap on the win moment, 0.8 s or
+    //   more after it starts, goes Home at once (the same goHome the 3 s timer calls). Off = the win moment always plays its full hold.
+    FX.winSkip = 0;
+    if(Q16.get("fx1255t") === "1"){ var w55 = 0, sr55 = showResult; showResult = function(){ var r = lastResult, o = sr55.apply(this, arguments); try{ w55 = r && r.ok && !manual ? performance.now() : 0; }catch(e){} return o; };
+      document.addEventListener("pointerdown", function(){ try{ if(w55 && screen === "result" && lastResult && lastResult.ok && performance.now() - w55 >= 800){ var nc = document.getElementById("bNew"); if(nc && !nc.classList.contains("hidden")) return; w55 = 0; FX.winSkip++; goHome(); } }catch(e){} }, { capture:true, passive:true }); }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
