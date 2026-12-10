@@ -58,3 +58,12 @@ Best moment (all 3): the first blast drops the pavilion with the two right-hand 
 Confusions: tiny TNT markers; % bar not shown while planning; the last TNT auto-blasts (Feel/UI, reported).
 
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 4/5
+
+# New-player run (lane A, 10/12: first-time-player session L1->L6 in order, next 1a07ea6, fixed play.js; 3 fresh players: casual / careful / impatient; seconds include the tester's thinking)
+| Player | First try | Tries | Blasts | TNT | Seconds | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes | 1 | 1 | 12/16 | 63 | 5 |
+| careful | yes | 1 | 1 | 13/16 | 68 | 3 |
+| impatient | yes | 1 | 2 | 13/16 | 92 | 3 |
+Confusing: the win card still showed L5's silo tip; all rubble after the 1st blast but only 80.6 % (what still counts?); UPGRADES red dot never explained. Best moment of the session for the casual player (tower tips onto the houses).
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
