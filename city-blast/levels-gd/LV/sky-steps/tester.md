@@ -39,3 +39,12 @@ help aiming. Loss causes: steel stood (2 TNT on the same front legs), blue hit b
 Read: in band within noise (0–1/3 over 9 first tries = 2/9 = 22 %); losses now mostly near or "blue", not far. No level change; parked.
 
 TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.8/5
+
+## AI tester 10/12 — live on next f852714 (spread-gate check)
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b | thua | 44 | 4/8,1w | 3 | tower fell onto blue; won run2 85.3 |
+| a | thua | 47 | 8/8,2w | 4 | steel frame stands after walls gone; won run2 95 one TNT per leg |
+| c | thua | 50 | 8/8,1w | 3 | steel legs hidden from default view; won run3 one per leg |
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.3/5

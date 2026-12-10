@@ -14,3 +14,12 @@ Look (all three): nothing says "library"; the reading hall is "a small suburban 
 Next: a PICK-24 reading hall builder (portico 8 columns, copper dome, 24 m long) — a round-3 / look item, needs Lead.
 
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.8/5
+
+## AI tester 10/12 — live on next f852714 (spread-gate check)
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c | thắng | 100 | 11/15,2w | 4 | tower on stilts after w1; roofs as planks |
+| b | thắng | 100 | 11/15,2w | 4 | floating roof slab after w1; pct rose during plan |
+| a | thắng | 99 | 9/15,3w | 4 | easy; debris kept counting between waves |
+
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5
