@@ -75,3 +75,15 @@ The Lead overrode the ship rule. r2 beats live on every player measure; its only
 physprof (scripted charges), previous live build vs new default:
 - L1–9, L12, L32 unchanged: 5449e90e · f3bce871 · 77a09a9e · 804a4809 · e0b18303 · 33054d51 · 5f70303a · 3f9736a2 · 8457597f · b27bdf33 · 0ad23797.
 - L10 changes: e5cc0ce0 763 96.7 → 31ee4e78 884 97.2. With `?l10live=1` it is back to e5cc0ce0 763 96.7.
+
+## Check on next 0a3e471 (Lead 10/12): why the full run showed L10 at 1/3
+L10 live here is the r2 layout (TNT 11, D (3,−7), C (−1,16)). 3 fresh L9 → L10 players, one per style:
+
+| Player | Style | L9 | L10 run 1 | L10 run 2 | L10 run 3 | Phê | L9's effect on L10 (their words) |
+|---|---|---|---|---|---|---|---|
+| j | spreads evenly | win 90 | **win 86 %** (10/11, 1w) | — | — | 3.5 | neutral: the ball looked weak, so they skipped it and used TNT |
+| k | impatient, tallest | lose 81, 83, 62 | lose 63 % | lose 72 % | lose 75 % | 3 | partly helped: the L9 hint taught them legs and turning the camera; stilt buildings soak up bombs ("3 on one still standing") |
+| l | aims at supports | win 99 (ball did most) | lose 81 % "SO CLOSE" | win 94 % | — | 4 | worse: L9 taught "legs, spread"; expected the ball on L10, which shows only "+" |
+
+**First try 1/3 · phê 3.5.** Across today's 9 fresh L9 → L10 players (r2 measure, full run, this check): first try **4/9**, phê ~3.5.
+Readout: the drop is mostly the impatient style (0/2 first try today, and they never won L10 on any run in this check), plus a small L9 carry-over: the ball is the star of L9 and gone on L10. The level itself is ~1 TNT short. The losses at 81 % here and 79/80 % on live run 1 are near misses, so r3 tries TNT 12 on the r2 layout.
