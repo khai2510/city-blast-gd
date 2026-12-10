@@ -18,7 +18,7 @@ Rules: top item first. `[ ]` open · `[~]` in progress (scope says so in its rep
 - [x] (a085036, synced to sheet 09/12) Write city-blast/levels-gd/LEVEL-STATUS.json (58 levels: tier, lesson, numbers, gates failed) for Khai's sheet — top priority.
 - [x] (c68e59c: PASS 58 levels) src/g7hard/check-order.js fails: order-audit.json still has 56 levels; refresh it for the 58 order.
 - [x] (ca6dcb9 + cbb1602: 47/58 run; left 18 38 44 48 49 53 54 55 57 need multi-wave) Refresh the stored expert solutions for L3 Market Hall and L5 Red Barn (GD-30).
-- [ ] Stop the "New: Brick" card showing on wood L4 (GD-33); check INTRO_AT on the 58-level order.
+- [x] (10/12, checked on ws-level 119898f with the fixed play.js) Stop the "New: Brick" card showing on wood L4 (GD-33): L4 Lighthouse starts with no card; "New: Brick" shows on L11 (wslv brick:11).
 - [ ] Early curve: L1–20 first-try win rate 50 % → 80–90 % (GD-18, CURVE-1208). Tune the surroundings only, ≤4 rounds, each round measured.
 - [ ] Hard levels 7 % → 30–50 % first try (GD-34), starting with the levels where losses end below 50 %.
 - [ ] "SO CLOSE" with nothing standing: buildings hang on 1–2 supports, the L11 dome floats at 7 % (U-1/U-2). Find which levels end with floating pieces and fix the support or the end check (with Feel when it is engine).

@@ -21,6 +21,7 @@ for(const lv of lvs){const name=await pg.p.evaluate(`__blast.lv7.L()[${lv-1}].na
  for(const prof of PROFS){const res=[];
   for(let sd=1;sd<=N;sd++){let r;if(!fresh){await pg.ctx.close().catch(()=>{});pg=await page();}fresh=false;
    try{r=JSON.parse(await pg.p.evaluate(`P3.play(${lv-1},'${prof}',1,${sd}).then(JSON.stringify)`));}catch(e){r={err:String(e).slice(0,120)};}
+   if(process.env.FLOAT&&!r.err){try{r.left=JSON.parse(await pg.p.evaluate(`(()=>{const I=__blast.lv7.info().filter(b=>b.bid&&!b.an&&!b.kp&&!b.dead);const up=I.filter(b=>b.y>2);let s=null;try{const q=__blast.test.support();s=q&&q.bad?q.bad.length:null}catch(e){}return JSON.stringify({alive:I.length,up:up.length,upStand:up.filter(b=>b.st).length,upLoose:up.filter(b=>!b.st).length,bad:s})})()`));}catch(e){r.left={err:String(e).slice(0,80)};}}   // FLOAT=1 (Level 10/12, U-1/U-2): what is still up after the run
    r.seed=sd;res.push(r);}
   fs.appendFileSync(OUT,JSON.stringify({lv,name,prof,res})+"\n");console.log(await pg.p.evaluate(`(()=>{const I=__blast.lv7.info();const o={};I.filter(b=>b.bid&&!b.an).forEach(b=>{o[b.bid]=o[b.bid]||[0,0,0];o[b.bid][1]++;if(b.dead||b.sy<1.5&&!b.st)o[b.bid][0]++;if(!b.dead&&b.st)o[b.bid][2]=Math.max(o[b.bid][2],+(b.sy+b.h/2).toFixed(1))});return JSON.stringify(o)})()`));
   const ok=res.filter(x=>'pct' in x),w=ok.filter(x=>x.win);
