@@ -1,0 +1,25 @@
+CỔNG KIẾN TRÚC · màn 25 Tram Depot · 5 toà (không tính toà xanh)
+ĐẠT   toà chính cao ≥ 60 m (chặng bê tông trở lên): T 63.6 m
+ĐẠT   toà phụ W cao ≥ 15 m: 23.2 m
+ĐẠT   toà phụ V cao ≥ 15 m: 23.2 m
+ĐẠT   toà phụ E cao ≥ 15 m: 23.2 m
+ĐẠT   toà phụ F cao ≥ 15 m: 23.2 m
+ĐẠT   cả màn ≤ 450 khối (RULES §4: chỉ cảnh báo): 405
+ĐẠT   mọi toà, kể cả toà xanh, trong bãi (r 33): ok
+ĐẠT   không góc camera riêng (CAM-ONE): ok
+ĐẠT   TNT cho theo §3 (> 20): 21
+ĐẠT   §8 dây chuyền: nổ riêng một toà làm toà khác đổ ≥ 50 %: T:x+ → F 100 %
+ĐẠT   cổng 6 · bot thường lần đầu (≥ 10 lượt) trong dải 80–90 % (Thường/Dạy/Nghỉ): 10/10 = 100 %
+TRƯỢT cổng 7 · TNT dùng khi thắng trong dải 70–80 %: TB 85 % (90,90,86,86,86,86,86,86,90,90,76,76,76)
+ĐẠT   §8 sập lớn: lượt thắng có một đợt phá ≥ 50 %: 63,63,63,63,63,63,63,63,63,63,63,63,63 (điểm nhảy lớn nhất mỗi lượt thắng)
+ĐẠT   cổng 1 · đứng yên (≤ 0,5 % lún): 0 %
+ĐẠT   cổng 3 · 3 quả tốt nhất một lần nổ < 50 % theo khối lượng (toà chính 64 m ≥ 1,6 × 23 m): 34 % (điểm game 45 %)
+ĐẠT   cổng 4 · nửa số bom một lần nổ < 85 % theo khối lượng (toà chính 64 m ≥ 1,6 × 23 m): 69 % (điểm game 64 %, 10 quả)
+ĐẠT   bài học khác màn 24 (Library): "One TNT by the red drums: a free blast." ≠ "Aim it at the hall. Turn the view."
+ĐẠT   bài học khác màn 26 (Rail Terminus): "One TNT by the red drums: a free blast." ≠ "Tower out first, then the hall."
+ĐẠT   bố cục khác màn 24 (Library): khác (0 %)
+ĐẠT   bố cục khác màn 26 (Rail Terminus): khác (0 %)
+TRƯỢT tester AI (LV/tram-depot/tester.md, dòng "TỔNG: người N · thắng lần đầu W/N · phê P/5"): THIẾU file
+TRƯỢT có spec + khung Figma chốt: spec · thiếu figma
+ảnh so sánh: city-blast/levels-gd/LV/tram-depot/check-compare.png
+TRƯỢT 3 mục: dựng lại, chưa được báo
