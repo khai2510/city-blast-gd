@@ -10,3 +10,15 @@ First-try win 1/3 (Boss band 25–35 %). Every first-try loss was the blue build
 Asks (Feel/UI scope): show the 5 % blue limit during play; tap misses give no feedback.
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 4/5
+
+## AI tester 10/12 — r1 (ws-level d273d8b, WIPX: the two schools beside tower pair A from x -13/-13.6 to -15.5), next f3afbf3, 6 TNT (play.js ws-feel 4fdd4d4)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c (impatient) | thua | 96.8 | 6/6,1w | 3 | front faces low → blue 7 %; run 3 96.6 % blue 24 % |
+| a (careful) | thua | 82.8 | 6/6,3w | 4 | piecemeal waves, no blue; run 2 win 89.8 % (inner faces, one blast) |
+| b (spreader) | thua | 28 | 6/6,1w | 3 | even spread: no topple; run 2 96 % blue 7 % (left pair fell outward onto the blue); run 3 34 % |
+
+1 win in 9 runs; 3 of 8 losses still on blue (7/7/24 %). Bots at -15.5 said blue 0 (bots topple sideways along x; people hit the front faces and the left pair falls outward/forward onto the schools). r1 does not fix the blue losses: not for live. Also seen: hints "Each falls toward the row you break" vs "Hit the side away from it" read as opposite; arch left standing with nothing under it (physics/visual).
+
+TỔNG: người 3 · thắng lần đầu 0/3 · phê 3.3/5
