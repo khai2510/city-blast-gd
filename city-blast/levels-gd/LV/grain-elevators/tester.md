@@ -105,3 +105,12 @@ Plan (casual tester, tries 1 and 3): 2 TNT on the visible front legs of every el
 - Still confusing: towers with 1 TNT on a leg survive with no visible damage (3/3); the 85 % target only shows during the blast; the impatient run felt like losing until the last blast (48 → 99.9).
 vs before (next): first try 1/3 -> 3/3, phê 3.0 -> 3.7.
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
+
+# Re-test 10/12 on next cd24fec with &fx1275=1, 3 fresh players; each put ONE TNT on single legs of >= 2 elevators in blast 1
+| Player | First try | % per blast | TNT | Phê | Did the single TNT read as "something happened"? |
+|---|---|---|---|---|---|
+| casual | win | 31 → 99 | 16/19 | 4 | yes, but the singles' towers also fell from neighbours, so unclear |
+| careful | win | 19 → 99 | 17/19 | 4 | for the one that fell yes; 2 survivors only a small black scorch, had to zoom ("for a casual player: nothing happened") |
+| impatient | lose 82, win 92 on retry | 11 → 40 → 82 · 31 → 92 | 19/19 ×2 | 3 | 1 of 4 singles fell, 3 survived with almost no mark ("I wasted three TNT") |
+A single TNT sometimes fells a tower and sometimes leaves only a scorch: reads as random. Some taps placed nothing (count unchanged).
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
