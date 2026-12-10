@@ -87,3 +87,12 @@ TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5
 TỔNG: người 6 · thắng lần đầu 4/6 · phê 3.2/5
 
 > CORRECTION (Lead/Feel 10/12): the "Blast-1 s" 37–47 s above is WALL time in this container (swiftshader, ~8× slower than real); Feel measured the L3 wave-1 settle at 4.5 game-s. The real L3 issue is the missing cue after wave 1, not the wait. Waits from now on in game-s (play.js gameT).
+
+# Re-test 10/12 on next 99b0d4e with &fx1267=1 r2 (TNT counter bumps 3× after a short wave with 0 placed), 3 fresh players
+Testers were told to put wave 1 mostly on walls (to force a wave 2), so the losses below are by design, not a first-try measure.
+| Player | % blast 1 → 2 | Cue seen after wave 1 (no touch, shots at +0/3/6/10 s) | Thought it was over? | Phê |
+|---|---|---|---|---|
+| casual | 54 → 67 | none (HUD pixel diff ≤ 1/255 across 4 shots); BLAST dull red | probably yes | 2 |
+| careful | 54 → 78 | one frame at +3 s: TNT box ~5 % larger, back to normal at +6 s; not read as "your turn" | half | 2.5 |
+| impatient | 56 → 73 | none caught | yes | 2 |
+Verdict: the counter bump is too small and short to be noticed (1/3 caught it, 0/3 read it as a cue). Harness note: game time nearly stops once the scene settles (~1.5–2 game-s per 10 wall-s), the bump uses real time; confirm on a device.
