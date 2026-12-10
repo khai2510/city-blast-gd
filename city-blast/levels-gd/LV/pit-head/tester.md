@@ -31,3 +31,13 @@ TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.7/5
 | impatient | yes | 1 | 3 | 13/13 | 124 | 4 |
 Confusing: the NEW: BLAST card comes one level late (after L1 had none); a 2nd wave is not explained and the % bar is hidden while planning; roof/strut taps place nothing.
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5
+
+# L2 check (Lead 10/12, lane B full run 1/3 first try), next 0a3e471: 3 fresh players L1 → L2
+| Player | L2 first try | % per blast | TNT | Phê | Why lost |
+|---|---|---|---|---|---|
+| casual | yes | 97 (1 blast) | 13/13 | 4 | – |
+| careful (waves) | yes | 44.7 → 54.9 → 95.6 | 10/13 | 4 | – |
+| impatient | no, then yes | try 1: 25 → 64 (lost) · try 2: 53.6 → 96.7 | 13/13 ×2 | 3 → 5 | TNT on the middle of walls (tower + house fronts), never on legs; tower stayed upright as a stump, all houses up. Not TNT count, nothing hidden (every leg visible from the default view). Lose tip "Break two tower legs on the same side." fixed it at once. |
+Cause of losses = the walls-not-legs habit of an impatient first-timer (L2 is the first level where it matters), not the surroundings or TNT (13 is generous: 3 left for the careful player). No round run: 2/3 first try already in the 2/3–3/3 target, phê 4 / 4 / 3→5.
+Also: L1 auto-fires on the 4th TNT (no BLAST button) and passed at 86 % for the careful player (thin margin); "NEW: BLAST" card does not say you can blast more than once.
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
