@@ -634,6 +634,11 @@
       (function tk76(){ try{ if(pend76){ if(screen !== "game" || phase !== "plan" || !placedCount()) pend76 = false;
             else if(!ballBusyNow()){ pend76 = false; FX.blastQ++; if(typeof ballAim !== "undefined" && ballAim) ballAimOff(); audioInit(); startCountdown(); } } }catch(e){}
         requestAnimationFrame(tk76); })(); }
+    // FIX-1277 (Lead 10/12, lane A L9: "the default ball crosshair sits on the tower top, a low swing at the legs is the strong one"),
+    //   OFF by default: ?fx1277=<floor> (0 / 1). ballSuggest prefers members on floor BALL.fl (2, fix2 tuning); the flag sets that floor
+    //   for the suggestion only (the same ballCheck / ballThrow rules decide what can be swung at). Physics of the swing unchanged.
+    FX.fl77 = null;
+    if(Q16.get("fx1277") != null && typeof BALL !== "undefined" && isFinite(+Q16.get("fx1277"))){ FX.fl77 = Math.max(0, Math.min(4, +Q16.get("fx1277"))); BALL.fl = FX.fl77; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
