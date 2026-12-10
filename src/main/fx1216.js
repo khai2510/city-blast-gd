@@ -618,23 +618,29 @@
             if(top && top.P.y > h.P.y + 1) up.push({ b:top, y:top.P.y, x:top.P.x, z:top.P.z });
             FX.leg75.fired++; if(up.length) pend75.push({ h:h, up:up, t:gameT, x:h.P.x, y:Math.max(0.3, h.P.y - h.half[1]), z:h.P.z, w:wave }); } }catch(e){}
         return fc75.apply(this, arguments); };
-      // r2 (?fx1275lean=1, OFF): the surviving structure LEANS on screen: its members (same part, within 8 m) and their dress are drawn
-      //   tilted up to 1.6 degrees toward the lost leg about their base, easing in over 0.25 s and back over 0.9 s (real time). Only the
+      // r2 (?fx1275lean=1, OFF; Lead 10/12 r2b): the surviving structure SHUDDERS then LEANS on screen: its members (same part, within
+      //   8 m) and their dress are drawn rotated about their base toward the lost leg: a shudder sized to ~9 px at the top (max 6 deg)
+      //   decaying over 0.4 s, then a 4 deg lean easing in to 0.5 s and back over 1 s (game time, so slow-mo slows it too). Only the
       //   instance matrices written for the frame are changed: bodies, steps and the seeded random are never touched.
       var LEAN75 = Q16.get("fx1275lean") === "1", leans75 = [], _lm = new THREE.Matrix4(), _lr = new THREE.Matrix4(), _lt = new THREE.Matrix4(), _lq = new THREE.Quaternion(), _lp = new THREE.Vector3(), _lq2 = new THREE.Quaternion(), _la = new THREE.Vector3();
+      var tilt75 = function(ln, ang){ _lr.makeRotationAxis(ln.ax, ang); _lt.makeTranslation(ln.px, 0, ln.pz); _lt.multiply(_lr); _lm.makeTranslation(-ln.px, 0, -ln.pz); _lt.multiply(_lm); return _lt; };   // T(p) R T(-p)
+      var topPx75 = function(ln, ang){ if(!ln.hi || typeof camera === "undefined") return 0; tilt75(ln, ang); _lp.copy(ln.hi.P).project(camera); _la.copy(ln.hi.P).applyMatrix4(_lt).project(camera);
+          return Math.hypot((_la.x - _lp.x)*innerWidth/2, (_la.y - _lp.y)*innerHeight/2); };
       var lean75 = function(e){ var top = e.up[0] && e.up[0].b; if(!top) return; var mem = blocks.filter(function(o){ return !o.dead && !o.anchor && o.bid === e.h.bid && Math.hypot(o.P.x - top.P.x, o.P.z - top.P.z) < 8; }); if(!mem.length) return;
           var cx = 0, cz = 0; mem.forEach(function(o){ cx += o.P.x; cz += o.P.z; }); cx /= mem.length; cz /= mem.length; var dx = e.x - cx, dz = e.z - cz, L = Math.hypot(dx, dz) || 1;
-          leans75.push({ mem:mem, t0:performance.now(), px:cx, pz:cz, ax:new THREE.Vector3(dz/L, 0, -dx/L) }); FX.leg75.leans = (FX.leg75.leans || 0) + 1; };
+          var ln = { mem:mem, t0:gameT, px:cx, pz:cz, ax:new THREE.Vector3(dz/L, 0, -dx/L), hi:mem.reduce(function(a, o){ return (!a || o.P.y > a.P.y) ? o : a; }, null) };
+          var d1 = topPx75(ln, Math.PI/180); ln.sh = Math.min(6, d1 > 0 ? 9/d1 : 4)*Math.PI/180;   // shudder amplitude: ~9 px at the top
+          leans75.push(ln); FX.leg75.leans = (FX.leg75.leans || 0) + 1; FX.leg75.leanT0 = gameT; FX.leg75.shDeg = +(ln.sh*180/Math.PI).toFixed(2); };
+      var ang75 = function(t, ln){ var sh = t < 0.4 ? ln.sh*Math.sin(2*Math.PI*11*t)*(1 - t/0.4) : 0, L4 = 4*Math.PI/180,
+          k = t < 0.1 ? 0 : t < 0.5 ? (t - 0.1)/0.4 : Math.max(0, 1 - (t - 0.5)/1.0); return sh + L4*k*k*(3 - 2*k); };
+      if(LEAN75) FX.leg75.gT = function(){ return gameT; };   // checks read the game clock
       if(LEAN75 && typeof renderer !== "undefined"){ var rr75 = renderer.render.bind(renderer); renderer.render = function(){
-          try{ var now = performance.now(); for(var i = leans75.length - 1; i >= 0; i--){ var ln = leans75[i], t = (now - ln.t0)/1000, k = t < 0.25 ? t/0.25 : Math.max(0, 1 - (t - 0.25)/0.9), ang = 1.6*Math.PI/180*k*k*(3 - 2*k);
-              ln.mem.forEach(function(o){ if(o.dead || !o.im) return; writeMatrix(o, 0); if(ang <= 0) return;
-                _lr.makeRotationAxis(ln.ax, ang); _lt.makeTranslation(ln.px, 0, ln.pz); _lt.multiply(_lr); _lm.makeTranslation(-ln.px, 0, -ln.pz); _lt.multiply(_lm);   // T(p) R T(-p)
+          try{ for(var i = leans75.length - 1; i >= 0; i--){ var ln = leans75[i], t = gameT - ln.t0, ang = ang75(t, ln);
+              if(t > 1.55 || t < 0){ ln.mem.forEach(function(o){ if(!o.dead && o.im) writeMatrix(o, 0); if(o.kd && !o.dead && typeof l6KdWrite === "function") l6KdWrite(o, o.P, o.Q); }); leans75.splice(i, 1); continue; }
+              FX.leg75.leanPx = Math.max(FX.leg75.leanPx || 0, +topPx75(ln, ang).toFixed(1)); tilt75(ln, ang);
+              ln.mem.forEach(function(o){ if(o.dead || !o.im) return; writeMatrix(o, 0);
                 o.im.getMatrixAt(o.ii, _lm); _lm.premultiply(_lt); o.im.setMatrixAt(o.ii, _lm); o.im.instanceMatrix.needsUpdate = true;
-                if(o.kd && typeof l6KdWrite === "function"){ _lp.copy(o.P).applyMatrix4(_lt); _lq.setFromAxisAngle(ln.ax, ang); _lq2.copy(o.Q).premultiply(_lq); l6KdWrite(o, _lp, _lq2); } });
-              if(ang > 0 && typeof camera !== "undefined"){ var hi = ln.mem.reduce(function(a, o){ return (!a || o.P.y > a.P.y) ? o : a; }, null);   // on-screen size of the lean (top member), for the checks
-                if(hi){ _lp.copy(hi.P).project(camera); _la.copy(hi.P).applyMatrix4(_lt).project(camera); var px = Math.hypot((_la.x - _lp.x)*innerWidth/2, (_la.y - _lp.y)*innerHeight/2);
-                  FX.leg75.leanPx = Math.max(FX.leg75.leanPx || 0, +px.toFixed(1)); } }
-              if(t > 1.15){ leans75.splice(i, 1); } } }catch(e){}
+                if(o.kd && typeof l6KdWrite === "function"){ _lp.copy(o.P).applyMatrix4(_lt); _lq.setFromAxisAngle(ln.ax, ang); _lq2.copy(o.Q).premultiply(_lq); l6KdWrite(o, _lp, _lq2); } }); } }catch(e){}
           return rr75.apply(this, arguments); }; }
       var puff75 = function(x, y, z, size){ for(var i=0;i<10;i++){ var q = PX.add(); if(!q) break; q.x = x + (Math.random() - 0.5)*size*0.6; q.y = Math.max(0.3, y + Math.random()*size*0.3); q.z = z + (Math.random() - 0.5)*size*0.6;
           q.vy = (0.4 + Math.random()*0.8)*0.6; q.drag = 1.2; q.life = 0.6 + Math.random()*0.25; q.s0 = size*0.3; q.s1 = size*(0.45 + 0.3*Math.random()); q.ease = 1; q.a0 = 0.8; q.fout = 0.4; q.rot = Math.random()*6.28; q.spin = (Math.random() - 0.5)*1.2;
