@@ -1170,7 +1170,7 @@
    ],
    "meetsStandard": false,
    "issue": "players now reach the ground core; the tower drops after 3-4 core blasts; losses 59-83 % on cleanup (side towers, rubble taps); marks readable for 1 of 3 | 10/12 on next: 0/3 first try (first runs 17-23 %, far), later runs 68-80 %, phê 2.3: the tower stands floating on its core / thin columns for 2-3 waves after the podium goes, waves 1-2 only strip glass (2-9 %), no sign where the core is before the fail card.",
-   "next": "parked at 26 TNT (Lead 10/12)",
+   "next": "Lead 10/12: r1 (19a72b5) accepted (phê 2.3 -> 3.0), no r2 (layer7 n2 / base weak: no change, bots never reach the core foot). Level Art makes the core + core foot read through the glass; then 3 testers again (not a round).",
    "updated": "2026-12-10",
    "source": "P0-1 re-measure on next 7af2a05: casual 10 + expert 10 bots, gate.js 10/10",
    "best3": 3,
