@@ -27,3 +27,15 @@ TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
 | a | thua | 84 | 5/7,1w | 4 | needle fell on front blue; won run2 92.6 |
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 4.0/5
+
+## AI tester 10/12 — r1 (ws-level 9a32bc7, WIPX: hospital/school x ±13.5 -> ±16.5), next f3afbf3, 7 TNT (play.js ws-feel 4fdd4d4)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| c (impatient) | thắng | 97.2 | 5/7,1w | 3 | easy, no blue; spire lies as one rigid stick |
+| a (careful) | thắng | 95.2 | 5/7,1w | 4 | TNT on every base won, 2 spare; "a bit easy" |
+| b (spreader) | thua | 81 | 7/7,1w | 3 | even spread: the needle blows apart in place, no topple; 70, 80 next; no blue |
+
+Lane A before (13.5): 1/3, losses on blue 9 % and 44 %, phê 2.7. Now 2/3, no blue damage in 5 runs, the loss is a near-miss on the lesson (one way down), phê 3.3. 2/3 is above the H target (≈ 1/3); the wins used only 5 of 7 TNT.
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5
