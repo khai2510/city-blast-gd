@@ -42,3 +42,13 @@ Wave-1 and the hidden tower are fixed (no tester lost D behind the crane); all 3
 Machine gates (check-r3.txt): gate 7 FAILS (TNT used 85 %, band 70–80 %) and §8 big collapse FAILS (largest wave 37–49 %, no win has a ≥ 50 % wave).
 Live 36 passes both. Wave 1, one TNT per building: 35 %. H's upper floors read from the opening camera; its legs sit behind B, as every back-row spot does.
 No AI testers were run: it cannot merge with two machine gates red. Live 36 kept (Lead: "if it misses, keep live 36 and rest").
+
+# Re-test (lane A measure for lane C, 10/12, next ee010dc, play.js before ws-feel 6d5a144: the "pending" harness bug may explain the 3-placements tap and the swipe-as-tap notes)
+bots.js spread 3/3, 99 %
+| Run | First try | % | TNT | Blasts | Feel | Phê | Note |
+|---|---|---|---|---|---|---|---|
+| casual | win | 86 | 21/21 | 2 | hard | 3 | STEEL card + forced crane-base tap; 1st blast 45 %, towers stand as skeletons |
+| spread | lose | 59 | 21/21 | 1 | unfair | 2 | ~3 per structure; buildings tiny on screen, unclear what holds the crane |
+| impatient | lose | 49 | 21/21 | 2 | unfair | 1 | 11 TNT 25 %, crane stands |
+Bot spread says EASY (99 %), people say too hard: tiny on screen, steel rule unclear.
+TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.0/5
