@@ -37,6 +37,10 @@
     // yaw stays 0 (CAM-ONE). r1 (TNT 12) measured too easy: LV/fire-lookout/LANE-B-MEASURE.md.
     if(!/[?&]l10live=1/.test(location.search) && W["Monorail Station"]){ var e10 = JSON.parse(JSON.stringify(W["Monorail Station"]));
       (e10.set||[]).forEach(function(p){ if(p.id === "D"){ p.x = 3; p.z = -7; } if(p.id === "C"){ p.x = -1; p.z = 16; } }); W["Monorail Station"] = e10; }
+    // L5 Red Barn option a (Lead 10/12, waits on Khai, ?wip=1 only): lane A's entry with the 4 silos rearranged 2 front / 2 back so they
+    // stop hiding each other and the barn's legs show. Silo sizes, barn, TNT and rules unchanged; yaw 0 (CAM-ONE).
+    if(/[?&]wip=1/.test(location.search) && W["Shot Tower"]){ var e5 = JSON.parse(JSON.stringify(W["Shot Tower"]));
+      var P5 = {"B":[-3,-12],"C":[13,-12],"E":[5,6],"F":[20,4]}; (e5.set||[]).forEach(function(p){ if(P5[p.id]){ p.x = P5[p.id][0]; p.z = P5[p.id][1]; } }); W["Shot Tower"] = e5; }
     // L10 Fire Lookout (Lead 10/12): loss line names only what the opening view shows; text only, lane A's layout untouched.
     if(W["Monorail Station"] && W["Monorail Station"].L) W["Monorail Station"].L.ftip = "Blow one side's legs to tip the tower.";
   })();
