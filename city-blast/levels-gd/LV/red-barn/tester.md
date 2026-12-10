@@ -53,3 +53,14 @@ TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.3/5
 | impatient | yes | 1 | 2 | 11/15 | 67 | 4 |
 Confusing (3/3): the red barn the level is named after is hidden behind the silos; nothing says you can rotate. The lose tip 'Each silo needs two legs on one side' was the most useful line of the session, but only after a loss. Lose card '+1 TNT · 150 · NEED MORE' not understood.
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
+
+# Re-test 10/12 with &lvbarn=1 (Level Art ws-lvart 2e90b27: silos grey, barn the only warm building), play.js ws-feel a0d5eff; players who cleared L1-4
+| Player | First try | Tries | Blasts | TNT | Seconds | Phê | % per blast |
+|---|---|---|---|---|---|---|---|
+| casual | yes | 1 | 3 | 13/15 | 162 | 3 | 3.5 → 33 → 99.7 |
+| careful | yes | 1 | 1 | 12/15 | 92 | 3 | 97.5 |
+| impatient | yes | 1 | 3 | 15/15 | 134 | 4 | 46 → 63 → 98 |
+Opening question "which is the main building?": 3/3 said the tallest silo; 3/3 saw a red roof behind silo 2 and read it as a side / background house, not the target.
+Barn found: casual and careful by rotating once; impatient never rotated, the silos fell and uncovered it (taps aimed at the barn above silo 2 stuck to the silo in front, 1 blast lost).
+vs before (next, warm silos): first try 2/3 -> 3/3, phê 3.7 -> 3.3, "barn hidden" 3/3 -> 0/3 hidden but 3/3 "not the main one".
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.3/5
