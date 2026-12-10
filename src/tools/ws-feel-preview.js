@@ -8,6 +8,7 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1253', 'FIX-1253 L1 sau bài học: chạm 2 lần vào TNT = nổ, không đặt chồng'],
   ['fx1252', 'FIX-1252 chạm lúc toà đổ: "Wait until it stops moving" 1 lần/lượt'],
   ['fx1251', 'FIX-1251 sau cú vung: tip ghi "1 swing"'],
   ['fx1250', 'FIX-1250 hết TNT mà chạm toà: hiện "Tap BLAST!"'],

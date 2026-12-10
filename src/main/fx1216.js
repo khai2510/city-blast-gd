@@ -272,6 +272,9 @@
           if(slowLeft > 0){ if(own34){ own34 = false; ffwd = false; window.__ffK = 3; } }
           else if(!own34 && !ffwd){ own34 = true; ffwd = true; window.__ffK = k34; }
         }catch(e){} requestAnimationFrame(tick34); }; }
+    // FIX-1253 (Lead 10/12, tester L1: "tapping the TNT twice stacked one more, then blasted with 2/4 left"): FIX-1236 skipped L1
+    //   entirely; now it is skipped only while the L1 lesson itself runs (tap2.tut().l1: the lesson's own double tap); after it (mill B, the
+    //   "Tap twice fast" nudge) a tap on a placed TNT waits 600 ms for the 2nd tap as on every other level. ?fx1253=0 = L1 skipped as before.
     // FIX-1236 (Lead 09/12 from lane A, AI tester L7, 4 of 5 players): the hint "Double-tap the TNT!" made players tap a PLACED TNT twice;
     //   a beginner's two taps are often > 300 ms apart (tap2 T4 window), so each became a stacked TNT (STACKOK): 2 TNT lost, no BLAST.
     //   Now (outside the L1 lesson, no booster aimed): (a) a tap ON an unfired TNT waits 600 ms: a 2nd tap within 40 px in that time =
@@ -283,7 +286,7 @@
       var t2c36 = function(){ try{ return window.__blast.tap2 && window.__blast.tap2.on() ? window.__blast.tap2.charges() : []; }catch(e){ return []; } };
       var ph36 = "", plan36 = 0; (function tk36(){ try{ if(phase !== ph36){ ph36 = phase; if(phase === "plan") plan36 = performance.now(); } }catch(e){} requestAnimationFrame(tk36); })();
       // the first 300 ms of planning: taps kept during "build" are replayed here (polish R22 / FIX-1225), not a player's double tap
-      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || levelIdx === 0 || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
+      var skip36 = function(){ return manual || screen !== "game" || phase !== "plan" || (levelIdx === 0 && (Q16.get("fx1253") === "0" || (function(){ try{ return !!window.__blast.tap2.tut().l1; }catch(e){ return true; } })())) || performance.now() - plan36 < 300 || !!document.querySelector("#bbar .r20arm"); };
       var blast36 = function(){ if(placedCount() > 0){ FX.dbl36.blast++; audioInit(); startCountdown(); } };
       // FIX-1242 (Lead 09/12 P0, L44 AI testers: after Retry the level sat in "build" ignoring taps, then wave 1 fired by itself): polish
       //   R22 queues the taps made during "build" on hard / boss levels and replays them 150 + k*520 ms into planning; FIX-1236 read two
