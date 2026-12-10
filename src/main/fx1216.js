@@ -662,6 +662,15 @@
       (function tk76(){ try{ if(pend76){ if(screen !== "game" || phase !== "plan" || !placedCount()) pend76 = false;
             else if(!ballBusyNow()){ pend76 = false; FX.blastQ++; if(typeof ballAim !== "undefined" && ballAim) ballAimOff(); audioInit(); startCountdown(); } } }catch(e){}
         requestAnimationFrame(tk76); })(); }
+    // FIX-1278 (Lead 10/12, lane B L7->L8 testers: "+1 TNT · 150 · NEED MORE" and "HOLD TO SEE" are not understood): copy swaps only,
+    //   using the game's own longer strings: the rescue that cannot be paid says "not enough coins" (its aria text already did), the
+    //   lose-card pill says "Hold to see the site" (its aria text). ?fx1278=1 = on (OFF: the copy belongs to Art/Monetization).
+    if(Q16.get("fx1278") === "1"){ var sw78 = function(){ try{
+        var sm = document.querySelector("#rRescue small"); if(sm && / · need more$/.test(sm.textContent)) sm.textContent = sm.textContent.replace(/need more$/, "not enough coins");
+        var pl = document.querySelector("#ux8Peek span"); if(pl && pl.textContent === "Hold to see") pl.textContent = "Hold to see the site"; }catch(e){} };
+      try{ var res78 = document.getElementById("result"), pl78 = null, mo78 = new MutationObserver(function(){ var p = document.getElementById("ux8Peek");
+          if(p && p !== pl78){ pl78 = p; mo78.observe(p, { childList:true, subtree:true, characterData:true }); } sw78(); });   // the pill lives in body
+        if(res78) mo78.observe(res78, { childList:true, subtree:true, characterData:true }); mo78.observe(document.body, { childList:true }); }catch(e){} }
     // FIX-1277 (Lead 10/12, lane A L9: "the default ball crosshair sits on the tower top, a low swing at the legs is the strong one"),
     //   OFF by default: ?fx1277=<floor> (0 / 1). ballSuggest prefers members on floor BALL.fl (2, fix2 tuning); the flag sets that floor
     //   for the suggestion only (the same ballCheck / ballThrow rules decide what can be swung at). Physics of the swing unchanged.
