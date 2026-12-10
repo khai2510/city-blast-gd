@@ -25,3 +25,12 @@ Probe, 8 seeded random-face spread plans of 13 TNT: wins 4/8 -> 8/8. Bot spread 
 Lead target "spread testers win first try >= 2/3": 2/3.
 
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.3/5
+
+# New-player run (lane A, 10/12: first-time-player session L1->L6 in order, next 1a07ea6, fixed play.js; 3 fresh players: casual / careful / impatient; seconds include the tester's thinking)
+| Player | First try | Tries | Blasts | TNT | Seconds | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes | 1 | 2 | 13/13 | 81 | 3 |
+| careful | yes (89.7 %) | 1 | 1 | 11/13 | 87 | 4 |
+| impatient | yes | 1 | 3 | 13/13 | 96 | 3 |
+Confusing: each camera angle hides one building (back house at the start, a tower behind the lighthouse after rotating); the lighthouse base survived 3 TNT; leftover bits cost extra blasts.
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.3/5

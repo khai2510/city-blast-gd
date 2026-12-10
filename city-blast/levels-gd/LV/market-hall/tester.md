@@ -62,3 +62,12 @@ lv.js: casual 10/10, chain A:z+ -> B, rest 0 %, big collapse 13/13 (gates 3/4/7 
 Camera: nothing hidden any more. Cause: players read the stilts as decoration and put TNT on the walls; the rule "legs, not walls" is only said on the lose card.
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 2.7/5
+
+# New-player run (lane A, 10/12: first-time-player session L1->L6 in order, next 1a07ea6, fixed play.js; 3 fresh players: casual / careful / impatient; seconds include the tester's thinking)
+| Player | First try | Tries | Blasts | TNT | Seconds | Phê |
+|---|---|---|---|---|---|---|
+| casual | yes | 1 | 2 | 14/14 | 94 | 3 |
+| careful | yes | 1 | 1 | 8/14 | 68 | 4 |
+| impatient | yes | 1 | 2 | 11/14 | 77 | 5 |
+Confusing: after the 1st blast the screen sat at 75 % ~30 s, then back to planning with no 'wave 2' message; here the last TNT did NOT auto-fire (L1 did). No reward for unused TNT.
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5
