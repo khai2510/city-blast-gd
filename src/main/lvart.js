@@ -341,7 +341,9 @@
       ["E_base", "F_base"].forEach(function(id){ if(by[id]) H.paint(by[id], { 0x4c8db0:0xB9B2A6 }, "box"); }); };
     // L6 Seaside Pier (GD-42 scan 10/12): the sea under every pier building was the same saturated blue as the protected pad. The
     // water stays (it is the pier's story) but goes a grey-green sea tone, far from the protected blue.
-    RECIPES["Seaside Pier"] = function(by){ Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) H.paint(by[id], { 0x4c8db0:0x4F7C78, 0x7fb3cf:0x7FA39C }, "box"); }); };
+    // Lead 10/12: the three pier houses painted protected-blue (#3d8cb0 walls / roof) still read as "keep it": sage green instead.
+    RECIPES["Seaside Pier"] = function(by){ Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) H.paint(by[id], { 0x4c8db0:0x4F7C78, 0x7fb3cf:0x7FA39C }, "box");
+      else H.paint(by[id], { 0x3d8cb0:0x6B8A5E }); }); };
     // L15 Bell Tower Hall (lane B f20e96e): built from the same brick kit as L13 Canal Warehouses (same bricks, stepped gables, copper
     // pyramid tower), two levels apart: it read as L13 again. ART-BRIEF 15 = a Victorian civic hall. Look only, by its stone dressing:
     //  - every hall / wing: a cream stone string course at every floor + alternating cream quoins on the two street corners
@@ -558,11 +560,12 @@
           H.add(top, "box", 0xE3DCCB, (b.x0 + b.x1)/2, b.y1 - 0.1, (b.z0 + b.z1)/2, W + 0.5, 0.35, D + 0.5); } }
     };
     LA.RECIPES = RECIPES;
-    // ---- legs readable (Lead 10/12, behind ?lvlegs=1, default OFF until Lead decides): on 3 / 5 / 7 / 8 players do not see that the
+    // ---- legs readable (Lead 10/12; see LEGS below for what is on by default): on 3 / 5 / 7 / 8 players do not see that the
     // legs are the target (L7 leg / wall luminance ratio 1.33, the legs LIGHTER than the walls). Tone only, no new piece, no outline,
     // nothing at the TNT spot itself: the ground-storey timber legs (wpost, bottom at the ground, > 2 m) and their own brackets go
     // creosote dark, so the legs read as the dark load-bearing frame against the sand and the plank walls above.
-    var LEGS = QA.get("lvlegs") === "1", LEGDK = 0x3E2C20;
+    // Lead 10/12: ON by default for 3 / 5 / 7 / 8 (?lvlegs=0 turns it off); L44 stays behind ?lvlegs=1 (testers first)
+    var LEGQ = QA.get("lvlegs"), LEGS = LEGQ !== "0", LEGDK = 0x3E2C20, LEGOPT = { "Glass Spine":1 };
     var BROWN = { 0x8a5a33:1, 0x7a4e2a:1, 0x5a3a22:1, 0x6b4428:1 };
     var legsWood = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
       by[id].forEach(function(m){ if(m.key !== "wpost" || m.spawn.y - m.half[1] > 0.6 || 2*m.half[1] < 2) return;
@@ -588,7 +591,7 @@
     var bs0 = buildScene;
     buildScene = function(P){ var r = bs0.apply(this, arguments); LA.lv = P && P.name;
       if(!OFFA && P && RECIPES[P.name]){ try{ RECIPES[P.name](parts(), H, P); LA.n++; }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
-      if(!OFFA && LEGS && P && LEGFIX[P.name]){ try{ LA.legs.n = LEGFIX[P.name](parts(), H, P); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
+      if(!OFFA && LEGS && P && LEGFIX[P.name] && (!LEGOPT[P.name] || LEGQ === "1")){ try{ LA.legs.n = LEGFIX[P.name](parts(), H, P); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
       if(LEGDBG){ try{ legDbg(parts()); }catch(e){ LA.err = String(e && e.stack || e).slice(0, 300); } }
       return r; };
     if(typeof LANDMARK_BUILD !== "undefined" && LANDMARK_BUILD.scene === bs0) LANDMARK_BUILD.scene = buildScene;
