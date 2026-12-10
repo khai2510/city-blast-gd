@@ -85,7 +85,7 @@ async function blast() {
     if (last.screen === 'result' || last.result || (last.phase === 'plan' && last.wave > 1) || last.phase === 'done' || last.screen === 'title' || last.screen === 'home') break;
     await p.waitForTimeout(300); }
   await p.waitForTimeout(600); const after = await shot();
-  return Object.assign(after, { midShot: mid, pctMax: best, ended: last && (last.result || (last.screen === 'result' ? 'màn kết quả' : (last.screen !== 'game' ? 'game tự rời màn (thường là đã thắng)' : 'đợt tiếp theo'))) });
+  return Object.assign(after, { midShot: mid, pctMax: best, ended: last && (last.result || (last.screen === 'result' ? 'result screen' : (last.screen !== 'game' ? 'left the level by itself (usually a win: 3 s win moment, then Home)' : 'next wave'))) });
 }
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x'), q = u.searchParams; let out;
