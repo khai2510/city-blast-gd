@@ -536,6 +536,22 @@
       if(typeof skyTop === "function"){ var st64 = skyTop; skyTop = function(x, z){ var r = st64.apply(this, arguments); if(r || !FX.pick64) return r;
           var b = FX.pick64; FX.skyTopFb++; return { y:b.P.y + b.half[1], b:b }; };
         var sk64 = skyStrike; skyStrike = function(b){ FX.pick64 = b && !b.dead && b.rb && !b.anchor && !b.keep ? b : null; try{ return sk64.apply(this, arguments); } finally { FX.pick64 = null; } }; } }
+    // FIX-1266 (Lead 10/12, L58 "the sky-bridge slab hangs in the air after one tower falls"): a per-level bond knob in the level data,
+    //   for Level to set. L.weakParts = ["S", ...]: the members of those parts (b.bid) get the existing .weak flag before the bonds are
+    //   made (bondCaps x0.6, as any weak member). L.bondScale = { S:0.3, ... }: after linkAll, every bond touching a member of that part
+    //   has its caps (t / s / m / c) scaled by the factor (the smallest factor when both ends are listed); a key "S-V" scales only the
+    //   bonds BETWEEN parts S and V (the joint between two bridge decks: carries nothing while both towers stand, so no sag at spawn;
+    //   once one tower goes it is the only thing holding its deck up). Stiffness unchanged. Unset on a level = nothing changes (same bonds, same hash). ?fx1266=0 = knob ignored.
+    FX.bond66 = { weak:0, scaled:0, lv:null };
+    if(Q16.get("fx1266") !== "0" && typeof linkAll === "function"){ var la66 = linkAll; linkAll = function(){
+        var wp = L && L.weakParts, bs = L && L.bondScale, n0 = links.length;
+        if(Q16.get("debug") === "1"){ var qb = Q16.get("bondscale"), qw = Q16.get("weakparts");   // test hooks (?debug=1 only): ?bondscale=S:0.3,V:0.3  ?weakparts=S,V
+          if(qb){ bs = {}; qb.split(",").forEach(function(x){ var kv = x.split(":"); bs[kv[0]] = +kv[1]; }); } if(qw) wp = qw.split(","); }
+        if(wp && wp.length) blocks.forEach(function(b){ if(b.bid != null && wp.indexOf(b.bid) >= 0 && !b.weak){ b.weak = true; FX.bond66.weak++; } });
+        var r = la66.apply(this, arguments);
+        if(bs && typeof bs === "object") for(var i = n0; i < links.length; i++){ var lk = links[i], fa = bs[lk.a.bid], fb = bs[lk.b.bid], fp = bs[lk.a.bid + "-" + lk.b.bid] != null ? bs[lk.a.bid + "-" + lk.b.bid] : bs[lk.b.bid + "-" + lk.a.bid], k = fp != null && lk.a.bid !== lk.b.bid ? +fp : Math.min(fa != null ? +fa : 1, fb != null ? +fb : 1);
+            if(k > 0 && k < 1){ lk.cap = { t:lk.cap.t*k, s:lk.cap.s*k, m:lk.cap.m*k, c:lk.cap.c*k }; FX.bond66.scaled++; } }
+        FX.bond66.lv = L && L.name; return r; }; }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
