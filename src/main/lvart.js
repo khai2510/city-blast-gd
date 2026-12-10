@@ -431,6 +431,11 @@
     // steel (the member's material colour, as the steel legs of L39 / L52); the red / white pole on top keeps the radio-mast story.
     RECIPES["Radio Mast"] = function(by){ Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
       by[id].forEach(function(m){ if(m.key === "steel" && (m.tint === 0xe07b2e || m.tint === 0xf6f2ea)) m.tint = undefined; }); }); };
+    // L51 Water Tower Hill (Lead 10/12, option b): players could not tell which way the tank falls because the two houses either side
+    // were the same red brick. One house (C) goes buff / yellow brick so they can be named apart; the tank legs stay neutral (no colour
+    // on the legs: NOHINT).
+    RECIPES["Water Tower Hill"] = function(by){ var C = by.C; if(!C) return;
+      H.paint(C, { 0xb5543a:0xD2B06E, 0x8c3e2b:0xA8864E, 0xc9714e:0xC9A463 }); };
     // L40 Ice Rink (Level WIP, agreed with Level 10/12): the brick cottages round the rink hall had bright red-orange roofs that pulled
     // the eye off the hall (and read as candy). Tone only: their roofs go slate; the hall stays the brightest object.
     RECIPES["Ice Rink"] = function(by){ Object.keys(by).forEach(function(id){ var L = by[id]; if(/_base$/.test(id)) return;
