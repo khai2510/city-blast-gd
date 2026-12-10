@@ -257,6 +257,9 @@
     RECIPES["Market Hall"] = function(by){ var A = by.A; if(!A) return;
       H.drop(A, function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); });
       if(by.A_base) H.paint(by.A_base, { 0xb9b2a6:0xE6DCC6, 0x8e877c:0xCFC3AA }, "box");
+      // ?lvl3=1 (Lead 10/12, lane A first-time notes: "the stilts look decorative"): the striped stalls at the feet of the six houses
+      // sit between their stilts; dropped (subtraction only) so the dark stilts read as the legs
+      if(QA.get("lvl3") === "1") ["B", "C", "D", "E", "F", "G"].forEach(function(id){ if(by[id]) H.drop(by[id], function(q, m){ return m.spawn.y + q.o.y < 3 && (q.g === "box" || q.g === "ibox") && (q.c === 0xc58b55 || q.c === 0xd8442e || q.c === 0xf4ede0 || q.c === 0xf2c230 || q.c === 0x5ba35a || q.c === 0xe8803a); }); });
       A.forEach(function(m){ if(m.key !== "wpost" || m.spawn.y - m.half[1] > 0.5) return; if(m.tint === 0x8a5a33) m.tint = 0x5A3A22;
         (m.kd || []).forEach(function(q){ if((q.g === "box" || q.g === "ibox") && q.c === 0x8a5a33) q.c = 0x5A3A22; }); }); };
     // L14 Crescent Row (lane B rebuild ed59bea) vs ART-BRIEF: two signature details missing on T. The slate dome over the clock
@@ -516,7 +519,13 @@
       L.forEach(function(b){ (b.kd || []).forEach(function(q){ top = Math.max(top, b.spawn.y + q.o.y); }); });
       var to = k % 2 ? 0x6E6A66 : 0x8A6A52;
       L.forEach(function(b){ (b.kd || []).forEach(function(q){ if(q.c === c && q.g === "box" && b.spawn.y + q.o.y > top - 4.5) q.c = to; }); });
-      L.forEach(function(b){ if(b.key === "g7roofL" && b.tint === c) b.tint = to; }); }); };
+      L.forEach(function(b){ if(b.key === "g7roofL" && b.tint === c) b.tint = to; }); });
+      // ?lvl7=1 (Lead 10/12, lane A: the right row is seen end-on and the two camera angles look mirrored): the silo colours were
+      // mirror-symmetric (E/H red, D/G grey, C/F green). Each wing gets one family so the two views differ: left wing warm (red /
+      // ochre), right wing cool (grey / sage), centre A stays red. Walls only (the silo's own colour), legs untouched.
+      if(QA.get("lvl7") === "1"){ var W = { B:0xd19428, C:0xc0392b, D:0xd19428, E:0xc0392b, F:0x889b78, G:0x919191, H:0x889b78, I:0x919191 };
+        Object.keys(W).forEach(function(id){ var L = by[id]; if(!L) return; var wall = L.filter(function(b){ return b.key === "wwall"; })[0]; if(!wall) return; var c = wall.tint, to = W[id]; if(c === to) return;
+          L.forEach(function(b){ if(b.key === "wwall" && b.tint === c) b.tint = to; (b.kd || []).forEach(function(q){ if(q.c === c) q.c = to; }); }); }); } };
     // L50 Big Bow: the lesson is the whole OUTER row of piers; a yellow / ink hazard band (STYLE-GUIDE §5 target tape colours) wraps
     // the foot of every outer-row pier on both pylons.
     RECIPES["Big Bow"] = function(by){ [["A", -1], ["Q", 1]].forEach(function(t){ var L = by[t[0]]; if(!L) return; var b = H.box(L), edge = t[1] < 0 ? b.x0 : b.x1;
