@@ -53,3 +53,12 @@ Bots (check-live-r1.txt): casual 10/10, used 61 %, best-3 49 %, half 85 % (edge)
 | 3 | thrifty | win | 89.7 | 7/19 | 1 | 4 | strike → 34 %; taps ignored ~10 s after the strike |
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5 · used 74/58/37 → 56 % (live 39 %)
 Bug for Feel: after the forced Sky Strike, taps are silently ignored for 4–10 s (debris settling) and the strike mode can stick (2 of 6 testers).
+
+## r2 (WIP): D/E 19 m + concrete F/G behind (x ±9, z −13), TNT 19
+| # | Persona | Result | % | TNT | Waves | Phê | Notes |
+|---|---|---|---|---|---|---|---|
+| 1 | general | win | 94.5 | 12/19 | 2 | 4 | strike ≈ 16–18 %; wave 1 18 → 76 % (both red towers + sides); taps ignored ~20 s after the strike |
+| 2 | impatient | win | 93 | 13/19 | 3 | 4 | strike 16 %; 2nd strike + 6 taps ignored while debris fell |
+| 3 | thrifty | win | 88 | 19/19 | 3 | 4 | kept the strikes (red X); wave 1 8 TNT = 39 %; tight finish |
+TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5 · used 63/68/100 → avg 77 % (band 70–80)
+Before → after (live → r2): used 39 % → 77 %, phê 3.7 → 4.0, strike share ≈ 70 % → ≈ 17 %. First try 3/3 both.
