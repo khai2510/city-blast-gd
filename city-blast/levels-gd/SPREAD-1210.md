@@ -36,7 +36,7 @@ Lead 10/12: the gate number is **spread-touch** (bots.js profile `spread`: taps 
 | 30 | Lift Bridge | B | 39 | WALL | 94 | OK |  |
 | 31 | Star Dome | N | 81 | OK | 98 | EASY |  |
 | 32 | The Bullet | N | 80 | OK | 99 | EASY |  |
-| 33 | Shell Hall | R | 8 | WALL | 5 | WALL | ⚑ |
+| 33 | Shell Hall | R | 96 (next 9d88625, lane C r2) | EASY | 5 | WALL | ⚑ |
 | 34 | Rivet Depot | N | 75 | OK | 98 | EASY |  |
 | 35 | Grand Stage | H | 31 | WALL | 54 | WALL |  |
 | 36 | Harbour Crane | R | 99 | EASY | 99 | EASY |  |
@@ -63,6 +63,8 @@ Lead 10/12: the gate number is **spread-touch** (bots.js profile `spread`: taps 
 | 57 | Grain Elevator | N | 85 | OK | 79 | OK |  |
 | 58 | Sister Spires | H | 85 | OK | 99 | EASY |  |
 
-Flagged (N/R, touch < 70 %): 5 Red Barn touch 66 / gate 95; 16 Doorstop Corner touch 67 / gate 95; 24 Library touch 68 / gate 97; 33 Shell Hall touch 8 / gate 5; 37 Radio Mast touch 46 / gate 96; 47 Telephone Exchange touch 38 / gate 33; 53 High Cistern touch 69 / gate 72; 55 Sky Saucer touch 14 / gate 17
+Flagged (N/R, touch < 70 %): 5 Red Barn touch 66 / gate 95; 16 Doorstop Corner touch 67 / gate 95; 24 Library touch 68 / gate 97; 37 Radio Mast touch 46 / gate 96; 47 Telephone Exchange touch 38 / gate 33; 53 High Cistern touch 69 / gate 72; 55 Sky Saucer touch 14 / gate 17
 
 Why the two differ: the tap bot only reaches members it can see and pick from the 3/4 camera (L3 99 vs 33, L5 66 vs 95, L8 95 vs 28).
+
+Update 10/12: L33 re-measured on next 9d88625 (lane C r2): touch 96 %. L16 waits for staging70 (lane B V2).

@@ -881,7 +881,7 @@
    "source": "lane C via Lead 10/12, ws-lv-c 4a060db",
    "best3": 92,
    "half": 82,
-   "spread-touch": "8 % WALL (bots.js tap, all TNT one blast, next f852714)",
+   "spread-touch": "96 % EASY (bots.js tap, all TNT one blast, next 9d88625: lane C r2)",
    "spread-gate": "5 % WALL (gate.js direct charges, next f852714)"
   },
   {
