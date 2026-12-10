@@ -21,3 +21,15 @@ TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5
 All 3 say legs vs floors now read (lane B before: "leg vs slab unclear", 1/3, phê 3.3). First try still 1/3, but the two losses are near-misses (80, 84.5) and both won run 2. Old harness showed HUD 85 for 84.5 (play.js rounding, fixed in ws-feel 4fdd4d4).
 
 TỔNG: người 3 · thắng lần đầu 1/3 · phê 4.0/5
+
+## AI tester 10/12 — r1 (ws-level 1bbc7ea: warehouse B 1.5 m left) + lvlegs, next f3afbf3, 11 TNT (play.js ws-feel 4fdd4d4, 3 players)
+
+| Người | Kết quả lần đầu | % | TNT · đợt | Phê | Ghi chú |
+|---|---|---|---|---|---|
+| b | thắng | 93.1 | 8/11,2w | 4 | all 8 taps landed where aimed, legs clear |
+| c | thắng | 88 | 11/11,2w | 4 | front-leg taps landed; one back-left tap went up the frame |
+| a | thua | 76 | 11/11,2w | 4 | rotated the camera, cut the front legs, tower fell onto empty sand; run 2 win 95 % |
+
+Before r1 (lvlegs only): 1/3, phê 4.0, leg taps landing on the warehouse. Now 2/3, phê 4.0, taps land. No r2 needed (Lead: r2 = 12 TNT only if < 2/3).
+
+TỔNG: người 3 · thắng lần đầu 2/3 · phê 4.0/5
