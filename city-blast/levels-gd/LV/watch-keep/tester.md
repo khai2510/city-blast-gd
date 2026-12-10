@@ -23,3 +23,5 @@ TỔNG: người 3 · thắng lần đầu 0/3 · phê 3/5
 Lần đầu 0/3 (cả 3 thua sát/gần sát 67–77 %), lần hai 2/3. Bot thường 0/10, 9/10 thua sát 68–72 %; spread 33 %.
 
 TỔNG (TNT 34): người 3 · thắng lần đầu 0/3 · thắng lần hai 2/3 · phê 3/5
+
+Lead 10/12: chọn (a) TNT 34, bật live.
