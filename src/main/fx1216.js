@@ -671,7 +671,10 @@
           if(Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || performance.now() - d.t > 600) return;
           var h = null; try{ h = window.__blast.tap2.pickExact(e.clientX, e.clientY); }catch(x){} if(!h || h.keep || h.i < 0) return;
           if(keep82.some(function(k){ return k.i === h.i; }) || keep82.length >= 3) return;
-          keep82.push({ i:h.i, t:performance.now() }); FX.b82.kept++; if(!run82){ run82 = true; setTimeout(play82, 200); } }, { capture:true, passive:true }); }catch(e){} }
+          keep82.push({ i:h.i, t:performance.now() }); FX.b82.kept++; if(!run82){ run82 = true; setTimeout(play82, 200); }
+          // Lead 10/12 (FIX-1283 A/B on2: "WAIT UNTIL IT STOPS MOVING, then the TNT came anyway: confusing"): a kept tap is not refused,
+          //   so the polish wait toast this same tap raises ("Swinging…" / "Wait until it stops moving") is taken down; the TNT is the answer
+          [0, 60, 200].forEach(function(ms){ setTimeout(function(){ try{ var t = document.getElementById("toast"); if(t && /^(Swinging|Wait until it stops moving)/.test(t.textContent) && t.classList.contains("on")){ t.classList.remove("on"); FX.b82.quiet = (FX.b82.quiet || 0) + 1; } }catch(x){} }, ms); }); }, { capture:true, passive:true }); }catch(e){} }
     // FIX-1283 (Lead 10/12, L9 A/B: 4/6 runs lost their first 1-2 taps BEFORE the forced ball step's dim was up), OFF by default:
     //   ?fx1283=1. Measured (fresh L9): the tap lands in "build" (the level drop-in, first play: FIX-1225 only keeps retries), tap2
     //   answers with its grey ring only; the forced step opens ~1 s later. Now on a level whose intro still has a forced step to show
@@ -697,14 +700,14 @@
                 try{ dim.dispatchEvent(new MouseEvent("click", { clientX:k.x, clientY:k.y, bubbles:true, cancelable:true })); }catch(x){} }
               else if(performance.now() - plan83 > 2000){ FX.pd83.dropped += held83.length; held83 = []; } } }
           if(phase !== "plan") plan83 = 0; }catch(e){} setTimeout(tk83, held83.length ? 300 : 250); })(); }
-    // FIX-1284 (Lead 10/12, lane A 3/3 L3-L6 + Feel L9 measure: "taps during the build animation are dropped"), OFF by default:
-    //   ?fx1284=1. On a FIRST play the level drops in ("build") and a tap there gets tap2's grey ring only (FIX-1225 keeps retries only:
+    // FIX-1284 (Lead 10/12, lane A 3/3 L3-L6 + Feel L9 measure: "taps during the build animation are dropped"). On a FIRST play the level drops in ("build") and a tap there gets tap2's grey ring only (FIX-1225 keeps retries only:
     //   the opening camera moves, so a screen point can't be replayed). Now a short tap on a member during "build" of a first play is
     //   kept by MEMBER and placed through onTap once planning is >= 0.5 s old and the view settled (~1 s later, as FIX-1282b), only if
     //   the member still stands, has no TNT, TNT is left and its centre picks it; else dropped. Never on a level whose intro still has
     //   a card / forced step to show (intro.busy(): FIX-1283's case). Up to 3, 0.8 s apart. No physics change.
     FX.bt84 = { kept:0, placed:0, dropped:0 };
-    if(Q16.get("fx1284") === "1"){ var keep84 = [], down84 = null, run84 = false, last84 = -1, first84 = false, plan84 = 0, ph84 = "";
+    //   Lead 10/12 after 6 L7->L10 A/B testers (first-play build taps: ON 2/4 placed, OFF 0/3; unwanted TNT 0): default ON, ?fx1284=0 = before.
+    if(Q16.get("fx1284") !== "0"){ var keep84 = [], down84 = null, run84 = false, last84 = -1, first84 = false, plan84 = 0, ph84 = "";
       var sl84 = startLevel; startLevel = function(i){ first84 = !(i === last84 && !manual); last84 = i; keep84 = []; return sl84.apply(this, arguments); };
       (function tk84(){ try{ if(phase !== ph84){ ph84 = phase; if(phase === "plan") plan84 = performance.now(); } }catch(e){} requestAnimationFrame(tk84); })();
       var busy84 = function(){ try{ return window.__blast.intro.busy(); }catch(e){ return false; } };
