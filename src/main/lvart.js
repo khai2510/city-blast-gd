@@ -385,7 +385,11 @@
         H.add(top, "box", 0x6E7680, cx, y + 0.7 + 0.7, cz, w*0.5, 1.4, d*0.5);
         [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ H.add(top, "box", FR, cx + q[0]*(w/2 - 0.1), y + 0.7 + hf/2, cz + q[1]*(d/2 - 0.1), 0.28, hf, 0.28); });
         [-1, 1].forEach(function(s){ H.add(top, "box", FR, cx, y + 0.7 + hf - 0.15, cz + s*(d/2 - 0.1), w, 0.3, 0.28); H.add(top, "box", FR, cx + s*(w/2 - 0.1), y + 0.7 + hf - 0.15, cz, 0.28, 0.3, d); });
-        if(id === "R") H.add(top, "box", 0x8E9299, cx + w*0.28, y + 0.7 + hf + 1.2, cz - d*0.28, 0.18, 2.4, 0.18); }); };
+        if(id === "R") H.add(top, "box", 0x8E9299, cx + w*0.28, y + 0.7 + hf + 1.2, cz - d*0.28, 0.18, 2.4, 0.18); });
+      // ?lvspire=1 (Lead 10/12, Level D r1: testers lose the third spire behind the front one): the back spire R's glass goes a deeper
+      // blue-grey and its frame a darker grey, so it reads as a separate tower behind, not as part of the front one. Colour only.
+      if(QA.get("lvspire") === "1" && by.R) by.R.forEach(function(m){ if(m.key === "glass") m.tint = 0x5F7F92;
+        else if(m.key === "concrete" || m.key === "slab") m.tint = 0x7C828A; (m.kd || []).forEach(function(q){ if(q.c === 0x86ccdd) q.c = 0x5F7F92; else if(q.c === 0x4A525C || q.c === 0x8d9aa3) q.c = 0x3B4450; }); }); };
     // red drums (L.tanks, prop "tank": red cylinder 0.9 x 1.2): AI testers 10/12 on 40 / 55 did not see them before losing. The
     // game's drum look stays (red body); two white hoops per drum make the "fuel drum" read at 393 px. Decor on the prop itself, so
     // it goes with the drum when it pops.
