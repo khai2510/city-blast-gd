@@ -561,7 +561,17 @@
     var legsWood = function(by){ var n = 0; Object.keys(by).forEach(function(id){ if(/_base$/.test(id)) return;
       by[id].forEach(function(m){ if(m.key !== "wpost" || m.spawn.y - m.half[1] > 0.6 || 2*m.half[1] < 2) return;
         m.tint = LEGDK; n++; (m.kd || []).forEach(function(q){ if((q.g === "box" || q.g === "ibox") && BROWN[q.c]) q.c = LEGDK; }); }); }); return n; };
-    var LEGFIX = { "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood };
+    // L44 Glass Spine (testers 0/3, bots never hit it): the core inside the podium is the target; the podium's pale concrete panels and
+    // the mid-grey spine strip read alike. Tone only: the spine strip (already drawn on the core, podium storeys only) and the core
+    // members go charcoal, the podium panels go a paler stone, so the dark core reads through the podium front. No new piece, no edge.
+    var legsSpine = function(by){ var A = by.A; if(!A) return 0; var n = 0, top = 0;
+      A.forEach(function(m){ (m.kd || []).forEach(function(q){ if(q.g === "box" && q.c === 0x5A6068){ q.c = 0x2E3238; n++; top = Math.max(top, m.spawn.y + q.o.y + q.s.y/2); } }); });
+      if(!n) return 0;
+      A.forEach(function(m){ var bot = m.spawn.y - m.half[1];
+        if((m.key === "core7" || m.key === "hrc") && bot < top){ m.tint = 0x4A5058; }
+        else if(m.key === "cpan" && bot < top){ if(m.tint === 0xd8d2c4) m.tint = 0xEFEBE3; (m.kd || []).forEach(function(q){ if(q.c === 0xd8d2c4) q.c = 0xEFEBE3; }); } });
+      return n; };
+    var LEGFIX = { "Market Hall":legsWood, "Red Barn":legsWood, "Grain Elevators":legsWood, "Coaling Tower":legsWood, "Glass Spine":legsSpine };
     LA.legs = { on:LEGS, n:0 };
     // ?lvlegdbg=1 / 2 (measurement only): legs black / white, the walls of the storeys above cyan: two screenshots give the leg mask (the pixels that change), one the wall mask
     var LEGDBG = QA.get("lvlegdbg"), LEGDC = LEGDBG === "2" ? 0xFFFFFF : 0x000000;
