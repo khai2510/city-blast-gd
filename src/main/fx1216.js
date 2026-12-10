@@ -427,6 +427,32 @@
       var ot52 = onTap; onTap = function(x, y){ try{ if(!said52 && !manual && screen === "game" && (phase === "boom" || phase === "settle")){ var t = document.getElementById("toast");
             if(t){ said52 = true; FX.waitSaid++; t.textContent = "Wait until it stops moving"; t.classList.add("on"); clearTimeout(FX.t52); FX.t52 = setTimeout(function(){ t.classList.remove("on"); }, 1700); } } }catch(e){}
         return ot52.apply(this, arguments); }; }
+    // FIX-1254 (Lead 10/12 A1+A2, tester L9: "a tap off the crosshair is ignored, no feedback; the text box covers the target"): a ball
+    //   tap that hits no building already turned the ring red + shook it and set the tip to "Tap the building", but the next frame put the
+    //   ring back on the suggested target (it follows ballSug every frame) and the tip already read "Tap the building", so nothing seemed
+    //   to happen. Now (A1) the miss lets go of the suggestion for that moment: the red ring stays where the finger landed and the tip
+    //   flashes; polish FX26's own 1.4 s restore puts the ring back on the target. (A2) the aim tip leaves the ring and sits at the top of
+    //   the screen under the level pill (same words, same look), so it no longer covers the tower's legs. ?fx1254=0 = before.
+    FX.miss54 = 0;
+    if(Q16.get("fx1254") !== "0"){ document.documentElement.classList.add("fx1254");
+      var st54 = document.createElement("style"); st54.id = "fx1254css";
+      st54.textContent = "html.fx1254 body #bAimTip{position:fixed!important;left:50%!important;top:calc(env(safe-area-inset-top) + 96px)!important;transform:translateX(-50%)!important;z-index:30}" +
+        "html.fx1254 body #bRet.hidden + #bAimTip{display:none!important}" +
+        "html.fx1254 body #bAimTip.f54{animation:f54 .5s ease-out}" +
+        "@keyframes f54{0%{scale:1;background:#FF5A3C}35%{scale:1.14;background:#FF5A3C}100%{scale:1}}" +
+        "@media (prefers-reduced-motion:reduce){html.fx1254 body #bAimTip.f54{animation:none}}";
+      document.head.appendChild(st54);
+      try{ var re54 = document.getElementById("bRet"), tp54 = document.getElementById("bAimTip"); if(re54 && tp54 && tp54.parentNode === re54) re54.parentNode.insertBefore(tp54, re54.nextSibling); }catch(e){}
+      if(typeof bstTap === "function"){ var bt54 = bstTap; bstTap = function(x, y){
+          var aim = false, r0 = 0; try{ aim = !!ballAim && !ballLive; r0 = ballStats.refused; }catch(e){}
+          var o = bt54.apply(this, arguments);
+          try{ var ret = document.getElementById("bRet");
+            if(aim && ballAim && !ballLive && ballStats.refused === r0 && ret && ret.classList.contains("bad")){
+              FX.miss54++; ballSug = null; try{ BR.preview.visible = false; }catch(e){}
+              ret.style.left = Math.round(x) + "px"; ret.style.top = Math.round(y) + "px";
+              var tip = document.getElementById("bAimTip"); if(tip){ tip.classList.remove("f54"); void tip.offsetWidth; tip.classList.add("f54"); }
+              clearTimeout(FX.t54); FX.t54 = setTimeout(function(){ try{ if(screen === "game" && phase === "plan" && ballAim && !ballLive && !ballSug){ ballRet(true); ballSuggest(); } }catch(e){} }, 1600); } }catch(e){}
+          return o; }; } }
     // PROBE-1235 (Lead 09/12, debug only: ?debug=1; changes nothing in the game): the win card -> Home hand-off, for tomorrow's tester runs.
     //   Per win: ms from the win result to Home, whether the player touched the screen in between (an early skip), and how Home came
     //   (auto = uiclean's timer, tap = within 400 ms of a touch). window.__blast.fx1216.winLog (last 30) + console "[win->home]".
