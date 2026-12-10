@@ -298,7 +298,7 @@
         // on the same front legs) bands hug the leg (+0.04, was +0.14: the fat bands hid the back legs' edges) and the back pair
         // wears white / ink so the sliver that shows beside a front leg reads as a second leg, not as its shadow.
         var zMid = legs.reduce(function(a, m){ return a + m.spawn.z; }, 0)/(legs.length || 1);
-        legs.forEach(function(m){ var w = 2*m.half[0] + 0.04, d = 2*m.half[2] + 0.04, y0 = m.spawn.y - m.half[1] + 0.4, back = m.spawn.z < zMid;
+        legs.forEach(function(m){ var w = 2*m.half[0] + 0.04, d = 2*m.half[2] + 0.04, y0 = m.spawn.y - m.half[1] + 0.4, back = m.spawn.z < zMid - 0.5;
           for(var k = 0; k < 4; k++) H.add(m, "box", k % 2 ? 0x2B2140 : (back ? 0xF3EEE4 : 0xFFB400), m.spawn.x, y0 + k*0.45 + 0.35, m.spawn.z, w, 0.45, d); });
         // (21:50, Lead: testers still cannot tell a cut leg from a standing one) each leg stands on a concrete footing that belongs
         // to the GROUND (hosted on Q_base, which never moves), with a yellow top edge. A cut leg leaves its footing bare: an empty
