@@ -127,7 +127,7 @@
     //   frame settled the frame planning starts), so the tap is kept: the LAST short tap made during "build" of a retried level is
     //   played as a tap the moment planning starts (only if the camera is settled then; else dropped, as frame F11 does for a view
     //   that moves). First plays and tutorials unchanged; no physics change (the pre-settle runs as before). ?fx1225=0 = before.
-    FX.retryTap = Q16.get("fx1225") !== "0"; FX.tapKept = 0; FX.tapPlayed = 0; FX.tapDropped = 0; FX.tapDup = 0;
+    FX.retryTap = Q16.get("fx1225") !== "0" && Q16.get("fx1288") !== "1"; FX.tapKept = 0;   // FIX-1288 (below, OFF): retries go through FIX-1284's member path instead FX.tapPlayed = 0; FX.tapDropped = 0; FX.tapDup = 0;
     if(FX.retryTap){ var last25 = -1, retry25 = false, keep25 = null, down25 = null;
       var q25 = function(){ try{ return +window.__blast.polish.r22().queued || 0; }catch(e){ return 0; } };
       var sl25 = startLevel; startLevel = function(i){ retry25 = (i === last25) && !manual; last25 = i; keep25 = null; return sl25.apply(this, arguments); };
@@ -708,7 +708,11 @@
     FX.bt84 = { kept:0, placed:0, dropped:0 };
     //   Lead 10/12 after 6 L7->L10 A/B testers (first-play build taps: ON 2/4 placed, OFF 0/3; unwanted TNT 0): default ON, ?fx1284=0 = before.
     if(Q16.get("fx1284") !== "0"){ var keep84 = [], down84 = null, run84 = false, last84 = -1, first84 = false, plan84 = 0, ph84 = "";
-      var sl84 = startLevel; startLevel = function(i){ first84 = !(i === last84 && !manual); last84 = i; keep84 = []; return sl84.apply(this, arguments); };
+      // FIX-1288 (Feel 10/12, lane C ff2e47b + FIX-1287 testers 3/6: "after Try Again my first ~5 taps did nothing while the scene dropped in"),
+      //   OFF by default: ?fx1288=1. FIX-1225 keeps only the LAST build tap of a retry, by screen point, and drops it if the camera is not
+      //   settled; with ?fx1288=1 a retry's build taps go through this member path too (up to 3, placed ~1 s into planning, same checks),
+      //   and FIX-1225 stands aside. Needs FIX-1284 on (default).
+      var sl84 = startLevel; startLevel = function(i){ first84 = !(i === last84 && !manual) || Q16.get("fx1288") === "1"; last84 = i; keep84 = []; return sl84.apply(this, arguments); };
       (function tk84(){ try{ if(phase !== ph84){ ph84 = phase; if(phase === "plan") plan84 = performance.now(); } }catch(e){} requestAnimationFrame(tk84); })();
       var busy84 = function(){ try{ return window.__blast.intro.busy(); }catch(e){ return false; } };
       var play84 = function(){ if(!keep84.length){ run84 = false; return; }

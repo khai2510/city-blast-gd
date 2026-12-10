@@ -22,7 +22,10 @@ let out = src.replace(A, '\n' + HERO + '\n' + LANES + '\n' + fs.readFileSync(pat
 const IA = 'INTRO_SCHED.forEach(function(e){ var a = LV7O.introAt(e.id);';
 const ni = out.split(IA).length - 1;
 if (ni !== 1) { console.error((ni ? 'DUPLICATE (' + ni + ')' : 'MISSING') + ' intro anchor'); process.exit(1); }
-out = out.replace(IA, 'INTRO_SCHED.forEach(function(e){ var a = (new URLSearchParams(location.search).get("wslv") !== "0" && ({ brick:11, keep:15, concrete:21, wreck:9 })[e.id]) || LV7O.introAt(e.id);');
+out = out.replace(IA, 'INTRO_SCHED.forEach(function(e){ var a = (new URLSearchParams(location.search).get("wslv") !== "0" && ({ brick:11, keep:15, concrete:21, wreck:9, rotate:(new URLSearchParams(location.search).get("fx1287") === "1" ? 6 : 0) })[e.id]) || LV7O.introAt(e.id);');
+// FIX-1287 (Feel 10/12, lane C ff2e47b friction #2 "no cue to rotate", L5 barn / L6 back row / L7 hidden stack): the "Turn the view"
+//   swipe lesson follows its OLD level through the reorder (LV7O.introAt -> slot 16), so an L1-10 player never meets it though L6/L7
+//   need turning. ?fx1287=1 pins it to slot 6 (MATERIAL-CURVE "Rotate (blast the back)"); OFF by default: the v2 schedule is Khai's.
 out = out.slice(0, t) + MARK + out.slice(t);
 fs.writeFileSync(OUT, out);
 console.log('ok   slots 1-10 tuned (WS-TUNE-1-10 round 3)  -> ' + path.basename(OUT));
