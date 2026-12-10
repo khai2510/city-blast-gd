@@ -309,7 +309,12 @@
           if(now - p.t <= MS36 && Math.hypot(x - p.x, y - p.y) <= PX36){ last36 = null; blast36(); return; }
           ot36.call(this, p.x, p.y); FX.dbl36.placedLate++; }   // a different tap came first: the held stack is placed now, then this tap as usual
         if(last36 && now - last36.t <= MS36 && Math.hypot(x - last36.x, y - last36.y) <= PX36 && placedCount() > last36.n){ last36 = null; FX.dbl36.late++; blast36(); return; }
-        var onT = t2c36().some(function(c){ return c.on && Math.hypot(c.x - x, c.y - y) <= 24; });
+        // FIX-1273 (Lead 10/12, tap audit L1-10: L3/L6/L8 placements 600-900 ms late): the 600 ms double-tap hold took any tap within
+        //   24 px of a placed TNT, and on compact levels the NEXT member is often that close. Now the hold needs the exact pick to be that
+        //   TNT's own member, or the tap within 12 px of the TNT; any other member places at once. Timing only (which member is picked is
+        //   unchanged). ?fx1273=0 = 24 px as before.
+        var ON73 = Q16.get("fx1273") !== "0", hx73 = null; if(ON73){ try{ var hp = window.__blast.tap2.pickExact(x, y); hx73 = hp ? hp.i : -1; }catch(e){ hx73 = null; } }
+        var onT = t2c36().some(function(c){ if(!c.on) return false; var d = Math.hypot(c.x - x, c.y - y); if(!ON73 || hx73 === null) return d <= 24; return d <= 12 || (d <= 24 && c.host === hx73); });
         if(onT){ FX.dbl36.held++; var self = this; pend36 = { x:x, y:y, t:now, tm:setTimeout(function(){ var p = pend36; pend36 = null; if(p && !skip36()){ FX.dbl36.placedLate++; ot36.call(self, p.x, p.y); } }, MS36) }; last36 = null; return; }
         var n0 = placedCount(), r = ot36.apply(this, arguments);
         last36 = placedCount() > n0 && phase === "plan" ? { x:x, y:y, t:now, n:n0 } : null;
