@@ -123,7 +123,9 @@ const eng = '\n// ---- fx1203e engine (main/fx1203e-patch.js): T07 wood on the t
   // the levels6 / g7 member keys of the same families (render only: the hook swaps the member colour for texel x colour)
   '  if(FD.mats) [["brick", ["bk", "bkw"]], ["timber", ["wpost", "wwall", "wfloor", "post"]], ["concrete", ["cpan", "rc", "rcs"]]].forEach(function(e){ var F = FD_MAT[e[0]]; if(!F) return;\n' +
   '    e[1].forEach(function(k){ if(MEMBERS[k] && F.keys.indexOf(k) < 0 && !Object.keys(FD_MAT).some(function(n){ return FD_MAT[n].keys.indexOf(k) >= 0; })) F.keys.push(k); }); });\n' +
-  '  if(GEM_TEX.tnt && FD_IMG.tnt) FD_IMG.tnt = GEM_TEX.tnt;   // I01 on the placed charges (sprite, same footprint rule)\n' +
+  // Khai 11/12 (sheet of the 15 TNT looks, pick #2): placed charges keep the Figma A2 render (FD_IMG.tnt from figmadirect). The gemart
+  // I01 sprite on placed charges is opt-in only: ?tntgem=1. The UI icon (ic-tnt on the HUD tile / cards) is not this switch.
+  '  if(GEM_TEX.tnt && FD_IMG.tnt && /[?&]tntgem=1(&|$)/.test(location.search)) FD_IMG.tnt = GEM_TEX.tnt;   // I01 on the placed charges only with ?tntgem=1\n' +
   '  if(GEM_TEX.dirt) FD_IMG.la_sand = GEM_TEX.dirt; if(GEM_TEX.grass && LA.ground && FD.ground) FD_IMG.grass = GEM_TEX.grass; }\n';
 src = src.replace(A_FLAG, () => 'var on = q === "1" || (q !== "0" && !!window.FX3E_ON);   /* fx1203e: on with the art test */');
 src = src.replace(A_SKY, () => 'var LA_SKY = { r:200, rep:6, y0:-1.2 }; if(window.GEM_ART && !window.FX3E_ON) LA_SKY.rep = 20;');

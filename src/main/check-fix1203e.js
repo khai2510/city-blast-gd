@@ -146,7 +146,7 @@ const rects = (p) => p.evaluate((L) => { if(!document.getElementById('fxNoAnim')
     const img = (k, n) => tex.img[k] === URI[n].length + ':' + URI[n].slice(-24);
     const fams = ['glass', 'brick', 'concrete', 'steel', 'stone', 'timber'].map(f => f + ':' + (tex.fam[f] || {}).tex + '/' + (tex.fam[f] || {}).keys);
     item('A9', '3D inputs: ' + fams.join(' '), img('gem_glass', 'tx-glass') && img('gem_brick', 'tx-brick') && img('gem_concrete', 'tx-concrete') && img('gem_steel', 'tx-steel') && img('gem_stone', 'tx-stone') &&
-      img('gem_pier', 'tx-pier') && img('gem_wood', 'tx-wood') && (NOGROUND ? !img('la_sand', 'tx-dirt') && !img('grass', 'tx-grass') : img('la_sand', 'tx-dirt') && img('grass', 'tx-grass')) && img('tnt', 'ic-tnt') &&
+      img('gem_pier', 'tx-pier') && img('gem_wood', 'tx-wood') && (NOGROUND ? !img('la_sand', 'tx-dirt') && !img('grass', 'tx-grass') : img('la_sand', 'tx-dirt') && img('grass', 'tx-grass')) && !img('tnt', 'ic-tnt') && !!tex.img.tnt &&   /* Khai 11/12: placed TNT = Figma A2 (I01 only with ?tntgem=1) */
       tex.fam.brick.tex === 'gem_brick' && tex.fam.timber.tex === 'gem_wood' && tex.fam.brick.keys >= 5 && tex.fam.timber.keys >= 5, JSON.stringify(tex.img).slice(0, 300));
     await close(p);
   }
