@@ -147,3 +147,18 @@ TỔNG r1b: người 3 · thắng lần đầu 2/3 · phê 3.3/5
 All saw every elevator and its legs from the start view. First try 3/3 (wins 87.5–92.8 %, tighter than at 19: 92–99.7 %), phê 3.7 (19 TNT: 3.3), TNT used 64 / 93 / 100 %. The winning idea needs 9 TNT (one per tower), so fewer TNT tightens the cleanup, not the first wave.
 
 TỔNG: người 3 · thắng lần đầu 3/3 · phê 3.7/5
+
+## D-blast-THICK test 11/12 (Lead job, L7 only): ?thick=1, ws-level 78f4ce2 on next 98868e1. Nothing live.
+Flag: wpost ×2 in x/z, wwall ×2 thickness, mdW/g7roofL ×2 thickness (outer faces kept, growth inward, overlaps trimmed slab > post > wall), plus one interior wwall per storey along the long axis (cut around posts). Image: docs/level/L7-thick-off-on.png.
+
+| | off (19 TNT) | thick (19 TNT) |
+|---|---|---|
+| rest: bonds alive / cracked | 513 / 0 | 687 / 0 (0 bodies moving) |
+| members · bodies after full blast | 243 · 156 | 273 (+40 interior walls) · 153 |
+| physics ms/step (full blast, swiftshader) | 2.8 | 3.2 |
+| min TNT to drop the tallest tower (legs, one side) | 2 (1 → 0/4) | **1** (4/4; same with ?thickhp=2) |
+| expert / casual / spread (10 runs) | 10/10 · 10/10 · 10/10 | 10/10 · 10/10 · 10/10 |
+
+Thick does not make L7 harder: the doubled posts are heavier and the TNT still kills one member, so a tower now goes with 1 TNT. Doubling member HP (?thickhp=2) did not change it.
+TNT search with the flag on (8 runs each, expert · casual): 14 → 8/8 · 8/8 · **12 → 8/8 (uses 100 %) · 8/8** · 11 → 8/8 at 88 % · 5/8 · 10 → 0/8 · 2/8.
+Proposed: 12 TNT (R target: expert wins with 0 spare, casual 8/8). At 11, casual drops to 5/8. No time-bot in this tool set (bots.js has expert/casual/spread).
