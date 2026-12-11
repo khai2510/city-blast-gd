@@ -324,7 +324,7 @@
     //   chargeFace keeps its largest extent >= 34 px but only up to x2.2, so on today's far cameras it stayed 10-16 px tall (L7 base 5 px).
     //   Now the floor is MIN38 px with up to x CAP38 (fx1216-patch.js makes chargeFace read window.__tntMin / __tntCap). Look only: the
     //   charge, its attach point and the blast are unchanged. FX.tntPx() = the markers' on-screen heights. ?fx1238=0 = before.
-    FX.tntMin = Q16.get("fx1238") === "0" ? 0 : (+Q16.get("tntmin") || 46);
+    FX.tntMin = Q16.get("fx1238") !== "1" ? 0 : (+Q16.get("tntmin") || 46);   // Khai 11/12: off by default, the TNT shrinks with the camera again (base chargeFace 34 px / x2.2). ?fx1238=1 = the 46 px floor
     // FIX-1257 (Lead 10/12, UX/UI tester UX-213, L15: "a placed TNT is ~20 px, lost on red brick"): the x4 cap stopped the 46 px floor on
     //   far cameras (L15 marker 26 px tall, the red sticks inside it ~15 px). Cap x8, so the floor holds (sticks ~28 px). Size only, no
     //   outline (TNT outline waits for Khai, TF6). ?fx1257=0 = x4 as before.
