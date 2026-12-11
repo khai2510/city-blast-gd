@@ -145,4 +145,56 @@
       plain(n0); if(P.bg) blocks.slice(n0).forEach(function(b){ if(!b.anchor) b.bg = P.bg; }); return { w:2*hx + 3, d:2*hz + 3 };
     };
   })();
+  // ---- D-blast-THICK (Khai 11/12, Lead job): ?thick=1 = every building's members twice as thick + one interior wall per storey.
+  //   Test flag only (default off). Runs just before linkAll(): resizes members in place (outer faces kept, growth goes inward),
+  //   trims anything the growth overlaps (slab > post > wall), adds an interior wall per storey, so nothing overlaps at rest.
+  (function(){
+    if(!/[?&]thick=1(&|$)/.test(location.search)) return;
+    var TH = { wpost:"post", wwall:"wall", mdW:"slab", g7roofL:"slab" }, PRI = { slab:3, post:2, wall:1 }, lk0 = linkAll;
+    var st = window.__thick = { resized:0, walls:0, trims:0, err:null };
+    var HPM = +((location.search.match(/[?&]thickhp=([0-9.]+)/) || [])[1]) || 1;   // optional: member hit points x HPM (geometry alone does not change TNT damage)
+    var box = function(b){ return { b:b, c:[b.spawn.x, b.spawn.y, b.spawn.z], h:b.half.slice(), t:TH[b.key] || "other", ch:false }; };
+    var thick = function(){
+      var G = {};
+      blocks.forEach(function(b){ if(b.anchor || b.keep || b.prop || b.bid == null || b.dead) return; (G[b.bid] = G[b.bid] || []).push(box(b)); });
+      Object.keys(G).forEach(function(bid){ var A = G[bid], x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+        A.forEach(function(q){ x0 = Math.min(x0, q.c[0] - q.h[0]); x1 = Math.max(x1, q.c[0] + q.h[0]); z0 = Math.min(z0, q.c[2] - q.h[2]); z1 = Math.max(z1, q.c[2] + q.h[2]); });
+        var mx = (x0 + x1)/2, mz = (z0 + z1)/2, inw = function(q, k, d){ var m = k === 0 ? mx : mz; q.c[k] += (q.c[k] < m ? 1 : -1)*d; };
+        // 1) grow, keeping the outer face: posts x and z, walls their thin axis, slabs downward (top face kept)
+        A.forEach(function(q){
+          if(q.t === "post"){ [0, 2].forEach(function(k){ inw(q, k, q.h[k]); q.h[k] *= 2; }); q.ch = true; }
+          else if(q.t === "wall"){ var k = q.h[0] < q.h[2] ? 0 : 2; inw(q, k, q.h[k]); q.h[k] *= 2; q.ch = true; }
+          else if(q.t === "slab"){ q.c[1] -= q.h[1]; q.h[1] *= 2; q.ch = true; } });
+        // 2) interior wall per storey: along the longer axis through the middle, between that storey's posts, cut around posts on the line
+        var F = {}; A.forEach(function(q){ if(q.t === "post") (F[q.b.floor || 0] = F[q.b.floor || 0] || []).push(q); });
+        Object.keys(F).forEach(function(f){ var P = F[f]; if(P.length < 4) return;
+          var a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9, y0 = 1e9, y1 = -1e9, ax = (x1 - x0) >= (z1 - z0) ? 0 : 2, cx = 2 - ax;
+          P.forEach(function(q){ a0 = Math.min(a0, q.c[ax] - q.h[ax]); a1 = Math.max(a1, q.c[ax] + q.h[ax]); c0 = Math.min(c0, q.c[cx] - q.h[cx]); c1 = Math.max(c1, q.c[cx] + q.h[cx]); y0 = Math.min(y0, q.c[1] - q.h[1]); y1 = Math.max(y1, q.c[1] + q.h[1]); });
+          var c = (c0 + c1)/2, T = 0.52, segs = [], s = a0 + 0.02, e = a1 - 0.02;
+          P.filter(function(q){ return Math.abs(q.c[cx] - c) < q.h[cx] + T/2 + 0.02; }).map(function(q){ return [q.c[ax] - q.h[ax] - 0.02, q.c[ax] + q.h[ax] + 0.02]; })
+            .sort(function(p, r){ return p[0] - r[0]; }).forEach(function(r){ if(r[1] <= s || r[0] >= e) return; if(r[0] > s) segs.push([s, r[0]]); s = Math.max(s, r[1]); });
+          if(s < e) segs.push([s, e]);
+          segs.forEach(function(g){ if(g[1] - g[0] < 0.6) return; var q = { b:null, c:[0, (y0 + y1)/2, 0], h:[0, (y1 - y0)/2 - 0.02, 0], t:"wall", ch:true, add:+f };
+            q.c[ax] = (g[0] + g[1])/2; q.h[ax] = (g[1] - g[0])/2; q.c[cx] = c; q.h[cx] = T/2; A.push(q); }); });
+        // 3) trim overlaps: the lower-priority member gives way along the axis of least overlap (2 passes)
+        for(var pass = 0; pass < 3; pass++) for(var i = 0; i < A.length; i++) for(var j = i + 1; j < A.length; j++){ var p = A[i], r = A[j]; if(!p.ch && !r.ch) continue;
+          var pen = [0, 1, 2].map(function(k){ return Math.min(p.c[k] + p.h[k], r.c[k] + r.h[k]) - Math.max(p.c[k] - p.h[k], r.c[k] - r.h[k]); });
+          if(Math.min(pen[0], pen[1], pen[2]) <= 0.005) continue;
+          var lo = (PRI[p.t] || 4) < (PRI[r.t] || 4) ? p : (PRI[r.t] || 4) < (PRI[p.t] || 4) ? r : (p.ch ? p : r), hi = lo === p ? r : p, k = pen.indexOf(Math.min(pen[0], pen[1], pen[2])), d = pen[k] + 0.01;
+          if(lo.h[k] - d/2 < 0.05) { lo.dead = true; continue; }
+          lo.h[k] -= d/2; lo.c[k] += (lo.c[k] < hi.c[k] ? -1 : 1)*d/2; lo.ch = true; st.trims++; }
+        // 4) apply
+        A.forEach(function(q){ if(!q.ch) return;
+          if(!q.b){ if(q.dead) return; var w = addBlock(q.c[0], q.c[1], q.c[2], 2*q.h[0], 2*q.h[1], 2*q.h[2], "wwall", { floor:q.add, hpMul:HPM }); w.bid = bid; st.walls++; return; }
+          var b = q.b; if(q.dead){ q.h = q.h.map(function(v){ return Math.max(v, 0.05); }); }
+          var m0 = b.mass; world.removeRigidBody(b.rb); if(colMap[b.col.handle]) delete colMap[b.col.handle];
+          var bb = makeBody(b.key, q.c[0], q.c[1], q.c[2], 2*q.h[0], 2*q.h[1], 2*q.h[2], false); b.rb = bb.rb; b.col = bb.col; b.half = q.h;
+          b.spawn.set(q.c[0], q.c[1], q.c[2]); b.P.copy(b.spawn); b.P0.copy(b.spawn);
+          b.mass = b.def.density*bodyVolume(b.key, 2*q.h[0], 2*q.h[1], 2*q.h[2]); structuralMass += b.mass - m0;
+          if(isColumn(b) && (b.def.bond === "concrete" || b.def.bond === "masonry")){ bb.col.setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS); bb.col.setContactForceEventThreshold(CRUSH_N*0.5); colMap[bb.col.handle] = b; }
+          if(HPM !== 1) b.hp *= HPM; st.resized++; });
+      });
+    };
+    linkAll = function(){ try{ thick(); }catch(e){ st.err = String(e && e.stack || e).slice(0, 300); } return lk0.apply(this, arguments); };
+  })();
   // ---- end main/wslv-lane-d.js
