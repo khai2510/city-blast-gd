@@ -1,0 +1,1040 @@
+<title>City Blast Level Editor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@500;700;800;900&display=swap">
+<style>
+/* Layout: one working column on a phone (level strip, lot plan, inspector, Claude panel); plan left + inspector right from 900px.
+   Colours are the game's own tokens (index-v10h :root): ink, card cream, sun, coral, mint, grape, steel, sky. */
+:root{
+  --bg:#FFF8EA; --surface:#FFFFFF; --sunk:#FBEFD6; --ink:#3B2617; --ink2:#7A5A3E; --line:#F1DDBC;
+  --sun:#FFC633; --sun-d:#E59A00; --coral:#FF5A3C; --coral-d:#D63A1E; --mint:#2FC17E; --mint-d:#1C9A5F; --grape:#8E5BFF; --steel:#4B5D9A;
+  --sky:#BDE6FF; --pad:#E6C79A; --padline:#D2AE7C; --road:#4A4F5C; --grid:rgba(59,38,23,.10); --grid2:rgba(59,38,23,.24);
+  --wood:#D99A4E; --brick:#C8573A; --conc:#D9D6D0; --steelm:#7C8BBF; --on-accent:#3B2617; --on-dark:#FFF8EA;
+  --fd:"Luckiest Guy","Nunito",system-ui,sans-serif; --fn:"Nunito","Arial Rounded MT Bold",system-ui,sans-serif;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#2B2140; --surface:#382C55; --sunk:#231A36; --ink:#FFF8EA; --ink2:#CDBFE6; --line:#4D3F70;
+  --sun:#FFC633; --sun-d:#E59A00; --coral:#FF6F54; --coral-d:#D63A1E; --mint:#3AD08C; --mint-d:#1C9A5F; --grape:#A985FF; --steel:#8FA0DC;
+  --sky:#3A4F7A; --pad:#6B5A4A; --padline:#8A7458; --road:#1E1B2B; --grid:rgba(255,248,234,.09); --grid2:rgba(255,248,234,.22);
+  --wood:#C98A42; --brick:#B94E34; --conc:#B9B5AE; --steelm:#7C8BBF; --on-accent:#2B2140; --on-dark:#FFF8EA; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#2B2140; --surface:#382C55; --sunk:#231A36; --ink:#FFF8EA; --ink2:#CDBFE6; --line:#4D3F70;
+  --sun:#FFC633; --sun-d:#E59A00; --coral:#FF6F54; --coral-d:#D63A1E; --mint:#3AD08C; --mint-d:#1C9A5F; --grape:#A985FF; --steel:#8FA0DC;
+  --sky:#3A4F7A; --pad:#6B5A4A; --padline:#8A7458; --road:#1E1B2B; --grid:rgba(255,248,234,.09); --grid2:rgba(255,248,234,.22);
+  --wood:#C98A42; --brick:#B94E34; --conc:#B9B5AE; --steelm:#7C8BBF; --on-accent:#2B2140; --on-dark:#FFF8EA; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 var(--fn);-webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto;padding-block:14px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1{font:400 26px/1 var(--fd);letter-spacing:.5px;margin:0;text-wrap:balance}
+h2{font:900 13px/1.2 var(--fn);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:0}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{flex:1 1 auto;min-width:0}
+.conn{font:800 13px/1 var(--fn);padding:7px 10px;border-radius:99px;background:var(--sunk);color:var(--ink2);border:1.5px solid var(--line)}
+.conn[data-s="ok"]{color:var(--mint-d);border-color:var(--mint)} .conn[data-s="bad"]{color:var(--coral-d);border-color:var(--coral)}
+:root[data-theme="dark"] .conn[data-s="ok"]{color:var(--mint)} :root[data-theme="dark"] .conn[data-s="bad"]{color:var(--coral)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .conn[data-s="ok"]{color:var(--mint)} :root:not([data-theme="light"]) .conn[data-s="bad"]{color:var(--coral)} }
+.tabs{display:flex;gap:6px;background:var(--sunk);padding:4px;border-radius:14px;border:1.5px solid var(--line)}
+.tabs a{flex:1;text-align:center;text-decoration:none;color:var(--ink2);font:900 15px/1 var(--fn);padding:12px 6px;border-radius:10px;min-height:44px}
+.tabs a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+.btn{appearance:none;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font:900 15px/1 var(--fn);padding:0 14px;min-height:46px;border-radius:var(--r);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 0 var(--ink);touch-action:manipulation}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sun{background:var(--sun);color:var(--on-accent)} .btn.mint{background:var(--mint);color:var(--on-accent)} .btn.coral{background:var(--coral);color:var(--on-accent)} .btn.grape{background:var(--grape);color:var(--on-dark)}
+.btn.sm{min-height:40px;padding:0 10px;font-size:14px;box-shadow:0 2px 0 var(--ink)} .btn.ghost{border-color:var(--line);box-shadow:none;color:var(--ink2)}
+.banner{background:var(--sunk);border:1.5px dashed var(--sun-d);border-radius:var(--r);padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner p{margin:0;flex:1 1 220px;min-width:0}
+.pill{display:inline-block;font:900 12px/1 var(--fn);padding:5px 8px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.pill[data-st="draft"]{color:var(--ink2)} .pill[data-st="arranged"]{color:var(--steel)} .pill[data-st="sent"]{color:var(--sun-d)} .pill[data-st="polished"]{color:var(--grape)} .pill[data-st="approved"]{color:var(--mint-d)}
+.muted{color:var(--ink2)} .small{font-size:14px} .num{font-variant-numeric:tabular-nums}
+/* level list */
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:0 12px;min-height:40px;font:800 14px/1 var(--fn);cursor:pointer;color:var(--ink2)}
+.chip[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:var(--sun);color:var(--on-accent)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.lv{appearance:none;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r);padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;cursor:pointer;min-height:64px}
+.lv .n{font:400 22px/1 var(--fd);grid-row:span 2;min-width:44px;color:var(--steel)}
+.lv .nm{font-weight:900;min-width:0;overflow-wrap:anywhere} .lv .meta{grid-column:2/4;font-size:14px;color:var(--ink2)}
+.lv[data-hard="1"] .n{color:var(--coral)} .lv[data-boss="1"] .n{color:var(--grape)}
+/* layout view */
+.lvhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lvhead .ttl{flex:1 1 160px;min-width:0;font:400 22px/1.1 var(--fd);overflow-wrap:anywhere}
+.cols{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){ .cols{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start} }
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.plan{position:relative;border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--sky);aspect-ratio:1/1;max-width:100%;max-height:74vh;width:100%}
+.plan canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.plan .hud{position:absolute;left:8px;bottom:8px;font:800 12px/1 var(--fn);background:var(--surface);color:var(--ink2);border-radius:8px;padding:5px 7px;border:1.5px solid var(--line);pointer-events:none}
+.plan .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.plan .zoom .btn{min-height:40px;width:40px;padding:0}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bar.acts .btn,#pasteBtn,#clipClear{min-height:44px} #clipClear{min-width:44px}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel.claude{border-color:var(--grape)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0} .f.wide{grid-column:1/-1}
+.f label,.f .lab{font:800 13px/1.2 var(--fn);color:var(--ink2)}
+.f input,.f select,.f textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-weight:700}
+.f textarea{min-height:76px;resize:vertical;font-weight:500}
+.f input[readonly]{background:var(--sunk);color:var(--ink2)}
+.step{display:flex;gap:4px} .step input{text-align:center;min-width:0} .step .btn{min-height:44px;width:44px;padding:0;flex:none;box-shadow:none}
+h3{font:900 15px/1.2 var(--fn);margin:6px 0 0;padding-top:10px;border-top:1.5px solid var(--line)}
+.hint{font-size:13px;color:var(--ink2);margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.f input[type=range]{padding:0;min-height:44px;border:0;background:transparent;accent-color:var(--grape)}
+.p3box{position:relative;height:min(62vh,460px);border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--sky)}
+.p3box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#p3Body{display:flex;flex-direction:column;gap:10px} #p3Body select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 8px;font-weight:800}
+.warn{background:var(--sunk);border-left:4px solid var(--coral);border-radius:6px;padding:8px 10px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.tile{background:var(--sunk);border-radius:10px;padding:8px 10px} .tile b{display:block;font:900 18px/1.2 var(--fn);font-variant-numeric:tabular-nums} .tile span{font-size:12px;color:var(--ink2);font-weight:800}
+.diff{width:100%;border-collapse:collapse;font-size:14px} .diff td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere} .diff td:first-child{color:var(--ink2);font-weight:800;white-space:nowrap}
+/* sheet */
+.sheetwrap{overflow-x:auto;border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table.sheet{border-collapse:collapse;font-size:14px;min-width:980px;width:100%}
+.sheet th,.sheet td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.sheet th{font:900 12px/1.2 var(--fn);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);background:var(--sunk);position:sticky;top:0;white-space:nowrap}
+.sheet td.c,.sheet th.c{text-align:center;font-variant-numeric:tabular-nums}
+table.st{border-collapse:collapse;font-size:14px;width:100%;margin:4px 0} .st th,.st td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left} .st .c{text-align:center;font-variant-numeric:tabular-nums}
+.sheet tr{cursor:pointer} .sheet td.note{min-width:200px;max-width:320px;overflow-wrap:anywhere;color:var(--ink2)}
+/* overlays */
+.over{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.over .obar{display:flex;gap:8px;align-items:center;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1.5px solid var(--line)}
+.over .obar .t{flex:1;min-width:0;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.over iframe{flex:1;border:0;width:100%;min-height:0;background:var(--sky)}
+.over .body{flex:1;min-height:0;overflow:auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}
+.over textarea.code{flex:1;min-height:240px;width:100%;font:500 12px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1.5px solid var(--line);border-radius:10px;background:var(--sunk);padding:10px;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:800;padding:10px 14px;border-radius:99px;z-index:80;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion: reduce){ .btn:active{transform:none} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>City Blast Level Editor</h1>
+    <span class="conn" id="conn" data-s="">Connecting…</span>
+    <button class="btn sm ghost" id="langBtn" aria-label="Switch language" style="min-height:44px;min-width:48px">EN</button>
+  </header>
+  <nav class="tabs" aria-label="Views">
+    <a href="#levels" id="tabLevels">Levels</a>
+    <a href="#layout" id="tabLayout">Layout</a>
+    <a href="#sheet" id="tabSheet">Sheet</a>
+  </nav>
+  <div class="banner" id="seedBanner" hidden>
+    <p><b>No levels are saved yet.</b> You are looking at the game's own levels. Load them to start saving changes for everyone.</p>
+    <button class="btn sun" id="seedBtn">Load game defaults</button>
+  </div>
+  <div class="banner" id="offBanner" hidden><p id="offText"></p></div>
+
+  <section id="vLevels" hidden>
+    <div class="filters" id="filters" role="group" aria-label="Filter by status"></div>
+    <div class="list" id="list" style="margin-top:10px"></div>
+  </section>
+
+  <section id="vLayout" hidden>
+    <div class="lvhead">
+      <button class="btn sm" id="prevLv" aria-label="Previous level">‹</button>
+      <div class="ttl" id="lvTitle" data-noi18n>Level</div>
+      <span class="pill" id="lvStatus" data-st="draft">draft</span>
+      <button class="btn sm" id="nextLv" aria-label="Next level">›</button>
+      <span class="small muted" id="saveState" style="flex-basis:100%"></span>
+    </div>
+    <div class="cols" style="margin-top:10px">
+      <div class="col">
+        <div class="plan" id="plan">
+          <canvas id="cv" aria-label="Top-down plan of the lot. Drag a building to move it. Pinch or scroll to zoom."></canvas>
+          <div class="hud" id="hud">grid 5 m</div>
+          <div class="zoom"><button class="btn sm" id="zIn" aria-label="Zoom in">+</button><button class="btn sm" id="zOut" aria-label="Zoom out">−</button><button class="btn sm" id="zFit" aria-label="Fit the whole lot">⤢</button></div>
+        </div>
+        <div class="bar" id="addBar" role="group" aria-label="Add to the lot">
+          <button class="btn sm" data-add="building">+ Building</button>
+          <button class="btn sm" data-add="keep">+ Protected</button>
+          <button class="btn sm" data-add="tank">+ Barrel</button>
+          <button class="btn sm" data-add="crate">+ Crates</button>
+          <button class="btn sm" data-add="tree">+ Tree</button>
+          <button class="btn sm" data-add="car">+ Car</button>
+          <button class="btn sm ghost" id="undoBtn" disabled>Undo</button>
+          <button class="btn sm grape" id="pasteBtn" hidden>Paste</button>
+          <button class="btn sm ghost" id="clipClear" hidden aria-label="Forget the copied design">✕</button>
+        </div>
+        <div class="bar">
+          <button class="btn sun" id="playBtn" style="flex:1 1 140px">▶ Play test</button>
+          <button class="btn" id="exportBtn" style="flex:1 1 120px">Export JSON</button>
+        </div>
+        <div class="panel" id="p3d">
+          <div class="bar"><h2 style="flex:1">3D preview · the real game</h2><button class="btn sm" id="p3Toggle" aria-pressed="false">Show 3D</button></div>
+          <div id="p3Body" hidden>
+            <div class="p3box" id="p3Box"></div>
+            <div class="bar"><select id="p3Focus" aria-label="What the 3D view shows"><option value="sel">Selected building</option><option value="all">Whole level</option></select>
+              <button class="btn sm" id="p3B1">Test blast · 1 TNT</button><button class="btn sm" id="p3B2">2 TNT</button><button class="btn sm ghost" id="p3Re">Rebuild</button></div>
+            <p class="small muted num" id="p3State" style="margin:0" role="status"></p>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="panel" id="selPanel"></div>
+        <div class="panel" id="lvPanel"></div>
+        <div class="panel" id="sendPanel"></div>
+        <div class="panel claude" id="claudePanel"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vSheet" hidden>
+    <p class="small muted" style="margin:0 0 8px">One row per level: what is saved, what Claude's bots measured, what playtesters scored. Tap a row to open it.</p>
+    <div class="sheetwrap"><table class="sheet" id="sheet"></table></div>
+  </section>
+  <p class="small muted" style="margin:0">Game build: __BUILD_INFO__</p>
+</div>
+
+<div class="over" id="playOver" hidden>
+  <div class="obar"><span class="t" id="playTitle">Play test</span><span class="small muted num" id="playState"></span><button class="btn sm" id="playRestart">Restart</button><button class="btn sm coral" id="playClose">Close</button></div>
+  <div class="body" id="playMsg" hidden></div>
+</div>
+<div class="over" id="expOver" hidden>
+  <div class="obar"><span class="t" id="expTitle">Level def</span><button class="btn sm sun" id="expCopy">Copy</button><button class="btn sm" id="expClose">Close</button></div>
+  <div class="body">
+    <p class="small muted" style="margin:0">The level in the game's schema (one entry of <code>LEVELS</code>). Paste it into the level file or hand it to Claude.</p>
+    <textarea class="code" id="expText" readonly spellcheck="false"></textarea>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script type="application/json" id="defaultsJson">__DEFAULTS_JSON__</script>
+<script type="application/octet-stream" id="gameGz">__GAME_GZ_B64__</script>
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+var clone = function(o){ return JSON.parse(JSON.stringify(o)); };
+var pad2 = function(n){ return String(n).padStart(2, "0"); };
+var LID = function(n){ return "L" + pad2(n); };
+// 12/12: the editor follows the CURRENT game (play order, 58 levels). The 15/11 docs (levels/L01..L36) are the old 36-level order,
+// so this version keeps its own collections: an old doc never lands on a different level.
+var DBC = { levels:"levels2", polish:"polish2", feedback:"feedback2" };
+var r2 = function(v){ return Math.round(v*100)/100; };
+var ls = { get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:function(k, v){ try{ localStorage.setItem(k, v); }catch(e){} } };
+
+// ------------------------------------------------------------------ game defaults (read from the game build at build time)
+var DATA = JSON.parse($("defaultsJson").textContent), DEFAULTS = DATA.defs, N = DEFAULTS.length;
+var STATUSES = [["draft","Draft"],["arranged","Khai arranged"],["sent","Sent for polish"],["polished","Polished"],["approved","Approved"]];
+var STNAME = {}; STATUSES.forEach(function(s){ STNAME[s[0]] = s[1]; });
+var MATS = [["wood","Wood"],["brick","Brick"],["conc","Concrete"],["steel","Steel"]];
+var KEEPOUT = 8, PASS = 0.85, TNT_MIN = 4, TNT_MAX = 19;   // 12/12: current levels 1-10 use 4-19 (L7 has 19); a level above keeps its own as the top
+var INFO = DATA.info || { members:{}, ladder:{}, mat:{}, tnt:{ dmg:260, radius:3.8 }, contactK:null, rc:null };
+// the part's own data without its place and without the editor's overrides (material, strength, scale): the key of its measured outline
+var sigOf = function(p, pre, bare){ var q = Object.assign({}, p); delete q.x; delete q.z; delete q.mats; delete q.rc; delete q.sc; delete q.thk; if(bare){ delete q.h; delete q.n; } return (pre || "p") + JSON.stringify(q); };
+var heroIds = function(def){ return String(def.hero || "A").split(","); };
+// measured footprints, keyed by the part's own data (so a part copied to another level keeps its outline)
+var FOOT = {};
+var BASESEEN = {};   // level n -> { bid: what v15-base applied at the last build of that level (defaults, 3D preview or Play test) }
+function learnFoot(def, m){ if(!m) return; if(m.level && m.base){ var bs = BASESEEN[m.level] = {}; m.base.forEach(function(q){ bs[q.bid] = q; }); }
+  (def.parts || []).forEach(function(p){ var e = m.parts && m.parts[p.id || "A"]; if(!e || p.thk || def.thick) return; var k = +p.sc > 0 ? +p.sc : 1;
+    if(k !== 1){ e = Object.assign({}, e); ["x0","x1","z0","z1","h","r"].forEach(function(f){ e[f] = Math.round(e[f]/k*100)/100; }); }
+    FOOT[sigOf(p)] = e; if(p.kind === "mon14" && m.m14) FOOT[sigOf(p) + "#m14"] = m.m14; });
+  (def.keeps || []).forEach(function(k, i){ var e = m.keeps && m.keeps[i]; if(e) FOOT[sigOf(k, "k")] = e; }); }
+DEFAULTS.forEach(function(d, i){ learnFoot(d, DATA.foot[i]); });
+// hero catalogue: every Figma tile id the game has, with the parts that make it (first level that uses it)
+var CATALOG = []; (function(){ var seen = {};
+  DEFAULTS.forEach(function(d, i){ if(!d.heroId || seen[d.heroId]) return; seen[d.heroId] = 1; var ids = heroIds(d);
+    CATALOG.push({ id:d.heroId, name:d.name, n:i + 1, hero:d.hero || "A", f:d.f, mon:d.mon, lotK:d.lotK,
+      parts:(d.parts || []).filter(function(p){ return ids.indexOf(p.id || "A") >= 0; }).map(clone) }); });
+  CATALOG.sort(function(a, b){ return a.id < b.id ? -1 : 1; }); })();
+
+// ------------------------------------------------------------------ state
+var S = { db:null, online:false, readonly:false, levels:{}, polish:{}, feedback:{}, review:{}, loaded:false,
+  cur:1, sel:null, undo:[], filter:"focus", view:{ cx:0, cz:0, s:8, fit:true }, snap:true };
+for(var n0 = 1; n0 <= N; n0++) S.levels[LID(n0)] = { doc:null, def:null, dirty:false, saving:false, lastSaved:null };
+var parseDef = function(v){ if(!v) return null; if(typeof v === "string"){ try{ return JSON.parse(v); }catch(e){ return null; } } return typeof v === "object" ? clone(v) : null; };
+var rec = function(n){ return S.levels[LID(n == null ? S.cur : n)]; };
+var defOf = function(n){ var r = rec(n); return r.def || DEFAULTS[(n == null ? S.cur : n) - 1]; };
+var statusOf = function(n){ var r = rec(n); return (r.doc && STNAME[r.doc.status]) ? r.doc.status : "draft"; };
+var tierName = function(d){ return d.boss ? "Boss" : (d.hard || d.tier === "H" || d.tier === "SH") ? "Hard" : d.tier === "T" ? "Tutorial" : d.tier === "R" ? "Breather" : "Normal"; };
+var tntTop = function(n){ return Math.max(TNT_MAX, tntOf(DEFAULTS[(n == null ? S.cur : n) - 1] || {})); };
+var tntOf = function(d){ var c = d.charges || {}, t = 0; for(var k in c) t += +c[k] || 0; return t; };
+function toast(t){ var e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ e.hidden = true; }, 2600); }
+
+// working copy: the def of the open level, edited in place; commit() saves it
+function work(){ var r = rec(); if(!r.def) r.def = clone(DEFAULTS[S.cur - 1]); return r.def; }
+function pushUndo(){ S.undo.push(JSON.stringify(work())); if(S.undo.length > 40) S.undo.shift(); $("undoBtn").disabled = false; }
+function commit(opts){ var r = rec(); r.dirty = true; scheduleSave(S.cur); draw(); if(!opts || !opts.quiet) renderPanels(); renderHead(); }
+function edit(fn, opts){ pushUndo(); fn(work()); commit(opts); }
+function undo(){ var j = S.undo.pop(); if(!j) return; rec().def = JSON.parse(j); S.sel = null; $("undoBtn").disabled = !S.undo.length; commit(); }
+
+// ------------------------------------------------------------------ database (levels / polish / feedback)
+var saveTimers = {};
+function levelBody(n, extra){ var r = rec(n), d = defOf(n), base = r.doc ? clone(r.doc) : {};
+  // everything already on the doc is kept (the old Level Review page wrote verdict / tags / text / at here)
+  var body = Object.assign(base, { n:n, name:d.name || "", tnt:tntOf(d), tier:tierName(d), heroId:d.heroId || "", def:JSON.stringify(d),
+    status:statusOf(n), khaiNote:(r.doc && r.doc.khaiNote) || "" }, extra || {});
+  return body; }
+function scheduleSave(n){ if(!S.db || S.readonly){ setSave(); return; } clearTimeout(saveTimers[n]); saveTimers[n] = setTimeout(function(){ saveLevel(n); }, 900); setSave(); }
+function saveLevel(n, extra){ var r = rec(n); if(!S.db || S.readonly) return Promise.resolve(false);
+  clearTimeout(saveTimers[n]);
+  if(r.saving){ r.again = Object.assign(r.again || {}, extra || {}); return r.saving; }
+  var body = levelBody(n, extra), key = JSON.stringify(body);
+  if(key === r.lastSaved){ r.dirty = false; setSave(); return Promise.resolve(true); }      // nothing changed: no write
+  body.updatedAt = new Date().toISOString(); body.updatedBy = "editor";
+  r.doc = body; r.dirty = false;
+  r.saving = S.db.collection(DBC.levels).doc(LID(n)).set(body).then(function(){ r.lastSaved = key; return true; }, function(e){
+    r.dirty = true; if(e && (e.code === "invalid_argument" || e.code === "revoked" || e.code === "not_granted")){ S.readonly = true; showOff("You can view this page but not save to it. Changes stay on this device until you close the page."); }
+    else toast(e && e.code === "quota_exceeded" ? "The shared store is full: nothing was saved." : "Could not save. It will retry on the next change.");
+    return false; }).then(function(ok){ r.saving = null; setSave(); if(r.again || (r.dirty && ok)){ var x = r.again; r.again = null; return saveLevel(n, x); } return ok; });
+  setSave(); return r.saving; }
+function setSave(){ var r = rec(), e = $("saveState"); if(!e) return;
+  e.textContent = !S.db ? "not saved (offline)" : S.readonly ? "view only" : r.saving ? "saving…" : r.dirty ? "unsaved" : r.doc && r.doc.def ? "saved" : "game default"; }
+function showOff(t){ $("offText").textContent = t; $("offBanner").hidden = false; }
+function setConn(s, t){ var c = $("conn"); c.dataset.s = s; c.textContent = t; }
+function anySaved(){ for(var k in S.levels) if(S.levels[k].doc && S.levels[k].doc.def) return true; return false; }
+function refreshSeed(){ $("seedBanner").hidden = !(S.db && S.loaded && !S.readonly && !anySaved()); }
+function connect(){
+  if(!window.claude || !window.claude.use){ setConn("bad", "Offline copy"); showOff("This copy is not connected to the shared level store. You can look, edit, play test and export; nothing is saved."); return; }
+  window.claude.use("db").then(function(db){
+    if(!db){ setConn("bad", "Not connected"); showOff("The shared level store is not available in this view. You can look, edit, play test and export; nothing is saved."); return; }
+    S.db = db; var slow = setTimeout(function(){ if(!S.loaded){ setConn("bad", "Still loading…"); showOff("The saved levels can't be reached yet. What you see are the game's defaults; saved changes will appear when the store answers."); } }, 10000);
+    var dead = function(e){ clearTimeout(slow); setConn("bad", "Connection lost"); showOff("The shared level store stopped answering (" + ((e && e.code) || "error") + "). What you see may be out of date."); };
+    db.collection(DBC.levels).onSnapshot(function(snap){
+      snap.docs.forEach(function(d){ var x = d.data() || {}, r = S.levels[d.id];
+        if(!r){ S.review[d.id] = x; return; }                       // e.g. "general": the old review page's note, left alone
+        if(r.dirty || r.saving) return;                             // my own edit is newer: it will be written
+        var same = r.doc && r.doc.updatedAt === x.updatedAt && r.doc.def === x.def && r.doc.status === x.status && r.doc.khaiNote === x.khaiNote;
+        r.doc = clone(x); if(same) return;
+        var def = parseDef(x.def), was = JSON.stringify(r.def); r.def = def;
+        r.lastSaved = def ? JSON.stringify(levelBody(+d.id.slice(1))) : null;
+        if(d.id === LID(S.cur) && JSON.stringify(def) !== was){ S.undo = []; $("undoBtn").disabled = true; S.sel = null; }
+      });
+      if(!snap.metadata || !snap.metadata.fromCache){ clearTimeout(slow); S.loaded = true; $("offBanner").hidden = S.readonly ? false : true; setConn("ok", "Saved for everyone"); }
+      refreshSeed(); renderAll();
+    }, dead);
+    db.collection(DBC.polish).onSnapshot(function(snap){ S.polish = {}; snap.docs.forEach(function(d){ S.polish[d.id] = d.data() || {}; }); renderAll(); }, function(){});
+    db.collection(DBC.feedback).onSnapshot(function(snap){ S.feedback = {}; snap.docs.forEach(function(d){ S.feedback[d.id] = d.data() || {}; }); renderAll(); }, function(){});
+  });
+}
+function seedDefaults(){ var b = $("seedBtn"); b.disabled = true; var n = 1;
+  (function next(){ if(n > N || S.readonly){ b.disabled = false; b.textContent = "Load game defaults"; refreshSeed(); if(!S.readonly) toast(N + " levels loaded"); return; }
+    b.textContent = "Loading " + n + " / " + N + "…"; var r = rec(n); if(!r.def) r.def = clone(DEFAULTS[n - 1]);
+    saveLevel(n++).then(next); })(); }
+
+// ------------------------------------------------------------------ geometry of the lot
+var BAY0 = 2.7;
+function colOf(p){ return 0.62*(p.colk || (p.bay ? Math.max(1, p.bay/BAY0*0.85) : 1)); }
+function simpleMass(p){ return (!p.kind || p.kind === "mass") && p.tiers && p.tiers.length && !p.kit && !p.legs && !p.shaft && !p.wedge && !p.rock && !p.spire &&
+  p.tiers.every(function(t){ return !t.cols && !t.hole && t.on == null && !t.colsF; }); }
+var M14D = (function(){ var m = null; DATA.foot.forEach(function(f){ if(f.m14) m = f.m14; }); if(!m) return { n:9, h:6 }; var n = Math.round((m.floors - 4)/2); return { n:n, h:Math.round(m.shaftTop/n*10)/10, top:m.top, shaft:m.shaftTop }; })();
+function footRaw(p, isKeep){
+  var m = FOOT[sigOf(p, isKeep ? "k" : "p")]; if(m) return m;
+  if(p.kind === "mon14"){ var b = FOOT[sigOf(p, "p", true)]; if(b){ var grow = ((p.n || M14D.n)*(p.h || M14D.h)) - M14D.n*M14D.h; return Object.assign({}, b, { h:r2(b.h + grow), est:1 }); } }
+  if(isKeep){ var kw = ((p.cx || 2) - 1)*BAY0 + 1.92, kd = ((p.cz || 2) - 1)*BAY0 + 1.92; return { x0:-kw/2, x1:kw/2, z0:-kd/2, z1:kd/2, h:(p.floors || 2)*BAY0 + 1, r:Math.hypot(kw, kd)/2, est:1 }; }
+  if(p.kind === "lot6"){ var lw = p.w || 8, ld = p.d || 8; return { x0:-lw/2, x1:lw/2, z0:-ld/2, z1:ld/2, h:0.5, r:Math.hypot(lw, ld)/2, est:1 }; }
+  if(p.tiers && p.tiers.length){ var bay = p.bay || BAY0, c = colOf(p), w = 0, d = 0, h = 0;
+    p.tiers.forEach(function(t){ w = Math.max(w, ((t.cx || 2) - 1 + 2*Math.abs(t.ox || 0))*bay + c); d = Math.max(d, ((t.cz || 2) - 1 + 2*Math.abs(t.oz || 0))*bay + c); if(t.on == null || t.on === undefined) h += (t.f || 1)*(p.fh || BAY0); });
+    return { x0:-w/2, x1:w/2, z0:-d/2, z1:d/2, h:h, r:Math.hypot(w, d)/2, est:1 }; }
+  return { x0:-3, x1:3, z0:-3, z1:3, h:6, r:4.3, est:1 }; }
+function footOf(p, isKeep){ var f = footRaw(p, isKeep), k = !isKeep && +p.sc > 0 ? +p.sc : 1; if(k === 1) return f;
+  var o = Object.assign({}, f); ["x0","x1","z0","z1","h","r"].forEach(function(q){ o[q] = r2(f[q]*k); }); return o; }
+// ---- base / foot type (v3): the game's own level field L.base = { "<part id>": spec, "*": spec } (levels6/patch/v15-base.js, D-blast-MATCURVE)
+var BASEP = (INFO.base && INFO.base.presets) || { weak:{ rule:"tip", n:1, hold:0 }, "weak-tip":{ rule:"tip", n:1, hold:2.5 }, stiff:{ rule:"tip", n:2, reach:2.6, hold:0, sag:1 }, "stiff-tip":{ rule:"tip", n:2, reach:2.6, hold:2.5, sag:1 }, crush:{ rule:"ring", n:2 }, rc:{ rule:"keep" }, keep:{ rule:"keep" }, none:{ rule:"none" } };
+var BORDER = ["weak","weak-tip","stiff","stiff-tip","crush","keep","none"];
+var BNAME = { weak:"Weak · 1 pier lost, it tips that way", "weak-tip":"Weak + hinge · 1 pier, far side holds 2.5 s", stiff:"Stiff · 2 piers side by side, it tips", "stiff-tip":"Stiff + hinge · 2 piers, far side holds 2.5 s",
+  crush:"Crush · 2 lost, every ground pier drops straight", keep:"Kit's own rule (tip / ring / hall)", none:"Physics only (no scripted rule)", rc:"RC tier's own storey rule" };
+var BKNOB = ["n","reach","hold"];
+function basePreset(v){ return v == null ? null : typeof v === "string" ? v : (v.preset || null); }
+function baseSpec(v){ if(v == null) return null; if(typeof v === "string") return BASEP[v] ? Object.assign({}, BASEP[v]) : null; return v.preset && BASEP[v.preset] ? Object.assign({}, BASEP[v.preset], v) : Object.assign({}, v); }
+function baseOf(def, id){ var b = def.base || {}; if(b[id] != null) return { v:b[id], own:true }; if(b["*"] != null) return { v:b["*"], own:false, all:true }; return { v:null, own:false }; }
+function baseText(v){ var s = baseSpec(v); if(!s) return "none: the kit's own behaviour"; var nm = basePreset(v) || "custom", rule = s.rule === "tip" ? "tips" : s.rule === "ring" ? "drops straight" : s.rule === "keep" ? "kit's own rule" : "physics only";
+  if(s.rule === "tip" || s.rule === "ring") rule += " after " + (s.n || 2) + " pier" + ((s.n || 2) > 1 ? "s" + ((s.reach || 1.6) > 2 ? " (one may sit between)" : " side by side") : "") + (s.hold ? ", far side holds " + s.hold + " s" : "");
+  return nm + " · " + rule + (typeof v === "object" && BKNOB.some(function(k){ return v[k] != null; }) ? " (tuned)" : ""); }
+// ---- materials: the member keys a part is built from (measured in the game, else read off its tiers), and what the overrides turn them into
+var GNAME = { col:"Columns / piers", floor:"Floors", deck:"Transfer deck / podium", wall:"Walls", glass:"Glass" };
+var MNAME = { wood:"Wood", brick:"Brick", conc:"Concrete", rc:"RC", rcm:"RC massive", steel:"Steel", glass:"Glass", clear:"Clear glass" }, MNAME_ = MNAME;
+var groupOf = function(k){ return (INFO.members[k] || {}).group || null; };
+var KEYMAT = { timber:"Wood", brick:"Brick", stone:"Stone", iron:"Iron", core:"RC core", pier:"RC pier", mcol:"Column", mpost:"Post", tdeck:"Concrete deck", mglass:"Clear glass", rtank:"Tank" };
+(function(){ Object.keys(INFO.ladder || {}).forEach(function(g){ var L = INFO.ladder[g]; Object.keys(L).forEach(function(m){ if(!KEYMAT[L[m]] || L[m] === "glass") KEYMAT[L[m]] = MNAME_[m]; }); }); })();
+function matName(k){ return LANG === "vi" && VIKEY[k] ? VIKEY[k] + " (" + k + ")" : (KEYMAT[k] || k) + " (" + k + ")"; }
+var LADK = { wpost:1, bk:1, concrete:1 };   // the ground-storey keys v15-base acts on (wood, brick, plain concrete); steel / RC keep their own physics
+function kitKeys(p){ var f = FOOT[sigOf(p)] || FOOT[sigOf(p, "p", true)]; if(f && f.keys) return f.keys; var ks = {};
+  (p.tiers || []).forEach(function(t){ var M = INFO.mat[t.mat || "conc"]; if(!M) return; ks[M.col] = 1; ks[t.slab || M.slab] = 1;
+    [t.skin || "sp", t.g].concat(Object.keys(t.faces || {}).map(function(k){ return t.faces[k]; })).forEach(function(sk){ if(!sk || sk === "open") return; if(sk === "glass") ks.glass = 1; else ks[M.wall] = 1; });
+    Object.keys(t.cols || {}).forEach(function(k){ var c = t.cols[k]; if(c !== "none") ks[c === "pier" ? "rc" : c] = 1; }); if(t.core){ ks.rc = 1; ks.rcs = 1; } });
+  if((p.tiers || []).length > 1) ks.tdeck = 1; return ks; }
+function effKey(p, k){ var g = groupOf(k), m = g && p.mats && p.mats[g], L = INFO.ladder[g] || {}; return m && L[m] ? L[m] : k; }
+function partGroups(p){ var out = {}; Object.keys(kitKeys(p)).forEach(function(k){ var g = groupOf(k); if(g && INFO.ladder[g]) (out[g] = out[g] || []).push(k); }); return out; }
+var tntPer = function(key){ var m = INFO.members[key]; return m ? INFO.tnt.dmg*(INFO.contactK || 0.95)*m.dmg*(1 - m.armor) : 0; };
+function tntLine(key, mul){ var m = INFO.members[key]; if(!m) return ""; var hp = m.hp*(mul || 1), per = tntPer(key); if(per <= 0) return kn(key) + ": TNT cannot hurt it";
+  var n = Math.ceil(hp/per - 1e-6), rc = INFO.rc, parts = [];
+  for(var i = 1; i <= Math.min(n, 5); i++){ var f = i*per/hp; parts.push(i + " TNT " + (f >= 1 ? "breaks it" : Math.round(f*100) + "%" + (m.rc && rc ? (f >= rc.s2 ? " rebar shows" : f >= rc.s1 ? " chips, cracks" : " no mark") : ""))); }
+  return kn(key) + " · " + Math.round(hp) + " hp, armour " + Math.round(m.armor*100) + "% · " + parts.join(" · ") + (n > 5 ? " · breaks at " + n + " TNT" : ""); }
+function rcKeys(p){ var out = {}; Object.keys(kitKeys(p)).forEach(function(k){ var e = effKey(p, k); if((INFO.members[e] || {}).rc) out[e] = 1; }); return Object.keys(out); }
+function storeys(p){ var f = 0; (p.tiers || []).forEach(function(t){ if(t.on == null) f += t.f || 0; }); return f; }
+function streetLine(def){ if(!def.street) return null; var z1 = 0.5; (def.parts || []).forEach(function(p){ if(p.kind === "lot6") return; var f = footOf(p); z1 = Math.max(z1, (p.z || 0) + f.z1); }); return z1 + (def.street.at || 3); }
+// L32 rule: neighbours stay outside the hero's widest part + 8 m, or its fall takes them for free
+function keepOut(def){ var ids = heroIds(def), out = [], H = (def.parts || []).filter(function(p){ return ids.indexOf(p.id || "A") >= 0; });
+  var test = function(o, label){ var ox = o.x || 0, oz = o.z || 0;
+    H.forEach(function(h){ var R = footOf(h).r + KEEPOUT, hx = h.x || 0, hz = h.z || 0;
+      var d = Math.hypot(ox - hx, oz - hz);   // to the neighbour's centre: L32's own blocks stand at 25 m for a 24.6 m ring
+      if(d < R - 0.01) out.push({ label:label, by:r2(R - d), hero:h.id || "A" }); }); };
+  (def.parts || []).forEach(function(p){ if(ids.indexOf(p.id || "A") < 0 && p.kind !== "lot6") test(p, "Building " + (p.id || "?")); });
+  (def.keeps || []).forEach(function(k, i){ test(k, "Protected " + (i + 1), true); });
+  return out; }
+
+// ------------------------------------------------------------------ canvas
+var cv = $("cv"), cx2 = cv.getContext("2d"), CW = 300, CH = 300, DPRc = 1, COL = {};
+function readColors(){ var cs = getComputedStyle(document.documentElement); ["bg","surface","ink","ink2","line","sun","sun-d","coral","mint","mint-d","grape","steel","sky","pad","padline","road","grid","grid2","wood","brick","conc","steelm","on-dark"].forEach(function(k){ COL[k] = cs.getPropertyValue("--" + k).trim(); }); }
+function sizeCanvas(){ var r = cv.getBoundingClientRect(); if(!r.width) return; DPRc = Math.min(3, window.devicePixelRatio || 1); CW = r.width; CH = r.height; cv.width = Math.round(CW*DPRc); cv.height = Math.round(CH*DPRc); if(S.view.fit) fitView(); draw(); }
+var W2S = function(x, z){ return [CW/2 + (x - S.view.cx)*S.view.s, CH/2 + (z - S.view.cz)*S.view.s]; };
+var S2W = function(px, py){ return [S.view.cx + (px - CW/2)/S.view.s, S.view.cz + (py - CH/2)/S.view.s]; };
+function extent(def){ var R = 17*(def.lotK || 1); var grow = function(x, z){ R = Math.max(R, Math.abs(x), Math.abs(z)); };
+  (def.parts || []).forEach(function(p){ var f = footOf(p); grow((p.x || 0) + f.x0, (p.z || 0) + f.z0); grow((p.x || 0) + f.x1, (p.z || 0) + f.z1); });
+  (def.keeps || []).forEach(function(p){ var f = footOf(p, true); grow((p.x || 0) + f.x0, (p.z || 0) + f.z0); grow((p.x || 0) + f.x1, (p.z || 0) + f.z1); });
+  (Array.isArray(def.tanks) ? def.tanks : []).forEach(function(t){ grow(t[0], t[1]); }); (def.props || []).forEach(function(p){ grow(p.x, p.z); });
+  var sz = streetLine(def); if(sz != null) R = Math.max(R, sz + 8);
+  return Math.max(R, camR(def) + 1); }
+function fitView(){ var R = extent(defOf()) + 3; S.view.cx = 0; S.view.cz = 0; S.view.s = Math.min(CW, CH)/(2*R); S.view.fit = true; }
+function zoomAt(k, px, py){ var w = S2W(px, py); S.view.s = Math.max(1.2, Math.min(60, S.view.s*k)); S.view.cx = w[0] - (px - CW/2)/S.view.s; S.view.cz = w[1] - (py - CH/2)/S.view.s; S.view.fit = false; draw(); }
+var matColor = function(m){ return COL[m === "steel" ? "steelm" : m === "wood" ? "wood" : m === "brick" ? "brick" : "conc"]; };
+var camR = function(def){ return 17*(def.lotK || 1) + 4; };
+function camPos(def){ var y = def.yaw == null ? 0.55 : def.yaw, R = camR(def); return [R*Math.sin(y), R*Math.cos(y)]; }
+function rrect(x, y, w, h, r){ r = Math.min(r, w/2, h/2); cx2.beginPath(); cx2.moveTo(x + r, y); cx2.arcTo(x + w, y, x + w, y + h, r); cx2.arcTo(x + w, y + h, x, y + h, r); cx2.arcTo(x, y + h, x, y, r); cx2.arcTo(x, y, x + w, y, r); cx2.closePath(); }
+function label(t, x, y, col, size, bold){ t = T(t); cx2.font = (bold ? "900 " : "800 ") + (size || 11) + "px Nunito, system-ui, sans-serif"; cx2.textAlign = "center"; cx2.textBaseline = "middle"; cx2.lineWidth = 3; cx2.strokeStyle = COL.surface; cx2.strokeText(t, x, y); cx2.fillStyle = col || COL.ink; cx2.fillText(t, x, y); }
+function draw(){
+  if(!COL.ink) readColors(); var def = defOf(), s = S.view.s, c = cx2;
+  c.setTransform(DPRc, 0, 0, DPRc, 0, 0); c.fillStyle = COL.sky; c.fillRect(0, 0, CW, CH);
+  // lot disc + pad
+  var o = W2S(0, 0), k = def.lotK || 1;
+  c.fillStyle = COL.pad; c.beginPath(); c.arc(o[0], o[1], 17*k*s, 0, 7); c.fill();
+  c.strokeStyle = COL.padline; c.lineWidth = 1.5; c.setLineDash([]); rrect(o[0] - 12.45*k*s, o[1] - 12.45*k*s, 24.9*k*s, 24.9*k*s, 2*s); c.stroke();
+  // street
+  var sz = streetLine(def); if(sz != null){ var a = W2S(-200, sz); c.fillStyle = COL.road; c.fillRect(0, a[1], CW, 7*s); c.strokeStyle = COL.sun; c.lineWidth = Math.max(1.5, 0.35*s); c.beginPath(); c.moveTo(0, a[1]); c.lineTo(CW, a[1]); c.stroke();
+    c.strokeStyle = COL.surface; c.lineWidth = Math.max(1, 0.18*s); c.setLineDash([1.6*s, 2.4*s]); c.beginPath(); c.moveTo(0, a[1] + 3.5*s); c.lineTo(CW, a[1] + 3.5*s); c.stroke(); c.setLineDash([]);
+    label("STREET · keep it clear", CW/2, a[1] + 5.4*s, COL["on-dark"], 11); }
+  // grid in metres
+  var step = s >= 14 ? 1 : 5, major = s >= 14 ? 5 : s >= 3.2 ? 10 : 20, w0 = S2W(0, 0), w1 = S2W(CW, CH), g;
+  for(g = Math.ceil(w0[0]/step)*step; g <= w1[0]; g += step){ var X = W2S(g, 0)[0], mj = g % major === 0; c.strokeStyle = g === 0 ? COL.grid2 : mj ? COL.grid2 : COL.grid; c.lineWidth = g === 0 ? 1.6 : 1; if(s < 3.2 && !mj) continue; c.beginPath(); c.moveTo(X, 0); c.lineTo(X, CH); c.stroke(); if(mj && g !== 0){ c.font = "800 10px Nunito, system-ui, sans-serif"; c.fillStyle = COL.ink2; c.textAlign = "center"; c.textBaseline = "top"; c.fillText(g + " m", X, 3); } }
+  for(g = Math.ceil(w0[1]/step)*step; g <= w1[1]; g += step){ var Y = W2S(0, g)[1], mj2 = g % major === 0; c.strokeStyle = g === 0 ? COL.grid2 : mj2 ? COL.grid2 : COL.grid; c.lineWidth = g === 0 ? 1.6 : 1; if(s < 3.2 && !mj2) continue; c.beginPath(); c.moveTo(0, Y); c.lineTo(CW, Y); c.stroke(); if(mj2 && g !== 0){ c.font = "800 10px Nunito, system-ui, sans-serif"; c.fillStyle = COL.ink2; c.textAlign = "left"; c.textBaseline = "middle"; c.fillText(g + "", 3, Y); } }
+  $("hud").textContent = "grid " + step + " m · x → right, z → street side";
+  var ids = heroIds(def), bad = {}; keepOut(def).forEach(function(v){ bad[v.label] = 1; });
+  var isSel = function(t, i){ return S.sel && S.sel.t === t && S.sel.i === i; };
+  // hero keep-out rings (widest part + 8 m)
+  (def.parts || []).forEach(function(p){ if(ids.indexOf(p.id || "A") < 0) return; var f = footOf(p), q = W2S(p.x || 0, p.z || 0);
+    c.strokeStyle = COL.coral; c.lineWidth = 2; c.setLineDash([7, 6]); c.beginPath(); c.arc(q[0], q[1], (f.r + KEEPOUT)*s, 0, 7); c.stroke(); c.setLineDash([]);
+    c.globalAlpha = 0.07; c.fillStyle = COL.coral; c.beginPath(); c.arc(q[0], q[1], (f.r + KEEPOUT)*s, 0, 7); c.fill(); c.globalAlpha = 1; });
+  // drop-zone lots first, then buildings
+  var order = (def.parts || []).map(function(p, i){ return i; }).sort(function(a, b){ return (def.parts[a].kind === "lot6" ? 0 : 1) - (def.parts[b].kind === "lot6" ? 0 : 1); });
+  order.forEach(function(i){ var p = def.parts[i], f = footOf(p), hero = ids.indexOf(p.id || "A") >= 0, a = W2S((p.x || 0) + f.x0, (p.z || 0) + f.z0), w = (f.x1 - f.x0)*s, h = (f.z1 - f.z0)*s, q = W2S(p.x || 0, p.z || 0), sel = isSel("part", i);
+    if(p.kind === "lot6"){ c.strokeStyle = COL.mint; c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeRect(a[0], a[1], w, h); c.setLineDash([]); label("drop lot", q[0], q[1], COL["mint-d"], 11); if(sel){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.strokeRect(a[0] - 3, a[1] - 3, w + 6, h + 6); } return; }
+    var mat = (p.tiers && p.tiers[0] && p.tiers[0].mat) || "conc";
+    c.fillStyle = hero ? COL.sun : matColor(mat); c.strokeStyle = bad["Building " + (p.id || "?")] ? COL.coral : COL.ink; c.lineWidth = hero ? 3 : 2;
+    if(f.round){ c.beginPath(); c.arc(q[0], q[1], f.r*s, 0, 7); c.fill(); c.stroke(); c.fillStyle = matColor(mat); c.beginPath(); c.arc(q[0], q[1], Math.min(f.r, 6)*s, 0, 7); c.fill(); c.stroke(); }
+    else { rrect(a[0], a[1], w, h, 3); c.fill(); c.stroke(); if(hero){ c.fillStyle = matColor(mat); rrect(a[0] + 4, a[1] + 4, Math.max(0, w - 8), Math.max(0, h - 8), 2); c.fill(); } }
+    if(sel){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.setLineDash([]); if(f.round){ c.beginPath(); c.arc(q[0], q[1], f.r*s + 4, 0, 7); c.stroke(); } else c.strokeRect(a[0] - 4, a[1] - 4, w + 8, h + 8);
+      if(simpleMass(p)){ var hd = W2S((p.x || 0) + f.x1, (p.z || 0) + f.z1); c.fillStyle = COL.grape; c.fillRect(hd[0] - 7, hd[1] - 7, 14, 14); } }
+    var st = storeys(p); label((hero ? "★ " + (def.heroId || "hero") + (ids.length > 1 ? " " + (p.id || "A") : "") : (p.id || "?")) + (st && !hero ? " · " + st + "F" : ""), q[0], q[1], COL.ink, hero ? 13 : 11, hero);
+    if(hero && f.h) label(Math.round(f.h) + " m tall", q[0], q[1] + 15, COL.ink2, 10);
+  });
+  (def.keeps || []).forEach(function(kp, i){ var f = footOf(kp, true), a = W2S((kp.x || 0) + f.x0, (kp.z || 0) + f.z0), w = (f.x1 - f.x0)*s, h = (f.z1 - f.z0)*s, q = W2S(kp.x || 0, kp.z || 0);
+    c.fillStyle = COL.mint; c.strokeStyle = bad["Protected " + (i + 1)] ? COL.coral : COL.ink; c.lineWidth = 2; rrect(a[0], a[1], w, h, 4); c.fill(); c.stroke();
+    c.fillStyle = COL.surface; var u = Math.max(3, Math.min(w, h)*0.14); if((kp.fixType || "school") === "hospital"){ c.fillRect(q[0] - u*0.4, q[1] - u*1.2, u*0.8, u*2.4); c.fillRect(q[0] - u*1.2, q[1] - u*0.4, u*2.4, u*0.8); }
+    label((kp.fixType === "hospital" ? "Hospital" : "School") + " · " + (kp.floors || 2) + "F", q[0], q[1] + h/2 + 9, COL["mint-d"], 10);
+    if(isSel("keep", i)){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.strokeRect(a[0] - 4, a[1] - 4, w + 8, h + 8); var hd = W2S((kp.x || 0) + f.x1, (kp.z || 0) + f.z1); c.fillStyle = COL.grape; c.fillRect(hd[0] - 7, hd[1] - 7, 14, 14); } });
+  (Array.isArray(def.tanks) ? def.tanks : []).forEach(function(t, i){ var q = W2S(t[0], t[1]), r = Math.max(4, 0.55*s); c.fillStyle = COL.coral; c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); c.stroke();
+    if(isSel("tank", i)){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.beginPath(); c.arc(q[0], q[1], r + 5, 0, 7); c.stroke(); } });
+  // props (trees, cars, crates) are decoration only, not counted in % (D-blast-PROPS): drawn faded, the selection outline stays full
+  (def.props || []).forEach(function(p, i){ var q = W2S(p.x, p.z), sel = isSel("prop", i); c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.globalAlpha = 0.45;
+    if(p.k === "tree"){ var r = Math.max(5, 1.2*s); c.fillStyle = COL["mint-d"]; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); c.stroke(); if(sel){ c.globalAlpha = 1; c.strokeStyle = COL.grape; c.lineWidth = 3; c.beginPath(); c.arc(q[0], q[1], r + 5, 0, 7); c.stroke(); } }
+    else { var d = p.k === "car" ? ((p.r|0) % 2 ? [1.8, 4.2] : [4.2, 1.8]) : [1.1, 1.1], w = Math.max(8, d[0]*s), h = Math.max(8, d[1]*s); c.fillStyle = p.k === "car" ? COL.coral : COL.wood; rrect(q[0] - w/2, q[1] - h/2, w, h, p.k === "car" ? 3 : 1); c.fill(); c.stroke();
+      if(p.k === "car"){ c.fillStyle = COL.steel; c.fillRect(q[0] - w*0.22, q[1] - h*0.22, w*0.44, h*0.44); }
+      if(sel){ c.globalAlpha = 1; c.strokeStyle = COL.grape; c.lineWidth = 3; c.strokeRect(q[0] - w/2 - 4, q[1] - h/2 - 4, w + 8, h + 8); } } c.globalAlpha = 1; });
+  // opening camera
+  var cp = camPos(def), cq = W2S(cp[0], cp[1]), ang = Math.atan2(o[1] - cq[1], o[0] - cq[0]);
+  c.strokeStyle = COL.steel; c.lineWidth = 1.5; c.setLineDash([3, 5]); c.beginPath(); c.arc(o[0], o[1], camR(def)*s, 0, 7); c.stroke(); c.setLineDash([]);
+  c.fillStyle = COL.steel; c.globalAlpha = 0.16; c.beginPath(); c.moveTo(cq[0], cq[1]); c.arc(cq[0], cq[1], camR(def)*s*0.8, ang - 0.3, ang + 0.3); c.closePath(); c.fill(); c.globalAlpha = 1;
+  c.fillStyle = COL.steel; c.strokeStyle = COL.surface; c.lineWidth = 2; c.beginPath(); c.arc(cq[0], cq[1], 11, 0, 7); c.fill(); c.stroke();
+  c.fillStyle = COL.surface; c.beginPath(); c.arc(cq[0] + 4*Math.cos(ang), cq[1] + 4*Math.sin(ang), 4, 0, 7); c.fill();
+  if(S.sel && S.sel.t === "cam"){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.beginPath(); c.arc(cq[0], cq[1], 15, 0, 7); c.stroke(); }
+  label("camera", cq[0], cq[1] + 22, COL.steel, 10);
+}
+// hit test, top-most first
+function hit(px, py){ var def = defOf(), w = S2W(px, py), s = S.view.s, i, near = function(x, z, rpx){ var q = W2S(x, z); return Math.hypot(q[0] - px, q[1] - py) <= rpx; };
+  if(S.sel && (S.sel.t === "part" || S.sel.t === "keep")){ var o = S.sel.t === "part" ? def.parts[S.sel.i] : def.keeps[S.sel.i]; if(o && (S.sel.t === "keep" || simpleMass(o))){ var f = footOf(o, S.sel.t === "keep"); if(near((o.x || 0) + f.x1, (o.z || 0) + f.z1, 18)) return { t:S.sel.t, i:S.sel.i, handle:1 }; } }
+  var cp = camPos(def); if(near(cp[0], cp[1], 20)) return { t:"cam" };
+  for(i = (def.props || []).length - 1; i >= 0; i--) if(near(def.props[i].x, def.props[i].z, Math.max(20, 2.2*s))) return { t:"prop", i:i };
+  var T = Array.isArray(def.tanks) ? def.tanks : []; for(i = T.length - 1; i >= 0; i--) if(near(T[i][0], T[i][1], Math.max(13, 0.8*s))) return { t:"tank", i:i };
+  var inside = function(o, isKeep){ var f = footOf(o, isKeep), m = 8/s, x = w[0] - (o.x || 0), z = w[1] - (o.z || 0); return f.round ? Math.hypot(x, z) <= f.r + m : (x >= f.x0 - m && x <= f.x1 + m && z >= f.z0 - m && z <= f.z1 + m); };
+  for(i = (def.keeps || []).length - 1; i >= 0; i--) if(inside(def.keeps[i], true)) return { t:"keep", i:i };
+  var best = null, area = 1e9; (def.parts || []).forEach(function(p, k){ if(!inside(p)) return; var f = footOf(p), a = (f.x1 - f.x0)*(f.z1 - f.z0) + (p.kind === "lot6" ? 1e6 : 0); if(a < area){ area = a; best = { t:"part", i:k }; } });
+  return best; }
+var snapV = function(v){ return S.snap ? Math.round(v*2)/2 : r2(v); };
+var PT = {}, drag = null, pinch = null;
+function ptPos(e){ var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+cv.addEventListener("pointerdown", function(e){ var p = ptPos(e); PT[e.pointerId] = p; try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+  var ids = Object.keys(PT);
+  if(ids.length === 2){ if(drag && drag.moved && drag.undo) undoCancel(); drag = null; var a = PT[ids[0]], b = PT[ids[1]]; pinch = { d:Math.hypot(a[0] - b[0], a[1] - b[1]), s:S.view.s, m:[(a[0] + b[0])/2, (a[1] + b[1])/2], w:S2W((a[0] + b[0])/2, (a[1] + b[1])/2) }; return; }
+  var h = hit(p[0], p[1]), w = S2W(p[0], p[1]);
+  drag = { h:h, p0:p, w0:w, moved:false, v0:{ cx:S.view.cx, cz:S.view.cz }, undo:false, start:null };
+  if(h){ var def = defOf(), ids2 = heroIds(def);
+    if(h.t === "part"){ var pt = def.parts[h.i], grp = ids2.indexOf(pt.id || "A") >= 0 ? def.parts.map(function(q, k){ return ids2.indexOf(q.id || "A") >= 0 ? k : -1; }).filter(function(k){ return k >= 0; }) : [h.i];
+      drag.start = grp.map(function(k){ return [k, def.parts[k].x || 0, def.parts[k].z || 0]; }); }
+    else if(h.t === "keep") drag.start = [[h.i, def.keeps[h.i].x || 0, def.keeps[h.i].z || 0]];
+    else if(h.t === "tank") drag.start = [[h.i, def.tanks[h.i][0], def.tanks[h.i][1]]];
+    else if(h.t === "prop") drag.start = [[h.i, def.props[h.i].x, def.props[h.i].z]];
+    if(!S.sel || S.sel.t !== h.t || S.sel.i !== h.i){ S.sel = { t:h.t, i:h.i }; draw(); renderPanels(); } }
+});
+function undoCancel(){ var j = S.undo.pop(); if(j){ rec().def = JSON.parse(j); $("undoBtn").disabled = !S.undo.length; } }
+cv.addEventListener("pointermove", function(e){ if(!PT[e.pointerId]) return; var p = ptPos(e); PT[e.pointerId] = p; var ids = Object.keys(PT);
+  if(pinch && ids.length >= 2){ var a = PT[ids[0]], b = PT[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0])/2, (a[1] + b[1])/2];
+    S.view.s = Math.max(1.2, Math.min(60, pinch.s*d/Math.max(10, pinch.d))); S.view.cx = pinch.w[0] - (m[0] - CW/2)/S.view.s; S.view.cz = pinch.w[1] - (m[1] - CH/2)/S.view.s; S.view.fit = false; draw(); return; }
+  if(!drag) return; var dx = p[0] - drag.p0[0], dy = p[1] - drag.p0[1];
+  if(!drag.moved && Math.hypot(dx, dy) < 5) return;
+  var first = !drag.moved; drag.moved = true; var h = drag.h, w = S2W(p[0], p[1]);
+  if(!h){ S.view.cx = drag.v0.cx - dx/S.view.s; S.view.cz = drag.v0.cz - dy/S.view.s; S.view.fit = false; draw(); return; }
+  if(first){ pushUndo(); drag.undo = true; }
+  var def = work(), ddx = w[0] - drag.w0[0], ddz = w[1] - drag.w0[1];
+  if(h.t === "cam"){ def.yaw = r2(Math.round(Math.atan2(w[0], w[1])/0.05)*0.05); }
+  else if(h.handle){ var o = h.t === "part" ? def.parts[h.i] : def.keeps[h.i], hw = Math.abs(w[0] - (o.x || 0))*2, hd2 = Math.abs(w[1] - (o.z || 0))*2;
+    if(h.t === "keep"){ o.cx = Math.max(1, Math.min(6, Math.round((hw - 1.92)/BAY0) + 1)); o.cz = Math.max(1, Math.min(6, Math.round((hd2 - 1.92)/BAY0) + 1)); }
+    else { var bay = o.bay || BAY0, c0 = colOf(o), t0 = o.tiers[0], ncx = Math.max(1, Math.min(8, Math.round((hw - c0)/bay) + 1)), ncz = Math.max(1, Math.min(8, Math.round((hd2 - c0)/bay) + 1)), kx = ncx - (t0.cx || 2), kz = ncz - (t0.cz || 2);
+      o.tiers.forEach(function(t){ t.cx = Math.max(1, (t.cx || 2) + kx); t.cz = Math.max(1, (t.cz || 2) + kz); }); } }
+  else if(h.t === "part") drag.start.forEach(function(q, k){ var lead = drag.start[0]; var nx = snapV(lead[1] + ddx), nz = snapV(lead[2] + ddz); def.parts[q[0]].x = r2(q[1] + nx - lead[1]); def.parts[q[0]].z = r2(q[2] + nz - lead[2]); });
+  else if(h.t === "keep"){ def.keeps[h.i].x = snapV(drag.start[0][1] + ddx); def.keeps[h.i].z = snapV(drag.start[0][2] + ddz); }
+  else if(h.t === "tank"){ def.tanks[h.i] = [r2(drag.start[0][1] + ddx), r2(drag.start[0][2] + ddz)]; if(S.snap) def.tanks[h.i] = [Math.round(def.tanks[h.i][0]*4)/4, Math.round(def.tanks[h.i][1]*4)/4]; }
+  else if(h.t === "prop"){ def.props[h.i].x = snapV(drag.start[0][1] + ddx); def.props[h.i].z = snapV(drag.start[0][2] + ddz); }
+  draw();
+});
+function endPt(e){ var had = PT[e.pointerId]; delete PT[e.pointerId]; if(Object.keys(PT).length < 2) pinch = null; if(!had || !drag) return;
+  var d = drag; drag = null;
+  if(d.moved && d.h && d.undo){ commit(); return; }
+  if(!d.moved){ var h = d.h; var ns = h ? { t:h.t, i:h.i } : null; if(JSON.stringify(ns) !== JSON.stringify(S.sel)){ S.sel = ns; draw(); renderPanels(); } } }
+cv.addEventListener("pointerup", endPt); cv.addEventListener("pointercancel", endPt);
+cv.addEventListener("wheel", function(e){ e.preventDefault(); var p = ptPos(e); zoomAt(Math.exp(-e.deltaY*0.0015), p[0], p[1]); }, { passive:false });
+$("zIn").onclick = function(){ zoomAt(1.35, CW/2, CH/2); }; $("zOut").onclick = function(){ zoomAt(1/1.35, CW/2, CH/2); }; $("zFit").onclick = function(){ fitView(); draw(); };
+
+// ------------------------------------------------------------------ editing actions
+function freeId(def){ var used = {}; (def.parts || []).forEach(function(p){ used[p.id || "A"] = 1; }); heroIds(def).forEach(function(i){ used[i] = 1; }); for(var c = 66; c <= 90; c++){ var l = String.fromCharCode(c); if(!used[l]) return l; }
+  for(var n = 2; n < 99; n++) for(c = 66; c <= 90; c++){ l = String.fromCharCode(c) + n; if(!used[l]) return l; } return "Z99"; }
+function freeSpot(def){ var R = 0; (def.parts || []).forEach(function(p){ if(heroIds(def).indexOf(p.id || "A") >= 0) R = Math.max(R, Math.hypot(p.x || 0, p.z || 0) + footOf(p).r); }); R = Math.ceil(R + KEEPOUT + 3); var n = (def.parts || []).length + (def.keeps || []).length, a = n*1.1; return [snapV(R*Math.cos(a)), snapV(R*Math.sin(a))]; }
+function stale(def){ ["sol","solW","lesson","bot","hint"].forEach(function(k){ delete def[k]; }); }
+var NEW_BUILDING = function(id, x, z){ return { id:id, kind:"mass", x:x, z:z, tiers:[{ f:5, cx:2, cz:2, mat:"conc", skin:"alt", g:"open" }], bay:3.6, colk:1.4, st:0.35, fh:4, roof:{ cap:1 } }; };
+function add(kind){ edit(function(def){ var c = S2W(CW/2, CH/2), x = snapV(c[0]), z = snapV(c[1]), sp = freeSpot(def);
+  if(kind === "building"){ def.parts = def.parts || []; def.parts.push(NEW_BUILDING(freeId(def), sp[0], sp[1])); S.sel = { t:"part", i:def.parts.length - 1 }; }
+  else if(kind === "keep"){ def.keeps = def.keeps || []; def.keeps.push({ kind:"keep6", x:sp[0], z:sp[1], floors:2, cx:2, cz:2, fixType:def.keeps.length % 2 ? "school" : "hospital" });
+    if(!def.keep) def.keep = { name:"the hospital", sides:[], full:1 }; S.sel = { t:"keep", i:def.keeps.length - 1 }; }
+  else if(kind === "tank"){ if(!Array.isArray(def.tanks)) def.tanks = []; def.tanks.push([x + 2, z + 2]); S.sel = { t:"tank", i:def.tanks.length - 1 }; }
+  else { def.props = def.props || []; def.props.push({ k:kind, x:x - 2, z:z + 2, r:0 }); S.sel = { t:"prop", i:def.props.length - 1 }; } }); }
+function removeSel(){ var s = S.sel; if(!s) return; edit(function(def){
+  if(s.t === "part"){ def.parts.splice(s.i, 1); stale(def); }
+  else if(s.t === "keep"){ def.keeps.splice(s.i, 1); if(!def.keeps.length){ delete def.keeps; delete def.keep; } }
+  else if(s.t === "tank"){ def.tanks.splice(s.i, 1); if(!def.tanks.length) delete def.tanks; }
+  else if(s.t === "prop"){ def.props.splice(s.i, 1); if(!def.props.length) delete def.props; }
+  S.sel = null; }); }
+// ---- duplicate / copy-paste a building's design (15/11). The hero is one of a kind (its tile sets the level): no copy of it.
+var isHeroPart = function(def, p){ return heroIds(def).indexOf(p.id || "A") >= 0; };
+var copyable = function(def, s){ if(!s) return false; if(s.t === "keep") return !!(def.keeps || [])[s.i]; if(s.t !== "part") return false; var p = (def.parts || [])[s.i]; return !!p && p.kind !== "lot6" && !isHeroPart(def, p); };
+// a free spot for footprint f next to (sx, sz): one width + 2 m to a side first (then diagonals, then further out). Never overlaps a building,
+// a protected building, a barrel or a prop (1 m clear); prefers inside the sand pad, outside the hero's fall ring, off the street
+function findSpot(def, f, sx, sz, self, skipKeep){ var GAP = 0.9, boxes = [], R = 17*(def.lotK || 1), H = (def.parts || []).filter(function(p){ return isHeroPart(def, p); });
+  (def.parts || []).forEach(function(p){ var g = footOf(p); boxes.push([(p.x || 0) + g.x0, (p.x || 0) + g.x1, (p.z || 0) + g.z0, (p.z || 0) + g.z1]); });
+  (def.keeps || []).forEach(function(k, i){ if(i === skipKeep) return; var g = footOf(k, true); boxes.push([(k.x || 0) + g.x0, (k.x || 0) + g.x1, (k.z || 0) + g.z0, (k.z || 0) + g.z1]); });
+  (Array.isArray(def.tanks) ? def.tanks : []).forEach(function(t){ boxes.push([t[0] - 0.6, t[0] + 0.6, t[1] - 0.6, t[1] + 0.6]); });
+  (def.props || []).forEach(function(p){ var r = p.k === "car" ? 2.1 : 1.2; boxes.push([p.x - r, p.x + r, p.z - r, p.z + r]); });
+  var zMax = -1e9; (def.parts || []).forEach(function(p){ if(p.kind !== "lot6") zMax = Math.max(zMax, (p.z || 0) + footOf(p).z1); });
+  var w = f.x1 - f.x0, d = f.z1 - f.z0, stx = w + 2, stz = d + 2, best = null;
+  for(var r = self ? 0 : 1; r <= 6; r++) for(var i = -r; i <= r; i++) for(var j = -r; j <= r; j++){ if(Math.max(Math.abs(i), Math.abs(j)) !== r) continue;
+    var x = snapV(sx + i*stx), z = snapV(sz + j*stz), b = [x + f.x0 - GAP, x + f.x1 + GAP, z + f.z0 - GAP, z + f.z1 + GAP];
+    if(boxes.some(function(o){ return b[0] < o[1] && b[1] > o[0] && b[2] < o[3] && b[3] > o[2]; })) continue;
+    var cn = Math.max(Math.hypot(x + f.x0, z + f.z0), Math.hypot(x + f.x1, z + f.z0), Math.hypot(x + f.x0, z + f.z1), Math.hypot(x + f.x1, z + f.z1));
+    var ring = H.some(function(h){ return Math.hypot(x - (h.x || 0), z - (h.z || 0)) < footOf(h).r + KEEPOUT - 0.01; });
+    var sc = (cn > R ? 1000 : 0) + (ring ? 300 : 0) + (def.street && z + f.z1 > zMax + 0.01 ? 50 : 0) + r*10 + (Math.abs(i) + Math.abs(j) > 1 ? 1 : 0);
+    if(!best || sc < best.sc) best = { x:x, z:z, sc:sc, pad:cn <= R, ring:ring }; }
+  if(best) return best; var fs = freeSpot(def); return { x:fs[0], z:fs[1], pad:false, ring:false, fallback:true }; }
+// the measured outline is keyed by the part's own data (id included): carry it to the copy's new id
+function carryFoot(from, to){ var a = FOOT[sigOf(from)]; if(a) FOOT[sigOf(to)] = a; var m = FOOT[sigOf(from) + "#m14"]; if(m) FOOT[sigOf(to) + "#m14"] = m; var bb = FOOT[sigOf(from, "p", true)]; if(bb) FOOT[sigOf(to, "p", true)] = bb; }
+function placedMsg(sp, what){ return what + (sp.fallback ? " · no free spot next to it: placed out on the lot, move it" : !sp.pad ? " · outside the sand pad (no room inside)" : sp.ring ? " · inside the hero's fall ring" : ""); }
+function dupSel(){ var s = S.sel, d0 = defOf(); if(!s) return;
+  if((s.t === "part" || s.t === "keep") && !copyable(d0, s)){ toast(s.t === "part" && d0.parts[s.i] && d0.parts[s.i].kind === "lot6" ? "The drop lot is not a building: nothing to duplicate" : "The hero is one of a kind: change it with Hero tile"); return; }
+  var msg = ""; edit(function(def){
+  if(s.t === "part"){ var o = def.parts[s.i], p = clone(o), f = footOf(o); p.id = freeId(def); var sp = findSpot(def, f, o.x || 0, o.z || 0); p.x = sp.x; p.z = sp.z; carryFoot(o, p);
+    if(def.base && def.base[o.id || "A"] != null) def.base[p.id] = clone(def.base[o.id || "A"]);
+    def.parts.push(p); S.sel = { t:"part", i:def.parts.length - 1 }; msg = placedMsg(sp, "Building " + p.id + " = a copy of " + (o.id || "A")); }
+  else if(s.t === "keep"){ var ko = def.keeps[s.i], k = clone(ko), sk = findSpot(def, footOf(ko, true), ko.x || 0, ko.z || 0); k.x = sk.x; k.z = sk.z; def.keeps.push(k); S.sel = { t:"keep", i:def.keeps.length - 1 }; msg = placedMsg(sk, "Protected building copied"); }
+  else if(s.t === "tank"){ def.tanks.push([def.tanks[s.i][0] + 1.5, def.tanks[s.i][1]]); S.sel = { t:"tank", i:def.tanks.length - 1 }; }
+  else if(s.t === "prop"){ var q = clone(def.props[s.i]); q.x += 3; def.props.push(q); S.sel = { t:"prop", i:def.props.length - 1 }; } }); if(msg) toast(msg); }
+// Copy design: memory + this browser (localStorage), so it can be pasted into another level
+var CLIPK = "cbEditorClip"; S.clip = (function(){ try{ var c = JSON.parse(ls.get(CLIPK) || "null"); return c && (c.t === "part" || c.t === "keep") && c.obj ? c : null; }catch(e){ return null; } })();
+function copySel(){ var s = S.sel, def = defOf(); if(!copyable(def, s)){ toast("The hero is one of a kind: it cannot be copied"); return; }
+  var c = { t:s.t, from:S.cur, at:new Date().toISOString() };
+  if(s.t === "part"){ var p = def.parts[s.i], id = p.id || "A"; c.obj = clone(p); c.id = id; c.base = def.base && def.base[id] != null ? clone(def.base[id]) : null; c.baseAll = def.base && def.base["*"] != null ? clone(def.base["*"]) : null;
+    c.foot = FOOT[sigOf(p)] || null; c.m14 = FOOT[sigOf(p) + "#m14"] || null; c.label = "building " + id; }
+  else { c.obj = clone(def.keeps[s.i]); c.keep = def.keep ? clone(def.keep) : null; c.label = (c.obj.fixType === "hospital" ? "hospital" : "school"); }
+  S.clip = c; ls.set(CLIPK, JSON.stringify(c)); renderClip(); renderSel(); toast("Copied " + c.label + " (L" + c.from + "). Open any level and tap Paste."); }
+function clipBase(def){ var c = S.clip, v = c.base != null ? c.base : c.baseAll; if(v == null) return null; var all = (def.base || {})["*"]; return all != null && JSON.stringify(all) === JSON.stringify(v) ? null : v; }
+function pasteClip(){ var c = S.clip; if(!c) return; var msg = ""; edit(function(def){
+  if(c.t === "part"){ var p = clone(c.obj); p.id = freeId(def); if(c.foot) FOOT[sigOf(p)] = c.foot; if(c.m14) FOOT[sigOf(p) + "#m14"] = c.m14;
+    var sp = findSpot(def, footOf(p), c.obj.x || 0, c.obj.z || 0, true); p.x = sp.x; p.z = sp.z; var bv = clipBase(def);
+    if(bv != null){ def.base = def.base || {}; def.base[p.id] = clone(bv); }
+    def.parts = def.parts || []; def.parts.push(p); S.sel = { t:"part", i:def.parts.length - 1 }; msg = placedMsg(sp, "Pasted as building " + p.id); }
+  else { var k = clone(c.obj); def.keeps = def.keeps || []; var sk = findSpot(def, footOf(k, true), k.x || 0, k.z || 0, true); k.x = sk.x; k.z = sk.z; def.keeps.push(k);
+    if(!def.keep) def.keep = c.keep ? clone(c.keep) : { name:"the " + (k.fixType || "school"), sides:[], full:1 }; S.sel = { t:"keep", i:def.keeps.length - 1 }; msg = placedMsg(sk, "Pasted the " + c.label); } });
+  toast(msg); }
+// Paste style: the copied materials, strength, base (and on two plain buildings the frame kit / walls / roof per tier). Place, size, storeys stay.
+function canStyle(def, s){ var c = S.clip; return !!c && c.t === "part" && copyable(def, s) && s.t === "part"; }
+function pasteStyle(){ var c = S.clip, s = S.sel; if(!canStyle(defOf(), s)) return; edit(function(def){ var p = def.parts[s.i], src = c.obj, id = p.id || "A";
+  ["mats","rc"].forEach(function(k){ if(src[k]) p[k] = clone(src[k]); else delete p[k]; });
+  if(simpleMass(p) && simpleMass(src)) p.tiers.forEach(function(t, k){ var q = src.tiers[Math.min(k, src.tiers.length - 1)]; ["mat","skin"].forEach(function(f){ if(q[f] != null) t[f] = q[f]; else delete t[f]; });
+    if(k === 0){ if(q.g != null) t.g = q.g; else delete t.g; } });
+  if(simpleMass(p) && simpleMass(src)){ if(src.roof) p.roof = clone(src.roof); else delete p.roof; }
+  var bv = clipBase(def); def.base = def.base || {}; if(bv != null) def.base[id] = clone(bv); else delete def.base[id]; if(!Object.keys(def.base).length) delete def.base; });
+  toast("Style of " + c.label + " (L" + c.from + ") put on building " + (defOf().parts[s.i].id || "")); }
+function renderClip(){ var b = $("pasteBtn"), x = $("clipClear"), c = S.clip; if(!b) return; b.hidden = x.hidden = !c; if(c) b.textContent = "Paste " + c.label + " (L" + c.from + ")"; }
+var inBots = function(def, id){ if(!def.sol && !def.bot && !def.solW && !def.lesson) return true; return new RegExp('"(?:mid:)?' + id.replace(/[^A-Za-z0-9]/g, "") + ':').test(JSON.stringify([def.sol, def.solW, def.bot, def.lesson, def.hint])); };
+// quarter turn: the game's members are axis-aligned boxes, so a turn swaps the bays (cx <-> cz) of a plain building
+function rotateSel(){ var s = S.sel; if(!s) return; edit(function(def){
+  if(s.t === "part"){ var p = def.parts[s.i]; p.tiers.forEach(function(t){ var a = t.cx; t.cx = t.cz; t.cz = a; var o = t.ox; if(t.oz != null) t.ox = t.oz; else delete t.ox; if(o != null) t.oz = o; else delete t.oz; });
+    if(typeof p.loose === "string") p.loose = (p.loose[0] === "x" ? "z" : "x") + p.loose.slice(1); }
+  else if(s.t === "keep"){ var k = def.keeps[s.i], b = k.cx; k.cx = k.cz; k.cz = b; }
+  else if(s.t === "prop"){ def.props[s.i].r = ((def.props[s.i].r|0) + 1) % 4; } }); }
+function swapHero(tileId){ var cat = CATALOG.filter(function(c){ return c.id === tileId; })[0]; if(!cat) return; edit(function(def){
+  var ids = heroIds(def), old = (def.parts || []).filter(function(p){ return ids.indexOf(p.id || "A") >= 0; }), lead = old[0] || { x:0, z:0 }, c0 = cat.parts[0] || { x:0, z:0 };
+  var rest = (def.parts || []).filter(function(p){ return ids.indexOf(p.id || "A") < 0; }), newIds = cat.hero.split(","), used = {}; newIds.forEach(function(i){ used[i] = 1; });
+  rest.forEach(function(p){ if(used[p.id]){ for(var c = 66; c <= 90; c++){ var l = String.fromCharCode(c); if(!used[l] && !rest.some(function(q){ return q.id === l; })){ p.id = l; break; } } } used[p.id] = 1; });
+  var parts = cat.parts.map(function(p){ var q = clone(p); q.x = r2((lead.x || 0) + (p.x || 0) - (c0.x || 0)); q.z = r2((lead.z || 0) + (p.z || 0) - (c0.z || 0)); return q; });
+  def.parts = parts.concat(rest); def.hero = cat.hero; def.heroId = cat.id; def.f = cat.f;
+  ["mon","lotK"].forEach(function(k){ if(cat[k] != null) def[k] = cat[k]; else delete def[k]; });
+  stale(def); S.sel = { t:"part", i:0 }; }); S.view.fit = true; fitView(); draw(); }
+function setTier(v){ edit(function(def){ delete def.hard; delete def.boss; if(v === "hard"){ def.tier = "H"; def.hard = true; } else if(v === "boss"){ def.tier = "SH"; def.boss = true; } else def.tier = v; }); }
+function setStatus(st, extra){ var r = rec(); if(!r.def) r.def = clone(DEFAULTS[S.cur - 1]); r.doc = Object.assign({}, r.doc || {}, { status:st }, extra || {}); r.dirty = true; renderHead(); renderPanels(); renderList();
+  if(S.db && !S.readonly) return saveLevel(S.cur); return Promise.resolve(false); }
+
+// ------------------------------------------------------------------ panels
+function fld(id, labelT, html, wide){ return '<div class="f' + (wide ? " wide" : "") + '"><label for="' + id + '">' + esc(labelT) + "</label>" + html + "</div>"; }
+function numIn(id, v, step, min, max){ return '<div class="step"><button class="btn" type="button" data-step="' + id + '" data-d="-' + step + '" aria-label="less">−</button><input id="' + id + '" type="number" inputmode="decimal" step="' + step + '" value="' + esc(v) + '"' + (min != null ? ' min="' + min + '"' : "") + (max != null ? ' max="' + max + '"' : "") + '><button class="btn" type="button" data-step="' + id + '" data-d="' + step + '" aria-label="more">+</button></div>'; }
+function selIn(id, v, opts){ return '<select id="' + id + '">' + opts.map(function(o){ return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"; }
+var BIND = {};
+function renderSel(){ var def = defOf(), s = S.sel, el = $("selPanel"), h = ""; BIND = {};
+  if(!s){ el.innerHTML = '<h2>Nothing selected</h2><p class="small muted" style="margin:0">Tap a building, a barrel or the camera on the plan. Drag to move. Drag empty ground to pan, pinch to zoom.</p>' + warnHtml(def); return; }
+  var acts = function(rot, dup, del, why){ return '<div class="bar acts">' + (rot ? '<button class="btn sm" id="actRot">↻ Turn 90°</button>' : "") + (dup ? '<button class="btn sm" id="actDup">Duplicate</button>' : "") + (del ? '<button class="btn sm coral" id="actDel">Delete</button>' : "") + "</div>" + (why ? '<p class="small muted" style="margin:0">' + esc(why) + "</p>" : ""); };
+  // building / protected building: Duplicate here, Copy design for another level, Paste style from the copied one (15/11)
+  var copyActs = function(isPart, hero){ if(hero) return '<div class="bar acts"><button class="btn sm" id="actDup" disabled>Duplicate</button><button class="btn sm" id="actCopy" disabled>Copy design</button></div><p class="hint" id="copyWhy">The hero is one of a kind: one per level, set by its tile. Change it with <b>Hero tile</b>; copy a neighbour instead.</p>';
+    var c = S.clip, st = isPart && canStyle(def, s), hc = '<div class="bar acts"><button class="btn sm" id="actDup" title="Ctrl / Cmd + D">Duplicate</button><button class="btn sm" id="actCopy">Copy design</button>' + (st ? '<button class="btn sm grape" id="actStyle">Paste style of ' + esc(c.label) + " (L" + c.from + ")</button>" : "") + "</div>";
+    var nb = isPart && !inBots(def, def.parts[s.i].id || "A");
+    return hc + '<p class="hint" id="copyHint">Duplicate puts a copy (shape, materials, strength, base, turn) one width + 2 m to a free side. Copy design keeps it for <b>Paste</b> under the plan, in any level.' +
+      (st ? " Paste style gives this building the copied materials, strength and base (and frame kit / walls / roof on a plain building); its place and size stay." : "") +
+      (nb ? " <b>Not in the bot solution:</b> the level's sol / bot name only the original buildings; Claude adds this one at polish." : isPart ? " New buildings are not in the bot solution until Claude polishes." : "") + "</p>"; };
+  if(s.t === "cam"){ h = "<h2>Opening camera</h2><div class=\"fields\">" + fld("fYaw2", "Yaw (rad, 0 = from the street)", numIn("fYaw2", def.yaw == null ? 0.55 : def.yaw, 0.05, -3.15, 3.15)) + "</div><p class=\"small muted\" style=\"margin:0\">Drag the camera round the lot to set where the level opens from.</p>";
+    BIND.fYaw2 = function(v){ work().yaw = r2(+v); }; }
+  else if(s.t === "part"){ var p = def.parts[s.i]; if(!p){ S.sel = null; return renderSel(); } var hero = heroIds(def).indexOf(p.id || "A") >= 0, sm = simpleMass(p), f = footOf(p), mon = p.kind === "mon14", lot = p.kind === "lot6";
+    var W = function(){ return work().parts[s.i]; }, SK = [["sp","Low wall + window"],["full","Blank wall"],["alt","Checker of both"],["open","Open (no wall)"],["glass","Glass"]];
+    h = "<h2>" + (hero ? "Hero building" : lot ? "Drop lot" : "Building " + esc(p.id || "")) + "</h2>";
+    if(hero) h += '<div class="warn"><b>This changes the hero.</b> Rule D-blast-HERO-PROC: difficulty is set by the surroundings, not the hero. Its material and base follow the plan (D-blast-MATCURVE). It is your call here; Claude re-runs the bots after.</div>' + curveHtml(S.cur);
+    h += '<div class="fields">';
+    if(hero) h += fld("fTile", "Hero tile (Figma id)", selIn("fTile", def.heroId, CATALOG.map(function(c){ return [c.id, c.id + " · " + c.name + " (L" + c.n + ")"]; })), true);
+    h += fld("fX", "x (m)", numIn("fX", p.x || 0, 0.5)) + fld("fZ", "z (m)", numIn("fZ", p.z || 0, 0.5)) + "</div>";
+    BIND.fX = function(v){ moveSel(+v, null); }; BIND.fZ = function(v){ moveSel(null, +v); };
+    // ---- shape
+    h += "<h3>Shape</h3><div class=\"fields\">";
+    if(lot){ h += fld("fLw", "Width (m)", numIn("fLw", p.w || 8, 1, 2, 60)) + fld("fLd", "Depth (m)", numIn("fLd", p.d || 8, 1, 2, 60)); BIND.fLw = function(v){ W().w = +v; }; BIND.fLd = function(v){ W().d = +v; }; }
+    if(mon){ h += fld("fMn", "Storeys (each = 2 floors seen)", numIn("fMn", p.n || M14D.n, 1, 3, 14)) + fld("fMh", "Storey height (m)", numIn("fMh", p.h || M14D.h, 0.5, 4, 8));
+      BIND.fMn = function(v){ var d = W(); v = Math.max(3, Math.min(14, v|0)); if(v === M14D.n) delete d.n; else d.n = v; }; BIND.fMh = function(v){ var d = W(); v = Math.max(4, Math.min(8, +v)); if(v === M14D.h) delete d.h; else d.h = v; }; }
+    if(sm){ (p.tiers || []).forEach(function(t, k){ var tg = p.tiers.length > 1 ? " · tier " + (k + 1) : "";
+        h += fld("fF" + k, "Storeys" + tg, numIn("fF" + k, t.f || 1, 1, 1, 20)) + fld("fCx" + k, "Bays wide" + tg, numIn("fCx" + k, t.cx || 2, 1, 1, 8)) + fld("fCz" + k, "Bays deep" + tg, numIn("fCz" + k, t.cz || 2, 1, 1, 8));
+        BIND["fF" + k] = function(v){ W().tiers[k].f = Math.max(1, v|0); }; BIND["fCx" + k] = function(v){ W().tiers[k].cx = Math.max(1, v|0); }; BIND["fCz" + k] = function(v){ W().tiers[k].cz = Math.max(1, v|0); };
+        if(k > 0){ h += fld("fOx" + k, "Setback x (bays)" + tg, numIn("fOx" + k, t.ox || 0, 0.5, 0, 6)) + fld("fOz" + k, "Setback z (bays)" + tg, numIn("fOz" + k, t.oz || 0, 0.5, 0, 6));
+          BIND["fOx" + k] = function(v){ var q = W().tiers[k]; if(+v) q.ox = +v; else delete q.ox; }; BIND["fOz" + k] = function(v){ var q = W().tiers[k]; if(+v) q.oz = +v; else delete q.oz; }; } });
+      h += fld("fBay", "Bay size (m)", numIn("fBay", p.bay || BAY0, 0.2, 2, 6)) + fld("fFh", "Storey height (m)", numIn("fFh", p.fh || BAY0, 0.2, 2.4, 6)) +
+        fld("fW", "Footprint width (m)", numIn("fW", r2(f.x1 - f.x0), 1, 1, 60)) + fld("fD", "Footprint depth (m)", numIn("fD", r2(f.z1 - f.z0), 1, 1, 60));
+      BIND.fBay = function(v){ W().bay = r2(+v); }; BIND.fFh = function(v){ W().fh = r2(+v); };
+      var bays = function(v, ax){ var d = W(), k = +d.sc > 0 ? +d.sc : 1, n = Math.max(1, Math.min(8, Math.round((+v/k - colOf(d))/(d.bay || BAY0)) + 1)), dl = n - (d.tiers[0][ax] || 2); d.tiers.forEach(function(t){ t[ax] = Math.max(1, (t[ax] || 2) + dl); }); };
+      BIND.fW = function(v){ bays(v, "cx"); }; BIND.fD = function(v){ bays(v, "cz"); };
+      var R = p.roof || {}, roofSet = function(k, v){ var d = W(); d.roof = d.roof || {}; if(v) d.roof[k] = v; else delete d.roof[k]; if(!Object.keys(d.roof).length) delete d.roof; };
+      h += fld("fRcap", "Roof slab", selIn("fRcap", R.cap ? 1 : 0, [[0,"None"],[1,"Flat cap"]])) + fld("fRtank", "Water tank", selIn("fRtank", R.tank ? 1 : 0, [[0,"No"],[1,"Yes"]])) +
+        fld("fRac", "Roof units", selIn("fRac", R.ac || 0, [[0,"None"],[1,"1"],[2,"2"],[3,"3"]])) + fld("fRsign", "Billboard", selIn("fRsign", R.sign || 0, [[0,"None"],[1,"Small"],[2,"Big"]]));
+      BIND.fRcap = function(v){ roofSet("cap", +v); }; BIND.fRtank = function(v){ roofSet("tank", +v); }; BIND.fRac = function(v){ roofSet("ac", +v); }; BIND.fRsign = function(v){ roofSet("sign", +v); }; }
+    if(!lot){ h += fld("fSc", "Scale × (whole building)", numIn("fSc", p.sc || 1, 0.05, 0.5, 2.5)); BIND.fSc = function(v){ var d = W(); v = Math.max(0.5, Math.min(2.5, r2(+v))); if(v === 1) delete d.sc; else d.sc = v; }; }
+    h += "</div>";
+    if(sm) h += '<div class="bar"><button class="btn sm" id="actTierAdd">+ Setback tier on top</button>' + (p.tiers.length > 1 ? '<button class="btn sm ghost" id="actTierDel">Remove top tier</button>' : "") + "</div>";
+    if(!sm && !lot) h += '<p class="hint">' + (mon ? "Parametric tower: storeys, storey height and scale. The saucer and deck sizes are fixed in the kit and follow the scale." : "Fixed shape: this kit's storeys and bays come with its tile. Scale, materials and strength can change.") + "</p>";
+    h += "<p class=\"hint\">Footprint " + r2(f.x1 - f.x0) + " × " + r2(f.z1 - f.z0) + " m" + (f.h ? " · " + Math.round(f.h) + " m tall" : "") + (f.est || p.sc ? " (estimate until the next play test or 3D build)" : "") + (hero ? " · keep-out ring " + r2(f.r + KEEPOUT) + " m" : "") + "</p>";
+    if(!lot) h += structHtml(def, p, W);
+    // ---- materials
+    if(!lot){ var G = partGroups(p), any = false, KC = (FOOT[sigOf(p)] || FOOT[sigOf(p, "p", true)] || {}).keys || null; h += "<h3>Materials</h3>";
+      h += '<p class="hint" id="matNow"><b>Now in this level:</b> ' + ["col","floor","deck","wall","glass"].filter(function(g){ return G[g]; }).map(function(g){
+        return esc(GNAME[g]) + " " + G[g].map(function(k){ var e = effKey(p, k); return esc(matName(k)) + (KC && KC[k] ? " ×" + KC[k] : "") + (e !== k ? " → <b>" + esc(matName(e)) + "</b>" : ""); }).join(", "); }).join(" · ") + "</p>";
+      h += "<div class=\"fields\">";
+      if(sm || (p.tiers && !p.kit && (!p.kind || p.kind === "mass"))) (p.tiers || []).forEach(function(t, k){ var tg = p.tiers.length > 1 ? " · tier " + (k + 1) : "";
+        h += fld("fMat" + k, "Frame kit" + tg, selIn("fMat" + k, t.mat || "conc", MATS)) + fld("fSkin" + k, "Wall style" + tg, selIn("fSkin" + k, t.skin || "sp", SK));
+        BIND["fMat" + k] = function(v){ W().tiers[k].mat = v; }; BIND["fSkin" + k] = function(v){ W().tiers[k].skin = v; };
+        if(k === 0){ h += fld("fG0", "Ground storey walls", selIn("fG0", t.g || "", [["","Same as above"]].concat(SK))); BIND.fG0 = function(v){ var q = W().tiers[0]; if(v) q.g = v; else delete q.g; }; } });
+      ["col","floor","deck","wall","glass"].forEach(function(g){ if(!G[g]) return; any = true; var L = INFO.ladder[g], cur = (p.mats || {})[g] || "";
+        h += fld("fM_" + g, GNAME[g], selIn("fM_" + g, cur, [["", "As the kit builds it (" + G[g].join(", ") + ")"]].concat(Object.keys(L).map(function(m){ return [m, LANG === "vi" ? (VIMAT[m] || m) + " · " + kn(L[m]) : MNAME[m] + " · " + L[m]]; }))));
+        BIND["fM_" + g] = function(v){ var d = W(); d.mats = d.mats || {}; if(v) d.mats[g] = v; else delete d.mats[g]; if(!Object.keys(d.mats).length) delete d.mats; }; });
+      h += "</div>"; var seen = {}, lines = [];
+      (G.col || []).concat(G.floor || []).forEach(function(k){ var e = effKey(p, k); if(seen[e] || (INFO.members[e] || {}).rc) return; seen[e] = 1; if(lines.length < 3) lines.push(tntLine(e, 1)); });
+      if(lines.length) h += '<p class="hint">' + lines.map(esc).join("<br>") + "</p>";
+      h += '<p class="hint">' + (any ? "Colour and texture follow the game material. " : "") + "The game has no separate beams: a frame is columns and floor plates. The base slab is a fixed anchor. A frame kit sets a whole tier; a member group below wins over it.</p>";
+      // ---- strength (RC family)
+      var rk = rcKeys(p), rc = p.rc || {}, setRc = function(o){ var d = W(); d.rc = Object.assign({}, d.rc, o); if(d.rc.keep == null) delete d.rc.keep; if((d.rc.k == null || +d.rc.k === 1) && d.rc.keep == null) delete d.rc; };
+      h += "<h3>Strength</h3>";
+      if(rk.length){ h += '<div class="fields">' + fld("fRk", "RC strength × " + (rc.k || 1), '<input id="fRk" type="range" min="0.5" max="3" step="0.1" value="' + (rc.k || 1) + '">', true) +
+          fld("fRkeep", "Damage between blasts", selIn("fRkeep", rc.keep == null ? "" : rc.keep ? "1" : "0", [["","Game default (the L32 tier keeps it, others reset)"],["1","Stays: 1 + 1 + 1 over three blasts = 3 at once"],["0","Resets at every BLAST"]]), true) + "</div>" +
+          '<p class="hint" id="rcLines">' + rk.map(function(k){ return esc(tntLine(k, rc.k || 1)); }).join("<br>") + "</p>";
+        BIND.fRk = function(v){ setRc({ k:Math.round(+v*10)/10 }); var e = $("rcLines"), q = W(); if(e) e.innerHTML = rcKeys(q).map(function(k){ return esc(tntLine(k, (q.rc || {}).k || 1)); }).join("<br>"); var lb = document.querySelector('label[for="fRk"]'); if(lb) lb.textContent = "RC strength × " + ((q.rc || {}).k || 1); };
+        BIND.fRkeep = function(v){ setRc({ keep:v === "" ? null : v === "1" }); }; }
+      else h += '<p class="hint">No reinforced-concrete members here. Pick RC or RC massive for the columns or floors to set a strength.</p>';
+      h += baseHtml(def, p, W); }
+    h += acts(sm, false, !hero, "") + (lot ? "" : copyActs(true, hero)); }
+  else if(s.t === "keep"){ var kp = def.keeps[s.i]; if(!kp){ S.sel = null; return renderSel(); }
+    h = "<h2>Protected building</h2><div class=\"fields\">" + fld("fKt", "Roof", selIn("fKt", kp.fixType || "school", [["hospital","Hospital"],["school","School"]])) + fld("fX", "x (m)", numIn("fX", kp.x || 0, 0.5)) + fld("fZ", "z (m)", numIn("fZ", kp.z || 0, 0.5)) +
+      fld("fKf", "Storeys", numIn("fKf", kp.floors || 2, 1, 1, 6)) + fld("fKx", "Bays wide", numIn("fKx", kp.cx || 2, 1, 1, 6)) + fld("fKz", "Bays deep", numIn("fKz", kp.cz || 2, 1, 1, 6)) + "</div>" + acts(true, false, true, "Damage over 5% fails the level.") + copyActs(false, false);
+    BIND.fKt = function(v){ var k = work().keeps[s.i]; k.fixType = v; k.role = v; k.name = "the " + v; }; BIND.fX = function(v){ moveSel(+v, null); }; BIND.fZ = function(v){ moveSel(null, +v); };
+    BIND.fKf = function(v){ work().keeps[s.i].floors = Math.max(1, v|0); }; BIND.fKx = function(v){ work().keeps[s.i].cx = Math.max(1, v|0); }; BIND.fKz = function(v){ work().keeps[s.i].cz = Math.max(1, v|0); }; }
+  else { var isT = s.t === "tank", o = isT ? def.tanks[s.i] : def.props[s.i]; if(!o){ S.sel = null; return renderSel(); }
+    h = "<h2>" + (isT ? "Barrel" : o.k === "tree" ? "Tree" : o.k === "car" ? "Car" : "Crates") + "</h2><div class=\"fields\">" + fld("fX", "x (m)", numIn("fX", isT ? o[0] : o.x, 0.25)) + fld("fZ", "z (m)", numIn("fZ", isT ? o[1] : o.z, 0.25)) + "</div>" +
+      acts(!isT && o.k === "car", true, true, isT ? "A barrel blasts for free when TNT goes off next to it." : "") + (isT ? "" : '<p class="hint" id="propNote"><b>Decoration — not counted in %.</b> Crates, trees and cars are loose props (they need the editor patch v15 in the game build).</p>');
+    BIND.fX = function(v){ moveSel(+v, null); }; BIND.fZ = function(v){ moveSel(null, +v); }; }
+  el.innerHTML = h + warnHtml(def);
+}
+// ---- Structure / kết cấu (12/12): every member type of the building with its size (length × width × thickness, measured in the
+// game build), thickness × per type (post / wall / slab / roof) and one interior wall per storey: part.thk, read by main/editor-hook.js
+var TNAME = { post:"Posts / columns", wall:"Walls", slab:"Floors / slabs", roof:"Roof", other:"Other" };
+function structHtml(def, p, W){ var f = FOOT[sigOf(p)] || FOOT[sigOf(p, "p", true)] || {}, D = f.dims || {}, t = p.thk || {}, all = !!def.thick, h = "<h3>Structure</h3>", has = {};
+  var K = function(ty){ var v = +t[ty] > 0 ? +t[ty] : all ? 2 : 1; return v; };
+  var keys = Object.keys(D).sort(function(a, b){ return D[b].n - D[a].n; });
+  if(!keys.length) return h + '<p class="hint">No member sizes yet: open Show 3D or Play test once to measure this building.</p>';
+  h += '<table class="st" id="structTbl"><thead><tr><th>Member</th><th class="c">×</th><th class="c">Length</th><th class="c">Width</th><th class="c">Thickness</th></tr></thead><tbody>';
+  keys.forEach(function(k){ var d = D[k], kk = k.replace(/^\+/, ""), k2 = K(d.t), tn = d.Tmin === d.Tmax ? String(d.T) : d.Tmin + "–" + d.Tmax; has[d.t] = 1;
+    h += "<tr><td>" + esc(kn(kk)) + (k[0] === "+" ? " (interior)" : "") + ' <span class="muted">' + esc(TNAME[d.t] || d.t) + "</span></td><td class=\"c\">" + d.n + "</td><td class=\"c\">" + d.L + "</td><td class=\"c\">" + d.W + "</td><td class=\"c\">" + tn +
+      (k2 !== 1 && d.t !== "other" ? " → <b>" + r2(d.T*k2) + "</b>" : "") + "</td></tr>"; });
+  h += '</tbody></table><p class="hint">Metres, as built in the game. Length and width follow the shape above (storey height, bay size, scale).</p><div class="fields">';
+  ["post","wall","slab","roof"].forEach(function(ty){ if(!has[ty]) return; var id = "fTk_" + ty;
+    h += fld(id, TNAME[ty] + ": thickness ×", numIn(id, K(ty), 0.25, 0.5, 3));
+    BIND[id] = function(v){ var d = W(); v = Math.max(0.5, Math.min(3, Math.round(+v*4)/4)); d.thk = Object.assign({}, d.thk); if(v === (def.thick ? 2 : 1)) delete d.thk[ty]; else d.thk[ty] = v; if(!Object.keys(d.thk).length) delete d.thk; }; });
+  h += fld("fTkIn", "Interior walls", selIn("fTkIn", t.inner != null ? (t.inner ? "1" : "0") : all ? "1" : "0", [["0","None"],["1","1 per storey (along the long side)"]]), true) + "</div>";
+  BIND.fTkIn = function(v){ var d = W(); d.thk = Object.assign({}, d.thk); if((v === "1") === !!def.thick) delete d.thk.inner; else d.thk.inner = v === "1" ? 1 : 0; if(!Object.keys(d.thk).length) delete d.thk; };
+  h += '<div class="bar"><button class="btn sm" id="actThk2">Double thickness</button>' + (p.thk ? '<button class="btn sm ghost" id="actThk0">Thickness as the game</button>' : "") + "</div>";
+  h += '<p class="hint">Thicker members are heavier and bond on more area (outer faces stay, growth goes inward; overlaps are trimmed). Hit points only change with the level\'s thickhp. Show 3D or Play test to see it.' + (all ? " The level's thick test is on: ×2 is the default here." : "") + "</p>";
+  return h; }
+// ---- Base / chân đế (v3): writes def.base[id] (the game's L.base, read by v15-base at every start); "" = the level default ("*") or none
+function baseHtml(def, p, W){ var id = p.id || "A", bo = baseOf(def, id), pre = bo.own ? basePreset(bo.v) : "", sp = baseSpec(bo.v), all = (def.base || {})["*"], h = "<h3>Base / chân đế</h3>";
+  var cols = (partGroups(p).col || []).map(function(k){ return effKey(p, k); }), lad = cols.filter(function(k){ return LADK[k]; }).length, seen = (BASESEEN[S.cur] || {})[id];
+  h += '<p class="hint" id="baseNow"><b>Now:</b> ' + esc(baseText(bo.v)) + (bo.own ? " (set on this building)" : bo.all ? " (the level default *)" : " (no base setting in the level data)") +
+    (seen ? " · last build: " + esc(seen.rule + (seen.n ? " n" + seen.n : "") + (LANG === "vi" ? " trên " : " on ") + seen.piers + " ground piers") : bo.v != null ? " · last build: not applied" : "") + "</p>";
+  h += '<div class="fields">' + fld("fBase", "Base type", selIn("fBase", pre || "", [["", bo.all && !bo.own ? "Level default: " + basePreset(all) : "None (kit's own)"]].concat((BORDER.indexOf(pre) < 0 && pre ? [pre] : []).concat(BORDER).map(function(k){ return [k, k + " · " + (BNAME[k] || "")]; }))), true);
+  BIND.fBase = function(v){ var d = work(); d.base = d.base || {}; if(v) d.base[id] = v; else delete d.base[id]; if(!Object.keys(d.base).length) delete d.base; };
+  if(sp && (sp.rule === "tip" || sp.rule === "ring")){
+    var knob = function(k, v){ var d = work(), b = d.base = d.base || {}, cur = b[id] != null ? b[id] : b["*"], o = typeof cur === "object" && cur ? clone(cur) : { preset:basePreset(cur) || "weak" }, P0 = BASEP[o.preset] || {};
+      if(v === "" || v == null || +v === (P0[k] == null ? (k === "n" ? 2 : k === "reach" ? 1.6 : 0) : P0[k])) delete o[k]; else o[k] = +v;
+      b[id] = BKNOB.some(function(q){ return o[q] != null; }) || Object.keys(o).some(function(q){ return q !== "preset" && BKNOB.indexOf(q) < 0; }) ? o : o.preset; };
+    h += fld("fBn", "Piers lost before it goes (n)", selIn("fBn", sp.n || 2, [[1,"1 (weak)"],[2,"2 (stiff)"]]));
+    BIND.fBn = function(v){ knob("n", v); };
+    if((sp.n || 2) > 1){ h += fld("fBreach", "The two piers", selIn("fBreach", (sp.reach || 1.6) > 2 ? "2.6" : "1.6", [["1.6","Side by side"],["2.6","One may sit between"]])); BIND.fBreach = function(v){ knob("reach", v); }; }
+    if(sp.rule === "tip"){ h += fld("fBhold", "Far side holds (s)", numIn("fBhold", sp.hold || 0, 0.5, 0, 5)); BIND.fBhold = function(v){ knob("hold", Math.max(0, Math.min(5, Math.round(+v*2)/2))); }; }
+  }
+  h += "</div>";
+  if(cols.length && !lad && sp && sp.rule !== "keep" && sp.rule !== "none") h += '<p class="hint"><b>Not used here:</b> the ground storey is ' + esc(cols.map(matName).join(", ")) + '. The base rule acts on wood, brick and plain concrete piers only; steel and RC stand on their own physics (steel: 2 TNT stacked, RC: 3).</p>';
+  else h += '<p class="hint">Tip: the near side gives way in order and it falls towards the lost piers. Crush: it drops straight down. The game reads this as <code>base.' + esc(id) + '</code> in the level data.</p>';
+  return h; }
+function curveHtml(n){ var c = (DATA.curve || {})[n]; if(!c) return "";
+  return '<p class="hint" id="curveLine"><b>' + (LANG === "vi" ? "Kế hoạch L" : "Plan L") + n + ' (MATERIAL-CURVE):</b> <span data-noi18n>' + esc(c.tier + " · " + c.hero + " · " + c.mat + (LANG === "vi" ? " · chân đế: " : " · base: ") + c.base + (LANG === "vi" ? " · trụ " : " · pier ") + c.pier + (LANG === "vi" ? " TNT · đổ " : " TNT · drop ") + c.drop + " · TNT " + c.tnt) + "</span></p>"; }
+function moveSel(x, z){ var d = work(), s = S.sel, o = s.t === "part" ? d.parts[s.i] : s.t === "keep" ? d.keeps[s.i] : s.t === "prop" ? d.props[s.i] : null;
+  if(s.t === "tank"){ if(x != null) d.tanks[s.i][0] = x; if(z != null) d.tanks[s.i][1] = z; return; }
+  if(s.t === "part" && heroIds(d).indexOf(o.id || "A") >= 0){ var dx = x != null ? x - (o.x || 0) : 0, dz = z != null ? z - (o.z || 0) : 0; d.parts.forEach(function(p){ if(heroIds(d).indexOf(p.id || "A") >= 0){ p.x = r2((p.x || 0) + dx); p.z = r2((p.z || 0) + dz); } }); return; }
+  if(x != null) o.x = x; if(z != null) o.z = z; }
+function warnHtml(def){ var v = keepOut(def); if(!v.length) return ""; return '<div class="warn"><b>Inside the hero\'s fall ring (L32 rule: widest part + 8 m).</b> ' + v.map(function(x){ return esc(x.label) + " by " + x.by + " m"; }).join(" · ") + ". The hero's fall may take them for free.</div>"; }
+function renderLevel(){ var def = defOf(), tn = tntOf(def), tv = def.boss ? "boss" : (def.hard || def.tier === "H" || def.tier === "SH") ? "hard" : (def.tier === "T" || def.tier === "R") ? def.tier : "N";
+  $("lvPanel").innerHTML = "<h2>Level</h2><div class=\"fields\">" +
+    fld("fName", "Name", '<input id="fName" type="text" maxlength="40" value="' + esc(def.name || "") + '">', true) +
+    fld("fTnt", "TNT (" + TNT_MIN + "–" + tntTop() + ")", numIn("fTnt", tn, 1, TNT_MIN, tntTop())) +
+    fld("fPass", "PASS", '<input id="fPass" type="text" readonly value="' + Math.round(PASS*100) + (LANG === "vi" ? '% (cố định)' : '% (fixed)') + '">') +
+    fld("fTier", "Tier", selIn("fTier", tv, [["N","Normal"],["T","Normal · tutorial"],["R","Normal · breather"],["hard","Hard"],["boss","Boss"]])) +
+    fld("fYaw", "Camera yaw (rad)", numIn("fYaw", def.yaw == null ? 0.55 : def.yaw, 0.05, -3.15, 3.15)) +
+    fld("fZoom", "Camera zoom: hero fills", numIn("fZoom", def.fillMax == null ? 0.73 : def.fillMax, 0.01, 0.4, 0.95)) +
+    fld("fPad", "Sand pad size ×", numIn("fPad", def.lotK || 1, 0.25, 1, 3)) +
+    fld("fStreet", "Street in front", selIn("fStreet", def.street ? "1" : "0", [["0","No street"],["1","Street: keep it clear"]])) +
+    fld("fTip", "Tip (shown at the start)", '<textarea id="fTip" rows="2" maxlength="80">' + esc(def.tip || "") + "</textarea>", true) +
+    fld("fFtip", "Tip after a fail", '<textarea id="fFtip" rows="2" maxlength="140">' + esc(def.ftip || "") + "</textarea>", true) +
+    fld("fThick", "Thick test (D-blast-THICK): every building", selIn("fThick", def.thick ? "1" : "0", [["0","Off (as the game)"],["1","Members ×2 thick + 1 interior wall per storey"]]), true) +
+    fld("fBaseAll", "Base, every other building (*)", selIn("fBaseAll", basePreset((def.base || {})["*"]) || "", [["","None (each kit's own)"]].concat(BORDER.map(function(k){ return [k, k + " · " + (BNAME[k] || "")]; }))), true) +
+    "</div>" + curveHtml(S.cur) + (tn < TNT_MIN || tn > TNT_MAX ? '<p class="small muted" style="margin:0">This level has ' + tn + " TNT, outside the " + TNT_MIN + "–" + TNT_MAX + " standard. It stays as it is until you change it.</p>" : "") +
+    '<div class="bar"><button class="btn sm ghost" id="resetBtn">Reset to the game default</button></div>';
+  BIND.fBaseAll = function(v){ var d = work(); d.base = d.base || {}; if(v) d.base["*"] = v; else delete d.base["*"]; if(!Object.keys(d.base).length) delete d.base; };
+  BIND.fThick = function(v){ var d = work(); if(v === "1") d.thick = 1; else delete d.thick; };
+  BIND.fName = function(v){ work().name = v; }; BIND.fTnt = function(v){ work().charges = { tnt:Math.max(TNT_MIN, Math.min(tntTop(), v|0)) }; };
+  BIND.fYaw = function(v){ work().yaw = r2(+v); }; BIND.fZoom = function(v){ work().fillMax = Math.max(0.4, Math.min(0.95, r2(+v))); };
+  BIND.fPad = function(v){ var d = work(); if(+v > 1) d.lotK = +v; else delete d.lotK; }; BIND.fStreet = function(v){ var d = work(); if(v === "1") d.street = { at:3, max:0.1 }; else delete d.street; };
+  BIND.fTip = function(v){ work().tip = v; }; BIND.fFtip = function(v){ var d = work(); if(v) d.ftip = v; else delete d.ftip; };
+}
+function renderSend(){ var r = rec(), st = statusOf(), note = (r.doc && r.doc.khaiNote) || "", can = !!S.db && !S.readonly;
+  $("sendPanel").innerHTML = "<h2>Hand over</h2><div class=\"fields\">" + fld("fStatus", "Status", selIn("fStatus", st, STATUSES)) +
+    fld("fNote", "Note to Claude", '<textarea id="fNote" rows="3" placeholder="What should Claude polish? What must stay as you arranged it?">' + esc(note) + "</textarea>", true) + "</div>" +
+    '<div class="bar"><button class="btn sm" id="arrBtn"' + (can ? "" : " disabled") + '>Mark arranged</button><button class="btn grape" id="sendBtn" style="flex:1 1 180px"' + (can ? "" : " disabled") + ">Send to Claude polish</button>" +
+    '<button class="btn sm mint" id="apprBtn"' + (can ? "" : " disabled") + ">Approve</button></div>" +
+    (can ? (r.doc && r.doc.sentAt ? '<p class="small muted" style="margin:0">Sent ' + esc(String(r.doc.sentAt).slice(0, 16).replace("T", " ")) + " UTC</p>" : "") : '<p class="small muted" style="margin:0">Sending needs the shared store. This copy is not connected.</p>'); }
+var MET = [["expert","Expert win"],["sensible","Sensible win"],["naive","Naive win"],["minTnt","Min TNT"],["spareTnt","Spare TNT"],["timeS","Time (s)"],["pct","Destroyed %"]];
+function renderClaude(){ var p = S.polish[LID(S.cur)], el = $("claudePanel"), def = defOf();
+  if(!p){ el.innerHTML = '<h2>Claude</h2><p class="small muted" style="margin:0">Nothing from Claude yet. After you send this level, Claude\'s polish, the bot numbers and a note appear here.</p>'; return; }
+  var m = p.metrics || {}, h = "<h2>Claude" + (p.updatedAt ? ' <span class="muted" style="text-transform:none;letter-spacing:0">· ' + esc(String(p.updatedAt).slice(0, 16).replace("T", " ")) + " UTC</span>" : "") + "</h2>";
+  if(p.note) h += '<p style="margin:0;white-space:pre-wrap" data-noi18n>' + esc(p.note) + "</p>";
+  h += '<div class="tiles">' + MET.map(function(k){ return '<div class="tile"><b>' + esc(m[k[0]] == null ? "–" : m[k[0]]) + "</b><span>" + k[1] + "</span></div>"; }).join("") + "</div>";
+  var pd = parseDef(p.def), rows = [], cur = { name:def.name, tnt:tntOf(def), tier:tierName(def), yaw:def.yaw, fillMax:def.fillMax, tip:def.tip, ftip:def.ftip };
+  var fields = Object.assign({}, pd ? { name:pd.name, tnt:tntOf(pd), tier:tierName(pd), yaw:pd.yaw, fillMax:pd.fillMax, tip:pd.tip, ftip:pd.ftip } : {}, p.fields || {});
+  Object.keys(fields).forEach(function(k){ var a = cur[k], b = fields[k]; if(b == null) return; rows.push("<tr><td>" + esc(k) + "</td><td>" + (String(a) === String(b) ? esc(b) + ' <span class="muted">(same)</span>' : '<span class="muted">' + esc(a == null ? "–" : a) + "</span> → <b>" + esc(typeof b === "object" ? JSON.stringify(b) : b) + "</b>") + "</td></tr>"); });
+  if(pd){ var np = (pd.parts || []).length, nk = (pd.keeps || []).length, nt = Array.isArray(pd.tanks) ? pd.tanks.length : 0; rows.push("<tr><td>layout</td><td>" + np + " buildings · " + nk + " protected · " + nt + " barrels" + (JSON.stringify(pd) === JSON.stringify(def) ? ' <span class="muted">(the level you see)</span>' : "") + "</td></tr>"); }
+  if(rows.length) h += '<table class="diff">' + rows.join("") + "</table>";
+  if(pd && JSON.stringify(pd) !== JSON.stringify(def)) h += '<div class="bar"><button class="btn sm grape" id="useClaude">Use Claude\'s version</button><span class="small muted">Undo brings yours back.</span></div>';
+  el.innerHTML = h; }
+function renderPanels(){ p3Check(); if(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && $("vLayout").contains(document.activeElement) && renderPanels.hold) return;
+  renderSel(); renderLevel(); renderSend(); renderClaude(); }
+function renderHead(){ var def = defOf(); $("lvTitle").textContent = "L" + S.cur + " · " + (def.name || "Untitled"); var st = statusOf(); $("lvStatus").dataset.st = st; $("lvStatus").textContent = STNAME[st]; setSave(); }
+// field events (delegated): typing updates the def without re-rendering; leaving the field re-renders
+var typing = false;
+$("vLayout").addEventListener("input", function(e){ var t = e.target, id = t.id; if(id === "fNote" || id === "fStatus") return; if(!BIND[id]) return;
+  if(!typing){ pushUndo(); typing = true; } if(t.type === "number" && (t.value === "" || isNaN(+t.value))) return; BIND[id](t.value); rec().dirty = true; scheduleSave(S.cur); draw(); renderHead(); p3Check(); });
+$("vLayout").addEventListener("change", function(e){ var t = e.target, id = t.id;
+  if(id === "fTile"){ swapHero(t.value); return; } if(id === "fTier"){ setTier(t.value); return; }
+  if(id === "fStatus"){ setStatus(t.value); return; }
+  if(id === "fNote"){ var r = rec(); r.doc = Object.assign({}, r.doc || {}, { khaiNote:t.value }); if(!r.def) r.def = clone(DEFAULTS[S.cur - 1]); r.dirty = true; scheduleSave(S.cur); return; }
+  if(!BIND[id]) return; if(!typing) pushUndo(); typing = false; if(t.tagName === "SELECT" || t.type !== "number" || t.value !== "") BIND[id](t.value); commit(); });
+$("vLayout").addEventListener("click", function(e){ var b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.step){ var inp = $(b.dataset.step), v = r2((+inp.value || 0) + (+b.dataset.d)); if(inp.min !== "" ) v = Math.max(+inp.min, v); if(inp.max !== "") v = Math.min(+inp.max, v); inp.value = v; if(BIND[inp.id]){ pushUndo(); BIND[inp.id](v); commit({ quiet:true }); var f = S.sel && $("selPanel").contains(inp); if(f) renderSel(); } return; }
+  if(b.dataset.add){ add(b.dataset.add); return; }
+  var id = b.id;
+  if(id === "actTierAdd"){ edit(function(d){ var q = d.parts[S.sel.i], t = q.tiers[q.tiers.length - 1], cx = Math.max(1, (t.cx || 2) - 1), cz = Math.max(1, (t.cz || 2) - 1), n = { f:3, cx:cx, cz:cz, mat:t.mat || "conc", skin:t.skin || "full" };
+      var ox = (t.ox || 0) + ((t.cx || 2) - cx)/2, oz = (t.oz || 0) + ((t.cz || 2) - cz)/2; if(ox) n.ox = ox; if(oz) n.oz = oz; q.tiers.push(n); }); return; }
+  if(id === "actThk2"){ edit(function(d){ var q = d.parts[S.sel.i]; q.thk = Object.assign({}, q.thk, { post:2, wall:2, slab:2, roof:2 }); }); return; }
+  if(id === "actThk0"){ edit(function(d){ delete d.parts[S.sel.i].thk; }); return; }
+  if(id === "actTierDel"){ edit(function(d){ var q = d.parts[S.sel.i]; if(q.tiers.length > 1) q.tiers.pop(); }); return; }
+  if(id === "actRot") rotateSel(); else if(id === "actDup") dupSel(); else if(id === "actCopy") copySel(); else if(id === "actStyle") pasteStyle();
+  else if(id === "pasteBtn") pasteClip(); else if(id === "clipClear"){ S.clip = null; try{ localStorage.removeItem(CLIPK); }catch(x){} renderClip(); renderSel(); } else if(id === "actDel") removeSel(); else if(id === "undoBtn") undo();
+  else if(id === "resetBtn"){ if(b.dataset.sure){ edit(function(){ rec().def = clone(DEFAULTS[S.cur - 1]); S.sel = null; }); fitView(); draw(); toast("Back to the game default. Undo brings your version back."); } else { b.dataset.sure = 1; b.textContent = "Tap again to reset this level"; b.classList.remove("ghost"); b.classList.add("coral"); } }
+  else if(id === "arrBtn") setStatus("arranged").then(function(ok){ if(ok) toast("Marked as arranged"); });
+  else if(id === "apprBtn") setStatus("approved", { approvedAt:new Date().toISOString() }).then(function(ok){ if(ok) toast("Approved"); });
+  else if(id === "sendBtn"){ var note = $("fNote").value; setStatus("sent", { khaiNote:note, sentAt:new Date().toISOString() }).then(function(ok){ toast(ok ? "Sent to Claude for polish" : "Could not send: not saved"); }); }
+  else if(id === "useClaude"){ var pd = parseDef((S.polish[LID(S.cur)] || {}).def); if(pd){ edit(function(){ rec().def = pd; S.sel = null; }); fitView(); draw(); toast("Now showing Claude's version"); } }
+  else if(id === "prevLv") openLevel(S.cur > 1 ? S.cur - 1 : N); else if(id === "nextLv") openLevel(S.cur < N ? S.cur + 1 : 1);
+});
+document.addEventListener("keydown", function(e){ if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ""))) return; if($("vLayout").hidden || !$("playOver").hidden) return;
+  if((e.key === "z" || e.key === "Z") && (e.metaKey || e.ctrlKey)){ e.preventDefault(); undo(); }
+  else if((e.key === "d" || e.key === "D") && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey){ if(S.sel && S.sel.t !== "cam"){ e.preventDefault(); dupSel(); } } else if(e.key === "r" || e.key === "R"){ var s = S.sel, d = defOf(); if(s && ((s.t === "part" && simpleMass(d.parts[s.i])) || s.t === "keep" || (s.t === "prop" && d.props[s.i].k === "car"))) rotateSel(); }
+  else if((e.key === "Delete" || e.key === "Backspace") && S.sel && S.sel.t !== "cam" && !(S.sel.t === "part" && heroIds(defOf()).indexOf(defOf().parts[S.sel.i].id || "A") >= 0)){ e.preventDefault(); removeSel(); } });
+
+// ------------------------------------------------------------------ level list + sheet
+function renderList(){ if($("vLevels").hidden) return; var counts = { all:N }; STATUSES.forEach(function(s){ counts[s[0]] = 0; }); for(var n = 1; n <= N; n++) counts[statusOf(n)]++;
+  counts.focus = Math.min(10, N); $("filters").innerHTML = [["focus","Levels 1–10"],["all","All"]].concat(STATUSES).map(function(s){ return '<button class="chip" data-f="' + s[0] + '" aria-pressed="' + (S.filter === s[0]) + '">' + esc(s[1]) + " " + counts[s[0]] + "</button>"; }).join("");
+  var h = ""; for(n = 1; n <= N; n++){ var d = defOf(n), st = statusOf(n), r = rec(n); if(S.filter === "focus" ? n > 10 : S.filter !== "all" && S.filter !== st) continue;
+    h += '<button class="lv" data-n="' + n + '" data-hard="' + (tierName(d) === "Hard" ? 1 : 0) + '" data-boss="' + (d.boss ? 1 : 0) + '"><span class="n">' + n + '</span><span class="nm" data-noi18n>' + esc(d.name || "Untitled") + '</span><span class="pill" data-st="' + st + '">' + esc(STNAME[st]) + '</span><span class="meta num">TNT ' + tntOf(d) + " · " + tierName(d) + " · " + esc(d.heroId || "") + (S.polish[LID(n)] ? " · Claude ✓" : "") + (r.doc && r.doc.def ? "" : " · game default") + "</span></button>"; }
+  $("list").innerHTML = h || '<p class="muted">No level has this status.</p>'; }
+$("vLevels").addEventListener("click", function(e){ var f = e.target.closest("[data-f]"); if(f){ S.filter = f.dataset.f; renderList(); return; } var b = e.target.closest("[data-n]"); if(b){ openLevel(+b.dataset.n); location.hash = "#layout"; } });
+function fbOf(n){ var f = S.feedback[LID(n)]; if(!f) return null; var avg = function(k){ if(f[k] != null) return f[k]; var t = (f.testers || []).map(function(x){ return +x[k]; }).filter(function(v){ return !isNaN(v); }); return t.length ? Math.round(t.reduce(function(a, b){ return a + b; }, 0)/t.length*10)/10 : null; };
+  var notes = f.notes || (f.testers || []).map(function(x){ return x.notes ? (x.who ? x.who + ": " : "") + x.notes : ""; }).filter(Boolean).join(" · ");
+  return { design:avg("design"), feel:avg("feel"), difficulty:avg("difficulty"), notes:notes, n:(f.testers || []).length || f.count || null }; }
+function renderSheet(){ if($("vSheet").hidden) return; var c = function(v){ return '<td class="c">' + esc(v == null || v === "" ? "–" : v) + "</td>"; };
+  var h = "<thead><tr><th>Level</th><th>Status</th><th class=\"c\">TNT</th><th>Tier</th><th class=\"c\">Expert</th><th class=\"c\">Sensible</th><th class=\"c\">Naive</th><th class=\"c\">Min TNT</th><th class=\"c\">Spare</th><th class=\"c\">Time s</th><th class=\"c\">%</th><th class=\"c\">Design</th><th class=\"c\">Feel</th><th class=\"c\">Difficulty</th><th>Playtest notes</th><th>Claude's note</th></tr></thead><tbody>";
+  for(var n = 1; n <= N; n++){ var d = defOf(n), st = statusOf(n), p = S.polish[LID(n)] || {}, m = p.metrics || {}, f = fbOf(n) || {}, rv = rec(n).doc || {};
+    h += '<tr data-n="' + n + '"><td><b>L' + n + "</b> <span data-noi18n>" + esc(d.name || "") + '</span></td><td><span class="pill" data-st="' + st + '">' + esc(STNAME[st]) + "</span></td>" + c(tntOf(d)) + "<td>" + tierName(d) + "</td>" + c(m.expert) + c(m.sensible) + c(m.naive) + c(m.minTnt) + c(m.spareTnt) + c(m.timeS) + c(m.pct) + c(f.design) + c(f.feel) + c(f.difficulty) +
+      '<td class="note">' + esc(f.notes || "") + (rv.text ? (f.notes ? "<br>" : "") + "<i>Review 11/11: " + esc(rv.verdict || "") + " " + esc(rv.text) + "</i>" : "") + '</td><td class="note">' + esc(p.note || "") + "</td></tr>"; }
+  $("sheet").innerHTML = h + "</tbody>"; }
+$("sheet").addEventListener("click", function(e){ var r = e.target.closest("tr[data-n]"); if(r){ openLevel(+r.dataset.n); location.hash = "#layout"; } });
+
+// ------------------------------------------------------------------ views
+function openLevel(n){ if(saveTimers[S.cur] && rec().dirty) saveLevel(S.cur); S.cur = Math.max(1, Math.min(N, n|0)); S.sel = null; S.undo = []; $("undoBtn").disabled = true; S.view.fit = true; ls.set("cbEditorLevel", String(S.cur)); if(!$("vLayout").hidden){ fitView(); renderLayout(); } }
+function renderLayout(){ if($("vLayout").hidden) return; renderHead(); renderPanels(); draw(); }
+function renderAll(){ renderList(); renderSheet(); if(!$("vLayout").hidden){ var ae = document.activeElement; if(ae && $("vLayout").contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){ renderHead(); renderClaude(); draw(); } else renderLayout(); } }
+function route(){ var v = (location.hash || "").replace("#", ""); if(["levels","layout","sheet"].indexOf(v) < 0) v = "levels";
+  $("vLevels").hidden = v !== "levels"; $("vLayout").hidden = v !== "layout"; $("vSheet").hidden = v !== "sheet";
+  [["tabLevels","levels"],["tabLayout","layout"],["tabSheet","sheet"]].forEach(function(t){ if(t[1] === v) $(t[0]).setAttribute("aria-current", "page"); else $(t[0]).removeAttribute("aria-current"); });
+  if(route.v !== v){ route.v = v; try{ window.scrollTo(0, 0); }catch(e){} }
+  if(v === "layout"){ sizeCanvas(); renderLayout(); } else if(v === "levels") renderList(); else renderSheet(); }
+window.addEventListener("hashchange", route); window.addEventListener("resize", sizeCanvas);
+if(window.ResizeObserver) new ResizeObserver(function(){ if(!$("vLayout").hidden) sizeCanvas(); }).observe($("plan"));
+var mq = window.matchMedia("(prefers-color-scheme: dark)"), reTheme = function(){ readColors(); draw(); }; if(mq.addEventListener) mq.addEventListener("change", reTheme);
+new MutationObserver(reTheme).observe(document.documentElement, { attributes:true, attributeFilter:["data-theme"] });
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ draw(); });
+$("seedBtn").onclick = seedDefaults;
+
+// ------------------------------------------------------------------ export
+function exportJson(){ return JSON.stringify(defOf()); }
+$("exportBtn").onclick = function(){ $("expTitle").textContent = "L" + S.cur + " · " + (defOf().name || "") + " · level def"; $("expText").value = exportJson(); $("expOver").hidden = false; };
+$("expClose").onclick = function(){ $("expOver").hidden = true; };
+$("expCopy").onclick = function(){ var t = $("expText"); var done = function(){ toast("Copied"); }, sel = function(){ t.focus(); t.select(); toast("Selected: copy it from the menu"); };
+  try{ navigator.clipboard.writeText(t.value).then(done, sel); }catch(e){ sel(); } };
+
+// ------------------------------------------------------------------ play test: the real game build, in a frame
+var GAMES = [], GAME_HTML = null;
+function gameHtml(){ if(GAME_HTML) return Promise.resolve(GAME_HTML);
+  var b64 = $("gameGz").textContent.trim(), bin = atob(b64), u8 = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  if(typeof DecompressionStream === "undefined") return Promise.reject(new Error("no-gzip"));
+  return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).text().then(function(t){ GAME_HTML = t; return t; }); }
+// one game frame (the play test, or the 3D preview): boot, then talk to the editor hook over postMessage
+function Game(holder, title){ var G = { frame:null, ready:false, wait:{}, seq:0, onReady:null, phase:"" };
+  G.ask = function(cmd, extra){ return new Promise(function(res){ if(!G.frame){ res(null); return; } var id = "q" + (++G.seq); G.wait[id] = res; setTimeout(function(){ if(G.wait[id]){ delete G.wait[id]; res(null); } }, 8000);
+    try{ G.frame.contentWindow.postMessage(Object.assign({ cb:"editor", cmd:cmd, id:id }, extra || {}), "*"); }catch(e){ res(null); } }); };
+  G.boot = function(useFile){ return new Promise(function(res){ if(G.frame) G.frame.remove(); G.ready = false;
+    var f = G.frame = document.createElement("iframe"); f.title = title; f.setAttribute("allow", "autoplay; fullscreen");
+    var t = setTimeout(function(){ G.onReady = null; res(false); }, 30000); G.onReady = function(){ clearTimeout(t); G.onReady = null; res(true); };
+    if(useFile){ f.src = "game.html"; holder.appendChild(f); }
+    else gameHtml().then(function(h){ f.srcdoc = h; holder.appendChild(f); }, function(){ clearTimeout(t); G.onReady = null; res(false); }); }); };
+  G.ensure = function(){ return G.frame && G.ready ? Promise.resolve(true) : G.boot(false).then(function(ok){ return ok || G.boot(true); }); };
+  G.kill = function(){ if(G.frame){ G.frame.remove(); G.frame = null; } G.ready = false; G.phase = ""; };
+  GAMES.push(G); return G; }
+window.addEventListener("message", function(ev){ var m = ev.data; if(!m || m.cb !== "editor-reply") return; var G = GAMES.filter(function(g){ return g.frame && g.frame.contentWindow === ev.source; })[0]; if(!G) return;
+  if(m.id === "ready"){ G.ready = true; if(G.onReady) G.onReady(); return; } var w = G.wait[m.id]; if(w){ delete G.wait[m.id]; w(m.ok ? m.data : null); } });
+function takeInfo(G){ return G.ask("info").then(function(i){ if(i && i.members){ if(i.contactK == null) i.contactK = INFO.contactK; INFO = i; } }); }
+var PLAY = Game($("playOver"), "City Blast! play test"); PLAY.poll = null; PLAY.err = null; PLAY.measured = false;
+function playMsg(t){ var e = $("playMsg"); e.hidden = !t; e.innerHTML = t ? "<p>" + t + "</p>" : ""; }
+function playTest(){ var n = S.cur, def = clone(defOf()); PLAY.phase = ""; PLAY.err = null; PLAY.measured = false; PLAY.n = n; if(P3.on) p3Toggle(false);
+  $("playTitle").textContent = "L" + n + " · " + (def.name || "") ; $("playState").textContent = "loading the game…"; $("playOver").hidden = false; playMsg("");
+  var go = function(){ return PLAY.ask("play", { i:n - 1, def:def }).then(function(r){ if(r == null){ PLAY.err = "The game did not take the level."; playMsg(PLAY.err); return; }
+    clearInterval(PLAY.poll); PLAY.poll = setInterval(function(){ if(!PLAY.frame) return; PLAY.ask("state").then(function(s){ if(!s) return; PLAY.phase = s.phase; PLAY.screen = s.screen;
+      $("playState").textContent = s.phase === "build" ? "building…" : s.phase === "plan" ? s.total + " TNT · place them, then BLAST" : s.phase === "done" ? "finished · " + Math.round((s.pct || 0)*100) + "%" : Math.round((s.pct || 0)*100) + "% down";
+      if(s.phase === "plan" && !PLAY.measured){ PLAY.measured = true; takeInfo(PLAY); PLAY.ask("measure").then(function(m){ if(m){ learnFoot(def, m); draw(); renderPanels(); } }); } }); }, 600); }); };
+  return PLAY.ensure().then(function(ok){ if(!ok){ PLAY.err = "The game could not start in this view."; $("playState").textContent = ""; playMsg("The game build could not start here. Export the level and open it in the game build instead."); return false; } return go(); }); }
+function closePlay(){ clearInterval(PLAY.poll); PLAY.kill(); $("playOver").hidden = true; }
+$("playBtn").onclick = playTest; $("playClose").onclick = closePlay; $("playRestart").onclick = function(){ playTest(); };
+
+// ------------------------------------------------------------------ 3D preview: the same game, HUD off, rebuilt after each change
+var P3 = Game($("p3Box"), "City Blast! 3D preview"); P3.on = false; P3.want = ""; P3.timer = null; P3.poll = null; P3.result = ""; P3.measured = false; P3.def = null;
+function p3Focus(){ var d = defOf(), s = S.sel; if($("p3Focus").value !== "sel" || !s) return null; if(s.t === "part") return d.parts[s.i] ? (d.parts[s.i].id || "A") : null; if(s.t === "keep") return "k" + s.i; return null; }
+function p3Say(){ var e = $("p3State"); if(!P3.on) return; e.textContent = (P3.err ? P3.err : P3.phase === "plan" ? "Standing. Drag to turn, pinch to zoom." : P3.phase === "" || P3.phase === "build" ? "Building…" : "Blast running…") + (P3.result ? " " + P3.result : ""); }
+function p3Update(now){ if(!P3.on) return; clearTimeout(P3.timer); P3.timer = setTimeout(function(){ var def = clone(defOf()), n = S.cur, foc = p3Focus(); P3.result = ""; P3.err = ""; P3.phase = ""; P3.measured = false; p3Say();
+  P3.ensure().then(function(ok){ if(!P3.on) return; if(!ok){ P3.err = "The 3D view could not start here. Play test or Export still work."; p3Say(); return; } P3.def = def; return P3.ask("play", { i:n - 1, def:def, opts:{ preview:true, focus:foc } }); }); }, now ? 0 : 800); }
+function p3Check(){ if(!P3.on) return; var w = JSON.stringify([S.cur, defOf(), p3Focus()]); if(w !== P3.want){ P3.want = w; p3Update(); } }
+function p3Toggle(on){ P3.on = on; $("p3Body").hidden = !on; $("p3Toggle").textContent = on ? "Hide 3D" : "Show 3D"; $("p3Toggle").setAttribute("aria-pressed", String(on)); clearInterval(P3.poll);
+  if(!on){ clearTimeout(P3.timer); P3.kill(); P3.want = ""; return; }
+  P3.want = JSON.stringify([S.cur, defOf(), p3Focus()]); p3Update(true);
+  P3.poll = setInterval(function(){ if(!P3.frame || !P3.ready) return; P3.ask("state").then(function(s){ if(!s) return; P3.phase = s.phase; p3Say();
+    if(s.phase === "plan" && !P3.measured && P3.def){ P3.measured = true; var d = P3.def; takeInfo(P3); P3.ask("measure").then(function(m){ if(m){ learnFoot(d, m); draw(); renderPanels(); } }); } }); }, 700); }
+function stageName(key, share, dead){ var m = INFO.members[key] || {}, rc = INFO.rc; if(dead) return "it broke"; if(share <= 0.001) return "no damage";
+  return Math.round(share*100) + "% damage" + (m.rc && rc ? (share >= rc.s2 ? ": cover gone, rebar shows, still carries" : share >= rc.s1 ? ": chips and hairline cracks" : ": no mark") : ": still stands"); }
+function p3Blast(n){ var foc = p3Focus() || heroIds(defOf())[0]; if(P3.phase !== "plan"){ toast("Wait until the building stands"); return; } if(/^k/.test(foc)){ toast("Charges never damage a protected building"); return; }
+  P3.result = ""; P3.ask("blast", { part:foc, n:n }).then(function(b){ if(!b){ P3.result = "Nothing to blast on this building."; p3Say(); return; }
+    setTimeout(function(){ P3.ask("blastResult").then(function(r){ if(!r) return; P3.last = r; P3.result = n + " TNT on one " + r.before.key + " (" + Math.round(r.before.hp0) + " hp): " + stageName(r.before.key, r.share, r.after.dead) + "."; p3Say(); }); }, 2600); }); }
+$("p3Toggle").onclick = function(){ p3Toggle(!P3.on); }; $("p3Focus").onchange = function(){ p3Check(); }; $("p3B1").onclick = function(){ p3Blast(1); }; $("p3B2").onclick = function(){ p3Blast(2); }; $("p3Re").onclick = function(){ p3Update(true); };
+
+// ------------------------------------------------------------------ language (15/11): Vietnamese by default, VI / EN toggle. Display text only:
+// every text node, option and aria-label / title / placeholder is translated after it is rendered (the English stays the source); data keys and ids never change
+var LANG = (ls.get("cbEditorLang") === "en") ? "en" : "vi";
+var VIX = { "All":"Tất cả", "Draft":"Nháp", "Khai arranged":"Khai đã xếp", "Sent for polish":"Đã gửi chỉnh", "Polished":"Đã chỉnh", "Approved":"Đã duyệt",
+  "Levels":"Màn chơi", "Layout":"Bố cục", "Sheet":"Bảng", "Level":"Màn", "Name":"Tên", "Tier":"Độ khó", "Status":"Trạng thái", "Roof":"Mái", "Small":"Nhỏ", "Big":"Lớn",
+  "Yes":"Có", "No":"Không", "None":"Không có", "Normal":"Thường", "Hard":"Khó", "Boss":"Boss", "Tutorial":"Có dạy", "Breather":"Nghỉ", "Hospital":"Bệnh viện", "School":"Trường học",
+  "Barrel":"Thùng nổ", "Tree":"Cây", "Car":"Xe", "Crates":"Thùng gỗ", "Close":"Đóng", "Copy":"Chép", "Restart":"Chơi lại", "Rebuild":"Dựng lại", "Undo":"Hoàn tác", "Paste":"Dán",
+  "Shape":"Hình dáng", "Materials":"Chất liệu", "Strength":"Độ cứng", "Floors":"Sàn", "Walls":"Tường", "Glass":"Kính", "Duplicate":"Nhân bản", "Delete":"Xoá", "Claude":"Claude",
+  "Design":"Thiết kế", "Feel":"Cảm giác", "Difficulty":"Độ khó", "Expert":"Chuyên gia", "Sensible":"Hợp lý", "Naive":"Ngây thơ", "Spare":"Dư", "Sent":"Đã gửi", "Iron":"Sắt", "Stone":"Đá",
+  "Post":"Cột nhỏ", "Column":"Cột", "Tank":"Bồn", "Wood":"Gỗ", "Brick":"Gạch", "Concrete":"Bê tông", "Steel":"Thép", "RC":"BTCT", "Clear glass":"Kính trong", "draft":"nháp" };
+// fragments, longest first; a fragment that starts / ends with a letter matches whole words only
+var VIF = [
+  // 12/12: structure panel, thick test, levels 1-10
+  ["Levels 1–10", "Màn 1–10"], ["Structure", "Kết cấu"], ["Member", "Cấu kiện"], ["Length", "Dài"], ["Width", "Rộng"], ["Thickness", "Dày"],
+  ["Posts / columns", "Cột"], ["Floors / slabs", "Sàn"], ["Roof", "Mái"], ["Other", "Khác"], [": thickness ×", ": độ dày ×"], ["(interior)", "(tường trong)"],
+  ["Interior walls", "Tường ngăn trong"], ["1 per storey (along the long side)", "1 tường mỗi tầng (dọc cạnh dài)"], ["Double thickness", "Dày gấp đôi"], ["Thickness as the game", "Độ dày như game"],
+  ["Metres, as built in the game. Length and width follow the shape above (storey height, bay size, scale).", "Đơn vị mét, đo trong game. Dài và rộng theo Hình dáng ở trên (chiều cao tầng, khoang, tỉ lệ)."],
+  ["No member sizes yet: open Show 3D or Play test once to measure this building.", "Chưa có kích thước cấu kiện: mở Xem 3D hoặc Chơi thử một lần để đo toà này."],
+  ["Thicker members are heavier and bond on more area (outer faces stay, growth goes inward; overlaps are trimmed). Hit points only change with the level's thickhp. Show 3D or Play test to see it.",
+   "Cấu kiện dày hơn thì nặng hơn và liên kết trên diện tích lớn hơn (mặt ngoài giữ nguyên, dày vào phía trong; chỗ chồng nhau được cắt bớt). Máu chỉ đổi khi màn có thickhp. Xem 3D hoặc Chơi thử để thấy."],
+  ["The level's thick test is on: ×2 is the default here.", "Màn đang bật thử dày: mặc định ở đây là ×2."],
+  ["Thick test (D-blast-THICK): every building", "Thử dày (D-blast-THICK): mọi toà"], ["Off (as the game)", "Tắt (như game)"],
+  ["Members ×2 thick + 1 interior wall per storey", "Cấu kiện dày ×2 + 1 tường trong mỗi tầng"],
+  ["One row per level: what is saved, what Claude's bots measured, what playtesters scored. Tap a row to open it.", "Mỗi màn một dòng: đã lưu gì, bot của Claude đo được gì, người chơi thử chấm gì. Chạm một dòng để mở."],
+  ["You are looking at the game's own levels. Load them to start saving changes for everyone.", "Bạn đang xem các màn gốc của game. Nạp chúng vào để bắt đầu lưu thay đổi cho mọi người."],
+  ["No levels are saved yet.", "Chưa có màn nào được lưu."], ["Load game defaults", "Nạp màn gốc của game"], ["Loading", "Đang nạp"], ["levels loaded", "màn đã nạp"],
+  ["This copy is not connected to the shared level store. You can look, edit, play test and export; nothing is saved.", "Bản này không nối với kho màn chung. Bạn có thể xem, sửa, chơi thử và xuất; không có gì được lưu."],
+  ["The shared level store is not available in this view. You can look, edit, play test and export; nothing is saved.", "Kho màn chung không dùng được ở đây. Bạn có thể xem, sửa, chơi thử và xuất; không có gì được lưu."],
+  ["The saved levels can't be reached yet. What you see are the game's defaults; saved changes will appear when the store answers.", "Chưa tới được các màn đã lưu. Đang hiện màn gốc; thay đổi đã lưu sẽ hiện khi kho trả lời."],
+  ["The shared level store stopped answering (", "Kho màn chung ngừng trả lời ("], ["). What you see may be out of date.", "). Những gì bạn thấy có thể đã cũ."],
+  ["You can view this page but not save to it. Changes stay on this device until you close the page.", "Bạn xem được trang này nhưng không lưu được. Thay đổi chỉ ở máy này tới khi đóng trang."],
+  ["The shared store is full: nothing was saved.", "Kho chung đã đầy: không lưu được."], ["Could not save. It will retry on the next change.", "Không lưu được. Sẽ thử lại ở lần sửa sau."],
+  ["Saved for everyone", "Đã lưu cho mọi người"], ["Connecting…", "Đang kết nối…"], ["Offline copy", "Bản ngoại tuyến"], ["Not connected", "Chưa kết nối"], ["Connection lost", "Mất kết nối"], ["Still loading…", "Vẫn đang nạp…"],
+  ["not saved (offline)", "chưa lưu (ngoại tuyến)"], ["view only", "chỉ xem"], ["saving…", "đang lưu…"], ["unsaved", "chưa lưu"], ["saved", "đã lưu"], ["game default", "màn gốc"],
+  ["City Blast Level Editor", "City Blast · Trình sửa màn"], ["Top-down plan of the lot. Drag a building to move it. Pinch or scroll to zoom.", "Mặt bằng nhìn từ trên. Kéo toà nhà để di chuyển. Chụm hoặc cuộn để zoom."],
+  ["Previous level", "Màn trước"], ["Next level", "Màn sau"], ["Zoom in", "Phóng to"], ["Zoom out", "Thu nhỏ"], ["Fit the whole lot", "Xem cả bãi"], ["Add to the lot", "Thêm vào bãi"], ["Filter by status", "Lọc theo trạng thái"], ["Views", "Chế độ xem"],
+  ["Forget the copied design", "Bỏ thiết kế đã chép"], ["What the 3D view shows", "Khung 3D hiện gì"], ["less", "bớt"], ["more", "thêm"],
+  ["+ Building", "+ Toà nhà"], ["+ Protected", "+ Toà cần giữ"], ["+ Barrel", "+ Thùng nổ"], ["+ Crates", "+ Thùng gỗ"], ["+ Tree", "+ Cây"], ["+ Car", "+ Xe"],
+  ["▶ Play test", "▶ Chơi thử"], ["Play test", "Chơi thử"], ["Export JSON", "Xuất JSON"], ["3D preview · the real game", "Xem trước 3D · game thật"], ["Show 3D", "Xem 3D"], ["Hide 3D", "Ẩn 3D"],
+  ["Selected building", "Toà đang chọn"], ["Whole level", "Cả màn"], ["Test blast · 1 TNT", "Nổ thử · 1 TNT"], ["Level def", "Dữ liệu màn"], ["· level def", "· dữ liệu màn"],
+  ["The level in the game's schema (one entry of", "Màn theo cấu trúc dữ liệu của game (một mục của"], ["). Paste it into the level file or hand it to Claude.", "). Dán vào file màn hoặc đưa cho Claude."],
+  ["Game build:", "Bản game:"], ["grid", "lưới"], ["x → right, z → street side", "x → phải, z → phía đường"], ["Copied", "Đã chép"], ["Selected: copy it from the menu", "Đã chọn: chép từ menu"],
+  ["Nothing selected", "Chưa chọn gì"], ["Tap a building, a barrel or the camera on the plan. Drag to move. Drag empty ground to pan, pinch to zoom.", "Chạm một toà nhà, thùng nổ hoặc camera trên mặt bằng. Kéo để di chuyển. Kéo chỗ trống để lướt, chụm để zoom."],
+  ["Opening camera", "Camera mở màn"], ["Yaw (rad, 0 = from the street)", "Góc camera (rad, 0 = từ phía đường)"], ["Drag the camera round the lot to set where the level opens from.", "Kéo camera quanh bãi để chọn hướng nhìn lúc mở màn."],
+  ["Hero building", "Toà chính"], ["Drop lot", "Bãi đổ"], ["drop lot", "bãi đổ"], ["This changes the hero.", "Việc này đổi toà chính."],
+  ["Rule D-blast-HERO-PROC: difficulty is set by the surroundings, not the hero. Its material and base follow the plan (D-blast-MATCURVE). It is your call here; Claude re-runs the bots after.", "Luật D-blast-HERO-PROC: độ khó do xung quanh quyết định, không phải toà chính. Chất liệu và chân đế theo kế hoạch (D-blast-MATCURVE). Bạn quyết; sau đó Claude chạy lại bot."],
+  ["Hero tile (Figma id)", "Mẫu toà chính (mã Figma)"], ["Hero tile", "Mẫu toà chính"], ["Switch language", "Đổi ngôn ngữ"], ["Floors", "Sàn"], ["Walls", "Tường"], ["Khai arranged", "Khai đã xếp"], ["Sent for polish", "Đã gửi chỉnh"], ["Polished", "Đã chỉnh"], ["Approved", "Đã duyệt"], ["Draft", "Nháp"], ["All", "Tất cả"], ["(MATERIAL-CURVE):", "(MATERIAL-CURVE):"], ["· base:", "· chân đế:"], ["· pier", "· trụ"], ["· drop", "· đổ"],
+  ["Storeys (each = 2 floors seen)", "Số tầng (mỗi tầng = 2 sàn nhìn thấy)"], ["Storey height (m)", "Chiều cao tầng (m)"], ["Storeys", "Số tầng"], ["Bays wide", "Số ô ngang"], ["Bays deep", "Số ô sâu"],
+  ["Setback x (bays)", "Thụt vào x (ô)"], ["Setback z (bays)", "Thụt vào z (ô)"], ["Bay size (m)", "Khoảng cách cột (m)"], ["Footprint width (m)", "Chân toà rộng (m)"], ["Footprint depth (m)", "Chân toà sâu (m)"],
+  ["Width (m)", "Rộng (m)"], ["Depth (m)", "Sâu (m)"], ["Roof slab", "Tấm mái"], ["Flat cap", "Mái phẳng"], ["Water tank", "Bồn nước"], ["Roof units", "Máy trên mái"], ["Billboard", "Biển quảng cáo"],
+  ["Scale × (whole building)", "Tỉ lệ × (cả toà)"], ["+ Setback tier on top", "+ Thêm khối thu nhỏ trên nóc"], ["Remove top tier", "Bỏ khối trên cùng"],
+  ["Parametric tower: storeys, storey height and scale. The saucer and deck sizes are fixed in the kit and follow the scale.", "Tháp tham số: số tầng, chiều cao tầng và tỉ lệ. Cỡ đĩa bay và sàn cố định trong bộ, đi theo tỉ lệ."],
+  ["Fixed shape: this kit's storeys and bays come with its tile. Scale, materials and strength can change.", "Hình cố định: số tầng và số ô của bộ này đi theo mẫu. Đổi được tỉ lệ, chất liệu và độ cứng."],
+  ["(estimate until the next play test or 3D build)", "(ước tính tới lần chơi thử hoặc dựng 3D sau)"], ["· keep-out ring", "· vòng cấm"], ["Footprint", "Chân toà"], ["m tall", "m cao"],
+  ["Now in this level:", "Đang dùng trong màn:"], ["Frame kit", "Khung chung"], ["Wall style", "Kiểu tường"], ["Ground storey walls", "Tường tầng trệt"], ["Same as above", "Giống phía trên"],
+  ["Low wall + window", "Tường thấp + cửa sổ"], ["Blank wall", "Tường kín"], ["Checker of both", "Xen kẽ hai kiểu"], ["Open (no wall)", "Để trống (không tường)"],
+  ["Columns / piers", "Cột / trụ"], ["Transfer deck / podium", "Sàn đỡ / bệ"], ["As the kit builds it (", "Như bộ dựng sẵn ("], ["RC massive", "BTCT khối"], ["RC core", "Lõi BTCT"], ["RC pier", "Trụ BTCT"], ["Concrete deck", "Sàn bê tông"],
+  ["Colour and texture follow the game material.", "Màu và vân theo chất liệu trong game."],
+  ["The game has no separate beams: a frame is columns and floor plates. The base slab is a fixed anchor. A frame kit sets a whole tier; a member group below wins over it.", "Game không có dầm riêng: khung là cột và tấm sàn. Tấm móng là điểm neo cố định. Khung chung đặt cho cả khối; chọn riêng từng nhóm bên dưới sẽ thắng."],
+  ["RC strength ×", "Độ cứng BTCT ×"], ["Damage between blasts", "Hư hại giữa các lần nổ"], ["Game default (the L32 tier keeps it, others reset)", "Mặc định game (bậc L32 giữ lại, còn lại hồi)"],
+  ["Stays: 1 + 1 + 1 over three blasts = 3 at once", "Giữ lại: 1 + 1 + 1 qua ba lần nổ = 3 một lúc"], ["Resets at every BLAST", "Hồi lại sau mỗi lần NỔ"],
+  ["No reinforced-concrete members here. Pick RC or RC massive for the columns or floors to set a strength.", "Không có cấu kiện bê tông cốt thép. Chọn BTCT hoặc BTCT khối cho cột hoặc sàn để chỉnh độ cứng."],
+  ["Base / chân đế", "Chân đế"], ["Base type", "Kiểu chân đế"], ["Now:", "Hiện tại:"], ["(set on this building)", "(đặt riêng cho toà này)"], ["(the level default *)", "(mặc định của màn *)"], ["(no base setting in the level data)", "(dữ liệu màn không đặt chân đế)"],
+  ["· last build: not applied", "· lần dựng trước: không áp dụng"], ["· last build:", "· lần dựng trước:"], ["ground piers", "trụ tầng trệt"], ["Level default:", "Mặc định của màn:"], ["None (kit's own)", "Không (theo bộ)"], ["None (each kit's own)", "Không (theo từng bộ)"],
+  ["Weak · 1 pier lost, it tips that way", "Yếu · mất 1 trụ là nghiêng về phía đó"], ["Weak + hinge · 1 pier, far side holds 2.5 s", "Yếu + bản lề · 1 trụ, phía xa giữ 2.5 s"],
+  ["Stiff · 2 piers side by side, it tips", "Cứng · 2 trụ cạnh nhau, rồi nghiêng"], ["Stiff + hinge · 2 piers, far side holds 2.5 s", "Cứng + bản lề · 2 trụ, phía xa giữ 2.5 s"],
+  ["Crush · 2 lost, every ground pier drops straight", "Sụp · mất 2, mọi trụ trệt rơi thẳng"], ["Kit's own rule (tip / ring / hall)", "Luật riêng của bộ (nghiêng / vòng / sảnh)"], ["Physics only (no scripted rule)", "Chỉ vật lý (không luật dựng sẵn)"],
+  ["RC tier's own storey rule", "Luật tầng riêng của bậc BTCT"], ["none: the kit's own behaviour", "không: theo cách của bộ"], ["kit's own rule", "luật riêng của bộ"], ["physics only", "chỉ vật lý"], ["drops straight", "rơi thẳng"],
+  ["(one may sit between)", "(có thể cách 1 trụ)"], ["side by side", "cạnh nhau"], [", far side holds", ", phía xa giữ"], ["(tuned)", "(đã chỉnh)"], ["tips after", "nghiêng sau"], ["drops straight after", "rơi thẳng sau"], ["tips", "nghiêng"], ["after", "sau"], ["piers", "trụ"], ["pier", "trụ"], ["custom", "tuỳ chỉnh"],
+  ["Piers lost before it goes (n)", "Số trụ mất thì đổ (n)"], ["1 (weak)", "1 (yếu)"], ["2 (stiff)", "2 (cứng)"], ["The two piers", "Hai trụ"], ["Side by side", "Cạnh nhau"], ["One may sit between", "Có thể cách 1 trụ"], ["Far side holds (s)", "Phía xa giữ (s)"],
+  ["Not used here:", "Không dùng ở đây:"], ["the ground storey is", "tầng trệt là"], [". The base rule acts on wood, brick and plain concrete piers only; steel and RC stand on their own physics (steel: 2 TNT stacked, RC: 3).", ". Luật chân đế chỉ tác dụng lên trụ gỗ, gạch và bê tông thường; thép và BTCT đứng theo vật lý riêng (thép: 2 TNT chồng, BTCT: 3)."],
+  ["Tip: the near side gives way in order and it falls towards the lost piers. Crush: it drops straight down. The game reads this as", "Nghiêng: phía gần sụp lần lượt và toà đổ về phía trụ đã mất. Sụp: rơi thẳng xuống. Game đọc giá trị này ở"], ["in the level data.", "trong dữ liệu màn."],
+  ["Protected building copied", "Đã nhân bản toà cần giữ"], ["Protected building", "Toà cần giữ"], ["Damage over 5% fails the level.", "Hư hại quá 5% là thua màn."], ["↻ Turn 90°", "↻ Xoay 90°"],
+  ["A barrel blasts for free when TNT goes off next to it.", "Thùng nổ tự nổ khi có TNT nổ cạnh nó."], ["Decoration — not counted in %.", "Trang trí — không tính vào %."],
+  ["Crates, trees and cars are loose props (they need the editor patch v15 in the game build).", "Thùng gỗ, cây và xe là vật rời (cần bản vá editor v15 trong game)."],
+  ["Copy design", "Chép thiết kế"], ["Paste style of", "Dán kiểu của"], ["The hero is one of a kind: one per level, set by its tile. Change it with", "Toà chính là duy nhất: mỗi màn một toà, theo mẫu. Đổi bằng"], ["; copy a neighbour instead.", "; hãy chép toà bên cạnh."],
+  ["Duplicate puts a copy (shape, materials, strength, base, turn) one width + 2 m to a free side. Copy design keeps it for", "Nhân bản đặt một bản sao (hình, chất liệu, độ cứng, chân đế, hướng xoay) cách một bề rộng + 2 m về phía trống. Chép thiết kế giữ nó để"],
+  ["under the plan, in any level.", "dưới mặt bằng, ở màn bất kỳ."], ["Paste style gives this building the copied materials, strength and base (and frame kit / walls / roof on a plain building); its place and size stay.", "Dán kiểu cho toà này chất liệu, độ cứng và chân đế đã chép (và khung / tường / mái nếu là toà thường); vị trí và kích thước giữ nguyên."],
+  ["Not in the bot solution:", "Chưa có trong lời giải bot:"], ["the level's sol / bot name only the original buildings; Claude adds this one at polish.", "sol / bot của màn chỉ ghi các toà gốc; Claude thêm toà này khi chỉnh."], ["New buildings are not in the bot solution until Claude polishes.", "Toà mới chưa có trong lời giải bot tới khi Claude chỉnh."],
+  ["The hero is one of a kind: change it with Hero tile", "Toà chính là duy nhất: đổi bằng Mẫu toà chính"], ["The hero is one of a kind: it cannot be copied", "Toà chính là duy nhất: không chép được"], ["The drop lot is not a building: nothing to duplicate", "Bãi đổ không phải toà nhà: không có gì để nhân bản"],
+  ["= a copy of", "= bản sao của"], ["· no free spot next to it: placed out on the lot, move it", "· không còn chỗ trống cạnh nó: đặt ra ngoài bãi, hãy dời đi"], ["· outside the sand pad (no room inside)", "· ngoài bãi cát (bên trong hết chỗ)"], ["· inside the hero's fall ring", "· trong vùng đổ của toà chính"],
+  ["). Open any level and tap Paste.", "). Mở màn bất kỳ rồi chạm Dán."], ["Pasted as building", "Đã dán thành toà"], ["Pasted the", "Đã dán"], ["Style of", "Kiểu của"], [") put on building", ") đã đặt lên toà"],
+  ["Inside the hero's fall ring (L32 rule: widest part + 8 m).", "Nằm trong vùng đổ của toà chính (luật L32: phần rộng nhất + 8 m)."], [". The hero's fall may take them for free.", ". Toà chính đổ có thể kéo sập chúng miễn phí."], ["Protected", "Toà cần giữ"], ["Building", "Toà"], ["by", "thêm"],
+  ["Base, every other building (*)", "Chân đế, mọi toà còn lại (*)"], ["Camera yaw (rad)", "Góc camera (rad)"], ["Camera zoom: hero fills", "Độ zoom (toà chính chiếm % màn hình)"], ["Sand pad size ×", "Cỡ bãi cát ×"], ["Street in front", "Đường phía trước"], ["No street", "Không có đường"],
+  ["Street: keep it clear", "Có đường: để trống"], ["STREET · keep it clear", "ĐƯỜNG · để trống"], ["Tip (shown at the start)", "Gợi ý đầu màn"], ["Tip after a fail", "Gợi ý khi thua"], ["% (fixed)", "% (cố định)"],
+  ["Normal · tutorial", "Thường · có dạy"], ["Normal · breather", "Thường · nghỉ"], ["This level has", "Màn này có"], ["TNT, outside the", "TNT, ngoài chuẩn"], ["standard. It stays as it is until you change it.", ". Giữ nguyên tới khi bạn đổi."],
+  ["Reset to the game default", "Về màn gốc của game"], ["Tap again to reset this level", "Chạm lần nữa để đặt lại màn"], ["Back to the game default. Undo brings your version back.", "Đã về màn gốc. Hoàn tác để lấy lại bản của bạn."],
+  ["Hand over", "Bàn giao"], ["Note to Claude", "Ghi chú cho Claude"], ["What should Claude polish? What must stay as you arranged it?", "Claude nên chỉnh gì? Cái gì phải giữ như bạn xếp?"], ["Mark arranged", "Đánh dấu đã xếp"], ["Send to Claude polish", "Gửi Claude chỉnh"], ["Approve", "Duyệt"],
+  ["Sending needs the shared store. This copy is not connected.", "Gửi cần kho chung. Bản này chưa kết nối."], ["Marked as arranged", "Đã đánh dấu đã xếp"], ["Sent to Claude for polish", "Đã gửi Claude chỉnh"], ["Could not send: not saved", "Không gửi được: chưa lưu"],
+  ["Nothing from Claude yet. After you send this level, Claude's polish, the bot numbers and a note appear here.", "Chưa có gì từ Claude. Sau khi gửi màn, bản chỉnh của Claude, số liệu bot và ghi chú sẽ hiện ở đây."], ["Use Claude's version", "Dùng bản của Claude"], ["Undo brings yours back.", "Hoàn tác để lấy lại bản của bạn."],
+  ["Now showing Claude's version", "Đang hiện bản của Claude"], ["(the level you see)", "(màn bạn đang xem)"], ["buildings ·", "toà ·"], ["protected ·", "toà cần giữ ·"], ["barrels", "thùng nổ"], ["(same)", "(giống)"], ["layout", "bố cục"],
+  ["Expert win", "Chuyên gia thắng"], ["Sensible win", "Hợp lý thắng"], ["Naive win", "Ngây thơ thắng"], ["Min TNT", "TNT tối thiểu"], ["Spare TNT", "TNT dư"], ["Time (s)", "Thời gian (s)"], ["Time s", "Thời gian s"], ["Destroyed %", "Phá huỷ %"],
+  ["Playtest notes", "Ghi chú chơi thử"], ["Claude's note", "Ghi chú của Claude"], ["No level has this status.", "Không có màn nào ở trạng thái này."], ["Review 11/11:", "Duyệt 11/11:"],
+  ["loading the game…", "đang nạp game…"], ["building…", "đang dựng…"], ["TNT · place them, then BLAST", "TNT · đặt xong rồi NỔ"], ["finished ·", "xong ·"], ["% down", "% đã sập"],
+  ["The game did not take the level.", "Game không nhận màn này."], ["The game could not start in this view.", "Game không chạy được ở đây."], ["The game build could not start here. Export the level and open it in the game build instead.", "Game không chạy được ở đây. Hãy xuất màn và mở trong bản game."],
+  ["Standing. Drag to turn, pinch to zoom.", "Đang đứng. Kéo để xoay, chụm để zoom."], ["Building…", "Đang dựng…"], ["Blast running…", "Đang nổ…"], ["The 3D view could not start here. Play test or Export still work.", "Khung 3D không chạy được ở đây. Chơi thử hoặc Xuất vẫn dùng được."],
+  ["Wait until the building stands", "Đợi toà nhà đứng yên"], ["Charges never damage a protected building", "Thuốc nổ không bao giờ làm hại toà cần giữ"], ["Nothing to blast on this building.", "Toà này không có gì để nổ."], ["TNT on one", "TNT lên một"],
+  ["% damage", "% hư hại"], [": cover gone, rebar shows, still carries", ": bong lớp ngoài, lộ thép, vẫn chịu lực"], [": chips and hairline cracks", ": sứt và nứt chân chim"], [": no mark", ": không vết"], [": still stands", ": vẫn đứng"], ["no damage", "không hư hại"], ["it broke", "đã gãy"],
+  [": TNT cannot hurt it", ": TNT không làm hại được"], ["hp, armour", "máu, giáp"], ["breaks it", "làm gãy"], ["· breaks at", "· gãy ở"], ["chips, cracks", "sứt, nứt"], ["rebar shows", "lộ thép"], ["no mark", "không vết"],
+  ["· tier", "· khối"], ["camera", "camera"], ["the hospital", "bệnh viện"], ["the school", "trường học"], ["hospital", "bệnh viện"], ["school", "trường học"], ["Hospital", "Bệnh viện"], ["School", "Trường học"], ["building", "toà"], ["Untitled", "Chưa đặt tên"], ["· Claude ✓", "· Claude ✓"]
+].sort(function(a, b){ return b[0].length - a[0].length; }).map(function(p){ var e = p[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return [new RegExp((/^\w/.test(p[0]) ? "\\b" : "") + e + (/\w$/.test(p[0]) ? "\\b" : ""), "g"), p[1]]; });
+// what a member key is called in Vietnamese (the computed TNT lines and the "Now" line); the key itself stays in the data
+var VIKEY = { wpost:"Cột gỗ", wfloor:"Sàn gỗ", wwall:"Tường gỗ", bk:"Cột gạch", bkw:"Tường gạch", concrete:"Cột bê tông", slab:"Sàn bê tông", cpan:"Tường bê tông", tdeck:"Sàn đỡ bê tông", steel:"Cột thép", sdeck:"Sàn thép",
+  rc:"Cột BTCT", rcs:"Sàn BTCT", hrc:"Cột BTCT khối", mdeck:"Sàn BTCT khối", wall:"Tường BTCT", glass:"Kính", mglass:"Kính trong", core:"Lõi BTCT", pier:"Trụ BTCT", timber:"Cột gỗ", brick:"Cột gạch", stone:"Cột đá", iron:"Cột sắt", mcol:"Cột", mpost:"Cột nhỏ", panel:"Tấm tường", plate:"Tấm sàn", deck:"Sàn đỡ", truss:"Giàn", ledge:"Gờ",
+  mdW:"Sàn gỗ dày", g7roofL:"Mái nhẹ", g7roofD:"Mái", g7tile:"Ngói", g7post:"Cột", g7bk:"Cột gạch", g7bkw:"Tường gạch", g7eave:"Mái hiên", post:"Cột", colm:"Cột" };
+var VIMAT = { wood:"gỗ", brick:"gạch", conc:"bê tông", rc:"bê tông cốt thép", rcm:"BTCT khối", steel:"thép", glass:"kính", clear:"kính trong" };
+var kn = function(k){ return LANG === "vi" && VIKEY[k] ? VIKEY[k] : k; };
+function T(s){ if(LANG !== "vi" || !s) return s; var t = String(s), lead = t.match(/^\s*/)[0], trail = t.match(/\s*$/)[0], core = t.trim(); if(VIX[core]) return lead + VIX[core] + trail;
+  if(!/[A-Za-z]{2}/.test(t)) return t; for(var i = 0; i < VIF.length; i++) t = t.replace(VIF[i][0], VIF[i][1]); return t; }
+var SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|CANVAS|IFRAME|TITLE)$/;
+function trNode(n){ if(n.nodeType === 3){ var pe = n.parentElement; if(!pe || SKIP.test(pe.tagName) || pe.closest("[data-noi18n]")) return; if(n.__en == null || (n.__vi !== n.nodeValue)) n.__en = n.nodeValue; var v = T(n.__en); n.__vi = v; if(v !== n.nodeValue) n.nodeValue = v; return; }
+  if(n.nodeType !== 1 || n.hasAttribute("data-noi18n")) return;
+  ["aria-label","title","placeholder"].forEach(function(a){ if(!n.hasAttribute(a)) return; n.__ena = n.__ena || {}; var cur = n.getAttribute(a); if(n.__ena[a] == null || n.__via !== cur) n.__ena[a] = cur; var v = T(n.__ena[a]); n.__via = v; if(v !== cur) n.setAttribute(a, v); }); if(SKIP.test(n.tagName)) return;
+  for(var c = n.firstChild; c; c = c.nextSibling) trNode(c); }
+var MO = new MutationObserver(function(ms){ if(LANG !== "vi") return; MO.disconnect(); ms.forEach(function(m){ if(m.type === "characterData") trNode(m.target); else m.addedNodes.forEach(trNode); if(m.type === "attributes") trNode(m.target); }); watchI18n(); });
+function watchI18n(){ MO.observe(document.body, { childList:true, subtree:true, characterData:true }); }
+function restoreEn(n){ if(n.nodeType === 3){ if(n.__en != null && n.__vi === n.nodeValue) n.nodeValue = n.__en; n.__en = null; return; } if(n.nodeType !== 1) return;
+  if(n.__ena) Object.keys(n.__ena).forEach(function(a){ if(n.getAttribute(a) === n.__via) n.setAttribute(a, n.__ena[a]); }); n.__ena = null; for(var c = n.firstChild; c; c = c.nextSibling) restoreEn(c); }
+function setLang(l){ LANG = l === "en" ? "en" : "vi"; ls.set("cbEditorLang", LANG); document.documentElement.lang = LANG; var b = $("langBtn"); if(b){ b.textContent = LANG === "vi" ? "EN" : "VI"; b.setAttribute("aria-label", LANG === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt"); }
+  MO.disconnect(); if(LANG === "vi"){ trNode(document.body); watchI18n(); } else restoreEn(document.body); renderAll(); draw(); }
+$("langBtn").onclick = function(){ setLang(LANG === "vi" ? "en" : "vi"); };
+
+// ------------------------------------------------------------------ boot
+var savedLv = +ls.get("cbEditorLevel"); if(savedLv >= 1 && savedLv <= N) S.cur = savedLv;
+readColors(); renderClip(); document.documentElement.lang = LANG; $("langBtn").textContent = LANG === "vi" ? "EN" : "VI"; if(LANG === "vi"){ trNode(document.body); watchI18n(); } route(); connect();
+window.__editor = { S:S, defOf:defOf, exportJson:exportJson, open:openLevel, play:PLAY, playTest:playTest, closePlay:closePlay, W2S:W2S, footOf:footOf, keepOut:keepOut, catalog:CATALOG, defaults:DEFAULTS, add:add, swapHero:swapHero, dup:dupSel, copy:copySel, paste:pasteClip, pasteStyle:pasteStyle, clip:function(){ return S.clip; }, findSpot:findSpot,
+  frameWin:function(){ return PLAY.frame && PLAY.frame.contentWindow; }, p3:P3, p3Toggle:p3Toggle, info:function(){ return INFO; }, tntLine:tntLine, partGroups:partGroups, rcKeys:rcKeys, baseText:baseText, baseSeen:function(){ return BASESEEN; }, curve:function(){ return DATA.curve || {}; } };
+})();
+</script>

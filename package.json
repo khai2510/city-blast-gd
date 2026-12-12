@@ -6,6 +6,7 @@
   "scripts": {
     "start": "npx --yes http-server@14.1.1 . -p 8080 -c-1",
     "dev": "npx --yes http-server@14.1.1 . -p 8080 -c-1",
-    "rebuild": "cd src && node tools/build-main.js ../build-check.html"
+    "rebuild": "cd src && node tools/build-main.js ../build-check.html",
+    "editor": "cd src && node editor/build-editor.js"
   }
 }
