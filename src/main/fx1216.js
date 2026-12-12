@@ -329,6 +329,8 @@
     //   far cameras (L15 marker 26 px tall, the red sticks inside it ~15 px). Cap x8, so the floor holds (sticks ~28 px). Size only, no
     //   outline (TNT outline waits for Khai, TF6). ?fx1257=0 = x4 as before.
     if(FX.tntMin){ window.__tntMin = FX.tntMin; window.__tntCap = +Q16.get("tntcap") || (Q16.get("fx1257") === "0" ? 4 : 8); }
+    // Khai 12/12: no distance haze when the camera zooms out (scene fog pinned far away; every writer of near/far is ignored). ?fog=1 = before
+    if(Q16.get("fog") !== "1" && scene.fog){ Object.defineProperty(scene.fog, "near", {get:function(){ return 1e6; }, set:function(){}, configurable:true}); Object.defineProperty(scene.fog, "far", {get:function(){ return 2e6; }, set:function(){}, configurable:true}); }
     var _v38 = new THREE.Vector3();
     FX.tntPx = function(){ return charges.filter(function(c){ return !c.fired; }).map(function(c){ var g = c.mesh, sp = null; if(!g) return null; g.traverse(function(o){ if(!sp && o.isSprite) sp = o; }); if(!sp) return null;
       g.getWorldPosition(_v38); var d = Math.max(0.1, camera.position.distanceTo(_v38)), pxm = innerHeight/(2*Math.tan(camera.fov*Math.PI/360)*d);
