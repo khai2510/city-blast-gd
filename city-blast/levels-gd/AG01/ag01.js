@@ -23,11 +23,12 @@
     V5_PARTS.g7belltower = function(P){
       var n0 = blocks.length, hx = P.hx || 5.4, SH = P.sh || 5.6, NS = P.ns || 6, y = 0, s, grp = P.grp || "AG01", sts = [];
       addBlock(0, -0.25, 0, 2*hx + 22, 0.5, 2*hx + 22, "base", {anchor:true});
-      for(s = 0; s < NS; s++){ var w = hx - (s >= 4 ? 0.5 : 0);
+      for(s = 0; s < NS; s++){ var w = hx - (s >= 4 ? 0.5 : 0), ns0 = blocks.length;
         var st = H.boxSt({ y0:y, h:SH, hx:w, hz:w, nx:3, nz:3, pw:1.25, mw:1.1, fl:s, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:"wall", wall:"cpan", dk:0.4,
           tp:K.stoneD, td:K.stoneD, tw:s % 2 ? K.stone : K.stoneL }); sts.push(st);
         st.walls.forEach(function(wl, j){ onF(wl, "box", K.stoneD, 0, SH/2 - 0.5, 2*Math.max(wl.half[0], wl.half[2]) + 0.2, 0.22, 0.12);   // string course
           if(s > 0) onF(wl, "box", K.dark, 0, 0.3, 0.7, 1.8, 0.08); });   // slit windows
+        if(P.sbg) bgSet(ns0, P.sbg + s);   // each storey its own bond group (P.sbg): stacked, so a tipped base throws the shaft over in pieces
         y += SH; }
       // belfry: 4 corner piers, open arches with the bell (decor on the deck), a clock face on the front
       var bw = hx - 0.9, BH = 5.2, bf = H.boxSt({ y0:y, h:BH, hx:bw, hz:bw, nx:2, nz:2, pw:1.3, mw:1.3, fl:NS, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:"open", dk:0.45, tp:K.stoneL, td:K.stoneD });
@@ -42,7 +43,11 @@
       window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { ag01:{ top:y + 13.5 } });
       // the ground storey: the L32 tip rule (two neighbouring piers gone = the tower falls that way); its piers are tier-1 supports for load7
       // but their ring never crushes in place (done = 1), so the tower topples instead of sinking
-      api.tip({ piers:sts[0].piers, skin:sts[0].walls, decks:sts[0].decks, hinge:2.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
+      var TR = api.tip({ piers:sts[0].piers, skin:sts[0].walls, decks:sts[0].decks, hinge:2.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
+      // once it tips (existing onTip hook): the piers on the falling side give way storey by storey upward, so the shaft folds over that way
+      TR.onTip = function(m, fm){ var an = m*Math.PI/4, dx = Math.cos(an), dz = Math.sin(an), cx0 = sts[0].piers.reduce(function(a, q){ return a + q.spawn.x; }, 0)/sts[0].piers.length, cz0 = sts[0].piers.reduce(function(a, q){ return a + q.spawn.z; }, 0)/sts[0].piers.length;
+        sts.slice(1).forEach(function(st, k){ later(0.35 + 0.22*k, function(){ var n = 0; st.piers.forEach(function(q){ if(!q.dead && ((q.spawn.x - cx0)*dx + (q.spawn.z - cz0)*dz) > -0.5){ fm(q, "crush"); n++; } }); try{ window.__blast.lv7.log.push("ag01 fold s" + (k + 1) + " " + n); }catch(e){} }); });
+        try{ (window.__blast.lv7.log || []).push("ag01 tower tips " + m); }catch(e){} };
       plain(n0, "mdC"); tag(n0, 1, grp); ringOf(sts[0].piers); sts[0].piers[0].ld7ring.done = 1;
       // 4 flying buttresses on the diagonals: a stepped pier (2 members), a flyer (beam member) bonded to the tower at storey 2
       var bp = [], R = hx + (P.br || 5.0), ny = 2*SH;
@@ -54,7 +59,7 @@
         var fl = mem("rc", fx, ny - 1.2, fz, Math.abs(px - ex) - 0.9, 0.8, Math.abs(pz - ez) - 0.9, 1); fl.tint = K.stoneL;   // the flyer, an axis-aligned slab between pier and tower corner
         tag(m0, 2, grp); bp.push(p1); });
       ringOf(bp);
-      if(P.bg) bgSet(n0, P.bg);
+      if(P.bg && !P.sbg) bgSet(n0, P.bg);
       return { w:2*(R*0.72) + 4, d:2*(R*0.72) + 4 };
     };
 

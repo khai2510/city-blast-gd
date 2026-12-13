@@ -24,7 +24,8 @@
     "kind": "g7belltower",
     "x": 0,
     "z": 0,
-    "bg": 71
+    "bg": 71,
+    "sbg": 80
    },
    {
     "id": "L",
