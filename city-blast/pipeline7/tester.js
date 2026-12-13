@@ -369,3 +369,45 @@
   window.P7 = { coreT, seqT, reach4, keepT, aim, oneWave, metrics, oneBomb, lazy, fair, massStanding, allFoot, footOnly, curve };
 
 })();
+
+// ---- pyrT (L06 "Sun Steps", 13/12): mode 'top' = each blast, 2 TNT on two neighbouring reachable piers of the HIGHEST tier that
+// still stands (the shrine first), until no tier stands; then clean up (6 a blast on what is still up or high). mode 'foot' = each
+// blast, up to 6 TNT on the reachable piers of the LOWEST standing tier (bottom-up: must not win). mode 'all' = everything reachable
+// in one blast. Returns pct, used, waves.
+(function(){
+  const T = () => __blast.test, L7 = () => __blast.lv7;
+  window.P7 = window.P7 || {};
+  window.P7.pyrT = function(idx, budget, mode){
+    T().load(idx, 1); T().run(3); L7().log.length = 0;
+    let used = 0, r = { pct: 0 }; const waves = [];
+    const fire = tag => { T().fire(); r = T().run(30); waves.push(tag + Math.round(r.pct * 100)); };
+    const up = () => L7().ld7().filter(b => b.p && !b.dead && b.drop < 1.5);
+    for(let w = 0; w < 10 && used < budget && r.phase !== 'done'; w++){
+      const pk = window.P7.reach4(), sup = up(); if(!sup.length) break;
+      const tt = mode === 'foot' ? Math.min(...sup.map(b => b.t)) : Math.max(...sup.map(b => b.t));
+      const ring = sup.filter(b => b.t === tt), cx = ring.reduce((a, b) => a + b.x, 0) / ring.length, cz = ring.reduce((a, b) => a + b.z, 0) / ring.length;
+      ring.sort((a, b) => Math.atan2(a.z - cz, a.x - cx) - Math.atan2(b.z - cz, b.x - cx));
+      let pick = [];
+      if(mode === 'top'){ for(let k = 0; k < ring.length && !pick.length; k++){ const a = ring[k], b = ring[(k + 1) % ring.length]; if(pk.has(a.i) && pk.has(b.i)) pick = [a, b]; } }
+      else pick = ring.filter(b => pk.has(b.i)).slice(0, 6);
+      if(!pick.length){ waves.push('nopick' + tt); break; }
+      pick.forEach(b => { if(used < budget){ T().charge('tnt', b.i, Math.sign(b.x - cx) || 1, Math.sign(b.z - cz) || 0, 0); used++; } });
+      fire('t' + tt + ':');
+    }
+    if(mode === 'top' && r.phase !== 'done'){   // side courts: two posts side by side on the outer face, both walls in one blast
+      const pk3 = window.P7.reach4(), I3 = __blast.lv7.info(); let n3 = 0;
+      ['L', 'R'].forEach(g => { const po = I3.filter(b => b.bid === g && b.key === 'rc' && b.f === 0 && b.st && pk3.has(b.i)).map(b => Object.assign({}, b, { x: b.sx, z: b.sz }));
+        if(po.length < 2) return; const mx = Math.max(...po.map(b => Math.abs(b.x))); const out = po.filter(b => Math.abs(Math.abs(b.x) - mx) < 0.6).sort((a, b) => a.z - b.z);
+        out.slice(0, 2).forEach(b => { if(used < budget){ T().charge('tnt', b.i, Math.sign(b.x) || 1, 0, 0); used++; n3++; } }); });
+      if(n3) fire('s');
+    }
+    for(let w = 0; w < 8 && used < budget && r.phase !== 'done'; w++){
+      const pk2 = window.P7.reach4(), I = T().blocks().map((b, i) => Object.assign({ i }, b));
+      const left = I.filter(b => !b.dead && !b.anchor && b.key !== 'base' && pk2.has(b.i) && (b.y > 1.2 || /hard7/.test(b.key))).sort((a, b) => (/hard7/.test(b.key) - /hard7/.test(a.key)) || (b.y - a.y));
+      if(!left.length) break; const pick = [];
+      for(const b of left){ if(pick.length >= Math.min(6, budget - used)) break; if(pick.some(u => Math.hypot(u.x - b.x, u.y - b.y, u.z - b.z) < 2.5)) continue; pick.push(b); }
+      pick.forEach(b => { T().charge('tnt', b.i, 0, 1, 0); used++; }); fire('c');
+    }
+    return { mode, pct: Math.round(r.pct * 100), used, waves: waves.join('>'), log: L7().log.filter(x => /load7|drum/.test(x)).join(','), win: r.pct >= 0.85 };
+  };
+})();

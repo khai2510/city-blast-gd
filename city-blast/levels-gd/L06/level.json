@@ -1,0 +1,72 @@
+[
+ {
+  "name": "Sun Steps",
+  "bp": "L06",
+  "tier": "SH",
+  "tntStart": 28,
+  "f": 7,
+  "kind": "scene",
+  "hero": "A",
+  "heroId": "G7-06",
+  "teaches": "top down",
+  "target": 0.85,
+  "yaw": 0.3,
+  "d": 1,
+  "fillMax": 0.73,
+  "hard7": true,
+  "drop7": {
+   "keys": [
+    "hard7v"
+   ],
+   "fall": 1.5,
+   "armor": 0.97
+  },
+  "load7": {
+   "armor": 0.97
+  },
+  "hit7": {
+   "keys": [],
+   "armor": 0.97,
+   "self": true,
+   "f": 6,
+   "fuel": 4,
+   "reach": 1.5,
+   "drums": true
+  },
+  "sf": [],
+  "pattern": "take it apart from the top: each tier is TNT-proof while a higher one stands; two neighbouring piers crush a tier; drums in the base go off",
+  "parts": [
+   {
+    "id": "A",
+    "kind": "g7pyr",
+    "x": 0,
+    "z": 0,
+    "bg": 61
+   },
+   {
+    "id": "L",
+    "kind": "g7court",
+    "x": -15,
+    "z": -13,
+    "bg": 62,
+    "side": -1
+   },
+   {
+    "id": "R",
+    "kind": "g7court",
+    "x": 15,
+    "z": -13,
+    "bg": 63,
+    "side": 1
+   }
+  ],
+  "pyrTest": true,
+  "tanks": [],
+  "charges": {
+   "tnt": 40
+  },
+  "tip": "",
+  "ftip": "Take it apart from the top.",
+  "sol": []
+ }
+]
