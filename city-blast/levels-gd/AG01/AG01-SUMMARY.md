@@ -1,4 +1,4 @@
-# AG01 "Bell Props" — summary (Level D, 13/12, round 2 of 2)
+# AG01 "Bell Props" — summary (Level D, 13/12, round 3: Lead OK for a third round)
 
 Lesson: knock the props out first. A stone bell tower held by 4 flying buttresses. Existing rule `load7`: the tower shrugs off TNT while a buttress stands (read at BLAST). Two neighbouring buttresses gone = all four give way. Two neighbouring ground piers then tip the tower; the `onTip` hook folds the shaft that way. Chapels L/R and the lodge use the tip rule.
 Files: `0-OPTIONS.md` (3 options), `1-GD-SPEC.md`, `ag01.js` (builders, not yet in engine.js), `make-level.mjs` → `level.json` (TNT 19, release charges 20), `build-test.sh` (single-file test page), `shot-open.png`, `shot-waves.jpg`.
@@ -30,3 +30,13 @@ Drawing: no Figma. The spec table and the per-wave strip stand in for it.
 - The tower mostly falls toward the camera, away from the houses, so the wow chain onto a house is rare.
 - The fail text "Knock the props out first." stays the same after the props are gone. That is engine-wide fail-text behaviour, not this level.
 - Harness/UI notes (not level): the camera keeps the last angle on retry and drifts a little; the last TNT auto-fires.
+
+## Round 3 (Lead OK): all 4 props in front and side view, open arcade ground storey, chapels front-left / front-right, lodge behind, TNT 21 (+1 = 22)
+run.mjs on the main base: PASS 1/1. oneBomb 2 %, lazy 0, allFoot 18 %, footOnly 20 %, oneWave 17 %, right path win 93 % (14/22 TNT, 4 waves), wrong path 0 %, fair 3/3 lose, pyrT `all` 81 %.
+**AI players, first try: 2/3** (win 87.4 % with 19/22 TNT in 5 waves; win 85.4 % with 15/22 in 5 waves; lose 71 %, then win 85.1 %). Phê 3.0 (r1 2.0, r2 2.3).
+Hard band 30–50 % first try: 2/3 is a little above, on n = 3. Both wins are within 2.4 points of the line, the loss is a near miss, and every win used ≥ 3 waves.
+Still open (for Khai's play):
+- The tower often settles straight down one storey before a second blast drops it. "Two legs tip it" reads only half true.
+- The wow onto the chapels happens sometimes (1 of 3), not every time.
+- The chapels leave corner posts that need a clean-up wave.
+- The fail text is the engine's fixed line.
