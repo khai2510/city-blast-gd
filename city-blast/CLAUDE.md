@@ -26,3 +26,4 @@
    - sao chép công trình thật hay bố cục, ảnh, tên của Smash Fest;
    - đưa ảnh hay video Smash Fest vào repo (repo public);
    - sửa artifact game chính W6863… khi chưa có OK của Khai.
+- Huấn luyện làm màn khó (quy trình + tiêu chuẩn đến 13/12): `levels-gd/HARD-LEVEL-TRAINING.md`.
