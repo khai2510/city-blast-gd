@@ -52,23 +52,25 @@
       [-1, 1].forEach(function(e){ kd(base, "box", K.iron, e*0.55, 0.1, hx + 2.2, 0.12, 0.08, 4.4); });   // the rails out to the shed
       for(var q = 0; q < 7; q++) kd(base, "ibox", K.woodD, 0, 0.06, hx + 0.4 + q*0.6, 1.6, 0.06, 0.22);
       kd(base, "ibox", K.ironL, 0, 0.75, hx + 2.6, 1.3, 0.9, 1.9); kd(base, "ibox", K.coalD, 0, 1.25, hx + 2.6, 1.2, 0.2, 1.7);   // a tub of coal
-      // ground storey: 8 heavy posts (3 x 3 lines), a plank deck; the lesson storey
-      var g = H.boxSt({ y0:0, h:GH, hx:hx, hz:hx, nx:3, nz:3, pw:1.15, mw:1.05, fl:0, MT:MT, deck:"mdW", skin:"open", dk:0.42, tp:K.logD, td:K.plankD });
-      g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.5, 0.7, 2*p.half[2] + 0.5); kd(p, "box", K.stoneD, p.spawn.x, 0.74, p.spawn.z, 2*p.half[0] + 0.3, 0.08, 2*p.half[2] + 0.3);
-        for(var q = 0; q < 3; q++) kd(p, "ibox", K.iron, p.spawn.x, 1.6 + q*1.7, p.spawn.z, 2*p.half[0] + 0.06, 0.12, 2*p.half[2] + 0.06);   // iron straps
-        kd(p, "ibox", K.wood, p.spawn.x, GH/2, p.spawn.z, 2*p.half[0] + 0.02, GH - 1.6, 0.1); });
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var a = hx - 0.5, ps = g.piers.filter(function(p){ return f[0] ? Math.sign(p.a1x) === f[0] && Math.abs(p.a1x) > hx - 1 : Math.sign(p.a1z) === f[1] && Math.abs(p.a1z) > hx - 1; });
-        ps.sort(function(m, n){ return f[0] ? m.a1z - n.a1z : m.a1x - n.a1x; });
-        for(var q = 0; q < ps.length - 1; q++){ var A = ps[q], B = ps[q + 1];   // a K-brace per bay, riding on its two posts
-          bar(A, K.plank, A.a1x, 1.0, A.a1z, B.a1x, GH - 1.0, B.a1z, 0.28); bar(B, K.plank, B.a1x, 1.0, B.a1z, A.a1x, GH - 1.0, A.a1z, 0.28);
-          kd(A, "box", K.woodD, (A.a1x + B.a1x)/2, GH*0.5, (A.a1z + B.a1z)/2, f[0] ? 0.26 : Math.abs(B.a1x - A.a1x), 0.3, f[0] ? Math.abs(B.a1z - A.a1z) : 0.26); } });
-      api.tip({ piers:g.piers, skin:[], decks:g.decks, hinge:2.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
-      var g0 = g.decks[0]; kd(g0, "box", K.plank, 0, GH - 0.1, 0, 2*hx + 0.5, 0.14, 2*hx + 0.5);
-      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], c = hx + 0.2; kd(g0, "box", K.white, f[0]*c, GH + 1.0, f[1]*c, X ? 0.08 : 2*c, 0.1, X ? 2*c : 0.08); kd(g0, "box", K.white, f[0]*c, GH + 0.55, f[1]*c, X ? 0.06 : 2*c, 0.06, X ? 2*c : 0.06); });
-      // the ore chute off the first landing, toward the front (decor on the deck)
-      kq(g0, "box", K.plankD, 0, GH - 1.6, hx + 1.2, 1.4, 0.16, 3.0, 0, 0.55, 0); [-1, 1].forEach(function(e){ kq(g0, "box", K.woodD, e*0.72, GH - 1.4, hx + 1.2, 0.1, 0.5, 3.0, 0, 0.55, 0); });
-      kd(g0, "lit", K.lit, hx - 0.6, GH - 0.9, hx + 0.2, 0.35, 0.35, 0.35);
-      y = GH;
+      if(!P.nolegs){   // P.nolegs (Khai 13/12, L2): no heavy leg storey, the trestle stands on the base
+        // ground storey: 8 heavy posts (3 x 3 lines), a plank deck; the lesson storey
+        var g = H.boxSt({ y0:0, h:GH, hx:hx, hz:hx, nx:3, nz:3, pw:1.15, mw:1.05, fl:0, MT:MT, deck:"mdW", skin:"open", dk:0.42, tp:K.logD, td:K.plankD });
+        g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.5, 0.7, 2*p.half[2] + 0.5); kd(p, "box", K.stoneD, p.spawn.x, 0.74, p.spawn.z, 2*p.half[0] + 0.3, 0.08, 2*p.half[2] + 0.3);
+          for(var q = 0; q < 3; q++) kd(p, "ibox", K.iron, p.spawn.x, 1.6 + q*1.7, p.spawn.z, 2*p.half[0] + 0.06, 0.12, 2*p.half[2] + 0.06);   // iron straps
+          kd(p, "ibox", K.wood, p.spawn.x, GH/2, p.spawn.z, 2*p.half[0] + 0.02, GH - 1.6, 0.1); });
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var a = hx - 0.5, ps = g.piers.filter(function(p){ return f[0] ? Math.sign(p.a1x) === f[0] && Math.abs(p.a1x) > hx - 1 : Math.sign(p.a1z) === f[1] && Math.abs(p.a1z) > hx - 1; });
+          ps.sort(function(m, n){ return f[0] ? m.a1z - n.a1z : m.a1x - n.a1x; });
+          for(var q = 0; q < ps.length - 1; q++){ var A = ps[q], B = ps[q + 1];   // a K-brace per bay, riding on its two posts
+            bar(A, K.plank, A.a1x, 1.0, A.a1z, B.a1x, GH - 1.0, B.a1z, 0.28); bar(B, K.plank, B.a1x, 1.0, B.a1z, A.a1x, GH - 1.0, A.a1z, 0.28);
+            kd(A, "box", K.woodD, (A.a1x + B.a1x)/2, GH*0.5, (A.a1z + B.a1z)/2, f[0] ? 0.26 : Math.abs(B.a1x - A.a1x), 0.3, f[0] ? Math.abs(B.a1z - A.a1z) : 0.26); } });
+        api.tip({ piers:g.piers, skin:[], decks:g.decks, hinge:2.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
+        var g0 = g.decks[0]; kd(g0, "box", K.plank, 0, GH - 0.1, 0, 2*hx + 0.5, 0.14, 2*hx + 0.5);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], c = hx + 0.2; kd(g0, "box", K.white, f[0]*c, GH + 1.0, f[1]*c, X ? 0.08 : 2*c, 0.1, X ? 2*c : 0.08); kd(g0, "box", K.white, f[0]*c, GH + 0.55, f[1]*c, X ? 0.06 : 2*c, 0.06, X ? 2*c : 0.06); });
+        // the ore chute off the first landing, toward the front (decor on the deck)
+        kq(g0, "box", K.plankD, 0, GH - 1.6, hx + 1.2, 1.4, 0.16, 3.0, 0, 0.55, 0); [-1, 1].forEach(function(e){ kq(g0, "box", K.woodD, e*0.72, GH - 1.4, hx + 1.2, 0.1, 0.5, 3.0, 0, 0.55, 0); });
+        kd(g0, "lit", K.lit, hx - 0.6, GH - 0.9, hx + 0.2, 0.35, 0.35, 0.35);
+      }
+      y = P.nolegs ? 0 : GH;
       // the trestle: NS storeys of 4 posts, each a little narrower, X-braced on all four faces; the zig-zag ladder on the x+ face
       var sts = [], hs = hx - 0.5, tp = P.taper || 0.42;
       for(s = 0; s < NS; s++){ var w = hs - s*tp;
@@ -80,6 +82,7 @@
         kd(d, "box", K.woodD, w + 0.98, y + SH/2, 0, 0.08, SH - 0.4, 2*w);   // its rail
         if(s % 2 === 1) kd(d, "lit", K.lit, -w - 0.3, y + SH - 0.8, w - 0.3, 0.3, 0.3, 0.3);
         y += SH; }
+      if(P.nolegs) api.tip({ piers:sts[0].piers, skin:[], decks:sts[0].decks, hinge:2.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });   // the lesson storey is now the first trestle storey
       // the head house: board walls on 4 posts, a window per face, the hoist doors on the front
       var wH = hs - NS*tp + 0.2, HH = P.hh || 3.8, hh = H.boxSt({ y0:y, h:HH, hx:wH, hz:wH, nx:2, nz:2, pw:0.6, mw:0.6, fl:NS + 1, MT:MT, deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.3, tp:K.woodD, td:K.plankD, tw:K.headPaint });
       hh.walls.forEach(function(w, j){ boards(w, K.headPaint, K.headPaintD); onF(w, "box", K.white, 0, 0, L2(w) + 0.5, 0.12, 0.1, 0.0); onF(w, "box", K.woodD, 0, HH/2 - 0.45, L2(w) + 0.1, 0.16, 0.08); onF(w, "box", K.woodD, 0, -HH/2 + 0.35, L2(w) + 0.1, 0.16, 0.08);
