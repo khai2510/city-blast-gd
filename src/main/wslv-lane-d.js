@@ -43,6 +43,10 @@
       pad:{ "The Pencil":{"dx":0,"dz":4.4,"r":18.3}, "The Splinter":{"dx":0,"dz":6.4,"r":18.4}, "Water Tower Hill":{"dx":0,"dz":-1,"r":21.4} } };
     LOOK.yaw0.forEach(function(k){ var e = L[k] = L[k] || { merge:1 }; e.L = e.L || {}; e.L.yaw = 0; });
     for(var pk in LOOK.pad){ var e2 = L[pk] = L[pk] || { merge:1 }; e2.L = e2.L || {}; e2.L.pad = LOOK.pad[pk]; }
+    // D-blast-SOLID (Khai 13/12, L2 only): ?solid=1 swaps L2's parts to the solid-block builders (same ids, places, TNT, base rule)
+    if(/[?&]solid=1(&|$)/.test(location.search) && window.__wslvLane && window.__wslvLane["Pit Head"]){
+      var PH = JSON.parse(JSON.stringify(window.__wslvLane["Pit Head"])); PH.set.forEach(function(q){ if(q.kind === "wsHeadframe") q.kind = "wsdSolidHead"; else if(q.kind === "wsOreBin") q.kind = "wsdSolidBin"; });
+      delete PH.L.sol; L["Pit Head"] = PH; }
     var W = window.__wslvLane = window.__wslvLane || {}; for(var k in L) W[k] = L[k];
   })();
   // ---- lane D: per-level RC damage stages (Lead 09/12, option a, ONLY where a level sets L.rcKeep, today L44 Glass Spine).
@@ -144,6 +148,54 @@
       window.__blast.wsinfo = Object.assign(window.__blast.wsinfo || {}, { flood:{ members:blocks.length - n0, top:yL + 2.2 } });
       plain(n0); if(P.bg) blocks.slice(n0).forEach(function(b){ if(!b.anchor) b.bg = P.bg; }); return { w:2*hx + 3, d:2*hz + 3 };
     };
+  })();
+  // ---- D-blast-SOLID (Khai 13/12, L2 only, ?solid=1): buildings as a few big SOLID timber blocks on a grid (a chunky core that tumbles
+  //   whole, no stick frame), wrapped in a decor skin that rides the blocks (boards, trims, windows, roofs, wheels). ?solidglue=0 = no bonds
+  //   between blocks (gravity + friction only). Builders wsdSolidHead (headframe) and wsdSolidBin (ore bin); the L2 entry swaps to them.
+  (function(){
+    if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined" || typeof V5_PARTS === "undefined") return;
+    var plain = function(){}, kd = l6KdAdd, mem = A1.h.mem, glue = !/[?&]solidglue=0(&|$)/.test(location.search), uid = 0;
+    var K = { wood:0xC58B55, woodD:0x8A5A33, plank:0xD3A06A, plankD:0xA9784A, red:0xB8432F, redD:0x8E3324, white:0xF6F2EA, lit:0xFFD98A,
+      shingle:0x7C5A3C, shingleD:0x5E4330, stone:0xB9B2A6, iron:0x3B4048, gravel:0xB8AE9B, head:0x9B3B2E, headD:0x742C22, glass:0x6E97AD };
+    // one solid block + its skin: boards on the faces that face out (sx/sz sign of the block centre), white corner trims, an optional window
+    var block = function(x, y, z, w, h, d, fl, cw, cwD, out, winF){
+      var b = mem("wpost", x, y + h/2, z, w, h, d, fl); b.tint = K.woodD; if(!glue) b.bg = "solid" + (uid++);
+      out.forEach(function(f){ var X = f[0] !== 0, t = 0.08, ox = X ? x + f[0]*(w/2 + t/2) : x, oz = X ? z : z + f[1]*(d/2 + t/2), L = X ? d : w;
+        kd(b, "box", cw, ox, y + h/2, oz, X ? t : L - 0.1, h - 0.06, X ? L - 0.1 : t);
+        for(var q = 1; q < 4; q++) kd(b, "ibox", cwD, ox + (X ? f[0]*0.05 : -L/2 + q*L/4), y + h/2, oz + (X ? -L/2 + q*L/4 : f[1]*0.05), X ? 0.03 : 0.08, h - 0.3, X ? 0.08 : 0.03);   // board joints
+        kd(b, "box", K.white, ox + (X ? f[0]*0.04 : 0), y + h - 0.12, oz + (X ? 0 : f[1]*0.04), X ? 0.06 : L, 0.18, X ? L : 0.06);   // top trim
+        if(winF && winF(f)){ kd(b, "box", K.white, ox + (X ? f[0]*0.07 : 0), y + h*0.55, oz + (X ? 0 : f[1]*0.07), X ? 0.05 : 1.2, 1.3, X ? 1.2 : 0.05);
+          kd(b, "box", K.glass, ox + (X ? f[0]*0.1 : 0), y + h*0.55, oz + (X ? 0 : f[1]*0.1), X ? 0.04 : 0.9, 1.0, X ? 0.9 : 0.04); } });
+      [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function(c){ kd(b, "ibox", K.white, x + c[0]*(w/2), y + h/2, z + c[1]*(d/2), 0.16, h, 0.16); });
+      return b; };
+    // a 2 x 2 storey of blocks filling [-hx,hx] x [-hz,hz] at y, height h
+    var layer = function(cx, cz, y, hx, hz, h, fl, cw, cwD, winF){ var bs = [];
+      [-1, 1].forEach(function(i){ [-1, 1].forEach(function(j){ bs.push(block(cx + i*hx/2, y, cz + j*hz/2, hx - 0.04, h - 0.02, hz - 0.04, fl, cw, cwD, [[i, 0], [0, j]], winF)); }); });
+      return bs; };
+    V5_PARTS.wsdSolidBin = function(P){
+      var n0 = blocks.length, hx = P.hx || 3.8, hz = P.hz || 3.2, SH = P.sh || 3.4, NB = P.nb || 4, y = 0, side = P.side || 1, top;
+      var base = addBlock(0, -0.25, 0, 2*hx + 4, 0.5, 2*hz + 4, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 3.6, 0.06, 2*hz + 3.6);
+      for(var s = 0; s < NB; s++){ var L = layer(0, 0, y, hx, hz, SH, s, P.wc || K.red, P.wcD || K.redD, function(f){ return s > 0 && (f[0] === -side || f[1] === 1); }); top = L; y += SH; }
+      var roof = mem("wpost", 0, y + 0.45, 0, 2*hx - 0.1, 0.9, 2*hz - 0.1, NB); roof.tint = K.shingle; if(!glue) roof.bg = "solid" + (uid++);
+      kd(roof, "box", K.shingleD, 0, y + 0.45, 0, 2*hx + 0.3, 0.92, 2*hz + 0.3); kd(roof, "cone", K.shingle, 0, y + 0.9 + 1.2, 0, 2*hx + 0.9, 2.4, 2*hz + 0.9, 0, Math.PI/4, 0);
+      kd(roof, "box", K.plankD, 0, y + 3.1, 0, 1.4, 0.8, 1.0);   // the vent
+      plain(n0); return { w:2*hx + 4, d:2*hz + 4 }; };
+    V5_PARTS.wsdSolidHead = function(P){
+      var n0 = blocks.length, hx = P.hx || 4.6, SH = P.sh || 4.6, NS = P.ns || 3, tp = P.taper || 0.45, y = 0, s;
+      var base = addBlock(0, -0.25, 0, 2*hx + 6, 0.5, 2*hx + 7, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 5.6, 0.06, 2*hx + 6.6);
+      kd(base, "box", K.stone, 0, 0.18, hx + 2.4, 3.0, 0.36, 2.0); [-1, 1].forEach(function(e){ kd(base, "box", K.iron, e*0.55, 0.1, hx + 2.2, 0.12, 0.08, 4.4); });
+      // the lesson storey: 4 chunky solid corner pillars (P.pw wide), so two gone on one side tip the core that way
+      var PW = P.pw || 1.9, GH = P.gh || 4.6;
+      [-1, 1].forEach(function(i){ [-1, 1].forEach(function(j){ block(i*(hx - PW/2), 0, j*(hx - PW/2), PW, GH, PW, 0, K.woodD, K.wood, [[i, 0], [0, j]]); }); });
+      y = GH;
+      for(s = 0; s < NS; s++){ var w = hx - s*tp; layer(0, 0, y, w, w, SH, s + 1, K.wood, K.woodD, function(f){ return f[1] === 1; }); y += SH; }
+      var wH = hx - NS*tp + 0.2, HH = P.hh || 3.8;
+      var house = block(0, y, 0, 2*wH, HH, 2*wH, NS + 1, K.head, K.headD, [[1, 0], [-1, 0], [0, 1], [0, -1]], function(f){ return f[1] !== 1; });
+      kd(house, "box", K.headD, 0, y + 1.1, wH + 0.06, 1.6, 2.2, 0.08);   // hoist doors
+      y += HH; var hood = mem("wpost", 0, y + 0.4, 0, 2*wH - 0.2, 0.8, 2*wH - 0.2, NS + 2); hood.tint = K.shingle; if(!glue) hood.bg = "solid" + (uid++);
+      kd(hood, "cone", K.shingle, 0, y + 1.6, 0, 2*wH + 0.8, 1.8, 2*wH + 0.8, 0, Math.PI/4, 0);
+      [-1, 1].forEach(function(e){ kd(hood, "cyl", K.red, e*1.1, y + 3.3, 0, 2.6, 0.22, 2.6, Math.PI/2, 0, 0); kd(hood, "cyl", K.iron, e*1.1, y + 3.3, 0, 0.5, 0.4, 0.5, Math.PI/2, 0, 0); });   // the two sheave wheels
+      plain(n0); return { w:2*hx + 6, d:2*hx + 7 }; };
   })();
   // ---- D-blast-THICK (Khai 11/12, Lead job): ?thick=1 = every building's members twice as thick + one interior wall per storey.
   //   Test flag only (default off). Runs just before linkAll(): resizes members in place (outer faces kept, growth goes inward),
