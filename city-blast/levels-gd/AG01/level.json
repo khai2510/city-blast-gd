@@ -1,0 +1,62 @@
+[
+ {
+  "name": "Bell Props",
+  "bp": "AG01",
+  "tier": "H",
+  "tntStart": 15,
+  "f": 7,
+  "kind": "scene",
+  "hero": "A",
+  "heroId": "AG-01",
+  "teaches": "props first",
+  "target": 0.85,
+  "yaw": 0,
+  "d": 1,
+  "fillMax": 0.73,
+  "load7": {
+   "armor": 0.97
+  },
+  "sf": [],
+  "pattern": "knock the props out first: the bell tower is TNT-proof while a flying buttress stands; two neighbouring buttresses free it; two neighbouring ground piers drop it",
+  "parts": [
+   {
+    "id": "A",
+    "kind": "g7belltower",
+    "x": 0,
+    "z": 0,
+    "bg": 71
+   },
+   {
+    "id": "L",
+    "kind": "g7chapel",
+    "x": -19,
+    "z": 3,
+    "bg": 72
+   },
+   {
+    "id": "R",
+    "kind": "g7chapel",
+    "x": 3,
+    "z": -19,
+    "bg": 73,
+    "hx": 5.4,
+    "hz": 3.2
+   },
+   {
+    "id": "S",
+    "kind": "g7lodge",
+    "x": -13,
+    "z": -13,
+    "bg": 74
+   }
+  ],
+  "pyrTest": true,
+  "tanks": [],
+  "charges": {
+   "tnt": 40
+  },
+  "tip": "",
+  "ftip": "Knock the props out first.",
+  "sol": []
+ }
+]
