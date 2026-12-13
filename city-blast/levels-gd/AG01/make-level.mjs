@@ -8,10 +8,10 @@ const lvl = {
   load7: { armor: +(E.LA || 0.97) },
   sf: [], pattern: 'knock the props out first: the bell tower is TNT-proof while a flying buttress stands; two neighbouring buttresses free it; two neighbouring ground piers drop it',
   parts: [
-    { id: 'A', kind: 'g7belltower', x: 0, z: 0, bg: 71, sbg: +(E.SBG || 80) },
-    { id: 'L', kind: 'g7chapel', x: -+(E.CX || 19), z: +(E.CZ || 3), bg: 72 },
-    { id: 'R', kind: 'g7chapel', x: +(E.CZ || 3), z: -+(E.CX || 19), bg: 73, hx: 5.4, hz: 3.2 },
-    { id: 'S', kind: 'g7lodge', x: -+(E.SX || 13), z: -+(E.SX || 13), bg: 74 }
+    { id: 'A', kind: 'g7belltower', x: 0, z: 0, bg: 71, sbg: +(E.SBG || 80), arcade: 1, props: [[1, 0], [1, 1], [-1, 1], [-1, 0]] },
+    { id: 'L', kind: 'g7chapel', x: -+(E.CX || 17), z: +(E.CZ || 9), bg: 72 },
+    { id: 'R', kind: 'g7chapel', x: +(E.CX || 17), z: +(E.CZ || 9), bg: 73 },
+    { id: 'S', kind: 'g7lodge', x: 0, z: -+(E.SX || 16), bg: 74 }
   ],
   pyrTest: true,
   tanks: [],

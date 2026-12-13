@@ -24,7 +24,7 @@
       var n0 = blocks.length, hx = P.hx || 5.4, SH = P.sh || 5.6, NS = P.ns || 6, y = 0, s, grp = P.grp || "AG01", sts = [];
       addBlock(0, -0.25, 0, 2*hx + 22, 0.5, 2*hx + 22, "base", {anchor:true});
       for(s = 0; s < NS; s++){ var w = hx - (s >= 4 ? 0.5 : 0), ns0 = blocks.length;
-        var st = H.boxSt({ y0:y, h:SH, hx:w, hz:w, nx:3, nz:3, pw:1.25, mw:1.1, fl:s, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:"wall", wall:"cpan", dk:0.4,
+        var st = H.boxSt({ y0:y, h:SH, hx:w, hz:w, nx:3, nz:3, pw:1.25, mw:1.1, fl:s, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:(s === 0 && P.arcade) ? "open" : "wall", wall:"cpan", dk:0.4,
           tp:K.stoneD, td:K.stoneD, tw:s % 2 ? K.stone : K.stoneL }); sts.push(st);
         st.walls.forEach(function(wl, j){ onF(wl, "box", K.stoneD, 0, SH/2 - 0.5, 2*Math.max(wl.half[0], wl.half[2]) + 0.2, 0.22, 0.12);   // string course
           if(s > 0) onF(wl, "box", K.dark, 0, 0.3, 0.7, 1.8, 0.08); });   // slit windows
@@ -51,11 +51,12 @@
       plain(n0, "mdC"); tag(n0, 1, grp); ringOf(sts[0].piers); sts[0].piers[0].ld7ring.done = 1;
       // 4 flying buttresses on the diagonals: a stepped pier (2 members), a flyer (beam member) bonded to the tower at storey 2
       var bp = [], R = hx + (P.br || 5.0), ny = 2*SH;
-      [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(function(c){ var m0 = blocks.length, px = c[0]*R*0.72, pz = c[1]*R*0.72;
+      // P.props: prop positions as [dx, dz] unit directions (default the 4 diagonals); r3 puts them where the opening camera sees them
+      (P.props || [[1, 1], [-1, 1], [1, -1], [-1, -1]]).forEach(function(c){ var m0 = blocks.length, k = Math.abs(c[0]) && Math.abs(c[1]) ? 0.72 : 1.0, px = c[0]*R*k, pz = c[1]*R*k;
         var p1 = mem("rc", px, ny/2, pz, 1.8, ny, 1.8, 0); p1.tint = K.stoneD; p1.a1x = px; p1.a1z = pz;   // one member, so no stub is left standing
         kd(p1, "box", K.stoneL, px, 0.4, pz, 2.2, 0.8, 2.2); kd(p1, "box", K.stone, px, ny*0.72, pz, 2.0, 0.3, 2.0); kd(p1, "cone", K.slateD, px, ny + 0.6, pz, 1.6, 1.2, 1.6, 0, Math.PI/4, 0);
         var ex = c[0]*(hx + 0.1), ez = c[1]*(hx + 0.1), fx = (px + ex)/2, fz = (pz + ez)/2, L = Math.hypot(px - ex, pz - ez) - 1.2;
-        var fl = mem("rc", fx, ny - 1.2, fz, Math.abs(px - ex) - 0.9, 0.8, Math.abs(pz - ez) - 0.9, 1); fl.tint = K.stoneL;   // the flyer, an axis-aligned slab between pier and tower corner
+        var fl = mem("rc", fx, ny - 1.2, fz, Math.max(1.2, Math.abs(px - ex) - 0.9), 0.8, Math.max(1.2, Math.abs(pz - ez) - 0.9), 1); fl.tint = K.stoneL;   // the flyer, an axis-aligned slab between pier and tower corner
         tag(m0, 2, grp); bp.push(p1); });
       ringOf(bp);
       if(P.bg && !P.sbg) bgSet(n0, P.bg);
