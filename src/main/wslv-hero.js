@@ -114,13 +114,15 @@
     V5_PARTS.wsOreBin = function(P){
       var n0 = blocks.length, MT = api.mat("wood"), hx = P.hx || 4.6, hz = P.hz || 3.4, LH = P.lh || 5.2, SH = P.sh || 3.4, NB = P.nb || 4, side = P.side || 1, y = 0, s;
       var base = addBlock(0, -0.25, 0, 2*hx + 4, 0.5, 2*hz + 4, "base", {anchor:true}); kd(base, "box", K.gravel, 0, 0.03, 0, 2*hx + 3.6, 0.06, 2*hz + 3.6);
-      var LB = P.legs === "brick", g = H.boxSt({ y0:0, h:LH, hx:hx, hz:hz, nx:P.lnx || 2, nz:P.lnz || 2, pw:LB ? 1.3 : 1.0, mw:LB ? 1.2 : 0.9, fl:0, MT:LB ? api.mat("brick") : MT, deck:LB ? "mdB" : "mdW", skin:"open", dk:0.36, tp:LB ? K.brick : K.woodD, td:K.plankD, split:[2, 1] });
-      g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.3, p.spawn.z, 2*p.half[0] + 0.4, 0.6, 2*p.half[2] + 0.4); kd(p, "ibox", K.iron, p.spawn.x, LH*0.55, p.spawn.z, 2*p.half[0] + 0.06, 0.12, 2*p.half[2] + 0.06); });
-      [[0, 1], [0, -1]].forEach(function(f){ var ps = g.piers.filter(function(p){ return Math.sign(p.a1z) === f[1]; }).sort(function(m, n){ return m.a1x - n.a1x; });
-        for(var q = 0; q < ps.length - 1; q++){ var A = ps[q], B = ps[q + 1]; bar(A, K.woodD, A.a1x, 0.8, A.a1z, B.a1x, LH - 0.8, B.a1z, 0.2); bar(B, K.woodD, B.a1x, 0.8, B.a1z, A.a1x, LH - 0.8, A.a1z, 0.2); } });
-      g.decks.forEach(function(d){ var dx = d.spawn.x; kd(d, "cone", K.plankD, dx, LH - 1.6, 0, 2.2, 2.0, 2.2, Math.PI, Math.PI/4, 0); kd(d, "ibox", K.iron, dx, LH - 2.75, 0, 0.6, 0.4, 0.6); });   // the hoppers
-      kd(base, "ibox", K.ironL, 0, 0.7, 0, 1.2, 0.8, 1.8); kd(base, "ibox", K.coalD, 0, 1.15, 0, 1.1, 0.16, 1.6);
-      y = LH; var sts = [];
+      if(!P.nolegs){   // P.nolegs (Khai 13/12, L2): no leg storey, the bin box sits on its base on the ground
+        var LB = P.legs === "brick", g = H.boxSt({ y0:0, h:LH, hx:hx, hz:hz, nx:P.lnx || 2, nz:P.lnz || 2, pw:LB ? 1.3 : 1.0, mw:LB ? 1.2 : 0.9, fl:0, MT:LB ? api.mat("brick") : MT, deck:LB ? "mdB" : "mdW", skin:"open", dk:0.36, tp:LB ? K.brick : K.woodD, td:K.plankD, split:[2, 1] });
+        g.piers.forEach(function(p){ kd(p, "box", K.stone, p.spawn.x, 0.3, p.spawn.z, 2*p.half[0] + 0.4, 0.6, 2*p.half[2] + 0.4); kd(p, "ibox", K.iron, p.spawn.x, LH*0.55, p.spawn.z, 2*p.half[0] + 0.06, 0.12, 2*p.half[2] + 0.06); });
+        [[0, 1], [0, -1]].forEach(function(f){ var ps = g.piers.filter(function(p){ return Math.sign(p.a1z) === f[1]; }).sort(function(m, n){ return m.a1x - n.a1x; });
+          for(var q = 0; q < ps.length - 1; q++){ var A = ps[q], B = ps[q + 1]; bar(A, K.woodD, A.a1x, 0.8, A.a1z, B.a1x, LH - 0.8, B.a1z, 0.2); bar(B, K.woodD, B.a1x, 0.8, B.a1z, A.a1x, LH - 0.8, A.a1z, 0.2); } });
+        g.decks.forEach(function(d){ var dx = d.spawn.x; kd(d, "cone", K.plankD, dx, LH - 1.6, 0, 2.2, 2.0, 2.2, Math.PI, Math.PI/4, 0); kd(d, "ibox", K.iron, dx, LH - 2.75, 0, 0.6, 0.4, 0.6); });   // the hoppers
+        kd(base, "ibox", K.ironL, 0, 0.7, 0, 1.2, 0.8, 1.8); kd(base, "ibox", K.coalD, 0, 1.15, 0, 1.1, 0.16, 1.6);
+      }
+      y = P.nolegs ? 0 : LH; var sts = [];
       for(s = 0; s < NB; s++){ var st = H.boxSt({ y0:y, h:SH, hx:hx, hz:hz, nx:3, nz:2, pw:0.55, mw:0.5, fl:s + 1, MT:MT, deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.3, tp:K.woodD, td:K.plankD, tw:K.red, split:[2, 1] }); sts.push(st);
         st.walls.forEach(function(w, j){ boards(w, P.wc || K.red, P.wcD || K.redD); onF(w, "box", K.white, 0, SH/2 - 0.38, L2(w) + 0.1, 0.2, 0.08);
           if(w.a1face === (side > 0 ? "x-" : "x+") || (s === NB - 1 && w.a1face === "z+")) win(w, 0, 0.2, Math.min(1.0, L2(w)*0.35), 0.9, (j + s) % 3 === 0, 0); });
