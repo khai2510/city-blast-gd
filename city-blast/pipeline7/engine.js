@@ -549,6 +549,107 @@ try{ (function(){
   })();
 
 
+  // ---- g7 L06 "Sun Steps" (H6, 13/12, Khai picked the step pyramid): take it apart FROM THE TOP. New rule load7 = {armor}:
+  // a member of a stepped tier (b.ld7 = tier, b.ld7g = group) shrugs off TNT while any SUPPORT member (b.ld7p) of a higher tier
+  // of the same group still stands (has not dropped 1.5 m and is not broken). Read at the moment BLAST is pressed (like drop7),
+  // so one volley can never take two tiers. Each tier is a ring of perimeter piers (b.ld7ring): two piers next to each other
+  // round the ring gone = the whole tier crushes straight down (the next tier is then free). Inspired by a step pyramid with a
+  // shrine on top (no real site, no emblem; our proportions). Inside the base tier: a treasure room with red drums.
+  (function(){
+    if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined") return;
+    var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem, kq = H.kq, bar = H.bar;
+    var K = { sand:0xD8C08E, sandL:0xE8D6AA, sandD:0xA88E5E, stone:0xBFAE88, red:0xB4432F, redD:0x7E2A1E, jade:0x3F9A7E, jadeD:0x2C6E5A,
+      gold:0xE8B23A, dark:0x3A2E24, lit:0xFFC46A, plaster:0xF0E2C0, teal:0x2F7F86 };
+    var dmgL = damage;
+    damage = function(b, amount, pierce, cause){ if(L && L.load7 && b && b.ld7on && cause === "blast" && amount > 0){ amount *= 1 - (L.load7.armor || 0.97); b.ld7hit = 1; } return dmgL(b, amount, pierce, cause); };
+    var detL = detonateAll;
+    detonateAll = function(){
+      if(L && L.load7){ var up = {};
+        for(var i = 0; i < blocks.length; i++){ var b = blocks[i]; if(b.ld7p && !b.dead && (b.spawn.y - b.P.y) < 1.5){ var g = b.ld7g; up[g] = Math.max(up[g] == null ? -1 : up[g], b.ld7); } }
+        for(var j = 0; j < blocks.length; j++){ var c = blocks[j]; if(c.ld7 != null) c.ld7on = !c.dead && up[c.ld7g] != null && up[c.ld7g] > c.ld7; } }
+      return detL.apply(this, arguments); };
+    var fmL = failMember;
+    failMember = function(b, cause){ var was = b.dead, r = fmL.apply(this, arguments), T = b && b.ld7ring; if(was || !T || T.done) return r;
+      var n = T.list.length, i = T.list.indexOf(b), a = T.list[(i + 1) % n], c = T.list[(i + n - 1) % n];
+      if(!(a.dead || c.dead)) return r;
+      T.done = 1; (LV7.log || []).push("load7 tier " + b.ld7 + " crush");
+      T.list.forEach(function(q, j){ if(q.dead) return; var d = Math.min(Math.abs(j - i), n - Math.abs(j - i));
+        later(0.1 + 0.07*d, function(){ if(!q.dead){ if(!manual) dust(q.P, 2, 1.4, 0xC9B48A); fmL(q, "crush"); } }); });
+      return r; };
+    var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
+    function onF(b, g, c, u, v, w, h, t){ var n = FN[b.a1face]; if(!n) return; var X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + t/2;
+      kd(b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+    var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor) blocks[q].bg = g; };
+    var plain = function(n0, key){ for(var q = n0; q < blocks.length; q++){ var d = blocks[q]; if(/^(a1lite|a1mdC|mdeck)$/.test(d.key) && MEMBERS[key]){ d.key = key; d.def = MEMBERS[key]; d.hp = d.hp0 = MEMBERS[key].hp; } } };
+    // tag one tier: every member of it gets ld7 = t; its perimeter piers are supports, ordered round the tier for the ring rule
+    function tier(n0, t, grp, piers){
+      for(var q = n0; q < blocks.length; q++){ var b = blocks[q]; if(b.anchor) continue; b.ld7 = t; b.ld7g = grp; }
+      var cx = 0, cz = 0; piers.forEach(function(p){ cx += p.spawn.x; cz += p.spawn.z; }); cx /= piers.length; cz /= piers.length;
+      var list = piers.slice().sort(function(a, b){ return Math.atan2(a.spawn.z - cz, a.spawn.x - cx) - Math.atan2(b.spawn.z - cz, b.spawn.x - cx); }), R = { list:list };
+      list.forEach(function(p){ p.ld7p = 1; p.ld7ring = R; });
+    }
+    LV7.ld7 = function(){ return blocks.map(function(b, i){ return b.ld7 == null ? null : { i:i, t:b.ld7, p:!!b.ld7p, dead:!!b.dead, drop:+(b.spawn.y - b.P.y).toFixed(2), on:!!b.ld7on, x:b.P.x, y:b.P.y, z:b.P.z, key:b.key }; }).filter(Boolean); };
+    // ---- g7court: one wall of an old ball court (side building, the easy one): a stone wall on 2 x 3 RC posts, a sloped apron on
+    // its inner face, a carved stone ring high up, a frieze; the L32 tip rule (two posts side by side and it goes that way).
+    V5_PARTS.g7court = function(P){
+      var n0 = blocks.length, hx = P.hx || 2.0, hz = P.hz || 6.0, sg = P.side || 1, y = 0, s;
+      addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 2, "base", {anchor:true});
+      var sts = [];
+      for(s = 0; s < 2; s++){ var hh = s ? 4.6 : 5.2;
+        var st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hz, nx:2, nz:3, pw:1.0, mw:0.9, fl:s, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:"wall", wall:"cpan", dk:0.4, tp:K.sandD, td:K.sandD, tw:s ? K.sand : K.sandL });
+        if(s === 0) api.tip({ piers:st.piers, skin:st.walls, decks:st.decks, hinge:1.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
+        st.walls.forEach(function(w){ onF(w, "box", s ? K.jade : K.red, 0, hh/2 - 0.5, 2*Math.max(w.half[0], w.half[2]), 0.4, 0.14); onF(w, "box", K.sandD, 0, -hh/2 + 0.3, 2*Math.max(w.half[0], w.half[2]), 0.6, 0.12); });
+        sts.push(st); y += hh; }
+      var inner = -sg;   // the apron faces the court (towards the pyramid's axis)
+      sts[0].walls.forEach(function(w){ if((FN[w.a1face] || [0])[0] === inner) kq(w, "box", K.sandL, w.spawn.x + inner*1.0, 1.9, w.spawn.z, 2.4, 0.3, 2*w.half[2], 0, 0, inner*0.9); });
+      sts[1].walls.forEach(function(w){ if((FN[w.a1face] || [0])[0] === inner && Math.abs(w.spawn.z) < 1.5){ kd(w, "cyl", K.sandL, w.spawn.x + inner*0.3, w.spawn.y + 0.3, w.spawn.z, 1.6, 0.35, 1.6, 0, 0, Math.PI/2); kd(w, "cyl", K.dark, w.spawn.x + inner*0.36, w.spawn.y + 0.3, w.spawn.z, 0.9, 0.36, 0.9, 0, 0, Math.PI/2); } });
+      var d = sts[1].decks[0]; kd(d, "box", K.sandL, 0, y + 0.2, 0, 2*hx + 0.5, 0.4, 2*hz + 0.5);
+      for(s = -2; s <= 2; s++) kd(H.near(sts[1].decks, 0, s*2.2), "box", K.red, 0, y + 0.7, s*2.2, 1.0, 0.6, 1.0);
+      plain(n0, "mdC"); if(P.bg) bgSet(n0, P.bg);
+      return { w:2*hx + 3, d:2*hz + 2 };
+    };
+    V5_PARTS.g7pyr = function(P){
+      var n0 = blocks.length, grp = P.id || "A", y = 0, i, t, TI = P.tiers || [[10, 4.2, 5], [8, 4.0, 4], [6, 3.8, 3], [4.2, 3.6, 3]];
+      var base = addBlock(0, -0.25, 0, 2*TI[0][0] + 6, 0.5, 2*TI[0][0] + 10, "base", {anchor:true});
+      kd(base, "box", K.sandD, 0, 0.1, 0, 2*TI[0][0] + 5, 0.2, 2*TI[0][0] + 5); kd(base, "box", K.stone, 0, 0.12, TI[0][0] + 4.2, 6.4, 0.24, 7);   // plaza + the processional way
+      var tops = [];
+      for(t = 0; t < TI.length; t++){
+        var hx = TI[t][0], hh = TI[t][1], nx = TI[t][2], m0 = blocks.length;
+        var st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hx, nx:nx, nz:nx, pw:1.25, mw:1.05, fl:t, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:"wall", wall:"cpan", split:t === 0 ? [2, 2] : [1, 1], dk:0.5, tp:K.sandD, td:K.sandD, tw:t % 2 ? K.sand : K.sandL });
+        tier(m0, t, grp, st.piers);
+        st.piers.forEach(function(p){ p.tint = K.sandD; kd(p, "box", K.sandD, p.spawn.x, y + 0.3, p.spawn.z, 2*p.half[0] + 0.25, 0.6, 2*p.half[2] + 0.25); });
+        // the face of each tier: a carved frieze band (jade / red), a dark recessed panel, and on the front the grand stair
+        st.walls.forEach(function(w, k){ onF(w, "box", K.sandD, 0, -hh/2 + 0.35, 2*Math.max(w.half[0], w.half[2]), 0.7, 0.12);
+          onF(w, "box", t % 2 ? K.jade : K.red, 0, hh/2 - 0.75, 2*Math.max(w.half[0], w.half[2]), 0.5, 0.14);
+          for(var g = 0; g < 3; g++) onF(w, "ibox", K.sandD, (g - 1)*0.9, 0.0, 0.5, 0.5, 0.16);
+          if(w.a1face === "z+" && Math.abs(w.spawn.x) < 2.2){ for(var s = 0; s < 6; s++) onF(w, "box", K.sandL, 0, -hh/2 + 0.35 + s*hh/6, 3.4, 0.25, 0.6 + (5 - s)*0.35); }
+          else if(w.a1face === "z+" && (k + t) % 2 === 0) onF(w, "lit", K.lit, 0, -0.2, 0.7, 1.1, 0.14); });
+        st.decks.forEach(function(d){ kd(d, "box", K.sandL, d.spawn.x, y + hh - 0.12, d.spawn.z, 2*d.half[0] + 0.3, 0.24, 2*d.half[2] + 0.3); });
+        if(t === 0){
+          // the treasure room: gold heaps and urns on the ground floor (decor) and red drums (crushed by the tier above = they go off)
+          var dm = st.decks[0]; for(i = 0; i < 6; i++){ var ax = (i % 3 - 1)*4.2, az = (i < 3 ? -1 : 1)*3.4; kd(dm, "ibush", K.gold, ax, 0.5, az, 1.4, 0.9, 1.4); kd(dm, "icyl", K.redD, ax + 0.9, 0.6, az, 0.6, 1.2, 0.6); }
+          (P.drums || [[-2, -2], [2, 2], [-2, 2], [2, -2]]).forEach(function(q){ addBlock(q[0], 0.6, q[1], 0.9, 1.2, 0.9, "tank", {floor:0}); });
+        }
+        tops = st.decks; y += hh;
+      }
+      // the shrine on top: 4 RC columns (supports of the top "tier"), a heavy carved roof block (hard7v, drop7: drop it first)
+      var m1 = blocks.length, sh = P.shrine || 2.4, SH = 3.2, cols = [];
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ var c = mem("rc", q[0]*(sh - 0.4), y + SH/2, q[1]*(sh - 0.4), 0.75, SH, 0.75, TI.length, null, null, K.red); c.tint = K.red; cols.push(c);
+        kd(c, "box", K.gold, c.spawn.x, y + SH - 0.3, c.spawn.z, 0.95, 0.25, 0.95); kd(c, "box", K.sandL, c.spawn.x, y + 0.2, c.spawn.z, 1.0, 0.4, 1.0); });
+      var rf = mem("hard7v", 0, y + SH + 0.8, 0, 2*sh + 0.4, 1.6, 2*sh + 0.4, TI.length + 1, null, null, K.jadeD); rf.tint = K.jadeD;
+      kd(rf, "box", K.jade, 0, y + SH + 0.8, 0, 2*sh + 0.8, 1.2, 2*sh + 0.8); kd(rf, "box", K.gold, 0, y + SH + 1.55, 0, 2*sh + 0.6, 0.25, 2*sh + 0.6);
+      kd(rf, "box", K.jadeD, 0, y + SH + 2.2, 0, 2*sh - 0.6, 1.1, 2*sh - 0.6); kd(rf, "box", K.red, 0, y + SH + 3.0, 0, 2*sh - 1.8, 0.6, 2*sh - 1.8);   // stepped roof comb
+      kd(rf, "ibush", K.gold, 0, y + SH + 3.6, 0, 0.8, 0.7, 0.8); kd(rf, "lit", K.lit, 0, y + SH*0.5, 0, 1.6, 1.8, 1.6);
+      for(i = 0; i < 2; i++) kd(rf, "box", K.dark, (i - 0.5)*1.2, y + 1.2, sh - 0.4, 0.5, 2.0, 0.1);
+      tier(m1, TI.length, grp, cols);
+      plain(n0, P.plain || "mdC");
+      if(P.bg) bgSet(n0, P.bg);
+      for(var q7 = n0; q7 < blocks.length; q7++) if(blocks[q7].key === "tank") blocks[q7].bg = 0;
+      LV7.g7info = Object.assign(LV7.g7info || {}, { pyr:{ top:y + SH + 3.8, members:blocks.length - n0 } });
+      return { w:2*TI[0][0] + 6, d:2*TI[0][0] + 10 };
+    };
+  })();
+
   // ---- g7 L03 "Grand Stage" (keep the blue buildings whole: open the hall first, then tip the stage tower AWAY).
   // g7fly: the stage (fly) tower, 22 m, L32 tip rule on its 8 ground posts. Its two safe faces (front, right) are hidden behind
   // the lobby and the auditorium: they can only be reached once those are down. g7aud: the auditorium (a big hall: curtain,

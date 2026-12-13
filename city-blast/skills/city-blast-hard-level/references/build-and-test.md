@@ -50,6 +50,22 @@ Lệnh `run.mjs` là tester đầy đủ, in PASS/FAIL; các lệnh còn lại l
 - Vật lý không tất định: một bài chạy trước trong cùng trang làm đổi kết quả bài sau. Tái hiện lỗi bằng probe có chạy bài trước (kiểu `PRE=1`).
 - Máy ảo Linux: `CHROME=<đường dẫn chromium>`, `CB_LIBS=<thư mục>` (three.js và rapier local), `timeout 2700`.
 
+## Luật mới và bot riêng (mẫu H6)
+
+Khi bài học cần luật mới (H6: `load7`):
+1. Viết luật trong một IIFE riêng của màn trong `engine.js`, bọc các hàm có sẵn (`damage`, `detonateAll`, `failMember`) và chỉ bật khi `L.<luật>` có trong level.json. Không đổi hành vi màn khác.
+2. **Chốt trạng thái lúc bấm BLAST** (trong `detonateAll`), giống `drop7`. Đây là cách làm "đặt hết bom một lượt" tự thua mà không cần gợi ý.
+3. Ghi log (`L7().log`) mỗi lần luật kích hoạt, để bot và người kiểm đọc được thứ tự sập.
+4. Xuất trạng thái cho tester (`LV7.ld7()` ở H6).
+5. Viết bot riêng trong `tester.js` (`P7.pyrT(idx, budget, mode)`): mode đúng phải thắng, mode sai phải thua. Nối vào `run.mjs` bằng cờ trong level.json (`pyrTest: true`) để `keepT` chấm cả hai.
+6. Mỗi lần thêm toà phụ, cho bot biết hạ toà đó (H6: bước `s` phá hai cột kề nhau mặt ngoài tường sân), nếu không bot kẹt ở dưới 85% và tưởng màn hỏng.
+
+**Toà phụ làm giảm % của toà chính.** H6: không có tường sân thì phá hết kim tự tháp được 65%; thêm hai tường thì chỉ còn 47%. Thêm toà phụ xong phải chạy lại tester và tính lại ngân sách (H6: 16 → 28 TNT).
+
+**Probe nhanh trước khi chạy tester đầy đủ** (`out/probe6.mjs`, mỗi biểu thức một trang mới, khoảng 10 giây): `P7.pyrT(idx,16,'top')`, `'foot'`. Tester đầy đủ mất 1–4 phút, chạy ở nền.
+
+**Ảnh từng đợt:** chạy bot với ngân sách cắt ngắn (2, 6, 10 TNT) và `SHOT=` để có khung giữa chừng; thêm một khung "đánh sai" để chứng minh đánh sai không ra gì.
+
 ## Bẫy đã gặp (kiểm trước khi chạy tester)
 
 | Lỗi | Dấu hiệu | Cách tránh |
@@ -73,6 +89,10 @@ Lệnh `run.mjs` là tester đầy đủ, in PASS/FAIL; các lệnh còn lại l
 | Toà cao đổ ngang quét cặp toà phụ | hiệu ứng không mong muốn | đặt cặp phía sau theo đường chéo |
 | Mái gỗ rơi nguyên tấm che khối nặng | không chạm được két | mái dùng key vỡ khi chạm đất (`g7roofD`) |
 | Không chuyển nhánh trong thư mục repo người khác đang dùng | build đọc nhầm engine | làm trong worktree riêng |
+| Khối `isHard7` (hard7i…) đã đổ nhưng chưa vỡ | % kẹt dưới 85 dù toà đã sập | key vỡ khi chạm đất, hoặc chuyển sàn sang `mdC` thường |
+| Sàn `a1lite` / `a1mdC` (chống nổ) nằm trong đống đổ | không dọn được, % kẹt | đổi sang `mdC` sau khi dựng (`plain()` ở H6) |
+| Script bot thêm vào cuối `tester.js` (IIFE riêng) | `INF` / `T` của IIFE đầu không thấy | dùng `__blast.lv7.info()`, `__blast.test` trực tiếp |
+| zsh `env $cfg` | biến không tách, chạy nhầm cấu hình gốc | dùng bash cho script nhiều biến |
 
 ## Trước khi gửi Khai
 
@@ -80,3 +100,7 @@ Lệnh `run.mjs` là tester đầy đủ, in PASS/FAIL; các lệnh còn lại l
 - `Hxx-SUMMARY.md` ghi thật cả cái chưa đạt (ví dụ: hình ảnh chưa ngang L32, ngân sách có thể siết sau khi người chơi thử).
 - Ghi bài học mới vào `LEARNINGS.md` (ngày, màn, một câu vì sao).
 - Đăng link test `CDNLd5gsjLaTaPGT7W4pes`. Không đụng W6863.
+  - Dựng trang: `CB_BASE=out/base-main.html node -e "import('./build.mjs').then(m=>…m.buildHtml(levels,true)…)"`. `test=true` làm trang mở thẳng vào màn mới.
+  - `base-main.html` = bản chính dựng từ `src/` hôm đó (`node src/tools/build-main.js`).
+  - Đăng bằng `publish_files` (file khoảng 7 MB), sau `get_artifact` và `list_files`.
+- Chưa thêm vào `release/g7-hard-levels.json` cho đến khi Khai chơi thử và OK; ghi `SYNC.md` cho Agents-Game.
