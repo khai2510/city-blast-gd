@@ -91,7 +91,9 @@ const MOCK = `(() => { const store = { levels2:{}, polish2:{}, feedback2:{} }, s
   const a3 = await pos(); await p.mouse.move(a3.sx, a3.sy); await p.mouse.down(); await p.mouse.move(a3.sx - 60, a3.sy - 40, { steps: 6 }); await p.mouse.move(a3.sx - 140, a3.sy - 90, { steps: 6 });
   const live = await E(p, (id) => __editor.padOut(__editor.defOf(7), 7).filter((q) => q.id === id).map((q) => q.over)[0], side);
   await p.mouse.up(); ok(live > 0, 'dragging ' + side + ' off the pad marks it live (off by ' + live + ' m)');
-  await p.locator('#cv').scrollIntoViewIfNeeded(); await shot(p, '02b-layout-L7-off-pad.png'); await p.locator('#undoBtn').click();
+  await p.locator('#cv').scrollIntoViewIfNeeded(); await shot(p, '02c-layout-L7-' + side + '-dragged-off-pad.png'); await p.locator('#undoBtn').click(); await p.waitForTimeout(200);
+  const po7b = await E(p, () => __editor.padOut(__editor.defOf(7), 7).map((q) => q.id).join(','));
+  ok(po7b === 'E,I', 'after Undo the list is the game\'s again: ' + po7b); await shot(p, '02b-layout-L7-off-pad.png');
   await shot(p, '02-layout-L7.png');
 
   // ---------------------------------------------------------------- C

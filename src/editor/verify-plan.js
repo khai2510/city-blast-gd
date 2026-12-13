@@ -51,20 +51,28 @@ const angD = (a, b) => { let d = (a - b) % (2 * Math.PI); if (d > Math.PI) d -= 
     const yd = angD(E.yaw, G.yaw.cur); if (yd > TOLY) why.push('camera ' + yd.toFixed(3) + ' rad');
     let pmax = 0; const pid = new Set(Object.keys(G.padOut).concat(Object.keys(E.padOut)));
     pid.forEach((id) => { const d = Math.abs((G.padOut[id] || 0) - (E.padOut[id] || 0)); pmax = Math.max(pmax, d); if (d > TOLP) why.push('pad-out ' + id + ' ' + (E.padOut[id] || 0) + ' vs ' + (G.padOut[id] || 0)); });
+    // the off-pad LIST must be the game's exactly: same buildings (and protected), none extra, none missing
+    const fmt = (o) => Object.keys(o).sort().map((id) => id.replace(/^p/, '') + ' ' + o[id].toFixed(2)).join(', ') || '-';
+    const listG = Object.keys(G.padOut).sort().join(','), listE = Object.keys(E.padOut).sort().join(','), same = listG === listE;
+    if (!same) why.push('off-pad list: editor [' + fmt(E.padOut) + '] vs game [' + fmt(G.padOut) + ']');
     const outs = Object.keys(G.padOut).sort().map((id) => id.replace(/^p/, '') + ' ' + G.padOut[id].toFixed(2)).join(', ');
-    const r = { n, name: G.yaw && (await gm.evaluate(() => window.__blast.state().name)), objs, err: isFinite(err) ? +err.toFixed(2) : 'inf', yaw: +yd.toFixed(3), pad: +pmax.toFixed(2), outs: outs || '-', ok: !why.length, why };
-    rows.push(r); console.log(String(n).padStart(2) + ' ' + (r.ok ? 'PASS' : 'FAIL') + ' ' + r.name + ' · ' + objs + ' objects · max ' + r.err + ' m · camera ' + r.yaw + ' rad · off pad: ' + r.outs + (why.length ? ' · ' + why.join('; ') : ''));
+    const r = { n, name: G.yaw && (await gm.evaluate(() => window.__blast.state().name)), objs, err: isFinite(err) ? +err.toFixed(2) : 'inf', yaw: +yd.toFixed(3), pad: +pmax.toFixed(2), outs: outs || '-', eouts: fmt(E.padOut), same, ok: !why.length, why };
+    rows.push(r); console.log(String(n).padStart(2) + ' ' + (r.ok ? 'PASS' : 'FAIL') + ' ' + r.name + ' · ' + objs + ' objects · max ' + r.err + ' m · camera ' + r.yaw + ' rad · off pad game: ' + r.outs + ' | editor: ' + r.eouts + (same ? ' (same list)' : ' (DIFFERENT)') + (why.length ? ' · ' + why.join('; ') : ''));
     if (SIDE.includes(n)) {
       const R = Math.max(36, Math.ceil(Math.max(...G.pad.edge) + 4));
       const g = await gm.evaluate((R) => window.__blast.editor.topView(R, 640), R), e = await ed.evaluate(([n, R]) => __editor.planImage(n, R, 640), [n, R]);
       const pg = await (await b.newContext({ viewport: { width: 1320, height: 720 } })).newPage();
       await pg.setContent('<body style="margin:0;background:#222;font:16px system-ui;color:#fff;display:flex;gap:16px;padding:12px"><div><div>Game, straight down (L' + n + ' ' + r.name + ')</div><img src="' + g + '" width="640"></div><div><div>Editor plan, same scale (' + (2 * R) + ' m square)</div><img src="' + e + '" width="640"></div></body>');
       const f = path.join(OUT, 'shots', 'plan-L' + String(n).padStart(2, '0') + '.png'); await pg.screenshot({ path: f }); await pg.context().close(); console.log('   shot ' + f);
+      // the same plan as Khai sees it: phone 390 px, Vietnamese, the level opened in the editor
+      const vi = await (await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })).newPage(); await route(vi);
+      await vi.goto('file://' + PREVIEW + '#layout'); await vi.waitForFunction(() => window.__editor); await vi.evaluate((n) => __editor.open(n), n); await vi.waitForTimeout(500);
+      await vi.locator('#plan').scrollIntoViewIfNeeded(); const f2 = path.join(OUT, 'shots', 'plan-L' + String(n).padStart(2, '0') + '-390.png'); await vi.screenshot({ path: f2 }); await vi.context().close(); console.log('   shot ' + f2);
     }
   }
   await b.close();
-  const pass = rows.filter((r) => r.ok).length, txt = ['level | name | objects | max error (m) | camera (rad) | pad-out diff (m) | off the pad in the game (bid m) | result']
-    .concat(rows.map((r) => [r.n, r.name, r.objs, r.err, r.yaw, r.pad, r.outs, r.ok ? 'pass' : 'FAIL: ' + r.why.join('; ')].join(' | '))).concat(['', pass + '/' + rows.length + ' levels pass']).join('\n');
+  const pass = rows.filter((r) => r.ok).length, txt = ['level | name | objects | max error (m) | camera (rad) | pad-out diff (m) | off the pad: game __blast.frame.padOut() | off the pad: editor | same list | result']
+    .concat(rows.map((r) => [r.n, r.name, r.objs, r.err, r.yaw, r.pad, r.outs, r.eouts, r.same ? 'yes' : 'NO', r.ok ? 'pass' : 'FAIL: ' + r.why.join('; ')].join(' | '))).concat(['', pass + '/' + rows.length + ' levels pass']).join('\n');
   fs.writeFileSync(path.join(OUT, 'verify-plan.txt'), txt + '\n'); console.log('\n' + pass + '/' + rows.length + ' levels pass -> ' + path.join(OUT, 'verify-plan.txt'));
   process.exit(pass === rows.length ? 0 : 1);
 })().catch((e) => { console.error(e); process.exit(1); });

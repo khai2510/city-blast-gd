@@ -145,6 +145,7 @@ table.st{border-collapse:collapse;font-size:14px;width:100%;margin:4px 0} .st th
           <div class="hud" id="hud">grid 5 m</div>
           <div class="zoom"><button class="btn sm" id="zIn" aria-label="Zoom in">+</button><button class="btn sm" id="zOut" aria-label="Zoom out">−</button><button class="btn sm" id="zFit" aria-label="Fit the whole lot">⤢</button></div>
         </div>
+        <p class="small muted" id="planKey" style="margin:6px 2px 0"><b style="color:var(--coral)">Coral border</b> = off the sand pad (D-blast-PAD, same test as the game's padOut). <b style="color:var(--steel)">Blue dashes</b> = hero keep-out ring (widest part + 8 m) and the buildings inside it: a layout hint, not an error.</p>
         <div class="bar" id="addBar" role="group" aria-label="Add to the lot">
           <button class="btn sm" data-add="building">+ Building</button>
           <button class="btn sm" data-add="keep">+ Protected</button>
@@ -424,7 +425,7 @@ var camC = function(n){ var pl = planOf(n); return pl && pl.yaw && pl.yaw.focus 
 var camR = function(def){ var pd = padOf(def); return (pd.la ? pd.k*(pd.R0 + 1.8) : 17*pd.k*pd.lotK) + 4; };
 function camPos(def){ var y = camYaw(def), R = camR(def), c = camC(); return [c[0] + R*Math.sin(y), c[1] + R*Math.cos(y)]; }
 function rrect(x, y, w, h, r){ r = Math.min(r, w/2, h/2); cx2.beginPath(); cx2.moveTo(x + r, y); cx2.arcTo(x + w, y, x + w, y + h, r); cx2.arcTo(x + w, y + h, x, y + h, r); cx2.arcTo(x, y + h, x, y, r); cx2.arcTo(x, y, x + w, y, r); cx2.closePath(); }
-function label(t, x, y, col, size, bold){ t = T(t); cx2.font = (bold ? "900 " : "800 ") + (size || 11) + "px Nunito, system-ui, sans-serif"; cx2.textAlign = "center"; cx2.textBaseline = "middle"; cx2.lineWidth = 3; cx2.strokeStyle = COL.surface; cx2.strokeText(t, x, y); cx2.fillStyle = col || COL.ink; cx2.fillText(t, x, y); }
+function label(t, x, y, col, size, bold){ t = T(t); cx2.font = (bold ? "900 " : "800 ") + (size || 11) + "px Nunito, system-ui, sans-serif"; cx2.textAlign = "center"; cx2.textBaseline = "middle"; var hw = cx2.measureText(t).width/2 + 4; x = Math.max(hw, Math.min(CW - hw, x)); cx2.lineWidth = 3; cx2.strokeStyle = COL.surface; cx2.strokeText(t, x, y); cx2.fillStyle = col || COL.ink; cx2.fillText(t, x, y); }
 function draw(){
   if(!COL.ink) readColors(); var def = defOf(), s = S.view.s, c = cx2;
   c.setTransform(DPRc, 0, 0, DPRc, 0, 0); c.fillStyle = COL.sky; c.fillRect(0, 0, CW, CH);
@@ -433,7 +434,7 @@ function draw(){
   c.fillStyle = COL.pad; c.beginPath(); for(var ai = 0; ai <= 180; ai++){ var aa = ai/180*Math.PI*2, rr = padEdgeR(pd, aa), pp = W2S(rr*Math.cos(aa), rr*Math.sin(aa)); if(ai) c.lineTo(pp[0], pp[1]); else c.moveTo(pp[0], pp[1]); } c.closePath(); c.fill();
   c.strokeStyle = COL.padline; c.lineWidth = 1.5; c.setLineDash([]); c.stroke();
   if(streetLine(def) == null && pl.road && pl.road.visible){ var rz = pd.la ? -31 - pd.R0*(pd.k - 1) : pl.road.z, ra = W2S(0, rz - (pl.road.w || 7)/2); c.fillStyle = COL.road; c.globalAlpha = 0.55; c.fillRect(0, ra[1], CW, (pl.road.w || 7)*s); c.globalAlpha = 1;
-    label("back road (scenery)", CW/2, ra[1] + (pl.road.w || 7)*s/2, COL["on-dark"], 10); }
+    label("back road (scenery)", CW/2, ra[1] + (pl.road.w || 7)*s/2, COL.ink2, 10); }
   (pl.ground || []).forEach(function(g){ var a = W2S(g.x0, g.z0); c.globalAlpha = 0.35; c.fillStyle = COL.ink2; c.fillRect(a[0], a[1], (g.x1 - g.x0)*s, (g.z1 - g.z0)*s); c.globalAlpha = 1; });
   (pl.loose || []).forEach(function(g){ var a = W2S(g.x - g.hx, g.z - g.hz); c.globalAlpha = 0.45; c.fillStyle = COL.wood; c.fillRect(a[0], a[1], Math.max(3, 2*g.hx*s), Math.max(3, 2*g.hz*s)); c.globalAlpha = 1; });
   // street
@@ -449,25 +450,26 @@ function draw(){
   var isSel = function(t, i){ return S.sel && S.sel.t === t && S.sel.i === i; };
   // hero keep-out rings (widest part + 8 m)
   (def.parts || []).forEach(function(p){ if(ids.indexOf(p.id || "A") < 0) return; var f = footOf(p), q = W2S(p.x || 0, p.z || 0);
-    c.strokeStyle = COL.coral; c.lineWidth = 2; c.setLineDash([7, 6]); c.beginPath(); c.arc(q[0], q[1], (f.r + KEEPOUT)*s, 0, 7); c.stroke(); c.setLineDash([]);
-    c.globalAlpha = 0.07; c.fillStyle = COL.coral; c.beginPath(); c.arc(q[0], q[1], (f.r + KEEPOUT)*s, 0, 7); c.fill(); c.globalAlpha = 1; });
+    c.strokeStyle = COL.steel; c.lineWidth = 1.5; c.setLineDash([7, 6]); c.beginPath(); c.arc(q[0], q[1], (f.r + KEEPOUT)*s, 0, 7); c.stroke(); c.setLineDash([]);
+    c.globalAlpha = 0.05; c.fillStyle = COL.steel; c.beginPath(); c.arc(q[0], q[1], (f.r + KEEPOUT)*s, 0, 7); c.fill(); c.globalAlpha = 1; });
   // drop-zone lots first, then buildings
   var order = (def.parts || []).map(function(p, i){ return i; }).sort(function(a, b){ return (def.parts[a].kind === "lot6" ? 0 : 1) - (def.parts[b].kind === "lot6" ? 0 : 1); });
   order.forEach(function(i){ var p = def.parts[i], f = footOf(p), hero = ids.indexOf(p.id || "A") >= 0, a = W2S((p.x || 0) + f.x0, (p.z || 0) + f.z0), w = (f.x1 - f.x0)*s, h = (f.z1 - f.z0)*s, q = W2S(p.x || 0, p.z || 0), sel = isSel("part", i);
     if(p.kind === "lot6"){ c.strokeStyle = COL.mint; c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeRect(a[0], a[1], w, h); c.setLineDash([]); label("drop lot", q[0], q[1], COL["mint-d"], 11); if(sel){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.strokeRect(a[0] - 3, a[1] - 3, w + 6, h + 6); } return; }
     var mat = (p.tiers && p.tiers[0] && p.tiers[0].mat) || "conc";
-    var po = outOf["part" + i]; c.fillStyle = hero ? COL.sun : matColor(mat); c.strokeStyle = bad["Building " + (p.id || "?")] || po ? COL.coral : COL.ink; c.lineWidth = po ? 4 : hero ? 3 : 2;
-    if(f.round){ c.beginPath(); c.arc(q[0], q[1], f.r*s, 0, 7); c.fill(); c.stroke(); c.fillStyle = matColor(mat); c.beginPath(); c.arc(q[0], q[1], Math.min(f.r, 6)*s, 0, 7); c.fill(); c.stroke(); }
-    else { rrect(a[0], a[1], w, h, 3); c.fill(); c.stroke(); if(hero){ c.fillStyle = matColor(mat); rrect(a[0] + 4, a[1] + 4, Math.max(0, w - 8), Math.max(0, h - 8), 2); c.fill(); } }
+    var po = outOf["part" + i]; c.fillStyle = hero ? COL.sun : matColor(mat); var ring = !po && bad["Building " + (p.id || "?")]; c.strokeStyle = po ? COL.coral : ring ? COL.steel : COL.ink; c.lineWidth = po ? 4 : hero ? 3 : 2; if(ring) c.setLineDash([5, 3]);
+    if(f.round){ c.beginPath(); c.arc(q[0], q[1], f.r*s, 0, 7); c.fill(); c.stroke(); c.setLineDash([]); c.fillStyle = matColor(mat); c.beginPath(); c.arc(q[0], q[1], Math.min(f.r, 6)*s, 0, 7); c.fill(); c.stroke(); }
+    else { rrect(a[0], a[1], w, h, 3); c.fill(); c.stroke(); c.setLineDash([]); if(hero){ c.fillStyle = matColor(mat); rrect(a[0] + 4, a[1] + 4, Math.max(0, w - 8), Math.max(0, h - 8), 2); c.fill(); } }
     if(sel){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.setLineDash([]); if(f.round){ c.beginPath(); c.arc(q[0], q[1], f.r*s + 4, 0, 7); c.stroke(); } else c.strokeRect(a[0] - 4, a[1] - 4, w + 8, h + 8);
       if(simpleMass(p)){ var hd = W2S((p.x || 0) + f.x1, (p.z || 0) + f.z1); c.fillStyle = COL.grape; c.fillRect(hd[0] - 7, hd[1] - 7, 14, 14); } }
     var st = storeys(p); label((hero ? "★ " + (def.heroId || "hero") + (ids.length > 1 ? " " + (p.id || "A") : "") : (p.id || "?")) + (st && !hero ? " · " + st + "F" : ""), q[0], q[1], COL.ink, hero ? 13 : 11, hero);
     if(hero && f.h) label(Math.round(f.h) + " m tall", q[0], q[1] + 15, COL.ink2, 10);
-    if(po){ label("Outside the sand pad · D-blast-PAD · off by " + po.over + " m", q[0], q[1] + (hero ? 29 : 15), COL.coral, 10, true); var wq = W2S(po.at[0], po.at[1]); c.fillStyle = COL.coral; c.beginPath(); c.arc(wq[0], wq[1], 4, 0, 7); c.fill(); }
+    if(po){ var wq = W2S(po.at[0], po.at[1]); c.fillStyle = COL.coral; c.beginPath(); c.arc(wq[0], wq[1], 4, 0, 7); c.fill();   // the worst corner, then one short label on top of it
+      label("off the pad " + (Math.round(po.over*10)/10).toFixed(1) + " m", q[0], q[1] + (hero ? 29 : 15), COL.coral, 10, true); }
   });
   (def.keeps || []).forEach(function(kp, i){ var f = footOf(kp, true), a = W2S((kp.x || 0) + f.x0, (kp.z || 0) + f.z0), w = (f.x1 - f.x0)*s, h = (f.z1 - f.z0)*s, q = W2S(kp.x || 0, kp.z || 0);
-    var ko = outOf["keep" + i]; c.fillStyle = COL.mint; c.strokeStyle = bad["Protected " + (i + 1)] || ko ? COL.coral : COL.ink; c.lineWidth = ko ? 4 : 2; rrect(a[0], a[1], w, h, 4); c.fill(); c.stroke();
-    if(ko) label("Outside the sand pad · D-blast-PAD · off by " + ko.over + " m", q[0], q[1] - h/2 - 9, COL.coral, 10, true);
+    var ko = outOf["keep" + i]; c.fillStyle = COL.mint; var kring = !ko && bad["Protected " + (i + 1)]; c.strokeStyle = ko ? COL.coral : kring ? COL.steel : COL.ink; c.lineWidth = ko ? 4 : 2; if(kring) c.setLineDash([5, 3]); rrect(a[0], a[1], w, h, 4); c.fill(); c.stroke(); c.setLineDash([]);
+    if(ko) label("off the pad " + (Math.round(ko.over*10)/10).toFixed(1) + " m", q[0], q[1] - h/2 - 9, COL.coral, 10, true);
     c.fillStyle = COL.surface; var u = Math.max(3, Math.min(w, h)*0.14); if((kp.fixType || "school") === "hospital"){ c.fillRect(q[0] - u*0.4, q[1] - u*1.2, u*0.8, u*2.4); c.fillRect(q[0] - u*1.2, q[1] - u*0.4, u*2.4, u*0.8); }
     label((kp.fixType === "hospital" ? "Hospital" : "School") + " · " + (kp.floors || 2) + "F", q[0], q[1] + h/2 + 9, COL["mint-d"], 10);
     if(isSel("keep", i)){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.strokeRect(a[0] - 4, a[1] - 4, w + 8, h + 8); var hd = W2S((kp.x || 0) + f.x1, (kp.z || 0) + f.z1); c.fillStyle = COL.grape; c.fillRect(hd[0] - 7, hd[1] - 7, 14, 14); } });
@@ -964,7 +966,9 @@ var VIX = { "All":"Tất cả", "Draft":"Nháp", "Khai arranged":"Khai đã xế
 var VIF = [
   // 13/12: the pad (D-blast-PAD), back road, camera
   ["Outside the sand pad · D-blast-PAD", "Ngoài bãi cát · D-blast-PAD"], ["(every building must stand inside the yellow sand pad)", "(mọi toà phải đứng trong bãi cát vàng)"],
-  ["Every building stands inside the sand pad (D-blast-PAD).", "Mọi toà đều đứng trong bãi cát (D-blast-PAD)."], ["off by", "lệch"], ["back road (scenery)", "đường phía sau (cảnh)"],
+  ["Every building stands inside the sand pad (D-blast-PAD).", "Mọi toà đều đứng trong bãi cát (D-blast-PAD)."], ["off by", "lệch"], ["off the pad", "ngoài bãi cát"], ["Coral border", "Viền cam đỏ"], ["Blue dashes", "Nét đứt xanh"],
+  ["= off the sand pad (D-blast-PAD, same test as the game's padOut).", "= ngoài bãi cát (D-blast-PAD, cùng phép thử padOut của game)."],
+  ["= hero keep-out ring (widest part + 8 m) and the buildings inside it: a layout hint, not an error.", "= vòng cấm quanh toà chính (rộng nhất + 8 m) và các toà nằm trong vòng: chỉ là gợi ý bố cục, không phải lỗi."], ["back road (scenery)", "đường phía sau (cảnh)"],
   ["Sand pad: the game's wobbly pad, radius", "Bãi cát: bãi lượn sóng của game, bán kính"], [". Sand pad size × does not change it in this build", ". Ô Kích thước bãi × không đổi nó trong bản này"], ["Sand pad: radius", "Bãi cát: bán kính"],
   ["Protected", "Toà cần giữ"],
   // 12/12: structure panel, thick test, levels 1-10
