@@ -62,16 +62,27 @@ console.log('game.html', (game.length / 1048576).toFixed(2), 'MB');
     await p.waitForFunction(() => window.__blast && window.__blast.editor, null, { timeout: 120000 });
     await p.waitForFunction(() => { try { return window.__blast.state().screen != null; } catch (e) { return false; } }, null, { timeout: 120000 });
     const defs = await p.evaluate(() => window.__blast.editor.defs());
-    const foot = [];
+    const foot = [], plan = [];
     for (let k = 0; k < defs.length; k++) {
-      foot.push(await p.evaluate((k) => { window.__blast.editor.load(k); const m = window.__blast.editor.measure(); m.sig = window.__blast.editor.sig(); return m; }, k));
+      // what the game builds (manual stepping, settled): member outlines, the pad, the street / back road, barrels, loose bodies
+      const r = await p.evaluate((k) => { const E = window.__blast.editor, F = window.__blast.frame; E.load(k); const m = E.measure(); m.sig = E.sig();
+        const T = E.truth(), po = F && F.padOut ? F.padOut() : null, out = {};
+        (po ? po.out : []).forEach((q) => { const id = E.owner(q.i); out[id] = Math.max(out[id] || 0, q.over); });
+        const P = T.pad || {};
+        return { m, plan: { pad: { on: !!P.on, la: !!P.la, k: P.k || 1, R0: P.R0 || 16, c: P.centre || [0, 0], rMin: P.rMin, edge: P.edge }, lotK: T.lot.k,
+          street: T.street, road: T.road, tanks: T.tanks, loose: T.loose, ground: T.anchors.filter((a) => a.bid == null), padOut: out,
+          keepIds: Object.keys(T.keeps) } }; }, k);
+      // the opening camera: the real start (frame.js picks the face and turns 45 degrees at once), read after 1.2 s
+      await p.evaluate((k) => window.__blast.editor.play(k), k); await p.waitForTimeout(1200);
+      r.plan.yaw = await p.evaluate(() => { const T = window.__blast.editor.truth(); return { base: T.yaw.base, cur: Math.round(T.yaw.cur * 1000) / 1000, focus: T.yaw.focus }; });
+      foot.push(r.m); plan.push(r.plan);
       process.stdout.write(k % 10 === 9 ? String(k + 1) : '.');
     }
     console.log('');
     // live material tables + the measured TNT contact factor (one TNT on a ground pier far from barrels, first level that has one)
     for (let k = 0; k < defs.length; k++) { const c = await p.evaluate((k) => { window.__blast.editor.load(k); return window.__blast.editor.probeContact(); }, k); if (c) break; }
     const info = await p.evaluate(() => window.__blast.editor.info());
-    data = { base: path.basename(BASE), sources: stampM ? stampM[1] : '', builtAt: new Date().toISOString(), defs, foot, info };
+    data = { base: path.basename(BASE), sources: stampM ? stampM[1] : '', builtAt: new Date().toISOString(), defs, foot, plan, info };
     await b.close();
     fs.writeFileSync(DEF, JSON.stringify(data));
   }

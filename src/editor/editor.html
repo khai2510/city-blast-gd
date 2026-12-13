@@ -331,7 +331,7 @@ function footRaw(p, isKeep){
     return { x0:-w/2, x1:w/2, z0:-d/2, z1:d/2, h:h, r:Math.hypot(w, d)/2, est:1 }; }
   return { x0:-3, x1:3, z0:-3, z1:3, h:6, r:4.3, est:1 }; }
 function footOf(p, isKeep){ var f = footRaw(p, isKeep), k = !isKeep && +p.sc > 0 ? +p.sc : 1; if(k === 1) return f;
-  var o = Object.assign({}, f); ["x0","x1","z0","z1","h","r"].forEach(function(q){ o[q] = r2(f[q]*k); }); return o; }
+  var o = Object.assign({}, f); ["x0","x1","z0","z1","h","r","zf"].forEach(function(q){ if(f[q] != null) o[q] = r2(f[q]*k); }); return o; }
 // ---- base / foot type (v3): the game's own level field L.base = { "<part id>": spec, "*": spec } (levels6/patch/v15-base.js, D-blast-MATCURVE)
 var BASEP = (INFO.base && INFO.base.presets) || { weak:{ rule:"tip", n:1, hold:0 }, "weak-tip":{ rule:"tip", n:1, hold:2.5 }, stiff:{ rule:"tip", n:2, reach:2.6, hold:0, sag:1 }, "stiff-tip":{ rule:"tip", n:2, reach:2.6, hold:2.5, sag:1 }, crush:{ rule:"ring", n:2 }, rc:{ rule:"keep" }, keep:{ rule:"keep" }, none:{ rule:"none" } };
 var BORDER = ["weak","weak-tip","stiff","stiff-tip","crush","keep","none"];
@@ -366,7 +366,10 @@ function tntLine(key, mul){ var m = INFO.members[key]; if(!m) return ""; var hp 
   return kn(key) + " · " + Math.round(hp) + " hp, armour " + Math.round(m.armor*100) + "% · " + parts.join(" · ") + (n > 5 ? " · breaks at " + n + " TNT" : ""); }
 function rcKeys(p){ var out = {}; Object.keys(kitKeys(p)).forEach(function(k){ var e = effKey(p, k); if((INFO.members[e] || {}).rc) out[e] = 1; }); return Object.keys(out); }
 function storeys(p){ var f = 0; (p.tiers || []).forEach(function(t){ if(t.on == null) f += t.f || 0; }); return f; }
-function streetLine(def){ if(!def.street) return null; var z1 = 0.5; (def.parts || []).forEach(function(p){ if(p.kind === "lot6") return; var f = footOf(p); z1 = Math.max(z1, (p.z || 0) + f.z1); }); return z1 + (def.street.at || 3); }
+// the game's rule (v5Extent): street = front-most member z (parts, barrels; no base slab, decor, protected or props), at least 0.5, + street.at
+function storeOf(def){ var o = []; (def.parts || []).forEach(function(p){ (p.store || []).forEach(function(t){ o.push([(p.x || 0) + t[0], (p.z || 0) + t[1]]); }); }); return o; }
+function streetLine(def){ if(!def.street) return null; var z1 = 0.5; (def.parts || []).forEach(function(p){ var f = footOf(p); if(p.kind === "lot6" && f.zf == null) return; z1 = Math.max(z1, (p.z || 0) + (f.zf != null ? f.zf : f.z1)); });
+  (Array.isArray(def.tanks) ? def.tanks : []).forEach(function(t){ z1 = Math.max(z1, t[1] + 0.45); }); return z1 + (def.street.at || 3); }
 // L32 rule: neighbours stay outside the hero's widest part + 8 m, or its fall takes them for free
 function keepOut(def){ var ids = heroIds(def), out = [], H = (def.parts || []).filter(function(p){ return ids.indexOf(p.id || "A") >= 0; });
   var test = function(o, label){ var ox = o.x || 0, oz = o.z || 0;
@@ -383,7 +386,7 @@ function readColors(){ var cs = getComputedStyle(document.documentElement); ["bg
 function sizeCanvas(){ var r = cv.getBoundingClientRect(); if(!r.width) return; DPRc = Math.min(3, window.devicePixelRatio || 1); CW = r.width; CH = r.height; cv.width = Math.round(CW*DPRc); cv.height = Math.round(CH*DPRc); if(S.view.fit) fitView(); draw(); }
 var W2S = function(x, z){ return [CW/2 + (x - S.view.cx)*S.view.s, CH/2 + (z - S.view.cz)*S.view.s]; };
 var S2W = function(px, py){ return [S.view.cx + (px - CW/2)/S.view.s, S.view.cz + (py - CH/2)/S.view.s]; };
-function extent(def){ var R = 17*(def.lotK || 1); var grow = function(x, z){ R = Math.max(R, Math.abs(x), Math.abs(z)); };
+function extent(def){ var pd = padOf(def), R = pd.la ? pd.k*(pd.R0 + 1.8) : 17*pd.k*pd.lotK; var grow = function(x, z){ R = Math.max(R, Math.abs(x), Math.abs(z)); };
   (def.parts || []).forEach(function(p){ var f = footOf(p); grow((p.x || 0) + f.x0, (p.z || 0) + f.z0); grow((p.x || 0) + f.x1, (p.z || 0) + f.z1); });
   (def.keeps || []).forEach(function(p){ var f = footOf(p, true); grow((p.x || 0) + f.x0, (p.z || 0) + f.z0); grow((p.x || 0) + f.x1, (p.z || 0) + f.z1); });
   (Array.isArray(def.tanks) ? def.tanks : []).forEach(function(t){ grow(t[0], t[1]); }); (def.props || []).forEach(function(p){ grow(p.x, p.z); });
@@ -392,17 +395,47 @@ function extent(def){ var R = 17*(def.lotK || 1); var grow = function(x, z){ R =
 function fitView(){ var R = extent(defOf()) + 3; S.view.cx = 0; S.view.cz = 0; S.view.s = Math.min(CW, CH)/(2*R); S.view.fit = true; }
 function zoomAt(k, px, py){ var w = S2W(px, py); S.view.s = Math.max(1.2, Math.min(60, S.view.s*k)); S.view.cx = w[0] - (px - CW/2)/S.view.s; S.view.cz = w[1] - (py - CH/2)/S.view.s; S.view.fit = false; draw(); }
 var matColor = function(m){ return COL[m === "steel" ? "steelm" : m === "wood" ? "wood" : m === "brick" ? "brick" : "conc"]; };
-var camR = function(def){ return 17*(def.lotK || 1) + 4; };
-function camPos(def){ var y = def.yaw == null ? 0.55 : def.yaw, R = camR(def); return [R*Math.sin(y), R*Math.cos(y)]; }
+// ---- 13/12 the plan is drawn from what the game builds (build-editor.js measures every level in the real game: DATA.plan[n - 1])
+// D-blast-PAD: every building stands inside the yellow sand pad. The game's pad (main/frame.js F8): edge = k*(R0 + 0.35 - wob(a)) round
+// world (0, 0), inside test k*(R0 - 0.28 - wob(a)) on every member corner (frame.padOut); no levelart ground: r 16*k*lotK / 15.55*k*lotK.
+var PLAN = DATA.plan || [];
+var planOf = function(n){ return PLAN[(n == null ? S.cur : n) - 1] || null; };
+var padWob = function(a){ return 0.75*Math.sin(a*5.0 + 1.3) + 0.45*Math.sin(a*11.0 + 0.4) + 0.25*Math.sin(a*23.0 + 2.1); };
+function padOf(def, n){ var P = (planOf(n) || {}).pad || { la:true, k:1.2, R0:25, c:[0, 0] }; return { la:P.la !== false, k:P.k || 1, R0:P.R0 || 25, c:P.c || [0, 0], lotK:def.lotK || 1 }; }
+function padEdgeR(pd, a){ return pd.la ? pd.k*(pd.R0 + 0.35 - padWob(a)) : 16*pd.k*pd.lotK; }
+function padOverPt(pd, x, z){ return pd.la ? Math.hypot(x, z) - pd.k*(pd.R0 - 0.28 - padWob(Math.atan2(z, x))) : Math.hypot(x, z) - 15.55*pd.k*pd.lotK; }
+// a building's member corners (measured hull, relative to its x / z; scale applied), else its outline's corners
+function hullOf(p, isKeep){ var m = FOOT[sigOf(p, isKeep ? "k" : "p")], k = !isKeep && +p.sc > 0 ? +p.sc : 1;
+  if(m && m.hull && m.hull.length) return m.hull.map(function(q){ return [q[0]*k, q[1]*k]; });
+  var f = footOf(p, isKeep); return [[f.x0, f.z0], [f.x1, f.z0], [f.x1, f.z1], [f.x0, f.z1]]; }
+// every building / protected building that leaves the pad, worst corner first: [{ t, i, id, over, at }]
+function padOut(def, n){ var pd = padOf(def, n), out = [];
+  var chk = function(o, t, i, id){ var w = -1e9, at = null; hullOf(o, t === "keep").forEach(function(q){ var x = (o.x || 0) + q[0], z = (o.z || 0) + q[1], v = padOverPt(pd, x, z); if(v > w){ w = v; at = [x, z]; } });
+    if(w > 0.005) out.push({ t:t, i:i, id:id, over:r2(w), at:at }); };
+  (def.parts || []).forEach(function(p, i){ if(p.kind !== "lot6") chk(p, "part", i, p.id || "A"); });
+  (def.keeps || []).forEach(function(k, i){ chk(k, "keep", i, "k" + i); });
+  return out.sort(function(a, b){ return b.over - a.over; }); }
+// the opening camera: frame.js stands the level on its nearest face (multiple of 90 degrees) and turns 45 degrees off it at once
+var QTR = Math.PI/2;
+function camYaw(def, n){ var pl = planOf(n), y = def.yaw != null ? +def.yaw : pl && pl.yaw ? pl.yaw.base : 0.55, face = Math.round(y/QTR)*QTR, rule = face + (y - face < 0 ? -1 : 1)*Math.PI/4;
+  if(!pl || !pl.yaw) return y; var d0 = DEFAULTS[(n == null ? S.cur : n) - 1] || {}, y0 = d0.yaw != null ? +d0.yaw : pl.yaw.base, f0 = Math.round(y0/QTR)*QTR, r0 = f0 + (y0 - f0 < 0 ? -1 : 1)*Math.PI/4;
+  return Math.abs(r0 - pl.yaw.cur) < 0.05 ? rule : y + (pl.yaw.cur - y0); }
+var camC = function(n){ var pl = planOf(n); return pl && pl.yaw && pl.yaw.focus ? pl.yaw.focus : [0, 0]; };
+var camR = function(def){ var pd = padOf(def); return (pd.la ? pd.k*(pd.R0 + 1.8) : 17*pd.k*pd.lotK) + 4; };
+function camPos(def){ var y = camYaw(def), R = camR(def), c = camC(); return [c[0] + R*Math.sin(y), c[1] + R*Math.cos(y)]; }
 function rrect(x, y, w, h, r){ r = Math.min(r, w/2, h/2); cx2.beginPath(); cx2.moveTo(x + r, y); cx2.arcTo(x + w, y, x + w, y + h, r); cx2.arcTo(x + w, y + h, x, y + h, r); cx2.arcTo(x, y + h, x, y, r); cx2.arcTo(x, y, x + w, y, r); cx2.closePath(); }
 function label(t, x, y, col, size, bold){ t = T(t); cx2.font = (bold ? "900 " : "800 ") + (size || 11) + "px Nunito, system-ui, sans-serif"; cx2.textAlign = "center"; cx2.textBaseline = "middle"; cx2.lineWidth = 3; cx2.strokeStyle = COL.surface; cx2.strokeText(t, x, y); cx2.fillStyle = col || COL.ink; cx2.fillText(t, x, y); }
 function draw(){
   if(!COL.ink) readColors(); var def = defOf(), s = S.view.s, c = cx2;
   c.setTransform(DPRc, 0, 0, DPRc, 0, 0); c.fillStyle = COL.sky; c.fillRect(0, 0, CW, CH);
-  // lot disc + pad
-  var o = W2S(0, 0), k = def.lotK || 1;
-  c.fillStyle = COL.pad; c.beginPath(); c.arc(o[0], o[1], 17*k*s, 0, 7); c.fill();
-  c.strokeStyle = COL.padline; c.lineWidth = 1.5; c.setLineDash([]); rrect(o[0] - 12.45*k*s, o[1] - 12.45*k*s, 24.9*k*s, 24.9*k*s, 2*s); c.stroke();
+  // the sand pad as the game draws it (D-blast-PAD), the back road (levels with no street), the ground pieces and loose bodies
+  var pd = padOf(def), pl = planOf() || {}, o = W2S(camC()[0], camC()[1]), outs = padOut(def), outOf = {}; outs.forEach(function(q){ outOf[q.t + q.i] = q; });
+  c.fillStyle = COL.pad; c.beginPath(); for(var ai = 0; ai <= 180; ai++){ var aa = ai/180*Math.PI*2, rr = padEdgeR(pd, aa), pp = W2S(rr*Math.cos(aa), rr*Math.sin(aa)); if(ai) c.lineTo(pp[0], pp[1]); else c.moveTo(pp[0], pp[1]); } c.closePath(); c.fill();
+  c.strokeStyle = COL.padline; c.lineWidth = 1.5; c.setLineDash([]); c.stroke();
+  if(streetLine(def) == null && pl.road && pl.road.visible){ var rz = pd.la ? -31 - pd.R0*(pd.k - 1) : pl.road.z, ra = W2S(0, rz - (pl.road.w || 7)/2); c.fillStyle = COL.road; c.globalAlpha = 0.55; c.fillRect(0, ra[1], CW, (pl.road.w || 7)*s); c.globalAlpha = 1;
+    label("back road (scenery)", CW/2, ra[1] + (pl.road.w || 7)*s/2, COL["on-dark"], 10); }
+  (pl.ground || []).forEach(function(g){ var a = W2S(g.x0, g.z0); c.globalAlpha = 0.35; c.fillStyle = COL.ink2; c.fillRect(a[0], a[1], (g.x1 - g.x0)*s, (g.z1 - g.z0)*s); c.globalAlpha = 1; });
+  (pl.loose || []).forEach(function(g){ var a = W2S(g.x - g.hx, g.z - g.hz); c.globalAlpha = 0.45; c.fillStyle = COL.wood; c.fillRect(a[0], a[1], Math.max(3, 2*g.hx*s), Math.max(3, 2*g.hz*s)); c.globalAlpha = 1; });
   // street
   var sz = streetLine(def); if(sz != null){ var a = W2S(-200, sz); c.fillStyle = COL.road; c.fillRect(0, a[1], CW, 7*s); c.strokeStyle = COL.sun; c.lineWidth = Math.max(1.5, 0.35*s); c.beginPath(); c.moveTo(0, a[1]); c.lineTo(CW, a[1]); c.stroke();
     c.strokeStyle = COL.surface; c.lineWidth = Math.max(1, 0.18*s); c.setLineDash([1.6*s, 2.4*s]); c.beginPath(); c.moveTo(0, a[1] + 3.5*s); c.lineTo(CW, a[1] + 3.5*s); c.stroke(); c.setLineDash([]);
@@ -423,19 +456,22 @@ function draw(){
   order.forEach(function(i){ var p = def.parts[i], f = footOf(p), hero = ids.indexOf(p.id || "A") >= 0, a = W2S((p.x || 0) + f.x0, (p.z || 0) + f.z0), w = (f.x1 - f.x0)*s, h = (f.z1 - f.z0)*s, q = W2S(p.x || 0, p.z || 0), sel = isSel("part", i);
     if(p.kind === "lot6"){ c.strokeStyle = COL.mint; c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeRect(a[0], a[1], w, h); c.setLineDash([]); label("drop lot", q[0], q[1], COL["mint-d"], 11); if(sel){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.strokeRect(a[0] - 3, a[1] - 3, w + 6, h + 6); } return; }
     var mat = (p.tiers && p.tiers[0] && p.tiers[0].mat) || "conc";
-    c.fillStyle = hero ? COL.sun : matColor(mat); c.strokeStyle = bad["Building " + (p.id || "?")] ? COL.coral : COL.ink; c.lineWidth = hero ? 3 : 2;
+    var po = outOf["part" + i]; c.fillStyle = hero ? COL.sun : matColor(mat); c.strokeStyle = bad["Building " + (p.id || "?")] || po ? COL.coral : COL.ink; c.lineWidth = po ? 4 : hero ? 3 : 2;
     if(f.round){ c.beginPath(); c.arc(q[0], q[1], f.r*s, 0, 7); c.fill(); c.stroke(); c.fillStyle = matColor(mat); c.beginPath(); c.arc(q[0], q[1], Math.min(f.r, 6)*s, 0, 7); c.fill(); c.stroke(); }
     else { rrect(a[0], a[1], w, h, 3); c.fill(); c.stroke(); if(hero){ c.fillStyle = matColor(mat); rrect(a[0] + 4, a[1] + 4, Math.max(0, w - 8), Math.max(0, h - 8), 2); c.fill(); } }
     if(sel){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.setLineDash([]); if(f.round){ c.beginPath(); c.arc(q[0], q[1], f.r*s + 4, 0, 7); c.stroke(); } else c.strokeRect(a[0] - 4, a[1] - 4, w + 8, h + 8);
       if(simpleMass(p)){ var hd = W2S((p.x || 0) + f.x1, (p.z || 0) + f.z1); c.fillStyle = COL.grape; c.fillRect(hd[0] - 7, hd[1] - 7, 14, 14); } }
     var st = storeys(p); label((hero ? "★ " + (def.heroId || "hero") + (ids.length > 1 ? " " + (p.id || "A") : "") : (p.id || "?")) + (st && !hero ? " · " + st + "F" : ""), q[0], q[1], COL.ink, hero ? 13 : 11, hero);
     if(hero && f.h) label(Math.round(f.h) + " m tall", q[0], q[1] + 15, COL.ink2, 10);
+    if(po){ label("Outside the sand pad · D-blast-PAD · off by " + po.over + " m", q[0], q[1] + (hero ? 29 : 15), COL.coral, 10, true); var wq = W2S(po.at[0], po.at[1]); c.fillStyle = COL.coral; c.beginPath(); c.arc(wq[0], wq[1], 4, 0, 7); c.fill(); }
   });
   (def.keeps || []).forEach(function(kp, i){ var f = footOf(kp, true), a = W2S((kp.x || 0) + f.x0, (kp.z || 0) + f.z0), w = (f.x1 - f.x0)*s, h = (f.z1 - f.z0)*s, q = W2S(kp.x || 0, kp.z || 0);
-    c.fillStyle = COL.mint; c.strokeStyle = bad["Protected " + (i + 1)] ? COL.coral : COL.ink; c.lineWidth = 2; rrect(a[0], a[1], w, h, 4); c.fill(); c.stroke();
+    var ko = outOf["keep" + i]; c.fillStyle = COL.mint; c.strokeStyle = bad["Protected " + (i + 1)] || ko ? COL.coral : COL.ink; c.lineWidth = ko ? 4 : 2; rrect(a[0], a[1], w, h, 4); c.fill(); c.stroke();
+    if(ko) label("Outside the sand pad · D-blast-PAD · off by " + ko.over + " m", q[0], q[1] - h/2 - 9, COL.coral, 10, true);
     c.fillStyle = COL.surface; var u = Math.max(3, Math.min(w, h)*0.14); if((kp.fixType || "school") === "hospital"){ c.fillRect(q[0] - u*0.4, q[1] - u*1.2, u*0.8, u*2.4); c.fillRect(q[0] - u*1.2, q[1] - u*0.4, u*2.4, u*0.8); }
     label((kp.fixType === "hospital" ? "Hospital" : "School") + " · " + (kp.floors || 2) + "F", q[0], q[1] + h/2 + 9, COL["mint-d"], 10);
     if(isSel("keep", i)){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.strokeRect(a[0] - 4, a[1] - 4, w + 8, h + 8); var hd = W2S((kp.x || 0) + f.x1, (kp.z || 0) + f.z1); c.fillStyle = COL.grape; c.fillRect(hd[0] - 7, hd[1] - 7, 14, 14); } });
+  storeOf(def).forEach(function(t){ var q = W2S(t[0], t[1]), r = Math.max(3, 0.45*s); c.fillStyle = COL.coral; c.strokeStyle = COL.ink; c.lineWidth = 1; c.globalAlpha = 0.8; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); c.stroke(); c.globalAlpha = 1; });   // barrels stored inside a building (part.store): they move with it
   (Array.isArray(def.tanks) ? def.tanks : []).forEach(function(t, i){ var q = W2S(t[0], t[1]), r = Math.max(4, 0.55*s); c.fillStyle = COL.coral; c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.beginPath(); c.arc(q[0], q[1], r, 0, 7); c.fill(); c.stroke();
     if(isSel("tank", i)){ c.strokeStyle = COL.grape; c.lineWidth = 3; c.beginPath(); c.arc(q[0], q[1], r + 5, 0, 7); c.stroke(); } });
   // props (trees, cars, crates) are decoration only, not counted in % (D-blast-PROPS): drawn faded, the selection outline stays full
@@ -489,7 +525,7 @@ cv.addEventListener("pointermove", function(e){ if(!PT[e.pointerId]) return; var
   if(!h){ S.view.cx = drag.v0.cx - dx/S.view.s; S.view.cz = drag.v0.cz - dy/S.view.s; S.view.fit = false; draw(); return; }
   if(first){ pushUndo(); drag.undo = true; }
   var def = work(), ddx = w[0] - drag.w0[0], ddz = w[1] - drag.w0[1];
-  if(h.t === "cam"){ def.yaw = r2(Math.round(Math.atan2(w[0], w[1])/0.05)*0.05); }
+  if(h.t === "cam"){ var cc = camC(), A = Math.atan2(w[0] - cc[0], w[1] - cc[1]); def.yaw = r2(Math.round((A - Math.PI/4)/QTR)*QTR); }   // 13/12: the game opens on a face + 45 degrees
   else if(h.handle){ var o = h.t === "part" ? def.parts[h.i] : def.keeps[h.i], hw = Math.abs(w[0] - (o.x || 0))*2, hd2 = Math.abs(w[1] - (o.z || 0))*2;
     if(h.t === "keep"){ o.cx = Math.max(1, Math.min(6, Math.round((hw - 1.92)/BAY0) + 1)); o.cz = Math.max(1, Math.min(6, Math.round((hd2 - 1.92)/BAY0) + 1)); }
     else { var bay = o.bay || BAY0, c0 = colOf(o), t0 = o.tiers[0], ncx = Math.max(1, Math.min(8, Math.round((hw - c0)/bay) + 1)), ncz = Math.max(1, Math.min(8, Math.round((hd2 - c0)/bay) + 1)), kx = ncx - (t0.cx || 2), kz = ncz - (t0.cz || 2);
@@ -738,6 +774,11 @@ function moveSel(x, z){ var d = work(), s = S.sel, o = s.t === "part" ? d.parts[
   if(s.t === "tank"){ if(x != null) d.tanks[s.i][0] = x; if(z != null) d.tanks[s.i][1] = z; return; }
   if(s.t === "part" && heroIds(d).indexOf(o.id || "A") >= 0){ var dx = x != null ? x - (o.x || 0) : 0, dz = z != null ? z - (o.z || 0) : 0; d.parts.forEach(function(p){ if(heroIds(d).indexOf(p.id || "A") >= 0){ p.x = r2((p.x || 0) + dx); p.z = r2((p.z || 0) + dz); } }); return; }
   if(x != null) o.x = x; if(z != null) o.z = z; }
+// D-blast-PAD (Khai 23/11) / POLISH2 (28/11): every building stands inside the sand pad. Listed here, marked coral on the plan; the editor never moves one.
+function padHtml(def){ var pd = padOf(def), v = padOut(def), nm = function(q){ return q.t === "keep" ? "Protected " + (q.i + 1) : "Building " + q.id; };
+  var hk = '<p class="hint" id="padK">Sand pad: ' + (pd.la ? "the game's wobbly pad, radius " + r2(pd.k*(pd.R0 + 0.35 - 1.45)) + "–" + r2(pd.k*(pd.R0 + 0.35 + 1.45)) + " m (×" + pd.k + ")" + ((def.lotK || 1) !== 1 ? ". Sand pad size × does not change it in this build" : "") : "radius " + r2(16*pd.k*pd.lotK) + " m") + ".</p>";
+  if(!v.length) return hk + '<p class="hint" id="padOut">Every building stands inside the sand pad (D-blast-PAD).</p>';
+  return hk + '<div class="warn" id="padOut"><b>Outside the sand pad · D-blast-PAD</b> (every building must stand inside the yellow sand pad): ' + v.map(function(q){ return esc(nm(q)) + " off by " + q.over + " m"; }).join(" · ") + ".</div>"; }
 function warnHtml(def){ var v = keepOut(def); if(!v.length) return ""; return '<div class="warn"><b>Inside the hero\'s fall ring (L32 rule: widest part + 8 m).</b> ' + v.map(function(x){ return esc(x.label) + " by " + x.by + " m"; }).join(" · ") + ". The hero's fall may take them for free.</div>"; }
 function renderLevel(){ var def = defOf(), tn = tntOf(def), tv = def.boss ? "boss" : (def.hard || def.tier === "H" || def.tier === "SH") ? "hard" : (def.tier === "T" || def.tier === "R") ? def.tier : "N";
   $("lvPanel").innerHTML = "<h2>Level</h2><div class=\"fields\">" +
@@ -753,7 +794,7 @@ function renderLevel(){ var def = defOf(), tn = tntOf(def), tv = def.boss ? "bos
     fld("fFtip", "Tip after a fail", '<textarea id="fFtip" rows="2" maxlength="140">' + esc(def.ftip || "") + "</textarea>", true) +
     fld("fThick", "Thick test (D-blast-THICK): every building", selIn("fThick", def.thick ? "1" : "0", [["0","Off (as the game)"],["1","Members ×2 thick + 1 interior wall per storey"]]), true) +
     fld("fBaseAll", "Base, every other building (*)", selIn("fBaseAll", basePreset((def.base || {})["*"]) || "", [["","None (each kit's own)"]].concat(BORDER.map(function(k){ return [k, k + " · " + (BNAME[k] || "")]; }))), true) +
-    "</div>" + curveHtml(S.cur) + (tn < TNT_MIN || tn > TNT_MAX ? '<p class="small muted" style="margin:0">This level has ' + tn + " TNT, outside the " + TNT_MIN + "–" + TNT_MAX + " standard. It stays as it is until you change it.</p>" : "") +
+    "</div>" + padHtml(def) + curveHtml(S.cur) + (tn < TNT_MIN || tn > TNT_MAX ? '<p class="small muted" style="margin:0">This level has ' + tn + " TNT, outside the " + TNT_MIN + "–" + TNT_MAX + " standard. It stays as it is until you change it.</p>" : "") +
     '<div class="bar"><button class="btn sm ghost" id="resetBtn">Reset to the game default</button></div>';
   BIND.fBaseAll = function(v){ var d = work(); d.base = d.base || {}; if(v) d.base["*"] = v; else delete d.base["*"]; if(!Object.keys(d.base).length) delete d.base; };
   BIND.fThick = function(v){ var d = work(); if(v === "1") d.thick = 1; else delete d.thick; };
@@ -921,6 +962,11 @@ var VIX = { "All":"Tất cả", "Draft":"Nháp", "Khai arranged":"Khai đã xế
   "Post":"Cột nhỏ", "Column":"Cột", "Tank":"Bồn", "Wood":"Gỗ", "Brick":"Gạch", "Concrete":"Bê tông", "Steel":"Thép", "RC":"BTCT", "Clear glass":"Kính trong", "draft":"nháp" };
 // fragments, longest first; a fragment that starts / ends with a letter matches whole words only
 var VIF = [
+  // 13/12: the pad (D-blast-PAD), back road, camera
+  ["Outside the sand pad · D-blast-PAD", "Ngoài bãi cát · D-blast-PAD"], ["(every building must stand inside the yellow sand pad)", "(mọi toà phải đứng trong bãi cát vàng)"],
+  ["Every building stands inside the sand pad (D-blast-PAD).", "Mọi toà đều đứng trong bãi cát (D-blast-PAD)."], ["off by", "lệch"], ["back road (scenery)", "đường phía sau (cảnh)"],
+  ["Sand pad: the game's wobbly pad, radius", "Bãi cát: bãi lượn sóng của game, bán kính"], [". Sand pad size × does not change it in this build", ". Ô Kích thước bãi × không đổi nó trong bản này"], ["Sand pad: radius", "Bãi cát: bán kính"],
+  ["Protected", "Toà cần giữ"],
   // 12/12: structure panel, thick test, levels 1-10
   ["Levels 1–10", "Màn 1–10"], ["Structure", "Kết cấu"], ["Member", "Cấu kiện"], ["Length", "Dài"], ["Width", "Rộng"], ["Thickness", "Dày"],
   ["Posts / columns", "Cột"], ["Floors / slabs", "Sàn"], ["Roof", "Mái"], ["Other", "Khác"], [": thickness ×", ": độ dày ×"], ["(interior)", "(tường trong)"],
@@ -1034,7 +1080,17 @@ $("langBtn").onclick = function(){ setLang(LANG === "vi" ? "en" : "vi"); };
 // ------------------------------------------------------------------ boot
 var savedLv = +ls.get("cbEditorLevel"); if(savedLv >= 1 && savedLv <= N) S.cur = savedLv;
 readColors(); renderClip(); document.documentElement.lang = LANG; $("langBtn").textContent = LANG === "vi" ? "EN" : "VI"; if(LANG === "vi"){ trNode(document.body); watchI18n(); } route(); connect();
-window.__editor = { S:S, defOf:defOf, exportJson:exportJson, open:openLevel, play:PLAY, playTest:playTest, closePlay:closePlay, W2S:W2S, footOf:footOf, keepOut:keepOut, catalog:CATALOG, defaults:DEFAULTS, add:add, swapHero:swapHero, dup:dupSel, copy:copySel, paste:pasteClip, pasteStyle:pasteStyle, clip:function(){ return S.clip; }, findSpot:findSpot,
+// 13/12 plan check (editor/verify-plan.js): what the plan draws, in world metres, and the plan as an image at a fixed scale
+function planShapes(n){ var def = defOf(n), keep = S.cur; S.cur = n; try{ var pd = padOf(def), out = { parts:{}, keeps:{}, tanks:(Array.isArray(def.tanks) ? def.tanks : []).map(function(t){ return [t[0], t[1]]; }).concat(storeOf(def)),
+    edge:[], street:streetLine(def), road:pd.la ? -31 - pd.R0*(pd.k - 1) : null, yaw:r2(camYaw(def, n)*1000)/1000, focus:camC(n), padOut:{} };
+  for(var i = 0; i < 8; i++) out.edge.push(r2(padEdgeR(pd, i*Math.PI/4)));
+  (def.parts || []).forEach(function(p){ var f = footOf(p); out.parts[p.id || "A"] = { x0:r2((p.x || 0) + f.x0), x1:r2((p.x || 0) + f.x1), z0:r2((p.z || 0) + f.z0), z1:r2((p.z || 0) + f.z1), est:!!f.est }; });
+  (def.keeps || []).forEach(function(k, i){ var f = footOf(k, true); out.keeps[i] = { x0:r2((k.x || 0) + f.x0), x1:r2((k.x || 0) + f.x1), z0:r2((k.z || 0) + f.z0), z1:r2((k.z || 0) + f.z1), est:!!f.est }; });
+  padOut(def, n).forEach(function(q){ out.padOut[q.t === "keep" ? "k" + q.i : "p" + q.id] = q.over; }); return out; } finally { S.cur = keep; } }
+function planImage(n, R, px){ var K = { c:cx2, W:CW, H:CH, D:DPRc, v:Object.assign({}, S.view), cur:S.cur, sel:S.sel }, cv2 = document.createElement("canvas"); cv2.width = cv2.height = px;
+  cx2 = cv2.getContext("2d"); CW = CH = px; DPRc = 1; S.cur = n; S.sel = null; S.view = { cx:0, cz:0, s:px/(2*R), fit:false };
+  try{ draw(); return cv2.toDataURL("image/png"); } finally { cx2 = K.c; CW = K.W; CH = K.H; DPRc = K.D; S.view = K.v; S.cur = K.cur; S.sel = K.sel; draw(); } }
+window.__editor = { S:S, planShapes:planShapes, planImage:planImage, padOut:padOut, defOf:defOf, exportJson:exportJson, open:openLevel, play:PLAY, playTest:playTest, closePlay:closePlay, W2S:W2S, footOf:footOf, keepOut:keepOut, catalog:CATALOG, defaults:DEFAULTS, add:add, swapHero:swapHero, dup:dupSel, copy:copySel, paste:pasteClip, pasteStyle:pasteStyle, clip:function(){ return S.clip; }, findSpot:findSpot,
   frameWin:function(){ return PLAY.frame && PLAY.frame.contentWindow; }, p3:P3, p3Toggle:p3Toggle, info:function(){ return INFO; }, tntLine:tntLine, partGroups:partGroups, rcKeys:rcKeys, baseText:baseText, baseSeen:function(){ return BASESEEN; }, curve:function(){ return DATA.curve || {}; } };
 })();
 </script>

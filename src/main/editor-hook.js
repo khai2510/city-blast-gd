@@ -111,25 +111,42 @@
     var introOff = function(){ try{ var I = window.__blast.intro; if(!I || !I.sched) return; save.intro = save.intro || {};
       I.sched().forEach(function(e){ var s = save.intro[e.id] = save.intro[e.id] || {}; s.c = 1; s.f = 1; }); }catch(e){} };
     var put = function(i, def){ i = Math.max(0, Math.min(LEVELS.length - 1, i|0)); if(def){ LEVELS[i] = clone(def); pbDrop(); } return i; };
+    // convex hull of 2D points [[x, z], ...] (monotone chain), rounded to cm
+    var hull2 = function(P){ if(P.length < 3) return P; P = P.map(function(q){ return [Math.round(q[0]*100)/100, Math.round(q[1]*100)/100]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
+      var cr = function(o, a, b){ return (a[0] - o[0])*(b[1] - o[1]) - (a[1] - o[1])*(b[0] - o[0]); }, lo = [], up = [], i;
+      for(i = 0; i < P.length; i++){ while(lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], P[i]) <= 0) lo.pop(); lo.push(P[i]); }
+      for(i = P.length - 1; i >= 0; i--){ while(up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], P[i]) <= 0) up.pop(); up.push(P[i]); }
+      lo.pop(); up.pop(); return lo.concat(up); };
+    var _q4 = new THREE.Vector3();
+    // the world half-extents of a box of half size h turned by quaternion q (a sloping strut is long in y, not in x / z)
+    var _m3 = new THREE.Matrix4(); var ext = function(hx, hy, hz, q){ if(!q) return [hx, hy, hz]; var e = _m3.makeRotationFromQuaternion(q).elements;
+      return [Math.abs(e[0])*hx + Math.abs(e[4])*hy + Math.abs(e[8])*hz, Math.abs(e[1])*hx + Math.abs(e[5])*hy + Math.abs(e[9])*hz, Math.abs(e[2])*hx + Math.abs(e[6])*hy + Math.abs(e[10])*hz]; };
+    // the 4 ground corners of a member (its rotation applied), world x / z: what frame.padOut() tests against the pad
+    var corners = function(b){ var p = b.spawn, h = b.half, q = b.Q, out = [];
+      for(var c = 0; c < 4; c++){ _q4.set(c & 1 ? h[0] : -h[0], 0, c & 2 ? h[2] : -h[2]); if(q) _q4.applyQuaternion(q); out.push([p.x + _q4.x, p.z + _q4.z]); } return out; };
     var measure = function(){
       var out = { parts:{}, keeps:{}, lot:{ pad:LOT_PAD, disc:LOT_DISC, k:L.lotK || 1 }, street:streetZ, level:levelIdx + 1 };
-      var px = {}; (L.parts || []).forEach(function(p){ px[p.id || "A"] = [p.x || 0, p.z || 0]; });
+      var px = {}, HP = {}; (L.parts || []).forEach(function(p){ px[p.id || "A"] = [p.x || 0, p.z || 0]; });
       blocks.forEach(function(b){
-        if(b.anchor || b.prop) return;
+        if(b.prop || b.bonus || (b.anchor && (b.keep || b.bid == null))) return;   // 13/12: a building's own base slab (anchor with its bid) is part of its outline
         var id = b.keep ? b.kid : b.bid, g = b.keep ? out.keeps : out.parts; if(id == null) return;
         var o = b.keep ? [((L.keeps || [])[id] || {}).x || 0, ((L.keeps || [])[id] || {}).z || 0] : (px[id] || [0, 0]);
         var e = g[id] = g[id] || { x0:1e9, x1:-1e9, z0:1e9, z1:-1e9, h:0, r:0, n:0 };
         var box = function(cx, cy, cz, hx, hy, hz){ var dx = cx - o[0], dz = cz - o[1];
           e.x0 = Math.min(e.x0, dx - hx); e.x1 = Math.max(e.x1, dx + hx); e.z0 = Math.min(e.z0, dz - hz); e.z1 = Math.max(e.z1, dz + hz);
           e.h = Math.max(e.h, cy + hy); e.r = Math.max(e.r, Math.hypot(Math.abs(dx) + hx, Math.abs(dz) + hz)); };
-        box(b.spawn.x, b.spawn.y, b.spawn.z, b.half[0], b.half[1], b.half[2]); e.n++;
+        box(b.spawn.x, b.spawn.y, b.spawn.z, b.half[0], b.half[1], b.half[2]);   // spawn box (b.Q is the live physics pose, not the build)
+        if(b.anchor){ e.base = 1; return; }
+        e.zf = Math.max(e.zf == null ? -1e9 : e.zf, b.spawn.z - o[1] + b.half[2]);   // front-most member z (no decor, no rotation): what v5Extent() puts the street behind
+        e.n++; var hk = (b.keep ? "k" : "p") + id; HP[hk] = HP[hk] || { e:e, o:o, P:[] }; corners(b).forEach(function(c){ HP[hk].P.push([c[0] - o[0], c[1] - o[1]]); });
         var k0 = b.key0 || b.key; (e.keys = e.keys || {})[k0] = (e.keys[k0] || 0) + 1;
         var dm = [b.half[0], b.half[1], b.half[2]].map(function(v){ return Math.round(v*200)/100; }).sort(function(p, q){ return q - p; }), dk = (b.edInner ? "+" : "") + b.key;   // member size: length, width, thickness (m)
         e.dims = e.dims || {}; var dd = e.dims[dk] = e.dims[dk] || { n:0, t:typeOf(k0), from:k0 !== b.key ? k0 : undefined, L:dm[0], W:dm[1], T:dm[2], Tmin:dm[2], Tmax:dm[2] };
         dd.n++; dd.Tmin = Math.min(dd.Tmin, dm[2]); dd.Tmax = Math.max(dd.Tmax, dm[2]); if(dm[0] > dd.L){ dd.L = dm[0]; dd.W = dm[1]; dd.T = dm[2]; }
-        (b.kd || []).forEach(function(q){ if(!q.o || !q.s || q.m14) return; box(b.spawn.x + q.o.x, b.spawn.y + q.o.y, b.spawn.z + q.o.z, Math.abs(q.s.x)/2, Math.abs(q.s.y)/2, Math.abs(q.s.z)/2); });
+        (b.kd || []).forEach(function(q){ if(!q || !q.o || !q.s || q.m14 || q.hide || q.mark) return; var kh = ext(Math.abs(q.s.x)/2, Math.abs(q.s.y)/2, Math.abs(q.s.z)/2, q.q); box(b.spawn.x + q.o.x, b.spawn.y + q.o.y, b.spawn.z + q.o.z, kh[0], kh[1], kh[2]); });
       });
-      var rd = function(g){ Object.keys(g).forEach(function(k){ var e = g[k]; ["x0","x1","z0","z1","h","r"].forEach(function(f){ e[f] = Math.round(e[f]*100)/100; }); }); };
+      Object.keys(HP).forEach(function(k){ HP[k].e.hull = hull2(HP[k].P); });   // member corners (no decor, no base slab): the pad test
+      var rd = function(g){ Object.keys(g).forEach(function(k){ var e = g[k]; ["x0","x1","z0","z1","h","r","zf"].forEach(function(f){ if(e[f] != null) e[f] = Math.round(e[f]*100)/100; }); }); };
       rd(out.parts); rd(out.keeps);
       if(typeof M14 !== "undefined" && L.mon && M14.info) out.m14 = JSON.parse(JSON.stringify(M14.info));
       if(window.__blast.base && window.__blast.base.info) out.base = window.__blast.base.info();
@@ -196,6 +213,33 @@
     linkAll = function(){ var any = L && (L.thick || (L.parts || []).some(function(p){ return p && p.thk; }));
       if(any){ try{ thkApply(); }catch(e){ thkLast.err = String(e && e.stack || e).slice(0, 300); } } else thkLast = L.edThk = { resized:0, walls:0, trims:0, err:null };
       return lk0.apply(this, arguments); };
+    // ---- 13/13 plan truth: what the game really built, in world metres (x right, z toward the street), for the editor's plan and its check
+    var r2w = function(v){ return Math.round(v*100)/100; };
+    var truth = function(){
+      var out = { level:levelIdx + 1, parts:{}, keeps:{}, anchors:[], loose:[], tanks:[], pad:null, lot:null, street:streetZ, road:null, yaw:{ base:baseYaw, def:typeof defYaw !== "undefined" ? defYaw : null, cur:yaw, cam:r2w(Math.atan2(camera.position.x - focus.x, camera.position.z - focus.z)*1000)/1000, focus:[r2w(focus.x), r2w(focus.z)] } };
+      var grow = function(e, cx, cz, hx, hz){ e.x0 = Math.min(e.x0, cx - hx); e.x1 = Math.max(e.x1, cx + hx); e.z0 = Math.min(e.z0, cz - hz); e.z1 = Math.max(e.z1, cz + hz); };
+      var nb = function(){ return { x0:1e9, x1:-1e9, z0:1e9, z1:-1e9, n:0 }; };
+      blocks.forEach(function(b){ var p = b.spawn, h = b.half;
+        if(b.key === "tank"){ out.tanks.push([r2w(p.x), r2w(p.z), r2w(h[0])]); return; }
+        if(b.anchor && !(b.bid != null && !b.keep)){ out.anchors.push({ key:b.key, bid:b.bid == null ? null : b.bid, x0:r2w(p.x - h[0]), x1:r2w(p.x + h[0]), z0:r2w(p.z - h[2]), z1:r2w(p.z + h[2]), y1:r2w(p.y + h[1]) }); return; }
+        if(b.prop || b.bonus || (b.bid == null && !b.keep)){ out.loose.push({ key:b.key, prop:!!b.prop, bonus:!!b.bonus, x:r2w(p.x), z:r2w(p.z), hx:r2w(h[0]), hz:r2w(h[2]) }); return; }
+        var g = b.keep ? out.keeps : out.parts, id = b.keep ? b.kid : b.bid, e = g[id] = g[id] || nb(); e.n++;
+        grow(e, p.x, p.z, h[0], h[2]);
+        if(b.anchor) return;
+        (b.kd || []).forEach(function(q){ if(!q || !q.o || !q.s || q.m14 || q.hide || q.mark) return; var kh = ext(Math.abs(q.s.x)/2, Math.abs(q.s.y)/2, Math.abs(q.s.z)/2, q.q); grow(e, p.x + q.o.x, p.z + q.o.z, kh[0], kh[2]); }); });
+      [out.parts, out.keeps].forEach(function(g){ Object.keys(g).forEach(function(k){ var e = g[k]; ["x0","x1","z0","z1"].forEach(function(f){ e[f] = r2w(e[f]); }); }); });
+      try{ var F = window.__blast.frame; if(F && F.pad) out.pad = F.pad(); }catch(e){}
+      out.lot = { x:r2w(lot.position.x), z:r2w(lot.position.z), k:r2w(lot.scale.x), visible:!!lot.visible };
+      try{ out.road = { z:r2w(LA_ROAD.z), w:LA_ROAD.w, visible:!!(laRoad && laRoad.visible) }; }catch(e){}
+      try{ out.la = { ground:!!LA.ground, R:LA_LOT.r }; }catch(e){}
+      return out; };
+    // a straight-down orthographic view of the world (x right, z down), [-R, R] metres round (cx, cz), px pixels square
+    var topView = function(R, px, cx, cz){ R = R || 40; px = px || 800; cx = cx || 0; cz = cz || 0;
+      var oc = new THREE.OrthographicCamera(-R, R, R, -R, 1, 1000); oc.position.set(cx, 400, cz); oc.up.set(0, 0, -1); oc.lookAt(cx, 0, cz); oc.updateProjectionMatrix(); oc.updateMatrixWorld();
+      var fog = scene.fog, sz = new THREE.Vector2(); renderer.getSize(sz); var pr = renderer.getPixelRatio(), vp = new THREE.Vector4(); renderer.getViewport(vp);
+      scene.fog = null; renderer.setPixelRatio(1); renderer.setSize(px, px, false); renderer.setViewport(0, 0, px, px); renderer.setScissorTest(false);
+      try{ renderer.render(scene, oc); var url = renderer.domElement.toDataURL("image/png"); return url; }
+      finally { scene.fog = fog; renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); } };
     var api = window.__blast.editor = {
       defs: function(){ return clone(LEVELS); },
       play: function(i, def, o){ o = o || {}; PREVIEW = !!o.preview; FOCUS = PREVIEW && o.focus != null ? o.focus : null;
@@ -203,9 +247,11 @@
         if(PREVIEW){ save.mute = true; save.music = false; try{ if(window.SFX && SFX.ctx){ SFX.mute(true); SFX.music(false); } }catch(e){} }
         introOff(); manual = false; noFinish = PREVIEW; startLevel(i); return i + 1; },
       screen: function(i){ var b = blocks[i]; if(!b) return null; var s = toScreen(b.P); return { x:s.x, y:s.y, on:s.on }; },
-      info: info, members: function(id){ return partBlocks(id).map(mInfo); }, blastTest: blastTest, blastResult: blastResult, probeContact: probeContact,
+      info: info, members: function(id){ return partBlocks(id).map(mInfo); },
+      boxes: function(id){ return blocks.filter(function(b){ return (b.keep ? "k" + b.kid : b.bid) === id; }).map(function(b){ var p = b.spawn, h = b.half;   // debug: every block of a part, with its decor boxes
+        return { key:b.key, a:b.anchor ? 1 : 0, x:r2w(p.x), z:r2w(p.z), hx:r2w(h[0]), hz:r2w(h[2]), y:r2w(p.y), hy:r2w(h[1]), kd:(b.kd || []).filter(function(q){ return q && q.o && q.s; }).map(function(q){ return { x:r2w(p.x + q.o.x), z:r2w(p.z + q.o.z), sx:r2w(Math.abs(q.s.x)), sz:r2w(Math.abs(q.s.z)), hide:q.hide ? 1 : 0, mark:q.mark ? 1 : 0, m14:q.m14 ? 1 : 0, vis:q.mesh ? !!q.mesh.visible : null }; }) }; }); }, blastTest: blastTest, blastResult: blastResult, probeContact: probeContact,
       load: function(i, def, seed){ i = put(i, def); return window.__blast.test.load(i, seed); },
-      measure: measure, sig: sig,
+      measure: measure, sig: sig, truth: truth, topView: topView, owner: function(i){ var b = blocks[i]; return !b ? null : b.keep ? "k" + b.kid : "p" + b.bid; },
       props: function(){ return Object.keys(PROPS); }
     };
     window.addEventListener("message", function(ev){

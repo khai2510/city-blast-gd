@@ -83,6 +83,15 @@ const MOCK = `(() => { const store = { levels2:{}, polish2:{}, feedback2:{} }, s
   const a0 = await pos(); await p.mouse.move(a0.sx, a0.sy); await p.mouse.down(); await p.mouse.move(a0.sx + 15, a0.sy + 10, { steps: 4 }); await p.mouse.move(a0.sx + 30, a0.sy + 20, { steps: 4 }); await p.mouse.up();
   const a1 = await pos(); ok(Math.hypot(a1.x - a0.x, a1.z - a0.z) > 1, 'drag moves ' + side, [a0.x, a0.z, a1.x, a1.z]);
   await p.locator('#undoBtn').click(); const a2 = await pos(); ok(a2.x === a0.x && a2.z === a0.z, 'Undo puts it back');
+  // D-blast-PAD: the game's pad; L7 E and I stand partly off it (measured by the game), L2 has none
+  const po7 = await E(p, () => __editor.padOut(__editor.defOf(7), 7).map((q) => q.id + ' ' + q.over));
+  ok(po7.length === 2 && /^E 3\.0\d$/.test(po7[0]) && /^I 2\.2\d$/.test(po7[1]), 'L7 off the pad: ' + po7.join(', ') + ' (game padOut: E 3.08, I 2.22)', po7);
+  ok(/Building E off by 3\.0\d m/.test(await p.locator('#padOut').first().textContent()), 'level panel lists them: ' + (await p.locator('#padOut').first().textContent()).slice(0, 120));
+  ok((await E(p, () => __editor.padOut(__editor.defOf(2), 2))).length === 0, 'L2: every building on the pad');
+  const a3 = await pos(); await p.mouse.move(a3.sx, a3.sy); await p.mouse.down(); await p.mouse.move(a3.sx - 60, a3.sy - 40, { steps: 6 }); await p.mouse.move(a3.sx - 140, a3.sy - 90, { steps: 6 });
+  const live = await E(p, (id) => __editor.padOut(__editor.defOf(7), 7).filter((q) => q.id === id).map((q) => q.over)[0], side);
+  await p.mouse.up(); ok(live > 0, 'dragging ' + side + ' off the pad marks it live (off by ' + live + ' m)');
+  await p.locator('#cv').scrollIntoViewIfNeeded(); await shot(p, '02b-layout-L7-off-pad.png'); await p.locator('#undoBtn').click();
   await shot(p, '02-layout-L7.png');
 
   // ---------------------------------------------------------------- C
