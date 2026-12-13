@@ -41,3 +41,15 @@ TỔNG: người 3 · thắng lần đầu 3/3 · phê 4.0/5
 Cause of losses = the walls-not-legs habit of an impatient first-timer (L2 is the first level where it matters), not the surroundings or TNT (13 is generous: 3 left for the careful player). No round run: 2/3 first try already in the 2/3–3/3 target, phê 4 / 4 / 3→5.
 Also: L1 auto-fires on the 4th TNT (no BLAST button) and passed at 86 % for the careful player (thin margin); "NEW: BLAST" card does not say you can blast more than once.
 TỔNG: người 3 · thắng lần đầu 2/3 · phê 3.7/5
+
+## 13/12 Khai orders on L2 (Level D): no wooden legs (bins + headframe), hero "A", bins spaced ≥ 1.5 m (live, 0692c15) · ?solid=1 test (d64b131)
+| | live 0692c15 | ?solid=1 (bonded) | ?solid=1&solidglue=0 |
+|---|---|---|---|
+| rest: cracked / moving | 0 / 0 (612 bonds) | 0 / 0 (101 bonds) | 0 / 0 |
+| members · ms/step (full blast) | 257 · 2.8 | 86 · 0.7 | 86 · 0.8 |
+| 2 TNT on one side's legs drop A | 4/4 | 4/4 | 3/4 |
+| bots expert / casual / spread @13 TNT | 10/10 · 10/10 · 10/10 | 10/10 · 0/10 · 0/10 | 10/10 · 2/10 · 0/10 |
+| casual at 18 / 22 TNT (solid) | — | 8/8 · 8/8 | — |
+| AI newcomers first try (%) · phê | 2/3 (87, 91, lose 74) · 3.0 | 0/3 (62, 67, 67; best runs 96, 76, 77) · 3.0 | — |
+padOut 0 in all. Images: docs/level/L2-nolegs-before-after.png, docs/level/L2-solid-strip.png.
+Solid notes (testers): the tower topple onto the row is the best moment; bins lose front blocks and leave a back slab of blocks standing, which eats TNT; "same side" unclear from the camera (tower falls toward the camera, not into the row). Live notes: target % not shown before BLAST (Feel/UI); the "NEW: BLAST" card repeats L1.
