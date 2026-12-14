@@ -1,0 +1,62 @@
+[
+ {
+  "name": "Split Ring",
+  "bp": "L07",
+  "tier": "SH",
+  "tntStart": 9,
+  "f": 7,
+  "kind": "scene",
+  "hero": "A",
+  "heroId": "G7-07",
+  "teaches": "cut both sides",
+  "target": 0.85,
+  "yaw": 0,
+  "d": 1,
+  "fillMax": 0.73,
+  "hoop7": {
+   "armor": 0.97
+  },
+  "sf": [],
+  "pattern": "cut a ring on opposite sides: one gap or a pair of arches is bridged; two cuts far apart split the ring; rings go bottom-up, one a blast",
+  "parts": [
+   {
+    "id": "A",
+    "kind": "g7hoop",
+    "x": 0,
+    "z": 0,
+    "bg": 71,
+    "one": true
+   },
+   {
+    "id": "L",
+    "kind": "g7gate",
+    "x": -21,
+    "z": -9,
+    "bg": 72,
+    "hx": 3.4,
+    "st": 3,
+    "h0": 4,
+    "h1": 3.2
+   },
+   {
+    "id": "R",
+    "kind": "g7gate",
+    "x": 21,
+    "z": -9,
+    "bg": 73,
+    "hx": 3.4,
+    "st": 3,
+    "h0": 4,
+    "h1": 3.2
+   }
+  ],
+  "hoopTest": true,
+  "tanks": [],
+  "charges": {
+   "tnt": 40
+  },
+  "tip": "",
+  "ftip": "Cut the ring on both sides.",
+  "sol": []
+ }
+]

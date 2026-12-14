@@ -650,6 +650,115 @@ try{ (function(){
     };
   })();
 
+  // ---- g7 L07 "Split Ring" (H7, 14/12, from Khai's arena drawing AG02 fig-hero): CUT A RING ON OPPOSITE SIDES. Rule hoop7 = {armor}:
+  // every arcade ring of the arena is a hoop that stands on its own arches. A gap in one place, or two arches side by side, changes
+  // nothing. Once piers hit by TNT are dead at two places at least a third of the way round from each other, the ring splits and both
+  // halves crush, starting at the cuts. A ring shrugs off TNT until the ring below it has split (read when BLAST is pressed), so the
+  // arena goes bottom-up, one ring a blast: it sinks a storey each time and the ring above lands standing. Inspired by old oval
+  // arenas (no real site, no emblem; our proportions). Side buildings: two gate towers (L32 tip rule) diagonal behind.
+  (function(){
+    if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined") return;
+    var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem;
+    var K = { sand:0xE6CF9C, sandL:0xF2E2B8, sandD:0xC7A66C, stone:0xD9C08C, shadow:0x5A4632, red:0xD9573A, redD:0xA63E28, terra:0xC8643E,
+      seat:0xDCC291, seatD:0xC4A672, ground:0xE3C27E, gold:0xE8B23A, iron:0x4A3E33, flag:0xE0523E, lit:0xFFC46A };
+    var dmgL = damage;
+    // a ring that may not go yet (the ring below has not split when BLAST was pressed) is guarded: TNT and the landing barely touch it
+    var guard = function(b){ var R = b.hp7R; return !!(R && L && L.hoop7 && !R.done && !b.hp7on && !b.hp7go); };
+    damage = function(b, amount, pierce, cause){ if(L && L.hoop7 && b && b.hp7R && amount > 0){ if(guard(b)) amount *= 1 - (L.hoop7.armor || 0.97); else if(cause === "blast") b.hp7hit = 1; } return dmgL(b, amount, pierce, cause); };
+    var detL = detonateAll;
+    detonateAll = function(){
+      if(L && L.hoop7) for(var i = 0; i < blocks.length; i++){ var b = blocks[i], R = b.hp7R; if(R) b.hp7on = !b.dead && (!R.below || !!R.below.done); }
+      return detL.apply(this, arguments); };
+    var cd = function(i, j, n){ var d = Math.abs(i - j) % n; return Math.min(d, n - d); };
+    var fmL = failMember;
+    failMember = function(b, cause){ if(b && !b.dead && b.hp7R && guard(b) && cause !== "blast") return;
+      var was = b.dead, r = fmL.apply(this, arguments), R = b && b.hp7R; if(was || !R || R.done || !b.hp7p || !b.hp7hit) return r;
+      var n = R.list.length, cut = [], a = -1, c = -1, best = 0, i, j;
+      var W = (L.hoop7.w || 2), hitK = function(k){ var q = R.list[(k + n) % n]; return q.dead && q.hp7hit; };   // a cut = W neighbouring piers gone (one lost pier is bridged)
+      R.list.forEach(function(q, k){ for(var u = 0; u < W; u++) if(!hitK(k + u)) return; cut.push(k); });
+      for(i = 0; i < cut.length; i++) for(j = i + 1; j < cut.length; j++){ var d = cd(cut[i], cut[j], n); if(d > best){ best = d; a = cut[i]; c = cut[j]; } }
+      if(best < Math.ceil(n*(L.hoop7.gap || 5/12))) return r;
+      R.done = 1; (LV7.log || []).push("hoop7 ring " + R.t + " split " + a + "/" + c);
+      var top = !R.above;   // the top ring crumbles from the cuts; a ring with a ring above turns to dust at once, so the ring above drops level and lands standing
+      R.all.forEach(function(q){ if(q.dead) return; var d = Math.min(cd(q.hp7k, a, n), cd(q.hp7k, c, n));
+        later(top ? 0.12 + 0.07*d + 0.3*(q.hp7up || 0) : 0.25, function(){ if(!q.dead){ q.hp7go = 1; if(!top) q.hp7dust = 1; if(!manual) dust(q.P, 2, 1.4, 0xD9C08C); fmL(q, "crush"); } }); });
+      return r; };
+    var frL = fragment;
+    fragment = function(b, cause){ if(b && b.hp7dust){ dust(b.P, 3, 1.8, 0xD9C08C); removeBlockBody(b); writeMatrix(b); return; } return frL.apply(this, arguments); };
+    LV7.hp7 = function(){ return blocks.map(function(b, i){ return b.hp7p ? { i:i, t:b.hp7R.t, k:b.hp7k, n:b.hp7R.list.length, dead:!!b.dead, done:!!b.hp7R.done, on:!!b.hp7on, x:b.P.x, y:b.P.y, z:b.P.z, drop:+(b.spawn.y - b.P.y).toFixed(2) } : null; }).filter(Boolean); };
+    var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor) blocks[q].bg = g; };
+    var plain = function(n0, key){ for(var q = n0; q < blocks.length; q++){ var d = blocks[q]; if(/^(a1lite|a1mdC|mdeck)$/.test(d.key) && MEMBERS[key]){ d.key = key; d.def = MEMBERS[key]; d.hp = d.hp0 = MEMBERS[key].hp; } } };
+    // a box / disc facing outward (normal nx, nz) at (x, y, z): rotated decor
+    var face = function(host, g, c, x, y, z, nx, nz, w, h, t){ var ph = Math.atan2(nx, nz);
+      if(g === "disc") kd(host, "cyl", c, x, y, z, w, t, w, 0, ph + Math.PI/2, Math.PI/2); else kd(host, g, c, x, y, z, w, h, t, 0, ph, 0); };
+    V5_PARTS.g7hoop = function(P){
+      var n0 = blocks.length, A = P.A || 15, B = P.B || 10.5, N = P.n || 24, TI = P.tiers || [[5.6, 1.35, "arch"], [5.0, 1.2, "arch"], [3.8, 1.05, "attic"]], DK = 0.5, y = 0, t, i, below = null;
+      var base = addBlock(0, -0.25, 0, 2*A + 12, 0.5, 2*B + 12, "base", {anchor:true});
+      kd(base, "cyl", K.ground, 0, 0.04, 0, 2*A + 9, 0.08, 2*B + 9);
+      kd(base, "cyl", K.sandL, 0, 0.12, 0, 2*(A - 7.5), 0.1, 2*(B - 7.5));   // the arena floor
+      var ell = function(a, b, th){ return [a*Math.cos(th), b*Math.sin(th)]; }, nrm = function(a, b, th){ var nx = Math.cos(th)/a, nz = Math.sin(th)/b, l = Math.hypot(nx, nz); return [nx/l, nz/l]; };
+      // the seating bank inside (decor on the ground): 4 rising rows round the floor
+      for(var s = 0; s < 4; s++){ var sa = A - 7 + s*1.3, sb = B - 7 + s*1.3; for(i = 0; i < 32; i++){ var th = 2*Math.PI*(i + 0.5)/32, p = ell(sa, sb, th), q = ell(sa, sb, th + 2*Math.PI/32), o = nrm(sa, sb, th + Math.PI/32);
+        face(base, "box", s % 2 ? K.seat : K.seatD, (p[0] + q[0])/2, 0.25 + s*0.35, (p[1] + q[1])/2, o[0], o[1], Math.hypot(q[0] - p[0], q[1] - p[1]) + 0.15, 0.5 + s*0.7, 1.4); } }
+      var GR = [[23, 0, 1], [2, 3], [4, 5, 6, 7, 8], [9, 10], [11, 12, 13], [14, 15], [16, 17, 18, 19, 20], [21, 22]];
+      if(N !== 24) GR = null;
+      for(t = 0; t < TI.length; t++){
+        var hh = TI[t][0], pw = TI[t][1], kind = TI[t][2], ch = hh - DK, R = { t:t, list:[], all:[], below:below, done:0 }, m0 = blocks.length, pos = [];
+        for(i = 0; i < N; i++){ var th = 2*Math.PI*i/N, e = ell(A, B, th), o = nrm(A, B, th), x = e[0] - o[0]*pw/2, z = e[1] - o[1]*pw/2;
+          var p = mem("rc", x, y + ch/2, z, pw, ch, pw, t, i, 0); p.tint = t % 2 ? K.sandL : K.sand; p.hp7p = 1; p.hp7k = i; R.list.push(p); pos.push([x, z, o]);
+          face(p, "box", K.sandD, x, y + 0.3, z, o[0], o[1], pw + 0.3, 0.6, pw + 0.3);                 // plinth
+          face(p, "box", K.sandD, x, y + ch - 0.2, z, o[0], o[1], pw + 0.2, 0.4, pw + 0.2);            // capital
+          if(t === 0){ face(p, "box", K.sandD, x + o[0]*0.2, y + 0.75, z + o[1]*0.2, o[0], o[1], pw + 0.6, 1.5, pw + 0.4);   // the big stepped base
+            face(p, "box", K.red, x + o[0]*(pw/2 + 0.04), y + ch*0.55, z + o[1]*(pw/2 + 0.04), o[0], o[1], 0.5, ch*0.42, 0.06); }   // red banner
+          if(t === TI.length - 1 && i % 3 === 0) face(p, "box", K.red, x, y + hh + 0.25, z, o[0], o[1], pw + 0.2, 0.5, pw + 0.2); }
+        // arches (or the attic wall with small arched windows) between neighbouring piers: decor on the pier on the left
+        for(i = 0; i < N; i++){ var a0 = pos[i], a1 = pos[(i + 1) % N], mx = (a0[0] + a1[0])/2, mz = (a0[1] + a1[1])/2, on = nrm(A, B, 2*Math.PI*(i + 0.5)/N), Lc = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) - pw + 0.1, host = R.list[i];
+          if(kind === "attic"){ face(host, "box", K.sandL, mx - on[0]*0.1, y + ch/2, mz - on[1]*0.1, on[0], on[1], Lc, ch, 0.35);
+            face(host, "box", K.shadow, mx + on[0]*0.1, y + ch*0.42, mz + on[1]*0.1, on[0], on[1], 0.55, ch*0.35, 0.05); face(host, "disc", K.shadow, mx + on[0]*0.1, y + ch*0.6, mz + on[1]*0.1, on[0], on[1], 0.55, 0, 0.05); }
+          else { face(host, "box", t ? K.sandL : K.stone, mx - on[0]*0.05, y + ch*0.82, mz - on[1]*0.05, on[0], on[1], Lc, ch*0.36, 0.45);
+            face(host, "box", K.shadow, mx - on[0]*0.35, y + ch*0.33, mz - on[1]*0.35, on[0], on[1], Lc*0.86, ch*0.66, 0.05);
+            face(host, "disc", K.shadow, mx + on[0]*0.2, y + ch*0.64, mz + on[1]*0.2, on[0], on[1], Lc*0.86, 0, 0.05);
+            face(host, "box", K.sandD, mx + on[0]*0.22, y + ch*0.64 + Lc*0.43, mz + on[1]*0.22, on[0], on[1], 0.45, 0.5, 0.08); } }   // keystone
+        // deck bands: one member per group of piers (a single dead pier is bridged), cornice segments and seats on them
+        var decks = [];
+        (GR || [[...Array(N).keys()]]).forEach(function(g){ var xs = g.map(function(k){ return pos[k][0]; }), zs = g.map(function(k){ return pos[k][1]; });
+          var x0 = Math.min.apply(0, xs) - pw/2, x1 = Math.max.apply(0, xs) + pw/2, z0 = Math.min.apply(0, zs) - pw/2, z1 = Math.max.apply(0, zs) + pw/2;
+          var d = mem("mdC", (x0 + x1)/2, y + ch + DK/2, (z0 + z1)/2, x1 - x0, DK, z1 - z0, t); d.tint = K.sandD; d.hp7k = g[Math.floor(g.length/2)]; d.hp7g = g; decks.push(d); });
+        var deckOf = function(k){ return decks.filter(function(d){ return d.hp7g.indexOf(k) >= 0; })[0] || decks[0]; };
+        for(i = 0; i < N; i++){ var b0 = pos[i], b1 = pos[(i + 1) % N], cn = nrm(A, B, 2*Math.PI*(i + 0.5)/N), cx = (b0[0] + b1[0])/2, cz = (b0[1] + b1[1])/2, cl = Math.hypot(b1[0] - b0[0], b1[1] - b0[1]) + 0.25;
+          face(deckOf(i), "box", t === TI.length - 1 ? K.sandL : K.sandD, cx + cn[0]*0.3, y + ch + DK/2, cz + cn[1]*0.3, cn[0], cn[1], cl, DK + 0.15, 0.5);                     // cornice
+          face(deckOf(i), "box", K.seat, cx - cn[0]*1.3, y + ch + DK + 0.15, cz - cn[1]*1.3, cn[0], cn[1], cl, 0.3, 1.6); }                                                   // seat row
+        if(t === TI.length - 1) [N/8, 3*N/8, 5*N/8, 7*N/8, N/4, 3*N/4].forEach(function(k, j){ k = Math.round(k) % N; var d = deckOf(k), q = pos[k];
+          kd(d, "icyl", K.iron, q[0], y + hh + 1.7, q[1], 0.1, 3.4, 0.1); kd(d, "ibush", K.gold, q[0], y + hh + 3.45, q[1], 0.25, 0.25, 0.25); kd(d, "box", K.flag, q[0] + 0.65, y + hh + 2.95, q[1], 1.2, 0.7, 0.06); });
+        for(var q2 = m0; q2 < blocks.length; q2++){ var bb = blocks[q2]; if(bb.anchor) continue; bb.hp7R = R; if(bb.hp7k == null) bb.hp7k = 0; R.all.push(bb); }
+        if(below) below.above = R; below = R; y += hh;
+      }
+      if(P.one){   // one hoop: the whole arena hangs on the ground ring; cut it on both sides and every ring comes down, unzipping from the cuts
+        var R0 = null; for(var q3 = n0; q3 < blocks.length; q3++){ var m3 = blocks[q3]; if(!m3.hp7R) continue; if(!R0) R0 = m3.hp7R; if(m3.hp7R !== R0){ m3.hp7p = 0; m3.hp7up = m3.hp7R.t; m3.hp7R = R0; R0.all.push(m3); } }
+        if(R0) R0.above = null; }
+      plain(n0, "mdC"); if(P.bg) bgSet(n0, P.bg);
+      LV7.g7info = Object.assign(LV7.g7info || {}, { hoop:{ top:y + 3.5, members:blocks.length - n0 } });
+      return { w:2*A + 12, d:2*B + 12 };
+    };
+    // ---- g7gate: a square gate tower (side, the easy one): 2 storeys on RC corner piers, open arched gateway, terracotta pyramid roof; tip rule
+    var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
+    V5_PARTS.g7gate = function(P){
+      var n0 = blocks.length, hx = P.hx || 3.0, y = 0, s, st, NS = P.st || 2;
+      addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hx + 3, "base", {anchor:true});
+      for(s = 0; s < NS; s++){ var hh = s ? (P.h1 || 3.8) : (P.h0 || 4.6);
+        st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hx, nx:2, nz:2, pw:0.95, mw:0.95, fl:s, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:"wall", wall:"cpan", dk:0.4, tp:K.sandD, td:K.sandD, tw:s ? K.sandL : K.sand });
+        st.walls.forEach(function(w){ var n = FN[w.a1face]; if(!n) return; var X = !!n[0], d = (X ? w.half[0] : w.half[2]) + 0.04, ox = w.spawn.x + (X ? n[0]*d : 0), oz = w.spawn.z + (X ? 0 : n[1]*d), ww = s ? 0.9 : 1.6;
+          face(w, "box", K.shadow, ox, w.spawn.y - (s ? 0.1 : 0.5), oz, n[0], n[1], ww, s ? 1.2 : 2.4, 0.06); face(w, "disc", K.shadow, ox, w.spawn.y + (s ? 0.5 : 0.7), oz, n[0], n[1], ww, 0, 0.06);
+          face(w, "box", K.sandD, ox, w.spawn.y + hh/2 - 0.4, oz, n[0], n[1], 2*Math.max(w.half[0], w.half[2]), 0.35, 0.1); if(!s) face(w, "box", K.red, ox, w.spawn.y + 1.5, oz + 0, n[0], n[1], 0.5, 1.4, 0.05); });
+        if(s === 0) api.tip({ piers:st.piers, skin:st.walls, decks:st.decks, hinge:1.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
+        y += hh; }
+      var d = st.decks[0]; kd(d, "cone", K.terra, 0, y + 1.3, 0, 2*hx + 1.0, 2.6, 2*hx + 1.0, 0, Math.PI/4, 0); kd(d, "box", K.sandD, 0, y + 0.1, 0, 2*hx + 0.5, 0.3, 2*hx + 0.5);
+      kd(d, "icyl", K.iron, 0, y + 3.2, 0, 0.08, 1.6, 0.08); kd(d, "box", K.flag, 0.45, y + 3.7, 0, 0.9, 0.5, 0.05);
+      plain(n0, "mdC"); if(P.bg) bgSet(n0, P.bg);
+      return { w:2*hx + 3, d:2*hx + 3 };
+    };
+  })();
+
   // ---- g7 L03 "Grand Stage" (keep the blue buildings whole: open the hall first, then tip the stage tower AWAY).
   // g7fly: the stage (fly) tower, 22 m, L32 tip rule on its 8 ground posts. Its two safe faces (front, right) are hidden behind
   // the lobby and the auditorium: they can only be reached once those are down. g7aud: the auditorium (a big hall: curtain,
