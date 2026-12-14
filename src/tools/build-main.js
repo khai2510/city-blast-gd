@@ -113,6 +113,9 @@ const STEPS = [
     src: ['main/art1204-patch.js', 'gemart/fonts/bebas-neue.woff2', 'gemart/fonts/barlow-500.woff2', 'gemart/fonts/barlow-800.woff2'], marks: ['<!-- main/art1204.js -->', 'art1204Css'] },
   { id: 'ui1204', what: 'Art WS 04/12: UI QA fixes for the P1 skin (tab bar band, tab icons above labels, popup titles in the ribbon, close on the card corner, centred glyphs, one-size booster icons, tutorial fingertip); ?ui1204=0 = off', run: ['main/ui1204-patch.js', '$IN', '$OUT'],
     src: ['main/ui1204-patch.js', 'gemart/ui1204.css', 'gemart/assets-p1/ribbon-hard.webp', 'gemart/assets-p1/btn-green-l.webp', 'gemart/assets-p1/btn-green-m.webp', 'gemart/assets-p1/btn-green-r.webp', 'gemart/assets-p1/pill-coin-l.webp', 'gemart/assets-p1/pill-coin-m.webp', 'gemart/assets-p1/pill-coin-r.webp', 'gemart/assets-p1/card-keep.webp'], marks: ['<!-- main/ui1204.js -->', 'ui1204Css'] },
+  // ---- Monetization WS (D-blast-RSMON, Khai 14/12 "Ok triển khai hết"): prototype, LAST, OFF unless ?rsmon=1
+  { id: 'rsmon', what: 'RSMON (D-blast-RSMON): Royal-Smash-style monetisation prototype: +5 TNT continue 300 / 700 coins + 2 packs, Crew Rally 7-win streak (CPU crews), Piggy Bank, lives from L21, Daily Gift 1/9, Hard pays 30, empty booster rewarded +1; ?rsmon=1 only', run: ['main/rsmon-patch.js', '$IN', '$OUT'],
+    src: ['main/rsmon-patch.js', 'main/rsmon.js'], marks: ['<!-- main/rsmon.js -->', '// ---- main/rsmon.js', '// ---- end main/rsmon.js'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));
