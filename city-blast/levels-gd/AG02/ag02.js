@@ -69,7 +69,7 @@
       var n0 = blocks.length, hx = P.hx || 3.2, y = 0, s, sts = [];
       addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hx + 3, "base", {anchor:true});
       for(s = 0; s < 3; s++){ var hh = s ? 3.8 : 4.6;
-        var st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hx, nx:2, nz:2, pw:1.0, mw:1.0, fl:s, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:s ? "wall" : "open", wall:"cpan", dk:0.4, tp:K.sandD, td:K.sandD, tw:s % 2 ? K.sandL : K.cream }); sts.push(st);
+        var st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hx, nx:2, nz:2, pw:1.0, mw:1.0, fl:s, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:(s || P.gw) ? "wall" : "open", wall:"cpan", dk:0.4, tp:K.sandD, td:K.sandD, tw:s % 2 ? K.sandL : K.cream }); sts.push(st);
         st.walls.forEach(function(wl){ var n = wl.a1face, X = n === "x+" || n === "x-", sg = (n === "x+" || n === "z+") ? 1 : -1, ox = X ? wl.spawn.x + sg*(wl.half[0] + 0.04) : wl.spawn.x, oz = X ? wl.spawn.z : wl.spawn.z + sg*(wl.half[2] + 0.04);
           kd(wl, "box", K.dark, ox, y + hh*0.45, oz, X ? 0.06 : 0.8, 1.4, X ? 0.8 : 0.06); kd(wl, "cyl", K.dark, ox, y + hh*0.45 + 0.7, oz, 0.8, 0.06, 0.8, X ? 0 : Math.PI/2, 0, X ? Math.PI/2 : 0); });
         if(s === 0) api.tip({ piers:st.piers, skin:st.walls, decks:st.decks, hinge:1.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });

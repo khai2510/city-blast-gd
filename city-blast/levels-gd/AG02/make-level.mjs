@@ -7,17 +7,17 @@ const lvl = {
   sf: [], pattern: 'pair the arches: two neighbouring arches drop a ring in place; scattered single hits do nothing much; the ring above lands standing and needs its own pair',
   parts: [
     { id: 'A', kind: 'g7arena', x: 0, z: 0, bg: 81, hrcT: +(E.HRC ?? 1) },
-    { id: 'L', kind: 'g7gatetower', x: -+(E.GX || 21), z: -+(E.GZ || 12), bg: 82 },
-    { id: 'R', kind: 'g7gatetower', x: +(E.GX || 21), z: -+(E.GZ || 12), bg: 83 },
+    { id: 'L', kind: 'g7gatetower', x: -+(E.GX || 21), z: -+(E.GZ || 12), bg: 82, gw: +(E.GW ?? 1) },
+    { id: 'R', kind: 'g7gatetower', x: +(E.GX || 21), z: -+(E.GZ || 12), bg: 83, gw: +(E.GW ?? 1) },
     { id: 'S', kind: 'g7kiosk', x: 0, z: -+(E.SZ || 17), bg: 84 }
   ],
   ringTest: true,
-  layer7: { keys: ['hrc'], n: 2 },
+  ...(+(E.L7 ?? 2) ? { layer7: { keys: ['hrc'], n: +(E.L7 ?? 2) } } : {}),
   tanks: [],
   charges: { tnt: 40 },
   tip: '',
   ftip: 'Two arches side by side.',
   sol: []
 };
-writeFileSync(new URL('./level.json', import.meta.url), JSON.stringify([lvl], null, 1));
+writeFileSync(E.OUTJ || new URL('./level.json', import.meta.url), JSON.stringify([lvl], null, 1));
 console.log('ok', T);
