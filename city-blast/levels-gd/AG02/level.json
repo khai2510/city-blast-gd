@@ -1,0 +1,57 @@
+[
+ {
+  "name": "Ring Arena",
+  "bp": "AG02",
+  "tier": "H",
+  "tntStart": 19,
+  "f": 7,
+  "kind": "scene",
+  "hero": "A",
+  "heroId": "AG-02",
+  "teaches": "pair the arches",
+  "target": 0.85,
+  "yaw": 0,
+  "d": 1,
+  "fillMax": 0.73,
+  "sf": [],
+  "pattern": "pair the arches: two neighbouring arches drop a ring in place; scattered single hits do nothing much; the ring above lands standing and needs its own pair",
+  "parts": [
+   {
+    "id": "A",
+    "kind": "g7arena",
+    "x": 0,
+    "z": 0,
+    "bg": 81,
+    "hrcT": 1
+   },
+   {
+    "id": "L",
+    "kind": "g7gatetower",
+    "x": -21,
+    "z": -12,
+    "bg": 82
+   },
+   {
+    "id": "R",
+    "kind": "g7gatetower",
+    "x": 21,
+    "z": -12,
+    "bg": 83
+   },
+   {
+    "id": "S",
+    "kind": "g7kiosk",
+    "x": 0,
+    "z": -17,
+    "bg": 84
+   }
+  ],
+  "tanks": [],
+  "charges": {
+   "tnt": 40
+  },
+  "tip": "",
+  "ftip": "Two arches side by side.",
+  "sol": []
+ }
+]
