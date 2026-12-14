@@ -11,7 +11,7 @@ Built from the game's own sprites (assets-p1), so the look matches the current b
 - **Meter:** navy track #26328A, rim #5B6FC9, fill orange (progress) or green (full).
 - **Badge:** #D9480F with a cream ring.
 
-There is no navy outline on the new icons. Heart, piggy with hard hat, rally flag, gift, chest, clock and card back are vectors in the file. If Khai wants, they can be swapped later for Gemini sprites in the same style.
+Icons are Gemini 3D art (14/12, sheet rows M-*): heart, hard-hat piggy, flag, gift, chest, clock, TV for rewarded ads, card back and front, +5 TNT medallion, Rescue Kit and Builder Crate pack art, coin pile, helmet avatars, piggy broken. No outline.
 
 | Item | Frame | Node |
 |---|---|---|
