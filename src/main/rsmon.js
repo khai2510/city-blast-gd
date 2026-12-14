@@ -41,9 +41,10 @@ R(); writeSave();
 var clr0 = clearSave; clearSave = function(){ var r = clr0.apply(this, arguments); try{ localStorage.removeItem(RKEY); }catch(e){} save.rsm = {}; R(); writeSave(); return r; };
 
 // ---- ads / store bridges (shop stub only)
-function adsOk(){ return SH.ads.provider() !== "none"; }
-function playRv(pl){ lg("rv:" + pl); SH.ads.setRv(true); return SH.ads.provider() === "dev" ? new Promise(function(res){ setTimeout(function(){ res(true); }, 0); }) : Promise.resolve(false); }
-function storeOn(){ var f = SH.flags(); return !!f.iapdev; }
+// ads and purchases go through main/shop.js: its stub (?adsdev / ?iapdev) on the web, AdMob + RevenueCat in the native app
+function adsOk(){ return SH.ads.ready ? SH.ads.ready() : SH.ads.provider() !== "none"; }
+function playRv(pl){ lg("rv:" + pl); var p = SH.ads.show ? SH.ads.show(pl) : Promise.resolve(false); return Promise.resolve(p).then(function(ok){ SH.ads.setRv(true); return !!ok; }); }
+function storeOn(){ return !!SH.flags().shopOn; }
 var SKU = {
   "cb.rescuekit":   { usd:2.99, name:"Rescue Kit",    tnt:5, coins:500, b:{ wreck:1 } },
   "cb.buildercrate":{ usd:4.99, name:"Builder Crate", tnt:5, coins:0,   b:{ wreck:2, net:2 } },
@@ -51,10 +52,9 @@ var SKU = {
 };
 var BUSY = null, NEXT = null;
 function buy(id){ if(!storeOn() || BUSY) return Promise.resolve(false); BUSY = id; lg("iap_start:" + id);
-  return new Promise(function(res){ setTimeout(function(){ var m = NEXT; NEXT = null; BUSY = null;
-    if(m === "cancel" || m === "error"){ lg("iap_" + m + ":" + id); if(m === "error") toast("Purchase didn't go through. You weren't charged."); return res(false); }
-    lg("iap_success:" + id); SH.ads.setIap(true); res(true); }, 450); }); }
-function price(id){ return "$" + SKU[id].usd.toFixed(2); }
+  if(NEXT){ SH.iap.next(NEXT); NEXT = null; }
+  return SH.iap.buy(id).then(function(ok){ BUSY = null; lg((ok ? "iap_success:" : "iap_fail:") + id); return !!ok; }); }
+function price(id){ var q = SH.iap.prices()[id]; return q && q.price ? q.price : "$" + SKU[id].usd.toFixed(2); }
 function syncCoins(){ ["hCoinTxt", "coinTxt", "cmCoinTxt", "sh2CoinTxt", "shopCoinTxt"].forEach(function(id){ var e = $(id); if(e) e.textContent = id === "sh2CoinTxt" || id === "shopCoinTxt" ? fmt(save.coins) : save.coins; }); hudCoins = save.coins; }
 function giveB(b){ var s = bstSave(); Object.keys(b || {}).forEach(function(k){ if(BOOST[k]) s[k] = (s[k] || 0) + b[k]; }); }
 function bName(k){ return BOOST[k] ? BOOST[k].name : k; }

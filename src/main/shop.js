@@ -28,6 +28,8 @@ try{ (function(){
 if(QS.get("shop2") === "0") return;
 var IAP_READY = false;    // SHOP_IAP_READY (main/shop-patch.js)
 var ADS_READY = false;    // SHOP_ADS_READY (main/shop-patch.js)
+// native app (games/blast/native, D-blast-RSMON Play setup 14/12): its config turns the real store / ads on at run time, never on the web
+var MON = window.CB_MON || null; if(MON && MON.iap) IAP_READY = true; if(MON && MON.ads) ADS_READY = true;
 var H = document.documentElement, IAPDEV = QS.get("iapdev") === "1", ADSDEV = QS.get("adsdev") === "1";
 H.classList.add("sh2");
 var A = { "pile-s":"SHOP:pile-s", "pile-m":"SHOP:pile-m", "pile-l":"SHOP:pile-l", "pile-xl":"SHOP:pile-xl", coin:"SHOP:coin", check:"SHOP:check", clock:"SHOP:clock" };
@@ -123,7 +125,11 @@ var CAT = [
   { id:"cb.bundle.small", coins:1000, b:2, pile:"m", name:"Small Bundle", usd:4.99, bundle:1 },
   { id:"cb.bundle.builder", coins:2500, b:4, pile:"l", name:"Builder Bundle", usd:9.99, bundle:1, badge:"POPULAR" },
   { id:"cb.bundle.mega", coins:6000, b:10, pile:"xl", name:"Mega Bundle", usd:19.99, bundle:1 },
-  { id:"cb.failoffer", coins:1000, tnt:1, name:"Fail Offer", usd:4.99 }
+  { id:"cb.failoffer", coins:1000, tnt:1, name:"Fail Offer", usd:4.99 },
+  // D-blast-RSMON (main/rsmon.js grants these itself: no coins / boosters here)
+  { id:"cb.rescuekit", name:"Rescue Kit", usd:2.99, rs:1 },
+  { id:"cb.buildercrate", name:"Builder Crate", usd:4.99, rs:1 },
+  { id:"cb.piggy", name:"Piggy Bank", usd:1.99, rs:1 }
 ];
 var PROD = {}; CAT.forEach(function(p){ PROD[p.id] = p; });
 var DEV_KEY = "cityblast.iapdev.owned";   // the simulated "Apple ID" (non-consumables survive a save wipe, as on a real device)
@@ -438,11 +444,11 @@ syncHome();
   b.classList.toggle("hidden", !SHOP_ON); })();
 
 // ---- S4 ads: one facade, a stub provider for dev / tests, none in production (no SDK)
-var adsNative = function(){ return null; };   // the AdMob / MAX plugin bridge goes here once the SDK + Owner's accounts exist
+var adsNative = function(){ return window.CB_ADS || null; };   // AdMob bridge: games/blast/native/src/mon-bridge.js (window.CB_ADS)
 var ADS = {
   provider: ADSDEV ? "dev" : (ADS_READY && adsNative()) ? "native" : "none",
   log:[],
-  rewardedReady:function(){ return ADS.provider !== "none"; },
+  rewardedReady:function(){ if(ADS.provider === "native"){ var n = adsNative(); return !!(n && n.rvReady()); } return ADS.provider !== "none"; },
   showRewarded:function(pl){ ADS.log.push({ t:"rv", pl:pl, lv:levelIdx + 1 }); lg("rv_watch:" + pl);
     if(ADS.provider === "dev") return new Promise(function(res){ setTimeout(function(){ lg("rv_reward:" + pl); res(true); }, 0); });
     var n = adsNative(); return n ? n.showRewarded(pl) : Promise.resolve(false); },
@@ -578,7 +584,7 @@ window.__blast.shop = {
   win:function(){ return { open:winOpen(), n:WIN.n, shown:WIN.shown, x2:WIN.x2 }; },
   lose:function(){ return { rv:!rvBtn.classList.contains("hidden"), fo:!foEl.classList.contains("hidden"), rvUsed:LOSE.rvUsed, offers:LOSE.offers }; },
   ads:{ provider:function(){ return ADS.provider; }, log:function(){ return ADS.log.slice(); }, decide:function(r, i, now){ return decide(r, i, now); }, decisions:function(){ return DEC.slice(); },
-    force:function(pv){ ADS.provider = pv; }, setRv:function(v){ RV_USED = !!v; }, setIap:function(v){ AFTER_IAP = !!v; }, reset:function(){ var a = sh().ads; delete a.lastLv; delete a.lastT; a.nDay = 0; RV_USED = false; AFTER_IAP = false; } },
+    force:function(pv){ ADS.provider = pv; }, show:function(pl){ return ADS.showRewarded(pl); }, ready:function(){ return ADS.rewardedReady(); }, setRv:function(v){ RV_USED = !!v; }, setIap:function(v){ AFTER_IAP = !!v; }, reset:function(){ var a = sh().ads; delete a.lastLv; delete a.lastT; a.nDay = 0; RV_USED = false; AFTER_IAP = false; } },
   fails:function(n){ if(n != null) bstFailN[levelIdx] = n; return bstFailN[levelIdx] || 0; }, resync:function(){ showResult(); return { rv:!rvBtn.classList.contains("hidden"), fo:!foEl.classList.contains("hidden") }; },
   rvLoseOk:function(r){ return rvLoseOk(r); }, foOk:function(r, rvOn){ return foOk(r, rvOn); },
   iap:{ next:function(m){ if(IAP === devProv) devProv.next = m; }, buy:function(id){ return new Promise(function(res){ purchase(id, res); }); }, restore:restore, prices:function(){ return Object.assign({}, PRICES); } },

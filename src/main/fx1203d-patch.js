@@ -31,7 +31,7 @@ const css = [
 // (tools/build-main.js passes the environment on) and the picker shows unless ?dev=0. Unset (App Store build) = byte-identical to before.
 const DEVPICK = process.env.DEV_PICKER === '1';
 const head = MARK + '<style id="fx1203dCss">\n' + css + '\n</style>\n<script>/* fx1203d: store build (main/fx1203d-patch.js) */(function(){try{var q=new URLSearchParams(location.search),h=document.documentElement;' +
-  'if(q.get("fx1203d")==="0")return;if(q.get("shop")!=="1")h.classList.add("fx3shop");' + (DEVPICK ? 'if(q.get("dev")==="0")h.classList.add("fx3nodev");' : 'if(q.get("dev")!=="1")h.classList.add("fx3nodev");') +
+  'if(q.get("fx1203d")==="0")return;if(q.get("shop")!=="1"&&!(window.CB_MON&&window.CB_MON.shop))h.classList.add("fx3shop");' + (DEVPICK ? 'if(q.get("dev")==="0")h.classList.add("fx3nodev");' : 'if(q.get("dev")!=="1")h.classList.add("fx3nodev");') +
   // the picker's two Vietnamese labels in English (only seen with ?dev=1)
   'document.addEventListener("DOMContentLoaded",function(){var c=document.getElementById("lvClose"),p=document.querySelector("#lvPanel h3");if(c)c.setAttribute("aria-label","Close");if(p)p.textContent="Pick a level to test";});}catch(e){}})();</script>\n';
 let out = src.replace(A, '\n' + fs.readFileSync(path.join(__dirname, 'fx1203d.js'), 'utf8').replace(/\s+$/, '') + A);
