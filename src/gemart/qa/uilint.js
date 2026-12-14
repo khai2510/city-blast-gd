@@ -130,9 +130,17 @@ if (process.env.QA_MON) {
     'm-noads': async (d) => { const p = await home(d); await L.tap(p, '#ulNoAds', 1200).catch(() => {}); return p; },
     'm-cont': (d) => lost(d, 0),
     'm-warn': async (d) => { const p = await lost(d, 3); await rs(p, () => document.getElementById("rHome").click()); await p.waitForTimeout(1200); return p; },
+    'm-win': async (d) => { const p = await L.open(d, H({ level: 1, coins: 80 })); const r = await toPlay(p); if (r === 'pick') await L.tap(p, '#bpPlay', 1200); await L.plan(p); await p.waitForTimeout(1200);
+      const ms = await L.members(p); const s = await L.st(p); const n = Math.max(1, s.left || 3); for (let i = 0, k = 0; i < ms.length && k < n; i += Math.max(1, Math.floor(ms.length / n)), k++) { await p.touchscreen.tap(ms[i].sx, ms[i].sy); await p.waitForTimeout(450); }
+      await L.tap(p, '#blast', 300).catch(() => {}); for (let i = 0; i < 120 && !(await L.resUp(p)); i++) await p.waitForTimeout(250); await p.waitForTimeout(3200); return p; },
+    'm-hardpick': async (d) => { const p = await L.open(d, H({ level: 10, coins: 300 })); await toPlay(p); await p.waitForTimeout(900); return p; },
+    'm-map': async (d) => { const p = await home(d); await L.tap(p, '#uicMapB', 2500); return p; },
+    'm-upg': async (d) => { const p = await home(d); await L.tap(p, '#toShop', 1500); return p; },
+    'm-noheart': async (d) => { const p = await home(d); await rs(p, () => { window.__blast.rsmon.set('lives', 0); window.__blast.rsmon.moreLives(); }); await p.waitForTimeout(900); return p; },
+    'm-pigfull': async (d) => { const p = await home(d); await rs(p, () => { window.__blast.rsmon.set('pigW', 9999); window.__blast.rsmon.piggy('home'); }); await p.waitForTimeout(900); return p; },
     'm-thanks': async (d) => { const p = await shopAt(0)(d); const b = await L.rect(p, '.sh2Sta .pb'); if (b) { await p.touchscreen.tap(b.x + b.w / 2, b.y + b.h / 2); await p.waitForTimeout(2500); } return p; }
   });
-  if (!ONLY) Object.keys(STATES).filter(k => !k.startsWith('m-') && !['buy', 'lose', 'picker', 'pause', 'settings', 'home'].includes(k)).forEach(k => delete STATES[k]);
+  if (!ONLY && !process.env.QA_ALL) Object.keys(STATES).filter(k => !k.startsWith('m-') && !['buy', 'lose', 'picker', 'pause', 'settings', 'home'].includes(k)).forEach(k => delete STATES[k]);
 }
 
 (async () => {
