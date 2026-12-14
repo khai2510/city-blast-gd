@@ -3,7 +3,7 @@
   "name": "Ring Arena",
   "bp": "AG02",
   "tier": "H",
-  "tntStart": 19,
+  "tntStart": 21,
   "f": 7,
   "kind": "scene",
   "hero": "A",
@@ -46,6 +46,13 @@
     "bg": 84
    }
   ],
+  "ringTest": true,
+  "layer7": {
+   "keys": [
+    "hrc"
+   ],
+   "n": 2
+  },
   "tanks": [],
   "charges": {
    "tnt": 40
