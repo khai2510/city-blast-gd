@@ -8,6 +8,7 @@
 const fs = require('fs');
 const [IN, OUT] = process.argv.slice(2);
 const FLAGS = [
+  ['fx1290', 'FIX-1290 giới hạn zoom xa: tối đa 1,12× góc mở màn (tắt = xa tới ~1,45×)'],
   ['fx1253', 'FIX-1253 L1 sau bài học: chạm 2 lần vào TNT = nổ, không đặt chồng'],
   ['fx1254', 'FIX-1254 quả cầu: chạm trượt → vòng đỏ tại chỗ chạm + chữ nháy; chữ dời lên dưới ô tên màn'],
   ['fx1255', 'FIX-1255 khoảnh khắc thắng giữ 3 s (trước 2 s)'],
