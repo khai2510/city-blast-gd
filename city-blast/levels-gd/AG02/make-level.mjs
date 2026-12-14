@@ -6,9 +6,9 @@ const lvl = {
   name: 'Ring Arena', bp: 'AG02', tier: 'H', tntStart: T, f: 7, kind: 'scene', hero: 'A', heroId: 'AG-02', teaches: 'pair the arches', target: 0.85, yaw: +(E.YAW || 0), d: 1, fillMax: 0.73,
   sf: [], pattern: 'pair the arches: two neighbouring arches drop a ring in place; scattered single hits do nothing much; the ring above lands standing and needs its own pair',
   parts: [
-    { id: 'A', kind: 'g7arena', x: 0, z: 0, bg: 81, hrcT: +(E.HRC ?? 1) },
-    { id: 'L', kind: 'g7gatetower', x: -+(E.GX || 21), z: -+(E.GZ || 12), bg: 82, gw: +(E.GW ?? 1) },
-    { id: 'R', kind: 'g7gatetower', x: +(E.GX || 21), z: -+(E.GZ || 12), bg: 83, gw: +(E.GW ?? 1) },
+    { id: 'A', kind: 'g7arena', x: 0, z: 0, bg: 81, hrcT: +(E.HRC ?? 1), hrcUp: +(E.UP ?? 0) },
+    { id: 'L', kind: 'g7gatetower', x: -+(E.GX || 21), z: -+(E.GZ || 12), bg: 82, gw: +(E.GW ?? 0) },
+    { id: 'R', kind: 'g7gatetower', x: +(E.GX || 21), z: -+(E.GZ || 12), bg: 83, gw: +(E.GW ?? 0) },
     { id: 'S', kind: 'g7kiosk', x: 0, z: -+(E.SZ || 17), bg: 84 }
   ],
   ringTest: true,
@@ -16,7 +16,7 @@ const lvl = {
   tanks: [],
   charges: { tnt: 40 },
   tip: '',
-  ftip: 'Two arches side by side.',
+  ftip: 'Break two neighbouring arches together.',
   sol: []
 };
 writeFileSync(E.OUTJ || new URL('./level.json', import.meta.url), JSON.stringify([lvl], null, 1));

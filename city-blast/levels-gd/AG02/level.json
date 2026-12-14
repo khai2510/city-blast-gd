@@ -22,7 +22,8 @@
     "x": 0,
     "z": 0,
     "bg": 81,
-    "hrcT": 1
+    "hrcT": 1,
+    "hrcUp": 0
    },
    {
     "id": "L",
@@ -30,7 +31,7 @@
     "x": -21,
     "z": -12,
     "bg": 82,
-    "gw": 1
+    "gw": 0
    },
    {
     "id": "R",
@@ -38,7 +39,7 @@
     "x": 21,
     "z": -12,
     "bg": 83,
-    "gw": 1
+    "gw": 0
    },
    {
     "id": "S",
@@ -60,7 +61,7 @@
    "tnt": 40
   },
   "tip": "",
-  "ftip": "Two arches side by side.",
+  "ftip": "Break two neighbouring arches together.",
   "sol": []
  }
 ]
