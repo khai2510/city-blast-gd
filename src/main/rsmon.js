@@ -16,7 +16,7 @@
 //  RS-6 A      interstitials unchanged (D-blast-SHOP rules in main/shop.js).
 // Test hook: window.__blast.rsmon.
 try{ (function(){
-if(QS.get("rsmon") !== "1") return;
+if(QS.get("rsmon") === "0" || (QS.get("rsmon") !== "1" && !(window.CB_MON && window.CB_MON.rsmon))) return;   // web: ?rsmon=1; native app: monetization.json "rsmon"
 var SH = window.__blast.shop; if(!SH) return;
 var H = document.documentElement; H.classList.add("rsm");
 var LOG = []; function lg(s){ LOG.push(s); if(LOG.length > 120) LOG.shift(); }
