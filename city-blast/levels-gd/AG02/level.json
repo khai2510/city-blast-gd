@@ -12,7 +12,7 @@
   "target": 0.85,
   "yaw": 0,
   "d": 1,
-  "fillMax": 0.73,
+  "fillMax": 0.9,
   "sf": [],
   "pattern": "pair the arches: two neighbouring arches drop a ring in place; scattered single hits do nothing much; the ring above lands standing and needs its own pair",
   "parts": [
@@ -28,16 +28,16 @@
    {
     "id": "L",
     "kind": "g7gatetower",
-    "x": -21,
-    "z": -12,
+    "x": -15,
+    "z": -17,
     "bg": 82,
     "gw": 0
    },
    {
     "id": "R",
     "kind": "g7gatetower",
-    "x": 21,
-    "z": -12,
+    "x": 15,
+    "z": -17,
     "bg": 83,
     "gw": 0
    },
@@ -45,7 +45,7 @@
     "id": "S",
     "kind": "g7kiosk",
     "x": 0,
-    "z": -17,
+    "z": -20,
     "bg": 84
    }
   ],
