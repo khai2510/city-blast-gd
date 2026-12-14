@@ -265,10 +265,10 @@ var css = document.createElement("style"); css.id = "sh2Css"; css.textContent = 
   ".sh2NoA .pb{justify-self:end}",
   // footer
   "#sh2Rest{display:block;width:210px!important;height:52px;margin:6px auto 0;border-radius:26px;border:3px solid #0F2A66;background:#2F64D6;box-shadow:0 4px 0 #0F2A66,inset 0 3px 0 rgba(255,255,255,.3);font:900 18px/1 Nunito,system-ui,sans-serif;color:#FFF8E1;cursor:pointer}",
-  "#sh2Rest:active,#sh2SetRest:active{transform:translateY(3px);box-shadow:0 1px 0 #0F2A66}",
+  "#sh2Rest:active,#sh2SetRest:active,#sh2SetPriv:active{transform:translateY(3px);box-shadow:0 1px 0 #0F2A66}",
   ".sh2Foot{margin:0;text-align:center;font:700 16px/1.3 Nunito,system-ui,sans-serif;color:#FFF8E1;opacity:.9}",
   // Settings: Restore Purchases (frame 4c), a blue secondary pill above "Restart from Level 1"
-  "#sh2SetRest{display:block;width:100%;min-height:52px;margin:10px 0 2px;border-radius:26px;border:3px solid #0F2A66;background:linear-gradient(#5A92F2,#2F64D6);box-shadow:0 4px 0 #0F2A66,inset 0 3px 0 rgba(255,255,255,.3);font:400 22px/1 var(--ul-fr,\"ULClean\"),system-ui,sans-serif;color:#FFF8E1;-webkit-text-stroke:4px #0F2A66;paint-order:stroke fill;cursor:pointer}",
+  "#sh2SetRest,#sh2SetPriv{display:block;width:100%;min-height:52px;margin:10px 0 2px;border-radius:26px;border:3px solid #0F2A66;background:linear-gradient(#5A92F2,#2F64D6);box-shadow:0 4px 0 #0F2A66,inset 0 3px 0 rgba(255,255,255,.3);font:400 22px/1 var(--ul-fr,\"ULClean\"),system-ui,sans-serif;color:#FFF8E1;-webkit-text-stroke:4px #0F2A66;paint-order:stroke fill;cursor:pointer}",
   // Upgrades rows (Upgrades / Upgrade Card 133:788)
   "html.sh2 body #shop #ups.sh2Ups{display:flex;flex-direction:column;gap:12px;width:345px;max-width:calc(100vw - 32px);flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 0 8px;grid-template-columns:none}",
   "html.sh2 body #shop #sh2UpSub{margin:6px 0 10px;font:900 16px/1.2 Nunito,system-ui,sans-serif;color:#FFF8E1;text-align:center}",
@@ -456,6 +456,11 @@ var ADS = {
     if(ADS.provider === "dev") return Promise.resolve(true);
     var n = adsNative(); return n ? n.showInterstitial(pl) : Promise.resolve(false); }
 };
+// ---- Privacy choices in Settings (D-blast-PRIVACY2): Android build with AdMob only; opens Google's UMP form (CB_ADS.privacy)
+(function(){ var c = $("settings") && $("settings").querySelector(".card"), r = $("setReset"); if(!c || !r || $("sh2SetPriv")) return;
+  var n = adsNative(); if(ADS.provider !== "native" || !n || !n.privacy) return;
+  var b = document.createElement("button"); b.type = "button"; b.id = "sh2SetPriv"; b.textContent = "Privacy choices"; c.insertBefore(b, r);
+  b.addEventListener("click", function(){ audioInit(); snd("ui_tap"); try { Promise.resolve(n.privacy()).catch(function(){}); } catch(e){} }); })();
 var INT_FROM = Math.max(1, +QS.get("intfrom") || 15) - 1;   // interstitials from L15 (index 14); ?intfrom=N is a test knob only (lets a short level run the real path)
 var RV_USED = false;          // a rewarded video was watched since the last level start (no interstitial after it)
 var DEC = [];
