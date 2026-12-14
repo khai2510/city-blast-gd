@@ -1,0 +1,162 @@
+{
+ "when": "2026-12-14T10:10:54.601Z",
+ "bp": "E17",
+ "name": "Ferry Terminal",
+ "bar": "N",
+ "steps": true,
+ "rest": {
+  "dead": 0,
+  "moved": 0,
+  "bonds": [
+   229,
+   229
+  ],
+  "list": [],
+  "keys": {
+   "g7fpost": 24,
+   "mdW": 5,
+   "mglass": 14,
+   "wwall": 10,
+   "wpost": 8,
+   "tank": 6,
+   "rail": 1,
+   "awn2": 1
+  },
+  "mass": {
+   "A": 96791,
+   "B": 7290,
+   "C": 7290,
+   "null": 4136
+  },
+  "members": 69,
+  "pad": {
+   "x": [
+    -15.7,
+    15.7
+   ],
+   "z": [
+    -4.6,
+    5.8
+   ],
+   "rmax": 15.9,
+   "at": "wpost@B"
+  }
+ },
+ "fair": [
+  {
+   "win": true,
+   "res": "WIN",
+   "pct": 100,
+   "used": 7,
+   "left": 4,
+   "waves": 3,
+   "firstWave": 75,
+   "keep": 0,
+   "estSec": 34,
+   "log": "bld5=75 bld1=80 bld1=100"
+  },
+  {
+   "win": true,
+   "res": "WIN",
+   "pct": 100,
+   "used": 7,
+   "left": 4,
+   "waves": 3,
+   "firstWave": 75,
+   "keep": 0,
+   "estSec": 34,
+   "log": "bld5=75 bld1=80 bld1=100"
+  },
+  {
+   "win": true,
+   "res": "WIN",
+   "pct": 100,
+   "used": 7,
+   "left": 4,
+   "waves": 3,
+   "firstWave": 75,
+   "keep": 0,
+   "estSec": 34,
+   "log": "bld5=75 bld1=80 bld1=100"
+  }
+ ],
+ "tnt": 11,
+ "sol": {
+  "pct": 80,
+  "win": false,
+  "res": "plan",
+  "placed": 5,
+  "keep": 0
+ },
+ "oneBomb": {
+  "pct": 25,
+  "collapse": 57,
+  "at": "g7fpost@A:f0",
+  "tried": 18
+ },
+ "lazy": {
+  "pct": 66,
+  "collapse": 87
+ },
+ "allFoot": {
+  "pct": 46,
+  "used": 11,
+  "collapse": 76,
+  "keep": 0
+ },
+ "footOnly": {
+  "pct": 92,
+  "waves": 2,
+  "left": 0,
+  "keep": 0
+ },
+ "oneWave": {
+  "pct": 48,
+  "used": 11,
+  "reach": 56,
+  "collapse": 79
+ },
+ "curve": [
+  {
+   "n": 1,
+   "pct": 5,
+   "collapse": 8
+  },
+  {
+   "n": 2,
+   "pct": 21,
+   "collapse": 35
+  },
+  {
+   "n": 3,
+   "pct": 23,
+   "collapse": 38
+  },
+  {
+   "n": 4,
+   "pct": 23,
+   "collapse": 39
+  },
+  {
+   "n": 6,
+   "pct": 24,
+   "collapse": 41
+  },
+  {
+   "n": 8,
+   "pct": 38,
+   "collapse": 62
+  },
+  {
+   "n": 12,
+   "pct": 38,
+   "collapse": 63
+  }
+ ],
+ "jump": 16,
+ "verdict": "PASS",
+ "issues": [],
+ "reported": [
+  "footOnly 92%"
+ ]
+}

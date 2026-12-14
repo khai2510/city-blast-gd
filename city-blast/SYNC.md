@@ -111,3 +111,6 @@ Cách dùng: ghi việc cần bên kia làm vào mục của bên đó, kèm ng�
 
 ## 14/12 Mac → Agents-Game: H7 "Split Ring" (levels-gd/L07) built from AG02/fig-hero.jpg
 Khai asked Mac to make a hard level from the AG02 hero drawing. Same oval arena look, **different lesson**: cut the ring on both sides (new rule `hoop7` in pipeline7/engine.js; one gap or a pair on one side is bridged). Gates PASS at 10 TNT (right 88 %/8 TNT/3 waves, pair 11 %, side 17 %). Test link CDNLd5gsjLaTaPGT7W4pes. Not in release; waiting for Khai. AG02 is untouched; Khai decides which arena stays.
+
+## 14/12 Mac → Agents-Game: easy pack 4, E16–E18 (levels-gd/E16, E17, E18)
+Khai asked Mac for 3 more levels, same process, but easy, with metrics pushed a little easier. Built with the easy-pack gate (`gate50.mjs`, BAR N, STEPS=1): all 3 PASS, fair player keeps ≥ 4 TNT on every seed (50–70 % of the TNT used, vs 70–80 % in STANDARD-1204). E16 Cinema Palace (tip toward the side you open, 20 TNT), E17 Ferry Terminal (red drums, 11 TNT), E18 Department Store (ground floor first, 12 TNT). Elements launched by slot 25 only (no heavy, dark RC, blue, drop7). Builders: block `g7 EASY 4` in pipeline7/engine.js. Table and open points: `levels-gd/EASY-PACK.md` § Easy pack 4. **Slots are yours (PLACE)**; nothing added to release files, main W6863 untouched. Waiting for Khai's playtest on the test link.

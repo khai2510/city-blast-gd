@@ -1,0 +1,128 @@
+[
+ {
+  "name": "Ferry Terminal",
+  "bp": "E17",
+  "tier": "N",
+  "f": 7,
+  "kind": "scene",
+  "hero": "A",
+  "heroId": "G7-E17",
+  "teaches": "drums",
+  "target": 0.85,
+  "yaw": 0.12,
+  "d": 1,
+  "fillMax": 0.73,
+  "hit7": {
+   "keys": [],
+   "drums": true
+  },
+  "sf": [],
+  "pattern": "drums: red drums along the quay in front of the two outer terminal bays; one TNT by a drum sets its group off and the bay folds",
+  "parts": [
+   {
+    "id": "A",
+    "kind": "g7ferry",
+    "x": 0,
+    "z": 0,
+    "n": 3,
+    "hx": 3.4,
+    "hz": 4.6,
+    "ph": 6,
+    "hold": 1.2,
+    "bg0": 81
+   },
+   {
+    "id": "B",
+    "kind": "g7booth",
+    "x": -13.9,
+    "z": 0.6,
+    "hx": 1.8,
+    "hz": 1.6,
+    "h": 3.2,
+    "bg": 86,
+    "col": 15984591,
+    "band": 3033707,
+    "awA": 3033707,
+    "roof": 14173230
+   },
+   {
+    "id": "C",
+    "kind": "g7booth",
+    "x": 13.9,
+    "z": 0.6,
+    "hx": 1.8,
+    "hz": 1.6,
+    "h": 3.2,
+    "bg": 87,
+    "col": 15984591,
+    "band": 3033707,
+    "awA": 3033707,
+    "roof": 14173230
+   }
+  ],
+  "tanks": [
+   [
+    -4.1,
+    5.3
+   ],
+   [
+    4.1,
+    5.3
+   ],
+   [
+    -6.1,
+    5.3
+   ],
+   [
+    6.1,
+    5.3
+   ],
+   [
+    -8.1,
+    5.3
+   ],
+   [
+    8.1,
+    5.3
+   ]
+  ],
+  "charges": {
+   "tnt": 40
+  },
+  "tip": "",
+  "ftip": "Red drums blast for free.",
+  "sol": [
+   [
+    "tnt",
+    "A:z+",
+    0,
+    0
+   ],
+   [
+    "tnt",
+    "A:z+",
+    0,
+    8
+   ],
+   [
+    "tnt",
+    "A:z+",
+    0,
+    4
+   ],
+   [
+    "tnt",
+    "B:z+",
+    0,
+    0
+   ],
+   [
+    "tnt",
+    "C:z+",
+    0,
+    0
+   ]
+  ],
+  "tntStart": 11
+ }
+]

@@ -1,0 +1,77 @@
+[
+ {
+  "name": "Cinema Palace",
+  "bp": "E16",
+  "tier": "N",
+  "f": 7,
+  "kind": "scene",
+  "hero": "A",
+  "heroId": "G7-E16",
+  "teaches": "tip-aim",
+  "target": 0.85,
+  "yaw": 0.12,
+  "d": 1,
+  "fillMax": 0.73,
+  "sf": [],
+  "pattern": "tip: an Art Deco sign tower between two picture halls; two legs side by side lay it across a hall roof; the hall takes a second blast",
+  "parts": [
+   {
+    "id": "A",
+    "kind": "g7fin",
+    "x": 0,
+    "z": 0,
+    "hx": 2.7,
+    "n": 5,
+    "h0": 4.4,
+    "h1": 3.4,
+    "hold": 1.5,
+    "bg": 91
+   },
+   {
+    "id": "B",
+    "kind": "g7cine",
+    "x": -9.7,
+    "z": 0,
+    "hx": 5,
+    "hz": 4.2,
+    "h": 7,
+    "side": -1,
+    "hold": 1,
+    "bg": 92
+   },
+   {
+    "id": "C",
+    "kind": "g7cine",
+    "x": 9.7,
+    "z": 0,
+    "hx": 5,
+    "hz": 4.2,
+    "h": 7,
+    "side": 1,
+    "hold": 1,
+    "bg": 93
+   }
+  ],
+  "tanks": [],
+  "charges": {
+   "tnt": 40
+  },
+  "tip": "",
+  "ftip": "It falls toward the side you open.",
+  "sol": [
+   [
+    "tnt",
+    "A:x-",
+    0,
+    0
+   ],
+   [
+    "tnt",
+    "A:x-",
+    0,
+    1
+   ]
+  ],
+  "tntStart": 20
+ }
+]
