@@ -7,7 +7,7 @@
   var A = window.__M14 || {}; if(!A.panel) return;
   var u = function(k){ return 'url("' + A[k] + '")'; };
   var INK = "#3A2E54";
-  var GREEN = "background:" + u("btn-green-l") + " left center/auto 100% no-repeat," + u("btn-green-r") + " right center/auto 100% no-repeat," + u("btn-green-m") + " center/calc(100% - 56px) 100% no-repeat!important;border:0!important;box-shadow:none!important;";
+  var GREEN = "border:solid transparent!important;border-width:0 28px!important;border-image:" + u("K-BTNGREEN") + " 0 81 fill/0 28px stretch!important;background:none!important;box-shadow:none!important;";
   var BTXT = "font:400 30px/1 'Bebas Neue',ULClean,system-ui!important;letter-spacing:.5px;color:#fff!important;-webkit-text-stroke:2.5px #14460F;paint-order:stroke fill;";
   var BLUE = "border:solid transparent!important;border-width:0 30px!important;border-image:" + u("btn-blue") + " 0 76 fill/0 30px stretch!important;background:none!important;box-shadow:none!important;";
   var RAYS = "repeating-conic-gradient(from 0deg,rgba(255,241,184,.22) 0 9deg,rgba(255,241,184,0) 9deg 22.5deg)";
@@ -27,7 +27,7 @@
   ".m14hero{display:block;margin:0 auto 4px;max-width:100%;filter:drop-shadow(0 6px 6px rgba(58,46,84,.25))}",
   ".m14num{position:relative;display:inline-block}.m14num b{position:absolute;left:0;right:0;top:30%;font:400 52px/1 'Bebas Neue',ULClean;color:#fff;-webkit-text-stroke:3px #A82A1F;paint-order:stroke fill}",
   ".m14ic{width:30px;height:30px;object-fit:contain;flex:none}",
-  "#rsmPop .grid{gap:10px!important}",
+  "#rsmPop .grid{gap:12px!important}",
   "#rsmPop .grid button{min-height:96px!important;border:0!important;border-radius:14px!important;background:" + u("M-CARD") + " center/contain no-repeat!important;color:transparent!important}",
   "#rsmPop .grid button.open{background:" + u("M-CARDFRONT") + " center/contain no-repeat!important;color:" + INK + "!important;font:400 20px/1.1 'Bebas Neue',ULClean!important;opacity:.6}",
   "#rsmPop .grid button.mine{opacity:1;outline:0!important;filter:drop-shadow(0 0 10px #FFC633)}",
@@ -37,8 +37,8 @@
   /* --- lose card: +5 TNT medallion, pack art */
   "#rsmCont .m14med{display:block;width:84px;height:84px;margin:4px auto 0;object-fit:contain}",
   "#rsmCont .need{color:" + INK + "!important}",
-  "#rsmCar{gap:10px!important}",
-  "#rsmCar .pk{flex:0 0 150px!important;flex-direction:column;align-items:center!important;text-align:center!important;border:2px solid #E2CFA4!important;background:linear-gradient(#FFFDF6,#FBF1DA)!important;border-radius:20px!important;box-shadow:0 4px 0 #D9C393;padding:10px!important;position:relative}",
+  "#rsmCar{gap:10px!important}#rsmCar .pk{flex:1 1 0!important;min-width:0!important}#rNext.sh2Sec2{color:#4A3F5C!important}#rsmBbRv{margin-top:12px!important}",
+  "#rsmCar .pk{flex:1 1 0!important;min-width:0!important;flex-direction:column;align-items:center!important;text-align:center!important;border:2px solid #E2CFA4!important;background:linear-gradient(#FFFDF6,#FBF1DA)!important;border-radius:20px!important;box-shadow:0 4px 0 #D9C393;padding:10px!important;position:relative}",
   "#rsmCar .pk div{font:600 14px/1.2 Barlow,system-ui!important;color:" + INK + "!important}#rsmCar .pk b{font:400 22px/1 'Bebas Neue',ULClean!important;margin-bottom:4px}",
   "#rsmCar .pk .m14pk{width:96px;height:86px;object-fit:contain}",
   "#rsmCar .pk button{" + GREEN + BTXT + "min-width:120px!important;min-height:52px!important;font-size:26px!important}",
@@ -53,8 +53,8 @@
   "#rsmBbRv{" + BLUE + BTXT + "-webkit-text-stroke-color:#12306E;min-height:64px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:24px!important;white-space:nowrap}",
   "#rsmBbRv::before{content:'';width:34px;height:34px;background:" + u("M-ADPLAY") + " center/contain no-repeat}",
   /* --- Shop redo (brief 14/12) */
-  "#sh2List{flex-direction:row!important;flex-wrap:wrap!important;justify-content:center;align-content:flex-start;gap:12px 10px!important}",
-  "#sh2List > *{width:345px}",
+  "#sh2List{flex-direction:row!important;flex-wrap:wrap!important;justify-content:center;align-content:flex-start;gap:26px 10px!important;padding-top:14px!important}",
+  "#sh2List > *{width:min(345px,100%)}",
   "#sh2List .pb{" + GREEN + BTXT + "min-width:120px!important;height:56px!important;border-radius:0!important;font-size:28px!important}",
   "#sh2List .pb.own{filter:grayscale(.6)}",
   ".sh2Sec{background:" + u("ribbon") + " center/contain no-repeat!important;height:70px!important;display:flex!important;align-items:center;justify-content:center;padding-bottom:10px;box-sizing:border-box;font:400 30px/1 'Bebas Neue',ULClean!important;color:#fff!important;-webkit-text-stroke:3px #7A2E0A;paint-order:stroke fill;border:0!important;box-shadow:none!important;margin:6px 0 -4px}",
@@ -65,17 +65,20 @@
   ".sh2Sta .in .sh2Tile{width:44px!important;height:44px!important}.sh2Sta .in .sh2Pk img{width:70px!important;height:auto!important}",
   ".sh2Sta .in{height:auto!important;display:flex!important;gap:4px!important;margin-left:160px!important;max-width:170px;background:rgba(255,248,230,.95)!important;border-radius:18px!important;padding:6px!important;flex-wrap:wrap;justify-content:center}",
   ".sh2Sta .m14off{position:absolute;left:14px;top:14px;transform:rotate(8deg);background:#D9480F;color:#fff;font:400 28px/1 'Bebas Neue',ULClean;padding:6px 10px;border-radius:12px;border:3px solid #FFF8E1;box-shadow:0 3px 0 #7A2E0A;z-index:2}",
-  ".sh2Sta .m14was{position:absolute;right:186px;bottom:30px;font:400 22px/1 'Bebas Neue',ULClean;color:#C9D3FF;text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#D9480F}",
+  ".sh2Sta .m14was{position:absolute;z-index:3;right:152px;bottom:24px;padding:3px 8px;border-radius:10px;background:rgba(15,42,102,.88);font:400 22px/1 'Bebas Neue',ULClean;color:#C9D3FF;text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#D9480F}",
   ".sh2Sta .pb{margin-left:auto!important;display:flex!important}",
   ".sh2NoA .ico{background:" + u("S-NOADS") + " center/contain no-repeat!important;width:84px!important;height:84px!important}",
-  ".sh2Row{width:167px!important;flex-direction:column!important;align-items:center!important;text-align:center;min-height:224px;padding:12px 8px 10px!important;gap:4px!important;border-radius:22px!important;position:relative;box-sizing:border-box}",
+  ".sh2Row{width:min(167px,calc(50% - 6px))!important;flex-direction:column!important;align-items:center!important;text-align:center;min-height:224px;padding:12px 8px 10px!important;gap:4px!important;border-radius:22px!important;position:relative;box-sizing:border-box}",
   ".sh2Row .sh2Pile{width:132px!important;height:104px!important;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(58,46,84,.25))}",
   ".sh2Row .sh2Amt{align-items:center!important}.sh2Row .sh2Amt b{font:400 34px/1 'Bebas Neue',ULClean!important;color:" + INK + "}",
   ".sh2Row .sh2Amt span{font:700 14px/1.2 Barlow,system-ui!important;color:#2E9A3A!important}",
   ".sh2Row.best{border:4px solid #F6C33A!important;background:" + RAYS + ",linear-gradient(#FFF6D0,#FFE7A0)!important}",
   ".sh2Bun{position:relative}.sh2Bun .top .sh2Pk img{width:120px!important;height:96px!important;object-fit:contain}",
   ".sh2Bun .m14x2{position:absolute;left:10px;top:-10px;background:#2E9A3A;color:#fff;font:400 18px/1 'Bebas Neue',ULClean;padding:4px 8px;border-radius:9px;border:2.5px solid #FFF8E1;z-index:2}",
-  ".sh2Bdg{font-family:'Bebas Neue',ULClean!important;font-size:16px!important;letter-spacing:.5px}"
+  ".sh2Bdg{font-family:'Bebas Neue',ULClean!important;font-size:16px!important;letter-spacing:.5px}",
+  ".sh2Bdg:not(.pop):not(.one):not(.tmr){background:#C8400B!important}",
+  "#rsmCont .rsmGo,#rsmPop .big2{white-space:nowrap;font-size:26px!important}",
+  "@media (max-height:720px){#rsmCont .m14med{display:none}#rsmCar .pk .m14pk{width:64px;height:54px}#rsmCont .rsmGo{min-height:54px!important;font-size:24px!important}#rsmCar .pk div{font-size:12px!important}#rsmCar .pk b{font-size:19px!important}#rsmCar .pk button{min-height:46px!important;font-size:22px!important}}"
   ].join("\n");
   var st = document.createElement("style"); st.id = "m14Css"; st.textContent = css; document.head.appendChild(st);
 

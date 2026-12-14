@@ -112,6 +112,29 @@ const STATES = {
     for (let i = 0; i < 120; i++) { await p.waitForTimeout(500); const up = await p.evaluate(() => { const e = document.querySelector('#result .card'); return !!(e && e.checkVisibility({ opacityProperty: true }) && +getComputedStyle(e).opacity > 0.95); }); if (up) break; } await p.waitForTimeout(1500); return p; },
 };
 
+// QA_MON=1 (test build main + ws-art + ws-mon + gemart/mon1214.js): the RSMON pop-ups, the lose-card offer and the redone Shop
+if (process.env.QA_MON) {
+  const H = (o) => L.seed(Object.assign({ level: 24, coins: 1240 }, o || {}));
+  const rs = (p, f, a) => p.evaluate(f, a);
+  const home = async (d) => { const p = await L.open(d, H()); await rs(p, () => { const r = window.__blast.rsmon; r.set('streak', 3); r.set('pigW', 12); }); await p.waitForTimeout(600); return p; };
+  const shopAt = (y) => async (d) => { const p = await home(d); await L.tap(p, '#toStore', 1500); await rs(p, (y) => { const l = document.getElementById('sh2List'); if (l) l.scrollTop = y; }, y); await p.waitForTimeout(500); return p; };
+  const pop = (fn) => async (d) => { const p = await home(d); await rs(p, fn); await p.waitForTimeout(900); return p; };
+  const lost = async (d, streak) => { const p = await L.open(d, H({ level: 30 })); if (streak) await rs(p, () => window.__blast.rsmon.set('streak', 3)); const r = await toPlay(p); if (r === 'pick') await L.tap(p, '#bpPlay', 800); await L.plan(p); await p.waitForTimeout(1000);
+    await rs(p, () => window.__blast.rsmon._finish()); for (let i = 0; i < 40 && !(await L.resUp(p)); i++) await p.waitForTimeout(250); await p.waitForTimeout(1800); return p; };
+  Object.assign(STATES, {
+    'm-home': home,
+    'm-shop1': shopAt(0), 'm-shop2': shopAt(620), 'm-shop3': shopAt(1250), 'm-shop4': shopAt(5000),
+    'm-lives': pop(() => window.__blast.rsmon.moreLives()), 'm-rally': pop(() => window.__blast.rsmon.rally()),
+    'm-piggy': pop(() => window.__blast.rsmon.piggy('home')), 'm-gift': pop(() => window.__blast.rsmon.gift()),
+    'm-gift2': async (d) => { const p = await pop(() => window.__blast.rsmon.gift())(d); const b = await L.rect(p, '#rsmPop .grid button'); if (b) { await p.touchscreen.tap(b.x + b.w / 2, b.y + b.h / 2); await p.waitForTimeout(1200); } return p; },
+    'm-noads': async (d) => { const p = await home(d); await L.tap(p, '#ulNoAds', 1200).catch(() => {}); return p; },
+    'm-cont': (d) => lost(d, 0),
+    'm-warn': async (d) => { const p = await lost(d, 3); await rs(p, () => document.getElementById("rHome").click()); await p.waitForTimeout(1200); return p; },
+    'm-thanks': async (d) => { const p = await shopAt(0)(d); const b = await L.rect(p, '.sh2Sta .pb'); if (b) { await p.touchscreen.tap(b.x + b.w / 2, b.y + b.h / 2); await p.waitForTimeout(2500); } return p; }
+  });
+  if (!ONLY) Object.keys(STATES).filter(k => !k.startsWith('m-') && !['buy', 'lose', 'picker', 'pause', 'settings', 'home'].includes(k)).forEach(k => delete STATES[k]);
+}
+
 (async () => {
   await L.launch(); const all = []; let fails = 0;
   for (const d of DEVS) for (const [s, go] of Object.entries(STATES)) {
