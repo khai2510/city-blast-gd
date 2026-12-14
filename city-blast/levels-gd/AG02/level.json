@@ -3,7 +3,7 @@
   "name": "Ring Arena",
   "bp": "AG02",
   "tier": "H",
-  "tntStart": 21,
+  "tntStart": 23,
   "f": 7,
   "kind": "scene",
   "hero": "A",
@@ -29,14 +29,16 @@
     "kind": "g7gatetower",
     "x": -21,
     "z": -12,
-    "bg": 82
+    "bg": 82,
+    "gw": 1
    },
    {
     "id": "R",
     "kind": "g7gatetower",
     "x": 21,
     "z": -12,
-    "bg": 83
+    "bg": 83,
+    "gw": 1
    },
    {
     "id": "S",

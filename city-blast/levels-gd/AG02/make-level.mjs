@@ -1,7 +1,7 @@
 // AG02 "Ring Arena" (Level D, 14/12, Khai picked B). See 1-GD-SPEC.md. Kit: g7arena + g7gatetower + g7kiosk (ag02.js), rule: ring (M14.api.ring).
 // Lesson: pair the arches. Two neighbouring arches round a ring = that ring drops in place; scattered single hits do little.
 import { writeFileSync } from 'node:fs';
-const E = process.env, T = +(E.TNT || 21);
+const E = process.env, T = +(E.TNT || 23);
 const lvl = {
   name: 'Ring Arena', bp: 'AG02', tier: 'H', tntStart: T, f: 7, kind: 'scene', hero: 'A', heroId: 'AG-02', teaches: 'pair the arches', target: 0.85, yaw: +(E.YAW || 0), d: 1, fillMax: 0.73,
   sf: [], pattern: 'pair the arches: two neighbouring arches drop a ring in place; scattered single hits do nothing much; the ring above lands standing and needs its own pair',
