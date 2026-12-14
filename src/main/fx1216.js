@@ -760,6 +760,17 @@
           if(!top) return r; var pt = top.P.clone(); if(ax) pt.z += sg*top.half[2]; else pt.x += sg*top.half[0]; pt.y -= 0.3*top.half[1];
           if(ballCheck(top, pt) === "ok"){ ballSug = pt; ballSugN = d.clone(); FX.bt89.moved++; var tip = document.getElementById("bAimTip"); if(tip){ tip.textContent = "Tap to swing"; tip.classList.remove("hidden"); } return ballSug; }
           FX.bt89.kept++; }catch(e){} return r; }; }
+    // FIX-1290 (Khai 14/12: "giới hạn lại góc zoom xa, đôi khi xa quá, người chơi nhìn toà nhà rất kì"): a pinch-out / wheel could take the
+    //   camera to zMax = 1.35-1.83 x the fit distance, 1.39-1.49 x the opening view on L1-10 (measured), where the buildings turn small and
+    //   fogged. Now the PLAYER's zoom-out (setZoom: pinch / wheel) stops at 1.12 x the view the level opened on (its zoom when planning
+    //   first starts). The game's own camera moves (opening, refits, the ball) are untouched; zooming in is unchanged. ?fx1290=0 = before;
+    //   ?zoomcap=k sets the factor (1.0-1.6) for tuning.
+    FX.zc90 = { on:0, cap:null, open:null, hits:0 };
+    if(Q16.get("fx1290") !== "0" && typeof setZoom === "function"){ FX.zc90.on = 1;
+      var kc90 = +Q16.get("zoomcap"); kc90 = (kc90 >= 1 && kc90 <= 1.6) ? kc90 : 1.12; var open90 = null, ph90 = "";
+      var sl90 = startLevel; startLevel = function(){ open90 = null; FX.zc90.open = FX.zc90.cap = null; return sl90.apply(this, arguments); };
+      (function tk90(){ try{ if(phase !== ph90){ ph90 = phase; if(phase === "plan" && open90 == null && screen === "game"){ setTimeout(function(){ try{ if(open90 == null){ open90 = Math.max(zoomT, zoomK); FX.zc90.open = +open90.toFixed(3); FX.zc90.cap = +(open90*kc90).toFixed(3); } }catch(x){} }, 1200); } } }catch(e){} requestAnimationFrame(tk90); })();
+      var sz90 = setZoom; setZoom = function(z){ try{ if(open90 != null && screen === "game"){ var cap = open90*kc90; if(z > cap){ z = Math.max(cap, Math.min(z, zoomT)); FX.zc90.hits++; } } }catch(e){} return sz90.call(this, z); }; }
     // FIX-1269 (Lead 10/12, lane A L9: "the '1 swing' label is wrong after both swings"): FIX-1251 writes "N swing(s)" only while
     //   ballLeft > 0, so during the LAST swing (ballLeft 0, ball in flight) the tip kept "1 swing". Now a "N swing(s)" first line follows
     //   ballLeft down to "0 swings". Plain bug, default on; ?fx1269=0 = before.
