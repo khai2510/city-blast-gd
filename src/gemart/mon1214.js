@@ -102,11 +102,28 @@
   ".m14tmr{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 12px 3px 4px;border-radius:14px;background:#2B2140;color:#fff;font:400 20px/1 'Bebas Neue',ULClean}.m14tmr img{width:22px;height:22px}",
   "#rsmCont .m14well{padding:8px 12px 10px;margin:6px 0 0}#rsmCont .m14well .m14med{width:104px;height:104px;margin:0 auto}",
   "@media (prefers-reduced-motion:reduce){#rsmPop .card,#rsmCont,#rsmCont .rsmGo,#rsmPop .big2,.sh2Sta .pb,.m14hero,.m14num,#rsmCont .m14med,#rsmPop .grid button,#rsmPop[aria-label=gift]::before{animation:none!important}}",
-  "@media (max-height:720px){#rsmCont .m14well{display:none}#rsmPop[aria-label=gift] .card h3{font-size:44px!important}#rsmPop[aria-label=gift] .grid button{min-height:96px!important}}"
+  "@media (max-height:720px){#rsmCont .m14well{display:none}#rsmPop[aria-label=gift] .card h3{font-size:44px!important}#rsmPop[aria-label=gift] .grid button{min-height:96px!important}}",
+  "html.m14play canvas{filter:saturate(1.3) contrast(1.04) brightness(1.05)}",
+  "#bottom .bst{border-radius:50%!important;border:3px solid #fff!important;box-shadow:0 5px 0 var(--m14d),0 8px 14px rgba(20,30,80,.35)!important;background:radial-gradient(circle at 35% 28%,#fff8 0 18%,transparent 19%),radial-gradient(circle at 50% 40%,var(--m14a),var(--m14b))!important}",
+  "#bottom .bst[data-k=wreck]{--m14a:#FFB061;--m14b:#F06A1E;--m14d:#A8410C}#bottom .bst[data-k=net]{--m14a:#8BEA6A;--m14b:#2FA83A;--m14d:#1B6E24}#bottom .bst[data-k=sky]{--m14a:#C59BFF;--m14b:#7A45E0;--m14d:#4B2399}",
+  "#bottom .bst:disabled{filter:grayscale(.5) brightness(.95)}#bottom .bst:active{transform:scale(.9)!important;transition:transform .08s}",
+  "#blast:not(:disabled){filter:saturate(1.7) brightness(1.12) hue-rotate(-8deg);animation:m14pulse 1.4s ease-in-out infinite}",
+  "#meter{filter:saturate(1.25)}",
+  "@keyframes m14pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}.m14bump{animation:m14pop .3s ease-out}",
+  "@media (prefers-reduced-motion:reduce){#blast{animation:none!important}.m14bump{animation:none!important}}"
   ].join("\n");
   var st = document.createElement("style"); st.id = "m14Css"; st.textContent = css; document.head.appendChild(st);
 
   var img = function(k, cls, w){ var i = document.createElement("img"); i.alt = ""; i.src = A[k]; i.className = cls; if(w) i.style.width = w + "px"; return i; };
+
+  // in-level: colour grade only while a level is on screen; bump the TNT chip when its count changes
+  var lastT = null;
+  setInterval(function(){
+    var b = document.getElementById("blast"), on = !!(b && b.getBoundingClientRect().width);
+    document.documentElement.classList.toggle("m14play", on);
+    var c = document.querySelector('#chips .chip[data-k=tnt]'); if(!c) return; var t = c.getAttribute("aria-label");
+    if(lastT !== null && t !== lastT){ c.classList.remove("m14bump"); void c.offsetWidth; c.classList.add("m14bump"); } lastT = t;
+  }, 150);
   // --- RSMON pop-ups: hero art per kind, inside a light well
   function decoPop(){
     var pop = document.getElementById("rsmPop"); if(!pop || pop.classList.contains("hidden")) return;
