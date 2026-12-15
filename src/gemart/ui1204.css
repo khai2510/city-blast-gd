@@ -43,7 +43,7 @@ html.fx3e.gem body #bPick.hard .bhead{border-image-source:url(__RIBBON_HARD__)!i
 /* r1-6 / r1-7 wrecking ball as big as the others; the sky bomb a bit smaller so its trail stays inside the ring */
 html.fx3e.gem body .bst[data-k="wreck"] .bi{width:46px!important;height:46px!important}
 html.fx3e.gem body .bst[data-k="sky"] svg.bi{background-size:74% auto!important;background-position:42% 58%!important}
-html.fx3e.gem body #bPick .bpt[data-k="sky"] img.preArt,html.fx3e.gem body #bPick .bpt:nth-child(3) img.preArt{width:44px!important;height:44px!important;left:16px!important;top:18px!important}
+html.fx3e.gem body #bPick .bpt[data-k="sky"] img.preArt,html.fx3e.gem body #bPick .bpt:nth-child(3) img.preArt{width:52px!important;height:52px!important;left:12px!important;top:12px!important}
 /* r1-10 small text strokes on PLAY (Upgrades) subtitle and TRY AGAIN */
 html.fx3e.gem body #shopPlay::before{-webkit-text-stroke:1.5px rgb(20,70,15)!important;text-shadow:0 2px 0 rgb(20,70,15)!important}
 html.fx3e.gem body #result .card .big,html.fx3e.gem body #shop #shopPlay.big{-webkit-text-stroke:2.5px var(--ol2)!important}
@@ -58,7 +58,7 @@ html.fx3e.gem body #shopCoins,html.fx3e.gem body #shopCoins *{font-family:ULClea
 @media (max-height:700px){html.fx3e.gem body #pauseM .bhead{height:72px!important;padding-bottom:22px!important}html.pol.fx3e.gem body #pauseM .polRows{gap:4px!important}html.pol.fx3e.gem body #pauseM .polRows .pmRow{height:44px!important;min-height:44px!important}html.fx3e.gem body #pauseM .big.sec{height:52px!important}}
 /* round 3 (QA r3) */
 /* r3-26 "NEW: X" intro title: one clean outline, no ghost copy under the letters */
-html.fx3e.gem body #inCard .inT{-webkit-text-stroke:3px rgb(14,36,102)!important;paint-order:stroke fill;text-shadow:0 3px 0 rgb(14,36,102),0 5px 6px rgba(0,0,0,.25)!important}
+html.fx3e.gem body #inCard.mat .inT{-webkit-text-stroke:3px rgb(14,36,102)!important;paint-order:stroke fill;text-shadow:0 3px 0 rgb(14,36,102),0 5px 6px rgba(0,0,0,.25)!important}
 /* r3-28 buy button when coins are short: a neutral grey pill, clearly off */
 html.fx3e.gem body #bbBuy:disabled,html.fx3e.gem body #bbBuy.off{filter:grayscale(1) brightness(1.08)!important;opacity:.85}
 /* r3-19 SE: the Settings card with the reset question open stays above the tab bar */
@@ -71,7 +71,7 @@ html.fx3e.gem body #ulPlate #play#play,html.fx3e.gem body #inCard #inBtn#inBtn{b
 html.fx3e.gem body #ulTop #hCoins#hCoins,html.fx3e.gem body #cmCoins#cmCoins{border-image:none!important;border-color:transparent!important;
   background:url(__P1:pill-coin-l__) left center/auto 100% no-repeat,url(__P1:pill-coin-r__) right center/auto 100% no-repeat,url(__P1:pill-coin-m__) center/calc(100% - var(--gh,48px) + 8px) 100% no-repeat!important;background-origin:border-box!important;background-clip:border-box!important}
 /* r4-29 buy sheet / NEW! card: the P1 booster art (same as picker and HUD), not the old flat icons */
-html.fx3e.gem body #bbIcon,html.fx3e.gem body #bnIcon{background:center/96px 96px no-repeat}
+html.fx3e.gem body #bbIcon,html.fx3e.gem body #bnIcon{background:center/contain no-repeat}
 html.fx3e.gem body #bBuy[data-k] #bbIcon>.bi,html.fx3e.gem body #bNew[data-k] #bnIcon>.bi{visibility:hidden}
 html.fx3e.gem body #bBuy[data-k="wreck"] #bbIcon,html.fx3e.gem body #bNew[data-k="wreck"] #bnIcon{background-image:var(--gm-ball)}
 html.fx3e.gem body #bBuy[data-k="net"] #bbIcon,html.fx3e.gem body #bNew[data-k="net"] #bnIcon{background-image:var(--gm-net)}
@@ -104,3 +104,178 @@ html.fx3e.gem body #shop h2{margin-bottom:52px!important}
 html.fx3e.gem body #coinPill.ui1204bump{animation:ui1204bump .28s ease-out}
 @keyframes ui1204bump{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
 html.rm body #coinPill.ui1204bump,html.rm body #hCoins.ui1204bump{animation:none}
+/* QA 07/12 (daily) */
+/* #1 booster unlock cards: "Unlocked!" under the art is dark body-size text: no outline (it filled the condensed letters in) */
+html.fx3e.gem body #inCard:not(.mat) .inT{-webkit-text-stroke:0!important;text-shadow:none!important}
+/* #2 the card's line stays readable over the light rays */
+html.fx3e.gem body #inCard .inL{text-shadow:0 0 4px rgb(255,248,228),0 0 8px rgb(255,248,228),0 0 2px rgb(255,248,228)!important}
+/* #5 Hard / Boss levels: the level pill follows the TNT card (purple / orange), as it did before the art skin */
+/* Hard: one purple (Lead 07/12, Feel #6): the pill takes the game's Hard purple like the TNT tile (was a hue-rotated blue pill, a 3rd purple) */
+html.fx3e.gem body.hardlv:not(.uicBoss) #top #lvPill{filter:none!important;border-image:none!important;border:3px solid var(--ul-purple-ol,#3B0C6E)!important;border-radius:999px!important;background:linear-gradient(#A86BF0,var(--ul-purple,#7A2BC4) 60%)!important;box-shadow:0 3px 0 var(--ul-purple-ol,#3B0C6E)!important}
+html.fx3e.gem body.uicBoss #top #lvPill,html.fx3e.gem body.hardlv.uicBoss #top #lvPill{filter:none!important;border-image:none!important;border:3px solid #7A3200!important;border-radius:999px!important;background:linear-gradient(#FFB640,#FB8C18 60%)!important;box-shadow:0 3px 0 #7A3200!important}
+/* Lead 07/12 (tester P2): the NEW card line was small and pale (and words in its .r20nw span lighter still): one dark ink, a size up */
+html.fx3e.gem body #inCard .inL,html.fx3e.gem body #inCard .inL *{color:rgb(58,46,84)!important;opacity:1!important;-webkit-text-fill-color:rgb(58,46,84)!important}
+html.fx3e.gem body #inCard .inL{font-size:20px!important;line-height:26px!important;position:relative;z-index:3}
+/* Lead 07/12 (tester ảnh 18): back to planning after a wave, the meter hides (sflay S3: only after BLAST) but its "85%" label (#mPass::after,
+   visibility:visible) stayed alone on the sky: it hides with the bar. Not art-only (the art-off build had it too). */
+html.sfl:not(.sfBl) body #top #meter #mPass::after,html.sfl:not(.sfBl) body #top #meter #mPass::before{opacity:0!important;visibility:hidden!important}
+/* Lead 07/12 tester UX-176: "HARD LEVEL n" / "GET MORE" sat high (top half on the cream): the title is centred on the ribbon's band */
+html.fx3e.gem body #bBuy .bhead,html.fx3e.gem body #bPick .bhead{padding-top:14px!important;padding-bottom:8px!important}
+/* UX-178 (display part): the price on the buy button with a clear coin; after a buy the chip that got the boosters bumps (script) */
+html.fx3e.gem body #bbBuy .coin{width:30px!important;height:30px!important;vertical-align:-6px!important;margin-right:4px}
+html.fx3e.gem body #bottom .bst.ui1204got{animation:ui1204bump .35s ease-out 2}
+/* P2: the meter's "85%" label a size up (condensed font read small); passed Map nodes stronger */
+html.fx3e.gem body #top #meter #mPass::after{font-size:20px!important}
+html.fx3e.gem body .cmN.done{filter:saturate(1.3) contrast(1.08)!important}
+/* QA 07/12 r2: Hard nodes = a purple node art (no filter on the whole node: it tinted the rubble / flags green and the digits dark) */
+html.fx3e.gem body .cmN.hard:not(.boss):not(.lock):not(.cur){filter:none!important;background-image:url(__P1:node-open-hard__)!important}
+html.fx3e.gem body .cmN.done.hard:not(.boss):not(.lock):not(.cur){filter:saturate(1.15) contrast(1.05)!important}
+/* QA 07/12 r2 #1: GET MORE between the two (2/20 sat high, 14/8 sat low) */
+html.fx3e.gem body #bBuy .bhead{padding-top:7px!important;padding-bottom:15px!important}
+/* QA 07/12 r2 #4: the result card's "85%" tick label matches the HUD one (was ~10 px, pale) */
+html.fx3e.gem body #result #rmPass::after{font-size:16px!important;line-height:1!important;color:rgb(14,36,102)!important;opacity:1!important}
+/* QA 07/12 r3 #1: Hard / Boss picker title centred on its ribbon band (sat low, worse on SE) */
+html.fx3e.gem body #bPick .bhead{padding-top:6px!important;padding-bottom:16px!important}
+/* r3 #2: on Hard levels the Pause and result ribbons are purple too (the rest of a Hard level is purple) */
+html.fx3e.gem body.hardlv:not(.uicBoss) #pauseM .bhead,html.fx3e.gem body.hardlv:not(.uicBoss) #result #rTitle{border-image-source:url(__RIBBON_HARD__)!important}
+/* Feel -> Art 07/12 #11: the strip behind the status bar on the City Map was a flat blue with a hard edge where the map art starts:
+   it takes the map's sea blue and fades into the art (no new art) */
+html.fx3e.gem body #cityMap::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--sa-t,0px) + 44px);z-index:1;pointer-events:none;
+  background:linear-gradient(rgb(42,151,234) 0,rgb(42,151,234) calc(100% - 44px),rgba(42,151,234,0) 100%)}
+/* Feel -> Art 07/12 #1: a protected building's damage tag (.shield.hit) stays with its roof sign; while planning the sign is hidden
+   (signDodge) and the tag floated alone. Like the % meter (sflay S3), the tag shows from BLAST on. */
+html.sfl:not(.sfBl) body .shield.hit{visibility:hidden!important}
+/* uilint L4 (07/12, measured on the screenshot): letters were 7-9 px under the ribbon band centre on Pause, the result card and the buy sheet */
+html.fx3e.gem body #pauseM .bhead{padding-bottom:40px!important}
+html.fx3e.gem body #result #rTitle{padding-bottom:45px!important}
+html.fx3e.gem body #bBuy .bhead{padding-top:0!important;padding-bottom:24px!important}
+@media (max-height:700px){html.fx3e.gem body #pauseM .bhead{padding-bottom:34px!important}}
+@media (max-height:700px){html.fx3e.gem body #pauseM .bhead{padding-bottom:28px!important}html.fx3e.gem body #result #rTitle{padding-bottom:24px!important}html.fx3e.gem body #bPick .bhead{padding-top:0!important;padding-bottom:30px!important}}
+/* Art pick 07/12 (Khai): the BLAST! button = the v4 matte red pill with the gold rim (gemart/prep_v4.py, U18); same 3-slice box as
+   before (the button's own width / height rules stay), disabled keeps its grey filter (pol) */
+html.fx3e body #blast#blast#blast,html.fx3e body #blast#blast#blast:active,html.fx3e body #blast#blast#blast:disabled{border-image-source:url(__P1:btn-blast__)!important;border-image-slice:0 92 fill!important;border-image-width:0 calc(var(--fdbh,62px)*.5)!important;border-image-repeat:stretch!important;background:none!important;box-shadow:none!important}
+/* QA 08/12 r1 (uilint L5): the buy sheet's "×3" badge: cream on #FF6A1A was ~2.7:1; the darker badge orange (UI-STANDARDS §4) */
+html.fx3e body #bBuy #bbIcon .fxQty{background:#D9480F!important}
+/* QA 08/12 r1 (uilint L1, SE): Home's LEVEL sign and the done Map nodes are drawn inside a scaled plate (x0.42 on SE), so they measured
+   81x38 / 42x42 px. A transparent hit area around them (::after, no art) makes the tap target >= 44 px without changing the picture */
+html.fx3e body #ulSign::after{content:""!important;position:absolute!important;inset:-14px -8px!important;background:none!important}
+html.fx3e body .cmN.done::after{content:""!important;position:absolute!important;inset:-6px!important;background:none!important;border:0!important;box-shadow:none!important}
+/* QA 08/12 r1 (tester #5): Pause: RESUME's rim touched the RESTART / HOME row (0 px box gap); UI-STANDARDS §2 stacked buttons >= 12 px
+   (card bottom i15 657 < BLAST 736, SE 565 < 583: still above BLAST) */
+html.fx3e.gem body #pauseM #pmResume{margin-top:12px!important}
+/* QA 08/12 r1 (tester #6): Upgrades coin pill: side gutter 4 -> 12 px (§1) */
+html.fx3e.gem body #shop #shopCoins{right:max(12px,calc(var(--px,10px) + 4px))!important}
+/* QA 08/12 r1 (tester #7): NEW / unlock card primary label: the heavy 7 px dark outline filled the letters in; the primary role of §3
+   (white, #14460F 2.5 px, soft shadow), same as TRY AGAIN / DONE / RESUME */
+html.fx3e.gem body #inCard #inBtn#inBtn,html.fx3e.gem body #bNew #bnOk{color:#fff!important;-webkit-text-stroke:2.5px #14460F!important;paint-order:stroke fill;text-shadow:0 2px 0 rgba(20,70,15,.55)!important}
+/* QA 08/12 r1 (tester #10): every ribbon title in one style (§3: white, navy outline, soft drop shadow); Get more / Hard picker / Settings
+   had lost the outline (art4t) and only kept a brown shadow. Pause and the result card already had it */
+html.fx3e.gem body .bhead,html.fx3e.gem body #settings .chead{-webkit-text-stroke:4px var(--ul-ink,#0E2466)!important;paint-order:stroke fill;text-shadow:0 2px 2px rgba(14,36,102,.45)!important}
+/* QA 08/12 r1 (tester #12): buy sheet: the Wrecking Ball art box was 96x102, Net / Sky 84x90, so the sheet's height jumped per booster */
+html.fx3e.gem body #bBuy #bbIcon{width:84px!important;height:90px!important}
+/* QA 08/12 r1 (tester #13): body text on cream is never lighter than the ink #3A2E54 (§3): buy sheet line / "You have", Upgrades stat lines */
+html.fx3e.gem body #bBuy #bbLine,html.fx3e.gem body #bBuy #bbHave,html.fx3e.gem body #ups .ef2{color:#3A2E54!important}
+/* QA 08/12 r1 (tester #16): i15 tab bar: 1 px sky columns at x 0 / 392 and sky in the bar's rounded bottom corners; the bar's own navy
+   continues behind the art below its top edge (the top corners stay round) */
+html.fx3e.gem body #ulTabs{background:linear-gradient(transparent 34px,#16205A 34px)!important}
+/* QA 08/12 r2 (tester #1): Home PLAY on Hard / Boss levels: the P1 3-piece art made it always green (art-off: purple / orange).
+   Recoloured pieces from gemart/fix_r2.py (§4 Hard purple, Boss orange); the Boss level sign on Home = the Boss orange too */
+html.fx3e.gem body #ulPlate #play#play.hard{background:url(__P1:btn-hard-l__) left center/auto 100% no-repeat,url(__P1:btn-hard-r__) right center/auto 100% no-repeat,url(__P1:btn-hard-m__) center/calc(100% - var(--gh,60px) + 8px) 100% no-repeat!important;background-origin:border-box!important}
+html.fx3e.gem body #ulPlate #play#play.uicBossT{background:url(__P1:btn-boss-l__) left center/auto 100% no-repeat,url(__P1:btn-boss-r__) right center/auto 100% no-repeat,url(__P1:btn-boss-m__) center/calc(100% - var(--gh,60px) + 8px) 100% no-repeat!important;background-origin:border-box!important}
+html.fx3e.gem body #ulPlate #play#play.hard,html.fx3e.gem body #ulPlate #play#play.hard::before{-webkit-text-stroke-color:var(--ul-purple-ol,#2A0B4D)!important}
+html.fx3e.gem body #ulPlate #play#play.uicBossT,html.fx3e.gem body #ulPlate #play#play.uicBossT::before{-webkit-text-stroke-color:#7A3200!important}
+html.fx3e.gem body #ulPlate:has(#play.uicBossT) #ulSign.hard{border-color:#7A3200!important;background:linear-gradient(#FFC766,#FFB640 40%,#FB8C18)!important;box-shadow:inset 0 0 0 4px #FFD27A,inset 0 -6px 0 rgba(0,0,0,.2),0 6px 0 #7A3200!important}
+html.fx3e.gem body #ulPlate:has(#play.uicBossT) #ulSign.hard span{-webkit-text-stroke-color:#7A3200!important}
+/* QA 08/12 r2 (tester #5): every COUNT badge with light text = the badge orange #D9480F (§4): HUD booster chips, picker tiles, buy sheet
+   (the green "+" buy badge, the grey lock and the blue live badge keep their own colours) */
+html.fx3e body #bottom .bst:not(:disabled) .bn:not(.plus):not(.lk):not(.live),html.fx3e body #bPick .bpt .bn:not(.plus):not(.lk):not(.live){background:#D9480F!important}
+/* QA 08/12 r2 (tester #6): primary button labels one outline weight (§3: #14460F 2-2.5 px): RESUME, DONE and the buy price were 4 px */
+html.fx3e.gem body #pauseM #pmResume,html.fx3e.gem body #settings #setClose.big,html.fx3e.gem body #bBuy #bbBuy{-webkit-text-stroke:2.5px #14460F!important;paint-order:stroke fill}
+/* QA 08/12 r2 (tester #3, r1 #12 not enough): the hidden old Wrecking Ball art (.bi.kit, 96x96) inside the inline 84x90 icon box moved
+   the line's baseline, so the Wrecking Ball sheet was still 12 px taller. Box aligned to the top, old art the box's size */
+html.fx3e.gem body #bBuy #bbIcon{vertical-align:top!important}
+html.fx3e.gem body #bBuy #bbIcon>.bi{width:84px!important;height:84px!important}
+/* QA 08/12 r3 (tester #2): Home on Hard / Boss: the PLAY label and the LEVEL sign kept the green drop shadow / outline of the normal level;
+   each surface takes its own dark (§4: Hard #2A0B4D, Boss #7A3200) */
+html.fx3e.gem body #ulPlate #play#play.hard,html.fx3e.gem body #ulPlate #play#play.hard::before{text-shadow:0 .07em 0 #2A0B4D,0 .12em .14em rgba(0,0,0,.28)!important}
+html.fx3e.gem body #ulPlate #play#play.uicBossT,html.fx3e.gem body #ulPlate #play#play.uicBossT::before{text-shadow:0 .07em 0 #7A3200,0 .12em .14em rgba(0,0,0,.28)!important}
+html.fx3e.gem body #ulPlate #ulSign.hard span{-webkit-text-stroke-color:#2A0B4D!important;text-shadow:0 .07em 0 #2A0B4D,0 .12em .12em rgba(0,0,0,.25)!important}
+html.fx3e.gem body #ulPlate:has(#play.uicBossT) #ulSign.hard span{-webkit-text-stroke-color:#7A3200!important;text-shadow:0 .07em 0 #7A3200,0 .12em .12em rgba(0,0,0,.25)!important}
+/* QA 08/12 r3 (tester #1): NEW / unlock card ribbon: it was 23 px wider than the card, tails 6.5 px from the screen edge (art-off 21.5);
+   the tails now end on the card frame (§5), long titles ("WRECKING BALL" on SE) shrink a little instead */
+html.fx3e.gem body #inCard .inT{margin-left:-6px!important;margin-right:-6px!important}
+@media (max-width:389px){html.fx3e.gem body #inCard .inT{font-size:34px!important}}
+/* QA 08/12 r3 (tester #3): buy button when coins are short: the light grey pill made the white price ~1.5:1; a darker grey keeps the
+   label readable (§5 disabled = grayscale + label still readable) */
+html.fx3e.gem body #bbBuy:disabled,html.fx3e.gem body #bbBuy.off{filter:grayscale(1) brightness(.78)!important;opacity:1!important}
+/* QA 08/12 r3 (tester #4): lose-card meter label over the red fill (SE boss card): a navy halo keeps the white letters readable on any fill */
+html.fx3e.gem body #result #rMeter{text-shadow:0 0 3px rgba(14,36,102,.95),0 1px 1px rgba(14,36,102,.95)}
+/* QA 08/12 r3 (tester #6): count-badge text one colour (white) in the picker and on the HUD */
+html.fx3e body #bPick .bpt .bn:not(.plus):not(.lk):not(.live){color:#fff!important}
+/* QA 08/12 r3 (tester idea 2): lose-card hint lines balanced (no orphan word: "...It falls / that way.") */
+html.fx3e.gem body #result #rTip,html.fx3e.gem body #result #rWhy{text-wrap:balance}
+/* ux1208 (Khai 08/12 "adopt from the competitor scan, upgrade the UX/UI"; gemart/ux1208.js; ?ux1208=0 off) */
+/* 1. win stamp: dim + squash-in stamp + confetti, 1.8 s, never takes a tap */
+#ux8Stamp{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:rgba(6,12,40,.55);animation:ux8in .18s ease-out both}
+#ux8Stamp.ux8out{opacity:0;transition:opacity .25s}
+#ux8Stamp .ux8s{position:absolute;left:0;right:0;top:36%;text-align:center;font:400 84px/1 var(--ul-fr,"ULClean"),Impact,sans-serif;color:#fff;-webkit-text-stroke:7px #0E2466;paint-order:stroke fill;text-shadow:0 7px 0 #0E2466,0 12px 18px rgba(0,0,0,.4);letter-spacing:.03em;animation:ux8sq .55s cubic-bezier(.2,1.6,.4,1) both}
+#ux8Stamp .ux8s small{display:block;font-size:34px;-webkit-text-stroke:4px #0E2466;color:#FFCB2E;margin-top:8px}
+#ux8Stamp .ux8s b{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font:400 40px/1 var(--ul-fr,"ULClean"),sans-serif;-webkit-text-stroke:4px #0E2466;color:#fff}
+#ux8Stamp .ux8coin{width:40px;height:40px;background:url(__P1:ic-coin__) center/contain no-repeat;-webkit-text-stroke:0}
+#ux8Stamp .ux8c{position:absolute;inset:0;overflow:hidden}
+#ux8Stamp .ux8c i{position:absolute;top:-24px;width:9px;height:14px;border-radius:2px;animation:ux8fall 1.6s linear both}
+#ux8Stamp.ux8rm .ux8s{animation:none}
+@keyframes ux8in{from{opacity:0}to{opacity:1}}
+@keyframes ux8sq{0%{transform:scale(.2);opacity:0}35%{transform:scale(1.22,.82);opacity:1}60%{transform:scale(.94,1.06)}100%{transform:scale(1)}}
+@keyframes ux8fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(110vh) rotate(540deg)}}
+/* 2. lose card "hold to see": a pill under the card; held = card + dim fade out */
+#ux8Peek{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),34px) + 16px);z-index:2147483001;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid #7FA6FF;background:rgba(14,36,102,.9);color:#fff;font:800 15px/1 var(--fn,Nunito),system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#ux8Peek svg{width:20px;height:20px;flex:none}
+html.ux8peek body #result{background:transparent!important;backdrop-filter:none!important}
+html.ux8peek body #result>*:not(#ux8Peek){opacity:0!important;transition:opacity .15s}
+html.ux8peek body #ux8Peek{background:rgba(14,36,102,.6)}
+/* ux1208 #1b / #3: count-up digits keep their width; card-open confetti burst (z-index under the card's own layer: the card stays on top) */
+#ux8Stamp .ux8n{font-style:normal;display:inline-block;min-width:2.2ch;text-align:left;font-variant-numeric:tabular-nums}
+#ux8Burst{position:fixed;left:50%;top:42%;width:0;height:0;z-index:2147482000;pointer-events:none}
+#ux8Burst i{position:absolute;left:0;top:0;width:10px;height:15px;border-radius:2px;opacity:0;animation:ux8burst 1.2s cubic-bezier(.15,.7,.3,1) both}
+@keyframes ux8burst{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 160px)) rotate(420deg);opacity:0}}
+/* popup contrast 08/12 (Khai: "contrast and design of the popups not pretty, study competitors"): the scene behind a popup was only
+   ~35-50 % dimmed (the bright lawn competed with the cream card); the competitor reference dims ~80 % with a navy vignette so the card
+   is the only bright thing. One scrim for every popup (picker, pause, buy, lose / result), a darker one with a gold glow for NEW cards */
+html.fx3e.gem body #pauseM,html.fx3e.gem body #bBuy,html.fx3e.gem body #bPick,html.fx3e.gem body #result.dim{background:radial-gradient(ellipse 120% 80% at 50% 45%,rgba(14,24,70,.74),rgba(5,9,28,.9))!important}
+html.fx3e.gem body #inCard{background:radial-gradient(ellipse 110% 75% at 50% 42%,rgba(28,46,110,.9),rgba(6,10,32,.96))!important;border-image:none!important;border-color:transparent!important}
+/* the NEW card itself (.inBox) keeps its cream body; it gets the panel frame the full-screen layer used to carry */
+html.fx3e.gem body #inCard .inBox{border:4px solid #0E2466!important;border-radius:26px!important;box-shadow:0 0 0 4px #2C4AA8,0 10px 0 #0A1A4E,0 18px 36px rgba(0,0,0,.45)!important}
+html.fx3e.gem body #inCard .inRays{opacity:.35!important;mix-blend-mode:screen;filter:saturate(1.3)}
+html.ux8peek body #result.dim{background:transparent!important}
+/* win stamp: a gold glow behind the letters (the stamp reads as a prize, not just text) */
+#ux8Stamp .ux8s::before{content:"";position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-300px 0 0 -260px;z-index:-1;background:radial-gradient(circle,rgba(255,214,90,.55),rgba(255,180,40,.18) 38%,rgba(255,180,40,0) 62%);pointer-events:none}
+#ux8Stamp .ux8s{isolation:isolate}
+/* expert review 08/12: (3) "Hold to see" must clear the new popup scrim too (the scrim rule had won on specificity);
+   (1) the win stamp a bit darker so it reads over a bright lawn; (5) the lose card names its level under the ribbon */
+html.fx3e.gem.ux8peek body #result.dim,html.ux8peek body #result.dim{background:transparent!important}
+#ux8Stamp{background:rgba(6,12,40,.68)}
+#ux8Lv{margin:-6px 0 6px;text-align:center;font:400 18px/1 var(--ul-fr,"ULClean"),sans-serif;letter-spacing:.06em;color:#3A2E54}
+/* r4 08/12 (Khai: "lệch đối thủ nhiều... animation"): card frame by difficulty (gemart/fix_r4.py: P1 panel, blue rim -> Hard purple / Boss orange)
+   on the booster picker, pause and lose cards; normal levels keep the navy frame */
+html.fx3e.gem body.hardlv #bPick .bcard,html.fx3e.gem body.hardlv #pauseM .bcard,html.fx3e.gem body.hardlv #result .card{border-image-source:url(__P1:panel-hard__)!important}
+html.fx3e.gem body #bPick.boss .bcard,html.fx3e.gem body.hardlv.uicBoss #pauseM .bcard,html.fx3e.gem body.hardlv.uicBoss #result .card{border-image-source:url(__P1:panel-boss__)!important}
+/* r4 motion pack (UI only; off under Reduce motion): title ribbon drops in, booster tiles + badges pop one by one,
+   pause scrim fades, the main button of each card breathes, every big button squashes when pressed.
+   Uses the separate scale/translate properties so it never fights the game's own transform/:active rules. */
+@keyframes ux9Rib{0%{translate:0 -26px;scale:.7;opacity:0}60%{translate:0 3px;scale:1.06;opacity:1}100%{translate:0 0;scale:1}}
+@keyframes ux9Pop{0%{scale:.3;opacity:0}65%{scale:1.14;opacity:1}100%{scale:1}}
+@keyframes ux9Badge{0%,40%{scale:0}75%{scale:1.3}100%{scale:1}}
+@keyframes ux9Breath{0%,100%{scale:1}50%{scale:1.045}}
+@keyframes ux9Fade{from{opacity:0}to{opacity:1}}
+html.fx3e body #bpLv,html.fx3e body #pauseM .bhead,html.fx3e body #bBuy .bhead,html.fx3e body #result .card .chead{animation:ux9Rib .42s .08s cubic-bezier(.3,1.4,.5,1) both}
+html.fx3e body #bPick .bpt.pre{animation:ux9Pop .34s cubic-bezier(.3,1.5,.5,1) both}
+html.fx3e body #bPick .bpt.pre:nth-child(1){animation-delay:.14s}html.fx3e body #bPick .bpt.pre:nth-child(2){animation-delay:.21s}html.fx3e body #bPick .bpt.pre:nth-child(3){animation-delay:.28s}html.fx3e body #bPick .bpt.pre:nth-child(n+4){animation-delay:.35s}
+html.fx3e body #bPick .bpt.pre .bn{animation:ux9Badge .5s .3s cubic-bezier(.3,1.6,.5,1) both}
+html.fx3e body #pauseM:not(.hidden){animation:ux9Fade .18s ease-out both}
+html.fx3e body #bpPlay,html.fx3e body #pmResume{animation:ux9Breath 1.6s .6s ease-in-out infinite}
+html.fx3e body button.big:active,html.fx3e body #play:active,html.fx3e body #blast:active{scale:1.05 .9;transition:scale .08s}
+html.fx3e body button.big,html.fx3e body #play,html.fx3e body #blast{transition-property:transform,box-shadow,scale}
+html.rm body #bpLv,html.rm body #pauseM .bhead,html.rm body #bBuy .bhead,html.rm body #result .card .chead,html.rm body #bPick .bpt.pre,html.rm body #bPick .bpt.pre .bn,html.rm body #pauseM,html.rm body #bpPlay,html.rm body #pmResume{animation:none!important}
+html.rm body button.big:active,html.rm body #play:active,html.rm body #blast:active{scale:none}
+@media (prefers-reduced-motion:reduce){#bpLv,#pauseM .bhead,#bBuy .bhead,#result .card .chead,#bPick .bpt.pre,#bPick .bpt.pre .bn,#pauseM,#bpPlay,#pmResume{animation:none!important}button.big:active,#play:active,#blast:active{scale:none}}

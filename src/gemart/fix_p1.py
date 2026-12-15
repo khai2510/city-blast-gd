@@ -38,5 +38,13 @@ for n in ['btn-green', 'pill-coin']:
     # middle: a 64 px blend from the column next to the left cap to the column next to the right cap, so both joins match in tone
     A = np.array(im).astype(float); L, R = A[:, c:c + 1], A[:, im.width - c - 1:im.width - c]; t = np.linspace(0, 1, 64)[None, :, None]
     Image.fromarray(np.clip(L * (1 - t) + R * t, 0, 255).round().astype(np.uint8), 'RGBA').save(os.path.join(D, n + '-m.webp'), quality=92)
+# Map passed Hard node (QA 07/12 r2): node-open with its blue moved to purple (a filter on the whole node also tinted its rubble / flags)
+nd = Image.open(os.path.join(D, 'node-open.webp')).convert('RGBA'); px = nd.load()
+for y in range(nd.height):
+    for x in range(nd.width):
+        r, g, b, al = px[x, y]; h, sat, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        if sat > 0.25 and 185 <= h * 360 <= 250:
+            nr, ng, nb = colorsys.hsv_to_rgb(((h * 360 - 210) + 278) / 360 % 1, min(sat * 0.95, 1), v); px[x, y] = (round(nr * 255), round(ng * 255), round(nb * 255), al)
+nd.save(os.path.join(D, 'node-open-hard.webp'), quality=92)   # used by main/ui1204-patch.js
 json.dump(meta, open(os.path.join(D, 'assets.json'), 'w'), indent=1, sort_keys=True)
 print('ok fix_p1: panel sparkle, tog-off grey ->', D)
