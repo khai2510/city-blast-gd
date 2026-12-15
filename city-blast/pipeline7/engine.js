@@ -904,12 +904,16 @@ try{ (function(){
     // ---- E18 g7store: the department store. P.n storeys on 5 x 3 concrete piers; the ground floor is a glass shop front with
     // striped awnings (tip rule there: two neighbouring piers gone, the whole store leans that way and the floors above ride
     // down), the floors above have ribbon windows between white bands; rounded glass corners (decor), a roof sign, flags.
+    MEMBERS.g7stP = Object.assign({}, MEMBERS.rc, { color:0xEEE9DF }); MATS.g7stP = MATS.concrete;
     V5_PARTS.g7store = function(P){
       var n0 = blocks.length, hx = P.hx || 6.2, hz = P.hz || 4.4, NS = P.n || 3, y = 0, s, st;
       var base = addBlock(0, -0.25, 0.5, 2*hx + 3, 0.5, 2*hz + 4, "base", {anchor:true}); kd(base, "box", K.concL, 0, 0.05, 0.8, 2*hx + 2.6, 0.1, 2*hz + 3.4);
       for(s = 0; s < NS; s++){ var hh = s ? (P.h1 || 3.6) : (P.h0 || 4.6);
-        st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hz, nx:P.nx || 4, nz:3, pw:0.9, mw:0.75, fl:s, MT:api.mat("concrete"), deck:"mdC", skin:s ? "wall" : { "z+":"glass", "x+":"glass", "x-":"glass", def:"wall" }, wall:"cpan", split:[2, 1], dk:0.4, tp:K.concD, td:K.concD, tw:s % 2 ? K.cream : K.concL });
+        st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hz, nx:s ? 4 : 3, nz:3, pw:0.9, mw:0.75, fl:s, MT:api.mat("concrete"), deck:"mdC", skin:s ? "wall" : { "z+":"glass", "x+":"glass", "x-":"glass", def:"wall" }, wall:"cpan", split:[2, 1], dk:0.4, tp:K.concD, td:K.concD, tw:s % 2 ? K.cream : K.concL });
         plainDeck(st.decks, "mdC");
+        // upper-floor piers: concrete look, RC strength (one TNT chips, never drops a floor; E02's g7bk precedent): a bomb up there
+        // dropped the whole store (oneBomb 82 %, E18 gate on main 15/12). The glass ground floor is the only way in.
+        if(s) st.piers.forEach(function(p){ p.key = "g7stP"; p.def = MEMBERS.g7stP; p.hp = p.hp0 = MEMBERS.g7stP.hp; p.tint = K.concL; });
         (st.panes || []).forEach(function(q, j){ if(H.paneDress) H.paneDress(q, y, hh, j); if(q.a1face === "z+") awning(q, 0, hh/2 - 0.9, Lw(q) - 0.2, 1.1, (j % 2) ? K.awnG : K.awnA, K.awnB); });
         st.walls.forEach(function(w, k){ var L2 = Lw(w);
           onF(w, "box", K.white, 0, hh/2 - 0.3, L2, 0.5, 0.1);
@@ -937,7 +941,8 @@ try{ (function(){
         (st.panes || []).forEach(function(q, j){ if(H.paneDress) H.paneDress(q, y, hh, j); if(q.a1face === "z+") awning(q, 0, hh/2 - 0.8, Lw(q) - 0.2, 1.0, P.awA || K.awnG, K.awnB); });
         st.walls.forEach(function(w){ onF(w, "box", K.cream, 0, hh/2 - 0.15, Lw(w), 0.25, 0.1); if(s && (w.a1face === "z+" || w.a1face === "z-")){ onF(w, "box", K.white, 0, 0.1, 1.3, 1.6, 0.07); onF(w, "box", K.glass, 0, 0.1, 1.0, 1.3, 0.09); } });
         y += hh; }
-      tipOf(g0, 1.0);
+      // the storey rule (ring), not the tip rule: a 2 x 2 house has no middle piers, so the tip rule only dropped it 8 s late (E16 lesson)
+      var rg = api.ring(); g0.piers.forEach(function(p){ if(p.a1x != null) rg(p, 0, p.a1x, p.a1z); });
       var d = st.decks[0]; kd(d, "prism", P.col || K.brickL, 0, y + 0.9, hz - 0.15, 2*hx, 1.8, 0.3); kd(d, "cyl", K.cream, 0, y + 0.7, hz + 0.02, 0.6, 0.05, 0.6, Math.PI/2);
       [-1, 1].forEach(function(e){ kq(d, "box", K.ink, e*hx/2, y + 0.9, 0, Math.hypot(hx, 1.8) + 0.1, 0.2, 2*hz + 0.3, 0, 0, -e*Math.atan2(1.8, hx)); });
       if(P.bg) bgSet(n0, P.bg);

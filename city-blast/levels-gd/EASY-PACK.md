@@ -99,13 +99,12 @@ lower: the fair player uses **50–70 %** and keeps **≥ 4 TNT** on every seed;
 |---|---|---|---|---|---|---|---|---|---|---|
 | E16 | **Cinema Palace** | It falls toward the side you open. | 20 | 8/6/9 · 5/5/5 · 49/51/51 | 55–70 % | 52 / 56 % | 100 / 100 / 100 % | +53 | 0 dead, 0 moved, bonds 524→524 | **PASS** |
 | E17 | **Ferry Terminal** | Red drums blast for free. | 11 | 4/4/4 · 3/3/3 · 34/34/34 | 64 % | 25 / 66 % | 46 / 92 / 48 % | +16 | 0 dead, 0 moved, bonds 229→229 | **PASS** |
-| E18 | **Department Store** | Take the ground floor, the rest follows. | 12 | 6/5/5 · 2/2/2 · 21/22/24 | 50–58 % | 64 / 3 % | 94 / 91 / 94 % | +55 | 0 dead, 0 moved, bonds 444→444 | **PASS** |
+| E18 | **Department Store** | Take the ground floor, the rest follows. | 12 | 6/6/6 · 2/2/2 · 21/22/21 | 50 % | 53 / 64 % | 98 / 96 / 78 % | +59 | 0 dead, 0 moved, bonds 432→432 | **PASS** (15/12, on main) |
 
 Open points (not hidden):
 - **E16 is the longest** of the three (5 blasts, ~50 s): the fair bot clears the two halls one blast at a time. The expert opens two tower
   legs (65 %, one blast), then one blast per hall.
 - **oneWave 100 % on E16, 94 % on E18:** all the TNT in one blast still wins. Relaxed for easy levels (EASY-PACK assumptions).
-- **E18 win line is 90 %** (not 85): at 85 the store alone in one blast won on one seed (gate rule ≥ 2 blasts).
-- **E18 `sol` (expert plan) reads 14 %**: the plan's selectors land on the shops, not on two neighbouring store piers; the fair player is the proof.
+- **E18 rebuilt 15/12:** the store and shops had the E16 pier-count fault (4 or 2 piers a face under the tip rule). Now: glass ground floor 3 x 3 piers (tip rule), upper floors 4 x 3 piers with RC strength in a concrete look (one TNT up there only chips, oneBomb 82 → 53 %), shop houses on the storey rule. `sol` reads 63 % (one blast).
 - **Curve jump > 40** on E16 / E18 (the tip lesson: the second bomb is the one that drops it), as E02 / E12.
-- **Not in the game yet:** placing them is Agents-Game's (PLACE). Test link: `CDNLd5gsjLaTaPGT7W4pes` (E16, E17, E18, then H7, H6).
+- **Not in the game yet:** placing them is Agents-Game's (PLACE). Test link: `CDNLd5gsjLaTaPGT7W4pes`, built on the current main (56 levels): E16 = level 57, E17 = 58, E18 = 59, H7 = 60, H6 = 61, so nothing overlaps a main level number (Khai 15/12). `build.mjs` now adds only the level data when the base already carries the engine.

@@ -1,5 +1,5 @@
 {
- "when": "2026-12-14T10:12:15.428Z",
+ "when": "2026-12-15T05:09:53.526Z",
  "bp": "E18",
  "name": "Department Store",
  "bar": "N",
@@ -8,25 +8,26 @@
   "dead": 0,
   "moved": 0,
   "bonds": [
-   444,
-   444
+   432,
+   432
   ],
   "list": [],
   "keys": {
-   "concrete": 30,
+   "concrete": 8,
    "mdC": 6,
-   "mglass": 9,
-   "cpan": 23,
+   "mglass": 8,
+   "cpan": 22,
+   "g7stP": 20,
    "bk": 16,
    "mdB": 4,
    "bkw": 14
   },
   "mass": {
-   "A": 408520,
+   "A": 399286,
    "B": 75838,
    "C": 75838
   },
-  "members": 102,
+  "members": 98,
   "pad": {
    "x": [
     -12,
@@ -44,119 +45,119 @@
   {
    "win": true,
    "res": "WIN",
-   "pct": 96,
+   "pct": 99,
    "used": 6,
    "left": 6,
    "waves": 2,
-   "firstWave": 70,
+   "firstWave": 72,
    "keep": 0,
    "estSec": 21,
-   "log": "bld5=70 bld1=96"
+   "log": "bld5=72 bld1=99"
   },
   {
    "win": true,
    "res": "WIN",
-   "pct": 98,
-   "used": 7,
-   "left": 5,
+   "pct": 97,
+   "used": 6,
+   "left": 6,
    "waves": 2,
-   "firstWave": 85,
+   "firstWave": 69,
    "keep": 0,
    "estSec": 22,
-   "log": "bld5=85 heap2=98"
+   "log": "bld5=69 bld1=97"
   },
   {
    "win": true,
    "res": "WIN",
-   "pct": 99,
-   "used": 7,
-   "left": 5,
+   "pct": 100,
+   "used": 6,
+   "left": 6,
    "waves": 2,
-   "firstWave": 84,
+   "firstWave": 71,
    "keep": 0,
-   "estSec": 24,
-   "log": "bld5=84 bld2=99"
+   "estSec": 21,
+   "log": "bld5=71 bld1=100"
   }
  ],
  "tnt": 12,
  "sol": {
-  "pct": 14,
+  "pct": 63,
   "win": false,
   "res": "plan",
   "placed": 4,
   "keep": 0
  },
  "oneBomb": {
-  "pct": 64,
-  "collapse": 88,
-  "at": "cpan@A:f1",
+  "pct": 53,
+  "collapse": 86,
+  "at": "mglass@A:f0",
   "tried": 18
  },
  "lazy": {
-  "pct": 3,
-  "collapse": 6
+  "pct": 64,
+  "collapse": 87
  },
  "allFoot": {
-  "pct": 94,
+  "pct": 98,
   "used": 12,
   "collapse": 100,
   "keep": 0
  },
  "footOnly": {
-  "pct": 91,
-  "waves": 2,
-  "left": 5,
+  "pct": 96,
+  "waves": 1,
+  "left": 6,
   "keep": 0
  },
  "oneWave": {
-  "pct": 94,
+  "pct": 78,
   "used": 12,
-  "reach": 92,
-  "collapse": 100
+  "reach": 88,
+  "collapse": 98
  },
  "curve": [
   {
    "n": 1,
    "pct": 5,
-   "collapse": 8
+   "collapse": 9
   },
   {
    "n": 2,
-   "pct": 60,
+   "pct": 64,
    "collapse": 86
   },
   {
    "n": 3,
-   "pct": 65,
-   "collapse": 86
-  },
-  {
-   "n": 4,
    "pct": 62,
    "collapse": 86
   },
   {
-   "n": 6,
-   "pct": 63,
+   "n": 4,
+   "pct": 61,
    "collapse": 86
   },
   {
-   "n": 8,
+   "n": 6,
    "pct": 70,
    "collapse": 91
   },
   {
-   "n": 12,
+   "n": 8,
    "pct": 98,
+   "collapse": 100
+  },
+  {
+   "n": 12,
+   "pct": 99,
    "collapse": 100
   }
  ],
- "jump": 55,
+ "jump": 59,
  "verdict": "PASS",
  "issues": [],
  "reported": [
-  "curve jump +55",
-  "allFoot 94%",
-  "footOnly 91%"
+  "curve jump +59",
+  "allFoot 98%",
+  "footOnly 96%"
  ]
 }

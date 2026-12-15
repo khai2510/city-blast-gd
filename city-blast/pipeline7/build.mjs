@@ -13,7 +13,10 @@ export function buildHtml(levels, test){
   // base 18/11 (W6863..., no fix4): the engine goes at the end of main(), the level data before the map/UI layout
   const mark = '} // main\n})();', ui = 'try{\n// ---- UILAYOUT v2';
   if(base.split(mark).length !== 2 || base.split(ui).length !== 2) throw new Error('base markers');
-  let b = base.replace(mark, engine + '\n' + mark).replace(ui, data + ui);
+  // a base that already carries the levels7 engine (a current main build, src/tools/build-main.js) gets only the level data: a second
+  // engine copy would wrap damage / detonateAll / failMember twice (hoop7, load7). Mac 15/12: test pack on top of main, numbered after it.
+  const hasEngine = base.includes(engine.slice(0, 400));
+  let b = (hasEngine ? base : base.replace(mark, engine + '\n' + mark)).replace(ui, data + ui);
   if(test){
     b = b.replace('#lvBtn#lvBtn{display:none}', '#lvBtn#lvBtn{display:block}')
       .replace("var n=36;try{if(typeof LEVELS!=='undefined')n=LEVELS.length;}catch(e){}", 'var n=L?L.length:36;')
