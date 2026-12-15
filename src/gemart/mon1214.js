@@ -39,7 +39,7 @@
   "#rsmCont .need{color:" + INK + "!important}",
   "#rsmCar{gap:10px!important}#rsmCar .pk{flex:1 1 0!important;min-width:0!important}#rNext.sh2Sec2{color:#4A3F5C!important}#rsmBbRv{margin-top:12px!important}",
   "#rsmCar .pk{flex:1 1 0!important;min-width:0!important;flex-direction:column;align-items:center!important;text-align:center!important;border:2px solid #E2CFA4!important;background:linear-gradient(#FFFDF6,#FBF1DA)!important;border-radius:20px!important;box-shadow:0 4px 0 #D9C393;padding:10px!important;position:relative}",
-  "#rsmCar .pk div{font:600 14px/1.2 Barlow,system-ui!important;color:" + INK + "!important}#rsmCar .pk b{font:400 22px/1 'Bebas Neue',ULClean!important;margin-bottom:4px}",
+  "#rsmCar .pk div{font:600 16px/1.2 Barlow,system-ui!important;color:" + INK + "!important}#rsmCar .pk b{font:400 22px/1 'Bebas Neue',ULClean!important;margin-bottom:4px}",
   "#rsmCar .pk .m14pk{width:96px;height:86px;object-fit:contain}",
   "#rsmCar .pk button{" + GREEN + BTXT + "min-width:120px!important;min-height:52px!important;font-size:26px!important}",
   /* --- Home column: round game plates with 3D icons */
@@ -64,21 +64,21 @@
   ".sh2Sta .sh2Bdg.one{top:8px!important;right:14px!important;left:auto!important;transform:none!important}",
   ".sh2Sta .in .sh2Tile{width:44px!important;height:44px!important}.sh2Sta .in .sh2Pk img{width:70px!important;height:auto!important}",
   ".sh2Sta .in{height:auto!important;display:flex!important;gap:4px!important;margin-left:160px!important;max-width:170px;background:rgba(255,248,230,.95)!important;border-radius:18px!important;padding:6px!important;flex-wrap:wrap;justify-content:center}",
-  ".sh2Sta .m14off{position:absolute;left:14px;top:14px;transform:rotate(8deg);background:#D9480F;color:#fff;font:400 28px/1 'Bebas Neue',ULClean;padding:6px 10px;border-radius:12px;border:3px solid #FFF8E1;box-shadow:0 3px 0 #7A2E0A;z-index:2}",
-  ".sh2Sta .m14was{position:absolute;z-index:3;right:152px;bottom:24px;padding:3px 8px;border-radius:10px;background:rgba(15,42,102,.88);font:400 22px/1 'Bebas Neue',ULClean;color:#C9D3FF;text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#D9480F}",
+  ".sh2Sta .m14val{position:absolute;left:14px;bottom:54px;transform:rotate(-4deg);background:#2E9A3A;color:#fff;font:400 24px/1 'Bebas Neue',ULClean;padding:5px 10px;border-radius:12px;border:3px solid #FFF8E1;box-shadow:0 3px 0 #14460F;z-index:2;white-space:nowrap}",
   ".sh2Sta .pb{margin-left:auto!important;display:flex!important}",
   ".sh2NoA .ico{background:" + u("S-NOADS") + " center/contain no-repeat!important;width:84px!important;height:84px!important}",
   ".sh2Row{width:min(167px,calc(50% - 6px))!important;flex-direction:column!important;align-items:center!important;text-align:center;min-height:224px;padding:12px 8px 10px!important;gap:4px!important;border-radius:22px!important;position:relative;box-sizing:border-box}",
   ".sh2Row .sh2Pile{width:132px!important;height:104px!important;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(58,46,84,.25))}",
   ".sh2Row .sh2Amt{align-items:center!important}.sh2Row .sh2Amt b{font:400 34px/1 'Bebas Neue',ULClean!important;color:" + INK + "}",
-  ".sh2Row .sh2Amt span{font:700 14px/1.2 Barlow,system-ui!important;color:#2E9A3A!important}",
+  ".sh2Row .sh2Amt span{font:700 16px/1.2 Barlow,system-ui!important;color:#2E9A3A!important}",
   ".sh2Row.best{border:4px solid #F6C33A!important;background:" + RAYS + ",linear-gradient(#FFF6D0,#FFE7A0)!important}",
   ".sh2Bun{position:relative}.sh2Bun .top .sh2Pk img{width:120px!important;height:96px!important;object-fit:contain}",
+  ".sh2Bun .sh2Pk{position:relative}.sh2Bun .sh2Pk .m14pile2{position:absolute;left:50%;bottom:4px;width:104px!important;height:auto!important;transform:translateX(-50%);pointer-events:none}",
   ".sh2Bun .m14x2{position:absolute;left:10px;top:-10px;background:#2E9A3A;color:#fff;font:400 18px/1 'Bebas Neue',ULClean;padding:4px 8px;border-radius:9px;border:2.5px solid #FFF8E1;z-index:2}",
   ".sh2Bdg{font-family:'Bebas Neue',ULClean!important;font-size:16px!important;letter-spacing:.5px}",
   ".sh2Bdg:not(.pop):not(.one):not(.tmr){background:#C8400B!important}",
   "#rsmCont .rsmGo,#rsmPop .big2{white-space:nowrap;font-size:26px!important}",
-  "@media (max-height:720px){#rsmCont .m14med{display:none}#rsmCar .pk .m14pk{width:64px;height:54px}#rsmCont .rsmGo{min-height:54px!important;font-size:24px!important}#rsmCar .pk div{font-size:12px!important}#rsmCar .pk b{font-size:19px!important}#rsmCar .pk button{min-height:46px!important;font-size:22px!important}}",
+  "@media (max-height:720px){#rsmCont .m14med{display:none}#rsmCar .pk .m14pk{width:64px;height:54px}#rsmCont .rsmGo{min-height:54px!important;font-size:24px!important}#rsmCar .pk div{line-height:1.15!important}#rsmCar .pk b{font-size:19px!important}#rsmCar .pk button{min-height:46px!important;font-size:22px!important}}",
   "@keyframes m14in{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}",
   "@keyframes m14flip{0%{transform:rotateY(90deg) scale(.9)}100%{transform:rotateY(0) scale(1)}}",
   "@keyframes m14pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}",
@@ -96,7 +96,7 @@
   "#rsmPop[aria-label=gift] .grid{gap:14px!important}",
   "#rsmPop[aria-label=gift] .card h3{white-space:nowrap!important;max-width:none!important}#rsmPop[aria-label=gift] .card .x{position:fixed!important;top:max(56px,env(safe-area-inset-top));right:16px!important;left:auto!important}",
   "#rsmPop[aria-label=gift] .grid button:not(.open){filter:drop-shadow(0 0 0 #FFD84A) drop-shadow(0 0 8px rgba(255,216,74,.75)) drop-shadow(0 6px 0 rgba(10,30,90,.45))!important}",
-  "#rsmPop[aria-label=gift] .grid button.open{font-size:15px!important;padding:0 6px!important;white-space:normal!important;word-break:break-word}",
+  "#rsmPop[aria-label=gift] .grid button.open{font-size:18px!important;line-height:1.05!important;padding:0 8px!important;white-space:normal!important;overflow-wrap:anywhere;display:flex!important;align-items:center;justify-content:center;text-align:center;overflow:hidden}",
   "#rsmPop[aria-label=gift] .grid button{min-height:118px!important;filter:drop-shadow(0 6px 0 rgba(10,30,90,.45))}",
   ".m14tmr{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 12px 3px 4px;border-radius:14px;background:#2B2140;color:#fff;font:400 20px/1 'Bebas Neue',ULClean}.m14tmr img{width:22px;height:22px}",
   "#rsmCont .m14well{padding:8px 12px 10px;margin:6px 0 0}#rsmCont .m14well .m14med{width:104px;height:104px;margin:0 auto}",
@@ -131,12 +131,17 @@
     c.querySelectorAll("#rsmCar .pk").forEach(function(pk){ if(pk.querySelector(".m14pk")) return; var id = (pk.querySelector("button") || {}).dataset; id = id ? id.id : ""; pk.insertBefore(img(/crate/.test(id) ? "M-CRATE" : "M-RESCUE", "m14pk"), pk.firstChild); });
   }
   // --- shop: tier art, bundle art, starter hero, stickers
-  var TIER = ["S-COIN1", "S-COIN2", "S-COIN3", "S-COIN4", "S-COIN5"], BUN = ["M-RESCUE", "M-CRATE", "S-BUNDLE-L"];
+  var TIER = ["S-COIN1", "S-COIN2", "S-COIN3", "S-COIN4", "S-COIN5"];
+  // Bundles: Small = chest, Builder = chest + coin pile, Mega = container. Value tag = the real coin value vs the $1.99 pack
+  // (a booster counted at 350 coins): +13 / +29 / +57 %. No tag on a bundle we can't back with a number.
+  var BUN = { "cb.bundle.small": ["M-CHEST", 0, "+13% VALUE"], "cb.bundle.builder": ["M-CHEST", 1, "+29% VALUE"], "cb.bundle.mega": ["S-BUNDLE-L", 0, "+57% VALUE"] };
   function decoShop(){
     var L = document.getElementById("sh2List"); if(!L || L.dataset.m14 === L.innerHTML.length + "") return;
     L.querySelectorAll(".sh2Row .sh2Pile").forEach(function(im, i){ im.src = A[TIER[Math.min(i, 4)]]; });
-    L.querySelectorAll(".sh2Bun").forEach(function(b, i){ var im = b.querySelector(".sh2Pk img"); if(im) im.src = A[BUN[Math.min(i, 2)]]; if(!b.querySelector(".m14x2")){ var t = document.createElement("span"); t.className = "m14x2"; t.textContent = ["x2 VALUE", "x2.5 VALUE", "x3 VALUE"][Math.min(i, 2)]; b.appendChild(t); } });
-    var s = L.querySelector(".sh2Sta"); if(s && !s.querySelector(".m14star")){ s.insertBefore(img("S-STARTER", "m14star"), s.firstChild); if(!s.classList.contains("own")){ var o = document.createElement("span"); o.className = "m14off"; o.textContent = "-65%"; s.appendChild(o); var w = document.createElement("span"); w.className = "m14was"; w.textContent = "$8.99"; var pb = s.querySelector(".pb"); if(pb) s.insertBefore(w, pb); } }
+    L.querySelectorAll(".sh2Bun").forEach(function(b){ var d = BUN[b.dataset.card]; if(!d) return; var im = b.querySelector(".sh2Pk img"); if(im) im.src = A[d[0]];
+      if(d[1] && im && !b.querySelector(".m14pile2")) im.parentNode.insertBefore(img("M-COINPILE", "m14pile2"), im.nextSibling);
+      if(d[2] && !b.querySelector(".m14x2")){ var t = document.createElement("span"); t.className = "m14x2"; t.textContent = d[2]; b.appendChild(t); } });
+    var s = L.querySelector(".sh2Sta"); if(s && !s.querySelector(".m14star")){ s.insertBefore(img("S-STARTER", "m14star"), s.firstChild); if(!s.classList.contains("own")){ var o = document.createElement("span"); o.className = "m14val"; o.textContent = "2\u00D7 VALUE"; s.appendChild(o); } }
     L.dataset.m14 = L.innerHTML.length + "";
   }
   // Home hearts: number only (the heart is the art); rewarded booster button: TV icon instead of the play glyph
