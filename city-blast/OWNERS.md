@@ -14,3 +14,5 @@ Luật:
 2. Không sửa file thuộc phần bên kia. Cần bên kia làm gì thì ghi vào `SYNC.md`.
 3. Bản chính W6863 chỉ **Agents-Game** đăng, và chỉ khi Khai OK. Link test chung của màn khó: CDNLd5gsjLaTaPGT7W4pes (Mac đăng).
 4. Artifact chỉ là sản phẩm build: không sửa tay file HTML, mọi thay đổi đi qua nguồn trong repo.
+
+**Thêm 15/12/2026 (Khai):** Google Antigravity (Gemini) vào cùng làm. Nhánh riêng `ws-ag`; được sửa `src/gemart/assets-ag/`, `docs/ag/`; hộp thư `city-blast/SYNC-AG.md`. Bảng scope đầy đủ của mọi agent: `city-blast/AG/SCOPES.md`; onboarding: `city-blast/AG/README.md` ; quyết định đã chốt và tài liệu riêng: gói Drive của Khai (không đưa lên repo public).
