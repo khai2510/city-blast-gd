@@ -78,14 +78,15 @@
   ".sh2Bdg{font-family:'Bebas Neue',ULClean!important;font-size:16px!important;letter-spacing:.5px}",
   ".sh2Bdg:not(.pop):not(.one):not(.tmr){background:#C8400B!important}",
   "#rsmCont .rsmGo,#rsmPop .big2{white-space:nowrap;font-size:26px!important}",
-  "@media (max-height:720px){#rsmCont .m14med{display:none}#rsmCar .pk .m14pk{width:64px;height:54px}#rsmCont .rsmGo{min-height:54px!important;font-size:24px!important}#rsmCar .pk div{line-height:1.15!important}#rsmCar .pk b{font-size:19px!important}#rsmCar .pk button{min-height:46px!important;font-size:22px!important}}",
+  "@media (max-height:720px){#rsmCont .m14med{display:none}#rsmCar .pk .m14pk{width:64px;height:54px}#rsmCont .rsmGo{min-height:54px!important;font-size:24px!important}#rsmCar .pk div{line-height:1.15!important}#rsmCar .pk b{font-size:19px!important}#rsmCar .pk button{min-height:48px!important;font-size:22px!important}}",
   "@keyframes m14in{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}",
   "@keyframes m14flip{0%{transform:rotateY(90deg) scale(.9)}100%{transform:rotateY(0) scale(1)}}",
   "@keyframes m14pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}",
   "@keyframes m14spin{to{transform:rotate(360deg)}}",
   "@keyframes m14bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}",
   "#rsmPop:not(.hidden) .card,#rsmCont:not(.hidden){animation:m14in .34s cubic-bezier(.2,.9,.3,1.2) both}",
-  "#rsmCont .rsmGo,#rsmPop .big2[data-a=buy],#rsmPop .big2[data-a=keep],.sh2Sta .pb{animation:m14pulse 1.6s ease-in-out .6s infinite}",
+  "#rsmCont .rsmGo:not([data-id]),#rsmPop .big2[data-a=keep]{animation:m14pulse 1.6s ease-in-out .6s 3}",
+  "html.rm #rsmCont .rsmGo,html.rm #rsmPop .big2,html.rm #rsmPop .card,html.rm #rsmCont,html.rm .m14hero,html.rm .m14num,html.rm .m14med,html.rm #rsmPop .grid button,html.rm #rsmPop[aria-label=gift]::before{animation:none!important}",
   ".m14hero,.m14num,#rsmCont .m14med{animation:m14bob 2.4s ease-in-out infinite}",
   "#rsmPop .grid button.open{animation:m14flip .32s ease-out both}",
   "#rsmPop[aria-label=gift]{background:radial-gradient(circle at 50% 42%,#5FB6FF 0,#2F7BE0 45%,#1A3F9E 100%)!important}",
@@ -132,9 +133,9 @@
   }
   // --- shop: tier art, bundle art, starter hero, stickers
   var TIER = ["S-COIN1", "S-COIN2", "S-COIN3", "S-COIN4", "S-COIN5"];
-  // Bundles: Small = chest, Builder = chest + coin pile, Mega = container. Value tag = the real coin value vs the $1.99 pack
+  // Bundles: Small = chest, Builder = big coin pile, Mega = container (no art repeats in the Shop or the lose card). Value tag = the real coin value vs the $1.99 pack
   // (a booster counted at 350 coins): +13 / +29 / +57 %. No tag on a bundle we can't back with a number.
-  var BUN = { "cb.bundle.small": ["M-CHEST", 0, "+13% VALUE"], "cb.bundle.builder": ["M-CHEST", 1, "+29% VALUE"], "cb.bundle.mega": ["S-BUNDLE-L", 0, "+57% VALUE"] };
+  var BUN = { "cb.bundle.small": ["M-CHEST", 0, "+13% VALUE"], "cb.bundle.builder": ["M-COINPILE", 0, "+29% VALUE"], "cb.bundle.mega": ["S-BUNDLE-L", 0, "+57% VALUE"] };
   function decoShop(){
     var L = document.getElementById("sh2List"); if(!L || L.dataset.m14 === L.innerHTML.length + "") return;
     L.querySelectorAll(".sh2Row .sh2Pile").forEach(function(im, i){ im.src = A[TIER[Math.min(i, 4)]]; });
