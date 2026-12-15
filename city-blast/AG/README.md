@@ -1,5 +1,7 @@
 # Bắt đầu tại đây: onboarding cho agent mới (Antigravity / Gemini hoặc agent khác)
 
+> **15/12 (D-blast-AGART):** từ nay Antigravity chủ toàn bộ art 2D, 3D, visual; Claude viết code và kiểm mọi đầu ra theo 7 cổng (SCOPES §2b). Đọc `docs/art/ART-HANDOVER.md` sau SCOPES. Bảng chung: https://claude.ai/artifact/L32JwED8HDTozce35D7KhQ
+
 Game: **City Blast!** là game phá nhà bằng TNT (hybrid-casual, iOS + Android), viết bằng three.js + Rapier, đóng gói thành một file HTML.
 Repo game duy nhất là repo này (`khai2510/city-blast-gd`, **public**).
 

@@ -76,7 +76,8 @@
     function place(p, res) {
       if (document.documentElement.classList.contains('ux8peek')) return;   // the card is hidden while peeking
       var c = res.querySelector('.card'); if (!c) return; var r = c.getBoundingClientRect(), h = p.offsetHeight || 36, y = r.bottom + 22;
-      if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 22);
+      if (y + h > innerHeight - 8) y = r.top - h - 22;
+      p.style.display = y < 96 ? 'none' : '';   // no room above or below a tall card: hide rather than cover the coins / title
       p.style.top = Math.round(y) + 'px'; p.style.bottom = 'auto';
     }
     function peekPill() {

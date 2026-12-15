@@ -549,6 +549,407 @@ try{ (function(){
   })();
 
 
+  // ---- g7 L06 "Sun Steps" (H6, 13/12, Khai picked the step pyramid): take it apart FROM THE TOP. New rule load7 = {armor}:
+  // a member of a stepped tier (b.ld7 = tier, b.ld7g = group) shrugs off TNT while any SUPPORT member (b.ld7p) of a higher tier
+  // of the same group still stands (has not dropped 1.5 m and is not broken). Read at the moment BLAST is pressed (like drop7),
+  // so one volley can never take two tiers. Each tier is a ring of perimeter piers (b.ld7ring): two piers next to each other
+  // round the ring gone = the whole tier crushes straight down (the next tier is then free). Inspired by a step pyramid with a
+  // shrine on top (no real site, no emblem; our proportions). Inside the base tier: a treasure room with red drums.
+  (function(){
+    if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined") return;
+    var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem, kq = H.kq, bar = H.bar;
+    var K = { sand:0xD8C08E, sandL:0xE8D6AA, sandD:0xA88E5E, stone:0xBFAE88, red:0xB4432F, redD:0x7E2A1E, jade:0x3F9A7E, jadeD:0x2C6E5A,
+      gold:0xE8B23A, dark:0x3A2E24, lit:0xFFC46A, plaster:0xF0E2C0, teal:0x2F7F86 };
+    var dmgL = damage;
+    damage = function(b, amount, pierce, cause){ if(L && L.load7 && b && b.ld7on && cause === "blast" && amount > 0){ amount *= 1 - (L.load7.armor || 0.97); b.ld7hit = 1; } return dmgL(b, amount, pierce, cause); };
+    var detL = detonateAll;
+    detonateAll = function(){
+      if(L && L.load7){ var up = {};
+        for(var i = 0; i < blocks.length; i++){ var b = blocks[i]; if(b.ld7p && !b.dead && (b.spawn.y - b.P.y) < 1.5){ var g = b.ld7g; up[g] = Math.max(up[g] == null ? -1 : up[g], b.ld7); } }
+        for(var j = 0; j < blocks.length; j++){ var c = blocks[j]; if(c.ld7 != null) c.ld7on = !c.dead && up[c.ld7g] != null && up[c.ld7g] > c.ld7; } }
+      return detL.apply(this, arguments); };
+    var fmL = failMember;
+    failMember = function(b, cause){ var was = b.dead, r = fmL.apply(this, arguments), T = b && b.ld7ring; if(was || !T || T.done) return r;
+      var n = T.list.length, i = T.list.indexOf(b), a = T.list[(i + 1) % n], c = T.list[(i + n - 1) % n];
+      if(!(a.dead || c.dead)) return r;
+      T.done = 1; (LV7.log || []).push("load7 tier " + b.ld7 + " crush");
+      T.list.forEach(function(q, j){ if(q.dead) return; var d = Math.min(Math.abs(j - i), n - Math.abs(j - i));
+        later(0.1 + 0.07*d, function(){ if(!q.dead){ if(!manual) dust(q.P, 2, 1.4, 0xC9B48A); fmL(q, "crush"); } }); });
+      return r; };
+    var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
+    function onF(b, g, c, u, v, w, h, t){ var n = FN[b.a1face]; if(!n) return; var X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + t/2;
+      kd(b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+    var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor) blocks[q].bg = g; };
+    var plain = function(n0, key){ for(var q = n0; q < blocks.length; q++){ var d = blocks[q]; if(/^(a1lite|a1mdC|mdeck)$/.test(d.key) && MEMBERS[key]){ d.key = key; d.def = MEMBERS[key]; d.hp = d.hp0 = MEMBERS[key].hp; } } };
+    // tag one tier: every member of it gets ld7 = t; its perimeter piers are supports, ordered round the tier for the ring rule
+    function tier(n0, t, grp, piers){
+      for(var q = n0; q < blocks.length; q++){ var b = blocks[q]; if(b.anchor) continue; b.ld7 = t; b.ld7g = grp; }
+      var cx = 0, cz = 0; piers.forEach(function(p){ cx += p.spawn.x; cz += p.spawn.z; }); cx /= piers.length; cz /= piers.length;
+      var list = piers.slice().sort(function(a, b){ return Math.atan2(a.spawn.z - cz, a.spawn.x - cx) - Math.atan2(b.spawn.z - cz, b.spawn.x - cx); }), R = { list:list };
+      list.forEach(function(p){ p.ld7p = 1; p.ld7ring = R; });
+    }
+    LV7.ld7 = function(){ return blocks.map(function(b, i){ return b.ld7 == null ? null : { i:i, t:b.ld7, p:!!b.ld7p, dead:!!b.dead, drop:+(b.spawn.y - b.P.y).toFixed(2), on:!!b.ld7on, x:b.P.x, y:b.P.y, z:b.P.z, key:b.key }; }).filter(Boolean); };
+    // ---- g7court: one wall of an old ball court (side building, the easy one): a stone wall on 2 x 3 RC posts, a sloped apron on
+    // its inner face, a carved stone ring high up, a frieze; the L32 tip rule (two posts side by side and it goes that way).
+    V5_PARTS.g7court = function(P){
+      var n0 = blocks.length, hx = P.hx || 2.0, hz = P.hz || 6.0, sg = P.side || 1, y = 0, s;
+      addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hz + 2, "base", {anchor:true});
+      var sts = [];
+      for(s = 0; s < 2; s++){ var hh = s ? 4.6 : 5.2;
+        var st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hz, nx:2, nz:3, pw:1.0, mw:0.9, fl:s, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:"wall", wall:"cpan", dk:0.4, tp:K.sandD, td:K.sandD, tw:s ? K.sand : K.sandL });
+        if(s === 0) api.tip({ piers:st.piers, skin:st.walls, decks:st.decks, hinge:1.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
+        st.walls.forEach(function(w){ onF(w, "box", s ? K.jade : K.red, 0, hh/2 - 0.5, 2*Math.max(w.half[0], w.half[2]), 0.4, 0.14); onF(w, "box", K.sandD, 0, -hh/2 + 0.3, 2*Math.max(w.half[0], w.half[2]), 0.6, 0.12); });
+        sts.push(st); y += hh; }
+      var inner = -sg;   // the apron faces the court (towards the pyramid's axis)
+      sts[0].walls.forEach(function(w){ if((FN[w.a1face] || [0])[0] === inner) kq(w, "box", K.sandL, w.spawn.x + inner*1.0, 1.9, w.spawn.z, 2.4, 0.3, 2*w.half[2], 0, 0, inner*0.9); });
+      sts[1].walls.forEach(function(w){ if((FN[w.a1face] || [0])[0] === inner && Math.abs(w.spawn.z) < 1.5){ kd(w, "cyl", K.sandL, w.spawn.x + inner*0.3, w.spawn.y + 0.3, w.spawn.z, 1.6, 0.35, 1.6, 0, 0, Math.PI/2); kd(w, "cyl", K.dark, w.spawn.x + inner*0.36, w.spawn.y + 0.3, w.spawn.z, 0.9, 0.36, 0.9, 0, 0, Math.PI/2); } });
+      var d = sts[1].decks[0]; kd(d, "box", K.sandL, 0, y + 0.2, 0, 2*hx + 0.5, 0.4, 2*hz + 0.5);
+      for(s = -2; s <= 2; s++) kd(H.near(sts[1].decks, 0, s*2.2), "box", K.red, 0, y + 0.7, s*2.2, 1.0, 0.6, 1.0);
+      plain(n0, "mdC"); if(P.bg) bgSet(n0, P.bg);
+      return { w:2*hx + 3, d:2*hz + 2 };
+    };
+    V5_PARTS.g7pyr = function(P){
+      var n0 = blocks.length, grp = P.id || "A", y = 0, i, t, TI = P.tiers || [[10, 4.2, 5], [8, 4.0, 4], [6, 3.8, 3], [4.2, 3.6, 3]];
+      var base = addBlock(0, -0.25, 0, 2*TI[0][0] + 6, 0.5, 2*TI[0][0] + 10, "base", {anchor:true});
+      kd(base, "box", K.sandD, 0, 0.1, 0, 2*TI[0][0] + 5, 0.2, 2*TI[0][0] + 5); kd(base, "box", K.stone, 0, 0.12, TI[0][0] + 4.2, 6.4, 0.24, 7);   // plaza + the processional way
+      var tops = [];
+      for(t = 0; t < TI.length; t++){
+        var hx = TI[t][0], hh = TI[t][1], nx = TI[t][2], m0 = blocks.length;
+        var st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hx, nx:nx, nz:nx, pw:1.25, mw:1.05, fl:t, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:"wall", wall:"cpan", split:t === 0 ? [2, 2] : [1, 1], dk:0.5, tp:K.sandD, td:K.sandD, tw:t % 2 ? K.sand : K.sandL });
+        tier(m0, t, grp, st.piers);
+        st.piers.forEach(function(p){ p.tint = K.sandD; kd(p, "box", K.sandD, p.spawn.x, y + 0.3, p.spawn.z, 2*p.half[0] + 0.25, 0.6, 2*p.half[2] + 0.25); });
+        // the face of each tier: a carved frieze band (jade / red), a dark recessed panel, and on the front the grand stair
+        st.walls.forEach(function(w, k){ onF(w, "box", K.sandD, 0, -hh/2 + 0.35, 2*Math.max(w.half[0], w.half[2]), 0.7, 0.12);
+          onF(w, "box", t % 2 ? K.jade : K.red, 0, hh/2 - 0.75, 2*Math.max(w.half[0], w.half[2]), 0.5, 0.14);
+          for(var g = 0; g < 3; g++) onF(w, "ibox", K.sandD, (g - 1)*0.9, 0.0, 0.5, 0.5, 0.16);
+          if(w.a1face === "z+" && Math.abs(w.spawn.x) < 2.2){ for(var s = 0; s < 6; s++) onF(w, "box", K.sandL, 0, -hh/2 + 0.35 + s*hh/6, 3.4, 0.25, 0.6 + (5 - s)*0.35); }
+          else if(w.a1face === "z+" && (k + t) % 2 === 0) onF(w, "lit", K.lit, 0, -0.2, 0.7, 1.1, 0.14); });
+        st.decks.forEach(function(d){ kd(d, "box", K.sandL, d.spawn.x, y + hh - 0.12, d.spawn.z, 2*d.half[0] + 0.3, 0.24, 2*d.half[2] + 0.3); });
+        if(t === 0){
+          // the treasure room: gold heaps and urns on the ground floor (decor) and red drums (crushed by the tier above = they go off)
+          var dm = st.decks[0]; for(i = 0; i < 6; i++){ var ax = (i % 3 - 1)*4.2, az = (i < 3 ? -1 : 1)*3.4; kd(dm, "ibush", K.gold, ax, 0.5, az, 1.4, 0.9, 1.4); kd(dm, "icyl", K.redD, ax + 0.9, 0.6, az, 0.6, 1.2, 0.6); }
+          (P.drums || [[-2, -2], [2, 2], [-2, 2], [2, -2]]).forEach(function(q){ addBlock(q[0], 0.6, q[1], 0.9, 1.2, 0.9, "tank", {floor:0}); });
+        }
+        tops = st.decks; y += hh;
+      }
+      // the shrine on top: 4 RC columns (supports of the top "tier"), a heavy carved roof block (hard7v, drop7: drop it first)
+      var m1 = blocks.length, sh = P.shrine || 2.4, SH = 3.2, cols = [];
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ var c = mem("rc", q[0]*(sh - 0.4), y + SH/2, q[1]*(sh - 0.4), 0.75, SH, 0.75, TI.length, null, null, K.red); c.tint = K.red; cols.push(c);
+        kd(c, "box", K.gold, c.spawn.x, y + SH - 0.3, c.spawn.z, 0.95, 0.25, 0.95); kd(c, "box", K.sandL, c.spawn.x, y + 0.2, c.spawn.z, 1.0, 0.4, 1.0); });
+      var rf = mem("hard7v", 0, y + SH + 0.8, 0, 2*sh + 0.4, 1.6, 2*sh + 0.4, TI.length + 1, null, null, K.jadeD); rf.tint = K.jadeD;
+      kd(rf, "box", K.jade, 0, y + SH + 0.8, 0, 2*sh + 0.8, 1.2, 2*sh + 0.8); kd(rf, "box", K.gold, 0, y + SH + 1.55, 0, 2*sh + 0.6, 0.25, 2*sh + 0.6);
+      kd(rf, "box", K.jadeD, 0, y + SH + 2.2, 0, 2*sh - 0.6, 1.1, 2*sh - 0.6); kd(rf, "box", K.red, 0, y + SH + 3.0, 0, 2*sh - 1.8, 0.6, 2*sh - 1.8);   // stepped roof comb
+      kd(rf, "ibush", K.gold, 0, y + SH + 3.6, 0, 0.8, 0.7, 0.8); kd(rf, "lit", K.lit, 0, y + SH*0.5, 0, 1.6, 1.8, 1.6);
+      for(i = 0; i < 2; i++) kd(rf, "box", K.dark, (i - 0.5)*1.2, y + 1.2, sh - 0.4, 0.5, 2.0, 0.1);
+      tier(m1, TI.length, grp, cols);
+      plain(n0, P.plain || "mdC");
+      if(P.bg) bgSet(n0, P.bg);
+      for(var q7 = n0; q7 < blocks.length; q7++) if(blocks[q7].key === "tank") blocks[q7].bg = 0;
+      LV7.g7info = Object.assign(LV7.g7info || {}, { pyr:{ top:y + SH + 3.8, members:blocks.length - n0 } });
+      return { w:2*TI[0][0] + 6, d:2*TI[0][0] + 10 };
+    };
+  })();
+
+  // ---- g7 L07 "Split Ring" (H7, 14/12, from Khai's arena drawing AG02 fig-hero): CUT A RING ON OPPOSITE SIDES. Rule hoop7 = {armor}:
+  // every arcade ring of the arena is a hoop that stands on its own arches. A gap in one place, or two arches side by side, changes
+  // nothing. Once piers hit by TNT are dead at two places at least a third of the way round from each other, the ring splits and both
+  // halves crush, starting at the cuts. A ring shrugs off TNT until the ring below it has split (read when BLAST is pressed), so the
+  // arena goes bottom-up, one ring a blast: it sinks a storey each time and the ring above lands standing. Inspired by old oval
+  // arenas (no real site, no emblem; our proportions). Side buildings: two gate towers (L32 tip rule) diagonal behind.
+  (function(){
+    if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined") return;
+    var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem;
+    var K = { sand:0xE6CF9C, sandL:0xF2E2B8, sandD:0xC7A66C, stone:0xD9C08C, shadow:0x5A4632, red:0xD9573A, redD:0xA63E28, terra:0xC8643E,
+      seat:0xDCC291, seatD:0xC4A672, ground:0xE3C27E, gold:0xE8B23A, iron:0x4A3E33, flag:0xE0523E, lit:0xFFC46A };
+    var dmgL = damage;
+    // a ring that may not go yet (the ring below has not split when BLAST was pressed) is guarded: TNT and the landing barely touch it
+    var guard = function(b){ var R = b.hp7R; return !!(R && L && L.hoop7 && !R.done && !b.hp7on && !b.hp7go); };
+    damage = function(b, amount, pierce, cause){ if(L && L.hoop7 && b && b.hp7R && amount > 0){ if(guard(b)) amount *= 1 - (L.hoop7.armor || 0.97); else if(cause === "blast") b.hp7hit = 1; } return dmgL(b, amount, pierce, cause); };
+    var detL = detonateAll;
+    detonateAll = function(){
+      if(L && L.hoop7) for(var i = 0; i < blocks.length; i++){ var b = blocks[i], R = b.hp7R; if(R) b.hp7on = !b.dead && (!R.below || !!R.below.done); }
+      return detL.apply(this, arguments); };
+    var cd = function(i, j, n){ var d = Math.abs(i - j) % n; return Math.min(d, n - d); };
+    var fmL = failMember;
+    failMember = function(b, cause){ if(b && !b.dead && b.hp7R && guard(b) && cause !== "blast") return;
+      var was = b.dead, r = fmL.apply(this, arguments), R = b && b.hp7R; if(was || !R || R.done || !b.hp7p || !b.hp7hit) return r;
+      var n = R.list.length, cut = [], a = -1, c = -1, best = 0, i, j;
+      var W = (L.hoop7.w || 2), hitK = function(k){ var q = R.list[(k + n) % n]; return q.dead && q.hp7hit; };   // a cut = W neighbouring piers gone (one lost pier is bridged)
+      R.list.forEach(function(q, k){ for(var u = 0; u < W; u++) if(!hitK(k + u)) return; cut.push(k); });
+      for(i = 0; i < cut.length; i++) for(j = i + 1; j < cut.length; j++){ var d = cd(cut[i], cut[j], n); if(d > best){ best = d; a = cut[i]; c = cut[j]; } }
+      if(best < Math.ceil(n*(L.hoop7.gap || 5/12))) return r;
+      R.done = 1; (LV7.log || []).push("hoop7 ring " + R.t + " split " + a + "/" + c);
+      var top = !R.above;   // the top ring crumbles from the cuts; a ring with a ring above turns to dust at once, so the ring above drops level and lands standing
+      R.all.forEach(function(q){ if(q.dead) return; var d = Math.min(cd(q.hp7k, a, n), cd(q.hp7k, c, n));
+        later(top ? 0.12 + 0.07*d + 0.3*(q.hp7up || 0) : 0.25, function(){ if(!q.dead){ q.hp7go = 1; if(!top) q.hp7dust = 1; if(!manual) dust(q.P, 2, 1.4, 0xD9C08C); fmL(q, "crush"); } }); });
+      return r; };
+    var frL = fragment;
+    fragment = function(b, cause){ if(b && b.hp7dust){ dust(b.P, 3, 1.8, 0xD9C08C); removeBlockBody(b); writeMatrix(b); return; } return frL.apply(this, arguments); };
+    LV7.hp7 = function(){ return blocks.map(function(b, i){ return b.hp7p ? { i:i, t:b.hp7R.t, k:b.hp7k, n:b.hp7R.list.length, dead:!!b.dead, done:!!b.hp7R.done, on:!!b.hp7on, x:b.P.x, y:b.P.y, z:b.P.z, drop:+(b.spawn.y - b.P.y).toFixed(2) } : null; }).filter(Boolean); };
+    var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor) blocks[q].bg = g; };
+    var plain = function(n0, key){ for(var q = n0; q < blocks.length; q++){ var d = blocks[q]; if(/^(a1lite|a1mdC|mdeck)$/.test(d.key) && MEMBERS[key]){ d.key = key; d.def = MEMBERS[key]; d.hp = d.hp0 = MEMBERS[key].hp; } } };
+    // a box / disc facing outward (normal nx, nz) at (x, y, z): rotated decor
+    var face = function(host, g, c, x, y, z, nx, nz, w, h, t){ var ph = Math.atan2(nx, nz);
+      if(g === "disc") kd(host, "cyl", c, x, y, z, w, t, w, 0, ph + Math.PI/2, Math.PI/2); else kd(host, g, c, x, y, z, w, h, t, 0, ph, 0); };
+    V5_PARTS.g7hoop = function(P){
+      var n0 = blocks.length, A = P.A || 15, B = P.B || 10.5, N = P.n || 24, TI = P.tiers || [[5.6, 1.35, "arch"], [5.0, 1.2, "arch"], [3.8, 1.05, "attic"]], DK = 0.5, y = 0, t, i, below = null;
+      var base = addBlock(0, -0.25, 0, 2*A + 12, 0.5, 2*B + 12, "base", {anchor:true});
+      kd(base, "cyl", K.ground, 0, 0.04, 0, 2*A + 9, 0.08, 2*B + 9);
+      kd(base, "cyl", K.sandL, 0, 0.12, 0, 2*(A - 7.5), 0.1, 2*(B - 7.5));   // the arena floor
+      var ell = function(a, b, th){ return [a*Math.cos(th), b*Math.sin(th)]; }, nrm = function(a, b, th){ var nx = Math.cos(th)/a, nz = Math.sin(th)/b, l = Math.hypot(nx, nz); return [nx/l, nz/l]; };
+      // the seating bank inside (decor on the ground): 4 rising rows round the floor
+      for(var s = 0; s < 4; s++){ var sa = A - 7 + s*1.3, sb = B - 7 + s*1.3; for(i = 0; i < 32; i++){ var th = 2*Math.PI*(i + 0.5)/32, p = ell(sa, sb, th), q = ell(sa, sb, th + 2*Math.PI/32), o = nrm(sa, sb, th + Math.PI/32);
+        face(base, "box", s % 2 ? K.seat : K.seatD, (p[0] + q[0])/2, 0.25 + s*0.35, (p[1] + q[1])/2, o[0], o[1], Math.hypot(q[0] - p[0], q[1] - p[1]) + 0.15, 0.5 + s*0.7, 1.4); } }
+      var GR = [[23, 0, 1], [2, 3], [4, 5, 6, 7, 8], [9, 10], [11, 12, 13], [14, 15], [16, 17, 18, 19, 20], [21, 22]];
+      if(N !== 24) GR = null;
+      for(t = 0; t < TI.length; t++){
+        var hh = TI[t][0], pw = TI[t][1], kind = TI[t][2], ch = hh - DK, R = { t:t, list:[], all:[], below:below, done:0 }, m0 = blocks.length, pos = [];
+        for(i = 0; i < N; i++){ var th = 2*Math.PI*i/N, e = ell(A, B, th), o = nrm(A, B, th), x = e[0] - o[0]*pw/2, z = e[1] - o[1]*pw/2;
+          var p = mem("rc", x, y + ch/2, z, pw, ch, pw, t, i, 0); p.tint = t % 2 ? K.sandL : K.sand; p.hp7p = 1; p.hp7k = i; R.list.push(p); pos.push([x, z, o]);
+          face(p, "box", K.sandD, x, y + 0.3, z, o[0], o[1], pw + 0.3, 0.6, pw + 0.3);                 // plinth
+          face(p, "box", K.sandD, x, y + ch - 0.2, z, o[0], o[1], pw + 0.2, 0.4, pw + 0.2);            // capital
+          if(t === 0){ face(p, "box", K.sandD, x + o[0]*0.2, y + 0.75, z + o[1]*0.2, o[0], o[1], pw + 0.6, 1.5, pw + 0.4);   // the big stepped base
+            face(p, "box", K.red, x + o[0]*(pw/2 + 0.04), y + ch*0.55, z + o[1]*(pw/2 + 0.04), o[0], o[1], 0.5, ch*0.42, 0.06); }   // red banner
+          if(t === TI.length - 1 && i % 3 === 0) face(p, "box", K.red, x, y + hh + 0.25, z, o[0], o[1], pw + 0.2, 0.5, pw + 0.2); }
+        // arches (or the attic wall with small arched windows) between neighbouring piers: decor on the pier on the left
+        for(i = 0; i < N; i++){ var a0 = pos[i], a1 = pos[(i + 1) % N], mx = (a0[0] + a1[0])/2, mz = (a0[1] + a1[1])/2, on = nrm(A, B, 2*Math.PI*(i + 0.5)/N), Lc = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) - pw + 0.1, host = R.list[i];
+          if(kind === "attic"){ face(host, "box", K.sandL, mx - on[0]*0.1, y + ch/2, mz - on[1]*0.1, on[0], on[1], Lc, ch, 0.35);
+            face(host, "box", K.shadow, mx + on[0]*0.1, y + ch*0.42, mz + on[1]*0.1, on[0], on[1], 0.55, ch*0.35, 0.05); face(host, "disc", K.shadow, mx + on[0]*0.1, y + ch*0.6, mz + on[1]*0.1, on[0], on[1], 0.55, 0, 0.05); }
+          else { face(host, "box", t ? K.sandL : K.stone, mx - on[0]*0.05, y + ch*0.82, mz - on[1]*0.05, on[0], on[1], Lc, ch*0.36, 0.45);
+            face(host, "box", K.shadow, mx - on[0]*0.35, y + ch*0.33, mz - on[1]*0.35, on[0], on[1], Lc*0.86, ch*0.66, 0.05);
+            face(host, "disc", K.shadow, mx + on[0]*0.2, y + ch*0.64, mz + on[1]*0.2, on[0], on[1], Lc*0.86, 0, 0.05);
+            face(host, "box", K.sandD, mx + on[0]*0.22, y + ch*0.64 + Lc*0.43, mz + on[1]*0.22, on[0], on[1], 0.45, 0.5, 0.08); } }   // keystone
+        // deck bands: one member per group of piers (a single dead pier is bridged), cornice segments and seats on them
+        var decks = [];
+        (GR || [[...Array(N).keys()]]).forEach(function(g){ var xs = g.map(function(k){ return pos[k][0]; }), zs = g.map(function(k){ return pos[k][1]; });
+          var x0 = Math.min.apply(0, xs) - pw/2, x1 = Math.max.apply(0, xs) + pw/2, z0 = Math.min.apply(0, zs) - pw/2, z1 = Math.max.apply(0, zs) + pw/2;
+          var d = mem("mdC", (x0 + x1)/2, y + ch + DK/2, (z0 + z1)/2, x1 - x0, DK, z1 - z0, t); d.tint = K.sandD; d.hp7k = g[Math.floor(g.length/2)]; d.hp7g = g; decks.push(d); });
+        var deckOf = function(k){ return decks.filter(function(d){ return d.hp7g.indexOf(k) >= 0; })[0] || decks[0]; };
+        for(i = 0; i < N; i++){ var b0 = pos[i], b1 = pos[(i + 1) % N], cn = nrm(A, B, 2*Math.PI*(i + 0.5)/N), cx = (b0[0] + b1[0])/2, cz = (b0[1] + b1[1])/2, cl = Math.hypot(b1[0] - b0[0], b1[1] - b0[1]) + 0.25;
+          face(deckOf(i), "box", t === TI.length - 1 ? K.sandL : K.sandD, cx + cn[0]*0.3, y + ch + DK/2, cz + cn[1]*0.3, cn[0], cn[1], cl, DK + 0.15, 0.5);                     // cornice
+          face(deckOf(i), "box", K.seat, cx - cn[0]*1.3, y + ch + DK + 0.15, cz - cn[1]*1.3, cn[0], cn[1], cl, 0.3, 1.6); }                                                   // seat row
+        if(t === TI.length - 1) [N/8, 3*N/8, 5*N/8, 7*N/8, N/4, 3*N/4].forEach(function(k, j){ k = Math.round(k) % N; var d = deckOf(k), q = pos[k];
+          kd(d, "icyl", K.iron, q[0], y + hh + 1.7, q[1], 0.1, 3.4, 0.1); kd(d, "ibush", K.gold, q[0], y + hh + 3.45, q[1], 0.25, 0.25, 0.25); kd(d, "box", K.flag, q[0] + 0.65, y + hh + 2.95, q[1], 1.2, 0.7, 0.06); });
+        for(var q2 = m0; q2 < blocks.length; q2++){ var bb = blocks[q2]; if(bb.anchor) continue; bb.hp7R = R; if(bb.hp7k == null) bb.hp7k = 0; R.all.push(bb); }
+        if(below) below.above = R; below = R; y += hh;
+      }
+      if(P.one){   // one hoop: the whole arena hangs on the ground ring; cut it on both sides and every ring comes down, unzipping from the cuts
+        var R0 = null; for(var q3 = n0; q3 < blocks.length; q3++){ var m3 = blocks[q3]; if(!m3.hp7R) continue; if(!R0) R0 = m3.hp7R; if(m3.hp7R !== R0){ m3.hp7p = 0; m3.hp7up = m3.hp7R.t; m3.hp7R = R0; R0.all.push(m3); } }
+        if(R0) R0.above = null; }
+      plain(n0, "mdC"); if(P.bg) bgSet(n0, P.bg);
+      LV7.g7info = Object.assign(LV7.g7info || {}, { hoop:{ top:y + 3.5, members:blocks.length - n0 } });
+      return { w:2*A + 12, d:2*B + 12 };
+    };
+    // ---- g7gate: a square gate tower (side, the easy one): 2 storeys on RC corner piers, open arched gateway, terracotta pyramid roof; tip rule
+    var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
+    V5_PARTS.g7gate = function(P){
+      var n0 = blocks.length, hx = P.hx || 3.0, y = 0, s, st, NS = P.st || 2;
+      addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hx + 3, "base", {anchor:true});
+      for(s = 0; s < NS; s++){ var hh = s ? (P.h1 || 3.8) : (P.h0 || 4.6);
+        st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hx, nx:2, nz:2, pw:0.95, mw:0.95, fl:s, MT:{ pier:"rc", deck:"mdC" }, deck:"mdC", skin:"wall", wall:"cpan", dk:0.4, tp:K.sandD, td:K.sandD, tw:s ? K.sandL : K.sand });
+        st.walls.forEach(function(w){ var n = FN[w.a1face]; if(!n) return; var X = !!n[0], d = (X ? w.half[0] : w.half[2]) + 0.04, ox = w.spawn.x + (X ? n[0]*d : 0), oz = w.spawn.z + (X ? 0 : n[1]*d), ww = s ? 0.9 : 1.6;
+          face(w, "box", K.shadow, ox, w.spawn.y - (s ? 0.1 : 0.5), oz, n[0], n[1], ww, s ? 1.2 : 2.4, 0.06); face(w, "disc", K.shadow, ox, w.spawn.y + (s ? 0.5 : 0.7), oz, n[0], n[1], ww, 0, 0.06);
+          face(w, "box", K.sandD, ox, w.spawn.y + hh/2 - 0.4, oz, n[0], n[1], 2*Math.max(w.half[0], w.half[2]), 0.35, 0.1); if(!s) face(w, "box", K.red, ox, w.spawn.y + 1.5, oz + 0, n[0], n[1], 0.5, 1.4, 0.05); });
+        if(s === 0) api.tip({ piers:st.piers, skin:st.walls, decks:st.decks, hinge:1.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
+        y += hh; }
+      var d = st.decks[0]; kd(d, "cone", K.terra, 0, y + 1.3, 0, 2*hx + 1.0, 2.6, 2*hx + 1.0, 0, Math.PI/4, 0); kd(d, "box", K.sandD, 0, y + 0.1, 0, 2*hx + 0.5, 0.3, 2*hx + 0.5);
+      kd(d, "icyl", K.iron, 0, y + 3.2, 0, 0.08, 1.6, 0.08); kd(d, "box", K.flag, 0.45, y + 3.7, 0, 0.9, 0.5, 0.05);
+      plain(n0, "mdC"); if(P.bg) bgSet(n0, P.bg);
+      return { w:2*hx + 3, d:2*hx + 3 };
+    };
+  })();
+
+  // ==================================================================================================================
+  // g7 EASY 4 (Mac 14/12, Khai: "3 level dễ, đẩy metrics lên để dễ hơn"): E16-E18. Easy-pack rules (EASY-PACK.md), existing
+  // members and mechanics only (wood, brick, concrete, glass, red drums, tip rule, separate bond groups): no heavy piece, dark RC,
+  // drop7 or layer7, so the three fit any slot from the drums launch (25) on.
+  //   E16 g7fin + g7cine   cinema palace: an Art Deco sign tower between two picture halls (it falls to the side you open)
+  //   E17 g7ferry + g7booth ferry terminal: timber-and-glass bays on a quay, red drums along the quay edge (drums blast for free)
+  //   E18 g7store + g7shop  department store: three storeys on a glass shop floor (take the ground floor, the rest follows)
+  // ==================================================================================================================
+  (function(){
+    if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined") return;
+    var H = A1.h, kd = l6KdAdd, api = M14.api, kq = H.kq;
+    var K = { cream:0xF3E7CF, creamD:0xD8C7A4, white:0xF8F4EC, teal:0x2F8C86, tealD:0x22625E, gold:0xE8B23A, red:0xD23A35, redD:0x9A2A28,
+      pink:0xF08AA0, glass:0x9FC3D6, glassD:0x6F98B0, lit:0xFFD98A, neon:0xFF5A6E, ink:0x2B2F36, conc:0xD9D3C6, concD:0xB4AC9C, concL:0xEEE9DF,
+      wood:0xC58B55, woodD:0x8A5A33, woodL:0xE2B77E, navy:0x2E4A6B, navyL:0x4E6F94, sea:0x3E7FA6, seaL:0x6FA8C8, iron:0x3B4048, brick:0xB5543A,
+      brickD:0x8C3E2B, brickL:0xC9714E, awnA:0xD8442E, awnB:0xF4EDE0, awnG:0x3F8F5A, green:0x3F6F55, leaf:0x4F8F46, trunk:0x7A5236, cobble:0x9C978E };
+    var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor) blocks[q].bg = g; };
+    var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
+    function onF(b, g, c, u, v, w, h, t){ var n = FN[b.a1face]; if(!n) return; var X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + t/2;
+      kd(b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+    function plainDeck(list, key){ list.forEach(function(d){ d.key = key; d.def = MEMBERS[key]; d.hp = d.hp0 = MEMBERS[key].hp; }); }
+    var tipOf = function(g, hold){ return api.tip({ piers:g.piers, skin:g.walls.concat(g.panes || []), decks:g.decks, hinge:hold, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } }); };
+    function Lw(w){ return 2*Math.max(w.half[0], w.half[2]); }
+    function tree(host, x, z, s){ kd(host, "icyl", K.trunk, x, 1.1*s, z, 0.3*s, 2.2*s, 0.3*s); kd(host, "ibush", K.leaf, x, 2.8*s, z, 2.0*s, 2.0*s, 2.0*s); }
+    // a striped awning over an opening on face w: n stripes, depth dp, sloped down and out
+    function awning(w, u, v, ww, dp, A, B){ var n = FN[w.a1face]; if(!n) return; var X = !!n[0], d = (X ? w.half[0] : w.half[2]) + dp/2, k, ns = Math.max(3, Math.round(ww/0.45));
+      for(k = 0; k < ns; k++){ var uu = u - ww/2 + (k + 0.5)*ww/ns, c = k % 2 ? B : A;
+        kq(w, "box", c, w.spawn.x + (X ? n[0]*d : uu), w.spawn.y + v, w.spawn.z + (X ? uu : n[1]*d), X ? dp : ww/ns, 0.08, X ? ww/ns : dp, X ? 0 : n[1]*0.35, 0, X ? -n[0]*0.35 : 0); } }
+
+    // ---- E16 g7fin: the sign tower. P.n storeys on 4 concrete corner piers (tip rule on the ground storey: two side by side gone,
+    // it falls that way, the storeys above ride on it). Cream walls with white fluted ribs, teal bands, tall slot windows; a red
+    // blade sign with lit letters on the front; a stepped crown, a neon ring and a mast on top.
+    // the sign tower's upper storeys break up when the tower lands (a whole tower lying on the pad kept 15-18 % "standing" and
+    // left nothing a finger could pick: E16 gate e/f, the fair bot stalled at 82 % with 6-8 TNT left)
+    MEMBERS.g7finP = Object.assign({}, MEMBERS.concrete, { shatter:+(window.__g7finS || 3.5) }); MATS.g7finP = MATS.concrete;
+    MEMBERS.g7finW = Object.assign({}, MEMBERS.cpan, { shatter:+(window.__g7finS || 3.5) }); MATS.g7finW = MATS.cpan || MATS.concrete;
+    MEMBERS.g7finD = Object.assign({}, MEMBERS.mdC, { shatter:+(window.__g7finS || 3.5) }); MATS.g7finD = MATS.mdC || MATS.concrete;
+    V5_PARTS.g7fin = function(P){
+      var n0 = blocks.length, hx = P.hx || 2.3, NS = P.n || 5, y = 0, s, st;
+      var base = addBlock(0, -0.25, 0, 2*hx + 3, 0.5, 2*hx + 3, "base", {anchor:true}); kd(base, "box", K.concD, 0, 0.06, 0, 2*hx + 2.6, 0.12, 2*hx + 2.6);
+      for(s = 0; s < NS; s++){ var hh = s ? (P.h1 || 3.4) : (P.h0 || 4.4);
+        st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hx, nx:3, nz:3, pw:P.pw || 0.8, mw:0.9, fl:s, MT:api.mat("concrete"), deck:"mdC", skin:"wall", wall:"cpan", dk:0.4, tp:K.creamD, td:K.creamD, tw:s % 2 ? K.cream : K.white });
+        plainDeck(st.decks, s ? "g7finD" : "mdC");
+        if(s){ st.piers.forEach(function(p){ p.key = "g7finP"; p.def = MEMBERS.g7finP; p.hp = p.hp0 = MEMBERS.g7finP.hp; }); st.walls.forEach(function(w){ w.key = "g7finW"; w.def = MEMBERS.g7finW; w.hp = w.hp0 = MEMBERS.g7finW.hp; }); }
+        st.walls.forEach(function(w){ var L2 = Lw(w);
+          [-1, 1].forEach(function(e){ onF(w, "box", K.white, e*(L2/2 - 0.2), 0, 0.22, hh, 0.14); });
+          onF(w, "box", K.teal, 0, hh/2 - 0.25, L2, 0.3, 0.1);
+          if(s === 0){ onF(w, "box", K.tealD, 0, -0.6, 1.6, 2.6, 0.08); onF(w, "box", K.gold, 0, 0.85, 1.9, 0.18, 0.1); if(w.a1face === "z+") onF(w, "lit", K.lit, 0, -0.8, 1.1, 1.8, 0.1); }
+          else { [-0.55, 0.55].forEach(function(u){ onF(w, "box", K.glassD, u, 0, 0.34, hh*0.62, 0.07); }); if((s + (w.a1face === "z+" ? 1 : 0)) % 2) onF(w, "lit", K.lit, -0.55, 0, 0.26, hh*0.45, 0.08); } });
+        if(s === 0) api.tip({ piers:st.piers, skin:st.walls, decks:st.decks, hinge:P.hold != null ? P.hold : 1.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
+        else { var wf = st.walls.filter(function(w){ return w.a1face === "z+"; })[0];
+          if(wf){ kd(wf, "box", K.red, 0, y + hh/2, hx + 0.22, 1.2, hh + 0.02, 0.32); kd(wf, "box", K.gold, 0, y + hh/2, hx + 0.4, 1.3, 0.08, 0.06);
+            kd(wf, "lit", s % 2 ? K.lit : K.neon, 0, y + hh/2 + 0.75, hx + 0.42, 0.75, 0.9, 0.06); kd(wf, "lit", s % 2 ? K.neon : K.lit, 0, y + hh/2 - 0.75, hx + 0.42, 0.75, 0.9, 0.06); } }
+        y += hh; }
+      var d = st.decks[0]; kd(d, "box", K.cream, 0, y + 0.45, 0, 2*hx + 0.2, 0.9, 2*hx + 0.2); kd(d, "box", K.teal, 0, y + 0.95, 0, 2*hx - 0.6, 0.1, 2*hx - 0.6);
+      kd(d, "box", K.cream, 0, y + 1.4, 0, 2*hx - 1.0, 0.9, 2*hx - 1.0); kd(d, "box", K.gold, 0, y + 2.1, 0, 2*hx - 2.0, 0.5, 2*hx - 2.0);
+      kd(d, "cyl", K.neon, 0, y + 2.6, 0, 1.6, 0.12, 1.6); kd(d, "icyl", K.iron, 0, y + 3.6, 0, 0.1, 2.4, 0.1); kd(d, "ibush", K.gold, 0, y + 4.9, 0, 0.35, 0.35, 0.35);
+      kd(d, "box", K.red, 0, y + 0.45, hx + 0.22, 1.2, 0.9, 0.32); kd(d, "lit", K.neon, 0, y + 0.95, hx + 0.22, 1.3, 0.12, 0.36);
+      if(P.bg) bgSet(n0, P.bg);
+      LV7.g7info = Object.assign(LV7.g7info || {}, { fin:{ top:y + 5, members:blocks.length - n0 } });
+      return { w:2*hx + 3, d:2*hx + 3 };
+    };
+
+    // ---- E16 g7cine: a picture hall. One tall storey on 4 x 3 concrete piers (tip rule: knocked from above or opened at the foot,
+    // it falls), a cream front with a lit marquee canopy, poster frames and gold chevrons, teal side bands, a stepped parapet.
+    // the hall roof breaks up when it lands (a whole roof slab lying on the pad hid the last pieces: E16 gate c/d, the bot stalled at 78-83 %)
+    MEMBERS.g7cdeck = Object.assign({}, MEMBERS.mdC, { shatter:3.5 }); MATS.g7cdeck = MATS.mdC || MATS.concrete;
+    V5_PARTS.g7cine = function(P){
+      var n0 = blocks.length, hx = P.hx || 5.0, hz = P.hz || 4.2, HH = P.h || 7.0, sd = P.side || 1;
+      var base = addBlock(0, -0.25, 0, 2*hx + 2, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", K.concD, 0, 0.06, 0.4, 2*hx + 1.6, 0.12, 2*hz + 2.4);
+      var g = H.boxSt({ y0:0, h:HH, hx:hx, hz:hz, nx:P.nx || 3, nz:P.nz || 3, pw:0.85, mw:0.8, fl:0, MT:api.mat("concrete"), deck:"mdC", skin:"wall", wall:"cpan", split:[2, 1], dk:0.45, tp:K.creamD, td:K.creamD, tw:K.cream });
+      // the storey rule (ring), not the tip rule: two neighbouring piers gone and the whole hall drops straight down at once (the tip
+      // rule's 8 s late collapse of what was left standing came after the verdict: the bot stalled at 79 %, E16 gate q/r)
+      plainDeck(g.decks, "g7cdeck"); var rg = api.ring(); g.piers.forEach(function(p){ if(p.a1x != null) rg(p, 0, p.a1x, p.a1z); });
+      // walls and piers break up when they land too (tall hall panels leaning on each other crept for seconds after the wave
+      // ended: the verdict read 79-83 % and the bar reached 100 % a moment later, E16 gate e-n)
+      g.piers.forEach(function(p){ p.key = "g7finP"; p.def = MEMBERS.g7finP; p.hp = p.hp0 = MEMBERS.g7finP.hp; }); g.walls.forEach(function(w){ w.key = "g7finW"; w.def = MEMBERS.g7finW; w.hp = w.hp0 = MEMBERS.g7finW.hp; });
+      g.walls.forEach(function(w, k){ var L2 = Lw(w);
+        onF(w, "box", K.teal, 0, HH/2 - 0.5, L2, 0.35, 0.1); onF(w, "box", K.tealD, 0, -HH/2 + 0.35, L2, 0.7, 0.1);
+        if(w.a1face === "z+"){ onF(w, "box", K.tealD, 0, -1.7, Math.min(2.4, L2 - 0.6), 2.6, 0.08); onF(w, "lit", K.lit, 0, -1.9, Math.min(1.8, L2 - 1), 1.8, 0.1);
+          onF(w, "box", K.gold, 0, 0.9, Math.min(2.6, L2 - 0.4), 0.16, 0.1); [-1, 1].forEach(function(e){ onF(w, "box", K.white, e*(L2/2 - 0.5), 1.6, 0.7, 1.4, 0.08); onF(w, "box", (k + e) % 2 ? K.pink : K.navyL, e*(L2/2 - 0.5), 1.6, 0.55, 1.2, 0.1); }); }
+        else { var n = Math.max(1, Math.floor(L2/1.5)), i; for(i = 0; i < n; i++){ var u = -L2/2 + (i + 0.5)*L2/n; onF(w, "box", K.creamD, u, 0.4, 0.28, HH*0.55, 0.1); } } });
+      var d = H.near ? H.near(g.decks, 0, hz) : g.decks[0];
+      // the marquee: a canopy along the whole front, bulbs under its edge, a name board on top (letters are bars, not words)
+      kd(d, "box", K.white, 0, 3.4, hz + 0.9, 2*hx - 0.6, 0.35, 1.8); kd(d, "box", K.red, 0, 3.75, hz + 1.7, 2*hx - 0.6, 0.35, 0.2);
+      kd(d, "lit", K.lit, 0, 3.2, hz + 1.75, 2*hx - 0.8, 0.12, 0.12); kd(d, "box", K.navy, 0, 4.4, hz + 1.55, 2*hx - 2.2, 1.0, 0.16);
+      var i2; for(i2 = 0; i2 < 6; i2++) kd(d, "lit", i2 % 2 ? K.neon : K.lit, -hx + 1.6 + i2*(2*hx - 3.2)/5, 4.4, hz + 1.65, 0.5, 0.6, 0.06);
+      // the parapet: three steps up to the middle of the front, gold chevrons
+      var top = g.decks; kd(top[0], "box", K.cream, 0, HH + 0.3, 0, 2*hx + 0.3, 0.6, 2*hz + 0.3); kd(top[0], "box", K.cream, 0, HH + 0.9, hz - 0.3, 2*hx - 3, 0.6, 0.6);
+      kd(top[0], "box", K.cream, 0, HH + 1.5, hz - 0.3, 2*hx - 6, 0.6, 0.6); kd(top[0], "box", K.gold, 0, HH + 1.85, hz - 0.3, 1.2, 0.1, 0.62);
+      kd(top[0], "box", K.concD, -sd*(hx - 1.4), HH + 1.1, -hz + 1.4, 1.4, 1.6, 1.4);   // the projection box on the far side
+      if(P.bg) bgSet(n0, P.bg);
+      return { w:2*hx + 2, d:2*hz + 3 };
+    };
+
+    // ---- E17 g7ferry: the ferry terminal, P.n timber bays side by side on a quay (own bond group each: they lean on each other,
+    // never glued). A bay: 3 x 3 timber posts (tip rule), glass front and back, open ends between bays, a light timber roof under
+    // a shallow white barrel vault (decor), a navy band, life rings on the posts. The quay edge (water, bollards) runs along z+.
+    MEMBERS.g7fpost = Object.assign({}, MEMBERS.wpost, { hp:20 }); MATS.g7fpost = MATS.wpost;
+    V5_PARTS.g7ferry = function(P){
+      var n0 = blocks.length, ns = P.n || 3, hx = P.hx || 3.4, hz = P.hz || 4.6, PH = P.ph || 6.0, gap = 0.1, W = ns*2*hx + (ns - 1)*gap, x0 = -W/2 + hx, k, i;
+      var base = addBlock(0, -0.25, 1.4, W + 6, 0.5, 2*hz + 8, "base", {anchor:true});
+      kd(base, "box", K.concL, 0, 0.04, 0.4, W + 5.6, 0.08, 2*hz + 5.8); kd(base, "box", K.sea, 0, 0.02, hz + 4.6, W + 5.6, 0.04, 2.4); kd(base, "box", K.seaL, 0, 0.05, hz + 4.0, W + 5.6, 0.03, 0.25);
+      kd(base, "box", K.concD, 0, 0.12, hz + 3.35, W + 5.6, 0.24, 0.3);
+      for(i = 0; i < 6; i++) kd(base, "icyl", K.iron, -W/2 - 1.5 + i*(W + 3)/5, 0.35, hz + 3.15, 0.35, 0.5, 0.35);
+      for(k = 0; k < ns; k++){
+        var cx = x0 + k*(2*hx + gap), nS = blocks.length, first = k === 0, last = k === ns - 1;
+        var skin = { "z+":"glass", "z-":"glass", "x-":first ? "wall" : "open", "x+":last ? "wall" : "open" };
+        var g = H.boxSt({ y0:0, h:PH, hx:hx, hz:hz, cx:cx, nx:3, nz:3, pw:0.5, mw:0.45, fl:0, MT:api.mat("wood"), deck:"mdW", skin:skin, mat:"wood", wall:"wwall", dk:0.35, tp:K.woodD, td:K.woodD, tw:K.white });
+        g.piers.forEach(function(p){ p.key = "g7fpost"; p.def = MEMBERS.g7fpost; p.hp = p.hp0 = MEMBERS.g7fpost.hp; p.tint = K.white;
+          kd(p, "box", K.navy, p.spawn.x, 0.3, p.spawn.z, 2*p.half[0] + 0.12, 0.6, 2*p.half[2] + 0.12); });
+        plainDeck(g.decks, "mdW"); tipOf(g, P.hold != null ? P.hold : 1.2);
+        (g.panes || []).forEach(function(q, j){ if(H.paneDress) H.paneDress(q, 0, PH, j); });
+        g.walls.forEach(function(w){ onF(w, "box", K.navy, 0, PH/2 - 0.4, Lw(w), 0.4, 0.1); onF(w, "box", K.white, 0, -0.5, 0.9, 1.0, 0.08); onF(w, "box", K.red, 0, -0.5, 0.7, 0.7, 0.1); });
+        var dk = g.decks, cz;
+        // the barrel roof over this bay: 5 white slats rising to the middle (along z), a navy eave each side, a skylight strip
+        for(i = 0; i < 5; i++){ var a = (i - 2)*0.22, zz = (i - 2)*(hz/2.4), yy = PH + 0.25 + (2 - Math.abs(i - 2))*0.35; kq(dk[0], "box", i % 2 ? K.white : K.concL, cx, yy, zz, 2*hx + 0.3, 0.18, hz/2.4 + 0.1, -a, 0, 0); }
+        [-1, 1].forEach(function(e){ kd(dk[0], "box", K.navy, cx, PH + 0.15, e*(hz + 0.15), 2*hx + 0.3, 0.3, 0.3); });
+        kd(dk[0], "box", K.glass, cx, PH + 1.0, 0, 2*hx - 0.6, 0.08, 0.9);
+        if(k === Math.floor(ns/2)){ kd(dk[0], "icyl", K.white, cx, PH + 2.4, 0, 0.5, 2.4, 0.5); kd(dk[0], "cyl", K.white, cx, PH + 3.9, 0, 1.4, 0.2, 1.4);
+          kd(dk[0], "cyl", K.ink, cx, PH + 3.9, 0.71, 1.0, 0.05, 1.0, Math.PI/2); kd(dk[0], "icyl", K.iron, cx, PH + 5.0, 0, 0.08, 1.8, 0.08); kd(dk[0], "box", K.red, cx + 0.45, PH + 5.6, 0, 0.9, 0.5, 0.04); }
+        bgSet(nS, (P.bg0 || 80) + k);
+      }
+      LV7.g7info = Object.assign(LV7.g7info || {}, { ferry:{ W:W, members:blocks.length - n0 } });
+      return { w:W + 6, d:2*hz + 8 };
+    };
+
+    // ---- E17/E18 g7booth: a small timber ticket booth (or news kiosk): 2 x 2 posts, timber walls, a striped awning on the
+    // front, a little hipped roof with a flag. The easy one: one TNT by a corner takes it.
+    V5_PARTS.g7booth = function(P){
+      var n0 = blocks.length, hx = P.hx || 1.8, hz = P.hz || 1.6, HH = P.h || 3.2;
+      var base = addBlock(0, -0.25, 0, 2*hx + 1.6, 0.5, 2*hz + 2, "base", {anchor:true}); kd(base, "box", K.concL, 0, 0.05, 0.3, 2*hx + 1.2, 0.1, 2*hz + 1.6);
+      var g = H.boxSt({ y0:0, h:HH, hx:hx, hz:hz, nx:2, nz:2, pw:0.4, mw:0.36, fl:0, MT:api.mat("wood"), deck:"mdW", skin:{ "z+":"glass", def:"wall" }, mat:"wood", wall:"wwall", dk:0.3, tp:K.woodD, td:K.woodD, tw:P.col || K.cream });
+      plainDeck(g.decks, "mdW"); tipOf(g, 1.0);
+      (g.panes || []).forEach(function(q, j){ if(H.paneDress) H.paneDress(q, 0, HH, j); });
+      g.walls.forEach(function(w){ onF(w, "box", P.band || K.teal, 0, HH/2 - 0.3, Lw(w), 0.3, 0.1); });
+      var fr = g.walls.concat(g.panes || []).filter(function(w){ return w.a1face === "z+"; })[0]; if(fr) awning(fr, 0, 0.9, 2*hx, 0.9, P.awA || K.awnA, K.awnB);
+      var d = g.decks[0]; kq(d, "cone", P.roof || K.navy, 0, HH + 0.7, 0, 2*hx + 0.5, 1.4, 2*hz + 0.5, 0, Math.PI/4, 0);
+      kd(d, "icyl", K.iron, 0, HH + 2.0, 0, 0.06, 1.2, 0.06); kd(d, "box", P.flag || K.red, 0.3, HH + 2.4, 0, 0.6, 0.35, 0.04);
+      if(P.bg) bgSet(n0, P.bg);
+      return { w:2*hx + 1.6, d:2*hz + 2 };
+    };
+
+    // ---- E18 g7store: the department store. P.n storeys on 5 x 3 concrete piers; the ground floor is a glass shop front with
+    // striped awnings (tip rule there: two neighbouring piers gone, the whole store leans that way and the floors above ride
+    // down), the floors above have ribbon windows between white bands; rounded glass corners (decor), a roof sign, flags.
+    MEMBERS.g7stP = Object.assign({}, MEMBERS.rc, { color:0xEEE9DF }); MATS.g7stP = MATS.concrete;
+    V5_PARTS.g7store = function(P){
+      var n0 = blocks.length, hx = P.hx || 6.2, hz = P.hz || 4.4, NS = P.n || 3, y = 0, s, st;
+      var base = addBlock(0, -0.25, 0.5, 2*hx + 3, 0.5, 2*hz + 4, "base", {anchor:true}); kd(base, "box", K.concL, 0, 0.05, 0.8, 2*hx + 2.6, 0.1, 2*hz + 3.4);
+      for(s = 0; s < NS; s++){ var hh = s ? (P.h1 || 3.6) : (P.h0 || 4.6);
+        st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hz, nx:s ? 4 : 3, nz:3, pw:0.9, mw:0.75, fl:s, MT:api.mat("concrete"), deck:"mdC", skin:s ? "wall" : { "z+":"glass", "x+":"glass", "x-":"glass", def:"wall" }, wall:"cpan", split:[2, 1], dk:0.4, tp:K.concD, td:K.concD, tw:s % 2 ? K.cream : K.concL });
+        plainDeck(st.decks, "mdC");
+        // upper-floor piers: concrete look, RC strength (one TNT chips, never drops a floor; E02's g7bk precedent): a bomb up there
+        // dropped the whole store (oneBomb 82 %, E18 gate on main 15/12). The glass ground floor is the only way in.
+        if(s) st.piers.forEach(function(p){ p.key = "g7stP"; p.def = MEMBERS.g7stP; p.hp = p.hp0 = MEMBERS.g7stP.hp; p.tint = K.concL; });
+        (st.panes || []).forEach(function(q, j){ if(H.paneDress) H.paneDress(q, y, hh, j); if(q.a1face === "z+") awning(q, 0, hh/2 - 0.9, Lw(q) - 0.2, 1.1, (j % 2) ? K.awnG : K.awnA, K.awnB); });
+        st.walls.forEach(function(w, k){ var L2 = Lw(w);
+          onF(w, "box", K.white, 0, hh/2 - 0.3, L2, 0.5, 0.1);
+          if(s){ onF(w, "box", K.glassD, 0, 0.1, L2 - 0.5, hh*0.42, 0.07); if((k + s) % 3 === 0) onF(w, "lit", K.lit, 0, 0.1, L2*0.4, hh*0.3, 0.08); } });
+        if(s === 0) api.tip({ piers:st.piers, skin:st.walls.concat(st.panes || []), decks:st.decks, hinge:P.hold != null ? P.hold : 1.5, xz:function(p){ return p.a1x == null ? null : [p.a1x, p.a1z]; } });
+        else { var c0 = st.piers.filter(function(p){ return p.gi == null || true; }); [-1, 1].forEach(function(e){ var p = H.near ? H.near(st.piers, e*hx, hz) : c0[0]; if(p) kd(p, "cyl", K.glass, e*(hx - 0.1), y + hh/2, hz - 0.1, 1.3, hh - 0.6, 1.3); }); }
+        y += hh; }
+      var d = st.decks[0]; kd(d, "box", K.white, 0, y + 0.3, 0, 2*hx + 0.4, 0.6, 2*hz + 0.4);
+      kd(d, "box", K.navy, 0, y + 1.6, hz - 0.6, 2*hx - 3.0, 1.6, 0.25); var i; for(i = 0; i < 7; i++) kd(d, "lit", i % 2 ? K.gold : K.lit, -hx + 2.2 + i*(2*hx - 4.4)/6, y + 1.6, hz - 0.45, 0.6, 0.9, 0.06);
+      [-1, 1].forEach(function(e){ kd(d, "box", K.navy, e*(hx - 1.5), y + 1.2, hz - 0.6, 0.15, 1.8, 0.15); kd(d, "icyl", K.iron, e*(hx - 0.4), y + 1.8, hz - 0.4, 0.08, 3.0, 0.08); kd(d, "box", e > 0 ? K.awnA : K.awnG, e*(hx - 0.4) + 0.5, y + 2.9, hz - 0.4, 1.0, 0.6, 0.04); });
+      kd(d, "box", K.concD, 0, y + 0.9, -hz + 1.6, 3.0, 1.2, 2.0);   // the lift house
+      if(P.bg) bgSet(n0, P.bg);
+      LV7.g7info = Object.assign(LV7.g7info || {}, { store:{ top:y + 3, members:blocks.length - n0 } });
+      return { w:2*hx + 3, d:2*hz + 4 };
+    };
+
+    // ---- E18 g7shop: a narrow two-storey brick shop house beside the store (the easy one): 2 x 2 brick piers (tip rule), a glass
+    // shop window with an awning, a window above, a gable with a round window.
+    V5_PARTS.g7shop = function(P){
+      var n0 = blocks.length, hx = P.hx || 2.2, hz = P.hz || 3.4, y = 0, s, st, g0;
+      var base = addBlock(0, -0.25, 0.5, 2*hx + 1.2, 0.5, 2*hz + 3, "base", {anchor:true}); kd(base, "box", K.concL, 0, 0.05, 0.8, 2*hx + 0.8, 0.1, 2*hz + 2.6);
+      for(s = 0; s < 2; s++){ var hh = s ? 3.0 : 3.6;
+        st = H.boxSt({ y0:y, h:hh, hx:hx, hz:hz, nx:2, nz:2, pw:0.6, mw:0.55, fl:s, MT:api.mat("brick"), deck:"mdB", skin:s ? "wall" : { "z+":"glass", def:"wall" }, wall:"bkw", dk:0.35, tp:K.brickD, td:K.brickD, tw:P.col || K.brickL });
+        plainDeck(st.decks, "mdB"); if(!s) g0 = st;
+        (st.panes || []).forEach(function(q, j){ if(H.paneDress) H.paneDress(q, y, hh, j); if(q.a1face === "z+") awning(q, 0, hh/2 - 0.8, Lw(q) - 0.2, 1.0, P.awA || K.awnG, K.awnB); });
+        st.walls.forEach(function(w){ onF(w, "box", K.cream, 0, hh/2 - 0.15, Lw(w), 0.25, 0.1); if(s && (w.a1face === "z+" || w.a1face === "z-")){ onF(w, "box", K.white, 0, 0.1, 1.3, 1.6, 0.07); onF(w, "box", K.glass, 0, 0.1, 1.0, 1.3, 0.09); } });
+        y += hh; }
+      // the storey rule (ring), not the tip rule: a 2 x 2 house has no middle piers, so the tip rule only dropped it 8 s late (E16 lesson)
+      var rg = api.ring(); g0.piers.forEach(function(p){ if(p.a1x != null) rg(p, 0, p.a1x, p.a1z); });
+      var d = st.decks[0]; kd(d, "prism", P.col || K.brickL, 0, y + 0.9, hz - 0.15, 2*hx, 1.8, 0.3); kd(d, "cyl", K.cream, 0, y + 0.7, hz + 0.02, 0.6, 0.05, 0.6, Math.PI/2);
+      [-1, 1].forEach(function(e){ kq(d, "box", K.ink, e*hx/2, y + 0.9, 0, Math.hypot(hx, 1.8) + 0.1, 0.2, 2*hz + 0.3, 0, 0, -e*Math.atan2(1.8, hx)); });
+      if(P.bg) bgSet(n0, P.bg);
+      return { w:2*hx + 1.2, d:2*hz + 3 };
+    };
+  })();
+
   // ---- g7 L03 "Grand Stage" (keep the blue buildings whole: open the hall first, then tip the stage tower AWAY).
   // g7fly: the stage (fly) tower, 22 m, L32 tip rule on its 8 ground posts. Its two safe faces (front, right) are hidden behind
   // the lobby and the auditorium: they can only be reached once those are down. g7aud: the auditorium (a big hall: curtain,

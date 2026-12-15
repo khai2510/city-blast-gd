@@ -15,12 +15,13 @@ Repo game duy nhất: `khai2510/city-blast-gd` (public).
 | **Làn A / B / C** (màn 1–12 / 13–24 / 25–36) | Claude, 3 phiên | `ws-lv-a`, `ws-lv-b`, `ws-lv-c` | `src/main/wslv-lane-<x>.js` | Tạm dừng từ 12/12 (đã chỉnh 1–10) |
 | **Màn khó trên Mac** (H1–H7, E16–E18…) | Claude trên Mac của Khai | `main` (theo `OWNERS.md` 20/11) | `city-blast/levels-gd/H*`, `E*`, `pipeline7/`, `release/` | Đang chạy: H7 Split Ring, gói dễ 4 |
 | **Feel** (camera, cảm giác nổ, âm thanh, rung) | Claude | `ws-feel` | `src/main/fx*.js`, `check-fix*.js` | FIX-1290 (giới hạn zoom-out) đã lên `next` |
-| **Art** (UI, icon, skin, hình Gemini) | Claude | `ws-art` (`ws-art2` là nhánh cũ) | `src/gemart/`, `docs/art-*` | Skin RSMON + playful v6; chờ 17 hình Gemini |
+| **Art** (UI, icon, skin, hình Gemini) | Claude | `ws-art` | — | **Đóng 15/12.** Đã bàn giao cho Antigravity: `docs/art/ART-HANDOVER.md`. Không nhận việc art mới |
 | **Level-Art** (nhìn và kiến trúc màn) | Claude | `ws-lvart` | `docs/lvart/` | Soát nhìn màn 1–10 |
 | **Level Editor** | Claude | `ws-editor` | `src/editor/` | Editor đồng bộ với game, đã xong |
 | **Monetization** (shop, quảng cáo, IAP, Android) | Claude | `ws-mon` | `src/main/rsmon*.js`, `src/main/shop.js`; bản Android + CI ở floormen | RSMON + RSMON-T1 xong (`?rsmon=1`); chờ Khai làm Play/AdMob/RevenueCat |
 | **R&D** (đối thủ, Royal Smash) | Claude | — | tài liệu trong gói Drive riêng (research-royal-smash/) | Research màn 1–50 Royal Smash đã có |
-| **Antigravity (Gemini)** | Google Antigravity trên Mac của Khai | **`ws-ag`** | `src/gemart/assets-ag/`, `docs/ag/`, `city-blast/AG/OUT/` | Mới vào. Xem mục 2 |
+| **Antigravity (Gemini)**: chủ toàn bộ art 2D, 3D, visual từ 15/12 | Google Antigravity trên Mac của Khai | **`ws-ag`** | `src/gemart/`, `docs/art/`, `docs/ag/`, `src/ag/*.js` (vá chỉ hình ảnh), `city-blast/AG/OUT/` | Xem mục 2 |
+| **Claude = code + tester của Antigravity** | Lead + các scope code | các nhánh code | xem mục 2b | Kiểm mọi đầu ra của Antigravity trước khi gộp |
 
 Luật chung (mọi scope):
 1. Đầu phiên chạy `git pull --rebase`. Push ngay khi xong một việc. Không force-push, không viết lại lịch sử.
@@ -29,22 +30,35 @@ Luật chung (mọi scope):
 4. Không thêm thứ mới vào game (luật, vật phẩm, nút, màn hình, bài học) khi chưa có quyết định của Khai (D-blast-NONEW). Hãy viết thành đề xuất.
 5. Repo public: không secret, key, mật khẩu, dữ liệu cá nhân; không ảnh/video/tên/bố cục của Royal Smash hay Smash Fest; không công trình thật có tên/logo.
 
-## 2. Scope của Antigravity (Gemini): làm phần nó mạnh nhất
+## 2. Scope của Antigravity (Gemini): toàn bộ art (D-blast-AGART, Khai 15/12)
 
-| Việc | Vì sao giao Antigravity | Đầu ra |
+Từ 15/12 Antigravity **chủ** mọi thứ người chơi nhìn thấy. Đọc `docs/art/ART-HANDOVER.md` trước (luật style, danh sách asset, pipeline, việc còn dở).
+
+| Việc | Đầu ra |
+|---|---|
+| **A. Art 2D**: UI, icon, nút, khung, sprite shop/thưởng, hình nền, ảnh store, creative quảng cáo. Làm bằng Gemini và chỉnh tay | PNG/WebP trong `src/gemart/`, kèm `docs/ag/ASSETS.md` (tên, kích thước, prompt) |
+| **B. Visual 3D**: màu và chất liệu toà, texture, đồ trang trí (decor không phải khối vật lý), hiệu ứng nổ/khói/pháo hoa, ánh sáng, bầu trời | Vá hình ảnh trong `src/ag/*.js` (thêm bước của mình vào `build-main.js`, không sửa bước khác) |
+| **C. Soi bằng mắt**: so bản test với Figma, với ART-HANDOVER và với đối thủ (chỉ xem, không lưu ảnh đối thủ) | `docs/ag/REVIEW-<ngày>.md` |
+| **D. Xem video đối thủ** + đọc research R&D (gói Drive: `research-royal-smash/ART-UI-FEEL.md`, `TAKEAWAYS-CITYBLAST.md`) | `docs/ag/RS-VIDEO-NOTES.md` |
+| **E. Việc cần Mac**: chơi trên iPhone/Chrome thật, đo fps, build iOS khi Khai ra lệnh | báo cáo trong `docs/ag/` |
+
+Antigravity **không** đổi: khối vật lý (`bodies`, hp, khớp nối), dữ liệu màn, bot, logic monetization, bước build của scope khác, gộp nhánh. Visual 3D chỉ đổi mesh/màu/texture, không đổi kích thước khối va chạm.
+
+## 2b. Claude: code + tester của Antigravity
+
+Mỗi lần Antigravity ghi `review` trong `SYNC-AG.md`, Lead (hoặc agent Lead giao) kiểm theo cổng dưới đây, rồi ghi PASS / FAIL kèm lý do vào `SYNC-AG.md` và bảng chung **"Claude × Antigravity"** (https://claude.ai/artifact/L32JwED8HDTozce35D7KhQ; Khai mở và share cho Antigravity). FAIL thì trả `back`.
+
+| Cổng | Cách đo | Đạt khi |
 |---|---|---|
-| **A. Vẽ hình bằng Gemini**: 17 hình v6 (M-CHEST, M-CRATE, M-RESCUE, M-RALLY, M-COINPILE, S-COIN1..5, S-BUNDLE-L, S-NOADS, S-STARTER, T-LOT, T-GRASS, T-BRICK, T-SKY), sau đó icon, ảnh store, creative quảng cáo | Gemini tạo hình trực tiếp; Art (Claude) đang phải chờ hình này | PNG/WebP nền trong suốt trong `src/gemart/assets-ag/`, kèm `docs/ag/ASSETS.md` (tên, kích thước, prompt đã dùng) |
-| **B. Soi bằng mắt**: chụp màn hình bản test, so với Figma và với ảnh đối thủ (chỉ xem, không lưu ảnh đối thủ vào repo), liệt kê chỗ lệch | Gemini đọc ảnh/video tốt | `docs/ag/REVIEW-<ngày>.md`, ảnh chụp game của mình |
-| **C. Xem video đối thủ**: xem gameplay Royal Smash màn 1–50, bổ sung vào research (vị trí quảng cáo, nhịp khó, cách dạy) | Gemini đọc video dài | Ghi bằng chữ vào `docs/ag/RS-VIDEO-NOTES.md` (không chép ảnh/video) |
-| **D. Việc cần máy thật (Mac)**: build iOS/TestFlight theo `native/IOS-TESTFLIGHT.md` trong gói Drive riêng, chạy máy ảo Android, chơi thử trên Chrome/iPhone thật, đo fps | Antigravity chạy trên Mac; Claude cloud không có Xcode, máy ảo hay điện thoại | Báo cáo + log trong `docs/ag/`. Upload/nộp chỉ khi Khai ra lệnh |
+| 1. Build | `node src/tools/build-main.js` | 0 lỗi |
+| 2. Load | load check headless, màn 1–10 | 0 lỗi console, game chơi được |
+| 3. Vật lý không đổi | chạy cùng kế hoạch đặt bom trước/sau, so % đổ | kết quả giống hệt |
+| 4. Check scripts | `check-rsmon.js`, h2h 18 điểm, uilint (chữ ≥16 px, nút ≥48 px) | xanh như trước |
+| 5. Nhẹ | dung lượng asset, số draw call, fps headless | không tăng quá 10 % nếu không có lý do |
+| 6. Đúng style | ảnh trước/sau cạnh nhau, đối chiếu ART-HANDOVER và D-blast-ART-TOY | nhìn cùng một bộ, không lạc tông |
+| 7. Repo sạch | không ảnh đối thủ, không công trình thật, không secret | sạch |
 
-Antigravity **không** làm (để Claude giữ, tránh trùng):
-- vật lý, dựng màn, bot đo độ khó, luật màn;
-- logic monetization;
-- `build-main.js`;
-- gộp nhánh.
-
-Nếu cần đổi code: ghi yêu cầu vào `SYNC-AG.md`, Lead giao cho scope sở hữu.
+Claude cũng làm phần **code** khi Antigravity cần: Antigravity ghi yêu cầu vào `SYNC-AG.md`, Lead giao scope sở hữu.
 
 ## 3. Ai gộp, ai duyệt
 

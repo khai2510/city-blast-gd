@@ -1,4 +1,4 @@
-# Năm màn mẫu H1–H5 (20/11/2026)
+# Các màn mẫu H1–H6 (H1–H5 20/11, H6 13/12/2026)
 
 Mỗi màn: bài học → ý tưởng công trình → cơ chế → chuỗi wow → số đo → điều học được. Chi tiết đầy đủ trong `city-blast/levels-gd/L0x/` (spec, summary, log, ảnh).
 
@@ -123,6 +123,22 @@ Mỗi màn: bài học → ý tưởng công trình → cơ chế → chuỗi wo
   - lõi tầng trên dùng `core7`.
 - **21/11:** giữ bản 20/11 (3 tầng, 26 TNT) theo Khai.
 
+## H6 "Sun Steps": dỡ từ trên xuống (L06, 28 TNT, Super Hard, 13/12)
+
+- **Chọn hướng:** Khai bỏ "tháp quật đổ sảnh" (trùng H2), rồi chọn kim tự tháp bậc trong 3 phương án đã kiểm chống trùng (xem `ideation.md`).
+- **Kết cấu:** 4 bậc (20 / 16 / 12 / 8.4 m, mỗi bậc một vòng cột rc quanh chu vi, vách đá cát `cpan`), đền trên đỉnh có mái đá `hard7v` (drop7). Bậc đáy là phòng kho báu có 4 thùng đỏ (`hit7.drums`).
+- **Luật mới `load7`:**
+  - bậc miễn TNT (armor 0.97) khi còn một bậc cao hơn đang đứng, chốt lúc bấm BLAST;
+  - hai cột kề nhau trên vòng gãy thì cả bậc sụp, các cột còn lại gãy lần lượt cách 0.07 s.
+- **Toà phụ:** hai tường sân bóng cổ đối xứng phía sau (`g7court`, luật `tip`), vai "phần dễ".
+- **Chuỗi wow:** năm lần nổ, mỗi lần một bậc sụp xuống bậc dưới; lần cuối đè phòng kho báu, thùng đỏ nổ.
+- **Số đo:** oneBomb 4, allFoot 28, oneWave 24; đường đúng 89% (26/28 TNT, 8 đợt); đường sai 0%.
+- **Lỗi gặp:**
+  - đề xuất trùng công trình đã có (đọc file trước khi đề xuất);
+  - thêm toà phụ làm đường đúng tụt từ 97% xuống 69% vì bot không biết hạ toà phụ;
+  - script bot thêm cuối `tester.js` không thấy biến của IIFE đầu.
+- **Chưa đạt:** hai đợt cuối chỉ dọn mảnh vụn (71 → 89%), chưa phải khoảnh khắc đẹp; chưa có bản vẽ Figma.
+
 ## Điểm chung rút ra
 
 1. Bài học trước, công trình sau. Công trình được chọn vì kết cấu của nó **là** bài học.
@@ -130,3 +146,5 @@ Mỗi màn: bài học → ý tưởng công trình → cơ chế → chuỗi wo
 3. Mỗi màn có bài test riêng: đúng thắng, sai thua. Thiếu bài riêng thì bài học chưa rõ.
 4. Bố cục trục, đối xứng, nhịp đều; khoảng cách do vật lý quyết định.
 5. Ghi thật cái chưa đạt; Khai chơi là vòng cuối; quyết định của Khai giữ nguyên.
+6. Đọc danh sách công trình đã có trước khi đề xuất; trùng loại công trình là trùng.
+7. Luật mới chốt lúc bấm BLAST là cách chắc nhất để "một lượt" không thắng.

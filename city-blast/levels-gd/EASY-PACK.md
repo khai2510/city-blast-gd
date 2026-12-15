@@ -87,3 +87,27 @@ Open points (not hidden):
   **E14** has no `sol` (the base row read 0 % in one blast); the fair player proves it.
 - **Not in the game yet:** E11-E15 wait for PLACE (order agent): `export-easy.js` exports each one as soon as PLACE lists it.
 - `src/g7hard/order-audit.json` still has the 22/11 element rows for E01-E10: re-audit for `check-order.js` (order agent).
+
+## Easy pack 4: E16–E18 (Mac 14/12, Khai: "3 level nữa, giữ đúng qui trình, nhưng làm level dễ, đẩy metrics lên một chút để dễ hơn")
+
+Same process and gate as SLOTS-50 (`gate50.mjs`, BAR N, STEPS=1: fair 3/3 in ≥ 2 blasts, spare ≥ 2, oneBomb < 70 %, 20–75 s;
+allFoot / footOnly / oneWave / curve reported). Elements launched by slot 25 only (wood, brick, concrete, glass, red drums, steps):
+no heavy piece, dark RC, blue, drop7 or layer7, so Agents-Game can place them anywhere from 25 on. Own builders: block `g7 EASY 4`.
+
+**Easier metrics (this pack).** STANDARD-1204 asks Easy/Normal for 70–80 % of the TNT used on a win (20–30 % left). This pack aims
+lower: the fair player uses **50–70 %** and keeps **≥ 4 TNT** on every seed; the budget is still ≥ 10.
+
+| Code | Name | Lesson | TNT | fair 3/3: left · blasts · s | TNT used | oneBomb / lazy | allFoot / footOnly / oneWave | curve jump | at rest | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| E16 | **Cinema Palace** | It falls toward the side you open. | 20 | 8/6/9 · 5/5/5 · 49/51/51 | 55–70 % | 52 / 56 % | 100 / 100 / 100 % | +53 | 0 dead, 0 moved, bonds 524→524 | **PASS** |
+| E17 | **Ferry Terminal** | Red drums blast for free. | 11 | 4/4/4 · 3/3/3 · 34/34/34 | 64 % | 25 / 66 % | 46 / 92 / 48 % | +16 | 0 dead, 0 moved, bonds 229→229 | **PASS** |
+| E18 | **Department Store** | Take the ground floor, the rest follows. | 12 | 6/6/6 · 2/2/2 · 21/22/21 | 50 % | 53 / 64 % | 98 / 96 / 78 % | +59 | 0 dead, 0 moved, bonds 432→432 | **PASS** (15/12, on main) |
+
+Open points (not hidden):
+- **E16 is the longest** of the three (5 blasts, ~50 s): the fair bot clears the two halls one blast at a time. The expert opens two tower
+  legs (65 %, one blast), then one blast per hall.
+- **oneWave 100 % on E16, 94 % on E18:** all the TNT in one blast still wins. Relaxed for easy levels (EASY-PACK assumptions).
+- **E18 rebuilt 15/12:** the store and shops had the E16 pier-count fault (4 or 2 piers a face under the tip rule). Now: glass ground floor 3 x 3 piers (tip rule), upper floors 4 x 3 piers with RC strength in a concrete look (one TNT up there only chips, oneBomb 82 → 53 %), shop houses on the storey rule. `sol` reads 63 % (one blast).
+- **Curve jump > 40** on E16 / E18 (the tip lesson: the second bomb is the one that drops it), as E02 / E12.
+- **Not in the game yet:** placing them is Agents-Game's (PLACE). Test link: `CDNLd5gsjLaTaPGT7W4pes`, built on the current main (56 levels): E16 = level 57, E17 = 58, E18 = 59, H7 = 60, H6 = 61, so nothing overlaps a main level number (Khai 15/12). `build.mjs` now adds only the level data when the base already carries the engine.
+- **Figma sheets (15/12):** file "City Blast — Level Designs", frames "E16 · Cinema Palace", "E17 · Ferry Terminal", "E18 · Department Store" (front elevation 1 m = 22 px, plan, how it plays, roles). Images: `E16/cinema-fig.png`, `E17/ferry-fig.png`, `E18/store-fig.png`.
