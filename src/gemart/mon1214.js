@@ -96,7 +96,7 @@
   "#rsmPop[aria-label=gift] .grid{gap:14px!important}",
   "#rsmPop[aria-label=gift] .card h3{white-space:nowrap!important;max-width:none!important}#rsmPop[aria-label=gift] .card .x{position:fixed!important;top:max(56px,env(safe-area-inset-top));right:16px!important;left:auto!important}",
   "#rsmPop[aria-label=gift] .grid button:not(.open){filter:drop-shadow(0 0 0 #FFD84A) drop-shadow(0 0 8px rgba(255,216,74,.75)) drop-shadow(0 6px 0 rgba(10,30,90,.45))!important}",
-  "#rsmPop[aria-label=gift] .grid button.open{font-size:17px!important;padding:0 6px!important}",
+  "#rsmPop[aria-label=gift] .grid button.open{font-size:15px!important;padding:0 6px!important;white-space:normal!important;word-break:break-word}",
   "#rsmPop[aria-label=gift] .grid button{min-height:118px!important;filter:drop-shadow(0 6px 0 rgba(10,30,90,.45))}",
   ".m14tmr{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 12px 3px 4px;border-radius:14px;background:#2B2140;color:#fff;font:400 20px/1 'Bebas Neue',ULClean}.m14tmr img{width:22px;height:22px}",
   "#rsmCont .m14well{padding:8px 12px 10px;margin:6px 0 0}#rsmCont .m14well .m14med{width:104px;height:104px;margin:0 auto}",
