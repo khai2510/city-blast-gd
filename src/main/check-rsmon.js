@@ -14,6 +14,7 @@
  *   T1b  D-blast-RSMON-T1: a loss on L2 (fresh save) shows no "+5 TNT" and no real-money pack; L5 shows "+5 TNT" but no pack
  *   T1a  shop: no "-NN%", no crossed-out price; bundle tags are +13% / +29% / +57% VALUE (fake ones injected are stripped / corrected)
  *   T1c  Piggy auto pop-up: off in the first session, off before L5, off when another pop-up is up; on otherwise
+ *   T1d  short of coins with the packs on offer: the packs come first, the grey "+5 TNT" under them
  *   E    no page error in any run */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -66,7 +67,7 @@ const lose = async (p) => { await p.evaluate(() => __blast.rsmon._finish()); awa
       const hb = await p.evaluate(() => __blast.rsmon.hardOrBoss(24));
       item('C1', 'loss -> +5 TNT · 300, packs only if Hard/Boss (' + hb + '); pay -> plan, +5 TNT, -300', a1.cont.shown && a1.cont.price === 300 && a1.cont.car === hb && a2.phase === 'plan' && a2.left === a0.left + 5 && a2.coins === a1.coins - 300, JSON.stringify({ before: a0.left, after: a2.left, coins: [a1.coins, a2.coins] }));
       await lose(p); const b1 = await st(p); await shot(p, '05-lose-700'); await p.click('#rsmCar button[data-id="cb.buildercrate"]'); await p.waitForTimeout(1300); const b2 = await st(p);
-      item('C2', '2nd loss -> 700; $4.99 pack -> +5 TNT, +2 Ball, +2 Net, coins kept', b1.cont.price === 700 && b1.cont.car && b2.phase === 'plan' && b2.left === b1.left + 5 && b2.coins === b1.coins && (b2.bst.wreck | 0) === (b1.bst.wreck | 0) + 2 && (b2.bst.net | 0) === (b1.bst.net | 0) + 2, JSON.stringify({ left: [b1.left, b2.left], wreck: [b1.bst.wreck, b2.bst.wreck], net: [b1.bst.net, b2.bst.net] }));
+      item('C2', '2nd loss -> 700; $4.99 pack -> +5 TNT, +2 Ball, +2 Net, coins kept', b1.cont.price === 700 && b1.cont.car && b1.cont.goFirst && b2.phase === 'plan' && b2.left === b1.left + 5 && b2.coins === b1.coins && (b2.bst.wreck | 0) === (b1.bst.wreck | 0) + 2 && (b2.bst.net | 0) === (b1.bst.net | 0) + 2, JSON.stringify({ left: [b1.left, b2.left], wreck: [b1.bst.wreck, b2.bst.wreck], net: [b1.bst.net, b2.bst.net] }));
       await lose(p); const c3 = await st(p); item('C3', '3rd loss -> no continue left', !c3.cont.shown, JSON.stringify(c3.cont));
       await p.click('#rNext'); await p.waitForTimeout(600); const w1 = await st(p); await shot(p, '06-warn');
       await p.click('#rsmPop .lnk'); await p.waitForTimeout(1500); const w2 = await st(p);
@@ -85,6 +86,12 @@ const lose = async (p) => { await p.evaluate(() => __blast.rsmon._finish()); awa
       await p.evaluate(() => __blast.start(4)); await p.waitForFunction(() => __blast.state().phase === 'plan', null, { timeout: 120000 }); await p.waitForTimeout(800);
       await lose(p); const t5 = await st(p); const hb5 = await p.evaluate(() => __blast.rsmon.hardOrBoss(4)); await shot(p, '09-lose-L5');
       item('T1b', 'L2 loss: no +5 TNT, no pack; L5 loss: +5 TNT, no pack', !t2.cont.shown && !t2.cont.car && t5.cont.shown && !t5.cont.car && !hb5, JSON.stringify({ L2: t2.cont, L5: t5.cont, hb5 }));
+      await p.context().close(); }
+    // T1d: 100 coins, 2nd loss of L25 -> packs first, grey +5 TNT under them
+    { const p = await open(Q, { save: { cv: 6, level: 24, coins: 100, upg: {}, shop: { sess: 2 } }, rsm: { lives: 5, st: { n: 0, cool: 0, ch: {} }, pg: { w: 0, row: 0, auto: '' }, dg: {}, fl: { i: 24, n: 1 } } });
+      await p.evaluate(() => __blast.start(24)); await p.waitForFunction(() => __blast.state().phase === 'plan', null, { timeout: 120000 }); await p.waitForTimeout(800);
+      await lose(p); const d = await st(p); const dis = await p.evaluate(() => { const g = document.querySelector('#rsmCont .rsmGo'); return !!g && g.disabled; }); await shot(p, '11-short-packs-first');
+      item('T1d', 'short of coins + packs: packs first, grey +5 TNT under them', d.cont.shown && d.cont.car && !d.cont.goFirst && dis, JSON.stringify({ cont: d.cont, dis }));
       await p.context().close(); }
     // T1a + T1c: a returning player (3rd session) at L25
     { const p = await open(Q, { save: { cv: 6, level: 24, coins: 1200, upg: {}, shop: { sess: 2 } }, rsm: { lives: 5, st: { n: 0, cool: 0, ch: {} }, pg: { w: 4, row: 2, auto: '' }, dg: {} } });

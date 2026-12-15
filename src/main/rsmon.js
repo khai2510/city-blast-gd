@@ -128,7 +128,7 @@ var css = document.createElement("style"); css.id = "rsmCss"; css.textContent = 
 "#rsmLives small{font-size:13px;opacity:.8}","#rsmLives.hidden,#rsmHome button.hidden,#rsmHome .dot.hidden{display:none}",
 "#rsmCont{margin-top:8px}",
 "#rsmCont .rsmGo{width:100%;min-height:56px;border-radius:16px;border:3px solid #1E3A12;background:#5BC236;color:#fff;font:800 20px/1 Barlow,Nunito,system-ui;box-shadow:0 4px 0 #1E3A12}",
-"#rsmCont .rsmGo[disabled]{background:#B9C2B0;color:#4A5244}",
+"#rsmCont .rsmGo[disabled]{background:#B9C2B0;color:#4A5244}","#rsmCont .rsmGo.rsmLow{margin-top:10px;min-height:48px;font-size:17px;box-shadow:none}",
 "#rsmCont .need{font:700 16px/1.3 Barlow,Nunito,system-ui;color:#4A5244;margin:6px 0 0}",
 "#rsmCar{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:10px;padding-bottom:4px}",
 "#rsmCar .pk{flex:0 0 86%;scroll-snap-align:center;border-radius:14px;border:3px solid #1E3A12;background:#FFF1C9;padding:10px;display:flex;align-items:center;gap:10px;text-align:left}",
@@ -168,11 +168,14 @@ function syncCont(){
   var r = lastResult, on = contOk(r) && !rvShown();
   cont.classList.toggle("hidden", !on); if(!on) return;
   var c = CONT[A.cont], can = save.coins >= c, resc = $("rRescue"); if(resc) resc.classList.add("hidden");
-  var h = '<button type="button" class="rsmGo" data-a="cont"' + (can ? "" : " disabled") + ' aria-label="Five more TNT for ' + c + ' coins">+5 TNT · ' + fmt(c) + ' coins</button>' +
-    (can ? "" : '<p class="need">You have ' + fmt(save.coins) + ' coins</p>');
-  if(packsOk()) h += '<div id="rsmCar" aria-label="Offers">' + ["cb.rescuekit", "cb.buildercrate"].map(function(id){ var p = SKU[id], bits = ["+5 TNT"];
+  var go = '<button type="button" class="rsmGo' + (can ? "" : " rsmLow") + '" data-a="cont"' + (can ? "" : " disabled") + ' aria-label="Five more TNT for ' + c + ' coins">+5 TNT · ' + fmt(c) + ' coins</button>' +
+    (can ? "" : '<p class="need">You have ' + fmt(save.coins) + ' coins</p>'), h = "", pk = packsOk();
+  // short of coins with packs on offer: the packs lead, the grey "+5 TNT" drops under them (Lead 15/12, REVIEW-ART-1215b P1-4)
+  if(can || !pk) h = go;
+  if(pk) h += '<div id="rsmCar" aria-label="Offers">' + ["cb.rescuekit", "cb.buildercrate"].map(function(id){ var p = SKU[id], bits = ["+5 TNT"];
       if(p.coins) bits.push("+" + fmt(p.coins) + " coins"); Object.keys(p.b).forEach(function(k){ bits.push("+" + p.b[k] + " " + bName(k)); });
       return '<div class="pk"><div><b>' + p.name + '</b>' + bits.join(" · ") + '</div><button type="button" data-a="buy" data-id="' + id + '"' + (BUSY ? " disabled" : "") + ' aria-label="Buy ' + p.name + ' for ' + price(id) + '">' + (BUSY === id ? "···" : price(id)) + '</button></div>'; }).join("") + '</div>';
+  if(!can && pk) h += go;
   cont.innerHTML = h; $("rNext").classList.add("sh2Sec2"); lg("cont_offer:" + (A.cont + 1));
 }
 cont.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("button"); if(!b || b.disabled) return; try{ audioInit(); snd("ui_tap"); }catch(x){}
@@ -320,7 +323,7 @@ bbRv.addEventListener("click", function(){ var k = bbRv.dataset.k; if(!k || A.rv
 
 window.__blast.rsmon = {
   on:true, log:function(){ return LOG.slice(); }, state:function(){ regen(); var o = R(); return { lives:o.lives, inf:infOn(), streak:o.st.n, cool:o.st.cool, piggy:pig(), pigW:o.pg.w, row:o.pg.row, gift:o.dg, cont:A.cont, front:A.front, pend:A.pend }; },
-  cont:function(){ return { shown:!cont.classList.contains("hidden"), price:CONT[A.cont] || null, car:!!$("rsmCar") }; },
+  cont:function(){ var g = cont.querySelector(".rsmGo"), k = $("rsmCar"); return { shown:!cont.classList.contains("hidden"), price:CONT[A.cont] || null, car:!!k, goFirst:!!g && (!k || !!(g.compareDocumentPosition(k) & 4)) }; },
   contOk:function(r){ return contOk(r || lastResult); }, doContinue:doContinue, syncCont:syncCont,
   pop:function(){ return { open:!pop.classList.contains("hidden"), kind:POP.kind }; }, popClose:popClose, piggy:piggy, rally:rally, gift:gift, moreLives:moreLives,
   pigVal:pigVal, giftSet:giftSet, set:function(k, v){ var o = R(); if(k === "lives") o.lives = v; if(k === "streak") o.st.n = v; if(k === "cool") o.st.cool = v; if(k === "pigW") o.pg.w = v; if(k === "row") o.pg.row = v; if(k === "inf") o.inf = v; writeSave(); syncHome(); },
