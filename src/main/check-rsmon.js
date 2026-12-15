@@ -5,12 +5,15 @@
  *   H1   Home column (hearts L21+, Rally, Piggy, Gift) on screen, targets >= 48 px, inside the viewport
  *   G1   Daily Gift: pick 1 of 9 -> reward paid once, all 9 flip, the badge goes, a 2nd pick the same day does nothing
  *   P1   Piggy: 4 wins = 150 coins; break it (simulated $1.99) -> +150 coins, piggy back to 0
- *   C1   lose on a first-time level -> "+5 TNT · 300 coins" + 2 packs (iapdev); pay -> plan, +5 TNT, -300 coins
- *   C2   2nd loss -> 700 coins; a pack ($4.99) -> +5 TNT, +2 Ball, +2 Net, no coins taken
+ *   C1   lose on a first-time level -> "+5 TNT · 300 coins" (+ 2 packs only on Hard/Boss: T1); pay -> plan, +5 TNT, -300 coins
+ *   C2   2nd loss -> 700 coins + the 2 packs (T1: from the 2nd loss); a pack ($4.99) -> +5 TNT, +2 Ball, +2 Net, no coins taken
  *   C3   3rd loss -> no continue left
  *   W1   leaving with Crew Rally 3/7 -> "Give up?" once; Give up -> streak 0 + 30 min cooldown, 1 heart lost (L21+)
  *   L1   0 hearts: Play is blocked by More Lives; "▶ +1 heart" (stub ad) -> 1 heart
  *   K1   Hard (not Boss) pays 30 base, Normal 10, Boss 30
+ *   T1b  D-blast-RSMON-T1: a loss on L2 (fresh save) shows no "+5 TNT" and no real-money pack; L5 shows "+5 TNT" but no pack
+ *   T1a  shop: no "-NN%", no crossed-out price; bundle tags are +13% / +29% / +57% VALUE (fake ones injected are stripped / corrected)
+ *   T1c  Piggy auto pop-up: off in the first session, off before L5, off when another pop-up is up; on otherwise
  *   E    no page error in any run */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -26,7 +29,7 @@ const item = (id, name, ok, note) => { R.push({ id, name, ok: !!ok, note: note =
 let browser;
 async function open(q, seed) {
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
-  const p = await ctx.newPage(); p.on('pageerror', e => errs.push((q || '') + ' ' + e.message.slice(0, 200)));
+  const p = await ctx.newPage(); p.on('pageerror', e => errs.push((q || '') + ' ' + e.message.slice(0, 200) + (process.env.STK ? ' @ ' + (e.stack||'').split('\n').slice(1,3).join(' ') : '')));
   await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
   await p.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(THREE), contentType: 'application/javascript' }));
   await p.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(RAPIER), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
@@ -60,9 +63,10 @@ const lose = async (p) => { await p.evaluate(() => __blast.rsmon._finish()); awa
       await p.evaluate(() => __blast.start(24)); await p.waitForFunction(() => __blast.state().phase === 'plan', null, { timeout: 120000 }); await p.waitForTimeout(800);
       const a0 = await st(p); await lose(p); const a1 = await st(p); await shot(p, '04-lose-300');
       await p.click('#rsmCont .rsmGo'); await p.waitForTimeout(800); const a2 = await st(p);
-      item('C1', 'loss -> +5 TNT · 300 + 2 packs; pay -> plan, +5 TNT, -300', a1.cont.shown && a1.cont.price === 300 && a1.cont.car && a2.phase === 'plan' && a2.left === a0.left + 5 && a2.coins === a1.coins - 300, JSON.stringify({ before: a0.left, after: a2.left, coins: [a1.coins, a2.coins] }));
+      const hb = await p.evaluate(() => __blast.rsmon.hardOrBoss(24));
+      item('C1', 'loss -> +5 TNT · 300, packs only if Hard/Boss (' + hb + '); pay -> plan, +5 TNT, -300', a1.cont.shown && a1.cont.price === 300 && a1.cont.car === hb && a2.phase === 'plan' && a2.left === a0.left + 5 && a2.coins === a1.coins - 300, JSON.stringify({ before: a0.left, after: a2.left, coins: [a1.coins, a2.coins] }));
       await lose(p); const b1 = await st(p); await shot(p, '05-lose-700'); await p.click('#rsmCar button[data-id="cb.buildercrate"]'); await p.waitForTimeout(1300); const b2 = await st(p);
-      item('C2', '2nd loss -> 700; $4.99 pack -> +5 TNT, +2 Ball, +2 Net, coins kept', b1.cont.price === 700 && b2.phase === 'plan' && b2.left === b1.left + 5 && b2.coins === b1.coins && (b2.bst.wreck | 0) === (b1.bst.wreck | 0) + 2 && (b2.bst.net | 0) === (b1.bst.net | 0) + 2, JSON.stringify({ left: [b1.left, b2.left], wreck: [b1.bst.wreck, b2.bst.wreck], net: [b1.bst.net, b2.bst.net] }));
+      item('C2', '2nd loss -> 700; $4.99 pack -> +5 TNT, +2 Ball, +2 Net, coins kept', b1.cont.price === 700 && b1.cont.car && b2.phase === 'plan' && b2.left === b1.left + 5 && b2.coins === b1.coins && (b2.bst.wreck | 0) === (b1.bst.wreck | 0) + 2 && (b2.bst.net | 0) === (b1.bst.net | 0) + 2, JSON.stringify({ left: [b1.left, b2.left], wreck: [b1.bst.wreck, b2.bst.wreck], net: [b1.bst.net, b2.bst.net] }));
       await lose(p); const c3 = await st(p); item('C3', '3rd loss -> no continue left', !c3.cont.shown, JSON.stringify(c3.cont));
       await p.click('#rNext'); await p.waitForTimeout(600); const w1 = await st(p); await shot(p, '06-warn');
       await p.click('#rsmPop .lnk'); await p.waitForTimeout(1500); const w2 = await st(p);
@@ -74,6 +78,37 @@ const lose = async (p) => { await p.evaluate(() => __blast.rsmon._finish()); awa
       const k = await p.evaluate(() => { const T = __blast.tap2; return { hard: T.payout(20, { tier: 'H' }), normal: T.payout(10, { tier: 'N' }), boss: T.payout(30, { boss: true, tier: 'SH' }) }; });
       item('K1', 'Hard pays 30 base, Normal 10, Boss 30', k.hard === 30 && k.normal === 10 && k.boss === 30, JSON.stringify(k));
       await p.context().close(); }
+    // T1b: tutorial levels: no continue / no packs on L2; continue but no packs on L5 (first loss, not Hard)
+    { const p = await open(Q, { save: { cv: 6, level: 1, coins: 0, upg: {} } });
+      await p.evaluate(() => __blast.start(1)); await p.waitForFunction(() => __blast.state().phase === 'plan', null, { timeout: 120000 }); await p.waitForTimeout(800);
+      await lose(p); const t2 = await st(p); await shot(p, '08-lose-L2');
+      await p.evaluate(() => __blast.start(4)); await p.waitForFunction(() => __blast.state().phase === 'plan', null, { timeout: 120000 }); await p.waitForTimeout(800);
+      await lose(p); const t5 = await st(p); const hb5 = await p.evaluate(() => __blast.rsmon.hardOrBoss(4)); await shot(p, '09-lose-L5');
+      item('T1b', 'L2 loss: no +5 TNT, no pack; L5 loss: +5 TNT, no pack', !t2.cont.shown && !t2.cont.car && t5.cont.shown && !t5.cont.car && !hb5, JSON.stringify({ L2: t2.cont, L5: t5.cont, hb5 }));
+      await p.context().close(); }
+    // T1a + T1c: a returning player (3rd session) at L25
+    { const p = await open(Q, { save: { cv: 6, level: 24, coins: 1200, upg: {}, shop: { sess: 2 } }, rsm: { lives: 5, st: { n: 0, cool: 0, ch: {} }, pg: { w: 4, row: 2, auto: '' }, dg: {} } });
+      await p.evaluate(() => __blast.shop.open()); await p.waitForTimeout(800);
+      const tag = await p.evaluate(async () => { const L = document.getElementById('sh2List');
+        const bun = L.querySelector('[data-card="cb.bundle.small"]'), sta = L.querySelector('[data-card="cb.starter"]');
+        const a = document.createElement('span'); a.textContent = 'x2 VALUE'; bun && bun.appendChild(a);
+        const o = document.createElement('span'); o.textContent = '-65%'; const w = document.createElement('span'); w.textContent = '$8.99'; w.style.textDecoration = 'line-through';
+        if (sta) { sta.appendChild(o); sta.appendChild(w); } await new Promise(r => setTimeout(r, 100));
+        const txt = [].map.call(L.querySelectorAll('*'), e => e.childElementCount ? '' : (e.textContent || '').trim()).filter(Boolean);
+        const lt = [].filter.call(L.querySelectorAll('*'), e => getComputedStyle(e).textDecorationLine.indexOf('line-through') >= 0 && !e.childElementCount && /\d/.test(e.textContent)).length;
+        return { pct: txt.filter(t => /^-\s*\d+\s*%$/.test(t)), lt, xv: txt.filter(t => /^x[\d.]+ VALUE$/i.test(t)), real: txt.filter(t => /^\+\d+% VALUE$/.test(t)), sta: !!sta, bun: !!bun }; });
+      await shot(p, '10-shop'); await p.evaluate(() => __blast.shop.close());
+      item('T1a', 'shop: no -NN%, no crossed-out price, no xN VALUE; small bundle tag -> +13% VALUE', tag.sta && tag.bun && !tag.pct.length && !tag.lt && !tag.xv.length && tag.real.indexOf('+13% VALUE') >= 0, JSON.stringify(tag));
+      const c = await p.evaluate(() => { const m = __blast.rsmon, r = {}; r.ret = m.pigAutoOk(); const d = document.getElementById('sh2Pop'); d.classList.remove('hidden'); r.other = m.otherPop(); d.classList.add('hidden');
+        return r; });
+      item('T1c', 'Piggy auto: on for a returning L25 player, blocked when another pop-up is up', c.ret && c.other, JSON.stringify(c));
+      await p.context().close(); }
+    { const p = await open(Q, { save: { cv: 6, level: 24, coins: 1200, upg: {} }, rsm: { lives: 5, st: { n: 0, cool: 0, ch: {} }, pg: { w: 4, row: 2, auto: '' }, dg: {} } });
+      const f = await p.evaluate(() => ({ first: __blast.shop.flags().firstSession, ok: __blast.rsmon.pigAutoOk() }));
+      item('T1c1', 'Piggy auto: off in the first session', f.first && !f.ok, JSON.stringify(f)); await p.context().close(); }
+    { const p = await open(Q, { save: { cv: 6, level: 3, coins: 1200, upg: {}, shop: { sess: 2 } }, rsm: { lives: 5, st: { n: 0, cool: 0, ch: {} }, pg: { w: 4, row: 2, auto: '' }, dg: {} } });
+      const f = await p.evaluate(() => ({ first: __blast.shop.flags().firstSession, lv: __blast.state().level, ok: __blast.rsmon.pigAutoOk() }));
+      item('T1c2', 'Piggy auto: off before L5 (save.level 3)', !f.first && !f.ok, JSON.stringify(f)); await p.context().close(); }
   } catch (e) { item('RUN', 'check ran to the end', false, e.message.slice(0, 200)); }
   item('E', 'no page error', !errs.length, errs.slice(0, 3).join(' | '));
   await browser.close();

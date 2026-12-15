@@ -14,6 +14,11 @@
 //  M6  RS-5 A  Lives from L21: 5 hearts, -1 per lost attempt on L21+, +1 every 10 min; More Lives = ▶ +1 or refill 300 coins;
 //              30 min infinite lives after a Boss win. RS-8 B: Daily Gift, pick 1 of 9 cards then all flip. No pass.
 //  RS-6 A      interstitials unchanged (D-blast-SHOP rules in main/shop.js).
+//  T1  D-blast-RSMON-T1 (15/12/2026, review REVIEW-ART-1215): (a) no crossed-out price / "-NN%" anywhere in the shop, bundle
+//              tags are the real value (+13% / +29% / +57%, booster prices 120/100/130 coins vs 302 coins per $) or none;
+//              (b) lose card: "+5 TNT" from L5, the 2 real-money packs from L10 and only on Hard/Boss or from the 2nd loss of
+//              the level; (c) Piggy never auto-opens in the first session or before L5, and at most 1 auto pop-up per return
+//              to Home (intro / new-booster card > No Ads > Piggy).
 // Test hook: window.__blast.rsmon.
 try{ (function(){
 if(QS.get("rsmon") === "0" || (QS.get("rsmon") !== "1" && !(window.CB_MON && window.CB_MON.rsmon))) return;   // web: ?rsmon=1; native app: monetization.json "rsmon"
@@ -72,7 +77,11 @@ function giveInf(min){ var o = R(); o.inf = Math.max(NOW(), o.inf || 0) + min*MI
 // ---- per-attempt state
 var A = { front:false, cont:0, pend:false, warned:false, rvB:{} };
 var CONT = [300, 700];
-function contOk(r){ return !!r && !r.ok && !manual && phase === "done" && screen === "result" && (r.code === "pct" || r.code === "core" || r.code === "height") && A.cont < CONT.length; }
+var TNT_FROM = 4, PACK_FROM = 9, PIG_FROM = 4;   // T1: levelIdx 4 = L5, 9 = L10
+function hardOrBoss(i){ var Lv = LEVELS[i == null ? levelIdx : i]; return !!Lv && (!!Lv.boss || isHard(Lv)); }
+function losses(i){ var f = R().fl; return f && f.i === i ? f.n | 0 : 0; }
+function packsOk(){ return storeOn() && levelIdx >= PACK_FROM && (hardOrBoss() || losses(levelIdx) >= 2); }
+function contOk(r){ return !!r && !r.ok && !manual && phase === "done" && screen === "result" && levelIdx >= TNT_FROM && (r.code === "pct" || r.code === "core" || r.code === "height") && A.cont < CONT.length; }
 function rvShown(){ var b = $("sh2Rv"); return !!b && !b.classList.contains("hidden"); }
 function doContinue(paid){
   var r = lastResult; if(!r || r.ok || phase !== "done") return false;
@@ -161,7 +170,7 @@ function syncCont(){
   var c = CONT[A.cont], can = save.coins >= c, resc = $("rRescue"); if(resc) resc.classList.add("hidden");
   var h = '<button type="button" class="rsmGo" data-a="cont"' + (can ? "" : " disabled") + ' aria-label="Five more TNT for ' + c + ' coins">+5 TNT · ' + fmt(c) + ' coins</button>' +
     (can ? "" : '<p class="need">You have ' + fmt(save.coins) + ' coins</p>');
-  if(storeOn()) h += '<div id="rsmCar" aria-label="Offers">' + ["cb.rescuekit", "cb.buildercrate"].map(function(id){ var p = SKU[id], bits = ["+5 TNT"];
+  if(packsOk()) h += '<div id="rsmCar" aria-label="Offers">' + ["cb.rescuekit", "cb.buildercrate"].map(function(id){ var p = SKU[id], bits = ["+5 TNT"];
       if(p.coins) bits.push("+" + fmt(p.coins) + " coins"); Object.keys(p.b).forEach(function(k){ bits.push("+" + p.b[k] + " " + bName(k)); });
       return '<div class="pk"><div><b>' + p.name + '</b>' + bits.join(" · ") + '</div><button type="button" data-a="buy" data-id="' + id + '"' + (BUSY ? " disabled" : "") + ' aria-label="Buy ' + p.name + ' for ' + price(id) + '">' + (BUSY === id ? "···" : price(id)) + '</button></div>'; }).join("") + '</div>';
   cont.innerHTML = h; $("rNext").classList.add("sh2Sec2"); lg("cont_offer:" + (A.cont + 1));
@@ -187,12 +196,12 @@ showResult = function(){
   var r = lastResult, res = sr0.apply(this, arguments);
   try{
     if(r && !manual){
-      if(r.ok){ A.pend = false;
+      if(r.ok){ A.pend = false; if(R().fl && R().fl.i === levelIdx) delete R().fl;
         if(A.front){ var o = R(); o.pg.w++; o.pg.row = (o.pg.row | 0) + 1; var got = stWin(); writeSave();
           if(got && got.length) setTimeout(function(){ toast("Crew Rally chest: " + got.join(", ")); }, 900); }
         var Lv = LEVELS[levelIdx]; if(Lv && Lv.boss && livesOn(levelIdx)) giveInf(30);
         cont.classList.add("hidden");
-      } else { A.pend = true; syncCont(); }
+      } else { A.pend = true; var o2 = R(); if(!o2.fl || o2.fl.i !== levelIdx) o2.fl = { i:levelIdx, n:0 }; o2.fl.n++; writeSave(); syncCont(); }
     }
   }catch(e){ console.error("rsmon result", e); }
   return res;
@@ -220,8 +229,13 @@ var bp0 = bstPlay;
 bstPlay = function(i){ try{ commitLoss(); }catch(e){} if(!livesGate(typeof i === "number" ? i : save.level)) return; return bp0.apply(this, arguments); };
 var gh0 = goHome;
 goHome = function(){ try{ commitLoss(); }catch(e){} var r = gh0.apply(this, arguments);
-  try{ syncHome(); var o = R(); if(storeOn() && o.pg.row >= 2 && o.pg.row % 2 === 0 && o.pg.auto !== today() && pig() > 0 && screen === "title" && !POP.kind){ o.pg.auto = today(); writeSave(); setTimeout(function(){ if(screen === "title" && !POP.kind) piggy("auto"); }, 700); } }catch(e){}
+  try{ syncHome(); var o = R(); if(pigAutoOk()){ setTimeout(function(){ if(pigAutoOk() && !otherPop()){ o.pg.auto = today(); writeSave(); piggy("auto"); } else lg("piggy_auto_skip"); }, 700); } }catch(e){}
   return r; };
+
+// T1 (c): Piggy auto pop-up never in the first session, never before L5, and never on top of another pop-up of this Home return
+function pigAutoOk(){ var o = R(); return storeOn() && !SH.flags().firstSession && save.level >= PIG_FROM && o.pg.row >= 2 && o.pg.row % 2 === 0 && o.pg.auto !== today() && pig() > 0 && screen === "title" && !POP.kind; }
+function vis(id){ var e = $(id); return !!e && !e.classList.contains("hidden") && e.getBoundingClientRect().width > 0; }
+function otherPop(){ return !!document.getElementById("inCard") || vis("bNew") || vis("sh2Pop") || vis("sh2Win"); }
 
 // ---- M6 More Lives
 function moreLives(){ regen(); var o = R();
@@ -284,6 +298,15 @@ var hl0 = homeLabels; homeLabels = function(){ var r = hl0.apply(this, arguments
 setInterval(function(){ if(screen === "title") syncHome(); }, 1000);
 syncHome();
 
+// ---- T1 (a) honest shop tags: no crossed-out "was" price or "-NN%" (never sold at that price); bundle tag = real value or none
+var TAG = { "cb.bundle.small":"+13%", "cb.bundle.builder":"+29%", "cb.bundle.mega":"+57%" };
+function truth(){ var L = $("sh2List"); if(!L) return 0; var n = 0;
+  [].forEach.call(L.querySelectorAll("*"), function(e){ var t = (e.childElementCount ? "" : e.textContent || "").trim(), cs = getComputedStyle(e);
+    if(/^-\s*\d+\s*%$/.test(t) || (cs.textDecorationLine || cs.textDecoration || "").indexOf("line-through") >= 0 && /\$|\d/.test(t)){ e.remove(); n++; return; }
+    if(/^x\s*[\d.]+\s*VALUE$/i.test(t)){ var c = e.closest("[data-card]"), g = c && TAG[c.dataset.card]; if(g){ e.textContent = g + " VALUE"; } else e.remove(); n++; } });
+  if(n) lg("truth:" + n); return n; }
+var shopL = $("sh2List"); if(shopL && window.MutationObserver){ var tq = 0; new MutationObserver(function(){ if(tq) return; tq = 1; Promise.resolve().then(function(){ tq = 0; truth(); }); }).observe(shopL, { childList:true, subtree:true }); }
+
 // ---- M5 empty booster: "▶ +1 Free" on the Get more sheet (once per booster per level)
 var bbRv = document.createElement("button"); bbRv.type = "button"; bbRv.id = "rsmBbRv"; bbRv.className = "big mint hidden"; bbRv.style.marginTop = "8px";
 var bb = $("bbBuy"); if(bb && bb.parentNode) bb.parentNode.insertBefore(bbRv, bb.nextSibling);
@@ -301,7 +324,7 @@ window.__blast.rsmon = {
   contOk:function(r){ return contOk(r || lastResult); }, doContinue:doContinue, syncCont:syncCont,
   pop:function(){ return { open:!pop.classList.contains("hidden"), kind:POP.kind }; }, popClose:popClose, piggy:piggy, rally:rally, gift:gift, moreLives:moreLives,
   pigVal:pigVal, giftSet:giftSet, set:function(k, v){ var o = R(); if(k === "lives") o.lives = v; if(k === "streak") o.st.n = v; if(k === "cool") o.st.cool = v; if(k === "pigW") o.pg.w = v; if(k === "row") o.pg.row = v; if(k === "inf") o.inf = v; writeSave(); syncHome(); },
-  iap:{ next:function(m){ NEXT = m; }, buy:buy }, stWin:stWin, stLose:stLose, commitLoss:commitLoss,
+  iap:{ next:function(m){ NEXT = m; }, buy:buy }, truth:truth, tags:TAG, packsOk:packsOk, hardOrBoss:hardOrBoss, losses:losses, pigAutoOk:pigAutoOk, otherPop:otherPop, stWin:stWin, stLose:stLose, commitLoss:commitLoss,
   _finish:function(){ finish(); return lastResult; }   // test only: end the attempt now (an untouched level = a 0 % loss)
 };
 lg("rsmon on");
