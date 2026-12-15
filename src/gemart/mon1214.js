@@ -86,7 +86,7 @@
   "@keyframes m14bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}",
   "#rsmPop:not(.hidden) .card,#rsmCont:not(.hidden){animation:m14in .34s cubic-bezier(.2,.9,.3,1.2) both}",
   "#rsmCont .rsmGo:not([data-id]):not([disabled]),#rsmPop .big2[data-a=keep]:not([disabled]){animation:m14pulse 1.6s ease-in-out .6s 3}",
-  "html.rm #rsmCont .rsmGo,html.rm #rsmPop .big2,html.rm #rsmPop .card,html.rm #rsmCont,html.rm .m14hero,html.rm .m14num,html.rm .m14med,html.rm #rsmPop .grid button,html.rm #rsmPop[aria-label=gift]::before{animation:none!important}",
+  "html.rm #blast,html.rm .m14bump,html.rm #rsmCont .rsmGo,html.rm #rsmPop .big2,html.rm #rsmPop .card,html.rm #rsmCont,html.rm .m14hero,html.rm .m14num,html.rm .m14med,html.rm #rsmPop .grid button,html.rm #rsmPop[aria-label=gift]::before{animation:none!important}",
   ".m14hero,.m14num,#rsmCont .m14med{animation:m14bob 2.4s ease-in-out infinite}",
   "#rsmPop .grid button.open{animation:m14flip .32s ease-out both}",
   "#rsmPop[aria-label=gift]{background:radial-gradient(circle at 50% 42%,#5FB6FF 0,#2F7BE0 45%,#1A3F9E 100%)!important}",
