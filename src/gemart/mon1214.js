@@ -78,7 +78,30 @@
   ".sh2Bdg{font-family:'Bebas Neue',ULClean!important;font-size:16px!important;letter-spacing:.5px}",
   ".sh2Bdg:not(.pop):not(.one):not(.tmr){background:#C8400B!important}",
   "#rsmCont .rsmGo,#rsmPop .big2{white-space:nowrap;font-size:26px!important}",
-  "@media (max-height:720px){#rsmCont .m14med{display:none}#rsmCar .pk .m14pk{width:64px;height:54px}#rsmCont .rsmGo{min-height:54px!important;font-size:24px!important}#rsmCar .pk div{font-size:12px!important}#rsmCar .pk b{font-size:19px!important}#rsmCar .pk button{min-height:46px!important;font-size:22px!important}}"
+  "@media (max-height:720px){#rsmCont .m14med{display:none}#rsmCar .pk .m14pk{width:64px;height:54px}#rsmCont .rsmGo{min-height:54px!important;font-size:24px!important}#rsmCar .pk div{font-size:12px!important}#rsmCar .pk b{font-size:19px!important}#rsmCar .pk button{min-height:46px!important;font-size:22px!important}}",
+  "@keyframes m14in{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}",
+  "@keyframes m14flip{0%{transform:rotateY(90deg) scale(.9)}100%{transform:rotateY(0) scale(1)}}",
+  "@keyframes m14pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}",
+  "@keyframes m14spin{to{transform:rotate(360deg)}}",
+  "@keyframes m14bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}",
+  "#rsmPop:not(.hidden) .card,#rsmCont:not(.hidden){animation:m14in .34s cubic-bezier(.2,.9,.3,1.2) both}",
+  "#rsmCont .rsmGo,#rsmPop .big2[data-a=buy],#rsmPop .big2[data-a=keep],.sh2Sta .pb{animation:m14pulse 1.6s ease-in-out .6s infinite}",
+  ".m14hero,.m14num,#rsmCont .m14med{animation:m14bob 2.4s ease-in-out infinite}",
+  "#rsmPop .grid button.open{animation:m14flip .32s ease-out both}",
+  "#rsmPop[aria-label=gift]{background:radial-gradient(circle at 50% 42%,#5FB6FF 0,#2F7BE0 45%,#1A3F9E 100%)!important}",
+  "#rsmPop[aria-label=gift]::before{content:'';position:absolute;left:50%;top:42%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(rgba(255,255,255,.13) 0 10deg,transparent 10deg 20deg);animation:m14spin 40s linear infinite;pointer-events:none}",
+  "#rsmPop[aria-label=gift] .card{border-image:none!important;border:0!important;background:none!important;box-shadow:none!important;position:relative}",
+  "#rsmPop[aria-label=gift] .card h3{background:none!important;font:400 56px/1 'Bebas Neue',ULClean!important;color:#FFD84A!important;-webkit-text-stroke:4px #7A3B00;paint-order:stroke fill;text-shadow:0 5px 0 #7A3B00;padding:0!important;margin:0 0 6px!important;height:auto!important;width:auto!important}",
+  "#rsmPop[aria-label=gift] .card p{color:#fff!important;font:700 18px/1.3 Barlow,system-ui!important;text-shadow:0 2px 0 #12306E}",
+  "#rsmPop[aria-label=gift] .grid{gap:14px!important}",
+  "#rsmPop[aria-label=gift] .card h3{white-space:nowrap!important;max-width:none!important}#rsmPop[aria-label=gift] .card .x{position:fixed!important;top:max(56px,env(safe-area-inset-top));right:16px!important;left:auto!important}",
+  "#rsmPop[aria-label=gift] .grid button:not(.open){filter:drop-shadow(0 0 0 #FFD84A) drop-shadow(0 0 8px rgba(255,216,74,.75)) drop-shadow(0 6px 0 rgba(10,30,90,.45))!important}",
+  "#rsmPop[aria-label=gift] .grid button.open{font-size:17px!important;padding:0 6px!important}",
+  "#rsmPop[aria-label=gift] .grid button{min-height:118px!important;filter:drop-shadow(0 6px 0 rgba(10,30,90,.45))}",
+  ".m14tmr{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 12px 3px 4px;border-radius:14px;background:#2B2140;color:#fff;font:400 20px/1 'Bebas Neue',ULClean}.m14tmr img{width:22px;height:22px}",
+  "#rsmCont .m14well{padding:8px 12px 10px;margin:6px 0 0}#rsmCont .m14well .m14med{width:104px;height:104px;margin:0 auto}",
+  "@media (prefers-reduced-motion:reduce){#rsmPop .card,#rsmCont,#rsmCont .rsmGo,#rsmPop .big2,.sh2Sta .pb,.m14hero,.m14num,#rsmCont .m14med,#rsmPop .grid button,#rsmPop[aria-label=gift]::before{animation:none!important}}",
+  "@media (max-height:720px){#rsmCont .m14well{display:none}#rsmPop[aria-label=gift] .card h3{font-size:44px!important}#rsmPop[aria-label=gift] .grid button{min-height:96px!important}}"
   ].join("\n");
   var st = document.createElement("style"); st.id = "m14Css"; st.textContent = css; document.head.appendChild(st);
 
@@ -89,7 +112,7 @@
     var card = pop.querySelector(".card"); if(!card || card.dataset.m14) return; card.dataset.m14 = "1";
     var kind = pop.getAttribute("aria-label"), h3 = card.querySelector("h3"), p = card.querySelector("p");
     var well = document.createElement("div"); well.className = "m14well";
-    if(kind === "lives"){ var n = (p && /(\d+) of 5/.exec(p.textContent) || [0, 0])[1]; var w = document.createElement("span"); w.className = "m14num"; w.appendChild(img("M-HEART", "m14hero", 112)); var b = document.createElement("b"); b.textContent = n; w.appendChild(b); well.appendChild(w); }
+    if(kind === "lives"){ var n = (p && /(\d+) of 5/.exec(p.textContent) || [0, 0])[1]; var w = document.createElement("span"); w.className = "m14num"; var tm = p && /next in ([0-9:]+)/.exec(p.textContent); w.appendChild(img(+n < 5 ? "M-HEARTPLUS" : "M-HEART", "m14hero", 112)); var b = document.createElement("b"); b.textContent = n; w.appendChild(b); well.appendChild(w); if(tm){ var t = document.createElement("div"); t.className = "m14tmr"; t.appendChild(img("M-CLOCK", "")); t.appendChild(document.createTextNode("Next heart " + tm[1])); var tw = document.createElement("div"); tw.appendChild(t); well.appendChild(tw); p.textContent = p.textContent.replace(/\s*·\s*next in [0-9:]+/, ""); } }
     else if(kind === "piggy"){ var box = document.createElement("div"); box.style.cssText = "position:relative;height:150px"; var pig = img("M-PIGGY", "", 120); pig.style.cssText = "position:absolute;left:50%;top:0;transform:translateX(-50%);width:120px"; var pile = img("M-COINPILE", "", 220); pile.style.cssText = "position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:220px"; box.appendChild(pile); box.appendChild(pig); well.appendChild(box); }
     else if(kind === "rally" || kind === "warn"){ well.appendChild(img("M-RALLY", "m14hero", 88)); }
     else if(kind === "gift"){ well = null; }
@@ -103,7 +126,7 @@
   // --- lose card: medallion + pack art
   function decoCont(){
     var c = document.getElementById("rsmCont"); if(!c || c.classList.contains("hidden")) return;
-    var go = c.querySelector(".rsmGo"); if(go && !c.querySelector(".m14med")) c.insertBefore(img("M-TNT5", "m14med"), go);
+    var go = c.querySelector(".rsmGo"); if(go && !c.querySelector(".m14med")){ var wl = document.createElement("div"); wl.className = "m14well"; wl.appendChild(img("M-TNT5", "m14med")); c.insertBefore(wl, go); }
     if(go && !go.querySelector(".m14ic")) go.insertBefore(img("ic-coin", "m14ic"), go.firstChild);
     c.querySelectorAll("#rsmCar .pk").forEach(function(pk){ if(pk.querySelector(".m14pk")) return; var id = (pk.querySelector("button") || {}).dataset; id = id ? id.id : ""; pk.insertBefore(img(/crate/.test(id) ? "M-CRATE" : "M-RESCUE", "m14pk"), pk.firstChild); });
   }
