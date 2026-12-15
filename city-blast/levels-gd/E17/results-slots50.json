@@ -1,5 +1,5 @@
 {
- "when": "2026-12-14T10:10:54.601Z",
+ "when": "2026-12-15T04:35:57.843Z",
  "bp": "E17",
  "name": "Ferry Terminal",
  "bar": "N",
@@ -52,7 +52,7 @@
    "waves": 3,
    "firstWave": 75,
    "keep": 0,
-   "estSec": 34,
+   "estSec": 30,
    "log": "bld5=75 bld1=80 bld1=100"
   },
   {
@@ -64,7 +64,7 @@
    "waves": 3,
    "firstWave": 75,
    "keep": 0,
-   "estSec": 34,
+   "estSec": 33,
    "log": "bld5=75 bld1=80 bld1=100"
   },
   {
