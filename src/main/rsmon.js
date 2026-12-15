@@ -146,7 +146,7 @@ var css = document.createElement("style"); css.id = "rsmCss"; css.textContent = 
 "#rsmPop .bar{height:18px;border-radius:9px;background:#E3DCC6;border:2px solid #1E3A12;overflow:hidden;margin:10px 0 4px}#rsmPop .bar i{display:block;height:100%;background:#F2B522}",
 "#rsmPop .steps{display:flex;justify-content:space-between;font-size:15px}#rsmPop .steps span.on{color:#2E8A12}",
 "#rsmPop .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}",
-"#rsmPop .grid button{min-height:84px;border-radius:14px;border:3px solid #1E3A12;background:#3A4A8C;color:#fff;font:800 15px/1.2 Barlow,system-ui;padding:4px}",
+"#rsmPop .grid button{min-height:84px;border-radius:14px;border:3px solid #1E3A12;background:#3A4A8C;color:#fff;font:800 16px/1.2 Barlow,system-ui;padding:4px}",
 "#rsmPop .grid button.open{background:#FFF1C9;color:#1E3A12}#rsmPop .grid button.mine{background:#F2B522;color:#1E3A12;outline:3px solid #2E8A12}",
 "#rsmPop .pigAmt{font:400 44px/1 'Bebas Neue',ULClean,system-ui;margin:6px 0}"
 ].join("\n"); document.head.appendChild(css);
@@ -260,7 +260,7 @@ function rally(){ var s = R().st, live = stLive(), n = s.n;
   popShow("rally", X + '<h3>Crew Rally</h3><p>Clear ' + ST_N + ' new levels in a row. Chests at 3, 5 and 7.</p>' +
     (live ? '<div class="bar"><i style="width:' + Math.round(n/ST_N*100) + '%"></i></div><div class="steps">' + steps.join("") + '</div><p>' + n + '/' + ST_N + ' · CPU crews still in: <b>' + CPU[n] + '</b></p>'
           : stOn() ? '<p>Next rally in ' + mmss(Math.max(0, s.cool - NOW())) + '</p>' : '<p>Unlocks at level ' + (ST_FROM + 1) + '</p>') +
-    '<p style="font-size:14px;opacity:.75">Rivals are computer crews, not real players.</p><button type="button" class="big2" data-a="x">OK</button>'); }
+    '<p style="font-size:16px;opacity:.8">Rivals are computer crews, not real players.</p><button type="button" class="big2" data-a="x">OK</button>'); }
 
 // ---- RS-8 B Daily Gift: pick 1 of 9, then all flip
 function giftSet(day){ var base = [{ c:50 }, { c:100 }, { c:200 }, { b:"wreck" }, { b:"net" }, { b:"sky" }, { inf:15 }, { inf:30 }, { c:150 }], h = 0;
