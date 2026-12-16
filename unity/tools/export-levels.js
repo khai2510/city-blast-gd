@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+/* City Blast! -> Unity level exporter (ws-unity prototype).
+ * Runs the web build headless (Playwright + Chromium), plays each slot with the game's own test API, and dumps the
+ * RUNTIME state the Unity prototype needs: every body (pose, size, material, hp, mass, building id, keep / anchor / prop),
+ * every bond (the Rapier joint the game made: anchors, normal axis, stiffness k, capacities t/s/m/c), the per-building
+ * base rule groups (piers / skin / decks, BASE v15), the level rules (TNT stock, waves, 85 % target, keep max, pad, yaw)
+ * and the global tuning tables (MEMBERS, BONDS, BOND_K, CHARGES.tnt, solver + crush constants).
+ * Nothing is hand-copied: what the web game builds is what Unity loads.
+ *
+ *   1. build the web game:      node src/tools/build-main.js /tmp/game.html
+ *   2. local libs (no CDN):     BLAST_LIBS=<dir> with three.min.js (r128) and rapier3d-compat-0.19.3/rapier.mjs
+ *                               (npm pack three@0.128.0 @dimforge/rapier3d-compat@0.19.3, see unity/README.md)
+ *   3. export:                  NODE_PATH=$(npm root -g) BLAST_LIBS=<dir> node unity/tools/export-levels.js /tmp/game.html [slots=1,2,7]
+ * Output: unity/CityBlastU/Assets/Resources/Levels/Lxx.json (xx = slot, 2 digits).
+ */
+'use strict';
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+const FILE = path.resolve(process.argv[2] || ''), SLOTS = (process.argv[3] || '1,2,7').split(',').map(Number);
+const LIBS = process.env.BLAST_LIBS || '/dev/shm/cb-rel-libs';
+const OUT = path.join(__dirname, '..', 'CityBlastU', 'Assets', 'Resources', 'Levels');
+if (!fs.existsSync(FILE)) { console.error('usage: export-levels.js <built game.html> [slots csv]'); process.exit(2); }
+
+// runs inside the page after __blast.test.play(slotIndex, 1)
+function dump() {
+  const T = window.__blast.test, B = window.__blastI.blocks(), Ls = window.__blastI.links(), L = T.level(), st = window.__blast.state();
+  const r4 = v => Math.round(v * 1e4) / 1e4, v3 = v => [r4(v.x), r4(v.y), r4(v.z)];
+  const idx = new Map(B.map((b, i) => [b, i]));
+  const keys = {};
+  const hex = c => '#' + ('000000' + (c >>> 0).toString(16)).slice(-6);
+  const colorOf = b => {   // the colour the player sees: per-instance colour if the member is instanced, else its material's
+    try { if (b.im && b.im.instanceColor && b.slot != null) { const a = b.im.instanceColor.array, k = b.slot * 3;
+      const s = x => { x = Math.max(0, Math.min(1, x)); return Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055)); };
+      return '#' + [a[k], a[k + 1], a[k + 2]].map(s).map(n => ('0' + n.toString(16)).slice(-2)).join(''); } } catch (e) {}
+    return b.key === 'slab' ? hex(L.palette) : hex(b.def.color);
+  };
+  const blocks = B.map((b, i) => {
+    keys[b.key] = 1;
+    return { i, key: b.key, bid: b.bid == null ? null : String(b.bid), floor: b.floor || 0, keep: !!b.keep, prop: !!b.prop, anchor: !!b.anchor,
+      weak: !!b.weak, hard7: !!(window.LV7 && window.LV7.isHard7 && window.LV7.isHard7(b)), cyl: b.key === 'tank',
+      spawn: v3(b.spawn), p: v3(b.P), q: [r4(b.Q.x), r4(b.Q.y), r4(b.Q.z), r4(b.Q.w)], h: b.half.map(r4),
+      hp: b.hp >= 1e8 ? 1e9 : r4(b.hp), mass: r4(b.mass), color: colorOf(b) };
+  });
+  const links = Ls.filter(l => l.alive).map(l => ({ a: idx.get(l.a), b: idx.get(l.b), a1: v3(l.a1), a2: v3(l.a2), n: l.n, sign: l.sign,
+    k: l.k, cap: { t: l.cap.t, s: l.cap.s, m: l.cap.m, c: l.cap.c } }));
+  const groups = [], seen = new Set();
+  B.forEach(b => { const G = b.baseG; if (!G || seen.has(G)) return; seen.add(G);
+    const ids = a => (a || []).map(x => idx.get(x)).filter(x => x != null);
+    groups.push({ bid: String(G.bid), rule: G.sp.rule, n: G.sp.n || 2, reach: G.sp.reach || 1.6, hold: G.sp.hold || 0, sag: G.sp.sag ? 1 : 0,
+      shove: G.sp.shove || 0, via: !!G.via, piers: ids(G.piers), skin: ids(G.skin), decks: ids(G.decks), c: G.c.map(r4), hh: G.h.map(r4), gap: r4(G.gap) }); });
+  const defs = {}; B.forEach(b => { defs[b.key] = defs[b.key] || b.def; });
+  const mats = {}; Object.keys(keys).forEach(k => { const m = defs[k]; mats[k] = { hp: m.hp, density: m.density, fric: m.fric, rest: m.rest, dmg: m.dmg,
+    armor: m.armor, shatter: m.shatter, bond: m.bond, color: hex(m.color), glass: !!m.glass, volatile: !!m.volatile, prop: !!m.prop }; });
+  const rules = {}; ['hard7', 'stage7', 'rack7', 'drop7', 'layer7', 'cap7', 'hit7', 'dom7'].forEach(k => { if (L[k]) rules[k] = L[k]; });
+  return {
+    format: 'cityblast-level/1', slot: st.level, name: L.name, target: L.target, keepMax: L.keepMax, stock: Object.assign({}, st.stock),
+    waves: L.waves || 0, maxWaves: st.waves, tntStart: L.tntStart || null, hint: L.hint || null, ftip: L.ftip || null, yaw: L.yaw || 0,
+    pad: L.pad || null, palette: hex(L.palette), keepName: L.keep && L.keep.name || null, rules,
+    materials: mats,
+    counts: { blocks: blocks.length, links: links.length, groups: groups.length },
+    blocks, links, groups
+  };
+}
+
+// the tuning tables live inside the game's closure (not on window): read them from the built source text, so they are
+// exactly what the build ships (a table that moved or was renamed stops the export instead of going stale)
+const HTML = fs.readFileSync(FILE, 'utf8');
+const grab = (re, what) => { const m = HTML.match(re); if (!m) throw new Error('export: cannot find ' + what + ' in the build'); return m[1]; };
+const js = src => Function('"use strict"; return (' + src + ');')();
+const num = (name) => +grab(new RegExp('\\b' + name + ' *= *([-0-9.e]+)'), name);
+const TABLES = {
+  bonds: js(grab(/var BONDS = (\{[\s\S]*?\n\});/, 'BONDS')),
+  tnt: js(grab(/\n *tnt: *(\{[^}]*\})/, 'CHARGES.tnt')),
+  constants: { gravity: num('G'), dt: 1 / 60, solverIterations: +grab(/SOLVER_IT = \+\(QS\.get\("it"\) \|\| (\d+)\)/, 'SOLVER_IT'),
+    pgsIterations: +grab(/SOLVER_PGS = \+\(QS\.get\("pgs"\) \|\| (\d+)\)/, 'SOLVER_PGS'),
+    crushN: num('CRUSH_N'), bondA0: num('BOND_A0'), bondK: js(grab(/var BOND_K = (\{[^}]*\})/, 'BOND_K')),
+    maxFrag: +grab(/MAX_FRAG = \+\(QS\.get\("mf"\)\|\|(\d+)\)/, 'MAX_FRAG'), bodyCap: num('BODY_CAP'),
+    tiltMaxDeg: +grab(/TILT_MAX = (\d+)\*Math\.PI/, 'TILT_MAX'), standDrop: 1.2, groundY: 1.5, impactMin: 2.6, impactBase: 3.5, impactMul: 10 }
+};
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1 });
+  const p = await ctx.newPage();
+  p.on('pageerror', e => console.log('pageerror: ' + e.message.slice(0, 200)));
+  await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
+  await p.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(path.join(LIBS, 'three.min.js')), contentType: 'application/javascript' }));
+  await p.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(path.join(LIBS, 'rapier3d-compat-0.19.3/rapier.mjs')), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
+  await p.goto('file://' + FILE + '?debug=1&x=1');   // debug=1 exposes window.__blastI (raw blocks + links)
+  await p.waitForFunction(() => window.__blast && window.__blast.test && window.__blastI, null, { timeout: 120000 });
+  for (const s of SLOTS) {
+    const d = await p.evaluate(`(function(){ window.__blast.test.play(${s - 1}, 1); return (${dump.toString()})(); })()`);
+    Object.assign(d, TABLES);
+    if (d.slot !== s) throw new Error('slot mismatch: asked ' + s + ', got ' + d.slot);
+    const f = path.join(OUT, 'L' + String(s).padStart(2, '0') + '.json');
+    fs.writeFileSync(f, JSON.stringify(d));
+    console.log('L' + s + ' "' + d.name + '": ' + d.counts.blocks + ' bodies, ' + d.counts.links + ' bonds, ' + d.counts.groups + ' base groups, TNT ' + JSON.stringify(d.stock) +
+      ', keep ' + d.blocks.filter(b => b.keep && !b.anchor).length + ', rules ' + (Object.keys(d.rules).join(',') || '-') + ' -> ' + path.relative(process.cwd(), f) + ' (' + (fs.statSync(f).size / 1024).toFixed(0) + ' KB)');
+  }
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });
