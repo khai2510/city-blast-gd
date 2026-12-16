@@ -1,0 +1,159 @@
+// Automatic Unity asset import pipeline for CityBlast.
+// Ensures all UI/Home/Cards PNGs import as crisp Sprite (2D and UI) with NPOT=None, no mipmaps,
+// Clamp wrap, AlphaIsTransparency, and mathematically measured 9-slice borders; and all 3D tx-*
+// textures import as tileable Repeat textures with mipmaps and anisotropic filtering.
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace CityBlast.EditorTools
+{
+    public class CityBlastAssetPipeline : AssetPostprocessor
+    {
+        static bool Is3DTexture(string assetPath)
+        {
+            var file = Path.GetFileName(assetPath);
+            return assetPath.StartsWith("Assets/Resources/UI/") && file.StartsWith("tx-");
+        }
+
+        static bool IsUISprite(string assetPath)
+        {
+            if (!assetPath.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase)) return false;
+            if (Is3DTexture(assetPath)) return false;
+            return assetPath.StartsWith("Assets/Resources/UI/")
+                || assetPath.StartsWith("Assets/Resources/Home/")
+                || assetPath.StartsWith("Assets/Resources/Cards/");
+        }
+
+        // Exact 9-slice borders in source texture pixels: Vector4(left, bottom, right, top)
+        public static Vector4 GetSpriteBorder(string fileNameNoExt, int w, int h)
+        {
+            if (fileNameNoExt == "panel" || fileNameNoExt.StartsWith("panel-"))
+                return new Vector4(72, 72, 72, 72);
+
+            if (fileNameNoExt == "ui-panel-clean")
+                return new Vector4(44, 44, 44, 44);
+
+            if (fileNameNoExt == "ui-card-shop" || fileNameNoExt == "ui-card-shop-gold")
+                return new Vector4(36, 36, 36, 36);
+
+            if (fileNameNoExt == "ui-sq-blue" || fileNameNoExt == "ui-btn-sq-navy" || fileNameNoExt == "ui-pill-ice"
+                || fileNameNoExt == "ui-btn-green-rect" || fileNameNoExt == "ui-btn-gold-rect" || fileNameNoExt == "ui-btn-red-rect"
+                || fileNameNoExt == "ui-btn-red-dim" || fileNameNoExt == "ui-btn-plus" || fileNameNoExt == "ui-btn-danger-outline"
+                || fileNameNoExt == "ui-badge-value-red")
+                return new Vector4(32, 32, 32, 32);
+
+            if (fileNameNoExt == "ui-tabbar-flat")
+                return new Vector4(4, 0, 4, 16);
+
+            if (fileNameNoExt == "ui-tab-on-gold")
+                return new Vector4(36, 8, 36, 36);
+
+            if (fileNameNoExt == "ui-ribbon-wide" || fileNameNoExt == "ui-ribbon-red" || fileNameNoExt == "ui-badge-play-tab")
+                return new Vector4(72, 0, 72, 0);
+
+            if (fileNameNoExt == "ui-pill-area" || fileNameNoExt == "ui-pill-cream" || fileNameNoExt == "ui-pill-hud-dark"
+                || fileNameNoExt == "ui-bar-track-dark" || fileNameNoExt == "ui-bar-fill-white" || fileNameNoExt == "ui-pill-node-label"
+                || fileNameNoExt == "ui-btn-play-green" || fileNameNoExt == "ui-pill-dark-trans")
+            {
+                float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
+                return new Vector4(cap, 0, cap, 0);
+            }
+
+            if (fileNameNoExt == "tabbar")
+                return new Vector4(104, 0, 104, 72);
+
+            if (fileNameNoExt == "tab-on")
+                return new Vector4(42, 38, 42, 38);
+
+            if (fileNameNoExt == "bubble")
+                return new Vector4(124, 86, 48, 44);
+
+            if (fileNameNoExt == "ribbon" || fileNameNoExt == "ribbon-hard")
+                return new Vector4(96, 0, 96, 0);
+
+            // Full horizontal pills / capsule buttons / progress bars (never apply to 3-slice sub-pieces or round buttons)
+            bool isSubPiece = fileNameNoExt.EndsWith("-l") || fileNameNoExt.EndsWith("-m") || fileNameNoExt.EndsWith("-r");
+            if (!isSubPiece && fileNameNoExt != "btn-round")
+            {
+                if (fileNameNoExt.StartsWith("btn-") || fileNameNoExt.StartsWith("pill-") || fileNameNoExt.StartsWith("bar-"))
+                {
+                    float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
+                    return new Vector4(cap, 0, cap, 0);
+                }
+            }
+
+            return Vector4.zero;
+        }
+
+        void OnPreprocessTexture()
+        {
+            var imp = (TextureImporter)assetImporter;
+            if (Is3DTexture(assetPath))
+            {
+                imp.textureType = TextureImporterType.Default;
+                imp.npotScale = TextureImporterNPOTScale.None;
+                imp.mipmapEnabled = true;
+                imp.sRGBTexture = true;
+                imp.wrapMode = TextureWrapMode.Repeat;
+                imp.filterMode = FilterMode.Trilinear;
+                imp.anisoLevel = 4;
+                imp.maxTextureSize = 1024;
+                imp.textureCompression = TextureImporterCompression.CompressedHQ;
+            }
+            else if (IsUISprite(assetPath))
+            {
+                imp.textureType = TextureImporterType.Sprite;
+                imp.spriteImportMode = SpriteImportMode.Single;
+                imp.spritePixelsPerUnit = 100f;
+                imp.npotScale = TextureImporterNPOTScale.None;
+                imp.mipmapEnabled = false;
+                imp.sRGBTexture = true;
+                imp.alphaIsTransparency = true;
+                imp.wrapMode = TextureWrapMode.Clamp;
+                imp.filterMode = FilterMode.Bilinear;
+                imp.maxTextureSize = 2048;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+
+                imp.GetSourceTextureWidthAndHeight(out int w, out int h);
+                var name = Path.GetFileNameWithoutExtension(assetPath);
+                var border = GetSpriteBorder(name, w, h);
+                imp.spriteBorder = border;
+
+                var settings = new TextureImporterSettings();
+                imp.ReadTextureSettings(settings);
+                settings.spriteMeshType = SpriteMeshType.FullRect;
+                settings.spriteBorder = border;
+                settings.spritePivot = new Vector2(0.5f, 0.5f);
+                imp.SetTextureSettings(settings);
+            }
+        }
+
+        [MenuItem("CityBlast/Reimport All Assets (Consistent Sprite & 3D Pipeline)")]
+        public static void ReimportAllAssets()
+        {
+            string[] roots = { "Assets/Resources/UI", "Assets/Resources/Home", "Assets/Resources/Cards" };
+            var guids = AssetDatabase.FindAssets("t:Texture2D", roots);
+            int count = 0;
+            AssetDatabase.StartAssetEditing();
+            try
+            {
+                foreach (var g in guids)
+                {
+                    var p = AssetDatabase.GUIDToAssetPath(g);
+                    if (IsUISprite(p) || Is3DTexture(p))
+                    {
+                        AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceUpdate);
+                        count++;
+                    }
+                }
+            }
+            finally
+            {
+                AssetDatabase.StopAssetEditing();
+            }
+            AssetDatabase.Refresh();
+            Debug.Log($"[CityBlastAssetPipeline] Reimported {count} assets with consistent Unity Sprite/3D settings.");
+        }
+    }
+}

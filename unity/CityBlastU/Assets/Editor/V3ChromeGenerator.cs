@@ -1,0 +1,791 @@
+// Generates razor-sharp vector-quality 9-slice UI chrome sprites, pure-white UI glyphs, map nodes,
+// radiant sunburst rays, and clean cutout icons/plates matching every Approved Design Demo element-for-element!
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace CityBlast.EditorTools
+{
+    public static class V3ChromeGenerator
+    {
+        const string UiDir = "Assets/Resources/UI";
+        const string HomeDir = "Assets/Resources/Home";
+
+        static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
+
+        static void Save(string dir, string name, Texture2D t)
+        {
+            Directory.CreateDirectory(dir);
+            File.WriteAllBytes(Path.Combine(dir, name), t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+        }
+
+        // Signed distance to a rounded box centered at (0,0) with half-extents (bx, by) and corner radius r
+        static float SdRoundedBox(float px, float py, float bx, float by, float r)
+        {
+            float qx = Mathf.Abs(px) - bx + r;
+            float qy = Mathf.Abs(py) - by + r;
+            return Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f)) + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
+        }
+
+        static float SmoothAlpha(float d) { return Mathf.Clamp01(0.5f - d * 0.85f); }
+
+        // Builds a crisp cartoon glossy rounded-rect / capsule with optional outer stroke, inner bevel, top highlight, bottom shade
+        static Texture2D MakeRoundedChrome(int w, int h, float radius, float borderPx, float bevelPx,
+            Color topCol, Color botCol, Color borderCol, Color hiCol, Color shadeCol, bool glossBand = true, bool bottomFlush = false)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float bx = w * 0.5f - 2f, by = h * 0.5f - 2f;
+
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / (h - 1); // 0 bottom -> 1 top
+                for (int x = 0; x < w; x++)
+                {
+                    float rx = x - cx;
+                    float ry = y - cy;
+                    float useR = (bottomFlush && ry < 0f) ? 2f : radius;
+                    float dOuter = SdRoundedBox(rx, ry, bx, by, useR);
+                    float aOuter = SmoothAlpha(dOuter);
+                    if (aOuter <= 0.002f) { px[y * w + x] = Color.clear; continue; }
+
+                    float dInner = dOuter + borderPx;
+                    Color fill = Color.Lerp(botCol, topCol, ny);
+
+                    // Top inner bevel highlight & deep chunky 3D bottom lip
+                    if (bevelPx > 0.5f)
+                    {
+                        float bottomLip = Mathf.Clamp01((bevelPx - (y - borderPx)) / bevelPx);
+                        if (!bottomFlush && bottomLip > 0f && dInner < 0f)
+                            fill = Color.Lerp(fill, shadeCol, bottomLip * 0.78f);
+
+                        float topLip = Mathf.Clamp01((bevelPx * 0.75f - ((h - 1 - y) - borderPx)) / (bevelPx * 0.75f));
+                        if (topLip > 0f && dInner < 0f)
+                            fill = Color.Lerp(fill, hiCol, topLip * 0.62f);
+                    }
+
+                    // Soft glossy top pill shine
+                    if (glossBand && ny > 0.54f && dInner < -bevelPx * 0.45f)
+                    {
+                        float g = Mathf.SmoothStep(0.54f, 0.88f, ny);
+                        fill = Color.Lerp(fill, hiCol, g * 0.30f);
+                    }
+
+                    float borderMix = borderPx > 0.1f ? Mathf.Clamp01(0.5f + dInner * 0.9f) : 0f;
+                    Color c = Color.Lerp(fill, borderCol, borderMix);
+                    c.a = aOuter;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        [MenuItem("CityBlast/Generate v3 Pixel-Accurate UI Chrome Sprites")]
+        public static void GenerateAllUiChrome()
+        {
+            // 1. Glossy sky-blue rounded-square (Home 4 side buttons + Settings + Gameplay Boosters — true rounded square!)
+            Save(UiDir, "ui-sq-blue.png", MakeRoundedChrome(160, 160, 28f, 5.5f, 11f,
+                Hex("#54C2FF"), Hex("#1E76EA"), Hex("#143061"), Hex("#A8E6FF"), Hex("#124899"), glossBand: true));
+
+            // 2. Glossy sky-blue Area pill (Home top-left "AREA 1 · 5/10")
+            Save(UiDir, "ui-pill-area.png", MakeRoundedChrome(280, 92, 42f, 4.5f, 8f,
+                Hex("#4FB8FF"), Hex("#1F73E3"), Hex("#143061"), Hex("#A8E6FF"), Hex("#144C9E"), glossBand: true));
+
+            // 3. Soft warm-cream coin pill
+            Save(UiDir, "ui-pill-cream.png", MakeRoundedChrome(280, 92, 42f, 3f, 7f,
+                Hex("#FFFDF5"), Hex("#F6E9C8"), Hex("#D6C39A"), Color.white, Hex("#DFC99A"), glossBand: false));
+
+            // 4. Embedded glossy green "+" button
+            Save(UiDir, "ui-btn-plus.png", MakeRoundedChrome(96, 96, 22f, 4f, 7f,
+                Hex("#62E84B"), Hex("#2DB526"), Hex("#165912"), Hex("#B8FF9E"), Hex("#1E8219"), glossBand: true));
+
+            // 5. Flat edge-to-edge dark-navy bottom tab bar
+            Save(UiDir, "ui-tabbar-flat.png", MakeFlatTabBar(64, 144));
+
+            // 6. Bottom-flush warm golden-yellow rounded-top active tab (26px smooth corner radius + top sheen)
+            Save(UiDir, "ui-tab-on-gold.png", MakeRoundedChrome(180, 160, 34f, 4.5f, 10f,
+                Hex("#FFE85C"), Hex("#F5A614"), Hex("#B86E05"), Hex("#FFF9C9"), Hex("#D18108"), glossBand: true, bottomFlush: true));
+
+            // 7. Pill-rounded glossy 3D green CTA with chunky metallic gold bevel frame (matches Demo 01f & 02!)
+            Save(UiDir, "ui-btn-play-green.png", MakePlayGreenGoldBtn(440, 148));
+
+            // 8. Notched overlapping golden ribbon tab reading "PLAY"
+            Save(UiDir, "ui-badge-play-tab.png", MakeNotchedPlayTab(240, 68));
+            Save(UiDir, "ui-badge-value-red.png", MakeRoundedChrome(240, 72, 22f, 4.5f, 7f,
+                Hex("#FF5B3B"), Hex("#D91E18"), Hex("#700C08"), Hex("#FFB8A8"), Hex("#99110E"), glossBand: true));
+
+            // 9. Curved joyful upward-arched 3D ribbons (Golden-Orange + Crimson-Red for Lose modal!)
+            Save(UiDir, "ui-ribbon-wide.png", MakeWideRibbon(640, 176, Hex("#FFCF45"), Hex("#F78914"), Hex("#D65906"), Hex("#B54103"), Hex("#732601"), Hex("#FFF4B8"), Hex("#632402")));
+            Save(UiDir, "ui-ribbon-red.png", MakeWideRibbon(640, 176, Hex("#FF6852"), Hex("#E82E25"), Hex("#BA1816"), Hex("#8F1010"), Hex("#590707"), Hex("#FFC0B5"), Hex("#520909")));
+
+            // 10. Chunky 3D beveled modal card & Shop cards (standard + warm-gold featured bundle/gift highlight!)
+            Save(UiDir, "ui-panel-clean.png", MakeRoundedChrome(256, 256, 32f, 11.5f, 11f,
+                Hex("#FFFDF7"), Hex("#FAF2DE"), Hex("#173166"), Color.white, Hex("#DFD3B6"), glossBand: false));
+            Save(UiDir, "ui-card-shop.png", MakeRoundedChrome(256, 256, 28f, 7f, 14f,
+                Hex("#FFFDF8"), Hex("#F5F0E1"), Hex("#1A3569"), Color.white, Hex("#CBD6E8"), glossBand: false));
+            Save(UiDir, "ui-card-shop-gold.png", MakeRoundedChrome(256, 256, 28f, 8f, 14f,
+                Hex("#FFFBE6"), Hex("#FFE9A8"), Hex("#B86B08"), Color.white, Hex("#E5B95C"), glossBand: false));
+
+            // 11. Crisp recessed soft ice-blue rounded-rect breakdown card + outlined danger button + translucent dark pill
+            Save(UiDir, "ui-pill-ice.png", MakeRoundedChrome(220, 124, 20f, 3.5f, 5f,
+                Hex("#EDF6FC"), Hex("#DFEEF9"), Hex("#A6C2D9"), Color.white, Hex("#BDD5E8"), glossBand: false));
+            Save(UiDir, "ui-btn-danger-outline.png", MakeRoundedChrome(320, 96, 24f, 5f, 5f,
+                Hex("#FFF4F4"), Hex("#FFE3E3"), Hex("#D6302B"), Color.white, Hex("#F2B8B5"), glossBand: false));
+            Save(UiDir, "ui-pill-dark-trans.png", MakeRoundedChrome(280, 84, 38f, 3.5f, 4f,
+                new Color(0.11f, 0.19f, 0.35f, 0.86f), new Color(0.07f, 0.13f, 0.25f, 0.88f), new Color(0.32f, 0.48f, 0.72f, 0.90f),
+                new Color(0.45f, 0.62f, 0.88f, 0.35f), new Color(0.04f, 0.08f, 0.16f, 0.88f), glossBand: false));
+
+            // 12. Dark-navy sleek progress bar track + PURE WHITE glossy fill
+            Save(UiDir, "ui-bar-track-dark.png", MakeRoundedChrome(320, 64, 28f, 4.5f, 7f,
+                Hex("#1A2E57"), Hex("#243E73"), Hex("#0D1C3D"), Hex("#36548F"), Hex("#0F1F42"), glossBand: false));
+            Save(UiDir, "ui-bar-fill-white.png", MakeRoundedChrome(240, 52, 22f, 0f, 6f,
+                Color.white, new Color(0.86f, 0.88f, 0.90f, 1f), Color.clear, Color.white, new Color(0.75f, 0.78f, 0.82f, 1f), glossBand: true));
+
+            // 13. Glossy golden-orange rounded-rect ("CLAIM 2x", "FREE", "+1 TNT") with deep 3D lip
+            Save(UiDir, "ui-btn-gold-rect.png", MakeRoundedChrome(320, 116, 28f, 5.5f, 14f,
+                Hex("#FFDA45"), Hex("#F28811"), Hex("#7D3902"), Hex("#FFF6BA"), Hex("#BD5C04"), glossBand: true));
+
+            // 14. Chunky glossy emerald-green rounded-rect ("NEXT LEVEL >", "DONE", "TRY AGAIN", Shop Buy)
+            Save(UiDir, "ui-btn-green-rect.png", MakeRoundedChrome(360, 124, 28f, 5.5f, 14f,
+                Hex("#62ED4E"), Hex("#22AD2E"), Hex("#125918"), Hex("#BAFFB0"), Hex("#15781D"), glossBand: true));
+
+            // 15. Punchy opaque glossy red rounded-rect ("DETONATE!") + warm muted red-slate inactive state
+            Save(UiDir, "ui-btn-red-rect.png", MakeRoundedChrome(340, 118, 28f, 5.5f, 14f,
+                Hex("#FF5B3B"), Hex("#DB241A"), Hex("#6B0E0A"), Hex("#FFB0A0"), Hex("#96140E"), glossBand: true));
+            Save(UiDir, "ui-btn-red-dim.png", MakeRoundedChrome(340, 118, 28f, 5.5f, 12f,
+                Hex("#7888A0"), Hex("#526078"), Hex("#242E40"), Hex("#9AA9C2"), Hex("#3A465C"), glossBand: false));
+
+            // 16. Dark-slate rounded-square + circular red close X + dark-slate HUD capsule
+            Save(UiDir, "ui-btn-sq-navy.png", MakeRoundedChrome(144, 144, 28f, 5.5f, 12f,
+                Hex("#3E5B8C"), Hex("#1E3259"), Hex("#0D1A36"), Hex("#6E90C7"), Hex("#13203B"), glossBand: true));
+            Save(UiDir, "ui-btn-close-red.png", MakeMapNode(128, Hex("#FF6857"), Hex("#D6221C"), Hex("#FF9E94"), Hex("#690E0B"), false));
+            Save(UiDir, "ui-pill-hud-dark.png", MakeRoundedChrome(240, 84, 38f, 4.5f, 7f,
+                Hex("#344D7A"), Hex("#1B2D50"), Hex("#0D1933"), Hex("#5776AB"), Hex("#111E38"), glossBand: false));
+
+            // 17. Glossy 3D Dome City Map nodes (NO flat white outer ring! Opaque metallic silver locked orb!)
+            Save(UiDir, "ui-node-done.png", MakeMapNode(168, Hex("#6FD4FF"), Hex("#166EE0"), Hex("#9AE5FF"), Hex("#122D5E"), false));
+            Save(UiDir, "ui-node-cur.png", MakeMapNode(196, Hex("#6DF550"), Hex("#1AA824"), Hex("#FFD93B"), Hex("#7D4704"), true));
+            Save(UiDir, "ui-node-lock.png", MakeMapNode(168, Hex("#BDC8D6"), Hex("#69788C"), Hex("#DCE4EE"), Hex("#323C4A"), false));
+            Save(UiDir, "ui-pill-node-label.png", MakeRoundedChrome(220, 62, 26f, 4.5f, 4f,
+                Color.white, Hex("#F1F6FC"), Hex("#173363"), Color.white, Hex("#D5E0ED"), glossBand: false));
+            Save(UiDir, "ui-btn-back-blue.png", MakeMapNode(144, Hex("#6FD4FF"), Hex("#186FE0"), Hex("#9CE5FF"), Hex("#122D5E"), false));
+            Save(UiDir, "ic-coin-gold.png", MakeBrightGoldCoin(128));
+            Save(UiDir, "ui-shop-bg.png", MakeShopBackdrop(512, 852));
+
+            // 18. Radiant golden sunburst rays + 4-point cartoon sparkle + red notification dot
+            Save(UiDir, "fx-sunburst-rays.png", MakeSunburst(256));
+            Save(UiDir, "fx-sparkle-4pt.png", MakeSparkle4Pt(96));
+            Save(UiDir, "ui-dot-red.png", MakeRedDot(64));
+
+            // 19. Crisp pure-white vector UI icons (including X, Eye, Reset, chunky Chevron!)
+            Save(UiDir, "ui-ic-white-pause.png", MakePauseIcon(96));
+            Save(UiDir, "ui-ic-white-chevron.png", MakeChevronIcon(96, false));
+            Save(UiDir, "ui-ic-white-back.png", MakeChevronIcon(96, true));
+            Save(UiDir, "ui-ic-white-play.png", MakeVideoPlayIcon(96));
+            Save(UiDir, "ui-ic-white-home.png", MakeWhiteHomeIcon(96));
+            Save(UiDir, "ui-ic-white-gear.png", MakeWhiteGearIcon(96));
+            Save(UiDir, "ui-ic-white-plus.png", MakePlusIcon(96));
+            Save(UiDir, "ui-ic-white-x.png", MakeXIcon(96));
+            Save(UiDir, "ui-ic-white-eye.png", MakeEyeIcon(96));
+            Save(UiDir, "ui-ic-white-reset.png", MakeResetIcon(96));
+
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Generated all 28 pixel-accurate v3 UI chrome & icon sprites!");
+        }
+
+        static Texture2D MakeFlatTabBar(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            Color topLine = Hex("#5384C7"), topCol = Hex("#243E73"), botCol = Hex("#172A54"), stroke = Hex("#0D1B3B");
+            for (int y = 0; y < h; y++)
+            {
+                Color c;
+                if (y >= h - 4) c = stroke;
+                else if (y >= h - 10) c = topLine;
+                else c = Color.Lerp(botCol, topCol, (float)y / (h - 10));
+                for (int x = 0; x < w; x++) px[y * w + x] = c;
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // Pill-rounded glossy 3D emerald-green CTA with chunky metallic gold bevel frame (exact match to Demo 01f & 02!)
+        static Texture2D MakePlayGreenGoldBtn(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            float bx = w * 0.5f - 3f, by = h * 0.5f - 3f;
+            float pillR = by * 0.94f; // smooth pill ends matching Demo 01f!
+            Color ink = Hex("#154512"), goldHi = Hex("#FFF499"), goldMid = Hex("#F7BA1C"), goldLo = Hex("#B86B06");
+            Color gTop = Hex("#6BF252"), gBot = Hex("#1FA828"), gHi = Hex("#CCFFC0"), gLo = Hex("#127518");
+
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / (h - 1);
+                for (int x = 0; x < w; x++)
+                {
+                    float d0 = SdRoundedBox(x - cx, y - cy, bx, by, pillR);
+                    float a = SmoothAlpha(d0);
+                    if (a <= 0.002f) { px[y * w + x] = Color.clear; continue; }
+
+                    Color goldCol = ny > 0.58f ? Color.Lerp(goldMid, goldHi, (ny - 0.58f) / 0.42f) : Color.Lerp(goldLo, goldMid, ny / 0.58f);
+                    Color greenCol = Color.Lerp(gBot, gTop, ny);
+                    // Crisp glossy upper pill specular band + deep 3D bottom lip
+                    if (ny > 0.54f) greenCol = Color.Lerp(greenCol, gHi, Mathf.SmoothStep(0.54f, 0.88f, ny) * 0.40f);
+                    if (y < 36) greenCol = Color.Lerp(greenCol, gLo, (36f - y) / 36f * 0.55f);
+
+                    float mGreenToGold = Mathf.Clamp01(0.5f + (d0 + 16.5f) * 0.9f);
+                    float mGoldToInk = Mathf.Clamp01(0.5f + (d0 + 5.0f) * 0.9f);
+                    Color c = Color.Lerp(greenCol, goldCol, mGreenToGold);
+                    c = Color.Lerp(c, ink, mGoldToInk);
+                    c.a = a;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // Notched golden ribbon tab reading "PLAY" (tapered ribbon ends + crisp warm-brown outline!)
+        static Texture2D MakeNotchedPlayTab(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            float cx = (w - 1) * 0.5f, cy = (h - 1) * 0.5f;
+            Color top = Hex("#FFE866"), bot = Hex("#F2A814"), hi = Hex("#FFF9C4"), stroke = Hex("#7A4304");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / (h - 1);
+                float halfW = w * 0.5f - 3f;
+                // Subtle inward notch on left/right center of the ribbon tab
+                float midPinch = (1f - Mathf.Abs(ny * 2f - 1f)) * 12f;
+                for (int x = 0; x < w; x++)
+                {
+                    float d = SdRoundedBox(x - cx, y - cy, halfW - midPinch, h * 0.5f - 3f, 10f);
+                    float a = SmoothAlpha(d);
+                    if (a <= 0.002f) { px[y * w + x] = Color.clear; continue; }
+                    Color fill = Color.Lerp(bot, top, ny);
+                    if (ny > 0.68f) fill = Color.Lerp(fill, hi, (ny - 0.68f) / 0.32f * 0.45f);
+                    Color c = Color.Lerp(fill, stroke, Mathf.Clamp01(0.5f + (d + 4f) * 0.9f));
+                    c.a = a;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // Saturated glossy golden star-coin icon (replaces washed-out brass ic-coin)
+        static Texture2D MakeBrightGoldCoin(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f, r0 = n * 0.45f;
+            Color rimHi = Hex("#FFF27A"), rimMid = Hex("#FFB81C"), rimLo = Hex("#C76D06"), stroke = Hex("#6E3602");
+            Color faceHi = Hex("#FFE84D"), faceLo = Hex("#F29B0C"), starCol = Hex("#FFF7B2");
+            for (int y = 0; y < n; y++)
+            {
+                float ny = (float)y / (n - 1);
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = x - c0, dy = y - c0;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = SmoothAlpha(r - r0);
+                    if (a <= 0.002f) { px[y * n + x] = Color.clear; continue; }
+                    Color face = Color.Lerp(faceLo, faceHi, ny);
+                    // Crisp 5-point star embossed in center
+                    float ang = Mathf.Atan2(dy, dx) - Mathf.PI * 0.5f;
+                    float starR = (0.14f + 0.13f * Mathf.Pow(0.5f + 0.5f * Mathf.Cos(ang * 5f), 1.8f)) * n;
+                    if (r < starR) face = Color.Lerp(face, starCol, 0.72f);
+                    Color rim = ny > 0.55f ? Color.Lerp(rimMid, rimHi, (ny - 0.55f) / 0.45f) : Color.Lerp(rimLo, rimMid, ny / 0.55f);
+                    float mFaceToRim = Mathf.Clamp01(0.5f + (r - (r0 - 11f)) * 0.9f);
+                    float mRimToStroke = Mathf.Clamp01(0.5f + (r - (r0 - 4f)) * 0.9f);
+                    Color c = Color.Lerp(face, rim, mFaceToRim);
+                    c = Color.Lerp(c, stroke, mRimToStroke);
+                    c.a = a;
+                    px[y * n + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // Soft atmospheric Shop sky backdrop with subtle sunlit diagonal stripes & soft horizon clouds (zero barren flat void!)
+        static Texture2D MakeShopBackdrop(int w, int h)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+            Color top = Hex("#4EB3FF"), mid = Hex("#8AD4FF"), bot = Hex("#CDEEFF");
+            for (int y = 0; y < h; y++)
+            {
+                float ny = (float)y / (h - 1);
+                Color baseC = ny > 0.45f ? Color.Lerp(mid, top, (ny - 0.45f) / 0.55f) : Color.Lerp(bot, mid, ny / 0.45f);
+                for (int x = 0; x < w; x++)
+                {
+                    float stripe = Mathf.Sin((x * 0.045f + y * 0.032f)) * 0.5f + 0.5f;
+                    Color c = Color.Lerp(baseC, Color.white, stripe > 0.65f ? 0.055f : 0f);
+                    // Subtle soft rolling clouds near bottom horizon & faint sky puffs near top
+                    float cloudH = 0.14f + 0.04f * Mathf.Sin(x * 0.022f) + 0.025f * Mathf.Cos(x * 0.053f);
+                    if (ny < cloudH) c = Color.Lerp(c, Color.white, Mathf.Clamp01((cloudH - ny) * 9f) * 0.55f);
+                    float topCloud = 0.91f + 0.028f * Mathf.Sin(x * 0.025f + 1.2f);
+                    float xFade = Mathf.SmoothStep(w * 0.56f, w * 0.16f, x);
+                    if (ny > topCloud) c = Color.Lerp(c, Color.white, Mathf.Clamp01((ny - topCloud) * 14f) * 0.24f * xFade);
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // Curved joyful upward-arched 3D ribbon with folded dark shadow flaps & glossy top highlight
+        static Texture2D MakeWideRibbon(int w, int h, Color top, Color mid, Color bot, Color tail, Color foldDark, Color hi, Color border)
+        {
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var px = new Color[w * h];
+
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float u = (x / (float)(w - 1)) * 2f - 1f;
+                    float arch = (1f - u * u) * 30f; // pronounced joyful upward arch matching Demo 02 & 04b!
+                    float cy = h * 0.46f + arch;
+                    bool inMain = Mathf.Abs(u) <= 0.78f;
+                    float halfH = inMain ? h * 0.32f : h * 0.25f;
+                    float targetCy = inMain ? cy : cy - 14f;
+                    float dy = Mathf.Abs(y - targetCy);
+
+                    bool inTail = !inMain && Mathf.Abs(u) <= 0.98f;
+                    if (inTail)
+                    {
+                        float tailFrac = (Mathf.Abs(u) - 0.78f) / 0.20f;
+                        float notch = 1f - dy / halfH;
+                        if (tailFrac > 0.50f && notch > (1f - (tailFrac - 0.50f) / 0.50f)) { px[y * w + x] = Color.clear; continue; }
+                    }
+                    if (!inMain && !inTail) { px[y * w + x] = Color.clear; continue; }
+
+                    float d = dy - halfH;
+                    float a = SmoothAlpha(d);
+                    if (a <= 0.002f) { px[y * w + x] = Color.clear; continue; }
+
+                    float ny = Mathf.Clamp01((y - (targetCy - halfH)) / (halfH * 2f));
+                    Color c;
+                    if (inMain)
+                    {
+                        c = Color.Lerp(bot, top, ny);
+                        if (ny > 0.66f) c = Color.Lerp(c, hi, (ny - 0.66f) / 0.34f * 0.55f);
+                    }
+                    else
+                    {
+                        float foldProx = Mathf.Clamp01(1f - (Mathf.Abs(u) - 0.78f) / 0.06f);
+                        c = Color.Lerp(Color.Lerp(tail, mid, ny), foldDark, foldProx * 0.75f);
+                    }
+                    c = Color.Lerp(c, border, Mathf.Clamp01(0.5f + (d + 4.8f) * 0.9f));
+                    c.a = a;
+                    px[y * w + x] = c;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // Glossy 3D Dome Map Node with upper-left specular crescent, radial golden halo & 4-point sparkles when active!
+        static Texture2D MakeMapNode(int n, Color topCol, Color botCol, Color ringCol, Color strokeCol, bool glow)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            float outerR = glow ? n * 0.36f : n * 0.44f;
+            float ringW = glow ? n * 0.075f : n * 0.042f;
+
+            for (int y = 0; y < n; y++)
+            {
+                float ny = (float)y / (n - 1);
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = x - c0, dy = y - c0;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (dist > outerR + 3.5f)
+                    {
+                        if (glow)
+                        {
+                            float g = Mathf.Clamp01(1f - (dist - outerR) / (n * 0.15f));
+                            px[y * n + x] = new Color(1f, 0.89f, 0.36f, g * g * 0.88f);
+                        }
+                        else
+                        {
+                            // Subtle grounded drop shadow beneath orb
+                            float sd = Mathf.Sqrt(dx * dx + (dy + 5f) * (dy + 5f));
+                            float sa = Mathf.Clamp01(1f - (sd - outerR) / 7f) * 0.24f;
+                            px[y * n + x] = new Color(0.05f, 0.12f, 0.25f, sa);
+                        }
+                        continue;
+                    }
+                    float a = SmoothAlpha(dist - outerR);
+                    Color dome = Color.Lerp(botCol, topCol, ny);
+                    // Crisp curved glossy 3D dome highlight crescent at upper-left
+                    float specD = Mathf.Sqrt((dx + outerR * 0.24f) * (dx + outerR * 0.24f) + (dy - outerR * 0.30f) * (dy - outerR * 0.30f));
+                    if (specD < outerR * 0.42f) dome = Color.Lerp(dome, Color.white, Mathf.Pow(Mathf.Clamp01(1f - specD / (outerR * 0.42f)), 1.4f) * 0.62f);
+                    // Bottom inner shadow lip for chunky 3D orb depth
+                    if (dy < -outerR * 0.28f) dome = Color.Lerp(dome, strokeCol, Mathf.Clamp01((-dy - outerR * 0.28f) / (outerR * 0.65f)) * 0.28f);
+
+                    float mDomeToRing = Mathf.Clamp01(0.5f + (dist - (outerR - 4.8f - ringW)) * 0.9f);
+                    float mRingToStroke = Mathf.Clamp01(0.5f + (dist - (outerR - 4.8f)) * 0.9f);
+                    Color col = Color.Lerp(dome, ringCol, mDomeToRing);
+                    col = Color.Lerp(col, strokeCol, mRingToStroke);
+                    col.a = a;
+                    px[y * n + x] = col;
+                }
+            }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeSparkle4Pt(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float ax = Mathf.Abs(x - c0) / c0, ay = Mathf.Abs(y - c0) / c0;
+                    // Sharp 4-point cartoon diamond star
+                    float d = Mathf.Pow(ax, 0.58f) + Mathf.Pow(ay, 0.58f);
+                    float a = SmoothAlpha((d - 0.88f) * c0 * 0.65f);
+                    Color c = Color.Lerp(Hex("#FFE652"), Color.white, Mathf.Clamp01(1f - d * 1.15f));
+                    c.a = a;
+                    px[y * n + x] = c;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeSunburst(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x - c0) / c0, dy = (y - c0) / c0;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ang = Mathf.Atan2(dy, dx);
+                    float rays = 0.5f + 0.5f * Mathf.Cos(ang * 14f);
+                    float rad = Mathf.Clamp01(1f - r);
+                    float alpha = rad * rad * (0.28f + 0.55f * rays * rays);
+                    px[y * n + x] = new Color(1f, 0.86f, 0.34f, alpha);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeRedDot(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f, r0 = n * 0.44f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = Mathf.Sqrt((x - c0) * (x - c0) + (y - c0) * (y - c0));
+                    float a = SmoothAlpha(d - r0);
+                    Color c = d > r0 - 3.5f ? Color.white : Color.Lerp(Hex("#D91E18"), Hex("#FF594A"), (float)y / n);
+                    c.a = a;
+                    px[y * n + x] = c;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakePauseIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d1 = SdRoundedBox(x - (c0 - n * 0.16f), y - c0, n * 0.085f, n * 0.28f, n * 0.045f);
+                    float d2 = SdRoundedBox(x - (c0 + n * 0.16f), y - c0, n * 0.085f, n * 0.28f, n * 0.045f);
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(Mathf.Min(d1, d2)));
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakePlusIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d1 = SdRoundedBox(x - c0, y - c0, n * 0.28f, n * 0.085f, n * 0.04f);
+                    float d2 = SdRoundedBox(x - c0, y - c0, n * 0.085f, n * 0.28f, n * 0.04f);
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(Mathf.Min(d1, d2)));
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeChevronIcon(int n, bool left)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (left ? -(x - c0) : (x - c0)) / n;
+                    float ry = Mathf.Abs(y - c0) / n;
+                    float line = Mathf.Abs(rx - (0.16f - ry));
+                    float mask = (ry < 0.30f && rx > -0.24f && rx < 0.28f) ? 1f : 0f;
+                    float a = mask * SmoothAlpha((line - 0.105f) * n); // chunkier bold cartoon chevron!
+                    px[y * n + x] = new Color(1, 1, 1, a);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeVideoPlayIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = (y - c0) / n;
+                    float box = SdRoundedBox(rx * n, ry * n, n * 0.38f, n * 0.28f, n * 0.08f);
+                    bool inTri = rx > -0.10f && rx < 0.16f && Mathf.Abs(ry) < (0.16f - rx) * 0.62f;
+                    float a = SmoothAlpha(box);
+                    if (inTri) a = 0f;
+                    px[y * n + x] = new Color(1, 1, 1, a);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeWhiteHomeIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = (y - c0) / n;
+                    bool roof = ry >= 0.0f && ry <= 0.34f && Mathf.Abs(rx) <= (0.36f - ry * 0.98f);
+                    bool body = ry >= -0.32f && ry <= 0.04f && Mathf.Abs(rx) <= 0.24f;
+                    bool door = ry >= -0.32f && ry <= -0.08f && Mathf.Abs(rx) <= 0.075f;
+                    px[y * n + x] = (roof || (body && !door)) ? Color.white : Color.clear;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeWhiteGearIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = (x - c0) / n, dy = (y - c0) / n;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float ang = Mathf.Atan2(dy, dx);
+                    float tooth = 0.28f + 0.095f * Mathf.Clamp01((Mathf.Cos(ang * 8f) + 0.15f) * 3.0f);
+                    float outer = SmoothAlpha((r - tooth) * n);
+                    float innerHole = SmoothAlpha((r - 0.125f) * n);
+                    px[y * n + x] = new Color(1, 1, 1, Mathf.Clamp01(outer * (1f - innerHole)));
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeXIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = (y - c0) / n;
+                    float d1 = Mathf.Abs(rx - ry) * 0.707f, d2 = Mathf.Abs(rx + ry) * 0.707f;
+                    float lim = Mathf.Max(Mathf.Abs(rx), Mathf.Abs(ry));
+                    float a = lim < 0.28f ? SmoothAlpha((Mathf.Min(d1, d2) - 0.085f) * n) : 0f;
+                    px[y * n + x] = new Color(1, 1, 1, a);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeEyeIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = (y - c0) / n;
+                    float almond = Mathf.Abs(ry) - (0.24f * Mathf.Clamp01(1f - (rx * rx) / 0.145f));
+                    float ring = SmoothAlpha(almond * n) * (1f - SmoothAlpha((almond + 0.08f) * n));
+                    float pupil = SmoothAlpha((Mathf.Sqrt(rx * rx + ry * ry) - 0.105f) * n);
+                    float a = Mathf.Abs(rx) < 0.38f ? Mathf.Clamp01(ring + pupil) : 0f;
+                    px[y * n + x] = new Color(1, 1, 1, a);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeResetIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = (y - c0) / n;
+                    float r = Mathf.Sqrt(rx * rx + ry * ry);
+                    float ang = Mathf.Atan2(ry, rx); // -pi..pi
+                    bool inArc = !(ang > 0.25f && ang < 1.25f);
+                    float arc = inArc ? SmoothAlpha((Mathf.Abs(r - 0.26f) - 0.065f) * n) : 0f;
+                    // Arrow head near top-right of gap
+                    bool arrow = rx > 0.08f && rx < 0.36f && ry > 0.04f && ry < 0.34f && (rx + ry < 0.44f);
+                    px[y * n + x] = new Color(1, 1, 1, Mathf.Clamp01(arc + (arrow ? 1f : 0f)));
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // Copy clean full-bleed background plates + extract transparent Logo & extra 2x2 icons
+        public static void ImportV3GeneratedArt(string homePlateJpg, string mapPlateJpg, string logoJpg, string extraIconsJpg)
+        {
+            if (File.Exists(homePlateJpg)) CopyAsPng(homePlateJpg, Path.Combine(HomeDir, "e1-plate-864x1536.png"), 864, 1536);
+            if (File.Exists(mapPlateJpg)) CopyAsPng(mapPlateJpg, Path.Combine(UiDir, "map-coastal-bg.png"), 864, 1536);
+            if (File.Exists(logoJpg)) ExtractSingleTransparent(logoJpg, Path.Combine(UiDir, "logo-city-blast.png"), 768);
+            if (File.Exists(extraIconsJpg)) Slice2x2ExtraIcons(extraIconsJpg);
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Imported Home plate, Coastal Map, Logo, and 4 extra transparent icons!");
+        }
+
+        static void CopyAsPng(string srcPath, string dstPath, int tw, int th)
+        {
+            var src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            src.LoadImage(File.ReadAllBytes(srcPath));
+            var rt = RenderTexture.GetTemporary(tw, th, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(src, rt);
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var res = new Texture2D(tw, th, TextureFormat.RGBA32, false);
+            res.ReadPixels(new Rect(0, 0, tw, th), 0, 0); res.Apply();
+            RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(dstPath, res.EncodeToPNG());
+            Object.DestroyImmediate(src); Object.DestroyImmediate(res);
+        }
+
+        static void ExtractSingleTransparent(string srcPath, string dstPath, int maxDim)
+        {
+            var src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            src.LoadImage(File.ReadAllBytes(srcPath));
+            var cut = FloodFillCrop(src, 0, 0, src.width, src.height, maxDim, keepAspect: true);
+            File.WriteAllBytes(dstPath, cut.EncodeToPNG());
+            Object.DestroyImmediate(src); Object.DestroyImmediate(cut);
+        }
+
+        public static void SliceBoosters3x1(string srcPath)
+        {
+            if (!File.Exists(srcPath)) return;
+            var src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            src.LoadImage(File.ReadAllBytes(srcPath));
+            int cw = src.width / 3;
+            string[] names = { "ic-ball.png", "ic-net.png", "ic-sky.png" };
+            for (int c = 0; c < 3; c++)
+            {
+                var cut = FloodFillCrop(src, c * cw, 0, cw, src.height, 256, keepAspect: false);
+                Save(UiDir, names[c], cut);
+            }
+            Object.DestroyImmediate(src);
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Replaced ic-ball, ic-net, ic-sky with unified cartoon outlined icons!");
+        }
+
+        static void Slice2x2ExtraIcons(string srcPath)
+        {
+            var src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            src.LoadImage(File.ReadAllBytes(srcPath));
+            int cw = src.width / 2, ch = src.height / 2;
+            string[,] names =
+            {
+                { "ic-check-clean.png", "ic-coin-stack.png" },
+                { "hm-avatar-v3.png", "ic-home-v3.png" }
+            };
+            for (int r = 0; r < 2; r++)
+                for (int c = 0; c < 2; c++)
+                {
+                    var cut = FloodFillCrop(src, c * cw, (1 - r) * ch, cw, ch, 256, keepAspect: false);
+                    Save(UiDir, names[r, c], cut);
+                }
+            Object.DestroyImmediate(src);
+        }
+
+        static Texture2D FloodFillCrop(Texture2D src, int x0, int y0, int w, int h, int maxOut, bool keepAspect)
+        {
+            var pix = src.GetPixels(x0, y0, w, h);
+            var isBg = new bool[w * h];
+            var q = new Queue<int>();
+            bool IsWhite(Color c) { return c.r > 0.87f && c.g > 0.87f && c.b > 0.87f && Mathf.Abs(c.r - c.g) < 0.08f && Mathf.Abs(c.g - c.b) < 0.08f; }
+
+            for (int x = 0; x < w; x++)
+            {
+                int i1 = x, i2 = (h - 1) * w + x;
+                if (IsWhite(pix[i1])) { isBg[i1] = true; q.Enqueue(i1); }
+                if (IsWhite(pix[i2])) { isBg[i2] = true; q.Enqueue(i2); }
+            }
+            for (int y = 0; y < h; y++)
+            {
+                int i1 = y * w, i2 = y * w + (w - 1);
+                if (!isBg[i1] && IsWhite(pix[i1])) { isBg[i1] = true; q.Enqueue(i1); }
+                if (!isBg[i2] && IsWhite(pix[i2])) { isBg[i2] = true; q.Enqueue(i2); }
+            }
+            int[] dx = { -1, 1, 0, 0 }, dy = { 0, 0, -1, 1 };
+            while (q.Count > 0)
+            {
+                int idx = q.Dequeue(); int cx = idx % w, cy = idx / w;
+                for (int d = 0; d < 4; d++)
+                {
+                    int nx = cx + dx[d], ny = cy + dy[d];
+                    if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+                    int ni = ny * w + nx;
+                    if (!isBg[ni] && IsWhite(pix[ni])) { isBg[ni] = true; q.Enqueue(ni); }
+                }
+            }
+            int minX = w, minY = h, maxX = -1, maxY = -1;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int i = y * w + x;
+                    if (isBg[i]) { pix[i] = Color.clear; continue; }
+                    bool edge = (x > 0 && isBg[i - 1]) || (x < w - 1 && isBg[i + 1]) || (y > 0 && isBg[i - w]) || (y < h - 1 && isBg[i + w]);
+                    if (edge) { float lum = (pix[i].r + pix[i].g + pix[i].b) / 3f; if (lum > 0.62f) pix[i].a = Mathf.Clamp01((0.92f - lum) / 0.30f); }
+                    if (pix[i].a > 0.08f) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+                }
+            if (maxX < minX) { minX = 0; minY = 0; maxX = w - 1; maxY = h - 1; }
+            int bw = maxX - minX + 1, bh = maxY - minY + 1;
+            int pad = Mathf.Max(6, Mathf.RoundToInt(Mathf.Max(bw, bh) * 0.04f));
+            int tw = keepAspect ? bw + pad * 2 : Mathf.Max(bw, bh) + pad * 2;
+            int th = keepAspect ? bh + pad * 2 : Mathf.Max(bw, bh) + pad * 2;
+            var crop = new Texture2D(tw, th, TextureFormat.RGBA32, false);
+            var buf = new Color[tw * th];
+            int ox = (tw - bw) / 2, oy = (th - bh) / 2;
+            for (int y = 0; y < bh; y++)
+                for (int x = 0; x < bw; x++)
+                    buf[(oy + y) * tw + (ox + x)] = pix[(minY + y) * w + (minX + x)];
+            crop.SetPixels(buf); crop.Apply();
+
+            float scale = Mathf.Min(1f, (float)maxOut / Mathf.Max(tw, th));
+            int ow = Mathf.Max(16, Mathf.RoundToInt(tw * scale));
+            int oh = Mathf.Max(16, Mathf.RoundToInt(th * scale));
+            var rt = RenderTexture.GetTemporary(ow, oh, 0, RenderTextureFormat.ARGB32);
+            Graphics.Blit(crop, rt);
+            var prev = RenderTexture.active; RenderTexture.active = rt;
+            var res = new Texture2D(ow, oh, TextureFormat.RGBA32, false);
+            res.ReadPixels(new Rect(0, 0, ow, oh), 0, 0); res.Apply();
+            RenderTexture.active = prev; RenderTexture.ReleaseTemporary(rt);
+            Object.DestroyImmediate(crop);
+            return res;
+        }
+    }
+}
