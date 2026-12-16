@@ -91,12 +91,21 @@ const TABLES = {
   await p.waitForFunction(() => window.__blast && window.__blast.test && window.__blastI, null, { timeout: 120000 });
   for (const s of SLOTS) {
     const d = await p.evaluate(`(function(){ window.__blast.test.play(${s - 1}, 1); return (${dump.toString()})(); })()`);
+    // the level's own solution (L.sol, what the level bot plays): where each TNT goes, then the web's result for it
+    d.plan = await p.evaluate(`(function(){ var T = window.__blast.test, L = T.level(), B = window.__blastI.blocks(), out = [];
+      (L.sol || []).forEach(function(e){ var m = T.select(e[1], e[2])[e[3]]; if(!m) return; var b = B[m.i];
+        out.push({ i: m.i, p: [b.P.x + m.nx*b.half[0], b.P.y - 0.3*b.half[1], b.P.z + m.nz*b.half[2]].map(function(v){ return Math.round(v*1e4)/1e4; }) }); });
+      return out; })()`);
+    d.web = await p.evaluate(`(function(){ var T = window.__blast.test, r = [], placed = T.solve();
+      for (var w = 0; w < 6; w++) { if (!T.fire()) break; var x = T.run(12); r.push({ wave: x.wave, phase: x.phase, pct: Math.round(x.pct*1000)/10 });
+        if (x.phase === 'done') break; placed = T.solve(); }
+      var st = window.__blast.state(); return { waves: r, final: Math.round(st.pct*1000)/10, result: st.result ? { ok: st.result.ok, pct: Math.round(st.result.pct*1000)/10, code: st.result.code || null } : null }; })()`);
     Object.assign(d, TABLES);
     if (d.slot !== s) throw new Error('slot mismatch: asked ' + s + ', got ' + d.slot);
     const f = path.join(OUT, 'L' + String(s).padStart(2, '0') + '.json');
     fs.writeFileSync(f, JSON.stringify(d));
     console.log('L' + s + ' "' + d.name + '": ' + d.counts.blocks + ' bodies, ' + d.counts.links + ' bonds, ' + d.counts.groups + ' base groups, TNT ' + JSON.stringify(d.stock) +
-      ', keep ' + d.blocks.filter(b => b.keep && !b.anchor).length + ', rules ' + (Object.keys(d.rules).join(',') || '-') + ' -> ' + path.relative(process.cwd(), f) + ' (' + (fs.statSync(f).size / 1024).toFixed(0) + ' KB)');
+      ', keep ' + d.blocks.filter(b => b.keep && !b.anchor).length + ', rules ' + (Object.keys(d.rules).join(',') || '-') + ', web plan ' + d.plan.length + ' TNT -> ' + JSON.stringify(d.web) + ' -> ' + path.relative(process.cwd(), f) + ' (' + (fs.statSync(f).size / 1024).toFixed(0) + ' KB)');
   }
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });

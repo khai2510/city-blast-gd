@@ -58,6 +58,8 @@ namespace CityBlast
         public List<BlockData> blocks = new List<BlockData>();
         public List<LinkData> links = new List<LinkData>();
         public List<GroupData> groups = new List<GroupData>();
+        public List<KeyValuePair<int, Vector3>> plan = new List<KeyValuePair<int, Vector3>>();   // the level's own solution: host body, point
+        public string webResult = "";   // what the web build scored with that plan (export time)
 
         public static readonly int[] Slots = { 1, 2, 7 };
 
@@ -128,6 +130,10 @@ namespace CityBlast
                         c = new Vector2((float)(double)c[0], -(float)(double)c[1]), hh = new Vector2((float)(double)hh[0], (float)(double)hh[1])
                     });
                 }
+            var pl = j.A("plan");
+            if (pl != null) foreach (var o in pl) L.plan.Add(new KeyValuePair<int, Vector3>(o.I("i"), V(o.A("p"))));
+            var web = j.O("web");
+            if (web != null) { var fin = web.D("final", -1); var res = web.O("result"); L.webResult = "web plan: " + fin.ToString("0.0") + "%" + (res != null ? (res.B("ok") ? " WIN" : " lose") : " (wave 1, more TNT left)"); }
             return L;
         }
     }

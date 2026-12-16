@@ -179,6 +179,19 @@ namespace CityBlast
             tip = "";
         }
 
+        // BENCH: the web level's own solution, the same TNT on the same members (unity/BENCH.md "same TNT plan")
+        void PlacePlan()
+        {
+            if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
+            foreach (var kv in L.plan)
+            {
+                if (kv.Key < 0 || kv.Key >= sim.blocks.Count) continue;
+                var m = sim.blocks[kv.Key]; var n = kv.Value - m.P; n.y = 0;
+                Place(m, kv.Value, n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward);
+            }
+            tip = "Web plan placed (" + L.plan.Count + " TNT). BLAST!";
+        }
+
         void Flash(Vector3 at, float R)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); g.name = "boom";
@@ -207,6 +220,7 @@ namespace CityBlast
             if (Pointer.Key("7")) Load(2);
             if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; Load(slotIdx); }
             if (Pointer.Key("f1")) showDebug = !showDebug;
+            if (Pointer.Key("p")) PlacePlan();
             float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Zoom(Mathf.Pow(0.9f, wh));
 
             var pts = Pointer.Read();
@@ -289,6 +303,11 @@ namespace CityBlast
             }
             var dbgR = new Rect(8 * s, by + bh + 34 * s, 60 * s, 38 * s); guiRects.Add(dbgR);
             if (GUI.Button(dbgR, "DBG", btn)) showDebug = !showDebug;
+            if (showDebug && phase == Phase.Plan && wave == 1 && charges.Count == 0)
+            {
+                var plR = new Rect(74 * s, by + bh + 34 * s, 70 * s, 38 * s); guiRects.Add(plR);
+                if (GUI.Button(plR, "PLAN", btn)) PlacePlan();
+            }
             // tip
             if (!string.IsNullOrEmpty(tip) && phase == Phase.Plan) Outlined(new Rect(20 * s, H * 0.70f, W - 40 * s, 60 * s), tip, mid, Color.white);
             // bottom: TNT stock + BLAST
@@ -320,14 +339,14 @@ namespace CityBlast
             // debug overlay: fps, body count, physics ms
             if (showDebug)
             {
-                var r = new Rect(8 * s, by + bh + 80 * s, 230 * s, 118 * s);
+                var r = new Rect(8 * s, by + bh + 80 * s, 250 * s, 136 * s);
                 Fill(r, new Color(1, 1, 1, 0.75f));
                 GUI.Label(new Rect(r.x + 6 * s, r.y + 4 * s, r.width, r.height),
                     "fps " + fps.ToString("0") + "   (" + (1000f / Mathf.Max(1f, fps)).ToString("0.0") + " ms)\n" +
                     "bodies " + sim.BodyCount() + "  frags " + sim.frags.Count + "\n" +
                     "bonds " + sim.alivBonds + " / " + sim.links.Count + "  [" + bondMode + ", J]\n" +
                     "physics " + sim.stepMsAvg.ToString("0.00") + " ms/step x" + sim.stepsThisFrame + "\n" +
-                    "phase " + phase + "  wave " + wave + "  t " + sim.gameT.ToString("0.0"), small);
+                    "phase " + phase + "  wave " + wave + "  t " + sim.gameT.ToString("0.0") + "\n" + L.webResult, small);
             }
         }
     }

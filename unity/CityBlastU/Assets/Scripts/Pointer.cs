@@ -73,6 +73,7 @@ namespace CityBlast
                 case "2": return kb.digit2Key.wasPressedThisFrame;
                 case "7": return kb.digit7Key.wasPressedThisFrame;
                 case "f1": return kb.f1Key.wasPressedThisFrame;
+                case "p": return kb.pKey.wasPressedThisFrame;
             }
             return false;
 #elif ENABLE_LEGACY_INPUT_MANAGER
@@ -87,6 +88,7 @@ namespace CityBlast
                 case "2": return Input.GetKeyDown(KeyCode.Alpha2);
                 case "7": return Input.GetKeyDown(KeyCode.Alpha7);
                 case "f1": return Input.GetKeyDown(KeyCode.F1);
+                case "p": return Input.GetKeyDown(KeyCode.P);
             }
             return false;
 #else
