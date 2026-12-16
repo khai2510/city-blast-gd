@@ -22,11 +22,9 @@ be small (API names). The checklist at the end is for the Mac side to fill in.
 
 ## 1. Run it on the Mac
 
-1. **Install Unity 6 LTS** in Unity Hub (Installs → Install Editor → the newest **6000.0.x LTS**; any 6000.x works). Add the
-   iOS and/or Android module only if you want a device build.
-2. **Open the project**: Unity Hub → Projects → Add → *Add project from disk* → choose `unity/CityBlastU`.
-   - The project file asks for `6000.0.58f2`. If Hub says that version is not installed, pick the 6000.x you have and accept
-     *Change Editor version* / *Continue*.
+1. **Unity 6000.7.0f1 LTS** (Apple Silicon) is the target editor, already installed on Khai's Mac. Add the iOS and/or
+   Android module in Unity Hub only if you want a device build.
+2. **Open the project**: Unity Hub → Projects → Add → *Add project from disk* → choose `unity/CityBlastU`, open with 6000.7.0f1.
    - First import takes a few minutes (it makes `Library/`, which is git-ignored).
    - If Unity asks **"enable the native platform backends for the new Input System?"** answer **Yes** (it restarts). *No* also
      works: the code compiles against whichever input back end is on.
