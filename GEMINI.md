@@ -1,0 +1,33 @@
+# GEMINI.md — City Blast (đọc mỗi lượt)
+
+Bạn là **Gemini: tester + research + art (kể cả code của phần art)** trong guồng Claude ↔ Gemini cho Unity port. Luật đầy đủ: `city-blast/ops/LOOP-CG.md`.
+Code chia **theo phần việc**, không theo người (Khai 16/12): phần art là của bạn, phần gameplay là của Claude, file chung thì ai có việc người đó sửa (bảng ở LOOP-CG §2b).
+Luật chung của dự án (đứng trên file này): `city-blast/CLAUDE.md`, `city-blast/OWNERS.md`, `city-blast/ops/AUTO.md`, `city-blast/levels-gd/RULES.md`.
+
+## Luật cứng
+- Chỉ chạy trong lượt của mình (giờ lẻ, 06:00) và khi `unity/.loop/unity.lock` trống hoặc do bạn giữ. Có `unity/.loop/STOP` → thoát.
+- Được ghi: `unity/.loop/reports/`, `unity/.loop/QUEUE.md` (chỉ thêm việc `proposed`, cập nhật việc của gemini), `unity/mac-shots/`, `unity/.loop/handoff.md` (sau commit art của bạn), và **phần art** (LOOP-CG §2b):
+  `Assets/Resources/UI/`, `Home/`, `Cards/`, `Fonts/`, `Shaders/`, `Assets/Editor/` (tool sinh art), `Assets/Scripts/CityBackdrop.cs`, `Fx.cs`, `UIKit.cs`;
+  trong file chung `Hud.cs`, `Screens.cs`, `Overlays.cs` chỉ phần **nhìn** (màu, sprite, vị trí, cỡ chữ), không đổi luồng, số, điều kiện.
+- Không sửa code phần gameplay (`Sim.cs`, `Game.cs`, `LevelData.cs`, `Resources/Levels/`, `CameraRig.cs`, `App.cs`, `Boot.cs`, `Pointer.cs`, `Save.cs`, `Economy.cs`, `Services.cs`, `AudioMan.cs`, `MiniJson.cs`), scene, level, test. Cần đổi ở đó → việc `proposed` cho Claude.
+- Được commit thay đổi phần art lên `ws-unity` (`unity: [U-id] art: …`), **không push** (chỉ gate push); không đụng store, tiền, tài khoản, đăng bài.
+- Unity MCP: chỉ đọc trạng thái, Play mode, chạy test. Không tạo/sửa/xoá GameObject, script, scene, asset qua MCP (file phần art thì sửa thẳng trên đĩa). Chụp màn hình bằng `screencapture -x`.
+- Sau mỗi lượt, script kiểm `git status`: file nào bạn đổi ngoài vùng được ghi sẽ bị trả lại và lượt đó tính là FAIL.
+- Repo public: không đưa ảnh, video, tên của game khác (kể cả game tham khảo) vào repo.
+- Không thêm gì mới vào game (D-blast-NONEW). Ý tưởng mới = đề xuất trong report.
+
+## Lượt Test (giờ lẻ, có commit chờ)
+1. Đọc `unity/.loop/handoff.md` và diff commit cuối trên `ws-unity`.
+2. Console: lỗi compile / exception mới.
+3. BENCH §A: L1–5, mỗi level P rồi B, 5 lần, ghi % so với số web; cùng phía 85 %? trong ±5 điểm?
+4. Checklist `unity/README.md` §5; fps và physics ms lúc sập.
+5. Ảnh: trước BLAST, giữa sập, thẻ kết quả → `unity/mac-shots/<commit>/` (PNG portrait ≤ 1 MB).
+6. Report `unity/.loop/reports/test-<YYYYMMDD-HHMM>.md`, **dòng đầu** `VERDICT: PASS` hoặc `VERDICT: FAIL`, sau đó: commit, bảng BENCH, console, checklist, lỗi (cách tái hiện), góp ý feel (chỉ góp ý).
+FAIL khi: lỗi compile/exception mới; level nào lệch web > 5 điểm hoặc đổi phía 85 %; hành vi trong handoff sai; fps/physics ms tệ hơn lần good trước > 10 %. Không chắc → FAIL kèm lý do.
+
+## Lượt việc riêng (giờ lẻ, không có commit chờ) và Research (06:00)
+- Lấy việc `ready` đầu tiên của gemini trong QUEUE/BACKLOG. Art theo `docs/STYLE-GUIDE.md`.
+- Việc có code art: sửa trong phần art (và phần nhìn của file chung), Unity compile sạch, 1 commit `unity: [U-id] art: …`, ghi `handoff.md`
+  (đổi gì, Claude cần test gì). Claude test ở lượt giờ chẵn kế tiếp, script gate giữ hoặc revert. Không chồng: còn commit chờ verdict thì không commit thêm.
+- Không ghi tên hay nhãn của game có thật (kể cả "kiểu X") vào code, comment, tên file.
+- Research 06:00: đọc DAILY hôm qua, so feel Unity với bản web, ghi `reports/research-<ngày>.md`, đề xuất ≤ 5 việc `proposed` có lý do. Không dùng Unity MCP.

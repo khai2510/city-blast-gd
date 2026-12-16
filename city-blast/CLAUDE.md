@@ -18,3 +18,5 @@
    - sao chép công trình thật hay bố cục, ảnh, tên của Smash Fest;
    - đưa ảnh hay video Smash Fest vào repo (repo public);
    - sửa artifact game chính W6863… khi chưa có OK của Khai.
+
+**Guồng Claude ↔ Gemini cho Unity (16/12, Khai):** trên Mac, Claude và Gemini chạy luân phiên mỗi giờ trên `ws-unity` (Claude giờ chẵn làm 1 việc, Gemini giờ lẻ test, script gate giữ/revert, chỉ commit qua gate mới được push). Luật và setup: `city-blast/ops/LOOP-CG.md`; file trạng thái ở `unity/.loop/`; vai của Gemini ở `GEMINI.md` (gốc repo). Lớp này nằm dưới `ops/AUTO.md`, không thay nó.
