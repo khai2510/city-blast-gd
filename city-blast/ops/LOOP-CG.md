@@ -69,7 +69,17 @@ Chỉ commit đã qua gate mới rời khỏi máy. Commit bị revert không ba
 **Claude:** `git pull --rebase` (OWNERS luật 1) → đọc `city-blast/CLAUDE.md`, `LEARNINGS.md`, `SYNC.md`, file này, `STATE.md`,
 report test mới nhất, `QUEUE.md`/BACKLOG → nếu `reset_to` có giá trị thì reset về đó và kết thúc → nếu report trước FAIL thì sửa đúng việc đó
 → không thì lấy việc `ready` đầu tiên của Claude → 1 việc, ≤ 40 phút, quá lớn thì tách → compile sạch → commit `unity: [U-id] …`
-→ ghi `handoff.md` → kết thúc.
+→ ghi `handoff.md` → **kiểm kết nối MCP cho lượt Gemini** (dưới) → kết thúc.
+
+**Kiểm kết nối MCP trước khi nghỉ (Khai 16/12, cuối mọi lượt Claude, kể cả lượt skip/idle):** lượt sau là của Gemini, Gemini dùng
+chung server `http://127.0.0.1:8080/mcp` (Antigravity: `~/.gemini/config/mcp_config.json`, CLI: `~/.gemini/settings.json`).
+1. Unity CityBlastU đang chạy (`-projectPath …/unity/CityBlastU`), server lắng nghe cổng 8080.
+2. `mcpforunity://instances` có đúng **CityBlastU** (không phải project khác, vd "My project"); `set_active_instance` CityBlastU.
+3. Gọi thử 1 tool đọc (`read_console`) thành công; editor không ở Play mode, không Error Pause, không compile dở.
+4. Cả hai file cấu hình Gemini còn trỏ `127.0.0.1:8080/mcp`, `unityMCP` không `disabled`.
+Hỏng thì tự sửa (Start Server, Connect trong cửa sổ MCP for Unity của CityBlastU, Unity lên trước khi Play). Không sửa được thì ghi
+NEEDS_REVIEW `mcp-down` + DAILY `skip`, và `tick-gemini.sh start` thấy dòng đó thì in SKIP thay vì để Gemini chạy mù.
+Gemini làm điều tương tự ở bước 0 lượt của mình: MCP không trả lời → ghi DAILY `skip mcp-down`, không commit.
 
 **Gemini (test):** đọc `GEMINI.md`, `handoff.md`, diff → Play mode: L1–5 theo BENCH §A (P rồi B, ghi %, 5 lần một level), checklist
 `unity/README.md` §5, chụp màn hình trước BLAST / giữa sập / thẻ kết quả vào `unity/mac-shots/<commit>/` (PNG portrait ≤ 1 MB)

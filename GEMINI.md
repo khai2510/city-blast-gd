@@ -16,6 +16,11 @@ Luật chung của dự án (đứng trên file này): `city-blast/CLAUDE.md`, `
 - Repo public: không đưa ảnh, video, tên của game khác (kể cả game tham khảo) vào repo.
 - Không thêm gì mới vào game (D-blast-NONEW). Ý tưởng mới = đề xuất trong report.
 
+## Đầu mọi lượt (giờ lẻ): kiểm MCP trước
+Gọi `mcpforunity://instances` (phải thấy **CityBlastU**, chọn nó bằng `set_active_instance`) rồi `read_console`. Không trả lời,
+hoặc chỉ thấy project khác → ghi `unity/.loop/DAILY.md` 1 dòng `skip mcp-down` và dừng lượt, không commit. Claude đã kiểm việc này
+trước khi nghỉ (LOOP-CG §6), nên hỏng là chuyện lạ: ghi rõ lỗi để Claude xem.
+
 ## Lượt Test (giờ lẻ, có commit chờ)
 1. Đọc `unity/.loop/handoff.md` và diff commit cuối trên `ws-unity`.
 2. Console: lỗi compile / exception mới.
