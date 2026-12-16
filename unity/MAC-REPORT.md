@@ -1,5 +1,13 @@
 # Mac test report — bdac7d0
 
+## Decision (Khai, 2026-12-16)
+
+- **Keep Unity's own physics (PhysX) as it is.** Do not try to match Rapier 1:1; web % is a reference, not a target.
+- **Adopt all 36 levels now.** `Resources/Levels/L01–L36.json` exported from the current web build (L01–L05 unchanged,
+  byte-identical). Difficulty gets re-tuned later in Unity, level by level.
+- Known gaps for later: `layer7` (L18) not in Unity; cylinders (L18, L25–L28, L34) are boxes; the web's own P plan does not
+  win on L7, L13–L19, L25, L27 even on the web, so P + B is not a check there.
+
 - **Date:** 2026-12-16 (14:20–14:31, ICT)
 - **Unity:** 6000.7.0f1 (ea2b73bb28cf), Apple Silicon, Metal, Built-in pipeline
 - **Commit tested:** `bdac7d0` (`ws-unity`)
@@ -7,6 +15,47 @@
   so the round was done by driving the Editor UI directly and reading `unity/CityBlastU/Logs/Editor.log`.
   Game view: custom fixed resolution 1080x1920 portrait.
 - **Code edits:** none.
+
+## Round 2: all-levels run via MCP (2026-12-16 18:45–19:05, partial)
+
+Driven through MCP for Unity (`execute_code`: `App.PlayLevel(i, retry)`, then the game's own `PlacePlan` + `Blast`), Spring mode,
+editor in the background (~10 fps, physics still 1/60 per step, so % is valid, fps is not). Result from `[analytics] level_end`.
+Stopped at L15: a script recompile in the editor (not from this run) exited Play mode and the MCP bridge dropped.
+
+| Lv | Unity (P + B) | Web (P plan) | | Lv | Unity (P + B) | Web (P plan) |
+|---|---|---|---|---|---|---|
+| 1 | 88.5 % WIN | 97.0 % | | 8 | **83.7 % LOSE** | 88.9 % |
+| 2 | 95.5 % WIN | 93.9 % | | 9 | **84.2 %, wave 1 short → wave 2** | 88.5 % |
+| 3 | 92.4 % WIN | 91.1 % | | 10 | 97.6 % WIN | 96.1 % |
+| 4 | 90.0 % WIN | 98.6 % | | 11 | 93.7 % WIN | 97.3 % |
+| 5 | 93.6 % WIN | 98.2 % | | 12 | 92.7 % WIN | 85.7 % |
+| 6 | 90.7 % WIN | 91.4 % | | 13 | 92.6 % WIN | 58.2 % (web plan fails) |
+| 7 | 97.7 % WIN | 51 % (web plan fails) | | 14 | **74.0 %, wave 1 short → wave 2** | 69.9 % LOSE |
+
+L15–L36 (run 19:50–20:10, Enter Play Mode Options → Do not reload Domain enabled first):
+
+| Lv | Unity (P + B) | Web (P plan) | | Lv | Unity (P + B) | Web (P plan) |
+|---|---|---|---|---|---|---|
+| 15 | **82.2 % LOSE** | 61.9 % | | 26 | **100 % LOSE (keep)** | 85.9 % |
+| 16 | 85.8 % WIN | 59.8 % | | 27 | **98.1 % LOSE (keep)** | 76.2 % |
+| 17 | **79.9 % LOSE** | 65.7 % | | 28 | 94.0 % WIN | 85.2 % |
+| 18 | no web plan (0 TNT), not scored | — | | 29 | 94.4 % WIN | 96.4 % |
+| 19 | **94.5 % LOSE (keep)** | 98.2 % collateral | | 30 | **78.6 % LOSE** (SH boss) | 95.1 % |
+| 20 | **87.9 % LOSE (keep)** | 99.0 % | | 31 | 94.4 % WIN | 90.8 % |
+| 21 | 94.7 % WIN | 95.9 % | | 32 | 95.7 % WIN | 85.3 % |
+| 22 | 100 % WIN | 100 % | | 33 | **81.9 % LOSE** | 85.6 % |
+| 23 | 96.8 % WIN | 97.7 % | | 34 | 96.4 % WIN | 100 % |
+| 24 | **96.8 % LOSE (keep)** | 96.6 % | | 35 | **77.8 % LOSE** | 88.6 % |
+| 25 | 91.8 % WIN | 94 % | | 36 | 96.7 % WIN | 98.6 % |
+
+"(keep)" = score over 85 % but lost, i.e. the protected building took more than its limit (collateral). Every one of these
+levels has keep bodies (L19, L20, L24, L26, L27); the web plan keeps them safe, PhysX does not.
+No runtime exceptions in the log for the whole run.
+
+**Totals, 36 levels, one wave of the web plan:** 22 WIN · 11 LOSE (5 of them collateral) · L9 and L14 need a 2nd wave · L18 no plan.
+
+L1–L5 differ from round 1 (99.2 / 93.3 / 93.6 / 93.8 / 91.0) because the code changed since (c95d1cf +
+local edits), and PhysX runs are not bit-identical.
 
 ## Compile
 
