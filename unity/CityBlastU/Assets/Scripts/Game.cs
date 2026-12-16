@@ -19,12 +19,13 @@ namespace CityBlast
         class Charge { public Member host; public Vector3 local, world; public GameObject go; public bool fired; }
 
         public Sim sim;
-        public LevelData L;
+        [System.NonSerialized] public LevelData L;
         public int levelIdx;
         CameraRig rig;
         Camera cam;
         public Phase phase;
-        public static BondMode bondMode = BondMode.Spring;   // bench: J switches Spring <-> Rigid joints (reloads the level)
+        public static BondMode bondMode = BondMode.Spring;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; }   // bench: J switches Spring <-> Rigid joints (reloads the level)
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT;
         bool dudChecked, timberDone, groanDone, stamped, rescued, paused, passCrossed;
@@ -285,7 +286,6 @@ namespace CityBlast
         {
             float t = sim.gameT - lastBlastT;
             int moving = sim.MovingCount();
-            if (stamped && Time.unscaledTime - passT > 2.5f) return true;   // the stamp has played: the rest was fast-forwarded
             if (!dudChecked && t > 1f && moving < 3) { dudChecked = true; if (!Budged()) { UI.Toast("Didn't budge. Try another spot."); return true; } }
             stableT = sim.maxSpeed < 0.5f ? stableT + Time.deltaTime : 0f;
             if (stableT > 0.5f && t > 1f) return true;
@@ -456,7 +456,7 @@ namespace CityBlast
         // ------------------------------------------------------------------ input
         void HandleInput()
         {
-            if (Pointer.Key("b") || Pointer.Key("space")) Blast();
+            if (Pointer.Key("b")) Blast();
             if (Pointer.Key("r")) { App.I.PlayLevel(levelIdx, true); return; }
             if (Pointer.Key("p")) PlacePlan();
             if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; App.I.PlayLevel(levelIdx, true); return; }
@@ -539,7 +539,7 @@ namespace CityBlast
                 "fps " + fps.ToString("0") + "  (" + (1000f / Mathf.Max(1f, fps)).ToString("0.0") + " ms)\n" +
                 "bodies " + sim.BodyCount() + "  frags " + sim.frags.Count + "\n" +
                 "bonds " + sim.alivBonds + " / " + sim.links.Count + "  [" + bondMode + ", J]\n" +
-                "physics " + sim.stepMsAvg.ToString("0.00") + " ms/step x" + sim.stepsThisFrame + "\n" +
+                "physics " + sim.stepMsAvg.ToString("0.00") + " ms/step, " + sim.stepsThisFrame + " steps this frame\n" +
                 "phase " + phase + "  wave " + wave + "  " + Mathf.FloorToInt(pct * 100) + "%\n" + L.webResult + "  [P plan]", st);
         }
     }

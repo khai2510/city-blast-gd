@@ -176,3 +176,22 @@ PIGGY / RSMON: DO NOT EXIST.
 SAVE blastRush.save.v2: cv(6), level(0-based next), coins, upg{power,charge,magnet,slowmo,pocket}, best{}, bp{}, mute, music, rm, zh, nu{}, bst{wreck,net,sky}, bseen{}, bconf, intro{id:{c,f}}, pre{t:{k:1}}, tutv(2), shop{noAds,noAdsNew,starter,starterNew,starterT,txn{},pk{},ads{lastLv,lastT,day,nDay,autoDay},fo{day,n},sess}.
 ANALYTICS: none networked. Local metrics: attempt{lvl,res win|lose|abandon,pct,...}, session{}. Shop log names: iap_view, iap_start, iap_success, iap_cancel, iap_error, grant, restore, rv_offer, rv_watch, rv_reward, int_decide, int_show, noads_popup, fo_offer, pocket.
 ```
+
+## 5. Mac test rounds
+
+### Round 1 (bdac7d0, 16/12, Unity 6000.7.0f1)
+Compile: 0 errors, 58 warnings. No runtime exceptions.
+
+P + B (Spring mode), Unity vs web: L1 99.2 / 97.0, L2 93.3 / 93.9, L3 93.6 / 91.1, L4 93.8 / 98.6, L5 91.0 / 98.2. All WIN. Peak physics 1.0-1.7 ms/step, 59-60 fps.
+
+Fixed in the next commit:
+- warnings: obsolete Find* APIs (Boot, UIKit), an unused field, unreachable code (`Config` flags are now `static readonly`), serialization of `L`, and static fields not reset when Enter Play Mode skips the domain reload (every class with statics now resets them at SubsystemRegistration).
+- the crane sign text sat above the board: it is now placed with its top centre at plate (437, 452).
+- "Map replay of L1, then the game jumped into L5": the most likely cause is a UI Submit key (Space / Enter) pressing the last selected button (the Map's "LEVEL 5" button). Fixes: Space no longer fires BLAST, buttons have no keyboard navigation, and the selection is cleared on every click.
+- L4 / L5 ran 5-7 points under the web: the wave ended 2.5 s after the PASS crossing while rubble still fell, so the score was read early. That shortcut is gone: the wave now ends when the world settles, with the 3x fast-forward after the stamp, as the web does.
+- Rigid joints (J): debug only, documented as not holding the buildings.
+
+Not bugs:
+- the first click only focuses the Game view (editor behaviour);
+- "steps this frame" is 0-2 at 60 fps and up to 6 in the post-stamp fast-forward;
+- the stamp's coins count up from 0 to +N over 0.7 s (web ux1208), so a mid-count value such as +8 can show before +10.

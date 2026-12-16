@@ -9,6 +9,7 @@ namespace CityBlast
     public class App : MonoBehaviour
     {
         public static App I;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }   // Enter Play Mode without a domain reload
         public readonly List<LevelInfo> levels = new List<LevelInfo>();
         readonly Dictionary<int, LevelData> data = new Dictionary<int, LevelData>();
         Camera cam;

@@ -47,6 +47,7 @@ namespace CityBlast
         public const string Key = "blastRush.save.v2";
         public const int TUT_V = 2;
         public static SaveData D = new SaveData();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { D = new SaveData(); }
 
         public static void Load()
         {

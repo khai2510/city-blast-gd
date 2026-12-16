@@ -8,11 +8,15 @@ namespace CityBlast
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Start()
         {
-            if (Object.FindFirstObjectByType<App>() != null) return;
-            // a scene's own camera / light would fight ours
-            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) Object.Destroy(c.gameObject);
-            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) Object.Destroy(l.gameObject);
-            foreach (var a in Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None)) Object.Destroy(a);
+            if (App.I != null) return;
+            // a scene's own camera / light / listener would fight ours
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            foreach (var go in scene.GetRootGameObjects())
+            {
+                foreach (var c in go.GetComponentsInChildren<Camera>(true)) Object.Destroy(c.gameObject);
+                foreach (var l in go.GetComponentsInChildren<Light>(true)) Object.Destroy(l.gameObject);
+                foreach (var a in go.GetComponentsInChildren<AudioListener>(true)) Object.Destroy(a);
+            }
             var g = new GameObject("CityBlast");
             Object.DontDestroyOnLoad(g);
             g.AddComponent<App>();

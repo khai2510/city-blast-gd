@@ -53,7 +53,11 @@ first open; the Mac session reports them (MAC-SESSION.md).
    Settings (gear): Sound, Music, Reduce motion (Vibration on phones), "Restart from Level 1", DONE.
 
 In development builds and the editor, a white **debug overlay** (fps, bodies, bonds, physics ms/step, phase, web result) shows
-in levels; **F1** toggles it.
+in levels; **F1** toggles it. "Steps this frame" is 0-2 by design: at 60 fps a frame can fall before the next 1/60 s step
+(0) or carry two; it reaches 3-6 only in the 3x fast-forward that follows the CLEARED! stamp (as the web does).
+
+In the editor the first click after pressing Play only gives the Game view focus (Unity editor behaviour); on a device the
+first tap works.
 
 ### Controls
 
@@ -68,7 +72,7 @@ in levels; **F1** toggles it.
 | Retry the level | **R** | Pause → Restart |
 | Place the web's own solution (bench) | **P** | — |
 | Debug overlay | **F1** | — |
-| Bond model Spring ↔ Rigid (bench, reloads) | **J** | — |
+| Bond model Spring ↔ Rigid (**debug only**, reloads) | **J** | — |
 
 ### Try this (bench)
 
@@ -109,7 +113,7 @@ z axis flips its sign.
 | ground `cuboid(90,1,90)` at y = −1 | static `BoxCollider` 180×2×180 at y = −1 | yes |
 | **bond** = generic joint, 6 free axes, ForceBased motor per axis: spring `k`, damper `2√(k·m)` | **Spring mode** (default): `ConfigurableJoint`, all axes Free, `JointDrive` positionSpring `k`, positionDamper `2√(k·m)`, maxForce ∞, `enableCollision = false` | yes in form; PhysX drives are implicit springs like Rapier's, stiffness behaviour may differ |
 | bond load = anchor separation in A's frame × k → axial (tension / crush) + shear; relative angle × k → moment; break when load / capacity > 1 (capacities t / s / m / c from `BONDS` × patch area) | same formula, same exported `k` and capacities, checked every step (`Sim.BondLoad`) | yes |
-| — | **Rigid mode** (key **J**): joint locked, load from `Joint.currentForce / currentTorque` | alternative to compare; PhysX joint forces are noisier |
+| — | **Rigid mode** (key **J**, debug only): joint locked, load from `Joint.currentForce / currentTorque` | **does not hold the buildings** (Mac test 16/12: L5 tower fell apart before any TNT, 104/583 bonds left). PhysX locked-joint forces spike far above the web's spring loads. Spring mode is the port's model. |
 | `setContactsEnabled(false)` on a bond | `ConfigurableJoint.enableCollision = false` | yes |
 | bond crush on a column → column pulverised | same (`IsColumn`: half-height > 0.8, half-width < 0.6) | yes |
 | contact-force event > `CRUSH_N` 3 MN on a concrete / masonry column (not ground) → crush | `CrushSensor`: `Collision.impulse / dt` > 3 MN, ground excluded | close: PhysX contact impulses are per pair per step, Rapier events sum the patch |
@@ -169,7 +173,7 @@ Other slots: pass them (e.g. `1,2,7,10`) and add the slot number to `LevelData.S
 | 6 | L2 with **P** + **B**: result % (web 93.9 %, WIN) | |
 | 7 | L3 / L4 / L5 with **P** + **B**: results (web 91.1 / 98.6 / 98.2 %, all WIN) | |
 | 8 | Buildings stand still before BLAST (no sagging, no bonds breaking on load: `bonds a / b` equal) | |
-| 9 | Same 3 with **J** (Rigid mode): results | |
+| 9 | (optional) **J** Rigid mode: debug only, expected to fail | |
 | 10 | Editor fps and physics ms during the L2 collapse (from the overlay) | |
 | 11 | Device fps (iPhone / Android model): idle / collapse | |
 | 12 | Collapse feel vs web (1–5, notes) | |

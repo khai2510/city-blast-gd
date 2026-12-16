@@ -17,7 +17,7 @@ scored with it at export time:
 | 5 | Red Barn | 10 / 15 | 98.2 %, WIN in wave 1 |
 
 Unity: load the level, press **P** (or PLAN), **B**, wait for the end of the wave, note the % (the debug overlay shows the web
-number next to it). Do it **5 times per level and per bond mode** (Spring, then **J** for Rigid). PhysX is deterministic on
+number next to it). Do it **5 times per level** (Spring mode; Rigid, key J, is debug only and does not hold the buildings). PhysX is deterministic on
 one machine with the same inputs, so 5 runs should match; if they don't, note the spread.
 
 Pass mark for "the port keeps the levels": every level within **±5 points** of the web and on the **same side of 85 %**
@@ -57,5 +57,5 @@ Note jitter, bodies flying off, explosions of overlapping parts, and joints stre
 
 ## D. Report
 
-One table per level: % (web / Unity Spring / Unity Rigid), fps idle / collapse (web / Unity) per phone, physics ms, feel score.
+One table per level: % (web / Unity), fps idle / collapse (web / Unity) per phone, physics ms, feel score.
 Plus a short list: what Unity did better, what got worse, what would need retuning for a full port. Send it to the Lead.

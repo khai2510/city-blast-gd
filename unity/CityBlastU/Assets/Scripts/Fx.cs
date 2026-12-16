@@ -9,6 +9,7 @@ namespace CityBlast
     public class Fx : MonoBehaviour
     {
         public static Fx I;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }
         public bool reduceMotion;
         ParticleSystem fire, ring, smoke, dust, sparks, chips, scorch;
         Texture2D soft, ringTex, blot;

@@ -66,6 +66,7 @@ namespace CityBlast
 
         // every exported level in Resources/Levels (Lxx.json), in slot order: adding a level = exporting it, no code change
         static int[] slots;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { slots = null; }
         public static int[] Slots
         {
             get
