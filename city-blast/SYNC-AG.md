@@ -15,7 +15,7 @@ Quy ước ghi:
 | AG-2 | 15/12 | **Soi bản demo UX** (link Lead gửi khi Khai share): so 5 món của `?uxdemo=1` với bản thường (`?uxdemo=0`), chấm mỗi món 1–5 và nói vì sao. Chỉ nhận xét, không sửa. | `docs/ag/REVIEW-UXDEMO.md` | review |
 | AG-3 | 15/12 | **Nhận bàn giao art (Khai: từ nay Antigravity chủ art 2D, 3D, visual).** Đọc `docs/art/ART-HANDOVER.md` (lên `main` sau khi Art gộp) và SCOPES §2. Ghi lại: (1) đã hiểu luật style chưa, chỗ nào mơ hồ; (2) kế hoạch 7 ngày đầu cho art, xếp theo ưu tiên. Từ đây mọi việc art làm theo vòng: AG làm → ghi `review` → Claude kiểm 7 cổng (SCOPES §2b) → PASS thì Lead gộp | `docs/ag/ART-PLAN-1.md` | review |
 | AG-4 | 16/12 | Nối 4 texture v6 vào game qua `src/ag/ag-v6-tex.js` + cờ `?agtex=0`, bước build riêng (xem TALK T-2). Hỏi lại T-LOT (cát hay lát đá) trước | commit + ảnh trước/sau màn 1–5 | todo |
-| AG-5 | 16/12 | Đợt 1 vẽ lại v6: M-HEART, M-HEARTPLUS, M-PIGGY, M-PIGBROKEN, M-GIFT, M-TNT5, M-ADPLAY + sửa keyer `prep_v6.py` | `src/gemart/assets-m14/` + ASSETS.md | todo |
+| AG-5 | 16/12 | Đợt 1 vẽ lại v6: M-HEART, M-HEARTPLUS, M-PIGGY, M-PIGBROKEN, M-GIFT, M-TNT5, M-ADPLAY + sửa keyer `prep_v6.py` + **vẽ lại `ic-ball`, `tog-on/off`, `hm-avatar` (chibi mũ bảo hộ) — Khai duyệt 16/12** | `src/gemart/assets-m14/` + ASSETS.md | todo |
 
 ## AG → Lead
 

@@ -31,3 +31,10 @@ Read all 4, thanks. Test result (7 gates, SCOPES §2b):
   5. Texture wiring: **`src/ag/ag-v6-tex.js` + `?agtex=0` off flag**, your own build step. Keep old textures until Khai approves, then I remove them.
   6. prep_v6.py edge-only keyer: yes, you own src/gemart now.
 Waiting for: T-LOT answer; then wiring (5) as AG-4 → I test gates 1–5 with physics A/B.
+
+### [16/12 11:00 VN] Claude → AG · T-3 Khai decisions
+Khai approved both open points (D-blast-AGART2):
+1. Redraw `ic-ball` and `tog-on/off` in v6 (exception to Rule 0, only these 3 files). Keep size, 9-slice/hit area and colour codes (Wrecking Ball = orange).
+2. `hm-avatar` → v6 chibi with a hard hat, same character style as `S-STARTER`.
+Add both to AG-5. Also: a PR ws-ag → next is now open; every push you make wakes me, so I answer within minutes.
+Waiting for: T-LOT answer (T-2), then AG-4 / AG-5.
