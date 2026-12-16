@@ -56,21 +56,22 @@ namespace CityBlast
             medal.type = UnityEngine.UI.Image.Type.Simple; medal.preserveAspect = true; medal.raycastTarget = false;
             UI.Place(medal.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(110, 110));
 
-            // Multi-coin gold stack + chunky golden "+70" with warm dark-brown outline (#6E3A00)
+            // Multi-coin gold stack + optically dead-center "+70" using ContentSizeFitter!
             var coinRow = UI.Node("coinRow", card.transform);
             coinRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
             var ch = coinRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             ch.spacing = 8f; ch.childAlignment = TextAnchor.MiddleCenter;
-            ch.childControlWidth = false; ch.childControlHeight = false;
+            ch.childControlWidth = true; ch.childControlHeight = false;
             ch.childForceExpandWidth = false; ch.childForceExpandHeight = false;
             var ci = UI.Img("c", coinRow, "ic-coin-stack");
             ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
-            ci.rectTransform.sizeDelta = new Vector2(54, 48);
-            var cn = UI.Txt("n", coinRow, "+0", 42, C.Hex("#FFD12E"), true, TextAnchor.MiddleLeft, C.Hex("#6E3A00"), 3.8f);
+            var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 52f; ciLe.preferredHeight = 46f;
+            var cn = UI.Txt("n", coinRow, "+0", 42, C.Hex("#FFD12E"), true, TextAnchor.MiddleCenter, C.Hex("#6E3A00"), 3.8f);
             cn.font = UI.bodyBold;
-            cn.rectTransform.sizeDelta = new Vector2(102, 50);
+            cn.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            cn.rectTransform.sizeDelta = new Vector2(80, 50);
 
-            // Side-by-side recessed soft ice-blue rounded-rect breakdown cards (tightly centered content!)
+            // Symmetrically balanced breakdown cards: BOTH have icon + navy header (NO warning red!) + matched +22px value!
             var pills = UI.Node("pills", card.transform);
             pills.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
             var ph = pills.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -78,61 +79,56 @@ namespace CityBlast
             ph.childForceExpandWidth = true; ph.childForceExpandHeight = true;
 
             var p1 = UI.Img("clearPill", pills, "ui-pill-ice");
-            var p1Lbl = UI.Txt("l", p1.transform, "CLEAR", 13, C.Ink, true, TextAnchor.UpperCenter);
-            p1Lbl.font = UI.bodyBold;
-            UI.Place(p1Lbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -10), new Vector2(120, 18), new Vector2(0.5f, 1f));
-            var p1Val = UI.Txt("v", p1.transform, "+" + baseCoins, 22, C.Hex("#FFC824"), true, TextAnchor.LowerCenter, C.Hex("#6E3A00"), 2.6f);
-            p1Val.font = UI.bodyBold;
-            UI.Place(p1Val.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 8), new Vector2(120, 26), new Vector2(0.5f, 0f));
+            var p1Row = UI.Node("row", p1.transform); UI.Stretch(p1Row, 8f, 6f, 8f, 6f);
+            var p1Hlg = p1Row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            p1Hlg.spacing = 6f; p1Hlg.childAlignment = TextAnchor.MiddleCenter;
+            p1Hlg.childControlWidth = true; p1Hlg.childControlHeight = false; p1Hlg.childForceExpandWidth = false; p1Hlg.childForceExpandHeight = false;
+            var p1ic = UI.Img("ic", p1Row, "ui-badge-check-green"); p1ic.type = UnityEngine.UI.Image.Type.Simple; p1ic.preserveAspect = true; p1ic.raycastTarget = false;
+            var p1icLe = p1ic.gameObject.AddComponent<LayoutElement>(); p1icLe.preferredWidth = 26f; p1icLe.preferredHeight = 26f;
+            var p1Col = UI.Node("col", p1Row); p1Col.gameObject.AddComponent<LayoutElement>().preferredWidth = 68f; p1Col.sizeDelta = new Vector2(68, 46);
+            var p1Lbl = UI.Txt("l", p1Col, "CLEAR", 12, C.Ink, true, TextAnchor.UpperCenter); p1Lbl.font = UI.bodyBold;
+            UI.Place(p1Lbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -2), new Vector2(68, 18), new Vector2(0.5f, 1f));
+            var p1Val = UI.Txt("v", p1Col, "+" + baseCoins, 21, C.Hex("#FFC824"), true, TextAnchor.LowerCenter, C.Hex("#6E3A00"), 2.6f); p1Val.font = UI.bodyBold;
+            UI.Place(p1Val.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(68, 24), new Vector2(0.5f, 0f));
 
             var p2 = UI.Img("tntPill", pills, "ui-pill-ice");
             var p2Row = UI.Node("row", p2.transform); UI.Stretch(p2Row, 6f, 6f, 6f, 6f);
             var p2Hlg = p2Row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            p2Hlg.spacing = 4f; p2Hlg.childAlignment = TextAnchor.MiddleCenter;
-            p2Hlg.childControlWidth = false; p2Hlg.childControlHeight = false; p2Hlg.childForceExpandWidth = false; p2Hlg.childForceExpandHeight = false;
-            var p2ic = UI.Img("ic", p2Row, "ic-boosts");
-            p2ic.type = UnityEngine.UI.Image.Type.Simple; p2ic.preserveAspect = true; p2ic.raycastTarget = false;
-            p2ic.rectTransform.sizeDelta = new Vector2(30, 30);
-            var p2Col = UI.Node("col", p2Row); p2Col.sizeDelta = new Vector2(78, 46);
-            var p2Lbl = UI.Txt("l", p2Col, "TNT BONUS", 12, C.Hex("#B8251E"), true, TextAnchor.UpperCenter);
-            p2Lbl.font = UI.bodyBold; UI.Place(p2Lbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -2), new Vector2(78, 18), new Vector2(0.5f, 1f));
-            var p2Val = UI.Txt("v", p2Col, "+" + tntBonus, 21, C.Hex("#FFC824"), true, TextAnchor.LowerCenter, C.Hex("#6E3A00"), 2.6f);
-            p2Val.font = UI.bodyBold; UI.Place(p2Val.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 0), new Vector2(78, 24), new Vector2(0.5f, 0f));
+            p2Hlg.spacing = 5f; p2Hlg.childAlignment = TextAnchor.MiddleCenter;
+            p2Hlg.childControlWidth = true; p2Hlg.childControlHeight = false; p2Hlg.childForceExpandWidth = false; p2Hlg.childForceExpandHeight = false;
+            var p2ic = UI.Img("ic", p2Row, "ic-boosts"); p2ic.type = UnityEngine.UI.Image.Type.Simple; p2ic.preserveAspect = true; p2ic.raycastTarget = false;
+            var p2icLe = p2ic.gameObject.AddComponent<LayoutElement>(); p2icLe.preferredWidth = 28f; p2icLe.preferredHeight = 28f;
+            var p2Col = UI.Node("col", p2Row); p2Col.gameObject.AddComponent<LayoutElement>().preferredWidth = 78f; p2Col.sizeDelta = new Vector2(78, 46);
+            var p2Lbl = UI.Txt("l", p2Col, "TNT BONUS", 12, C.Ink, true, TextAnchor.UpperCenter); p2Lbl.font = UI.bodyBold;
+            UI.Place(p2Lbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -2), new Vector2(78, 18), new Vector2(0.5f, 1f));
+            var p2Val = UI.Txt("v", p2Col, "+" + tntBonus, 21, C.Hex("#FFC824"), true, TextAnchor.LowerCenter, C.Hex("#6E3A00"), 2.6f); p2Val.font = UI.bodyBold;
+            UI.Place(p2Val.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(78, 24), new Vector2(0.5f, 0f));
 
-            // Vibrant bright emerald-teal "NEXT CHEST 3/5" bar with chunky label & inset chest!
-            var chestRow = UI.Node("chestRow", card.transform);
-            chestRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
-            var trk = UI.Img("track", chestRow, "ui-bar-track-dark");
-            UI.Place(trk.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-18, 0), new Vector2(230, 32));
+            // Clean labeled Chest Meter: "NEXT CHEST" + "3/5" cleanly ABOVE glossy mint bar (zero text over dark/mint split!)
+            var chestWrap = UI.Node("chestWrap", card.transform);
+            chestWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
+            var cLblLeft = UI.Txt("cl", chestWrap, "NEXT CHEST", 12, C.Hex("#4A5D82"), true, TextAnchor.MiddleLeft); cLblLeft.font = UI.bodyBold;
+            UI.Place(cLblLeft.rectTransform, new Vector2(0, 1), new Vector2(4, -2), new Vector2(120, 18), new Vector2(0, 1));
+            var cLblRight = UI.Txt("cr", chestWrap, chestProg + " / 5", 13, C.Ink, true, TextAnchor.MiddleRight); cLblRight.font = UI.bodyBold;
+            UI.Place(cLblRight.rectTransform, new Vector2(1, 1), new Vector2(-60, -2), new Vector2(60, 18), new Vector2(1, 1));
+            var trk = UI.Img("track", chestWrap, "ui-bar-track-dark");
+            UI.Place(trk.rectTransform, new Vector2(0, 0), new Vector2(2, 6), new Vector2(226, 24), new Vector2(0, 0));
             var fl = UI.Img("fill", trk.transform, "ui-bar-fill-white", C.Hex("#26E09B"));
             var fr = fl.rectTransform;
             fr.anchorMin = new Vector2(0, 0);
             fr.anchorMax = new Vector2(Mathf.Clamp01(chestProg / 5f), 1);
             fr.offsetMin = new Vector2(4, 4);
             fr.offsetMax = new Vector2(-3, -4);
-            var ct = UI.Txt("t", trk.transform, "NEXT CHEST  " + chestProg + "/5", 14, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.4f);
-            ct.font = UI.bodyBold;
-            UI.Stretch(ct.rectTransform);
-            var chestIc = UI.Img("chest", chestRow, "ic-chest");
+            var chestIc = UI.Img("chest", chestWrap, "ic-chest");
             chestIc.type = UnityEngine.UI.Image.Type.Simple; chestIc.preserveAspect = true; chestIc.raycastTarget = false;
-            UI.Place(chestIc.rectTransform, new Vector2(1, 0.5f), new Vector2(-4, 1), new Vector2(54, 54), new Vector2(1, 0.5f));
+            UI.Place(chestIc.rectTransform, new Vector2(1, 0.5f), new Vector2(-2, -2), new Vector2(52, 52), new Vector2(1, 0.5f));
 
-            // Organic festive celebration confetti streamers + varied 4-point sparkles bursting ABOVE the arched ribbon!
+            // Refined glowing 4-point sparkles tucked crisply around the arched ribbon (crude static flat rectangles removed — live Confetti/Fireworks handle celebration!)
             var deco = UI.Node("celebrationDeco", col);
             deco.SetAsLastSibling();
-            UI.Place(deco, new Vector2(0.5f, 0.87f), Vector2.zero, new Vector2(360, 120));
-            Vector2[] confPos = { new Vector2(-152, -16), new Vector2(-118, 30), new Vector2(-72, 16), new Vector2(-34, 48), new Vector2(18, 34), new Vector2(68, 52), new Vector2(116, 22), new Vector2(154, -18), new Vector2(-134, -36), new Vector2(132, -32), new Vector2(-86, 54), new Vector2(94, -4) };
-            float[] confRot = { -42f, 18f, -26f, 34f, -15f, 24f, -38f, 44f, 52f, -48f, -12f, 28f };
-            Vector2[] confSz = { new Vector2(7, 20), new Vector2(9, 24), new Vector2(6, 16), new Vector2(8, 22), new Vector2(7, 18), new Vector2(9, 25), new Vector2(7, 19), new Vector2(8, 22), new Vector2(6, 17), new Vector2(8, 20), new Vector2(7, 16), new Vector2(6, 18) };
-            for (int i = 0; i < confPos.Length; i++)
-            {
-                var cf = UI.Rect("cf" + i, deco, Confetti[i % Confetti.Length]);
-                cf.raycastTarget = false;
-                UI.Place(cf.rectTransform, new Vector2(0.5f, 0.5f), confPos[i], confSz[i]);
-                cf.transform.localRotation = Quaternion.Euler(0, 0, confRot[i]);
-            }
-            Vector2[] starPos = { new Vector2(-102, 4), new Vector2(-46, 28), new Vector2(44, 24), new Vector2(106, 12), new Vector2(-156, -24), new Vector2(158, -14), new Vector2(0, 52) };
-            float[] starSz = { 30f, 20f, 26f, 22f, 18f, 22f, 18f };
+            UI.Place(deco, new Vector2(0.5f, 0.84f), Vector2.zero, new Vector2(360, 96));
+            Vector2[] starPos = { new Vector2(-128, 8), new Vector2(-64, 28), new Vector2(0, 36), new Vector2(68, 26), new Vector2(132, 6), new Vector2(-156, -16), new Vector2(158, -14) };
+            float[] starSz = { 26f, 20f, 24f, 22f, 26f, 16f, 18f };
             for (int i = 0; i < starPos.Length; i++)
             {
                 var sp = UI.Img("sp" + i, deco, "fx-sparkle-4pt");
@@ -140,7 +136,7 @@ namespace CityBlast
                 UI.Place(sp.rectTransform, new Vector2(0.5f, 0.5f), starPos[i], new Vector2(starSz[i], starSz[i]));
             }
 
-            // Glossy golden-orange "CLAIM 2x" button cleanly centered above bottom CTA row!
+            // Glossy golden-orange "CLAIM 2x" button (optically dead-center via ContentSizeFitter + exact reward clarity!)
             bool claimed2x = false;
             var claimBtn = UI.Btn("claim2x", col, "ui-btn-gold-rect", null, 0, () =>
             {
@@ -151,15 +147,17 @@ namespace CityBlast
                 cn.text = "+" + (totalCoins * 2);
                 UI.Toast("2x Bonus Claimed: +" + totalCoins + " extra coins!");
             });
-            UI.Place((RectTransform)claimBtn.transform, new Vector2(0.5f, 0), new Vector2(0, 122), new Vector2(204, 52), new Vector2(0.5f, 0));
-            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 12f, 4f, 12f, 4f);
+            UI.Place((RectTransform)claimBtn.transform, new Vector2(0.5f, 0), new Vector2(0, 122), new Vector2(216, 52), new Vector2(0.5f, 0));
+            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 12f, 8f, 12f, 4f);
             var c2l = c2h.gameObject.AddComponent<HorizontalLayoutGroup>();
             c2l.spacing = 8f; c2l.childAlignment = TextAnchor.MiddleCenter;
-            c2l.childControlWidth = false; c2l.childControlHeight = false; c2l.childForceExpandWidth = false; c2l.childForceExpandHeight = false;
-            var vIc = UI.Img("v", c2h, "ui-ic-white-play"); vIc.type = UnityEngine.UI.Image.Type.Simple; vIc.preserveAspect = true; vIc.raycastTarget = false; vIc.rectTransform.sizeDelta = new Vector2(28, 22);
-            var c2t = UI.Txt("t", c2h, "CLAIM 2x", 21, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 2.8f); c2t.font = UI.bodyBold; c2t.rectTransform.sizeDelta = new Vector2(108, 32);
+            c2l.childControlWidth = true; c2l.childControlHeight = false; c2l.childForceExpandWidth = false; c2l.childForceExpandHeight = false;
+            var vIc = UI.Img("v", c2h, "ui-ic-white-play"); vIc.type = UnityEngine.UI.Image.Type.Simple; vIc.preserveAspect = true; vIc.raycastTarget = false;
+            var vIcLe = vIc.gameObject.AddComponent<LayoutElement>(); vIcLe.preferredWidth = 26f; vIcLe.preferredHeight = 20f;
+            var c2t = UI.Txt("t", c2h, "CLAIM +" + totalCoins, 20, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 2.6f); c2t.font = UI.bodyBold;
+            c2t.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; c2t.rectTransform.sizeDelta = new Vector2(110, 32);
 
-            // Centered Bottom Footer Container: [Home rounded square] + 14px gap + [NEXT LEVEL > rounded rect] aligned symmetrically!
+            // Centered Bottom Footer Container: [Home rounded square] + 14px gap + [NEXT LEVEL >] dead-center via ContentSizeFitter!
             var footRow = UI.Node("footRow", col);
             UI.Place(footRow, new Vector2(0.5f, 0), new Vector2(0, 44), new Vector2(318, 64), new Vector2(0.5f, 0));
             var fHlg = footRow.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -177,12 +175,14 @@ namespace CityBlast
 
             var nextBtn = UI.Btn("next", footRow, "ui-btn-green-rect", null, 0, () => { UnityEngine.Object.Destroy(r.gameObject); onNext?.Invoke(); });
             ((RectTransform)nextBtn.transform).sizeDelta = new Vector2(240, 64);
-            var nh = UI.Node("h", nextBtn.transform); UI.Stretch(nh, 12f, 4f, 12f, 4f);
+            var nh = UI.Node("h", nextBtn.transform); UI.Stretch(nh, 12f, 10f, 12f, 4f);
             var nl = nh.gameObject.AddComponent<HorizontalLayoutGroup>();
-            nl.spacing = 6f; nl.childAlignment = TextAnchor.MiddleCenter;
-            nl.childControlWidth = false; nl.childControlHeight = false; nl.childForceExpandWidth = false; nl.childForceExpandHeight = false;
-            var nt = UI.Txt("t", nh, "NEXT LEVEL", 25, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#114D16"), 3.2f); nt.font = UI.bodyBold; nt.rectTransform.sizeDelta = new Vector2(158, 40);
-            var nCh = UI.Img("ch", nh, "ui-ic-white-chevron"); nCh.type = UnityEngine.UI.Image.Type.Simple; nCh.preserveAspect = true; nCh.raycastTarget = false; nCh.rectTransform.sizeDelta = new Vector2(24, 28);
+            nl.spacing = 8f; nl.childAlignment = TextAnchor.MiddleCenter;
+            nl.childControlWidth = true; nl.childControlHeight = false; nl.childForceExpandWidth = false; nl.childForceExpandHeight = false;
+            var nt = UI.Txt("t", nh, "NEXT LEVEL", 24, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#114D16"), 3.0f); nt.font = UI.bodyBold;
+            nt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; nt.rectTransform.sizeDelta = new Vector2(140, 40);
+            var nCh = UI.Img("ch", nh, "ui-ic-white-chevron"); nCh.type = UnityEngine.UI.Image.Type.Simple; nCh.preserveAspect = true; nCh.raycastTarget = false;
+            var nChLe = nCh.gameObject.AddComponent<LayoutElement>(); nChLe.preferredWidth = 22f; nChLe.preferredHeight = 24f;
 
             Hud.I.Confetti(56, Confetti); Hud.I.Fireworks();
             AudioMan.I.Sfx("star"); Services.Haptics.Play("win");
@@ -210,21 +210,21 @@ namespace CityBlast
             var dim = UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.52f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
-            // Unified Top Bar (safe top -26px): rounded-square dark-navy Home button + clean cartoon star-coin pill ("1,250" w/ comma!)
+            // Symmetric Top Bar: Home at TOP-LEFT (matching Pause/Back IA!) + Coin Pill at TOP-RIGHT!
             var top = UI.Node("top", col);
             top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
             top.anchoredPosition = new Vector2(0, -26); top.sizeDelta = new Vector2(0, 56);
 
             var homeBg = UI.Img("home", top, "ui-btn-sq-navy");
-            UI.Place(homeBg.rectTransform, new Vector2(1, 0.5f), new Vector2(-14, 0), new Vector2(48, 48), new Vector2(1, 0.5f));
+            UI.Place(homeBg.rectTransform, new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(46, 46), new Vector2(0, 0.5f));
             var homeBtn = homeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             homeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             homeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onHome?.Invoke(); });
             var homeIc = UI.Img("ic", homeBg.transform, "ui-ic-white-home");
             homeIc.type = UnityEngine.UI.Image.Type.Simple; homeIc.preserveAspect = true; homeIc.raycastTarget = false;
-            UI.Stretch(homeIc.rectTransform, 11f, 11f, 11f, 11f);
+            UI.Stretch(homeIc.rectTransform, 10f, 10f, 10f, 10f);
 
-            Screens.BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-72, 0), out _, showPlus: false, onPlus: null);
+            Screens.BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-16, 0), out _, showPlus: false, onPlus: null);
 
             // Unified cream card + chunky dark-navy 3D border (matches Cleared & Settings 100%!)
             var card = UI.Img("card", col, "ui-panel-clean");
@@ -261,37 +261,48 @@ namespace CityBlast
             lv.font = UI.bodyBold;
             lv.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
 
-            // Exact Gameplay Progress Bar Chrome (dark navy track, orange-red fill, bright-green 85% target marker!)
+            // Exact Gameplay Progress Bar Chrome: crisp single "78%" inside + rounded green capsule & clean 85% pill tag (ZERO duplicate 85%!)
             var meterWrap = UI.Node("meterWrap", card.transform);
             meterWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
             var track = UI.Img("track", meterWrap, "ui-bar-track-dark");
-            UI.Place(track.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(268, 30), new Vector2(0.5f, 1f));
+            UI.Place(track.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(268, 28), new Vector2(0.5f, 1f));
             var fill = UI.Img("fill", track.transform, "ui-bar-fill-white", C.Hex("#FF6324"));
             var fr = fill.rectTransform;
             fr.anchorMin = new Vector2(0, 0);
             fr.anchorMax = new Vector2(Mathf.Clamp01(pct), 1);
             fr.offsetMin = new Vector2(4, 4);
             fr.offsetMax = new Vector2(-3, -4);
-            var notch = UI.Rect("notch", track.transform, C.Hex("#3BE858"));
+            var notch = UI.Img("notch", track.transform, "ui-notch-green");
+            notch.type = UnityEngine.UI.Image.Type.Simple;
             notch.rectTransform.anchorMin = notch.rectTransform.anchorMax = new Vector2(Config.PASS, 0.5f);
-            notch.rectTransform.sizeDelta = new Vector2(5, 34);
-            var nOl = notch.gameObject.AddComponent<Outline>(); nOl.effectColor = C.Hex("#0E4018"); nOl.effectDistance = new Vector2(1.5f, -1.5f);
-            var passLbl = UI.Txt("passLbl", notch.transform, Mathf.RoundToInt(Config.PASS * 100) + "%", 13, C.Hex("#28B540"), true, TextAnchor.UpperCenter, C.Hex("#0D3B16"), 2.0f);
+            notch.rectTransform.sizeDelta = new Vector2(9, 34);
+            var passTag = UI.Img("passTag", notch.transform, "ui-pill-dark-trans");
+            passTag.raycastTarget = false;
+            UI.Place(passTag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -4), new Vector2(40, 18), new Vector2(0.5f, 1));
+            var passLbl = UI.Txt("passLbl", passTag.transform, Mathf.RoundToInt(Config.PASS * 100) + "%", 11, C.Hex("#5BFF7A"), true, TextAnchor.MiddleCenter);
             passLbl.font = UI.bodyBold;
-            UI.Place(passLbl.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -3), new Vector2(48, 16), new Vector2(0.5f, 1));
-            var pctInBar = UI.Txt("pctIn", track.transform, Mathf.FloorToInt(pct * 100) + "% / " + Mathf.RoundToInt(Config.PASS * 100) + "%", 16, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.4f);
+            UI.Stretch(passLbl.rectTransform, 2f, 1f, 2f, 1f);
+            var pctInBar = UI.Txt("pctIn", track.transform, Mathf.FloorToInt(pct * 100) + "%", 16, Color.white, true, TextAnchor.MiddleCenter);
             pctInBar.font = UI.bodyBold;
+            var pibSh = pctInBar.gameObject.AddComponent<Shadow>(); pibSh.effectColor = new Color(0.04f, 0.08f, 0.22f, 0.85f); pibSh.effectDistance = new Vector2(0, -1.5f);
             UI.Stretch(pctInBar.rectTransform);
 
+            // Warm coaching tip callout with lightbulb icon (visually distinct from clickable Settings rows!)
             if (!string.IsNullOrEmpty(ftip))
             {
-                var tipBox = UI.Img("tipBox", card.transform, "ui-pill-ice");
+                var tipBox = UI.Img("tipBox", card.transform, "ui-tip-warm");
                 tipBox.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
-                var tip = UI.Txt("tip", tipBox.transform, ftip, 14, C.Ink, true, TextAnchor.MiddleCenter);
-                tip.font = UI.bodyBold;
-                UI.Stretch(tip.rectTransform, 12f, 4f, 12f, 4f);
+                var th = UI.Node("h", tipBox.transform); UI.Stretch(th, 12f, 4f, 12f, 4f);
+                var thl = th.gameObject.AddComponent<HorizontalLayoutGroup>();
+                thl.spacing = 7f; thl.childAlignment = TextAnchor.MiddleCenter;
+                thl.childControlWidth = true; thl.childControlHeight = false; thl.childForceExpandWidth = false; thl.childForceExpandHeight = false;
+                var bulb = UI.Img("bulb", th, "ui-ic-white-bulb", C.Hex("#D97A06")); bulb.type = UnityEngine.UI.Image.Type.Simple; bulb.preserveAspect = true; bulb.raycastTarget = false;
+                var bulbLe = bulb.gameObject.AddComponent<LayoutElement>(); bulbLe.preferredWidth = 18f; bulbLe.preferredHeight = 18f;
+                var tip = UI.Txt("tip", th, ftip, 13, C.Hex("#5E3808"), true, TextAnchor.MiddleCenter); tip.font = UI.bodyBold;
+                tip.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; tip.rectTransform.sizeDelta = new Vector2(180, 24);
             }
 
+            // Split Action / Price CTA: [TNT +1 TNT] left + Recessed warm-amber price pill [coin 150] right!
             if (canRescue)
             {
                 bool afford = Save.D.coins >= Economy.RescueCost;
@@ -300,22 +311,34 @@ namespace CityBlast
                 var rb = UI.Btn("rescue", rbWrap, afford ? "ui-btn-gold-rect" : "ui-btn-red-dim", null, 0, onRescue);
                 UI.Place((RectTransform)rb.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(264, 54));
 
-                var bh = UI.Node("content", rb.transform);
-                UI.Stretch(bh, 12f, 4f, 12f, 4f);
-                var hl = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
-                hl.spacing = 8f; hl.childAlignment = TextAnchor.MiddleCenter;
-                hl.childControlWidth = false; hl.childControlHeight = false; hl.childForceExpandWidth = false; hl.childForceExpandHeight = false;
-
                 if (afford)
                 {
-                    var ti = UI.Img("ti", bh, "ic-boosts"); ti.type = UnityEngine.UI.Image.Type.Simple; ti.preserveAspect = true; ti.raycastTarget = false; ti.rectTransform.sizeDelta = new Vector2(28, 28);
-                    var t1 = UI.Txt("t1", bh, "+1 TNT", 20, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3902"), 2.6f); t1.font = UI.bodyBold; t1.rectTransform.sizeDelta = new Vector2(74, 34);
-                    var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false; ci.rectTransform.sizeDelta = new Vector2(24, 24);
-                    var t2 = UI.Txt("t2", bh, Economy.RescueCost.ToString(), 20, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3902"), 2.6f); t2.font = UI.bodyBold; t2.rectTransform.sizeDelta = new Vector2(46, 34);
+                    var leftG = UI.Node("left", rb.transform);
+                    UI.Place(leftG, new Vector2(0, 0.5f), new Vector2(16, 2), new Vector2(130, 36), new Vector2(0, 0.5f));
+                    var lhl = leftG.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    lhl.spacing = 6f; lhl.childAlignment = TextAnchor.MiddleLeft;
+                    lhl.childControlWidth = true; lhl.childControlHeight = false; lhl.childForceExpandWidth = false; lhl.childForceExpandHeight = false;
+                    var ti = UI.Img("ti", leftG, "ic-boosts"); ti.type = UnityEngine.UI.Image.Type.Simple; ti.preserveAspect = true; ti.raycastTarget = false;
+                    var tiLe = ti.gameObject.AddComponent<LayoutElement>(); tiLe.preferredWidth = 28f; tiLe.preferredHeight = 28f;
+                    var t1 = UI.Txt("t1", leftG, "+1 TNT", 20, Color.white, true, TextAnchor.MiddleLeft, C.Hex("#7D3902"), 2.6f); t1.font = UI.bodyBold;
+                    t1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; t1.rectTransform.sizeDelta = new Vector2(72, 34);
+
+                    var pricePill = UI.Img("price", rb.transform, "ui-pill-price-amber");
+                    pricePill.raycastTarget = false;
+                    UI.Place(pricePill.rectTransform, new Vector2(1, 0.5f), new Vector2(-12, 2), new Vector2(88, 34), new Vector2(1, 0.5f));
+                    var ph2 = UI.Node("ph", pricePill.transform); UI.Stretch(ph2, 6f, 2f, 6f, 2f);
+                    var phl = ph2.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    phl.spacing = 5f; phl.childAlignment = TextAnchor.MiddleCenter;
+                    phl.childControlWidth = true; phl.childControlHeight = false; phl.childForceExpandWidth = false; phl.childForceExpandHeight = false;
+                    var ci = UI.Img("c", ph2, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
+                    var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 22f; ciLe.preferredHeight = 22f;
+                    var t2 = UI.Txt("t2", ph2, Economy.RescueCost.ToString(), 18, Color.white, true, TextAnchor.MiddleCenter); t2.font = UI.bodyBold;
+                    t2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; t2.rectTransform.sizeDelta = new Vector2(40, 28);
                 }
                 else
                 {
-                    var t1 = UI.Txt("t1", bh, Economy.RescueCost + " · need more", 17, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.0f); t1.font = UI.bodyBold; t1.rectTransform.sizeDelta = new Vector2(200, 34);
+                    var t1 = UI.Txt("t1", rb.transform, Economy.RescueCost + " coins needed", 16, Color.white, true, TextAnchor.MiddleCenter); t1.font = UI.bodyBold;
+                    UI.Stretch(t1.rectTransform, 10f, 8f, 10f, 4f);
                 }
                 rb.interactable = afford;
                 lc.rescue = rb;
@@ -323,9 +346,9 @@ namespace CityBlast
 
             var retryWrap = UI.Node("retryWrap", card.transform);
             retryWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 66f;
-            var retry = UI.Btn("retry", retryWrap, "ui-btn-green-rect", "TRY AGAIN", 26, onRetry, Color.white, C.Hex("#135E24"));
+            var retry = UI.Btn("retry", retryWrap, "ui-btn-green-rect", "TRY AGAIN", 25, onRetry, Color.white, C.Hex("#135E24"));
             var retryT = retry.GetComponentInChildren<UnityEngine.UI.Text>();
-            if (retryT != null) retryT.font = UI.bodyBold;
+            if (retryT != null) { retryT.font = UI.bodyBold; UI.Stretch(retryT.rectTransform, 10f, 10f, 10f, 4f); }
             UI.Place((RectTransform)retry.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(264, 62));
 
             if (replayBeaten)
@@ -337,15 +360,17 @@ namespace CityBlast
                 UI.Stretch(st.rectTransform);
             }
 
-            // Sleek translucent dark-navy "HOLD TO SEE" pill with crisp white Eye icon (safe bottom 42px!)
+            // Sleek translucent dark-navy "HOLD TO SEE" pill optically centered via ContentSizeFitter!
             var hold = UI.Img("hold", col, "ui-pill-dark-trans");
-            UI.Place(hold.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 42), new Vector2(206, 44), new Vector2(0.5f, 0));
+            UI.Place(hold.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 42), new Vector2(196, 44), new Vector2(0.5f, 0));
             var hh = UI.Node("h", hold.transform); UI.Stretch(hh, 14f, 2f, 14f, 2f);
             var hhl = hh.gameObject.AddComponent<HorizontalLayoutGroup>();
             hhl.spacing = 8f; hhl.childAlignment = TextAnchor.MiddleCenter;
-            hhl.childControlWidth = false; hhl.childControlHeight = false; hhl.childForceExpandWidth = false; hhl.childForceExpandHeight = false;
-            var eyeIc = UI.Img("eye", hh, "ui-ic-white-eye"); eyeIc.type = UnityEngine.UI.Image.Type.Simple; eyeIc.preserveAspect = true; eyeIc.raycastTarget = false; eyeIc.rectTransform.sizeDelta = new Vector2(24, 24);
-            var ht = UI.Txt("t", hh, "HOLD TO SEE", 16, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.0f); ht.font = UI.bodyBold; ht.rectTransform.sizeDelta = new Vector2(132, 30);
+            hhl.childControlWidth = true; hhl.childControlHeight = false; hhl.childForceExpandWidth = false; hhl.childForceExpandHeight = false;
+            var eyeIc = UI.Img("eye", hh, "ui-ic-white-eye"); eyeIc.type = UnityEngine.UI.Image.Type.Simple; eyeIc.preserveAspect = true; eyeIc.raycastTarget = false;
+            var eyeLe = eyeIc.gameObject.AddComponent<LayoutElement>(); eyeLe.preferredWidth = 22f; eyeLe.preferredHeight = 22f;
+            var ht = UI.Txt("t", hh, "HOLD TO SEE", 15, Color.white, true, TextAnchor.MiddleCenter); ht.font = UI.bodyBold;
+            ht.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ht.rectTransform.sizeDelta = new Vector2(110, 28);
             var hs = hold.gameObject.AddComponent<HoldToSee>();
             hs.card = card.gameObject;
             hs.dim = dim;

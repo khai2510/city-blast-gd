@@ -38,9 +38,10 @@ namespace CityBlast.EditorTools
                 return new Vector4(36, 36, 36, 36);
 
             if (fileNameNoExt == "ui-sq-blue" || fileNameNoExt == "ui-btn-sq-navy" || fileNameNoExt == "ui-pill-ice"
+                || fileNameNoExt == "ui-tile-gold" || fileNameNoExt == "ui-tip-warm" || fileNameNoExt == "ui-dock-gameplay"
                 || fileNameNoExt == "ui-btn-green-rect" || fileNameNoExt == "ui-btn-gold-rect" || fileNameNoExt == "ui-btn-red-rect"
                 || fileNameNoExt == "ui-btn-red-dim" || fileNameNoExt == "ui-btn-plus" || fileNameNoExt == "ui-btn-danger-outline"
-                || fileNameNoExt == "ui-badge-value-red")
+                || fileNameNoExt == "ui-badge-value-red" || fileNameNoExt == "ui-pill-price-amber")
                 return new Vector4(32, 32, 32, 32);
 
             if (fileNameNoExt == "ui-tabbar-flat")

@@ -57,7 +57,7 @@ namespace CityBlast
             var grassTex = Resources.Load<Texture2D>("UI/tx-grass");
             if (grassTex != null) { lawnMat.mainTexture = grassTex; lawnMat.mainTextureScale = new Vector2(220f, 220f); }
             else lawnMat.color = Lawn;
-            Prim(PrimitiveType.Cube, "Lawn", new Vector3(0, -0.02f, 0), new Vector3(1600, 0.02f, 1600), lawnMat);
+            Prim(PrimitiveType.Cube, "Lawn", new Vector3(0, -0.16f, 0), new Vector3(1600, 0.02f, 1600), lawnMat);
             cityBackdrop = gameObject.AddComponent<CityBackdrop>();
             cityBackdrop.Init(baseMat);
             padGo = null;

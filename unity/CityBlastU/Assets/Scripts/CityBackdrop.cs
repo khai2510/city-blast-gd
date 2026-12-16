@@ -135,29 +135,22 @@ namespace CityBlast
 
             root.transform.position = new Vector3(padX, 0f, padZ);
 
-            // 1) Crisp demolition site island floating cleanly on open sunlit sage-green lawn:
-            //    Raised light-concrete outer rim + warm golden-sand demolition pad
-            AddBox("SidewalkBase", new Vector3(0, 0.02f, 0), new Vector3(padSide + apronW * 2f, 0.05f, padSide + apronW * 2f), matSidewalk);
-            AddBox("SandPad", new Vector3(0, 0.048f, 0), new Vector3(padSide, 0.04f, padSide), matSand);
+            // 1) Chunky, grounded toy diorama island raised 0.16m above open sunlit sage-green lawn (top flush at y=0 so building sits perfectly on sand!):
+            AddBox("SidewalkBase", new Vector3(0, -0.08f, 0), new Vector3(padSide + apronW * 2f, 0.16f, padSide + apronW * 2f), matSidewalk);
+            AddBox("SandPad", new Vector3(0, 0.006f, 0), new Vector3(padSide, 0.02f, padSide), matSand);
 
-            // 2) Chunky 3D alternating yellow & charcoal hazard curb blocks clearly marking the playable boundary!
-            BuildHazardCurbLine(new Vector3(0, 0, halfPad + 0.35f), true, padSide, hasGap: true);
-            BuildHazardCurbLine(new Vector3(0, 0, -halfPad - 0.35f), true, padSide, hasGap: true);
-            BuildHazardCurbLine(new Vector3(halfPad + 0.35f, 0, 0), false, padSide, hasGap: true);
-            BuildHazardCurbLine(new Vector3(-halfPad - 0.35f, 0, 0), false, padSide, hasGap: true);
+            // 2) Continuous chunky 3D alternating yellow & charcoal hazard curb blocks clearly framing the playable boundary (NO obsolete road holes!)
+            BuildHazardCurbLine(new Vector3(0, 0f, halfPad + 0.35f), true, padSide + 0.6f, hasGap: false);
+            BuildHazardCurbLine(new Vector3(0, 0f, -halfPad - 0.35f), true, padSide + 0.6f, hasGap: false);
+            BuildHazardCurbLine(new Vector3(halfPad + 0.35f, 0f, 0), false, padSide + 0.6f, hasGap: false);
+            BuildHazardCurbLine(new Vector3(-halfPad - 0.35f, 0f, 0), false, padSide + 0.6f, hasGap: false);
 
-            // 3) Minimal, widely-spaced low-poly trees far outside the 4 corners ONLY (ZERO decorative buildings, roads, or cars!)
-            //    Keeps 95%+ of the background pure open lawn + seamless sky so the playable target building is 100% unmistakable.
-            float farCorner = halfPad + 11.5f;
-            Vector3[] distantTrees =
-            {
-                new Vector3( farCorner, 0,  farCorner),
-                new Vector3(-farCorner, 0,  farCorner),
-                new Vector3( farCorner, 0, -farCorner),
-                new Vector3(-farCorner, 0, -farCorner),
-            };
-            for (int i = 0; i < distantTrees.Length; i++)
-                SpawnLowPolyTree(distantTrees[i], 0.92f + (i % 2) * 0.14f, i % 2);
+            // 3) Organic asymmetric distant low-poly trees grounded on lawn (y = -0.15) well back from target silhouette!
+            float far = halfPad + 11.2f;
+            SpawnLowPolyTree(new Vector3(-far - 1.4f, -0.15f,  far + 0.8f), 1.05f, 0);
+            SpawnLowPolyTree(new Vector3(-far + 2.4f, -0.15f,  far + 3.2f), 0.78f, 1);
+            SpawnLowPolyTree(new Vector3( far + 2.2f, -0.15f,  far - 1.6f), 1.12f, 1);
+            SpawnLowPolyTree(new Vector3(-far - 2.6f, -0.15f, -far * 0.45f), 0.86f, 0);
         }
 
         void BuildHazardCurbLine(Vector3 center, bool alongX, float length, bool hasGap)

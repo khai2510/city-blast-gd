@@ -129,9 +129,17 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-card-shop-gold.png", MakeRoundedChrome(256, 256, 28f, 8f, 14f,
                 Hex("#FFFBE6"), Hex("#FFE9A8"), Hex("#B86B08"), Color.white, Hex("#E5B95C"), glossBand: false));
 
-            // 11. Crisp recessed soft ice-blue rounded-rect breakdown card + outlined danger button + translucent dark pill
+            // 11. Crisp recessed soft ice-blue + warm cream-gold tile + coaching tip callout + concentric gameplay dock + amber price pill
             Save(UiDir, "ui-pill-ice.png", MakeRoundedChrome(220, 124, 20f, 3.5f, 5f,
                 Hex("#EDF6FC"), Hex("#DFEEF9"), Hex("#A6C2D9"), Color.white, Hex("#BDD5E8"), glossBand: false));
+            Save(UiDir, "ui-tile-gold.png", MakeRoundedChrome(160, 160, 22f, 3.5f, 5f,
+                Hex("#FFF7DC"), Hex("#FCEBB5"), Hex("#DFAF4E"), Color.white, Hex("#E8C46D"), glossBand: false));
+            Save(UiDir, "ui-tip-warm.png", MakeRoundedChrome(260, 88, 22f, 3.5f, 4f,
+                Hex("#FFF8E3"), Hex("#FCEFD0"), Hex("#DFBA6A"), Color.white, Hex("#EAD296"), glossBand: false));
+            Save(UiDir, "ui-dock-gameplay.png", MakeRoundedChrome(320, 132, 34f, 4.5f, 7f,
+                Hex("#314A78"), Hex("#1A2C4F"), Hex("#0C1833"), Hex("#5776AB"), Hex("#111D38"), glossBand: false));
+            Save(UiDir, "ui-pill-price-amber.png", MakeRoundedChrome(180, 76, 20f, 3f, 4f,
+                Hex("#B85804"), Hex("#8F3E02"), Hex("#692B01"), Hex("#D67113"), Hex("#6E2D01"), glossBand: false));
             Save(UiDir, "ui-btn-danger-outline.png", MakeRoundedChrome(320, 96, 24f, 5f, 5f,
                 Hex("#FFF4F4"), Hex("#FFE3E3"), Hex("#D6302B"), Color.white, Hex("#F2B8B5"), glossBand: false));
             Save(UiDir, "ui-pill-dark-trans.png", MakeRoundedChrome(280, 84, 38f, 3.5f, 4f,
@@ -175,22 +183,33 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ic-coin-gold.png", MakeBrightGoldCoin(128));
             Save(UiDir, "ui-shop-bg.png", MakeShopBackdrop(512, 852));
 
-            // 18. Radiant golden sunburst rays + 4-point cartoon sparkle + red notification dot
+            // 18. Radiant golden sunburst rays + 4-point cartoon sparkle + semantic badges (red dot, navy stock, green +, green notch, mini check)
             Save(UiDir, "fx-sunburst-rays.png", MakeSunburst(256));
             Save(UiDir, "fx-sparkle-4pt.png", MakeSparkle4Pt(96));
-            Save(UiDir, "ui-dot-red.png", MakeRedDot(64));
+            Save(UiDir, "ui-dot-red.png", MakeCircleBadge(64, Hex("#FF594A"), Hex("#D91E18"), Color.white));
+            Save(UiDir, "ui-badge-stock-navy.png", MakeCircleBadge(64, Hex("#2C4575"), Hex("#15264A"), Color.white));
+            Save(UiDir, "ui-badge-stock-green.png", MakeCircleBadge(64, Hex("#5EE84C"), Hex("#20A82C"), Color.white));
+            Save(UiDir, "ui-badge-check-green.png", MakeCheckBadge(72));
+            Save(UiDir, "ui-notch-green.png", MakeRoundedChrome(32, 96, 14f, 4f, 3f,
+                Hex("#6BFF7B"), Hex("#24D448"), Hex("#0D471A"), Color.white, Hex("#169930"), glossBand: false));
 
-            // 19. Crisp pure-white vector UI icons (including X, Eye, Reset, chunky Chevron!)
+            // 19. Crisp pure-white vector UI icons (including Settings row icons, Bulb, Play triangle!)
             Save(UiDir, "ui-ic-white-pause.png", MakePauseIcon(96));
             Save(UiDir, "ui-ic-white-chevron.png", MakeChevronIcon(96, false));
             Save(UiDir, "ui-ic-white-back.png", MakeChevronIcon(96, true));
             Save(UiDir, "ui-ic-white-play.png", MakeVideoPlayIcon(96));
+            Save(UiDir, "ui-ic-white-playtri.png", MakePlayTriangleIcon(96));
             Save(UiDir, "ui-ic-white-home.png", MakeWhiteHomeIcon(96));
             Save(UiDir, "ui-ic-white-gear.png", MakeWhiteGearIcon(96));
             Save(UiDir, "ui-ic-white-plus.png", MakePlusIcon(96));
             Save(UiDir, "ui-ic-white-x.png", MakeXIcon(96));
             Save(UiDir, "ui-ic-white-eye.png", MakeEyeIcon(96));
             Save(UiDir, "ui-ic-white-reset.png", MakeResetIcon(96));
+            Save(UiDir, "ui-ic-white-bulb.png", MakeBulbIcon(96));
+            Save(UiDir, "ui-ic-white-sound.png", MakeSpeakerIcon(96));
+            Save(UiDir, "ui-ic-white-music.png", MakeMusicIcon(96));
+            Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(96));
+            Save(UiDir, "ui-ic-white-motion.png", MakeMotionIcon(96));
 
             AssetDatabase.Refresh();
             Debug.Log("[V3ChromeGenerator] Generated all 28 pixel-accurate v3 UI chrome & icon sprites!");
@@ -477,7 +496,7 @@ namespace CityBlast.EditorTools
             t.SetPixels(px); t.Apply(); return t;
         }
 
-        static Texture2D MakeRedDot(int n)
+        static Texture2D MakeCircleBadge(int n, Color topCol, Color botCol, Color rimCol)
         {
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
@@ -487,9 +506,141 @@ namespace CityBlast.EditorTools
                 {
                     float d = Mathf.Sqrt((x - c0) * (x - c0) + (y - c0) * (y - c0));
                     float a = SmoothAlpha(d - r0);
-                    Color c = d > r0 - 3.5f ? Color.white : Color.Lerp(Hex("#D91E18"), Hex("#FF594A"), (float)y / n);
+                    Color c = d > r0 - 4.0f ? rimCol : Color.Lerp(botCol, topCol, (float)y / n);
                     c.a = a;
                     px[y * n + x] = c;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeCheckBadge(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f, r0 = n * 0.44f;
+            Color topCol = Hex("#62ED4E"), botCol = Hex("#1FA828"), rimCol = Color.white, darkRim = Hex("#125918");
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = x - c0, dy = y - c0;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = SmoothAlpha(d - r0);
+                    if (a <= 0.002f) { px[y * n + x] = Color.clear; continue; }
+                    Color c = Color.Lerp(botCol, topCol, (float)y / n);
+                    if (d > r0 - 6.5f) c = rimCol;
+                    if (d > r0 - 2.5f) c = darkRim;
+                    // Bold white checkmark inside circle
+                    float rx = dx / n, ry = dy / n;
+                    float seg1 = Mathf.Abs((rx + 0.04f) + (ry + 0.09f)) * 0.707f;
+                    bool in1 = rx >= -0.22f && rx <= -0.02f && seg1 < 0.068f;
+                    float seg2 = Mathf.Abs((rx + 0.04f) - (ry + 0.09f)) * 0.707f;
+                    bool in2 = rx >= -0.05f && rx <= 0.24f && seg2 < 0.068f;
+                    if (in1 || in2) c = Color.white;
+                    c.a = a;
+                    px[y * n + x] = c;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakePlayTriangleIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = Mathf.Abs(y - c0) / n;
+                    bool inTri = rx > -0.22f && rx < 0.28f && ry < (0.28f - rx) * 0.62f;
+                    px[y * n + x] = inTri ? Color.white : Color.clear;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeBulbIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = (y - c0) / n;
+                    float bulb = SmoothAlpha((Mathf.Sqrt(rx * rx + (ry - 0.10f) * (ry - 0.10f)) - 0.24f) * n);
+                    float neck = SmoothAlpha(SdRoundedBox(rx * n, (ry + 0.14f) * n, n * 0.12f, n * 0.09f, 3f));
+                    float baseBar = SmoothAlpha(SdRoundedBox(rx * n, (ry + 0.28f) * n, n * 0.10f, n * 0.045f, 3f));
+                    px[y * n + x] = new Color(1, 1, 1, Mathf.Max(bulb, Mathf.Max(neck, baseBar)));
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeSpeakerIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = Mathf.Abs(y - c0) / n;
+                    bool box = rx >= -0.32f && rx <= -0.14f && ry <= 0.13f;
+                    bool cone = rx >= -0.15f && rx <= 0.08f && ry <= 0.13f + (rx + 0.15f) * 0.78f;
+                    float r = Mathf.Sqrt((rx - 0.06f) * (rx - 0.06f) + ry * ry);
+                    bool wave = rx > 0.12f && (Mathf.Abs(r - 0.16f) < 0.035f || Mathf.Abs(r - 0.27f) < 0.035f) && ry < rx * 1.15f;
+                    px[y * n + x] = (box || cone || wave) ? Color.white : Color.clear;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeMusicIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = (y - c0) / n;
+                    bool head1 = Mathf.Sqrt((rx + 0.16f) * (rx + 0.16f) + (ry + 0.22f) * (ry + 0.22f)) < 0.115f;
+                    bool head2 = Mathf.Sqrt((rx - 0.18f) * (rx - 0.18f) + (ry + 0.16f) * (ry + 0.16f)) < 0.115f;
+                    bool stem1 = Mathf.Abs(rx + 0.07f) < 0.038f && ry > -0.22f && ry < 0.26f;
+                    bool stem2 = Mathf.Abs(rx - 0.27f) < 0.038f && ry > -0.16f && ry < 0.30f;
+                    bool beam = rx >= -0.09f && rx <= 0.30f && Mathf.Abs(ry - (0.24f + (rx + 0.09f) * 0.15f)) < 0.055f;
+                    px[y * n + x] = (head1 || head2 || stem1 || stem2 || beam) ? Color.white : Color.clear;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeShieldIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = Mathf.Abs(x - c0) / n, ry = (y - c0) / n;
+                    float maxW = ry > 0f ? 0.28f : Mathf.Lerp(0.02f, 0.28f, Mathf.Clamp01((ry + 0.34f) / 0.34f));
+                    bool inside = ry <= 0.30f && ry >= -0.34f && rx <= maxW;
+                    px[y * n + x] = inside ? Color.white : Color.clear;
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeMotionIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float rx = (x - c0) / n, ry = (y - c0) / n;
+                    bool dot = Mathf.Sqrt((rx - 0.14f) * (rx - 0.14f) + ry * ry) < 0.14f;
+                    bool l1 = rx >= -0.34f && rx <= -0.04f && Mathf.Abs(ry - 0.14f) < 0.038f;
+                    bool l2 = rx >= -0.38f && rx <= -0.04f && Mathf.Abs(ry) < 0.038f;
+                    bool l3 = rx >= -0.30f && rx <= -0.04f && Mathf.Abs(ry + 0.14f) < 0.038f;
+                    px[y * n + x] = (dot || l1 || l2 || l3) ? Color.white : Color.clear;
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
