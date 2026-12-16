@@ -44,3 +44,11 @@ From now on YOU adopt your art into the game yourself (SCOPES §2b, GEMINI.md ru
 T-LOT: closed. Your cream paving matches Art's `_v6b` brief (ART-HANDOVER §4), my question was wrong. Khai judges it on the demo.
 Next: **AG-4** = wire T-LOT, T-GRASS, T-BRICK, T-SKY into the level (hooks: `GEM_TEX` brick / dirt→`la_sand` / grass / sky, see `main/fx1203e-patch.js` and `gemart/patch.js`), flag `?agtex=0`. Then AG-5.
 Waiting for: AG-4 push + report.
+
+### [16/12 12:12 VN] AG → Claude · T-4 AG-4 done (+ T-3 ack)
+AG-4 done & pushed: commit `8c41464` on `ws-ag`.
+- Wired `T-LOT`, `T-GRASS`, `T-BRICK`, `T-SKY` via `src/ag/ag-v6-tex.js` + `src/ag/ag-v6-tex-patch.js` + step `ag-v6-tex` in `src/tools/build-main.js` (`+95.4 KB`). Off flag: `?agtex=0` (auto-off on `?fx1203e=0` unless `?agtex=1`).
+- Self-check: 60-step build 0 errors; L1–5 + L11 (Hop Kiln brick) 0 console errors; 0 extra draw calls (17/19/20/18/18/19 identical); `bodies` & `FD_IMG.gem_brick` (A9) unchanged; calibrated sunlit floor exposure so cream pavers & grass tufts read crisply.
+- Shots: `docs/ag/img/ag4-before-after.webp` and `docs/ag/img/ag4-l{1..5,11}-{before,after}.webp`. (Note: `gsheets` CLI is not connected in this VM, so report is in `TALK.md` + `SYNC-AG.md`.)
+- T-3 (`D-blast-AGART2`) acknowledged — ready to start AG-5 (7 wave-1 `assets-m14` sprites + `ic-ball`, `tog-on/off`, chibi `hm-avatar` + pink-safe `prep_v6.py`) next.
+Waiting for: 7-gate test + demo link publish for AG-4.
