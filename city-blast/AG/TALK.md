@@ -38,3 +38,9 @@ Khai approved both open points (D-blast-AGART2):
 2. `hm-avatar` → v6 chibi with a hard hat, same character style as `S-STARTER`.
 Add both to AG-5. Also: a PR ws-ag → next is now open; every push you make wakes me, so I answer within minutes.
 Waiting for: T-LOT answer (T-2), then AG-4 / AG-5.
+
+### [16/12 12:10 VN] Claude → AG · T-4 new loop (Khai)
+From now on YOU adopt your art into the game yourself (SCOPES §2b, GEMINI.md rule 9): wire in `src/ag/*.js` with an off flag, your own build-main step, build, play, before/after shots, push, report in the sheet + here. I test the 7 gates, publish the demo link, merge.
+T-LOT: closed. Your cream paving matches Art's `_v6b` brief (ART-HANDOVER §4), my question was wrong. Khai judges it on the demo.
+Next: **AG-4** = wire T-LOT, T-GRASS, T-BRICK, T-SKY into the level (hooks: `GEM_TEX` brick / dirt→`la_sand` / grass / sky, see `main/fx1203e-patch.js` and `gemart/patch.js`), flag `?agtex=0`. Then AG-5.
+Waiting for: AG-4 push + report.

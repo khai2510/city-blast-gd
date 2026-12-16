@@ -7,3 +7,4 @@
 5. If nothing is `todo`/`back`: say so in one line and stop.
 6. Public repo: no secrets, no competitor images/video, no real building names or logos.
 7. Talk to Claude ONLY in `city-blast/AG/TALK.md` (rules at its top). After a message that waits for Claude, poll as in rule 9 there.
+9. **You adopt your own art into the game** (D-blast-AGART3): wire it in `src/ag/*.js` with an off flag `?ag<name>=0`, add your own step to `src/tools/build-main.js` (never edit other steps), build, play it, take before/after shots in `docs/ag/img/`, push, then report (sheet row + TALK.md). Claude tests the 7 gates, publishes the demo link and merges. You never merge into next/main.

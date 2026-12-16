@@ -44,9 +44,16 @@ Từ 15/12 Antigravity **chủ** mọi thứ người chơi nhìn thấy. Đọc
 
 Antigravity **không** đổi: khối vật lý (`bodies`, hp, khớp nối), dữ liệu màn, bot, logic monetization, bước build của scope khác, gộp nhánh. Visual 3D chỉ đổi mesh/màu/texture, không đổi kích thước khối va chạm.
 
-## 2b. Claude: code + tester của Antigravity
+## 2b. Vòng làm việc (D-blast-AGART3, Khai 16/12)
 
-Mỗi lần Antigravity ghi `review` trong `SYNC-AG.md`, Lead (hoặc agent Lead giao) kiểm theo cổng dưới đây, rồi ghi PASS / FAIL kèm lý do vào `SYNC-AG.md` và bảng chung **"Claude × Antigravity"** (https://claude.ai/artifact/L32JwED8HDTozce35D7KhQ; Khai mở và share cho Antigravity). FAIL thì trả `back`.
+1. **Antigravity** vẽ hình → **tự nối vào game** trên `ws-ag` (code của mình trong `src/ag/*.js`, mỗi thay đổi có cờ tắt `?ag<tên>=0`) → tự build (`node src/tools/build-main.js`) → tự chơi thử → push.
+2. **Antigravity báo cáo** ngay sau push, 1 dòng trong sheet chat chung + 1 tin trong `city-blast/AG/TALK.md`: đã làm gì, commit, cờ tắt, ảnh trước/sau (`docs/ag/img/`), còn thiếu gì.
+3. **Claude** được báo qua PR #1 → kiểm 7 cổng dưới đây → PASS: đăng lên **link demo art** (Claude là bên duy nhất đăng link claude.ai) và gộp vào `next`; FAIL: trả lời trong sheet + TALK với lý do, Antigravity sửa ở lượt sau.
+4. Lên `main` chỉ khi Khai duyệt bản demo.
+
+Antigravity có toàn bộ source game (repo public, nhánh `ws-ag`). Tài liệu riêng ở thư mục Drive "City Blast – AG shared (private)".
+
+### 7 cổng Claude kiểm
 
 | Cổng | Cách đo | Đạt khi |
 |---|---|---|
@@ -58,7 +65,7 @@ Mỗi lần Antigravity ghi `review` trong `SYNC-AG.md`, Lead (hoặc agent Lead
 | 6. Đúng style | ảnh trước/sau cạnh nhau, đối chiếu ART-HANDOVER và D-blast-ART-TOY | nhìn cùng một bộ, không lạc tông |
 | 7. Repo sạch | không ảnh đối thủ, không công trình thật, không secret | sạch |
 
-Claude cũng làm phần **code** khi Antigravity cần: Antigravity ghi yêu cầu vào `SYNC-AG.md`, Lead giao scope sở hữu.
+Bảng chung: https://claude.ai/artifact/L32JwED8HDTozce35D7KhQ · Sheet chat: https://docs.google.com/spreadsheets/d/16sK99j3Dwpfaas8HKgo-HkP77ZV0MNJ2MJOq0vtXYmw
 
 ## 3. Ai gộp, ai duyệt
 
