@@ -1,0 +1,613 @@
+// City Blast! physics + damage model, ported from the web build (src/checkpoints base + levels6 + g7 engine, runtime state
+// exported by unity/tools/export-levels.js). One fixed step = one Physics.Simulate(dt) driven from Update (max 2 steps per
+// frame, the excess time is dropped, as the web build does), so physics ms can be timed exactly.
+//
+//   bonds    BondMode.Spring (default): ConfigurableJoint, all 6 axes free with a position drive (spring k, critical damper)
+//            = the web's Rapier generic joint with ForceBased motors. The load is measured exactly as the web measures it
+//            (anchor separation in A's frame x k -> axial / shear, relative angle x k -> moment) against capacities t/s/m/c.
+//            BondMode.Rigid: the same joint with every axis locked, load read from Joint.currentForce / currentTorque.
+//   damage   blast (hp falloff (1-d/R)^1.1, armor), radial impulse (1-d/R)^2 x exposed area at the nearest point,
+//            impact (velocity change per step minus gravity), crush (bond crush on a column; contact force > CRUSH_N),
+//            fragments (tiling, 0.6 / 0.85 keep, 60 cap, dust when over budget), base rule tip / ring (v15 BASE).
+//   score    the web score(): 60 % mass brought down + 40 % height lost; hard7 variant when the level has it.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CityBlast
+{
+    public enum BondMode { Spring, Rigid }
+
+    public class Member
+    {
+        public int i;
+        public BlockData d;
+        public MatDef def;
+        public GameObject go;
+        public Rigidbody rb;
+        public Vector3 half, spawn;
+        public float hp, mass, lastHit = -9f;
+        public bool anchor, keep, prop, dead, rubble, frag, sleeping;
+        public float born;
+        public Color color;
+        public List<Bond> links = new List<Bond>();
+        public Vector3 vPrev;
+        public Group baseG;
+        public Vector3 P { get { return rb != null ? rb.position : (go != null ? go.transform.position : spawn); } }
+        public Quaternion Q { get { return rb != null ? rb.rotation : (go != null ? go.transform.rotation : Quaternion.identity); } }
+    }
+
+    public class Bond
+    {
+        public Member a, b;
+        public LinkData d;
+        public ConfigurableJoint j;
+        public bool alive = true;
+        public float peak;
+        public string why;
+    }
+
+    public class Group
+    {
+        public GroupData d;
+        public List<Member> piers = new List<Member>(), skin = new List<Member>(), decks = new List<Member>(), far;
+        public bool done; public float t, firstT = -1f;
+        public Vector2 dir;
+    }
+
+    public class Sim : MonoBehaviour
+    {
+        public LevelData L;
+        public BondMode mode = BondMode.Spring;
+        public readonly List<Member> blocks = new List<Member>();
+        public readonly List<Member> frags = new List<Member>();
+        public readonly List<Bond> links = new List<Bond>();
+        readonly List<Group> groups = new List<Group>();
+        readonly List<KeyValuePair<float, Action>> timers = new List<KeyValuePair<float, Action>>();
+        readonly List<Member> crushQueue = new List<Member>();
+        public readonly List<Vector3> firedAt = new List<Vector3>();
+        public float gameT, structuralMass, buildingH;
+        public int keepCount;
+        public float lastStepMs, stepMsAvg;
+        public int stepsThisFrame;
+        public bool live;   // false while pre-settling: no damage, no bond checks
+        public float maxSpeed;
+        public int alivBonds;
+        public Action<Vector3, float> onBoom;   // fx hook (Game draws the flash)
+
+        GameObject root;
+        Mesh cube;
+        Material baseMat;
+        readonly Dictionary<Color, Material> matCache = new Dictionary<Color, Material>();
+        readonly Dictionary<string, PhysicsMaterial> pmCache = new Dictionary<string, PhysicsMaterial>();
+        float acc;
+        Collider groundCol;
+        System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
+
+        // ------------------------------------------------------------------ build
+        public void Build(LevelData level, BondMode bm)
+        {
+            Clear();
+            L = level; mode = bm;
+            Physics.simulationMode = SimulationMode.Script;
+            Physics.gravity = new Vector3(0, -L.gravity, 0);
+            Physics.defaultSolverIterations = L.solverIt;
+            Physics.defaultSolverVelocityIterations = L.pgsIt;
+            Physics.reuseCollisionCallbacks = true;
+            Time.fixedDeltaTime = L.dt;
+            root = new GameObject("Level " + L.slot);
+            if (cube == null) { var tmp = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = tmp.GetComponent<MeshFilter>().sharedMesh; DestroyImmediate(tmp); }
+            if (baseMat == null) { baseMat = Resources.Load<Material>("Toy"); if (baseMat == null) baseMat = new Material(Shader.Find("Standard")); }
+            // ground: 180 x 2 x 180 box, top at y = 0 (web: cuboid(90, 1, 90) at y = -1)
+            var g = new GameObject("Ground"); g.transform.SetParent(root.transform);
+            g.transform.position = new Vector3(0, -1, 0);
+            var gc = g.AddComponent<BoxCollider>(); gc.size = new Vector3(180, 2, 180);
+            gc.sharedMaterial = PM("ground", 0.8f, 0.05f); groundCol = gc;
+
+            structuralMass = 0; buildingH = 0; keepCount = 0;
+            foreach (var bd in L.blocks)
+            {
+                var def = L.mats[bd.key];
+                var m = new Member { i = bd.i, d = bd, def = def, half = bd.h, spawn = bd.spawn, hp = bd.hp, mass = bd.mass, anchor = bd.anchor, keep = bd.keep, prop = bd.prop,
+                    color = bd.keep ? new Color(0.55f, 0.75f, 1f) : bd.color };
+                MakeBody(m, bd.spawn, bd.q, bd.h, bd.anchor, def);
+                blocks.Add(m);
+                if (m.keep) { if (!m.anchor) keepCount++; }
+                else if (!m.anchor && !m.prop) { structuralMass += m.mass; buildingH = Mathf.Max(buildingH, bd.spawn.y + bd.h.y); }
+                if (IsColumn(m) && (def.bond == "concrete" || def.bond == "masonry")) m.go.AddComponent<CrushSensor>().Init(this, m, groundCol);
+            }
+            foreach (var ld in L.links) MakeBond(blocks[ld.a], blocks[ld.b], ld);
+            foreach (var gd in L.groups)
+            {
+                var G = new Group { d = gd };
+                foreach (var i in gd.piers) { G.piers.Add(blocks[i]); blocks[i].baseG = G; }
+                foreach (var i in gd.skin) G.skin.Add(blocks[i]);
+                foreach (var i in gd.decks) G.decks.Add(blocks[i]);
+                groups.Add(G);
+            }
+            // pre-settle (the web prebuilds and settles in the background): 1 s, no damage, no bond checks, then everything sleeps
+            live = false;
+            for (int s = 0; s < 60; s++) Step();
+            foreach (var m in blocks) if (m.rb != null && !m.anchor) { m.rb.linearVelocity = Vector3.zero; m.rb.angularVelocity = Vector3.zero; m.rb.Sleep(); }
+            foreach (var b in links) b.peak = 0;
+            gameT = 0; live = true; acc = 0;
+        }
+
+        public void Clear()
+        {
+            if (root != null) { root.SetActive(false); Destroy(root); }   // inactive now: out of the physics scene this frame
+            blocks.Clear(); frags.Clear(); links.Clear(); groups.Clear(); timers.Clear(); crushQueue.Clear(); firedAt.Clear();
+        }
+
+        PhysicsMaterial PM(string key, float fric, float rest)
+        {
+            if (pmCache.TryGetValue(key, out var pm)) return pm;
+            pm = new PhysicsMaterial(key) { dynamicFriction = fric, staticFriction = fric, bounciness = rest,
+                frictionCombine = PhysicsMaterialCombine.Average, bounceCombine = PhysicsMaterialCombine.Average };
+            pmCache[key] = pm; return pm;
+        }
+
+        Material Mat(Color c)
+        {
+            if (matCache.TryGetValue(c, out var m)) return m;
+            m = new Material(baseMat) { color = c, enableInstancing = true };
+            matCache[c] = m; return m;
+        }
+
+        void MakeBody(Member m, Vector3 pos, Quaternion q, Vector3 h, bool fixedBody, MatDef def)
+        {
+            var go = new GameObject((m.frag ? "frag " : "") + def.key + " " + m.i);
+            go.transform.SetParent(root.transform);
+            go.transform.SetPositionAndRotation(pos, q);
+            var vis = new GameObject("mesh");
+            vis.transform.SetParent(go.transform, false);
+            vis.transform.localScale = h * 2f;
+            vis.AddComponent<MeshFilter>().sharedMesh = cube;
+            var mr = vis.AddComponent<MeshRenderer>(); mr.sharedMaterial = Mat(m.color);
+            var bc = go.AddComponent<BoxCollider>(); bc.size = h * 2f;   // the web's fuel tank is a cylinder: none in slots 1/2/7, a box here
+            bc.sharedMaterial = PM(def.key, def.fric, def.rest);
+            var rb = go.AddComponent<Rigidbody>();
+            rb.isKinematic = fixedBody;
+            rb.mass = Mathf.Max(0.01f, m.mass);
+            rb.linearDamping = 0; rb.angularDamping = 0;
+            rb.interpolation = RigidbodyInterpolation.None;   // Simulate() writes transforms directly
+            if (!fixedBody && Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 2f < 0.3f) rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            m.go = go; m.rb = rb;
+        }
+
+        void MakeBond(Member a, Member b, LinkData ld)
+        {
+            // the joint lives on a dynamic body (an anchor is kinematic); the load is always measured A -> B as the web does
+            bool onB = a.anchor && !b.anchor;
+            var host = onB ? b : a; var other = onB ? a : b;
+            var j = host.go.AddComponent<ConfigurableJoint>();
+            j.connectedBody = other.rb;
+            j.autoConfigureConnectedAnchor = false;
+            j.anchor = onB ? ld.a2 : ld.a1;
+            j.connectedAnchor = onB ? ld.a1 : ld.a2;
+            j.axis = Vector3.right; j.secondaryAxis = Vector3.up;
+            j.enableCollision = false;            // the bond carries the load; contacts return when it breaks
+            j.enablePreprocessing = false;
+            if (mode == BondMode.Spring)
+            {
+                j.xMotion = j.yMotion = j.zMotion = ConfigurableJointMotion.Free;
+                j.angularXMotion = j.angularYMotion = j.angularZMotion = ConfigurableJointMotion.Free;
+                float me = Mathf.Min(a.anchor ? 1e12f : a.mass, b.anchor ? 1e12f : b.mass);
+                float c = 2f * Mathf.Sqrt(ld.k * me);   // critical damping, as the web
+                var dr = new JointDrive { positionSpring = ld.k, positionDamper = c, maximumForce = float.MaxValue };
+                j.xDrive = dr; j.yDrive = dr; j.zDrive = dr;
+                j.rotationDriveMode = RotationDriveMode.XYAndZ;
+                j.angularXDrive = dr; j.angularYZDrive = dr;
+                j.targetPosition = Vector3.zero; j.targetRotation = Quaternion.identity;
+            }
+            else
+            {
+                j.xMotion = j.yMotion = j.zMotion = ConfigurableJointMotion.Locked;
+                j.angularXMotion = j.angularYMotion = j.angularZMotion = ConfigurableJointMotion.Locked;
+            }
+            var bond = new Bond { a = a, b = b, d = ld, j = j };
+            links.Add(bond); a.links.Add(bond); b.links.Add(bond);
+        }
+
+        // ------------------------------------------------------------------ stepping
+        public void Tick(float frameDt)
+        {
+            stepsThisFrame = 0; float ms = 0;
+            acc += frameDt;
+            while (acc >= L.dt && stepsThisFrame < 2) { sw.Restart(); Step(); sw.Stop(); ms += (float)sw.Elapsed.TotalMilliseconds; acc -= L.dt; stepsThisFrame++; }
+            if (stepsThisFrame == 2 && acc >= L.dt) acc = 0;   // a slow device drops the excess: the world slows down, no spiral
+            if (stepsThisFrame > 0) { lastStepMs = ms / stepsThisFrame; stepMsAvg = Mathf.Lerp(stepMsAvg, lastStepMs, 0.1f); }
+        }
+
+        void Step()
+        {
+            float dt = L.dt;
+            foreach (var o in blocks) if (o.rb != null && !o.anchor) { o.sleeping = o.rb.IsSleeping(); if (!o.sleeping) o.vPrev = o.rb.linearVelocity; }
+            foreach (var o in frags) if (o.rb != null) { o.sleeping = o.rb.IsSleeping(); if (!o.sleeping) o.vPrev = o.rb.linearVelocity; }
+            crushQueue.Clear();
+            Physics.Simulate(dt);
+            gameT += dt;
+            if (!live) return;
+            maxSpeed = 0;
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                var o = blocks[i]; if (o.rb == null || o.anchor) continue;
+                if (o.sleeping && o.rb.IsSleeping()) continue;
+                var v = o.rb.linearVelocity; maxSpeed = Mathf.Max(maxSpeed, v.magnitude);
+                var dv = v - o.vPrev; dv.y += L.gravity * dt;   // impulse received this step as a velocity change, gravity removed
+                float m = dv.magnitude;
+                if (m > L.impactMin) ImpactHit(o, m);
+            }
+            foreach (var f in frags) if (f.rb != null && !f.rb.IsSleeping()) maxSpeed = Mathf.Max(maxSpeed, f.rb.linearVelocity.magnitude);
+            CheckBonds();
+            foreach (var c in crushQueue) if (!c.dead) FailMember(c, "crush");
+            // timers (game time)
+            for (int i = 0; i < timers.Count; i++)
+                if (timers[i].Key <= gameT) { var a = timers[i].Value; timers.RemoveAt(i); i--; a(); }
+        }
+
+        public void Later(float s, Action a) { timers.Add(new KeyValuePair<float, Action>(gameT + s, a)); }
+        public void QueueCrush(Member m) { if (live && !m.dead) crushQueue.Add(m); }
+
+        // ------------------------------------------------------------------ bonds
+        static float Comp(Vector3 v, int n) { return n == 0 ? v.x : n == 1 ? v.y : v.z; }
+
+        float BondLoad(Bond l)
+        {
+            var A = l.a; var B = l.b; var d = l.d;
+            float axial, shear, moment;
+            if (mode == BondMode.Spring)
+            {
+                Quaternion qa = A.Q, qb = B.Q, iq = Quaternion.Inverse(qa);
+                Vector3 pa = A.P + qa * d.a1, pb = B.P + qb * d.a2;
+                Vector3 e = iq * (pb - pa);                       // anchor separation in A's frame
+                axial = Comp(e, d.n) * d.sign * d.k;                // + tension, - compression
+                float sh2 = 0; for (int i = 0; i < 3; i++) if (i != d.n) { float x = Comp(e, i); sh2 += x * x; }
+                shear = Mathf.Sqrt(sh2) * d.k;
+                var r = iq * qb;                                    // relative rotation (bonds start aligned)
+                float ang = 2f * Mathf.Asin(Mathf.Min(1f, Mathf.Sqrt(r.x * r.x + r.y * r.y + r.z * r.z)));
+                moment = ang * d.k;
+            }
+            else
+            {
+                // Joint.currentForce / currentTorque: the force the joint applies, world space. Into A's frame; tension is the
+                // force pulling B towards A along the bond normal.
+                var iq = Quaternion.Inverse(A.Q);
+                Vector3 f = iq * l.j.currentForce, tq = iq * l.j.currentTorque;
+                bool onB = l.j.gameObject == B.go;   // the joint's own body is the one the force acts on
+                if (onB) f = -f;
+                axial = -Comp(f, d.n) * d.sign;
+                float sh2 = 0; for (int i = 0; i < 3; i++) if (i != d.n) { float x = Comp(f, i); sh2 += x * x; }
+                shear = Mathf.Sqrt(sh2); moment = tq.magnitude;
+            }
+            float ua = axial > 0 ? axial / d.t : -axial / d.c, us = shear / d.s, um = moment / d.m;
+            l.why = ua >= us && ua >= um ? (axial > 0 ? "tension" : "crush") : us >= um ? "shear" : "moment";
+            return Mathf.Max(ua, Mathf.Max(us, um));
+        }
+
+        void CheckBonds()
+        {
+            alivBonds = 0;
+            for (int i = 0; i < links.Count; i++)
+            {
+                var l = links[i]; if (!l.alive) continue;
+                if (l.a.dead || l.b.dead) { BreakLink(l); continue; }
+                alivBonds++;
+                bool sa = l.a.anchor || l.a.rb == null || l.a.rb.IsSleeping(), sb = l.b.anchor || l.b.rb == null || l.b.rb.IsSleeping();
+                if (sa && sb) continue;
+                float u = BondLoad(l);
+                if (u > l.peak) l.peak = u;
+                if (u > 1f)
+                {
+                    BreakLink(l);
+                    if (l.why == "crush") { if (IsColumn(l.a)) crushQueue.Add(l.a); if (IsColumn(l.b)) crushQueue.Add(l.b); }
+                }
+            }
+        }
+
+        public void BreakLink(Bond l)
+        {
+            if (!l.alive) return;
+            l.alive = false;
+            if (l.a.rb != null && !l.a.anchor) l.a.rb.WakeUp();
+            if (l.b.rb != null && !l.b.anchor) l.b.rb.WakeUp();
+            if (l.j != null) DestroyImmediate(l.j);   // gone before the next Simulate (Destroy waits for the end of the frame)
+            l.j = null;
+        }
+
+        public static bool IsColumn(Member b) { return !b.anchor && !b.prop && b.half.y > 0.8f && b.half.x < 0.6f && b.half.z < 0.6f; }
+
+        // ------------------------------------------------------------------ damage
+        void ImpactHit(Member b, float dv)
+        {
+            if (b.dead || b.anchor || dv < L.impactMin) return;
+            if (gameT - b.lastHit < 0.06f) return;
+            b.lastHit = gameT;
+            if (dv > b.def.shatter) { FailMember(b, "impact"); return; }
+            Damage(b, (dv - L.impactBase) * L.impactMul * b.def.dmg, false, "impact");
+        }
+
+        public void Damage(Member b, float amount, bool pierce, string cause)
+        {
+            if (b.dead || amount <= 0 || b.anchor) return;
+            if (b.def.armor > 0 && !pierce) amount *= 1 - b.def.armor;
+            b.hp -= amount;
+            if (b.hp <= 0) FailMember(b, cause);
+        }
+
+        public void FailMember(Member b, string cause)
+        {
+            if (b.dead) return;
+            var G = b.baseG;
+            // v15 BASE hinge: the far line holds for `hold` s after the tip started
+            if (G != null && G.done && G.d.hold > 0 && (cause == "crush" || cause == "impact") && gameT < G.t + G.d.hold && G.far != null && G.far.Contains(b)) return;
+            b.dead = true;
+            foreach (var l in b.links) BreakLink(l);
+            Fragment(b, cause);
+            if (G != null && !G.done) BaseRule(G, b);
+        }
+
+        // ------------------------------------------------------------------ v15 BASE (tip / ring)
+        Vector2 SideOf(Member b, Group G)
+        {
+            Vector3 best = Vector3.zero; float bd = 2.5f; bool has = false;
+            foreach (var c in firedAt) { float d = Vector3.Distance(c, b.P); if (d < bd) { bd = d; best = c; has = true; } }
+            var o = new Vector2(b.spawn.x - G.d.c.x, b.spawn.z - G.d.c.y);
+            if (has) { var dd = new Vector2(best.x - b.P.x, best.z - b.P.z); if (dd.magnitude > 0.05f) o = dd; }
+            return o;
+        }
+
+        void BaseRule(Group G, Member b)
+        {
+            var sp = G.d;
+            if (sp.rule == "keep" || sp.rule == "none") return;
+            // NOTE: G.d.via (the old v14 8-ring tip of L1-5 heroes) is played with the plain tip rule here.
+            if (sp.n <= 1) { Go(G, new List<Member> { b }); return; }
+            Member pair = null;
+            foreach (var q in G.piers) if (q != b && q.dead && Vector2.Distance(new Vector2(q.spawn.x, q.spawn.z), new Vector2(b.spawn.x, b.spawn.z)) <= sp.reach * sp.gap) { pair = q; break; }
+            if (pair != null) { Go(G, new List<Member> { b, pair }); return; }
+            if (sp.sag && G.firstT < 0) { G.firstT = gameT; foreach (var w in G.skin) if (!w.dead && Touches(w, b)) FailRaw(w, "crush"); }
+        }
+
+        static bool Touches(Member w, Member q)
+        {
+            return Mathf.Abs(w.spawn.x - q.spawn.x) < w.half.x + q.half.x + 0.3f && Mathf.Abs(w.spawn.z - q.spawn.z) < w.half.z + q.half.z + 0.3f && Mathf.Abs(w.spawn.y - q.spawn.y) < w.half.y + q.half.y;
+        }
+
+        void FailRaw(Member b, string cause)   // the web's fm0: fail without the base hook (the hinge check still applies)
+        {
+            if (b.dead) return;
+            b.dead = true; foreach (var l in b.links) BreakLink(l); Fragment(b, cause);
+        }
+
+        void Go(Group G, List<Member> lost)
+        {
+            G.done = true; var sp = G.d; float mx = 0, mz = 0;
+            foreach (var b in lost) { mx += (b.spawn.x - sp.c.x) / sp.hh.x; mz += (b.spawn.z - sp.c.y) / sp.hh.y; }
+            if (lost.Count == 1 && Mathf.Abs(Mathf.Abs(mx) - Mathf.Abs(mz)) < 0.25f) { var o = SideOf(lost[0], G); mx = o.x / sp.hh.x; mz = o.y / sp.hh.y; }
+            bool X = Mathf.Abs(mx) >= Mathf.Abs(mz); float sg = Mathf.Sign(X ? mx : mz); if (sg == 0) sg = 1;
+            Func<Member, float> u = b => sg * (X ? (b.spawn.x - sp.c.x) / sp.hh.x : (b.spawn.z - sp.c.y) / sp.hh.y);
+            G.dir = new Vector2(X ? sg : 0, X ? 0 : sg); G.t = gameT;
+            if (sp.rule == "ring")
+            {
+                var all = new List<Member>(G.piers); all.Sort((a, b) => u(b).CompareTo(u(a)));
+                for (int k = 0; k < all.Count; k++) { var q = all[k]; Later(0.1f + 0.08f * k, () => FailRaw(q, "crush")); }
+                return;
+            }
+            var near = G.piers.FindAll(b => u(b) > 0.35f); near.Sort((a, b) => u(b).CompareTo(u(a)));
+            var mid = G.piers.FindAll(b => { var v = u(b); return v <= 0.35f && v >= -0.35f; });
+            G.far = G.piers.FindAll(b => u(b) < -0.35f);
+            for (int k = 0; k < near.Count; k++)
+            {
+                var q = near[k];
+                Later(0.15f + 0.06f * k, () => { if (q.dead) return; FailRaw(q, "crush"); foreach (var w in G.skin) if (!w.dead && Touches(w, q)) FailRaw(w, "crush"); });
+            }
+            Later(0.4f, () => { foreach (var q in mid) FailRaw(q, "crush"); });
+            if (sp.hold <= 0) Later(0.7f, () => { foreach (var q in G.far) FailRaw(q, "crush"); });
+            Later(Mathf.Max(sp.hold, 0.7f) + 2.5f, () =>
+            {   // no stubs: what stands with no floor over it goes
+                foreach (var d in G.decks) if (!d.dead && Standing(d)) return;
+                foreach (var q in G.piers) FailRaw(q, "crush");
+                foreach (var q in G.skin) FailRaw(q, "crush");
+            });
+            if (sp.shove > 0) Later(0.2f, () => { foreach (var d in G.decks) if (!d.dead && d.rb != null) d.rb.linearVelocity += new Vector3(G.dir.x * sp.shove, 0, G.dir.y * sp.shove); });
+        }
+
+        // ------------------------------------------------------------------ fragments
+        void Fragment(Member b, string cause)
+        {
+            if (b.rb == null) return;
+            float keepFrac = cause == "impact" ? 0.85f : 0.6f;
+            Vector3 ext = b.half * 2f; float piece = b.def.glass ? 0.8f : 1f;
+            int[] n = { 1, 1, 1 };
+            for (int i = 0; i < 3; i++) n[i] = Mathf.Max(1, Mathf.Min(3, Mathf.RoundToInt(ext[i] / piece)));
+            while (n[0] * n[1] * n[2] > 4) { int k = n[0] >= n[1] && n[0] >= n[2] ? 0 : n[1] >= n[2] ? 1 : 2; n[k]--; }
+            if (n[0] * n[1] * n[2] == 1) { int big = ext[0] >= ext[1] && ext[0] >= ext[2] ? 0 : ext[1] >= ext[2] ? 1 : 2; n[big] = 2; }
+            int count = n[0] * n[1] * n[2];
+            Vector3 h = new Vector3(ext.x / n[0] / 2, ext.y / n[1] / 2, ext.z / n[2] / 2), hs = h;
+            for (int a = 0; a < 3; a++) hs[a] = ext[a] < 0.25f ? h[a] : h[a] * keepFrac;   // thin panes keep their thickness
+            Vector3 v = b.rb.linearVelocity, w = b.rb.angularVelocity, P = b.P; Quaternion Q = b.Q;
+            if (b.def.isVolatile) { RemoveBody(b); return; }
+            if (FreeFragSlots(count) < count)
+            {
+                // over budget: a pulverised member turns to dust; a member shattered by an impact stays one unbonded body
+                if (cause != "impact") { RemoveBody(b); return; }
+                b.rubble = true; return;
+            }
+            RemoveBody(b);
+            for (int x = 0; x < n[0]; x++) for (int y = 0; y < n[1]; y++) for (int z = 0; z < n[2]; z++)
+            {
+                var o = new Vector3(-b.half.x + h.x * (2 * x + 1), -b.half.y + h.y * (2 * y + 1), -b.half.z + h.z * (2 * z + 1));
+                var r = Q * o; var pos = P + r;
+                var f = new Member { i = -1, d = b.d, def = b.def, frag = true, keep = b.keep, half = hs, spawn = pos, born = gameT,
+                    mass = b.def.density * 8f * hs.x * hs.y * hs.z, color = b.color * 0.85f };
+                f.color.a = 1;
+                MakeBody(f, pos, Q, hs, false, b.def);
+                f.rb.linearVelocity = v + Vector3.Cross(w, r); f.rb.angularVelocity = w;
+                frags.Add(f);
+            }
+        }
+
+        int Room() { return L.maxFrag - frags.Count; }
+
+        int FreeFragSlots(int need)
+        {
+            if (Room() >= need) return Room();
+            var order = new List<Member>(frags); order.Sort((a, b) => a.born.CompareTo(b.born));
+            foreach (var f in order) { if (Room() >= need) break; if (f.rb == null || ((f.rb.IsSleeping() || f.rb.linearVelocity.sqrMagnitude < 0.01f) && gameT - f.born > 1f)) RemoveFrag(f); }
+            if (Room() < need)
+            {
+                order = frags.FindAll(f => gameT - f.born > 1f);
+                order.Sort((a, b) => (b.def.glass ? 1 : 0).CompareTo(a.def.glass ? 1 : 0) != 0 ? (b.def.glass ? 1 : 0).CompareTo(a.def.glass ? 1 : 0) : a.born.CompareTo(b.born));
+                foreach (var f in order) { if (Room() >= need) break; RemoveFrag(f); }
+            }
+            return Room();
+        }
+
+        void RemoveFrag(Member f) { frags.Remove(f); if (f.go != null) { f.go.SetActive(false); Destroy(f.go); } f.go = null; f.rb = null; }
+
+        void RemoveBody(Member b)
+        {
+            if (b.rb == null) return;
+            var P = b.P;
+            foreach (var l in b.links) if (l.j != null) { DestroyImmediate(l.j); l.j = null; }
+            b.go.SetActive(false); Destroy(b.go); b.go = null; b.rb = null;   // inactive = out of physics at once
+            WakeAround(P, b.half, 0.8f);
+        }
+
+        // Support loss wakes the island: wake every body whose box comes within `pad` m of this one's.
+        void WakeAround(Vector3 P, Vector3 h, float pad)
+        {
+            foreach (var o in blocks)
+            {
+                if (o.rb == null || o.anchor) continue;
+                var q = o.P;
+                if (Mathf.Abs(q.x - P.x) < h.x + o.half.x + pad && Mathf.Abs(q.y - P.y) < h.y + o.half.y + pad && Mathf.Abs(q.z - P.z) < h.z + o.half.z + pad) o.rb.WakeUp();
+            }
+        }
+
+        // ------------------------------------------------------------------ blast
+        static Vector3 NearestPoint(Member o, Vector3 origin)
+        {
+            var iq = Quaternion.Inverse(o.Q); var lp = iq * (origin - o.P);
+            lp.x = Mathf.Clamp(lp.x, -o.half.x, o.half.x); lp.y = Mathf.Clamp(lp.y, -o.half.y, o.half.y); lp.z = Mathf.Clamp(lp.z, -o.half.z, o.half.z);
+            return o.Q * lp + o.P;
+        }
+
+        public void Blast(Vector3 origin)
+        {
+            float dmg = L.tntDmg, I0 = L.tntImp, R = L.tntRadius;
+            firedAt.Add(origin);
+            // 1) game damage (charges never damage the protected building)
+            for (int i = blocks.Count - 1; i >= 0; i--)
+            {
+                var b = blocks[i];
+                if (b.dead || b.anchor || b.keep || b.rb == null) continue;
+                float dist = Vector3.Distance(NearestPoint(b, origin), origin);
+                if (dist > R) continue;
+                float fall = Mathf.Pow(Mathf.Max(0, 1 - dist / R), 1.1f);
+                Damage(b, dmg * fall * b.def.dmg, false, "blast");
+            }
+            // 2) physics: one radial impulse on every body in range (members, fragments, rubble)
+            foreach (var b in blocks) if (!b.anchor && b.rb != null) Push(b, origin, I0, R);
+            foreach (var f in frags) Push(f, origin, I0, R);
+            onBoom?.Invoke(origin, R);
+        }
+
+        void Push(Member o, Vector3 origin, float I0, float R)
+        {
+            if (o.rb == null) return;
+            var cp = NearestPoint(o, origin);
+            float d = Vector3.Distance(cp, origin);
+            if (d > R) return;
+            Vector3 u = d < 1e-3f ? o.P - origin : cp - origin;
+            if (u.sqrMagnitude < 1e-8f) u = Vector3.up;
+            u.Normalize();
+            float f = (1 - d / R) * (1 - d / R);
+            var ul = Quaternion.Inverse(o.Q) * u;
+            float area = 4f * (o.half.y * o.half.z * Mathf.Abs(ul.x) + o.half.x * o.half.z * Mathf.Abs(ul.y) + o.half.x * o.half.y * Mathf.Abs(ul.z));
+            o.rb.AddForceAtPosition(u * (I0 * f * area), cp, ForceMode.Impulse);
+        }
+
+        public void WakeTarget() { foreach (var b in blocks) if (b.rb != null && !b.anchor && !b.keep) b.rb.WakeUp(); }
+
+        // ------------------------------------------------------------------ score
+        public bool Standing(Member b)
+        {
+            if (b.dead) return false;
+            float tilt = 2f * Mathf.Acos(Mathf.Min(1f, Mathf.Abs(b.Q.w)));
+            return (b.spawn.y - b.P.y) < L.standDrop && tilt < L.tiltMaxDeg * Mathf.Deg2Rad;
+        }
+
+        float StandingHeight()
+        {
+            float h = 0;
+            foreach (var b in blocks) { if (b.dead || b.anchor || b.keep || b.prop || !Standing(b)) continue; h = Mathf.Max(h, b.P.y + b.half.y); }
+            return h;
+        }
+
+        public float Score()
+        {
+            if (L.hard7)
+            {   // g7 hard7: a hard member counts until broken; the rest by the ground rule; no height term
+                float rem7 = 0, tot7 = 0;
+                foreach (var o in blocks)
+                {
+                    if (o.anchor || o.keep || o.prop) continue;
+                    tot7 += o.mass; if (o.dead) continue;
+                    if (o.d.hard7) { rem7 += o.mass; continue; }
+                    if (o.spawn.y - o.P.y > L.standDrop && o.P.y < L.groundY) continue;
+                    rem7 += Standing(o) ? o.mass : o.mass * 0.5f;
+                }
+                return Mathf.Clamp01(1 - rem7 / Mathf.Max(0.01f, tot7));
+            }
+            float remain = 0;
+            foreach (var b in blocks)
+            {
+                if (b.dead || b.anchor || b.keep || b.prop) continue;
+                if (b.spawn.y - b.P.y > L.standDrop && b.P.y < L.groundY) continue;   // brought down to the ground
+                remain += Standing(b) ? b.mass : b.mass * 0.5f;
+            }
+            float massFrac = Mathf.Clamp01(1 - remain / Mathf.Max(0.01f, structuralMass));
+            float hFrac = Mathf.Clamp01(1 - StandingHeight() / Mathf.Max(0.01f, buildingH));
+            return Mathf.Clamp01(massFrac * 0.6f + hFrac * 0.4f);
+        }
+
+        public float Collateral()
+        {
+            if (keepCount == 0) return 0;
+            int hurt = 0;
+            foreach (var b in blocks) { if (!b.keep || b.anchor) continue; if (b.dead || Vector3.Distance(b.P, b.spawn) > 0.9f) hurt++; }
+            return hurt / (float)Mathf.Max(1, keepCount);
+        }
+
+        public int MovingCount()
+        {
+            int n = 0;
+            foreach (var b in blocks) if (b.rb != null && !b.anchor && !b.rb.IsSleeping() && b.rb.linearVelocity.sqrMagnitude > 1) n++;
+            foreach (var f in frags) if (f.rb != null && !f.rb.IsSleeping() && f.rb.linearVelocity.sqrMagnitude > 1) n++;
+            return n;
+        }
+
+        public int BodyCount()
+        {
+            int n = frags.Count; foreach (var b in blocks) if (b.rb != null && !b.anchor) n++; return n;
+        }
+    }
+
+    // A column (concrete / masonry bond) also crushes when the contact force on it from another member exceeds CRUSH_N
+    // (web: Rapier contact-force events, ground contacts excluded).
+    public class CrushSensor : MonoBehaviour
+    {
+        Sim sim; Member m; Collider ground;
+        public void Init(Sim s, Member mem, Collider g) { sim = s; m = mem; ground = g; }
+        void OnCollisionEnter(Collision c) { Check(c); }
+        void OnCollisionStay(Collision c) { Check(c); }
+        void Check(Collision c)
+        {
+            if (sim == null || m.dead || c.collider == ground) return;
+            float F = c.impulse.magnitude / Time.fixedDeltaTime;
+            if (F >= sim.L.crushN) sim.QueueCrush(m);
+        }
+    }
+}

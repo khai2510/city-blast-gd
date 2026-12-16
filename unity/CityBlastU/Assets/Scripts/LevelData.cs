@@ -1,0 +1,134 @@
+// Level files written by unity/tools/export-levels.js (format cityblast-level/1), loaded from Resources/Levels/Lxx.json.
+// Coordinates: three.js is right-handed, Unity is left-handed. Every position is mirrored on z (x, y, -z); a rotation
+// (x, y, z, w) becomes (-x, -y, z, w). A bond on the z axis (n == 2) flips its sign. Nothing else changes.
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CityBlast
+{
+    public class MatDef
+    {
+        public string key, bond;
+        public float hp, density, fric, rest, dmg, armor, shatter;
+        public Color color;
+        public bool glass, isVolatile, prop;
+    }
+
+    public class BlockData
+    {
+        public int i, floor;
+        public string key, bid;
+        public bool keep, prop, anchor, weak, hard7, cyl;
+        public Vector3 spawn, p, h;
+        public Quaternion q;
+        public float hp, mass;
+        public Color color;
+    }
+
+    public class LinkData
+    {
+        public int a, b, n, sign;
+        public Vector3 a1, a2;
+        public float k, t, s, m, c;   // stiffness (N/m, N·m/rad) and capacities: tension, shear, moment, compression
+    }
+
+    public class GroupData   // web BASE v15: per-building base rule (tip / ring)
+    {
+        public string bid, rule;
+        public int n;
+        public float reach, hold, shove, gap;
+        public bool sag, via;
+        public int[] piers, skin, decks;
+        public Vector2 c, hh;   // ground storey centre (x, z) and half extents, Unity frame
+    }
+
+    public class LevelData
+    {
+        public int slot, tnt, maxWaves;
+        public string name, hint, ftip, keepName;
+        public float target, keepMax, yawDeg, padX, padZ, padR;
+        public Color palette;
+        public bool hard7;
+        // constants
+        public float gravity, dt, crushN, tiltMaxDeg, standDrop, groundY, impactMin, impactBase, impactMul;
+        public int solverIt, pgsIt, maxFrag;
+        // TNT
+        public float tntDmg, tntRadius, tntImp;
+        public Dictionary<string, MatDef> mats = new Dictionary<string, MatDef>();
+        public List<BlockData> blocks = new List<BlockData>();
+        public List<LinkData> links = new List<LinkData>();
+        public List<GroupData> groups = new List<GroupData>();
+
+        public static readonly int[] Slots = { 1, 2, 7 };
+
+        static Vector3 V(object o) { var a = o as List<object>; return new Vector3((float)(double)a[0], (float)(double)a[1], -(float)(double)a[2]); }
+        static Quaternion Q(object o) { var a = o as List<object>; return new Quaternion(-(float)(double)a[0], -(float)(double)a[1], (float)(double)a[2], (float)(double)a[3]); }
+        static Vector3 H(object o) { var a = o as List<object>; return new Vector3((float)(double)a[0], (float)(double)a[1], (float)(double)a[2]); }
+        static Color Col(string hex) { return ColorUtility.TryParseHtmlString(hex ?? "#cccccc", out var c) ? c : Color.gray; }
+        static int[] Ints(List<object> a) { if (a == null) return new int[0]; var r = new int[a.Count]; for (int i = 0; i < a.Count; i++) r[i] = (int)(double)a[i]; return r; }
+
+        public static LevelData Load(int slot)
+        {
+            var ta = Resources.Load<TextAsset>("Levels/L" + slot.ToString("00"));
+            if (ta == null) { Debug.LogError("CityBlast: no level file Resources/Levels/L" + slot.ToString("00") + ".json"); return null; }
+            var j = MiniJson.Parse(ta.text);
+            var L = new LevelData
+            {
+                slot = j.I("slot"), name = j.S("name"), hint = j.S("hint"), ftip = j.S("ftip"), keepName = j.S("keepName"),
+                target = j.F("target", 0.85f), keepMax = j.F("keepMax", 0.05f), maxWaves = j.I("maxWaves", 99),
+                yawDeg = -j.F("yaw") * Mathf.Rad2Deg, palette = Col(j.S("palette")), tnt = j.O("stock").I("tnt"),
+                hard7 = j.O("rules") != null && j.O("rules").Has("hard7")
+            };
+            var pad = j.O("pad");
+            if (pad != null) { L.padX = pad.F("dx"); L.padZ = -pad.F("dz"); L.padR = pad.F("r", 12f); } else L.padR = 14f;
+            var k = j.O("constants");
+            L.gravity = k.F("gravity", 9.81f); L.dt = k.F("dt", 1f / 60f); L.crushN = k.F("crushN", 3e6f); L.tiltMaxDeg = k.F("tiltMaxDeg", 25f);
+            L.standDrop = k.F("standDrop", 1.2f); L.groundY = k.F("groundY", 1.5f); L.impactMin = k.F("impactMin", 2.6f);
+            L.impactBase = k.F("impactBase", 3.5f); L.impactMul = k.F("impactMul", 10f);
+            L.solverIt = k.I("solverIterations", 12); L.pgsIt = k.I("pgsIterations", 4); L.maxFrag = k.I("maxFrag", 60);
+            var t = j.O("tnt"); L.tntDmg = t.F("dmg", 260f); L.tntRadius = t.F("radius", 3.8f); L.tntImp = t.F("imp", 8000f);
+            foreach (var kv in j.O("materials"))
+            {
+                var m = kv.Value;
+                L.mats[kv.Key] = new MatDef
+                {
+                    key = kv.Key, bond = m.S("bond"), hp = m.F("hp"), density = m.F("density"), fric = m.F("fric"), rest = m.F("rest"),
+                    dmg = m.F("dmg"), armor = m.F("armor"), shatter = m.F("shatter"), color = Col(m.S("color")),
+                    glass = m.B("glass"), isVolatile = m.B("volatile"), prop = m.B("prop")
+                };
+            }
+            foreach (var o in j.A("blocks"))
+                L.blocks.Add(new BlockData
+                {
+                    i = o.I("i"), key = o.S("key"), bid = o.S("bid"), floor = o.I("floor"), keep = o.B("keep"), prop = o.B("prop"),
+                    anchor = o.B("anchor"), weak = o.B("weak"), hard7 = o.B("hard7"), cyl = o.B("cyl"),
+                    spawn = V(o.A("spawn")), p = V(o.A("p")), q = Q(o.A("q")), h = H(o.A("h")),
+                    hp = (float)o.D("hp"), mass = o.F("mass"), color = Col(o.S("color"))
+                });
+            foreach (var o in j.A("links"))
+            {
+                int n = o.I("n"), sign = o.I("sign");
+                var cap = o.O("cap");
+                L.links.Add(new LinkData
+                {
+                    a = o.I("a"), b = o.I("b"), n = n, sign = n == 2 ? -sign : sign, a1 = V(o.A("a1")), a2 = V(o.A("a2")),
+                    k = o.F("k"), t = cap.F("t"), s = cap.F("s"), m = cap.F("m"), c = cap.F("c")
+                });
+            }
+            var gs = j.A("groups");
+            if (gs != null)
+                foreach (var o in gs)
+                {
+                    var c = o.A("c"); var hh = o.A("hh");
+                    L.groups.Add(new GroupData
+                    {
+                        bid = o.S("bid"), rule = o.S("rule"), n = o.I("n", 2), reach = o.F("reach", 1.6f), hold = o.F("hold"), shove = o.F("shove"),
+                        gap = o.F("gap", 1f), sag = o.B("sag"), via = o.B("via"),
+                        piers = Ints(o.A("piers")), skin = Ints(o.A("skin")), decks = Ints(o.A("decks")),
+                        c = new Vector2((float)(double)c[0], -(float)(double)c[1]), hh = new Vector2((float)(double)hh[0], (float)(double)hh[1])
+                    });
+                }
+            return L;
+        }
+    }
+}
