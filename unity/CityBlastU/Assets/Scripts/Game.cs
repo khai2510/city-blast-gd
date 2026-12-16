@@ -16,7 +16,7 @@ namespace CityBlast
     {
         public enum Phase { Build, Plan, Count, Boom, Settle, Done, Booster }
 
-        class Charge { public Member host; public Vector3 local, world; public GameObject go; public bool fired; }
+        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; }
 
         public Sim sim;
         [System.NonSerialized] public LevelData L;
@@ -32,8 +32,9 @@ namespace CityBlast
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
-        Material chargeMat;
-        RectTransform pauseR;
+        Material chargeMat, strapMat, fuseMat, radiusRingMat;
+        float fuseTickT;
+        RectTransform pauseR, clearR;
         Overlays.LoseCard lose;
         int coinsShown; float lastCoinT;
         // pointer
@@ -51,13 +52,18 @@ namespace CityBlast
         public void Begin(int idx, LevelData level, CameraRig r, bool retry)
         {
             levelIdx = idx; L = level; rig = r; cam = r.cam;
-            showDebug = Debug.isDebugBuild;
+            showDebug = false;   // press F1 to toggle debug overlay
             sim = gameObject.AddComponent<Sim>();
             sim.onFail = OnFail; sim.onLand = OnLand;
             sim.Build(L, bondMode);
             byGo.Clear(); foreach (var m in sim.blocks) if (m.go != null) byGo[m.go] = m;
-            var baseMat = Resources.Load<Material>("Toy"); if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
-            chargeMat = new Material(baseMat) { color = C.Hex("#FF4D2E") }; chargeMat.EnableKeyword("_EMISSION"); chargeMat.SetColor("_EmissionColor", C.Hex("#FF4D2E") * 0.42f);
+            var toySh = Shader.Find("CityBlast/HybridCasualToy");
+            var baseMat = toySh != null ? new Material(toySh) { enableInstancing = true } : Resources.Load<Material>("Toy");
+            if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
+            chargeMat = new Material(baseMat) { color = C.Hex("#E83B28") };
+            strapMat = new Material(baseMat) { color = C.Gold };
+            fuseMat = new Material(baseMat) { color = C.Hex("#2A2438") };
+            radiusRingMat = MakeDashedRingMat();
             stock = L.tnt + Save.D.upg.charge;
             wave = 1; phase = Phase.Build; buildT = 0;
             Hud.I.Build(L, idx);
@@ -70,6 +76,7 @@ namespace CityBlast
             rig.topInsetPx = Hud.I.TopInsetCss * UI.Scale; rig.botInsetPx = Hud.I.BotInsetCss * UI.Scale;
             rig.Frame(sim, !retry);
             Fx.I.Clear();
+            Fx.I.SetAmbientBounds(new Vector3(L.padX, Mathf.Max(5f, sim.buildingH * 0.45f), L.padZ), Mathf.Max(12f, L.padR));
             AudioMan.I.Music("play");
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
@@ -79,9 +86,10 @@ namespace CityBlast
 
         void OnDestroy()
         {
-            foreach (var c in charges) if (c.go != null) Destroy(c.go);
+            foreach (var c in charges) { if (c.go != null) Destroy(c.go); if (c.ringGo != null) Destroy(c.ringGo); }
             if (tutor != null) Destroy(tutor.gameObject);
             if (pauseR != null) Destroy(pauseR.gameObject);
+            if (clearR != null) Destroy(clearR.gameObject);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             if (sim != null) sim.Clear();
             Time.timeScale = 1f;
@@ -94,6 +102,7 @@ namespace CityBlast
             float udt = Time.unscaledDeltaTime;
             fpsAcc += udt; fpsN++; fpsT += udt; if (fpsT >= 0.5f) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; fpsT = 0; }
             if (Pointer.Key("f1")) showDebug = !showDebug;
+            if (rig != null && Hud.I != null) { rig.topInsetPx = Hud.I.TopInsetCss * UI.Scale; rig.botInsetPx = Hud.I.BotInsetCss * UI.Scale; }
             if (paused) return;
             if (phase == Phase.Build) { buildT += udt; if (!rig.Opening || buildT > 2.5f) EnterPlan(); }
             // time: hit-stop, slow-mo (TIMBER / PASS crossing), fast-forward after the stamp
@@ -109,7 +118,19 @@ namespace CityBlast
             Time.timeScale = Mathf.Clamp(ts, 0f, 1f);
             sim.maxSteps = maxSteps;
             sim.Tick(udt * ts);
-            foreach (var c in charges) if (!c.fired && c.host.go != null) { c.world = c.host.go.transform.TransformPoint(c.local); c.go.transform.position = c.world; }   // bombs ride their block
+            fuseTickT += udt;
+            bool emitLiveSpark = fuseTickT >= 0.16f && (phase == Phase.Plan || phase == Phase.Count);
+            if (emitLiveSpark) fuseTickT = 0f;
+            float pulse = 1f + 0.045f * Mathf.Sin(Time.unscaledTime * 7.5f);
+            foreach (var c in charges)
+                if (!c.fired && c.host.go != null && c.go != null)
+                {
+                    c.world = c.host.go.transform.TransformPoint(c.local);
+                    c.go.transform.position = c.world;
+                    if (c.ringGo != null) c.ringGo.transform.position = new Vector3(c.world.x, 0.08f, c.world.z);
+                    if (c.go.transform.localScale.x > 0.92f) c.go.transform.localScale = Vector3.one * pulse;
+                    if (emitLiveSpark && Fx.I != null) Fx.I.Fuse(c.world + Vector3.up * 0.36f);
+                }   // bombs ride their block and sparkle while live
             if (phase == Phase.Boom || phase == Phase.Settle || phase == Phase.Booster)
             {
                 pct = sim.Score(); coll = sim.Collateral();
@@ -171,17 +192,86 @@ namespace CityBlast
             if (m.keep) { UI.Toast("Protected! Hands off."); AudioMan.I.Sfx("protected"); Services.Haptics.Play("protected_warn"); return false; }
             int stacked = 0; foreach (var c in charges) if (!c.fired && c.host == m && Vector3.Distance(c.world, point) < 0.6f) stacked++;
             stock--;
-            var g = GameObject.CreatePrimitive(PrimitiveType.Capsule); g.name = "TNT";
-            DestroyImmediate(g.GetComponent<Collider>());
-            g.transform.localScale = new Vector3(0.45f, 0.32f, 0.45f);
-            g.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
-            var w = point + normal * 0.12f + Vector3.up * 0.18f * stacked;
+            var g = CreateTntBundle();
+            var w = point + normal * 0.18f + Vector3.up * 0.22f * stacked;
             g.transform.position = w;
-            charges.Add(new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g });
+            g.transform.rotation = Quaternion.LookRotation(normal.sqrMagnitude > 0.01f ? normal : Vector3.forward, Vector3.up);
+            g.transform.localScale = Vector3.one * 0.35f;
+            UI.Run(UI.Tween(0.18f, x => { if (g != null) g.transform.localScale = Vector3.one * UI.PopIn(x); }));
+            float blastR = L.tntRadius * Economy.PowR;
+            var ringGo = CreateGroundBlastRing(w, blastR);
+            charges.Add(new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, ringGo = ringGo });
+            if (Fx.I != null) Fx.I.PlaceRing(w, blastR);
             Hud.I.SetTnt(stock); Hud.I.Tip(null);
             AudioMan.I.Sfx("place"); Services.Haptics.Play(stacked > 0 ? "stacked" : "place_tnt");
             Hud.I.ShowBlast(levelIdx != 0, true);
             return true;
+        }
+
+        static Material MakeDashedRingMat()
+        {
+            const int n = 128;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2f - 1f;
+                    float v = (y + 0.5f) / n * 2f - 1f;
+                    float r = Mathf.Sqrt(u * u + v * v);
+                    float ang = Mathf.Atan2(v, u);
+                    float dash = Mathf.Sin(ang * 14f);
+                    float band = Mathf.Clamp01(1f - Mathf.Abs(r - 0.88f) / 0.045f);
+                    float a = (dash > -0.15f) ? band * 0.88f : 0f;
+                    px[y * n + x] = new Color(1f, 1f, 1f, a);
+                }
+            tex.SetPixels(px); tex.Apply();
+            var sh = Shader.Find("Sprites/Default");
+            return new Material(sh) { mainTexture = tex };
+        }
+
+        GameObject CreateGroundBlastRing(Vector3 worldPos, float radius)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = "TntBlastRing";
+            DestroyImmediate(q.GetComponent<Collider>());
+            q.transform.position = new Vector3(worldPos.x, 0.08f, worldPos.z);
+            q.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            q.transform.localScale = Vector3.one * (radius * 2.0f);
+            var mr = q.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = radiusRingMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            return q;
+        }
+
+        // Stylized 3-stick TNT bundle with yellow strap & glowing fuse tip (replaces bare red capsule)
+        GameObject CreateTntBundle()
+        {
+            var root = new GameObject("TNT");
+            Vector3[] stickOffsets = { new Vector3(-0.14f, 0f, -0.07f), new Vector3(0.14f, 0f, -0.07f), new Vector3(0f, 0f, 0.13f) };
+            for (int i = 0; i < stickOffsets.Length; i++)
+            {
+                var st = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                DestroyImmediate(st.GetComponent<Collider>());
+                st.transform.SetParent(root.transform, false);
+                st.transform.localPosition = stickOffsets[i];
+                st.transform.localScale = new Vector3(0.22f, 0.30f, 0.22f);
+                st.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
+            }
+            var band = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            DestroyImmediate(band.GetComponent<Collider>());
+            band.transform.SetParent(root.transform, false);
+            band.transform.localScale = new Vector3(0.50f, 0.09f, 0.50f);
+            band.GetComponent<MeshRenderer>().sharedMaterial = strapMat;
+
+            var cap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            DestroyImmediate(cap.GetComponent<Collider>());
+            cap.transform.SetParent(root.transform, false);
+            cap.transform.localPosition = new Vector3(0f, 0.32f, 0f);
+            cap.transform.localScale = new Vector3(0.10f, 0.08f, 0.10f);
+            cap.GetComponent<MeshRenderer>().sharedMaterial = fuseMat;
+            return root;
         }
 
         void Blast()
@@ -218,6 +308,7 @@ namespace CityBlast
                 {
                     if (c.fired) return; c.fired = true;
                     if (c.go != null) Destroy(c.go);
+                    if (c.ringGo != null) Destroy(c.ringGo);
                     lastBlastT = sim.gameT;
                     sim.Blast(c.world);
                     Fx.I.Blast(c.world, L.tntRadius * Economy.PowR, n, C.Hex("#E8CFA6"));
@@ -309,22 +400,22 @@ namespace CityBlast
         void Win()
         {
             phase = Phase.Done;
-            int pay = Economy.WinCoins(App.I.Info(levelIdx));
-            Save.D.coins += pay;
+            int basePay = Economy.WinCoins(App.I.Info(levelIdx));
+            int tntBonus = Mathf.Max(0, stock) * 5;
+            int totalPay = basePay + tntBonus;
+            Save.D.coins += totalPay;
             Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
+            int chestProg = ((Save.D.level - 1) % 5) + 1;
+            if (chestProg == 5) { Save.D.coins += 100; UI.Toast("Level Chest Unlocked: +100 Bonus Coins!"); }
             int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
             Save.Write();
             AudioMan.I.Sting("win");
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
-            StartCoroutine(WinFlow(pay));
-        }
-
-        IEnumerator WinFlow(int pay)
-        {
             Hud.I.Coins(Save.D.coins, true);
-            yield return Overlays.Stamp(levelIdx + 1, pct, pay);
-            yield return new WaitForSecondsRealtime(0.2f);
-            App.I.GoHome(pay);   // auto return to Home; the "+N" coins fly to the Home pill there
+            int nextIdx = levelIdx + 1;
+            clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, tntBonus, chestProg,
+                () => App.I.PlayLevel(nextIdx),
+                () => App.I.GoHome(0));
         }
 
         void Lose(string reason)
@@ -530,7 +621,7 @@ namespace CityBlast
         // ------------------------------------------------------------------ debug overlay (development builds; F1)
         void OnGUI()
         {
-            if (!showDebug || sim == null) return;
+            if (!showDebug || sim == null || L == null) return;
             float s = Mathf.Max(1f, Screen.height / 852f);
             var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(12 * s) }; st.normal.textColor = Color.black;
             var r = new Rect(8 * s, Screen.height * 0.22f, 240 * s, 112 * s);

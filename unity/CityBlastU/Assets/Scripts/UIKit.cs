@@ -1,6 +1,10 @@
-// uGUI built from code: one Screen Space Overlay canvas at the web's reference phone (393 x 852 CSS px), sprites from
-// Resources/UI (the live gemart assets-p1 set), Bebas Neue for headlines and Barlow for body text, outlines as the web's
-// text strokes. Every layout number in the screens is in those CSS px.
+// Unity-native responsive uGUI toolkit for CityBlast:
+// - Screen Space Overlay Canvas using ScaleWithScreenSize (393x852, ScreenMatchMode.Expand) so every aspect ratio
+//   (9:16, 19.5:9, 4:3, 16:9) always has at least 393x852 logical units with zero clipping.
+// - Native Resources.Load<Sprite> (configured by CityBlastAssetPipeline) with automatic SlicedPillFitter so
+//   9-sliced rounded buttons, pills, bars, and ribbons never squash or distort when resized.
+// - SafeAreaFitter & ResponsiveColumn (clamped max width on tablets/desktop), ScrollList (ScrollRect + RectMask2D),
+//   aspect-preserving icons, and smooth circular CartoonOutline typography.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -10,59 +14,103 @@ using UnityEngine.UI;
 
 namespace CityBlast
 {
-    public static class C   // colour tokens (docs/UI-STANDARDS.md, gemart)
+    public static class C   // colour tokens
     {
         public static readonly Color Ink = Hex("#0E2466"), Cream = Hex("#FEF5E1"), Gold = Hex("#FFCB2E"), Orange = Hex("#FD702A"),
             Body = Hex("#3A2E54"), Hard = Hex("#7A2BC4"), HardOl = Hex("#2A0B4D"), Boss = Hex("#FB8C18"), BossOl = Hex("#7A3200"),
-            Green = Hex("#4DBA2F"), Blue = Hex("#2F7CF6"), Badge = Hex("#FB7418"), Ring = Hex("#FFC633"), Dim = new Color(27 / 255f, 20 / 255f, 48 / 255f, 0.6f),
+            Green = Hex("#4DBA2F"), Blue = Hex("#2F7CF6"), Badge = Hex("#FB7418"), Ring = Hex("#FFC633"),
+            Dim = new Color(27 / 255f, 20 / 255f, 48 / 255f, 0.62f),
             BtnOl = Hex("#14460F"), Timber = Hex("#FFD23F");
+
         public static Color Hex(string h) { return ColorUtility.TryParseHtmlString(h, out var c) ? c : Color.magenta; }
     }
 
     public static class UI
     {
+        public const float RefW = 393f;
+        public const float RefH = 852f;
+        public const float MaxContentWidth = 480f;
+
         public static Canvas canvas;
         public static RectTransform root;
         public static Font head, body, bodyBold;
         static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
         static MonoBehaviour runner;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { canvas = null; root = null; head = body = bodyBold = null; sprites.Clear(); runner = null; toastT = null; toastBg = null; toastC = null; }
 
-        // 9-slice borders (texture px) for the stretchable art: pills get round caps = half their height
-        static Vector4 Border(string n, Texture2D t)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
         {
-            float h = t.height, w = t.width;
-            if (n.StartsWith("btn-") && n != "btn-round" || n.StartsWith("pill-") || n.StartsWith("bar-")) return new Vector4(h / 2f, 0, h / 2f, 0);
-            if (n == "panel" || n.StartsWith("panel-")) return new Vector4(48, 48, 48, 48);
-            if (n.StartsWith("ribbon")) return new Vector4(w * 0.24f, 0, w * 0.24f, 0);
-            if (n == "tab-on") return new Vector4(36, 36, 36, 36);
-            if (n == "tabbar") return new Vector4(80, 0, 80, 70);
-            if (n == "bubble") return new Vector4(50, 80, 50, 40);
+            canvas = null; root = null; head = body = bodyBold = null;
+            sprites.Clear(); runner = null;
+            toastT = null; toastBg = null; toastC = null;
+        }
+
+        // Fallback 9-slice border calculation only used if a Texture2D has not yet been imported as Sprite
+        static Vector4 FallbackBorder(string name, Texture2D t)
+        {
+            int slash = name.LastIndexOf('/');
+            string n = slash >= 0 ? name.Substring(slash + 1) : name;
+            float w = t.width, h = t.height;
+            if (n == "panel" || n.StartsWith("panel-")) return new Vector4(72, 72, 72, 72);
+            if (n == "tabbar") return new Vector4(104, 0, 104, 72);
+            if (n == "tab-on") return new Vector4(42, 38, 42, 38);
+            if (n == "bubble") return new Vector4(124, 86, 48, 44);
+            if (n == "ribbon" || n == "ribbon-hard") return new Vector4(96, 0, 96, 0);
+            bool isSub = n.EndsWith("-l") || n.EndsWith("-m") || n.EndsWith("-r");
+            if (!isSub && n != "btn-round" && (n.StartsWith("btn-") || n.StartsWith("pill-") || n.StartsWith("bar-")))
+            {
+                float cap = Mathf.Min(Mathf.Round(h * 0.5f), Mathf.Floor(w * 0.45f));
+                return new Vector4(cap, 0, cap, 0);
+            }
             return Vector4.zero;
         }
 
         public static Sprite S(string name)
         {
-            if (sprites.TryGetValue(name, out var s)) return s;
-            var t = Resources.Load<Texture2D>(name.Contains("/") ? name : "UI/" + name);
-            if (t == null) { Debug.LogWarning("UI: missing sprite " + name); t = Texture2D.whiteTexture; }
-            s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, Border(name, t));
-            sprites[name] = s; return s;
+            if (string.IsNullOrEmpty(name)) return null;
+            if (sprites.TryGetValue(name, out var cached) && cached != null) return cached;
+
+            string path = name.Contains("/") ? name : "UI/" + name;
+            var s = Resources.Load<Sprite>(path);
+            if (s == null)
+            {
+                var t = Resources.Load<Texture2D>(path);
+                if (t == null)
+                {
+                    Debug.LogWarning("UI: missing sprite " + path);
+                    t = Texture2D.whiteTexture;
+                }
+                s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, FallbackBorder(name, t));
+            }
+            sprites[name] = s;
+            return s;
         }
 
         public static void Init(MonoBehaviour host)
         {
             runner = host;
-            head = Resources.Load<Font>("Fonts/BebasNeue"); body = Resources.Load<Font>("Fonts/Barlow-Medium"); bodyBold = Resources.Load<Font>("Fonts/Barlow-ExtraBold");
+            head = Resources.Load<Font>("Fonts/BebasNeue");
+            body = Resources.Load<Font>("Fonts/Barlow-Medium");
+            bodyBold = Resources.Load<Font>("Fonts/Barlow-ExtraBold");
             if (head == null) head = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (body == null) body = head; if (bodyBold == null) bodyBold = body;
+            if (body == null) body = head;
+            if (bodyBold == null) bodyBold = body;
+
             var g = new GameObject("UI", typeof(RectTransform));
             UnityEngine.Object.DontDestroyOnLoad(g);
-            canvas = g.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 10;
-            var cs = g.AddComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(393, 852); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; cs.matchWidthOrHeight = 0.5f;
+            canvas = g.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+
+            var cs = g.AddComponent<CanvasScaler>();
+            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            cs.referenceResolution = new Vector2(RefW, RefH);
+            cs.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            cs.referencePixelsPerUnit = 100f;
+
             g.AddComponent<GraphicRaycaster>();
             root = (RectTransform)g.transform;
+
             if (EventSystem.current == null)
             {
                 var es = new GameObject("EventSystem", typeof(EventSystem));
@@ -75,9 +123,11 @@ namespace CityBlast
             }
         }
 
-        // canvas units per screen pixel (for camera insets)
-        public static float Scale { get { return canvas != null ? canvas.scaleFactor : 1f; } }
-        public static Vector2 Size { get { var s = root != null ? root.rect.size : Vector2.zero; return s.x > 1 ? s : new Vector2(393, 852); } }
+        public static float Scale { get { return canvas != null && canvas.scaleFactor > 0.001f ? canvas.scaleFactor : 1f; } }
+        public static Vector2 Size { get { var s = root != null ? root.rect.size : Vector2.zero; return s.x > 1 ? s : new Vector2(RefW, RefH); } }
+        public static float TopSafeCss { get { return (Screen.height - Screen.safeArea.yMax) / Scale; } }
+        public static float BotSafeCss { get { return Screen.safeArea.yMin / Scale; } }
+
         public static Rect SafeCss
         {
             get { var s = Screen.safeArea; float k = 1f / Scale; return new Rect(s.x * k, s.y * k, s.width * k, s.height * k); }
@@ -86,106 +136,429 @@ namespace CityBlast
         // ---------------------------------------------------------------- builders
         public static RectTransform Node(string name, Transform parent)
         {
-            var g = new GameObject(name, typeof(RectTransform)); g.transform.SetParent(parent, false); return (RectTransform)g.transform;
+            var g = new GameObject(name, typeof(RectTransform));
+            g.transform.SetParent(parent, false);
+            return (RectTransform)g.transform;
         }
 
-        public static RectTransform Full(string name, Transform parent) { var r = Node(name, parent); Stretch(r); return r; }
-        public static void Stretch(RectTransform r) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; }
+        public static RectTransform Full(string name, Transform parent)
+        {
+            var r = Node(name, parent);
+            Stretch(r);
+            return r;
+        }
 
-        // anchor (0..1) + pivot + position (CSS px from the anchor) + size
+        public static void Stretch(RectTransform r, float left = 0, float bottom = 0, float right = 0, float top = 0)
+        {
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            r.pivot = new Vector2(0.5f, 0.5f);
+            r.offsetMin = new Vector2(left, bottom);
+            r.offsetMax = new Vector2(-right, -top);
+        }
+
+        // Full safe-area container, optionally clamped horizontally for tablets / desktop landscape
+        public static RectTransform SafeColumn(string name, Transform parent, float maxWidth = MaxContentWidth)
+        {
+            var r = Node(name, parent);
+            Stretch(r);
+            var f = r.gameObject.AddComponent<SafeColumnFitter>();
+            f.maxWidth = maxWidth;
+            f.ApplyNow();
+            return r;
+        }
+
         public static RectTransform Place(RectTransform r, Vector2 anchor, Vector2 pos, Vector2 size, Vector2? pivot = null)
         {
-            r.anchorMin = r.anchorMax = anchor; r.pivot = pivot ?? anchor; r.anchoredPosition = pos; r.sizeDelta = size; return r;
+            r.anchorMin = r.anchorMax = anchor;
+            r.pivot = pivot ?? anchor;
+            r.anchoredPosition = pos;
+            r.sizeDelta = size;
+            return r;
         }
 
-        public static Image Img(string name, Transform parent, string sprite, Color? tint = null)
+        public static UnityEngine.UI.Image Img(string name, Transform parent, string sprite, Color? tint = null)
         {
-            var r = Node(name, parent); var im = r.gameObject.AddComponent<Image>();
-            if (sprite != null) { im.sprite = S(sprite); if (im.sprite.border != Vector4.zero) im.type = Image.Type.Sliced; }
-            im.color = tint ?? Color.white; return im;
+            var r = Node(name, parent);
+            var im = r.gameObject.AddComponent<UnityEngine.UI.Image>();
+            if (sprite != null)
+            {
+                im.sprite = S(sprite);
+                if (im.sprite != null && im.sprite.border != Vector4.zero)
+                {
+                    im.type = UnityEngine.UI.Image.Type.Sliced;
+                    // Horizontal pills / ribbons / bars keep 1:1 round endcaps at any height
+                    if (im.sprite.border.y <= 0.1f && im.sprite.border.w <= 0.1f)
+                        r.gameObject.AddComponent<SlicedPillFitter>();
+                    else if (sprite.StartsWith("ui-"))
+                        im.pixelsPerUnitMultiplier = 2.0f; // crisp rounded-rect/square corners (never over-rounded stadium circles!)
+                }
+            }
+            im.color = tint ?? Color.white;
+            return im;
         }
 
-        public static Image Rect(string name, Transform parent, Color c) { var r = Node(name, parent); var im = r.gameObject.AddComponent<Image>(); im.color = c; return im; }
-
-        // the sliced caps follow the rect's height (pill art keeps round ends at any height)
-        public static void FitSlice(Image im)
+        public static UnityEngine.UI.Image Icon(string name, Transform parent, string sprite, float inset = 0f, Color? tint = null)
         {
-            if (im.type != Image.Type.Sliced || im.sprite == null) return;
-            float h = im.rectTransform.rect.height; if (h < 1) h = im.rectTransform.sizeDelta.y;
-            if (h > 1) im.pixelsPerUnitMultiplier = im.sprite.rect.height / h * (100f / 100f);
+            var im = Img(name, parent, sprite, tint);
+            im.type = UnityEngine.UI.Image.Type.Simple;
+            im.preserveAspect = true;
+            im.raycastTarget = false;
+            Stretch(im.rectTransform, inset, inset, inset, inset);
+            return im;
         }
 
-        public static Text Txt(string name, Transform parent, string s, float size, Color col, bool headline = true, TextAnchor a = TextAnchor.MiddleCenter, Color? outline = null, float ol = 0)
+        public static UnityEngine.UI.Image Rect(string name, Transform parent, Color c)
         {
-            var r = Node(name, parent); var t = r.gameObject.AddComponent<Text>();
-            t.font = headline ? head : bodyBold; t.fontSize = Mathf.RoundToInt(size); t.color = col; t.alignment = a; t.text = s;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false;
+            var r = Node(name, parent);
+            var im = r.gameObject.AddComponent<UnityEngine.UI.Image>();
+            im.color = c;
+            return im;
+        }
+
+        public static void FitSlice(UnityEngine.UI.Image im)
+        {
+            if (im == null || im.type != UnityEngine.UI.Image.Type.Sliced || im.sprite == null) return;
+            var fitter = im.GetComponent<SlicedPillFitter>();
+            if (fitter != null) { fitter.Refresh(); return; }
+            float h = im.rectTransform.rect.height;
+            if (h < 1f) h = im.rectTransform.sizeDelta.y;
+            if (h > 1f) im.pixelsPerUnitMultiplier = im.sprite.rect.height / h;
+        }
+
+        // Framed 9-sliced panel that returns an inner content RectTransform padded safely inside the thick frame bezel
+        public static UnityEngine.UI.Image Panel(string name, Transform parent, string sprite, Vector2 size, float ppuMul, out RectTransform inner, float padX = 24f, float padTop = 24f, float padBot = 24f)
+        {
+            var im = Img(name, parent, sprite);
+            Place(im.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, size);
+            im.pixelsPerUnitMultiplier = ppuMul;
+            inner = Node("inner", im.transform);
+            Stretch(inner, padX, padBot, padX, padTop);
+            return im;
+        }
+
+        public static ScrollRect ScrollList(string name, Transform parent, out RectTransform content, float spacing = 12f, RectOffset padding = null)
+        {
+            var r = Node(name, parent);
+            Stretch(r);
+            var sr = r.gameObject.AddComponent<ScrollRect>();
+            sr.horizontal = false;
+            sr.vertical = true;
+            sr.movementType = ScrollRect.MovementType.Elastic;
+            sr.elasticity = 0.1f;
+            sr.inertia = true;
+            sr.decelerationRate = 0.135f;
+            sr.scrollSensitivity = 24f;
+
+            var vp = Node("viewport", r);
+            Stretch(vp);
+            vp.gameObject.AddComponent<RectMask2D>();
+            var vpImg = vp.gameObject.AddComponent<UnityEngine.UI.Image>();
+            vpImg.color = new Color(0, 0, 0, 0);
+            vpImg.raycastTarget = true;
+
+            content = Node("content", vp);
+            content.anchorMin = new Vector2(0, 1);
+            content.anchorMax = new Vector2(1, 1);
+            content.pivot = new Vector2(0.5f, 1);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = Vector2.zero;
+
+            var vlg = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.spacing = spacing;
+            vlg.padding = padding ?? new RectOffset(14, 14, 10, 18);
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            var csf = content.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            sr.viewport = vp;
+            sr.content = content;
+            return sr;
+        }
+
+        public static UnityEngine.UI.Text Txt(string name, Transform parent, string s, float size, Color col, bool headline = true, TextAnchor a = TextAnchor.MiddleCenter, Color? outline = null, float ol = 0)
+        {
+            var r = Node(name, parent);
+            var t = r.gameObject.AddComponent<UnityEngine.UI.Text>();
+            t.font = headline ? head : bodyBold;
+            t.fontSize = Mathf.RoundToInt(size);
+            t.color = col;
+            t.alignment = a;
+            t.text = s;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            t.raycastTarget = false;
             t.resizeTextForBestFit = false;
-            if (outline.HasValue && ol > 0)
-            {   // the web's stroke: 4 offset outlines read as a solid rim at this size
-                var o = r.gameObject.AddComponent<Outline>(); o.effectColor = outline.Value; o.effectDistance = new Vector2(ol / 2f, -ol / 2f);
-                var o2 = r.gameObject.AddComponent<Outline>(); o2.effectColor = outline.Value; o2.effectDistance = new Vector2(-ol / 2f, ol / 2f);
+            if (outline.HasValue && ol > 0.1f)
+            {
+                // Smooth 8-direction cartoon outline with clamped thickness so letters never form blocky rectangles
+                var co = r.gameObject.AddComponent<CartoonOutline>();
+                co.outlineColor = outline.Value;
+                co.thickness = Mathf.Clamp(ol * 0.45f, 1.2f, Mathf.Max(2.2f, size * 0.055f));
+                co.shadowDrop = Mathf.Clamp(ol * 0.25f, 0.8f, 3.0f);
             }
             return t;
         }
 
-        public static Button Btn(string name, Transform parent, string sprite, string label, float fontSize, Action onClick, Color? labelCol = null, Color? ol = null)
+        public static UnityEngine.UI.Button Btn(string name, Transform parent, string sprite, string label, float fontSize, Action onClick, Color? labelCol = null, Color? ol = null)
         {
             var im = Img(name, parent, sprite);
-            var b = im.gameObject.AddComponent<Button>(); b.targetGraphic = im; b.navigation = new Navigation { mode = Navigation.Mode.None };
-            var cb = b.colors; cb.pressedColor = new Color(0.85f, 0.85f, 0.85f); cb.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.75f); b.colors = cb;
-            b.onClick.AddListener(() => { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null); if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.6f); Services.Haptics.Play("ui_tap"); onClick?.Invoke(); });
-            if (label != null) { var t = Txt("label", im.transform, label, fontSize, labelCol ?? Color.white, true, TextAnchor.MiddleCenter, ol ?? C.BtnOl, 3); Stretch(t.rectTransform); }
+            var b = im.gameObject.AddComponent<UnityEngine.UI.Button>();
+            b.targetGraphic = im;
+            b.navigation = new Navigation { mode = Navigation.Mode.None };
+            var cb = b.colors;
+            cb.pressedColor = new Color(0.86f, 0.86f, 0.86f);
+            cb.disabledColor = new Color(0.7f, 0.7f, 0.7f, 0.65f);
+            b.colors = cb;
+            b.onClick.AddListener(() =>
+            {
+                if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+                if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.6f);
+                Services.Haptics.Play("ui_tap");
+                onClick?.Invoke();
+            });
+            if (label != null)
+            {
+                var t = Txt("label", im.transform, label, fontSize, labelCol ?? Color.white, true, TextAnchor.MiddleCenter, ol ?? C.BtnOl, 3f);
+                Stretch(t.rectTransform, 12f, 2f, 12f, 2f);
+            }
             return b;
         }
 
-        public static void SetLabel(Button b, string s) { var t = b.GetComponentInChildren<Text>(); if (t != null) t.text = s; }
+        public static UnityEngine.UI.Button RoundBtn(string name, Transform parent, string iconSprite, float iconInset, float size, Action onClick, string bgSprite = "btn-round")
+        {
+            var b = Btn(name, parent, bgSprite, null, 0, onClick);
+            var im = b.targetGraphic as UnityEngine.UI.Image;
+            if (im != null) { im.type = UnityEngine.UI.Image.Type.Simple; im.preserveAspect = true; }
+            ((RectTransform)b.transform).sizeDelta = new Vector2(size, size);
+            if (!string.IsNullOrEmpty(iconSprite)) Icon("ic", b.transform, iconSprite, iconInset);
+            return b;
+        }
 
-        // a full-screen panel that eats touches (dim or clear)
-        public static Image Blocker(Transform parent, Color c) { var im = Rect("blocker", parent, c); Stretch(im.rectTransform); im.raycastTarget = true; return im; }
+        public static void SetLabel(UnityEngine.UI.Button b, string s)
+        {
+            var t = b.GetComponentInChildren<UnityEngine.UI.Text>();
+            if (t != null) t.text = s;
+        }
+
+        public static UnityEngine.UI.Image Blocker(Transform parent, Color c)
+        {
+            var im = Rect("blocker", parent, c);
+            Stretch(im.rectTransform);
+            im.raycastTarget = true;
+            return im;
+        }
 
         // ---------------------------------------------------------------- tiny tweens (unscaled time)
         public static Coroutine Run(IEnumerator e) { return runner.StartCoroutine(e); }
 
         public static IEnumerator Tween(float dur, Action<float> f)
         {
-            float t = 0; while (t < dur) { f(t / dur); yield return null; t += Time.unscaledDeltaTime; } f(1f);
+            float t = 0;
+            while (t < dur) { f(t / dur); yield return null; t += Time.unscaledDeltaTime; }
+            f(1f);
         }
 
         public static float OutCubic(float t) { return 1f - Mathf.Pow(1f - Mathf.Clamp01(t), 3f); }
         public static float InOutCubic(float t) { t = Mathf.Clamp01(t); return t < 0.5f ? 4f * t * t * t : 1f - Mathf.Pow(-2f * t + 2f, 3f) / 2f; }
-        public static float PopIn(float t) { return t < 0.6f ? Mathf.Lerp(0f, 1.2f, OutCubic(t / 0.6f)) : Mathf.Lerp(1.2f, 1f, (t - 0.6f) / 0.4f); }   // 0 -> 1.2 -> 1
+        public static float PopIn(float t) { return t < 0.6f ? Mathf.Lerp(0f, 1.2f, OutCubic(t / 0.6f)) : Mathf.Lerp(1.2f, 1f, (t - 0.6f) / 0.4f); }
 
-        public static void Bump(Transform t, float k = 1.15f, float dur = 0.18f) { if (t != null) Run(Tween(dur, x => t.localScale = Vector3.one * (1f + (k - 1f) * Mathf.Sin(x * Mathf.PI)))); }
+        public static void Bump(Transform t, float k = 1.15f, float dur = 0.18f)
+        {
+            if (t != null) Run(Tween(dur, x => t.localScale = Vector3.one * (1f + (k - 1f) * Mathf.Sin(x * Mathf.PI))));
+        }
 
-        // toast (bottom-centre bubble, 1.6 s)
-        static Text toastT; static Image toastBg; static Coroutine toastC;
+        // toast (bottom-centre pill, 1.6 s)
+        static UnityEngine.UI.Text toastT;
+        static UnityEngine.UI.Image toastBg;
+        static Coroutine toastC;
+
         public static void Toast(string s)
         {
             if (toastBg == null)
             {
-                toastBg = Rect("toast", root, new Color(C.Ink.r, C.Ink.g, C.Ink.b, 0.88f)); Place(toastBg.rectTransform, new Vector2(0.5f, 0.25f), Vector2.zero, new Vector2(320, 46));
+                toastBg = Img("toast", root, "pill-level", new Color(0.14f, 0.18f, 0.36f, 0.94f));
+                Place(toastBg.rectTransform, new Vector2(0.5f, 0.22f), Vector2.zero, new Vector2(320, 44));
                 toastBg.raycastTarget = false;
-                toastT = Txt("t", toastBg.transform, "", 20, Color.white, false); Stretch(toastT.rectTransform);
+                toastT = Txt("t", toastBg.transform, "", 18, Color.white, false, TextAnchor.MiddleCenter);
+                Stretch(toastT.rectTransform, 18f, 4f, 18f, 4f);
             }
-            toastBg.transform.SetAsLastSibling(); toastT.text = s; toastBg.gameObject.SetActive(true);
-            var cg = toastBg.GetComponent<CanvasGroup>(); if (cg == null) cg = toastBg.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false;
+            toastBg.transform.SetAsLastSibling();
+            toastT.text = s;
+            toastBg.gameObject.SetActive(true);
+            var cg = toastBg.GetComponent<CanvasGroup>();
+            if (cg == null) cg = toastBg.gameObject.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
             if (toastC != null) runner.StopCoroutine(toastC);
             toastC = Run(ToastRun(cg));
         }
+
         static IEnumerator ToastRun(CanvasGroup cg)
         {
-            cg.alpha = 1; float t = 0; while (t < 1.6f) { t += Time.unscaledDeltaTime; yield return null; }
-            yield return Tween(0.3f, x => cg.alpha = 1 - x); cg.gameObject.SetActive(false);
+            cg.alpha = 1;
+            float t = 0;
+            while (t < 1.6f) { t += Time.unscaledDeltaTime; yield return null; }
+            yield return Tween(0.3f, x => cg.alpha = 1 - x);
+            cg.gameObject.SetActive(false);
         }
 
-        // coin pill (coin icon + number), used on Home, Map, Upgrades, in the level and on the lose card
-        public static Text CoinPill(Transform parent, Vector2 anchor, Vector2 pos, out RectTransform rt)
+        // coin pill (coin icon + number), used on Home, Map, Upgrades, HUD, Lose card
+        public static UnityEngine.UI.Text CoinPill(Transform parent, Vector2 anchor, Vector2 pos, out RectTransform rt, float width = 114f, float height = 38f)
         {
-            var bg = Img("coins", parent, "pill-coin"); rt = bg.rectTransform; Place(rt, anchor, pos, new Vector2(120, 40)); FitSlice(bg);
-            var ic = Img("ic", bg.transform, "ic-coin"); Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(-6, 0), new Vector2(44, 44), new Vector2(0, 0.5f));
-            var t = Txt("n", bg.transform, Save.D.coins.ToString(), 26, C.Ink, true); Place(t.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, 0), new Vector2(80, 40));
+            var bg = Img("coins", parent, "pill-coin");
+            rt = bg.rectTransform;
+            Place(rt, anchor, pos, new Vector2(width, height));
+            var ic = Img("ic", bg.transform, "ic-coin");
+            ic.type = UnityEngine.UI.Image.Type.Simple;
+            ic.preserveAspect = true;
+            ic.raycastTarget = false;
+            float icSize = height + 4f;
+            Place(ic.rectTransform, new Vector2(0, 0.5f), new Vector2(-4f, 0), new Vector2(icSize, icSize), new Vector2(0, 0.5f));
+
+            var t = Txt("n", bg.transform, Save.D.coins.ToString(), 24, C.Ink, true, TextAnchor.MiddleCenter);
+            Stretch(t.rectTransform, icSize * 0.85f, 2f, 10f, 2f);
             return t;
+        }
+    }
+
+    // Automatically keeps 9-sliced horizontal pills / ribbons / bars at exact 1:1 round endcaps at any height
+    [RequireComponent(typeof(UnityEngine.UI.Image))]
+    public class SlicedPillFitter : MonoBehaviour
+    {
+        UnityEngine.UI.Image im;
+        float lastH = -1f;
+        Sprite lastSpr;
+
+        void Awake() { im = GetComponent<UnityEngine.UI.Image>(); Refresh(); }
+        void OnEnable() { Refresh(); }
+        void OnRectTransformDimensionsChange() { Refresh(); }
+        void LateUpdate()
+        {
+            if (im == null) return;
+            float h = im.rectTransform.rect.height;
+            if (Mathf.Abs(h - lastH) > 0.25f || im.sprite != lastSpr) Refresh();
+        }
+
+        public void Refresh()
+        {
+            if (im == null) im = GetComponent<UnityEngine.UI.Image>();
+            if (im == null || im.sprite == null || im.type != UnityEngine.UI.Image.Type.Sliced) return;
+            float h = im.rectTransform.rect.height;
+            if (h < 1f) h = im.rectTransform.sizeDelta.y;
+            if (h < 1f) return;
+            lastH = h;
+            lastSpr = im.sprite;
+            im.pixelsPerUnitMultiplier = im.sprite.rect.height / h;
+        }
+    }
+
+    // Keeps a UI column inside Screen.safeArea and capped to maxWidth on wide / tablet / desktop displays
+    public class SafeColumnFitter : MonoBehaviour
+    {
+        public float maxWidth = UI.MaxContentWidth;
+        Rect lastSafe;
+        Vector2 lastScreen;
+
+        void OnEnable() { ApplyNow(); }
+        void LateUpdate()
+        {
+            if (Screen.safeArea != lastSafe || lastScreen.x != Screen.width || lastScreen.y != Screen.height) ApplyNow();
+        }
+
+        public void ApplyNow()
+        {
+            lastSafe = Screen.safeArea;
+            lastScreen = new Vector2(Screen.width, Screen.height);
+            var r = (RectTransform)transform;
+            var parent = r.parent as RectTransform;
+            if (parent == null || Screen.width <= 0 || Screen.height <= 0) return;
+
+            float xMin = lastSafe.xMin / Screen.width;
+            float xMax = lastSafe.xMax / Screen.width;
+            float yMin = lastSafe.yMin / Screen.height;
+            float yMax = lastSafe.yMax / Screen.height;
+
+            float parentW = parent.rect.width > 1f ? parent.rect.width : UI.Size.x;
+            float safeW = parentW * (xMax - xMin);
+            if (maxWidth > 0f && safeW > maxWidth)
+            {
+                float pad = (safeW - maxWidth) * 0.5f / parentW;
+                xMin += pad;
+                xMax -= pad;
+            }
+
+            r.anchorMin = new Vector2(xMin, yMin);
+            r.anchorMax = new Vector2(xMax, yMax);
+            r.offsetMin = Vector2.zero;
+            r.offsetMax = Vector2.zero;
+        }
+    }
+
+    // Smooth 8-angle circular outline + subtle vertical drop shadow for legacy Text (eliminates blocky 2-Outline artifacts)
+    public class CartoonOutline : BaseMeshEffect
+    {
+        public Color outlineColor = new Color(0.055f, 0.141f, 0.4f, 1f);
+        public float thickness = 2.0f;
+        public float shadowDrop = 1.5f;
+
+        static readonly Vector2[] Dirs =
+        {
+            new Vector2( 1f,  0f), new Vector2(-1f,  0f),
+            new Vector2( 0f,  1f), new Vector2( 0f, -1f),
+            new Vector2( 0.707f,  0.707f), new Vector2(-0.707f,  0.707f),
+            new Vector2( 0.707f, -0.707f), new Vector2(-0.707f, -0.707f),
+        };
+
+        readonly List<UIVertex> verts = new List<UIVertex>(256);
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            if (!IsActive() || vh.currentVertCount == 0) return;
+            verts.Clear();
+            vh.GetUIVertexStream(verts);
+            int baseCount = verts.Count;
+            if (baseCount == 0) return;
+
+            int copies = Dirs.Length + (shadowDrop > 0.1f ? 1 : 0);
+            int total = baseCount * (copies + 1);
+            var outVerts = new List<UIVertex>(total);
+
+            Color32 col32 = outlineColor;
+            if (shadowDrop > 0.1f)
+            {
+                Color32 sh = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.65f));
+                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop, sh);
+            }
+            for (int d = 0; d < Dirs.Length; d++)
+            {
+                AppendOffset(outVerts, baseCount, Dirs[d].x * thickness, Dirs[d].y * thickness, col32);
+            }
+            // Original text on top
+            for (int i = 0; i < baseCount; i++) outVerts.Add(verts[i]);
+
+            vh.Clear();
+            vh.AddUIVertexTriangleStream(outVerts);
+        }
+
+        void AppendOffset(List<UIVertex> dst, int count, float dx, float dy, Color32 col)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var v = verts[i];
+                var p = v.position;
+                p.x += dx; p.y += dy;
+                v.position = p;
+                var c = col;
+                c.a = (byte)((c.a * v.color.a) / 255);
+                v.color = c;
+                dst.Add(v);
+            }
         }
     }
 }

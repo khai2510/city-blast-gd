@@ -30,6 +30,8 @@ namespace CityBlast
         public bool anchor, keep, prop, dead, rubble, frag, sleeping;
         public float born;
         public Color color;
+        public bool damagedVis;
+        public MeshRenderer mr;
         public List<Bond> links = new List<Bond>();
         public Vector3 vPrev;
         public Group baseG;
@@ -82,7 +84,9 @@ namespace CityBlast
         GameObject root;
         Mesh cube;
         Material baseMat;
-        readonly Dictionary<Color, Material> matCache = new Dictionary<Color, Material>();
+        readonly Dictionary<string, Material> matCache = new Dictionary<string, Material>();
+        readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
+        readonly Dictionary<Vector3Int, Mesh> boxMeshCache = new Dictionary<Vector3Int, Mesh>();
         readonly Dictionary<string, PhysicsMaterial> pmCache = new Dictionary<string, PhysicsMaterial>();
         float acc;
         Collider groundCol;
@@ -101,7 +105,12 @@ namespace CityBlast
             Time.fixedDeltaTime = L.dt;
             root = new GameObject("Level " + L.slot);
             if (cube == null) { var tmp = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = tmp.GetComponent<MeshFilter>().sharedMesh; DestroyImmediate(tmp); }
-            if (baseMat == null) { baseMat = Resources.Load<Material>("Toy"); if (baseMat == null) baseMat = new Material(Shader.Find("Standard")); }
+            if (baseMat == null)
+            {
+                var sh = Shader.Find("CityBlast/HybridCasualToy");
+                baseMat = sh != null ? new Material(sh) { enableInstancing = true } : Resources.Load<Material>("Toy");
+                if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
+            }
             // ground: 180 x 2 x 180 box, top at y = 0 (web: cuboid(90, 1, 90) at y = -1)
             var g = new GameObject("Ground"); g.transform.SetParent(root.transform);
             g.transform.position = new Vector3(0, -1, 0);
@@ -153,11 +162,70 @@ namespace CityBlast
             pmCache[key] = pm; return pm;
         }
 
-        Material Mat(Color c)
+        Texture2D Tex(string name)
         {
-            if (matCache.TryGetValue(c, out var m)) return m;
-            m = new Material(baseMat) { color = c, enableInstancing = true };
-            matCache[c] = m; return m;
+            if (string.IsNullOrEmpty(name)) return null;
+            if (texCache.TryGetValue(name, out var t)) return t;
+            t = Resources.Load<Texture2D>("UI/" + name);
+            texCache[name] = t;
+            return t;
+        }
+
+        static string TexKeyFor(MatDef def, bool anchor, Vector3 half)
+        {
+            if (def == null) return "tx-concrete";
+            if (anchor || def.key == "base") return "tx-concrete";
+            if (def.glass) return "tx-glass";
+            var k = def.key ?? "";
+            var b = def.bond ?? "";
+            if (k.Contains("roof") || k.Contains("stone")) return "tx-stone";
+            if (k.StartsWith("w") || k.Contains("wood") || k.Contains("timber") || k == "mdW") return "tx-wood";
+            if (b == "steel" || k.Contains("steel")) return "tx-steel";
+            if (b == "masonry" || k.Contains("brick") || k == "bk") return "tx-brick";
+            if (k.Contains("pier")) return "tx-pier";
+            // Give wide upright concrete/facade wall panels crisp recessed architectural windows (no blank grey boxes!)
+            if (half.y >= 0.72f && Mathf.Max(half.x, half.z) >= 1.1f) return "tx-target-win";
+            return "tx-concrete";
+        }
+
+        Material Mat(Color c, MatDef def, bool anchor, bool keep, Vector3 half)
+        {
+            string tk = TexKeyFor(def, anchor, half);
+            string cacheKey = tk + "_" + ColorUtility.ToHtmlStringRGBA(c) + (keep ? "_k" : "");
+            if (matCache.TryGetValue(cacheKey, out var m)) return m;
+            var tex = Tex(tk);
+            // Keep matte-plastic textures crisp & vivid (do not wash out terracotta brick or window mullions)
+            float tintMix = keep ? 0.68f : (tk == "tx-target-win" ? 0.16f : 0.34f);
+            Color finalCol = tex != null ? Color.Lerp(Color.white, c, tintMix) : c;
+            m = new Material(baseMat) { color = finalCol, enableInstancing = true };
+            if (tex != null) m.mainTexture = tex;
+            matCache[cacheKey] = m;
+            return m;
+        }
+
+        // World-scaled UV box mesh so textures never stretch across long beams, thin walls, or tall posts
+        Mesh BoxMesh(Vector3 h)
+        {
+            var q = new Vector3Int(Mathf.RoundToInt(h.x * 20f), Mathf.RoundToInt(h.y * 20f), Mathf.RoundToInt(h.z * 20f));
+            if (boxMeshCache.TryGetValue(q, out var cached)) return cached;
+            float sx = h.x * 2f, sy = h.y * 2f, sz = h.z * 2f;
+            const float tile = 3.2f;
+            var m = Instantiate(cube);
+            var verts = m.vertices;
+            var norms = m.normals;
+            var uvs = new Vector2[verts.Length];
+            for (int i = 0; i < verts.Length; i++)
+            {
+                var v = verts[i];
+                var n = norms[i];
+                float vx = (v.x + 0.5f) * sx, vy = (v.y + 0.5f) * sy, vz = (v.z + 0.5f) * sz;
+                if (Mathf.Abs(n.y) > 0.5f) uvs[i] = new Vector2(vx / tile, vz / tile);
+                else if (Mathf.Abs(n.x) > 0.5f) uvs[i] = new Vector2(vz / tile, vy / tile);
+                else uvs[i] = new Vector2(vx / tile, vy / tile);
+            }
+            m.uv = uvs;
+            boxMeshCache[q] = m;
+            return m;
         }
 
         void MakeBody(Member m, Vector3 pos, Quaternion q, Vector3 h, bool fixedBody, MatDef def)
@@ -168,8 +236,9 @@ namespace CityBlast
             var vis = new GameObject("mesh");
             vis.transform.SetParent(go.transform, false);
             vis.transform.localScale = h * 2f;
-            vis.AddComponent<MeshFilter>().sharedMesh = cube;
-            var mr = vis.AddComponent<MeshRenderer>(); mr.sharedMaterial = Mat(m.color);
+            vis.AddComponent<MeshFilter>().sharedMesh = BoxMesh(h);
+            var mr = vis.AddComponent<MeshRenderer>(); mr.sharedMaterial = Mat(m.color, def, m.anchor, m.keep, h);
+            m.mr = mr;
             var bc = go.AddComponent<BoxCollider>(); bc.size = h * 2f;   // the web's fuel tank is a cylinder: none in slots 1/2/7, a box here
             bc.sharedMaterial = PM(def.key, def.fric, def.rest);
             var rb = go.AddComponent<Rigidbody>();
@@ -353,6 +422,15 @@ namespace CityBlast
             if (b.def.armor > 0 && !pierce) amount *= 1 - b.def.armor;
             b.hp -= amount;
             if (b.hp <= 0) FailMember(b, cause);
+            else if (!b.damagedVis && b.d != null && b.hp < b.d.hp * 0.55f && b.mr != null)
+            {
+                b.damagedVis = true;
+                var mpb = new MaterialPropertyBlock();
+                b.mr.GetPropertyBlock(mpb);
+                Color baseCol = b.mr.sharedMaterial != null ? b.mr.sharedMaterial.color : b.color;
+                mpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.26f, 0.21f, 0.19f, 1f), 0.36f));
+                b.mr.SetPropertyBlock(mpb);
+            }
         }
 
         public void FailMember(Member b, string cause)

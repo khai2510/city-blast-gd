@@ -16,10 +16,12 @@ namespace CityBlast
         CameraRig rig;
         Game game;
         GameObject padGo;
+        CityBackdrop cityBackdrop;
         bool busy;
 
-        static readonly Color Sky = new Color32(0x9F, 0xD6, 0xFF, 255), Fog = new Color32(0xFF, 0xE2, 0xB0, 255);
-        static readonly Color Lawn = new Color32(0x8E, 0xC9, 0x5E, 255), Sand = new Color32(0xF3, 0xD5, 0x8A, 255);
+        // Seamless horizon: Fog EXACTLY matches Sky so the distant ground plane melts softly into daylight sky (ZERO top-band seam!)
+        static readonly Color Sky = new Color32(0x98, 0xD6, 0xFF, 255), Fog = new Color32(0x98, 0xD6, 0xFF, 255);
+        static readonly Color Lawn = new Color32(0x7E, 0xB3, 0x54, 255), Sand = new Color32(0xE0, 0xC1, 0x84, 255);
 
         void Awake()
         {
@@ -35,15 +37,30 @@ namespace CityBlast
             var cg = new GameObject("Main Camera"); cg.tag = "MainCamera"; cg.transform.SetParent(transform);
             cam = cg.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Sky;
             rig = cg.AddComponent<CameraRig>(); rig.Setup(cam);
+            // Crisp high-res soft shadows so buildings, trees, and cars ground warmly onto the sand pad & roads
+            QualitySettings.shadows = ShadowQuality.All;
+            QualitySettings.shadowResolution = ShadowResolution.High;
+            QualitySettings.shadowDistance = 140f;
+            QualitySettings.shadowCascades = 2;
+
             var lg = new GameObject("Sun"); lg.transform.SetParent(transform); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.96f, 0.88f); sun.intensity = 1.05f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.55f;
-            lg.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
+            sun.color = new Color32(0xFF, 0xEF, 0xCC, 255); sun.intensity = 1.18f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.74f;
+            sun.shadowBias = 0.03f; sun.shadowNormalBias = 0.28f;
+            lg.transform.rotation = Quaternion.Euler(41f, -34f, 0f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color32(0xFF, 0xF1, 0xD6, 255); RenderSettings.ambientEquatorColor = new Color32(0xE8, 0xD8, 0xC0, 255); RenderSettings.ambientGroundColor = new Color32(0xC9, 0x8F, 0x5A, 255);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = Fog; RenderSettings.fogStartDistance = 90f; RenderSettings.fogEndDistance = 320f;
-            var baseMat = Resources.Load<Material>("Toy"); if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
-            Prim(PrimitiveType.Cube, "Lawn", new Vector3(0, -0.02f, 0), new Vector3(500, 0.02f, 500), new Material(baseMat) { color = Lawn });
-            padGo = Prim(PrimitiveType.Cylinder, "Pad", Vector3.zero, Vector3.one, new Material(baseMat) { color = Sand });
+            RenderSettings.ambientSkyColor = new Color32(0x9E, 0xCA, 0xF5, 255); RenderSettings.ambientEquatorColor = new Color32(0xC8, 0xD6, 0xE8, 255); RenderSettings.ambientGroundColor = new Color32(0xB8, 0x9F, 0x7A, 255);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = Fog; RenderSettings.fogStartDistance = 95f; RenderSettings.fogEndDistance = 260f;
+            var toyShader = Shader.Find("CityBlast/HybridCasualToy");
+            var baseMat = toyShader != null ? new Material(toyShader) { enableInstancing = true } : Resources.Load<Material>("Toy");
+            if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
+            var lawnMat = new Material(baseMat) { color = Color.white };
+            var grassTex = Resources.Load<Texture2D>("UI/tx-grass");
+            if (grassTex != null) { lawnMat.mainTexture = grassTex; lawnMat.mainTextureScale = new Vector2(220f, 220f); }
+            else lawnMat.color = Lawn;
+            Prim(PrimitiveType.Cube, "Lawn", new Vector3(0, -0.02f, 0), new Vector3(1600, 0.02f, 1600), lawnMat);
+            cityBackdrop = gameObject.AddComponent<CityBackdrop>();
+            cityBackdrop.Init(baseMat);
+            padGo = null;
             // the levels in the build (Resources/Levels/Lxx.json)
             foreach (var slot in LevelData.Slots)
             {
@@ -101,8 +118,12 @@ namespace CityBlast
                     else { yield return Overlays.NewCard(d.title, d.line); var m = Save.D.Intro(d.id); m.c = 1; if (d.mode == "noForce") m.f = 1; Save.Write(); }
                 }
             var L = data[idx];
-            padGo.transform.position = new Vector3(L.padX, 0.004f, L.padZ);
-            padGo.transform.localScale = new Vector3(L.padR * 2.4f, 0.004f, L.padR * 2.4f);   // the pad x 1.2 (CAM-ALL)
+            if (cityBackdrop != null) cityBackdrop.RebuildForPad(L.padX, L.padZ, L.padR);
+            if (padGo != null)
+            {
+                padGo.transform.position = new Vector3(L.padX, 0.004f, L.padZ);
+                padGo.transform.localScale = new Vector3(L.padR * 2.4f, 0.004f, L.padR * 2.4f);
+            }
             var g = new GameObject("Level " + (idx + 1)); g.transform.SetParent(transform);
             game = g.AddComponent<Game>();
             game.Begin(idx, L, rig, retry);

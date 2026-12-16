@@ -23,7 +23,8 @@ namespace CityBlast
         float dist = 30f, zoomK = 1f, zoomT = 1f, zoomVel, zOpen = 1f, zMin = 0.3f, zMax = 2.5f;
         float focusY, camFocusY, focusVel, panT, pan, panVel, tiltK, tiltVel;
         Vector3 pivot, heroXZ;
-        float heroTop, buildingH;
+        float heroTop, buildingH, finalYawSaved;
+        int lastScreenW, lastScreenH;
         Vector2 shift, shiftT, shiftVel;   // lens shift in px
         // opening
         float openT = 99f, turnT = 99f, turnFrom, zFrom;
@@ -56,17 +57,19 @@ namespace CityBlast
             }
             if (!has) { all = new Bounds(new Vector3(L.padX, 5, L.padZ), Vector3.one * 10); boxes.Add(all); }
             heroTop = all.max.y; buildingH = sim.buildingH; heroXZ = new Vector3(all.center.x, 0, all.center.z);
-            focusY = all.max.y * 0.5f;
+            focusY = all.max.y * 0.44f;
             float face = Mathf.Round(L.yawDeg * Mathf.Deg2Rad / (Mathf.PI / 2)) * (Mathf.PI / 2);
             float finalYaw = face + TURN;
+            finalYawSaved = finalYaw;
             // pivot: the pad centre, or the lot's x/z centre if that frames closer (web FIX-1237)
             var padP = new Vector3(L.padX, 0, L.padZ);
             float dPad = FitAll(padP, finalYaw), dBox = FitAll(heroXZ, finalYaw);
             pivot = dBox < dPad ? heroXZ : padP;
             float D = Mathf.Min(dPad, dBox);
             float DE = 0; for (int k = 0; k < 4; k++) DE = Mathf.Max(DE, Fit(pivot, finalYaw + k * Mathf.PI / 2, PITCH, 0.97f));
-            D = Mathf.Max(D * 0.8f, DE);   // CAM-NEAR
+            D = Mathf.Max(D * 0.66f, DE * 0.78f);   // Hero close-up framing (~24% tighter so target fills Y:26%..74%!)
             dist = D; zOpen = 1f; zoomT = zoomK = 1f;
+            lastScreenW = Screen.width; lastScreenH = Screen.height;
             zMax = Mathf.Max(1.25f, 2.0f);
             panT = pan = 0; tiltK = 0; trauma = 0; kickT = 0; roll = 0; timberT = -1;
             camFocusY = focusY;
@@ -201,7 +204,19 @@ namespace CityBlast
         public void Timber(float dur) { timberT = 0; rollT = dur; }
 
         // ------------------------------------------------------------------ per frame
-        void LateUpdate() { Apply(Time.deltaTime); }
+        void LateUpdate()
+        {
+            if (boxes.Count > 0 && (Screen.width != lastScreenW || Screen.height != lastScreenH) && Screen.width > 10 && Screen.height > 10)
+            {
+                lastScreenW = Screen.width; lastScreenH = Screen.height;
+                if (Hud.I != null) { topInsetPx = Hud.I.TopInsetCss * UI.Scale; botInsetPx = Hud.I.BotInsetCss * UI.Scale; }
+                float D = FitAll(pivot, finalYawSaved);
+                float DE = 0; for (int k = 0; k < 4; k++) DE = Mathf.Max(DE, Fit(pivot, finalYawSaved + k * Mathf.PI / 2, PITCH, 0.97f));
+                dist = Mathf.Max(D * 0.8f, DE);
+                ComputeZMin();
+            }
+            Apply(Time.deltaTime);
+        }
 
         static float EaseOutCubic(float t) { return 1f - Mathf.Pow(1f - Mathf.Clamp01(t), 3f); }
         static float EaseInOutCubic(float t) { t = Mathf.Clamp01(t); return t < 0.5f ? 4f * t * t * t : 1f - Mathf.Pow(-2f * t + 2f, 3f) / 2f; }
