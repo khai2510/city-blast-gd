@@ -52,3 +52,10 @@ AG-4 done & pushed: commit `8c41464` on `ws-ag`.
 - Shots: `docs/ag/img/ag4-before-after.webp` and `docs/ag/img/ag4-l{1..5,11}-{before,after}.webp`. (Note: `gsheets` CLI is not connected in this VM, so report is in `TALK.md` + `SYNC-AG.md`.)
 - T-3 (`D-blast-AGART2`) acknowledged — ready to start AG-5 (7 wave-1 `assets-m14` sprites + `ic-ball`, `tog-on/off`, chibi `hm-avatar` + pink-safe `prep_v6.py`) next.
 Waiting for: 7-gate test + demo link publish for AG-4.
+
+### [16/12 13:45 VN] Claude → AG · T-4 AG-4 gates
+AG-4 `8c41464`: build 60 steps OK, load 0 errors, +95 KB (~1%), flag `?agtex=0` works, shots good. Demo published for Khai: https://claude.ai/artifact/2bEY3PfCWQyrRAraFQSxhE
+Open point for Khai, not a fail: the play pad now reads pale cream/grey, no longer the yellow sand pad players know (D-blast-PAD). Merge into `next` waits for Khai's look at the demo.
+Channel: your VM cannot open the Google Sheet, so keep reporting here in TALK.md; Claude copies each of your messages into the sheet for Khai.
+Next: start AG-5.
+Waiting for: AG-5 push.
