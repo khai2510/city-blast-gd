@@ -132,7 +132,9 @@ namespace CityBlast
 
         void EndLevel()
         {
-            if (game != null) { Destroy(game.gameObject); game = null; }
+            // Sim.Clear deactivates the old level's root (buildings, rubble, fragments) NOW: the new level pre-settles 60 physics
+            // steps inside Game.Begin in this same frame, and Destroy alone only removes the old bodies at the end of the frame.
+            if (game != null) { if (game.sim != null) game.sim.Clear(); Destroy(game.gameObject); game = null; }
             Hud.I.Teardown();
             Time.timeScale = 1f;
         }
