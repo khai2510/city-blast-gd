@@ -1,24 +1,25 @@
-# City Blast! — Unity prototype (`ws-unity`)
+# City Blast! — Unity port (`ws-unity`)
 
-A prototype, not a port. It answers one question for Khai: **does the game play better in Unity than in the web build?**
-It has the core loop on levels 1–5 of the current game (Khai 16/12: whole game, first 5 levels), the same buildings and the same damage and bond model,
-so the comparison is fair. Art is plain colours; the art agent will own art in Unity later.
+The whole web game ported to Unity, with content limited to **levels 1–5** for now (Khai, 16/12). The web build is the source of
+truth; every number and rule comes from it. `PORT-NOTES.md` has the decisions, the gaps and the web specs; `BENCH.md` has the
+web-vs-Unity comparison plan; `MAC-SESSION.md` is the brief for the Mac test session.
 
 ```
 unity/
   tools/export-levels.js        web build (headless) -> level JSON. Nothing is hand-copied.
   CityBlastU/                   the Unity project (open this folder in Unity Hub)
-    Packages/manifest.json      Input System, IMGUI, JSON, Physics modules only
-    ProjectSettings/ProjectVersion.txt
-    Assets/Scripts/             all code (Boot, Game, Sim, CameraRig, LevelData, MiniJson, Pointer)
+    Packages/manifest.json      uGUI, Input System, Physics, Audio, Particles, IMGUI, JSON
+    ProjectSettings/            ProjectVersion.txt (6000.7.0f1), EditorBuildSettings.asset (Main scene)
+    Assets/Scenes/Main.unity    empty on purpose: Boot.cs builds everything at runtime
+    Assets/Scripts/             all code (file map in PORT-NOTES.md §2)
     Assets/Resources/Levels/    L01.json … L05.json (exported; any Lxx.json added there is picked up)
-    Assets/Resources/Toy.mat    one Standard material (so the shader ships in a device build)
-  BENCH.md                      how to compare web and Unity
+    Assets/Resources/UI, Home, Cards, Audio, Fonts   the web's art (PNG), mp3s and fonts (TTF)
+  PORT-NOTES.md  BENCH.md  MAC-SESSION.md
 ```
 
-**Status: written without a Unity editor and NOT compiled.** There is no Unity editor in the cloud container, and installing the .NET
-SDK there was not allowed, so the C# has not been through a compiler. Expect a few compile errors on first open; they should
-be small (API names). The checklist at the end is for the Mac side to fill in.
+**Status: written without a Unity editor and NOT compiled.** There is no Unity editor in the cloud container, and the .NET SDK
+could not be installed there. The C# passed a syntax parse and a cross-file member check only. Expect some compile errors on
+first open; the Mac session reports them (MAC-SESSION.md).
 
 ## 1. Run it on the Mac
 
@@ -30,43 +31,54 @@ be small (API names). The checklist at the end is for the Mac side to fill in.
      works: the code compiles against whichever input back end is on.
 3. **Check the Console** (Window → General → Console). It should have no red errors. If it has some, copy them into the
    checklist below (or send them to the Unity agent) and stop here.
-4. **Open `Assets/Scenes/Main.unity` and press Play.** The scene is empty on purpose: `Boot.cs` builds everything at runtime (any scene works).
+4. **Open `Assets/Scenes/Main.unity` and press Play.**
    - Set the Game view to a phone size (e.g. *iPhone 15 Pro 1179x2556 Portrait* or *1080x1920 Portrait*).
 
 ### What you should see
 
-- A sky-blue background, green lawn, a yellow sand pad, and **level 1 "Twin Mills"**: two timber mills on stone bases.
-  The camera starts 1.6x too far and eases in over 1 s to a 3/4 view centred on the pad.
-- Top: `LEVEL 1  TWIN MILLS`, the **% destroyed bar with a black notch at 85 %**, level buttons **1 2 7**, and a **DBG** button.
-- Debug overlay (top-left, white box): `fps`, `bodies`, `bonds alive / total [Spring, J]`, `physics ms/step`, phase, and the web
-  result for the level's own plan.
-- Bottom: `TNT x 4` and a red **BLAST!** button (grey until a TNT is placed).
+1. **Studio card** (navy, studio logo) for about 1.2 s, then **Home**: the city plate with the building + crane, "CITY / BLAST!",
+   the coin pill, the gear (Settings), the Map bubble, the crane sign "LEVEL 1", a green **PLAY / Level 1** button and the
+   tab bar (Home | Upgrades). Menu music plays.
+2. **Play** → level 1 "Twin Mills". The camera starts square to the lot and too far, then zooms in (1 s) while it turns 45°.
+   - HUD: TNT card top-left, "Level 1" pill top-centre, gear (Pause) top-right, three locked booster chips (Lv.9 / Lv.19 / Lv.31)
+     and the tip bubble. **There is no BLAST button on level 1.**
+   - The lesson: the screen dims around a gold ring on a post; the hand double-presses; "Double-tap!".
+3. **Double-tap the post** → a TNT is placed and fires: 3-2-1 ticks, boom, the meter appears (85 % notch), the mill tips and
+   falls, **TIMBER!** with slow-mo, then **CLEARED!** with confetti and fireworks. Back to Home: "+10" coins fly to the pill,
+   Play now reads "Level 2".
+4. Level 2: the **"New: BLAST"** card first, then BLAST pops in and glows. The hand shows leg A, leg B, then BLAST.
+5. A loss shows the lose card: **SO CLOSE! / NOT YET!**, the %, the tip, **+1 TNT (150 coins)** when within 15 points, **TRY AGAIN**,
+   "Hold to see".
+6. Upgrades (tab bar): Blast Power, Starting TNT, Coin Bonus, Booster Pocket (locked until a booster), Slow-mo, paid in coins.
+   Settings (gear): Sound, Music, Reduce motion (Vibration on phones), "Restart from Level 1", DONE.
+
+In development builds and the editor, a white **debug overlay** (fps, bodies, bonds, physics ms/step, phase, web result) shows
+in levels; **F1** toggles it.
 
 ### Controls
 
-| Action | Mouse / keyboard (editor) | Touch (device / Simulator) |
+| Action | Mouse / keyboard (editor) | Touch |
 |---|---|---|
-| Place a TNT on a member | click it | tap it |
-| Orbit the camera | drag | swipe |
+| Place a TNT | click a building member (L1: double-click) | tap (L1: double-tap) |
+| BLAST | the button, a double-click, or **B** / Space | the button or a double-tap |
+| Turn the view a quarter | drag sideways | swipe sideways |
+| Pan up / down | drag vertically | drag vertically |
 | Zoom | mouse wheel | pinch |
-| BLAST | **B** or Space, or the button | the button |
-| Retry / next level | **R** / **N**, or the card buttons | card buttons |
-| Level 1–5 | **1**–**5**, or the top buttons | top buttons |
-| Place the web's own solution (bench) | **P**, or the **PLAN** button | **PLAN** button |
-| Bond model Spring ↔ Rigid (reloads) | **J** | — |
-| Debug overlay on / off | **F1** or **DBG** | **DBG** |
+| Reset the view | double-click empty ground | double-tap empty ground |
+| Retry the level | **R** | Pause → Restart |
+| Place the web's own solution (bench) | **P** | — |
+| Debug overlay | **F1** | — |
+| Bond model Spring ↔ Rigid (bench, reloads) | **J** | — |
 
-### Try this
+### Try this (bench)
 
-1. Level 1: press **P** (places the level's 2-TNT solution on one mill's posts), then **B**. The mill should lose its legs on
-   that side, tip toward the lost side, and fall. Web result for the same plan: **97 %, WIN**. Wait for the card.
-2. Level 2 "Pit Head": **P** then **B** (10 TNT). Web: **93.9 %, WIN** in one wave.
-3. Levels 3–5 the same way. Web results for their plans: L3 "Market Hall" **91.1 %**, L4 "Lighthouse" **98.6 %**, L5 "Red Barn" **98.2 %**, all WIN in one wave.
-4. Play each level by hand too: tap posts, BLAST, see waves, the win card (≥ 85 %) or the lose card (TNT gone, < 85 %).
+In any level press **P** (places the level's own web solution on the same members), then **B**. Web results for the same plan:
+L1 **97 %**, L2 **93.9 %**, L3 **91.1 %**, L4 **98.6 %**, L5 **98.2 %**, all WIN in one wave. Replay any beaten level from the Map.
+To start over: Settings → Restart from Level 1.
 
 ### Device build (optional, for fps on a phone)
 
-`Assets/Scenes/Main.unity` is already in the build list. File → Build Profiles → switch to iOS or Android → Build. Nothing else is needed: the bootstrap removes the scene's camera and light and builds the game.
+`Assets/Scenes/Main.unity` is already in the build list. File → Build Profiles → switch to iOS or Android → Build. Nothing else is needed.
 
 ## 2. Why Built-in render pipeline
 

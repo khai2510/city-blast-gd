@@ -48,7 +48,8 @@ namespace CityBlast
         public string name, hint, ftip, keepName;
         public float target, keepMax, yawDeg, padX, padZ, padR;
         public Color palette;
-        public bool hard7;
+        public bool hard7, hard, boss, dbl;
+        public string tier;
         // g7 hit7 (members that shrug off TNT and break from impacts of another part landing on them)
         public HashSet<string> hit7Keys; public float hit7Armor = 0.97f, hit7F = 3f, hit7Reach = 0.6f; public bool hit7Self, hit7Drums;
         // constants
@@ -93,7 +94,8 @@ namespace CityBlast
                 slot = j.I("slot"), name = j.S("name"), hint = j.S("hint"), ftip = j.S("ftip"), keepName = j.S("keepName"),
                 target = j.F("target", 0.85f), keepMax = j.F("keepMax", 0.05f), maxWaves = j.I("maxWaves", 99),
                 yawDeg = -j.F("yaw") * Mathf.Rad2Deg, palette = Col(j.S("palette")), tnt = j.O("stock").I("tnt"),
-                hard7 = j.O("rules") != null && j.O("rules").Has("hard7")
+                hard7 = j.O("rules") != null && j.O("rules").Has("hard7"),
+                tier = j.S("tier"), hard = j.B("hard"), boss = j.B("boss"), dbl = j.B("dbl")
             };
             var h7 = j.O("rules") != null ? j.O("rules").O("hit7") : null;
             if (h7 != null)

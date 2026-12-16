@@ -33,6 +33,7 @@ namespace CityBlast
         public List<Bond> links = new List<Bond>();
         public Vector3 vPrev;
         public Group baseG;
+        public bool landed;
         public Vector3 P { get { return rb != null ? rb.position : (go != null ? go.transform.position : spawn); } }
         public Quaternion Q { get { return rb != null ? rb.rotation : (go != null ? go.transform.rotation : Quaternion.identity); } }
     }
@@ -43,7 +44,7 @@ namespace CityBlast
         public LinkData d;
         public ConfigurableJoint j;
         public bool alive = true;
-        public float peak;
+        public float peak, capMul = 1f;   // capMul: a booster shock loosens a bond (x0.55, never below x0.4)
         public string why;
     }
 
@@ -69,11 +70,14 @@ namespace CityBlast
         public float gameT, structuralMass, buildingH;
         public int keepCount;
         public float lastStepMs, stepMsAvg;
-        public int stepsThisFrame;
+        public int stepsThisFrame, maxSteps = 2;
         public bool live;   // false while pre-settling: no damage, no bond checks
         public float maxSpeed;
         public int alivBonds;
         public Action<Vector3, float> onBoom;   // fx hook (Game draws the flash)
+        public Action<Member, string> onFail;   // a member failed (cause): crumbs, dust, break sound
+        public Action<Member> onLand;           // a member came down (dropped > 1.3 m, below y 2): landing dust
+        public int targetCount;
 
         GameObject root;
         Mesh cube;
@@ -104,7 +108,7 @@ namespace CityBlast
             var gc = g.AddComponent<BoxCollider>(); gc.size = new Vector3(180, 2, 180);
             gc.sharedMaterial = PM("ground", 0.8f, 0.05f); groundCol = gc;
 
-            structuralMass = 0; buildingH = 0; keepCount = 0;
+            structuralMass = 0; buildingH = 0; keepCount = 0; targetCount = 0;
             foreach (var bd in L.blocks)
             {
                 var def = L.mats[bd.key];
@@ -113,7 +117,7 @@ namespace CityBlast
                 MakeBody(m, bd.spawn, bd.q, bd.h, bd.anchor, def);
                 blocks.Add(m);
                 if (m.keep) { if (!m.anchor) keepCount++; }
-                else if (!m.anchor && !m.prop) { structuralMass += m.mass; buildingH = Mathf.Max(buildingH, bd.spawn.y + bd.h.y); }
+                else if (!m.anchor && !m.prop) { structuralMass += m.mass; buildingH = Mathf.Max(buildingH, bd.spawn.y + bd.h.y); targetCount++; }
                 if (IsColumn(m) && (def.bond == "concrete" || def.bond == "masonry")) m.go.AddComponent<CrushSensor>().Init(this, m, groundCol);
             }
             foreach (var ld in L.links) MakeBond(blocks[ld.a], blocks[ld.b], ld);
@@ -132,6 +136,8 @@ namespace CityBlast
             foreach (var b in links) b.peak = 0;
             gameT = 0; live = true; acc = 0;
         }
+
+        void OnDestroy() { Clear(); }
 
         public void Clear()
         {
@@ -214,8 +220,8 @@ namespace CityBlast
         {
             stepsThisFrame = 0; float ms = 0;
             acc += frameDt;
-            while (acc >= L.dt && stepsThisFrame < 2) { sw.Restart(); Step(); sw.Stop(); ms += (float)sw.Elapsed.TotalMilliseconds; acc -= L.dt; stepsThisFrame++; }
-            if (stepsThisFrame == 2 && acc >= L.dt) acc = 0;   // a slow device drops the excess: the world slows down, no spiral
+            while (acc >= L.dt && stepsThisFrame < maxSteps) { sw.Restart(); Step(); sw.Stop(); ms += (float)sw.Elapsed.TotalMilliseconds; acc -= L.dt; stepsThisFrame++; }
+            if (stepsThisFrame == maxSteps && acc >= L.dt) acc = 0;   // a slow device drops the excess: the world slows down, no spiral
             if (stepsThisFrame > 0) { lastStepMs = ms / stepsThisFrame; stepMsAvg = Mathf.Lerp(stepMsAvg, lastStepMs, 0.1f); }
         }
 
@@ -237,6 +243,7 @@ namespace CityBlast
                 var dv = v - o.vPrev; dv.y += L.gravity * dt;   // impulse received this step as a velocity change, gravity removed
                 float m = dv.magnitude;
                 if (m > L.impactMin) ImpactHit(o, m);
+                if (!o.landed && !o.dead && o.spawn.y - o.P.y > 1.3f && o.P.y < 2f) { o.landed = true; onLand?.Invoke(o); }
             }
             foreach (var f in frags) if (f.rb != null && !f.rb.IsSleeping()) maxSpeed = Mathf.Max(maxSpeed, f.rb.linearVelocity.magnitude);
             CheckBonds();
@@ -280,7 +287,8 @@ namespace CityBlast
                 float sh2 = 0; for (int i = 0; i < 3; i++) if (i != d.n) { float x = Comp(f, i); sh2 += x * x; }
                 shear = Mathf.Sqrt(sh2); moment = tq.magnitude;
             }
-            float ua = axial > 0 ? axial / d.t : -axial / d.c, us = shear / d.s, um = moment / d.m;
+            float cm = l.capMul;
+            float ua = axial > 0 ? axial / (d.t * cm) : -axial / (d.c * cm), us = shear / (d.s * cm), um = moment / (d.m * cm);
             l.why = ua >= us && ua >= um ? (axial > 0 ? "tension" : "crush") : us >= um ? "shear" : "moment";
             return Mathf.Max(ua, Mathf.Max(us, um));
         }
@@ -355,6 +363,7 @@ namespace CityBlast
             if (G != null && G.done && G.d.hold > 0 && (cause == "crush" || cause == "impact") && gameT < G.t + G.d.hold && G.far != null && G.far.Contains(b)) return;
             b.dead = true;
             foreach (var l in b.links) BreakLink(l);
+            onFail?.Invoke(b, cause);
             Fragment(b, cause);
             if (G != null && !G.done) BaseRule(G, b);
         }
@@ -389,7 +398,7 @@ namespace CityBlast
         void FailRaw(Member b, string cause)   // the web's fm0: fail without the base hook (the hinge check still applies)
         {
             if (b.dead) return;
-            b.dead = true; foreach (var l in b.links) BreakLink(l); Fragment(b, cause);
+            b.dead = true; foreach (var l in b.links) BreakLink(l); onFail?.Invoke(b, cause); Fragment(b, cause);
         }
 
         void Go(Group G, List<Member> lost)
@@ -507,8 +516,8 @@ namespace CityBlast
         }
 
         public void Blast(Vector3 origin)
-        {
-            float dmg = L.tntDmg, I0 = L.tntImp, R = L.tntRadius;
+        {   // Blast Power upgrade: powerMul() d / p / r
+            float dmg = L.tntDmg * Economy.PowD, I0 = L.tntImp * Economy.PowP, R = L.tntRadius * Economy.PowR;
             firedAt.Add(origin);
             // 1) game damage (charges never damage the protected building)
             for (int i = blocks.Count - 1; i >= 0; i--)
@@ -540,6 +549,68 @@ namespace CityBlast
             float area = 4f * (o.half.y * o.half.z * Mathf.Abs(ul.x) + o.half.x * o.half.z * Mathf.Abs(ul.y) + o.half.x * o.half.y * Mathf.Abs(ul.z));
             o.rb.AddForceAtPosition(u * (I0 * f * area), cp, ForceMode.Impulse);
         }
+
+        // ------------------------------------------------------------------ boosters (boosters2 BPOW / sky.js, spec PORT-NOTES §Boosters)
+        static float MatK(Member b)
+        {
+            var k = b.def.key; var bond = b.def.bond;
+            if (b.def.glass) return 2f;
+            if (bond == "steel") return 0f;
+            if (k.StartsWith("w") || k.Contains("wood") || k.Contains("timber") || k == "g7roofL" || k == "mdW") return 1.5f;   // timber family (wpost, wwall, mdW, roofs)
+            if (bond == "masonry" || k.Contains("brick") || k == "bk") return 1.15f;
+            return 1f;
+        }
+        static bool IsRC(Member b) { return b.def.bond == "core" || b.def.key == "core" || b.def.key == "rc" || b.def.key.StartsWith("hard7"); }
+
+        // damage along a capsule a -> b (radius falloff f = 1 inside rc, 0 at R, exponent 0.9; vertical distance / ry)
+        public int CapsuleHit(Vector3 a, Vector3 b, float dmg, float rc, float R, float ry, int maxKills, float shoveSteel, out bool clang)
+        {
+            clang = false; int kills = 0;
+            var hits = new List<KeyValuePair<float, Member>>();
+            foreach (var m in blocks)
+            {
+                if (m.dead || m.anchor || m.keep || m.rb == null) continue;
+                var c = NearestOnSeg(a, b, m.P); var np = NearestPoint(m, c); var d = np - c; d.y /= ry;
+                float dist = d.magnitude; if (dist > R) continue;
+                hits.Add(new KeyValuePair<float, Member>(Vector3.Distance(a, c), m));
+            }
+            hits.Sort((x, y) => x.Key.CompareTo(y.Key));
+            float scale = 1f;
+            foreach (var h in hits)
+            {
+                var m = h.Value; if (m.dead) continue;
+                var c = NearestOnSeg(a, b, m.P); var d = NearestPoint(m, c) - c; d.y /= ry; float dist = d.magnitude;
+                float f = dist <= rc ? 1f : Mathf.Pow(Mathf.Clamp01(1f - (dist - rc) / (R - rc)), 0.9f);
+                float k = MatK(m);
+                if (k == 0f)
+                {   // steel never breaks: shoved (and the rest of the hit is blunted if it came first)
+                    if (dist < 2.4f && m.rb != null) m.rb.AddForce((m.P - c).normalized * shoveSteel, ForceMode.Impulse);
+                    if (!clang && kills == 0) { clang = true; scale = 0.45f; }
+                    continue;
+                }
+                if (IsRC(m) && dist > rc) continue;
+                if (kills >= maxKills) break;
+                Damage(m, dmg * f * k * scale, true, "blast");
+                if (m.dead) kills++;
+            }
+            return kills;
+        }
+
+        static Vector3 NearestOnSeg(Vector3 a, Vector3 b, Vector3 p) { var ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude)); return a + ab * t; }
+
+        public void Loosen(Vector3 c, float r, float mul)
+        {
+            foreach (var l in links) if (l.alive && (Vector3.Distance(l.a.P, c) < r || Vector3.Distance(l.b.P, c) < r)) l.capMul = Mathf.Max(0.4f, l.capMul * mul);
+        }
+
+        public void Drive(Vector3 from, Vector3 dir, float imp, float R)
+        {
+            foreach (var m in blocks) if (!m.anchor && !m.keep && m.rb != null) { float d = Vector3.Distance(NearestPoint(m, from), from); if (d < R) m.rb.AddForceAtPosition(dir.normalized * imp * (1f - d / R), NearestPoint(m, from), ForceMode.Impulse); }
+            foreach (var f in frags) if (f.rb != null) { float d = Vector3.Distance(f.P, from); if (d < R) f.rb.AddForce(dir.normalized * imp * 0.2f * (1f - d / R), ForceMode.Impulse); }
+        }
+
+        public float FastCount() { int n = 0; foreach (var b in blocks) if (!b.dead && !b.keep && !b.prop && !b.anchor && b.rb != null && b.rb.linearVelocity.sqrMagnitude > 9f) n++; return n; }
+        public float StandingH() { return StandingHeight(); }
 
         public void WakeTarget() { foreach (var b in blocks) if (b.rb != null && !b.anchor && !b.keep) b.rb.WakeUp(); }
 

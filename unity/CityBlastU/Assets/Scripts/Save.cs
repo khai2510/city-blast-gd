@@ -1,0 +1,73 @@
+// Local save, the web's blastRush.save.v2 object (spec: unity/PORT-NOTES.md §Save). Stored as JSON in PlayerPrefs under the
+// same key name. Dictionaries of the web save are kept as key lists (JsonUtility has no dictionaries).
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CityBlast
+{
+    [Serializable] public class KV { public string k; public int v; }
+    [Serializable] public class IntroMark { public string id; public int c, f; }
+    [Serializable] public class Upg { public int power, charge, magnet, slowmo, pocket; }
+    [Serializable] public class AdsState { public int lastLv = -99; public float lastT; public string day = ""; public int nDay, autoDay; }
+    [Serializable] public class ShopState
+    {
+        public bool noAds, noAdsNew, starter, starterNew; public long starterT; public int sess;
+        public List<string> txn = new List<string>(); public List<int> pk = new List<int>();
+        public AdsState ads = new AdsState(); public string foDay = ""; public int foN;
+    }
+
+    [Serializable]
+    public class SaveData
+    {
+        public int cv = 6;
+        public int level;            // 0-based index of the next unbeaten level
+        public int coins;
+        public Upg upg = new Upg();
+        public List<KV> best = new List<KV>(), bp = new List<KV>();   // best % (x10) per level index, best passing %
+        public bool mute, rm, zh, bconf;
+        public bool music = true;
+        public bool vib = true;      // web: localStorage blastRush.haptics.v1 {enabled}
+        public List<KV> bst = new List<KV>();     // booster stock
+        public List<KV> bseen = new List<KV>();   // booster introduced (usable)
+        public List<KV> nu = new List<KV>();
+        public List<IntroMark> intro = new List<IntroMark>();
+        public List<KV> pre = new List<KV>();     // pre-level lesson taught per booster
+        public int tutv = 2;
+        public ShopState shop = new ShopState();
+
+        public static int Get(List<KV> l, string k) { foreach (var e in l) if (e.k == k) return e.v; return 0; }
+        public static void Set(List<KV> l, string k, int v) { foreach (var e in l) if (e.k == k) { e.v = v; return; } l.Add(new KV { k = k, v = v }); }
+        public IntroMark Intro(string id) { foreach (var e in intro) if (e.id == id) return e; var m = new IntroMark { id = id }; intro.Add(m); return m; }
+        public bool IntroDone(string id) { foreach (var e in intro) if (e.id == id) return e.c != 0 || e.f != 0; return false; }
+    }
+
+    public static class Save
+    {
+        public const string Key = "blastRush.save.v2";
+        public const int TUT_V = 2;
+        public static SaveData D = new SaveData();
+
+        public static void Load()
+        {
+            var s = PlayerPrefs.GetString(Key, "");
+            SaveData d = null;
+            if (!string.IsNullOrEmpty(s)) { try { d = JsonUtility.FromJson<SaveData>(s); } catch (Exception e) { Debug.LogWarning("save: unreadable, fresh start (" + e.Message + ")"); } }
+            D = d ?? new SaveData();
+            if (D.cv != 6) { D.best.Clear(); D.bp.Clear(); D.cv = 6; }
+            if (D.tutv < TUT_V) { D.intro.RemoveAll(m => m.id == "t2l1" || m.id == "t2l2" || m.id == "blast"); D.tutv = TUT_V; }
+            D.shop.sess++;
+            Write();
+        }
+
+        public static void Write() { PlayerPrefs.SetString(Key, JsonUtility.ToJson(D)); PlayerPrefs.Save(); }
+
+        // Settings: "Restart from Level 1" (keeps purchases)
+        public static void Restart()
+        {
+            var keep = D.shop; bool mute = D.mute, music = D.music, vib = D.vib, rm = D.rm;
+            D = new SaveData { shop = keep, mute = mute, music = music, vib = vib, rm = rm };
+            Write();
+        }
+    }
+}

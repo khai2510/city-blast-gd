@@ -1,6 +1,12 @@
-// City Blast! Unity prototype: game flow, HUD and input. Everything is spawned at runtime (Boot.cs), no scene content.
-//   level loads -> tap a member to place a TNT (stock from the level) -> BLAST -> charges fire 0.2 s apart -> the world settles
-//   -> wave end: >= 85 % (and protected damage <= keepMax) = WIN; TNT left = next wave; none left = LOSE -> Next / Retry.
+// One level, as the web plays it (spec: unity/PORT-NOTES.md). Built by App on Play, destroyed on Home.
+//   build (opening camera) -> plan: a tap places a TNT (stock = level TNT + Starting TNT upgrade); L1: no BLAST button,
+//   a double tap places and fires; from L2 a single tap places and BLAST (or a double tap) fires -> count 3-2-1 ->
+//   charges fire 0.2 s apart (they ride their block) -> the world settles -> wave end: >= 85 % = win (stamp, coins, Home);
+//   TNT left = next wave; else the lose card (+1 TNT for 150 coins, Try Again, Skip for Now on a beaten level).
+//   TIMBER: once per level when the building comes down: slow-mo 0.35 x for 0.8 + 0.1 x Slow-mo s, caption, voice, roll.
+//   PASS crossing: flash 0.12, 0.4 x for 0.5 s; CLEARED! when the meter has stayed over PASS for 0.5 s; the rest of the
+//   fall then plays 3 x fast.
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,144 +14,279 @@ namespace CityBlast
 {
     public class Game : MonoBehaviour
     {
-        enum Phase { Plan, Boom, Settle, Done }
+        public enum Phase { Build, Plan, Count, Boom, Settle, Done, Booster }
 
         class Charge { public Member host; public Vector3 local, world; public GameObject go; public bool fired; }
 
-        Sim sim;
+        public Sim sim;
+        public LevelData L;
+        public int levelIdx;
         CameraRig rig;
         Camera cam;
-        LevelData L;
-        int slotIdx;
-        BondMode bondMode = BondMode.Spring;
-        Phase phase;
+        public Phase phase;
+        public static BondMode bondMode = BondMode.Spring;   // bench: J switches Spring <-> Rigid joints (reloads the level)
         int stock, wave;
-        float pct, lastBlastT, stableT, coll;
-        bool dudChecked, won, showDebug = true;
-        string tip = "", resultWhy = "";
+        float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT;
+        bool dudChecked, timberDone, groanDone, stamped, rescued, paused, passCrossed;
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
-        readonly List<Rect> guiRects = new List<Rect>();
-        Material chargeMat, flashMat;
-        GameObject padGo;
-        // pointer state
-        Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; float pinchD;
-        // fps
-        float fpsAcc; int fpsN; float fps, fpsT;
+        Material chargeMat;
+        RectTransform pauseR;
+        Overlays.LoseCard lose;
+        int coinsShown; float lastCoinT;
+        // pointer
+        Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching;
+        float lastTapT = -9f; Vector2 lastTapPos;
+        // tutorial
+        Tutor tutor; int lessonStep; float idleT; bool lesson1, lesson2;
+        // boosters
+        string armed;   // "wreck" | "sky" waiting for a tap; "net" armed for the next BLAST
+        int ballSwings;
+        // debug overlay
+        bool showDebug;
+        float fpsAcc, fps, fpsT; int fpsN;
 
-        static readonly Color Sky = new Color32(0x9F, 0xD6, 0xFF, 255), Fog = new Color32(0xFF, 0xE2, 0xB0, 255);
-        static readonly Color Lawn = new Color32(0x8E, 0xC9, 0x5E, 255), Sand = new Color32(0xF3, 0xD5, 0x8A, 255);
-        static readonly Color Tnt = new Color32(0xFF, 0x4D, 0x2E, 255), Gold = new Color32(0xFF, 0xC2, 0x1A, 255), Ink = new Color32(0x2B, 0x21, 0x40, 255);
-
-        void Awake()
+        public void Begin(int idx, LevelData level, CameraRig r, bool retry)
         {
-            Application.targetFrameRate = 60;
-            QualitySettings.vSyncCount = 0;
-            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            levelIdx = idx; L = level; rig = r; cam = r.cam;
+            showDebug = Debug.isDebugBuild;
             sim = gameObject.AddComponent<Sim>();
-            sim.onBoom = Flash;
-            // camera
-            var cg = new GameObject("Main Camera"); cg.tag = "MainCamera";
-            cam = cg.AddComponent<Camera>(); cam.fieldOfView = 40f; cam.nearClipPlane = 0.3f; cam.farClipPlane = 600f;
-            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Sky;
-            rig = cg.AddComponent<CameraRig>(); rig.cam = cam;
-            // light: bright toy look (docs/STYLE-GUIDE.md: hemisphere sky #FFF1D6 / ground #C98F5A, warm soft sun)
-            var lg = new GameObject("Sun"); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.96f, 0.88f); sun.intensity = 1.05f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.55f;
-            lg.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color32(0xFF, 0xF1, 0xD6, 255);
-            RenderSettings.ambientEquatorColor = new Color32(0xE8, 0xD8, 0xC0, 255);
-            RenderSettings.ambientGroundColor = new Color32(0xC9, 0x8F, 0x5A, 255);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = Fog;
-            RenderSettings.fogStartDistance = 90f; RenderSettings.fogEndDistance = 320f;
-            var baseMat = Resources.Load<Material>("Toy");
-            if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
-            // lawn and the yellow sand pad (render only; the physics ground is in Sim)
-            Prim(PrimitiveType.Cube, "Lawn", new Vector3(0, -0.02f, 0), new Vector3(500, 0.02f, 500), new Material(baseMat) { color = Lawn });
-            padGo = Prim(PrimitiveType.Cylinder, "Pad", Vector3.zero, Vector3.one, new Material(baseMat) { color = Sand });
-            chargeMat = new Material(baseMat) { color = Tnt };
-            chargeMat.EnableKeyword("_EMISSION"); chargeMat.SetColor("_EmissionColor", Tnt * 0.45f);
-            flashMat = new Material(baseMat) { color = new Color(1f, 0.8f, 0.35f) };
-            flashMat.EnableKeyword("_EMISSION"); flashMat.SetColor("_EmissionColor", new Color(1f, 0.6f, 0.2f));
-            Load(0);
-        }
-
-        static GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
-        {
-            var g = GameObject.CreatePrimitive(t); g.name = name;
-            DestroyImmediate(g.GetComponent<Collider>());
-            g.transform.position = pos; g.transform.localScale = scale;
-            g.GetComponent<MeshRenderer>().sharedMaterial = m;
-            return g;
-        }
-
-        // ------------------------------------------------------------------ level flow
-        void Load(int idx)
-        {
-            slotIdx = (idx + LevelData.Slots.Length) % LevelData.Slots.Length;
-            L = LevelData.Load(LevelData.Slots[slotIdx]);
-            if (L == null) return;
-            foreach (var c in charges) if (c.go != null) Destroy(c.go);
-            charges.Clear();
+            sim.onFail = OnFail; sim.onLand = OnLand;
             sim.Build(L, bondMode);
             byGo.Clear(); foreach (var m in sim.blocks) if (m.go != null) byGo[m.go] = m;
-            padGo.transform.position = new Vector3(L.padX, 0.004f, L.padZ);
-            padGo.transform.localScale = new Vector3(L.padR * 2f, 0.004f, L.padR * 2f);
-            stock = L.tnt; wave = 1; pct = 0; coll = 0; won = false; phase = Phase.Plan; resultWhy = "";
-            tip = !string.IsNullOrEmpty(L.ftip) ? L.ftip : "Tap the building to place TNT, then BLAST!";
-            rig.Frame(sim);
+            var baseMat = Resources.Load<Material>("Toy"); if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
+            chargeMat = new Material(baseMat) { color = C.Hex("#FF4D2E") }; chargeMat.EnableKeyword("_EMISSION"); chargeMat.SetColor("_EmissionColor", C.Hex("#FF4D2E") * 0.42f);
+            stock = L.tnt + Save.D.upg.charge;
+            wave = 1; phase = Phase.Build; buildT = 0;
+            Hud.I.Build(L, idx);
+            Hud.I.onBlast = Blast; Hud.I.onPause = Pause; Hud.I.onChip = Chip;
+            Hud.I.SetTnt(stock); Hud.I.Meter(0, false); Hud.I.Coins(Save.D.coins, false);
+            Hud.I.ShowBlast(idx != 0, false);
+            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), false);
+            Hud.I.Tip(idx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
+            rig.reduceMotion = Save.D.rm;
+            rig.topInsetPx = Hud.I.TopInsetCss * UI.Scale; rig.botInsetPx = Hud.I.BotInsetCss * UI.Scale;
+            rig.Frame(sim, !retry);
+            Fx.I.Clear();
+            AudioMan.I.Music("play");
+            if (L.hard || L.boss) AudioMan.I.Sting("hard");
+            lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
+            lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
+            Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
         }
 
+        void OnDestroy()
+        {
+            foreach (var c in charges) if (c.go != null) Destroy(c.go);
+            if (tutor != null) Destroy(tutor.gameObject);
+            if (pauseR != null) Destroy(pauseR.gameObject);
+            if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
+            if (sim != null) sim.Clear();
+            Time.timeScale = 1f;
+        }
+
+        // ------------------------------------------------------------------ frame
         void Update()
         {
             if (L == null) return;
-            float dt = Time.unscaledDeltaTime;
-            fpsAcc += dt; fpsN++; fpsT += dt; if (fpsT >= 0.5f) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; fpsT = 0; }
-            sim.Tick(Time.deltaTime);
-            foreach (var c in charges) if (!c.fired && c.host.go != null) { c.world = c.host.go.transform.TransformPoint(c.local); c.go.transform.position = c.world; }   // bombs ride their block (g7)
-            if (phase == Phase.Boom || phase == Phase.Settle) { pct = sim.Score(); coll = sim.Collateral(); }
-            if (phase == Phase.Settle && WaveDone()) WaveEnd();
+            float udt = Time.unscaledDeltaTime;
+            fpsAcc += udt; fpsN++; fpsT += udt; if (fpsT >= 0.5f) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; fpsT = 0; }
+            if (Pointer.Key("f1")) showDebug = !showDebug;
+            if (paused) return;
+            if (phase == Phase.Build) { buildT += udt; if (!rig.Opening || buildT > 2.5f) EnterPlan(); }
+            // time: hit-stop, slow-mo (TIMBER / PASS crossing), fast-forward after the stamp
+            float ts = 1f;
+            if (slowLeft > 0) { slowLeft -= udt; ts = 0.35f; if (slowLeft <= 0) { slowRamp = 0.25f; Services.Haptics.Play("timber_catch"); Hud.I.Vignette(false); } }
+            else if (slowRamp > 0) { slowRamp -= udt; ts = Mathf.Lerp(1f, 0.35f, slowRamp / 0.25f); }
+            if (slowPassLeft > 0) { slowPassLeft -= udt; ts = Mathf.Min(ts, 0.4f); }
+            AudioMan.I.SlowMo(ts);
+            AudioMan.I.quietTime = phase == Phase.Count || phase == Phase.Boom || slowLeft > 0;
+            int maxSteps = 2;
+            if (ffT >= 0 && Time.unscaledTime > ffT) { ts = 3f; maxSteps = 6; }
+            if (hitStop > 0) { hitStop -= udt; ts = 0; }
+            Time.timeScale = Mathf.Clamp(ts, 0f, 1f);
+            sim.maxSteps = maxSteps;
+            sim.Tick(udt * ts);
+            foreach (var c in charges) if (!c.fired && c.host.go != null) { c.world = c.host.go.transform.TransformPoint(c.local); c.go.transform.position = c.world; }   // bombs ride their block
+            if (phase == Phase.Boom || phase == Phase.Settle || phase == Phase.Booster)
+            {
+                pct = sim.Score(); coll = sim.Collateral();
+                Hud.I.Meter(pct, true);
+                rig.standingH = sim.StandingH();
+                CheckTimber(); CheckPass();
+            }
+            if ((phase == Phase.Settle || phase == Phase.Booster) && WaveDone()) WaveEnd();
+            if (phase == Phase.Plan) Lessons(udt);
             HandleInput();
+        }
+
+        void EnterPlan()
+        {
+            phase = Phase.Plan;
+            if (lesson1) { tutor = Tutor.Make("Double-tap!", true); var h = PlanHost(0); tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(h.P) : null; }
+            if (lesson2) { Hud.I.PopBlast(); tutor = Tutor.Make("", false); lessonStep = 0; var a = PlanHost(0); tutor.target = () => a != null && !a.dead ? (Vector2?)ScreenOf(a.P) : null; }
+        }
+
+        Member PlanHost(int k) { return k < L.plan.Count && L.plan[k].Key >= 0 && L.plan[k].Key < sim.blocks.Count ? sim.blocks[L.plan[k].Key] : null; }
+        Vector2 ScreenOf(Vector3 w) { return cam.WorldToScreenPoint(w); }
+
+        // ------------------------------------------------------------------ the L1 / L2 lessons (tap2)
+        void Lessons(float udt)
+        {
+            if (lesson1 && tutor != null)
+            {
+                var tnt = charges.Find(c => !c.fired);
+                if (tnt != null) { tutor.SetText("Double-tap the TNT!"); tutor.target = () => (Vector2?)ScreenOf(tnt.world); }
+            }
+            if (lesson2 && tutor != null)
+            {
+                int placed = charges.FindAll(c => !c.fired).Count;
+                if (placed >= 1 && lessonStep == 0) { lessonStep = 1; var b = PlanHost(1); tutor.target = () => b != null && !b.dead ? (Vector2?)ScreenOf(b.P) : null; }
+                if (placed >= 2 && lessonStep == 1)
+                {
+                    lessonStep = 2; Hud.I.GlowBlast();
+                    tutor.target = () => { var r = Hud.I.BlastRect; return (Vector2?)RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center)); };
+                }
+            }
+            // idle hint after the L1 lesson: 5-8 s without a touch, a ring (no dim) on the other mill / the TNT
+            if (levelIdx == 0 && !lesson1 && tutor == null)
+            {
+                idleT += udt;
+                if (idleT > 6.5f)
+                {
+                    tutor = Tutor.Make("", false); var b = PlanHost(1) ?? PlanHost(0); var tnt = charges.Find(c => !c.fired);
+                    tutor.target = () => tnt != null ? (Vector2?)ScreenOf(tnt.world) : b != null && !b.dead ? (Vector2?)ScreenOf(b.P) : null;
+                }
+            }
+        }
+
+        void EndTutor() { if (tutor != null) Destroy(tutor.gameObject); tutor = null; idleT = 0; }
+
+        // ------------------------------------------------------------------ placing and firing
+        bool Place(Member m, Vector3 point, Vector3 normal)
+        {
+            if (stock <= 0 || m.dead || m.anchor || m.go == null) return false;
+            if (m.keep) { UI.Toast("Protected! Hands off."); AudioMan.I.Sfx("protected"); Services.Haptics.Play("protected_warn"); return false; }
+            int stacked = 0; foreach (var c in charges) if (!c.fired && c.host == m && Vector3.Distance(c.world, point) < 0.6f) stacked++;
+            stock--;
+            var g = GameObject.CreatePrimitive(PrimitiveType.Capsule); g.name = "TNT";
+            DestroyImmediate(g.GetComponent<Collider>());
+            g.transform.localScale = new Vector3(0.45f, 0.32f, 0.45f);
+            g.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
+            var w = point + normal * 0.12f + Vector3.up * 0.18f * stacked;
+            g.transform.position = w;
+            charges.Add(new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g });
+            Hud.I.SetTnt(stock); Hud.I.Tip(null);
+            AudioMan.I.Sfx("place"); Services.Haptics.Play(stacked > 0 ? "stacked" : "place_tnt");
+            Hud.I.ShowBlast(levelIdx != 0, true);
+            return true;
         }
 
         void Blast()
         {
             if (phase != Phase.Plan) return;
             var wv = charges.FindAll(c => !c.fired);
-            if (wv.Count == 0) return;
-            phase = Phase.Boom; stableT = 0; dudChecked = false; tip = "";
+            if (wv.Count == 0) { UI.Toast("Tap a building"); return; }
+            if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; }
+            if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; }
+            EndTutor();
+            Hud.I.ShowBlast(levelIdx != 0, false);
+            if (armed == "net") NetUp();
+            StartCoroutine(Fire(wv));
+        }
+
+        IEnumerator Fire(List<Charge> wv)
+        {
+            phase = Phase.Count; stableT = 0; dudChecked = false;
+            AudioMan.I.Sfx("press"); Services.Haptics.Play("blast_press");
+            Hud.I.Meter(pct, true); Hud.I.Coins(Save.D.coins, true);
+            rig.collapseMode = true;
+            // 3-2-1 (150 ms apart) with the fuse sparkling
+            for (int i = 0; i < 3; i++) { AudioMan.I.Sfx(i == 2 ? "tickHi" : "tick"); foreach (var c in wv) Fx.I.Fuse(c.world); yield return new WaitForSecondsRealtime(0.15f); }
             waveStart.Clear(); foreach (var m in sim.blocks) if (m.rb != null && !m.anchor) waveStart[m] = m.P;
             sim.WakeTarget();
-            rig.BackToLot();
-            for (int i = 0; i < wv.Count; i++)
+            phase = Phase.Boom;
+            AudioMan.I.Duck(2f);
+            if (firstBlastT < 0) firstBlastT = sim.gameT;
+            int n = wv.Count;
+            for (int i = 0; i < n; i++)
             {
-                var c = wv[i];
+                var c = wv[i]; int k = i;
                 sim.Later(i * 0.2f, () =>
-                {   // FUSE_STEP 0.2 s
+                {
                     if (c.fired) return; c.fired = true;
                     if (c.go != null) Destroy(c.go);
                     lastBlastT = sim.gameT;
                     sim.Blast(c.world);
+                    Fx.I.Blast(c.world, L.tntRadius * Economy.PowR, n, C.Hex("#E8CFA6"));
+                    rig.Boom(1f, n); hitStop = Mathf.Max(hitStop, 0.06f);
+                    if (k == 0) { Hud.I.Flash(0.35f); Services.Haptics.Play("boom_first"); } else { Services.Haptics.Play("boom"); AudioMan.I.Duck(1.5f); }
+                    AudioMan.I.Sfx("boom", k == 0 ? 1f : 0.7f);
                 });
             }
-            sim.Later(wv.Count * 0.2f + 0.3f, () => { if (phase == Phase.Boom) { phase = Phase.Settle; stableT = 0; } });
+            sim.Later(n * 0.2f + 0.3f, () => { if (phase == Phase.Boom) { phase = Phase.Settle; stableT = 0; } });
         }
 
+        // ------------------------------------------------------------------ feel
+        void CheckTimber()
+        {
+            if (timberDone || firstBlastT < 0 || sim.gameT - firstBlastT < 0.12f) return;
+            float fast = sim.FastCount();
+            if (fast >= Mathf.Max(6, 0.18f * sim.targetCount) || sim.StandingH() < 0.8f * sim.buildingH)
+            {
+                timberDone = true;
+                slowLeft = Economy.SlowDur; Hud.I.Vignette(!Save.D.rm);
+                Hud.I.Caption("TIMBER!"); AudioMan.I.TimberVoice(); AudioMan.I.Sfx("timber"); AudioMan.I.Duck(slowLeft + 0.5f);
+                Services.Haptics.Play("timber"); rig.Timber(slowLeft);
+                var c = Vector3.zero; int cnt = 0; foreach (var b in sim.blocks) if (!b.anchor && !b.keep && b.rb != null) { c += b.P; cnt++; }
+                if (cnt > 0) StartCoroutine(SmokeLater(c / cnt));
+            }
+            else if (!groanDone && (fast >= 3 || sim.StandingH() < 0.93f * sim.buildingH)) { groanDone = true; AudioMan.I.Sfx("groan"); Services.Haptics.Play("groan"); }
+        }
+        IEnumerator SmokeLater(Vector3 c) { yield return new WaitForSeconds(1.5f); Fx.I.SmokeColumn(new Vector3(c.x, 0, c.z)); }
+
+        void CheckPass()
+        {
+            if (!passCrossed && pct >= L.target) { passCrossed = true; Hud.I.Flash(0.12f); slowPassLeft = 0.5f; Services.Haptics.Play("pass_cross"); passT = Time.unscaledTime; }
+            if (passCrossed && !stamped && pct >= L.target && Time.unscaledTime - passT > 0.5f) { stamped = true; ffT = Time.unscaledTime + 0.5f; }
+        }
+
+        void OnFail(Member b, string cause)
+        {
+            if (b.frag || Fx.I == null) return;
+            Fx.I.Break(b.P, b.color, cause == "impact");
+            var k = b.def.key; var bond = b.def.bond;
+            if (bond == "steel" && !k.StartsWith("md")) AudioMan.I.Sfx("clang", 0.5f);
+            else if (k.StartsWith("w") || k == "mdW" || k.Contains("roof")) AudioMan.I.Sfx("snap", 0.45f);
+            else AudioMan.I.Sfx("crack", 0.45f);
+            if (cause == "crush") AudioMan.I.Sfx("thud", 0.5f);
+        }
+
+        void OnLand(Member b)
+        {
+            Fx.I.Landing(b.P);
+            // debris coins: visual only (the wallet changes by the level reward), at most 12 per attempt, one per 250 ms
+            if (coinsShown < 12 && Time.unscaledTime - lastCoinT > 0.25f && !b.keep)
+            {
+                coinsShown++; lastCoinT = Time.unscaledTime;
+                Hud.I.FlyCoin(ScreenOf(b.P), Hud.I.CoinPill, () => { AudioMan.I.Sfx("coin", 0.5f); Hud.I.CoinBump(); Services.Haptics.Play("coin_tick"); });
+            }
+        }
+
+        // ------------------------------------------------------------------ wave end
         bool Budged()
         {
             foreach (var kv in waveStart) { var m = kv.Key; if (m.rb == null || m.keep || m.prop) continue; if (Vector3.Distance(m.P, kv.Value) > 0.3f) return true; }
             return false;
         }
 
-        // web waveDone(): 0.5 s with nothing faster than 0.5 m/s (after 1 s); a dud wave ends after 1 s; after 4 s fewer than
-        // 3 pieces still moving faster than 1 m/s; 10 s hard cap
         bool WaveDone()
         {
             float t = sim.gameT - lastBlastT;
             int moving = sim.MovingCount();
-            if (!dudChecked && t > 1f && moving < 3) { dudChecked = true; if (!Budged()) { tip = "Didn't budge. Try another spot."; return true; } }
+            if (stamped && Time.unscaledTime - passT > 2.5f) return true;   // the stamp has played: the rest was fast-forwarded
+            if (!dudChecked && t > 1f && moving < 3) { dudChecked = true; if (!Budged()) { UI.Toast("Didn't budge. Try another spot."); return true; } }
             stableT = sim.maxSpeed < 0.5f ? stableT + Time.deltaTime : 0f;
             if (stableT > 0.5f && t > 1f) return true;
             return (t > 4f && moving < 3) || t > 10f;
@@ -155,208 +296,251 @@ namespace CityBlast
         {
             pct = sim.Score(); coll = sim.Collateral();
             bool ok = pct >= L.target && coll <= L.keepMax;
-            if (ok || coll > L.keepMax || stock == 0 || wave >= L.maxWaves)
-            {
-                phase = Phase.Done; won = ok;
-                resultWhy = ok ? "" : coll > L.keepMax ? "The protected building was hit!" : "Need " + Mathf.RoundToInt(L.target * 100) + "%";
-                return;
-            }
-            wave++; phase = Phase.Plan;
-            if (tip == "") tip = "Hit what still stands.";
+            ffT = -1f;
+            if (ok) { Win(); return; }
+            if (coll > L.keepMax || stock == 0 || wave >= L.maxWaves) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
+            wave++; phase = Phase.Plan; rig.collapseMode = false;
+            Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
+            AudioMan.I.Sfx("dust", 0.6f);
+            Hud.I.ShowBlast(levelIdx != 0, charges.Exists(c => !c.fired));
+            UI.Toast("Hit what still stands.");
         }
 
-        void Place(Member m, Vector3 point, Vector3 normal)
+        void Win()
         {
-            if (stock <= 0 || m.dead || m.anchor || m.keep || m.go == null) return;
-            stock--;
-            var g = GameObject.CreatePrimitive(PrimitiveType.Capsule); g.name = "TNT";
-            DestroyImmediate(g.GetComponent<Collider>());
-            g.transform.localScale = new Vector3(0.45f, 0.32f, 0.45f);
-            g.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
-            var w = point + normal * 0.12f;
-            g.transform.position = w;
-            charges.Add(new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g });
-            tip = "";
+            phase = Phase.Done;
+            int pay = Economy.WinCoins(App.I.Info(levelIdx));
+            Save.D.coins += pay;
+            Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
+            int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
+            Save.Write();
+            AudioMan.I.Sting("win");
+            Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
+            StartCoroutine(WinFlow(pay));
         }
 
-        // BENCH: the web level's own solution, the same TNT on the same members (unity/BENCH.md "same TNT plan")
+        IEnumerator WinFlow(int pay)
+        {
+            Hud.I.Coins(Save.D.coins, true);
+            yield return Overlays.Stamp(levelIdx + 1, pct, pay);
+            yield return new WaitForSecondsRealtime(0.2f);
+            App.I.GoHome(pay);   // auto return to Home; the "+N" coins fly to the Home pill there
+        }
+
+        void Lose(string reason)
+        {
+            phase = Phase.Done;
+            Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "lose" }, { "pct", pct }, { "waves", wave } });
+            bool placeable = sim.blocks.Exists(b => !b.dead && !b.anchor && !b.keep && b.rb != null);
+            bool canRescue = !rescued && reason == null && L.target - pct <= 0.15f && placeable;
+            bool beaten = levelIdx < Save.D.level;
+            int idx = levelIdx;
+            lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0));
+        }
+
+        void Rescue()
+        {
+            if (Save.D.coins < Economy.RescueCost) return;
+            Save.D.coins -= Economy.RescueCost; Save.Write();
+            rescued = true; stock += 1; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
+            if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
+            lose = null;
+            wave++; phase = Phase.Plan; rig.collapseMode = false; Hud.I.ShowBlast(levelIdx != 0, false);
+            UI.Toast("+1 TNT! Tap the building");
+        }
+
+        // ------------------------------------------------------------------ pause
+        void Pause()
+        {
+            if (paused || phase == Phase.Done) return;
+            paused = true; Time.timeScale = 0f;
+            int idx = levelIdx;
+            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true); }, () => { Resume(); App.I.GoHome(0); });
+        }
+        void Resume() { paused = false; if (pauseR != null) Destroy(pauseR.gameObject); pauseR = null; }
+
+        // ------------------------------------------------------------------ boosters
+        void Chip(string key)
+        {
+            var def = Boosters.Get(key);
+            if (!Boosters.Unlocked(key)) { Hud.I.Wiggle(key); UI.Toast("Unlocks at Level " + def.unlockAt); return; }
+            if (phase != Phase.Plan) return;
+            if (Boosters.Stock(key) <= 0) { Overlays.GetMore(def, () => Hud.I.ChipState(key, Boosters.Stock(key), false)); return; }
+            if (key == "net")
+            {
+                armed = armed == "net" ? null : "net";
+                UI.Toast(armed == "net" ? "Safety Net up on BLAST · catches rubble, not buildings" : "Safety Net off");
+                Hud.I.ChipState(key, Boosters.Stock(key), armed == "net"); return;
+            }
+            armed = armed == key ? null : key;
+            Hud.I.ChipState(key, Boosters.Stock(key), armed == key);
+            if (armed == "wreck") { ballSwings = 2; UI.Toast("Tap to swing"); }
+            if (armed == "sky") UI.Toast("Tap a building");
+            var mark = Save.D.Intro(key); if (mark.f == 0) { mark.f = 1; Save.Write(); }
+        }
+
+        void NetUp()
+        {
+            if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); armed = null; Hud.I.ChipState("net", Boosters.Stock("net"), false); return; }
+            Boosters.Add("net", -1); armed = null; Hud.I.ChipState("net", Boosters.Stock("net"), false);
+            // a fence in front of each protected member's building, 2.4 m tall, 0.3 m thick (catches rubble, not buildings)
+            foreach (var k in sim.blocks)
+            {
+                if (!k.keep || k.anchor) continue;
+                var f = new GameObject("net"); f.transform.SetParent(sim.transform);
+                var dir = new Vector3(L.padX, 0, L.padZ) - k.spawn; dir.y = 0; if (dir.sqrMagnitude < 1e-4f) dir = Vector3.forward; dir.Normalize();
+                var p = k.spawn + dir * (Mathf.Max(k.half.x, k.half.z) + 0.6f);
+                f.transform.SetPositionAndRotation(new Vector3(p.x, 1.2f, p.z), Quaternion.LookRotation(dir));
+                var bc = f.AddComponent<BoxCollider>(); bc.size = new Vector3(Mathf.Max(k.half.x, k.half.z) * 2.4f, 2.4f, 0.3f);
+            }
+        }
+
+        void UseBoosterAt(Member m, Vector3 point)
+        {
+            if (m.keep) { UI.Toast("Protected! Hands off."); return; }
+            float s = Mathf.Clamp(L.tnt / 8f, 0.4f, 1f);
+            if (armed == "wreck")
+            {
+                if (ballSwings == 2) Boosters.Add("wreck", -1);
+                ballSwings--;
+                StartCoroutine(Ball(point, s));
+                if (ballSwings <= 0) { armed = null; Hud.I.ChipState("wreck", Boosters.Stock("wreck"), false); }
+            }
+            else if (armed == "sky")
+            {
+                Boosters.Add("sky", -1); armed = null; Hud.I.ChipState("sky", Boosters.Stock("sky"), false);
+                StartCoroutine(Sky(m, s));
+            }
+        }
+
+        IEnumerator Ball(Vector3 hit, float s)
+        {
+            phase = Phase.Booster; if (firstBlastT < 0) firstBlastT = sim.gameT;
+            var camF = cam.transform.forward; camF.y = 0; camF.Normalize();
+            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * 1.925f;
+            ball.GetComponent<MeshRenderer>().sharedMaterial = new Material(chargeMat) { color = C.Hex("#3A3D45") };
+            var pivot = hit + Vector3.up * 13f; var axis = Vector3.Cross(Vector3.up, camF);
+            yield return UI.Tween(0.55f, x => { float a = Mathf.Lerp(0.75f, 0f, x * x); ball.transform.position = pivot + Quaternion.AngleAxis(-a * Mathf.Rad2Deg, axis) * Vector3.down * 13f; });
+            bool clang; var a0 = hit - camF * 1.6f;
+            sim.CapsuleHit(a0, hit + camF * 4f * s, 360f, 1.3f, 3.5f, 1.3f, 60, 14000f, out clang);
+            sim.Loosen(hit, 7.5f, 0.55f); sim.Drive(a0, camF, 9000f, 4.4f); sim.Drive(hit, Vector3.up * 0.2f + camF, 1600f, 7.5f);
+            sim.WakeTarget(); lastBlastT = sim.gameT; hitStop = 0.12f; slowPassLeft = Mathf.Max(slowPassLeft, 0.32f);
+            Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx(clang ? "clang" : "boom", 0.8f); rig.Boom(0.8f, 1);
+            var p0 = ball.transform.position;
+            yield return UI.Tween(1.2f, x => ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f - camF * 6f, x));
+            Destroy(ball);
+            stableT = 0; dudChecked = true;
+        }
+
+        IEnumerator Sky(Member m, float s)
+        {
+            phase = Phase.Booster; if (firstBlastT < 0) firstBlastT = sim.gameT;
+            float roof = 0; foreach (var b in sim.blocks) if (!b.dead && !b.anchor && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f) roof = Mathf.Max(roof, b.P.y + b.half.y);
+            var top = new Vector3(m.P.x, roof, m.P.z);
+            var bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule); DestroyImmediate(bomb.GetComponent<Collider>()); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
+            bomb.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
+            bomb.transform.position = top + Vector3.up * 28f;
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return UI.Tween(0.45f, x => bomb.transform.position = top + Vector3.up * 28f * (1 - x * x));
+            Destroy(bomb);
+            bool clang;
+            sim.CapsuleHit(top, top - Vector3.up * 7.5f * s, 780f, 1.4f, 3.2f, 1f, 80, 9000f, out clang);
+            sim.Blast(top);   // the burst, on the TNT model (web: r 4.4, dmg 300, imp 9000)
+            sim.Loosen(top, 7f, 0.55f); sim.Drive(top + Vector3.up, Vector3.down, 11000f, 7f);
+            Fx.I.Blast(top, 4.4f, 1, C.Hex("#E8CFA6")); rig.Boom(1f, 1); Hud.I.Flash(0.35f);
+            Hud.I.Caption("STRIKE!"); AudioMan.I.Sfx("boom");
+            sim.WakeTarget(); lastBlastT = sim.gameT;
+            stableT = 0; dudChecked = true;
+        }
+
+        // ------------------------------------------------------------------ input
+        void HandleInput()
+        {
+            if (Pointer.Key("b") || Pointer.Key("space")) Blast();
+            if (Pointer.Key("r")) { App.I.PlayLevel(levelIdx, true); return; }
+            if (Pointer.Key("p")) PlacePlan();
+            if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; App.I.PlayLevel(levelIdx, true); return; }
+            float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Wheel(wh);
+            var pts = Pointer.Read();
+            if (pts.Count >= 2)
+            {
+                float d = Vector2.Distance(pts[0].pos, pts[1].pos);
+                if (!pinching) { pinching = true; rig.PinchBegin(d); } else rig.Pinch(d);
+                dragging = true; downId = int.MinValue; return;
+            }
+            pinching = false;
+            if (pts.Count == 0) return;
+            var p = pts[0];
+            if (p.began)
+            {
+                var es = UnityEngine.EventSystems.EventSystem.current;
+                if (es != null && es.IsPointerOverGameObject(p.id < 0 ? -1 : p.id)) { downId = int.MinValue; return; }
+                if (rig.Opening) { rig.TouchDuringOpening(); downId = int.MinValue; return; }
+                downId = p.id; downPos = p.pos; downT = Time.unscaledTime; dragging = false; idleT = 0; rig.DragBegin(p.pos); return;
+            }
+            if (p.id != downId) return;
+            if (!dragging && Vector2.Distance(p.pos, downPos) > 10f * UI.Scale) dragging = true;
+            if (dragging && !p.ended && !lesson1) rig.DragMove(p.pos);
+            if (p.ended)
+            {
+                if (dragging) rig.DragEnd(p.pos);
+                else if (Time.unscaledTime - downT < 0.5f) Tap(p.pos);
+                downId = int.MinValue; dragging = false;
+            }
+        }
+
+        void Tap(Vector2 screen)
+        {
+            if (phase != Phase.Plan) return;
+            // L1 lesson: only the ring takes taps before the first TNT
+            if (lesson1 && tutor != null && charges.Count == 0 && !tutor.Inside(screen)) return;
+            var ray = cam.ScreenPointToRay(screen);
+            Member m = null; Vector3 point = Vector3.zero, normal = Vector3.up;
+            if (Physics.Raycast(ray, out var hit, 500f))
+            {
+                var rb = hit.collider.attachedRigidbody;
+                if (rb != null && byGo.TryGetValue(rb.gameObject, out var mm)) { m = mm; point = hit.point; normal = hit.normal; }
+            }
+            if (armed == "wreck" || armed == "sky") { if (m != null) UseBoosterAt(m, point); return; }
+            // double tap: L1 = place and fire; from L2 = TNT + BLAST. 300 ms / 24 px (L1: 400 ms; in the lesson 600 ms / 40 px)
+            float dtMax = lesson1 ? 0.6f : levelIdx == 0 ? 0.4f : 0.3f, dpMax = (lesson1 ? 40f : 24f) * UI.Scale;
+            bool dbl = Time.unscaledTime - lastTapT < dtMax && Vector2.Distance(screen, lastTapPos) < dpMax;
+            lastTapT = Time.unscaledTime; lastTapPos = screen;
+            if (dbl && charges.Exists(c => !c.fired)) { lastTapT = -9f; Blast(); return; }
+            if (m == null) { if (dbl) rig.ResetFraming(); return; }
+            Place(m, point, normal);
+        }
+
+        // BENCH: the web level's own solution on the same members (unity/BENCH.md)
         void PlacePlan()
         {
             if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
+            EndTutor(); lesson1 = lesson2 = false;
+            stock = Mathf.Max(stock, L.plan.Count);
             foreach (var kv in L.plan)
             {
                 if (kv.Key < 0 || kv.Key >= sim.blocks.Count) continue;
                 var m = sim.blocks[kv.Key]; var n = kv.Value - m.P; n.y = 0;
                 Place(m, kv.Value, n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward);
             }
-            tip = "Web plan placed (" + L.plan.Count + " TNT). BLAST!";
+            Hud.I.ShowBlast(true, true);
+            UI.Toast("Web plan placed (" + L.plan.Count + " TNT). BLAST!");
         }
 
-        void Flash(Vector3 at, float R)
-        {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); g.name = "boom";
-            DestroyImmediate(g.GetComponent<Collider>());
-            g.GetComponent<MeshRenderer>().sharedMaterial = flashMat;
-            g.transform.position = at;
-            g.AddComponent<FlashFx>().R = R;
-            rig.shake = Mathf.Min(1.2f, rig.shake + 0.5f);
-        }
-
-        // ------------------------------------------------------------------ input
-        bool OverGui(Vector2 screenPos)
-        {
-            var p = new Vector2(screenPos.x, Screen.height - screenPos.y);
-            foreach (var r in guiRects) if (r.Contains(p)) return true;
-            return false;
-        }
-
-        void HandleInput()
-        {
-            if (Pointer.Key("b") || Pointer.Key("space")) Blast();
-            if (Pointer.Key("r")) Load(slotIdx);
-            if (Pointer.Key("n")) Load(slotIdx + 1);
-            for (int i = 0; i < LevelData.Slots.Length; i++) if (Pointer.Key(LevelData.Slots[i].ToString())) Load(i);
-            if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; Load(slotIdx); }
-            if (Pointer.Key("f1")) showDebug = !showDebug;
-            if (Pointer.Key("p")) PlacePlan();
-            float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Zoom(Mathf.Pow(0.9f, wh));
-
-            var pts = Pointer.Read();
-            if (pts.Count >= 2)
-            {   // pinch
-                float d = Vector2.Distance(pts[0].pos, pts[1].pos);
-                if (pinchD > 0 && d > 1) rig.Zoom(pinchD / d);
-                pinchD = d; dragging = true; downId = int.MinValue; return;
-            }
-            pinchD = 0;
-            if (pts.Count == 0) return;
-            var p = pts[0];
-            if (p.began) { if (OverGui(p.pos)) { downId = int.MinValue; return; } downId = p.id; downPos = p.pos; lastPos = p.pos; downT = Time.unscaledTime; dragging = false; return; }
-            if (p.id != downId) return;
-            if (!dragging && Vector2.Distance(p.pos, downPos) > 12f * Mathf.Max(1f, Screen.dpi / 160f)) dragging = true;
-            if (dragging && !p.ended) { rig.Orbit(PointerDelta(p.pos)); }
-            lastPos = p.pos;
-            if (p.ended)
-            {
-                if (!dragging && Time.unscaledTime - downT < 0.5f && phase == Phase.Plan) TryPlace(p.pos);
-                downId = int.MinValue; dragging = false;
-            }
-        }
-
-        Vector2 lastPos;
-        Vector2 PointerDelta(Vector2 pos) { return pos - lastPos; }
-
-        void TryPlace(Vector2 screen)
-        {
-            var ray = cam.ScreenPointToRay(screen);
-            if (!Physics.Raycast(ray, out var hit, 500f)) return;
-            var rb = hit.collider.attachedRigidbody; if (rb == null) return;
-            if (byGo.TryGetValue(rb.gameObject, out var m)) Place(m, hit.point, hit.normal);
-        }
-
-        // ------------------------------------------------------------------ HUD (IMGUI: no UI assets to wire up)
-        GUIStyle big, mid, small, btn;
-        void Styles(float s)
-        {
-            if (big != null && Mathf.Approximately(big.fontSize, Mathf.Round(40 * s))) return;
-            big = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(40 * s), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            big.normal.textColor = Color.white;
-            mid = new GUIStyle(big) { fontSize = Mathf.RoundToInt(22 * s) };
-            small = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(14 * s), alignment = TextAnchor.UpperLeft };
-            small.normal.textColor = Ink;
-            btn = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(26 * s), fontStyle = FontStyle.Bold };
-        }
-
-        static void Fill(Rect r, Color c) { var o = GUI.color; GUI.color = c; GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = o; }
-
-        static void Outlined(Rect r, string t, GUIStyle st, Color fill)
-        {
-            var o = st.normal.textColor; st.normal.textColor = Ink;
-            for (int dx = -2; dx <= 2; dx += 2) for (int dy = -2; dy <= 2; dy += 2) if (dx != 0 || dy != 0) GUI.Label(new Rect(r.x + dx, r.y + dy, r.width, r.height), t, st);
-            st.normal.textColor = fill; GUI.Label(r, t, st); st.normal.textColor = o;
-        }
-
+        // ------------------------------------------------------------------ debug overlay (development builds; F1)
         void OnGUI()
         {
-            if (L == null) return;
-            float W = Screen.width, H = Screen.height, s = Mathf.Min(W / 393f, H / 852f) * 1.0f; s = Mathf.Max(s, 0.6f);
-            Styles(s);
-            guiRects.Clear();
-            float safeTop = Screen.safeArea.yMin > 0 ? H - Screen.safeArea.yMax : 0;
-            // top: level name + destroyed bar with the 85 % mark
-            float bw = W * 0.62f, bh = 26 * s, bx = (W - bw) / 2, by = safeTop + 18 * s;
-            Outlined(new Rect(0, by - 2 * s, W, 30 * s), "LEVEL " + L.slot + "  " + L.name.ToUpperInvariant(), mid, Color.white);
-            by += 34 * s;
-            Fill(new Rect(bx - 3 * s, by - 3 * s, bw + 6 * s, bh + 6 * s), Ink);
-            Fill(new Rect(bx, by, bw, bh), new Color(1, 1, 1, 0.85f));
-            Fill(new Rect(bx, by, bw * pct, bh), pct >= L.target ? Gold : new Color32(0xFF, 0x8A, 0x2B, 255));
-            Fill(new Rect(bx + bw * L.target - 2 * s, by - 6 * s, 4 * s, bh + 12 * s), Ink);   // PASS notch
-            Outlined(new Rect(bx, by, bw, bh), Mathf.FloorToInt(pct * 100) + "%", mid, Color.white);
-            if (L.keepName != null && sim.keepCount > 0) Outlined(new Rect(0, by + bh + 4 * s, W, 24 * s), "Protect " + L.keepName + ": " + Mathf.RoundToInt(coll * 100) + "%", mid, coll > L.keepMax * 0.5f ? new Color(1, 0.4f, 0.4f) : Color.white);
-            // level picker (prototype only): 1 / 2 / 7
-            for (int i = 0; i < LevelData.Slots.Length; i++)
-            {
-                var r = new Rect(W - (LevelData.Slots.Length - i) * 46 * s - 8 * s, by + bh + 34 * s, 42 * s, 38 * s); guiRects.Add(r);
-                if (GUI.Button(r, LevelData.Slots[i].ToString(), btn)) Load(i);
-            }
-            var dbgR = new Rect(8 * s, by + bh + 34 * s, 60 * s, 38 * s); guiRects.Add(dbgR);
-            if (GUI.Button(dbgR, "DBG", btn)) showDebug = !showDebug;
-            if (showDebug && phase == Phase.Plan && wave == 1 && charges.Count == 0)
-            {
-                var plR = new Rect(74 * s, by + bh + 34 * s, 70 * s, 38 * s); guiRects.Add(plR);
-                if (GUI.Button(plR, "PLAN", btn)) PlacePlan();
-            }
-            // tip
-            if (!string.IsNullOrEmpty(tip) && phase == Phase.Plan) Outlined(new Rect(20 * s, H * 0.70f, W - 40 * s, 60 * s), tip, mid, Color.white);
-            // bottom: TNT stock + BLAST
-            float bot = H - (Screen.safeArea.yMin) - 20 * s;
-            var tntR = new Rect(16 * s, bot - 70 * s, 110 * s, 70 * s);
-            Fill(tntR, new Color(0, 0, 0, 0.25f));
-            Outlined(new Rect(tntR.x, tntR.y + 4 * s, tntR.width, 30 * s), "TNT", mid, Tnt);
-            Outlined(new Rect(tntR.x, tntR.y + 30 * s, tntR.width, 40 * s), "x " + stock, big, Color.white);
-            int armed = charges.FindAll(c => !c.fired).Count;
-            var blR = new Rect(W / 2 - 100 * s, bot - 84 * s, 200 * s, 84 * s); guiRects.Add(blR);
-            GUI.enabled = phase == Phase.Plan && armed > 0;
-            var oc = GUI.backgroundColor; GUI.backgroundColor = GUI.enabled ? Tnt : Color.gray;
-            if (GUI.Button(blR, "BLAST!", btn)) Blast();
-            GUI.backgroundColor = oc; GUI.enabled = true;
-            if (wave > 1 && phase == Phase.Plan) Outlined(new Rect(W - 130 * s, bot - 60 * s, 120 * s, 40 * s), "WAVE " + wave, mid, Color.white);
-            // result card
-            if (phase == Phase.Done)
-            {
-                var card = new Rect(W * 0.1f, H * 0.32f, W * 0.8f, 280 * s); guiRects.Add(card);
-                Fill(card, Ink); Fill(new Rect(card.x + 6 * s, card.y + 6 * s, card.width - 12 * s, card.height - 12 * s), won ? new Color32(0xFF, 0xF4, 0xD8, 255) : new Color32(0xFF, 0xE1, 0xDA, 255));
-                Outlined(new Rect(card.x, card.y + 24 * s, card.width, 50 * s), won ? "DEMOLISHED!" : "NOT QUITE", big, won ? Gold : Tnt);
-                Outlined(new Rect(card.x, card.y + 84 * s, card.width, 40 * s), Mathf.FloorToInt(pct * 100) + "% destroyed", mid, Color.white);
-                if (!won) Outlined(new Rect(card.x, card.y + 120 * s, card.width, 30 * s), resultWhy, mid, Color.white);
-                var b1 = new Rect(card.x + 20 * s, card.yMax - 90 * s, card.width / 2 - 30 * s, 70 * s);
-                var b2 = new Rect(card.center.x + 10 * s, card.yMax - 90 * s, card.width / 2 - 30 * s, 70 * s);
-                if (GUI.Button(b1, "RETRY", btn)) Load(slotIdx);
-                if (GUI.Button(b2, won ? "NEXT" : "SKIP", btn)) Load(slotIdx + 1);
-            }
-            // debug overlay: fps, body count, physics ms
-            if (showDebug)
-            {
-                var r = new Rect(8 * s, by + bh + 80 * s, 250 * s, 136 * s);
-                Fill(r, new Color(1, 1, 1, 0.75f));
-                GUI.Label(new Rect(r.x + 6 * s, r.y + 4 * s, r.width, r.height),
-                    "fps " + fps.ToString("0") + "   (" + (1000f / Mathf.Max(1f, fps)).ToString("0.0") + " ms)\n" +
-                    "bodies " + sim.BodyCount() + "  frags " + sim.frags.Count + "\n" +
-                    "bonds " + sim.alivBonds + " / " + sim.links.Count + "  [" + bondMode + ", J]\n" +
-                    "physics " + sim.stepMsAvg.ToString("0.00") + " ms/step x" + sim.stepsThisFrame + "\n" +
-                    "phase " + phase + "  wave " + wave + "  t " + sim.gameT.ToString("0.0") + "\n" + L.webResult, small);
-            }
-        }
-    }
-
-    public class FlashFx : MonoBehaviour
-    {
-        public float R = 3.8f; float t;
-        void Update()
-        {
-            t += Time.deltaTime; float k = t / 0.28f;
-            transform.localScale = Vector3.one * (R * 1.1f * Mathf.Sqrt(Mathf.Clamp01(k)) + 0.1f);
-            if (k >= 1f) Destroy(gameObject);
+            if (!showDebug || sim == null) return;
+            float s = Mathf.Max(1f, Screen.height / 852f);
+            var st = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(12 * s) }; st.normal.textColor = Color.black;
+            var r = new Rect(8 * s, Screen.height * 0.22f, 240 * s, 112 * s);
+            GUI.color = new Color(1, 1, 1, 0.75f); GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white;
+            GUI.Label(new Rect(r.x + 6 * s, r.y + 4 * s, r.width, r.height),
+                "fps " + fps.ToString("0") + "  (" + (1000f / Mathf.Max(1f, fps)).ToString("0.0") + " ms)\n" +
+                "bodies " + sim.BodyCount() + "  frags " + sim.frags.Count + "\n" +
+                "bonds " + sim.alivBonds + " / " + sim.links.Count + "  [" + bondMode + ", J]\n" +
+                "physics " + sim.stepMsAvg.ToString("0.00") + " ms/step x" + sim.stepsThisFrame + "\n" +
+                "phase " + phase + "  wave " + wave + "  " + Mathf.FloorToInt(pct * 100) + "%\n" + L.webResult + "  [P plan]", st);
         }
     }
 }

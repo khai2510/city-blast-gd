@@ -55,7 +55,7 @@ function dump() {
   return {
     format: 'cityblast-level/1', slot: st.level, name: L.name, target: L.target, keepMax: L.keepMax, stock: Object.assign({}, st.stock),
     waves: L.waves || 0, maxWaves: st.waves, tntStart: L.tntStart || null, hint: L.hint || null, ftip: L.ftip || null, yaw: L.yaw || 0,
-    pad: L.pad || null, palette: hex(L.palette), keepName: L.keep && L.keep.name || null, rules,
+    pad: L.pad || null, palette: hex(L.palette), tier: L.tier || null, hard: !!(L.tier === 'H' || L.tier === 'SH' || L.hard), boss: !!L.boss, dbl: !!L.dbl, keepName: L.keep && L.keep.name || null, rules,
     materials: mats,
     counts: { blocks: blocks.length, links: links.length, groups: groups.length },
     blocks, links, groups

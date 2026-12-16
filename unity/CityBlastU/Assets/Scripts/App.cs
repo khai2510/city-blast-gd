@@ -1,0 +1,145 @@
+// The app: cold start (studio card) -> Home -> Play (intro cards first, then the level) -> win: stamp, back Home, the
+// reward coins fly to the Home pill / lose card -> Try Again, Home. Everything is built at runtime (Boot.cs).
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CityBlast
+{
+    public class App : MonoBehaviour
+    {
+        public static App I;
+        public readonly List<LevelInfo> levels = new List<LevelInfo>();
+        readonly Dictionary<int, LevelData> data = new Dictionary<int, LevelData>();
+        Camera cam;
+        CameraRig rig;
+        Game game;
+        GameObject padGo;
+        bool busy;
+
+        static readonly Color Sky = new Color32(0x9F, 0xD6, 0xFF, 255), Fog = new Color32(0xFF, 0xE2, 0xB0, 255);
+        static readonly Color Lawn = new Color32(0x8E, 0xC9, 0x5E, 255), Sand = new Color32(0xF3, 0xD5, 0x8A, 255);
+
+        void Awake()
+        {
+            I = this;
+            Application.targetFrameRate = 60; QualitySettings.vSyncCount = 0; Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Save.Load();
+            gameObject.AddComponent<AudioMan>();
+            UI.Init(this);
+            gameObject.AddComponent<Screens>();
+            gameObject.AddComponent<Hud>();
+            var fx = new GameObject("Fx"); fx.transform.SetParent(transform); fx.AddComponent<Fx>();
+            // camera + light + world (lawn, sand pad)
+            var cg = new GameObject("Main Camera"); cg.tag = "MainCamera"; cg.transform.SetParent(transform);
+            cam = cg.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Sky;
+            rig = cg.AddComponent<CameraRig>(); rig.Setup(cam);
+            var lg = new GameObject("Sun"); lg.transform.SetParent(transform); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.96f, 0.88f); sun.intensity = 1.05f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.55f;
+            lg.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color32(0xFF, 0xF1, 0xD6, 255); RenderSettings.ambientEquatorColor = new Color32(0xE8, 0xD8, 0xC0, 255); RenderSettings.ambientGroundColor = new Color32(0xC9, 0x8F, 0x5A, 255);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = Fog; RenderSettings.fogStartDistance = 90f; RenderSettings.fogEndDistance = 320f;
+            var baseMat = Resources.Load<Material>("Toy"); if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
+            Prim(PrimitiveType.Cube, "Lawn", new Vector3(0, -0.02f, 0), new Vector3(500, 0.02f, 500), new Material(baseMat) { color = Lawn });
+            padGo = Prim(PrimitiveType.Cylinder, "Pad", Vector3.zero, Vector3.one, new Material(baseMat) { color = Sand });
+            // the levels in the build (Resources/Levels/Lxx.json)
+            foreach (var slot in LevelData.Slots)
+            {
+                var L = LevelData.Load(slot); if (L == null) continue;
+                data[levels.Count] = L;
+                levels.Add(new LevelInfo { slot = slot, name = L.name, hard = L.hard, boss = L.boss });
+            }
+            Intros.QuietGrants(Save.D.level + 1);
+            ApplyReduceMotion();
+        }
+
+        GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
+        {
+            var g = GameObject.CreatePrimitive(t); g.name = name; g.transform.SetParent(transform);
+            DestroyImmediate(g.GetComponent<Collider>());
+            g.transform.position = pos; g.transform.localScale = scale;
+            g.GetComponent<MeshRenderer>().sharedMaterial = m;
+            return g;
+        }
+
+        IEnumerator Start()
+        {
+            Screens.I.ShowHome();
+            yield return Screens.I.Studio();
+        }
+
+        public LevelInfo Info(int idx) { return idx >= 0 && idx < levels.Count ? levels[idx] : null; }
+
+        public void ApplyReduceMotion()
+        {
+            bool rm = Save.D.rm;
+            if (Fx.I != null) Fx.I.reduceMotion = rm;
+            if (rig != null) rig.reduceMotion = rm;
+        }
+
+        // ---------------------------------------------------------------- flow
+        public void PlayLevel(int idx, bool retry = false)
+        {
+            if (busy) return;
+            if (idx >= levels.Count) { UI.Toast("More levels soon"); GoHome(0); Screens.I.ShowMap(); return; }
+            StartCoroutine(PlayRun(idx, retry));
+        }
+
+        IEnumerator PlayRun(int idx, bool retry)
+        {
+            busy = true;
+            EndLevel();
+            Screens.I.HideAll();
+            var li = levels[idx];
+            // intro cards for this level show on Play, before the level is built (web INTROFIRST)
+            if (!retry)
+                foreach (var d in Intros.Due(idx + 1, li.hard || li.boss))
+                {
+                    if (d.how == "unlock") yield return Overlays.UnlockCard(Boosters.Get(d.id));
+                    else { yield return Overlays.NewCard(d.title, d.line); var m = Save.D.Intro(d.id); m.c = 1; if (d.mode == "noForce") m.f = 1; Save.Write(); }
+                }
+            var L = data[idx];
+            padGo.transform.position = new Vector3(L.padX, 0.004f, L.padZ);
+            padGo.transform.localScale = new Vector3(L.padR * 2.4f, 0.004f, L.padR * 2.4f);   // the pad x 1.2 (CAM-ALL)
+            var g = new GameObject("Level " + (idx + 1)); g.transform.SetParent(transform);
+            game = g.AddComponent<Game>();
+            game.Begin(idx, L, rig, retry);
+            busy = false;
+        }
+
+        void EndLevel()
+        {
+            if (game != null) { Destroy(game.gameObject); game = null; }
+            Hud.I.Teardown();
+            Time.timeScale = 1f;
+        }
+
+        public void GoHome(int pay)
+        {
+            EndLevel();
+            Screens.I.ShowHome();
+            if (pay > 0) StartCoroutine(PayFly(pay));
+        }
+
+        // on Home: "+N" at (50 %, 45 %), up to 10 coins fly to the pill (400 ms each, 60 ms apart), the counter counts up
+        IEnumerator PayFly(int pay)
+        {
+            var pill = Screens.I.HomeCoinPill; if (pill == null) yield break;
+            var num = pill.GetComponentInChildren<UnityEngine.UI.Text>();
+            int start = Save.D.coins - pay; if (num != null) num.text = start.ToString();
+            var plus = UI.Txt("plus", UI.root, "+" + pay, 32, C.Gold, true, TextAnchor.MiddleCenter, C.Ink, 4); UI.Place(plus.rectTransform, new Vector2(0.5f, 0.55f), Vector2.zero, new Vector2(200, 50));
+            int n = Mathf.Min(10, pay); int got = 0;
+            var from = new Vector2(Screen.width * 0.5f, Screen.height * 0.55f);
+            for (int i = 0; i < n; i++)
+            {
+                int k = i;
+                Hud.I.FlyCoin(from, pill, () => { got++; if (num != null) num.text = (start + Mathf.RoundToInt(pay * (float)got / n)).ToString(); AudioMan.I.Sfx("coin", 0.5f); UI.Bump(pill); Services.Haptics.Play(got == n ? "coin_last" : "coin_tick"); });
+                yield return new WaitForSecondsRealtime(0.06f);
+            }
+            yield return new WaitForSecondsRealtime(0.8f);
+            Destroy(plus.gameObject);
+            Screens.I.Refresh();
+        }
+    }
+}
