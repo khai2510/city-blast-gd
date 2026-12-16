@@ -61,7 +61,7 @@ Chỉ commit đã qua gate mới rời khỏi máy. Commit bị revert không ba
 - `NEEDS_REVIEW.md`: câu hỏi cho Khai kèm khuyến nghị (cùng tinh thần "Cần Khai" của AUTO.md).
 - `handoff.md`: người vừa commit (Claude hoặc Gemini) ghi: đã đổi gì, người kia cần test gì, level nào.
 - `reports/test-<thời gian>.md`: người test ghi (Gemini cho commit Claude, Claude cho commit Gemini). `reports/research-<ngày>.md`: Gemini ghi.
-- Quyền Gemini (`.gemini/settings.json`, mục `mcpServers.<tên server Unity>`): `includeTools` chỉ gồm `read_console`, `find_gameobjects`, `find_in_file`, `get_sha`, `run_tests`, `get_test_job`, `manage_profiler`, `unity_docs`, `unity_reflect`, `debug_request_context`, và `manage_editor` (chỉ để vào/thoát Play mode). Ảnh chụp bằng `screencapture -x` của macOS, không qua MCP. Mọi tool tạo/sửa/xoá (`manage_gameobject`, `manage_scene`, `manage_script`, `create_script`, `execute_code`, `batch_execute`, `manage_asset`…) bị loại.
+- Quyền Unity MCP (Khai 16/12): **không giới hạn tool**, cho cả Claude và Gemini; không tắt tool nào trong cửa sổ MCP for Unity (tắt ở đó áp cho mọi client). Mỗi người chỉ sửa phần của mình (§2b). Lớp chặn là gate 4 (`git status` + commit mới theo phần) và revert về `cg-pre-*`. `ProjectSettings/` được track trong git để mọi thay đổi settings đều hiện ra; thứ ngoài repo (EditorPrefs, PlayerPrefs) không kiểm được, chấp nhận rủi ro đó.
 - Script: `unity/.loop/tick-claude.sh`, `tick-gemini.sh`, `backup.sh`; cấu hình `unity/.loop/config`.
   Sau setup, Claude **không sửa** script, config, quyền, lịch: đề xuất vào NEEDS_REVIEW.
 

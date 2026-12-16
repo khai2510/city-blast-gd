@@ -11,7 +11,7 @@ Luật chung của dự án (đứng trên file này): `city-blast/CLAUDE.md`, `
   trong file chung `Hud.cs`, `Screens.cs`, `Overlays.cs` chỉ phần **nhìn** (màu, sprite, vị trí, cỡ chữ), không đổi luồng, số, điều kiện.
 - Không sửa code phần gameplay (`Sim.cs`, `Game.cs`, `LevelData.cs`, `Resources/Levels/`, `CameraRig.cs`, `App.cs`, `Boot.cs`, `Pointer.cs`, `Save.cs`, `Economy.cs`, `Services.cs`, `AudioMan.cs`, `MiniJson.cs`), scene, level, test. Cần đổi ở đó → việc `proposed` cho Claude.
 - Được commit thay đổi phần art lên `ws-unity` (`unity: [U-id] art: …`), **không push** (chỉ gate push); không đụng store, tiền, tài khoản, đăng bài.
-- Unity MCP: chỉ đọc trạng thái, Play mode, chạy test. Không tạo/sửa/xoá GameObject, script, scene, asset qua MCP (file phần art thì sửa thẳng trên đĩa). Chụp màn hình bằng `screencapture -x`.
+- Unity MCP: mở đủ tool (Khai 16/12), nhưng chỉ dùng để làm việc trong phần của bạn (§2b) và để test. Không sửa GameObject/scene/script/asset ngoài phần art; không đổi ProjectSettings, Packages, Preferences; **không tắt tool trong cửa sổ MCP for Unity** (tắt ở đó là chặn cả Claude). Lớp chặn là script kiểm `git status` sau lượt.
 - Sau mỗi lượt, script kiểm `git status`: file nào bạn đổi ngoài vùng được ghi sẽ bị trả lại và lượt đó tính là FAIL.
 - Repo public: không đưa ảnh, video, tên của game khác (kể cả game tham khảo) vào repo.
 - Không thêm gì mới vào game (D-blast-NONEW). Ý tưởng mới = đề xuất trong report.
