@@ -26,6 +26,7 @@ namespace CityBlast
         public static Font head, body, bodyBold;
         static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
         static MonoBehaviour runner;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { canvas = null; root = null; head = body = bodyBold = null; sprites.Clear(); runner = null; toastT = null; toastBg = null; toastC = null; }
 
         // 9-slice borders (texture px) for the stretchable art: pills get round caps = half their height
         static Vector4 Border(string n, Texture2D t)
@@ -62,7 +63,7 @@ namespace CityBlast
             cs.referenceResolution = new Vector2(393, 852); cs.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight; cs.matchWidthOrHeight = 0.5f;
             g.AddComponent<GraphicRaycaster>();
             root = (RectTransform)g.transform;
-            if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() == null)
+            if (EventSystem.current == null)
             {
                 var es = new GameObject("EventSystem", typeof(EventSystem));
 #if ENABLE_INPUT_SYSTEM
@@ -131,9 +132,9 @@ namespace CityBlast
         public static Button Btn(string name, Transform parent, string sprite, string label, float fontSize, Action onClick, Color? labelCol = null, Color? ol = null)
         {
             var im = Img(name, parent, sprite);
-            var b = im.gameObject.AddComponent<Button>(); b.targetGraphic = im;
+            var b = im.gameObject.AddComponent<Button>(); b.targetGraphic = im; b.navigation = new Navigation { mode = Navigation.Mode.None };
             var cb = b.colors; cb.pressedColor = new Color(0.85f, 0.85f, 0.85f); cb.disabledColor = new Color(0.6f, 0.6f, 0.6f, 0.75f); b.colors = cb;
-            b.onClick.AddListener(() => { AudioMan.I?.Sfx("tap", 0.6f); Services.Haptics.Play("ui_tap"); onClick?.Invoke(); });
+            b.onClick.AddListener(() => { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null); if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.6f); Services.Haptics.Play("ui_tap"); onClick?.Invoke(); });
             if (label != null) { var t = Txt("label", im.transform, label, fontSize, labelCol ?? Color.white, true, TextAnchor.MiddleCenter, ol ?? C.BtnOl, 3); Stretch(t.rectTransform); }
             return b;
         }

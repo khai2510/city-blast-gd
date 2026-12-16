@@ -58,7 +58,7 @@ namespace CityBlast
 
     public class Sim : MonoBehaviour
     {
-        public LevelData L;
+        [System.NonSerialized] public LevelData L;
         public BondMode mode = BondMode.Spring;
         public readonly List<Member> blocks = new List<Member>();
         public readonly List<Member> frags = new List<Member>();

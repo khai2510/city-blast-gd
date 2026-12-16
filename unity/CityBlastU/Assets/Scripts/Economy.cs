@@ -7,8 +7,8 @@ namespace CityBlast
 {
     public static class Config
     {
-        public const bool IAP_READY = false;   // web: hidden in the store build (Shop, No Ads, Restore, Fail Offer, coin "+")
-        public const bool ADS_READY = false;   // web: rewarded / interstitial off
+        public static readonly bool IAP_READY = false;   // web: hidden in the store build (Shop, No Ads, Restore, Fail Offer, coin "+")
+        public static readonly bool ADS_READY = false;   // web: rewarded / interstitial off
         public const float PASS = 0.85f;
     }
 

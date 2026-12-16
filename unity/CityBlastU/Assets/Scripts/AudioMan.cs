@@ -12,6 +12,7 @@ namespace CityBlast
     public class AudioMan : MonoBehaviour
     {
         public static AudioMan I;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }
         AudioSource musA, musB, sfx, voice;
         AudioLowPassFilter lp;
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();

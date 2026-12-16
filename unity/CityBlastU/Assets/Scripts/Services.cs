@@ -70,6 +70,7 @@ namespace CityBlast
 
     public static class Services
     {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); IAP = new StubIAP(); Analytics = new LogAnalytics(); Haptics = new StubHaptics(); log.Clear(); }
         public static IAds Ads = new StubAds();
         public static IIAP IAP = new StubIAP();
         public static IAnalytics Analytics = new LogAnalytics();

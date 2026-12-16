@@ -11,6 +11,7 @@ namespace CityBlast
     public class Screens : MonoBehaviour
     {
         public static Screens I;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }
         RectTransform home, map, upg, settings, shop;
         Text homeCoins, signText, playSub, upgCoins, mapCoins;
         Image playImg;
@@ -74,8 +75,8 @@ namespace CityBlast
             var l1 = UI.Txt("city", logo, "CITY", 110, Color.white, true, TextAnchor.UpperCenter, C.Ink, 10); UI.Stretch(l1.rectTransform);
             var l2 = UI.Txt("blast", logo, "BLAST!", 150, C.Gold, true, TextAnchor.LowerCenter, C.Ink, 12); UI.Stretch(l2.rectTransform);
             // crane sign "LEVEL N" (swings +-2 deg), opens the Map
-            var sign = UI.Node("sign", plate); PlatePx(sign, 437 - 70, 452 - 30, 140, 60);
-            signText = UI.Txt("t", sign, "LEVEL 1", 40, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 6); UI.Stretch(signText.rectTransform);
+            var sign = UI.Node("sign", plate); PlatePx(sign, 437 - 62, 452, 124, 64);
+            signText = UI.Txt("t", sign, "LEVEL 1", 36, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 5); UI.Stretch(signText.rectTransform);
             var sb = sign.gameObject.AddComponent<Image>(); sb.color = new Color(0, 0, 0, 0); var sbb = sign.gameObject.AddComponent<Button>(); sbb.onClick.AddListener(ShowMap);
             sign.gameObject.AddComponent<Swing>();
             // Map bubble

@@ -14,6 +14,7 @@ namespace CityBlast
     public class Hud : MonoBehaviour
     {
         public static Hud I;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }
         public RectTransform root;
         Text tntN, pillT, meterPct, coinN, tipT, captionT;
         RectTransform tntCard, meter, meterFill, notch, coinPill, tip, blastR, pauseR;

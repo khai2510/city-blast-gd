@@ -31,7 +31,7 @@ namespace CityBlast
         // gestures
         float dragYaw0; Vector2 dragStart; bool dragH, dragV; float pan0; float pinchZ0, pinchD0;
         // feel
-        float trauma, kickT, kickPx, rollT, roll, timberT = -1f, timberYaw;
+        float trauma, kickT, kickPx, rollT, roll, timberT = -1f;
         public bool collapseMode;   // boom / settle: focus follows what still stands
         public float standingH;
 
@@ -198,7 +198,7 @@ namespace CityBlast
             kickPx = Mathf.Max(kickT > 0 ? kickPx * kickT / 0.25f : 0, 8f * scale / wn); kickT = 0.25f;
         }
         public void SmallBoom(float add) { if (!reduceMotion) trauma = Mathf.Min(1.2f, trauma + add); }
-        public void Timber(float dur) { timberT = 0; rollT = dur; timberYaw = 0; }
+        public void Timber(float dur) { timberT = 0; rollT = dur; }
 
         // ------------------------------------------------------------------ per frame
         void LateUpdate() { Apply(Time.deltaTime); }

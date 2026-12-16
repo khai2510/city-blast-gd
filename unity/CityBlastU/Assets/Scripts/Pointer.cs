@@ -15,6 +15,11 @@ namespace CityBlast
     public static class Pointer
     {
         static readonly List<Pt> list = new List<Pt>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { list.Clear();
+#if ENABLE_INPUT_SYSTEM
+            enhanced = false;
+#endif
+ }
 #if ENABLE_INPUT_SYSTEM
         static bool enhanced;
 #endif
