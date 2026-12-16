@@ -1,0 +1,88 @@
+[
+ {
+  "name": "Department Store",
+  "bp": "E18",
+  "tier": "N",
+  "f": 7,
+  "kind": "scene",
+  "hero": "A",
+  "heroId": "G7-E18",
+  "teaches": "ground-floor",
+  "target": 0.9,
+  "yaw": 0.12,
+  "d": 1,
+  "fillMax": 0.73,
+  "sf": [],
+  "pattern": "legs: a three-storey store on a glass shop floor; two neighbouring ground piers lean it over whole; a shop house each side",
+  "parts": [
+   {
+    "id": "A",
+    "kind": "g7store",
+    "x": 0,
+    "z": 0,
+    "hx": 6.2,
+    "hz": 4.4,
+    "n": 3,
+    "h0": 4.6,
+    "h1": 3.6,
+    "hold": 1.5,
+    "bg": 95
+   },
+   {
+    "id": "B",
+    "kind": "g7shop",
+    "x": -9.8,
+    "z": 0,
+    "hx": 2.2,
+    "hz": 3.4,
+    "bg": 96,
+    "col": 13201742,
+    "awA": 4165466
+   },
+   {
+    "id": "C",
+    "kind": "g7shop",
+    "x": 9.8,
+    "z": 0,
+    "hx": 2.2,
+    "hz": 3.4,
+    "bg": 97,
+    "col": 14263132,
+    "awA": 14173230
+   }
+  ],
+  "tanks": [],
+  "charges": {
+   "tnt": 40
+  },
+  "tip": "",
+  "ftip": "Take the ground floor. The rest follows.",
+  "sol": [
+   [
+    "tnt",
+    "A:z+",
+    0,
+    0
+   ],
+   [
+    "tnt",
+    "A:z+",
+    0,
+    1
+   ],
+   [
+    "tnt",
+    "B:z+",
+    0,
+    0
+   ],
+   [
+    "tnt",
+    "C:z+",
+    0,
+    0
+   ]
+  ],
+  "tntStart": 12
+ }
+]

@@ -49,10 +49,21 @@ Hỏi: **kiến trúc thật nào tự nhiên đã có cái kết cấu mà bài
 | Giữ toà xanh, mở đường | toà chính bị các khối khác che chân | nhà hát: sảnh, khán phòng, tháp sân khấu trên một trục (H3 Grand Stage) |
 | Domino | một dãy nhà hẹp, cao, khe đều | phố cổ bên kênh (H4 Canal Row) |
 | Vỏ và lõi | mặt dựng mỏng, lõi bê tông giữa | tháp văn phòng kính có lõi (H5 Glass Spine) |
+| Dỡ từ trên xuống | nhiều bậc, bậc dưới bị bậc trên đè | kim tự tháp bậc có đền trên đỉnh (H6 Sun Steps) |
 
 Nguồn: `levels-gd/LANDMARKS.md` (10 dáng công trình, mỗi dáng ghép với một mẫu độ khó). Trước khi chốt:
 - kiểm không trùng landmark đã có trong game (F01 tháp đồng hồ, F02 tháp nghiêng, F04 đĩa bay, F07 tháp đôi, F16 Art Deco, F24 toà bàn là…). H1 từng bỏ tháp đồng hồ vì trùng F01;
 - chỉ lấy dáng và vật liệu; tên, tỷ lệ, chi tiết là của mình.
+
+**Chống trùng (bắt buộc từ H6, 13/12).** Trước khi đưa phương án cho Khai:
+1. Lập danh sách tên mọi màn đang có trong game, cả easy (E), old (O), hard (H) và landmark F: đọc trường `name` trong `release/g7-*-levels.json`, các `levels-gd/*/1-GD-SPEC.md` đang làm dở, và các landmark F trong `levels-gd/LANDMARKS.md`. Lệnh nhanh:
+   ```bash
+   python3 -c "import json,glob;[print(f.split('/')[-1],[x['name'] for x in json.load(open(f))]) for f in glob.glob('city-blast/release/g7-*-levels.json')]"
+   ```
+2. Mỗi phương án: so **loại công trình** (đài thiên văn, tháp nước, tháp đôi…) chứ không chỉ so tên. Cùng loại công trình là trùng, dù khác tên.
+3. Chỉ đưa Khai 3 phương án đã qua bước 1–2, mỗi phương án một bài học khác các màn đã có.
+
+Bài học rút ra ở H6: lần đầu đưa "tháp quật đổ sảnh" (trùng H2), rồi "đài thiên văn" (trùng E05 Star Dome) và "tháp nước" (trùng E09 High Cistern), vì chỉ nhớ danh sách thay vì đọc file. Khai phải hỏi lại "hướng toà nhà này đã từng làm rồi". Đọc file trước, đừng đoán.
 
 ## Bước 4. Kết cấu theo bài học (chỗ đặt độ khó)
 

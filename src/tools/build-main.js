@@ -123,6 +123,10 @@ const STEPS = [
     src: ['main/ui1204-patch.js', 'gemart/ui1204.css', 'gemart/ux1208.js', 'gemart/assets-p1/ribbon-hard.webp', 'gemart/assets-p1/btn-green-l.webp', 'gemart/assets-p1/btn-green-m.webp', 'gemart/assets-p1/btn-green-r.webp', 'gemart/assets-p1/pill-coin-l.webp', 'gemart/assets-p1/pill-coin-m.webp', 'gemart/assets-p1/pill-coin-r.webp', 'gemart/assets-p1/card-keep.webp', 'gemart/assets-p1/node-open-hard.webp'], marks: ['<!-- main/ui1204.js -->', 'ui1204Css'] },
   { id: 'lvart', what: 'Level Art polish (Khai 08/12): approved levels 1-5, building outlook only (member tint, decor colours, decor dropped / added); same bodies, same physics; ?lvart=0 = off', run: ['main/lvart-patch.js', '$IN', '$OUT'],
     src: ['main/lvart-patch.js', 'main/lvart.js'], marks: ['<!-- main/lvart.js -->', '// ---- main/lvart.js', '// ---- end main/lvart.js'] },
+  // ---- Antigravity AG-4 (D-blast-AGART3, 16/12): Playful v6 3D textures (T-LOT, T-GRASS, T-BRICK, T-SKY); visual only, ?agtex=0 = off
+  { id: 'ag-v6-tex', what: 'AG-4 Playful v6 level textures (T-LOT, T-GRASS, T-BRICK, T-SKY); visual only, zero physics changes; ?agtex=0 = off', run: ['ag/ag-v6-tex-patch.js', '$IN', '$OUT'],
+    src: ['ag/ag-v6-tex-patch.js', 'ag/ag-v6-tex.js', 'gemart/assets-ag/T-LOT.webp', 'gemart/assets-ag/T-GRASS.webp', 'gemart/assets-ag/T-BRICK.webp', 'gemart/assets-ag/T-SKY.webp'],
+    marks: ['<!-- src/ag/ag-v6-tex.js -->', '// ---- src/ag/ag-v6-tex.js', '// ---- end src/ag/ag-v6-tex.js', 'id="agTexCss"'] },
 ];
 if (process.argv.includes('--list')) { STEPS.forEach((s, i) => console.log(String(i + 1).padStart(2) + '. ' + s.id.padEnd(15) + s.what)); process.exit(0); }
 const OUT = path.resolve(process.argv[2] || G('checkpoints', 'index-main.html'));

@@ -5,7 +5,7 @@ description: Thiết kế, dựng và kiểm một màn khó (hard / super hard)
 
 # City Blast: làm một màn khó
 
-Skill này là cách Mac đã làm 5 màn khó H1–H5 (20–21/11/2026): **cách nghĩ ý tưởng, cách dựng, và tiêu chí chấm.**
+Skill này là cách Mac đã làm 6 màn khó H1–H6 (20/11–13/12/2026): **cách nghĩ ý tưởng, cách dựng, và tiêu chí chấm.**
 - Repo: `khai2510/city-blast-gd`, thư mục `city-blast/`.
 - Mac chỉ **làm** màn khó, gọi bằng mã H1, H2…
 - Vị trí màn trong game do Agents-Game quyết định. Bản chính W6863 chỉ Agents-Game đăng, và chỉ khi Khai OK.
@@ -28,13 +28,13 @@ Phải có:
 ## Quy trình (mỗi màn một lượt, xong màn nào gửi Khai màn đó)
 
 0. **Chuẩn bị:** `git pull --rebase`. Đọc `city-blast/CLAUDE.md`, `LEARNINGS.md` (hết), `levels-gd/LEVEL-PROCESS.md`, `levels-gd/HERO-PROCESS.md`, `levels-gd/STANDARD-1204.md`. Tra nhanh hàm hay cơ chế: `node city-blast/graph/q.js <từ khoá>`.
-1. **Ý tưởng và spec** (`levels-gd/Hxx/1-GD-SPEC.md`). Bắt đầu từ **bài học một câu**, rồi mới chọn công trình, kết cấu và vai từng toà. Chi tiết: [references/ideation.md](references/ideation.md).
+1. **Ý tưởng và spec** (`levels-gd/Hxx/1-GD-SPEC.md`). Bắt đầu từ **bài học một câu**, rồi mới chọn công trình, kết cấu và vai từng toà. **Đọc danh sách công trình đã có trong game trước khi đề xuất**, đưa Khai chọn 3 phương án không trùng loại công trình. Chi tiết: [references/ideation.md](references/ideation.md).
 2. **Bản vẽ Figma**: mặt đứng đúng tỷ lệ, bảng vai trò, bảng "vì sao không thắng một lượt", mặt bằng có hướng đổ. Chụp ảnh lưu `Hxx/<tên>-fig.png`.
 3. **Dựng trong game**: builder riêng `g7…` trong `pipeline7/engine.js`, rồi `make-level.mjs` → `level.json`. Chi tiết và các bẫy: [references/build-and-test.md](references/build-and-test.md).
 4. **Kiểm bằng tester** (`pipeline7/run.mjs`, cộng bài riêng của màn) và bằng mắt (ảnh mở màn, cận cảnh). Tiêu chí chấm: [references/criteria.md](references/criteria.md).
 5. **Gửi Khai**: link test `CDNLd5gsjLaTaPGT7W4pes` (Mac đăng), kèm ảnh mở màn, ảnh sau đợt nổ đầu, bản vẽ Figma, bảng số đo. Viết `Hxx-SUMMARY.md`, ghi bài học mới vào cuối mục liên quan trong `LEARNINGS.md`. Cảm nhận của Khai khi chơi là vòng cuối; ngân sách TNT chỉnh sau vòng này.
 
-Năm màn đã làm, mỗi màn: bài học, cơ chế, chuỗi wow, số đo, lỗi gặp. Xem [references/cases.md](references/cases.md). Đọc trước khi bắt đầu màn mới, để không lặp bài học và không lặp lỗi.
+Sáu màn đã làm, mỗi màn: bài học, cơ chế, chuỗi wow, số đo, lỗi gặp. Xem [references/cases.md](references/cases.md). Đọc trước khi bắt đầu màn mới, để không lặp bài học và không lặp lỗi.
 
 ## Luật cứng (không được vi phạm)
 
