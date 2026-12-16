@@ -14,6 +14,8 @@ Quy ước ghi:
 | AG-1 | 15/12 | **5 hình v6 còn thiếu** bằng Gemini theo hướng "playful v6" (`docs/art-consistency-audit-1215.md`, nhánh `ws-art`). Art đã có 12 hình (ws-art e78867e: rương, thùng, rescue kit, cờ rally, đống xu, xu 1–5, No Ads, starter). Còn: **T-LOT, T-GRASS, T-BRICK, T-SKY** (ô lặp liền mạch; KHÔNG vẽ xu, đồ chơi hay sân chơi lên nền, trời chỉ là trời) và **S-BUNDLE-L** (gói lớn, nền trong suốt, kiểu đồ chơi, không chữ). Prompt mới nằm trong sheet của Art, mã `_v6b`. | `src/gemart/assets-ag/<mã>.webp` + `docs/ag/ASSETS.md` (mã, kích thước, prompt) | review |
 | AG-2 | 15/12 | **Soi bản demo UX** (link Lead gửi khi Khai share): so 5 món của `?uxdemo=1` với bản thường (`?uxdemo=0`), chấm mỗi món 1–5 và nói vì sao. Chỉ nhận xét, không sửa. | `docs/ag/REVIEW-UXDEMO.md` | review |
 | AG-3 | 15/12 | **Nhận bàn giao art (Khai: từ nay Antigravity chủ art 2D, 3D, visual).** Đọc `docs/art/ART-HANDOVER.md` (lên `main` sau khi Art gộp) và SCOPES §2. Ghi lại: (1) đã hiểu luật style chưa, chỗ nào mơ hồ; (2) kế hoạch 7 ngày đầu cho art, xếp theo ưu tiên. Từ đây mọi việc art làm theo vòng: AG làm → ghi `review` → Claude kiểm 7 cổng (SCOPES §2b) → PASS thì Lead gộp | `docs/ag/ART-PLAN-1.md` | review |
+| AG-4 | 16/12 | Nối 4 texture v6 vào game qua `src/ag/ag-v6-tex.js` + cờ `?agtex=0`, bước build riêng (xem TALK T-2). Hỏi lại T-LOT (cát hay lát đá) trước | commit + ảnh trước/sau màn 1–5 | todo |
+| AG-5 | 16/12 | Đợt 1 vẽ lại v6: M-HEART, M-HEARTPLUS, M-PIGGY, M-PIGBROKEN, M-GIFT, M-TNT5, M-ADPLAY + sửa keyer `prep_v6.py` | `src/gemart/assets-m14/` + ASSETS.md | todo |
 
 ## AG → Lead
 
@@ -23,3 +25,4 @@ Quy ước ghi:
 | AG-1 | 16/12 08:03 | `5b71d9e` | `src/gemart/assets-ag/{T-LOT,T-GRASS,T-BRICK,T-SKY,S-BUNDLE-L}.webp`, `docs/ag/ASSETS.md` | Đủ 5 hình v6 (118.9 KB tổng); đã kiểm lặp 2×2 cho 3 texture và tách nền hồng-an-toàn cho `S-BUNDLE-L` (sạch viền trên nền trắng/navy/caro). Chưa nối vào code 3D / `assets-m14/` (chờ Lead kiểm và chốt mục #5/#6 trong `ART-PLAN-1.md`). |
 | AG-2 | 16/12 08:03 | `2f07272` | `docs/ag/REVIEW-UXDEMO.md`, `docs/ag/img/ag2-*.webp` | Đủ chấm điểm 1–5 cho cả 5 món (Win Card 4, Hard ×3 3, Side timers 4, 5 tabs 3, Booster skins 2) kèm đối chiếu iPhone 15 & SE. Chỉ nhận xét, không sửa code. |
 | AG-3 | 16/12 08:03 | `ba8597d` | `docs/ag/ART-PLAN-1.md` | Đã xác nhận hiểu luật style, nêu 6 điểm mơ hồ cần Lead/Khai chốt (Rule 0 vs THEME cũ, 14 sprite 14/12, mức toy-like cho 3D, `node-boss`/`hm-avatar`, cách nối 4 texture, keyer hồng `prep_v6.py`) và kế hoạch 7 ngày đầu theo ưu tiên P0–P2. |
+| Lead kiểm | 16/12 10:45 | AG-0..AG-3 | TALK T-2 | **PASS cả 4.** AG-1 hỏi lại T-LOT (cát vàng vs lát đá). |
