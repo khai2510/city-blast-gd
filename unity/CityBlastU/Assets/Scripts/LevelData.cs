@@ -49,6 +49,8 @@ namespace CityBlast
         public float target, keepMax, yawDeg, padX, padZ, padR;
         public Color palette;
         public bool hard7;
+        // g7 hit7 (members that shrug off TNT and break from impacts of another part landing on them)
+        public HashSet<string> hit7Keys; public float hit7Armor = 0.97f, hit7F = 3f, hit7Reach = 0.6f; public bool hit7Self, hit7Drums;
         // constants
         public float gravity, dt, crushN, tiltMaxDeg, standDrop, groundY, impactMin, impactBase, impactMul;
         public int solverIt, pgsIt, maxFrag;
@@ -61,7 +63,19 @@ namespace CityBlast
         public List<KeyValuePair<int, Vector3>> plan = new List<KeyValuePair<int, Vector3>>();   // the level's own solution: host body, point
         public string webResult = "";   // what the web build scored with that plan (export time)
 
-        public static readonly int[] Slots = { 1, 2, 7 };
+        // every exported level in Resources/Levels (Lxx.json), in slot order: adding a level = exporting it, no code change
+        static int[] slots;
+        public static int[] Slots
+        {
+            get
+            {
+                if (slots != null) return slots;
+                var l = new List<int>();
+                foreach (var t in Resources.LoadAll<TextAsset>("Levels"))
+                    if (t.name.Length > 1 && t.name[0] == 'L' && int.TryParse(t.name.Substring(1), out var n)) l.Add(n);
+                l.Sort(); slots = l.ToArray(); return slots;
+            }
+        }
 
         static Vector3 V(object o) { var a = o as List<object>; return new Vector3((float)(double)a[0], (float)(double)a[1], -(float)(double)a[2]); }
         static Quaternion Q(object o) { var a = o as List<object>; return new Quaternion(-(float)(double)a[0], -(float)(double)a[1], (float)(double)a[2], (float)(double)a[3]); }
@@ -81,6 +95,13 @@ namespace CityBlast
                 yawDeg = -j.F("yaw") * Mathf.Rad2Deg, palette = Col(j.S("palette")), tnt = j.O("stock").I("tnt"),
                 hard7 = j.O("rules") != null && j.O("rules").Has("hard7")
             };
+            var h7 = j.O("rules") != null ? j.O("rules").O("hit7") : null;
+            if (h7 != null)
+            {
+                L.hit7Keys = new HashSet<string>(); foreach (var k7 in h7.A("keys")) L.hit7Keys.Add(k7 as string);
+                if (h7.F("armor") > 0) L.hit7Armor = h7.F("armor"); if (h7.F("f") > 0) L.hit7F = h7.F("f"); if (h7.F("reach") > 0) L.hit7Reach = h7.F("reach");
+                L.hit7Self = h7.B("self"); L.hit7Drums = h7.B("drums");
+            }
             var pad = j.O("pad");
             if (pad != null) { L.padX = pad.F("dx"); L.padZ = -pad.F("dz"); L.padR = pad.F("r", 12f); } else L.padR = 14f;
             var k = j.O("constants");

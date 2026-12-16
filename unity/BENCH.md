@@ -1,4 +1,4 @@
-# Web vs Unity bench plan (slots 1, 2, 7)
+# Web vs Unity bench plan (slots 1–5)
 
 Goal: give Khai three numbers per level to decide the port: **fps on a weak phone**, **collapse feel**, **% destroyed for the
 same TNT plan**. Same levels, same TNT, same phone.
@@ -12,14 +12,16 @@ scored with it at export time:
 |---|---|---|---|
 | 1 | Twin Mills | 2 / 4 | 97.0 %, WIN in wave 1 |
 | 2 | Pit Head | 10 / 13 | 93.9 %, WIN in wave 1 |
-| 7 | Grain Elevators | 14 / 19 | 51.0 % after wave 1 |
+| 3 | Market Hall | 6 / 14 | 91.1 %, WIN in wave 1 |
+| 4 | Lighthouse | 10 / 12 | 98.6 %, WIN in wave 1 |
+| 5 | Red Barn | 10 / 15 | 98.2 %, WIN in wave 1 |
 
 Unity: load the level, press **P** (or PLAN), **B**, wait for the end of the wave, note the % (the debug overlay shows the web
 number next to it). Do it **5 times per level and per bond mode** (Spring, then **J** for Rigid). PhysX is deterministic on
 one machine with the same inputs, so 5 runs should match; if they don't, note the spread.
 
 Pass mark for "the port keeps the levels": every level within **±5 points** of the web and on the **same side of 85 %**
-(L1 and L2 WIN in one wave, L7 below 85 % after wave 1). Outside that, the levels need retuning in Unity (bond k / capacities,
+(every level WINs in one wave with its plan). Outside that, the levels need retuning in Unity (bond k / capacities,
 solver iterations): note how far off and in which direction (stands too much / falls too easily).
 
 Also play each level by hand once per platform with the same taps (photo of where the TNT went), for a feel check.
@@ -42,7 +44,7 @@ Unity build settings for the bench: Development Build ON (for the overlay and Pr
 
 ## C. Collapse feel (blind A/B)
 
-Record the screen of both versions for the same plan on the same phone (3 levels × 2 versions = 6 clips, 10 s from BLAST).
+Record the screen of both versions for the same plan on the same phone (5 levels × 2 versions = 10 clips, 10 s from BLAST).
 Shuffle, show them to Khai and one tester without saying which is which. Score 1–5 on:
 
 1. **Weight** — does it fall like something heavy (speed, no floating)?

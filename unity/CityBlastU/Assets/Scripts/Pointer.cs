@@ -58,7 +58,7 @@ namespace CityBlast
 #endif
         }
 
-        public static bool Key(string k)   // keys pressed this frame: "b" BLAST, "r" retry, "n" next, "1" "2" "7" levels, "j" bond mode, "f1" overlay
+        public static bool Key(string k)   // keys pressed this frame: "b" BLAST, "r" retry, "n" next, "1".."5" (and "7") levels, "j" bond mode, "f1" overlay
         {
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current; if (kb == null) return false;
@@ -71,6 +71,9 @@ namespace CityBlast
                 case "j": return kb.jKey.wasPressedThisFrame;
                 case "1": return kb.digit1Key.wasPressedThisFrame;
                 case "2": return kb.digit2Key.wasPressedThisFrame;
+                case "3": return kb.digit3Key.wasPressedThisFrame;
+                case "4": return kb.digit4Key.wasPressedThisFrame;
+                case "5": return kb.digit5Key.wasPressedThisFrame;
                 case "7": return kb.digit7Key.wasPressedThisFrame;
                 case "f1": return kb.f1Key.wasPressedThisFrame;
                 case "p": return kb.pKey.wasPressedThisFrame;
@@ -86,6 +89,9 @@ namespace CityBlast
                 case "j": return Input.GetKeyDown(KeyCode.J);
                 case "1": return Input.GetKeyDown(KeyCode.Alpha1);
                 case "2": return Input.GetKeyDown(KeyCode.Alpha2);
+                case "3": return Input.GetKeyDown(KeyCode.Alpha3);
+                case "4": return Input.GetKeyDown(KeyCode.Alpha4);
+                case "5": return Input.GetKeyDown(KeyCode.Alpha5);
                 case "7": return Input.GetKeyDown(KeyCode.Alpha7);
                 case "f1": return Input.GetKeyDown(KeyCode.F1);
                 case "p": return Input.GetKeyDown(KeyCode.P);

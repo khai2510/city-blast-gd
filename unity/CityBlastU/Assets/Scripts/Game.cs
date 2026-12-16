@@ -215,9 +215,7 @@ namespace CityBlast
             if (Pointer.Key("b") || Pointer.Key("space")) Blast();
             if (Pointer.Key("r")) Load(slotIdx);
             if (Pointer.Key("n")) Load(slotIdx + 1);
-            if (Pointer.Key("1")) Load(0);
-            if (Pointer.Key("2")) Load(1);
-            if (Pointer.Key("7")) Load(2);
+            for (int i = 0; i < LevelData.Slots.Length; i++) if (Pointer.Key(LevelData.Slots[i].ToString())) Load(i);
             if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; Load(slotIdx); }
             if (Pointer.Key("f1")) showDebug = !showDebug;
             if (Pointer.Key("p")) PlacePlan();

@@ -1,7 +1,7 @@
 # City Blast! — Unity prototype (`ws-unity`)
 
 A prototype, not a port. It answers one question for Khai: **does the game play better in Unity than in the web build?**
-It has the core loop on 3 levels of the current game (slots 1, 2 and 7), the same buildings and the same damage and bond model,
+It has the core loop on levels 1–5 of the current game (Khai 16/12: whole game, first 5 levels), the same buildings and the same damage and bond model,
 so the comparison is fair. Art is plain colours; the art agent will own art in Unity later.
 
 ```
@@ -11,7 +11,7 @@ unity/
     Packages/manifest.json      Input System, IMGUI, JSON, Physics modules only
     ProjectSettings/ProjectVersion.txt
     Assets/Scripts/             all code (Boot, Game, Sim, CameraRig, LevelData, MiniJson, Pointer)
-    Assets/Resources/Levels/    L01.json, L02.json, L07.json (exported)
+    Assets/Resources/Levels/    L01.json … L05.json (exported; any Lxx.json added there is picked up)
     Assets/Resources/Toy.mat    one Standard material (so the shader ships in a device build)
   BENCH.md                      how to compare web and Unity
 ```
@@ -53,7 +53,7 @@ be small (API names). The checklist at the end is for the Mac side to fill in.
 | Zoom | mouse wheel | pinch |
 | BLAST | **B** or Space, or the button | the button |
 | Retry / next level | **R** / **N**, or the card buttons | card buttons |
-| Level 1 / 2 / 7 | **1** / **2** / **7**, or the top buttons | top buttons |
+| Level 1–5 | **1**–**5**, or the top buttons | top buttons |
 | Place the web's own solution (bench) | **P**, or the **PLAN** button | **PLAN** button |
 | Bond model Spring ↔ Rigid (reloads) | **J** | — |
 | Debug overlay on / off | **F1** or **DBG** | **DBG** |
@@ -63,7 +63,7 @@ be small (API names). The checklist at the end is for the Mac side to fill in.
 1. Level 1: press **P** (places the level's 2-TNT solution on one mill's posts), then **B**. The mill should lose its legs on
    that side, tip toward the lost side, and fall. Web result for the same plan: **97 %, WIN**. Wait for the card.
 2. Level 2 "Pit Head": **P** then **B** (10 TNT). Web: **93.9 %, WIN** in one wave.
-3. Level 7 "Grain Elevators": **P** then **B** (14 of 19 TNT). Web: **51 % after wave 1**, then the player has 5 TNT for wave 2.
+3. Levels 3–5 the same way. Web results for their plans: L3 "Market Hall" **91.1 %**, L4 "Lighthouse" **98.6 %**, L5 "Red Barn" **98.2 %**, all WIN in one wave.
 4. Play each level by hand too: tap posts, BLAST, see waves, the win card (≥ 85 %) or the lose card (TNT gone, < 85 %).
 
 ### Device build (optional, for fps on a phone)
@@ -121,15 +121,16 @@ z axis flips its sign.
   BASE tip rule.
 - **materials-fx** look and sounds (glass shock-shatter, steel bend, sparks, dust, chips), audio, haptics, combo, coins,
   boosters (Wrecking Ball, Safety Net, Sky Strike), pre-level offer, tutorial hand, double-tap = TNT + BLAST: not in the
-  prototype (none changes the physics of slots 1/2/7 except glass shock, and these levels have no glass).
+  prototype (none changes the physics of slots 1–5 except glass shock, and these levels have no glass).
 - **Collapse camera** (the web frames the collapse and the rubble), the 45° opening *turn*: the prototype keeps the 3/4 view and
   only zooms back a little on BLAST.
-- **g7 rules** `stage7`, `rack7`, `drop7`, `layer7`, `cap7`, `hit7`, `dom7`: not used by slots 1/2/7 (the exporter writes them
-  into `rules` when a level has them; only `hard7` scoring is implemented).
-- **Protected building:** slot 7 names "the school", but this build spawns **no protected (keep) bodies** in slots 1, 2 or 7.
+- **g7 rules** `stage7`, `rack7`, `drop7`, `layer7`, `cap7`, `hit7`, `dom7`: not used by slots 1–5 except `hit7` (L5), which is ported
+  (TNT barely hurts those members; a part landing on them does). `hard7` scoring is ported too; the others are written into
+  `rules` by the exporter when a level has them, not implemented yet.
+- **Protected building:** this build spawns **no protected (keep) bodies** in slots 1–5.
   The collateral rule is implemented and shows on the HUD only when a level has keep bodies.
 - **Fuel tank** is a cylinder in the web; none in these levels, so every body is a box here.
-- **Textures:** the `src/gemart/assets/tx-*.webp` textures are concrete / brick / steel / glass; these three levels are timber,
+- **Textures:** the `src/gemart/assets/tx-*.webp` textures are concrete / brick / steel / glass; these levels are mostly timber,
   and Unity does not import `.webp`, so plain colours only.
 
 ## 4. Re-export the levels
@@ -156,7 +157,7 @@ Other slots: pass them (e.g. `1,2,7,10`) and add the slot number to `LevelData.S
 | 4 | Tap / click places a TNT on a post; BLAST fires it | |
 | 5 | L1 with **P** + **B**: result % (web 97 %, WIN) | |
 | 6 | L2 with **P** + **B**: result % (web 93.9 %, WIN) | |
-| 7 | L7 with **P** + **B**: % after wave 1 (web 51 %) | |
+| 7 | L3 / L4 / L5 with **P** + **B**: results (web 91.1 / 98.6 / 98.2 %, all WIN) | |
 | 8 | Buildings stand still before BLAST (no sagging, no bonds breaking on load: `bonds a / b` equal) | |
 | 9 | Same 3 with **J** (Rigid mode): results | |
 | 10 | Editor fps and physics ms during the L2 collapse (from the overlay) | |

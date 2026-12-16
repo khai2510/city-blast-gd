@@ -318,8 +318,19 @@ namespace CityBlast
         public static bool IsColumn(Member b) { return !b.anchor && !b.prop && b.half.y > 0.8f && b.half.x < 0.6f && b.half.z < 0.6f; }
 
         // ------------------------------------------------------------------ damage
+        bool Hit7(Member b) { return L.hit7Keys != null && L.hit7Keys.Contains(b.def.key); }
+
         void ImpactHit(Member b, float dv)
         {
+            // g7 hit7: a member of another part landing hard (dv > 4) within `reach` of a hit7 member damages it: (dv - 3) x t x F
+            if (L.hit7Keys != null && dv > 4f && !b.dead && !Hit7(b) && b.mass > 0)
+                for (int q = 0; q < blocks.Count; q++)
+                {
+                    var h = blocks[q]; if (h.dead || h == b || (h.d.bid == b.d.bid && !L.hit7Self) || !Hit7(h)) continue;
+                    var hp = h.P; var bp = b.P; float bh = Mathf.Max(b.half.x, b.half.z);
+                    float gx = Mathf.Abs(hp.x - bp.x) - h.half.x - bh, gy = Mathf.Abs(hp.y - bp.y) - h.half.y - b.half.y, gz = Mathf.Abs(hp.z - bp.z) - h.half.z - bh;
+                    if (Mathf.Max(gx, Mathf.Max(gy, gz)) < L.hit7Reach) Damage(h, (dv - 3f) * b.mass / 1000f * L.hit7F, true, "impact");
+                }
             if (b.dead || b.anchor || dv < L.impactMin) return;
             if (gameT - b.lastHit < 0.06f) return;
             b.lastHit = gameT;
@@ -330,6 +341,7 @@ namespace CityBlast
         public void Damage(Member b, float amount, bool pierce, string cause)
         {
             if (b.dead || amount <= 0 || b.anchor) return;
+            if (cause == "blast" && Hit7(b)) amount *= 1f - L.hit7Armor;   // g7 hit7
             if (b.def.armor > 0 && !pierce) amount *= 1 - b.def.armor;
             b.hp -= amount;
             if (b.hp <= 0) FailMember(b, cause);
