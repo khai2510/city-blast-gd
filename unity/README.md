@@ -32,7 +32,7 @@ be small (API names). The checklist at the end is for the Mac side to fill in.
      works: the code compiles against whichever input back end is on.
 3. **Check the Console** (Window → General → Console). It should have no red errors. If it has some, copy them into the
    checklist below (or send them to the Unity agent) and stop here.
-4. **Press Play.** No scene setup is needed: `Boot.cs` builds everything at runtime, in the empty default scene.
+4. **Open `Assets/Scenes/Main.unity` and press Play.** The scene is empty on purpose: `Boot.cs` builds everything at runtime (any scene works).
    - Set the Game view to a phone size (e.g. *iPhone 15 Pro 1179x2556 Portrait* or *1080x1920 Portrait*).
 
 ### What you should see
@@ -68,8 +68,7 @@ be small (API names). The checklist at the end is for the Mac side to fill in.
 
 ### Device build (optional, for fps on a phone)
 
-File → New Scene (Basic) → save as `Assets/Main.unity` → File → Build Profiles → add the open scene → switch to iOS or
-Android → Build. Nothing else is needed: the bootstrap removes the scene's camera and light and builds the game.
+`Assets/Scenes/Main.unity` is already in the build list. File → Build Profiles → switch to iOS or Android → Build. Nothing else is needed: the bootstrap removes the scene's camera and light and builds the game.
 
 ## 2. Why Built-in render pipeline
 
