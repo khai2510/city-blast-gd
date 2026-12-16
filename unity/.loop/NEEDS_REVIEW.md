@@ -1,3 +1,6 @@
 # NEEDS_REVIEW — chờ Khai (kèm khuyến nghị)
 
 - 2026-12-16 22:35 | claude | Test L1–5 trước tag cg-good đầu tiên **chưa làm được**: trong Unity Editor (cửa sổ MCP for Unity) các tool `refresh_unity`, `read_console`, `execute_code` đang bị tắt, áp cho mọi client chứ không riêng Gemini. Khai 16/12: không giới hạn tool Unity MCP cho ai; cần bật lại các tool đó trong cửa sổ MCP for Unity. Thêm nữa: Gemini (Antigravity) vẫn đang sửa `Assets/Scripts` (22:23–22:28) — cần tạm dừng trước khi test để có một bản cố định.
+- 2026-12-16 22:58 | claude | Baseline test d122746: **FAIL** vì bug tự sập khi vào màn từ màn khác (NEXT LEVEL / Retry / R), xem `reports/test-20261216-2255.md`. Khuyến nghị: việc đầu tiên của guồng = sửa bug đó (phần gameplay, Claude), rồi mới tag cg-good đầu tiên.
+- 2026-12-16 22:58 | claude | Gate 3 (±5 điểm so với web) mâu thuẫn với quyết định "web % chỉ là tham khảo" (MAC-REPORT). L5 đang −8.1 so với web nhưng chỉ −0.9 so với round 1. Khuyến nghị: gate 3 = "không lệch quá 5 điểm so với lần cg-good trước và không đổi phía 85 %".
+- 2026-12-16 22:58 | claude | UI mới của Gemini có thứ không có trên web: nút booster hiện từ L1 (web khoá tới Lv.9/19/31), nút "CLAIM +20" kiểu xem quảng cáo, thanh rương trên thẻ thắng. Cần Khai xác nhận theo D-blast-NONEW.
