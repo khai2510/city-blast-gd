@@ -340,4 +340,66 @@
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
+
+  // ==================================================================================================================
+  // U4 · Pile Light (slot 4, brick shown first): a white timber pile lighthouse on six splayed legs (hexagon, r 5.5 m at the foot), a
+  // red watch room, a lantern; two brick houses either side. Lesson: "Two nearby legs topple the lighthouse." Spec: unity/levels-gd/U4 (PA1).
+  // Members stay axis aligned (the web bonds touching boxes by their axis-aligned extents): a leg is two straight sections stepping in
+  // at a transfer deck (r 5.5 -> 4.3 m); the splay and the X bracing are decor bars along the drawn lines.
+  // ==================================================================================================================
+  var K4 = { leg:0xEEF0F2, legD:0xC9CDD3, red:0xC63E30, redD:0xA5322A, dark:0x363A42, lamp:0xFFD060, brick:0xB84E38, brickD:0x9A3F2D, stone:0xD8D0C2, roof:0xA87648, roofD:0x8A5E36 };
+  function hexAt(r, k){ var th = (30 + 60*k)*Math.PI/180; return [r*Math.cos(th), r*Math.sin(th)]; }
+  // a cross-shaped deck reaching legs on a hexagon of radius r (vertices at 30 + 60k deg): a centre slab + front / back tongues
+  function crossDeck(key, y, r, t, fl, col){ var a = hexAt(r, 0), w = 0.42, out = [];
+    out.push(mem(key, 0, y + t/2, 0, 2*(a[0] + w), t, 2*(a[1] + w), fl, null, null, col));
+    [-1, 1].forEach(function(s){ var z0 = a[1] + w + 0.01, z1 = r + w; out.push(mem(key, 0, y + t/2, s*(z0 + z1)/2, 1.4, t, z1 - z0, fl, null, null, col)); });
+    return out; }
+  V5_PARTS.g7uPileLight = function(P){
+    var n0 = blocks.length, r0 = P.r0 || 5.5, r1 = P.r1 || 4.3, h0 = P.h0 || 9.25, h1 = P.h1 || 9.25, lw = 0.8, bg0 = P.bg0 || 91, k;
+    var base = addBlock(0, -0.25, 0, 2*r0 + 2.4, 0.5, 2*r0 + 2.4, "base", {anchor:true}); kd(base, "cyl", K4.stone, 0, 0.1, 0, 2*r0 + 2.2, 0.2, 2*r0 + 2.2);
+    var lo = [], hi = [];
+    for(k = 0; k < 6; k++){ var a = hexAt(r0, k), p = mem("wpost", a[0], h0/2, a[1], lw, h0, lw, 0, k, 0, K4.leg); p.a1x = a[0]; p.a1z = a[1]; lo.push(p);
+      kd(p, "box", 0x8E9299, a[0], 0.35, a[1], lw + 0.5, 0.7, lw + 0.5); }
+    var d1 = crossDeck("mdW", h0, r0, 0.5, 1, K4.legD);
+    for(k = 0; k < 6; k++){ var b = hexAt(r1, k); hi.push(mem("wpost", b[0], h0 + 0.5 + h1/2, b[1], lw*0.9, h1, lw*0.9, 2, k, 1, K4.leg)); }
+    var y = h0 + 0.5 + h1, d2 = crossDeck("mdW", y, r1, 0.5, 3, K4.legD);
+    d1.concat(d2).forEach(function(d){ d.hp = d.hp0 = d.hp*4; }); hi.forEach(function(q){ q.hp = q.hp0 = q.hp*3; });
+    // decor: the splayed leg line (foot r0 -> top 3.0 m), hexagon ring girts at each quarter, X braces in every face
+    var top = y + 0.5, rt = 3.0;
+    for(k = 0; k < 6; k++){ var f = hexAt(r0, k), t = hexAt(rt, k); bar(lo[k], K4.leg, f[0], 0.2, f[1], (f[0] + t[0])/2, top/2, (f[1] + t[1])/2, 0.5); bar(hi[k], K4.leg, (f[0] + t[0])/2, top/2, (f[1] + t[1])/2, t[0], top, t[1], 0.46); }
+    [0.25, 0.5, 0.75, 1].forEach(function(q){ var yy = top*q, rr = r0 + (rt - r0)*q, host = q <= 0.5 ? lo : hi;
+      for(k = 0; k < 6; k++){ var a = hexAt(rr, k), b = hexAt(rr, (k + 1) % 6); bar(host[k], K4.legD, a[0], yy, a[1], b[0], yy, b[1], 0.26);
+        if(q < 1){ var rn = r0 + (rt - r0)*(q + 0.25), c = hexAt(rn, k), d = hexAt(rn, (k + 1) % 6), y2 = top*(q + 0.25);
+          bar(host[k], K4.legD, a[0], yy, a[1], d[0], y2, d[1], 0.18); bar(host[k], K4.legD, b[0], yy, b[1], c[0], y2, c[1], 0.18); } } });
+    bgSet(n0, bg0);
+    // the watch room (red, hp x8: TNT on it blows panels), the gallery, the lantern, the black cap
+    var nT = blocks.length, room = H.boxSt({ y0:top, h:4.5, hx:2.9, hz:2.9, nx:2, nz:2, pw:0.6, mw:0.5, fl:4, MT:api.mat("wood"), deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.4, tp:K4.redD, td:K4.dark, tw:K4.red });
+    room.piers.forEach(function(q){ q.hp = q.hp0 = q.hp*8; }); room.decks.forEach(function(q){ q.hp = q.hp0 = q.hp*4; });
+    room.walls.forEach(function(w, i){ onF(w, "box", K4.dark, 0, 0.2, 1.0, 1.4, 0.08); onF(w, "lit", K4.lamp, 0, 0.2, 0.7, 1.0, 0.1); });
+    railRect(d2, 0, 0, top, 3.7, 3.7, 0.7, K4.leg);
+    y = top + 4.5;
+    var gal = mem("mdW", 0, y + 0.2, 0, 6.0, 0.4, 6.0, 5, null, null, K4.dark); railRect([gal], 0, 0, y + 0.4, 2.9, 2.9, 0.6, K4.dark);
+    y += 0.4;
+    var lan = mem("glass", 0, y + 1.7, 0, 3.4, 3.4, 3.4, 5, null, null, K4.lamp); kd(lan, "lit", K4.lamp, 0, y + 1.7, 0, 2.6, 2.6, 2.6);
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(lan, "box", K4.dark, q[0]*1.65, y + 1.7, q[1]*1.65, 0.16, 3.4, 0.16); });
+    y += 3.4;
+    var cap = mem("g7uRoof", 0, y + 0.5, 0, 4.2, 1.0, 4.2, 6, null, null, K4.dark), cap2 = mem("g7uRoof", 0, y + 1.0 + 0.6, 0, 2.2, 1.2, 2.2, 6, null, null, K4.dark);
+    kd(cap2, "cone", K4.dark, 0, y + 2.8, 0, 2.4, 1.4, 2.4); kd(cap2, "sph", K4.dark, 0, y + 3.8, 0, 0.7, 0.7, 0.7);
+    bgSet(nT, bg0 + 1);
+    return { w:2*r0 + 2, d:2*r0 + 2 };
+  };
+  // B / C: a two-storey brick house (piers bk, panels bkw, decks mdB), a timber gable along x; P.chimney = x of a brick chimney (decor) through the roof
+  V5_PARTS.g7uBrickHouse = function(P){
+    var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0;
+    addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    for(var f = 0; f < 2; f++){ var st = H.boxSt({ y0:y, h:5.0, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:K4.brick });
+      st.piers.forEach(function(q){ for(var c = 0; c < 4; c++) kd(q, "ibox", K4.stone, q.spawn.x, y + 0.6 + c*1.2, q.spawn.z, 2*q.half[0] + 0.1, 0.5, 2*q.half[2] + 0.1); });   // stone quoins
+      st.walls.forEach(function(w){ onF(w, "box", K4.stone, 0, 0.5, 1.3, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.5, 1.0, 1.6, 0.1); onF(w, "cyl", K4.stone, 0, 1.45, 1.3, 0.1, 1.3); });
+      y += 5.0; }
+    var r = gable(y, 2*hx, 2*hz, 5.0, 4, false, 2, K4.roof, K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
+    // the brick chimney (to 19 m) is decor riding the roof: as a ground member it stood alone after the house fell (and held 1/4 of its mass)
+    if(P.chimney){ var cx = P.chimney, cz = -hz*0.45; kd(r[1], "box", K4.brickD, cx, y + 4.0, cz, 1.5, 8.0, 1.5); kd(r[1], "box", K4.stone, cx, y + 8.3, cz, 1.8, 0.6, 1.8); kd(r[1], "box", K4.dark, cx, y + 8.62, cz, 1.0, 0.05, 1.0); }
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
 })();

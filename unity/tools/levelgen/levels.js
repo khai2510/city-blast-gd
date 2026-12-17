@@ -72,4 +72,27 @@ const U3 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['T'], wrong: ['A', 'T', 'B', 'C'] }
 };
-module.exports = { 1: U1, 2: U2, 3: U3 };
+const U4 = {
+  name: 'Pile Light', bp: 'U4', slot: 4, tier: 'N', f: 11, kind: 'scene', hero: 'A,B,C', heroId: 'U-U4', teaches: 'brick',
+  target: 0.85, yaw: 0, d: 1,
+  // two legs side by side (5.5 m apart; reach 1.6: a leg between them is not "nearby", 9.5 m), the brick houses 2 corner piers on one face
+  // brick piers keep the ladder (pierTnt 2 tried: house C dropped one storey only, plan 62 %). Web gates 3 / 4 for N miss with this
+  // (3 best = 58 %, 5 TNT = 88.7 %: the lighthouse lands on house B whole); BotBench re-measures them on Unity physics (U-53: brick sturdier)
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5, pierTnt: 1 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1 } },
+  sf: [],
+  pattern: 'two nearby legs: a white timber pile lighthouse on six legs between two brick houses; the two legs on the -x side and it falls across the keeper house; brick is shown (harder than wood) before it is taught',
+  parts: [
+    { id: 'A', kind: 'g7uPileLight', x: 0, z: 1.5, bg0: 91 },
+    { id: 'B', kind: 'g7uBrickHouse', x: -13, z: -2, bg: 93 },
+    { id: 'C', kind: 'g7uBrickHouse', x: 13, z: -2, bg: 94, chimney: 2.0 }
+  ],
+  charges: { tnt: 10 }, tntStart: 10,
+  tip: '', dud: 'Not yet. Two legs side by side!',
+  ftip: 'Two nearby legs topple the lighthouse.',
+  // A:x- floor 0 = the two legs at 150 / 210 deg (x -4.76), z descending; C / B:z+ = the front corner piers (x ascending)
+  sol: [['tnt', 'A:x-', 0, 0], ['tnt', 'A:x-', 0, 1], ['tnt', 'C:z+', 0, 0], ['tnt', 'C:z+', 0, 1], ['tnt', 'C:z+', 0, 1], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1]],
+  launch: { el: ['brick'], slot: 4 },
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['A'] }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4 };
