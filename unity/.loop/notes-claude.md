@@ -327,3 +327,24 @@
 - Lượt chấm 958763d (21:54–23:09) quá 75 phút; report tạm dòng đầu "VERDICT: FAIL / Đang chấm" nên relay coi là FAIL và trả về cg-pre-20261217-214334.
 - Code vẫn còn: `git cherry-pick 5edecad 660d7ab` (U-55 kiểm chạm, U-53 RuleBench 36 màn) ở lượt build kế tiếp, compile lại rồi giao chấm.
 - Relay đã đổi (2b36b9b): luân phiên lượt build; Gemini build 23:10 gộp 12 commit wt-gemini.
+
+## 2026-12-17 ~23:1x PREP: U-42 dựng L1–5 mới (đang làm; U1, U2 xong phần web)
+- Report FAIL `test-20261217-2155` là Gemini **quá hạn 75 phút** (report rỗng "Đang chấm…"), không phải lỗi code. ws-unity bị trả về
+  `cg-pre-20261217-214334`, nên U-55 (`5edecad`) / U-53 (`660d7ab`) / U-58 không còn trong ws-unity; chúng vẫn ở wt-claude → relay gộp lại.
+  Lượt tới cần kiểm lại cả U-55/U-53 (handoff cũ còn đúng) cùng U-42.
+- gate0 U1–U5 nay exit 0 (U-49 Gemini xong) → U-42 hết chặn.
+- Đường ống (không sửa `city-blast/`): `unity/tools/levelgen/g7u.js` (builder, chèn TRONG closure g7 engine lúc build) + `levels.js` (dữ liệu màn)
+  + `build.js` (chèn vào bản web đã build, thay LEVELS[slot-1] sau thứ tự chơi cuối) + `check.js` (Playwright: đứng yên 8 s, plan, 1 TNT,
+  sai bài học, bãi, số khối, occ45 trên khối thật). Xuất bằng `unity/tools/export-levels.js` (U-32) như cũ.
+  Máy này: `PATH=/tmp/cbu-py/bin:$PATH node src/tools/build-main.js /tmp/cbu-game.html` (Pillow trong venv /tmp/cbu-py), Playwright ở
+  `/tmp/cbu-node/node_modules` (NODE_PATH), libs `/tmp/cb-libs/lib`. (/tmp mất khi khởi động lại: README §4 có cách dựng lại.)
+- U1 Pillar Stage → `L01.json`: web đứng yên 0 gãy, plan 2 TNT 90.3 %, 1 TNT (cột sau-phải) đổ A 100 % (69.6 %), sai bài học (4 TNT vách điện)
+  70.6 % (< 80 RULES gate 5; chưa đạt mức 50 % phiếu tự đặt: gỗ tầm 3.3–3.8 m, 4 quả dồn phá khung điện), occ45 8/8 hai dấu, bãi 17.7/18, cao 30.7 m.
+  Lệch phiếu: luật nền `weak-tip` (1 cột là đổ, như L1 cũ) thay vì "1 TNT gãy 2 cột" (U-53: Unity không gãy cặp ở 4.6 m; L1 chạm đúp = 1 quả);
+  xà giằng theo x ở 3.2/7.0/10.2 m, theo z chỉ tầng trên (xà z ở 3.2 m che cột sau ở góc 45°); điện đứng trên bệ 1.8 m (TNT giữa vách cách đỉnh cột > 3.8 m).
+- U2 Spire Belfry → `L02.json`: đứng yên 0 gãy, plan 8 TNT 91.3 % đợt 1, 1 chân 3 %, 2 chân chéo tháp đứng (A 6 %), 2 chân sau tháp đè nhà thờ
+  (B 99 %), sai bài học 31 %, occ45 4/4. Nhà thờ dùng luật `crush` (tip để nửa sau 18 m đứng: plan chỉ 57 %). Ngọn kim nhìn còn bậc thang (U-43).
+### Kế hoạch kiểm lượt Claude (Unity MCP)
+1. Compile (chỉ đổi JSON + tool; không C#). Play L1, L2 từ Home: L1 tay chỉ cột sau-phải (sol[0]), chạm đúp → điện đổ; L2 thẻ BLAST, tay 2 chân sau.
+2. BotBench `Start("1-2", …)` (U-57): cổng 1 đứng yên 8 s trên vật lý Unity, thắng lần đầu dải T 80–90 %, bãi (`padR` 18) 0 vi phạm. Ghi bots.csv.
+3. Ảnh Unity mở màn / sau nổ / kết thúc vào `mac-shots/u42/`. Nếu Unity khác web nhiều (tháp không đổ, kim tan) → ghi số, chỉnh `g7u.js` + xuất lại.
