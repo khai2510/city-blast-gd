@@ -127,27 +127,28 @@ namespace CityBlast
             top.anchoredPosition = new Vector2(0, -26);
             top.sizeDelta = new Vector2(0, 62);
 
-            // Interactive glossy sky-blue Area pill (tapping opens City Map cleanly!)
+            // Interactive glossy sky-blue Area pill (tapping opens City Map cleanly; compact margins so 393px top bar has >=24px gap!)
             var areaPill = UI.Img("areaPill", top, "ui-pill-area");
-            UI.Place(areaPill.rectTransform, new Vector2(0, 0.5f), new Vector2(44, 0), new Vector2(142, 40), new Vector2(0, 0.5f));
+            UI.Place(areaPill.rectTransform, new Vector2(0, 0.5f), new Vector2(40, 0), new Vector2(134, 40), new Vector2(0, 0.5f));
             var areaBtn = areaPill.gameObject.AddComponent<UnityEngine.UI.Button>();
             areaBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             areaBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); ShowMap(); });
-            areaText = UI.Txt("t", areaPill.transform, "AREA 1  ·  1/10", 16, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.0f);
+            areaText = UI.Txt("t", areaPill.transform, "AREA 1  ·  1/10", 15, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.0f);
             areaText.font = UI.bodyBold;
-            UI.Stretch(areaText.rectTransform, 22f, 4f, 8f, 2f);
+            areaText.resizeTextForBestFit = true; areaText.resizeTextMinSize = 12; areaText.resizeTextMaxSize = 15;
+            UI.Stretch(areaText.rectTransform, 20f, 4f, 8f, 2f);
 
             // Larger circular friendly builder portrait overlapping left edge of Area pill
             var av = UI.Img("avatar", top, "hm-avatar-v3");
             av.type = UnityEngine.UI.Image.Type.Simple; av.preserveAspect = true; av.raycastTarget = false;
-            UI.Place(av.rectTransform, new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(60, 60), new Vector2(0, 0.5f));
+            UI.Place(av.rectTransform, new Vector2(0, 0.5f), new Vector2(8, 0), new Vector2(56, 56), new Vector2(0, 0.5f));
 
             // Clean warm-cream Coin Pill (NO heavy navy border) + embedded glossy green "+" button!
-            homeCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-68, 0), out HomeCoinPill, showPlus: true, onPlus: ShowShop);
+            homeCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-64, 0), out HomeCoinPill, showPlus: true, onPlus: ShowShop);
 
             // Glossy sky-blue rounded-square Settings button with crisp pure-white gear icon
             var gearBg = UI.Img("gear", top, "ui-sq-blue");
-            UI.Place(gearBg.rectTransform, new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(48, 48), new Vector2(1, 0.5f));
+            UI.Place(gearBg.rectTransform, new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(46, 46), new Vector2(1, 0.5f));
             var gearBtn = gearBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             gearBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             gearBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); ShowSettings(null); });
@@ -212,16 +213,17 @@ namespace CityBlast
         {
             var pill = UI.Img("coinPill", parent, "ui-pill-cream");
             pillRt = pill.rectTransform;
-            float w = showPlus ? 132f : 110f;
+            float w = showPlus ? 126f : 110f;
             UI.Place(pillRt, anchor, pos, new Vector2(w, 40f), new Vector2(anchor.x, 0.5f));
 
             var ci = UI.Img("ic", pillRt, "ic-coin-gold");
             ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
-            UI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(-4, 0), new Vector2(40, 40), new Vector2(0, 0.5f));
+            UI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(-2, 0), new Vector2(38, 38), new Vector2(0, 0.5f));
 
-            var tx = UI.Txt("n", pillRt, Save.D.coins.ToString("N0"), 20, C.Ink, true, TextAnchor.MiddleCenter);
+            var tx = UI.Txt("n", pillRt, Save.D.coins.ToString("N0"), 19, C.Ink, true, TextAnchor.MiddleCenter);
             tx.font = UI.bodyBold;
-            UI.Stretch(tx.rectTransform, 36f, 2f, showPlus ? 36f : 12f, 2f);
+            tx.resizeTextForBestFit = true; tx.resizeTextMinSize = 14; tx.resizeTextMaxSize = 19;
+            UI.Stretch(tx.rectTransform, 34f, 2f, showPlus ? 34f : 12f, 2f);
 
             if (showPlus)
             {
@@ -394,16 +396,16 @@ namespace CityBlast
             int startIdx = Mathf.Clamp(defaultStart + mapChapterOffset, 0, maxStart);
             int endIdx = Mathf.Min(totalLv - 1, startIdx + windowSize - 1);
 
-            // Exact S-curve asphalt road centerline coordinates on map-coastal-bg (y in [0.22..0.84], clear of Header & Bottom CTA!)
+            // Exact S-curve asphalt road centerline coordinates on map-coastal-bg (y in [0.29..0.835], clear of Header & Bottom CTA even when slot 0 is current!)
             Vector2[] roadPts =
             {
-                new Vector2(-0.18f, 0.22f), // 0: Lower-left beach road (cleanly above LEVEL button!)
-                new Vector2( 0.21f, 0.30f), // 1: Lower-right bend near Red Barn
-                new Vector2(-0.19f, 0.41f), // 2: Mid-left bend by Windmills
-                new Vector2( 0.16f, 0.52f), // 3: Center-right Stone Bridge & Lighthouse curve
-                new Vector2(-0.22f, 0.63f), // 4: Upper-left S-curve
-                new Vector2( 0.23f, 0.74f), // 5: Upper-right coastal cliff curve
-                new Vector2(-0.04f, 0.84f), // 6: Top-center harbor avenue (cleanly below CITY MAP ribbon!)
+                new Vector2(-0.18f, 0.290f), // 0: Lower-left beach road (node + label cleanly above LEVEL button!)
+                new Vector2( 0.21f, 0.365f), // 1: Lower-right bend near Red Barn
+                new Vector2(-0.19f, 0.455f), // 2: Mid-left bend by Windmills
+                new Vector2( 0.16f, 0.545f), // 3: Center-right Stone Bridge & Lighthouse curve
+                new Vector2(-0.22f, 0.640f), // 4: Upper-left S-curve
+                new Vector2( 0.23f, 0.740f), // 5: Upper-right coastal cliff curve
+                new Vector2(-0.04f, 0.835f), // 6: Top-center harbor avenue (cleanly below CITY MAP ribbon!)
             };
 
             var nodesLayer = UI.Node("nodes", col);
