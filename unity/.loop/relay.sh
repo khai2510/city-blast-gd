@@ -30,8 +30,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="${RELAY_REPO:-$(cd "$HERE/../.." && pwd)}"
 LOOP="$REPO/unity/.loop"
 RUN="$LOOP/run"                       # không commit (.gitignore)
-TURN_SEC="${RELAY_TURN_SEC:-3000}"
-PICKUP_SEC="${RELAY_PICKUP_SEC:-1200}"
+TURN_SEC="${RELAY_TURN_SEC:-4500}"   # Khai 17/12: 75 phút/lượt (trước 50)
+PICKUP_SEC="${RELAY_PICKUP_SEC:-2100}"   # 35 phút: automation 15 phút/lần + mạng chập chờn
 BRANCH=ws-unity
 MAX_FAILS=3
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -163,7 +163,11 @@ can_run(){   # lý do không chạy được, rỗng = chạy được
   [ "$(date +%s)" -lt "$until" ] && { echo "nghỉ tới $(date -r "$until" +%H:%M) (hạn mức)"; return; }
   if [ -z "${RELAY_NO_MCP:-}" ]; then
     nc -z 127.0.0.1 8080 2>/dev/null || { echo "mcp-down (cổng 8080 đóng)"; return; }
-    grep -q 'mcp-down' "$RUN/mcp-flag" 2>/dev/null && { echo "mcp-down (Claude báo)"; return; }
+    if grep -q 'mcp-down' "$RUN/mcp-flag" 2>/dev/null; then
+      local st; st=$(cat "$RUN/unity-mcp.state" 2>/dev/null)
+      if [[ "$st" == *connected* ]] && [ $(( $(date +%s) - ${st%% *} )) -lt 90 ]; then rm -f "$RUN/mcp-flag"
+      else echo "mcp-down ($(head -1 "$RUN/mcp-flag"))"; return; fi
+    fi
   fi
 }
 
@@ -187,7 +191,54 @@ merge_wt(){
   if git merge -q --no-ff --no-edit -m "loop: gộp việc chuẩn bị của $who (wt-$who, $n commit)" "wt-$who" >>"$RUN/relay.log" 2>&1; then
     MERGED=$n; log "gộp wt-$who: $n commit"; return 0
   fi
+  if auto_resolve_docs "$who"; then
+    git commit -q --no-edit -m "loop: gộp việc chuẩn bị của $who (wt-$who, $n commit; tự gỡ xung đột tài liệu)" >>"$RUN/relay.log" 2>&1 \
+      && { MERGED=$n; log "gộp wt-$who: $n commit, tự gỡ xung đột tài liệu"; return 0; }
+  fi
   git merge --abort 2>/dev/null; MERGED=0; return 1
+}
+
+# Xung đột chỉ nằm ở tài liệu guồng (QUEUE, DAILY, handoff, notes, STATE, NEEDS_REVIEW, metrics) thì tự gỡ:
+# gộp hợp (union) hai phía; với dòng U-xx của QUEUE.md bị trùng, giữ bản của bên sở hữu việc (cột ai).
+auto_resolve_docs(){
+  local who="$1" f ok=1 files
+  files=$(git diff --name-only --diff-filter=U)
+  [ -z "$files" ] && return 1
+  for f in $files; do
+    case "$f" in
+      unity/.loop/QUEUE.md|unity/.loop/DAILY.md|unity/.loop/handoff.md|unity/.loop/STATE.md|unity/.loop/NEEDS_REVIEW.md|unity/.loop/notes-*.md|unity/.loop/metrics/*) ;;
+      *) return 1;;
+    esac
+  done
+  for f in $files; do
+    git show ":1:$f" > "$RUN/m.base" 2>/dev/null || : > "$RUN/m.base"
+    git show ":2:$f" > "$RUN/m.ours" && git show ":3:$f" > "$RUN/m.theirs" || { ok=0; break; }
+    cp "$RUN/m.ours" "$RUN/m.out"
+    git merge-file --union -p "$RUN/m.ours" "$RUN/m.base" "$RUN/m.theirs" > "$RUN/m.out"
+    python3 - "$RUN/m.out" "$RUN/m.ours" "$RUN/m.theirs" "$who" "$f" <<'PY' || { ok=0; break; }
+import sys,re
+out,ours,theirs,who,name=sys.argv[1:]
+L=open(out).read().split('\n'); O=set(open(ours).read().split('\n')); T=set(open(theirs).read().split('\n'))
+res=[]; seen={}
+for line in L:
+    m=re.match(r'\| (U-[\w]+) \| (\w+) \|',line) if name.endswith('QUEUE.md') else None
+    if m:
+        uid,owner=m.group(1),m.group(2)
+        if uid in seen:
+            i=seen[uid]; prev=res[i]
+            want_theirs=(owner==who)
+            pick = line if ((line in T)==want_theirs) else prev
+            res[i]=pick; continue
+        seen[uid]=len(res)
+    elif name.endswith('.csv') and line and line in res:
+        continue
+    res.append(line)
+open(out,'w').write('\n'.join(res))
+PY
+    cp "$RUN/m.out" "$f" && git add "$f" || { ok=0; break; }
+  done
+  rm -f "$RUN"/m.base "$RUN"/m.ours "$RUN"/m.theirs "$RUN"/m.out
+  [ $ok -eq 1 ] && [ -z "$(git diff --name-only --diff-filter=U)" ]
 }
 
 # Claude chuẩn bị (chạy nền trong .wt/claude, không MCP) suốt lượt Gemini
@@ -405,6 +456,22 @@ human_window(){   # 06:50–08:00: backup 1 lần/ngày rồi nghỉ
   return 0
 }
 
+# Sau mỗi lượt: kiểm Unity CityBlastU còn nối MCP (McpWatchdog trong Unity ghi run/unity-mcp.state mỗi 15 s
+# và tự bấm Connect khi rớt). Chờ watchdog tối đa 2 phút; vẫn rớt thì cắm cờ mcp-down để lượt sau không phí.
+mcp_after_turn(){
+  [ -n "${RELAY_NO_MCP:-}" ] && return 0
+  local st age i
+  for i in 1 2 3 4 5 6 7 8; do
+    st=$(cat "$RUN/unity-mcp.state" 2>/dev/null); age=$(( $(date +%s) - ${st%% *} )) 2>/dev/null || age=999
+    if [ -z "$st" ]; then log "mcp: chưa có unity-mcp.state (McpWatchdog chưa vào Unity)"; return 0; fi
+    case "$st" in *connected*) [ "$age" -lt 90 ] && { [ $i -gt 1 ] && log "mcp: CityBlastU nối lại sau $((i-1)) lần chờ"; rm -f "$RUN/mcp-flag"; return 0; };; esac
+    sleep 15
+  done
+  log "mcp: CityBlastU vẫn rớt sau lượt $1 (${st#* }, cách ${age}s)"
+  echo "mcp-down: sau lượt $1, watchdog báo '${st#* }'" > "$RUN/mcp-flag"
+  review "MCP CityBlastU rớt sau lượt $1, McpWatchdog không tự nối lại được (${st#* }): mở cửa sổ MCP for Unity bấm Connect"
+}
+
 one(){
   [ -f "$LOOP/STOP" ] && { stop_claude_prep; rm -f "$P" "$P.started"; log "STOP"; return 2; }
   human_window && return 3
@@ -412,6 +479,7 @@ one(){
   local who; who=$(next_agent)
   ensure_wt
   turn "$who"
+  mcp_after_turn "$who"
   echo "$who" > "$RUN/last"
   commit_docs "loop: nhật ký lượt $who"
   unlock

@@ -61,3 +61,7 @@
 2026-12-17 18:25 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
 2026-12-17 18:46 | gemini | U-33 | done | unity: [U-33] art: kiểm Unity vật liệu 3D + shader kiến trúc, ảnh & handoff
 2026-12-17 18:52 | claude | cg-good-20261217-184638-93258-7635 | pass | chấm PASS (unity/.loop/reports/test-20261217-1846.md)
+2026-12-17 19:22 | gemini | - | idle | không có commit code
+2026-12-17 19:31 | claude | U-30,U-32,U-13,U-19,U-47 | done | kiểm gộp PREP: compile sạch, L1–5 WIN trong dải, 0 cảnh báo virtual channels, L18 thắng 90.6 %; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-17 19:32 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261217-192256-56740-3681-claude
+2026-12-17 19:32 | claude | U-47 | done | unity: [U-32][U-13][U-19][U-47] kiểm sau gộp PREP: handoff cho Gemini, QUEUE awaiting 
