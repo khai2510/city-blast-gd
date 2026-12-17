@@ -12,6 +12,7 @@ namespace CityBlast
 {
     public struct Pt { public int id; public Vector2 pos; public bool began, ended; }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Pointer
     {
         static readonly List<Pt> list = new List<Pt>();

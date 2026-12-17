@@ -12,6 +12,7 @@ using UnityEngine.UI;
 
 namespace CityBlast
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public class Hud : MonoBehaviour
     {
         public static Hud I;

@@ -1,5 +1,22 @@
 # notes-claude — chuẩn bị ngoài lượt (wt-claude)
 
+## 2026-12-17 ~20:30 PREP: U-18 dọn cảnh báo compile (chưa compile)
+- Gộp ws-unity sạch (không xung đột). Report mới nhất `test-20261217-1935.md` PASS; 9263a1e (U-31) đang chờ chấm.
+- Việc ready đầu tiên: U-42 chờ U-41 → bỏ; **U-18**. CS0618/CS0414/CS0162/UAC1001 trong MAC-REPORT đã hết (grep không còn). Còn **UAL0010/UAL0013**
+  (analyzer `Unity.Analyzers.LongLiving.dll` 6000.7): kiểu có field/auto-property static phải có `AutoStaticsCleanup` hoặc `NoAutoStaticsCleanup`.
+- Dự án **tắt domain reload** (`EditorSettings m_EnterPlayModeOptions: 1`). Không attribute = static không bị reset (hành vi hiện tại);
+  `NoAutoStaticsCleanup` = cũng không reset → **không đổi hành vi**. (`AutoStaticsCleanup` sẽ reset nhưng cần `partial` và đổi hành vi: không dùng.)
+- **Đổi:** thêm `[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]` (tên đầy đủ, không thêm using) trên: `App`, `AudioMan`,
+  `Economy`/`Boosters`/`Intros`, `Game`, `LevelData`, `Pointer`, `Save`, `StubHaptics`/`Services`; file chung (không phải phần nhìn): `Hud`, `Screens`, `Overlays`.
+  Không đụng `Config` (chỉ `static readonly bool`, cảnh báo cũ không có). Không đụng file art.
+
+### Kế hoạch kiểm U-18 (Unity MCP)
+1. Compile **ép biên dịch lại toàn bộ** (analyzer chỉ báo khi file được biên dịch; `if_dirty` có thể không hiện) → Console: 0 lỗi;
+   UAL0010/0013 không còn ở file Claude/chung. Nếu báo UAL0019 (attribute đặt trên type) → chuyển attribute xuống từng field static.
+   Nếu UAL0010 còn ở kiểu nào sót (vd `Config`, kiểu lồng) → thêm attribute cho kiểu đó.
+2. Ghi danh sách cảnh báo còn lại ở file art cho Gemini (dự kiến `Fx`, `UIKit` `C`/`UI`, có thể `CameraRig`/`CityBackdrop`): cùng cách sửa, 1 dòng/attribute.
+3. L1–5 P+B vẫn WIN (không đổi hành vi); vào/ra Play 2 lần liền không exception (static giữ như trước).
+
 ## 2026-12-17 ~20:00 PREP: U-31 (`423c851`, chưa compile)
 - Gộp ws-unity: xung đột `QUEUE.md` (U-13/U-47/U-19) → lấy dòng `awaiting test` của ws-unity, giữ dòng U-33b. Merge `29660f5`.
 - Việc ready đầu tiên của Claude: U-42 chờ U-41 (Gemini) → bỏ qua; **U-31**. Không có report FAIL (ce1b225 đang chờ chấm).
