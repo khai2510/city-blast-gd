@@ -272,3 +272,23 @@
 - Gemini kiểm: chạy `all` sau khi U-49 xong phải ra ĐẠT; thử xoá mục "Phương án chọn" ở 1 file → TRƯỢT.
 - U-52 bãi vàng: không code riêng; `BotBench.Start("all", 0, 0, false)` + `Tick` chỉ chép camera + nghỉ 8 s + đo bãi (~10 s/màn),
   bảng vi phạm ở cột `Bai`/`Cong1` của `metrics/bots.csv` → chép vào report U-52.
+
+## 2026-12-17 ~21:4x PREP: U-53 đo luật engine trên Unity (chưa compile)
+- Gộp ws-unity (fast-forward `78d1cb4`). Việc ready đầu của Claude: U-42 chờ U-41/U-49, U-57/U-58/U-60 chờ test / việc trước → **U-53** (U-31 PASS test-2000).
+- File mới (chỉ Editor, không vào build): `Assets/Scripts/Editor/RuleBench.cs` + `.meta`. Không đổi file game.
+- Đo 3 thứ mỗi màn (headless như BotBench, Blast Power 0):
+  1. `rules-reach.csv`: tầm giết của 1 TNT theo vật liệu (công thức damage, giống web, tính từ hp thật của khối trong màn): `R·(1−(hp/dmg_eff)^(1/1.1))`.
+  2. `rules-legs.csv`: 1 TNT ở mặt ngoài 1 chân tầng trệt (giữa chiều cao, cách mặt 0.18 m như Game.Place); mọi chân khác trong 9 m:
+     chết/đứt hết bond ở +0.25 s, đổ ở +3 s, theo khoảng cách tâm–tâm. Tổng kết theo vật liệu: khoảng cách lớn nhất bị mất theo cặp,
+     nhỏ nhất còn đứng → thay số web "< 5 m chết theo cặp", "≥ 5.5 m mỗi quả một chân", "4.6 m: 1 quả gãy 2 cột".
+  3. `rules-tap.csv`: góc mở màn, % khối tầng trệt mỗi toà nhắm được (tia qua tâm / qua điểm 1 m trên chân trúng chính khối đó).
+
+### Kế hoạch lượt Claude tới (Unity MCP)
+1. Compile: 0 lỗi, 0 warning ở `RuleBench.cs` (đã có `NoAutoStaticsCleanup`). Lỗi có thể: CS0136 trùng tên biến, thiếu `using`.
+2. Play, `execute_code`: `return CityBlast.Bench.RuleBench.Start("1", 4);` rồi `Tick(20)` tới DONE → kiểm nhanh L1 (cột gỗ 4.6 m theo hàng:
+   web nói 1 quả gãy 2 cột → phải thấy neighbour ~4.6 m bị "taken"). Đọc `read_console` lọc Exception.
+3. `Start("1-5", 12)` rồi `Start("all", 8)` (~4 s/chân → ~25–40 phút cho 36 màn; chia nhiều lượt Tick được).
+4. Report `reports/research-<ngày>-u53.md`: bảng số web cạnh số Unity (tầm, cặp chân, khoảng cách an toàn theo vật liệu, % tầng trệt nhắm được
+   từng màn, màn nào < 100 % ở toà chính); đề xuất sửa dòng "Chung" trong `unity/levels-gd/README.md` (B4) — sửa luôn nếu số rõ.
+5. Rủi ro: chân bị "taken" vì cả toà sập ngay (mái rơi) chứ không phải tầm nổ → xem cột NearestM và SameBid; nếu lẫn thì thêm lọc
+   (chỉ tính Dead025 = chết vì damage) trong report, không cần đổi code. Không xoá `metrics/rules-*.csv` khi commit report.
