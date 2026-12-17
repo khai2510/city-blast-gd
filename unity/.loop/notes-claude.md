@@ -401,3 +401,8 @@
 5. L1 vẫn sát 85 (85.2–86.1, web 90.3): chưa đổi gì (không có Unity để đo). Ứng viên khi có Unity: `base.A.shove` 2.5 → 3.5 (đẩy hội trường văng xa khỏi đống sàn),
    hoặc hạ mật độ sàn sân khấu; đo `Score` thành phần (massFrac / hFrac) ở cuối để biết phần nào giữ điểm (ảnh end: hội trường nằm nguyên khối trên đống sàn > groundY 1.5).
 6. Ảnh `mac-shots/u42/unity-L5-{open,plan,boom,end}.png` (ghi đè bản hỏng), so `web-L5-open.png`.
+
+## 2026-12-18 ~01:3x PREP: không có việc mới chuẩn bị được
+- Gộp ws-unity sạch (`f22285c`, chỉ DAILY). 346a6d9 vẫn chờ chấm; report FAIL mới nhất (`test-20261218-0029`) là phần art Gemini.
+- Việc Claude: U-42 phần L5 đã chuẩn bị (`687cfc1`, kế hoạch kiểm ở mục 01:0x); biên L1 cần đo trên Unity (web 90.3 ≠ Unity 85) nên không đổi mù.
+  Còn lại đều awaiting test / proposed / blocked; U-60, U-62 chờ U-42 xong. Lượt tới: làm theo kế hoạch mục 01:0x.
