@@ -66,3 +66,8 @@
 2026-12-17 19:32 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261217-192256-56740-3681-claude
 2026-12-17 19:32 | claude | U-47 | done | unity: [U-32][U-13][U-19][U-47] kiểm sau gộp PREP: handoff cho Gemini, QUEUE awaiting 
 2026-12-17 19:49 | gemini | cg-good-20261217-193230-56740-24288 | pass | chấm PASS (unity/.loop/reports/test-20261217-1935.md)
+2026-12-17 19:58 | claude | U-31 | done | chốt subSteps 4/debounce 3/snap 4: L1–5 +1 s còn 74–94 % bond (cũ 0–12 %, web 74–93 %), 10/10 thắng 1 wave plan web, drift 0; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-17 19:58 | claude | U-31 | done | unity: [U-31] McpWatchdog.cs.meta do Unity sinh (file .cs đã track, thiếu meta)
+2026-12-17 20:19 | gemini | cg-good-20261217-195855-56740-2717 | pass | chấm PASS (unity/.loop/reports/test-20261217-2000.md)
+2026-12-17 20:25 | claude | U-18 | done | kiểm sau gộp PREP: compile lại toàn bộ 0 lỗi, 0 warning file Claude/chung (còn Fx/UIKit art + McpWatchdog), L1–5 thắng 1 wave, Play ra/vào 2 lần sạch; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-17 20:24 | claude |  | done | loop: DAILY claude U-18 done, MCP cuối lượt ok

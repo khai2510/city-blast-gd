@@ -63,6 +63,7 @@ namespace CityBlast
         public Vector2 c, hh;   // ground storey centre (x, z) and half extents, Unity frame
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public class LevelData
     {
         public int slot, tnt, maxWaves;

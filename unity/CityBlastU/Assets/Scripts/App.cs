@@ -6,6 +6,7 @@ using UnityEngine;
 
 namespace CityBlast
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public class App : MonoBehaviour
     {
         public static App I;

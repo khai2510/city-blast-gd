@@ -53,6 +53,7 @@ namespace CityBlast
 
     // Web haptics2 patterns (L 10 ms, M 20, H 40, S 6). On a phone without a native plugin Unity only has one fixed
     // vibration (Handheld.Vibrate), so the stub plays it for the strong events only; a native plugin replaces this class.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public class StubHaptics : IHaptics
     {
         static readonly HashSet<string> strong = new HashSet<string> { "blast_press", "boom_first", "timber", "win", "unlock_card" };
@@ -68,6 +69,7 @@ namespace CityBlast
         }
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Services
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); IAP = new StubIAP(); Analytics = new LogAnalytics(); Haptics = new StubHaptics(); log.Clear(); }
