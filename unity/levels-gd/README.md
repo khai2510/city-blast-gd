@@ -25,6 +25,21 @@ Chung cho cả 5 màn:
 - Không gợi ý (RULES §7); không thùng đỏ, toà xanh, `hit7`, `drop7` (chưa tới slot). Vật lý Unity theo U-31 (toà chắc, vỡ thành khối).
 - Builder mới `g7u*` trong `city-blast/pipeline7/engine.js` (U-42), có trang trí gắn khối; xuất sang Unity bằng exporter của U-32.
 
+## Luật bổ sung (Khai chốt 17/12 20:40, trang chọn luật)
+Áp ngay cho mọi màn mới và L1–5 làm lại. Mã điểm theo trang chọn luật.
+- **P2 · 3 phương án bản vẽ.** Mỗi toà có 3 phương án mặt đứng; chấm 1–5 theo: cấu trúc bài học, vật liệu đúng chặng, đồ sộ theo chiều cao, hợp cảm giác của thẻ. Chọn điểm cao nhất, ghi lý do trong `2-ART.md` mục "Phương án chọn" (U-49).
+- **P3 · Cổng 0.** Chưa có spec + `2-ART.md` có "Phương án chọn" + ảnh concept, mặt đứng, mặt bằng thì không dựng. Kiểm: `python3 unity/tools/gate0.py U<n>` (U-50), exit 0 mới dựng.
+- **P4 · Ảnh game khớp bản vẽ.** Gemini chấm từng toà khớp / không khớp với phương án chọn; không khớp là dựng lại toà đó (U-51).
+- **B1 · Bãi vàng trên bản dựng thật.** Mọi toà và mọi vật tính điểm / có vật lý nằm trong bãi, đo trên màn đã nạp trong Unity, không chỉ trên spec (U-52). Đồ trang trí quanh lô (R10) không có vật lý, không tính điểm, được nằm ngoài bãi.
+- **B4 · Luật engine đo lại trên Unity.** Các số ở mục "Chung" (tầm TNT 3.8 m, chân cách ≥ 5 m…) là số web; sau U-31 thay bằng số đo trên Unity (U-53). Tới lúc đó giữ số web.
+- **B5 · Camera.** Một luật mọi màn, góc 45° như bản web (U-12a), không góc riêng từng màn. Không che chân: `occ45.py` exit 0 ở góc mở màn với toạ độ thật.
+- **B6 · Sương mù.** Sương phủ toà chính ở góc mở màn ≤ 5 % (U-12 sửa, U-54 đo L1–36).
+- **R9 · Hỗ trợ chạm** (đổi D-blast-TAPEXACT). Chạm trượt, hoặc trúng phần rộng < 24 pt trên màn hình → chọn phần đặt được gần nhất trong bán kính 22 pt (U-55). Bot đặt chính xác như cũ.
+- **R10 · Đồ trang trí quanh lô** (đổi D-blast-PROPS "ít"). ≥ 25 đồ dễ nhận quanh lô ở góc mở màn (xe, rào, đèn, cây, người xem sau rào…), ngoài bãi, không vật lý, không che chân bài học, trong ngân sách hiệu năng (U-56).
+
+Để sau (không làm lúc này): P1 giai đoạn A cả chặng · P5 một đòn bẩy / tối đa 4 vòng · P6 gói báo cáo so màn 32 · P7 Khai chơi rồi gõ "duyệt".
+Không áp: P8 vòng học LEARNINGS từ mỗi lần Khai từ chối.
+
 ## Cần Lead / Khai quyết trước U-41
 1. ~~Gạch ở slot 4~~ **Khai chốt 17/12 18:50: gạch mở ở 4** → thẻ "New: Brick" dời 11 → 4 (`Economy.cs`, U-47). U4/U5 giữ gạch.
 2. **TNT** là số đoán đầu; tester đặt số thật ở U-42 (RULES §2: N dùng 70–80 % khi thắng).
