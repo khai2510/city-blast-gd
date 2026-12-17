@@ -74,3 +74,4 @@
 2026-12-17 20:41 | gemini | cg-good-20261217-202439-56740-16809 | pass | chấm PASS (unity/.loop/reports/test-20261217-2031.md)
 2026-12-17 20:54 | claude | U-22 | done | quét 36 màn (vật lý U-31): 31/36 WIN, 0 exception; LOSE L8 sát ngưỡng, L17/L19 OOPS keep như web, L33/L35 yếu hơn web → U-22a proposed; save khôi phục đúng byte; MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-17 20:54 | claude |  | done | loop: DAILY claude U-22 done, MCP cuối lượt ok
+2026-12-17 21:10 | gemini | cg-good-20261217-205508-56740-1510 | pass | chấm PASS (unity/.loop/reports/test-20261217-2101.md)
