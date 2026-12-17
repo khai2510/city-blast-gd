@@ -194,3 +194,7 @@
    (web 5.07–8.17 s U); nếu % tụt vì cắt sớm khi nhà còn trượt → xem lại luật timber+2.5 (moving < 3 dùng `MovingCount`).
 4. Kiểm 1 màn có wave 2 (vd L3 nếu w1 < 85%): wave 2 không bị kết ngay sau Settle quá sớm vì timberT cũ (web cũng vậy, nhưng ghi lại).
 5. Ghi handoff + chuyển U-14 sang chờ Gemini test.
+
+## 2026-12-17 ~19:57 U-31 xong phần L1–5 (`330c45f`), awaiting test
+- Chốt subSteps 4, debounce 3, snap 4, strength 1. strength ×2/×3 làm L1 tháp 2 đứng (luật tip giữ chân far) → 35 %. Bảng: `reports/research-20261217-1957-u31.md`.
+- Lần đầu PlayLevel sau khi vào Play mode hay kẹt ở Phase.Build 1200 step; gọi lại lần 2 thì vào Plan sau ~50 step.
