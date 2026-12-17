@@ -1,7 +1,7 @@
-# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 20:32
+# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 20:55
 
 ## Trạng thái đồng bộ
-- Đã gộp `ws-unity` (`7ecbbc0`, gồm `U-31` PASS `9263a1e`, `U-18` `1221330`, dòng QUEUE `U-48`) vào `wt-gemini` (`4fa00bc`) sạch, 0 xung đột.
+- Đã gộp `ws-unity` (`4f35ac4`, gồm `U-18` PASS `fa8823c`, luật P2/P3/P4/B1/B4/B5/B6/R9/R10 `3aa266d`, 3 điều Khai + `U-57..U-59` `ffe2e99`, chuẩn bị `U-22`) vào `wt-gemini` sạch, 0 xung đột.
 - Không sửa `unity/.loop/QUEUE.md` trong PREP để tránh xung đột gộp với nhánh `wt-claude`.
 
 ## 1. Đã chuẩn bị xong trong `wt-gemini` cho `U-12a` (M0, ưu tiên) + `U-12` (M2) — `CameraRig.cs`
@@ -70,6 +70,15 @@ Toàn bộ thay đổi nằm trong vùng Art của Gemini (`Assets/Scripts/Fx.cs
    - Phân tầng tần số rung (trầm `17/23 Hz` + gắt `41/67 Hz`) cho lực nổ nặng tay hơn; thêm giật nghiêng ngắn `boomRoll` (`±0.85°`, tắt trong `0.22 s`, đổi dấu từng quả TNT trong đợt) và cú hích hướng xuống `kickPx` giảm bậc hai. Giữ 0 rung/kick/roll khi `reduceMotion = true`.
 4. **Dọn cảnh báo compile `U-18` phần Art:** thêm `[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]` trên `Fx` (`Fx.cs`) và `UI` (`UIKit.cs`), không đổi hành vi (`ResetStatics` giữ nguyên).
 
+## 6. Đã chuẩn bị xong `U-49` (M0, ưu tiên trước U-42) + `U-59` giai đoạn bản vẽ (M0) — 3 phương án mặt đứng mỗi toà U1–U5, mục "Phương án chọn" & chấm RULES §4
+Toàn bộ thay đổi nằm trong vùng được phép (`unity/levels-gd/U1..U5/*` và `unity/.loop/metrics/feedback.csv`), giữ nguyên 100 % toạ độ U-46 (`occ45.py` exit 0: lộ 8/8, 8/8, 8/8, 10/10, 8/8 ở cả hai dấu góc 45°; mọi góc ≤ 17.56 m ≤ 17.7 m), mọi PNG 120–159 KB ≤ 1 MB và đã kiểm bằng mắt (0 chồng chữ, 0 tràn khung, 0 tên thật/logo/chữ trên công trình):
+- **U1 · Pillar Stage (`unity/levels-gd/U1/`):** PA1 (`-opt1.png`, 18/20) vs **PA2 (`-opt2.png`, 20/20, CHỌN — Đền gỗ 2 tầng mái cong chồng diêm `LANDMARKS.md #5` + Cổng tam quan 2 lớp mái, khớp 100 % `pillar-stage-concept.png`)** vs PA3 (`-opt3.png`, 14/20, `LANDMARKS.md #10`). Đã cập nhật `pillar-stage-elevation.png` và mục 2 `2-ART.md` theo PA2.
+- **U2 · Spire Belfry (`unity/levels-gd/U2/`):** **PA1 (`-opt1.png`, 20/20, CHỌN — Tháp chuông kim ván lợp sẫm Đông Âu 4 chóp góc 34 m + nhà thờ gỗ súc 16 m + 2 nhà nông 13 m)** vs PA2 (`-opt2.png`, 18/20, tháp Gothic `LANDMARKS.md #1`) vs PA3 (`-opt3.png`, 17/20, tháp chùa `LANDMARKS.md #5`).
+- **U3 · Clock House (`unity/levels-gd/U3/`):** PA1 (`-opt1.png`, 19/20) vs **PA2 (`-opt2.png`, 20/20, CHỌN — Tháp đồng hồ 4 trụ góc + tầng đồng hồ nhô có 4 chóp góc & chóp 2 nấc lồng chuông `LANDMARKS.md #1` trên 4 chân sẫm tách vách 1 m + hội trường 15 m + 2 cánh có mái hiên)** vs PA3 (`-opt3.png`, 15/20, Opera `LANDMARKS.md #10`). Đã cập nhật `clock-house-elevation.png` và mục 2 `2-ART.md` theo PA2.
+- **U4 · Pile Light (`unity/levels-gd/U4/`):** **PA1 (`-opt1.png`, 20/20, CHỌN — Hải đăng khung gỗ lục giác 6 chân sơn trắng 17 m + phòng gác đỏ + lồng đèn đen + 2 nhà gạch đỏ 15/19 m)** vs PA2 (`-opt2.png`, 18/20, tháp vòng cột `LANDMARKS.md #3`) vs PA3 (`-opt3.png`, 15/20, pháo đài `LANDMARKS.md #9`).
+- **U5 · Octagon Farm (`unity/levels-gd/U5/`):** PA1 (`-opt1.png`, 19/20) vs **PA2 (`-opt2.png`, 20/20, CHỌN — 4 silo tháp gỗ có vòng hành lang đỉnh & chóp 2 nấc `LANDMARKS.md #3/#9` + nhà kho bát giác vòm gạch, 4 cửa mái & chòi chuông 18 m)** vs PA3 (`-opt3.png`, 16/20, Art Deco `LANDMARKS.md #2`). Đã cập nhật `octagon-farm-elevation.png` và mục 2 `2-ART.md` theo PA2.
+- **Cổng 0 (`U-50` / P3) & `U-59`:** cả 5 `2-ART.md` đã có mục `## Phương án chọn` kèm bảng chấm 4 tiêu chí P2, lý do chọn, kích thước dựng mục 2 theo phương án chọn, và mục 5 chấm RULES §4 (4/4 mục bản vẽ đạt `5/5`, mục 5 "ảnh game khớp bản vẽ" chờ U-51 sau U-42/U-43). Đã ghi 5 dòng chấm kiến trúc U-59 vào `unity/.loop/metrics/feedback.csv`.
+
 ## Việc cần làm ở lượt `GO ROLE=build` tiếp theo (trong Unity MCP)
 1. Sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`, gọi `refresh_unity`, commit 3 file `.meta` Unity sinh cho `BlastFireball.shader`, `BlastSmoke.shader`, `BlastShockwave.shader`, và kiểm `read_console`: phải **0 lỗi compile, 0 cảnh báo** ở mọi file Art (`Fx.cs`, `CameraRig.cs`, `UIKit.cs`) và `ShaderUtil.ShaderHasError == false` cho cả 4 shader (`HybridCasualToy`, `BlastFireball`, `BlastSmoke`, `BlastShockwave`).
 2. Vào Play mode (`1080×1920`), kiểm tra & chụp ảnh:
@@ -78,6 +87,6 @@ Toàn bộ thay đổi nằm trong vùng Art của Gemini (`Assets/Scripts/Fx.cs
    - **`U-34` (`unity/mac-shots/u34/`)**: chụp chuỗi nổ **L1, L3, L5** ở các mốc `+0.08 s` (chớp sáng + cầu lửa flipbook + sóng xung kích), `+0.35 s` (khói vật liệu + mảnh gỗ 3D bay & nảy), `+1.5 s` (bụi dâng khi khối lớn U-31 chạm đất), kiểm `reduceMotion=true` (0 rung/ánh sáng, -50 % hạt); đo `UnityStats.renderTime` lúc sập L1/L3/L5 đảm bảo **fps editor ≥ 55**.
    - *(Ghi chú phụ)*: kiểm bóng đổ mặt đất ở L2–L5 (`App.cs:43` `shadowDistance = 140f` khi `D = 144–188 m`).
 3. Cập nhật `unity/.loop/QUEUE.md`:
-   - Đánh dấu `U-12a` + `U-12` + `U-33b` + `U-34` + `U-41` → `awaiting test`.
+   - Đánh dấu `U-12a` + `U-12` + `U-33b` + `U-34` + `U-41` + `U-49` → `awaiting test` (và ghi tiến độ `U-59`: xong phần bản vẽ 5/5 ở 4 mục RULES §4, phần ảnh game chờ U-42/U-43/U-51).
    - Cập nhật `U-25` Bước 1 → done (`research-20261217-backlog-gemini.md`) và chép 4 dòng đề xuất `U-35..U-38` vào bảng QUEUE.
-4. Ghi `handoff.md` (nêu rõ `U-12a/U-12`, `U-33b`, `U-34`, `U-41` + dọn warning `U-18` phần Art), thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.
+4. Ghi `handoff.md` (nêu rõ `U-12a/U-12`, `U-33b`, `U-34`, `U-41` + `U-49` + `U-59` bản vẽ + dọn warning `U-18` phần Art), thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.
