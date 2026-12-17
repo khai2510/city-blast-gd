@@ -270,3 +270,5 @@
   (tiêu đề `#..` hoặc dòng `**Phương án chọn:** …`), ảnh `*-concept`, `*-elevation`, `*-plan` (.png/.jpg/.webp); ảnh > 1 MB chỉ cảnh báo.
 - Chạy 17/12: U1–U5 TRƯỢT cả 5 (thiếu 2-ART.md + 3 ảnh: U-41/U-49 của Gemini chưa có) → exit 1. Kết quả này ghi DAILY khi tới lượt.
 - Gemini kiểm: chạy `all` sau khi U-49 xong phải ra ĐẠT; thử xoá mục "Phương án chọn" ở 1 file → TRƯỢT.
+- U-52 bãi vàng: không code riêng; `BotBench.Start("all", 0, 0, false)` + `Tick` chỉ chép camera + nghỉ 8 s + đo bãi (~10 s/màn),
+  bảng vi phạm ở cột `Bai`/`Cong1` của `metrics/bots.csv` → chép vào report U-52.
