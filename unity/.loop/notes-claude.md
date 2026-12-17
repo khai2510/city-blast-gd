@@ -1,7 +1,7 @@
-# notes-claude — chuẩn bị ngoài lượt (wt-claude), 2026-12-17 (sau PASS, gộp tới 87c1d9b)
+# notes-claude — chuẩn bị ngoài lượt (wt-claude), 2026-12-17 (sau PASS, gộp tới ea17e22)
 
 ## Trạng thái
-- Đã gộp ws-unity (fast-forward tới 87c1d9b). Từ lượt chuẩn bị trước chỉ đổi DAILY.md + notes-gemini.md; QUEUE/LOOP-CG không đổi.
+- Đã gộp ws-unity (fast-forward tới ea17e22). Từ lượt chuẩn bị trước chỉ đổi DAILY.md (nhật ký idle 14:51–14:52); QUEUE/LOOP-CG/STATE không đổi.
 - STATE: commit_awaiting_verdict none, last_verdict PASS (tag cg-good-20261217-124850-21988-7963).
 - Không sửa code ở lượt chuẩn bị này.
 
