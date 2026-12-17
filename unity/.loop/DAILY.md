@@ -78,3 +78,8 @@
 2026-12-17 21:28 | claude | U-57 | done | compile 0 lỗi (+NoAutoStaticsCleanup BotBench); bot L1–36 (L1–5 đủ cổng) → metrics/bots.csv, report bots-20261217.md: Unity khó hơn web ở L20/L24/L33/L35, L1–5 cũ quá dễ; U-52 bãi đo xong (nghi padR L18/28/30…); gate0 all exit 1 (U1–U5 chờ U-41/U-49); MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-17 21:29 | claude |  | done | loop: DAILY claude U-57 done, MCP cuối lượt ok
 2026-12-17 21:43 | gemini | cg-good-20261217-212930-56740-24115 | pass | chấm PASS (unity/.loop/reports/test-20261217-2130.md)
+2026-12-17 21:50 | claude | U-55,U-53 | done | gộp PREP compile 0 lỗi; U-55 chạm trượt L13/L24 lệch 3–7 pt đều đặt, 30 pt không, nhà xanh không, double tap nổ, bot L1 không đổi; U-53 RuleBench 36 màn → research-20261217-u53.md (gỗ 3.3/gạch 2.5/bê tông 1.8 m, 4.6 m không gãy cặp), README B4; MCP cuối lượt ok (CityBlastU duy nhất), không Play
+2026-12-17 21:50 | claude |  | done | loop: handoff claude U-55/U-53 + DAILY, MCP cuối lượt ok
+2026-12-17 23:09 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
+2026-12-17 23:09 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261217-215050-56740-22291-gemini
+2026-12-17 23:09 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261217-2155.md), trả về cg-pre-20261217-214334-56740-24336
