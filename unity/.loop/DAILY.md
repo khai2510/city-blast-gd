@@ -32,3 +32,4 @@
 2026-12-17 14:27 | gemini | - | idle | không có commit code
 2026-12-17 14:32 | claude | - | skip | skip mcp-down: CityBlastU không kết nối MCP (instances chỉ có 'My project'; bridge CityBlastU 'Server no longer running; ending orphaned session'); merge chỉ đổi notes-claude.md, không có việc Claude ready
 2026-12-17 14:31 | claude | - | idle | không có commit code
+2026-12-17 14:32 | gemini | - | skip | mcp-down (Claude báo)
