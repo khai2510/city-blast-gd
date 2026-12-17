@@ -263,4 +263,81 @@
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
+
+  // ==================================================================================================================
+  // U3 · Clock House (slot 3): a white clapboard hall with a red hipped roof, a clock tower on a 4-leg gate in front of its middle,
+  // two wings. Lesson: "Blast the clock tower's legs, not its walls." Spec: unity/levels-gd/U3 (PA2).
+  // ==================================================================================================================
+  var K3 = { post:0x3D4D5E, postD:0x2C3846, wall:0xF4EFE2, wall2:0xFAF6EC, roof:0xC63E30, roofD:0xA5322A, glass:0x6C97AE, bell:0xFFD97A, face:0xFFFDF8, ink:0x2B2140 };
+  function storey3(y0, h, hx, hz, nx, nz, fl, split, skin, hpK, tw){
+    var st = H.boxSt({ y0:y0, h:h, hx:hx, hz:hz, nx:nx, nz:nz, pw:0.7, mw:0.6, fl:fl, MT:api.mat("wood"), deck:"mdW", skin:skin || "wall", mat:"wood", wall:"wwall",
+      split:split || [1, 1], dk:0.4, tp:K3.post, td:K3.postD, tw:tw || K3.wall });
+    st.walls.forEach(function(w, k){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1];
+      for(var c = 0; c < 7; c++) onF(w, "ibox", 0xE2DCCB, 0, -hh/2 + 0.35 + c*hh/7, L, 0.05, 0.08);                 // clapboard lines
+      if(L > 2.2){ var ww = Math.min(L*0.4, 1.3); onF(w, "box", K3.wall2, 0, hh*0.08, ww + 0.3, hh*0.5 + 0.3, 0.1); onF(w, "box", K3.glass, 0, hh*0.08, ww, hh*0.5, 0.12);
+        onF(w, "cyl", K3.glass, 0, hh*0.08 + hh*0.25, ww, 0.12, ww); } });                                          // arched window
+    st.piers.forEach(function(p){ if(hpK) p.hp = p.hp0 = p.hp*hpK; }); if(hpK) st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*hpK; });
+    return st;
+  }
+  function clockFace(host, x, y, z, nx, nz, D){ var rx = nz ? Math.PI/2 : 0, rz = nx ? Math.PI/2 : 0, o = 0.08;
+    kd(host, "cyl", K3.ink, x + nx*o, y, z + nz*o, D + 0.3, 0.1, D + 0.3, rx, 0, rz); kd(host, "cyl", K3.face, x + nx*(o + 0.06), y, z + nz*(o + 0.06), D, 0.1, D, rx, 0, rz);
+    for(var k = 0; k < 12; k++){ var a = k*Math.PI/6, u = Math.sin(a)*D*0.4, v = Math.cos(a)*D*0.4;
+      kd(host, "ibox", K3.ink, x + nx*(o + 0.12) + (nz ? u : 0), y + v, z + nz*(o + 0.12) + (nx ? u : 0), 0.14, 0.14, 0.14); }
+    kd(host, "ibox", K3.ink, x + nx*(o + 0.14), y + D*0.15, z + nz*(o + 0.14), nz ? 0.1 : 0.06, D*0.32, nx ? 0.1 : 0.06);
+    kd(host, "ibox", K3.ink, x + nx*(o + 0.14) + (nz ? D*0.12 : 0), y, z + nz*(o + 0.14) + (nx ? D*0.12 : 0), nz ? D*0.26 : 0.06, 0.1, nx ? D*0.26 : 0.06); }
+  // T: the clock tower on its gate. Legs at (±P.lx, ±P.lz), P.lh tall. gate = bg0, tower = bg0 + 1.
+  V5_PARTS.g7uClockTower = function(P){
+    var n0 = blocks.length, lx = P.lx || 2.75, lz = P.lz || 3.5, lh = P.lh || 5.4, lw = 0.9, bg0 = P.bg0 || 81, hx = 2.8;
+    var base = addBlock(0, -0.25, 0, 2*lx + 2.0, 0.5, 2*lz + 2.0, "base", {anchor:true}); kd(base, "box", 0xD9D2C2, 0, 0.1, 0, 2*lx + 1.8, 0.2, 2*lz + 1.8);
+    var legs = [];
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(q){ var p = mem("wpost", q[0]*lx, lh/2, q[1]*lz, lw, lh, lw, 0, q[0] > 0 ? 1 : 0, q[1] > 0 ? 1 : 0, K3.post);
+      p.a1x = q[0]*lx; p.a1z = q[1]*lz; legs.push(p); kd(p, "box", 0x8E9299, q[0]*lx, 0.3, q[1]*lz, lw + 0.4, 0.6, lw + 0.4); });
+    var fy = lh + 0.3, fr = [];
+    [-1, 1].forEach(function(s){ fr.push(mem("wpost", 0, fy, s*lz, 2*lx + lw + 0.3, 0.6, lw, 1, null, null, K3.postD)); });
+    [-1, 1].forEach(function(s){ fr.push(mem("wpost", s*lx, fy, 0, lw, 0.6, 2*lz - lw - 0.02, 1, null, null, K3.postD)); });
+    legs.forEach(function(p){ var sx = Math.sign(p.spawn.x), sz = Math.sign(p.spawn.z);
+      bar(p, K3.postD, p.spawn.x, lh - 1.9, p.spawn.z, p.spawn.x - sx*1.4, lh - 0.1, p.spawn.z, 0.24);
+      bar(p, K3.postD, p.spawn.x, lh - 1.9, p.spawn.z, p.spawn.x, lh - 0.1, p.spawn.z - sz*1.4, 0.24); });
+    var deck = mem("mdW", 0, lh + 0.8, 0, 2*lx + 1.0, 0.4, 2*lz + 1.0, 1, null, null, K3.postD); deck.hp = deck.hp0 = deck.hp*4; fr.forEach(function(b){ b.hp = b.hp0 = b.hp*4; });
+    bgSet(n0, bg0);
+    var nT = blocks.length, y = lh + 1.0, st = [];
+    for(var k = 0; k < 3; k++){ st.push(storey3(y, 4.5, hx, hx, 2, 2, 2 + k, [1, 1], "wall", 8)); y += 4.5;   // frame x8: TNT on the tower walls blows panels only
+      kd(st[k].decks[0], "box", K3.wall2, 0, y - 0.15, 0, 2*hx + 0.4, 0.3, 2*hx + 0.4); }                            // the storey band
+    st.forEach(function(s3){ s3.piers.forEach(function(p){ kd(p, "box", K3.post, p.spawn.x, p.spawn.y, p.spawn.z, 2*p.half[0] + 0.2, 2*p.half[1], 2*p.half[2] + 0.2); }); });   // corner pilasters
+    var sc = storey3(y, 5.0, hx, hx, 2, 2, 5, [1, 1], "wall", 8), cy = y + 2.4;
+    kd(sc.decks[0], "box", K3.wall2, 0, y + 0.15, 0, 2*hx + 0.6, 0.3, 2*hx + 0.6); kd(sc.decks[0], "box", K3.post, 0, y + 4.85, 0, 2*hx + 0.6, 0.3, 2*hx + 0.6);
+    sc.walls.forEach(function(w){ var n = FN[w.a1face]; clockFace(w, w.spawn.x + n[0]*w.half[0], cy, w.spawn.z + n[1]*w.half[2], n[0], n[1], 3.1); });
+    y += 5.0;
+    var sp = [[5.6, 1.3, K3.roof], [4.2, 1.3, K3.roofD], [2.5, 1.3, K3.bell], [1.6, 1.6, K3.roof]], top = [];
+    sp.forEach(function(q, k){ var b = mem("g7uRoof", 0, y + q[1]/2, 0, q[0], q[1], q[0], 6, null, null, q[2]); top.push(b); y += q[1]; });
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(top[0], "cone", K3.roof, q[0]*(hx - 0.2), y - 5.5 + 0.85, q[1]*(hx - 0.2), 0.7, 1.7, 0.7); });
+    kd(top[2], "lit", K3.bell, 0, top[2].spawn.y, 0, 1.6, 0.8, 1.6); kd(top[3], "cone", K3.roof, 0, y + 0.6, 0, 1.8, 1.2, 1.8); kd(top[3], "box", K3.ink, 0, y + 1.3, 0, 0.08, 1.6, 0.08);
+    bgSet(nT, bg0 + 1);
+    return { w:2*lx + 2, d:2*lz + 2 };
+  };
+  // A: the white hall, P.hx x P.hz, two 5 m storeys on dark posts every 7.65 m, a red hipped roof with two dormers
+  V5_PARTS.g7uHall = function(P){
+    var n0 = blocks.length, hx = P.hx || 8.0, hz = P.hz || 4.5;
+    addBlock(0, -0.25, 0, 2*hx + 0.6, 0.5, 2*hz + 0.6, "base", {anchor:true});
+    // 3 post lines (x -7.65 / 0 / 7.65): a post line at ±2.6 would stand 1.3 m behind the tower's back legs and die with their TNT
+    var s1 = storey3(0, 5.0, hx, hz, 3, 2, 0, [2, 1], "wall"), s2 = storey3(5.0, 5.0, hx, hz, 3, 2, 1, [2, 1], "wall", 4);   // upper posts: wall TNT does not cut them
+    [s1, s2].forEach(function(st){ st.piers.forEach(function(p){ kd(p, "box", K3.post, p.spawn.x, p.spawn.y, p.spawn.z, 2*p.half[0] + 0.16, 2*p.half[1], 2*p.half[2] + 0.16); }); });
+    railRect(s1.decks, 0, hz + 0.45, 5.0, hx - 0.5, 0.4, 1.0, K3.post);   // the balcony rail along the front
+    var y = 10.0, lv = [[2*hx + 1.2, 1.3, 2*hz + 0.8], [2*hx - 0.8, 1.3, 2*hz - 1.6], [2*hx - 2.6, 1.2, 2*hz - 3.8], [2*hx - 3.6, 1.2, 1.2]], r = [];
+    lv.forEach(function(q){ r.push(mem("g7uRoof", 0, y + q[1]/2, 0, q[0], q[1], q[2], 2, null, null, K3.roofD)); y += q[1]; });
+    [[0, 1], [0, -1]].forEach(function(q){ kq(r[1], "box", K3.roof, 0, 12.5, q[1]*(hz*0.55), 2*hx + 0.6, 0.24, hz*1.25, 0, -q[1]*0.82, 0); });
+    [[1, 0], [-1, 0]].forEach(function(q){ kq(r[1], "box", K3.roof, q[0]*(hx - 1.4), 12.5, 0, 3.4, 0.24, 2*hz + 0.4, 0, 0, q[0]*0.82); });
+    [-5.3, 5.3].forEach(function(x){ kd(r[0], "box", K3.wall, x, 12.0, hz - 0.5, 1.5, 1.6, 1.2); kd(r[0], "box", K3.glass, x, 12.0, hz + 0.12, 0.9, 1.0, 0.05); kd(r[0], "prism", K3.roof, x, 13.1, hz - 0.5, 1.4, 0.8, 1.7); });
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+  // B / C: a two-storey white wing, P.hx x P.hz, a red gable along z
+  V5_PARTS.g7uWing = function(P){
+    var n0 = blocks.length, hx = P.hx || 2.5, hz = P.hz || 3.5;
+    addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    storey3(0, 4.5, hx, hz, 2, 2, 0, [1, 1], "wall"); storey3(4.5, 4.5, hx, hz, 2, 2, 1, [1, 1], "wall", 4);
+    var r = gable(9.0, 2*hx + 1.0, 2*hz + 0.6, 4.0, 4, true, 2, K3.roof, K3.roofD);
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
 })();

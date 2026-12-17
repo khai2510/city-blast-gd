@@ -51,4 +51,25 @@ const U2 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['A'] }
 };
-module.exports = { 1: U1, 2: U2 };
+const U3 = {
+  name: 'Clock House', bp: 'U3', slot: 3, tier: 'T', f: 7, kind: 'scene', hero: 'T,A,B,C', heroId: 'U-U3', teaches: 'legs',
+  target: 0.85, yaw: 0, d: 1,
+  // pierTnt 1: a ground post holds 0.6 of one TNT on contact (BASE v15), so a TNT ON a post breaks it but one on the wall panel next to it
+  // (>= 1.8 m away: 260 x (1 - d/3.8)^1.1) does not: "legs, not walls" holds by the numbers, not by luck
+  base: { T: { preset: 'stiff-tip', reach: 1.6, shove: 2.5, pierTnt: 1 }, A: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 1 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 1 } },
+  sf: [],
+  pattern: 'legs not walls: a white clapboard hall with a clock tower on a 4-leg gate in front of it; the two back legs and the tower breaks the hall roof in two; the wings take their two front corner posts',
+  parts: [
+    { id: 'A', kind: 'g7uHall', x: 0, z: -7.5, bg: 82 },
+    { id: 'T', kind: 'g7uClockTower', x: 0, z: 3.0, bg0: 83 },   // spec z 1.5 (legs 1 m before the hall wall): a TNT on that wall then broke a leg; 2.5 m keeps "wall" and "leg" apart
+    { id: 'B', kind: 'g7uWing', x: -13, z: 2, bg: 85 },
+    { id: 'C', kind: 'g7uWing', x: 13, z: 2, bg: 86 }
+  ],
+  charges: { tnt: 10 }, tntStart: 10,
+  tip: '', dud: 'Not yet. Two legs side by side!',
+  ftip: "Blast the clock tower's legs, not its walls.",
+  sol: [['tnt', 'T:z-', 0, 0], ['tnt', 'T:z-', 0, 1], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1], ['tnt', 'C:z+', 0, 0], ['tnt', 'C:z+', 0, 1], ['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 1]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['T'], wrong: ['A', 'T', 'B', 'C'] }
+};
+module.exports = { 1: U1, 2: U2, 3: U3 };

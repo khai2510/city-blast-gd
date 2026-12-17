@@ -69,7 +69,13 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
       B.filter(function(b){ return !b.dead && /wall|wwall|bkw|pan/.test(b.key) && b.a1face && only.indexOf(b.bid) >= 0; }).sort(function(a, b){ return (b.spawn.z + b.spawn.x) - (a.spawn.z + a.spawn.x); })
         .forEach(function(b){ (by[b.bid] = by[b.bid] || []).push(b); });
       var ids = Object.keys(by).sort(), walls = []; for(var r = 0; walls.length < n && r < 50; r++) ids.forEach(function(id){ if(by[id][r] && walls.length < n) walls.push(by[id][r]); });
-      for(var k = 0; k < walls.length && put < n; k++){ var w = walls[k], f = { 'z+':[0,1], 'z-':[0,-1], 'x+':[1,0], 'x-':[-1,0] }[w.a1face]; if(T.charge('tnt', B.indexOf(w), f[0], f[1], 0)) put++; }
+      // a player tapping the big wall panels spreads the charges: none within L.u42.spread m (default 5.5, the README's 'one charge one post' spacing) of another (two on one panel
+      // pair = a TNT on the post between them, which is the right lesson, not the wrong one)
+      var sp = (L.u42 && L.u42.spread) || 5.5, at = [];
+      B.filter(function(b){ return !b.dead && /wall|wwall|bkw|pan/.test(b.key) && b.a1face && only.indexOf(b.bid) >= 0; }).forEach(function(b){ if(walls.indexOf(b) < 0) walls.push(b); });
+      for(var k = 0; k < walls.length && put < n; k++){ var w = walls[k], f = { 'z+':[0,1], 'z-':[0,-1], 'x+':[1,0], 'x-':[-1,0] }[w.a1face];
+        if(at.some(function(q){ return Math.hypot(q[0] - w.spawn.x, q[1] - w.spawn.y, q[2] - w.spawn.z) < sp; })) continue;
+        if(T.charge('tnt', B.indexOf(w), f[0], f[1], 0)){ put++; at.push([w.spawn.x, w.spawn.y, w.spawn.z]); } }
       return { tnt: put, waves: (function(){ if(!T.fire()) return []; var x = T.run(14); return [r1(x.pct*100)]; })() };`);
     if(!(out.wrong.waves[0] < 80)) fails.push('wrong lesson: ' + out.wrong.waves[0] + ' % >= 80 (RULES §9 gate 5)');
     else if(!(out.wrong.waves[0] < 50)) out.warn = 'wrong lesson ' + out.wrong.waves[0] + ' % >= 50 (spec §8 target)';
