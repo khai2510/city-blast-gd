@@ -322,3 +322,8 @@
 1. Không có C# đổi: không cần compile cho U-58. Chạy `python3 unity/tools/botsheet.py` sau BotBench mới (nếu có) và commit CSV/SVG.
 2. Mở `reports/bot-curve.svg` (Read ảnh không đọc SVG; mở bằng trình duyệt/qlmanage) xem nhãn, dải đúng chỗ.
 3. Ghi NEEDS_REVIEW 1 dòng cho Lead: "U-58 dữ liệu sẵn, cần dán vào Sheet tab Bot độ khó" nếu Lead chưa làm.
+
+## Supervisor 17/12 23:12: U-55/U-53 bị trả về do Gemini QUÁ HẠN, không phải lỗi code
+- Lượt chấm 958763d (21:54–23:09) quá 75 phút; report tạm dòng đầu "VERDICT: FAIL / Đang chấm" nên relay coi là FAIL và trả về cg-pre-20261217-214334.
+- Code vẫn còn: `git cherry-pick 5edecad 660d7ab` (U-55 kiểm chạm, U-53 RuleBench 36 màn) ở lượt build kế tiếp, compile lại rồi giao chấm.
+- Relay đã đổi (2b36b9b): luân phiên lượt build; Gemini build 23:10 gộp 12 commit wt-gemini.
