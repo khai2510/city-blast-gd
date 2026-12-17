@@ -25,6 +25,9 @@ Chung cho cả 5 màn:
 - Không gợi ý (RULES §7); không thùng đỏ, toà xanh, `hit7`, `drop7` (chưa tới slot). Vật lý Unity theo U-31 (toà chắc, vỡ thành khối).
 - Builder mới `g7u*` trong `city-blast/pipeline7/engine.js` (U-42), có trang trí gắn khối; xuất sang Unity bằng exporter của U-32.
 
+## Kế hoạch 100 màn (Khai duyệt dùng 17/12 21:00)
+Nguồn duy nhất cho thứ ra mắt, bậc và dải độ khó từng màn: Sheet Khai, tab **"Kế hoạch 100 màn"** (RULES v2 + gạch ở 4; Khó ở x4/x5/x8, Boss ở x0 từ 20, Siêu khó 55/75/85/95; màn đầu tiên có thứ mới là "Dạy"). Ô cột "Cần Khai chốt" còn mở thì giữ mặc định trong bảng.
+
 ## Ba điều Khai yêu cầu bảo đảm (17/12 20:55)
 1. **Độ khó theo luật web, đo được bằng số, phân loại được.** Dùng đúng RULES §2 (bảng dải) và §9 (cổng) của bản web, đo bằng bot chạy trên vật lý Unity (U-57), không đoán:
    | Bậc | Thắng lần đầu (bot thường, 10 lượt) | TNT dùng khi thắng |
