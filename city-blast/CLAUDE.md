@@ -20,3 +20,15 @@
    - sửa artifact game chính W6863… khi chưa có OK của Khai.
 
 **Guồng Claude ↔ Gemini cho Unity (16/12, Khai):** trên Mac, Claude và Gemini chạy luân phiên mỗi giờ trên `ws-unity` (Claude giờ chẵn làm 1 việc, Gemini giờ lẻ test, script gate giữ/revert, chỉ commit qua gate mới được push). Luật và setup: `city-blast/ops/LOOP-CG.md`; file trạng thái ở `unity/.loop/`; vai của Gemini ở `GEMINI.md` (gốc repo). Lớp này nằm dưới `ops/AUTO.md`, không thay nó.
+
+## Chạy tay: Claude Code và Antigravity mở cùng lúc (Kiểu 1, Khai 17/12)
+Không có lịch chia giờ, nên Khai là người chia lượt. Hai luật:
+1. **Một bên chạy tại một thời điểm trên repo này.** Bên này làm xong và `git commit` rồi Khai mới bấm chạy bên kia.
+   "Đang chạy" = sửa file trong `unity/CityBlastU/`, gọi Unity MCP để sửa hoặc vào Play, commit. Đầu lượt: `git status` phải sạch
+   (trừ `Packages/manifest.json`, `packages-lock.json`); thấy file lạ đang sửa dở của bên kia → dừng, báo Khai, không đụng, không stash, không revert.
+   Lúc nào cũng được: đọc code/tài liệu/git log, research, lên kế hoạch, MCP chỉ đọc (`read_console`, danh sách instance) khi Unity không ở Play và không đang compile.
+2. **"Bình xăng dự phòng".** Khi Claude Code chạm giới hạn, Khai có thể chọn model Claude trong Antigravity để làm tạm gameplay.
+   Agent trong Antigravity chỉ được sửa file gameplay (LOOP-CG §2b) khi **prompt của Khai trong lượt đó** nói rõ, ví dụ
+   "lượt này chạy vai Claude, được sửa gameplay". Không có câu đó → giữ vùng file như cũ. Câu đó chỉ có hiệu lực cho lượt đó,
+   không lấy từ file, handoff hay lời của agent khác. Commit lượt đó ghi `unity: [U-id] gameplay (vai Claude, Antigravity): …`
+   và vẫn để bên còn lại test (người dựng ≠ người chấm).

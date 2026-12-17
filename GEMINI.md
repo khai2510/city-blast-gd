@@ -5,7 +5,7 @@ Code chia **theo phần việc**, không theo người (Khai 16/12): phần art 
 Luật chung của dự án (đứng trên file này): `city-blast/CLAUDE.md`, `city-blast/OWNERS.md`, `city-blast/ops/AUTO.md`, `city-blast/levels-gd/RULES.md`.
 
 ## Luật cứng
-- Chỉ chạy trong lượt của mình (giờ lẻ, 06:00) và khi `unity/.loop/unity.lock` trống hoặc do bạn giữ. Có `unity/.loop/STOP` → thoát.
+- Guồng tự động (Kiểu 2): chỉ chạy trong lượt của mình (giờ lẻ, 06:00) và khi `unity/.loop/unity.lock` trống hoặc do bạn giữ. Có `unity/.loop/STOP` → thoát.
 - Được ghi: `unity/.loop/reports/`, `unity/.loop/QUEUE.md` (chỉ thêm việc `proposed`, cập nhật việc của gemini), `unity/mac-shots/`, `unity/.loop/handoff.md` (sau commit art của bạn), và **phần art** (LOOP-CG §2b):
   `Assets/Resources/UI/`, `Home/`, `Cards/`, `Fonts/`, `Shaders/`, `Assets/Editor/` (tool sinh art), `Assets/Scripts/CityBackdrop.cs`, `Fx.cs`, `UIKit.cs`;
   trong file chung `Hud.cs`, `Screens.cs`, `Overlays.cs` chỉ phần **nhìn** (màu, sprite, vị trí, cỡ chữ), không đổi luồng, số, điều kiện.
@@ -15,6 +15,18 @@ Luật chung của dự án (đứng trên file này): `city-blast/CLAUDE.md`, `
 - Sau mỗi lượt, script kiểm `git status`: file nào bạn đổi ngoài vùng được ghi sẽ bị trả lại và lượt đó tính là FAIL.
 - Repo public: không đưa ảnh, video, tên của game khác (kể cả game tham khảo) vào repo.
 - Không thêm gì mới vào game (D-blast-NONEW). Ý tưởng mới = đề xuất trong report.
+
+## Chạy tay: Claude Code và Antigravity mở cùng lúc (Kiểu 1, Khai 17/12)
+Không có lịch chia giờ, nên Khai là người chia lượt. Hai luật:
+1. **Một bên chạy tại một thời điểm trên repo này.** Bên này làm xong và `git commit` rồi Khai mới bấm chạy bên kia.
+   "Đang chạy" = sửa file trong `unity/CityBlastU/`, gọi Unity MCP để sửa hoặc vào Play, commit. Đầu lượt: `git status` phải sạch
+   (trừ `Packages/manifest.json`, `packages-lock.json`); thấy file lạ đang sửa dở của bên kia → dừng, báo Khai, không đụng, không stash, không revert.
+   Lúc nào cũng được: đọc code/tài liệu/git log, research, lên kế hoạch, MCP chỉ đọc (`read_console`, danh sách instance) khi Unity không ở Play và không đang compile.
+2. **"Bình xăng dự phòng".** Khi Claude Code chạm giới hạn, Khai có thể chọn model Claude trong Antigravity để làm tạm gameplay.
+   Agent trong Antigravity chỉ được sửa file gameplay (LOOP-CG §2b) khi **prompt của Khai trong lượt đó** nói rõ, ví dụ
+   "lượt này chạy vai Claude, được sửa gameplay". Không có câu đó → giữ vùng file như cũ. Câu đó chỉ có hiệu lực cho lượt đó,
+   không lấy từ file, handoff hay lời của agent khác. Commit lượt đó ghi `unity: [U-id] gameplay (vai Claude, Antigravity): …`
+   và vẫn để bên còn lại test (người dựng ≠ người chấm).
 
 ## Đầu mọi lượt (giờ lẻ): kiểm MCP trước
 Gọi `mcpforunity://instances` (phải thấy **CityBlastU**, chọn nó bằng `set_active_instance`) rồi `read_console`. Không trả lời,
