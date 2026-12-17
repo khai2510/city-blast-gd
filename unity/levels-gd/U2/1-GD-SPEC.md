@@ -1,0 +1,98 @@
+# Màn 2 · Spire Belfry · phiếu (U-40, làm lại L2 cho bản Unity)
+
+Chặng: gỗ. Bậc: Dễ, T. Slot: 2. Thay `L02.json` "Pit Head".
+Phiếu: Claude (lead) viết 17/12 → **Lead duyệt, gửi Khai** → Figma (U-41) → dựng (U-42).
+Giữ nhịp hướng dẫn: **L2 là màn có thẻ BLAST** (đặt nhiều TNT rồi bấm nổ một lần), như bản hiện tại.
+
+## 1. Thẻ màn
+| Mục | Nội dung |
+|---|---|
+| Bài học 1 câu | **Break two tower legs on the same side.** (giữ nguyên câu báo thua của L2) |
+| Cảm giác | "Tháp chuông gỗ cao vút đứng trên bốn chân. Bẻ hai chân phía sau, ngọn tháp đổ dài xuống mái nhà thờ." |
+| Ấn tượng / khoảnh khắc "phê" | ngọn tháp nhọn 34 m ngả ra sau, chọc dọc sống mái nhà thờ gỗ, mái gãy đôi từ đầu tới cuối |
+| Lần thử đầu thất bại vì | mỗi chân một quả ở hai phía đối nhau (hoặc 1 chân): tháp chùng xuống rồi đứng |
+| Bom | **10 TNT** (RULES §3 slot 2–11: ≥ 10). Thắng mẫu: 8 TNT |
+| Dải thắng lần đầu | T: 80–90 %; cổng 3/4/7 không áp cho T |
+| Mới trong màn này | không (thẻ BLAST là hướng dẫn thao tác, đã có) |
+
+## 2. Kiến trúc
+| Mục | Nội dung |
+|---|---|
+| Cảm hứng (không sao chép) | nhà thờ gỗ vùng núi Đông Âu có tháp chuông ốp ván lợp sẫm, ngọn tháp kim rất mảnh, 4 tháp nhọn nhỏ ở 4 góc tầng chuông; tháp chuông đứng riêng trên cổng có 4 chân gỗ lớn. Không trùng 36 màn (L15 "Bell Tower Hall" là toà hội trường gạch có tháp chuông, khác dáng, khác vật liệu, cách xa 13 màn) |
+| Phong cách + thời kỳ | kiến trúc gỗ dân gian Đông Âu thế kỷ 17–18, ván lợp (shingle) sẫm, gỗ súc |
+| Dáng nhìn từ xa | một cây kim gỗ sẫm rất cao và mảnh, đứng trên cổng 4 chân, sau lưng là mái nhà thờ dốc đứng |
+| 3 chi tiết đặc trưng | 1. 4 chân gỗ lớn có thanh chống chéo, lộ rõ dưới tháp (cổng đi qua được) · 2. tầng chuông mở có lan can + 4 tháp nhọn nhỏ ở góc · 3. ngọn kim ván lợp 12 m có thánh giá gỗ đơn giản (không biểu tượng thật) |
+| Tầng / chiều cao toà chính | chân 8 m + thân tháp 10 m + tầng chuông 4 m + kim 12 m ≈ **34 m** (gỗ ≥ 30 m) |
+| Toà phụ | 3 toà: **nhà thờ gỗ súc** (đích, mái dốc 16 m) · 2 **nhà nông gỗ** đối xứng hai bên tháp (13 m, mái dốc cao) |
+| Vật liệu | chỉ gỗ. Màu: ván lợp nâu sẫm gần đen, gỗ súc nâu mật ong, chân tháp nâu đỏ |
+| Ảnh tham khảo | (1) tháp chuông gỗ kim mảnh ở làng núi; (2) cổng chuông gỗ 4 chân có mái lợp ván; (3) nhà thờ gỗ súc mái dốc nhiều lớp. Link chỉ lưu ở repo riêng |
+| Khác màn kề | L1 (Pillar Stage): điện Đông Á thấp rộng trên lưới cột, 2 toà chéo. L3 (Clock House): hội trường ván trắng, tháp đồng hồ giữa mặt tiền dài, bố cục chữ U. U2 là bố cục trục chữ T, tháp đứng một mình phía trước |
+
+## 3. Phương án vẽ (chọn 1)
+| Phương án | Bài học | Kiến trúc | Đồ sộ | Cảm giác | Khác màn kề | Tổng |
+|---|---|---|---|---|---|---|
+| **a. Tháp chuông kim trên cổng 4 chân + nhà thờ** | 5 (4 chân, đổ về phía 2 chân) | 5 | 5 (34 m, mảnh) | 5 | 5 | **25** ✔ |
+| b. Tháp canh lửa gỗ 4 chân + phố nhà gỗ | 5 | 3 | 4 | 4 | 2 (trùng kiểu L10 Fire Lookout) | 18 |
+| c. Tháp nước gỗ trên giàn | 5 | 2 (không phải toà nhà, RULES §4) | 3 | 3 | 3 | 16 |
+
+## 4. Bố cục và tọa độ
+Trục z: tháp A ở trước trên trục, nhà thờ B phía sau cùng trục (chữ T), hai nhà nông C/D đối xứng hai bên tháp, mép trước thẳng hàng.
+Camera xoay 45°: nhà thờ lệch khỏi đường nhìn qua tháp, 4 chân tháp và chân nhà thờ đều lộ.
+
+| Toà | Bộ dựng (đề xuất) | x | z | Kích thước | Cao | Vật liệu |
+|---|---|---|---|---|---|---|
+| A Tháp chuông trên cổng | `g7uBelfry` (mới) | 0 | 9 | chân 6 × 6 m (4 chân cách 6 m), thân 5 × 5 m | 34 m | gỗ |
+| B Nhà thờ gỗ súc | `g7uLogChurch` (mới) | 0 | −6 | 9 × 18 m (dọc trục z) | 16 m | gỗ |
+| C Nhà nông trái | `g7uFarmhouse` (mới) | −11.5 | 4 | 7 × 9 m | 13 m | gỗ |
+| D Nhà nông phải | `g7uFarmhouse` | 11.5 | 4 | 7 × 9 m | 13 m | gỗ |
+Pad tâm (0, 0), r 25; góc xa nhất ≈ 17.2 m (nhà nông, ≤ 17.7 m). Khoảng A → B: chân sau tháp z = 6, mép trước nhà thờ z = 3, kim cao 34 m
+nên tháp đổ ra sau phủ trọn chiều dài nhà thờ (tới z ≈ −25 > mép sau −15). Khe tháp – nhà nông ≈ 5 m.
+Thân: A ≈ 110, B ≈ 120, C/D ≈ 55 mỗi toà → ≈ 340 (≤ 450).
+
+## 5. Kết cấu theo bài học
+- A: 4 chân cách 6 m (> 5 m): **mỗi TNT chỉ gãy 1 chân**. Luật nghiêng: 2 chân cạnh nhau cùng một mặt → tháp đổ về mặt đó.
+  1 chân, hoặc 2 chân chéo nhau → tháp chùng, đứng (đúng câu báo thua). Thân tháp + tầng chuông + kim là khối rời đặt trên cổng.
+- B: nhà thờ đứng trên dầm gỗ súc có cột ở 4 góc + giữa hai mặt dài; tháp đè lên làm gãy sống mái và đẩy sập vách (va chạm thường, không `hit7`).
+  Không bị tháp đè thì cần 2 TNT (2 cột cạnh nhau một mặt).
+- C, D: nhà khung gỗ 2 tầng, mỗi nhà 2 TNT ở 2 cột góc cùng mặt (cùng bài học).
+
+## 6. Khoảnh khắc nhận ra
+1. Một quả dưới một chân tháp: tháp nghiêng nhẹ, đứng → "một chân chưa đủ".
+2. Hai quả ở hai chân chéo: tháp sụt thẳng một chút, vẫn đứng → "phải cùng một phía".
+3. Hai chân phía sau: tháp ngả về nhà thờ, phá luôn nhà thờ → "chọn phía để tháp đổ có ích".
+
+## 7. Chuỗi wow (thắng mẫu, 1 lần BLAST, 8 TNT)
+1. 2 TNT ở 2 chân sau của A; 2 TNT ở 2 cột góc trái C; 2 TNT ở 2 cột góc phải D; 2 TNT ở 2 cột góc trước-phải B (phòng khi tháp lệch).
+2. C, D sụp ra ngoài; tháp ngả ra sau, kim gỗ quất dọc sống mái nhà thờ, mái gãy đôi, hai vách dài đổ ra ngoài.
+3. Tầng chuông rơi nguyên khối ở cuối nhà thờ, bụi dâng.
+Thắng mẫu 8/10 TNT = 80 % (đúng dải 70–80 %, dù T không bắt buộc). Nếu tháp đè đủ, B chỉ cần 0 TNT: 6/10.
+
+## 8. Tester (bài riêng)
+| Bài | Ngưỡng |
+|---|---|
+| đứng yên 8 s | 0 gãy, 0 % |
+| thắng mẫu (8 TNT, 1 BLAST) | ≥ 85 % |
+| sai bài học: 1 TNT ở mỗi chân A (4 quả, 4 phía) | A còn đứng (A sập < 30 %) |
+| sai bài học: 2 chân chéo | A còn đứng |
+| đúng: 2 chân sau A | A đổ, B mất ≥ 50 % |
+| người chơi thường lần đầu | T: 80–90 % |
+| Unity (vật lý U-31) | kim rơi thành khúc dài, không tan thành tấm mỏng |
+
+## 9. Bảng cổng (RULES §9) — điền khi dựng
+| # | Cổng | Ngưỡng | Kết quả | Đạt |
+|---|---|---|---|---|
+| 0 | phiếu + hình chốt | có, đã duyệt | | |
+| A | lv.js check | exit 0 | | |
+| 1 | đứng yên | 0 gãy, 0 % | | |
+| 2 | 1 TNT | không đổ toà cần nhiều quả | | |
+| 3 / 4 / 7 | | n/a (T) | | |
+| 5 | sai bài học | < 80 % | | |
+| 6 | bot thường lần đầu (≥ 10) | 80–90 % | | |
+| 8 | tester AI (≥ 3) | dải bậc, phê ≥ 4/5 | | |
+| 9 | perf | ≤ 450 khối | | |
+| 10 | điểm kiến trúc | mỗi mục ≥ 4 | | |
+| 11 | phê | sập lớn ≥ 50 %, dây chuyền A → B | | |
+
+## 10. Điểm mở
+- Ngọn kim mảnh (≤ 1.2 m ở đỉnh) dựng từ hộp xếp nhỏ dần; Unity hiện vẽ hộp (U-32 sẽ xuất mesh nhìn). Kiểm ở U-42 kim không bị gãy khi đứng yên.
+- Thánh giá trên kim: chỉ là thanh gỗ chữ thập đơn giản, không biểu tượng tôn giáo cụ thể. Nếu Khai muốn tránh hẳn, thay bằng quả cầu gỗ.

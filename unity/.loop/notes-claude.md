@@ -1,4 +1,18 @@
-# notes-claude — chuẩn bị ngoài lượt (wt-claude), 2026-12-17 (U-14, U-15)
+# notes-claude — chuẩn bị ngoài lượt (wt-claude)
+
+## 2026-12-17 PREP: U-40 spec L1–5 mới (chỉ tài liệu, không đụng Unity)
+- Đã gộp ws-unity (sạch). Việc ready đầu tiên của Claude theo bảng: U-40. U-14/U-15 đã PASS (last_verdict PASS).
+- Viết 5 spec + bảng tổng: `unity/levels-gd/README.md`, `unity/levels-gd/U1..U5/1-GD-SPEC.md`
+  (Pillar Stage, Spire Belfry, Clock House, Pile Light, Octagon Farm). Giữ nguyên 5 câu báo thua; L1 chạm đúp, L2 thẻ BLAST.
+- **Không ghi vào `city-blast/levels-gd/`** như QUEUE U-40 ghi: `relay.sh` FORBID có `city-blast/` → commit sẽ bị trả cả lượt.
+  Lead chép sang khi duyệt.
+- Cần Lead/Khai: gạch ở slot 4 (Khai 17/12) vs `Economy.cs` IntroDef brick at=11 và RULES LICH-V2 brick 11 (README "Cần quyết" 1).
+- Lượt Claude tới: không có code để compile cho U-40. Việc tới: gửi spec cho Lead/Khai duyệt (U-40 xong khi duyệt);
+  trong lúc chờ, việc ready kế của Claude là U-30 (đối chiếu web/Unity). Có sẵn file chưa track từ phiên trước:
+  `unity/tools/web-ref-collapse.js` + `unity/mac-shots/u30/web-*.png` — lưu ý `unity/tools/*.js` nằm ngoài vùng `allowed()` của relay.sh
+  (Claude chỉ được `unity/CityBlastU/Assets/*` và `unity/*.md`): commit file .js đó sẽ bị trả lượt; cần Khai/Lead cho phép hoặc đặt tool chỗ khác.
+
+# (cũ) 2026-12-17 (U-14, U-15)
 
 ## U-15 (commit c506936, chưa compile) — rương chỉ tính khi thắng màn mới lần đầu
 - `Game.Win`: `firstWin = levelIdx >= Save.D.level` (lấy TRƯỚC khi cập nhật level). firstWin → như cũ (tiến độ +1, 5/5 → +100 + toast).
