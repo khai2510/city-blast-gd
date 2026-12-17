@@ -383,12 +383,14 @@ namespace CityBlast
 
             var lv = App.I.levels;
             int totalLv = lv.Count;
-            int cur = Mathf.Clamp(Save.D.level, 0, Mathf.Max(0, totalLv - 1));
+            // cur = next level to play; past the last exported level every node is beaten and none is "current" (PORT-NOTES D1)
+            int cur = Mathf.Max(0, Save.D.level);
+            int curView = Mathf.Min(cur, Mathf.Max(0, totalLv - 1));
 
             // Pick a clean 7-level chapter window ending near `cur` so ALL 7 S-curve road bends are richly populated!
             int windowSize = 7;
             int maxStart = Mathf.Max(0, totalLv - windowSize);
-            int defaultStart = Mathf.Clamp(cur - 5, 0, maxStart);
+            int defaultStart = Mathf.Clamp(curView - 5, 0, maxStart);
             int startIdx = Mathf.Clamp(defaultStart + mapChapterOffset, 0, maxStart);
             int endIdx = Mathf.Min(totalLv - 1, startIdx + windowSize - 1);
 
@@ -521,7 +523,8 @@ namespace CityBlast
             mapCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-12, 0), out _, showPlus: false, onPlus: null);
 
             // ---------------- FLOATING BOTTOM CTA: Optically centered [Play ▶] + "LEVEL N" floating cleanly above 3-Tab Dock! ----------------
-            int nx = Mathf.Min(Save.D.level, Mathf.Max(0, lv.Count - 1));
+            // same target as Home's PLAY: past the last level App.PlayLevel shows "More levels soon" (PORT-NOTES D1)
+            int nx = Mathf.Max(0, Save.D.level);
             var play = UI.Btn("play", col, "ui-btn-play-green", null, 0, () => App.I.PlayLevel(nx));
             UI.Place((RectTransform)play.transform, new Vector2(0.5f, 0), new Vector2(0, 106), new Vector2(246, 74), new Vector2(0.5f, 0));
             var ph2 = UI.Node("h", play.transform); UI.Stretch(ph2, 18f, 12f, 18f, 8f);
