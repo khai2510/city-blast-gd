@@ -56,7 +56,7 @@ st_set(){
 
 # ---------- vùng file (LOOP-CG §2b) ----------
 A=unity/CityBlastU/Assets
-LOOPDOCS="unity/.loop/reports/ unity/.loop/DAILY.md unity/.loop/QUEUE.md unity/.loop/handoff.md unity/.loop/NEEDS_REVIEW.md unity/.loop/STATE.md unity/mac-shots/"
+LOOPDOCS="unity/.loop/reports/ unity/.loop/metrics/ unity/.loop/DAILY.md unity/.loop/QUEUE.md unity/.loop/handoff.md unity/.loop/NEEDS_REVIEW.md unity/.loop/STATE.md unity/mac-shots/"
 ART="$A/Resources/UI/ $A/Resources/Home/ $A/Resources/Cards/ $A/Resources/Fonts/ $A/Resources/Shaders/ $A/Editor/ $A/Scripts/CityBackdrop.cs $A/Scripts/Fx.cs $A/Scripts/UIKit.cs $A/Scripts/CameraRig.cs"
 SHARED="$A/Scripts/Hud.cs $A/Scripts/Screens.cs $A/Scripts/Overlays.cs"
 # cấm mọi agent: script/config/prompt của guồng, quyền, settings, packages, luật

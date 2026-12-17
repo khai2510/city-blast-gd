@@ -48,3 +48,5 @@
 2026-12-17 15:59 | claude | cg-good-20261217-155048-24261-27916 | pass | chấm PASS (unity/.loop/reports/test-20261217-1550.md)
 2026-12-17 15:59 | gemini | - | skip | xung đột khi gộp wt-gemini vào ws-unity
 2026-12-17 16:06 | claude | U-15 | done | unity: handoff [U-14][U-15] → Gemini test
+2026-12-17 16:31 | gemini | - | skip | Antigravity không nhận vé trong 20 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-17 16:53 | gemini | - | skip | Antigravity không nhận vé trong 20 phút (app tắt / máy ngủ / automation tắt?)
