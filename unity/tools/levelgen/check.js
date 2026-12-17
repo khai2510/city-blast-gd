@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/* U-42 checks on the web build of the remade levels (before the export to Unity; Unity re-checks with its own physics, BotBench).
+ *   NODE_PATH=<dir with playwright> BLAST_LIBS=<dir> node unity/tools/levelgen/check.js /tmp/game-u.html [slots csv]
+ * Per slot (blast-level-standard / the spec's §8 table, web physics):
+ *   stand   8 s untouched: bonds lost, members dead, max drift (m), % -> want 0 / 0 / < 0.05 / 0
+ *   plan    the sample plan (L.sol), one BLAST, then L.sol again per wave: % per wave -> want >= 85 in wave 1
+ *   one     sol[0] alone: % and share of that building brought down
+ *   wrong   the lesson done wrong (the whole stock on the wall panels of the lesson building): % -> want < 50 (spec §8; RULES §9 gate 5 is < 80)
+ *   pad     farthest corner of any non-prop body from the pad centre vs pad.r (+0.5, BotBench's rule) and of any target vs 17.7 m
+ *   size    bodies (<= 450), tallest member top per building
+ *   occ45   lesson posts of L.u42.legs buildings seen from both 45° camera signs (unity/levels-gd/occ45.py on the real boxes)
+ * Exit 1 if a gate fails. */
+'use strict';
+const path = require('path'), fs = require('fs'), cp = require('child_process');
+const { chromium } = require('playwright');
+const FILE = path.resolve(process.argv[2] || ''), LIBS = process.env.BLAST_LIBS || '/tmp/cb-libs/lib';
+if(!fs.existsSync(FILE)) { console.error('usage: check.js <game-u.html> [slots csv]'); process.exit(2); }
+const SLOTS = (process.argv[3] || '1').split(',').map(Number);
+const OCC = path.join(__dirname, '..', '..', 'levels-gd');
+
+async function page(browser){
+  const p = await (await browser.newContext({ viewport: { width: 393, height: 852 } })).newPage();
+  p.on('pageerror', e => console.log('pageerror: ' + e.message.slice(0, 200)));
+  await p.route(/fonts\.(googleapis|gstatic)\.com/, r => r.fulfill({ status: 200, body: '', contentType: 'text/css' }));
+  await p.route(/cdnjs\.cloudflare\.com/, r => r.fulfill({ body: fs.readFileSync(path.join(LIBS, 'three.min.js')), contentType: 'application/javascript' }));
+  await p.route(/rapier\.mjs/, r => r.fulfill({ body: fs.readFileSync(path.join(LIBS, 'rapier3d-compat-0.19.3/rapier.mjs')), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }));
+  await p.goto('file://' + FILE + '?debug=1&x=1');
+  await p.waitForFunction(() => window.__blast && window.__blast.test && window.__blastI, null, { timeout: 120000 });
+  return p;
+}
+// in-page helpers (stringified)
+const LIB = `
+var T = window.__blast.test, I = window.__blastI;
+function r1(v){ return Math.round(v*10)/10; }
+function waves(first){ var out = [], placed = first(); for(var w = 0; w < 6; w++){ if(!T.fire()) break; var x = T.run(14); out.push(r1(x.pct*100)); if(x.phase === 'done') break; placed = T.solve(); } return out; }
+function downOf(bid){ var B = I.blocks(), m = 0, d = 0; B.forEach(function(b){ if(b.anchor || b.prop || b.keep || b.bid !== bid) return; m += b.mass; if(b.dead || b.spawn.y - b.P.y > 2) d += b.mass; }); return m ? Math.round(100*d/m) : 0; }
+`;
+const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (slot - 1) + ', 1);' + body + '})()');
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  let bad = 0;
+  for(const s of SLOTS){
+    const p = await page(browser), out = { slot: s }, fails = [];
+    const info = await run(p, s, `var L = T.level(), B = I.blocks(), byB = {}, far = 0, farT = 0, pr = L.pad || {dx:0, dz:0, r:0};
+      B.forEach(function(b){ if(b.prop) return; var q = b.Q || {x:0,y:0,z:0,w:1}, yaw = Math.atan2(2*(q.w*q.y + q.x*q.z), 1 - 2*(q.y*q.y + q.z*q.z)), c = Math.cos(yaw), sn = Math.sin(yaw);
+        for(var e = 0; e < 4; e++){ var ex = (e & 1 ? 1 : -1)*b.half[0], ez = (e & 2 ? 1 : -1)*b.half[2], x = b.spawn.x + ex*c + ez*sn, z = b.spawn.z - ex*sn + ez*c;
+          far = Math.max(far, Math.hypot(x - (pr.dx || 0), z - (pr.dz || 0))); if(!b.anchor && !b.keep) farT = Math.max(farT, Math.hypot(x, z)); }
+        if(b.anchor) return; var k = b.bid || '?'; byB[k] = Math.max(byB[k] || 0, b.spawn.y + b.half[1]); });
+      var legs = (L.u42 && L.u42.legs) || [], solids = [], lg = [];
+      B.forEach(function(b){ if(b.anchor || b.prop) return; var up = !b.keep && b.floor === 0 && b.half[1] > 0.8 && b.half[1] > 1.4*Math.max(b.half[0], b.half[2]);
+        var tag = (b.bid || '?') + ':' + B.indexOf(b); solids.push([tag, b.spawn.x, b.spawn.z, 2*b.half[0], 2*b.half[2], b.spawn.y - b.half[1], b.spawn.y + b.half[1]]);
+        if(up && legs.indexOf(b.bid) >= 0) lg.push([tag, b.spawn.x, b.spawn.z, 2*Math.min(b.half[0], b.half[2])]); });
+      return { name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
+    Object.assign(out, { name: info.name, bodies: info.bodies, links: info.links, tops: Object.fromEntries(Object.entries(info.tops).map(([k, v]) => [k, Math.round(v * 10) / 10])), far: info.far, farT: info.farT, padR: info.padR });
+    if(info.bodies > 450) fails.push('size: ' + info.bodies + ' bodies > 450');
+    if(info.far > info.padR + 0.5) fails.push('pad: farthest body corner ' + info.far + ' m > r ' + info.padR + ' + 0.5');
+    if(info.farT > 17.7) fails.push('pad: farthest target corner ' + info.farT + ' m > 17.7');
+    out.stand = await run(p, s, `var B = I.blocks(), n0 = I.links().filter(function(l){ return l.alive; }).length; T.step(480);
+      var drift = 0, dead = 0; B.forEach(function(b){ if(b.anchor || b.prop) return; if(b.dead) dead++; else drift = Math.max(drift, Math.hypot(b.P.x - b.spawn.x, b.P.y - b.spawn.y, b.P.z - b.spawn.z)); });
+      return { lost: n0 - I.links().filter(function(l){ return l.alive; }).length, dead: dead, drift: Math.round(drift*1000)/1000, pct: r1(T.score()*100) };`);
+    if(out.stand.lost || out.stand.dead || out.stand.drift > 0.05 || out.stand.pct > 0) fails.push('stand: ' + JSON.stringify(out.stand));
+    out.plan = await run(p, s, 'return waves(function(){ return T.solve(); });');
+    if(!(out.plan[0] >= 85)) fails.push('plan: wave 1 ' + out.plan[0] + ' % < 85');
+    out.one = await run(p, s, `var L = T.level(), e = L.sol[0], bid = e[1].split(':')[0]; T.solve([e]); T.fire(); var x = T.run(14); return { pct: r1(x.pct*100), bid: bid, down: downOf(bid) };`);
+    // spec §1 "the first try fails because": the whole stock on the wall panels of the lesson building (sol[0]), camera-facing first;
+    // L.u42.wrong = other buildings too (round robin)
+    out.wrong = await run(p, s, `var L = T.level(), B = I.blocks(), n = L.charges.tnt || 4, put = 0, by = {}, only = (L.u42 && L.u42.wrong) || [L.sol[0][1].split(':')[0]];
+      B.filter(function(b){ return !b.dead && /wall|wwall|bkw|pan/.test(b.key) && b.a1face && only.indexOf(b.bid) >= 0; }).sort(function(a, b){ return (b.spawn.z + b.spawn.x) - (a.spawn.z + a.spawn.x); })
+        .forEach(function(b){ (by[b.bid] = by[b.bid] || []).push(b); });
+      var ids = Object.keys(by).sort(), walls = []; for(var r = 0; walls.length < n && r < 50; r++) ids.forEach(function(id){ if(by[id][r] && walls.length < n) walls.push(by[id][r]); });
+      for(var k = 0; k < walls.length && put < n; k++){ var w = walls[k], f = { 'z+':[0,1], 'z-':[0,-1], 'x+':[1,0], 'x-':[-1,0] }[w.a1face]; if(T.charge('tnt', B.indexOf(w), f[0], f[1], 0)) put++; }
+      return { tnt: put, waves: (function(){ if(!T.fire()) return []; var x = T.run(14); return [r1(x.pct*100)]; })() };`);
+    if(!(out.wrong.waves[0] < 80)) fails.push('wrong lesson: ' + out.wrong.waves[0] + ' % >= 80 (RULES §9 gate 5)');
+    else if(!(out.wrong.waves[0] < 50)) out.warn = 'wrong lesson ' + out.wrong.waves[0] + ' % >= 50 (spec §8 target)';
+    // occlusion on the real boxes (occ45.py: both camera signs, perspective D 60/90/130 + orthographic)
+    if(info.legs.length){
+      const py = `import sys, json; sys.path.insert(0, ${JSON.stringify(OCC)}); import occ45
+d = json.load(sys.stdin); S = [occ45.box(q[1], q[2], q[3], q[4], q[5], q[6], q[0]) for q in d['solids']]
+res = occ45.check(d['name'], S, [tuple(l) for l in d['legs']], quiet=True)
+print(json.dumps([[sx, v, n, [b[0] + '<' + ','.join(b[3]) for b in bad]] for sx, v, n, bad in res]))`;
+      const r = JSON.parse(cp.execFileSync('python3', ['-c', py], { input: JSON.stringify({ name: info.name, solids: info.solids, legs: info.legs }) }).toString());
+      out.occ45 = r.map(([sx, v, n, b]) => (sx > 0 ? 'web' : 'unity-old') + ' ' + v + '/' + n + (b.length ? ' blocked ' + b.join(' ') : ''));
+      if(r[0][1] !== r[0][2]) fails.push('occ45 (web sign, U-12a): ' + out.occ45[0]);
+    }
+    out.fails = fails; if(fails.length) bad++;
+    console.log(JSON.stringify(out));
+    await p.close();
+  }
+  await browser.close();
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
