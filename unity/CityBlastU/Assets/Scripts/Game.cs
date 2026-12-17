@@ -27,8 +27,8 @@ namespace CityBlast
         public static BondMode bondMode = BondMode.Spring;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; }   // bench: J switches Spring <-> Rigid joints (reloads the level)
         int stock, wave;
-        float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT;
-        bool dudChecked, timberDone, groanDone, stamped, rescued, paused, passCrossed;
+        float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
+        bool dudChecked, timberDone, groanDone, stamped, rescued, paused, passCrossed, ffOn;
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
@@ -113,7 +113,10 @@ namespace CityBlast
             AudioMan.I.SlowMo(ts);
             AudioMan.I.quietTime = phase == Phase.Count || phase == Phase.Boom || slowLeft > 0;
             int maxSteps = 2;
-            if (ffT >= 0 && Time.unscaledTime > ffT) { ts = 3f; maxSteps = 6; }
+            // fast-forward after the stamp starts only once the TIMBER slow-mo (and its ramp) is over (web winStep: slowLeft <= 0),
+            // then multiplies the time scale like web's ts*(ffwd ? 3 : 1)
+            if (!ffOn && ffT >= 0 && Time.unscaledTime > ffT && slowLeft <= 0 && slowRamp <= 0) ffOn = true;
+            if (ffOn) { ts *= 3f; maxSteps = 6; }
             if (hitStop > 0) { hitStop -= udt; ts = 0; }
             Time.timeScale = Mathf.Clamp(ts, 0f, 1f);
             sim.maxSteps = maxSteps;
@@ -323,18 +326,22 @@ namespace CityBlast
         // ------------------------------------------------------------------ feel
         void CheckTimber()
         {
-            if (timberDone || firstBlastT < 0 || sim.gameT - firstBlastT < 0.12f) return;
-            float fast = sim.FastCount();
-            if (fast >= Mathf.Max(6, 0.18f * sim.targetCount) || sim.StandingH() < 0.8f * sim.buildingH)
+            if (timberDone || firstBlastT < 0) return;
+            float since = sim.gameT - firstBlastT;
+            if (since <= 0.05f) return;
+            float fast = sim.FastCount(), standH = sim.StandingH();
+            // metal groan: the frame starts to give, just before the topple (web: from 0.05 s, its own test, before TIMBER's)
+            if (!groanDone && (fast >= 3 || standH < 0.93f * sim.buildingH)) { groanDone = true; AudioMan.I.Sfx("groan"); Services.Haptics.Play("groan"); }
+            if (since < 0.12f) return;
+            if (fast >= Mathf.Max(6, 0.18f * sim.targetCount) || standH < 0.8f * sim.buildingH)
             {
-                timberDone = true;
+                timberDone = true; timberT = sim.gameT;
                 slowLeft = Economy.SlowDur; Hud.I.Vignette(!Save.D.rm);
                 Hud.I.Caption("TIMBER!"); AudioMan.I.TimberVoice(); AudioMan.I.Sfx("timber"); AudioMan.I.Duck(slowLeft + 0.5f);
                 Services.Haptics.Play("timber"); rig.Timber(slowLeft);
                 var c = Vector3.zero; int cnt = 0; foreach (var b in sim.blocks) if (!b.anchor && !b.keep && b.rb != null) { c += b.P; cnt++; }
                 if (cnt > 0) StartCoroutine(SmokeLater(c / cnt));
             }
-            else if (!groanDone && (fast >= 3 || sim.StandingH() < 0.93f * sim.buildingH)) { groanDone = true; AudioMan.I.Sfx("groan"); Services.Haptics.Play("groan"); }
         }
         IEnumerator SmokeLater(Vector3 c) { yield return new WaitForSeconds(1.5f); Fx.I.SmokeColumn(new Vector3(c.x, 0, c.z)); }
 
@@ -378,8 +385,12 @@ namespace CityBlast
             float t = sim.gameT - lastBlastT;
             int moving = sim.MovingCount();
             if (!dudChecked && t > 1f && moving < 3) { dudChecked = true; if (!Budged()) { UI.Toast("Didn't budge. Try another spot."); return true; } }
-            stableT = sim.maxSpeed < 0.5f ? stableT + Time.deltaTime : 0f;
+            // stableT in physics steps (web fixedStep: settled() ? stableT + DT : 0), so it runs at the world's rate under FF / slow-mo
+            int k = sim.stepsThisFrame;
+            if (k > 0) stableT = sim.calmSteps >= k ? stableT + k * L.dt : sim.calmSteps * L.dt;
             if (stableT > 0.5f && t > 1f) return true;
+            // the main collapse has run 2.5 s and the world is nearly still (web waveDone: l6Since(l6TimberT) > 150 steps)
+            if (timberT >= 0 && sim.gameT - timberT > 2.5f && moving < 3) return true;
             return (t > 4f && moving < 3) || t > 10f;
         }
 
@@ -387,7 +398,7 @@ namespace CityBlast
         {
             pct = sim.Score(); coll = sim.Collateral();
             bool ok = pct >= L.target && coll <= L.keepMax;
-            ffT = -1f;
+            ffT = -1f; ffOn = false;
             if (ok) { Win(); return; }
             if (coll > L.keepMax || stock == 0 || wave >= L.maxWaves) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
             wave++; phase = Phase.Plan; rig.collapseMode = false;
@@ -404,9 +415,18 @@ namespace CityBlast
             int tntBonus = Mathf.Max(0, stock) * 5;
             int totalPay = basePay + tntBonus;
             Save.D.coins += totalPay;
+            // U-15 (Khai 17/12): the level chest only counts the FIRST win of a new level (idx == save level before
+            // this win). Replaying an old level: no chest progress, no +100; the card shows the current progress
+            // unchanged (same formula as the Home chest toast, Screens.OnChestTap).
+            bool firstWin = levelIdx >= Save.D.level;
             Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
-            int chestProg = ((Save.D.level - 1) % 5) + 1;
-            if (chestProg == 5) { Save.D.coins += 100; UI.Toast("Level Chest Unlocked: +100 Bonus Coins!"); }
+            int chestProg;
+            if (firstWin)
+            {
+                chestProg = ((Save.D.level - 1) % 5) + 1;
+                if (chestProg == 5) { Save.D.coins += 100; UI.Toast("Level Chest Unlocked: +100 Bonus Coins!"); }
+            }
+            else chestProg = Save.D.level % 5;
             int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
             Save.Write();
             AudioMan.I.Sting("win");

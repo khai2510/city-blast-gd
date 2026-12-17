@@ -123,11 +123,11 @@ namespace CityBlast
             chestIc.type = UnityEngine.UI.Image.Type.Simple; chestIc.preserveAspect = true; chestIc.raycastTarget = false;
             UI.Place(chestIc.rectTransform, new Vector2(1, 0.5f), new Vector2(-2, -2), new Vector2(52, 52), new Vector2(1, 0.5f));
 
-            // Refined glowing 4-point sparkles anchored to card top edge so they track the ribbon across 19.5:9, 9:16, and 4:3!
+            // Refined glowing 4-point sparkles anchored to the Win card's arched ribbon (scales & tracks card across all aspect ratios!)
             var deco = UI.Node("celebrationDeco", card.transform);
             deco.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             deco.SetAsLastSibling();
-            UI.Place(deco, new Vector2(0.5f, 1f), new Vector2(0, 60f), new Vector2(360, 96), new Vector2(0.5f, 0.5f));
+            UI.Place(deco, new Vector2(0.5f, 1f), new Vector2(0, 18f), new Vector2(360, 96), new Vector2(0.5f, 0.5f));
             Vector2[] starPos = { new Vector2(-128, 8), new Vector2(-64, 28), new Vector2(0, 36), new Vector2(68, 26), new Vector2(132, 6), new Vector2(-156, -16), new Vector2(158, -14) };
             float[] starSz = { 26f, 20f, 24f, 22f, 26f, 16f, 18f };
             for (int i = 0; i < starPos.Length; i++)
@@ -406,7 +406,6 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            // Match Settings header geometry: narrower ribbon (222px) + top-right red Close X!
             var rib = Screens.Ribbon(p.transform, "PAUSED", Vector2.zero, 222f, 66f);
             rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
@@ -419,7 +418,7 @@ namespace CityBlast
             UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(42, 42), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); Services.Haptics.Play("ui_tap"); onResume?.Invoke(); });
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onResume?.Invoke(); });
             var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
             closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
             UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
@@ -445,7 +444,7 @@ namespace CityBlast
             var rsmWrap = UI.Node("resumeWrap", p.transform);
             rsmWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 66f;
             var rsm = UI.Btn("resume", rsmWrap, "ui-btn-green-rect", "RESUME", 26, onResume, Color.white, C.Hex("#135E24"));
-            if (rsm.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rsmT) { rsmT.font = UI.bodyBold; UI.Stretch(rsmT.rectTransform, 10f, 10f, 10f, 4f); }
+            if (rsm.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rsmT) rsmT.font = UI.bodyBold;
             UI.Place((RectTransform)rsm.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(246, 62));
 
             return r;

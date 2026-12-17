@@ -127,27 +127,28 @@ namespace CityBlast
             top.anchoredPosition = new Vector2(0, -26);
             top.sizeDelta = new Vector2(0, 62);
 
-            // Interactive glossy sky-blue Area pill (tapping opens City Map cleanly!)
+            // Interactive glossy sky-blue Area pill (tapping opens City Map cleanly; compact margins so 393px top bar has >=24px gap!)
             var areaPill = UI.Img("areaPill", top, "ui-pill-area");
-            UI.Place(areaPill.rectTransform, new Vector2(0, 0.5f), new Vector2(44, 0), new Vector2(142, 40), new Vector2(0, 0.5f));
+            UI.Place(areaPill.rectTransform, new Vector2(0, 0.5f), new Vector2(40, 0), new Vector2(134, 40), new Vector2(0, 0.5f));
             var areaBtn = areaPill.gameObject.AddComponent<UnityEngine.UI.Button>();
             areaBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             areaBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); ShowMap(); });
-            areaText = UI.Txt("t", areaPill.transform, "AREA 1  ·  1/10", 16, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.0f);
+            areaText = UI.Txt("t", areaPill.transform, "AREA 1  ·  1/10", 15, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.0f);
             areaText.font = UI.bodyBold;
-            UI.Stretch(areaText.rectTransform, 22f, 4f, 8f, 2f);
+            areaText.resizeTextForBestFit = true; areaText.resizeTextMinSize = 12; areaText.resizeTextMaxSize = 15;
+            UI.Stretch(areaText.rectTransform, 20f, 4f, 8f, 2f);
 
             // Larger circular friendly builder portrait overlapping left edge of Area pill
             var av = UI.Img("avatar", top, "hm-avatar-v3");
             av.type = UnityEngine.UI.Image.Type.Simple; av.preserveAspect = true; av.raycastTarget = false;
-            UI.Place(av.rectTransform, new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(60, 60), new Vector2(0, 0.5f));
+            UI.Place(av.rectTransform, new Vector2(0, 0.5f), new Vector2(8, 0), new Vector2(56, 56), new Vector2(0, 0.5f));
 
             // Clean warm-cream Coin Pill (NO heavy navy border) + embedded glossy green "+" button!
-            homeCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-68, 0), out HomeCoinPill, showPlus: true, onPlus: ShowShop);
+            homeCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-64, 0), out HomeCoinPill, showPlus: true, onPlus: ShowShop);
 
             // Glossy sky-blue rounded-square Settings button with crisp pure-white gear icon
             var gearBg = UI.Img("gear", top, "ui-sq-blue");
-            UI.Place(gearBg.rectTransform, new Vector2(1, 0.5f), new Vector2(-12, 0), new Vector2(48, 48), new Vector2(1, 0.5f));
+            UI.Place(gearBg.rectTransform, new Vector2(1, 0.5f), new Vector2(-10, 0), new Vector2(46, 46), new Vector2(1, 0.5f));
             var gearBtn = gearBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             gearBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             gearBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); ShowSettings(null); });
@@ -177,8 +178,8 @@ namespace CityBlast
 
             playLevelTxt = UI.Txt("lvl", playBtn.transform, "LEVEL 1", 34, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 3.8f);
             playLevelTxt.font = UI.bodyBold;
-            var playLevelOl = playLevelTxt.GetComponent<CartoonOutline>();
             UI.Stretch(playLevelTxt.rectTransform, 18f, 12f, 18f, 8f); // Optical lift onto lit top face!
+            var playOutline = playLevelTxt.GetComponent<CartoonOutline>();
 
             // Overlapping notched golden ribbon tab locked cleanly onto top rim of pill CTA
             var playTab = UI.Img("playTab", playWrap, "ui-badge-play-tab");
@@ -207,10 +208,9 @@ namespace CityBlast
                 playTabTxt.text = isBoss ? "BOSS" : isHard ? "HARD" : "PLAY";
                 playTabTxt.color = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#5E3104");
                 playImg.sprite = UI.S(isBoss ? "btn-boss" : isHard ? "btn-hard" : "ui-btn-play-green");
-                UI.FitSlice(playImg);
-                if (playLevelOl != null)
+                if (playOutline != null)
                 {
-                    playLevelOl.outlineColor = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#135E24");
+                    playOutline.outlineColor = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#135E24");
                     playLevelTxt.SetVerticesDirty();
                 }
             });
@@ -220,16 +220,17 @@ namespace CityBlast
         {
             var pill = UI.Img("coinPill", parent, "ui-pill-cream");
             pillRt = pill.rectTransform;
-            float w = showPlus ? 132f : 110f;
+            float w = showPlus ? 126f : 110f;
             UI.Place(pillRt, anchor, pos, new Vector2(w, 40f), new Vector2(anchor.x, 0.5f));
 
             var ci = UI.Img("ic", pillRt, "ic-coin-gold");
             ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
-            UI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(-4, 0), new Vector2(40, 40), new Vector2(0, 0.5f));
+            UI.Place(ci.rectTransform, new Vector2(0, 0.5f), new Vector2(-2, 0), new Vector2(38, 38), new Vector2(0, 0.5f));
 
-            var tx = UI.Txt("n", pillRt, Save.D.coins.ToString("N0"), 20, C.Ink, true, TextAnchor.MiddleCenter);
+            var tx = UI.Txt("n", pillRt, Save.D.coins.ToString("N0"), 19, C.Ink, true, TextAnchor.MiddleCenter);
             tx.font = UI.bodyBold;
-            UI.Stretch(tx.rectTransform, 36f, 2f, showPlus ? 36f : 12f, 2f);
+            tx.resizeTextForBestFit = true; tx.resizeTextMinSize = 14; tx.resizeTextMaxSize = 19;
+            UI.Stretch(tx.rectTransform, 34f, 2f, showPlus ? 34f : 12f, 2f);
 
             if (showPlus)
             {
@@ -402,16 +403,16 @@ namespace CityBlast
             int startIdx = Mathf.Clamp(defaultStart + mapChapterOffset, 0, maxStart);
             int endIdx = Mathf.Min(totalLv - 1, startIdx + windowSize - 1);
 
-            // Exact S-curve asphalt road centerline coordinates on map-coastal-bg (y in [0.22..0.84], clear of Header & Bottom CTA!)
+            // Exact S-curve asphalt road centerline coordinates on map-coastal-bg (y in [0.29..0.835], clear of Header & Bottom CTA even when slot 0 is current!)
             Vector2[] roadPts =
             {
-                new Vector2(-0.18f, 0.22f), // 0: Lower-left beach road (cleanly above LEVEL button!)
-                new Vector2( 0.21f, 0.30f), // 1: Lower-right bend near Red Barn
-                new Vector2(-0.19f, 0.41f), // 2: Mid-left bend by Windmills
-                new Vector2( 0.16f, 0.52f), // 3: Center-right Stone Bridge & Lighthouse curve
-                new Vector2(-0.22f, 0.63f), // 4: Upper-left S-curve
-                new Vector2( 0.23f, 0.74f), // 5: Upper-right coastal cliff curve
-                new Vector2(-0.04f, 0.84f), // 6: Top-center harbor avenue (cleanly below CITY MAP ribbon!)
+                new Vector2(-0.18f, 0.290f), // 0: Lower-left beach road (node + label cleanly above LEVEL button!)
+                new Vector2( 0.21f, 0.365f), // 1: Lower-right bend near Red Barn
+                new Vector2(-0.19f, 0.455f), // 2: Mid-left bend by Windmills
+                new Vector2( 0.16f, 0.545f), // 3: Center-right Stone Bridge & Lighthouse curve
+                new Vector2(-0.22f, 0.640f), // 4: Upper-left S-curve
+                new Vector2( 0.23f, 0.740f), // 5: Upper-right coastal cliff curve
+                new Vector2(-0.04f, 0.835f), // 6: Top-center harbor avenue (cleanly below CITY MAP ribbon!)
             };
 
             var nodesLayer = UI.Node("nodes", col);
@@ -426,13 +427,16 @@ namespace CityBlast
 
                 bool isCur = i == cur;
                 bool isLock = i > cur;
-                bool isBoss = li.boss;
-                bool isHard = li.hard && !isBoss;
-                string spr = isBoss ? (isCur ? "ui-node-boss-cur" : "ui-node-boss")
-                           : isHard ? (isCur ? "ui-node-hard-cur" : "ui-node-hard")
-                           : isCur  ? "ui-node-cur"
-                           : isLock ? "ui-node-lock"
-                           : "ui-node-done";
+                bool isBoss = li != null && li.boss;
+                bool isHard = li != null && li.hard && !isBoss;
+                string spr = isLock ? "ui-node-lock"
+                    : isBoss ? (isCur ? "ui-node-boss-cur" : "ui-node-boss")
+                    : isHard ? (isCur ? "ui-node-hard-cur" : "ui-node-hard")
+                    : isCur ? "ui-node-cur" : "ui-node-done";
+                Color numOl = isLock ? C.Hex("#4B5566")
+                    : isBoss ? C.BossOl
+                    : isHard ? C.HardOl
+                    : isCur ? C.Hex("#144D12") : C.Ink;
                 float sz = isCur ? 90f : 74f;
 
                 var nodeAnchor = new Vector2(0.5f + rp.x, rp.y);
@@ -455,15 +459,9 @@ namespace CityBlast
                     }
                 }
 
-                Color numCol = isLock ? (isBoss ? C.Hex("#FFF4D6") : isHard ? C.Hex("#F0E4FF") : C.Hex("#DDE5F0")) : Color.white;
-                Color numOl = isBoss ? C.BossOl
-                            : isHard ? C.HardOl
-                            : isCur  ? C.Hex("#144D12")
-                            : isLock ? C.Hex("#4B5566")
-                            : C.Ink;
                 var node = UI.Btn("node" + i, nodesLayer, spr, (i + 1).ToString(), isCur ? 32 : 26,
                     () => { if (k <= Save.D.level) App.I.PlayLevel(k); },
-                    numCol, numOl);
+                    isLock ? C.Hex("#DDE5F0") : Color.white, numOl);
                 // Keep locked orb 100% OPAQUE glossy metallic silver (prevent Unity default 50% disabled alpha!)
                 var nc = node.colors; nc.disabledColor = Color.white; node.colors = nc;
                 var nImg = node.targetGraphic as UnityEngine.UI.Image;
@@ -473,22 +471,21 @@ namespace CityBlast
                 UI.Place((RectTransform)node.transform, nodeAnchor, Vector2.zero, new Vector2(sz, sz), new Vector2(0.5f, 0.5f));
                 node.interactable = !isLock;
 
+                if (isBoss || isHard)
+                {
+                    var tierTag = UI.Img("tierTag", node.transform, isBoss ? "ui-pill-hud-boss" : "ui-pill-hud-hard");
+                    tierTag.raycastTarget = false;
+                    UI.Place(tierTag.rectTransform, new Vector2(0.5f, 1), new Vector2(0, 4), new Vector2(46, 17), new Vector2(0.5f, 0.5f));
+                    var tierTxt = UI.Txt("t", tierTag.transform, isBoss ? "BOSS" : "HARD", 10, Color.white, true, TextAnchor.MiddleCenter, isBoss ? C.BossOl : C.HardOl, 1.8f);
+                    tierTxt.font = UI.bodyBold;
+                    UI.Stretch(tierTxt.rectTransform, 3f, 1f, 3f, 1f);
+                }
+
                 if (isLock)
                 {
                     var lk = UI.Img("lock", node.transform, "ic-lock");
                     lk.type = UnityEngine.UI.Image.Type.Simple; lk.preserveAspect = true; lk.raycastTarget = false;
-                    UI.Place(lk.rectTransform, new Vector2(1, 1), new Vector2(4, 4), new Vector2(28, 28), new Vector2(1, 1));
-                    if (isHard || isBoss)
-                    {
-                        var tagPill = UI.Img("lbl", node.transform, isBoss ? "ui-pill-hud-boss" : "ui-pill-hud-hard");
-                        tagPill.raycastTarget = false;
-                        UI.Place(tagPill.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -4), new Vector2(56, 22), new Vector2(0.5f, 0.5f));
-                        var tagTxt = UI.Txt("t", tagPill.transform, isBoss ? "BOSS" : "HARD", 11, Color.white, true, TextAnchor.MiddleCenter);
-                        tagTxt.font = UI.bodyBold;
-                        var tagSh = tagTxt.gameObject.AddComponent<Shadow>();
-                        tagSh.effectColor = isBoss ? C.BossOl : C.HardOl; tagSh.effectDistance = new Vector2(0f, -1.5f);
-                        UI.Stretch(tagTxt.rectTransform, 6f, 1f, 6f, 1f);
-                    }
+                    UI.Place(lk.rectTransform, new Vector2(1, 1), (isBoss || isHard) ? new Vector2(6, -4) : new Vector2(4, 4), new Vector2(28, 28), new Vector2(1, 1));
                 }
                 else
                 {
@@ -497,12 +494,11 @@ namespace CityBlast
                     {
                         var ck = UI.Img("doneCk", node.transform, "ui-badge-check-green");
                         ck.type = UnityEngine.UI.Image.Type.Simple; ck.preserveAspect = true; ck.raycastTarget = false;
-                        UI.Place(ck.rectTransform, new Vector2(1, 1), new Vector2(3, 3), new Vector2(24, 24), new Vector2(1, 1));
+                        UI.Place(ck.rectTransform, new Vector2(1, 1), (isBoss || isHard) ? new Vector2(6, -4) : new Vector2(3, 3), new Vector2(24, 24), new Vector2(1, 1));
                     }
                     if (!string.IsNullOrEmpty(li.name))
                     {
-                        string pillSpr = isBoss ? "ui-pill-hud-boss" : isHard ? "ui-pill-hud-hard" : "ui-pill-node-label";
-                        var pill = UI.Img("lbl", node.transform, pillSpr);
+                        var pill = UI.Img("lbl", node.transform, "ui-pill-node-label");
                         pill.raycastTarget = false;
                         UI.Place(pill.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -4), new Vector2(80, 24), new Vector2(0.5f, 0.5f));
                         var phlg = pill.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -513,15 +509,9 @@ namespace CityBlast
                         var pcsf = pill.gameObject.AddComponent<ContentSizeFitter>();
                         pcsf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
                         pcsf.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
-                        string lblTxt = isBoss ? "BOSS · " + li.name : isHard ? "HARD · " + li.name : li.name;
-                        var cap = UI.Txt("t", pill.transform, lblTxt, (isHard || isBoss) ? 11 : 12, (isHard || isBoss) ? Color.white : C.Ink, true, TextAnchor.MiddleCenter);
+                        var cap = UI.Txt("t", pill.transform, li.name, 12, C.Ink, true, TextAnchor.MiddleCenter);
                         cap.font = UI.bodyBold;
                         cap.horizontalOverflow = HorizontalWrapMode.Overflow;
-                        if (isHard || isBoss)
-                        {
-                            var capSh = cap.gameObject.AddComponent<Shadow>();
-                            capSh.effectColor = isBoss ? C.BossOl : C.HardOl; capSh.effectDistance = new Vector2(0f, -1.5f);
-                        }
                     }
                 }
             }
@@ -574,8 +564,8 @@ namespace CityBlast
             pl2.childControlWidth = true; pl2.childControlHeight = false; pl2.childForceExpandWidth = false; pl2.childForceExpandHeight = false;
             var pTri = UI.Img("tri", ph2, "ui-ic-white-playtri"); pTri.type = UnityEngine.UI.Image.Type.Simple; pTri.preserveAspect = true; pTri.raycastTarget = false;
             var pTriLe = pTri.gameObject.AddComponent<LayoutElement>(); pTriLe.preferredWidth = 22f; pTriLe.preferredHeight = 24f;
-            Color nxOl = nxBoss ? C.BossOl : nxHard ? C.HardOl : C.Hex("#135E24");
-            var playT = UI.Txt("t", ph2, "LEVEL " + (nx + 1), 30, Color.white, true, TextAnchor.MiddleCenter, nxOl, 3.6f);
+            var playT = UI.Txt("t", ph2, "LEVEL " + (nx + 1), 30, Color.white, true, TextAnchor.MiddleCenter,
+                nxBoss ? C.BossOl : nxHard ? C.HardOl : C.Hex("#135E24"), 3.6f);
             playT.font = UI.bodyBold;
             playT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             playT.rectTransform.sizeDelta = new Vector2(140, 40);

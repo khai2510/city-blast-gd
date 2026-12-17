@@ -182,18 +182,10 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-btn-close-red.png", MakeMapNode(128, Hex("#FF6857"), Hex("#D6221C"), Hex("#FF9E94"), Hex("#690E0B"), false));
             Save(UiDir, "ui-pill-hud-dark.png", MakeRoundedChrome(240, 84, 38f, 4.5f, 7f,
                 Hex("#344D7A"), Hex("#1B2D50"), Hex("#0D1933"), Hex("#5776AB"), Hex("#111E38"), glossBand: false));
-            Save(UiDir, "ui-pill-hud-hard.png", MakeRoundedChrome(240, 84, 38f, 4.5f, 7f,
-                Hex("#A86BF0"), Hex("#7A2BC4"), Hex("#2A0B4D"), Hex("#E2C2FF"), Hex("#4E1784"), glossBand: true));
-            Save(UiDir, "ui-pill-hud-boss.png", MakeRoundedChrome(240, 84, 38f, 4.5f, 7f,
-                Hex("#FFD25A"), Hex("#FB8C18"), Hex("#7A3200"), Hex("#FFF4BD"), Hex("#C85A08"), glossBand: true));
 
             // 17. Glossy 3D Dome City Map nodes (NO flat white outer ring! Opaque metallic silver locked orb!)
             Save(UiDir, "ui-node-done.png", MakeMapNode(168, Hex("#6FD4FF"), Hex("#166EE0"), Hex("#9AE5FF"), Hex("#122D5E"), false));
             Save(UiDir, "ui-node-cur.png", MakeMapNode(196, Hex("#6DF550"), Hex("#1AA824"), Hex("#FFD93B"), Hex("#7D4704"), true));
-            Save(UiDir, "ui-node-hard.png", MakeMapNode(168, Hex("#B57CF5"), Hex("#7A2BC4"), Hex("#E2BFFF"), Hex("#2A0B4D"), false));
-            Save(UiDir, "ui-node-hard-cur.png", MakeMapNode(196, Hex("#B57CF5"), Hex("#7A2BC4"), Hex("#FFD93B"), Hex("#2A0B4D"), true));
-            Save(UiDir, "ui-node-boss.png", MakeMapNode(168, Hex("#FFD25A"), Hex("#FB8C18"), Hex("#FFF0A6"), Hex("#7A3200"), false));
-            Save(UiDir, "ui-node-boss-cur.png", MakeMapNode(196, Hex("#FFD25A"), Hex("#FB8C18"), Hex("#FFE866"), Hex("#7A3200"), true));
             Save(UiDir, "ui-node-lock.png", MakeMapNode(168, Hex("#BDC8D6"), Hex("#69788C"), Hex("#DCE4EE"), Hex("#323C4A"), false));
             Save(UiDir, "ui-pill-node-label.png", MakeRoundedChrome(220, 62, 26f, 4.5f, 4f,
                 Color.white, Hex("#F1F6FC"), Hex("#173363"), Color.white, Hex("#D5E0ED"), glossBand: false));
@@ -229,8 +221,31 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(96));
             Save(UiDir, "ui-ic-white-motion.png", MakeMotionIcon(96));
 
+            WriteHardBossChrome();
             AssetDatabase.Refresh();
-            Debug.Log("[V3ChromeGenerator] Generated all 28 pixel-accurate v3 UI chrome & icon sprites!");
+            Debug.Log("[V3ChromeGenerator] Generated all pixel-accurate v3 UI chrome & icon sprites!");
+        }
+
+        static void WriteHardBossChrome()
+        {
+            // Hard (#7A2BC4 / #2A0B4D) & Boss (#FFB640 -> #FB8C18 / #7A3200) HUD LV pills and Map dome nodes
+            Save(UiDir, "ui-pill-hud-hard.png", MakeRoundedChrome(240, 84, 38f, 4.5f, 7f,
+                Hex("#A86BF0"), Hex("#7A2BC4"), Hex("#2A0B4D"), Hex("#D9B8FF"), Hex("#4E1784"), glossBand: true));
+            Save(UiDir, "ui-pill-hud-boss.png", MakeRoundedChrome(240, 84, 38f, 4.5f, 7f,
+                Hex("#FFB640"), Hex("#FB8C18"), Hex("#7A3200"), Hex("#FFF0A6"), Hex("#C45A04"), glossBand: true));
+
+            Save(UiDir, "ui-node-hard.png", MakeMapNode(168, Hex("#B57CF5"), Hex("#7A2BC4"), Hex("#DFC2FF"), Hex("#2A0B4D"), false));
+            Save(UiDir, "ui-node-hard-cur.png", MakeMapNode(196, Hex("#B57CF5"), Hex("#7A2BC4"), Hex("#FFD93B"), Hex("#2A0B4D"), true));
+            Save(UiDir, "ui-node-boss.png", MakeMapNode(168, Hex("#FFB640"), Hex("#FB8C18"), Hex("#FFF0A6"), Hex("#7A3200"), false));
+            Save(UiDir, "ui-node-boss-cur.png", MakeMapNode(196, Hex("#FFB640"), Hex("#FB8C18"), Hex("#FFE866"), Hex("#7A3200"), true));
+        }
+
+        [MenuItem("CityBlast/Generate Hard & Boss UI Chrome Sprites")]
+        public static void GenerateHardBossChrome()
+        {
+            WriteHardBossChrome();
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Generated 6 Hard & Boss v3 UI chrome sprites!");
         }
 
         static Texture2D MakeFlatTabBar(int w, int h)

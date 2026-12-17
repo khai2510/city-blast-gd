@@ -75,6 +75,8 @@ namespace CityBlast
         public int stepsThisFrame, maxSteps = 2;
         public bool live;   // false while pre-settling: no damage, no bond checks
         public float maxSpeed;
+        public const float CalmSpeed = 0.5f;
+        public int calmSteps;   // consecutive live steps with maxSpeed < CalmSpeed (0 after any faster step)
         public int alivBonds;
         public Action<Vector3, float> onBoom;   // fx hook (Game draws the flash)
         public Action<Member, string> onFail;   // a member failed (cause): crumbs, dust, break sound
@@ -143,7 +145,7 @@ namespace CityBlast
             for (int s = 0; s < 60; s++) Step();
             foreach (var m in blocks) if (m.rb != null && !m.anchor) { m.rb.linearVelocity = Vector3.zero; m.rb.angularVelocity = Vector3.zero; m.rb.Sleep(); }
             foreach (var b in links) b.peak = 0;
-            gameT = 0; live = true; acc = 0;
+            gameT = 0; live = true; acc = 0; calmSteps = 0;
         }
 
         void OnDestroy() { Clear(); }
@@ -315,6 +317,7 @@ namespace CityBlast
                 if (!o.landed && !o.dead && o.spawn.y - o.P.y > 1.3f && o.P.y < 2f) { o.landed = true; onLand?.Invoke(o); }
             }
             foreach (var f in frags) if (f.rb != null && !f.rb.IsSleeping()) maxSpeed = Mathf.Max(maxSpeed, f.rb.linearVelocity.magnitude);
+            calmSteps = maxSpeed < CalmSpeed ? Mathf.Min(calmSteps + 1, 1000000) : 0;   // web stableT counts whole steps
             CheckBonds();
             foreach (var c in crushQueue) if (!c.dead) FailMember(c, "crush");
             // timers (game time)
