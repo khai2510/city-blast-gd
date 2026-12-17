@@ -38,3 +38,4 @@
 2026-12-17 14:35 | gemini | - | skip | mcp-down (Claude báo)
 2026-12-17 14:35 | claude | - | idle | MCP ổn lại (CityBlastU nối, không Play, 0 error); QUEUE không có việc Claude ready (U-01 blocked, U-08/09/13/14/15 proposed chờ Khai)
 2026-12-17 14:35 | claude | - | idle | không có commit code
+2026-12-17 14:51 | gemini | - | idle | build: merge only touched notes-gemini.md; MCP OK (CityBlastU), compile 0 errors, not in Play; no ready Gemini art task (U-12/15/16 proposed, waiting for Khai) and 2/2 R&D quota done today
