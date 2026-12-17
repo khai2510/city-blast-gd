@@ -25,6 +25,21 @@ Chung cho cả 5 màn:
 - Không gợi ý (RULES §7); không thùng đỏ, toà xanh, `hit7`, `drop7` (chưa tới slot). Vật lý Unity theo U-31 (toà chắc, vỡ thành khối).
 - Builder mới `g7u*` trong `city-blast/pipeline7/engine.js` (U-42), có trang trí gắn khối; xuất sang Unity bằng exporter của U-32.
 
+## Ba điều Khai yêu cầu bảo đảm (17/12 20:55)
+1. **Độ khó theo luật web, đo được bằng số, phân loại được.** Dùng đúng RULES §2 (bảng dải) và §9 (cổng) của bản web, đo bằng bot chạy trên vật lý Unity (U-57), không đoán:
+   | Bậc | Thắng lần đầu (bot thường, 10 lượt) | TNT dùng khi thắng |
+   |---|---|---|
+   | Dễ / Thường / Dạy / Nghỉ | 80–90 % | 70–80 % |
+   | Khó | 30–50 % | 85–100 % |
+   | Siêu khó / Boss | 25–35 % | 85–100 % |
+   Mỗi màn có nhãn bậc theo spec **và** nhãn đo được từ bot; lệch dải là trượt, chỉnh lại (Sheet tab "Bot độ khó", U-58). Gemini chơi thử (U-45) là số bổ sung, không thay bot.
+2. **Toà nằm trong khu (bãi vàng): cổng cứng.** Toà và mọi vật có vật lý / tính điểm nằm trong bãi, đo trên màn đã nạp (U-52). Vi phạm thì builder U-42 không xuất màn và bot U-57 báo trượt. Chỉ đồ trang trí không vật lý (R10) được ở ngoài.
+3. **Toà đẹp, kiến trúc nổi tiếng hoặc cao tầng.** Toà chính mỗi màn là dáng "nhìn là nhận ra" của một công trình nổi tiếng (danh sách `city-blast/levels-gd/LANDMARKS.md`) hoặc toà cao tầng có kiến trúc rõ (tầng, mặt tiền, mái, lối vào, 3 chi tiết đặc trưng).
+   - Chỉ lấy cảm hứng: không tên thật, không logo, không chữ, không chép đúng tỷ lệ (repo public, D-blast-LEGALSKIP).
+   - Chiều cao theo chặng (RULES §4): gỗ ≥ 30 m, gạch ≥ 45 m, bê tông trở lên ≥ 60 m; đồ sộ bằng chiều cao.
+   - Trong 3 phương án bản vẽ (P2, U-49) phải có ít nhất 1 phương án là công trình nổi tiếng dễ nhận ra.
+   - Chấm kiến trúc độc lập (Gemini, không phải người dựng), 5 mục RULES §4, mỗi mục ≥ 4/5: đọc được ở cỡ điện thoại · chi tiết đặc trưng · tỷ lệ · không phải đồ chơi · ảnh game khớp bản vẽ (U-59).
+
 ## Luật bổ sung (Khai chốt 17/12 20:40, trang chọn luật)
 Áp ngay cho mọi màn mới và L1–5 làm lại. Mã điểm theo trang chọn luật.
 - **P2 · 3 phương án bản vẽ.** Mỗi toà có 3 phương án mặt đứng; chấm 1–5 theo: cấu trúc bài học, vật liệu đúng chặng, đồ sộ theo chiều cao, hợp cảm giác của thẻ. Chọn điểm cao nhất, ghi lý do trong `2-ART.md` mục "Phương án chọn" (U-49).
