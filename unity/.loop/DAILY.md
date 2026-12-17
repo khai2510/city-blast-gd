@@ -28,3 +28,5 @@
 2026-12-17 14:06 | gemini | - | idle | không có commit code
 2026-12-17 14:08 | claude | - | idle | build: merge only touched notes-claude.md; compile 0 errors, MCP OK (CityBlastU), not in Play/paused; no ready Claude task (U-13/14/15 proposed, waiting for Khai)
 2026-12-17 14:06 | claude | - | idle | không có commit code
+2026-12-17 14:22 | gemini | - | skip | skip mcp-down: mcpforunity://instances trả instance_count=0 (instances: [], thử 2 lần); read_console trả "Unity session not available; please retry" (reason=no_unity_session)
+2026-12-17 14:27 | gemini | - | idle | không có commit code
