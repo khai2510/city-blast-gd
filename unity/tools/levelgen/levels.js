@@ -95,4 +95,33 @@ const U4 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['A'] }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4 };
+// U5 silos: centre = (R sin phi, -9 + R cos phi) round the barn (spec §4); inner legs = the two on the barn side
+const u5 = (phi, R) => [Math.round(R*Math.sin(phi*Math.PI/180)*100)/100, Math.round((-9 + R*Math.cos(phi*Math.PI/180))*100)/100];
+const [wx, wz] = u5(-60, 13), [fx, fz] = u5(-23, 16), [gx, gz] = u5(23, 16), [ex, ez] = u5(60, 13);
+// (spec: W/E R 14 legs 5.5, F/G phi 20 R 15 legs 5.5 x 6.5: the leg decks (bounding boxes of the turned legs) of W and F overlapped and
+// blew apart at rest, and the decks hid inner legs at 45 deg; searched on the real boxes: these give 8/8 at both camera signs, deck gap 0.97 m)
+const U5 = {
+  name: 'Octagon Farm', bp: 'U5', slot: 5, tier: 'N', f: 7, kind: 'scene', hero: 'A,W,F,G,E', heroId: 'U-U5', teaches: 'tip',
+  target: 0.85, yaw: 0, d: 1,
+  // reach 1.3 gaps: the 5.5 / 6.5 m sides are neighbours, the 7.8 / 8.5 m diagonals are not (one per side = it leans and stands)
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 1 }, '*': { preset: 'stiff-tip', reach: 1.3, shove: 2, pierTnt: 1 } },
+  sf: [],
+  pattern: 'two legs on one side: four stave silos on an arc in front of an octagonal barn, each turned to face it; the two inner legs of each and the four fold in like petals onto the barn',
+  parts: [
+    { id: 'A', kind: 'g7uOctoBarn', x: 0, z: -9, bg: 100 },
+    { id: 'W', kind: 'g7uStaveSilo', x: wx, z: wz, phi: -60, lg: [5.0, 5.0], D: 5.0, h: 30, bg0: 101, col: 0xB57F4D },
+    { id: 'F', kind: 'g7uStaveSilo', x: fx, z: fz, phi: -23, lg: [4.5, 5.0], D: 4.5, h: 24, bg0: 103, col: 0xD9B079 },
+    { id: 'G', kind: 'g7uStaveSilo', x: gx, z: gz, phi: 23, lg: [4.5, 5.0], D: 4.5, h: 24, bg0: 105, col: 0xD9B079 },
+    { id: 'E', kind: 'g7uStaveSilo', x: ex, z: ez, phi: 60, lg: [5.0, 5.0], D: 5.0, h: 30, bg0: 107, col: 0xB57F4D }
+  ],
+  charges: { tnt: 11 }, tntStart: 11,
+  tip: '', dud: 'Not yet. Two legs side by side!',
+  ftip: 'Each silo needs two legs on one side.',
+  // inner legs (turned frames): W x+ / z-, F x+ / z-, G x- / z-, E x- / z- (the extreme leg of that face is an inner one)
+  sol: [['tnt', 'W:x+', 0, 0], ['tnt', 'W:z-', 0, 0], ['tnt', 'F:x+', 0, 0], ['tnt', 'F:z-', 0, 0], ['tnt', 'G:x-', 0, 0], ['tnt', 'G:z-', 0, 0], ['tnt', 'E:x-', 0, 0], ['tnt', 'E:z-', 0, 0]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['W', 'F', 'G', 'E'], inner: true, altOnly: true,
+    // spec §8: 1 TNT per silo < 30 % (silos stand); 2 on diagonal legs: lean and stand; 8 outward (silos in the field, barn whole) < 85 %
+    alt: { one: { pick: 'inner1', max: 30 }, diag: { pick: 'diag', max: 50 }, outward: { pick: 'outer', max: 85 }, inner: { pick: 'inner', max: 101 } } }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5 };

@@ -35,6 +35,7 @@ function r1(v){ return Math.round(v*10)/10; }
 function waves(first){ var out = [], placed = first(); for(var w = 0; w < 6; w++){ if(!T.fire()) break; var x = T.run(14); out.push(r1(x.pct*100)); if(x.phase === 'done') break; placed = T.solve(); } return out; }
 function downOf(bid){ var B = I.blocks(), m = 0, d = 0; B.forEach(function(b){ if(b.anchor || b.prop || b.keep || b.bid !== bid) return; m += b.mass; if(b.dead || b.spawn.y - b.P.y > 2) d += b.mass; }); return m ? Math.round(100*d/m) : 0; }
 `;
+const L_alt = info => !!(info.alt && Object.keys(info.alt).length);
 const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (slot - 1) + ', 1);' + body + '})()');
 
 (async () => {
@@ -50,8 +51,8 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
       var legs = (L.u42 && L.u42.legs) || [], solids = [], lg = [];
       B.forEach(function(b){ if(b.anchor || b.prop) return; var up = !b.keep && b.floor === 0 && b.half[1] > 0.8 && b.half[1] > 1.4*Math.max(b.half[0], b.half[2]);
         var tag = (b.bid || '?') + ':' + B.indexOf(b); solids.push([tag, b.spawn.x, b.spawn.z, 2*b.half[0], 2*b.half[2], b.spawn.y - b.half[1], b.spawn.y + b.half[1]]);
-        if(up && legs.indexOf(b.bid) >= 0) lg.push([tag, b.spawn.x, b.spawn.z, 2*Math.min(b.half[0], b.half[2])]); });
-      return { name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
+        if(up && legs.indexOf(b.bid) >= 0 && (!(L.u42 && L.u42.inner) || b.u42in)) lg.push([tag, b.spawn.x, b.spawn.z, 2*Math.min(b.half[0], b.half[2])]); });
+      return { alt:(L.u42 && L.u42.alt) || null, altOnly:!!(L.u42 && L.u42.alt && L.u42.altOnly), name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
     Object.assign(out, { name: info.name, bodies: info.bodies, links: info.links, tops: Object.fromEntries(Object.entries(info.tops).map(([k, v]) => [k, Math.round(v * 10) / 10])), far: info.far, farT: info.farT, padR: info.padR });
     if(info.bodies > 450) fails.push('size: ' + info.bodies + ' bodies > 450');
     if(info.far > info.padR + 0.5) fails.push('pad: farthest body corner ' + info.far + ' m > r ' + info.padR + ' + 0.5');
@@ -77,8 +78,24 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
         if(at.some(function(q){ return Math.hypot(q[0] - w.spawn.x, q[1] - w.spawn.y, q[2] - w.spawn.z) < sp; })) continue;
         if(T.charge('tnt', B.indexOf(w), f[0], f[1], 0)){ put++; at.push([w.spawn.x, w.spawn.y, w.spawn.z]); } }
       return { tnt: put, waves: (function(){ if(!T.fire()) return []; var x = T.run(14); return [r1(x.pct*100)]; })() };`);
-    if(!(out.wrong.waves[0] < 80)) fails.push('wrong lesson: ' + out.wrong.waves[0] + ' % >= 80 (RULES §9 gate 5)');
-    else if(!(out.wrong.waves[0] < 50)) out.warn = 'wrong lesson ' + out.wrong.waves[0] + ' % >= 50 (spec §8 target)';
+    // L.u42.alt = { name: { pick: 'inner1' | 'inner' | 'outer' | 'diag', max: % } }: charges straight on the legs of every L.u42.legs part (turned frames,
+    // whose legs are no face's extreme member), each on the leg's outward side (away from its part's leg centre), one BLAST; fail if >= max
+    if(L_alt(info)) for(const [nm, a] of Object.entries(info.alt)){
+      const pct = await run(p, s, `var L = T.level(), B = I.blocks(), pick = ${JSON.stringify(a.pick)}, put = 0;
+        L.u42.legs.forEach(function(bid){ var lg = B.filter(function(b){ return b.bid === bid && !b.anchor && b.floor === 0 && b.key === 'wpost'; }); if(!lg.length) return;
+          var cx = 0, cz = 0; lg.forEach(function(b){ cx += b.spawn.x; cz += b.spawn.z; }); cx /= lg.length; cz /= lg.length;
+          var inn = lg.filter(function(b){ return b.u42in; }), out = lg.filter(function(b){ return !b.u42in; }), use;
+          if(pick === 'inner1') use = inn.slice(0, 1); else if(pick === 'inner') use = inn; else if(pick === 'outer') use = out;
+          else { var a = inn[0]; use = [a, out.slice().sort(function(p, q){ return Math.hypot(q.spawn.x - a.spawn.x, q.spawn.z - a.spawn.z) - Math.hypot(p.spawn.x - a.spawn.x, p.spawn.z - a.spawn.z); })[0]]; }
+          use.forEach(function(b){ var dx = b.spawn.x - cx, dz = b.spawn.z - cz, X = Math.abs(dx) >= Math.abs(dz);
+            if(T.charge('tnt', B.indexOf(b), X ? Math.sign(dx) : 0, X ? 0 : Math.sign(dz), 0)) put++; }); });
+        if(!T.fire()) return [put, -1]; var x = T.run(14); return [put, r1(x.pct*100)];`);
+      out['alt_' + nm] = pct;
+      if(!(pct[1] >= 0 && pct[1] < a.max)) fails.push('alt ' + nm + ': ' + pct[1] + ' % (' + pct[0] + ' TNT) not < ' + a.max);
+    }
+    if(info.altOnly){ /* the level's wrong lessons are the alt tests */ }
+    else if(!(out.wrong.waves[0] < 80)) fails.push('wrong lesson: ' + out.wrong.waves[0] + ' % >= 80 (RULES §9 gate 5)');
+    else if(!info.altOnly && !(out.wrong.waves[0] < 50)) out.warn = 'wrong lesson ' + out.wrong.waves[0] + ' % >= 50 (spec §8 target)';
     // occlusion on the real boxes (occ45.py: both camera signs, perspective D 60/90/130 + orthographic)
     if(info.legs.length){
       const py = `import sys, json; sys.path.insert(0, ${JSON.stringify(OCC)}); import occ45

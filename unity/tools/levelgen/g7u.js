@@ -402,4 +402,85 @@
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
+
+  // ==================================================================================================================
+  // U5 · Octagon Farm (slot 5): an octagonal barn (brick base, red timber upper, grey roof, white cupola) and four stave silos on legs
+  // on an arc in front of it, each turned to face the barn. Lesson: "Each silo needs two legs on one side." Spec: unity/levels-gd/U5 (PA2).
+  // Members stay axis aligned: a silo's legs stand at their turned positions, the deck on them is their bounding box, the round staved
+  // body is a hidden square core (inside the circle) wearing a decor cylinder; the barn's four diagonal walls are decor.
+  // ==================================================================================================================
+  var K5 = { brick:0xB84E38, brickD:0x9A3F2D, stone:0xDDD4C4, red:0xBA342C, trim:0xF5F0E4, roof:0x5F6770, roofD:0x666E78, siloW:0xB57F4D, siloF:0xD9B079, leg:0x6A3626, gal:0x8A5B36, band:0x363A42, gold:0xE5B234 };
+  var CORE_D = 0.7;   // the staved body is a hollow drum: a hidden core at 0.7 of a timber wall (heavy enough to break the barn it lands on)
+  MEMBERS.g7uCore = Object.assign({}, MEMBERS.mdW || MEMBERS.wwall, { density:+(MEMBERS.wwall && MEMBERS.wwall.density ? MEMBERS.wwall.density*CORE_D : 400), hide:true });
+  MATS.g7uCore = MATS.mdW || MATS.wwall || MATS.concrete;
+  var ROOF_D = 0.4;   // the barn's stacked roof slabs stand for a hollow timber cone
+  MEMBERS.g7uRoofH = Object.assign({}, MEMBERS.g7uRoof, { hide:true, density:(MEMBERS.g7uRoof.density || 600)*ROOF_D }); MATS.g7uRoofH = MATS.g7uRoof;
+  // P.phi (deg, from +z: the outward axis), P.lg = [in-out, across] leg spacing, P.D body diameter, P.h total height, P.col staves
+  V5_PARTS.g7uStaveSilo = function(P){
+    var n0 = blocks.length, a = (P.phi || 0)*Math.PI/180, lg = P.lg || [5.5, 5.5], D = P.D || 5.0, Ht = P.h || 30, lh = 6.0, lw = 0.8, bg0 = P.bg0 || 101, col = P.col || K5.siloW;
+    var ux = Math.sin(a), uz = Math.cos(a), vx = Math.cos(a), vz = -Math.sin(a), legs = [], x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    [-1, 1].forEach(function(i){ [-1, 1].forEach(function(j){ var x = i*lg[0]/2*ux + j*lg[1]/2*vx, z = i*lg[0]/2*uz + j*lg[1]/2*vz;
+      var p = mem("wpost", x, lh/2, z, lw, lh, lw, 0, i > 0 ? 1 : 0, j > 0 ? 1 : 0, K5.leg); p.a1x = x; p.a1z = z; p.u42in = i < 0; legs.push(p);
+      x0 = Math.min(x0, x - lw/2); x1 = Math.max(x1, x + lw/2); z0 = Math.min(z0, z - lw/2); z1 = Math.max(z1, z + lw/2); }); });
+    var base = addBlock(0, -0.25, 0, x1 - x0 + 1.2, 0.5, z1 - z0 + 1.2, "base", {anchor:true});
+    legs.forEach(function(p){ kd(p, "box", 0x8E9299, p.spawn.x, 0.3, p.spawn.z, lw + 0.4, 0.6, lw + 0.4); });
+    // X braces (decor) on the four leg faces
+    for(var k = 0; k < 4; k++){ var q0 = legs[[0, 1, 3, 2][k]], q1 = legs[[1, 3, 2, 0][k]];
+      bar(q0, K5.leg, q0.spawn.x, 0.6, q0.spawn.z, q1.spawn.x, lh - 0.4, q1.spawn.z, 0.22); bar(q1, K5.leg, q1.spawn.x, 0.6, q1.spawn.z, q0.spawn.x, lh - 0.4, q0.spawn.z, 0.22); }
+    var deck = mem("mdW", (x0 + x1)/2, lh + 0.25, (z0 + z1)/2, x1 - x0, 0.5, z1 - z0, 1, null, null, K5.gal); deck.hp = deck.hp0 = deck.hp*4;
+    kd(deck, "cyl", K5.gal, 0, lh + 0.25, 0, D + 1.0, 0.5, D + 1.0);
+    bgSet(n0, bg0);
+    // the body: 3 hidden core sections (they break where the dark bands are), the staved cylinder + bands + gallery + roof as decor
+    var nT = blocks.length, y = lh + 0.5, gH = 2.4, rH = Math.max(2.6, Ht*0.12), bH = Ht - y - gH - rH, s = D/Math.SQRT2 - 0.05, secs = [];
+    for(k = 0; k < 3; k++){ var c = mem("g7uCore", 0, y + bH/6, 0, s, bH/3 - 0.02, s, 2 + k, null, null, col); c.hp = c.hp0 = c.hp*8; secs.push(c);
+      kd(c, "icyl", col, 0, y + bH/6, 0, D, bH/3, D);
+      for(var t = 0; t < 8; t++){ var an = t*Math.PI/4 + Math.PI/8; kd(c, "ibox", K5.gal, Math.sin(an)*D*0.5, y + bH/6, Math.cos(an)*D*0.5, 0.08, bH/3 - 0.1, 0.08); }   // stave seams
+      y += bH/3; if(k < 2) kd(c, "icyl", K5.band, 0, y - 0.1, 0, D + 0.35, 0.7, D + 0.35); }
+    var gal = mem("g7uCore", 0, y + gH/2, 0, s, gH, s, 5, null, null, K5.trim); gal.hp = gal.hp0 = gal.hp*8;
+    kd(gal, "icyl", K5.gal, 0, y + 0.15, 0, D + 0.9, 0.3, D + 0.9); kd(gal, "icyl", K5.trim, 0, y + gH/2, 0, D + 0.3, gH - 0.3, D + 0.3); kd(gal, "icyl", K5.gal, 0, y + gH - 0.15, 0, D + 0.9, 0.3, D + 0.9);
+    for(t = 0; t < 8; t++){ var an2 = t*Math.PI/4; kd(gal, "ibox", K5.gal, Math.sin(an2)*(D/2 + 0.16), y + gH/2, Math.cos(an2)*(D/2 + 0.16), 0.5, gH - 0.6, 0.5); }
+    y += gH;
+    var cap = mem("g7uCore", 0, y + rH*0.3, 0, s*0.8, rH*0.6, s*0.8, 6, null, null, K5.roof); cap.hp = cap.hp0 = cap.hp*8;
+    kd(cap, "cone", K5.roof, 0, y + rH*0.3, 0, D + 1.1, rH*0.6, D + 1.1); kd(cap, "cone", K5.roofD, 0, y + rH*0.3, 0, D + 1.1, rH*0.6, D + 1.1, 0, Math.PI/4, 0);
+    kd(cap, "cone", K5.roof, 0, y + rH*0.75, 0, 2.6, rH*0.5, 2.6); kd(cap, "sph", K5.gold, 0, y + rH + 0.2, 0, 0.5, 0.5, 0.5);
+    bgSet(nT, bg0 + 1);
+    return { w:x1 - x0 + 1, d:z1 - z0 + 1 };
+  };
+  // A: the octagonal barn, circumradius P.r (flats on the axes). 8 corner piers per storey; the 4 axis walls are members, the 4 diagonal
+  // walls decor; a plus-shaped deck per storey (it reaches every pier); stacked roof slabs + an 8-sided decor roof; a white cupola.
+  V5_PARTS.g7uOctoBarn = function(P){
+    var n0 = blocks.length, R = P.r || 6.0, y = 0, pw = 0.9, i;
+    var V = []; for(i = 0; i < 8; i++){ var an = (22.5 + 45*i)*Math.PI/180; V.push([R*Math.cos(an), R*Math.sin(an)]); }
+    var f = V[0][0], g = V[0][1];   // flat half-width f (5.54), half edge g (2.30)
+    addBlock(0, -0.25, 0, 2*R + 0.6, 0.5, 2*R + 0.6, "base", {anchor:true});
+    function level(y0, h, fl, pk, wk, dk, tw, tp){
+      var pr = V.map(function(v){ var p = mem(pk, v[0]*(1 - pw/(2*R)), y0 + (h - 0.4)/2, v[1]*(1 - pw/(2*R)), pw, h - 0.4, pw, fl, null, null, tp); p.a1x = p.spawn.x; p.a1z = p.spawn.z; return p; });
+      var ws = [];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(q){ var X = !!q[0], len = 2*(g*(1 - pw/(2*R)) - pw/2) - 0.06;   // between the corner piers' inner faces
+        var w = mem(wk, q[0]*(f - 0.15 - pw*0.05), y0 + (h - 0.45)/2, q[1]*(f - 0.15 - pw*0.05), X ? 0.26 : len, h - 0.45, X ? len : 0.26, fl, null, null, tw); w.a1face = (X ? "x" : "z") + (q[0] + q[1] > 0 ? "+" : "-"); ws.push(w); });
+      for(i = 0; i < 8; i += 2){ var A = V[i], B = V[(i + 1) % 8], mx = (A[0] + B[0])/2, mz = (A[1] + B[1])/2, ln = Math.hypot(B[0] - A[0], B[1] - A[1]) - pw;   // diagonal walls (decor)
+        if(Math.abs(mx) > 0.5 && Math.abs(mz) > 0.5) kd(H.near(pr, mx, mz), "box", tw, mx*0.97, y0 + (h - 0.45)/2, mz*0.97, ln, h - 0.45, 0.24, 0, -Math.atan2(B[1] - A[1], B[0] - A[0]), 0); }
+      for(i = 1; i < 8; i += 2){ var A2 = V[i], B2 = V[(i + 1) % 8], mx2 = (A2[0] + B2[0])/2, mz2 = (A2[1] + B2[1])/2, ln2 = Math.hypot(B2[0] - A2[0], B2[1] - A2[1]) - pw;
+        if(Math.abs(mx2) > 0.5 && Math.abs(mz2) > 0.5) kd(H.near(pr, mx2, mz2), "box", tw, mx2*0.97, y0 + (h - 0.45)/2, mz2*0.97, ln2, h - 0.45, 0.24, 0, -Math.atan2(B2[1] - A2[1], B2[0] - A2[0]), 0); }
+      var t = 0.4, yd = y0 + h - t/2, gg = g + pw/2 + 0.02, ds = [];
+      ds.push(mem(dk, 0, yd, 0, 2*gg, t, 2*(f + 0.05), fl, null, null, K5.brickD));
+      [-1, 1].forEach(function(sg){ var a0 = gg + 0.01, a1 = f + 0.05; ds.push(mem(dk, sg*(a0 + a1)/2, yd, 0, a1 - a0, t, 2*gg, fl, null, null, K5.brickD)); });
+      return { piers:pr, walls:ws, decks:ds };
+    }
+    var L0 = level(0, 5.3, 0, "bk", "bkw", "mdB", K5.brick, K5.brickD);
+    L0.walls.forEach(function(w){ onF(w, "box", K5.stone, 0, -0.3, 2.2, 3.2, 0.08); onF(w, "box", K5.red, 0, -0.5, 1.8, 2.8, 0.1); onF(w, "cyl", K5.stone, 0, 1.25, 2.2, 0.1, 2.2); });
+    kd(L0.decks[0], "cyl", K5.stone, 0, 5.15, 0, 2*R + 0.5, 0.3, 2*R + 0.5);
+    var L1 = level(5.3, 4.7, 1, "wpost", "wwall", "mdW", K5.red, K5.trim);
+    L1.piers.forEach(function(p){ kd(p, "box", K5.trim, p.spawn.x, p.spawn.y, p.spawn.z, pw + 0.12, 4.3, pw + 0.12); });
+    L1.walls.forEach(function(w){ onF(w, "box", K5.trim, 0, 0.3, 1.4, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.3, 1.1, 1.6, 0.1); });
+    y = 10.0;
+    var rs = [[2*f + 0.8, 1.4], [2*f - 1.6, 1.4], [2*f - 4.0, 1.4], [2.8, 1.6]], roof = [];
+    rs.forEach(function(q){ roof.push(mem("g7uRoofH", 0, y + q[1]/2, 0, q[0], q[1], q[0], 2, null, null, K5.roof)); y += q[1]; });   // hidden: the 8-sided roof is drawn
+    kd(roof[0], "cone", K5.roof, 0, 12.9, 0, 2*R + 1.6, 5.8, 2*R + 1.6, 0, Math.PI/8, 0); kd(roof[0], "cone", K5.roofD, 0, 12.9, 0, 2*R + 1.6, 5.8, 2*R + 1.6, 0, Math.PI/8 + Math.PI/4, 0);
+    [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(q){ kd(roof[0], "box", K5.trim, q[0]*(R - 1.4), 11.6, q[1]*(R - 1.4), 1.3, 1.6, 1.3); kd(roof[0], "prism", K5.roof, q[0]*(R - 1.4), 12.7, q[1]*(R - 1.4), 1.5, 0.8, 1.6, 0, q[0] ? Math.PI/2 : 0, 0); });
+    var cup = mem("wwall", 0, y + 1.0, 0, 2.2, 2.0, 2.2, 3, null, null, K5.trim);
+    kd(cup, "cone", K5.roof, 0, y + 2.6, 0, 3.0, 1.2, 3.0, 0, Math.PI/8, 0); kd(cup, "box", K5.band, 0, y + 3.6, 0, 0.08, 1.4, 0.08); kd(cup, "box", K5.band, 0, y + 4.1, 0, 1.0, 0.06, 0.06);
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*R + 2, d:2*R + 2 };
+  };
 })();
