@@ -1,5 +1,30 @@
 # notes-claude — chuẩn bị ngoài lượt (wt-claude)
 
+## 2026-12-17 ~18:00 PREP: U-32 dáng toà nhà như web (trang trí + bồn trụ) — chưa compile
+- U-30 phía Unity cần Unity MCP (không chuẩn bị thêm được); U-31 là thử vật lý trong Unity → làm U-32 (exporter dở từ phiên trước).
+- `daf3b49` exporter: `blocks[].kd` = mảnh trang trí web (`l6KdAdd`, `src/levels6/patch/v10.js:319`): `[g, màu, o, q, s]`
+  trong khung member; `kdGeo` = hình gốc của trang (v/n/i, lambert|basic, transparent, shadow); `materials[].hide`.
+  Biến `EXPORT_OUT=<dir>` để xuất ra chỗ khác. Chạy: `EXPORT_OUT=/tmp/u32-out NODE_PATH=/tmp/cb-pw/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/cb-game.html 1,2,...,36`.
+- `4a4cadc` xuất lại 36 màn từ `/tmp/cb-game.html` (16:09). **Đã so 36/36: bỏ kd/kdGeo/hide thì giống hệt file cũ** → vật lý không đổi.
+  Levels 6.5 → 10.1 MB. Không màn nào có `hide`. L1 542 mảnh, L2 2142, L29 1609 (nhiều nhất cỡ đó).
+- `3d6f379` Unity (`LevelData.cs`, `Sim.cs`): mỗi mảnh là GameObject con của body member (`AddDecor`), localPos/Rot/Scale = o/q/s
+  (lật z như mọi thứ khác), không collider → không đổi vật lý/chọn khối. Member chết bị `RemoveBody` hủy → trang trí mất theo;
+  rubble giữ body → giữ trang trí (đúng `l6KdWrite`: ẩn khi dead && !rubble). Mảnh vỡ không mang trang trí (như web).
+  Mesh: đỉnh (x,y,-z), pháp tuyến (nx,ny,-nz), đảo thứ tự tam giác. Màu phẳng (baseMat, bỏ texture); `basic` (cửa sổ sáng) → `Unlit/Color`.
+  Bồn `cyl` (L18/L25…): mesh trụ 14 cạnh trục y, cỡ h*2 (collider vẫn hộp — như cũ).
+  **Bỏ qua:** mảnh cỡ 0 (vết nứt theo mức hỏng m14, L18 48 mảnh — chưa port), hình trong suốt `glare` (L20/23/31/32 — cần vật liệu
+  trong suốt, việc art U-33). Web nới khung camera mở màn theo đỉnh trang trí (`frameBox`, v10.js:387) — CameraRig của Gemini, chưa đổi.
+
+### Kế hoạch kiểm lượt Claude tới (Unity MCP)
+1. Force refresh + compile: 0 lỗi, không warning mới ở `Sim.cs`/`LevelData.cs`. Nếu lỗi tên `KdGeo.i`/`F(...)` mơ hồ thì đổi tên.
+2. L1, L2, L5 (+ L18, L25, L34 cho bồn trụ) vào từ Home: Console không lỗi; đếm `kd *` GameObject ≈ số mảnh ở trên (trừ phần bỏ qua).
+   Chụp plan cùng góc với `unity/mac-shots/u30/web-L*-plan.png` → `unity/mac-shots/u32/unity-L<n>-plan.png` (≤ 1 MB).
+   Nhìn: mảnh không lộn mặt (nếu thấy mặt trong/thủng → bỏ đảo tam giác trong `KdMesh`), không lệch z (mái/viền nằm đúng phía trước),
+   cửa sổ `lit` sáng, bồn tròn.
+3. L1–5 P+B: % như trước (±3, so `test-20261217-1704`), trang trí đổ theo khối, biến khi khối vỡ. fps editor lúc sập ≥ 55 với L2
+   (2142 mảnh). Nếu tụt: gộp trang trí mỗi member thành 1 mesh (CombineMeshes theo vật liệu) — chỉ đổi `AddDecor`.
+4. Handoff cho Gemini: chấm ảnh L1–5 + L18/L25/L34 cạnh web; nêu 2 phần để lại (glare trong suốt → U-33, camera frameBox → U-12).
+
 ## 2026-12-17 ~17:30 PREP: U-30 đối chiếu web/Unity (L1–5)
 - Gộp ws-unity sạch (U-14/U-15 PASS ở `test-20261217-1704`; QUEUE đã ghi done). U-40 chờ duyệt, U-41/42 chờ Figma
   → việc ready kế: **U-30**.
