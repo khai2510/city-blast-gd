@@ -1,4 +1,14 @@
-# notes-claude — chuẩn bị ngoài lượt (wt-claude), 2026-12-17 (U-14)
+# notes-claude — chuẩn bị ngoài lượt (wt-claude), 2026-12-17 (U-14, U-15)
+
+## U-15 (commit c506936, chưa compile) — rương chỉ tính khi thắng màn mới lần đầu
+- `Game.Win`: `firstWin = levelIdx >= Save.D.level` (lấy TRƯỚC khi cập nhật level). firstWin → như cũ (tiến độ +1, 5/5 → +100 + toast).
+  Chơi lại màn cũ → không +100, không toast, `chestProg = Save.D.level % 5` (tiến độ hiện tại, không tăng; cùng công thức toast rương ở Home).
+- Không đụng `Overlays.Cleared` (phần nhìn). Ca chơi lại khi level chia hết 5 (vd 35/36? → 36%5=1; level=10 → "0 / 5", thanh rỗng): nếu Khai/Gemini
+  muốn ẩn hẳn thanh rương khi chơi lại thì ghi việc cho Gemini, logic không cần đổi.
+- Kiểm (Unity MCP): (a) save level=36, coins=X: chơi lại L1 thắng → coins = X + WinCoins(L1) + 5×TNT dư (không +100), thẻ "1 / 5", không toast rương;
+  (b) save level=10: thắng lại L3 → "0 / 5", không +100; (c) save level=4: thắng L5 lần đầu → "5 / 5", +100, toast; level thành 5;
+  (d) save level=5: thắng L6 lần đầu → "1 / 5". Chụp thẻ thắng (a) và (c) vào `unity/mac-shots/u15/`. Compile 0 lỗi mới.
+- Lượt tới: kiểm U-14 trước (đã chuẩn bị 90ffe7f), rồi U-15; có thể gộp 1 lượt nếu U-14 PASS nhanh vì 2 việc khác vùng code.
 
 ## Trạng thái
 - Đã gộp ws-unity (QUEUE có LỘ TRÌNH mới; U-13/14/18/19/20/22 của Claude giờ là `ready`).
