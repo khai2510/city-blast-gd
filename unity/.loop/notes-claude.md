@@ -1,7 +1,7 @@
-# notes-claude — chuẩn bị ngoài lượt (wt-claude), 2026-12-17 (sau PASS a94ebab, gộp tới cfd53b1)
+# notes-claude — chuẩn bị ngoài lượt (wt-claude), 2026-12-17 14:1x (sau PASS a94ebab, gộp tới 9644bb3)
 
 ## Trạng thái
-- Đã gộp ws-unity (tới cfd53b1, fast-forward, chỉ DAILY.md đổi; QUEUE/LOOP-CG không đổi).
+- Đã gộp ws-unity (tới 9644bb3, fast-forward, chỉ DAILY.md đổi: 2 lượt idle 14:05/14:08; QUEUE/LOOP-CG không đổi).
 - STATE: commit_awaiting_verdict none, last_verdict PASS (`test-20261217-1249.md`, tag cg-good-20261217-124850-21988-7963).
 - Không sửa code ở lượt chuẩn bị này.
 
