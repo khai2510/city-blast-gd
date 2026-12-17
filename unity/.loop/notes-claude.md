@@ -376,3 +376,28 @@
   Hướng sửa (g7u.js g7uStaveSilo): sàn silo floor 0 (để thành deck của nhóm → shove 2 m/s + giữ chân xa), hoặc chân trong thấp hơn/ít hp, rồi check.js + xuất lại.
 - **Bẫy thử nhanh:** `App` nạp mọi màn lúc khởi động (`App.cs:68`), sửa JSON trong Play không có tác dụng: phải stop/play lại. Các phép thử
   tạm của lượt này (lõi ×1.6, chân ngoài hp ×10, thêm decks) đã chạy bản gốc nên KHÔNG có kết luận; làm lại sau khi restart Play.
+
+## 2026-12-18 ~01:0x PREP: U-42 L5 Octagon Farm sửa cho PhysX (`687cfc1`, chưa kiểm Unity)
+- Gộp ws-unity sạch (e995f50). 346a6d9 chờ chấm; report FAIL mới nhất (`test-20261218-0029`) là phần art của Gemini (CameraRig L1 cũ), không phải việc Claude.
+- **Chẩn đoán L5 trên Unity (đọc `Sim.Go` + JSON 436049f, không chạy Unity):**
+  1. Nhóm BASE W/F/G/E có `decks: []` (sàn silo floor 1, `setup` chỉ lấy floor === f0) → không shove, "no stubs" không thấy sàn.
+     Trên PhysX (bond chắc hơn sau U-31) 2 chân bản lề + sàn đứng như khung cứng suốt `hold` 2.5 s; tới hold + 2.5 s "no stubs" giết cả 4 chân → silo **sụt thẳng** (lõi y 16.7 → 11 ≈ cao chân 6 m: khớp quan sát F/G).
+  2. W/E (φ ±60, chân 5×5): trục X, chân ngoài thứ hai có u = −0.27 → hàng "mid" (bị giết lúc 0.4 s) → silo treo trên 1 chân, đổ theo hướng (1, 0.27) → **lướt qua mặt trước kho** (khớp quan sát). F/G (4.5×5) u = ±0.36, sát biên 0.35.
+- **Đổi:** `g7u.js` sàn silo floor 0 (deck của nhóm → shove 2 m/s về phía bản lề lúc 0.2 s); `levels.js` chân W/E [5.5, 4.0], F/G [5.0, 4.5], F/G R 16.5
+  → u bây giờ W/E ±0.41, F/G ±0.45: 2 chân trong near, 2 chân ngoài far (bản lề) ở cả 4 silo (đã đọc từ JSON xuất). Pair reach 1.3 × gap 4.0/4.5 = 5.2/5.85:
+  cặp ngang (trong-trong, ngoài-ngoài) là cặp; cặp dọc 5.5/5.0… F/G cặp dọc 5.0 < 5.85 vẫn là cặp (như cũ).
+- Web (`check.js` 5): đứng yên 0 gãy drift 0.013, **plan 89.5 %**, 1 chân 0.3 %, 1 TNT/silo 1 %, chéo 2 %, ngả ra ngoài 49.4 % (kho 7 %), inner 91.5 %, occ45 8/8 hai dấu, bãi 17.0/18, 80 thân.
+  Chỉ thử sàn floor 0 mà giữ chân cũ: plan web 41 % (shove theo trục X đẩy W/E lướt qua kho) → phải đổi chân cùng lúc.
+  **Phép thử "ngả ra ngoài" hỗn loạn:** vài bố cục gần đó cho 93 % vì chân bản lề bị đá vào trụ gạch kho (kho đổ dù silo đổ ra ngoài). Bố cục đã chọn 49 %; sửa gì thêm phải chạy lại.
+  `check.js` alt nay in thêm % đổ từng toà (`[tnt, %, {A,W,F,G,E}]`).
+- `L05.json` = **Octagon Farm** (thay Red Barn). Nếu Unity vẫn hỏng: trả lại Red Barn bằng `git show cg-good-20261217-212930-56740-24115:unity/CityBlastU/Assets/Resources/Levels/L05.json`.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP)
+1. Compile (không đổi C#). **Stop/Play lại** sau khi gộp (App cache màn lúc khởi động).
+2. L5 từ Home: P + B ×3. Đích ≥ 85 % đợt 1 (web 89.5). Nhìn: 4 silo ngả vào kho (không sụt thẳng, không lướt), kho sập. Log `sim` group W/F/G/E: `decks.Count == 1`, `dir` W (1,0) / E (−1,0) / F,G (0,−1).
+3. Nếu silo vẫn không ngả kịp trước no-stubs: tăng `shove` '*' 2 → 3 (levels.js `base['*']`) hoặc `hold` 2.5 → 3.5, build + check + xuất lại (lệnh ở mục 23:1x).
+   Nếu silo ngả nhưng kho không sập: `CORE_D` 0.7 → 0.9 (g7u.js), chạy lại check (ngả ra ngoài phải < 85).
+4. Thử sai bài học trên Unity: 8 TNT chân ngoài (< 85, web 49), 1 chân mỗi silo (~1 %).
+5. L1 vẫn sát 85 (85.2–86.1, web 90.3): chưa đổi gì (không có Unity để đo). Ứng viên khi có Unity: `base.A.shove` 2.5 → 3.5 (đẩy hội trường văng xa khỏi đống sàn),
+   hoặc hạ mật độ sàn sân khấu; đo `Score` thành phần (massFrac / hFrac) ở cuối để biết phần nào giữ điểm (ảnh end: hội trường nằm nguyên khối trên đống sàn > groundY 1.5).
+6. Ảnh `mac-shots/u42/unity-L5-{open,plan,boom,end}.png` (ghi đè bản hỏng), so `web-L5-open.png`.
