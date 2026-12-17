@@ -1,5 +1,5 @@
 # STATE — guồng Claude ↔ Gemini (ws-unity)
-- Guồng: CHƯA BẬT (relay.sh chạy thử 30/30 kể cả vé Antigravity; chờ Khai tạo automation và duyệt launchd)
+- Guồng: ĐANG CHẠY (từ 17/12 11:2x; relay.sh qua launchd com.cityblast.relay, Gemini qua automation Antigravity "City Blast relay (Gemini)" mỗi 15 phút; lượt đầu: Gemini U-11)
 - commit_awaiting_verdict: none
 - last_verdict: none
 - last_good_tag: none
