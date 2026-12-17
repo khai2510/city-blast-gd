@@ -47,9 +47,18 @@ trước khi nghỉ (LOOP-CG §6), nên hỏng là chuyện lạ: ghi rõ lỗi 
 6. Report `unity/.loop/reports/test-<YYYYMMDD-HHMM>.md`, **dòng đầu** `VERDICT: PASS` hoặc `VERDICT: FAIL`, sau đó: commit, bảng BENCH, console, checklist, lỗi (cách tái hiện), góp ý feel (chỉ góp ý).
 FAIL khi: lỗi compile/exception mới; level nào lệch web > 5 điểm hoặc đổi phía 85 %; hành vi trong handoff sai; fps/physics ms tệ hơn lần good trước > 10 %. Không chắc → FAIL kèm lý do.
 
-## Lượt việc riêng (giờ lẻ, không có commit chờ) và Research (06:00)
+## Lượt build (không có commit chờ): art, rồi R&D
 - Lấy việc `ready` đầu tiên của gemini trong QUEUE/BACKLOG. Art theo `docs/STYLE-GUIDE.md`.
 - Việc có code art: sửa trong phần art (và phần nhìn của file chung), Unity compile sạch, 1 commit `unity: [U-id] art: …`, ghi `handoff.md`
   (đổi gì, Claude cần test gì). Claude test ở lượt giờ chẵn kế tiếp, script gate giữ hoặc revert. Không chồng: còn commit chờ verdict thì không commit thêm.
 - Không ghi tên hay nhãn của game có thật (kể cả "kiểu X") vào code, comment, tên file.
-- Research 06:00: đọc DAILY hôm qua, so feel Unity với bản web, ghi `reports/research-<ngày>.md`, đề xuất ≤ 5 việc `proposed` có lý do. Không dùng Unity MCP.
+- **R&D (Khai 17/12, việc của bạn):** lượt build mà không còn việc art `ready` → làm R&D thay vì idle. Tối đa 2 bản R&D mỗi ngày;
+  đủ rồi thì ghi idle. Mỗi lượt R&D:
+  1. Chọn 1 chủ đề, ưu tiên: (a) chênh lệch feel Unity vs web (vỡ đầu, độ dài sập, camera, âm thanh, có số);
+     (b) lỗi/khó chịu thấy khi test (DAILY, reports gần nhất); (c) hiệu năng (fps, physics ms lúc sập);
+     (d) độ khó L1–5 (% P+B, màn nào dao động như L3); (e) art/UI còn thô so với `docs/STYLE-GUIDE.md`.
+  2. Đo bằng Unity MCP (Play, chạy level, chụp màn, đọc console). Không sửa scene/script/asset trong lượt R&D.
+  3. Ghi `unity/.loop/reports/research-<YYYYMMDD-HHMM>.md`: câu hỏi, cách đo, số đo, kết luận, ảnh (vào `unity/mac-shots/rd-<ngày>/`).
+  4. Đề xuất ≤ 3 việc vào `unity/.loop/QUEUE.md` (không sửa `city-blast/`) với trạng thái `proposed` (không phải `ready`), ghi rõ cho claude hay gemini, lý do có số.
+     Khai duyệt mới thành `ready`. Không thêm tính năng mới (D-blast-NONEW): ý tưởng mới chỉ nằm trong report.
+  5. Commit `unity: R&D: <chủ đề>`, rồi `relay.sh gemini-done`. Commit R&D không cần ai chấm (chỉ có report/ảnh/QUEUE).

@@ -14,7 +14,7 @@ Lớp bổ sung cho `city-blast/ops/AUTO.md`, không thay thế nó. Mọi luậ
 | **Khai** | Quyết, check mỗi ngày 07:00–08:00, trả lời câu hỏi trong "Cần Khai" / NEEDS_REVIEW, chơi bản Unity mới nhất | — |
 | **Lead** (theo AUTO.md) | Giữ BACKLOG, gộp `ws-unity` vào `next` khi qua cổng | — |
 | **Claude (Mac)** | Lấy 1 việc từ hàng đợi Unity, code **phần gameplay** (§2b), compile, commit lên `ws-unity`, ghi handoff; test commit art của Gemini | Không tự chấm bài; không ghi `main`/`next`; không force-push; không sửa phần art (§2b) trừ khi việc ghi rõ; không sửa file của scope khác |
-| **Gemini (Mac)** | Test commit của Claude theo `unity/BENCH.md` + `unity/README.md` §5; research; art theo `docs/STYLE-GUIDE.md`, kể cả **code phần art** (§2b), commit lên `ws-unity` | Không sửa code phần gameplay, scene, level, test; không push |
+| **Gemini (Mac, Antigravity)** | Test commit của Claude theo `unity/BENCH.md` + `unity/README.md` §5; **R&D** (đo, so web, đề xuất việc `proposed`); art theo `docs/STYLE-GUIDE.md`, kể cả **code phần art** (§2b), commit lên `ws-unity` | Không sửa code phần gameplay, scene, level, test; không push |
 
 ### 2b. Code chia theo phần việc (Khai 16/12)
 Code không thuộc về một người: việc thuộc phần nào thì người làm phần đó sửa code phần đó.
@@ -93,7 +93,7 @@ Gemini làm điều tương tự ở bước 0 lượt của mình: MCP không t
 `unity/README.md` §5, chụp màn hình trước BLAST / giữa sập / thẻ kết quả vào `unity/mac-shots/<commit>/` (PNG portrait ≤ 1 MB)
 → ghi report, dòng đầu `VERDICT: PASS|FAIL`. Không chắc → FAIL kèm lý do.
 
-**Gemini (research 06:00 / việc riêng):** so feel Unity với bản web (cùng level, cùng plan), so với ghi chú feel trong `docs/`;
+**Gemini (việc riêng, R&D khi hết việc art: GEMINI.md mục R&D, Khai 17/12):** so feel Unity với bản web (cùng level, cùng plan), so với ghi chú feel trong `docs/`;
 art theo `docs/STYLE-GUIDE.md`, lưu vào chỗ Claude chỉ định trong việc; đề xuất ≤ 5 việc `proposed`. Repo public: không đưa ảnh/video
 hay tên game khác vào repo.
 
