@@ -142,7 +142,7 @@ push_good(){
 agent_cmd(){
   if [ "$1" = claude ]; then
     if [ -n "${RELAY_AGENT_CLAUDE:-}" ]; then echo "$RELAY_AGENT_CLAUDE"; return; fi
-    echo "claude -p @PROMPT@ --max-turns 60 --strict-mcp-config --mcp-config $LOOP/mcp-claude.json --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep mcp__UnityMCP --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout@main:*) Bash(rm@-rf:*)"
+    echo "claude -p @PROMPT@ --max-turns 400 --strict-mcp-config --mcp-config $LOOP/mcp-claude.json --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep mcp__UnityMCP --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout@main:*) Bash(rm@-rf:*)"
   else
     if [ -n "${RELAY_AGENT_GEMINI:-}" ]; then echo "$RELAY_AGENT_GEMINI"; return; fi
     echo "gemini -p @PROMPT@ --approval-mode yolo"
