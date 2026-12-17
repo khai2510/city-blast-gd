@@ -83,3 +83,9 @@
 2026-12-17 23:09 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
 2026-12-17 23:09 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261217-215050-56740-22291-gemini
 2026-12-17 23:09 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261217-2155.md), trả về cg-pre-20261217-214334-56740-24336
+2026-12-18 00:29 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
+2026-12-18 00:29 | gemini | - | note | 17 file chưa commit, cất vào run/leftovers/20261217-231002-7074-14480-gemini
+2026-12-18 00:29 | gemini |  | done | ops: relay: luân phiên lượt build (Gemini có việc chuẩn bị ở wt-gemini thì 
+2026-12-18 00:52 | claude | test | FAIL | a770547: L1 Plan cắt mép 2 cối xay (khung 129 %, CameraRig U-12a); thiếu 9 .meta/handoff từ lượt build Gemini; L1–5 thắng w1 (L3 1/3 lần 65.9 %); MCP cuối lượt ok (unity/.loop/reports/test-20261218-0029.md)
+2026-12-18 00:36 | claude | - | note | 9 file chưa commit, cất vào run/leftovers/20261218-002941-7074-25446-claude
+2026-12-18 00:36 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-0029.md), trả về cg-pre-20261217-231002-7074-14480
