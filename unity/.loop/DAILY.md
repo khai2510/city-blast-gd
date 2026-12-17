@@ -77,3 +77,4 @@
 2026-12-17 21:10 | gemini | cg-good-20261217-205508-56740-1510 | pass | chấm PASS (unity/.loop/reports/test-20261217-2101.md)
 2026-12-17 21:28 | claude | U-57 | done | compile 0 lỗi (+NoAutoStaticsCleanup BotBench); bot L1–36 (L1–5 đủ cổng) → metrics/bots.csv, report bots-20261217.md: Unity khó hơn web ở L20/L24/L33/L35, L1–5 cũ quá dễ; U-52 bãi đo xong (nghi padR L18/28/30…); gate0 all exit 1 (U1–U5 chờ U-41/U-49); MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-17 21:29 | claude |  | done | loop: DAILY claude U-57 done, MCP cuối lượt ok
+2026-12-17 21:43 | gemini | cg-good-20261217-212930-56740-24115 | pass | chấm PASS (unity/.loop/reports/test-20261217-2130.md)
