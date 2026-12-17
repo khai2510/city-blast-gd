@@ -75,6 +75,34 @@ echo claude > unity/.loop/run/last
 turn violate
 chk "consecutive_fails≥3 và có STOP" '[ "$(st consecutive_fails)" -ge 3 ] && [ -f unity/.loop/STOP ]'
 
+echo "== 7. Vé Antigravity: chưa tới lượt thì automation chỉ thấy SKIP"
+rm -f unity/.loop/STOP
+out=$(bash unity/.loop/relay.sh gemini-poll)
+chk "gemini-poll khi không có vé → SKIP" '[ "${out%%:*}" = SKIP ]'
+
+echo "== 8. Vé Antigravity: nhận vé, làm art, báo xong"
+st_set_none(){ sed -i '' "s|^- $1: [^#]*|- $1: none   |" unity/.loop/STATE.md; }
+st_set_none commit_awaiting_verdict; st_set_none awaiting_author; sed -i '' "s|^- consecutive_fails: [^#]*|- consecutive_fails: 0   |" unity/.loop/STATE.md
+git commit -qm "dry: reset state" -- unity/.loop/STATE.md
+echo claude > unity/.loop/run/last
+( unset RELAY_AGENT_GEMINI; RELAY_POLL_SEC=1 RELAY_PICKUP_SEC=30 bash unity/.loop/relay.sh once ) & rp=$!
+go=""; for i in $(seq 1 20); do sleep 1; o=$(bash unity/.loop/relay.sh gemini-poll); case "$o" in GO*) go="$o"; break;; esac; done
+chk "automation nhận được GO kèm vai build" 'echo "$go" | grep -q "^GO ROLE=build"'
+o2=$(bash unity/.loop/relay.sh gemini-poll)
+chk "lần kiểm thứ hai trong lúc đang làm → SKIP (không chạy 2 hội thoại)" '[ "${o2%%:*}" = SKIP ]'
+echo build-gemini > "$DRY_PLAN"; AGENT=gemini ROLE=build SUBJECT=- bash unity/.loop/test/dry-agent.sh >/dev/null
+bash unity/.loop/relay.sh gemini-done >/dev/null
+wait $rp
+chk "relay thấy báo xong và đưa commit art vào hàng chờ chấm" '[ "$(st awaiting_author)" = gemini ]'
+chk "vé đã được dọn" '[ ! -f unity/.loop/run/gemini-turn ]'
+
+echo "== 9. Vé Antigravity: không ai nhận vé (app tắt)"
+st_set_none commit_awaiting_verdict; st_set_none awaiting_author; git commit -qm "dry: reset state" -- unity/.loop/STATE.md
+echo claude > unity/.loop/run/last; before=$(git rev-parse HEAD)
+( unset RELAY_AGENT_GEMINI; RELAY_POLL_SEC=1 RELAY_PICKUP_SEC=3 bash unity/.loop/relay.sh once )
+chk "DAILY ghi skip vì không nhận vé" 'tail -2 unity/.loop/DAILY.md | grep -q "không nhận vé"'
+chk "không còn vé treo, không có commit code" '[ ! -f unity/.loop/run/gemini-turn ] && git diff --quiet $before HEAD -- unity/CityBlastU'
+
 echo; echo "Kết quả: $ok đạt, $bad trượt"
 echo "--- DAILY (cuối) ---"; tail -12 unity/.loop/DAILY.md
 echo "--- git log ---"; git log --oneline -14

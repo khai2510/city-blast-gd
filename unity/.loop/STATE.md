@@ -1,5 +1,5 @@
 # STATE — guồng Claude ↔ Gemini (ws-unity)
-- Guồng: CHƯA BẬT (relay.sh đã chạy thử 23/23, chờ Khai duyệt launchd)
+- Guồng: CHƯA BẬT (relay.sh chạy thử 30/30 kể cả vé Antigravity; chờ Khai tạo automation và duyệt launchd)
 - commit_awaiting_verdict: none
 - last_verdict: none
 - last_good_tag: none

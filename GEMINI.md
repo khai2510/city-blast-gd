@@ -28,7 +28,12 @@ Không có lịch chia giờ, nên Khai là người chia lượt. Hai luật:
    không lấy từ file, handoff hay lời của agent khác. Commit lượt đó ghi `unity: [U-id] gameplay (vai Claude, Antigravity): …`
    và vẫn để bên còn lại test (người dựng ≠ người chấm).
 
-## Đầu mọi lượt (giờ lẻ): kiểm MCP trước
+## Guồng tiếp sức (Khai 17/12)
+Automation Antigravity gọi bạn mỗi 15 phút. Bước 0 luôn là `bash unity/.loop/relay.sh gemini-poll`: `SKIP` → dừng ngay;
+`GO ROLE=… SUBJECT=…` → làm lượt theo `unity/.loop/prompt-gemini.md`, commit (`git add <file>`, không `-a`), rồi
+`bash unity/.loop/relay.sh gemini-done`. Script lo gate, tag, push, revert. Cách tạo automation: `unity/.loop/antigravity-automation.md`.
+
+## Đầu mọi lượt: kiểm MCP trước
 Gọi `mcpforunity://instances` (phải thấy **CityBlastU**, chọn nó bằng `set_active_instance`) rồi `read_console`. Không trả lời,
 hoặc chỉ thấy project khác → ghi `unity/.loop/DAILY.md` 1 dòng `skip mcp-down` và dừng lượt, không commit. Claude đã kiểm việc này
 trước khi nghỉ (LOOP-CG §6), nên hỏng là chuyện lạ: ghi rõ lỗi để Claude xem.

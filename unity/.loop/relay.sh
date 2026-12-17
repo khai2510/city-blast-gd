@@ -12,6 +12,11 @@
 #   RELAY_NO_CLOCK=1      bỏ khung nghỉ 07-08 và backup
 #   RELAY_NO_MCP=1        bỏ kiểm cổng 8080
 #   RELAY_TURN_SEC        hạn một lượt (mặc định 3000 = 50 phút)
+#   RELAY_PICKUP_SEC      Antigravity phải nhận vé trong chừng này giây (mặc định 1200 = 20 phút)
+#
+# Lượt Gemini chạy trong Antigravity (không có CLI gọi được từ ngoài): relay.sh ghi vé run/gemini-turn rồi chờ.
+# Automation của Antigravity (mỗi 15 phút) chạy "relay.sh gemini-poll": có vé → in GO + vai, không → SKIP.
+# Gemini làm xong chạy "relay.sh gemini-done". relay.sh thấy done → gate như lượt thường.
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -19,6 +24,7 @@ REPO="${RELAY_REPO:-$(cd "$HERE/../.." && pwd)}"
 LOOP="$REPO/unity/.loop"
 RUN="$LOOP/run"                       # không commit (.gitignore)
 TURN_SEC="${RELAY_TURN_SEC:-3000}"
+PICKUP_SEC="${RELAY_PICKUP_SEC:-1200}"
 BRANCH=ws-unity
 MAX_FAILS=3
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -147,14 +153,44 @@ can_run(){   # lý do không chạy được, rỗng = chạy được
   local who="$1" until
   until=$(cat "$RUN/cooldown-$who" 2>/dev/null || echo 0)
   [ "$(date +%s)" -lt "$until" ] && { echo "nghỉ tới $(date -r "$until" +%H:%M) (hạn mức)"; return; }
-  if [ "$who" = gemini ] && [ -z "${RELAY_AGENT_GEMINI:-}" ]; then
-    grep -q GEMINI_API_KEY "$HOME/.gemini/.env" 2>/dev/null || { echo "chưa có GEMINI_API_KEY"; return; }
-  fi
   if [ -z "${RELAY_NO_MCP:-}" ]; then
     nc -z 127.0.0.1 8080 2>/dev/null || { echo "mcp-down (cổng 8080 đóng)"; return; }
     grep -q 'mcp-down' "$RUN/mcp-flag" 2>/dev/null && { echo "mcp-down (Claude báo)"; return; }
   fi
 }
+
+# ---------- vé lượt cho Antigravity ----------
+T="$RUN/gemini-turn"
+ticket_wait(){   # 0 = Gemini báo xong, 3 = không ai nhận vé, 4 = quá hạn lượt
+  local role="$1" subject="$2" pre="$3" stamp="$4" t0 started=""
+  rm -f "$T".started "$T".done
+  printf 'ROLE=%s SUBJECT=%s PRE=%s STAMP=%s DEADLINE=%s\n' "$role" "$subject" "$pre" "$stamp" \
+    "$(date -r $(( $(date +%s) + PICKUP_SEC + TURN_SEC )) +%H:%M)" > "$T"
+  log "gemini: ghi vé $role $subject, chờ Antigravity"
+  t0=$(date +%s)
+  while :; do
+    sleep "${RELAY_POLL_SEC:-15}"
+    [ -f "$T.done" ] && { log "gemini: báo xong"; rm -f "$T" "$T".started "$T".done; return 0; }
+    if [ -f "$T.started" ]; then
+      [ -z "$started" ] && { started=$(cat "$T.started"); log "gemini: Antigravity nhận vé"; }
+      if [ $(( $(date +%s) - started )) -gt "$TURN_SEC" ]; then
+        log "gemini: quá hạn lượt"; rm -f "$T" "$T".started; daily gemini - note "quá hạn $((TURN_SEC/60)) phút, chấm phần đã commit"; return 4
+      fi
+    elif [ $(( $(date +%s) - t0 )) -gt "$PICKUP_SEC" ]; then
+      rm -f "$T"; return 3
+    fi
+  done
+}
+gemini_poll(){   # chạy bởi automation Antigravity
+  if [ -f "$LOOP/STOP" ] || [ ! -f "$T" ] || [ -f "$T.started" ]; then echo "SKIP: chưa tới lượt Gemini. Dừng hội thoại, không làm gì thêm."; return 0; fi
+  date +%s > "$T.started"
+  local line dl; line=$(cat "$T"); dl=$(echo "$line" | sed -n 's/.*DEADLINE=\([0-9:]*\).*/\1/p')
+  dl=$(date -r $(( $(date +%s) + TURN_SEC - 300 )) +%H:%M)
+  echo "GO $line"
+  echo "Tới lượt bạn. Làm theo unity/.loop/prompt-gemini.md với vai trên, xong trước $dl."
+  echo "Cuối lượt (kể cả khi bỏ lượt): commit mọi thay đổi, rồi chạy: bash unity/.loop/relay.sh gemini-done"
+}
+gemini_done(){ [ -f "$T" ] || { echo "không có vé đang chạy"; return 0; }; touch "$T.done"; echo "OK: đã báo relay.sh, lượt Gemini kết thúc."; }
 
 # ---------- một lượt ----------
 turn(){
@@ -178,6 +214,13 @@ turn(){
   snapshot_dirty
   log "$who $role subject=$subject pre=$pre"
 
+  if [ "$who" = gemini ] && [ -z "${RELAY_AGENT_GEMINI:-}" ]; then
+    ticket_wait "$role" "$subject" "$pre" "$stamp"; rc=$?
+    if [ $rc -eq 3 ]; then
+      daily gemini - skip "Antigravity không nhận vé trong $((PICKUP_SEC/60)) phút (app tắt / máy ngủ / automation tắt?)"
+      git tag -d "$pre" >/dev/null; return
+    fi
+  else
   local prompt cmd
   prompt="ROLE=$role SUBJECT=$subject PRE=$pre. $(cat "$LOOP/prompt-$who.md")"
   cmd=$(agent_cmd "$who")
@@ -190,6 +233,7 @@ turn(){
     echo $(( $(date +%s) + 1800 )) > "$RUN/cooldown-$who"; log "$who hết hạn mức, nghỉ 30 phút"
   fi
   [ $rc -ne 0 ] && log "$who rc=$rc"
+  fi
 
   n=$(sweep_leftovers "$stamp-$who")
   [ "$n" -gt 0 ] && daily "$who" - note "$n file chưa commit, cất vào run/leftovers/$stamp-$who"
@@ -289,7 +333,11 @@ one(){
   unlock
 }
 
-if [ "${1:-}" = once ]; then one; exit $?; fi
+case "${1:-}" in
+  once)         one; exit $? ;;
+  gemini-poll)  gemini_poll; exit 0 ;;
+  gemini-done)  gemini_done; exit 0 ;;
+esac
 trap 'unlock; exit 0' TERM INT
 skips=0
 while true; do

@@ -34,13 +34,17 @@ Một script `unity/.loop/relay.sh` chạy nền (launchd `com.cityblast.relay`,
 lượt Claude → gate → lượt Gemini → gate → … Bên này xong thì bên kia vào ngay; không chờ đầu giờ.
 - Ai đi: còn commit chờ chấm → người **không** làm ra nó đi (lượt test). Không có → luân phiên (lượt build).
 - Hạn một lượt 50 phút (`relay.sh` tự cắt, không cần `timeout`). Quá hạn → dọn như lượt thường.
-- Bỏ lượt (ghi DAILY `skip`) khi: hết hạn mức (nghỉ 30 phút), Gemini chưa có `GEMINI_API_KEY` trong `~/.gemini/.env`,
-  cổng 8080 đóng, Claude báo `mcp-down` (`unity/.loop/run/mcp-flag`). Hai bên cùng bỏ lượt → nghỉ 15 phút.
+- **Lượt Claude:** `claude -p` (headless, MCP Unity qua `unity/.loop/mcp-claude.json`).
+- **Lượt Gemini chạy trong Antigravity** (Gemini CLI/API không làm được việc, Khai 17/12): `relay.sh` ghi vé `unity/.loop/run/gemini-turn`
+  rồi chờ. Automation Antigravity mỗi 15 phút chạy `relay.sh gemini-poll` → `GO` + vai, hoặc `SKIP` và dừng ngay; xong lượt Gemini chạy
+  `relay.sh gemini-done`. Không ai nhận vé trong 20 phút (app tắt, máy ngủ, automation tắt) → `skip`, sang lượt Claude.
+  Cách tạo automation + prompt: `unity/.loop/antigravity-automation.md`. Antigravity phải mở và Mac không ngủ.
+- Bỏ lượt (ghi DAILY `skip`) khi: hết hạn mức Claude (nghỉ 30 phút), cổng 8080 đóng, Claude báo `mcp-down` (`unity/.loop/run/mcp-flag`). Hai bên cùng bỏ lượt → nghỉ 15 phút.
 - 06:50–08:00: backup `unity/CityBlastU` (trừ Library/Temp/Logs/UserSettings) ra `~/cb-unity-backups`, giữ 7 bản; rồi nghỉ tới 08:00 (khung Khai check).
 - Khoá `unity/.loop/run/lock` (pid). Có file `unity/.loop/STOP` → dừng sau lượt đang chạy. Khai dùng tay (Kiểu 1) thì tạo `STOP` trước, xong xoá.
 - Agent không push/reset/stash/tag/đổi nhánh: script làm. File chưa commit cuối lượt bị cất vào `unity/.loop/run/leftovers/` (không mất).
   File bẩn từ trước lượt (`Packages/manifest.json`…) không bị đụng, agent lỡ commit chúng → cả lượt trả về, nội dung dở giữ nguyên.
-- Chạy thử: `unity/.loop/test/dry-run.sh <bản sao repo>` (tác tử giả; PASS, FAIL, lấn vùng, đồ dở, commit -a, STOP, 3 FAIL → STOP).
+- Chạy thử: `unity/.loop/test/dry-run.sh <bản sao repo>` (tác tử giả; PASS, FAIL, lấn vùng, đồ dở, commit -a, STOP, 3 FAIL → STOP, vé Antigravity: nhận/không nhận/kiểm trùng; 30/30 ngày 17/12).
 - Không chồng thay đổi chưa test: còn commit chờ verdict thì không ai commit thêm (lượt của người làm ra commit đó bỏ qua).
 - **Lượt chỉ chia việc đụng Unity và repo (Khai 17/12).** Chỉ trong lượt của mình: gọi Unity MCP để sửa hoặc chạy (scene, GameObject, script, asset, Play, chụp màn trong game); sửa file trong `unity/CityBlastU/` (kể cả ghi thẳng ra đĩa, vì Unity tự compile); commit. Lúc nào cũng được: đọc code/tài liệu/git log/report bên kia, research, lên kế hoạch, MCP chỉ đọc (`read_console`, danh sách instance, đọc scene) khi Unity không ở Play và không đang compile, ghi nháp vào `unity/.loop/notes-claude.md` / `notes-gemini.md` (không commit ngoài lượt).
 
