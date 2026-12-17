@@ -415,9 +415,18 @@ namespace CityBlast
             int tntBonus = Mathf.Max(0, stock) * 5;
             int totalPay = basePay + tntBonus;
             Save.D.coins += totalPay;
+            // U-15 (Khai 17/12): the level chest only counts the FIRST win of a new level (idx == save level before
+            // this win). Replaying an old level: no chest progress, no +100; the card shows the current progress
+            // unchanged (same formula as the Home chest toast, Screens.OnChestTap).
+            bool firstWin = levelIdx >= Save.D.level;
             Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
-            int chestProg = ((Save.D.level - 1) % 5) + 1;
-            if (chestProg == 5) { Save.D.coins += 100; UI.Toast("Level Chest Unlocked: +100 Bonus Coins!"); }
+            int chestProg;
+            if (firstWin)
+            {
+                chestProg = ((Save.D.level - 1) % 5) + 1;
+                if (chestProg == 5) { Save.D.coins += 100; UI.Toast("Level Chest Unlocked: +100 Bonus Coins!"); }
+            }
+            else chestProg = Save.D.level % 5;
             int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
             Save.Write();
             AudioMan.I.Sting("win");
