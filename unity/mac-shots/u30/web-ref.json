@@ -1,0 +1,680 @@
+[
+ {
+  "slot": 1,
+  "name": "Twin Mills",
+  "planned": [
+   "ok",
+   "ok"
+  ],
+  "plan": {
+   "t": 2.5,
+   "bonds": 178,
+   "bondsTotal": 178,
+   "members": 84,
+   "frags": 0,
+   "fragsKnown": true,
+   "pieces": 2,
+   "singles": 0,
+   "plates": 0,
+   "big": {
+    "share": 0.5,
+    "bodies": 42,
+    "size": [
+     8.08,
+     19.9,
+     8.08
+    ]
+   },
+   "pct": 0,
+   "phase": "plan"
+  },
+  "pre": {
+   "drift": 0,
+   "vmax": 0,
+   "bondsLost": 0
+  },
+  "tBlast": 2.517,
+  "t1s": {
+   "t": 3.52,
+   "bonds": 132,
+   "bondsTotal": 178,
+   "members": 72,
+   "frags": 40,
+   "fragsKnown": true,
+   "pieces": 50,
+   "singles": 6,
+   "plates": 20,
+   "big": {
+    "share": 0.34,
+    "bodies": 29,
+    "size": [
+     7.11,
+     13.93,
+     7.21
+    ]
+   },
+   "pct": 13.8,
+   "phase": "settle"
+  },
+  "t3s": {
+   "t": 5.52,
+   "bonds": 17,
+   "bondsTotal": 178,
+   "members": 27,
+   "frags": 58,
+   "fragsKnown": true,
+   "pieces": 76,
+   "singles": 16,
+   "plates": 54,
+   "big": {
+    "share": 0.21,
+    "bodies": 9,
+    "size": [
+     7.3,
+     6.84,
+     6.11
+    ]
+   },
+   "pct": 13.8,
+   "phase": "settle"
+  },
+  "waveEnd": {
+   "phase": "done",
+   "wave": 1,
+   "pct": 97.4
+  },
+  "end": {
+   "t": 8.08,
+   "bonds": 16,
+   "bondsTotal": 178,
+   "members": 21,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 73,
+   "singles": 12,
+   "plates": 50,
+   "big": {
+    "share": 0.26,
+    "bodies": 9,
+    "size": [
+     7.39,
+     5.6,
+     7.39
+    ]
+   },
+   "pct": 79.1,
+   "phase": "settle",
+   "tFromBlast": 5.56
+  },
+  "after": {
+   "t": 8.1,
+   "bonds": 16,
+   "bondsTotal": 178,
+   "members": 21,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 73,
+   "singles": 12,
+   "plates": 50,
+   "big": {
+    "share": 0.26,
+    "bodies": 9,
+    "size": [
+     7.39,
+     5.6,
+     7.39
+    ]
+   },
+   "pct": 97.4,
+   "phase": "done"
+  }
+ },
+ {
+  "slot": 2,
+  "name": "Pit Head",
+  "planned": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "plan": {
+   "t": 3,
+   "bonds": 676,
+   "bondsTotal": 676,
+   "members": 290,
+   "frags": 0,
+   "fragsKnown": true,
+   "pieces": 5,
+   "singles": 0,
+   "plates": 0,
+   "big": {
+    "share": 0.32,
+    "bodies": 38,
+    "size": [
+     16.13,
+     35.24,
+     16.13
+    ]
+   },
+   "pct": 0,
+   "phase": "plan"
+  },
+  "pre": {
+   "drift": 0,
+   "vmax": 0,
+   "bondsLost": 0
+  },
+  "tBlast": 3.017,
+  "t1s": {
+   "t": 4.02,
+   "bonds": 627,
+   "bondsTotal": 676,
+   "members": 274,
+   "frags": 52,
+   "fragsKnown": true,
+   "pieces": 63,
+   "singles": 6,
+   "plates": 19,
+   "big": {
+    "share": 0.28,
+    "bodies": 30,
+    "size": [
+     14.31,
+     34.61,
+     14.31
+    ]
+   },
+   "pct": 0,
+   "phase": "boom"
+  },
+  "t3s": {
+   "t": 6.02,
+   "bonds": 180,
+   "bondsTotal": 676,
+   "members": 217,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 178,
+   "singles": 100,
+   "plates": 124,
+   "big": {
+    "share": 0.19,
+    "bodies": 57,
+    "size": [
+     12.62,
+     20.67,
+     12.18
+    ]
+   },
+   "pct": 4.3,
+   "phase": "settle"
+  },
+  "waveEnd": {
+   "phase": "done",
+   "wave": 1,
+   "pct": 93.9
+  },
+  "end": {
+   "t": 11.15,
+   "bonds": 23,
+   "bondsTotal": 676,
+   "members": 86,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 126,
+   "singles": 51,
+   "plates": 80,
+   "big": {
+    "share": 0.11,
+    "bodies": 1,
+    "size": [
+     11.14,
+     11.14,
+     11.14
+    ]
+   },
+   "pct": 78.2,
+   "phase": "settle",
+   "tFromBlast": 8.13
+  },
+  "after": {
+   "t": 11.17,
+   "bonds": 23,
+   "bondsTotal": 676,
+   "members": 86,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 126,
+   "singles": 51,
+   "plates": 80,
+   "big": {
+    "share": 0.11,
+    "bodies": 1,
+    "size": [
+     11.14,
+     11.14,
+     11.14
+    ]
+   },
+   "pct": 93.9,
+   "phase": "done"
+  }
+ },
+ {
+  "slot": 3,
+  "name": "Market Hall",
+  "planned": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "plan": {
+   "t": 2.17,
+   "bonds": 625,
+   "bondsTotal": 625,
+   "members": 264,
+   "frags": 0,
+   "fragsKnown": true,
+   "pieces": 7,
+   "singles": 0,
+   "plates": 0,
+   "big": {
+    "share": 0.46,
+    "bodies": 78,
+    "size": [
+     15.7,
+     33.6,
+     15.7
+    ]
+   },
+   "pct": 0,
+   "phase": "plan"
+  },
+  "pre": {
+   "drift": 0,
+   "vmax": 0,
+   "bondsLost": 0
+  },
+  "tBlast": 2.183,
+  "t1s": {
+   "t": 3.18,
+   "bonds": 474,
+   "bondsTotal": 625,
+   "members": 223,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 77,
+   "singles": 9,
+   "plates": 9,
+   "big": {
+    "share": 0.42,
+    "bodies": 64,
+    "size": [
+     15.64,
+     26.32,
+     15.15
+    ]
+   },
+   "pct": 8.3,
+   "phase": "boom"
+  },
+  "t3s": {
+   "t": 5.18,
+   "bonds": 39,
+   "bondsTotal": 625,
+   "members": 122,
+   "frags": 58,
+   "fragsKnown": true,
+   "pieces": 146,
+   "singles": 71,
+   "plates": 83,
+   "big": {
+    "share": 0.08,
+    "bodies": 5,
+    "size": [
+     11.65,
+     10.41,
+     13.17
+    ]
+   },
+   "pct": 83.4,
+   "phase": "settle"
+  },
+  "waveEnd": {
+   "phase": "done",
+   "wave": 1,
+   "pct": 91.1
+  },
+  "end": {
+   "t": 8.6,
+   "bonds": 20,
+   "bondsTotal": 625,
+   "members": 82,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 122,
+   "singles": 49,
+   "plates": 73,
+   "big": {
+    "share": 0.09,
+    "bodies": 5,
+    "size": [
+     11.91,
+     10.08,
+     13.32
+    ]
+   },
+   "pct": 83.4,
+   "phase": "settle",
+   "tFromBlast": 6.42
+  },
+  "after": {
+   "t": 8.62,
+   "bonds": 20,
+   "bondsTotal": 625,
+   "members": 82,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 122,
+   "singles": 49,
+   "plates": 73,
+   "big": {
+    "share": 0.09,
+    "bodies": 5,
+    "size": [
+     11.91,
+     10.08,
+     13.32
+    ]
+   },
+   "pct": 91.1,
+   "phase": "done"
+  }
+ },
+ {
+  "slot": 4,
+  "name": "Lighthouse",
+  "planned": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "plan": {
+   "t": 2.83,
+   "bonds": 597,
+   "bondsTotal": 597,
+   "members": 280,
+   "frags": 0,
+   "fragsKnown": true,
+   "pieces": 5,
+   "singles": 0,
+   "plates": 0,
+   "big": {
+    "share": 0.34,
+    "bodies": 102,
+    "size": [
+     18.45,
+     35.99,
+     18.45
+    ]
+   },
+   "pct": 0,
+   "phase": "plan"
+  },
+  "pre": {
+   "drift": 0,
+   "vmax": 0,
+   "bondsLost": 0
+  },
+  "tBlast": 2.85,
+  "t1s": {
+   "t": 3.85,
+   "bonds": 543,
+   "bondsTotal": 597,
+   "members": 267,
+   "frags": 44,
+   "fragsKnown": true,
+   "pieces": 57,
+   "singles": 6,
+   "plates": 22,
+   "big": {
+    "share": 0.22,
+    "bodies": 54,
+    "size": [
+     9.76,
+     24.15,
+     9.76
+    ]
+   },
+   "pct": 0,
+   "phase": "boom"
+  },
+  "t3s": {
+   "t": 5.85,
+   "bonds": 196,
+   "bondsTotal": 597,
+   "members": 175,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 136,
+   "singles": 59,
+   "plates": 83,
+   "big": {
+    "share": 0.25,
+    "bodies": 43,
+    "size": [
+     9.76,
+     21.49,
+     11.38
+    ]
+   },
+   "pct": 46.7,
+   "phase": "settle"
+  },
+  "waveEnd": {
+   "phase": "done",
+   "wave": 1,
+   "pct": 98.6
+  },
+  "end": {
+   "t": 10.43,
+   "bonds": 9,
+   "bondsTotal": 597,
+   "members": 35,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 86,
+   "singles": 18,
+   "plates": 27,
+   "big": {
+    "share": 0.1,
+    "bodies": 3,
+    "size": [
+     9.38,
+     9.38,
+     10.1
+    ]
+   },
+   "pct": 46.7,
+   "phase": "settle",
+   "tFromBlast": 7.58
+  },
+  "after": {
+   "t": 10.45,
+   "bonds": 9,
+   "bondsTotal": 597,
+   "members": 35,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 86,
+   "singles": 18,
+   "plates": 27,
+   "big": {
+    "share": 0.1,
+    "bodies": 3,
+    "size": [
+     9.38,
+     9.38,
+     10.1
+    ]
+   },
+   "pct": 98.6,
+   "phase": "done"
+  }
+ },
+ {
+  "slot": 5,
+  "name": "Red Barn",
+  "planned": [
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok",
+   "ok"
+  ],
+  "plan": {
+   "t": 2.17,
+   "bonds": 583,
+   "bondsTotal": 583,
+   "members": 262,
+   "frags": 0,
+   "fragsKnown": true,
+   "pieces": 5,
+   "singles": 0,
+   "plates": 0,
+   "big": {
+    "share": 0.25,
+    "bodies": 63,
+    "size": [
+     15.66,
+     35.35,
+     15.66
+    ]
+   },
+   "pct": 0,
+   "phase": "plan"
+  },
+  "pre": {
+   "drift": 0,
+   "vmax": 0,
+   "bondsLost": 0
+  },
+  "tBlast": 2.183,
+  "t1s": {
+   "t": 3.18,
+   "bonds": 440,
+   "bondsTotal": 583,
+   "members": 223,
+   "frags": 58,
+   "fragsKnown": true,
+   "pieces": 78,
+   "singles": 13,
+   "plates": 47,
+   "big": {
+    "share": 0.23,
+    "bodies": 47,
+    "size": [
+     15.67,
+     31.46,
+     16.14
+    ]
+   },
+   "pct": 0,
+   "phase": "boom"
+  },
+  "t3s": {
+   "t": 5.18,
+   "bonds": 65,
+   "bondsTotal": 583,
+   "members": 117,
+   "frags": 58,
+   "fragsKnown": true,
+   "pieces": 139,
+   "singles": 74,
+   "plates": 79,
+   "big": {
+    "share": 0.16,
+    "bodies": 20,
+    "size": [
+     16.06,
+     17.75,
+     16.28
+    ]
+   },
+   "pct": 7.2,
+   "phase": "settle"
+  },
+  "waveEnd": {
+   "phase": "done",
+   "wave": 1,
+   "pct": 98.2
+  },
+  "end": {
+   "t": 9.75,
+   "bonds": 2,
+   "bondsTotal": 583,
+   "members": 33,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 91,
+   "singles": 29,
+   "plates": 52,
+   "big": {
+    "share": 0.08,
+    "bodies": 1,
+    "size": [
+     11.94,
+     11.94,
+     11.94
+    ]
+   },
+   "pct": 74,
+   "phase": "settle",
+   "tFromBlast": 7.57
+  },
+  "after": {
+   "t": 9.77,
+   "bonds": 2,
+   "bondsTotal": 583,
+   "members": 33,
+   "frags": 60,
+   "fragsKnown": true,
+   "pieces": 91,
+   "singles": 29,
+   "plates": 52,
+   "big": {
+    "share": 0.08,
+    "bodies": 1,
+    "size": [
+     11.94,
+     11.94,
+     11.94
+    ]
+   },
+   "pct": 98.2,
+   "phase": "done"
+  }
+ }
+]
