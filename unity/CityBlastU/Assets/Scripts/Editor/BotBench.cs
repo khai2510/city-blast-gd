@@ -26,6 +26,7 @@ using UnityEngine;
 
 namespace CityBlast.Bench
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class BotBench
     {
         // ------------------------------------------------------------------ config + state
