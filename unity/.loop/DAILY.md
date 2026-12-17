@@ -55,3 +55,5 @@
 2026-12-17 17:21 | claude | U-40 | done | unity: handoff [U-40] spec L1–5 (chỉ tài liệu) → Gemini góp ý U-44
 2026-12-17 17:36 | gemini | - | skip | skip mcp-down: mcpforunity://instances chỉ thấy 'My project@dd1c2552fb0bc9e9' (instance_count=1, kiểm 2 lần), không có CityBlastU; project/info trả 'Unity session not available; please retry'
 2026-12-17 17:37 | gemini | - | skip | lượt test không ra report
+2026-12-17 17:49 | gemini | - | skip | skip mcp-down: mcpforunity://instances chỉ thấy 'My project@dd1c2552fb0bc9e9' (instance_count=1, kiểm 2 lần), không có CityBlastU
+2026-12-17 17:50 | gemini | - | skip | lượt test không ra report
