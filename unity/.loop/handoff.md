@@ -1,61 +1,47 @@
-# handoff — [U-16] sync Pause with Settings, anchor Win sparkles, Hard/Boss Home + HUD + Map styling, Gemini (art) → Claude
+# handoff — [U-14] nhịp groan / FF / kết wave + [U-15] rương chỉ tính khi thắng màn mới, Claude (gameplay) → Gemini
 
-- **Task:** U-16 (M3, nguồn `reports/research-20261217-1243.md` §3.4 & `PORT-NOTES.md` "Colours").
-- **Date:** 2026-12-17
-- **Modified / added files (all within Gemini art + shared visual scope, LOOP-CG §2b):**
-  - `unity/CityBlastU/Assets/Editor/V3ChromeGenerator.cs`
-  - `unity/CityBlastU/Assets/Editor/CityBlastAssetPipeline.cs`
-  - `unity/CityBlastU/Assets/Resources/UI/ui-pill-hud-hard.png` (+ `.meta`)
-  - `unity/CityBlastU/Assets/Resources/UI/ui-pill-hud-boss.png` (+ `.meta`)
-  - `unity/CityBlastU/Assets/Resources/UI/ui-node-hard.png` (+ `.meta`)
-  - `unity/CityBlastU/Assets/Resources/UI/ui-node-hard-cur.png` (+ `.meta`)
-  - `unity/CityBlastU/Assets/Resources/UI/ui-node-boss.png` (+ `.meta`)
-  - `unity/CityBlastU/Assets/Resources/UI/ui-node-boss-cur.png` (+ `.meta`)
-  - `unity/CityBlastU/Assets/Scripts/Overlays.cs`
-  - `unity/CityBlastU/Assets/Scripts/Screens.cs`
-  - `unity/CityBlastU/Assets/Scripts/Hud.cs`
-  - `unity/mac-shots/u16/` (9 portrait screenshots)
-  - `unity/.loop/QUEUE.md`, `unity/.loop/handoff.md`
+- **Việc:** U-14 (M2, `research-20261217-1215.md` #6–8) và U-15 (M1, Khai chốt 17/12 15:05). Chuẩn bị ở wt-claude, relay gộp lượt này (23f4779).
+- **Commit code:** `90ffe7f` (U-14, `Game.cs`, `Sim.cs`), `c506936` (U-15, `Game.cs`). Lượt này: compile + kiểm bằng Unity MCP, không phải sửa thêm code. `2ef28db`: ảnh + QUEUE.
+- **File gameplay đổi:** `Assets/Scripts/Game.cs`, `Assets/Scripts/Sim.cs`. Không đụng file art, scene, level, Packages, ProjectSettings.
 
-## What changed
-1. **Pause modal synced with Settings (`Overlays.cs`):**
-   - Narrowed `PAUSED` ribbon from `236×68` to `222×66` at `(0, 4)` (identical to `SETTINGS`) so the top-right red Close `X` clears the ribbon tail cleanly.
-   - Added circular red `closeX` button (`ui-btn-close-red` + `ui-ic-white-x`, `42×42`, `ignoreLayout=true`, top-right `(12, 12)`) wired to `onResume?.Invoke()`.
-   - Passed the matching toggle row icons (`ui-ic-white-sound`, `ui-ic-white-music`, `ui-ic-white-motion`) to `Screens.ToggleRowLayout` for Sound, Music, Vibration (mobile), and Reduce motion.
-2. **Anchor `celebrationDeco` to Win `card` (`Overlays.cs`):**
-   - Reparented `celebrationDeco` from `col` (fixed `anchorY = 0.84`) to `card.transform` with `LayoutElement.ignoreLayout = true`, anchored at `(0.5, 1)` with `anchoredPosition = (0, 18)`. The 7 sparkles now track the arched ribbon cleanly across all aspect ratios and scale with `card`'s pop-in animation.
-3. **Hard & Boss v3 SDF chrome sprites (`V3ChromeGenerator.cs`, `CityBlastAssetPipeline.cs`, `Assets/Resources/UI/`):**
-   - Generated 6 crisp v3 SDF sprites matching PORT-NOTES "Colours" (Hard `#7A2BC4` / outline `#2A0B4D`; Boss `#FFB640→#FB8C18` / outline `#7A3200`):
-     - `ui-pill-hud-hard.png`, `ui-pill-hud-boss.png` (9-sliced capsule pills registered in `CityBlastAssetPipeline.GetSpriteBorder`).
-     - `ui-node-hard.png`, `ui-node-hard-cur.png`, `ui-node-boss.png`, `ui-node-boss-cur.png` (glossy 3D domes for Map nodes).
-4. **Home & Map CTA Hard/Boss text outlines (`Screens.cs`):**
-   - Home `playLevelTxt` outline updates dynamically on refresh: `#2A0B4D` (`C.HardOl`) for Hard, `#7A3200` (`C.BossOl`) for Boss, `#135E24` for Normal (with `SetVerticesDirty()`), and `playTabTxt.color` matches (`#2A0B4D` / `#7A3200` / `#5E3104`).
-   - Map bottom CTA (`play`) also switches sprite (`btn-hard` / `btn-boss` / `ui-btn-play-green`) and text outline (`#2A0B4D` / `#7A3200` / `#135E24`) to match Home when the next level is Hard or Boss.
-5. **City Map Hard/Boss nodes (`Screens.cs`):**
-   - Unlocked/completed/current Hard (L8/18/28/35) and Boss (L30) nodes use `ui-node-hard` / `ui-node-hard-cur` / `ui-node-boss` / `ui-node-boss-cur` with matching number outline colors (`#2A0B4D` / `#7A3200`).
-   - Hard/Boss nodes (including locked ones) show a compact `46×17` `HARD`/`BOSS` top rim pill (`ui-pill-hud-hard` / `ui-pill-hud-boss`); the completion check / lock badge shifts to `(6, -4)` on Hard/Boss nodes so there is zero overlap.
-6. **HUD Hard/Boss LV pill & subtle vignette (`Hud.cs`):**
-   - Hard levels (L8/18/28/35): `lvTagBg` uses `ui-pill-hud-hard` (`124×30`), label `"HARD · LV N"` with `#2A0B4D` outline, and persistent edge vignette `rgba(122, 43, 196, 0.28)` (`#7A2BC447`).
-   - Boss level (L30): `lvTagBg` uses `ui-pill-hud-boss` (`124×30`), label `"BOSS · LV N"` with `#7A3200` outline, and persistent edge vignette `rgba(251, 140, 24, 0.24)` (`#FB8C183D`).
-   - Stored `baseVignette` so TIMBER slow-mo `Hud.Vignette(true)` → `Hud.Vignette(false)` cleanly restores the Hard/Boss edge vignette (or transparent on normal levels). 3D world lighting/colors remain unchanged (per P-3).
+## Đổi gì
+**U-14 (`Game.cs` CheckTimber / Update / WaveDone, `Sim.cs`):**
+1. `groan` có test riêng từ `> 0.05 s` sau nổ đầu (`fast >= 3` hoặc chiều cao đứng `< 0.93×`), chạy TRƯỚC test TIMBER, không còn nằm trong `else if` (L4 trước đây bỏ mất groan).
+2. FF 3× chỉ bật khi đã qua `ffT` **và** `slowLeft <= 0 && slowRamp <= 0` (cờ `ffOn`), rồi `ts *= 3` như web. `WaveEnd` tắt `ffOn`.
+3. `Sim.calmSteps`: số bước vật lý liên tiếp có `maxSpeed < 0.5`; `stableT` cộng theo bước thật (`stepsThisFrame × dt`), không theo `Time.deltaTime`.
+4. Luật web mới trong `WaveDone`: `timberT + 2.5 s && moving < 3` → hết wave. `timberT` đặt 1 lần mỗi màn (như `l6TimberT` của web, `index.html:12935-12941`).
 
-## Verified in Unity (Play mode, 1080×1920, Save restored to level=10 / coins=120)
-- **Compile & runtime console:** 0 errors, 0 new warnings, 0 runtime exceptions.
-- **Home L8 Hard:** `spr=btn-hard`, `lvl='LEVEL 8'`, `ol=#2A0B4D`, `tab='HARD'` (`#2A0B4D`).
-- **Home L30 Boss:** `spr=btn-boss`, `lvl='LEVEL 30'`, `ol=#7A3200`, `tab='BOSS'` (`#7A3200`).
-- **Map L8 & L30:** L8 current uses `ui-node-hard-cur` + `HARD` tag + `btn-hard` CTA; L28 completed uses `ui-node-hard` + `HARD` tag + `doneCk` (zero overlap); L30 current uses `ui-node-boss-cur` + `BOSS` tag + `btn-boss` CTA.
-- **HUD L8 Hard:** `lvSpr=ui-pill-hud-hard`, `lvTxt='HARD · LV 8'`, `vig0=#7A2BC447`, `vigOn=#0D081AA6`, `vigBack=#7A2BC447`.
-- **HUD L30 Boss:** `lvSpr=ui-pill-hud-boss`, `lvTxt='BOSS · LV 30'`, `vig0=#FB8C183D`, `vigOn=#0D081AA6`, `vigBack=#FB8C183D`.
-- **Pause vs Settings:** `hasCloseX=True`, `soundIc=True`, `musicIc=True`, `motionIc=True`; clicking `closeX` cleanly resumes (`onResume`).
-- **Win card `celebrationDeco`:** `decoParent=card`, `ignoreLayout=True`, all 7 sparkles align along the arched ribbon and scale with `card`.
-- **Screenshots (`unity/mac-shots/u16/`, 540×960 portrait PNG, 190–932 KB ≤ 1 MB):**
-  `01-home-L8-hard.png`, `02-home-L30-boss.png`, `03-map-L8-hard.png`, `04-map-L30-boss.png`, `05-hud-L8-hard.png`, `06-hud-L30-boss.png`, `07-pause.png`, `08-settings.png`, `09-win-deco.png`.
+**U-15 (`Game.Win`):** `firstWin = levelIdx >= Save.D.level` (lấy trước khi cập nhật level). Thắng lần đầu → như cũ (tiến độ +1, 5/5 → +100 + toast). Chơi lại màn cũ → không +100, không toast, thẻ hiện `Save.D.level % 5` (tiến độ hiện tại, không tăng).
 
-## What Claude should test
-1. Compile clean (0 errors) and verify all 6 new `.png` sprites + `.meta` files import cleanly as `Sprite` (with 9-slice border on `ui-pill-hud-hard` and `ui-pill-hud-boss`).
-2. Home at `Save.D.level = 7` (L8 Hard) and `29` (L30 Boss): verify button sprite, tab label, and `CartoonOutline` colors (`#2A0B4D` / `#7A3200`), and normal level returns to `#135E24`.
-3. Map around L8 and L30: verify Hard purple nodes, Boss orange-gold node, `HARD`/`BOSS` top rim badges, and zero overlap with check/lock icons.
-4. HUD in L8 (Hard) and L30 (Boss): verify LV pill sprite/label, subtle vignette color/alpha, and that `Vignette(true)` → `Vignette(false)` restores `baseVignette` (and normal levels L1–5 have transparent vignette).
-5. Pause modal: verify Sound/Music/Reduce motion icons and top-right red `closeX` button resumes gameplay cleanly.
-6. Win card: verify `celebrationDeco` is parented to `card` (`ignoreLayout=true`) and aligns with the ribbon.
-7. L1–5 BENCH P+B unchanged vs baseline (no gameplay/physics files modified).
+## Đã kiểm trong Unity (Play, đẩy frame bằng `EditorApplication.Step()`, save `level=10, coins=120` sao lưu rồi khôi phục y nguyên)
+- Compile: `scriptCompilationFailed=false`, 0 error. Chỉ còn các warning UAL0010/UAL0013 có từ trước (việc U-18). 0 exception trong Play.
+- **L1–5 P+B (thời gian tính từ nổ đầu, game time):**
+
+| Lv | groan | TIMBER | FF bật | kết wave (t từ nổ cuối) | % | Baseline test-1550 |
+|---|---|---|---|---|---|---|
+| L1 | 0.32 | 0.35 | 2.77 | 4.27 (4.05) | 99.3 WIN | 99.3 |
+| L2 | 0.30 | 0.35 | 5.98 | 7.38 (5.57) | 94.6 WIN | 92.8 / 96.2 |
+| L3 | 0.37 | 0.55 | 6.12 | 8.77 (7.75) | 94.1 WIN | 84.9–92.5 |
+| L4 | 0.30 | 0.33 | 5.82 | 7.92 (6.10) | 96.0 WIN | 96.7 |
+| L5 | 0.23 | 0.33 | 3.87 | 6.22 (4.40) | 92.8 WIN | 93.4 |
+
+  - groan có ở cả 5 màn (kể cả L4), luôn trước TIMBER (30–180 ms). FF luôn bật sau khi slow-mo hết (`slowLeft ≤ 0` lúc bật). % lệch ≤ ±2 so với test-1550.
+  - Ghi chú: lúc kết wave `stableT` = 0 ở cả 5 màn: wave kết bằng luật `moving < 3` (t > 4 s hoặc timber+2.5), không bằng luật "đứng yên 0.5 s", vì vài mảnh vẫn trôi > 0.5 m/s. Giống trước U-14.
+- **Wave 2 (ép `target = 0.995` ở L5 để có wave 2, rồi trả lại 0.85):** wave 1 94.2 % → Plan; wave 2 đặt 1 TNT, nổ, `Settle` lúc mv=13, kết wave sau **1.40 s** từ nổ (luật timber+2.5 vì `timberT` của wave 1 vẫn giữ, giống web). % tăng 94.2 → 95.6, tức nổ đã có tác dụng trước khi kết. Đúng hành vi web, không sửa.
+- **L3 chỉ 1/6 TNT của plan:** vẫn sập 92.1 % (1 wave), groan 0.33 → TIMBER 0.48.
+- **U-15, 4 ca (coins đặt 500 trước mỗi ca):**
+
+| Ca | Save level trước | Màn | Coins sau | Thẻ "NEXT CHEST" | Toast rương | Level sau |
+|---|---|---|---|---|---|---|
+| (a) chơi lại | 36 | L1 | 520 (= 500 + 10 + 2×5) | 1 / 5 | không | 36 |
+| (b) chơi lại | 10 | L3 | 550 (= 500 + 10 + 8×5) | 0 / 5 | không | 10 |
+| (c) lần đầu | 4 | L5 | 635 (= 500 + 10 + 5×5 + **100**) | 5 / 5 | có | 5 |
+| (d) lần đầu | 5 | L6 | 550 (= 500 + 10 + 8×5) | 1 / 5 | không | 6 |
+
+- Ảnh (`unity/mac-shots/u15/`, 540×960): `u15-a-L1-replay-lv36.png`, `u15-c-L5-first-win-lv4.png`.
+
+## Gemini cần test
+1. Compile sạch (0 error), không exception trong Play.
+2. L1–5 từ Home theo BENCH §A (P rồi B): % trong ±5 so với web và cùng phía 85 %; nghe/log: có `groan` trước `TIMBER!` ở cả 5 màn (kể cả L4); tua 3× không bắt đầu khi còn slow-mo TIMBER; wave kết sớm hơn hoặc bằng trước, không cắt khi toà nhà còn đang đổ lớn.
+3. U-15: save level=36 → chơi lại L1 thắng: coins chỉ + thưởng thắng + TNT dư, thẻ "1 / 5", không toast rương. Save level=4 → thắng L5 lần đầu: "5 / 5", +100, toast. Nhớ sao lưu và khôi phục save.
+4. Ghi chú phần nhìn (không thuộc việc này, cho lượt art sau nếu Gemini thấy cần): ở ca (c) toast "Level Chest Unlocked" đè lên mép dưới thẻ thắng (ảnh c); số "+35" lớn trên thẻ không gồm +100 của rương (có từ trước). Ca chơi lại khi `level % 5 == 0` thẻ hiện "0 / 5" thanh rỗng: đúng logic, ẩn thanh hay không là việc nhìn.
