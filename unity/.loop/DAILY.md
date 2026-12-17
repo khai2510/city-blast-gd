@@ -79,18 +79,3 @@
 2026-12-17 21:29 | claude |  | done | loop: DAILY claude U-57 done, MCP cuối lượt ok
 2026-12-17 21:43 | gemini | cg-good-20261217-212930-56740-24115 | pass | chấm PASS (unity/.loop/reports/test-20261217-2130.md)
 2026-12-17 21:50 | claude | U-55,U-53 | done | gộp PREP compile 0 lỗi; U-55 chạm trượt L13/L24 lệch 3–7 pt đều đặt, 30 pt không, nhà xanh không, double tap nổ, bot L1 không đổi; U-53 RuleBench 36 màn → research-20261217-u53.md (gỗ 3.3/gạch 2.5/bê tông 1.8 m, 4.6 m không gãy cặp), README B4; MCP cuối lượt ok (CityBlastU duy nhất), không Play
-2026-12-17 21:50 | claude |  | done | loop: handoff claude U-55/U-53 + DAILY, MCP cuối lượt ok
-2026-12-17 23:09 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
-2026-12-17 23:09 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261217-215050-56740-22291-gemini
-2026-12-17 23:09 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261217-2155.md), trả về cg-pre-20261217-214334-56740-24336
-2026-12-18 00:29 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
-2026-12-18 00:29 | gemini | - | note | 17 file chưa commit, cất vào run/leftovers/20261217-231002-7074-14480-gemini
-2026-12-18 00:29 | gemini |  | done | ops: relay: luân phiên lượt build (Gemini có việc chuẩn bị ở wt-gemini thì 
-2026-12-18 00:52 | claude | test | FAIL | a770547: L1 Plan cắt mép 2 cối xay (khung 129 %, CameraRig U-12a); thiếu 9 .meta/handoff từ lượt build Gemini; L1–5 thắng w1 (L3 1/3 lần 65.9 %); MCP cuối lượt ok (unity/.loop/reports/test-20261218-0029.md)
-2026-12-18 00:36 | claude | - | note | 9 file chưa commit, cất vào run/leftovers/20261218-002941-7074-25446-claude
-2026-12-18 00:36 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-0029.md), trả về cg-pre-20261217-231002-7074-14480
-2026-12-18 00:49 | claude | build | done | U-42 kiểm Unity (73789a3): L1–L4 mới thắng đợt 1 (L1 85.2–86.1 % sát ngưỡng), L5 Octagon Farm hỏng trên PhysX → L05 trả về Red Barn; compile 0 lỗi; U-55/U-53 code như bản đã kiểm; MCP cuối lượt ok
-2026-12-18 00:50 | claude | - | note | 9 file chưa commit, cất vào run/leftovers/20261218-003652-7074-455-claude
-2026-12-18 00:50 | claude |  | done | loop: handoff claude U-42 L1–4 (L5 về Red Barn) + U-55/U-53, DAILY, NEEDS_REVIEW (.met
-2026-12-18 01:25 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
-2026-12-18 02:01 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-0139.md), trả về cg-pre-20261218-003652-7074-455
