@@ -12,3 +12,4 @@
 2026-12-17 13:04 | gemini | cg-good-20261217-124850-21988-7963 | pass | chấm PASS (unity/.loop/reports/test-20261217-1249.md)
 2026-12-17 13:05 | claude | - | idle | build: merge only touched notes-claude.md; compile clean, MCP OK; no ready Claude task (U-13/14/15 proposed, waiting for Khai)
 2026-12-17 13:05 | claude | - | idle | không có commit code
+2026-12-17 13:20 | gemini | - | idle | build: MCP OK, compile 0 errors; no ready Gemini art task (U-12/15/16 proposed, waiting for Khai) and 2/2 R&D quota done today
