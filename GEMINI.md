@@ -31,7 +31,9 @@ Không có lịch chia giờ, nên Khai là người chia lượt. Hai luật:
 ## Guồng tiếp sức (Khai 17/12)
 Automation Antigravity gọi bạn mỗi 15 phút. Bước 0 luôn là `bash unity/.loop/relay.sh gemini-poll`: `SKIP` → dừng ngay;
 `GO ROLE=… SUBJECT=…` → làm lượt theo `unity/.loop/prompt-gemini.md`, commit (`git add <file>`, không `-a`), rồi
-`bash unity/.loop/relay.sh gemini-done`. Script lo gate, tag, push, revert. Cách tạo automation: `unity/.loop/antigravity-automation.md`.
+`bash unity/.loop/relay.sh gemini-done`. Script lo gate, tag, push, revert.
+`PREP WORKTREE=…` → chưa tới lượt nhưng được **chuẩn bị**: chỉ làm trong `.wt/gemini` (nhánh `wt-gemini`), không Unity MCP, không đụng
+thư mục chính; vẽ / sửa code art / soạn R&D rồi commit vào `wt-gemini`. Tới lượt bạn, `relay.sh` tự gộp vào `ws-unity` để bạn import và kiểm trong Unity. Cách tạo automation: `unity/.loop/antigravity-automation.md`.
 
 ## Đầu mọi lượt: kiểm MCP trước
 Gọi `mcpforunity://instances` (phải thấy **CityBlastU**, chọn nó bằng `set_active_instance`) rồi `read_console`. Không trả lời,

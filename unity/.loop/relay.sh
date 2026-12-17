@@ -17,6 +17,13 @@
 # Lượt Gemini chạy trong Antigravity (không có CLI gọi được từ ngoài): relay.sh ghi vé run/gemini-turn rồi chờ.
 # Automation của Antigravity (mỗi 15 phút) chạy "relay.sh gemini-poll": có vé → in GO + vai, không → SKIP.
 # Gemini làm xong chạy "relay.sh gemini-done". relay.sh thấy done → gate như lượt thường.
+#
+# Chuẩn bị ngoài lượt (Khai 17/12): mỗi bên có thư mục làm việc riêng (git worktree) .wt/claude, .wt/gemini,
+# nhánh wt-claude, wt-gemini. Unity không thấy các thư mục này. Ngoài lượt, mỗi bên làm phần của mình ở đó, commit vào
+# nhánh riêng, KHÔNG dùng Unity MCP. Tới lượt build, relay.sh gộp wt-<ai> vào ws-unity rồi agent compile/kiểm bằng Unity MCP.
+#   Claude chuẩn bị: relay.sh tự chạy claude -p trong .wt/claude suốt lượt Gemini.
+#   Gemini chuẩn bị: trong lượt Claude, gemini-poll trả PREP (1 lần) cho automation Antigravity.
+#   RELAY_AGENT_CLAUDE_PREP  lệnh thay cho claude -p chuẩn bị (dry-run); RELAY_NO_PREP=1 tắt chuẩn bị
 set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -159,12 +166,66 @@ can_run(){   # lý do không chạy được, rỗng = chạy được
   fi
 }
 
+# ---------- thư mục làm việc riêng (git worktree) ----------
+WT="$REPO/.wt"
+ensure_wt(){
+  local w
+  for w in claude gemini; do
+    [ -d "$WT/$w" ] && continue
+    if git rev-parse -q --verify "refs/heads/wt-$w" >/dev/null; then git worktree add -q "$WT/$w" "wt-$w"
+    else git worktree add -q -b "wt-$w" "$WT/$w" "$BRANCH"; fi
+    log "tạo worktree $WT/$w (nhánh wt-$w)"
+  done
+}
+# gộp việc chuẩn bị của <ai> vào ws-unity. 0 = đã gộp hoặc không có gì, 1 = xung đột (đã huỷ gộp)
+merge_wt(){
+  local who="$1" n
+  git rev-parse -q --verify "refs/heads/wt-$who" >/dev/null || return 0
+  n=$(git rev-list --count "HEAD..wt-$who")
+  [ "$n" -eq 0 ] && { MERGED=0; return 0; }
+  if git merge -q --no-ff --no-edit -m "loop: gộp việc chuẩn bị của $who (wt-$who, $n commit)" "wt-$who" >>"$RUN/relay.log" 2>&1; then
+    MERGED=$n; log "gộp wt-$who: $n commit"; return 0
+  fi
+  git merge --abort 2>/dev/null; MERGED=0; return 1
+}
+
+# Claude chuẩn bị (chạy nền trong .wt/claude, không MCP) suốt lượt Gemini
+claude_prep_cmd(){
+  if [ -n "${RELAY_AGENT_CLAUDE_PREP:-}" ]; then echo "$RELAY_AGENT_CLAUDE_PREP"; return; fi
+  echo "claude -p @PROMPT@ --max-turns 200 --strict-mcp-config --permission-mode acceptEdits --allowedTools Bash Read Edit Write Glob Grep --disallowedTools Bash(git@push:*) Bash(git@reset:*) Bash(git@stash:*) Bash(git@tag:*) Bash(git@checkout:*) Bash(git@rebase:*) Bash(rm@-rf:*)"
+}
+start_claude_prep(){
+  [ -n "${RELAY_NO_PREP:-}" ] && return
+  stop_claude_prep
+  local until; until=$(cat "$RUN/cooldown-claude" 2>/dev/null || echo 0)
+  [ "$(date +%s)" -lt "$until" ] && return
+  local prompt cmd a argv=() stamp; stamp=$(ts)
+  prompt="MODE=PREP WORKTREE=$WT/claude BRANCH=wt-claude. $(cat "$LOOP/prompt-claude-prep.md")"
+  cmd=$(claude_prep_cmd)
+  # shellcheck disable=SC2086
+  set -- $cmd
+  for a in "$@"; do if [ "$a" = @PROMPT@ ]; then argv+=("$prompt"); else argv+=("${a//@/ }"); fi; done
+  ( cd "$WT/claude" && AGENT=claude MODE=PREP run_limited "$TURN_SEC" "$RUN/claude-prep-$stamp.log" "${argv[@]}" ) &
+  echo $! > "$RUN/claude-prep.pid"
+  log "claude: bắt đầu chuẩn bị trong .wt/claude"
+}
+stop_claude_prep(){
+  local pid; pid=$(cat "$RUN/claude-prep.pid" 2>/dev/null) || return 0
+  if kill -0 "$pid" 2>/dev/null; then
+    pkill -TERM -P "$pid" 2>/dev/null; kill -TERM "$pid" 2>/dev/null
+    # run_limited đặt agent vào nhóm tiến trình riêng: dừng cả nhóm
+    local c; for c in $(pgrep -P "$pid" 2>/dev/null); do kill -TERM -"$c" 2>/dev/null; done
+    log "claude: dừng chuẩn bị (tới lượt Claude)"
+  fi
+  rm -f "$RUN/claude-prep.pid"
+}
+
 # ---------- vé lượt cho Antigravity ----------
 T="$RUN/gemini-turn"
 ticket_wait(){   # 0 = Gemini báo xong, 3 = không ai nhận vé, 4 = quá hạn lượt
-  local role="$1" subject="$2" pre="$3" stamp="$4" t0 started=""
+  local role="$1" subject="$2" pre="$3" stamp="$4" merged="${5:-0}" t0 started=""
   rm -f "$T".started "$T".done
-  printf 'ROLE=%s SUBJECT=%s PRE=%s STAMP=%s DEADLINE=%s\n' "$role" "$subject" "$pre" "$stamp" \
+  printf 'ROLE=%s SUBJECT=%s PRE=%s MERGED=%s STAMP=%s DEADLINE=%s\n' "$role" "$subject" "$pre" "$merged" "$stamp" \
     "$(date -r $(( $(date +%s) + PICKUP_SEC + TURN_SEC )) +%H:%M)" > "$T"
   log "gemini: ghi vé $role $subject, chờ Antigravity"
   t0=$(date +%s)
@@ -181,12 +242,25 @@ ticket_wait(){   # 0 = Gemini báo xong, 3 = không ai nhận vé, 4 = quá hạ
     fi
   done
 }
+P="$RUN/gemini-prep"
 gemini_poll(){   # chạy bởi automation Antigravity
-  if [ -f "$LOOP/STOP" ] || [ ! -f "$T" ] || [ -f "$T.started" ]; then echo "SKIP: chưa tới lượt Gemini. Dừng hội thoại, không làm gì thêm."; return 0; fi
+  if [ -f "$LOOP/STOP" ]; then echo "SKIP: guồng đang dừng (STOP). Dừng hội thoại."; return 0; fi
+  if [ ! -f "$T" ] || [ -f "$T.started" ]; then
+    if [ -f "$P" ] && [ ! -f "$P.started" ]; then
+      date +%s > "$P.started"
+      echo "PREP WORKTREE=$WT/gemini BRANCH=wt-gemini"
+      echo "Chưa tới lượt bạn (Claude đang dùng Unity và repo). Làm CHUẨN BỊ theo mục PREP trong unity/.loop/prompt-gemini.md:"
+      echo "chỉ làm trong $WT/gemini, commit vào nhánh wt-gemini, KHÔNG gọi Unity MCP, KHÔNG sửa /Users/khaile/cb-unity ngoài .wt/gemini."
+      echo "Tới lượt bạn, relay.sh tự gộp wt-gemini vào ws-unity. Xong chuẩn bị thì dừng (không cần gemini-done)."
+      return 0
+    fi
+    echo "SKIP: chưa tới lượt Gemini và đã có phiên chuẩn bị. Dừng hội thoại, không làm gì thêm."; return 0
+  fi
   date +%s > "$T.started"
   local line dl; line=$(cat "$T"); dl=$(echo "$line" | sed -n 's/.*DEADLINE=\([0-9:]*\).*/\1/p')
   dl=$(date -r $(( $(date +%s) + TURN_SEC - 300 )) +%H:%M)
   echo "GO $line"
+  echo "relay.sh đã gộp việc chuẩn bị của bạn (nhánh wt-gemini) vào ws-unity nếu có. Lượt này làm trong /Users/khaile/cb-unity (thư mục chính, Unity mở ở đây)."
   echo "Tới lượt bạn. Làm theo unity/.loop/prompt-gemini.md với vai trên, xong trước $dl."
   echo "Cuối lượt (kể cả khi bỏ lượt): commit mọi thay đổi, rồi chạy: bash unity/.loop/relay.sh gemini-done"
 }
@@ -212,17 +286,25 @@ turn(){
 
   pre="cg-pre-$stamp"; git tag "$pre"
   snapshot_dirty
-  log "$who $role subject=$subject pre=$pre"
+  # chuẩn bị của bên kia chạy song song trong worktree của nó
+  if [ "$who" = claude ]; then stop_claude_prep; rm -f "$P" "$P.started"; touch "$P"
+  else start_claude_prep; rm -f "$P" "$P.started"; fi
+  MERGED=0
+  if [ "$role" = build ] && ! merge_wt "$who"; then
+    daily "$who" - skip "xung đột khi gộp wt-$who vào $BRANCH"; review "gộp wt-$who vào $BRANCH bị xung đột: $who cần merge $BRANCH vào wt-$who và gỡ xung đột trong .wt/$who"
+    git tag -d "$pre" >/dev/null; return
+  fi
+  log "$who $role subject=$subject pre=$pre merged=$MERGED"
 
   if [ "$who" = gemini ] && [ -z "${RELAY_AGENT_GEMINI:-}" ]; then
-    ticket_wait "$role" "$subject" "$pre" "$stamp"; rc=$?
+    ticket_wait "$role" "$subject" "$pre" "$stamp" "$MERGED"; rc=$?
     if [ $rc -eq 3 ]; then
       daily gemini - skip "Antigravity không nhận vé trong $((PICKUP_SEC/60)) phút (app tắt / máy ngủ / automation tắt?)"
       git tag -d "$pre" >/dev/null; return
     fi
   else
   local prompt cmd
-  prompt="ROLE=$role SUBJECT=$subject PRE=$pre. $(cat "$LOOP/prompt-$who.md")"
+  prompt="ROLE=$role SUBJECT=$subject PRE=$pre MERGED=$MERGED. $(cat "$LOOP/prompt-$who.md")"
   cmd=$(agent_cmd "$who")
   # shellcheck disable=SC2086
   set -- $cmd
@@ -258,7 +340,7 @@ turn(){
     st_set commit_awaiting_verdict "$(git rev-parse --short HEAD)"
     st_set awaiting_author "$who"
     st_set awaiting_pre "$pre"
-    daily "$who" "$(git log -1 --format=%s | sed -n 's/.*\[\(U-[^]]*\)\].*/\1/p')" done "$(git log -1 --format=%s | cut -c1-90)"
+    daily "$who" "$(git log -1 --no-merges --format=%s | sed -n 's/.*\[\(U-[^]]*\)\].*/\1/p')" done "$(git log -1 --no-merges --format=%s | cut -c1-90)"
     commit_docs "loop: $who build $(git rev-parse --short HEAD) chờ chấm"
     log "$who build -> awaiting"       # giữ tag pre cho lần revert
   else
@@ -323,10 +405,11 @@ human_window(){   # 06:50–08:00: backup 1 lần/ngày rồi nghỉ
 }
 
 one(){
-  [ -f "$LOOP/STOP" ] && { log "STOP"; return 2; }
+  [ -f "$LOOP/STOP" ] && { stop_claude_prep; rm -f "$P" "$P.started"; log "STOP"; return 2; }
   human_window && return 3
   lock || { log "lock đang giữ"; return 4; }
   local who; who=$(next_agent)
+  ensure_wt
   turn "$who"
   echo "$who" > "$RUN/last"
   commit_docs "loop: nhật ký lượt $who"
@@ -338,7 +421,7 @@ case "${1:-}" in
   gemini-poll)  gemini_poll; exit 0 ;;
   gemini-done)  gemini_done; exit 0 ;;
 esac
-trap 'unlock; exit 0' TERM INT
+trap 'stop_claude_prep; unlock; exit 0' TERM INT
 skips=0
 while true; do
   LAST_RESULT=""; one; r=$?

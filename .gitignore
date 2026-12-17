@@ -16,3 +16,5 @@ build-check.html
 
 # guồng tiếp sức: khoá, log, đồ cất
 unity/.loop/run/
+# thư mục làm việc riêng của Claude/Gemini (git worktree)
+.wt/

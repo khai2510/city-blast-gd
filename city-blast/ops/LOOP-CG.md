@@ -33,6 +33,14 @@ Code không thuộc về một người: việc thuộc phần nào thì ngườ
 Một script `unity/.loop/relay.sh` chạy nền (launchd `com.cityblast.relay`, tự bật lại nếu chết), lặp:
 lượt Claude → gate → lượt Gemini → gate → … Bên này xong thì bên kia vào ngay; không chờ đầu giờ.
 - Ai đi: còn commit chờ chấm → người **không** làm ra nó đi (lượt test). Không có → luân phiên (lượt build).
+- **Làm việc lúc nào cũng được, chỉ repo và Unity theo lượt (Khai 17/12).** Mỗi bên có thư mục làm việc riêng (git worktree, bị ignore):
+  `.wt/claude` (nhánh `wt-claude`), `.wt/gemini` (nhánh `wt-gemini`). Unity không mở các thư mục này. Ngoài lượt, mỗi bên chuẩn bị phần của
+  mình ở đó (code, art, số liệu R&D), commit vào nhánh riêng, **không** dùng Unity MCP, không đụng thư mục chính.
+  Tới lượt build, `relay.sh` gộp `wt-<ai>` vào `ws-unity` (thư mục chính), rồi agent compile / import / kiểm bằng Unity MCP, sửa, commit; gate như cũ
+  (lấn vùng trong nhánh riêng cũng bị trả về cả lượt). Gộp bị xung đột → bỏ lượt, ghi NEEDS_REVIEW, agent gỡ xung đột trong worktree của nó.
+  - Claude chuẩn bị: `relay.sh` tự chạy `claude -p` (không MCP, `prompt-claude-prep.md`) trong `.wt/claude` suốt lượt Gemini; dừng khi tới lượt Claude.
+  - Gemini chuẩn bị: trong lượt Claude, `gemini-poll` trả `PREP WORKTREE=…` một lần cho automation Antigravity (mục PREP trong `prompt-gemini.md`).
+- Báo tin: `~/.cityblast/notify.sh` (launchd `com.cityblast.notify`, bản lưu `unity/.loop/notify.sh`) bật thông báo macOS mỗi khi DAILY có dòng mới.
 - Hạn một lượt 50 phút (`relay.sh` tự cắt, không cần `timeout`). Quá hạn → dọn như lượt thường.
 - **Lượt Claude:** `claude -p` (headless, MCP Unity qua `unity/.loop/mcp-claude.json`).
 - **Lượt Gemini chạy trong Antigravity** (Gemini CLI/API không làm được việc, Khai 17/12): `relay.sh` ghi vé `unity/.loop/run/gemini-turn`
