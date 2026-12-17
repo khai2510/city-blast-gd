@@ -36,18 +36,22 @@ Giữ nhịp hướng dẫn của bản hiện tại: **L1 dạy chạm đúp** 
 | c. Lầu canh gỗ trên 4 cột cao | 4 | 3 | 4 | 3 | 2 (giống L2: tháp trên chân) | 16 |
 
 ## 4. Bố cục và tọa độ
-Một trục chéo: điện A sau-phải, cổng B trước-trái, mép song song. Không yaw riêng (CAM-ONE); camera mở màn kết thúc ở góc xoay 45°:
-không đặt hai toà trên cùng đường nhìn 45° qua tâm, để cột của A luôn lộ (L5 cũ bị che vì dãy silo nằm trên đường nhìn).
+**U-46 (17/12):** điện A ở giữa-trước, cổng B **sau-phải** (không còn đứng trước A). Không yaw riêng (CAM-ONE); camera mở màn kết thúc ở góc xoay 45°.
+Camera nhìn từ phía +z, nên toà nào đứng trước (+z) cột của A trong dải chéo 45° đều che cột; B đặt sau A thì không che được cột nào, ở cả hai dấu góc
+(web +X+Z và Unity cũ −X+Z, xem U-12a). Cột của B (phụ) nhìn qua rừng cột A: lộ 8/8 ở góc web, 1/8 ở góc Unity cũ (đặt bên trái thì ngược lại);
+chọn bên phải vì U-12a đưa camera Unity về góc web. Thắng mẫu không cần TNT ở B (A đè). Lưới cột đổi 4 × 3 cách 4.5 m → **4 × 2, cách 4.6 m (x) × 6.2 m (z)**: lưới vuông ở góc 45° có cột nằm
+thẳng hàng sau cột khác theo đường chéo (6/12 cột bị chính cột của A che, kiểm bằng `unity/levels-gd/occ45.py`); với 4.6 × 6.2 thì không cặp cột nào thẳng hàng.
+
 
 | Toà | Bộ dựng (đề xuất) | x | z | Kích thước | Cao | Vật liệu |
 |---|---|---|---|---|---|---|
-| A Đại điện trên sàn cột | `g7uStage` (mới) | 4 | −4 | sàn 14 × 10 m, lưới cột 4 × 3 cách 4.5 m; điện 12 × 8 m | 30 m | gỗ |
-| B Cổng lầu | `g7uGate` (mới) | −10.5 | 6.5 | 8 × 5 m, 8 cột (4 × 2, cách 2.6 / 5 m) | 13 m | gỗ |
-Pad tâm (0, 0), r 25; góc xa nhất ≈ 17.1 m (≤ 17.7 m, D-blast-PAD). Khe A–B: 3.5 m theo x, 3 m theo z (≥ 2.5 m); A đổ về phía −x/+z thì mái chạm B.
-Thân: A ≈ 150 khối, B ≈ 50 khối (≤ 270 / toà, ≤ 450 / màn).
+| A Đại điện trên sàn cột | `g7uStage` (mới) | 0 | 2 | sàn 15 × 8 m (+ hiên chìa trước), lưới cột 4 × 2: x −6.9 / −2.3 / 2.3 / 6.9, z −3.1 / 3.1 (cách 4.6 × 6.2 m); điện 12 × 7 m | 30 m | gỗ |
+| B Cổng lầu | `g7uGate` (mới) | 8 | −8.5 | 8 × 5 m, 8 cột (4 × 2, cách 2.6 / 5 m) | 13 m | gỗ |
+Pad tâm (0, 0), r 25; góc xa nhất ≈ 17.0 m (mái B, ≤ 17.7 m, D-blast-PAD). Khe A–B 3.5 m theo z (sàn A z −2 … 6, mái B z −11.5 … −5.5; ≥ 2.5 m). A đổ về sau-phải (+x/−z) thì điện + mái 30 m phủ trọn B.
+Thân: A ≈ 140 khối, B ≈ 50 khối (≤ 270 / toà, ≤ 450 / màn).
 
 ## 5. Kết cấu theo bài học
-- A: điện (2 tầng + mái) là **một khối rời** (`bg` riêng) đặt lên sàn; sàn + lưới cột là khối thứ hai. Cột cách 4.5 m (< 5 m): 1 TNT giữa 2 cột hàng ngoài làm gãy cả hai.
+- A: điện (2 tầng + mái) là **một khối rời** (`bg` riêng) đặt lên sàn; sàn + lưới cột là khối thứ hai. Cột cách 4.6 m theo x (< 5 m): 1 TNT giữa 2 cột kề trong một hàng làm gãy cả hai; hai hàng cách 6.2 m (> 5 m) nên 1 quả không gãy cột hàng kia.
 - Luật nghiêng (tip, như L1–5 hiện tại): mất 2 cột cạnh nhau ở cùng một mép → sàn nghiêng về mép đó, điện trượt xuống.
 - Vách điện (`wwall`/`mdW`) yếu nhưng **không chịu lực**: TNT lên vách chỉ bung ván (đúng câu "hit the posts").
 - Mái là khối nặng một mảnh (rơi nguyên), không `drop7` (chưa tới slot 51).
@@ -56,11 +60,11 @@ Thân: A ≈ 150 khối, B ≈ 50 khối (≤ 270 / toà, ≤ 450 / màn).
 ## 6. Khoảnh khắc nhận ra (không chữ, không mũi tên)
 1. TNT lên vách điện: vài tấm ván bay, điện đứng yên → "vách không giữ nhà".
 2. TNT dưới chân, giữa hai cột: hai cột gãy, cả sàn chúi xuống → "cột giữ nhà".
-3. Phá cột ở mép gần cổng: điện đổ về phía cổng và kéo luôn cổng → "đổ về phía cột bị phá" (gieo trước cho L2).
+3. Phá cột ở góc gần cổng (sau-phải): điện đổ về phía cổng và kéo luôn cổng → "đổ về phía cột bị phá" (gieo trước cho L2).
 
 ## 7. Chuỗi wow (thắng mẫu, 1 lần BLAST, 2 TNT)
-1. TNT 1 giữa 2 cột góc trước-trái của A; TNT 2 giữa 2 cột góc của B.
-2. B sụp tại chỗ; 0.2 s sau hai cột của A gãy, sàn chúi về trước-trái.
+1. TNT 1 giữa 2 cột phải của hàng sau A (x 2.3 và 6.9, z −1.1, lộ ở cả hai dấu góc 45°); TNT 2 (dự phòng) giữa 2 cột góc mặt trước của B.
+2. B sụp tại chỗ; 0.2 s sau hai cột của A gãy, sàn chúi về sau-phải.
 3. Điện trượt khỏi sàn, mái cong rơi nguyên khối xuống chỗ cổng vừa sập, lưới cột phía sau đổ theo.
 Ước tính ≥ 90 % (mẫu Twin Mills cũ: 97 % với 2 TNT).
 

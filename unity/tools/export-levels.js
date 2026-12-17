@@ -11,14 +11,15 @@
  *   2. local libs (no CDN):     BLAST_LIBS=<dir> with three.min.js (r128) and rapier3d-compat-0.19.3/rapier.mjs
  *                               (npm pack three@0.128.0 @dimforge/rapier3d-compat@0.19.3, see unity/README.md)
  *   3. export:                  NODE_PATH=$(npm root -g) BLAST_LIBS=<dir> node unity/tools/export-levels.js /tmp/game.html [slots=1,2,7]
- * Output: unity/CityBlastU/Assets/Resources/Levels/Lxx.json (xx = slot, 2 digits).
+ * Output: unity/CityBlastU/Assets/Resources/Levels/Lxx.json (xx = slot, 2 digits); EXPORT_OUT=<dir> writes elsewhere (to diff first).
+ * U-32: blocks[].kd = the visual decor pieces on each member, kdGeo = their shapes (page geometry), materials[].hide.
  */
 'use strict';
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const FILE = path.resolve(process.argv[2] || ''), SLOTS = (process.argv[3] || '1,2,7').split(',').map(Number);
 const LIBS = process.env.BLAST_LIBS || '/dev/shm/cb-rel-libs';
-const OUT = path.join(__dirname, '..', 'CityBlastU', 'Assets', 'Resources', 'Levels');
+const OUT = process.env.EXPORT_OUT ? path.resolve(process.env.EXPORT_OUT) : path.join(__dirname, '..', 'CityBlastU', 'Assets', 'Resources', 'Levels');
 if (!fs.existsSync(FILE)) { console.error('usage: export-levels.js <built game.html> [slots csv]'); process.exit(2); }
 
 // runs inside the page after __blast.test.play(slotIndex, 1)
@@ -34,12 +35,31 @@ function dump() {
       return '#' + [a[k], a[k + 1], a[k + 2]].map(s).map(n => ('0' + n.toString(16)).slice(-2)).join(''); } } catch (e) {}
     return b.key === 'slab' ? hex(L.palette) : hex(b.def.color);
   };
+  // U-32 decor: the web draws every building's look (trims, cornices, window frames, roofs, lamps, interiors...) as visual
+  // pieces riding on a member (b.kd, l6KdAdd: shape g, colour, offset o / rotation q / size s in the member's frame, no body).
+  // Per piece: [g, colour as drawn (instance colour, sRGB hex), ox, oy, oz, qx, qy, qz, qw, sx, sy, sz]. The shapes are the
+  // page's own geometries (kdGeo below), so nothing is re-modelled by hand.
+  const toHex = a => '#' + a.map(x => { x = Math.max(0, Math.min(1, x)); return Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055)); })
+    .map(n => ('0' + n.toString(16)).slice(-2)).join('');
+  const kdGeo = {}, kdCol = new THREE.Color();
+  const kdOf = b => (b.kd || []).filter(p => p.im).map(p => {
+    if (!kdGeo[p.g]) { const g = p.im.geometry, m = Array.isArray(p.im.material) ? p.im.material[0] : p.im.material;
+      const pos = g.attributes.position.array, nrm = g.attributes.normal ? g.attributes.normal.array : null;
+      const idx = g.index ? Array.from(g.index.array) : Array.from({ length: pos.length / 3 }, (_, k) => k);
+      kdGeo[p.g] = { v: Array.from(pos, r4), n: nrm ? Array.from(nrm, r4) : null, i: idx,
+        mat: m.isMeshBasicMaterial ? 'basic' : 'lambert', transparent: !!m.transparent, opacity: m.opacity == null ? 1 : r4(m.opacity), shadow: !!p.im.castShadow }; }
+    let c = '#ffffff';
+    if (p.im.instanceColor) { p.im.getColorAt(p.ii, kdCol); c = toHex([kdCol.r, kdCol.g, kdCol.b]); }
+    return [p.g, c, r4(p.o.x), r4(p.o.y), r4(p.o.z), r4(p.q.x), r4(p.q.y), r4(p.q.z), r4(p.q.w), r4(p.s.x), r4(p.s.y), r4(p.s.z)];
+  });
   const blocks = B.map((b, i) => {
     keys[b.key] = 1;
-    return { i, key: b.key, bid: b.bid == null ? null : String(b.bid), floor: b.floor || 0, keep: !!b.keep, prop: !!b.prop, anchor: !!b.anchor,
+    const o = { i, key: b.key, bid: b.bid == null ? null : String(b.bid), floor: b.floor || 0, keep: !!b.keep, prop: !!b.prop, anchor: !!b.anchor,
       weak: !!b.weak, hard7: !!(window.LV7 && window.LV7.isHard7 && window.LV7.isHard7(b)), cyl: b.key === 'tank',
       spawn: v3(b.spawn), p: v3(b.P), q: [r4(b.Q.x), r4(b.Q.y), r4(b.Q.z), r4(b.Q.w)], h: b.half.map(r4),
       hp: b.hp >= 1e8 ? 1e9 : r4(b.hp), mass: r4(b.mass), color: colorOf(b) };
+    const kd = kdOf(b); if (kd.length) o.kd = kd;
+    return o;
   });
   const links = Ls.filter(l => l.alive).map(l => ({ a: idx.get(l.a), b: idx.get(l.b), a1: v3(l.a1), a2: v3(l.a2), n: l.n, sign: l.sign,
     k: l.k, cap: { t: l.cap.t, s: l.cap.s, m: l.cap.m, c: l.cap.c } }));
@@ -50,15 +70,16 @@ function dump() {
       shove: G.sp.shove || 0, via: !!G.via, piers: ids(G.piers), skin: ids(G.skin), decks: ids(G.decks), c: G.c.map(r4), hh: G.h.map(r4), gap: r4(G.gap) }); });
   const defs = {}; B.forEach(b => { defs[b.key] = defs[b.key] || b.def; });
   const mats = {}; Object.keys(keys).forEach(k => { const m = defs[k]; mats[k] = { hp: m.hp, density: m.density, fric: m.fric, rest: m.rest, dmg: m.dmg,
-    armor: m.armor, shatter: m.shatter, bond: m.bond, color: hex(m.color), glass: !!m.glass, volatile: !!m.volatile, prop: !!m.prop }; });
+    armor: m.armor, shatter: m.shatter, bond: m.bond, color: hex(m.color), glass: !!m.glass, volatile: !!m.volatile, prop: !!m.prop,
+    hide: (() => { const h = B.find(b => b.key === k && b.im); return h ? !h.im.visible : !!m.hide; })() }; });   // hidden member: only its decor is drawn
   const rules = {}; ['hard7', 'stage7', 'rack7', 'drop7', 'layer7', 'cap7', 'hit7', 'dom7'].forEach(k => { if (L[k]) rules[k] = L[k]; });
   return {
     format: 'cityblast-level/1', slot: st.level, name: L.name, target: L.target, keepMax: L.keepMax, stock: Object.assign({}, st.stock),
     waves: L.waves || 0, maxWaves: st.waves, tntStart: L.tntStart || null, hint: L.hint || null, ftip: L.ftip || null, yaw: L.yaw || 0,
     pad: L.pad || null, palette: hex(L.palette), tier: L.tier || null, hard: !!(L.tier === 'H' || L.tier === 'SH' || L.hard), boss: !!L.boss, dbl: !!L.dbl, keepName: L.keep && L.keep.name || null, rules,
     materials: mats,
-    counts: { blocks: blocks.length, links: links.length, groups: groups.length },
-    blocks, links, groups
+    counts: { blocks: blocks.length, links: links.length, groups: groups.length, kd: blocks.reduce((n, b) => n + (b.kd ? b.kd.length : 0), 0) },
+    blocks, links, groups, kdGeo
   };
 }
 
@@ -104,7 +125,7 @@ const TABLES = {
     if (d.slot !== s) throw new Error('slot mismatch: asked ' + s + ', got ' + d.slot);
     const f = path.join(OUT, 'L' + String(s).padStart(2, '0') + '.json');
     fs.writeFileSync(f, JSON.stringify(d));
-    console.log('L' + s + ' "' + d.name + '": ' + d.counts.blocks + ' bodies, ' + d.counts.links + ' bonds, ' + d.counts.groups + ' base groups, TNT ' + JSON.stringify(d.stock) +
+    console.log('L' + s + ' "' + d.name + '": ' + d.counts.blocks + ' bodies, ' + d.counts.links + ' bonds, ' + d.counts.groups + ' base groups, ' + d.counts.kd + ' decor pieces (' + Object.keys(d.kdGeo).join('/') + '), TNT ' + JSON.stringify(d.stock) +
       ', keep ' + d.blocks.filter(b => b.keep && !b.anchor).length + ', rules ' + (Object.keys(d.rules).join(',') || '-') + ', web plan ' + d.plan.length + ' TNT -> ' + JSON.stringify(d.web) + ' -> ' + path.relative(process.cwd(), f) + ' (' + (fs.statSync(f).size / 1024).toFixed(0) + ' KB)');
   }
   await browser.close();

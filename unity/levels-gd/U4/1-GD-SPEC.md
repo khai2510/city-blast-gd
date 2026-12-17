@@ -36,15 +36,18 @@ Phiếu: Claude (lead) viết 17/12 → **Lead duyệt, gửi Khai** → Figma (
 
 ## 4. Bố cục và tọa độ
 Một hàng dọc trục x (kè biển), hải đăng giữa, hai nhà gạch hai bên, mép trước thẳng hàng, cùng chiều cao (cặp đối xứng 50 % tháp).
-Camera xoay 45°: hàng chạy chéo so với đường nhìn nên nhà gần camera lệch sang bên, chân tháp lộ (chồng mép ≤ 1 m, cần kiểm ảnh U-41).
+Camera xoay 45°: hàng chạy chéo so với đường nhìn nên nhà gần camera lệch sang bên.
+**U-46 (17/12):** hàng thẳng cũ (cả ba ở z = −1) để nhà gạch gần camera che 1/6 chân tháp (chân 5 ở góc web, chân 3 ở góc Unity cũ). Sửa thành vòng cung kè
+nhẹ: **hải đăng tiến z = +1.5, hai nhà gạch lùi z = −2** → 6/6 chân + 2 trụ góc mặt trước mỗi nhà lộ ở cả hai dấu góc (`unity/levels-gd/occ45.py`;
+hải đăng z +1 … +2 đều sạch). Trụ sau mặt trong của nhà gạch phía xa camera nằm sau một chân tháp: dùng trụ mặt trước cho TNT.
 Camera xoay chỉ mở ở slot 16 (RULES §5) nên **mọi chân phải thấy từ góc mở màn**.
 
 | Toà | Bộ dựng (đề xuất) | x | z | Kích thước | Cao | Vật liệu |
 |---|---|---|---|---|---|---|
-| A Hải đăng | `g7uPileLight` (mới) | 0 | −1 | lục giác, chân ở bán kính 5.5 m (đế), 3 m (đầu chân) | 31 m | gỗ |
-| B Nhà gác đèn | `g7uKeeperHouse` (mới) | −13 | −1 | 7 × 8 m | 15 m | gạch + mái gỗ |
-| C Nhà còi sương | `g7uFogHouse` (mới) | 13 | −1 | 7 × 8 m | 15 m (ống khói 19 m) | gạch + mái gỗ |
-Pad tâm (0, 0), r 25; góc xa nhất ≈ 17.2 m (≤ 17.7 m). Khe chân tháp – nhà gạch 4 m (≥ 2.5 m). Tháp 31 m đổ ngang về −x phủ hết nhà B.
+| A Hải đăng | `g7uPileLight` (mới) | 0 | 1.5 | lục giác, chân ở bán kính 5.5 m (đế), 3 m (đầu chân) | 31 m | gỗ |
+| B Nhà gác đèn | `g7uKeeperHouse` (mới) | −13 | −2 | 7 × 8 m | 15 m | gạch + mái gỗ |
+| C Nhà còi sương | `g7uFogHouse` (mới) | 13 | −2 | 7 × 8 m | 15 m (ống khói 19 m) | gạch + mái gỗ |
+Pad tâm (0, 0), r 25; góc xa nhất ≈ 17.6 m (góc sau-ngoài nhà gạch, ≤ 17.7 m: không lùi thêm). Khe chân tháp – nhà gạch ≈ 4.7 m (≥ 2.5 m). Tháp 31 m đổ ngang về −x phủ hết nhà B.
 Thân: A ≈ 140, B ≈ 90, C ≈ 90 → ≈ 320.
 
 ## 5. Kết cấu theo bài học
@@ -61,7 +64,7 @@ Thân: A ≈ 140, B ≈ 90, C ≈ 90 → ≈ 320.
 3. Hai chân kề phía nhà gạch: tháp đè sập nhà gạch, tiết kiệm 3 quả → "đổ tháp vào chỗ khó".
 
 ## 7. Chuỗi wow (thắng mẫu, 1 lần BLAST, 7 TNT)
-1. 2 TNT ở 2 chân kề phía −x của A; 3 TNT ở 2 trụ góc mặt trước của C; 2 TNT dự phòng ở 2 trụ góc mặt trong của B.
+1. 2 TNT ở 2 chân kề phía −x của A; 3 TNT ở 2 trụ góc mặt trước của C; 2 TNT dự phòng ở 2 trụ góc mặt trước của B.
 2. C sụp, ống khói gạch gãy làm hai khúc; tháp ngả về −x, giàn trắng gập, phòng gác đỏ và lồng đèn quật ngang mái B.
 3. B vỡ bung từ mái xuống, tường gạch đổ thành mảng lớn.
 7/10 TNT = 70 %.
@@ -97,7 +100,5 @@ Thân: A ≈ 140, B ≈ 90, C ≈ 90 → ≈ 320.
 | 11 | phê | sập lớn ≥ 50 %, dây chuyền A → B | | |
 
 ## 10. Điểm mở (cần Lead / Khai)
-- **Gạch ở slot 4 chưa khớp hai chỗ:** RULES §5 (LICH-V2) và bản Unity (`Economy.cs` `IntroDef brick at = 11`, thẻ "New: Brick" ở L11)
-  đều ghi gạch mở ở 11. Khai 17/12 (QUEUE) chọn lịch SLOTS-50: gạch ở 4. Nếu giữ gạch ở 4 thì thẻ "New: Brick" phải dời 11 → 4
-  (việc Claude, `Economy.cs`, ngoài U-42) và L5–L11 hiện có gạch hay không cần rà. Phương án dự phòng: B, C bằng gỗ (cao 15 m), giữ gạch ở 11.
+- **Gạch ở slot 4: Khai chốt 17/12 18:50** (lịch SLOTS-50). Thẻ "New: Brick" dời 11 → 4 trong `Economy.cs` (U-47). B, C giữ gạch.
 - Chân dang chéo = hộp xoay (quaternion); kiểm ở U-42 builder/exporter giữ đúng góc và collider.

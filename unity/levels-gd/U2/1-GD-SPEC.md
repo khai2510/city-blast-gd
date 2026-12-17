@@ -21,7 +21,7 @@ Giữ nhịp hướng dẫn: **L2 là màn có thẻ BLAST** (đặt nhiều TNT
 | Cảm hứng (không sao chép) | nhà thờ gỗ vùng núi Đông Âu có tháp chuông ốp ván lợp sẫm, ngọn tháp kim rất mảnh, 4 tháp nhọn nhỏ ở 4 góc tầng chuông; tháp chuông đứng riêng trên cổng có 4 chân gỗ lớn. Không trùng 36 màn (L15 "Bell Tower Hall" là toà hội trường gạch có tháp chuông, khác dáng, khác vật liệu, cách xa 13 màn) |
 | Phong cách + thời kỳ | kiến trúc gỗ dân gian Đông Âu thế kỷ 17–18, ván lợp (shingle) sẫm, gỗ súc |
 | Dáng nhìn từ xa | một cây kim gỗ sẫm rất cao và mảnh, đứng trên cổng 4 chân, sau lưng là mái nhà thờ dốc đứng |
-| 3 chi tiết đặc trưng | 1. 4 chân gỗ lớn có thanh chống chéo, lộ rõ dưới tháp (cổng đi qua được) · 2. tầng chuông mở có lan can + 4 tháp nhọn nhỏ ở góc · 3. ngọn kim ván lợp 12 m có thánh giá gỗ đơn giản (không biểu tượng thật) |
+| 3 chi tiết đặc trưng | 1. 4 chân gỗ lớn có thanh chống chéo, lộ rõ dưới tháp (cổng đi qua được) · 2. tầng chuông mở có lan can + 4 tháp nhọn nhỏ ở góc · 3. ngọn kim ván lợp 12 m, đỉnh là quả cầu gỗ (U-46: bỏ thánh giá, theo góp ý U-44) |
 | Tầng / chiều cao toà chính | chân 8 m + thân tháp 10 m + tầng chuông 4 m + kim 12 m ≈ **34 m** (gỗ ≥ 30 m) |
 | Toà phụ | 3 toà: **nhà thờ gỗ súc** (đích, mái dốc 16 m) · 2 **nhà nông gỗ** đối xứng hai bên tháp (13 m, mái dốc cao) |
 | Vật liệu | chỉ gỗ. Màu: ván lợp nâu sẫm gần đen, gỗ súc nâu mật ong, chân tháp nâu đỏ |
@@ -37,24 +37,28 @@ Giữ nhịp hướng dẫn: **L2 là màn có thẻ BLAST** (đặt nhiều TNT
 
 ## 4. Bố cục và tọa độ
 Trục z: tháp A ở trước trên trục, nhà thờ B phía sau cùng trục (chữ T), hai nhà nông C/D đối xứng hai bên tháp, mép trước thẳng hàng.
-Camera xoay 45°: nhà thờ lệch khỏi đường nhìn qua tháp, 4 chân tháp và chân nhà thờ đều lộ.
+Camera xoay 45°: nhà thờ lệch khỏi đường nhìn qua tháp.
+**U-46 (17/12):** chân tháp đổi 6 × 6 → **6 × 8 m** (x × z): ở góc 45° chân vuông có 1 chân nằm thẳng sau chân chéo đối diện (web che chân
+sau-trái, đúng chân của thắng mẫu); 6 × 8 thì 4/4 lộ ở cả hai dấu góc (`unity/levels-gd/occ45.py`). Tháp lùi lên z = 10 để chân sau (z = 6)
+vẫn cách nhà thờ 3 m. Nhà nông C/D dời z 4 → 3.5 để 2 cột góc mặt trước lộ ở cả hai dấu góc (z 2–3 thì chân tháp che; nhạy ±0.5 m, dựng xong chạy lại occ45).
+Cột góc sau-ngoài của nhà nông phía xa camera bị thân tháp che: thắng mẫu dùng cặp cột mặt trước.
 
 | Toà | Bộ dựng (đề xuất) | x | z | Kích thước | Cao | Vật liệu |
 |---|---|---|---|---|---|---|
-| A Tháp chuông trên cổng | `g7uBelfry` (mới) | 0 | 9 | chân 6 × 6 m (4 chân cách 6 m), thân 5 × 5 m | 34 m | gỗ |
+| A Tháp chuông trên cổng | `g7uBelfry` (mới) | 0 | 10 | chân 6 × 8 m (x ±3, z 6 / 14), thân 5 × 5 m | 34 m | gỗ |
 | B Nhà thờ gỗ súc | `g7uLogChurch` (mới) | 0 | −6 | 9 × 18 m (dọc trục z) | 16 m | gỗ |
-| C Nhà nông trái | `g7uFarmhouse` (mới) | −11.5 | 4 | 7 × 9 m | 13 m | gỗ |
-| D Nhà nông phải | `g7uFarmhouse` | 11.5 | 4 | 7 × 9 m | 13 m | gỗ |
-Pad tâm (0, 0), r 25; góc xa nhất ≈ 17.2 m (nhà nông, ≤ 17.7 m). Khoảng A → B: chân sau tháp z = 6, mép trước nhà thờ z = 3, kim cao 34 m
-nên tháp đổ ra sau phủ trọn chiều dài nhà thờ (tới z ≈ −25 > mép sau −15). Khe tháp – nhà nông ≈ 5 m.
+| C Nhà nông trái | `g7uFarmhouse` (mới) | −11.5 | 3.5 | 7 × 9 m | 13 m | gỗ |
+| D Nhà nông phải | `g7uFarmhouse` | 11.5 | 3.5 | 7 × 9 m | 13 m | gỗ |
+Pad tâm (0, 0), r 25; góc xa nhất ≈ 17.0 m (nhà nông, ≤ 17.7 m). Khoảng A → B: chân sau tháp z = 6, mép trước nhà thờ z = 3 (khe 3 m), kim cao 34 m
+nên tháp đổ ra sau phủ trọn chiều dài nhà thờ (tới z ≈ −28, quá mép sau −15). Khe tháp – nhà nông 5 m, nhà nông – nhà thờ 3.5 m.
 Thân: A ≈ 110, B ≈ 120, C/D ≈ 55 mỗi toà → ≈ 340 (≤ 450).
 
 ## 5. Kết cấu theo bài học
-- A: 4 chân cách 6 m (> 5 m): **mỗi TNT chỉ gãy 1 chân**. Luật nghiêng: 2 chân cạnh nhau cùng một mặt → tháp đổ về mặt đó.
+- A: 4 chân cách 6 m (ngang) / 8 m (dọc) (> 5 m): **mỗi TNT chỉ gãy 1 chân**. Luật nghiêng: 2 chân cạnh nhau cùng một mặt → tháp đổ về mặt đó.
   1 chân, hoặc 2 chân chéo nhau → tháp chùng, đứng (đúng câu báo thua). Thân tháp + tầng chuông + kim là khối rời đặt trên cổng.
 - B: nhà thờ đứng trên dầm gỗ súc có cột ở 4 góc + giữa hai mặt dài; tháp đè lên làm gãy sống mái và đẩy sập vách (va chạm thường, không `hit7`).
   Không bị tháp đè thì cần 2 TNT (2 cột cạnh nhau một mặt).
-- C, D: nhà khung gỗ 2 tầng, mỗi nhà 2 TNT ở 2 cột góc cùng mặt (cùng bài học).
+- C, D: nhà khung gỗ 2 tầng, mỗi nhà 2 TNT ở 2 cột góc cùng mặt (cùng bài học); cặp lộ ở cả hai góc là cặp mặt trước (z = 8).
 
 ## 6. Khoảnh khắc nhận ra
 1. Một quả dưới một chân tháp: tháp nghiêng nhẹ, đứng → "một chân chưa đủ".
@@ -62,8 +66,8 @@ Thân: A ≈ 110, B ≈ 120, C/D ≈ 55 mỗi toà → ≈ 340 (≤ 450).
 3. Hai chân phía sau: tháp ngả về nhà thờ, phá luôn nhà thờ → "chọn phía để tháp đổ có ích".
 
 ## 7. Chuỗi wow (thắng mẫu, 1 lần BLAST, 8 TNT)
-1. 2 TNT ở 2 chân sau của A; 2 TNT ở 2 cột góc trái C; 2 TNT ở 2 cột góc phải D; 2 TNT ở 2 cột góc trước-phải B (phòng khi tháp lệch).
-2. C, D sụp ra ngoài; tháp ngả ra sau, kim gỗ quất dọc sống mái nhà thờ, mái gãy đôi, hai vách dài đổ ra ngoài.
+1. 2 TNT ở 2 chân sau của A; 2 TNT ở 2 cột góc mặt trước C; 2 TNT ở 2 cột góc mặt trước D; 2 TNT dự phòng ở 2 cột góc mặt trước B (phòng khi tháp lệch; hai cột này chỉ lộ một phần sau chân tháp / nhà nông, không bắt buộc).
+2. C, D đổ về phía trước; tháp ngả ra sau, kim gỗ quất dọc sống mái nhà thờ, mái gãy đôi, hai vách dài đổ ra ngoài.
 3. Tầng chuông rơi nguyên khối ở cuối nhà thờ, bụi dâng.
 Thắng mẫu 8/10 TNT = 80 % (đúng dải 70–80 %, dù T không bắt buộc). Nếu tháp đè đủ, B chỉ cần 0 TNT: 6/10.
 
@@ -72,7 +76,7 @@ Thắng mẫu 8/10 TNT = 80 % (đúng dải 70–80 %, dù T không bắt buộc
 |---|---|
 | đứng yên 8 s | 0 gãy, 0 % |
 | thắng mẫu (8 TNT, 1 BLAST) | ≥ 85 % |
-| sai bài học: 1 TNT ở mỗi chân A (4 quả, 4 phía) | A còn đứng (A sập < 30 %) |
+| sai bài học: 1 TNT ở 1 chân A | A còn đứng (A sập < 30 %) |
 | sai bài học: 2 chân chéo | A còn đứng |
 | đúng: 2 chân sau A | A đổ, B mất ≥ 50 % |
 | người chơi thường lần đầu | T: 80–90 % |
@@ -95,4 +99,4 @@ Thắng mẫu 8/10 TNT = 80 % (đúng dải 70–80 %, dù T không bắt buộc
 
 ## 10. Điểm mở
 - Ngọn kim mảnh (≤ 1.2 m ở đỉnh) dựng từ hộp xếp nhỏ dần; Unity hiện vẽ hộp (U-32 sẽ xuất mesh nhìn). Kiểm ở U-42 kim không bị gãy khi đứng yên.
-- Thánh giá trên kim: chỉ là thanh gỗ chữ thập đơn giản, không biểu tượng tôn giáo cụ thể. Nếu Khai muốn tránh hẳn, thay bằng quả cầu gỗ.
+- Đỉnh kim: quả cầu gỗ (U-46 bỏ thánh giá để tránh hẳn biểu tượng tôn giáo, góp ý U-44). Khai muốn giữ thánh giá đơn giản thì đổi lại, không ảnh hưởng vật lý.

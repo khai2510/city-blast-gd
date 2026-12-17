@@ -36,6 +36,7 @@ namespace CityBlast
         public Vector3 vPrev;
         public Group baseG;
         public bool landed;
+        public float l7max = -1f, l7d; public int l7w = -1;   // U-19 layer7: full hp, damage taken this BLAST, the BLAST it was taken in
         public Vector3 P { get { return rb != null ? rb.position : (go != null ? go.transform.position : spawn); } }
         public Quaternion Q { get { return rb != null ? rb.rotation : (go != null ? go.transform.rotation : Quaternion.identity); } }
     }
@@ -82,6 +83,7 @@ namespace CityBlast
         public Action<Member, string> onFail;   // a member failed (cause): crumbs, dust, break sound
         public Action<Member> onLand;           // a member came down (dropped > 1.3 m, below y 2): landing dust
         public int targetCount;
+        public int wave;   // U-19: the BLAST (wave) the damage belongs to; Game sets it when a volley / booster goes off (web `wave`)
 
         GameObject root;
         Mesh cube;
@@ -90,6 +92,8 @@ namespace CityBlast
         readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
         readonly Dictionary<Vector3Int, Mesh> boxMeshCache = new Dictionary<Vector3Int, Mesh>();
         readonly Dictionary<string, PhysicsMaterial> pmCache = new Dictionary<string, PhysicsMaterial>();
+        readonly Dictionary<string, Mesh> kdMeshes = new Dictionary<string, Mesh>();   // U-32 decor shapes of the current level
+        Mesh cylMesh;
         float acc;
         Collider groundCol;
         System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
@@ -98,6 +102,8 @@ namespace CityBlast
         public void Build(LevelData level, BondMode bm)
         {
             Clear();
+            foreach (var km in kdMeshes.Values) if (km != null) Destroy(km);   // U-32: decor shapes are per level
+            kdMeshes.Clear();
             L = level; mode = bm;
             Physics.simulationMode = SimulationMode.Script;
             Physics.gravity = new Vector3(0, -L.gravity, 0);
@@ -241,6 +247,12 @@ namespace CityBlast
             vis.AddComponent<MeshFilter>().sharedMesh = BoxMesh(h);
             var mr = vis.AddComponent<MeshRenderer>(); mr.sharedMaterial = Mat(m.color, def, m.anchor, m.keep, h);
             m.mr = mr;
+            if (!m.frag && m.d != null)   // U-32: the member's look as the web draws it (visual only, collider below unchanged)
+            {
+                if (m.d.cyl) vis.GetComponent<MeshFilter>().sharedMesh = CylMesh();   // web tank: cylinder on y, radius h.x, height 2 h.y
+                if (def.hide) mr.enabled = false;   // the web draws only this member's decor
+                if (m.d.kd != null) AddDecor(m.d.kd, go.transform);
+            }
             var bc = go.AddComponent<BoxCollider>(); bc.size = h * 2f;   // the web's fuel tank is a cylinder: none in slots 1/2/7, a box here
             bc.sharedMaterial = PM(def.key, def.fric, def.rest);
             var rb = go.AddComponent<Rigidbody>();
@@ -250,6 +262,105 @@ namespace CityBlast
             rb.interpolation = RigidbodyInterpolation.None;   // Simulate() writes transforms directly
             if (!fixedBody && Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 2f < 0.3f) rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             m.go = go; m.rb = rb;
+        }
+
+        // ------------------------------------------------------------------ U-32 decor (web l6KdAdd / l6KdWrite)
+        // Each piece is a child of its member: world = member pose x (o, q, s), as the web. A member that dies is destroyed
+        // (RemoveBody) and its decor goes with it; a rubble member keeps its body and its decor (web: hidden when dead && !rubble).
+        // Fragments carry no decor (web: same). No collider: physics is unchanged.
+        void AddDecor(List<KdPiece> kd, Transform host)
+        {
+            foreach (var p in kd)
+            {
+                if (p.s.x == 0f || p.s.y == 0f || p.s.z == 0f) continue;   // staged damage decor (web m14 cracks) starts at size 0: not ported
+                KdGeo gd; var mesh = KdMesh(p.g, out gd); if (mesh == null) continue;
+                if (gd.transparent && gd.opacity < 1f) continue;   // see-through glass glare (L20/23/31/32): needs a transparent material (art, U-33)
+                var k = new GameObject("kd " + p.g);
+                k.transform.SetParent(host, false);
+                k.transform.localPosition = p.o; k.transform.localRotation = p.q; k.transform.localScale = p.s;
+                k.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = k.AddComponent<MeshRenderer>(); r.sharedMaterial = KdMat(p.c, gd);
+                r.shadowCastingMode = gd.shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        // the page's geometry in the three.js frame -> Unity: z mirrored, so normals mirrored and every triangle reversed
+        Mesh KdMesh(string g, out KdGeo gd)
+        {
+            gd = null;
+            if (g == null || !L.kdGeo.TryGetValue(g, out gd)) return null;
+            Mesh mesh;
+            if (kdMeshes.TryGetValue(g, out mesh)) return mesh;
+            int nv = gd.v.Length; bool ok = gd.i.Length >= 3;
+            foreach (var x in gd.i) if (x < 0 || x >= nv) { ok = false; break; }
+            if (!ok) { Debug.LogWarning("CityBlast: decor shape '" + g + "' has bad indices, skipped"); kdMeshes[g] = null; return null; }
+            var v = new Vector3[nv];
+            for (int k = 0; k < nv; k++) v[k] = new Vector3(gd.v[k].x, gd.v[k].y, -gd.v[k].z);
+            var tri = new int[gd.i.Length - gd.i.Length % 3];
+            for (int k = 0; k + 2 < tri.Length; k += 3) { tri[k] = gd.i[k]; tri[k + 1] = gd.i[k + 2]; tri[k + 2] = gd.i[k + 1]; }
+            mesh = new Mesh { name = "kd " + g };
+            if (nv > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.vertices = v; mesh.triangles = tri;
+            if (gd.n != null && gd.n.Length == nv)
+            {
+                var n = new Vector3[nv];
+                for (int k = 0; k < nv; k++) n[k] = new Vector3(gd.n[k].x, gd.n[k].y, -gd.n[k].z);
+                mesh.normals = n;
+            }
+            else mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            kdMeshes[g] = mesh;
+            return mesh;
+        }
+
+        // plain colour, no texture (the web's decor is flat Lambert); "basic" (lit windows) is unlit. Transparent shapes are
+        // skipped in AddDecor (only "glare" at export time).
+        Material KdMat(Color c, KdGeo gd)
+        {
+            string key = "kd_" + ColorUtility.ToHtmlStringRGBA(c) + (gd.basic ? "_u" : "");
+            Material m;
+            if (matCache.TryGetValue(key, out m)) return m;
+            var ush = gd.basic ? Shader.Find("Unlit/Color") : null;
+            m = ush != null ? new Material(ush) : new Material(baseMat);
+            if (ush == null && m.HasProperty("_MainTex")) m.mainTexture = null;
+            m.color = c; m.enableInstancing = true;
+            matCache[key] = m;
+            return m;
+        }
+
+        // unit cylinder on y (radius 0.5, height 1, 14 sides, as the web's tankGeo), scaled by h * 2 like the box
+        Mesh CylMesh()
+        {
+            if (cylMesh != null) return cylMesh;
+            const int S = 14;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            for (int s = 0; s <= S; s++)   // side: a seam column repeated so the uv wraps
+            {
+                float a = 2f * Mathf.PI * s / S, x = Mathf.Sin(a) * 0.5f, z = Mathf.Cos(a) * 0.5f;
+                var nn = new Vector3(x, 0, z).normalized;
+                v.Add(new Vector3(x, -0.5f, z)); n.Add(nn); uv.Add(new Vector2((float)s / S, 0));
+                v.Add(new Vector3(x, 0.5f, z)); n.Add(nn); uv.Add(new Vector2((float)s / S, 1));
+            }
+            for (int s = 0; s < S; s++) { int b = 2 * s; t.Add(b); t.Add(b + 3); t.Add(b + 1); t.Add(b); t.Add(b + 2); t.Add(b + 3); }   // Unity front = Cross(B-A, C-A) outward
+            for (int cap = 0; cap < 2; cap++)
+            {
+                float y = cap == 0 ? 0.5f : -0.5f; var nn = new Vector3(0, cap == 0 ? 1 : -1, 0);
+                int c0 = v.Count; v.Add(new Vector3(0, y, 0)); n.Add(nn); uv.Add(new Vector2(0.5f, 0.5f));
+                for (int s = 0; s <= S; s++)
+                {
+                    float a = 2f * Mathf.PI * s / S, x = Mathf.Sin(a) * 0.5f, z = Mathf.Cos(a) * 0.5f;
+                    v.Add(new Vector3(x, y, z)); n.Add(nn); uv.Add(new Vector2(x + 0.5f, z + 0.5f));
+                }
+                for (int s = 0; s < S; s++)
+                {
+                    if (cap == 0) { t.Add(c0); t.Add(c0 + 1 + s); t.Add(c0 + 2 + s); }
+                    else { t.Add(c0); t.Add(c0 + 2 + s); t.Add(c0 + 1 + s); }
+                }
+            }
+            cylMesh = new Mesh { name = "tank cylinder" };
+            cylMesh.SetVertices(v); cylMesh.SetNormals(n); cylMesh.SetUVs(0, uv); cylMesh.SetTriangles(t, 0);
+            cylMesh.RecalculateBounds();
+            return cylMesh;
         }
 
         void MakeBond(Member a, Member b, LinkData ld)
@@ -421,7 +532,18 @@ namespace CityBlast
         public void Damage(Member b, float amount, bool pierce, string cause)
         {
             if (b.dead || amount <= 0 || b.anchor) return;
-            if (cause == "blast" && Hit7(b)) amount *= 1f - L.hit7Armor;   // g7 hit7
+            if (L.layer7Keys != null && L.layer7Keys.Contains(b.def.key))
+            {   // g7 layer7 (web g7 block, "damage = function(b, amount, pierce, cause)"): every cause (blast, impact, crush damage)
+                // is capped at l7max / n per BLAST; the armour is applied first, then the capped share goes in as pierce.
+                // Unity never restores hp at BLAST, so the damage stays between blasts (web: hp0 = hp + RC_KEEP hrc).
+                if (b.l7max < 0) b.l7max = b.d != null ? b.d.hp : b.hp;
+                if (b.l7w != wave) { b.l7w = wave; b.l7d = 0; }
+                float eff = (b.def.armor > 0 && !pierce) ? amount * (1 - b.def.armor) : amount;
+                eff = Mathf.Min(eff, Mathf.Max(0f, b.l7max / L.layer7N - b.l7d)); b.l7d += eff;
+                if (eff <= 0) return;
+                amount = eff; pierce = true;
+            }
+            else if (cause == "blast" && Hit7(b)) amount *= 1f - L.hit7Armor;   // g7 hit7
             if (b.def.armor > 0 && !pierce) amount *= 1 - b.def.armor;
             b.hp -= amount;
             if (b.hp <= 0) FailMember(b, cause);
@@ -757,6 +879,101 @@ namespace CityBlast
         {
             int n = frags.Count; foreach (var b in blocks) if (b.rb != null && !b.anchor) n++; return n;
         }
+
+        // ------------------------------------------------------------------ U-30 probe (bench only, no effect on play)
+        // The same numbers as snap() in unity/tools/web-ref-collapse.js (web side: unity/mac-shots/u30/web-ref.json), as one
+        // JSON object: bonds alive / total, members (non-anchor/keep/prop, not dead), fragments, pieces (bond-connected
+        // groups of members + loose fragments), singles, thin plates (smallest/largest half < 0.2), the largest piece (share
+        // of building mass incl. fragments, bodies, AABB from P +- max half), score %. Extra (Unity only): rubble (dead members
+        // still a body because the fragment budget was full). Call from execute_code: sim.Probe(game pct 0..1, phase name).
+        public string Probe(float pct, string phase)
+        {
+            var idx = new Dictionary<Member, int>();
+            for (int i = 0; i < blocks.Count; i++) idx[blocks[i]] = i;
+            var par = new int[blocks.Count];
+            for (int i = 0; i < par.Length; i++) par[i] = i;
+            Func<int, int> find = null;
+            find = i => { while (par[i] != i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+            int alive = 0;
+            foreach (var l in links)
+            {
+                if (!l.alive) continue;
+                alive++;
+                if (!InBuilding(l.a) || !InBuilding(l.b) || l.a.dead || l.b.dead) continue;
+                int ia, ib;
+                if (!idx.TryGetValue(l.a, out ia) || !idx.TryGetValue(l.b, out ib)) continue;
+                int ra = find(ia), rb2 = find(ib);
+                if (ra != rb2) par[ra] = rb2;
+            }
+            var gm = new Dictionary<int, float>(); var gn = new Dictionary<int, int>();
+            var glo = new Dictionary<int, Vector3>(); var ghi = new Dictionary<int, Vector3>(); var gh = new Dictionary<int, Vector3>();
+            float massAll = 0; int members = 0, rubbleN = 0;
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                var b = blocks[i];
+                if (b.rubble && b.rb != null) rubbleN++;
+                if (!InBuilding(b) || b.dead) continue;
+                members++; massAll += b.mass;
+                int r = find(i);
+                float e = Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z));
+                Vector3 p = b.P, lo = p - Vector3.one * e, hi = p + Vector3.one * e;
+                if (!gm.ContainsKey(r)) { gm[r] = 0; gn[r] = 0; glo[r] = lo; ghi[r] = hi; gh[r] = b.half; }
+                gm[r] += b.mass; gn[r]++;
+                glo[r] = Vector3.Min(glo[r], lo); ghi[r] = Vector3.Max(ghi[r], hi);
+            }
+            int singles = 0, plates = 0, fragN = 0;
+            foreach (var r in gn.Keys) if (gn[r] == 1) { singles++; if (Thin(gh[r])) plates++; }
+            foreach (var f in frags)
+            {
+                if (f.keep || f.dead || (f.d != null && f.d.prop)) continue;
+                fragN++; massAll += f.mass; if (Thin(f.half)) plates++;
+            }
+            int big = -1;
+            foreach (var r in gm.Keys) if (big < 0 || gm[r] > gm[big]) big = r;
+            var sb = new System.Text.StringBuilder();
+            sb.Append("{\"t\":").Append(F(gameT)).Append(",\"bonds\":").Append(alive).Append(",\"bondsTotal\":").Append(links.Count)
+              .Append(",\"members\":").Append(members).Append(",\"frags\":").Append(fragN).Append(",\"pieces\":").Append(gm.Count + fragN)
+              .Append(",\"singles\":").Append(singles).Append(",\"plates\":").Append(plates).Append(",\"rubble\":").Append(rubbleN).Append(",\"big\":");
+            if (big < 0) sb.Append("null");
+            else
+            {
+                Vector3 sz = ghi[big] - glo[big];
+                sb.Append("{\"share\":").Append(F(gm[big] / Mathf.Max(1e-6f, massAll))).Append(",\"bodies\":").Append(gn[big])
+                  .Append(",\"size\":[").Append(F(sz.x)).Append(',').Append(F(sz.y)).Append(',').Append(F(sz.z)).Append("]}");
+            }
+            sb.Append(",\"pct\":").Append(F(Mathf.Round(pct * 1000f) / 10f)).Append(",\"phase\":\"").Append(phase).Append("\"}");
+            return sb.ToString();
+        }
+
+        // U-30 "pre": poses now, then (after stepping ~1 s with the plan placed, before BLAST) the max drift of any
+        // non-anchor live block from that pose, max speed, bonds lost, as JSON (web: r.pre in web-ref-collapse.js).
+        public Vector3[] ProbePoses()
+        {
+            var p = new Vector3[blocks.Count];
+            for (int i = 0; i < blocks.Count; i++) p[i] = blocks[i].P;
+            return p;
+        }
+
+        public string ProbePre(Vector3[] p0, int bonds0)
+        {
+            float d = 0, v = 0;
+            for (int i = 0; i < blocks.Count && i < p0.Length; i++)
+            {
+                var b = blocks[i];
+                if (b.anchor || b.dead) continue;
+                d = Mathf.Max(d, Vector3.Distance(b.P, p0[i]));
+                if (b.rb != null) v = Mathf.Max(v, b.rb.linearVelocity.magnitude);
+            }
+            int now = 0; foreach (var l in links) if (l.alive) now++;
+            return "{\"drift\":" + F(d, "0.####") + ",\"vmax\":" + F(v, "0.###") + ",\"bondsLost\":" + (bonds0 - now) + "}";
+        }
+
+        public int ProbeBonds() { int n = 0; foreach (var l in links) if (l.alive) n++; return n; }
+
+        static bool InBuilding(Member b) { return !b.anchor && !b.keep && !b.prop; }
+        static bool Thin(Vector3 h) { return Mathf.Min(h.x, Mathf.Min(h.y, h.z)) / Mathf.Max(1e-6f, Mathf.Max(h.x, Mathf.Max(h.y, h.z))) < 0.2f; }
+        static string F(float x) { return F(x, "0.##"); }
+        static string F(float x, string fmt) { return x.ToString(fmt, System.Globalization.CultureInfo.InvariantCulture); }
     }
 
     // A column (concrete / masonry bond) also crushes when the contact force on it from another member exceeds CRUSH_N
