@@ -93,6 +93,7 @@ namespace CityBlast
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             if (sim != null) sim.Clear();
             Time.timeScale = 1f;
+            if (AudioMan.I != null) AudioMan.I.SlowMo(1f);   // never leave the menus muffled after a level quit in slow-mo
         }
 
         // ------------------------------------------------------------------ frame
@@ -317,7 +318,7 @@ namespace CityBlast
                     Fx.I.Blast(c.world, L.tntRadius * Economy.PowR, n, C.Hex("#E8CFA6"));
                     rig.Boom(1f, n); hitStop = Mathf.Max(hitStop, 0.06f);
                     if (k == 0) { Hud.I.Flash(0.35f); Services.Haptics.Play("boom_first"); } else { Services.Haptics.Play("boom"); AudioMan.I.Duck(1.5f); }
-                    AudioMan.I.Sfx("boom", k == 0 ? 1f : 0.7f);
+                    AudioMan.I.Sfx("boom", k == 0 ? 1f : 0.7f, c.world, false);
                 });
             }
             sim.Later(n * 0.2f + 0.3f, () => { if (phase == Phase.Boom) { phase = Phase.Settle; stableT = 0; } });
@@ -355,11 +356,55 @@ namespace CityBlast
         {
             if (b.frag || Fx.I == null) return;
             Fx.I.Break(b.P, b.color, cause == "impact");
-            var k = b.def.key; var bond = b.def.bond;
-            if (bond == "steel" && !k.StartsWith("md")) AudioMan.I.Sfx("clang", 0.5f);
-            else if (k.StartsWith("w") || k == "mdW" || k.Contains("roof")) AudioMan.I.Sfx("snap", 0.45f);
-            else AudioMan.I.Sfx("crack", 0.45f);
-            if (cause == "crush") AudioMan.I.Sfx("thud", 0.5f);
+            BreakSound(b, cause);
+        }
+
+        // U-13: the web's break sound (failMember + mfxBreakSnd + audPancake, index.html; buckets in AudioMan.Take).
+        // Props are silent; a crushed member gives the pancake thump instead of its break sound.
+        void BreakSound(Member b, string cause)
+        {
+            var A = AudioMan.I; if (A == null || b.prop) return;
+            var at = b.P;
+            if (cause == "crush") { if (A.Take("pancake")) A.Sfx("thud", 0.5f, at); else A.limited++; return; }
+            if (b.def.glass) { A.MatSfx("glass_shatter", "glass", 0.45f, at); return; }
+            string s = SndOf(b.def);
+            if (s == "wood") A.MatSfx("beam_snap", "snap", 0.45f, at);
+            else if (s == "metal") A.MatSfx("steel_clang", "clang", 0.5f, at);
+            else if (s == "grit") { A.MatSfx("concrete_crack", "crack", 0.45f, at); if (A.Take("gravel")) A.Sfx("gravel", 0.4f, at); }
+            else if (s == "thud" && IsBeam(b)) { if (A.Take("concrete") && A.Take("all")) A.Sfx("thud", 0.6f, at); else A.limited++; }
+            else A.MatSfx(s == null && IsBeam(b) ? "beam_snap" : "concrete_crack", s == null && IsBeam(b) ? "snap" : "crack", 0.45f, at);
+        }
+
+        // web isBeam: a slab / truss / steel key, or a member thinner in y than in x and z
+        static bool IsBeam(Member b)
+        {
+            var k = b.def.key;
+            return k == "slab" || k == "truss" || k == "steel" || (b.half.y < b.half.x && b.half.y < b.half.z);
+        }
+
+        // web mfxClassOf(key) -> MATFX[class].snd: "wood" | "metal" | "grit" | "thud" | null (no class: tank / base).
+        // The web picks the class from the key list of MATFX, else from the shared material (MATS aliases: wpost/wfloor/wwall
+        // and g7roofL/g7roofD/g7tile/g7post = timber, bk/bkw/g7bk/g7bkw = brick), else glass / steel bond / concrete.
+        // So the steel-type deck cassettes (mdW, mdB, mdC, mdS, a1md*) clang like the web, whatever their colour.
+        static string SndOf(MatDef d)
+        {
+            switch (d.key)
+            {
+                case "tank": case "base": case "kbase": return null;
+                case "glass": case "aqua": return "glass";
+                case "brick": case "gate": case "bbrick": case "terra": case "bk": case "bkw": case "g7bk": case "g7bkw":
+                case "stone": case "entab": case "ashlar": case "sand": case "lime": case "colm": case "plinth": case "slate":
+                    return "grit";
+                case "timber": case "post": case "crate": case "bwood": case "bboard": case "rtank": case "screen": case "hedge":
+                case "wpost": case "wfloor": case "wwall": case "g7roofL": case "g7roofD": case "g7tile": case "g7post":
+                    return "wood";
+                case "steel": case "truss": case "iron": case "gun": case "strut": case "bronze": case "deck": case "disc": case "drum":
+                case "bpipe": case "rail": case "bcont": case "bcont2": case "sdeck":
+                    return "metal";
+            }
+            if (d.glass) return "glass";
+            if (d.bond == "steel") return "metal";
+            return "thud";
         }
 
         void OnLand(Member b)
