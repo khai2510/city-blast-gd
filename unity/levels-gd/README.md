@@ -17,6 +17,7 @@ Lead chép sang `city-blast/levels-gd/U1..U5/` khi duyệt (hoặc Khai đổi l
 Chung cho cả 5 màn:
 - Pad tâm (0, 0), mọi góc toà ≤ 17.7 m; khe giữa toà ≥ 2.5 m; ≤ 450 khối / màn; toà cao nhất ≥ 30 m (chặng gỗ), toà khác ≥ 12 m (gạch ≥ 15 m).
 - Chân / cột cách nhau ≥ 5.5 m ở chỗ bài học cần "mỗi quả một chân" (tầm 1 TNT 3.8 m: < 5 m thì gãy theo cặp). U1 cố ý 4.6 m theo hàng (L1: 1 quả gãy 2 cột), 6.2 m giữa hai hàng.
+- **Số Unity (U-53, RuleBench 17/12, `unity/.loop/reports/research-20261217-u53.md`):** tầm giết 1 TNT tính từ mặt khối: gỗ 3.3 m · gạch 2.5 m (1/3 chân gạch sống sót quả của chính nó) · bê tông 1.8 m. Mỗi quả một chân: tâm–tâm ≥ 5.5 m (≤ 7 % gãy kèm). Gãy theo cặp: chỉ chắc khi mặt cột kia ≤ 3 m từ TNT (gỗ); 4.6 m tâm–tâm với TNT ở mặt ngoài: 0/5 gãy cặp → U1 cần cột gần hơn (≤ 3.8 m) hoặc bài học đặt TNT giữa hai cột.
 - Camera một luật (CAM-ONE), mở màn kết thúc ở xoay 45°; xoay camera chỉ mở ở slot 16 → **mọi chân bài học phải thấy từ góc mở màn**.
   Không toà nào đặt trên đường nhìn 45° qua chân toà khác (lỗi L3/L5 cũ). **U-46:** bố cục 5 màn đã chỉnh để chân bài học lộ 100 % ở **cả hai dấu**
   góc 45° (web +X+Z và Unity cũ −X+Z; U-12a đưa Unity về góc web). Kiểm: `python3 unity/levels-gd/occ45.py` (chiếu tia, pitch 0.36 rad, D 60/90/130 m
