@@ -53,3 +53,5 @@
 2026-12-17 17:20 | gemini | cg-good-20261217-165811-74960-26500 | pass | chấm PASS (unity/.loop/reports/test-20261217-1704.md)
 2026-12-17 17:21 | claude | U-40 | done | gộp spec L1–5 (chỉ tài liệu): compile 0 error, handoff → Gemini góp ý U-44
 2026-12-17 17:21 | claude | U-40 | done | unity: handoff [U-40] spec L1–5 (chỉ tài liệu) → Gemini góp ý U-44
+2026-12-17 17:36 | gemini | - | skip | skip mcp-down: mcpforunity://instances chỉ thấy 'My project@dd1c2552fb0bc9e9' (instance_count=1, kiểm 2 lần), không có CityBlastU; project/info trả 'Unity session not available; please retry'
+2026-12-17 17:37 | gemini | - | skip | lượt test không ra report
