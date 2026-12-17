@@ -1,44 +1,61 @@
-# handoff — [U-17] fix Home cold-start layout, Map/HUD overlaps, UI tween null-safety, Toast Canvas & confetti/fireworks cleanup, Gemini (art) → Claude
+# handoff — [U-16] sync Pause with Settings, anchor Win sparkles, Hard/Boss Home + HUD + Map styling, Gemini (art) → Claude
 
-- **Task:** U-17 (M1, nguồn `reports/research-20261217-1243.md` §3.1–3.3).
-  *(Ghi chú: `U-25` trước đó trong QUEUE bị chặn quyền đọc thư mục `~/.gemini/antigravity/brain/3a203947-…` ngoài workspace khi chạy automation không người trông → đã ghi `NEEDS_REVIEW.md` cho Khai và chuyển sang làm `U-17`.)*
+- **Task:** U-16 (M3, nguồn `reports/research-20261217-1243.md` §3.4 & `PORT-NOTES.md` "Colours").
 - **Date:** 2026-12-17
-- **Modified code files (all within Gemini art + shared visual scope, LOOP-CG §2b):**
-  - `unity/CityBlastU/Assets/Scripts/UIKit.cs`
-  - `unity/CityBlastU/Assets/Scripts/Hud.cs`
+- **Modified / added files (all within Gemini art + shared visual scope, LOOP-CG §2b):**
+  - `unity/CityBlastU/Assets/Editor/V3ChromeGenerator.cs`
+  - `unity/CityBlastU/Assets/Editor/CityBlastAssetPipeline.cs`
+  - `unity/CityBlastU/Assets/Resources/UI/ui-pill-hud-hard.png` (+ `.meta`)
+  - `unity/CityBlastU/Assets/Resources/UI/ui-pill-hud-boss.png` (+ `.meta`)
+  - `unity/CityBlastU/Assets/Resources/UI/ui-node-hard.png` (+ `.meta`)
+  - `unity/CityBlastU/Assets/Resources/UI/ui-node-hard-cur.png` (+ `.meta`)
+  - `unity/CityBlastU/Assets/Resources/UI/ui-node-boss.png` (+ `.meta`)
+  - `unity/CityBlastU/Assets/Resources/UI/ui-node-boss-cur.png` (+ `.meta`)
+  - `unity/CityBlastU/Assets/Scripts/Overlays.cs`
   - `unity/CityBlastU/Assets/Scripts/Screens.cs`
+  - `unity/CityBlastU/Assets/Scripts/Hud.cs`
+  - `unity/mac-shots/u16/` (9 portrait screenshots)
+  - `unity/.loop/QUEUE.md`, `unity/.loop/handoff.md`
 
 ## What changed
-1. **Home cold-start `SafeColumnFitter` + `CanvasScaler` sync (`UIKit.cs`):**
-   - `UI.Init`: gọi `Canvas.ForceUpdateCanvases()` ngay sau khi cấu hình `CanvasScaler`.
-   - `SafeColumnFitter`: lưu `lastParentW` và theo dõi `parent.rect.width` trong `OnRectTransformDimensionsChange()` và `LateUpdate()` (không chỉ `Screen.safeArea` / `Screen.width`), xoá triệt để lỗi Home bị nén còn `213 px` (`44.4%`) ở lần mở đầu.
-2. **Home top bar breathing room on narrow 393 px screens (`Screens.cs`):**
-   - Tinh chỉnh kích thước/vị trí `avatar` (`x=8, w=56`), `areaPill` (`x=40, w=134`, `bestFit 12–15`), `gear` (`x=-10, w=46`) và `BuildCleanCoinPill` (`x=-64, w=126`, icon `38`, `bestFit 14–19`) → khe hở giữa cụm trái và `coinPill/ic` trên chiều rộng `393 logical px` tăng từ `3.0 px` lên `27.0 px`.
-3. **Null-safety for UI & HUD tweens (`UIKit.cs`, `Hud.cs`):**
-   - `UI.Bump`, `UI.ToastRun`, `Hud.Wiggle`, `Hud.PopGlow`, `Hud.GlowBlast`, `Hud.CaptionRun`: thêm null-check (`if (t != null)`, capture local ref `r`/`img`/`ct` trước tween) để không bao giờ ném `MissingReferenceException` khi `Hud.Teardown()` huỷ UI giữa chừng. Thêm helper `UI.Stop(Coroutine)`.
-4. **Destroy `confetti` & `fireworks` on teardown (`Hud.cs`):**
-   - Thêm `fxLayers` + `fxCoros` và `Hud.ClearFx()`, gọi từ cả `Hud.Teardown()` và đầu `Hud.Build(...)`, huỷ ngay lập tức các lớp `confetti` (56 hạt) và `fireworks` (120 hạt / 3.9 s) khi người chơi rời màn thắng.
-5. **`UI.Toast` dedicated sorting layer (`UIKit.cs`):**
-   - Gắn nested `Canvas` (`overrideSorting = true`, `sortingOrder = 20`) cho `toastBg` (tái khẳng định sau `SetActive(true)`) để Toast luôn nổi trên mọi màn/modal (kể cả khi `ShowMap()` được gọi sau `UI.Toast()`).
-6. **Map `roadPts` bottom clearance (`Screens.cs`):**
-   - Nâng `roadPts[0].y` từ `0.220` lên `0.290` và điều chỉnh mượt các khúc cua `0..6` trong `[0.290..0.835]` → nút màn slot 0 và nhãn tên nằm hoàn toàn trên nút CTA `LEVEL N`, không che nhau kể cả khi slot 0 là màn hiện tại (`sz = 90`).
-7. **HUD L1 `tip` vs `85%` & compact `dock` (`Hud.cs`):**
-   - Dời `tip` từ `y = -118` xuống `y = -142` (cách đáy `targetTag` `85%` ở `-135` một khe `7 logical px` / `15.8 screen px`).
-   - Lưu `dockR` và chỉnh `dockR.sizeDelta = new Vector2(visible ? 280f : 100f, 66f)` trong `ShowBlast(bool visible, bool armed)` → khi `blast` ẩn ở L1, dock co gọn đối xứng quanh `[TNT N]` thay vì thừa khoảng trống `408 px`.
+1. **Pause modal synced with Settings (`Overlays.cs`):**
+   - Narrowed `PAUSED` ribbon from `236×68` to `222×66` at `(0, 4)` (identical to `SETTINGS`) so the top-right red Close `X` clears the ribbon tail cleanly.
+   - Added circular red `closeX` button (`ui-btn-close-red` + `ui-ic-white-x`, `42×42`, `ignoreLayout=true`, top-right `(12, 12)`) wired to `onResume?.Invoke()`.
+   - Passed the matching toggle row icons (`ui-ic-white-sound`, `ui-ic-white-music`, `ui-ic-white-motion`) to `Screens.ToggleRowLayout` for Sound, Music, Vibration (mobile), and Reduce motion.
+2. **Anchor `celebrationDeco` to Win `card` (`Overlays.cs`):**
+   - Reparented `celebrationDeco` from `col` (fixed `anchorY = 0.84`) to `card.transform` with `LayoutElement.ignoreLayout = true`, anchored at `(0.5, 1)` with `anchoredPosition = (0, 18)`. The 7 sparkles now track the arched ribbon cleanly across all aspect ratios and scale with `card`'s pop-in animation.
+3. **Hard & Boss v3 SDF chrome sprites (`V3ChromeGenerator.cs`, `CityBlastAssetPipeline.cs`, `Assets/Resources/UI/`):**
+   - Generated 6 crisp v3 SDF sprites matching PORT-NOTES "Colours" (Hard `#7A2BC4` / outline `#2A0B4D`; Boss `#FFB640→#FB8C18` / outline `#7A3200`):
+     - `ui-pill-hud-hard.png`, `ui-pill-hud-boss.png` (9-sliced capsule pills registered in `CityBlastAssetPipeline.GetSpriteBorder`).
+     - `ui-node-hard.png`, `ui-node-hard-cur.png`, `ui-node-boss.png`, `ui-node-boss-cur.png` (glossy 3D domes for Map nodes).
+4. **Home & Map CTA Hard/Boss text outlines (`Screens.cs`):**
+   - Home `playLevelTxt` outline updates dynamically on refresh: `#2A0B4D` (`C.HardOl`) for Hard, `#7A3200` (`C.BossOl`) for Boss, `#135E24` for Normal (with `SetVerticesDirty()`), and `playTabTxt.color` matches (`#2A0B4D` / `#7A3200` / `#5E3104`).
+   - Map bottom CTA (`play`) also switches sprite (`btn-hard` / `btn-boss` / `ui-btn-play-green`) and text outline (`#2A0B4D` / `#7A3200` / `#135E24`) to match Home when the next level is Hard or Boss.
+5. **City Map Hard/Boss nodes (`Screens.cs`):**
+   - Unlocked/completed/current Hard (L8/18/28/35) and Boss (L30) nodes use `ui-node-hard` / `ui-node-hard-cur` / `ui-node-boss` / `ui-node-boss-cur` with matching number outline colors (`#2A0B4D` / `#7A3200`).
+   - Hard/Boss nodes (including locked ones) show a compact `46×17` `HARD`/`BOSS` top rim pill (`ui-pill-hud-hard` / `ui-pill-hud-boss`); the completion check / lock badge shifts to `(6, -4)` on Hard/Boss nodes so there is zero overlap.
+6. **HUD Hard/Boss LV pill & subtle vignette (`Hud.cs`):**
+   - Hard levels (L8/18/28/35): `lvTagBg` uses `ui-pill-hud-hard` (`124×30`), label `"HARD · LV N"` with `#2A0B4D` outline, and persistent edge vignette `rgba(122, 43, 196, 0.28)` (`#7A2BC447`).
+   - Boss level (L30): `lvTagBg` uses `ui-pill-hud-boss` (`124×30`), label `"BOSS · LV N"` with `#7A3200` outline, and persistent edge vignette `rgba(251, 140, 24, 0.24)` (`#FB8C183D`).
+   - Stored `baseVignette` so TIMBER slow-mo `Hud.Vignette(true)` → `Hud.Vignette(false)` cleanly restores the Hard/Boss edge vignette (or transparent on normal levels). 3D world lighting/colors remain unchanged (per P-3).
 
 ## Verified in Unity (Play mode, 1080×1920, Save restored to level=10 / coins=120)
-- **Compile:** 0 errors (chỉ các cảnh báo UAL0010/UAL0013 cũ, không thêm cảnh báo mới).
-- **Cold-start Home (`frame=2`, trước khi chuyển tab):** `rootW=479.25`, `colW=479.25` (`anchorX=0.00..1.00`), `innerW=479.25`; `areaPill x=[90.1..392.1]`, `coinIc x=[647.3..733.0]` (`+255.2 px` gap trên 1080 px, `+27.0 logical px` trên 393 px).
-- **Map + Toast (`UI.Toast` gọi TRƯỚC `ShowMap`):** `node5/lbl y=[437.4..491.4]` vs `playCTA y=[238.9..405.6]` → khe hở `+31.8 px`, 0 chồng lấn; `toast` (`toastSib=1 < mapSib=2`, `overrideSorting=True`, `sortingOrder=20`) hiển thị rõ trên mặt Map.
-- **HUD L1:** `targetTag y=[1615.8..1656.3]` vs `tip y=[1433.2..1600.0]` → khe hở `+15.8 px`, 0 chồng lấn; `dock` `w=100.0` (khi `blast` ẩn) → `w=280.0` (khi `blast` hiện).
-- **Stress test tween + particle teardown:** kích đồng thời `Confetti(56)` + `Fireworks()` + `CoinBump()` + `PopBlast()` + `GlowBlast()` + `Caption()` + `Wiggle()` rồi bấm `NEXT LEVEL` → `Before: confetti=1, fireworks=1`, `After: confetti=0, fireworks=0`, Console `0 errors` (`0 MissingReferenceException`).
-- **Screenshots (540×960 portrait PNG, 133–776 KB ≤ 1 MB) in `unity/mac-shots/u17/`:**
-  `01-home-cold.png`, `02-map.png`, `02-map-toast.png`, `03-shop.png`, `04-settings.png`, `05-hud-L1.png`, `05b-hud-L1-armed.png`, `06-pause.png`, `07-win.png`, `08-lose.png`. (So sánh trước/sau với `unity/mac-shots/rd-20261217/`.)
+- **Compile & runtime console:** 0 errors, 0 new warnings, 0 runtime exceptions.
+- **Home L8 Hard:** `spr=btn-hard`, `lvl='LEVEL 8'`, `ol=#2A0B4D`, `tab='HARD'` (`#2A0B4D`).
+- **Home L30 Boss:** `spr=btn-boss`, `lvl='LEVEL 30'`, `ol=#7A3200`, `tab='BOSS'` (`#7A3200`).
+- **Map L8 & L30:** L8 current uses `ui-node-hard-cur` + `HARD` tag + `btn-hard` CTA; L28 completed uses `ui-node-hard` + `HARD` tag + `doneCk` (zero overlap); L30 current uses `ui-node-boss-cur` + `BOSS` tag + `btn-boss` CTA.
+- **HUD L8 Hard:** `lvSpr=ui-pill-hud-hard`, `lvTxt='HARD · LV 8'`, `vig0=#7A2BC447`, `vigOn=#0D081AA6`, `vigBack=#7A2BC447`.
+- **HUD L30 Boss:** `lvSpr=ui-pill-hud-boss`, `lvTxt='BOSS · LV 30'`, `vig0=#FB8C183D`, `vigOn=#0D081AA6`, `vigBack=#FB8C183D`.
+- **Pause vs Settings:** `hasCloseX=True`, `soundIc=True`, `musicIc=True`, `motionIc=True`; clicking `closeX` cleanly resumes (`onResume`).
+- **Win card `celebrationDeco`:** `decoParent=card`, `ignoreLayout=True`, all 7 sparkles align along the arched ribbon and scale with `card`.
+- **Screenshots (`unity/mac-shots/u16/`, 540×960 portrait PNG, 190–932 KB ≤ 1 MB):**
+  `01-home-L8-hard.png`, `02-home-L30-boss.png`, `03-map-L8-hard.png`, `04-map-L30-boss.png`, `05-hud-L8-hard.png`, `06-hud-L30-boss.png`, `07-pause.png`, `08-settings.png`, `09-win-deco.png`.
 
 ## What Claude should test
-1. Compile sạch (0 error mới).
-2. Cold-start Home (Stop → Play, không chuyển tab): `home/col.rect.width == UI.root.rect.width` (`479.25` ở 1080×1920), top bar không chồng lấn.
-3. Map: `node` slot 0 + `lbl` không chạm nút `LEVEL N`; gọi `UI.Toast` trước `ShowMap()` vẫn thấy Toast trên Map.
-4. HUD L1: `tip` không che nhãn `85%`; `dock` co về `100` trước khi đặt TNT và mở ra `280` khi hiện `DETONATE!`.
-5. Tween & particle cleanup: `CoinBump` + `Confetti` + `Fireworks` → `PlayLevel` → 0 `MissingReferenceException`, 0 `confetti`/`fireworks` còn dưới `UI.root`.
-6. L1–5 BENCH P+B không thay đổi so với baseline (không chạm file gameplay/physics).
+1. Compile clean (0 errors) and verify all 6 new `.png` sprites + `.meta` files import cleanly as `Sprite` (with 9-slice border on `ui-pill-hud-hard` and `ui-pill-hud-boss`).
+2. Home at `Save.D.level = 7` (L8 Hard) and `29` (L30 Boss): verify button sprite, tab label, and `CartoonOutline` colors (`#2A0B4D` / `#7A3200`), and normal level returns to `#135E24`.
+3. Map around L8 and L30: verify Hard purple nodes, Boss orange-gold node, `HARD`/`BOSS` top rim badges, and zero overlap with check/lock icons.
+4. HUD in L8 (Hard) and L30 (Boss): verify LV pill sprite/label, subtle vignette color/alpha, and that `Vignette(true)` → `Vignette(false)` restores `baseVignette` (and normal levels L1–5 have transparent vignette).
+5. Pause modal: verify Sound/Music/Reduce motion icons and top-right red `closeX` button resumes gameplay cleanly.
+6. Win card: verify `celebrationDeco` is parented to `card` (`ignoreLayout=true`) and aligns with the ribbon.
+7. L1–5 BENCH P+B unchanged vs baseline (no gameplay/physics files modified).

@@ -44,3 +44,6 @@
 2026-12-17 14:52 | claude | - | idle | không có commit code
 2026-12-17 15:15 | gemini | U-17 | done | unity: [U-17] art: fix Home cold-start layout, Map/HUD overlaps, UI tween null-safety, Toa
 2026-12-17 15:22 | claude | cg-good-20261217-151526-24261-27471 | pass | chấm PASS (unity/.loop/reports/test-20261217-1515.md)
+2026-12-17 15:50 | gemini | U-16 | done | unity: [U-16] art: sync Pause with Settings, anchor Win sparkles, Hard/Boss Home + HUD + M
+2026-12-17 15:59 | claude | cg-good-20261217-155048-24261-27916 | pass | chấm PASS (unity/.loop/reports/test-20261217-1550.md)
+2026-12-17 15:59 | gemini | - | skip | xung đột khi gộp wt-gemini vào ws-unity
