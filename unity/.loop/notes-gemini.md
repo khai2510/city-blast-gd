@@ -1,7 +1,7 @@
-# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 20:05
+# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 20:32
 
 ## Trạng thái đồng bộ
-- Đã gộp `ws-unity` (`d753356`, gồm U-30/U-32/U-13/U-19/U-47 đã PASS + U-31 PREP + dòng QUEUE `U-33b`) vào `wt-gemini` (`286bb44`) sạch, 0 xung đột.
+- Đã gộp `ws-unity` (`7ecbbc0`, gồm `U-31` PASS `9263a1e`, `U-18` `1221330`, dòng QUEUE `U-48`) vào `wt-gemini` (`4fa00bc`) sạch, 0 xung đột.
 - Không sửa `unity/.loop/QUEUE.md` trong PREP để tránh xung đột gộp với nhánh `wt-claude`.
 
 ## 1. Đã chuẩn bị xong trong `wt-gemini` cho `U-12a` (M0, ưu tiên) + `U-12` (M2) — `CameraRig.cs`
@@ -55,13 +55,29 @@ Toàn bộ thay đổi nằm trong vùng Art của Gemini (`Assets/Resources/UI/
    - **Chiếu sáng & tách khối hybrid casual:** cân bằng sáng 3 mặt (`top ~1.06`, mặt nắng `~0.99`, mặt nghiêng `~0.88`, bóng ấm `~0.58`) bằng wrap-Lambert nhẹ trên mặt đứng khối nhà (giữ nguyên độ sáng nền cỏ/cát không cháy sáng), tăng độ tươi màu nhẹ (`+9%`), và vát mép `innerChamfer` + `edgeCrease` giảm dần theo `fwidth` (chống răng cưa ở xa, ~8 ALU/pixel, giữ ≥ 55 fps).
    - *(Đề xuất nhỏ cho Claude ở QUEUE sau)*: trong `Sim.cs:TexKeyFor`, map thêm `bkw`/`g7bk`/`g7bkw` → `tx-brick` để các mặt tường gạch không phủ `kd` cũng hiện vân gạch đất nung trực tiếp.
 
+## 5. Đã chuẩn bị xong `U-34` (M0, `ready`, ăn khớp `U-31`) + dọn cảnh báo `U-18` phần Art — `Fx.cs`, `CameraRig.cs`, `UIKit.cs`, 3 shader `Blast*.shader`
+Toàn bộ thay đổi nằm trong vùng Art của Gemini (`Assets/Scripts/Fx.cs`, `CameraRig.cs`, `UIKit.cs`, `Assets/Resources/Shaders/BlastFireball.shader`, `BlastSmoke.shader`, `BlastShockwave.shader`), giữ nguyên 100 % chữ ký public của `Fx` và `CameraRig`, không đụng `Game.cs`/`Sim.cs`:
+1. **3 shader VFX nhẹ tối ưu Built-in RP (không biến xanh neon trên cỏ, chịu sương mù, ~10–12 ALU/pixel):**
+   - `CityBlast/BlastFireball` (`BlastFireball.shader`): đọc flipbook `2×2` (`256×256` procedural trong `Fx.Awake()`), ánh xạ nhiệt độ vật đen (lõi trắng nóng `#FFFDE0` → vàng mặt trời `#FFD438` → cam rực `#FF661A` → viền than đỏ `#7A1C0F`), pha alpha-blend tương phản cao cả trên nền trời sáng & cát nắng.
+   - `CityBlast/BlastSmoke` (`BlastSmoke.shader`): đọc atlas `2×2` 4 dáng mây nhiều thùy (`256×256` procedural, `RG = normal`, `B = độ dày`, `A = biên mềm`), chiếu nắng theo hướng mặt trời thật `_WorldSpaceLightPos0` quy chiếu vào không gian camera (nóc sáng kem ấm, bụng bóng ấm nâu xám), giữ góc xoay `±26°` để mây không bao giờ lộn ngược ánh sáng.
+   - `CityBlast/BlastShockwave` (`BlastShockwave.shader`): sóng áp suất cầu + sóng mặt đất có mép trước sáng rực & vệt khí mờ phía sau (không dùng additive làm ám xanh cỏ).
+2. **Hiệu ứng nổ & vật liệu chân thực theo nhịp `U-31` (`Fx.cs`):**
+   - **Đọc vật liệu & khối lượng tự động từ `Sim` (chỉ đọc, không sửa `Sim.cs`/`Game.cs`)**: `Blast` quét `sim.blocks` trong bán kính `0.85 R` (đúng công thức web `mfxBoomTint`/`jBoom`) để đổi màu khói/bụi theo vật liệu (gỗ mùn cưa vàng mật `#F2E0BC`, gạch đất nung `#E6A88C`, đá vôi `#F1DDB0`, bê tông `#DCD9D2`, kính `#E6F5FB` + tia lóe sao, thép `#BAC3CE` + mưa tia lửa, thùng dầu đỏ `#524F58` + cầu lửa đỏ đậm hơn).
+   - **Mảnh vụn 3D chỉ để nhìn (`MaxDebris = 180`, 1 draw call `Graphics.DrawMeshInstanced` dùng `HybridCasualToy`):** thanh dăm gỗ dài nảy cao (`rest 0.44`), viên gạch đặc (`0.15`), mảnh kính phẳng (`0.30`), khối đá/bê tông (`0.10–0.12`), bay xuyên tâm từ điểm nổ & điểm gãy, **nảy đất 1 lần**, cập nhật theo `Time.deltaTime` nên khớp hoàn toàn hit-stop `0.06 s`, TIMBER slow-mo `0.35×` và tua nhanh `3×`.
+   - **Bụi dâng theo khối lượng khi khối lớn chạm đất (`Landing`):** đo `mass` & diện tích đáy của `Member` vừa rơi xuống đất (khối lớn U-31 `mass ≥ 800 kg` hoặc đáy `≥ 1.8 m` bung sóng bụi vòng tròn lớn + 4–6 cuộn bụi nổi + sỏi văng + rung nhẹ `CameraRig.SmallBoom` có chống dồn `0.18 s`, tắt hoàn toàn khi `reduceMotion`). Ghi toạ độ rơi vào `landPts` để `SettleCloud` bốc đúng từ đống đổ nát.
+   - **Tuân thủ `reduceMotion` (`PORT-NOTES §3`):** giảm 50 % hạt & mảnh 3D, tắt `blastLight`, tắt bụi nền `motes`, tắt rung chạm đất.
+3. **Nâng cấp rung nổ `CameraRig.cs` (`U-34`):**
+   - Phân tầng tần số rung (trầm `17/23 Hz` + gắt `41/67 Hz`) cho lực nổ nặng tay hơn; thêm giật nghiêng ngắn `boomRoll` (`±0.85°`, tắt trong `0.22 s`, đổi dấu từng quả TNT trong đợt) và cú hích hướng xuống `kickPx` giảm bậc hai. Giữ 0 rung/kick/roll khi `reduceMotion = true`.
+4. **Dọn cảnh báo compile `U-18` phần Art:** thêm `[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]` trên `Fx` (`Fx.cs`) và `UI` (`UIKit.cs`), không đổi hành vi (`ResetStatics` giữ nguyên).
+
 ## Việc cần làm ở lượt `GO ROLE=build` tiếp theo (trong Unity MCP)
-1. Sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`, gọi `refresh_unity` và kiểm `read_console`: phải **0 lỗi compile, 0 cảnh báo** trong `CameraRig.cs` và `HybridCasualToy.shader` (`ShaderUtil.ShaderHasError == false`).
+1. Sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`, gọi `refresh_unity`, commit 3 file `.meta` Unity sinh cho `BlastFireball.shader`, `BlastSmoke.shader`, `BlastShockwave.shader`, và kiểm `read_console`: phải **0 lỗi compile, 0 cảnh báo** ở mọi file Art (`Fx.cs`, `CameraRig.cs`, `UIKit.cs`) và `ShaderUtil.ShaderHasError == false` cho cả 4 shader (`HybridCasualToy`, `BlastFireball`, `BlastSmoke`, `BlastShockwave`).
 2. Vào Play mode (`1080×1920`), kiểm tra & chụp ảnh:
    - **`U-12a`/`U-12` (`unity/mac-shots/u12/`)**: L1–L5 Plan (góc 45° khớp web, L1 tách 2 tháp rõ, hết sương xanh mờ L2–L5, không nhảy `dist`), kiểm xoay camera `DragBegin/Move/End`, L1/L3/L5 Count→TIMBER→Settle→Done (`fuseK ~0.97`, `timberYaw -0.12 rad`, `dollyK [0.82,1.15]`, `reduceMotion=true`).
-   - **`U-33b` (`unity/mac-shots/u33b/`)**: chụp L1–L5 cùng góc trước/sau (so cạnh `u30`/`u33`), thêm **L11** (gạch), **L15** (nhà xanh bảo vệ: tường xanh sáng + mái xanh đậm + cửa vàng + Fresnel nhẹ), **L18/L25** (thùng nhiên liệu đỏ nổi bật), **L23** (kính), **L34** (thép + hỗn hợp); đo `UnityStats.renderTime` lúc sập L1/L3/L5 đảm bảo fps editor ≥ 55.
+   - **`U-33b` (`unity/mac-shots/u33b/`)**: chụp L1–L5 cùng góc trước/sau (so cạnh `u30`/`u33`), thêm **L11** (gạch), **L15** (nhà xanh bảo vệ: tường xanh sáng + mái xanh đậm + cửa vàng + Fresnel nhẹ), **L18/L25** (thùng nhiên liệu đỏ nổi bật), **L23** (kính), **L34** (thép + hỗn hợp).
+   - **`U-34` (`unity/mac-shots/u34/`)**: chụp chuỗi nổ **L1, L3, L5** ở các mốc `+0.08 s` (chớp sáng + cầu lửa flipbook + sóng xung kích), `+0.35 s` (khói vật liệu + mảnh gỗ 3D bay & nảy), `+1.5 s` (bụi dâng khi khối lớn U-31 chạm đất), kiểm `reduceMotion=true` (0 rung/ánh sáng, -50 % hạt); đo `UnityStats.renderTime` lúc sập L1/L3/L5 đảm bảo **fps editor ≥ 55**.
    - *(Ghi chú phụ)*: kiểm bóng đổ mặt đất ở L2–L5 (`App.cs:43` `shadowDistance = 140f` khi `D = 144–188 m`).
 3. Cập nhật `unity/.loop/QUEUE.md`:
-   - Đánh dấu `U-12a` + `U-12` + `U-33b` + `U-41` → `awaiting test`.
+   - Đánh dấu `U-12a` + `U-12` + `U-33b` + `U-34` + `U-41` → `awaiting test`.
    - Cập nhật `U-25` Bước 1 → done (`research-20261217-backlog-gemini.md`) và chép 4 dòng đề xuất `U-35..U-38` vào bảng QUEUE.
-4. Ghi `handoff.md` (nêu rõ `U-12a/U-12`, `U-33b`, `U-41`), thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.
+4. Ghi `handoff.md` (nêu rõ `U-12a/U-12`, `U-33b`, `U-34`, `U-41` + dọn warning `U-18` phần Art), thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.

@@ -25,6 +25,7 @@ namespace CityBlast
         public static Color Hex(string h) { return ColorUtility.TryParseHtmlString(h, out var c) ? c : Color.magenta; }
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep ResetStatics behaviour
     public static class UI
     {
         public const float RefW = 393f;
