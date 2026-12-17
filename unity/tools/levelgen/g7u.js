@@ -176,4 +176,91 @@
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*DX + 2, d:2*DZ + 2 };
   };
+
+  // ==================================================================================================================
+  // U2 · Spire Belfry (slot 2): a shingled timber bell tower with a needle spire on a 4-leg gate, a log church behind it on the
+  // axis, two timber farmhouses either side. Lesson: "Break two tower legs on the same side." Spec: unity/levels-gd/U2 (PA1).
+  // ==================================================================================================================
+  var K2 = { leg:0x6A3626, legD:0x4E2519, shin:0x4D3A30, shinL:0x584236, log:0xB07C4C, logD:0x8A5E36, farm:0xD4AC76, gold:0xE5B234, glass:0x5E7B8C, lit:0xFFD98A, white:0xEFE6D2 };
+  MEMBERS.g7uShin = Object.assign({}, MEMBERS.g7roofL || MEMBERS.wwall, { color:K2.shin }); MATS.g7uShin = MATS.g7roofL || MATS.wwall || MATS.concrete;
+  function storeyK(y0, h, hx, hz, nx, nz, fl, split, tw, skin, hpK){
+    var st = H.boxSt({ y0:y0, h:h, hx:hx, hz:hz, nx:nx, nz:nz, pw:0.7, mw:0.55, fl:fl, MT:api.mat("wood"), deck:"mdW", skin:skin || "wall", mat:"wood", wall:"wwall",
+      split:split || [1, 1], dk:0.4, tp:K2.leg, td:K2.logD, tw:tw });
+    st.walls.forEach(function(w, k){ dressWall(w, k, w.a1face === "z+" && Math.abs(w.spawn.x) < 1.2); });
+    if(hpK) { st.piers.forEach(function(p){ p.hp = p.hp0 = p.hp*hpK; }); st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*hpK; }); }
+    return st;
+  }
+  // a gable roof (members): slabs stacked to a ridge along z (alongZ) or x; the sloped shingle planes + eave trim are decor
+  function gable(y, w, d, h, n, alongZ, fl, col, colD){
+    var out = [], y0 = y, lw = alongZ ? w : d, ll = alongZ ? d : w, dh = h/n;
+    for(var k = 0; k < n; k++){ var f = 1 - k/n, a = Math.max(0.8, lw*f), b = ll - 0.2*k;
+      out.push(mem("g7uShin", 0, y + dh/2, 0, alongZ ? a : b, dh, alongZ ? b : a, fl, null, null, colD)); y += dh; }
+    var sl = Math.atan2(h, lw/2), plen = Math.hypot(h, lw/2) + 0.5;
+    [-1, 1].forEach(function(s){ var host = out[Math.min(1, n - 1)];
+      if(alongZ) kq(host, "box", col, s*lw/4, y0 + h/2 + 0.12, 0, plen, 0.24, ll + 0.6, 0, 0, -s*sl);
+      else kq(host, "box", col, 0, y0 + h/2 + 0.12, s*lw/4, ll + 0.6, 0.24, plen, 0, s*sl, 0);
+      kd(out[0], "box", K2.legD, alongZ ? s*(lw/2 + 0.1) : 0, y0 + 0.1, alongZ ? 0 : s*(lw/2 + 0.1), alongZ ? 0.2 : ll + 0.6, 0.2, alongZ ? ll + 0.6 : 0.2); });
+    kd(out[n - 1], "box", K2.legD, 0, y + 0.1, 0, alongZ ? 0.35 : ll + 0.7, 0.3, alongZ ? ll + 0.7 : 0.35);   // ridge board
+    out.top = y; return out;
+  }
+  // A: the belfry. Legs at (±P.lx, ±P.lz), P.lh tall; the gate frame + deck = bg0, the tower on it = bg0 + 1 (rests, tips off)
+  V5_PARTS.g7uBelfry = function(P){
+    var n0 = blocks.length, lx = P.lx || 3.0, lz = P.lz || 4.0, lh = P.lh || 7.4, lw = 0.85, bg0 = P.bg0 || 71, i;
+    var base = addBlock(0, -0.25, 0, 2*lx + 2.2, 0.5, 2*lz + 2.2, "base", {anchor:true}); kd(base, "box", K2.white, 0, 0.1, 0, 2*lx + 2.0, 0.2, 2*lz + 2.0);
+    var legs = [];
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(q, k){ var p = mem("wpost", q[0]*lx, lh/2, q[1]*lz, lw, lh, lw, 0, q[0] > 0 ? 1 : 0, q[1] > 0 ? 1 : 0, K2.leg);
+      p.a1x = q[0]*lx; p.a1z = q[1]*lz; legs.push(p); kd(p, "box", 0x8E9299, q[0]*lx, 0.3, q[1]*lz, lw + 0.4, 0.6, lw + 0.4); });
+    // the gate frame on the leg tops: two x beams (front / back), two z beams between them (members), knee braces (decor)
+    var fy = lh + 0.3, fr = [];
+    [-1, 1].forEach(function(s){ fr.push(mem("wpost", 0, fy, s*lz, 2*lx + lw + 0.4, 0.6, lw, 1, null, null, K2.legD)); });
+    [-1, 1].forEach(function(s){ fr.push(mem("wpost", s*lx, fy, 0, lw, 0.6, 2*lz - lw - 0.02, 1, null, null, K2.legD)); });
+    legs.forEach(function(p){ var sx = Math.sign(p.spawn.x), sz = Math.sign(p.spawn.z);
+      bar(p, K2.legD, p.spawn.x, lh - 2.2, p.spawn.z, p.spawn.x - sx*1.6, lh - 0.1, p.spawn.z, 0.26);
+      bar(p, K2.legD, p.spawn.x, lh - 2.2, p.spawn.z, p.spawn.x, lh - 0.1, p.spawn.z - sz*1.6, 0.26); });
+    var deck = mem("mdW", 0, lh + 0.6 + 0.2, 0, 2*lx + 1.2, 0.4, 2*lz + 1.0, 1, null, null, K2.logD);
+    deck.hp = deck.hp0 = deck.hp*4; fr.forEach(function(b){ b.hp = b.hp0 = b.hp*4; });
+    bgSet(n0, bg0);
+    // the tower: a shingled shaft (2 storeys), the skirt roof at its foot, the open bell storey with a rail and the bell, the spire
+    var nT = blocks.length, y = lh + 1.0, hx = 2.5;
+    var s1 = storeyK(y, 4.8, hx, hx, 2, 2, 2, [1, 1], K2.shin, "wall", 3); y += 4.8;
+    var s2 = storeyK(y, 4.8, hx, hx, 2, 2, 3, [1, 1], K2.shinL, "wall", 3); y += 4.8;
+    [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(q){ var X = !!q[0], h0 = H.near(s1.walls.concat(s1.piers), q[0]*hx, q[1]*hx);   // skirt roof (decor)
+      kq(h0, "box", K2.shin, q[0]*(hx + 0.6), lh + 1.6, q[1]*(hx + 0.6), X ? 1.6 : 2*hx + 2.4, 0.2, X ? 2*hx + 2.4 : 1.6, 0, X ? 0 : -q[1]*0.55, X ? q[0]*0.55 : 0); });
+    var sb = storeyK(y, 4.0, hx, hx, 2, 2, 4, [1, 1], K2.shin, "open", 3);   // same size as the shaft (its posts stand on the shaft deck); the rail shows the overhang
+    railRect(sb.piers, 0, 0, y, 2.9, 2.9, 0.75, K2.leg);
+    kd(sb.decks[0], "icyl", K2.gold, 0, y + 2.6, 0, 1.3, 1.3, 1.3); kd(sb.decks[0], "icyl", K2.legD, 0, y + 3.4, 0, 0.9, 0.3, 0.9);   // the bell
+    y += 4.0;
+    // the needle spire: five shingled sections tapering 4.8 -> 0.9 m (members: it comes down in long pieces)
+    var sp = [[4.8, 2.6], [3.7, 2.4], [2.7, 2.2], [1.8, 2.0], [1.0, 2.0]], spire = [];
+    sp.forEach(function(q, k){ var b = mem("g7uShin", 0, y + q[1]/2, 0, q[0], q[1], q[0], 5, null, null, k % 2 ? K2.shinL : K2.shin); spire.push(b);
+      var nx2 = k + 1 < sp.length ? sp[k + 1][0] : 0.5;
+      [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(q2){ var X = !!q2[0], sl = Math.atan2((q[0] - nx2)/2, q[1]);   // the taper (decor planes)
+        kq(b, "box", K2.shin, q2[0]*(q[0] + nx2)/4, y + q[1]/2, q2[1]*(q[0] + nx2)/4, X ? 0.12 : (q[0] + nx2)/2 + 0.1, q[1] + 0.02, X ? (q[0] + nx2)/2 + 0.1 : 0.12, 0, X ? 0 : q2[1]*sl, X ? -q2[0]*sl : 0); });
+      y += q[1]; });
+    kd(spire[4], "sph", K2.gold, 0, y + 0.45, 0, 0.9, 0.9, 0.9);
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(spire[0], "cone", K2.shin, q[0]*2.7, y - 11.2 + 1.7, q[1]*2.7, 0.9, 3.4, 0.9); kd(spire[0], "sph", K2.gold, q[0]*2.7, y - 11.2 + 3.5, q[1]*2.7, 0.3, 0.3, 0.3); });
+    bgSet(nT, bg0 + 1);
+    return { w:2*lx + 2, d:2*lz + 2 };
+  };
+  // B: the log church, P.hx x P.hz, two 5 m log storeys (corner + mid posts), a steep gable along z, a small onion-less turret (decor)
+  V5_PARTS.g7uLogChurch = function(P){
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 9.0;
+    addBlock(0, -0.25, 0, 2*hx + 0.8, 0.5, 2*hz + 0.8, "base", {anchor:true});
+    var s1 = storeyK(0, 5.0, hx, hz, 2, 3, 0, [1, 3], K2.log); var s2 = storeyK(5.0, 5.0, hx, hz, 2, 3, 1, [1, 3], K2.log);
+    [s1, s2].forEach(function(st){ st.walls.forEach(function(w){ for(var k = 0; k < 6; k++) onF(w, "ibox", K2.logD, 0, -w.half[1] + 0.4 + k*0.8, 2*Math.max(w.half[0], w.half[2]) - 0.1, 0.08, 0.1); }); });   // log courses
+    var r = gable(10.0, 2*hx + 1.4, 2*hz + 0.6, 6.0, 4, true, 2, K2.shin, K2.shinL);
+    kd(r[3], "cone", K2.shin, 0, r.top + 1.2, hz*0.55, 1.0, 2.4, 1.0); kd(r[3], "sph", K2.gold, 0, r.top + 2.6, hz*0.55, 0.5, 0.5, 0.5);
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+  // C / D: a two-storey timber farmhouse, P.hx x P.hz, a steep gable along x
+  V5_PARTS.g7uFarmhouse = function(P){
+    var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.5;
+    addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    storeyK(0, 4.0, hx, hz, 2, 2, 0, [1, 1], K2.farm); storeyK(4.0, 4.0, hx, hz, 2, 2, 1, [1, 1], K2.farm);
+    var r = gable(8.0, 2*hx + 1.0, 2*hz + 0.4, 5.0, 4, false, 2, K2.shin, K2.shinL);
+    kd(r[0], "box", K2.white, 0, 9.6, hz + 0.25, 1.0, 1.0, 0.08); kd(r[0], "lit", K2.lit, 0, 9.6, hz + 0.3, 0.7, 0.7, 0.05);   // gable window
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
 })();

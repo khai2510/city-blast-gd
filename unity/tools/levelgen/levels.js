@@ -27,4 +27,28 @@ const U1 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['A'] }   // check.js: lesson posts that must show from the opening 45° view
 };
-module.exports = { 1: U1 };
+const U2 = {
+  name: 'Spire Belfry', bp: 'U2', slot: 2, tier: 'T', f: 12, kind: 'scene', hero: 'A,B,C,D', heroId: 'U-U2', teaches: 'wood',
+  target: 0.85, yaw: 0, d: 1,
+  // two legs side by side (reach 1.6 gaps: the 6 m / 8 m sides are neighbours, the 10 m diagonal is not): the tower tips that way
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5 }, B: 'crush', '*': { preset: 'stiff-tip', reach: 1.6, shove: 2 } },
+  sf: [],
+  pattern: 'tutorial (BLAST card): a needle-spire belfry on a 4-leg gate in front of a log church; two back legs and the spire falls along the church roof; each farmhouse takes its two front corner posts',
+  parts: [
+    { id: 'A', kind: 'g7uBelfry', x: 0, z: 10, bg0: 71 },
+    { id: 'B', kind: 'g7uLogChurch', x: 0, z: -6, bg: 73 },
+    { id: 'C', kind: 'g7uFarmhouse', x: -11.5, z: 3.5, bg: 74 },
+    { id: 'D', kind: 'g7uFarmhouse', x: 11.5, z: 3.5, bg: 75 }
+  ],
+  charges: { tnt: 10 }, tntStart: 10,
+  hint: 'A:z+', tip: '', dud: 'Not yet. Two legs side by side!',
+  ftip: 'Break two tower legs on the same side.',
+  lesson: { check: [[]] },
+  // A:z- floor 0 = the two back legs (x ascending); C / D / B:z+ = the two front corner posts. Unity's L2 hand: sol[0], sol[1]
+  sol: [['tnt', 'A:z-', 0, 0], ['tnt', 'A:z-', 0, 1], ['tnt', 'C:z+', 0, 0], ['tnt', 'C:z+', 0, 1], ['tnt', 'D:z+', 0, 0], ['tnt', 'D:z+', 0, 1], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1]],
+  bot: { hints: [['A', 'A:z-', 1], ['A', 'A:z-', 1], ['A', 'C:z+', 1], ['A', 'D:z+', 1]] },
+  batch: 2,
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['A'] }
+};
+module.exports = { 1: U1, 2: U2 };
