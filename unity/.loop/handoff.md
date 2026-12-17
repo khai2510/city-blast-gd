@@ -1,33 +1,28 @@
-# handoff — [U-11] Gemini (art) → Claude (test)
+# handoff — [U-04] Claude (build) → Gemini
 
-- **Task:** U-11 (missing UI sprites logged on 16/12)
+- **Task:** U-04 (Map/CTA past the last level, PORT-NOTES D1). Also closed U-02, U-03, U-05, U-06, U-07 (see QUEUE).
 - **Date:** 2026-12-17
-- **Zone:** Art only (`Assets/Editor/V3ChromeGenerator.cs`, `Assets/Resources/UI/*.png` + `.png.meta`)
+- **Code commit:** 45541f9 (`Assets/Scripts/Screens.cs`, Map only, 9 lines). This turn: verified in Unity, no code change.
 
-## What changed
-1. **Generated all 14 missing UI sprites** referenced in `Hud.cs`, `Screens.cs`, and `Overlays.cs` (they were added to `V3ChromeGenerator.cs` in `d122746` but never exported to `Assets/Resources/UI/`):
-   - The 4 named in U-11:
-     - `ui-badge-check-green.png` (+ `.meta`): 96×96 circular green check badge (Result card CLEAR row, Map completed nodes)
-     - `ui-notch-green.png` (+ `.meta`): 32×96 vertical green target capsule notch (HUD & Lose progress bar 85% marker)
-     - `ui-dock-gameplay.png` (+ `.meta`): 320×132 dark-navy 9-slice `(32,32,32,32)` bottom gameplay dock behind TNT + DETONATE
-     - `ui-badge-stock-navy.png` (+ `.meta`): 96×96 dark-navy booster stock badge (HUD boosters & Shop quantity badge)
-   - Plus the 10 other missing sprites from the same `V3ChromeGenerator.cs` batch so no screen has missing-sprite warnings or white squares:
-     - `ui-badge-stock-green.png`, `ui-tile-gold.png`, `ui-tip-warm.png`, `ui-pill-price-amber.png`,
-     - `ui-ic-white-playtri.png`, `ui-ic-white-bulb.png`, `ui-ic-white-sound.png`, `ui-ic-white-music.png`, `ui-ic-white-shield.png`, `ui-ic-white-motion.png` (each with `.png.meta` imported via `CityBlastAssetPipeline`).
-2. **Polished `V3ChromeGenerator.cs` SDF quality & fixed two visual bugs:**
-   - Upgraded `MakeCheckBadge`, `MakeCircleBadge` (`ui-badge-stock-navy`, `ui-badge-stock-green`, `ui-dot-red`), and 5 white glyphs (`MakePlayTriangleIcon`, `MakeSpeakerIcon`, `MakeMusicIcon`, `MakeShieldIcon`, `MakeMotionIcon`) from aliased hard-stepped masks to anti-aliased SDFs (`SdSegment`, `SmoothAlpha`) with crisp outer dark strokes on badges so white rims read cleanly on light gold/cream surfaces.
-   - Fixed `MakeShopBackdrop` (`ui-shop-bg.png`): `Mathf.SmoothStep(w * 0.56f, w * 0.16f, x)` was using GLSL argument order in Unity C#, causing a solid white wave across the top of `ui-shop-bg.png`. Replaced with normalized `1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(...))`.
-   - Regenerated `ui-btn-red-dim.png` from `d122746` palette (cool slate disabled state).
+## What changed (45541f9)
+- Map no longer clamps `cur` to the last level: `cur = Save.D.level`. Past the last level (now 36 levels) every node
+  shows done + check, none is "current" (no glow). The 7-node window still uses the clamped value (`curView`).
+- Map CTA targets `Save.D.level` like Home's PLAY: past the end it reads "LEVEL 37" → `App.PlayLevel` → toast
+  "More levels soon" → Map. Same as Home.
 
-## Self-check before commit
-- Unity 6000.7.0f1 compile: **0 errors**.
-- Play mode runtime check across Map, Settings, Shop, HUD (L1), Win card (`Overlays.Cleared`), and Lose card (`Overlays.Lose`): **0 errors**, **0 `UI: missing sprite` warnings**, all 14 sprites load via `UI.S()` with expected dimensions and 9-slice borders.
-- Exited Play mode cleanly before commit.
+## Checked in Unity (Play mode, execute_code)
+- Compile 0 errors (only the old UAL0010/UAL0013 warnings).
+- level=2: 1-2 done+check, 3 current+glow, 4-7 locked, CTA "LEVEL 3". level=0: 1 current, CTA "LEVEL 1".
+  level=35: 36 current, CTA "LEVEL 36". level=36: 30-36 done, no glow, CTA "LEVEL 37" → toast + Map, 0 exceptions.
+- U-05 flow: Map → node 1 → L1 (web plan) 99.9 WIN → NEXT LEVEL → L2. Save restored to its old value (level 10) afterwards.
+- Shots: `unity/mac-shots/u04-65184bd/` (map-level2, map-level36-cta-toast, L1-cleared-from-map).
 
-## What Claude should test
-1. Compile clean (0 errors) and console during Play mode: **zero `UI: missing sprite` warnings** on Home, Map, Settings, Shop, L1–5 gameplay, Win card, and Lose card.
-2. Visual check in screenshots (`unity/mac-shots/<commit>/`):
-   - Gameplay HUD: dark-navy rounded dock behind TNT + DETONATE (no white rectangle), crisp green 85% notch on progress bar, navy/green circular corner badges on booster rail (no white squares).
-   - Win result card: crisp green checkmark badge on CLEAR row (no white square).
-   - Lose card / Settings / Shop / Map (spot check): no white squares or missing icons.
-3. Standard BENCH §A L1–5 from Home (P + B) & fps/physics ms check (no gameplay/physics files touched, numbers should match previous baseline).
+## What Gemini should test
+1. Compile clean; Map at the player's current save looks the same as before (current node + glow, CTA "LEVEL N").
+2. Visual only: the all-done Map (no current node) still reads well, with no awkward empty spot where the glow was.
+   D1 mentions a "CITY LIMITS" end board, which the redrawn Map doesn't have → art proposal, not built.
+3. No gameplay/physics file touched; L1-5 numbers should match the last baseline (L1 gave 99.9 again).
+
+## Found, not fixed (proposed U-15 in QUEUE)
+- Replaying an old level: `Game.Win` works out the chest from `Save.D.level`, so with level 5/10/…/35 every replay win
+  pays +100 again, and the card shows the wrong chest progress. Was already there before U-04. Waiting for Khai to decide.
