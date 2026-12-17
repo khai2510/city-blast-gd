@@ -1,5 +1,34 @@
 # notes-claude — chuẩn bị ngoài lượt (wt-claude)
 
+## 2026-12-17 ~17:30 PREP: U-30 đối chiếu web/Unity (L1–5)
+- Gộp ws-unity sạch (U-14/U-15 PASS ở `test-20261217-1704`; QUEUE đã ghi done). U-40 chờ duyệt, U-41/42 chờ Figma
+  → việc ready kế: **U-30**.
+- **Phía web xong** (chạy từ phiên trước, giờ commit `2e125f6`): `unity/mac-shots/u30/web-ref.json` + `web-L{1..5}-{plan,1s,3s,end}.png`.
+  Tóm tắt web: trước BLAST drift 0 / vmax 0 / mất 0 bond cả 5 màn. Kết wave (+5.6/+8.1/+6.4/+7.6/+7.6 s):
+  bonds còn 16/178, 23/676, 20/625, 9/597, 2/583; mảnh 60 (chạm trần); mảnh lớn nhất 26/11/9/10/8 % khối lượng; plates 50/80/73/27/52.
+- Tool `unity/tools/web-ref-collapse.js` **vẫn để untrack**: `.js` ngoài `allowed()` của relay (Claude chỉ `Assets/*`, `unity/*.md`).
+  Report sẽ ghi lệnh chạy; cần Lead/Khai cho phép `unity/tools/` thì commit sau.
+- **Code `1870320` (chưa compile):** `Sim.cs` thêm `Probe(pct, phase)` → JSON giống `snap()` web (+ `rubble` riêng Unity),
+  `ProbePoses()`, `ProbePre(p0, bonds0)`, `ProbeBonds()`. Chỉ đọc, không đổi lối chơi. Dùng hàm `F(float)` static riêng trong Sim
+  (MiniJson có extension `F(this object,…)` — gọi không qua đối tượng nên không đụng nhau; nếu compile báo mơ hồ thì đổi tên `Fx2`).
+
+### Kế hoạch lượt Claude tới (Unity MCP)
+1. Compile 0 lỗi (Sim.cs). Không cần Gemini chấm gameplay vì không đổi lối chơi, nhưng commit vẫn qua gate như thường.
+2. Mỗi màn L1–5 (execute_code, Step, `Time.captureFramerate = 60`): `App.I.PlayLevel(i)` → chờ `Phase.Plan` →
+   `game = Object.FindFirstObjectByType<Game>()`, reflection `PlacePlan()` → `probe.plan = sim.Probe(0,"plan")`;
+   `p0 = sim.ProbePoses(); b0 = sim.ProbeBonds()`; Step 60 frame → `pre = sim.ProbePre(p0,b0)`; chụp `unity-L<n>-plan.png`.
+   Reflection `Blast()` → Step tới khi `firstBlastT >= 0` (field private) và sim.gameT > firstBlastT; ghi `tBlast`.
+   Step tới `gameT - firstBlastT >= 1` → Probe + ảnh `1s`; `>= 3` → Probe + ảnh `3s`; tiếp tới khi phase rời Settle/Booster
+   (Done/Plan): Probe ngay frame trước = `end`, frame sau = `after`; ảnh `end`. pct = field private `pct` của Game.
+   Lưu ý: Unity Step = frame thật có slow-mo/FF (gameT là giờ sim), web dùng step(60)=1 s sim → so theo **gameT từ nổ đầu**.
+3. Ảnh: `ScreenCapture` → `Temp/shots`, `sips -Z 960` → `unity/mac-shots/u30/unity-L<n>-{plan,1s,3s,end}.png` (≤ 1 MB).
+   Có thể ẩn HUD giống web (web ẩn thẻ kết quả) — nếu không ẩn được thì ghi chú.
+4. Report `unity/.loop/reports/research-<YYYYMMDD-HHMM>-u30.md`: bảng web vs Unity mỗi màn (pre drift/vmax/bondsLost;
+   bonds/members/frags/pieces/plates/big share+size/pct ở +1 s, +3 s, end; t kết wave), cặp ảnh, rồi danh sách chênh lệch
+   xếp theo mức nặng. Thêm phần "web vẽ mà export không có": so `web-L*-plan.png` với `unity-L*-plan.png` (mái, viền, trang trí,
+   mesh không phải hộp, cỡ hiển thị ≠ collider) — đọc `unity/tools/export-levels.js` xem xuất những gì. Kết luận làm đầu vào U-31/U-32.
+5. Chạy mỗi màn 2 lần nếu kịp (PhysX dao động, nhất là L3). Không sửa vật lý trong U-30.
+
 ## 2026-12-17 PREP: U-40 spec L1–5 mới (chỉ tài liệu, không đụng Unity)
 - Đã gộp ws-unity (sạch). Việc ready đầu tiên của Claude theo bảng: U-40. U-14/U-15 đã PASS (last_verdict PASS).
 - Viết 5 spec + bảng tổng: `unity/levels-gd/README.md`, `unity/levels-gd/U1..U5/1-GD-SPEC.md`
