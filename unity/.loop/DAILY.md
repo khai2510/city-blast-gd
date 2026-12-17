@@ -58,3 +58,4 @@
 2026-12-17 17:49 | gemini | - | skip | skip mcp-down: mcpforunity://instances chỉ thấy 'My project@dd1c2552fb0bc9e9' (instance_count=1, kiểm 2 lần), không có CityBlastU
 2026-12-17 17:50 | gemini | - | skip | lượt test không ra report
 2026-12-17 18:25 | gemini | cg-good-20261217-180509-93258-18937 | pass | chấm PASS (unity/.loop/reports/test-20261217-1820.md)
+2026-12-17 18:25 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
