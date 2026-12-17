@@ -337,6 +337,7 @@ turn(){
   if [ -n "$reason" ]; then daily "$who" - skip "$reason"; log "$who skip: $reason"; return; fi
 
   pre="cg-pre-$stamp"; git tag "$pre"
+  [ "$role" = build ] && echo "$who" > "$RUN/last-build"
   snapshot_dirty
   # chuẩn bị của bên kia chạy song song trong worktree của nó
   if [ "$who" = claude ]; then stop_claude_prep; rm -f "$P" "$P.started"; touch "$P"
@@ -442,6 +443,13 @@ next_agent(){   # ai đi lượt sau
   local awaiting author last
   awaiting=$(st_get commit_awaiting_verdict); author=$(st_get awaiting_author)
   if [ -n "$awaiting" ] && [ "$awaiting" != none ]; then [ "$author" = claude ] && echo gemini || echo claude; return; fi
+  # Supervisor 17/12 22:50: luân phiên lượt build. Trước đây Gemini chỉ được build khi Claude không có
+  # code, nên từ 18:52 wt-gemini không được gộp (đói lượt build). Bên vừa build xong nhường bên kia.
+  local lb ahead
+  lb=$(cat "$RUN/last-build" 2>/dev/null)
+  if [ "$lb" = gemini ]; then echo claude; return; fi
+  ahead=$(git rev-list --count "$BRANCH..wt-gemini" 2>/dev/null || echo 0)
+  if [ "${ahead:-0}" -gt 0 ]; then echo gemini; return; fi
   last=$(cat "$RUN/last" 2>/dev/null)
   [ "$last" = claude ] && echo gemini || echo claude
 }
