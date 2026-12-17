@@ -427,7 +427,10 @@
     // X braces (decor) on the four leg faces
     for(var k = 0; k < 4; k++){ var q0 = legs[[0, 1, 3, 2][k]], q1 = legs[[1, 3, 2, 0][k]];
       bar(q0, K5.leg, q0.spawn.x, 0.6, q0.spawn.z, q1.spawn.x, lh - 0.4, q1.spawn.z, 0.22); bar(q1, K5.leg, q1.spawn.x, 0.6, q1.spawn.z, q0.spawn.x, lh - 0.4, q0.spawn.z, 0.22); }
-    var deck = mem("mdW", (x0 + x1)/2, lh + 0.25, (z0 + z1)/2, x1 - x0, 0.5, z1 - z0, 1, null, null, K5.gal); deck.hp = deck.hp0 = deck.hp*4;
+    // floor 0 (not 1): the deck must be the BASE group's deck (v15-base setup: floor === f0), so the tip `shove` pushes it and the
+    // "no stubs" check sees it; on floor 1 the group had no deck: on PhysX the two hinge legs + deck stood as a rigid frame for the
+    // whole hold and the silo then dropped straight down when "no stubs" took every leg (Unity 18/12: F/G sank, barn stood)
+    var deck = mem("mdW", (x0 + x1)/2, lh + 0.25, (z0 + z1)/2, x1 - x0, 0.5, z1 - z0, 0, null, null, K5.gal); deck.hp = deck.hp0 = deck.hp*4;
     kd(deck, "cyl", K5.gal, 0, lh + 0.25, 0, D + 1.0, 0.5, D + 1.0);
     bgSet(n0, bg0);
     // the body: 3 hidden core sections (they break where the dark bands are), the staved cylinder + bands + gallery + roof as decor

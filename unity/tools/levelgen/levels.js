@@ -97,9 +97,14 @@ const U4 = {
 };
 // U5 silos: centre = (R sin phi, -9 + R cos phi) round the barn (spec §4); inner legs = the two on the barn side
 const u5 = (phi, R) => [Math.round(R*Math.sin(phi*Math.PI/180)*100)/100, Math.round((-9 + R*Math.cos(phi*Math.PI/180))*100)/100];
-const [wx, wz] = u5(-60, 13), [fx, fz] = u5(-23, 16), [gx, gz] = u5(23, 16), [ex, ez] = u5(60, 13);
+const [wx, wz] = u5(-60, 13), [fx, fz] = u5(-23, 16.5), [gx, gz] = u5(23, 16.5), [ex, ez] = u5(60, 13);
 // (spec: W/E R 14 legs 5.5, F/G phi 20 R 15 legs 5.5 x 6.5: the leg decks (bounding boxes of the turned legs) of W and F overlapped and
 // blew apart at rest, and the decks hid inner legs at 45 deg; searched on the real boxes: these give 8/8 at both camera signs, deck gap 0.97 m)
+// (18/12, after Unity: the leg frame is longer in-out than across (W/E 5.5 x 4.0, F/G 5.0 x 4.5) so that, in the BASE tip rule's axis
+// frame (Sim.Go / v15-base: dir = the dominant axis, |u| <= 0.35 = "mid" line, killed at 0.4 s), both OUTER legs of a turned silo
+// stay in the far (hinge) line: at 5 x 5 one outer leg of W/E was "mid" (u -0.27), the silo hung on one leg and slid past the barn;
+// F/G at 4.5 x 5 sat at u 0.36 (edge). Now W/E 0.41, F/G 0.45. F/G R 16.5 keeps 8/8 at 45 deg; web: plan 89.5, outward 49.4,
+// inner 91.5. The outward test is chaotic here (the hinge legs kick into the barn on some layouts: 49 vs 93 %), check after edits.)
 const U5 = {
   name: 'Octagon Farm', bp: 'U5', slot: 5, tier: 'N', f: 7, kind: 'scene', hero: 'A,W,F,G,E', heroId: 'U-U5', teaches: 'tip',
   target: 0.85, yaw: 0, d: 1,
@@ -109,10 +114,10 @@ const U5 = {
   pattern: 'two legs on one side: four stave silos on an arc in front of an octagonal barn, each turned to face it; the two inner legs of each and the four fold in like petals onto the barn',
   parts: [
     { id: 'A', kind: 'g7uOctoBarn', x: 0, z: -9, bg: 100 },
-    { id: 'W', kind: 'g7uStaveSilo', x: wx, z: wz, phi: -60, lg: [5.0, 5.0], D: 5.0, h: 30, bg0: 101, col: 0xB57F4D },
-    { id: 'F', kind: 'g7uStaveSilo', x: fx, z: fz, phi: -23, lg: [4.5, 5.0], D: 4.5, h: 24, bg0: 103, col: 0xD9B079 },
-    { id: 'G', kind: 'g7uStaveSilo', x: gx, z: gz, phi: 23, lg: [4.5, 5.0], D: 4.5, h: 24, bg0: 105, col: 0xD9B079 },
-    { id: 'E', kind: 'g7uStaveSilo', x: ex, z: ez, phi: 60, lg: [5.0, 5.0], D: 5.0, h: 30, bg0: 107, col: 0xB57F4D }
+    { id: 'W', kind: 'g7uStaveSilo', x: wx, z: wz, phi: -60, lg: [5.5, 4.0], D: 5.0, h: 30, bg0: 101, col: 0xB57F4D },
+    { id: 'F', kind: 'g7uStaveSilo', x: fx, z: fz, phi: -23, lg: [5.0, 4.5], D: 4.5, h: 24, bg0: 103, col: 0xD9B079 },
+    { id: 'G', kind: 'g7uStaveSilo', x: gx, z: gz, phi: 23, lg: [5.0, 4.5], D: 4.5, h: 24, bg0: 105, col: 0xD9B079 },
+    { id: 'E', kind: 'g7uStaveSilo', x: ex, z: ez, phi: 60, lg: [5.5, 4.0], D: 5.0, h: 30, bg0: 107, col: 0xB57F4D }
   ],
   charges: { tnt: 11 }, tntStart: 11,
   tip: '', dud: 'Not yet. Two legs side by side!',

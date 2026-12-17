@@ -89,7 +89,7 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
           else { var a = inn[0]; use = [a, out.slice().sort(function(p, q){ return Math.hypot(q.spawn.x - a.spawn.x, q.spawn.z - a.spawn.z) - Math.hypot(p.spawn.x - a.spawn.x, p.spawn.z - a.spawn.z); })[0]]; }
           use.forEach(function(b){ var dx = b.spawn.x - cx, dz = b.spawn.z - cz, X = Math.abs(dx) >= Math.abs(dz);
             if(T.charge('tnt', B.indexOf(b), X ? Math.sign(dx) : 0, X ? 0 : Math.sign(dz), 0)) put++; }); });
-        if(!T.fire()) return [put, -1]; var x = T.run(14); return [put, r1(x.pct*100)];`);
+        if(!T.fire()) return [put, -1]; var x = T.run(14), dn = {}; L.parts.forEach(function(q){ dn[q.id] = downOf(q.id); }); return [put, r1(x.pct*100), dn];`);
       out['alt_' + nm] = pct;
       if(!(pct[1] >= 0 && pct[1] < a.max)) fails.push('alt ' + nm + ': ' + pct[1] + ' % (' + pct[0] + ' TNT) not < ' + a.max);
     }
