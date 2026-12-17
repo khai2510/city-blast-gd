@@ -328,7 +328,7 @@
 - Code vẫn còn: `git cherry-pick 5edecad 660d7ab` (U-55 kiểm chạm, U-53 RuleBench 36 màn) ở lượt build kế tiếp, compile lại rồi giao chấm.
 - Relay đã đổi (2b36b9b): luân phiên lượt build; Gemini build 23:10 gộp 12 commit wt-gemini.
 
-## 2026-12-17 ~23:1x PREP: U-42 dựng L1–5 mới (đang làm; U1, U2 xong phần web)
+## 2026-12-17 ~23:1x PREP: U-42 dựng L1–5 mới (xong phần web cả 5 màn, chờ kiểm Unity)
 - Report FAIL `test-20261217-2155` là Gemini **quá hạn 75 phút** (report rỗng "Đang chấm…"), không phải lỗi code. ws-unity bị trả về
   `cg-pre-20261217-214334`, nên U-55 (`5edecad`) / U-53 (`660d7ab`) / U-58 không còn trong ws-unity; chúng vẫn ở wt-claude → relay gộp lại.
   Lượt tới cần kiểm lại cả U-55/U-53 (handoff cũ còn đúng) cùng U-42.
@@ -344,7 +344,26 @@
   xà giằng theo x ở 3.2/7.0/10.2 m, theo z chỉ tầng trên (xà z ở 3.2 m che cột sau ở góc 45°); điện đứng trên bệ 1.8 m (TNT giữa vách cách đỉnh cột > 3.8 m).
 - U2 Spire Belfry → `L02.json`: đứng yên 0 gãy, plan 8 TNT 91.3 % đợt 1, 1 chân 3 %, 2 chân chéo tháp đứng (A 6 %), 2 chân sau tháp đè nhà thờ
   (B 99 %), sai bài học 31 %, occ45 4/4. Nhà thờ dùng luật `crush` (tip để nửa sau 18 m đứng: plan chỉ 57 %). Ngọn kim nhìn còn bậc thang (U-43).
+- U3 Clock House → `L03.json` (ce8da6e): đứng yên 0 gãy, plan 8 TNT 94.5 %, 1 chân 0.7 %, sai bài học (10 TNT rải ≥ 5.5 m trên vách)
+  **69.8 %** (< 80 gate 5, chưa đạt 50 % phiếu), occ45 4/4. Lệch phiếu: tháp z 3.0 (phiếu 1.5: khe chân tháp – vách hội trường 2.5 m),
+  `pierTnt 1`, khung tháp ×8 hp, hội trường 3 hàng cột.
+- U4 Pile Light → `L04.json` (0829ca3): đứng yên 0 gãy, plan 7 TNT 95.4 %, 1 chân 0.4 %, 2 chân không kề 0.6 % (A 4 %), 1 TNT giữa tường gạch
+  B 5 %, sai bài học 35.3 %, occ45 6/6, bãi 17.8 / mục tiêu 17.6. **Cổng 3/4 bậc N chưa đạt trên web**: 3 quả tốt nhất 58.3 % (> 50),
+  5 quả 88.7 % (≥ 85) → để BotBench Unity đo; nếu Unity cũng vượt: hạ `shove`/khối lượng nhà gạch hoặc nâng hp trụ gạch (`pierTnt 2` đã thử,
+  hỏng plan). Ống khói là decor trên mái (làm thành viên đất thì nó đứng một mình sau khi nhà đổ, giữ 1/4 khối lượng).
+- U5 Octagon Farm → `L05.json` (436049f): đứng yên 0 gãy, plan 8 TNT 90.7 % (bắn đủ 8 chân trong, đã dò), 1 chân 0.3 %, 1 TNT mỗi silo 1 %,
+  2 chân chéo mỗi silo 2 %, 8 TNT ngả ra ngoài 50.3 %, occ45 8/8 cả hai dấu trên khối thật, bãi 17.1/18, 80 thân.
+  Lệch phiếu: W/E R 13 chân 5.0 × 5.0, F/G φ ±23 R 16 chân 4.5 × 5.0 (phiếu R 14/15, chân 5.5 / 5.5 × 6.5: sàn chân = hộp bao các chân xoay,
+  W và F chồng nhau → nổ tung lúc đứng yên; sàn còn che chân trong ở 45°; dò lưới bằng occ45 trên hình thật). Thân silo = lõi ẩn mật độ 0.7
+  gỗ (0.35 thì silo nhẹ, nằm tựa lên mái, kho không sập: plan 39 %); mái kho ẩn mật độ 0.4; trụ tầng gỗ kho hp thường (×4 thì silo không phá được).
+  Kho sập bằng va chạm thường (không hit7/dom7 — Unity chưa có dom7). check.js thêm `u42.alt` (đặt TNT thẳng lên chân xoay; `altOnly` thay
+  phép thử "sai bài học" vách). Sàn chân silo nhìn là hình vuông thẳng trục dưới chân xoay (U-43 art có thể làm decor tròn/xoay che đi).
 ### Kế hoạch kiểm lượt Claude (Unity MCP)
-1. Compile (chỉ đổi JSON + tool; không C#). Play L1, L2 từ Home: L1 tay chỉ cột sau-phải (sol[0]), chạm đúp → điện đổ; L2 thẻ BLAST, tay 2 chân sau.
-2. BotBench `Start("1-2", …)` (U-57): cổng 1 đứng yên 8 s trên vật lý Unity, thắng lần đầu dải T 80–90 %, bãi (`padR` 18) 0 vi phạm. Ghi bots.csv.
-3. Ảnh Unity mở màn / sau nổ / kết thúc vào `mac-shots/u42/`. Nếu Unity khác web nhiều (tháp không đổ, kim tan) → ghi số, chỉnh `g7u.js` + xuất lại.
+0. Gộp lại U-55 (`5edecad`) / U-53 (`660d7ab`) nếu ws-unity chưa có, kiểm như handoff cũ.
+1. Compile (U-42 chỉ đổi JSON + tool; không C#). Play L1–L5 từ Home: L1 tay chỉ cột sau-phải (sol[0]), chạm đúp → điện đổ; L2 thẻ BLAST,
+   tay 2 chân sau; L5 silo đổ vào kho, kho sập.
+2. BotBench `Start("1-5", …)` (U-57): cổng 1 đứng yên 8 s trên vật lý Unity, thắng lần đầu (T 80–90 % L1–2, N L3–5), cổng 3/4 (L4 web
+   chưa đạt), bãi (`padR` 18) 0 vi phạm. Ghi bots.csv. Chú ý L5: silo xoay = chân thẳng trục ở vị trí xoay (không có thân xoay), kho phải sập
+   bằng va chạm trên PhysX (web 90.7 %); nếu Unity < 85: tăng `CORE_D` (g7u.js) hoặc hạ `ROOF_D`, xuất lại.
+3. Ảnh Unity mở màn / sau nổ / kết thúc vào `mac-shots/u42/` (đã có web-L1..L5-open.png để so). Nếu Unity khác web nhiều → ghi số,
+   chỉnh `g7u.js` / `levels.js`, `node unity/tools/levelgen/build.js /tmp/cbu-game.html /tmp/cbu-u.html`, `check.js`, xuất lại.
