@@ -1,0 +1,606 @@
+// U-57 (Khai 17/12 20:55, unity/levels-gd/README.md "Ba điều" 1): the web's difficulty bots and gates, run on the Unity physics.
+// Ported (read only) from city-blast/levels-gd/WS-BOT3/testers3.js (casual, expert), city-blast/graph/gate.js (gates 1, 3, 4,
+// spread), city-blast/pipeline7/tester.js oneBomb (gate 2) and the bands of city-blast/graph/lv.js (BAND, tierOf, gates 6/7).
+//
+// Headless: the bench builds its own Sim (the same Build / Blast / Score / Collateral as Game), steps it directly (no frames,
+// no UI, no sound, no save write) and replays Game's own wave rules: count 3-2-1 (0.45 s), charges 0.2 s apart riding their
+// block, Settle after n * 0.2 + 0.3 s, Game.WaveDone (dud, stableT, TIMBER + 2.5 s, 4 s / 10 s caps) and Game.WaveEnd
+// (win >= target with keep <= keepMax; OOPS / out of TNT / max waves = lose). Upgrades are off (Blast Power 0, TNT = L.tnt).
+// Taps: the opening camera of each level is copied once (App.PlayLevel retry, a few frames, back Home); a member is tappable
+// when the ray through its centre on screen hits it first (web members().pickable); the bot places where that ray lands.
+//
+// Run in Play mode over Unity MCP execute_code (EditorApplication.isPaused = true is fine: the bench steps the physics itself):
+//   return CityBlast.Bench.BotBench.Start("1-5", 10, 3, true);   // levels "1-5" / "1,4,8" / "all"; casual runs, expert runs, gates
+//   return CityBlast.Bench.BotBench.Tick(20);                     // call again until it returns "DONE ..." (20 s per call)
+//   return CityBlast.Bench.BotBench.Status();  /  CityBlast.Bench.BotBench.Stop();
+// Output: unity/.loop/metrics/bots.csv (one row per level), unity/.loop/metrics/bots-runs.csv (one row per bot / gate run).
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEditor;
+using UnityEngine;
+
+namespace CityBlast.Bench
+{
+    public static class BotBench
+    {
+        // ------------------------------------------------------------------ config + state
+        static readonly List<int> queue = new List<int>();   // level indices (0-based) still to run
+        static int nCasual = 10, nExpert = 3, nRandom = 30, nHalf = 30, maxPairs = 12;
+        static bool gates = true;
+        static string build = "?";
+        static Lv cur;
+        static IEnumerator job;
+        static string stage = "";
+        static int levelsDone;
+        static readonly StringBuilder summary = new StringBuilder();
+
+        static GameObject simGo; static Sim sim;
+        static GameObject camGo; static Camera cam;
+        static float px = 1f;   // canvas scale: 1 web CSS px (393-wide phone) on this screen
+        static readonly Dictionary<Rigidbody, Member> byRb = new Dictionary<Rigidbody, Member>();
+
+        static readonly HashSet<string> HARD = new HashSet<string> { "rc", "rcs", "hrc", "core", "steel", "sdeck", "tdeck", "truss", "hard7", "hard7s", "hard7v", "hard7e", "hard7i", "hard7t", "hard7p", "drum7" };
+        static readonly Regex WALLISH = new Regex("wall|cpan|wwall|glass");
+        static readonly Regex HERO = new Regex("post|bk|concrete|g7");
+
+        static string Root { get { return Path.GetFullPath(Path.Combine(Application.dataPath, "../../.loop/metrics")); } }
+
+        public static string Start(string levels, int casualRuns, int expertRuns, bool withGates)
+        {
+            return Start(levels, casualRuns, expertRuns, withGates, 30, 30, 12, null);
+        }
+
+        public static string Start(string levels, int casualRuns, int expertRuns, bool withGates, int randomPlans, int halfPlans, int pairCap, string buildTag)
+        {
+            if (!EditorApplication.isPlaying || App.I == null) return "enter Play mode first (App.I is null)";
+            Stop();
+            nCasual = casualRuns; nExpert = expertRuns; gates = withGates; nRandom = randomPlans; nHalf = halfPlans; maxPairs = pairCap;
+            build = string.IsNullOrEmpty(buildTag) ? GitHead() : buildTag;
+            int n = App.I.levels.Count;
+            queue.Clear();
+            if (levels == "all") for (int i = 0; i < n; i++) queue.Add(i);
+            else
+                foreach (var part in levels.Split(','))
+                {
+                    var p = part.Trim(); if (p.Length == 0) continue;
+                    int dash = p.IndexOf('-');
+                    if (dash > 0) { int a = int.Parse(p.Substring(0, dash)), b = int.Parse(p.Substring(dash + 1)); for (int i = a; i <= b; i++) if (i >= 1 && i <= n) queue.Add(i - 1); }
+                    else { int a = int.Parse(p); if (a >= 1 && a <= n) queue.Add(a - 1); }
+                }
+            levelsDone = 0; summary.Length = 0;
+            EditorApplication.isPaused = true;
+            return "queued " + queue.Count + " levels (casual " + nCasual + ", expert " + nExpert + ", gates " + gates + ", build " + build + "). Call Tick(20) until DONE.";
+        }
+
+        public static string Status()
+        {
+            return (cur != null ? "L" + (cur.idx + 1) + " " + cur.L.name + " · " + stage : "idle") + " · done " + levelsDone + ", left " + queue.Count + "\n" + summary;
+        }
+
+        public static string Stop()
+        {
+            job = null; cur = null; queue.Clear(); stage = "";
+            if (simGo != null) UnityEngine.Object.Destroy(simGo); simGo = null; sim = null;
+            if (camGo != null) UnityEngine.Object.Destroy(camGo); camGo = null; cam = null;
+            byRb.Clear();
+            return "stopped";
+        }
+
+        // Advance the bench for up to `seconds` of wall time. Each MoveNext of a level job is one physics step (or one editor frame
+        // while the camera is copied), so a call returns in about `seconds`.
+        public static string Tick(float seconds)
+        {
+            if (!EditorApplication.isPlaying || App.I == null) return "enter Play mode first";
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            int power = Save.D.upg.power; Save.D.upg.power = 0;   // Blast Power upgrade off (Sim.Blast reads Economy.PowD/P/R)
+            try
+            {
+                while (sw.Elapsed.TotalSeconds < seconds)
+                {
+                    if (job == null)
+                    {
+                        if (queue.Count == 0) { var s = "DONE " + levelsDone + " levels\n" + summary; Stop(); return s; }
+                        int idx = queue[0]; queue.RemoveAt(0);
+                        try { cur = new Lv(idx, App.I.levels[idx].slot); }
+                        catch (Exception e) { summary.AppendLine("L" + (idx + 1) + " ERR load: " + e.Message); cur = null; continue; }
+                        job = LevelJob(cur);
+                    }
+                    bool more;
+                    try { more = job.MoveNext(); }
+                    catch (Exception e) { cur.err = e.GetType().Name + ": " + e.Message; Debug.LogException(e); more = false; }
+                    if (!more)
+                    {
+                        WriteLevel(cur); levelsDone++; job = null; cur = null;
+                        EditorApplication.Step();   // the frame end runs the deferred Destroy of the old level roots
+                    }
+                }
+            }
+            finally { Save.D.upg.power = power; }
+            return "RUNNING " + Status();
+        }
+
+        // ------------------------------------------------------------------ per level
+        class Lv
+        {
+            public int idx, slot; public LevelData L; public string err;
+            public string specTier;          // N / R / H / SH (lv.js tierOf)
+            public float restPct = -1; public int restDead = -1;
+            public int padBad = -1; public float padOver; public string padWho = "";
+            public List<RunRes> casual = new List<RunRes>(), expert = new List<RunRes>();
+            public float g2Best = -1, g2Fall = -1; public string g2At = "";
+            public float g3 = -1, g3m = -1, g4 = -1, g4m = -1, spread = -1; public int half; public bool tall;
+            public Lv(int i, int s)
+            {
+                idx = i; slot = s; L = LevelData.Load(s);
+                specTier = L.boss || L.tier == "B" || L.tier == "SH" ? "SH" : L.tier == "H" ? "H" : L.tier == "R" ? "R" : "N";
+            }
+        }
+
+        class RunRes { public string bot; public int seed; public bool win; public float pct, keep; public int used, B, waves; public string log = "", res = ""; }
+
+        class Mem { public Member m; public Vector2 s; public Vector3 p; public bool on, pick; public float anchorY, dk; public int d, hd; }
+
+        static IEnumerator LevelJob(Lv lv)
+        {
+            // 1. the opening camera, as the player sees the level
+            stage = "camera";
+            var app = App.I;
+            app.PlayLevel(lv.idx, true);
+            for (int k = 0; k < 150; k++)
+            {
+                EditorApplication.Step();
+                var g = UnityEngine.Object.FindAnyObjectByType<Game>();
+                if (k >= 12 && g != null && g.phase == Game.Phase.Plan) break;
+                yield return null;
+            }
+            var mc = Camera.main;
+            if (camGo == null) { camGo = new GameObject("BotBenchCam"); cam = camGo.AddComponent<Camera>(); cam.enabled = false; }
+            cam.CopyFrom(mc); cam.transform.SetPositionAndRotation(mc.transform.position, mc.transform.rotation); cam.enabled = false;
+            px = UI.Scale;
+            app.GoHome(0);
+            EditorApplication.Step(); EditorApplication.Step();
+            if (simGo == null) { simGo = new GameObject("BotBenchSim"); sim = simGo.AddComponent<Sim>(); }
+
+            // 2. probe: the yellow pad (B1, on the built level), gate 1 at rest 8 s, the ground members for gates 3/4
+            stage = "probe";
+            Fresh(lv, 999);
+            PadCheck(lv);
+            for (int s = 0; s < 30; s++) { Step1(); yield return null; }
+            var bs = new Dictionary<string, float>();
+            foreach (var b in sim.blocks) if (Tgt(b)) { float v; bs[b.d.bid] = bs.TryGetValue(b.d.bid, out v) ? Mathf.Min(v, b.P.y) : b.P.y; }
+            var ground = Enumerable.Range(0, sim.blocks.Count).Where(i => { var b = sim.blocks[i]; return Tgt(b) && !b.dead && b.P.y < bs[b.d.bid] + 2.5f && b.half.y > 0.5f; }).ToList();   // list positions (= Sim.blocks index)
+            var tops = new Dictionary<string, float>();
+            foreach (var b in sim.blocks) if (Tgt(b)) { float v; tops[b.d.bid] = tops.TryGetValue(b.d.bid, out v) ? Mathf.Max(v, b.spawn.y + b.half.y) : b.spawn.y + b.half.y; }
+            var topList = tops.Values.OrderByDescending(x => x).ToList();
+            lv.tall = topList.Count > 1 && topList[0] >= 1.6f * topList[1];
+            for (int s = 30; s < 480; s++) { Step1(); yield return null; }
+            lv.restPct = sim.Score() * 100f; lv.restDead = sim.blocks.Count(b => b.dead && !b.anchor);
+            Log(lv, "rest", 0, sim.Score() * 100f, 0, "dead " + lv.restDead, "");
+
+            // 3. bots (gates 6, 7)
+            for (int sd = 1; sd <= nCasual; sd++) { stage = "casual " + sd + "/" + nCasual; var r = new RunRes { bot = "casual", seed = sd }; var e = BotRun(lv, "casual", sd, r); while (e.MoveNext()) yield return null; lv.casual.Add(r); LogRun(lv, r); }
+            for (int sd = 1; sd <= nExpert; sd++) { stage = "expert " + sd + "/" + nExpert; var r = new RunRes { bot = "expert", seed = sd }; var e = BotRun(lv, "expert", sd, r); while (e.MoveNext()) yield return null; lv.expert.Add(r); LogRun(lv, r); }
+            if (!gates) yield break;
+
+            // 4. gate 2: one TNT on each low member of every building (tester.js oneBomb, 18 candidates)
+            var cands = OneBombCands(lv);
+            for (int c = 0; c < cands.Count; c++)
+            {
+                stage = "gate2 " + (c + 1) + "/" + cands.Count;
+                Fresh(lv, 999); for (int s = 0; s < 30; s++) { Step1(); yield return null; }
+                var host = sim.blocks[cands[c].Key]; var w2 = Cur;
+                PlaceDir(w2, host, cands[c].Value);
+                var e = FireWave(w2); while (e.MoveNext()) yield return null;
+                float pct = w2.pct * 100f, fall = MaxBuildingFall();
+                Log(lv, "gate2", c, pct, 1, "fall " + Mathf.RoundToInt(fall * 100) + " %", host.d.key + "@" + host.d.bid + ":f" + host.d.floor);
+                if (pct > lv.g2Best) { lv.g2Best = pct; lv.g2At = host.d.key + "@" + host.d.bid + ":f" + host.d.floor; }
+                lv.g2Fall = Mathf.Max(lv.g2Fall, fall * 100f);
+            }
+
+            // 5. gates 3 / 4 / spread (gate.js): random plans on the ground members, one blast each
+            if (ground.Count == 0) yield break;
+            long gs = 11;
+            Func<float> grnd = () => { gs = (gs * 16807) % 2147483647; return gs / 2147483647f; };
+            Func<List<int>, int> pick = a => a[Mathf.Min(a.Count - 1, Mathf.FloorToInt(grnd() * a.Count))];
+            var hero = ground.Where(i => sim.blocks[i].d.bid == "A" && HERO.IsMatch(sim.blocks[i].d.key)).ToList();
+            float dmin = float.PositiveInfinity;
+            foreach (var a in hero) foreach (var b in hero) if (a != b) dmin = Mathf.Min(dmin, XZ(sim.blocks[a].spawn, sim.blocks[b].spawn));
+            var pairs = new List<int[]>();
+            for (int i = 0; i < hero.Count; i++) for (int j = i + 1; j < hero.Count; j++)
+                    if (XZ(sim.blocks[hero[i]].spawn, sim.blocks[hero[j]].spawn) < Mathf.Max(5.5f, dmin * 1.5f)) pairs.Add(new[] { hero[i], hero[j] });
+            if (pairs.Count > maxPairs) { var keepP = new List<int[]>(); for (int k = 0; k < maxPairs; k++) keepP.Add(pairs[Mathf.FloorToInt((k + 0.5f) * pairs.Count / maxPairs)]); pairs = keepP; }   // cap (Unity time), evenly spread
+            var plans3 = new List<List<int>>();
+            foreach (var pr in pairs) for (int k = 0; k < 4; k++) { var rest = ground.Where(i => i != pr[0] && i != pr[1]).ToList(); if (rest.Count == 0) break; plans3.Add(new List<int> { pr[0], pr[1], pick(rest) }); }
+            for (int k = 0; k < nRandom && ground.Count >= 3; k++) { var pk = new List<int>(); while (pk.Count < 3) { int m = pick(ground); if (!pk.Contains(m)) pk.Add(m); } plans3.Add(pk); }
+            lv.half = lv.L.tnt / 2;
+            var bids = ground.Select(i => sim.blocks[i].d.bid).Distinct().ToList();
+            var plansH = new List<List<int>>();
+            for (int k = 0; k < nHalf && lv.half > 0; k++)
+            {
+                var pk = new List<int>();
+                if (k % 2 == 0 && pairs.Count > 0) { var pr = pairs[Mathf.Min(pairs.Count - 1, Mathf.FloorToInt(grnd() * pairs.Count))]; pk.Add(pr[0]); pk.Add(pr[1]); }
+                int guard = 0;
+                while (pk.Count < lv.half && guard++ < 200)
+                {
+                    var bd = bids[(k + pk.Count) % bids.Count];
+                    var c = ground.Where(i => sim.blocks[i].d.bid == bd && !pk.Contains(i)).ToList();
+                    int m = c.Count > 0 ? pick(c) : pick(ground); if (!pk.Contains(m)) pk.Add(m);
+                }
+                plansH.Add(pk);
+            }
+            var sp = new List<int>();
+            {
+                var bq = new Dictionary<string, int>(); foreach (var k in bids) bq[k] = lv.L.tnt / bids.Count;
+                var ord = bids.OrderByDescending(k => k == "A" ? 1 : 0).ToList();
+                for (int r = lv.L.tnt - bids.Count * (lv.L.tnt / bids.Count), j = 0; r > 0; r--, j++) bq[ord[j % ord.Count]]++;
+                foreach (var k in bids)
+                {
+                    var c = ground.Where(i => sim.blocks[i].d.bid == k).OrderBy(i => sim.blocks[i].spawn.x).ToList(); int n = bq[k];
+                    for (int q = 0; q < n && c.Count > 0; q++) sp.Add(c[Mathf.Min(c.Count - 1, Mathf.FloorToInt((q + 0.5f) * c.Count / n))]);
+                }
+            }
+            for (int k = 0; k < plans3.Count; k++)
+            {
+                stage = "gate3 " + (k + 1) + "/" + plans3.Count; float[] res = new float[2];
+                var e = PlanRun(lv, plans3[k], res); while (e.MoveNext()) yield return null;
+                lv.g3 = Mathf.Max(lv.g3, res[0]); lv.g3m = Mathf.Max(lv.g3m, res[1]); Log(lv, "gate3", k, res[0], 3, "mass " + Mathf.RoundToInt(res[1]) + " %", Ids(plans3[k]));
+            }
+            for (int k = 0; k < plansH.Count; k++)
+            {
+                stage = "gate4 " + (k + 1) + "/" + plansH.Count; float[] res = new float[2];
+                var e = PlanRun(lv, plansH[k], res); while (e.MoveNext()) yield return null;
+                lv.g4 = Mathf.Max(lv.g4, res[0]); lv.g4m = Mathf.Max(lv.g4m, res[1]); Log(lv, "gate4", k, res[0], plansH[k].Count, "mass " + Mathf.RoundToInt(res[1]) + " %", Ids(plansH[k]));
+            }
+            if (sp.Count > 0)
+            {
+                stage = "spread"; float[] res = new float[2];
+                var e = PlanRun(lv, sp, res); while (e.MoveNext()) yield return null;
+                lv.spread = res[0]; Log(lv, "spread", 0, res[0], sp.Count, "mass " + Mathf.RoundToInt(res[1]) + " %", Ids(sp));
+            }
+        }
+
+        static string Ids(List<int> l) { return string.Join(" ", l.Select(i => i.ToString()).ToArray()); }
+
+        // ------------------------------------------------------------------ one world (Game's state for one attempt)
+        class Ch { public Member host; public Vector3 local, world; public bool fired; }
+        class W
+        {
+            public LevelData L; public int stock, wave = 1;
+            public float lastBlastT = -1f, firstBlastT = -1f, timberT = -1f, pct, coll; public bool timberDone, dud;
+            public readonly List<Ch> live = new List<Ch>();
+        }
+        static W Cur;
+
+        static W Fresh(Lv lv, int stock)
+        {
+            sim.Build(lv.L, BondMode.Spring);
+            byRb.Clear(); foreach (var m in sim.blocks) if (m.rb != null) byRb[m.rb] = m;
+            Cur = new W { L = lv.L, stock = stock };
+            return Cur;
+        }
+
+        static void Step1() { sim.maxSteps = 1; sim.Tick(sim.L.dt * 1.001f); }   // exactly one game step (the excess is dropped by Tick)
+
+        static bool Tgt(Member b) { return !b.anchor && !b.keep && !b.prop && b.d != null && !string.IsNullOrEmpty(b.d.bid) && b.d.key != "plinth7"; }
+        static bool IsHard(Member b) { return HARD.Contains(b.d.key) || b.d.hard7; }
+        static float XZ(Vector3 a, Vector3 b) { return new Vector2(a.x - b.x, a.z - b.z).magnitude; }
+
+        // Game.Place: same refusals, same offset (0.18 off the face, stacked 0.22 up), the charge rides its block
+        static bool Place(W w, Member m, Vector3 point, Vector3 normal)
+        {
+            if (w.stock <= 0 || m.dead || m.anchor || m.go == null || m.keep) return false;
+            int stacked = 0; foreach (var c in w.live) if (c.host == m && Vector3.Distance(c.world, point) < 0.6f) stacked++;
+            w.stock--;
+            var at = point + normal * 0.18f + Vector3.up * 0.22f * stacked;
+            w.live.Add(new Ch { host = m, local = Quaternion.Inverse(m.Q) * (at - m.P), world = at });
+            return true;
+        }
+
+        // a test charge on the member's face towards world direction `dir` (web T.charge(i, nx, nz))
+        static bool PlaceDir(W w, Member m, Vector3 dir)
+        {
+            var l = Quaternion.Inverse(m.Q) * dir;
+            var face = m.P + m.Q * Vector3.Scale(l, m.half);
+            return Place(w, m, face, dir);
+        }
+
+        // a screen tap (Game.Tap without the double tap): the first collider under the finger
+        static bool Tap(W w, Vector2 s)
+        {
+            RaycastHit hit; Member m;
+            if (!Physics.Raycast(cam.ScreenPointToRay(s), out hit, 500f)) return false;
+            var rb = hit.collider.attachedRigidbody;
+            if (rb == null || !byRb.TryGetValue(rb, out m)) return false;
+            return Place(w, m, hit.point, hit.normal);
+        }
+
+        // Game.Fire + Game.WaveDone: one volley and the world until the wave ends
+        static IEnumerator FireWave(W w)
+        {
+            var wv = new List<Ch>(w.live); w.live.Clear(); int n = wv.Count;
+            for (int s = 0; s < 27; s++) { Track(wv); Step1(); yield return null; }   // 3-2-1, 150 ms apart
+            var start = new Dictionary<Member, Vector3>(); foreach (var m in sim.blocks) if (m.rb != null && !m.anchor) start[m] = m.P;
+            sim.WakeTarget(); sim.wave = w.wave;
+            if (w.firstBlastT < 0) w.firstBlastT = sim.gameT;
+            float t0 = sim.gameT; w.lastBlastT = t0; w.dud = false;
+            for (int i = 0; i < n; i++)
+            {
+                var c = wv[i];
+                sim.Later(i * 0.2f, () => { if (c.fired) return; c.fired = true; w.lastBlastT = sim.gameT; sim.Blast(c.world); });
+            }
+            float settleAt = t0 + n * 0.2f + 0.3f, stableT = 0f; bool dudChecked = false;
+            for (int guard = 0; guard < 60 * 40; guard++)
+            {
+                Track(wv); Step1(); yield return null;
+                CheckTimber(w);
+                if (sim.gameT < settleAt) continue;
+                float t = sim.gameT - w.lastBlastT; int moving = sim.MovingCount();
+                if (!dudChecked && t > 1f && moving < 3) { dudChecked = true; if (!Budged(start)) { w.dud = true; break; } }
+                stableT = sim.calmSteps >= 1 ? stableT + w.L.dt : 0f;
+                if (stableT > 0.5f && t > 1f) break;
+                if (w.timberT >= 0 && sim.gameT - w.timberT > 2.5f && moving < 3) break;
+                if ((t > 4f && moving < 3) || t > 10f) break;
+            }
+            w.pct = sim.Score(); w.coll = sim.Collateral();
+        }
+
+        static void Track(List<Ch> wv) { foreach (var c in wv) if (!c.fired && c.host.rb != null) c.world = c.host.P + c.host.Q * c.local; }
+
+        static bool Budged(Dictionary<Member, Vector3> start)
+        {
+            foreach (var kv in start) { var m = kv.Key; if (m.rb == null || m.keep || m.prop) continue; if (Vector3.Distance(m.P, kv.Value) > 0.3f) return true; }
+            return false;
+        }
+
+        static void CheckTimber(W w)   // Game.CheckTimber: only the TIMBER time matters to the wave end
+        {
+            if (w.timberDone || w.firstBlastT < 0) return;
+            if (sim.gameT - w.firstBlastT < 0.12f) return;
+            if (sim.FastCount() >= Mathf.Max(6, 0.18f * sim.targetCount) || sim.StandingH() < 0.8f * sim.buildingH) { w.timberDone = true; w.timberT = sim.gameT; }
+        }
+
+        // a fixed plan of member indices, one blast (gate.js run): [score %, mass down %]
+        static IEnumerator PlanRun(Lv lv, List<int> ids, float[] res)
+        {
+            var w = Fresh(lv, 999);
+            for (int s = 0; s < 30; s++) { Step1(); yield return null; }
+            foreach (var i in ids) PlaceDir(w, sim.blocks[i], new Vector3(0, 0, -1));   // web (0, 1): Unity z is the web's -z
+            var e = FireWave(w); while (e.MoveNext()) yield return null;
+            float mt = 0, md = 0;
+            foreach (var b in sim.blocks) { if (!Tgt(b)) continue; mt += b.mass; if (b.dead || b.spawn.y - b.P.y > 1.5f) md += b.mass; }
+            res[0] = w.pct * 100f; res[1] = 100f * md / Mathf.Max(1f, mt);
+        }
+
+        static float MaxBuildingFall()
+        {
+            var tot = new Dictionary<string, float>(); var down = new Dictionary<string, float>();
+            foreach (var b in sim.blocks)
+            {
+                if (!Tgt(b)) continue; var k = b.d.bid; float v;
+                tot[k] = (tot.TryGetValue(k, out v) ? v : 0) + b.mass;
+                if (b.dead || b.spawn.y - b.P.y > 1.5f) down[k] = (down.TryGetValue(k, out v) ? v : 0) + b.mass;
+            }
+            float mx = 0; foreach (var kv in down) mx = Mathf.Max(mx, kv.Value / Mathf.Max(0.01f, tot[kv.Key])); return mx;
+        }
+
+        // tester.js oneBomb: the lowest storeys (floor <= min + 1) of every building, spread over x/z, 18 in all
+        static List<KeyValuePair<int, Vector3>> OneBombCands(Lv lv)
+        {
+            Fresh(lv, 999);
+            var byPart = new Dictionary<string, List<Member>>();
+            foreach (var b in sim.blocks) if (Tgt(b) && !b.dead && b.half.y > 0.8f && sim.Standing(b)) { List<Member> l; if (!byPart.TryGetValue(b.d.bid, out l)) byPart[b.d.bid] = l = new List<Member>(); l.Add(b); }
+            var outL = new List<KeyValuePair<int, Vector3>>();
+            foreach (var kv in byPart)
+            {
+                var list = kv.Value; int fmin = list.Min(b => b.d.floor);
+                var low = list.Where(b => b.d.floor <= fmin + 1).OrderBy(b => b.d.floor).ThenBy(b => b.spawn.x).ThenBy(b => b.spawn.z).ToList();
+                int k = Mathf.Min(low.Count, Mathf.CeilToInt(18f / byPart.Count));
+                var all = sim.blocks.Where(b => Tgt(b) && b.d.bid == kv.Key).ToList();
+                float cx = all.Average(b => b.spawn.x), cz = all.Average(b => b.spawn.z);
+                for (int q = 0; q < k; q++)
+                {
+                    var c = low[Mathf.FloorToInt((q + 0.5f) * low.Count / k)];
+                    float dx = c.spawn.x - cx, dz = c.spawn.z - cz;
+                    var dir = Mathf.Abs(dx) > Mathf.Abs(dz) ? new Vector3(Mathf.Sign(dx), 0, 0) : new Vector3(0, 0, dz != 0 ? Mathf.Sign(dz) : 1f);
+                    outL.Add(new KeyValuePair<int, Vector3>(sim.blocks.IndexOf(c), dir));
+                }
+            }
+            return outL;
+        }
+
+        // B1: every member with physics / score inside the pad (lv.js: corner distance > r + 0.5 m = out), on the built level
+        static void PadCheck(Lv lv)
+        {
+            var L = lv.L; lv.padBad = 0; lv.padOver = 0; var who = new HashSet<string>();
+            if (L.padR <= 0) { lv.padWho = "no pad"; return; }
+            foreach (var b in sim.blocks)
+            {
+                if (b.prop || b.d == null) continue;
+                float mx = 0;
+                for (int c = 0; c < 8; c++)
+                {
+                    var o = new Vector3((c & 1) != 0 ? b.half.x : -b.half.x, (c & 2) != 0 ? b.half.y : -b.half.y, (c & 4) != 0 ? b.half.z : -b.half.z);
+                    var p = b.spawn + b.d.q * o;
+                    mx = Mathf.Max(mx, new Vector2(p.x - L.padX, p.z - L.padZ).magnitude);
+                }
+                if (mx > L.padR + 0.5f) { lv.padBad++; lv.padOver = Mathf.Max(lv.padOver, mx - L.padR); who.Add((string.IsNullOrEmpty(b.d.bid) ? "?" : b.d.bid) + (b.keep ? "(xanh)" : "")); }
+            }
+            lv.padWho = string.Join(" ", who.ToArray());
+        }
+
+        // ------------------------------------------------------------------ the tap bots (testers3.js play / choose)
+        static long rs = 1;
+        static float Rnd() { rs = (rs * 16807) % 2147483647; return rs / 2147483647f; }
+
+        static List<Mem> Members()
+        {
+            var outL = new List<Mem>(); var rect = cam.pixelRect;
+            foreach (var b in sim.blocks)
+            {
+                if (b.anchor || b.dead || b.rb == null) continue;
+                var sp = cam.WorldToScreenPoint(b.P);
+                var mm = new Mem { m = b, s = new Vector2(sp.x, sp.y), p = b.P, anchorY = b.spawn.y };
+                mm.on = sp.z > 0 && rect.Contains(mm.s);
+                if (mm.on)
+                {
+                    RaycastHit hit; Member hm;
+                    if (Physics.Raycast(cam.ScreenPointToRay(mm.s), out hit, 500f) && hit.collider.attachedRigidbody != null && byRb.TryGetValue(hit.collider.attachedRigidbody, out hm) && hm == b) mm.pick = true;
+                }
+                outL.Add(mm);
+            }
+            return outL;
+        }
+
+        static bool Spaced(List<Mem> list, Mem m)
+        {
+            foreach (var u in list) if (Vector2.Distance(u.s, m.s) < 45f * px || Vector3.Distance(u.p, m.p) < 1.2f) return false;
+            return true;
+        }
+
+        static void EvenPick(List<Mem> c0, int n, List<Mem> outL, float ph)
+        {
+            var c = c0.OrderBy(m => m.s.x).ToList(); if (c.Count == 0 || n <= 0) return;
+            float step = c.Count / (float)n;
+            for (int k = 0; k < n; k++) { var m = c[Mathf.Min(c.Count - 1, Mathf.FloorToInt((k + ph) * step))]; if (Spaced(outL, m)) outL.Add(m); }
+            foreach (var m in c) { if (outL.Count >= n) break; if (Spaced(outL, m)) outL.Add(m); }
+        }
+
+        static List<Mem> Choose(string prof, int w, int left, int B, List<Mem> stand, List<Mem> heap)
+        {
+            var want = new List<Mem>();
+            if (stand.Count == 0)
+            {
+                foreach (var m in heap) { var mm = m; mm.d = heap.Count(o => XZ(o.p, mm.p) < 3f); mm.hd = IsHard(mm.m) ? 1 : 0; }
+                var hs = heap.OrderByDescending(m => m.hd).ThenByDescending(m => m.d).ToList();
+                int nh = prof == "casual" ? left : Mathf.Min(left, 4);
+                foreach (var m in hs) { if (want.Count >= nh) break; var mm = m; if (want.Any(u => XZ(u.p, mm.p) < 3f)) continue; want.Add(m); }
+                return want;
+            }
+            float y0 = stand.Min(m => m.anchorY);
+            if (prof == "casual")
+            {
+                int n = w == 0 ? Math.Max(1, (int)Math.Ceiling(B * 0.6 * (0.85 + 0.3 * Rnd()))) : left;
+                int nn = Math.Min(n, left);
+                EvenPick(stand.Where(m => m.anchorY < y0 + 0.8f).ToList(), nn, want, Rnd());
+                if (want.Count < nn) EvenPick(stand.Where(m => m.anchorY < y0 + 3.5f && !want.Contains(m)).ToList(), nn - want.Count, want, 0.5f);
+                return want.Take(nn).ToList();
+            }
+            // expert, plan 1 (bots.js always plays attempt 1): hard members first, then the foot of the main building, ~45 %
+            var A = stand.Where(m => m.m.d.bid == "A").ToList(); var main = A.Count > 0 ? A : stand; float yA = main.Min(m => m.anchorY);
+            int ne = Math.Min(left, Math.Max(2, (int)Math.Ceiling(B * 0.45)));
+            foreach (var m in main.Where(q => IsHard(q.m) && q.anchorY < yA + 3.2f).OrderBy(q => q.anchorY)) { if (want.Count >= ne) break; if (!Spaced(want, m)) continue; want.Add(m); }
+            EvenPick(main.Where(m => m.anchorY < yA + 0.8f && !want.Contains(m) && !WALLISH.IsMatch(m.m.d.key)).ToList(), ne - want.Count, want, 0.5f);
+            if (want.Count < ne) EvenPick(stand.Where(m => !want.Contains(m) && m.anchorY < y0 + 3f).ToList(), ne - want.Count, want, 0.5f);
+            return want.Take(ne).ToList();
+        }
+
+        static IEnumerator BotRun(Lv lv, string prof, int seed, RunRes r)
+        {
+            rs = 7919L * (lv.idx + 1) + 104729L * seed + (prof == "casual" ? 1 : 2); rs %= 2147483647; for (int q = 0; q < 3; q++) Rnd();
+            int B = lv.L.tnt; r.B = B;
+            var w = Fresh(lv, B);
+            for (int s = 0; s < 30; s++) { Step1(); yield return null; }
+            var log = new List<string>(); int stuck = 0, wi = 0; bool over = false, win = false; string code = "";
+            for (int q = 0; q < 30 && !over && w.stock > 0; q++)
+            {
+                var all = Members();
+                var M = all.Where(m => !m.m.keep && m.pick).ToList();
+                var KP = all.Where(m => m.m.keep).ToList();
+                var stand = M.Where(m => Tgt(m.m) && sim.Standing(m.m)).ToList();
+                bool careful = prof == "expert";   // the casual player learns the blue building after one hit (attempt >= 2: not run)
+                if (careful && KP.Count > 0)
+                {
+                    var f = stand.Where(m => !KP.Any(k => XZ(k.p, m.p) < 2.8f)).ToList(); if (f.Count > 0) stand = f;
+                    foreach (var m in stand) { var mm = m; mm.dk = KP.Min(k => XZ(k.p, mm.p)); }
+                    if (stand.Count > 0 && wi == 0)
+                    {
+                        var ds = stand.Select(m => m.dk).OrderBy(x => x).ToList(); float med = ds[ds.Count / 2];
+                        var far = stand.Where(m => m.dk >= med).ToList(); if (far.Count > 0) stand = far;
+                    }
+                }
+                var heap = M.Where(m => Tgt(m.m) && !sim.Standing(m.m)).ToList();
+                var want = Choose(prof, wi, w.stock, B, stand, heap);
+                if (want.Count == 0) { code = "no target"; break; }
+                int placed = 0;
+                foreach (var m in want) { if (w.stock <= 0) break; if (Tap(w, m.s)) placed++; }
+                if (placed == 0) { if (++stuck > 2) { code = "stuck"; break; } continue; }
+                var e = FireWave(w); while (e.MoveNext()) yield return null;
+                log.Add(placed + "=" + Mathf.RoundToInt(w.pct * 100)); wi++;
+                // Game.WaveEnd
+                if (w.pct >= w.L.target && w.coll <= w.L.keepMax) { over = true; win = true; code = "WIN"; }
+                else if (w.coll > w.L.keepMax || w.stock == 0 || w.wave >= w.L.maxWaves) { over = true; code = "LOSE " + (w.coll > w.L.keepMax ? "OOPS" : w.stock == 0 ? "TNT" : "waves"); }
+                else w.wave++;
+            }
+            r.win = win; r.pct = w.pct * 100f; r.keep = w.coll; r.used = B - w.stock; r.waves = wi; r.log = string.Join(" ", log.ToArray());
+            r.res = win ? "WIN" : (code.StartsWith("LOSE") ? code : "LOSE " + (code == "" ? "end" : code));
+        }
+
+        // ------------------------------------------------------------------ output
+        static void Log(Lv lv, string bot, int seed, float pct, int used, string note, string at)
+        {
+            Append("bots-runs.csv", "Ngay,Level,Ten,Build,Bot,Seed,KQ,Pct,Used,B,Waves,Log,Keep,GhiChu",
+                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + bot + "," + seed + ",," + pct.ToString("0.0") + "," + used + "," + lv.L.tnt + ",,,," + Q(note + (at != "" ? " · " + at : "")));
+        }
+
+        static void LogRun(Lv lv, RunRes r)
+        {
+            Append("bots-runs.csv", "Ngay,Level,Ten,Build,Bot,Seed,KQ,Pct,Used,B,Waves,Log,Keep,GhiChu",
+                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + r.bot + "," + r.seed + "," + r.res + "," + r.pct.ToString("0.0") + "," + r.used + "," + r.B + "," + r.waves + "," + Q(r.log) + "," + (r.keep * 100f).ToString("0.0") + ",");
+        }
+
+        static void WriteLevel(Lv lv)
+        {
+            string band = lv.specTier == "R" ? "N" : lv.specTier;
+            int wLo = band == "N" ? 80 : band == "H" ? 30 : 25, wHi = band == "N" ? 90 : band == "H" ? 50 : 35, uLo = band == "N" ? 70 : 85, uHi = band == "N" ? 80 : 100;
+            var cas = lv.casual; int cw = cas.Count(x => x.win);
+            int wr = cas.Count > 0 ? Mathf.RoundToInt(100f * cw / cas.Count) : -1;
+            var wins = cas.Concat(lv.expert).Where(x => x.win).ToList();
+            int um = wins.Count > 0 ? Mathf.RoundToInt((float)wins.Average(x => 100.0 * x.used / Math.Max(1, x.B))) : -1;
+            string measured = wr < 0 ? "?" : wr >= 80 ? "N" : wr > 50 ? "N-H" : wr >= 36 ? "H" : wr >= 30 ? "H/SH" : wr >= 25 ? "SH" : "<SH";
+            string g1 = lv.restPct < 0 ? "" : (lv.restPct <= 0.5f && lv.restDead == 0 ? "PASS " : "FAIL ") + lv.restPct.ToString("0.0") + "% dead " + lv.restDead;
+            string g2 = lv.g2Best < 0 ? "" : (lv.g2Fall < 50f ? "PASS " : "CHECK ") + "best " + lv.g2Best.ToString("0") + "% fall " + lv.g2Fall.ToString("0") + "% @" + lv.g2At;
+            float k3 = lv.tall ? lv.g3m : lv.g3, kh = lv.tall ? lv.g4m : lv.g4;
+            string g3 = lv.g3 < 0 ? "" : (k3 < 50 ? "PASS " : "FAIL ") + k3.ToString("0") + "%" + (lv.tall ? " (mass, tall hero; score " + lv.g3.ToString("0") + "%)" : "");
+            string g4 = lv.g4 < 0 ? "" : (kh < 85 ? "PASS " : "FAIL ") + kh.ToString("0") + "% (" + lv.half + " TNT" + (lv.tall ? ", mass; score " + lv.g4.ToString("0") + "%" : "") + ")";
+            int slack = band == "N" ? 10 : 0;
+            string g6 = wr < 0 ? "" : (cas.Count >= 10 && wr >= wLo && wr <= wHi + slack ? "PASS " : "FAIL ") + cw + "/" + cas.Count + "=" + wr + "% band " + wLo + "-" + wHi;
+            string g7 = um < 0 ? "FAIL no win" : (um >= uLo && um <= uHi ? "PASS " : "FAIL ") + um + "% band " + uLo + "-" + uHi;
+            string pad = lv.padBad < 0 ? "" : (lv.padBad == 0 ? "PASS" : "FAIL " + lv.padBad + " khối, +" + lv.padOver.ToString("0.0") + " m: " + lv.padWho);
+            // §8 big collapse: half the wins have one wave that adds >= 50 points
+            int big = 0; foreach (var x in wins) { int prev = 0, mx = 0; foreach (var t in x.log.Split(' ')) { int eq = t.IndexOf('='); int v; if (eq > 0 && int.TryParse(t.Substring(eq + 1), out v)) { mx = Math.Max(mx, v - prev); prev = v; } } if (mx >= 50) big++; }
+            string sap = wins.Count == 0 ? "" : (big * 2 >= wins.Count ? "PASS " : "FAIL ") + big + "/" + wins.Count;
+            string pcts = string.Join(" ", cas.Select(x => x.pct.ToString("0")).ToArray());
+            string exp = lv.expert.Count == 0 ? "" : lv.expert.Count(x => x.win) + "/" + lv.expert.Count + " " + string.Join(" ", lv.expert.Select(x => x.res + ":" + x.log).ToArray());
+            string spread = lv.spread < 0 ? "" : lv.spread.ToString("0") + "% " + (lv.spread < 70 ? "WALL" : lv.spread > 95 ? "EASY" : "OK");
+            Append("bots.csv", "Ngay,Level,Ten,Build,BacSpec,BacDo,ThangLanDau,TNTDung,PctTungLuot,Cong1,Cong2,Cong3,Cong4,Cong6,Cong7,Bai,SapLon,Expert,Spread,Loi",
+                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + lv.specTier + "," + measured + "," + wr + "," + um + "," + Q(pcts) + "," + Q(g1) + "," + Q(g2) + "," + Q(g3) + "," + Q(g4) + "," + Q(g6) + "," + Q(g7) + "," + Q(pad) + "," + Q(sap) + "," + Q(exp) + "," + Q(spread) + "," + Q(lv.err ?? ""));
+            summary.AppendLine("L" + (lv.idx + 1) + " " + lv.L.name + " [" + lv.specTier + "→" + measured + "] casual " + wr + "% used " + um + "% · g1 " + g1 + " · g6 " + g6 + " · g7 " + g7 + " · pad " + pad + (lv.err != null ? " · ERR " + lv.err : ""));
+        }
+
+        static string Q(string s) { return "\"" + (s ?? "").Replace("\"", "'") + "\""; }
+        static string Now() { return DateTime.Now.ToString("yyyy-MM-dd HH:mm"); }
+
+        static void Append(string file, string header, string line)
+        {
+            Directory.CreateDirectory(Root);
+            var p = Path.Combine(Root, file);
+            if (!File.Exists(p)) File.WriteAllText(p, header + "\n");
+            File.AppendAllText(p, line + "\n");
+        }
+
+        static string GitHead()
+        {
+            try
+            {
+                var psi = new System.Diagnostics.ProcessStartInfo("git", "rev-parse --short HEAD") { WorkingDirectory = Application.dataPath, RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+                using (var p = System.Diagnostics.Process.Start(psi)) { var s = p.StandardOutput.ReadToEnd().Trim(); p.WaitForExit(3000); return s.Length > 0 ? s : "?"; }
+            }
+            catch (Exception) { return "?"; }
+        }
+    }
+}
