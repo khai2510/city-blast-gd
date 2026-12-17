@@ -100,7 +100,7 @@ hay tên game khác vào repo.
 ## 7. Hàng đợi khởi đầu (từ MAC-REPORT bdac7d0; Lead xếp lại khi đưa vào BACKLOG)
 | id | ai | trạng thái | việc |
 | --- | --- | --- | --- |
-| U-01 | claude | ready | Compile sạch trên editor 6000.7.0f1 của Mac; xử lý stash "mac local unity upgrade" (manifest / ProjectVersion) theo một hướng, ghi lý do |
+| U-01 | claude | blocked (chờ Khai 17/12: đụng `Packages/manifest.json`, Khai giữ file này không commit; gate cấm agent sửa `Packages/`) | Compile sạch trên editor 6000.7.0f1 của Mac; xử lý stash "mac local unity upgrade" (manifest / ProjectVersion) theo một hướng, ghi lý do |
 | U-02 | claude | ready | Commit các file `.meta` Unity sinh ra cho asset/script mới (thiếu meta = reference vỡ khi revert/checkout) |
 | U-03 | claude | ready | Bảng chữ cẩu "LEVEL n" ở Home trống chữ (MAC-REPORT obs. 2) |
 | U-04 | claude | ready | Sau L5 Home ghi "PLAY Level 6" dù chỉ có L1–5 (obs. 3): theo PORT-NOTES D1 |
@@ -109,4 +109,5 @@ hay tên game khác vào repo.
 | U-07 | claude | ready | Số coin trên thẻ L5 đổi khi thẻ đang hiện (obs. 6) |
 | U-08 | claude | proposed | L4/L5 thấp hơn web 5–7 điểm (BENCH §A): đo lại 5 lần, rồi đề xuất chỉnh bond k / solver, ≤ 2 vòng |
 | U-09 | claude | proposed | Build iOS/Android chạy trên điện thoại Khai để đo fps thật (BENCH) |
+| U-11 | gemini | ready | Thiếu 4 sprite UI (log Unity khi test 16/12): `ui-badge-check-green`, `ui-notch-green`, `ui-dock-gameplay`, `ui-badge-stock-navy`. Vẽ theo `docs/STYLE-GUIDE.md`, đặt vào `Assets/Resources/UI/` đúng tên code đang gọi; xong thì log không còn cảnh báo thiếu sprite |
 | U-10 | gemini | ready | Bảng so feel web vs Unity cho L1–5: thời điểm vỡ đầu, độ dài sập, camera, âm thanh; mỗi chênh lệch 1 dòng có số |
