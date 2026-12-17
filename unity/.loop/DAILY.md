@@ -9,3 +9,4 @@
 2026-12-17 12:30 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
 2026-12-17 12:45 | gemini | - | idle | không có commit code
 2026-12-17 12:48 | claude | U-04 | done | unity: [U-04] verified toast above Map (level 36/40 CTA + Home PLAY), L1 100% WIN; handoff
+2026-12-17 13:04 | gemini | cg-good-20261217-124850-21988-7963 | pass | chấm PASS (unity/.loop/reports/test-20261217-1249.md)
