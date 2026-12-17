@@ -225,3 +225,50 @@
 - Lượt Claude tới (Unity MCP): làm theo `u22-sweep.md` §1–3; snippet chưa compile lần nào → lần gọi đầu thử L1 (biết kết quả ~98 %)
   để sửa lỗi cú pháp/reflection trước khi quét. Mỗi màn read_console lọc Exception. Save sao lưu + khôi phục đúng byte.
   36 màn × ~1–3 lần gọi: có thể không xong 1 lượt → ghi bảng dở vào report, lượt sau chạy tiếp từ màn chưa có dòng.
+
+## 2026-12-17 ~20:53 U-22 quét xong (`a8dc641`), awaiting test
+- 31/36 WIN, 0 exception. LOSE: L8 sát ngưỡng, L17/L19 OOPS keep (như web), L33 −9, L35 −35…−47 điểm wave 1 so web → U-22a (proposed).
+- Kỹ thuật: driver tự sang màn (EditorPrefs `u22.cur`), 1500 step/lần gọi ≈ 25 s (~17 ms/step); `execute_code replay` chạy được nhưng
+  thỉnh thoảng trả `success:false` rỗng dù đã chạy xong: kiểm trạng thái bằng lệnh ngắn. `Save.Load()` tăng `sess`: khôi phục save bằng
+  `PlayerPrefs.SetString` sau khi thoát Play, KHÔNG gọi `Load`.
+
+## 2026-12-17 ~21:3x PREP: U-57 bot độ khó trên Unity (chưa compile)
+- Gộp ws-unity sạch (`f3e94d2`). Việc ready đầu của Claude: U-40/U-46 chờ Lead, U-42 chờ U-41 → **U-57**.
+- File mới (gameplay, Claude): `Assets/Scripts/Editor/BotBench.cs` (+ `Scripts/Editor.meta`, `BotBench.cs.meta` tự tạo GUID).
+  Không đụng `Assets/Editor/` (art). Không đổi file game nào (Game/Sim/App giữ nguyên).
+- Cách làm: **headless** — bench tự dựng `Sim` riêng (GameObject `BotBenchSim`), bước vật lý bằng `sim.Tick(dt)` một bước/lần,
+  không frame, không UI, không ghi save; chép luật wave của `Game` (đếm 0.45 s, TNT cách 0.2 s bám khối, Settle sau n·0.2+0.3 s,
+  WaveDone: dud / stableT 0.5 s / TIMBER+2.5 s / 4 s / 10 s; WaveEnd: thắng, OOPS, hết TNT, maxWaves). Blast Power tắt khi chạy
+  (`Save.D.upg.power = 0` trong `Tick`, trả lại ở `finally`), TNT = `L.tnt`.
+- Camera để "chạm": mỗi màn `App.PlayLevel(i, true)`, Step tới Plan (≥ 12 frame, ≤ 150), chép `Camera.main` sang camera ẩn
+  `BotBenchCam`, `GoHome`. Pickable = tia qua tâm khối trên màn hình trúng chính khối đó (web `members().pickable`); bot đặt TNT
+  ở điểm tia chạm (R9: bot đặt chính xác). Khoảng cách màn hình 45 px web × `UI.Scale`.
+- Port: casual + expert (plan 1, như bots.js luôn gọi attempt 1) từ testers3.js; gate.js (cổng 1 nghỉ 8 s, 3 = cặp chân A + 1
+  ngẫu nhiên ×4 và 30 bộ 3 ngẫu nhiên, 4 = 30 bộ nửa số TNT, spread); cổng 2 = oneBomb tester.js (18 ứng viên tầng thấp,
+  PASS khi không quả nào làm đổ ≥ 50 % khối lượng một toà — "CHECK" để Lead xem với bài học); cổng 6/7/§8 sập lớn theo lv.js
+  (dải BAND, N/R +10 trần cổng 6, TNT dùng = TB lượt thắng của casual + expert); bãi B1 (góc khối > padR + 0.5 m, cả toà xanh).
+  Cặp chân cổng 3 giới hạn 12 cặp (chia đều) để đỡ thời gian; tham số `pairCap`.
+- Bậc đo (từ % thắng casual): ≥ 80 N · 51–79 N-H · 36–50 H · 30–35 H/SH · 25–29 SH · < 25 <SH.
+- Ghi: `unity/.loop/metrics/bots.csv` (1 dòng/màn, cột theo QUEUE U-57 + SapLon/Expert/Spread/Loi), `bots-runs.csv` (mỗi lượt bot/cổng).
+
+### Kế hoạch lượt Claude tới (Unity MCP)
+1. Compile: 0 lỗi; không warning mới ở `BotBench.cs`. Lỗi hay gặp có thể: trùng tên biến lambda/foreach (CS0136), `FindAnyObjectByType`.
+2. Vào Play, `isPaused = true`. `execute_code`: `return CityBlast.Bench.BotBench.Start("1", 2, 1, false);` rồi `Tick(20)` tới DONE
+   → kiểm nhanh: L1 casual phải thắng (U-22: plan web 98 %), log `bots-runs.csv` hợp lý, không exception (`read_console`).
+   Nếu `Tick` trả `success:false` rỗng (như U-22) thì gọi `Status()`.
+3. So 1 màn với web: L1–5 `Start("1-5", 10, 3, true)`; ghi chênh lệch so `bots.js` web nếu có số cũ (`city-blast/levels-gd/WS-BOT3/`,
+   không chạy được web trên Mac thì ghi "chưa so web" cho Lead).
+4. Cả 36: `Start("all", 10, 3, true)` — ước tính vài giờ (mỗi lượt ~5–10 s thực); không xong 1 lượt thì lượt sau `Start("<màn còn lại>")`
+   (bots.csv nối thêm dòng, không mất). Có thể chạy `gates=false` trước cho cả 36 (cổng 6/7 là ưu tiên), cổng 1–4 sau.
+5. Rủi ro cần xem: (a) camera chép lúc Plan có thể chưa đứng yên (rig còn trượt) → pickable khác người chơi một chút;
+   (b) `Destroy` trễ khi paused: bench gọi `EditorApplication.Step()` sau mỗi màn để dọn; nếu bộ nhớ tăng nhiều thì thêm Step sau mỗi lượt;
+   (c) Score/WaveDone headless phải giống Game: so 1 lượt plan web L1 bằng tay nếu số lạ.
+6. Report `reports/bots-<ngày>.md` (bảng bậc spec / bậc đo / cổng), handoff cho Gemini kiểm: compile, chạy lại 1 màn ra cùng số.
+
+## 2026-12-17 PREP: U-50 cổng 0 (`unity/tools/gate0.py`, không cần Unity)
+- `python3 -I unity/tools/gate0.py U1` / `U1 U3` / `all`: cần `1-GD-SPEC.md`, `2-ART.md` có mục "Phương án chọn" không trống
+  (tiêu đề `#..` hoặc dòng `**Phương án chọn:** …`), ảnh `*-concept`, `*-elevation`, `*-plan` (.png/.jpg/.webp); ảnh > 1 MB chỉ cảnh báo.
+- Chạy 17/12: U1–U5 TRƯỢT cả 5 (thiếu 2-ART.md + 3 ảnh: U-41/U-49 của Gemini chưa có) → exit 1. Kết quả này ghi DAILY khi tới lượt.
+- Gemini kiểm: chạy `all` sau khi U-49 xong phải ra ĐẠT; thử xoá mục "Phương án chọn" ở 1 file → TRƯỢT.
+- U-52 bãi vàng: không code riêng; `BotBench.Start("all", 0, 0, false)` + `Tick` chỉ chép camera + nghỉ 8 s + đo bãi (~10 s/màn),
+  bảng vi phạm ở cột `Bai`/`Cong1` của `metrics/bots.csv` → chép vào report U-52.
