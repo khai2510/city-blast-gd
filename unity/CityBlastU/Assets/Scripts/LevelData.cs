@@ -12,6 +12,26 @@ namespace CityBlast
         public float hp, density, fric, rest, dmg, armor, shatter;
         public Color color;
         public bool glass, isVolatile, prop;
+        public bool hide;   // U-32: the web hides this member's own box and draws only its decor
+    }
+
+    // U-32: one visual decor piece riding on a member (web l6KdAdd: no body, no collider). Pose in the member's frame:
+    // world = member pose x (o, q, s), as the web's l6KdWrite. Hidden with the member when it dies (unless rubble).
+    public class KdPiece
+    {
+        public string g;
+        public Color c;
+        public Vector3 o, s;
+        public Quaternion q;
+    }
+
+    // U-32: a decor shape, the page's own geometry (three.js frame in the file; mirrored on z when the mesh is built)
+    public class KdGeo
+    {
+        public Vector3[] v, n;   // n null: recompute
+        public int[] i;
+        public bool basic, transparent, shadow;   // basic = unlit (lit windows)
+        public float opacity = 1f;
     }
 
     public class BlockData
@@ -23,6 +43,7 @@ namespace CityBlast
         public Quaternion q;
         public float hp, mass;
         public Color color;
+        public List<KdPiece> kd;   // U-32 decor, null when none
     }
 
     public class LinkData
@@ -61,6 +82,7 @@ namespace CityBlast
         public List<BlockData> blocks = new List<BlockData>();
         public List<LinkData> links = new List<LinkData>();
         public List<GroupData> groups = new List<GroupData>();
+        public Dictionary<string, KdGeo> kdGeo = new Dictionary<string, KdGeo>();   // U-32 decor shapes by name
         public List<KeyValuePair<int, Vector3>> plan = new List<KeyValuePair<int, Vector3>>();   // the level's own solution: host body, point
         public string webResult = "";   // what the web build scored with that plan (export time)
 
@@ -84,6 +106,34 @@ namespace CityBlast
         static Vector3 H(object o) { var a = o as List<object>; return new Vector3((float)(double)a[0], (float)(double)a[1], (float)(double)a[2]); }
         static Color Col(string hex) { return ColorUtility.TryParseHtmlString(hex ?? "#cccccc", out var c) ? c : Color.gray; }
         static int[] Ints(List<object> a) { if (a == null) return new int[0]; var r = new int[a.Count]; for (int i = 0; i < a.Count; i++) r[i] = (int)(double)a[i]; return r; }
+        static float Fl(List<object> a, int k) { return (float)(double)a[k]; }
+
+        // U-32 decor piece: [g, colour, ox, oy, oz, qx, qy, qz, qw, sx, sy, sz] in the web member frame -> Unity (z mirrored)
+        static List<KdPiece> Kd(List<object> a)
+        {
+            if (a == null || a.Count == 0) return null;
+            var r = new List<KdPiece>(a.Count);
+            foreach (var e in a)
+            {
+                var p = e as List<object>; if (p == null || p.Count < 12) continue;
+                r.Add(new KdPiece
+                {
+                    g = p[0] as string, c = Col(p[1] as string),
+                    o = new Vector3(Fl(p, 2), Fl(p, 3), -Fl(p, 4)),
+                    q = new Quaternion(-Fl(p, 5), -Fl(p, 6), Fl(p, 7), Fl(p, 8)),
+                    s = new Vector3(Fl(p, 9), Fl(p, 10), Fl(p, 11))
+                });
+            }
+            return r.Count > 0 ? r : null;
+        }
+
+        static Vector3[] Vecs(List<object> a)
+        {
+            if (a == null) return null;
+            var r = new Vector3[a.Count / 3];
+            for (int k = 0; k < r.Length; k++) r[k] = new Vector3(Fl(a, 3 * k), Fl(a, 3 * k + 1), Fl(a, 3 * k + 2));
+            return r;
+        }
 
         public static LevelData Load(int slot)
         {
@@ -120,7 +170,7 @@ namespace CityBlast
                 {
                     key = kv.Key, bond = m.S("bond"), hp = m.F("hp"), density = m.F("density"), fric = m.F("fric"), rest = m.F("rest"),
                     dmg = m.F("dmg"), armor = m.F("armor"), shatter = m.F("shatter"), color = Col(m.S("color")),
-                    glass = m.B("glass"), isVolatile = m.B("volatile"), prop = m.B("prop")
+                    glass = m.B("glass"), isVolatile = m.B("volatile"), prop = m.B("prop"), hide = m.B("hide")
                 };
             }
             foreach (var o in j.A("blocks"))
@@ -129,8 +179,17 @@ namespace CityBlast
                     i = o.I("i"), key = o.S("key"), bid = o.S("bid"), floor = o.I("floor"), keep = o.B("keep"), prop = o.B("prop"),
                     anchor = o.B("anchor"), weak = o.B("weak"), hard7 = o.B("hard7"), cyl = o.B("cyl"),
                     spawn = V(o.A("spawn")), p = V(o.A("p")), q = Q(o.A("q")), h = H(o.A("h")),
-                    hp = (float)o.D("hp"), mass = o.F("mass"), color = Col(o.S("color"))
+                    hp = (float)o.D("hp"), mass = o.F("mass"), color = Col(o.S("color")), kd = Kd(o.A("kd"))
                 });
+            var kg = j.O("kdGeo");   // U-32: absent in files exported before the decor export
+            if (kg != null)
+                foreach (var kv in kg)
+                {
+                    var g = kv.Value;
+                    var gd = new KdGeo { v = Vecs(g.A("v")), n = Vecs(g.A("n")), i = Ints(g.A("i")), basic = g.S("mat") == "basic",
+                        transparent = g.B("transparent"), shadow = g.B("shadow"), opacity = g.F("opacity", 1f) };
+                    if (gd.v != null && gd.v.Length > 0) L.kdGeo[kv.Key] = gd;
+                }
             foreach (var o in j.A("links"))
             {
                 int n = o.I("n"), sign = o.I("sign");

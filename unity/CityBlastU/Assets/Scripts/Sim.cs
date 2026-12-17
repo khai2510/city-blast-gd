@@ -90,6 +90,8 @@ namespace CityBlast
         readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
         readonly Dictionary<Vector3Int, Mesh> boxMeshCache = new Dictionary<Vector3Int, Mesh>();
         readonly Dictionary<string, PhysicsMaterial> pmCache = new Dictionary<string, PhysicsMaterial>();
+        readonly Dictionary<string, Mesh> kdMeshes = new Dictionary<string, Mesh>();   // U-32 decor shapes of the current level
+        Mesh cylMesh;
         float acc;
         Collider groundCol;
         System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
@@ -98,6 +100,8 @@ namespace CityBlast
         public void Build(LevelData level, BondMode bm)
         {
             Clear();
+            foreach (var km in kdMeshes.Values) if (km != null) Destroy(km);   // U-32: decor shapes are per level
+            kdMeshes.Clear();
             L = level; mode = bm;
             Physics.simulationMode = SimulationMode.Script;
             Physics.gravity = new Vector3(0, -L.gravity, 0);
@@ -241,6 +245,12 @@ namespace CityBlast
             vis.AddComponent<MeshFilter>().sharedMesh = BoxMesh(h);
             var mr = vis.AddComponent<MeshRenderer>(); mr.sharedMaterial = Mat(m.color, def, m.anchor, m.keep, h);
             m.mr = mr;
+            if (!m.frag && m.d != null)   // U-32: the member's look as the web draws it (visual only, collider below unchanged)
+            {
+                if (m.d.cyl) vis.GetComponent<MeshFilter>().sharedMesh = CylMesh();   // web tank: cylinder on y, radius h.x, height 2 h.y
+                if (def.hide) mr.enabled = false;   // the web draws only this member's decor
+                if (m.d.kd != null) AddDecor(m.d.kd, go.transform);
+            }
             var bc = go.AddComponent<BoxCollider>(); bc.size = h * 2f;   // the web's fuel tank is a cylinder: none in slots 1/2/7, a box here
             bc.sharedMaterial = PM(def.key, def.fric, def.rest);
             var rb = go.AddComponent<Rigidbody>();
@@ -250,6 +260,105 @@ namespace CityBlast
             rb.interpolation = RigidbodyInterpolation.None;   // Simulate() writes transforms directly
             if (!fixedBody && Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 2f < 0.3f) rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             m.go = go; m.rb = rb;
+        }
+
+        // ------------------------------------------------------------------ U-32 decor (web l6KdAdd / l6KdWrite)
+        // Each piece is a child of its member: world = member pose x (o, q, s), as the web. A member that dies is destroyed
+        // (RemoveBody) and its decor goes with it; a rubble member keeps its body and its decor (web: hidden when dead && !rubble).
+        // Fragments carry no decor (web: same). No collider: physics is unchanged.
+        void AddDecor(List<KdPiece> kd, Transform host)
+        {
+            foreach (var p in kd)
+            {
+                if (p.s.x == 0f || p.s.y == 0f || p.s.z == 0f) continue;   // staged damage decor (web m14 cracks) starts at size 0: not ported
+                KdGeo gd; var mesh = KdMesh(p.g, out gd); if (mesh == null) continue;
+                if (gd.transparent && gd.opacity < 1f) continue;   // see-through glass glare (L20/23/31/32): needs a transparent material (art, U-33)
+                var k = new GameObject("kd " + p.g);
+                k.transform.SetParent(host, false);
+                k.transform.localPosition = p.o; k.transform.localRotation = p.q; k.transform.localScale = p.s;
+                k.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = k.AddComponent<MeshRenderer>(); r.sharedMaterial = KdMat(p.c, gd);
+                r.shadowCastingMode = gd.shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        // the page's geometry in the three.js frame -> Unity: z mirrored, so normals mirrored and every triangle reversed
+        Mesh KdMesh(string g, out KdGeo gd)
+        {
+            gd = null;
+            if (g == null || !L.kdGeo.TryGetValue(g, out gd)) return null;
+            Mesh mesh;
+            if (kdMeshes.TryGetValue(g, out mesh)) return mesh;
+            int nv = gd.v.Length; bool ok = gd.i.Length >= 3;
+            foreach (var x in gd.i) if (x < 0 || x >= nv) { ok = false; break; }
+            if (!ok) { Debug.LogWarning("CityBlast: decor shape '" + g + "' has bad indices, skipped"); kdMeshes[g] = null; return null; }
+            var v = new Vector3[nv];
+            for (int k = 0; k < nv; k++) v[k] = new Vector3(gd.v[k].x, gd.v[k].y, -gd.v[k].z);
+            var tri = new int[gd.i.Length - gd.i.Length % 3];
+            for (int k = 0; k + 2 < tri.Length; k += 3) { tri[k] = gd.i[k]; tri[k + 1] = gd.i[k + 2]; tri[k + 2] = gd.i[k + 1]; }
+            mesh = new Mesh { name = "kd " + g };
+            if (nv > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.vertices = v; mesh.triangles = tri;
+            if (gd.n != null && gd.n.Length == nv)
+            {
+                var n = new Vector3[nv];
+                for (int k = 0; k < nv; k++) n[k] = new Vector3(gd.n[k].x, gd.n[k].y, -gd.n[k].z);
+                mesh.normals = n;
+            }
+            else mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            kdMeshes[g] = mesh;
+            return mesh;
+        }
+
+        // plain colour, no texture (the web's decor is flat Lambert); "basic" (lit windows) is unlit. Transparent shapes are
+        // skipped in AddDecor (only "glare" at export time).
+        Material KdMat(Color c, KdGeo gd)
+        {
+            string key = "kd_" + ColorUtility.ToHtmlStringRGBA(c) + (gd.basic ? "_u" : "");
+            Material m;
+            if (matCache.TryGetValue(key, out m)) return m;
+            var ush = gd.basic ? Shader.Find("Unlit/Color") : null;
+            m = ush != null ? new Material(ush) : new Material(baseMat);
+            if (ush == null && m.HasProperty("_MainTex")) m.mainTexture = null;
+            m.color = c; m.enableInstancing = true;
+            matCache[key] = m;
+            return m;
+        }
+
+        // unit cylinder on y (radius 0.5, height 1, 14 sides, as the web's tankGeo), scaled by h * 2 like the box
+        Mesh CylMesh()
+        {
+            if (cylMesh != null) return cylMesh;
+            const int S = 14;
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+            for (int s = 0; s <= S; s++)   // side: a seam column repeated so the uv wraps
+            {
+                float a = 2f * Mathf.PI * s / S, x = Mathf.Sin(a) * 0.5f, z = Mathf.Cos(a) * 0.5f;
+                var nn = new Vector3(x, 0, z).normalized;
+                v.Add(new Vector3(x, -0.5f, z)); n.Add(nn); uv.Add(new Vector2((float)s / S, 0));
+                v.Add(new Vector3(x, 0.5f, z)); n.Add(nn); uv.Add(new Vector2((float)s / S, 1));
+            }
+            for (int s = 0; s < S; s++) { int b = 2 * s; t.Add(b); t.Add(b + 3); t.Add(b + 1); t.Add(b); t.Add(b + 2); t.Add(b + 3); }   // Unity front = Cross(B-A, C-A) outward
+            for (int cap = 0; cap < 2; cap++)
+            {
+                float y = cap == 0 ? 0.5f : -0.5f; var nn = new Vector3(0, cap == 0 ? 1 : -1, 0);
+                int c0 = v.Count; v.Add(new Vector3(0, y, 0)); n.Add(nn); uv.Add(new Vector2(0.5f, 0.5f));
+                for (int s = 0; s <= S; s++)
+                {
+                    float a = 2f * Mathf.PI * s / S, x = Mathf.Sin(a) * 0.5f, z = Mathf.Cos(a) * 0.5f;
+                    v.Add(new Vector3(x, y, z)); n.Add(nn); uv.Add(new Vector2(x + 0.5f, z + 0.5f));
+                }
+                for (int s = 0; s < S; s++)
+                {
+                    if (cap == 0) { t.Add(c0); t.Add(c0 + 1 + s); t.Add(c0 + 2 + s); }
+                    else { t.Add(c0); t.Add(c0 + 2 + s); t.Add(c0 + 1 + s); }
+                }
+            }
+            cylMesh = new Mesh { name = "tank cylinder" };
+            cylMesh.SetVertices(v); cylMesh.SetNormals(n); cylMesh.SetUVs(0, uv); cylMesh.SetTriangles(t, 0);
+            cylMesh.RecalculateBounds();
+            return cylMesh;
         }
 
         void MakeBond(Member a, Member b, LinkData ld)
