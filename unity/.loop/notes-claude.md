@@ -1,5 +1,26 @@
 # notes-claude — chuẩn bị ngoài lượt (wt-claude)
 
+## 2026-12-17 ~19:40 PREP: U-46 (spec, `1120957`) + U-47 (`e155df6`, chưa compile)
+- Gộp ws-unity: xung đột `QUEUE.md` dòng U-32/U-33 → giữ U-32 PREP của Claude, U-33 lấy trạng thái `awaiting test` của ws-unity + mô tả "nâng cấp
+  hybrid casual" (Khai 18:45). Merge `ba46db1`.
+- **U-46 (chỉ tài liệu, không đụng Unity):** sửa 5 spec `unity/levels-gd/U1..U5/1-GD-SPEC.md` + README; thêm `unity/levels-gd/occ45.py`
+  (chiếu tia 45°, pitch 0.36, D 60/90/130 + trực giao; `python3 unity/levels-gd/occ45.py` exit 0 = sạch). Spec cũ: U1 6/12 (web) 2/12 (Unity cũ),
+  U2 3/4, U3 2/4, U4 5/6, U5 2/8. Mới: tất cả lộ 100 % ở **cả hai dấu góc**.
+  Phát hiện ngoài góp ý U-44: **chân vuông ở góc 45° luôn có 1 chân nằm thẳng sau chân chéo đối diện** (tự che) → tháp/silo dùng chân chữ nhật.
+  Đổi chính: U1 lưới 4×2 (4.6×6.2), cổng ra sau-phải (cột cổng lộ 8/8 ở góc web, 1/8 ở góc Unity cũ: dựa vào U-12a); U2 chân 6×8, tháp z 10,
+  nhà nông z 3.5, bỏ thánh giá, sửa lỗi gõ §8; U3 chân 5.5×7 trước vách 1 m, hội trường 16 m, cánh (±13, 2) 5×7; U4 tháp z +1.5, nhà gạch z −2;
+  U5 **vành cung**: kho (0, −9), 4 silo quay mặt vào kho, 11 TNT (mẫu 8, vì trụ kho không lộ trước khi silo đổ: chủ ý).
+  U5 nhạy dung sai (±0.5 m / ±2°): builder U-42 phải chạy lại occ45 với toạ độ thật.
+- Lượt Claude tới cho U-46: không có gì compile. Việc: Lead duyệt (đối chiếu feedback.csv U-44, đánh `fixed` các dòng U-46), rồi U-41 (Gemini vẽ) đọc spec mới.
+
+### Kế hoạch kiểm U-47 (Unity MCP)
+1. Compile 0 lỗi. Đổi duy nhất: `Economy.cs` `IntroDef brick at = 11 → 4`.
+2. Save `level = 3`, xoá mark `brick` (`Save.D.intro.RemoveAll(m => m.id == "brick")`): Home → Play L4 → thẻ "New: Brick" hiện **một lần** trước màn
+   (chụp `unity/mac-shots/u47/L4-card.png`); thoát, Play lại L4 → không hiện nữa. Save `level = 10`, Play L11 → không có thẻ Brick.
+3. Biết trước: L4 hiện tại (bản xuất web "Lighthouse") chưa có khối gạch, nên thẻ Brick ở L4 đứng trước một màn toàn gỗ cho tới khi U-42 thay L1–5
+   (QUEUE U-47 đã ghi "các màn 4–10 bản xuất web cũ không đổi"). Save cũ đã qua L4 mà chưa thấy thẻ sẽ không bao giờ thấy (Due chỉ so `at == n`): chấp nhận.
+4. Khôi phục save gốc sau khi kiểm.
+
 ## 2026-12-17 ~19:00 PREP: U-19 luật layer7 (L18 Watch Keep) — `3ef1e5c`, chưa compile
 - Gộp ws-unity: xung đột `QUEUE.md` (U-12/U-13) → giữ dòng U-13 của Claude (PREP 6d4d351), lấy dòng U-12 của Gemini (thêm việc chốt dấu TURN). Merge `21e06df`.
 - Thứ tự kiểm lượt tới vẫn: U-30, U-32, U-13 (đã chuẩn bị), rồi U-19. U-31/U-18 cần Unity; U-46 là `proposed` (chờ Lead) → không làm.
