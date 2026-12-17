@@ -13,6 +13,7 @@ using UnityEngine.UI;
 
 namespace CityBlast
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public class Screens : MonoBehaviour
     {
         public static Screens I;

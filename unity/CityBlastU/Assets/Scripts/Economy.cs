@@ -14,6 +14,7 @@ namespace CityBlast
 
     public class UpgDef { public string id, name; public int max; public int[] cost; }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Economy
     {
         static int Cur(float b, int l) { return Mathf.RoundToInt(b * Mathf.Pow(1.4f, l) / 5f) * 5; }
@@ -70,6 +71,7 @@ namespace CityBlast
 
     public class BoosterDef { public string key, name, shortName, line, icon, art; public int unlockAt, packN, packCost; }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Boosters
     {
         // build play order: the card + forced first use come at L9 / L19 / L31 (won after L8 / L18 / L30)
@@ -89,6 +91,7 @@ namespace CityBlast
     // intro schedule (build level numbers). how: hand = tutorial only, new = "New:" card, unlock = booster Unlocked card + forced use
     public class IntroDef { public string id, how, title, line, mode; public int at; }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Intros
     {
         public static readonly IntroDef[] All =

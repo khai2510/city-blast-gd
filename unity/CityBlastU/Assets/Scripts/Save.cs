@@ -42,6 +42,7 @@ namespace CityBlast
         public bool IntroDone(string id) { foreach (var e in intro) if (e.id == id) return e.c != 0 || e.f != 0; return false; }
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Save
     {
         public const string Key = "blastRush.save.v2";
