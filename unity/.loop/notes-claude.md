@@ -1,5 +1,31 @@
 # notes-claude — chuẩn bị ngoài lượt (wt-claude)
 
+## 2026-12-17 ~18:30 PREP: U-13 âm thanh như web — `6d4d351`, chưa compile
+- Thứ tự lượt tới: U-30 + U-32 (đã chuẩn bị, chờ compile) vẫn kiểm trước; U-13 là việc thứ ba cùng đợt gộp. U-31/U-18 cần Unity → không chuẩn bị được.
+- **Nguồn web** (`/tmp/cb-game.html` = bản build đã xuất level, khớp `index.html` ở BUCKETS/mfxClassOf/mfxBreakSnd/sndPan):
+  BUCKETS + `take` + `matSnd` (index.html:16682-16716), `failMember`/`mfxBreakSnd` (16405-16413, 14783-14788), MATFX keys (16007),
+  MATS alias (build: wpost/wfloor/wwall/g7roofL/g7roofD/g7tile/g7post = timber; bk/bkw/g7bk/g7bkw = brick; md* = concrete),
+  `SFX.setSlowmo` (build:2866: LP 900 + 3000 (k - 0.1) Hz, Q 1.4, detune sqrt(k)).
+- **Đổi (`AudioMan.cs`):** pool 16 AudioSource con `sfx0..15`, mỗi cái có `AudioLowPassFilter` riêng; `Play` lấy kênh rảnh, hết thì cướp kênh cũ nhất.
+  `Sfx(name, vol)` (UI, giữa, không jitter) giữ nguyên chữ ký; thêm `Sfx(name, vol, Vector3 at, jitter = true)` (pan theo x trên màn hình
+  `Camera.main`, pitch ±8 %), `Take(bucket)`, `MatSfx(bucket, clip, vol, at)`, đếm `limited`. Tiếng city ngẫu nhiên qua pool (trước đây đổi pitch/pan
+  của `sfx` rồi trả về 1 ngay → không có tác dụng). Sting vẫn ở `sfx` (không lọc). AudioListener chuyển sang con `listener` để low-pass nhạc
+  (`lp` trên object gốc) chỉ lọc nhạc. Thêm clip tổng hợp `sx_glass` (web glass_shatter; L20/23/31/32 có `mglass`).
+- **Đổi (`Game.cs`):** `OnFail` → `BreakSound`: prop im lặng; `crush` → chỉ "thud" qua bucket pancake (web audPancake, không kèm tiếng vỡ — trước đây
+  phát cả 2); glass → glass_shatter; lớp wood → beam_snap ("snap"), metal → steel_clang ("clang"), grit → concrete_crack ("crack") + gravel
+  (bucket riêng), thud + dầm → debris concrete ("thud" 0.6), còn lại crack. **Theo web: `mdW` (sàn L1–5) là lớp metal → "clang"** (MATS concrete,
+  bond steel); `g7roofL` là wood → "snap"; `wpost/wwall` wood → "snap". Boom pan theo vị trí TNT (không jitter). `OnDestroy` trả `SlowMo(1)`.
+- **Bỏ qua (ghi lại):** steel_shear (cutter xuyên thép, chưa có ở L1–5), tiếng va chạm `audImpact` (dv > 4.5) và lớp rumble nền, thang ngũ cung xu,
+  low-shelf +4 dB khi slow-mo. Đề xuất thành việc riêng nếu Gemini/Khai thấy thiếu.
+
+### Kế hoạch kiểm U-13 (Unity MCP)
+1. Compile 0 lỗi, không warning mới ở `AudioMan.cs`/`Game.cs`. Hierarchy: `CityBlast/listener` có AudioListener, 16 con `sfx0..15`; chỉ 1 AudioListener trong scene.
+2. L1–5 P+B, đọc Console: **0 cảnh báo "Ran out of virtual channels"** (trước: 612). Ghi `AudioMan.I.limited` cuối mỗi màn.
+   Đếm SFX/s: tạm gắn bộ đếm qua execute_code (bọc không được → đếm `pool[i].isPlaying` mỗi frame bằng reflection) — đỉnh tiếng vỡ ≤ ~8/s (+ thud pancake ≤ 5/s, gravel ≤ 1/s).
+3. Phân loại: L1–5 phải nghe/đếm được cả "snap" (wpost/wwall/g7roofL), "clang" (mdW), không còn 100 % snap. L11+ (bk) có "crack" + "gravel".
+4. Slow-mo TIMBER: đọc `sfx0.GetComponent<AudioLowPassFilter>().cutoffFrequency` ≈ 900 + 3000·0.25 = 1650 Hz khi ts = 0.35, về 22000 sau; pitch ≈ 0.59×jitter.
+5. Nhạc vẫn duck/lọc như cũ (lp gốc), sting win/lose rõ; nút UI vẫn có tiếng tap; % kết quả L1–5 không đổi (chỉ đổi âm thanh).
+
 ## 2026-12-17 ~18:00 PREP: U-32 dáng toà nhà như web (trang trí + bồn trụ) — chưa compile
 - U-30 phía Unity cần Unity MCP (không chuẩn bị thêm được); U-31 là thử vật lý trong Unity → làm U-32 (exporter dở từ phiên trước).
 - `daf3b49` exporter: `blocks[].kd` = mảnh trang trí web (`l6KdAdd`, `src/levels6/patch/v10.js:319`): `[g, màu, o, q, s]`
