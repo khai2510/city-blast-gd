@@ -100,7 +100,7 @@ namespace CityBlast
         public void PlayLevel(int idx, bool retry = false)
         {
             if (busy) return;
-            if (idx >= levels.Count) { UI.Toast("More levels soon"); GoHome(0); Screens.I.ShowMap(); return; }
+            if (idx >= levels.Count) { GoHome(0); Screens.I.ShowMap(); UI.Toast("More levels soon"); return; } // toast last: ShowMap adds the map as the root's last child
             StartCoroutine(PlayRun(idx, retry));
         }
 
