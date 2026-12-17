@@ -91,10 +91,12 @@ namespace CityBlast
         // full concrete tension capacity. The web's Rapier world runs 12 solver substeps per 1/60 s step (TGS-soft,
         // numSolverIterations 12); PhysX here runs one PGS solve per step (ProjectSettings m_SolverType 0), so after a blast
         // the joint error is much larger and nearly every bond fails at once (U-30: 0-12 % bonds alive at +1 s, web 74-93 %).
-        public int subSteps = 1;          // Physics.Simulate(dt / subSteps) this many times per game step; bonds checked once per step, as the web
+        // U-31 tuned 17/12 (L1-5, web plan): 4 substeps + debounce 3 / snap 4 gives +1 s bonds 76-94 % (web 74-93 %), same % and
+        // collapse times as the web. bondStrength > 1 makes the tip-rule towers stand on their hinge piers (L1 2x: 35 %), keep 1.
+        public int subSteps = 4;          // Physics.Simulate(dt / subSteps) this many times per game step; bonds checked once per step, as the web
         public float bondStrength = 1f;   // global multiplier on every bond capacity (Khai 17/12: "chắc hơn bản web cũng được")
-        public int bondDebounce = 1;      // a bond fails after this many consecutive steps over capacity (1 = at once, as the web) ...
-        public float bondSnap = 3f;       // ... or at once when the load is over bondSnap x capacity
+        public int bondDebounce = 3;      // a bond fails after this many consecutive steps over capacity (filters the blast's joint-error spike) ...
+        public float bondSnap = 4f;       // ... or at once when the load is over bondSnap x capacity
         public float SubDt { get { return (L != null ? L.dt : 1f / 60f) / Mathf.Max(1, subSteps); } }
         // U-31 diagnostics: bond failures by reason, member failures by cause, since Build and within 1 s of the first blast
         public readonly Dictionary<string, int> bondBreaks = new Dictionary<string, int>(), bondBreaks1s = new Dictionary<string, int>();
