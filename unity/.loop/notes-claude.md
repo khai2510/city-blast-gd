@@ -215,3 +215,13 @@
 ## 2026-12-17 ~19:57 U-31 xong phần L1–5 (`330c45f`), awaiting test
 - Chốt subSteps 4, debounce 3, snap 4, strength 1. strength ×2/×3 làm L1 tháp 2 đứng (luật tip giữ chân far) → 35 %. Bảng: `reports/research-20261217-1957-u31.md`.
 - Lần đầu PlayLevel sau khi vào Play mode hay kẹt ở Phase.Build 1200 step; gọi lại lần 2 thì vào Plan sau ~50 step.
+
+## 2026-12-17 ~20:4x PREP: U-22 chuẩn bị quét 36 màn (U-31 PASS ở test-20261217-2000)
+- Gộp ws-unity sạch. Việc ready của Claude: U-42 chờ U-41 (Gemini) + U-46 chờ Lead → bỏ qua; U-22 (sau U-31) giờ ready.
+- Không đổi code game. Thêm công cụ: `unity/tools/u22-levels.py` (bảng nền 36 màn từ JSON, không cần Unity) và
+  `unity/tools/u22-sweep.md` (cách chạy + snippet `execute_code` 1 màn/lần gọi, giữ trạng thái qua EditorPrefs `u22.*`,
+  plan web ở wave 1, auto-đặt ≤ 4 TNT/wave ở wave sau / màn không plan, ghi dòng vào `u22.rows`).
+- Bảng nền: plan web lúc export không thắng 1 wave ở L7, L13, L14, L15, L16, L17, L18 (không plan), L19 (keep), L25, L27.
+- Lượt Claude tới (Unity MCP): làm theo `u22-sweep.md` §1–3; snippet chưa compile lần nào → lần gọi đầu thử L1 (biết kết quả ~98 %)
+  để sửa lỗi cú pháp/reflection trước khi quét. Mỗi màn read_console lọc Exception. Save sao lưu + khôi phục đúng byte.
+  36 màn × ~1–3 lần gọi: có thể không xong 1 lượt → ghi bảng dở vào report, lượt sau chạy tiếp từ màn chưa có dòng.

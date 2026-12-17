@@ -25,6 +25,36 @@ Chung cho cả 5 màn:
 - Không gợi ý (RULES §7); không thùng đỏ, toà xanh, `hit7`, `drop7` (chưa tới slot). Vật lý Unity theo U-31 (toà chắc, vỡ thành khối).
 - Builder mới `g7u*` trong `city-blast/pipeline7/engine.js` (U-42), có trang trí gắn khối; xuất sang Unity bằng exporter của U-32.
 
+## Ba điều Khai yêu cầu bảo đảm (17/12 20:55)
+1. **Độ khó theo luật web, đo được bằng số, phân loại được.** Dùng đúng RULES §2 (bảng dải) và §9 (cổng) của bản web, đo bằng bot chạy trên vật lý Unity (U-57), không đoán:
+   | Bậc | Thắng lần đầu (bot thường, 10 lượt) | TNT dùng khi thắng |
+   |---|---|---|
+   | Dễ / Thường / Dạy / Nghỉ | 80–90 % | 70–80 % |
+   | Khó | 30–50 % | 85–100 % |
+   | Siêu khó / Boss | 25–35 % | 85–100 % |
+   Mỗi màn có nhãn bậc theo spec **và** nhãn đo được từ bot; lệch dải là trượt, chỉnh lại (Sheet tab "Bot độ khó", U-58). Gemini chơi thử (U-45) là số bổ sung, không thay bot.
+2. **Toà nằm trong khu (bãi vàng): cổng cứng.** Toà và mọi vật có vật lý / tính điểm nằm trong bãi, đo trên màn đã nạp (U-52). Vi phạm thì builder U-42 không xuất màn và bot U-57 báo trượt. Chỉ đồ trang trí không vật lý (R10) được ở ngoài.
+3. **Toà đẹp, kiến trúc nổi tiếng hoặc cao tầng.** Toà chính mỗi màn là dáng "nhìn là nhận ra" của một công trình nổi tiếng (danh sách `city-blast/levels-gd/LANDMARKS.md`) hoặc toà cao tầng có kiến trúc rõ (tầng, mặt tiền, mái, lối vào, 3 chi tiết đặc trưng).
+   - Chỉ lấy cảm hứng: không tên thật, không logo, không chữ, không chép đúng tỷ lệ (repo public, D-blast-LEGALSKIP).
+   - Chiều cao theo chặng (RULES §4): gỗ ≥ 30 m, gạch ≥ 45 m, bê tông trở lên ≥ 60 m; đồ sộ bằng chiều cao.
+   - Trong 3 phương án bản vẽ (P2, U-49) phải có ít nhất 1 phương án là công trình nổi tiếng dễ nhận ra.
+   - Chấm kiến trúc độc lập (Gemini, không phải người dựng), 5 mục RULES §4, mỗi mục ≥ 4/5: đọc được ở cỡ điện thoại · chi tiết đặc trưng · tỷ lệ · không phải đồ chơi · ảnh game khớp bản vẽ (U-59).
+
+## Luật bổ sung (Khai chốt 17/12 20:40, trang chọn luật)
+Áp ngay cho mọi màn mới và L1–5 làm lại. Mã điểm theo trang chọn luật.
+- **P2 · 3 phương án bản vẽ.** Mỗi toà có 3 phương án mặt đứng; chấm 1–5 theo: cấu trúc bài học, vật liệu đúng chặng, đồ sộ theo chiều cao, hợp cảm giác của thẻ. Chọn điểm cao nhất, ghi lý do trong `2-ART.md` mục "Phương án chọn" (U-49).
+- **P3 · Cổng 0.** Chưa có spec + `2-ART.md` có "Phương án chọn" + ảnh concept, mặt đứng, mặt bằng thì không dựng. Kiểm: `python3 unity/tools/gate0.py U<n>` (U-50), exit 0 mới dựng.
+- **P4 · Ảnh game khớp bản vẽ.** Gemini chấm từng toà khớp / không khớp với phương án chọn; không khớp là dựng lại toà đó (U-51).
+- **B1 · Bãi vàng trên bản dựng thật.** Mọi toà và mọi vật tính điểm / có vật lý nằm trong bãi, đo trên màn đã nạp trong Unity, không chỉ trên spec (U-52). Đồ trang trí quanh lô (R10) không có vật lý, không tính điểm, được nằm ngoài bãi.
+- **B4 · Luật engine đo lại trên Unity.** Các số ở mục "Chung" (tầm TNT 3.8 m, chân cách ≥ 5 m…) là số web; sau U-31 thay bằng số đo trên Unity (U-53). Tới lúc đó giữ số web.
+- **B5 · Camera.** Một luật mọi màn, góc 45° như bản web (U-12a), không góc riêng từng màn. Không che chân: `occ45.py` exit 0 ở góc mở màn với toạ độ thật.
+- **B6 · Sương mù.** Sương phủ toà chính ở góc mở màn ≤ 5 % (U-12 sửa, U-54 đo L1–36).
+- **R9 · Hỗ trợ chạm** (đổi D-blast-TAPEXACT). Chạm trượt, hoặc trúng phần rộng < 24 pt trên màn hình → chọn phần đặt được gần nhất trong bán kính 22 pt (U-55). Bot đặt chính xác như cũ.
+- **R10 · Đồ trang trí quanh lô** (đổi D-blast-PROPS "ít"). ≥ 25 đồ dễ nhận quanh lô ở góc mở màn (xe, rào, đèn, cây, người xem sau rào…), ngoài bãi, không vật lý, không che chân bài học, trong ngân sách hiệu năng (U-56).
+
+Để sau (không làm lúc này): P1 giai đoạn A cả chặng · P5 một đòn bẩy / tối đa 4 vòng · P6 gói báo cáo so màn 32 · P7 Khai chơi rồi gõ "duyệt".
+Không áp: P8 vòng học LEARNINGS từ mỗi lần Khai từ chối.
+
 ## Cần Lead / Khai quyết trước U-41
 1. ~~Gạch ở slot 4~~ **Khai chốt 17/12 18:50: gạch mở ở 4** → thẻ "New: Brick" dời 11 → 4 (`Economy.cs`, U-47). U4/U5 giữ gạch.
 2. **TNT** là số đoán đầu; tester đặt số thật ở U-42 (RULES §2: N dùng 70–80 % khi thắng).
