@@ -308,3 +308,17 @@
 3. Double tap vẫn nổ (L2+); L1 bài học: chạm trong vòng tutor vẫn đặt được.
 4. BotBench `Start("1",2,1,false)` ra cùng số như trước (bot không đi qua `Game.Tap`).
 5. Ghi QUEUE U-55 awaiting test + ảnh `mac-shots/u55/`.
+
+## 2026-12-17 ~22:3x PREP: U-58 tab "Bot độ khó" (không đụng Unity)
+- Việc ready đầu: U-42 chờ U-41/U-49 (gate0 U1 còn TRƯỢT: thiếu 2-ART + 3 ảnh) → U-58 (U-57 PASS test-20261217-2130).
+- File mới `unity/tools/botsheet.py` (Python 3, không thư viện ngoài). Đọc `metrics/bots.csv`, lấy dòng CUỐI mỗi màn, dải theo
+  lv.js BAND/tierOf như BotBench (N/R thắng 80–90 (+10), TNT 70–80; H 30–50 / 85–100; SH 25–35 / 85–100).
+  Ghi `metrics/sheet-bot-dokho.csv` (17 cột: màn, tên, build, ngày, bậc spec/đo, thắng, dải, TNT, dải, "Lệch dải", lượt, expert, cổng 1, bãi)
+  và `reports/bot-curve.svg` (đường thắng lần đầu L1–36 trên nền dải xám, chấm đỏ = lệch). Hiện 36 màn, 32 lệch dải (chủ yếu TNT thừa/thiếu).
+- Sheet: máy này không có gws/gcloud/connector ghi Sheet → Lead (có connector) tạo tab "Bot độ khó", dán CSV; biểu đồ:
+  `python3 unity/tools/botsheet.py --sheets-json <sheetId của tab>` in thân `spreadsheets.batchUpdate` (COMBO: thắng, dải thấp/cao, cột TNT;
+  tô đỏ ô "Lệch dải"). Supervisor 2 tiếng: chạy lại script sau mỗi lượt BotBench rồi dán đè dữ liệu (biểu đồ tự theo).
+### Kế hoạch lượt Claude tới
+1. Không có C# đổi: không cần compile cho U-58. Chạy `python3 unity/tools/botsheet.py` sau BotBench mới (nếu có) và commit CSV/SVG.
+2. Mở `reports/bot-curve.svg` (Read ảnh không đọc SVG; mở bằng trình duyệt/qlmanage) xem nhãn, dải đúng chỗ.
+3. Ghi NEEDS_REVIEW 1 dòng cho Lead: "U-58 dữ liệu sẵn, cần dán vào Sheet tab Bot độ khó" nếu Lead chưa làm.

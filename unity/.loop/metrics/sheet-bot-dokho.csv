@@ -1,0 +1,37 @@
+Màn,Tên,Build,Ngày đo,Bậc spec,Bậc đo,Thắng lần đầu %,Dải thắng thấp,Dải thắng cao,TNT dùng %,Dải TNT thấp,Dải TNT cao,Lệch dải,Lượt casual,Expert,Cổng 1,Bãi
+1,Twin Mills,da2d108,2026-12-17 21:46,N,N,100,80,100,100,70,80,thiếu bom (TNT 100 > 80),10,3/3,PASS,PASS
+2,Pit Head,fd8f734,2026-12-17 21:15,N,N,100,80,100,51,70,80,thừa bom (TNT 51 < 70),10,3/3,PASS,FAIL
+3,Market Hall,fd8f734,2026-12-17 21:17,N,N,100,80,100,57,70,80,thừa bom (TNT 57 < 70),10,3/3,PASS,FAIL
+4,Lighthouse,fd8f734,2026-12-17 21:18,N,N,100,80,100,85,70,80,thiếu bom (TNT 85 > 80),10,3/3,PASS,FAIL
+5,Red Barn,fd8f734,2026-12-17 21:20,N,N,100,80,100,57,70,80,thừa bom (TNT 57 < 70),10,3/3,PASS,FAIL
+6,Seaside Pier,37b102e,2026-12-17 21:20,N,N,100,80,100,57,70,80,thừa bom (TNT 57 < 70),10,3/3,PASS,FAIL
+7,Grain Elevators,37b102e,2026-12-17 21:21,R,N,100,80,100,69,70,80,thừa bom (TNT 69 < 70),10,3/3,PASS,FAIL
+8,Coaling Tower,37b102e,2026-12-17 21:21,H,<SH,0,30,50,100,85,100,khó hơn dải (thắng 0 < 30),10,3/3,PASS,FAIL
+9,Water Tower,37b102e,2026-12-17 21:21,R,N,100,80,100,72,70,80,trong dải,10,3/3,PASS,FAIL
+10,Fire Lookout,37b102e,2026-12-17 21:21,N,N,100,80,100,69,70,80,thừa bom (TNT 69 < 70),10,3/3,PASS,FAIL
+11,Hop Kiln,37b102e,2026-12-17 21:21,R,N,100,80,100,69,70,80,thừa bom (TNT 69 < 70),10,3/3,PASS,FAIL
+12,Lakeside Tower,37b102e,2026-12-17 21:21,N,N,100,80,100,35,70,80,thừa bom (TNT 35 < 70),10,3/3,PASS,FAIL
+13,Canal Warehouses,37b102e,2026-12-17 21:22,N,N,100,80,100,74,70,80,trong dải,10,3/3,PASS,FAIL
+14,Crescent Row,37b102e,2026-12-17 21:22,N,N,100,80,100,58,70,80,thừa bom (TNT 58 < 70),10,3/3,PASS,FAIL
+15,Bell Tower Hall,37b102e,2026-12-17 21:23,R,N-H,60,80,100,49,70,80,khó hơn dải (thắng 60 < 80); thừa bom (TNT 49 < 70),10,3/3,PASS,FAIL
+16,Station Hotel,37b102e,2026-12-17 21:23,N,N,100,80,100,43,70,80,thừa bom (TNT 43 < 70),10,3/3,PASS,FAIL
+17,Guild Square,37b102e,2026-12-17 21:23,N,N,100,80,100,40,70,80,thừa bom (TNT 40 < 70),10,3/3,PASS,FAIL
+18,Watch Keep,37b102e,2026-12-17 21:24,H,<SH,0,30,50,,85,100,khó hơn dải (thắng 0 < 30); không thắng lượt nào,10,0/3,PASS,FAIL
+19,Valley Station,37b102e,2026-12-17 21:24,N,N-H,60,80,100,70,70,80,khó hơn dải (thắng 60 < 80),10,3/3,PASS,FAIL
+20,Needle Court,37b102e,2026-12-17 21:24,R,H/SH,30,80,100,90,70,80,khó hơn dải (thắng 30 < 80); thiếu bom (TNT 90 > 80),10,2/3,PASS,FAIL
+21,Floodlit Stand,37b102e,2026-12-17 21:24,N,N,100,80,100,91,70,80,thiếu bom (TNT 91 > 80),10,2/3,PASS,PASS
+22,Roadside Motel,37b102e,2026-12-17 21:24,N,N,100,80,100,63,70,80,thừa bom (TNT 63 < 70),10,3/3,PASS,PASS
+23,Glass Point,37b102e,2026-12-17 21:24,N,N,100,80,100,69,70,80,thừa bom (TNT 69 < 70),10,3/3,PASS,FAIL
+24,Library,37b102e,2026-12-17 21:24,N,<SH,10,80,100,93,70,80,khó hơn dải (thắng 10 < 80); thiếu bom (TNT 93 > 80),10,0/3,PASS,FAIL
+25,Tram Depot,37b102e,2026-12-17 21:25,N,N,100,80,100,42,70,80,thừa bom (TNT 42 < 70),10,3/3,PASS,FAIL
+26,Rail Terminus,37b102e,2026-12-17 21:25,N,N,100,80,100,95,70,80,thiếu bom (TNT 95 > 80),10,3/3,PASS,FAIL
+27,Tock Yard,37b102e,2026-12-17 21:25,N,N-H,60,80,100,94,70,80,khó hơn dải (thắng 60 < 80); thiếu bom (TNT 94 > 80),10,3/3,PASS,PASS
+28,Dome Works,37b102e,2026-12-17 21:25,H,N,100,30,50,66,85,100,dễ hơn dải (thắng 100 > 50); thừa bom (TNT 66 < 85),10,3/3,PASS,FAIL
+29,Car Park,37b102e,2026-12-17 21:26,R,N,100,80,100,72,70,80,trong dải,10,3/3,PASS,FAIL
+30,Lift Bridge,37b102e,2026-12-17 21:26,SH,<SH,10,25,35,100,85,100,khó hơn dải (thắng 10 < 25),10,0/3,PASS,FAIL
+31,Star Dome,37b102e,2026-12-17 21:26,N,N,100,80,100,80,70,80,trong dải,10,2/3,PASS,FAIL
+32,The Bullet,37b102e,2026-12-17 21:26,N,N,100,80,100,82,70,80,thiếu bom (TNT 82 > 80),10,3/3,PASS,FAIL
+33,Shell Hall,37b102e,2026-12-17 21:27,R,<SH,0,80,100,,70,80,khó hơn dải (thắng 0 < 80); không thắng lượt nào,10,0/3,PASS,FAIL
+34,Rivet Depot,37b102e,2026-12-17 21:27,N,N,100,80,100,59,70,80,thừa bom (TNT 59 < 70),10,3/3,PASS,FAIL
+35,Grand Stage,37b102e,2026-12-17 21:27,H,<SH,0,30,50,,85,100,khó hơn dải (thắng 0 < 30); không thắng lượt nào,10,0/3,PASS,FAIL
+36,Harbour Crane,37b102e,2026-12-17 21:27,R,N,100,80,100,66,70,80,thừa bom (TNT 66 < 70),10,3/3,PASS,FAIL
