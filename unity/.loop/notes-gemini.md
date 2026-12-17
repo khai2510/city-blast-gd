@@ -1,8 +1,8 @@
-# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 18:55
+# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 19:45
 
 ## Trạng thái đồng bộ
-- Đã gộp `ws-unity` (`a5448d9`, sau `U-33` `fd0ec0b` đang chờ Claude chấm) vào `wt-gemini` (fast-forward sạch).
-- Không sửa `unity/.loop/QUEUE.md` trong PREP để tránh xung đột gộp với nhánh `wt-claude` (`12e63f9`).
+- Đã gộp `ws-unity` (`dc416c7`, gồm U-46 spec sạch che khuất + U-47 gạch màn 4 + U-30/U-32 + U-45 runs.csv) vào `wt-gemini` sạch, 0 xung đột.
+- Không sửa `unity/.loop/QUEUE.md` trong PREP để tránh xung đột gộp với nhánh `wt-claude`.
 
 ## 1. Đã chuẩn bị xong trong `wt-gemini` cho `U-12a` (M0, ưu tiên) + `U-12` (M2) — `CameraRig.cs`
 Toàn bộ thay đổi nằm trong vùng Art của Gemini (`Assets/Scripts/CameraRig.cs`), giữ nguyên 100% tên và tham số mọi hàm/field public (`Setup`, `Frame`, `Opening`, `TouchDuringOpening`, `DragBegin/Move/End`, `PinchBegin/Pinch`, `Wheel`, `ResetFraming`, `Boom`, `SmallBoom`, `Timber`, `collapseMode`, `standingH`, `topInsetPx`, `botInsetPx`, `reduceMotion`, `cam`).
@@ -29,6 +29,15 @@ Toàn bộ thay đổi nằm trong vùng Art của Gemini (`Assets/Scripts/Camer
 - Đã viết báo cáo đối chiếu đầy đủ: `unity/.loop/reports/research-20261217-backlog-gemini.md` (sạch tên game khác theo luật repo public; không commit thư mục `run/khai-briefs/`).
 - Kết quả: 6/13 hạng mục đã hoàn tất (`ba3468d`, `U-03`, `U-11`, `U-15`, `U-16`, `U-17`); 3 hạng mục đang chạy trong M0 (`U-12a/U-12`, `U-33`, `U-34`); đề xuất 4 dòng QUEUE mới (`U-35` thẻ booster `ready` sau M0; `U-36` vòng phố diorama `proposed — cần Khai`; `U-37` chốt 3 điểm lệch thiết kế Upgrades/CLAIM 2x/3 sao `proposed — cần Khai`; `U-38` dọn asset cũ `proposed`).
 
+## 3. Đã chuẩn bị xong `U-41` (M0, thay Figma) — 5 bộ bản vẽ kiến trúc L1–L5 (`unity/levels-gd/U1..U5/`)
+Dựa đúng trên 5 spec đã sửa `U-46` (`1-GD-SPEC.md`) và toạ độ kiểm toán `occ45.py` (lộ 100 % chân bài học ở cả hai dấu góc 45°, mọi góc ≤ 17.7 m). Toàn bộ 20 file nằm trong vùng được phép `unity/levels-gd/*` (`relay.sh:73`), sạch tên game khác/tên công trình thật/logo/thánh giá:
+- **U1 Pillar Stage** (`unity/levels-gd/U1/`): `pillar-stage-concept.png` (896 KB), `pillar-stage-elevation.png` (134 KB, `1 m = 22 px`), `pillar-stage-plan.png` (131 KB, `1 m = 22 px`), `2-ART.md`.
+- **U2 Spire Belfry** (`unity/levels-gd/U2/`): `spire-belfry-concept.png` (795 KB), `spire-belfry-elevation.png` (145 KB, `1 m = 22 px`), `spire-belfry-plan.png` (142 KB, `1 m = 22 px`), `2-ART.md` (đỉnh quả cầu gỗ, không thánh giá).
+- **U3 Clock House** (`unity/levels-gd/U3/`): `clock-house-concept.png` (827 KB), `clock-house-elevation.png` (142 KB, `1 m = 22 px`), `clock-house-plan.png` (140 KB, `1 m = 22 px`), `2-ART.md` (mặt đồng hồ không số/chữ/logo, chân sau tách vách 1 m).
+- **U4 Pile Light** (`unity/levels-gd/U4/`): `pile-light-concept.png` (810 KB), `pile-light-elevation.png` (152 KB, `1 m = 22 px`), `pile-light-plan.png` (142 KB, `1 m = 22 px`), `2-ART.md` (gạch đỏ ra mắt ở L4 theo U-47, vòng cung kè lộ 10/10 chân).
+- **U5 Octagon Farm** (`unity/levels-gd/U5/`): `octagon-farm-concept.png` (861 KB), `octagon-farm-elevation.png` (150 KB, `1 m = 22 px`), `octagon-farm-plan.png` (154 KB, `1 m = 22 px`), `2-ART.md` (vành cung mở U-46 lộ 8/8 chân trong, silo xoay `φ = ±60° / ±20°`).
+- Mọi ảnh (15/15 PNG) đều ≤ 1 MB và đã được kiểm bằng mắt (0 chồng chữ, 0 tràn khung, 0 ký tự lỗi tiếng Việt).
+
 ## Việc cần làm ở lượt `GO ROLE=build` tiếp theo (trong Unity MCP)
 1. Sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`, gọi `refresh_unity` và kiểm `read_console`: phải **0 lỗi compile, 0 cảnh báo** trong `CameraRig.cs`.
 2. Vào Play mode (`1080×1920`), kiểm tra & chụp ảnh vào `unity/mac-shots/u12/`:
@@ -39,5 +48,6 @@ Toàn bộ thay đổi nằm trong vùng Art của Gemini (`Assets/Scripts/Camer
    - *(Ghi chú phụ để kiểm bằng mắt)*: kiểm bóng đổ mặt đất ở L2–L5 (`App.cs:43` đặt `QualitySettings.shadowDistance = 140f` trong khi `D = 144–188 m`); nếu bóng đổ mờ/mất ở L2–L5 thì ghi đề xuất nhỏ cho Claude tăng `shadowDistance` động hoặc lên `240f` trong `App.cs`.
 3. Cập nhật `unity/.loop/QUEUE.md`:
    - Đánh dấu `U-12a` + `U-12` → `awaiting test`.
+   - Đánh dấu `U-41` → `awaiting test` (5 bộ ảnh + `2-ART.md` đã xong, gửi Claude xác nhận dựng được cho `U-42` và gửi Khai duyệt bằng mắt).
    - Cập nhật `U-25` Bước 1 → done (`research-20261217-backlog-gemini.md`) và chép 4 dòng đề xuất `U-35..U-38` vào bảng QUEUE.
-4. Ghi `handoff.md`, thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.
+4. Ghi `handoff.md` (nêu rõ cả `U-12a/U-12` lẫn `U-41`), thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.
