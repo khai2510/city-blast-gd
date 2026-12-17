@@ -301,7 +301,7 @@ namespace CityBlast
             for (int i = 0; i < 3; i++) { AudioMan.I.Sfx(i == 2 ? "tickHi" : "tick"); foreach (var c in wv) Fx.I.Fuse(c.world); yield return new WaitForSecondsRealtime(0.15f); }
             waveStart.Clear(); foreach (var m in sim.blocks) if (m.rb != null && !m.anchor) waveStart[m] = m.P;
             sim.WakeTarget();
-            phase = Phase.Boom;
+            phase = Phase.Boom; sim.wave = wave;   // U-19 layer7: damage of this volley counts against this wave
             AudioMan.I.Duck(2f);
             if (firstBlastT < 0) firstBlastT = sim.gameT;
             int n = wv.Count;
@@ -571,7 +571,7 @@ namespace CityBlast
 
         IEnumerator Ball(Vector3 hit, float s)
         {
-            phase = Phase.Booster; if (firstBlastT < 0) firstBlastT = sim.gameT;
+            phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT;
             var camF = cam.transform.forward; camF.y = 0; camF.Normalize();
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * 1.925f;
             ball.GetComponent<MeshRenderer>().sharedMaterial = new Material(chargeMat) { color = C.Hex("#3A3D45") };
@@ -590,7 +590,7 @@ namespace CityBlast
 
         IEnumerator Sky(Member m, float s)
         {
-            phase = Phase.Booster; if (firstBlastT < 0) firstBlastT = sim.gameT;
+            phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT;
             float roof = 0; foreach (var b in sim.blocks) if (!b.dead && !b.anchor && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f) roof = Mathf.Max(roof, b.P.y + b.half.y);
             var top = new Vector3(m.P.x, roof, m.P.z);
             var bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule); DestroyImmediate(bomb.GetComponent<Collider>()); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);

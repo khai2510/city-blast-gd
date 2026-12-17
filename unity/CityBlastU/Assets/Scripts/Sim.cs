@@ -36,6 +36,7 @@ namespace CityBlast
         public Vector3 vPrev;
         public Group baseG;
         public bool landed;
+        public float l7max = -1f, l7d; public int l7w = -1;   // U-19 layer7: full hp, damage taken this BLAST, the BLAST it was taken in
         public Vector3 P { get { return rb != null ? rb.position : (go != null ? go.transform.position : spawn); } }
         public Quaternion Q { get { return rb != null ? rb.rotation : (go != null ? go.transform.rotation : Quaternion.identity); } }
     }
@@ -82,6 +83,7 @@ namespace CityBlast
         public Action<Member, string> onFail;   // a member failed (cause): crumbs, dust, break sound
         public Action<Member> onLand;           // a member came down (dropped > 1.3 m, below y 2): landing dust
         public int targetCount;
+        public int wave;   // U-19: the BLAST (wave) the damage belongs to; Game sets it when a volley / booster goes off (web `wave`)
 
         GameObject root;
         Mesh cube;
@@ -530,7 +532,18 @@ namespace CityBlast
         public void Damage(Member b, float amount, bool pierce, string cause)
         {
             if (b.dead || amount <= 0 || b.anchor) return;
-            if (cause == "blast" && Hit7(b)) amount *= 1f - L.hit7Armor;   // g7 hit7
+            if (L.layer7Keys != null && L.layer7Keys.Contains(b.def.key))
+            {   // g7 layer7 (web g7 block, "damage = function(b, amount, pierce, cause)"): every cause (blast, impact, crush damage)
+                // is capped at l7max / n per BLAST; the armour is applied first, then the capped share goes in as pierce.
+                // Unity never restores hp at BLAST, so the damage stays between blasts (web: hp0 = hp + RC_KEEP hrc).
+                if (b.l7max < 0) b.l7max = b.d != null ? b.d.hp : b.hp;
+                if (b.l7w != wave) { b.l7w = wave; b.l7d = 0; }
+                float eff = (b.def.armor > 0 && !pierce) ? amount * (1 - b.def.armor) : amount;
+                eff = Mathf.Min(eff, Mathf.Max(0f, b.l7max / L.layer7N - b.l7d)); b.l7d += eff;
+                if (eff <= 0) return;
+                amount = eff; pierce = true;
+            }
+            else if (cause == "blast" && Hit7(b)) amount *= 1f - L.hit7Armor;   // g7 hit7
             if (b.def.armor > 0 && !pierce) amount *= 1 - b.def.armor;
             b.hp -= amount;
             if (b.hp <= 0) FailMember(b, cause);
