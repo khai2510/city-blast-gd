@@ -292,3 +292,19 @@
    từng màn, màn nào < 100 % ở toà chính); đề xuất sửa dòng "Chung" trong `unity/levels-gd/README.md` (B4) — sửa luôn nếu số rõ.
 5. Rủi ro: chân bị "taken" vì cả toà sập ngay (mái rơi) chứ không phải tầm nổ → xem cột NearestM và SameBid; nếu lẫn thì thêm lọc
    (chỉ tính Dead025 = chết vì damage) trong report, không cần đổi code. Không xoá `metrics/rules-*.csv` khi commit report.
+
+## 2026-12-17 ~22:0x PREP: U-55 hỗ trợ chạm R9 (chưa compile)
+- `Game.cs`: `Tap` gọi `PickAt` (raycast cũ, tách hàm); trượt (không trúng member nào: trời, đất, mảnh vụn) → `SnapPick`: port đúng
+  web feel Q2 (`src/levels6/patch/v13-feel.js:218–245` q2Pick): vòng 7.5/15/22 pt × `UI.Scale` (8 điểm rồi 12, lệch góc r·0.26),
+  vòng đầu có khối được thì thắng, chia đôi 3 lần về phía ngón tay, chọn khối gần nhất; khối được = không keep, không anchor, không dead.
+  Chạm trúng member (kể cả nhà xanh → vẫn "Protected!") không bao giờ bị dời. Web ghi rõ: "phần < 24 pt" không phải luật riêng,
+  cột mảnh có vùng 22 pt nhờ luật trượt. Không làm ghost TNT lúc chạm xuống (web có, nhưng R9 không yêu cầu; NONEW).
+  Booster Ball/Sky cũng được snap như web (web bọc cả onTap). Bot (BotBench) giữ `Tap` riêng, chính xác như cũ.
+### Kế hoạch kiểm (Unity MCP)
+1. Compile 0 lỗi, 0 warning mới ở `Game.cs`.
+2. L13 và L24 (hoặc màn có cột mảnh ở góc mở màn): `execute_code` lấy `Camera.main.WorldToScreenPoint` tâm 1 cột, chạm (gọi `Tap` qua
+   reflection, private) ở cạnh cột lệch ngang 3/5/7 px (×UI.Scale) ra ngoài → mỗi lần thêm 1 TNT trên đúng cột đó; lệch 30 pt → không đặt
+   ("Tap a building" không có, chỉ không làm gì như cũ). Chạm lên nhà xanh → vẫn toast Protected.
+3. Double tap vẫn nổ (L2+); L1 bài học: chạm trong vòng tutor vẫn đặt được.
+4. BotBench `Start("1",2,1,false)` ra cùng số như trước (bot không đi qua `Game.Tap`).
+5. Ghi QUEUE U-55 awaiting test + ảnh `mac-shots/u55/`.

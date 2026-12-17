@@ -651,13 +651,8 @@ namespace CityBlast
             if (phase != Phase.Plan) return;
             // L1 lesson: only the ring takes taps before the first TNT
             if (lesson1 && tutor != null && charges.Count == 0 && !tutor.Inside(screen)) return;
-            var ray = cam.ScreenPointToRay(screen);
-            Member m = null; Vector3 point = Vector3.zero, normal = Vector3.up;
-            if (Physics.Raycast(ray, out var hit, 500f))
-            {
-                var rb = hit.collider.attachedRigidbody;
-                if (rb != null && byGo.TryGetValue(rb.gameObject, out var mm)) { m = mm; point = hit.point; normal = hit.normal; }
-            }
+            Member m; Vector3 point, normal;
+            if (!PickAt(screen, out m, out point, out normal)) SnapPick(screen, out m, out point, out normal);
             if (armed == "wreck" || armed == "sky") { if (m != null) UseBoosterAt(m, point); return; }
             // double tap: L1 = place and fire; from L2 = TNT + BLAST. 300 ms / 24 px (L1: 400 ms; in the lesson 600 ms / 40 px)
             float dtMax = lesson1 ? 0.6f : levelIdx == 0 ? 0.4f : 0.3f, dpMax = (lesson1 ? 40f : 24f) * UI.Scale;
@@ -667,6 +662,53 @@ namespace CityBlast
             if (m == null) { if (dbl) rig.ResetFraming(); return; }
             Place(m, point, normal);
         }
+
+        // the game's own pick: the first collider under the finger, when it belongs to a member (protected and anchors included)
+        bool PickAt(Vector2 screen, out Member m, out Vector3 point, out Vector3 normal)
+        {
+            m = null; point = Vector3.zero; normal = Vector3.up;
+            RaycastHit hit; Member mm;
+            if (!Physics.Raycast(cam.ScreenPointToRay(screen), out hit, 500f)) return false;
+            var rb = hit.collider.attachedRigidbody;
+            if (rb == null || !byGo.TryGetValue(rb.gameObject, out mm)) return false;
+            m = mm; point = hit.point; normal = hit.normal;
+            return true;
+        }
+
+        // U-55 (R9, Khai 17/12 replaces D-blast-TAPEXACT; web feel Q2, src/levels6/patch/v13-feel.js q2Pick): a tap that hits a
+        // member is never moved. A miss takes the nearest placeable part (not protected, not an anchor) within 22 pt: the pick is
+        // run on rings of 7.5 / 15 / 22 pt round the finger (8 points, then 12), the first ring that finds a part wins, and the
+        // point is walked back toward the finger (3 halvings), so the charge sits where a direct tap at most 22 pt away puts it.
+        // Thin columns get a 22 pt halo this way. Bots (BotBench) keep their exact taps.
+        readonly float[] SnapRings = { 7.5f, 15f, 22f };
+        bool SnapPick(Vector2 screen, out Member m, out Vector3 point, out Vector3 normal)
+        {
+            m = null; point = Vector3.zero; normal = Vector3.up;
+            float bd = float.MaxValue;
+            for (int r = 0; r < SnapRings.Length && m == null; r++)
+            {
+                float R = SnapRings[r] * UI.Scale; int n = r > 0 ? 12 : 8;
+                for (int a = 0; a < n; a++)
+                {
+                    float an = a / (float)n * 6.2832f + r * 0.26f;
+                    var ps = screen + new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * R;
+                    Member q; Vector3 qp, qn;
+                    if (!PickAt(ps, out q, out qp, out qn) || !SnapOk(q)) continue;
+                    float lo = 0f, hi = 1f; var qs = ps;
+                    for (int s = 0; s < 3; s++)
+                    {
+                        float mid = (lo + hi) * 0.5f; var ms = screen + (ps - screen) * mid;
+                        Member t; Vector3 tp, tn;
+                        if (PickAt(ms, out t, out tp, out tn) && SnapOk(t)) { hi = mid; q = t; qp = tp; qn = tn; qs = ms; } else lo = mid;
+                    }
+                    float d = Vector2.Distance(qs, screen);
+                    if (d < bd) { bd = d; m = q; point = qp; normal = qn; }
+                }
+            }
+            return m != null;
+        }
+
+        static bool SnapOk(Member q) { return q != null && !q.keep && !q.anchor && !q.dead && q.go != null; }
 
         // BENCH: the web level's own solution on the same members (unity/BENCH.md)
         void PlacePlan()
