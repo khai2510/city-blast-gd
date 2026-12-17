@@ -29,6 +29,16 @@ namespace CityBlast.EditorTools
             return Mathf.Sqrt(Mathf.Max(qx, 0f) * Mathf.Max(qx, 0f) + Mathf.Max(qy, 0f) * Mathf.Max(qy, 0f)) + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
         }
 
+        static float SdSegment(float px, float py, float ax, float ay, float bx, float by)
+        {
+            float pax = px - ax, pay = py - ay;
+            float bax = bx - ax, bay = by - ay;
+            float denom = bax * bax + bay * bay;
+            float h = denom > 1e-6f ? Mathf.Clamp01((pax * bax + pay * bay) / denom) : 0f;
+            float dx = pax - bax * h, dy = pay - bay * h;
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
         static float SmoothAlpha(float d) { return Mathf.Clamp01(0.5f - d * 0.85f); }
 
         // Builds a crisp cartoon glossy rounded-rect / capsule with optional outer stroke, inner bevel, top highlight, bottom shade
@@ -186,10 +196,10 @@ namespace CityBlast.EditorTools
             // 18. Radiant golden sunburst rays + 4-point cartoon sparkle + semantic badges (red dot, navy stock, green +, green notch, mini check)
             Save(UiDir, "fx-sunburst-rays.png", MakeSunburst(256));
             Save(UiDir, "fx-sparkle-4pt.png", MakeSparkle4Pt(96));
-            Save(UiDir, "ui-dot-red.png", MakeCircleBadge(64, Hex("#FF594A"), Hex("#D91E18"), Color.white));
-            Save(UiDir, "ui-badge-stock-navy.png", MakeCircleBadge(64, Hex("#2C4575"), Hex("#15264A"), Color.white));
-            Save(UiDir, "ui-badge-stock-green.png", MakeCircleBadge(64, Hex("#5EE84C"), Hex("#20A82C"), Color.white));
-            Save(UiDir, "ui-badge-check-green.png", MakeCheckBadge(72));
+            Save(UiDir, "ui-dot-red.png", MakeCircleBadge(96, Hex("#FF594A"), Hex("#D91E18"), Color.white, Hex("#7A0F0C")));
+            Save(UiDir, "ui-badge-stock-navy.png", MakeCircleBadge(96, Hex("#2E4B80"), Hex("#14264A"), Color.white, Hex("#0C1833")));
+            Save(UiDir, "ui-badge-stock-green.png", MakeCircleBadge(96, Hex("#62ED4E"), Hex("#1FA828"), Color.white, Hex("#125918")));
+            Save(UiDir, "ui-badge-check-green.png", MakeCheckBadge(96));
             Save(UiDir, "ui-notch-green.png", MakeRoundedChrome(32, 96, 14f, 4f, 3f,
                 Hex("#6BFF7B"), Hex("#24D448"), Hex("#0D471A"), Color.white, Hex("#169930"), glossBand: false));
 
@@ -348,7 +358,7 @@ namespace CityBlast.EditorTools
                     float cloudH = 0.14f + 0.04f * Mathf.Sin(x * 0.022f) + 0.025f * Mathf.Cos(x * 0.053f);
                     if (ny < cloudH) c = Color.Lerp(c, Color.white, Mathf.Clamp01((cloudH - ny) * 9f) * 0.55f);
                     float topCloud = 0.91f + 0.028f * Mathf.Sin(x * 0.025f + 1.2f);
-                    float xFade = Mathf.SmoothStep(w * 0.56f, w * 0.16f, x);
+                    float xFade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((x - w * 0.16f) / (w * 0.40f)));
                     if (ny > topCloud) c = Color.Lerp(c, Color.white, Mathf.Clamp01((ny - topCloud) * 14f) * 0.24f * xFade);
                     px[y * w + x] = c;
                 }
@@ -496,20 +506,32 @@ namespace CityBlast.EditorTools
             t.SetPixels(px); t.Apply(); return t;
         }
 
-        static Texture2D MakeCircleBadge(int n, Color topCol, Color botCol, Color rimCol)
+        static Texture2D MakeCircleBadge(int n, Color topCol, Color botCol, Color rimCol, Color outerStroke)
         {
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
-            float c0 = (n - 1) * 0.5f, r0 = n * 0.44f;
+            float c0 = (n - 1) * 0.5f, r0 = n * 0.45f;
+            float strokeW = n * 0.032f;
+            float rimW = n * 0.068f;
             for (int y = 0; y < n; y++)
+            {
+                float ny = (float)y / (n - 1);
                 for (int x = 0; x < n; x++)
                 {
-                    float d = Mathf.Sqrt((x - c0) * (x - c0) + (y - c0) * (y - c0));
+                    float dx = x - c0, dy = y - c0;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
                     float a = SmoothAlpha(d - r0);
-                    Color c = d > r0 - 4.0f ? rimCol : Color.Lerp(botCol, topCol, (float)y / n);
+                    if (a <= 0.002f) { px[y * n + x] = Color.clear; continue; }
+                    Color fill = Color.Lerp(botCol, topCol, ny);
+                    if (ny > 0.55f) fill = Color.Lerp(fill, Color.white, Mathf.SmoothStep(0.55f, 0.90f, ny) * 0.22f);
+                    float mFillToRim = Mathf.Clamp01(0.5f + (d - (r0 - strokeW - rimW)) * 0.9f);
+                    float mRimToStroke = Mathf.Clamp01(0.5f + (d - (r0 - strokeW)) * 0.9f);
+                    Color c = Color.Lerp(fill, rimCol, mFillToRim);
+                    c = Color.Lerp(c, outerStroke, mRimToStroke);
                     c.a = a;
                     px[y * n + x] = c;
                 }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
@@ -517,28 +539,43 @@ namespace CityBlast.EditorTools
         {
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
-            float c0 = (n - 1) * 0.5f, r0 = n * 0.44f;
+            float c0 = (n - 1) * 0.5f, r0 = n * 0.45f;
+            float strokeW = n * 0.036f;
+            float rimW = n * 0.065f;
             Color topCol = Hex("#62ED4E"), botCol = Hex("#1FA828"), rimCol = Color.white, darkRim = Hex("#125918");
+            float ax = -0.185f * n, ay = 0.005f * n;
+            float bx = -0.045f * n, by = -0.140f * n;
+            float cx2 = 0.205f * n, cy2 = 0.135f * n;
+            float checkHalfW = 0.066f * n;
             for (int y = 0; y < n; y++)
+            {
+                float ny = (float)y / (n - 1);
                 for (int x = 0; x < n; x++)
                 {
                     float dx = x - c0, dy = y - c0;
                     float d = Mathf.Sqrt(dx * dx + dy * dy);
                     float a = SmoothAlpha(d - r0);
                     if (a <= 0.002f) { px[y * n + x] = Color.clear; continue; }
-                    Color c = Color.Lerp(botCol, topCol, (float)y / n);
-                    if (d > r0 - 6.5f) c = rimCol;
-                    if (d > r0 - 2.5f) c = darkRim;
-                    // Bold white checkmark inside circle
-                    float rx = dx / n, ry = dy / n;
-                    float seg1 = Mathf.Abs((rx + 0.04f) + (ry + 0.09f)) * 0.707f;
-                    bool in1 = rx >= -0.22f && rx <= -0.02f && seg1 < 0.068f;
-                    float seg2 = Mathf.Abs((rx + 0.04f) - (ry + 0.09f)) * 0.707f;
-                    bool in2 = rx >= -0.05f && rx <= 0.24f && seg2 < 0.068f;
-                    if (in1 || in2) c = Color.white;
+                    Color fill = Color.Lerp(botCol, topCol, ny);
+                    if (ny > 0.55f) fill = Color.Lerp(fill, Color.white, Mathf.SmoothStep(0.55f, 0.90f, ny) * 0.24f);
+                    float mFillToRim = Mathf.Clamp01(0.5f + (d - (r0 - strokeW - rimW)) * 0.9f);
+                    float mRimToStroke = Mathf.Clamp01(0.5f + (d - (r0 - strokeW)) * 0.9f);
+                    Color c = Color.Lerp(fill, rimCol, mFillToRim);
+                    c = Color.Lerp(c, darkRim, mRimToStroke);
+                    // Crisp anti-aliased rounded checkmark centered inside circle
+                    float d1 = SdSegment(dx, dy, ax, ay, bx, by);
+                    float d2 = SdSegment(dx, dy, bx, by, cx2, cy2);
+                    float checkA = SmoothAlpha(Mathf.Min(d1, d2) - checkHalfW);
+                    // Subtle dark-green drop shadow beneath checkmark for toy depth
+                    float ds1 = SdSegment(dx, dy + 0.03f * n, ax, ay, bx, by);
+                    float ds2 = SdSegment(dx, dy + 0.03f * n, bx, by, cx2, cy2);
+                    float shA = SmoothAlpha(Mathf.Min(ds1, ds2) - checkHalfW) * (1f - mFillToRim);
+                    c = Color.Lerp(c, darkRim, shA * 0.35f);
+                    c = Color.Lerp(c, Color.white, checkA);
                     c.a = a;
                     px[y * n + x] = c;
                 }
+            }
             t.SetPixels(px); t.Apply(); return t;
         }
 
@@ -547,12 +584,24 @@ namespace CityBlast.EditorTools
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
             var px = new Color[n * n];
             float c0 = (n - 1) * 0.5f;
+            float xL = -0.22f * n, xR = 0.28f * n, yH = 0.30f * n;
+            float cornerR = 0.035f * n;
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = Mathf.Abs(y - c0) / n;
-                    bool inTri = rx > -0.22f && rx < 0.28f && ry < (0.28f - rx) * 0.62f;
-                    px[y * n + x] = inTri ? Color.white : Color.clear;
+                    float dx = x - c0, dy = Mathf.Abs(y - c0);
+                    // Signed distance to symmetric right-pointing triangle with slightly rounded corners
+                    float dLeft = xL - dx;
+                    float nx = yH, ny = xR - xL;
+                    float invLen = 1f / Mathf.Sqrt(nx * nx + ny * ny);
+                    float dSlope = ((dx - xR) * nx + dy * ny) * invLen;
+                    float d = Mathf.Max(dLeft, dSlope) - cornerR;
+                    // Smooth corner rounding via segment distances when outside
+                    if (dLeft > 0f && dSlope > 0f)
+                        d = Mathf.Sqrt((dx - xL) * (dx - xL) + (dy - yH) * (dy - yH)) - cornerR;
+                    else if (dx > xR)
+                        d = Mathf.Sqrt((dx - xR) * (dx - xR) + dy * dy) - cornerR;
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -582,12 +631,24 @@ namespace CityBlast.EditorTools
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = Mathf.Abs(y - c0) / n;
-                    bool box = rx >= -0.32f && rx <= -0.14f && ry <= 0.13f;
-                    bool cone = rx >= -0.15f && rx <= 0.08f && ry <= 0.13f + (rx + 0.15f) * 0.78f;
-                    float r = Mathf.Sqrt((rx - 0.06f) * (rx - 0.06f) + ry * ry);
-                    bool wave = rx > 0.12f && (Mathf.Abs(r - 0.16f) < 0.035f || Mathf.Abs(r - 0.27f) < 0.035f) && ry < rx * 1.15f;
-                    px[y * n + x] = (box || cone || wave) ? Color.white : Color.clear;
+                    float dx = x - c0, dy = Mathf.Abs(y - c0);
+                    float dBox = SdRoundedBox(dx + 0.23f * n, dy, 0.10f * n, 0.13f * n, 0.03f * n);
+                    // Anti-aliased speaker cone trapezoid
+                    float dConeL = (-0.16f * n) - dx;
+                    float dConeR = dx - (0.07f * n);
+                    float slopeY = 0.13f * n + (dx + 0.16f * n) * 0.82f;
+                    float dConeTop = (dy - slopeY) * 0.773f;
+                    float dCone = Mathf.Max(Mathf.Max(dConeL, dConeR), dConeTop);
+                    float aBody = SmoothAlpha(Mathf.Min(dBox, dCone));
+
+                    // Anti-aliased sound wave arcs
+                    float wx = dx - 0.06f * n;
+                    float r = Mathf.Sqrt(wx * wx + dy * dy);
+                    float ang = Mathf.Atan2(dy, wx);
+                    float angMask = SmoothAlpha((ang - 0.88f) * r);
+                    float aW1 = SmoothAlpha(Mathf.Abs(r - 0.16f * n) - 0.032f * n) * angMask;
+                    float aW2 = SmoothAlpha(Mathf.Abs(r - 0.27f * n) - 0.032f * n) * angMask;
+                    px[y * n + x] = new Color(1, 1, 1, Mathf.Max(aBody, Mathf.Max(aW1, aW2)));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -600,13 +661,14 @@ namespace CityBlast.EditorTools
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = (y - c0) / n;
-                    bool head1 = Mathf.Sqrt((rx + 0.16f) * (rx + 0.16f) + (ry + 0.22f) * (ry + 0.22f)) < 0.115f;
-                    bool head2 = Mathf.Sqrt((rx - 0.18f) * (rx - 0.18f) + (ry + 0.16f) * (ry + 0.16f)) < 0.115f;
-                    bool stem1 = Mathf.Abs(rx + 0.07f) < 0.038f && ry > -0.22f && ry < 0.26f;
-                    bool stem2 = Mathf.Abs(rx - 0.27f) < 0.038f && ry > -0.16f && ry < 0.30f;
-                    bool beam = rx >= -0.09f && rx <= 0.30f && Mathf.Abs(ry - (0.24f + (rx + 0.09f) * 0.15f)) < 0.055f;
-                    px[y * n + x] = (head1 || head2 || stem1 || stem2 || beam) ? Color.white : Color.clear;
+                    float dx = x - c0, dy = y - c0;
+                    float h1 = Mathf.Sqrt((dx + 0.16f * n) * (dx + 0.16f * n) + (dy + 0.22f * n) * (dy + 0.22f * n)) - 0.115f * n;
+                    float h2 = Mathf.Sqrt((dx - 0.18f * n) * (dx - 0.18f * n) + (dy + 0.16f * n) * (dy + 0.16f * n)) - 0.115f * n;
+                    float s1 = SdSegment(dx, dy, -0.075f * n, -0.22f * n, -0.075f * n, 0.24f * n) - 0.038f * n;
+                    float s2 = SdSegment(dx, dy, 0.265f * n, -0.16f * n, 0.265f * n, 0.29f * n) - 0.038f * n;
+                    float beam = SdSegment(dx, dy, -0.075f * n, 0.24f * n, 0.265f * n, 0.29f * n) - 0.052f * n;
+                    float d = Mathf.Min(Mathf.Min(h1, h2), Mathf.Min(Mathf.Min(s1, s2), beam));
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -619,10 +681,14 @@ namespace CityBlast.EditorTools
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = Mathf.Abs(x - c0) / n, ry = (y - c0) / n;
-                    float maxW = ry > 0f ? 0.28f : Mathf.Lerp(0.02f, 0.28f, Mathf.Clamp01((ry + 0.34f) / 0.34f));
-                    bool inside = ry <= 0.30f && ry >= -0.34f && rx <= maxW;
-                    px[y * n + x] = inside ? Color.white : Color.clear;
+                    float dx = Mathf.Abs(x - c0), dy = y - c0;
+                    // Smooth rounded top + gently curved tapered shield bottom
+                    float dTop = dy - 0.28f * n;
+                    float dSide = dx - 0.27f * n;
+                    float dTaper = ((dx - 0.02f * n) * 0.34f - (dy + 0.33f * n) * 0.25f) / 0.422f;
+                    float dBot = -0.33f * n - dy;
+                    float d = Mathf.Max(Mathf.Max(dTop, dSide), Mathf.Max(dTaper, dBot));
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -635,12 +701,13 @@ namespace CityBlast.EditorTools
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float rx = (x - c0) / n, ry = (y - c0) / n;
-                    bool dot = Mathf.Sqrt((rx - 0.14f) * (rx - 0.14f) + ry * ry) < 0.14f;
-                    bool l1 = rx >= -0.34f && rx <= -0.04f && Mathf.Abs(ry - 0.14f) < 0.038f;
-                    bool l2 = rx >= -0.38f && rx <= -0.04f && Mathf.Abs(ry) < 0.038f;
-                    bool l3 = rx >= -0.30f && rx <= -0.04f && Mathf.Abs(ry + 0.14f) < 0.038f;
-                    px[y * n + x] = (dot || l1 || l2 || l3) ? Color.white : Color.clear;
+                    float dx = x - c0, dy = y - c0;
+                    float dot = Mathf.Sqrt((dx - 0.15f * n) * (dx - 0.15f * n) + dy * dy) - 0.145f * n;
+                    float l1 = SdSegment(dx, dy, -0.31f * n, 0.135f * n, -0.07f * n, 0.135f * n) - 0.036f * n;
+                    float l2 = SdSegment(dx, dy, -0.36f * n, 0f, -0.07f * n, 0f) - 0.036f * n;
+                    float l3 = SdSegment(dx, dy, -0.27f * n, -0.135f * n, -0.07f * n, -0.135f * n) - 0.036f * n;
+                    float d = Mathf.Min(Mathf.Min(dot, l1), Mathf.Min(l2, l3));
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
