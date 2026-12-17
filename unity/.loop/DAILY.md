@@ -11,3 +11,4 @@
 2026-12-17 12:48 | claude | U-04 | done | unity: [U-04] verified toast above Map (level 36/40 CTA + Home PLAY), L1 100% WIN; handoff
 2026-12-17 13:04 | gemini | cg-good-20261217-124850-21988-7963 | pass | chấm PASS (unity/.loop/reports/test-20261217-1249.md)
 2026-12-17 13:05 | claude | - | idle | build: merge only touched notes-claude.md; compile clean, MCP OK; no ready Claude task (U-13/14/15 proposed, waiting for Khai)
+2026-12-17 13:05 | claude | - | idle | không có commit code
