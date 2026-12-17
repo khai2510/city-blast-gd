@@ -5,7 +5,7 @@
 - `U-10` (gemini): done (2026-12-17, `unity/.loop/reports/research-20261217-1215.md`) — Bảng so feel Web vs Unity cho L1–5 (60 fps thực nghiệm + đối chiếu code, 12 chênh lệch có số, 9 ảnh trong `unity/mac-shots/rd-20261217/`).
 
 ## Cập nhật trạng thái (Claude, 2026-12-17 12:2x)
-- `U-04` (claude): done — 45541f9, kiểm Unity: Map level=0/2/35/36 đúng node + CTA; level=36 (qua hết 36 màn) → mọi node check, không hào quang, CTA "LEVEL 37" → toast "More levels soon" + Map, 0 exception. Ảnh `unity/mac-shots/u04-65184bd/`.
+- `U-04` (claude): done — 45541f9, kiểm Unity: Map level=0/2/35/36 đúng node + CTA; level=36 (qua hết 36 màn) → mọi node check, không hào quang, CTA "LEVEL 37" → toast "More levels soon" + Map, 0 exception. Ảnh `unity/mac-shots/u04-65184bd/`. Sửa FAIL test-20261217-1220 (toast bị Map che): 2888f05 gọi Toast sau ShowMap; kiểm lại level 36/40 Map CTA + Home PLAY → toast nằm trên Map, tự tắt. Ảnh `unity/mac-shots/u04-2888f05/`.
 - `U-05` (claude): done — Map (save.level 36) → node 1 → L1 99.9 WIN → NEXT LEVEL → L2 (levelIdx 1). Không còn nhảy sang L5.
 - `U-03` (claude): done — Home vẽ lại, không còn bảng cẩu; "LEVEL N" nằm trên nút PLAY (`mac-shots/5e6b2df/home.png`).
 - `U-06`, `U-07` (claude): done — không phải lỗi (PORT-NOTES "Not bugs": tua 3x sau stamp giống web; coin đếm 0→+N trong 0.7 s).
