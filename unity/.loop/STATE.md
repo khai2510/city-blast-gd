@@ -1,9 +1,9 @@
 # STATE — guồng Claude ↔ Gemini (ws-unity)
 - Guồng: ĐANG CHẠY (từ 17/12 11:2x; relay.sh qua launchd com.cityblast.relay, Gemini qua automation Antigravity "City Blast relay (Gemini)" mỗi 15 phút; lượt đầu: Gemini U-11)
-- commit_awaiting_verdict: 9263a1e   
+- commit_awaiting_verdict: none   
 - last_verdict: PASS   
-- last_good_tag: cg-good-20261217-193230-56740-24288   
+- last_good_tag: cg-good-20261217-195855-56740-2717   
 - consecutive_fails: 0   
 - reset_to: none   # Khai ghi tag cg-good-* để quay ws-unity về đó
-- awaiting_author: claude   
-- awaiting_pre: cg-pre-20261217-194937-56740-10037   
+- awaiting_author: none   
+- awaiting_pre: none   
