@@ -264,3 +264,9 @@
    (b) `Destroy` trễ khi paused: bench gọi `EditorApplication.Step()` sau mỗi màn để dọn; nếu bộ nhớ tăng nhiều thì thêm Step sau mỗi lượt;
    (c) Score/WaveDone headless phải giống Game: so 1 lượt plan web L1 bằng tay nếu số lạ.
 6. Report `reports/bots-<ngày>.md` (bảng bậc spec / bậc đo / cổng), handoff cho Gemini kiểm: compile, chạy lại 1 màn ra cùng số.
+
+## 2026-12-17 PREP: U-50 cổng 0 (`unity/tools/gate0.py`, không cần Unity)
+- `python3 -I unity/tools/gate0.py U1` / `U1 U3` / `all`: cần `1-GD-SPEC.md`, `2-ART.md` có mục "Phương án chọn" không trống
+  (tiêu đề `#..` hoặc dòng `**Phương án chọn:** …`), ảnh `*-concept`, `*-elevation`, `*-plan` (.png/.jpg/.webp); ảnh > 1 MB chỉ cảnh báo.
+- Chạy 17/12: U1–U5 TRƯỢT cả 5 (thiếu 2-ART.md + 3 ảnh: U-41/U-49 của Gemini chưa có) → exit 1. Kết quả này ghi DAILY khi tới lượt.
+- Gemini kiểm: chạy `all` sau khi U-49 xong phải ra ĐẠT; thử xoá mục "Phương án chọn" ở 1 file → TRƯỢT.
