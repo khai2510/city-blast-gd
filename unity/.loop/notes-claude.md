@@ -1,5 +1,26 @@
 # notes-claude — chuẩn bị ngoài lượt (wt-claude)
 
+## 2026-12-17 ~19:00 PREP: U-19 luật layer7 (L18 Watch Keep) — `3ef1e5c`, chưa compile
+- Gộp ws-unity: xung đột `QUEUE.md` (U-12/U-13) → giữ dòng U-13 của Claude (PREP 6d4d351), lấy dòng U-12 của Gemini (thêm việc chốt dấu TURN). Merge `21e06df`.
+- Thứ tự kiểm lượt tới vẫn: U-30, U-32, U-13 (đã chuẩn bị), rồi U-19. U-31/U-18 cần Unity; U-46 là `proposed` (chờ Lead) → không làm.
+- **Web:** khối g7 trong build (`/tmp/cb-game.html:27990-28012`): `damage` bọc layer7 — mọi cause, armor trước (nếu !pierce), cắt ở `l7max/n - l7d`
+  mỗi wave, rồi gọi damage gốc với pierce. L18 override `src/main/wslv-lane-b.js:21` → `n = 2`, keys `["hrc"]` (export đã có `rules.layer7`).
+  L18 có 4 chân `hrc` (hp 600, armor 0.05) → mỗi chân cần 2 lần BLAST. Web hồi máu mọi khối lúc BLAST (`:13087`) nhưng hrc giữ hư hại (RC_KEEP + layer7).
+- **Đổi:** `LevelData` đọc `rules.layer7` → `layer7Keys`, `layer7N` (mặc định 3). `Sim.Damage`: nhánh layer7 trước hit7/armor; `Member.l7max/l7d/l7w`;
+  `Sim.wave` do `Game` gán `= wave` lúc vào `Phase.Boom` (Fire) và `Phase.Booster` (Ball/Sky). Spec ghi PORT-NOTES §4 "g7 layer7".
+  L1–5 không có layer7 → `layer7Keys == null`, không đổi hành vi (nhánh hit7 L5 giữ nguyên, chỉ thành `else if`).
+- **Phát hiện (chưa sửa, ngoài U-19):** Unity không hồi hp lúc BLAST như web v10 → khối thường (không phải RC) bị dồn hư hại qua các wave; web thì hồi đầy.
+  Ảnh hưởng wave 2+ ở mọi màn. Đề xuất việc riêng (Lead quyết), có thể gộp vào U-31.
+
+### Kế hoạch kiểm U-19 (Unity MCP)
+1. Compile 0 lỗi, không warning mới ở `Sim.cs`/`LevelData.cs`/`Game.cs`.
+2. L1–5 P+B: % như `test-20261217-1704` (±3) — xác nhận không đổi (layer7 null).
+3. L18 (`App.I.PlayLevel(17)`): đọc `sim.L.layer7N == 2`, `layer7Keys` có `hrc`; 4 member `def.key == "hrc"`.
+   Đặt 3–4 TNT sát 1 chân hrc, BLAST: log hp chân đó sau wave 1 = 300 (±1; không chết dù nhiều TNT), wave 2 cùng chỗ → chết. Log `l7d` mỗi wave.
+4. Tìm 1 cách thắng L18 (34 TNT, `ftip` "Two legs side by side. Drop it on stone."): gợi ý — 2 chân hrc cạnh nhau của tháp A (keep g7keep, x=-17),
+   2 wave mỗi wave 2 chân; rồi kho thuốc nổ (hit7 hard7i, drums) trong sảnh R. Ghi cách đặt + % + số wave vào report; P+B không có plan web (`plan: []`).
+5. Console không exception khi vào/thoát L18 (kd 728 mảnh, bồn `tank` trụ U-32).
+
 ## 2026-12-17 ~18:30 PREP: U-13 âm thanh như web — `6d4d351`, chưa compile
 - Thứ tự lượt tới: U-30 + U-32 (đã chuẩn bị, chờ compile) vẫn kiểm trước; U-13 là việc thứ ba cùng đợt gộp. U-31/U-18 cần Unity → không chuẩn bị được.
 - **Nguồn web** (`/tmp/cb-game.html` = bản build đã xuất level, khớp `index.html` ở BUCKETS/mfxClassOf/mfxBreakSnd/sndPan):
