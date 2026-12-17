@@ -1,5 +1,30 @@
 # notes-claude — chuẩn bị ngoài lượt (wt-claude)
 
+## 2026-12-17 ~20:00 PREP: U-31 (`423c851`, chưa compile)
+- Gộp ws-unity: xung đột `QUEUE.md` (U-13/U-47/U-19) → lấy dòng `awaiting test` của ws-unity, giữ dòng U-33b. Merge `29660f5`.
+- Việc ready đầu tiên của Claude: U-42 chờ U-41 (Gemini) → bỏ qua; **U-31**. Không có report FAIL (ce1b225 đang chờ chấm).
+- **Chẩn đoán (đọc `/tmp/cb-game.html`, không chạy):** `bondLoad`/`checkBonds`/`impactHit`/`pushBody` của web giống hệt `Sim.cs`.
+  Tải bond = độ tách neo × k (k bê tông 3e8 N/m) → **~1.2 mm sai số là đủ đứt kéo bê tông (t 3.5e5)**. Web Rapier:
+  `numSolverIterations 12` + `numInternalPgsIterations 4` (`:11493`) = 12 bước con TGS-soft mỗi step 1/60. Unity: 1 lần PGS mỗi step
+  (`DynamicsManager m_SolverType: 0`, ProjectSettings ngoài vùng Claude). Nghi chính: sai số khớp sau xung nổ lớn hơn nhiều → đứt dây chuyền
+  (U-30: còn 0–12 % bond ở +1 s). Đường đứt phụ: `ImpactHit` đo dv gồm cả lực khớp → member vỡ "impact" → kéo đứt hết bond của nó.
+- **Đổi (`Sim.cs`, mặc định = cũ, không đổi lối chơi khi chưa chỉnh):**
+  `subSteps` (Simulate(dt/n) × n mỗi step; CrushSensor chia impulse cho `SubDt`), `bondStrength` (nhân mọi sức chịu bond),
+  `bondDebounce` + `bondSnap` (đứt khi quá tải n step liền, hoặc ngay khi u ≥ snap), `Bond.over`.
+  Đo: `bondBreaks`/`bondBreaks1s` (theo lý do tension/shear/moment/crush/dead), `memberFails`/`memberFails1s` (blast/impact/crush),
+  `peakU`, `ProbeBreaks()` → JSON. Đặt lại trong `Clear()`; chỉ đếm khi `live`.
+
+### Kế hoạch kiểm U-31 (Unity MCP, lượt Claude tới)
+1. Compile 0 lỗi. Mặc định (1/1/1): L1–5 P+B phải như cũ (± dao động), `ProbeBreaks` cho biết đứt bằng gì trong 1 s đầu → ghi bảng.
+   Nếu `fail1s.impact` lớn → nguồn là dây chuyền impact, chỉnh `L.impactMin`/`shatter` trước; nếu `bond1s.tension/shear` lớn → solver.
+2. Thử lần lượt trên L2 (nhiều bond nhất) rồi L1–5, cùng cách đo U-30 (`Probe` +1 s/+3 s/cuối, ảnh `mac-shots/u31/`):
+   a) `subSteps` 2, 4, 6 (ghi `stepMs` — ngân sách: step ≤ ~4 ms editor ở L2); b) `bondDebounce` 2–3 (snap 3);
+   c) `bondStrength` 1.5–3 nếu còn rã. Đích: +1 s còn ≥ 60–75 % bond, big share ≥ 0.2, singles ≈ web; đứng yên trước BLAST (drift 0);
+   % mỗi màn vẫn thắng với số TNT của màn (plan web; không thắng → tìm cách đặt mới, ghi lại; không tăng TNT).
+3. Chốt giá trị: sửa mặc định trong `Sim.cs` (1 commit), chạy lại L1–5 ×2, report `research-*-u31.md` (bảng như U-30 + cột "U-31") và ảnh.
+4. Nếu substep quá đắt: đề xuất Khai đổi ProjectSettings `Solver Type = TGS` (Claude không được sửa ProjectSettings) rồi đo lại subSteps 1–2.
+5. Ghi riêng (không làm trong U-31 nếu không cần): Unity không hồi hp mọi khối lúc BLAST như web v10 (notes U-19).
+
 ## 2026-12-17 ~19:40 PREP: U-46 (spec, `1120957`) + U-47 (`e155df6`, chưa compile)
 - Gộp ws-unity: xung đột `QUEUE.md` dòng U-32/U-33 → giữ U-32 PREP của Claude, U-33 lấy trạng thái `awaiting test` của ws-unity + mô tả "nâng cấp
   hybrid casual" (Khai 18:45). Merge `ba46db1`.
