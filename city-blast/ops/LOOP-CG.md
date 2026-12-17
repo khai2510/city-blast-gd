@@ -105,7 +105,7 @@ Gemini làm điều tương tự ở bước 0 lượt của mình: MCP không t
 art theo `docs/STYLE-GUIDE.md`, lưu vào chỗ Claude chỉ định trong việc; đề xuất ≤ 5 việc `proposed`. Repo public: không đưa ảnh/video
 hay tên game khác vào repo.
 
-## 7. Hàng đợi khởi đầu (từ MAC-REPORT bdac7d0; Lead xếp lại khi đưa vào BACKLOG)
+## 7. Hàng đợi khởi đầu (đã cũ — hàng đợi sống và LỘ TRÌNH ở `unity/.loop/QUEUE.md`) (từ MAC-REPORT bdac7d0; Lead xếp lại khi đưa vào BACKLOG)
 | id | ai | trạng thái | việc |
 | --- | --- | --- | --- |
 | U-01 | claude | blocked (chờ Khai 17/12: đụng `Packages/manifest.json`, Khai giữ file này không commit; gate cấm agent sửa `Packages/`) | Compile sạch trên editor 6000.7.0f1 của Mac; xử lý stash "mac local unity upgrade" (manifest / ProjectVersion) theo một hướng, ghi lý do |
