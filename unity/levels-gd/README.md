@@ -28,6 +28,12 @@ Chung cho cả 5 màn:
 ## Kế hoạch 100 màn (Khai duyệt dùng 17/12 21:00)
 Nguồn duy nhất cho thứ ra mắt, bậc và dải độ khó từng màn: Sheet Khai, tab **"Kế hoạch 100 màn"** (RULES v2 + gạch ở 4; Khó ở x4/x5/x8, Boss ở x0 từ 20, Siêu khó 55/75/85/95; màn đầu tiên có thứ mới là "Dạy"). Ô cột "Cần Khai chốt" còn mở thì giữ mặc định trong bảng.
 
+**Khai chốt 17/12 (sau 21:00):**
+- Nhiều đợt nổ ra mắt ở **màn 10** (bậc Dạy); màn 33 thành Thường.
+- Thứ tự làm: **L1–10 trước**, xong rồi lần lượt các màn còn lại **không** ra mắt cơ chế mới, theo đúng luật hiện tại.
+- 6 cơ chế mới (đá/thùng bẫy 53, thứ tự đợt 62, ray 67, tường chắn 72, tấm đúc 77, bồn 82): **Khai xem sau**. Chưa làm, chưa thêm vào game (NONEW).
+- **83–100 làm sau cùng**, bàn lại khi tới.
+
 ## Ba điều Khai yêu cầu bảo đảm (17/12 20:55)
 1. **Độ khó theo luật web, đo được bằng số, phân loại được.** Dùng đúng RULES §2 (bảng dải) và §9 (cổng) của bản web, đo bằng bot chạy trên vật lý Unity (U-57), không đoán:
    | Bậc | Thắng lần đầu (bot thường, 10 lượt) | TNT dùng khi thắng |
