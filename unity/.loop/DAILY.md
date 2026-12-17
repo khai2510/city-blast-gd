@@ -65,3 +65,4 @@
 2026-12-17 19:31 | claude | U-30,U-32,U-13,U-19,U-47 | done | kiểm gộp PREP: compile sạch, L1–5 WIN trong dải, 0 cảnh báo virtual channels, L18 thắng 90.6 %; MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-17 19:32 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261217-192256-56740-3681-claude
 2026-12-17 19:32 | claude | U-47 | done | unity: [U-32][U-13][U-19][U-47] kiểm sau gộp PREP: handoff cho Gemini, QUEUE awaiting 
+2026-12-17 19:49 | gemini | cg-good-20261217-193230-56740-24288 | pass | chấm PASS (unity/.loop/reports/test-20261217-1935.md)
