@@ -757,6 +757,101 @@ namespace CityBlast
         {
             int n = frags.Count; foreach (var b in blocks) if (b.rb != null && !b.anchor) n++; return n;
         }
+
+        // ------------------------------------------------------------------ U-30 probe (bench only, no effect on play)
+        // The same numbers as snap() in unity/tools/web-ref-collapse.js (web side: unity/mac-shots/u30/web-ref.json), as one
+        // JSON object: bonds alive / total, members (non-anchor/keep/prop, not dead), fragments, pieces (bond-connected
+        // groups of members + loose fragments), singles, thin plates (smallest/largest half < 0.2), the largest piece (share
+        // of building mass incl. fragments, bodies, AABB from P +- max half), score %. Extra (Unity only): rubble (dead members
+        // still a body because the fragment budget was full). Call from execute_code: sim.Probe(game pct 0..1, phase name).
+        public string Probe(float pct, string phase)
+        {
+            var idx = new Dictionary<Member, int>();
+            for (int i = 0; i < blocks.Count; i++) idx[blocks[i]] = i;
+            var par = new int[blocks.Count];
+            for (int i = 0; i < par.Length; i++) par[i] = i;
+            Func<int, int> find = null;
+            find = i => { while (par[i] != i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+            int alive = 0;
+            foreach (var l in links)
+            {
+                if (!l.alive) continue;
+                alive++;
+                if (!InBuilding(l.a) || !InBuilding(l.b) || l.a.dead || l.b.dead) continue;
+                int ia, ib;
+                if (!idx.TryGetValue(l.a, out ia) || !idx.TryGetValue(l.b, out ib)) continue;
+                int ra = find(ia), rb2 = find(ib);
+                if (ra != rb2) par[ra] = rb2;
+            }
+            var gm = new Dictionary<int, float>(); var gn = new Dictionary<int, int>();
+            var glo = new Dictionary<int, Vector3>(); var ghi = new Dictionary<int, Vector3>(); var gh = new Dictionary<int, Vector3>();
+            float massAll = 0; int members = 0, rubbleN = 0;
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                var b = blocks[i];
+                if (b.rubble && b.rb != null) rubbleN++;
+                if (!InBuilding(b) || b.dead) continue;
+                members++; massAll += b.mass;
+                int r = find(i);
+                float e = Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z));
+                Vector3 p = b.P, lo = p - Vector3.one * e, hi = p + Vector3.one * e;
+                if (!gm.ContainsKey(r)) { gm[r] = 0; gn[r] = 0; glo[r] = lo; ghi[r] = hi; gh[r] = b.half; }
+                gm[r] += b.mass; gn[r]++;
+                glo[r] = Vector3.Min(glo[r], lo); ghi[r] = Vector3.Max(ghi[r], hi);
+            }
+            int singles = 0, plates = 0, fragN = 0;
+            foreach (var r in gn.Keys) if (gn[r] == 1) { singles++; if (Thin(gh[r])) plates++; }
+            foreach (var f in frags)
+            {
+                if (f.keep || f.dead || (f.d != null && f.d.prop)) continue;
+                fragN++; massAll += f.mass; if (Thin(f.half)) plates++;
+            }
+            int big = -1;
+            foreach (var r in gm.Keys) if (big < 0 || gm[r] > gm[big]) big = r;
+            var sb = new System.Text.StringBuilder();
+            sb.Append("{\"t\":").Append(F(gameT)).Append(",\"bonds\":").Append(alive).Append(",\"bondsTotal\":").Append(links.Count)
+              .Append(",\"members\":").Append(members).Append(",\"frags\":").Append(fragN).Append(",\"pieces\":").Append(gm.Count + fragN)
+              .Append(",\"singles\":").Append(singles).Append(",\"plates\":").Append(plates).Append(",\"rubble\":").Append(rubbleN).Append(",\"big\":");
+            if (big < 0) sb.Append("null");
+            else
+            {
+                Vector3 sz = ghi[big] - glo[big];
+                sb.Append("{\"share\":").Append(F(gm[big] / Mathf.Max(1e-6f, massAll))).Append(",\"bodies\":").Append(gn[big])
+                  .Append(",\"size\":[").Append(F(sz.x)).Append(',').Append(F(sz.y)).Append(',').Append(F(sz.z)).Append("]}");
+            }
+            sb.Append(",\"pct\":").Append(F(Mathf.Round(pct * 1000f) / 10f)).Append(",\"phase\":\"").Append(phase).Append("\"}");
+            return sb.ToString();
+        }
+
+        // U-30 "pre": poses now, then (after stepping ~1 s with the plan placed, before BLAST) the max drift of any
+        // non-anchor live block from that pose, max speed, bonds lost, as JSON (web: r.pre in web-ref-collapse.js).
+        public Vector3[] ProbePoses()
+        {
+            var p = new Vector3[blocks.Count];
+            for (int i = 0; i < blocks.Count; i++) p[i] = blocks[i].P;
+            return p;
+        }
+
+        public string ProbePre(Vector3[] p0, int bonds0)
+        {
+            float d = 0, v = 0;
+            for (int i = 0; i < blocks.Count && i < p0.Length; i++)
+            {
+                var b = blocks[i];
+                if (b.anchor || b.dead) continue;
+                d = Mathf.Max(d, Vector3.Distance(b.P, p0[i]));
+                if (b.rb != null) v = Mathf.Max(v, b.rb.linearVelocity.magnitude);
+            }
+            int now = 0; foreach (var l in links) if (l.alive) now++;
+            return "{\"drift\":" + F(d, "0.####") + ",\"vmax\":" + F(v, "0.###") + ",\"bondsLost\":" + (bonds0 - now) + "}";
+        }
+
+        public int ProbeBonds() { int n = 0; foreach (var l in links) if (l.alive) n++; return n; }
+
+        static bool InBuilding(Member b) { return !b.anchor && !b.keep && !b.prop; }
+        static bool Thin(Vector3 h) { return Mathf.Min(h.x, Mathf.Min(h.y, h.z)) / Mathf.Max(1e-6f, Mathf.Max(h.x, Mathf.Max(h.y, h.z))) < 0.2f; }
+        static string F(float x) { return F(x, "0.##"); }
+        static string F(float x, string fmt) { return x.ToString(fmt, System.Globalization.CultureInfo.InvariantCulture); }
     }
 
     // A column (concrete / masonry bond) also crushes when the contact force on it from another member exceeds CRUSH_N
