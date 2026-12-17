@@ -1,7 +1,7 @@
-# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 19:45
+# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 20:05
 
 ## Trạng thái đồng bộ
-- Đã gộp `ws-unity` (`dc416c7`, gồm U-46 spec sạch che khuất + U-47 gạch màn 4 + U-30/U-32 + U-45 runs.csv) vào `wt-gemini` sạch, 0 xung đột.
+- Đã gộp `ws-unity` (`d753356`, gồm U-30/U-32/U-13/U-19/U-47 đã PASS + U-31 PREP + dòng QUEUE `U-33b`) vào `wt-gemini` (`286bb44`) sạch, 0 xung đột.
 - Không sửa `unity/.loop/QUEUE.md` trong PREP để tránh xung đột gộp với nhánh `wt-claude`.
 
 ## 1. Đã chuẩn bị xong trong `wt-gemini` cho `U-12a` (M0, ưu tiên) + `U-12` (M2) — `CameraRig.cs`
@@ -38,16 +38,30 @@ Dựa đúng trên 5 spec đã sửa `U-46` (`1-GD-SPEC.md`) và toạ độ ki�
 - **U5 Octagon Farm** (`unity/levels-gd/U5/`): `octagon-farm-concept.png` (861 KB), `octagon-farm-elevation.png` (150 KB, `1 m = 22 px`), `octagon-farm-plan.png` (154 KB, `1 m = 22 px`), `2-ART.md` (vành cung mở U-46 lộ 8/8 chân trong, silo xoay `φ = ±60° / ±20°`).
 - Mọi ảnh (15/15 PNG) đều ≤ 1 MB và đã được kiểm bằng mắt (0 chồng chữ, 0 tràn khung, 0 ký tự lỗi tiếng Việt).
 
+## 4. Đã chuẩn bị xong `U-33b` (M0, `ready`) — Nâng cấp texture vật liệu & shader kiểu hybrid casual (đọc ngay ở 393 px)
+Toàn bộ thay đổi nằm trong vùng Art của Gemini (`Assets/Resources/UI/tx-*.png` + `Assets/Resources/Shaders/HybridCasualToy.shader`), không đổi UI, không đụng `Sim.cs` (giữ nguyên mọi `.meta` `512×512 Repeat Trilinear`):
+1. **9 texture 512×512 liền mạch (supersample 2× từ 1024×1024, đã kiểm từng ảnh bằng mắt):**
+   - `tx-wood.png` (gỗ): 3 ván gỗ rộng (`~1.07 m/ván`, thay vì 5 sọc mảnh dễ nhiễu), tông mật ong ấm tươi (`#EAB165–#F0BC73`), vân lượn mượt, mép vát sáng + chốt gỗ nhỏ ở mối nối so le.
+   - `tx-brick.png` (gạch): 5 hàng × 3 cột gạch đất nung mập vát tròn (thay vì 8×4 quá nhỏ ở 393 px), biến thiên sắc gạch ấm tươi (`#D1512F–#ED774E`), vữa kem cát `#ECDCC2` có bóng thả nhẹ dưới mỗi viên gạch.
+   - `tx-concrete.png` (bê tông): tấm bê tông đúc sẵn 2×2 sáng sạch (`#F0EDE7`), bỏ chấm tròn thô giữa ô, thay bằng 4 lỗ định vị góc tinh tế + mép vát sáng.
+   - `tx-target-win.png` (tường lớn `bkw`/`cpan`/`kwall`): 3 hàng ốp tường sáng gọn (`#F3F0EA`), không vẽ cửa sổ giả đè lên cửa sổ 3D của `U-32` và không chấm tròn giữa ô.
+   - `tx-glass.png` (kính): lưới 3×3 ô kính xanh ngọc tươi (`#A6F4FF→#45BCE0`), khung nhôm bạc sáng, 2 vệt phản chiếu chéo 45° rõ nét + bóng hõm khung trong.
+   - `tx-steel.png` (thép): tấm dầm thép xám gunmetal (`#74869A`, đúng STYLE-GUIDE P-1 không lẫn xanh bảo vệ) với 2 khoang dập chìm trên bản bụng và 6 đinh tán tròn cân đối trên 2 bản cánh (bỏ đinh tán quá khổ trên sàn mái).
+   - `tx-stone.png` (mái đá) & `tx-pier.png` (trụ gia cố): khối đá vát cạnh 4×2 khít gọn; trụ đá có 2 đai sắt tán đinh tương phản cao.
+   - `tx-dirt.png` (sân cát): cát vàng nắng tươi `#ECC886` có gợn sóng cát dịu & hạt sỏi nhỏ.
+2. **Nâng cấp `Assets/Resources/Shaders/HybridCasualToy.shader`:**
+   - **Thùng đỏ (`tank`, phát hiện chính xác theo `instCol=(1.000,0.739,0.724)`, đã kiểm toán 0 trùng lặp trên toàn bộ 36 màn × 43 tổ hợp vật liệu + 285 màu `kd`):** đổi từ màu hồng xám nhạt do `tintMix=0.34` thành thùng thép **đỏ rực `#F22E24`** có đai vàng kem ở giữa, 2 gân dập nổi, vành thép tối, nắp trên có nút châm dầu bạc + độ bóng kim loại `2.6×`.
+   - **Nhà xanh bảo vệ (`keep`, phát hiện chính xác theo `instCol=(0.694,0.830,1.000)`, 0 trùng lặp trên 36 màn):** phân tách rõ theo tỷ lệ hình học đã kiểm 100% trên 36 màn — tường **xanh da trời sáng `#A8D9FF`** (`kwall`), mái/dải sàn **xanh lam đậm `#2E68E0`** (`kcap/kplate/kbase/kroof`), cửa sổ **vàng ấm sáng `#FFD966`** (`kwin`), viền Fresnel xanh khiên nhẹ (`STYLE-GUIDE §5`) và bóng AO tông xanh mát để nhà bảo vệ luôn xanh nổi bật.
+   - **Chiếu sáng & tách khối hybrid casual:** cân bằng sáng 3 mặt (`top ~1.06`, mặt nắng `~0.99`, mặt nghiêng `~0.88`, bóng ấm `~0.58`) bằng wrap-Lambert nhẹ trên mặt đứng khối nhà (giữ nguyên độ sáng nền cỏ/cát không cháy sáng), tăng độ tươi màu nhẹ (`+9%`), và vát mép `innerChamfer` + `edgeCrease` giảm dần theo `fwidth` (chống răng cưa ở xa, ~8 ALU/pixel, giữ ≥ 55 fps).
+   - *(Đề xuất nhỏ cho Claude ở QUEUE sau)*: trong `Sim.cs:TexKeyFor`, map thêm `bkw`/`g7bk`/`g7bkw` → `tx-brick` để các mặt tường gạch không phủ `kd` cũng hiện vân gạch đất nung trực tiếp.
+
 ## Việc cần làm ở lượt `GO ROLE=build` tiếp theo (trong Unity MCP)
-1. Sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`, gọi `refresh_unity` và kiểm `read_console`: phải **0 lỗi compile, 0 cảnh báo** trong `CameraRig.cs`.
-2. Vào Play mode (`1080×1920`), kiểm tra & chụp ảnh vào `unity/mac-shots/u12/`:
-   - **L1–L5 lúc Plan** (đối chiếu góc 45° với Web & ảnh cũ `rd-20261217` / `u33`): xác nhận L1 Twin Mills tách ngang rõ (không còn chồng 2 tháp), L2–L5 hết lớp sương xanh phủ mờ (`0%` fog tại tâm nhà), không bị cắt mép màn hình, không nhảy `dist` giữa `Frame` và `LateUpdate`.
-   - **Kiểm xoay camera (slot 16, hoặc `DragBegin/Move/End` trong Plan):** kéo phải (`dx > 0`) → `baseYaw` tăng `+PI/2`, toà nhà xoay theo tay sang phải đúng chiều Web.
-   - **L1, L3, L5 trong pha Count → TIMBER → Settle → Done:** đo log `fuseK` (đạt `~0.97` lúc Count), `timberYaw` (giữ `-0.12 rad` suốt pha rơi rồi mới trả trong `0.6 s` sau wave end), `dollyK` (nằm trong `[0.82, 1.15]`), `RenderSettings.fogStartDistance` > `D + lotRadius`, và kiểm `reduceMotion = true` tắt sạch fuse/yaw/dolly/roll/shake.
-   - Chụp ảnh L1/L3/L5 plan + TIMBER để so cạnh ảnh R&D cũ.
-   - *(Ghi chú phụ để kiểm bằng mắt)*: kiểm bóng đổ mặt đất ở L2–L5 (`App.cs:43` đặt `QualitySettings.shadowDistance = 140f` trong khi `D = 144–188 m`); nếu bóng đổ mờ/mất ở L2–L5 thì ghi đề xuất nhỏ cho Claude tăng `shadowDistance` động hoặc lên `240f` trong `App.cs`.
+1. Sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`, gọi `refresh_unity` và kiểm `read_console`: phải **0 lỗi compile, 0 cảnh báo** trong `CameraRig.cs` và `HybridCasualToy.shader` (`ShaderUtil.ShaderHasError == false`).
+2. Vào Play mode (`1080×1920`), kiểm tra & chụp ảnh:
+   - **`U-12a`/`U-12` (`unity/mac-shots/u12/`)**: L1–L5 Plan (góc 45° khớp web, L1 tách 2 tháp rõ, hết sương xanh mờ L2–L5, không nhảy `dist`), kiểm xoay camera `DragBegin/Move/End`, L1/L3/L5 Count→TIMBER→Settle→Done (`fuseK ~0.97`, `timberYaw -0.12 rad`, `dollyK [0.82,1.15]`, `reduceMotion=true`).
+   - **`U-33b` (`unity/mac-shots/u33b/`)**: chụp L1–L5 cùng góc trước/sau (so cạnh `u30`/`u33`), thêm **L11** (gạch), **L15** (nhà xanh bảo vệ: tường xanh sáng + mái xanh đậm + cửa vàng + Fresnel nhẹ), **L18/L25** (thùng nhiên liệu đỏ nổi bật), **L23** (kính), **L34** (thép + hỗn hợp); đo `UnityStats.renderTime` lúc sập L1/L3/L5 đảm bảo fps editor ≥ 55.
+   - *(Ghi chú phụ)*: kiểm bóng đổ mặt đất ở L2–L5 (`App.cs:43` `shadowDistance = 140f` khi `D = 144–188 m`).
 3. Cập nhật `unity/.loop/QUEUE.md`:
-   - Đánh dấu `U-12a` + `U-12` → `awaiting test`.
-   - Đánh dấu `U-41` → `awaiting test` (5 bộ ảnh + `2-ART.md` đã xong, gửi Claude xác nhận dựng được cho `U-42` và gửi Khai duyệt bằng mắt).
+   - Đánh dấu `U-12a` + `U-12` + `U-33b` + `U-41` → `awaiting test`.
    - Cập nhật `U-25` Bước 1 → done (`research-20261217-backlog-gemini.md`) và chép 4 dòng đề xuất `U-35..U-38` vào bảng QUEUE.
-4. Ghi `handoff.md` (nêu rõ cả `U-12a/U-12` lẫn `U-41`), thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.
+4. Ghi `handoff.md` (nêu rõ `U-12a/U-12`, `U-33b`, `U-41`), thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.
