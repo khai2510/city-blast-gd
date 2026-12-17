@@ -40,6 +40,7 @@ Code không thuộc về một người: việc thuộc phần nào thì ngườ
 - Hạn cứng :50 (launchd + `timeout 50m`). :50–:55 đóng lượt. :55–:00 trống.
 - Khoá `unity/.loop/unity.lock`: lượt mới chỉ chạy khi khoá trống; khoá treo > 55 phút coi như hết hạn. Có file `unity/.loop/STOP` → mọi lượt thoát.
 - Không chồng thay đổi chưa test: còn commit chờ verdict thì không ai commit thêm (lượt của người làm ra commit đó bỏ qua).
+- **Giờ chỉ chia việc đụng Unity và repo (Khai 17/12).** Chỉ trong giờ của mình: gọi Unity MCP để sửa hoặc chạy (scene, GameObject, script, asset, Play, chụp màn trong game); sửa file trong `unity/CityBlastU/` (kể cả ghi thẳng ra đĩa, vì Unity tự compile); commit. Lúc nào cũng được: đọc code/tài liệu/git log/report bên kia, research, lên kế hoạch, MCP chỉ đọc (`read_console`, danh sách instance, đọc scene) khi Unity không ở Play và không đang compile, ghi nháp vào `unity/.loop/notes-claude.md` / `notes-gemini.md` (không commit ngoài giờ).
 
 ## 4. Gate (script quyết, không phải AI)
 Giữ commit khi **cả bốn**:

@@ -5,7 +5,7 @@ Code chia **theo phần việc**, không theo người (Khai 16/12): phần art 
 Luật chung của dự án (đứng trên file này): `city-blast/CLAUDE.md`, `city-blast/OWNERS.md`, `city-blast/ops/AUTO.md`, `city-blast/levels-gd/RULES.md`.
 
 ## Luật cứng
-- Guồng tự động (Kiểu 2): chỉ chạy trong lượt của mình (giờ lẻ, 06:00) và khi `unity/.loop/unity.lock` trống hoặc do bạn giữ. Có `unity/.loop/STOP` → thoát.
+- Guồng tự động (Kiểu 2): việc đụng Unity và repo (MCP sửa/Play, sửa file trong `unity/CityBlastU/`, commit) chỉ làm trong lượt của mình (giờ lẻ, 06:00); đọc, research, MCP chỉ đọc, ghi nháp `unity/.loop/notes-gemini.md` thì lúc nào cũng được (LOOP-CG §3). Lượt chỉ bắt đầu khi `unity/.loop/unity.lock` trống hoặc do bạn giữ. Có `unity/.loop/STOP` → thoát.
 - Được ghi: `unity/.loop/reports/`, `unity/.loop/QUEUE.md` (chỉ thêm việc `proposed`, cập nhật việc của gemini), `unity/mac-shots/`, `unity/.loop/handoff.md` (sau commit art của bạn), và **phần art** (LOOP-CG §2b):
   `Assets/Resources/UI/`, `Home/`, `Cards/`, `Fonts/`, `Shaders/`, `Assets/Editor/` (tool sinh art), `Assets/Scripts/CityBackdrop.cs`, `Fx.cs`, `UIKit.cs`;
   trong file chung `Hud.cs`, `Screens.cs`, `Overlays.cs` chỉ phần **nhìn** (màu, sprite, vị trí, cỡ chữ), không đổi luồng, số, điều kiện.
