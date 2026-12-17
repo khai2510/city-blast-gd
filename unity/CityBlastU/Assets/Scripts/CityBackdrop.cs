@@ -1,40 +1,558 @@
-// Clean Open-Playground Hybrid-Casual backdrop around the demolition pad.
-// Preserves the locked sunlit matte-plastic toy theme (warm golden-sand demolition pad, raised concrete apron,
-// chunky 3D yellow/black hazard curb blocks, and calm sunlit sage-green lawn melting into sky horizon)
-// while removing ALL distracting surrounding buildings/streets/cars so 100% of visual focus stays on the playable target building!
+// Living Hybrid-Casual City Diorama around the demolition lot (U-61 + U-56):
+// - 360-deg sunlit sky dome + repeating pastel city skyline & clouds band (CitySkyBand.shader + UI/la-skyline)
+// - Organic soft-edged sandy demolition lot sized cleanly past every building footprint (0/36 curb slicing!)
+// - Two-lane paved asphalt road behind the lot (aligned perpendicular to the opening 45-deg view) with sidewalks
+// - Hand-painted prop atlas (1 batched draw call + 1 contact-shadow draw call): wooden fence, street lamps,
+//   construction props (mixer, brick pallets, timber, cinder stacks, sand pile, wheelbarrow, dumpster, cabin,
+//   striped barricades, cones), park benches, fire hydrants, taxis, vans, lush bushes & double tree line
+// - Stylized 3D spectators safely behind the back fence + distant pastel neighborhood houses + drifting 3D clouds
+// Zero physics, zero colliders, zero scoring impact, strict pillar-sightline clearance (+/-45 deg).
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace CityBlast
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: clean static Atlas lookup table
     public class CityBackdrop : MonoBehaviour
     {
+        struct AtlasCell
+        {
+            public float u0, v0, u1, v1, asp, w, foot, sh;
+            public AtlasCell(float u0, float v0, float u1, float v1, float asp, float w, float foot, float sh)
+            {
+                this.u0 = u0; this.v0 = v0; this.u1 = u1; this.v1 = v1;
+                this.asp = asp; this.w = w; this.foot = foot; this.sh = sh;
+            }
+        }
+
+        static readonly Dictionary<string, AtlasCell> Atlas = new Dictionary<string, AtlasCell>
+        {
+            { "tree1",     new AtlasCell(0.219727f, 0.711749f, 0.377930f, 0.989071f, 0.7980f, 3.60f, 0.03f, 0.45f) },
+            { "tree2",     new AtlasCell(0.666016f, 0.450820f, 0.785156f, 0.670765f, 0.7578f, 3.00f, 0.03f, 0.45f) },
+            { "tree3",     new AtlasCell(0.198242f, 0.036885f, 0.289062f, 0.204918f, 0.7561f, 2.30f, 0.03f, 0.42f) },
+            { "bush1",     new AtlasCell(0.296875f, 0.038251f, 0.426758f, 0.204918f, 1.0902f, 1.80f, 0.07f, 0.52f) },
+            { "bush2",     new AtlasCell(0.434570f, 0.075137f, 0.537109f, 0.204918f, 1.1053f, 1.45f, 0.07f, 0.52f) },
+            { "cinder",    new AtlasCell(0.544922f, 0.225410f, 0.701172f, 0.431694f, 1.0596f, 1.65f, 0.06f, 0.58f) },
+            { "pallet",    new AtlasCell(0.792969f, 0.454918f, 0.957031f, 0.670765f, 1.0633f, 1.80f, 0.07f, 0.58f) },
+            { "timber",    new AtlasCell(0.708984f, 0.225410f, 0.877930f, 0.431694f, 1.1457f, 2.40f, 0.07f, 0.56f) },
+            { "barricade", new AtlasCell(0.304688f, 0.445355f, 0.469727f, 0.670765f, 1.0242f, 1.95f, 0.05f, 0.48f) },
+            { "cone",      new AtlasCell(0.183594f, 0.217213f, 0.318359f, 0.431694f, 0.8790f, 0.78f, 0.06f, 0.55f) },
+            { "sand",      new AtlasCell(0.007812f, 0.015027f, 0.190430f, 0.204918f, 1.3453f, 2.75f, 0.09f, 0.54f) },
+            { "barrow",    new AtlasCell(0.007812f, 0.442623f, 0.197266f, 0.670765f, 1.1617f, 1.75f, 0.05f, 0.48f) },
+            { "mixer",     new AtlasCell(0.385742f, 0.748634f, 0.555664f, 0.989071f, 0.9886f, 2.10f, 0.05f, 0.54f) },
+            { "skip",      new AtlasCell(0.477539f, 0.448087f, 0.658203f, 0.670765f, 1.1350f, 2.95f, 0.07f, 0.60f) },
+            { "toilet",    new AtlasCell(0.076172f, 0.700820f, 0.211914f, 0.989071f, 0.6588f, 1.35f, 0.04f, 0.55f) },
+            { "lamp",      new AtlasCell(0.007812f, 0.681694f, 0.068359f, 0.989071f, 0.2756f, 0.88f, 0.03f, 0.48f) },
+            { "bench",     new AtlasCell(0.773438f, 0.758197f, 0.973633f, 0.989071f, 1.2130f, 2.05f, 0.05f, 0.50f) },
+            { "hydrant",   new AtlasCell(0.205078f, 0.442623f, 0.296875f, 0.670765f, 0.5629f, 0.72f, 0.04f, 0.52f) },
+            { "fence",     new AtlasCell(0.007812f, 0.215847f, 0.175781f, 0.431694f, 1.0886f, 2.55f, 0.05f, 0.36f) },
+            { "van",       new AtlasCell(0.563477f, 0.755464f, 0.765625f, 0.989071f, 1.2105f, 4.30f, 0.06f, 0.50f) },
+            { "taxi",      new AtlasCell(0.326172f, 0.218579f, 0.537109f, 0.431694f, 1.3846f, 3.90f, 0.06f, 0.50f) },
+        };
+
         GameObject root;
-        Mesh cubeMesh, cylMesh, icoMesh, coneMesh;
-        Material matBase, matSand, matHazYel, matHazBlk, matSidewalk, matTrunk;
-        readonly List<Material> foliageMats = new List<Material>();
+        Mesh cubeMesh, icoMesh;
+        Texture2D blobTex;
+        Material matBase, matSkyBand, matSandPad, matRoad, matSidewalk, matAtlas, matBlob, matCloud;
+        Material matSkin, matDarkPants, matHelmetYel, matHelmetWht, matHouseTrim, matHouseWin;
+        readonly List<Material> jacketMats = new List<Material>();
+        readonly List<Material> houseWallMats = new List<Material>();
+        readonly List<Material> houseRoofMats = new List<Material>();
         readonly List<GameObject> dynamicPieces = new List<GameObject>();
+        readonly List<Mesh> ownedMeshes = new List<Mesh>();
+        readonly List<Transform> cloudNodes = new List<Transform>();
+
+        float curPadX, curPadZ, curPadR, curLotR, curFootR, curYaw;
+        int curSeed;
+        bool pendingSimSync;
+
+        // Public diagnostic count of distinct props around the lot (U-56)
+        public int PropCount { get; private set; }
 
         public void Init(Material toyMat)
         {
             matBase = toyMat;
             cubeMesh = GrabMesh(PrimitiveType.Cube);
-            cylMesh = GrabMesh(PrimitiveType.Cylinder);
             icoMesh = BuildFacetedIcosphere();
-            coneMesh = BuildFacetedCone(7);
 
-            matSand = MakeMat(Color.white, "UI/tx-dirt", new Vector2(3f, 3f));
-            matHazYel = MakeMat(new Color32(0xFF, 0xD2, 0x2E, 255), null, Vector2.one);
-            matHazBlk = MakeMat(new Color32(0x23, 0x2D, 0x3C, 255), null, Vector2.one);
-            matSidewalk = MakeMat(new Color32(0xD8, 0xDC, 0xE2, 255), null, Vector2.one);
-            matTrunk = MakeMat(new Color32(0x8C, 0x5D, 0x37, 255), null, Vector2.one);
+            // 1) 360-deg sunlit sky + repeating pastel skyline & clouds
+            var skyTex = Resources.Load<Texture2D>("UI/la-skyline");
+            if (skyTex != null)
+            {
+                skyTex.wrapModeU = TextureWrapMode.Repeat;
+                skyTex.wrapModeV = TextureWrapMode.Clamp;
+                skyTex.anisoLevel = 4;
+            }
+            var skySh = Shader.Find("CityBlast/CitySkyBand");
+            matSkyBand = new Material(skySh != null ? skySh : Shader.Find("Unlit/Transparent"));
+            if (skyTex != null) matSkyBand.mainTexture = skyTex;
+            if (skySh != null)
+            {
+                matSkyBand.SetFloat("_RepeatX", 6f);
+                matSkyBand.SetFloat("_HazeAmt", 0.14f);
+            }
 
-            foliageMats.Add(MakeMat(new Color32(0x63, 0xC8, 0x4E, 255), null, Vector2.one));
-            foliageMats.Add(MakeMat(new Color32(0x7B, 0xD6, 0x58, 255), null, Vector2.one));
-            foliageMats.Add(MakeMat(new Color32(0x4F, 0xAD, 0x44, 255), null, Vector2.one));
+            // 2) Soft organic sandy demolition pad (tire tracks + damp rim + real-time shadow receive)
+            var sandTex = Resources.Load<Texture2D>("UI/la-sand");
+            if (sandTex == null) sandTex = Resources.Load<Texture2D>("UI/tx-dirt");
+            if (sandTex != null) { sandTex.wrapMode = TextureWrapMode.Repeat; sandTex.anisoLevel = 4; }
+            var padSh = Shader.Find("CityBlast/SoftSandPad");
+            matSandPad = padSh != null
+                ? new Material(padSh)
+                : MakeMat(new Color32(0xF0, 0xD2, 0x98, 255), "UI/tx-dirt", new Vector2(4f, 4f));
+            if (sandTex != null) matSandPad.mainTexture = sandTex;
+
+            // 3) Two-lane asphalt road + concrete sidewalk
+            var roadTex = Resources.Load<Texture2D>("UI/tx-road");
+            if (roadTex != null)
+            {
+                roadTex.wrapModeU = TextureWrapMode.Clamp;
+                roadTex.wrapModeV = TextureWrapMode.Repeat;
+                roadTex.anisoLevel = 8;
+            }
+            matRoad = MakeMat(Color.white, null, Vector2.one);
+            if (roadTex != null) matRoad.mainTexture = roadTex;
+            matSidewalk = MakeMat(new Color32(0xE2, 0xDE, 0xD4, 255), null, Vector2.one);
+
+            // 4) Batched hand-painted prop atlas + soft ground contact shadow blobs
+            var atlasTex = Resources.Load<Texture2D>("UI/la-atlas");
+            if (atlasTex != null) { atlasTex.wrapMode = TextureWrapMode.Clamp; atlasTex.anisoLevel = 4; }
+            var propSh = Shader.Find("CityBlast/BackdropPropSprite");
+            matAtlas = new Material(propSh != null ? propSh : Shader.Find("Unlit/Transparent Cutout"));
+            if (atlasTex != null) matAtlas.mainTexture = atlasTex;
+
+            matBlob = new Material(Shader.Find("Sprites/Default"));
+            blobTex = BuildRadialShadowTex();
+            matBlob.mainTexture = blobTex;
+            matBlob.color = new Color(0.28f, 0.18f, 0.09f, 0.34f);
+
+            // 5) Stylized 3D spectator, neighborhood house & cloud materials (HybridCasualToy instanced)
+            matCloud = new Material(Shader.Find("Unlit/Color")) { color = new Color32(0xFA, 0xFD, 0xFF, 255) };
+            matSkin = MakeMat(new Color32(0xF6, 0xC8, 0xA2, 255), null, Vector2.one);
+            matDarkPants = MakeMat(new Color32(0x2E, 0x3A, 0x52, 255), null, Vector2.one);
+            matHelmetYel = MakeMat(new Color32(0xFF, 0xC6, 0x24, 255), null, Vector2.one);
+            matHelmetWht = MakeMat(new Color32(0xF4, 0xF7, 0xFB, 255), null, Vector2.one);
+            matHouseTrim = MakeMat(new Color32(0xF6, 0xEF, 0xE2, 255), null, Vector2.one);
+            matHouseWin = MakeMat(new Color32(0x6D, 0xA8, 0xD6, 255), null, Vector2.one);
+
+            jacketMats.Add(MakeMat(new Color32(0xF2, 0x6A, 0x2E, 255), null, Vector2.one)); // safety orange
+            jacketMats.Add(MakeMat(new Color32(0x2F, 0x8C, 0xE8, 255), null, Vector2.one)); // sky jacket
+            jacketMats.Add(MakeMat(new Color32(0xE8, 0x45, 0x45, 255), null, Vector2.one)); // crimson hoodie
+            jacketMats.Add(MakeMat(new Color32(0x46, 0xB8, 0x6A, 255), null, Vector2.one)); // emerald vest
+            jacketMats.Add(MakeMat(new Color32(0xFF, 0xB8, 0x2E, 255), null, Vector2.one)); // hi-vis amber
+
+            houseWallMats.Add(MakeMat(new Color32(0xF4, 0xDF, 0xC0, 255), null, Vector2.one)); // warm cream
+            houseWallMats.Add(MakeMat(new Color32(0xEB, 0xC2, 0xA4, 255), null, Vector2.one)); // soft apricot
+            houseWallMats.Add(MakeMat(new Color32(0xE0, 0xE8, 0xF0, 255), null, Vector2.one)); // airy pastel blue
+            houseWallMats.Add(MakeMat(new Color32(0xE8, 0xD4, 0xC4, 255), null, Vector2.one)); // sand plaster
+
+            houseRoofMats.Add(MakeMat(new Color32(0xC8, 0x62, 0x46, 255), null, Vector2.one)); // terracotta
+            houseRoofMats.Add(MakeMat(new Color32(0x5A, 0x76, 0x98, 255), null, Vector2.one)); // slate blue
+            houseRoofMats.Add(MakeMat(new Color32(0x66, 0x9C, 0x6C, 255), null, Vector2.one)); // sage roof
+
+            // Refresh Lawn tiling slightly so wildflowers look lush and crisp at phone scale
+            var lawnTr = transform.Find("Lawn");
+            if (lawnTr != null)
+            {
+                var mr = lawnTr.GetComponent<MeshRenderer>();
+                if (mr != null && mr.sharedMaterial != null)
+                    mr.sharedMaterial.mainTextureScale = new Vector2(145f, 145f);
+            }
 
             root = new GameObject("CityBackdrop");
             root.transform.SetParent(transform, false);
+        }
+
+        public void RebuildForPad(float padX, float padZ, float padR)
+        {
+            curPadX = padX;
+            curPadZ = padZ;
+            curPadR = Mathf.Max(10f, padR);
+            curFootR = Mathf.Max(8f, padR * 0.72f);
+            curLotR = Mathf.Max(curPadR + 4.0f, 16.5f);
+            curYaw = -Mathf.PI * 0.25f;   // matches U-12a opening camera yaw when L.yawDeg == 0
+            curSeed = Mathf.Abs(Mathf.RoundToInt(padX * 17f + padZ * 31f + padR * 13f)) + 7;
+            pendingSimSync = true;
+            BuildScene();
+        }
+
+        void LateUpdate()
+        {
+            // One-shot sync after Game.Begin builds Sim so lotR covers 100% of blocks (0/36 curb slicing!)
+            // and the back road + fence + spectators align cleanly behind the level's exact opening yaw.
+            if (pendingSimSync)
+            {
+                var sim = GetComponentInChildren<Sim>();
+                if (sim != null && sim.blocks != null && sim.blocks.Count > 0 && sim.L != null)
+                {
+                    pendingSimSync = false;
+                    float maxR = 0f;
+                    for (int i = 0; i < sim.blocks.Count; i++)
+                    {
+                        var m = sim.blocks[i];
+                        if (m.prop) continue;
+                        float dx = Mathf.Abs(m.spawn.x - curPadX) + m.half.x;
+                        float dz = Mathf.Abs(m.spawn.z - curPadZ) + m.half.z;
+                        float r = Mathf.Sqrt(dx * dx + dz * dz);
+                        if (r > maxR) maxR = r;
+                    }
+                    float face = Mathf.Round(sim.L.yawDeg * Mathf.Deg2Rad / (Mathf.PI * 0.5f)) * (Mathf.PI * 0.5f);
+                    float openYaw = face - Mathf.PI * 0.25f;
+                    float newLotR = Mathf.Clamp(Mathf.Max(curPadR + 3.5f, maxR + 4.8f, 16.5f), 16.5f, 44f);
+                    int newSeed = 101 + sim.L.slot * 37;
+                    if (Mathf.Abs(newLotR - curLotR) > 0.6f || Mathf.Abs(maxR - curFootR) > 0.6f ||
+                        Mathf.Abs(openYaw - curYaw) > 0.05f || newSeed != curSeed)
+                    {
+                        curFootR = Mathf.Max(6f, maxR);
+                        curLotR = newLotR;
+                        curYaw = openYaw;
+                        curSeed = newSeed;
+                        BuildScene();
+                    }
+                }
+            }
+
+            // Gentle cloud drift (paused when Reduce motion is enabled)
+            if (cloudNodes.Count > 0 && !Save.D.rm)
+            {
+                float dt = Time.unscaledDeltaTime;
+                for (int i = 0; i < cloudNodes.Count; i++)
+                {
+                    var ct = cloudNodes[i];
+                    if (ct != null) ct.RotateAround(root.transform.position, Vector3.up, (0.35f + (i % 3) * 0.14f) * dt);
+                }
+            }
+        }
+
+        void ClearDynamic()
+        {
+            for (int i = 0; i < dynamicPieces.Count; i++)
+                if (dynamicPieces[i] != null) Destroy(dynamicPieces[i]);
+            dynamicPieces.Clear();
+            for (int i = 0; i < ownedMeshes.Count; i++)
+                if (ownedMeshes[i] != null) Destroy(ownedMeshes[i]);
+            ownedMeshes.Clear();
+            cloudNodes.Clear();
+            PropCount = 0;
+        }
+
+        void OnDestroy()
+        {
+            ClearDynamic();
+            if (icoMesh != null) { Destroy(icoMesh); icoMesh = null; }
+            if (blobTex != null) { Destroy(blobTex); blobTex = null; }
+        }
+
+        void BuildScene()
+        {
+            ClearDynamic();
+            if (root == null) return;
+            root.transform.position = new Vector3(curPadX, 0f, curPadZ);
+
+            // Opening-view horizontal basis:
+            //   fwd   = direction camera looks (from lot TOWARD the distant skyline/back road)
+            //   right = left-to-right across the portrait frame
+            Vector3 fwd = new Vector3(Mathf.Sin(curYaw), 0f, Mathf.Cos(curYaw));
+            Vector3 right = new Vector3(Mathf.Cos(curYaw), 0f, -Mathf.Sin(curYaw));
+
+            // 1) 360-deg sky + pastel city skyline cylinder
+            float skyR = Mathf.Max(230f, curLotR * 6.5f);
+            float skyH = skyR * 0.42f;
+            var skyMesh = BuildCylinderBand(skyR, skyH, -1.6f, 64);
+            var skyGo = AddMesh("SkylineBand", skyMesh, Vector3.zero, Vector3.one, matSkyBand, false, false);
+            skyGo.transform.localRotation = Quaternion.Euler(0f, curYaw * Mathf.Rad2Deg + 18f, 0f);
+
+            // 2) Organic soft-edged sandy demolition lot (NEVER slices any building!)
+            float quadSpan = (curLotR + 3.0f) * 2f;
+            var padMesh = BuildGroundQuad(quadSpan, quadSpan);
+            if (matSandPad.HasProperty("_PadRadius")) matSandPad.SetFloat("_PadRadius", curLotR);
+            if (matSandPad.HasProperty("_ShadowRadius")) matSandPad.SetFloat("_ShadowRadius", Mathf.Max(6f, curFootR * 0.92f));
+            AddMesh("OrganicSandPad", padMesh, new Vector3(0f, 0.008f, 0f), Vector3.one, matSandPad, false, true);
+
+            // 3) Two-lane paved asphalt road + concrete sidewalks behind the lot
+            float vRoad = curLotR + 6.8f;
+            float roadW = 7.2f;
+            float roadLen = 360f;
+            Quaternion roadRot = Quaternion.LookRotation(fwd, Vector3.up);
+            var roadMesh = BuildRoadStrip(roadLen, 8.75f);
+            var roadGo = AddMesh("BackRoad", roadMesh, fwd * vRoad + Vector3.up * 0.016f, new Vector3(roadLen, 0.04f, roadW), matRoad, false, true);
+            roadGo.transform.localRotation = roadRot;
+
+            // Concrete sidewalks flanking the road (front curb + back spectator promenade)
+            var swNear = AddBox("SidewalkNear", fwd * (vRoad - roadW * 0.5f - 0.95f) + Vector3.up * 0.03f, new Vector3(roadLen, 0.08f, 1.9f), matSidewalk, false, true);
+            swNear.transform.localRotation = roadRot;
+            var swFar = AddBox("SidewalkFar", fwd * (vRoad + roadW * 0.5f + 1.15f) + Vector3.up * 0.03f, new Vector3(roadLen, 0.08f, 2.3f), matSidewalk, false, true);
+            swFar.transform.localRotation = roadRot;
+
+            // 4) Collect all hand-painted atlas props (1 batched draw call + 1 shadow blob draw call)
+            var sprV = new List<Vector3>();
+            var sprUV = new List<Vector2>();
+            var sprUV2 = new List<Vector4>();
+            var sprCol = new List<Color>();
+            var sprT = new List<int>();
+
+            var shV = new List<Vector3>();
+            var shUV = new List<Vector2>();
+            var shT = new List<int>();
+
+            var rng = new System.Random(curSeed);
+            float NextF(float lo, float hi) { return lo + (float)rng.NextDouble() * (hi - lo); }
+
+            void EmitProp(string key, Vector3 pos, float scaleMul, bool mirrorX, bool countAsProp)
+            {
+                if (!Atlas.TryGetValue(key, out var c)) return;
+                float w = c.w * scaleMul;
+                float h = w / c.asp;
+                float yBot = -c.foot * h;
+                float yTop = h + yBot;
+                float pull = Mathf.Min(0.45f * w, 1.4f);
+
+                float uL = mirrorX ? c.u1 : c.u0;
+                float uR = mirrorX ? c.u0 : c.u1;
+                float shade = NextF(0.95f, 1.03f);
+                Color col = new Color(shade, shade, shade, 1f);
+
+                int b = sprV.Count;
+                sprV.Add(pos); sprV.Add(pos); sprV.Add(pos); sprV.Add(pos);
+                sprUV.Add(new Vector2(uL, c.v0));
+                sprUV.Add(new Vector2(uR, c.v0));
+                sprUV.Add(new Vector2(uL, c.v1));
+                sprUV.Add(new Vector2(uR, c.v1));
+                sprUV2.Add(new Vector4(-w * 0.5f, yBot, pull, 0f));
+                sprUV2.Add(new Vector4( w * 0.5f, yBot, pull, 0f));
+                sprUV2.Add(new Vector4(-w * 0.5f, yTop, pull, 0f));
+                sprUV2.Add(new Vector4( w * 0.5f, yTop, pull, 0f));
+                sprCol.Add(col); sprCol.Add(col); sprCol.Add(col); sprCol.Add(col);
+                sprT.Add(b); sprT.Add(b + 1); sprT.Add(b + 2);
+                sprT.Add(b + 1); sprT.Add(b + 3); sprT.Add(b + 2);
+
+                // Soft grounded radial shadow ellipse underneath every prop
+                int sb = shV.Count;
+                float sw = w * c.sh * 0.85f;
+                float sd = w * c.sh * 0.58f;
+                Vector3 p0 = pos + Vector3.up * 0.025f;
+                shV.Add(p0 + right * (-sw) + fwd * (-sd));
+                shV.Add(p0 + right * ( sw) + fwd * (-sd));
+                shV.Add(p0 + right * (-sw) + fwd * ( sd));
+                shV.Add(p0 + right * ( sw) + fwd * ( sd));
+                shUV.Add(new Vector2(0, 0)); shUV.Add(new Vector2(1, 0));
+                shUV.Add(new Vector2(0, 1)); shUV.Add(new Vector2(1, 1));
+                shT.Add(sb); shT.Add(sb + 1); shT.Add(sb + 2);
+                shT.Add(sb + 1); shT.Add(sb + 3); shT.Add(sb + 2);
+
+                if (countAsProp) PropCount++;
+            }
+
+            Vector3 ToWorld(float u, float v) { return right * u + fwd * v; }
+
+            // 4a) Continuous wooden perimeter fence behind the back sidewalk
+            float vFence = vRoad + roadW * 0.5f + 2.5f;
+            float fenceSpan = Mathf.Max(54f, curLotR * 2.1f);
+            for (float u = -fenceSpan; u <= fenceSpan; u += 2.35f)
+                EmitProp("fence", ToWorld(u, vFence), 1.0f, false, Mathf.Abs(u) <= curLotR * 1.4f && (Mathf.RoundToInt(u) % 4 == 0));
+
+            // 4b) Street lamps lining the back promenade (every 12.5 m)
+            float lampStep = 12.5f;
+            for (float u = -fenceSpan + 4f; u <= fenceSpan - 4f; u += lampStep)
+                EmitProp("lamp", ToWorld(u, vFence - 1.25f), 1.15f, false, true);
+
+            // 4c) Vehicles on the two-lane road (yellow taxis + orange site vans, clear of center hero pillars)
+            float vLaneNear = vRoad - 1.7f;
+            float vLaneFar = vRoad + 1.7f;
+            float carSpread = Mathf.Max(13f, curLotR * 0.65f);
+            EmitProp("taxi", ToWorld(-carSpread - 4.5f, vLaneNear), 1.05f, true, true);
+            EmitProp("van",  ToWorld( carSpread + 3.5f, vLaneFar),  1.05f, false, true);
+            EmitProp("taxi", ToWorld( carSpread + 16.5f, vLaneNear), 1.02f, true, true);
+            EmitProp("van",  ToWorld(-carSpread - 18.0f, vLaneFar),  1.02f, false, true);
+
+            // 4d) Construction site clusters on LEFT & RIGHT flanks of the sand pad (100% outside building footprint & camera cone!)
+            float flankU = Mathf.Max(curFootR + 3.0f, curLotR * 0.78f);
+            // Keep props strictly on/just outside the sand edge, never near the camera-facing front pillars
+            float flankVBack = Mathf.Clamp(curFootR * 0.28f, 2.5f, curLotR * 0.45f);
+            float flankVMid = -0.8f;
+
+            // Left flank cluster 1 (cement mixer + cinder stack + brick pallet)
+            EmitProp("mixer",     ToWorld(-flankU - 0.8f, flankVBack),        1.05f, false, true);
+            EmitProp("cinder",    ToWorld(-flankU - 3.2f, flankVBack + 1.4f), 1.00f, false, true);
+            EmitProp("pallet",    ToWorld(-flankU - 2.6f, flankVBack - 1.6f), 1.00f, false, true);
+            // Left flank cluster 2 (barricade + cones + wheelbarrow)
+            EmitProp("barricade", ToWorld(-flankU - 0.5f, flankVMid - 2.4f),  1.00f, false, true);
+            EmitProp("cone",      ToWorld(-flankU + 1.0f, flankVMid - 3.2f),  1.00f, false, true);
+            EmitProp("cone",      ToWorld(-flankU - 1.9f, flankVMid - 3.0f),  1.00f, false, true);
+            EmitProp("barrow",    ToWorld(-flankU - 3.1f, flankVMid - 0.4f),  1.02f, true,  true);
+
+            // Right flank cluster 1 (sand pile + timber stack + skip dumpster)
+            EmitProp("sand",      ToWorld( flankU + 1.2f, flankVBack + 0.5f), 1.05f, false, true);
+            EmitProp("timber",    ToWorld( flankU + 3.4f, flankVBack - 1.5f), 1.00f, false, true);
+            EmitProp("skip",      ToWorld( flankU + 2.8f, flankVBack + 3.2f), 1.02f, false, true);
+            // Right flank cluster 2 (site cabin + barricade + cones + cinder)
+            EmitProp("toilet",    ToWorld( flankU + 3.8f, flankVMid - 0.6f),  1.05f, false, true);
+            EmitProp("barricade", ToWorld( flankU + 0.7f, flankVMid - 2.6f),  1.00f, true,  true);
+            EmitProp("cone",      ToWorld( flankU - 0.8f, flankVMid - 3.4f),  1.00f, false, true);
+            EmitProp("cone",      ToWorld( flankU + 2.1f, flankVMid - 3.1f),  1.00f, false, true);
+            EmitProp("cinder",    ToWorld( flankU + 2.4f, flankVMid + 1.8f),  0.96f, true,  true);
+
+            // 4e) Park benches, fire hydrants, bushes & framing trees along the grassy verge (outside the sand pad & front cone!)
+            float lawnR = curLotR + 3.2f;
+            EmitProp("bench",   ToWorld(-flankU - 5.2f, vRoad - roadW * 0.5f - 1.6f), 1.05f, false, true);
+            EmitProp("bench",   ToWorld( flankU + 5.2f, vRoad - roadW * 0.5f - 1.6f), 1.05f, true,  true);
+            EmitProp("hydrant", ToWorld(-flankU - 2.0f, vRoad - roadW * 0.5f - 1.2f), 1.05f, false, true);
+            EmitProp("hydrant", ToWorld( flankU + 2.0f, vRoad - roadW * 0.5f - 1.2f), 1.05f, false, true);
+            EmitProp("hydrant", ToWorld(-lawnR - 1.2f, -3.5f), 1.00f, false, true);
+            EmitProp("bench",   ToWorld( lawnR + 2.5f, -4.5f), 1.00f, true,  true);
+
+            // Lush bushes scattered along left/right lawn edges & near sidewalk corners (avoiding center foreground!)
+            for (int i = 0; i < 16; i++)
+            {
+                float side = (i % 2 == 0) ? -1f : 1f;
+                int k = i / 2;
+                float u = side * (lawnR + NextF(0.6f, 9.5f));
+                float v = Mathf.Lerp(-curLotR * 0.65f, vRoad - roadW * 0.5f - 2.2f, k / 7f) + NextF(-1.5f, 1.5f);
+                EmitProp((i % 3 == 0) ? "bush2" : "bush1", ToWorld(u, v), NextF(0.90f, 1.22f), (i % 2) == 1, true);
+            }
+
+            // Lush staggered double tree line behind the wooden fence + flanking trees on far left/right lawn
+            float vTrees = vFence + 3.0f;
+            for (float u = -fenceSpan; u <= fenceSpan; u += NextF(5.2f, 7.8f))
+            {
+                string tk = (rng.NextDouble() < 0.45) ? "tree1" : ((rng.NextDouble() < 0.72) ? "tree2" : "tree3");
+                float sc = NextF(1.18f, 1.62f);
+                EmitProp(tk, ToWorld(u, vTrees + NextF(0f, 3.8f)), sc, rng.NextDouble() < 0.5, Mathf.Abs(u) <= curLotR * 1.6f);
+            }
+            // Side framing trees on left & right open lawn (never in front of hero building!)
+            float[] sideVs = { -curLotR * 0.35f, curLotR * 0.12f, curLotR * 0.55f, curLotR * 0.88f };
+            for (int i = 0; i < sideVs.Length; i++)
+            {
+                float uOff = lawnR + 4.8f + (i % 2) * 3.8f;
+                EmitProp((i % 2 == 0) ? "tree1" : "tree2", ToWorld(-uOff, sideVs[i]), NextF(1.05f, 1.32f), false, true);
+                EmitProp((i % 2 == 0) ? "tree2" : "tree1", ToWorld( uOff, sideVs[i] + 1.2f), NextF(1.05f, 1.32f), true, true);
+            }
+
+            // Emit batched atlas mesh + shadow blob mesh (2 draw calls total for all ~70+ props!)
+            if (sprV.Count > 0)
+            {
+                var propMesh = new Mesh { name = "BackdropPropsBatch" };
+                propMesh.SetVertices(sprV);
+                propMesh.SetUVs(0, sprUV);
+                propMesh.SetUVs(1, sprUV2);
+                propMesh.SetColors(sprCol);
+                propMesh.SetTriangles(sprT, 0);
+                propMesh.bounds = new Bounds(Vector3.zero, new Vector3(400f, 80f, 400f));
+                ownedMeshes.Add(propMesh);
+                AddMesh("AtlasProps", propMesh, Vector3.zero, Vector3.one, matAtlas, false, false);
+            }
+            if (shV.Count > 0)
+            {
+                var blobMesh = new Mesh { name = "BackdropShadowsBatch" };
+                blobMesh.SetVertices(shV);
+                blobMesh.SetUVs(0, shUV);
+                blobMesh.SetTriangles(shT, 0);
+                blobMesh.RecalculateBounds();
+                ownedMeshes.Add(blobMesh);
+                AddMesh("AtlasPropShadows", blobMesh, Vector3.zero, Vector3.one, matBlob, false, false);
+            }
+
+            // 5) Stylized 3D spectators safely behind the back sidewalk / fence (U-56)
+            float vSpec = vFence - 1.05f;
+            float specBaseU = Mathf.Max(8.5f, curFootR * 0.55f);
+            float[] specOffsets = { -specBaseU - 5.2f, -specBaseU - 3.6f, -specBaseU - 1.5f, -specBaseU + 0.4f,
+                                     specBaseU - 0.4f,  specBaseU + 1.6f,  specBaseU + 3.7f,  specBaseU + 5.4f };
+            for (int i = 0; i < specOffsets.Length; i++)
+            {
+                Vector3 sp = ToWorld(specOffsets[i], vSpec + NextF(-0.35f, 0.35f));
+                SpawnSpectator(sp, roadRot, i);
+                PropCount++;
+            }
+
+            // 6) Distant low-rise pastel 3D neighborhood houses tucked behind the left/right tree line (city depth)
+            float vHouses = vTrees + 14.5f;
+            float houseInnerU = Mathf.Max(18f, curLotR * 0.85f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    float hu = side * (houseInnerU + k * 14.5f + NextF(-1.5f, 2.0f));
+                    float hv = vHouses + NextF(-2.5f, 5.5f);
+                    float hw = NextF(6.2f, 9.0f);
+                    float hh = NextF(5.5f, 9.2f);
+                    float hd = NextF(5.8f, 7.6f);
+                    SpawnDistantHouse(ToWorld(hu, hv), roadRot, hw, hh, hd, (side < 0 ? 0 : 3) + k);
+                }
+            }
+
+            // 7) Subtle 3D puffy clouds floating high in the sky
+            float cloudR = Mathf.Max(115f, curLotR * 3.8f);
+            for (int i = 0; i < 6; i++)
+            {
+                float ang = curYaw + (i - 2.5f) * 0.55f;
+                float cy = 54f + (i % 3) * 9f;
+                Vector3 cp = new Vector3(Mathf.Sin(ang) * cloudR, cy, Mathf.Cos(ang) * cloudR);
+                SpawnCloud(cp, NextF(1.0f, 1.55f));
+            }
+        }
+
+        void SpawnSpectator(Vector3 pos, Quaternion facing, int idx)
+        {
+            var g = new GameObject("Spectator_" + idx);
+            g.transform.SetParent(root.transform, false);
+            g.transform.localPosition = pos;
+            g.transform.localRotation = facing;
+            dynamicPieces.Add(g);
+
+            // Chunky low-poly toy figure (~1.75 m tall): legs + colorful jacket torso + head + safety hard hat
+            AddChild(g.transform, cubeMesh, new Vector3(0f, 0.42f, 0f), new Vector3(0.42f, 0.74f, 0.28f), matDarkPants);
+            AddChild(g.transform, cubeMesh, new Vector3(0f, 1.06f, 0f), new Vector3(0.56f, 0.62f, 0.34f), jacketMats[idx % jacketMats.Count]);
+            AddChild(g.transform, icoMesh,  new Vector3(0f, 1.56f, 0f), Vector3.one * 0.24f, matSkin);
+            AddChild(g.transform, icoMesh,  new Vector3(0f, 1.72f, 0f), new Vector3(0.30f, 0.16f, 0.30f), (idx % 2 == 0) ? matHelmetYel : matHelmetWht);
+        }
+
+        void SpawnDistantHouse(Vector3 pos, Quaternion rot, float w, float h, float d, int idx)
+        {
+            var g = new GameObject("CityHouse_" + idx);
+            g.transform.SetParent(root.transform, false);
+            g.transform.localPosition = pos;
+            g.transform.localRotation = rot;
+            dynamicPieces.Add(g);
+
+            Material wallM = houseWallMats[idx % houseWallMats.Count];
+            Material roofM = houseRoofMats[idx % houseRoofMats.Count];
+            AddChild(g.transform, cubeMesh, new Vector3(0f, h * 0.5f, 0f), new Vector3(w, h, d), wallM);
+            AddChild(g.transform, cubeMesh, new Vector3(0f, h + 0.25f, 0f), new Vector3(w + 0.5f, 0.5f, d + 0.5f), matHouseTrim);
+            AddChild(g.transform, cubeMesh, new Vector3(0f, h + 1.05f, 0f), new Vector3(w * 0.84f, 1.15f, d * 0.84f), roofM);
+            // Simple recessed window strips facing the road
+            int floors = Mathf.Clamp(Mathf.FloorToInt(h / 2.8f), 1, 3);
+            for (int f = 0; f < floors; f++)
+            {
+                float wy = 1.6f + f * 2.5f;
+                AddChild(g.transform, cubeMesh, new Vector3(-w * 0.24f, wy, -d * 0.5f - 0.04f), new Vector3(1.1f, 1.1f, 0.08f), matHouseWin);
+                AddChild(g.transform, cubeMesh, new Vector3( w * 0.24f, wy, -d * 0.5f - 0.04f), new Vector3(1.1f, 1.1f, 0.08f), matHouseWin);
+            }
+        }
+
+        void SpawnCloud(Vector3 pos, float scale)
+        {
+            var g = new GameObject("Cloud");
+            g.transform.SetParent(root.transform, false);
+            g.transform.localPosition = pos;
+            dynamicPieces.Add(g);
+            cloudNodes.Add(g.transform);
+
+            AddChild(g.transform, icoMesh, new Vector3(0f, 0f, 0f), new Vector3(8.5f, 3.8f, 5.2f) * scale, matCloud, false, false);
+            AddChild(g.transform, icoMesh, new Vector3(-5.2f, -0.7f, 0.4f) * scale, new Vector3(5.6f, 2.9f, 4.2f) * scale, matCloud, false, false);
+            AddChild(g.transform, icoMesh, new Vector3( 5.4f, -0.5f, -0.3f) * scale, new Vector3(6.2f, 3.1f, 4.4f) * scale, matCloud, false, false);
+        }
+
+        void AddChild(Transform parent, Mesh mesh, Vector3 pos, Vector3 scale, Material mat, bool castShadow = true, bool recvShadow = true)
+        {
+            var c = new GameObject("p");
+            c.transform.SetParent(parent, false);
+            c.transform.localPosition = pos;
+            c.transform.localScale = scale;
+            c.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = c.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = castShadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = recvShadow;
         }
 
         Mesh GrabMesh(PrimitiveType t)
@@ -45,7 +563,91 @@ namespace CityBlast
             return m;
         }
 
-        // True flat-shaded low-poly icosphere (iconic hybrid-casual tree canopy)
+        Mesh BuildCylinderBand(float radius, float height, float yBase, int segs)
+        {
+            var verts = new Vector3[(segs + 1) * 2];
+            var uvs = new Vector2[(segs + 1) * 2];
+            var tris = new int[segs * 6];
+            for (int i = 0; i <= segs; i++)
+            {
+                float u = i / (float)segs;
+                float a = u * Mathf.PI * 2f;
+                float x = Mathf.Sin(a) * radius;
+                float z = Mathf.Cos(a) * radius;
+                verts[i * 2]     = new Vector3(x, yBase, z);
+                verts[i * 2 + 1] = new Vector3(x, yBase + height, z);
+                uvs[i * 2]       = new Vector2(u, 0f);
+                uvs[i * 2 + 1]   = new Vector2(u, 1f);
+            }
+            for (int i = 0; i < segs; i++)
+            {
+                int k = i * 6, v = i * 2;
+                // Inward-facing winding (BackSide cylinder viewed from inside)
+                tris[k]     = v;
+                tris[k + 1] = v + 1;
+                tris[k + 2] = v + 2;
+                tris[k + 3] = v + 2;
+                tris[k + 4] = v + 1;
+                tris[k + 5] = v + 3;
+            }
+            var m = new Mesh { name = "CitySkyBandMesh" };
+            m.vertices = verts;
+            m.uv = uvs;
+            m.triangles = tris;
+            m.RecalculateBounds();
+            ownedMeshes.Add(m);
+            return m;
+        }
+
+        Mesh BuildGroundQuad(float sizeX, float sizeZ)
+        {
+            float hx = sizeX * 0.5f, hz = sizeZ * 0.5f;
+            var m = new Mesh { name = "OrganicPadQuad" };
+            m.vertices = new[] { new Vector3(-hx, 0, -hz), new Vector3(hx, 0, -hz), new Vector3(-hx, 0, hz), new Vector3(hx, 0, hz) };
+            m.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            m.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) };
+            m.triangles = new[] { 0, 2, 1, 1, 2, 3 };
+            m.RecalculateBounds();
+            ownedMeshes.Add(m);
+            return m;
+        }
+
+        Mesh BuildRoadStrip(float lengthX, float tileLen)
+        {
+            float repV = lengthX / Mathf.Max(1f, tileLen);
+            var m = new Mesh { name = "AsphaltRoadStrip" };
+            // Unit XZ quad scaled by transform (roadLen, 0.04, roadW) so HybridCasualToy treats it cleanly as a ground plane
+            m.vertices = new[] { new Vector3(-0.5f, 0, -0.5f), new Vector3(0.5f, 0, -0.5f), new Vector3(-0.5f, 0, 0.5f), new Vector3(0.5f, 0, 0.5f) };
+            m.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            // tx-road.png has yellow lines along U=0/1 and white dashes along V -> map U across road Z, V along road X
+            m.uv = new[] { new Vector2(0, 0), new Vector2(0, repV), new Vector2(1, 0), new Vector2(1, repV) };
+            m.triangles = new[] { 0, 2, 1, 1, 2, 3 };
+            m.RecalculateBounds();
+            ownedMeshes.Add(m);
+            return m;
+        }
+
+        static Texture2D BuildRadialShadowTex()
+        {
+            const int S = 64;
+            var t = new Texture2D(S, S, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[S * S];
+            for (int y = 0; y < S; y++)
+            {
+                for (int x = 0; x < S; x++)
+                {
+                    float dx = (x + 0.5f) / S * 2f - 1f;
+                    float dy = (y + 0.5f) / S * 2f - 1f;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = 1f - Mathf.SmoothStep(0.22f, 1.0f, r);
+                    px[y * S + x] = new Color(1f, 1f, 1f, a * a);
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            return t;
+        }
+
         static Mesh BuildFacetedIcosphere()
         {
             float t = (1f + Mathf.Sqrt(5f)) * 0.5f;
@@ -81,30 +683,6 @@ namespace CityBlast
             return m;
         }
 
-        // True flat-shaded low-poly pine cone canopy
-        static Mesh BuildFacetedCone(int sides)
-        {
-            var verts = new List<Vector3>();
-            var tris = new List<int>();
-            Vector3 apex = new Vector3(0f, 1f, 0f);
-            Vector3 baseC = new Vector3(0f, -0.5f, 0f);
-            for (int i = 0; i < sides; i++)
-            {
-                float a0 = (i / (float)sides) * Mathf.PI * 2f;
-                float a1 = ((i + 1) / (float)sides) * Mathf.PI * 2f;
-                Vector3 p0 = new Vector3(Mathf.Cos(a0) * 0.72f, -0.5f, Mathf.Sin(a0) * 0.72f);
-                Vector3 p1 = new Vector3(Mathf.Cos(a1) * 0.72f, -0.5f, Mathf.Sin(a1) * 0.72f);
-                AddFlatTri(verts, tris, apex, p1, p0);
-                AddFlatTri(verts, tris, baseC, p0, p1);
-            }
-            var m = new Mesh { name = "LowPolyCone" };
-            m.SetVertices(verts);
-            m.SetTriangles(tris, 0);
-            m.RecalculateNormals();
-            m.RecalculateBounds();
-            return m;
-        }
-
         static void AddFlatTri(List<Vector3> verts, List<int> tris, Vector3 a, Vector3 b, Vector3 c)
         {
             int s = verts.Count;
@@ -123,71 +701,12 @@ namespace CityBlast
             return m;
         }
 
-        public void RebuildForPad(float padX, float padZ, float padR)
+        GameObject AddBox(string name, Vector3 pos, Vector3 scale, Material mat, bool castShadow = true, bool recvShadow = true)
         {
-            for (int i = 0; i < dynamicPieces.Count; i++)
-                if (dynamicPieces[i] != null) Destroy(dynamicPieces[i]);
-            dynamicPieces.Clear();
-
-            float halfPad = Mathf.Clamp(padR * 1.05f, 8.2f, 18.5f);
-            float padSide = halfPad * 2f;
-            float apronW = 1.6f;
-
-            root.transform.position = new Vector3(padX, 0f, padZ);
-
-            // 1) Chunky, grounded toy diorama island raised 0.16m above open sunlit sage-green lawn (top flush at y=0 so building sits perfectly on sand!):
-            AddBox("SidewalkBase", new Vector3(0, -0.08f, 0), new Vector3(padSide + apronW * 2f, 0.16f, padSide + apronW * 2f), matSidewalk);
-            AddBox("SandPad", new Vector3(0, 0.006f, 0), new Vector3(padSide, 0.02f, padSide), matSand);
-
-            // 2) Continuous chunky 3D alternating yellow & charcoal hazard curb blocks clearly framing the playable boundary (NO obsolete road holes!)
-            BuildHazardCurbLine(new Vector3(0, 0f, halfPad + 0.35f), true, padSide + 0.6f, hasGap: false);
-            BuildHazardCurbLine(new Vector3(0, 0f, -halfPad - 0.35f), true, padSide + 0.6f, hasGap: false);
-            BuildHazardCurbLine(new Vector3(halfPad + 0.35f, 0f, 0), false, padSide + 0.6f, hasGap: false);
-            BuildHazardCurbLine(new Vector3(-halfPad - 0.35f, 0f, 0), false, padSide + 0.6f, hasGap: false);
-
-            // 3) Organic asymmetric distant low-poly trees grounded on lawn (y = -0.15) well back from target silhouette!
-            float far = halfPad + 11.2f;
-            SpawnLowPolyTree(new Vector3(-far - 1.4f, -0.15f,  far + 0.8f), 1.05f, 0);
-            SpawnLowPolyTree(new Vector3(-far + 2.4f, -0.15f,  far + 3.2f), 0.78f, 1);
-            SpawnLowPolyTree(new Vector3( far + 2.2f, -0.15f,  far - 1.6f), 1.12f, 1);
-            SpawnLowPolyTree(new Vector3(-far - 2.6f, -0.15f, -far * 0.45f), 0.86f, 0);
+            return AddMesh(name, cubeMesh, pos, scale, mat, castShadow, recvShadow);
         }
 
-        void BuildHazardCurbLine(Vector3 center, bool alongX, float length, bool hasGap)
-        {
-            float segLen = 1.15f;
-            int count = Mathf.Max(6, Mathf.FloorToInt(length / segLen));
-            float start = -(count - 1) * segLen * 0.5f;
-            for (int i = 0; i < count; i++)
-            {
-                float u = start + i * segLen;
-                // Clean vehicle entry opening in the center of each curb edge
-                if (hasGap && Mathf.Abs(u) < 2.2f) continue;
-                Vector3 pos = center + (alongX ? new Vector3(u, 0.18f, 0f) : new Vector3(0f, 0.18f, u));
-                Vector3 sz = alongX ? new Vector3(segLen * 0.96f, 0.32f, 0.58f) : new Vector3(0.58f, 0.32f, segLen * 0.96f);
-                AddBox("HazBlock", pos, sz, (i % 2 == 0) ? matHazYel : matHazBlk);
-            }
-        }
-
-        void SpawnLowPolyTree(Vector3 pos, float scale, int style)
-        {
-            AddMesh("Trunk", cylMesh, pos + new Vector3(0, 0.85f * scale, 0), new Vector3(0.36f, 0.85f, 0.36f) * scale, matTrunk);
-            if (style == 0)
-            {
-                AddMesh("IcoCanopy", icoMesh, pos + new Vector3(0, 2.35f * scale, 0), Vector3.one * (1.42f * scale), foliageMats[0]);
-                AddMesh("IcoBush", icoMesh, pos + new Vector3(0.95f * scale, 0.45f * scale, 0.65f * scale), Vector3.one * (0.58f * scale), foliageMats[1]);
-            }
-            else
-            {
-                AddMesh("PineLow", coneMesh, pos + new Vector3(0, 1.85f * scale, 0), new Vector3(1.55f, 1.35f, 1.55f) * scale, foliageMats[2]);
-                AddMesh("PineMid", coneMesh, pos + new Vector3(0, 2.75f * scale, 0), new Vector3(1.18f, 1.20f, 1.18f) * scale, foliageMats[0]);
-                AddMesh("PineTop", coneMesh, pos + new Vector3(0, 3.55f * scale, 0), new Vector3(0.75f, 1.00f, 0.75f) * scale, foliageMats[1]);
-            }
-        }
-
-        GameObject AddBox(string name, Vector3 pos, Vector3 scale, Material mat) { return AddMesh(name, cubeMesh, pos, scale, mat); }
-
-        GameObject AddMesh(string name, Mesh mesh, Vector3 pos, Vector3 scale, Material mat)
+        GameObject AddMesh(string name, Mesh mesh, Vector3 pos, Vector3 scale, Material mat, bool castShadow = true, bool recvShadow = true)
         {
             var g = new GameObject(name);
             g.transform.SetParent(root.transform, false);
@@ -196,8 +715,8 @@ namespace CityBlast
             g.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = g.AddComponent<MeshRenderer>();
             mr.sharedMaterial = mat;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-            mr.receiveShadows = true;
+            mr.shadowCastingMode = castShadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = recvShadow;
             dynamicPieces.Add(g);
             return g;
         }

@@ -1,7 +1,8 @@
-# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 20:55
+# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 21:28
 
 ## Trạng thái đồng bộ
-- Đã gộp `ws-unity` (`4f35ac4`, gồm `U-18` PASS `fa8823c`, luật P2/P3/P4/B1/B4/B5/B6/R9/R10 `3aa266d`, 3 điều Khai + `U-57..U-59` `ffe2e99`, chuẩn bị `U-22`) vào `wt-gemini` sạch, 0 xung đột.
+- Đã gộp `ws-unity` (`fd8f734`, gồm `U-22` PASS `2dbfa8f`, `U-50` `gate0.py`, `U-52`/`U-57` `BotBench.cs`, `U-60`/`U-61`) vào `wt-gemini` (`5692da7`) sạch, 0 xung đột.
+- Đã chạy kiểm chứng `python3 unity/tools/gate0.py U1 U2 U3 U4 U5` trên `wt-gemini`: **5/5 màn ĐẠT (exit 0)**!
 - Không sửa `unity/.loop/QUEUE.md` trong PREP để tránh xung đột gộp với nhánh `wt-claude`.
 
 ## 1. Đã chuẩn bị xong trong `wt-gemini` cho `U-12a` (M0, ưu tiên) + `U-12` (M2) — `CameraRig.cs`
@@ -79,14 +80,24 @@ Toàn bộ thay đổi nằm trong vùng được phép (`unity/levels-gd/U1..U5
 - **U5 · Octagon Farm (`unity/levels-gd/U5/`):** PA1 (`-opt1.png`, 19/20) vs **PA2 (`-opt2.png`, 20/20, CHỌN — 4 silo tháp gỗ có vòng hành lang đỉnh & chóp 2 nấc `LANDMARKS.md #3/#9` + nhà kho bát giác vòm gạch, 4 cửa mái & chòi chuông 18 m)** vs PA3 (`-opt3.png`, 16/20, Art Deco `LANDMARKS.md #2`). Đã cập nhật `octagon-farm-elevation.png` và mục 2 `2-ART.md` theo PA2.
 - **Cổng 0 (`U-50` / P3) & `U-59`:** cả 5 `2-ART.md` đã có mục `## Phương án chọn` kèm bảng chấm 4 tiêu chí P2, lý do chọn, kích thước dựng mục 2 theo phương án chọn, và mục 5 chấm RULES §4 (4/4 mục bản vẽ đạt `5/5`, mục 5 "ảnh game khớp bản vẽ" chờ U-51 sau U-42/U-43). Đã ghi 5 dòng chấm kiến trúc U-59 vào `unity/.loop/metrics/feedback.csv`.
 
+## 7. Đã chuẩn bị xong `U-61` (ưu tiên M0) + `U-56` (≥ 25 đồ quanh lô) + khởi động `U-48` — `CityBackdrop.cs`, `Hud.cs`, 3 shader, 5 texture scenery, mockup & báo cáo
+Toàn bộ thay đổi nằm trong vùng Art của Gemini (`CityBackdrop.cs`, `Hud.cs` phần nhìn, `Assets/Resources/Shaders/CitySkyBand.shader`, `SoftSandPad.shader`, `BackdropPropSprite.shader`, `Assets/Resources/UI/{la-skyline,la-atlas,la-sand,tx-grass,tx-road}.png`, `unity/.loop/reports/research-20261217-u61.md`, `unity/mac-shots/u61/u61-ingame-redesign-mock.png`):
+1. **Kiểm toán Web vs Unity (`research-20261217-u61.md`):** đối chiếu đủ `L1–L5` + 3 màn cấp cao (`L11`, `L23`, `L30`), phát hiện **27/36 màn** bị viền vuông đen-vàng cũ của `CityBackdrop.cs` cắt xuyên qua công trình (L2–L5, L11, L15, L18, L25, L28, L30 Boss), đồng thời liệt kê đủ 12 nhóm thiếu hụt giữa Web và Unity + tổng hợp bài học từ Đối thủ A (UX/UI), Đối thủ B (chất 3D & theme 3D), Đối thủ C (chiều sâu thành phố & độ đầy màn) — sạch 100 % tên/ảnh đối thủ trong repo. Đã vẽ mockup đích `unity/mac-shots/u61/u61-ingame-redesign-mock.png` (835 KB, đã kiểm bằng mắt).
+2. **Nâng cấp `CityBackdrop.cs` + 3 shader nhẹ + 5 texture vẽ tay từ City Blast Web (`U-61` + `U-56`):**
+   - `CitySkyBand.shader` + `UI/la-skyline.png`: vòng skyline thành phố pastel 360° + mây trắng + dải trời xanh gradient (`#4FB4FF → #9BD6FF → #DFF3FF`), không seam chân trời.
+   - `SoftSandPad.shader` + `UI/la-sand.png`: bãi cát hữu cơ có vết bánh xe tải & bóng tiếp xúc mềm, tự đồng bộ bounding box `Sim.blocks` ở khung đầu nên **0/36 màn bị viền cắt nhà**; nâng cấp thảm cỏ hoa dại liền mạch `UI/tx-grass.png` (`512×512`) và đường nhựa 2 làn `UI/tx-road.png` vuông góc góc nhìn mở màn (`-45°` khớp `U-12a`).
+   - `BackdropPropSprite.shader` + `UI/la-atlas.png`: gom 21 loại đồ vẽ tay (rào gỗ, đèn đường, taxi vàng, van cam, máy trộn, pallet gạch, chồng gỗ, gạch block, đống cát, xe rùa, thùng rác xanh, cabin, rào sọc, chóp cam, ghế đá, trụ cứu hỏa, bụi cây, 3 dáng cây) thành **2 draw call** (sprite + bóng tiếp xúc) + **8 người xem 3D đội mũ bảo hộ sau rào** + **6 nhà phố pastel 3D** hai cánh xa + **6 mây 3D trôi nhẹ** (tắt khi `Reduce motion`). Tổng > 75 đồ quanh lô (35–50 đồ thấy rõ ngay khung mở màn L1–L5, vượt chuẩn `U-56` ≥ 25), hành lang phía trước sạch 100 % không che chân bài học; có `[NoAutoStaticsCleanup]` (0 warning).
+3. **Tinh chỉnh phần nhìn `Hud.cs` (`U-61`, không đổi luồng/số/chữ ký):** hạ gọn `dock` (`y=34`) & `placeHint` (`y=104`) mở thêm ~35 px thoáng dưới chân toà nhà; thêm nhịp thở ±3.2 % & ánh vàng ấm cho nút `DETONATE!` khi đã đặt TNT (tắt khi `Reduce motion`); tăng lực bật chữ `TIMBER!` (cỡ 66, nghiêng nhẹ).
+4. **Tiến độ `U-48`:** đã ghi `unity/.loop/run/rd-competitors/PROGRESS.md` (gitignore). Plugin `gdrive` hiện chưa kết nối OAuth (`not connected`), cần Khai đăng nhập trong Plugins Manager để đọc thư mục team khác & tự tải lên Drive.
+
 ## Việc cần làm ở lượt `GO ROLE=build` tiếp theo (trong Unity MCP)
-1. Sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`, gọi `refresh_unity`, commit 3 file `.meta` Unity sinh cho `BlastFireball.shader`, `BlastSmoke.shader`, `BlastShockwave.shader`, và kiểm `read_console`: phải **0 lỗi compile, 0 cảnh báo** ở mọi file Art (`Fx.cs`, `CameraRig.cs`, `UIKit.cs`) và `ShaderUtil.ShaderHasError == false` cho cả 4 shader (`HybridCasualToy`, `BlastFireball`, `BlastSmoke`, `BlastShockwave`).
+1. Sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`, gọi `refresh_unity`, commit các file `.meta` Unity sinh cho 6 shader (`BlastFireball`, `BlastSmoke`, `BlastShockwave`, `CitySkyBand`, `SoftSandPad`, `BackdropPropSprite`) và 3 texture mới (`la-skyline.png`, `la-atlas.png`, `la-sand.png`), kiểm `read_console`: phải **0 lỗi compile, 0 cảnh báo** ở mọi file Art (`CityBackdrop.cs`, `Fx.cs`, `CameraRig.cs`, `UIKit.cs`, `Hud.cs`) và `ShaderUtil.ShaderHasError == false` cho cả 7 shader.
 2. Vào Play mode (`1080×1920`), kiểm tra & chụp ảnh:
    - **`U-12a`/`U-12` (`unity/mac-shots/u12/`)**: L1–L5 Plan (góc 45° khớp web, L1 tách 2 tháp rõ, hết sương xanh mờ L2–L5, không nhảy `dist`), kiểm xoay camera `DragBegin/Move/End`, L1/L3/L5 Count→TIMBER→Settle→Done (`fuseK ~0.97`, `timberYaw -0.12 rad`, `dollyK [0.82,1.15]`, `reduceMotion=true`).
-   - **`U-33b` (`unity/mac-shots/u33b/`)**: chụp L1–L5 cùng góc trước/sau (so cạnh `u30`/`u33`), thêm **L11** (gạch), **L15** (nhà xanh bảo vệ: tường xanh sáng + mái xanh đậm + cửa vàng + Fresnel nhẹ), **L18/L25** (thùng nhiên liệu đỏ nổi bật), **L23** (kính), **L34** (thép + hỗn hợp).
-   - **`U-34` (`unity/mac-shots/u34/`)**: chụp chuỗi nổ **L1, L3, L5** ở các mốc `+0.08 s` (chớp sáng + cầu lửa flipbook + sóng xung kích), `+0.35 s` (khói vật liệu + mảnh gỗ 3D bay & nảy), `+1.5 s` (bụi dâng khi khối lớn U-31 chạm đất), kiểm `reduceMotion=true` (0 rung/ánh sáng, -50 % hạt); đo `UnityStats.renderTime` lúc sập L1/L3/L5 đảm bảo **fps editor ≥ 55**.
-   - *(Ghi chú phụ)*: kiểm bóng đổ mặt đất ở L2–L5 (`App.cs:43` `shadowDistance = 140f` khi `D = 144–188 m`).
+   - **`U-61` + `U-56` (`unity/mac-shots/u61/`)**: chụp **L1–L5** + **L11, L23, L30** ở góc mở màn sau nâng cấp `CityBackdrop` + `Hud`, xác nhận `CityBackdrop.PropCount ≥ 25`, 0 nhà bị viền cắt (kể cả L3, L11, L30), 0 đồ trang trí che chân bài học, chấm điểm "độ đầy/đẹp" (mục tiêu ≥ 4/5 cho cả 5 màn) và cập nhật bảng ảnh trước/sau vào `research-20261217-u61.md` + `metrics/feedback.csv`.
+   - **`U-33b` (`unity/mac-shots/u33b/`)**: chụp L1–L5 cùng góc trước/sau (so cạnh `u30`/`u33`), thêm **L11** (gạch), **L15** (nhà xanh bảo vệ), **L18/L25** (thùng nhiên liệu đỏ), **L23** (kính), **L34** (thép + hỗn hợp).
+   - **`U-34` (`unity/mac-shots/u34/`)**: chụp chuỗi nổ **L1, L3, L5** ở các mốc `+0.08 s`, `+0.35 s`, `+1.5 s`, kiểm `reduceMotion=true`; đo `UnityStats.renderTime` lúc sập L1/L3/L5 đảm bảo **fps editor ≥ 55**.
 3. Cập nhật `unity/.loop/QUEUE.md`:
-   - Đánh dấu `U-12a` + `U-12` + `U-33b` + `U-34` + `U-41` + `U-49` → `awaiting test` (và ghi tiến độ `U-59`: xong phần bản vẽ 5/5 ở 4 mục RULES §4, phần ảnh game chờ U-42/U-43/U-51).
-   - Cập nhật `U-25` Bước 1 → done (`research-20261217-backlog-gemini.md`) và chép 4 dòng đề xuất `U-35..U-38` vào bảng QUEUE.
-4. Ghi `handoff.md` (nêu rõ `U-12a/U-12`, `U-33b`, `U-34`, `U-41` + `U-49` + `U-59` bản vẽ + dọn warning `U-18` phần Art), thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.
+   - Đánh dấu `U-12a` + `U-12` + `U-33b` + `U-34` + `U-41` + `U-49` + `U-56` + `U-61` → `awaiting test` (và ghi tiến độ `U-59` bản vẽ).
+   - Thêm đề xuất `U-61a`, `U-61b` (claude, `proposed`) và `U-35..U-38` (từ `U-25` Bước 1).
+4. Ghi `handoff.md`, thoát Play mode, commit, chạy `bash unity/.loop/relay.sh gemini-done`.

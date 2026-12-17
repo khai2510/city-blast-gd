@@ -1,0 +1,92 @@
+Shader "CityBlast/CitySkyBand"
+{
+    Properties
+    {
+        _MainTex ("Skyline & Clouds (RGBA)", 2D) = "white" {}
+        _SkyTop ("Sky Zenith Color", Color) = (0.31, 0.71, 1.0, 1)
+        _SkyMid ("Sky Mid Color", Color) = (0.61, 0.84, 1.0, 1)
+        _SkyHor ("Sky Horizon Color", Color) = (0.86, 0.95, 1.0, 1)
+        _Tint ("Skyline Tint", Color) = (1, 1, 1, 1)
+        _RepeatX ("Horizontal Repeat", Float) = 6.0
+        _HazeAmt ("Bottom Haze Blend", Range(0, 0.5)) = 0.14
+    }
+
+    SubShader
+    {
+        Tags { "Queue"="Geometry+5" "RenderType"="Opaque" "IgnoreProjector"="True" }
+        LOD 100
+
+        Pass
+        {
+            Cull Off
+            ZWrite Off
+            ZTest LEqual
+            Blend SrcAlpha OneMinusSrcAlpha
+
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+
+            sampler2D _MainTex;
+            fixed4 _SkyTop;
+            fixed4 _SkyMid;
+            fixed4 _SkyHor;
+            fixed4 _Tint;
+            float _RepeatX;
+            half _HazeAmt;
+
+            struct appdata
+            {
+                float4 vertex : POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            struct v2f
+            {
+                float4 pos : SV_POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            v2f vert(appdata v)
+            {
+                v2f o;
+                o.pos = UnityObjectToClipPos(v.vertex);
+                o.uv = v.uv;
+                return o;
+            }
+
+            fixed4 frag(v2f i) : SV_Target
+            {
+                // Smooth vertical sky backdrop gradient (zenith -> sunlit mid -> airy horizon)
+                float v = saturate(i.uv.y);
+                fixed3 sky = (v < 0.42)
+                    ? lerp(_SkyHor.rgb, _SkyMid.rgb, smoothstep(0.0, 0.42, v))
+                    : lerp(_SkyMid.rgb, _SkyTop.rgb, smoothstep(0.42, 1.0, v));
+
+                // Sample repeating skyline + clouds band in the lower-mid portion of the cylinder (v = 0..0.72)
+                float bandV = clamp(v / 0.72, 0.004, 0.996);
+                fixed4 tex = fixed4(0, 0, 0, 0);
+                if (v <= 0.72)
+                {
+                    float2 suv = float2(i.uv.x * _RepeatX, bandV);
+                    tex = tex2D(_MainTex, suv);
+                    tex.a *= 1.0 - smoothstep(0.69, 0.72, v);
+                    tex.rgb *= _Tint.rgb;
+                    // Gentle aerial perspective mist at the very base of the distant treeline
+                    half baseHaze = _HazeAmt * (1.0 - smoothstep(0.0, 0.22, bandV));
+                    tex.rgb = lerp(tex.rgb, _SkyHor.rgb, baseHaze);
+                }
+
+                fixed3 col = lerp(sky, tex.rgb, tex.a);
+                // Fade cylinder smoothly into camera clear sky near the very top edge
+                half edgeFade = 1.0 - smoothstep(0.86, 1.0, v);
+                // Keep bottom treeline crisp; blend cleanly above skyline
+                half outA = max(tex.a, edgeFade);
+                return fixed4(col, outA);
+            }
+            ENDCG
+        }
+    }
+    Fallback Off
+}
