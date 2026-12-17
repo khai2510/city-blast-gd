@@ -32,13 +32,8 @@ Qua quét cả 36 màn (`L01–L36.json`), `Sim.cs:176-206` (vùng Gameplay củ
 3. `Sim.cs:189`: bỏ nhánh `tx-target-win` theo kích thước để `cpan`/`kwall` dùng `"tx-concrete"`.
 4. `Sim.cs:200` + `export-levels.js`: khi `U-32` xuất `tint` riêng của từng màn (vd L5 Red Barn tường đỏ, L4 Lighthouse trắng/xanh/đỏ), đổi công thức `Lerp(white, c, 0.34)` sang tỷ lệ `diffuseColor / uFdBase` giống web (`index.html:10860`).
 
-## Việc cần làm ở lượt `GO ROLE=build` tiếp theo (trong Unity MCP)
-1. Kiểm `unity/.loop/reports/` xem Claude đã hoàn thành `research-*-u30.md` chưa; nếu có thì đọc để đối chiếu góc chụp & màu với web.
-2. Gọi `refresh_unity` để Unity re-import 9 PNG và compile `HybridCasualToy.shader`.
-3. Kiểm `read_console`: 0 lỗi compile, 0 cảnh báo shader mới.
-4. Vào Play mode (`1080×1920`), kiểm hình & chụp ảnh vào `unity/mac-shots/u33/` cho:
-   - L1–L5 lúc plan (cùng góc chuẩn) + giữa lúc sập để kiểm vẻ kiến trúc, màu mái `g7roofL` (xám đá phiến), gỗ `wpost`/`wwall`/`mdW`, không còn bóng xanh nhựa/viền Fresnel.
-   - L11 (Hop Kiln — gạch `bk`/`bkw`), L23 (Glass Point — kính `mglass` + bê tông), L30 (Lift Bridge — trụ + keep).
-   - Đo FPS trong Editor lúc sập L1–L5 (phải ≥ 55 fps, không tụt so với baseline).
-5. Tinh chỉnh thông số shader (`_HemiStrength`, `_KeyStrength`, `_ShadowStrength`, `_SpecStrength`) nếu ánh sáng thực tế trong Unity hơi sáng/tối so với ảnh web.
-6. Thoát Play mode, cập nhật `QUEUE.md` (`U-33` → `awaiting test`) & `handoff.md`, commit mọi thay đổi, chạy `bash unity/.loop/relay.sh gemini-done`.
+## Trạng thái kiểm tra trong Unity (2026-12-17 18:45)
+- Đã gộp `wt-gemini` (`93b6cd8`) vào `ws-unity`, gọi `refresh_unity(force, all)` trong `CityBlastU`: 0 lỗi compile, `ShaderUtil.ShaderHasError=False`, `msgCount=0`, đủ 10 `tx-*.png` `512×512 Repeat Trilinear aniso=4`.
+- Đã kiểm hình 13 góc trong Play mode (`unity/mac-shots/u33/`): L1–L5 plan, L1/L3/L5 collapse, L11/L23/L28/L30/L34 — ánh sáng Lambert ấm, bevel & contact AO, vật liệu rõ nét, không cần chỉnh thêm hệ số shader.
+- Render time lúc sập L1/L3/L5: `4.83–8.56 ms` (117–207 fps budget), `Camera.main.Render()` 1080×1920 = `0.23–0.37 ms`.
+- Đã cập nhật `QUEUE.md` (`U-33` → `awaiting test`), ghi `handoff.md`, thoát Play mode, khôi phục save (`level=10, coins=120`). Lượt tiếp theo sau khi `U-33` PASS: làm `U-12` (`CameraRig.cs` — camera & sương mù động + chốt dấu góc 45°) hoặc `U-45` (tester L1–5 vào `runs.csv`).

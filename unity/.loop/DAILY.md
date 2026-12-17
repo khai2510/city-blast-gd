@@ -59,3 +59,5 @@
 2026-12-17 17:50 | gemini | - | skip | lượt test không ra report
 2026-12-17 18:25 | gemini | cg-good-20261217-180509-93258-18937 | pass | chấm PASS (unity/.loop/reports/test-20261217-1820.md)
 2026-12-17 18:25 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-17 18:46 | gemini | U-33 | done | unity: [U-33] art: kiểm Unity vật liệu 3D + shader kiến trúc, ảnh & handoff
+2026-12-17 18:52 | claude | cg-good-20261217-184638-93258-7635 | pass | chấm PASS (unity/.loop/reports/test-20261217-1846.md)
