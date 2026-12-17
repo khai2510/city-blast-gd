@@ -367,3 +367,12 @@
    bằng va chạm trên PhysX (web 90.7 %); nếu Unity < 85: tăng `CORE_D` (g7u.js) hoặc hạ `ROOF_D`, xuất lại.
 3. Ảnh Unity mở màn / sau nổ / kết thúc vào `mac-shots/u42/` (đã có web-L1..L5-open.png để so). Nếu Unity khác web nhiều → ghi số,
    chỉnh `g7u.js` / `levels.js`, `node unity/tools/levelgen/build.js /tmp/cbu-game.html /tmp/cbu-u.html`, `check.js`, xuất lại.
+
+## 2026-12-18 ~00:5x lượt build: kiểm U-42 trên Unity (73789a3)
+- L1–L4 mới đạt (bảng trong handoff). L1 chỉ 85.2–86.1 % (web 90.3): cần thêm biên (vd. nhà nhỏ cổng hp/khối lượng, hoặc xà giằng) ở lượt sau.
+- L5 Octagon Farm hỏng: silo F/G sụt thẳng đứng (lõi từ y 16.7 → 11), W/E ngả theo trục rồi lướt cạnh kho; kho không sập (44–54 %).
+  Đã biết: nhóm BASE W/F/G/E có `decks: []` (web cũng vậy: `v15-base.js:49` chọn deck `floor === f0`, sàn silo là floor 1), nên
+  không có shove và luật "no stubs" giết cả 4 chân sau hold + 2.5 s; `Go()` lấy hướng theo trục trội (X hoặc Z), silo đặt chéo thì ngả lệch.
+  Hướng sửa (g7u.js g7uStaveSilo): sàn silo floor 0 (để thành deck của nhóm → shove 2 m/s + giữ chân xa), hoặc chân trong thấp hơn/ít hp, rồi check.js + xuất lại.
+- **Bẫy thử nhanh:** `App` nạp mọi màn lúc khởi động (`App.cs:68`), sửa JSON trong Play không có tác dụng: phải stop/play lại. Các phép thử
+  tạm của lượt này (lõi ×1.6, chân ngoài hp ×10, thêm decks) đã chạy bản gốc nên KHÔNG có kết luận; làm lại sau khi restart Play.
