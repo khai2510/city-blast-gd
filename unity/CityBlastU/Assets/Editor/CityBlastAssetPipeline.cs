@@ -54,6 +54,7 @@ namespace CityBlast.EditorTools
                 return new Vector4(72, 0, 72, 0);
 
             if (fileNameNoExt == "ui-pill-area" || fileNameNoExt == "ui-pill-cream" || fileNameNoExt == "ui-pill-hud-dark"
+                || fileNameNoExt == "ui-pill-hud-hard" || fileNameNoExt == "ui-pill-hud-boss"
                 || fileNameNoExt == "ui-bar-track-dark" || fileNameNoExt == "ui-bar-fill-white" || fileNameNoExt == "ui-pill-node-label"
                 || fileNameNoExt == "ui-btn-play-green" || fileNameNoExt == "ui-pill-dark-trans")
             {

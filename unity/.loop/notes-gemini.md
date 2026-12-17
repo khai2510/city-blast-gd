@@ -1,30 +1,36 @@
-# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 14:35
+# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-17 15:25
 
 ## Trạng thái đồng bộ
-- Đã gộp `ws-unity` vào `wt-gemini` (fast-forward `39c5392..4f0296d`, sạch, 0 xung đột).
-- Không sửa code/asset trong lượt PREP này vì chưa có việc Gemini ở trạng thái `ready` và đã đủ 2/2 bản R&D trong ngày.
+- Đã gộp mốc ổn định `e5304de` (`cg-pre-20261217-150316-24261-10044`, trước commit `U-17` đang chờ Claude chấm) vào `wt-gemini` (fast-forward sạch). Không gộp `2d2196b` (`loop: test a892950 FAIL (đang chấm)`) để tránh kéo commit test dở dang.
+- Mọi hunk sửa của `U-16` trong `Hud.cs`, `Screens.cs`, `Overlays.cs` đều **tách hẳn** với các hunk của `U-17` (`a892950`) để `relay.sh` gộp vào `ws-unity` không xung đột.
 
-## Trạng thái hàng đợi Gemini (`QUEUE.md`)
-- `U-11`: done (PASS `cg-good-20261217-114306-5207-20480`).
-- `U-10`: done (`unity/.loop/reports/research-20261217-1215.md`).
-- R&D ngày 2026-12-17: đã đủ 2/2 (`research-20261217-1215.md`, `research-20261217-1243.md`).
-- Các việc Gemini đang `proposed` (chờ Khai duyệt mới chuyển `ready`, không làm trước theo `D-blast-NONEW` / `GEMINI.md`):
-  - `U-12`: Camera & sương mù động L1–5 (`CameraRig.cs`).
-  - `U-15` *(trùng ID với mục rương chơi lại của Claude — cần Khai/Lead đổi số khi duyệt)*: Sửa cold-start Home (`SafeColumnFitter`), chồng lấn Map/HUD, `MissingReferenceException` tween, rò hạt `confetti`/`fireworks`, z-order `UI.Toast`.
-  - `U-16`: Đồng bộ Pause modal (icon + nút `X`) & dấu hiệu màn Hard theo `STYLE-GUIDE.md`.
+## Đã chuẩn bị xong trong `wt-gemini` cho `U-16` (M3 — Pause, Win deco, Hard/Boss UI)
+1. **6 sprite V3 SDF mới trong `unity/CityBlastU/Assets/Resources/UI/`** *(chưa có `.meta` — Unity sinh tự động qua `CityBlastAssetPipeline` khi `refresh_unity`)*:
+   - `ui-pill-hud-hard.png` (`240×84`, `#A86BF0 → #7A2BC4`, viền `#2A0B4D`)
+   - `ui-pill-hud-boss.png` (`240×84`, `#FFD25A → #FB8C18`, viền `#7A3200`)
+   - `ui-node-hard.png` (`168×168`), `ui-node-hard-cur.png` (`196×196`, vòng vàng + hào quang)
+   - `ui-node-boss.png` (`168×168`), `ui-node-boss-cur.png` (`196×196`, vòng vàng + hào quang)
+2. **Editor pipeline (`Assets/Editor/`)**:
+   - `V3ChromeGenerator.cs`: bổ sung 6 dòng `Save(...)` tương ứng để tái sinh đồng bộ từ menu.
+   - `CityBlastAssetPipeline.cs`: đăng ký `ui-pill-hud-hard` và `ui-pill-hud-boss` vào nhóm 9-slice capsule (`cap, 0, cap, 0`).
+3. **Code phần nhìn (`Assets/Scripts/`, đúng phạm vi `LOOP-CG §2b`)**:
+   - `Overlays.cs`:
+     - `Cleared`: neo `celebrationDeco` vào `card.transform` (`LayoutElement.ignoreLayout = true`, `anchor (0.5, 1)`, `pos (0, 60)`) thay vì `col` `0.84` → bám sát ruy-băng trên mọi tỷ lệ màn hình (19.5:9, 9:16, 4:3) và pop-in cùng thẻ.
+     - `Pause`: đồng bộ hoàn toàn với `Settings` — ribbon `222×66` (`pos (0, 4)`), thêm nút đóng `closeX` đỏ góc trên phải (`onResume?.Invoke()`), truyền đủ icon (`ui-ic-white-sound/music/motion`) cho các hàng toggle, cân optical lift nhãn `RESUME`.
+   - `Screens.cs`:
+     - `BuildHome`: cập nhật `CartoonOutline.outlineColor` của `playLevelTxt` theo `isBoss ? C.BossOl : isHard ? C.HardOl : #135E24` + gọi `SetVerticesDirty()` & `UI.FitSlice(playImg)`; đồng bộ màu chữ `playTabTxt` (`C.BossOl` / `C.HardOl`).
+     - `ShowMap`: dùng `ui-node-hard`/`ui-node-hard-cur`/`ui-node-boss`/`ui-node-boss-cur`, màu viền số theo Hard/Boss, nhãn `HARD · <tên>` / `BOSS · <tên>` trên pill tím/cam (hoặc pill gọn `HARD`/`BOSS` dưới node đang khoá), và đồng bộ nút CTA đáy Map theo Hard/Boss của màn kế tiếp.
+   - `Hud.cs`:
+     - `Build`: thêm `levelVignette` full-screen dưới `vignette` cho màn Hard (`#7A2BC4`, alpha `0.28`) và Boss (`#FB8C18`, alpha `0.26`), giữ nguyên ánh sáng 3D (STYLE-GUIDE §7 / P-3) và giữ nguyên `vignette` TIMBER slow-mo chồng lên trên.
+     - `lvTagBg` / `lvTag`: đổi sang `ui-pill-hud-hard` (`"HARD · LV N"`, viền `#2A0B4D`) cho L8/18/28/35 và `ui-pill-hud-boss` (`"BOSS · LV N"`, viền `#7A3200`) cho L30 (`width = 128`, `bestFit 10..13`).
 
-## Phương án kỹ thuật chuẩn bị sẵn (chỉ chạy khi Khai duyệt sang `ready`)
-1. **`U-12` (`CameraRig.cs`)**:
-   - Line 215 (`LateUpdate`): đồng nhất công thức `dist = Mathf.Max(D * 0.66f, DE * 0.78f)` khớp `Frame()` (line 70) để không bị đẩy xa +25–28% ở L2–L5.
-   - Line 260–263 (`Apply`): cập nhật `RenderSettings.fogStartDistance` / `fogEndDistance` động theo `D` (ví dụ `near = D + 60f`, `far = D + 225f`, không phủ mờ công trình 30–57% ở L2–L5, giữ chiều sâu thành phố nền).
-   - Giữ nguyên toàn bộ chữ ký hàm public (`Setup`, `Frame`, `Drag*`, `Pinch*`, `Wheel`, `Boom`, `SmallBoom`, `Timber`, `ResetFraming`) theo `LOOP-CG §2b`; bổ sung giữ TIMBER yaw `+0.12 rad` tới hết `collapseMode` (rồi trả về trong `0.6 s`), đẩy `0.97×` khi countdown và dolly nhẹ theo khối sập nếu không cần thêm tham số từ gameplay.
-2. **`U-15` (Gemini, `UIKit.cs` + phần nhìn `Screens.cs`/`Hud.cs`/`Overlays.cs`)**:
-   - `UIKit.cs:462-501` (`SafeColumnFitter`): lưu thêm `float lastParentW` và gọi lại `ApplyNow()` khi `Mathf.Abs(parent.rect.width - lastParentW) > 0.5f` + `OnRectTransformDimensionsChange()` → xoá triệt để lỗi Home cold-start bị bóp còn `213 px` (`44.4%`).
-   - `UIKit.cs:374` (`UI.Bump`): thêm `if (t == null) return;` trong callback tween; kiểm tương tự 4 tween trong `Hud.cs`.
-   - `UIKit.cs:384-399` (`UI.Toast`): gắn `Canvas` (`overrideSorting = true`, `sortingOrder = 20`) trên `toastBg` để không bao giờ bị Map/Shop/modal mới che.
-   - `Hud.cs`: huỷ sạch container `confetti`/`fireworks` trong `Teardown()`; dời `tip` xuống dưới `targetTag` (hết chồng `38.3 px`); thu `dock` khi `blast` ẩn ở L1.
-   - `Screens.cs`: đẩy `roadPts[0].y` từ `0.22` → `~0.255` (hết chồng `166×67 px` lên nút `LEVEL N` CTA).
-
-## Lưu ý cho lượt Gemini tiếp theo trong Unity
-- `DAILY.md` ghi nhận `mcp-down` liên tiếp từ 14:22 (`CityBlastU` mất phiên MCP, chỉ còn `My project`). Đầu lượt `GO`, bắt buộc kiểm `mcpforunity://instances` thấy đúng `CityBlastU` rồi `read_console`; nếu vẫn mất kết nối thì ghi 1 dòng `skip mcp-down` trong `DAILY.md` và dừng theo `GEMINI.md`.
-- Lượt `GO ROLE=build` tới: nếu `MERGED>0` chỉ có file `notes-gemini.md` này (không có code/asset), không cần commit code; kiểm `QUEUE.md` xem Khai đã duyệt `U-12`/`U-15`/`U-16` chưa, nếu chưa (và còn trong ngày 2026-12-17) thì ghi 1 dòng `idle` trong `DAILY.md` rồi `relay.sh gemini-done`.
+## Việc cần làm ở lượt `GO ROLE=build` tiếp theo (trong Unity MCP)
+1. Kiểm `DAILY.md` / `STATE.md`: nếu `U-17` vừa PASS và `relay.sh` đã gộp `wt-gemini` (`MERGED > 0`), chạy ngay `refresh_unity` → kiểm 6 file `.meta` mới của 6 PNG trong `Assets/Resources/UI/` (`spriteMode=Single`, `spriteBorder` capsule cho `ui-pill-hud-hard/boss`) và commit các `.meta` này!
+2. Kiểm Console (`read_console`): 0 compile error, 0 cảnh báo mới, 0 cảnh báo thiếu sprite.
+3. Vào Play mode (`1080×1920`), chụp ảnh (540×960 PNG ≤ 1 MB) vào `unity/mac-shots/u16/` và kiểm hình từng mục:
+   - `pause.png` & `settings.png`: kiểm icon 3 hàng toggle, nút `X` (bấm thử `X` → đóng Pause & tiếp tục game), không chạm đuôi ribbon.
+   - `home-L8.png` (save `level=7`) & `home-L30.png` (save `level=29`): kiểm nút `btn-hard` với viền chữ `#2A0B4D` + tab `HARD`, nút `btn-boss` với viền `#7A3200` + tab `BOSS`.
+   - `hud-L8.png` & `hud-L30.png`: kiểm LV pill tím `HARD · LV 8` + vignette tím nhẹ (28%), LV pill cam `BOSS · LV 30` + vignette cam nhẹ (26%), kiểm không đè `pause`/`coinPill`.
+   - `map-L8.png` (`level=7` hoặc `10`) & `map-L30.png` (`level=29`): kiểm node Hard tím (L8, L28) & Boss cam (L30), nhãn `HARD · ...`/`BOSS · ...`, không đè `ic-lock`/`doneCk`/CTA.
+   - `win-deco.png`: kiểm `celebrationDeco` bám sát ruy-băng trên thẻ thắng.
+4. Khôi phục `Save.D` về nguyên trạng, thoát Play mode, cập nhật `QUEUE.md` (`U-16` → `awaiting test`) & `handoff.md`, commit `.meta` + ảnh + docs, chạy `bash unity/.loop/relay.sh gemini-done`.

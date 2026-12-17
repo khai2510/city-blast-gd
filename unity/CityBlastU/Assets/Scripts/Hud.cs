@@ -56,10 +56,22 @@ namespace CityBlast
             flash.raycastTarget = false;
             flash.color = new Color(1, 0.96f, 0.84f, 0);
 
+            bool isBoss = L != null && L.boss;
+            bool isHard = L != null && L.hard && !isBoss;
+            var vigSpr = Sprite.Create(VigTex(), new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
+            if (isHard || isBoss)
+            {
+                // Subtle Hard (#7A2BC4 28%) / Boss (#FB8C18 26%) edge vignette under UI; 3D world lighting stays unchanged (STYLE-GUIDE §7 / P-3)
+                var lvVig = UI.Img("levelVignette", root, null, isBoss ? new Color(251f / 255f, 140f / 255f, 24f / 255f, 0.26f) : new Color(122f / 255f, 43f / 255f, 196f / 255f, 0.28f));
+                UI.Stretch(lvVig.rectTransform);
+                lvVig.raycastTarget = false;
+                lvVig.sprite = vigSpr;
+            }
+
             vignette = UI.Img("vignette", root, null, new Color(0.05f, 0.03f, 0.1f, 0));
             UI.Stretch(vignette.rectTransform);
             vignette.raycastTarget = false;
-            vignette.sprite = Sprite.Create(VigTex(), new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
+            vignette.sprite = vigSpr;
 
             col = UI.SafeColumn("col", root, 520f);
 
@@ -92,10 +104,16 @@ namespace CityBlast
             coinN.font = UI.bodyBold;
             UI.Stretch(coinN.rectTransform, 34f, 2f, 10f, 2f);
 
-            var lvBg = UI.Img("lvTagBg", band, "ui-pill-hud-dark");
-            UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(106, 30), new Vector2(0.5f, 0.5f));
-            var lvLbl = UI.Txt("lvTag", lvBg.transform, "LEVEL " + (levelIdx + 1), 14, Color.white, true, TextAnchor.MiddleCenter);
+            string lvSpr = isBoss ? "ui-pill-hud-boss" : isHard ? "ui-pill-hud-hard" : "ui-pill-hud-dark";
+            float lvW = (isBoss || isHard) ? 128f : 106f;
+            var lvBg = UI.Img("lvTagBg", band, lvSpr);
+            UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(lvW, 30), new Vector2(0.5f, 0.5f));
+            string lvText = (isBoss ? "BOSS · LV " : isHard ? "HARD · LV " : "LEVEL ") + (levelIdx + 1);
+            Color? lvOl = isBoss ? C.BossOl : isHard ? C.HardOl : (Color?)null;
+            int lvFs = (isBoss || isHard) ? 13 : 14;
+            var lvLbl = UI.Txt("lvTag", lvBg.transform, lvText, lvFs, Color.white, true, TextAnchor.MiddleCenter, lvOl, lvOl.HasValue ? 2.2f : 0f);
             lvLbl.font = UI.bodyBold;
+            lvLbl.resizeTextForBestFit = true; lvLbl.resizeTextMinSize = 10; lvLbl.resizeTextMaxSize = lvFs;
             UI.Stretch(lvLbl.rectTransform, 8f, 1f, 8f, 1f);
 
             // Top-Center: Always-visible Progress Bar with rounded green capsule target notch & clean 85% pill tag!
