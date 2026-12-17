@@ -13,3 +13,6 @@ shots/
 *.mov
 *.mp4
 build-check.html
+
+# guồng tiếp sức: khoá, log, đồ cất
+unity/.loop/run/

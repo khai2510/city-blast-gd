@@ -29,18 +29,20 @@ Code không thuộc về một người: việc thuộc phần nào thì ngườ
 - `CameraRig.cs` thuộc art nhưng giữ nguyên tên và tham số các hàm public mà `Game.cs`/`App.cs`/`Pointer.cs` gọi (`Setup`, `Frame`, `Drag*`, `Pinch*`, `Wheel`, `Boom`, `SmallBoom`, `Timber`, `ResetFraming`…); cần đổi chúng → việc cho Claude.
 - File mới đặt vào phần nào thì theo phần đó; không rõ → hỏi trong NEEDS_REVIEW. Bảng này đổi chỉ khi Khai đồng ý.
 
-## 3. Lịch (giờ máy Mac)
-| Khung giờ | Ai | Việc |
-| --- | --- | --- |
-| Giờ chẵn :00–:50 (00 02 04 08 10 … 22) | Claude | Có commit art của Gemini chờ → test nó → script gate. Không có → 1 việc → commit lên `ws-unity` (chưa push) |
-| Giờ lẻ :00–:50 (01 03 05 09 11 … 23) | Gemini | Test commit Claude vừa rồi → script gate. Không có commit chờ → 1 việc art (có thể kèm code phần art → commit, chưa push) / research |
-| 06:00–06:50 | Gemini | Research hằng ngày, đề xuất việc |
-| 06:52 | Script | Backup `unity/CityBlastU` (trừ Library/Temp/Logs/UserSettings) ra ngoài repo, giữ 7 bản |
-| 07:00–08:00 | Không ai | Khung Khai check |
-- Hạn cứng :50 (launchd + `timeout 50m`). :50–:55 đóng lượt. :55–:00 trống.
-- Khoá `unity/.loop/unity.lock`: lượt mới chỉ chạy khi khoá trống; khoá treo > 55 phút coi như hết hạn. Có file `unity/.loop/STOP` → mọi lượt thoát.
+## 3. Lịch: chạy tiếp sức (Khai 17/12, thay lịch chia giờ chẵn/lẻ)
+Một script `unity/.loop/relay.sh` chạy nền (launchd `com.cityblast.relay`, tự bật lại nếu chết), lặp:
+lượt Claude → gate → lượt Gemini → gate → … Bên này xong thì bên kia vào ngay; không chờ đầu giờ.
+- Ai đi: còn commit chờ chấm → người **không** làm ra nó đi (lượt test). Không có → luân phiên (lượt build).
+- Hạn một lượt 50 phút (`relay.sh` tự cắt, không cần `timeout`). Quá hạn → dọn như lượt thường.
+- Bỏ lượt (ghi DAILY `skip`) khi: hết hạn mức (nghỉ 30 phút), Gemini chưa có `GEMINI_API_KEY` trong `~/.gemini/.env`,
+  cổng 8080 đóng, Claude báo `mcp-down` (`unity/.loop/run/mcp-flag`). Hai bên cùng bỏ lượt → nghỉ 15 phút.
+- 06:50–08:00: backup `unity/CityBlastU` (trừ Library/Temp/Logs/UserSettings) ra `~/cb-unity-backups`, giữ 7 bản; rồi nghỉ tới 08:00 (khung Khai check).
+- Khoá `unity/.loop/run/lock` (pid). Có file `unity/.loop/STOP` → dừng sau lượt đang chạy. Khai dùng tay (Kiểu 1) thì tạo `STOP` trước, xong xoá.
+- Agent không push/reset/stash/tag/đổi nhánh: script làm. File chưa commit cuối lượt bị cất vào `unity/.loop/run/leftovers/` (không mất).
+  File bẩn từ trước lượt (`Packages/manifest.json`…) không bị đụng, agent lỡ commit chúng → cả lượt trả về, nội dung dở giữ nguyên.
+- Chạy thử: `unity/.loop/test/dry-run.sh <bản sao repo>` (tác tử giả; PASS, FAIL, lấn vùng, đồ dở, commit -a, STOP, 3 FAIL → STOP).
 - Không chồng thay đổi chưa test: còn commit chờ verdict thì không ai commit thêm (lượt của người làm ra commit đó bỏ qua).
-- **Giờ chỉ chia việc đụng Unity và repo (Khai 17/12).** Chỉ trong giờ của mình: gọi Unity MCP để sửa hoặc chạy (scene, GameObject, script, asset, Play, chụp màn trong game); sửa file trong `unity/CityBlastU/` (kể cả ghi thẳng ra đĩa, vì Unity tự compile); commit. Lúc nào cũng được: đọc code/tài liệu/git log/report bên kia, research, lên kế hoạch, MCP chỉ đọc (`read_console`, danh sách instance, đọc scene) khi Unity không ở Play và không đang compile, ghi nháp vào `unity/.loop/notes-claude.md` / `notes-gemini.md` (không commit ngoài giờ).
+- **Lượt chỉ chia việc đụng Unity và repo (Khai 17/12).** Chỉ trong lượt của mình: gọi Unity MCP để sửa hoặc chạy (scene, GameObject, script, asset, Play, chụp màn trong game); sửa file trong `unity/CityBlastU/` (kể cả ghi thẳng ra đĩa, vì Unity tự compile); commit. Lúc nào cũng được: đọc code/tài liệu/git log/report bên kia, research, lên kế hoạch, MCP chỉ đọc (`read_console`, danh sách instance, đọc scene) khi Unity không ở Play và không đang compile, ghi nháp vào `unity/.loop/notes-claude.md` / `notes-gemini.md` (không commit ngoài lượt).
 
 ## 4. Gate (script quyết, không phải AI)
 Giữ commit khi **cả bốn**:
@@ -64,7 +66,7 @@ Chỉ commit đã qua gate mới rời khỏi máy. Commit bị revert không ba
 - `handoff.md`: người vừa commit (Claude hoặc Gemini) ghi: đã đổi gì, người kia cần test gì, level nào.
 - `reports/test-<thời gian>.md`: người test ghi (Gemini cho commit Claude, Claude cho commit Gemini). `reports/research-<ngày>.md`: Gemini ghi.
 - Quyền Unity MCP (Khai 16/12): **không giới hạn tool**, cho cả Claude và Gemini; không tắt tool nào trong cửa sổ MCP for Unity (tắt ở đó áp cho mọi client). Mỗi người chỉ sửa phần của mình (§2b). Lớp chặn là gate 4 (`git status` + commit mới theo phần) và revert về `cg-pre-*`. `ProjectSettings/` được track trong git để mọi thay đổi settings đều hiện ra; thứ ngoài repo (EditorPrefs, PlayerPrefs) không kiểm được, chấp nhận rủi ro đó.
-- Script: `unity/.loop/tick-claude.sh`, `tick-gemini.sh`, `backup.sh`; cấu hình `unity/.loop/config`.
+- Script: `unity/.loop/relay.sh`, `backup.sh`, prompt `prompt-claude.md` / `prompt-gemini.md`, MCP cho Claude `mcp-claude.json`, launchd `launchd/com.cityblast.relay.plist`.
   Sau setup, Claude **không sửa** script, config, quyền, lịch: đề xuất vào NEEDS_REVIEW.
 
 ## 6. Routine mỗi lượt
@@ -80,7 +82,7 @@ chung server `http://127.0.0.1:8080/mcp` (Antigravity: `~/.gemini/config/mcp_con
 3. Gọi thử 1 tool đọc (`read_console`) thành công; editor không ở Play mode, không Error Pause, không compile dở.
 4. Cả hai file cấu hình Gemini còn trỏ `127.0.0.1:8080/mcp`, `unityMCP` không `disabled`.
 Hỏng thì tự sửa (Start Server, Connect trong cửa sổ MCP for Unity của CityBlastU, Unity lên trước khi Play). Không sửa được thì ghi
-NEEDS_REVIEW `mcp-down` + DAILY `skip`, và `tick-gemini.sh start` thấy dòng đó thì in SKIP thay vì để Gemini chạy mù.
+NEEDS_REVIEW `mcp-down` + 1 dòng `mcp-down: <lỗi>` vào `unity/.loop/run/mcp-flag` + DAILY `skip`; `relay.sh` thấy cờ đó thì bỏ lượt Gemini thay vì để nó chạy mù.
 Gemini làm điều tương tự ở bước 0 lượt của mình: MCP không trả lời → ghi DAILY `skip mcp-down`, không commit.
 
 **Gemini (test):** đọc `GEMINI.md`, `handoff.md`, diff → Play mode: L1–5 theo BENCH §A (P rồi B, ghi %, 5 lần một level), checklist
