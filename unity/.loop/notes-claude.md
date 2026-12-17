@@ -225,3 +225,9 @@
 - Lượt Claude tới (Unity MCP): làm theo `u22-sweep.md` §1–3; snippet chưa compile lần nào → lần gọi đầu thử L1 (biết kết quả ~98 %)
   để sửa lỗi cú pháp/reflection trước khi quét. Mỗi màn read_console lọc Exception. Save sao lưu + khôi phục đúng byte.
   36 màn × ~1–3 lần gọi: có thể không xong 1 lượt → ghi bảng dở vào report, lượt sau chạy tiếp từ màn chưa có dòng.
+
+## 2026-12-17 ~20:53 U-22 quét xong (`a8dc641`), awaiting test
+- 31/36 WIN, 0 exception. LOSE: L8 sát ngưỡng, L17/L19 OOPS keep (như web), L33 −9, L35 −35…−47 điểm wave 1 so web → U-22a (proposed).
+- Kỹ thuật: driver tự sang màn (EditorPrefs `u22.cur`), 1500 step/lần gọi ≈ 25 s (~17 ms/step); `execute_code replay` chạy được nhưng
+  thỉnh thoảng trả `success:false` rỗng dù đã chạy xong: kiểm trạng thái bằng lệnh ngắn. `Save.Load()` tăng `sess`: khôi phục save bằng
+  `PlayerPrefs.SetString` sau khi thoát Play, KHÔNG gọi `Load`.
