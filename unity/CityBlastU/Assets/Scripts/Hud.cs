@@ -25,6 +25,7 @@ namespace CityBlast
         readonly List<GameObject> fxLayers = new List<GameObject>();
         readonly List<Coroutine> fxCoros = new List<Coroutine>();
         UnityEngine.UI.Image meterFillImg, notchImg, flash, vignette, blastImg;
+        Color baseVignette;
         UnityEngine.UI.Button blastBtn;
         public readonly Dictionary<string, UnityEngine.UI.Button> chips = new Dictionary<string, UnityEngine.UI.Button>();
         readonly Dictionary<string, UnityEngine.UI.Text> chipBadge = new Dictionary<string, UnityEngine.UI.Text>();
@@ -59,7 +60,14 @@ namespace CityBlast
             flash.raycastTarget = false;
             flash.color = new Color(1, 0.96f, 0.84f, 0);
 
-            vignette = UI.Img("vignette", root, null, new Color(0.05f, 0.03f, 0.1f, 0));
+            bool isBoss = L != null && L.boss;
+            bool isHard = L != null && L.hard && !isBoss;
+            baseVignette = isBoss
+                ? new Color(C.Boss.r, C.Boss.g, C.Boss.b, 0.24f)
+                : isHard
+                    ? new Color(C.Hard.r, C.Hard.g, C.Hard.b, 0.28f)
+                    : new Color(0.05f, 0.03f, 0.1f, 0f);
+            vignette = UI.Img("vignette", root, null, baseVignette);
             UI.Stretch(vignette.rectTransform);
             vignette.raycastTarget = false;
             vignette.sprite = Sprite.Create(VigTex(), new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
@@ -95,9 +103,13 @@ namespace CityBlast
             coinN.font = UI.bodyBold;
             UI.Stretch(coinN.rectTransform, 34f, 2f, 10f, 2f);
 
-            var lvBg = UI.Img("lvTagBg", band, "ui-pill-hud-dark");
-            UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(106, 30), new Vector2(0.5f, 0.5f));
-            var lvLbl = UI.Txt("lvTag", lvBg.transform, "LEVEL " + (levelIdx + 1), 14, Color.white, true, TextAnchor.MiddleCenter);
+            string lvSpr = isBoss ? "ui-pill-hud-boss" : isHard ? "ui-pill-hud-hard" : "ui-pill-hud-dark";
+            string lvText = isBoss ? "BOSS · LV " + (levelIdx + 1) : isHard ? "HARD · LV " + (levelIdx + 1) : "LEVEL " + (levelIdx + 1);
+            float lvW = (isBoss || isHard) ? 124f : 106f;
+            var lvBg = UI.Img("lvTagBg", band, lvSpr);
+            UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(lvW, 30), new Vector2(0.5f, 0.5f));
+            Color? lvOl = isBoss ? C.BossOl : isHard ? C.HardOl : (Color?)null;
+            var lvLbl = UI.Txt("lvTag", lvBg.transform, lvText, 14, Color.white, true, TextAnchor.MiddleCenter, lvOl, lvOl.HasValue ? 2.4f : 0f);
             lvLbl.font = UI.bodyBold;
             UI.Stretch(lvLbl.rectTransform, 8f, 1f, 8f, 1f);
 
@@ -341,7 +353,7 @@ namespace CityBlast
         }
 
         public void Flash(float a) { flashV = Mathf.Max(flashV, Mathf.Min(Save.D.rm ? 0.15f : 0.85f, a)); }
-        public void Vignette(bool on) { if (vignette != null) vignette.color = new Color(0.05f, 0.03f, 0.1f, on ? 0.65f : 0f); }
+        public void Vignette(bool on) { if (vignette != null) vignette.color = on ? new Color(0.05f, 0.03f, 0.1f, 0.65f) : baseVignette; }
 
         public void Caption(string s) { if (captionT != null) UI.Run(CaptionRun(s)); }
         IEnumerator CaptionRun(string s)

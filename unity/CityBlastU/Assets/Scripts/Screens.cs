@@ -179,6 +179,7 @@ namespace CityBlast
             playLevelTxt = UI.Txt("lvl", playBtn.transform, "LEVEL 1", 34, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 3.8f);
             playLevelTxt.font = UI.bodyBold;
             UI.Stretch(playLevelTxt.rectTransform, 18f, 12f, 18f, 8f); // Optical lift onto lit top face!
+            var playOutline = playLevelTxt.GetComponent<CartoonOutline>();
 
             // Overlapping notched golden ribbon tab locked cleanly onto top rim of pill CTA
             var playTab = UI.Img("playTab", playWrap, "ui-badge-play-tab");
@@ -205,7 +206,13 @@ namespace CityBlast
                 bool isHard = li != null && li.hard && !isBoss;
                 playLevelTxt.text = "LEVEL " + n;
                 playTabTxt.text = isBoss ? "BOSS" : isHard ? "HARD" : "PLAY";
+                playTabTxt.color = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#5E3104");
                 playImg.sprite = UI.S(isBoss ? "btn-boss" : isHard ? "btn-hard" : "ui-btn-play-green");
+                if (playOutline != null)
+                {
+                    playOutline.outlineColor = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#135E24");
+                    playLevelTxt.SetVerticesDirty();
+                }
             });
         }
 
@@ -420,7 +427,16 @@ namespace CityBlast
 
                 bool isCur = i == cur;
                 bool isLock = i > cur;
-                string spr = isCur ? "ui-node-cur" : isLock ? "ui-node-lock" : "ui-node-done";
+                bool isBoss = li != null && li.boss;
+                bool isHard = li != null && li.hard && !isBoss;
+                string spr = isLock ? "ui-node-lock"
+                    : isBoss ? (isCur ? "ui-node-boss-cur" : "ui-node-boss")
+                    : isHard ? (isCur ? "ui-node-hard-cur" : "ui-node-hard")
+                    : isCur ? "ui-node-cur" : "ui-node-done";
+                Color numOl = isLock ? C.Hex("#4B5566")
+                    : isBoss ? C.BossOl
+                    : isHard ? C.HardOl
+                    : isCur ? C.Hex("#144D12") : C.Ink;
                 float sz = isCur ? 90f : 74f;
 
                 var nodeAnchor = new Vector2(0.5f + rp.x, rp.y);
@@ -445,7 +461,7 @@ namespace CityBlast
 
                 var node = UI.Btn("node" + i, nodesLayer, spr, (i + 1).ToString(), isCur ? 32 : 26,
                     () => { if (k <= Save.D.level) App.I.PlayLevel(k); },
-                    isLock ? C.Hex("#DDE5F0") : Color.white, isCur ? C.Hex("#144D12") : isLock ? C.Hex("#4B5566") : C.Ink);
+                    isLock ? C.Hex("#DDE5F0") : Color.white, numOl);
                 // Keep locked orb 100% OPAQUE glossy metallic silver (prevent Unity default 50% disabled alpha!)
                 var nc = node.colors; nc.disabledColor = Color.white; node.colors = nc;
                 var nImg = node.targetGraphic as UnityEngine.UI.Image;
@@ -455,20 +471,30 @@ namespace CityBlast
                 UI.Place((RectTransform)node.transform, nodeAnchor, Vector2.zero, new Vector2(sz, sz), new Vector2(0.5f, 0.5f));
                 node.interactable = !isLock;
 
+                if (isBoss || isHard)
+                {
+                    var tierTag = UI.Img("tierTag", node.transform, isBoss ? "ui-pill-hud-boss" : "ui-pill-hud-hard");
+                    tierTag.raycastTarget = false;
+                    UI.Place(tierTag.rectTransform, new Vector2(0.5f, 1), new Vector2(0, 4), new Vector2(46, 17), new Vector2(0.5f, 0.5f));
+                    var tierTxt = UI.Txt("t", tierTag.transform, isBoss ? "BOSS" : "HARD", 10, Color.white, true, TextAnchor.MiddleCenter, isBoss ? C.BossOl : C.HardOl, 1.8f);
+                    tierTxt.font = UI.bodyBold;
+                    UI.Stretch(tierTxt.rectTransform, 3f, 1f, 3f, 1f);
+                }
+
                 if (isLock)
                 {
                     var lk = UI.Img("lock", node.transform, "ic-lock");
                     lk.type = UnityEngine.UI.Image.Type.Simple; lk.preserveAspect = true; lk.raycastTarget = false;
-                    UI.Place(lk.rectTransform, new Vector2(1, 1), new Vector2(4, 4), new Vector2(28, 28), new Vector2(1, 1));
+                    UI.Place(lk.rectTransform, new Vector2(1, 1), (isBoss || isHard) ? new Vector2(6, -4) : new Vector2(4, 4), new Vector2(28, 28), new Vector2(1, 1));
                 }
                 else
                 {
-                    // Mini green completion checkmark badge on already-cleared blue nodes so completed vs current reads at a glance!
+                    // Mini green completion checkmark badge on already-cleared nodes so completed vs current reads at a glance!
                     if (!isCur)
                     {
                         var ck = UI.Img("doneCk", node.transform, "ui-badge-check-green");
                         ck.type = UnityEngine.UI.Image.Type.Simple; ck.preserveAspect = true; ck.raycastTarget = false;
-                        UI.Place(ck.rectTransform, new Vector2(1, 1), new Vector2(3, 3), new Vector2(24, 24), new Vector2(1, 1));
+                        UI.Place(ck.rectTransform, new Vector2(1, 1), (isBoss || isHard) ? new Vector2(6, -4) : new Vector2(3, 3), new Vector2(24, 24), new Vector2(1, 1));
                     }
                     if (!string.IsNullOrEmpty(li.name))
                     {
@@ -527,7 +553,10 @@ namespace CityBlast
             // ---------------- FLOATING BOTTOM CTA: Optically centered [Play ▶] + "LEVEL N" floating cleanly above 3-Tab Dock! ----------------
             // same target as Home's PLAY: past the last level App.PlayLevel shows "More levels soon" (PORT-NOTES D1)
             int nx = Mathf.Max(0, Save.D.level);
-            var play = UI.Btn("play", col, "ui-btn-play-green", null, 0, () => App.I.PlayLevel(nx));
+            var nxInfo = App.I.Info(nx);
+            bool nxBoss = nxInfo != null && nxInfo.boss;
+            bool nxHard = nxInfo != null && nxInfo.hard && !nxBoss;
+            var play = UI.Btn("play", col, nxBoss ? "btn-boss" : nxHard ? "btn-hard" : "ui-btn-play-green", null, 0, () => App.I.PlayLevel(nx));
             UI.Place((RectTransform)play.transform, new Vector2(0.5f, 0), new Vector2(0, 106), new Vector2(246, 74), new Vector2(0.5f, 0));
             var ph2 = UI.Node("h", play.transform); UI.Stretch(ph2, 18f, 12f, 18f, 8f);
             var pl2 = ph2.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -535,7 +564,8 @@ namespace CityBlast
             pl2.childControlWidth = true; pl2.childControlHeight = false; pl2.childForceExpandWidth = false; pl2.childForceExpandHeight = false;
             var pTri = UI.Img("tri", ph2, "ui-ic-white-playtri"); pTri.type = UnityEngine.UI.Image.Type.Simple; pTri.preserveAspect = true; pTri.raycastTarget = false;
             var pTriLe = pTri.gameObject.AddComponent<LayoutElement>(); pTriLe.preferredWidth = 22f; pTriLe.preferredHeight = 24f;
-            var playT = UI.Txt("t", ph2, "LEVEL " + (nx + 1), 30, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 3.6f);
+            var playT = UI.Txt("t", ph2, "LEVEL " + (nx + 1), 30, Color.white, true, TextAnchor.MiddleCenter,
+                nxBoss ? C.BossOl : nxHard ? C.HardOl : C.Hex("#135E24"), 3.6f);
             playT.font = UI.bodyBold;
             playT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             playT.rectTransform.sizeDelta = new Vector2(140, 40);
