@@ -5,3 +5,4 @@
 - 2026-12-16 22:58 | claude | Gate 3 (±5 điểm so với web) mâu thuẫn với quyết định "web % chỉ là tham khảo" (MAC-REPORT). L5 đang −8.1 so với web nhưng chỉ −0.9 so với round 1. Khuyến nghị: gate 3 = "không lệch quá 5 điểm so với lần cg-good trước và không đổi phía 85 %".
 - 2026-12-16 22:58 | claude | UI mới của Gemini có thứ không có trên web: nút booster hiện từ L1 (web khoá tới Lv.9/19/31), nút "CLAIM +20" kiểu xem quảng cáo, thanh rương trên thẻ thắng. Cần Khai xác nhận theo D-blast-NONEW.
 - 2026-12-16 23:45 | claude | Máy đang mở thêm Unity "My project" (~/My project). Server MCP từng nối nhầm vào nó, và cửa sổ MCP của CityBlastU bị bảng thông báo Teams che. Khuyến nghị: đóng "My project" khi guồng chạy; tắt thông báo Teams (Focus / Do Not Disturb) ban đêm. Luật kiểm MCP trước lượt Gemini đã thêm vào LOOP-CG §6 và GEMINI.md.
+- 2026-12-17 12:30 relay: gộp wt-claude vào ws-unity bị xung đột: claude cần merge ws-unity vào wt-claude và gỡ xung đột trong .wt/claude
