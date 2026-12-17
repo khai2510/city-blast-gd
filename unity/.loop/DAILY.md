@@ -6,3 +6,4 @@
 2026-12-17 12:15 | gemini | - | idle | không có commit code
 2026-12-17 12:18 | claude | U-04 | done | unity: [U-04] verified in Unity (Map level 0/2/35/36, CTA past last level → toast, Map�
 2026-12-17 12:30 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261217-1220.md), trả về cg-pre-20261217-121530-21988-5442
+2026-12-17 12:30 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
