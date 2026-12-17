@@ -4,6 +4,10 @@
 //   stings: win / lose 0.85, unlock / new 0.7, hard 0.9. Random city one-shots (horn, beep, birds, crane, pigeon) every 6-18 s
 //   at -28..-20 dB, never during the countdown, the booms or slow-mo. TIMBER voice at 0.6, at most once per 6 s.
 //   The web's procedural WebAudio effects are approximated here with small synthesized clips (same events, same roles).
+// U-13 (web index.html "density control" + SFX.setSlowmo): effects play on a pool of NV voices (each its own pitch, pan and
+//   low-pass, so nothing overruns Unity's voice budget); break sounds go through the web's token buckets (Take, real time);
+//   a sound at a world point is panned by its screen x (web sndPan) with +-8 % pitch jitter; slow-mo k muffles the effects
+//   (low-pass 900 + 3000 (k - 0.1) Hz, Q 1.4) and pitches them by sqrt(k), as the web does.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,8 +17,13 @@ namespace CityBlast
     {
         public static AudioMan I;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { I = null; }
-        AudioSource musA, musB, sfx, voice;
+        AudioSource musA, musB, sfx, voice;   // sfx: stings only (not muffled by slow-mo)
         AudioLowPassFilter lp;
+        const int NV = 16;
+        readonly AudioSource[] pool = new AudioSource[NV];
+        readonly AudioLowPassFilter[] poolLp = new AudioLowPassFilter[NV];
+        readonly float[] poolPitch = new float[NV], poolT = new float[NV];
+        float slowPitch = 1f;
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         string musicNow;
         float fade = 1f, duckUntil, nextAmb, slowK = 1f, lastVoice = -99f;
@@ -24,13 +33,22 @@ namespace CityBlast
         void Awake()
         {
             I = this;
-            gameObject.AddComponent<AudioListener>();
+            // the listener on its own child: a filter on the listener's object would filter everything, the music low-pass
+            // below must only touch the music sources on this object
+            var lgo = new GameObject("listener"); lgo.transform.SetParent(transform, false); lgo.AddComponent<AudioListener>();
             musA = gameObject.AddComponent<AudioSource>(); musB = gameObject.AddComponent<AudioSource>();
             foreach (var m in new[] { musA, musB }) { m.loop = true; m.playOnAwake = false; m.volume = 0; }
             lp = gameObject.AddComponent<AudioLowPassFilter>(); lp.cutoffFrequency = 22000;
             var c = new GameObject("sfx"); c.transform.SetParent(transform);
             sfx = c.AddComponent<AudioSource>(); sfx.playOnAwake = false;
             voice = c.AddComponent<AudioSource>(); voice.playOnAwake = false;
+            for (int i = 0; i < NV; i++)
+            {
+                var g = new GameObject("sfx" + i); g.transform.SetParent(transform, false);
+                pool[i] = g.AddComponent<AudioSource>(); pool[i].playOnAwake = false;
+                poolLp[i] = g.AddComponent<AudioLowPassFilter>(); poolLp[i].cutoffFrequency = 22000f;
+                poolPitch[i] = 1f; poolT[i] = -99f;
+            }
             foreach (var n in new[] { "menu", "play", "win", "lose", "unlock", "new", "hard", "horn", "beep", "birds", "crane", "pigeon", "timber-call" })
             { var a = Resources.Load<AudioClip>("Audio/" + n); if (a != null) clips[n] = a; }
             Synth();
@@ -64,6 +82,16 @@ namespace CityBlast
             float k = Mathf.Clamp01(slowK);
             lp.cutoffFrequency = k >= 0.999f ? 22000f : 500f + 6000f * k * k;
             musA.pitch = musB.pitch = 0.9f + 0.1f * k;
+            // effects: web SFX.setSlowmo (k clamped 0.1..1)
+            float ks = Mathf.Clamp(slowK, 0.1f, 1f);
+            bool slow = ks < 0.999f;
+            slowPitch = slow ? Mathf.Sqrt(ks) : 1f;
+            float cut = slow ? 900f + 3000f * (ks - 0.1f) : 22000f;
+            for (int i = 0; i < NV; i++)
+            {
+                poolLp[i].cutoffFrequency = cut; poolLp[i].lowpassResonanceQ = slow ? 1.4f : 1f;
+                if (pool[i].isPlaying) pool[i].pitch = poolPitch[i] * slowPitch;
+            }
             // random city one-shots
             if (Time.unscaledTime > nextAmb)
             {
@@ -71,7 +99,7 @@ namespace CityBlast
                 if (SoundOn && !quietTime)
                 {
                     var n = new[] { "horn", "beep", "birds", "crane", "pigeon" }[Random.Range(0, 5)];
-                    if (clips.TryGetValue(n, out var c)) { sfx.pitch = Random.Range(0.92f, 1.08f); sfx.panStereo = Random.Range(-0.6f, 0.6f); sfx.PlayOneShot(c, Mathf.Pow(10f, Random.Range(-28f, -20f) / 20f)); sfx.pitch = 1; sfx.panStereo = 0; }
+                    if (clips.TryGetValue(n, out var c)) Play(c, Mathf.Pow(10f, Random.Range(-28f, -20f) / 20f), Random.Range(0.92f, 1.08f), Random.Range(-0.6f, 0.6f));
                 }
             }
         }
@@ -93,7 +121,63 @@ namespace CityBlast
         public void Sfx(string name, float vol = 1f)
         {
             if (!SoundOn || !clips.TryGetValue("sx_" + name, out var c)) return;
-            sfx.PlayOneShot(c, vol);
+            Play(c, vol, 1f, 0f);
+        }
+
+        // a sound at a world point: panned by where it is on screen (web sndPan), pitch +-8 % unless jitter is off
+        public void Sfx(string name, float vol, Vector3 at, bool jitter = true)
+        {
+            if (!SoundOn || !clips.TryGetValue("sx_" + name, out var c)) return;
+            float pan = 0f;
+            var cam = Camera.main;
+            if (cam != null) { var v = cam.WorldToViewportPoint(at); if (v.z > 0) pan = Mathf.Clamp(v.x * 2f - 1f, -1f, 1f); }
+            Play(c, vol, jitter ? Random.Range(0.92f, 1.08f) : 1f, pan);
+        }
+
+        // one voice from the pool: a free one, else the one that started longest ago
+        void Play(AudioClip c, float vol, float pitch, float pan)
+        {
+            int best = 0; float oldest = float.MaxValue;
+            for (int i = 0; i < NV; i++)
+            {
+                if (!pool[i].isPlaying) { best = i; break; }
+                if (poolT[i] < oldest) { oldest = poolT[i]; best = i; }
+            }
+            var s = pool[best];
+            s.Stop(); s.clip = c; s.volume = Mathf.Clamp01(vol); s.panStereo = pan;
+            poolPitch[best] = pitch; s.pitch = pitch * slowPitch; poolT[best] = Time.unscaledTime;
+            s.Play();
+        }
+
+        // ------------------------------------------------------------------ density control (web index.html BUCKETS / take)
+        // per second of real time: [rate, burst]. Break sounds take their own bucket and then "all" (web matSnd).
+        static readonly Dictionary<string, float[]> BUCKETS = new Dictionary<string, float[]>
+        {
+            { "concrete", new[] { 4f, 2f } }, { "glass", new[] { 3f, 2f } }, { "steel", new[] { 2f, 1f } }, { "crate", new[] { 3f, 2f } },
+            { "concrete_crack", new[] { 3f, 2f } }, { "beam_snap", new[] { 2f, 1f } }, { "glass_shatter", new[] { 3f, 2f } }, { "steel_clang", new[] { 2f, 1f } },
+            { "pancake", new[] { 5f, 2f } }, { "gravel", new[] { 1f, 1f } }, { "all", new[] { 8f, 3f } }
+        };
+        readonly Dictionary<string, float[]> tok = new Dictionary<string, float[]>();   // [tokens, last time]
+        public int limited;   // sounds the buckets dropped (web AUD.stats.impactLimited)
+
+        public bool Take(string k)
+        {
+            float[] cfg;
+            if (!BUCKETS.TryGetValue(k, out cfg)) return true;
+            float now = Time.unscaledTime;
+            float[] b;
+            if (!tok.TryGetValue(k, out b)) { b = new[] { cfg[1], now }; tok[k] = b; }
+            b[0] = Mathf.Min(cfg[1], b[0] + (now - b[1]) * cfg[0]); b[1] = now;
+            if (b[0] < 1f) return false;
+            b[0] -= 1f; return true;
+        }
+
+        // web matSnd: the sound's own bucket, then the shared one
+        public void MatSfx(string bucket, string clip, float vol, Vector3 at)
+        {
+            if (!SoundOn) return;
+            if (!Take(bucket) || !Take("all")) { limited++; return; }
+            Sfx(clip, vol, at);
         }
 
         // ------------------------------------------------------------------ synthesized effects (approximations of the web synth)
@@ -121,6 +205,8 @@ namespace CityBlast
             Make("boom", 2.4f, t => { lpState += (Noise() - lpState) * (0.02f + 0.3f * Mathf.Exp(-t * 8f)); return (lpState * 2.2f * Env(t, 0.008f, 0.5f) + Sin(65f, t) * Env(t, 0.01f, 0.35f) * 0.8f + Noise() * Env(t, 0.001f, 0.03f) * 0.6f); });
             Make("crack", 0.5f, t => Noise() * Env(t, 0.001f, 0.06f) * 0.7f + Noise() * Env(Mathf.Max(0, t - 0.08f), 0.01f, 0.12f) * 0.25f);
             Make("snap", 0.35f, t => (Noise() * 0.5f + Sin(140f, t) * 0.5f) * Env(t, 0.001f, 0.05f) * 0.7f);
+            Make("glass", 0.6f, t => (Noise() * 0.35f + Sin(2600f, t) * 0.3f + Sin(4100f, t) * 0.2f + Sin(6300f, t) * 0.15f) * Env(t, 0.001f, 0.09f) * 0.5f
+                + (Sin(3300f, t) + Sin(5200f, t)) * Env(Mathf.Max(0, t - 0.06f), 0.002f, 0.12f) * 0.1f);   // web glass_shatter: bright partials 2.3-7.8 kHz
             Make("clang", 0.9f, t => (Sin(523f, t) + 0.6f * Sin(1398f, t) + 0.4f * Sin(2203f, t)) * Env(t, 0.001f, 0.25f) * 0.3f);
             Make("gravel", 0.8f, t => Noise() * (0.5f + 0.5f * Mathf.Sin(t * 90f)) * Env(t, 0.02f, 0.25f) * 0.35f);
             Make("thud", 0.4f, t => (Sin(70f, t) * 0.8f + Noise() * 0.2f) * Env(t, 0.003f, 0.09f) * 0.8f);

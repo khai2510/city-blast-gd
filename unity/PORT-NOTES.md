@@ -70,6 +70,20 @@ Khai (16/12): port the whole game to Unity; content limited to levels 1-5 for no
 
 ## 4. Web specs followed
 
+### g7 layer7 (U-19, L18 Watch Keep; also in the web data of Canal Row / Glass Spine / Floodlit Stand / Library)
+
+```
+# web: g7 sequencing block in the build (/tmp/cb-game.html:27990-28012, "layer7 = {keys, n}"), RC_KEEP (:21640, :22032),
+# L18 override src/main/wslv-lane-b.js:21 ("Watch Keep" L.layer7 {keys:["hrc"], n:2}); design: city-blast/levels-gd/DIFFICULTY-MECHANICS.md:90
+RULE: a member whose key is in layer7.keys loses at most l7max/n hp per BLAST (wave), however many TNT / impacts hit it; damage stays.
+ l7max = full hp (first hit); per wave l7d resets; eff = amount*(1-armor) unless pierce; eff = min(eff, max(0, l7max/n - l7d)); l7d += eff;
+ then plain damage(eff, pierce=true). All causes (blast, impact, crush damage) go through it; failMember calls (tip / ring / crush fail) do not.
+ n default 3 (`Y.n || 3`). L18 export: rules.layer7 {keys:["hrc"], n:2}; 4 `hrc` legs (hp 600, armor 0.05) -> 2 blasts each.
+ Web heals every member to hp0 at BLAST (v10 detonateAll :13087) but layer7 sets hp0 = hp and RC_KEEP {hrc, mdeck} keeps the damage.
+ Unity never heals at BLAST (all members keep damage between waves — a known difference for non-RC members, not touched here).
+UNITY: LevelData.cs layer7Keys/layer7N (rules.layer7); Sim.Damage (layer7 branch before hit7/armor); Member.l7max/l7d/l7w;
+ Sim.wave set by Game at Phase.Boom (Fire) and Phase.Booster (Ball/Sky), = Game.wave (web wave, ++ at wave end / rescue).
+```
 
 ### flow-ui
 

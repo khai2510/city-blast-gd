@@ -37,19 +37,22 @@ Phiếu: Claude (lead) viết 17/12 → **Lead duyệt, gửi Khai** → Figma (
 ## 4. Bố cục và tọa độ
 Đối xứng qua trục z. Hội trường A chạy dọc trục x ở phía sau, tháp T gắn giữa mặt tiền, chân tháp chìa ra trước 6 m (cổng),
 hai cánh B/C ở hai đầu quay ra trước. **Không có gì đứng trước chân tháp** (L3 cũ: sạp che chân, tester đặt nhầm lên vách).
-Ở góc xoay 45°, cánh gần camera đứng lệch sang bên, không che chân tháp (khoảng 7 m từ chân tháp tới mép trong cánh).
+**U-46 (17/12):** spec cũ (cánh z = 4, dài 9 m; chân tháp 5.5 × 5.5 sát vách) chỉ lộ 2/4 chân tháp ở mỗi dấu góc 45°: cánh gần camera che
+1 chân sau, chân sau kia nằm thẳng sau chân trước chéo đối diện. Sửa: chân tháp **5.5 × 7 m** (z −2 … 5), chân sau **cách vách trắng 1 m** (vách z −3);
+hội trường 18 → **16 m** để giữ khe 2.5 m với cánh; cánh **5 × 7 m ở (±13, 2)**. Kết quả 4/4 chân tháp + 2 cột góc trước mỗi cánh lộ ở cả hai dấu góc
+(`unity/levels-gd/occ45.py`; cánh z 0.5 … 2 đều sạch, z ≥ 3 lại che).
 
 | Toà | Bộ dựng (đề xuất) | x | z | Kích thước | Cao | Vật liệu |
 |---|---|---|---|---|---|---|
-| A Hội trường | `g7uClockHall` (mới) | 0 | −7.5 | 18 × 9 m | 15 m | gỗ |
-| T Tháp đồng hồ (thuộc A, `bg` riêng) | trong `g7uClockHall` | 0 | −0.25 | chân 5.5 × 5.5 m (z −3 … 2.5) | 30 m | gỗ |
-| B Cánh trái | `g7uWing` (mới) | −12.5 | 4 | 5 × 9 m (dọc z) | 13 m | gỗ |
-| C Cánh phải | `g7uWing` | 12.5 | 4 | 5 × 9 m | 13 m | gỗ |
-Pad tâm (0, 0), r 25; góc xa nhất ≈ 17.2 m (cánh). Khe: hội trường (x ±9, z −12 … −3) – cánh (x 10 … 15, z −0.5 … 8.5) ≥ 2.5 m theo z, 1 m theo x (chéo, không chạm). Tháp cao 30 m đổ ra sau từ z −3 phủ hết bề sâu hội trường (9 m). Tháp được tính là một toà để chấm (id riêng, như "A" có bid riêng) nếu builder cho phép;
+| A Hội trường | `g7uClockHall` (mới) | 0 | −7.5 | 16 × 9 m | 15 m | gỗ |
+| T Tháp đồng hồ (thuộc A, `bg` riêng) | trong `g7uClockHall` | 0 | 1.5 | chân 5.5 × 7 m (x ±2.75, z −2 … 5), thân 5.5 × 5.5 m | 30 m | gỗ |
+| B Cánh trái | `g7uWing` (mới) | −13 | 2 | 5 × 7 m (dọc z) | 13 m | gỗ |
+| C Cánh phải | `g7uWing` | 13 | 2 | 5 × 7 m | 13 m | gỗ |
+Pad tâm (0, 0), r 25; góc xa nhất ≈ 16.5 m (cánh). Khe: hội trường (x ±8, z −12 … −3) – cánh (x 10.5 … 15.5, z −1.5 … 5.5) 2.5 m theo x; chân tháp – cánh 7.75 m. Tháp cao 30 m đổ ra sau từ z −2 phủ hết bề sâu hội trường (tới z ≈ −32). Tháp được tính là một toà để chấm (id riêng, như "A" có bid riêng) nếu builder cho phép;
 không thì gộp vào A. Thân: A ≈ 120, T ≈ 90, B/C ≈ 45 → ≈ 300.
 
 ## 5. Kết cấu theo bài học
-- T: 4 chân cách 5.5 m (> 5 m, mỗi TNT 1 chân). Hai chân sau nằm ngay mép vách hội trường nhưng **là cột sẫm riêng**, không phải vách.
+- T: 4 chân cách 5.5 m (ngang) / 7 m (dọc) (> 5 m, mỗi TNT 1 chân). Hai chân sau đứng **trước vách hội trường 1 m** (góp ý U-44: ở 393 px chạm nhầm vách), cột sẫm riêng, có thanh chống chéo về vách.
   Luật nghiêng: 2 chân cạnh nhau một mặt → tháp đổ về mặt đó. Thân tháp + tầng đồng hồ + chóp là khối rời trên cổng.
 - Vách trắng của A và thân tháp (`wwall`/`mdW`) **không chịu lực**: TNT lên vách bung ván và kính, không làm tháp hay hội trường sập.
   Đây là chỗ đặt "độ khó" của bài học; chỗ khác để dễ.
@@ -62,9 +65,9 @@ không thì gộp vào A. Thân: A ≈ 120, T ≈ 90, B/C ≈ 45 → ≈ 300.
 3. Bẻ 2 chân sau: tháp ngả vào giữa hội trường, hội trường gãy đôi → "tháp đổ có ích". Bẻ 2 chân bên: tháp nằm dọc sân và quật vào một cánh (cũng có ích, ít hơn).
 
 ## 7. Chuỗi wow (thắng mẫu, 1 lần BLAST, 8 TNT)
-1. 2 TNT ở 2 chân sau của T (sát vách trắng, nhưng là cột sẫm); 2 TNT ở 2 cột chân trước đầu phải của A (dự phòng); 2 TNT mỗi cánh B, C.
+1. 2 TNT ở 2 chân sau của T (cột sẫm, trước vách trắng 1 m); 2 TNT dự phòng ở cột góc trước-trái của A (x −8, z −3: lộ ở góc web; ở góc Unity cũ bị cánh B che, đầu phải thì ngược lại; không bắt buộc); 2 TNT mỗi cánh B, C (2 cột góc mặt trước).
 2. B, C sụp ra ngoài; tháp ngả ra sau, chóp đỏ và tầng đồng hồ đập xuyên giữa mái hội trường.
-3. Hội trường gãy đôi ở giữa, hai nửa gập vào chỗ gãy; nửa phải đổ hẳn nhờ 2 cột đã gãy.
+3. Hội trường gãy đôi ở giữa, hai nửa gập vào chỗ gãy; nửa trái đổ hẳn nhờ góc đã gãy.
 8/10 TNT = 80 %. Nếu cú đè đủ mạnh thì A không cần TNT: 6/10.
 
 ## 8. Tester (bài riêng)

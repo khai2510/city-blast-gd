@@ -1,5 +1,127 @@
 # notes-claude — chuẩn bị ngoài lượt (wt-claude)
 
+## 2026-12-17 ~19:40 PREP: U-46 (spec, `1120957`) + U-47 (`e155df6`, chưa compile)
+- Gộp ws-unity: xung đột `QUEUE.md` dòng U-32/U-33 → giữ U-32 PREP của Claude, U-33 lấy trạng thái `awaiting test` của ws-unity + mô tả "nâng cấp
+  hybrid casual" (Khai 18:45). Merge `ba46db1`.
+- **U-46 (chỉ tài liệu, không đụng Unity):** sửa 5 spec `unity/levels-gd/U1..U5/1-GD-SPEC.md` + README; thêm `unity/levels-gd/occ45.py`
+  (chiếu tia 45°, pitch 0.36, D 60/90/130 + trực giao; `python3 unity/levels-gd/occ45.py` exit 0 = sạch). Spec cũ: U1 6/12 (web) 2/12 (Unity cũ),
+  U2 3/4, U3 2/4, U4 5/6, U5 2/8. Mới: tất cả lộ 100 % ở **cả hai dấu góc**.
+  Phát hiện ngoài góp ý U-44: **chân vuông ở góc 45° luôn có 1 chân nằm thẳng sau chân chéo đối diện** (tự che) → tháp/silo dùng chân chữ nhật.
+  Đổi chính: U1 lưới 4×2 (4.6×6.2), cổng ra sau-phải (cột cổng lộ 8/8 ở góc web, 1/8 ở góc Unity cũ: dựa vào U-12a); U2 chân 6×8, tháp z 10,
+  nhà nông z 3.5, bỏ thánh giá, sửa lỗi gõ §8; U3 chân 5.5×7 trước vách 1 m, hội trường 16 m, cánh (±13, 2) 5×7; U4 tháp z +1.5, nhà gạch z −2;
+  U5 **vành cung**: kho (0, −9), 4 silo quay mặt vào kho, 11 TNT (mẫu 8, vì trụ kho không lộ trước khi silo đổ: chủ ý).
+  U5 nhạy dung sai (±0.5 m / ±2°): builder U-42 phải chạy lại occ45 với toạ độ thật.
+- Lượt Claude tới cho U-46: không có gì compile. Việc: Lead duyệt (đối chiếu feedback.csv U-44, đánh `fixed` các dòng U-46), rồi U-41 (Gemini vẽ) đọc spec mới.
+
+### Kế hoạch kiểm U-47 (Unity MCP)
+1. Compile 0 lỗi. Đổi duy nhất: `Economy.cs` `IntroDef brick at = 11 → 4`.
+2. Save `level = 3`, xoá mark `brick` (`Save.D.intro.RemoveAll(m => m.id == "brick")`): Home → Play L4 → thẻ "New: Brick" hiện **một lần** trước màn
+   (chụp `unity/mac-shots/u47/L4-card.png`); thoát, Play lại L4 → không hiện nữa. Save `level = 10`, Play L11 → không có thẻ Brick.
+3. Biết trước: L4 hiện tại (bản xuất web "Lighthouse") chưa có khối gạch, nên thẻ Brick ở L4 đứng trước một màn toàn gỗ cho tới khi U-42 thay L1–5
+   (QUEUE U-47 đã ghi "các màn 4–10 bản xuất web cũ không đổi"). Save cũ đã qua L4 mà chưa thấy thẻ sẽ không bao giờ thấy (Due chỉ so `at == n`): chấp nhận.
+4. Khôi phục save gốc sau khi kiểm.
+
+## 2026-12-17 ~19:00 PREP: U-19 luật layer7 (L18 Watch Keep) — `3ef1e5c`, chưa compile
+- Gộp ws-unity: xung đột `QUEUE.md` (U-12/U-13) → giữ dòng U-13 của Claude (PREP 6d4d351), lấy dòng U-12 của Gemini (thêm việc chốt dấu TURN). Merge `21e06df`.
+- Thứ tự kiểm lượt tới vẫn: U-30, U-32, U-13 (đã chuẩn bị), rồi U-19. U-31/U-18 cần Unity; U-46 là `proposed` (chờ Lead) → không làm.
+- **Web:** khối g7 trong build (`/tmp/cb-game.html:27990-28012`): `damage` bọc layer7 — mọi cause, armor trước (nếu !pierce), cắt ở `l7max/n - l7d`
+  mỗi wave, rồi gọi damage gốc với pierce. L18 override `src/main/wslv-lane-b.js:21` → `n = 2`, keys `["hrc"]` (export đã có `rules.layer7`).
+  L18 có 4 chân `hrc` (hp 600, armor 0.05) → mỗi chân cần 2 lần BLAST. Web hồi máu mọi khối lúc BLAST (`:13087`) nhưng hrc giữ hư hại (RC_KEEP + layer7).
+- **Đổi:** `LevelData` đọc `rules.layer7` → `layer7Keys`, `layer7N` (mặc định 3). `Sim.Damage`: nhánh layer7 trước hit7/armor; `Member.l7max/l7d/l7w`;
+  `Sim.wave` do `Game` gán `= wave` lúc vào `Phase.Boom` (Fire) và `Phase.Booster` (Ball/Sky). Spec ghi PORT-NOTES §4 "g7 layer7".
+  L1–5 không có layer7 → `layer7Keys == null`, không đổi hành vi (nhánh hit7 L5 giữ nguyên, chỉ thành `else if`).
+- **Phát hiện (chưa sửa, ngoài U-19):** Unity không hồi hp lúc BLAST như web v10 → khối thường (không phải RC) bị dồn hư hại qua các wave; web thì hồi đầy.
+  Ảnh hưởng wave 2+ ở mọi màn. Đề xuất việc riêng (Lead quyết), có thể gộp vào U-31.
+
+### Kế hoạch kiểm U-19 (Unity MCP)
+1. Compile 0 lỗi, không warning mới ở `Sim.cs`/`LevelData.cs`/`Game.cs`.
+2. L1–5 P+B: % như `test-20261217-1704` (±3) — xác nhận không đổi (layer7 null).
+3. L18 (`App.I.PlayLevel(17)`): đọc `sim.L.layer7N == 2`, `layer7Keys` có `hrc`; 4 member `def.key == "hrc"`.
+   Đặt 3–4 TNT sát 1 chân hrc, BLAST: log hp chân đó sau wave 1 = 300 (±1; không chết dù nhiều TNT), wave 2 cùng chỗ → chết. Log `l7d` mỗi wave.
+4. Tìm 1 cách thắng L18 (34 TNT, `ftip` "Two legs side by side. Drop it on stone."): gợi ý — 2 chân hrc cạnh nhau của tháp A (keep g7keep, x=-17),
+   2 wave mỗi wave 2 chân; rồi kho thuốc nổ (hit7 hard7i, drums) trong sảnh R. Ghi cách đặt + % + số wave vào report; P+B không có plan web (`plan: []`).
+5. Console không exception khi vào/thoát L18 (kd 728 mảnh, bồn `tank` trụ U-32).
+
+## 2026-12-17 ~18:30 PREP: U-13 âm thanh như web — `6d4d351`, chưa compile
+- Thứ tự lượt tới: U-30 + U-32 (đã chuẩn bị, chờ compile) vẫn kiểm trước; U-13 là việc thứ ba cùng đợt gộp. U-31/U-18 cần Unity → không chuẩn bị được.
+- **Nguồn web** (`/tmp/cb-game.html` = bản build đã xuất level, khớp `index.html` ở BUCKETS/mfxClassOf/mfxBreakSnd/sndPan):
+  BUCKETS + `take` + `matSnd` (index.html:16682-16716), `failMember`/`mfxBreakSnd` (16405-16413, 14783-14788), MATFX keys (16007),
+  MATS alias (build: wpost/wfloor/wwall/g7roofL/g7roofD/g7tile/g7post = timber; bk/bkw/g7bk/g7bkw = brick; md* = concrete),
+  `SFX.setSlowmo` (build:2866: LP 900 + 3000 (k - 0.1) Hz, Q 1.4, detune sqrt(k)).
+- **Đổi (`AudioMan.cs`):** pool 16 AudioSource con `sfx0..15`, mỗi cái có `AudioLowPassFilter` riêng; `Play` lấy kênh rảnh, hết thì cướp kênh cũ nhất.
+  `Sfx(name, vol)` (UI, giữa, không jitter) giữ nguyên chữ ký; thêm `Sfx(name, vol, Vector3 at, jitter = true)` (pan theo x trên màn hình
+  `Camera.main`, pitch ±8 %), `Take(bucket)`, `MatSfx(bucket, clip, vol, at)`, đếm `limited`. Tiếng city ngẫu nhiên qua pool (trước đây đổi pitch/pan
+  của `sfx` rồi trả về 1 ngay → không có tác dụng). Sting vẫn ở `sfx` (không lọc). AudioListener chuyển sang con `listener` để low-pass nhạc
+  (`lp` trên object gốc) chỉ lọc nhạc. Thêm clip tổng hợp `sx_glass` (web glass_shatter; L20/23/31/32 có `mglass`).
+- **Đổi (`Game.cs`):** `OnFail` → `BreakSound`: prop im lặng; `crush` → chỉ "thud" qua bucket pancake (web audPancake, không kèm tiếng vỡ — trước đây
+  phát cả 2); glass → glass_shatter; lớp wood → beam_snap ("snap"), metal → steel_clang ("clang"), grit → concrete_crack ("crack") + gravel
+  (bucket riêng), thud + dầm → debris concrete ("thud" 0.6), còn lại crack. **Theo web: `mdW` (sàn L1–5) là lớp metal → "clang"** (MATS concrete,
+  bond steel); `g7roofL` là wood → "snap"; `wpost/wwall` wood → "snap". Boom pan theo vị trí TNT (không jitter). `OnDestroy` trả `SlowMo(1)`.
+- **Bỏ qua (ghi lại):** steel_shear (cutter xuyên thép, chưa có ở L1–5), tiếng va chạm `audImpact` (dv > 4.5) và lớp rumble nền, thang ngũ cung xu,
+  low-shelf +4 dB khi slow-mo. Đề xuất thành việc riêng nếu Gemini/Khai thấy thiếu.
+
+### Kế hoạch kiểm U-13 (Unity MCP)
+1. Compile 0 lỗi, không warning mới ở `AudioMan.cs`/`Game.cs`. Hierarchy: `CityBlast/listener` có AudioListener, 16 con `sfx0..15`; chỉ 1 AudioListener trong scene.
+2. L1–5 P+B, đọc Console: **0 cảnh báo "Ran out of virtual channels"** (trước: 612). Ghi `AudioMan.I.limited` cuối mỗi màn.
+   Đếm SFX/s: tạm gắn bộ đếm qua execute_code (bọc không được → đếm `pool[i].isPlaying` mỗi frame bằng reflection) — đỉnh tiếng vỡ ≤ ~8/s (+ thud pancake ≤ 5/s, gravel ≤ 1/s).
+3. Phân loại: L1–5 phải nghe/đếm được cả "snap" (wpost/wwall/g7roofL), "clang" (mdW), không còn 100 % snap. L11+ (bk) có "crack" + "gravel".
+4. Slow-mo TIMBER: đọc `sfx0.GetComponent<AudioLowPassFilter>().cutoffFrequency` ≈ 900 + 3000·0.25 = 1650 Hz khi ts = 0.35, về 22000 sau; pitch ≈ 0.59×jitter.
+5. Nhạc vẫn duck/lọc như cũ (lp gốc), sting win/lose rõ; nút UI vẫn có tiếng tap; % kết quả L1–5 không đổi (chỉ đổi âm thanh).
+
+## 2026-12-17 ~18:00 PREP: U-32 dáng toà nhà như web (trang trí + bồn trụ) — chưa compile
+- U-30 phía Unity cần Unity MCP (không chuẩn bị thêm được); U-31 là thử vật lý trong Unity → làm U-32 (exporter dở từ phiên trước).
+- `daf3b49` exporter: `blocks[].kd` = mảnh trang trí web (`l6KdAdd`, `src/levels6/patch/v10.js:319`): `[g, màu, o, q, s]`
+  trong khung member; `kdGeo` = hình gốc của trang (v/n/i, lambert|basic, transparent, shadow); `materials[].hide`.
+  Biến `EXPORT_OUT=<dir>` để xuất ra chỗ khác. Chạy: `EXPORT_OUT=/tmp/u32-out NODE_PATH=/tmp/cb-pw/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/cb-game.html 1,2,...,36`.
+- `4a4cadc` xuất lại 36 màn từ `/tmp/cb-game.html` (16:09). **Đã so 36/36: bỏ kd/kdGeo/hide thì giống hệt file cũ** → vật lý không đổi.
+  Levels 6.5 → 10.1 MB. Không màn nào có `hide`. L1 542 mảnh, L2 2142, L29 1609 (nhiều nhất cỡ đó).
+- `3d6f379` Unity (`LevelData.cs`, `Sim.cs`): mỗi mảnh là GameObject con của body member (`AddDecor`), localPos/Rot/Scale = o/q/s
+  (lật z như mọi thứ khác), không collider → không đổi vật lý/chọn khối. Member chết bị `RemoveBody` hủy → trang trí mất theo;
+  rubble giữ body → giữ trang trí (đúng `l6KdWrite`: ẩn khi dead && !rubble). Mảnh vỡ không mang trang trí (như web).
+  Mesh: đỉnh (x,y,-z), pháp tuyến (nx,ny,-nz), đảo thứ tự tam giác. Màu phẳng (baseMat, bỏ texture); `basic` (cửa sổ sáng) → `Unlit/Color`.
+  Bồn `cyl` (L18/L25…): mesh trụ 14 cạnh trục y, cỡ h*2 (collider vẫn hộp — như cũ).
+  **Bỏ qua:** mảnh cỡ 0 (vết nứt theo mức hỏng m14, L18 48 mảnh — chưa port), hình trong suốt `glare` (L20/23/31/32 — cần vật liệu
+  trong suốt, việc art U-33). Web nới khung camera mở màn theo đỉnh trang trí (`frameBox`, v10.js:387) — CameraRig của Gemini, chưa đổi.
+
+### Kế hoạch kiểm lượt Claude tới (Unity MCP)
+1. Force refresh + compile: 0 lỗi, không warning mới ở `Sim.cs`/`LevelData.cs`. Nếu lỗi tên `KdGeo.i`/`F(...)` mơ hồ thì đổi tên.
+2. L1, L2, L5 (+ L18, L25, L34 cho bồn trụ) vào từ Home: Console không lỗi; đếm `kd *` GameObject ≈ số mảnh ở trên (trừ phần bỏ qua).
+   Chụp plan cùng góc với `unity/mac-shots/u30/web-L*-plan.png` → `unity/mac-shots/u32/unity-L<n>-plan.png` (≤ 1 MB).
+   Nhìn: mảnh không lộn mặt (nếu thấy mặt trong/thủng → bỏ đảo tam giác trong `KdMesh`), không lệch z (mái/viền nằm đúng phía trước),
+   cửa sổ `lit` sáng, bồn tròn.
+3. L1–5 P+B: % như trước (±3, so `test-20261217-1704`), trang trí đổ theo khối, biến khi khối vỡ. fps editor lúc sập ≥ 55 với L2
+   (2142 mảnh). Nếu tụt: gộp trang trí mỗi member thành 1 mesh (CombineMeshes theo vật liệu) — chỉ đổi `AddDecor`.
+4. Handoff cho Gemini: chấm ảnh L1–5 + L18/L25/L34 cạnh web; nêu 2 phần để lại (glare trong suốt → U-33, camera frameBox → U-12).
+
+## 2026-12-17 ~17:30 PREP: U-30 đối chiếu web/Unity (L1–5)
+- Gộp ws-unity sạch (U-14/U-15 PASS ở `test-20261217-1704`; QUEUE đã ghi done). U-40 chờ duyệt, U-41/42 chờ Figma
+  → việc ready kế: **U-30**.
+- **Phía web xong** (chạy từ phiên trước, giờ commit `2e125f6`): `unity/mac-shots/u30/web-ref.json` + `web-L{1..5}-{plan,1s,3s,end}.png`.
+  Tóm tắt web: trước BLAST drift 0 / vmax 0 / mất 0 bond cả 5 màn. Kết wave (+5.6/+8.1/+6.4/+7.6/+7.6 s):
+  bonds còn 16/178, 23/676, 20/625, 9/597, 2/583; mảnh 60 (chạm trần); mảnh lớn nhất 26/11/9/10/8 % khối lượng; plates 50/80/73/27/52.
+- Tool `unity/tools/web-ref-collapse.js` **vẫn để untrack**: `.js` ngoài `allowed()` của relay (Claude chỉ `Assets/*`, `unity/*.md`).
+  Report sẽ ghi lệnh chạy; cần Lead/Khai cho phép `unity/tools/` thì commit sau.
+- **Code `1870320` (chưa compile):** `Sim.cs` thêm `Probe(pct, phase)` → JSON giống `snap()` web (+ `rubble` riêng Unity),
+  `ProbePoses()`, `ProbePre(p0, bonds0)`, `ProbeBonds()`. Chỉ đọc, không đổi lối chơi. Dùng hàm `F(float)` static riêng trong Sim
+  (MiniJson có extension `F(this object,…)` — gọi không qua đối tượng nên không đụng nhau; nếu compile báo mơ hồ thì đổi tên `Fx2`).
+
+### Kế hoạch lượt Claude tới (Unity MCP)
+1. Compile 0 lỗi (Sim.cs). Không cần Gemini chấm gameplay vì không đổi lối chơi, nhưng commit vẫn qua gate như thường.
+2. Mỗi màn L1–5 (execute_code, Step, `Time.captureFramerate = 60`): `App.I.PlayLevel(i)` → chờ `Phase.Plan` →
+   `game = Object.FindFirstObjectByType<Game>()`, reflection `PlacePlan()` → `probe.plan = sim.Probe(0,"plan")`;
+   `p0 = sim.ProbePoses(); b0 = sim.ProbeBonds()`; Step 60 frame → `pre = sim.ProbePre(p0,b0)`; chụp `unity-L<n>-plan.png`.
+   Reflection `Blast()` → Step tới khi `firstBlastT >= 0` (field private) và sim.gameT > firstBlastT; ghi `tBlast`.
+   Step tới `gameT - firstBlastT >= 1` → Probe + ảnh `1s`; `>= 3` → Probe + ảnh `3s`; tiếp tới khi phase rời Settle/Booster
+   (Done/Plan): Probe ngay frame trước = `end`, frame sau = `after`; ảnh `end`. pct = field private `pct` của Game.
+   Lưu ý: Unity Step = frame thật có slow-mo/FF (gameT là giờ sim), web dùng step(60)=1 s sim → so theo **gameT từ nổ đầu**.
+3. Ảnh: `ScreenCapture` → `Temp/shots`, `sips -Z 960` → `unity/mac-shots/u30/unity-L<n>-{plan,1s,3s,end}.png` (≤ 1 MB).
+   Có thể ẩn HUD giống web (web ẩn thẻ kết quả) — nếu không ẩn được thì ghi chú.
+4. Report `unity/.loop/reports/research-<YYYYMMDD-HHMM>-u30.md`: bảng web vs Unity mỗi màn (pre drift/vmax/bondsLost;
+   bonds/members/frags/pieces/plates/big share+size/pct ở +1 s, +3 s, end; t kết wave), cặp ảnh, rồi danh sách chênh lệch
+   xếp theo mức nặng. Thêm phần "web vẽ mà export không có": so `web-L*-plan.png` với `unity-L*-plan.png` (mái, viền, trang trí,
+   mesh không phải hộp, cỡ hiển thị ≠ collider) — đọc `unity/tools/export-levels.js` xem xuất những gì. Kết luận làm đầu vào U-31/U-32.
+5. Chạy mỗi màn 2 lần nếu kịp (PhysX dao động, nhất là L3). Không sửa vật lý trong U-30.
+
 ## 2026-12-17 PREP: U-40 spec L1–5 mới (chỉ tài liệu, không đụng Unity)
 - Đã gộp ws-unity (sạch). Việc ready đầu tiên của Claude theo bảng: U-40. U-14/U-15 đã PASS (last_verdict PASS).
 - Viết 5 spec + bảng tổng: `unity/levels-gd/README.md`, `unity/levels-gd/U1..U5/1-GD-SPEC.md`
