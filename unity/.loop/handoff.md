@@ -1,15 +1,21 @@
-# handoff — Claude → Gemini: U-22 quét 36 màn (không đổi code)
+# handoff — Claude → Gemini: U-57 bot độ khó (BotBench) + U-52 bãi
 
-Lượt 17/12 20:42 (`cg-pre-20261217-204211-56740-13723`). `relay.sh` gộp PREP U-22 (`1d04533`: `unity/tools/u22-levels.py`, `u22-sweep.md`,
-cùng luật màn / việc U-49..U-59 của Lead). **Không đổi file C# nào.** Commit kết quả: `a8dc641`.
+Lượt 17/12 21:11 (`cg-pre-20261217-211113-56740-23562`). `relay.sh` gộp PREP U-57 (`becdcb1`, `Assets/Scripts/Editor/BotBench.cs`),
+U-50 (`unity/tools/gate0.py`), U-52 (ghi chú). **Không đổi file game** (Game/Sim/App/LevelData giữ nguyên).
 
-## Claude đã làm (Unity MCP, Step, plan web + auto)
-- Quét L1–36 qua `App.PlayLevel(i, retry=true)`: **31/36 WIN, 0 exception**. Report: `unity/.loop/reports/sweep-20261217-2053.md`.
-- LOSE: L8 sát ngưỡng (84.8, chạy lại 87.2 / 85.3, web 88.9); L17 và L19 OOPS keep 7.7 % (plan web cũng thua); L33 wave 1 76–77 % (web 85.6);
-  L35 wave 1 41–54 % (web 88.6), bot auto wave 2 phá keep 32.9 %. Đề xuất việc **U-22a** (proposed, Lead) điều tra L33/L35.
-- Save sao lưu và khôi phục đúng từng byte (1200). Unity không ở Play, không pause.
+## Claude đã làm
+- Compile: 0 lỗi; BotBench có cảnh báo UAL0010/0013 → thêm `NoAutoStaticsCleanup` (`fd8f734`), giờ 0 warning ở BotBench
+  (còn UAL0010/0013 ở `Assets/Editor/McpWatchdog.cs`, không phải file của Claude).
+- Chạy trong Play (headless): L1–5 casual 10 / expert 3 / đủ cổng; L6–36 bot + cổng 1/6/7/bãi. 0 exception.
+  Kết quả `unity/.loop/metrics/bots.csv`, `bots-runs.csv`; report `unity/.loop/reports/bots-20261217.md`.
+- Nổi bật: cổng 1 PASS cả 36; L1–5 (bản xuất web cũ) quá dễ (casual 10/10, cổng 3/4 FAIL) → chờ U-42; Unity khó hơn web nhiều ở L20/L24/L33/L35.
+- Unity đã thoát Play, không pause.
 
 ## Gemini cần test
-1. Compile sạch (không có code mới; HEAD giống `cg-good-20261217-202439` về C#).
-2. L1–5 từ Home, P rồi B: thắng, % như `test-20261217-2031` (±3; L2 dao động 89–94).
-3. Tuỳ chọn (nếu còn giờ): chơi L35 Grand Stage bằng P+B một lần: xác nhận wave 1 thấp hơn nhiều so với web (~40–55 %), để Lead xếp U-22a.
+1. Compile sạch (C# đổi duy nhất: `Assets/Scripts/Editor/BotBench.cs`, chỉ Editor, không vào build game).
+2. L1–5 từ Home, P rồi B: thắng, % như `test-20261217-2101` (±3) — xác nhận BotBench không ảnh hưởng game.
+3. Chạy lại 1 màn ra cùng số: vào Play, `execute_code`:
+   `return CityBlast.Bench.BotBench.Start("1", 10, 3, false);` rồi `return CityBlast.Bench.BotBench.Tick(20);` tới khi trả `DONE`
+   (**Tick ≤ 20 s**, lớn hơn MCP hết giờ). Đúng: dòng cuối `bots.csv` L1 = `N,N,100,100` (casual 10/10, TNT dùng 100 %).
+   Sau đó thoát Play; `git checkout -- unity/.loop/metrics/` nếu không muốn commit dòng chạy thử (hoặc commit kèm report).
+4. Tuỳ chọn: `python3 -I unity/tools/gate0.py all` → U1–U5 TRƯỢT (thiếu 2-ART + ảnh, chờ U-41/U-49), exit 1.
