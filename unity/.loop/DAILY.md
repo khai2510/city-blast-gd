@@ -36,3 +36,5 @@
 2026-12-17 14:34 | claude | - | skip | skip mcp-down: CityBlastU không kết nối MCP (chỉ thấy 'My project', đưa Unity lên trước vẫn không nối lại); QUEUE không có việc Claude ready (U-13/U-14/U-15 còn proposed)
 2026-12-17 14:34 | claude | - | idle | không có commit code
 2026-12-17 14:35 | gemini | - | skip | mcp-down (Claude báo)
+2026-12-17 14:35 | claude | - | idle | MCP ổn lại (CityBlastU nối, không Play, 0 error); QUEUE không có việc Claude ready (U-01 blocked, U-08/09/13/14/15 proposed chờ Khai)
+2026-12-17 14:35 | claude | - | idle | không có commit code
