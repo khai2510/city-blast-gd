@@ -41,3 +41,4 @@
 2026-12-17 14:51 | gemini | - | idle | build: merge only touched notes-gemini.md; MCP OK (CityBlastU), compile 0 errors, not in Play; no ready Gemini art task (U-12/15/16 proposed, waiting for Khai) and 2/2 R&D quota done today
 2026-12-17 14:51 | gemini | - | idle | không có commit code
 2026-12-17 14:52 | claude | - | idle | build: merge only touched notes-claude.md; MCP OK (CityBlastU), compile 0 errors, not in Play/paused; no ready Claude task (U-01 blocked, U-08/09/13/14/15 proposed, waiting for Khai)
+2026-12-17 14:52 | claude | - | idle | không có commit code
