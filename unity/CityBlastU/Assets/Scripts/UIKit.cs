@@ -110,6 +110,7 @@ namespace CityBlast
 
             g.AddComponent<GraphicRaycaster>();
             root = (RectTransform)g.transform;
+            Canvas.ForceUpdateCanvases();
 
             if (EventSystem.current == null)
             {
@@ -356,7 +357,8 @@ namespace CityBlast
         }
 
         // ---------------------------------------------------------------- tiny tweens (unscaled time)
-        public static Coroutine Run(IEnumerator e) { return runner.StartCoroutine(e); }
+        public static Coroutine Run(IEnumerator e) { return runner != null ? runner.StartCoroutine(e) : null; }
+        public static void Stop(Coroutine c) { if (runner != null && c != null) runner.StopCoroutine(c); }
 
         public static IEnumerator Tween(float dur, Action<float> f)
         {
@@ -371,10 +373,10 @@ namespace CityBlast
 
         public static void Bump(Transform t, float k = 1.15f, float dur = 0.18f)
         {
-            if (t != null) Run(Tween(dur, x => t.localScale = Vector3.one * (1f + (k - 1f) * Mathf.Sin(x * Mathf.PI))));
+            if (t != null) Run(Tween(dur, x => { if (t != null) t.localScale = Vector3.one * (1f + (k - 1f) * Mathf.Sin(x * Mathf.PI)); }));
         }
 
-        // toast (bottom-centre pill, 1.6 s)
+        // toast (bottom-centre pill, 1.6 s) — dedicated sortingOrder 20 so newly built screens/modals never cover it
         static UnityEngine.UI.Text toastT;
         static UnityEngine.UI.Image toastBg;
         static Coroutine toastC;
@@ -386,26 +388,32 @@ namespace CityBlast
                 toastBg = Img("toast", root, "pill-level", new Color(0.14f, 0.18f, 0.36f, 0.94f));
                 Place(toastBg.rectTransform, new Vector2(0.5f, 0.22f), Vector2.zero, new Vector2(320, 44));
                 toastBg.raycastTarget = false;
+                var tc = toastBg.gameObject.AddComponent<Canvas>();
+                tc.overrideSorting = true;
+                tc.sortingOrder = 20;
                 toastT = Txt("t", toastBg.transform, "", 18, Color.white, false, TextAnchor.MiddleCenter);
                 Stretch(toastT.rectTransform, 18f, 4f, 18f, 4f);
             }
             toastBg.transform.SetAsLastSibling();
             toastT.text = s;
             toastBg.gameObject.SetActive(true);
+            var tcActive = toastBg.GetComponent<Canvas>();
+            if (tcActive != null) { tcActive.overrideSorting = true; tcActive.sortingOrder = 20; }
             var cg = toastBg.GetComponent<CanvasGroup>();
             if (cg == null) cg = toastBg.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
-            if (toastC != null) runner.StopCoroutine(toastC);
+            if (toastC != null) Stop(toastC);
             toastC = Run(ToastRun(cg));
         }
 
         static IEnumerator ToastRun(CanvasGroup cg)
         {
+            if (cg == null) yield break;
             cg.alpha = 1;
             float t = 0;
-            while (t < 1.6f) { t += Time.unscaledDeltaTime; yield return null; }
-            yield return Tween(0.3f, x => cg.alpha = 1 - x);
-            cg.gameObject.SetActive(false);
+            while (t < 1.6f) { if (cg == null) yield break; t += Time.unscaledDeltaTime; yield return null; }
+            yield return Tween(0.3f, x => { if (cg != null) cg.alpha = 1 - x; });
+            if (cg != null) cg.gameObject.SetActive(false);
         }
 
         // coin pill (coin icon + number), used on Home, Map, Upgrades, HUD, Lose card
@@ -464,11 +472,19 @@ namespace CityBlast
         public float maxWidth = UI.MaxContentWidth;
         Rect lastSafe;
         Vector2 lastScreen;
+        float lastParentW = -1f;
 
         void OnEnable() { ApplyNow(); }
+        void OnRectTransformDimensionsChange()
+        {
+            var p = transform.parent as RectTransform;
+            if (p != null && Mathf.Abs(p.rect.width - lastParentW) > 0.5f) ApplyNow();
+        }
         void LateUpdate()
         {
-            if (Screen.safeArea != lastSafe || lastScreen.x != Screen.width || lastScreen.y != Screen.height) ApplyNow();
+            var p = transform.parent as RectTransform;
+            float pw = p != null ? p.rect.width : -1f;
+            if (Screen.safeArea != lastSafe || lastScreen.x != Screen.width || lastScreen.y != Screen.height || Mathf.Abs(pw - lastParentW) > 0.5f) ApplyNow();
         }
 
         public void ApplyNow()
@@ -479,12 +495,14 @@ namespace CityBlast
             var parent = r.parent as RectTransform;
             if (parent == null || Screen.width <= 0 || Screen.height <= 0) return;
 
+            float rawParentW = parent.rect.width;
+            lastParentW = rawParentW;
             float xMin = lastSafe.xMin / Screen.width;
             float xMax = lastSafe.xMax / Screen.width;
             float yMin = lastSafe.yMin / Screen.height;
             float yMax = lastSafe.yMax / Screen.height;
 
-            float parentW = parent.rect.width > 1f ? parent.rect.width : UI.Size.x;
+            float parentW = rawParentW > 1f ? rawParentW : UI.Size.x;
             float safeW = parentW * (xMax - xMin);
             if (maxWidth > 0f && safeW > maxWidth)
             {

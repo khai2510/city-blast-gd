@@ -21,7 +21,9 @@ namespace CityBlast
         public RectTransform root;
         RectTransform col;
         UnityEngine.UI.Text tntN, meterPct, coinN, tipT, captionT, targetTxt;
-        RectTransform tntCard, meter, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR;
+        RectTransform tntCard, meter, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
+        readonly List<GameObject> fxLayers = new List<GameObject>();
+        readonly List<Coroutine> fxCoros = new List<Coroutine>();
         UnityEngine.UI.Image meterFillImg, notchImg, flash, vignette, blastImg;
         UnityEngine.UI.Button blastBtn;
         public readonly Dictionary<string, UnityEngine.UI.Button> chips = new Dictionary<string, UnityEngine.UI.Button>();
@@ -41,6 +43,7 @@ namespace CityBlast
 
         public void Build(LevelData L, int levelIdx)
         {
+            ClearFx();
             if (root != null) Destroy(root.gameObject);
             chips.Clear();
             chipBadge.Clear();
@@ -131,10 +134,10 @@ namespace CityBlast
             UI.Stretch(meterPct.rectTransform);
             meter.gameObject.SetActive(true);
 
-            // Tip speech bubble (padded cleanly)
+            // Tip speech bubble (placed cleanly below the 85% targetTag at y=-135 so it never overlaps)
             var bub = UI.Img("tip", band, "bubble");
             tip = bub.rectTransform;
-            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0, -118), new Vector2(260, 74), new Vector2(0.5f, 1));
+            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0, -142), new Vector2(260, 74), new Vector2(0.5f, 1));
             bub.pixelsPerUnitMultiplier = 2.6f;
             tipT = UI.Txt("t", tip, "", 15, C.Body, false, TextAnchor.MiddleCenter);
             tipT.resizeTextForBestFit = true; tipT.resizeTextMinSize = 12; tipT.resizeTextMaxSize = 16;
@@ -151,7 +154,8 @@ namespace CityBlast
 
             // Concentric rounded-rect bottom dock (R_outer = 17px wrapping R_inner = 11px DETONATE! — ZERO corner pinch!)
             var dock = UI.Img("dock", bot, "ui-dock-gameplay");
-            UI.Place(dock.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 42f), new Vector2(280f, 66f), new Vector2(0.5f, 0));
+            dockR = dock.rectTransform;
+            UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0, 42f), new Vector2(280f, 66f), new Vector2(0.5f, 0));
 
             var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans");
             hintPill.raycastTarget = false;
@@ -247,8 +251,8 @@ namespace CityBlast
 
         public void Wiggle(string key)
         {
-            if (chips.TryGetValue(key, out var b))
-                UI.Run(UI.Tween(0.35f, x => b.transform.localRotation = Quaternion.Euler(0, 0, 12f * Mathf.Sin(x * Mathf.PI * 4) * (1 - x))));
+            if (chips.TryGetValue(key, out var b) && b != null)
+                UI.Run(UI.Tween(0.35f, x => { if (b != null) b.transform.localRotation = Quaternion.Euler(0, 0, 12f * Mathf.Sin(x * Mathf.PI * 4) * (1 - x)); }));
         }
 
         int lastTnt = -1;
@@ -264,6 +268,7 @@ namespace CityBlast
         {
             if (blastR == null) return;
             blastR.gameObject.SetActive(visible);
+            if (dockR != null) dockR.sizeDelta = new Vector2(visible ? 280f : 100f, 66f);
             blastBtn.interactable = armed;
             if (placeHintR != null) placeHintR.gameObject.SetActive(visible && !armed);
             if (blastImg != null) blastImg.sprite = UI.S(armed ? "ui-btn-red-rect" : "ui-btn-red-dim");
@@ -283,10 +288,20 @@ namespace CityBlast
         public void PopBlast() { UI.Run(PopGlow()); }
         IEnumerator PopGlow()
         {
-            yield return UI.Tween(0.45f, x => blastR.localScale = Vector3.one * (x < 0.6f ? Mathf.Lerp(0.4f, 1.15f, x / 0.6f) : Mathf.Lerp(1.15f, 1f, (x - 0.6f) / 0.4f)));
-            for (int i = 0; i < 3; i++) yield return UI.Tween(0.5f, x => blastImg.color = Color.Lerp(Color.white, C.Gold, Mathf.Sin(x * Mathf.PI)));
+            var r = blastR;
+            var img = blastImg;
+            yield return UI.Tween(0.45f, x => { if (r != null) r.localScale = Vector3.one * (x < 0.6f ? Mathf.Lerp(0.4f, 1.15f, x / 0.6f) : Mathf.Lerp(1.15f, 1f, (x - 0.6f) / 0.4f)); });
+            for (int i = 0; i < 3; i++)
+            {
+                if (img == null) yield break;
+                yield return UI.Tween(0.5f, x => { if (img != null) img.color = Color.Lerp(Color.white, C.Gold, Mathf.Sin(x * Mathf.PI)); });
+            }
         }
-        public void GlowBlast() { UI.Run(UI.Tween(0.5f, x => blastImg.color = Color.Lerp(Color.white, C.Gold, Mathf.Sin(x * Mathf.PI)))); }
+        public void GlowBlast()
+        {
+            var img = blastImg;
+            if (img != null) UI.Run(UI.Tween(0.5f, x => { if (img != null) img.color = Color.Lerp(Color.white, C.Gold, Mathf.Sin(x * Mathf.PI)); }));
+        }
 
         public void Meter(float pct, bool show)
         {
@@ -328,16 +343,19 @@ namespace CityBlast
         public void Flash(float a) { flashV = Mathf.Max(flashV, Mathf.Min(Save.D.rm ? 0.15f : 0.85f, a)); }
         public void Vignette(bool on) { if (vignette != null) vignette.color = new Color(0.05f, 0.03f, 0.1f, on ? 0.65f : 0f); }
 
-        public void Caption(string s) { UI.Run(CaptionRun(s)); }
+        public void Caption(string s) { if (captionT != null) UI.Run(CaptionRun(s)); }
         IEnumerator CaptionRun(string s)
         {
-            captionT.text = s; captionT.color = C.Timber;
+            var ct = captionT;
+            if (ct == null) yield break;
+            ct.text = s; ct.color = C.Timber;
             yield return UI.Tween(0.9f, x =>
             {
-                captionT.transform.localScale = Vector3.one * UI.PopIn(Mathf.Min(1, x / 0.5f));
-                captionT.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, x < 0.7f ? 1 : 1 - (x - 0.7f) / 0.3f);
+                if (ct == null) return;
+                ct.transform.localScale = Vector3.one * UI.PopIn(Mathf.Min(1, x / 0.5f));
+                ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, x < 0.7f ? 1 : 1 - (x - 0.7f) / 0.3f);
             });
-            captionT.text = "";
+            if (ct != null) ct.text = "";
         }
 
         void Update()
@@ -351,12 +369,21 @@ namespace CityBlast
         }
 
         public void Hide(bool h) { if (cg != null) { cg.alpha = h ? 0 : 1; cg.blocksRaycasts = !h; } }
-        public void Teardown() { if (root != null) Destroy(root.gameObject); root = null; }
+        public void ClearFx()
+        {
+            for (int i = 0; i < fxCoros.Count; i++) UI.Stop(fxCoros[i]);
+            fxCoros.Clear();
+            for (int i = 0; i < fxLayers.Count; i++)
+                if (fxLayers[i] != null) Destroy(fxLayers[i]);
+            fxLayers.Clear();
+        }
+        public void Teardown() { ClearFx(); if (root != null) Destroy(root.gameObject); root = null; }
 
         public void Confetti(int n, Color[] pal)
         {
             if (Save.D.rm) return;
             var layer = UI.Full("confetti", UI.root); layer.SetAsLastSibling();
+            fxLayers.Add(layer.gameObject);
             for (int i = 0; i < n; i++)
             {
                 var p = UI.Rect("c", layer, pal[UnityEngine.Random.Range(0, pal.Length)]); p.raycastTarget = false;
@@ -375,20 +402,22 @@ namespace CityBlast
         }
 
         static readonly string[] FW = { "#FF1A8C", "#FF2424", "#FF7A00", "#FFC800", "#A8FF00", "#00E85C", "#00E1FF", "#2F5BFF", "#9B30FF", "#FF2EF0" };
-        public void Fireworks() { if (!Save.D.rm) UI.Run(FireworksRun()); }
+        public void Fireworks() { if (!Save.D.rm) { var c = UI.Run(FireworksRun()); if (c != null) fxCoros.Add(c); } }
 
         IEnumerator FireworksRun()
         {
             var layer = UI.Full("fireworks", UI.root); layer.SetAsLastSibling();
+            fxLayers.Add(layer.gameObject);
             Vector2[] at = { new Vector2(0.22f, 0.76f), new Vector2(0.78f, 0.76f), new Vector2(0.5f, 0.84f) };
             for (int i = 0; i < 10; i++)
             {
+                if (layer == null) yield break;
                 var a = at[i % 3] + new Vector2(UnityEngine.Random.Range(-0.08f, 0.08f), UnityEngine.Random.Range(-0.05f, 0.05f));
                 UI.Run(Burst(layer, a));
                 yield return new WaitForSecondsRealtime(0.15f);
             }
             yield return new WaitForSecondsRealtime(2.4f);
-            Destroy(layer.gameObject);
+            if (layer != null) Destroy(layer.gameObject);
         }
 
         IEnumerator Burst(RectTransform layer, Vector2 at)

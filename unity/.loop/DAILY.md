@@ -42,3 +42,5 @@
 2026-12-17 14:51 | gemini | - | idle | không có commit code
 2026-12-17 14:52 | claude | - | idle | build: merge only touched notes-claude.md; MCP OK (CityBlastU), compile 0 errors, not in Play/paused; no ready Claude task (U-01 blocked, U-08/09/13/14/15 proposed, waiting for Khai)
 2026-12-17 14:52 | claude | - | idle | không có commit code
+2026-12-17 15:15 | gemini | U-17 | done | unity: [U-17] art: fix Home cold-start layout, Map/HUD overlaps, UI tween null-safety, Toa
+2026-12-17 15:22 | claude | cg-good-20261217-151526-24261-27471 | pass | chấm PASS (unity/.loop/reports/test-20261217-1515.md)
