@@ -70,8 +70,9 @@ allowed(){
   in_list "$f" $FORBID && return 1
   in_list "$f" $LOOPDOCS "unity/.loop/notes-$who.md" && return 0
   [ "$role" = test ] && return 1                      # lượt test chỉ ghi report/ảnh/ghi chú
+  case "$f" in unity/levels-gd/*) return 0;; esac     # spec, bản vẽ, số liệu màn: cả hai bên (Khai 17/12)
   if [ "$who" = gemini ]; then in_list "$f" $ART $SHARED; return $?; fi
-  case "$f" in unity/CityBlastU/Assets/*|unity/*.md) return 0;; esac   # claude: gameplay (+art nếu việc ghi rõ)
+  case "$f" in unity/CityBlastU/Assets/*|unity/*.md|unity/tools/*) return 0;; esac   # claude: gameplay (+art nếu việc ghi rõ)
   return 1
 }
 
