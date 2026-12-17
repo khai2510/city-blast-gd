@@ -21,11 +21,12 @@ Code không thuộc về một người: việc thuộc phần nào thì ngườ
 
 | Phần | Ai sửa | File (trong `unity/CityBlastU/Assets/`) |
 | --- | --- | --- |
-| **Art** | Gemini | `Resources/UI/`, `Resources/Home/`, `Resources/Cards/`, `Resources/Fonts/`, `Resources/Shaders/`, `Editor/` (tool sinh art), `Scripts/CityBackdrop.cs`, `Scripts/Fx.cs`, `Scripts/UIKit.cs` |
-| **Gameplay** | Claude | `Scripts/Sim.cs`, `Game.cs`, `LevelData.cs`, `CameraRig.cs`, `App.cs`, `Boot.cs`, `Pointer.cs`, `Save.cs`, `Economy.cs`, `Services.cs`, `AudioMan.cs`, `MiniJson.cs`, `Resources/Levels/`, `Resources/Audio/`, `Scenes/` |
+| **Art** | Gemini | `Resources/UI/`, `Resources/Home/`, `Resources/Cards/`, `Resources/Fonts/`, `Resources/Shaders/`, `Editor/` (tool sinh art), `Scripts/CityBackdrop.cs`, `Scripts/Fx.cs`, `Scripts/UIKit.cs`, `Scripts/CameraRig.cs` (góc nhìn, khung hình, zoom, rung; Khai 17/12) |
+| **Gameplay** | Claude | `Scripts/Sim.cs`, `Game.cs`, `LevelData.cs`, `App.cs`, `Boot.cs`, `Pointer.cs`, `Save.cs`, `Economy.cs`, `Services.cs`, `AudioMan.cs`, `MiniJson.cs`, `Resources/Levels/`, `Resources/Audio/`, `Scenes/` |
 | **Chung** | ai có việc | `Scripts/Hud.cs`, `Screens.cs`, `Overlays.cs`: Gemini chỉ phần nhìn (màu, sprite, vị trí, cỡ chữ); Claude phần logic (luồng, số, điều kiện). Việc cần cả hai → tách 2 việc trong QUEUE |
 
 - Người dựng ≠ người chấm (RULES §10): commit của Claude do Gemini test (giờ lẻ); commit của Gemini do Claude test (đầu lượt giờ chẵn kế tiếp, ghi `reports/test-<thời gian>.md` dòng đầu `VERDICT:`; lượt đó Claude không làm việc riêng).
+- `CameraRig.cs` thuộc art nhưng giữ nguyên tên và tham số các hàm public mà `Game.cs`/`App.cs`/`Pointer.cs` gọi (`Setup`, `Frame`, `Drag*`, `Pinch*`, `Wheel`, `Boom`, `SmallBoom`, `Timber`, `ResetFraming`…); cần đổi chúng → việc cho Claude.
 - File mới đặt vào phần nào thì theo phần đó; không rõ → hỏi trong NEEDS_REVIEW. Bảng này đổi chỉ khi Khai đồng ý.
 
 ## 3. Lịch (giờ máy Mac)
