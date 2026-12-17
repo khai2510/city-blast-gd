@@ -1,6 +1,6 @@
 // City Blast! physics + damage model, ported from the web build (src/checkpoints base + levels6 + g7 engine, runtime state
-// exported by unity/tools/export-levels.js). One fixed step = one Physics.Simulate(dt) driven from Update (max 2 steps per
-// frame, the excess time is dropped, as the web build does), so physics ms can be timed exactly.
+// exported by unity/tools/export-levels.js). One fixed step = `subSteps` x Physics.Simulate(dt / subSteps) (U-31) driven from
+// Update (max 2 steps per frame, the excess time is dropped, as the web build does), so physics ms can be timed exactly.
 //
 //   bonds    BondMode.Spring (default): ConfigurableJoint, all 6 axes free with a position drive (spring k, critical damper)
 //            = the web's Rapier generic joint with ForceBased motors. The load is measured exactly as the web measures it
@@ -49,6 +49,7 @@ namespace CityBlast
         public bool alive = true;
         public float peak, capMul = 1f;   // capMul: a booster shock loosens a bond (x0.55, never below x0.4)
         public string why;
+        public int over;                  // U-31: consecutive live steps over capacity (see Sim.bondDebounce)
     }
 
     public class Group
@@ -84,6 +85,21 @@ namespace CityBlast
         public Action<Member> onLand;           // a member came down (dropped > 1.3 m, below y 2): landing dust
         public int targetCount;
         public int wave;   // U-19: the BLAST (wave) the damage belongs to; Game sets it when a volley / booster goes off (web `wave`)
+
+        // U-31 knobs (public: the Unity turn tunes them live over MCP, then fixes the defaults here). Defaults = the behaviour
+        // before U-31. Why: a bond's load is its anchor separation x k (k 3e8 N/m for concrete), so ~1 mm of solver error is a
+        // full concrete tension capacity. The web's Rapier world runs 12 solver substeps per 1/60 s step (TGS-soft,
+        // numSolverIterations 12); PhysX here runs one PGS solve per step (ProjectSettings m_SolverType 0), so after a blast
+        // the joint error is much larger and nearly every bond fails at once (U-30: 0-12 % bonds alive at +1 s, web 74-93 %).
+        public int subSteps = 1;          // Physics.Simulate(dt / subSteps) this many times per game step; bonds checked once per step, as the web
+        public float bondStrength = 1f;   // global multiplier on every bond capacity (Khai 17/12: "chắc hơn bản web cũng được")
+        public int bondDebounce = 1;      // a bond fails after this many consecutive steps over capacity (1 = at once, as the web) ...
+        public float bondSnap = 3f;       // ... or at once when the load is over bondSnap x capacity
+        public float SubDt { get { return (L != null ? L.dt : 1f / 60f) / Mathf.Max(1, subSteps); } }
+        // U-31 diagnostics: bond failures by reason, member failures by cause, since Build and within 1 s of the first blast
+        public readonly Dictionary<string, int> bondBreaks = new Dictionary<string, int>(), bondBreaks1s = new Dictionary<string, int>();
+        public readonly Dictionary<string, int> memberFails = new Dictionary<string, int>(), memberFails1s = new Dictionary<string, int>();
+        public float firstBoomT = -1f, peakU;
 
         GameObject root;
         Mesh cube;
@@ -150,8 +166,8 @@ namespace CityBlast
             live = false;
             for (int s = 0; s < 60; s++) Step();
             foreach (var m in blocks) if (m.rb != null && !m.anchor) { m.rb.linearVelocity = Vector3.zero; m.rb.angularVelocity = Vector3.zero; m.rb.Sleep(); }
-            foreach (var b in links) b.peak = 0;
-            gameT = 0; live = true; acc = 0; calmSteps = 0;
+            foreach (var b in links) { b.peak = 0; b.over = 0; }
+            gameT = 0; live = true; acc = 0; calmSteps = 0; peakU = 0;
         }
 
         void OnDestroy() { Clear(); }
@@ -160,6 +176,33 @@ namespace CityBlast
         {
             if (root != null) { root.SetActive(false); Destroy(root); }   // inactive now: out of the physics scene this frame
             blocks.Clear(); frags.Clear(); links.Clear(); groups.Clear(); timers.Clear(); crushQueue.Clear(); firedAt.Clear();
+            bondBreaks.Clear(); bondBreaks1s.Clear(); memberFails.Clear(); memberFails1s.Clear(); firstBoomT = -1f; peakU = 0;
+        }
+
+        // U-31: count a bond / member failure (all time, and within 1 s of the first blast)
+        void Tally(Dictionary<string, int> all, Dictionary<string, int> early, string why)
+        {
+            if (!live) return;
+            if (why == null) why = "?";
+            int n; all.TryGetValue(why, out n); all[why] = n + 1;
+            if (firstBoomT >= 0 && gameT - firstBoomT <= 1f) { early.TryGetValue(why, out n); early[why] = n + 1; }
+        }
+
+        // U-31: {"bond":{why:n},"bond1s":{..},"fail":{cause:n},"fail1s":{..},"peakU":x,"subSteps":n,"bondStrength":x,"stepMs":x}
+        public string ProbeBreaks()
+        {
+            var sb = new System.Text.StringBuilder("{");
+            Action<string, Dictionary<string, int>> put = (name, d) =>
+            {
+                sb.Append('"').Append(name).Append("\":{");
+                bool first = true;
+                foreach (var kv in d) { if (!first) sb.Append(','); first = false; sb.Append('"').Append(kv.Key).Append("\":").Append(kv.Value); }
+                sb.Append("},");
+            };
+            put("bond", bondBreaks); put("bond1s", bondBreaks1s); put("fail", memberFails); put("fail1s", memberFails1s);
+            sb.Append("\"peakU\":").Append(F(peakU)).Append(",\"subSteps\":").Append(subSteps).Append(",\"bondStrength\":").Append(F(bondStrength))
+              .Append(",\"bondDebounce\":").Append(bondDebounce).Append(",\"stepMs\":").Append(F(stepMsAvg)).Append('}');
+            return sb.ToString();
         }
 
         PhysicsMaterial PM(string key, float fric, float rest)
@@ -413,7 +456,8 @@ namespace CityBlast
             foreach (var o in blocks) if (o.rb != null && !o.anchor) { o.sleeping = o.rb.IsSleeping(); if (!o.sleeping) o.vPrev = o.rb.linearVelocity; }
             foreach (var o in frags) if (o.rb != null) { o.sleeping = o.rb.IsSleeping(); if (!o.sleeping) o.vPrev = o.rb.linearVelocity; }
             crushQueue.Clear();
-            Physics.Simulate(dt);
+            int ns = Mathf.Max(1, subSteps); float sdt = dt / ns;   // U-31: substeps (web Rapier: 12 per step)
+            for (int s = 0; s < ns; s++) Physics.Simulate(sdt);
             gameT += dt;
             if (!live) return;
             maxSpeed = 0;
@@ -470,7 +514,7 @@ namespace CityBlast
                 float sh2 = 0; for (int i = 0; i < 3; i++) if (i != d.n) { float x = Comp(f, i); sh2 += x * x; }
                 shear = Mathf.Sqrt(sh2); moment = tq.magnitude;
             }
-            float cm = l.capMul;
+            float cm = l.capMul * bondStrength;
             float ua = axial > 0 ? axial / (d.t * cm) : -axial / (d.c * cm), us = shear / (d.s * cm), um = moment / (d.m * cm);
             l.why = ua >= us && ua >= um ? (axial > 0 ? "tension" : "crush") : us >= um ? "shear" : "moment";
             return Mathf.Max(ua, Mathf.Max(us, um));
@@ -482,15 +526,18 @@ namespace CityBlast
             for (int i = 0; i < links.Count; i++)
             {
                 var l = links[i]; if (!l.alive) continue;
-                if (l.a.dead || l.b.dead) { BreakLink(l); continue; }
+                if (l.a.dead || l.b.dead) { BreakLink(l); Tally(bondBreaks, bondBreaks1s, "dead"); continue; }
                 alivBonds++;
                 bool sa = l.a.anchor || l.a.rb == null || l.a.rb.IsSleeping(), sb = l.b.anchor || l.b.rb == null || l.b.rb.IsSleeping();
-                if (sa && sb) continue;
+                if (sa && sb) { l.over = 0; continue; }
                 float u = BondLoad(l);
                 if (u > l.peak) l.peak = u;
-                if (u > 1f)
+                if (u > peakU) peakU = u;
+                if (u <= 1f) { l.over = 0; continue; }
+                l.over++;
+                if (l.over >= bondDebounce || u >= bondSnap)
                 {
-                    BreakLink(l);
+                    BreakLink(l); Tally(bondBreaks, bondBreaks1s, l.why);
                     if (l.why == "crush") { if (IsColumn(l.a)) crushQueue.Add(l.a); if (IsColumn(l.b)) crushQueue.Add(l.b); }
                 }
             }
@@ -565,6 +612,7 @@ namespace CityBlast
             // v15 BASE hinge: the far line holds for `hold` s after the tip started
             if (G != null && G.done && G.d.hold > 0 && (cause == "crush" || cause == "impact") && gameT < G.t + G.d.hold && G.far != null && G.far.Contains(b)) return;
             b.dead = true;
+            Tally(memberFails, memberFails1s, cause);
             foreach (var l in b.links) BreakLink(l);
             onFail?.Invoke(b, cause);
             Fragment(b, cause);
@@ -601,7 +649,7 @@ namespace CityBlast
         void FailRaw(Member b, string cause)   // the web's fm0: fail without the base hook (the hinge check still applies)
         {
             if (b.dead) return;
-            b.dead = true; foreach (var l in b.links) BreakLink(l); onFail?.Invoke(b, cause); Fragment(b, cause);
+            b.dead = true; Tally(memberFails, memberFails1s, cause); foreach (var l in b.links) BreakLink(l); onFail?.Invoke(b, cause); Fragment(b, cause);
         }
 
         void Go(Group G, List<Member> lost)
@@ -722,6 +770,7 @@ namespace CityBlast
         {   // Blast Power upgrade: powerMul() d / p / r
             float dmg = L.tntDmg * Economy.PowD, I0 = L.tntImp * Economy.PowP, R = L.tntRadius * Economy.PowR;
             firedAt.Add(origin);
+            if (firstBoomT < 0) firstBoomT = gameT;   // U-31 diagnostics
             // 1) game damage (charges never damage the protected building)
             for (int i = blocks.Count - 1; i >= 0; i--)
             {
@@ -987,7 +1036,7 @@ namespace CityBlast
         void Check(Collision c)
         {
             if (sim == null || m.dead || c.collider == ground) return;
-            float F = c.impulse.magnitude / Time.fixedDeltaTime;
+            float F = c.impulse.magnitude / sim.SubDt;   // U-31: the impulse of one Simulate call (a substep)
             if (F >= sim.L.crushN) sim.QueueCrush(m);
         }
     }
