@@ -35,7 +35,7 @@ Nguồn duy nhất cho thứ ra mắt, bậc và dải độ khó từng màn: S
 - 6 cơ chế mới (đá/thùng bẫy 53, thứ tự đợt 62, ray 67, tường chắn 72, tấm đúc 77, bồn 82): **Khai xem sau**. Chưa làm, chưa thêm vào game (NONEW).
 - **83–100 làm sau cùng**, bàn lại khi tới.
 
-**Khai chốt 18/12 (sửa 11:5x): L1–5 phải PHÊ, không phải fair.** Ngưỡng thắng game giữ 85 %. Đặt đúng lời giải thì toà đổ TB ≥ 90 % trên ≥ 10 lượt Unity (không lấy số web), ≥ 9/10 lượt thắng ngay đợt 1; 1 lượt lẻ cần đợt 2 không phải FAIL. Ưu tiên cảm giác: sập to, dây chuyền nhanh, nổ đã mắt; dễ, không đòi lời giải chính xác.
+**Khai chốt 18/12 (sửa 11:5x): L1–5 phải PHÊ, không phải fair.** Ngưỡng thắng game giữ 85 %. Đặt đúng lời giải thì toà đổ TB ≥ 90 % trên ≥ 10 lượt Unity (không lấy số web), ≥ 9/10 lượt thắng ngay đợt 1; 1 lượt lẻ cần đợt 2 không phải FAIL. Ưu tiên cảm giác: sập to, dây chuyền nhanh, nổ đã mắt; dễ, không đòi lời giải chính xác. **Sửa 18/12 15:0x (Khai): từ L3 không cần thắng ngay đợt 1** — người chơi đặt một ít, bấm BLAST, rồi đặt tiếp; nhiều đợt là bình thường. Từ L3 chỉ cần 10/10 lượt thắng trong số đợt màn cho phép, TB ≥ 90 %; đo kiểu chơi nhiều đợt (đặt – BLAST – đặt tiếp), không ép đặt hết bom trong 1 đợt. L1–L2 (dạy) vẫn nên thắng ở đợt 1.
 
 **Khai chốt 18/12 14:4x: từ L3 trở đi toà đặt thẳng trên đất, vật liệu chắc hơn, nhiều bom hơn (≥ 15 quả).** L1–L2 giữ toà trên chân để dạy bài học chân. Bài học chân/cột về sau chỉ dùng khi màn đó ra mắt cơ chế cần nó (U-70, U-76).
 
