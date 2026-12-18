@@ -507,3 +507,15 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
      - Collapse (4 TNT chân giữa `C:x+` + BLAST): xác nhận mảnh vỡ thân `g7uCsCore` ra gạch đỏ + bụi gạch, phòng đồng hồ `g7uCsHead` vỡ ra đá kem + bụi đá sáng, camera đứng yên `Δpos = 0.0000 m`, `0` lỗi Console.
    - Chấm `U-51` & `U-59` L11 vào `unity/.loop/metrics/feedback.csv`, viết `unity/.loop/reports/research-20261219-u43-L11.md`, cập nhật `QUEUE.md` & `handoff.md`.
 3. Kiểm xem Khai đã duyệt việc nào trong nhóm `proposed` (`U-77c`, `U-89`, `U-90`, `U-38`) chưa; nếu có thì làm thêm tối đa tổng `≤ 3` mã U/lượt.
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 03:4x (`U-43`/`U-51`/`U-59` L11 `Clock Spire` + `U-61b` art polish)
+- Đã gộp 2 commit PREP (`02d5aa41`, gồm `58393611` skin L11), chạy `refresh_unity`: **0 error / 0 warning** dự án, `10/10` shader `hasError=False`, Console `0 error / 0 warning` trong và sau Play mode.
+- **`U-43`/`U-51`/`U-59` L11 `Clock Spire` (`3820d518`):** kiểm chứng Unity `Phone 1080×1920` — `64/64 g7uCsCore` (`tx-brick`, `Fx.Brick`), `16/16 g7uCsHead` (`tx-stone`, `Fx.Stone`), frags khi sập `35/35` gạch ở giữa sập & `52` gạch + `8` đá (`0` khác) ở cuối màn, khung `rend x [0.122, 0.862] y [0.161, 0.866]`, `fog 0.0 %`, `PropCount = 92`, `Camera.Render = 0.83 / 0.98 / 1.03 ms`, `Δcam = 0.0000 m / 0.0000°`, `PlacePlan` thắng Đ1 `92.5 %`. Chấm `U-51`/`U-59` L11 = `25/25` (KHỚP 4/4 hạng mục chính) vào `metrics/feedback.csv`, xuất `reports/research-20261219-u43-L11.md` + 4 ảnh `mac-shots/u43-L11/`.
+- **`U-61b` art polish (`f63bbb95`, theo handoff Claude #2/#3 & `test-20261219-0321.md` §4):**
+  - Vẽ lại `Assets/Resources/UI/ui-ic-white-shield.png` (`V3ChromeGenerator.MakeShieldIcon`) sang dáng khiên hiệp sĩ đỉnh nhọn viền dày nửa đặc – nửa trống (`shield.lefthalf.filled`), đọc rõ ngay là khiên ở `17 px` cả màu đậm (L30) lẫn đỏ `#A8161B` (L28 `24%`, hết hẳn dáng trái tim/mũi tên).
+  - Tạo mới `Assets/Resources/UI/ui-ic-white-warn.png` (+ `.meta`) tam giác cảnh báo bo tròn khoét `!` sắc nét (`V3ChromeGenerator.MakeWarnIcon`) và thêm 2 icon hai bên chữ `"Hard!"` / `"Boss!"` trong `Hud.BuildU61b` (chỉ phần nhìn, giữ nguyên 100 % logic/thời lượng `1.2 s` & `blocksRaycasts = false`, `CartoonOutline` tự đổ viền + `!` đúng màu `C.HardOl` / `C.BossOl`). Ảnh kiểm chứng: `mac-shots/u61b-art/L{8-banner,30-banner,28-chip-red}.png`.
+- Đã khôi phục Save gốc khớp từng byte (`len = 654, exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode (`isPlaying = False`).
+- **Chuẩn bị lượt PREP kế tiếp:** chờ Claude đẩy L12–L15 (`U-83`) để làm skin `U-43` cho từng màn mới ngay trong PREP; khi Khai duyệt các mục `proposed` (`U-77c`, `U-89`, `U-90`, `U-38`) thì ưu tiên triển khai.
