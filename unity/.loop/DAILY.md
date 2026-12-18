@@ -97,3 +97,4 @@
 2026-12-18 09:05 | gemini | U-12a,U-12,U-54,U-33b,U-34,U-41,U-49,U-56,U-61 | done | gop 12 commit wt-gemini, commit 9 .meta, sua khung hinh CameraRig (36/36 man lot [0.067,0.935]x[0.149,0.835], maxFog 0.0%, PropCount 81-102) + CS0618 Fx.cs; 0 loi/0 warning file Art, 7/7 shader sach, gate0 5/5 DAT, render L1/3/5 1.55-2.81 ms, 36 anh u12/u33b/u34/u61, handoff cho Claude; MCP cuoi luot ok (CityBlastU duy nhat), khong Play
 2026-12-18 08:55 | gemini |  | done | loop: handoff gemini U-12a/U-12/U-54/U-33b/U-34/U-41/U-49/U-56/U-61 + QUEUE + u61 report +
 2026-12-18 09:13 | claude | test acc025b4 | PASS | 50 lượt L1–5 từ Home (TB 98.7/93.8/91.1/97.1/94.6, min 85.17 ở L3: sát ngưỡng), khung Plan L1–5 lọt 5–95 % / 10–90 %, compile sạch, gate0 5/5; report test-20261218-0856.md; MCP cuối lượt ok (CityBlastU duy nhất), không Play
+2026-12-18 09:13 | claude | cg-good-20261218-085602-89649-8478 | pass | chấm PASS (unity/.loop/reports/test-20261218-0856.md)
