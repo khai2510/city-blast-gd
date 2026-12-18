@@ -809,4 +809,74 @@
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
+
+  // ==================================================================================================================
+  // U9 · Wedge Tower (slot 9, U-62 / U-76: on the ground, brick, rest level, the Wrecking Ball shown first): a 45 m brick office tower on
+  // a triangular plot, the rounded nose toward the camera, rows of cream-framed windows, a cream stone shop storey, a heavy cornice crown
+  // with a green dome over the nose. Spec unity/levels-gd/U9 (PA a). The base tip rule falls along an axis toward the lost pier, so the
+  // triangle is a RIGHT triangle with the right angle at the nose: both legs are axis faces the 45° camera sees (x+ and z+), the
+  // hypotenuse is the back. 4 TNT on the x+ mid pier and it falls +x onto the house on its right; on the z+ mid pier, +z onto the house in
+  // front-left. The crown (two top sections) is its own body group (P.bg0 + 1) resting on the shaft, twice as heavy: the Ball knocks it
+  // off backward, and in a fall it lands as one heavy block.
+  // Members: a square brick podium (the ground storey, 3 x 3 piers, P.n x P.n hard deck cells), then a staircase of hidden core cells
+  // (cells i + j <= n - 1 counted from the nose; cell P.L / P.n <= 2.9 m so a lying column is under the 1.5 m "down" line), dressed
+  // as the triangle. Origin = the nose corner; the plot runs to -x and -z.
+  // ==================================================================================================================
+  var K9 = { brick:0xA9563E, brickD:0x86412F, cream:0xEADFC6, creamD:0xCDBF9F, glass:0x3E4C5A, lit:0xFFE3A3, roof:0x55636F, dome:0x5E9C86, domeD:0x467A68 };
+  // the shaft is a hollow office block (CORE_WG of solid brick: its 84 m2 plan is twice L6's drum, the podium piers carry it); the crown twice that
+  var CORE_WG = 0.15, bkD = MEMBERS.bk && MEMBERS.bk.density ? MEMBERS.bk.density : 1900;
+  MEMBERS.g7uWgCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_WG, hide:true }); MATS.g7uWgCore = MATS.bk || MATS.concrete;
+  MEMBERS.g7uWgHead = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_WG*2, hide:true }); MATS.g7uWgHead = MATS.bk || MATS.concrete;
+  V5_PARTS.g7uWedge = function(P){
+    var n0 = blocks.length, n = P.n || 4, Lg = P.L || 11.6, cw = Lg/n, gh = P.gh || 6.0, ns = P.ns || 6, sh = P.sh || 5.0, hs = P.hs || 2, hh = P.hh || 4.5;
+    var chp = P.chp || 8, pw = P.pw || 1.0, MT = api.mat("brick"), bg0 = P.bg0 || 141, i, j, k, f, cells = [];
+    for(i = 0; i < n; i++) for(j = 0; j < n; j++) if(i + j <= n - 1) cells.push([-(i + 0.5)*cw, -(j + 0.5)*cw, i, j]);
+    var base = addBlock(-Lg/2, -0.25, -Lg/2, Lg + 1.6, 0.5, Lg + 1.6, "base", {anchor:true}); kd(base, "box", K9.creamD, -Lg/2, 0.1, -Lg/2, Lg + 1.4, 0.2, Lg + 1.4);
+    // the ground storey is a SQUARE podium (L x L, 3 x 3 brick piers, a hard deck per grid cell): its far pier row is a straight hinge, so
+    // the tower falls along the axis. (A triangular ground storey tipped about its single far pier and swung diagonally: the top went
+    // back-right, the foot kicked forward onto the house in front.) The back half of its roof is a terrace with a parapet.
+    var g = H.boxSt({ y0:0, h:gh, hx:Lg/2, hz:Lg/2, cx:-Lg/2, cz:-Lg/2, nx:3, nz:3, pw:pw, mw:0.9, fl:0, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[n, n], dk:0.5, tp:K9.cream, td:K9.creamD, tw:K9.cream });
+    g.piers.forEach(function(p){ kd(p, "box", K9.creamD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);
+      for(var c = 0; c < 4; c++) kd(p, "ibox", K9.creamD, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });
+    g.walls.forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]), hgt = 2*w.half[1], front = w.a1face === "x+" || w.a1face === "z+";
+      if(front){ onF(w, "box", K9.creamD, 0, -hgt*0.05, L*0.78, hgt*0.62, 0.08); onF(w, "box", K9.glass, 0, -hgt*0.05, L*0.7, hgt*0.55, 0.1); }   // shop window
+      onF(w, "box", K9.brickD, 0, hgt*0.38, L, 0.6, 0.12); });                                                                                    // fascia
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; var x = d.spawn.x, z = d.spawn.z, w = 2*d.half[0] + 0.03;
+      kd(d, "box", K9.creamD, x, gh - 0.2, z, w, 0.4, w);
+      if(x + z < -Lg){ if(x < -Lg + cw) kd(d, "box", K9.cream, -Lg + 0.15, gh + 0.45, z, 0.3, 0.9, w); if(z < -Lg + cw) kd(d, "box", K9.cream, x, gh + 0.45, -Lg + 0.15, w, 0.9, 0.3); } });   // terrace parapet
+    // the shaft (bg0) and the crown (bg0 + 1): one hidden core column per cell and section
+    var y = gh, secs = [];
+    function section(y0, h, key, fl, col){ var cs = []; cells.forEach(function(c){ var q = mem(key, c[0], y0 + h/2, c[1], cw - 0.02, h - 0.02, cw - 0.02, fl, c[2], c[3], col);
+      q.hp = q.hp0 = q.hp*chp; cs.push(q); }); return cs; }
+    // the skin of one section (decor on the column under each piece): the two faces cell by cell, the hypotenuse as slanted slabs, the round nose
+    // (kq yaw +PI/4 turns a box's long x axis onto the hypotenuse direction (1, 0, -1): the line x + z = -L, from (0, -L) to (-L, 0))
+    var hyp = Math.PI/4, hl = cw*Math.SQRT2;
+    function skin(cs, y0, h, rows, crown){ var wall = crown ? K9.cream : K9.brick;
+      for(var t = 0; t < n; t++){ var u = -(t + 0.5)*cw, hX = H.near(cs, -cw/2, u), hZ = H.near(cs, u, -cw/2), hx = u, hz = -Lg - u, hH = H.near(cs, hx, hz);
+        kd(hX, "box", wall, 0.12, y0 + h/2, u, 0.24, h, cw + 0.01); kd(hZ, "box", wall, u, y0 + h/2, 0.12, cw + 0.01, h, 0.24);
+        kq(hH, "box", wall, hx - 0.08, y0 + h/2, hz - 0.08, hl + 0.05, h, 0.24, hyp);                                                     // the back (hypotenuse)
+        for(var r = 0; r < rows; r++){ var wy = y0 + (r + 0.55)*h/rows, lt = (t + r + Math.round(y0)) % 4 === 0, wh = crown ? h/rows*0.62 : h/rows*0.56;
+          kd(hX, "box", K9.cream, 0.26, wy, u, 0.06, wh + 0.3, cw*0.55 + 0.3); kd(hX, lt ? "lit" : "box", lt ? K9.lit : K9.glass, 0.3, wy, u, 0.06, wh, cw*0.55);
+          kd(hZ, "box", K9.cream, u, wy, 0.26, cw*0.55 + 0.3, wh + 0.3, 0.06); kd(hZ, lt ? "lit" : "box", lt ? K9.lit : K9.glass, u, wy, 0.3, cw*0.55, wh, 0.06);
+          if(crown){ kd(hX, "box", K9.cream, 0.28, wy + wh/2 + 0.35, u, 0.08, 0.4, cw*0.55 + 0.5); kd(hZ, "box", K9.cream, u, wy + wh/2 + 0.35, 0.28, cw*0.55 + 0.5, 0.4, 0.08); } }   // window heads
+        for(var b2 = 0; b2 < 2; b2++){ var by = y0 + (b2 ? h - 0.2 : 0.2);                                                                // cream string courses
+          kd(hX, "box", K9.cream, 0.2, by, u, 0.36, 0.4, cw + 0.02); kd(hZ, "box", K9.cream, u, by, 0.2, cw + 0.02, 0.4, 0.36); } }
+      kd(H.near(cs, -cw/2, -cw/2), "icyl", crown ? K9.cream : K9.creamD, -0.35, y0 + h/2, -0.35, 1.6, h, 1.6); }                          // the rounded nose
+    for(k = 0; k < ns; k++){ var cs = section(y, sh, "g7uWgCore", 1 + k, K9.brick); secs.push(cs); skin(cs, y, sh, 2, false); y += sh; }
+    bgSet(n0, bg0);
+    var n1 = blocks.length, crown = [];
+    for(k = 0; k < hs; k++){ var cc = section(y, hh, "g7uWgHead", 1 + ns + k, K9.cream); crown.push(cc); skin(cc, y, hh, 1, true); y += hh; }
+    // the cornice (overhangs the two faces and the back), a grey attic, the green dome over the nose, a flagpole
+    var top = crown[crown.length - 1], hT = function(x, z){ return H.near(top, x, z); };
+    kd(hT(-cw/2, -Lg/2), "box", K9.creamD, 0.45, y + 0.3, -Lg/2 + 0.2, 0.9, 0.6, Lg + 1.2); kd(hT(-Lg/2, -cw/2), "box", K9.creamD, -Lg/2 + 0.2, y + 0.3, 0.45, Lg + 1.2, 0.6, 0.9);
+    kq(hT(-Lg/2, -Lg/2), "box", K9.creamD, -Lg/2 - 0.3, y + 0.3, -Lg/2 - 0.3, Lg*Math.SQRT2 + 1.2, 0.6, 0.9, hyp);
+    for(var a = 1; a < n - 1; a++){ var u2 = -(a + 0.5)*cw; kd(hT(u2, -cw/2), "box", K9.roof, u2 + 0.3, y + 1.2, -cw/2 - 0.4, cw*0.9, 1.6, cw*0.8);
+      kd(hT(-cw/2, u2), "box", K9.roof, -cw/2 - 0.4, y + 1.2, u2 + 0.3, cw*0.8, 1.6, cw*0.9); }
+    var dn = hT(-cw/2, -cw/2);
+    kd(dn, "icyl", K9.cream, -1.1, y + 1.2, -1.1, 3.0, 1.8, 3.0); kd(dn, "sph", K9.dome, -1.1, y + 2.1, -1.1, 3.2, 3.2, 3.2); kd(dn, "icyl", K9.domeD, -1.1, y + 2.15, -1.1, 3.3, 0.25, 3.3);
+    kd(dn, "box", K9.domeD, -1.1, y + 4.0, -1.1, 0.12, 1.6, 0.12); kd(dn, "box", 0xC8372D, -0.45, y + 4.4, -1.1, 1.2, 0.7, 0.06);
+    bgSet(n1, bg0 + 1);
+    return { w:Lg + 2, d:Lg + 2 };
+  };
 })();

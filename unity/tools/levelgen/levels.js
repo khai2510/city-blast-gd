@@ -311,4 +311,31 @@ const U8 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['A', 'B', 'C', 'D', 'T'], wrong: ['L', 'F'], other: true, occInfo: 'L8: back / hidden-side piers of each tower are blocked by the walls and towers; the sol piers (A, B, D z+ / C, T x+ mid, floor 0) show on the web sign' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8 };
+// U-62 L9 Wedge Tower (spec unity/levels-gd/U9, PA a; rest level after the first Hard, the Wrecking Ball unlocks here, 20 TNT). The spec's
+// side houses stand BEHIND the wedge (the head knocked back onto them): a hidden face at the 45° camera, and a wedge only tips along an
+// axis. Re-laid (g7u.js U9 header): the wedge is a right triangle with the nose (right angle) toward the camera, so both faces seen are
+// axis faces; house A (spec P1) stands right of it (W on its x+ mid pier falls +x onto A), house B (P2) front-left (W on its z+ mid pier falls +z onto B): one
+// fall, one house; the other house takes its own TNT. A sits behind the x+ mid pier's screen column (x - z) and B left of the z+ one,
+// so neither hides a lesson pier. The crown (2 sections, double weight) rests loose on the shaft: the Ball knocks it off backward.
+const U9 = {
+  name: 'Wedge Tower', bp: 'U9', slot: 9, tier: 'R', f: 9, kind: 'scene', hero: 'W,A,B', heroId: 'U-U9', teaches: 'ball',
+  target: 0.85, yaw: 0, d: 1,
+  base: { W: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs, rest: a tall brick wedge on a corner plot, the nose to the camera, a heavy crown with a dome; four TNT on a mid pier of one face and it falls on the house on that side',
+  parts: [
+    { id: 'W', kind: 'g7uWedge', x: -2, z: 2, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141 },
+    { id: 'A', kind: 'g7uBrickHouse', x: 6.5, z: -3.5, hx: 3.5, hz: 3.5, fh: 5.5, ns: 2, bg: 143, awn: 0x2F5E8E },
+    { id: 'B', kind: 'g7uBrickHouse', x: -7.5, z: 9, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }
+  ],
+  charges: { tnt: 20 }, tntStart: 20,
+  tip: '', dud: 'Not yet. Drop the tower on a house!',
+  ftip: 'Swing the Ball at the heavy top.',
+  // W:x+ floor 0 = the x+ face piers, z descending: [0] nose, [1] mid, [2] back; B:z+ = its front piers, x ascending: [1] right corner
+  sol: [['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1],
+    ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['W', 'B'], wrong: ['W', 'A', 'B'], other: true, occInfo: 'L9: only the wedge back corner pier / the houses\' back piers can be blocked; the sol piers (W x+ mid, B z+ right corner) show' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9 };
