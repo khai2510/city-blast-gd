@@ -99,7 +99,7 @@ namespace CityBlast
             new IntroDef { id = "tnt",      at = 1,  how = "hand" },
             new IntroDef { id = "timber",   at = 1,  how = "hand" },
             new IntroDef { id = "dbltap",   at = 1,  how = "hand" },
-            new IntroDef { id = "blast",    at = 2,  how = "new", title = "BLAST", line = "Tap to place. BLAST to blow them all.", mode = "noForce" },
+            new IntroDef { id = "blast",    at = 1,  how = "hand" },   // U-77b (Khai 18/12): BLAST is in the L1 lesson, no "New: BLAST" card at L2
             new IntroDef { id = "wreck",    at = 9,  how = "unlock" },
             new IntroDef { id = "steps",    at = 10, how = "moment", title = "Blast again!" },
             new IntroDef { id = "brick",    at = 4,  how = "new", title = "Brick", mode = "place" },   // Khai 17/12: brick opens at 4 (EASY-PACK SLOTS-50; web build: 11)

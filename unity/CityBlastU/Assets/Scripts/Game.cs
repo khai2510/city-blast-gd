@@ -1,6 +1,6 @@
 // One level, as the web plays it (spec: unity/PORT-NOTES.md). Built by App on Play, destroyed on Home.
-//   build (opening camera) -> plan: a tap places a TNT (stock = level TNT + Starting TNT upgrade); L1: no BLAST button,
-//   a double tap places and fires; from L2 a single tap places and BLAST (or a double tap) fires -> count 3-2-1 ->
+//   build (opening camera) -> plan: a tap places a TNT (stock = level TNT + Starting TNT upgrade); BLAST button on every
+//   level (U-77b, Khai 18/12), BLAST or a double tap fires (a double tap on a building places and fires) -> count 3-2-1 ->
 //   charges fire 0.2 s apart (they ride their block) -> the world settles -> wave end: >= 85 % = win (stamp, coins, Home);
 //   TNT left = next wave; else the lose card (+1 TNT for 150 coins, Try Again, Skip for Now on a beaten level).
 //   TIMBER: once per level when the building comes down: slow-mo 0.35 x for 0.8 + 0.1 x Slow-mo s, caption, voice, roll.
@@ -42,7 +42,7 @@ namespace CityBlast
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching;
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
-        Tutor tutor; int lessonStep; float idleT; bool lesson1, lesson2;
+        Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lessonOnBlast;
         // boosters
         string armed;   // "wreck" | "sky" waiting for a tap; "net" armed for the next BLAST
         int ballSwings;
@@ -73,7 +73,7 @@ namespace CityBlast
             Hud.I.Build(L, idx);
             Hud.I.onBlast = Blast; Hud.I.onPause = Pause; Hud.I.onChip = Chip;
             Hud.I.SetTnt(stock); Hud.I.Meter(0, false); Hud.I.Coins(Save.D.coins, false);
-            Hud.I.ShowBlast(idx != 0, false);
+            Hud.I.ShowBlast(true, false);   // U-77b (Khai 18/12): BLAST from L1
             foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), false);
             Hud.I.Tip(idx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
             rig.reduceMotion = Save.D.rm;
@@ -161,7 +161,7 @@ namespace CityBlast
         void EnterPlan()
         {
             phase = Phase.Plan;
-            if (lesson1) { tutor = Tutor.Make("Double-tap!", true); var h = PlanHost(0); tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(h.P) : null; }
+            if (lesson1) { tutor = Tutor.Make("Tap to place TNT!", true); lessonStep = 0; var h = PlanHost(0); tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(h.P) : null; }
             if (lesson2) { Hud.I.PopBlast(); tutor = Tutor.Make("", false); lessonStep = 0; var a = PlanHost(0); tutor.target = () => a != null && !a.dead ? (Vector2?)ScreenOf(a.P) : null; }
         }
 
@@ -171,10 +171,39 @@ namespace CityBlast
         // ------------------------------------------------------------------ the L1 / L2 lessons (tap2)
         void Lessons(float udt)
         {
+            // U-77b (Khai 18/12): L1 teaches both ways to fire, side by side: place the plan's TNT (1 or 2), then the hand
+            // alternates every 1.6 s between "double-tap the TNT" and the BLAST button (no dim, BLAST stays in view).
             if (lesson1 && tutor != null)
             {
-                var tnt = charges.Find(c => !c.fired);
-                if (tnt != null) { tutor.SetText("Double-tap the TNT!"); tutor.target = () => (Vector2?)ScreenOf(tnt.world); }
+                int placed = charges.FindAll(c => !c.fired).Count;
+                if (placed >= 1 && lessonStep == 0)
+                {
+                    var b = PlanHost(1);
+                    if (b != null && b != PlanHost(0) && !b.dead && stock > 0)
+                    {
+                        lessonStep = 1; tutor.SetText("One more TNT!");
+                        tutor.target = () => b != null && !b.dead ? (Vector2?)ScreenOf(b.P) : null;
+                    }
+                    else lessonStep = 2;
+                }
+                if (placed >= 2 && lessonStep == 1) lessonStep = 2;
+                if (lessonStep == 2) { lessonStep = 3; tutor.dim = false; lessonT = 0; lessonOnBlast = true; }
+                if (lessonStep == 3)
+                {
+                    lessonT += udt;
+                    bool onBlast = Mathf.Repeat(lessonT, 3.2f) >= 1.6f;
+                    if (onBlast != lessonOnBlast)
+                    {
+                        lessonOnBlast = onBlast;
+                        if (onBlast) { tutor.SetText("Or tap BLAST!"); tutor.target = BlastScreen; Hud.I.GlowBlast(); }
+                        else
+                        {
+                            var tnt = charges.FindLast(c => !c.fired);
+                            tutor.SetText("Double-tap the TNT!");
+                            tutor.target = () => tnt != null && !tnt.fired ? (Vector2?)ScreenOf(tnt.world) : null;
+                        }
+                    }
+                }
             }
             if (lesson2 && tutor != null)
             {
@@ -183,7 +212,7 @@ namespace CityBlast
                 if (placed >= 2 && lessonStep == 1)
                 {
                     lessonStep = 2; Hud.I.GlowBlast();
-                    tutor.target = () => { var r = Hud.I.BlastRect; return (Vector2?)RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center)); };
+                    tutor.target = BlastScreen;
                 }
             }
             // idle hint after the L1 lesson: 5-8 s without a touch, a ring (no dim) on the other mill / the TNT
@@ -196,6 +225,13 @@ namespace CityBlast
                     tutor.target = () => tnt != null ? (Vector2?)ScreenOf(tnt.world) : b != null && !b.dead ? (Vector2?)ScreenOf(b.P) : null;
                 }
             }
+        }
+
+        Vector2? BlastScreen()
+        {
+            var r = Hud.I != null ? Hud.I.BlastRect : null;
+            if (r == null || !r.gameObject.activeInHierarchy) return null;
+            return RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center));
         }
 
         void EndTutor() { if (tutor != null) Destroy(tutor.gameObject); tutor = null; idleT = 0; }
@@ -219,7 +255,7 @@ namespace CityBlast
             if (Fx.I != null) Fx.I.PlaceRing(w, blastR);
             Hud.I.SetTnt(stock); Hud.I.Tip(null);
             AudioMan.I.Sfx("place"); Services.Haptics.Play(stacked > 0 ? "stacked" : "place_tnt");
-            Hud.I.ShowBlast(levelIdx != 0, true);
+            Hud.I.ShowBlast(true, true);
             return true;
         }
 
@@ -297,7 +333,7 @@ namespace CityBlast
             if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; }
             if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; }
             EndTutor();
-            Hud.I.ShowBlast(levelIdx != 0, false);
+            Hud.I.ShowBlast(true, false);
             if (armed == "net") NetUp();
             StartCoroutine(Fire(wv));
         }
@@ -467,7 +503,7 @@ namespace CityBlast
             wave++; phase = Phase.Plan; rig.collapseMode = false;
             Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
             AudioMan.I.Sfx("dust", 0.6f);
-            Hud.I.ShowBlast(levelIdx != 0, charges.Exists(c => !c.fired));
+            Hud.I.ShowBlast(true, charges.Exists(c => !c.fired));
             UI.Toast("Hit what still stands.");
         }
 
@@ -519,7 +555,7 @@ namespace CityBlast
             rescued = true; stock += 1; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             lose = null;
-            wave++; phase = Phase.Plan; rig.collapseMode = false; Hud.I.ShowBlast(levelIdx != 0, false);
+            wave++; phase = Phase.Plan; rig.collapseMode = false; Hud.I.ShowBlast(true, false);
             UI.Toast("+1 TNT! Tap the building");
         }
 
@@ -671,11 +707,14 @@ namespace CityBlast
             Member m; Vector3 point, normal;
             if (!PickAt(screen, out m, out point, out normal)) SnapPick(screen, out m, out point, out normal);
             if (armed == "wreck" || armed == "sky") { if (m != null) UseBoosterAt(m, point); return; }
-            // double tap: L1 = place and fire; from L2 = TNT + BLAST. 300 ms / 24 px (L1: 400 ms; in the lesson 600 ms / 40 px)
+            // double tap fires (same as BLAST). 300 ms / 24 px (L1: 400 ms; in the lesson 600 ms / 40 px)
             float dtMax = lesson1 ? 0.6f : levelIdx == 0 ? 0.4f : 0.3f, dpMax = (lesson1 ? 40f : 24f) * UI.Scale;
             bool dbl = Time.unscaledTime - lastTapT < dtMax && Vector2.Distance(screen, lastTapPos) < dpMax;
             lastTapT = Time.unscaledTime; lastTapPos = screen;
             if (dbl && charges.Exists(c => !c.fired)) { lastTapT = -9f; Blast(); return; }
+            // U-77b: in the L1 lesson a slow re-tap on a placed TNT (the double tap missed the window) never stacks a second
+            // TNT on it; it only starts a new double tap
+            if (lesson1 && charges.Exists(c => !c.fired && Vector2.Distance(ScreenOf(c.world), screen) < dpMax)) return;
             if (m == null) { if (dbl) rig.ResetFraming(); return; }
             Place(m, point, normal);
         }

@@ -46,7 +46,7 @@ namespace CityBlast
     public static class Save
     {
         public const string Key = "blastRush.save.v2";
-        public const int TUT_V = 2;
+        public const int TUT_V = 3;   // U-77b: L1 lesson now teaches BLAST or double-tap
         public static SaveData D = new SaveData();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { D = new SaveData(); }
 

@@ -108,7 +108,9 @@ namespace CityBlast
             // Clean labeled Chest Meter: "NEXT CHEST" + "3/5" cleanly ABOVE glossy mint bar (zero text over dark/mint split!)
             var chestWrap = UI.Node("chestWrap", card.transform);
             chestWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
-            var cLblLeft = UI.Txt("cl", chestWrap, "NEXT CHEST", 12, C.Hex("#4A5D82"), true, TextAnchor.MiddleLeft); cLblLeft.font = UI.bodyBold;
+            // U-77b: chestProg 5 only on the first win that fills the chest (Game.Win pays +100 then); say so on the card
+            bool chestOpen = chestProg >= 5;
+            var cLblLeft = UI.Txt("cl", chestWrap, chestOpen ? "+100 CHEST!" : "NEXT CHEST", chestOpen ? 13 : 12, chestOpen ? C.Hex("#D97A06") : C.Hex("#4A5D82"), true, TextAnchor.MiddleLeft); cLblLeft.font = UI.bodyBold;
             UI.Place(cLblLeft.rectTransform, new Vector2(0, 1), new Vector2(4, -2), new Vector2(120, 18), new Vector2(0, 1));
             var cLblRight = UI.Txt("cr", chestWrap, chestProg + " / 5", 13, C.Ink, true, TextAnchor.MiddleRight); cLblRight.font = UI.bodyBold;
             UI.Place(cLblRight.rectTransform, new Vector2(1, 1), new Vector2(-60, -2), new Vector2(60, 18), new Vector2(1, 1));
@@ -140,7 +142,8 @@ namespace CityBlast
 
             // Glossy golden-orange "CLAIM 2x" button (optically dead-center via ContentSizeFitter + exact reward clarity!)
             bool claimed2x = false;
-            var claimBtn = UI.Btn("claim2x", col, "ui-btn-gold-rect", null, 0, () =>
+            UnityEngine.UI.Button claimBtn = null; UnityEngine.UI.Text c2t = null;
+            claimBtn = UI.Btn("claim2x", col, "ui-btn-gold-rect", null, 0, () =>
             {
                 if (claimed2x) return;
                 claimed2x = true;
@@ -148,6 +151,9 @@ namespace CityBlast
                 AudioMan.I.Sfx("coin", 0.9f);
                 cn.text = "+" + (totalCoins * 2);
                 UI.Toast("2x Bonus Claimed: +" + totalCoins + " extra coins!");
+                // U-77b: the button answers the tap: CLAIMED, greyed, no second tap
+                if (c2t != null) c2t.text = "CLAIMED";
+                if (claimBtn != null) claimBtn.interactable = false;
             });
             UI.Place((RectTransform)claimBtn.transform, new Vector2(0.5f, 0), new Vector2(0, 122), new Vector2(216, 52), new Vector2(0.5f, 0));
             var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 12f, 8f, 12f, 4f);
@@ -156,7 +162,7 @@ namespace CityBlast
             c2l.childControlWidth = true; c2l.childControlHeight = false; c2l.childForceExpandWidth = false; c2l.childForceExpandHeight = false;
             var vIc = UI.Img("v", c2h, "ui-ic-white-play"); vIc.type = UnityEngine.UI.Image.Type.Simple; vIc.preserveAspect = true; vIc.raycastTarget = false;
             var vIcLe = vIc.gameObject.AddComponent<LayoutElement>(); vIcLe.preferredWidth = 26f; vIcLe.preferredHeight = 20f;
-            var c2t = UI.Txt("t", c2h, "CLAIM +" + totalCoins, 20, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 2.6f); c2t.font = UI.bodyBold;
+            c2t = UI.Txt("t", c2h, "CLAIM +" + totalCoins, 20, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 2.6f); c2t.font = UI.bodyBold;
             c2t.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; c2t.rectTransform.sizeDelta = new Vector2(110, 32);
 
             // Centered Bottom Footer Container: [Home rounded square] + 14px gap + [NEXT LEVEL >] dead-center via ContentSizeFitter!
@@ -339,7 +345,7 @@ namespace CityBlast
                 }
                 else
                 {
-                    var t1 = UI.Txt("t1", rb.transform, Economy.RescueCost + " coins needed", 16, Color.white, true, TextAnchor.MiddleCenter); t1.font = UI.bodyBold;
+                    var t1 = UI.Txt("t1", rb.transform, "+1 TNT (" + Economy.RescueCost + " coins)", 16, Color.white, true, TextAnchor.MiddleCenter); t1.font = UI.bodyBold;
                     UI.Stretch(t1.rectTransform, 10f, 8f, 10f, 4f);
                 }
                 rb.interactable = afford;
