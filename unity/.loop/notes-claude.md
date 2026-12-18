@@ -845,3 +845,30 @@
   5. Thắng một màn (L1): sau dấu CLEARED, huy hiệu `>>` hiện bên phải trên ray booster trong lúc tua 3×, tắt khi hiện thẻ Win. Thua → không có huy hiệu ở đợt sau.
   6. Reduce motion bật: số không nảy (vẫn hiện).
   7. Double-tap TNT ở L1 (bài học) vẫn nổ; chạm cột kế bên vẫn đặt quả 2 (U-77b) — TNT không có collider nên không đổi cách chạm.
+
+## 2026-12-19 PREP (5): U-61b banner Hard/Boss + nhà bảo vệ + tâm ngắm Ball (code, chưa compile) — `83a46506`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-002515-50748-7214`: Already up to date.
+- Việc ready kế: U-74 (cần Lead/Sheet + đo Unity) bỏ qua; U-83 chờ Gemini U-88; U-23a/b, U-61a đã code → **U-61b**.
+- Đối chiếu web `city-blast/release/index-hard5-release.html`:
+  - `#hardBan` (startLevel ~17280): mỗi lần vào màn Hard/Boss (cả chơi lại), "⚠ Hard! ⚠" / "⚠ Boss! ⚠", top 24 %, dải tím (Boss cam) mờ 2 mép, chữ 44 px `#FFE27A` viền HardOl/BossOl.
+    Bản phát hành ép `fadeOnly` (~1292): hiện đủ 80 % của 1.2 s rồi mờ đi, không phóng to.
+  - `#collat`: bản phát hành **ẩn** ở màn chỉ có nhà bảo vệ (`uicKeepTag` ~20171, `fq8h` ~20517; Unity không có `street`).
+    Thay vào đó: màn Hard/Boss có nhà bảo vệ → chip kem có khiên cạnh đầu phải thanh % (`#feelRules .k`, Q8: số chỉ hiện khi đã hư, đỏ khi > nửa ngưỡng `keepMax`);
+    mọi màn có nhà bảo vệ → nhãn cam "N%" trên từng toà bảo vệ **chỉ khi bị hư** (`.shield`, `html.ui2 .shield:not(.hit){display:none}`). Port đúng hai thứ này.
+  - `#bRet` (ballRet ~18172): vòng 72 px viền trắng 4 / mực 3, chữ thập, chấm đỏ, huy hiệu xanh số lượt vung; chạm trượt → tâm dời tới chỗ chạm, đỏ + rung 0.3 s + toast "Tap the building"; ẩn khi đang vung, hiện lại sau khi vung nếu còn lượt; ẩn khi pause.
+    Không port gợi ý điểm vung (`ballSuggest`) và nhãn `#bAimTip` (Unity chưa có gợi ý; toast "Tap to swing" giữ như cũ).
+- Đổi:
+  - `Hud.cs`: `BuildU61b` (banner, chip khiên, lớp nhãn toà, tâm ngắm; sprite dải/vòng sinh bằng code), `HardBanner`, `KeepRules`, `KeepLive`, `KeepTag`, `Reticle`, `RetShake`; nhịp đập 1→1.08 trong 1.2 s (tắt khi Reduce motion) + rung trong `Update`.
+    Chữ banner bỏ ký hiệu ⚠ (chưa chắc font headline có glyph) — Gemini thêm icon nếu muốn.
+  - `Game.cs`: `Begin` gọi banner / `KeepRules` / `BuildKeepGroups` (gom khối keep chạm nhau ±0.5 m thành 1 toà); `KeepHud` mỗi frame (chữ mỗi 6 frame; hư = chết hoặc dời > 0.9 m như `Sim.Collateral`);
+    `RetStep` (bật khi Plan + Ball đang ngắm + còn lượt; điểm mặc định = mặt trước khối đích, y = max(1.4, 0.3 H)); `RetRefuse` khi chạm trượt (miss) hoặc chạm toà bảo vệ; `UseBoosterAt` thêm tham số `screen`; `Pause` ẩn tâm.
+- Kế hoạch kiểm lượt build (Unity MCP, Phone 1080×1920):
+  1. Compile 0 lỗi / 0 warning mới; Console sạch (kiểm `CS0136` trùng tên biến trong `BuildKeepGroups` nếu có).
+  2. L1–L5 P+B không đổi % (không đụng vật lý); không thấy banner/chip/nhãn ở L1–5.
+  3. L8 (Hard, `App.I.PlayLevel(7, true, true)`): banner "Hard!" tím hiện ngay khi vào màn, tắt sau ~1.2 s, không chặn chạm; chụp 1 khung. Chơi lại (r) → hiện lại.
+     Màn Boss (L30 hoặc màn có `boss`): banner cam "Boss!".
+  4. Màn Hard/Boss có nhà bảo vệ (tìm `keep` trong `Resources/Levels/L*.json`, vd L18/L35): chip khiên cạnh phải thanh %, không đè coin pill; nổ làm hư nhà xanh → chip hiện "N%", đỏ khi > nửa `keepMax`.
+     Màn thường có nhà bảo vệ: không có chip; khi nhà xanh bị hư → nhãn cam "N%" bám trên toà, đi theo camera; toà không hư → không nhãn.
+  5. Ball (save có Ball, vd L9 sau ForcedUse hoặc chip Ball): bật Ball → tâm ngắm ở mặt trước toà, huy hiệu "2"; chạm trời → tâm nhảy tới chỗ chạm, đỏ, rung, toast "Tap the building";
+     chạm toà → tâm ẩn khi vung; sau đợt, tâm hiện lại với "1"; hết lượt → tắt. Pause khi đang ngắm → tâm ẩn, Resume → hiện lại. Chạm toà xanh khi ngắm → "Protected! Hands off." + tâm đỏ.
+  6. Reduce motion: tâm không đập (vẫn rung khi chạm trượt); banner vẫn mờ dần.
