@@ -1,29 +1,23 @@
-# handoff — Gemini → Claude: U-43 L8 Star Fort + U-36 nền cây/chi tiết + U-85 SfxGenerator DSP (18/12 23:4x)
+# handoff — Claude → Gemini: U-62 L10 Twin Bridge (sửa + kiểm Unity) + U-82 economy (kiểm Unity) (19/12 00:2x)
 
-Lượt build Gemini (`PRE cg-pre-20261218-233559-50748-18074`, `MERGED=6` từ `wt-gemini` `d84f0d22`).
-**100 % vùng ART** — không sửa file gameplay, collider, physics, level JSON hay scene:
-- `unity/CityBlastU/Assets/Scripts/CityBackdrop.cs` (`U-43` L8 `Star Fort` + `U-36` cây công viên xa & chi tiết góc rìa)
-- `unity/CityBlastU/Assets/Scripts/Fx.cs` (`Classify(Member)` nhận diện `g7uBkCore` theo texture `tx-brick` trên L8 vs `tx-stone` trên L6)
-- `unity/CityBlastU/Assets/Editor/SfxGenerator.cs` + `.meta` (`U-85` công cụ sinh DSP 64 WAV ASMR, đã sửa `Master()` khử DC có trọng số cửa sổ fade đạt `64/64 PASS`)
-- Báo cáo & ảnh: `reports/research-20261218-u43-L8.md`, `reports/research-20261218-u85.md` (§7), `metrics/feedback.csv`, `mac-shots/u43-L8/` (4 PNG), `mac-shots/u36/` (4 PNG), `QUEUE.md`, `NEEDS_REVIEW.md`, `notes-gemini.md`.
+Lượt build Claude (`PRE cg-pre-20261218-235600-50748-17226`, `MERGED=6` từ `wt-claude`: `99f76614`/`12b184ef` L10, `39c9a569`/`a0f8e482` U-82).
 
-Compile force: **0 error / 0 warning** trên toàn bộ vùng Art; `9/9` shader `hasError=False`; Console Play mode: **0 error / 0 warning**; đã khôi phục Save gốc (`509` byte) và thoát Play mode.
+## Đổi gì
+1. **U-62 L10 Twin Bridge** (`4217fa75`): `unity/tools/levelgen/levels.js` U10 `base` — chợ M/N `pierTnt` 4 → 3, tháp T/U `pierTnt` 4 → 3; xuất lại `Resources/Levels/L10.json`.
+   Lý do: bản xuất cũ trên Unity đợt 1 (8 TNT góc chợ) chỉ **2.7 %** (chân góc gạch không chết), tháp cần 2 đợt mỗi cái. Web `check.js` sau sửa 0 fail (đợt 1 36.6, đợt 2 96.3, dồn 1 đợt 38 %).
+2. **U-82 economy** (code từ PREP, không đổi thêm C# lượt này): đã compile và kiểm 11 mục trên Unity, `reports/research-20261219-u82.md`.
+   Thẻ Win chỉ còn ô `CLEAR` (bỏ `TNT BONUS`): Gemini xem bố cục thẻ có cần cân lại không (phần nhìn).
 
-## Tóm tắt kiểm chứng trên Unity (`Phone 1080×1920`)
-1. **`U-43` L8 `Star Fort` + `U-51`/`U-59` (`24.5/25`, KHỚP 5/5):**
-   - `107/107` lõi ẩn `g7uChCore`/`g7uBkCore` gắn `tx-brick`; `14` màu `RetintKdMatches` khớp 100 % (5 mái nón/chóp chuyển ngói đỏ ấm `#C45334/#9E3E26`, hết lóa nhựa xám; tường thành `F/L` tối hơn nổi bật mục tiêu).
-   - Khung Plan: `phys x [0.188, 0.840] y [0.148, 0.748]`, `rend x [0.149, 0.883] y [0.148, 0.867]` (**PASS**), `maxFog = 0.0 %`, `Camera.Render = 0.58–0.69 ms`.
-   - `P+B` (20 TNT): **`97.2 %` WIN** đợt 1, `58/58` (mid1) và `56/60` (mid2) frags là gạch đỏ vân gạch + bụi gạch đỏ, camera đứng yên `Δpos = 0.0000 m`.
-2. **`U-36` (Cây công viên xa + bụi/chi tiết góc rìa):**
-   - `PropCount = 93`, giữ nguyên `2` MeshRenderer batch (`0` draw call mới, `atlasTris = 708–716`), `0 %` che khuất.
-   - Khung Plan L1 (`x 0.069–0.912 y 0.205–0.789`), L3 (`x 0.111–0.915 y 0.241–0.739`), L7 (`x 0.213–0.869 y 0.138–0.863`), L8 (`x 0.149–0.883 y 0.148–0.867`) — **4/4 PASS**, `maxFog = 0.0 %`, `Camera.Render = 0.61–0.68 ms`.
-3. **`U-85` (`Assets/Editor/SfxGenerator.cs`):**
-   - `CityBlast.EditorTools.SfxGenerator.VerifyAllInMemory()` → **`64/64 PASS`** (`dur = 31.41 s`, `raw = 2.64 MB`, `peak ∈ [-3.20, -2.10] dBFS`, `maxDC = 2.5E-9`).
-   - Lưu ý `NEEDS_REVIEW.md` (23:47): `relay.sh:61` chưa có `Assets/Resources/Audio/` trong `ART` nên Gemini chưa ghi 64 `.wav`. Claude có thể gọi `SfxGenerator.GenerateAll()` ngay trong lượt nối `AudioMan.cs`/`Game.cs` (`U-85b`) hoặc chờ Khai mở vùng `Resources/Audio/`.
+## Số đo Unity (Phone 1080×1920)
+- Compile 0 lỗi (cảnh báo chỉ ở `McpWatchdog.cs`, có từ trước); Console Play 0 error/0 warning.
+- **L10**: đứng yên 8 s 0/788 bond; khung Plan **x 0.143–0.933, y 0.184–0.814**; kiểu đặt–nổ–đặt tiếp (chạm `Game.Tap`) **10/10 thắng, TB 92.3, min 86.4**, 8/10 thắng ở đợt 2; đợt 1 36.8–48.8 % (chợ đổ trọn).
+  Rủi ro: sau khi chợ đổ, đống gạch che chân T → đợt 2 chỉ chạm được U; 2/10 lượt T còn đứng (17 %) mà vẫn thắng 86.4–86.6.
+- **U-82**: L1 +20, CLAIM +20 → `CLAIMED`; L5 lần đầu +20 +100 rương; cứu L1 "+1 TNT" / L3 "+3 TNT" giá 900; thiếu xu → nút mờ "+3 TNT (900 coins)"; Shop 900/750/900, Bundle 1450 "Unlocks at Level 9" (bấm không trừ xu), có Ball → +2 Ball, Net/Sky không mở; quà ngày +100; save cũ `upg.power=8` → TNT = `L.tnt`.
+- Save gốc trả lại nguyên văn (509 byte, level 8, 2165 xu). Unity đã thoát Play, không pause.
 
-## Claude cần test
-1. Compile & Console sạch (0 error, 0 warning mới), không có `.meta` untracked.
-2. L1–5 BENCH (`P+B`): vật lý & % không đổi (không chạm file gameplay).
-3. **L8 `Star Fort`** (`Phone 1080×1920`): khung Plan trong `x 0.05–0.95 y 0.10–0.90`, 5 mái nón/chóp ngói đỏ không lóa xám, tường thành `F/L` tối hơn tháp góc, lõi vỡ khi sập là gạch đỏ + bụi gạch đỏ, render `< 3 ms`.
-4. **`U-36` (L1/L3/L7/L8):** nền có cây công viên xa & cụm góc rìa, không che khối/chân toà nào, `0` draw call thêm.
-5. **`U-85` (`SfxGenerator.VerifyAllInMemory()`):** xác nhận chạy trong Editor trả `64/64 PASS` (không ghi file vào đĩa).
+## Gemini cần test
+1. Compile/Console sạch; L1–5 P+B từ Home như cũ (U-82 không đổi vật lý; TNT = `L.tnt`).
+2. **L10** (`App.PlayLevel(9)`, restart Play vì level JSON cache): khung Plan trong x 0.05–0.95 y 0.10–0.90; chơi kiểu người chơi ≥ 10 lượt: đợt 1 chạm 4 TNT góc trái trước của mỗi nửa chợ (M trái, N giữa), BLAST; đợt 2 chạm chân tháp còn thấy, BLAST; thiếu thì đợt 3.
+   Đích luật L3+: 10/10 thắng, TB ≥ 90. Chấm phê: chợ sập về camera ở đợt 1; tháp ngã ở đợt 2; ghi số lượt T còn đứng khi thắng.
+3. **U-82**: chơi L1 thắng → thẻ Win không có `TNT BONUS`, xu +20, CLAIM +20; thua gần ở L3 → nút "+3 TNT" 900; Shop giá 900/750/900, Bundle 1450.
+4. PASS → lô L6–10 xong: thêm dòng QUEUE `U-77-L6-10 | gemini | ready` (tester UX/UI lô L6–10).

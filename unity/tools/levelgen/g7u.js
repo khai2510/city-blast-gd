@@ -879,4 +879,99 @@
     bgSet(n1, bg0 + 1);
     return { w:Lg + 2, d:Lg + 2 };
   };
+
+  // ==================================================================================================================
+  // U10 · Twin Bridge (slot 10, U-62 / U-76: on the ground, brick, many bombs, teaches "blast again"): two square brick towers with
+  // slate pyramid roofs, joined high up by a glazed timber sky bridge, behind a long arcaded brick market hall. Spec unity/levels-gd/U10
+  // (PA1). The market (two halves, 14 m) hides the towers' ground storeys from the opening 45° camera: wave 1 drops the market toward
+  // the camera, wave 2 reaches the tower piers. The spec's towers fall INTO each other (T2 on its -x face: hidden at the camera, which
+  // sees the x+ / z+ faces) -> re-laid: both towers fall +z over the market rubble (the bridge tears between them); T1 +x into T2 also wins.
+  // The towers and the bridge share one bond group (the bridge is bonded to both cores, its bonds are small: it tears when one falls);
+  // the base rule acts per tower (bid) on its ground piers.
+  // ==================================================================================================================
+  var K10 = { brick:0xBC523A, brickD:0x93402D, cream:0xEBE3D2, creamD:0xCFC3AA, slate:0x4A586A, slateD:0x3A4656, glass:0x76A4C2, lit:0xFFE3A3,
+    wood:0xB07A4A, woodD:0x7E5532, mkt:0xD26C4E, mktD:0xA8553D, awnR:0xCE382E, awnW:0xF6F4EE, roof:0xB07A4A, roofD:0x8A5E36, shade:0x4A3A32 };
+  // a tower shaft: a hollow brick block, CORE_TW of a solid brick box (light: the market must hold ~60 % of the mass so wave 1 scores ~35 %;
+  // 0.16: wave 1 29 %; heavier market roofs instead (ROOF_MK 1.4 / 2) made the market fall back into T1 in wave 1 / lowered wave 2)
+  var CORE_TW = 0.07;
+  MEMBERS.g7uTwCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_TW, hide:true }); MATS.g7uTwCore = MATS.bk || MATS.concrete;
+  // a tower: square brick ground storey (3 x 3 piers, P.hx), P.ns hidden core sections (P.cols x P.cols columns, a lying column < 2.9 m)
+  // dressed as brick walls with two rows of cream-framed windows per section and cream quoins; a cream cornice, a steep slate pyramid,
+  // a finial. Height to the cornice P.hc (37 m), the roof tip ~45 m.
+  V5_PARTS.g7uTwinTower = function(P){
+    var n0 = blocks.length, hx = P.hx || 4.0, gh = P.gh || 6.0, Hc = P.hc || 37, ns = P.ns || 5, chp = P.chp || 8, n = P.cols || 3, k, t;
+    var s = 2*hx - 0.4, cw = s/n, crH = 1.2, sh = (Hc - gh - crH)/ns;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.2, 0.5, 2*hx + 1.2, "base", {anchor:true}); kd(base, "box", K10.creamD, 0, 0.1, 0, 2*hx + 1.0, 0.2, 2*hx + 1.0);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hx, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[1, 1], dk:0.5, tp:K10.brickD, td:K10.brickD, tw:K10.brick });
+    g.piers.forEach(function(p){ kd(p, "box", K10.creamD, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.3, 0.7, 2*p.half[2] + 0.3);
+      for(var c = 0; c < 4; c++) kd(p, "ibox", K10.cream, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });   // quoins
+    g.walls.forEach(function(w){ var hh = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]);
+      onF(w, "box", K10.creamD, 0, -hh*0.08, Math.min(L*0.7, 2.0), hh*0.6, 0.08); onF(w, "box", w.a1face === "z+" ? K10.shade : K10.glass, 0, -hh*0.1, Math.min(L*0.6, 1.7), hh*0.54, 0.1);
+      onF(w, "box", K10.cream, 0, hh*0.4, L, 0.4, 0.12); });                                                                                  // shop arch + string course
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K10.cream, 0, gh - 0.2, 0, 2*hx + 0.4, 0.4, 2*hx + 0.4); });
+    var y = gh, last = null;
+    for(k = 0; k < ns; k++){ var cs = [];
+      for(var i = 0; i < n; i++) for(var j = 0; j < n; j++){ var q = mem("g7uTwCore", (i - (n - 1)/2)*cw, y + sh/2, (j - (n - 1)/2)*cw, cw - 0.02, sh - 0.02, cw - 0.02, 1 + k, null, null, K10.brick);
+        q.hp = q.hp0 = q.hp*chp; cs.push(q); }
+      last = cs;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = s/2 + 0.12;
+        for(var c2 = 0; c2 < n; c2++){ var u = (c2 - (n - 1)/2)*cw, hs = H.near(cs, X ? f[0]*s/2 : u, X ? u : f[1]*s/2);
+          kd(hs, "box", K10.brick, X ? f[0]*e : u, y + sh/2, X ? u : f[1]*e, X ? 0.24 : cw + 0.17, sh, X ? cw + 0.17 : 0.24);                  // wall slab
+          for(var r = 0; r < 2; r++){ var wy = y + (r + 0.5)*sh/2, lt = (c2 + r + k) % 5 === 0;
+            kd(hs, "box", K10.cream, X ? f[0]*(e + 0.12) : u, wy, X ? u : f[1]*(e + 0.12), X ? 0.06 : cw*0.55 + 0.3, sh*0.3 + 0.3, X ? cw*0.55 + 0.3 : 0.06);
+            kd(hs, lt ? "lit" : "box", lt ? K10.lit : K10.glass, X ? f[0]*(e + 0.16) : u, wy, X ? u : f[1]*(e + 0.16), X ? 0.06 : cw*0.55, sh*0.3, X ? cw*0.55 : 0.06); } }
+        kd(H.near(cs, f[0]*s/2, f[1]*s/2), "box", K10.cream, f[0]*(e + 0.05), y + 0.2, f[1]*(e + 0.05), X ? 0.3 : s + 0.6, 0.4, X ? s + 0.6 : 0.3); });   // course
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ kd(H.near(cs, q2[0]*s/2, q2[1]*s/2), "ibox", K10.cream, q2[0]*(s/2 + 0.1), y + sh/2, q2[1]*(s/2 + 0.1), 0.6, sh, 0.6); });   // quoin strips
+      y += sh; }
+    // the crown: a cornice member, then decor: the slate pyramid (two turned cones = four slopes), dormers, a finial
+    var cr = mem("g7uTwCore", 0, y + crH/2, 0, s*0.9, crH, s*0.9, 1 + ns, null, null, K10.creamD); cr.hp = cr.hp0 = cr.hp*chp;
+    kd(cr, "box", K10.cream, 0, y + 0.6, 0, s + 0.9, 0.6, s + 0.9); kd(cr, "box", K10.creamD, 0, y + 0.15, 0, s + 0.6, 0.3, s + 0.6);
+    var rh = P.rh || 7.4, ry = y + crH;
+    kd(cr, "cone", K10.slate, 0, ry + rh/2, 0, (s + 0.6)*Math.SQRT2, rh, (s + 0.6)*Math.SQRT2, 0, Math.PI/4, 0);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ kd(cr, "box", K10.slateD, f[0]*s*0.26, ry + rh*0.28, f[1]*s*0.26, f[0] ? 0.9 : 1.2, 1.4, f[0] ? 1.2 : 0.9);
+      kd(cr, "box", K10.cream, f[0]*(s*0.26 + 0.46), ry + rh*0.26, f[1]*(s*0.26 + 0.46), f[0] ? 0.06 : 0.7, 0.9, f[0] ? 0.7 : 0.06); });            // dormers
+    kd(cr, "box", K10.slateD, 0, ry + rh + 0.6, 0, 0.14, 1.6, 0.14); kd(cr, "sph", K10.cream, 0, ry + rh + 0.2, 0, 0.5, 0.5, 0.5);
+    bgSet(n0, P.bg0 || 151);
+    return { w:2*hx + 2, d:2*hx + 2 };
+  };
+  // the sky bridge between the two towers' cores (part origin = the bridge centre; P.len along x between the core faces, P.w along z, floor
+  // P.y0, height P.h): a timber deck and roof (members, bonded to both cores when they share its bond group), glass sides (members, weak),
+  // timber struts and window mullions (decor)
+  V5_PARTS.g7uSkyBridge = function(P){
+    var n0 = blocks.length, Lb = P.len || 6.4, wd = P.w || 4.0, y0 = P.y0 || 28, hb = P.h || 4.0, dt = 0.5, rt = 0.4;
+    var dk = mem("mdW", 0, y0 + dt/2, 0, Lb, dt, wd, 6, null, null, K10.woodD);
+    var rf = mem("mdW", 0, y0 + hb - rt/2, 0, Lb, rt, wd, 6, null, null, K10.wood);
+    var gs = [-1, 1].map(function(sd){ return mem("glass", 0, y0 + dt + (hb - dt - rt)/2, sd*(wd/2 - 0.1), Lb - 0.1, hb - dt - rt, 0.2, 6, null, null, K10.glass); });
+    gs.forEach(function(g2, q){ var sd = q ? 1 : -1;
+      for(var m = 0; m <= 4; m++) kd(g2, "ibox", K10.woodD, -Lb/2 + 0.3 + m*(Lb - 0.6)/4, y0 + hb/2, sd*(wd/2 - 0.02), 0.18, hb - 0.9, 0.12);    // mullions
+      kd(g2, "box", K10.woodD, 0, y0 + dt + 0.12, sd*(wd/2 + 0.02), Lb, 0.24, 0.1); });
+    kd(dk, "box", K10.woodD, 0, y0 - 0.25, 0, Lb, 0.5, wd + 0.3);                                                                                  // fascia
+    [-1, 1].forEach(function(sd){ bar(dk, K10.woodD, sd*Lb*0.42, y0 - 0.2, 0, sd*Lb*0.12, y0 - 2.2, 0, 0.3); });                                   // struts
+    kd(rf, "box", K10.slate, 0, y0 + hb + 0.1, 0, Lb + 0.4, 0.2, wd + 0.6);
+    bgSet(n0, P.bg || 151);
+    return { w:Lb, d:wd };
+  };
+  // the market hall (one half): P.ns brick arcade storeys (P.nx piers along x), round arches + striped awnings on the z+ front, a timber
+  // gable roof along x (light hidden slabs). Lesson part of wave 1: a lost front corner pier tips it toward the camera.
+  // the roof slabs carry a heavy tiled roof (ROOF_MK of solid brick): with the light towers the market holds ~60 % of the mass
+  var ROOF_MK = 0.8;
+  MEMBERS.g7uRoofK = Object.assign({}, MEMBERS.g7uRoof, { hide:true, density:bkD*ROOF_MK }); MATS.g7uRoofK = MATS.g7uRoof;
+  V5_PARTS.g7uMarket = function(P){
+    var n0 = blocks.length, hx = P.hx || 6.5, hz = P.hz || 3.5, fh = P.fh || 5.25, ns = P.ns || 2, nx = P.nx || 5, y = 0, f;
+    addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    for(f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:nx, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+        split:[nx - 1, 1], dk:0.4, tp:K10.mktD, td:K10.mktD, tw:K10.mkt });
+      st.piers.forEach(function(q){ kd(q, "box", K10.cream, q.spawn.x, y + fh - 0.3, q.spawn.z, 2*q.half[0] + 0.2, 0.4, 2*q.half[2] + 0.2); });     // impost
+      st.walls.forEach(function(w){ var hh = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]); if(L < 1.5) return; var aw = Math.min(L*0.7, 2.4);
+        onF(w, "box", K10.shade, 0, -hh*0.12, aw, hh*0.56, 0.08); onF(w, "cyl", K10.shade, 0, hh*0.16, aw, 0.08, aw);                       // round arch
+        onF(w, "box", K10.cream, 0, hh*0.16 + aw*0.5 + 0.1, aw*0.4, 0.3, 0.1);                                                               // keystone
+        onF(w, "box", K10.mktD, 0, -hh*0.47, L, 0.3, 0.1);
+        if(f === 0 && w.a1face === "z+"){ for(var s2 = 0; s2 < 5; s2++) kq(w, "box", s2 % 2 ? K10.awnW : K10.awnR, w.spawn.x + (s2 - 2)*L/5, w.spawn.y + 1.6, w.spawn.z + w.half[2] + 0.55, L/5, 0.12, 1.2, -0.35, 0, 0); } });
+      st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*(P.dhp || 2); });
+      y += fh; }
+    gable(y, 2*hx, 2*hz, P.rh || 3.5, 3, false, ns, K10.roof, K10.roofD, "g7uRoofK");
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
 })();

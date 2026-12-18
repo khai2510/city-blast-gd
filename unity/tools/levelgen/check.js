@@ -4,6 +4,7 @@
  * Per slot (blast-level-standard / the spec's §8 table, web physics):
  *   stand   8 s untouched: bonds lost, members dead, max drift (m), % -> want 0 / 0 / < 0.05 / 0
  *   plan    the sample plan (L.sol), one BLAST, then L.sol again per wave: % per wave -> want >= 85 in wave 1
+ *           (L.solW + L.u42.multi: wave i = solW[i]; wave 1 inside [w1min, w1max], the last solW wave >= 85; oneWave = solW[0] + multi.extra < 85)
  *   one     sol[0] alone: % and share of that building brought down
  *   wrong   the lesson done wrong (the whole stock on the wall panels of the lesson building): % -> want < 50 (spec §8; RULES §9 gate 5 is < 80)
  *   pad     farthest corner of any non-prop body from the pad centre vs pad.r (+0.5, BotBench's rule) and of any target vs 17.7 m
@@ -34,6 +35,7 @@ async function page(browser){
 const LIB = `
 var T = window.__blast.test, I = window.__blastI;
 function r1(v){ return Math.round(v*10)/10; }
+function wavesW(sw){ var out = []; T.solve(sw[0]); for(var w = 0; w < 6; w++){ if(!T.fire()) break; var x = T.run(14); out.push(r1(x.pct*100)); if(x.phase === 'done') break; T.solve(sw[Math.min(w + 1, sw.length - 1)]); } return out; }
 function waves(first){ var out = [], placed = first(); for(var w = 0; w < 6; w++){ if(!T.fire()) break; var x = T.run(14); out.push(r1(x.pct*100)); if(x.phase === 'done') break; placed = T.solve(); } return out; }
 function downOf(bid){ var B = I.blocks(), m = 0, d = 0; B.forEach(function(b){ if(b.anchor || b.prop || b.keep || b.bid !== bid) return; m += b.mass; if(b.dead || b.spawn.y - b.P.y > 2) d += b.mass; }); return m ? Math.round(100*d/m) : 0; }
 `;
@@ -54,7 +56,7 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
       B.forEach(function(b){ if(b.anchor || b.prop) return; var up = !b.keep && b.floor === 0 && b.half[1] > 0.8 && b.half[1] > 1.4*Math.max(b.half[0], b.half[2]);
         var tag = (b.bid || '?') + ':' + B.indexOf(b); solids.push([tag, b.spawn.x, b.spawn.z, 2*b.half[0], 2*b.half[2], b.spawn.y - b.half[1], b.spawn.y + b.half[1]]);
         if(up && legs.indexOf(b.bid) >= 0 && (!(L.u42 && L.u42.inner) || b.u42in)) lg.push([tag, b.spawn.x, b.spawn.z, 2*Math.min(b.half[0], b.half[2])].concat(L.u42 && L.u42.other ? [1] : [])); });
-      return { phe:!!(L.u42 && L.u42.phe), occInfo:(L.u42 && L.u42.occInfo) || '', alt:(L.u42 && L.u42.alt) || null, altOnly:!!(L.u42 && L.u42.alt && L.u42.altOnly), name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
+      return { multi:(L.u42 && L.u42.multi && L.solW) ? { w1min:L.u42.multi.w1min, w1max:L.u42.multi.w1max, nw:L.solW.length } : null, phe:!!(L.u42 && L.u42.phe), occInfo:(L.u42 && L.u42.occInfo) || '', alt:(L.u42 && L.u42.alt) || null, altOnly:!!(L.u42 && L.u42.alt && L.u42.altOnly), name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
     if(process.env.OCCDBG) console.error(JSON.stringify(info.legs.map(l => [l[0], Math.round(l[1]*10)/10, Math.round(l[2]*10)/10])));   // lesson-post tags + x, z (map occ45 ids)
     Object.assign(out, { name: info.name, bodies: info.bodies, links: info.links, tops: Object.fromEntries(Object.entries(info.tops).map(([k, v]) => [k, Math.round(v * 10) / 10])), far: info.far, farT: info.farT, padR: info.padR });
     if(info.bodies > 450) fails.push('size: ' + info.bodies + ' bodies > 450');
@@ -64,8 +66,20 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
       var drift = 0, dead = 0; B.forEach(function(b){ if(b.anchor || b.prop) return; if(b.dead) dead++; else drift = Math.max(drift, Math.hypot(b.P.x - b.spawn.x, b.P.y - b.spawn.y, b.P.z - b.spawn.z)); });
       return { lost: n0 - I.links().filter(function(l){ return l.alive; }).length, dead: dead, drift: Math.round(drift*1000)/1000, pct: r1(T.score()*100) };`);
     if(out.stand.lost || out.stand.dead || out.stand.drift > 0.05 || out.stand.pct > 0) fails.push('stand: ' + JSON.stringify(out.stand));
-    out.plan = await run(p, s, 'return waves(function(){ return T.solve(); });');
-    if(!(out.plan[0] >= 85)) fails.push('plan: wave 1 ' + out.plan[0] + ' % < 85');
+    // L.solW (U-62 L10, multi-wave lesson): wave i places solW[i]; L.u42.multi = { w1min, w1max, extra }: wave 1 must stay inside
+    // [w1min, w1max] (a big first collapse that cannot win), the last wave of solW must reach 85; multi.extra = TNT a player could add to
+    // wave 1 on what the camera shows (solW[0] + extra in ONE blast must stay < 85: spec §7 gate 3)
+    if(info.multi){
+      out.plan = await run(p, s, 'return wavesW(T.level().solW);');
+      const nw = info.multi.nw, last = out.plan[Math.min(nw, out.plan.length) - 1];
+      if(!(out.plan[0] >= info.multi.w1min && out.plan[0] <= info.multi.w1max)) fails.push('plan: wave 1 ' + out.plan[0] + ' % not in [' + info.multi.w1min + ', ' + info.multi.w1max + ']');
+      if(!(last >= 85)) fails.push('plan: wave ' + nw + ' ' + last + ' % < 85');
+      out.oneWave = await run(p, s, 'var L = T.level(), e = L.solW[0].concat(L.u42.multi.extra || []), r = T.solve(e); T.fire(); var x = T.run(14); return { tnt: r.filter(function(q){ return q !== "nomember" && q; }).length, pct: r1(x.pct*100) };');
+      if(!(out.oneWave.pct < 85)) fails.push('one wave: ' + out.oneWave.pct + ' % >= 85 with ' + out.oneWave.tnt + ' TNT');
+    } else {
+      out.plan = await run(p, s, 'return waves(function(){ return T.solve(); });');
+      if(!(out.plan[0] >= 85)) fails.push('plan: wave 1 ' + out.plan[0] + ' % < 85');
+    }
     out.one = await run(p, s, `var L = T.level(), e = L.sol[0], bid = e[1].split(':')[0]; T.solve([e]); T.fire(); var x = T.run(14); return { pct: r1(x.pct*100), bid: bid, down: downOf(bid) };`);
     // spec §1 "the first try fails because": the whole stock on the wall panels of the lesson building (sol[0]), camera-facing first;
     // L.u42.wrong = other buildings too (round robin)

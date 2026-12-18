@@ -338,4 +338,44 @@ const U9 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['W', 'B'], wrong: ['W', 'A', 'B'], other: true, occInfo: 'L9: only the wedge back corner pier / the houses\' back piers can be blocked; the sol piers (W x+ mid, B z+ right corner) show' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9 };
+// U-62 L10 Twin Bridge (spec unity/levels-gd/U10, PA1; teaches "blast again", 26 TNT). A long arcaded market hall (two halves M, N,
+// 14 m) stands in front of two 45 m brick towers joined by a sky bridge at 28-32 m: at the opening 45° camera the market hides the
+// towers' ground storeys, so wave 1 drops the market (4 TNT on a front corner pier of each half: it tips toward the camera) and wave 2
+// reaches the towers. The spec's towers fall into each other (T2 on its -x face: hidden at the camera). Web: T1 (id T; T2 = id U: the
+// web selector reads one-letter ids) +x into T2 piles a 9 m heap (wave 2 ~88 %); both towers +z over the market rubble (the bridge tears
+// between them) is cleaner (~96 %) -> sol = both +z; T +x still wins (a player's alternative).
+// Score = 0.6 mass + 0.4 height: while a tower stands the score stays under 60 %, so one wave cannot win.
+// sol = both waves in one list (Unity's P places it at once: a reference, not the player's way); solW = the two waves (check.js).
+const U10w1 = [['tnt', 'M:z+', 0, 0], ['tnt', 'M:z+', 0, 0], ['tnt', 'M:z+', 0, 0], ['tnt', 'M:z+', 0, 0],
+  ['tnt', 'N:z+', 0, 0], ['tnt', 'N:z+', 0, 0], ['tnt', 'N:z+', 0, 0], ['tnt', 'N:z+', 0, 0]];
+const U10w2 = [['tnt', 'T:z+', 0, 1], ['tnt', 'T:z+', 0, 1], ['tnt', 'T:z+', 0, 1], ['tnt', 'T:z+', 0, 1],
+  ['tnt', 'U:z+', 0, 1], ['tnt', 'U:z+', 0, 1], ['tnt', 'U:z+', 0, 1], ['tnt', 'U:z+', 0, 1]];
+const U10 = {
+  name: 'Twin Bridge', bp: 'U10', slot: 10, tier: 'T', f: 9, kind: 'scene', hero: 'M,N,T,U', heroId: 'U-U10', teaches: 'steps',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 6, pierTnt: 3 }, U: { preset: 'stiff-tip', n: 1, shove: 6, pierTnt: 3 },
+    M: { preset: 'weak-tip', shove: 1.5, pierTnt: 3 }, N: { preset: 'weak-tip', shove: 1.5, pierTnt: 3 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs, two waves: an arcaded market hall in front of twin brick towers joined by a sky bridge; the market hides the tower feet, drop it first, then blast again for the towers',
+  parts: [
+    { id: 'M', kind: 'g7uMarket', x: -5.6, z: 4.5, hx: 6.5, hz: 3.5, nx: 5, bg: 155 },
+    { id: 'N', kind: 'g7uMarket', x: 7.6, z: 4.5, hx: 6.5, hz: 3.5, nx: 5, bg: 156 },
+    { id: 'T', kind: 'g7uTwinTower', x: -7, z: -7, hx: 4.0, cols: 4, bg0: 151 },
+    { id: 'U', kind: 'g7uTwinTower', x: 7, z: -9, hx: 4.0, cols: 4, bg0: 151 },
+    { id: 'B', kind: 'g7uSkyBridge', x: 0, z: -8, len: 6.4, w: 4.0, y0: 28, bg: 151 }
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Not yet. Blast again!',
+  ftip: 'Clear the front, then blast again.',
+  // M / N:z+ floor 0 = the front piers, x ascending: [0] left corner; T / U:z+ = front piers, x ascending: [1] mid (T:x+ [1] = right mid)
+  sol: U10w1.concat(U10w2), solW: [U10w1, U10w2],
+  pad: { dx: 0, dz: -2, r: 18 },
+  u42: { legs: ['T', 'U', 'M', 'N'], wrong: ['M', 'N', 'T', 'U'], other: true,
+    multi: { w1min: 20, w1max: 60,
+      // a player who spends the whole stock in wave 1 on what shows: the market corners again, T2's x+ piers (seen past the market end)
+      extra: [['tnt', 'U:x+', 0, 1], ['tnt', 'U:x+', 0, 1], ['tnt', 'U:x+', 0, 1], ['tnt', 'U:x+', 0, 1], ['tnt', 'U:x+', 0, 0], ['tnt', 'U:x+', 0, 0],
+        ['tnt', 'M:z+', 0, 2], ['tnt', 'M:z+', 0, 2], ['tnt', 'N:z+', 0, 2], ['tnt', 'N:z+', 0, 2], ['tnt', 'M:z+', 0, 4], ['tnt', 'N:z+', 0, 4]] },
+    occInfo: 'L10: the tower piers are meant to hide behind the market at the opening view (spec §4); U (T2) x+ shows past the market end (one wave still cannot win: T stands)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10 };

@@ -12,59 +12,47 @@ namespace CityBlast
         public const float PASS = 0.85f;
     }
 
-    public class UpgDef { public string id, name; public int max; public int[] cost; }
-
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Economy
     {
-        static int Cur(float b, int l) { return Mathf.RoundToInt(b * Mathf.Pow(1.4f, l) / 5f) * 5; }
-        static int[] Curve(float b, int n) { var a = new int[n]; for (int i = 0; i < n; i++) a[i] = Cur(b, i); return a; }
+        // U-82 (Khai 18/12 21:0x/21:1x, numbers from reports/research-20261218-u80.md §5): hybrid casual, no permanent
+        // upgrades. The Upgrades tree (Blast Power, Starting TNT, Coin Bonus, Booster Pocket, Slow-mo) is gone: nothing
+        // reads Save.D.upg any more (kept in SaveData only so old saves still load). Coins buy boosters and rescue TNT.
+        public const float SlowDur = 0.8f;   // TIMBER slow-mo (was 0.8 + 0.1 x Slow-mo level)
 
-        // row order of the Upgrades screen
-        public static readonly UpgDef[] Upgrades =
+        // a win pays 20 / Hard 50 / Boss 100; a loss pays 0. No coins for leftover TNT (Khai: competitors don't pay for it).
+        public static int WinCoins(LevelInfo li) { return li.boss ? 100 : li.hard ? 50 : 20; }
+        public const int ChestCoins = 100;   // level chest, every 5 new levels (not doubled by CLAIM x2)
+        public const int DailyCoins = 100;   // daily free gift
+
+        // rescue (Lose card, once per try): 900 coins, +3 TNT from L3 (buildings on the ground, 15+ TNT), +1 TNT at L1-2
+        public const int RescueCost = 900;
+        public static int RescueTnt(int levelN) { return levelN >= 3 ? 3 : 1; }
+
+        // Booster Bundle: +2 of every booster the player has unlocked (none unlocked: not for sale)
+        public const int BundleCost = 1450, BundleN = 2;
+    }
+
+    // U-82: in-app products, config only (IAP_READY stays false until M4; nothing sells these yet)
+    public class IapDef { public string id, name; public float usd; public int coins, tnt, ball, boosterEach, fromLevel, hours; public bool noAds; }
+
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
+    public static class Iap
+    {
+        public static readonly IapDef[] Coins =
         {
-            new UpgDef { id = "power",  name = "Blast Power",    max = 8, cost = Curve(40, 8) },
-            new UpgDef { id = "charge", name = "Starting TNT",   max = 2, cost = new[] { 250, 600 } },
-            new UpgDef { id = "magnet", name = "Coin Bonus",     max = 5, cost = new[] { 50, 70, 100, 140, 195 } },
-            new UpgDef { id = "pocket", name = "Booster Pocket", max = 3, cost = new[] { 150, 250, 400 } },
-            new UpgDef { id = "slowmo", name = "Slow-mo",        max = 6, cost = Curve(40, 6) },
+            new IapDef { id = "coins_1", name = "Mini Coin Pack",   usd = 1.99f,  coins = 1000 },
+            new IapDef { id = "coins_2", name = "Small Coin Pack",  usd = 4.99f,  coins = 2800 },
+            new IapDef { id = "coins_3", name = "Medium Coin Pack", usd = 9.99f,  coins = 6200 },
+            new IapDef { id = "coins_4", name = "Big Coin Pack",    usd = 19.99f, coins = 14000 },
+            new IapDef { id = "coins_5", name = "Super Coin Pack",  usd = 49.99f, coins = 40000 },
+            new IapDef { id = "coins_6", name = "Mega Coin Pack",   usd = 99.99f, coins = 100000 },
         };
-
-        public static int Level(string id)
-        {
-            var u = Save.D.upg;
-            switch (id) { case "power": return u.power; case "charge": return u.charge; case "magnet": return u.magnet; case "pocket": return u.pocket; case "slowmo": return u.slowmo; }
-            return 0;
-        }
-        public static void SetLevel(string id, int l)
-        {
-            var u = Save.D.upg;
-            switch (id) { case "power": u.power = l; break; case "charge": u.charge = l; break; case "magnet": u.magnet = l; break; case "pocket": u.pocket = l; break; case "slowmo": u.slowmo = l; break; }
-        }
-
-        // effects
-        public static float PowD { get { return 1f + 0.08f * Save.D.upg.power; } }
-        public static float PowP { get { return 1f + 0.06f * Save.D.upg.power; } }
-        public static float PowR { get { return 1f + 0.03f * Save.D.upg.power; } }
-        public static float SlowDur { get { return 0.8f + 0.1f * Save.D.upg.slowmo; } }
-
-        public static string Effect(string id, int l)
-        {
-            switch (id)
-            {
-                case "power": return "+" + (8 * l) + "%";
-                case "charge": return "+" + l + " TNT";
-                case "magnet": return "+" + (10 * l) + "%";
-                case "pocket": return l + (l == 1 ? " use" : " uses");
-                case "slowmo": return (0.8f + 0.1f * l).ToString("0.0") + " s";
-            }
-            return "";
-        }
-
-        // D-blast-COIN: a win pays 10 / Hard 20 / Boss 30, times Coin Bonus; a loss pays 0
-        public static int WinCoins(LevelInfo li) { int b = li.boss ? 30 : li.hard ? 20 : 10; return Mathf.CeilToInt(b * (10 + Save.D.upg.magnet) / 10f); }
-
-        public const int RescueCost = 150;
+        // Starter: from L10, 48 h; 1,500 coins + 2 of each unlocked booster
+        public static readonly IapDef Starter = new IapDef { id = "starter", name = "Starter Pack", usd = 2.99f, coins = 1500, boosterEach = 2, fromLevel = 10, hours = 48 };
+        // Fail Offer: +3 TNT now + 1,500 coins + 1 Wrecking Ball
+        public static readonly IapDef FailOffer = new IapDef { id = "fail_offer", name = "Fail Offer", usd = 4.99f, coins = 1500, tnt = 3, ball = 1 };
+        public static readonly IapDef NoAds = new IapDef { id = "no_ads", name = "No Ads", usd = 7.99f, noAds = true };
     }
 
     public class LevelInfo { public int slot; public string name; public bool hard, boss; }
@@ -77,9 +65,9 @@ namespace CityBlast
         // build play order: the card + forced first use come at L9 / L19 / L31 (won after L8 / L18 / L30)
         public static readonly BoosterDef[] All =
         {
-            new BoosterDef { key = "wreck", name = "Wrecking Ball", shortName = "Ball",   line = "Smash a whole chunk.",   icon = "ic-ball", art = "art-wreck", unlockAt = 9,  packN = 3, packCost = 360 },
-            new BoosterDef { key = "net",   name = "Safety Net",    shortName = "Net",    line = "Catches flying rubble.", icon = "ic-net",  art = "art-net",   unlockAt = 19, packN = 3, packCost = 300 },
-            new BoosterDef { key = "sky",   name = "Sky Strike",    shortName = "Strike", line = "Drop it from the sky.",  icon = "ic-sky",  art = "art-sky",   unlockAt = 31, packN = 3, packCost = 300 },
+            new BoosterDef { key = "wreck", name = "Wrecking Ball", shortName = "Ball",   line = "Smash a whole chunk.",   icon = "ic-ball", art = "art-wreck", unlockAt = 9,  packN = 3, packCost = 900 },
+            new BoosterDef { key = "net",   name = "Safety Net",    shortName = "Net",    line = "Catches flying rubble.", icon = "ic-net",  art = "art-net",   unlockAt = 19, packN = 3, packCost = 750 },
+            new BoosterDef { key = "sky",   name = "Sky Strike",    shortName = "Strike", line = "Drop it from the sky.",  icon = "ic-sky",  art = "art-sky",   unlockAt = 31, packN = 3, packCost = 900 },
         };
         public const int INTRO_FREE = 2;
         public static BoosterDef Get(string k) { foreach (var b in All) if (b.key == k) return b; return null; }

@@ -781,8 +781,8 @@ namespace CityBlast
         }
 
         public void Blast(Vector3 origin)
-        {   // Blast Power upgrade: powerMul() d / p / r
-            float dmg = L.tntDmg * Economy.PowD, I0 = L.tntImp * Economy.PowP, R = L.tntRadius * Economy.PowR;
+        {   // U-82: no Blast Power upgrade (was powerMul() d / p / r)
+            float dmg = L.tntDmg, I0 = L.tntImp, R = L.tntRadius;
             firedAt.Add(origin);
             if (firstBoomT < 0) firstBoomT = gameT;   // U-31 diagnostics
             // 1) game damage (charges never damage the protected building)
