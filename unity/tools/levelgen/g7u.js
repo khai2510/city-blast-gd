@@ -318,6 +318,9 @@
   // T: the clock tower on its gate. Legs at (±P.lx, ±P.lz), P.lh tall. gate = bg0, tower = bg0 + 1.
   V5_PARTS.g7uClockTower = function(P){
     var n0 = blocks.length, lx = P.lx || 2.75, lz = P.lz || 3.5, lh = P.lh || 5.4, lw = 0.9, bg0 = P.bg0 || 81, hx = 2.8;
+    // U-70 (Khai 18/12 14:4x, L3+ on the ground): P.ground = no leg gate; a walled ground storey (4 corner posts, clapboard walls) on a
+    // stone plinth, P.ns storeys over it (default 3). The base rule acts on the 4 ground corner posts (floor 0).
+    if(P.ground) return clockTowerGround(P, n0, bg0, hx);
     var base = addBlock(0, -0.25, 0, 2*lx + 2.0, 0.5, 2*lz + 2.0, "base", {anchor:true}); kd(base, "box", 0xD9D2C2, 0, 0.1, 0, 2*lx + 1.8, 0.2, 2*lz + 1.8);
     var legs = [];
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(q){ var p = mem("wpost", q[0]*lx, lh/2, q[1]*lz, lw, lh, lw, 0, q[0] > 0 ? 1 : 0, q[1] > 0 ? 1 : 0, K3.post);
@@ -330,8 +333,13 @@
       bar(p, K3.postD, p.spawn.x, lh - 1.9, p.spawn.z, p.spawn.x, lh - 0.1, p.spawn.z - sz*1.4, 0.24); });
     var deck = mem("mdW", 0, lh + 0.8, 0, 2*lx + 1.0, 0.4, 2*lz + 1.0, 1, null, null, K3.postD); deck.hp = deck.hp0 = deck.hp*4; fr.forEach(function(b){ b.hp = b.hp0 = b.hp*4; });
     bgSet(n0, bg0);
-    var nT = blocks.length, y = lh + 1.0, st = [];
-    for(var k = 0; k < 3; k++){ st.push(storey3(y, 4.5, hx, hx, 2, 2, 2 + k, [1, 1], "wall", 8)); y += 4.5;   // frame x8: TNT on the tower walls blows panels only
+    clockUpper(lh + 1.0, 3, hx, bg0 + 1);
+    return { w:2*lx + 2, d:2*lz + 2 };
+  };
+  // the clock tower over its base from height y: ns clapboard storeys, the clock storey, the stepped spire (body group bg)
+  function clockUpper(y, ns, hx, bg){
+    var nT = blocks.length, st = [];
+    for(var k = 0; k < ns; k++){ st.push(storey3(y, 4.5, hx, hx, 2, 2, 2 + k, [1, 1], "wall", 8)); y += 4.5;   // frame x8: TNT on the tower walls blows panels only
       kd(st[k].decks[0], "box", K3.wall2, 0, y - 0.15, 0, 2*hx + 0.4, 0.3, 2*hx + 0.4); }                            // the storey band
     st.forEach(function(s3){ s3.piers.forEach(function(p){ kd(p, "box", K3.post, p.spawn.x, p.spawn.y, p.spawn.z, 2*p.half[0] + 0.2, 2*p.half[1], 2*p.half[2] + 0.2); }); });   // corner pilasters
     var sc = storey3(y, 5.0, hx, hx, 2, 2, 5, [1, 1], "wall", 8), cy = y + 2.4;
@@ -342,9 +350,27 @@
     sp.forEach(function(q, k){ var b = mem("g7uRoof", 0, y + q[1]/2, 0, q[0], q[1], q[0], 6, null, null, q[2]); top.push(b); y += q[1]; });
     [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(top[0], "cone", K3.roof, q[0]*(hx - 0.2), y - 5.5 + 0.85, q[1]*(hx - 0.2), 0.7, 1.7, 0.7); });
     kd(top[2], "lit", K3.bell, 0, top[2].spawn.y, 0, 1.6, 0.8, 1.6); kd(top[3], "cone", K3.roof, 0, y + 0.6, 0, 1.8, 1.2, 1.8); kd(top[3], "box", K3.ink, 0, y + 1.3, 0, 0.08, 1.6, 0.08);
-    bgSet(nT, bg0 + 1);
-    return { w:2*lx + 2, d:2*lz + 2 };
-  };
+    bgSet(nT, bg);
+    return y;
+  }
+  // U-70 grounded tower: a stone plinth, a walled ground storey P.gh tall (corner posts P.pw, the door on z+), the tower over it.
+  // The ground storey and the tower are ONE body group (bg0): it stands on its own posts, nothing rests loose.
+  function clockTowerGround(P, n0, bg0, hx){
+    var gh = P.gh || 5.0, ns = P.ns || 3;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.6, 0.5, 2*hx + 1.6, "base", {anchor:true}); kd(base, "box", 0xD9D2C2, 0, 0.1, 0, 2*hx + 1.4, 0.2, 2*hx + 1.4);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hx, nx:2, nz:2, pw:P.pw || 0.9, mw:0.6, fl:0, MT:api.mat("wood"), deck:"mdW", skin:"wall", mat:"wood", wall:"wwall",
+      split:[1, 1], dk:0.4, tp:K3.post, td:K3.postD, tw:K3.wall });
+    g.walls.forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1];
+      for(var c = 0; c < 7; c++) onF(w, "ibox", 0xE2DCCB, 0, -hh/2 + 0.35 + c*hh/7, L, 0.05, 0.08);
+      if(w.a1face === "z+"){ onF(w, "box", K3.postD, 0, -hh*0.12, Math.min(L*0.5, 2.0), hh*0.72, 0.1); onF(w, "cyl", K3.postD, 0, hh*0.24, Math.min(L*0.5, 2.0), 0.12, Math.min(L*0.5, 2.0)); }
+      else { var ww = Math.min(L*0.4, 1.3); onF(w, "box", K3.wall2, 0, hh*0.08, ww + 0.3, hh*0.5 + 0.3, 0.1); onF(w, "box", K3.glass, 0, hh*0.08, ww, hh*0.5, 0.12); } });
+    g.piers.forEach(function(p){ kd(p, "box", 0x8E9299, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.4, 0.7, 2*p.half[2] + 0.4);                    // stone foot
+      kd(p, "box", K3.post, p.spawn.x, p.spawn.y, p.spawn.z, 2*p.half[0] + 0.2, 2*p.half[1], 2*p.half[2] + 0.2); });                              // pilaster
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K3.wall2, 0, gh - 0.15, 0, 2*hx + 0.4, 0.3, 2*hx + 0.4); });
+    clockUpper(gh, ns, hx, bg0);
+    bgSet(n0, bg0);
+    return { w:2*hx + 2, d:2*hx + 2 };
+  }
   // A: the white hall, P.hx x P.hz, two 5 m storeys on dark posts every 7.65 m, a red hipped roof with two dormers
   V5_PARTS.g7uHall = function(P){
     var n0 = blocks.length, hx = P.hx || 8.0, hz = P.hz || 4.5;
@@ -357,7 +383,7 @@
     lv.forEach(function(q){ r.push(mem("g7uRoof", 0, y + q[1]/2, 0, q[0], q[1], q[2], 2, null, null, K3.roofD)); y += q[1]; });
     [[0, 1], [0, -1]].forEach(function(q){ kq(r[1], "box", K3.roof, 0, 12.5, q[1]*(hz*0.55), 2*hx + 0.6, 0.24, hz*1.25, 0, -q[1]*0.82, 0); });
     [[1, 0], [-1, 0]].forEach(function(q){ kq(r[1], "box", K3.roof, q[0]*(hx - 1.4), 12.5, 0, 3.4, 0.24, 2*hz + 0.4, 0, 0, q[0]*0.82); });
-    [-5.3, 5.3].forEach(function(x){ kd(r[0], "box", K3.wall, x, 12.0, hz - 0.5, 1.5, 1.6, 1.2); kd(r[0], "box", K3.glass, x, 12.0, hz + 0.12, 0.9, 1.0, 0.05); kd(r[0], "prism", K3.roof, x, 13.1, hz - 0.5, 1.4, 0.8, 1.7); });
+    [-(hx - 2.7), hx - 2.7].forEach(function(x){ kd(r[0], "box", K3.wall, x, 12.0, hz - 0.5, 1.5, 1.6, 1.2); kd(r[0], "box", K3.glass, x, 12.0, hz + 0.12, 0.9, 1.0, 0.05); kd(r[0], "prism", K3.roof, x, 13.1, hz - 0.5, 1.4, 0.8, 1.7); });
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };

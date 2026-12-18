@@ -8,7 +8,9 @@
  *   wrong   the lesson done wrong (the whole stock on the wall panels of the lesson building): % -> want < 50 (spec §8; RULES §9 gate 5 is < 80)
  *   pad     farthest corner of any non-prop body from the pad centre vs pad.r (+0.5, BotBench's rule) and of any target vs 17.7 m
  *   size    bodies (<= 450), tallest member top per building
- *   occ45   lesson posts of L.u42.legs buildings seen from both 45° camera signs (unity/levels-gd/occ45.py on the real boxes)
+ *   occ45   lesson posts of L.u42.legs buildings seen from both 45° camera signs (unity/levels-gd/occ45.py on the real boxes);
+ *           L.u42.other (U-70, buildings on the ground): only OTHER buildings count as blockers (a corner post among its own walls)
+ *   phe     L.u42.phe (U-70, Khai 18/12: L1-5 aim at PHÊ, not a precise lesson; TNT on the walls may win too): wrong / occ45 are info, not gates
  * Exit 1 if a gate fails. */
 'use strict';
 const path = require('path'), fs = require('fs'), cp = require('child_process');
@@ -51,8 +53,8 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
       var legs = (L.u42 && L.u42.legs) || [], solids = [], lg = [];
       B.forEach(function(b){ if(b.anchor || b.prop) return; var up = !b.keep && b.floor === 0 && b.half[1] > 0.8 && b.half[1] > 1.4*Math.max(b.half[0], b.half[2]);
         var tag = (b.bid || '?') + ':' + B.indexOf(b); solids.push([tag, b.spawn.x, b.spawn.z, 2*b.half[0], 2*b.half[2], b.spawn.y - b.half[1], b.spawn.y + b.half[1]]);
-        if(up && legs.indexOf(b.bid) >= 0 && (!(L.u42 && L.u42.inner) || b.u42in)) lg.push([tag, b.spawn.x, b.spawn.z, 2*Math.min(b.half[0], b.half[2])]); });
-      return { alt:(L.u42 && L.u42.alt) || null, altOnly:!!(L.u42 && L.u42.alt && L.u42.altOnly), name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
+        if(up && legs.indexOf(b.bid) >= 0 && (!(L.u42 && L.u42.inner) || b.u42in)) lg.push([tag, b.spawn.x, b.spawn.z, 2*Math.min(b.half[0], b.half[2])].concat(L.u42 && L.u42.other ? [1] : [])); });
+      return { phe:!!(L.u42 && L.u42.phe), alt:(L.u42 && L.u42.alt) || null, altOnly:!!(L.u42 && L.u42.alt && L.u42.altOnly), name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
     Object.assign(out, { name: info.name, bodies: info.bodies, links: info.links, tops: Object.fromEntries(Object.entries(info.tops).map(([k, v]) => [k, Math.round(v * 10) / 10])), far: info.far, farT: info.farT, padR: info.padR });
     if(info.bodies > 450) fails.push('size: ' + info.bodies + ' bodies > 450');
     if(info.far > info.padR + 0.5) fails.push('pad: farthest body corner ' + info.far + ' m > r ' + info.padR + ' + 0.5');
@@ -94,6 +96,7 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
       if(!(pct[1] >= 0 && pct[1] < a.max)) fails.push('alt ' + nm + ': ' + pct[1] + ' % (' + pct[0] + ' TNT) not < ' + a.max);
     }
     if(info.altOnly){ /* the level's wrong lessons are the alt tests */ }
+    else if(info.phe) out.warn = 'wrong lesson ' + out.wrong.waves[0] + ' % (info only: L.u42.phe)';
     else if(!(out.wrong.waves[0] < 80)) fails.push('wrong lesson: ' + out.wrong.waves[0] + ' % >= 80 (RULES §9 gate 5)');
     else if(!info.altOnly && !(out.wrong.waves[0] < 50)) out.warn = 'wrong lesson ' + out.wrong.waves[0] + ' % >= 50 (spec §8 target)';
     // occlusion on the real boxes (occ45.py: both camera signs, perspective D 60/90/130 + orthographic)
@@ -104,7 +107,7 @@ res = occ45.check(d['name'], S, [tuple(l) for l in d['legs']], quiet=True)
 print(json.dumps([[sx, v, n, [b[0] + '<' + ','.join(b[3]) for b in bad]] for sx, v, n, bad in res]))`;
       const r = JSON.parse(cp.execFileSync('python3', ['-c', py], { input: JSON.stringify({ name: info.name, solids: info.solids, legs: info.legs }) }).toString());
       out.occ45 = r.map(([sx, v, n, b]) => (sx > 0 ? 'web' : 'unity-old') + ' ' + v + '/' + n + (b.length ? ' blocked ' + b.join(' ') : ''));
-      if(r[0][1] !== r[0][2]) fails.push('occ45 (web sign, U-12a): ' + out.occ45[0]);
+      if(r[0][1] !== r[0][2]) (info.phe ? (out.warnOcc = 'occ45 (info only: L.u42.phe): ' + out.occ45[0]) : fails.push('occ45 (web sign, U-12a): ' + out.occ45[0]));
     }
     out.fails = fails; if(fails.length) bad++;
     console.log(JSON.stringify(out));
