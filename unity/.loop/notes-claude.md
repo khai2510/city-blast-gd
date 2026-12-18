@@ -756,3 +756,12 @@
 3. Lose gần (≤ 15 điểm dưới target) ở L1 và L3 với xu ≥ 900: nút "+1 TNT" / "+3 TNT" giá 900; bấm → xu −900, HUD TNT +1/+3. Xu < 900: nút mờ ghi "+N TNT (900 coins)".
 4. Shop: DAILY +100 (Home và Shop); Ball/Net/Sky ×3 giá 900/750/900; Bundle 1450: save level < 9 → mờ, "Unlocks at Level 9", bấm không trừ xu; có Ball → +2 Ball, Net/Sky không mở.
 5. Save cũ có `upg.power=8, charge=2`: vào L1 → TNT = L.tnt (không +2); P+B L1–5 vẫn thắng đợt 1 (vật lý như BotBench vì bench đã tắt power). Ảnh thẻ Win/Lose/Shop `mac-shots/u82/`.
+
+## 2026-12-19 PREP: U-83 lô L11–15 — phiếu 5 màn (không code)
+- STATE: `commit_awaiting_verdict: none`, `last_good_tag cg-good-20261218-231133-50748-30212` đã gộp (Already up to date). wt còn chờ build: L10 (`99f76614`, kế hoạch mục L10) + U-82 (`39c9a569`, kế hoạch mục U-82).
+- U-74 bỏ qua như lần trước (phần còn lại là tab Sheet, cần Lead). Việc ready kế: U-83 → viết phiếu `unity/levels-gd/U11..U15/1-GD-SPEC.md` + bảng README, mở **U-88 (gemini)** vẽ 3 PA.
+- Bậc theo U-66 cột City Blast: L11 Nghỉ (insight 5: ngắn, ≥ 70 % đợt 1), L12–13 N, **L14 Khó**, **L15 Dạy toà xanh** (intro `keep` at 15 có sẵn). Kho 22/24/24/26/24.
+- Landmark: #1 tháp đồng hồ (L11), #5 chùa nhiều tầng mái (L12), #2 Art Deco bậc thang (L13, domino 3 toà), #10 nhà hát vòm (L14); L15 cao tầng có kiến trúc (trạm cứu hoả + tháp phơi vòi) vì #6/#8 cần bê tông (L21).
+- Mọi bố cục theo ràng buộc L6–10: đổ theo trục trội, chỉ mặt x+/z+ lộ, đích gần (Unity gạch đổ ngắn). L15: z+ → trường xanh (OOPS, bài sai dễ thấy), x+ → nhà xe (đúng).
+- `gate0.py all` giờ 10/15 (U11–U15 thiếu ảnh tới khi U-88 xong) — bình thường; cổng dựng từng màn chạy `gate0.py U<n>`.
+- Lượt build Claude tới: không có gì để kiểm trong Unity cho phần này (chỉ tài liệu). Kiểm L10 + U-82 theo 2 kế hoạch trên.
