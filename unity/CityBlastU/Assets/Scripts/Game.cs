@@ -49,6 +49,7 @@ namespace CityBlast
         // debug overlay
         bool showDebug;
         float fpsAcc, fps, fpsT; int fpsN;
+        Debris debris;   // U-78
 
         public void Begin(int idx, LevelData level, CameraRig r, bool retry)
         {
@@ -56,6 +57,8 @@ namespace CityBlast
             showDebug = false;   // press F1 to toggle debug overlay
             sim = gameObject.AddComponent<Sim>();
             sim.onFail = OnFail; sim.onLand = OnLand;
+            debris = new Debris();   // U-78: visual chips, no physics
+            sim.onBoom = (o, r) => { if (debris != null) debris.Spall(sim, o, r); };
             sim.Build(L, bondMode);
             byGo.Clear(); foreach (var m in sim.blocks) if (m.go != null) byGo[m.go] = m;
             var toySh = Shader.Find("CityBlast/HybridCasualToy");
@@ -85,6 +88,11 @@ namespace CityBlast
             Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
         }
 
+        void LateUpdate()
+        {
+            if (debris != null) debris.Draw();   // U-78: every frame, also while paused (chips hold still)
+        }
+
         void OnDestroy()
         {
             foreach (var c in charges) { if (c.go != null) Destroy(c.go); if (c.ringGo != null) Destroy(c.ringGo); }
@@ -93,6 +101,7 @@ namespace CityBlast
             if (clearR != null) Destroy(clearR.gameObject);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             if (sim != null) sim.Clear();
+            if (debris != null) debris.Clear();
             Time.timeScale = 1f;
             if (AudioMan.I != null) AudioMan.I.SlowMo(1f);   // never leave the menus muffled after a level quit in slow-mo
         }
@@ -123,6 +132,7 @@ namespace CityBlast
             Time.timeScale = Mathf.Clamp(ts, 0f, 1f);
             sim.maxSteps = maxSteps;
             sim.Tick(udt * ts);
+            if (debris != null) { Debris.reduceMotion = rig != null && rig.reduceMotion; debris.Tick(udt * ts); }
             fuseTickT += udt;
             bool emitLiveSpark = fuseTickT >= 0.16f && (phase == Phase.Plan || phase == Phase.Count);
             if (emitLiveSpark) fuseTickT = 0f;
@@ -356,6 +366,12 @@ namespace CityBlast
         void OnFail(Member b, string cause)
         {
             if (b.frag || Fx.I == null) return;
+            if (debris != null)
+            {   // U-78: burst away from the nearest TNT fired this level (within 2 R), else from the member's centre
+                Vector3 from = Vector3.zero; bool has = false; float bd = L.tntRadius * Economy.PowR * 2f; var p = b.P;
+                foreach (var c in sim.firedAt) { float d = Vector3.Distance(c, p); if (d < bd) { bd = d; from = c; has = true; } }
+                debris.Shatter(b, cause, SndOf(b.def), from, has);
+            }
             Fx.I.Break(b.P, b.color, cause == "impact");
             BreakSound(b, cause);
         }
@@ -411,6 +427,7 @@ namespace CityBlast
         void OnLand(Member b)
         {
             Fx.I.Landing(b.P);
+            if (debris != null) debris.Knock(b, SndOf(b.def));   // U-78
             // debris coins: visual only (the wallet changes by the level reward), at most 12 per attempt, one per 250 ms
             if (coinsShown < 12 && Time.unscaledTime - lastCoinT > 0.25f && !b.keep)
             {
