@@ -1,11 +1,14 @@
-// Pooled hybrid-casual realistic 3D VFX for CityBlast (Built-in Render Pipeline, U-34):
-//   - 4-frame procedural flipbook fireball + incandescent ignition flash + dynamic blast point light
+// Pooled hybrid-casual realistic 3D VFX for CityBlast (Built-in Render Pipeline, U-34 + U-73 + U-75 + U-79):
+//   - 4-frame procedural flipbook fireball + incandescent ignition flash + impact starburst
 //   - Crisp camera-facing & ground pressure shockwave rings (BlastShockwave shader, no additive grass tint)
-//   - Sunlit volumetric billowy smoke & dust (2x2 multi-lobe normal atlas + BlastSmoke shader), tinted per material
-//   - Pooled 3D visual-only ballistic debris (wood splinters, brick/stone/concrete chunks, glass shards) in 1 GPU instanced draw
-//     with 1 ground bounce and full Time.deltaTime sync (hit-stop, TIMBER slow-mo, 3x fast-forward)
-//   - Mass-scaled ground impact dust plumes + dust wave + subtle camera thud when large U-31 assemblies hit the pad
-//   - Full Reduce Motion compliance (PORT-NOTES §3: 0 light/shake, -50% particles, no ambient motes)
+//   - Sunlit volumetric billowy smoke & material-specific dust clouds (red brick dust, grey concrete dust, warm sawdust)
+//   - Floating/swirling glowing embers (2.0-3.4 s) rising from blasts and fuel tanks
+//   - Pooled 3D visual-only ballistic debris in 5 procedural shapes (broken wood planks, curved roof tiles,
+//     chipped brick/concrete/stone chunks, sparkling glass shards, bent steel plates) rendered in <= 5 GPU instanced
+//     draw calls (DebrisChunk.shader, zero shadows, zero GC), with multi-bounce sand scatter + auto-cleanup in 2-4 s
+//   - Volume-aware block shatter on Break() + explicit U-78 OnBlockFracture() hook & intensity-scaled Blast() overload
+//   - Mass-scaled ground impact dust plumes + dust wave + subtle camera thud when large assemblies hit the pad
+//   - Full Reduce Motion compliance (PORT-NOTES §3: 0 light/shake, -50% particles/debris, no ambient motes)
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -21,54 +24,159 @@ namespace CityBlast
 
         public bool reduceMotion;
 
-        enum MatClass { Concrete, Timber, Brick, Stone, Glass, Steel, Rc, Tank }
+        enum MatClass { Concrete, Timber, RoofTile, Brick, Stone, Glass, Steel, Rc, Tank }
+        enum DebrisShape { Plank = 0, Tile = 1, Chunk = 2, Shard = 3, Metal = 4 }
+
+        const int MatCount = 9;
+        const int ShapeCount = 5;
 
         struct MatProfile
         {
             public Color smoke, dust, debrisCol;
             public Vector3 debrisSize;
+            public Vector3 altSize;
+            public DebrisShape shape;
             public float rest, drag, spin;
+            public float lifeMin, lifeMax;
+            public float matStyle;   // packed in _Color.a for DebrisChunk.shader
         }
 
         static readonly MatProfile[] Profiles =
         {
-            // Concrete
-            new MatProfile { smoke = new Color32(0xDC, 0xD9, 0xD2, 255), dust = new Color32(0xC7, 0xC2, 0xB9, 255), debrisCol = new Color32(0xB8, 0xB3, 0xAA, 255), debrisSize = new Vector3(0.30f, 0.16f, 0.28f), rest = 0.10f, drag = 0.10f, spin = 5.5f },
-            // Timber (long bouncy splinters + warm honey sawdust)
-            new MatProfile { smoke = new Color32(0xF5, 0xDF, 0xB2, 255), dust = new Color32(0xEA, 0xCA, 0x94, 255), debrisCol = new Color32(0xC9, 0x86, 0x42, 255), debrisSize = new Vector3(0.74f, 0.10f, 0.13f), rest = 0.44f, drag = 0.65f, spin = 13.5f },
-            // Brick (chunky terracotta debris + vivid clay dust distinct from wood & sand)
-            new MatProfile { smoke = new Color32(0xEC, 0x92, 0x72, 255), dust = new Color32(0xDF, 0x78, 0x56, 255), debrisCol = new Color32(0xCE, 0x52, 0x34, 255), debrisSize = new Vector3(0.34f, 0.20f, 0.23f), rest = 0.15f, drag = 0.10f, spin = 8.8f },
-            // Stone (limestone chunks + warm cream dust)
-            new MatProfile { smoke = new Color32(0xF1, 0xDD, 0xB0, 255), dust = new Color32(0xE2, 0xCA, 0xA0, 255), debrisCol = new Color32(0xC9, 0xBA, 0x9D, 255), debrisSize = new Vector3(0.32f, 0.24f, 0.26f), rest = 0.12f, drag = 0.10f, spin = 7.0f },
-            // Glass (flat sparkling icy shards)
-            new MatProfile { smoke = new Color32(0xE6, 0xF5, 0xFB, 255), dust = new Color32(0xC2, 0xEA, 0xF8, 255), debrisCol = new Color32(0xA6, 0xE8, 0xFF, 255), debrisSize = new Vector3(0.42f, 0.40f, 0.05f), rest = 0.30f, drag = 0.28f, spin = 15.0f },
-            // Steel (dark metallic shrapnel + sparks)
-            new MatProfile { smoke = new Color32(0xBA, 0xC3, 0xCE, 255), dust = new Color32(0x96, 0xA2, 0xB0, 255), debrisCol = new Color32(0x70, 0x80, 0x94, 255), debrisSize = new Vector3(0.26f, 0.08f, 0.18f), rest = 0.34f, drag = 0.05f, spin = 10.0f },
-            // Reinforced concrete
-            new MatProfile { smoke = new Color32(0xCF, 0xCB, 0xC4, 255), dust = new Color32(0xB6, 0xB0, 0xA7, 255), debrisCol = new Color32(0x9F, 0x9A, 0x92, 255), debrisSize = new Vector3(0.34f, 0.22f, 0.32f), rest = 0.10f, drag = 0.08f, spin = 4.5f },
-            // Fuel tank (oil soot + hot crimson fragments)
-            new MatProfile { smoke = new Color32(0x52, 0x4F, 0x58, 255), dust = new Color32(0x8C, 0x72, 0x5A, 255), debrisCol = new Color32(0xCC, 0x34, 0x28, 255), debrisSize = new Vector3(0.30f, 0.10f, 0.22f), rest = 0.30f, drag = 0.10f, spin = 10.0f }
+            // 0: Concrete — jagged cool-grey chunks + dense grey concrete dust
+            new MatProfile
+            {
+                smoke = new Color32(0xC8, 0xCC, 0xD2, 255),
+                dust = new Color32(0xA8, 0xAE, 0xB6, 255),
+                debrisCol = new Color32(0xB0, 0xB4, 0xBA, 255),
+                debrisSize = new Vector3(0.44f, 0.30f, 0.40f),
+                altSize = new Vector3(0.24f, 0.18f, 0.22f),
+                shape = DebrisShape.Chunk,
+                rest = 0.24f, drag = 0.10f, spin = 7.8f,
+                lifeMin = 2.4f, lifeMax = 3.8f, matStyle = 0.10f
+            },
+            // 1: Timber — broken spinning wood planks & splinters + warm sawdust
+            new MatProfile
+            {
+                smoke = new Color32(0xF2, 0xDC, 0xAF, 255),
+                dust = new Color32(0xE8, 0xC4, 0x86, 255),
+                debrisCol = new Color32(0xC8, 0x84, 0x40, 255),
+                debrisSize = new Vector3(0.96f, 0.12f, 0.20f),
+                altSize = new Vector3(0.56f, 0.09f, 0.13f),
+                shape = DebrisShape.Plank,
+                rest = 0.44f, drag = 0.42f, spin = 15.0f,
+                lifeMin = 2.1f, lifeMax = 3.4f, matStyle = 0.34f
+            },
+            // 2: RoofTile — curved/beveled flipping roof tiles & shingles + tile dust
+            new MatProfile
+            {
+                smoke = new Color32(0xE6, 0xA8, 0x92, 255),
+                dust = new Color32(0xDA, 0x8B, 0x70, 255),
+                debrisCol = new Color32(0xD4, 0x52, 0x36, 255),
+                debrisSize = new Vector3(0.60f, 0.15f, 0.44f),
+                altSize = new Vector3(0.36f, 0.12f, 0.28f),
+                shape = DebrisShape.Tile,
+                rest = 0.36f, drag = 0.32f, spin = 13.5f,
+                lifeMin = 2.3f, lifeMax = 3.7f, matStyle = 0.36f
+            },
+            // 3: Brick — bouncy terracotta brick chunks + vivid red brick dust
+            new MatProfile
+            {
+                smoke = new Color32(0xE6, 0x72, 0x52, 255),
+                dust = new Color32(0xDC, 0x56, 0x36, 255),
+                debrisCol = new Color32(0xCE, 0x4A, 0x2C, 255),
+                debrisSize = new Vector3(0.46f, 0.24f, 0.28f),
+                altSize = new Vector3(0.26f, 0.16f, 0.20f),
+                shape = DebrisShape.Chunk,
+                rest = 0.34f, drag = 0.12f, spin = 10.5f,
+                lifeMin = 2.4f, lifeMax = 3.9f, matStyle = 0.12f
+            },
+            // 4: Stone — warm limestone chunks + cream masonry dust
+            new MatProfile
+            {
+                smoke = new Color32(0xEE, 0xDA, 0xB2, 255),
+                dust = new Color32(0xDF, 0xC6, 0x9C, 255),
+                debrisCol = new Color32(0xCC, 0xBC, 0x9E, 255),
+                debrisSize = new Vector3(0.44f, 0.32f, 0.38f),
+                altSize = new Vector3(0.25f, 0.20f, 0.24f),
+                shape = DebrisShape.Chunk,
+                rest = 0.22f, drag = 0.10f, spin = 7.4f,
+                lifeMin = 2.4f, lifeMax = 3.8f, matStyle = 0.10f
+            },
+            // 5: Glass — flat razor-sharp sparkling icy shards + frosty mist
+            new MatProfile
+            {
+                smoke = new Color32(0xE2, 0xF5, 0xFC, 255),
+                dust = new Color32(0xC0, 0xEC, 0xFA, 255),
+                debrisCol = new Color32(0xA8, 0xEC, 0xFF, 255),
+                debrisSize = new Vector3(0.54f, 0.46f, 0.06f),
+                altSize = new Vector3(0.32f, 0.28f, 0.05f),
+                shape = DebrisShape.Shard,
+                rest = 0.38f, drag = 0.24f, spin = 17.5f,
+                lifeMin = 2.0f, lifeMax = 3.2f, matStyle = 0.95f
+            },
+            // 6: Steel — bent gunmetal plates + welding sparks
+            new MatProfile
+            {
+                smoke = new Color32(0xB4, 0xBE, 0xCA, 255),
+                dust = new Color32(0x90, 0x9C, 0xAA, 255),
+                debrisCol = new Color32(0x6E, 0x7F, 0x94, 255),
+                debrisSize = new Vector3(0.56f, 0.15f, 0.34f),
+                altSize = new Vector3(0.32f, 0.10f, 0.22f),
+                shape = DebrisShape.Metal,
+                rest = 0.40f, drag = 0.08f, spin = 12.0f,
+                lifeMin = 2.3f, lifeMax = 3.6f, matStyle = 0.66f
+            },
+            // 7: Reinforced concrete — heavy dark-grey rubble + thick cool-grey dust
+            new MatProfile
+            {
+                smoke = new Color32(0xB8, 0xBC, 0xC4, 255),
+                dust = new Color32(0x98, 0x9E, 0xA8, 255),
+                debrisCol = new Color32(0x92, 0x96, 0x9E, 255),
+                debrisSize = new Vector3(0.48f, 0.32f, 0.44f),
+                altSize = new Vector3(0.28f, 0.20f, 0.26f),
+                shape = DebrisShape.Chunk,
+                rest = 0.20f, drag = 0.08f, spin = 6.2f,
+                lifeMin = 2.5f, lifeMax = 3.9f, matStyle = 0.10f
+            },
+            // 8: Fuel tank — crimson metal shrapnel + dark oil soot + hot embers
+            new MatProfile
+            {
+                smoke = new Color32(0x4E, 0x4A, 0x54, 255),
+                dust = new Color32(0x88, 0x6E, 0x58, 255),
+                debrisCol = new Color32(0xD8, 0x34, 0x26, 255),
+                debrisSize = new Vector3(0.52f, 0.14f, 0.34f),
+                altSize = new Vector3(0.30f, 0.10f, 0.22f),
+                shape = DebrisShape.Metal,
+                rest = 0.38f, drag = 0.10f, spin = 12.5f,
+                lifeMin = 2.2f, lifeMax = 3.5f, matStyle = 0.62f
+            }
         };
 
         struct DebrisItem
         {
             public bool active;
+            public byte shape;
+            public byte matClass;
+            public byte bounces;
             public Vector3 pos, vel, scale, axis;
-            public float angle, spin, t, life, rest, drag, gy;
-            public int bounces;
+            public float angle, spin, t, life, rest, drag, gy, glintCd;
             public Vector4 color;
         }
 
-        const int MaxDebris = 180;
+        const int MaxDebris = 420;
+        const int MaxPerBucket = 160;
         readonly DebrisItem[] debris = new DebrisItem[MaxDebris];
-        readonly Matrix4x4[] debrisMatrices = new Matrix4x4[MaxDebris];
-        readonly Vector4[] debrisColors = new Vector4[MaxDebris];
+        readonly Matrix4x4[][] bucketMatrices = new Matrix4x4[ShapeCount][];
+        readonly Vector4[][] bucketColors = new Vector4[ShapeCount][];
+        readonly int[] bucketCounts = new int[ShapeCount];
+        readonly Mesh[] debrisMeshes = new Mesh[ShapeCount];
         int debrisCursor;
-        Mesh debrisMesh;
+        int activeDebrisCount;
         Material debrisMat;
         MaterialPropertyBlock debrisMpb;
 
-        ParticleSystem core, fire, ring, groundRing, smoke, dust, sparks, glints, scorch, motes;
+        ParticleSystem core, fire, ring, groundRing, smoke, dust, sparks, embers, glints, scorch, motes;
         Texture2D softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, scorchTex;
         Light blastLight;
         float lightIntensity;
@@ -78,20 +186,50 @@ namespace CityBlast
         CameraRig rigRef;
         float landT, landThudT = -9f;
         int landN;
+        float bouncePuffT, glassGlintT, breakWinT;
+        int bouncePuffN, glassGlintN, breakWinN;
         readonly List<Vector2> landPts = new List<Vector2>(24);
-        readonly int[] matCounts = new int[8];
+
+        // Scratch buffers for multi-material Blast inspection (zero GC)
+        readonly float[] matWeights = new float[MatCount];
+        readonly Color[] matColors = new Color[MatCount];
+        readonly Vector3[] matCenters = new Vector3[MatCount];
+        readonly int[] matColorN = new int[MatCount];
+        readonly int[] matOrder = new int[MatCount];
 
         static readonly Color DustA = new Color32(0xEC, 0xD5, 0xAF, 255);
         static readonly Color DustB = new Color32(0xCC, 0xA6, 0x7E, 255);
         static readonly Color FireHot = new Color32(0xFF, 0xFA, 0xE2, 255);
         static readonly Color FireGold = new Color32(0xFF, 0xD0, 0x36, 255);
         static readonly Color FireOrange = new Color32(0xFD, 0x6C, 0x22, 255);
+        static readonly Color EmberHot = new Color32(0xFF, 0xE8, 0x9C, 255);
+        static readonly Color EmberDeep = new Color32(0xFF, 0x6A, 0x1A, 255);
         static readonly Color TankTint = new Color32(0xFF, 0x78, 0x48, 255);
         static readonly Color SmokeWarm = new Color32(0xFA, 0xF0, 0xDC, 255);
         static readonly Color SmokeChar = new Color32(0x4B, 0x48, 0x52, 255);
         static readonly Color ShockGold = new Color32(0xFF, 0xE9, 0xB8, 255);
         static readonly Color DustRingCol = new Color32(0xEF, 0xDF, 0xBF, 255);
         static readonly Color SteelSpark = new Color32(0xD4, 0xF4, 0xFF, 255);
+
+        public int ActiveDebrisCount => activeDebrisCount;
+        public int ActiveParticleCount
+        {
+            get
+            {
+                int total = 0;
+                if (core != null) total += core.particleCount;
+                if (fire != null) total += fire.particleCount;
+                if (ring != null) total += ring.particleCount;
+                if (groundRing != null) total += groundRing.particleCount;
+                if (smoke != null) total += smoke.particleCount;
+                if (dust != null) total += dust.particleCount;
+                if (sparks != null) total += sparks.particleCount;
+                if (embers != null) total += embers.particleCount;
+                if (glints != null) total += glints.particleCount;
+                if (scorch != null) total += scorch.particleCount;
+                return total;
+            }
+        }
 
         void Awake()
         {
@@ -114,15 +252,16 @@ namespace CityBlast
             var scorchMat = ParticleMat(scorchTex, additive: false);
             scorchMat.renderQueue = 2995;
 
-            core = Sys("core", addSoftMat, 0.18f, ParticleSystemRenderMode.Billboard, 32, shrinkToZero: true, expandRing: false, gravity: 0f);
-            fire = Sys("fire", fireMat, 0.40f, ParticleSystemRenderMode.Billboard, 96, shrinkToZero: false, expandRing: false, gravity: -0.28f, spin: true, tilesX: 2, tilesY: 2, animateFlipbook: true);
-            ring = Sys("ring", ringMat, 0.36f, ParticleSystemRenderMode.Billboard, 30, shrinkToZero: false, expandRing: true, gravity: 0f);
-            groundRing = Sys("groundRing", ringMat, 0.44f, ParticleSystemRenderMode.HorizontalBillboard, 36, shrinkToZero: false, expandRing: true, gravity: 0f);
-            sparks = Sys("sparks", addSoftMat, 0.48f, ParticleSystemRenderMode.Stretch, 220, shrinkToZero: true, expandRing: false, gravity: 1.55f);
-            glints = Sys("glints", addGlintMat, 0.18f, ParticleSystemRenderMode.Billboard, 48, shrinkToZero: true, expandRing: false, gravity: 0f, spin: true);
+            core = Sys("core", addSoftMat, 0.18f, ParticleSystemRenderMode.Billboard, 36, shrinkToZero: true, expandRing: false, gravity: 0f);
+            fire = Sys("fire", fireMat, 0.40f, ParticleSystemRenderMode.Billboard, 110, shrinkToZero: false, expandRing: false, gravity: -0.28f, spin: true, tilesX: 2, tilesY: 2, animateFlipbook: true);
+            ring = Sys("ring", ringMat, 0.36f, ParticleSystemRenderMode.Billboard, 32, shrinkToZero: false, expandRing: true, gravity: 0f);
+            groundRing = Sys("groundRing", ringMat, 0.44f, ParticleSystemRenderMode.HorizontalBillboard, 40, shrinkToZero: false, expandRing: true, gravity: 0f);
+            sparks = Sys("sparks", addSoftMat, 0.50f, ParticleSystemRenderMode.Stretch, 240, shrinkToZero: true, expandRing: false, gravity: 1.55f);
+            embers = BuildEmbers(addSoftMat);
+            glints = Sys("glints", addGlintMat, 0.16f, ParticleSystemRenderMode.Billboard, 72, shrinkToZero: true, expandRing: false, gravity: 0f, spin: true);
 
-            smoke = Sys("smoke", smokeMat, 1.00f, ParticleSystemRenderMode.Billboard, 160, shrinkToZero: false, expandRing: false, gravity: -0.16f, spin: true, tilesX: 2, tilesY: 2, animateFlipbook: false);
-            dust = Sys("dust", smokeMat, 1.80f, ParticleSystemRenderMode.Billboard, 240, shrinkToZero: false, expandRing: false, gravity: -0.04f, spin: true, tilesX: 2, tilesY: 2, animateFlipbook: false);
+            smoke = Sys("smoke", smokeMat, 1.15f, ParticleSystemRenderMode.Billboard, 190, shrinkToZero: false, expandRing: false, gravity: -0.15f, spin: true, tilesX: 2, tilesY: 2, animateFlipbook: false);
+            dust = Sys("dust", smokeMat, 2.20f, ParticleSystemRenderMode.Billboard, 340, shrinkToZero: false, expandRing: false, gravity: -0.03f, spin: true, tilesX: 2, tilesY: 2, animateFlipbook: false);
             scorch = Sys("scorch", scorchMat, 9999f, ParticleSystemRenderMode.HorizontalBillboard, 28, shrinkToZero: false, expandRing: false, gravity: 0f);
             scorch.GetComponent<ParticleSystemRenderer>().sortingFudge = 50;
 
@@ -142,15 +281,219 @@ namespace CityBlast
 
         void InitDebrisPool()
         {
-            var tmp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            debrisMesh = tmp.GetComponent<MeshFilter>().sharedMesh;
-            DestroyImmediate(tmp);
-            var sh = FindShader("CityBlast/HybridCasualToy", "HybridCasualToy");
+            for (int s = 0; s < ShapeCount; s++)
+            {
+                bucketMatrices[s] = new Matrix4x4[MaxPerBucket];
+                bucketColors[s] = new Vector4[MaxPerBucket];
+            }
+            debrisMeshes[(int)DebrisShape.Plank] = BuildPlankMesh();
+            debrisMeshes[(int)DebrisShape.Tile] = BuildTileMesh();
+            debrisMeshes[(int)DebrisShape.Chunk] = BuildChunkMesh();
+            debrisMeshes[(int)DebrisShape.Shard] = BuildShardMesh();
+            debrisMeshes[(int)DebrisShape.Metal] = BuildMetalMesh();
+
+            var sh = FindShader("CityBlast/DebrisChunk", "DebrisChunk");
+            if (sh == null) sh = FindShader("CityBlast/HybridCasualToy", "HybridCasualToy");
             if (sh == null) sh = Shader.Find("Standard");
-            debrisMat = new Material(sh) { mainTexture = Texture2D.whiteTexture, color = Color.white, enableInstancing = true };
+            debrisMat = new Material(sh) { color = Color.white, enableInstancing = true };
             debrisMpb = new MaterialPropertyBlock();
         }
 
+        // ------------------------------------------------------------------ procedural low-poly 3D debris meshes (outward winding guaranteed)
+        static void AddTri(List<Vector3> verts, List<Vector3> norms, List<int> tris, Vector3 a, Vector3 b, Vector3 c, Vector3 outwardHint)
+        {
+            var n = Vector3.Cross(b - a, c - a);
+            if (n.sqrMagnitude < 1e-8f) return;
+            n.Normalize();
+            if (Vector3.Dot(n, outwardHint) < 0f)
+            {
+                var tmp = b; b = c; c = tmp;
+                n = -n;
+            }
+            int idx = verts.Count;
+            verts.Add(a); verts.Add(b); verts.Add(c);
+            norms.Add(n); norms.Add(n); norms.Add(n);
+            tris.Add(idx); tris.Add(idx + 1); tris.Add(idx + 2);
+        }
+
+        static void AddQuad(List<Vector3> verts, List<Vector3> norms, List<int> tris, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outwardHint)
+        {
+            AddTri(verts, norms, tris, a, b, c, outwardHint);
+            AddTri(verts, norms, tris, a, c, d, outwardHint);
+        }
+
+        static Mesh FinalizeMesh(string name, List<Vector3> verts, List<Vector3> norms, List<int> tris)
+        {
+            var m = new Mesh { name = name };
+            m.SetVertices(verts);
+            m.SetNormals(norms);
+            m.SetTriangles(tris, 0);
+            m.RecalculateBounds();
+            return m;
+        }
+
+        static Mesh BuildExtrudedPoly(string name, Vector2[] poly, float halfY, bool inXY = false)
+        {
+            var verts = new List<Vector3>(poly.Length * 12);
+            var norms = new List<Vector3>(poly.Length * 12);
+            var tris = new List<int>(poly.Length * 12);
+            int n = poly.Length;
+            Vector3 cPos = inXY ? new Vector3(0f, 0f, halfY) : new Vector3(0f, halfY, 0f);
+            Vector3 cNeg = -cPos;
+            Vector3 posDir = inXY ? Vector3.forward : Vector3.up;
+            Vector3 negDir = -posDir;
+
+            for (int i = 0; i < n; i++)
+            {
+                var p0 = poly[i];
+                var p1 = poly[(i + 1) % n];
+                Vector3 a0 = inXY ? new Vector3(p0.x, p0.y, halfY) : new Vector3(p0.x, halfY, p0.y);
+                Vector3 a1 = inXY ? new Vector3(p1.x, p1.y, halfY) : new Vector3(p1.x, halfY, p1.y);
+                Vector3 b0 = inXY ? new Vector3(p0.x, p0.y, -halfY) : new Vector3(p0.x, -halfY, p0.y);
+                Vector3 b1 = inXY ? new Vector3(p1.x, p1.y, -halfY) : new Vector3(p1.x, -halfY, p1.y);
+
+                AddTri(verts, norms, tris, cPos, a0, a1, posDir);
+                AddTri(verts, norms, tris, cNeg, b1, b0, negDir);
+
+                Vector3 mid = (a0 + a1 + b0 + b1) * 0.25f;
+                Vector3 sideOut = inXY ? new Vector3(mid.x, mid.y, 0f) : new Vector3(mid.x, 0f, mid.z);
+                if (sideOut.sqrMagnitude < 1e-5f) sideOut = Vector3.right;
+                AddQuad(verts, norms, tris, a0, b0, b1, a1, sideOut);
+            }
+            return FinalizeMesh(name, verts, norms, tris);
+        }
+
+        // Jagged snapped wooden plank / splinter (24 tris)
+        static Mesh BuildPlankMesh()
+        {
+            Vector2[] poly =
+            {
+                new Vector2(-0.52f, -0.44f),
+                new Vector2( 0.40f, -0.48f),
+                new Vector2( 0.54f, -0.06f),
+                new Vector2( 0.34f,  0.46f),
+                new Vector2(-0.36f,  0.48f),
+                new Vector2(-0.48f,  0.08f)
+            };
+            return BuildExtrudedPoly("DebrisPlank", poly, 0.5f, inXY: false);
+        }
+
+        // Curved/pitched bevel roof tile / shingle (24 tris)
+        static Mesh BuildTileMesh()
+        {
+            var verts = new List<Vector3>(72);
+            var norms = new List<Vector3>(72);
+            var tris = new List<int>(72);
+            const float x0 = -0.50f, x1 = 0.46f, xTip = 0.52f;
+            const float zL = -0.50f, zM = 0.0f, zR = 0.50f;
+            const float yEdge = -0.22f, yPeak = 0.26f, th = 0.42f;
+
+            Vector3 tL0 = new Vector3(x0, yEdge + th, zL), tM0 = new Vector3(x0, yPeak + th, zM), tR0 = new Vector3(x0, yEdge + th, zR);
+            Vector3 tL1 = new Vector3(x1, yEdge + th, zL), tM1 = new Vector3(xTip, yPeak + th, zM), tR1 = new Vector3(x1, yEdge + th, zR);
+
+            Vector3 bL0 = new Vector3(x0, yEdge, zL), bM0 = new Vector3(x0, yPeak, zM), bR0 = new Vector3(x0, yEdge, zR);
+            Vector3 bL1 = new Vector3(x1, yEdge, zL), bM1 = new Vector3(xTip, yPeak, zM), bR1 = new Vector3(x1, yEdge, zR);
+
+            // Top arched faces
+            AddQuad(verts, norms, tris, tL0, tL1, tM1, tM0, new Vector3(0f, 1f, -0.5f));
+            AddQuad(verts, norms, tris, tM0, tM1, tR1, tR0, new Vector3(0f, 1f, 0.5f));
+            // Underside faces
+            AddQuad(verts, norms, tris, bL0, bM0, bM1, bL1, new Vector3(0f, -1f, 0.5f));
+            AddQuad(verts, norms, tris, bM0, bR0, bR1, bM1, new Vector3(0f, -1f, -0.5f));
+            // Outer rims
+            AddQuad(verts, norms, tris, tL0, bL0, bL1, tL1, Vector3.back);
+            AddQuad(verts, norms, tris, tR0, tR1, bR1, bR0, Vector3.forward);
+            AddQuad(verts, norms, tris, tL0, tM0, bM0, bL0, Vector3.left);
+            AddQuad(verts, norms, tris, tM0, tR0, bR0, bM0, Vector3.left);
+            AddQuad(verts, norms, tris, tL1, bL1, bM1, tM1, Vector3.right);
+            AddQuad(verts, norms, tris, tM1, bM1, bR1, tR1, Vector3.right);
+            return FinalizeMesh("DebrisTile", verts, norms, tris);
+        }
+
+        // Irregular chipped angular brick / concrete / stone chunk (24 tris)
+        static Mesh BuildChunkMesh()
+        {
+            var verts = new List<Vector3>(72);
+            var norms = new List<Vector3>(72);
+            var tris = new List<int>(72);
+            // Irregular faceted boulder/brick prism around origin (star-convex -> outward = centroid direction)
+            Vector3[] top =
+            {
+                new Vector3(-0.38f, 0.44f, -0.34f),
+                new Vector3( 0.42f, 0.38f, -0.30f),
+                new Vector3( 0.46f, 0.48f,  0.22f),
+                new Vector3(-0.08f, 0.50f,  0.42f),
+                new Vector3(-0.46f, 0.36f,  0.18f)
+            };
+            Vector3[] bot =
+            {
+                new Vector3(-0.46f, -0.44f, -0.40f),
+                new Vector3( 0.48f, -0.48f, -0.34f),
+                new Vector3( 0.40f, -0.36f,  0.38f),
+                new Vector3(-0.18f, -0.46f,  0.46f),
+                new Vector3(-0.50f, -0.38f,  0.08f)
+            };
+            Vector3 cTop = new Vector3(0.02f, 0.48f, 0.02f);
+            Vector3 cBot = new Vector3(-0.02f, -0.46f, 0.02f);
+            int n = top.Length;
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                AddTri(verts, norms, tris, cTop, top[i], top[j], Vector3.up);
+                AddTri(verts, norms, tris, cBot, bot[j], bot[i], Vector3.down);
+                Vector3 outDir = (top[i] + top[j] + bot[i] + bot[j]) * 0.25f;
+                AddQuad(verts, norms, tris, top[i], bot[i], bot[j], top[j], outDir);
+            }
+            return FinalizeMesh("DebrisChunk", verts, norms, tris);
+        }
+
+        // Sharp asymmetric diamond/dagger glass shard (20 tris)
+        static Mesh BuildShardMesh()
+        {
+            Vector2[] poly =
+            {
+                new Vector2( 0.00f,  0.54f),
+                new Vector2( 0.44f,  0.12f),
+                new Vector2( 0.22f, -0.50f),
+                new Vector2(-0.36f, -0.28f),
+                new Vector2(-0.42f,  0.22f)
+            };
+            return BuildExtrudedPoly("DebrisShard", poly, 0.5f, inXY: true);
+        }
+
+        // Bent sheet-metal / steel shrapnel angle (20 tris)
+        static Mesh BuildMetalMesh()
+        {
+            var verts = new List<Vector3>(72);
+            var norms = new List<Vector3>(72);
+            var tris = new List<int>(72);
+            const float th = 0.36f;
+            Vector3 a0 = new Vector3(-0.52f, -0.10f, -0.48f), a1 = new Vector3(-0.52f, -0.10f, 0.44f);
+            Vector3 m0 = new Vector3( 0.00f, -0.22f, -0.50f), m1 = new Vector3( 0.00f, -0.22f, 0.50f);
+            Vector3 b0 = new Vector3( 0.48f,  0.34f, -0.44f), b1 = new Vector3( 0.52f,  0.34f, 0.40f);
+
+            Vector3 upA = new Vector3(-0.22f, 0.97f, 0f) * th;
+            Vector3 upB = new Vector3(-0.74f, 0.67f, 0f) * th;
+            Vector3 upM = (upA + upB) * 0.5f;
+
+            Vector3 ta0 = a0 + upA, ta1 = a1 + upA;
+            Vector3 tm0 = m0 + upM, tm1 = m1 + upM;
+            Vector3 tb0 = b0 + upB, tb1 = b1 + upB;
+
+            AddQuad(verts, norms, tris, ta0, ta1, tm1, tm0, upA);
+            AddQuad(verts, norms, tris, tm0, tm1, tb1, tb0, upB);
+            AddQuad(verts, norms, tris, a0, m0, m1, a1, -upA);
+            AddQuad(verts, norms, tris, m0, b0, b1, m1, -upB);
+            AddQuad(verts, norms, tris, ta0, a0, a1, ta1, Vector3.left);
+            AddQuad(verts, norms, tris, tb0, tb1, b1, b0, Vector3.right);
+            AddQuad(verts, norms, tris, ta0, tm0, m0, a0, Vector3.back);
+            AddQuad(verts, norms, tris, tm0, tb0, b0, m0, Vector3.back);
+            AddQuad(verts, norms, tris, ta1, a1, m1, tm1, Vector3.forward);
+            AddQuad(verts, norms, tris, tm1, m1, b1, tb1, Vector3.forward);
+            return FinalizeMesh("DebrisMetal", verts, norms, tris);
+        }
+
+        // ------------------------------------------------------------------ update & GPU-instanced render
         void Update()
         {
             if (lightIntensity > 0.01f && blastLight != null)
@@ -162,14 +505,21 @@ namespace CityBlast
 
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
+
+            float now = Time.time;
+            if (now - bouncePuffT >= 0.25f) { bouncePuffT = now; bouncePuffN = 0; }
+            if (now - glassGlintT >= 0.25f) { glassGlintT = now; glassGlintN = 0; }
+
+            int alive = 0;
             for (int i = 0; i < MaxDebris; i++)
             {
                 if (!debris[i].active) continue;
                 ref var d = ref debris[i];
                 d.t += dt;
                 if (d.t >= d.life) { d.active = false; continue; }
+                alive++;
 
-                d.vel.y -= 18f * dt;
+                d.vel.y -= 19.5f * dt;
                 if (d.drag > 0f)
                 {
                     float damp = Mathf.Max(0f, 1f - d.drag * dt);
@@ -179,49 +529,91 @@ namespace CityBlast
                 d.pos += d.vel * dt;
                 d.angle += d.spin * dt;
 
+                // Mid-air crystal glint flashes on tumbling glass shards
+                if (d.matClass == (byte)MatClass.Glass && d.t < 1.45f && d.pos.y > 0.35f)
+                {
+                    d.glintCd -= dt;
+                    if (d.glintCd <= 0f)
+                    {
+                        d.glintCd = Random.Range(0.28f, 0.56f);
+                        if (glassGlintN < (reduceMotion ? 2 : 5))
+                        {
+                            glassGlintN++;
+                            Emit(glints, d.pos, Vector3.zero, Random.Range(0.46f, 0.84f), 0.12f, Color.white);
+                        }
+                    }
+                }
+
+                // Multi-bounce scatter on the sandy demolition pad (up to 3 bounces + tiny sand puff on hard first bounce)
                 if (d.pos.y <= d.gy)
                 {
                     d.pos.y = d.gy;
-                    if (d.bounces == 0)
+                    float impactVy = Mathf.Abs(d.vel.y);
+                    if (d.bounces < 3 && impactVy > 0.72f)
                     {
-                        d.bounces = 1;
-                        d.vel.y = Mathf.Abs(d.vel.y) * d.rest;
-                        d.vel.x *= 0.72f;
-                        d.vel.z *= 0.72f;
-                        d.spin *= 0.62f;
-                        if (d.vel.y < 0.45f) d.vel.y = 0f;
+                        if (d.bounces == 0 && impactVy > 4.2f && bouncePuffN < (reduceMotion ? 2 : 4))
+                        {
+                            bouncePuffN++;
+                            var pDust = Color.Lerp(Profiles[d.matClass].dust, DustA, 0.55f);
+                            pDust.a = 0.54f;
+                            Emit(dust, new Vector3(d.pos.x, 0.18f, d.pos.z),
+                                new Vector3(d.vel.x * 0.18f, Random.Range(0.45f, 1.05f), d.vel.z * 0.18f),
+                                Random.Range(0.75f, 1.25f), Random.Range(0.55f, 0.90f), pDust);
+                        }
+
+                        float decay = d.bounces == 0 ? 1.0f : (d.bounces == 1 ? 0.72f : 0.50f);
+                        d.bounces++;
+                        d.vel.y = impactVy * d.rest * decay;
+                        d.vel.x = d.vel.x * 0.76f + Random.Range(-0.55f, 0.55f);
+                        d.vel.z = d.vel.z * 0.76f + Random.Range(-0.55f, 0.55f);
+                        d.spin = d.spin * 0.68f + Random.Range(-3.2f, 3.2f);
+                        if (d.vel.y < 0.42f) d.vel.y = 0f;
                     }
                     else
                     {
                         d.vel.y = 0f;
-                        float fr = Mathf.Max(0f, 1f - 9f * dt);
+                        float fr = Mathf.Max(0f, 1f - 9.5f * dt);
                         d.vel.x *= fr;
                         d.vel.z *= fr;
                         d.spin *= fr;
                     }
                 }
             }
+            activeDebrisCount = alive;
         }
 
         void LateUpdate()
         {
-            if (debrisMesh == null || debrisMat == null) return;
-            int count = 0;
+            if (debrisMat == null || activeDebrisCount == 0) return;
+            for (int s = 0; s < ShapeCount; s++) bucketCounts[s] = 0;
+
             for (int i = 0; i < MaxDebris; i++)
             {
                 if (!debris[i].active) continue;
                 ref var d = ref debris[i];
                 float u = d.t / d.life;
-                float s = u < 0.72f ? 1f : Mathf.SmoothStep(1f, 0f, (u - 0.72f) / 0.28f);
-                if (s <= 0.01f) continue;
-                debrisMatrices[count] = Matrix4x4.TRS(d.pos, Quaternion.AngleAxis(d.angle * Mathf.Rad2Deg, d.axis), d.scale * s);
-                debrisColors[count] = d.color;
-                count++;
+                float scaleFade = u < 0.78f ? 1f : Mathf.SmoothStep(1f, 0f, (u - 0.78f) / 0.22f);
+                if (scaleFade <= 0.015f) continue;
+
+                int sh = d.shape;
+                int c = bucketCounts[sh];
+                if (c >= MaxPerBucket) continue;
+
+                // Gently lower resting pieces as they shrink out over the final 22% of their 2-4 s lifetime
+                Vector3 renderPos = d.pos;
+                if (u > 0.78f && d.pos.y <= d.gy + 0.05f) renderPos.y = d.gy * scaleFade;
+
+                bucketMatrices[sh][c] = Matrix4x4.TRS(renderPos, Quaternion.AngleAxis(d.angle * Mathf.Rad2Deg, d.axis), d.scale * scaleFade);
+                bucketColors[sh][c] = d.color;
+                bucketCounts[sh] = c + 1;
             }
-            if (count > 0)
+
+            for (int s = 0; s < ShapeCount; s++)
             {
-                debrisMpb.SetVectorArray("_Color", debrisColors);
-                Graphics.DrawMeshInstanced(debrisMesh, 0, debrisMat, debrisMatrices, count, debrisMpb, ShadowCastingMode.Off, false);
+                int count = bucketCounts[s];
+                if (count <= 0 || debrisMeshes[s] == null) continue;
+                debrisMpb.SetVectorArray("_Color", bucketColors[s]);
+                Graphics.DrawMeshInstanced(debrisMeshes[s], 0, debrisMat, bucketMatrices[s], count, debrisMpb, ShadowCastingMode.Off, false);
             }
         }
 
@@ -263,7 +655,6 @@ namespace CityBlast
 
                         if (frame == 0)
                         {
-                            // Sharp explosive ignition starburst
                             float spikes = 0.72f + 0.22f * Mathf.Abs(Mathf.Sin(ang * 4.5f + 0.4f)) + 0.10f * Mathf.Cos(ang * 9f);
                             float d = r / Mathf.Max(0.2f, spikes);
                             alpha = Mathf.Clamp01((1f - d) / 0.26f);
@@ -271,7 +662,6 @@ namespace CityBlast
                         }
                         else if (frame == 1)
                         {
-                            // Plump incandescent multi-lobe fireball crown
                             float lobes = 0.80f + 0.12f * Mathf.Sin(ang * 5f + 0.7f) + 0.08f * Mathf.Cos(ang * 8f - 0.5f);
                             float swirl = 0.08f * Mathf.Sin(u * 6f + v * 5f) * Mathf.Cos(v * 6f - u * 4f);
                             float d = r / Mathf.Max(0.2f, lobes);
@@ -280,7 +670,6 @@ namespace CityBlast
                         }
                         else if (frame == 2)
                         {
-                            // Expanding turbulent flame ring breaking into billowing tongues
                             float lobes = 0.84f + 0.11f * Mathf.Sin(ang * 6f + 1.6f) + 0.09f * Mathf.Cos(ang * 9f + 0.3f);
                             float turb = 0.14f * Mathf.Sin(u * 7.5f - v * 4.5f) + 0.10f * Mathf.Cos(u * 4f + v * 8f);
                             float d = r / Mathf.Max(0.2f, lobes);
@@ -290,7 +679,6 @@ namespace CityBlast
                         }
                         else
                         {
-                            // Dissipating ember plumes & broken hot tendrils
                             float lobes = 0.82f + 0.14f * Mathf.Sin(ang * 5f + 2.5f) + 0.10f * Mathf.Cos(ang * 11f - 0.8f);
                             float wisps = 0.5f + 0.5f * Mathf.Sin(u * 8f + v * 6f + 1.2f) * Mathf.Cos(v * 7f - u * 5f);
                             float d = r / Mathf.Max(0.2f, lobes);
@@ -310,7 +698,6 @@ namespace CityBlast
             var t = new Texture2D(size, size, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Clamp };
             var px = new Color[size * size];
             int half = size / 2;
-            // 4 deterministic cloud silhouettes (cx, cy, radius)
             Vector3[][] clouds =
             {
                 new[] { new Vector3(0.00f, 0.04f, 0.54f), new Vector3(-0.34f, -0.08f, 0.40f), new Vector3(0.34f, -0.04f, 0.42f), new Vector3(-0.14f, 0.32f, 0.38f), new Vector3(0.22f, 0.28f, 0.36f), new Vector3(0.02f, -0.28f, 0.38f) },
@@ -331,7 +718,6 @@ namespace CityBlast
                         float u = (x + 0.5f) / half * 2f - 1f;
                         float v = (y + 0.5f) / half * 2f - 1f;
 
-                        // Smooth-max blend of hemisphere lobes for plush volumetric cloud normal + silhouette
                         float sumW = 1e-5f, nx = 0f, ny = 0f, maxH = 0f, accH = 0f;
                         for (int k = 0; k < lobes.Length; k++)
                         {
@@ -352,7 +738,6 @@ namespace CityBlast
                         ny = Mathf.Clamp(ny / sumW * 0.85f, -0.92f, 0.92f);
                         float edgeFade = Mathf.Clamp01((maxH - 0.02f) / 0.16f);
                         float alpha = edgeFade * edgeFade * (3f - 2f * edgeFade);
-                        // Outer margin guard so atlas tiles never bleed
                         float edgeBox = Mathf.Max(Mathf.Abs(u), Mathf.Abs(v));
                         alpha *= Mathf.Clamp01((0.96f - edgeBox) / 0.08f);
                         float thickness = Mathf.Clamp01(accH * 1.15f);
@@ -447,6 +832,69 @@ namespace CityBlast
             return new Material(sh) { mainTexture = tex };
         }
 
+        ParticleSystem BuildEmbers(Material addMat)
+        {
+            var g = new GameObject("fx embers");
+            g.transform.SetParent(transform);
+            var ps = g.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = ps.main;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.maxParticles = 150;
+            main.startLifetime = 2.6f;
+            main.gravityModifier = -0.14f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+
+            var em = ps.emission; em.enabled = false;
+            var sh = ps.shape; sh.enabled = false;
+
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(EmberHot, 0f),
+                    new GradientColorKey(FireGold, 0.25f),
+                    new GradientColorKey(EmberDeep, 0.68f),
+                    new GradientColorKey(new Color32(0x98, 0x22, 0x0A, 255), 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0.95f, 0f),
+                    new GradientAlphaKey(1.0f, 0.20f),
+                    new GradientAlphaKey(0.75f, 0.65f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            col.color = grad;
+
+            var sz = ps.sizeOverLifetime;
+            sz.enabled = true;
+            sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+                new Keyframe(0f, 1.0f), new Keyframe(0.55f, 0.72f), new Keyframe(1f, 0.05f)));
+
+            var lim = ps.limitVelocityOverLifetime;
+            lim.enabled = true;
+            lim.dampen = 0.06f;
+            lim.limit = 3.2f;
+
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 1.65f;
+            noise.frequency = 0.85f;
+            noise.scrollSpeed = 0.45f;
+            noise.quality = ParticleSystemNoiseQuality.Low;
+
+            var r = g.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = addMat;
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            ps.Play();
+            return ps;
+        }
+
         ParticleSystem Sys(string name, Material mat, float life, ParticleSystemRenderMode renderMode, int max, bool shrinkToZero, bool expandRing, float gravity, bool spin = false, int tilesX = 1, int tilesY = 1, bool animateFlipbook = false)
         {
             var g = new GameObject("fx " + name);
@@ -464,7 +912,6 @@ namespace CityBlast
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
             if (spin)
             {
-                // Keep volumetric smoke/dust upright (+/-26 deg) so sunlit top shading never flips upside-down
                 bool keepUpright = name == "smoke" || name == "dust";
                 main.startRotation = keepUpright
                     ? new ParticleSystem.MinMaxCurve(-0.45f, 0.45f)
@@ -499,7 +946,6 @@ namespace CityBlast
             var grad = new Gradient();
             if (name == "fire")
             {
-                // Alpha drives blackbody heat in BlastFireball.shader (1.0 white-hot -> 0.0 charred dissolve)
                 grad.SetKeys(
                     new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
                     new[] { new GradientAlphaKey(1.0f, 0f), new GradientAlphaKey(0.88f, 0.28f), new GradientAlphaKey(0.46f, 0.68f), new GradientAlphaKey(0f, 1f) });
@@ -508,7 +954,7 @@ namespace CityBlast
             {
                 grad.SetKeys(
                     new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(new Color(0.92f, 0.90f, 0.88f), 1f) },
-                    new[] { new GradientAlphaKey(0.0f, 0f), new GradientAlphaKey(1.0f, 0.09f), new GradientAlphaKey(0.88f, 0.42f), new GradientAlphaKey(0f, 1f) });
+                    new[] { new GradientAlphaKey(0.0f, 0f), new GradientAlphaKey(1.0f, 0.08f), new GradientAlphaKey(0.86f, 0.44f), new GradientAlphaKey(0f, 1f) });
             }
             else if (name == "ring" || name == "groundRing")
             {
@@ -533,7 +979,7 @@ namespace CityBlast
             else if (name == "fire")
                 sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.55f), new Keyframe(0.28f, 1.02f), new Keyframe(0.75f, 1.18f), new Keyframe(1f, 1.05f)));
             else if (name == "smoke" || name == "dust")
-                sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.36f), new Keyframe(0.38f, 0.96f), new Keyframe(1f, 1.24f)));
+                sz.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.36f), new Keyframe(0.38f, 0.96f), new Keyframe(1f, 1.26f)));
             else
                 sz.enabled = false;
 
@@ -550,7 +996,7 @@ namespace CityBlast
                 var lim = ps.limitVelocityOverLifetime;
                 lim.enabled = true;
                 lim.dampen = name == "smoke" ? 0.08f : 0.07f;
-                lim.limit = 1.6f;
+                lim.limit = 1.8f;
             }
             else if (name == "sparks")
             {
@@ -611,6 +1057,7 @@ namespace CityBlast
             if (rigRef == null) rigRef = FindAnyObjectByType<CameraRig>();
         }
 
+        // Complete 36-level material classifier (U-79: separates RoofTile from Timber & maps all 45 L01-L36 keys)
         static MatClass Classify(MatDef def)
         {
             if (def == null) return MatClass.Concrete;
@@ -619,25 +1066,30 @@ namespace CityBlast
             if (def.glass || k == "glass" || k == "mglass" || k == "aqua") return MatClass.Glass;
             switch (k)
             {
-                case "brick": case "gate": case "bbrick": case "terra": case "bk": case "bkw": case "g7bk": case "g7bkw":
-                case "a1mdB": case "mdB":
+                case "g7roofL": case "g7roofD": case "g7tile": case "g7uRoof": case "g7uRoofH":
+                case "g7uShin": case "g7uShinH": case "awn2": case "kroof": case "kroofN": case "kroofW":
+                    return MatClass.RoofTile;
+                case "brick": case "gate": case "bbrick": case "terra": case "bk": case "bkw":
+                case "g7bk": case "g7bkw": case "a1mdB": case "mdB":
                     return MatClass.Brick;
                 case "stone": case "entab": case "ashlar": case "sand": case "lime": case "colm": case "plinth": case "slate":
                     return MatClass.Stone;
                 case "timber": case "post": case "crate": case "bwood": case "bboard": case "rtank": case "screen": case "hedge":
-                case "wpost": case "wfloor": case "wwall": case "wPod": case "g7roofL": case "g7roofD": case "g7tile": case "g7post":
-                case "g7uRoof": case "g7uRoofH": case "g7uShin": case "g7uShinH": case "mdW": case "awn2": case "tdeck":
+                case "wpost": case "wfloor": case "wwall": case "wPod": case "g7post": case "mdW": case "tdeck":
                     return MatClass.Timber;
                 case "steel": case "truss": case "iron": case "gun": case "strut": case "bronze": case "deck": case "disc": case "drum":
                 case "bpipe": case "rail": case "bcont": case "bcont2": case "sdeck": case "mdS": case "hard7i": case "mdeck":
                     return MatClass.Steel;
                 case "core": case "rc": case "rcs": case "hrc": case "a1mdC":
                     return MatClass.Rc;
+                case "concrete": case "cpan": case "mdC": case "slab": case "ledge": case "a1lite": case "base":
+                    return MatClass.Concrete;
             }
             var kl = k.ToLowerInvariant();
+            if (kl.Contains("roof") || kl.Contains("tile") || kl.Contains("shin")) return MatClass.RoofTile;
             if (def.bond == "masonry" || kl.Contains("brick")) return MatClass.Brick;
             if (def.bond == "steel" || kl.Contains("steel")) return MatClass.Steel;
-            if (kl.StartsWith("w") || kl.Contains("wood") || kl.Contains("timber") || kl.Contains("roof") || kl.Contains("shin")) return MatClass.Timber;
+            if (kl.StartsWith("w") || kl.Contains("wood") || kl.Contains("timber")) return MatClass.Timber;
             if (kl.Contains("stone")) return MatClass.Stone;
             return MatClass.Concrete;
         }
@@ -648,12 +1100,29 @@ namespace CityBlast
             if (b != null && b.mr != null && b.mr.sharedMaterial != null)
             {
                 Color mc = b.mr.sharedMaterial.color;
-                // Keep raw palette color when material uses untinted colored texture (e.g. tx-brick with near-white tint)
                 float desat = b.mr.sharedMaterial.HasProperty("_TexDesat") ? b.mr.sharedMaterial.GetFloat("_TexDesat") : 0f;
                 if (desat >= 0.35f) return mc;
                 if (mc.r + mc.g + mc.b < 2.65f) return mc;
             }
             return b != null ? b.color : fallback;
+        }
+
+        static Color ResolveDebrisColor(MatClass mc, Color? blockCol)
+        {
+            var prof = Profiles[(int)mc];
+            if (!blockCol.HasValue) return prof.debrisCol;
+            float blend;
+            switch (mc)
+            {
+                case MatClass.Brick: blend = 0.58f; break;
+                case MatClass.Glass: blend = 0.72f; break;
+                case MatClass.RoofTile: blend = 0.16f; break;
+                case MatClass.Timber: blend = 0.20f; break;
+                case MatClass.Concrete:
+                case MatClass.Rc: blend = 0.42f; break;
+                default: blend = 0.25f; break;
+            }
+            return Color.Lerp(blockCol.Value, prof.debrisCol, blend);
         }
 
         Member FindNearestMember(Vector3 p, float maxDist, bool preferLanded)
@@ -674,7 +1143,15 @@ namespace CityBlast
             return best;
         }
 
-        void SpawnDebris(Vector3 pos, Vector3 vel, Vector3 size, Color col, float life, float rest, float drag, float spin)
+        float PoolThrottle()
+        {
+            float fill = activeDebrisCount / (float)MaxDebris;
+            if (fill > 0.76f) return 0.48f;
+            if (fill > 0.52f) return 0.74f;
+            return 1.0f;
+        }
+
+        void SpawnDebris(Vector3 pos, Vector3 vel, Vector3 size, Color col, MatClass mc, float lifeMul)
         {
             int idx = debrisCursor;
             for (int k = 0; k < MaxDebris; k++)
@@ -683,40 +1160,109 @@ namespace CityBlast
                 if (!debris[j].active) { idx = j; break; }
             }
             debrisCursor = (idx + 1) % MaxDebris;
-            float shade = Random.Range(0.84f, 1.14f);
-            float gy = Mathf.Max(0.06f, Mathf.Min(size.x, Mathf.Min(size.y, size.z)) * 0.5f);
+            if (!debris[idx].active) activeDebrisCount++;
+
+            var prof = Profiles[(int)mc];
+            float shade = Random.Range(0.84f, 1.15f);
+            Vector3 sc = size * Random.Range(0.80f, 1.24f);
+            float gy = Mathf.Max(0.055f, Mathf.Min(sc.x, Mathf.Min(sc.y, sc.z)) * 0.48f);
+            float life = Mathf.Clamp(Random.Range(prof.lifeMin, prof.lifeMax) * lifeMul, 2.0f, 4.0f);
+
             debris[idx] = new DebrisItem
             {
                 active = true,
+                shape = (byte)prof.shape,
+                matClass = (byte)mc,
+                bounces = 0,
                 pos = pos,
                 vel = vel,
-                scale = size * Random.Range(0.78f, 1.24f),
+                scale = sc,
                 axis = Random.onUnitSphere,
                 angle = Random.Range(0f, Mathf.PI * 2f),
-                spin = Random.Range(0.55f, 1.25f) * spin * (Random.value < 0.5f ? -1f : 1f),
+                spin = Random.Range(0.65f, 1.35f) * prof.spin * (Random.value < 0.5f ? -1f : 1f),
                 t = 0f,
                 life = life,
-                rest = rest,
-                drag = drag,
+                rest = prof.rest,
+                drag = prof.drag,
                 gy = gy,
-                bounces = 0,
-                color = new Vector4(Mathf.Clamp01(col.r * shade), Mathf.Clamp01(col.g * shade), Mathf.Clamp01(col.b * shade), 1f)
+                glintCd = Random.Range(0.06f, 0.28f),
+                color = new Vector4(Mathf.Clamp01(col.r * shade), Mathf.Clamp01(col.g * shade), Mathf.Clamp01(col.b * shade), prof.matStyle)
             };
         }
 
-        void SpawnMaterialDebrisBurst(Vector3 o, MatClass mc, Color? overrideCol, int count, float spMin, float spMax, float upMin, float upMax, float lifeMin, float lifeMax, float jitterR)
+        void SpawnMaterialDebrisBurst(Vector3 o, MatClass mc, Color? overrideCol, int count, float spMin, float spMax, float upMin, float upMax, float sizeScale, float jitterR, Vector3 inheritVel)
         {
             var prof = Profiles[(int)mc];
-            Color baseCol = overrideCol ?? prof.debrisCol;
+            Color baseCol = ResolveDebrisColor(mc, overrideCol);
             for (int i = 0; i < count; i++)
             {
                 float ang = Random.Range(0f, Mathf.PI * 2f);
                 float sp = Random.Range(spMin, spMax);
                 float up = Random.Range(upMin, upMax);
-                var vel = new Vector3(Mathf.Cos(ang) * sp, up, Mathf.Sin(ang) * sp);
+                var vel = inheritVel + new Vector3(Mathf.Cos(ang) * sp, up, Mathf.Sin(ang) * sp);
                 var p = o + Random.insideUnitSphere * jitterR;
-                if (p.y < 0.12f) p.y = 0.12f;
-                SpawnDebris(p, vel, prof.debrisSize, baseCol, Random.Range(lifeMin, lifeMax), prof.rest, prof.drag, prof.spin);
+                if (p.y < 0.14f) p.y = 0.14f;
+                // Natural mix of primary planks/bricks/tiles and smaller splinters/chips
+                Vector3 sz = (i % 3 == 2) ? prof.altSize : prof.debrisSize;
+                SpawnDebris(p, vel, sz * sizeScale, baseCol, mc, 1f);
+            }
+        }
+
+        void EmitMaterialDust(Vector3 center, MatClass mc, float power, int count, float spreadR, Color? blockCol = null)
+        {
+            var prof = Profiles[(int)mc];
+            for (int i = 0; i < count; i++)
+            {
+                Color c;
+                if (mc == MatClass.Brick)
+                {
+                    c = Color.Lerp(prof.dust, prof.smoke, Random.Range(0.15f, 0.65f));
+                    c.a = Random.Range(0.76f, 0.92f);
+                }
+                else if (mc == MatClass.Concrete || mc == MatClass.Rc)
+                {
+                    c = Color.Lerp(prof.dust, prof.smoke, Random.Range(0.20f, 0.70f));
+                    c.a = Random.Range(0.72f, 0.88f);
+                }
+                else if (mc == MatClass.RoofTile && blockCol.HasValue)
+                {
+                    c = Color.Lerp(blockCol.Value, prof.dust, 0.52f);
+                    c.a = Random.Range(0.66f, 0.82f);
+                }
+                else if (mc == MatClass.Glass)
+                {
+                    c = Color.Lerp(prof.dust, Color.white, 0.35f);
+                    c.a = Random.Range(0.42f, 0.58f);
+                }
+                else
+                {
+                    c = Color.Lerp(prof.dust, SmokeWarm, Random.Range(0.20f, 0.45f));
+                    c.a = Random.Range(0.62f, 0.78f);
+                }
+
+                var d = Random.onUnitSphere;
+                d.y = Mathf.Abs(d.y) * 0.55f + 0.18f;
+                var pos = center + Random.insideUnitSphere * spreadR;
+                if (pos.y < 0.25f) pos.y = 0.25f;
+                Emit(dust, pos, d.normalized * Random.Range(1.8f, 4.4f) * power,
+                    Random.Range(1.75f, 3.15f) * Mathf.Lerp(0.85f, 1.35f, Mathf.Clamp01((power - 0.7f) / 1.5f)),
+                    Random.Range(1.55f, 2.55f), c);
+            }
+        }
+
+        void EmitEmbersBurst(Vector3 o, float R, float power, int count)
+        {
+            if (embers == null || count <= 0) return;
+            for (int i = 0; i < count; i++)
+            {
+                var d = Random.onUnitSphere;
+                d.y = Mathf.Abs(d.y) * 0.75f + 0.35f;
+                float spd = Random.Range(2.4f, 7.2f) * Mathf.Lerp(0.85f, 1.30f, Mathf.Clamp01((power - 0.7f) / 1.5f));
+                Color c = Color.Lerp(EmberHot, EmberDeep, Random.value * 0.65f);
+                float life = reduceMotion ? Random.Range(1.3f, 2.0f) : Random.Range(2.0f, 3.4f);
+                Emit(embers, o + Random.insideUnitSphere * (R * 0.35f), d.normalized * spd,
+                    Random.Range(0.16f, 0.34f) * Mathf.Lerp(0.9f, 1.25f, Mathf.Clamp01((power - 0.7f) / 1.5f)),
+                    life, c);
             }
         }
 
@@ -762,59 +1308,86 @@ namespace CityBlast
 
         public void Blast(Vector3 o, float R, int waveN, Color smokeTint)
         {
-            RefreshSceneRefs();
-            float wk = Mathf.Min(1f, 1.7f / Mathf.Sqrt(Mathf.Max(1, waveN)));
+            Blast(o, R, waveN, smokeTint, 1f);
+        }
 
-            // 1) Inspect nearby structural materials (exact web mfxBoomTint / jBoom reach = 0.85 R)
-            for (int i = 0; i < matCounts.Length; i++) matCounts[i] = 0;
+        public void Blast(Vector3 o, float R, int waveN, Color smokeTint, float intensity)
+        {
+            RefreshSceneRefs();
+            float power = Mathf.Clamp(R / 3.8f, 0.72f, 2.2f) * Mathf.Clamp(intensity, 0.5f, 2.4f);
+            float sizeScale = Mathf.Lerp(0.88f, 1.38f, Mathf.Clamp01((power - 0.72f) / 1.48f));
+            float speedScale = Mathf.Lerp(0.88f, 1.32f, Mathf.Clamp01((power - 0.72f) / 1.48f));
+            // Keep sustained 16-22 TNT volleys (U-70) punchy while smoothly respecting GPU/pool budget
+            float volleyScale = Mathf.Lerp(1.0f, 0.66f, Mathf.Clamp01((waveN - 3f) / 18f));
+            float poolScale = PoolThrottle();
+            float wk = volleyScale * poolScale;
+
+            // 1) Inspect ALL nearby structural materials in blast radius (reach = 1.05 R captures walls, floors & roofs)
+            for (int i = 0; i < MatCount; i++)
+            {
+                matWeights[i] = 0f;
+                matColors[i] = Color.clear;
+                matCenters[i] = Vector3.zero;
+                matColorN[i] = 0;
+                matOrder[i] = i;
+            }
             bool hitTank = false;
             int glassCount = 0;
-            Color primaryBlockCol = Color.clear;
-            Color secondaryBlockCol = Color.clear;
-            int bestIdx = -1, secondIdx = -1;
+            bool hitSteel = false;
+            float totalWeight = 0f;
+
             if (simRef != null)
             {
-                float reach = R * 0.85f;
+                float reach = R * 1.05f;
                 var list = simRef.blocks;
                 for (int i = 0; i < list.Count; i++)
                 {
                     var b = list[i];
                     if (b == null || b.anchor || b.keep || (b.prop && (b.def == null || b.def.key != "crate"))) continue;
                     float hm = Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z));
-                    if ((b.P - o).magnitude - hm > reach) continue;
+                    float dist = (b.P - o).magnitude - hm;
+                    if (dist > reach) continue;
+
                     var mc = Classify(b.def);
+                    int mi = (int)mc;
                     if (mc == MatClass.Tank) hitTank = true;
                     if (mc == MatClass.Glass) glassCount++;
-                    matCounts[(int)mc] += (mc == MatClass.Glass ? 1 : 2);
-                }
-                for (int i = 0; i < matCounts.Length; i++)
-                {
-                    if (matCounts[i] <= 0) continue;
-                    if (bestIdx < 0 || matCounts[i] > matCounts[bestIdx]) { secondIdx = bestIdx; bestIdx = i; }
-                    else if (secondIdx < 0 || matCounts[i] > matCounts[secondIdx]) secondIdx = i;
-                }
-                // Pick actual member colour from the lot so flying splinters match building palette
-                if (bestIdx >= 0)
-                {
-                    for (int i = 0; i < list.Count; i++)
-                    {
-                        var b = list[i];
-                        if (b == null || b.anchor || b.keep) continue;
-                        float hm = Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z));
-                        if ((b.P - o).magnitude - hm > reach) continue;
-                        int ci = (int)Classify(b.def);
-                        if (ci == bestIdx && primaryBlockCol.a < 0.5f) primaryBlockCol = EffectiveBlockColor(b, b.color);
-                        if (ci == secondIdx && secondaryBlockCol.a < 0.5f) secondaryBlockCol = EffectiveBlockColor(b, b.color);
-                    }
+                    if (mc == MatClass.Steel) hitSteel = true;
+
+                    float prox = Mathf.Clamp01(1f - Mathf.Max(0f, dist) / Mathf.Max(0.5f, reach));
+                    float volW = Mathf.Clamp(hm * 0.85f, 0.6f, 2.4f);
+                    float w = (0.45f + prox * 1.55f) * volW;
+                    matWeights[mi] += w;
+                    totalWeight += w;
+
+                    var bc = EffectiveBlockColor(b, b.color);
+                    matColors[mi] += bc;
+                    matCenters[mi] += b.P;
+                    matColorN[mi]++;
                 }
             }
 
-            MatClass domMat = bestIdx >= 0 ? (MatClass)bestIdx : MatClass.Timber;
-            var domProf = Profiles[(int)domMat];
-            Color matSmoke = bestIdx >= 0 ? domProf.smoke : smokeTint;
-            Color matDust = bestIdx >= 0 ? Color.Lerp(domProf.dust, DustA, 0.35f) : DustA;
+            // Insertion-sort matOrder by descending weight (9 elements, zero GC)
+            for (int i = 1; i < MatCount; i++)
+            {
+                int key = matOrder[i];
+                float kw = matWeights[key];
+                int j = i - 1;
+                while (j >= 0 && matWeights[matOrder[j]] < kw)
+                {
+                    matOrder[j + 1] = matOrder[j];
+                    j--;
+                }
+                matOrder[j + 1] = key;
+            }
 
-            // 2) Keep unused dynamic point light off (HybridCasualToy/SoftSandPad have no ForwardAdd pass; toggling it only churns light culling — U-75)
+            int domIdx = matWeights[matOrder[0]] > 0f ? matOrder[0] : -1;
+            MatClass domMat = domIdx >= 0 ? (MatClass)domIdx : MatClass.Timber;
+            var domProf = Profiles[(int)domMat];
+            Color matSmoke = domIdx >= 0 ? domProf.smoke : smokeTint;
+            Color matDust = domIdx >= 0 ? Color.Lerp(domProf.dust, DustA, 0.25f) : DustA;
+
+            // 2) Keep unused dynamic point light off (HybridCasualToy/SoftSandPad have no ForwardAdd pass — U-75)
             if (blastLight != null && blastLight.enabled)
             {
                 lightIntensity = 0f;
@@ -822,79 +1395,99 @@ namespace CityBlast
                 blastLight.enabled = false;
             }
 
-            // 3) Incandescent ignition flash core + impact starburst + 4-frame flipbook fireball crown (U-73)
+            // 3) Incandescent ignition flash core + impact starburst + 4-frame flipbook fireball crown
             Color fireTint = hitTank ? TankTint : Color.white;
-            Emit(core, o, Vector3.zero, (hitTank ? 2.8f : 2.35f) * R, 0.17f, FireHot);
-            Emit(glints, o + Vector3.up * 0.25f, Vector3.zero, (hitTank ? 2.15f : 1.75f) * R, 0.14f, FireHot);
-            Emit(fire, o, Vector3.up * 0.85f, (hitTank ? 2.45f : 2.10f) * R, 0.37f, fireTint);
-            int fireLobes = N((hitTank ? 6f : 4f) * wk);
+            Emit(core, o, Vector3.zero, (hitTank ? 2.85f : 2.38f) * R, 0.17f, FireHot);
+            Emit(glints, o + Vector3.up * 0.25f, Vector3.zero, (hitTank ? 2.20f : 1.80f) * R, 0.14f, FireHot);
+            Emit(fire, o, Vector3.up * 0.85f, (hitTank ? 2.50f : 2.12f) * R, 0.37f, fireTint);
+            int fireLobes = N((hitTank ? 6f : 4f) * volleyScale);
             for (int i = 0; i < fireLobes; i++)
             {
                 var dir = Random.onUnitSphere;
                 dir.y = dir.y * 0.7f + 0.35f;
-                Emit(fire, o + dir * (R * 0.26f), dir.normalized * Random.Range(1.8f, 4.2f) + Vector3.up * 1.1f,
+                Emit(fire, o + dir * (R * 0.26f), dir.normalized * Random.Range(1.8f, 4.2f) * speedScale + Vector3.up * 1.1f,
                     R * Random.Range(1.05f, 1.62f), Random.Range(0.30f, 0.44f), fireTint);
             }
 
             // 4) Crisp pressure shockwave rings (spherical camera-facing + ground wave)
-            Emit(ring, o, Vector3.zero, 3.5f * R, 0.34f, new Color(ShockGold.r, ShockGold.g, ShockGold.b, 0.90f));
+            Emit(ring, o, Vector3.zero, 3.55f * R, 0.34f, new Color(ShockGold.r, ShockGold.g, ShockGold.b, 0.90f));
             if (o.y < 12f)
-                Emit(groundRing, new Vector3(o.x, 0.08f, o.z), Vector3.zero, 4.2f * R, 0.42f, new Color(DustRingCol.r, DustRingCol.g, DustRingCol.b, 0.72f));
+                Emit(groundRing, new Vector3(o.x, 0.08f, o.z), Vector3.zero, 4.25f * R, 0.42f, new Color(DustRingCol.r, DustRingCol.g, DustRingCol.b, 0.72f));
 
-            // 5) Two-stage sunlit volumetric smoke (strongly tinted per material so wood/brick/concrete/tank read apart)
-            int smokeN = N((hitTank ? 12f : 8f) * wk);
+            // 5) Two-stage sunlit volumetric smoke (strongly tinted per material so brick red / concrete grey / wood tan / tank soot read apart)
+            int smokeN = N((hitTank ? 12f : 8f) * volleyScale);
             for (int i = 0; i < smokeN; i++)
             {
                 Color c = hitTank
                     ? Color.Lerp(SmokeChar, matSmoke, Random.Range(0.15f, 0.40f))
-                    : domMat == MatClass.Brick
-                        ? Color.Lerp(SmokeWarm, matSmoke, Random.Range(0.68f, 1.00f))
+                    : (domMat == MatClass.Brick || domMat == MatClass.Concrete || domMat == MatClass.Rc)
+                        ? Color.Lerp(SmokeWarm, matSmoke, Random.Range(0.72f, 1.00f))
                         : Color.Lerp(SmokeWarm, matSmoke, Random.Range(0.50f, 0.94f));
                 c.a = Random.Range(0.76f, 0.92f);
-                var vel = new Vector3(Random.Range(-1.8f, 1.8f), Random.Range(1.4f, 3.4f), Random.Range(-1.8f, 1.8f));
-                Emit(smoke, o + Random.insideUnitSphere * (R * 0.36f), vel, R * Random.Range(0.78f, 1.32f), Random.Range(0.72f, 1.08f), c);
+                var vel = new Vector3(Random.Range(-1.9f, 1.9f), Random.Range(1.5f, 3.6f), Random.Range(-1.9f, 1.9f)) * speedScale;
+                Emit(smoke, o + Random.insideUnitSphere * (R * 0.36f), vel, R * Random.Range(0.80f, 1.34f), Random.Range(0.78f, 1.18f), c);
             }
 
-            // 6) Fast streaking sparks (welding blue-white arc shower on steel; extra hot crimson-gold on barrels)
-            int sparkN = N((domMat == MatClass.Steel || hitTank ? 28f : 18f) * wk);
+            // 6) Fast streaking sparks + rising/swirling glowing embers (2.0-3.4 s)
+            int sparkN = N((hitSteel || hitTank ? 28f : 18f) * volleyScale);
             for (int i = 0; i < sparkN; i++)
             {
                 var d = Random.onUnitSphere; d.y = Mathf.Abs(d.y) * 0.85f + 0.15f;
-                Color spCol = domMat == MatClass.Steel
-                    ? Color.Lerp(SteelSpark, FireGold, Random.value * 0.65f)
+                Color spCol = (hitSteel && (i % 2 == 0))
+                    ? Color.Lerp(SteelSpark, FireGold, Random.value * 0.55f)
                     : Color.Lerp(FireHot, FireOrange, Random.value);
-                float spSpd = domMat == MatClass.Steel ? Random.Range(13f, 24f) : Random.Range(10f, 21f);
-                Emit(sparks, o + Random.insideUnitSphere * 0.38f, d.normalized * spSpd,
-                    Random.Range(0.13f, 0.25f), Random.Range(0.28f, 0.54f), spCol);
+                float spSpd = (hitSteel ? Random.Range(13f, 25f) : Random.Range(10f, 22f)) * speedScale;
+                Emit(sparks, o + Random.insideUnitSphere * 0.40f, d.normalized * spSpd,
+                    Random.Range(0.14f, 0.26f), Random.Range(0.28f, 0.54f), spCol);
+            }
+            EmitEmbersBurst(o, R, power, N((hitTank ? 22f : 14f) * power * volleyScale));
+
+            // 7) Multi-material 3D flying debris + material dust bursts (up to 4 distinct hit materials per blast!)
+            if (domIdx < 0)
+            {
+                SpawnMaterialDebrisBurst(o, MatClass.Timber, null, N(16f * power * wk), 6.2f * speedScale, 13.5f * speedScale, 3.2f * speedScale, 8.6f * speedScale, sizeScale, R * 0.26f, Vector3.zero);
+            }
+            else
+            {
+                float totalDebrisBudget = Mathf.Clamp(24f * power * wk, 7f, 36f);
+                int matsSpawned = 0;
+                for (int k = 0; k < MatCount && matsSpawned < 4; k++)
+                {
+                    int mi = matOrder[k];
+                    if (matWeights[mi] <= 0f) break;
+                    var mc = (MatClass)mi;
+                    float share = matWeights[mi] / Mathf.Max(0.01f, totalWeight);
+                    int cnt = N(Mathf.Max(matsSpawned == 0 ? 10f : 4f, totalDebrisBudget * share));
+                    Color avgCol = matColorN[mi] > 0 ? matColors[mi] / matColorN[mi] : Profiles[mi].debrisCol;
+                    avgCol.a = 1f;
+                    Vector3 matCenter = matColorN[mi] > 0 ? Vector3.Lerp(o, matCenters[mi] / matColorN[mi], 0.42f) : o;
+
+                    SpawnMaterialDebrisBurst(matCenter, mc, avgCol, cnt,
+                        6.0f * speedScale, 13.8f * speedScale, 3.2f * speedScale, 8.8f * speedScale,
+                        sizeScale, R * 0.30f, Vector3.zero);
+
+                    // Dedicated material dust cloud (vivid red brick dust, grey concrete dust, warm wood sawdust, tile dust)
+                    int matDustN = matsSpawned == 0 ? N(6f * power * volleyScale) : N(3f * power * volleyScale);
+                    if (mc == MatClass.Brick || mc == MatClass.Concrete || mc == MatClass.Rc) matDustN = Mathf.Max(matDustN, N(5f * volleyScale));
+                    EmitMaterialDust(matCenter, mc, power * speedScale, matDustN, R * 0.35f, avgCol);
+                    matsSpawned++;
+                }
             }
 
-            // 7) Visual-only 3D flying debris from the blast point (splinters, brick chunks, shards — 1 ground bounce)
-            int primCount = N(11f * wk);
-            float primBlend = domMat == MatClass.Brick ? 0.60f : 0.15f;
-            Color? primCol = primaryBlockCol.a > 0.5f ? Color.Lerp(primaryBlockCol, domProf.debrisCol, primBlend) : (Color?)null;
-            SpawnMaterialDebrisBurst(o, domMat, primCol, primCount, 6.0f, 12.5f, 2.8f, 7.5f, 0.82f, 1.32f, R * 0.24f);
-            if (secondIdx >= 0)
-            {
-                var secMat = (MatClass)secondIdx;
-                float secBlend = secMat == MatClass.Brick ? 0.60f : 0.15f;
-                Color? secCol = secondaryBlockCol.a > 0.5f ? Color.Lerp(secondaryBlockCol, Profiles[secondIdx].debrisCol, secBlend) : (Color?)null;
-                SpawnMaterialDebrisBurst(o, secMat, secCol, N(4f * wk), 5.0f, 10.5f, 2.2f, 6.2f, 0.78f, 1.22f, R * 0.28f);
-            }
             if (glassCount > 0)
             {
-                SpawnMaterialDebrisBurst(o, MatClass.Glass, null, N(Mathf.Min(10f, 4f + glassCount * 2f) * wk), 7.5f, 13.5f, 1.5f, 5.5f, 0.65f, 1.05f, R * 0.32f);
-                for (int g = 0; g < N(3f * wk); g++)
-                    Emit(glints, o + Random.insideUnitSphere * (R * 0.45f), Vector3.zero, Random.Range(0.7f, 1.15f), 0.16f, Color.white);
+                for (int g = 0; g < N(Mathf.Min(8f, 3f + glassCount * 1.5f) * volleyScale); g++)
+                    Emit(glints, o + Random.insideUnitSphere * (R * 0.55f), Vector3.zero, Random.Range(0.75f, 1.35f), 0.16f, Color.white);
             }
 
             // 8) Radial ground-hugging blast dust wave
-            float dustN = 14f * Mathf.Min(1f, 2.2f / Mathf.Sqrt(Mathf.Max(1, waveN)));
+            float dustN = 12f * volleyScale * Mathf.Clamp(power, 0.85f, 1.45f);
             for (int i = 0; i < N(dustN); i++)
             {
-                var d = Random.onUnitSphere; d.y = Mathf.Abs(d.y) * 0.32f + 0.06f;
-                var dc = Color.Lerp(matDust, DustB, Random.value * 0.6f); dc.a = 0.68f;
-                var pos = new Vector3(o.x, Mathf.Max(0.28f, o.y * 0.6f), o.z) + Random.insideUnitSphere * (R * 0.25f);
-                Emit(dust, pos, d.normalized * Random.Range(2.4f, 5.2f), R * Random.Range(0.72f, 1.22f), Random.Range(1.25f, 1.85f), dc);
+                var d = Random.onUnitSphere; d.y = Mathf.Abs(d.y) * 0.30f + 0.06f;
+                var dc = Color.Lerp(matDust, DustB, Random.value * 0.55f); dc.a = 0.68f;
+                var pos = new Vector3(o.x, Mathf.Max(0.28f, o.y * 0.55f), o.z) + Random.insideUnitSphere * (R * 0.28f);
+                Emit(dust, pos, d.normalized * Random.Range(2.6f, 5.8f) * speedScale, R * Random.Range(0.76f, 1.28f), Random.Range(1.40f, 2.15f), dc);
             }
 
             // 9) Charred blast crater scorch decal (raised slightly to prevent sand/road z-fighting — U-75)
@@ -910,39 +1503,102 @@ namespace CityBlast
         {
             var near = FindNearestMember(o, 2.2f, preferLanded: false);
             var mc = near != null ? Classify(near.def) : MatClass.Concrete;
-            SpawnMaterialDebrisBurst(o, mc, c, N(10f * wk), 5.0f, 9.5f, 2.5f, 6.5f, 0.75f, 1.15f, 0.3f);
+            SpawnMaterialDebrisBurst(o, mc, c, N(12f * wk * PoolThrottle()), 5.2f, 10.2f, 2.8f, 7.0f, 1.0f, 0.35f, Vector3.zero);
+        }
+
+        // Explicit U-78 hook: called by gameplay when a large wall/plank/roof shatters or pre-fractures
+        public void OnBlockFracture(Member b, Vector3 impactOrigin, float force, string cause)
+        {
+            if (b == null) return;
+            EmitMemberShatter(b, b.P, impactOrigin, Mathf.Clamp(force, 0.6f, 2.2f), cause ?? "blast", b.color);
         }
 
         public void Break(Vector3 p, Color c, bool impact)
         {
-            var near = FindNearestMember(p, 1.6f, preferLanded: false);
-            var mc = near != null ? Classify(near.def) : MatClass.Timber;
-            var prof = Profiles[(int)mc];
-
-            int count = N(impact ? 4f : 6f);
-            Color effCol = near != null ? EffectiveBlockColor(near, c) : c;
-            Color pieceCol = mc == MatClass.Brick ? Color.Lerp(effCol, prof.debrisCol, 0.72f) : Color.Lerp(effCol, prof.debrisCol, 0.14f);
-            SpawnMaterialDebrisBurst(p, mc, pieceCol, count, 2.6f, 6.8f, 1.2f, 4.6f, 0.85f, 1.32f, 0.35f);
-
-            int puffN = mc == MatClass.Glass ? 1 : (mc == MatClass.Brick || mc == MatClass.Stone ? 3 : 2);
-            for (int i = 0; i < N(puffN); i++)
+            var near = FindNearestMember(p, 1.8f, preferLanded: false);
+            if (near != null)
             {
-                Color dc = Color.Lerp(prof.dust, SmokeWarm, 0.35f);
-                dc.a = mc == MatClass.Timber ? 0.56f : 0.72f;
-                Emit(dust, p + Random.insideUnitSphere * 0.25f, Random.insideUnitSphere * 1.1f + Vector3.up * 0.45f,
-                    Random.Range(1.45f, 2.25f), Random.Range(0.90f, 1.35f), dc);
+                EmitMemberShatter(near, p, p, impact ? 0.88f : 1.08f, impact ? "impact" : "blast", c);
+                return;
+            }
+            // Fallback when member was already removed
+            var mc = MatClass.Timber;
+            SpawnMaterialDebrisBurst(p, mc, c, N(6f * PoolThrottle()), 2.8f, 7.0f, 1.6f, 5.2f, 0.95f, 0.35f, Vector3.zero);
+            EmitMaterialDust(p, mc, 0.9f, N(2f), 0.30f, c);
+        }
+
+        void EmitMemberShatter(Member b, Vector3 center, Vector3 impactOrigin, float force, string cause, Color fallbackCol)
+        {
+            float now = Time.time;
+            if (now - breakWinT >= 0.10f) { breakWinT = now; breakWinN = 0; }
+            breakWinN++;
+            // Smooth density throttle if 20+ blocks shatter on the exact same physics tick
+            float burstThrottle = breakWinN > 16 ? 0.38f : (breakWinN > 8 ? 0.65f : 1.0f);
+            float poolScale = PoolThrottle() * burstThrottle;
+
+            var mc = Classify(b.def);
+            var prof = Profiles[(int)mc];
+            Color effCol = EffectiveBlockColor(b, fallbackCol);
+            Color baseCol = ResolveDebrisColor(mc, effCol);
+
+            Vector3 half = b.half;
+            float maxExt = Mathf.Max(half.x, Mathf.Max(half.y, half.z)) * 2f;
+            float panelFactor = Mathf.Clamp(maxExt / 1.9f, 0.80f, 2.25f);
+            float sizeScale = Mathf.Lerp(0.88f, 1.25f, Mathf.Clamp01((maxExt - 0.8f) / 4.5f)) * Mathf.Lerp(0.92f, 1.18f, Mathf.Clamp01((force - 0.6f) / 1.4f));
+
+            bool isImpact = cause == "impact";
+            int rawCount = Mathf.RoundToInt((isImpact ? 5.5f : 8.5f) * panelFactor * Mathf.Lerp(0.85f, 1.30f, (force - 0.6f) / 1.6f) * poolScale);
+            int count = N(Mathf.Clamp(rawCount, 2, 18));
+
+            Vector3 inheritVel = b.rb != null ? b.rb.linearVelocity * 0.42f : Vector3.zero;
+            Quaternion rot = b.Q;
+            Vector3 awayFromImpact = center - impactOrigin;
+            if (awayFromImpact.sqrMagnitude > 0.01f) awayFromImpact.Normalize();
+            else awayFromImpact = Vector3.up * 0.4f;
+
+            // Distribute flying planks/tiles/bricks/concrete across the actual oriented 3D surface of the broken panel
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 localOff = new Vector3(
+                    Random.Range(-half.x * 0.88f, half.x * 0.88f),
+                    Random.Range(-half.y * 0.88f, half.y * 0.88f),
+                    Random.Range(-half.z * 0.88f, half.z * 0.88f));
+                Vector3 worldP = center + rot * localOff;
+                if (worldP.y < 0.14f) worldP.y = 0.14f;
+
+                Vector3 outDir = (worldP - center);
+                if (outDir.sqrMagnitude < 0.01f) outDir = Random.onUnitSphere;
+                else outDir.Normalize();
+                outDir = (outDir * 0.65f + awayFromImpact * 0.55f + Random.onUnitSphere * 0.35f).normalized;
+
+                float spd = Random.Range(3.2f, 8.4f) * Mathf.Clamp(force, 0.75f, 1.55f);
+                Vector3 vel = inheritVel + outDir * spd + Vector3.up * Random.Range(1.5f, 4.8f);
+                Vector3 sz = (i % 3 == 2) ? prof.altSize : prof.debrisSize;
+                SpawnDebris(worldP, vel, sz * sizeScale, baseCol, mc, 1f);
+            }
+
+            // Material dust clouds (rich red brick dust, grey concrete dust, warm wood sawdust, tile dust)
+            if (breakWinN <= 14)
+            {
+                int puffN = mc == MatClass.Glass ? 1 : (mc == MatClass.Brick || mc == MatClass.Concrete || mc == MatClass.Rc ? 4 : 2);
+                if (maxExt >= 3.0f && mc != MatClass.Glass) puffN++;
+                EmitMaterialDust(center, mc, Mathf.Clamp(force, 0.75f, 1.45f), N(puffN * burstThrottle), Mathf.Clamp(maxExt * 0.25f, 0.25f, 1.4f), effCol);
             }
 
             if (mc == MatClass.Glass)
             {
-                for (int g = 0; g < N(2); g++)
-                    Emit(glints, p + Random.insideUnitSphere * 0.4f, Vector3.zero, Random.Range(0.55f, 0.90f), 0.14f, Color.white);
+                for (int g = 0; g < N(3f * burstThrottle); g++)
+                    Emit(glints, center + rot * Vector3.Scale(Random.insideUnitSphere, half), Vector3.zero, Random.Range(0.55f, 1.05f), 0.14f, Color.white);
             }
-            else if (mc == MatClass.Steel || impact)
+            else if (mc == MatClass.Steel || mc == MatClass.Tank || isImpact)
             {
-                int spN = mc == MatClass.Steel ? N(5) : N(2);
+                int spN = (mc == MatClass.Steel || mc == MatClass.Tank) ? N(6f * burstThrottle) : N(2f * burstThrottle);
                 for (int i = 0; i < spN; i++)
-                    Emit(sparks, p, Random.onUnitSphere * Random.Range(4.5f, 8.5f) + Vector3.up * 2.2f, Random.Range(0.13f, 0.20f), Random.Range(0.20f, 0.32f), Color.Lerp(FireHot, FireGold, Random.value));
+                {
+                    Color sc = mc == MatClass.Steel ? Color.Lerp(SteelSpark, FireGold, Random.value * 0.55f) : Color.Lerp(FireHot, FireGold, Random.value);
+                    Emit(sparks, center, Random.onUnitSphere * Random.Range(4.8f, 9.2f) + Vector3.up * 2.4f, Random.Range(0.13f, 0.22f), Random.Range(0.22f, 0.36f), sc);
+                }
+                if (mc == MatClass.Tank) EmitEmbersBurst(center, 2.2f, 1.2f, N(8f * burstThrottle));
             }
         }
 
@@ -953,7 +1609,6 @@ namespace CityBlast
             landN++;
             if (landPts.Count < 24) landPts.Add(new Vector2(p.x, p.z));
 
-            // Measure actual falling block size & mass so heavy U-31 assemblies kick up dramatic billowing dust
             var m = FindNearestMember(p, 1.5f, preferLanded: true);
             float weight = 0.65f;
             MatClass mc = MatClass.Timber;
@@ -963,7 +1618,7 @@ namespace CityBlast
                 mc = Classify(m.def);
                 float foot = Mathf.Max(m.half.x, m.half.z) * 2f;
                 weight = Mathf.Clamp(Mathf.Max(m.mass / 1000f, foot / 2.2f), 0.45f, 2.2f);
-                matTint = Color.Lerp(DustA, Profiles[(int)mc].dust, 0.38f);
+                matTint = Color.Lerp(DustA, Profiles[(int)mc].dust, mc == MatClass.Brick || mc == MatClass.Concrete || mc == MatClass.Rc ? 0.55f : 0.38f);
             }
 
             var gp = new Vector3(p.x, 0.30f, p.z);
@@ -985,7 +1640,7 @@ namespace CityBlast
             if (weight >= 0.85f)
             {
                 SpawnMaterialDebrisBurst(new Vector3(p.x, 0.22f, p.z), mc, m != null ? (Color?)EffectiveBlockColor(m, m.color) : null,
-                    N(2f + weight * 1.4f), 2.2f, 5.2f, 1.8f, 4.2f, 0.65f, 1.05f, 0.5f);
+                    N((2.5f + weight * 1.6f) * PoolThrottle()), 2.4f, 5.8f, 2.0f, 4.8f, 0.92f, 0.55f, Vector3.zero);
 
                 if (!reduceMotion && rigRef != null && Time.unscaledTime - landThudT >= 0.18f)
                 {
@@ -1039,11 +1694,15 @@ namespace CityBlast
 
         public void Clear()
         {
-            foreach (var ps in new[] { core, fire, ring, groundRing, smoke, dust, sparks, glints, scorch })
+            foreach (var ps in new[] { core, fire, ring, groundRing, smoke, dust, sparks, embers, glints, scorch })
                 if (ps != null) ps.Clear();
             for (int i = 0; i < MaxDebris; i++) debris[i].active = false;
             debrisCursor = 0;
+            activeDebrisCount = 0;
             scorchN = 0;
+            bouncePuffN = 0;
+            glassGlintN = 0;
+            breakWinN = 0;
             landPts.Clear();
             landThudT = -9f;
             lightIntensity = 0f;
@@ -1058,6 +1717,8 @@ namespace CityBlast
             if (I == this) I = null;
             foreach (var tex in new[] { softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, scorchTex })
                 if (tex != null) Destroy(tex);
+            for (int s = 0; s < ShapeCount; s++)
+                if (debrisMeshes[s] != null) Destroy(debrisMeshes[s]);
             if (debrisMat != null) Destroy(debrisMat);
         }
     }
