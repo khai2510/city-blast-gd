@@ -992,3 +992,33 @@
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u14.html 14` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u14.html 14 [20]`;
   probe % từng toà mỗi đợt: `/tmp/cbwt/p14/probe.js <html> 14 <n>` (W2='[[…],[…]]' thay solW).
 - Tiếp (PREP sau): L15 Fire Hall (toà xanh).
+
+## 2026-12-19 PREP (10): U-83 L15 Fire Hall (Dạy toà xanh) dựng (web) + xuất L15.json (chưa Unity) — `bb9ab25f`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-021656-50748-21834`: Already up to date. Report mới nhất PASS.
+- Builder mới (g7u.js, cuối file): `g7uFireHall` — trạm 2 tầng gạch đỏ × 6 m (boxSt 3×4 trụ: mặt x+ có 4 trụ = 3 cửa xe vòm kem, cửa đỏ sẫm có nẹp ngang; mặt khác 2 cửa sổ/gian),
+  tháp phơi vòi 12→39 m = 3 đoạn lõi 3×3 cột ẩn `g7uFhCore` (×0.18 gạch) trong 5.8×6.2 + vỏ gạch, 2 cửa sổ hẹp/mặt/tầng, gờ kem mỗi đoạn (3 tầng), trụ góc sẫm;
+  **lầu chuông = nhóm riêng bg0+1** (3×3 cột `g7uFhHead` ×0.36, 39→42.5) + ban công lan can kem, chuông đồng, chóp slate + quả cầu tới ~46 m.
+  Nhà xe P/Q (G1/G2 phiếu) = `g7uBrickHouse` gạch đỏ mái ngói đỏ nâu. Trường K = `keeps: [keep6]` (khối `kwall`… `keep: true`, mái trường + tháp chuông nhỏ có sẵn), `keep.name` "the school", `keepMax` 0.05.
+- **Lệch phiếu bố cục** (góc xa nhất trong bảng phiếu cách tâm bãi 19.8 m, không phải 17.3): T (−9, −5) 8×9; P (3.5, −6.5) 7×8; Q (10.7, −6.5) 6.4×8 (hàng nhà xe lùi 1.5 m để tia nhìn trụ x+ đi trước P);
+  K (−8, 8) **4×3 gian = 8.7×6 m** (phiếu 12×7), cao ~11 m (3 tầng + mái trường); khe mặt z+ T – K 5.5 m (phiếu 7.5); TNT lời giải cách K 10 m. Bãi tâm (0, 0) r 18: far 17.7, farT 17.4.
+  occ45 web: x+ lộ T:8/9/10 (trụ sau T:7 sau P, không dùng), z+ lộ giữa + phải, z+ trái sau trường (bài sai vẫn dễ đặt).
+- Base: T `stiff-tip` **n 1** pierTnt 4 shove 2.5 (như L11); P/Q `*` stiff-tip reach 1.6 pierTnt 3.
+- Số web (`check.js` 0 fail): 162 thân / 324 bond / 628 decor; đứng yên 8 s 0 bond (drift 0.023). Lời giải `sol` = 4 TNT `T:x+` [2] (trụ giữa-sau) → tháp đổ +x đè P, Q:
+  **spread 20 lượt TB 90.4 min 87.3 (20/20 thắng đợt 1), trường 0 %**; `solW` đợt 2 = 2+2 TNT `Q:z+` [0]/[1] (cho Unity nếu Q còn đứng). `T:x+` [1] 86–88.8; trụ góc `x+` [0] vẫn đổ +x 87–90.
+  **Sai**: 4 TNT `T:z+` [1] → đổ +z đè trường: 53 %, **trường hỏng 16.7 % → OOPS**; 8 TNT z+ 55 % / 19.4 %; 2 x+ + 2 z+ (chia đôi) 1.8 % (không trụ nào gãy); tường T 8 TNT 9.5 %.
+- Độ khó: dễ như L11 (4/24 TNT thắng đợt 1); phiếu muốn TNT dùng 70–80 %. Không bóp kho trước khi có bot Unity: bot thường thắng lần đầu > 90 % → T pierTnt 4 → 5; < 80 % (bot đổ +z) → ghi, không đổi (đó là bài học).
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L15 (sau L11–L14 nếu cùng lượt)
+1. Compile (không đổi C#). **Restart Play** (App cache màn). Save có `level ≥ 14`; `App.I.PlayLevel(14)`: Console 0 lỗi; thẻ **"New: Blue Building"** hiện 1 lần (intro `keep` at 15), lần 2 không.
+   Nhìn: trường xanh (shader keep), mái trường + tháp chuông nhỏ; trạm 3 cửa xe vòm mặt x+ (bên phải màn), tháp, lầu chuông + chóp slate. Lõi `g7uFhCore` vỡ dùng vật liệu mặc định → ghi cho Gemini nếu xấu.
+2. **Khung** Phone 1080×1920 ở Plan: chóp ~46 m + Q (14.1, −10.7) + trường (−13, 11.7) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → `th` 39 → 36 (part T: `th: 36`), build + check + xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy; trường hỏng 0 %; lõi tháp trên sàn tầng 2 (sàn 8×9 trên 10 trụ) không võng/trượt. Võng → `chp` hoặc sàn `d.hp ×4 → ×8`, đo lại.
+4. Lời giải nhiều đợt ≥ 10 lượt: `Game.Tap` trụ giữa-sau mặt x+ T ×4 (world ≈ (−5, 1.9, −6.33)) → BLAST; còn Q/đống thì đặt tiếp (Q:z+ 2+2) → BLAST.
+   **10/10 thắng, TB ≥ 90, trường hỏng ≤ 2 % mọi lượt** (phiếu cổng 2); ghi % từng đợt + trường %. Unity gạch chắc hơn web (U-53): 4 TNT không gãy trụ → `pierTnt` T 4 → 3 (ghi lại).
+   Mảnh văng (Spall/Knock) làm trường > 2 % → dời K ra z 9 (kiểm far ≤ 18.5) hoặc K sang x −9.
+5. Bài sai ≥ 5 lượt: 4 TNT trụ giữa mặt z+ T (world ≈ (−9, 1.9, −0.5)) → BLAST: **5/5 "OOPS!"** (trường > 5 %), thẻ thua nêu "the school". Không OOPS (tháp đổ ngắn) → K z 8 → 7 (khe 4.5).
+6. Bot (U-57) ≥ 10 lượt: thắng lần đầu 80–90 %, TNT dùng; bot không biết tránh keep → ghi, không chặn (phiếu cổng 4).
+7. Phê: tháp 45 m ngã +x đè P (và Q) ở 10/10 lượt lời giải, trường không sứt. Ảnh `mac-shots/u83/L15-{plan,mid,end,oops}.png`; report `reports/research-YYYYMMDD-u83.md` mục L15.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u15.html 15` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u15.html 15 [20]`;
+  probe % từng toà + trường (`K`) mỗi đợt: `/tmp/cbwt/p15/probe.js <html> 15 <n>` (W2='[[…]]' thay solW).
+- Lô L11–15 dựng web xong (chưa Unity cả 5). Tiếp: kiểm Unity L11→L15 ở lượt build; rồi Gemini tester UX/UI lô L11–15 (U-77); PREP sau: phiếu lô L16–20.
