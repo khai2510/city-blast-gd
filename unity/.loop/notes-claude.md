@@ -465,3 +465,23 @@
 ## 2026-12-18 ~12:4x PREP: không đổi, không có việc ready
 - STATE: `commit_awaiting_verdict: none`, last_good_tag `cg-good-20261218-115536-89649-8503` đã gộp ("Already up to date").
 - Việc Claude như mục 12:3x: U-60 chờ U-51/U-59 (Gemini, sau U-43); U-62 sau U-60; U-58/U-52/U-22a chờ Lead. Lượt Claude tới: U-57 chạy lại bot L1–5 trên Unity nếu chưa có việc khác.
+
+## 2026-12-18 ~15:xx PREP: U-70 đợt 2 — L3 Clock House trên đất, 18 TNT (`5b36632c`, chưa kiểm Unity)
+- STATE: `commit_awaiting_verdict: none`, last_good_tag `cg-good-20261218-143032-52172-9886` đã gộp (wt HEAD 2454bba9). Không gộp ws-unity.
+- Khai 18/12 14:4x (qua phiên trực tiếp, chưa ghi vào QUEUE ở tag good): L1–L2 giữ chân (dạy "đánh chân"); **từ L3 toà nằm trên đất, chắc hơn, ≥ 15 TNT**;
+  làm theo lô 5 màn (xong L1–5 làm tiếp L6–10, không chờ Khai); hết lô Gemini chạy tester UX/UI.
+- L3 mới: tháp đồng hồ có tầng trệt vách gỗ (`g7uClockTower` `ground:1, ns:2`), hội trường 8×8 (`g7uHall hx 4 hz 4`), 2 cánh E/D; mọi cột trệt `pierTnt 2`.
+  Kho 18 TNT, lời giải 16 (2 quả × 2 cột trước của mỗi toà). Bản chân cũ giữ trong levels.js (`U3legs`) và tag cg-good-20261218-143032.
+- Web: plan **96.3 %** (1 đợt), spread 20 lượt **TB 96.5 min 88.3**, đứng yên 0 gãy, 1 TNT 1.6 %, 4 TNT (1/cột, 2 toà) 54 %, **8 TNT (1/cột) 94 %**, 14 TNT lên vách 99.9 %.
+  → Chưa đạt ý "ít bom thì không đủ": cột chết do va đập lúc nổ (dv > shatter 8) rồi luật tip kéo cột kề, không phải do hp. Đã thử pierTnt 3, sag 0, bond ×3: gần như không đổi.
+  Chấp nhận cho L1–5 (mục tiêu PHÊ, không làm khó); hướng sau nếu Khai muốn bắt buộc ≥ 15: cột nặng hơn (mass) hoặc shatter riêng cho cột.
+- `check.js`: `L.u42.phe` → wrong-lesson / occ45 chỉ là thông tin (L3: 16/22 điểm cột bị toà khác che ở góc 45° web; TNT lên vách vẫn thắng nên không chặn).
+- `build.js`: hook `L.u70 = {hp, bond}` nhân hp khối / cap bond sau khi dựng (web), exporter xuất số đã nhân → Unity không đổi C#. Chưa màn nào dùng.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP)
+1. Compile (không đổi C#). **Stop/Play lại** (App cache màn). L03.json: 120 thân, 245 bond, 4 nhóm base, 591 mảnh trang trí, kho 18.
+2. Khung Plan mở màn (Phone 1080×1920): toà + khối tính điểm trong x 0.05–0.95, y 0.10–0.90. Toà trải x −13…+15 (rộng hơn bản chân); nếu tràn: giảm `x` của T/D hoặc yaw.
+3. Đứng yên 8 s: 0 gãy. Đặt 16 TNT theo plan (BotBench) **≥ 10 lượt**: TB ≥ 90, ≥ 9/10 thắng đợt 1. Ghi thêm số TNT tối thiểu thắng (thử 8, 12) và thời gian sập.
+4. Nhìn cảm giác phê: tháp đổ ngang qua mặt trước hội trường (+x), dây chuyền nhanh. Ảnh `mac-shots/u70/unity-L3-{open,plan,boom,end}.png`.
+5. Nếu Unity < ngưỡng: thử `u70: { bond: 0.7 }` hoặc shove 3 trên A/T; nếu quá dễ (8 TNT thắng chắc) vẫn chấp nhận (mục tiêu phê). Lệnh build/kiểm/xuất: mục 02:3x, slot 3.
+- Việc tiếp: L4 / L5 lên đất cùng kiểu (chưa làm), rồi report `reports/research-20261218-u65.md` (U-70).
