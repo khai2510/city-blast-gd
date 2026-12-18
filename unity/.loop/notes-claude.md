@@ -934,3 +934,28 @@
 - Lệnh (worktree, /tmp mất khi khởi động lại: dựng lại theo notes 18/12 18:3x): `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u12.html 12`
   rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u12.html 12 [20]`.
 - Tiếp (PREP sau): L13 Deco Steps, L14 Dome Opera (Khó), L15 Fire Hall (toà xanh).
+
+## 2026-12-19 PREP (8): U-83 L13 Deco Steps dựng (web) + xuất L13.json (chưa Unity) — `0f698be0`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-021656-50748-21834`: Already up to date.
+- Builder mới `g7uDecoTower` (g7u.js, cuối file): tầng trệt gạch 3×3 trụ (cửa sổ kính cao, cửa vàng + tia nắng mặt z+), rồi các bậc `P.tiers = [[đỉnh y, rộng x, sâu z], …]`:
+  mỗi bậc chia đoạn ~6 m lõi 3×3 cột ẩn `g7uDcCore` (×0.18 gạch, **shatter 3.5**; `P.light` → `g7uDcCoreL` ×0.7) + vỏ decor (tấm gạch, dải cửa sổ dọc + băng spandrel, trụ gạch nổi, gờ kem),
+  gờ bậc lùi = tấm đá ẩn `g7uDcLedge` (×0.45, shatter 5) + decor kem/viền vàng. D1 `crown`: 3 bậc vương miện + tia nắng vàng + kim thép (decor, tới ~53 m). Mỗi toà 1 nhóm bond (`P.grp` để tách bậc nếu cần).
+- **Lệch phiếu bố cục** (chân x+ giữa của toà trước phải lộ ở 45°): A = D1 (−10.25, 1.5) 9 × 10 m, B = D2 (0.75, −2) 8 × 9, C = D3 (11.25, −4) 7 × 8 (phiếu: cùng z −3, 10×11 / 9×10 / 8×9).
+  Cột màn hình: chân A x+ giữa −7.25 vs góc trước-trái B −5.25; B 6.75 vs C 7.75. Khe 2.5 / 3.0 m. Cao thân 46 / 35 / 28 (phương án khung §7 của phiếu). **Bỏ sạp S** (đồ phụ, chỉ làm thêm 1 đợt dọn).
+  farT 16.8, far 17.5 (pad (0, −1) r 18). occ45 web 42/48: che chỉ chân sau x+ (A:6/13/14 sau B, B:89/96/97 sau C); chân bài học A:7, B:90, C:x+ giữa lộ.
+- Số web (`check.js` 0 fail): 204 thân / 510 bond / 1039 decor; đứng yên 8 s 0 bond (drift 0.003). Lời giải 4 TNT `A:x+` giữa → domino A→B→C, cả 3 toà ~100 % khối đổ: **spread 20 lượt TB 91.9 min 86.0** (20/20 thắng ngay đợt 1).
+  Bài sai: 4 TNT `A:z+` giữa (đổ về camera) 39.9 % (B, C đứng; phiếu < 60 ✓); 2 TNT mỗi toà (6) 2.5 % (phiếu cổng 3 < 60 ✓); 9 TNT tường 5.1 %; 1 TNT 0.8 %. C trước rồi A cùng đợt (7 TNT) 99.4 %.
+- Đã thử: lõi không shatter 83.9–89 % (đống nằm >1.5 m tính nửa); shatter 5 86–90; **3.5 + gờ 5** 86–98. Lời giải chỉ 4/24 TNT → bot U-57 có thể "dễ quá" (dải N TNT dùng 70–78 %): để M5 (cân độ khó sau), không chỉnh giờ.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L13 (sau L11, L12 nếu cùng lượt)
+1. Compile (không đổi C#). **Restart Play** (App cache màn). `App.I.PlayLevel(12)`: Console 0 lỗi. Nhìn: 3 toà bậc thang 3 sắc gạch, dải cửa sổ dọc khớp mặt (không lệch khỏi lõi), gờ kem ở 2 bậc lùi,
+   vương miện + kim D1, cửa vàng mặt z+. Mảnh lõi vỡ đang dùng vật liệu mặc định của `bk` → ghi cho Gemini (CityBackdrop, như L6/L7 `g7uBkCore`/`g7uChCore`), không chặn.
+2. **Khung** Phone 1080×1920 ở Plan: kim D1 ~53 m + C (14.75, −8) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → `tiers` A [[26,…],[36,…],[42,…]] hoặc bỏ kim (decor) rồi build + check + xuất lại (lệnh ở cuối).
+3. Đứng yên ≥ 8 s: 0 bond gãy (3 toà cao lõi nhẹ trên 9 trụ PhysX); trượt/rung → `chp` hoặc `pw` 1.0 → 1.2.
+4. Kiểu người chơi ≥ 10 lượt: chạm `Game.Tap` chân giữa mặt phải A ×4 → BLAST; còn toà nào đứng → 3 TNT chân giữa mặt phải toà đó → BLAST (lặp). **10/10 thắng, TB ≥ 90**; ghi % từng đợt + % từng toà, domino A→B ≥ 7/10 đợt 1.
+   Rủi ro Unity (U-53 gạch chắc hơn, L7 đổ ngắn hơn): A không đổ với 4 TNT → `pierTnt` A 4 → 3; A đổ nhưng B không ngã (đứng lì) → `light` B/C thêm `chp` 8 → 5 (hp lõi đích, phiếu §8) — không thu khe < 2.5 m;
+   đống cao làm TB < 90 (thắng 85–89) → shatter 3.5 → 3.
+5. Bài sai: 4 TNT chân giữa mặt z+ A → < 60 % (web 39.9); 2 TNT mỗi toà → < 60 % (web 2.5). Phê: ≥ 2 toà ngã nối nhau ≤ 4 s. Ảnh `mac-shots/u83/L13-{plan,mid,end}.png`; report mục L13.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u13.html 13` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u13.html 13 [20]`;
+  probe % từng toà mỗi đợt: `/tmp/cbwt/p13/probe.js <html> 13 <n>` (W2='[[…],[…]]' thay solW).
+- Tiếp (PREP sau): L14 Dome Opera (Khó), L15 Fire Hall (toà xanh).
