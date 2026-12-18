@@ -118,3 +118,6 @@
 2026-12-18 13:3x | claude | U-60 | done | gói Khai kiểm L1–5 reports/l1-5-khai-check.md (L1–4 đủ chuẩn; L5 hỏi Red Barn hay U-42b Octagon Farm), QUEUE thêm U-42b proposed, NEEDS_REVIEW; không đổi code; MCP cuối lượt ok (CityBlastU duy nhất, không Play, compile sạch)
 2026-12-18 13:16 | claude | - | idle | không có commit code
 2026-12-18 13:17 | gemini | - | skip | xung đột khi gộp wt-gemini vào ws-unity
+2026-12-18 13:5x | claude | U-62 | done | bước 1: 5 phiếu U6–U10 (6 quét N · 7 trụ gạch 2 quả N · 8 Gate Tower Khó · 9 Dạy Ball · 10 Dạy nhiều đợt) + README; QUEUE thêm U-65 Gemini bản vẽ; không đổi code; MCP cuối lượt ok (CityBlastU duy nhất, không Play, không compile)
+2026-12-18 13:24 | claude |  | done | loop: handoff U-62 bước 1 (phiếu L6–10) cho Gemini, DAILY
+2026-12-18 13:40 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-1329.md), trả về cg-pre-20261218-131729-19755-31659
