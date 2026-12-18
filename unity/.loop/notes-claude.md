@@ -908,3 +908,16 @@
 5. Bài sai: 4 TNT chân giữa mặt z+ (trước) → tháp đổ về camera, dãy đứng, < 60 % (phiếu cổng 3; ghi số, không chặn).
 6. Phê: tháp ngã ≤ 2.5 s, đập ≥ 2 mái (phiếu cổng 7). Ảnh `mac-shots/u83/L11-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u83.md` mục L11.
 - Tiếp (PREP sau): L12 Tiered Pagoda, L13 Deco Steps, L14 Dome Opera (Khó), L15 Fire Hall (toà xanh) theo cùng ràng buộc đổ +x/+z.
+
+## 2026-12-19 03:1x BUILD (MERGED=5): U-61b + U-83 L11 kiểm Unity
+- Compile sạch (chỉ UAL cũ `McpWatchdog.cs`); Console Play 0 error / 0 warning. Save gốc `/tmp/cb-save-backup-0300.json` (654 byte) trả lại đúng từng byte qua `Save.D = FromJson` + `Save.Write` (key `blastRush.save.v2`).
+- L1–5 P+B từ Home: 94.4 / 99.9 / 91.9 / 99.2 / 95.1, đều đợt 1; không banner / chip / tâm.
+- U-61b: **sửa 2 lỗi** (`9cdf7fa6`): (1) banner tắt ở 0.47 s trên L8: `HardBanner` gọi trong khung dựng màn, cả thời gian dựng rơi vào delta đầu của `UI.Tween` → `BanRun` bỏ 1 khung; sau sửa L8/L28/L30 tắt ở 1.21–1.22 s.
+  (2) tâm ngắm hiện lại giữa cú vung: `WaveDone` trả true ngay khi Ball bắt đầu (stableT > 0.5 từ trước, `lastBlastT` cũ) → `WaveEnd` về Plan, `wave++`, toast "Hit what still stands." (= lỗi U-77d mục 2, chưa sửa vì chờ Khai) → thêm cờ `swinging` (đặt trong `Ball`), `RetStep` tắt khi đang vung.
+  Kiểm: L28 dời 2 khối keep → chip đỏ "100%" cạnh thanh %, nhãn cam trên toà (`L28-chip.png`); L15 (thường) nhãn "100%", không chip (`L15-keeptag.png`); L9 Ball: tâm "2" ở mặt trước toà, chạm trời → đỏ + rung + toast (`L9-reticle-miss.png`), chạm toà → ẩn suốt cú vung, 1 cú thắng 100 % → tắt ở Done.
+  Chưa kiểm: Pause khi đang ngắm, Reduce motion, chạm toà xanh khi ngắm (đọc code: `UseBoosterAt` keep → `RetRefuse`).
+- U-83 L11: khung x 0.122–0.862 y 0.161–0.866; đứng yên 9 s 0 bond, drift 0.022. Bản PREP (pierTnt C 4): 10/10 thắng TB 94.0 nhưng **3/10 đợt 1 tháp đứng (2.9 %)**, cần đợt 2.
+  → `pierTnt` C 4→3 (`f637f691`): web 92.7 %, spread TB 90.5 min 86.3; Unity 12 + 10 lượt = **22/22 thắng ngay đợt 1**, TB 93.3 / 92.7, min 86.4. Bài sai z+ 4 TNT: 59.8 / 54.7 / 56.7 (< 60).
+- **Rủi ro phê (cổng 7 "tháp ngã ≤ 2.5 s" chưa đạt):** đo phòng đồng hồ theo thời gian: chân C gãy hết ≤ 0.7 s nhưng 4 tường trệt `bkw` phía x− / z (skin chỉ chết theo chân GẦN) đỡ sàn `a1mdB` → tháp xoay quanh tường x− như bản lề,
+  bò 0.2–1.4 m/0.5 s, TIMBER ~5.5 s, đỉnh < 12 m ~9.4 s (game time từ BLAST). Đã thử `shove` 5 và `hold: 0` (chân xa chết 0.7 s): **không đổi** (tường vẫn đỡ) → trả về.
+  PREP tới: builder `g7uClockSpire` — tường tầng trệt thành decor (kd trên chân) hoặc `split`/skin để tường x− chết theo; đo lại web (plan, spread, bài sai) + Unity thời gian ngã. L6 cùng công thức: nên đo luôn.
