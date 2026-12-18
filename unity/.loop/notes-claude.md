@@ -737,3 +737,22 @@
 6. Thẻ "Blast again!" hiện sau đợt 1 lần đầu ở L10 (phiếu cổng 6, logic có sẵn): xác nhận, không sửa code nếu không hiện — ghi lại.
 7. Phê: chợ đổ về camera, rồi 2 tháp 45 m ngã cùng hướng, cầu gãy giữa. Ảnh `mac-shots/u62/L10-{plan,w1,w2,end}.png`; report mục L10.
 - Tiếp theo: lô L6–10 xong → `U-77-L6-10` (Gemini UX) theo QUEUE.
+
+## 2026-12-18 ~23:5x PREP: U-82 economy theo U-80 (code, chưa compile) — `39c9a569`
+- Gộp tag good mới `cg-good-20261218-231133-50748-30212` (Gemini PASS L9): xung đột chỉ ở notes-claude.md, giữ cả 2 mục. L10 (`99f76614`) vẫn chờ Unity (kế hoạch ở mục L10 trên).
+- U-74 ở PREP: phần L6–10 đã làm cùng U-62 (gạch L6–10, kho ≥ 15 đi ngang, L10 2 chặng); phần tab "Kế hoạch 100 màn" cần Lead (máy relay không ghi Sheet) → bỏ qua, làm U-82.
+- Đổi (`Economy.cs`, `Game.cs`, `Overlays.cs` phần logic, `Screens.cs` phần logic, `Sim.cs`):
+  - `Economy.WinCoins` 20 / Hard 50 / Boss 100 (bỏ Coin Bonus). `ChestCoins` 100, `DailyCoins` 100 (Home DAILY + thẻ Shop "+100 Coins every day").
+  - `Game.Win`: bỏ `tntBonus`; `Overlays.Cleared` bỏ tham số `tntBonus` và ô "TNT BONUS" (còn 1 ô CLEAR — Gemini chỉnh bố cục nếu cần); CLAIM ×2 = +win pay, không nhân rương (như cũ).
+  - Cứu: `RescueCost` 900, `RescueTnt(levelN)` = 3 từ L3, 1 ở L1–2; nút thẻ Lose ghi "+3 TNT"/"+1 TNT", toast "+N TNT!".
+  - Booster ×3: Ball 900, Net 750, Sky 900 (Shop + thẻ mua trong màn dùng `packCost`). Bundle 1450, +2 mỗi booster **đã mở**; chưa mở loại nào → nút mờ, "Unlocks at Level 9"; không còn mở sớm Net/Sky qua bundle.
+  - Gỡ Upgrades: xoá `UpgDef`/`Economy.Upgrades`/`Level`/`SetLevel`/`Effect`/`PowD/P/R`; `SlowDur` = 0.8 cố định; `stock = L.tnt`; `Sim.Blast` dùng `L.tntDmg/Imp/Radius` gốc. `Save.Upg` giữ trong SaveData chỉ để save cũ đọc được (không ai đọc nữa).
+  - `Iap` (mới, chỉ cấu hình, IAP_READY vẫn false): 6 gói xu $1.99=1000 … $99.99=100000, Starter $2.99 (L10+, 48h, 1500 + 2 mỗi booster đã mở), Fail Offer $4.99 (+3 TNT, 1500, 1 Ball), No Ads $7.99.
+- Chưa sửa (ngoài phạm vi, ghi cho Lead): mua gói ×3 lẻ ở Shop vẫn đặt `bseen=1` → mua Net/Sky trước L19/L31 là mở sớm (có từ trước). Bundle 1450 khi chỉ mở Ball (+2 Ball) đắt hơn gói Ball ×3 900 — đúng chữ Khai ("chỉ loại đã mở"), có thể cần Khai xem.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — U-82
+1. Compile: 0 lỗi/0 warning (đổi chữ ký `Overlays.Cleared` — chỉ Game.cs và Stamp gọi; Editor BotBench/RuleBench vẫn dùng `Save.D.upg.power`, vẫn compile).
+2. Save sạch (Settings Restart hoặc xoá PlayerPrefs key `blastRush.save.v2` sau khi chép lưu bản gốc, cuối lượt trả lại): L1 thắng → xu +20, thẻ Win chỉ ô CLEAR +20, CLAIM +20 → tổng +40, nút CLAIMED. Thắng L5 lần đầu → +20 +100 rương. Chơi lại L1 → +20, rương không đổi.
+3. Lose gần (≤ 15 điểm dưới target) ở L1 và L3 với xu ≥ 900: nút "+1 TNT" / "+3 TNT" giá 900; bấm → xu −900, HUD TNT +1/+3. Xu < 900: nút mờ ghi "+N TNT (900 coins)".
+4. Shop: DAILY +100 (Home và Shop); Ball/Net/Sky ×3 giá 900/750/900; Bundle 1450: save level < 9 → mờ, "Unlocks at Level 9", bấm không trừ xu; có Ball → +2 Ball, Net/Sky không mở.
+5. Save cũ có `upg.power=8, charge=2`: vào L1 → TNT = L.tnt (không +2); P+B L1–5 vẫn thắng đợt 1 (vật lý như BotBench vì bench đã tắt power). Ảnh thẻ Win/Lose/Shop `mac-shots/u82/`.
