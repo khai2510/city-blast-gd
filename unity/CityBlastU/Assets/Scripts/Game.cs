@@ -317,7 +317,7 @@ namespace CityBlast
                     lastBlastT = sim.gameT;
                     sim.Blast(c.world);
                     Fx.I.Blast(c.world, L.tntRadius * Economy.PowR, n, C.Hex("#E8CFA6"));
-                    rig.Boom(1f, n); hitStop = Mathf.Max(hitStop, 0.06f);
+                    rig.Boom(1f, n); if (k == 0) hitStop = Mathf.Max(hitStop, 0.06f);   // U-75b: one freeze per volley, not one per TNT
                     if (k == 0) { Hud.I.Flash(0.35f); Services.Haptics.Play("boom_first"); } else { Services.Haptics.Play("boom"); AudioMan.I.Duck(1.5f); }
                     AudioMan.I.Sfx("boom", k == 0 ? 1f : 0.7f, c.world, false);
                 });

@@ -234,7 +234,7 @@ namespace CityBlast
             if (k.Contains("roof") || k.Contains("stone")) return "tx-stone";
             if (k.StartsWith("w") || k.Contains("wood") || k.Contains("timber") || k == "mdW") return "tx-wood";
             if (b == "steel" || k.Contains("steel")) return "tx-steel";
-            if (b == "masonry" || k.Contains("brick") || k == "bk") return "tx-brick";
+            if (b == "masonry" || k.Contains("brick") || k == "bk" || k == "bkw" || k == "g7bk" || k == "g7bkw" || k == "a1mdB") return "tx-brick";   // U-75b
             if (k.Contains("pier")) return "tx-pier";
             // Give wide upright concrete/facade wall panels crisp recessed architectural windows (no blank grey boxes!)
             if (half.y >= 0.72f && Mathf.Max(half.x, half.z) >= 1.1f) return "tx-target-win";
