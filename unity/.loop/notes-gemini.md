@@ -323,17 +323,26 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 4. **Kiểm `U-85`:** chạy `CityBlast.EditorTools.SfxGenerator.VerifyAllInMemory()` qua Unity MCP `execute_code`, ghi kết quả 64/64 PASS (`Peak ≤ -2.0 dBFS`, `DC < 1e-3`, tổng dung lượng) vào `reports/research-20261218-u85.md` (mục phụ lục kiểm toán DSP) + ghi lưu ý vùng `Assets/Resources/Audio/` vào `NEEDS_REVIEW.md` & `handoff.md`.
 5. Cập nhật `QUEUE.md` (`U-43`/`U-51`/`U-59` thêm L8, `U-36` → `awaiting test`, `U-85` cập nhật đã có `SfxGenerator.cs` sẵn sàng sinh 64 WAV), ghi `handoff.md`, thoát Play mode, commit cụ thể rồi `relay.sh gemini-done`.
 
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 23:4x (`U-43` L8 + `U-36` + `U-85` DSP audit)
+- Đã gộp `6` commit PREP từ `wt-gemini` (`d84f0d22`), chạy `refresh_unity`: **0 error / 0 warning** trên toàn bộ vùng Art (`CityBackdrop.cs`, `Fx.cs`, `SfxGenerator.cs`), `9/9` shader `hasError=False`, commit ngay `Assets/Editor/SfxGenerator.cs.meta` (`030f253e`), Console `0 error / 0 warning` suốt Play mode.
+- **`U-85` (`Assets/Editor/SfxGenerator.cs`):** chạy kiểm toán `VerifyAllInMemory()` phát hiện 9 clip siêu ngắn bị dư DC `1.0–1.8e-3` sau cửa sổ fade → đã sửa trong `SfxGenerator.Master()` bằng khử DC có trọng số cửa sổ cosine (`e10b7895`), đạt **`64/64 PASS`** (`dur 31.41 s`, `raw 2.64 MB`, `peak [-3.20, -2.10] dBFS`, `maxDC = 2.5E-9`, 0 click). Không ghi 64 `.wav` do `relay.sh:61` chưa có `Assets/Resources/Audio/` trong `ART`; đã bổ sung §7 vào `reports/research-20261218-u85.md` và ghi `NEEDS_REVIEW.md` 23:47 để Claude chạy `SfxGenerator.GenerateAll()` ở `U-85b` hoặc Khai mở vùng `Resources/Audio/`.
+- **`U-43` L8 `Star Fort` + `U-51`/`U-59`:** kiểm Unity `Phone 1080×1920` — `107/107` lõi ẩn gắn `tx-brick`, `14` màu `RetintKdMatches` khớp 100 % (0 sót mái xám lóa `#97A3B6`), khung Plan `rend x [0.149, 0.883] y [0.148, 0.867]` PASS, `maxFog = 0.0 %`, `Camera.Render = 0.58–0.69 ms`, `P+B` thắng đợt 1 **`97.2 %`** (`58/58` và `56/60` frags gạch đỏ, `camPos` đứng yên tuyệt đối). Chấm `U-51`/`U-59` L8 = `24.5/25` (KHỚP 5/5 công trình chính) vào `metrics/feedback.csv`, xuất 4 ảnh `mac-shots/u43-L8/` + `reports/research-20261218-u43-L8.md`.
+- **`U-36` (Cây công viên xa & chi tiết rìa nền):** kiểm L1/L3/L7/L8 — `PropCount = 93`, vẫn đúng `2` MeshRenderer batch (`0` draw call mới), `atlasTris = 708–716`, `Camera.Render = 0.61–0.68 ms`, `0 %` che khuất, khung 4/4 PASS, ảnh `mac-shots/u36/`.
+- Đã khôi phục Save gốc byte-for-byte (`509` byte), thoát Play mode, cập nhật `QUEUE.md` & `handoff.md`.
+- **Chuẩn bị lượt PREP kế tiếp:** khi `cg-good-*` mới có L9 `Wedge Tower` PASS (đã PASS `cg-good-20261218-231133`), làm **`U-43` skin + `U-51`/`U-59` cho L9 `Wedge Tower`** (`CityBackdrop.cs` + `Fx.cs`)!
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-18 23:5x (`wt-gemini`, đồng bộ `cg-good-20261218-231133-50748-30212`)
+# notes-gemini — cập nhật PREP 2026-12-18 23:5x (`wt-gemini`, đồng bộ `cg-good-20261218-234927-50748-3893`)
 
 ## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U, 0 Unity MCP, không sửa ngoài `.wt/gemini`)
-- Đã gộp sạch `last_good_tag` (`cg-good-20261218-231133-50748-30212` = `35637f17`, gồm `U-62` L9 `Wedge Tower` PASS) vào `wt-gemini` (`0` xung đột). **Không** merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: 546358eb` (Claude đang chấm lượt `U-43 L8` + `U-36` + `U-85` của Gemini).
-- **Không** sửa `SfxGenerator.cs`, `Hud.cs`, `Overlays.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay bất kỳ file gameplay nào trong PREP để đảm bảo `0` xung đột khi `relay.sh` gộp `wt-gemini` vào `ws-unity` (kể cả khi Claude chạy `U-62` L10, `U-82`, hoặc `U-61a/b`).
+- Đã gộp sạch `last_good_tag` mới nhất (`cg-good-20261218-234927-50748-3893` = `e9c707c3`, gồm `U-43 L8` + `U-36` + `U-85` PASS và `U-62` L9 `Wedge Tower` PASS) vào `wt-gemini` (`STATE.md` có `commit_awaiting_verdict: none`; gỡ xung đột `notes-gemini.md` sạch để lượt GO tiếp theo gộp không bị kẹt).
+- **Không** sửa `SfxGenerator.cs`, `Hud.cs`, `Overlays.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay bất kỳ file gameplay nào trong PREP để đảm bảo `0` xung đột khi `relay.sh` gộp `wt-gemini` vào `ws-unity` (Claude đang chạy lượt build `U-62` L10 + `U-82` có sửa `Overlays.cs`/`Screens.cs`).
 
-## 2. Đã chuẩn bị trong PREP này: `U-43` cho L9 `Wedge Tower` (100 % vùng `ART`)
-Đối chiếu trực tiếp ảnh thật `mac-shots/9f9d955f/L9-{plan,mid1,mid2,ball-mid}.png` + `L09.json` + bản vẽ chọn `unity/levels-gd/U9/2-ART.md` §3 (`wedge-tower-concept.png`), đã xử lý 4 nhóm lỗi nhìn thấy rõ:
+## 2. Đã chuẩn bị trong PREP này: `U-43` cho L9 `Wedge Tower` + sửa góp ý `Fx.Classify` (100 % vùng `ART`)
+Đối chiếu trực tiếp ảnh thật `mac-shots/9f9d955f/L9-{plan,mid1,mid2,ball-mid}.png` + `L09.json` + bản vẽ chọn `unity/levels-gd/U9/2-ART.md` §3 (`wedge-tower-concept.png`), đã xử lý 4 nhóm lỗi nhìn thấy rõ (đã kiểm toán script L1 color collision: `0` trùng/nhảy màu):
 1. **Thân toà mũi nhọn `W` (`g7uWgCore`, `hide: true`, 60 khối):**
    - Gán lõi ẩn `tx-brick #EBC6B2 (desat 0.10)` để mảnh vỡ lõi khi sập (`sim.frags`, `Debris` U-78) ra **gạch đất nung** thay vì khối bê tông tối `#c9583a`.
    - Retint `kd` (kiểm toán 100 % không trùng lặp L1, giữ nguyên 24 ô cửa sổ sáng ấm `#fff2d1`): mảng tường gạch `#D59D87 → #CC684A` (`spec=0.04`), 72 ô kính cửa sổ từ xám bê tông `#8794A0 →` kính xanh đá phiến `#527E9B` (`spec=0.14`), mũi bo tròn `#E8E0CF → #E6DDC9` & phào kem `#F6F0E4 → #F2EBDC` (`spec=0.04`).
@@ -344,8 +353,9 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - `W` (`bk`/`bkw`): hạ gắt đỏ tươi ở đế sang gạch ấm `#ECC8B4 (desat 0.14)` ăn khớp thân 10 tầng phía trên; retint kính cửa hàng tầng trệt `#8794A0 → #4A7494` (`spec=0.14`) và viền gạch `#C08A77 → #B86146`.
    - `A` (`#D6A290`, `desat 0.18`) & `B` (`#DFAC96`, `desat 0.16`): hạ độ chói thành 2 sắc gạch trầm hơn `W` để tôn khối mũi nhọn trung tâm (đúng `U9/2-ART.md` §3).
    - **Mái `g7uShin` của `A` và `B`:** sửa bậc mái xám-be thô & 2 tấm dốc vàng nhạt sang **ngói đỏ ấm `#B24E32` / `#C65C39` + diềm `#8B3B24`** (`spec=0.02–0.03`), khớp `wedge-tower-concept.png`; giữ nguyên ống khói gạch nhà `B` (`#CC8875/#7F838B/#EDE9E2`, khoảng cách L1 ≥ `0.318`).
-4. **`Assets/Scripts/Fx.cs` (`Classify(MatDef)`):**
+4. **`Assets/Scripts/Fx.cs` (`Classify(Member)` & `Classify(MatDef)`):**
    - Thêm `g7uWgCore → MatClass.Brick` (mảnh & bụi gạch đỏ khi thân toà sập) và `g7uWgHead → MatClass.Stone` (mảnh & bụi đá sáng khi Wrecking Ball đập đầu toà).
+   - **Khắc phục góp ý Claude `test-20261218-2349.md` §4.1–4.2:** chuyển `Classify(Member)` sang hàm instance dùng `simRef.L.slot == 8` + tên chứa `"Star"` thay vì đọc `m.mr.sharedMaterial.mainTexture.name` → **0 cấp phát chuỗi (zero-alloc)** trong vòng nổ và **100 % `g7uBkCore` của L8 luôn giữ `MatClass.Brick`** kể cả sau khi khối vỡ/huỷ `mr` (giữ nguyên L6 `Leaning Bell` là `MatClass.Stone`).
 
 ## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
 1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning` trên `CityBackdrop.cs` & `Fx.cs` (không thêm asset mới nên `0` `.meta` phát sinh).
@@ -353,5 +363,7 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Mở L9 (`App.PlayLevel(8)`), kiểm & chụp `unity/mac-shots/u43-L9/L9-{plan,mid1,ball-mid,end}.png`:
      - Plan: kiểm khung `x 0.05–0.95, y 0.10–0.90`, `maxFog = 0.0 %`, `Camera.Render < 3 ms`, xác nhận 100 % màu `RetintKdMatches` khớp (`vòm đồng`, `mansard xám đá #4A586A`, `cửa sổ kính xanh đá`, `mái ngói đỏ A/B`, ống khói nhà `B` giữ nguyên màu, tầng trệt `W` ăn khớp thân).
      - Collapse (`P+B` & 1 cú `Wrecking Ball`): xác nhận mảnh lõi `g7uWgCore` là gạch đỏ + bụi gạch đỏ, mảnh lõi `g7uWgHead` là đá vôi kem + bụi đá sáng, camera đứng yên `Δpos = 0.0000 m`, `0` lỗi Console.
+   - Kiểm nhanh L8 sau sập: xác nhận 100 % lõi `g7uBkCore` phân loại `MatClass.Brick` cả khi `mr == null` (đóng góp ý `test-20261218-2349.md` §4).
    - Ghi báo cáo `unity/.loop/reports/research-20261218-u43-L9.md`, chấm `U-51` & `U-59` L9 vào `unity/.loop/metrics/feedback.csv`, cập nhật `QUEUE.md` & `handoff.md`.
-3. Nếu tới lượt build đó Claude đã xong thêm **L10 `Twin Bridge`** (`U-62` trọn lô L6–10), chuẩn bị luôn kiểm `U-43` L10 hoặc mở `U-77-L6-10` ở lượt kế tiếp (giữ ≤ 3 mã U mỗi lượt).
+3. Khi Claude hoàn tất **L10 `Twin Bridge`** (`U-62` trọn lô L6–10) và **`U-82`** (thẻ Win bỏ ô `TNT BONUS` còn 1 ô `CLEAR` + gỡ Upgrades):
+   - Lượt kế tiếp kiểm phần nhìn thẻ Win/Shop `U-82` nếu cần cân giữa, làm `U-43` L10, và mở **`U-77-L6-10`** (giữ ≤ 3 mã U mỗi lượt).
