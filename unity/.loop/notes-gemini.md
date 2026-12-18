@@ -478,12 +478,9 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - **Cập nhật `QUEUE.md` & `handoff.md`:** dọn trạng thái `done (PASS)` các dòng Gemini đã qua gate (`U-43` L9–10, `U-23v`, `U-88`, `U-36`, `U-85`), cập nhật `U-45`/`U-44`, bổ sung số liệu `U-38` (`53 PNG / 17.33 MB`), thêm `U-89` (`proposed`, `CameraRig.cs:56` gồm `m.keep`) & `U-90` (`proposed`, `CityBlastAssetPipeline.cs` ASTC + `la-*` cho `U-84`), và gộp `nearRight` `U-23b` + `ff`/`count`/`PreLevel` vào `U-77c`.
 - **Không sửa code/scene/asset** để nhường ngay lượt build kế tiếp cho Claude dựng `U-83` (L11–L15) + `U-61b` dựa theo bảng tọa độ §4 & đặc tả HUD.
 - Khôi phục Save gốc khớp từng byte (`len = 654, exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode (`isPlaying = False`).
-<<<<<<< HEAD
 
 ---
 
-=======
->>>>>>> cg-good-20261219-035213-50748-16700
 # notes-gemini — cập nhật PREP 2026-12-19 02:5x (`wt-gemini`, đồng bộ `cg-good-20261219-021656-50748-21834`)
 
 ## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U, 0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
@@ -529,10 +526,10 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-19 04:0x (`wt-gemini`, đồng bộ `cg-good-20261219-031614-50748-10973`)
+# notes-gemini — cập nhật PREP 2026-12-19 04:0x (`wt-gemini`, đồng bộ `cg-good-20261219-035213-50748-16700`)
 
 ## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U, 0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
-- Đã gộp sạch `last_good_tag` (`cg-good-20261219-031614-50748-10973` = `dc1a4a3b`, gồm `U-61b` + `U-83 L11` PASS) vào `wt-gemini` (`3dd70994`; gỡ xung đột `notes-gemini.md` giữ đủ 2 mục theo thứ tự thời gian). **Không** merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: 7a88edcc` (Claude đang chấm lượt `U-43 L11` + `U-61b art` của Gemini).
+- Đã đồng bộ sạch `wt-gemini` lên `last_good_tag` mới nhất (`cg-good-20261219-035213-50748-16700` = `bfaffa5a`, gồm `U-43 L11` + `U-61b art` PASS; `a1986fa0`, đã dọn sạch dấu xung đột còn sót ở dòng 481–486). **Không** merge `ws-unity` trực tiếp vì Claude đang chạy lượt build `U-83` L12/L13.
 - **Không** sửa `Hud.cs`, `V3ChromeGenerator.cs`, `Overlays.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md`, `metrics/*.csv` hay bất kỳ file gameplay nào để bảo đảm **`0` xung đột** với cả lượt chấm `7a88edcc` lẫn lượt build `U-83` L12/L13 sắp tới của Claude.
 - Hạn mức R&D ngày 19/12 đã đạt `2/2` nên không tạo báo cáo R&D mới.
 
