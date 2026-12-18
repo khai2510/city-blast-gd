@@ -461,3 +461,7 @@
   U-57 còn "chạy lại L1–5 sau U-42" cần Unity (có thể làm ở lượt Claude nếu không có việc khác: BotBench L1–5 → `metrics/bots.csv`). → không có việc PREP được.
 - Lượt tới: nếu không có FAIL và U-51/U-59 chưa xong → U-57 chạy lại bot L1–5 (Unity); khi U-51/U-59 xong → U-60 gói `reports/l1-5-khai-check.md`
   (số Unity lấy từ `test-20261218-1201.md` §2–3, ảnh `mac-shots/u42c/`).
+
+## 2026-12-18 ~12:4x PREP: không đổi, không có việc ready
+- STATE: `commit_awaiting_verdict: none`, last_good_tag `cg-good-20261218-115536-89649-8503` đã gộp ("Already up to date").
+- Việc Claude như mục 12:3x: U-60 chờ U-51/U-59 (Gemini, sau U-43); U-62 sau U-60; U-58/U-52/U-22a chờ Lead. Lượt Claude tới: U-57 chạy lại bot L1–5 trên Unity nếu chưa có việc khác.
