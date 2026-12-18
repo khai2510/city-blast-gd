@@ -391,7 +391,7 @@
   V5_PARTS.g7uWing = function(P){
     var n0 = blocks.length, hx = P.hx || 2.5, hz = P.hz || 3.5;
     addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
-    storey3(0, 4.5, hx, hz, 2, 2, 0, [1, 1], "wall"); storey3(4.5, 4.5, hx, hz, 2, 2, 1, [1, 1], "wall", 4);
+    storey3(0, 4.5, hx, hz, 2, 2, 0, [1, 1], "wall", undefined, P.tw); storey3(4.5, 4.5, hx, hz, 2, 2, 1, [1, 1], "wall", 4, P.tw);   // P.tw (U-62 L7 sheds): wall colour, default white
     var r = gable(9.0, 2*hx + 1.0, 2*hz + 0.6, 4.0, 4, true, 2, K3.roof, K3.roofD);
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
@@ -668,5 +668,73 @@
     kd(cap, "box", K6.dark, ob, y + 2.6, 0, 0.1, 1.4, 0.1); kd(cap, "box", K6.dark, ob, y + 2.9, 0, 0.8, 0.08, 0.08);
     bgSet(n0, bg0);
     return { w:2*hx + 2, d:2*hx + 2 };
+  };
+
+  // ==================================================================================================================
+  // U7 · Mill Chimneys (slot 7, U-62 / U-76: on the ground, brick, many bombs, rest level): a red brick weaving mill with a sawtooth roof
+  // and a water tank, three round brick chimneys (42 / 38 / 34 m) and two timber sheds. Spec unity/levels-gd/U7 (PA1). The spec's
+  // chimneys stand in front of the mill and fall BACK onto it (-z): a hidden face at the 45° camera (+x +z sees the x+ / z+ faces) and
+  // the base tip rule falls along an axis toward the lost pier. Laid out instead so that every chimney falls on a seen face: K1 left of
+  // the mill falls +x along it, K2 front-left falls +x across the yard onto both sheds, K3 right of the mill falls +z (toward the
+  // camera) onto shed S1. Each lesson pier's screen column (x - z) is clear of anything nearer the camera (notes-claude 18:3x).
+  // ==================================================================================================================
+  // the chimney drum: a hollow brick stack, CORE_CH of a solid brick box (heavier than L6's drum: it must break the mill it lands on)
+  var CORE_CH = 0.7;
+  MEMBERS.g7uChCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:(MEMBERS.bk && MEMBERS.bk.density ? MEMBERS.bk.density : 1900)*CORE_CH, hide:true });
+  MATS.g7uChCore = MATS.bk || MATS.concrete;
+  var K7 = { brick:0xB5523B, brickD:0x8E3B2A, soot:0x3B3431, stone:0xD9CDB8, glass:0x7FA6B8, frame:0xEDE6D8, roof:0x56606B, roofD:0x454D56, wood:0x9C6B43, woodD:0x6E4A2E };
+  // a chimney: a square brick ground storey (3 piers a side, P.hx), then P.ns hidden brick core sections (CORE_BK: a hollow drum) wearing
+  // a tapering decor cylinder (P.D at the foot to P.Dt at the top) with a dark band at each joint, and a corbelled crown. A core section
+  // is <= 2.9 m wide so it lies below the 1.5 m "down" line. One body group (P.bg0); the base rule acts on the ground piers.
+  V5_PARTS.g7uChimney = function(P){
+    var n0 = blocks.length, hx = P.hx || 2.5, gh = P.gh || 5.0, Ht = P.h || 42, D0 = P.D || 4.0, D1 = P.Dt || 2.8, ns = P.ns || 6, chp = P.chp || 8, k;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.2, 0.5, 2*hx + 1.2, "base", {anchor:true}); kd(base, "box", K7.stone, 0, 0.1, 0, 2*hx + 1.0, 0.2, 2*hx + 1.0);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hx, nx:3, nz:3, pw:1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[1, 1], dk:0.5, tp:K7.brickD, td:K7.brickD, tw:K7.brick });
+    g.piers.forEach(function(p){ kd(p, "box", K7.stone, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.3, 0.7, 2*p.half[2] + 0.3); });            // plinth
+    g.walls.forEach(function(w){ var hh = 2*w.half[1];
+      onF(w, "box", K7.brickD, 0, hh*0.42, 2*Math.max(w.half[0], w.half[2]), 0.3, 0.08);                                                       // string course
+      if(w.a1face === "z+") { onF(w, "box", K7.soot, 0, -hh*0.2, 1.0, hh*0.5, 0.1); onF(w, "cyl", K7.soot, 0, hh*0.05, 1.0, 0.1, 1.0); } });   // flue door
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K7.stone, 0, gh - 0.15, 0, 2*hx + 0.4, 0.3, 2*hx + 0.4); });
+    var crH = 1.4, sh = (Ht - gh - crH)/ns, y = gh, last = null;
+    for(k = 0; k < ns; k++){ var D = D0 + (D1 - D0)*(k + 0.5)/ns, s = Math.max(1.6, D/Math.SQRT2 - 0.05);
+      var c = mem("g7uChCore", 0, y + sh/2, 0, s, sh - 0.02, s, 1 + k, null, null, K7.brick); c.hp = c.hp0 = c.hp*chp; last = c;
+      kd(c, "icyl", K7.brick, 0, y + sh/2, 0, D, sh, D);
+      kd(c, "icyl", K7.brickD, 0, y + 0.3, 0, D + 0.22, 0.6, D + 0.22);                                                                    // joint band
+      for(var t = 0; t < 4; t++){ var an = t*Math.PI/2 + Math.PI/4; kd(c, "ibox", K7.brickD, Math.sin(an)*D*0.49, y + sh*0.55, Math.cos(an)*D*0.49, 0.18, sh*0.7, 0.18, 0, an, 0); }   // pilaster strips
+      y += sh; }
+    var cr = mem("g7uChCore", 0, y + crH/2, 0, Math.max(1.6, D1/Math.SQRT2), crH, Math.max(1.6, D1/Math.SQRT2), 1 + ns, null, null, K7.brickD); cr.hp = cr.hp0 = cr.hp*chp;
+    kd(cr, "icyl", K7.brickD, 0, y + crH*0.5, 0, D1 + 0.8, crH, D1 + 0.8); kd(cr, "icyl", K7.stone, 0, y + crH - 0.1, 0, D1 + 1.0, 0.2, D1 + 1.0);
+    kd(cr, "icyl", K7.soot, 0, y + crH + 0.01, 0, D1 - 0.2, 0.06, D1 - 0.2);
+    bgSet(n0, P.bg0 || 121);
+    return { w:2*hx + 2, d:2*hx + 2 };
+  };
+  // the mill: two brick storeys (P.fh each, nx piers along x), tall arched windows; a sawtooth roof of P.teeth light hidden slabs, each
+  // dressed as a slope rising to +x and a glazed face toward +x (seen from the camera); a timber water tank on the roof (decor)
+  MEMBERS.g7uRoofM = Object.assign({}, MEMBERS.g7uRoof, { hide:true, density:(MEMBERS.g7uRoof.density || 600)*0.4 }); MATS.g7uRoofM = MATS.g7uRoof;
+  V5_PARTS.g7uSawMill = function(P){
+    var n0 = blocks.length, hx = P.hx || 7.0, hz = P.hz || 4.0, fh = P.fh || 5.5, nx = P.nx || 5, nt = P.teeth || 5, tH = P.tH || 2.6, y = 0, f, i;
+    addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    for(f = 0; f < 2; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:nx, nz:3, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+        split:[nx - 1, 2], dk:0.4, tp:K7.brickD, td:K7.brickD, tw:K7.brick });
+      st.walls.forEach(function(w){ var hh = 2*w.half[1];
+        onF(w, "box", K7.stone, 0, hh*0.02, 1.5, hh*0.62, 0.08); onF(w, "box", K7.glass, 0, hh*0.02, 1.2, hh*0.58, 0.1); onF(w, "cyl", K7.stone, 0, hh*0.33, 1.5, 0.1, 1.5);
+        for(var r = -1; r <= 1; r++) onF(w, "ibox", K7.frame, r*0.4, hh*0.02, 0.06, hh*0.56, 0.12);
+        onF(w, "box", K7.brickD, 0, -hh*0.47, 2*Math.max(w.half[0], w.half[2]), 0.28, 0.08); });
+      st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*(P.dhp || 2); });
+      y += fh; }
+    var wT = 2*hx/nt, sl = Math.atan2(tH, wT), plen = Math.hypot(tH, wT) + 0.1, teeth = [];
+    for(i = 0; i < nt; i++){ var cx = -hx + wT*(i + 0.5), m = mem("g7uRoofM", cx, y + tH/4, 0, wT - 0.04, tH/2, 2*hz, 2, null, null, K7.roof); teeth.push(m);
+      kq(m, "box", K7.roof, cx, y + tH/2, 0, plen, 0.22, 2*hz + 0.5, 0, 0, sl);                                                           // slope rising to +x
+      kd(m, "box", K7.glass, cx + wT/2 - 0.08, y + tH/2, 0, 0.12, tH - 0.1, 2*hz);                                                         // north light (faces +x)
+      for(var q = -3; q <= 3; q++) kd(m, "ibox", K7.frame, cx + wT/2 - 0.02, y + tH/2, q*hz/3.5, 0.08, tH - 0.1, 0.1);
+      kd(m, "box", K7.roofD, cx, y + 0.06, hz + 0.25, wT, 0.12, 0.5); }
+    // the water tank on legs over the second tooth (decor)
+    var tk = teeth[Math.min(1, nt - 1)], tx = tk.spawn.x, tz = -hz*0.35, ty = y + tH;
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(tk, "ibox", K7.woodD, tx + q[0]*1.1, ty + 1.3, tz + q[1]*1.1, 0.22, 2.6, 0.22); });
+    kd(tk, "cyl", K7.wood, tx, ty + 3.8, tz, 3.0, 2.6, 3.0); kd(tk, "icyl", K7.woodD, tx, ty + 3.2, tz, 3.08, 0.14, 3.08); kd(tk, "icyl", K7.woodD, tx, ty + 4.4, tz, 3.08, 0.14, 3.08);
+    kd(tk, "cone", K7.roofD, tx, ty + 5.6, tz, 3.4, 1.0, 3.4);
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
   };
 })();

@@ -602,3 +602,47 @@
   và không toà nào gần camera hơn đứng trùng cột màn hình (x − z) với chân lời giải. Phiếu L7 (ống khói trước xưởng, "đổ về sau đè xưởng") cần đổ **−z** = mặt khuất → không làm được
   như bản vẽ PA1. Đề xuất L7: ống khói đứng **bên trái** xưởng/lán cùng hàng z, đổ +x (như L6), hoặc ống khói trước–phải lán, đổ +z lên lán đặt phía trước có lệch ngang; khung 17.7 m chỉ đủ
   ~2 cặp "đổ → bị đè". Cần Lead chốt trước khi dựng L7; L8 (Star Fort), L10 (Twin Bridge) soát lại cùng ràng buộc.
+
+## 2026-12-18 ~19:2x PREP: U-77b (Khai duyệt 19:0x có chỉnh) — code xong, chưa compile
+- STATE ws-unity: `commit_awaiting_verdict: e459332d` (U-62 L6 build) → KHÔNG gộp ws-unity; gộp tag good mới `cg-good-20261218-181539-43147-9635` (sạch).
+  Dòng duyệt U-77b (`f7d18591`) nằm ở ws-unity, chưa vào tag good → đọc qua `git show`, KHÔNG sửa dòng QUEUE trong wt (tránh xung đột khi relay gộp).
+- `90084b04`:
+  (1) ftip đầu màn: **không đổi** (Khai: không hiện ở L3–5; `Game.cs:78` vẫn `idx <= 1`).
+  (2) `Game.cs`: `ShowBlast(true, …)` mọi màn (trước `levelIdx != 0`). Bài L1 (`lesson1`): "Tap to place TNT!" (ring + dim) trên `PlanHost(0)` →
+      nếu lời giải có chân thứ 2 thì "One more TNT!" trên `PlanHost(1)` (để L1 theo bài vẫn thắng đợt 1) → bỏ dim, tay **luân phiên 1.6 s** giữa "Double-tap the TNT!"
+      (quả mới nhất) và "Or tap BLAST!" (trỏ nút, `GlowBlast`). Double-tap lên toà vẫn đặt + nổ. Sửa lỗi đặt chồng: trong `lesson1`, chạm chậm (> 0.6 s) lên
+      quả TNT đã đặt (≤ 40 pt màn hình) không đặt thêm, chỉ mở double-tap mới. Hàm `BlastScreen()` dùng chung L1/L2 (null khi nút ẩn).
+      `Economy.cs`: intro `blast` → `at 1, how "hand"` (hết thẻ "New: BLAST" ở L2; bài L2 đặt 2 TNT → BLAST giữ nguyên). `Save.TUT_V 2 → 3` (save cũ chơi lại bài L1 mới).
+  (3) `Overlays.cs`: CLAIM +N → bấm xong chữ `CLAIMED` + `interactable = false`; nút cứu khi thiếu xu: `+1 TNT (150 coins)` (trước "150 coins needed");
+      thẻ Win khi rương đầy (`chestProg == 5`, chỉ lần thắng đầu làm đầy): nhãn trái `+100 CHEST!` cam thay "NEXT CHEST".
+  Phần nhìn để Gemini U-77a: nhãn `DETONATE` → `BLAST!` (`Hud.cs:208/314`), thẻ BRICK, tipBox Lose, spotlight Tutor.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — U-77b
+1. Compile 0 lỗi/0 warning mới. Restart Play.
+2. Xoá save (hoặc `Save.D.intro` t2l1) → L1 từ Home: nút BLAST hiện ngay (mờ khi chưa đặt), tay trỏ toà 1 → đặt → "One more TNT!" toà 2 → đặt → tay luân phiên TNT ↔ nút BLAST,
+   dim tắt. Thử 3 đường: (a) bấm BLAST, (b) double-tap TNT, (c) chạm chậm 2 lần lên TNT (> 0.6 s): **không** có TNT thứ 3, số TNT không giảm. (a)/(b) L1 thắng đợt 1.
+   Kiểm nhãn tutor 28 pt không tràn 300 px ("Double-tap the TNT!", "Or tap BLAST!"); ảnh `mac-shots/u77b/L1-{tap,one-more,dbl,blast}.png`.
+3. L2: không còn thẻ "New: BLAST" trước màn; bài L2 vẫn chạy (đặt 2 → glow BLAST). L1–L2 thắng đợt 1.
+4. Thẻ Win: bấm CLAIM → `CLAIMED`, nút xám, bấm lại không cộng xu. Thắng L5 lần đầu (save level 5) → `+100 CHEST!` + 5/5. Thẻ Lose thiếu xu (`Save.D.coins = 0`):
+   nút ghi `+1 TNT (150 coins)` không tràn 264 px (16 pt).
+5. BotBench L1–5 1 vòng ngắn: không ảnh hưởng (bench dùng `PlacePlan`, tắt lesson).
+
+## 2026-12-18 ~20:1x PREP: U-62 L7 Mill Chimneys dựng (web) + xuất L07.json (chưa Unity) — `d805251b`
+- Phiên PREP trước để dở L7 (g7u.js + levels.js chưa commit) → dựng xong, kiểm web, commit; rồi gộp tag good `cg-good-20261218-194913-47691-22692` (sạch).
+  Không gộp ws-unity (ws-unity đang chờ chấm `f788dfe1` U-77b).
+- Bố cục (lệch phiếu PA1 như đã ghi 18:3x: ống khói không đổ −z vì mặt khuất): xưởng dệt mái răng cưa M (2 tầng gạch, 2.5, −7.5), ống khói A 42 m trái xưởng đổ **+x** dọc xưởng,
+  B 38 m trước-trái đổ +x qua sân, C 34 m phải xưởng đổ **+z** (về camera) lên lán D; lán E sau C. Builder mới `g7uChimney`, `g7uSawMill`; `g7uWing` thêm `P.tw` (màu tường).
+  `check.js`: `OCCDBG=1` in tag + toạ độ chân bài học (để đối chiếu id occ45).
+- Số web (`check.js` 0 fail): 191 thân / 410 bond / 567 decor; đứng yên 8 s 0 bond; lời giải `sol` 15 TNT (4 A:x+ chân giữa, 4 B:x+ chân giữa, 4 C:z+ góc phải, 3 M:z+ góc trái)
+  **95.6 %** đợt 1; spread 10 lượt TB **94.9** min 93.1; 1 TNT 0.4 %; 12 TNT rải sai 13.5 %; far 17.7 (pad 18), farT 17.7 (sát trần 17.7).
+  occ45 web: chân lời giải A:77, B:102, C:128, M:3 **đều lộ**; bị che chỉ là chân sau/trong xưởng (sau lán C/D/E) và chân sau ống khói.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L7
+1. Compile (không đổi C#). Restart Play (level JSON cache). `App.I.PlayLevel(6)`: 0 lỗi Console; nhìn ống khói tròn (vỏ icyl khớp lõi, dải mối nối), mái răng cưa + bồn nước, lán màu gỗ.
+2. **Khung** Phone 1080×1920 ở Plan: ống khói A 42 m (x −11) và lán D (12.25, 5) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → hạ A 42→38, B 38→34, C 34→30 (levels.js `h`), xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy (ống khói cao trên 8 chân + lõi hp×8; xưởng `dhp` 2). Gãy → tăng bond qua u70 hoặc `pw` chân.
+4. P+B ≥ 10 lượt kiểu đặt–nổ–đặt tiếp (L3+: không cần thắng đợt 1): 10/10 thắng, TB ≥ 90; ghi % từng toà (A, B, C, M, D, E). Nghi ngờ: E (sau C, cuối hàng A) có thể còn đứng
+   nếu A đổ ngắn → đợt 2 đặt vào chân E. Unity gạch chắc hơn web (U-53): ống khói không đổ với 4 TNT → `pierTnt` 4→3 hoặc `chp` 8→6.
+5. Phê: 3 ống khói ngã dài ~2 s, đè xưởng/lán (TIMBER). Ống khói vỡ vụn tại chỗ thay vì ngã → ghi nhận, giảm `CORE_CH`/hp lõi.
+6. Bot U-57 (kho 24, lời giải 15) — ghi TNT dùng; ảnh `mac-shots/u62/L7-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u62.md` mục L7.
+- Tiếp theo (PREP sau): L8 Star Fort, L9, L10 Twin Bridge theo cùng ràng buộc đổ +x/+z.

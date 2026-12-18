@@ -55,6 +55,7 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
         var tag = (b.bid || '?') + ':' + B.indexOf(b); solids.push([tag, b.spawn.x, b.spawn.z, 2*b.half[0], 2*b.half[2], b.spawn.y - b.half[1], b.spawn.y + b.half[1]]);
         if(up && legs.indexOf(b.bid) >= 0 && (!(L.u42 && L.u42.inner) || b.u42in)) lg.push([tag, b.spawn.x, b.spawn.z, 2*Math.min(b.half[0], b.half[2])].concat(L.u42 && L.u42.other ? [1] : [])); });
       return { phe:!!(L.u42 && L.u42.phe), occInfo:(L.u42 && L.u42.occInfo) || '', alt:(L.u42 && L.u42.alt) || null, altOnly:!!(L.u42 && L.u42.alt && L.u42.altOnly), name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
+    if(process.env.OCCDBG) console.error(JSON.stringify(info.legs.map(l => [l[0], Math.round(l[1]*10)/10, Math.round(l[2]*10)/10])));   // lesson-post tags + x, z (map occ45 ids)
     Object.assign(out, { name: info.name, bodies: info.bodies, links: info.links, tops: Object.fromEntries(Object.entries(info.tops).map(([k, v]) => [k, Math.round(v * 10) / 10])), far: info.far, farT: info.farT, padR: info.padR });
     if(info.bodies > 450) fails.push('size: ' + info.bodies + ' bodies > 450');
     if(info.far > info.padR + 0.5) fails.push('pad: farthest body corner ' + info.far + ' m > r ' + info.padR + ' + 0.5');
