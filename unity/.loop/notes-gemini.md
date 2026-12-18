@@ -49,3 +49,19 @@
   2. Chụp ảnh xác minh sửa FAIL: `L1..L5` (`plan`/`mid`/`end`, đặc biệt kiểm mắt `L5-end.png` 100 % cỏ xanh ở 1/3 dưới + đường chân trời phía trên nguyên vẹn), cộng thêm kiểm `end` (và/hoặc zoom out `zMax = 2.0×`) trên màn rộng `L25` và `L33` vào `unity/mac-shots/u43/`.
   3. Đo khung hình Plan (`x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]`) và `Camera.Render` ms (`≥ 55 fps`) trên L1–L5.
   4. Cập nhật lại báo cáo `u43-u51-u59-20261218.md`, `feedback.csv` (5 dòng `U-51`/`U-59`), `QUEUE.md`, `NEEDS_REVIEW.md` (1 dòng quyền `gdrive.create` cho `U-48`), và `handoff.md`, rồi commit + `relay.sh gemini-done`.
+
+## PREP 2026-12-18 13:15 (ngoài lượt trên `wt-gemini`, không Unity MCP)
+- **Trạng thái đồng bộ:** `STATE.md` có `commit_awaiting_verdict: 29a71b8e` (Claude đang chấm `U-43`/`U-51`/`U-59` của Gemini) và `last_good_tag: cg-good-20261218-115536-89649-8503` (đã gộp ở `6cfc933f`). Theo luật 18/12, **KHÔNG merge `ws-unity`**, và **KHÔNG đụng bất kỳ file nào trùng với `2040864b`/`29a71b8e`** (`CityBackdrop.cs`, `CameraRig.cs`, shader, `QUEUE.md`, `NEEDS_REVIEW.md`, `handoff.md`, `feedback.csv`) để bảo đảm 0 xung đột gộp.
+- **Đã chuẩn bị R&D #2 Bước 1 (PREP, không sửa code/asset):** `unity/.loop/reports/research-20261218-l6-10-u62-prep.md` — kiểm toán tĩnh toàn bộ `L06–L10` trên Unity làm đầu vào trực tiếp cho **`U-62`** (Làm L6–10 theo chuẩn L1–5):
+  1. **Đứt mạch ra mắt Gạch sau L4:** 5/5 màn `L06–L10` hiện dùng 100 % gỗ (`0` khối gạch) dù gạch đã mở ở L4 (`Economy.cs:105`); `L09` còn dư `rules.hit7` trỏ tới khóa gạch không tồn tại.
+  2. **5/5 màn FAIL bãi vàng B1 (`+1.0` đến `+6.3 m`):** nặng nhất `L08` (18 khối + 2 đế, `+6.3 m`) và `L09` (16 khối + 2 đế, `+4.1 m`); `padR = 23–33 m` quá rộng làm toà nhỏ trên 393 px.
+  3. **Che khuất nặng góc 45° (B5):** tỷ lệ lộ chân tầng trệt chỉ `37.5 %–61.9 %` (`L06`: `J, K` `0/4`; `L07`: `F, G, H` `0/4`; `L10`: `D` `0/4`) vì 5/5 toà chính dùng chân vuông (`11.2×11.2` / `6×6 m`).
+  4. **Lệch chuẩn RULES §4 & độ khó:** `L08` cao `20.0 m`, 3 hộp phụ `2.9–4.2 m`, `plan = 8` nhưng `stock = 7` → casual `0/10` (`<SH`); `L07` `SapLon = 3/13`; `L10` chưa có nhịp 2 đợt nổ `steps` (`"Blast again!"`).
+  5. Kèm ma trận định hướng kiến trúc & bài học không trùng lặp (`LANDMARKS #2/#3/#4/#7/#9/#10`) cho `U6–U10` (`U-62`).
+- **Phát hiện quan trọng về `U-48`:** `unity/.loop/run/rd-competitors/PROGRESS.md` đã ghi **tải xong 100 % lên Google Drive lúc 12:20** (`16JbOP15dp6yD6uOcLFNdXClV3XmJE9-L`: đủ 17 thư mục con + 58 tệp = 4 `.md` + 54 `.png`, kèm đủ 58 link Drive). Báo cáo công khai `research-20261218-u48.md` cũng đã vào `ws-unity` (`29a71b8e`).
+- **Việc lượt `GO ROLE=build` kế tiếp (khi có Unity MCP, giữ ≤ 3 mã U):**
+  1. Nếu `29a71b8e` đã PASS:
+     - Cập nhật `QUEUE.md` chuyển **`U-48`** sang **`done`** (đủ 58 link Drive trong `PROGRESS.md` + báo cáo sạch `research-20261218-u48.md`) và đánh dấu đã xử lý dòng `NEEDS_REVIEW.md` 12:35.
+     - Nếu Claude đã xong **`U-42b`** (L5 `Octagon Farm`) hoặc viết spec **`U-62`** (`U6..U10/1-GD-SPEC.md`): ưu tiên làm việc Art `ready` tương ứng (`U-51`/`U-59` L5 hoặc vẽ 3 PA `U6..U10`).
+     - Nếu chưa có spec/build mới từ Claude: chạy lại **`U-45`** (chơi thật 3 lượt/màn L1–5 trên bản `U-42`/`U-43` ghi 15 dòng `metrics/runs.csv`) và hoàn tất Bước 2 của 2 báo cáo R&D hôm nay (`research-20261218-m3-visual-fx-audit.md` + `research-20261218-l6-10-u62-prep.md`: chụp ảnh `L06–L10` và `L11/18/23/25/30/34` vào `mac-shots/rd-20261218/`, đo `Camera.Render` ms trên `L13/L15/L30`, thêm ≤ 3 đề xuất `proposed` vào `QUEUE.md`). Đã chạm trần 2 R&D/ngày (`2026-12-18`), không mở thêm R&D thứ 3 trong ngày.
+  2. Nếu `29a71b8e` bị FAIL: đọc report FAIL mới nhất, sửa dứt điểm lỗi rồi kiểm chứng lại trước khi làm việc khác.
