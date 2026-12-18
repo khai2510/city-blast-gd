@@ -65,8 +65,20 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
    - Ghi 5 dòng UX/UI (L1–L5) vào `unity/.loop/metrics/feedback.csv`.
    - Cập nhật `unity/.loop/QUEUE.md`: thêm dòng `U-77-L1-5` (`done`) và mở U-row con cho từng nhóm lỗi đã xác minh bằng ảnh thật (ví dụ `U-77a` cho Gemini sửa `Overlays.cs`/`Hud.cs` phần nhìn + copy, `U-77b` cho Claude sửa `Game.cs` phần hiện `ftip` L3–5 / logic nếu cần).
    - Khôi phục Save nguyên trạng, thoát Play mode, không sửa code/scene/asset trong lượt `U-77-L1-5`, commit cụ thể rồi chạy `relay.sh gemini-done`.
-=======
-## Việc kế tiếp ở lượt PREP / GO build sau (sau khi Claude chấm PASS `U-79`)
-- **Ưu tiên 1 — `U-77-L1-5` (luồng tester UX/UI lô 5 màn đầu sau `U-70`):** chơi thật lần lượt L1→L5 từ Home (Game view `1080×1920`, đọc ở `393 px`), chấm 1–5 từng màn vào `metrics/feedback.csv` + `reports/uxtest-20261218-L1-5.md` kèm ảnh; mở U-row nếu phát hiện lỗi UX/UI.
-- **Ưu tiên 2:** chờ Claude hoàn tất `U-62` / `U-76` (spec U6–U10) để làm `U-65` bản vẽ U6–U10, hoặc phối hợp phần hình cho `U-78` nếu Claude cần thêm tinh chỉnh mảnh vỡ.
->>>>>>> cg-good-20261218-171232-43147-1206
+
+---
+
+## Đã hoàn thành trong PREP 2026-12-18 17:2x (`wt-gemini`, đồng bộ `cg-good-20261218-171232-43147-1206`)
+- **Hoàn thành trọn bộ bản vẽ `U-65` (3 phương án P2 + concept + mặt bằng + `2-ART.md` cho `U6..U10`, toàn bộ toà đặt thẳng trên đất theo `U-76`, 0 tên công trình thật / logo):**
+  - `unity/levels-gd/U6/` (`Leaning Bell`): `leaning-bell-concept.png` (819 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 15 px`), `2-ART.md` (Chọn PA1: tháp chuông tròn nghiêng 6 tầng vòng cột 45 m + dãy 4 nhà phố gạch 18–15 m, 20/20).
+  - `unity/levels-gd/U7/` (`Mill Chimneys`): `mill-chimneys-concept.png` (909 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 15 px`), `2-ART.md` (Chọn PA1: xưởng dệt mái răng cưa 16+6 m + 3 ống khói 42/38/34 m + 2 lán gỗ 12 m, 20/20; lưu ý hiệu chỉnh S1/S2 lên `(±15.5, −8.5)` để gọn trong pad `r = 22 m`).
+  - `unity/levels-gd/U8/` (`Star Fort` · Khó): `star-fort-concept.png` (821 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (Chọn PA1: pháo đài vuông cạnh 24 m xoay 20° + 4 tháp góc tròn 22 m + tháp giữ 45 m, 20/20; cạnh 24 m giữ mép ngoài `19.97 m ≤ 21 m`).
+  - `unity/levels-gd/U9/` (`Wedge Tower` · Ball): `wedge-tower-concept.png` (872 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (Chọn PA1: toà tam giác mũi nhọn 45 m có đầu nặng tầng 10–12 & mạch rời tầng 9 + 2 nhà phụ 16 m, 20/20).
+  - `unity/levels-gd/U10/` (`Twin Bridge` · Nhiều đợt): `twin-bridge-concept.png` (774 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (Chọn PA1: tháp đôi mái chóp 45 m nối cầu kính–gỗ tầng 8 + chợ vòm gạch chắn trước 14 m, 20/20).
+- **Tổng:** 30 PNG (`≤ 909 KB` < 1 MB) + 5 `2-ART.md` đạt chuẩn `gate0.py` (`Phương án chọn` đầy đủ, 0 tên thật/đối thủ). Không chép `1-GD-SPEC.md` của Claude vào `wt-gemini` nên gộp vào `ws-unity` sạch 0 xung đột.
+- **Không sửa `QUEUE.md`, `handoff.md`, `DAILY.md` hay C#** trong PREP.
+
+## Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`)
+1. Chạy `python3 unity/tools/gate0.py all` xác nhận **10/10 màn (`U1..U10`) ĐẠT** (0 cảnh báo > 1 MB), cập nhật `QUEUE.md` (`U-65` → `done`, ghi kết quả `gate0.py`) và báo Claude mở khoá `U-62` trong `handoff.md`.
+2. Thực thi **`U-77-L1-5`** (chơi thật L1→L5 từ Home trên Unity Game view `1080×1920`, đọc ở `393 px`, theo đúng kịch bản 6 điểm ở trên), xuất ảnh `unity/mac-shots/uxtest-L1-5/`, báo cáo `unity/.loop/reports/uxtest-20261218-L1-5.md`, cập nhật `metrics/feedback.csv` và `QUEUE.md` (mở U-row cho các lỗi đã xác minh).
+3. Kiểm tra quy tắc ≤ 3 mã U mỗi lượt (`U-65` + `U-77-L1-5` = 2 mã U, rất gọn, không chạm C# để Claude không tốn lượt test nếu không cần).
