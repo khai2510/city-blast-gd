@@ -1,7 +1,27 @@
-# notes-gemini — trạng thái sau lượt build 2026-12-18 09:0x
+# notes-gemini — chuẩn bị ngoài lượt (`wt-gemini`), 2026-12-18 11:15
 
-- Đã gộp và kiểm chứng xong toàn bộ 12 commit chuẩn bị từ `wt-gemini` (`U-12a`, `U-12`, `U-54`, `U-33b`, `U-34`, `U-41`, `U-49`, `U-56`, `U-61`, `U-25` Bước 1, `U-59` giai đoạn bản vẽ) trên `ws-unity`, commit đủ 9 `.meta`, sửa khung hình `CameraRig.cs` (36/36 màn đạt `[0.067, 0.935] × [0.149, 0.835]`, `maxFog = 0.0 %`) và warning `Fx.cs`, chụp 36 ảnh và ghi `handoff.md` cho Claude test.
-- Không còn việc chuẩn bị tồn đọng trong `wt-gemini`.
-- Ở lượt PREP kế tiếp (chỉ khi `STATE.md` có `commit_awaiting_verdict: none`, nhớ luật mới 18/12: tối đa ≤ 3 mã U mỗi lượt!):
-  - Nếu Khai đã kết nối OAuth `gdrive` hoặc cần làm tiếp `U-48` (R&D đối thủ): tiếp tục theo `unity/.loop/run/rd-competitors/BRIEF.md`.
-  - Sau khi Claude xong `U-42` (dựng L1–5 mới): làm `U-43` (chỉn chu vật liệu/ánh sáng L1–5 mới) + `U-51` (chấm ảnh game khớp bản vẽ) + `U-59` mục 5.
+## Trạng thái đồng bộ
+- Đã đồng bộ `wt-gemini` bằng `git merge --ff-only cg-good-20261218-085602-89649-8478` (`50705b08`, theo luật mới 18/12 chỉ gộp `last_good_tag`, không gộp `ws-unity` trực tiếp).
+- Không sửa `QUEUE.md` / `NEEDS_REVIEW.md` trong PREP để tránh xung đột gộp với Claude.
+
+## 1. Đã chuẩn bị trong `wt-gemini`: `U-48` (R&D đối thủ — bản báo cáo công khai)
+- Đã chép bản rút gọn sạch 100 % tên đối thủ / nhà phát hành / URL / tên ảnh (đã quét regex: `0 hits`) vào `unity/.loop/reports/research-20261218-u48.md` và commit vào `wt-gemini`.
+- **Trạng thái tải lên Google Drive (`16JbOP15dp6yD6uOcLFNdXClV3XmJE9-L`):**
+  - Toàn bộ **54 PNG sạch + 4 `.md`** (đã đối chiếu `rs-kit.zip` của team khác) đã sẵn sàng trong `unity/.loop/run/rd-competitors/`.
+  - Kiểm lại lúc 11:15: `gdrive readonly` chạy tốt (`khai25102510@gmail.com`), thư mục đích hiện 0 file; nhưng `gdrive mutate mkdir` yêu cầu quyền `gdrive.create` và chế độ automation chạy nền tự động từ chối `ask_custom_permission` (`user denied permission for custom(gdrive.create(...))`). Không dùng cách lách quyền.
+
+## 2. Khảo sát trước (read-only) cho `U-43` + `U-51` + `U-59` mục 5 (sau khi `U-42` PASS)
+Đã xem 5 ảnh `unity/mac-shots/u42/unity-L{1..4,5octagon}-open.png` để chuẩn bị sẵn hạng mục cần chỉnh phần nhìn ở lượt `U-43` (chưa đụng code vì `L01..L05.json` mới chưa PASS):
+1. **Lớp nền cỏ trống sau dãy nhà phố (`CityBackdrop.cs`):** giữa đường nhựa + 6 nhà phố gần và vòng skyline xa còn dải cỏ trống lớn (~30 % chiều cao phía trên khung hình) — nên bổ sung thêm lớp nhà đệm trung cảnh & cụm cây/đồi nhẹ ở `U-43` (giữ hành lang trước sạch 100 % và `render < 3 ms`).
+2. **Màu mái & độ tương phản khối (`HybridCasualToy.shader` / `U-43`):**
+   - `L1 Pillar Stage`: bậc mái chùa trên đỉnh đang hơi nhạt kiểu bê tông sáng (nên đậm tông ngói đá phiến để ăn khớp tầng mái cong).
+   - `L2 Spire Belfry`: mái dốc bậc trên nhà thờ & 2 nhà nông nhìn hơi sáng sọc trắng-be (nên trầm ấm sắc ván lợp gỗ sẫm như bản vẽ PA1).
+   - `L3 Clock House`: tường gỗ đang có sọc ngang trắng khá gắt; kiểm tra vùng mái đỏ ở hội trường phía sau có dấu hiệu cắt/clip nhẹ.
+   - `L4 Pile Light`: 2 nhà gạch B/C thân tường chính đang sáng trắng chỉ có góc gạch đỏ (phù hợp đề xuất map `bkw`/`g7bk`/`g7bkw` → `tx-brick` ở `Sim.cs` nếu Claude mở, hoặc tăng độ đọc gạch ở `U-43`).
+   - `L5 Octagon Farm` (lưu ý cho `U-51`/Claude nếu dựng lại): trên nóc chòi chuông nhà kho đang có chóp chữ thập nhỏ — cần đổi sang chóp cầu/chóp nhọn không chữ thập giống bản vẽ PA2 `U-49`.
+
+## Việc cần làm ở lượt `GO ROLE=build` kế tiếp
+1. Sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`, giữ phạm vi gọn (≤ 3 mã U, không cần `.meta` mới cho `U-48`):
+   - Cập nhật `unity/.loop/QUEUE.md`: đánh dấu các mã đã PASS ở `cg-good-20261218-085602` (`U-12a`, `U-12`, `U-33b`, `U-34`, `U-41`, `U-49`, `U-54`, `U-56`, `U-61`) sang `done`; thêm 2 dòng đề xuất `U-63` (M3 ánh sáng/skyline theo quận, `proposed — cần Khai`) và `U-64` (M5+ thương mại hoá & giữ chân, `proposed — cần Khai`); cập nhật trạng thái `U-48` (report công khai `research-20261218-u48.md` xong, chờ duyệt quyền `gdrive.create` để tải 54 PNG + 4 `.md` lên Drive).
+   - Ghi 1 dòng vào `unity/.loop/NEEDS_REVIEW.md` báo Khai bấm duyệt 1 lần quyền `gdrive.create` cho `16JbOP15dp6yD6uOcLFNdXClV3XmJE9-L` (để tải tự động bộ `U-48` trong `run/rd-competitors/`).
+2. Nếu tới lượt đó `U-42` đã PASS trên `ws-unity`, triển khai tiếp **`U-43`** + **`U-51`** + **`U-59` mục 5** theo khảo sát ở mục 2 trên.
