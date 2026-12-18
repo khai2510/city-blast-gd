@@ -222,7 +222,7 @@ const U5octo = {
 const U6 = {
   name: 'Leaning Bell', bp: 'U6', slot: 6, tier: 'N', f: 9, kind: 'scene', hero: 'T,B,C,D', heroId: 'U-U6', teaches: 'sweep',
   target: 0.85, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
   pattern: 'ground, brick, many bombs: a round ivory bell tower at the head of a row of brick shop houses; four TNT on its mid pier on the row side and it falls down the row like a domino',
   parts: [
@@ -508,7 +508,7 @@ const U15w2 = [['tnt', 'Q:z+', 0, 0], ['tnt', 'Q:z+', 0, 0], ['tnt', 'Q:z+', 0, 
 const U15 = {
   name: 'Fire Hall', bp: 'U15', slot: 15, tier: 'T', f: 9, kind: 'scene', hero: 'T,P,Q', heroId: 'U-U15', teaches: 'keep',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
   pattern: 'ground, brick, many bombs, blue building: a brick fire station with a tall hose tower, two engine sheds beside it and a blue school in front; four TNT on its mid pier on the shed side and it falls down the sheds; on the front it falls on the school',
   parts: [
@@ -516,7 +516,7 @@ const U15 = {
     { id: 'P', kind: 'g7uBrickHouse', x: 3.5, z: -6.5, hx: 3.5, hz: 4.0, fh: 4.6, ns: 2, bg: 203, tw: 0xC85A3E, rc: 0xB85634, rcD: 0x8E4026 },
     { id: 'Q', kind: 'g7uBrickHouse', x: 10.7, z: -6.5, hx: 3.2, hz: 4.0, fh: 4.6, ns: 2, bg: 204, tw: 0xA64430, rc: 0xB85634, rcD: 0x8E4026, chimney: 1.0 }
   ],
-  keeps: [{ kind: 'keep6', x: -8, z: 8, floors: 3, cx: 4, cz: 3, name: 'the school', role: 'school', type: 'school', fixType: 'school' }],
+  keeps: [{ kind: 'keep6', x: -5, z: 8, floors: 3, cx: 4, cz: 2, name: 'the school', role: 'school', type: 'school', fixType: 'school' }],
   keep: { name: 'the school', sides: [], type: 'school', role: 'school', full: 1 },
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower onto the sheds!',
