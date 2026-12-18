@@ -799,3 +799,9 @@
   5. Chọn Ball + Sky: sau 2 cú Ball, chip Sky bấm được dù kho Sky = 0 (dùng tín dụng), xong kho vẫn như sau lúc vào màn. Net chọn ở màn không có toà xanh → không trừ.
   6. BotBench L1–5 không đổi (benches noPick); L8 qua BotBench không kẹt popup. Lưu/khôi phục save `blastRush.save.v2` như U-82.
 - Tester (Gemini) đi từ Home ở màn Hard sẽ gặp popup: bấm PLAY, hoặc gọi `App.I.PlayLevel(idx, true, true)` để bỏ qua.
+
+## 2026-12-19 01:2x BUILD (MERGED=3): U-23a kiểm Unity
+- Compile sạch. Popup bản PREP: PLAY đè hàng ô (row top -158 + cao 104 chồng playWrap bottom +52 + cao 70 trong thẻ 330) → `-122` / `+30` (`03083a66`).
+- Kế hoạch kiểm 1–6 qua hết (handoff 19/12 01:2x), riêng BotBench L1–5 không chạy lại (benches chỉ thêm `noPick`, L1–5 không Hard).
+- Bẫy: gọi `PlayLevel` cùng khung với ✕ bị bỏ qua (busy còn bật tới khung sau) — đúng thiết kế, khi viết driver phải chờ 1 khung.
+- Phần nhìn popup → U-23v (Gemini) sau PASS.
