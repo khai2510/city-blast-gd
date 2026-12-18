@@ -12,3 +12,8 @@ Các bước:
    Commit nhỏ: "unity: [U-id] …". Ghi kế hoạch kiểm cho lượt sau vào unity/.loop/notes-claude.md (đổi gì, cần compile/kiểm gì trong Unity).
 4. Hết việc chuẩn bị được thì dừng. Tới lượt Claude, relay.sh gộp wt-claude vào ws-unity và bạn compile, kiểm, sửa bằng Unity MCP.
 Không thêm tính năng mới (D-blast-NONEW). Repo public: không tên/ảnh game khác.
+
+LUẬT MỚI (Khai 18/12, sau 3 FAIL liên tiếp đêm 17/12):
+- Gộp ws-unity vào wt (lúc PREP): chỉ khi STATE.md có commit_awaiting_verdict: none. Đang có commit chờ chấm → KHÔNG merge ws-unity (tránh kéo về code có thể bị FAIL rồi lượt sau gộp lại vào ws-unity).
+- L1–5 (Khai chốt 18/12): đặt đúng lời giải thì toà đổ > 90 %. Đo trên Unity ≥ 10 lượt (BotBench hoặc P+B từ Home): TB ≥ 90 % và không lượt nào < 85 %. Người dựng chưa đạt thì tự tối ưu tiếp, không giao; bên chấm FAIL nếu thiếu lượt, TB < 90 % hoặc có lượt < 85 %. Màn khác: đúng dải bậc trong levels-gd/README "Ba điều" (bot 10 lượt).
+- Khung hình: ở góc Plan mở màn (Game view Phone 1080×1920), toà chính và mọi khối tính điểm nằm trong viewport x 0.05–0.95, y 0.10–0.90. Bên chấm đo và ghi số; ra ngoài là FAIL.
