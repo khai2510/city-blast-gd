@@ -706,3 +706,8 @@
    đầu toà tách, rơi sau toà trong bãi; ghi % sau Ball, rồi TNT thêm → thắng. Ball chỉ quét thấp (không tới 38 m) → ghi, đề xuất hạ đầu (phiếu §8), không sửa code Ball (C#: Game.Ball, pivot 13 m).
 6. Bot U-57 (kho 20, sol 7): ghi TNT dùng; nếu < 65 % → đề xuất hạ kho 20→14 (≥ 15 theo luật bom nhiều: giữ 15). Ảnh `mac-shots/u62/L9-{plan,mid,end,ball}.png`; report mục L9.
 - Tiếp theo (PREP sau): L10 Twin Bridge (ra mắt nhiều đợt nổ) theo cùng ràng buộc, rồi lô L6–10 xong → `U-77-L6-10` (Gemini UX).
+
+## 2026-12-18 ~23:1x BUILD (MERGED=4): L9 kiểm Unity — đạt, không sửa
+- Thẻ Ball UNLOCKED hiện lần đầu; khung x .182–.822 y .199–.816; đứng yên 0/325 bond. P+B 10/10 TB 98.45 (8/10 đợt 1); chạm 4 TNT vào mũi W 6/6 đợt 1 TB 99.65; Ball 1 cú → 99.7 %.
+- Cú Ball thứ hai không nhận khi `phase = Booster` (Tap chỉ nhận ở Plan) — hành vi sẵn có, ghi lại.
+- Màn quá dễ so với kho 20 (4 TNT thắng) — để U-74/U-80. Tiếp (PREP): L10 Twin Bridge (ra mắt nhiều đợt nổ), rồi lô L6–10 → `U-77-L6-10`.
