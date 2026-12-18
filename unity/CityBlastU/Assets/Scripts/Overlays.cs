@@ -741,7 +741,7 @@ namespace CityBlast
             UI.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -82f), new Vector2(290, 30));
 
             var row = UI.Node("tiles", card.transform);
-            UI.Place(row, new Vector2(0.5f, 1f), new Vector2(0, -158f), new Vector2(300, 104));
+            UI.Place(row, new Vector2(0.5f, 1f), new Vector2(0, -122f), new Vector2(300, 104));   // row top (pivot = anchor): tiles + "Lv.N" end above PLAY
 
             Action render = null;
             render = () =>
@@ -795,7 +795,7 @@ namespace CityBlast
             render();
 
             var playWrap = UI.Node("playWrap", card.transform);
-            UI.Place(playWrap, new Vector2(0.5f, 0f), new Vector2(0, 52f), new Vector2(240, 70));
+            UI.Place(playWrap, new Vector2(0.5f, 0f), new Vector2(0, 30f), new Vector2(240, 70));
             var play = UI.Btn("play", playWrap, boss ? "btn-boss" : "btn-hard", "PLAY", 32, () => { teachOff(); done = true; },
                 Color.white, boss ? C.BossOl : C.HardOl);
             UI.Stretch((RectTransform)play.transform);
