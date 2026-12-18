@@ -520,6 +520,9 @@ namespace CityBlast
         }
         IEnumerator BanRun(CanvasGroup g, RectTransform r)
         {
+            // HardBanner is called from Game.Begin, in the frame that builds the level: skip that frame, else its whole build
+            // time lands in the tween's first delta (L8 editor: the banner was gone after 0.47 s instead of 1.2 s)
+            yield return null;
             yield return UI.Tween(1.2f, x => { if (g != null) g.alpha = x < 0.8f ? 1f : 1f - (x - 0.8f) / 0.2f; });
             if (r != null) r.gameObject.SetActive(false);
             if (r == banR) banCo = null;
