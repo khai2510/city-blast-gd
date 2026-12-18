@@ -137,3 +137,4 @@
 2026-12-18 16:36 | claude |  | done | loop: handoff U-70 đợt 3 (L4/L5 trên đất) cho Gemini, QUEUE, DAILY
 2026-12-18 16:55 | gemini | cg-good-20261218-163643-43147-12794 | pass | chấm PASS (unity/.loop/reports/test-20261218-1641.md)
 2026-12-18 17:12 | gemini | U-79 | done | unity: [U-79] art: report, 33 screenshots, QUEUE & handoff for Claude
+2026-12-18 17:27 | claude | 8213a3a9 | pass | chấm U-79 PASS (reports/test-20261218-1712.md); L1–5 thắng đợt 1, khung ok; mcp cuối lượt ok
