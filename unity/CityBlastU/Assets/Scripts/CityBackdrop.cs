@@ -662,7 +662,7 @@ namespace CityBlast
             }
         }
 
-        // U-43 / U-75: Architectural material & color polish for L1-10 + parent material map for seamless fragment matching (L1-36)
+        // U-43 / U-75: Architectural material & color polish for L1-11 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
             activeSim = sim;
@@ -676,6 +676,7 @@ namespace CityBlast
             bool isStarFort = slot == 8 && lvlName.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isWedgeTower = slot == 9 && lvlName.IndexOf("Wedge", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isTwinBridge = slot == 10 && lvlName.IndexOf("Twin", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isClockSpire = slot == 11 && lvlName.IndexOf("Clock", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -794,7 +795,32 @@ namespace CityBlast
                     if (m.go != null)
                         RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x9C, 0x7A), 0.08f, Hex32(0xA8, 0x6E, 0x3E), -1f, 0.05f);
                 }
-                else if (slot >= 1 && slot <= 10 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isClockSpire && m.def.hide && k == "g7uCsCore")
+                {
+                    // L11 Clock Spire brick shaft (C, 6-34 m): terracotta brick core for shattered debris + rich architectural brick, slate-blue lancet windows & warm limestone corner buttresses
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xEB, 0xC4, 0xB0), 0.10f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xC6, 0x60, 0x42), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x4A, 0x70, 0x8D), -1f, 0.14f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xEA, 0xE1, 0xCF), -1f, 0.04f);
+                    }
+                }
+                else if (isClockSpire && m.def.hide && k == "g7uCsHead")
+                {
+                    // L11 Clock Spire heavy clock room & spire (C, 34-46 m): ivory limestone core for shattered debris + matte slate spire/pinnacles, burnished gold clock bezels & high-contrast hands
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xEA, 0xE2, 0xD0), 0.90f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.06f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.06f, Hex32(0x3A, 0x46, 0x56), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xC8, 0x9B, 0x3C), -1f, 0.16f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.06f, Hex32(0x34, 0x3A, 0x46), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xE0, 0xD5, 0xBF), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xED, 0xE5, 0xD4), -1f, 0.04f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 11 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -1044,6 +1070,76 @@ namespace CityBlast
                             {
                                 RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x9C, 0x7A), 0.08f, Hex32(0xA8, 0x6E, 0x3E), -1f, 0.05f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.08f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
+                            }
+                        }
+                    }
+                    else if (isClockSpire) // L11 Clock Spire (U-43, U-83): cohesive brick tower base (C), 3 stepped-tone brick townhouses (P/Q/R) with vivid striped awnings & warm terracotta tile roofs
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD3, 0xC1), 0.92f);
+                            if (m.go != null)
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xDF, 0xD5, 0xC0), -1f, 0.04f);
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xE6, 0xDD, 0xCB), 0.92f);
+                            if (m.go != null)
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xEA, 0xE1, 0xCF), -1f, 0.04f);
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (bid == "C")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xEA, 0xC2, 0xAE), 0.14f);
+                                if (m.go != null && k == "bkw")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x4A, 0x70, 0x8D), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5E, 0x46, 0x38), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xEA, 0xE1, 0xCF), -1f, 0.04f);
+                                }
+                                else if (m.go != null && k == "bk")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xDE, 0xD3, 0xBD), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xEA, 0xE1, 0xCF), -1f, 0.04f);
+                                }
+                            }
+                            else if (bid == "P")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xF6, 0xD8, 0xCA), 0.04f);
+                                if (m.go != null && k == "bkw")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x56, 0x84, 0xA2), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0x82, 0x76), 0.06f, Hex32(0xD6, 0x42, 0x34), -1f, 0.05f);
+                                }
+                            }
+                            else if (bid == "Q")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xF8, 0xCF, 0xA8), 0.22f);
+                                if (m.go != null && k == "bkw")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x56, 0x84, 0xA2), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x77, 0xA3, 0xC5), 0.06f, Hex32(0x3D, 0x7C, 0xB2), -1f, 0.05f);
+                                }
+                            }
+                            else
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xCA, 0x86, 0x72), 0.22f);
+                                if (m.go != null && k == "bkw")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x56, 0x84, 0xA2), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x76, 0xBA, 0xA1), 0.06f, Hex32(0x3E, 0x99, 0x74), -1f, 0.05f);
+                                }
+                            }
+                        }
+                        else if (k == "g7uShin")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xBA, 0x52, 0x34), 0.95f, 0.54f, 0.02f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xB5, 0x91), 0.12f, Hex32(0xC8, 0x5B, 0x38), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.12f, Hex32(0x8C, 0x3C, 0x24), -1f, 0.03f);
                             }
                         }
                     }
