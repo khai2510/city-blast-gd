@@ -1070,3 +1070,16 @@
    Report `reports/research-YYYYMMDD-u83.md` mục "L11–13 tầng trệt mở". Rồi kiểm L14, L15 (PREP (9), (10)).
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-n.html` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-n.html <slot> [20]`;
   thời gian ngã web: `node /tmp/cbwt/tfall/tfall.js <html> <slot> <bid C|P|A>`.
+
+## 2026-12-19 PREP (12): U-83 phiếu lô L16–20 (chỉ tài liệu, không đụng Unity)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Lô L11–15 dựng web xong, chờ kiểm Unity ở lượt build (PREP (9)–(11)) → việc PREP kế: phiếu lô 3.
+- 5 phiếu `unity/levels-gd/U16..U20/1-GD-SPEC.md` + bảng README: L16 Terminus Hotel (Dạy xoay: đích sau lưng −z / −x), L17 Brewery Yard (N, +x hoặc −z đúng, +z quán xanh OOPS),
+  L18 Gate Keep (Khó, giữ `layer7` n 2 trên 4 trụ góc — port U-19 — bỏ hit7/hard7), L19 Granary Wharf (Dạy Net: mảnh vụn văng về bệnh viện xanh sát lối đi 3.5 m), L20 Twin Spire Minster (Boss đầu: 2 tháp phải ngửa −z đè lòng nhà thờ, trường xanh trước mặt z+).
+  Kho 22/24/28/22/30. LANDMARKS 1–10 hết → nhánh toà cao tầng kiến trúc rõ.
+- **Phát hiện khi đọc code:** (1) intro `moment` (`rotate` L16, `steps` L10) không bao giờ hiện: `Intros.Due` chỉ lấy new/unlock → mở `U-92` (proposed, cùng gốc U-77d (1)).
+  (2) vuốt xoay không khoá theo màn (`CameraRig.DragEnd`), nên bài xoay chơi được ngay. (3) BotBench chỉ chạm từ góc mở màn → L16/L17/L20 bot sẽ dưới dải → mở `U-93` (ready, công cụ Editor).
+  (4) Net (`Game.NetUp`) chỉ thêm BoxCollider, chưa thấy hình lưới → L19 cần Gemini kiểm phần nhìn (phiếu U19 §8). (5) L18 cần dấu hiệu trụ nứt sau đợt 1 (tint hỏng) → phần art.
+- `gate0.py all` giờ 15/20 (U16–U20 thiếu bản vẽ: bình thường, chờ `U-91` Gemini).
+### Lượt build Claude
+- Không có gì compile cho phiếu. Vẫn làm kế hoạch PREP (11) (L11–L13 tầng trệt mở) → PREP (9) L14 → PREP (10) L15 trên Unity trước.
+- Nếu còn thời gian / chờ U-91: làm `U-93` (BotBench 4 góc) — cần Unity để kiểm nên không viết mù ở PREP.

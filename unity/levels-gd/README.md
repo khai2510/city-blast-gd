@@ -50,6 +50,19 @@ Chung cho cả 5 màn (L1–5):
 Ràng buộc bố cục từ L6–10: đổ chỉ theo trục trội (`Sim.Go`), chỉ mặt x+ / z+ lộ ở góc mở màn → hướng đổ bài học là +x hoặc +z; Unity gạch đổ ngắn hơn web → đích trong ≤ 0.55–0.8 × H.
 Landmark #6 (vỏ sò, lõi bê tông) và #8 (kính lõi bê tông) để sau L21 (bê tông). Không thùng đỏ / `hit7` / `drop7`.
 
+### L16–20 (U-83 lô 3, phiếu 19/12 PREP; cùng luật; chờ Gemini vẽ 3 PA mỗi toà — `U-91`)
+| Slot | Mã | Tên | Bài học (ftip) | Cảm hứng | Toà | Vật liệu | TNT kho (mẫu) | Bậc |
+|---|---|---|---|---|---|---|---|---|
+| 16 | U16 | Terminus Hotel | Turn the view. Tip the hotel back onto the station. | khách sạn nhà ga gạch đỏ mái mansard + sảnh ga mái vòm | khách sạn 45 m + sảnh ga 14 m + nhà chờ 15 m | gạch + gỗ | 22 (≈ 7–10) | Dạy xoay camera |
+| 17 | U17 | Brewery Yard | Two ways down. Pick the one away from the blue. | xưởng bia gạch có tháp nấu mái đồng | tháp 45 m + 2 nhà ủ 15 m + quán xanh (keep) 9 m | gạch + gỗ | 24 (≈ 9–11) | Thường |
+| 18 | U18 | Gate Keep | Stone piers need two BLASTs. Hit the same side again. | tháp cổng thành đá có lối vòm | tháp cổng 46 m + 2 nhà gác 16 m | gạch + đá, `layer7` n 2 | 28 (24–26) | **Khó** |
+| 19 | U19 | Granary Wharf | Rubble flies. Raise the Safety Net before you BLAST. | kho thóc bến cảng có tháp nâng hạt | tháp 45 m + 2 kho 15 m + bệnh viện xanh (keep) 10 m | gạch + gỗ | 22 (≈ 4–7 + Net) | Dạy Safety Net |
+| 20 | U20 | Twin Spire Minster | Drop both spires back onto the nave. Turn the view. | nhà thờ lớn Gothic hai tháp | 2 tháp 46 m + lòng nhà thờ 24 m + trường xanh (keep) 10 m | gạch + đá | 30 (26–28) | **Boss** (đầu tiên) |
+Đường TNT 24 (L15) → 22 / 24 / 28 / 22 / 30 (Khó/Boss không bóp bom, U-71 insight 2). LANDMARKS 1–10 đã dùng hết ở L6–L14 → nhánh "toà cao tầng có kiến trúc rõ" (RULES §4).
+Từ L16 hướng đổ đúng được phép nằm ở mặt khuất (x− / z−): người chơi vuốt ¼ vòng (`CameraRig.DragEnd`; Unity không khoá vuốt theo màn). Hai việc cần trước khi đo lô này:
+`U-92` thẻ khoảnh khắc "Swipe to turn" (intro `moment` chưa hiện trong Unity, cùng gốc `U-77d` (1)); `U-93` BotBench thử ở 4 góc ¼ vòng (bot hiện chỉ chạm từ góc mở màn).
+Kính: L20 web cũ là màn kính — để L21+ cùng bê tông. Không thùng đỏ (L25) / `hit7` / `drop7`.
+
 ## Kế hoạch 100 màn (Khai duyệt dùng 17/12 21:00)
 Nguồn duy nhất cho thứ ra mắt, bậc và dải độ khó từng màn: Sheet Khai, tab **"Kế hoạch 100 màn"** (RULES v2 + gạch ở 4; Khó ở x4/x5/x8, Boss ở x0 từ 20, Siêu khó 55/75/85/95; màn đầu tiên có thứ mới là "Dạy"). Ô cột "Cần Khai chốt" còn mở thì giữ mặc định trong bảng.
 
