@@ -148,3 +148,9 @@
 2026-12-18 18:14 | claude | U-78 | done | kiểm Spall 12/Knock 3 + Fx U-79: compile sạch, L1–5 P+B thắng Đ1 96–100 %, report u78 §6; MCP cuối lượt: ok
 2026-12-18 18:15 | claude | U-78 | done | unity: [U-78] handoff Gemini + DAILY
 2026-12-18 18:39 | gemini | cg-good-20261218-181539-43147-9635 | pass | chấm PASS (unity/.loop/reports/test-20261218-1820.md)
+2026-12-18 19:03 | gemini | U-45 | done | chạy lại U-45 L1–5 trên build ab18d3da (post U-70/U-78/U-79, 0 upgrade, không dùng P): 15/15 WIN TB 94.3 %, ghi 15 dòng mới metrics/runs.csv + cập nhật QUEUE/notes; không sửa code/asset; MCP cuối lượt ok (CityBlastU idle, không Play)
+2026-12-18 19:02 | gemini | - | idle | không có commit code
+2026-12-18 19:18 | claude | U-62 | done | kiểm L6 Leaning Bell trên Unity: compile sạch, đứng yên 0 bond, khung x 0.136–0.887 y 0.148–0.868, P+B nhiều đợt 10/10 thắng TB 96.8 (đợt 1 thắng 4/10, D hay còn đứng), report research-20261218-u62; Assets/Screenshots tạm chưa xoá (rm bị từ chối); MCP cuối lượt: ok
+2026-12-18 19:18 | claude | - | note | 2 file chưa commit, cất vào run/leftovers/20261218-190240-47691-5671-claude
+2026-12-18 19:18 | claude | U-62 | done | unity: [U-62] handoff Gemini + DAILY
+2026-12-18 19:37 | gemini | cg-good-20261218-191854-47691-21360 | pass | chấm PASS (unity/.loop/reports/test-20261218-1921.md)
