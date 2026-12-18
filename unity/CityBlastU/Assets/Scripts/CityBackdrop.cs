@@ -706,7 +706,10 @@ namespace CityBlast
                     {
                         if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xCF, 0xBF), 0.92f);
                         else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0xF0, 0xED, 0xE5), 1.00f);
-                        else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xC8, 0x3E, 0x31), 1.00f);
+                        else if (k == "wwall")
+                            skin = (m.spawn.y < 5.0f)
+                                ? GetSkinMat("tx-wood", Hex32(0xF0, 0xED, 0xE5), 1.00f)
+                                : GetSkinMat("tx-wood", Hex32(0xC8, 0x3E, 0x31), 1.00f);
                         else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0xE2, 0xDE, 0xD5), 0.98f);
                         else if (k == "g7uRoof") skin = GetSkinMat("tx-stone", Hex32(0x3D, 0x44, 0x4E), 0.98f);
                         else if (k == "bk" || k == "bkw" || k == "a1mdB") skin = GetSkinMat("tx-brick", Hex32(0xFA, 0xEA, 0xE2), 0.00f);
