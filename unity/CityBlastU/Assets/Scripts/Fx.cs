@@ -603,8 +603,8 @@ namespace CityBlast
 
         void RefreshSceneRefs()
         {
-            if (simRef == null) simRef = FindFirstObjectByType<Sim>();
-            if (rigRef == null) rigRef = FindFirstObjectByType<CameraRig>();
+            if (simRef == null) simRef = FindAnyObjectByType<Sim>();
+            if (rigRef == null) rigRef = FindAnyObjectByType<CameraRig>();
         }
 
         static MatClass Classify(MatDef def)

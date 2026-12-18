@@ -52,7 +52,9 @@ namespace CityBlast
         const float TIMBER_YAW = -0.12f, TIMBER_YAW_T = 1.2f, TIMBER_BACK_T = 0.6f;
         const float FUSE_K = 0.97f, DOLLY_FILL_W = 0.70f, DOLLY_FILL_H = 0.95f, DOLLY_MIN = 0.82f, DOLLY_MAX = 1.15f;
         const float DOLLY_MARGIN = 14f, DOLLY_SCAN_DT = 0.1f;
-        float cssK { get { return Mathf.Max(0.5f, Screen.height / 852f); } }   // web layouts are in CSS px of a 393 x 852 phone
+        float ViewW { get { return cam != null && cam.pixelWidth > 10 ? cam.pixelWidth : Screen.width; } }
+        float ViewH { get { return cam != null && cam.pixelHeight > 10 ? cam.pixelHeight : Screen.height; } }
+        float cssK { get { return Mathf.Max(0.5f, ViewH / 852f); } }   // web layouts are in CSS px of a 393 x 852 phone
 
         readonly List<Bounds> boxes = new List<Bounds>();
 
@@ -69,7 +71,14 @@ namespace CityBlast
             foreach (var m in sim.blocks)
             {
                 if (m.anchor || m.keep || m.prop) continue;
-                var bb = new Bounds(m.spawn, m.half * 2f); boxes.Add(bb);
+                var bb = new Bounds(m.spawn, m.half * 2f);
+                if (m.go != null)
+                {
+                    var rends = m.go.GetComponentsInChildren<Renderer>();
+                    for (int r = 0; r < rends.Length; r++)
+                        if (rends[r] != null && rends[r].enabled) bb.Encapsulate(rends[r].bounds);
+                }
+                boxes.Add(bb);
                 if (!has) { all = bb; has = true; } else all.Encapsulate(bb);
             }
             if (!has) { all = new Bounds(new Vector3(L.padX, 5, L.padZ), Vector3.one * 10); boxes.Add(all); }
@@ -85,7 +94,7 @@ namespace CityBlast
             dist = SolvePivotAndDist(finalYaw);
             camDist = dist; camDistVel = 0f;
             zOpen = 1f; zoomT = zoomK = 1f;
-            lastScreenW = Screen.width; lastScreenH = Screen.height;
+            lastScreenW = Mathf.RoundToInt(ViewW); lastScreenH = Mathf.RoundToInt(ViewH);
             zMax = Mathf.Max(1.25f, 2.0f);
             panT = pan = 0; tiltK = 0; trauma = 0; kickT = 0; boomRollT = 0; boomRollAmp = 0; roll = 0; rollT = 0;
             timberT = -1f; timberActive = false; timberReturning = false; timberBackT = 0f;
@@ -124,21 +133,25 @@ namespace CityBlast
             return d;
         }
 
-        // the distance at which the lot fits the play area from this yaw / pitch (lens shift centres it, so only extents count)
+        // the distance at which the lot fits the play area from this yaw / pitch (lens shift centres it; strict 5-95% x, 10-90% y viewport bounds)
         float Fit(Vector3 piv, float yw, float pt, float hFrac)
         {
-            float VH = Screen.height, VW = Screen.width, f = (VH / 2f) / Mathf.Tan(FOV * Mathf.Deg2Rad / 2f);
-            float playH = Mathf.Max(100f, VH - topInsetPx - botInsetPx), halfW = VW / 2f - 16f * cssK;
-            float lo = 4f, hi = 600f;
-            for (int it = 0; it < 22; it++)
+            float VH = ViewH, VW = ViewW, f = (VH / 2f) / Mathf.Tan(FOV * Mathf.Deg2Rad / 2f);
+            float playH = Mathf.Max(100f, VH - topInsetPx - botInsetPx);
+            float playMid = (botInsetPx + (VH - topInsetPx)) * 0.5f - VH * 0.5f;
+            float halfW = Mathf.Min(VW * 0.435f, VW * 0.5f - 16f * cssK);
+            float minSy = (0.12f - 0.5f) * VH - playMid;
+            float maxSy = (0.88f - 0.5f) * VH - playMid;
+            float lo = 4f, hi = 800f;
+            for (int it = 0; it < 24; it++)
             {
                 float D = (lo + hi) / 2f;
-                if (Fits(piv, yw, pt, D, f, halfW, playH * hFrac)) hi = D; else lo = D;
+                if (Fits(piv, yw, pt, D, f, halfW, minSy, maxSy, playH * hFrac)) hi = D; else lo = D;
             }
             return hi;
         }
 
-        bool Fits(Vector3 piv, float yw, float pt, float D, float f, float halfW, float maxH)
+        bool Fits(Vector3 piv, float yw, float pt, float D, float f, float halfW, float minSy, float maxSy, float maxH)
         {
             var rot = Quaternion.Euler(pt * Mathf.Rad2Deg, yw * Mathf.Rad2Deg, 0);
             var target = new Vector3(piv.x, focusY, piv.z);
@@ -153,6 +166,7 @@ namespace CityBlast
                     if (q.z < 0.5f) return false;
                     float sx = f * q.x / q.z, sy = f * q.y / q.z;
                     if (Mathf.Abs(sx) > halfW) return false;
+                    if (sy < minSy || sy > maxSy) return false;
                     ymin = Mathf.Min(ymin, sy); ymax = Mathf.Max(ymax, sy);
                 }
             return ymax - ymin <= maxH;
@@ -198,7 +212,7 @@ namespace CityBlast
             if (dragV)
             {
                 float visH = 2f * dist * zoomK * Mathf.Tan(FOV * Mathf.Deg2Rad / 2f);
-                panT = pan0 - d.y * cssK * (visH / Screen.height);
+                panT = pan0 - d.y * cssK * (visH / ViewH);
                 float top = heroTop, v = visH, fy = focusY;
                 float low = Mathf.Max(2f, Mathf.Min(fy, Mathf.Min(0.15f * top, 0.25f * v))), high = Mathf.Min(top, Mathf.Max(fy, Mathf.Max(0.9f * top, top - 0.25f * v)));
                 panT = Mathf.Clamp(panT, low - fy, high - fy);
@@ -250,9 +264,10 @@ namespace CityBlast
         // ------------------------------------------------------------------ per frame
         void LateUpdate()
         {
-            if (boxes.Count > 0 && (Screen.width != lastScreenW || Screen.height != lastScreenH) && Screen.width > 10 && Screen.height > 10)
+            int vw = Mathf.RoundToInt(ViewW), vh = Mathf.RoundToInt(ViewH);
+            if (boxes.Count > 0 && (vw != lastScreenW || vh != lastScreenH) && vw > 10 && vh > 10)
             {
-                lastScreenW = Screen.width; lastScreenH = Screen.height;
+                lastScreenW = vw; lastScreenH = vh;
                 if (Hud.I != null) { topInsetPx = Hud.I.TopInsetCss * UI.Scale; botInsetPx = Hud.I.BotInsetCss * UI.Scale; }
                 dist = SolvePivotAndDist(finalYawSaved);
                 camDist = dist * dollyK * fuseK; camDistVel = 0f;
@@ -290,7 +305,7 @@ namespace CityBlast
         // Web Q3 q3Dolly(): live bounding box of falling blocks + fragments (clamped to lotBounds +/- 14 m so far flyers never yank camera)
         float ComputeTimberDolly()
         {
-            if (simRef == null || Screen.width <= 10 || Screen.height <= 10) return 1f;
+            if (simRef == null || ViewW <= 10 || ViewH <= 10) return 1f;
             float minX = 1e9f, maxX = -1e9f, minZ = 1e9f, maxZ = -1e9f, maxY = 1f;
             float cx0 = lotBounds.min.x - DOLLY_MARGIN, cx1 = lotBounds.max.x + DOLLY_MARGIN;
             float cz0 = lotBounds.min.z - DOLLY_MARGIN, cz1 = lotBounds.max.z + DOLLY_MARGIN;
@@ -324,7 +339,7 @@ namespace CityBlast
                 n++;
             }
             if (n == 0) return 1f;
-            float VH = Screen.height, VW = Screen.width;
+            float VH = ViewH, VW = ViewW;
             float f = (VH * 0.5f) / Mathf.Tan(FOV * Mathf.Deg2Rad * 0.5f);
             var rot = Quaternion.Euler(pitch * Mathf.Rad2Deg, (baseYaw + timberYaw) * Mathf.Rad2Deg, 0f);
             var look = new Vector3(pivot.x, camFocusY, pivot.z);
@@ -445,7 +460,7 @@ namespace CityBlast
             cam.nearClipPlane = Mathf.Max(0.5f, Mathf.Min(6f, Mathf.Min(0.04f * D, Mathf.Max(0.5f, 0.5f * cam.transform.position.y))));
             UpdateFog(D);
             // lens shift: the pivot at the horizontal centre, the lot's centre at the middle of the play area
-            float playMid = (botInsetPx + (Screen.height - topInsetPx)) / 2f - Screen.height / 2f;   // px from screen centre, + up
+            float playMid = (botInsetPx + (ViewH - topInsetPx)) / 2f - ViewH / 2f;   // px from screen centre, + up
             shiftT = new Vector2(0, playMid);
             if (snap) shift = shiftT;
             else if (udt > 0f) shift = Vector2.SmoothDamp(shift, shiftT, ref shiftVel, 0.25f / 3f, Mathf.Infinity, udt);
@@ -453,7 +468,7 @@ namespace CityBlast
             Vector2 sh = Vector2.zero;
             if (trauma > 0 || kickT > 0)
             {
-                float t = Time.unscaledTime, pxPerM = Screen.height / (2f * D * Mathf.Tan(FOV * Mathf.Deg2Rad / 2f));
+                float t = Time.unscaledTime, pxPerM = ViewH / (2f * D * Mathf.Tan(FOV * Mathf.Deg2Rad / 2f));
                 float amp = trauma * trauma * 0.3f * pxPerM;
                 float sx = 0.38f * Mathf.Sin(17 * t + 0.4f) + 0.38f * Mathf.Sin(41 * t) + 0.24f * Mathf.Sin(67 * t + 1.3f);
                 float sy = 0.42f * Mathf.Sin(23 * t + 1.1f) + 0.36f * Mathf.Sin(47 * t + 0.7f) + 0.22f * Mathf.Sin(71 * t + 2.1f);
@@ -475,8 +490,8 @@ namespace CityBlast
         {
             cam.ResetProjectionMatrix();
             var P = cam.projectionMatrix;
-            P.m02 = -2f * px.x / Screen.width;    // positive px moves the image right / up
-            P.m12 = -2f * px.y / Screen.height;
+            P.m02 = -2f * px.x / ViewW;    // positive px moves the image right / up
+            P.m12 = -2f * px.y / ViewH;
             cam.projectionMatrix = P;
         }
     }
