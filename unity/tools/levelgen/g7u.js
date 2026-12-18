@@ -412,6 +412,7 @@
     return out; }
   V5_PARTS.g7uPileLight = function(P){
     var n0 = blocks.length, r0 = P.r0 || 5.5, r1 = P.r1 || 4.3, h0 = P.h0 || 9.25, h1 = P.h1 || 9.25, lw = 0.8, bg0 = P.bg0 || 91, k;
+    if(P.ground) return pileLightGround(P, n0, bg0, lw);
     var base = addBlock(0, -0.25, 0, 2*r0 + 2.4, 0.5, 2*r0 + 2.4, "base", {anchor:true}); kd(base, "cyl", K4.stone, 0, 0.1, 0, 2*r0 + 2.2, 0.2, 2*r0 + 2.2);
     var lo = [], hi = [];
     for(k = 0; k < 6; k++){ var a = hexAt(r0, k), p = mem("wpost", a[0], h0/2, a[1], lw, h0, lw, 0, k, 0, K4.leg); p.a1x = a[0]; p.a1z = a[1]; lo.push(p);
@@ -428,11 +429,44 @@
         if(q < 1){ var rn = r0 + (rt - r0)*(q + 0.25), c = hexAt(rn, k), d = hexAt(rn, (k + 1) % 6), y2 = top*(q + 0.25);
           bar(host[k], K4.legD, a[0], yy, a[1], d[0], y2, d[1], 0.18); bar(host[k], K4.legD, b[0], yy, b[1], c[0], y2, c[1], 0.18); } } });
     bgSet(n0, bg0);
-    // the watch room (red, hp x8: TNT on it blows panels), the gallery, the lantern, the black cap
-    var nT = blocks.length, room = H.boxSt({ y0:top, h:4.5, hx:2.9, hz:2.9, nx:2, nz:2, pw:0.6, mw:0.5, fl:4, MT:api.mat("wood"), deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.4, tp:K4.redD, td:K4.dark, tw:K4.red });
+    pileTop(top, d2, bg0 + 1, 3.7);
+    return { w:2*r0 + 2, d:2*r0 + 2 };
+  };
+  // U-70 grounded Pile Light (Khai 18/12 14:4x, L3+ on the ground): no tall leg gate; the lighthouse stands on a walled keeper's storey
+  // (white clapboard, 4 corner posts P.pw, P.gh tall, door on z+) on a stone plinth, the upper six legs (r P.r1) on its deck, then the
+  // watch room. The keeper's storey + upper legs are one body group (bg0); the base rule acts on its 4 corner posts (floor 0).
+  function pileLightGround(P, n0, bg0, lw){
+    var gh = P.gh || 5.0, hx = P.ghx || 4.0, r1 = P.r1 || 3.6, h1 = P.h1 || 9.25, k;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.6, 0.5, 2*hx + 1.6, "base", {anchor:true}); kd(base, "box", K4.stone, 0, 0.1, 0, 2*hx + 1.4, 0.2, 2*hx + 1.4);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hx, nx:2, nz:2, pw:P.pw || 0.9, mw:0.6, fl:0, MT:api.mat("wood"), deck:"mdW", skin:"wall", mat:"wood", wall:"wwall",
+      split:[1, 1], dk:0.4, tp:K4.legD, td:K4.legD, tw:K4.leg });
+    g.walls.forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1];
+      for(var c = 0; c < 7; c++) onF(w, "ibox", K4.legD, 0, -hh/2 + 0.35 + c*hh/7, L, 0.05, 0.08);                                         // clapboard lines
+      if(w.a1face === "z+"){ onF(w, "box", K4.red, 0, -hh*0.12, Math.min(L*0.4, 1.8), hh*0.72, 0.1); }                                    // the red door
+      else { var ww = Math.min(L*0.4, 1.3); onF(w, "box", K4.dark, 0, hh*0.08, ww + 0.3, hh*0.5 + 0.3, 0.1); onF(w, "lit", K4.lamp, 0, hh*0.08, ww, hh*0.5, 0.12); } });
+    g.piers.forEach(function(p){ kd(p, "box", 0x8E9299, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.4, 0.7, 2*p.half[2] + 0.4); });           // stone foot
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K4.red, 0, gh - 0.15, 0, 2*hx + 0.4, 0.3, 2*hx + 0.4); });             // red band
+    var hi = [];
+    for(k = 0; k < 6; k++){ var b = hexAt(r1, k); hi.push(mem("wpost", b[0], gh + h1/2, b[1], lw*0.9, h1, lw*0.9, 1, k, 1, K4.leg)); }
+    hi.forEach(function(q){ q.hp = q.hp0 = q.hp*3; });
+    var y = gh + h1, d2 = crossDeck("mdW", y, r1, 0.5, 2, K4.legD); d2.forEach(function(d){ d.hp = d.hp0 = d.hp*4; });
+    // decor: the legs lean in (foot r1 -> top 2.6 m), ring girts at each third, X braces in every face
+    var top = y + 0.5, rt = 2.6;
+    for(k = 0; k < 6; k++){ var f = hexAt(r1, k), t = hexAt(rt, k); bar(hi[k], K4.leg, f[0], gh, f[1], t[0], top, t[1], 0.46); }
+    [1/3, 2/3, 1].forEach(function(q){ var yy = gh + (top - gh)*q, rr = r1 + (rt - r1)*q;
+      for(k = 0; k < 6; k++){ var a = hexAt(rr, k), b = hexAt(rr, (k + 1) % 6); bar(hi[k], K4.legD, a[0], yy, a[1], b[0], yy, b[1], 0.26);
+        var y0 = gh + (top - gh)*(q - 1/3), r0 = r1 + (rt - r1)*(q - 1/3), c = hexAt(r0, k), d = hexAt(r0, (k + 1) % 6);
+        bar(hi[k], K4.legD, c[0], y0, c[1], b[0], yy, b[1], 0.18); bar(hi[k], K4.legD, d[0], y0, d[1], a[0], yy, a[1], 0.18); } });
+    bgSet(n0, bg0);
+    pileTop(top, d2, bg0 + 1, r1 - 0.6);
+    return { w:2*hx + 2, d:2*hx + 2 };
+  }
+  // the watch room (red, hp x8: TNT on it blows panels), the gallery, the lantern, the black cap, from height top (body group bg)
+  function pileTop(top, d2, bg, rr){
+    var y, nT = blocks.length, room = H.boxSt({ y0:top, h:4.5, hx:2.9, hz:2.9, nx:2, nz:2, pw:0.6, mw:0.5, fl:4, MT:api.mat("wood"), deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.4, tp:K4.redD, td:K4.dark, tw:K4.red });
     room.piers.forEach(function(q){ q.hp = q.hp0 = q.hp*8; }); room.decks.forEach(function(q){ q.hp = q.hp0 = q.hp*4; });
     room.walls.forEach(function(w, i){ onF(w, "box", K4.dark, 0, 0.2, 1.0, 1.4, 0.08); onF(w, "lit", K4.lamp, 0, 0.2, 0.7, 1.0, 0.1); });
-    railRect(d2, 0, 0, top, 3.7, 3.7, 0.7, K4.leg);
+    railRect(d2, 0, 0, top, rr, rr, 0.7, K4.leg);
     y = top + 4.5;
     var gal = mem("mdW", 0, y + 0.2, 0, 6.0, 0.4, 6.0, 5, null, null, K4.dark); railRect([gal], 0, 0, y + 0.4, 2.9, 2.9, 0.6, K4.dark);
     y += 0.4;
@@ -441,9 +475,8 @@
     y += 3.4;
     var cap = mem("g7uRoof", 0, y + 0.5, 0, 4.2, 1.0, 4.2, 6, null, null, K4.dark), cap2 = mem("g7uRoof", 0, y + 1.0 + 0.6, 0, 2.2, 1.2, 2.2, 6, null, null, K4.dark);
     kd(cap2, "cone", K4.dark, 0, y + 2.8, 0, 2.4, 1.4, 2.4); kd(cap2, "sph", K4.dark, 0, y + 3.8, 0, 0.7, 0.7, 0.7);
-    bgSet(nT, bg0 + 1);
-    return { w:2*r0 + 2, d:2*r0 + 2 };
-  };
+    bgSet(nT, bg);
+  }
   // B / C: a two-storey brick house (piers bk, panels bkw, decks mdB), a timber gable along x; P.chimney = x of a brick chimney (decor) through the roof
   V5_PARTS.g7uBrickHouse = function(P){
     var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0;
@@ -542,4 +575,37 @@
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*R + 2, d:2*R + 2 };
   };
+
+  // ==================================================================================================================
+  // U-70 (Khai 18/12 14:4x, L3+ on the ground): the current L5 "Red Barn" (web E02: wsBarn + four wsSilo, each on an OPEN ground storey
+  // of posts) closed by walls, so the barn and the silos sit on the ground. The web builders (main/wslv-hero.js) are called as they
+  // are; their floor-0 open boxSt gets wall panels as DECOR on its posts (P.gw colour, boards, a door on z+) while they run.
+  // Not members: as wwall members (tried 18/12) the back and side walls held the back post row and its decks up (barn 82 % down,
+  // plan 85.3 vs 98.2), the same trap as L2's log walls (notes 02:3x). As decor each panel goes with its post. The base rule still acts
+  // on the floor-0 corner posts; pierTnt (level base) makes them sturdier.
+  // ==================================================================================================================
+  function skinOpen(st, o, tw){
+    var P = st.piers, y0 = o.y0 || 0, hh = o.h - (o.dk || 0.4), xs = P.map(function(p){ return p.spawn.x; }), zs = P.map(function(p){ return p.spawn.z; });
+    var X = Math.max.apply(null, xs), x0 = Math.min.apply(null, xs), Z = Math.max.apply(null, zs), z0 = Math.min.apply(null, zs), e = 0.05;
+    [["z", Z, 1], ["z", z0, -1], ["x", X, 1], ["x", x0, -1]].forEach(function(f){
+      var ax = f[0] === "z", line = P.filter(function(p){ return Math.abs((ax ? p.spawn.z : p.spawn.x) - f[1]) < 0.01; })
+        .sort(function(a, b){ return ax ? a.spawn.x - b.spawn.x : a.spawn.z - b.spawn.z; });
+      for(var i = 0; i + 1 < line.length; i++){ var a = line[i], b = line[i + 1], ha = ax ? a.half[2] : a.half[0];
+        var u0 = (ax ? a.spawn.x + a.half[0] : a.spawn.z + a.half[2]), u1 = (ax ? b.spawn.x - b.half[0] : b.spawn.z - b.half[2]), L = u1 - u0, uc = (u0 + u1)/2;
+        var w = f[1] + f[2]*(ha - 0.15), host = i % 2 ? b : a, t = 0.3;
+        kd(host, "box", tw, ax ? uc : w, y0 + hh/2, ax ? w : uc, ax ? L : t, hh, ax ? t : L);
+        var n = Math.max(3, Math.round(L/0.6));
+        for(var q = 1; q < n; q++){ var u = u0 + q*L/n; kd(host, "ibox", 0x5E4330, ax ? u : w + f[2]*0.16, y0 + hh/2, ax ? w + f[2]*0.16 : u, ax ? 0.07 : 0.05, hh, ax ? 0.05 : 0.07); }   // battens
+        if(ax && f[2] > 0 && i === Math.floor((line.length - 1)/2)){ var dw = Math.min(L*0.6, 2.6);                          // the door, white cross-braced
+          kd(host, "box", 0xF6F2EA, uc, y0 + hh*0.42, w + 0.2, dw + 0.2, hh*0.84, 0.06); kd(host, "box", 0x8E3324, uc, y0 + hh*0.42, w + 0.24, dw, hh*0.8, 0.06);
+          bar(host, 0xF6F2EA, uc - dw*0.45, y0 + 0.2, w + 0.3, uc + dw*0.45, y0 + hh*0.8, w + 0.3, 0.14); } } });
+  }
+  function grounded(kind, col){ return function(P){
+    var bx = H.boxSt, tw = P.gw || col, fn = V5_PARTS[kind];
+    if(!fn){ console.error("g7u: " + kind + " missing"); return { w:1, d:1 }; }
+    H.boxSt = function(o){ var st = bx.call(this, o); if(o && o.fl === 0 && o.skin === "open") skinOpen(st, o, tw); return st; };
+    try { return fn(P); } finally { H.boxSt = bx; }
+  }; }
+  V5_PARTS.g7uBarnG = grounded("wsBarn", 0xB8432F);   // barn red (wslv K.red)
+  V5_PARTS.g7uSiloG = grounded("wsSilo", 0xC58B55);   // silo wood (wslv K.wood)
 })();
