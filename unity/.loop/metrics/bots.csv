@@ -77,3 +77,5 @@ Ngay,Level,Ten,Build,BacSpec,BacDo,ThangLanDau,TNTDung,PctTungLuot,Cong1,Cong2,C
 2026-12-18 14:41,3,"Clock House",u70-t20h3b3,N,N,100,80,"95 90 92 86 90 96 95 100 86 89","PASS 0.0% dead 0","","","","PASS 10/10=100% band 80-90","PASS 80% band 70-80","PASS","FAIL 1/10","","",""
 2026-12-18 14:41,4,"Pile Light",u70-t20h3b3,N,N,100,63,"93 88 95 94 89 88 94 85 90 88","PASS 0.0% dead 0","","","","PASS 10/10=100% band 80-90","FAIL 63% band 70-80","PASS","PASS 10/10","","",""
 2026-12-18 14:41,5,"Red Barn",u70-t20h3b3,N,N,100,51,"92 93 92 94 93 86 91 91 93 97","PASS 0.0% dead 0","","","","PASS 10/10=100% band 80-90","FAIL 51% band 70-80","FAIL 1 khối, +3.2 m: A","PASS 10/10","","",""
+2026-12-18 14:49,3,"Clock House",u70-chk,N,<SH,20,100,"48 51 50 53 92 50 78 51 54 90","PASS 0.0% dead 0","","","","FAIL 2/10=20% band 80-90","FAIL 100% band 70-80","PASS","PASS 2/2","","",""
+2026-12-18 14:49,3,"Clock House",u70-chk0,N,N-H,67,90,"91 93 85","PASS 0.0% dead 0","","","","FAIL 2/3=67% band 80-90","FAIL 90% band 70-80","PASS","PASS 2/2","","",""
