@@ -18,7 +18,10 @@ namespace CityBlast
         public static int maxChips = 420;      // ring buffer: a new chip replaces the oldest when full
         public static float density = 1f;      // x chips per break (Reduce motion halves it)
         public static int perBreakMax = 12;    // chips per broken member
-        public static int perBlastMax = 36;    // spall chips per TNT over all members in range
+        // Fx.Blast (U-79) already throws ~15 material chunks per TNT and Fx.Landing a few on heavy landings: keep Spall/Knock light
+        // so 16-20 TNT waves (16 x 12 = 192) never push the Shatter pieces (the U-78 look) out of the ring.
+        public static int perBlastMax = 12;    // spall chips per TNT over all members in range (was 36 before U-79 merged)
+        public static int perLandMax = 3;      // knock chips per hard landing (was 6 before U-79 merged)
         public static bool reduceMotion;
 
         struct Chip
@@ -186,7 +189,7 @@ namespace CityBlast
             float size = Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z));
             if (size < 0.6f) return;
             var mat = MaterialOf(b); if (mat == null) return;
-            int n = Scaled(Mathf.Clamp(size * 2f, 2f, 6f));
+            int n = Scaled(Mathf.Clamp(size * 2f, 1f, Mathf.Max(1, perLandMax)));
             int mi = MatIndex(mat); var kind = KindOf(b, snd);
             Vector3 P = b.P, v0 = b.rb.linearVelocity;
             for (int k = 0; k < n; k++)
