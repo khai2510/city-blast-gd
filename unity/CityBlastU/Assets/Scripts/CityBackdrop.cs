@@ -498,6 +498,35 @@ namespace CityBlast
                 EmitProp(tk, ToWorld(u, vMidGrove2 + NextF(-3.0f, 8.0f)), NextF(1.75f, 2.35f), rng.NextDouble() < 0.5, false);
             }
 
+            // U-36: Subtle sparse park grove & outer lawn corner details (same 1 batched draw call, 0 building occlusion)
+            // 1) Soft far-midground park trees bridging the open green strip toward the skyline
+            float vMidGrove3 = vTrees + 74.0f;
+            for (float u = -fenceSpan * 1.45f; u <= fenceSpan * 1.45f; u += NextF(13.5f, 19.5f))
+            {
+                string tk = (rng.NextDouble() < 0.45) ? "tree1" : ((rng.NextDouble() < 0.80) ? "tree2" : "tree3");
+                EmitProp(tk, ToWorld(u, vMidGrove3 + NextF(-4.0f, 9.0f)), NextF(1.85f, 2.45f), rng.NextDouble() < 0.5, false);
+            }
+            // 2) Low park shrubs softening the grass between back fence trees and distant house row 1
+            for (int i = 0; i < 8; i++)
+            {
+                float t = (i + 0.5f) / 8f;
+                float u = Mathf.Lerp(-fenceSpan * 0.72f, fenceSpan * 0.72f, t) + NextF(-2.5f, 2.5f);
+                float v = vTrees + NextF(6.5f, 17.5f);
+                EmitProp((i % 2 == 0) ? "bush1" : "bush2", ToWorld(u, v), NextF(0.95f, 1.30f), (i % 3) == 0, false);
+            }
+            // 3) Outer foreground lawn corner details (strictly |u| >= 0.82*curLotR so center building sightline stays 100% open!)
+            float fgCornerU = Mathf.Max(curFootR + 5.2f, curLotR * 0.84f);
+            float fgCornerV = -curLotR * 0.82f;
+            EmitProp("bush1",   ToWorld(-fgCornerU,         fgCornerV),         NextF(0.92f, 1.12f), false, true);
+            EmitProp("bush2",   ToWorld(-fgCornerU - 3.0f,  fgCornerV - 2.6f),  NextF(0.88f, 1.08f), true,  true);
+            EmitProp("bench",   ToWorld(-fgCornerU - 2.4f,  fgCornerV - 0.5f),  0.96f,               false, true);
+            EmitProp("tree3",   ToWorld(-fgCornerU - 5.2f,  fgCornerV + 2.4f),  NextF(0.95f, 1.12f), false, true);
+
+            EmitProp("bush2",   ToWorld( fgCornerU + 0.4f,  fgCornerV + 0.3f),  NextF(0.90f, 1.10f), true,  true);
+            EmitProp("bush1",   ToWorld( fgCornerU + 3.2f,  fgCornerV - 2.4f),  NextF(0.92f, 1.12f), false, true);
+            EmitProp("hydrant", ToWorld( fgCornerU + 2.0f,  fgCornerV - 1.1f),  0.96f,               false, true);
+            EmitProp("tree3",   ToWorld( fgCornerU + 5.4f,  fgCornerV + 2.0f),  NextF(0.95f, 1.12f), true,  true);
+
             // Emit batched atlas mesh + shadow blob mesh (2 draw calls total for all props!)
             if (sprV.Count > 0)
             {
