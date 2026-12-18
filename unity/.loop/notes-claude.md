@@ -885,3 +885,26 @@
   5. Ball (save có Ball, vd L9 sau ForcedUse hoặc chip Ball): bật Ball → tâm ngắm ở mặt trước toà, huy hiệu "2"; chạm trời → tâm nhảy tới chỗ chạm, đỏ, rung, toast "Tap the building";
      chạm toà → tâm ẩn khi vung; sau đợt, tâm hiện lại với "1"; hết lượt → tắt. Pause khi đang ngắm → tâm ẩn, Resume → hiện lại. Chạm toà xanh khi ngắm → "Protected! Hands off." + tâm đỏ.
   6. Reduce motion: tâm không đập (vẫn rung khi chạm trượt); banner vẫn mờ dần.
+
+## 2026-12-19 PREP (6): U-83 L11 Clock Spire dựng (web) + xuất L11.json (chưa Unity) — `a59afc49`
+- STATE ws-unity `commit_awaiting_verdict: none` → gộp tag `cg-good-20261219-021656-50748-21834` (xung đột QUEUE/notes: lấy dòng U-61a của tag, giữ U-61b PREP; notes giữ cả hai, `f2f7c484`).
+- U-88 (Gemini) xong bản vẽ U11–U15, `gate0` 5/5 → U-83 mở. Làm L11 trước. Pipeline như L6 (notes 18/12 18:3x); /tmp/cbwt/game.html (18/12 22:07) dùng lại.
+- Builder mới `g7uClockSpire` (g7u.js, cuối file): tầng trệt gạch 3×3 trụ (8 × 9 m), 4 đoạn lõi ẩn 7 m (`P.cols` 4 → cột 1.9 × 2.15 m; `CORE_CS` 0.18 gạch), vỏ decor: tường gạch,
+  cửa sổ vòm nhọn khung đá kem, trụ góc đá kem suốt thân, gờ đá; phòng đồng hồ 34–40 m = 1 đoạn lõi `g7uCsHead` (×2 nặng) **nhóm bond riêng `bg0 + 1`** nằm rời trên thân (như đầu L9),
+  khối kem phình, 4 mặt đồng hồ viền vàng (`clockFace` của L3); chóp slate (cone chữ nhật) + 4 cửa mái + 4 chóp con `rcone` + chóp vàng (decor) tới ~46 m.
+- **Lệch phiếu bố cục** (để chân x+ giữa của tháp lộ ở 45°: cột màn hình x − z = −8 không bị P che): tháp C (−12, 0), dãy ở z −1.5: P (−1, 7 × 8 m, 16 m), Q (6.0, 6.4 × 8, 15 m),
+  R (12.8, 6.4 × 8, 15 m). Khe C–P 3.5 m (phiếu 2.5–4.5). Id web 1 chữ: C = tháp, P/Q/R = R1/R2/R3. farT 16.9 (≤ 17.7), far 17.5 (pad 18).
+- Số web (`check.js` 0 fail): 167 thân / 356 bond / 668 decor; đứng yên 8 s 0 bond (drift 0.024); `sol` 4 TNT `C:x+` giữa **90.3 %** đợt 1 (C 60 % nằm + 39 % nằm cao, P/Q/R 84–100 %);
+  spread 10 lượt TB **89.4** min 85.7 (10/10 ≥ 85); 3 TNT 0.8 % (pierTnt 4); bài sai 4 TNT `C:z+` giữa **57.1 %** (tháp đổ về camera, 3 nhà đứng; phiếu < 60 ✓); rải 11 TNT tường nhà 13.1 %.
+  Đã thử: lõi 3×3 (×0.30) 86 %; lõi 4×4 ×0.30 89.6 % nhưng bài sai 62.9; ×0.22 87.8/58.1; chọn ×0.18. occ45 web 12/16: che chỉ là chân/tấm sau mặt x+ và mặt z− (sau P); chân lời giải (C:7 giữa, C:8 trước) lộ.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L11
+1. Compile (không đổi C#). Restart Play (level JSON cache). `App.I.PlayLevel(10)`: 0 lỗi Console; nhìn tháp: cửa sổ vòm nhọn khớp mặt, trụ góc kem, 4 mặt đồng hồ không lệch khỏi khối kem,
+   chóp slate + 4 chóp con tròn (`rcone` — hình mới trong kdGeo, kiểm có vẽ, không lộn mặt), dãy nhà mái hiên sọc đỏ / xanh dương / xanh lá.
+2. **Khung** Phone 1080×1920 ở Plan: chóp ~46 m + R (16, −5.5) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → `hs` 34→30 (levels.js part C), xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy; phòng đồng hồ rời không trượt khỏi thân (PhysX). Trượt → gộp vào bg0 (bỏ `bgSet(n1, bg0 + 1)`) và ghi lại.
+4. Kiểu người chơi (chạm `Game.Tap` vào chân giữa mặt phải của tháp ×4, BLAST; còn nhà đứng → chạm chân trước nhà đó, BLAST) ≥ 10 lượt: **10/10 thắng, TB ≥ 90**, ≥ 7/10 ≥ 70 % ngay đợt 1 (phiếu cổng 2);
+   ghi % từng toà. Unity gạch chắc hơn web (U-53): tháp không đổ với 4 TNT → `pierTnt` C 4→3. Lõi nhẹ (×0.18): nếu Unity tháp vỡ vụn tại chỗ, không tới Q/R → `CORE_CS` 0.18→0.25 (kiểm lại bài sai < 60).
+5. Bài sai: 4 TNT chân giữa mặt z+ (trước) → tháp đổ về camera, dãy đứng, < 60 % (phiếu cổng 3; ghi số, không chặn).
+6. Phê: tháp ngã ≤ 2.5 s, đập ≥ 2 mái (phiếu cổng 7). Ảnh `mac-shots/u83/L11-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u83.md` mục L11.
+- Tiếp (PREP sau): L12 Tiered Pagoda, L13 Deco Steps, L14 Dome Opera (Khó), L15 Fire Hall (toà xanh) theo cùng ràng buộc đổ +x/+z.
