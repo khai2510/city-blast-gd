@@ -633,7 +633,7 @@ namespace CityBlast
             }
         }
 
-        // U-43 / U-75: Architectural material & color polish for L1-7 + parent material map for seamless fragment matching (L1-36)
+        // U-43 / U-75: Architectural material & color polish for L1-8 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
             activeSim = sim;
@@ -644,6 +644,7 @@ namespace CityBlast
             bool isOctagon = lvlName.IndexOf("Octagon", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isLeaningBell = slot == 6 && lvlName.IndexOf("Leaning", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isMillChimneys = slot == 7 && lvlName.IndexOf("Mill", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isStarFort = slot == 8 && lvlName.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -678,7 +679,34 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xD3, 0xDD), 0.08f, Hex32(0x74, 0xA8, 0xC8));
                     }
                 }
-                else if (slot >= 1 && slot <= 7 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isStarFort && m.def.hide && k == "g7uChCore")
+                {
+                    // L8 Star Fort corner round towers (A/B/C/D): terracotta brick core for shattered debris + matte kiln brick drums, terracotta tile cones, ivory stone parapet & orange flags
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xEB, 0xC6, 0xB4), 0.06f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xA9, 0x93), 0.09f, Hex32(0xC8, 0x6A, 0x4D), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x94, 0x80), 0.09f, Hex32(0xA7, 0x52, 0x3A), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE8, 0xDC), 0.09f, Hex32(0xEC, 0xE4, 0xD3), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x97, 0xA3, 0xB6), 0.09f, Hex32(0xC4, 0x53, 0x34), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x93, 0xA6), 0.09f, Hex32(0x9E, 0x3E, 0x26), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0x80, 0x75), 0.09f, Hex32(0xF2, 0x6A, 0x1B), -1f, 0.05f);
+                    }
+                }
+                else if (isStarFort && m.def.hide && k == "g7uBkCore")
+                {
+                    // L8 Star Fort central keep (T, 45 m): deep fortress brick core for shattered debris + warm terracotta keep walls, relief bands, terracotta tile spire & orange banner
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xE6, 0xBE, 0xAC), 0.08f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xA9, 0x93), 0.09f, Hex32(0xC2, 0x62, 0x46), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x94, 0x80), 0.09f, Hex32(0x9D, 0x4B, 0x34), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE8, 0xDC), 0.09f, Hex32(0xED, 0xE5, 0xD4), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x97, 0xA3, 0xB6), 0.09f, Hex32(0xC4, 0x53, 0x34), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0x80, 0x75), 0.09f, Hex32(0xF2, 0x6A, 0x1B), -1f, 0.05f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 8 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -811,6 +839,42 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isStarFort) // L8 Star Fort (U-43, HARD): cohesive kiln terracotta tower/keep plinths, darker fortress brick curtain walls (F/L) to highlight tower targets, ivory stone trim
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        bool isCurtain = bid == "F" || bid == "L";
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDD, 0xD4, 0xC2), 0.92f);
+                        else if (k == "a1mdB")
+                        {
+                            if (isCurtain)
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xB4, 0x72, 0x60), 0.28f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x94, 0x80), 0.09f, Hex32(0x9C, 0x4A, 0x36), -1f, 0.04f);
+                            }
+                            else
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xE4, 0xDC, 0xCA), 0.92f);
+                            }
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (isCurtain)
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xB4, 0x72, 0x60), 0.28f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x94, 0x80), 0.09f, Hex32(0x9C, 0x4A, 0x36), -1f, 0.04f);
+                            }
+                            else if (bid == "T")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xE0, 0xB4, 0xA0), 0.18f);
+                            }
+                            else
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xEA, 0xC2, 0xB0), 0.14f);
+                            }
+                        }
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
@@ -846,7 +910,7 @@ namespace CityBlast
             return m;
         }
 
-        void RetintKdMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol)
+        void RetintKdMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol, float hemiOverride = -1f, float specOverride = -1f)
         {
             var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
             for (int i = 0; i < mrs.Length; i++)
@@ -856,7 +920,7 @@ namespace CityBlast
                 Color c = r.sharedMaterial.color;
                 float diff = Mathf.Abs(c.r - fromCol.r) + Mathf.Abs(c.g - fromCol.g) + Mathf.Abs(c.b - fromCol.b);
                 if (diff <= tol)
-                    r.sharedMaterial = GetSkinMat(null, toCol, 0f);
+                    r.sharedMaterial = GetSkinMat(null, toCol, 0f, hemiOverride, specOverride);
             }
         }
 
