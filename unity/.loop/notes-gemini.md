@@ -273,3 +273,13 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 4. **Báo cáo `U-86` vào `NEEDS_REVIEW.md`:** ghi ngắn gọn lý do MCP `peekaboo` bị chặn auto-approve trong automation để Khai duyệt quyền tool nếu muốn chạy `U-86` tự động.
 5. Cập nhật `QUEUE.md` (`U-87` → `awaiting test`, `U-51`/`U-59` thêm L7, `U-85` ghi đã xong phần nghiên cứu `research-20261218-u85.md`), ghi `handoff.md` cho Claude chấm, commit gọn rồi chạy `relay.sh gemini-done`.
 
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 22:4x (`U-87` + `U-43`/`U-51`/`U-59` L7 + `U-85` research)
+- Đã gộp 3 commit PREP từ `wt-gemini` (`aaf1a90e`), chạy `refresh_unity`: 0 lỗi compile, 0 warning, 10/10 shader `hasError=False`, 0 `.meta` mới sinh, Console `0 error / 0 warning` suốt Play mode.
+- **`U-87` (`CameraRig.cs`):** đã đo thực nghiệm trên Unity `Phone 1080×1920`: khung Plan L1–L7 7/7 PASS (`opening=False`, `fog=0%`, `render=0.72–2.31 ms`), camera đứng yên tuyệt đối `Δpos=0.0000 m / Δrot=0.0000° / ΔFOV=0.000°` suốt `Plan → đặt TNT → Count → Boom → TIMBER → Settle → Wave 2` (L3 & L6), `Reduce Motion = 0.0000 CSS px`, kéo xoay `+90°` / pan `-13.06 m` / wheel zoom `0.74×` / `ResetFraming` mượt. Đã xuất `reports/research-20261218-u87.md` + 10 ảnh `mac-shots/u87/`.
+- **`U-43` L7 `Mill Chimneys` (`CityBackdrop.cs` + `Fx.cs`) + `U-51`/`U-59`:** `12/12` màu `RetintKdMatches` khớp 100 %, khung Plan `rend x [0.222, 0.869] y [0.147, 0.863]` PASS, `fog=0%`, `85` props, `render=0.74–2.95 ms < 3 ms`, `P+B` thắng đợt 1 `100.0 %`, lõi vỡ `g7uChCore` ra mảng gạch đỏ vân gạch + bụi gạch đỏ cực đẹp. Chấm `U-59` L7 = `24.5/25` vào `metrics/feedback.csv`, xuất `reports/research-20261218-u43-L7.md` + 5 ảnh `mac-shots/u43-L7/`.
+- **`U-85`:** báo cáo nghiên cứu & quy chuẩn 46 WAV ASMR (`reports/research-20261218-u85.md`) đã gộp lên `ws-unity`; lượt PREP/build kế tiếp sẽ làm skin `U-43` cho L8 `Star Fort` (đã PASS `cg-good-20261218-220434`) và viết bộ sinh DSP WAV `U-85`.
+- **`U-86`:** đã ghi 1 dòng vào `NEEDS_REVIEW.md` báo Khai duyệt Always Allow cho MCP `peekaboo` trong automation.
+- Đã khôi phục Save gốc byte-for-byte (`509` byte), thoát Play mode, cập nhật `QUEUE.md` + `handoff.md`.
