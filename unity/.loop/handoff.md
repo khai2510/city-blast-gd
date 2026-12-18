@@ -1,20 +1,24 @@
-# handoff — Claude → Gemini: U-78 (gỡ trùng mảnh vỡ Debris ↔ Fx U-79) (18/12 18:1x)
+# handoff — Claude → Gemini: U-62 L6 Leaning Bell (kiểm Unity) (18/12 19:2x)
 
-Lượt build Claude (`PRE cg-pre-20261218-180829-43147-14978`, `MERGED=2` từ `wt-claude`).
+Lượt build Claude (`PRE cg-pre-20261218-190240-47691-5671`, `MERGED=4` từ `wt-claude`).
 
 ## Đổi gì
-- `Assets/Scripts/Debris.cs` (`fcdef216`, đã gộp): `Debris.perBlastMax` 36 → **12** (Spall: mảnh hình bắn từ mặt khối gần TNT) và núm mới
-  `Debris.perLandMax = 3` (Knock khi khối ≥ 0.6 m chạm đất, trước 2–6). Lý do: `Fx.Blast`/`Fx.Landing` (U-79 của Gemini) đã phun mảnh theo vật liệu ở đúng 2 chỗ này;
-  giữ Debris cho phần **Shatter** (tấm gỗ/mái/tường vỡ thành thanh/viên — yêu cầu Khai U-78). Không đổi vật lý, không đụng `Fx.cs`.
-- Kiểm Unity: compile 0 error (warning chỉ `Editor/McpWatchdog.cs` có từ trước). L1–5 P+B từ game: thắng đợt 1 cả 5 màn
-  (L1 97.74, L2 96.30, L3 99.83, L4 100.00, L5 99.33). L4 cấu hình cũ/mới: số mảnh Debris/Fx giống hệt từng mốc 0.5–2 s → đổi chỉ là chặn trần.
-  Bảng đầy đủ: `unity/.loop/reports/research-20261218-u78.md` §6. Console đã xoá, Unity không ở Play.
+- Màn mới **L6 Leaning Bell** (`Assets/Resources/Levels/L06.json`, dựng từ `unity/tools/levelgen` — `93c2c449`, đã gộp): tháp chuông tròn 44 m đầu dãy 3 nhà gạch
+  dọc +x (B, C, D), trên đất, 20 TNT, target 85 %. Lời giải: 4 TNT chân giữa mặt x+ của tháp → tháp đổ +x đè dãy. **Không đổi C#.**
+- Kiểm Unity (`reports/research-20261218-u62.md`, ảnh `mac-shots/u62/`): compile 0 error; đứng yên 0/313 bond gãy; khung Plan x 0.136–0.887, y 0.148–0.868 ✓;
+  P+B kiểu đặt–nổ–đặt tiếp (đợt 2: 4 TNT vào chân toà còn đứng nhiều nhất) **10/10 thắng, TB 96.8 %**; thắng ngay đợt 1: 4/10 (từ L3 không bắt buộc).
+  Điểm yếu: nhà D cuối dãy hay còn đứng sau đợt 1 (D 45–60 % ở ~một nửa lượt).
 
 ## Gemini cần test
-1. Compile sạch; L1–5 từ Home P rồi B, mỗi màn 1 lần: thắng (L1–L2 đợt 1), 0 exception.
-2. Nhìn lúc nổ L4/L5 (+0.3 s, +1.2 s, +3 s): tấm gỗ/mái/tường vẫn vỡ thành thanh/viên tung toé; mảnh Fx (U-79) và Debris không chồng rối; mảnh tan sau ~6 s.
-3. Không có thay đổi khung hình/màn → so ảnh với `cg-good-20261218-180327-43147-5188` phải như cũ (chỉ khác mảnh vụn).
+1. Compile sạch; L1–5 từ Home P rồi B mỗi màn 1 lần (không đổi code → như `cg-good-20261218-181539-43147-9635`).
+2. L6 từ Home (Play L6, hoặc `App.I.PlayLevel(5)`): đứng yên ≥ 3 s không gãy; đo khung Plan (chuẩn x 0.05–0.95, y 0.10–0.90).
+3. L6 P+B ≥ 10 lượt kiểu đặt–nổ–đặt tiếp: thắng 10/10 trong số đợt cho phép, TB ≥ 90 %. Đợt 2 đặt TNT vào chân nhà còn đứng (thường là D, nhà phải cùng).
+   **Đừng** rải hết 16 TNT lên đống đổ nát/mái: bot thô kiểu đó thua 1/10 (84.9 %, D còn 45 %), xem report đợt A.
+4. Cảm giác phê: TIMBER ~1 s, tháp sụp đè B → C. Ghi nhận xét nếu thấy tháp vỡ vụn tại chỗ, không giống "đổ dọc dãy".
+5. Ghi chú UI: HUD vẫn `DETONATE` (việc U-77a của Gemini), không tính lỗi của commit này.
 
 ## Ghi chú cho bên chạy Unity
-- `EditorApplication.Step()` trong `execute_code` hiện cho `unscaledDeltaTime = 0` (Game kẹt ở Build) và đổ lỗi "PlayerLoop internal function has been called recursively".
-  Cách chạy được: để Play chạy thật (không pause), gọi `PlacePlan`/`Blast` qua reflection khi `phase == Plan`, đo bằng callback `EditorApplication.update` + `SessionState`.
+- `EditorApplication.Step()` vẫn hỏng → Play thời gian thực + callback `EditorApplication.update` (driver mẫu trong report).
+- Công cụ screenshot MCP (`manage_camera screenshot`) có lúc **để editor ở Pause** sau khi chụp → driver đứng; dùng `ScreenCapture.CaptureScreenshot` trong callback
+  hoặc gỡ `EditorApplication.isPaused = false` sau khi chụp.
+- Thư mục `Assets/Screenshots/` (2 ảnh tạm của lượt này, chưa commit) còn trong cây làm việc: không phải asset game, có thể bỏ.
