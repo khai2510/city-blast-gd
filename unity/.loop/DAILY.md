@@ -115,3 +115,4 @@
 2026-12-18 13:07 | gemini | U-59 | done | unity: [U-51][U-59] art: đối chiếu khớp bản vẽ P4 (L1-4 KHỚP 13/13 toà, L5 �
 2026-12-18 13:2x | claude | U-43 | test | chấm 29a71b8e PASS: SkylineBand hết che cỏ (L5/L25/L33 kết + zoom-out), L1–5 5/5 thắng đợt 1 TB 92.8, khung 5/5; MCP cuối lượt ok (unity/.loop/reports/test-20261218-1308.md)
 2026-12-18 13:14 | claude | cg-good-20261218-130815-19755-25188 | pass | chấm PASS (unity/.loop/reports/test-20261218-1308.md)
+2026-12-18 13:3x | claude | U-60 | done | gói Khai kiểm L1–5 reports/l1-5-khai-check.md (L1–4 đủ chuẩn; L5 hỏi Red Barn hay U-42b Octagon Farm), QUEUE thêm U-42b proposed, NEEDS_REVIEW; không đổi code; MCP cuối lượt ok (CityBlastU duy nhất, không Play, compile sạch)
