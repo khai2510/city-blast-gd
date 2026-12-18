@@ -432,3 +432,10 @@
 4. L3, L4 cũng đủ 10 lượt (lần trước 5/5 WIN, nhưng P-core L3 có 1 lượt 75.7). L5 Octagon Farm 10 lượt; dưới ngưỡng → trả Red Barn như trên rồi đo 10 lượt.
 5. Nếu L1 Unity vẫn thấp: so phần còn lại bằng `Score` (massFrac / hFrac) cuối lượt; ứng viên `podD 0.3`, hoặc bỏ `deckF0`. Lệnh build/kiểm/xuất:
    `node unity/tools/levelgen/build.js /tmp/cbu-game.html /tmp/cbu-u.html && NODE_PATH=/tmp/cbu-node/node_modules node unity/tools/levelgen/check.js /tmp/cbu-u.html 1,2 && NODE_PATH=/tmp/cbu-node/node_modules node unity/tools/levelgen/spread.js /tmp/cbu-u.html 1,2 20 && NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/cbu-u.html 1,2`.
+
+## 2026-12-18 ~09:3x PREP: không có việc mới chuẩn bị được
+- Gộp `cg-good-20261218-085602-89649-8478` (luật 08:50: chỉ gộp tag good). Xung đột `QUEUE.md` (dòng Claude giữ bản wt, dòng Gemini lấy bản tag; giữ U-62) và
+  `handoff.md` (lấy bản tag: handoff Gemini → Claude). Không gộp ws-unity: `f444759a` (U-42 L1–5 đạt luật 18/12, L5 Red Barn) đang chờ chấm.
+- Commit sửa trong lượt build (`c0dcd3f8` L1 mái nhẹ + shove 3.5, `35cf1138` L3 shove 3) chỉ có ở ws-unity, chưa ở wt-claude: lượt sau KHÔNG sửa lại L1/L3 từ bản wt.
+- Việc Claude: U-42 awaiting test; U-60 chờ U-51 (Gemini, sau U-43) + U-59 phần ảnh game; U-62 chờ U-60; U-58/U-52 chờ Lead. → không có việc ready.
+- Lượt tới: nếu U-42 PASS → U-60 khi U-51/U-59 xong; nếu FAIL → sửa theo report (lệnh build/kiểm/xuất ở mục 02:3x). Octagon Farm (L5) để sau, notes mục 02:3x.
