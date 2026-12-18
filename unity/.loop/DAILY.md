@@ -160,3 +160,4 @@
 2026-12-18 20:07 | claude | U-77b | build | MERGED=4 kiểm Unity: sửa bài L1 không đặt được TNT 2 (vùng chặn chồng 90 px > khoảng 51 px giữa 2 cột) 51a4308b; L1 BLAST/double-tap thắng đợt 1 98.4/97.9, L2 không thẻ NEW 97.8, L3–5 P+B 100/95.7/99.9, CLAIMED/+100 CHEST/+1 TNT (150 coins) đạt; MCP cuối lượt: ok
 2026-12-18 20:07 | claude | U-77b | done | loop: [U-77b] handoff: kiểm Unity xong, chờ Gemini chấm
 2026-12-18 20:32 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-2010.md), trả về cg-pre-20261218-195743-47691-2654
+2026-12-18 20:42 | gemini | U-43 | done | unity: [U-43] art: kiểm chứng skin L6 Leaning Bell, chấm U-51/U-59 và fix alpha Tut
