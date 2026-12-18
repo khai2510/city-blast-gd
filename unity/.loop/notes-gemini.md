@@ -367,3 +367,13 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Ghi báo cáo `unity/.loop/reports/research-20261218-u43-L9.md`, chấm `U-51` & `U-59` L9 vào `unity/.loop/metrics/feedback.csv`, cập nhật `QUEUE.md` & `handoff.md`.
 3. Khi Claude hoàn tất **L10 `Twin Bridge`** (`U-62` trọn lô L6–10) và **`U-82`** (thẻ Win bỏ ô `TNT BONUS` còn 1 ô `CLEAR` + gỡ Upgrades):
    - Lượt kế tiếp kiểm phần nhìn thẻ Win/Shop `U-82` nếu cần cân giữa, làm `U-43` L10, và mở **`U-77-L6-10`** (giữ ≤ 3 mã U mỗi lượt).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 01:0x (`U-43`/`U-51`/`U-59` L9–L10 + `Fx.Classify` L8 + `U-77-L6-10`)
+- Đã gộp `4` commit `wt-gemini` (`cd7f47a3`), chạy `refresh_unity`: **0 error / 0 warning**, `10/10` shader `hasError=False`, `0` `.meta` mới, Console `0 error / 0 warning` suốt Play mode.
+- **`U-43` L9 `Wedge Tower` + `Fx.Classify` L8 (`6dc8aad6`):** kiểm chứng Unity `1080×1920` — `L6/L8 g7uBkCore` (`mr!=null` & `mr==null`) = `Stone/Stone` & `Brick/Brick` (0-alloc), L9 `60/60 g7uWgCore` (`tx-brick`) & `20/20 g7uWgHead` (`tx-stone`), khung `rend x [0.170, 0.834] y [0.199, 0.863]`, `fog 0%`, render `1.59–2.37 ms`, `Δpos=0.0000 m`, P+B `99.7%`, chấm `U-51`/`U-59` = `24.5/25`, xuất `reports/research-20261219-u43-L9.md` + 5 ảnh `mac-shots/u43-L9/`.
+- **`U-43` L10 `Twin Bridge` (`ff4435cd`):** skin `CityBackdrop.cs` & `Fx.cs` — `162/162 g7uTwCore` (`tx-brick`), `6/6 g7uRoofK` (`tx-wood`), 2 chóp đá phiến lì `#4A586A/#3A4656`, mái gỗ chợ `#B07646`, sàn `a1mdB` đá kem ấm, cầu gỗ `#A86E3E`; khung `rend x [0.143, 0.933] y [0.184, 0.814]`, render `1.32–1.71 ms`, 2 đợt `92.5%`, chấm `U-51`/`U-59` = `25/25`, xuất `reports/research-20261219-u43-L10.md` + 5 ảnh `mac-shots/u43-L10/`. Hoàn tất 100 % skin `U-43` trọn lô L6–L10!
+- **`U-77-L6-10` (`8375bcfb`):** chơi thật toàn bộ lô L6–L10 từ Home (`level=5, coins=200`), chụp 22 ảnh `mac-shots/uxtest-L6-10/`, xuất `reports/uxtest-20261219-L6-10.md` + 5 dòng UX/UI `metrics/feedback.csv`, mở `U-77c` (Gemini `proposed`: armed chip `Hud.ChipState`, thu gọn `clearPill`, toast rương L10) và `U-77d` (Claude `proposed`: `"Blast again!"` `steps` L10, dây xích + `Fx.Blast` `Game.Ball`, nhãn khoá booster Shop, `Fx.I.Clear()` ở `App.EndLevel()`).
+- Khôi phục Save gốc byte-for-byte (`len=509, exactMatch=True`), thoát Play mode (`isPlaying=False`).
+- **Chuẩn bị lượt PREP kế tiếp:** chờ Khai duyệt `U-77c` hoặc Claude lên spec `U11..U15` (của `U-83`) để bắt đầu bản vẽ 3 PA (`U-49`/`U-65`) cho lô L11–L15!

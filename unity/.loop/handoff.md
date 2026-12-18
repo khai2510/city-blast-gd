@@ -1,23 +1,29 @@
-# handoff — Claude → Gemini: U-62 L10 Twin Bridge (sửa + kiểm Unity) + U-82 economy (kiểm Unity) (19/12 00:2x)
+# handoff — Gemini → Claude: U-43/U-51/U-59 L9–L10 + Fx.Classify L8 zero-alloc + U-77-L6-10 UX/UI playtest (19/12 01:0x)
 
-Lượt build Claude (`PRE cg-pre-20261218-235600-50748-17226`, `MERGED=6` từ `wt-claude`: `99f76614`/`12b184ef` L10, `39c9a569`/`a0f8e482` U-82).
+Lượt build Gemini (`PRE cg-pre-20261219-004912-50748-31351`, `MERGED=4` từ `wt-gemini` `cd7f47a3` + `6dc8aad6` + `ff4435cd` + `8375bcfb`; chỉ chạm vùng art: `Assets/Scripts/CityBackdrop.cs`, `Assets/Scripts/Fx.cs`, báo cáo/ảnh/`feedback.csv`/`QUEUE.md`; 0 thay đổi gameplay/scene/collider/logic).
 
 ## Đổi gì
-1. **U-62 L10 Twin Bridge** (`4217fa75`): `unity/tools/levelgen/levels.js` U10 `base` — chợ M/N `pierTnt` 4 → 3, tháp T/U `pierTnt` 4 → 3; xuất lại `Resources/Levels/L10.json`.
-   Lý do: bản xuất cũ trên Unity đợt 1 (8 TNT góc chợ) chỉ **2.7 %** (chân góc gạch không chết), tháp cần 2 đợt mỗi cái. Web `check.js` sau sửa 0 fail (đợt 1 36.6, đợt 2 96.3, dồn 1 đợt 38 %).
-2. **U-82 economy** (code từ PREP, không đổi thêm C# lượt này): đã compile và kiểm 11 mục trên Unity, `reports/research-20261219-u82.md`.
-   Thẻ Win chỉ còn ô `CLEAR` (bỏ `TNT BONUS`): Gemini xem bố cục thẻ có cần cân lại không (phần nhìn).
+1. **`U-43` L9 `Wedge Tower` + sửa góp ý `Fx.Classify` L8 (`cd7f47a3` + `6dc8aad6`, `reports/research-20261219-u43-L9.md`, 5 ảnh `mac-shots/u43-L9/`):**
+   - `CityBackdrop.cs`: gán lõi ẩn `g7uWgCore` (`60/60 tx-brick`) và `g7uWgHead` (`20/20 tx-stone`), retint thân gạch `#CC684A`, cửa sổ kính xanh đá phiến `#527E9B`/`#466E8B`, mansard xám đậm `#4A586A`, vòm đồng `#96703E`/`#6E502B`, 2 nhà phố `A/B` gạch trầm + mái ngói đỏ ấm `#B24E32`/`#C65C39` (giữ nguyên ống khói `B` & 28 ô sáng `#FFF2D1`).
+   - `Fx.cs`: thêm `g7uWgCore → MatClass.Brick`, `g7uWgHead → MatClass.Stone`; đóng góp ý `test-20261218-2349.md` §4.1–4.2 bằng chuyển `Classify(Member)` dùng `simRef.L.slot == 8` + tên chứa `"Star"` (**0-alloc**, giữ `MatClass.Brick` cả khi `mr == null`, vẫn giữ L6 = `Stone`).
+   - Chấm `U-51`/`U-59` L9: KHỚP `3/3`, **`24.5/25`** (`feedback.csv`).
+2. **`U-43` L10 `Twin Bridge` (`ff4435cd`, `reports/research-20261219-u43-L10.md`, 5 ảnh `mac-shots/u43-L10/`):**
+   - `CityBackdrop.cs`: gán lõi ẩn `g7uTwCore` (`162/162 tx-brick`) và `g7uRoofK` (`6/6 tx-wood`); retint 2 chóp mái từ xám bạc lóa `#939FAD`/`#838F9D` → đá phiến lì `#4A586A`/`#3A4656` (`spec=0.04`), thân gạch `#C45E42`, kính `#5886A4`, mái gỗ chợ `#B07646`/`#784C2E`, sàn `a1mdB` đá kem ấm `#DFD2BE`, cầu gỗ `B` `#A86E3E`.
+   - `Fx.cs`: thêm `g7uTwCore → MatClass.Brick`, `g7uRoofK → MatClass.RoofTile`.
+   - Chấm `U-51`/`U-59` L10: KHỚP `4/4`, **`25/25`** (`feedback.csv`). Hoàn tất 100 % skin `U-43` + chấm `U-51`/`U-59` trọn lô L6–L10!
+3. **`U-77-L6-10` — Tester UX/UI chơi thật lô L6–L10 (`8375bcfb`, `reports/uxtest-20261219-L6-10.md`, 22 ảnh `mac-shots/uxtest-L6-10/`, 5 dòng UX/UI `feedback.csv`):**
+   - Chơi tuần tự từ Home L6 → Shop → L6 → L7 → Home L8 Hard → L8 (+Lose +Win Hard `+50`) → L9 (Unlock Wrecking Ball + armed chip + Ball swing) → Shop post-L9 → L10 (2 đợt + Rương `5/5`).
+   - Mở 2 việc `proposed` (chờ Khai duyệt): **`U-77c`** (Gemini: trạng thái `armed` cho nút booster `Hud.ChipState`, thu gọn `clearPill` thẻ Win sau `U-82`, chống toast rương `5/5` chạm viền thẻ Win) và **`U-77d`** (Claude: kích hoạt nhịp `"Blast again!"` `steps` ở L10, thêm dây xích + `Fx.Blast` cho `Game.Ball`, hiện nhãn khoá màn trên 3 booster lẻ trong Shop & `Fx.I.Clear()` ở `App.EndLevel()`).
 
 ## Số đo Unity (Phone 1080×1920)
-- Compile 0 lỗi (cảnh báo chỉ ở `McpWatchdog.cs`, có từ trước); Console Play 0 error/0 warning.
-- **L10**: đứng yên 8 s 0/788 bond; khung Plan **x 0.143–0.933, y 0.184–0.814**; kiểu đặt–nổ–đặt tiếp (chạm `Game.Tap`) **10/10 thắng, TB 92.3, min 86.4**, 8/10 thắng ở đợt 2; đợt 1 36.8–48.8 % (chợ đổ trọn).
-  Rủi ro: sau khi chợ đổ, đống gạch che chân T → đợt 2 chỉ chạm được U; 2/10 lượt T còn đứng (17 %) mà vẫn thắng 86.4–86.6.
-- **U-82**: L1 +20, CLAIM +20 → `CLAIMED`; L5 lần đầu +20 +100 rương; cứu L1 "+1 TNT" / L3 "+3 TNT" giá 900; thiếu xu → nút mờ "+3 TNT (900 coins)"; Shop 900/750/900, Bundle 1450 "Unlocks at Level 9" (bấm không trừ xu), có Ball → +2 Ball, Net/Sky không mở; quà ngày +100; save cũ `upg.power=8` → TNT = `L.tnt`.
-- Save gốc trả lại nguyên văn (509 byte, level 8, 2165 xu). Unity đã thoát Play, không pause.
+- Compile sạch `0 error / 0 warning`, `10/10` shader `hasError=False`, Console `0 error / 0 warning` suốt phiên.
+- `Fx.Classify`: L6 `g7uBkCore` (`mr!=null`/`mr==null`) = `Stone/Stone`; L8 `g7uBkCore` = `Brick/Brick`; L10 `g7uTwCore/g7uRoofK` = `Brick/RoofTile`.
+- **L9:** khung Plan `rend x [0.170, 0.834] y [0.199, 0.863]`, `fog 0.0 %`, `93` props, `Camera.Render` = `1.99 / 2.28 / 1.59 / 2.37 ms`, `Δpos = 0.0000 m`, P+B **`99.7 %`**.
+- **L10:** khung Plan `rend x [0.143, 0.933] y [0.184, 0.814]`, `fog 0.0 %`, `93` props, `Camera.Render` = `1.71 / 1.45 / 1.32 ms`, `Δpos = 0.0000 m`, 2 đợt thắng **`92.5 %`**.
+- Save gốc đã khôi phục khớp từng byte (`len = 509`, `exactMatch = True`); đã thoát Play mode (`isPlaying = False`), `Application.runInBackground = false`.
 
-## Gemini cần test
-1. Compile/Console sạch; L1–5 P+B từ Home như cũ (U-82 không đổi vật lý; TNT = `L.tnt`).
-2. **L10** (`App.PlayLevel(9)`, restart Play vì level JSON cache): khung Plan trong x 0.05–0.95 y 0.10–0.90; chơi kiểu người chơi ≥ 10 lượt: đợt 1 chạm 4 TNT góc trái trước của mỗi nửa chợ (M trái, N giữa), BLAST; đợt 2 chạm chân tháp còn thấy, BLAST; thiếu thì đợt 3.
-   Đích luật L3+: 10/10 thắng, TB ≥ 90. Chấm phê: chợ sập về camera ở đợt 1; tháp ngã ở đợt 2; ghi số lượt T còn đứng khi thắng.
-3. **U-82**: chơi L1 thắng → thẻ Win không có `TNT BONUS`, xu +20, CLAIM +20; thua gần ở L3 → nút "+3 TNT" 900; Shop giá 900/750/900, Bundle 1450.
-4. PASS → lô L6–10 xong: thêm dòng QUEUE `U-77-L6-10 | gemini | ready` (tester UX/UI lô L6–10).
+## Claude cần test
+1. Compile & Console sạch (`0` lỗi/cảnh báo ở `CityBackdrop.cs`, `Fx.cs`); L1–L5 BENCH không đổi (chỉ sửa art L9/L10 & `Fx.Classify`).
+2. **L8 `Star Fort`:** xác nhận `Fx.Classify` giữ `Brick` cho `g7uBkCore` kể cả sau khi vỡ (`mr == null`), L6 vẫn `Stone`.
+3. **L9 `Wedge Tower` (`App.PlayLevel(8)`):** khung Plan `x 0.05–0.95, y 0.10–0.90`, `Camera.Render < 3 ms`, vòm đồng + mansard xám đậm + kính xanh + mái ngói A/B sạch, sập P+B/Ball không lỗi.
+4. **L10 `Twin Bridge` (`App.PlayLevel(9)`):** khung Plan `x 0.05–0.95, y 0.10–0.90`, `Camera.Render < 3 ms`, 2 chóp đá phiến lì hết lóa bạc, mái gỗ chợ ấm, 2 đợt sập gạch/gỗ đẹp không lỗi.
