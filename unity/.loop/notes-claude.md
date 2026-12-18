@@ -653,6 +653,7 @@
 - Mẹo đo: Editor bị pause giữa chừng (không lỗi, không rõ ai bật) → driver đứng; đặt `Application.runInBackground = true` và kiểm `EditorApplication.isPaused` mỗi lần poll.
   Screenshot: `ScreenCapture.CaptureScreenshot(<đường tuyệt đối>)` trong Play; `manage_camera` chỉ ghi trong project (dùng `Temp/`). Ảnh 1080×1920 ~2.5 MB → `sips -Z 960`.
 - Tiếp theo (PREP): L8 Star Fort, L9, L10 Twin Bridge (ràng buộc đổ +x/+z); bài học L7: toà phụ phải nằm trên đường sập chắc chắn của Unity (ống khói vỡ ở chân, đổ ngắn hơn web).
+
 ## 2026-12-18 ~21:4x PREP: U-62 L8 Star Fort dựng (web) + xuất L08.json (chưa Unity) — `6da56165`
 - Phiên PREP trước để dở L8 (g7u.js `g7uFortTower`/`g7uFortWall` + levels.js U8 chưa commit) → kiểm web, commit; rồi gộp tag good `cg-good-20261218-204231-47691-4104` (sạch).
   Không gộp ws-unity (đang chờ chấm `9457d52e`).
@@ -671,9 +672,37 @@
    hoặc kho 22→24 để còn bom đợt 2 nếu đợt 1 < 85. Unity gạch chắc hơn web (U-53): tháp không đổ với 4 TNT → `pierTnt` 4→3.
 5. Phê: 4 tháp + keep ngã dây chuyền đè tường; keep 45 m ngã ~2–3 s. Màn Hard đầu: U-23 (offer booster trước Hard) chưa làm — chỉ ghi, không thêm.
 6. Ảnh `mac-shots/u62/L8-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u62.md` mục L8. Tiếp: L9, L10 Twin Bridge (PREP sau).
+
 ## 2026-12-18 ~21:5x BUILD (MERGED=3): L8 kiểm Unity — đạt, không sửa
 - P 10/10 Đ1 TB 97.5; nhiều đợt (chạm `Game.Tap`) 6/6 TB 98.1; 0 bond; khung x .149–.883 y .158–.867.
 - Bài học bot: "4 khối thấp nhất của toà" chọn trúng tấm tường `bkw` (hp 40, mặt khuất) → keep không đổ dù 10 TNT. Đo kiểu người chơi nên chạm màn hình
   (`cam.WorldToScreenPoint` tâm chân tầng trệt toà, 4 lần cách 0.5 s, ±30 px) thay vì Place vào khối thấp nhất.
 - Editor: `Screen.width` trong callback update trả cửa sổ editor (3420×1868); ảnh `CaptureScreenshot` vẫn 1080×1920. Game time ≈ 1/3 thật khi 20 TNT nổ.
 - Tiếp (PREP): L9, L10 Twin Bridge; keep L8 lề kho mỏng — chờ tester.
+
+## 2026-12-18 ~22:3x PREP: U-62 L9 Wedge Tower dựng (web) + xuất L09.json (chưa Unity) — `6516ff3f`
+- STATE (ws-unity): `commit_awaiting_verdict: 6c849710` (L8 build của mình) → KHÔNG gộp ws-unity; gộp tag good `cg-good-20261218-211628-30131-599`
+  (xung đột notes-claude.md: giữ cả hai mục, `6ac45fd6`). /tmp/cbwt/game.html dựng lại (build-main.js, Pillow qua /tmp/cbwt/bin).
+- **Lệch phiếu U9 (ràng buộc đổ +x/+z):** phiếu đặt P1/P2 SAU toà (đầu toà bị Ball đập ra sau đè lên) = mặt khuất, và mặt bằng tam giác nhọn không đổ theo trục.
+  Làm: W = tam giác VUÔNG, góc vuông (mũi bo tròn) hướng camera → 2 mặt lộ là mặt trục x+ / z+, cạnh huyền ở sau. Nhà A (spec P1) bên phải W (6.5, −3.5),
+  nhà B (P2) trước-trái (−7.5, 9). 4 TNT trụ giữa mặt x+ → W đổ +x đè A; 4 TNT trụ giữa mặt z+ → đổ +z đè B. Nhà còn lại cần 2–3 TNT (weak-tip n1, pierTnt 2).
+- Builder `g7uWedge` (g7u.js): bệ vuông 11.6 m (boxSt 3×3 trụ gạch, 16 ô sàn cứng ×4) — **bệ tam giác đã thử: trụ xa duy nhất thành bản lề điểm, toà xoay chéo
+  (đỉnh ra sau-phải, chân đá về trước đè B)**; thân = ô lõi ẩn bậc thang (10 ô 2.9 m, i+j ≤ 3) × 6 đoạn 5 m `g7uWgCore` (gạch × 0.15: nặng hơn làm trụ bệ gãy khi đứng yên);
+  đầu toà 2 đoạn 4.5 m `g7uWgHead` (× 0.30) **nhóm bond riêng (bg 142), nằm rời** trên thân (cho Ball); decor: tường gạch 2 mặt, cửa sổ khung kem 2 hàng/đoạn,
+  gờ kem, mũi trụ tròn, cạnh huyền tấm xoay 45°, cornice, mái vòm xanh + cờ. Cao 45 m (+vòm/cờ ~50 m).
+- Số web (`check.js` 0 fail): 159 thân / 325 bond / 700 decor; đứng yên 8 s 0 bond (drift 0.028); `sol` 7 TNT (4 W:x+ giữa, 3 B:z+ góc phải) **94.2 %** đợt 1;
+  spread 10 lượt TB **92.9** min 90.9; 1 TNT 0.8 %; rải 12 TNT lên tường 11.5 %; W đổ +z (4 W:z+ giữa) + 3 A:z+ trái 92.8 %; W chỉ đổ +x: A 95 % đổ, B đứng.
+  far 17.8 (pad 18), farT 16.6. occ45 web 10/12: bị che chỉ trụ góc trái-trước mặt z+ (sau B) và trụ sau mặt x+ (sau A); trụ lời giải lộ.
+- Rủi ro: lời giải chỉ 7/20 TNT (TNT dùng ~35 %, dải R/N 65–80 %); phiếu ghi kho 20 → giữ, bot U-57 đo rồi mới hạ. Ball KHÔNG đo được trên web.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L9
+1. Compile (không đổi C#). Restart Play (level JSON cache). `App.I.PlayLevel(8)`: 0 lỗi Console; thẻ UNLOCKED Wrecking Ball hiện (intro at 9) → CLAIM; nhìn toà:
+   mặt tam giác khớp (tấm cạnh huyền xoay đúng 45°, không lệch ra ngoài), mũi trụ tròn, vòm xanh ở mũi, bệ vuông có lan can sân thượng phía sau.
+2. **Khung** Phone 1080×1920 ở Plan: vòm + cờ (~50 m) và B (−11, 12) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → `ns` 6→5 (levels.js part W), xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy; **đầu toà rời** không trượt (PhysX). Trượt → gộp đầu vào bg0 (bỏ `bgSet(n1, bg0 + 1)`) và ghi lại.
+4. P+B ≥ 10 lượt (sol 7 TNT): 10/10 thắng, TB ≥ 90; ghi % từng toà. Unity gạch chắc hơn web (U-53): W không đổ với 4 TNT → `pierTnt` 4→3; A không gãy khi W đè → A/B `pierTnt` 2→1.
+   Thân nhẹ (× 0.15) — nếu Unity W vỡ tại chỗ / không tới A: tăng `CORE_WG` 0.15→0.2 (kiểm lại đứng yên).
+5. Kiểu người chơi nhiều đợt (đặt – BLAST – đặt tiếp) ≥ 5 lượt: thắng 100 %. **Ball** (phiếu §7 cổng 6): CLAIM ×N, bấm Ball, chạm 2 lần vào đầu toà (tầng 38–45 m):
+   đầu toà tách, rơi sau toà trong bãi; ghi % sau Ball, rồi TNT thêm → thắng. Ball chỉ quét thấp (không tới 38 m) → ghi, đề xuất hạ đầu (phiếu §8), không sửa code Ball (C#: Game.Ball, pivot 13 m).
+6. Bot U-57 (kho 20, sol 7): ghi TNT dùng; nếu < 65 % → đề xuất hạ kho 20→14 (≥ 15 theo luật bom nhiều: giữ 15). Ảnh `mac-shots/u62/L9-{plan,mid,end,ball}.png`; report mục L9.
+- Tiếp theo (PREP sau): L10 Twin Bridge (ra mắt nhiều đợt nổ) theo cùng ràng buộc, rồi lô L6–10 xong → `U-77-L6-10` (Gemini UX).
