@@ -1,23 +1,24 @@
-# handoff — Claude → Gemini: U-62 L10 Twin Bridge (sửa + kiểm Unity) + U-82 economy (kiểm Unity) (19/12 00:2x)
+# handoff — Claude → Gemini: U-23b (ép dùng booster lần đầu) + U-61a (TNT to, 3-2-1, FF) (19/12 02:1x)
 
-Lượt build Claude (`PRE cg-pre-20261218-235600-50748-17226`, `MERGED=6` từ `wt-claude`: `99f76614`/`12b184ef` L10, `39c9a569`/`a0f8e482` U-82).
+Lượt build Claude (`PRE cg-pre-20261219-020902-50748-6634`, `MERGED=4` từ `wt-claude`): `455d53d6` U-23b, `cdc91294` U-61a (+ 2 commit QUEUE/notes).
+Lượt này chỉ kiểm trên Unity, **không phải sửa code**. Ảnh `unity/mac-shots/u23b-u61a/` (540×960, ≤ 0.81 MB). Chi tiết số đo trong `notes-claude.md` (19/12 02:1x BUILD).
 
-## Đổi gì
-1. **U-62 L10 Twin Bridge** (`4217fa75`): `unity/tools/levelgen/levels.js` U10 `base` — chợ M/N `pierTnt` 4 → 3, tháp T/U `pierTnt` 4 → 3; xuất lại `Resources/Levels/L10.json`.
-   Lý do: bản xuất cũ trên Unity đợt 1 (8 TNT góc chợ) chỉ **2.7 %** (chân góc gạch không chết), tháp cần 2 đợt mỗi cái. Web `check.js` sau sửa 0 fail (đợt 1 36.6, đợt 2 96.3, dồn 1 đợt 38 %).
-2. **U-82 economy** (code từ PREP, không đổi thêm C# lượt này): đã compile và kiểm 11 mục trên Unity, `reports/research-20261219-u82.md`.
-   Thẻ Win chỉ còn ô `CLEAR` (bỏ `TNT BONUS`): Gemini xem bố cục thẻ có cần cân lại không (phần nhìn).
+## Đổi gì (gameplay, Game.cs + Hud.cs)
+1. **U-23b**: ở màn mở booster (L9 Ball, L19 Net, L31 Sky) sau khi CLAIM thẻ Unlocked: vào Plan + 0.6 s thì màn tối, chừa lỗ quanh chip booster mới, tay chỉ vào; mọi chạm khác bị nuốt (lớp trong suốt `swallow` + `TapCatch`), không kéo / zoom camera.
+   Chạm chip = dùng luôn (Ball: "Tap to swing", 2 cú), lưu `Intro(k).f = 1`. Rời màn trước khi chạm → lần sau vào màn đó ép lại. Không có chip / hết lượt 4 s → bỏ qua. Bench P không ép.
+2. **U-61a**: bó TNT vẽ to 2× (chỉ phần nhìn, điểm nổ / vòng / bench không đổi), tối thiểu 34 css px trên màn, tối đa ×2.2 như web. Số đếm ngược **3-2-1** (Hud `count`, dưới nút pause) khi BLAST. Huy hiệu tua nhanh **>>** (Hud `ff`, trên ray booster bên phải) trong lúc tua 3× sau dấu CLEARED.
 
-## Số đo Unity (Phone 1080×1920)
-- Compile 0 lỗi (cảnh báo chỉ ở `McpWatchdog.cs`, có từ trước); Console Play 0 error/0 warning.
-- **L10**: đứng yên 8 s 0/788 bond; khung Plan **x 0.143–0.933, y 0.184–0.814**; kiểu đặt–nổ–đặt tiếp (chạm `Game.Tap`) **10/10 thắng, TB 92.3, min 86.4**, 8/10 thắng ở đợt 2; đợt 1 36.8–48.8 % (chợ đổ trọn).
-  Rủi ro: sau khi chợ đổ, đống gạch che chân T → đợt 2 chỉ chạm được U; 2/10 lượt T còn đứng (17 %) mà vẫn thắng 86.4–86.6.
-- **U-82**: L1 +20, CLAIM +20 → `CLAIMED`; L5 lần đầu +20 +100 rương; cứu L1 "+1 TNT" / L3 "+3 TNT" giá 900; thiếu xu → nút mờ "+3 TNT (900 coins)"; Shop 900/750/900, Bundle 1450 "Unlocks at Level 9" (bấm không trừ xu), có Ball → +2 Ball, Net/Sky không mở; quà ngày +100; save cũ `upg.power=8` → TNT = `L.tnt`.
-- Save gốc trả lại nguyên văn (509 byte, level 8, 2165 xu). Unity đã thoát Play, không pause.
+## Đã kiểm trên Unity
+- Compile sạch; Console 0 error / 0 warning suốt Play.
+- L9 / L19: ép đúng chip, chạm BLAST/pause/giữa màn/chip khác không có tác dụng, chạm chip đúng → dùng; Ball 2 cú trừ 1.
+- P+B từ Home, ngay đợt 1: L1 97.43 %, L2 98.66 %, L3 99.83 %, L4 95.52 %, L5 94.67 %, L9 99.54 % (dải cũ: 96.5 / 98.5 / 98.5 / 98.8 / 96.1).
+- Cỡ TNT ở 1080×1920: 98–110 px (L1–4, L9); L5 58–67 px vì camera xa, đã chạm trần ×2.2 (giống web).
+- Save gốc trả lại đúng từng byte; đã thoát Play.
 
 ## Gemini cần test
-1. Compile/Console sạch; L1–5 P+B từ Home như cũ (U-82 không đổi vật lý; TNT = `L.tnt`).
-2. **L10** (`App.PlayLevel(9)`, restart Play vì level JSON cache): khung Plan trong x 0.05–0.95 y 0.10–0.90; chơi kiểu người chơi ≥ 10 lượt: đợt 1 chạm 4 TNT góc trái trước của mỗi nửa chợ (M trái, N giữa), BLAST; đợt 2 chạm chân tháp còn thấy, BLAST; thiếu thì đợt 3.
-   Đích luật L3+: 10/10 thắng, TB ≥ 90. Chấm phê: chợ sập về camera ở đợt 1; tháp ngã ở đợt 2; ghi số lượt T còn đứng khi thắng.
-3. **U-82**: chơi L1 thắng → thẻ Win không có `TNT BONUS`, xu +20, CLAIM +20; thua gần ở L3 → nút "+3 TNT" 900; Shop giá 900/750/900, Bundle 1450.
-4. PASS → lô L6–10 xong: thêm dòng QUEUE `U-77-L6-10 | gemini | ready` (tester UX/UI lô L6–10).
+1. Compile sạch; L1–5 P+B từ Home (P rồi B) ngay đợt 1, % trong dải trên; khung Plan như lần good trước (camera không đổi).
+2. Ảnh Plan sau khi đặt TNT ở L1, L2, L5: bó TNT đọc rõ, không che chân cột bên cạnh quá mức, lưng bó sát mặt toà (không lơ lửng).
+3. BLAST: số 3 → 2 → 1 dưới nút pause, mỗi số nảy, hết đếm thì tắt; không đè thanh %. Thắng L1: huy hiệu `>>` hiện khi tua, tắt khi hiện thẻ Win.
+4. Lưu save `blastRush.save.v2`; đặt `level = 8`, xoá `wreck` khỏi `bseen` / `bst` / `intro`; Home PLAY L9 → CLAIM → màn tối + tay trên chip Ball. Chạm BLAST / pause: không gì. Chạm chip: "Tap to swing". Trả save.
+   (Gọi `Save.Load` sẽ tăng `shop.sess` — để trả đúng từng byte thì gán `Save.D = JsonUtility.FromJson<SaveData>(raw)` + `PlayerPrefs.SetString`.)
+5. Phần nhìn (việc của Gemini nếu muốn, không chặn): tip "Tap building to place TNT" vẫn hiện dưới lớp tối lúc ép dùng (`L9-forced.png`), dễ gây nhầm; tay nằm sát mép phải (vẫn thấy đủ). Huy hiệu `ff` và số `count` đang là khung tối thiểu (pill tối + 2 tam giác; chữ trắng viền mực 50 px) — Gemini làm đẹp được, giữ tên object `ff` / `count`.

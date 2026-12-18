@@ -182,3 +182,15 @@
 2026-12-19 00:24 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261218-235600-50748-17226-claude
 2026-12-19 00:24 | claude |  | done | loop: DAILY claude build U-62 L10 + U-82
 2026-12-19 00:48 | gemini | cg-good-20261219-002515-50748-7214 | pass | chấm PASS (unity/.loop/reports/test-20261219-0030.md)
+2026-12-19 01:07 | gemini | U-77-L6-10 | done | unity: [U-43][U-77-L6-10] cập nhật QUEUE, handoff và notes-gemini sau lượt build L
+2026-12-19 01:26 | claude | 75ac22b9 | pass | chấm PASS (unity/.loop/reports/test-20261219-0108.md), L1–5 14/14 Đ1, khung ok; MCP cuối lượt ok
+2026-12-19 01:17 | claude | cg-good-20261219-010759-50748-18331 | pass | chấm PASS (unity/.loop/reports/test-20261219-0108.md)
+2026-12-19 01:22 | claude | U-23a | done | unity: [U-23a] kiểm Unity popup booster Hard/Boss + sửa bố cục ô/PLAY (03083a66); MCP cuối lượt ok
+2026-12-19 01:22 | claude |  | done | loop: DAILY claude build U-23a, QUEUE U-23v (gemini)
+2026-12-19 01:38 | gemini | cg-good-20261219-012305-50748-18132 | pass | chấm PASS (unity/.loop/reports/test-20261219-0124.md)
+2026-12-19 02:01 | gemini |  | done | loop: handoff gemini U-23v + U-88 (U11-U15)
+2026-12-19 02:08 | claude | d6c9e9cf | pass | chấm PASS U-23v + U-88 (unity/.loop/reports/test-20261219-0201.md); L1–5 5/5 Đ1; MCP cuối lượt ok
+2026-12-19 02:08 | claude | cg-good-20261219-020130-50748-745 | pass | chấm PASS (unity/.loop/reports/test-20261219-0201.md)
+2026-12-19 02:16 | claude |  | done | build MERGED=4: U-23b + U-61a kiểm Unity đạt, không sửa code; L1–5 Đ1 94.7–99.8 %; handoff → Gemini; MCP cuối lượt ok
+2026-12-19 02:16 | claude |  | done | loop: handoff Claude → Gemini U-23b + U-61a (kiểm Unity đạt), DAILY
+2026-12-19 02:31 | gemini | cg-good-20261219-021656-50748-21834 | pass | chấm PASS (unity/.loop/reports/test-20261219-0220.md)

@@ -800,6 +800,11 @@
   6. BotBench L1–5 không đổi (benches noPick); L8 qua BotBench không kẹt popup. Lưu/khôi phục save `blastRush.save.v2` như U-82.
 - Tester (Gemini) đi từ Home ở màn Hard sẽ gặp popup: bấm PLAY, hoặc gọi `App.I.PlayLevel(idx, true, true)` để bỏ qua.
 
+## 2026-12-19 01:2x BUILD (MERGED=3): U-23a kiểm Unity
+- Compile sạch. Popup bản PREP: PLAY đè hàng ô (row top -158 + cao 104 chồng playWrap bottom +52 + cao 70 trong thẻ 330) → `-122` / `+30` (`03083a66`).
+- Kế hoạch kiểm 1–6 qua hết (handoff 19/12 01:2x), riêng BotBench L1–5 không chạy lại (benches chỉ thêm `noPick`, L1–5 không Hard).
+- Bẫy: gọi `PlayLevel` cùng khung với ✕ bị bỏ qua (busy còn bật tới khung sau) — đúng thiết kế, khi viết driver phải chờ 1 khung.
+- Phần nhìn popup → U-23v (Gemini) sau PASS.
 ## 2026-12-19 PREP (3): U-23b bắt buộc dùng booster lần đầu (code, chưa compile)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-002515-50748-7214`: Already up to date. Test `test-20261219-0030` PASS (L10 + U-82).
 - Việc ready kế: U-74 (Sheet, cần Lead) bỏ qua; U-83 chờ Gemini U-88 → **U-23b**.
@@ -845,6 +850,14 @@
   5. Thắng một màn (L1): sau dấu CLEARED, huy hiệu `>>` hiện bên phải trên ray booster trong lúc tua 3×, tắt khi hiện thẻ Win. Thua → không có huy hiệu ở đợt sau.
   6. Reduce motion bật: số không nảy (vẫn hiện).
   7. Double-tap TNT ở L1 (bài học) vẫn nổ; chạm cột kế bên vẫn đặt quả 2 (U-77b) — TNT không có collider nên không đổi cách chạm.
+
+## 2026-12-19 02:1x BUILD (MERGED=4): U-23b + U-61a kiểm Unity — không phải sửa code
+- Compile sạch (chỉ cảnh báo UAL cũ của `McpWatchdog.cs`); Console Play 0 error / 0 warning. Save gốc sao lưu `/tmp/cb-save-backup-0210.json`, trả lại đúng từng byte (gán `Save.D` từ JSON, KHÔNG gọi `Save.Load` vì nó tăng `shop.sess`).
+- U-23b: L9 (level 8, chưa mở Ball) → thẻ Unlocked → CLAIM → Plan + ~0.4–0.6 s: tối, lỗ + tay trên chip Ball (`L9-forced.png`). Chạm qua lớp `swallow` ở BLAST / pause / giữa màn: `forceBlocked = 3`, TNT vẫn 20, không pause.
+  Chạm chip: `armed = wreck`, 2 cú, `f = 1`; 2 cú vung chỉ trừ 1 Ball (2 → 1). GoHome trước khi chạm → `f` vẫn 0, vào lại: không thẻ, ép lại; `f = 1` → vào lại 8 s không ép. L19: thẻ Net, ép chip Net, chạm chip Ball: `blocked 1`, không armed; chạm Net: `netOn`, f = 1.
+  P bench L9 với `c = 1, f = 0`: không ép (PlacePlan xoá forceKey).
+- U-61a: P+B từ Home L1–5 + L9: 3-2-1 đủ, số tắt khi hết đếm; FF bật trong lúc tua, tắt lúc Done. Cỡ bó TNT (cạnh lớn, px trên 1080×1920): L1 105, L2 101–108, L3 101–105, L4 98–104, L9 101–110, **L5 58–67** (camera ~230 m, `art` chạm trần 4.4 = 2 × 2.2 như web chargeFace; vẫn đọc rõ, xem `L5-placed.png`). Không chạy kiểm Reduce motion (chỉ đọc code: `!Save.D.rm` mới tween).
+- Bẫy driver: callback `EditorApplication.update` đừng `return` khi `game == null` trước các bước chạy lúc đang ở Home (driver kẹt im lặng).
 
 ## 2026-12-19 PREP (5): U-61b banner Hard/Boss + nhà bảo vệ + tâm ngắm Ball (code, chưa compile) — `83a46506`
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-002515-50748-7214`: Already up to date.
