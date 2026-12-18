@@ -122,3 +122,4 @@
 2026-12-18 13:24 | claude |  | done | loop: handoff U-62 bước 1 (phiếu L6–10) cho Gemini, DAILY
 2026-12-18 13:40 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-1329.md), trả về cg-pre-20261218-131729-19755-31659
 2026-12-18 14:30 | gemini | U-73 | done | unity: [U-73] art: áp bài học U-48 vào HUD thoáng, thẻ mở cơ chế v4, VFX vậ
+2026-12-18 14:5x | claude | U-73 | test PASS | chấm 03fd02ea: compile sạch, L1–5 từ Home 5/5 thắng đợt 1 (TB 95.1 %), khung 5/5 đạt, thẻ NEW v4 + glow + meter 0 % ok; report test-20261218-1430.md; MCP cuối lượt ok (CityBlastU duy nhất, không Play)
