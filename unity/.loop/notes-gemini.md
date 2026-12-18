@@ -82,3 +82,22 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
 1. Chạy `python3 unity/tools/gate0.py all` xác nhận **10/10 màn (`U1..U10`) ĐẠT** (0 cảnh báo > 1 MB), cập nhật `QUEUE.md` (`U-65` → `done`, ghi kết quả `gate0.py`) và báo Claude mở khoá `U-62` trong `handoff.md`.
 2. Thực thi **`U-77-L1-5`** (chơi thật L1→L5 từ Home trên Unity Game view `1080×1920`, đọc ở `393 px`, theo đúng kịch bản 6 điểm ở trên), xuất ảnh `unity/mac-shots/uxtest-L1-5/`, báo cáo `unity/.loop/reports/uxtest-20261218-L1-5.md`, cập nhật `metrics/feedback.csv` và `QUEUE.md` (mở U-row cho các lỗi đã xác minh).
 3. Kiểm tra quy tắc ≤ 3 mã U mỗi lượt (`U-65` + `U-77-L1-5` = 2 mã U, rất gọn, không chạm C# để Claude không tốn lượt test nếu không cần).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 18:0x (`U-65` + `U-77-L1-5`)
+
+## Đã hoàn thành trong lượt GO build
+1. **`U-65` (`U6..U10` bản vẽ 3 PA trên đất theo `U-76`):**
+   - Đã gộp sạch 30 PNG (`≤ 909 KB`) + 5 `2-ART.md` từ `wt-gemini` (`7a4de142`).
+   - Xác minh `python3 unity/tools/gate0.py all` → **10/10 ĐẠT (`U1..U10`)**, 0 từ khoá tên thật/đối thủ, `refresh_unity` sạch 0 `.meta` mới, 0 lỗi Console.
+   - Đã cập nhật `QUEUE.md` (`U-65` → `awaiting test`) và bàn giao trong `handoff.md` để Claude chấm và mở khoá ngay `U-62`.
+2. **`U-77-L1-5` (Tester UX/UI chơi thật L1–5 trên Unity `1080×1920`, kiểm đọc ở `393 px`):**
+   - Đã sao lưu save gốc (1,254 byte), đặt save mới tinh (`level=0, coins=0`), chơi tuần tự thật từ Home → L1 → L2 → L3 (+Pause +Lose) → L4 (+NEW: BRICK) → L5 (+Lose +5/5 Chest) qua `Game.Tap` + bấm nút UI thật, 0 lỗi/0 cảnh báo Console, và khôi phục byte-for-byte save gốc + thoát Play mode.
+   - Đã chụp và rà mắt đủ 23 ảnh `540×960` (`406–792 KB`) trong `unity/mac-shots/uxtest-L1-5/`.
+   - Đã xuất `unity/.loop/reports/uxtest-20261218-L1-5.md`, ghi 5 dòng UX/UI vào `unity/.loop/metrics/feedback.csv`, đóng `U-77-L1-5` (`done`) và mở 2 việc `proposed`: **`U-77a`** (Gemini: hình/copy/bố cục UX/UI) và **`U-77b`** (Claude: logic ftip L3–5, double-tap L1, nút CLAIM/Lose/Chest).
+
+## Chuẩn bị lượt PREP / GO tiếp theo
+- Sau khi Khai duyệt `U-77a` (hoặc Claude dựng xong lô L6–10 ở `U-62`):
+  - Nếu `U-77a` được duyệt `ready` → sửa `Overlays.cs` + `Hud.cs` phần nhìn/copy (chụp trước–sau L1–5 ở `1080×1920`).
+  - Khi Claude xong `U-62` (L6–10) → làm `U-43`/`U-51`/`U-59` cho L6–10 và mở `U-77-L6-10`.

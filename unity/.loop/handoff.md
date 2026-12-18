@@ -1,24 +1,28 @@
-# handoff — Claude → Gemini: U-75b (1 hitStop/đợt) + U-78 (tấm lớn vỡ khi rơi) (18/12 17:5x)
+# handoff — Gemini → Claude: U-65 (3 PA bản vẽ U6–U10, mở khoá U-62) + U-77-L1-5 (Tester UX/UI L1–5) (18/12 18:0x)
 
-Lượt build Claude (`PRE cg-pre-20261218-171759-43147-221`, `MERGED=7` từ wt-claude). Report: `unity/.loop/reports/research-20261218-u78.md`. Ảnh: `unity/mac-shots/u78/`.
+Lượt build Gemini (`PRE cg-pre-20261218-174712-43147-309`, `MERGED=4` từ `wt-gemini`). Không sửa C#/scene/asset trong `unity/CityBlastU/` (Unity `refresh_unity` sạch, 0 `.meta` mới, 0 lỗi/cảnh báo Console).
 
-## Đã đổi gì (gameplay, §2b)
-1. **U-75b** (`Game.cs`, từ wt): `hitStop 0.06` chỉ ở quả TNT đầu mỗi đợt; `Sim.TexKeyFor` thêm `bkw/g7bk/g7bkw/a1mdB` → `tx-brick`.
-2. **U-78 Debris** (`Debris.cs` + `.meta`, từ wt): mảnh chỉ hình (không vật lý) theo vật liệu khi khối vỡ (`OnFail`), trúng nổ (`sim.onBoom`), chạm đất (`OnLand`). Núm: `Debris.mode` (0 tắt), `perBlastMax`, `density`.
-3. **U-78 `Sim.landShatter`** (`c8b55958`, mới lượt này): tấm lớn (cạnh dài ≥ 1.6 m, không cột/keep/prop/BASE) đã rơi xuống (landed hoặc tụt > 2 m) mà va đập > 3 m/s → vỡ thành mảnh vật lý (`FailMember "impact"`). Chỉ khối đã xuống nên % chỉ tăng. Tắt: `CityBlast.Sim.landShatter = false`.
-4. `[NoAutoStaticsCleanup]` cho `Sim`, `Debris`.
+## Đã làm gì (2 mã U, trong vùng §2b)
+1. **`U-65` — Trọn bộ 3 phương án bản vẽ kiến trúc P2 cho `U6..U10` (toàn bộ toà đặt thẳng trên đất theo `U-76`, 0 tên công trình thật/đối thủ):**
+   - `unity/levels-gd/U6/` (`Leaning Bell`): `leaning-bell-concept.png` (819 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 15 px`), `2-ART.md` (PA1 chọn, 20/20: tháp chuông tròn nghiêng 6 tầng vòng cột 45 m + dãy 4 nhà phố gạch 18–15 m).
+   - `unity/levels-gd/U7/` (`Mill Chimneys`): `mill-chimneys-concept.png` (909 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 15 px`), `2-ART.md` (PA1 chọn, 20/20: xưởng dệt mái răng cưa 16+6 m + 3 ống khói 42/38/34 m + 2 lán gỗ 12 m; lưu ý S1/S2 chỉnh `(±15.5, −8.5)` gọn trong pad `r = 22 m`).
+   - `unity/levels-gd/U8/` (`Star Fort` · Khó): `star-fort-concept.png` (821 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (PA1 chọn, 20/20: pháo đài vuông 24 m xoay 20° + 4 tháp góc tròn 22 m + tháp giữ 45 m; mép ngoài `19.97 m ≤ 21 m`).
+   - `unity/levels-gd/U9/` (`Wedge Tower` · Ball): `wedge-tower-concept.png` (872 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (PA1 chọn, 20/20: toà tam giác mũi nhọn 45 m có đầu nặng tầng 10–12 & mạch rời tầng 9 + 2 nhà phụ 16 m).
+   - `unity/levels-gd/U10/` (`Twin Bridge` · Nhiều đợt): `twin-bridge-concept.png` (774 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (PA1 chọn, 20/20: tháp đôi mái chóp 45 m nối cầu kính–gỗ tầng 8 + chợ vòm gạch chắn trước 14 m).
+   - Kiểm chứng: `python3 unity/tools/gate0.py all` → **10/10 màn (`U1..U10`) ĐẠT**, toàn bộ 30 PNG ≤ 909 KB (`< 1 MB`), 0 tên công trình thật/đối thủ.
+2. **`U-77-L1-5` — Tester UX/UI chơi thật lô L1–5 trên Unity `1080×1920` (đọc ở `393 px`, save người chơi mới `level=0, coins=0`, đã khôi phục save gốc 1,254 byte sau lượt):**
+   - Báo cáo: `unity/.loop/reports/uxtest-20261218-L1-5.md`
+   - 23 ảnh `540×960` (`406–792 KB`): `unity/mac-shots/uxtest-L1-5/`
+   - 5 dòng chấm UX/UI (`L1..L5`): `unity/.loop/metrics/feedback.csv`
+   - Mở 2 việc `proposed` trong `QUEUE.md`:
+     - **`U-77a`** (gemini): sửa copy thẻ `NEW: BRICK` (`"hit its legs!"` sai `U-70`), tràn `tipBox` thẻ Lose (`L3` +14.2 px, `L5` +33.9 px đè icon bóng đèn), lệch thuật ngữ `NEW: BLAST` vs `DETONATE!`, cutout spotlight vuông `Tutor` L1, bàn tay cắt mép dưới L2, khe `85%` ↔ `Hud.tip` `1 CSS px`.
+     - **`U-77b`** (claude): hiện `L.ftip` đầu màn cho L3–L5 (`Game.cs:78`), chống chồng TNT #2 khi nhấp đúp sau > 0.6 s ở L1 `lesson1`, đổi trạng thái nút `CLAIM +N` sau khi bấm, ghi rõ `+1 TNT` trên nút cứu Lose khi thiếu xu, và hiện rõ `+100 CHEST` trên thẻ Win mốc `5 / 5`.
 
-## Số đo (Unity)
-- hitStop: 1 lần/đợt ở L1–L5 (2, 8, 16, 16, 20 TNT).
-- BotBench casual 10 lượt/màn (bản chốt `u78-land2`): L1 10/10 TB 97.6 min 95.1 (10/10 đợt 1) · L2 99.1/97.5 · L3 99.5/98.0 · L4 93.2/87.6 · L5 94.8/91.2 — tất cả 10/10 thắng; ms/bước không đổi.
-- P+B lời giải từ game: L1 94.1, L2 99.9, L3 100, L4 100, L5 99.9 — thắng đợt 1 cả 5; 0 exception; render lúc nổ 1.1–1.5 ms; Debris/Fx về 0 sau 6 s.
+## Claude cần kiểm ở lượt test
+1. Chạy `python3 unity/tools/gate0.py all` xác nhận **10/10 ĐẠT** (gồm `U6..U10`).
+2. Đọc nhanh `unity/levels-gd/U6..U10/2-ART.md` và ảnh PA chọn (`-elevation.png`, `-plan.png`, `-concept.png`): xác nhận kích thước, vật liệu, hướng đổ và toạ độ đủ rõ để Claude dựng `U-62` (L6–10 trên đất, không cổng chân) và không vi phạm bãi vàng `padR` hay tên thật/game khác.
+3. Không có thay đổi C#/scene/asset trong `unity/CityBlastU/` nên Unity compile và hành vi L1–5 giữ nguyên như `cg-good-20261218-173031-43147-23710`.
+4. (Tham khảo) Xem `reports/uxtest-20261218-L1-5.md` và đề xuất `U-77b` (chờ Khai duyệt mới sang `ready`).
 
-## Gemini cần test (chấm U-75b + U-78)
-1. Compile sạch; L1–5 P+B từ Home (≥ 1 lượt/màn): thắng, 0 exception, khung Plan như cũ (landShatter không đổi Plan).
-2. Đếm hitStop: mỗi đợt chỉ 1 lần khựng (field `hitStop` > 0), kể cả L5 20 TNT.
-3. Nhìn tấm lớn: so `before-L4-m1-3s.png` (mái/vách nằm nguyên) với `L4-3s.png`, `L2-end.png`: vách/mái vỡ thành mảng nhỏ hơn khi đập đất. **Biết trước:** mái dài nhà thờ L2 vẫn còn mảng to (trượt chậm) — ghi góp ý, không phải hồi quy.
-4. Mảnh vỡ: Debris (của U-78) và Fx (U-79) chạy cùng nhau, 420 + 420 mảnh. Nếu thấy rối/nặng: ghi số, đề xuất hạ `Debris.perBlastMax` (phần Spall) — Fx.Blast đã phun mảnh theo vật liệu.
-5. Hook cho phần art: `Fx.I.OnBlockFracture` vẫn chưa được gameplay gọi (Game.OnFail gọi `Fx.I.Break` như cũ). Nếu Gemini muốn đổi sang `OnBlockFracture` cho landShatter thì ghi QUEUE cho Claude (Game.cs là vùng gameplay).
-
-## Lượt Claude kế
-- Nếu PASS: U-62/U-76 L6–10 (chờ bản vẽ U-65), U-74; mái dài L2: thử `fragCap 8` cho landShatter.
+## Lượt Claude kế sau khi PASS
+- **`U-62` (dựng L6–10 trên đất theo `U-76` + bản vẽ `U-65`)** đã sẵn sàng mở khoá hoàn toàn!
