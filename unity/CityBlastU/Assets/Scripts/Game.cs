@@ -64,7 +64,7 @@ namespace CityBlast
         // U-61b: protected buildings (web buildShields groups) for the damage tags; the Ball reticle (web #bRet)
         class KeepGroup { public readonly List<Member> list = new List<Member>(); public Vector3 home; public int pct; }
         readonly List<KeepGroup> keepGroups = new List<KeepGroup>();
-        Vector3? retW; Vector2? retAt; bool retBad, retShown; int hudFrame;
+        Vector3? retW; Vector2? retAt; bool retBad, retShown, swinging; int hudFrame;
 
         public void Begin(int idx, LevelData level, CameraRig r, bool retry)
         {
@@ -96,7 +96,7 @@ namespace CityBlast
             if (L.hard || L.boss) Hud.I.HardBanner(true);
             Hud.I.KeepRules(sim.keepCount > 0 && (L.hard || L.boss));
             BuildKeepGroups();
-            retW = null; retAt = null; retBad = false; retShown = false; hudFrame = 0;
+            retW = null; retAt = null; retBad = false; retShown = false; swinging = false; hudFrame = 0;
             rig.reduceMotion = Save.D.rm;
             rig.topInsetPx = Hud.I.TopInsetCss * UI.Scale; rig.botInsetPx = Hud.I.BotInsetCss * UI.Scale;
             rig.Frame(sim, !retry);
@@ -262,7 +262,7 @@ namespace CityBlast
         // footprint's front), or where a refused tap landed (red, shaking) until the next swing. Hidden during the swing.
         void RetStep()
         {
-            bool on = phase == Phase.Plan && armed == "wreck" && ballSwings > 0 && !paused;
+            bool on = phase == Phase.Plan && armed == "wreck" && ballSwings > 0 && !paused && !swinging;   // hidden for the whole swing (WaveDone can drop back to Plan mid-swing, U-77d)
             if (!on)
             {
                 if (retShown && Hud.I != null) Hud.I.Reticle(false, Vector2.zero, false, 0);
@@ -878,7 +878,7 @@ namespace CityBlast
 
         IEnumerator Ball(Vector3 hit, float s)
         {
-            phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT;
+            phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             var camF = cam.transform.forward; camF.y = 0; camF.Normalize();
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * 1.925f;
             ball.GetComponent<MeshRenderer>().sharedMaterial = new Material(chargeMat) { color = C.Hex("#3A3D45") };
@@ -891,7 +891,7 @@ namespace CityBlast
             Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx(clang ? "clang" : "boom", 0.8f); rig.Boom(0.8f, 1);
             var p0 = ball.transform.position;
             yield return UI.Tween(1.2f, x => ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f - camF * 6f, x));
-            Destroy(ball);
+            Destroy(ball); swinging = false;
             stableT = 0; dudChecked = true;
         }
 

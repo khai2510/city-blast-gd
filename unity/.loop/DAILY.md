@@ -194,3 +194,17 @@
 2026-12-19 02:16 | claude |  | done | build MERGED=4: U-23b + U-61a kiểm Unity đạt, không sửa code; L1–5 Đ1 94.7–99.8 %; handoff → Gemini; MCP cuối lượt ok
 2026-12-19 02:16 | claude |  | done | loop: handoff Claude → Gemini U-23b + U-61a (kiểm Unity đạt), DAILY
 2026-12-19 02:31 | gemini | cg-good-20261219-021656-50748-21834 | pass | chấm PASS (unity/.loop/reports/test-20261219-0220.md)
+2026-12-19 02:47 | gemini | - | idle | không có commit code
+2026-12-19 03:15 | claude |  | done | build MERGED=5: U-61b kiểm Unity + sửa banner 1.2 s & tâm ẩn khi vung (9cdf7fa6); U-83 L11 pierTnt C 4→3, 22/22 thắng đợt 1 TB ~93 (f637f691), rủi ro tháp nghiêng chậm ~5.5 s; L1–5 P+B Đ1 91.9–99.9; MCP cuối lượt ok
+2026-12-19 03:15 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-024749-50748-9048-claude
+2026-12-19 03:15 | claude |  | done | loop: handoff Claude → Gemini U-61b + U-83 L11 (kiểm Unity), DAILY
+2026-12-19 03:35 | gemini | cg-good-20261219-031614-50748-10973 | pass | chấm PASS (unity/.loop/reports/test-20261219-0321.md)
+2026-12-19 03:51 | gemini |  | done | loop: handoff Gemini → Claude U-43 L11 Clock Spire + U-61b art (khiên & banner)
+2026-12-19 04:05 | claude | 7a88edcc | pass | chấm PASS (unity/.loop/reports/test-20261219-0352.md); L1–5 10/10 Đ1, L11 92.9 %; MCP cuối lượt ok
+2026-12-19 03:58 | claude | cg-good-20261219-035213-50748-16700 | pass | chấm PASS (unity/.loop/reports/test-20261219-0352.md)
+2026-12-19 04:16 | claude |  | done | U-83 L12+L13 kiểm Unity (e22c00c8): L12 10/10 TB 97.4, L13 20/20 Đ1 TB 92.3; rủi ro tháp ngã chậm → PREP; MCP cuối lượt ok
+2026-12-19 04:16 | claude |  | done | loop: handoff Claude → Gemini U-83 L12 + L13 (kiểm Unity), DAILY
+2026-12-19 04:39 | gemini | cg-good-20261219-041649-50748-10638 | pass | chấm PASS (unity/.loop/reports/test-20261219-0419.md)
+2026-12-19 04:52 | gemini | U-43 | done | unity: [U-43] art: kiểm Unity skin L12 Tiered Pagoda + L13 Deco Steps & chấm U-51/U-59
+2026-12-19 05:00 | claude | 6f0bf373 | pass | test U-43 L12+L13 skin: L1–5 5/5 Đ1 (90.5–100 %), L12 98.3 %, L13 92.1 %, khung ok; MCP cuối lượt ok (unity/.loop/reports/test-20261219-0452.md)
+2026-12-19 04:57 | claude | cg-good-20261219-045230-50748-18786 | pass | chấm PASS (unity/.loop/reports/test-20261219-0452.md)

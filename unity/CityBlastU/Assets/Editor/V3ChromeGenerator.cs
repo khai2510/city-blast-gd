@@ -219,6 +219,7 @@ namespace CityBlast.EditorTools
             Save(UiDir, "ui-ic-white-sound.png", MakeSpeakerIcon(96));
             Save(UiDir, "ui-ic-white-music.png", MakeMusicIcon(96));
             Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(96));
+            Save(UiDir, "ui-ic-white-warn.png", MakeWarnIcon(96));
             Save(UiDir, "ui-ic-white-motion.png", MakeMotionIcon(96));
 
             WriteHardBossChrome();
@@ -696,6 +697,15 @@ namespace CityBlast.EditorTools
             t.SetPixels(px); t.Apply(); return t;
         }
 
+        [MenuItem("CityBlast/Generate U-61b Icons")]
+        public static void GenerateU61bIcons()
+        {
+            Save(UiDir, "ui-ic-white-shield.png", MakeShieldIcon(96));
+            Save(UiDir, "ui-ic-white-warn.png", MakeWarnIcon(96));
+            AssetDatabase.Refresh();
+            Debug.Log("[V3ChromeGenerator] Generated U-61b shield & warning icons!");
+        }
+
         static Texture2D MakeShieldIcon(int n)
         {
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
@@ -704,16 +714,75 @@ namespace CityBlast.EditorTools
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
-                    float dx = Mathf.Abs(x - c0), dy = y - c0;
-                    // Smooth rounded top + gently curved tapered shield bottom
-                    float dTop = dy - 0.28f * n;
-                    float dSide = dx - 0.27f * n;
-                    float dTaper = ((dx - 0.02f * n) * 0.34f - (dy + 0.33f * n) * 0.25f) / 0.422f;
-                    float dBot = -0.33f * n - dy;
-                    float d = Mathf.Max(Mathf.Max(dTop, dSide), Mathf.Max(dTaper, dBot));
+                    float sx = (x - c0) / n;
+                    float ax = Mathf.Abs(sx);
+                    float sy = (y - c0) / n;
+
+                    // Classic peaked heraldic heater shield: arched crest top, wide shoulders, smoothly curved lower point
+                    float topY = 0.375f - 0.255f * ax;
+                    float tBody = Mathf.Clamp01((0.285f - sy) / 0.680f);
+                    float halfW = 0.345f * (1f - 0.10f * tBody - 0.90f * tBody * tBody);
+                    float dTop = (sy - topY) * 0.96f;
+                    float dSide = (ax - halfW) * (0.78f + 0.22f * (1f - tBody));
+                    float dBot = -0.395f - sy;
+                    float dOuter = Mathf.Max(Mathf.Max(dTop, dSide), dBot) * n;
+
+                    // Carve right interior half (leaving thick 0.105n outer rim + solid left half) so it reads unmistakably as a shield even at 17 px
+                    float rim = 0.105f * n;
+                    float dInner = Mathf.Max(dOuter + rim, (0.012f - sx) * n);
+                    float d = Mathf.Max(dOuter, -dInner);
                     px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
                 }
             t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D MakeWarnIcon(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var px = new Color[n * n];
+            float c0 = (n - 1) * 0.5f;
+            // Rounded equilateral warning triangle with bold transparent '!' cutout (filled cleanly by CartoonOutline underneath)
+            float ax = 0f, ay = 0.33f * n;
+            float bx = -0.37f * n, by = -0.28f * n;
+            float cx = 0.37f * n, cy = -0.28f * n;
+            float cornerR = 0.068f * n;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float dx = x - c0, dy = y - c0;
+                    float dTri = SdTriangle(dx, dy, ax, ay, bx, by, cx, cy) - cornerR;
+                    float dStem = SdSegment(dx, dy, 0f, 0.155f * n, 0f, -0.040f * n) - 0.048f * n;
+                    float dDot = Mathf.Sqrt(dx * dx + (dy + 0.168f * n) * (dy + 0.168f * n)) - 0.052f * n;
+                    float dBang = Mathf.Min(dStem, dDot);
+                    float d = Mathf.Max(dTri, -dBang);
+                    px[y * n + x] = new Color(1, 1, 1, SmoothAlpha(d));
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static float SdTriangle(float px, float py, float ax, float ay, float bx, float by, float cx, float cy)
+        {
+            float e0x = bx - ax, e0y = by - ay;
+            float e1x = cx - bx, e1y = cy - by;
+            float e2x = ax - cx, e2y = ay - cy;
+            float v0x = px - ax, v0y = py - ay;
+            float v1x = px - bx, v1y = py - by;
+            float v2x = px - cx, v2y = py - cy;
+            float t0 = Mathf.Clamp01((v0x * e0x + v0y * e0y) / (e0x * e0x + e0y * e0y));
+            float t1 = Mathf.Clamp01((v1x * e1x + v1y * e1y) / (e1x * e1x + e1y * e1y));
+            float t2 = Mathf.Clamp01((v2x * e2x + v2y * e2y) / (e2x * e2x + e2y * e2y));
+            float pq0x = v0x - e0x * t0, pq0y = v0y - e0y * t0;
+            float pq1x = v1x - e1x * t1, pq1y = v1y - e1y * t1;
+            float pq2x = v2x - e2x * t2, pq2y = v2y - e2y * t2;
+            float s = Mathf.Sign(e0x * e2y - e0y * e2x);
+            float d0 = pq0x * pq0x + pq0y * pq0y;
+            float d1 = pq1x * pq1x + pq1y * pq1y;
+            float d2 = pq2x * pq2x + pq2y * pq2y;
+            float dist = Mathf.Sqrt(Mathf.Min(d0, Mathf.Min(d1, d2)));
+            float s0 = s * (v0x * e0y - v0y * e0x);
+            float s1 = s * (v1x * e1y - v1y * e1x);
+            float s2 = s * (v2x * e2y - v2y * e2x);
+            return (s0 > 0f && s1 > 0f && s2 > 0f) ? -dist : dist;
         }
 
         static Texture2D MakeMotionIcon(int n)

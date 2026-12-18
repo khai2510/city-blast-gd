@@ -387,7 +387,7 @@ const U10 = {
 const U11 = {
   name: 'Clock Spire', bp: 'U11', slot: 11, tier: 'R', f: 9, kind: 'scene', hero: 'C,P,Q,R', heroId: 'U-U11', teaches: 'sweep',
   target: 0.85, yaw: 0, d: 1,
-  base: { C: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  base: { C: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
   pattern: 'ground, brick, many bombs, rest: a square Gothic brick clock tower with a heavy clock room and a slate spire at the head of a row of brick town houses; four TNT on its mid pier on the row side and it falls down the row',
   parts: [

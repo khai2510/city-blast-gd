@@ -909,6 +909,18 @@
 6. Phê: tháp ngã ≤ 2.5 s, đập ≥ 2 mái (phiếu cổng 7). Ảnh `mac-shots/u83/L11-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u83.md` mục L11.
 - Tiếp (PREP sau): L12 Tiered Pagoda, L13 Deco Steps, L14 Dome Opera (Khó), L15 Fire Hall (toà xanh) theo cùng ràng buộc đổ +x/+z.
 
+## 2026-12-19 03:1x BUILD (MERGED=5): U-61b + U-83 L11 kiểm Unity
+- Compile sạch (chỉ UAL cũ `McpWatchdog.cs`); Console Play 0 error / 0 warning. Save gốc `/tmp/cb-save-backup-0300.json` (654 byte) trả lại đúng từng byte qua `Save.D = FromJson` + `Save.Write` (key `blastRush.save.v2`).
+- L1–5 P+B từ Home: 94.4 / 99.9 / 91.9 / 99.2 / 95.1, đều đợt 1; không banner / chip / tâm.
+- U-61b: **sửa 2 lỗi** (`9cdf7fa6`): (1) banner tắt ở 0.47 s trên L8: `HardBanner` gọi trong khung dựng màn, cả thời gian dựng rơi vào delta đầu của `UI.Tween` → `BanRun` bỏ 1 khung; sau sửa L8/L28/L30 tắt ở 1.21–1.22 s.
+  (2) tâm ngắm hiện lại giữa cú vung: `WaveDone` trả true ngay khi Ball bắt đầu (stableT > 0.5 từ trước, `lastBlastT` cũ) → `WaveEnd` về Plan, `wave++`, toast "Hit what still stands." (= lỗi U-77d mục 2, chưa sửa vì chờ Khai) → thêm cờ `swinging` (đặt trong `Ball`), `RetStep` tắt khi đang vung.
+  Kiểm: L28 dời 2 khối keep → chip đỏ "100%" cạnh thanh %, nhãn cam trên toà (`L28-chip.png`); L15 (thường) nhãn "100%", không chip (`L15-keeptag.png`); L9 Ball: tâm "2" ở mặt trước toà, chạm trời → đỏ + rung + toast (`L9-reticle-miss.png`), chạm toà → ẩn suốt cú vung, 1 cú thắng 100 % → tắt ở Done.
+  Chưa kiểm: Pause khi đang ngắm, Reduce motion, chạm toà xanh khi ngắm (đọc code: `UseBoosterAt` keep → `RetRefuse`).
+- U-83 L11: khung x 0.122–0.862 y 0.161–0.866; đứng yên 9 s 0 bond, drift 0.022. Bản PREP (pierTnt C 4): 10/10 thắng TB 94.0 nhưng **3/10 đợt 1 tháp đứng (2.9 %)**, cần đợt 2.
+  → `pierTnt` C 4→3 (`f637f691`): web 92.7 %, spread TB 90.5 min 86.3; Unity 12 + 10 lượt = **22/22 thắng ngay đợt 1**, TB 93.3 / 92.7, min 86.4. Bài sai z+ 4 TNT: 59.8 / 54.7 / 56.7 (< 60).
+- **Rủi ro phê (cổng 7 "tháp ngã ≤ 2.5 s" chưa đạt):** đo phòng đồng hồ theo thời gian: chân C gãy hết ≤ 0.7 s nhưng 4 tường trệt `bkw` phía x− / z (skin chỉ chết theo chân GẦN) đỡ sàn `a1mdB` → tháp xoay quanh tường x− như bản lề,
+  bò 0.2–1.4 m/0.5 s, TIMBER ~5.5 s, đỉnh < 12 m ~9.4 s (game time từ BLAST). Đã thử `shove` 5 và `hold: 0` (chân xa chết 0.7 s): **không đổi** (tường vẫn đỡ) → trả về.
+  PREP tới: builder `g7uClockSpire` — tường tầng trệt thành decor (kd trên chân) hoặc `split`/skin để tường x− chết theo; đo lại web (plan, spread, bài sai) + Unity thời gian ngã. L6 cùng công thức: nên đo luôn.
 ## 2026-12-19 PREP (7): U-83 L12 Tiered Pagoda dựng (web) + xuất L12.json (chưa Unity) — `fcd9b536`
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-021656-50748-21834`: Already up to date. Report mới nhất `test-20261219-0220` PASS.
 - Builder mới `g7uPagoda` (g7u.js, cuối file): tầng trệt gạch 3×3 trụ 9 × 10 m (cột gỗ đỏ, cửa lưới), rồi mỗi tầng: hộp mái ẩn `g7uPgRoof` (×0.45 gạch, nhô 1 m, dày 0.8)
@@ -1022,3 +1034,10 @@
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u15.html 15` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u15.html 15 [20]`;
   probe % từng toà + trường (`K`) mỗi đợt: `/tmp/cbwt/p15/probe.js <html> 15 <n>` (W2='[[…]]' thay solW).
 - Lô L11–15 dựng web xong (chưa Unity cả 5). Tiếp: kiểm Unity L11→L15 ở lượt build; rồi Gemini tester UX/UI lô L11–15 (U-77); PREP sau: phiếu lô L16–20.
+
+## 2026-12-19 04:0x BUILD (MERGED=4): U-83 L12 + L13 kiểm Unity — `e22c00c8`
+- Compile sạch (không đổi C#). Driver Play + `EditorApplication.update` (gọi `Game.Place` riêng từng TNT theo `plan`, đợt sau đặt phần plan còn lại / fallback 3 TNT chân thấp nhất x+ toà còn đứng). Save 654 byte trả lại khớp.
+- L11 mốc 10/10 đợt 1 TB 93.8. **L12** khung x 0.073–0.915 y 0.194–0.865; đứng yên 0 bond; 2 đợt (P x+ rồi B) 10/10 thắng TB 97.4, 4/10 thắng ngay đợt 1. **L13** khung x 0.163–0.846 y 0.179–0.868; đứng yên 0 bond; 4 TNT A x+ 20/20 thắng đợt 1 TB 92.3/92.4 min 89.6, domino A→B→C mọi lượt.
+- **Không đổi gì** (số đạt luật L3+). Chưa đo bài sai L12/L13 và cách khác L12 (z+ rồi H).
+- **Rủi ro phê chung L11–13**: tháp bò ~2 s mới nghiêng, ngã 6.5–9 s. L13: 4 TNT chân giữa x+ chỉ giết trụ 7 (+ 2 tấm `bkw` x+); trụ góc x+ 6/8 cách 4.5 m > R 3.8 còn hp 798 → tháp tựa 8 trụ.
+  PREP tới (builder chung g7u.js): đưa trụ góc x+ vào bán kính TNT chân giữa (nhịp ≤ 3.4 m / lưới 3×2 / `weak` / split) cho L11, L12, L13; đo lại web (plan, spread, bài sai) rồi Unity (thời gian ngã + 10 lượt).

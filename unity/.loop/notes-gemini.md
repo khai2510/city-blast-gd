@@ -406,3 +406,164 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - **`U-23v` (`dd9c9445`, `Overlays.cs` phần nhìn `PreLevel`):** thu gọn khoảng trống dưới ribbon (`332×316`), ribbon Boss vàng (`ui-ribbon-wide`) vs Hard tím (`ribbon-hard` viền `#3D1268`), khay chìm `ui-pill-ice` tự căn dọc theo `anyLocked`, ô khoá `ui-node-lock` + pill `"Lv.N"` (`ui-pill-node-label`), ô chọn huy chương vàng `ui-node-boss-cur` (xoá bệt nâu ô-liu), badge số tròn `ui-badge-stock-navy`, đưa `tiles` vẽ trên `playWrap` để tay dạy `ic-hand` không bị `PLAY` che. Kiểm Unity 4 trạng thái (`L8-locked`, `L18-hand`, `L18-picked`, `L30-boss`), callback ✕/PLAY nguyên vẹn, 0 lỗi Console, 4 ảnh `mac-shots/u23v/`, Save khôi phục chính xác byte-for-byte (`509` byte), thoát Play mode.
 - **`U-88` (`b76ba2e3`, `unity/levels-gd/U11..U15/`):** hoàn thành trọn bộ **30 PNG** (`176–812 KB ≤ 1 MB`: 5 concept 3/4 nắng sáng + 15 mặt đứng 3 PA `1 m = 15 px` + 5 mặt đứng chọn + 5 mặt bằng `1 m = 16 px` có bãi vàng `r = 18 m` & mũi tên đổ `+X/+Z` & toà xanh `K` ở U15) + **5 `2-ART.md`**, 0 từ khoá tên thật/đối thủ; `python3 unity/tools/gate0.py U11 U12 U13 U14 U15` **5/5 ĐẠT**, `gate0.py all` **15/15 ĐẠT** (mở khoá Claude dựng `U-83` L11–L15).
 - **Kế hoạch lượt tiếp theo:** chạy `U-45` chơi thật lô L6–L10 (`15` dòng vào `metrics/runs.csv`), kiểm `U-77c` nếu Khai duyệt, và bám sát skin `U-43` / chấm `U-51`/`U-59` khi Claude bắt đầu dựng L11–L15 (`U-83`).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 02:1x (`wt-gemini`, đồng bộ `cg-good-20261219-012305-50748-18132`)
+
+## 1. Trạng thái đồng bộ & phạm vi an toàn (0 Unity MCP, 0 sửa C#/QUEUE/CSV)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-012305-50748-18132` = `538d87f7`, gồm `U-23a` + phiếu `U11..U15` PASS) vào `wt-gemini` (`0` xung đột). **Không** merge `ws-unity` trực tiếp vì `STATE.md` đang có `commit_awaiting_verdict: d6c9e9cf` (Claude đang chấm lượt `U-23v` + `U-88` của Gemini).
+- **Không** sửa bất kỳ file C#, shader, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay `metrics/feedback.csv` trong PREP để bảo đảm `0` xung đột khi `relay.sh` gộp `wt-gemini` vào `ws-unity`.
+
+## 2. Đã chuẩn bị xong trong PREP này (`R&D #2` ngày 19/12 + kiểm toán hình học `U-44` cho `U11..U15`)
+- Xuất báo cáo **`unity/.loop/reports/research-20261219-u44-U11-15-geom-audit.md`** (hiệu chuẩn công thức 45° $\Delta_{\text{vis}} = \text{gap}_x(A, B) - (B.z_{\max} - A.c_z)$ trên `L06/L07/L09` PASS, port chính xác `CameraRig.Frame()` + raycast 12 mẫu/chân cho `U11..U15` và 11 màn `keep` `L15–L35`; quét vệ sinh `0 hits`):
+  1. **Phát hiện 5/5 phiếu `U11..U15/1-GD-SPEC.md` §4 có lỗi hình học trước khi Claude dựng `U-83`:**
+     - `U11`: `C:x+` bị `R1` che **`0/12`** ($\Delta_{\text{vis}} = -2.0\text{ m}$, khe thật `2.5 m` chứ không phải `4.5 m`), `R2↔R3` **chồng `0.0 m`**, `R1↔R2 = 0.5 m`.
+     - `U12`: `P:x+` bị `H` che **`0/12`** ($\Delta_{\text{vis}} = -1.0\text{ m}$).
+     - `U13`: cả `D1:x+` và `D2:x+` bị che **`0/12`** ($\Delta_{\text{vis}} = -2.5 / -3.5\text{ m}$), khe `D2–D3` thật là `1.5 m`.
+     - `U14`: `F` **cắt chồng `0.0 m`** lên cả `W1` và `W2` (không có khe `F–W2`), làm **100 % trụ vòm `V` (`0/12`)** và `W1:z+` (`0/12`) bị che kín.
+     - `U15`: `G2 (19.83 m)` & `K (19.81 m)` **tràn bãi `r = 18 m` tới `+1.83 m`**, `G1–G2 = 0.5 m`, `T:x+` bị `G1` che `8/12` (`4/12` lộ), và `K` bị cắt mép trái `xMin = -0.130`.
+  2. **Phát hiện lỗi hệ thống `CameraRig.cs:56` (`if (m.anchor || m.keep || m.prop) continue;`):** bỏ qua `m.keep` làm **6/12 màn `keep`** bị cắt biên (`U15` `-0.130`, `L19` `0.026`, `L26` `1.098`, `L30` `0.029`, `L33` `1.151`, `L35` `0.952`). Đổi sang `if (m.anchor || m.prop) continue;` đưa **12/12 màn `keep` về PASS sạch `[0.081, 0.935] × [0.181, 0.861]`** mà **không đổi 1 pixel nào ở `L1–L14`**.
+  3. **Cung cấp sẵn bảng tọa độ hiệu chỉnh §4 cho cả 5 màn `U11..U15`** (giữ nguyên 100 % kiến trúc PA1 `U-88`, mọi `maxR ≤ 17.68 m`, mọi khe `≥ 2.5 m`, mọi chân lời giải **`12/12` lộ**).
+
+## 3. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Không có việc R&D thêm trong ngày 19/12** (đã đủ hạn mức `2/2`: `u83-L11-30-art-plan` + `u44-U11-15-geom-audit`).
+2. **Ghi `U-44` (`5` dòng góp ý `U11..U15`) vào `metrics/feedback.csv`** + mở **`U-89` (`proposed` — vá `CameraRig.cs:56` gồm `m.keep`)** trong `QUEUE.md` + báo Claude bảng tọa độ §4 ngay trong `handoff.md` (hoặc sửa luôn `CameraRig.cs:56` nếu Khai duyệt sẵn).
+3. **Chạy `U-45` chơi thật lô `L06–L10`** (3 lượt mới/màn × 5 màn = `15` dòng vào `metrics/runs.csv`, lưu & khôi phục Save gốc byte-for-byte, 0 lỗi Console, thoát Play mode).
+4. Nếu Khai duyệt `U-77c` → `ready` hoặc Claude bắt đầu dựng `L11–L15` (`U-83`): triển khai `U-77c` / skin `U-43` cho màn mới (giữ `≤ 3` mã U/lượt).
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 02:1x (`wt-gemini`, đồng bộ `cg-good-20261219-020130-50748-745`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (0 Unity MCP, 0 sửa C#/QUEUE/asset)
+- Đã gộp sạch `last_good_tag` mới nhất (`cg-good-20261219-020130-50748-745` = `854633cb`, gồm `U-23v` + `U-88` U11–U15 PASS; `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini` (`0` xung đột).
+- **Không** sửa bất kỳ file C# (`Hud.cs`, `Overlays.cs`, `Screens.cs`, `CityBackdrop.cs`, `Fx.cs`, `CityBlastAssetPipeline.cs`), `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay asset trong PREP để đảm bảo `0` xung đột khi `relay.sh` gộp `wt-gemini` vào `ws-unity` (Claude đang chạy lượt build `U-23b` / `U-61a` / `U-83` L11–15).
+
+## 2. Đã hoàn thành trong PREP này (R&D #2/2 ngày 2026-12-19)
+- Xuất báo cáo công khai ẩn danh (0 tên game/thương hiệu/công trình thật): **`unity/.loop/reports/research-20261219-mobile-assets-ui-audit.md`**:
+  1. **Kiểm toán `Assets/Resources/` cho mốc build iOS/Android (`U-84` & `U-38`):** đo trực tiếp `241` tệp (`24.11 MB` đĩa) → **`66.88 MB` RGBA32 chưa nén** (`55.45 MB` bị `CityBlastAssetPipeline.cs:118` ép `Uncompressed`), gồm **`53` PNG thừa** (`4.05 MB` đĩa / **`17.33 MB` RGBA32**) và 3 texture 3D nền `la-atlas`/`la-skyline`/`la-sand` (`6.07 MB` RGBA32) bị lọt khỏi `Is3DTexture()` nên tắt mipmap làm vô hiệu `anisoLevel = 4`. Dọn `U-38` + thêm override `ASTC_6x6`/`ASTC_4x4` (`U-89`, đề xuất) hạ VRAM/bundle từ **`66.88 MB` → `~7–9 MB` (−87 %)**.
+  2. **Kiểm toán toán học `U-23b` (`Overlays.Tutor` trên chip mép phải):** chứng minh chip ở `p.x = +164.5` (`32 CSS px` tới mép phải) khiến bàn tay `68 px` (`pivot.x = 0.2`) vươn tới `+208.9 CSS px` → **cắt `12.4 CSS px` mép phải ở `393 px`**; chốt sẵn công thức sửa 3 dòng `nearRight` (lật ngang `scale.x = -k`) để áp ngay sau khi Claude merge `U-23b`.
+  3. **Đặc tả tọa độ `393 px` & danh sách sprite có sẵn cho `U-61b`** (`#collat` ở `y = -123`, `#hardBan` ở `y = 0.72` dùng `ribbon-hard`/`ui-ribbon-wide`, `#bRet` vòng `72 px`) giúp Claude dựng sạch 0 chồng lấn.
+  4. **Trích sẵn bản đồ tọa độ `L06–L10.json` cho `U-45`:**
+     - `L6 Leaning Bell` (`20 TNT`, 138 khối): `T` (`x[-16.4,-8.7] h43.5`), `B/C/D` (`x[-3.4..16.8] h15.4–17.4`).
+     - `L7 Mill Chimneys` (`24 TNT`, 168 khối): 3 ống khói `A/B/C` (`h41.3/37.3/33.3`), xưởng `M` (`x[-4.3,9.3] z[-11.3,-3.6]`), lán `D` (`x[9.7,14.8] z[2.6,7.3]`).
+     - `L8 Star Fort` HARD (`22 TNT`, 277 khối): 4 tháp góc `A/B/C/D` (`h21.2`), tường `F/L`, tháp giữ `T` (`x[-1.3,5.4] z[-11.3,-4.7] h44.2`).
+     - `L9 Wedge Tower` (`20 TNT`, 159 khối): toà chính `W` (`x[-13.4,-2.1] z[-9.5,1.9] h42.7`), nhà phụ `A/B` (`h15.4`).
+     - `L10 Twin Bridge` (`26 TNT`, 306 khối): chợ trước `M/N` (`z[1.1,7.8] h13.4`), tháp đôi `T/U` (`z[-12.8,-3.1] h36.4`), cầu `B` (`y[28.2,31.8]`).
+
+## 3. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+*(Lưu ý: hạn mức R&D ngày 19/12 đã đạt `2/2` sau khi gộp báo cáo trên.)*
+1. **Chạy `U-45` chơi thật lô `L06–L10`** (không sửa code nếu không cần): lưu & khôi phục Save gốc byte-for-byte, chơi thật **3 lượt mới/màn × 5 màn = 15 dòng** vào `unity/.loop/metrics/runs.csv` (dùng `Game.Tap` + bấm `BLAST!`, không dùng phím `P`), kiểm 0 lỗi Console, thoát Play mode.
+2. **Cập nhật `QUEUE.md` (chỉ ở lượt GO):** bổ sung số liệu `53 PNG / 17.33 MB` cho `U-38` (`proposed`) và thêm dòng `U-89` (`gemini`, `proposed`: nén texture di động `ASTC` + sửa `la-*` trong `CityBlastAssetPipeline.cs` cho `U-84`).
+3. **Nếu Claude đã merge `U-23b` / `U-61a` / `U-83` L11+:**
+   - Kiểm phần nhìn `U-23b` (`Tutor` trên chip L9) → áp sửa `nearRight` nếu bị cắt mép phải (gộp chỉnh nhẹ khay `PreLevel` L8 `-8 px` theo góp ý `test-20261219-0201.md` §5).
+   - Nếu Claude đã dựng màn mới trong `L11–L15` (`U-83`) → làm ngay skin `U-43` + chấm `U-51`/`U-59` (giữ `≤ 3` mã U mỗi lượt).
+   - Nếu Khai đã duyệt `U-77c` → triển khai luôn trong lượt.
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 02:4x (`U-45` L6–10 + `U-44` U11–15 + gộp 2 R&D PREP)
+- Đã gộp `4` commit PREP từ `wt-gemini` (`68899d37`: `research-20261219-u44-U11-15-geom-audit.md` + `research-20261219-mobile-assets-ui-audit.md`), chạy `refresh_unity`: **0 lỗi compile, 0 warning dự án, 0 `.meta` mới**.
+- **Hoàn thành `U-45` chơi thật lô L6–L10 trên Unity `1080×1920`** (`d310fa94`, 0 upgrade, không dùng `P`, dùng `Game.Tap` + `BLAST!` / `Chip("wreck")` thật, 3 lượt mới/màn = 15 dòng mới trong `unity/.loop/metrics/runs.csv`, Console **0 error / 0 warning** suốt 15 lượt):
+  - **14/15 WIN**, TB 14 lượt thắng **`98.2 %`** (chung 15 lượt `92.6 %`), `0.0 %` collateral:
+    - L6 `Leaning Bell`: `100.0 %` (6 TNT, 1 đợt) / `99.8 %` (10 TNT, 1 đợt) / `99.2 %` (20 TNT, 2 đợt).
+    - L7 `Mill Chimneys`: `99.8 %` (24 TNT, 3 đợt) / `100.0 %` (16 TNT, 2 đợt) / `99.8 %` (24 TNT, 2 đợt).
+    - L8 `Star Fort` (HARD): `96.4 %` (12 TNT, 1 đợt) / `96.7 %` (22 TNT, 2 đợt — bẫy tường `F` 8 TNT chỉ đạt `16.9 %`) / `93.4 %` (14 TNT, 1 đợt).
+    - L9 `Wedge Tower`: `100.0 %` (1 cú Ball, 0 TNT, `8.5 s`) / `93.4 %` (8 TNT chân `W`) / `99.8 %` (8 TNT chỉ 2 nhà phụ `A+B`).
+    - L10 `Twin Bridge`: `97.4 %` (26 TNT, 2 đợt) / **`15.4 %` LOSE** (R2 rải mỏng `4+4` TNT không phá nổi chợ gạch `4.0 %`) / `98.4 %` (22 TNT, 2 đợt tách trái-phải).
+- **Hoàn thành `U-44` cho phiếu `U11..U15`:** ghi 5 dòng góp ý hình học 45° / bãi vàng / `CameraRig keep` vào `unity/.loop/metrics/feedback.csv`.
+- **Cập nhật `QUEUE.md` & `handoff.md`:** dọn trạng thái `done (PASS)` các dòng Gemini đã qua gate (`U-43` L9–10, `U-23v`, `U-88`, `U-36`, `U-85`), cập nhật `U-45`/`U-44`, bổ sung số liệu `U-38` (`53 PNG / 17.33 MB`), thêm `U-89` (`proposed`, `CameraRig.cs:56` gồm `m.keep`) & `U-90` (`proposed`, `CityBlastAssetPipeline.cs` ASTC + `la-*` cho `U-84`), và gộp `nearRight` `U-23b` + `ff`/`count`/`PreLevel` vào `U-77c`.
+- **Không sửa code/scene/asset** để nhường ngay lượt build kế tiếp cho Claude dựng `U-83` (L11–L15) + `U-61b` dựa theo bảng tọa độ §4 & đặc tả HUD.
+- Khôi phục Save gốc khớp từng byte (`len = 654, exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode (`isPlaying = False`).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 02:5x (`wt-gemini`, đồng bộ `cg-good-20261219-021656-50748-21834`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U, 0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-021656-50748-21834` = `d310fa94`, gồm `U-23b` + `U-61a` PASS; `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini` (`0` xung đột).
+- **Không** sửa `Hud.cs`, `Overlays.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md`, `metrics/*.csv` hay bất kỳ file gameplay nào trong PREP để bảo đảm **`0` xung đột** với lượt Claude đang chạy (`U-61b` sửa `Game.cs`/`Hud.cs` + `U-83` L11 `Clock Spire`).
+- Hạn mức R&D ngày 19/12 đã đạt `2/2` (`research-20261219-u44-U11-15-geom-audit.md` & `research-20261219-mobile-assets-ui-audit.md`) nên không tạo báo cáo R&D mới.
+
+## 2. Đã chuẩn bị trong PREP này: `U-43` skin L11 `Clock Spire` (`CityBackdrop.cs` + `Fx.cs`, 100 % vùng `ART`)
+Đối chiếu `unity/levels-gd/U11/2-ART.md` §3 + `clock-spire-concept.png` với bản dựng `a59afc49` (`g7uClockSpire` + `L11.json`, 167 khối):
+- **Kiểm toán hình học `kdGeo` L11 (`a59afc49`):** `7/7` hình (`box`, `cone`, `cyl`, `ibox`, `icyl`, **`rcone` mới `+0.255112`**, `sph`) đều có thể tích có dấu dương (`outward = True`, `0` mặt lộn) và `basic = False`.
+- **`Assets/Scripts/CityBackdrop.cs` (`SkinLevelMaterials`):** thêm nhánh `isClockSpire = slot == 11 && lvlName.IndexOf("Clock", ...) >= 0` (mở rộng `slot <= 11`, an toàn tuyệt đối no-op nếu chưa có L11 mới):
+  1. **`g7uCsCore` (64 lõi thân tháp gạch `C`, `hide: true`):** gán `tx-brick #EBC4B0 (desat 0.10)` cho mảnh vỡ lõi + `RetintKdMatches` mảng tường `#E2A287 → #C66042` (`spec=0.04`), 64 cửa sổ vòm nhọn `#8794A0 → #4A708D` (`spec=0.14`), trụ góc/phào/vòm đá `#F6F2E9 → #EAE1CF` (`spec=0.04`).
+  2. **`g7uCsHead` (16 lõi phòng đồng hồ & chóp `C`, `hide: true`):** gán `tx-stone #EAE2D0 (desat 0.90)` cho mảnh vỡ lõi + `RetintKdMatches` chóp chính & 4 chóp con `rcone` `#939FAD → #4A586A` (`spec=0.04`, đá phiến lì hết lóa bạc), 4 cửa mái `#838F9D → #3A4656`, viền đồng hồ/gờ/chóp đỉnh vàng `#E3CC87 → #C89B3C` (`spec=0.16`), kim & vạch giờ `#726589 → #343A46` (tương phản cao trên mặt số trắng `#FFFEFC` giữ nguyên), khối đá phòng đồng hồ `#E9E4D7 → #E0D5BF` & `#F6F2E9 → #EDE5D4`.
+  3. **Tầng trệt `C` & dãy 3 nhà phố `P/Q/R` (`slot == 11`):**
+     - `base` → đá `#DCD3C1` + bệ `#E9E4D7 → #DFD5C0`; `a1mdB` → đá gờ `#E6DDCB` (không dính `tx-steel`) + `#F6F2E9 → #EAE1CF`.
+     - `C` (`bk`/`bkw`): gạch ấm `#EAC2AE` ăn khớp thân tháp + cửa kính `#4A708D`, cửa gỗ `z+` `#5E4638`, đá `#DED3BD`/`#EAE1CF`.
+     - `P / Q / R` (`bk`/`bkw`): 3 sắc độ gạch tách căn (`#F6D8CA` / `#F8CFA8` / `#CA8672`), kính cửa sổ `#5684A2`, làm tươi 3 sọc mái hiên đỏ `#D64234` (`P`), xanh dương `#3D7CB2` (`Q`), xanh lá `#3E9974` (`R`) (giữ nguyên sọc trắng `#FBF8F3` & đá góc `#EDE9E2`).
+     - `g7uShin` (mái `P/Q/R`): ngói đất nung ấm `#BA5234` + `RetintKdMatches` `#D4B591 → #C85B38`, `#966A58 → #8C3C24` (giữ nguyên ống khói nhà `Q` `#CC8875/#7F838B/#EDE9E2`).
+  - Kiểm toán tuần tự toàn bộ `RetintKdMatches` bằng Python: **`0` va chạm / `0` ghi đè chéo** (`ALL COLLISION-FREE: True`).
+- **`Assets/Scripts/Fx.cs` (`Classify`):** thêm `g7uCsCore → MatClass.Brick` và `g7uCsHead → MatClass.Stone` để bụi/mảnh văng 3D khớp gạch thân tháp và đá phòng đồng hồ.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning` trên `CityBackdrop.cs` & `Fx.cs` (`0` `.meta` mới).
+2. **Nếu L11 `Clock Spire` đã PASS trên `ws-unity`:**
+   - Mở L11 (`App.PlayLevel(10)`), kiểm & chụp `unity/mac-shots/u43-L11/L11-{plan,mid1,mid2,end}.png`:
+     - Plan: kiểm khung `x 0.05–0.95, y 0.10–0.90`, `maxFog = 0.0 %`, `Camera.Render < 3 ms`; xác nhận `64/64 g7uCsCore` (`tx-brick`), `16/16 g7uCsHead` (`tx-stone`), chóp chính + 4 `rcone` đá phiến lì `#4A586A` không lộn mặt, mặt đồng hồ trắng + kim `#343A46` + viền vàng `#C89B3C` đọc rõ ở `393 px`, 3 nhà `P/Q/R` tách sắc độ + mái ngói đỏ + mái hiên sọc đỏ/xanh dương/xanh lá, ống khói `Q` giữ nguyên màu.
+     - Collapse (4 TNT chân giữa `C:x+` + BLAST): xác nhận mảnh vỡ thân `g7uCsCore` ra gạch đỏ + bụi gạch, phòng đồng hồ `g7uCsHead` vỡ ra đá kem + bụi đá sáng, camera đứng yên `Δpos = 0.0000 m`, `0` lỗi Console.
+   - Chấm `U-51` & `U-59` L11 vào `unity/.loop/metrics/feedback.csv`, viết `unity/.loop/reports/research-20261219-u43-L11.md`, cập nhật `QUEUE.md` & `handoff.md`.
+3. Kiểm xem Khai đã duyệt việc nào trong nhóm `proposed` (`U-77c`, `U-89`, `U-90`, `U-38`) chưa; nếu có thì làm thêm tối đa tổng `≤ 3` mã U/lượt.
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 03:4x (`U-43`/`U-51`/`U-59` L11 `Clock Spire` + `U-61b` art polish)
+- Đã gộp 2 commit PREP (`02d5aa41`, gồm `58393611` skin L11), chạy `refresh_unity`: **0 error / 0 warning** dự án, `10/10` shader `hasError=False`, Console `0 error / 0 warning` trong và sau Play mode.
+- **`U-43`/`U-51`/`U-59` L11 `Clock Spire` (`3820d518`):** kiểm chứng Unity `Phone 1080×1920` — `64/64 g7uCsCore` (`tx-brick`, `Fx.Brick`), `16/16 g7uCsHead` (`tx-stone`, `Fx.Stone`), frags khi sập `35/35` gạch ở giữa sập & `52` gạch + `8` đá (`0` khác) ở cuối màn, khung `rend x [0.122, 0.862] y [0.161, 0.866]`, `fog 0.0 %`, `PropCount = 92`, `Camera.Render = 0.83 / 0.98 / 1.03 ms`, `Δcam = 0.0000 m / 0.0000°`, `PlacePlan` thắng Đ1 `92.5 %`. Chấm `U-51`/`U-59` L11 = `25/25` (KHỚP 4/4 hạng mục chính) vào `metrics/feedback.csv`, xuất `reports/research-20261219-u43-L11.md` + 4 ảnh `mac-shots/u43-L11/`.
+- **`U-61b` art polish (`f63bbb95`, theo handoff Claude #2/#3 & `test-20261219-0321.md` §4):**
+  - Vẽ lại `Assets/Resources/UI/ui-ic-white-shield.png` (`V3ChromeGenerator.MakeShieldIcon`) sang dáng khiên hiệp sĩ đỉnh nhọn viền dày nửa đặc – nửa trống (`shield.lefthalf.filled`), đọc rõ ngay là khiên ở `17 px` cả màu đậm (L30) lẫn đỏ `#A8161B` (L28 `24%`, hết hẳn dáng trái tim/mũi tên).
+  - Tạo mới `Assets/Resources/UI/ui-ic-white-warn.png` (+ `.meta`) tam giác cảnh báo bo tròn khoét `!` sắc nét (`V3ChromeGenerator.MakeWarnIcon`) và thêm 2 icon hai bên chữ `"Hard!"` / `"Boss!"` trong `Hud.BuildU61b` (chỉ phần nhìn, giữ nguyên 100 % logic/thời lượng `1.2 s` & `blocksRaycasts = false`, `CartoonOutline` tự đổ viền + `!` đúng màu `C.HardOl` / `C.BossOl`). Ảnh kiểm chứng: `mac-shots/u61b-art/L{8-banner,30-banner,28-chip-red}.png`.
+- Đã khôi phục Save gốc khớp từng byte (`len = 654, exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode (`isPlaying = False`).
+- **Chuẩn bị lượt PREP kế tiếp:** chờ Claude đẩy L12–L15 (`U-83`) để làm skin `U-43` cho từng màn mới ngay trong PREP; khi Khai duyệt các mục `proposed` (`U-77c`, `U-89`, `U-90`, `U-38`) thì ưu tiên triển khai.
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 04:0x (`wt-gemini`, đồng bộ `cg-good-20261219-035213-50748-16700`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U, 0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã đồng bộ sạch `wt-gemini` lên `last_good_tag` mới nhất (`cg-good-20261219-035213-50748-16700` = `bfaffa5a`, gồm `U-43 L11` + `U-61b art` PASS; `a1986fa0`, đã dọn sạch dấu xung đột còn sót ở dòng 481–486). **Không** merge `ws-unity` trực tiếp vì Claude đang chạy lượt build `U-83` L12/L13.
+- **Không** sửa `Hud.cs`, `V3ChromeGenerator.cs`, `Overlays.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md`, `metrics/*.csv` hay bất kỳ file gameplay nào để bảo đảm **`0` xung đột** với cả lượt chấm `7a88edcc` lẫn lượt build `U-83` L12/L13 sắp tới của Claude.
+- Hạn mức R&D ngày 19/12 đã đạt `2/2` nên không tạo báo cáo R&D mới.
+
+## 2. Đã chuẩn bị trong PREP này: `U-43` skin L12 `Tiered Pagoda` & L13 `Deco Steps` (`CityBackdrop.cs` + `Fx.cs`, 100 % vùng `ART`)
+Đối chiếu trực tiếp `unity/levels-gd/U12/2-ART.md`, `unity/levels-gd/U13/2-ART.md` với bản dựng `wt-claude` (`fcd9b536` `L12.json` 101 khối & `0f698be0` `L13.json` 204 khối):
+- **Kiểm toán hình học `kdGeo` L12 & L13:**
+  - `L12` (`7` hình: `box`, `ibox`, `ibush`, `icyl`, `cone`, `sph`, `cyl`): `7/7` thể tích có dấu dương (`+0.333..+1.000`, `0` mặt lộn).
+  - `L13` (`5` hình: `box`, `ibox`, `cone`, `icyl`, `sph`): `5/5` thể tích có dấu dương (`+0.333..+1.000`, `0` mặt lộn).
+- **`Assets/Scripts/CityBackdrop.cs` (`SkinLevelMaterials`, mở rộng `slot <= 13`, an toàn tuyệt đối no-op nếu màn mới chưa vào `ws-unity`):**
+  1. **L12 `Tiered Pagoda` (`isTieredPagoda = slot == 12 && lvlName.Contains("Pagoda")`):**
+     - `g7uPgCore` (36 lõi thân tầng trên `P`, `hide: true`): gán `tx-stone #EAE2D0 (desat 0.90)` cho mảnh vỡ tường trát kem + retint `kd` khung/nan gỗ tối `#A28366 → #5C3A22`, cột gỗ góc `#C49B72 → #8C532B`, hốc tối `#837166 → #3A2A22`, mảng trát `#F6F2E9 → #EDE4D2`.
+     - `g7uPgRoof` (5 lõi mái cong nặng `P`, `hide: true`): gán `tx-stone #A6342C (desat 0.95, spec 0.02)` cho mảnh vỡ ngói đỏ trầm + **vá lỗi 160 gờ/sống mái bị dính màu xám xanh `#879AA9` của `roofC` (`K.roofD`) → `#7E2620`**, dốc mái hồng nhạt `#D37D73 → #A6342C` & `#BB6C63 → #842922`, lan can/xà gỗ `#A28366 → #5C3A22`, viền & đầu đao vàng `#F3DA7D → #D8A93E`, 9 vòng chóp vàng `#E3CC87 → #D2A23C`, trụ đồng `#C4AD78 → #8C6A30`.
+     - Tầng trệt `P`, điện thờ `H`, lầu chuông `B`: `base` đá bậc cấp `#C8C0B0/#CFC7B8` + retint bậc `P` `#C4BCB0/#A29A8E`; `a1mdB` gỡ `tx-steel` sang xà gỗ sẫm `#6C4428` (`P`), dầm gỗ treo chuông đồng `#784A2A` + chuông đồng `#8C6A30/#D2A23C` (`B`), gờ đá kem `#DFD5C2` (`H`); `bk`/`bkw` phân vai rõ: trụ `P` gạch ấm `#E6CEBE` + tường trát `#EFE6D6` + cửa gỗ tối, `H` trụ gạch `#E2B69E` + tường trát kem `#EDE3D0`, `B` 4 cột gạch đỏ `#E49E86` đọc rõ đích phá; `g7uShin` mái `H`/`B` sang ngói đỏ sẫm `#9E322A` + retint dốc `#A6342C/#7E2620`.
+  2. **L13 `Deco Steps` (`isDecoSteps = slot == 13 && lvlName.Contains("Deco")`):**
+     - `g7uDcCore` (`A`, 63 lõi) / `g7uDcCoreL` (`B` 45 lõi, `C` 36 lõi, `hide: true`): gán `tx-brick` theo **3 sắc gạch Art Deco tách khối** (`A` `#E4B28E` nâu-cam, `B` `#ECD0A2` vàng cát, `C` `#DA9C84` đất nung) + retint toàn bộ mảng gạch/trụ nổi (`A` `#C87A4B/#A65E36`, `B` `#D89858/#AE743E`, `C` `#B85B3C/#8E432B`), dải kính dọc `#849AAA → #3B586E` (`spec=0.15`), spandrel `#738796 → #283B4A`, vương miện tia nắng vàng `#F4EAD1 → #DCAD4A` (`spec=0.18`), gờ đá kem `#EDE7DA → #DDD2BC` & `#F8F4EC → #F0E8D6`, kim thép `#A5AFB9 → #586876` (`spec=0.16`).
+     - `g7uDcLedge` (6 lõi kệ bậc lùi `A/B/C`, `hide: true`): gán `tx-stone #EFE7D6 (desat 0.90)` + viền vàng `#D8A844`.
+     - Tầng trệt `A/B/C`: `base` đá `#DAD1C0`, `a1mdB` đá kem `#EAE1CE` (gỡ `tx-steel`), `bk`/`bkw` tách đúng 3 sắc gạch `A/B/C` + kính sảnh `#3B586E`.
+  - Kiểm toán tuần tự toàn bộ `RetintKdMatches` bằng Python trên cả `L12.json` & `L13.json`: **`0` va chạm / `0` ghi đè chéo / `100 %` khớp đúng 1 luật** (`ALL COLLISION-FREE: True`; chỉnh ngưỡng nhóm kem/vàng `L13` xuống `tol = 0.04f` tách sạch khoảng cách L1 `0.0745`).
+- **`Assets/Scripts/Fx.cs` (`Classify(MatDef)`):** thêm `g7uPgRoof → RoofTile`, `g7uPgCore → Stone`, `g7uDcCore` & `g7uDcCoreL → Brick`, `g7uDcLedge → Stone`.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning` trên `CityBackdrop.cs` & `Fx.cs` (`0` `.meta` mới).
+2. **Nếu L12 `Tiered Pagoda` đã PASS trên `ws-unity`:**
+   - Mở L12 (`App.PlayLevel(11)`), chụp `unity/mac-shots/u43-L12/L12-{plan,mid1,mid2,end}.png`: kiểm khung `x 0.05–0.95, y 0.10–0.90`, `maxFog = 0.0 %`, `Camera.Render < 3 ms`; xác nhận 5 tầng mái đỏ sẫm (0 còn gờ xám `#879AA9`), chóp vàng đồng, chuông đồng `B`, 4 cột gạch `B` rõ nét, mảnh vỡ `g7uPgCore` (đá kem) & `g7uPgRoof` (ngói đỏ) đúng vật liệu; chấm `U-51`/`U-59` L12 vào `metrics/feedback.csv` + `reports/research-20261219-u43-L12.md`.
+3. **Nếu L13 `Deco Steps` đã PASS trên `ws-unity`:**
+   - Mở L13 (`App.PlayLevel(12)`), chụp `unity/mac-shots/u43-L13/L13-{plan,mid1,mid2,end}.png`: kiểm khung (chú ý kim đỉnh `~53 m` ở `y ≤ 0.90`), `maxFog = 0.0 %`, `Camera.Render < 3 ms`; xác nhận 3 sắc gạch `A/B/C` tách rõ, dải kính dọc `#3B586E`, vương miện vàng `A`, mảnh vỡ `g7uDcCore/L` (gạch) & `g7uDcLedge` (đá kem); chấm `U-51`/`U-59` L13 vào `metrics/feedback.csv` + `reports/research-20261219-u43-L13.md`.
+4. Kiểm nếu Khai đã duyệt bất kỳ việc `proposed` nào (`U-77c`, `U-89`, `U-90`, `U-38`) thì ưu tiên xử lý trong giới hạn `≤ 3` mã U/lượt.
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 04:5x (`U-43`/`U-51`/`U-59` L12 `Tiered Pagoda` + L13 `Deco Steps`)
+- Đã gộp 3 commit PREP (`99aecea7`, gồm `1ede79d0` skin L12 + L13 trong `CityBackdrop.cs` + `Fx.cs`), chạy `refresh_unity`: **0 error / 0 warning** dự án, `10/10` shader `hasError=False`, `0` `.meta` mới, Console `0 error / 0 warning` trong và sau Play mode.
+- **`U-43`/`U-51`/`U-59` L12 `Tiered Pagoda`:** kiểm chứng Unity `Phone 1080×1920` — `36/36 g7uPgCore` (`tx-stone #EAE2D0`, `Fx.Stone`), `5/5 g7uPgRoof` (`tx-stone #A6342C`, `Fx.RoofTile`, `0` gờ xám `#879AA9`), `8/8 g7uShin` (`H/B` ngói đỏ trầm), frags cuối màn `60/60` = `41` đá kem + `7` ngói đỏ + `12` gạch (`0` bê tông/khác), khung `rend x [0.073, 0.915] y [0.194, 0.865]`, `fog 0.0 %`, `PropCount = 93`, `Camera.Render = 0.71 / 1.22 / 1.01 ms`, `Δcam = 0.0000 m / 0.0000°`, `PlacePlan` thắng Đ1 `100.0 %`. Chấm `U-51`/`U-59` L12 = **`25/25`** (KHỚP 3/3 hạng mục chính).
+- **`U-43`/`U-51`/`U-59` L13 `Deco Steps`:** kiểm chứng Unity `Phone 1080×1920` — `63/63 g7uDcCore` (`A`) + `45/45` (`B`) + `36/36` (`C`) (`tx-brick`, `Fx.Brick` tách 3 sắc gạch), `6/6 g7uDcLedge` (`tx-stone #EFE7D6`, `Fx.Stone`), frags giữa sập `60/60` (`52` gạch + `8` đá) & cuối màn `59/59` (`55` gạch + `4` đá, `0` bê tông/khác), khung `rend x [0.163, 0.846] y [0.179, 0.868]`, `fog 0.0 %`, `PropCount = 93`, `Camera.Render = 0.98 / 1.29 / 0.87 ms`, `Δcam = 0.0000 m / 0.0000°`, `PlacePlan` thắng Đ1 `87.2 %`. Chấm `U-51`/`U-59` L13 = **`24.5/25`** (KHỚP 3/3 toà chính).
+- Đã xuất `reports/research-20261219-u43-L12-13.md`, 8 ảnh `mac-shots/u43-L12/` & `mac-shots/u43-L13/`, cập nhật `metrics/feedback.csv`, `QUEUE.md` & `handoff.md`; khôi phục Save gốc byte-for-byte (`len = 654, exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode (`isPlaying = False`).
+- **Chuẩn bị lượt PREP kế tiếp:** chờ Claude đẩy L14 `Dome Opera` & L15 `Fire Hall` (`U-83`) để làm skin `U-43` cho 2 màn cuối lô L11–15 ngay trong PREP; khi Khai duyệt các mục `proposed` (`U-77c`, `U-89`, `U-90`, `U-38`) thì ưu tiên triển khai.
