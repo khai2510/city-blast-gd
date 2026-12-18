@@ -111,6 +111,9 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
       if(!(pct[1] >= 0 && pct[1] < a.max)) fails.push('alt ' + nm + ': ' + pct[1] + ' % (' + pct[0] + ' TNT) not < ' + a.max);
     }
     if(info.altOnly){ /* the level's wrong lessons are the alt tests */ }
+    // U-83 (19/12): an open ground storey (decor walls, g7u.js openSkin: L11-L13) has no wall member to put the stock on; its wrong lessons
+    // are measured with probe.js (notes-claude), not here
+    else if(!out.wrong.tnt) out.warn = 'wrong lesson: no wall member on the lesson building (open ground storey; info only)';
     else if(info.phe) out.warn = 'wrong lesson ' + out.wrong.waves[0] + ' % (info only: L.u42.phe)';
     else if(!(out.wrong.waves[0] < 80)) fails.push('wrong lesson: ' + out.wrong.waves[0] + ' % >= 80 (RULES §9 gate 5)');
     else if(!info.altOnly && !(out.wrong.waves[0] < 50)) out.warn = 'wrong lesson ' + out.wrong.waves[0] + ' % >= 50 (spec §8 target)';
