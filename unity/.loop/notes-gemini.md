@@ -149,12 +149,9 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
   - **Cải thiện rõ rệt so với mốc nền `2b5af4e` (17/12):** hết lỗi `oneBomb` L1 (`70.3%` thay vì `98.5%`), đánh vách L1 bị phạt rõ (`11.6%`), gạch L4 chịu nổ thật (`1 TNT/nhà gạch` không hạ nổi), và 1 TNT/silo ở L5 chỉ đạt `6.4%` (không còn domino 4 silo như bản cũ).
   - **Phát hiện nhỏ UX trên L3 (`Game.cs:675–676`):** khi người chơi đặt nhiều TNT liên tiếp trên các khối tầng trệt liền kề nhanh hơn `0.3 s` và cách `< 24 pt`, cơ chế double-tap kích `Blast()` sớm ở L3 (dù kho 18 TNT vẫn đủ thắng 100% ở đợt kế tiếp) — ghi chú cho Claude lưu ý cùng `U-77b`.
 - Đã cập nhật trạng thái `U-45` (và dọn nhãn `done (PASS)` cho `U-75`/`U-79`/`U-65` đã PASS) trong `QUEUE.md`, khôi phục `Save` gốc byte-for-byte (`1,254` byte, khớp 100%), thoát Play mode, không sửa code/scene/asset để nhường lượt build kế tiếp cho Claude dựng `U-62` (L6–10).
-<<<<<<< HEAD
 
 ---
 
-=======
->>>>>>> cg-good-20261218-194913-47691-22692
 # notes-gemini — cập nhật PREP 2026-12-18 19:0x (`wt-gemini`, đồng bộ `cg-good-20261218-181539-43147-9635`)
 
 ## 1. Đã hoàn thành trong PREP này (`U-80`)
@@ -228,3 +225,12 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - **L7 (`Mill Chimneys`, 3 ống khói + xưởng mái răng cưa + lán gỗ):** giữ trọn bộ kiến trúc PA1 nhưng đặt **3 ống khói bên trái (`x ≈ −12`, xếp bậc dọc `z`)** đổ **`+x`** xuống xưởng mái răng cưa (`x ≈ +2`) và 1–2 lán gỗ ở rìa phải/trước. 100 % chân mặt `+x`/`+z` của cả 3 ống khói lộ sạch (`occ45` 0 che), mỗi ống khói quét thẳng 1 khoang mái răng cưa và giữ nguyên dáng công nghiệp đặc trưng của PA1.
 - **L8 (`Star Fort`, Hard):** đặt 2 tháp góc lộ ở phía sau-trái (`−x` và `−z`) để mặt thấy được (`+x` / `+z`) hướng thẳng vào tháp giữ trung tâm `T` → phá mặt thấy được của tháp góc sẽ làm tháp góc đổ thẳng vào đập `T`.
 - **L10 (`Twin Bridge`, Multi-wave):** chợ vòm gạch `M` chắn trước (`+z`), 2 tháp đôi `T1` (`−x`) & `T2` (`+x`) đứng sau (`−z`). Sau khi dọn `M` ở đợt 1: phá mặt `+x` của `T1` làm `T1` đổ `+x` sang `T2` kéo gập cầu nối, còn `T2` đổ `+z` ra khoảng sân vừa trống.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 20:4x (`U-43`/`U-51`/`U-59` L6 `Leaning Bell` + `U-77a` alpha)
+- Đã gộp `4` commit `wt-gemini` (`dc57f1a1`), chạy `refresh_unity`: 0 lỗi compile, 0 warning `Assets/Scripts/`, 10/10 shader `hasError=False`, 0 `.meta` mới, 0 lỗi Console.
+- Kiểm chứng trên Unity `Phone 1080×1920`:
+  - `TutorSpotlight.shader`: test GPU ARGB32 `Global Alpha min=255 max=255`, ảnh `mac-shots/u43-L6/L1-tutor-rgba.png` tối rõ ngoài vòng tròn spotlight.
+  - L6 `Leaning Bell`: khung Plan `phys x=[0.165, 0.872] y=[0.139, 0.843]`, `rend x=[0.136, 0.887] y=[0.139, 0.868]` (PASS), `maxFog=0.0%`, `PropCount=85`, `Camera.Render` = `0.69 ms` (Plan) / `0.96–1.24 ms` (lúc nổ/sập), `P+B` thắng đợt 1 `99.5%`. Mái ngói đỏ ấm, 3 nhà B/C/D tách 3 sắc độ gạch, ống khói C giữ nguyên màu, lõi `g7uBkCore` vỡ ra mảnh đá ngà vân đá + bụi đá sáng.
+- Đã ghi báo cáo `reports/research-20261218-u43-L6.md`, 6 ảnh `mac-shots/u43-L6/`, chấm `U-51`/`U-59` L6 (`24.5/25`, KHỚP 4/4 toà) vào `metrics/feedback.csv`, cập nhật `QUEUE.md` & `handoff.md`, khôi phục Save gốc byte-for-byte (`447` byte) và thoát Play mode.
