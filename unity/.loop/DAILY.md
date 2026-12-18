@@ -139,3 +139,4 @@
 2026-12-18 17:12 | gemini | U-79 | done | unity: [U-79] art: report, 33 screenshots, QUEUE & handoff for Claude
 2026-12-18 17:27 | claude | 8213a3a9 | pass | chấm U-79 PASS (reports/test-20261218-1712.md); L1–5 thắng đợt 1, khung ok; mcp cuối lượt ok
 2026-12-18 17:17 | claude | cg-good-20261218-171232-43147-1206 | pass | chấm PASS (unity/.loop/reports/test-20261218-1712.md)
+2026-12-18 17:29 | claude | U-78 U-75b | done | build MERGED=7: compile sạch, hitStop 1/đợt, thêm Sim.landShatter (tấm lớn vỡ khi rơi), BotBench L1–5 10/10 thắng TB 93–99.5; còn mái dài L2; mcp cuối lượt ok
