@@ -90,3 +90,7 @@
 2026-12-18 00:36 | claude | - | note | 9 file chưa commit, cất vào run/leftovers/20261218-002941-7074-25446-claude
 2026-12-18 00:36 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-0029.md), trả về cg-pre-20261217-231002-7074-14480
 2026-12-18 00:49 | claude | build | done | U-42 kiểm Unity (73789a3): L1–L4 mới thắng đợt 1 (L1 85.2–86.1 % sát ngưỡng), L5 Octagon Farm hỏng trên PhysX → L05 trả về Red Barn; compile 0 lỗi; U-55/U-53 code như bản đã kiểm; MCP cuối lượt ok
+2026-12-18 00:50 | claude | - | note | 9 file chưa commit, cất vào run/leftovers/20261218-003652-7074-455-claude
+2026-12-18 00:50 | claude |  | done | loop: handoff claude U-42 L1–4 (L5 về Red Barn) + U-55/U-53, DAILY, NEEDS_REVIEW (.met
+2026-12-18 01:25 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-18 02:01 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-0139.md), trả về cg-pre-20261218-003652-7074-455
