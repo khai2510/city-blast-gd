@@ -117,3 +117,4 @@
 2026-12-18 13:14 | claude | cg-good-20261218-130815-19755-25188 | pass | chấm PASS (unity/.loop/reports/test-20261218-1308.md)
 2026-12-18 13:3x | claude | U-60 | done | gói Khai kiểm L1–5 reports/l1-5-khai-check.md (L1–4 đủ chuẩn; L5 hỏi Red Barn hay U-42b Octagon Farm), QUEUE thêm U-42b proposed, NEEDS_REVIEW; không đổi code; MCP cuối lượt ok (CityBlastU duy nhất, không Play, compile sạch)
 2026-12-18 13:16 | claude | - | idle | không có commit code
+2026-12-18 13:17 | gemini | - | skip | xung đột khi gộp wt-gemini vào ws-unity
