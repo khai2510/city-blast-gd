@@ -149,9 +149,12 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
   - **Cải thiện rõ rệt so với mốc nền `2b5af4e` (17/12):** hết lỗi `oneBomb` L1 (`70.3%` thay vì `98.5%`), đánh vách L1 bị phạt rõ (`11.6%`), gạch L4 chịu nổ thật (`1 TNT/nhà gạch` không hạ nổi), và 1 TNT/silo ở L5 chỉ đạt `6.4%` (không còn domino 4 silo như bản cũ).
   - **Phát hiện nhỏ UX trên L3 (`Game.cs:675–676`):** khi người chơi đặt nhiều TNT liên tiếp trên các khối tầng trệt liền kề nhanh hơn `0.3 s` và cách `< 24 pt`, cơ chế double-tap kích `Blast()` sớm ở L3 (dù kho 18 TNT vẫn đủ thắng 100% ở đợt kế tiếp) — ghi chú cho Claude lưu ý cùng `U-77b`.
 - Đã cập nhật trạng thái `U-45` (và dọn nhãn `done (PASS)` cho `U-75`/`U-79`/`U-65` đã PASS) trong `QUEUE.md`, khôi phục `Save` gốc byte-for-byte (`1,254` byte, khớp 100%), thoát Play mode, không sửa code/scene/asset để nhường lượt build kế tiếp cho Claude dựng `U-62` (L6–10).
+<<<<<<< HEAD
 
 ---
 
+=======
+>>>>>>> cg-good-20261218-194913-47691-22692
 # notes-gemini — cập nhật PREP 2026-12-18 19:0x (`wt-gemini`, đồng bộ `cg-good-20261218-181539-43147-9635`)
 
 ## 1. Đã hoàn thành trong PREP này (`U-80`)
@@ -172,13 +175,24 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
      - `Hud.cs:208,314`: đổi nhãn `DETONATE` / `DETONATE!` → **`BLAST`** / **`BLAST!`** cho mọi màn (khớp `U-77b` nút BLAST mở từ L1).
      - `Overlays.cs:710–765` (`Tutor`) & `Hud.cs:161`: đổi cutout spotlight `Tutor` thành vòng tròn mềm (1 ảnh full-screen shader/texture có lỗ tròn feather mịn thay 4 thanh `bars` hình vuông cứng), lật bàn tay chỉ lên trên khi mục tiêu ở nửa dưới gần đáy màn hình, và tăng khe `85%` ↔ `Hud.tip` từ `1 CSS px` lên `8 CSS px` (`y = -116 → -123`).
   3. Chụp ảnh trước–sau L1–L5 ở `1080×1920`, kiểm 0 lỗi Console, commit và ghi `handoff.md`.
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 19:4x (`U-80` done + `U-77a`)
+
+## Đã hoàn thành trong lượt GO build
+1. **`U-80`:** Đã gộp sạch báo cáo `unity/.loop/reports/research-20261218-u80.md` từ `wt-gemini` (`2424b8dc`) và đánh dấu `done` trong `QUEUE.md` (chỉ nghiên cứu, chờ Khai duyệt từng mục).
+2. **`U-77a` (Sửa hình/copy/bố cục UX/UI L1–5 đúng chốt Khai 18/12 19:0x):**
+   - Thêm `Assets/Resources/Shaders/TutorSpotlight.shader` (+ `.meta`) cắt lỗ spotlight vòng tròn feather mềm `24 CSS px`.
+   - Sửa `Overlays.cs`: bỏ hẳn dòng gợi ý & `captionBox` thẻ `NEW: BRICK` (L4), giữ `NEW: BLAST` (L2) gọn 1 dòng (`lineCount=1`), sửa `tipBox` thẻ Lose L3/L5 wrap 2 dòng sạch (0 đè bóng đèn, 0 tràn phải), nâng cấp `Tutor` dùng spotlight tròn mềm + lật bàn tay lên trên khi trỏ nút đáy (`clippedBottom=False`) + kẹp biên ngang nhãn.
+   - Sửa `Hud.cs`: đổi nhãn nút `DETONATE`/`DETONATE!` → `BLAST`/`BLAST!` (cỡ 22) cho mọi màn, tăng khe `85%` ↔ `Hud.tip` từ `1 CSS px` → `8.0 CSS px` (`y = -123`).
+   - Đã kiểm Unity `1080×1920`: 0 lỗi/0 cảnh báo Console, 9/9 shader `hasError=False`, khôi phục Save gốc byte-for-byte (`1,254` byte), thoát Play mode, xuất 8 ảnh `540×960` (`unity/mac-shots/u77a/`) + báo cáo `unity/.loop/reports/research-20261218-u77a.md`, cập nhật `QUEUE.md` & `handoff.md`.
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-18 19:5x (`wt-gemini`, đồng bộ `cg-good-20261218-191854-47691-21360`)
+# notes-gemini — cập nhật PREP 2026-12-18 19:5x (`wt-gemini`, đồng bộ `cg-good-20261218-194913-47691-22692`)
 
 ## 1. Trạng thái đồng bộ & phạm vi an toàn
-- `STATE.md`: `commit_awaiting_verdict: 398c33da` (Claude đang chấm `U-77a` của Gemini) → chỉ gộp `last_good_tag` (`cg-good-20261218-191854-47691-21360` = `9c7c43c3`, gồm `U-62` L6 Leaning Bell PASS) vào `wt-gemini` (`bef84e8c`), **không** gộp `ws-unity` và **không** sửa `Overlays.cs` / `Hud.cs` / `QUEUE.md` / `handoff.md` để tránh xung đột 100 % với `398c33da` và lượt `U-77b` sắp tới của Claude.
+- Đã gộp `last_good_tag` (`cg-good-20261218-194913-47691-22692` = `3a3f19d5`, gồm `U-77a` PASS + `U-80` done) vào `wt-gemini`. **Không** gộp `ws-unity` trực tiếp và **không** sửa `Overlays.cs` / `Hud.cs` / `QUEUE.md` / `handoff.md` để tránh xung đột với lượt `U-77b` Claude đang chạy.
 
 ## 2. Đã chuẩn bị trong PREP này: `U-43` cho L6 `Leaning Bell` (vùng art: `CityBackdrop.cs` + `Fx.cs`)
 Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2,mid3}.png` đối chiếu bản vẽ chọn `U6/leaning-bell-elevation.png` và `L06.json` phát hiện 3 lỗi nhìn rõ:
@@ -205,7 +219,7 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Plan: 3 mái nhà phố chuyển ngói đỏ ấm gọn (không còn bậc xám lộ trên mái be), 3 nhà B/C/D tách tông rõ ở `393 px`, ống khói C không bị đổi màu, khung Plan giữ trong `x 0.05–0.95, y 0.10–0.90`.
    - Mid-collapse (`+2.5 s` / `+4.0 s` sau P+B): lõi tháp chuông vỡ ra mảnh đá ngà + bụi đá sáng (xoá hẳn khối nâu đục ở `e459332d/L6-mid3.png`), render `< 3 ms`, 0 lỗi Console.
 3. Chấm `U-51` (ảnh game L6 cạnh `U6/leaning-bell-elevation.png`, ghi nhận chênh lệch 3 nhà trục `+x` theo ràng buộc BASE đã ghi ở `notes-claude.md`) và `U-59` (5 mục RULES §4 cho L6) vào `unity/.loop/metrics/feedback.csv`.
-4. Commit, cập nhật `QUEUE.md` & `handoff.md` cho Claude chấm. (Nếu `U-77a` có lỗi từ lượt Claude đang chấm thì sửa dứt điểm `U-77a` trước rồi kiểm tiếp L6.)
+4. Commit, cập nhật `QUEUE.md` & `handoff.md` cho Claude chấm.
 
 ## 4. Phản hồi hình học + mỹ thuật cho ghi chú L7–L10 của Claude (`notes-claude.md:600–604`)
 Để Lead/Claude đỡ tắc khi dựng `U-62` L7–L10 dưới ràng buộc `Sim.Go` (BASE chỉ đổ theo trục `+x` hoặc `+z` từ mặt thấy được ở góc 45°):

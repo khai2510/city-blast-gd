@@ -2,7 +2,7 @@
 // - Top-Left: Dark-slate rounded-square Pause ("||") button.
 // - Top-Center: Always-visible Demolition Progress Bar (dark track, vibrant orange-gold fill, bold % label, bright-green target marker & target %).
 // - Top-Right: Sleek dark-slate Coin Pill with gold coin icon & formatted count.
-// - Bottom-Center: Compact unified dock ([TNT icon + count] joined with opaque glossy red "DETONATE!" button — never translucent brown!).
+// - Bottom-Center: Compact unified dock ([TNT icon + count] joined with opaque glossy red "BLAST!" button — never translucent brown!).
 // - Unlocked boosters tuck cleanly as compact side badges only when unlocked.
 using System;
 using System.Collections;
@@ -154,18 +154,18 @@ namespace CityBlast
             UI.Stretch(meterPct.rectTransform);
             meter.gameObject.SetActive(true);
 
-            // Compact lesson tip pill cleanly below 85% tag (y=-116, height=36 so it never touches building roofs — U-73)
+            // Compact lesson tip pill cleanly below 85% tag (y=-123 gives 8 CSS px gap below 85% bottom y=-115 — U-77a)
             var bub = UI.Img("tip", band, "ui-tip-warm");
             bub.raycastTarget = false;
             tip = bub.rectTransform;
-            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0, -116), new Vector2(286, 38), new Vector2(0.5f, 1));
+            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0, -123), new Vector2(286, 38), new Vector2(0.5f, 1));
             tipT = UI.Txt("t", tip, "", 13, C.Hex("#4B2D06"), true, TextAnchor.MiddleCenter);
             tipT.font = UI.bodyBold;
             tipT.resizeTextForBestFit = true; tipT.resizeTextMinSize = 11; tipT.resizeTextMaxSize = 14;
             UI.Stretch(tipT.rectTransform, 14f, 4f, 14f, 4f);
             tip.gameObject.SetActive(false);
 
-            // ---------------- BOTTOM DOCK ([TNT N] [DETONATE!]) + Compact Right-Side Booster Thumb Rail (U-73) ----------------
+            // ---------------- BOTTOM DOCK ([TNT N] [BLAST!]) + Compact Right-Side Booster Thumb Rail (U-73 / U-77a) ----------------
             var bot = UI.Node("bottom", col);
             bot.anchorMin = new Vector2(0, 0);
             bot.anchorMax = new Vector2(1, 0);
@@ -197,7 +197,7 @@ namespace CityBlast
             tntN.font = UI.bodyBold;
             UI.Place(tntN.rectTransform, new Vector2(1, 0.5f), new Vector2(-5, 0), new Vector2(38, 38), new Vector2(1, 0.5f));
 
-            // Warm outer breathing halo behind DETONATE! button (active only when armed & !ReduceMotion — U-73)
+            // Warm outer breathing halo behind BLAST! button (active only when armed & !ReduceMotion — U-73 / U-77a)
             blastGlowImg = UI.Img("blastGlow", dock.transform, "ui-glow-red-soft", new Color(1f, 0.90f, 0.55f, 0f));
             blastGlowImg.type = UnityEngine.UI.Image.Type.Simple;
             blastGlowImg.raycastTarget = false;
@@ -205,7 +205,7 @@ namespace CityBlast
             UI.Place(blastGlowR, new Vector2(1, 0.5f), new Vector2(4f, 0), new Vector2(194f, 74f), new Vector2(1, 0.5f));
             blastGlowR.gameObject.SetActive(false);
 
-            blastBtn = UI.Btn("blast", dock.transform, "ui-btn-red-rect", "DETONATE!", 20, () => onBlast?.Invoke(), Color.white, C.Hex("#6B0E0A"));
+            blastBtn = UI.Btn("blast", dock.transform, "ui-btn-red-rect", "BLAST!", 22, () => onBlast?.Invoke(), Color.white, C.Hex("#6B0E0A"));
             var bLbl = blastBtn.GetComponentInChildren<UnityEngine.UI.Text>();
             if (bLbl != null) { bLbl.font = UI.bodyBold; UI.Stretch(bLbl.rectTransform, 8f, 7f, 8f, 4f); }
             blastR = (RectTransform)blastBtn.transform;
@@ -311,7 +311,7 @@ namespace CityBlast
             var lbl = blastBtn.GetComponentInChildren<UnityEngine.UI.Text>();
             if (lbl != null)
             {
-                lbl.text = armed ? "DETONATE!" : "DETONATE";
+                lbl.text = armed ? "BLAST!" : "BLAST";
                 lbl.color = armed ? Color.white : new Color(1f, 1f, 1f, 0.68f);
             }
             var co = blastBtn.GetComponentInChildren<CartoonOutline>();
@@ -407,7 +407,7 @@ namespace CityBlast
                 meterShownPct = Mathf.Lerp(meterShownPct, meterTargetPct, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
                 ApplyMeterVisual(meterShownPct);
             }
-            // U-61 / U-73: inviting heartbeat scale + pulsing outer warm halo on armed DETONATE! button (respects Reduce motion)
+            // U-61 / U-73 / U-77a: inviting heartbeat scale + pulsing outer warm halo on armed BLAST! button (respects Reduce motion)
             if (blastArmedVisual && !blastPopActive && blastR != null && blastR.gameObject.activeInHierarchy)
             {
                 if (Save.D.rm)
