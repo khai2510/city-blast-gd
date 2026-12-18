@@ -155,3 +155,4 @@
 2026-12-18 19:18 | claude | U-62 | done | unity: [U-62] handoff Gemini + DAILY
 2026-12-18 19:37 | gemini | cg-good-20261218-191854-47691-21360 | pass | chấm PASS (unity/.loop/reports/test-20261218-1921.md)
 2026-12-18 19:48 | gemini | U-77a | done | unity: [U-77a] art: sửa hình/copy/bố cục UX/UI L1–5 (NEW: BRICK, Lose tipBox, BLA
+2026-12-18 20:03 | claude | U-77a | test | chấm 398c33da PASS: compile sạch, L1–5 P+B 5/5 thắng đợt 1 (94.4/100/99.3/100/92.8), 4 điểm U-77a đạt; ghi chú lớp tối Tutor gần như không thấy (lỗi có sẵn); MCP cuối lượt: ok
