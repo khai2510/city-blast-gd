@@ -113,3 +113,4 @@
 2026-12-18 12:5x | claude | U-57 | done | unity: [U-57] bot L1–5 sau U-42 trên Unity: 50/50 thắng đợt 1, TB 91.9–96.7, cổng 1/6 PASS, L5 TNT 56 % + bãi 1 khối (ghi, không sửa); MCP cuối lượt ok (unity/.loop/reports/bots-20261218.md)
 2026-12-18 12:51 | claude | - | idle | không có commit code
 2026-12-18 13:07 | gemini | U-59 | done | unity: [U-51][U-59] art: đối chiếu khớp bản vẽ P4 (L1-4 KHỚP 13/13 toà, L5 �
+2026-12-18 13:2x | claude | U-43 | test | chấm 29a71b8e PASS: SkylineBand hết che cỏ (L5/L25/L33 kết + zoom-out), L1–5 5/5 thắng đợt 1 TB 92.8, khung 5/5; MCP cuối lượt ok (unity/.loop/reports/test-20261218-1308.md)
