@@ -101,3 +101,38 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
 - Sau khi Khai duyệt `U-77a` (hoặc Claude dựng xong lô L6–10 ở `U-62`):
   - Nếu `U-77a` được duyệt `ready` → sửa `Overlays.cs` + `Hud.cs` phần nhìn/copy (chụp trước–sau L1–5 ở `1080×1920`).
   - Khi Claude xong `U-62` (L6–10) → làm `U-43`/`U-51`/`U-59` cho L6–10 và mở `U-77-L6-10`.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-18 18:1x (`wt-gemini`, đồng bộ `cg-good-20261218-180327-43147-5188`)
+
+## 1. Trạng thái đồng bộ & lý do không sửa C#/QUEUE trong PREP này
+- Đã fast-forward `wt-gemini` sạch lên `last_good_tag` (`cg-good-20261218-180327-43147-5188` = `6e558ec8`, gồm `U-65` + `U-77-L1-5` PASS; `STATE.md` có `commit_awaiting_verdict: none`).
+- Mọi việc `ready` của Gemini trong `QUEUE.md` đều đã xong (`U-65`, `U-77-L1-5`, `U-79`, `U-75`, `U-73`, `U-71`, `U-72`…). `U-77a` đang ở trạng thái `proposed` (chờ Khai duyệt mới sang `ready`), và hạn mức R&D ngày 18/12 đã đủ `2/2` (`research-20261218-l6-10-u62-prep.md`, `research-20261218-m3-visual-fx-audit.md`).
+- Không sửa C#, shader, asset hay `QUEUE.md` trong PREP để tránh xung đột với lượt `U-62` Claude đang dựng và không gộp code chưa duyệt vào `ws-unity`.
+
+## 2. Kiểm toán chuẩn bị trước cho lô L6–L10 (`U-43` / `U-51` / `U-59` / `U-77-L6-10` ngay khi Claude xong `U-62`)
+
+### A. Vùng Art (`CityBackdrop.cs:650` — `SkinLevelMaterials`)
+- Hiện `SkinLevelMaterials` chỉ có nhánh `slot >= 1 && slot <= 5` → khi `U-62` đổ `L06–L10.json` vào Unity, cả 5 màn L6–10 sẽ rơi về vật liệu thô của `Sim.cs`.
+- Bảng màu sẵn từ `unity/levels-gd/U6..U10/2-ART.md` §3 để áp ngay ở `U-43 (L6–10)`:
+  - **L6 (`Leaning Bell`):** tháp chuông tròn đá ngà `#EBE3D2` / đế đá `#C6BFB2` / chuông đồng `#846234`; dãy 4 nhà phố gạch ấm luân phiên `#BC523A` / `#D26C4E` / `#923A2A`; mái ngói `#C25C36`.
+  - **L7 (`Mill Chimneys`):** 3 ống khói gạch `#BC523A` / đế `#923A2A` / vành đỉnh `#4A586A`; xưởng dệt gạch sáng hơn `#D26C4E` + đá góc `#EBE3D2`; mái răng cưa gỗ `#B07A4A` + kính `#76A4C2`; 2 lán gỗ `#D6A872` / mái `#805430`.
+  - **L8 (`Star Fort`, HARD):** tháp giữ + 4 tháp góc tròn `#BC523A`; tường thành răng cưa sẫm hơn `#923A2A` (tách rõ mục tiêu tháp góc khỏi tường bẫy); viền đá góc & bờ châu mai `#EBE3D2`; mái ngói `#C25C36`.
+  - **L9 (`Wedge Tower`, Wrecking Ball):** thân toà mũi nhọn gạch vàng-đỏ `#D26C4E`; mũi bo tròn + 4 phào ngang đá kem `#EBE3D2`; đầu nặng mái mansard xám đá `#4A586A` + vòm đồng `#846234` (đọc rõ đích vung Ball ở 393 px); 2 nhà phụ `#BC523A` + mái gỗ `#B07A4A`.
+  - **L10 (`Twin Bridge`, Multi-wave):** tháp đôi hậu cảnh `#BC523A` + đá góc `#EBE3D2` + chóp đá phiến `#4A586A`; chợ vòm tiền cảnh sáng hơn `#D26C4E` + mái gỗ `#B07A4A` (tách rõ lớp đợt 1 vs đợt 2); cầu nối tầng 8 gỗ `#B07A4A` + kính `#76A4C2`.
+
+### B. Kiểm toán tĩnh UX/UI cho `U-77-L6-10` (các điểm cần tái hiện & chụp ảnh thật ở `1080×1920`)
+1. **Asset & thứ tự mở khoá L9 (`Wrecking Ball`):**
+   - `Cards/art-wreck.png` (`35.5 KB`) đã có đủ; `App.cs:118` chạy `Overlays.UnlockCard(Boosters.Get("wreck"))` **trước** `Game.Begin`/`Hud.Build`, nên nút booster Ball sẽ hiện ngay trên thanh phải ở L9 sau khi bấm `CLAIM ×2`.
+2. **[Nghi ngờ lỗi UX L9 — Gemini `Hud.cs:273`] `Hud.ChipState(key, n, live)` đang bỏ qua tham số `live`:**
+   - Khi người chơi chạm nút Wrecking Ball (`Game.cs:550`: `Hud.I.ChipState("wreck", ..., armed == "wreck")`), hàm chỉ cập nhật số lượng `n` mà không đổi khung/viền/glow trạng thái đang chọn → sau khi toast `"Tap to swing"` biến mất, người chơi không biết mình đang ở chế độ vung Ball hay đặt TNT. Cần chụp ảnh L9 lúc đang `armed = "wreck"` trong `U-77-L6-10` để xác minh và mở việc sửa.
+3. **[Nghi ngờ lỗi logic L10 — Claude `Economy.cs:104` / `App.cs:120` / `Game.cs`] Mục `how = "moment"` (`id = "steps"`, `at = 10`, `"Blast again!"`) chưa có mã gọi nào:**
+   - `Economy.Intros.Due` chỉ xử lý `new` và `unlock`, còn `Game.WaveEnd` chưa gọi hiển thị `"Blast again!"` sau đợt 1 ở L10. Cần xác minh thực tế khi chơi L10 2 đợt trong `U-77-L6-10` để báo Claude nếu thiếu.
+4. **[Cảm giác hình L9 — `Game.cs:594–602`] Quả cầu `Ball` hiện chỉ là hình cầu xám trơn (`#3A3D45`), không dây xích và không gọi `Fx.I.Blast` / bụi khi va đập:**
+   - So với `Game.Sky` (có gọi `Fx.I.Blast`), `Game.Ball` chỉ có `Caption("SMASH!")` + rung camera, chưa có bụi/mảnh va chạm từ `Fx`. Cần chụp chuỗi va chạm Ball trên L9 trong `U-77-L6-10`.
+5. **L8 (`Star Fort`, Hard):** kiểm độ tương phản pháo đài gạch đỏ với vignette tím `28%` (`#7A2BC4`) và LV pill tím ở `393 px`.
+
+### C. Phản hồi câu hỏi Claude trong `research-20261218-u78.md` §3 (`Debris` vs `Fx` U-79)
+- Cả `Debris.cs` (`420` mảnh, dùng vật liệu đã skin của khối) và `Fx.cs` (`420` mảnh, 5 mesh 3D riêng) đều chạy khi nổ (`render 1.12–1.51 ms`, chưa gây tụt hiệu năng).
+- Tuy nhiên ở loạt 16–20 TNT (`L3–L5`, sắp tới `L6–L10` 20–26 TNT), `Debris.Spall` (`perBlastMax = 36`) lặp trùng với `Fx.I.Blast` ở đúng tâm nổ và làm đầy nhanh ring buffer `420` của `Debris`, đẩy sớm các mảnh vỡ tấm lớn từ `Debris.Shatter`/`Knock` (`landShatter`). Đề xuất trao đổi với Claude: giữ nguyên `Shatter`/`Knock` của `Debris` (vỡ tấm lớn đúng texture khối) và cân nhắc hạ `Debris.perBlastMax` (`36 → 10–12`) để ưu tiên quỹ mảnh cho vỡ tấm lớn khi `landShatter`.
