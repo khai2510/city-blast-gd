@@ -101,7 +101,33 @@ const U3legs = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['T'], wrong: ['A', 'T', 'B', 'C'] }
 };
+// U-70 đợt 3 (Khai 18/12 14:4x): L4 on the ground. Same idea (a white timber pile lighthouse between two brick houses, brick shown
+// first), but the lighthouse stands on a walled keeper's storey on the ground (4 wood corner posts, pierTnt 2) and the brick houses are
+// tougher (pierTnt 3: brick takes more than wood, the level's word). Two left posts x 2 TNT and the lighthouse falls -x onto house B;
+// each house takes its two front corner piers x 3 TNT -> 4 + 6 + 6 = 16 in one wave, stock 18. The leg version: U4legs (cg-good-20261218-151731).
 const U4 = {
+  name: 'Pile Light', bp: 'U4', slot: 4, tier: 'N', f: 11, kind: 'scene', hero: 'A,B,C', heroId: 'U-U4', teaches: 'brick',
+  target: 0.85, yaw: 0, d: 1,
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, many bombs, brick shown: a white timber lighthouse on its keeper\'s storey between two brick houses; two TNT on each left post and it falls across house B; three on each front brick pier',
+  parts: [
+    { id: 'A', kind: 'g7uPileLight', x: 0, z: 1.5, ground: 1, bg0: 91 },
+    { id: 'B', kind: 'g7uBrickHouse', x: -13, z: -2, bg: 93 },
+    { id: 'C', kind: 'g7uBrickHouse', x: 13, z: -2, bg: 94, chimney: 2.0 }
+  ],
+  charges: { tnt: 18 }, tntStart: 18,
+  tip: '', dud: 'Not yet. Brick needs more TNT!',
+  ftip: 'Brick is tough: pile more TNT on it.',
+  // A:x- floor 0 = the keeper's storey's two left posts (z descending); C / B:z+ = the front corner piers (x ascending)
+  sol: [['tnt', 'A:x-', 0, 0], ['tnt', 'A:x-', 0, 0], ['tnt', 'A:x-', 0, 1], ['tnt', 'A:x-', 0, 1],
+    ['tnt', 'C:z+', 0, 0], ['tnt', 'C:z+', 0, 0], ['tnt', 'C:z+', 0, 0], ['tnt', 'C:z+', 0, 1], ['tnt', 'C:z+', 0, 1], ['tnt', 'C:z+', 0, 1],
+    ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1]],
+  launch: { el: ['brick'], slot: 4 },
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['A', 'B', 'C'], wrong: ['A', 'B', 'C'], other: true, phe: true }
+};
+const U4legs = {
   name: 'Pile Light', bp: 'U4', slot: 4, tier: 'N', f: 11, kind: 'scene', hero: 'A,B,C', heroId: 'U-U4', teaches: 'brick',
   target: 0.85, yaw: 0, d: 1,
   // two legs side by side (5.5 m apart; reach 1.6: a leg between them is not "nearby", 9.5 m), the brick houses 2 corner piers on one face
