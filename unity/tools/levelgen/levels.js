@@ -432,4 +432,33 @@ const U12 = {
   pad: { dx: 0, dz: -1, r: 18 },
   u42: { legs: ['P'], wrong: ['P'], other: true, occInfo: 'L12: only the pagoda back piers can sit behind H / B; the lesson piers (x+ mid, z+ mid) show' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12 };
+// U-83 L13 Deco Steps (spec unity/levels-gd/U13, PA1; normal level before the Hard L14, 24 TNT, sample ~8-11). Three stepped brick Art Deco
+// towers along +x, tallest left: D1 46 m (+ a sunburst crown and needle to ~53 m), D2 35 m, D3 28 m. Four TNT on D1's x+ mid pier tip it
+// +x onto D2, D2 onto D3 (domino); what stands takes its own TNT on its x+ mid pier. Layout moved from the spec table (all at z -3): each
+// next tower stands further back (z 1.5 / -2 / -4) so that the x+ mid pier's screen column (x - z) of the tower before it is clear of it
+// at the 45° camera (D1 pier -7.25 vs D2 front-left -5.25; D2 6.75 vs D3 7.75); footprints 1 m smaller than the spec (9 x 10 / 8 x 9 /
+// 7 x 8) and the members 46 / 35 / 28 m (the spec §7 frame fallback) so every target corner is <= 17.7 m. The kiosk S is left out.
+// Web ids are one letter: A / B / C = D1 / D2 / D3 of the spec.
+const U13w1 = [['tnt', 'A:x+', 0, 1], ['tnt', 'A:x+', 0, 1], ['tnt', 'A:x+', 0, 1], ['tnt', 'A:x+', 0, 1]];
+const U13w2 = [['tnt', 'B:x+', 0, 1], ['tnt', 'B:x+', 0, 1], ['tnt', 'B:x+', 0, 1], ['tnt', 'C:x+', 0, 1], ['tnt', 'C:x+', 0, 1], ['tnt', 'C:x+', 0, 1]];
+const U13 = {
+  name: 'Deco Steps', bp: 'U13', slot: 13, tier: 'N', f: 9, kind: 'scene', hero: 'A,B,C', heroId: 'U-U13', teaches: 'sweep',
+  target: 0.85, yaw: 0, d: 1,
+  base: { A: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, B: { preset: 'stiff-tip', n: 1, shove: 2.0, pierTnt: 3 }, C: { preset: 'stiff-tip', n: 1, shove: 2.0, pierTnt: 3 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs, normal: three stepped brick Art Deco towers in a row, tallest first; four TNT on the mid pier of the tallest on the row side and it knocks the next one over, which knocks the last',
+  parts: [
+    { id: 'A', kind: 'g7uDecoTower', x: -10.25, z: 1.5, hx: 4.5, hz: 5.0, bg0: 181, crown: 1, tiers: [[28, 9, 10], [39, 6.8, 7.8], [46, 4.8, 5.8]] },
+    { id: 'B', kind: 'g7uDecoTower', x: 0.75, z: -2, hx: 4.0, hz: 4.5, bg0: 184, light: 1, col: 0xD89858, colD: 0xA8703E, tiers: [[22, 8, 9], [30, 6, 7], [35, 4.2, 5.2]] },
+    { id: 'C', kind: 'g7uDecoTower', x: 11.25, z: -4, hx: 3.5, hz: 4.0, bg0: 187, light: 1, col: 0xB85B3C, colD: 0x8A4029, tiers: [[18, 7, 8], [24, 5.2, 6.2], [28, 3.8, 4.8]] }
+  ],
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Not yet. Knock the tall one into the next!',
+  ftip: 'Knock the tallest into the next one.',
+  // A / B / C:x+ floor 0 = the tower's right piers, z descending: [1] mid. sol = wave 1 (D1 only); solW = the player's two waves (spread.js)
+  sol: U13w1, solW: [U13w1, U13w2],
+  pad: { dx: 0, dz: -1, r: 18 },
+  u42: { legs: ['A', 'B', 'C'], wrong: ['A', 'B', 'C'], other: true, occInfo: 'L13: only the back piers can sit behind the next tower; the x+ mid / front piers show' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13 };
