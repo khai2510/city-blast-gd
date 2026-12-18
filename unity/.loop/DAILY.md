@@ -133,3 +133,4 @@
 2026-12-18 16:05 | claude | U-70 | done | unity: [U-70] L3 Clock House trên đất kiểm Unity 10/10 thắng TB 97.3 (21 lượt), khung ok; handoff Gemini; MCP cuối lượt ok
 2026-12-18 16:06 | claude |  | done | loop: handoff U-70 đợt 2 (L3 trên đất) cho Gemini, DAILY
 2026-12-18 16:25 | gemini | cg-good-20261218-160613-43147-29226 | pass | chấm PASS (unity/.loop/reports/test-20261218-1610.md)
+2026-12-18 16:45 | claude | U-70 | done | unity: [U-70] L4/L5 trên đất kiểm Unity: L4 11/11 thắng TB 96.8, L5 10/10 đợt 1 TB 94.5, khung + đứng yên ok; handoff Gemini; MCP cuối lượt ok (CityBlastU duy nhất, không Play)
