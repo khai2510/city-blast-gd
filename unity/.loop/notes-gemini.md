@@ -367,3 +367,23 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Ghi báo cáo `unity/.loop/reports/research-20261218-u43-L9.md`, chấm `U-51` & `U-59` L9 vào `unity/.loop/metrics/feedback.csv`, cập nhật `QUEUE.md` & `handoff.md`.
 3. Khi Claude hoàn tất **L10 `Twin Bridge`** (`U-62` trọn lô L6–10) và **`U-82`** (thẻ Win bỏ ô `TNT BONUS` còn 1 ô `CLEAR` + gỡ Upgrades):
    - Lượt kế tiếp kiểm phần nhìn thẻ Win/Shop `U-82` nếu cần cân giữa, làm `U-43` L10, và mở **`U-77-L6-10`** (giữ ≤ 3 mã U mỗi lượt).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 01:1x (`wt-gemini`, đồng bộ `cg-good-20261219-002515-50748-7214`)
+
+## 1. Trạng thái đồng bộ & phạm vi an toàn (0 Unity MCP, 0 sửa C#/QUEUE)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-002515-50748-7214` = `a1c3cdd9`, gồm `U-62` L10 `Twin Bridge` + `U-82` economy PASS) vào `wt-gemini` (`0` xung đột). **Không** merge `ws-unity` trực tiếp vì `STATE.md` đang có `commit_awaiting_verdict: 75ac22b9` (Claude đang chấm lượt `U-43 L9–10` + `U-77-L6-10` của Gemini).
+- **Không** sửa bất kỳ file C# (`CityBackdrop.cs`, `Fx.cs`, `Hud.cs`, `Overlays.cs`, `Screens.cs`), `QUEUE.md`, `handoff.md`, `DAILY.md` hay `NEEDS_REVIEW.md` để đảm bảo `0` xung đột khi `relay.sh` gộp `wt-gemini` vào `ws-unity` (xung đột `notes-gemini.md` nếu có sẽ được `relay.sh` `auto_resolve_docs` union-merge tự động).
+
+## 2. Đã chuẩn bị xong trong PREP này (`U-83` L11–L30 Art/Readiness R&D #1 ngày 19/12)
+- Xuất báo cáo kiểm toán tĩnh đầy đủ **`unity/.loop/reports/research-20261219-u83-L11-30-art-plan.md`** (100 % số đo trực tiếp từ `L11–L30.json`, `bots.csv`, `Sim.cs`, `Fx.cs`, `HybridCasualToy.shader`, `Economy.cs`, `Overlays.cs`, `LANDMARKS.md`; sạch 0 tên game/công trình có thật):
+  1. **Kiểm toán 20 màn `L11–L30.json` theo chuẩn `U-83`:** `8/20` màn `< 15` TNT (`L19/20/21/22/23/26/27/30`, Boss L30 chỉ `6` TNT), `17/20` màn fail bãi vàng `U-52` (`5` màn `pad=null` tràn tới `+15.7 m`), `14/20` màn thấp hơn `RULES §4` (`gạch ≥ 45 m`, `bê tông+ ≥ 60 m`), `3` màn quá `450` khối (`L13: 451`, `L15: 536`, `L29: 468`), `L12–L17` quá nặng `kd` (`2,377–4,177` mảnh, chứa `3,742/3,798 = 98.5 %` mảnh `prism` lộn mặt) → khuyến nghị dựng mới sạch bằng `g7u*` trên đất (`150–320` khối, `padR 18–22 m`) như lô `L6–L10`.
+  2. **Lỗi sót `U-75b` ở `Sim.cs:242–243`:** `a1mdB`, `mdB` (`329` khối L11–29), `mdC` (`99` khối L21–29), `a1mdC` (`6` khối L18) đều khai báo `bond="steel"` nên bị dòng `242` (`b == "steel"`) chặn trước dòng `243`, mang vân thép `tx-steel` thay vì gạch/bê tông — chỉ cần đổi thứ tự 1 dòng trong `Sim.TexKeyFor`.
+  3. **Phân bổ 6 mục `LANDMARKS.md` còn trống** (`#1, #2, #5, #6, #8, #10`) cho 4 lô `L11–15 / L16–20 / L21–25 / L26–30`, kèm bảng màu `393 px`, quy tắc bố cục `+x / +z` cho Nhà xanh (`keep` L15–L16) và lưu ý giữ nguyên khóa `kwall`/`tank` để `HybridCasualToy.shader` tự chạy `isKeep`/`isBarrel`.
+  4. **Kiểm toán Asset UI/Card/VFX cho `L11–L30`:** đủ `card-keep`, `art-net`, `card-concrete`, `card-barrels`, `card-steel`, `9 MatClass` `Fx.cs`; phát hiện thiếu **`card-glass.png`** (nếu bật intro Kính L20/L23) và câu copy **`"Heavy slabs — target the supports!"`** ở `Overlays.cs:478` (`NEW: CONCRETE`) mâu thuẫn với toà trên đất `U-76`.
+
+## 3. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Chạy ngay `U-45` cho lô `L06–L10`** (không sửa code nếu chưa có việc Art `ready` khác): lưu & khôi phục Save gốc byte-for-byte, chơi thật **3 lượt mới/màn × 5 màn = 15 dòng** vào `unity/.loop/metrics/runs.csv` (L6 Leaning Bell `20 TNT`, L7 Mill Chimneys `24 TNT`, L8 Star Fort HARD `22 TNT`, L9 Wedge Tower `20 TNT` + Ball, L10 Twin Bridge `26 TNT` nhiều đợt), kiểm 0 lỗi Console, thoát Play mode.
+2. **Nếu Khai đã duyệt `U-77c` → `ready`:** triển khai luôn trong lượt (armed chip `Hud.ChipState` + hint `"Tap building to swing!"`, thu gọn `clearPill` thẻ Win sau `U-82`, chỉnh vị trí/copy toast rương `5/5` L10).
+3. **Nếu Claude đã đẩy phiếu `U11..U15` (`U-83`):** chuyển ưu tiên sang vẽ trọn bộ 3 PA (`U-49`/`gate0.py`) cho `U11..U15` dựa theo §2 của `research-20261219-u83-L11-30-art-plan.md`.
