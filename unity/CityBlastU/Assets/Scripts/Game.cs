@@ -17,7 +17,12 @@ namespace CityBlast
     {
         public enum Phase { Build, Plan, Count, Boom, Settle, Done, Booster }
 
-        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; }
+        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public Transform art, tip; }
+
+        // U-61a (web chargeGeoOf std x 1.2 + the figma sprite at 1.5 x its area: ~0.9 m wide, ~1.2 m tall): the bundle is drawn
+        // TNT_K x its old size (0.5 x 0.7 m). Visual only: the charge point (blast centre, ring, bench) does not move; the art
+        // sits forward along the face normal so its back stays on the face. Never smaller than 34 px on screen (web chargeFace).
+        const float TNT_K = 2f, TNT_EXT = 0.7f, TNT_BACK = 0.25f, TNT_MINPX = 34f;
 
         public Sim sim;
         [System.NonSerialized] public LevelData L;
@@ -43,6 +48,8 @@ namespace CityBlast
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
         Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lessonOnBlast;
+        // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
+        string forceKey; float forceT; bool forcing; public int forceBlocked;
         // boosters
         string armed;   // "wreck" | "sky" waiting for a tap
         bool netOn;     // Safety Net armed for the next BLAST (U-23a: its own flag, so a picked Ball and Net can both be armed)
@@ -89,6 +96,14 @@ namespace CityBlast
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
+            // U-23b: the card was claimed (c) but the first use is not done (f): the forced use waits for the plan phase
+            forceKey = null; forceT = 0; forcing = false; forceBlocked = 0;
+            foreach (var b in Boosters.All)
+            {
+                if (b.unlockAt != idx + 1 || !Boosters.Unlocked(b.key)) continue;
+                var mk = Save.D.Intro(b.key);
+                if (mk.c != 0 && mk.f == 0) { forceKey = b.key; break; }
+            }
             Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
         }
 
@@ -130,7 +145,7 @@ namespace CityBlast
             int maxSteps = 2;
             // fast-forward after the stamp starts only once the TIMBER slow-mo (and its ramp) is over (web winStep: slowLeft <= 0),
             // then multiplies the time scale like web's ts*(ffwd ? 3 : 1)
-            if (!ffOn && ffT >= 0 && Time.unscaledTime > ffT && slowLeft <= 0 && slowRamp <= 0) ffOn = true;
+            if (!ffOn && ffT >= 0 && Time.unscaledTime > ffT && slowLeft <= 0 && slowRamp <= 0) { ffOn = true; Hud.I.FastBadge(true); }   // U-61a
             if (ffOn) { ts *= 3f; maxSteps = 6; }
             if (hitStop > 0) { hitStop -= udt; ts = 0; }
             Time.timeScale = Mathf.Clamp(ts, 0f, 1f);
@@ -148,7 +163,8 @@ namespace CityBlast
                     c.go.transform.position = c.world;
                     if (c.ringGo != null) c.ringGo.transform.position = new Vector3(c.world.x, 0.08f, c.world.z);
                     if (c.go.transform.localScale.x > 0.92f) c.go.transform.localScale = Vector3.one * pulse;
-                    if (emitLiveSpark && Fx.I != null) Fx.I.Fuse(c.world + Vector3.up * 0.36f);
+                    FitArt(c);
+                    if (emitLiveSpark && Fx.I != null) Fx.I.Fuse(FuseAt(c));
                 }   // bombs ride their block and sparkle while live
             if (phase == Phase.Boom || phase == Phase.Settle || phase == Phase.Booster)
             {
@@ -158,7 +174,7 @@ namespace CityBlast
                 CheckTimber(); CheckPass();
             }
             if ((phase == Phase.Settle || phase == Phase.Booster) && WaveDone()) WaveEnd();
-            if (phase == Phase.Plan) Lessons(udt);
+            if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
             HandleInput();
         }
 
@@ -238,7 +254,51 @@ namespace CityBlast
             return RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center));
         }
 
-        void EndTutor() { if (tutor != null) Destroy(tutor.gameObject); tutor = null; idleT = 0; }
+        void EndTutor() { if (tutor != null) Destroy(tutor.gameObject); tutor = null; idleT = 0; forcing = false; }
+
+        // ------------------------------------------------------------------ U-23b: forced first use (web intro.js inForcedWait)
+        // Plan + 0.6 s: the screen dims except the new booster's chip, the hand points at it, every other tap is swallowed
+        // (a clear full-screen catcher over the HUD, so no TNT, no drag, no BLAST, no pause). The tap on the chip is the use:
+        // the chip's own flow takes over (Ball armed: "Tap to swing"), then input is released and the mark is saved (f).
+        // Nothing to point at (chip missing / no use left) for 4 s: skipped and marked, never trap the player. A level left
+        // or blasted by key before the tap is not marked: the forced use shows again next time on this level.
+        void ForcedUse(float udt)
+        {
+            if (forceKey == null || forcing || paused) return;
+            if (tutor != null || armed != null) { forceT = 0; return; }
+            forceT += udt;
+            if (forceT < 0.6f) return;
+            string k = forceKey;
+            if (!ChipScreen(k).HasValue || Have(k) <= 0)
+            {
+                if (forceT > 4.6f) { var mk = Save.D.Intro(k); mk.f = 1; Save.Write(); forceKey = null; }
+                return;
+            }
+            forcing = true; forceBlocked = 0;
+            tutor = Tutor.Make("", true); tutor.radius = 30f;
+            tutor.target = () => ChipScreen(k);
+            var catcher = UI.Rect("swallow", tutor.transform, new Color(0, 0, 0, 0));
+            UI.Stretch(catcher.rectTransform); catcher.raycastTarget = true; catcher.transform.SetAsFirstSibling();
+            catcher.gameObject.AddComponent<TapCatch>().onTap = pos => ForcedTap(k, pos);
+        }
+
+        void ForcedTap(string k, Vector2 screen)
+        {
+            if (!forcing || tutor == null) return;
+            var sp = ChipScreen(k);
+            if (sp.HasValue && Vector2.Distance(screen, sp.Value) > (30f + 6f) * UI.Scale) { forceBlocked++; return; }
+            EndTutor(); forceKey = null;
+            if (sp.HasValue && phase == Phase.Plan) Chip(k);   // the use; Chip saves the mark
+            var mk = Save.D.Intro(k); if (mk.f == 0) { mk.f = 1; Save.Write(); }
+        }
+
+        Vector2? ChipScreen(string k)
+        {
+            UnityEngine.UI.Button b;
+            if (Hud.I == null || !Hud.I.chips.TryGetValue(k, out b) || b == null || !b.gameObject.activeInHierarchy) return null;
+            var r = (RectTransform)b.transform;
+            return RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center));
+        }
 
         // ------------------------------------------------------------------ placing and firing
         bool Place(Member m, Vector3 point, Vector3 normal)
@@ -247,7 +307,8 @@ namespace CityBlast
             if (m.keep) { UI.Toast("Protected! Hands off."); AudioMan.I.Sfx("protected"); Services.Haptics.Play("protected_warn"); return false; }
             int stacked = 0; foreach (var c in charges) if (!c.fired && c.host == m && Vector3.Distance(c.world, point) < 0.6f) stacked++;
             stock--;
-            var g = CreateTntBundle();
+            Transform art, tip;
+            var g = CreateTntBundle(out art, out tip);
             var w = point + normal * 0.18f + Vector3.up * 0.22f * stacked;
             g.transform.position = w;
             g.transform.rotation = Quaternion.LookRotation(normal.sqrMagnitude > 0.01f ? normal : Vector3.forward, Vector3.up);
@@ -255,7 +316,9 @@ namespace CityBlast
             UI.Run(UI.Tween(0.18f, x => { if (g != null) g.transform.localScale = Vector3.one * UI.PopIn(x); }));
             float blastR = L.tntRadius;
             var ringGo = CreateGroundBlastRing(w, blastR);
-            charges.Add(new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, ringGo = ringGo });
+            var ch = new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, ringGo = ringGo, art = art, tip = tip };
+            charges.Add(ch);
+            FitArt(ch);
             if (Fx.I != null) Fx.I.PlaceRing(w, blastR);
             Hud.I.SetTnt(stock); Hud.I.Tip(null);
             AudioMan.I.Sfx("place"); Services.Haptics.Play(stacked > 0 ? "stacked" : "place_tnt");
@@ -301,32 +364,60 @@ namespace CityBlast
         }
 
         // Stylized 3-stick TNT bundle with yellow strap & glowing fuse tip (replaces bare red capsule)
-        GameObject CreateTntBundle()
+        // U-61a: the parts hang under an "art" child (scaled TNT_K, pushed out along the face by FitArt); the root stays the
+        // charge point. tip = the fuse cap (the live sparks).
+        GameObject CreateTntBundle(out Transform artT, out Transform tipT)
         {
             var root = new GameObject("TNT");
+            var art = new GameObject("art").transform;
+            art.SetParent(root.transform, false);
+            art.localScale = Vector3.one * TNT_K;
+            artT = art;
             Vector3[] stickOffsets = { new Vector3(-0.14f, 0f, -0.07f), new Vector3(0.14f, 0f, -0.07f), new Vector3(0f, 0f, 0.13f) };
             for (int i = 0; i < stickOffsets.Length; i++)
             {
                 var st = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 DestroyImmediate(st.GetComponent<Collider>());
-                st.transform.SetParent(root.transform, false);
+                st.transform.SetParent(art, false);
                 st.transform.localPosition = stickOffsets[i];
                 st.transform.localScale = new Vector3(0.22f, 0.30f, 0.22f);
                 st.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
             }
             var band = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             DestroyImmediate(band.GetComponent<Collider>());
-            band.transform.SetParent(root.transform, false);
+            band.transform.SetParent(art, false);
             band.transform.localScale = new Vector3(0.50f, 0.09f, 0.50f);
             band.GetComponent<MeshRenderer>().sharedMaterial = strapMat;
 
             var cap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             DestroyImmediate(cap.GetComponent<Collider>());
-            cap.transform.SetParent(root.transform, false);
+            cap.transform.SetParent(art, false);
             cap.transform.localPosition = new Vector3(0f, 0.32f, 0f);
             cap.transform.localScale = new Vector3(0.10f, 0.08f, 0.10f);
             cap.GetComponent<MeshRenderer>().sharedMaterial = fuseMat;
+            tipT = cap.transform;
             return root;
+        }
+
+        // U-61a: size the art (TNT_K, up to 2.2 x more so its largest extent is >= 34 css px on screen, web chargeFace)
+        // and keep its back on the face: the parts reach TNT_BACK m behind the art's centre, the root is 0.18 m off the face.
+        void FitArt(Charge c)
+        {
+            if (c.art == null || cam == null) return;
+            float k = TNT_K;
+            float d = Mathf.Max(1f, Vector3.Distance(cam.transform.position, c.go.transform.position));
+            float pxm = cam.pixelHeight / (2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * d);
+            float hp = TNT_EXT * k * pxm, want = TNT_MINPX * UI.Scale;   // at rest size, so the pop-in / pulse still read
+            if (hp > 1e-3f && hp < want) k *= Mathf.Min(2.2f, want / hp);
+            c.art.localScale = Vector3.one * k;
+            c.art.localPosition = new Vector3(0f, 0f, Mathf.Max(0f, TNT_BACK * k - 0.18f));
+        }
+
+        // the live spark at the fuse cap's top (old: the charge point + 0.36 m up)
+        Vector3 FuseAt(Charge c)
+        {
+            if (c.tip == null) return c.world + Vector3.up * 0.36f;
+            return c.tip.position + Vector3.up * 0.04f * c.tip.lossyScale.y / 0.08f;
         }
 
         void Blast()
@@ -348,8 +439,9 @@ namespace CityBlast
             AudioMan.I.Sfx("press"); Services.Haptics.Play("blast_press");
             Hud.I.Meter(pct, true); Hud.I.Coins(Save.D.coins, true);
             rig.collapseMode = true;
-            // 3-2-1 (150 ms apart) with the fuse sparkling
-            for (int i = 0; i < 3; i++) { AudioMan.I.Sfx(i == 2 ? "tickHi" : "tick"); foreach (var c in wv) Fx.I.Fuse(c.world); yield return new WaitForSecondsRealtime(0.15f); }
+            // 3-2-1 (150 ms apart) with the fuse sparkling; U-61a: the digit shows (web startCountdown: cd.textContent = 3 - i)
+            for (int i = 0; i < 3; i++) { Hud.I.CountDigit(3 - i); AudioMan.I.Sfx(i == 2 ? "tickHi" : "tick"); foreach (var c in wv) Fx.I.Fuse(FuseAt(c)); yield return new WaitForSecondsRealtime(0.15f); }
+            Hud.I.CountDigit(0);   // timing kept as before (the web adds a 50 ms gap here; not ported, bench timing unchanged)
             waveStart.Clear(); foreach (var m in sim.blocks) if (m.rb != null && !m.anchor) waveStart[m] = m.P;
             sim.WakeTarget();
             phase = Phase.Boom; sim.wave = wave;   // U-19 layer7: damage of this volley counts against this wave
@@ -501,7 +593,7 @@ namespace CityBlast
         {
             pct = sim.Score(); coll = sim.Collateral();
             bool ok = pct >= L.target && coll <= L.keepMax;
-            ffT = -1f; ffOn = false;
+            ffT = -1f; ffOn = false; Hud.I.FastBadge(false);   // U-61a
             if (ok) { Win(); return; }
             if (coll > L.keepMax || stock == 0 || wave >= L.maxWaves) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
             wave++; phase = Phase.Plan; rig.collapseMode = false;
@@ -709,6 +801,7 @@ namespace CityBlast
             if (Pointer.Key("r")) { App.I.PlayLevel(levelIdx, true, true); return; }
             if (Pointer.Key("p")) PlacePlan();
             if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; App.I.PlayLevel(levelIdx, true, true); return; }
+            if (forcing) { pinching = false; downId = int.MinValue; return; }   // U-23b: no pinch / wheel / drag under the forced use
             float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Wheel(wh);
             var pts = Pointer.Read();
             if (pts.Count >= 2)
@@ -816,7 +909,7 @@ namespace CityBlast
         void PlacePlan()
         {
             if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
-            EndTutor(); lesson1 = lesson2 = false;
+            EndTutor(); lesson1 = lesson2 = false; forceKey = null;   // bench: no forced booster use (web: never in the harness)
             stock = Mathf.Max(stock, L.plan.Count);
             foreach (var kv in L.plan)
             {
@@ -843,5 +936,12 @@ namespace CityBlast
                 "physics " + sim.stepMsAvg.ToString("0.00") + " ms/step, " + sim.stepsThisFrame + " steps this frame\n" +
                 "phase " + phase + "  wave " + wave + "  " + Mathf.FloorToInt(pct * 100) + "%\n" + L.webResult + "  [P plan]", st);
         }
+    }
+
+    // U-23b: a clear full-screen layer that takes every tap (and drag) while a forced use is up; reports where a tap landed
+    public class TapCatch : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHandler
+    {
+        public System.Action<Vector2> onTap;
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e) { if (onTap != null) onTap(e.position); }
     }
 }

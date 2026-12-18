@@ -805,3 +805,48 @@
 - Kế hoạch kiểm 1–6 qua hết (handoff 19/12 01:2x), riêng BotBench L1–5 không chạy lại (benches chỉ thêm `noPick`, L1–5 không Hard).
 - Bẫy: gọi `PlayLevel` cùng khung với ✕ bị bỏ qua (busy còn bật tới khung sau) — đúng thiết kế, khi viết driver phải chờ 1 khung.
 - Phần nhìn popup → U-23v (Gemini) sau PASS.
+## 2026-12-19 PREP (3): U-23b bắt buộc dùng booster lần đầu (code, chưa compile)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-002515-50748-7214`: Already up to date. Test `test-20261219-0030` PASS (L10 + U-82).
+- Việc ready kế: U-74 (Sheet, cần Lead) bỏ qua; U-83 chờ Gemini U-88 → **U-23b**.
+- Nguồn web: `release/index-hard5-release.html` intro.js `inForcedWait` / `inTarget` / dim click (~22608–22680).
+- Đổi (`Game.cs`, `455d53d6`):
+  - `Begin`: `forceKey` = booster có `unlockAt == idx+1`, đã mở, `Intro(k).c == 1 && f == 0` (thẻ Unlocked đã CLAIM, chưa dùng). QuietGrants đặt f=1 nên người chơi đã qua màn không bị ép.
+  - `ForcedUse` (mỗi frame ở Plan): chờ 0.6 s (không có tutor khác, không đang armed) → `Tutor.Make("", dim)` radius 30, đích = tâm chip HUD
+    (`ChipScreen`), thêm lớp `TapCatch` trong suốt phủ toàn màn (nuốt TNT/drag/BLAST/pause/chip khác). `HandleInput` khi `forcing`: bỏ pinch/wheel/drag (phím bench vẫn chạy).
+  - Chạm trong (30+6) pt quanh chip → `EndTutor`, `Chip(k)` (Ball: armed, "Tap to swing"), lưu `f=1`. Chạm ngoài → `forceBlocked++`, không gì xảy ra.
+  - Không có chip / hết lượt trong 4 s → bỏ qua và lưu f=1 (không nhốt người chơi). Thoát màn / BLAST bằng phím trước khi chạm → không lưu, lần sau trên màn đó hiện lại.
+  - `PlacePlan` (P bench) xoá `forceKey`.
+- Kế hoạch kiểm lượt build (Unity MCP):
+  1. Compile 0 lỗi / 0 warning mới (lớp `TapCatch` nằm trong Game.cs, chỉ AddComponent lúc chạy nên không cần file riêng); Console sạch.
+  2. Lưu save `blastRush.save.v2` ra /tmp. Save level 8 (chưa mở Ball, không intro `wreck`), Home PLAY L9 → thẻ "Wrecking Ball Unlocked" → CLAIM ×2 → vào màn:
+     sau camera mở + 0.6 s: màn tối, lỗ sáng + vòng + tay trên chip Ball. Chạm toà / BLAST / Pause / kéo camera: không gì xảy ra (`game.forceBlocked` tăng).
+     Chạm chip Ball: tối tắt, toast "Tap to swing", chip sáng; chạm toà → vung 2 cú; Ball còn 1 (2 − 1). `Save.D.Intro("wreck").f == 1`.
+  3. Thoát Home trước khi chạm chip (Pause không bấm được → dùng `App.I.GoHome(0)` qua MCP) → vào lại L9: không thẻ, ép lại. Sau khi dùng: vào lại L9 không ép.
+  4. Save level 18 có Ball: L19 thẻ Net → ép trên chip Net (chip Ball bên dưới không nhận chạm); chạm Net → toast Safety Net, netOn.
+  5. Save đã qua L9 (QuietGrants) → không ép. BotBench / P bench L9 không kẹt. Chụp ảnh lỗ sáng ở 1080×1920 xem tay/vòng không bị cắt mép phải (chip sát mép, rX −10).
+  6. Trả save gốc.
+- Rủi ro: tay của `Tutor` đặt lệch trái-dưới đích, chip ở mép phải dưới → nếu tay bị che/cắt, Gemini chỉnh phần nhìn (không đổi logic).
+
+## 2026-12-19 PREP (4): U-61a TNT to + 3-2-1 + huy hiệu FF (code, chưa compile) — `cdc91294`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-002515-50748-7214`: Already up to date.
+- Việc ready kế: U-74 (Sheet, cần Lead) bỏ qua; U-83 chờ Gemini U-88; U-23a/b đã code → **U-61a** (Khai chốt 18/12).
+- Đối chiếu web `release/index-hard5-release.html`:
+  - TNT: `chargeGeoOf` std (5 thỏi r 0.105 dài 0.62) ×1.2, sprite figma 1.5× diện tích → ~0.9 × 1.2 m; `chargeFace`: tối thiểu 34 px (×≤ 2.2). Unity cũ ~0.5 × 0.7 m.
+  - `#count` (`jCount`, uilayout HUD): số 3-2-1 ở rãnh trái dưới nút pause, ≤ 52 px, punch 1.3→1 trong 120 ms (tắt khi reduce motion).
+  - `#ff`: viên thuốc nâu 75 % + icon tua nhanh, bên phải, khi `fastForward()`.
+  - `#undo`, `#chX`: **ẩn** trong bản phát hành (`html.t2 body #undo,html.t2 body #chX{display:none!important}`, ~23963; `html.ui2 body #undo` ~23663) → không port (NONEW). `#blastN` cũng ẩn.
+  - (Ghi lại, không làm) web có auto-fuse khi đặt hết TNT (`startCountdown(true)` trong `placeCharge`); Unity không có. Không thuộc U-61a.
+- Đổi:
+  - `Game.cs`: `CreateTntBundle(out art, out tip)` — các phần nằm dưới con `art` (scale `TNT_K = 2`); root vẫn là điểm gắn (tâm nổ, vòng bán kính, bench KHÔNG đổi).
+    `FitArt` mỗi frame: tối thiểu 34 css px (×≤ 2.2), đẩy `art` ra theo pháp tuyến `TNT_BACK·k − 0.18` để lưng bó nằm trên mặt toà. `FuseAt` = đỉnh nắp ngòi (tia lửa sống + lúc đếm).
+    `Fire`: `Hud.CountDigit(3,2,1)` theo 3 tick 150 ms, rồi `CountDigit(0)` (không thêm khe 50 ms của web để giữ nhịp bench). `ffOn` → `Hud.FastBadge(true)`, `WaveEnd` → false.
+  - `Hud.cs` (file chung, phần logic + khung nhìn tối thiểu cho Gemini làm đẹp): `countT` (Txt 50, trắng viền `C.Ink` 4, neo (36, −66) trong `band`), `ffR` (`ui-pill-dark-trans` 52×30 + 2 `ui-ic-white-playtri`, trên ray booster bên phải).
+- Kế hoạch kiểm lượt build (Unity MCP, Game view Phone 1080×1920):
+  1. Compile 0 lỗi / 0 warning mới; Console sạch.
+  2. L1–L5 P+B (BotBench hoặc P rồi B) — % không đổi so với lần good trước (điểm nổ không đổi; chỉ phần nhìn).
+  3. Ảnh Plan L1, L2, L3 sau khi đặt 2–3 TNT: bó TNT đọc rõ ở 393 px, không chìm vào cột, không lơ lửng quá xa mặt (lưng bó sát mặt). Đo cỡ trên màn: cạnh lớn ≥ 34 css px (≥ 77 px ở 1080).
+     Cột mảnh (L1/L2): bó to 2× có che chân bên cạnh không — nếu che thì hạ `TNT_K` 1.6–1.8.
+  4. Bấm BLAST: số 3 → 2 → 1 hiện dưới nút pause, mỗi số nảy; hết đếm thì số tắt; không đè thanh %, không đè tip L1–2. Chụp 1 khung.
+  5. Thắng một màn (L1): sau dấu CLEARED, huy hiệu `>>` hiện bên phải trên ray booster trong lúc tua 3×, tắt khi hiện thẻ Win. Thua → không có huy hiệu ở đợt sau.
+  6. Reduce motion bật: số không nảy (vẫn hiện).
+  7. Double-tap TNT ở L1 (bài học) vẫn nổ; chạm cột kế bên vẫn đặt quả 2 (U-77b) — TNT không có collider nên không đổi cách chạm.
