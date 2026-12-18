@@ -406,3 +406,29 @@
 - Gộp ws-unity sạch (`f22285c`, chỉ DAILY). 346a6d9 vẫn chờ chấm; report FAIL mới nhất (`test-20261218-0029`) là phần art Gemini.
 - Việc Claude: U-42 phần L5 đã chuẩn bị (`687cfc1`, kế hoạch kiểm ở mục 01:0x); biên L1 cần đo trên Unity (web 90.3 ≠ Unity 85) nên không đổi mù.
   Còn lại đều awaiting test / proposed / blocked; U-60, U-62 chờ U-42 xong. Lượt tới: làm theo kế hoạch mục 01:0x.
+
+## 2026-12-18 ~02:3x PREP: U-42 sửa L1/L2 sau FAIL `test-20261218-0139` (`8a4dbd5`, chưa kiểm Unity)
+- Gộp ws-unity sạch (`ef61a69`; commit_awaiting_verdict none). FAIL 01:39: L1 Unity 84.5/83.8/85.1/84.7/88.4 (TB 85.3), L2 92.9/84.9/79.3/83.9/98.0 (TB 87.8).
+  Luật mới: ≥ 10 lượt Unity, TB ≥ 90, không lượt < 85 cho L1–5.
+- **Đo độ dao động trên web:** web tất định, nên `unity/tools/levelgen/spread.js` thêm vận tốc ngang ngẫu nhiên ±0.05 m/s cho mọi thân 1 khung sau BLAST (seed theo lượt).
+  Bản cũ 20 lượt: L1 TB 90.1 min 88.1, **L2 TB 79.3 min 54.9 (hai đỉnh ~57 / ~92)**, L3 94.3 / 90.1, L4 95.7 / 93.4, **L5 Octagon 86.4 / 72.8**. Khớp kiểu dao động trên Unity.
+- **L2, nguyên nhân:** 6 cột trệt nhà thờ đều chết (ring) nhưng vách gỗ tầng trệt (member, nối bond với sàn) vẫn treo sàn → cả nhà thờ đứng (luật BASE giết cột, không giết vách).
+  Sửa `g7uLogChurch` `open1`: tầng trệt chỉ còn cột; vách gỗ = decor bám cột gần nhất. `roofD 0.3` (key `g7uShinH`): mái gable 4 tấm đặc = 51 % khối nhà thờ, nằm chồng 2.6–7 m.
+  `base.B` ghi rõ `reach 1.6` (exporter vẫn xuất 1.6 cho Unity; web cho kết quả y hệt). Web: plan 92.3, spread **TB 95.8 min 92.3**, 1 chân 1 %, sai bài học 33 %.
+- **L1, nguyên nhân:** sau plan, khối còn lại chủ yếu là 2 bục 1.8 m đặc (31 % khối hội trường) nằm trên đống đổ, tâm 1.6–2.2 > groundY 1.5 (chỉ tính nửa).
+  Sửa `g7uStage`: `podT 0.4` (bục rỗng: tấm 0.4 m + 4 vách 0.3 m mỗi nửa), `podD 0.4` (key `wPod`: bắt đầu bằng "w" để Unity `TexFor` ra tx-wood), `deckF0` (sàn sân khấu floor 0
+  → thành `decks` của nhóm A; trước `decks: []` ở cả web và Unity nên `shove 2.5` không làm gì). Web: plan 96.0, spread **TB 95.9 min 90.1**, 1 TNT 68.7 % (bản cũ cũng 65–94: thỉnh thoảng 1 TNT thắng),
+  sai bài học 66.8 % (< 80; bản cũ 45: bục nhẹ hơn nên 4 TNT trên vách phá thêm). shove 3.5 không hơn.
+- **L5 Octagon Farm (chưa sửa):** lõi silo `s = D/√2` (D 5 → nửa 1.75) nằm phẳng trên đất vẫn có tâm > 1.5 → silo đổ chỉ tính nửa; thử lõi mỏng 2.7–2.9 (bù mật độ) thì kho bát giác
+  không sập (spread TB 48–79) nên bỏ. Kho sập nhờ va chạm silo = hỗn loạn (như nhà thờ L2). Hướng sau: cho kho sập theo luật (BASE ring + vách gạch kho không chịu lực, như `open1`),
+  rồi mới làm lõi mỏng. Unity hiện chạy Octagon Farm (`2a96454`, web plan 89.5); nếu Unity < ngưỡng thì trả Red Barn (`git show cg-good-20261217-212930-56740-24115:unity/CityBlastU/Assets/Resources/Levels/L05.json`, Unity 96.1 TB 5 lượt).
+- Gemini (vùng art): `Fx.MatOf` chưa biết key `wPod` (bond steel → hiệu ứng thép); nên thêm `wPod` vào nhóm Timber cạnh `mdW`. `g7uShinH` giống `g7uShin` (Concrete).
+
+### Kế hoạch kiểm lượt Claude (Unity MCP)
+1. Compile (không đổi C#). **Stop/Play lại** sau khi gộp (App cache màn lúc khởi động).
+2. L1, L2 từ Home P + B **≥ 10 lượt mỗi màn** (BotBench hoặc tay): TB ≥ 90, không lượt < 85. Ghi bảng từng lượt. Nhìn: L1 hội trường trượt khỏi đống cột về phía +x (shove giờ có tác dụng),
+   bục rỗng nằm thấp; L2 nhà thờ sập phẳng sau 2 cột góc trước, vách gỗ trang trí biến mất theo cột. Ảnh `mac-shots/u42/unity-L1/L2-{open,plan,boom,end}.png`.
+3. Đứng yên 8 s 0 gãy (L1 có thêm 8 vách bục, L2 bỏ 6 vách trệt). Khung hình Plan: toà + khối tính điểm trong x 0.05–0.95, y 0.10–0.90 (L1 lần trước x 0.036 → **sát mép trái**; nếu < 0.05 thì báo/sửa `yaw`/pad hoặc CameraRig là vùng Gemini).
+4. L3, L4 cũng đủ 10 lượt (lần trước 5/5 WIN, nhưng P-core L3 có 1 lượt 75.7). L5 Octagon Farm 10 lượt; dưới ngưỡng → trả Red Barn như trên rồi đo 10 lượt.
+5. Nếu L1 Unity vẫn thấp: so phần còn lại bằng `Score` (massFrac / hFrac) cuối lượt; ứng viên `podD 0.3`, hoặc bỏ `deckF0`. Lệnh build/kiểm/xuất:
+   `node unity/tools/levelgen/build.js /tmp/cbu-game.html /tmp/cbu-u.html && NODE_PATH=/tmp/cbu-node/node_modules node unity/tools/levelgen/check.js /tmp/cbu-u.html 1,2 && NODE_PATH=/tmp/cbu-node/node_modules node unity/tools/levelgen/spread.js /tmp/cbu-u.html 1,2 20 && NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/cbu-u.html 1,2`.
