@@ -110,3 +110,4 @@
 2026-12-18 12:36 | gemini | U-59 | done | unity: [U-51][U-59] art: đối chiếu khớp bản vẽ P4 (L1-4 KHỚP 13/13 toà, L5 m
 2026-12-18 12:56 | claude | test 118e0976 | fail | FAIL: L5 kết màn SkylineBand (skyR 168/lotR·5) nằm trong tầm camera, che cỏ 1/3 dưới; L1–5 P+B đạt (L3 10/11 đợt 1), khung 5/5, compile 0 lỗi; MCP cuối lượt ok (unity/.loop/reports/test-20261218-1236.md)
 2026-12-18 12:46 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-1236.md), trả về cg-pre-20261218-121516-91545-9165
+2026-12-18 12:5x | claude | U-57 | done | unity: [U-57] bot L1–5 sau U-42 trên Unity: 50/50 thắng đợt 1, TB 91.9–96.7, cổng 1/6 PASS, L5 TNT 56 % + bãi 1 khối (ghi, không sửa); MCP cuối lượt ok (unity/.loop/reports/bots-20261218.md)
