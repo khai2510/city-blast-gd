@@ -482,14 +482,19 @@
   V5_PARTS.g7uBrickHouse = function(P){
     var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0, fh = P.fh || 5.0, ns = P.ns || 2;
     addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
-    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:K4.brick });
+    // U-83 (L12): P.open = an open ground storey (4 piers, no panels: a bell pavilion), P.bell = a bronze bell (decor) under its deck,
+    // P.rc / P.rcD = roof colours, P.tw = wall colour (defaults = the old house)
+    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:"bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:P.tw || K4.brick });
+      if(P.bell && f === 0 && st.decks.length){ var dk0 = st.decks[0];
+        kd(dk0, "icyl", 0x5C3A22, 0, y + fh - 0.9, 0, 0.3, 1.0, 0.3); kd(dk0, "cone", 0x8C6A30, 0, y + fh - 2.2, 0, 2.0, 2.0, 2.0);
+        kd(dk0, "icyl", 0xC49A3E, 0, y + fh - 3.25, 0, 2.2, 0.2, 2.2); }
       var nq = Math.max(4, Math.round(fh/1.25));
       st.piers.forEach(function(q){ for(var c = 0; c < nq; c++) kd(q, "ibox", K4.stone, q.spawn.x, y + 0.6 + c*(fh - 0.2)/nq, q.spawn.z, 2*q.half[0] + 0.1, 0.5, 2*q.half[2] + 0.1); });   // stone quoins
       st.walls.forEach(function(w){ onF(w, "box", K4.stone, 0, 0.5, 1.3, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.5, 1.0, 1.6, 0.1); onF(w, "cyl", K4.stone, 0, 1.45, 1.3, 0.1, 1.3);
         if(P.awn && f === 0 && w.a1face === "z+"){ var L = 2*Math.max(w.half[0], w.half[2]);   // the shop front: a striped awning over the window
           for(var s = 0; s < 5; s++) kq(w, "box", s % 2 ? 0xF5F0E4 : P.awn, w.spawn.x + (s - 2)*L/5, w.spawn.y + 1.75, w.spawn.z + w.half[2] + 0.55, L/5, 0.12, 1.2, -0.35, 0, 0); } });
       y += fh; }
-    var r = gable(y, 2*hx, 2*hz, 5.0, 4, false, 2, K4.roof, K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
+    var r = gable(y, 2*hx, 2*hz, 5.0, 4, false, 2, P.rc || K4.roof, P.rcD || K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
     // the brick chimney (to 19 m) is decor riding the roof: as a ground member it stood alone after the house fell (and held 1/4 of its mass)
     if(P.chimney){ var cx = P.chimney, cz = -hz*0.45; kd(r[1], "box", K4.brickD, cx, y + 4.0, cz, 1.5, 8.0, 1.5); kd(r[1], "box", K4.stone, cx, y + 8.3, cz, 1.8, 0.6, 1.8); kd(r[1], "box", K4.dark, cx, y + 8.62, cz, 1.0, 0.05, 1.0); }
     if(P.bg) bgSet(n0, P.bg);
@@ -1039,6 +1044,151 @@
       kd(H.near(hd, q2[0]*sx/2, q2[1]*sz/2), "rcone", K11.slate, px, y + 2.6, pz, 1.0, 2.4, 1.0); });                                              // pinnacles
     kd(top, "box", K11.gold, 0, y + rh + 0.5, 0, 0.12, 1.4, 0.12); kd(top, "sph", K11.gold, 0, y + rh, 0, 0.45, 0.45, 0.45);                          // finial
     bgSet(n1, bg0 + 1);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+
+  // ==================================================================================================================
+  // U12 · Tiered Pagoda (slot 12, U-83 / U-76: on the ground, brick + timber, normal level): a five-tier pagoda (cream plastered brick
+  // body, red timber posts, a heavy curved tiled roof on every tier, a bronze ringed spire to ~45 m) on stone steps, a shrine hall H on
+  // its +x side and a bell pavilion B on its +z side. Spec unity/levels-gd/U12 (PA1). Two right ways to fall: four TNT on the x+ mid pier
+  // and it falls +x onto H, on the z+ mid pier +z onto B; TNT spread round all four faces drops the ground ring and it sinks in place.
+  // Members: a 3 x 3 pier ground storey (P.hx x P.hz, P.th - P.rt high), then per tier a wide heavy roof slab (P.rt thick, P.ov past the
+  // body each side: hidden, the curved roof is decor) and above it P.cols x P.cols hidden core columns of the next, narrower tier
+  // (P.w0 -> P.w1 wide). Tiers are body groups P.grp (default ground + 2nd + 3rd / 4th + 5th): the top part leaves in a layer when it
+  // lands. Web 19/12: [0, 0, 1, 1, 2] left the ground deck + first roof sitting on the hinge piers (the 2nd tier, a separate block, lay
+  // under its near edge: P 86 % down, spread avg 90.3); one bigger lower group pulls the deck over (avg 93.9 with the core shatter 5).
+  // ==================================================================================================================
+  var K12 = { wall:0xEAE2D0, wallD:0xCFC3AA, stone:0xBDB5A6, stoneD:0x9E968A, roof:0xA6342C, roofD:0x7E2620, wood:0x8C532B, woodD:0x5C3A22,
+    gold:0xC49A3E, bronze:0x8C6A30, shade:0x3A2A22 };
+  var CORE_PG = 0.18, ROOF_PG = 0.45;   // a hollow plastered brick body; the roof slabs stand for heavy tiled timber roofs
+  // shatter 5 (bk 8): a tier that lands breaks up instead of lying as an 8 m block of bonded columns (counted half above 1.5 m)
+  MEMBERS.g7uPgCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_PG, hide:true, shatter:5 }); MATS.g7uPgCore = MATS.bk || MATS.concrete;
+  MEMBERS.g7uPgRoof = Object.assign({}, MEMBERS.g7uRoof, { density:bkD*ROOF_PG, hide:true }); MATS.g7uPgRoof = MATS.g7uRoof;
+  V5_PARTS.g7uPagoda = function(P){
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 5.0, th = P.th || 7.5, nt = P.nt || 5, rt = P.rt || 0.8, ov = P.ov != null ? P.ov : 1.0;
+    var w0 = P.w0 || 8.0, w1 = P.w1 || 5.2, chp = P.chp || 8, n = P.cols || 3, bg0 = P.bg0 || 171, grp = P.grp || [0, 0, 0, 1, 1], k, q;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.6, 0.5, 2*hz + 1.6, "base", {anchor:true});
+    kd(base, "box", K12.stone, 0, 0.12, 0, 2*hx + 1.5, 0.24, 2*hz + 1.5); kd(base, "box", K12.stoneD, 0, 0.3, 0, 2*hx + 0.8, 0.14, 2*hz + 0.8);   // stone steps
+    var g = H.boxSt({ y0:0, h:th - rt, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.8, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[1, 1], dk:0.5, tp:K12.wood, td:K12.woodD, tw:K12.wall });
+    g.piers.forEach(function(p){ kd(p, "box", K12.stone, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.3, 0.7, 2*p.half[2] + 0.3);                  // pier plinth
+      kd(p, "box", K12.woodD, p.spawn.x, th - rt - 0.9, p.spawn.z, 2*p.half[0] + 0.16, 0.4, 2*p.half[2] + 0.16); });                                // bracket band
+    g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), dw = Math.min(L*0.6, 2.2);
+      onF(w, "box", K12.woodD, 0, -hgt*0.12, dw + 0.3, hgt*0.62, 0.08); onF(w, "box", w.a1face === "z+" ? K12.shade : K12.wood, 0, -hgt*0.14, dw, hgt*0.56, 0.1);
+      for(var r = -2; r <= 2; r++) onF(w, "ibox", K12.woodD, r*dw*0.2, -hgt*0.14, 0.06, hgt*0.56, 0.14);                                        // lattice doors
+      onF(w, "box", K12.woodD, 0, hgt*0.4, L, 0.3, 0.12); });
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; });
+    // a roof slab over a body of half sizes bx, bz (top of the body at y): the hidden heavy slab + the curved tiled roof, an eave beam (decor)
+    function roofTier(y, bx, bz, fl){ var r = mem("g7uPgRoof", 0, y + rt/2, 0, 2*(bx + ov), rt, 2*(bz + ov), fl, null, null, K12.roof); r.hp = r.hp0 = r.hp*chp;
+      kd(r, "box", K12.woodD, 0, y + 0.2, 0, 2*(bx + ov) + 0.1, 0.4, 2*(bz + ov) + 0.1);
+      roofC([r], 0, 0, y + rt*0.6, bx + ov - 0.4, bz + ov - 0.4, P.ovd || 1.0, 1.3, K12.roof, K12.roofD);
+      return r; }
+    // one tier body: n x n hidden core columns (w wide, h high) dressed as plastered walls, red corner posts, a lattice window per face
+    function section(y0, h, w, fl, t){ var cs = [], c = w/n, i, j;
+      for(i = 0; i < n; i++) for(j = 0; j < n; j++){ var cq = mem("g7uPgCore", (i - (n - 1)/2)*c, y0 + h/2, (j - (n - 1)/2)*c, c - 0.02, h - 0.02, c - 0.02, fl, null, null, K12.wall);
+        cq.hp = cq.hp0 = cq.hp*chp; cs.push(cq); }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = w/2 + 0.1;
+        for(var c2 = 0; c2 < n; c2++){ var u = (c2 - (n - 1)/2)*c, hs = H.near(cs, X ? f[0]*w/2 : u, X ? u : f[1]*w/2), px = X ? f[0]*e : u, pz = X ? u : f[1]*e;
+          kd(hs, "box", K12.wall, px, y0 + h/2, pz, X ? 0.2 : c + 0.02, h, X ? c + 0.02 : 0.2);                                                    // plaster
+          if(c2 === (n - 1)/2){ var ww = c*0.62, wh = h*0.5, wy = y0 + h*0.45, ox = X ? f[0]*0.1 : 0, oz = X ? 0 : f[1]*0.1;
+            kd(hs, "box", K12.woodD, px + ox, wy, pz + oz, X ? 0.06 : ww + 0.3, wh + 0.3, X ? ww + 0.3 : 0.06);
+            kd(hs, "box", (t % 2) ? K12.wood : K12.shade, px + ox*1.4, wy, pz + oz*1.4, X ? 0.06 : ww, wh, X ? ww : 0.06);
+            for(var b = -1; b <= 1; b++) kd(hs, "ibox", K12.woodD, px + ox*1.8 + (X ? 0 : b*ww*0.3), wy, pz + oz*1.8 + (X ? b*ww*0.3 : 0), X ? 0.05 : 0.08, wh, X ? 0.08 : 0.05); } }
+        kd(H.near(cs, f[0]*w/2, f[1]*w/2), "box", K12.woodD, f[0]*(e + 0.05), y0 + h - 0.5, f[1]*(e + 0.05), X ? 0.3 : w + 0.5, 0.4, X ? w + 0.5 : 0.3); });   // bracket band
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ kd(H.near(cs, q2[0]*w/2, q2[1]*w/2), "icyl", K12.wood, q2[0]*(w/2 + 0.05), y0 + h/2, q2[1]*(w/2 + 0.05), 0.6, h, 0.6); });   // posts
+      return cs; }
+    var starts = [n0], roofs = [], y = th - rt, bx = hx, bz = hz;
+    roofs.push(roofTier(y, bx, bz, 1)); y += rt;
+    for(k = 1; k < nt; k++){
+      var w = w0 + (w1 - w0)*(k - 1)/Math.max(1, nt - 2);
+      railRect([roofs[k - 1]], 0, 0, y, w/2 + 0.35, w/2 + 0.35, 1.1, K12.woodD);                                                                // balcony rail
+      starts.push(blocks.length);
+      section(y, th - rt, w, k, k); y += th - rt;
+      bx = bz = w/2; roofs.push(roofTier(y, bx, bz, k + 1)); y += rt; }
+    // the crown (decor on the top roof): a tiled hip cap, then a bronze mast with nine rings and a gold jewel, to ~45 m
+    var top = roofs[roofs.length - 1], cw = 2*bx;
+    kd(top, "cone", K12.roof, 0, y + 1.0, 0, (cw + 0.6)*Math.SQRT2, 2.0, (cw + 0.6)*Math.SQRT2, 0, Math.PI/4, 0);
+    kd(top, "icyl", K12.bronze, 0, y + 2.4, 0, 1.4, 0.8, 1.4); kd(top, "icyl", K12.bronze, 0, y + 4.6, 0, 0.28, 4.4, 0.28);
+    for(q = 0; q < 9; q++) kd(top, "icyl", K12.gold, 0, y + 3.0 + q*0.45, 0, 1.1 - q*0.06, 0.12, 1.1 - q*0.06);
+    kd(top, "sph", K12.gold, 0, y + 7.0, 0, 0.6, 0.6, 0.6);
+    starts.push(blocks.length);
+    for(k = 0; k < nt; k++) for(q = starts[k]; q < starts[k + 1]; q++) if(!blocks[q].anchor) blocks[q].bg = bg0 + (grp[k] || 0);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+
+  // ==================================================================================================================
+  // U13 · Deco Steps (slot 13, U-83 / U-76: on the ground, brick, normal level before the Hard L14): three stepped brick Art Deco towers
+  // in a row along +x, tallest on the left (D1 > D2 > D3). Spec unity/levels-gd/U13 (PA1). Domino: four TNT on D1's x+ mid pier tip it
+  // +x onto D2, which tips onto D3. Each tower: a 3 x 3 pier brick ground storey (P.hx x P.hz, P.gh high: the base rule acts on it), then
+  // the setback tiers P.tiers = [[top y, width x, depth z], ...]: per tier sections of P.cols x P.cols hidden core columns (CORE_DC of
+  // solid brick, a column < 2.9 m wide lies below the 1.5 m "down" line), a cream stone ledge slab (hidden member, the setback step) on
+  // top of every tier but the last. Skin (decor): brick wall panels, a dark vertical window strip per column with spandrel bands, raised
+  // brick piers between the strips, cream courses; D1 wears a sunburst crown + needle (P.crown). Tiers = body groups bg0 + P.grp[k]
+  // (default one group). P.cd scales the core density (the targets D2 / D3 lighter: they must go over when D1 lands on them).
+  // ==================================================================================================================
+  var K13 = { cream:0xEFE7D6, creamD:0xD8CCB2, glass:0x3B5266, glassD:0x2C3E4E, gold:0xE6D2A2, bronze:0x8C6A2E, steel:0x606E7B, shade:0x2E2622 };
+  var CORE_DC = 0.18, LEDGE_DC = 0.45;
+  MEMBERS.g7uDcCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_DC, hide:true, shatter:3.5 }); MATS.g7uDcCore = MATS.bk || MATS.concrete;
+  MEMBERS.g7uDcCoreL = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_DC*0.7, hide:true, shatter:3.5 }); MATS.g7uDcCoreL = MATS.bk || MATS.concrete;
+  MEMBERS.g7uDcLedge = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*LEDGE_DC, hide:true, shatter:5 }); MATS.g7uDcLedge = MATS.bk || MATS.concrete;
+  V5_PARTS.g7uDecoTower = function(P){
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 5.0, gh = P.gh || 6.0, n = P.cols || 3, chp = P.chp || 8, bg0 = P.bg0 || 181;
+    var tiers = P.tiers || [[28, 2*hx, 2*hz], [39, 2*hx - 2.4, 2*hz - 2.4], [46, 2*hx - 4.8, 2*hz - 4.8]], grp = P.grp || [0, 0, 0];
+    var brick = P.col || 0xC87A4B, brickD = P.colD || 0x9C5A36, key = P.light ? "g7uDcCoreL" : "g7uDcCore", sl = P.sl || 6.0, k, i, j;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.4, 0.5, 2*hz + 1.4, "base", {anchor:true});
+    kd(base, "box", K13.creamD, 0, 0.1, 0, 2*hx + 1.2, 0.2, 2*hz + 1.2);
+    // ground storey: brick piers in cream plinths, tall shop windows, a gold-framed entrance on the z+ front, a cream cornice
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[1, 1], dk:0.5, tp:brickD, td:brickD, tw:brick });
+    g.piers.forEach(function(p){ kd(p, "box", K13.cream, p.spawn.x, 0.5, p.spawn.z, 2*p.half[0] + 0.3, 1.0, 2*p.half[2] + 0.3);
+      kd(p, "ibox", K13.creamD, p.spawn.x, gh - 1.2, p.spawn.z, 2*p.half[0] + 0.14, 0.5, 2*p.half[2] + 0.14); });
+    g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), dw = Math.min(L*0.7, 2.6), door = w.a1face === "z+" && Math.abs(w.spawn.x) < 1.0;
+      onF(w, "box", door ? K13.gold : K13.cream, 0, -hgt*0.06, dw + 0.3, hgt*0.7, 0.08);
+      onF(w, "box", door ? K13.shade : K13.glass, 0, -hgt*0.08, dw, hgt*0.64, 0.1);
+      if(door) for(var r = 0; r < 3; r++) onF(w, "cone", K13.gold, (r - 1)*0.5, hgt*0.33, 0.4, 0.7, 0.12);                                      // sunburst over the door
+      onF(w, "box", K13.cream, 0, hgt*0.44, L, 0.4, 0.12); });
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K13.cream, 0, gh - 0.2, 0, 2*hx + 0.5, 0.4, 2*hz + 0.5); });
+    // one section of core columns (w x d plan, h high) + its skin
+    function section(y0, h, w, d, fl){ var cs = [], cx = w/n, cz = d/n;
+      for(i = 0; i < n; i++) for(j = 0; j < n; j++){ var q = mem(key, (i - (n - 1)/2)*cx, y0 + h/2, (j - (n - 1)/2)*cz, cx - 0.02, h - 0.02, cz - 0.02, fl, null, null, brick);
+        q.hp = q.hp0 = q.hp*chp; cs.push(q); }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], ex = w/2 + 0.12, ez = d/2 + 0.12, c = X ? cz : cx;
+        for(var c2 = 0; c2 < n; c2++){ var u = (c2 - (n - 1)/2)*c, hs = H.near(cs, X ? f[0]*w/2 : u, X ? u : f[1]*d/2), px = X ? f[0]*ex : u, pz = X ? u : f[1]*ez;
+          kd(hs, "box", brick, px, y0 + h/2, pz, X ? 0.24 : c + 0.02, h, X ? c + 0.02 : 0.24);                                                     // wall panel
+          var ww = c*0.42, ox = X ? f[0]*0.13 : 0, oz = X ? 0 : f[1]*0.13;
+          kd(hs, "box", K13.glass, px + ox, y0 + h/2, pz + oz, X ? 0.06 : ww, h, X ? ww : 0.06);                                                 // window strip
+          for(var b = 1; b < Math.round(h/3); b++) kd(hs, "ibox", K13.glassD, px + ox*1.3, y0 + b*h/Math.round(h/3), pz + oz*1.3, X ? 0.05 : ww, 0.5, X ? ww : 0.05);   // spandrels
+          var e2 = (c2 - (n - 1)/2 + 0.5)*c;
+          if(c2 < n - 1) kd(hs, "ibox", brickD, X ? f[0]*(ex + 0.12) : e2, y0 + h/2, X ? e2 : f[1]*(ez + 0.12), X ? 0.3 : 0.5, h, X ? 0.5 : 0.3); }   // raised pier
+        kd(H.near(cs, f[0]*w/2, f[1]*d/2), "box", K13.creamD, f[0]*(ex + 0.04), y0 + 0.15, f[1]*(ez + 0.04), X ? 0.26 : w + 0.5, 0.3, X ? d + 0.5 : 0.26); });   // course
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ kd(H.near(cs, q2[0]*w/2, q2[1]*d/2), "ibox", brickD, q2[0]*(w/2 + 0.1), y0 + h/2, q2[1]*(d/2 + 0.1), 0.7, h, 0.7); });
+      return cs; }
+    var starts = [n0], y = gh, top = null, fl = 1;
+    for(k = 0; k < tiers.length; k++){
+      var t = tiers[k], w = t[1] - (k === 0 ? 0.4 : 0), d = t[2] - (k === 0 ? 0.4 : 0), ns = Math.max(1, Math.round((t[0] - y - (k < tiers.length - 1 ? 0.6 : 0))/sl));
+      var hs = (t[0] - y - (k < tiers.length - 1 ? 0.6 : 0))/ns, cs = null;
+      if(k > 0) starts.push(blocks.length);
+      for(var s = 0; s < ns; s++){ cs = section(y, hs, w, d, fl++); y += hs; }
+      if(k < tiers.length - 1){   // the setback ledge: a cream stone slab the width of this tier, the next tier stands on it
+        var lg = mem("g7uDcLedge", 0, y + 0.3, 0, w + 0.4, 0.6, d + 0.4, fl++, null, null, K13.cream); lg.hp = lg.hp0 = lg.hp*chp;
+        kd(lg, "box", K13.cream, 0, y + 0.3, 0, w + 0.7, 0.6, d + 0.7); kd(lg, "box", K13.gold, 0, y + 0.62, 0, w + 0.3, 0.06, d + 0.3);
+        y += 0.6; }
+      top = cs; }
+    starts.push(blocks.length);
+    // the crown (decor on the top section): D1 a stepped sunburst crown + steel needle, the others a cream parapet and a low stepped cap
+    var tt = tiers[tiers.length - 1], tw = tt[1], td = tt[2], hc = H.near(top, 0, 0);
+    kd(hc, "box", K13.creamD, 0, y + 0.3, 0, tw + 0.5, 0.6, td + 0.5);
+    if(P.crown){
+      for(k = 0; k < 3; k++){ var cw = tw*(0.8 - 0.22*k), cd = td*(0.8 - 0.22*k), cy = y + 0.6 + k*1.0;
+        kd(hc, "box", K13.cream, 0, cy + 0.5, 0, cw, 1.0, cd);
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0];
+          for(var r = -2; r <= 2; r++) kd(hc, "cone", K13.gold, X ? f[0]*(cw/2 + 0.05) : r*cw*0.18, cy + 1.0 + 0.4, X ? r*cd*0.18 : f[1]*(cd/2 + 0.05), X ? 0.1 : 0.55, 0.8, X ? 0.55 : 0.1); }); }   // sunburst rays
+      kd(hc, "icyl", K13.steel, 0, y + 4.2, 0, 0.5, 1.2, 0.5); kd(hc, "icyl", K13.steel, 0, y + 5.8, 0, 0.16, 2.0, 0.16); kd(hc, "sph", K13.gold, 0, y + 4.9, 0, 0.6, 0.6, 0.6);   // to ~53 m
+    } else {
+      kd(hc, "box", K13.cream, 0, y + 1.1, 0, tw*0.7, 1.0, td*0.7); kd(hc, "box", K13.creamD, 0, y + 1.9, 0, tw*0.4, 0.6, td*0.4);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0]; kd(hc, "cone", K13.gold, X ? f[0]*(tw*0.35 + 0.05) : 0, y + 2.0, X ? 0 : f[1]*(td*0.35 + 0.05), X ? 0.1 : 1.2, 1.4, X ? 1.2 : 0.1); });
+    }
+    for(k = 0; k < tiers.length; k++) for(var q3 = (k === 0 ? n0 : starts[k]); q3 < starts[k + 1]; q3++) if(!blocks[q3].anchor) blocks[q3].bg = bg0 + (grp[k] || 0);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
 })();

@@ -1,27 +1,21 @@
-# handoff — Gemini → Claude: U-43 L11 Clock Spire + U-61b art (khiên & icon cảnh báo banner) (19/12 03:5x)
+# handoff — Claude → Gemini: U-83 L12 Tiered Pagoda + L13 Deco Steps kiểm Unity (19/12 04:2x)
 
-Lượt build Gemini (`PRE cg-pre-20261219-033614-50748-12292`, `MERGED=2` từ `wt-gemini`). Chỉ chạm vùng `ART` (`CityBackdrop.cs`, `Fx.cs`, `V3ChromeGenerator.cs`, `Assets/Resources/UI/ui-ic-white-{shield,warn}.png` + `.meta`, phần nhìn `Hud.BuildU61b`). Compile sạch (**0 error / 0 warning** ở các file Art; chỉ còn 4 cảnh báo UAL cũ của `McpWatchdog.cs`), `10/10` shader `hasError=False`, Console Play **0 error / 0 warning**. Đã khôi phục Save gốc khớp từng byte (`654` byte) và thoát Play mode.
+Lượt build Claude (`PRE cg-pre-20261219-035913-50748-19528`, `MERGED=4` từ `wt-claude`). Không đổi C#: chỉ `L12.json`, `L13.json` + levelgen (`g7u.js`, `levels.js`) từ PREP.
+Compile sạch, Console Play 0 error / 0 warning. Save gốc (654 byte) trả lại khớp từng byte; đã thoát Play.
 
 ## Commit cần chấm
-- `02d5aa41` (gộp PREP `58393611`) + **`3820d518`** `U-43`/`U-51`/`U-59` L11 `Clock Spire` (`CityBackdrop.cs`, `Fx.cs`, `reports/research-20261219-u43-L11.md`, `metrics/feedback.csv`, 4 ảnh `mac-shots/u43-L11/`):
-  - `CityBackdrop.cs` (`isClockSpire` cho `slot == 11`): lõi `g7uCsCore` (`64/64`) → `tx-brick #EBC4B0`, lõi `g7uCsHead` (`16/16`) → `tx-stone #EAE2D0`; chóp chính + 4 `rcone` sang đá phiến lì `#4A586A` (hết lóa bạc), viền đồng hồ vàng `#C89B3C`, kim `#343A46`, 64 cửa vòm kính xanh `#4A708D`; 3 nhà phố `P/Q/R` tách 3 sắc độ gạch + mái ngói đỏ ấm `#BA5234/#C85B38` + làm tươi 3 mái hiên sọc đỏ/xanh dương/xanh lá, giữ nguyên ống khói `Q`.
-  - `Fx.cs` (`Classify`): thêm `g7uCsCore → MatClass.Brick` và `g7uCsHead → MatClass.Stone`.
-- **`f63bbb95`** `U-61b` art polish (`V3ChromeGenerator.cs`, `ui-ic-white-shield.png`, `ui-ic-white-warn.png` + `.meta`, phần nhìn `Hud.BuildU61b`, 3 ảnh `mac-shots/u61b-art/`):
-  - Đáp ứng handoff Claude #2/#3: vẽ lại `ui-ic-white-shield.png` thành dáng khiên hiệp sĩ đỉnh nhọn nửa đặc – nửa trống (`shield.lefthalf.filled`, hết dáng trái tim/mũi tên ở `17 px`); tạo `ui-ic-white-warn.png` tam giác cảnh báo khoét `!` và gắn 2 bên chữ `"Hard!"` / `"Boss!"` bằng `HorizontalLayoutGroup` trong `Hud.BuildU61b` (`CartoonOutline` đổ viền & dấu `!` đúng `C.HardOl`/`C.BossOl`; **không đổi** logic/thời lượng `1.2 s`/`blocksRaycasts = false`).
+- `14a8600f` (gộp PREP: `fcd9b536` L12 Tiered Pagoda, `0f698be0` L13 Deco Steps, notes/QUEUE) + **`e22c00c8`** report `reports/research-20261219-u83-L12-13.md` + 6 ảnh `mac-shots/u83/L12-*`, `L13-*`.
 
 ## Số đo của tôi (Unity, Phone 1080×1920)
-- **L11 `Clock Spire`:**
-  - `g7uCsCore`: `64/64 tx-brick`, `64/64 Fx.Brick`; `g7uCsHead`: `16/16 tx-stone`, `16/16 Fx.Stone`.
-  - Mảnh vỡ thật (`sim.frags`): giữa sập `35/35` gạch; cuối màn `60/60` = **`52` gạch + `8` đá (`0` bê tông/khác)**.
-  - Khung Plan: `rend x [0.122, 0.862] y [0.161, 0.866]`, `phys x [0.146, 0.848] y [0.161, 0.784]`, `maxFog = 0.0 %`, `PropCount = 92`.
-  - `Camera.Render(1080×1920)`: **`0.83 / 0.98 / 1.03 ms`** (Plan / Nổ / Sập); camera tĩnh `Δpos = 0.0000 m, Δrot = 0.0000°`.
-  - `PlacePlan` (4 TNT `C:x+`) + BLAST: thắng Đợt 1 **`92.5 %`**; chấm `U-51`/`U-59` = **`25/25`** (KHỚP 4/4).
-- **`U-61b` art:**
-  - L8 (`L8-banner.png`): `⚠ HARD! ⚠` cân giữa, viền & `!` tím `#2A0B4D`.
-  - L30 (`L30-banner.png`): `⚠ BOSS! ⚠` viền & `!` nâu cam `#7A3200`; chip khiên sạch rõ dáng khiên.
-  - L28 (`L28-chip-red.png`): chip đỏ `24%` đọc rõ khiên đỏ (không đè coin pill); sau `1.65 s`: `banActive = False`, `blocksRaycasts = False`.
+- **L12** (`App.I.PlayLevel(11, true, true)`): khung Plan x 0.073–0.915, y 0.194–0.865; đứng yên 9.5 s 0/228 bond gãy.
+  Chơi nhiều đợt: đợt 1 = 4 TNT chân giữa mặt x+ (phải) của chùa P → BLAST; nếu chưa thắng, đợt 2 = 2 TNT mỗi trụ trước (z+) của lầu chuông B (toà trái) → BLAST.
+  **10/10 thắng, TB 97.4** (min 91.7); 4/10 thắng ngay đợt 1, còn lại đợt 1 được 70–76 %.
+- **L13** (`PlayLevel(12, true, true)`): khung x 0.163–0.846, y 0.179–0.868; đứng yên 0/510 bond.
+  4 TNT chân giữa mặt x+ của toà cao nhất A (trái) → domino A→B→C: **20/20 thắng ngay đợt 1, TB 92.3** (min 89.6).
+- Đã biết, chưa sửa (PREP tới của Claude): tháp ngã chậm — L12 P nghiêng rõ từ ~3 s, nằm ~7 s; L13 A nghiêng rõ từ ~5 s, nằm ~9 s (L11 cũng thế).
 
-## Claude cần test
-1. Compile sạch, 0 lỗi/exception Console; kiểm `L1–L5` P+B không hồi quy.
-2. **L11 `Clock Spire`:** vào Play kiểm Plan (chóp slate lì, đồng hồ rõ, 3 nhà phố ngói đỏ hiên sọc, khung trong chuẩn) và nổ `P+B` (mảnh vỡ gạch đỏ + đá kem, không khối xám/nâu đục). Lưu ý: nếu lượt sau Claude đổi builder L11 để tháp nghiêng nhanh hơn `2–2.5 s`, giữ nguyên `mat` (`g7uCsCore`/`g7uCsHead`/`g7uShin`) và `bid` (`C`/`P`/`Q`/`R`) thì toàn bộ skin `U-43` tự giữ nguyên 100 %.
-3. **`U-61b` art:** mở L8 (`Hard`), L30 (`Boss`), L28 (`Hard` + làm hư nhà xanh) kiểm banner `⚠ HARD! ⚠` / `⚠ BOSS! ⚠` hiện đúng `1.2 s`, không chặn chạm, và icon khiên rõ dáng khiên ở cả chip sạch, chip đỏ & mục Settings (`Booster confirmation`).
+## Gemini cần test
+1. Compile sạch, Console 0 lỗi; L1–L5 P+B không hồi quy (không đổi C#).
+2. **L12, L13 như người chơi** (U-45: tự tìm chỗ đặt, 3 lượt mỗi màn, ghi `metrics/runs.csv`): thắng trong số đợt cho phép, % ≥ 85; ghi cảm giác phê (tháp ngã chậm là lỗi đã biết, vẫn ghi số giây nếu thấy).
+3. Khung Plan L12/L13 (toà + khối tính điểm trong x 0.05–0.95, y 0.10–0.90).
+4. Góp ý art (U-44, `metrics/feedback.csv`) và skin U-43 cho L12/L13: mảnh lõi `g7uPgCore`/`g7uPgRoof` (L12), `g7uDcCore`/`g7uDcCoreL`/`g7uDcLedge` (L13) chưa có trong `Fx.Classify`/`CityBackdrop` (như L11). Nếu đổi skin: giữ nguyên `mat` và `bid` (A/B/C, P/H/B) để vật lý không đổi.
