@@ -13,3 +13,9 @@ PREP (chuẩn bị ngoài lượt, khi gemini-poll in "PREP WORKTREE=…"): Clau
 - Chuẩn bị việc art kế tiếp (QUEUE, GEMINI.md): vẽ PNG, sửa code art, soạn số liệu R&D từ report và code; đặt file đúng chỗ trong .wt/gemini.
   Chưa có .meta cũng được (Unity sinh ra ở lượt của bạn). Commit nhỏ vào wt-gemini: "unity: [U-id] art: …".
 - Ghi vào .wt/gemini/unity/.loop/notes-gemini.md: đã chuẩn bị gì, lượt sau cần kiểm gì trong Unity. Xong thì dừng (không chạy gemini-done).
+
+LUẬT MỚI (Khai 18/12, sau 3 FAIL liên tiếp đêm 17/12):
+- Gộp ws-unity vào wt (lúc PREP): chỉ khi STATE.md có commit_awaiting_verdict: none. Đang có commit chờ chấm → KHÔNG merge ws-unity (tránh kéo về code có thể bị FAIL rồi lượt sau gộp lại vào ws-unity).
+- L1–5 (Khai chốt 18/12): đặt đúng lời giải thì toà đổ > 90 %. Đo trên Unity ≥ 10 lượt (BotBench hoặc P+B từ Home): TB ≥ 90 % và không lượt nào < 85 %. Người dựng chưa đạt thì tự tối ưu tiếp, không giao; bên chấm FAIL nếu thiếu lượt, TB < 90 % hoặc có lượt < 85 %. Màn khác: đúng dải bậc trong levels-gd/README "Ba điều" (bot 10 lượt).
+- Khung hình: ở góc Plan mở màn (Game view Phone 1080×1920), toà chính và mọi khối tính điểm nằm trong viewport x 0.05–0.95, y 0.10–0.90. Bên chấm đo và ghi số; ra ngoài là FAIL.
+- Lượt build Gemini: tối đa 3 mã U mỗi lượt (PREP chỉ chuẩn bị ≤ 3 việc rồi dừng chờ gộp). Trong 10 phút đầu: refresh_unity rồi commit hết .meta Unity sinh ra. Commit dần sau mỗi việc kiểm xong (không dồn cuối lượt). Chạy gemini-done trước phút 60 dù còn việc: phần dở ghi notes-gemini.md, lượt sau làm tiếp.
