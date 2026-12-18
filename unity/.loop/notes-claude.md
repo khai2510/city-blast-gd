@@ -711,3 +711,48 @@
 - Thẻ Ball UNLOCKED hiện lần đầu; khung x .182–.822 y .199–.816; đứng yên 0/325 bond. P+B 10/10 TB 98.45 (8/10 đợt 1); chạm 4 TNT vào mũi W 6/6 đợt 1 TB 99.65; Ball 1 cú → 99.7 %.
 - Cú Ball thứ hai không nhận khi `phase = Booster` (Tap chỉ nhận ở Plan) — hành vi sẵn có, ghi lại.
 - Màn quá dễ so với kho 20 (4 TNT thắng) — để U-74/U-80. Tiếp (PREP): L10 Twin Bridge (ra mắt nhiều đợt nổ), rồi lô L6–10 → `U-77-L6-10`.
+
+## 2026-12-18 ~23:3x PREP: U-62 L10 Twin Bridge dựng (web) + xuất L10.json (chưa Unity) — `99f76614`
+- Phiên PREP trước để dở L10 (g7u.js `g7uTwinTower`/`g7uSkyBridge`/`g7uMarket`, levels.js U10, check.js/spread.js đọc `L.solW`) → chỉnh, kiểm web, commit;
+  rồi gộp tag good `cg-good-20261218-225134-50748-1419` (sạch). Không gộp ws-unity (đang chờ chấm `9f9d955f` L9).
+- Bố cục: chợ vòm gạch 2 nửa M (−5.6, 4.5) / N (7.6, 4.5), 13 × 7 m, cao 14 m (2 tầng vòm + mái gỗ nặng `ROOF_MK` 0.8), che chân 2 tháp gạch
+  T (−7, −7) / U (7, −9) (cornice 37 m, chóp ~45 m), cầu kính-gỗ B ở 28–32 m cùng nhóm bond 151 với 2 tháp. 26 TNT, waves 3.
+- **Lệch phiếu U10:** phiếu cho 2 tháp đổ vào nhau (T2 mặt −x: khuất). Web: T +x vào U → đống gạch cao 9 m, đợt 2 ~88 %; **cả 2 tháp +z** (qua đống chợ, cầu gãy giữa)
+  ~96 % → `sol` đợt 2 = 4 TNT `T:z+` giữa + 4 `U:z+` giữa. T +x vẫn thắng (cách khác của người chơi).
+- Chỉnh khối lượng: `CORE_TW` 0.16 → **0.07** (chợ ~60 % khối lượng → đợt 1 từ 28.6 lên 36.9 %, phiếu cổng 2 cần ≥ 35). Thử `ROOF_MK` 1.4/2.0 (chợ nặng hơn): chợ đổ ngược đè T ngay đợt 1 / đợt 2 tụt → bỏ.
+- Số web (`check.js` 0 fail): 306 thân / 788 bond / 1304 decor; đứng yên 8 s 0 bond (drift 0.002); đợt 1 (8 TNT góc trái trước M, N) **36.9 %**, đợt 2 **95.9 %**;
+  1 đợt dồn 20 TNT (chợ + `U:x+` lộ cuối chợ) **39 %** (< 85 ✓ cổng 3); rải tường 48.6 %; 1 TNT 0.5 %; far 17.6 (pad 18), farT 17.0.
+  spread 10 lượt (2 đợt) TB **93.5** min 85.4 (2 lượt ~85: còn 10 TNT cho đợt 3). occ45 web: 38/68 chân bị che — chủ ý (chân tháp sau chợ ở Plan, phiếu §4).
+- Exporter in "web plan 16 TNT 93.1 % đợt 1": `sol` đặt cả 2 đợt một lần (P của Unity cũng vậy) — chỉ tham chiếu, chân tháp bị chợ che với người chơi.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L10
+1. Compile (không đổi C#). Restart Play (level JSON cache). `App.I.PlayLevel(9)`: 0 lỗi Console; nhìn tháp (tường gạch, cửa sổ kem 2 hàng/đoạn, chóp slate 4 mái + cửa mái, chóp nhọn),
+   cầu kính (song gỗ, mái slate), chợ (vòm tròn, mái hiên sọc đỏ-trắng ở mặt z+, mái gỗ hai dốc).
+2. **Khung** Phone 1080×1920 ở Plan: chóp tháp (~45 m) và góc chợ N (14.1, 8) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → `hc` 37→33 (part T/U), xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy (cầu nối 2 lõi nhẹ, mái chợ nặng). Gãy ở chợ → `dhp` M/N 2→3; ở cầu → kiểm nhóm bond 151.
+4. **Đo kiểu người chơi nhiều đợt** (luật L3+): đợt 1 chạm 4 TNT góc trái trước M + 4 góc trái trước N, BLAST; đợt 2 chạm 4 chân giữa mặt trước T + 4 U, BLAST; còn thiếu → đợt 3.
+   ≥ 10 lượt: **10/10 thắng, TB ≥ 90**; ghi % sau đợt 1 (phiếu ≥ 35, có sập lớn) và từng toà. Unity gạch chắc hơn web (U-53): tháp không đổ với 4 TNT → `pierTnt` T/U 4→3.
+   Tháp lõi nhẹ (×0.07): nếu Unity tháp vỡ vụn tại chỗ thay vì ngã → `CORE_TW` 0.07→0.10 (đợt 1 tụt ~31 %: chấp nhận) hoặc `shove` 6→8.
+5. **Cổng 3** (không thắng 1 đợt): đặt hết 26 TNT đợt 1 vào thứ thấy được ở Plan (chợ + `U:x+` lộ cuối chợ) → < 85. Chạm được chân tháp qua khe vòm chợ (R9 22 pt) → ghi; phiếu §8: thu khe / chợ cao 16 m.
+6. Thẻ "Blast again!" hiện sau đợt 1 lần đầu ở L10 (phiếu cổng 6, logic có sẵn): xác nhận, không sửa code nếu không hiện — ghi lại.
+7. Phê: chợ đổ về camera, rồi 2 tháp 45 m ngã cùng hướng, cầu gãy giữa. Ảnh `mac-shots/u62/L10-{plan,w1,w2,end}.png`; report mục L10.
+- Tiếp theo: lô L6–10 xong → `U-77-L6-10` (Gemini UX) theo QUEUE.
+
+## 2026-12-18 ~23:5x PREP: U-82 economy theo U-80 (code, chưa compile) — `39c9a569`
+- Gộp tag good mới `cg-good-20261218-231133-50748-30212` (Gemini PASS L9): xung đột chỉ ở notes-claude.md, giữ cả 2 mục. L10 (`99f76614`) vẫn chờ Unity (kế hoạch ở mục L10 trên).
+- U-74 ở PREP: phần L6–10 đã làm cùng U-62 (gạch L6–10, kho ≥ 15 đi ngang, L10 2 chặng); phần tab "Kế hoạch 100 màn" cần Lead (máy relay không ghi Sheet) → bỏ qua, làm U-82.
+- Đổi (`Economy.cs`, `Game.cs`, `Overlays.cs` phần logic, `Screens.cs` phần logic, `Sim.cs`):
+  - `Economy.WinCoins` 20 / Hard 50 / Boss 100 (bỏ Coin Bonus). `ChestCoins` 100, `DailyCoins` 100 (Home DAILY + thẻ Shop "+100 Coins every day").
+  - `Game.Win`: bỏ `tntBonus`; `Overlays.Cleared` bỏ tham số `tntBonus` và ô "TNT BONUS" (còn 1 ô CLEAR — Gemini chỉnh bố cục nếu cần); CLAIM ×2 = +win pay, không nhân rương (như cũ).
+  - Cứu: `RescueCost` 900, `RescueTnt(levelN)` = 3 từ L3, 1 ở L1–2; nút thẻ Lose ghi "+3 TNT"/"+1 TNT", toast "+N TNT!".
+  - Booster ×3: Ball 900, Net 750, Sky 900 (Shop + thẻ mua trong màn dùng `packCost`). Bundle 1450, +2 mỗi booster **đã mở**; chưa mở loại nào → nút mờ, "Unlocks at Level 9"; không còn mở sớm Net/Sky qua bundle.
+  - Gỡ Upgrades: xoá `UpgDef`/`Economy.Upgrades`/`Level`/`SetLevel`/`Effect`/`PowD/P/R`; `SlowDur` = 0.8 cố định; `stock = L.tnt`; `Sim.Blast` dùng `L.tntDmg/Imp/Radius` gốc. `Save.Upg` giữ trong SaveData chỉ để save cũ đọc được (không ai đọc nữa).
+  - `Iap` (mới, chỉ cấu hình, IAP_READY vẫn false): 6 gói xu $1.99=1000 … $99.99=100000, Starter $2.99 (L10+, 48h, 1500 + 2 mỗi booster đã mở), Fail Offer $4.99 (+3 TNT, 1500, 1 Ball), No Ads $7.99.
+- Chưa sửa (ngoài phạm vi, ghi cho Lead): mua gói ×3 lẻ ở Shop vẫn đặt `bseen=1` → mua Net/Sky trước L19/L31 là mở sớm (có từ trước). Bundle 1450 khi chỉ mở Ball (+2 Ball) đắt hơn gói Ball ×3 900 — đúng chữ Khai ("chỉ loại đã mở"), có thể cần Khai xem.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — U-82
+1. Compile: 0 lỗi/0 warning (đổi chữ ký `Overlays.Cleared` — chỉ Game.cs và Stamp gọi; Editor BotBench/RuleBench vẫn dùng `Save.D.upg.power`, vẫn compile).
+2. Save sạch (Settings Restart hoặc xoá PlayerPrefs key `blastRush.save.v2` sau khi chép lưu bản gốc, cuối lượt trả lại): L1 thắng → xu +20, thẻ Win chỉ ô CLEAR +20, CLAIM +20 → tổng +40, nút CLAIMED. Thắng L5 lần đầu → +20 +100 rương. Chơi lại L1 → +20, rương không đổi.
+3. Lose gần (≤ 15 điểm dưới target) ở L1 và L3 với xu ≥ 900: nút "+1 TNT" / "+3 TNT" giá 900; bấm → xu −900, HUD TNT +1/+3. Xu < 900: nút mờ ghi "+N TNT (900 coins)".
+4. Shop: DAILY +100 (Home và Shop); Ball/Net/Sky ×3 giá 900/750/900; Bundle 1450: save level < 9 → mờ, "Unlocks at Level 9", bấm không trừ xu; có Ball → +2 Ball, Net/Sky không mở.
+5. Save cũ có `upg.power=8, charge=2`: vào L1 → TNT = L.tnt (không +2); P+B L1–5 vẫn thắng đợt 1 (vật lý như BotBench vì bench đã tắt power). Ảnh thẻ Win/Lose/Shop `mac-shots/u82/`.
