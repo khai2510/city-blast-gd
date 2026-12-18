@@ -1,0 +1,519 @@
+// ---- unity/tools/levelgen/g7u.js (U-42, 17/12/2026): builders of the remade L1-5 for the Unity port (unity/levels-gd/U1..U5).
+// Injected by unity/tools/levelgen/build.js INSIDE the levels7 (g7) engine closure of a built web game (just before
+// `LV7.L = function(){ return LEVELS; };`), so it uses the same toolkit as the g7 heroes: addBlock / A1.h (mem, boxSt, kq, bar,
+// near, rng) / M14.api / l6KdAdd decor. city-blast/ is read only for agents (relay FORBID): nothing there is edited, these
+// builders are added at build time only. Every structural box is a member (body), every detail is decor riding on a member.
+// Coordinates: the part's own frame (buildScene shifts it by part.x / part.z and tags bid = part.id). +z faces the camera.
+(function(){
+  if(typeof A1 === "undefined" || !A1.h || typeof M14 === "undefined") { console.error("g7u: A1 / M14 missing"); return; }
+  var H = A1.h, kd = l6KdAdd, api = M14.api, mem = H.mem, kq = H.kq, bar = H.bar;
+  var bgSet = function(n0, g){ for(var q = n0; q < blocks.length; q++) if(!blocks[q].anchor) blocks[q].bg = g; };
+  // palette: unity/levels-gd/U1/2-ART.md §3 (timber only: no blue / purple target colours)
+  var K = { post:0x6A3626, postD:0x4E2519, deck:0xA46D42, wall:0xD8B07A, wall2:0xE0BC88, roof:0x4B6276, roofD:0x3E5265, tile:0x52697D,
+    glass:0x5E7B8C, gold:0xE5B234, stone:0xB9B7B2, stoneD:0x8E9299, ink:0x2B2140, red:0xB8322A, lit:0xFFD98A, warm:0xFFF1C4, cream:0xF0E3C4 };
+  MEMBERS.g7uRoof = Object.assign({}, MEMBERS.g7roofL || MEMBERS.wwall, { color:K.roof }); MATS.g7uRoof = MATS.g7roofL || MATS.wwall || MATS.concrete;
+  // a curved tiled roof (decor) over a box of half sizes hx, hz at height y: two sloped layers per side (steep upper, flat lower =
+  // the curve), gold edge trim, tile ribs, upturned corner tips with a gold ornament. Each piece rides the nearest of `hosts`.
+  // (same drawing as the g7 kit's roof() in pipeline7/engine.js, which is private to its closure)
+  function roofC(hosts, cx, cz, y, hx, hz, ov, rise, col, tip){
+    var near = function(x, z){ return H.near(hosts, x, z); }, R = hx + ov, Rz = hz + ov, sl = Math.atan2(rise, ov + 0.6);
+    [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(q){ var X = !!q[0], len = 2*(X ? Rz : R), s = X ? q[0] : q[1];
+      var h = near(cx + q[0]*(hx + ov*0.5), cz + q[1]*(hz + ov*0.5));
+      var px = cx + q[0]*(hx + ov*0.30), pz = cz + q[1]*(hz + ov*0.30), py = y + rise*0.55;
+      kq(h, "box", col, px, py, pz, X ? ov*0.75 : len*0.86, 0.22, X ? len*0.86 : ov*0.75, 0, X ? 0 : -s*sl*1.25, X ? s*sl*1.25 : 0);
+      var lx = cx + q[0]*(hx + ov*0.80), lz = cz + q[1]*(hz + ov*0.80), ly = y + rise*0.12;
+      kq(h, "box", tip || col, lx, ly, lz, X ? ov*0.5 : len, 0.18, X ? len : ov*0.5, 0, X ? 0 : -s*sl*0.55, X ? s*sl*0.55 : 0);
+      kd(h, "box", K.gold, cx + q[0]*(X ? R + 0.05 : 0), y - 0.02, cz + q[1]*(X ? 0 : Rz + 0.05), X ? 0.12 : 2*R, 0.14, X ? 2*Rz : 0.12);
+      for(var k = -3; k <= 3; k++){ var u = k*(X ? Rz : R)/3.6; kd(h, "ibox", K.roofD, X ? lx + q[0]*0.02 : cx + u, ly + 0.14, X ? cz + u : lz + q[1]*0.02, X ? ov*0.5 : 0.14, 0.08, X ? 0.14 : ov*0.5); }
+    });
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ var h = near(cx + q[0]*(R - 0.4), cz + q[1]*(Rz - 0.4)), tx = cx + q[0]*(R + 0.35), tz = cz + q[1]*(Rz + 0.35);
+      bar(h, col, cx + q[0]*(R - 1.4), y + 0.15, cz + q[1]*(Rz - 1.4), tx, y + 0.95, tz, 0.32);
+      bar(h, K.roofD, cx + q[0]*hx*0.55, y + rise*1.02, cz + q[1]*hz*0.55, cx + q[0]*(R - 0.6), y + 0.3, cz + q[1]*(Rz - 0.6), 0.22);
+      kd(h, "ibush", K.gold, tx, y + 1.1, tz, 0.42, 0.42, 0.42); });
+  }
+  // a lantern (decor) hanging at (x, y, z) on host
+  function lantern(h, x, y, z, s){ s = s || 1; kd(h, "icyl", K.red, x, y, z, 0.5*s, 0.62*s, 0.5*s); kd(h, "lit", K.lit, x, y, z, 0.3*s, 0.42*s, 0.3*s);
+    kd(h, "icyl", K.gold, x, y + 0.36*s, z, 0.32*s, 0.08*s, 0.32*s); kd(h, "icyl", K.gold, x, y - 0.36*s, z, 0.32*s, 0.08*s, 0.32*s); }
+  // a rail (decor) round a rectangle of half sizes hx, hz at height y, posts every `step` m, riding the nearest host
+  function railRect(hosts, cx, cz, y, hx, hz, step, col){
+    [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(q){ var X = !!q[0], L = X ? hz : hx, n = Math.max(2, Math.round(2*L/step));
+      var h = H.near(hosts, cx + q[0]*hx, cz + q[1]*hz);
+      kd(h, "box", col, cx + q[0]*hx, y + 0.9, cz + q[1]*hz, X ? 0.12 : 2*hx, 0.12, X ? 2*hz : 0.12);
+      kd(h, "box", col, cx + q[0]*hx, y + 0.45, cz + q[1]*hz, X ? 0.08 : 2*hx, 0.08, X ? 2*hz : 0.08);
+      for(var k = 0; k <= n; k++){ var u = -L + 2*L*k/n, hh = H.near(hosts, cx + (X ? q[0]*hx : u), cz + (X ? u : q[1]*hz));
+        kd(hh, "ibox", col, cx + (X ? q[0]*hx : u), y + 0.48, cz + (X ? u : q[1]*hz), 0.12, 0.96, 0.12); } });
+  }
+  // the dress of a timber wall panel (b.a1face): plinth, frieze, latticed window or carved doors
+  var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
+  function onF(b, g, c, u, v, w, h, t){ var n = FN[b.a1face]; if(!n) return; var X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + t/2;
+    kd(b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+  function dressWall(w, k, door){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1];
+    onF(w, "box", K.postD, 0, -hh*0.47, L, 0.22, 0.08);
+    onF(w, "box", K.post, 0, hh*0.44, L, 0.14, 0.08);
+    if(door){ onF(w, "box", K.postD, 0, -hh*0.12, Math.min(L*0.6, 2.4), hh*0.70, 0.1); onF(w, "box", K.gold, 0, -hh*0.12, 0.06, hh*0.66, 0.16); return; }
+    var ww = Math.min(L*0.56, 1.9), wh = Math.min(hh*0.42, 1.6);
+    onF(w, "box", K.post, 0, hh*0.08, ww + 0.22, wh + 0.22, 0.08); onF(w, "box", K.glass, 0, hh*0.08, ww, wh, 0.1);
+    for(var r = -2; r <= 2; r++) onF(w, "ibox", K.postD, r*ww*0.2, hh*0.08, 0.06, wh, 0.14);
+    if(k % 2 === 0) onF(w, "lit", K.lit, 0, hh*0.08, ww*0.4, wh*0.5, 0.11);
+  }
+  // one timber storey (A1 boxSt): perimeter posts, a deck cassette grid, wall panels dressed; returns the storey record
+  function storey(y0, h, hx, hz, nx, nz, fl, split, hpK){
+    var st = H.boxSt({ y0:y0, h:h, hx:hx, hz:hz, nx:nx, nz:nz, pw:0.7, mw:0.55, fl:fl, MT:api.mat("wood"), deck:"mdW", skin:"wall", mat:"wood", wall:"wwall",
+      split:split || [2, 1], dk:0.4, tp:K.post, td:K.deck, tw:K.wall });
+    st.walls.forEach(function(w, k){ dressWall(w, k, w.a1face === "z+" && Math.abs(w.spawn.x) < 1.6); });
+    // the posts of an upper storey take 8 TNT in one blast, its floor 4: TNT on the walls up high blows out panels, the hall stands ("hit the posts")
+    st.piers.forEach(function(p){ p.hp = p.hp0 = p.hp*(hpK || 8); }); st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; });
+    return st;
+  }
+  // the eave ring of a storey top (members, key g7uRoof): four slabs round the next storey, overhang ov
+  function eaves(y, hx, hz, ov, t, fl, ein){
+    var out = []; ein = ein || 0.75;
+    [[0, 1], [0, -1]].forEach(function(q){ out.push(mem("g7uRoof", 0, y + t/2, q[1]*(hz - ein + (ein + ov)/2), 2*(hx + ov), t, ein + ov, fl, null, null, K.roof)); });
+    [[1, 0], [-1, 0]].forEach(function(q){ out.push(mem("g7uRoof", q[0]*(hx - ein + (ein + ov)/2), y + t/2, 0, ein + ov, t, 2*(hz - ein), fl, null, null, K.roof)); });
+    return out;
+  }
+  // a hipped roof body (members): stacked slabs shrinking to a ridge; returns them (the heavy roof that lands whole)
+  function hip(y, levels, fl, key){ var out = []; levels.forEach(function(l){ out.push(mem(key || "g7uRoof", 0, y + l[1]/2, 0, l[0], l[1], l[2], fl, null, null, K.roofD)); y += l[1]; }); out.top = y; return out; }
+
+  // ==================================================================================================================
+  // U1 · Pillar Stage (slot 1): a two-storey timber temple hall on a forest of tall posts (stilt stage on a hillside), and a
+  // two-roof timber gate. Lesson: "A post holds a building up. Hit the posts." Spec: unity/levels-gd/U1/1-GD-SPEC.md + 2-ART.md (PA2).
+  // ==================================================================================================================
+  // A: P.xs / P.zs = post lines (part frame), P.ph = post height. bg P.bg0 = the post stage (posts, tie beams, deck),
+  // bg P.bg0 + 1 = the hall on top (a separate body group: it rests on the deck and slides off when the deck tips).
+  V5_PARTS.g7uStage = function(P){
+    var n0 = blocks.length, xs = P.xs || [-6.9, -2.3, 2.3, 6.9], zs = P.zs || [-3.1, 3.1], ph = P.ph || 12.4, pw = P.pw || 0.9, bg0 = P.bg0 || 61, i, j;
+    var DX = P.dx || 7.5, DZ = P.dz || 4.0, dk = 0.6;
+    var base = addBlock(0, -0.25, 0, 2*DX + 1.4, 0.5, 2*DZ + 1.4, "base", {anchor:true});
+    kd(base, "box", K.stone, 0, 0.1, 0, 2*DX + 1.2, 0.2, 2*DZ + 1.2);
+    var posts = [];
+    for(i = 0; i < xs.length; i++) for(j = 0; j < zs.length; j++){
+      var p = mem("wpost", xs[i], ph/2, zs[j], pw, ph, pw, 0, i, j, K.post); p.a1x = xs[i]; p.a1z = zs[j]; posts.push(p);
+      kd(p, "box", K.stoneD, xs[i], 0.38, zs[j], pw + 0.4, 0.75, pw + 0.4);                          // stone foot
+      kd(p, "box", K.postD, xs[i], ph - 0.35, zs[j], pw + 0.24, 0.3, pw + 0.24);                     // capital
+    }
+    // three tiers of tie beams (nuki): members between the post faces, one per bay (a lost post drops only its own beams)
+    var nuki = [];
+    // heights: from the opening 45° view the line of sight to a back post's foot crosses the next post line at 3.9-4.6 m and the front
+    // row at 3.9-5.7 m (occ45, both signs): x beams at 3.2 / 7.0 / 10.2 m stay clear of it, z beams only at the top tier
+    var tier = P.nuki || [3.2, 7.0, 10.2];
+    tier.forEach(function(y, t){
+      for(j = 0; j < zs.length; j++) for(i = 0; i < xs.length - 1; i++){ var a = xs[i] + pw/2 + 0.01, b = xs[i + 1] - pw/2 - 0.01;
+        nuki.push(mem("wpost", (a + b)/2, y, zs[j], b - a, 0.55, 0.42, 1, null, null, K.post)); }
+      if(t === tier.length - 1) for(i = 0; i < xs.length; i++){ var c = zs[0] + pw/2 + 0.01, d = zs[zs.length - 1] - pw/2 - 0.01;
+        nuki.push(mem("wpost", xs[i], y, (c + d)/2, 0.42, 0.55, d - c, 1, null, null, K.post)); }
+    });
+    // the stage deck: a 3 x 2 grid of timber cassettes on the post tops, overhanging at the front (the veranda)
+    var decks = [], nxD = 3, nzD = 2, wx = 2*DX/nxD, wz = 2*DZ/nzD, zc = P.dzc || 0;
+    for(i = 0; i < nxD; i++) for(j = 0; j < nzD; j++){ var dd = mem("mdW", -DX + wx*(i + 0.5), ph + dk/2, zc - DZ + wz*(j + 0.5), wx - 0.02, dk, wz - 0.02, P.deckF0 ? 0 : 1, null, null, K.deck); decks.push(dd); }
+    // P.deckF0 (U-42 18/12): the stage deck on floor 0 = the BASE group's decks (floor === the posts' floor), so `shove` pushes the hall off
+    // the falling posts towards the lost side (floor 1: decks [] and the shove did nothing, the hall dropped onto its own post pile)
+    decks.forEach(function(dd){ kd(dd, "box", K.postD, dd.spawn.x, ph + 0.05, dd.spawn.z, 2*dd.half[0], 0.12, 2*dd.half[2]); });   // the fascia line
+    decks.forEach(function(dd){ dd.hp = dd.hp0 = dd.hp*4; });   // the stage deck is the load-bearing floor: a TNT on the hall walls does not cut it
+    railRect(decks, 0, zc, ph + dk, DX - 0.15, DZ - 0.15, 1.05, K.post);
+    bgSet(n0, bg0);
+    // the hall: storey 1 (12 x 7), its eave ring and curved roof, storey 2 set back 1.2 m, the big hipped roof on top
+    var nH = blocks.length, y = ph + dk, hx1 = P.hx1 || 6.0, hz1 = P.hz1 || 3.5, h1 = P.h1 || 4.6, pd = P.pod || 1.8;
+    // the hall's podium (two timber cassettes, part of the hall group): it lifts the walls so a TNT mid-wall (it goes off ~0.7 m under the tap) is > 3.8 m (web reach) /
+    // 3.3 m (Unity, U-53) from the post tops: a TNT on the walls up high does not break a post (spec §6 moment 1)
+    // the podium is a hollow timber box (P.podD of a deck's density, U-42 18/12): two 1.8 m solid cassettes were 31 % of the hall's mass and
+    // lie on the rubble with their centre above groundY 1.5 (Unity 84-88 %, web 90.3: the score's floor); light, they barely count
+    // key "wPod": Unity picks texture / FX by key (Sim.TexFor: "w*" = tx-wood; a new key with mdW's steel bond would get tx-steel)
+    var podK = "mdW"; if(P.podD && P.podD !== 1) { podK = "wPod"; MEMBERS.wPod = Object.assign({}, MEMBERS.mdW, { density:(MEMBERS.mdW.density || 600)*P.podD }); MATS.wPod = MATS.mdW || MATS.wood; }
+    // P.podT: the podium as a hollow box: a P.podT thick top slab on four 0.3 m skirt walls per half (thin pieces lie flat, low on the rubble)
+    var podT = P.podT || 0, sk = [];
+    var pods = [-1, 1].map(function(sg){ var cx = sg*(hx1 + 0.3)/2, wx = hx1 + 0.3 - 0.02, wz = 2*hz1 + 0.6, pp;
+      if(podT > 0){
+        pp = mem(podK, cx, y + pd - podT/2, 0, wx, podT, wz, 2, null, null, K.deck);
+        var sh = pd - podT - 0.01, t = 0.3, yc = y + sh/2;
+        [-1, 1].forEach(function(q){ sk.push(mem(podK, cx, yc, q*(wz/2 - t/2), wx, sh, t, 2, null, null, K.deck));
+          sk.push(mem(podK, cx + q*(wx/2 - t/2), yc, 0, t, sh, wz - 2*t - 0.02, 2, null, null, K.deck)); });
+      } else pp = mem(podK, cx, y + pd/2, 0, wx, pd, wz, 2, null, null, K.deck);
+      kd(pp, "box", K.stoneD, pp.spawn.x, y + 0.12, 0, 2*pp.half[0] + 0.1, 0.24, 2*pp.half[2] + 0.1);
+      kd(pp, "box", K.postD, pp.spawn.x, y + pd - 0.1, 0, 2*pp.half[0] + 0.12, 0.2, 2*pp.half[2] + 0.12); pp.hp = pp.hp0 = pp.hp*4; return pp; });
+    sk.forEach(function(q){ q.hp = q.hp0 = q.hp*4; });
+    [-1.2, 0, 1.2].forEach(function(u, k){ kd(H.near(pods, u, hz1), "box", K.post, u*0.8, y + pd*(0.25 + 0.25*k)/1.0, hz1 + 0.3 + 0.35*(2 - k) + 0.2, 3.2, pd*0.25, 0.7); });   // steps up to the doors
+    y += pd;
+    var s1 = storey(y, h1, hx1, hz1, 4, 3, 2, [2, 1]); y += h1;
+    var hx2 = hx1 - 1.2, hz2 = hz1 - 0.7, h2 = P.h2 || 5.0;
+    var e1 = eaves(y, hx1, hz1, 1.6, 0.34, 3, hz1 - hz2 - 0.05);   // inner edge clear of storey 2 (no overlapping bodies)
+    roofC(e1, 0, 0, y + 0.34, hx1, hz1, 1.6, 1.3, K.roof, K.tile);
+    var s2 = storey(y, h2, hx2, hz2, 3, 2, 3, [1, 1]);
+    railRect(e1, 0, 0, y + 0.34, hx2 + 0.5, hz2 + 0.5, 1.0, K.post);
+    y += h2;
+    // big roof: a wide heavy slab (overhang 2.5 m) + a hipped body to the ridge (members), the curved tiled skin + tips (decor)
+    // P.roofD (U-42 18/12 build): the big roof + hipped body at P.roofD of g7uRoof's density (key g7uRoofH). Unity end state: height 0,
+    // but the roof lies whole on the rubble above groundY 1.5 = 8.4 % of the score (Unity TB 89.8); light, it counts less
+    var rk = "g7uRoof"; if(P.roofD && P.roofD !== 1){ rk = "g7uRoofH"; MEMBERS.g7uRoofH = Object.assign({}, MEMBERS.g7uRoof, { density:(MEMBERS.g7uRoof.density || 600)*P.roofD }); MATS.g7uRoofH = MATS.g7uRoof; }
+    var big = mem(rk, 0, y + 0.25, 0, 2*(hx2 + 2.5), 0.5, 2*(hz2 + 2.5), 4, null, null, K.roof);
+    var body = hip(y + 0.5, [[2*hx2 + 1.4, 1.6, 2*hz2 + 1.0], [2*hx2 - 1.0, 1.6, 2*hz2 - 1.0], [2*hx2 - 3.2, 1.5, Math.max(1.4, 2*hz2 - 2.8)], [6.8, 1.1, 1.2]], 4, rk);
+    var hosts = [big].concat(body);
+    roofC([big], 0, 0, y + 0.5, hx2, hz2, 2.5, 2.2, K.roof, K.tile);
+    // the curved roof planes up to the ridge (decor on the hipped body)
+    [[0, 1], [0, -1]].forEach(function(q){ kq(body[1], "box", K.roofD, 0, y + 2.9, q[1]*(hz2*0.55), 2*hx2 + 1.2, 0.26, hz2 + 1.0, 0, -q[1]*0.62, 0); });
+    [[1, 0], [-1, 0]].forEach(function(q){ kq(body[1], "box", K.roofD, q[0]*(hx2*0.7), y + 2.9, 0, hx2*0.9, 0.26, 2*hz2 + 0.6, 0, 0, q[0]*0.55); });
+    var top = body.top;
+    kd(body[3], "box", K.roofD, 0, top + 0.15, 0, 7.4, 0.3, 0.7);                                      // ridge cap
+    [-1, 1].forEach(function(s){ kd(body[3], "ibush", K.gold, s*3.6, top + 0.55, 0, 0.6, 1.0, 0.6); kd(body[3], "box", K.gold, s*3.6, top + 1.2, 0, 0.12, 0.9, 0.12); });
+    // the hall inside: a warm ceiling glow, lanterns at the eave tips and under the veranda
+    var d0 = s1.decks[0]; kd(d0, "lit", K.warm, 0, ph + dk + pd + h1 - 0.5, 0, hx1*1.4, 0.06, hz1*1.4);
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ lantern(H.near(e1, q[0]*(hx1 + 1.6), q[1]*(hz1 + 1.6)), q[0]*(hx1 + 1.3), ph + dk + pd + h1 - 0.5, q[1]*(hz1 + 1.3), 0.9);
+      lantern(H.near(hosts, q[0]*(hx2 + 2.5), q[1]*(hz2 + 2.5)), q[0]*(hx2 + 2.2), y - 0.5, q[1]*(hz2 + 2.2), 0.9); });
+    [-1, 1].forEach(function(s){ lantern(H.near(decks, s*DX*0.6, zc + DZ), s*DX*0.6, ph - 0.7, zc + DZ - 0.4, 1.1); });
+    bgSet(nH, bg0 + 1);
+    LV7.g7info = { u1:{ top:top, members:blocks.length - n0 } };
+    return { w:2*DX + 2, d:2*DZ + 2 };
+  };
+  // B: the two-roof timber gate on 8 posts. P.xs / P.zs = post lines, P.ph = post height. One bond group P.bg.
+  V5_PARTS.g7uGate = function(P){
+    var n0 = blocks.length, xs = P.xs || [-3.9, -1.3, 1.3, 3.9], zs = P.zs || [-2.5, 2.5], ph = P.ph || 5.0, pw = P.pw || 0.75, i, j;
+    var DX = 4.5, DZ = 3.0, dk = 0.5;
+    var base = addBlock(0, -0.25, 0, 2*DX + 1.0, 0.5, 2*DZ + 1.0, "base", {anchor:true});
+    kd(base, "box", K.stone, 0, 0.1, 0, 2*DX + 0.8, 0.2, 2*DZ + 0.8);
+    for(i = 0; i < xs.length; i++) for(j = 0; j < zs.length; j++){
+      var p = mem("wpost", xs[i], ph/2, zs[j], pw, ph, pw, 0, i, j, K.red); p.a1x = xs[i]; p.a1z = zs[j];
+      kd(p, "box", K.stoneD, xs[i], 0.3, zs[j], pw + 0.35, 0.6, pw + 0.35);
+      kd(p, "box", K.gold, xs[i], ph - 0.5, zs[j], pw + 0.16, 0.18, pw + 0.16);
+    }
+    var decks = [];
+    [-1, 1].forEach(function(s){ decks.push(mem("mdW", s*DX/2, ph + dk/2, 0, DX - 0.02, dk, 2*DZ, 1, null, null, K.deck)); });
+    // the tie beams (decor) between the posts at the lintel and a gold name board without text
+    zs.forEach(function(z){ bar(H.near(decks, 0, z), K.postD, xs[0], ph - 1.1, z, xs[xs.length - 1], ph - 1.1, z, 0.36); });
+    kd(H.near(decks, 0, DZ), "box", K.ink, 0, ph - 1.6, zs[zs.length - 1] + pw/2 + 0.06, 2.4, 0.7, 0.08); kd(H.near(decks, 0, DZ), "box", K.gold, 0, ph - 1.6, zs[zs.length - 1] + pw/2 + 0.1, 2.2, 0.5, 0.04);
+    var y = ph + dk;
+    var e1 = eaves(y, DX - 0.3, DZ - 0.3, 0.7, 0.3, 2, 0.65);   // inner edge 2.05 m: clear of the storey (hz 2.0)
+    roofC(e1, 0, 0, y + 0.28, DX - 0.3, DZ - 0.3, 0.7, 0.9, K.roof, K.tile);
+    var s = storey(y, 3.4, 3.0, 2.0, 3, 2, 2, [1, 1]); y += 3.4;
+    railRect(e1, 0, 0, y - 3.4 + 0.3, 3.4, 2.4, 0.9, K.red);
+    var big = mem("g7uRoof", 0, y + 0.2, 0, 8.2, 0.4, 5.4, 3, null, null, K.roof);
+    var body = hip(y + 0.4, [[6.0, 1.3, 3.6], [4.2, 1.2, 1.8], [4.4, 0.9, 0.9]], 3);
+    roofC([big], 0, 0, y + 0.4, 3.0, 2.0, 1.1, 1.6, K.roof, K.tile);
+    [[0, 1], [0, -1]].forEach(function(q){ kq(body[0], "box", K.roofD, 0, y + 1.6, q[1]*1.3, 6.4, 0.22, 2.4, 0, -q[1]*0.7, 0); });
+    kd(body[2], "ibush", K.gold, 0, body.top + 0.5, 0, 0.6, 0.9, 0.6);
+    lantern(H.near(decks, -DX, DZ), -DX + 0.6, ph - 0.6, DZ - 0.4, 0.8); lantern(H.near(decks, DX, DZ), DX - 0.6, ph - 0.6, DZ - 0.4, 0.8);
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*DX + 2, d:2*DZ + 2 };
+  };
+
+  // ==================================================================================================================
+  // U2 · Spire Belfry (slot 2): a shingled timber bell tower with a needle spire on a 4-leg gate, a log church behind it on the
+  // axis, two timber farmhouses either side. Lesson: "Break two tower legs on the same side." Spec: unity/levels-gd/U2 (PA1).
+  // ==================================================================================================================
+  var K2 = { leg:0x6A3626, legD:0x4E2519, shin:0x4D3A30, shinL:0x584236, log:0xB07C4C, logD:0x8A5E36, farm:0xD4AC76, gold:0xE5B234, glass:0x5E7B8C, lit:0xFFD98A, white:0xEFE6D2 };
+  MEMBERS.g7uShin = Object.assign({}, MEMBERS.g7roofL || MEMBERS.wwall, { color:K2.shin }); MATS.g7uShin = MATS.g7roofL || MATS.wwall || MATS.concrete;
+  function storeyK(y0, h, hx, hz, nx, nz, fl, split, tw, skin, hpK){
+    var st = H.boxSt({ y0:y0, h:h, hx:hx, hz:hz, nx:nx, nz:nz, pw:0.7, mw:0.55, fl:fl, MT:api.mat("wood"), deck:"mdW", skin:skin || "wall", mat:"wood", wall:"wwall",
+      split:split || [1, 1], dk:0.4, tp:K2.leg, td:K2.logD, tw:tw });
+    st.walls.forEach(function(w, k){ dressWall(w, k, w.a1face === "z+" && Math.abs(w.spawn.x) < 1.2); });
+    if(hpK) { st.piers.forEach(function(p){ p.hp = p.hp0 = p.hp*hpK; }); st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*hpK; }); }
+    return st;
+  }
+  // a gable roof (members): slabs stacked to a ridge along z (alongZ) or x; the sloped shingle planes + eave trim are decor
+  function gable(y, w, d, h, n, alongZ, fl, col, colD, key){
+    var out = [], y0 = y, lw = alongZ ? w : d, ll = alongZ ? d : w, dh = h/n;
+    for(var k = 0; k < n; k++){ var f = 1 - k/n, a = Math.max(0.8, lw*f), b = ll - 0.2*k;
+      out.push(mem(key || "g7uShin", 0, y + dh/2, 0, alongZ ? a : b, dh, alongZ ? b : a, fl, null, null, colD)); y += dh; }
+    var sl = Math.atan2(h, lw/2), plen = Math.hypot(h, lw/2) + 0.5;
+    [-1, 1].forEach(function(s){ var host = out[Math.min(1, n - 1)];
+      if(alongZ) kq(host, "box", col, s*lw/4, y0 + h/2 + 0.12, 0, plen, 0.24, ll + 0.6, 0, 0, -s*sl);
+      else kq(host, "box", col, 0, y0 + h/2 + 0.12, s*lw/4, ll + 0.6, 0.24, plen, 0, s*sl, 0);
+      kd(out[0], "box", K2.legD, alongZ ? s*(lw/2 + 0.1) : 0, y0 + 0.1, alongZ ? 0 : s*(lw/2 + 0.1), alongZ ? 0.2 : ll + 0.6, 0.2, alongZ ? ll + 0.6 : 0.2); });
+    kd(out[n - 1], "box", K2.legD, 0, y + 0.1, 0, alongZ ? 0.35 : ll + 0.7, 0.3, alongZ ? ll + 0.7 : 0.35);   // ridge board
+    out.top = y; return out;
+  }
+  // A: the belfry. Legs at (±P.lx, ±P.lz), P.lh tall; the gate frame + deck = bg0, the tower on it = bg0 + 1 (rests, tips off)
+  V5_PARTS.g7uBelfry = function(P){
+    var n0 = blocks.length, lx = P.lx || 3.0, lz = P.lz || 4.0, lh = P.lh || 7.4, lw = 0.85, bg0 = P.bg0 || 71, i;
+    var base = addBlock(0, -0.25, 0, 2*lx + 2.2, 0.5, 2*lz + 2.2, "base", {anchor:true}); kd(base, "box", K2.white, 0, 0.1, 0, 2*lx + 2.0, 0.2, 2*lz + 2.0);
+    var legs = [];
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(q, k){ var p = mem("wpost", q[0]*lx, lh/2, q[1]*lz, lw, lh, lw, 0, q[0] > 0 ? 1 : 0, q[1] > 0 ? 1 : 0, K2.leg);
+      p.a1x = q[0]*lx; p.a1z = q[1]*lz; legs.push(p); kd(p, "box", 0x8E9299, q[0]*lx, 0.3, q[1]*lz, lw + 0.4, 0.6, lw + 0.4); });
+    // the gate frame on the leg tops: two x beams (front / back), two z beams between them (members), knee braces (decor)
+    var fy = lh + 0.3, fr = [];
+    [-1, 1].forEach(function(s){ fr.push(mem("wpost", 0, fy, s*lz, 2*lx + lw + 0.4, 0.6, lw, 1, null, null, K2.legD)); });
+    [-1, 1].forEach(function(s){ fr.push(mem("wpost", s*lx, fy, 0, lw, 0.6, 2*lz - lw - 0.02, 1, null, null, K2.legD)); });
+    legs.forEach(function(p){ var sx = Math.sign(p.spawn.x), sz = Math.sign(p.spawn.z);
+      bar(p, K2.legD, p.spawn.x, lh - 2.2, p.spawn.z, p.spawn.x - sx*1.6, lh - 0.1, p.spawn.z, 0.26);
+      bar(p, K2.legD, p.spawn.x, lh - 2.2, p.spawn.z, p.spawn.x, lh - 0.1, p.spawn.z - sz*1.6, 0.26); });
+    var deck = mem("mdW", 0, lh + 0.6 + 0.2, 0, 2*lx + 1.2, 0.4, 2*lz + 1.0, 1, null, null, K2.logD);
+    deck.hp = deck.hp0 = deck.hp*4; fr.forEach(function(b){ b.hp = b.hp0 = b.hp*4; });
+    bgSet(n0, bg0);
+    // the tower: a shingled shaft (2 storeys), the skirt roof at its foot, the open bell storey with a rail and the bell, the spire
+    var nT = blocks.length, y = lh + 1.0, hx = 2.5;
+    var s1 = storeyK(y, 4.8, hx, hx, 2, 2, 2, [1, 1], K2.shin, "wall", 3); y += 4.8;
+    var s2 = storeyK(y, 4.8, hx, hx, 2, 2, 3, [1, 1], K2.shinL, "wall", 3); y += 4.8;
+    [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(q){ var X = !!q[0], h0 = H.near(s1.walls.concat(s1.piers), q[0]*hx, q[1]*hx);   // skirt roof (decor)
+      kq(h0, "box", K2.shin, q[0]*(hx + 0.6), lh + 1.6, q[1]*(hx + 0.6), X ? 1.6 : 2*hx + 2.4, 0.2, X ? 2*hx + 2.4 : 1.6, 0, X ? 0 : -q[1]*0.55, X ? q[0]*0.55 : 0); });
+    var sb = storeyK(y, 4.0, hx, hx, 2, 2, 4, [1, 1], K2.shin, "open", 3);   // same size as the shaft (its posts stand on the shaft deck); the rail shows the overhang
+    railRect(sb.piers, 0, 0, y, 2.9, 2.9, 0.75, K2.leg);
+    kd(sb.decks[0], "icyl", K2.gold, 0, y + 2.6, 0, 1.3, 1.3, 1.3); kd(sb.decks[0], "icyl", K2.legD, 0, y + 3.4, 0, 0.9, 0.3, 0.9);   // the bell
+    y += 4.0;
+    // the needle spire: five shingled sections tapering 4.8 -> 0.9 m (members: it comes down in long pieces)
+    var sp = [[4.8, 2.6], [3.7, 2.4], [2.7, 2.2], [1.8, 2.0], [1.0, 2.0]], spire = [];
+    sp.forEach(function(q, k){ var b = mem("g7uShin", 0, y + q[1]/2, 0, q[0], q[1], q[0], 5, null, null, k % 2 ? K2.shinL : K2.shin); spire.push(b);
+      var nx2 = k + 1 < sp.length ? sp[k + 1][0] : 0.5;
+      [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(q2){ var X = !!q2[0], sl = Math.atan2((q[0] - nx2)/2, q[1]);   // the taper (decor planes)
+        kq(b, "box", K2.shin, q2[0]*(q[0] + nx2)/4, y + q[1]/2, q2[1]*(q[0] + nx2)/4, X ? 0.12 : (q[0] + nx2)/2 + 0.1, q[1] + 0.02, X ? (q[0] + nx2)/2 + 0.1 : 0.12, 0, X ? 0 : q2[1]*sl, X ? -q2[0]*sl : 0); });
+      y += q[1]; });
+    kd(spire[4], "sph", K2.gold, 0, y + 0.45, 0, 0.9, 0.9, 0.9);
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(spire[0], "cone", K2.shin, q[0]*2.7, y - 11.2 + 1.7, q[1]*2.7, 0.9, 3.4, 0.9); kd(spire[0], "sph", K2.gold, q[0]*2.7, y - 11.2 + 3.5, q[1]*2.7, 0.3, 0.3, 0.3); });
+    bgSet(nT, bg0 + 1);
+    return { w:2*lx + 2, d:2*lz + 2 };
+  };
+  // B: the log church, P.hx x P.hz, two 5 m log storeys (corner + mid posts), a steep gable along z, a small onion-less turret (decor)
+  V5_PARTS.g7uLogChurch = function(P){
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 9.0;
+    addBlock(0, -0.25, 0, 2*hx + 0.8, 0.5, 2*hz + 0.8, "base", {anchor:true});
+    // P.open1 (U-42 18/12): the ground storey's log walls are decor on its posts, not members. As members they hung the floor over them by
+    // their bonds after the six posts were gone (the base rule kills posts, not walls): the church stood in ~1 run in 3 (web 55-60 %, Unity 79 %)
+    var s1 = storeyK(0, 5.0, hx, hz, 2, 3, 0, [1, 3], K2.log, P.open1 ? "open" : null); var s2 = storeyK(5.0, 5.0, hx, hz, 2, 3, 1, [1, 3], K2.log);
+    if(P.open1){ var ch = 5.0 - 0.4, pw = 0.7, mw = 0.55, t = 0.26, hh = ch - 0.05, spans = [];
+      [-1, 1].forEach(function(q){ spans.push([0, q*(hz - t/2 - 0.02), 2*hx - 2*pw - 0.04, t]);
+        [[-hz + pw, -mw/2], [mw/2, hz - pw]].forEach(function(z2){ spans.push([q*(hx - t/2 - 0.02), (z2[0] + z2[1])/2, t, z2[1] - z2[0] - 0.04]); }); });
+      spans.forEach(function(w){ var X = w[2] < w[3], L = Math.max(w[2], w[3]), a = [w[0] - (X ? 0 : L/2 - 0.5), w[1] - (X ? L/2 - 0.5 : 0)], b = [w[0] + (X ? 0 : L/2 - 0.5), w[1] + (X ? L/2 - 0.5 : 0)];
+        [[a, -1], [b, 1]].forEach(function(e){ var host = H.near(s1.piers, e[0][0], e[0][1]), cx = X ? w[0] : w[0] + e[1]*L/4, cz = X ? w[1] + e[1]*L/4 : w[1];   // each half rides its nearer post
+          kd(host, "box", K2.log, cx, hh/2, cz, X ? w[2] : L/2, hh, X ? L/2 : w[3]);
+          for(var k = 0; k < 6; k++) kd(host, "ibox", K2.logD, X ? cx + Math.sign(w[0])*(t/2 + 0.04) : cx, 0.4 + k*0.8, X ? cz : cz + Math.sign(w[1])*(t/2 + 0.04), X ? 0.08 : L/2 - 0.1, 0.1, X ? L/2 - 0.1 : 0.08); }); }); }
+    [s1, s2].forEach(function(st){ st.walls.forEach(function(w){ for(var k = 0; k < 6; k++) onF(w, "ibox", K2.logD, 0, -w.half[1] + 0.4 + k*0.8, 2*Math.max(w.half[0], w.half[2]) - 0.1, 0.08, 0.1); }); });   // log courses
+    // P.roofD: the stacked gable slabs stand for a hollow roof (U-42 18/12): solid they were half the church's mass and stayed stacked
+    // 2.6-7 m up on the log rubble (Unity L2 79-98 %: the score's floor); at P.roofD of the shingle density they barely count
+    var rk; if(P.roofD && P.roofD !== 1) { rk = "g7uShinH"; MEMBERS.g7uShinH = Object.assign({}, MEMBERS.g7uShin, { density:(MEMBERS.g7uShin.density || 600)*P.roofD }); MATS.g7uShinH = MATS.g7uShin; }
+    var r = gable(10.0, 2*hx + 1.4, 2*hz + 0.6, 6.0, 4, true, 2, K2.shin, K2.shinL, rk);
+    kd(r[3], "cone", K2.shin, 0, r.top + 1.2, hz*0.55, 1.0, 2.4, 1.0); kd(r[3], "sph", K2.gold, 0, r.top + 2.6, hz*0.55, 0.5, 0.5, 0.5);
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+  // C / D: a two-storey timber farmhouse, P.hx x P.hz, a steep gable along x
+  V5_PARTS.g7uFarmhouse = function(P){
+    var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.5;
+    addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    storeyK(0, 4.0, hx, hz, 2, 2, 0, [1, 1], K2.farm); storeyK(4.0, 4.0, hx, hz, 2, 2, 1, [1, 1], K2.farm);
+    var r = gable(8.0, 2*hx + 1.0, 2*hz + 0.4, 5.0, 4, false, 2, K2.shin, K2.shinL);
+    kd(r[0], "box", K2.white, 0, 9.6, hz + 0.25, 1.0, 1.0, 0.08); kd(r[0], "lit", K2.lit, 0, 9.6, hz + 0.3, 0.7, 0.7, 0.05);   // gable window
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+
+  // ==================================================================================================================
+  // U3 · Clock House (slot 3): a white clapboard hall with a red hipped roof, a clock tower on a 4-leg gate in front of its middle,
+  // two wings. Lesson: "Blast the clock tower's legs, not its walls." Spec: unity/levels-gd/U3 (PA2).
+  // ==================================================================================================================
+  var K3 = { post:0x3D4D5E, postD:0x2C3846, wall:0xF4EFE2, wall2:0xFAF6EC, roof:0xC63E30, roofD:0xA5322A, glass:0x6C97AE, bell:0xFFD97A, face:0xFFFDF8, ink:0x2B2140 };
+  function storey3(y0, h, hx, hz, nx, nz, fl, split, skin, hpK, tw){
+    var st = H.boxSt({ y0:y0, h:h, hx:hx, hz:hz, nx:nx, nz:nz, pw:0.7, mw:0.6, fl:fl, MT:api.mat("wood"), deck:"mdW", skin:skin || "wall", mat:"wood", wall:"wwall",
+      split:split || [1, 1], dk:0.4, tp:K3.post, td:K3.postD, tw:tw || K3.wall });
+    st.walls.forEach(function(w, k){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1];
+      for(var c = 0; c < 7; c++) onF(w, "ibox", 0xE2DCCB, 0, -hh/2 + 0.35 + c*hh/7, L, 0.05, 0.08);                 // clapboard lines
+      if(L > 2.2){ var ww = Math.min(L*0.4, 1.3); onF(w, "box", K3.wall2, 0, hh*0.08, ww + 0.3, hh*0.5 + 0.3, 0.1); onF(w, "box", K3.glass, 0, hh*0.08, ww, hh*0.5, 0.12);
+        onF(w, "cyl", K3.glass, 0, hh*0.08 + hh*0.25, ww, 0.12, ww); } });                                          // arched window
+    st.piers.forEach(function(p){ if(hpK) p.hp = p.hp0 = p.hp*hpK; }); if(hpK) st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*hpK; });
+    return st;
+  }
+  function clockFace(host, x, y, z, nx, nz, D){ var rx = nz ? Math.PI/2 : 0, rz = nx ? Math.PI/2 : 0, o = 0.08;
+    kd(host, "cyl", K3.ink, x + nx*o, y, z + nz*o, D + 0.3, 0.1, D + 0.3, rx, 0, rz); kd(host, "cyl", K3.face, x + nx*(o + 0.06), y, z + nz*(o + 0.06), D, 0.1, D, rx, 0, rz);
+    for(var k = 0; k < 12; k++){ var a = k*Math.PI/6, u = Math.sin(a)*D*0.4, v = Math.cos(a)*D*0.4;
+      kd(host, "ibox", K3.ink, x + nx*(o + 0.12) + (nz ? u : 0), y + v, z + nz*(o + 0.12) + (nx ? u : 0), 0.14, 0.14, 0.14); }
+    kd(host, "ibox", K3.ink, x + nx*(o + 0.14), y + D*0.15, z + nz*(o + 0.14), nz ? 0.1 : 0.06, D*0.32, nx ? 0.1 : 0.06);
+    kd(host, "ibox", K3.ink, x + nx*(o + 0.14) + (nz ? D*0.12 : 0), y, z + nz*(o + 0.14) + (nx ? D*0.12 : 0), nz ? D*0.26 : 0.06, 0.1, nx ? D*0.26 : 0.06); }
+  // T: the clock tower on its gate. Legs at (±P.lx, ±P.lz), P.lh tall. gate = bg0, tower = bg0 + 1.
+  V5_PARTS.g7uClockTower = function(P){
+    var n0 = blocks.length, lx = P.lx || 2.75, lz = P.lz || 3.5, lh = P.lh || 5.4, lw = 0.9, bg0 = P.bg0 || 81, hx = 2.8;
+    var base = addBlock(0, -0.25, 0, 2*lx + 2.0, 0.5, 2*lz + 2.0, "base", {anchor:true}); kd(base, "box", 0xD9D2C2, 0, 0.1, 0, 2*lx + 1.8, 0.2, 2*lz + 1.8);
+    var legs = [];
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(q){ var p = mem("wpost", q[0]*lx, lh/2, q[1]*lz, lw, lh, lw, 0, q[0] > 0 ? 1 : 0, q[1] > 0 ? 1 : 0, K3.post);
+      p.a1x = q[0]*lx; p.a1z = q[1]*lz; legs.push(p); kd(p, "box", 0x8E9299, q[0]*lx, 0.3, q[1]*lz, lw + 0.4, 0.6, lw + 0.4); });
+    var fy = lh + 0.3, fr = [];
+    [-1, 1].forEach(function(s){ fr.push(mem("wpost", 0, fy, s*lz, 2*lx + lw + 0.3, 0.6, lw, 1, null, null, K3.postD)); });
+    [-1, 1].forEach(function(s){ fr.push(mem("wpost", s*lx, fy, 0, lw, 0.6, 2*lz - lw - 0.02, 1, null, null, K3.postD)); });
+    legs.forEach(function(p){ var sx = Math.sign(p.spawn.x), sz = Math.sign(p.spawn.z);
+      bar(p, K3.postD, p.spawn.x, lh - 1.9, p.spawn.z, p.spawn.x - sx*1.4, lh - 0.1, p.spawn.z, 0.24);
+      bar(p, K3.postD, p.spawn.x, lh - 1.9, p.spawn.z, p.spawn.x, lh - 0.1, p.spawn.z - sz*1.4, 0.24); });
+    var deck = mem("mdW", 0, lh + 0.8, 0, 2*lx + 1.0, 0.4, 2*lz + 1.0, 1, null, null, K3.postD); deck.hp = deck.hp0 = deck.hp*4; fr.forEach(function(b){ b.hp = b.hp0 = b.hp*4; });
+    bgSet(n0, bg0);
+    var nT = blocks.length, y = lh + 1.0, st = [];
+    for(var k = 0; k < 3; k++){ st.push(storey3(y, 4.5, hx, hx, 2, 2, 2 + k, [1, 1], "wall", 8)); y += 4.5;   // frame x8: TNT on the tower walls blows panels only
+      kd(st[k].decks[0], "box", K3.wall2, 0, y - 0.15, 0, 2*hx + 0.4, 0.3, 2*hx + 0.4); }                            // the storey band
+    st.forEach(function(s3){ s3.piers.forEach(function(p){ kd(p, "box", K3.post, p.spawn.x, p.spawn.y, p.spawn.z, 2*p.half[0] + 0.2, 2*p.half[1], 2*p.half[2] + 0.2); }); });   // corner pilasters
+    var sc = storey3(y, 5.0, hx, hx, 2, 2, 5, [1, 1], "wall", 8), cy = y + 2.4;
+    kd(sc.decks[0], "box", K3.wall2, 0, y + 0.15, 0, 2*hx + 0.6, 0.3, 2*hx + 0.6); kd(sc.decks[0], "box", K3.post, 0, y + 4.85, 0, 2*hx + 0.6, 0.3, 2*hx + 0.6);
+    sc.walls.forEach(function(w){ var n = FN[w.a1face]; clockFace(w, w.spawn.x + n[0]*w.half[0], cy, w.spawn.z + n[1]*w.half[2], n[0], n[1], 3.1); });
+    y += 5.0;
+    var sp = [[5.6, 1.3, K3.roof], [4.2, 1.3, K3.roofD], [2.5, 1.3, K3.bell], [1.6, 1.6, K3.roof]], top = [];
+    sp.forEach(function(q, k){ var b = mem("g7uRoof", 0, y + q[1]/2, 0, q[0], q[1], q[0], 6, null, null, q[2]); top.push(b); y += q[1]; });
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(top[0], "cone", K3.roof, q[0]*(hx - 0.2), y - 5.5 + 0.85, q[1]*(hx - 0.2), 0.7, 1.7, 0.7); });
+    kd(top[2], "lit", K3.bell, 0, top[2].spawn.y, 0, 1.6, 0.8, 1.6); kd(top[3], "cone", K3.roof, 0, y + 0.6, 0, 1.8, 1.2, 1.8); kd(top[3], "box", K3.ink, 0, y + 1.3, 0, 0.08, 1.6, 0.08);
+    bgSet(nT, bg0 + 1);
+    return { w:2*lx + 2, d:2*lz + 2 };
+  };
+  // A: the white hall, P.hx x P.hz, two 5 m storeys on dark posts every 7.65 m, a red hipped roof with two dormers
+  V5_PARTS.g7uHall = function(P){
+    var n0 = blocks.length, hx = P.hx || 8.0, hz = P.hz || 4.5;
+    addBlock(0, -0.25, 0, 2*hx + 0.6, 0.5, 2*hz + 0.6, "base", {anchor:true});
+    // 3 post lines (x -7.65 / 0 / 7.65): a post line at ±2.6 would stand 1.3 m behind the tower's back legs and die with their TNT
+    var s1 = storey3(0, 5.0, hx, hz, 3, 2, 0, [2, 1], "wall"), s2 = storey3(5.0, 5.0, hx, hz, 3, 2, 1, [2, 1], "wall", 4);   // upper posts: wall TNT does not cut them
+    [s1, s2].forEach(function(st){ st.piers.forEach(function(p){ kd(p, "box", K3.post, p.spawn.x, p.spawn.y, p.spawn.z, 2*p.half[0] + 0.16, 2*p.half[1], 2*p.half[2] + 0.16); }); });
+    railRect(s1.decks, 0, hz + 0.45, 5.0, hx - 0.5, 0.4, 1.0, K3.post);   // the balcony rail along the front
+    var y = 10.0, lv = [[2*hx + 1.2, 1.3, 2*hz + 0.8], [2*hx - 0.8, 1.3, 2*hz - 1.6], [2*hx - 2.6, 1.2, 2*hz - 3.8], [2*hx - 3.6, 1.2, 1.2]], r = [];
+    lv.forEach(function(q){ r.push(mem("g7uRoof", 0, y + q[1]/2, 0, q[0], q[1], q[2], 2, null, null, K3.roofD)); y += q[1]; });
+    [[0, 1], [0, -1]].forEach(function(q){ kq(r[1], "box", K3.roof, 0, 12.5, q[1]*(hz*0.55), 2*hx + 0.6, 0.24, hz*1.25, 0, -q[1]*0.82, 0); });
+    [[1, 0], [-1, 0]].forEach(function(q){ kq(r[1], "box", K3.roof, q[0]*(hx - 1.4), 12.5, 0, 3.4, 0.24, 2*hz + 0.4, 0, 0, q[0]*0.82); });
+    [-5.3, 5.3].forEach(function(x){ kd(r[0], "box", K3.wall, x, 12.0, hz - 0.5, 1.5, 1.6, 1.2); kd(r[0], "box", K3.glass, x, 12.0, hz + 0.12, 0.9, 1.0, 0.05); kd(r[0], "prism", K3.roof, x, 13.1, hz - 0.5, 1.4, 0.8, 1.7); });
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+  // B / C: a two-storey white wing, P.hx x P.hz, a red gable along z
+  V5_PARTS.g7uWing = function(P){
+    var n0 = blocks.length, hx = P.hx || 2.5, hz = P.hz || 3.5;
+    addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    storey3(0, 4.5, hx, hz, 2, 2, 0, [1, 1], "wall"); storey3(4.5, 4.5, hx, hz, 2, 2, 1, [1, 1], "wall", 4);
+    var r = gable(9.0, 2*hx + 1.0, 2*hz + 0.6, 4.0, 4, true, 2, K3.roof, K3.roofD);
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+
+  // ==================================================================================================================
+  // U4 · Pile Light (slot 4, brick shown first): a white timber pile lighthouse on six splayed legs (hexagon, r 5.5 m at the foot), a
+  // red watch room, a lantern; two brick houses either side. Lesson: "Two nearby legs topple the lighthouse." Spec: unity/levels-gd/U4 (PA1).
+  // Members stay axis aligned (the web bonds touching boxes by their axis-aligned extents): a leg is two straight sections stepping in
+  // at a transfer deck (r 5.5 -> 4.3 m); the splay and the X bracing are decor bars along the drawn lines.
+  // ==================================================================================================================
+  var K4 = { leg:0xEEF0F2, legD:0xC9CDD3, red:0xC63E30, redD:0xA5322A, dark:0x363A42, lamp:0xFFD060, brick:0xB84E38, brickD:0x9A3F2D, stone:0xD8D0C2, roof:0xA87648, roofD:0x8A5E36 };
+  function hexAt(r, k){ var th = (30 + 60*k)*Math.PI/180; return [r*Math.cos(th), r*Math.sin(th)]; }
+  // a cross-shaped deck reaching legs on a hexagon of radius r (vertices at 30 + 60k deg): a centre slab + front / back tongues
+  function crossDeck(key, y, r, t, fl, col){ var a = hexAt(r, 0), w = 0.42, out = [];
+    out.push(mem(key, 0, y + t/2, 0, 2*(a[0] + w), t, 2*(a[1] + w), fl, null, null, col));
+    [-1, 1].forEach(function(s){ var z0 = a[1] + w + 0.01, z1 = r + w; out.push(mem(key, 0, y + t/2, s*(z0 + z1)/2, 1.4, t, z1 - z0, fl, null, null, col)); });
+    return out; }
+  V5_PARTS.g7uPileLight = function(P){
+    var n0 = blocks.length, r0 = P.r0 || 5.5, r1 = P.r1 || 4.3, h0 = P.h0 || 9.25, h1 = P.h1 || 9.25, lw = 0.8, bg0 = P.bg0 || 91, k;
+    var base = addBlock(0, -0.25, 0, 2*r0 + 2.4, 0.5, 2*r0 + 2.4, "base", {anchor:true}); kd(base, "cyl", K4.stone, 0, 0.1, 0, 2*r0 + 2.2, 0.2, 2*r0 + 2.2);
+    var lo = [], hi = [];
+    for(k = 0; k < 6; k++){ var a = hexAt(r0, k), p = mem("wpost", a[0], h0/2, a[1], lw, h0, lw, 0, k, 0, K4.leg); p.a1x = a[0]; p.a1z = a[1]; lo.push(p);
+      kd(p, "box", 0x8E9299, a[0], 0.35, a[1], lw + 0.5, 0.7, lw + 0.5); }
+    var d1 = crossDeck("mdW", h0, r0, 0.5, 1, K4.legD);
+    for(k = 0; k < 6; k++){ var b = hexAt(r1, k); hi.push(mem("wpost", b[0], h0 + 0.5 + h1/2, b[1], lw*0.9, h1, lw*0.9, 2, k, 1, K4.leg)); }
+    var y = h0 + 0.5 + h1, d2 = crossDeck("mdW", y, r1, 0.5, 3, K4.legD);
+    d1.concat(d2).forEach(function(d){ d.hp = d.hp0 = d.hp*4; }); hi.forEach(function(q){ q.hp = q.hp0 = q.hp*3; });
+    // decor: the splayed leg line (foot r0 -> top 3.0 m), hexagon ring girts at each quarter, X braces in every face
+    var top = y + 0.5, rt = 3.0;
+    for(k = 0; k < 6; k++){ var f = hexAt(r0, k), t = hexAt(rt, k); bar(lo[k], K4.leg, f[0], 0.2, f[1], (f[0] + t[0])/2, top/2, (f[1] + t[1])/2, 0.5); bar(hi[k], K4.leg, (f[0] + t[0])/2, top/2, (f[1] + t[1])/2, t[0], top, t[1], 0.46); }
+    [0.25, 0.5, 0.75, 1].forEach(function(q){ var yy = top*q, rr = r0 + (rt - r0)*q, host = q <= 0.5 ? lo : hi;
+      for(k = 0; k < 6; k++){ var a = hexAt(rr, k), b = hexAt(rr, (k + 1) % 6); bar(host[k], K4.legD, a[0], yy, a[1], b[0], yy, b[1], 0.26);
+        if(q < 1){ var rn = r0 + (rt - r0)*(q + 0.25), c = hexAt(rn, k), d = hexAt(rn, (k + 1) % 6), y2 = top*(q + 0.25);
+          bar(host[k], K4.legD, a[0], yy, a[1], d[0], y2, d[1], 0.18); bar(host[k], K4.legD, b[0], yy, b[1], c[0], y2, c[1], 0.18); } } });
+    bgSet(n0, bg0);
+    // the watch room (red, hp x8: TNT on it blows panels), the gallery, the lantern, the black cap
+    var nT = blocks.length, room = H.boxSt({ y0:top, h:4.5, hx:2.9, hz:2.9, nx:2, nz:2, pw:0.6, mw:0.5, fl:4, MT:api.mat("wood"), deck:"mdW", skin:"wall", mat:"wood", wall:"wwall", dk:0.4, tp:K4.redD, td:K4.dark, tw:K4.red });
+    room.piers.forEach(function(q){ q.hp = q.hp0 = q.hp*8; }); room.decks.forEach(function(q){ q.hp = q.hp0 = q.hp*4; });
+    room.walls.forEach(function(w, i){ onF(w, "box", K4.dark, 0, 0.2, 1.0, 1.4, 0.08); onF(w, "lit", K4.lamp, 0, 0.2, 0.7, 1.0, 0.1); });
+    railRect(d2, 0, 0, top, 3.7, 3.7, 0.7, K4.leg);
+    y = top + 4.5;
+    var gal = mem("mdW", 0, y + 0.2, 0, 6.0, 0.4, 6.0, 5, null, null, K4.dark); railRect([gal], 0, 0, y + 0.4, 2.9, 2.9, 0.6, K4.dark);
+    y += 0.4;
+    var lan = mem("glass", 0, y + 1.7, 0, 3.4, 3.4, 3.4, 5, null, null, K4.lamp); kd(lan, "lit", K4.lamp, 0, y + 1.7, 0, 2.6, 2.6, 2.6);
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(lan, "box", K4.dark, q[0]*1.65, y + 1.7, q[1]*1.65, 0.16, 3.4, 0.16); });
+    y += 3.4;
+    var cap = mem("g7uRoof", 0, y + 0.5, 0, 4.2, 1.0, 4.2, 6, null, null, K4.dark), cap2 = mem("g7uRoof", 0, y + 1.0 + 0.6, 0, 2.2, 1.2, 2.2, 6, null, null, K4.dark);
+    kd(cap2, "cone", K4.dark, 0, y + 2.8, 0, 2.4, 1.4, 2.4); kd(cap2, "sph", K4.dark, 0, y + 3.8, 0, 0.7, 0.7, 0.7);
+    bgSet(nT, bg0 + 1);
+    return { w:2*r0 + 2, d:2*r0 + 2 };
+  };
+  // B / C: a two-storey brick house (piers bk, panels bkw, decks mdB), a timber gable along x; P.chimney = x of a brick chimney (decor) through the roof
+  V5_PARTS.g7uBrickHouse = function(P){
+    var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0;
+    addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    for(var f = 0; f < 2; f++){ var st = H.boxSt({ y0:y, h:5.0, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:K4.brick });
+      st.piers.forEach(function(q){ for(var c = 0; c < 4; c++) kd(q, "ibox", K4.stone, q.spawn.x, y + 0.6 + c*1.2, q.spawn.z, 2*q.half[0] + 0.1, 0.5, 2*q.half[2] + 0.1); });   // stone quoins
+      st.walls.forEach(function(w){ onF(w, "box", K4.stone, 0, 0.5, 1.3, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.5, 1.0, 1.6, 0.1); onF(w, "cyl", K4.stone, 0, 1.45, 1.3, 0.1, 1.3); });
+      y += 5.0; }
+    var r = gable(y, 2*hx, 2*hz, 5.0, 4, false, 2, K4.roof, K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
+    // the brick chimney (to 19 m) is decor riding the roof: as a ground member it stood alone after the house fell (and held 1/4 of its mass)
+    if(P.chimney){ var cx = P.chimney, cz = -hz*0.45; kd(r[1], "box", K4.brickD, cx, y + 4.0, cz, 1.5, 8.0, 1.5); kd(r[1], "box", K4.stone, cx, y + 8.3, cz, 1.8, 0.6, 1.8); kd(r[1], "box", K4.dark, cx, y + 8.62, cz, 1.0, 0.05, 1.0); }
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+
+  // ==================================================================================================================
+  // U5 · Octagon Farm (slot 5): an octagonal barn (brick base, red timber upper, grey roof, white cupola) and four stave silos on legs
+  // on an arc in front of it, each turned to face the barn. Lesson: "Each silo needs two legs on one side." Spec: unity/levels-gd/U5 (PA2).
+  // Members stay axis aligned: a silo's legs stand at their turned positions, the deck on them is their bounding box, the round staved
+  // body is a hidden square core (inside the circle) wearing a decor cylinder; the barn's four diagonal walls are decor.
+  // ==================================================================================================================
+  var K5 = { brick:0xB84E38, brickD:0x9A3F2D, stone:0xDDD4C4, red:0xBA342C, trim:0xF5F0E4, roof:0x5F6770, roofD:0x666E78, siloW:0xB57F4D, siloF:0xD9B079, leg:0x6A3626, gal:0x8A5B36, band:0x363A42, gold:0xE5B234 };
+  var CORE_D = 0.7;   // the staved body is a hollow drum: a hidden core at 0.7 of a timber wall (heavy enough to break the barn it lands on)
+  MEMBERS.g7uCore = Object.assign({}, MEMBERS.mdW || MEMBERS.wwall, { density:+(MEMBERS.wwall && MEMBERS.wwall.density ? MEMBERS.wwall.density*CORE_D : 400), hide:true });
+  MATS.g7uCore = MATS.mdW || MATS.wwall || MATS.concrete;
+  var ROOF_D = 0.4;   // the barn's stacked roof slabs stand for a hollow timber cone
+  MEMBERS.g7uRoofH = Object.assign({}, MEMBERS.g7uRoof, { hide:true, density:(MEMBERS.g7uRoof.density || 600)*ROOF_D }); MATS.g7uRoofH = MATS.g7uRoof;
+  // P.phi (deg, from +z: the outward axis), P.lg = [in-out, across] leg spacing, P.D body diameter, P.h total height, P.col staves
+  V5_PARTS.g7uStaveSilo = function(P){
+    var n0 = blocks.length, a = (P.phi || 0)*Math.PI/180, lg = P.lg || [5.5, 5.5], D = P.D || 5.0, Ht = P.h || 30, lh = 6.0, lw = 0.8, bg0 = P.bg0 || 101, col = P.col || K5.siloW;
+    var ux = Math.sin(a), uz = Math.cos(a), vx = Math.cos(a), vz = -Math.sin(a), legs = [], x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    [-1, 1].forEach(function(i){ [-1, 1].forEach(function(j){ var x = i*lg[0]/2*ux + j*lg[1]/2*vx, z = i*lg[0]/2*uz + j*lg[1]/2*vz;
+      var p = mem("wpost", x, lh/2, z, lw, lh, lw, 0, i > 0 ? 1 : 0, j > 0 ? 1 : 0, K5.leg); p.a1x = x; p.a1z = z; p.u42in = i < 0; legs.push(p);
+      x0 = Math.min(x0, x - lw/2); x1 = Math.max(x1, x + lw/2); z0 = Math.min(z0, z - lw/2); z1 = Math.max(z1, z + lw/2); }); });
+    var base = addBlock(0, -0.25, 0, x1 - x0 + 1.2, 0.5, z1 - z0 + 1.2, "base", {anchor:true});
+    legs.forEach(function(p){ kd(p, "box", 0x8E9299, p.spawn.x, 0.3, p.spawn.z, lw + 0.4, 0.6, lw + 0.4); });
+    // X braces (decor) on the four leg faces
+    for(var k = 0; k < 4; k++){ var q0 = legs[[0, 1, 3, 2][k]], q1 = legs[[1, 3, 2, 0][k]];
+      bar(q0, K5.leg, q0.spawn.x, 0.6, q0.spawn.z, q1.spawn.x, lh - 0.4, q1.spawn.z, 0.22); bar(q1, K5.leg, q1.spawn.x, 0.6, q1.spawn.z, q0.spawn.x, lh - 0.4, q0.spawn.z, 0.22); }
+    // floor 0 (not 1): the deck must be the BASE group's deck (v15-base setup: floor === f0), so the tip `shove` pushes it and the
+    // "no stubs" check sees it; on floor 1 the group had no deck: on PhysX the two hinge legs + deck stood as a rigid frame for the
+    // whole hold and the silo then dropped straight down when "no stubs" took every leg (Unity 18/12: F/G sank, barn stood)
+    var deck = mem("mdW", (x0 + x1)/2, lh + 0.25, (z0 + z1)/2, x1 - x0, 0.5, z1 - z0, 0, null, null, K5.gal); deck.hp = deck.hp0 = deck.hp*4;
+    kd(deck, "cyl", K5.gal, 0, lh + 0.25, 0, D + 1.0, 0.5, D + 1.0);
+    bgSet(n0, bg0);
+    // the body: 3 hidden core sections (they break where the dark bands are), the staved cylinder + bands + gallery + roof as decor
+    var nT = blocks.length, y = lh + 0.5, gH = 2.4, rH = Math.max(2.6, Ht*0.12), bH = Ht - y - gH - rH, s = D/Math.SQRT2 - 0.05, secs = [];
+    for(k = 0; k < 3; k++){ var c = mem("g7uCore", 0, y + bH/6, 0, s, bH/3 - 0.02, s, 2 + k, null, null, col); c.hp = c.hp0 = c.hp*8; secs.push(c);
+      kd(c, "icyl", col, 0, y + bH/6, 0, D, bH/3, D);
+      for(var t = 0; t < 8; t++){ var an = t*Math.PI/4 + Math.PI/8; kd(c, "ibox", K5.gal, Math.sin(an)*D*0.5, y + bH/6, Math.cos(an)*D*0.5, 0.08, bH/3 - 0.1, 0.08); }   // stave seams
+      y += bH/3; if(k < 2) kd(c, "icyl", K5.band, 0, y - 0.1, 0, D + 0.35, 0.7, D + 0.35); }
+    var gal = mem("g7uCore", 0, y + gH/2, 0, s, gH, s, 5, null, null, K5.trim); gal.hp = gal.hp0 = gal.hp*8;
+    kd(gal, "icyl", K5.gal, 0, y + 0.15, 0, D + 0.9, 0.3, D + 0.9); kd(gal, "icyl", K5.trim, 0, y + gH/2, 0, D + 0.3, gH - 0.3, D + 0.3); kd(gal, "icyl", K5.gal, 0, y + gH - 0.15, 0, D + 0.9, 0.3, D + 0.9);
+    for(t = 0; t < 8; t++){ var an2 = t*Math.PI/4; kd(gal, "ibox", K5.gal, Math.sin(an2)*(D/2 + 0.16), y + gH/2, Math.cos(an2)*(D/2 + 0.16), 0.5, gH - 0.6, 0.5); }
+    y += gH;
+    var cap = mem("g7uCore", 0, y + rH*0.3, 0, s*0.8, rH*0.6, s*0.8, 6, null, null, K5.roof); cap.hp = cap.hp0 = cap.hp*8;
+    kd(cap, "cone", K5.roof, 0, y + rH*0.3, 0, D + 1.1, rH*0.6, D + 1.1); kd(cap, "cone", K5.roofD, 0, y + rH*0.3, 0, D + 1.1, rH*0.6, D + 1.1, 0, Math.PI/4, 0);
+    kd(cap, "cone", K5.roof, 0, y + rH*0.75, 0, 2.6, rH*0.5, 2.6); kd(cap, "sph", K5.gold, 0, y + rH + 0.2, 0, 0.5, 0.5, 0.5);
+    bgSet(nT, bg0 + 1);
+    return { w:x1 - x0 + 1, d:z1 - z0 + 1 };
+  };
+  // A: the octagonal barn, circumradius P.r (flats on the axes). 8 corner piers per storey; the 4 axis walls are members, the 4 diagonal
+  // walls decor; a plus-shaped deck per storey (it reaches every pier); stacked roof slabs + an 8-sided decor roof; a white cupola.
+  V5_PARTS.g7uOctoBarn = function(P){
+    var n0 = blocks.length, R = P.r || 6.0, y = 0, pw = 0.9, i;
+    var V = []; for(i = 0; i < 8; i++){ var an = (22.5 + 45*i)*Math.PI/180; V.push([R*Math.cos(an), R*Math.sin(an)]); }
+    var f = V[0][0], g = V[0][1];   // flat half-width f (5.54), half edge g (2.30)
+    addBlock(0, -0.25, 0, 2*R + 0.6, 0.5, 2*R + 0.6, "base", {anchor:true});
+    function level(y0, h, fl, pk, wk, dk, tw, tp){
+      var pr = V.map(function(v){ var p = mem(pk, v[0]*(1 - pw/(2*R)), y0 + (h - 0.4)/2, v[1]*(1 - pw/(2*R)), pw, h - 0.4, pw, fl, null, null, tp); p.a1x = p.spawn.x; p.a1z = p.spawn.z; return p; });
+      var ws = [];
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(q){ var X = !!q[0], len = 2*(g*(1 - pw/(2*R)) - pw/2) - 0.06;   // between the corner piers' inner faces
+        var w = mem(wk, q[0]*(f - 0.15 - pw*0.05), y0 + (h - 0.45)/2, q[1]*(f - 0.15 - pw*0.05), X ? 0.26 : len, h - 0.45, X ? len : 0.26, fl, null, null, tw); w.a1face = (X ? "x" : "z") + (q[0] + q[1] > 0 ? "+" : "-"); ws.push(w); });
+      for(i = 0; i < 8; i += 2){ var A = V[i], B = V[(i + 1) % 8], mx = (A[0] + B[0])/2, mz = (A[1] + B[1])/2, ln = Math.hypot(B[0] - A[0], B[1] - A[1]) - pw;   // diagonal walls (decor)
+        if(Math.abs(mx) > 0.5 && Math.abs(mz) > 0.5) kd(H.near(pr, mx, mz), "box", tw, mx*0.97, y0 + (h - 0.45)/2, mz*0.97, ln, h - 0.45, 0.24, 0, -Math.atan2(B[1] - A[1], B[0] - A[0]), 0); }
+      for(i = 1; i < 8; i += 2){ var A2 = V[i], B2 = V[(i + 1) % 8], mx2 = (A2[0] + B2[0])/2, mz2 = (A2[1] + B2[1])/2, ln2 = Math.hypot(B2[0] - A2[0], B2[1] - A2[1]) - pw;
+        if(Math.abs(mx2) > 0.5 && Math.abs(mz2) > 0.5) kd(H.near(pr, mx2, mz2), "box", tw, mx2*0.97, y0 + (h - 0.45)/2, mz2*0.97, ln2, h - 0.45, 0.24, 0, -Math.atan2(B2[1] - A2[1], B2[0] - A2[0]), 0); }
+      var t = 0.4, yd = y0 + h - t/2, gg = g + pw/2 + 0.02, ds = [];
+      ds.push(mem(dk, 0, yd, 0, 2*gg, t, 2*(f + 0.05), fl, null, null, K5.brickD));
+      [-1, 1].forEach(function(sg){ var a0 = gg + 0.01, a1 = f + 0.05; ds.push(mem(dk, sg*(a0 + a1)/2, yd, 0, a1 - a0, t, 2*gg, fl, null, null, K5.brickD)); });
+      return { piers:pr, walls:ws, decks:ds };
+    }
+    var L0 = level(0, 5.3, 0, "bk", "bkw", "mdB", K5.brick, K5.brickD);
+    L0.walls.forEach(function(w){ onF(w, "box", K5.stone, 0, -0.3, 2.2, 3.2, 0.08); onF(w, "box", K5.red, 0, -0.5, 1.8, 2.8, 0.1); onF(w, "cyl", K5.stone, 0, 1.25, 2.2, 0.1, 2.2); });
+    kd(L0.decks[0], "cyl", K5.stone, 0, 5.15, 0, 2*R + 0.5, 0.3, 2*R + 0.5);
+    var L1 = level(5.3, 4.7, 1, "wpost", "wwall", "mdW", K5.red, K5.trim);
+    L1.piers.forEach(function(p){ kd(p, "box", K5.trim, p.spawn.x, p.spawn.y, p.spawn.z, pw + 0.12, 4.3, pw + 0.12); });
+    L1.walls.forEach(function(w){ onF(w, "box", K5.trim, 0, 0.3, 1.4, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.3, 1.1, 1.6, 0.1); });
+    y = 10.0;
+    var rs = [[2*f + 0.8, 1.4], [2*f - 1.6, 1.4], [2*f - 4.0, 1.4], [2.8, 1.6]], roof = [];
+    rs.forEach(function(q){ roof.push(mem("g7uRoofH", 0, y + q[1]/2, 0, q[0], q[1], q[0], 2, null, null, K5.roof)); y += q[1]; });   // hidden: the 8-sided roof is drawn
+    kd(roof[0], "cone", K5.roof, 0, 12.9, 0, 2*R + 1.6, 5.8, 2*R + 1.6, 0, Math.PI/8, 0); kd(roof[0], "cone", K5.roofD, 0, 12.9, 0, 2*R + 1.6, 5.8, 2*R + 1.6, 0, Math.PI/8 + Math.PI/4, 0);
+    [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function(q){ kd(roof[0], "box", K5.trim, q[0]*(R - 1.4), 11.6, q[1]*(R - 1.4), 1.3, 1.6, 1.3); kd(roof[0], "prism", K5.roof, q[0]*(R - 1.4), 12.7, q[1]*(R - 1.4), 1.5, 0.8, 1.6, 0, q[0] ? Math.PI/2 : 0, 0); });
+    var cup = mem("wwall", 0, y + 1.0, 0, 2.2, 2.0, 2.2, 3, null, null, K5.trim);
+    kd(cup, "cone", K5.roof, 0, y + 2.6, 0, 3.0, 1.2, 3.0, 0, Math.PI/8, 0); kd(cup, "box", K5.band, 0, y + 3.6, 0, 0.08, 1.4, 0.08); kd(cup, "box", K5.band, 0, y + 4.1, 0, 1.0, 0.06, 0.06);
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*R + 2, d:2*R + 2 };
+  };
+})();

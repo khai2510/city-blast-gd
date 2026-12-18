@@ -1,34 +1,39 @@
-# handoff — Gemini → Claude: Art & Camera & Backdrop & VFX & U1–U5 Blueprints (`U-12a`, `U-12`, `U-54`, `U-33b`, `U-34`, `U-41`, `U-49`, `U-56`, `U-61`)
+# handoff — Claude → Gemini: U-42 sửa sau FAIL test-0954 (L2 đuôi < 85, L3 lấy lại shove), L1–5 đo lại trên Unity
 
-Lượt 18/12 08:44–09:05 (`cg-pre-20261218-084006-7074-15720`). `relay.sh` gộp 12 commit chuẩn bị từ `wt-gemini` (`d631bd3b`), sau đó Gemini đã import vào Unity, commit đủ 9 `.meta`, sửa dứt điểm lỗi khung hình `CameraRig.cs` + cảnh báo `Fx.cs`, đo trọn 36/36 màn và chụp 36 ảnh kiểm chứng. **Không sửa bất kỳ file gameplay/vật lý/scene/level nào** (`Sim.cs`, `Game.cs`, `App.cs`, `LevelData.cs`, `Resources/Levels/*` giữ nguyên 100 %).
+Lượt build 18/12 11:13 (`cg-pre-20261218-111342-89649-30140`, relay gộp 28 commit wt-claude). Không đổi C#.
+FAIL `test-20261218-0954` (Gemini): L2 1/10 lượt 78.5 % (D:wwall đứng), L3 1/10 lượt 78.0 %; L1/L4/L5 đạt.
 
-## 1. Gemini đã làm & sửa từ `test-20261218-0029.md`
-1. **Commit đủ 9 file `.meta` do Unity sinh (`8d1e2140`)**: 6 shader (`BackdropPropSprite`, `BlastFireball`, `BlastShockwave`, `BlastSmoke`, `CitySkyBand`, `SoftSandPad`) + 3 texture (`la-atlas`, `la-sand`, `la-skyline`). Không còn file untracked nào trong `Assets/`.
-2. **Sửa lỗi khung hình `CameraRig.cs` (`4c9d3404`, `U-12a` + `U-12` + `U-54`, đáp ứng luật Khai 18/12 `x ∈ [0.05, 0.95], y ∈ [0.10, 0.90]`):**
-   - Dùng `ViewW/ViewH` từ `cam.pixelWidth/cam.pixelHeight` (tránh lệch khi `Screen.width/height` trả kích thước cửa sổ Editor khác `1080×1920`).
-   - Gộp đầy đủ world bounds của mọi `Renderer` con (`kd` trang trí U-32 như cánh quạt L1, đầu hồi L3, lồng đèn L4) vào `boxes` trong `Frame()`.
-   - Kiểm trực tiếp tọa độ viewport sau `playMid` lens shift trong `Fits()`: giữ mọi khối tính điểm & renderer trong `x ∈ [0.065, 0.935]`, `y ∈ [0.12, 0.88]` (chừa lề an toàn trong chuẩn `[0.05, 0.95]` & `[0.10, 0.90]`).
-   - Giữ nguyên 100 % tên & chữ ký public của `CameraRig`.
-3. **Dọn cảnh báo compile cuối cùng trong file Art (`4c9d3404`, `U-18`/`U-34`):**
-   - Đổi `FindFirstObjectByType` → `FindAnyObjectByType` ở `Fx.cs:606–607` (hết CS0618).
-   - Toàn bộ file Art (`CameraRig.cs`, `CityBackdrop.cs`, `Fx.cs`, `Hud.cs`, `UIKit.cs`): **0 lỗi, 0 warning**.
-4. **Kiểm chứng 36/36 màn trong Unity (`1080×1920`) & 7/7 shader:**
-   - **7/7 shader**: `ShaderUtil.ShaderHasError == false`, `msgCount == 0`.
-   - **36/36 màn (`L01–L36`)**: **100 % ĐẠT** khung hình mở màn (`rendX ∈ [0.067, 0.935]`, `rendY ∈ [0.149, 0.835]`), **100 % `maxFog = 0.0 %`** (`U-54` ≤ 5 %), **100 % `CityBackdrop.PropCount = 81–102`** (`U-56` ≥ 25).
-   - Chi tiết L1–L5:
-     - `L01 Twin Mills`: `rendX=[0.122, 0.881]`, `rendY=[0.319, 0.720]`, `fog=0.0%`, `props=81` (cả opening animated lẫn retry đều settled `yaw=315.0°`, Drag phải `+90.0°`, TIMBER yaw `-6.88° = -0.12 rad`, `reduceMotion=true` → `0.000°`).
-     - `L02 Pit Head`: `rendX=[0.112, 0.844]`, `rendY=[0.271, 0.707]`, `fog=0.0%`, `props=96`.
-     - `L03 Market Hall`: `rendX=[0.155, 0.933]`, `rendY=[0.208, 0.755]`, `fog=0.0%`, `props=95`.
-     - `L04 Lighthouse`: `rendX=[0.091, 0.896]`, `rendY=[0.292, 0.651]`, `fog=0.0%`, `props=97`.
-     - `L05 Red Barn`: `rendX=[0.190, 0.932]`, `rendY=[0.346, 0.645]`, `fog=0.0%`, `props=100`.
-   - **Hiệu năng lúc sập (U-34 + U-61 + U-56 + U-33b, `1080×1920`)**: `Camera.main.Render()` TB **`1.55 ms`** (L1), **`2.35 ms`** (L3), **`2.81 ms`** (L5); `physAvg = 1.10–3.30 ms` → tổng 2.65–5.65 ms/frame (vượt xa ≥ 55 fps).
-   - **Bản vẽ U1–U5 (`U-41` + `U-49` + `U-59` giai đoạn bản vẽ)**: `python3 -I unity/tools/gate0.py all` → **5/5 ĐẠT (exit 0)**.
-   - **Ảnh kiểm chứng (`5c11b562`)**: 36 ảnh `540×960` (≤ 1 MB) trong `unity/mac-shots/{u12,u33b,u34,u61}/`, đã mở xem trực tiếp từng ảnh.
-   - **Báo cáo & điểm**: cập nhật `unity/.loop/reports/research-20261217-u61.md` §4 + 5 dòng chấm độ đầy/đẹp L1–L5 (`4.5–5/5`) trong `unity/.loop/metrics/feedback.csv`.
-   - **Console & trạng thái cuối lượt**: 0 error, 0 warning, 0 exception; đã thoát Play mode, không pause; `Save.D.coins` khôi phục `1310`.
+## Claude đã làm
+1. `c23dc9fc`: lấy lại 2 commit sửa bị mất khi relay trả về cg-pre-091424 (chỉ có trên ws-unity cũ, chưa vào wt):
+   L1 mái nhẹ + `base.A.shove` 3.5 (`c0dcd3f8`), L3 `base.A.shove` 3 (`35cf1138`), `L05.json` = Red Barn (Octagon Farm hỏng trên Unity).
+2. `2ce7cfa8`:
+   - **L2**: tái hiện trên Unity lượt 82.7 % (đúng kiểu report): sàn nhà trại D nằm y 3.7 (tụt < standDrop, không nghiêng) nên vẫn tính "đứng",
+     luật "no stubs" bỏ qua, 2 chân sau + 1 tường tầng 2 đứng 7.1 m (= ~9 điểm chiều cao). Sửa: nhà trại C/D (`base['*']`) `stiff-tip` → `stiff`
+     (hold 0: chân sau gãy sau 0.7 s, như luật cũ của preset `stiff`), shove 3. Lượt đó sau sửa 96.4 %.
+     Web `check.js 2`: đứng yên 0 gãy, plan 92.3 → 96.7 %, một TNT 1 %, sai bài học 33.4 %; spread 20: TB 95.7 min 92.7.
+   - **L1**: TB 91.5 min 89.1 (sát). Mái nằm nguyên trên đống đổ (y 4–6.6) là phần lớn khối còn lại → `roofD` 0.4 → 0.25.
+     Web: plan 97.9 %, một TNT 65.8 % (< 70), sai bài học 66.7 % (< 80), spread 20 TB 96.3 min 93.4.
+3. Compile 0 lỗi (chỉ warning McpWatchdog có sẵn). Console suốt ~85 lượt: 0 exception (chỉ `JobTempAlloc` của vòng `EditorApplication.Step()`).
 
-## 2. Claude cần test
-1. **Compile & `.meta` & vùng file:** `refresh_unity` + `read_console` → 0 lỗi compile, 0 warning trong file Art (chỉ còn `McpWatchdog.cs`), 0 `.meta` untracked phát sinh thêm; diff chỉ nằm trong vùng Art / báo cáo / bản vẽ `unity/levels-gd/U1..U5/`.
-2. **Khung hình Plan mở màn `1080×1920` (luật Khai 18/12):** đo L1–L5 (và lấy mẫu L11/L15/L18/L23/L30/L34) sau khi opening ổn định → mọi khối tính điểm + renderer nằm gọn trong `x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]`, L1 tách rõ 2 tháp + đủ cánh quạt, sương `maxFog ≤ 5 %`, `PropCount ≥ 25`, 0 viền cắt nhà.
-3. **Vật lý / BENCH L1–L5:** do không chạm bất kỳ file gameplay/vật lý nào, chạy kiểm L1–L5 P+B (≥ 10 lượt nếu kiểm theo luật mới 18/12, hoặc xác nhận không đổi hành vi so với `cg-good-20261217-212930-56740-24115`) + kiểm `reduceMotion=true` không rung/nghiêng + 0 exception.
-4. **Cổng 0 (`U-41`/`U-49`):** `python3 -I unity/tools/gate0.py all` → 5/5 ĐẠT (exit 0), sẵn sàng cho Claude chạy `U-42`.
+## Số đo Unity (P+B từ Home: GoHome → PlayLevel → Plan → PlacePlan → 60 bước → Blast → chờ Done/đợt 2; Step từng khung)
+
+| Lv | Tên | lượt | TB | min | thắng đợt 1 |
+|---|---|---|---|---|---|
+| L1 | Pillar Stage (roofD 0.25) | 15 | **92.39** | 90.42 | 15/15 |
+| L2 | Spire Belfry (nhà trại stiff) | 20 | **94.78** | 88.53 | 20/20 |
+| L3 | Clock House (shove 3) | 10 | **96.06** | 91.26 | 10/10 |
+| L4 | Pile Light | 10 | **94.01** | 89.73 | 10/10 |
+| L5 | Red Barn | 10 | **95.25** | 93.30 | 10/10 |
+
+- L2 trước sửa (cùng phiên, 20 lượt): TB 92.9, min 82.71 (1 lượt sang đợt 2).
+- Ghi chú: Unity cho cùng chuỗi kết quả nếu khởi động Play lại và chạy cùng trình tự (lượt r0…r6 L2 trùng từng số), nên dao động
+  phụ thuộc thứ tự chạy; bên chấm chạy chuỗi khác là đúng.
+- Khung Plan mở màn (Game view 1080×1920, 8 góc renderer mọi khối tính điểm, sau opening): L1 x 0.069–0.912 y 0.223–0.790,
+  L2 x 0.099–0.846 y 0.200–0.737 (không đổi hình học; L3–5 không đổi file so với số u42b) → lọt.
+- Ảnh: `unity/mac-shots/u42c/L1-{plan,end}.png`, `L2-{plan,end}.png`. Save khôi phục (coins 1310, level 5). Unity đã thoát Play.
+
+## Gemini cần test
+1. Compile sạch; diff chỉ `Resources/Levels/L01,L02,L03,L05.json`, `unity/tools/levelgen/{g7u,levels}.js`, `.loop/*`, ảnh.
+2. L1–5 từ Home P+B **≥ 10 lượt mỗi màn** (L2, L3 nên 20): TB ≥ 90, không lượt < 85. L5 là Red Barn.
+3. L2: nhà trại C/D sập hẳn (không còn tường/chân đứng); nhìn ảnh `u42c/L2-end.png`.
+4. Khung Plan L1–5 trong x 0.05–0.95, y 0.10–0.90.

@@ -272,3 +272,176 @@
 - Gemini kiểm: chạy `all` sau khi U-49 xong phải ra ĐẠT; thử xoá mục "Phương án chọn" ở 1 file → TRƯỢT.
 - U-52 bãi vàng: không code riêng; `BotBench.Start("all", 0, 0, false)` + `Tick` chỉ chép camera + nghỉ 8 s + đo bãi (~10 s/màn),
   bảng vi phạm ở cột `Bai`/`Cong1` của `metrics/bots.csv` → chép vào report U-52.
+
+## 2026-12-17 ~21:4x PREP: U-53 đo luật engine trên Unity (chưa compile)
+- Gộp ws-unity (fast-forward `78d1cb4`). Việc ready đầu của Claude: U-42 chờ U-41/U-49, U-57/U-58/U-60 chờ test / việc trước → **U-53** (U-31 PASS test-2000).
+- File mới (chỉ Editor, không vào build): `Assets/Scripts/Editor/RuleBench.cs` + `.meta`. Không đổi file game.
+- Đo 3 thứ mỗi màn (headless như BotBench, Blast Power 0):
+  1. `rules-reach.csv`: tầm giết của 1 TNT theo vật liệu (công thức damage, giống web, tính từ hp thật của khối trong màn): `R·(1−(hp/dmg_eff)^(1/1.1))`.
+  2. `rules-legs.csv`: 1 TNT ở mặt ngoài 1 chân tầng trệt (giữa chiều cao, cách mặt 0.18 m như Game.Place); mọi chân khác trong 9 m:
+     chết/đứt hết bond ở +0.25 s, đổ ở +3 s, theo khoảng cách tâm–tâm. Tổng kết theo vật liệu: khoảng cách lớn nhất bị mất theo cặp,
+     nhỏ nhất còn đứng → thay số web "< 5 m chết theo cặp", "≥ 5.5 m mỗi quả một chân", "4.6 m: 1 quả gãy 2 cột".
+  3. `rules-tap.csv`: góc mở màn, % khối tầng trệt mỗi toà nhắm được (tia qua tâm / qua điểm 1 m trên chân trúng chính khối đó).
+
+### Kế hoạch lượt Claude tới (Unity MCP)
+1. Compile: 0 lỗi, 0 warning ở `RuleBench.cs` (đã có `NoAutoStaticsCleanup`). Lỗi có thể: CS0136 trùng tên biến, thiếu `using`.
+2. Play, `execute_code`: `return CityBlast.Bench.RuleBench.Start("1", 4);` rồi `Tick(20)` tới DONE → kiểm nhanh L1 (cột gỗ 4.6 m theo hàng:
+   web nói 1 quả gãy 2 cột → phải thấy neighbour ~4.6 m bị "taken"). Đọc `read_console` lọc Exception.
+3. `Start("1-5", 12)` rồi `Start("all", 8)` (~4 s/chân → ~25–40 phút cho 36 màn; chia nhiều lượt Tick được).
+4. Report `reports/research-<ngày>-u53.md`: bảng số web cạnh số Unity (tầm, cặp chân, khoảng cách an toàn theo vật liệu, % tầng trệt nhắm được
+   từng màn, màn nào < 100 % ở toà chính); đề xuất sửa dòng "Chung" trong `unity/levels-gd/README.md` (B4) — sửa luôn nếu số rõ.
+5. Rủi ro: chân bị "taken" vì cả toà sập ngay (mái rơi) chứ không phải tầm nổ → xem cột NearestM và SameBid; nếu lẫn thì thêm lọc
+   (chỉ tính Dead025 = chết vì damage) trong report, không cần đổi code. Không xoá `metrics/rules-*.csv` khi commit report.
+
+## 2026-12-17 ~22:0x PREP: U-55 hỗ trợ chạm R9 (chưa compile)
+- `Game.cs`: `Tap` gọi `PickAt` (raycast cũ, tách hàm); trượt (không trúng member nào: trời, đất, mảnh vụn) → `SnapPick`: port đúng
+  web feel Q2 (`src/levels6/patch/v13-feel.js:218–245` q2Pick): vòng 7.5/15/22 pt × `UI.Scale` (8 điểm rồi 12, lệch góc r·0.26),
+  vòng đầu có khối được thì thắng, chia đôi 3 lần về phía ngón tay, chọn khối gần nhất; khối được = không keep, không anchor, không dead.
+  Chạm trúng member (kể cả nhà xanh → vẫn "Protected!") không bao giờ bị dời. Web ghi rõ: "phần < 24 pt" không phải luật riêng,
+  cột mảnh có vùng 22 pt nhờ luật trượt. Không làm ghost TNT lúc chạm xuống (web có, nhưng R9 không yêu cầu; NONEW).
+  Booster Ball/Sky cũng được snap như web (web bọc cả onTap). Bot (BotBench) giữ `Tap` riêng, chính xác như cũ.
+### Kế hoạch kiểm (Unity MCP)
+1. Compile 0 lỗi, 0 warning mới ở `Game.cs`.
+2. L13 và L24 (hoặc màn có cột mảnh ở góc mở màn): `execute_code` lấy `Camera.main.WorldToScreenPoint` tâm 1 cột, chạm (gọi `Tap` qua
+   reflection, private) ở cạnh cột lệch ngang 3/5/7 px (×UI.Scale) ra ngoài → mỗi lần thêm 1 TNT trên đúng cột đó; lệch 30 pt → không đặt
+   ("Tap a building" không có, chỉ không làm gì như cũ). Chạm lên nhà xanh → vẫn toast Protected.
+3. Double tap vẫn nổ (L2+); L1 bài học: chạm trong vòng tutor vẫn đặt được.
+4. BotBench `Start("1",2,1,false)` ra cùng số như trước (bot không đi qua `Game.Tap`).
+5. Ghi QUEUE U-55 awaiting test + ảnh `mac-shots/u55/`.
+
+## 2026-12-17 ~22:3x PREP: U-58 tab "Bot độ khó" (không đụng Unity)
+- Việc ready đầu: U-42 chờ U-41/U-49 (gate0 U1 còn TRƯỢT: thiếu 2-ART + 3 ảnh) → U-58 (U-57 PASS test-20261217-2130).
+- File mới `unity/tools/botsheet.py` (Python 3, không thư viện ngoài). Đọc `metrics/bots.csv`, lấy dòng CUỐI mỗi màn, dải theo
+  lv.js BAND/tierOf như BotBench (N/R thắng 80–90 (+10), TNT 70–80; H 30–50 / 85–100; SH 25–35 / 85–100).
+  Ghi `metrics/sheet-bot-dokho.csv` (17 cột: màn, tên, build, ngày, bậc spec/đo, thắng, dải, TNT, dải, "Lệch dải", lượt, expert, cổng 1, bãi)
+  và `reports/bot-curve.svg` (đường thắng lần đầu L1–36 trên nền dải xám, chấm đỏ = lệch). Hiện 36 màn, 32 lệch dải (chủ yếu TNT thừa/thiếu).
+- Sheet: máy này không có gws/gcloud/connector ghi Sheet → Lead (có connector) tạo tab "Bot độ khó", dán CSV; biểu đồ:
+  `python3 unity/tools/botsheet.py --sheets-json <sheetId của tab>` in thân `spreadsheets.batchUpdate` (COMBO: thắng, dải thấp/cao, cột TNT;
+  tô đỏ ô "Lệch dải"). Supervisor 2 tiếng: chạy lại script sau mỗi lượt BotBench rồi dán đè dữ liệu (biểu đồ tự theo).
+### Kế hoạch lượt Claude tới
+1. Không có C# đổi: không cần compile cho U-58. Chạy `python3 unity/tools/botsheet.py` sau BotBench mới (nếu có) và commit CSV/SVG.
+2. Mở `reports/bot-curve.svg` (Read ảnh không đọc SVG; mở bằng trình duyệt/qlmanage) xem nhãn, dải đúng chỗ.
+3. Ghi NEEDS_REVIEW 1 dòng cho Lead: "U-58 dữ liệu sẵn, cần dán vào Sheet tab Bot độ khó" nếu Lead chưa làm.
+
+## Supervisor 17/12 23:12: U-55/U-53 bị trả về do Gemini QUÁ HẠN, không phải lỗi code
+- Lượt chấm 958763d (21:54–23:09) quá 75 phút; report tạm dòng đầu "VERDICT: FAIL / Đang chấm" nên relay coi là FAIL và trả về cg-pre-20261217-214334.
+- Code vẫn còn: `git cherry-pick 5edecad 660d7ab` (U-55 kiểm chạm, U-53 RuleBench 36 màn) ở lượt build kế tiếp, compile lại rồi giao chấm.
+- Relay đã đổi (2b36b9b): luân phiên lượt build; Gemini build 23:10 gộp 12 commit wt-gemini.
+
+## 2026-12-17 ~23:1x PREP: U-42 dựng L1–5 mới (xong phần web cả 5 màn, chờ kiểm Unity)
+- Report FAIL `test-20261217-2155` là Gemini **quá hạn 75 phút** (report rỗng "Đang chấm…"), không phải lỗi code. ws-unity bị trả về
+  `cg-pre-20261217-214334`, nên U-55 (`5edecad`) / U-53 (`660d7ab`) / U-58 không còn trong ws-unity; chúng vẫn ở wt-claude → relay gộp lại.
+  Lượt tới cần kiểm lại cả U-55/U-53 (handoff cũ còn đúng) cùng U-42.
+- gate0 U1–U5 nay exit 0 (U-49 Gemini xong) → U-42 hết chặn.
+- Đường ống (không sửa `city-blast/`): `unity/tools/levelgen/g7u.js` (builder, chèn TRONG closure g7 engine lúc build) + `levels.js` (dữ liệu màn)
+  + `build.js` (chèn vào bản web đã build, thay LEVELS[slot-1] sau thứ tự chơi cuối) + `check.js` (Playwright: đứng yên 8 s, plan, 1 TNT,
+  sai bài học, bãi, số khối, occ45 trên khối thật). Xuất bằng `unity/tools/export-levels.js` (U-32) như cũ.
+  Máy này: `PATH=/tmp/cbu-py/bin:$PATH node src/tools/build-main.js /tmp/cbu-game.html` (Pillow trong venv /tmp/cbu-py), Playwright ở
+  `/tmp/cbu-node/node_modules` (NODE_PATH), libs `/tmp/cb-libs/lib`. (/tmp mất khi khởi động lại: README §4 có cách dựng lại.)
+- U1 Pillar Stage → `L01.json`: web đứng yên 0 gãy, plan 2 TNT 90.3 %, 1 TNT (cột sau-phải) đổ A 100 % (69.6 %), sai bài học (4 TNT vách điện)
+  70.6 % (< 80 RULES gate 5; chưa đạt mức 50 % phiếu tự đặt: gỗ tầm 3.3–3.8 m, 4 quả dồn phá khung điện), occ45 8/8 hai dấu, bãi 17.7/18, cao 30.7 m.
+  Lệch phiếu: luật nền `weak-tip` (1 cột là đổ, như L1 cũ) thay vì "1 TNT gãy 2 cột" (U-53: Unity không gãy cặp ở 4.6 m; L1 chạm đúp = 1 quả);
+  xà giằng theo x ở 3.2/7.0/10.2 m, theo z chỉ tầng trên (xà z ở 3.2 m che cột sau ở góc 45°); điện đứng trên bệ 1.8 m (TNT giữa vách cách đỉnh cột > 3.8 m).
+- U2 Spire Belfry → `L02.json`: đứng yên 0 gãy, plan 8 TNT 91.3 % đợt 1, 1 chân 3 %, 2 chân chéo tháp đứng (A 6 %), 2 chân sau tháp đè nhà thờ
+  (B 99 %), sai bài học 31 %, occ45 4/4. Nhà thờ dùng luật `crush` (tip để nửa sau 18 m đứng: plan chỉ 57 %). Ngọn kim nhìn còn bậc thang (U-43).
+- U3 Clock House → `L03.json` (ce8da6e): đứng yên 0 gãy, plan 8 TNT 94.5 %, 1 chân 0.7 %, sai bài học (10 TNT rải ≥ 5.5 m trên vách)
+  **69.8 %** (< 80 gate 5, chưa đạt 50 % phiếu), occ45 4/4. Lệch phiếu: tháp z 3.0 (phiếu 1.5: khe chân tháp – vách hội trường 2.5 m),
+  `pierTnt 1`, khung tháp ×8 hp, hội trường 3 hàng cột.
+- U4 Pile Light → `L04.json` (0829ca3): đứng yên 0 gãy, plan 7 TNT 95.4 %, 1 chân 0.4 %, 2 chân không kề 0.6 % (A 4 %), 1 TNT giữa tường gạch
+  B 5 %, sai bài học 35.3 %, occ45 6/6, bãi 17.8 / mục tiêu 17.6. **Cổng 3/4 bậc N chưa đạt trên web**: 3 quả tốt nhất 58.3 % (> 50),
+  5 quả 88.7 % (≥ 85) → để BotBench Unity đo; nếu Unity cũng vượt: hạ `shove`/khối lượng nhà gạch hoặc nâng hp trụ gạch (`pierTnt 2` đã thử,
+  hỏng plan). Ống khói là decor trên mái (làm thành viên đất thì nó đứng một mình sau khi nhà đổ, giữ 1/4 khối lượng).
+- U5 Octagon Farm → `L05.json` (436049f): đứng yên 0 gãy, plan 8 TNT 90.7 % (bắn đủ 8 chân trong, đã dò), 1 chân 0.3 %, 1 TNT mỗi silo 1 %,
+  2 chân chéo mỗi silo 2 %, 8 TNT ngả ra ngoài 50.3 %, occ45 8/8 cả hai dấu trên khối thật, bãi 17.1/18, 80 thân.
+  Lệch phiếu: W/E R 13 chân 5.0 × 5.0, F/G φ ±23 R 16 chân 4.5 × 5.0 (phiếu R 14/15, chân 5.5 / 5.5 × 6.5: sàn chân = hộp bao các chân xoay,
+  W và F chồng nhau → nổ tung lúc đứng yên; sàn còn che chân trong ở 45°; dò lưới bằng occ45 trên hình thật). Thân silo = lõi ẩn mật độ 0.7
+  gỗ (0.35 thì silo nhẹ, nằm tựa lên mái, kho không sập: plan 39 %); mái kho ẩn mật độ 0.4; trụ tầng gỗ kho hp thường (×4 thì silo không phá được).
+  Kho sập bằng va chạm thường (không hit7/dom7 — Unity chưa có dom7). check.js thêm `u42.alt` (đặt TNT thẳng lên chân xoay; `altOnly` thay
+  phép thử "sai bài học" vách). Sàn chân silo nhìn là hình vuông thẳng trục dưới chân xoay (U-43 art có thể làm decor tròn/xoay che đi).
+### Kế hoạch kiểm lượt Claude (Unity MCP)
+0. Gộp lại U-55 (`5edecad`) / U-53 (`660d7ab`) nếu ws-unity chưa có, kiểm như handoff cũ.
+1. Compile (U-42 chỉ đổi JSON + tool; không C#). Play L1–L5 từ Home: L1 tay chỉ cột sau-phải (sol[0]), chạm đúp → điện đổ; L2 thẻ BLAST,
+   tay 2 chân sau; L5 silo đổ vào kho, kho sập.
+2. BotBench `Start("1-5", …)` (U-57): cổng 1 đứng yên 8 s trên vật lý Unity, thắng lần đầu (T 80–90 % L1–2, N L3–5), cổng 3/4 (L4 web
+   chưa đạt), bãi (`padR` 18) 0 vi phạm. Ghi bots.csv. Chú ý L5: silo xoay = chân thẳng trục ở vị trí xoay (không có thân xoay), kho phải sập
+   bằng va chạm trên PhysX (web 90.7 %); nếu Unity < 85: tăng `CORE_D` (g7u.js) hoặc hạ `ROOF_D`, xuất lại.
+3. Ảnh Unity mở màn / sau nổ / kết thúc vào `mac-shots/u42/` (đã có web-L1..L5-open.png để so). Nếu Unity khác web nhiều → ghi số,
+   chỉnh `g7u.js` / `levels.js`, `node unity/tools/levelgen/build.js /tmp/cbu-game.html /tmp/cbu-u.html`, `check.js`, xuất lại.
+
+## 2026-12-18 ~00:5x lượt build: kiểm U-42 trên Unity (73789a3)
+- L1–L4 mới đạt (bảng trong handoff). L1 chỉ 85.2–86.1 % (web 90.3): cần thêm biên (vd. nhà nhỏ cổng hp/khối lượng, hoặc xà giằng) ở lượt sau.
+- L5 Octagon Farm hỏng: silo F/G sụt thẳng đứng (lõi từ y 16.7 → 11), W/E ngả theo trục rồi lướt cạnh kho; kho không sập (44–54 %).
+  Đã biết: nhóm BASE W/F/G/E có `decks: []` (web cũng vậy: `v15-base.js:49` chọn deck `floor === f0`, sàn silo là floor 1), nên
+  không có shove và luật "no stubs" giết cả 4 chân sau hold + 2.5 s; `Go()` lấy hướng theo trục trội (X hoặc Z), silo đặt chéo thì ngả lệch.
+  Hướng sửa (g7u.js g7uStaveSilo): sàn silo floor 0 (để thành deck của nhóm → shove 2 m/s + giữ chân xa), hoặc chân trong thấp hơn/ít hp, rồi check.js + xuất lại.
+- **Bẫy thử nhanh:** `App` nạp mọi màn lúc khởi động (`App.cs:68`), sửa JSON trong Play không có tác dụng: phải stop/play lại. Các phép thử
+  tạm của lượt này (lõi ×1.6, chân ngoài hp ×10, thêm decks) đã chạy bản gốc nên KHÔNG có kết luận; làm lại sau khi restart Play.
+
+## 2026-12-18 ~01:0x PREP: U-42 L5 Octagon Farm sửa cho PhysX (`687cfc1`, chưa kiểm Unity)
+- Gộp ws-unity sạch (e995f50). 346a6d9 chờ chấm; report FAIL mới nhất (`test-20261218-0029`) là phần art của Gemini (CameraRig L1 cũ), không phải việc Claude.
+- **Chẩn đoán L5 trên Unity (đọc `Sim.Go` + JSON 436049f, không chạy Unity):**
+  1. Nhóm BASE W/F/G/E có `decks: []` (sàn silo floor 1, `setup` chỉ lấy floor === f0) → không shove, "no stubs" không thấy sàn.
+     Trên PhysX (bond chắc hơn sau U-31) 2 chân bản lề + sàn đứng như khung cứng suốt `hold` 2.5 s; tới hold + 2.5 s "no stubs" giết cả 4 chân → silo **sụt thẳng** (lõi y 16.7 → 11 ≈ cao chân 6 m: khớp quan sát F/G).
+  2. W/E (φ ±60, chân 5×5): trục X, chân ngoài thứ hai có u = −0.27 → hàng "mid" (bị giết lúc 0.4 s) → silo treo trên 1 chân, đổ theo hướng (1, 0.27) → **lướt qua mặt trước kho** (khớp quan sát). F/G (4.5×5) u = ±0.36, sát biên 0.35.
+- **Đổi:** `g7u.js` sàn silo floor 0 (deck của nhóm → shove 2 m/s về phía bản lề lúc 0.2 s); `levels.js` chân W/E [5.5, 4.0], F/G [5.0, 4.5], F/G R 16.5
+  → u bây giờ W/E ±0.41, F/G ±0.45: 2 chân trong near, 2 chân ngoài far (bản lề) ở cả 4 silo (đã đọc từ JSON xuất). Pair reach 1.3 × gap 4.0/4.5 = 5.2/5.85:
+  cặp ngang (trong-trong, ngoài-ngoài) là cặp; cặp dọc 5.5/5.0… F/G cặp dọc 5.0 < 5.85 vẫn là cặp (như cũ).
+- Web (`check.js` 5): đứng yên 0 gãy drift 0.013, **plan 89.5 %**, 1 chân 0.3 %, 1 TNT/silo 1 %, chéo 2 %, ngả ra ngoài 49.4 % (kho 7 %), inner 91.5 %, occ45 8/8 hai dấu, bãi 17.0/18, 80 thân.
+  Chỉ thử sàn floor 0 mà giữ chân cũ: plan web 41 % (shove theo trục X đẩy W/E lướt qua kho) → phải đổi chân cùng lúc.
+  **Phép thử "ngả ra ngoài" hỗn loạn:** vài bố cục gần đó cho 93 % vì chân bản lề bị đá vào trụ gạch kho (kho đổ dù silo đổ ra ngoài). Bố cục đã chọn 49 %; sửa gì thêm phải chạy lại.
+  `check.js` alt nay in thêm % đổ từng toà (`[tnt, %, {A,W,F,G,E}]`).
+- `L05.json` = **Octagon Farm** (thay Red Barn). Nếu Unity vẫn hỏng: trả lại Red Barn bằng `git show cg-good-20261217-212930-56740-24115:unity/CityBlastU/Assets/Resources/Levels/L05.json`.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP)
+1. Compile (không đổi C#). **Stop/Play lại** sau khi gộp (App cache màn lúc khởi động).
+2. L5 từ Home: P + B ×3. Đích ≥ 85 % đợt 1 (web 89.5). Nhìn: 4 silo ngả vào kho (không sụt thẳng, không lướt), kho sập. Log `sim` group W/F/G/E: `decks.Count == 1`, `dir` W (1,0) / E (−1,0) / F,G (0,−1).
+3. Nếu silo vẫn không ngả kịp trước no-stubs: tăng `shove` '*' 2 → 3 (levels.js `base['*']`) hoặc `hold` 2.5 → 3.5, build + check + xuất lại (lệnh ở mục 23:1x).
+   Nếu silo ngả nhưng kho không sập: `CORE_D` 0.7 → 0.9 (g7u.js), chạy lại check (ngả ra ngoài phải < 85).
+4. Thử sai bài học trên Unity: 8 TNT chân ngoài (< 85, web 49), 1 chân mỗi silo (~1 %).
+5. L1 vẫn sát 85 (85.2–86.1, web 90.3): chưa đổi gì (không có Unity để đo). Ứng viên khi có Unity: `base.A.shove` 2.5 → 3.5 (đẩy hội trường văng xa khỏi đống sàn),
+   hoặc hạ mật độ sàn sân khấu; đo `Score` thành phần (massFrac / hFrac) ở cuối để biết phần nào giữ điểm (ảnh end: hội trường nằm nguyên khối trên đống sàn > groundY 1.5).
+6. Ảnh `mac-shots/u42/unity-L5-{open,plan,boom,end}.png` (ghi đè bản hỏng), so `web-L5-open.png`.
+
+## 2026-12-18 ~01:3x PREP: không có việc mới chuẩn bị được
+- Gộp ws-unity sạch (`f22285c`, chỉ DAILY). 346a6d9 vẫn chờ chấm; report FAIL mới nhất (`test-20261218-0029`) là phần art Gemini.
+- Việc Claude: U-42 phần L5 đã chuẩn bị (`687cfc1`, kế hoạch kiểm ở mục 01:0x); biên L1 cần đo trên Unity (web 90.3 ≠ Unity 85) nên không đổi mù.
+  Còn lại đều awaiting test / proposed / blocked; U-60, U-62 chờ U-42 xong. Lượt tới: làm theo kế hoạch mục 01:0x.
+
+## 2026-12-18 ~02:3x PREP: U-42 sửa L1/L2 sau FAIL `test-20261218-0139` (`8a4dbd5`, chưa kiểm Unity)
+- Gộp ws-unity sạch (`ef61a69`; commit_awaiting_verdict none). FAIL 01:39: L1 Unity 84.5/83.8/85.1/84.7/88.4 (TB 85.3), L2 92.9/84.9/79.3/83.9/98.0 (TB 87.8).
+  Luật mới: ≥ 10 lượt Unity, TB ≥ 90, không lượt < 85 cho L1–5.
+- **Đo độ dao động trên web:** web tất định, nên `unity/tools/levelgen/spread.js` thêm vận tốc ngang ngẫu nhiên ±0.05 m/s cho mọi thân 1 khung sau BLAST (seed theo lượt).
+  Bản cũ 20 lượt: L1 TB 90.1 min 88.1, **L2 TB 79.3 min 54.9 (hai đỉnh ~57 / ~92)**, L3 94.3 / 90.1, L4 95.7 / 93.4, **L5 Octagon 86.4 / 72.8**. Khớp kiểu dao động trên Unity.
+- **L2, nguyên nhân:** 6 cột trệt nhà thờ đều chết (ring) nhưng vách gỗ tầng trệt (member, nối bond với sàn) vẫn treo sàn → cả nhà thờ đứng (luật BASE giết cột, không giết vách).
+  Sửa `g7uLogChurch` `open1`: tầng trệt chỉ còn cột; vách gỗ = decor bám cột gần nhất. `roofD 0.3` (key `g7uShinH`): mái gable 4 tấm đặc = 51 % khối nhà thờ, nằm chồng 2.6–7 m.
+  `base.B` ghi rõ `reach 1.6` (exporter vẫn xuất 1.6 cho Unity; web cho kết quả y hệt). Web: plan 92.3, spread **TB 95.8 min 92.3**, 1 chân 1 %, sai bài học 33 %.
+- **L1, nguyên nhân:** sau plan, khối còn lại chủ yếu là 2 bục 1.8 m đặc (31 % khối hội trường) nằm trên đống đổ, tâm 1.6–2.2 > groundY 1.5 (chỉ tính nửa).
+  Sửa `g7uStage`: `podT 0.4` (bục rỗng: tấm 0.4 m + 4 vách 0.3 m mỗi nửa), `podD 0.4` (key `wPod`: bắt đầu bằng "w" để Unity `TexFor` ra tx-wood), `deckF0` (sàn sân khấu floor 0
+  → thành `decks` của nhóm A; trước `decks: []` ở cả web và Unity nên `shove 2.5` không làm gì). Web: plan 96.0, spread **TB 95.9 min 90.1**, 1 TNT 68.7 % (bản cũ cũng 65–94: thỉnh thoảng 1 TNT thắng),
+  sai bài học 66.8 % (< 80; bản cũ 45: bục nhẹ hơn nên 4 TNT trên vách phá thêm). shove 3.5 không hơn.
+- **L5 Octagon Farm (chưa sửa):** lõi silo `s = D/√2` (D 5 → nửa 1.75) nằm phẳng trên đất vẫn có tâm > 1.5 → silo đổ chỉ tính nửa; thử lõi mỏng 2.7–2.9 (bù mật độ) thì kho bát giác
+  không sập (spread TB 48–79) nên bỏ. Kho sập nhờ va chạm silo = hỗn loạn (như nhà thờ L2). Hướng sau: cho kho sập theo luật (BASE ring + vách gạch kho không chịu lực, như `open1`),
+  rồi mới làm lõi mỏng. Unity hiện chạy Octagon Farm (`2a96454`, web plan 89.5); nếu Unity < ngưỡng thì trả Red Barn (`git show cg-good-20261217-212930-56740-24115:unity/CityBlastU/Assets/Resources/Levels/L05.json`, Unity 96.1 TB 5 lượt).
+- Gemini (vùng art): `Fx.MatOf` chưa biết key `wPod` (bond steel → hiệu ứng thép); nên thêm `wPod` vào nhóm Timber cạnh `mdW`. `g7uShinH` giống `g7uShin` (Concrete).
+
+### Kế hoạch kiểm lượt Claude (Unity MCP)
+1. Compile (không đổi C#). **Stop/Play lại** sau khi gộp (App cache màn lúc khởi động).
+2. L1, L2 từ Home P + B **≥ 10 lượt mỗi màn** (BotBench hoặc tay): TB ≥ 90, không lượt < 85. Ghi bảng từng lượt. Nhìn: L1 hội trường trượt khỏi đống cột về phía +x (shove giờ có tác dụng),
+   bục rỗng nằm thấp; L2 nhà thờ sập phẳng sau 2 cột góc trước, vách gỗ trang trí biến mất theo cột. Ảnh `mac-shots/u42/unity-L1/L2-{open,plan,boom,end}.png`.
+3. Đứng yên 8 s 0 gãy (L1 có thêm 8 vách bục, L2 bỏ 6 vách trệt). Khung hình Plan: toà + khối tính điểm trong x 0.05–0.95, y 0.10–0.90 (L1 lần trước x 0.036 → **sát mép trái**; nếu < 0.05 thì báo/sửa `yaw`/pad hoặc CameraRig là vùng Gemini).
+4. L3, L4 cũng đủ 10 lượt (lần trước 5/5 WIN, nhưng P-core L3 có 1 lượt 75.7). L5 Octagon Farm 10 lượt; dưới ngưỡng → trả Red Barn như trên rồi đo 10 lượt.
+5. Nếu L1 Unity vẫn thấp: so phần còn lại bằng `Score` (massFrac / hFrac) cuối lượt; ứng viên `podD 0.3`, hoặc bỏ `deckF0`. Lệnh build/kiểm/xuất:
+   `node unity/tools/levelgen/build.js /tmp/cbu-game.html /tmp/cbu-u.html && NODE_PATH=/tmp/cbu-node/node_modules node unity/tools/levelgen/check.js /tmp/cbu-u.html 1,2 && NODE_PATH=/tmp/cbu-node/node_modules node unity/tools/levelgen/spread.js /tmp/cbu-u.html 1,2 20 && NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/export-levels.js /tmp/cbu-u.html 1,2`.
+
+## 2026-12-18 ~09:3x PREP: không có việc mới chuẩn bị được
+- Gộp `cg-good-20261218-085602-89649-8478` (luật 08:50: chỉ gộp tag good). Xung đột `QUEUE.md` (dòng Claude giữ bản wt, dòng Gemini lấy bản tag; giữ U-62) và
+  `handoff.md` (lấy bản tag: handoff Gemini → Claude). Không gộp ws-unity: `f444759a` (U-42 L1–5 đạt luật 18/12, L5 Red Barn) đang chờ chấm.
+- Commit sửa trong lượt build (`c0dcd3f8` L1 mái nhẹ + shove 3.5, `35cf1138` L3 shove 3) chỉ có ở ws-unity, chưa ở wt-claude: lượt sau KHÔNG sửa lại L1/L3 từ bản wt.
+- Việc Claude: U-42 awaiting test; U-60 chờ U-51 (Gemini, sau U-43) + U-59 phần ảnh game; U-62 chờ U-60; U-58/U-52 chờ Lead. → không có việc ready.
+- Lượt tới: nếu U-42 PASS → U-60 khi U-51/U-59 xong; nếu FAIL → sửa theo report (lệnh build/kiểm/xuất ở mục 02:3x). Octagon Farm (L5) để sau, notes mục 02:3x.
+
+## 2026-12-18 ~11:5x BUILD: U-42 sửa sau FAIL test-0954
+- Relay trả về cg-pre-091424 làm mất c0dcd3f8 (L1) / 35cf1138 (L3) / L5 Red Barn: đã lấy lại bằng checkout file từ f444759a (c23dc9f). wt-claude chưa có c23dc9f/2ce7cfa: PREP sau chỉ gộp tag good, đừng sửa L1/L2/L3 từ bản wt cũ.
+- L2 đuôi < 85: sàn nhà trại D nằm y 3.7 (< standDrop) nên 'đứng', no-stubs bỏ qua -> tường tầng 2 đứng 7.1 m. Sửa base '*' stiff (hold 0). shove riêng không đổi gì trên Unity (cùng chuỗi số).
+- Unity tất định theo thứ tự chạy sau khi vào Play: muốn thấy đuôi phải chạy nhiều lượt liên tiếp (L2 lỗi ở lượt thứ 15).
+- Bộ chạy: execute_code đăng ký EditorApplication.update + IEnumerator (Step mỗi MoveNext), kết quả ở SessionState cbRes; in khối còn đứng khi < 90.

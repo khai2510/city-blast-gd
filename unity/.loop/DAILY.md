@@ -98,3 +98,12 @@
 2026-12-18 08:55 | gemini |  | done | loop: handoff gemini U-12a/U-12/U-54/U-33b/U-34/U-41/U-49/U-56/U-61 + QUEUE + u61 report +
 2026-12-18 09:13 | claude | test acc025b4 | PASS | 50 lượt L1–5 từ Home (TB 98.7/93.8/91.1/97.1/94.6, min 85.17 ở L3: sát ngưỡng), khung Plan L1–5 lọt 5–95 % / 10–90 %, compile sạch, gate0 5/5; report test-20261218-0856.md; MCP cuối lượt ok (CityBlastU duy nhất), không Play
 2026-12-18 09:13 | claude | cg-good-20261218-085602-89649-8478 | pass | chấm PASS (unity/.loop/reports/test-20261218-0856.md)
+2026-12-18 09:58 | claude | U-42 | done | gộp 25 commit wt-claude; compile sạch; L1 roofD 0.4 + shove 3.5, L3 shove 3, L5 về Red Barn (Octagon 47.9 % trên Unity); P+B từ Home L1 15 lượt TB 92.7 min 90.9, L2 10: 93.9/88.6, L3 20: 96.1/92.2, L4 10: 94.4/90.3, L5 10: 94.6/93.1; khung Plan lọt; ảnh mac-shots/u42b; MCP cuối lượt ok (CityBlastU duy nhất), không Play
+2026-12-18 09:53 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261218-091424-89649-3834-claude
+2026-12-18 09:53 | claude |  | done | loop: handoff claude U-42 L1–5 đạt luật 18/12 (L1 15 lượt TB 92.7, L2 93.9, L3 2
+2026-12-18 11:10 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
+2026-12-18 11:10 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-0954.md), trả về cg-pre-20261218-091424-89649-3834
+2026-12-18 11:58 | claude | U-42 | done | sau FAIL test-0954: lấy lại L1/L3/L5 bị mất khi trả về (c23dc9f), L2 nhà trại stiff hold 0 + L1 roofD 0.25 (2ce7cfa); compile sạch; P+B từ Home L1 15 lượt TB 92.4 min 90.4, L2 20: 94.8/88.5, L3 10: 96.1/91.3, L4 10: 94.0/89.7, L5 Red Barn 10: 95.3/93.3; khung Plan lọt; ảnh mac-shots/u42c; MCP cuối lượt ok (CityBlastU duy nhất, không Play, không pause)
+2026-12-18 11:55 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261218-111342-89649-30140-claude
+2026-12-18 11:55 | claude |  | done | loop: handoff claude U-42 sau FAIL test-0954 (L1 15 lượt TB 92.4, L2 20: 94.8/88.5, L3 
+2026-12-18 12:14 | gemini | cg-good-20261218-115536-89649-8503 | pass | chấm PASS (unity/.loop/reports/test-20261218-1201.md)
