@@ -311,15 +311,36 @@ namespace CityBlast.EditorTools
             float dc = (float)(sum / n);
             for (int i = 0; i < n; i++) buf[i] -= dc;
 
-            // 2) Smooth edge fades (1 ms in, 12-22 ms out) so clips never click
+            // 2) Smooth edge fades (1 ms in, 8-25 ms out) + weighted DC removal so DC == 0 while edges stay strictly 0 (zero click)
             int fi = Mathf.Min(n / 6, Mathf.RoundToInt(0.001f * SampleRate));
             int fo = Mathf.Min(n / 3, Mathf.RoundToInt(Mathf.Clamp(n / (float)SampleRate * 0.08f, 0.008f, 0.025f) * SampleRate));
-            for (int i = 0; i < fi; i++)
-                buf[i] *= 0.5f - 0.5f * Mathf.Cos(Mathf.PI * i / Mathf.Max(1, fi));
-            for (int i = 0; i < fo; i++)
+            double sumAfterFade = 0.0;
+            double sumW = 0.0;
+            for (int i = 0; i < n; i++)
             {
-                int idx = n - 1 - i;
-                buf[idx] *= 0.5f - 0.5f * Mathf.Cos(Mathf.PI * i / Mathf.Max(1, fo));
+                float w = 1f;
+                if (i < fi)
+                    w *= 0.5f - 0.5f * Mathf.Cos(Mathf.PI * i / Mathf.Max(1, fi));
+                int ri = n - 1 - i;
+                if (ri < fo)
+                    w *= 0.5f - 0.5f * Mathf.Cos(Mathf.PI * ri / Mathf.Max(1, fo));
+                buf[i] *= w;
+                sumAfterFade += buf[i];
+                sumW += w;
+            }
+            if (sumW > 1.0)
+            {
+                float dcW = (float)(sumAfterFade / sumW);
+                for (int i = 0; i < n; i++)
+                {
+                    float w = 1f;
+                    if (i < fi)
+                        w *= 0.5f - 0.5f * Mathf.Cos(Mathf.PI * i / Mathf.Max(1, fi));
+                    int ri = n - 1 - i;
+                    if (ri < fo)
+                        w *= 0.5f - 0.5f * Mathf.Cos(Mathf.PI * ri / Mathf.Max(1, fo));
+                    buf[i] -= dcW * w;
+                }
             }
 
             // 3) Normalize peak strictly to targetPeakDb (<= -2.0 dBFS headroom)
