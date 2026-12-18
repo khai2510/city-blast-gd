@@ -61,6 +61,10 @@ namespace CityBlast
         bool showDebug;
         float fpsAcc, fps, fpsT; int fpsN;
         Debris debris;   // U-78
+        // U-61b: protected buildings (web buildShields groups) for the damage tags; the Ball reticle (web #bRet)
+        class KeepGroup { public readonly List<Member> list = new List<Member>(); public Vector3 home; public int pct; }
+        readonly List<KeepGroup> keepGroups = new List<KeepGroup>();
+        Vector3? retW; Vector2? retAt; bool retBad, retShown; int hudFrame;
 
         public void Begin(int idx, LevelData level, CameraRig r, bool retry)
         {
@@ -87,6 +91,12 @@ namespace CityBlast
             Hud.I.ShowBlast(true, false);   // U-77b (Khai 18/12): BLAST from L1
             foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), false);
             Hud.I.Tip(idx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
+            // U-61b: the Hard / Boss banner on every start of such a level (web startLevel), the protected-building chip by
+            // the meter on Hard / Boss levels with something to protect (web Q8), the per-building damage tags
+            if (L.hard || L.boss) Hud.I.HardBanner(true);
+            Hud.I.KeepRules(sim.keepCount > 0 && (L.hard || L.boss));
+            BuildKeepGroups();
+            retW = null; retAt = null; retBad = false; retShown = false; hudFrame = 0;
             rig.reduceMotion = Save.D.rm;
             rig.topInsetPx = Hud.I.TopInsetCss * UI.Scale; rig.botInsetPx = Hud.I.BotInsetCss * UI.Scale;
             rig.Frame(sim, !retry);
@@ -175,7 +185,118 @@ namespace CityBlast
             }
             if ((phase == Phase.Settle || phase == Phase.Booster) && WaveDone()) WaveEnd();
             if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
+            KeepHud();
             HandleInput();
+            RetStep();
+        }
+
+        // ------------------------------------------------------------------ U-61b: protected buildings on the HUD
+        // web buildShields: one group per protected building. The web groups by kid / side of x; here keep members whose
+        // footprints touch (0.5 m slack) are one building.
+        void BuildKeepGroups()
+        {
+            keepGroups.Clear();
+            var ks = sim.blocks.FindAll(b => b.keep && !b.anchor);
+            if (ks.Count == 0) return;
+            var p = new int[ks.Count];
+            for (int i = 0; i < p.Length; i++) p[i] = i;
+            for (int i = 0; i < ks.Count; i++)
+                for (int j = i + 1; j < ks.Count; j++)
+                {
+                    var a = ks[i]; var b = ks[j];
+                    float ra = Mathf.Max(a.half.x, a.half.z), rb = Mathf.Max(b.half.x, b.half.z);
+                    if (Mathf.Abs(a.spawn.x - b.spawn.x) > ra + rb + 0.5f || Mathf.Abs(a.spawn.z - b.spawn.z) > ra + rb + 0.5f) continue;
+                    int fa = Root(p, i), fb = Root(p, j);
+                    if (fa != fb) p[fb] = fa;
+                }
+            var by = new Dictionary<int, KeepGroup>();
+            for (int i = 0; i < ks.Count; i++)
+            {
+                int r = Root(p, i); KeepGroup g;
+                if (!by.TryGetValue(r, out g)) { g = new KeepGroup(); by[r] = g; keepGroups.Add(g); }
+                g.list.Add(ks[i]);
+            }
+            foreach (var g in keepGroups)
+            {
+                Vector3 c = Vector3.zero; float top = 0f;
+                foreach (var o in g.list) { c += o.spawn; top = Mathf.Max(top, o.spawn.y + o.half.y); }
+                c /= g.list.Count;
+                g.home = new Vector3(c.x, top + 1.1f, c.z);
+            }
+        }
+        static int Root(int[] p, int i) { while (p[i] != i) { p[i] = p[p[i]]; i = p[i]; } return i; }
+
+        // every frame: each hit building's tag follows what still stands of it (web stepShields; the text every 6th frame,
+        // the share hurt = dead or moved > 0.9 m, as Sim.Collateral); the chip by the meter (web updateLiveHUD -> q8Rules)
+        void KeepHud()
+        {
+            if (sim.keepCount == 0 || cam == null || Hud.I == null) return;
+            bool txt = (hudFrame++ % 6) == 0;
+            if (txt) Hud.I.KeepLive(sim.Collateral(), L.keepMax);
+            bool vis = phase != Phase.Build;
+            for (int i = 0; i < keepGroups.Count; i++)
+            {
+                var g = keepGroups[i];
+                if (txt)
+                {
+                    int h = 0;
+                    foreach (var o in g.list) if (o.dead || Vector3.Distance(o.P, o.spawn) > 0.9f) h++;
+                    g.pct = Mathf.RoundToInt(100f * h / Mathf.Max(1, g.list.Count));
+                }
+                bool on = vis && g.pct > 0;
+                Vector2 sp = Vector2.zero;
+                if (on)
+                {
+                    Vector3 c = Vector3.zero; float top = 0f; int n = 0;
+                    foreach (var o in g.list) if (!o.dead && o.go != null) { var q = o.P; c += q; top = Mathf.Max(top, q.y + o.half.y); n++; }
+                    var w = n > 0 ? new Vector3(c.x / n, top + 1.1f, c.z / n) : g.home;
+                    var s = cam.WorldToScreenPoint(w);
+                    on = s.z > 0f; sp = new Vector2(s.x, s.y);
+                }
+                Hud.I.KeepTag(i, on, sp, g.pct);
+            }
+        }
+
+        // ------------------------------------------------------------------ U-61b: the Ball reticle (web ballRet)
+        // On while the Ball is aimed in the plan phase: at the target's front face (web: focus, y = max(1.4, 0.3 H), the
+        // footprint's front), or where a refused tap landed (red, shaking) until the next swing. Hidden during the swing.
+        void RetStep()
+        {
+            bool on = phase == Phase.Plan && armed == "wreck" && ballSwings > 0 && !paused;
+            if (!on)
+            {
+                if (retShown && Hud.I != null) Hud.I.Reticle(false, Vector2.zero, false, 0);
+                retShown = false; retW = null; retAt = null; retBad = false;
+                return;
+            }
+            if (!retW.HasValue) retW = RetDefault();
+            Vector2 p;
+            if (retAt.HasValue) p = retAt.Value;
+            else { var s = cam.WorldToScreenPoint(retW.Value); p = new Vector2(s.x, s.y); }
+            Hud.I.Reticle(true, p, retBad, ballSwings);
+            retShown = true;
+        }
+
+        Vector3 RetDefault()
+        {
+            var c = Vector3.zero; int n = 0;
+            foreach (var b in sim.blocks) if (!b.keep && !b.anchor && !b.prop && !b.dead && b.rb != null) { c += b.P; n++; }
+            if (n == 0) return new Vector3(L.padX, 1.4f, L.padZ);
+            c /= n;
+            var f = cam.transform.forward; f.y = 0f;
+            if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
+            f.Normalize();
+            float front = 0f;   // how far the nearest target part stands in front of the centre, toward the camera
+            foreach (var b in sim.blocks) if (!b.keep && !b.anchor && !b.prop && !b.dead && b.rb != null) front = Mathf.Max(front, Vector3.Dot(c - b.P, f));
+            return new Vector3(c.x, Mathf.Max(1.4f, sim.buildingH * 0.3f), c.z) - f * front;
+        }
+
+        // web bstTap: a miss (or a refused hit) moves the reticle there, red, with a shake; a miss also says so
+        void RetRefuse(Vector2 screen, bool miss)
+        {
+            retAt = screen; retBad = true;
+            if (Hud.I != null) Hud.I.RetShake();
+            if (miss) { AudioMan.I.Sfx("tap", 0.4f); UI.Toast("Tap the building"); }
         }
 
         void EnterPlan()
@@ -661,6 +782,7 @@ namespace CityBlast
         {
             if (paused || phase == Phase.Done) return;
             paused = true; Time.timeScale = 0f;
+            if (retShown) { Hud.I.Reticle(false, Vector2.zero, false, 0); retShown = false; }   // U-61b: web body.paused #bRet
             int idx = levelIdx;
             pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true, true); }, () => { Resume(); App.I.GoHome(0); });
         }
@@ -736,9 +858,9 @@ namespace CityBlast
             Services.Analytics.Event("prelevel_pick", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "picks", string.Join("+", picks.ToArray()) } });
         }
 
-        void UseBoosterAt(Member m, Vector3 point)
+        void UseBoosterAt(Member m, Vector3 point, Vector2 screen)
         {
-            if (m.keep) { UI.Toast("Protected! Hands off."); return; }
+            if (m.keep) { UI.Toast("Protected! Hands off."); if (armed == "wreck") RetRefuse(screen, false); return; }
             float s = Mathf.Clamp(L.tnt / 8f, 0.4f, 1f);
             if (armed == "wreck")
             {
@@ -838,7 +960,12 @@ namespace CityBlast
             if (lesson1 && tutor != null && charges.Count == 0 && !tutor.Inside(screen)) return;
             Member m; Vector3 point, normal;
             if (!PickAt(screen, out m, out point, out normal)) SnapPick(screen, out m, out point, out normal);
-            if (armed == "wreck" || armed == "sky") { if (m != null) UseBoosterAt(m, point); return; }
+            if (armed == "wreck" || armed == "sky")
+            {
+                if (m != null) UseBoosterAt(m, point, screen);
+                else if (armed == "wreck") RetRefuse(screen, true);   // U-61b
+                return;
+            }
             // double tap fires (same as BLAST). 300 ms / 24 px (L1: 400 ms; in the lesson 600 ms / 40 px)
             float dtMax = lesson1 ? 0.6f : levelIdx == 0 ? 0.4f : 0.3f, dpMax = (lesson1 ? 40f : 24f) * UI.Scale;
             bool dbl = Time.unscaledTime - lastTapT < dtMax && Vector2.Distance(screen, lastTapPos) < dpMax;
