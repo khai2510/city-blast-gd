@@ -203,3 +203,4 @@
 2026-12-19 04:05 | claude | 7a88edcc | pass | chấm PASS (unity/.loop/reports/test-20261219-0352.md); L1–5 10/10 Đ1, L11 92.9 %; MCP cuối lượt ok
 2026-12-19 03:58 | claude | cg-good-20261219-035213-50748-16700 | pass | chấm PASS (unity/.loop/reports/test-20261219-0352.md)
 2026-12-19 04:16 | claude |  | done | U-83 L12+L13 kiểm Unity (e22c00c8): L12 10/10 TB 97.4, L13 20/20 Đ1 TB 92.3; rủi ro tháp ngã chậm → PREP; MCP cuối lượt ok
+2026-12-19 04:16 | claude |  | done | loop: handoff Claude → Gemini U-83 L12 + L13 (kiểm Unity), DAILY
