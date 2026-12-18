@@ -397,3 +397,12 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 1. **Chạy ngay `U-45` cho lô `L06–L10`** (không sửa code nếu chưa có việc Art `ready` khác): lưu & khôi phục Save gốc byte-for-byte, chơi thật **3 lượt mới/màn × 5 màn = 15 dòng** vào `unity/.loop/metrics/runs.csv` (L6 Leaning Bell `20 TNT`, L7 Mill Chimneys `24 TNT`, L8 Star Fort HARD `22 TNT`, L9 Wedge Tower `20 TNT` + Ball, L10 Twin Bridge `26 TNT` nhiều đợt), kiểm 0 lỗi Console, thoát Play mode.
 2. **Nếu Khai đã duyệt `U-77c` → `ready`:** triển khai luôn trong lượt (armed chip `Hud.ChipState` + hint `"Tap building to swing!"`, thu gọn `clearPill` thẻ Win sau `U-82`, chỉnh vị trí/copy toast rương `5/5` L10).
 3. **Nếu Claude đã đẩy phiếu `U11..U15` (`U-83`):** chuyển ưu tiên sang vẽ trọn bộ 3 PA (`U-49`/`gate0.py`) cho `U11..U15` dựa theo §2 của `research-20261219-u83-L11-30-art-plan.md`.
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 01:5x (`U-23v` + `U-88` U11–U15)
+- Đã gộp `3` commit PREP (`c0ebcaea`, chứa `reports/research-20261219-u83-L11-30-art-plan.md`), `refresh_unity`: 0 lỗi compile, 0 warning, 0 `.meta` mới sinh.
+- **`U-23v` (`dd9c9445`, `Overlays.cs` phần nhìn `PreLevel`):** thu gọn khoảng trống dưới ribbon (`332×316`), ribbon Boss vàng (`ui-ribbon-wide`) vs Hard tím (`ribbon-hard` viền `#3D1268`), khay chìm `ui-pill-ice` tự căn dọc theo `anyLocked`, ô khoá `ui-node-lock` + pill `"Lv.N"` (`ui-pill-node-label`), ô chọn huy chương vàng `ui-node-boss-cur` (xoá bệt nâu ô-liu), badge số tròn `ui-badge-stock-navy`, đưa `tiles` vẽ trên `playWrap` để tay dạy `ic-hand` không bị `PLAY` che. Kiểm Unity 4 trạng thái (`L8-locked`, `L18-hand`, `L18-picked`, `L30-boss`), callback ✕/PLAY nguyên vẹn, 0 lỗi Console, 4 ảnh `mac-shots/u23v/`, Save khôi phục chính xác byte-for-byte (`509` byte), thoát Play mode.
+- **`U-88` (`b76ba2e3`, `unity/levels-gd/U11..U15/`):** hoàn thành trọn bộ **30 PNG** (`176–812 KB ≤ 1 MB`: 5 concept 3/4 nắng sáng + 15 mặt đứng 3 PA `1 m = 15 px` + 5 mặt đứng chọn + 5 mặt bằng `1 m = 16 px` có bãi vàng `r = 18 m` & mũi tên đổ `+X/+Z` & toà xanh `K` ở U15) + **5 `2-ART.md`**, 0 từ khoá tên thật/đối thủ; `python3 unity/tools/gate0.py U11 U12 U13 U14 U15` **5/5 ĐẠT**, `gate0.py all` **15/15 ĐẠT** (mở khoá Claude dựng `U-83` L11–L15).
+- **Kế hoạch lượt tiếp theo:** chạy `U-45` chơi thật lô L6–L10 (`15` dòng vào `metrics/runs.csv`), kiểm `U-77c` nếu Khai duyệt, và bám sát skin `U-43` / chấm `U-51`/`U-59` khi Claude bắt đầu dựng L11–L15 (`U-83`).
