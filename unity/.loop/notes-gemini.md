@@ -611,3 +611,30 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - **`U-43`/`U-51`/`U-59` L15 `Fire Hall` + tinh chỉnh mở lầu chuông (`e21782c5`):** khi rà mắt `L15-plan.png`, phát hiện 4 đĩa trụ tròn `cyl` (`4.0–4.4 m`, `#f8f4ec`) ở `g7uFhHead` lòi xuyên qua chóp mái slate & che kín chuông đồng → thêm 13 dòng trong `CityBackdrop.cs` ẩn có chọn lọc đúng `8` child `MeshRenderer` (`4` đĩa `cyl` + `4` tấm chắn phẳng `#837671`, giữ `visibleBell=1`, `visibleSpireRim=1`), lầu chuông mở 4 cột lộ rõ chuông đồng vàng dưới chóp slate sắc nét. Kết quả: `27/27 g7uFhCore` (`tx-brick`, `Fx.Brick`), `9/9 g7uFhHead` (`tx-stone`, `Fx.Stone`), `8/8 g7uShin` ngói đất nung, `37/37 keep` nguyên vẹn, frags cuối màn `60/60` (`28` gạch + `12` lõi gạch đỏ + `20` ngói, `0` bê tông/khác), khung `rend` (gồm cả `keep`) `x [0.058, 0.811] y [0.169, 0.869]`, `fog 0.0 %`, `PropCount = 93`, `Camera.Render = 0.75 / 1.25 / 1.23 ms`, `Δcam = 0.0000 m / 0.0000°`, `PlacePlan` thắng Đ1 `85.8 %` (`keep 0.0 %`). Chấm `U-51`/`U-59` L15 = **`25/25`** (KHỚP 4/4 hạng mục chính).
 - Đã xuất `reports/research-20261219-u43-L14-15.md`, 8 ảnh `mac-shots/u43-L14/` & `mac-shots/u43-L15/`, cập nhật `metrics/feedback.csv`, `QUEUE.md` & `handoff.md`; khôi phục Save gốc byte-for-byte (`len = 654, exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode (`isPlaying = False`).
 - **Chuẩn bị lượt kế tiếp:** sau khi Claude hoàn tất chỉnh L15 (`U-83` trọn lô L11–15 PASS), chạy ngay **`U-77-L11-15`** (Tester UX/UI chơi thật L11→L15) và **`U-45`** (15 dòng `metrics/runs.csv` cho L11–15), đồng thời chuẩn bị bản vẽ 3 PA `U16..U20` khi Claude viết xong phiếu `1-GD-SPEC.md` lô L16–20.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 06:0x (`wt-gemini`, đồng bộ `cg-good-20261219-055513-50748-16171`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U, 0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` mới nhất (`cg-good-20261219-055513-50748-16171` = `72660f4e`, gồm `U-43` L14–L15 PASS; `STATE.md` có `commit_awaiting_verdict: none`, `0` xung đột).
+- **Không** sửa `Hud.cs`, `Overlays.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md`, `metrics/*.csv` hay bất kỳ file gameplay nào trong PREP để bảo đảm **`0` xung đột** với lượt build Claude đang chạy (`U-83` `openSkin` L11–L13 + chỉnh L15).
+- Hạn mức R&D ngày 19/12 đã đạt `2/2` nên không tạo báo cáo R&D mới.
+
+## 2. Đã chuẩn bị trong PREP này: `U-43` vá vòm cửa/cửa sổ `kd cyl` nằm ngang trên 11 màn (`L03..L15`) & tương thích `openSkin` L11–L13 (`Assets/Scripts/CityBackdrop.cs`, 100 % vùng `ART`)
+1. **Dựng đứng `278` đĩa vòm cửa/cửa sổ `kd cyl` bị nhô ngang khỏi mặt tường ở `11` màn (`L03, L04, L06, L07, L08, L09, L10, L11, L12, L14, L15`):**
+   - Kiểm tra trực tiếp `L14-plan.png`, `L15-plan.png`, `L06-plan.png` (và ghi chú Claude `test-20261219-0555.md` §3: *"Các đĩa trắng ở chân V và cánh"*) + quét toàn bộ 36 `L*.json`: mọi lời gọi `onF(w, "cyl", ..., aw, 0.08..0.12, aw)` trong `g7u.js` đều xuất `localRotation = identity` với offset `half + aw/2`, khiến các vòm cửa/cửa sổ tròn biến thành **đĩa tròn nằm ngang nhô `0.7–1.7 m` thẳng ra khỏi tường** (rõ nhất trên L14 `V/F/A/B`, L15 `T/P/Q`, L06 `T/B/C/D`).
+   - Thêm hàm tĩnh thuần hình ảnh `FixWallArchDiscs(Member m)` chạy trong `SkinLevelMaterials` cho `wwall`/`bkw` (`slot 1..15`, chỉ sửa transform của `MeshRenderer` con `"kd cyl"`, 0 đụng collider/vật lý/JSON):
+     - Lọc chính xác `278/278` đĩa `kd cyl` nằm ngang (`Angle(localRotation, identity) < 0.5°`, `ls.y <= 0.15`, `ls.x >= 0.8`, `|ls.x - ls.z| <= 0.05`, tâm trùng `h.x + ls.x/2` hoặc `h.z + ls.z/2`) — kiểm toán quét đủ `L01–L36` xác nhận **`0` nhầm lẫn** (giữ nguyên 100 % mặt đồng hồ L03/L11/L19 và vòm đã xoay chuẩn 90° ở L26/L31).
+     - Xoay dựng đứng `90°` áp sát mặt tường với độ dày `t = ls.y > 0.105f ? 0.115f : 0.076f` (`0.076 < 0.08` khung chữ nhật `< 0.115` kính/cửa → sạch 0 z-fighting, không che kính/cửa; `0.115 > 0.10` khung trắng `< 0.135` kính L03/L07 D), tự động vô hiệu (idempotent & no-op) nếu sau này Claude sửa góc xoay trong `g7u.js`.
+2. **Tương thích trước `U-83` `openSkin` (`wt-claude` `ee29e56e`) cho tầng trệt L11 `Clock Spire` (`C`), L12 `Tiered Pagoda` (`P`), L13 `Deco Steps` (`A/B/C`):**
+   - Trong `ee29e56e`, các mảng tường tầng trệt `bkw` cùng cửa sổ/cửa ra vào được chuyển thành decor `kd` gắn trên trụ góc `bk`. Mở rộng nhánh `bk`/`bkw` của L11 `C`, L12 `P`, L13 `A/B/C` để áp trọn bộ `RetintKdMatches` (kể cả màu tường decor `#E2A287 → #C66042` L11, `#F6F2E9 → #EDE4D2` L12, `#E5B894/#EDCB9F/#DDA185 → #C87A4B/#D89858/#B85B3C` L13) ngay trên `bk`.
+   - Kiểm toán tuần tự bằng Python trên cả `HEAD` (`72660f4e`) lẫn `ee29e56e`: **`ALL COLLISION-FREE & 100% COVERAGE: True`** (`0` va chạm, `0` sót màu).
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning` trên `CityBackdrop.cs` (`0` `.meta` mới).
+2. **Kiểm chứng trực quan `FixWallArchDiscs` (chụp ảnh vào `unity/mac-shots/u43-arches/`):**
+   - Mở và chụp góc Plan ở `Phone 1080×1920` cho **L03, L06, L14, L15** (4 màn tiêu biểu đủ cả 2 nhánh `t = 0.115` và `t = 0.076`): xác nhận **hết sạch 100 % đĩa trắng nằm ngang nhô khỏi tường**, vòm cửa/cửa sổ dựng đứng áp sát tường sắc nét, không z-fighting, không che kính/cửa, khung Plan vẫn PASS `x 0.05–0.95, y 0.10–0.90`, `Camera.Render < 3 ms`, 0 lỗi Console.
+   - Ghi chú ngắn trong `handoff.md` cho Claude biết nguyên nhân gốc ở `g7u.js` (`onF(w, "cyl", ...)`) để các màn mới `L16–L30` xoay sẵn 90° từ lúc dựng.
+3. **Nếu Claude đã gộp `openSkin` L11–L13 (`ee29e56e`):** kiểm nhanh ảnh Plan L11/L12/L13 xác nhận tầng trệt `openSkin` giữ nguyên sắc gạch/trát/kính/vàng Art Deco như `u43-L11/L12/L13`.
+4. **Nếu Claude đã hoàn tất L15 (trọn lô L11–15 PASS):** ưu tiên mở và chạy **`U-77-L11-15`** & **`U-45`** (lưu ý giới hạn `≤ 3` mã U mỗi lượt). Nếu Khai đã duyệt việc `proposed` (`U-77c`, `U-89`, `U-90`, `U-38`) thì xử lý theo ưu tiên.

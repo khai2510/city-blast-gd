@@ -1247,14 +1247,12 @@ namespace CityBlast
                             if (bid == "C")
                             {
                                 skin = GetSkinMat("tx-brick", Hex32(0xEA, 0xC2, 0xAE), 0.14f);
-                                if (m.go != null && k == "bkw")
+                                if (m.go != null)
                                 {
+                                    // Supports both classic bkw walls and U-83 openSkin decor walls hosted on corner bk piers (0 color collisions)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xC6, 0x60, 0x42), -1f, 0.04f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x4A, 0x70, 0x8D), -1f, 0.14f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5E, 0x46, 0x38), -1f, 0.05f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xEA, 0xE1, 0xCF), -1f, 0.04f);
-                                }
-                                else if (m.go != null && k == "bk")
-                                {
                                     RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xDE, 0xD3, 0xBD), -1f, 0.04f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xEA, 0xE1, 0xCF), -1f, 0.04f);
                                 }
@@ -1336,24 +1334,17 @@ namespace CityBlast
                         {
                             if (bid == "P")
                             {
-                                if (k == "bk")
+                                skin = k == "bk"
+                                    ? GetSkinMat("tx-brick", Hex32(0xE6, 0xCE, 0xBE), 0.35f)
+                                    : GetSkinMat("tx-brick", Hex32(0xEF, 0xE6, 0xD6), 0.85f);
+                                if (m.go != null)
                                 {
-                                    skin = GetSkinMat("tx-brick", Hex32(0xE6, 0xCE, 0xBE), 0.35f);
-                                    if (m.go != null)
-                                    {
-                                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDB, 0xD3), 0.06f, Hex32(0xBE, 0xB6, 0xA8), -1f, 0.04f);
-                                        RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
-                                    }
-                                }
-                                else
-                                {
-                                    skin = GetSkinMat("tx-brick", Hex32(0xEF, 0xE6, 0xD6), 0.85f);
-                                    if (m.go != null)
-                                    {
-                                        RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
-                                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x9B, 0x72), 0.06f, Hex32(0x8C, 0x53, 0x2B), -1f, 0.05f);
-                                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x71, 0x66), 0.06f, Hex32(0x3A, 0x2A, 0x22), -1f, 0.03f);
-                                    }
+                                    // Supports both classic bkw walls and U-83 openSkin plaster/timber decor hosted on corner bk piers (0 color collisions)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDB, 0xD3), 0.06f, Hex32(0xBE, 0xB6, 0xA8), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x9B, 0x72), 0.06f, Hex32(0x8C, 0x53, 0x2B), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x71, 0x66), 0.06f, Hex32(0x3A, 0x2A, 0x22), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xED, 0xE4, 0xD2), -1f, 0.04f);
                                 }
                             }
                             else if (bid == "H")
@@ -1410,15 +1401,18 @@ namespace CityBlast
                             else if (bid == "B") skin = GetSkinMat("tx-brick", Hex32(0xF2, 0xCE, 0x9C), 0.30f);
                             else skin = GetSkinMat("tx-brick", Hex32(0xDC, 0x98, 0x80), 0.14f);
 
-                            if (m.go != null && k == "bk")
+                            if (m.go != null)
                             {
-                                RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE7, 0xDA), 0.04f, Hex32(0xDD, 0xD2, 0xBC), -1f, 0.04f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
-                            }
-                            else if (m.go != null && k == "bkw")
-                            {
+                                // Supports both classic bkw walls and U-83 openSkin decor walls hosted on corner bk piers (0 color collisions)
+                                if (bid == "A")
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0xB8, 0x94), 0.06f, Hex32(0xC8, 0x7A, 0x4B), -1f, 0.04f);
+                                else if (bid == "B")
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xCB, 0x9F), 0.06f, Hex32(0xD8, 0x98, 0x58), -1f, 0.04f);
+                                else
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0xA1, 0x85), 0.06f, Hex32(0xB8, 0x5B, 0x3C), -1f, 0.04f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0x84, 0x9A, 0xAA), 0.06f, Hex32(0x3B, 0x58, 0x6E), -1f, 0.15f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xEA, 0xD1), 0.04f, Hex32(0xDC, 0xAD, 0x4A), -1f, 0.18f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE7, 0xDA), 0.04f, Hex32(0xDD, 0xD2, 0xBC), -1f, 0.04f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
                             }
                         }
@@ -1610,6 +1604,10 @@ namespace CityBlast
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
+
+                    // U-43 visual fix: stand upright horizontal protruding "kd cyl" arch discs on wall panels (L03..L15, visual-only)
+                    if (m.go != null && m.d != null && (k == "wwall" || k == "bkw"))
+                        FixWallArchDiscs(m);
                 }
 
                 // Always remember each block's final rendered material so its fragments keep the exact same texture/skin
@@ -1640,6 +1638,41 @@ namespace CityBlast
             };
             fragMatCache[parentMat] = m;
             return m;
+        }
+
+        // Visual-only fix for wall-mounted "kd cyl" arch heads exported unrotated (localRotation = identity) at half + diameter/2,
+        // which otherwise protrude horizontally out from facades like flat awnings (L03, L04, L06-L12, L14, L15).
+        // Stands each disc upright flush onto the wall face behind the inner glass/door layer; idempotent & no-op once already rotated.
+        static void FixWallArchDiscs(Member m)
+        {
+            Vector3 h = m.d.h;
+            var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == m.mr || r.gameObject.name != "kd cyl") continue;
+                var tr = r.transform;
+                if (Quaternion.Angle(tr.localRotation, Quaternion.identity) >= 0.5f) continue;
+                Vector3 ls = tr.localScale;
+                if (ls.y > 0.15f || ls.x < 0.8f || Mathf.Abs(ls.x - ls.z) > 0.05f) continue;
+                Vector3 lp = tr.localPosition;
+                bool onX = Mathf.Abs(lp.z) < 0.05f && Mathf.Abs(Mathf.Abs(lp.x) - (h.x + ls.x * 0.5f)) < 0.08f;
+                bool onZ = Mathf.Abs(lp.x) < 0.05f && Mathf.Abs(Mathf.Abs(lp.z) - (h.z + ls.z * 0.5f)) < 0.08f;
+                if (!onX && !onZ) continue;
+                float t = ls.y > 0.105f ? 0.115f : 0.076f;
+                if (onX)
+                {
+                    tr.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    tr.localScale = new Vector3(ls.x, t, ls.z);
+                    tr.localPosition = new Vector3(Mathf.Sign(lp.x) * (h.x + t * 0.5f), lp.y, lp.z);
+                }
+                else
+                {
+                    tr.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    tr.localScale = new Vector3(ls.x, t, ls.z);
+                    tr.localPosition = new Vector3(lp.x, lp.y, Mathf.Sign(lp.z) * (h.z + t * 0.5f));
+                }
+            }
         }
 
         void RetintKdMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol, float hemiOverride = -1f, float specOverride = -1f)
