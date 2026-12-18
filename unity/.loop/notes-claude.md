@@ -626,3 +626,23 @@
 4. Thẻ Win: bấm CLAIM → `CLAIMED`, nút xám, bấm lại không cộng xu. Thắng L5 lần đầu (save level 5) → `+100 CHEST!` + 5/5. Thẻ Lose thiếu xu (`Save.D.coins = 0`):
    nút ghi `+1 TNT (150 coins)` không tràn 264 px (16 pt).
 5. BotBench L1–5 1 vòng ngắn: không ảnh hưởng (bench dùng `PlacePlan`, tắt lesson).
+
+## 2026-12-18 ~20:1x PREP: U-62 L7 Mill Chimneys dựng (web) + xuất L07.json (chưa Unity) — `d805251b`
+- Phiên PREP trước để dở L7 (g7u.js + levels.js chưa commit) → dựng xong, kiểm web, commit; rồi gộp tag good `cg-good-20261218-194913-47691-22692` (sạch).
+  Không gộp ws-unity (ws-unity đang chờ chấm `f788dfe1` U-77b).
+- Bố cục (lệch phiếu PA1 như đã ghi 18:3x: ống khói không đổ −z vì mặt khuất): xưởng dệt mái răng cưa M (2 tầng gạch, 2.5, −7.5), ống khói A 42 m trái xưởng đổ **+x** dọc xưởng,
+  B 38 m trước-trái đổ +x qua sân, C 34 m phải xưởng đổ **+z** (về camera) lên lán D; lán E sau C. Builder mới `g7uChimney`, `g7uSawMill`; `g7uWing` thêm `P.tw` (màu tường).
+  `check.js`: `OCCDBG=1` in tag + toạ độ chân bài học (để đối chiếu id occ45).
+- Số web (`check.js` 0 fail): 191 thân / 410 bond / 567 decor; đứng yên 8 s 0 bond; lời giải `sol` 15 TNT (4 A:x+ chân giữa, 4 B:x+ chân giữa, 4 C:z+ góc phải, 3 M:z+ góc trái)
+  **95.6 %** đợt 1; spread 10 lượt TB **94.9** min 93.1; 1 TNT 0.4 %; 12 TNT rải sai 13.5 %; far 17.7 (pad 18), farT 17.7 (sát trần 17.7).
+  occ45 web: chân lời giải A:77, B:102, C:128, M:3 **đều lộ**; bị che chỉ là chân sau/trong xưởng (sau lán C/D/E) và chân sau ống khói.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L7
+1. Compile (không đổi C#). Restart Play (level JSON cache). `App.I.PlayLevel(6)`: 0 lỗi Console; nhìn ống khói tròn (vỏ icyl khớp lõi, dải mối nối), mái răng cưa + bồn nước, lán màu gỗ.
+2. **Khung** Phone 1080×1920 ở Plan: ống khói A 42 m (x −11) và lán D (12.25, 5) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → hạ A 42→38, B 38→34, C 34→30 (levels.js `h`), xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy (ống khói cao trên 8 chân + lõi hp×8; xưởng `dhp` 2). Gãy → tăng bond qua u70 hoặc `pw` chân.
+4. P+B ≥ 10 lượt kiểu đặt–nổ–đặt tiếp (L3+: không cần thắng đợt 1): 10/10 thắng, TB ≥ 90; ghi % từng toà (A, B, C, M, D, E). Nghi ngờ: E (sau C, cuối hàng A) có thể còn đứng
+   nếu A đổ ngắn → đợt 2 đặt vào chân E. Unity gạch chắc hơn web (U-53): ống khói không đổ với 4 TNT → `pierTnt` 4→3 hoặc `chp` 8→6.
+5. Phê: 3 ống khói ngã dài ~2 s, đè xưởng/lán (TIMBER). Ống khói vỡ vụn tại chỗ thay vì ngã → ghi nhận, giảm `CORE_CH`/hp lõi.
+6. Bot U-57 (kho 24, lời giải 15) — ghi TNT dùng; ảnh `mac-shots/u62/L7-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u62.md` mục L7.
+- Tiếp theo (PREP sau): L8 Star Fort, L9, L10 Twin Bridge theo cùng ràng buộc đổ +x/+z.
