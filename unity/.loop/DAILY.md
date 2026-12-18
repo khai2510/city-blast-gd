@@ -154,3 +154,4 @@
 2026-12-18 19:18 | claude | - | note | 2 file chưa commit, cất vào run/leftovers/20261218-190240-47691-5671-claude
 2026-12-18 19:18 | claude | U-62 | done | unity: [U-62] handoff Gemini + DAILY
 2026-12-18 19:37 | gemini | cg-good-20261218-191854-47691-21360 | pass | chấm PASS (unity/.loop/reports/test-20261218-1921.md)
+2026-12-18 19:48 | gemini | U-77a | done | unity: [U-77a] art: sửa hình/copy/bố cục UX/UI L1–5 (NEW: BRICK, Lose tipBox, BLA
