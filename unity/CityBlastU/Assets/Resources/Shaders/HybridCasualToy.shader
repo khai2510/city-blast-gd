@@ -224,16 +224,16 @@ Shader "CityBlast/HybridCasualToy"
                 float ao = clamp(aoScale * (0.40 * under + 0.24 * foot + 0.22 * head + 0.30 * gnd), 0.0, 0.60) * blockMask;
                 albedo *= lerp(fixed3(1.0, 1.0, 1.0), aoTint, ao);
 
-                // Crisp world-space micro-chamfer block separation (fwidth-faded so zero distant aliasing)
+                // Crisp world-space micro-chamfer block separation (tuned for 393px phone readability, fwidth-faded so zero aliasing — U-73)
                 float3 d = max(0.0, H - abs(q));
                 float dEdge = (d.x + d.y + d.z) - min(d.x, min(d.y, d.z)) - max(d.x, max(d.y, d.z));
                 float3 fw = fwidth(q);
                 float mpp = max(fw.x, max(fw.y, fw.z));
-                float edgeFade = 1.0 - smoothstep(0.03, 0.12, mpp);
-                float edgeCrease = (1.0 - smoothstep(0.004, 0.062, dEdge)) * edgeFade * blockMask * isBoxFace;
-                float innerChamfer = smoothstep(0.018, 0.055, dEdge) * (1.0 - smoothstep(0.055, 0.13, dEdge)) * edgeFade * blockMask * isBoxFace;
-                albedo = min(albedo * (1.0 + 0.065 * innerChamfer * saturate(n.y * 0.5 + 0.65)), fixed3(1.0, 1.0, 1.0));
-                albedo *= lerp(fixed3(1.0, 1.0, 1.0), aoTint * 0.68, 0.22 * edgeCrease);
+                float edgeFade = 1.0 - smoothstep(0.04, 0.16, mpp);
+                float edgeCrease = (1.0 - smoothstep(0.005, 0.068, dEdge)) * edgeFade * blockMask * isBoxFace;
+                float innerChamfer = smoothstep(0.018, 0.058, dEdge) * (1.0 - smoothstep(0.058, 0.14, dEdge)) * edgeFade * blockMask * isBoxFace;
+                albedo = min(albedo * (1.0 + 0.085 * innerChamfer * saturate(n.y * 0.5 + 0.65)), fixed3(1.0, 1.0, 1.0));
+                albedo *= lerp(fixed3(1.0, 1.0, 1.0), aoTint * 0.64, 0.27 * edgeCrease);
 
                 // Sunlit hybrid-casual lighting: clean 3-tone value separation on blocks, balanced ground exposure
                 float rawNdotL = dot(n, l);

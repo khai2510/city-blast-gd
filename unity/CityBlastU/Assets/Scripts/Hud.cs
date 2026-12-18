@@ -25,7 +25,8 @@ namespace CityBlast
         RectTransform tntCard, meter, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
         readonly List<GameObject> fxLayers = new List<GameObject>();
         readonly List<Coroutine> fxCoros = new List<Coroutine>();
-        UnityEngine.UI.Image meterFillImg, notchImg, flash, vignette, blastImg;
+        UnityEngine.UI.Image meterFillImg, notchImg, flash, vignette, blastImg, blastGlowImg;
+        RectTransform blastGlowR;
         Color baseVignette;
         UnityEngine.UI.Button blastBtn;
         public readonly Dictionary<string, UnityEngine.UI.Button> chips = new Dictionary<string, UnityEngine.UI.Button>();
@@ -40,8 +41,8 @@ namespace CityBlast
 
         void Awake() { I = this; }
 
-        public float TopInsetCss { get { return 118f + UI.TopSafeCss; } }
-        public float BotInsetCss { get { return 112f + UI.BotSafeCss; } }
+        public float TopInsetCss { get { return 102f + UI.TopSafeCss; } }
+        public float BotInsetCss { get { return 94f + UI.BotSafeCss; } }
 
         public void Build(LevelData L, int levelIdx)
         {
@@ -50,6 +51,11 @@ namespace CityBlast
             chips.Clear();
             chipBadge.Clear();
             chipBadgeBg.Clear();
+            meterTargetPct = 0f;
+            meterShownPct = 0f;
+            meterWasPast = false;
+            blastArmedVisual = false;
+            blastPopActive = false;
             targetPct = (L != null && L.target > 0.1f) ? L.target : Config.PASS;
 
             root = UI.Full("hud", UI.root);
@@ -83,40 +89,40 @@ namespace CityBlast
             band.anchoredPosition = Vector2.zero;
             band.sizeDelta = new Vector2(0, 150);
 
-            // ---------------- TOP BAR: All 3 items aligned on ONE crisp horizontal centerline (y = -50) ----------------
+            // ---------------- TOP BAR: Compact single centerline (y = -36) freeing open sky above roof (U-73) ----------------
             var pBg = UI.Img("pause", band, "ui-btn-sq-navy");
             pauseR = pBg.rectTransform;
-            UI.Place(pauseR, new Vector2(0, 1), new Vector2(16, -50), new Vector2(46, 46), new Vector2(0, 0.5f));
+            UI.Place(pauseR, new Vector2(0, 1), new Vector2(14, -36), new Vector2(44, 44), new Vector2(0, 0.5f));
             var pb = pBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             pb.navigation = new Navigation { mode = Navigation.Mode.None };
             pb.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onPause?.Invoke(); });
             var pIc = UI.Img("ic", pauseR, "ui-ic-white-pause");
             pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
-            UI.Stretch(pIc.rectTransform, 11f, 11f, 11f, 11f);
+            UI.Stretch(pIc.rectTransform, 10f, 10f, 10f, 10f);
 
             var cBg = UI.Img("coinPill", band, "ui-pill-hud-dark");
             coinPill = cBg.rectTransform;
-            UI.Place(coinPill, new Vector2(1, 1), new Vector2(-16, -50), new Vector2(104, 42), new Vector2(1, 0.5f));
+            UI.Place(coinPill, new Vector2(1, 1), new Vector2(-14, -36), new Vector2(102, 40), new Vector2(1, 0.5f));
             var cIc = UI.Img("ic", coinPill, "ic-coin-gold");
             cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
-            UI.Place(cIc.rectTransform, new Vector2(0, 0.5f), new Vector2(7, 0), new Vector2(28, 28), new Vector2(0, 0.5f));
-            coinN = UI.Txt("n", coinPill, Save.D.coins.ToString("N0"), 18, Color.white, true, TextAnchor.MiddleCenter);
+            UI.Place(cIc.rectTransform, new Vector2(0, 0.5f), new Vector2(7, 0), new Vector2(26, 26), new Vector2(0, 0.5f));
+            coinN = UI.Txt("n", coinPill, Save.D.coins.ToString("N0"), 17, Color.white, true, TextAnchor.MiddleCenter);
             coinN.font = UI.bodyBold;
-            UI.Stretch(coinN.rectTransform, 34f, 2f, 10f, 2f);
+            UI.Stretch(coinN.rectTransform, 32f, 2f, 10f, 2f);
 
             string lvSpr = isBoss ? "ui-pill-hud-boss" : isHard ? "ui-pill-hud-hard" : "ui-pill-hud-dark";
             string lvText = isBoss ? "BOSS · LV " + (levelIdx + 1) : isHard ? "HARD · LV " + (levelIdx + 1) : "LEVEL " + (levelIdx + 1);
-            float lvW = (isBoss || isHard) ? 124f : 106f;
+            float lvW = (isBoss || isHard) ? 122f : 104f;
             var lvBg = UI.Img("lvTagBg", band, lvSpr);
-            UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(lvW, 30), new Vector2(0.5f, 0.5f));
+            UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(lvW, 28), new Vector2(0.5f, 0.5f));
             Color? lvOl = isBoss ? C.BossOl : isHard ? C.HardOl : (Color?)null;
             var lvLbl = UI.Txt("lvTag", lvBg.transform, lvText, 14, Color.white, true, TextAnchor.MiddleCenter, lvOl, lvOl.HasValue ? 2.4f : 0f);
             lvLbl.font = UI.bodyBold;
             UI.Stretch(lvLbl.rectTransform, 8f, 1f, 8f, 1f);
 
-            // Top-Center: Always-visible Progress Bar with rounded green capsule target notch & clean 85% pill tag!
+            // Top-Center: Always-visible Progress Bar tucked high (y = -66) with crisp green target notch & 85% tag
             meter = UI.Node("meter", band);
-            UI.Place(meter, new Vector2(0.5f, 1), new Vector2(0, -82), new Vector2(246, 28), new Vector2(0.5f, 1));
+            UI.Place(meter, new Vector2(0.5f, 1), new Vector2(0, -66), new Vector2(244, 26), new Vector2(0.5f, 1));
             var track = UI.Img("track", meter, "ui-bar-track-dark");
             UI.Stretch(track.rectTransform);
             meterFillImg = UI.Img("fill", meter, "ui-bar-fill-white", C.Hex("#FF8A1E"));
@@ -131,49 +137,50 @@ namespace CityBlast
             notchImg.type = UnityEngine.UI.Image.Type.Simple;
             notch = notchImg.rectTransform;
             notch.anchorMin = notch.anchorMax = new Vector2(targetPct, 0.5f);
-            notch.sizeDelta = new Vector2(9, 34);
+            notch.sizeDelta = new Vector2(9, 32);
 
             var tTag = UI.Img("targetTag", notch, "ui-pill-dark-trans");
             tTag.raycastTarget = false;
-            UI.Place(tTag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -4), new Vector2(40, 18), new Vector2(0.5f, 1));
+            UI.Place(tTag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -3), new Vector2(38, 17), new Vector2(0.5f, 1));
             targetTxt = UI.Txt("targetLbl", tTag.transform, Mathf.RoundToInt(targetPct * 100) + "%", 11, C.Hex("#5BFF7A"), true, TextAnchor.MiddleCenter);
             targetTxt.font = UI.bodyBold;
             UI.Stretch(targetTxt.rectTransform, 2f, 1f, 2f, 1f);
 
-            meterPct = UI.Txt("pct", meter, "0%", 16, Color.white, true, TextAnchor.MiddleCenter);
+            meterPct = UI.Txt("pct", meter, "0%", 15, Color.white, true, TextAnchor.MiddleCenter);
             meterPct.font = UI.bodyBold;
             var mpSh = meterPct.gameObject.AddComponent<Shadow>();
             mpSh.effectColor = new Color(0.04f, 0.08f, 0.22f, 0.85f); mpSh.effectDistance = new Vector2(0, -1.5f);
             UI.Stretch(meterPct.rectTransform);
             meter.gameObject.SetActive(true);
 
-            // Tip speech bubble (placed cleanly below the 85% targetTag at y=-135 so it never overlaps)
-            var bub = UI.Img("tip", band, "bubble");
+            // Compact lesson tip pill cleanly below 85% tag (y=-116, height=36 so it never touches building roofs — U-73)
+            var bub = UI.Img("tip", band, "ui-tip-warm");
+            bub.raycastTarget = false;
             tip = bub.rectTransform;
-            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0, -142), new Vector2(260, 74), new Vector2(0.5f, 1));
-            bub.pixelsPerUnitMultiplier = 2.6f;
-            tipT = UI.Txt("t", tip, "", 15, C.Body, false, TextAnchor.MiddleCenter);
-            tipT.resizeTextForBestFit = true; tipT.resizeTextMinSize = 12; tipT.resizeTextMaxSize = 16;
-            UI.Stretch(tipT.rectTransform, 16f, 24f, 16f, 8f);
+            UI.Place(tip, new Vector2(0.5f, 1), new Vector2(0, -116), new Vector2(286, 38), new Vector2(0.5f, 1));
+            tipT = UI.Txt("t", tip, "", 13, C.Hex("#4B2D06"), true, TextAnchor.MiddleCenter);
+            tipT.font = UI.bodyBold;
+            tipT.resizeTextForBestFit = true; tipT.resizeTextMinSize = 11; tipT.resizeTextMaxSize = 14;
+            UI.Stretch(tipT.rectTransform, 14f, 4f, 14f, 4f);
             tip.gameObject.SetActive(false);
 
-            // ---------------- BOTTOM DOCK ([TNT N] [DETONATE!]) + Balanced Right-Side Booster Thumb Rail ----------------
+            // ---------------- BOTTOM DOCK ([TNT N] [DETONATE!]) + Compact Right-Side Booster Thumb Rail (U-73) ----------------
             var bot = UI.Node("bottom", col);
             bot.anchorMin = new Vector2(0, 0);
             bot.anchorMax = new Vector2(1, 0);
             bot.pivot = new Vector2(0.5f, 0);
             bot.anchoredPosition = Vector2.zero;
-            bot.sizeDelta = new Vector2(0, 270);
+            bot.sizeDelta = new Vector2(0, 260);
 
-            // Concentric rounded-rect bottom dock (tighter y=34 frees extra vertical space over building feet!)
+            // Concentric rounded-rect bottom dock tucked low (y=20, h=60 frees maximum open center playfield!)
             var dock = UI.Img("dock", bot, "ui-dock-gameplay");
             dockR = dock.rectTransform;
-            UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0, 34f), new Vector2(280f, 64f), new Vector2(0.5f, 0));
+            UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0, 20f), new Vector2(272f, 60f), new Vector2(0.5f, 0));
 
             var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans", new Color(1f, 1f, 1f, 0.88f));
             hintPill.raycastTarget = false;
             placeHintR = hintPill.rectTransform;
-            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0, 104f), new Vector2(198f, 23f), new Vector2(0.5f, 0));
+            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0, 86f), new Vector2(188f, 22f), new Vector2(0.5f, 0));
             var hintTxt = UI.Txt("t", placeHintR, "Tap building to place TNT", 11, Color.white, true, TextAnchor.MiddleCenter);
             hintTxt.font = UI.bodyBold; UI.Stretch(hintTxt.rectTransform, 10f, 1f, 10f, 1f);
 
@@ -181,26 +188,34 @@ namespace CityBlast
             lastTnt = -1;
             var tPocket = UI.Img("tnt", dock.transform, "ui-bar-track-dark");
             tntCard = tPocket.rectTransform;
-            UI.Place(tntCard, new Vector2(0, 0.5f), new Vector2(7f, 0), new Vector2(86f, 52f), new Vector2(0, 0.5f));
+            UI.Place(tntCard, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(82f, 48f), new Vector2(0, 0.5f));
             var tIc = UI.Img("ic", tntCard, "ic-boosts");
             tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
-            UI.Place(tIc.rectTransform, new Vector2(0, 0.5f), new Vector2(7, 0), new Vector2(32, 32), new Vector2(0, 0.5f));
-            tntN = UI.Txt("n", tntCard, "0", 22, Color.white, true, TextAnchor.MiddleCenter);
+            UI.Place(tIc.rectTransform, new Vector2(0, 0.5f), new Vector2(6, 0), new Vector2(30, 30), new Vector2(0, 0.5f));
+            tntN = UI.Txt("n", tntCard, "0", 21, Color.white, true, TextAnchor.MiddleCenter);
             tntN.font = UI.bodyBold;
-            UI.Place(tntN.rectTransform, new Vector2(1, 0.5f), new Vector2(-6, 0), new Vector2(40, 40), new Vector2(1, 0.5f));
+            UI.Place(tntN.rectTransform, new Vector2(1, 0.5f), new Vector2(-5, 0), new Vector2(38, 38), new Vector2(1, 0.5f));
 
-            blastBtn = UI.Btn("blast", dock.transform, "ui-btn-red-rect", "DETONATE!", 21, () => onBlast?.Invoke(), Color.white, C.Hex("#6B0E0A"));
+            // Warm outer breathing halo behind DETONATE! button (active only when armed & !ReduceMotion — U-73)
+            blastGlowImg = UI.Img("blastGlow", dock.transform, "ui-glow-red-soft", new Color(1f, 0.90f, 0.55f, 0f));
+            blastGlowImg.type = UnityEngine.UI.Image.Type.Simple;
+            blastGlowImg.raycastTarget = false;
+            blastGlowR = blastGlowImg.rectTransform;
+            UI.Place(blastGlowR, new Vector2(1, 0.5f), new Vector2(4f, 0), new Vector2(194f, 74f), new Vector2(1, 0.5f));
+            blastGlowR.gameObject.SetActive(false);
+
+            blastBtn = UI.Btn("blast", dock.transform, "ui-btn-red-rect", "DETONATE!", 20, () => onBlast?.Invoke(), Color.white, C.Hex("#6B0E0A"));
             var bLbl = blastBtn.GetComponentInChildren<UnityEngine.UI.Text>();
-            if (bLbl != null) { bLbl.font = UI.bodyBold; UI.Stretch(bLbl.rectTransform, 8f, 8f, 8f, 4f); }
+            if (bLbl != null) { bLbl.font = UI.bodyBold; UI.Stretch(bLbl.rectTransform, 8f, 7f, 8f, 4f); }
             blastR = (RectTransform)blastBtn.transform;
             blastImg = blastBtn.targetGraphic as UnityEngine.UI.Image;
-            UI.Place(blastR, new Vector2(1, 0.5f), new Vector2(-7f, 0), new Vector2(174f, 52f), new Vector2(1, 0.5f));
+            UI.Place(blastR, new Vector2(1, 0.5f), new Vector2(-6f, 0), new Vector2(170f, 48f), new Vector2(1, 0.5f));
             var cb = blastBtn.colors;
             cb.disabledColor = Color.white;
             blastBtn.colors = cb;
 
-            // Symmetrical right-side thumb rail lifted cleanly to rY = 152 (never crowds bottom hint pill!)
-            float bs = 52f, bGap = 12f, rX = -24f, rY = 152f;
+            // Compact right-side booster thumb rail tucked cleanly against outer edge so buildings stay unobstructed (U-73)
+            float bs = 44f, bGap = 8f, rX = -10f, rY = 98f;
             int bi = 0;
             foreach (var b in Boosters.All)
             {
@@ -287,7 +302,8 @@ namespace CityBlast
                 blastR.localScale = Vector3.one;
                 if (blastImg != null) blastImg.color = Color.white;
             }
-            if (dockR != null) dockR.sizeDelta = new Vector2(visible ? 280f : 100f, 64f);
+            if (blastGlowR != null) blastGlowR.gameObject.SetActive(blastArmedVisual && !Save.D.rm);
+            if (dockR != null) dockR.sizeDelta = new Vector2(visible ? 272f : 94f, 60f);
             blastBtn.interactable = armed;
             if (placeHintR != null) placeHintR.gameObject.SetActive(visible && !armed);
             if (blastImg != null) blastImg.sprite = UI.S(armed ? "ui-btn-red-rect" : "ui-btn-red-dim");
@@ -389,20 +405,31 @@ namespace CityBlast
                 meterShownPct = Mathf.Lerp(meterShownPct, meterTargetPct, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
                 ApplyMeterVisual(meterShownPct);
             }
-            // U-61: subtle heartbeat scale & warm highlight on armed DETONATE! button (respects Reduce motion)
+            // U-61 / U-73: inviting heartbeat scale + pulsing outer warm halo on armed DETONATE! button (respects Reduce motion)
             if (blastArmedVisual && !blastPopActive && blastR != null && blastR.gameObject.activeInHierarchy)
             {
                 if (Save.D.rm)
                 {
                     blastR.localScale = Vector3.one;
                     if (blastImg != null) blastImg.color = Color.white;
+                    if (blastGlowR != null && blastGlowR.gameObject.activeSelf) blastGlowR.gameObject.SetActive(false);
                 }
                 else
                 {
-                    float w = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5.2f);
-                    blastR.localScale = Vector3.one * (1f + 0.032f * (w * 2f - 1f));
-                    if (blastImg != null) blastImg.color = Color.Lerp(Color.white, new Color(1f, 0.95f, 0.82f, 1f), w);
+                    float w = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5.4f);
+                    blastR.localScale = Vector3.one * (1f + 0.040f * (w * 2f - 1f));
+                    if (blastImg != null) blastImg.color = Color.Lerp(Color.white, new Color(1f, 0.94f, 0.78f, 1f), w);
+                    if (blastGlowR != null && blastGlowImg != null)
+                    {
+                        if (!blastGlowR.gameObject.activeSelf) blastGlowR.gameObject.SetActive(true);
+                        blastGlowR.localScale = Vector3.one * (1.0f + 0.08f * w);
+                        blastGlowImg.color = new Color(1f, 0.90f, 0.56f, Mathf.Lerp(0.28f, 0.86f, w));
+                    }
                 }
+            }
+            else if (blastGlowR != null && blastGlowR.gameObject.activeSelf)
+            {
+                blastGlowR.gameObject.SetActive(false);
             }
         }
 

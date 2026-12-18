@@ -34,10 +34,10 @@ namespace CityBlast
         {
             // Concrete
             new MatProfile { smoke = new Color32(0xDC, 0xD9, 0xD2, 255), dust = new Color32(0xC7, 0xC2, 0xB9, 255), debrisCol = new Color32(0xB8, 0xB3, 0xAA, 255), debrisSize = new Vector3(0.30f, 0.16f, 0.28f), rest = 0.10f, drag = 0.10f, spin = 5.5f },
-            // Timber (long bouncy splinters + warm sawdust)
-            new MatProfile { smoke = new Color32(0xF2, 0xE0, 0xBC, 255), dust = new Color32(0xE8, 0xCF, 0xA6, 255), debrisCol = new Color32(0xC9, 0x8B, 0x4B, 255), debrisSize = new Vector3(0.68f, 0.09f, 0.12f), rest = 0.44f, drag = 0.65f, spin = 13.0f },
-            // Brick (chunky terracotta debris + clay dust)
-            new MatProfile { smoke = new Color32(0xE6, 0xA8, 0x8C, 255), dust = new Color32(0xDC, 0x92, 0x72, 255), debrisCol = new Color32(0xC8, 0x58, 0x3A, 255), debrisSize = new Vector3(0.30f, 0.18f, 0.21f), rest = 0.15f, drag = 0.10f, spin = 8.5f },
+            // Timber (long bouncy splinters + warm honey sawdust)
+            new MatProfile { smoke = new Color32(0xF5, 0xDF, 0xB2, 255), dust = new Color32(0xEA, 0xCA, 0x94, 255), debrisCol = new Color32(0xC9, 0x86, 0x42, 255), debrisSize = new Vector3(0.74f, 0.10f, 0.13f), rest = 0.44f, drag = 0.65f, spin = 13.5f },
+            // Brick (chunky terracotta debris + vivid clay dust distinct from wood & sand)
+            new MatProfile { smoke = new Color32(0xEC, 0x92, 0x72, 255), dust = new Color32(0xDF, 0x78, 0x56, 255), debrisCol = new Color32(0xCE, 0x52, 0x34, 255), debrisSize = new Vector3(0.34f, 0.20f, 0.23f), rest = 0.15f, drag = 0.10f, spin = 8.8f },
             // Stone (limestone chunks + warm cream dust)
             new MatProfile { smoke = new Color32(0xF1, 0xDD, 0xB0, 255), dust = new Color32(0xE2, 0xCA, 0xA0, 255), debrisCol = new Color32(0xC9, 0xBA, 0x9D, 255), debrisSize = new Vector3(0.32f, 0.24f, 0.26f), rest = 0.12f, drag = 0.10f, spin = 7.0f },
             // Glass (flat sparkling icy shards)
@@ -91,6 +91,7 @@ namespace CityBlast
         static readonly Color SmokeChar = new Color32(0x4B, 0x48, 0x52, 255);
         static readonly Color ShockGold = new Color32(0xFF, 0xE9, 0xB8, 255);
         static readonly Color DustRingCol = new Color32(0xEF, 0xDF, 0xBF, 255);
+        static readonly Color SteelSpark = new Color32(0xD4, 0xF4, 0xFF, 255);
 
         void Awake()
         {
@@ -612,26 +613,29 @@ namespace CityBlast
             if (def == null) return MatClass.Concrete;
             var k = def.key ?? "";
             if (k == "tank") return MatClass.Tank;
-            if (def.glass || k == "glass" || k == "aqua") return MatClass.Glass;
+            if (def.glass || k == "glass" || k == "mglass" || k == "aqua") return MatClass.Glass;
             switch (k)
             {
                 case "brick": case "gate": case "bbrick": case "terra": case "bk": case "bkw": case "g7bk": case "g7bkw":
+                case "a1mdB": case "mdB":
                     return MatClass.Brick;
                 case "stone": case "entab": case "ashlar": case "sand": case "lime": case "colm": case "plinth": case "slate":
                     return MatClass.Stone;
                 case "timber": case "post": case "crate": case "bwood": case "bboard": case "rtank": case "screen": case "hedge":
-                case "wpost": case "wfloor": case "wwall": case "g7roofL": case "g7roofD": case "g7tile": case "g7post": case "mdW":
+                case "wpost": case "wfloor": case "wwall": case "wPod": case "g7roofL": case "g7roofD": case "g7tile": case "g7post":
+                case "g7uRoof": case "g7uRoofH": case "g7uShin": case "g7uShinH": case "mdW": case "awn2": case "tdeck":
                     return MatClass.Timber;
                 case "steel": case "truss": case "iron": case "gun": case "strut": case "bronze": case "deck": case "disc": case "drum":
-                case "bpipe": case "rail": case "bcont": case "bcont2": case "sdeck":
+                case "bpipe": case "rail": case "bcont": case "bcont2": case "sdeck": case "mdS": case "hard7i": case "mdeck":
                     return MatClass.Steel;
-                case "core": case "rc": case "rcs": case "hrc":
+                case "core": case "rc": case "rcs": case "hrc": case "a1mdC":
                     return MatClass.Rc;
             }
-            if (def.bond == "masonry" || k.Contains("brick")) return MatClass.Brick;
-            if (def.bond == "steel" || k.Contains("steel")) return MatClass.Steel;
-            if (k.StartsWith("w") || k.Contains("wood") || k.Contains("timber") || k.Contains("roof")) return MatClass.Timber;
-            if (k.Contains("stone")) return MatClass.Stone;
+            var kl = k.ToLowerInvariant();
+            if (def.bond == "masonry" || kl.Contains("brick")) return MatClass.Brick;
+            if (def.bond == "steel" || kl.Contains("steel")) return MatClass.Steel;
+            if (kl.StartsWith("w") || kl.Contains("wood") || kl.Contains("timber") || kl.Contains("roof") || kl.Contains("shin")) return MatClass.Timber;
+            if (kl.Contains("stone")) return MatClass.Stone;
             return MatClass.Concrete;
         }
 
@@ -804,9 +808,10 @@ namespace CityBlast
                 blastLight.enabled = true;
             }
 
-            // 3) Incandescent ignition flash core + 4-frame flipbook fireball crown
+            // 3) Incandescent ignition flash core + impact starburst + 4-frame flipbook fireball crown (U-73)
             Color fireTint = hitTank ? TankTint : Color.white;
             Emit(core, o, Vector3.zero, (hitTank ? 2.8f : 2.35f) * R, 0.17f, FireHot);
+            Emit(glints, o + Vector3.up * 0.25f, Vector3.zero, (hitTank ? 2.15f : 1.75f) * R, 0.14f, FireHot);
             Emit(fire, o, Vector3.up * 0.85f, (hitTank ? 2.45f : 2.10f) * R, 0.37f, fireTint);
             int fireLobes = N((hitTank ? 6f : 4f) * wk);
             for (int i = 0; i < fireLobes; i++)
@@ -822,25 +827,31 @@ namespace CityBlast
             if (o.y < 12f)
                 Emit(groundRing, new Vector3(o.x, 0.08f, o.z), Vector3.zero, 4.2f * R, 0.42f, new Color(DustRingCol.r, DustRingCol.g, DustRingCol.b, 0.72f));
 
-            // 5) Two-stage sunlit volumetric smoke (material-tinted, clears cleanly < 1.1 s so fall stays readable)
-            int smokeN = N((hitTank ? 11f : 8f) * wk);
+            // 5) Two-stage sunlit volumetric smoke (strongly tinted per material so wood/brick/concrete/tank read apart)
+            int smokeN = N((hitTank ? 12f : 8f) * wk);
             for (int i = 0; i < smokeN; i++)
             {
                 Color c = hitTank
-                    ? Color.Lerp(SmokeChar, matSmoke, Random.Range(0.15f, 0.45f))
-                    : Color.Lerp(SmokeWarm, matSmoke, Random.Range(0.45f, 0.92f));
-                c.a = Random.Range(0.76f, 0.90f);
+                    ? Color.Lerp(SmokeChar, matSmoke, Random.Range(0.15f, 0.40f))
+                    : domMat == MatClass.Brick
+                        ? Color.Lerp(SmokeWarm, matSmoke, Random.Range(0.68f, 1.00f))
+                        : Color.Lerp(SmokeWarm, matSmoke, Random.Range(0.50f, 0.94f));
+                c.a = Random.Range(0.76f, 0.92f);
                 var vel = new Vector3(Random.Range(-1.8f, 1.8f), Random.Range(1.4f, 3.4f), Random.Range(-1.8f, 1.8f));
                 Emit(smoke, o + Random.insideUnitSphere * (R * 0.36f), vel, R * Random.Range(0.78f, 1.32f), Random.Range(0.72f, 1.08f), c);
             }
 
-            // 6) Fast streaking sparks (extra hot shower on steel or fuel barrels)
-            int sparkN = N((domMat == MatClass.Steel || hitTank ? 26f : 18f) * wk);
+            // 6) Fast streaking sparks (welding blue-white arc shower on steel; extra hot crimson-gold on barrels)
+            int sparkN = N((domMat == MatClass.Steel || hitTank ? 28f : 18f) * wk);
             for (int i = 0; i < sparkN; i++)
             {
                 var d = Random.onUnitSphere; d.y = Mathf.Abs(d.y) * 0.85f + 0.15f;
-                Emit(sparks, o + Random.insideUnitSphere * 0.38f, d.normalized * Random.Range(10f, 21f),
-                    Random.Range(0.13f, 0.25f), Random.Range(0.28f, 0.54f), Color.Lerp(FireHot, FireOrange, Random.value));
+                Color spCol = domMat == MatClass.Steel
+                    ? Color.Lerp(SteelSpark, FireGold, Random.value * 0.65f)
+                    : Color.Lerp(FireHot, FireOrange, Random.value);
+                float spSpd = domMat == MatClass.Steel ? Random.Range(13f, 24f) : Random.Range(10f, 21f);
+                Emit(sparks, o + Random.insideUnitSphere * 0.38f, d.normalized * spSpd,
+                    Random.Range(0.13f, 0.25f), Random.Range(0.28f, 0.54f), spCol);
             }
 
             // 7) Visual-only 3D flying debris from the blast point (splinters, brick chunks, shards — 1 ground bounce)
@@ -881,7 +892,9 @@ namespace CityBlast
 
         public void Chips(Vector3 o, Color c, float wk)
         {
-            SpawnMaterialDebrisBurst(o, MatClass.Concrete, c, N(10f * wk), 5.0f, 9.5f, 2.5f, 6.5f, 0.75f, 1.15f, 0.3f);
+            var near = FindNearestMember(o, 2.2f, preferLanded: false);
+            var mc = near != null ? Classify(near.def) : MatClass.Concrete;
+            SpawnMaterialDebrisBurst(o, mc, c, N(10f * wk), 5.0f, 9.5f, 2.5f, 6.5f, 0.75f, 1.15f, 0.3f);
         }
 
         public void Break(Vector3 p, Color c, bool impact)

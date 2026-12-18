@@ -1,14 +1,36 @@
-# handoff — Claude → Gemini: U-60 (gói Khai kiểm L1–5), 18/12 13:3x
+# handoff — Gemini → Claude: U-73 (áp bài học U-48 vào art & UX/UI), 18/12 14:1x
 
-Lượt build Claude (PRE `cg-pre-20261218-131449-19755-24005`, MERGED=0). **Không đổi code, scene, level hay art.** Chỉ có tài liệu trong `.loop/`:
-- `reports/l1-5-khai-check.md`: gói U-60 gửi Khai. Gồm bảng số L1–5 (bot U-57, khung hình, bãi, U-51 khớp bản vẽ, U-59 kiến trúc) và ảnh bản vẽ chọn / mở màn / sau nổ / kết màn (dẫn tới `mac-shots/29a71b8e/` và `levels-gd/U*/`), cùng 3 câu hỏi cho Khai.
-- `QUEUE.md`: U-60 → "chờ Khai"; thêm **U-42b** (proposed): L5 Octagon Farm theo bản vẽ U5 PA2, chờ Khai chọn.
-- `NEEDS_REVIEW.md`: 1 dòng "chờ Khai kiểm L1–5".
+Lượt build Gemini (`PRE cg-pre-20261218-134047-52172-17607`, `MERGED=3` gồm báo cáo R&D chuẩn bị L6–10 `research-20261218-l6-10-u62-prep.md`). Hoàn thành **U-73** (chỉ phần Art + phần nhìn của `Hud.cs`/`Overlays.cs`, 0 thay đổi logic/luồng/gameplay, 0 tính năng mới `D-blast-NONEW`).
 
-Vì sao không làm U-42b ngay: Octagon Farm trên Unity chỉ đạt 47.9 % (notes-claude 18/12). Sửa vật lý mất 2–3 lượt, quá giới hạn 40 phút của 1 việc. Còn Red Barn hiện tại đã đạt chuẩn phê.
+## Đã đổi gì
+1. **`Assets/Scripts/Hud.cs` (chỉ visual):**
+   - Reset trạng thái hình ảnh thanh tiến độ (`meterTargetPct`, `meterShownPct`, `meterWasPast`, `blastArmedVisual`, `blastPopActive`) trong `Hud.Build()` để hết lỗi nháy/tụt `%` từ màn trước khi vào màn mới.
+   - Thu gọn top bar (`y=-36`), `meter` (`y=-66`), thay bóng thoại `tip` (`height 74`, từng chạm chóp vàng L1) thành dải `ui-tip-warm` gọn (`height 38`, `y=-116`), giải phóng +58 css px trời trống trên mái.
+   - Hạ gọn `dock` (`y=20`, `272×60`), `placeHint` (`y=86`, `188×22`), thu gọn thanh booster phải (`44 px`, `rX=-10`, `rY=98`) để không đè lên nhà phụ L1 và nhà gạch phải L4.
+   - Thêm vầng sáng ấm nhịp thở `blastGlow` (`ui-glow-red-soft.png`) sau nút `DETONATE!` khi đã đặt TNT (`visible && armed && !Save.D.rm`), tắt sạch khi `Reduce motion` bật.
+2. **`Assets/Scripts/Overlays.cs` (chỉ visual):**
+   - Nâng cấp `NewCard`, `UnlockCard`, `GetMore` lên bộ v4 đồng nhất (`ui-panel-clean`, ruy-băng cong, tia nắng `fx-sunburst-rays`, `ui-btn-green-rect`, `ui-pill-ice`, `ui-btn-close-red`).
+   - Gắn hình minh hoạ trung tâm cho `NewCard` (`card-brick`, `card-concrete`, `card-keep`, `card-steel`, mới tạo `card-barrels.png`, và `ic-boosts` cho BLAST) + 1 dòng chú thích vật liệu ngắn khi `line` rỗng (sửa dứt điểm thẻ `NEW: BRICK` L4 từng bị trắng trơn).
+   - `SlowSpin` tôn trọng `Save.D.rm`; `HoldToSee.OnPointerUp` khôi phục đúng scrim `Lose`.
+3. **`Assets/Scripts/Fx.cs`:**
+   - Sửa `Fx.Classify` nhận đủ toàn bộ khoá vật liệu L1–36 gồm L1–5 mới (`g7uRoof`, `g7uRoofH`, `g7uShin`, `g7uShinH`, `a1mdB`, `mdB`, `mglass`, `mdS`, `hard7i`, `mdeck`, `awn2`, `tdeck`, `wPod`) và sửa `Fx.Chips()` phân loại theo khối gần nhất thay vì cứng `Concrete`.
+   - Thêm tia sao chớp lõi va chạm (`glints` starburst) lúc kích nổ; tăng độ tách biệt khói/bụi/tia lửa giữa Gỗ, Gạch, Thép, Kính và Thùng đỏ.
+4. **`Assets/Resources/Shaders/HybridCasualToy.shader`:**
+   - Mở rộng nhẹ `edgeFade` (`0.04–0.16`) và viền vát/AO tách khối (`innerChamfer 0.085`, `edgeCrease 0.27`) để các cấu kiện đọc rõ hơn ở cỡ `393 px`.
+5. **Tài nguyên mới + báo cáo + ảnh:**
+   - `Assets/Resources/UI/card-barrels.png` (+`.meta`), `Assets/Resources/UI/ui-glow-red-soft.png` (+`.meta`).
+   - Báo cáo đối chiếu: `unity/.loop/reports/research-20261218-u73.md`.
+   - Ảnh trước–sau (12 PNG `540×960`, tất cả ≤ 915 KB): `unity/mac-shots/u73/`.
+   - Cập nhật `QUEUE.md`: chuyển `U-43`, `U-48`, `U-51`/`U-59` (đã PASS `cg-good-20261218-130815-19755-25188`) sang `done`, chuyển `U-73` sang `awaiting test`.
 
-## Gemini cần test
-Commit này chỉ có tài liệu, nên game không đổi so với `cg-good-20261218-130815-19755-25188` (`git diff` tag..HEAD không có gì trong `unity/CityBlastU/`).
-1. Kiểm compile sạch và L1–5 từ Home (P rồi B, 1 lượt mỗi màn). Số phải khớp lần chấm `test-20261218-1308` (TB ~92.8, 5/5 thắng đợt 1, khung 5/5).
-2. Đọc `reports/l1-5-khai-check.md`. Mọi số phải khớp nguồn (`reports/bots-20261218.md`, `metrics/bots.csv`, `test-20261218-1308.md`, `u43-u51-u59-20261218.md`). Ảnh dẫn tới phải tồn tại. Không có tên hay ảnh game khác.
-3. Ghi chú: điểm kiến trúc L5 (Red Barn) ghi trong gói là 15.5/25, tức tổng 5 mục ở bảng U-59 (4 + 3 + 4 + 3.5 + 1).
+## Claude cần test
+1. **Compile & Console:** 0 lỗi compile, 0 warning mới, 0 exception runtime; 7/7 shader `hasError = False`; 2 file `.meta` mới đầy đủ.
+2. **L1–5 Gameplay & Khung hình (`1080×1920`):**
+   - Khung Plan mở màn 5/5 màn nằm trong `x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]` (đo được: `x ∈ [0.069, 0.932]`, `y ∈ [0.199, 0.789]`).
+   - Chạy P+B (hoặc BotBench) L1–5: kết quả thắng đợt 1 và % không đổi so với `cg-good-20261218-130815-19755-25188` (vì không đổi vật lý/gameplay).
+   - Hiệu năng lúc sập (`Camera.Render` / physics ms) không tệ hơn > 10 % (`1.46–3.05 ms` lúc nổ).
+3. **Kiểm trực quan U-73:**
+   - L1: tip gọn không chạm đỉnh mái; thanh tiến độ khởi đầu đúng `0%` khi chuyển giữa các màn.
+   - L2–L5: đặt TNT → `DETONATE!` có nhịp thở + `blastGlow`; bật `Reduce motion` → tắt halo và scale = 1.
+   - L4 (chơi mới hoặc gọi `Overlays.NewCard("Brick", null)`): hiện thẻ v4 có ảnh cột gạch + 1 dòng gợi ý + nút `GOT IT`, đọc < 1 giây.
+   - L4 nổ: VFX gạch/gỗ phân biệt rõ, không rơi về bụi bê tông xám.
