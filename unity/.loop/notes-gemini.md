@@ -461,3 +461,36 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Kiểm phần nhìn `U-23b` (`Tutor` trên chip L9) → áp sửa `nearRight` nếu bị cắt mép phải (gộp chỉnh nhẹ khay `PreLevel` L8 `-8 px` theo góp ý `test-20261219-0201.md` §5).
    - Nếu Claude đã dựng màn mới trong `L11–L15` (`U-83`) → làm ngay skin `U-43` + chấm `U-51`/`U-59` (giữ `≤ 3` mã U mỗi lượt).
    - Nếu Khai đã duyệt `U-77c` → triển khai luôn trong lượt.
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 02:5x (`wt-gemini`, đồng bộ `cg-good-20261219-021656-50748-21834`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U, 0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-021656-50748-21834` = `d310fa94`, gồm `U-23b` + `U-61a` PASS; `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini` (`0` xung đột).
+- **Không** sửa `Hud.cs`, `Overlays.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md`, `metrics/*.csv` hay bất kỳ file gameplay nào trong PREP để bảo đảm **`0` xung đột** với lượt Claude đang chạy (`U-61b` sửa `Game.cs`/`Hud.cs` + `U-83` L11 `Clock Spire`).
+- Hạn mức R&D ngày 19/12 đã đạt `2/2` (`research-20261219-u44-U11-15-geom-audit.md` & `research-20261219-mobile-assets-ui-audit.md`) nên không tạo báo cáo R&D mới.
+
+## 2. Đã chuẩn bị trong PREP này: `U-43` skin L11 `Clock Spire` (`CityBackdrop.cs` + `Fx.cs`, 100 % vùng `ART`)
+Đối chiếu `unity/levels-gd/U11/2-ART.md` §3 + `clock-spire-concept.png` với bản dựng `a59afc49` (`g7uClockSpire` + `L11.json`, 167 khối):
+- **Kiểm toán hình học `kdGeo` L11 (`a59afc49`):** `7/7` hình (`box`, `cone`, `cyl`, `ibox`, `icyl`, **`rcone` mới `+0.255112`**, `sph`) đều có thể tích có dấu dương (`outward = True`, `0` mặt lộn) và `basic = False`.
+- **`Assets/Scripts/CityBackdrop.cs` (`SkinLevelMaterials`):** thêm nhánh `isClockSpire = slot == 11 && lvlName.IndexOf("Clock", ...) >= 0` (mở rộng `slot <= 11`, an toàn tuyệt đối no-op nếu chưa có L11 mới):
+  1. **`g7uCsCore` (64 lõi thân tháp gạch `C`, `hide: true`):** gán `tx-brick #EBC4B0 (desat 0.10)` cho mảnh vỡ lõi + `RetintKdMatches` mảng tường `#E2A287 → #C66042` (`spec=0.04`), 64 cửa sổ vòm nhọn `#8794A0 → #4A708D` (`spec=0.14`), trụ góc/phào/vòm đá `#F6F2E9 → #EAE1CF` (`spec=0.04`).
+  2. **`g7uCsHead` (16 lõi phòng đồng hồ & chóp `C`, `hide: true`):** gán `tx-stone #EAE2D0 (desat 0.90)` cho mảnh vỡ lõi + `RetintKdMatches` chóp chính & 4 chóp con `rcone` `#939FAD → #4A586A` (`spec=0.04`, đá phiến lì hết lóa bạc), 4 cửa mái `#838F9D → #3A4656`, viền đồng hồ/gờ/chóp đỉnh vàng `#E3CC87 → #C89B3C` (`spec=0.16`), kim & vạch giờ `#726589 → #343A46` (tương phản cao trên mặt số trắng `#FFFEFC` giữ nguyên), khối đá phòng đồng hồ `#E9E4D7 → #E0D5BF` & `#F6F2E9 → #EDE5D4`.
+  3. **Tầng trệt `C` & dãy 3 nhà phố `P/Q/R` (`slot == 11`):**
+     - `base` → đá `#DCD3C1` + bệ `#E9E4D7 → #DFD5C0`; `a1mdB` → đá gờ `#E6DDCB` (không dính `tx-steel`) + `#F6F2E9 → #EAE1CF`.
+     - `C` (`bk`/`bkw`): gạch ấm `#EAC2AE` ăn khớp thân tháp + cửa kính `#4A708D`, cửa gỗ `z+` `#5E4638`, đá `#DED3BD`/`#EAE1CF`.
+     - `P / Q / R` (`bk`/`bkw`): 3 sắc độ gạch tách căn (`#F6D8CA` / `#F8CFA8` / `#CA8672`), kính cửa sổ `#5684A2`, làm tươi 3 sọc mái hiên đỏ `#D64234` (`P`), xanh dương `#3D7CB2` (`Q`), xanh lá `#3E9974` (`R`) (giữ nguyên sọc trắng `#FBF8F3` & đá góc `#EDE9E2`).
+     - `g7uShin` (mái `P/Q/R`): ngói đất nung ấm `#BA5234` + `RetintKdMatches` `#D4B591 → #C85B38`, `#966A58 → #8C3C24` (giữ nguyên ống khói nhà `Q` `#CC8875/#7F838B/#EDE9E2`).
+  - Kiểm toán tuần tự toàn bộ `RetintKdMatches` bằng Python: **`0` va chạm / `0` ghi đè chéo** (`ALL COLLISION-FREE: True`).
+- **`Assets/Scripts/Fx.cs` (`Classify`):** thêm `g7uCsCore → MatClass.Brick` và `g7uCsHead → MatClass.Stone` để bụi/mảnh văng 3D khớp gạch thân tháp và đá phòng đồng hồ.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning` trên `CityBackdrop.cs` & `Fx.cs` (`0` `.meta` mới).
+2. **Nếu L11 `Clock Spire` đã PASS trên `ws-unity`:**
+   - Mở L11 (`App.PlayLevel(10)`), kiểm & chụp `unity/mac-shots/u43-L11/L11-{plan,mid1,mid2,end}.png`:
+     - Plan: kiểm khung `x 0.05–0.95, y 0.10–0.90`, `maxFog = 0.0 %`, `Camera.Render < 3 ms`; xác nhận `64/64 g7uCsCore` (`tx-brick`), `16/16 g7uCsHead` (`tx-stone`), chóp chính + 4 `rcone` đá phiến lì `#4A586A` không lộn mặt, mặt đồng hồ trắng + kim `#343A46` + viền vàng `#C89B3C` đọc rõ ở `393 px`, 3 nhà `P/Q/R` tách sắc độ + mái ngói đỏ + mái hiên sọc đỏ/xanh dương/xanh lá, ống khói `Q` giữ nguyên màu.
+     - Collapse (4 TNT chân giữa `C:x+` + BLAST): xác nhận mảnh vỡ thân `g7uCsCore` ra gạch đỏ + bụi gạch, phòng đồng hồ `g7uCsHead` vỡ ra đá kem + bụi đá sáng, camera đứng yên `Δpos = 0.0000 m`, `0` lỗi Console.
+   - Chấm `U-51` & `U-59` L11 vào `unity/.loop/metrics/feedback.csv`, viết `unity/.loop/reports/research-20261219-u43-L11.md`, cập nhật `QUEUE.md` & `handoff.md`.
+3. Kiểm xem Khai đã duyệt việc nào trong nhóm `proposed` (`U-77c`, `U-89`, `U-90`, `U-38`) chưa; nếu có thì làm thêm tối đa tổng `≤ 3` mã U/lượt.

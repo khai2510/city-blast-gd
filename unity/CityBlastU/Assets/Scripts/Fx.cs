@@ -1106,10 +1106,10 @@ namespace CityBlast
                 case "g7uShin": case "g7uShinH": case "awn2": case "kroof": case "kroofN": case "kroofW":
                     return MatClass.RoofTile;
                 case "brick": case "gate": case "bbrick": case "terra": case "bk": case "bkw":
-                case "g7bk": case "g7bkw": case "a1mdB": case "mdB": case "g7uChCore": case "g7uWgCore": case "g7uTwCore":
+                case "g7bk": case "g7bkw": case "a1mdB": case "mdB": case "g7uChCore": case "g7uWgCore": case "g7uTwCore": case "g7uCsCore":
                     return MatClass.Brick;
                 case "stone": case "entab": case "ashlar": case "sand": case "lime": case "colm": case "plinth": case "slate":
-                case "g7uBkCore": case "g7uWgHead":
+                case "g7uBkCore": case "g7uWgHead": case "g7uCsHead":
                     return MatClass.Stone;
                 case "timber": case "post": case "crate": case "bwood": case "bboard": case "rtank": case "screen": case "hedge":
                 case "wpost": case "wfloor": case "wwall": case "wPod": case "g7post": case "mdW": case "tdeck":
