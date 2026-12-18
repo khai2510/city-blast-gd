@@ -14,7 +14,19 @@ Lead chép sang `city-blast/levels-gd/U1..U5/` khi duyệt (hoặc Khai đổi l
 | 4 | U4 | Pile Light | Two nearby legs topple the lighthouse. | hải đăng khung gỗ lục giác 6 chân, nhà gác đèn gạch | hải đăng 31 m + 2 nhà gạch 15 m | một hàng dọc kè | gỗ + **gạch (mới)** | 10 (7) | N |
 | 5 | U5 | Octagon Farm | Each silo needs two legs on one side. | nhà kho bát giác nông trại thế kỷ 19 + silo gỗ ván đai | 4 silo 30/24 m + nhà kho 18 m | vành cung trước kho (U-46) | gỗ + gạch | 11 (8) | N, rương 5/5 |
 
-Chung cho cả 5 màn:
+### L6–10 (U-62 / U-76, phiếu 18/12 PREP; luật Khai 14:4x: trên đất, chắc, nhiều bom; chưa có bản vẽ → Gemini U-65 vẽ 3 PA)
+| Slot | Mã | Tên | Bài học (ftip) | Cảm hứng | Toà | Vật liệu | TNT kho (mẫu) | Bậc |
+|---|---|---|---|---|---|---|---|---|
+| 6 | U6 | Leaning Bell | Drop the tall tower onto the row. | tháp chuông tròn nghiêng nhiều vòng cột (LANDMARKS #3) + dãy phố gạch | tháp 45 m + 4 nhà 15–18 m | gạch + gỗ | 20 (14–15) | N |
+| 7 | U7 | Mill Chimneys | Tall chimneys fall far: aim them at the sheds. | xưởng dệt gạch mái răng cưa + 3 ống khói | ống khói 42/38/34 m + xưởng 16 m + 2 lán 12 m | gạch + gỗ | 24 (15) | Nghỉ |
+| 8 | U8 | Star Fort | Brick is tough: stack TNT on one corner tower. | pháo đài tường dày, 4 tháp góc, tháp giữ (LANDMARKS #9) | tháp giữ 45 m + 4 tháp góc 22 m + tường 12 m | gạch | 22 (19–20) | **Khó** |
+| 9 | U9 | Wedge Tower | Swing the Ball at the heavy top. | toà "bàn là" tam giác mũi nhọn (LANDMARKS #4) | toà 45 m + 2 nhà 16 m | gạch + gỗ | 20 + Ball (13–14 + Ball) | Nghỉ, dạy Wrecking Ball |
+| 10 | U10 | Twin Bridge | Clear the front, then blast again. | tháp đôi nối cầu (LANDMARKS #7) sau dãy chợ vòm | 2 tháp 45 m + cầu + chợ 14 m | gạch + gỗ + kính | 26 (8 + 11) | Dạy nhiều đợt |
+Đường TNT kho 22 (L5) → 20 / 24 / 22 / 20 / 26: không tụt gắt (U-71 insight 2); độ khó L8 từ gạch cứng cần dồn, không bóp bom.
+Mọi toà trên đất; không bài học chân (U-76). Gạch có vai rõ ở cả 5 màn (insight 3). Không thùng đỏ / toà xanh / `hit7` / `drop7`.
+Chiều cao: chặng gạch ≥ 45 m cho toà chính (RULES §4); khung Plan 1080×1920 là cổng FAIL → đo trên Unity trước khi gửi chấm, tràn thì hạ chiều cao trước, không đổi bố cục.
+
+Chung cho cả 5 màn (L1–5):
 - Pad tâm (0, 0), mọi góc toà ≤ 17.7 m; khe giữa toà ≥ 2.5 m; ≤ 450 khối / màn; toà cao nhất ≥ 30 m (chặng gỗ), toà khác ≥ 12 m (gạch ≥ 15 m).
 - Chân / cột cách nhau ≥ 5.5 m ở chỗ bài học cần "mỗi quả một chân" (tầm 1 TNT 3.8 m: < 5 m thì gãy theo cặp). U1 cố ý 4.6 m theo hàng (L1: 1 quả gãy 2 cột), 6.2 m giữa hai hàng.
 - **Số Unity (U-53, RuleBench 17/12, `unity/.loop/reports/research-20261217-u53.md`):** tầm giết 1 TNT tính từ mặt khối: gỗ 3.3 m · gạch 2.5 m (1/3 chân gạch sống sót quả của chính nó) · bê tông 1.8 m. Mỗi quả một chân: tâm–tâm ≥ 5.5 m (≤ 7 % gãy kèm). Gãy theo cặp: chỉ chắc khi mặt cột kia ≤ 3 m từ TNT (gỗ); 4.6 m tâm–tâm với TNT ở mặt ngoài: 0/5 gãy cặp → U1 cần cột gần hơn (≤ 3.8 m) hoặc bài học đặt TNT giữa hai cột.
