@@ -565,3 +565,8 @@
 - Kiểm lượt build (thêm vào mục U-78 trên): L4/L5 nổ, `debris.Count` đỉnh ≤ 420 không tràn trong 1.5 s đầu; nhìn tấm gỗ/mái vẫn vỡ thành thanh/viên; Camera.Render < 3 ms với cả Fx + Debris.
   Nếu vẫn rối: `Debris.perBlastMax = 0` (tắt Spall, để Fx.Blast lo). Nếu quá thưa: trả 24.
 - Hết việc PREP được: U-62 chờ U-65 (bản vẽ Gemini); U-46/U-58/U-60 chờ Lead/Khai; U-74 làm cùng U-62.
+
+## 2026-12-18 ~17:4x PREP: không đổi, không có việc ready mới
+- STATE: `commit_awaiting_verdict: none`, tag good `cg-good-20261218-163643-43147-12794` đã gộp (Already up to date). Không gộp ws-unity.
+- U-75b (`bfa7f255`) + U-78 (`3661a46c`, `fcdef216`) đã chuẩn bị, chờ compile/kiểm lượt build (kế hoạch ở mục 16:4x + 17:2x).
+- U-62 chờ U-65 (bản vẽ Gemini, gate0 U6–U10); U-74 làm cùng U-62; U-46/U-58/U-60 chờ Lead/Khai → hết việc PREP.
