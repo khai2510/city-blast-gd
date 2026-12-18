@@ -18,7 +18,7 @@ Shader "CityBlast/CitySkyBand"
 
         Pass
         {
-            Cull Off
+            Cull Back
             ZWrite Off
             ZTest LEqual
             Blend SrcAlpha OneMinusSrcAlpha

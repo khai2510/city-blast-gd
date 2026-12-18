@@ -35,3 +35,17 @@
 - **Việc lượt `GO ROLE=build` kế tiếp cần kiểm bằng Unity MCP:**
   1. Nếu Claude đã xong `U-42b` (L5 `Octagon Farm`) hoặc spec `U-62` (L6–10): ưu tiên việc Art `ready` tương ứng (`U-51`/`U-59` L5 hoặc bản vẽ 3 PA U6–U10).
   2. Nếu chưa có việc Art `ready`: hoàn tất Bước 2 của `research-20261218-m3-visual-fx-audit.md` bằng Unity MCP (chụp 6 ảnh sau `U-43` cho `L11/L18/L23/L25/L30/L34` vào `mac-shots/rd-20261218/`, đo `Camera.Render` ms trên `L13/L15/L30`, kiểm `pendingSimSync` khi chuyển màn `L1 → L30`, thêm ≤ 3 đề xuất `proposed` vào `QUEUE.md`) và chạy lại **`U-45`** (chơi thật 3 lượt/màn L1–5 trên build mới ghi `runs.csv`).
+
+## PREP 2026-12-18 12:55 (sửa dứt điểm FAIL `test-20261218-1236.md` cho `U-43` trên `wt-gemini`, không Unity MCP)
+- **Nguyên nhân FAIL `118e0976` (reverted về `cg-pre-20261218-121516`):** `CityBackdrop.cs` thu `skyR` xuống `max(168, curLotR * 5.0)` (L5 ≈ `190.3 m`), trong khi camera kết L5 lùi ra bán kính ngang `211 m` (> `skyR`), cộng với `CitySkyBand.shader` đang để `Cull Off` → mặt ngoài hình trụ trời đè xanh lam lên 1/3 dưới màn hình (`118e0976/L5-end.png`). Toàn bộ phần còn lại của `U-43` (compile 0 lỗi/0 warning, P+B L1–5, khung hình 5/5, hình khối & trung cảnh L1–4, report sạch) đều đạt.
+- **Đã chuẩn bị & commit vào `wt-gemini` (chỉ 5 file vùng Art đã có `.meta`, không sửa `QUEUE.md`/`NEEDS_REVIEW.md`/`handoff.md`/`feedback.csv` để tránh xung đột với lượt build của Claude):**
+  1. `Assets/Resources/Shaders/CitySkyBand.shader`: đổi `Cull Off` → `Cull Back` (hình trụ `BuildCylinderBand` quấn thuận chiều nhìn từ trong ra; loại bỏ tuyệt đối mặt ngoài dù người chơi zoom hết cỡ `zMax = 2.0×`).
+  2. `Assets/Scripts/CityBackdrop.cs`: dựng lại đầy đủ `U-43` (vật liệu L1–5 đúng bản vẽ `U-41`/`U-49`, trung cảnh nhà phố 3 lớp + 2 dải cây công viên, `propMesh.bounds` nới `520 m`), đồng thời nâng `skyR = Mathf.Max(235f, curLotR * 7.2f)` (L1–4 = `235 m`, L5 = `274.3 m` > `211 m`, L13 = `295.2 m`, L25 = `280.8 m` > `274 m`), `skyH = skyR * 0.44f`, `yBase = -2.4f`.
+  3. `Assets/Scripts/CameraRig.cs`: nâng `cam.farClipPlane` từ `600f` lên `Mathf.Max(850f, end + 250f)` (giữ nguyên toàn bộ chữ ký public, fog và khung hình) để đường chân trời xa không bao giờ bị cắt kể cả ở màn rộng L13/L25 khi zoom xa.
+  4. `Assets/Resources/Shaders/HybridCasualToy.shader`: khôi phục `_TexDesat` (mặc định `0.0`, không ảnh hưởng màn ngoài L1–5).
+  5. `Assets/Resources/Shaders/SoftSandPad.shader`: khôi phục bóng đổ thật (`Queue=Geometry+10`, `SHADOW_ATTENUATION`) và tăng nhẹ độ đậm bóng trên cát (`(0.70, 0.61, 0.50)` thay vì `(0.76, 0.68, 0.58)`) theo nhận xét `test-20261218-1236.md`.
+- **Việc lượt `GO ROLE=build` kế tiếp cần làm bằng Unity MCP (giữ ≤ 3 mã U: `U-43`, `U-51`, `U-59`):**
+  1. `refresh_unity` → kiểm compile 0 lỗi / 0 warning, 7/7 shader `hasError = False`.
+  2. Chụp ảnh xác minh sửa FAIL: `L1..L5` (`plan`/`mid`/`end`, đặc biệt kiểm mắt `L5-end.png` 100 % cỏ xanh ở 1/3 dưới + đường chân trời phía trên nguyên vẹn), cộng thêm kiểm `end` (và/hoặc zoom out `zMax = 2.0×`) trên màn rộng `L25` và `L33` vào `unity/mac-shots/u43/`.
+  3. Đo khung hình Plan (`x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]`) và `Camera.Render` ms (`≥ 55 fps`) trên L1–L5.
+  4. Cập nhật lại báo cáo `u43-u51-u59-20261218.md`, `feedback.csv` (5 dòng `U-51`/`U-59`), `QUEUE.md`, `NEEDS_REVIEW.md` (1 dòng quyền `gdrive.create` cho `U-48`), và `handoff.md`, rồi commit + `relay.sh gemini-done`.

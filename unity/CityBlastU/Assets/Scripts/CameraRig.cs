@@ -58,7 +58,7 @@ namespace CityBlast
 
         readonly List<Bounds> boxes = new List<Bounds>();
 
-        public void Setup(Camera c) { cam = c; cam.fieldOfView = FOV; cam.farClipPlane = 600f; }
+        public void Setup(Camera c) { cam = c; cam.fieldOfView = FOV; cam.farClipPlane = 850f; }
 
         // ------------------------------------------------------------------ framing
         public void Frame(Sim sim, bool animate)
@@ -299,7 +299,7 @@ namespace CityBlast
             float end = start + span;
             fogWrittenStart = RenderSettings.fogStartDistance = start;
             fogWrittenEnd = RenderSettings.fogEndDistance = end;
-            if (cam != null) cam.farClipPlane = Mathf.Max(600f, end + 100f);
+            if (cam != null) cam.farClipPlane = Mathf.Max(850f, end + 250f);
         }
 
         // Web Q3 q3Dolly(): live bounding box of falling blocks + fragments (clamped to lotBounds +/- 14 m so far flyers never yank camera)

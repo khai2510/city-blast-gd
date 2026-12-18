@@ -58,6 +58,10 @@ namespace CityBlast
         readonly List<Material> jacketMats = new List<Material>();
         readonly List<Material> houseWallMats = new List<Material>();
         readonly List<Material> houseRoofMats = new List<Material>();
+        readonly List<Material> farHouseWallMats = new List<Material>();
+        readonly List<Material> farHouseRoofMats = new List<Material>();
+        readonly Dictionary<string, Material> skinMatCache = new Dictionary<string, Material>();
+        readonly Dictionary<string, Texture2D> skinTexCache = new Dictionary<string, Texture2D>();
         readonly List<GameObject> dynamicPieces = new List<GameObject>();
         readonly List<Mesh> ownedMeshes = new List<Mesh>();
         readonly List<Transform> cloudNodes = new List<Transform>();
@@ -132,8 +136,8 @@ namespace CityBlast
             matDarkPants = MakeMat(new Color32(0x2E, 0x3A, 0x52, 255), null, Vector2.one);
             matHelmetYel = MakeMat(new Color32(0xFF, 0xC6, 0x24, 255), null, Vector2.one);
             matHelmetWht = MakeMat(new Color32(0xF4, 0xF7, 0xFB, 255), null, Vector2.one);
-            matHouseTrim = MakeMat(new Color32(0xF6, 0xEF, 0xE2, 255), null, Vector2.one);
-            matHouseWin = MakeMat(new Color32(0x6D, 0xA8, 0xD6, 255), null, Vector2.one);
+            matHouseTrim = MakeMat(new Color32(0xF2, 0xEC, 0xE0, 255), null, Vector2.one);
+            matHouseWin = MakeMat(new Color32(0x78, 0x9F, 0xBC, 255), null, Vector2.one);
 
             jacketMats.Add(MakeMat(new Color32(0xF2, 0x6A, 0x2E, 255), null, Vector2.one)); // safety orange
             jacketMats.Add(MakeMat(new Color32(0x2F, 0x8C, 0xE8, 255), null, Vector2.one)); // sky jacket
@@ -141,14 +145,25 @@ namespace CityBlast
             jacketMats.Add(MakeMat(new Color32(0x46, 0xB8, 0x6A, 255), null, Vector2.one)); // emerald vest
             jacketMats.Add(MakeMat(new Color32(0xFF, 0xB8, 0x2E, 255), null, Vector2.one)); // hi-vis amber
 
-            houseWallMats.Add(MakeMat(new Color32(0xF4, 0xDF, 0xC0, 255), null, Vector2.one)); // warm cream
-            houseWallMats.Add(MakeMat(new Color32(0xEB, 0xC2, 0xA4, 255), null, Vector2.one)); // soft apricot
-            houseWallMats.Add(MakeMat(new Color32(0xE0, 0xE8, 0xF0, 255), null, Vector2.one)); // airy pastel blue
-            houseWallMats.Add(MakeMat(new Color32(0xE8, 0xD4, 0xC4, 255), null, Vector2.one)); // sand plaster
+            // Soft atmospheric pastel neighborhood tones (never compete visually with hero buildings)
+            houseWallMats.Add(MakeMat(new Color32(0xEE, 0xE4, 0xD2, 255), null, Vector2.one)); // warm cream
+            houseWallMats.Add(MakeMat(new Color32(0xE8, 0xD6, 0xC6, 255), null, Vector2.one)); // muted apricot
+            houseWallMats.Add(MakeMat(new Color32(0xDC, 0xE5, 0xEC, 255), null, Vector2.one)); // airy pastel blue
+            houseWallMats.Add(MakeMat(new Color32(0xE1, 0xE7, 0xDC, 255), null, Vector2.one)); // soft sage plaster
+            houseWallMats.Add(MakeMat(new Color32(0xE6, 0xDC, 0xCE, 255), null, Vector2.one)); // sand stucco
 
-            houseRoofMats.Add(MakeMat(new Color32(0xC8, 0x62, 0x46, 255), null, Vector2.one)); // terracotta
-            houseRoofMats.Add(MakeMat(new Color32(0x5A, 0x76, 0x98, 255), null, Vector2.one)); // slate blue
-            houseRoofMats.Add(MakeMat(new Color32(0x66, 0x9C, 0x6C, 255), null, Vector2.one)); // sage roof
+            houseRoofMats.Add(MakeMat(new Color32(0xB8, 0x6B, 0x56, 255), null, Vector2.one)); // muted terracotta
+            houseRoofMats.Add(MakeMat(new Color32(0x67, 0x7E, 0x96, 255), null, Vector2.one)); // dusty slate blue
+            houseRoofMats.Add(MakeMat(new Color32(0x6E, 0x94, 0x74, 255), null, Vector2.one)); // soft sage roof
+            houseRoofMats.Add(MakeMat(new Color32(0xA6, 0x84, 0x63, 255), null, Vector2.one)); // warm muted cedar
+
+            // Softly sky-hazed far-midground town tones so distant blocks recede behind hero silhouettes
+            farHouseWallMats.Add(MakeMat(new Color32(0xD8, 0xDF, 0xDF, 255), null, Vector2.one)); // hazy warm mist
+            farHouseWallMats.Add(MakeMat(new Color32(0xD0, 0xDC, 0xE6, 255), null, Vector2.one)); // hazy sky plaster
+            farHouseWallMats.Add(MakeMat(new Color32(0xD5, 0xDF, 0xD6, 255), null, Vector2.one)); // hazy sage
+            farHouseRoofMats.Add(MakeMat(new Color32(0x9E, 0x82, 0x7B, 255), null, Vector2.one)); // misty terracotta
+            farHouseRoofMats.Add(MakeMat(new Color32(0x7B, 0x93, 0xA8, 255), null, Vector2.one)); // misty slate
+            farHouseRoofMats.Add(MakeMat(new Color32(0x7F, 0x9E, 0x88, 255), null, Vector2.one)); // misty sage
 
             // Refresh Lawn tiling slightly so wildflowers look lush and crisp at phone scale
             var lawnTr = transform.Find("Lawn");
@@ -209,6 +224,8 @@ namespace CityBlast
                         curSeed = newSeed;
                         BuildScene();
                     }
+                    // U-43: purely visual architectural material polish for L1-5 (zero physics/collider/logic edits)
+                    SkinLevelMaterials(sim);
                 }
             }
 
@@ -239,6 +256,10 @@ namespace CityBlast
         void OnDestroy()
         {
             ClearDynamic();
+            foreach (var kv in skinMatCache)
+                if (kv.Value != null) Destroy(kv.Value);
+            skinMatCache.Clear();
+            skinTexCache.Clear();
             if (icoMesh != null) { Destroy(icoMesh); icoMesh = null; }
             if (blobTex != null) { Destroy(blobTex); blobTex = null; }
         }
@@ -255,10 +276,10 @@ namespace CityBlast
             Vector3 fwd = new Vector3(Mathf.Sin(curYaw), 0f, Mathf.Cos(curYaw));
             Vector3 right = new Vector3(Mathf.Cos(curYaw), 0f, -Mathf.Sin(curYaw));
 
-            // 1) 360-deg sky + pastel city skyline cylinder
-            float skyR = Mathf.Max(230f, curLotR * 6.5f);
-            float skyH = skyR * 0.42f;
-            var skyMesh = BuildCylinderBand(skyR, skyH, -1.6f, 64);
+            // 1) 360-deg sky + pastel city skyline cylinder (always wider than max collapse/dolly camera radius + Cull Back)
+            float skyR = Mathf.Max(235f, curLotR * 7.2f);
+            float skyH = skyR * 0.44f;
+            var skyMesh = BuildCylinderBand(skyR, skyH, -2.4f, 64);
             var skyGo = AddMesh("SkylineBand", skyMesh, Vector3.zero, Vector3.one, matSkyBand, false, false);
             skyGo.transform.localRotation = Quaternion.Euler(0f, curYaw * Mathf.Rad2Deg + 18f, 0f);
 
@@ -428,6 +449,20 @@ namespace CityBlast
                 EmitProp((i % 2 == 0) ? "tree2" : "tree1", ToWorld( uOff, sideVs[i] + 1.2f), NextF(1.05f, 1.32f), true, true);
             }
 
+            // U-43: Midground park tree belts behind the neighborhood rows (same 1 batched draw call, eliminates empty green void!)
+            float vMidGrove1 = vTrees + 24.5f;
+            for (float u = -fenceSpan * 1.25f; u <= fenceSpan * 1.25f; u += NextF(7.5f, 11.2f))
+            {
+                string tk = (rng.NextDouble() < 0.45) ? "tree1" : ((rng.NextDouble() < 0.78) ? "tree2" : "tree3");
+                EmitProp(tk, ToWorld(u, vMidGrove1 + NextF(-2.5f, 5.5f)), NextF(1.45f, 1.95f), rng.NextDouble() < 0.5, false);
+            }
+            float vMidGrove2 = vTrees + 48.0f;
+            for (float u = -fenceSpan * 1.55f; u <= fenceSpan * 1.55f; u += NextF(9.0f, 13.5f))
+            {
+                string tk = (rng.NextDouble() < 0.50) ? "tree1" : "tree2";
+                EmitProp(tk, ToWorld(u, vMidGrove2 + NextF(-3.0f, 8.0f)), NextF(1.75f, 2.35f), rng.NextDouble() < 0.5, false);
+            }
+
             // Emit batched atlas mesh + shadow blob mesh (2 draw calls total for all ~70+ props!)
             if (sprV.Count > 0)
             {
@@ -437,7 +472,7 @@ namespace CityBlast
                 propMesh.SetUVs(1, sprUV2);
                 propMesh.SetColors(sprCol);
                 propMesh.SetTriangles(sprT, 0);
-                propMesh.bounds = new Bounds(Vector3.zero, new Vector3(400f, 80f, 400f));
+                propMesh.bounds = new Bounds(Vector3.zero, new Vector3(520f, 100f, 520f));
                 ownedMeshes.Add(propMesh);
                 AddMesh("AtlasProps", propMesh, Vector3.zero, Vector3.one, matAtlas, false, false);
             }
@@ -464,20 +499,44 @@ namespace CityBlast
                 PropCount++;
             }
 
-            // 6) Distant low-rise pastel 3D neighborhood houses tucked behind the left/right tree line (city depth)
-            float vHouses = vTrees + 14.5f;
-            float houseInnerU = Mathf.Max(18f, curLotR * 0.85f);
+            // 6) Layered pastel 3D neighborhood behind the tree line (U-43: fills midground depth cleanly to skyline)
+            float vHouses1 = vTrees + 13.5f;
+            float houseInnerU = Mathf.Max(15.5f, curLotR * 0.78f);
             for (int side = -1; side <= 1; side += 2)
             {
-                for (int k = 0; k < 3; k++)
+                for (int k = 0; k < 4; k++)
                 {
-                    float hu = side * (houseInnerU + k * 14.5f + NextF(-1.5f, 2.0f));
-                    float hv = vHouses + NextF(-2.5f, 5.5f);
-                    float hw = NextF(6.2f, 9.0f);
-                    float hh = NextF(5.5f, 9.2f);
+                    float hu = side * (houseInnerU + k * 14.0f + NextF(-1.4f, 1.8f));
+                    float hv = vHouses1 + NextF(-2.0f, 4.8f);
+                    float hw = NextF(6.4f, 9.2f);
+                    float hh = NextF(5.2f, 8.4f);
                     float hd = NextF(5.8f, 7.6f);
-                    SpawnDistantHouse(ToWorld(hu, hv), roadRot, hw, hh, hd, (side < 0 ? 0 : 3) + k);
+                    SpawnDistantHouse(ToWorld(hu, hv), roadRot, hw, hh, hd, (side < 0 ? 0 : 4) + k, false);
                 }
+            }
+            // Second midground town row (leaves clean park-tree vista behind central hero spire so silhouettes stay razor sharp)
+            float vHouses2 = vTrees + 34.5f;
+            float[] row2Us = { -66f, -50f, -35f, -21f, 21f, 35f, 50f, 66f };
+            for (int k = 0; k < row2Us.Length; k++)
+            {
+                float hu = row2Us[k] + NextF(-1.8f, 1.8f);
+                float hv = vHouses2 + NextF(-3.0f, 5.5f);
+                float hw = NextF(7.0f, 10.0f);
+                float hh = NextF(6.0f, 9.6f);
+                float hd = NextF(6.2f, 8.0f);
+                SpawnDistantHouse(ToWorld(hu, hv), roadRot, hw, hh, hd, 8 + k, true);
+            }
+            // Third soft horizon town silhouettes (flanks only — center stays open green park into pastel city skyline)
+            float vHouses3 = vTrees + 58.0f;
+            float[] row3Us = { -78f, -58f, -40f, -25f, 25f, 40f, 58f, 78f };
+            for (int k = 0; k < row3Us.Length; k++)
+            {
+                float hu = row3Us[k] + NextF(-2.5f, 2.5f);
+                float hv = vHouses3 + NextF(-4.0f, 7.0f);
+                float hw = NextF(8.5f, 12.5f);
+                float hh = NextF(7.5f, 12.5f);
+                float hd = NextF(7.0f, 9.0f);
+                SpawnDistantHouse(ToWorld(hu, hv), roadRot, hw, hh, hd, 18 + k, true);
             }
 
             // 7) Subtle 3D puffy clouds floating high in the sky
@@ -506,7 +565,7 @@ namespace CityBlast
             AddChild(g.transform, icoMesh,  new Vector3(0f, 1.72f, 0f), new Vector3(0.30f, 0.16f, 0.30f), (idx % 2 == 0) ? matHelmetYel : matHelmetWht);
         }
 
-        void SpawnDistantHouse(Vector3 pos, Quaternion rot, float w, float h, float d, int idx)
+        void SpawnDistantHouse(Vector3 pos, Quaternion rot, float w, float h, float d, int idx, bool farRow)
         {
             var g = new GameObject("CityHouse_" + idx);
             g.transform.SetParent(root.transform, false);
@@ -514,20 +573,174 @@ namespace CityBlast
             g.transform.localRotation = rot;
             dynamicPieces.Add(g);
 
-            Material wallM = houseWallMats[idx % houseWallMats.Count];
-            Material roofM = houseRoofMats[idx % houseRoofMats.Count];
-            AddChild(g.transform, cubeMesh, new Vector3(0f, h * 0.5f, 0f), new Vector3(w, h, d), wallM);
-            AddChild(g.transform, cubeMesh, new Vector3(0f, h + 0.25f, 0f), new Vector3(w + 0.5f, 0.5f, d + 0.5f), matHouseTrim);
-            AddChild(g.transform, cubeMesh, new Vector3(0f, h + 1.05f, 0f), new Vector3(w * 0.84f, 1.15f, d * 0.84f), roofM);
-            // Simple recessed window strips facing the road
-            int floors = Mathf.Clamp(Mathf.FloorToInt(h / 2.8f), 1, 3);
+            Material wallM = farRow ? farHouseWallMats[idx % farHouseWallMats.Count] : houseWallMats[idx % houseWallMats.Count];
+            Material roofM = farRow ? farHouseRoofMats[idx % farHouseRoofMats.Count] : houseRoofMats[idx % houseRoofMats.Count];
+            bool cast = !farRow;
+            AddChild(g.transform, cubeMesh, new Vector3(0f, h * 0.5f, 0f), new Vector3(w, h, d), wallM, cast, !farRow);
+            // Crisp cornice eave + stepped pitched roof silhouette (more architectural than a flat cube)
+            AddChild(g.transform, cubeMesh, new Vector3(0f, h + 0.22f, 0f), new Vector3(w + 0.65f, 0.44f, d + 0.65f), matHouseTrim, cast, !farRow);
+            AddChild(g.transform, cubeMesh, new Vector3(0f, h + 0.90f, 0f), new Vector3(w * 0.90f, 0.92f, d * 0.86f), roofM, cast, false);
+            AddChild(g.transform, cubeMesh, new Vector3(0f, h + 1.66f, 0f), new Vector3(w * 0.66f, 0.72f, d * 0.58f), roofM, false, false);
+            if (!farRow && (idx % 2 == 0))
+                AddChild(g.transform, cubeMesh, new Vector3(w * 0.26f, h + 2.15f, d * 0.14f), new Vector3(0.85f, 1.35f, 0.85f), matHouseTrim, false, false);
+            // Subtle architectural windows facing the demolition lot
+            int floors = Mathf.Clamp(Mathf.FloorToInt(h / 2.8f), 1, farRow ? 4 : 3);
+            int cols = w > 9.0f ? 3 : 2;
             for (int f = 0; f < floors; f++)
             {
-                float wy = 1.6f + f * 2.5f;
-                AddChild(g.transform, cubeMesh, new Vector3(-w * 0.24f, wy, -d * 0.5f - 0.04f), new Vector3(1.1f, 1.1f, 0.08f), matHouseWin);
-                AddChild(g.transform, cubeMesh, new Vector3( w * 0.24f, wy, -d * 0.5f - 0.04f), new Vector3(1.1f, 1.1f, 0.08f), matHouseWin);
+                float wy = 1.65f + f * 2.45f;
+                if (wy > h - 0.9f) break;
+                for (int c = 0; c < cols; c++)
+                {
+                    float wx = cols == 2 ? (c == 0 ? -w * 0.23f : w * 0.23f) : (c - 1) * (w * 0.28f);
+                    AddChild(g.transform, cubeMesh, new Vector3(wx, wy, -d * 0.5f - 0.04f), new Vector3(0.95f, 1.15f, 0.08f), matHouseWin, false, false);
+                }
             }
         }
+
+        // U-43: Architectural material & color polish for L1-5 (purely visual MeshRenderer skinning, matches U-41/U-49 2-ART.md)
+        void SkinLevelMaterials(Sim sim)
+        {
+            if (sim == null || sim.L == null || sim.blocks == null) return;
+            int slot = sim.L.slot;
+            if (slot < 1 || slot > 5) return;
+            string lvlName = sim.L.name ?? "";
+            bool isOctagon = lvlName.IndexOf("Octagon", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var m = sim.blocks[i];
+                if (m == null || m.mr == null || m.def == null || m.keep || m.prop || m.def.glass || m.def.hide) continue;
+                string k = m.def.key ?? "";
+                Material skin = null;
+
+                if (slot == 1) // Pillar Stage: deep russet stilts, honey wood pavilion, slate blue-grey curved roofs
+                {
+                    if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDF, 0xD2, 0xBA), 0.92f);
+                    else if (k == "wpost")
+                    {
+                        bool groundStilt = (m.spawn.z < 3f && m.spawn.y < 12.6f) || (m.spawn.z >= 3f && m.spawn.y < 5.3f);
+                        skin = groundStilt
+                            ? GetSkinMat("tx-wood", Hex32(0x8D, 0x47, 0x2E), 0.88f)
+                            : GetSkinMat("tx-wood", Hex32(0xB4, 0x6F, 0x3E), 0.65f);
+                    }
+                    else if (k == "mdW" || k == "wPod") skin = GetSkinMat("tx-wood", Hex32(0xA8, 0x69, 0x3C), 0.62f);
+                    else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xE8, 0xC3, 0x8B), 0.42f);
+                    else if (k == "g7uRoof" || k == "g7uRoofH") skin = GetSkinMat("tx-stone", Hex32(0x4E, 0x65, 0x7A), 0.95f);
+
+                    // Harmonize pale slate kd curved eaves into rich cohesive East-Asian roof slate
+                    if (m.go != null && (k == "g7uRoof" || k == "g7uRoofH" || k == "mdW"))
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x9A, 0xA9), 0.14f, Hex32(0x5A, 0x72, 0x87));
+                }
+                else if (slot == 2) // Spire Belfry: dark russet 4 legs, weathered dark shingle spire/roofs, warm log church & cottages
+                {
+                    if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xB8), 0.92f);
+                    else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0x86, 0x40, 0x28), 0.88f);
+                    else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0x8E, 0x5B, 0x37), 0.72f);
+                    else if (k == "wwall")
+                    {
+                        bool towerShaft = Mathf.Abs(m.spawn.x) < 4.5f && m.spawn.z < -4.0f && m.spawn.y > 7.5f;
+                        bool sideCottage = Mathf.Abs(m.spawn.x) >= 6.5f;
+                        if (towerShaft) skin = GetSkinMat("tx-stone", Hex32(0x74, 0x54, 0x3F), 0.95f);
+                        else if (sideCottage) skin = GetSkinMat("tx-wood", Hex32(0xD4, 0xA7, 0x6F), 0.45f);
+                        else skin = GetSkinMat("tx-wood", Hex32(0xBE, 0x83, 0x4E), 0.55f);
+                    }
+                    else if (k == "g7uShin" || k == "g7uShinH") skin = GetSkinMat("tx-stone", Hex32(0x55, 0x3C, 0x2E), 0.96f, 0.54f, 0.02f);
+                }
+                else if (slot == 3) // Clock House: crisp Nordic cream-white clapboard, deep slate tower legs, terracotta-red metal roofs
+                {
+                    if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD2, 0xC0), 0.92f);
+                    else if (k == "wpost")
+                    {
+                        bool towerLeg = Mathf.Abs(m.spawn.x) < 4.5f && m.spawn.y < 6.5f;
+                        skin = towerLeg
+                            ? GetSkinMat("tx-wood", Hex32(0x41, 0x55, 0x69), 0.96f)
+                            : GetSkinMat("tx-wood", Hex32(0x57, 0x6C, 0x80), 0.95f);
+                    }
+                    else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xF5, 0xF0, 0xE3), 1.00f);
+                    else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0x7E, 0x8C, 0x99), 0.92f);
+                    else if (k == "g7uRoof" || k == "g7uShin") skin = GetSkinMat("tx-stone", Hex32(0xCA, 0x49, 0x3A), 0.96f);
+
+                    if (m.go != null && (k == "g7uRoof" || k == "g7uShin"))
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE4, 0x87, 0x78), 0.14f, Hex32(0xCE, 0x54, 0x45));
+                }
+                else if (slot == 4) // Pile Light (Brick intro!): white coastal 6-leg lighthouse, signal-red keeper room, true terracotta brick houses
+                {
+                    if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xCF, 0xBF), 0.92f);
+                    else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0xF0, 0xED, 0xE5), 1.00f);
+                    else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xC8, 0x3E, 0x31), 1.00f);
+                    else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0xE2, 0xDE, 0xD5), 0.98f);
+                    else if (k == "g7uRoof") skin = GetSkinMat("tx-stone", Hex32(0x3D, 0x44, 0x4E), 0.98f);
+                    else if (k == "bk" || k == "bkw" || k == "a1mdB") skin = GetSkinMat("tx-brick", Hex32(0xFA, 0xEA, 0xE2), 0.00f);
+                    else if (k == "g7uShin") skin = GetSkinMat("tx-stone", Hex32(0x8E, 0x5E, 0x38), 0.95f, 0.55f, 0.02f);
+                }
+                else if (slot == 5) // Red Barn (current L5) or Octagon Farm (future U5)
+                {
+                    if (isOctagon)
+                    {
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xBA), 0.92f);
+                        else if (k == "bk" || k == "bkw" || k == "a1mdB") skin = GetSkinMat("tx-brick", Hex32(0xFA, 0xEA, 0xE2), 0.00f);
+                        else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0x78, 0x3E, 0x28), 0.88f);
+                        else if (k == "g7uRoof" || k == "g7roofL") skin = GetSkinMat("tx-stone", Hex32(0x5E, 0x67, 0x72), 0.95f);
+                        else if (k == "wwall")
+                            skin = (m.spawn.z > 3.5f)
+                                ? GetSkinMat("tx-wood", Hex32(0xBC, 0x36, 0x2E), 0.98f)
+                                : GetSkinMat("tx-wood", Hex32(0xCA, 0x94, 0x5B), 0.45f);
+                    }
+                    else
+                    {
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xBA), 0.90f);
+                        else if (k == "g7roofL") skin = GetSkinMat("tx-stone", Hex32(0x4E, 0x5B, 0x68), 0.95f);
+                        else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0xA6, 0x64, 0x38), 0.42f);
+                    }
+                }
+
+                if (skin != null)
+                    m.mr.sharedMaterial = skin;
+            }
+        }
+
+        void RetintKdMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol)
+        {
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                float diff = Mathf.Abs(c.r - fromCol.r) + Mathf.Abs(c.g - fromCol.g) + Mathf.Abs(c.b - fromCol.b);
+                if (diff <= tol)
+                    r.sharedMaterial = GetSkinMat(null, toCol, 0f);
+            }
+        }
+
+        Material GetSkinMat(string texName, Color col, float texDesat, float hemiOverride = -1f, float specOverride = -1f)
+        {
+            string key = (texName ?? "plain") + "_" + ColorUtility.ToHtmlStringRGBA(col) + "_" + Mathf.RoundToInt(texDesat * 100f)
+                + "_" + Mathf.RoundToInt(hemiOverride * 100f) + "_" + Mathf.RoundToInt(specOverride * 100f);
+            if (skinMatCache.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(matBase) { color = col, enableInstancing = true };
+            if (!string.IsNullOrEmpty(texName))
+            {
+                if (!skinTexCache.TryGetValue(texName, out var tx) || tx == null)
+                {
+                    tx = Resources.Load<Texture2D>("UI/" + texName);
+                    skinTexCache[texName] = tx;
+                }
+                if (tx != null) m.mainTexture = tx;
+            }
+            else if (m.HasProperty("_MainTex"))
+            {
+                m.mainTexture = null;
+            }
+            if (m.HasProperty("_TexDesat")) m.SetFloat("_TexDesat", texDesat);
+            if (hemiOverride >= 0f && m.HasProperty("_HemiStrength")) m.SetFloat("_HemiStrength", hemiOverride);
+            if (specOverride >= 0f && m.HasProperty("_SpecStrength")) m.SetFloat("_SpecStrength", specOverride);
+            skinMatCache[key] = m;
+            return m;
+        }
+
+        static Color Hex32(byte r, byte g, byte b) { return new Color32(r, g, b, 255); }
 
         void SpawnCloud(Vector3 pos, float scale)
         {

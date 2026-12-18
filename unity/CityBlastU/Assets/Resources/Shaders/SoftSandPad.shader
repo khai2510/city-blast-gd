@@ -7,12 +7,12 @@ Shader "CityBlast/SoftSandPad"
         _TileScale ("World Tile Size (X,Z)", Vector) = (7.0, 10.5, 0, 0)
         _PadRadius ("Organic Pad Radius", Float) = 22.0
         _ShadowRadius ("Building Contact Shadow Radius", Float) = 10.0
-        _ShadowStrength ("Building Contact Shadow Strength", Range(0, 0.5)) = 0.20
+        _ShadowStrength ("Building Contact Shadow Strength", Range(0, 0.5)) = 0.14
     }
 
     SubShader
     {
-        Tags { "Queue"="Transparent-50" "RenderType"="Transparent" }
+        Tags { "Queue"="Geometry+10" "RenderType"="Opaque" }
         LOD 200
 
         Pass
@@ -93,9 +93,9 @@ Shader "CityBlast/SoftSandPad"
                 // Sunlit Lambert + real-time Unity shadow attenuation
                 float3 L = normalize(_WorldSpaceLightPos0.xyz);
                 half ndl = saturate(L.y);
-                UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
-                fixed3 lit = albedo * dampRim * contactAo * (fixed3(0.56, 0.54, 0.50) + _LightColor0.rgb * (0.46 * ndl * atten));
-                lit = lerp(lit * fixed3(0.86, 0.78, 0.68), lit, atten);
+                half shadow = SHADOW_ATTENUATION(i);
+                fixed3 lit = albedo * dampRim * contactAo * (fixed3(0.56, 0.54, 0.50) + _LightColor0.rgb * (0.48 * ndl * shadow));
+                lit = lerp(lit * fixed3(0.70, 0.61, 0.50), lit, shadow);
 
                 fixed4 col = fixed4(lit, alpha);
                 UNITY_APPLY_FOG(i.fogCoord, col);

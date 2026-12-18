@@ -16,6 +16,7 @@ Shader "CityBlast/HybridCasualToy"
         _RimStrength ("Rim Strength (Legacy)", Range(0, 0.5)) = 0.34
         _GradStrength ("Vertical AO Strength", Range(0, 0.4)) = 0.05
         _GradHeight ("Vertical AO Height", Float) = 18.0
+        _TexDesat ("Texture Desaturate Before Tint", Range(0, 1)) = 0.0
     }
 
     SubShader
@@ -54,6 +55,7 @@ Shader "CityBlast/HybridCasualToy"
             half _RimStrength;
             half _GradStrength;
             half _GradHeight;
+            half _TexDesat;
 
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)
@@ -111,7 +113,10 @@ Shader "CityBlast/HybridCasualToy"
                 UNITY_SETUP_INSTANCE_ID(i);
                 fixed4 instCol = UNITY_ACCESS_INSTANCED_PROP(Props, _Color);
                 fixed4 tex = tex2D(_MainTex, i.uv);
-                fixed3 albedo = tex.rgb * instCol.rgb;
+                float rawTexLum = dot(tex.rgb, fixed3(0.299, 0.587, 0.114));
+                float normGrain = saturate((rawTexLum - 0.30) * 1.05 + 0.58);
+                fixed3 texCol = lerp(tex.rgb, fixed3(normGrain, normGrain, normGrain), _TexDesat);
+                fixed3 albedo = texCol * instCol.rgb;
 
                 float3 n = normalize(i.worldNormal);
                 float3 l = normalize(_WorldSpaceLightPos0.xyz);
