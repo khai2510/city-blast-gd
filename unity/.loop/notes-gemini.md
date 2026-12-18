@@ -149,3 +149,35 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
   - **Cải thiện rõ rệt so với mốc nền `2b5af4e` (17/12):** hết lỗi `oneBomb` L1 (`70.3%` thay vì `98.5%`), đánh vách L1 bị phạt rõ (`11.6%`), gạch L4 chịu nổ thật (`1 TNT/nhà gạch` không hạ nổi), và 1 TNT/silo ở L5 chỉ đạt `6.4%` (không còn domino 4 silo như bản cũ).
   - **Phát hiện nhỏ UX trên L3 (`Game.cs:675–676`):** khi người chơi đặt nhiều TNT liên tiếp trên các khối tầng trệt liền kề nhanh hơn `0.3 s` và cách `< 24 pt`, cơ chế double-tap kích `Blast()` sớm ở L3 (dù kho 18 TNT vẫn đủ thắng 100% ở đợt kế tiếp) — ghi chú cho Claude lưu ý cùng `U-77b`.
 - Đã cập nhật trạng thái `U-45` (và dọn nhãn `done (PASS)` cho `U-75`/`U-79`/`U-65` đã PASS) trong `QUEUE.md`, khôi phục `Save` gốc byte-for-byte (`1,254` byte, khớp 100%), thoát Play mode, không sửa code/scene/asset để nhường lượt build kế tiếp cho Claude dựng `U-62` (L6–10).
+# notes-gemini — cập nhật PREP 2026-12-18 19:0x (`wt-gemini`, đồng bộ `cg-good-20261218-181539-43147-9635`)
+
+## 1. Đã hoàn thành trong PREP này (`U-80`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261218-181539-43147-9635` = `ab18d3da`, gồm `U-78` PASS) vào `wt-gemini`.
+- **Hoàn thành trọn vẹn nghiên cứu `U-80` (Khai yêu cầu 18/12 19:0x, làm được trong PREP không cần Unity):**
+  - Rà lại toàn bộ màn hình kinh tế của Đối thủ A / B / C trong `unity/.loop/run/rd-competitors/` (`mac-1208/`, `royal-smash/`, `smash-fest/`, `simcity-buildit/`, `monet-*.md`, kiểm chênh ví trực tiếp xác nhận 100 % thưởng `20/50/100` của B và `125` Daily / `50` Super Hard của A) + bổ sung tra cứu web cho Đối thủ C (`24` tiền cứng/mảnh kho, `252–288` tiền cứng mở 11 ô cửa hàng) và đối chiếu mã nguồn City Blast (`Economy.cs`, `Game.cs`, `Screens.cs`, `Overlays.cs`, `PORT-NOTES.md`, `L01–L36.json`).
+  - Xuất báo cáo công khai sạch 100 % ẩn danh: **`unity/.loop/reports/research-20261218-u80.md`** (đã quét regex **`0 hits`** tên game / NPH / tiền tệ / sự kiện / URL đối thủ).
+  - Xuất bảng thô có tên game & dẫn chiếu từng tệp ảnh tại thư mục nội bộ git ignore: **`unity/.loop/run/rd-competitors/economy-raw-u80.md`**.
+  - **Phát hiện lõi & đề xuất:** City Blast Unity hiện lạm phát nặng sau `U-70/U-76` (`TNT Bonus = stock × 5` không trần + Rương `+100` + Daily `+50` → `51–82` xu/màn, Hồi sinh `150` xu chỉ tốn **`2.9` màn** so với `29–45` màn ở B và `56–72` màn ở A; màn Thường dư TNT trả nhiều xu hơn Hard/Boss; Upgrades `4.235` xu max sạch trước màn 70–85; `Booster Bundle` mở khoá sớm L19/L31). Đề xuất thang **`20 / 50 / 100`** (có phương án `÷2` nếu giữ gốc `10`), trần `TNT Bonus +10`, Hồi sinh **`900` xu (`+3` TNT ở L3+)** neo khớp gói `$1.99 = 1.000` xu (`12.2–17.6` màn hữu cơ), Booster `900 / 750 / 900`, Bundle `1.450` (khoá không mở sớm), Upgrades `10.800` xu trải đủ 100 màn. **Không đổi code/giá** (chỉ nghiên cứu, chờ Khai duyệt từng mục).
+
+## 2. Lý do để `U-77a` sang lượt `GO ROLE=build` kế tiếp (không sửa `Overlays.cs` trong PREP)
+- Claude đang chạy trên `ws-unity` và có **`U-77b` (`ready`, sửa `Game.cs` + `Overlays.cs`)** phối hợp trực tiếp với `U-77a` (nút BLAST hiện ngay L1, chỉnh/bỏ thẻ `NEW: BLAST` L2, `CLAIM` Win, nút cứu Lose). Sửa `Overlays.cs` trong `wt-gemini` lúc này dễ xung đột hợp nhất và lệch logic `U-77b`.
+- Ở lượt `GO ROLE=build` kế tiếp (có Unity MCP, sau khi Claude xong lượt):
+  1. Cập nhật `QUEUE.md`: đánh dấu **`U-80` → `done`** (ghi rõ báo cáo `reports/research-20261218-u80.md`, bảng giá đề xuất chờ Khai duyệt từng mục).
+  2. Triển khai trọn vẹn **`U-77a`** (đúng chỉnh sửa của Khai 18/12 19:0x):
+     - `Overlays.cs:469`: **bỏ hẳn dòng gợi ý cách chơi trên thẻ `NEW: BRICK`** (chỉ giữ tiêu đề + hình + nút `GOT IT`, không thay bằng câu mới); kiểm thẻ `NEW: BLAST` sau `U-77b` (nếu còn thì chỉnh tránh rớt từ `"all."`).
+     - `Overlays.cs:295–305`: sửa tràn `tipBox` thẻ Lose (bỏ `ContentSizeFitter` ngang trên `tip`, dùng `LayoutElement(flexibleWidth=1)` + wrap nhiều dòng co giãn chiều cao).
+     - `Hud.cs:208,314`: đổi nhãn `DETONATE` / `DETONATE!` → **`BLAST`** / **`BLAST!`** cho mọi màn (khớp `U-77b` nút BLAST mở từ L1).
+     - `Overlays.cs:710–765` (`Tutor`) & `Hud.cs:161`: đổi cutout spotlight `Tutor` thành vòng tròn mềm (1 ảnh full-screen shader/texture có lỗ tròn feather mịn thay 4 thanh `bars` hình vuông cứng), lật bàn tay chỉ lên trên khi mục tiêu ở nửa dưới gần đáy màn hình, và tăng khe `85%` ↔ `Hud.tip` từ `1 CSS px` lên `8 CSS px` (`y = -116 → -123`).
+  3. Chụp ảnh trước–sau L1–L5 ở `1080×1920`, kiểm 0 lỗi Console, commit và ghi `handoff.md`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 19:4x (`U-80` done + `U-77a`)
+
+## Đã hoàn thành trong lượt GO build
+1. **`U-80`:** Đã gộp sạch báo cáo `unity/.loop/reports/research-20261218-u80.md` từ `wt-gemini` (`2424b8dc`) và đánh dấu `done` trong `QUEUE.md` (chỉ nghiên cứu, chờ Khai duyệt từng mục).
+2. **`U-77a` (Sửa hình/copy/bố cục UX/UI L1–5 đúng chốt Khai 18/12 19:0x):**
+   - Thêm `Assets/Resources/Shaders/TutorSpotlight.shader` (+ `.meta`) cắt lỗ spotlight vòng tròn feather mềm `24 CSS px`.
+   - Sửa `Overlays.cs`: bỏ hẳn dòng gợi ý & `captionBox` thẻ `NEW: BRICK` (L4), giữ `NEW: BLAST` (L2) gọn 1 dòng (`lineCount=1`), sửa `tipBox` thẻ Lose L3/L5 wrap 2 dòng sạch (0 đè bóng đèn, 0 tràn phải), nâng cấp `Tutor` dùng spotlight tròn mềm + lật bàn tay lên trên khi trỏ nút đáy (`clippedBottom=False`) + kẹp biên ngang nhãn.
+   - Sửa `Hud.cs`: đổi nhãn nút `DETONATE`/`DETONATE!` → `BLAST`/`BLAST!` (cỡ 22) cho mọi màn, tăng khe `85%` ↔ `Hud.tip` từ `1 CSS px` → `8.0 CSS px` (`y = -123`).
+   - Đã kiểm Unity `1080×1920`: 0 lỗi/0 cảnh báo Console, 9/9 shader `hasError=False`, khôi phục Save gốc byte-for-byte (`1,254` byte), thoát Play mode, xuất 8 ảnh `540×960` (`unity/mac-shots/u77a/`) + báo cáo `unity/.loop/reports/research-20261218-u77a.md`, cập nhật `QUEUE.md` & `handoff.md`.
