@@ -707,6 +707,11 @@
 6. Bot U-57 (kho 20, sol 7): ghi TNT dùng; nếu < 65 % → đề xuất hạ kho 20→14 (≥ 15 theo luật bom nhiều: giữ 15). Ảnh `mac-shots/u62/L9-{plan,mid,end,ball}.png`; report mục L9.
 - Tiếp theo (PREP sau): L10 Twin Bridge (ra mắt nhiều đợt nổ) theo cùng ràng buộc, rồi lô L6–10 xong → `U-77-L6-10` (Gemini UX).
 
+## 2026-12-18 ~23:1x BUILD (MERGED=4): L9 kiểm Unity — đạt, không sửa
+- Thẻ Ball UNLOCKED hiện lần đầu; khung x .182–.822 y .199–.816; đứng yên 0/325 bond. P+B 10/10 TB 98.45 (8/10 đợt 1); chạm 4 TNT vào mũi W 6/6 đợt 1 TB 99.65; Ball 1 cú → 99.7 %.
+- Cú Ball thứ hai không nhận khi `phase = Booster` (Tap chỉ nhận ở Plan) — hành vi sẵn có, ghi lại.
+- Màn quá dễ so với kho 20 (4 TNT thắng) — để U-74/U-80. Tiếp (PREP): L10 Twin Bridge (ra mắt nhiều đợt nổ), rồi lô L6–10 → `U-77-L6-10`.
+
 ## 2026-12-18 ~23:3x PREP: U-62 L10 Twin Bridge dựng (web) + xuất L10.json (chưa Unity) — `99f76614`
 - Phiên PREP trước để dở L10 (g7u.js `g7uTwinTower`/`g7uSkyBridge`/`g7uMarket`, levels.js U10, check.js/spread.js đọc `L.solW`) → chỉnh, kiểm web, commit;
   rồi gộp tag good `cg-good-20261218-225134-50748-1419` (sạch). Không gộp ws-unity (đang chờ chấm `9f9d955f` L9).
