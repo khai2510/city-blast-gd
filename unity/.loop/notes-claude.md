@@ -570,3 +570,30 @@
 - STATE: `commit_awaiting_verdict: none`, tag good `cg-good-20261218-163643-43147-12794` đã gộp (Already up to date). Không gộp ws-unity.
 - U-75b (`bfa7f255`) + U-78 (`3661a46c`, `fcdef216`) đã chuẩn bị, chờ compile/kiểm lượt build (kế hoạch ở mục 16:4x + 17:2x).
 - U-62 chờ U-65 (bản vẽ Gemini, gate0 U6–U10); U-74 làm cùng U-62; U-46/U-58/U-60 chờ Lead/Khai → hết việc PREP.
+
+## 2026-12-18 ~18:3x PREP: U-62 L6 Leaning Bell dựng (web) + xuất L06.json (chưa Unity)
+- STATE (ws-unity): `commit_awaiting_verdict: 2a890331` (U-78 build của mình) → KHÔNG gộp ws-unity; gộp tag good `cg-good-20261218-180327-43147-5188` (sạch).
+- U-65 (Gemini) xong bản vẽ U6–U10, `gate0.py all` 10/10 ĐẠT → U-62 mở. Làm L6 trước (`93c2c449`).
+- Pipeline chạy trong wt (ghi lại vì /tmp mất khi khởi động lại): python3 của PATH (~/.local/bin) không có Pillow → `ln -s /usr/bin/python3 /tmp/cbwt/bin/python3` rồi
+  `PATH=/tmp/cbwt/bin:$PATH node src/tools/build-main.js /tmp/cbwt/game.html`; `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u.html 6`;
+  `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js|spread.js|../export-levels.js /tmp/cbwt/game-u.html 6`.
+- **Lệch phiếu (ghi để Lead/Gemini biết):** luật đổ BASE chỉ đổ theo trục (`Sim.Go`: dir = trục trội), nên dãy phố không chạy chéo (1,0,−1) như phiếu §4 mà chạy dọc **+x**
+  (mặt trước z+ của mỗi nhà vẫn lộ ở góc 45°: nhà sau nằm bên phải nhà trước, không đứng trước). **3 nhà** (bỏ E) để mọi khối tính điểm trong 17.7 m (khung). Tháp thẳng, không nghiêng
+  vật lý (decor lệch 0.15 m/vòng về +x làm gợi ý). Toạ độ: T (−12.5, 0), B (−0.5, 0) 18 m, C (6.7, 0) 17 m, D (13.9, 0) 16 m, khe tháp–B 5 m.
+- Builder mới `g7uBellTower` (g7u.js): tầng trệt đá vuông 8×8 (chân `bk` 3 mỗi mặt x), thân tròn = mỗi vòng 3×3 cột lõi ẩn `g7uBkCore` (gạch × 0.45, hide) + vỏ decor 16 tấm/16 cột vòm/hõm vòm/gờ
+  bám cột gần nhất; tầng chuông (3×3 cột) + chuông đồng + mái thấp. Cao 44 m. `g7uBrickHouse` thêm `P.fh` (cao tầng), `P.ns`, `P.awn` (mái hiên sọc) — mặc định giữ nguyên L4.
+  `check.js` thêm `u42.occInfo` (occ45 chỉ ghi thông tin, kèm lý do).
+- Vì sao như vậy (đo web): n 2 → chân trước chết một mình 0.5 s trước cặp (TNT nổ cách 0.2 s) → tháp nghiêng chéo +x+z trượt khỏi dãy (65 %). **n 1**: mất 1 chân là đổ, phía = phía quả nổ
+  (`SideOf`) → TNT mặt x+ chân giữa → đổ +x dọc dãy; TNT mặt z+ → đổ về camera, dãy đứng (bài sai). Lõi 1 khối 6.3 m nằm đất ở y 3.2 bị tính "còn nửa" (score web: P.y < 1.5 mới tính đổ) → 3×3 cột 2.1 m.
+- Số web (`check.js` 0 fail): đứng yên 8 s 0 bond; lời giải 4 TNT chân giữa x+ (`sol`) **91.4 %** đợt 1, mọi toà 100 % đổ; spread 10 lượt TB 90.4 min 89.1; 1 TNT 0.4 %, 2 TNT 0.4 %;
+  đổ sai phía (4 TNT mặt z+ chân trước-trái) 58 %; rải 12 TNT lên tường B–D 20.4 %; 138 thân / 624 decor; far 18.0 (pad r 18), farT 17.4; occ45 web 8/10 (chỉ chân sau-phải + tấm sau bị B che; chân lời giải lộ).
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L6
+1. Compile (không đổi C#). Restart Play (level JSON cache). Vào L6 qua `App.PlayLevel(5)`: không lỗi Console; nhìn tháp tròn (vỏ 16 tấm khớp, không hở), dãy 3 nhà mái hiên.
+2. **Khung**: Game view Phone 1080×1920 ở Plan: tháp 44 m + D phải trong x 0.05–0.95, y 0.10–0.90. Nếu tràn: hạ `ns` 5→4 (tháp 38 m) hoặc `sh` 6.4→5.6 (levels.js part T), xuất lại.
+3. Đứng yên 8 s (BotBench cổng 1): 0 bond gãy — tháp cao trên 6 chân PhysX có thể rung; nếu gãy: tăng `bond` qua `u70` hoặc chân `pw` 1.0→1.2.
+4. Lời giải P+B 10 lượt (BotBench, sol 4 TNT chân giữa x+): mục tiêu 10/10 thắng (≤ 3 đợt), TB ≥ 90; ghi % từng toà. Nếu tháp đổ lệch / không tới D: đợt 2 đặt vào D là bình thường
+   (từ L3 nhiều đợt OK). Nếu Unity tháp không đổ với 4 TNT (U-53: gạch chắc hơn web): pierTnt 4→3.
+5. Bot thường U-57 (cổng 6/7: N 80–90 % thắng lần đầu, TNT dùng 65–80 %): lời giải chỉ 4/20 TNT → bot có thể thắng quá dễ / TNT dùng thấp. Nếu lệch dải: hạ kho 20→14 hoặc u70 hp nhà,
+   ghi trước–sau. Cảm giác phê: tháp ngã ~2 s đè B→C→D.
+6. Ảnh `mac-shots/u62/L6-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u62.md`; L7–L10 làm tiếp cùng cách (builder mới + levels.js slot + check/spread + export).
