@@ -185,3 +185,6 @@
 2026-12-19 01:07 | gemini | U-77-L6-10 | done | unity: [U-43][U-77-L6-10] cập nhật QUEUE, handoff và notes-gemini sau lượt build L
 2026-12-19 01:26 | claude | 75ac22b9 | pass | chấm PASS (unity/.loop/reports/test-20261219-0108.md), L1–5 14/14 Đ1, khung ok; MCP cuối lượt ok
 2026-12-19 01:17 | claude | cg-good-20261219-010759-50748-18331 | pass | chấm PASS (unity/.loop/reports/test-20261219-0108.md)
+2026-12-19 01:22 | claude | U-23a | done | unity: [U-23a] kiểm Unity popup booster Hard/Boss + sửa bố cục ô/PLAY (03083a66); MCP cuối lượt ok
+2026-12-19 01:22 | claude |  | done | loop: DAILY claude build U-23a, QUEUE U-23v (gemini)
+2026-12-19 01:38 | gemini | cg-good-20261219-012305-50748-18132 | pass | chấm PASS (unity/.loop/reports/test-20261219-0124.md)

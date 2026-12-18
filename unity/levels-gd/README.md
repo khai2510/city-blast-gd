@@ -38,6 +38,18 @@ Chung cho cả 5 màn (L1–5):
 - Không gợi ý (RULES §7); không thùng đỏ, toà xanh, `hit7`, `drop7` (chưa tới slot). Vật lý Unity theo U-31 (toà chắc, vỡ thành khối).
 - Builder mới `g7u*` trong `city-blast/pipeline7/engine.js` (U-42), có trang trí gắn khối; xuất sang Unity bằng exporter của U-32.
 
+### L11–15 (U-83 lô 2, phiếu 19/12 PREP; cùng luật L6–10; chờ Gemini vẽ 3 PA mỗi toà như U-65)
+| Slot | Mã | Tên | Bài học (ftip) | Cảm hứng | Toà | Vật liệu | TNT kho (mẫu) | Bậc |
+|---|---|---|---|---|---|---|---|---|
+| 11 | U11 | Clock Spire | Tip the clock tower onto the row. | tháp đồng hồ Gothic (LANDMARKS #1) + dãy phố | tháp 46 m + 3 nhà 15–16 m | gạch + gỗ | 22 (≈ 8) | Nghỉ (ngắn, ≥ 70 % đợt 1) |
+| 12 | U12 | Tiered Pagoda | Heavy roofs fall far: pick the side. | tháp chùa 5 tầng mái cong (LANDMARKS #5) | tháp 45 m + điện 15 m + lầu chuông 16 m | gạch + gỗ | 24 (13–17) | N |
+| 13 | U13 | Deco Steps | Knock the tallest into the next one. | toà Art Deco bậc thang (LANDMARKS #2) | 3 toà 50 / 38 / 28 m domino | gạch + gỗ | 24 (16–18) | N |
+| 14 | U14 | Dome Opera | Stack TNT under one side of the dome. | nhà hát vòm Pháp thuộc (LANDMARKS #10) | khối vòm 46 m + sảnh cột 18 m + 2 cánh 16 m | gạch + gỗ | 26 (20–22) | **Khó** |
+| 15 | U15 | Fire Hall | Tip it away from the blue building. | trạm cứu hoả gạch + tháp phơi vòi (cao tầng) | tháp 45 m + 2 nhà xe 13 m + trường xanh (keep) 10 m | gạch + gỗ + **toà xanh (mới)** | 24 (≈ 17) | Dạy toà xanh |
+Đường TNT 26 (L10) → 22 / 24 / 24 / 26 / 24. Bậc theo tab "Kế hoạch 100 màn" (U-66 cột City Blast: L14 Khó, L15 toà xanh, L16 xoay camera).
+Ràng buộc bố cục từ L6–10: đổ chỉ theo trục trội (`Sim.Go`), chỉ mặt x+ / z+ lộ ở góc mở màn → hướng đổ bài học là +x hoặc +z; Unity gạch đổ ngắn hơn web → đích trong ≤ 0.55–0.8 × H.
+Landmark #6 (vỏ sò, lõi bê tông) và #8 (kính lõi bê tông) để sau L21 (bê tông). Không thùng đỏ / `hit7` / `drop7`.
+
 ## Kế hoạch 100 màn (Khai duyệt dùng 17/12 21:00)
 Nguồn duy nhất cho thứ ra mắt, bậc và dải độ khó từng màn: Sheet Khai, tab **"Kế hoạch 100 màn"** (RULES v2 + gạch ở 4; Khó ở x4/x5/x8, Boss ở x0 từ 20, Siêu khó 55/75/85/95; màn đầu tiên có thứ mới là "Dạy"). Ô cột "Cần Khai chốt" còn mở thì giữ mặc định trong bảng.
 
