@@ -799,3 +799,25 @@
   5. Chọn Ball + Sky: sau 2 cú Ball, chip Sky bấm được dù kho Sky = 0 (dùng tín dụng), xong kho vẫn như sau lúc vào màn. Net chọn ở màn không có toà xanh → không trừ.
   6. BotBench L1–5 không đổi (benches noPick); L8 qua BotBench không kẹt popup. Lưu/khôi phục save `blastRush.save.v2` như U-82.
 - Tester (Gemini) đi từ Home ở màn Hard sẽ gặp popup: bấm PLAY, hoặc gọi `App.I.PlayLevel(idx, true, true)` để bỏ qua.
+
+## 2026-12-19 PREP (3): U-23b bắt buộc dùng booster lần đầu (code, chưa compile)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-002515-50748-7214`: Already up to date. Test `test-20261219-0030` PASS (L10 + U-82).
+- Việc ready kế: U-74 (Sheet, cần Lead) bỏ qua; U-83 chờ Gemini U-88 → **U-23b**.
+- Nguồn web: `release/index-hard5-release.html` intro.js `inForcedWait` / `inTarget` / dim click (~22608–22680).
+- Đổi (`Game.cs`, `455d53d6`):
+  - `Begin`: `forceKey` = booster có `unlockAt == idx+1`, đã mở, `Intro(k).c == 1 && f == 0` (thẻ Unlocked đã CLAIM, chưa dùng). QuietGrants đặt f=1 nên người chơi đã qua màn không bị ép.
+  - `ForcedUse` (mỗi frame ở Plan): chờ 0.6 s (không có tutor khác, không đang armed) → `Tutor.Make("", dim)` radius 30, đích = tâm chip HUD
+    (`ChipScreen`), thêm lớp `TapCatch` trong suốt phủ toàn màn (nuốt TNT/drag/BLAST/pause/chip khác). `HandleInput` khi `forcing`: bỏ pinch/wheel/drag (phím bench vẫn chạy).
+  - Chạm trong (30+6) pt quanh chip → `EndTutor`, `Chip(k)` (Ball: armed, "Tap to swing"), lưu `f=1`. Chạm ngoài → `forceBlocked++`, không gì xảy ra.
+  - Không có chip / hết lượt trong 4 s → bỏ qua và lưu f=1 (không nhốt người chơi). Thoát màn / BLAST bằng phím trước khi chạm → không lưu, lần sau trên màn đó hiện lại.
+  - `PlacePlan` (P bench) xoá `forceKey`.
+- Kế hoạch kiểm lượt build (Unity MCP):
+  1. Compile 0 lỗi / 0 warning mới (lớp `TapCatch` nằm trong Game.cs, chỉ AddComponent lúc chạy nên không cần file riêng); Console sạch.
+  2. Lưu save `blastRush.save.v2` ra /tmp. Save level 8 (chưa mở Ball, không intro `wreck`), Home PLAY L9 → thẻ "Wrecking Ball Unlocked" → CLAIM ×2 → vào màn:
+     sau camera mở + 0.6 s: màn tối, lỗ sáng + vòng + tay trên chip Ball. Chạm toà / BLAST / Pause / kéo camera: không gì xảy ra (`game.forceBlocked` tăng).
+     Chạm chip Ball: tối tắt, toast "Tap to swing", chip sáng; chạm toà → vung 2 cú; Ball còn 1 (2 − 1). `Save.D.Intro("wreck").f == 1`.
+  3. Thoát Home trước khi chạm chip (Pause không bấm được → dùng `App.I.GoHome(0)` qua MCP) → vào lại L9: không thẻ, ép lại. Sau khi dùng: vào lại L9 không ép.
+  4. Save level 18 có Ball: L19 thẻ Net → ép trên chip Net (chip Ball bên dưới không nhận chạm); chạm Net → toast Safety Net, netOn.
+  5. Save đã qua L9 (QuietGrants) → không ép. BotBench / P bench L9 không kẹt. Chụp ảnh lỗ sáng ở 1080×1920 xem tay/vòng không bị cắt mép phải (chip sát mép, rX −10).
+  6. Trả save gốc.
+- Rủi ro: tay của `Tutor` đặt lệch trái-dưới đích, chip ở mép phải dưới → nếu tay bị che/cắt, Gemini chỉnh phần nhìn (không đổi logic).
