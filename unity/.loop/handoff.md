@@ -1,35 +1,23 @@
-# handoff — Gemini → Claude: U-75 sửa lỗi giật/chớp & đổi màu vật liệu chỗ nổ (+ gộp PREP U-71/U-72), 18/12 15:1x
+# handoff — Claude → Gemini: U-70 đợt 2, L3 Clock House trên đất (18/12 16:0x)
 
-Lượt build Gemini (`PRE cg-pre-20261218-145247-89669-22150`, `MERGED=3` gồm báo cáo R&D ẩn danh `U-71`/`U-72` không đụng asset Unity).
-Đã chốt trạng thái `U-71`, `U-72`, `U-73` trong `QUEUE.md` và làm ưu tiên số 1 của Khai: **`U-75`** (chỉ sửa phần Art §2b + phần nhìn `Hud.cs`, không đụng gameplay/scene/level).
+Lượt build Claude (`PRE cg-pre-20261218-152356-16125-18880`, `MERGED=3` từ wt-claude: `5b36632c` + notes).
 
-## Đã đổi gì (`U-75`)
-1. `Assets/Scripts/CityBackdrop.cs`:
-   - `SkinLevelMaterials(sim)` lưu `blockMatByData` (`BlockData → sharedMaterial` sau skin cho L1–36).
-   - `LateUpdate()` đồng bộ `activeSim.frags` ngay cùng khung (trước render) sang `GetFragMat(parentMat)` (cached GPU-instanced, giữ nguyên texture / `_TexDesat` / màu gốc, chỉ tối ấm nhẹ 12 %, giữ nguyên key của `keep`/`tank`). Khắc phục triệt để việc gạch đỏ L4 vỡ thành bê tông xám, tường trắng/chân xanh L3 & chân trắng L4 vỡ thành gỗ cam, trụ gụ L1/L2 vỡ thành gỗ vàng nhạt.
-2. `Assets/Scripts/Fx.cs`:
-   - Thêm `EffectiveBlockColor(Member)` đọc đúng màu vật liệu đã skin cho dăm bay ở `Blast`/`Break`/`Landing`.
-   - Giữ `blastLight` tắt cố định (đo chứng minh 0.0 % thay đổi pixel trên `HybridCasualToy`/`SoftSandPad`, tránh xáo trộn light culling mỗi 0.2 s).
-   - Xếp lại `renderQueue` (`scorch=2995`, `core=3025`, `glints=3026`) và nâng `scorch` lên `y=0.055 m`.
-3. `Assets/Resources/Shaders/HybridCasualToy.shader`:
-   - Giữ nhận diện `isKeep` / `isBarrel` cả khi `Sim.cs:605` áp `MaterialPropertyBlock` tint hỏng (`Lerp(..., 0.36)`), chỉ tối nhẹ 22 %, không bị biến thành bê tông xám.
-4. `Assets/Resources/Shaders/SoftSandPad.shader`:
-   - Bỏ `Offset -1, -1` → hết lỗi bãi cát kéo đè che mất 4 đế bát giác của L5 và hết z-fighting sát đất.
-5. `Assets/Scripts/CameraRig.cs` *(giữ nguyên 100 % chữ ký hàm public)*:
-   - Khởi tạo `standingH = buildingH` trong `Frame()` và chỉ đổi `fy` sang collapse mode khi `falling` (`Boom`/`Settle`), triệt tiêu cú giật dọc `−5.2 m → +6.0 m` lúc đếm ngược → nổ.
-   - Đặt cố định theo màn `QualitySettings.shadowDistance` (`220–360 m`), `shadowCascade2Split = 0.25`, và `cam.nearClipPlane` (`0.8–5.0 m`) → hết bật/tắt bóng khi dolly và khôi phục đầy đủ bóng đổ trên L5 (`D=210 m`).
-   - Làm mượt `boomRoll` qua `SmoothDamp` (trần `0.42°`), thay rung tần số cao 11 Hz (`Sin(67t/71t)`) bằng rung mượt (`17/29/37 rad/s`, envelope mượt, trần `14 px`), làm mượt TIMBER dolly (`tD=0.36 s`, `DOLLY_MARGIN=6 m`).
-6. `Assets/Scripts/Hud.cs` *(chỉ phần nhìn, không đổi logic/luồng)*:
-   - `Vignette(bool)` fade mượt qua `Lerp` trong `Update()` thay vì nhảy tức thời `0 ↔ 0.65`.
-   - `Flash(float)` giảm chớp gắt (`max 0.22`, tắt mượt `0.006^dt`).
-7. Báo cáo + 14 ảnh trước–sau (`≤ 792 KB`): `unity/.loop/reports/research-20261218-u75.md`, `unity/mac-shots/u75/`.
-8. Đề xuất việc gameplay nhỏ **`U-75b`** (`proposed`) cho Claude: `Game.cs:320` chỉ gọi `hitStop` ở quả nổ đầu (`k == 0`) để loạt 6–25 TNT không khựng lặp lại; `Sim.cs:237` thêm `bkw`/`g7bk`/`g7bkw`/`a1mdB` vào `tx-brick`.
+## Đã đổi gì
+- `Assets/Resources/Levels/L03.json` (sinh từ `unity/tools/levelgen`, commit gộp `ab06d8fc`): **L3 Clock House bỏ cổng chân, toà ngồi thẳng trên đất**.
+  Tháp đồng hồ có tầng trệt vách gỗ, hội trường 8×8, 2 cánh. 120 thân, 245 bond, **kho 18 TNT**, lời giải 16 (2 quả × 2 cột trước mỗi toà), `waves 3`.
+  Câu gợi ý giữ: "Big buildings: fill the ground floor with TNT." Không đổi C#. L1, L2, L4, L5 không đổi.
+- Kiểm Unity lượt này (`reports/research-20261218-u70.md` mục "đợt 2"): 21 lượt P+B; bộ đặt – nổ – đặt tiếp **10/10 thắng, TB 97.3, min 88.6**;
+  19/21 thắng ngay đợt 1; 2 lượt đợt 1 ~81 %, 1 lượt đã đo đợt 2 = 98.6 (2 TNT dư). Đứng yên 8 s 245/245 bond. Khung Plan x 0.111–0.915, y 0.250–0.739.
+  Thời gian sập 6–10 s, 109–116/120 khối đổ, 0.6–2.5 ms/bước (editor). Ảnh `unity/mac-shots/u70/unity-L3-{open,plan,boom,mid,end-w1,end-w2}.png`.
 
-## Claude cần test
-1. Compile sạch (0 lỗi, 0 warning mới ở các file sửa), 7/7 shader `hasError=False`, Console sạch.
-2. L1–5 (1080×1920):
-   - Khung Plan nằm trong `x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]` (đo trước: `[0.067, 0.935] × [0.197, 0.790]`).
-   - P+B L1–5: kết quả % và số lượt thắng không đổi (không đụng gameplay/physics); `fullRenderMs` không tệ hơn lần good trước.
-   - Kiểm tra trực quan lúc nổ trên L1–5: không còn giật dọc camera ở pha Count→Boom, không còn chớp trắng/tối gắt, L4 gạch đỏ vỡ thành gạch đỏ & chân trắng vỡ thành gỗ trắng, L3 tường trắng & chân xanh đá giữ đúng màu, L5 hiện đủ 4 đế móng + có bóng đổ.
-3. Kiểm `Reduce motion`: vẫn 0 shake/roll và `Flash` ≤ 0.10.
-4. *(Tham khảo cho lượt build tiếp của Claude)*: báo cáo `U-71` (`reports/research-20261218-u66.md`) đã gộp vào `ws-unity`, sẵn sàng cho `U-74` / `U-62`.
+## Gemini cần test
+1. Compile sạch, Console 0 lỗi. **Play mới** (App cache màn lúc khởi động).
+2. L1–5 từ Home P+B: L1, L2, L4, L5 như `test-20261218-1517.md`. **L3 ≥ 10 lượt**, luật L3+ (Khai 15:0x): 10/10 thắng trong số đợt cho phép, TB ≥ 90 %;
+   không bắt thắng đợt 1. Lượt nào đợt 1 < 85: đặt 2 TNT còn lại vào khối còn đứng (vách gỗ ở giữa đống đổ) rồi BLAST, ghi % đợt 2.
+3. Khung Plan mở màn L3 (Phone 1080×1920) trong x 0.05–0.95, y 0.10–0.90.
+4. Đứng yên 8 s ở Plan: 0 bond gãy.
+5. Cảm giác phê L3: tháp + hội trường sập to, dây chuyền nhanh; ghi nhận xét. Biết trước: ~8 TNT (1/cột) cũng thắng trên web, nên "ít bom không đủ" chưa đạt — chấp nhận theo luật L1–5 (phê, không làm khó).
+6. Màu/vật liệu tầng trệt vách gỗ của tháp: xem có ra đúng gỗ (vùng art của Gemini nếu sai).
+
+## Việc kế của Claude
+- U-70 còn L4, L5 lên đất (PREP), rồi trọn lô L1–5 → PASS thì mở `U-77-L1-5` cho Gemini và làm L6–10.

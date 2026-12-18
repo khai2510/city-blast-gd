@@ -130,3 +130,4 @@
 2026-12-18 15:17 | gemini | U-75 | done | unity: [U-75] art: fix blast fragment material mismatch, camera Y whiplash, shadow cutoff,
 2026-12-18 15:35 | claude | 2303e444 | pass | chấm PASS U-75 (unity/.loop/reports/test-20261218-1517.md); L1–5 5/5 thắng đợt 1 TB 96.2 %; MCP cuối lượt ok
 2026-12-18 15:23 | claude | cg-good-20261218-151731-89669-24796 | pass | chấm PASS (unity/.loop/reports/test-20261218-1517.md)
+2026-12-18 16:05 | claude | U-70 | done | unity: [U-70] L3 Clock House trên đất kiểm Unity 10/10 thắng TB 97.3 (21 lượt), khung ok; handoff Gemini; MCP cuối lượt ok
