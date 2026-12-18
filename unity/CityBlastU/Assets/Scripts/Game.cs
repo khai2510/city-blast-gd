@@ -710,11 +710,18 @@ namespace CityBlast
             // double tap fires (same as BLAST). 300 ms / 24 px (L1: 400 ms; in the lesson 600 ms / 40 px)
             float dtMax = lesson1 ? 0.6f : levelIdx == 0 ? 0.4f : 0.3f, dpMax = (lesson1 ? 40f : 24f) * UI.Scale;
             bool dbl = Time.unscaledTime - lastTapT < dtMax && Vector2.Distance(screen, lastTapPos) < dpMax;
+            // U-77b: in the L1 lesson the two solution columns stand ~50 px apart on a phone, inside the 40 pt double-tap window.
+            // A tap counts as "on a TNT" only when it lands on the member carrying an unfired TNT (or right at it); a quick tap
+            // on the next column places the second TNT instead of firing the first one.
+            bool onCharge = !lesson1 || (m != null
+                ? charges.Exists(c => !c.fired && (c.host == m || Vector3.Distance(c.world, point) < 0.8f))
+                : charges.Exists(c => !c.fired && Vector2.Distance(ScreenOf(c.world), screen) < dpMax));
+            if (lesson1 && !onCharge) dbl = false;
             lastTapT = Time.unscaledTime; lastTapPos = screen;
             if (dbl && charges.Exists(c => !c.fired)) { lastTapT = -9f; Blast(); return; }
             // U-77b: in the L1 lesson a slow re-tap on a placed TNT (the double tap missed the window) never stacks a second
             // TNT on it; it only starts a new double tap
-            if (lesson1 && charges.Exists(c => !c.fired && Vector2.Distance(ScreenOf(c.world), screen) < dpMax)) return;
+            if (lesson1 && onCharge && charges.Exists(c => !c.fired)) return;
             if (m == null) { if (dbl) rig.ResetFraming(); return; }
             Place(m, point, normal);
         }
