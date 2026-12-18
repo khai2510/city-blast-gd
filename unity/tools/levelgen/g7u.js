@@ -575,4 +575,37 @@
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*R + 2, d:2*R + 2 };
   };
+
+  // ==================================================================================================================
+  // U-70 (Khai 18/12 14:4x, L3+ on the ground): the current L5 "Red Barn" (web E02: wsBarn + four wsSilo, each on an OPEN ground storey
+  // of posts) closed by walls, so the barn and the silos sit on the ground. The web builders (main/wslv-hero.js) are called as they
+  // are; their floor-0 open boxSt gets wall panels as DECOR on its posts (P.gw colour, boards, a door on z+) while they run.
+  // Not members: as wwall members (tried 18/12) the back and side walls held the back post row and its decks up (barn 82 % down,
+  // plan 85.3 vs 98.2), the same trap as L2's log walls (notes 02:3x). As decor each panel goes with its post. The base rule still acts
+  // on the floor-0 corner posts; pierTnt (level base) makes them sturdier.
+  // ==================================================================================================================
+  function skinOpen(st, o, tw){
+    var P = st.piers, y0 = o.y0 || 0, hh = o.h - (o.dk || 0.4), xs = P.map(function(p){ return p.spawn.x; }), zs = P.map(function(p){ return p.spawn.z; });
+    var X = Math.max.apply(null, xs), x0 = Math.min.apply(null, xs), Z = Math.max.apply(null, zs), z0 = Math.min.apply(null, zs), e = 0.05;
+    [["z", Z, 1], ["z", z0, -1], ["x", X, 1], ["x", x0, -1]].forEach(function(f){
+      var ax = f[0] === "z", line = P.filter(function(p){ return Math.abs((ax ? p.spawn.z : p.spawn.x) - f[1]) < 0.01; })
+        .sort(function(a, b){ return ax ? a.spawn.x - b.spawn.x : a.spawn.z - b.spawn.z; });
+      for(var i = 0; i + 1 < line.length; i++){ var a = line[i], b = line[i + 1], ha = ax ? a.half[2] : a.half[0];
+        var u0 = (ax ? a.spawn.x + a.half[0] : a.spawn.z + a.half[2]), u1 = (ax ? b.spawn.x - b.half[0] : b.spawn.z - b.half[2]), L = u1 - u0, uc = (u0 + u1)/2;
+        var w = f[1] + f[2]*(ha - 0.15), host = i % 2 ? b : a, t = 0.3;
+        kd(host, "box", tw, ax ? uc : w, y0 + hh/2, ax ? w : uc, ax ? L : t, hh, ax ? t : L);
+        var n = Math.max(3, Math.round(L/0.6));
+        for(var q = 1; q < n; q++){ var u = u0 + q*L/n; kd(host, "ibox", 0x5E4330, ax ? u : w + f[2]*0.16, y0 + hh/2, ax ? w + f[2]*0.16 : u, ax ? 0.07 : 0.05, hh, ax ? 0.05 : 0.07); }   // battens
+        if(ax && f[2] > 0 && i === Math.floor((line.length - 1)/2)){ var dw = Math.min(L*0.6, 2.6);                          // the door, white cross-braced
+          kd(host, "box", 0xF6F2EA, uc, y0 + hh*0.42, w + 0.2, dw + 0.2, hh*0.84, 0.06); kd(host, "box", 0x8E3324, uc, y0 + hh*0.42, w + 0.24, dw, hh*0.8, 0.06);
+          bar(host, 0xF6F2EA, uc - dw*0.45, y0 + 0.2, w + 0.3, uc + dw*0.45, y0 + hh*0.8, w + 0.3, 0.14); } } });
+  }
+  function grounded(kind, col){ return function(P){
+    var bx = H.boxSt, tw = P.gw || col, fn = V5_PARTS[kind];
+    if(!fn){ console.error("g7u: " + kind + " missing"); return { w:1, d:1 }; }
+    H.boxSt = function(o){ var st = bx.call(this, o); if(o && o.fl === 0 && o.skin === "open") skinOpen(st, o, tw); return st; };
+    try { return fn(P); } finally { H.boxSt = bx; }
+  }; }
+  V5_PARTS.g7uBarnG = grounded("wsBarn", 0xB8432F);   // barn red (wslv K.red)
+  V5_PARTS.g7uSiloG = grounded("wsSilo", 0xC58B55);   // silo wood (wslv K.wood)
 })();

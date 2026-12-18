@@ -160,7 +160,33 @@ const [wx, wz] = u5(-60, 13), [fx, fz] = u5(-23, 16.5), [gx, gz] = u5(23, 16.5),
 // stay in the far (hinge) line: at 5 x 5 one outer leg of W/E was "mid" (u -0.27), the silo hung on one leg and slid past the barn;
 // F/G at 4.5 x 5 sat at u 0.36 (edge). Now W/E 0.41, F/G 0.45. F/G R 16.5 keeps 8/8 at 45 deg; web: plan 89.5, outward 49.4,
 // inner 91.5. The outward test is chaotic here (the hinge legs kick into the barn on some layouts: 49 vs 93 %), check after edits.)
+// U-70 đợt 3 (Khai 18/12 14:4x): L5 on the ground for the level Unity plays now, Red Barn (web E02, Khai still picks Red Barn or Octagon
+// Farm: U5octo below). Same layout as E02 (a red barn and four stave silos stepping down to the camera); the open post storey under each
+// is walled (g7uBarnG / g7uSiloG), so they sit on the ground. Every ground post pierTnt 2: two TNT on each of the two front corner posts
+// and it tips forward -> 5 buildings x 2 posts x 2 TNT = 20 in one wave, stock 22. hit7 as E02 (armor 0.001: no effect, kept for parity).
 const U5 = {
+  name: 'Red Barn', bp: 'E02', slot: 5, tier: 'N', f: 7, kind: 'scene', hero: 'A', heroId: 'G7-E02', teaches: 'tip',
+  target: 0.85, yaw: 0, d: 1, fillMax: 0.73, palette: 15632046, wslv: 1,
+  hit7: { keys: ['wpost', 'wwall', 'mdW', 'g7roofL'], armor: 0.001, f: 3, reach: 1 },
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 0.6, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, many bombs: a red barn and four stave silos on walled ground storeys; two TNT on each of the two front corner posts and each tips forward',
+  parts: [
+    { id: 'A', kind: 'g7uBarnG', x: -18, z: -12, ns: 3 },
+    { id: 'B', kind: 'g7uSiloG', x: 17, z: -15, ns: 6, sh: 4.5, lh: 4, r: 4.5 },
+    { id: 'C', kind: 'g7uSiloG', x: 7.8, z: -5.8, ns: 5, sh: 4.5, lh: 4, r: 4.5 },
+    { id: 'E', kind: 'g7uSiloG', x: -1.4, z: 3.4, ns: 4, sh: 4.5, lh: 4, r: 4.5 },
+    { id: 'F', kind: 'g7uSiloG', x: -8, z: 12.6, ns: 3, sh: 4.5, lh: 4, r: 4.5 }
+  ],
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Two corners on the same side!',
+  ftip: 'Blast two corners on one side: it tips that way.',
+  // <id>:z+ floor 0 = the front corner posts, x ascending; each twice
+  sol: ['A', 'B', 'C', 'E', 'F'].reduce((s, id) => s.concat([0, 0, 1, 1].map(i => ['tnt', id + ':z+', 0, i])), []),
+  pad: { dx: 1, dz: -1.5, r: 30 },
+  u42: { legs: ['A', 'B', 'C', 'E', 'F'], wrong: ['A', 'B', 'C', 'E', 'F'], other: true, phe: true }
+};
+const U5octo = {
   name: 'Octagon Farm', bp: 'U5', slot: 5, tier: 'N', f: 7, kind: 'scene', hero: 'A,W,F,G,E', heroId: 'U-U5', teaches: 'tip',
   target: 0.85, yaw: 0, d: 1,
   // reach 1.3 gaps: the 5.5 / 6.5 m sides are neighbours, the 7.8 / 8.5 m diagonals are not (one per side = it leans and stands)
