@@ -105,7 +105,9 @@
     });
     // the stage deck: a 3 x 2 grid of timber cassettes on the post tops, overhanging at the front (the veranda)
     var decks = [], nxD = 3, nzD = 2, wx = 2*DX/nxD, wz = 2*DZ/nzD, zc = P.dzc || 0;
-    for(i = 0; i < nxD; i++) for(j = 0; j < nzD; j++){ var dd = mem("mdW", -DX + wx*(i + 0.5), ph + dk/2, zc - DZ + wz*(j + 0.5), wx - 0.02, dk, wz - 0.02, 1, null, null, K.deck); decks.push(dd); }
+    for(i = 0; i < nxD; i++) for(j = 0; j < nzD; j++){ var dd = mem("mdW", -DX + wx*(i + 0.5), ph + dk/2, zc - DZ + wz*(j + 0.5), wx - 0.02, dk, wz - 0.02, P.deckF0 ? 0 : 1, null, null, K.deck); decks.push(dd); }
+    // P.deckF0 (U-42 18/12): the stage deck on floor 0 = the BASE group's decks (floor === the posts' floor), so `shove` pushes the hall off
+    // the falling posts towards the lost side (floor 1: decks [] and the shove did nothing, the hall dropped onto its own post pile)
     decks.forEach(function(dd){ kd(dd, "box", K.postD, dd.spawn.x, ph + 0.05, dd.spawn.z, 2*dd.half[0], 0.12, 2*dd.half[2]); });   // the fascia line
     decks.forEach(function(dd){ dd.hp = dd.hp0 = dd.hp*4; });   // the stage deck is the load-bearing floor: a TNT on the hall walls does not cut it
     railRect(decks, 0, zc, ph + dk, DX - 0.15, DZ - 0.15, 1.05, K.post);
@@ -114,9 +116,22 @@
     var nH = blocks.length, y = ph + dk, hx1 = P.hx1 || 6.0, hz1 = P.hz1 || 3.5, h1 = P.h1 || 4.6, pd = P.pod || 1.8;
     // the hall's podium (two timber cassettes, part of the hall group): it lifts the walls so a TNT mid-wall (it goes off ~0.7 m under the tap) is > 3.8 m (web reach) /
     // 3.3 m (Unity, U-53) from the post tops: a TNT on the walls up high does not break a post (spec §6 moment 1)
-    var pods = [-1, 1].map(function(sg){ var pp = mem("mdW", sg*(hx1 + 0.3)/2, y + pd/2, 0, hx1 + 0.3 - 0.02, pd, 2*hz1 + 0.6, 2, null, null, K.deck);
+    // the podium is a hollow timber box (P.podD of a deck's density, U-42 18/12): two 1.8 m solid cassettes were 31 % of the hall's mass and
+    // lie on the rubble with their centre above groundY 1.5 (Unity 84-88 %, web 90.3: the score's floor); light, they barely count
+    // key "wPod": Unity picks texture / FX by key (Sim.TexFor: "w*" = tx-wood; a new key with mdW's steel bond would get tx-steel)
+    var podK = "mdW"; if(P.podD && P.podD !== 1) { podK = "wPod"; MEMBERS.wPod = Object.assign({}, MEMBERS.mdW, { density:(MEMBERS.mdW.density || 600)*P.podD }); MATS.wPod = MATS.mdW || MATS.wood; }
+    // P.podT: the podium as a hollow box: a P.podT thick top slab on four 0.3 m skirt walls per half (thin pieces lie flat, low on the rubble)
+    var podT = P.podT || 0, sk = [];
+    var pods = [-1, 1].map(function(sg){ var cx = sg*(hx1 + 0.3)/2, wx = hx1 + 0.3 - 0.02, wz = 2*hz1 + 0.6, pp;
+      if(podT > 0){
+        pp = mem(podK, cx, y + pd - podT/2, 0, wx, podT, wz, 2, null, null, K.deck);
+        var sh = pd - podT - 0.01, t = 0.3, yc = y + sh/2;
+        [-1, 1].forEach(function(q){ sk.push(mem(podK, cx, yc, q*(wz/2 - t/2), wx, sh, t, 2, null, null, K.deck));
+          sk.push(mem(podK, cx + q*(wx/2 - t/2), yc, 0, t, sh, wz - 2*t - 0.02, 2, null, null, K.deck)); });
+      } else pp = mem(podK, cx, y + pd/2, 0, wx, pd, wz, 2, null, null, K.deck);
       kd(pp, "box", K.stoneD, pp.spawn.x, y + 0.12, 0, 2*pp.half[0] + 0.1, 0.24, 2*pp.half[2] + 0.1);
       kd(pp, "box", K.postD, pp.spawn.x, y + pd - 0.1, 0, 2*pp.half[0] + 0.12, 0.2, 2*pp.half[2] + 0.12); pp.hp = pp.hp0 = pp.hp*4; return pp; });
+    sk.forEach(function(q){ q.hp = q.hp0 = q.hp*4; });
     [-1.2, 0, 1.2].forEach(function(u, k){ kd(H.near(pods, u, hz1), "box", K.post, u*0.8, y + pd*(0.25 + 0.25*k)/1.0, hz1 + 0.3 + 0.35*(2 - k) + 0.2, 3.2, pd*0.25, 0.7); });   // steps up to the doors
     y += pd;
     var s1 = storey(y, h1, hx1, hz1, 4, 3, 2, [2, 1]); y += h1;
@@ -191,10 +206,10 @@
     return st;
   }
   // a gable roof (members): slabs stacked to a ridge along z (alongZ) or x; the sloped shingle planes + eave trim are decor
-  function gable(y, w, d, h, n, alongZ, fl, col, colD){
+  function gable(y, w, d, h, n, alongZ, fl, col, colD, key){
     var out = [], y0 = y, lw = alongZ ? w : d, ll = alongZ ? d : w, dh = h/n;
     for(var k = 0; k < n; k++){ var f = 1 - k/n, a = Math.max(0.8, lw*f), b = ll - 0.2*k;
-      out.push(mem("g7uShin", 0, y + dh/2, 0, alongZ ? a : b, dh, alongZ ? b : a, fl, null, null, colD)); y += dh; }
+      out.push(mem(key || "g7uShin", 0, y + dh/2, 0, alongZ ? a : b, dh, alongZ ? b : a, fl, null, null, colD)); y += dh; }
     var sl = Math.atan2(h, lw/2), plen = Math.hypot(h, lw/2) + 0.5;
     [-1, 1].forEach(function(s){ var host = out[Math.min(1, n - 1)];
       if(alongZ) kq(host, "box", col, s*lw/4, y0 + h/2 + 0.12, 0, plen, 0.24, ll + 0.6, 0, 0, -s*sl);
@@ -246,9 +261,21 @@
   V5_PARTS.g7uLogChurch = function(P){
     var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 9.0;
     addBlock(0, -0.25, 0, 2*hx + 0.8, 0.5, 2*hz + 0.8, "base", {anchor:true});
-    var s1 = storeyK(0, 5.0, hx, hz, 2, 3, 0, [1, 3], K2.log); var s2 = storeyK(5.0, 5.0, hx, hz, 2, 3, 1, [1, 3], K2.log);
+    // P.open1 (U-42 18/12): the ground storey's log walls are decor on its posts, not members. As members they hung the floor over them by
+    // their bonds after the six posts were gone (the base rule kills posts, not walls): the church stood in ~1 run in 3 (web 55-60 %, Unity 79 %)
+    var s1 = storeyK(0, 5.0, hx, hz, 2, 3, 0, [1, 3], K2.log, P.open1 ? "open" : null); var s2 = storeyK(5.0, 5.0, hx, hz, 2, 3, 1, [1, 3], K2.log);
+    if(P.open1){ var ch = 5.0 - 0.4, pw = 0.7, mw = 0.55, t = 0.26, hh = ch - 0.05, spans = [];
+      [-1, 1].forEach(function(q){ spans.push([0, q*(hz - t/2 - 0.02), 2*hx - 2*pw - 0.04, t]);
+        [[-hz + pw, -mw/2], [mw/2, hz - pw]].forEach(function(z2){ spans.push([q*(hx - t/2 - 0.02), (z2[0] + z2[1])/2, t, z2[1] - z2[0] - 0.04]); }); });
+      spans.forEach(function(w){ var X = w[2] < w[3], L = Math.max(w[2], w[3]), a = [w[0] - (X ? 0 : L/2 - 0.5), w[1] - (X ? L/2 - 0.5 : 0)], b = [w[0] + (X ? 0 : L/2 - 0.5), w[1] + (X ? L/2 - 0.5 : 0)];
+        [[a, -1], [b, 1]].forEach(function(e){ var host = H.near(s1.piers, e[0][0], e[0][1]), cx = X ? w[0] : w[0] + e[1]*L/4, cz = X ? w[1] + e[1]*L/4 : w[1];   // each half rides its nearer post
+          kd(host, "box", K2.log, cx, hh/2, cz, X ? w[2] : L/2, hh, X ? L/2 : w[3]);
+          for(var k = 0; k < 6; k++) kd(host, "ibox", K2.logD, X ? cx + Math.sign(w[0])*(t/2 + 0.04) : cx, 0.4 + k*0.8, X ? cz : cz + Math.sign(w[1])*(t/2 + 0.04), X ? 0.08 : L/2 - 0.1, 0.1, X ? L/2 - 0.1 : 0.08); }); }); }
     [s1, s2].forEach(function(st){ st.walls.forEach(function(w){ for(var k = 0; k < 6; k++) onF(w, "ibox", K2.logD, 0, -w.half[1] + 0.4 + k*0.8, 2*Math.max(w.half[0], w.half[2]) - 0.1, 0.08, 0.1); }); });   // log courses
-    var r = gable(10.0, 2*hx + 1.4, 2*hz + 0.6, 6.0, 4, true, 2, K2.shin, K2.shinL);
+    // P.roofD: the stacked gable slabs stand for a hollow roof (U-42 18/12): solid they were half the church's mass and stayed stacked
+    // 2.6-7 m up on the log rubble (Unity L2 79-98 %: the score's floor); at P.roofD of the shingle density they barely count
+    var rk; if(P.roofD && P.roofD !== 1) { rk = "g7uShinH"; MEMBERS.g7uShinH = Object.assign({}, MEMBERS.g7uShin, { density:(MEMBERS.g7uShin.density || 600)*P.roofD }); MATS.g7uShinH = MATS.g7uShin; }
+    var r = gable(10.0, 2*hx + 1.4, 2*hz + 0.6, 6.0, 4, true, 2, K2.shin, K2.shinL, rk);
     kd(r[3], "cone", K2.shin, 0, r.top + 1.2, hz*0.55, 1.0, 2.4, 1.0); kd(r[3], "sph", K2.gold, 0, r.top + 2.6, hz*0.55, 0.5, 0.5, 0.5);
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };

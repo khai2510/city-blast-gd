@@ -13,7 +13,7 @@ const U1 = {
   sf: [],
   pattern: 'tutorial: a timber temple hall on a forest of tall posts; the back-right corner post gone and the stage tips, the hall slides off onto the gate',
   parts: [
-    { id: 'A', kind: 'g7uStage', x: 0, z: 2, bg0: 61 },
+    { id: 'A', kind: 'g7uStage', x: 0, z: 2, bg0: 61, deckF0: 1, podT: 0.4, podD: 0.4 },
     { id: 'B', kind: 'g7uGate', x: 8, z: -8.5, bg: 63 }
   ],
   charges: { tnt: 4 }, tntStart: 4,
@@ -30,13 +30,14 @@ const U1 = {
 const U2 = {
   name: 'Spire Belfry', bp: 'U2', slot: 2, tier: 'T', f: 12, kind: 'scene', hero: 'A,B,C,D', heroId: 'U-U2', teaches: 'wood',
   target: 0.85, yaw: 0, d: 1,
-  // two legs side by side (reach 1.6 gaps: the 6 m / 8 m sides are neighbours, the 10 m diagonal is not): the tower tips that way
-  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5 }, B: 'crush', '*': { preset: 'stiff-tip', reach: 1.6, shove: 2 } },
+  // two legs side by side (reach 1.6 gaps: the 6 m / 8 m sides are neighbours, the 10 m diagonal is not): the tower tips that way.
+  // B: two front corner posts (8.45 m, gap 8.3) are a pair -> ring; reach written out = what the exporter gives Unity by default
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5 }, B: { preset: 'crush', reach: 1.6 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 2 } },
   sf: [],
   pattern: 'tutorial (BLAST card): a needle-spire belfry on a 4-leg gate in front of a log church; two back legs and the spire falls along the church roof; each farmhouse takes its two front corner posts',
   parts: [
     { id: 'A', kind: 'g7uBelfry', x: 0, z: 10, bg0: 71 },
-    { id: 'B', kind: 'g7uLogChurch', x: 0, z: -6, bg: 73 },
+    { id: 'B', kind: 'g7uLogChurch', x: 0, z: -6, bg: 73, open1: 1, roofD: 0.3 },
     { id: 'C', kind: 'g7uFarmhouse', x: -11.5, z: 3.5, bg: 74 },
     { id: 'D', kind: 'g7uFarmhouse', x: 11.5, z: 3.5, bg: 75 }
   ],
