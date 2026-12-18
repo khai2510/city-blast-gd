@@ -538,3 +538,21 @@
    Nếu tấm còn nguyên mà không chết (chỉ đứt bond) vẫn bay nguyên mảng: chỉ có `Knock` khi chạm đất; cân nhắc thêm `Spall` ở `OnLand` lớn hơn hoặc dùng C.
 5. Report `reports/research-20261218-u78.md` (bảng A/B/C + ảnh), handoff Gemini chấm; báo Gemini U-79: hook `Sim.onBoom`/`onFail`/`onLand` đã có, `Debris` là điểm gắn
    (Gemini có thể thay mesh/UV mảnh, thêm particle bụi theo `KindOf`).
+
+## 2026-12-18 ~17:0x PREP: gộp tag good + U-76/U-62 phiếu L6–10 (chưa Unity)
+- STATE: `commit_awaiting_verdict: none`, U-70 đợt 3 PASS (test-20261218-1641). Gộp `cg-good-20261218-163643-43147-12794` vào wt (sạch, có U-79 của Gemini).
+- **Trùng U-78 ↔ U-79 (cần xem ở lượt build):** Gemini U-79 (`c08abb6a`) đã làm pool mảnh vỡ GPU-instanced trong `Fx.cs` (`Fx.I.Break` + `Fx.I.Blast` phát mảnh theo vật liệu,
+  `MaxDebris 180`, shader `DebrisChunk`). `Debris.cs` của mình (U-78) cũng phát mảnh ở `OnFail`/`onBoom`/`OnLand` → hai lớp mảnh cùng lúc. Notes Gemini nói có hook
+  `Fx.I.OnBlockFracture(...)` nhưng **Fx.cs đã gộp không có hàm đó** (chỉ `Blast(o,R,waveN,tint)` và `Break(p,c,impact)`).
+  Kiểm: Camera.Render lúc nổ L4/L5 (16–20 TNT) với `Debris.mode=1` và `=0`; nếu > 3 ms hoặc nhìn rối: giữ `Debris` cho phần "tấm lớn vỡ thành thanh/viên" (Shatter + Knock),
+  hạ `Debris.perBlastMax` (Spall) xuống ~12 hoặc tắt Spall vì `Fx.Blast` đã phun mảnh theo vật liệu. Ghi lựa chọn vào report u78 + handoff cho Gemini.
+- **U-76/U-62** (`0f9248ab`): 5 phiếu `unity/levels-gd/U6..U10/1-GD-SPEC.md` + bảng README: L6 Leaning Bell (N, quét, 20 TNT), L7 Mill Chimneys (Nghỉ, 24),
+  L8 Star Fort (Khó, gạch dồn bom, 22), L9 Wedge Tower (Nghỉ + dạy Wrecking Ball, 20 + Ball), L10 Twin Bridge (dạy nhiều đợt: chợ che chân tháp, 26).
+  Tất cả trên đất, gạch có vai, toà chính 45 m (chặng gạch). QUEUE: U-70 done, thêm `U-77-L1-5` và `U-65` (Gemini vẽ 3 PA U6–U10) ready.
+  Chưa dựng: cổng 0 cần bản vẽ Gemini. Lượt build có thể làm trước phần không cần bản vẽ: thử dựng nháp U8/U10 bằng `g7u.js` (P.ground) để đo khung 45 m.
+- Điểm cần xác minh khi dựng: (1) Wrecking Ball ở L9 có được cấp sẵn gói intro không (`Economy` `wreck` `unlockAt 9`, `packN 3`) — nếu không, ftip/lời giải không được đòi Ball;
+  (2) L10 R9 chạm 22 pt có chọn được chân tháp qua chợ không; (3) tháp 45 m có lọt khung y ≤ 0.90 (L4 31 m ở y 0.704).
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — giữ nguyên mục U-75b/U-78 ở trên, thêm:
+1. Sau compile: kiểm Debris + Fx U-79 chạy cùng (trên), chọn mặc định.
+2. Không đổi C# ở U-76; chỉ tài liệu + QUEUE.
