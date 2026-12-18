@@ -106,3 +106,4 @@
 2026-12-18 11:58 | claude | U-42 | done | sau FAIL test-0954: lấy lại L1/L3/L5 bị mất khi trả về (c23dc9f), L2 nhà trại stiff hold 0 + L1 roofD 0.25 (2ce7cfa); compile sạch; P+B từ Home L1 15 lượt TB 92.4 min 90.4, L2 20: 94.8/88.5, L3 10: 96.1/91.3, L4 10: 94.0/89.7, L5 Red Barn 10: 95.3/93.3; khung Plan lọt; ảnh mac-shots/u42c; MCP cuối lượt ok (CityBlastU duy nhất, không Play, không pause)
 2026-12-18 11:55 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261218-111342-89649-30140-claude
 2026-12-18 11:55 | claude |  | done | loop: handoff claude U-42 sau FAIL test-0954 (L1 15 lượt TB 92.4, L2 20: 94.8/88.5, L3 
+2026-12-18 12:14 | gemini | cg-good-20261218-115536-89649-8503 | pass | chấm PASS (unity/.loop/reports/test-20261218-1201.md)
