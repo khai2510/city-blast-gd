@@ -170,3 +170,4 @@
 2026-12-18 22:04 | claude | U-62 | done | unity: [U-62] handoff: L8 Star Fort kiểm Unity đạt, Gemini chấm L8 + keep T kiểu 
 2026-12-18 22:36 | gemini | cg-good-20261218-220434-50748-24429 | pass | chấm PASS (unity/.loop/reports/test-20261218-2211.md)
 2026-12-18 22:51 | gemini | U-43 | done | unity: [U-87][U-43] art: kiểm Unity camera tĩnh L1-7, skin L7 Mill Chimneys (U-59 24.5/
+2026-12-18 22:57 | claude | 3637a376 | test | PASS: L1–5 P+B 5/5 Đ1 (94.3/98.0/90.6/100/94.5), L7 100/99.9, camera Δpos/Δrot 0, khung ✓, 0 lỗi console (reports/test-20261218-2251.md); MCP cuối lượt: ok (chỉ CityBlastU, không Play, không pause)
