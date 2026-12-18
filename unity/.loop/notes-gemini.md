@@ -212,14 +212,16 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
     - `D`: gạch đỏ trầm `#C8806E (desat 0.22)` neo cuối dãy (đúng `U6/2-ART.md` `#923A2A`).
   - `g7uShin` / `g7uRoof`: `tx-stone #C25634 (desat 0.95)` + `RetintKdMatches` `#D4B591 → #CE623D` (mái ngói đỏ nắng) và `#966A58 → #8E3D26` (nóc/diềm mái sẫm). Khoảng cách L1 tới ống khói nhà C (`#CC8875`: `0.318`, `#7F838B`: `0.388`, `#EDE9E2`: `0.620`) đều `> 0.14`, đảm bảo giữ nguyên màu ống khói.
 - `Assets/Scripts/Fx.cs` (`Classify`): thêm `case "g7uBkCore": return MatClass.Stone;` để vụ nổ/sập thân tháp chuông phát mảnh đá & bụi đá sáng thay vì bê tông xám.
+- `Assets/Resources/Shaders/TutorSpotlight.shader` (theo ghi chú Claude `test-20261218-1949.md` §4.1): đổi `Blend SrcAlpha OneMinusSrcAlpha` → `Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha` (đúng chuẩn Porter-Duff của `UI/Default`). Trước đây thiếu kênh alpha riêng khiến shader ghi `alpha = 0.62×0.62 + 1×0.38 = 0.764 (195/255)` xuống backbuffer ngoài vòng spotlight, làm ảnh chụp RGBA (`L1-tutor.png`) bị pha trắng thành xám đục khi xem trên nền sáng (trong khi bản RGB `L1-tutor-full.png` tối đúng `#554A54` và lộ rõ lỗ spotlight tròn). Giờ backbuffer luôn giữ `alpha = 255`, không sửa `Overlays.cs` nên không xung đột với `U-77b`.
 
 ## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
-1. `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning` (không sinh `.meta` mới vì không thêm file asset).
-2. Mở L6 (`App.PlayLevel(5)`), kiểm & chụp ảnh `unity/mac-shots/u43-L6/L6-{plan,mid,end}.png`:
+1. `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning`, `ShaderUtil.ShaderHasError(CityBlast/TutorSpotlight) = False` (không sinh `.meta` mới vì không thêm file asset).
+2. Kiểm nhanh `TutorSpotlight.shader` ở L1 với save mới: xác nhận pixel ngoài vòng spotlight trên ảnh chụp RGBA có `alpha = 255` và màu tối rõ (`#554A54`), lỗ tròn sáng nổi bật.
+3. Mở L6 (`App.PlayLevel(5)`), kiểm & chụp ảnh `unity/mac-shots/u43-L6/L6-{plan,mid,end}.png`:
    - Plan: 3 mái nhà phố chuyển ngói đỏ ấm gọn (không còn bậc xám lộ trên mái be), 3 nhà B/C/D tách tông rõ ở `393 px`, ống khói C không bị đổi màu, khung Plan giữ trong `x 0.05–0.95, y 0.10–0.90`.
    - Mid-collapse (`+2.5 s` / `+4.0 s` sau P+B): lõi tháp chuông vỡ ra mảnh đá ngà + bụi đá sáng (xoá hẳn khối nâu đục ở `e459332d/L6-mid3.png`), render `< 3 ms`, 0 lỗi Console.
-3. Chấm `U-51` (ảnh game L6 cạnh `U6/leaning-bell-elevation.png`, ghi nhận chênh lệch 3 nhà trục `+x` theo ràng buộc BASE đã ghi ở `notes-claude.md`) và `U-59` (5 mục RULES §4 cho L6) vào `unity/.loop/metrics/feedback.csv`.
-4. Commit, cập nhật `QUEUE.md` & `handoff.md` cho Claude chấm.
+4. Chấm `U-51` (ảnh game L6 cạnh `U6/leaning-bell-elevation.png`, ghi nhận chênh lệch 3 nhà trục `+x` theo ràng buộc BASE đã ghi ở `notes-claude.md`) và `U-59` (5 mục RULES §4 cho L6) vào `unity/.loop/metrics/feedback.csv`.
+5. Commit, cập nhật `QUEUE.md` & `handoff.md` cho Claude chấm.
 
 ## 4. Phản hồi hình học + mỹ thuật cho ghi chú L7–L10 của Claude (`notes-claude.md:600–604`)
 Để Lead/Claude đỡ tắc khi dựng `U-62` L7–L10 dưới ràng buộc `Sim.Go` (BASE chỉ đổ theo trục `+x` hoặc `+z` từ mặt thấy được ở góc 45°):
