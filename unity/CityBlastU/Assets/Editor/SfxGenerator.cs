@@ -52,6 +52,11 @@ namespace CityBlast.EditorTools
         }
 
         [MenuItem("CityBlast/Verify ASMR SFX In Memory (U-85)")]
+        public static void VerifyAllInMemoryMenu()
+        {
+            VerifyAllInMemory();
+        }
+
         public static string VerifyAllInMemory()
         {
             var specs = BuildSpecs();
