@@ -638,3 +638,16 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Ghi chú ngắn trong `handoff.md` cho Claude biết nguyên nhân gốc ở `g7u.js` (`onF(w, "cyl", ...)`) để các màn mới `L16–L30` xoay sẵn 90° từ lúc dựng.
 3. **Nếu Claude đã gộp `openSkin` L11–L13 (`ee29e56e`):** kiểm nhanh ảnh Plan L11/L12/L13 xác nhận tầng trệt `openSkin` giữ nguyên sắc gạch/trát/kính/vàng Art Deco như `u43-L11/L12/L13`.
 4. **Nếu Claude đã hoàn tất L15 (trọn lô L11–15 PASS):** ưu tiên mở và chạy **`U-77-L11-15`** & **`U-45`** (lưu ý giới hạn `≤ 3` mã U mỗi lượt). Nếu Khai đã duyệt việc `proposed` (`U-77c`, `U-89`, `U-90`, `U-38`) thì xử lý theo ưu tiên.
+
+## 4. Kiểm toán tĩnh chuẩn bị trước cho `U-77-L11-15` (Tester UX/UI chơi thật L11→L15)
+Đã đối chiếu `L11–L15.json`, `Economy.cs`, `App.cs`, `Game.cs`, `Overlays.cs`, `Screens.cs` và `Assets/Resources/{UI,Cards}/` (0 sprite thiếu: đủ `card-keep.png` & `Cards/art-wreck.png`):
+1. **L11 `Clock Spire` (`tier=R`, 22 TNT, `ftip` 33 ký tự):** kiểm nhịp nghỉ dễ chịu sau L10 multi-wave, kiểm mặt đồng hồ + vòm cửa dựng đứng + tầng trệt `openSkin` đọc rõ ở `393 px`.
+2. **L12 `Tiered Pagoda` (`tier=N`, 24 TNT, `ftip` 36 ký tự) & L13 `Deco Steps` (`tier=N`, 24 TNT, `ftip` 36 ký tự):** kiểm hướng đổ & cảm giác sập dây chuyền sau `openSkin`, kiểm thẻ Lose wrap 2 dòng sạch (0 tràn).
+3. **L14 `Dome Opera` (`tier=H`, HARD, 26 TNT, `ftip` 37 ký tự):**
+   - Kiểm popup `Overlays.PreLevel` trước màn (lần đầu vào `PreLevel` khi Wrecking Ball đã mở khoá sau L9 còn Net Lv.19 & Sky Lv.31 đang khoá): kiểm trạng thái chọn/bỏ chọn Ball, nhãn `"Lv.19"`/`"Lv.31"`, và khay không bị `PLAY` che.
+   - Kiểm banner `⚠ Hard! ⚠` (`1.2 s`, 2 icon `ui-ic-white-warn.png`), LV pill tím + vignette tím `28%`, và thẻ Win thưởng Hard **`+50`** xu + `CLAIM ×2` (`+50`).
+4. **L15 `Fire Hall` (`tier=T`, 24 TNT, `keepName = "the school"`, `keepMax = 0.05`, `ftip` 35 ký tự, mốc rương `5/5`):**
+   - **[Nghi ngờ tràn chữ — `Overlays.cs:508` + `Screens.cs:587–592`]:** thẻ **`NEW: BLUE BUILDING`** (`18` ký tự in hoa trên ribbon `316×82 px`, `horizontalOverflow = Overflow`) — bắt buộc chụp ảnh thật kiểm xem BestFit có co gọn vào trong dải ribbon hay tràn ra ngoài ở `393 px`, kiểm câu `"Protect it — keep it standing!"` & icon `card-keep.png`.
+   - **[Nghi ngờ vết cháy màn cũ — `App.cs:131`]:** `EndLevel()` chưa gọi `Fx.I.Clear()` trước `Overlays.NewCard` → kiểm xem vết cháy L14 có còn hằn sau lớp mờ thẻ `NEW: BLUE BUILDING` không (chung gốc `U-77d` #3).
+   - **Tương tác toà xanh bảo vệ (`keep`):** chạm thử lên trường học xanh kiểm phản hồi chặn đặt TNT, cố tình gây OOPS (> 5 % hỏng) kiểm nhãn nổi `%` trên trường xanh + thẻ Lose OOPS + dòng `"Tip it away from the blue building."`, rồi thắng sạch (`0 %` hỏng) kiểm thẻ Win mốc rương `5/5` + toast `+100 Bonus Coins!`.
+
