@@ -512,3 +512,29 @@
 5. Nhìn cảm giác phê: L4 hải đăng đổ ngang −x đè nhà B, 2 nhà gạch sụp; L5 kho + 4 silo đổ về phía camera. Ảnh `mac-shots/u70/unity-L4-*`, `unity-L5-*` {open,plan,boom,mid,end}.
 6. Nếu Unity < ngưỡng: L4 thử `shove` A 3 hoặc nhà gạch pierTnt 2 + thêm 1 TNT/trụ trong sol; L5 thử `u70: { bond: 0.7 }`. Lệnh: mục 02:3x với slot 4,5.
 7. Xong: report `reports/research-20261218-u70.md` thêm mục "đợt 3", handoff Gemini chấm L4/L5 (+ ghi chú màu vách L4 ở trên). PASS cả lô → U-77-L1-5 cho Gemini, rồi U-62 + U-76 (L6–10).
+
+## 2026-12-18 ~16:4x PREP: U-75b + U-78 (code, chưa compile/kiểm Unity)
+- STATE ws-unity: `commit_awaiting_verdict: 51924aa3` (U-70 đợt 3 L4/L5, Gemini đang chấm) → KHÔNG gộp ws-unity; gộp tag good `cg-good-20261218-160613-43147-29226`.
+  Nếu U-70 đợt 3 FAIL: sửa L4/L5 trước, rồi mới kiểm hai việc dưới.
+- **U-75b** (`bfa7f255`): `Game.cs` Fire(): `hitStop 0.06` chỉ ở quả TNT đầu (`k == 0`) thay vì mỗi quả; `Sim.TexKeyFor` thêm `bkw/g7bk/g7bkw/a1mdB` → `tx-brick`
+  (chỉ texture gốc trước CityBackdrop skin; KHÔNG đụng `MatK` dòng ~814 vì là hệ số vật lý). hitStop chỉ dừng `sim.Tick(0)`, lịch nổ theo gameT → vật lý không đổi.
+- **U-78** (`3661a46c`): file mới `Assets/Scripts/Debris.cs` (lớp thường, không MonoBehaviour) — mảnh vỡ CHỈ HÌNH: không collider/rigidbody, không vào `sim.frags`
+  → % điểm, camera khung, vật lý không đổi. Game nối: `OnFail` → `Shatter` (văng ra xa TNT gần nhất trong 2R), `sim.onBoom` (trước đây không ai dùng) → `Spall`
+  (khối còn đứng trong bán kính bắn vài mảnh từ mặt gần TNT, ≤ 36/quả), `OnLand` → `Knock` (khối ≥ 0.6 m chạm đất bắn 2–6 mảnh). Tick theo `udt*ts` (theo hitStop/slow-mo/ff),
+  vẽ ở `Game.LateUpdate` bằng `Graphics.DrawMeshInstanced` theo material của khối (đã skin), bóng tắt. Vòng 420 mảnh, sống 2.6–4 s, co dần 0.6 s cuối; Reduce motion ×0.5.
+  Hình theo vật liệu (`SndOf`): gỗ → thanh ván dọc trục dài của khối; mái/ngói → viên ngói; gạch → viên gạch; bê tông/khác → mảng; kính → mảnh mỏng; thép → tấm.
+  Núm MCP: `Debris.mode` (0 tắt = trước U-78), `maxChips`, `density`, `perBreakMax`, `perBlastMax`. `System.Random` riêng (không đụng `UnityEngine.Random`).
+  Thêm `Sim.fragCap` (mặc định 4 = y hệt cũ) để thử cách "mảnh vật lý mịn hơn" (8) cho bảng so sánh.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP)
+1. `refresh_unity(force, compile)`: 0 lỗi/0 warning mới. **Commit `Debris.cs.meta`** Unity sinh ra. Console sạch sau L1–5.
+2. U-75b: L3/L4 (16 TNT) đặt plan, BLAST, ghi `hitStop` > 0 chỉ 1 lần mỗi đợt (log `Time.timeScale==0` theo khung: trước ~16 lần × 60 ms, sau 1 lần).
+3. U-78 so 3 cấu hình trên L1–5 (mỗi màn ≥ 3 lượt mỗi cấu hình; luật L1–5 vẫn phải giữ với cấu hình chọn: ≥ 10 lượt, TB ≥ 90):
+   A `Debris.mode=0, fragCap=4` (trước), B `mode=1, fragCap=4` (đề xuất mặc định), C `mode=1, fragCap=8`.
+   Ghi: % (A và B phải giống hệt trong sai số PhysX vì B không đổi vật lý), ms/bước (`sim.stepMsAvg`), số rigidbody (`sim.BodyCount()`), `debris.Count` đỉnh,
+   thời gian vẽ (Camera.Render 1080×1920, chuẩn < 3 ms), ảnh 3 thời điểm (+0.3 s, +1.2 s, +3 s) → `mac-shots/u78/L{n}-{A,B,C}-{t}.png`.
+4. Nhìn: tấm tường/ván/mái vỡ ra thành nhiều thanh/viên tung toé; mảnh nảy trên cát và tan sau vài giây; không mảnh nào xuyên lên lơ lửng; texture mảnh không bị kéo giãn.
+   Nếu `DrawMeshInstanced` báo lỗi shader (decor vật liệu khác) → `inst=false` rơi về `DrawMesh`; nếu quá ít/nhiều chỉnh `density`/`perBreakMax` rồi sửa mặc định.
+   Nếu tấm còn nguyên mà không chết (chỉ đứt bond) vẫn bay nguyên mảng: chỉ có `Knock` khi chạm đất; cân nhắc thêm `Spall` ở `OnLand` lớn hơn hoặc dùng C.
+5. Report `reports/research-20261218-u78.md` (bảng A/B/C + ảnh), handoff Gemini chấm; báo Gemini U-79: hook `Sim.onBoom`/`onFail`/`onLand` đã có, `Debris` là điểm gắn
+   (Gemini có thể thay mesh/UV mảnh, thêm particle bụi theo `KindOf`).
