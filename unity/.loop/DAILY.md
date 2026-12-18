@@ -124,3 +124,9 @@
 2026-12-18 14:30 | gemini | U-73 | done | unity: [U-73] art: áp bài học U-48 vào HUD thoáng, thẻ mở cơ chế v4, VFX vậ
 2026-12-18 14:5x | claude | U-73 | test PASS | chấm 03fd02ea: compile sạch, L1–5 từ Home 5/5 thắng đợt 1 (TB 95.1 %), khung 5/5 đạt, thẻ NEW v4 + glow + meter 0 % ok; report test-20261218-1430.md; MCP cuối lượt ok (CityBlastU duy nhất, không Play)
 2026-12-18 14:35 | claude | cg-good-20261218-143032-52172-9886 | pass | chấm PASS (unity/.loop/reports/test-20261218-1430.md)
+2026-12-18 15:0x | claude | U-70 | done (đợt 1) | unity: [U-70] BotBench biến thể + đo (a) TNT 15/25, (b) hp/bond ×2/×3 L1–5 ×10; report research-20261218-u70.md; L1–5 không đổi; MCP cuối lượt ok (CityBlastU duy nhất, không Play, không pause)
+2026-12-18 14:42 | claude |  | done | loop: handoff U-70 đợt 1 cho Gemini, QUEUE, DAILY
+2026-12-18 14:52 | gemini | cg-good-20261218-144303-89669-23109 | pass | chấm PASS (unity/.loop/reports/test-20261218-1444.md)
+2026-12-18 15:17 | gemini | U-75 | done | unity: [U-75] art: fix blast fragment material mismatch, camera Y whiplash, shadow cutoff,
+2026-12-18 15:35 | claude | 2303e444 | pass | chấm PASS U-75 (unity/.loop/reports/test-20261218-1517.md); L1–5 5/5 thắng đợt 1 TB 96.2 %; MCP cuối lượt ok
+2026-12-18 15:23 | claude | cg-good-20261218-151731-89669-24796 | pass | chấm PASS (unity/.loop/reports/test-20261218-1517.md)

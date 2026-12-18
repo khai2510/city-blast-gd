@@ -62,10 +62,13 @@ namespace CityBlast
         readonly List<Material> farHouseRoofMats = new List<Material>();
         readonly Dictionary<string, Material> skinMatCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Texture2D> skinTexCache = new Dictionary<string, Texture2D>();
+        readonly Dictionary<BlockData, Material> blockMatByData = new Dictionary<BlockData, Material>();
+        readonly Dictionary<Material, Material> fragMatCache = new Dictionary<Material, Material>();
         readonly List<GameObject> dynamicPieces = new List<GameObject>();
         readonly List<Mesh> ownedMeshes = new List<Mesh>();
         readonly List<Transform> cloudNodes = new List<Transform>();
 
+        Sim activeSim;
         float curPadX, curPadZ, curPadR, curLotR, curFootR, curYaw;
         int curSeed;
         bool pendingSimSync;
@@ -187,6 +190,8 @@ namespace CityBlast
             curLotR = Mathf.Max(curPadR + 4.0f, 16.5f);
             curYaw = -Mathf.PI * 0.25f;   // matches U-12a opening camera yaw when L.yawDeg == 0
             curSeed = Mathf.Abs(Mathf.RoundToInt(padX * 17f + padZ * 31f + padR * 13f)) + 7;
+            activeSim = null;
+            blockMatByData.Clear();
             pendingSimSync = true;
             BuildScene();
         }
@@ -239,6 +244,21 @@ namespace CityBlast
                 }
             }
 
+            // U-75: keep newly spawned fragments visually matched to their parent block's exact material/skin (0-frame lag, 100% instanced)
+            if (activeSim != null && activeSim.frags != null && activeSim.frags.Count > 0 && blockMatByData.Count > 0)
+            {
+                var frags = activeSim.frags;
+                for (int i = 0; i < frags.Count; i++)
+                {
+                    var fr = frags[i];
+                    if (fr == null || fr.mr == null || fr.d == null) continue;
+                    if (!blockMatByData.TryGetValue(fr.d, out var parentMat) || parentMat == null) continue;
+                    var fMat = GetFragMat(parentMat);
+                    if (fr.mr.sharedMaterial != fMat)
+                        fr.mr.sharedMaterial = fMat;
+                }
+            }
+
             // Gentle cloud drift (paused when Reduce motion is enabled)
             if (cloudNodes.Count > 0 && !Save.D.rm)
             {
@@ -269,6 +289,11 @@ namespace CityBlast
             foreach (var kv in skinMatCache)
                 if (kv.Value != null) Destroy(kv.Value);
             skinMatCache.Clear();
+            foreach (var kv in fragMatCache)
+                if (kv.Value != null) Destroy(kv.Value);
+            fragMatCache.Clear();
+            blockMatByData.Clear();
+            activeSim = null;
             skinTexCache.Clear();
             if (icoMesh != null) { Destroy(icoMesh); icoMesh = null; }
             if (blobTex != null) { Destroy(blobTex); blobTex = null; }
@@ -608,106 +633,138 @@ namespace CityBlast
             }
         }
 
-        // U-43: Architectural material & color polish for L1-5 (purely visual MeshRenderer skinning, matches U-41/U-49 2-ART.md)
+        // U-43 / U-75: Architectural material & color polish for L1-5 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
+            activeSim = sim;
+            blockMatByData.Clear();
             if (sim == null || sim.L == null || sim.blocks == null) return;
             int slot = sim.L.slot;
-            if (slot < 1 || slot > 5) return;
             string lvlName = sim.L.name ?? "";
             bool isOctagon = lvlName.IndexOf("Octagon", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
                 var m = sim.blocks[i];
-                if (m == null || m.mr == null || m.def == null || m.keep || m.prop || m.def.glass || m.def.hide) continue;
-                string k = m.def.key ?? "";
-                Material skin = null;
+                if (m == null || m.mr == null || m.def == null) continue;
+                if (slot >= 1 && slot <= 5 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                {
+                    string k = m.def.key ?? "";
+                    Material skin = null;
 
-                if (slot == 1) // Pillar Stage: deep russet stilts, honey wood pavilion, slate blue-grey curved roofs
-                {
-                    if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDF, 0xD2, 0xBA), 0.92f);
-                    else if (k == "wpost")
+                    if (slot == 1) // Pillar Stage: deep russet stilts, honey wood pavilion, slate blue-grey curved roofs
                     {
-                        bool groundStilt = (m.spawn.z < 3f && m.spawn.y < 12.6f) || (m.spawn.z >= 3f && m.spawn.y < 5.3f);
-                        skin = groundStilt
-                            ? GetSkinMat("tx-wood", Hex32(0x8D, 0x47, 0x2E), 0.88f)
-                            : GetSkinMat("tx-wood", Hex32(0xB4, 0x6F, 0x3E), 0.65f);
-                    }
-                    else if (k == "mdW" || k == "wPod") skin = GetSkinMat("tx-wood", Hex32(0xA8, 0x69, 0x3C), 0.62f);
-                    else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xE8, 0xC3, 0x8B), 0.42f);
-                    else if (k == "g7uRoof" || k == "g7uRoofH") skin = GetSkinMat("tx-stone", Hex32(0x4E, 0x65, 0x7A), 0.95f);
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDF, 0xD2, 0xBA), 0.92f);
+                        else if (k == "wpost")
+                        {
+                            bool groundStilt = (m.spawn.z < 3f && m.spawn.y < 12.6f) || (m.spawn.z >= 3f && m.spawn.y < 5.3f);
+                            skin = groundStilt
+                                ? GetSkinMat("tx-wood", Hex32(0x8D, 0x47, 0x2E), 0.88f)
+                                : GetSkinMat("tx-wood", Hex32(0xB4, 0x6F, 0x3E), 0.65f);
+                        }
+                        else if (k == "mdW" || k == "wPod") skin = GetSkinMat("tx-wood", Hex32(0xA8, 0x69, 0x3C), 0.62f);
+                        else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xE8, 0xC3, 0x8B), 0.42f);
+                        else if (k == "g7uRoof" || k == "g7uRoofH") skin = GetSkinMat("tx-stone", Hex32(0x4E, 0x65, 0x7A), 0.95f);
 
-                    // Harmonize pale slate kd curved eaves into rich cohesive East-Asian roof slate
-                    if (m.go != null && (k == "g7uRoof" || k == "g7uRoofH" || k == "mdW"))
-                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x9A, 0xA9), 0.14f, Hex32(0x5A, 0x72, 0x87));
-                }
-                else if (slot == 2) // Spire Belfry: dark russet 4 legs, weathered dark shingle spire/roofs, warm log church & cottages
-                {
-                    if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xB8), 0.92f);
-                    else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0x86, 0x40, 0x28), 0.88f);
-                    else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0x8E, 0x5B, 0x37), 0.72f);
-                    else if (k == "wwall")
-                    {
-                        bool towerShaft = Mathf.Abs(m.spawn.x) < 4.5f && m.spawn.z < -4.0f && m.spawn.y > 7.5f;
-                        bool sideCottage = Mathf.Abs(m.spawn.x) >= 6.5f;
-                        if (towerShaft) skin = GetSkinMat("tx-stone", Hex32(0x74, 0x54, 0x3F), 0.95f);
-                        else if (sideCottage) skin = GetSkinMat("tx-wood", Hex32(0xD4, 0xA7, 0x6F), 0.45f);
-                        else skin = GetSkinMat("tx-wood", Hex32(0xBE, 0x83, 0x4E), 0.55f);
+                        // Harmonize pale slate kd curved eaves into rich cohesive East-Asian roof slate
+                        if (m.go != null && (k == "g7uRoof" || k == "g7uRoofH" || k == "mdW"))
+                            RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x9A, 0xA9), 0.14f, Hex32(0x5A, 0x72, 0x87));
                     }
-                    else if (k == "g7uShin" || k == "g7uShinH") skin = GetSkinMat("tx-stone", Hex32(0x55, 0x3C, 0x2E), 0.96f, 0.54f, 0.02f);
-                }
-                else if (slot == 3) // Clock House: crisp Nordic cream-white clapboard, deep slate tower legs, terracotta-red metal roofs
-                {
-                    if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD2, 0xC0), 0.92f);
-                    else if (k == "wpost")
+                    else if (slot == 2) // Spire Belfry: dark russet 4 legs, weathered dark shingle spire/roofs, warm log church & cottages
                     {
-                        bool towerLeg = Mathf.Abs(m.spawn.x) < 4.5f && m.spawn.y < 6.5f;
-                        skin = towerLeg
-                            ? GetSkinMat("tx-wood", Hex32(0x41, 0x55, 0x69), 0.96f)
-                            : GetSkinMat("tx-wood", Hex32(0x57, 0x6C, 0x80), 0.95f);
-                    }
-                    else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xF5, 0xF0, 0xE3), 1.00f);
-                    else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0x7E, 0x8C, 0x99), 0.92f);
-                    else if (k == "g7uRoof" || k == "g7uShin") skin = GetSkinMat("tx-stone", Hex32(0xCA, 0x49, 0x3A), 0.96f);
-
-                    if (m.go != null && (k == "g7uRoof" || k == "g7uShin"))
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE4, 0x87, 0x78), 0.14f, Hex32(0xCE, 0x54, 0x45));
-                }
-                else if (slot == 4) // Pile Light (Brick intro!): white coastal 6-leg lighthouse, signal-red keeper room, true terracotta brick houses
-                {
-                    if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xCF, 0xBF), 0.92f);
-                    else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0xF0, 0xED, 0xE5), 1.00f);
-                    else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xC8, 0x3E, 0x31), 1.00f);
-                    else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0xE2, 0xDE, 0xD5), 0.98f);
-                    else if (k == "g7uRoof") skin = GetSkinMat("tx-stone", Hex32(0x3D, 0x44, 0x4E), 0.98f);
-                    else if (k == "bk" || k == "bkw" || k == "a1mdB") skin = GetSkinMat("tx-brick", Hex32(0xFA, 0xEA, 0xE2), 0.00f);
-                    else if (k == "g7uShin") skin = GetSkinMat("tx-stone", Hex32(0x8E, 0x5E, 0x38), 0.95f, 0.55f, 0.02f);
-                }
-                else if (slot == 5) // Red Barn (current L5) or Octagon Farm (future U5)
-                {
-                    if (isOctagon)
-                    {
-                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xBA), 0.92f);
-                        else if (k == "bk" || k == "bkw" || k == "a1mdB") skin = GetSkinMat("tx-brick", Hex32(0xFA, 0xEA, 0xE2), 0.00f);
-                        else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0x78, 0x3E, 0x28), 0.88f);
-                        else if (k == "g7uRoof" || k == "g7roofL") skin = GetSkinMat("tx-stone", Hex32(0x5E, 0x67, 0x72), 0.95f);
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xB8), 0.92f);
+                        else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0x86, 0x40, 0x28), 0.88f);
+                        else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0x8E, 0x5B, 0x37), 0.72f);
                         else if (k == "wwall")
-                            skin = (m.spawn.z > 3.5f)
-                                ? GetSkinMat("tx-wood", Hex32(0xBC, 0x36, 0x2E), 0.98f)
-                                : GetSkinMat("tx-wood", Hex32(0xCA, 0x94, 0x5B), 0.45f);
+                        {
+                            bool towerShaft = Mathf.Abs(m.spawn.x) < 4.5f && m.spawn.z < -4.0f && m.spawn.y > 7.5f;
+                            bool sideCottage = Mathf.Abs(m.spawn.x) >= 6.5f;
+                            if (towerShaft) skin = GetSkinMat("tx-stone", Hex32(0x74, 0x54, 0x3F), 0.95f);
+                            else if (sideCottage) skin = GetSkinMat("tx-wood", Hex32(0xD4, 0xA7, 0x6F), 0.45f);
+                            else skin = GetSkinMat("tx-wood", Hex32(0xBE, 0x83, 0x4E), 0.55f);
+                        }
+                        else if (k == "g7uShin" || k == "g7uShinH") skin = GetSkinMat("tx-stone", Hex32(0x55, 0x3C, 0x2E), 0.96f, 0.54f, 0.02f);
                     }
-                    else
+                    else if (slot == 3) // Clock House: crisp Nordic cream-white clapboard, deep slate tower legs, terracotta-red metal roofs
                     {
-                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xBA), 0.90f);
-                        else if (k == "g7roofL") skin = GetSkinMat("tx-stone", Hex32(0x4E, 0x5B, 0x68), 0.95f);
-                        else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0xA6, 0x64, 0x38), 0.42f);
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD2, 0xC0), 0.92f);
+                        else if (k == "wpost")
+                        {
+                            bool towerLeg = Mathf.Abs(m.spawn.x) < 4.5f && m.spawn.y < 6.5f;
+                            skin = towerLeg
+                                ? GetSkinMat("tx-wood", Hex32(0x41, 0x55, 0x69), 0.96f)
+                                : GetSkinMat("tx-wood", Hex32(0x57, 0x6C, 0x80), 0.95f);
+                        }
+                        else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xF5, 0xF0, 0xE3), 1.00f);
+                        else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0x7E, 0x8C, 0x99), 0.92f);
+                        else if (k == "g7uRoof" || k == "g7uShin") skin = GetSkinMat("tx-stone", Hex32(0xCA, 0x49, 0x3A), 0.96f);
+
+                        if (m.go != null && (k == "g7uRoof" || k == "g7uShin"))
+                            RetintKdMatches(m.go, m.mr, Hex32(0xE4, 0x87, 0x78), 0.14f, Hex32(0xCE, 0x54, 0x45));
                     }
+                    else if (slot == 4) // Pile Light (Brick intro!): white coastal 6-leg lighthouse, signal-red keeper room, true terracotta brick houses
+                    {
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xCF, 0xBF), 0.92f);
+                        else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0xF0, 0xED, 0xE5), 1.00f);
+                        else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xC8, 0x3E, 0x31), 1.00f);
+                        else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0xE2, 0xDE, 0xD5), 0.98f);
+                        else if (k == "g7uRoof") skin = GetSkinMat("tx-stone", Hex32(0x3D, 0x44, 0x4E), 0.98f);
+                        else if (k == "bk" || k == "bkw" || k == "a1mdB") skin = GetSkinMat("tx-brick", Hex32(0xFA, 0xEA, 0xE2), 0.00f);
+                        else if (k == "g7uShin") skin = GetSkinMat("tx-stone", Hex32(0x8E, 0x5E, 0x38), 0.95f, 0.55f, 0.02f);
+                    }
+                    else if (slot == 5) // Red Barn (current L5) or Octagon Farm (future U5)
+                    {
+                        if (isOctagon)
+                        {
+                            if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xBA), 0.92f);
+                            else if (k == "bk" || k == "bkw" || k == "a1mdB") skin = GetSkinMat("tx-brick", Hex32(0xFA, 0xEA, 0xE2), 0.00f);
+                            else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0x78, 0x3E, 0x28), 0.88f);
+                            else if (k == "g7uRoof" || k == "g7roofL") skin = GetSkinMat("tx-stone", Hex32(0x5E, 0x67, 0x72), 0.95f);
+                            else if (k == "wwall")
+                                skin = (m.spawn.z > 3.5f)
+                                    ? GetSkinMat("tx-wood", Hex32(0xBC, 0x36, 0x2E), 0.98f)
+                                    : GetSkinMat("tx-wood", Hex32(0xCA, 0x94, 0x5B), 0.45f);
+                        }
+                        else
+                        {
+                            if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xBA), 0.90f);
+                            else if (k == "g7roofL") skin = GetSkinMat("tx-stone", Hex32(0x4E, 0x5B, 0x68), 0.95f);
+                            else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0xA6, 0x64, 0x38), 0.42f);
+                        }
+                    }
+
+                    if (skin != null)
+                        m.mr.sharedMaterial = skin;
                 }
 
-                if (skin != null)
-                    m.mr.sharedMaterial = skin;
+                // Always remember each block's final rendered material so its fragments keep the exact same texture/skin
+                if (m.d != null && m.mr.sharedMaterial != null)
+                    blockMatByData[m.d] = m.mr.sharedMaterial;
             }
+        }
+
+        // Cached subtly darkened fragment material preserving parent texture, _TexDesat, and hue (U-75)
+        Material GetFragMat(Material parentMat)
+        {
+            if (parentMat == null) return null;
+            if (fragMatCache.TryGetValue(parentMat, out var cached) && cached != null) return cached;
+            Color c = parentMat.color;
+            // Preserve exact color keys for keep/barrel so HybridCasualToy special shading stays active
+            bool isSpecial =
+                (Mathf.Abs(c.r - 0.694f) + Mathf.Abs(c.g - 0.830f) + Mathf.Abs(c.b - 1.000f) < 0.06f) ||
+                (Mathf.Abs(c.r - 1.000f) + Mathf.Abs(c.g - 0.739f) + Mathf.Abs(c.b - 0.724f) < 0.06f);
+            if (isSpecial)
+            {
+                fragMatCache[parentMat] = parentMat;
+                return parentMat;
+            }
+            var m = new Material(parentMat)
+            {
+                color = Color.Lerp(c, new Color(0.18f, 0.15f, 0.13f, 1f), 0.12f),
+                enableInstancing = true
+            };
+            fragMatCache[parentMat] = m;
+            return m;
         }
 
         void RetintKdMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol)

@@ -134,15 +134,25 @@ Shader "CityBlast/HybridCasualToy"
                 float isBoxFace = step(0.92, max(an.x, max(an.y, an.z)));
 
                 // Identify Sim.cs special materials cleanly (verified 0 collisions across all 36 levels)
+                // Also match Sim.cs:605 damaged MPB tint (Lerp(baseCol, (0.26, 0.21, 0.19), 0.36)) so damaged keep/barrel never reverts to plain concrete (U-75)
                 #ifdef UNITY_COLORSPACE_GAMMA
                     fixed3 keepKey = fixed3(0.694, 0.830, 1.000);
                     fixed3 barrelKey = fixed3(1.000, 0.739, 0.724);
+                    fixed3 dmgCharKey = fixed3(0.260, 0.210, 0.190);
                 #else
                     fixed3 keepKey = GammaToLinearSpace(fixed3(0.694, 0.830, 1.000));
                     fixed3 barrelKey = GammaToLinearSpace(fixed3(1.000, 0.739, 0.724));
+                    fixed3 dmgCharKey = GammaToLinearSpace(fixed3(0.260, 0.210, 0.190));
                 #endif
-                float isKeep = step(dot(abs(instCol.rgb - keepKey), float3(1.0, 1.0, 1.0)), 0.045) * blockMask;
-                float isBarrel = step(dot(abs(instCol.rgb - barrelKey), float3(1.0, 1.0, 1.0)), 0.045) * blockMask;
+                fixed3 keepDmgKey = lerp(keepKey, dmgCharKey, 0.36);
+                fixed3 barrelDmgKey = lerp(barrelKey, dmgCharKey, 0.36);
+                float isKeepIntact = step(dot(abs(instCol.rgb - keepKey), float3(1.0, 1.0, 1.0)), 0.045) * blockMask;
+                float isKeepDmg = step(dot(abs(instCol.rgb - keepDmgKey), float3(1.0, 1.0, 1.0)), 0.045) * blockMask;
+                float isBarrelIntact = step(dot(abs(instCol.rgb - barrelKey), float3(1.0, 1.0, 1.0)), 0.045) * blockMask;
+                float isBarrelDmg = step(dot(abs(instCol.rgb - barrelDmgKey), float3(1.0, 1.0, 1.0)), 0.045) * blockMask;
+                float isKeep = max(isKeepIntact, isKeepDmg);
+                float isBarrel = max(isBarrelIntact, isBarrelDmg);
+                float specialDmgDark = lerp(1.0, 0.78, max(isKeepDmg, isBarrelDmg));
 
                 // Subtle hybrid-casual vibrance lift on target blocks & decor (vivid at 393px, never garish)
                 float luma = dot(albedo, fixed3(0.299, 0.587, 0.114));
@@ -185,6 +195,7 @@ Shader "CityBlast/HybridCasualToy"
                         capCol = lerp(capCol, fixed3(0.82, 0.87, 0.93), bung * step(0.0, i.localN.y));
                         albedo = capCol;
                     }
+                    albedo *= specialDmgDark;
                 }
 
                 // --- Special readability pass 2: Protected Blue Building (keep) ---
@@ -201,7 +212,7 @@ Shader "CityBlast/HybridCasualToy"
                     fixed3 keepWall = fixed3(0.66, 0.85, 1.00) * lerp(0.84, 1.08, texLum);
                     fixed3 keepRoof = fixed3(0.18, 0.41, 0.88) * lerp(0.78, 1.12, texLum);
                     fixed3 keepWinCol = fixed3(1.00, 0.86, 0.42);
-                    albedo = saturate(lerp(lerp(keepWall, keepRoof, roofMask), keepWinCol, isKeepWin));
+                    albedo = saturate(lerp(lerp(keepWall, keepRoof, roofMask), keepWinCol, isKeepWin)) * specialDmgDark;
                     keepGlow = isKeepWin * 0.22;
                 }
 

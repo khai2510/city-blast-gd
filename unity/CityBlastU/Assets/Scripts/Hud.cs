@@ -27,7 +27,7 @@ namespace CityBlast
         readonly List<Coroutine> fxCoros = new List<Coroutine>();
         UnityEngine.UI.Image meterFillImg, notchImg, flash, vignette, blastImg, blastGlowImg;
         RectTransform blastGlowR;
-        Color baseVignette;
+        Color baseVignette, vignetteTarget;
         UnityEngine.UI.Button blastBtn;
         public readonly Dictionary<string, UnityEngine.UI.Button> chips = new Dictionary<string, UnityEngine.UI.Button>();
         readonly Dictionary<string, UnityEngine.UI.Text> chipBadge = new Dictionary<string, UnityEngine.UI.Text>();
@@ -74,6 +74,7 @@ namespace CityBlast
                 : isHard
                     ? new Color(C.Hard.r, C.Hard.g, C.Hard.b, 0.28f)
                     : new Color(0.05f, 0.03f, 0.1f, 0f);
+            vignetteTarget = baseVignette;
             vignette = UI.Img("vignette", root, null, baseVignette);
             UI.Stretch(vignette.rectTransform);
             vignette.raycastTarget = false;
@@ -377,8 +378,8 @@ namespace CityBlast
             tip.gameObject.SetActive(true);
         }
 
-        public void Flash(float a) { flashV = Mathf.Max(flashV, Mathf.Min(Save.D.rm ? 0.15f : 0.85f, a)); }
-        public void Vignette(bool on) { if (vignette != null) vignette.color = on ? new Color(0.05f, 0.03f, 0.1f, 0.65f) : baseVignette; }
+        public void Flash(float a) { flashV = Mathf.Max(flashV, Mathf.Min(Save.D.rm ? 0.10f : 0.22f, a)); }
+        public void Vignette(bool on) { vignetteTarget = on ? new Color(0.05f, 0.03f, 0.1f, 0.50f) : baseVignette; }
 
         public void Caption(string s) { if (captionT != null) UI.Run(CaptionRun(s)); }
         IEnumerator CaptionRun(string s)
@@ -399,7 +400,8 @@ namespace CityBlast
 
         void Update()
         {
-            if (flash != null) { flashV *= Mathf.Pow(0.0005f, Time.unscaledDeltaTime); flash.color = new Color(1, 0.96f, 0.84f, flashV); }
+            if (flash != null) { flashV *= Mathf.Pow(0.006f, Time.unscaledDeltaTime); flash.color = new Color(1, 0.96f, 0.84f, flashV); }
+            if (vignette != null) vignette.color = Color.Lerp(vignette.color, vignetteTarget, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
             if (meter != null && meter.gameObject.activeSelf && Mathf.Abs(meterTargetPct - meterShownPct) > 0.0005f)
             {
                 meterShownPct = Mathf.Lerp(meterShownPct, meterTargetPct, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
