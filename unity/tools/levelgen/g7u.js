@@ -46,7 +46,29 @@
   // the dress of a timber wall panel (b.a1face): plinth, frieze, latticed window or carved doors
   var FN = { "z+":[0, 1], "z-":[0, -1], "x+":[1, 0], "x-":[-1, 0] };
   function onF(b, g, c, u, v, w, h, t){ var n = FN[b.a1face]; if(!n) return; var X = !!n[0]; t = t || 0.06; var d = (X ? b.half[0] : b.half[2]) + t/2;
-    kd(b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+    kd(b.g7uHost || b, g, c, b.spawn.x + (X ? n[0]*d : u), b.spawn.y + v, b.spawn.z + (X ? u : n[1]*d), X ? t : w, h, X ? w : t); }
+  // U-83 (19/12): the wall panels of an OPEN boxSt ground storey (g = its record, built with skin "open") as DECOR on the corner pier at
+  // the same end of the face (the panel geometry boxSt's pan() gives a member wall). Returns stand-ins { spawn, half, a1face, g7uHost }
+  // that the builders' wall dressing (onF) draws on the host. Why: the tip rule kills the near piers (+ the walls touching them) and,
+  // 0.4 s later, the mid line, but not the side walls between the mid and the far line: as members those walls held the tower up as
+  // fins next to the hinge (L11-L13 Unity: 1 deg at 2 s, 45 deg at 6-7 s; web L13 D1 t45 6.5 -> 4.5 s once open). The L5 barn trap.
+  function openSkin(g, tw){
+    var o = g.o, dk = o.dk || 0.5, ch = o.h - dk, nx = o.nx || 2, nz = o.nz || 2, pw = o.pw || 1.1, mw = o.mw || 0.9, th = o.th || 0.26;
+    var y0 = o.y0 || 0, hh = ch - 0.05, xs = [], zs = [], out = [], i, j;
+    var corners = g.piers.filter(function(p){ return p.a1x != null && Math.abs(Math.abs(p.a1x) - (o.hx - pw/2)) < 0.01 && Math.abs(Math.abs(p.a1z) - (o.hz - pw/2)) < 0.01; });
+    if(corners.length < 4) corners = g.piers;
+    for(i = 0; i < nx; i++) xs.push(-o.hx + pw/2 + i*(2*o.hx - pw)/(nx - 1));
+    for(j = 0; j < nz; j++) zs.push(-o.hz + pw/2 + j*(2*o.hz - pw)/(nz - 1));
+    function pan(face, x, z, lx, lz){ if(Math.max(lx, lz) < 0.4) return;
+      var near = corners.slice().sort(function(a, b){ return Math.hypot(a.spawn.x - x, a.spawn.z - z) - Math.hypot(b.spawn.x - x, b.spawn.z - z); })[0];
+      kd(near, "box", tw, x, y0 + hh/2, z, lx, hh, lz);
+      out.push({ spawn:{ x:x, y:y0 + hh/2, z:z }, half:[lx/2, hh/2, lz/2], a1face:face, g7uHost:near }); }
+    for(i = 0; i < nx - 1; i++){ var xa = (i === 0 ? -o.hx + pw : xs[i] + mw/2) + 0.02, xb = (i === nx - 2 ? o.hx - pw : xs[i + 1] - mw/2) - 0.02;
+      pan("z+", (xa + xb)/2, o.hz - th/2 - 0.02, xb - xa, th); pan("z-", (xa + xb)/2, -o.hz + th/2 + 0.02, xb - xa, th); }
+    for(j = 0; j < nz - 1; j++){ var za = (j === 0 ? -o.hz + pw : zs[j] + mw/2) + 0.02, zb = (j === nz - 2 ? o.hz - pw : zs[j + 1] - mw/2) - 0.02;
+      pan("x+", o.hx - th/2 - 0.02, (za + zb)/2, th, zb - za); pan("x-", -o.hx + th/2 + 0.02, (za + zb)/2, th, zb - za); }
+    return out;
+  }
   function dressWall(w, k, door){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1];
     onF(w, "box", K.postD, 0, -hh*0.47, L, 0.22, 0.08);
     onF(w, "box", K.post, 0, hh*0.44, L, 0.14, 0.08);
@@ -991,15 +1013,16 @@
   // ==================================================================================================================
   var K11 = { brick:0xC25C3E, brickD:0x9A4630, stone:0xEAE2D0, stoneD:0xCFC5AE, slate:0x4A586A, slateD:0x3A4656, gold:0xC49A3E, glass:0x3E4C5A, shade:0x4A3A32, lit:0xFFE3A3 };
   var CORE_CS = 0.18, HEAD_CS = 0.36;   // shaft: a hollow brick tower; the clock room twice as heavy per m3 (bells, clockwork)
-  MEMBERS.g7uCsCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_CS, hide:true }); MATS.g7uCsCore = MATS.bk || MATS.concrete;
+  MEMBERS.g7uCsCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_CS, hide:true, shatter:2.5 }); MATS.g7uCsCore = MATS.bk || MATS.concrete;
   MEMBERS.g7uCsHead = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*HEAD_CS, hide:true }); MATS.g7uCsHead = MATS.bk || MATS.concrete;
   V5_PARTS.g7uClockSpire = function(P){
     var n0 = blocks.length, hx = P.hx || 4.0, hz = P.hz || 4.5, gh = P.gh || 6.0, Hs = P.hs || 34, ns = P.ns || 4, hh = P.hh || 6.0, rh = P.rh || 6.0;
     var chp = P.chp || 8, n = P.cols || 3, bg0 = P.bg0 || 161, k, t;
     var sx = 2*hx - 0.4, sz = 2*hz - 0.4, cx = sx/n, cz = sz/n, sh = (Hs - gh)/ns;
     var base = addBlock(0, -0.25, 0, 2*hx + 1.4, 0.5, 2*hz + 1.4, "base", {anchor:true}); kd(base, "box", K11.stoneD, 0, 0.1, 0, 2*hx + 1.2, 0.2, 2*hz + 1.2);
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"open", mat:"brick", wall:"bkw",
       split:[1, 1], dk:0.5, tp:K11.brickD, td:K11.brickD, tw:K11.brick });
+    g.walls = openSkin(g, K11.brick);   // U-83: decor walls (the tower tips on its far piers, no wall fins)
     g.piers.forEach(function(p){ kd(p, "box", K11.stoneD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);                     // plinth
       for(var c = 0; c < 4; c++) kd(p, "ibox", K11.stone, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });   // quoins
     g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), aw = Math.min(L*0.55, 1.8);
@@ -1069,8 +1092,9 @@
     var w0 = P.w0 || 8.0, w1 = P.w1 || 5.2, chp = P.chp || 8, n = P.cols || 3, bg0 = P.bg0 || 171, grp = P.grp || [0, 0, 0, 1, 1], k, q;
     var base = addBlock(0, -0.25, 0, 2*hx + 1.6, 0.5, 2*hz + 1.6, "base", {anchor:true});
     kd(base, "box", K12.stone, 0, 0.12, 0, 2*hx + 1.5, 0.24, 2*hz + 1.5); kd(base, "box", K12.stoneD, 0, 0.3, 0, 2*hx + 0.8, 0.14, 2*hz + 0.8);   // stone steps
-    var g = H.boxSt({ y0:0, h:th - rt, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.8, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+    var g = H.boxSt({ y0:0, h:th - rt, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.8, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"open", mat:"brick", wall:"bkw",
       split:[1, 1], dk:0.5, tp:K12.wood, td:K12.woodD, tw:K12.wall });
+    g.walls = openSkin(g, K12.wall);   // U-83: decor walls (the pagoda tips on its far piers, no wall fins)
     g.piers.forEach(function(p){ kd(p, "box", K12.stone, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.3, 0.7, 2*p.half[2] + 0.3);                  // pier plinth
       kd(p, "box", K12.woodD, p.spawn.x, th - rt - 0.9, p.spawn.z, 2*p.half[0] + 0.16, 0.4, 2*p.half[2] + 0.16); });                                // bracket band
     g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), dw = Math.min(L*0.6, 2.2);
@@ -1138,8 +1162,9 @@
     var base = addBlock(0, -0.25, 0, 2*hx + 1.4, 0.5, 2*hz + 1.4, "base", {anchor:true});
     kd(base, "box", K13.creamD, 0, 0.1, 0, 2*hx + 1.2, 0.2, 2*hz + 1.2);
     // ground storey: brick piers in cream plinths, tall shop windows, a gold-framed entrance on the z+ front, a cream cornice
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"open", mat:"brick", wall:"bkw",
       split:[1, 1], dk:0.5, tp:brickD, td:brickD, tw:brick });
+    g.walls = openSkin(g, brick);   // U-83: decor walls (the tower tips on its far piers, no wall fins)
     g.piers.forEach(function(p){ kd(p, "box", K13.cream, p.spawn.x, 0.5, p.spawn.z, 2*p.half[0] + 0.3, 1.0, 2*p.half[2] + 0.3);
       kd(p, "ibox", K13.creamD, p.spawn.x, gh - 1.2, p.spawn.z, 2*p.half[0] + 0.14, 0.5, 2*p.half[2] + 0.14); });
     g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), dw = Math.min(L*0.7, 2.6), door = w.a1face === "z+" && Math.abs(w.spawn.x) < 1.0;
