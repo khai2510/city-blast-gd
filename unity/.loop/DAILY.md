@@ -162,3 +162,4 @@
 2026-12-18 20:32 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-2010.md), trả về cg-pre-20261218-195743-47691-2654
 2026-12-18 20:42 | gemini | U-43 | done | unity: [U-43] art: kiểm chứng skin L6 Leaning Bell, chấm U-51/U-59 và fix alpha Tut
 2026-12-18 20:49 | claude | 4b5fb84c | test | PASS: compile sạch, 10/10 shader, L1–6 P+B thắng Đ1 (94.3/99.9/100/92.1/99.1/99.3), khung trong chuẩn, dim Tutor đo được (lum 74.5 vs 140.2) (unity/.loop/reports/test-20261218-2042.md); MCP cuối lượt: ok
+2026-12-18 20:49 | claude | cg-good-20261218-204231-47691-4104 | pass | chấm PASS (unity/.loop/reports/test-20261218-2042.md)
