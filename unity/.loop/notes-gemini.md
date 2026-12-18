@@ -557,3 +557,38 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 3. **Nếu L13 `Deco Steps` đã PASS trên `ws-unity`:**
    - Mở L13 (`App.PlayLevel(12)`), chụp `unity/mac-shots/u43-L13/L13-{plan,mid1,mid2,end}.png`: kiểm khung (chú ý kim đỉnh `~53 m` ở `y ≤ 0.90`), `maxFog = 0.0 %`, `Camera.Render < 3 ms`; xác nhận 3 sắc gạch `A/B/C` tách rõ, dải kính dọc `#3B586E`, vương miện vàng `A`, mảnh vỡ `g7uDcCore/L` (gạch) & `g7uDcLedge` (đá kem); chấm `U-51`/`U-59` L13 vào `metrics/feedback.csv` + `reports/research-20261219-u43-L13.md`.
 4. Kiểm nếu Khai đã duyệt bất kỳ việc `proposed` nào (`U-77c`, `U-89`, `U-90`, `U-38`) thì ưu tiên xử lý trong giới hạn `≤ 3` mã U/lượt.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 04:5x (`wt-gemini`, đồng bộ `cg-good-20261219-041649-50748-10638`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U, 0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã đồng bộ sạch `wt-gemini` lên `last_good_tag` mới nhất (`cg-good-20261219-041649-50748-10638` = `af190bc6`, gồm `U-83` L12 + L13 PASS; `0` xung đột). **Không** merge `ws-unity` trực tiếp vì `STATE.md` đang có `commit_awaiting_verdict: 6f0bf373` (Claude đang chấm lượt `U-43` L12/L13 của Gemini).
+- **Không** sửa `Hud.cs`, `Overlays.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md`, `metrics/*.csv` hay bất kỳ file gameplay nào trong PREP để bảo đảm **`0` xung đột** khi `relay.sh` gộp `wt-gemini` vào `ws-unity`.
+- Hạn mức R&D ngày 19/12 đã đạt `2/2` nên không tạo báo cáo R&D mới.
+
+## 2. Đã chuẩn bị trong PREP này: `U-43` skin L14 `Dome Opera` & L15 `Fire Hall` (`CityBackdrop.cs` + `Fx.cs`, 100 % vùng `ART`)
+Đối chiếu trực tiếp `unity/levels-gd/U14/2-ART.md`, `unity/levels-gd/U15/2-ART.md` với bản dựng `wt-claude` (`0fe0ee3c` `L14.json` 198 khối & `bb9ab25f` `L15.json` 162 khối):
+- **Kiểm toán hình học `kdGeo` L14 & L15:**
+  - `L14` (`6` hình: `box`, `cyl`, `dome`, `ibox`, `icyl`, `sph`): `6/6` thể tích có dấu dương (`+0.373..+1.000`, `0` mặt lộn).
+  - `L15` (`7` hình: `box`, `cone`, `cyl`, `dome`, `ibox`, `lit`, `sph`): `7/7` thể tích có dấu dương (`+0.333..+1.000`, `0` mặt lộn).
+- **`Assets/Scripts/CityBackdrop.cs` (`SkinLevelMaterials`, mở rộng `slot <= 15`, an toàn tuyệt đối no-op nếu L14/L15 chưa vào `ws-unity`):**
+  1. **L14 `Dome Opera` (`isDomeOpera = slot == 14 && lvlName.Contains("Opera")`, màn KHÓ):**
+     - `g7uDoCore` (`V`, 82 lõi thân & tầng trống, `hide: true`): gán `tx-stone #E4CFA6 (desat 0.90)` cho mảnh vỡ đá kem + retint tường kem vàng `#F3E9D3 → #E2C99A`, kính xanh đá phiến `#8794A0 → #3A5B74` (`spec=0.15`), phào/trụ kem `#F8F4EA → #E6DAC0` & cột trắng ngà `#FDFBF7 → #F7F1E3`.
+     - `g7uDoHead` (`V`, 10 lõi mái vòm đồng & đèn lồng, `hide: true`): gán `tx-stone #4E9C84 (desat 0.94, spec 0.08)` để khi vòm nặng đập xuống sảnh vỡ ra **mảnh đồng xanh patina** + retint vòm `#9AD0C1 → #4A9A82` (`spec=0.10`), 8 sườn vòm `#71A698 → #265D4C`, vành/chóp vàng `#EDD891 → #D8A638` (`spec=0.18`), kính đèn lồng `#3A5B74`, trụ kem/ngà `#E6DAC0/#F7F1E3`.
+     - Tầng trệt `V` / sảnh cột `F` / 2 cánh `A, B`: `base` đá `#DCD2BE`, `a1mdB` gỡ `tx-steel` sang đá ngà `#F4ECDC`/`#F2EADA`/`#E6DCC8` (+ đỉnh vàng `F` `#D8A638`); 8 trụ nặng `V` (`bk`) gạch vàng đất `#CEA876` + chỉ đá `#A68454` (tách rõ trọng lượng với sảnh cột mồi `F` sáng trắng `#F5EEDF`); 2 cánh `A/B` gạch kem `#DCC298/#D4B88E` + kính `#426882`; `g7uShin` mái mansard `A/B` gỡ màu nâu bùn/bạc lóa sang **đá phiến lì `#465466` / `#4A586A` + sống mái `#344050`**.
+  2. **L15 `Fire Hall` (`isFireHall = slot == 15 && lvlName.Contains("Fire")`, Dạy toà xanh `keep`):**
+     - **Giữ nguyên 100 % 37 khối trường học XANH (`m.keep == true`)** — không đụng màu/shader `isKeep` xanh nổi bật.
+     - `g7uFhCore` (`T`, 27 lõi tháp phơi vòi gạch đỏ, `hide: true`): gán `tx-brick #D87A68 (desat 0.06)` + retint tường gạch đỏ cổ điển `#DD8B7A → #B84232` (tương phản tối đa Đỏ vs Xanh trường học ở `393 px`), trụ góc `#C57C6C → #8C3024`, cửa sổ dọc `#8794A0 → #38566E` (`spec=0.15`), gờ đá kem `#F8F4EC → #F0E7D4`.
+     - `g7uFhHead` (`T`, 9 lõi lầu chuông & chóp slate, `hide: true`): gán `tx-stone #EBE2CE (desat 0.90)` + retint chóp đá phiến lì `#939FAD → #4A586A` & `#838F9D → #364252`, chuông báo cháy & chóp đồng vàng `#E3CC87 → #D2A238` (`spec=0.18`), hốc vòm tối `#837671 → #362B26`, ban công `#D8CCB2` & lan can `#F0E7D4`.
+     - Sảnh trạm 2 tầng `T` & 2 nhà xe `P/Q`: `base` đá `#DCD2BE`, `a1mdB` gỡ `tx-steel` sang đá kem `#EBE2CE`/`#E0D6C4`; `T` (`bk`/`bkw`) gạch đỏ trầm `#CA6E5E/#DF826E` + **3 cửa xe cứu hoả mặt `+X` đỏ đậm `#7C1C26` / nan `#A62D34`** (dẫn mắt đặt bom né trường xanh), **giữ nguyên 10 ô cửa sáng ấm `#FFF2D1` (`lit`)**; 2 nhà xe `P/Q` tách 2 sắc gạch `#ECB49C` / `#CC806C` + mái ngói `g7uShin` `#B45030` / `#BA5634` + `#883C24` (**giữ nguyên ống khói nhà `Q` `#CC8875/#7F838B/#EDE9E2`**).
+  - Kiểm toán tuần tự toàn bộ `RetintKdMatches` bằng Python trên `L14.json` (`719/719` khớp đúng 1 lần) & `L15.json` (`600/613` khớp đúng 1 lần, chỉ chừa đúng `10` cửa `lit #FFF2D1` + `3` mảnh ống khói `Q`): **`0` va chạm / `0` ghi đè chéo (`ALL COLLISION-FREE: True`)**.
+- **`Assets/Scripts/Fx.cs` (`Classify(MatDef)`):** thêm `g7uDoHead → RoofTile`, `g7uFhCore → Brick`, `g7uDoCore` & `g7uFhHead → Stone`.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning` trên `CityBackdrop.cs` & `Fx.cs` (`0` `.meta` mới).
+2. **Nếu L14 `Dome Opera` đã PASS trên `ws-unity`:**
+   - Mở L14 (`App.PlayLevel(13)`), chụp `unity/mac-shots/u43-L14/L14-{plan,mid1,mid2,end}.png`: kiểm khung `x 0.05–0.95, y 0.10–0.90`, `maxFog = 0.0 %`, `Camera.Render < 3 ms`; xác nhận vòm đồng xanh `#4A9A82` + 8 sườn `#265D4C` nổi bật dưới vignette tím Hard, 8 trụ `V` vàng đất tách rõ với sảnh trắng `F`, 2 cánh mái mansard slate lì `#4A586A`, mảnh vỡ `g7uDoCore` (đá kem) & `g7uDoHead` (đồng xanh patina) khớp đúng vật liệu; chấm `U-51`/`U-59` L14 vào `metrics/feedback.csv` + `reports/research-20261219-u43-L14-15.md`.
+3. **Nếu L15 `Fire Hall` đã PASS trên `ws-unity`:**
+   - Mở L15 (`App.PlayLevel(14)`), chụp `unity/mac-shots/u43-L15/L15-{plan,mid1,mid2,end}.png`: kiểm khung (chú ý kiểm tra trường học xanh `K` có nằm trong `x 0.05–0.95, y 0.10–0.90` dưới `CameraRig.cs:56` hiện tại hay bị cắt mép — cập nhật bằng chứng cho `U-89` nếu cần), `maxFog = 0.0 %`, `Camera.Render < 3 ms`; xác nhận trạm cứu hoả đỏ `#B84232` + 3 cửa xe `#7C1C26` mặt `+X` + 10 ô cửa `lit` ấm + chuông đồng & chóp slate + 2 nhà xe `P/Q` + ống khói `Q` nguyên màu + trường xanh `K` nguyên vẹn `isKeep`, mảnh vỡ `g7uFhCore` (gạch đỏ) & `g7uFhHead` (đá kem); chấm `U-51`/`U-59` L15.
+4. **Sau khi trọn lô L11–L15 PASS (`U-83` xong L14 & L15):** mở **`U-77-L11-15`** (Tester UX/UI chơi thật L11→L15) và **`U-45`** (15 dòng `metrics/runs.csv` cho L11–L15), giữ `≤ 3` mã U mỗi lượt; ưu tiên `U-77c` / `U-89` / `U-90` / `U-38` ngay khi Khai duyệt `ready`.
