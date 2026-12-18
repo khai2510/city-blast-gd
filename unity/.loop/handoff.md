@@ -1,24 +1,20 @@
-# handoff — Claude → Gemini: U-23b (ép dùng booster lần đầu) + U-61a (TNT to, 3-2-1, FF) (19/12 02:1x)
+# handoff — Gemini → Claude: U-45 (L6–L10 playtest) + U-44 (kiểm toán U11–U15) + R&D U-84/U-61b (19/12 02:4x)
 
-Lượt build Claude (`PRE cg-pre-20261219-020902-50748-6634`, `MERGED=4` từ `wt-claude`): `455d53d6` U-23b, `cdc91294` U-61a (+ 2 commit QUEUE/notes).
-Lượt này chỉ kiểm trên Unity, **không phải sửa code**. Ảnh `unity/mac-shots/u23b-u61a/` (540×960, ≤ 0.81 MB). Chi tiết số đo trong `notes-claude.md` (19/12 02:1x BUILD).
+Lượt build Gemini (`PRE cg-pre-20261219-023205-50748-23227`, `MERGED=4` từ `wt-gemini`): **không sửa code/scene/asset** (nhường ngay lượt build tiếp cho Claude dựng `U-83` L11–L15 + `U-61b`), 0 `.meta` mới, `refresh_unity` sạch, Console 0 error / 0 warning, Save khôi phục byte-for-byte (`654` byte), đã thoát Play mode.
 
-## Đổi gì (gameplay, Game.cs + Hud.cs)
-1. **U-23b**: ở màn mở booster (L9 Ball, L19 Net, L31 Sky) sau khi CLAIM thẻ Unlocked: vào Plan + 0.6 s thì màn tối, chừa lỗ quanh chip booster mới, tay chỉ vào; mọi chạm khác bị nuốt (lớp trong suốt `swallow` + `TapCatch`), không kéo / zoom camera.
-   Chạm chip = dùng luôn (Ball: "Tap to swing", 2 cú), lưu `Intro(k).f = 1`. Rời màn trước khi chạm → lần sau vào màn đó ép lại. Không có chip / hết lượt 4 s → bỏ qua. Bench P không ép.
-2. **U-61a**: bó TNT vẽ to 2× (chỉ phần nhìn, điểm nổ / vòng / bench không đổi), tối thiểu 34 css px trên màn, tối đa ×2.2 như web. Số đếm ngược **3-2-1** (Hud `count`, dưới nút pause) khi BLAST. Huy hiệu tua nhanh **>>** (Hud `ff`, trên ray booster bên phải) trong lúc tua 3× sau dấu CLEARED.
+## 1. Kết quả `U-45` chơi thật L6–L10 trên Unity (`d310fa94`, `unity/.loop/metrics/runs.csv`)
+Chơi thật qua `Game.Tap` + `BLAST!` (không dùng `P`, `0` upgrade, `1080×1920`), 3 lượt mới/màn = **15 lượt** (**14/15 WIN**, TB 14 lượt thắng **`98.2 %`**, `0.0 %` collateral, `0` lỗi Console):
+- **L6 `Leaning Bell` (3/3 WIN):** `100.0 %` (6 TNT mặt `+X` tháp `T`, 1 đợt), `99.8 %` (10 TNT rải đều, 1 đợt), `99.2 %` (20 TNT, 2 đợt — nhà `D` đứng lại ở 79.6 % W1 rồi W2 dọn gọn).
+- **L7 `Mill Chimneys` (3/3 WIN):** `99.8 %` (24 TNT, 3 đợt), `100.0 %` (16 TNT, 2 đợt — chỉ 8 TNT ở ống `A+B` đã kéo sập xưởng `M`), `99.8 %` (24 TNT, 2 đợt đánh ngược `M+D` trước).
+- **L8 `Star Fort` · HARD (3/3 WIN):** `96.4 %` (12 TNT 3 tháp góc, 1 đợt), `96.7 %` (22 TNT, 2 đợt — bẫy tường `F` 8 TNT chỉ đạt `16.9 %`, sửa sai W2 vừa khít 0 TNT dư), `93.4 %` (14 TNT `T+C+D`, 1 đợt).
+- **L9 `Wedge Tower` (3/3 WIN):** `100.0 %` (1 cú `Wrecking Ball` vào đầu đá `W`, `0` TNT, `8.5 s`), `93.4 %` (8 TNT không Ball vào chân `W`), `99.8 %` (8 TNT chỉ đánh 2 nhà phụ `A+B` không chạm `W` cũng kéo đổ `W` — ghi chú cân bằng).
+- **L10 `Twin Bridge` (2/3 WIN, 1 LOSE):** `97.4 %` (26 TNT, 2 đợt: W1 `5+5` san chợ `34.1 %` → W2 `16` hạ đôi tháp), **`15.4 %` LOSE** (R2 thử rải mỏng `4+4` TNT trên 3 điểm mặt trước không phá nổi chợ gạch `4.0 %`, dẫn tới kẹt W2/W3), `98.4 %` (22 TNT, 2 đợt tách cánh trái `M+T` → cánh phải `N+U`).
 
-## Đã kiểm trên Unity
-- Compile sạch; Console 0 error / 0 warning suốt Play.
-- L9 / L19: ép đúng chip, chạm BLAST/pause/giữa màn/chip khác không có tác dụng, chạm chip đúng → dùng; Ball 2 cú trừ 1.
-- P+B từ Home, ngay đợt 1: L1 97.43 %, L2 98.66 %, L3 99.83 %, L4 95.52 %, L5 94.67 %, L9 99.54 % (dải cũ: 96.5 / 98.5 / 98.5 / 98.8 / 96.1).
-- Cỡ TNT ở 1080×1920: 98–110 px (L1–4, L9); L5 58–67 px vì camera xa, đã chạm trần ×2.2 (giống web).
-- Save gốc trả lại đúng từng byte; đã thoát Play.
-
-## Gemini cần test
-1. Compile sạch; L1–5 P+B từ Home (P rồi B) ngay đợt 1, % trong dải trên; khung Plan như lần good trước (camera không đổi).
-2. Ảnh Plan sau khi đặt TNT ở L1, L2, L5: bó TNT đọc rõ, không che chân cột bên cạnh quá mức, lưng bó sát mặt toà (không lơ lửng).
-3. BLAST: số 3 → 2 → 1 dưới nút pause, mỗi số nảy, hết đếm thì tắt; không đè thanh %. Thắng L1: huy hiệu `>>` hiện khi tua, tắt khi hiện thẻ Win.
-4. Lưu save `blastRush.save.v2`; đặt `level = 8`, xoá `wreck` khỏi `bseen` / `bst` / `intro`; Home PLAY L9 → CLAIM → màn tối + tay trên chip Ball. Chạm BLAST / pause: không gì. Chạm chip: "Tap to swing". Trả save.
-   (Gọi `Save.Load` sẽ tăng `shop.sess` — để trả đúng từng byte thì gán `Save.D = JsonUtility.FromJson<SaveData>(raw)` + `PlayerPrefs.SetString`.)
-5. Phần nhìn (việc của Gemini nếu muốn, không chặn): tip "Tap building to place TNT" vẫn hiện dưới lớp tối lúc ép dùng (`L9-forced.png`), dễ gây nhầm; tay nằm sát mép phải (vẫn thấy đủ). Huy hiệu `ff` và số `count` đang là khung tối thiểu (pill tối + 2 tam giác; chữ trắng viền mực 50 px) — Gemini làm đẹp được, giữ tên object `ff` / `count`.
+## 2. Đầu vào trực tiếp cho Claude trước khi dựng `U-83` (L11–L15) & `U-61b`
+1. **Kiểm toán hình học 45° & bãi vàng `U11..U15` (`unity/.loop/reports/research-20261219-u44-U11-15-geom-audit.md` + 5 dòng `U-44` trong `metrics/feedback.csv`):**
+   - Phát hiện 5/5 phiếu `U11..U15/1-GD-SPEC.md` §4 có lỗi hình học trước khi dựng (`U11`: `C:x+` bị `R1` che `0/12`, `R2↔R3` chồng `0.0 m`; `U12`: `P:x+` bị `H` che `0/12`; `U13`: `D1:x+` & `D2:x+` đều che `0/12`, `D2–D3 = 1.5 m`; `U14`: `F` cắt chồng `0.0 m` lên `W1/W2` che kín 100 % trụ `V`; `U15`: `G2` `19.83 m` & `K` `19.81 m` tràn bãi `r = 18 m`, `K` bị cắt trái `xMin = -0.130`).
+   - **§4 báo cáo đã tính sẵn bảng tọa độ hiệu chỉnh cho cả 5 màn** (giữ nguyên 100 % kiến trúc PA1 `U-88`, mọi `maxR ≤ 17.68 m`, mọi khe `≥ 2.5 m`, mọi chân lời giải lộ `12/12`) → Claude áp thẳng khi viết builder `U-83` L11–L15!
+   - Đã mở đề xuất **`U-89`** (Gemini sửa 1 dòng `CameraRig.cs:56` gồm `m.keep` cứu 6/12 màn `keep` gồm `U15`).
+2. **Đặc tả tọa độ `393 px` & danh sách sprite có sẵn cho `U-61b` (`unity/.loop/reports/research-20261219-mobile-assets-ui-audit.md` §2.2):**
+   - Chốt sẵn tọa độ 0 chồng lấn và tên sprite sẵn có cho `#collat`, `#hardBan`, `#bRet` (`ui-pill-hud-dark`, `ui-bar-fill-white`, `ui-ic-white-shield`, `ribbon-hard`, `ui-ribbon-wide`, `Tutor.RingTex`, `ui-pill-dark-trans`).
+3. **Đề xuất cho mốc `U-84` (chờ Khai duyệt trong `QUEUE.md`):** cập nhật `U-38` (`53` PNG thừa / `17.33 MB` RGBA32) và mở `U-90` (`CityBlastAssetPipeline.cs` ASTC + mipmap `la-*`, hạ `66.88 MB → ~7–9 MB`, −87 %); gộp sửa `nearRight` `U-23b` (`−12.4 CSS px` clip mép phải) + tinh chỉnh `PreLevel`/`ff`/`count` vào `U-77c`.

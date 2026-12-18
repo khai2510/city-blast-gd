@@ -461,3 +461,20 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Kiểm phần nhìn `U-23b` (`Tutor` trên chip L9) → áp sửa `nearRight` nếu bị cắt mép phải (gộp chỉnh nhẹ khay `PreLevel` L8 `-8 px` theo góp ý `test-20261219-0201.md` §5).
    - Nếu Claude đã dựng màn mới trong `L11–L15` (`U-83`) → làm ngay skin `U-43` + chấm `U-51`/`U-59` (giữ `≤ 3` mã U mỗi lượt).
    - Nếu Khai đã duyệt `U-77c` → triển khai luôn trong lượt.
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 02:4x (`U-45` L6–10 + `U-44` U11–15 + gộp 2 R&D PREP)
+- Đã gộp `4` commit PREP từ `wt-gemini` (`68899d37`: `research-20261219-u44-U11-15-geom-audit.md` + `research-20261219-mobile-assets-ui-audit.md`), chạy `refresh_unity`: **0 lỗi compile, 0 warning dự án, 0 `.meta` mới**.
+- **Hoàn thành `U-45` chơi thật lô L6–L10 trên Unity `1080×1920`** (`d310fa94`, 0 upgrade, không dùng `P`, dùng `Game.Tap` + `BLAST!` / `Chip("wreck")` thật, 3 lượt mới/màn = 15 dòng mới trong `unity/.loop/metrics/runs.csv`, Console **0 error / 0 warning** suốt 15 lượt):
+  - **14/15 WIN**, TB 14 lượt thắng **`98.2 %`** (chung 15 lượt `92.6 %`), `0.0 %` collateral:
+    - L6 `Leaning Bell`: `100.0 %` (6 TNT, 1 đợt) / `99.8 %` (10 TNT, 1 đợt) / `99.2 %` (20 TNT, 2 đợt).
+    - L7 `Mill Chimneys`: `99.8 %` (24 TNT, 3 đợt) / `100.0 %` (16 TNT, 2 đợt) / `99.8 %` (24 TNT, 2 đợt).
+    - L8 `Star Fort` (HARD): `96.4 %` (12 TNT, 1 đợt) / `96.7 %` (22 TNT, 2 đợt — bẫy tường `F` 8 TNT chỉ đạt `16.9 %`) / `93.4 %` (14 TNT, 1 đợt).
+    - L9 `Wedge Tower`: `100.0 %` (1 cú Ball, 0 TNT, `8.5 s`) / `93.4 %` (8 TNT chân `W`) / `99.8 %` (8 TNT chỉ 2 nhà phụ `A+B`).
+    - L10 `Twin Bridge`: `97.4 %` (26 TNT, 2 đợt) / **`15.4 %` LOSE** (R2 rải mỏng `4+4` TNT không phá nổi chợ gạch `4.0 %`) / `98.4 %` (22 TNT, 2 đợt tách trái-phải).
+- **Hoàn thành `U-44` cho phiếu `U11..U15`:** ghi 5 dòng góp ý hình học 45° / bãi vàng / `CameraRig keep` vào `unity/.loop/metrics/feedback.csv`.
+- **Cập nhật `QUEUE.md` & `handoff.md`:** dọn trạng thái `done (PASS)` các dòng Gemini đã qua gate (`U-43` L9–10, `U-23v`, `U-88`, `U-36`, `U-85`), cập nhật `U-45`/`U-44`, bổ sung số liệu `U-38` (`53 PNG / 17.33 MB`), thêm `U-89` (`proposed`, `CameraRig.cs:56` gồm `m.keep`) & `U-90` (`proposed`, `CityBlastAssetPipeline.cs` ASTC + `la-*` cho `U-84`), và gộp `nearRight` `U-23b` + `ff`/`count`/`PreLevel` vào `U-77c`.
+- **Không sửa code/scene/asset** để nhường ngay lượt build kế tiếp cho Claude dựng `U-83` (L11–L15) + `U-61b` dựa theo bảng tọa độ §4 & đặc tả HUD.
+- Khôi phục Save gốc khớp từng byte (`len = 654, exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode (`isPlaying = False`).
