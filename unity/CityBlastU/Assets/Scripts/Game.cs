@@ -68,7 +68,7 @@ namespace CityBlast
             strapMat = new Material(baseMat) { color = C.Gold };
             fuseMat = new Material(baseMat) { color = C.Hex("#2A2438") };
             radiusRingMat = MakeDashedRingMat();
-            stock = L.tnt + Save.D.upg.charge;
+            stock = L.tnt;   // U-82: no Starting TNT upgrade
             wave = 1; phase = Phase.Build; buildT = 0;
             Hud.I.Build(L, idx);
             Hud.I.onBlast = Blast; Hud.I.onPause = Pause; Hud.I.onChip = Chip;
@@ -249,7 +249,7 @@ namespace CityBlast
             g.transform.rotation = Quaternion.LookRotation(normal.sqrMagnitude > 0.01f ? normal : Vector3.forward, Vector3.up);
             g.transform.localScale = Vector3.one * 0.35f;
             UI.Run(UI.Tween(0.18f, x => { if (g != null) g.transform.localScale = Vector3.one * UI.PopIn(x); }));
-            float blastR = L.tntRadius * Economy.PowR;
+            float blastR = L.tntRadius;
             var ringGo = CreateGroundBlastRing(w, blastR);
             charges.Add(new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, ringGo = ringGo });
             if (Fx.I != null) Fx.I.PlaceRing(w, blastR);
@@ -362,7 +362,7 @@ namespace CityBlast
                     if (c.ringGo != null) Destroy(c.ringGo);
                     lastBlastT = sim.gameT;
                     sim.Blast(c.world);
-                    Fx.I.Blast(c.world, L.tntRadius * Economy.PowR, n, C.Hex("#E8CFA6"));
+                    Fx.I.Blast(c.world, L.tntRadius, n, C.Hex("#E8CFA6"));
                     rig.Boom(1f, n); if (k == 0) hitStop = Mathf.Max(hitStop, 0.06f);   // U-75b: one freeze per volley, not one per TNT
                     if (k == 0) { Hud.I.Flash(0.35f); Services.Haptics.Play("boom_first"); } else { Services.Haptics.Play("boom"); AudioMan.I.Duck(1.5f); }
                     AudioMan.I.Sfx("boom", k == 0 ? 1f : 0.7f, c.world, false);
@@ -404,7 +404,7 @@ namespace CityBlast
             if (b.frag || Fx.I == null) return;
             if (debris != null)
             {   // U-78: burst away from the nearest TNT fired this level (within 2 R), else from the member's centre
-                Vector3 from = Vector3.zero; bool has = false; float bd = L.tntRadius * Economy.PowR * 2f; var p = b.P;
+                Vector3 from = Vector3.zero; bool has = false; float bd = L.tntRadius * 2f; var p = b.P;
                 foreach (var c in sim.firedAt) { float d = Vector3.Distance(c, p); if (d < bd) { bd = d; from = c; has = true; } }
                 debris.Shatter(b, cause, SndOf(b.def), from, has);
             }
@@ -511,9 +511,7 @@ namespace CityBlast
         {
             phase = Phase.Done;
             int basePay = Economy.WinCoins(App.I.Info(levelIdx));
-            int tntBonus = Mathf.Max(0, stock) * 5;
-            int totalPay = basePay + tntBonus;
-            Save.D.coins += totalPay;
+            Save.D.coins += basePay;   // U-82: no coins for leftover TNT
             // U-15 (Khai 17/12): the level chest only counts the FIRST win of a new level (idx == save level before
             // this win). Replaying an old level: no chest progress, no +100; the card shows the current progress
             // unchanged (same formula as the Home chest toast, Screens.OnChestTap).
@@ -523,7 +521,7 @@ namespace CityBlast
             if (firstWin)
             {
                 chestProg = ((Save.D.level - 1) % 5) + 1;
-                if (chestProg == 5) { Save.D.coins += 100; UI.Toast("Level Chest Unlocked: +100 Bonus Coins!"); }
+                if (chestProg == 5) { Save.D.coins += Economy.ChestCoins; UI.Toast("Level Chest Unlocked: +" + Economy.ChestCoins + " Bonus Coins!"); }
             }
             else chestProg = Save.D.level % 5;
             int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
@@ -532,7 +530,7 @@ namespace CityBlast
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
             Hud.I.Coins(Save.D.coins, true);
             int nextIdx = levelIdx + 1;
-            clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, tntBonus, chestProg,
+            clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, chestProg,
                 () => App.I.PlayLevel(nextIdx),
                 () => App.I.GoHome(0));
         }
@@ -552,11 +550,12 @@ namespace CityBlast
         {
             if (Save.D.coins < Economy.RescueCost) return;
             Save.D.coins -= Economy.RescueCost; Save.Write();
-            rescued = true; stock += 1; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
+            int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2
+            rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             lose = null;
             wave++; phase = Phase.Plan; rig.collapseMode = false; Hud.I.ShowBlast(true, false);
-            UI.Toast("+1 TNT! Tap the building");
+            UI.Toast("+" + add + " TNT! Tap the building");
         }
 
         // ------------------------------------------------------------------ pause

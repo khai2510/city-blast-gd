@@ -284,7 +284,7 @@ namespace CityBlast
         void OnChestTap()
         {
             int prog = Save.D.level % 5;
-            UI.Toast("Level Chest: " + prog + "/5 levels cleared (+100 coins at 5/5!)");
+            UI.Toast("Level Chest: " + prog + "/5 levels cleared (+" + Economy.ChestCoins + " coins at 5/5!)");
         }
 
         void OnDailyTap()
@@ -292,11 +292,11 @@ namespace CityBlast
             string today = DateTime.Now.ToString("yyyy-MM-dd");
             if (Save.D.shop.foDay == today) { UI.Toast("Daily gift claimed! Come back tomorrow."); return; }
             Save.D.shop.foDay = today;
-            Save.D.coins += 50;
+            Save.D.coins += Economy.DailyCoins;
             Save.Write();
             AudioMan.I.Sfx("coin", 0.8f);
             Refresh();
-            UI.Toast("Daily Gift: +50 Coins!");
+            UI.Toast("Daily Gift: +" + Economy.DailyCoins + " Coins!");
         }
 
         // Compact sleek edge-to-edge dark-navy dock (~88px w/ iOS Home Indicator safe clearance!)
@@ -782,7 +782,7 @@ namespace CityBlast
             dVlg.spacing = 4f; dVlg.childAlignment = TextAnchor.MiddleLeft;
             dVlg.childControlWidth = true; dVlg.childControlHeight = true; dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
             var dtx = UI.Txt("tx", dInfo, "DAILY FREE GIFT", 16, C.Ink, true, TextAnchor.MiddleLeft); dtx.font = UI.bodyBold; dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
-            var dsub = UI.Txt("sub", dInfo, "+50 Coins every day", 13, C.Hex("#A85504"), true, TextAnchor.MiddleLeft); dsub.font = UI.bodyBold; dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+            var dsub = UI.Txt("sub", dInfo, "+" + Economy.DailyCoins + " Coins every day", 13, C.Hex("#A85504"), true, TextAnchor.MiddleLeft); dsub.font = UI.bodyBold; dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
             bool claimed = Save.D.shop.foDay == DateTime.Now.ToString("yyyy-MM-dd");
             var dbt = UI.Btn("claim", din, claimed ? "ui-btn-red-dim" : "ui-btn-green-rect", null, 0, () => { OnDailyTap(); ShowShop(); });
             UI.Place((RectTransform)dbt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 50), new Vector2(1, 0.5f));
@@ -808,20 +808,23 @@ namespace CityBlast
             bVlg.spacing = 4f; bVlg.childAlignment = TextAnchor.MiddleLeft;
             bVlg.childControlWidth = true; bVlg.childControlHeight = true; bVlg.childForceExpandWidth = true; bVlg.childForceExpandHeight = false;
             var bTitle = UI.Txt("nm", bInfo, "BOOSTER BUNDLE", 16, C.Ink, true, TextAnchor.MiddleLeft); bTitle.font = UI.bodyBold; bTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
-            var bDesc = UI.Txt("ln", bInfo, "+2 of EVERY Booster!", 13, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); bDesc.font = UI.bodyBold; bDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+            // U-82: the bundle gives +2 of each booster the player has unlocked (no early unlock of Net / Sky Strike)
+            int bunKinds = 0; foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) bunKinds++;
+            var bDesc = UI.Txt("ln", bInfo, bunKinds > 0 ? "+" + Economy.BundleN + " of every unlocked Booster!" : "Unlocks at Level " + Boosters.All[0].unlockAt, 13, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); bDesc.font = UI.bodyBold; bDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
 
             var bTag = UI.Img("tag", bunCard.transform, "ui-badge-value-red"); bTag.raycastTarget = false;
             UI.Place(bTag.rectTransform, new Vector2(1, 1), new Vector2(-14, 6), new Vector2(96, 22), new Vector2(1, 1));
             var bTagT = UI.Txt("t", bTag.transform, "BEST VALUE", 10, Color.white, true, TextAnchor.MiddleCenter); bTagT.font = UI.bodyBold; UI.Stretch(bTagT.rectTransform, 4f, 1f, 4f, 1f);
 
-            int bunCost = 550;
-            bool affordBun = Save.D.coins >= bunCost;
+            int bunCost = Economy.BundleCost;
+            bool affordBun = bunKinds > 0 && Save.D.coins >= bunCost;
             var bbt = UI.Btn("buyBun", bin, affordBun ? "ui-btn-gold-rect" : "ui-btn-red-dim", null, 0, () =>
             {
+                if (bunKinds == 0) { UI.Toast("Unlocks at Level " + Boosters.All[0].unlockAt); return; }
                 if (Save.D.coins < bunCost) { UI.Toast("Not enough coins"); return; }
                 Save.D.coins -= bunCost;
-                foreach (var b in Boosters.All) { SaveData.Set(Save.D.bseen, b.key, 1); Boosters.Add(b.key, 2); }
-                AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: +2 of every Booster!");
+                foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, Economy.BundleN);
+                AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: +" + Economy.BundleN + " of every unlocked Booster!");
                 ShowShop();
             });
             UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 50), new Vector2(1, 0.5f));

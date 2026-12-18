@@ -105,7 +105,7 @@ namespace CityBlast.Bench
         {
             if (!EditorApplication.isPlaying || App.I == null) return "enter Play mode first";
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            int power = Save.D.upg.power; Save.D.upg.power = 0;   // Blast Power upgrade off (Sim.Blast reads Economy.PowD/P/R)
+            int power = Save.D.upg.power; Save.D.upg.power = 0;   // harmless since U-82 (no upgrades; Sim.Blast uses L.tnt* as is)
             try
             {
                 while (sw.Elapsed.TotalSeconds < seconds)

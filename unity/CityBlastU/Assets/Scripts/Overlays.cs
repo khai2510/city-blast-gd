@@ -12,9 +12,9 @@ namespace CityBlast
         static readonly Color[] Confetti = { C.Hex("#FFCB2E"), C.Hex("#FD702A"), C.Hex("#4DBA2F"), C.Hex("#2F7CF6"), Color.white, C.Hex("#E5352B") };
 
         // ---------------------------------------------------------------- Binary LEVEL CLEARED! Modal (Exact Match to Demo 04b — ZERO 3-Star Rating!)
-        public static RectTransform Cleared(int levelN, float pct, int baseCoins, int tntBonus, int chestProg, Action onNext, Action onHome)
+        public static RectTransform Cleared(int levelN, float pct, int baseCoins, int chestProg, Action onNext, Action onHome)
         {
-            int totalCoins = baseCoins + tntBonus;
+            int totalCoins = baseCoins;   // U-82: no TNT BONUS; CLAIM x2 doubles the win pay only (not the chest)
             if (Hud.I != null) Hud.I.Hide(true);
             var r = UI.Full("cleared", UI.root); r.SetAsLastSibling();
             // Balanced dark-navy scrim (alpha 0.42) giving crisp modal focal hierarchy over sunlit 3D scene!
@@ -92,18 +92,7 @@ namespace CityBlast
             var p1Val = UI.Txt("v", p1Col, "+" + baseCoins, 21, C.Hex("#FFC824"), true, TextAnchor.LowerCenter, C.Hex("#6E3A00"), 2.6f); p1Val.font = UI.bodyBold;
             UI.Place(p1Val.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(68, 24), new Vector2(0.5f, 0f));
 
-            var p2 = UI.Img("tntPill", pills, "ui-pill-ice");
-            var p2Row = UI.Node("row", p2.transform); UI.Stretch(p2Row, 6f, 6f, 6f, 6f);
-            var p2Hlg = p2Row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            p2Hlg.spacing = 5f; p2Hlg.childAlignment = TextAnchor.MiddleCenter;
-            p2Hlg.childControlWidth = true; p2Hlg.childControlHeight = false; p2Hlg.childForceExpandWidth = false; p2Hlg.childForceExpandHeight = false;
-            var p2ic = UI.Img("ic", p2Row, "ic-boosts"); p2ic.type = UnityEngine.UI.Image.Type.Simple; p2ic.preserveAspect = true; p2ic.raycastTarget = false;
-            var p2icLe = p2ic.gameObject.AddComponent<LayoutElement>(); p2icLe.preferredWidth = 28f; p2icLe.preferredHeight = 28f;
-            var p2Col = UI.Node("col", p2Row); p2Col.gameObject.AddComponent<LayoutElement>().preferredWidth = 78f; p2Col.sizeDelta = new Vector2(78, 46);
-            var p2Lbl = UI.Txt("l", p2Col, "TNT BONUS", 12, C.Ink, true, TextAnchor.UpperCenter); p2Lbl.font = UI.bodyBold;
-            UI.Place(p2Lbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -2), new Vector2(78, 18), new Vector2(0.5f, 1f));
-            var p2Val = UI.Txt("v", p2Col, "+" + tntBonus, 21, C.Hex("#FFC824"), true, TextAnchor.LowerCenter, C.Hex("#6E3A00"), 2.6f); p2Val.font = UI.bodyBold;
-            UI.Place(p2Val.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(78, 24), new Vector2(0.5f, 0f));
+            // U-82 (Khai 18/12): TNT BONUS pill removed (no coins for leftover TNT); CLEAR is the only pill
 
             // Clean labeled Chest Meter: "NEXT CHEST" + "3/5" cleanly ABOVE glossy mint bar (zero text over dark/mint split!)
             var chestWrap = UI.Node("chestWrap", card.transform);
@@ -203,7 +192,7 @@ namespace CityBlast
         public static IEnumerator Stamp(int levelN, float pct, int coins)
         {
             bool done = false;
-            Cleared(levelN, pct, coins, 0, Mathf.Max(1, levelN % 5), () => done = true, () => done = true);
+            Cleared(levelN, pct, coins, Mathf.Max(1, levelN % 5), () => done = true, () => done = true);
             while (!done) yield return null;
         }
 
@@ -340,7 +329,7 @@ namespace CityBlast
                     lhl.childControlWidth = true; lhl.childControlHeight = false; lhl.childForceExpandWidth = false; lhl.childForceExpandHeight = false;
                     var ti = UI.Img("ti", leftG, "ic-boosts"); ti.type = UnityEngine.UI.Image.Type.Simple; ti.preserveAspect = true; ti.raycastTarget = false;
                     var tiLe = ti.gameObject.AddComponent<LayoutElement>(); tiLe.preferredWidth = 28f; tiLe.preferredHeight = 28f;
-                    var t1 = UI.Txt("t1", leftG, "+1 TNT", 20, Color.white, true, TextAnchor.MiddleLeft, C.Hex("#7D3902"), 2.6f); t1.font = UI.bodyBold;
+                    var t1 = UI.Txt("t1", leftG, "+" + Economy.RescueTnt(levelN) + " TNT", 20, Color.white, true, TextAnchor.MiddleLeft, C.Hex("#7D3902"), 2.6f); t1.font = UI.bodyBold;
                     t1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; t1.rectTransform.sizeDelta = new Vector2(72, 34);
 
                     var pricePill = UI.Img("price", rb.transform, "ui-pill-price-amber");
@@ -357,7 +346,7 @@ namespace CityBlast
                 }
                 else
                 {
-                    var t1 = UI.Txt("t1", rb.transform, "+1 TNT (" + Economy.RescueCost + " coins)", 16, Color.white, true, TextAnchor.MiddleCenter); t1.font = UI.bodyBold;
+                    var t1 = UI.Txt("t1", rb.transform, "+" + Economy.RescueTnt(levelN) + " TNT (" + Economy.RescueCost + " coins)", 16, Color.white, true, TextAnchor.MiddleCenter); t1.font = UI.bodyBold;
                     UI.Stretch(t1.rectTransform, 10f, 8f, 10f, 4f);
                 }
                 rb.interactable = afford;
