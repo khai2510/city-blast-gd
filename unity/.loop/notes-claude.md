@@ -959,3 +959,36 @@
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u13.html 13` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u13.html 13 [20]`;
   probe % từng toà mỗi đợt: `/tmp/cbwt/p13/probe.js <html> 13 <n>` (W2='[[…],[…]]' thay solW).
 - Tiếp (PREP sau): L14 Dome Opera (Khó), L15 Fire Hall (toà xanh).
+
+## 2026-12-19 PREP (9): U-83 L14 Dome Opera (Khó) dựng (web) + xuất L14.json (chưa Unity) — `0fe0ee3c`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-021656-50748-21834`: Already up to date. Report mới nhất `test-20261219-0220` PASS.
+- Builder mới (g7u.js, cuối file): `g7uDomeOpera` — tầng trệt gạch 3×3 (8 trụ, góc pw 1.6 / giữa 1.4, cao 8 m, vòm cửa cuốn), thân 8–18 m = 2 đoạn lõi 5×5 cột ẩn `g7uDoCore`
+  (×0.18 gạch, shatter 3.5) + vỏ kem/cửa sổ/pilaster + lan can; trống 18–30 m = 2 đoạn lõi 4×4 (hình vuông trong vòng Ø13) + 16 panel, 16 cột, 8 cửa sổ; **vòm = nhóm riêng bg0+1**
+  (3×3 cột `g7uDoHead` ×0.45 shatter 5 + 1 cột đỉnh), decor `dome` Ø13 + 8 sườn + vòng vàng trên cột giữa; đèn lồng tới ~46 m. `g7uPortico` — sảnh 2 tầng × 7 m, 4 trụ dọc x, cột đôi trắng tầng 2, lan can, attic.
+  Cánh A/B = `g7uBrickHouse` tường kem + mái slate.
+- **Lệch phiếu bố cục** (phiếu: F sát mặt z+ của V 0.5 m, W2 sát mặt x+ → mọi trụ V bị che ở 45°): V (−1, −6) 13×14; F (−3, 8) **9×6** (phiếu 18×7), cách V 4 m và lệch trái để mép phải
+  ở trái tia nhìn của trụ giữa mặt z+ V (cột màn hình −3.5 vs −1.3); A (W1) (−12, 5) 5×7 trước-trái F; B (W2) (12.25, −6) 5×7 bên +x lùi (mặt trước 4 m sau tia nhìn trụ giữa x+ V, luật L6).
+  occ45 web: lộ V z+ giữa/phải (V:5, V:8), V x+ trước/giữa (V:8, V:7), A z+ trái (A:154), B z+ trái (B:177); che có chủ ý: V z+ trái + A z+ phải sau F, V x+ sau sau B. farT 17.5.
+- Base: V `stiff-tip` **reach 1.2** (chỉ 2 trụ kề trên cùng mặt; z+ giữa + x+ giữa không thành cặp), pierTnt 4, shove 2.5, sag (trụ đầu tiên mất → vỡ tấm tường cạnh nó: gợi ý "đánh thêm ở đây");
+  F stiff-tip pierTnt 2; A, B weak-tip pierTnt 3 (3 TNT 1 góc → đổ về phía TNT).
+- Số web (`check.js` 0 fail): 198 thân / 514 bond / 719 decor; đứng yên 8 s 0 bond (drift 0.023). Lời giải `solW`: đợt 1 = 4 TNT `V:z+` giữa + 4 `V:z+` phải + 3 `A:z+` trái
+  (vòm đổ +z đè trọn F; B đứng: 68.8–78 %), đợt 2 = 3 `B:z+` trái → **spread 20 lượt TB 95.8 min 89.3 (20/20 thắng)**; `sol` (cả 14 một đợt, P bench Unity) 94.3.
+  Cách khác: 4+4 `V:x+` trước+giữa + 3 A (vòm đổ +x đè B, F đứng 77.9) rồi 2+2 `F:z+` → 99.4. Sai: z+ giữa + x+ giữa ×4 (không kề) 2.9 %; 3+3 trên 2 trụ kề 1.1 %;
+  1 TNT mỗi trụ V lộ + 8 TNT cột F 9.3 %; F + 2 cánh trước (12 TNT) 17.2 % (F ≈ 9 %, phiếu ~15); tường F + cánh (12 TNT, `wrong`) 11.2 %.
+- Độ khó: V "được ăn cả": đổ (≥ 90 %) hoặc đứng (< 20 %); lời giải chỉ 14/26 TNT (phiếu gate 3 "TNT dùng khi thắng 85–100 %" chưa đạt trên web). Chỉnh sau khi có bot Unity, không bóp kho:
+  bot thường > 50 % → V pierTnt 4 → 5; < 30 % → reach 1.2 → 1.6 (cặp chéo z+ giữa + x+ giữa cũng đổ) hoặc pierTnt 4 → 3.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L14 (sau L11–L13 nếu cùng lượt)
+1. Compile (không đổi C#). **Restart Play** (App cache màn). `App.I.PlayLevel(13)`: Console 0 lỗi; vignette màn Khó hiện. Nhìn: vòm xanh đồng (shape `dome` — lần đầu dùng trong kdGeo: kiểm có vẽ,
+   không lộn mặt/ngược trục y), 8 sườn sẫm bám mặt vòm, đèn lồng, trống tròn cột trắng, sảnh F cột đôi + lan can, 2 cánh mái slate. Lõi vỡ dùng vật liệu mặc định `bk` → ghi cho Gemini, không chặn.
+2. **Khung** Phone 1080×1920 ở Plan: đèn lồng ~46 m + B (14.75, −9.5) + A (−14.5, 8.5) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → `dh` 12 → 10 hoặc `bh` 18 → 16 (part V), build + check + xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy; vòm (bg 192) không trượt khỏi trống; thân 5×5 lõi nhẹ trên 8 trụ PhysX không võng. Trượt → gộp vòm vào bg0 (bỏ `bgSet(n1, bg0 + 1)`), đo lại.
+4. Kiểu người chơi nhiều đợt ≥ 10 lượt: chạm `Game.Tap` chân giữa mặt z+ V ×4 + chân góc phải mặt z+ V ×4 + góc trái mặt z+ A ×3 → BLAST; còn B → 3 TNT góc trái mặt z+ B → BLAST
+   (còn đứng gì thì đặt tiếp). **≥ 9/10 thắng, TB ≥ 88** (phiếu gate 5, màn Khó); ghi % từng đợt + % từng toà. Unity gạch chắc hơn web (U-53): 4 TNT không gãy trụ V → kiểm hp trụ (pierTnt đọc từ JSON),
+   nếu đúng là PhysX/bond → `pierTnt` V 4 → 3 (ghi lại). Đống trống/vòm cao làm TB < 88 → `HEAD_DO` shatter 5 → 4 / lõi 3.5 → 3.
+5. Bot (U-57) ≥ 10 lượt: thắng lần đầu **30–50 %** (nhắm 45–50), TNT dùng khi thắng; sai dải → chỉnh như mục "Độ khó" trên. Bài sai: 26 TNT rải tường F + cánh < 85 % (web 11–17).
+   1 TNT mỗi trụ V: V không đổ. Ball 1 cú vào vòm < 60 % (vòm chỉ lắc).
+6. Phê: vòm rơi nguyên khối rồi vỡ khi chạm đất, đè F, ở 10/10 lượt lời giải. Ảnh `mac-shots/u83/L14-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u83.md` mục L14.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u14.html 14` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u14.html 14 [20]`;
+  probe % từng toà mỗi đợt: `/tmp/cbwt/p14/probe.js <html> 14 <n>` (W2='[[…],[…]]' thay solW).
+- Tiếp (PREP sau): L15 Fire Hall (toà xanh).
