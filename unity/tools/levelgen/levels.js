@@ -461,4 +461,39 @@ const U13 = {
   pad: { dx: 0, dz: -1, r: 18 },
   u42: { legs: ['A', 'B', 'C'], wrong: ['A', 'B', 'C'], other: true, occInfo: 'L13: only the back piers can sit behind the next tower; the x+ mid / front piers show' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13 };
+// U-83 L14 Dome Opera (spec unity/levels-gd/U14, PA1; the second Hard level, 26 TNT, sample ~17). A dome block V (8 thick brick piers,
+// a body to 18 m, a drum, a heavy copper dome + lantern to ~46 m), a columned portico F in front of it, two slate-roofed wings A (W1) / B (W2).
+// Hard by structure (spec §5): V's base is n 2 (two NEIGHBOUR piers on one face, reach 1.2: a mid pier of z+ and one of x+ are not a pair),
+// 4 TNT each; one lost pier only cracks the skin next to it. Layout moved from the spec table, which hid every V pier at the 45° camera
+// (F sat 0.5 m before V's z+ face, W2 against its x+ face): V at (-1, -6); F 4 m in front of it and shifted left so that its right end
+// stays left of the line of sight of V's z+ mid pier (F 9 x 6, spec 18 x 7): the dome falls +z over all of F; wing A front-left of F
+// (only its z+ left corner shows: 3 TNT, pierTnt 3, n 1, it tips +z); wing B on V's +x side set back (L6 rule: its front 4 m behind the
+// line of sight of V's x+ mid pier): V tipped +x (x+ front corner + mid) lands on it (the spec's second way). Every target corner <= 17.7 m.
+const U14w1 = [['tnt', 'V:z+', 0, 1], ['tnt', 'V:z+', 0, 1], ['tnt', 'V:z+', 0, 1], ['tnt', 'V:z+', 0, 1],
+  ['tnt', 'V:z+', 0, 2], ['tnt', 'V:z+', 0, 2], ['tnt', 'V:z+', 0, 2], ['tnt', 'V:z+', 0, 2],
+  ['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 0]];
+const U14w2 = [['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 0]];
+const U14 = {
+  name: 'Dome Opera', bp: 'U14', slot: 14, tier: 'H', f: 9, kind: 'scene', hero: 'V,F,A,B', heroId: 'U-U14', teaches: 'stack',
+  target: 0.85, yaw: 0, d: 1,
+  base: { V: { preset: 'stiff-tip', reach: 1.2, shove: 2.5, pierTnt: 4 }, F: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
+    A: { preset: 'weak-tip', shove: 1.5, pierTnt: 3 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 3 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs, hard: an opera house, a heavy copper dome on a drum over eight thick piers, a columned portico in front, two slate-roofed wings; four TNT on each of two neighbour piers on one face and the dome falls that way over the portico',
+  parts: [
+    { id: 'V', kind: 'g7uDomeOpera', x: -1, z: -6, hx: 6.5, hz: 7.0, bg0: 191 },
+    { id: 'F', kind: 'g7uPortico', x: -3, z: 8, hx: 4.5, hz: 3.0, bg: 193 },
+    { id: 'A', kind: 'g7uBrickHouse', x: -12, z: 5, hx: 2.5, hz: 3.5, fh: 5.75, ns: 2, bg: 194, tw: 0xDEC89E, rc: 0x4A586A, rcD: 0x3A4656 },
+    { id: 'B', kind: 'g7uBrickHouse', x: 12.25, z: -6, hx: 2.5, hz: 3.5, fh: 5.75, ns: 2, bg: 195, tw: 0xDEC89E, rc: 0x4A586A, rcD: 0x3A4656 }
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Not yet. Stack them under one side!',
+  ftip: 'Stack TNT under one side of the dome.',
+  // V:z+ floor 0 = the dome block's front piers, x ascending: [0] left corner (behind F), [1] mid, [2] right corner; A:z+ [0] = wing A's
+  // front-left corner (the right one is behind F); B:z+ [0] = wing B's front-left corner. sol = both waves (Unity's P bench); solW = the player's waves
+  sol: U14w1.concat(U14w2), solW: [U14w1, U14w2],
+  pad: { dx: 0, dz: -1, r: 18 },
+  u42: { legs: ['V', 'A', 'B'], wrong: ['F', 'A', 'B'], other: true, occInfo: 'L14: V z+ left corner and A z+ right corner sit behind F, V x+ back pier behind B (by design); the sol piers (V z+ mid / right, A z+ left, B z+ left) show' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14 };

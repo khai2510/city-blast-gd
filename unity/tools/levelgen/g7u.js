@@ -1191,4 +1191,105 @@
     for(k = 0; k < tiers.length; k++) for(var q3 = (k === 0 ? n0 : starts[k]); q3 < starts[k + 1]; q3++) if(!blocks[q3].anchor) blocks[q3].bg = bg0 + (grp[k] || 0);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
+
+  // ==================================================================================================================
+  // U14 · Dome Opera (slot 14, U-83 / U-76: on the ground, brick, the second Hard level): a French-colonial opera house, a dome block V
+  // (an arcaded brick ground storey on 8 thick piers, a cream body to 18 m, a round drum 18-30 m, a heavy copper-green ribbed dome
+  // 30-42 m and a lantern to ~46 m), a columned portico F in front of it, two slate-roofed wings. Spec unity/levels-gd/U14 (PA1).
+  // Hard by structure, not by fewer bombs: the V piers are stiff (base n 2, neighbours only, 4 TNT each): ONE lost pier only cracks the
+  // skin next to it (sag); two neighbours on one face and the dome block tips that way. The portico columns are what the eye picks first
+  // and score little. Members of V: the 3 x 3 pier ground storey (P.hx x P.hz, P.gh high, the base rule acts on it), P.nb body sections
+  // of P.cb x P.cb hidden core columns (CORE_DO of solid brick), P.nd drum sections of P.cd x P.cd columns (the square in the drum
+  // circle), all one body group bg0; the dome = its own heavier group bg0 + 1 (3 x 3 columns + one top column, HEAD_DO): it rides the
+  // fall and lands as one heavy block (the decor dome + ribs ride its centre column), then shatters.
+  // ==================================================================================================================
+  var K14 = { cream:0xE4CFA6, creamD:0xDEC89E, pier:0xC8A674, pierD:0xA88A5E, white:0xFAF6EE, whiteD:0xEFE6D2, dome:0x52A088, rib:0x2A6150,
+    slate:0x4A586A, slateD:0x3A4656, gold:0xD8B048, glass:0x3E4C5A, shade:0x4A3A32, lit:0xFFE3A3 };
+  var CORE_DO = 0.18, HEAD_DO = 0.45;   // a hollow plastered brick body and drum; the dome heavy (copper on a brick shell)
+  MEMBERS.g7uDoCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_DO, hide:true, shatter:3.5 }); MATS.g7uDoCore = MATS.bk || MATS.concrete;
+  MEMBERS.g7uDoHead = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*HEAD_DO, hide:true, shatter:5 }); MATS.g7uDoHead = MATS.bk || MATS.concrete;
+  V5_PARTS.g7uDomeOpera = function(P){
+    var n0 = blocks.length, hx = P.hx || 6.5, hz = P.hz || 7.0, gh = P.gh || 8.0, bh = P.bh || 18, dy = P.dy || 30, D = P.D || 13, dh = P.dh || 12;
+    var chp = P.chp || 8, bg0 = P.bg0 || 191, nb = P.nb || 2, nd = P.nd || 2, cb = P.cb || 5, cd = P.cd || 4, i, j, k, t;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.6, 0.5, 2*hz + 1.6, "base", {anchor:true});
+    kd(base, "box", K14.whiteD, 0, 0.12, 0, 2*hx + 1.5, 0.24, 2*hz + 1.5); kd(base, "box", K14.creamD, 0, 0.3, 0, 2*hx + 0.8, 0.14, 2*hz + 0.8);   // stone steps
+    // ground storey: thick rusticated brick piers, a big round-arched opening in every panel (the doors on the z+ front), a white cornice
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.6, mw:P.mw || 1.4, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[2, 2], dk:0.5, tp:K14.pier, td:K14.pierD, tw:K14.cream });
+    g.piers.forEach(function(p){ kd(p, "box", K14.whiteD, p.spawn.x, 0.5, p.spawn.z, 2*p.half[0] + 0.3, 1.0, 2*p.half[2] + 0.3);                     // plinth
+      for(var c = 0; c < 5; c++) kd(p, "ibox", K14.pierD, p.spawn.x, 1.6 + c*1.2, p.spawn.z, 2*p.half[0] + 0.12, 0.35, 2*p.half[2] + 0.12); });     // rustication
+    g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), aw = Math.min(L*0.62, 2.8);
+      onF(w, "box", K14.white, 0, -hgt*0.1, aw + 0.4, hgt*0.62, 0.08); onF(w, "box", w.a1face === "z+" ? K14.shade : K14.glass, 0, -hgt*0.12, aw, hgt*0.56, 0.1);
+      onF(w, "cyl", K14.white, 0, hgt*0.18, aw + 0.4, 0.1, aw + 0.4);                                                                              // the arch head
+      onF(w, "box", K14.whiteD, 0, hgt*0.44, L, 0.4, 0.12); });
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K14.white, d.spawn.x, gh - 0.2, d.spawn.z, 2*d.half[0] + 0.25, 0.4, 2*d.half[2] + 0.25); });
+    // a section of n x n hidden core columns (w x d plan, h high)
+    function cores(y0, h, w, d, n, key, fl){ var cs = [], cx = w/n, cz = d/n;
+      for(i = 0; i < n; i++) for(j = 0; j < n; j++){ var q = mem(key, (i - (n - 1)/2)*cx, y0 + h/2, (j - (n - 1)/2)*cz, cx - 0.02, h - 0.02, cz - 0.02, fl, null, null, K14.cream);
+        q.hp = q.hp0 = q.hp*chp; cs.push(q); }
+      return cs; }
+    // the body (gh -> bh): cream wall slabs, a tall window between white pilasters per column bay, a white course at each section foot
+    var y = gh, fl = 1, w0 = 2*hx - 0.4, d0 = 2*hz - 0.4, sb = (bh - gh)/nb, cs;
+    for(k = 0; k < nb; k++){ cs = cores(y, sb, w0, d0, cb, "g7uDoCore", fl++);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], ex = w0/2 + 0.12, ez = d0/2 + 0.12, c = (X ? d0 : w0)/cb;
+        for(var c2 = 0; c2 < cb; c2++){ var u = (c2 - (cb - 1)/2)*c, hs = H.near(cs, X ? f[0]*w0/2 : u, X ? u : f[1]*d0/2), px = X ? f[0]*ex : u, pz = X ? u : f[1]*ez;
+          kd(hs, "box", K14.cream, px, y + sb/2, pz, X ? 0.24 : c + 0.02, sb, X ? c + 0.02 : 0.24);                                                  // wall slab
+          var ox = X ? f[0]*0.13 : 0, oz = X ? 0 : f[1]*0.13, ww = c*0.4, wh = sb*0.56;
+          kd(hs, "box", K14.white, px + ox, y + sb*0.48, pz + oz, X ? 0.06 : ww + 0.3, wh + 0.3, X ? ww + 0.3 : 0.06);
+          kd(hs, "box", K14.glass, px + ox*1.4, y + sb*0.48, pz + oz*1.4, X ? 0.06 : ww, wh, X ? ww : 0.06);
+          if(c2 < cb - 1){ var e2 = (c2 - (cb - 1)/2 + 0.5)*c; kd(hs, "ibox", K14.whiteD, X ? f[0]*(ex + 0.12) : e2, y + sb/2, X ? e2 : f[1]*(ez + 0.12), X ? 0.3 : 0.45, sb, X ? 0.45 : 0.3); } }   // pilaster
+        kd(H.near(cs, f[0]*w0/2, f[1]*d0/2), "box", K14.whiteD, f[0]*(ex + 0.04), y + 0.15, f[1]*(ez + 0.04), X ? 0.26 : w0 + 0.5, 0.3, X ? d0 + 0.5 : 0.26); });
+      y += sb; }
+    // the body top: a white cornice and a balustrade round the drum's foot (decor on the top body columns)
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0]; kd(H.near(cs, f[0]*w0/2, f[1]*d0/2), "box", K14.white, f[0]*(w0/2 + 0.2), y - 0.25, f[1]*(d0/2 + 0.2), X ? 0.6 : w0 + 1.0, 0.5, X ? d0 + 1.0 : 0.6); });
+    railRect(cs, 0, 0, y, w0/2 + 0.1, d0/2 + 0.1, 0.9, K14.white);
+    // the drum (bh -> dy): the core square in the drum circle, dressed as 16 cream panels, 16 white columns, 8 tall windows, a cornice ring
+    var s = D/Math.SQRT2 - 0.05, sd = (dy - bh)/nd;
+    for(k = 0; k < nd; k++){ cs = cores(y, sd, s, s, cd, "g7uDoCore", fl++);
+      for(t = 0; t < 16; t++){ var an = t*Math.PI/8, sx = Math.sin(an), cz0 = Math.cos(an), hst = H.near(cs, sx*s*0.4, cz0*s*0.4), pw = Math.PI*D/16 + 0.08;
+        kd(hst, "box", K14.cream, sx*(D*0.5 - 0.3), y + sd/2, cz0*(D*0.5 - 0.3), pw, sd, 0.3, 0, an, 0);                                             // drum panel
+        kd(hst, "icyl", K14.white, sx*D*0.5, y + sd/2, cz0*D*0.5, 0.42, sd, 0.42);                                                                    // column
+        if(t % 2 === 0){ var an2 = an + Math.PI/16; kd(H.near(cs, Math.sin(an2)*s*0.4, Math.cos(an2)*s*0.4), "box", K14.glass, Math.sin(an2)*(D*0.5 - 0.1), y + sd*0.5, Math.cos(an2)*(D*0.5 - 0.1), 1.1, sd*0.62, 0.12, 0, an2, 0); } }
+      kd(H.near(cs, 0, 0), "icyl", K14.whiteD, 0, y + 0.15, 0, D + 0.3, 0.3, D + 0.3);
+      y += sd; }
+    kd(H.near(cs, 0, 0), "icyl", K14.white, 0, y - 0.3, 0, D + 0.7, 0.6, D + 0.7);                                                                 // drum cornice
+    bgSet(n0, bg0);
+    // the dome (bg0 + 1): 3 x 3 heavy columns (dy -> dy + dh*0.46) and one top column; decor: the copper dome, 8 ribs, a gold ring, the lantern
+    var n1 = blocks.length, ha = dh*0.46, sa = Math.min(s, D*0.66), da = cores(y, ha, sa, sa, 3, "g7uDoHead", fl++), mid = da[4];
+    var tb = mem("g7uDoHead", 0, y + ha + 2.4, 0, sa/3 - 0.02, 4.8, sa/3 - 0.02, fl++, null, null, K14.dome); tb.hp = tb.hp0 = tb.hp*chp;
+    kd(mid, "dome", K14.dome, 0, dy + dh/2, 0, D + 0.2, dh, D + 0.2);
+    kd(mid, "icyl", K14.gold, 0, dy + 0.15, 0, D + 0.5, 0.3, D + 0.5);
+    for(t = 0; t < 8; t++){ var ar = t*Math.PI/4 + Math.PI/8, ca = Math.sin(ar), cb2 = Math.cos(ar), pts = [0, 0.38, 0.7, 0.93].map(function(th){ var r = (D/2 + 0.12)*Math.cos(th*Math.PI/2); return [ca*r, dy + dh*Math.sin(th*Math.PI/2), cb2*r]; });
+      for(var sg = 0; sg < 3; sg++) bar(mid, K14.rib, pts[sg][0], pts[sg][1], pts[sg][2], pts[sg + 1][0], pts[sg + 1][1], pts[sg + 1][2], 0.32); }
+    var ly = dy + dh - 0.4;   // the lantern: a white columned drum, a small green cap, a gold finial (to ~46 m)
+    kd(tb, "icyl", K14.white, 0, ly + 1.2, 0, 2.6, 2.4, 2.6); kd(tb, "icyl", K14.glass, 0, ly + 1.2, 0, 2.2, 1.8, 2.2);
+    for(t = 0; t < 8; t++){ var al = t*Math.PI/4; kd(tb, "icyl", K14.whiteD, Math.sin(al)*1.35, ly + 1.2, Math.cos(al)*1.35, 0.28, 2.4, 0.28); }
+    kd(tb, "dome", K14.dome, 0, ly + 3.0, 0, 3.0, 1.6, 3.0); kd(tb, "sph", K14.gold, 0, ly + 4.0, 0, 0.6, 0.6, 0.6); kd(tb, "box", K14.gold, 0, ly + 4.6, 0, 0.1, 1.0, 0.1);
+    bgSet(n1, bg0 + 1);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+  // F: the columned portico (P.ns storeys of P.fh, P.nx piers along x, brick bk / bkw / mdB): arched doors in the ground storey, paired
+  // white columns before every upper bay, a balustrade and a central attic with a gold crest on top. Light: what the eye picks first,
+  // worth ~15 % of the level; it is the dome's landing target.
+  V5_PARTS.g7uPortico = function(P){
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 3.0, fh = P.fh || 7.0, ns = P.ns || 2, nx = P.nx || 4, y = 0, f, top = null;
+    var base = addBlock(0, -0.25, 0, 2*hx + 0.6, 0.5, 2*hz + 0.6, "base", {anchor:true});
+    kd(base, "box", K14.whiteD, 0, 0.12, 0.3, 2*hx + 0.5, 0.24, 2*hz + 1.1);                                                                       // front steps
+    for(f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:nx, nz:2, pw:1.0, mw:0.9, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+        split:[nx - 1, 1], dk:0.4, tp:K14.white, td:K14.whiteD, tw:K14.cream });
+      st.walls.forEach(function(w){ var hh = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), aw = Math.min(L*0.6, 1.8), front = w.a1face === "z+";
+        if(f === 0){ onF(w, "box", K14.white, 0, -hh*0.1, aw + 0.3, hh*0.62, 0.08); onF(w, "box", front ? K14.shade : K14.glass, 0, -hh*0.12, aw, hh*0.56, 0.1);
+          onF(w, "cyl", K14.white, 0, hh*0.18, aw + 0.3, 0.1, aw + 0.3); }
+        else { onF(w, "box", K14.glass, 0, hh*0.02, aw*0.8, hh*0.5, 0.1); onF(w, "box", K14.white, 0, hh*0.3, aw*0.8 + 0.3, 0.3, 0.12);
+          if(front) [-1, 1].forEach(function(sg){ onF(w, "icyl", K14.white, sg*(L/2 - 0.45), 0, 0.62, hh, 0.62); onF(w, "icyl", K14.white, sg*(L/2 - 1.25), 0, 0.62, hh, 0.62); }); }   // paired columns
+        onF(w, "box", K14.whiteD, 0, hh*0.46, L, 0.35, 0.12); });
+      st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*2; });
+      top = st.decks; y += fh; }
+    kd(top[0], "box", K14.white, 0, y - 0.1, 0, 2*hx + 0.6, 0.5, 2*hz + 0.6);                                                                       // cornice
+    railRect(top, 0, 0, y + 0.15, hx - 0.1, hz - 0.1, 0.55, K14.white);                                                                           // balustrade
+    var hc = H.near(top, 0, hz); kd(hc, "box", K14.creamD, 0, y + 1.0, hz - 0.6, Math.min(4.0, hx), 2.0, 0.8); kd(hc, "box", K14.white, 0, y + 2.1, hz - 0.6, Math.min(4.4, hx + 0.4), 0.25, 1.0);
+    kd(hc, "sph", K14.gold, 0, y + 2.6, hz - 0.6, 0.9, 0.9, 0.9);                                                                                  // attic + crest
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
 })();
