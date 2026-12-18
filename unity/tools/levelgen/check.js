@@ -54,7 +54,7 @@ const run = (p, slot, body) => p.evaluate('(function(){' + LIB + 'T.play(' + (sl
       B.forEach(function(b){ if(b.anchor || b.prop) return; var up = !b.keep && b.floor === 0 && b.half[1] > 0.8 && b.half[1] > 1.4*Math.max(b.half[0], b.half[2]);
         var tag = (b.bid || '?') + ':' + B.indexOf(b); solids.push([tag, b.spawn.x, b.spawn.z, 2*b.half[0], 2*b.half[2], b.spawn.y - b.half[1], b.spawn.y + b.half[1]]);
         if(up && legs.indexOf(b.bid) >= 0 && (!(L.u42 && L.u42.inner) || b.u42in)) lg.push([tag, b.spawn.x, b.spawn.z, 2*Math.min(b.half[0], b.half[2])].concat(L.u42 && L.u42.other ? [1] : [])); });
-      return { phe:!!(L.u42 && L.u42.phe), alt:(L.u42 && L.u42.alt) || null, altOnly:!!(L.u42 && L.u42.alt && L.u42.altOnly), name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
+      return { phe:!!(L.u42 && L.u42.phe), occInfo:(L.u42 && L.u42.occInfo) || '', alt:(L.u42 && L.u42.alt) || null, altOnly:!!(L.u42 && L.u42.alt && L.u42.altOnly), name:L.name, bodies:B.length, links:I.links().filter(function(l){ return l.alive; }).length, tops:byB, far:r1(far), farT:r1(farT), padR:pr.r, stock:L.charges, solids:solids, legs:lg };`);
     Object.assign(out, { name: info.name, bodies: info.bodies, links: info.links, tops: Object.fromEntries(Object.entries(info.tops).map(([k, v]) => [k, Math.round(v * 10) / 10])), far: info.far, farT: info.farT, padR: info.padR });
     if(info.bodies > 450) fails.push('size: ' + info.bodies + ' bodies > 450');
     if(info.far > info.padR + 0.5) fails.push('pad: farthest body corner ' + info.far + ' m > r ' + info.padR + ' + 0.5');
@@ -107,7 +107,7 @@ res = occ45.check(d['name'], S, [tuple(l) for l in d['legs']], quiet=True)
 print(json.dumps([[sx, v, n, [b[0] + '<' + ','.join(b[3]) for b in bad]] for sx, v, n, bad in res]))`;
       const r = JSON.parse(cp.execFileSync('python3', ['-c', py], { input: JSON.stringify({ name: info.name, solids: info.solids, legs: info.legs }) }).toString());
       out.occ45 = r.map(([sx, v, n, b]) => (sx > 0 ? 'web' : 'unity-old') + ' ' + v + '/' + n + (b.length ? ' blocked ' + b.join(' ') : ''));
-      if(r[0][1] !== r[0][2]) (info.phe ? (out.warnOcc = 'occ45 (info only: L.u42.phe): ' + out.occ45[0]) : fails.push('occ45 (web sign, U-12a): ' + out.occ45[0]));
+      if(r[0][1] !== r[0][2]) (info.phe || info.occInfo ? (out.warnOcc = 'occ45 (info only: ' + (info.occInfo || 'L.u42.phe') + '): ' + out.occ45[0]) : fails.push('occ45 (web sign, U-12a): ' + out.occ45[0]));
     }
     out.fails = fails; if(fails.length) bad++;
     console.log(JSON.stringify(out));

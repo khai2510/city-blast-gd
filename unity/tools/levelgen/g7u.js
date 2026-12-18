@@ -478,13 +478,17 @@
     bgSet(nT, bg);
   }
   // B / C: a two-storey brick house (piers bk, panels bkw, decks mdB), a timber gable along x; P.chimney = x of a brick chimney (decor) through the roof
+  // U-62 (L6 Leaning Bell): P.fh storey height (default 5.0), P.ns storeys (default 2), P.awn = striped shop awning colour on the z+ ground wall
   V5_PARTS.g7uBrickHouse = function(P){
-    var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0;
+    var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0, fh = P.fh || 5.0, ns = P.ns || 2;
     addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
-    for(var f = 0; f < 2; f++){ var st = H.boxSt({ y0:y, h:5.0, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:K4.brick });
-      st.piers.forEach(function(q){ for(var c = 0; c < 4; c++) kd(q, "ibox", K4.stone, q.spawn.x, y + 0.6 + c*1.2, q.spawn.z, 2*q.half[0] + 0.1, 0.5, 2*q.half[2] + 0.1); });   // stone quoins
-      st.walls.forEach(function(w){ onF(w, "box", K4.stone, 0, 0.5, 1.3, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.5, 1.0, 1.6, 0.1); onF(w, "cyl", K4.stone, 0, 1.45, 1.3, 0.1, 1.3); });
-      y += 5.0; }
+    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:K4.brick });
+      var nq = Math.max(4, Math.round(fh/1.25));
+      st.piers.forEach(function(q){ for(var c = 0; c < nq; c++) kd(q, "ibox", K4.stone, q.spawn.x, y + 0.6 + c*(fh - 0.2)/nq, q.spawn.z, 2*q.half[0] + 0.1, 0.5, 2*q.half[2] + 0.1); });   // stone quoins
+      st.walls.forEach(function(w){ onF(w, "box", K4.stone, 0, 0.5, 1.3, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.5, 1.0, 1.6, 0.1); onF(w, "cyl", K4.stone, 0, 1.45, 1.3, 0.1, 1.3);
+        if(P.awn && f === 0 && w.a1face === "z+"){ var L = 2*Math.max(w.half[0], w.half[2]);   // the shop front: a striped awning over the window
+          for(var s = 0; s < 5; s++) kq(w, "box", s % 2 ? 0xF5F0E4 : P.awn, w.spawn.x + (s - 2)*L/5, w.spawn.y + 1.75, w.spawn.z + w.half[2] + 0.55, L/5, 0.12, 1.2, -0.35, 0, 0); } });
+      y += fh; }
     var r = gable(y, 2*hx, 2*hz, 5.0, 4, false, 2, K4.roof, K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
     // the brick chimney (to 19 m) is decor riding the roof: as a ground member it stood alone after the house fell (and held 1/4 of its mass)
     if(P.chimney){ var cx = P.chimney, cz = -hz*0.45; kd(r[1], "box", K4.brickD, cx, y + 4.0, cz, 1.5, 8.0, 1.5); kd(r[1], "box", K4.stone, cx, y + 8.3, cz, 1.8, 0.6, 1.8); kd(r[1], "box", K4.dark, cx, y + 8.62, cz, 1.0, 0.05, 1.0); }
@@ -608,4 +612,61 @@
   }; }
   V5_PARTS.g7uBarnG = grounded("wsBarn", 0xB8432F);   // barn red (wslv K.red)
   V5_PARTS.g7uSiloG = grounded("wsSilo", 0xC58B55);   // silo wood (wslv K.wood)
+
+  // ==================================================================================================================
+  // U6 · Leaning Bell (slot 6, U-62 / U-76: on the ground, brick, many bombs): a round ivory bell tower of arcaded rings on a square stone
+  // ground storey, at the head of a row of brick shop houses. Lesson: "Drop the tall tower onto the row." Spec: unity/levels-gd/U6 (PA1).
+  // The tip rule only falls along an axis (Sim.Go: dir = the dominant axis), so the row runs along +x (each house's z+ front shows at the
+  // 45° camera, the next house stands right of it, not in front) and the tower falls +x down the row. The ground storey (brick piers bk,
+  // 3 per side: the x+ front and mid piers are in view) carries the drum: P.ns hidden brick core sections (a hollow drum, CORE_BK of a
+  // solid brick box: heavy enough to break the houses it lands on) wearing a decor cylinder with a column arcade, then the belfry and a
+  // low cap. One body group (bg0): the base rule acts on the ground piers (floor 0). The 4° lean of the drawing is not built (PhysX would
+  // creep): the camera reads the tower straight; the decor drum steps 0.15 m toward +x per ring as a hint of the lean.
+  // ==================================================================================================================
+  var K6 = { ivory:0xE9E1CF, ivoryD:0xCFC5AE, stone:0xBDB5A4, stoneD:0x948C7C, shade:0x5A5248, roof:0xB5533A, roofD:0x8F3F2C, bronze:0xC08A3E, dark:0x3A3631 };
+  var CORE_BK = 0.45;
+  MEMBERS.g7uBkCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:(MEMBERS.bk && MEMBERS.bk.density ? MEMBERS.bk.density : 1900)*CORE_BK, hide:true });
+  MATS.g7uBkCore = MATS.bk || MATS.concrete;
+  V5_PARTS.g7uBellTower = function(P){
+    var n0 = blocks.length, hx = P.hx || 4.0, gh = P.gh || 6.0, ns = P.ns || 5, sh = P.sh || 6.4, D = P.D || 9.0, bg0 = P.bg0 || 111, k, t;
+    var lean = P.lean == null ? 0.15 : P.lean, s = D/Math.SQRT2 - 0.05, chp = P.chp || 8;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.6, 0.5, 2*hx + 1.6, "base", {anchor:true}); kd(base, "box", K6.stoneD, 0, 0.1, 0, 2*hx + 1.4, 0.2, 2*hx + 1.4);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hx, nx:2, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[1, 1], dk:0.5, tp:K6.stone, td:K6.stoneD, tw:K6.stone });
+    g.piers.forEach(function(p){ kd(p, "box", K6.stoneD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);                      // plinth
+      for(var c = 0; c < 4; c++) kd(p, "ibox", K6.ivoryD, p.spawn.x, 1.3 + c*1.3, p.spawn.z, 2*p.half[0] + 0.12, 0.55, 2*p.half[2] + 0.12); });   // rusticated quoins
+    g.walls.forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1], aw = Math.min(L*0.6, 2.2);
+      onF(w, "box", K6.shade, 0, -hh*0.1, aw, hh*0.62, 0.08); onF(w, "cyl", K6.shade, 0, hh*0.21, aw, 0.08, aw);                                      // round-arched opening
+      if(w.a1face === "z+") onF(w, "box", K6.dark, 0, -hh*0.18, aw*0.7, hh*0.5, 0.12); });                                                            // the door
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K6.ivoryD, 0, gh - 0.2, 0, 2*hx + 0.5, 0.4, 2*hx + 0.5); });
+    // the drum: per ring a 2 x 2 grid of hidden core columns (P.cols 2; 1 = one square core). A column is <= 2.9 m wide so that, lying on
+    // the ground, it is "brought down" (score: P.y < 1.5); one 6.3 m core lay at y 3.2 and held 10 % of the score. Decor: the round
+    // wall as 16 ivory panels, 16 arcade columns, dark arch recesses, a cornice; each piece rides the nearest core column.
+    function cores(y0, h, w, fl, col){ var out = [], n = P.cols || 2, cw = w/n;
+      for(var i = 0; i < n; i++) for(var j = 0; j < n; j++){ var q = mem("g7uBkCore", (i - (n - 1)/2)*cw, y0 + h/2, (j - (n - 1)/2)*cw, cw - 0.02, h - 0.02, cw - 0.02, fl, null, null, col);
+        q.hp = q.hp0 = q.hp*chp; out.push(q); }
+      return out; }
+    var y = gh;
+    for(k = 0; k < ns; k++){ var cs = cores(y, sh, s, 1 + k, K6.ivory), ox = lean*(k + 1), dd = D - 0.18*k, pwid = Math.PI*dd/16 + 0.08;
+      for(t = 0; t < 16; t++){ var an = t*Math.PI/8, sx = Math.sin(an), cz0 = Math.cos(an), hst = H.near(cs, sx*dd*0.3, cz0*dd*0.3);
+        kd(hst, "box", K6.ivory, ox + sx*(dd*0.5 - 0.35), y + sh/2, cz0*(dd*0.5 - 0.35), pwid, sh, 0.3, 0, an, 0);                                   // wall panel
+        kd(hst, "icyl", K6.ivoryD, ox + sx*dd*0.5, y + sh*0.45, cz0*dd*0.5, 0.36, sh*0.7, 0.36);                                                       // arcade column
+        var an2 = an + Math.PI/16; kd(H.near(cs, Math.sin(an2)*dd*0.3, Math.cos(an2)*dd*0.3), "ibox", K6.shade, ox + Math.sin(an2)*(dd*0.5 - 0.12), y + sh*0.42, Math.cos(an2)*(dd*0.5 - 0.12), 1.0, sh*0.55, 0.12, 0, an2, 0);   // arch recess
+        kd(hst, "box", K6.ivoryD, ox + sx*(dd*0.5 - 0.1), y + sh - 0.3, cz0*(dd*0.5 - 0.1), pwid + 0.12, 0.5, 0.7, 0, an, 0); }                     // cornice
+      y += sh; }
+    // the belfry: a narrower ring of open arches round a bronze bell (core columns too), a low tiled cap
+    var bw = s*0.78, bh = P.bh || 5.0, bs = cores(y, bh, bw, 1 + ns, K6.ivory), bel = bs[0];
+    var ob = lean*(ns + 1), db = D*0.72;
+    for(t = 0; t < 12; t++){ var a3 = t*Math.PI/6, bh3 = H.near(bs, Math.sin(a3), Math.cos(a3));
+      kd(bh3, "icyl", K6.ivory, ob + Math.sin(a3)*db*0.5, y + bh*0.5, Math.cos(a3)*db*0.5, 0.45, bh - 0.6, 0.45);
+      kd(bh3, "box", K6.ivoryD, ob + Math.sin(a3)*db*0.5, y + 0.2, Math.cos(a3)*db*0.5, Math.PI*db/12 + 0.2, 0.4, 0.8, 0, a3, 0);
+      kd(bh3, "box", K6.ivoryD, ob + Math.sin(a3)*db*0.5, y + bh - 0.25, Math.cos(a3)*db*0.5, Math.PI*db/12 + 0.25, 0.5, 0.9, 0, a3, 0); }
+    kd(bel, "cone", K6.bronze, ob, y + bh*0.45, 0, 2.2, 2.4, 2.2); kd(bel, "sph", K6.bronze, ob, y + bh*0.45 - 1.1, 0, 2.3, 0.7, 2.3);
+    y += bh;
+    var cap = mem("g7uBkCore", 0, y + 0.5, 0, bw*0.8, 1.0, bw*0.8, 2 + ns, null, null, K6.roof); cap.hp = cap.hp0 = cap.hp*chp;
+    kd(cap, "cone", K6.roof, ob, y + 1.0, 0, db + 0.8, 2.0, db + 0.8); kd(cap, "cone", K6.roofD, ob, y + 1.0, 0, db + 0.8, 2.0, db + 0.8, 0, Math.PI/8, 0);
+    kd(cap, "box", K6.dark, ob, y + 2.6, 0, 0.1, 1.4, 0.1); kd(cap, "box", K6.dark, ob, y + 2.9, 0, 0.8, 0.08, 0.08);
+    bgSet(n0, bg0);
+    return { w:2*hx + 2, d:2*hx + 2 };
+  };
 })();

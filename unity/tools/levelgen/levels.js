@@ -210,4 +210,33 @@ const U5octo = {
     // spec §8: 1 TNT per silo < 30 % (silos stand); 2 on diagonal legs: lean and stand; 8 outward (silos in the field, barn whole) < 85 %
     alt: { one: { pick: 'inner1', max: 30 }, diag: { pick: 'diag', max: 50 }, outward: { pick: 'outer', max: 85 }, inner: { pick: 'inner', max: 101 } } }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5 };
+// U-62 / U-76 (Khai 18/12: L6+ on the ground, brick, many bombs). L6 Leaning Bell (spec unity/levels-gd/U6, PA1): a 45 m round
+// bell tower at the head of a row of three brick shop houses. The spec's row ran diagonal (1, 0, -1); the base tip rule falls along an
+// axis only, so the row runs along +x (fronts z+ all show at 45°: each next house is right of the last, not in front) and the tower,
+// in line with the row (3 m in front it slid off B's front edge and missed C / D), falls +x down it with a 5 m gap to B so that its x+
+// front and mid piers show (the back one is behind B). Three houses, not four: every target corner within 17.7 m of the centre (frame).
+// Tower base n 1 (one lost pier tips it): with n 2 the front pier died alone 0.5 s before its pair (charges go 0.2 s apart) and the tower
+// leaned toward that corner and fell +x+z past the row (web 65 %). With n 1 the side is the charge's side (Sim.SideOf): TNT on the
+// x+ face of the mid pier -> +x down the row; on a z+ face -> toward the camera, the row stands (the wrong lesson). pierTnt 4: 2 TNT
+// chip it, 4 drop it. The drum is 3 x 3 hidden core columns per ring (g7uBellTower P.cols: lying columns must be < 1.5 m high).
+const U6 = {
+  name: 'Leaning Bell', bp: 'U6', slot: 6, tier: 'N', f: 9, kind: 'scene', hero: 'T,B,C,D', heroId: 'U-U6', teaches: 'sweep',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs: a round ivory bell tower at the head of a row of brick shop houses; four TNT on its mid pier on the row side and it falls down the row like a domino',
+  parts: [
+    { id: 'T', kind: 'g7uBellTower', x: -12.5, z: 0, bg0: 111, cols: 3 },
+    { id: 'B', kind: 'g7uBrickHouse', x: -0.5, z: 0, hx: 3.0, hz: 4.0, fh: 6.5, ns: 2, bg: 113, awn: 0x2E7D5B },
+    { id: 'C', kind: 'g7uBrickHouse', x: 6.7, z: 0, hx: 3.0, hz: 4.0, fh: 6.0, ns: 2, bg: 114, awn: 0xC63E30, chimney: 1.2 },
+    { id: 'D', kind: 'g7uBrickHouse', x: 13.9, z: 0, hx: 3.0, hz: 4.0, fh: 5.5, ns: 2, bg: 115, awn: 0x2F5E8E }
+  ],
+  charges: { tnt: 20 }, tntStart: 20,
+  tip: '', dud: 'Not yet. Drop the tower onto the row!',
+  ftip: 'Drop the tall tower onto the row.',
+  // T:x+ floor 0 = the tower's right piers, z descending: [0] front, [1] mid (both in view), [2] back (behind house B); the mid one x 4
+  sol: [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['T'], wrong: ['B', 'C', 'D'], other: true, occInfo: 'L6: only the back x+ pier + panel sit behind house B; the lesson piers (front, mid) show' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6 };
