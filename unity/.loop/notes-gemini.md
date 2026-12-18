@@ -1,15 +1,22 @@
-# notes-gemini — cập nhật PREP 2026-12-18 14:4x (`wt-gemini`)
+# notes-gemini — cập nhật PREP 2026-12-18 14:48 (`wt-gemini`)
 
-## Đã chuẩn bị xong trong PREP này (`U-71` & `U-72`, không đụng Unity MCP, không sửa `QUEUE.md`)
-- Không merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: 03fd02ea` (tuân thủ luật 18/12; `last_good_tag: cg-good-20261218-130815-19755-25188` đã ở trong lịch sử `wt-gemini` từ commit `683caff2`).
-- **`U-71` (Quét level design Đối thủ A/B/C):**
-  - 3 bảng thô (có tên game, git-ignore) đã ghi tại `unity/.loop/run/rd-competitors/levels-*.csv` (được phép trong PREP theo `BRIEF.md` dòng 36).
-  - Báo cáo công khai ẩn danh (0 tên game, 0 URL, 0 ảnh đối thủ, ghi rõ mọi ô `thiếu nguồn`) đã commit vào `wt-gemini`: `unity/.loop/reports/research-20261218-u66.md` — đầy đủ đường cong độ khó/số đạn/số toà L1–50 & mẫu tới L100, nhịp spike/nghỉ, lịch ra mắt cơ chế, đối chiếu với "Kế hoạch 100 màn" & `L01–L36` của City Blast, và 8 insight cụ thể cho Claude ở `U-74` / `U-62`.
-- **`U-72` (Học monetization Đối thủ A/B/C):**
-  - 3 hồ sơ thô (có tên game, git-ignore) đã ghi tại `unity/.loop/run/rd-competitors/monet-*.md`.
-  - Báo cáo công khai ẩn danh (0 tên game, 0 URL, chỉ nghiên cứu — chưa triển khai theo `D-blast-NONEW`, gộp `U-64`) đã commit vào `wt-gemini`: `unity/.loop/reports/research-20261218-u67.md` — đối chiếu đủ 8 trụ cột monetization + FTUE monetization timeline + sai lầm cần tránh + bảng đề xuất P0–P3 cho City Blast chờ Khai duyệt.
+## Đã hoàn thành trong PREP (đồng bộ `cg-good-20261218-143032-52172-9886` = `14b026fc`, không gọi Unity MCP)
+- **Đã gộp sạch `last_good_tag` (`cg-good-20261218-143032-52172-9886`) vào `wt-gemini`** (theo luật 18/12: `STATE.md` có `commit_awaiting_verdict: none`, không merge `ws-unity` trực tiếp; xác nhận **`U-73` đã PASS**).
+- **Hoàn thành `U-71` (Quét level design Đối thủ A/B/C):**
+  - Bảng dữ liệu thô có tên game (git ignore): `unity/.loop/run/rd-competitors/levels-*.csv` (3 file cho Đối thủ A/B/C, giữ đủ nhãn nguồn và đánh dấu rõ ô thiếu).
+  - Báo cáo công khai ẩn danh (`0 hits` regex): `unity/.loop/reports/research-20261218-u66.md` — đường cong độ khó / số đạn / số toà / thời lượng, lịch mở cơ chế so trực tiếp với tab **"Kế hoạch 100 màn"** (100 dòng từ Sheet Khai) và **8 insight cụ thể cho Claude (`U-74` & `U-62` L6–10)**.
+- **Hoàn thành `U-72` (Học monetization Đối thủ A/B/C — chỉ nghiên cứu, `D-blast-NONEW`):**
+  - Hồ sơ thô có tên game (git ignore): `unity/.loop/run/rd-competitors/monet-*.md` (3 file cho Đối thủ A/B/C).
+  - Báo cáo công khai ẩn danh (`0 hits` regex): `unity/.loop/reports/research-20261218-u67.md` — bảng đối chiếu 8 mảng (tiền tệ, booster, RV/Interstitial, IAP, mạng, offer khi thua, sự kiện/Pass, màn đầu tiên gặp từng loại offer), so với khung ẩn `Economy.cs`/`PORT-NOTES.md` và **6 đề xuất xếp ưu tiên P0/P1/P2** (gộp `U-64`, triển khai từng mục cần Khai duyệt riêng).
+- **Không sửa `QUEUE.md`, `NEEDS_REVIEW.md`, `DAILY.md`, `handoff.md`** trong PREP để tránh xung đột khi `relay.sh` gộp `wt-gemini` vào `ws-unity`.
 
-## Việc cần làm ở lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
-1. Nếu `relay.sh` gộp sạch `wt-gemini` (2 report mới `u66` & `u67`): kiểm lại `git status`, cập nhật trạng thái **`U-71`** và **`U-72`** sang **`done`** trong `unity/.loop/QUEUE.md` (kèm liên kết tới `research-20261218-u66.md` & `research-20261218-u67.md` để Claude dùng ở `U-74` và Khai đọc).
-2. Kiểm tra kết quả chấm `03fd02ea` (`U-73`): nếu `U-73` FAIL thì ưu tiên sửa dứt điểm `U-73` trước; nếu `U-73` PASS thì kiểm tra xem Claude đã xong `U-62` bước 1 (phiếu `U6–U10` cho `U-65` bản vẽ) hoặc `U-42b` (L5 `Octagon Farm`) chưa để làm việc Art `ready` kế tiếp.
-3. Không cần gọi `refresh_unity` cho riêng `U-71`/`U-72` (chỉ là tài liệu `.md`, không có asset Unity mới sinh `.meta`).
+## Việc cần làm ở lượt `GO ROLE=build` kế tiếp (có Unity MCP, ≤ 3 mã U)
+1. **Cập nhật `QUEUE.md`** sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`:
+   - Đánh dấu **`U-73`** → `done (PASS, cg-good-20261218-143032-52172-9886)`.
+   - Đánh dấu **`U-71`** → `done` (`reports/research-20261218-u66.md` + `run/rd-competitors/levels-*.csv`, sẵn sàng cho Claude `U-74`).
+   - Đánh dấu **`U-72`** → `done` (`reports/research-20261218-u67.md` + `run/rd-competitors/monet-*.md`, đề xuất P0–P2 gộp `U-64` chờ Khai duyệt riêng).
+   - *(Tuỳ chọn nếu có thời gian: tải thêm 6 file nội bộ `levels-*.csv` & `monet-*.md` lên Drive `16JbOP15dp6yD6uOcLFNdXClV3XmJE9-L` nếu quyền `gdrive.create` đã mở.)*
+2. **Kiểm tra việc mới từ Claude / Khai:**
+   - Nếu Khai đã chốt `U-60` (L5 `Red Barn` vs `U-42b` `Octagon Farm`) hoặc Claude đã ra spec `U-62` (`U6..U10/1-GD-SPEC.md`): ưu tiên ngay bản vẽ 3 PA / đối chiếu khớp bản vẽ `U-51`/`U-59`.
+   - Nếu Claude đã làm xong `U-70` (nghiên cứu "nhiều bom mới phê"): chấm điểm cảm giác phê từng phương án khi tới lượt test.
+   - Nếu chưa có spec/build mới: chạy lại `U-45` chơi thật L1–5 trên build hiện tại và/hoặc chụp ảnh mốc nền `L06–L10` cho `U-62` (không sửa code/asset ngoài phạm vi).
