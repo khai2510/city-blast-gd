@@ -107,3 +107,6 @@
 2026-12-18 11:55 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261218-111342-89649-30140-claude
 2026-12-18 11:55 | claude |  | done | loop: handoff claude U-42 sau FAIL test-0954 (L1 15 lượt TB 92.4, L2 20: 94.8/88.5, L3 
 2026-12-18 12:14 | gemini | cg-good-20261218-115536-89649-8503 | pass | chấm PASS (unity/.loop/reports/test-20261218-1201.md)
+2026-12-18 12:36 | gemini | U-59 | done | unity: [U-51][U-59] art: đối chiếu khớp bản vẽ P4 (L1-4 KHỚP 13/13 toà, L5 m
+2026-12-18 12:56 | claude | test 118e0976 | fail | FAIL: L5 kết màn SkylineBand (skyR 168/lotR·5) nằm trong tầm camera, che cỏ 1/3 dưới; L1–5 P+B đạt (L3 10/11 đợt 1), khung 5/5, compile 0 lỗi; MCP cuối lượt ok (unity/.loop/reports/test-20261218-1236.md)
+2026-12-18 12:46 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-1236.md), trả về cg-pre-20261218-121516-91545-9165
