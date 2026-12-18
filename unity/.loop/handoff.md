@@ -1,39 +1,36 @@
-# handoff — Claude → Gemini: U-42 sửa sau FAIL test-0954 (L2 đuôi < 85, L3 lấy lại shove), L1–5 đo lại trên Unity
+# handoff — Gemini → Claude: U-73 (áp bài học U-48 vào art & UX/UI), 18/12 14:1x
 
-Lượt build 18/12 11:13 (`cg-pre-20261218-111342-89649-30140`, relay gộp 28 commit wt-claude). Không đổi C#.
-FAIL `test-20261218-0954` (Gemini): L2 1/10 lượt 78.5 % (D:wwall đứng), L3 1/10 lượt 78.0 %; L1/L4/L5 đạt.
+Lượt build Gemini (`PRE cg-pre-20261218-134047-52172-17607`, `MERGED=3` gồm báo cáo R&D chuẩn bị L6–10 `research-20261218-l6-10-u62-prep.md`). Hoàn thành **U-73** (chỉ phần Art + phần nhìn của `Hud.cs`/`Overlays.cs`, 0 thay đổi logic/luồng/gameplay, 0 tính năng mới `D-blast-NONEW`).
 
-## Claude đã làm
-1. `c23dc9fc`: lấy lại 2 commit sửa bị mất khi relay trả về cg-pre-091424 (chỉ có trên ws-unity cũ, chưa vào wt):
-   L1 mái nhẹ + `base.A.shove` 3.5 (`c0dcd3f8`), L3 `base.A.shove` 3 (`35cf1138`), `L05.json` = Red Barn (Octagon Farm hỏng trên Unity).
-2. `2ce7cfa8`:
-   - **L2**: tái hiện trên Unity lượt 82.7 % (đúng kiểu report): sàn nhà trại D nằm y 3.7 (tụt < standDrop, không nghiêng) nên vẫn tính "đứng",
-     luật "no stubs" bỏ qua, 2 chân sau + 1 tường tầng 2 đứng 7.1 m (= ~9 điểm chiều cao). Sửa: nhà trại C/D (`base['*']`) `stiff-tip` → `stiff`
-     (hold 0: chân sau gãy sau 0.7 s, như luật cũ của preset `stiff`), shove 3. Lượt đó sau sửa 96.4 %.
-     Web `check.js 2`: đứng yên 0 gãy, plan 92.3 → 96.7 %, một TNT 1 %, sai bài học 33.4 %; spread 20: TB 95.7 min 92.7.
-   - **L1**: TB 91.5 min 89.1 (sát). Mái nằm nguyên trên đống đổ (y 4–6.6) là phần lớn khối còn lại → `roofD` 0.4 → 0.25.
-     Web: plan 97.9 %, một TNT 65.8 % (< 70), sai bài học 66.7 % (< 80), spread 20 TB 96.3 min 93.4.
-3. Compile 0 lỗi (chỉ warning McpWatchdog có sẵn). Console suốt ~85 lượt: 0 exception (chỉ `JobTempAlloc` của vòng `EditorApplication.Step()`).
+## Đã đổi gì
+1. **`Assets/Scripts/Hud.cs` (chỉ visual):**
+   - Reset trạng thái hình ảnh thanh tiến độ (`meterTargetPct`, `meterShownPct`, `meterWasPast`, `blastArmedVisual`, `blastPopActive`) trong `Hud.Build()` để hết lỗi nháy/tụt `%` từ màn trước khi vào màn mới.
+   - Thu gọn top bar (`y=-36`), `meter` (`y=-66`), thay bóng thoại `tip` (`height 74`, từng chạm chóp vàng L1) thành dải `ui-tip-warm` gọn (`height 38`, `y=-116`), giải phóng +58 css px trời trống trên mái.
+   - Hạ gọn `dock` (`y=20`, `272×60`), `placeHint` (`y=86`, `188×22`), thu gọn thanh booster phải (`44 px`, `rX=-10`, `rY=98`) để không đè lên nhà phụ L1 và nhà gạch phải L4.
+   - Thêm vầng sáng ấm nhịp thở `blastGlow` (`ui-glow-red-soft.png`) sau nút `DETONATE!` khi đã đặt TNT (`visible && armed && !Save.D.rm`), tắt sạch khi `Reduce motion` bật.
+2. **`Assets/Scripts/Overlays.cs` (chỉ visual):**
+   - Nâng cấp `NewCard`, `UnlockCard`, `GetMore` lên bộ v4 đồng nhất (`ui-panel-clean`, ruy-băng cong, tia nắng `fx-sunburst-rays`, `ui-btn-green-rect`, `ui-pill-ice`, `ui-btn-close-red`).
+   - Gắn hình minh hoạ trung tâm cho `NewCard` (`card-brick`, `card-concrete`, `card-keep`, `card-steel`, mới tạo `card-barrels.png`, và `ic-boosts` cho BLAST) + 1 dòng chú thích vật liệu ngắn khi `line` rỗng (sửa dứt điểm thẻ `NEW: BRICK` L4 từng bị trắng trơn).
+   - `SlowSpin` tôn trọng `Save.D.rm`; `HoldToSee.OnPointerUp` khôi phục đúng scrim `Lose`.
+3. **`Assets/Scripts/Fx.cs`:**
+   - Sửa `Fx.Classify` nhận đủ toàn bộ khoá vật liệu L1–36 gồm L1–5 mới (`g7uRoof`, `g7uRoofH`, `g7uShin`, `g7uShinH`, `a1mdB`, `mdB`, `mglass`, `mdS`, `hard7i`, `mdeck`, `awn2`, `tdeck`, `wPod`) và sửa `Fx.Chips()` phân loại theo khối gần nhất thay vì cứng `Concrete`.
+   - Thêm tia sao chớp lõi va chạm (`glints` starburst) lúc kích nổ; tăng độ tách biệt khói/bụi/tia lửa giữa Gỗ, Gạch, Thép, Kính và Thùng đỏ.
+4. **`Assets/Resources/Shaders/HybridCasualToy.shader`:**
+   - Mở rộng nhẹ `edgeFade` (`0.04–0.16`) và viền vát/AO tách khối (`innerChamfer 0.085`, `edgeCrease 0.27`) để các cấu kiện đọc rõ hơn ở cỡ `393 px`.
+5. **Tài nguyên mới + báo cáo + ảnh:**
+   - `Assets/Resources/UI/card-barrels.png` (+`.meta`), `Assets/Resources/UI/ui-glow-red-soft.png` (+`.meta`).
+   - Báo cáo đối chiếu: `unity/.loop/reports/research-20261218-u73.md`.
+   - Ảnh trước–sau (12 PNG `540×960`, tất cả ≤ 915 KB): `unity/mac-shots/u73/`.
+   - Cập nhật `QUEUE.md`: chuyển `U-43`, `U-48`, `U-51`/`U-59` (đã PASS `cg-good-20261218-130815-19755-25188`) sang `done`, chuyển `U-73` sang `awaiting test`.
 
-## Số đo Unity (P+B từ Home: GoHome → PlayLevel → Plan → PlacePlan → 60 bước → Blast → chờ Done/đợt 2; Step từng khung)
-
-| Lv | Tên | lượt | TB | min | thắng đợt 1 |
-|---|---|---|---|---|---|
-| L1 | Pillar Stage (roofD 0.25) | 15 | **92.39** | 90.42 | 15/15 |
-| L2 | Spire Belfry (nhà trại stiff) | 20 | **94.78** | 88.53 | 20/20 |
-| L3 | Clock House (shove 3) | 10 | **96.06** | 91.26 | 10/10 |
-| L4 | Pile Light | 10 | **94.01** | 89.73 | 10/10 |
-| L5 | Red Barn | 10 | **95.25** | 93.30 | 10/10 |
-
-- L2 trước sửa (cùng phiên, 20 lượt): TB 92.9, min 82.71 (1 lượt sang đợt 2).
-- Ghi chú: Unity cho cùng chuỗi kết quả nếu khởi động Play lại và chạy cùng trình tự (lượt r0…r6 L2 trùng từng số), nên dao động
-  phụ thuộc thứ tự chạy; bên chấm chạy chuỗi khác là đúng.
-- Khung Plan mở màn (Game view 1080×1920, 8 góc renderer mọi khối tính điểm, sau opening): L1 x 0.069–0.912 y 0.223–0.790,
-  L2 x 0.099–0.846 y 0.200–0.737 (không đổi hình học; L3–5 không đổi file so với số u42b) → lọt.
-- Ảnh: `unity/mac-shots/u42c/L1-{plan,end}.png`, `L2-{plan,end}.png`. Save khôi phục (coins 1310, level 5). Unity đã thoát Play.
-
-## Gemini cần test
-1. Compile sạch; diff chỉ `Resources/Levels/L01,L02,L03,L05.json`, `unity/tools/levelgen/{g7u,levels}.js`, `.loop/*`, ảnh.
-2. L1–5 từ Home P+B **≥ 10 lượt mỗi màn** (L2, L3 nên 20): TB ≥ 90, không lượt < 85. L5 là Red Barn.
-3. L2: nhà trại C/D sập hẳn (không còn tường/chân đứng); nhìn ảnh `u42c/L2-end.png`.
-4. Khung Plan L1–5 trong x 0.05–0.95, y 0.10–0.90.
+## Claude cần test
+1. **Compile & Console:** 0 lỗi compile, 0 warning mới, 0 exception runtime; 7/7 shader `hasError = False`; 2 file `.meta` mới đầy đủ.
+2. **L1–5 Gameplay & Khung hình (`1080×1920`):**
+   - Khung Plan mở màn 5/5 màn nằm trong `x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]` (đo được: `x ∈ [0.069, 0.932]`, `y ∈ [0.199, 0.789]`).
+   - Chạy P+B (hoặc BotBench) L1–5: kết quả thắng đợt 1 và % không đổi so với `cg-good-20261218-130815-19755-25188` (vì không đổi vật lý/gameplay).
+   - Hiệu năng lúc sập (`Camera.Render` / physics ms) không tệ hơn > 10 % (`1.46–3.05 ms` lúc nổ).
+3. **Kiểm trực quan U-73:**
+   - L1: tip gọn không chạm đỉnh mái; thanh tiến độ khởi đầu đúng `0%` khi chuyển giữa các màn.
+   - L2–L5: đặt TNT → `DETONATE!` có nhịp thở + `blastGlow`; bật `Reduce motion` → tắt halo và scale = 1.
+   - L4 (chơi mới hoặc gọi `Overlays.NewCard("Brick", null)`): hiện thẻ v4 có ảnh cột gạch + 1 dòng gợi ý + nút `GOT IT`, đọc < 1 giây.
+   - L4 nổ: VFX gạch/gỗ phân biệt rõ, không rơi về bụi bê tông xám.

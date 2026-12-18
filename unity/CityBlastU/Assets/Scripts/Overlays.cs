@@ -451,28 +451,87 @@ namespace CityBlast
             return r;
         }
 
-        // ---------------------------------------------------------------- intro cards
+        // ---------------------------------------------------------------- intro cards (v4 1-second readable spotlight, U-73)
+        static string NewCardArt(string name)
+        {
+            string k = (name ?? "").ToLowerInvariant();
+            if (k.Contains("brick")) return "card-brick";
+            if (k.Contains("concrete")) return "card-concrete";
+            if (k.Contains("blue") || k.Contains("keep")) return "card-keep";
+            if (k.Contains("steel")) return "card-steel";
+            if (k.Contains("barrel")) return "card-barrels";
+            return "ic-boosts";
+        }
+
+        static string NewCardFallbackLine(string name)
+        {
+            string k = (name ?? "").ToLowerInvariant();
+            if (k.Contains("brick")) return "Tougher than wood — hit its legs!";
+            if (k.Contains("blue") || k.Contains("keep")) return "Protect it — keep it standing!";
+            if (k.Contains("concrete")) return "Heavy slabs — target the supports!";
+            if (k.Contains("barrel")) return "Blast one to trigger a chain boom!";
+            if (k.Contains("steel")) return "Super strong — break the joints!";
+            return "Tap to place, then BLAST!";
+        }
+
         public static IEnumerator NewCard(string name, string line)
         {
             bool done = false;
             var r = UI.Full("newcard", UI.root); r.SetAsLastSibling();
-            UI.Blocker(r, C.Dim);
+            UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.56f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
-            var p = UI.Panel("panel", col, "panel", new Vector2(332, 290), 1.9f, out var inner, 28f, 40f, 26f);
-            var rib = Screens.Ribbon(p.transform, "NEW: " + name.ToUpperInvariant(), Vector2.zero, 270f, 54f);
+            var card = UI.Img("panel", col, "ui-panel-clean");
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(332, 340));
+
+            var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(22, 22, 54, 24);
+            vlg.spacing = 12f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            var csf = card.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var rib = Screens.Ribbon(card.transform, "NEW: " + (name ?? "").ToUpperInvariant(), Vector2.zero, 316f, 82f);
+            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
             rib.pivot = new Vector2(0.5f, 0.5f);
-            rib.anchoredPosition = new Vector2(0, -4f);
+            rib.anchoredPosition = new Vector2(0, 6f);
 
-            var t = UI.Txt("line", inner, line ?? "", 20, C.Body, false, TextAnchor.MiddleCenter);
-            UI.Stretch(t.rectTransform, 6f, 82f, 6f, 8f);
+            // Centered 1-second visual emblem with warm rotating sunburst rays behind it
+            var artWrap = UI.Node("artWrap", card.transform);
+            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f;
+            var rays = UI.Img("rays", artWrap, "fx-sunburst-rays", new Color(1f, 0.90f, 0.48f, 0.92f));
+            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
+            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210, 210));
+            rays.gameObject.AddComponent<SlowSpin>();
 
-            var ok = UI.Btn("ok", inner, "btn-green", "GOT IT", 30, () => done = true);
-            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0), new Vector2(0, 2), new Vector2(210, 66), new Vector2(0.5f, 0));
+            var art = UI.Img("art", artWrap, NewCardArt(name));
+            art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
+            UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(124, 124));
+
+            // Single concise 1-line utility callout (uses level line if given, else crisp material hint)
+            string caption = !string.IsNullOrEmpty(line) ? line : NewCardFallbackLine(name);
+            var tipPill = UI.Img("captionBox", card.transform, "ui-pill-ice");
+            tipPill.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+            var t = UI.Txt("line", tipPill.transform, caption, 15, C.Ink, true, TextAnchor.MiddleCenter);
+            t.font = UI.bodyBold;
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 12; t.resizeTextMaxSize = 16;
+            UI.Stretch(t.rectTransform, 12f, 4f, 12f, 4f);
+
+            var okWrap = UI.Node("okWrap", card.transform);
+            okWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+            var ok = UI.Btn("ok", okWrap, "ui-btn-green-rect", "GOT IT", 24, () => done = true, Color.white, C.Hex("#114D16"));
+            if (ok.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text okT) { okT.font = UI.bodyBold; UI.Stretch(okT.rectTransform, 10f, 9f, 10f, 4f); }
+            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(230, 58));
 
             AudioMan.I.Sting("new");
-            yield return UI.Tween(0.3f, x => p.transform.localScale = Vector3.one * UI.PopIn(x));
+            yield return UI.Tween(0.3f, x => { if (card != null) card.transform.localScale = Vector3.one * UI.PopIn(x); });
             while (!done) yield return null;
             UnityEngine.Object.Destroy(r.gameObject);
             yield return new WaitForSecondsRealtime(0.45f);
@@ -482,92 +541,162 @@ namespace CityBlast
         {
             bool done = false;
             var r = UI.Full("unlock", UI.root); r.SetAsLastSibling();
-            UI.Blocker(r, C.Dim);
+            UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.56f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
-            var p = UI.Panel("panel", col, "panel", new Vector2(332, 420), 1.9f, out var inner, 28f, 42f, 26f);
-            var rib = Screens.Ribbon(p.transform, b.name.ToUpperInvariant(), Vector2.zero, 274f, 54f);
+            var card = UI.Img("panel", col, "ui-panel-clean");
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(332, 410));
+
+            var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(22, 22, 54, 24);
+            vlg.spacing = 10f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            var csf = card.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var rib = Screens.Ribbon(card.transform, b.name.ToUpperInvariant(), Vector2.zero, 316f, 82f);
+            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
             rib.pivot = new Vector2(0.5f, 0.5f);
-            rib.anchoredPosition = new Vector2(0, -4f);
+            rib.anchoredPosition = new Vector2(0, 6f);
 
-            var art = UI.Img("art", inner, "Cards/" + b.art);
+            var artWrap = UI.Node("artWrap", card.transform);
+            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 148f;
+            var rays = UI.Img("rays", artWrap, "fx-sunburst-rays", new Color(1f, 0.90f, 0.48f, 0.95f));
+            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
+            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(224, 224));
+            rays.gameObject.AddComponent<SlowSpin>();
+
+            var art = UI.Img("art", artWrap, "Cards/" + b.art);
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
-            UI.Place(art.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(150, 150), new Vector2(0.5f, 1));
+            UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(138, 138));
 
-            var un = UI.Txt("u", inner, "UNLOCKED!", 34, C.Gold, true, TextAnchor.MiddleCenter, C.Ink, 4f);
-            UI.Place(un.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -166), new Vector2(260, 42), new Vector2(0.5f, 1));
+            var un = UI.Txt("u", card.transform, "UNLOCKED!", 30, C.Hex("#FFD12E"), true, TextAnchor.MiddleCenter, C.Hex("#6E3A00"), 3.4f);
+            un.font = UI.bodyBold;
+            un.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
 
-            var line = UI.Txt("l", inner, b.line, 18, C.Body, false, TextAnchor.MiddleCenter);
-            UI.Place(line.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -212), new Vector2(260, 44), new Vector2(0.5f, 1));
+            var linePill = UI.Img("lineBox", card.transform, "ui-pill-ice");
+            linePill.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
+            var line = UI.Txt("l", linePill.transform, b.line, 15, C.Ink, true, TextAnchor.MiddleCenter);
+            line.font = UI.bodyBold;
+            UI.Stretch(line.rectTransform, 12f, 4f, 12f, 4f);
 
-            var ok = UI.Btn("claim", inner, "btn-green", "CLAIM ×" + Boosters.INTRO_FREE, 30, () => done = true);
-            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0), new Vector2(0, 2), new Vector2(220, 66), new Vector2(0.5f, 0));
+            var okWrap = UI.Node("okWrap", card.transform);
+            okWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+            var ok = UI.Btn("claim", okWrap, "ui-btn-green-rect", "CLAIM ×" + Boosters.INTRO_FREE, 24, () => done = true, Color.white, C.Hex("#114D16"));
+            if (ok.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text okT) { okT.font = UI.bodyBold; UI.Stretch(okT.rectTransform, 10f, 9f, 10f, 4f); }
+            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 58));
 
             AudioMan.I.Sting("unlock"); Services.Haptics.Play("unlock_card");
-            yield return UI.Tween(0.3f, x => p.transform.localScale = Vector3.one * UI.PopIn(x));
+            yield return UI.Tween(0.3f, x => { if (card != null) card.transform.localScale = Vector3.one * UI.PopIn(x); });
             while (!done) yield return null;
             Boosters.Add(b.key, Boosters.INTRO_FREE); SaveData.Set(Save.D.bseen, b.key, 1); Save.D.Intro(b.key).c = 1; Save.Write();
-            yield return UI.Tween(0.3f, x => p.transform.localScale = Vector3.one * (1 - x));
+            yield return UI.Tween(0.3f, x => { if (card != null) card.transform.localScale = Vector3.one * (1 - x); });
             UnityEngine.Object.Destroy(r.gameObject);
             yield return new WaitForSecondsRealtime(0.45f);
         }
 
-        // ---------------------------------------------------------------- booster "Get more"
+        // ---------------------------------------------------------------- booster "Get more" (v4 unified modal, U-73)
         public static void GetMore(BoosterDef b, Action bought)
         {
             var r = UI.Full("getmore", UI.root); r.SetAsLastSibling();
-            UI.Blocker(r, C.Dim);
+            UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.56f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
 
-            var p = UI.Panel("panel", col, "panel", new Vector2(316, 336), 1.9f, out var inner, 26f, 40f, 22f);
-            var rib = Screens.Ribbon(p.transform, b.name.ToUpperInvariant(), Vector2.zero, 256f, 54f);
+            var card = UI.Img("panel", col, "ui-panel-clean");
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(322, 340));
+
+            var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(22, 22, 54, 20);
+            vlg.spacing = 12f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true;
+            vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true;
+            vlg.childForceExpandHeight = false;
+
+            var csf = card.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var rib = Screens.Ribbon(card.transform, b.name.ToUpperInvariant(), Vector2.zero, 286f, 76f);
+            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
             rib.pivot = new Vector2(0.5f, 0.5f);
-            rib.anchoredPosition = new Vector2(0, -4f);
+            rib.anchoredPosition = new Vector2(0, 6f);
 
-            var art = UI.Img("art", inner, b.icon);
+            var closeBg = UI.Img("closeX", card.transform, "ui-btn-close-red");
+            closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
+            closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(40, 40), new Vector2(1, 1));
+            var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
+            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); UnityEngine.Object.Destroy(r.gameObject); });
+            var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
+            closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
+            UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
+
+            var artWrap = UI.Node("artWrap", card.transform);
+            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 120f;
+            var rays = UI.Img("rays", artWrap, "fx-sunburst-rays", new Color(1f, 0.90f, 0.48f, 0.85f));
+            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
+            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-22, 0), new Vector2(180, 180));
+            rays.gameObject.AddComponent<SlowSpin>();
+
+            var art = UI.Img("art", artWrap, b.icon);
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
-            UI.Place(art.rectTransform, new Vector2(0.5f, 1), new Vector2(-18, -14), new Vector2(104, 104), new Vector2(0.5f, 1));
+            UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-24, 0), new Vector2(96, 96));
 
-            var x3 = UI.Txt("n", inner, "×" + b.packN, 40, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 4f);
-            UI.Place(x3.rectTransform, new Vector2(0.5f, 1), new Vector2(64, -46), new Vector2(80, 48), new Vector2(0.5f, 1));
+            var x3 = UI.Txt("n", artWrap, "×" + b.packN, 40, C.Hex("#FFD12E"), true, TextAnchor.MiddleLeft, C.Hex("#6E3A00"), 3.6f);
+            x3.font = UI.bodyBold;
+            UI.Place(x3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(56, 0), new Vector2(80, 50));
 
             bool afford = Save.D.coins >= b.packCost;
-            var buy = UI.Btn("buy", inner, afford ? "btn-green" : "btn-green-off", null, 0, () =>
+            var buyWrap = UI.Node("buyWrap", card.transform);
+            buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 62f;
+            var buy = UI.Btn("buy", buyWrap, afford ? "ui-btn-green-rect" : "ui-btn-red-dim", null, 0, () =>
             {
                 if (Save.D.coins < b.packCost) return;
                 Save.D.coins -= b.packCost; Boosters.Add(b.key, b.packN); Save.Write();
                 UI.Toast("+" + b.packN + " " + b.name); UnityEngine.Object.Destroy(r.gameObject); bought?.Invoke();
             });
-            UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0), new Vector2(0, 48), new Vector2(204, 62), new Vector2(0.5f, 0));
+            UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(226, 58));
 
             var bh = UI.Node("content", buy.transform);
-            UI.Stretch(bh, 12f, 4f, 12f, 4f);
+            UI.Stretch(bh, 12f, 8f, 12f, 4f);
             var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
             hlg.spacing = 8f; hlg.childAlignment = TextAnchor.MiddleCenter;
-            hlg.childControlWidth = false; hlg.childControlHeight = false;
-            var ci = UI.Img("c", bh, "ic-coin"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false; ci.rectTransform.sizeDelta = new Vector2(30, 30);
-            var ct = UI.Txt("cost", bh, b.packCost.ToString(), 28, Color.white, true, TextAnchor.MiddleCenter, afford ? C.BtnOl : C.Body, 3f); ct.rectTransform.sizeDelta = new Vector2(72, 38);
+            hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
+            var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
+            var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 28f; ciLe.preferredHeight = 28f;
+            var ct = UI.Txt("cost", bh, b.packCost.ToString(), 24, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Body, 2.8f);
+            ct.font = UI.bodyBold;
+            ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(72, 34);
             buy.interactable = afford;
 
-            var close = UI.Btn("close", inner, null, null, 0, () => UnityEngine.Object.Destroy(r.gameObject));
+            var close = UI.Btn("close", card.transform, null, null, 0, () => UnityEngine.Object.Destroy(r.gameObject));
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
-            UI.Place((RectTransform)close.transform, new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(160, 34), new Vector2(0.5f, 0));
-            var ct2 = UI.Txt("t", close.transform, "Not now", 17, C.Body, false); UI.Stretch(ct2.rectTransform);
+            close.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
+            var ct2 = UI.Txt("t", close.transform, "Not now", 15, C.Hex("#526485"), true); ct2.font = UI.bodyBold; UI.Stretch(ct2.rectTransform);
         }
     }
 
     public class SlowSpin : MonoBehaviour
     {
-        void Update() { transform.Rotate(0f, 0f, -18f * Time.unscaledDeltaTime); }
+        void Update() { if (!Save.D.rm) transform.Rotate(0f, 0f, -18f * Time.unscaledDeltaTime); }
     }
 
     public class HoldToSee : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler
     {
         public GameObject card; public UnityEngine.UI.Image dim; public UnityEngine.UI.Text label; public string held; string idle = "HOLD TO SEE";
         public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(false); dim.color = new Color(0, 0, 0, 0); label.text = held; }
-        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(true); dim.color = C.Dim; label.text = idle; }
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(true); dim.color = new Color(0.05f, 0.09f, 0.19f, 0.52f); label.text = idle; }
     }
 
     // tutorial layer: dim with a hole, gold ring, hand, label. Follows a screen point cleanly at any resolution.

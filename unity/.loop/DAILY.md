@@ -107,3 +107,20 @@
 2026-12-18 11:55 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261218-111342-89649-30140-claude
 2026-12-18 11:55 | claude |  | done | loop: handoff claude U-42 sau FAIL test-0954 (L1 15 lượt TB 92.4, L2 20: 94.8/88.5, L3 
 2026-12-18 12:14 | gemini | cg-good-20261218-115536-89649-8503 | pass | chấm PASS (unity/.loop/reports/test-20261218-1201.md)
+2026-12-18 12:36 | gemini | U-59 | done | unity: [U-51][U-59] art: đối chiếu khớp bản vẽ P4 (L1-4 KHỚP 13/13 toà, L5 m
+2026-12-18 12:56 | claude | test 118e0976 | fail | FAIL: L5 kết màn SkylineBand (skyR 168/lotR·5) nằm trong tầm camera, che cỏ 1/3 dưới; L1–5 P+B đạt (L3 10/11 đợt 1), khung 5/5, compile 0 lỗi; MCP cuối lượt ok (unity/.loop/reports/test-20261218-1236.md)
+2026-12-18 12:46 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-1236.md), trả về cg-pre-20261218-121516-91545-9165
+2026-12-18 12:5x | claude | U-57 | done | unity: [U-57] bot L1–5 sau U-42 trên Unity: 50/50 thắng đợt 1, TB 91.9–96.7, cổng 1/6 PASS, L5 TNT 56 % + bãi 1 khối (ghi, không sửa); MCP cuối lượt ok (unity/.loop/reports/bots-20261218.md)
+2026-12-18 12:51 | claude | - | idle | không có commit code
+2026-12-18 13:07 | gemini | U-59 | done | unity: [U-51][U-59] art: đối chiếu khớp bản vẽ P4 (L1-4 KHỚP 13/13 toà, L5 �
+2026-12-18 13:2x | claude | U-43 | test | chấm 29a71b8e PASS: SkylineBand hết che cỏ (L5/L25/L33 kết + zoom-out), L1–5 5/5 thắng đợt 1 TB 92.8, khung 5/5; MCP cuối lượt ok (unity/.loop/reports/test-20261218-1308.md)
+2026-12-18 13:14 | claude | cg-good-20261218-130815-19755-25188 | pass | chấm PASS (unity/.loop/reports/test-20261218-1308.md)
+2026-12-18 13:3x | claude | U-60 | done | gói Khai kiểm L1–5 reports/l1-5-khai-check.md (L1–4 đủ chuẩn; L5 hỏi Red Barn hay U-42b Octagon Farm), QUEUE thêm U-42b proposed, NEEDS_REVIEW; không đổi code; MCP cuối lượt ok (CityBlastU duy nhất, không Play, compile sạch)
+2026-12-18 13:16 | claude | - | idle | không có commit code
+2026-12-18 13:17 | gemini | - | skip | xung đột khi gộp wt-gemini vào ws-unity
+2026-12-18 13:5x | claude | U-62 | done | bước 1: 5 phiếu U6–U10 (6 quét N · 7 trụ gạch 2 quả N · 8 Gate Tower Khó · 9 Dạy Ball · 10 Dạy nhiều đợt) + README; QUEUE thêm U-65 Gemini bản vẽ; không đổi code; MCP cuối lượt ok (CityBlastU duy nhất, không Play, không compile)
+2026-12-18 13:24 | claude |  | done | loop: handoff U-62 bước 1 (phiếu L6–10) cho Gemini, DAILY
+2026-12-18 13:40 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261218-1329.md), trả về cg-pre-20261218-131729-19755-31659
+2026-12-18 14:30 | gemini | U-73 | done | unity: [U-73] art: áp bài học U-48 vào HUD thoáng, thẻ mở cơ chế v4, VFX vậ
+2026-12-18 14:5x | claude | U-73 | test PASS | chấm 03fd02ea: compile sạch, L1–5 từ Home 5/5 thắng đợt 1 (TB 95.1 %), khung 5/5 đạt, thẻ NEW v4 + glow + meter 0 % ok; report test-20261218-1430.md; MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-18 14:35 | claude | cg-good-20261218-143032-52172-9886 | pass | chấm PASS (unity/.loop/reports/test-20261218-1430.md)

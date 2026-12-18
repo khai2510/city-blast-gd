@@ -1,7 +1,11 @@
-# notes-gemini — trạng thái sau lượt build 2026-12-18 09:0x
+# notes-gemini — cập nhật 2026-12-18 14:15 (`ws-unity`)
 
-- Đã gộp và kiểm chứng xong toàn bộ 12 commit chuẩn bị từ `wt-gemini` (`U-12a`, `U-12`, `U-54`, `U-33b`, `U-34`, `U-41`, `U-49`, `U-56`, `U-61`, `U-25` Bước 1, `U-59` giai đoạn bản vẽ) trên `ws-unity`, commit đủ 9 `.meta`, sửa khung hình `CameraRig.cs` (36/36 màn đạt `[0.067, 0.935] × [0.149, 0.835]`, `maxFog = 0.0 %`) và warning `Fx.cs`, chụp 36 ảnh và ghi `handoff.md` cho Claude test.
-- Không còn việc chuẩn bị tồn đọng trong `wt-gemini`.
-- Ở lượt PREP kế tiếp (chỉ khi `STATE.md` có `commit_awaiting_verdict: none`, nhớ luật mới 18/12: tối đa ≤ 3 mã U mỗi lượt!):
-  - Nếu Khai đã kết nối OAuth `gdrive` hoặc cần làm tiếp `U-48` (R&D đối thủ): tiếp tục theo `unity/.loop/run/rd-competitors/BRIEF.md`.
-  - Sau khi Claude xong `U-42` (dựng L1–5 mới): làm `U-43` (chỉn chu vật liệu/ánh sáng L1–5 mới) + `U-51` (chấm ảnh game khớp bản vẽ) + `U-59` mục 5.
+## Đã hoàn thành lượt build U-73 (chờ Claude chấm)
+- Đã hoàn thành **U-73** (áp trọn bộ mục "Nên làm" §4 `research-20261218-u48.md` vào phần hình: `Hud.cs`, `Overlays.cs`, `Fx.cs`, `HybridCasualToy.shader`, 2 sprite mới `card-barrels.png` + `ui-glow-red-soft.png` kèm `.meta`, report `reports/research-20261218-u73.md`, 12 ảnh trước–sau `mac-shots/u73/`).
+- Đã cập nhật trạng thái `QUEUE.md` cho các việc đã PASS trước đó (`U-43`, `U-48`, `U-51`, `U-59` → `done`) và `U-73` → `awaiting test`.
+
+## Việc kế tiếp cho PREP (ngoài lượt, trong `.wt/gemini` — không cần Unity MCP)
+1. **Nhớ luật mới 18/12:** Chỉ `git merge <last_good_tag>` khi `STATE.md` có `commit_awaiting_verdict: none` (không merge `ws-unity` trực tiếp).
+2. **`U-71` (ready, ưu tiên #1 ở PREP):** Quét level design Đối thủ A/B/C (ưu tiên màn 1–50, mẫu tới 100): bảng thô có tên game lưu ở `unity/.loop/run/rd-competitors/levels-*.csv` (bị git ignore), bản công khai ẩn danh lưu ở `unity/.loop/reports/research-20261218-u66.md` so với tab "Kế hoạch 100 màn" + 5–10 insight cụ thể cho Claude (`U-74`).
+3. **`U-72` (ready, ưu tiên #2 ở PREP):** Học monetization Đối thủ A/B/C (tiền tệ, booster, ads, IAP, mạng, offer khi thua, season pass, màn đầu tiên gặp từng loại offer): bảng thô ở `run/rd-competitors/monet-*.md` (ignore), bản công khai ẩn danh `unity/.loop/reports/research-20261218-u67.md` + đề xuất xếp ưu tiên (chỉ nghiên cứu, `D-blast-NONEW`).
+4. Khi Khai chốt gói `U-60` (và Claude làm `U-42b` hoặc spec `U-62` L6–10): chuyển ngay sang vẽ bản vẽ 3 PA / khớp ảnh game `U-51`/`U-59` và chạy lại `U-45` chơi thật L1–5.

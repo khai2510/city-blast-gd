@@ -35,7 +35,7 @@ Nguồn duy nhất cho thứ ra mắt, bậc và dải độ khó từng màn: S
 - 6 cơ chế mới (đá/thùng bẫy 53, thứ tự đợt 62, ray 67, tường chắn 72, tấm đúc 77, bồn 82): **Khai xem sau**. Chưa làm, chưa thêm vào game (NONEW).
 - **83–100 làm sau cùng**, bàn lại khi tới.
 
-**Khai chốt 18/12: L1–5 thắng thoải mái, độ đổ trên 90 %.** Đặt đúng lời giải thì toà đổ ≥ 90 % (ngưỡng thắng vẫn 85 %, phần dư là biên an toàn). Đo trên Unity, không lấy số web: BotBench/BENCH ≥ 10 lượt, điểm TB ≥ 90 %, không lượt nào < 85 % (thắng đợt 1 10/10). Chưa đạt thì người dựng tự tối ưu tiếp, không giao chấm. Bên chấm FAIL nếu lượt nào < 85 % hoặc TB < 90 %.
+**Khai chốt 18/12 (sửa 11:5x): L1–5 phải PHÊ, không phải fair.** Ngưỡng thắng game giữ 85 %. Đặt đúng lời giải thì toà đổ TB ≥ 90 % trên ≥ 10 lượt Unity (không lấy số web), ≥ 9/10 lượt thắng ngay đợt 1; 1 lượt lẻ cần đợt 2 không phải FAIL. Ưu tiên cảm giác: sập to, dây chuyền nhanh, nổ đã mắt; dễ, không đòi lời giải chính xác.
 
 ## Ba điều Khai yêu cầu bảo đảm (17/12 20:55)
 1. **Độ khó theo luật web, đo được bằng số, phân loại được.** Dùng đúng RULES §2 (bảng dải) và §9 (cổng) của bản web, đo bằng bot chạy trên vật lý Unity (U-57), không đoán:
