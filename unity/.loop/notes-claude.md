@@ -821,3 +821,27 @@
   5. Save đã qua L9 (QuietGrants) → không ép. BotBench / P bench L9 không kẹt. Chụp ảnh lỗ sáng ở 1080×1920 xem tay/vòng không bị cắt mép phải (chip sát mép, rX −10).
   6. Trả save gốc.
 - Rủi ro: tay của `Tutor` đặt lệch trái-dưới đích, chip ở mép phải dưới → nếu tay bị che/cắt, Gemini chỉnh phần nhìn (không đổi logic).
+
+## 2026-12-19 PREP (4): U-61a TNT to + 3-2-1 + huy hiệu FF (code, chưa compile) — `cdc91294`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-002515-50748-7214`: Already up to date.
+- Việc ready kế: U-74 (Sheet, cần Lead) bỏ qua; U-83 chờ Gemini U-88; U-23a/b đã code → **U-61a** (Khai chốt 18/12).
+- Đối chiếu web `release/index-hard5-release.html`:
+  - TNT: `chargeGeoOf` std (5 thỏi r 0.105 dài 0.62) ×1.2, sprite figma 1.5× diện tích → ~0.9 × 1.2 m; `chargeFace`: tối thiểu 34 px (×≤ 2.2). Unity cũ ~0.5 × 0.7 m.
+  - `#count` (`jCount`, uilayout HUD): số 3-2-1 ở rãnh trái dưới nút pause, ≤ 52 px, punch 1.3→1 trong 120 ms (tắt khi reduce motion).
+  - `#ff`: viên thuốc nâu 75 % + icon tua nhanh, bên phải, khi `fastForward()`.
+  - `#undo`, `#chX`: **ẩn** trong bản phát hành (`html.t2 body #undo,html.t2 body #chX{display:none!important}`, ~23963; `html.ui2 body #undo` ~23663) → không port (NONEW). `#blastN` cũng ẩn.
+  - (Ghi lại, không làm) web có auto-fuse khi đặt hết TNT (`startCountdown(true)` trong `placeCharge`); Unity không có. Không thuộc U-61a.
+- Đổi:
+  - `Game.cs`: `CreateTntBundle(out art, out tip)` — các phần nằm dưới con `art` (scale `TNT_K = 2`); root vẫn là điểm gắn (tâm nổ, vòng bán kính, bench KHÔNG đổi).
+    `FitArt` mỗi frame: tối thiểu 34 css px (×≤ 2.2), đẩy `art` ra theo pháp tuyến `TNT_BACK·k − 0.18` để lưng bó nằm trên mặt toà. `FuseAt` = đỉnh nắp ngòi (tia lửa sống + lúc đếm).
+    `Fire`: `Hud.CountDigit(3,2,1)` theo 3 tick 150 ms, rồi `CountDigit(0)` (không thêm khe 50 ms của web để giữ nhịp bench). `ffOn` → `Hud.FastBadge(true)`, `WaveEnd` → false.
+  - `Hud.cs` (file chung, phần logic + khung nhìn tối thiểu cho Gemini làm đẹp): `countT` (Txt 50, trắng viền `C.Ink` 4, neo (36, −66) trong `band`), `ffR` (`ui-pill-dark-trans` 52×30 + 2 `ui-ic-white-playtri`, trên ray booster bên phải).
+- Kế hoạch kiểm lượt build (Unity MCP, Game view Phone 1080×1920):
+  1. Compile 0 lỗi / 0 warning mới; Console sạch.
+  2. L1–L5 P+B (BotBench hoặc P rồi B) — % không đổi so với lần good trước (điểm nổ không đổi; chỉ phần nhìn).
+  3. Ảnh Plan L1, L2, L3 sau khi đặt 2–3 TNT: bó TNT đọc rõ ở 393 px, không chìm vào cột, không lơ lửng quá xa mặt (lưng bó sát mặt). Đo cỡ trên màn: cạnh lớn ≥ 34 css px (≥ 77 px ở 1080).
+     Cột mảnh (L1/L2): bó to 2× có che chân bên cạnh không — nếu che thì hạ `TNT_K` 1.6–1.8.
+  4. Bấm BLAST: số 3 → 2 → 1 hiện dưới nút pause, mỗi số nảy; hết đếm thì số tắt; không đè thanh %, không đè tip L1–2. Chụp 1 khung.
+  5. Thắng một màn (L1): sau dấu CLEARED, huy hiệu `>>` hiện bên phải trên ray booster trong lúc tua 3×, tắt khi hiện thẻ Win. Thua → không có huy hiệu ở đợt sau.
+  6. Reduce motion bật: số không nảy (vẫn hiện).
+  7. Double-tap TNT ở L1 (bài học) vẫn nổ; chạm cột kế bên vẫn đặt quả 2 (U-77b) — TNT không có collider nên không đổi cách chạm.
