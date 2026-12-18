@@ -737,4 +737,76 @@
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
+
+  // ==================================================================================================================
+  // U8 · Star Fort (slot 8, U-62 / U-76: on the ground, brick, many bombs, first Hard level): a square brick fort, round corner towers
+  // with conical roofs, a tall square keep in the back line, curtain walls with battlements. Spec unity/levels-gd/U8 (PA a). The spec's
+  // corner towers fall INWARD into the yard: for the two front towers that is -x / -z, a hidden face at the 45° camera (+x +z sees the
+  // x+ / z+ faces), and the base tip rule falls along an axis. Re-laid (notes-claude 18/12 2x:xx): the keep stands in the BACK line between
+  // the back towers, so the back-left tower falls +x onto the keep and the keep on to the back-right tower; the front-left tower falls +x
+  // along the front wall onto the front-right one; the back-right tower falls +z along the right wall. No 20° turn (axis falls only).
+  // ==================================================================================================================
+  var K8 = { brick:0xB0654A, brickD:0x8C4B37, stone:0xD8CDB6, stoneD:0xA99D86, slit:0x2E2925, roof:0x4F5D78, roofD:0x3E4A61, flag:0xC8372D, pole:0x3A3631 };
+  // a fort tower: a square brick ground storey (3 piers a side, P.hx), then P.ns hidden core sections, each a P.cols x P.cols grid of
+  // columns (a lying column must be < 2.9 m wide: the 1.5 m "down" line), dressed round (P.round: a decor cylinder P.D) or square (the
+  // keep: four decor wall slabs with arrow slits), a battlement ring and a roof (round: cone; keep: a low cap, a steep pyramid and a flag).
+  // Core key P.core ("g7uChCore" 0.7 of brick: the corner towers must break what they land on; "g7uBkCore" 0.45 for the tall keep).
+  V5_PARTS.g7uFortTower = function(P){
+    var n0 = blocks.length, hx = P.hx || 2.5, gh = P.gh || 5.0, Ht = P.h || 22, D = P.D || 2*hx + 0.5, ns = P.ns || 3, chp = P.chp || 8, rnd = !!P.round, k, t;
+    var core = P.core || "g7uChCore", n = P.cols || 2, s = rnd ? Math.max(1.6, D/Math.SQRT2 - 0.05) : 2*hx - 0.4, cw = s/n;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.2, 0.5, 2*hx + 1.2, "base", {anchor:true}); kd(base, "box", K8.stoneD, 0, 0.1, 0, 2*hx + 1.0, 0.2, 2*hx + 1.0);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hx, nx:3, nz:3, pw:1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[1, 1], dk:0.5, tp:K8.brickD, td:K8.brickD, tw:K8.brick });
+    g.piers.forEach(function(p){ kd(p, "box", K8.stone, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.3, 0.7, 2*p.half[2] + 0.3); });            // plinth
+    g.walls.forEach(function(w){ var hh = 2*w.half[1];
+      onF(w, "box", K8.stoneD, 0, hh*0.42, 2*Math.max(w.half[0], w.half[2]), 0.3, 0.08);                                                     // string course
+      if(w.a1face === "z+") { onF(w, "box", K8.slit, 0, -hh*0.2, 1.2, hh*0.5, 0.1); onF(w, "cyl", K8.slit, 0, hh*0.05, 1.2, 0.1, 1.2); } });   // door
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K8.stone, 0, gh - 0.15, 0, 2*hx + 0.4, 0.3, 2*hx + 0.4); });
+    var crH = 1.6, sh = (Ht - gh - crH)/ns, y = gh, last = null;
+    for(k = 0; k < ns; k++){ var cs = [];
+      for(var i = 0; i < n; i++) for(var j = 0; j < n; j++){ var q = mem(core, (i - (n - 1)/2)*cw, y + sh/2, (j - (n - 1)/2)*cw, cw - 0.02, sh - 0.02, cw - 0.02, 1 + k, null, null, K8.brick);
+        q.hp = q.hp0 = q.hp*chp; cs.push(q); }
+      last = cs;
+      if(rnd){ kd(H.near(cs, 0, 0), "icyl", K8.brick, 0, y + sh/2, 0, D, sh, D); kd(H.near(cs, 0, 0), "icyl", K8.brickD, 0, y + 0.25, 0, D + 0.2, 0.5, D + 0.2);
+        for(t = 0; t < 4; t++){ var an = t*Math.PI/2 + Math.PI/4, hs = H.near(cs, Math.sin(an), Math.cos(an));
+          kd(hs, "box", K8.slit, Math.sin(an)*(D*0.5 + 0.02), y + sh*0.55, Math.cos(an)*(D*0.5 + 0.02), 0.3, 1.4, 0.3, 0, an, 0); } }      // arrow slits
+      else [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var hs = H.near(cs, f[0]*s, f[1]*s), e = s/2 + 0.12, X = !!f[0];
+        kd(hs, "box", K8.brick, f[0]*e, y + sh/2, f[1]*e, X ? 0.24 : s + 0.48, sh, X ? s + 0.48 : 0.24);                                    // wall slab
+        kd(hs, "box", K8.brickD, f[0]*(e + 0.05), y + 0.25, f[1]*(e + 0.05), X ? 0.3 : s + 0.6, 0.5, X ? s + 0.6 : 0.3);                      // course
+        for(var r = -1; r <= 1; r += 2) kd(hs, "box", K8.slit, f[0]*(e + 0.13) + (X ? 0 : r*s*0.25), y + sh*0.55, f[1]*(e + 0.13) + (X ? r*s*0.25 : 0), X ? 0.06 : 0.35, 1.5, X ? 0.35 : 0.06); });
+      y += sh; }
+    // crown: a battlement ring (merlons) on a corbelled band, then the roof
+    var cr = mem(core, 0, y + crH/2, 0, s*0.9, crH, s*0.9, 1 + ns, null, null, K8.brickD); cr.hp = cr.hp0 = cr.hp*chp;
+    var R = rnd ? D/2 + 0.3 : s/2 + 0.4;
+    if(rnd) kd(cr, "icyl", K8.stone, 0, y + 0.3, 0, 2*R + 0.2, 0.6, 2*R + 0.2); else kd(cr, "box", K8.stone, 0, y + 0.3, 0, 2*R + 0.2, 0.6, 2*R + 0.2);
+    var nm = rnd ? 12 : 16;
+    for(t = 0; t < nm; t++){
+      if(rnd){ var a2 = t*2*Math.PI/nm; kd(cr, "box", K8.brickD, Math.sin(a2)*R, y + 1.05, Math.cos(a2)*R, 0.8, 0.9, 0.5, 0, a2, 0); }
+      else { var side = Math.floor(t/4), u = -R + (t % 4 + 0.5)*2*R/4, F = [[1, 0], [-1, 0], [0, 1], [0, -1]][side];
+        kd(cr, "box", K8.brickD, F[0] ? F[0]*R : u, y + 1.05, F[1] ? F[1]*R : u, F[0] ? 0.5 : 0.9, 0.9, F[0] ? 0.9 : 0.5); } }
+    if(rnd){ kd(cr, "cone", K8.roof, 0, y + crH + 2.2, 0, D + 0.4, 4.4, D + 0.4); kd(cr, "cone", K8.roofD, 0, y + crH + 2.2, 0, D + 0.4, 4.4, D + 0.4, 0, Math.PI/8, 0); }
+    else { kd(cr, "box", K8.brick, 0, y + crH + 1.2, 0, s*0.6, 2.4, s*0.6); kd(cr, "cone", K8.roof, 0, y + crH + 2.4 + 3.0, 0, s*0.75, 6.0, s*0.75, 0, Math.PI/4, 0); }
+    var top = y + crH + (rnd ? 4.4 : 8.4);
+    kd(cr, "box", K8.pole, 0, top + 1.2, 0, 0.12, 2.4, 0.12); kd(cr, "box", K8.flag, 0.75, top + 1.9, 0, 1.4, 0.8, 0.06);
+    bgSet(n0, P.bg0 || 131);
+    return { w:2*hx + 2, d:2*hx + 2 };
+  };
+  // a curtain wall: P.len along P.ax ("x" | "z"), 2 m thick (P.t), P.ns storeys of P.fh brick (piers bk every ~3.5 m, panels bkw, decks
+  // mdB); a walk with merlons on top (decor). Walls score little each: spreading TNT on them is the losing way (spec §5).
+  V5_PARTS.g7uFortWall = function(P){
+    var n0 = blocks.length, L = P.len || 12, th = P.t || 2.0, alongX = (P.ax || "x") === "x", ns = P.ns || 2, fh = P.fh || 5.0, y = 0, f;
+    var hx = alongX ? L/2 : th/2, hz = alongX ? th/2 : L/2, nAl = Math.max(2, Math.round(L/3.5) + 1);
+    addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    for(f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:alongX ? nAl : 2, nz:alongX ? 2 : nAl, pw:0.9, mw:0.8, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+        split:alongX ? [nAl - 1, 1] : [1, nAl - 1], dk:0.4, tp:K8.brickD, td:K8.brickD, tw:K8.brick });
+      st.walls.forEach(function(w){ var hh = 2*w.half[1], wl = 2*Math.max(w.half[0], w.half[2]); if(wl < 1.5) return;
+        onF(w, "box", K8.brickD, 0, -hh*0.47, wl, 0.28, 0.08);
+        if(f === ns - 1) onF(w, "box", K8.slit, 0, hh*0.1, 0.3, 1.3, 0.1); });
+      if(f === ns - 1) st.decks.forEach(function(d){ var dx = 2*d.half[0], dz = 2*d.half[2], m = Math.max(1, Math.round((alongX ? dx : dz)/1.4)), yy = y + fh + 0.45;
+        for(var i = 0; i < m; i++){ var u = -0.5 + (i + 0.5)/m;
+          [-1, 1].forEach(function(sd){ kd(d, "box", K8.brickD, d.spawn.x + (alongX ? u*dx : sd*(hx - 0.25)), yy, d.spawn.z + (alongX ? sd*(hz - 0.25) : u*dz), alongX ? dx/m*0.55 : 0.5, 0.9, alongX ? 0.5 : dz/m*0.55); }); } });
+      y += fh; }
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
 })();

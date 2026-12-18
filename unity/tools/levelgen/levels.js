@@ -274,4 +274,41 @@ const U7 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['A', 'B', 'C', 'M'], wrong: ['M', 'D'], other: true, occInfo: 'L7: only the back / hidden-side piers of each chimney are blocked; the lesson piers (A, B x+ mid, C z+ right corner, M z+ left corner) show' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7 };
+// U-62 L8 Star Fort (spec unity/levels-gd/U8, PA a; first Hard level, 22 TNT, sample ~19). The spec's corner towers fall INWARD (the
+// front ones -x / -z: hidden faces at the 45° camera) and the square is turned 20°: the base tip rule falls along an axis toward the
+// charged pier, so the fort is axis aligned and re-laid (g7u.js U8 header): back line C1 - keep T - C2 (z -8), C1 falls +x onto T, T on
+// to C2; C3 front-left falls +x along the front wall onto C4 (front-right, pulled out to (11, 5) so its screen column (x - z) clears C1's
+// lesson pier); C2 falls +z along the right wall onto C4. No back wall (it would sit against C1's x+ face). Lesson: 4 TNT on one tower.
+// sol (web 18/12 PREP): 4 TNT each on A z+, C x+, B z+, T x+, D z+ = 20 of 22 -> 90.4 % wave 1, every building ~100 % down; the rest
+// of the score is rubble lying above 1.5 m (thick cores, counted half) + the keep pile (5.5 m). Narrower cores (cols 3/4) did not help.
+const U8 = {
+  name: 'Star Fort', bp: 'U8', slot: 8, tier: 'H', f: 9, kind: 'scene', hero: 'A,T,B,C,D', heroId: 'U-U8', teaches: 'stack',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 },
+    A: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, B: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 },
+    C: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, D: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs, hard: a brick fort, four round corner towers and a tall keep in the back line, curtain walls; four TNT on one corner tower and it falls along the wall onto the keep or the next tower',
+  parts: [
+    { id: 'T', kind: 'g7uFortTower', x: 2, z: -8, hx: 3.5, gh: 6.0, h: 45, ns: 6, cols: 3, core: 'g7uBkCore', bg0: 131 },
+    { id: 'A', kind: 'g7uFortTower', x: -10, z: -8, hx: 2.5, h: 22, D: 5.4, ns: 3, round: 1, bg0: 132 },
+    { id: 'B', kind: 'g7uFortTower', x: 10.5, z: -8, hx: 2.5, h: 22, D: 5.4, ns: 3, round: 1, bg0: 133 },
+    { id: 'C', kind: 'g7uFortTower', x: -10, z: 7, hx: 2.5, h: 22, D: 5.4, ns: 3, round: 1, bg0: 134 },
+    { id: 'D', kind: 'g7uFortTower', x: 11, z: 5, hx: 2.5, h: 22, D: 5.4, ns: 3, round: 1, bg0: 135 },
+    { id: 'L', kind: 'g7uFortWall', x: -10, z: 0.25, ax: 'z', len: 8.3, ns: 2, fh: 4.0, bg: 136 },
+    { id: 'F', kind: 'g7uFortWall', x: 0.5, z: 6, ax: 'x', len: 15.8, ns: 2, fh: 3.0, bg: 138 }
+  ],
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Stack them on one tower!',
+  ftip: 'Brick is tough: stack TNT on one corner tower.',
+  // x+ faces, floor 0, z descending: [1] = mid pier; z+ faces, x ascending: [2] = right corner
+  sol: [['tnt', 'A:z+', 0, 1], ['tnt', 'A:z+', 0, 1], ['tnt', 'A:z+', 0, 1], ['tnt', 'A:z+', 0, 1],
+    ['tnt', 'C:x+', 0, 1], ['tnt', 'C:x+', 0, 1], ['tnt', 'C:x+', 0, 1], ['tnt', 'C:x+', 0, 1],
+    ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1],
+    ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1],
+    ['tnt', 'D:z+', 0, 1], ['tnt', 'D:z+', 0, 1], ['tnt', 'D:z+', 0, 1], ['tnt', 'D:z+', 0, 1]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['A', 'B', 'C', 'D', 'T'], wrong: ['L', 'F'], other: true, occInfo: 'L8: back / hidden-side piers of each tower are blocked by the walls and towers; the sol piers (A, B, D z+ / C, T x+ mid, floor 0) show on the web sign' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8 };
