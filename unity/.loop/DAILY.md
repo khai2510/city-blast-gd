@@ -179,3 +179,5 @@
 2026-12-18 23:55 | claude | 546358eb | pass | test L1–5 P+B 5/5 đợt 1 (95.67/100/99.77/100/99.02), L8 93.93, khung ✓, U-85 64/64 (reports/test-20261218-2349.md); MCP cuối lượt: ok (chỉ CityBlastU, không Play, không pause)
 2026-12-18 23:55 | claude | cg-good-20261218-234927-50748-3893 | pass | chấm PASS (unity/.loop/reports/test-20261218-2349.md)
 2026-12-19 00:24 | claude | aa99183b | done | build U-62 L10 sửa pierTnt (10/10 TB 92.3) + U-82 kiểm Unity 11/11; MCP cuối lượt: ok (chỉ CityBlastU, không Play, không pause)
+2026-12-19 00:24 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261218-235600-50748-17226-claude
+2026-12-19 00:24 | claude |  | done | loop: DAILY claude build U-62 L10 + U-82
