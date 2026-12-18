@@ -27,6 +27,8 @@ namespace CityBlast
         readonly List<Coroutine> fxCoros = new List<Coroutine>();
         UnityEngine.UI.Image meterFillImg, notchImg, flash, vignette, blastImg, blastGlowImg;
         RectTransform blastGlowR;
+        UnityEngine.UI.Text countT;   // U-61a: web #count (3-2-1)
+        RectTransform ffR;            // U-61a: web #ff (fast-forward badge)
         Color baseVignette, vignetteTarget;
         UnityEngine.UI.Button blastBtn;
         public readonly Dictionary<string, UnityEngine.UI.Button> chips = new Dictionary<string, UnityEngine.UI.Button>();
@@ -225,6 +227,27 @@ namespace CityBlast
                 bi++;
             }
 
+            // U-61a (web #ff, fastForward / ffOff): a dark pill with the fast-forward mark while the fall plays 3x,
+            // at the right edge just over the booster rail (web: right, above the bottom bar). Logic only: Gemini owns the look.
+            var ffBg = UI.Img("ff", bot, "ui-pill-dark-trans");
+            ffBg.raycastTarget = false;
+            ffR = ffBg.rectTransform;
+            UI.Place(ffR, new Vector2(1, 0), new Vector2(rX, rY + bi * (bs + bGap)), new Vector2(52f, 30f), new Vector2(1, 0));
+            for (int k = 0; k < 2; k++)
+            {
+                var tri = UI.Img("tri" + k, ffR, "ui-ic-white-playtri");
+                tri.type = UnityEngine.UI.Image.Type.Simple; tri.preserveAspect = true; tri.raycastTarget = false;
+                UI.Place(tri.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(k == 0 ? -7f : 7f, 0), new Vector2(16f, 16f), new Vector2(0.5f, 0.5f));
+            }
+            ffR.gameObject.SetActive(false);
+
+            // U-61a (web #count, jCount with the uilayout HUD): the 3-2-1 digit stands in the left gutter under the pause
+            // button (off the meter, its tag and the building), ~50 px, white with the ink outline
+            countT = UI.Txt("count", band, "", 50, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 4f);
+            countT.raycastTarget = false;
+            countT.horizontalOverflow = HorizontalWrapMode.Overflow; countT.verticalOverflow = VerticalWrapMode.Overflow;
+            UI.Place(countT.rectTransform, new Vector2(0, 1), new Vector2(36f, -66f), new Vector2(61f, 58f), new Vector2(0.5f, 1));
+
             captionT = UI.Txt("caption", col, "", 66, C.Timber, true, TextAnchor.MiddleCenter, C.Ink, 7.5f);
             UI.Place(captionT.rectTransform, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(368, 92));
         }
@@ -377,6 +400,20 @@ namespace CityBlast
             tipT.text = s;
             tip.gameObject.SetActive(true);
         }
+
+        // U-61a: the BLAST countdown digit (3, 2, 1; 0 clears). Each digit punches 1.3 -> 1 in 120 ms (not under Reduce motion).
+        public void CountDigit(int n)
+        {
+            if (countT == null) return;
+            countT.text = n > 0 ? n.ToString() : "";
+            var t = countT.transform;
+            t.localScale = Vector3.one;
+            if (n > 0 && !Save.D.rm)
+                UI.Run(UI.Tween(0.12f, x => { if (t != null) t.localScale = Vector3.one * Mathf.Lerp(1.3f, 1f, 1f - (1f - x) * (1f - x)); }));
+        }
+
+        // U-61a: the fast-forward badge, on while the rest of the fall plays 3x after the stamp
+        public void FastBadge(bool on) { if (ffR != null) ffR.gameObject.SetActive(on); }
 
         public void Flash(float a) { flashV = Mathf.Max(flashV, Mathf.Min(Save.D.rm ? 0.10f : 0.22f, a)); }
         public void Vignette(bool on) { vignetteTarget = on ? new Color(0.05f, 0.03f, 0.1f, 0.50f) : baseVignette; }

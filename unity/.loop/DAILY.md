@@ -191,3 +191,6 @@
 2026-12-19 02:01 | gemini |  | done | loop: handoff gemini U-23v + U-88 (U11-U15)
 2026-12-19 02:08 | claude | d6c9e9cf | pass | chấm PASS U-23v + U-88 (unity/.loop/reports/test-20261219-0201.md); L1–5 5/5 Đ1; MCP cuối lượt ok
 2026-12-19 02:08 | claude | cg-good-20261219-020130-50748-745 | pass | chấm PASS (unity/.loop/reports/test-20261219-0201.md)
+2026-12-19 02:16 | claude |  | done | build MERGED=4: U-23b + U-61a kiểm Unity đạt, không sửa code; L1–5 Đ1 94.7–99.8 %; handoff → Gemini; MCP cuối lượt ok
+2026-12-19 02:16 | claude |  | done | loop: handoff Claude → Gemini U-23b + U-61a (kiểm Unity đạt), DAILY
+2026-12-19 02:31 | gemini | cg-good-20261219-021656-50748-21834 | pass | chấm PASS (unity/.loop/reports/test-20261219-0220.md)
