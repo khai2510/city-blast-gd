@@ -44,8 +44,12 @@ namespace CityBlast
         // tutorial
         Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lessonOnBlast;
         // boosters
-        string armed;   // "wreck" | "sky" waiting for a tap; "net" armed for the next BLAST
+        string armed;   // "wreck" | "sky" waiting for a tap
+        bool netOn;     // Safety Net armed for the next BLAST (U-23a: its own flag, so a picked Ball and Net can both be armed)
         int ballSwings;
+        // U-23a: boosters paid at the level start from the Hard / Boss pick (web PRE.paid): the booster's own use takes this
+        // credit instead of a second use; a new attempt starts without it (an unused pick is spent, as on web)
+        readonly Dictionary<string, int> paid = new Dictionary<string, int>();
         // debug overlay
         bool showDebug;
         float fpsAcc, fps, fpsT; int fpsN;
@@ -334,7 +338,7 @@ namespace CityBlast
             if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; }
             EndTutor();
             Hud.I.ShowBlast(true, false);
-            if (armed == "net") NetUp();
+            if (netOn) NetUp();
             StartCoroutine(Fire(wv));
         }
 
@@ -510,6 +514,7 @@ namespace CityBlast
         void Win()
         {
             phase = Phase.Done;
+            App.I.NoteResult(levelIdx, true);   // U-23a
             int basePay = Economy.WinCoins(App.I.Info(levelIdx));
             Save.D.coins += basePay;   // U-82: no coins for leftover TNT
             // U-15 (Khai 17/12): the level chest only counts the FIRST win of a new level (idx == save level before
@@ -538,6 +543,7 @@ namespace CityBlast
         void Lose(string reason)
         {
             phase = Phase.Done;
+            App.I.NoteResult(levelIdx, false);   // U-23a
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "lose" }, { "pct", pct }, { "waves", wave } });
             bool placeable = sim.blocks.Exists(b => !b.dead && !b.anchor && !b.keep && b.rb != null);
             bool canRescue = !rescued && reason == null && L.target - pct <= 0.15f && placeable;
@@ -564,7 +570,7 @@ namespace CityBlast
             if (paused || phase == Phase.Done) return;
             paused = true; Time.timeScale = 0f;
             int idx = levelIdx;
-            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true); }, () => { Resume(); App.I.GoHome(0); });
+            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true, true); }, () => { Resume(); App.I.GoHome(0); });
         }
         void Resume() { paused = false; if (pauseR != null) Destroy(pauseR.gameObject); pauseR = null; }
 
@@ -574,13 +580,14 @@ namespace CityBlast
             var def = Boosters.Get(key);
             if (!Boosters.Unlocked(key)) { Hud.I.Wiggle(key); UI.Toast("Unlocks at Level " + def.unlockAt); return; }
             if (phase != Phase.Plan) return;
-            if (Boosters.Stock(key) <= 0) { Overlays.GetMore(def, () => Hud.I.ChipState(key, Boosters.Stock(key), false)); return; }
+            if (Have(key) <= 0) { Overlays.GetMore(def, () => Hud.I.ChipState(key, Boosters.Stock(key), false)); return; }
             if (key == "net")
             {
-                armed = armed == "net" ? null : "net";
-                UI.Toast(armed == "net" ? "Safety Net up on BLAST · catches rubble, not buildings" : "Safety Net off");
-                Hud.I.ChipState(key, Boosters.Stock(key), armed == "net"); return;
+                netOn = !netOn;
+                UI.Toast(netOn ? "Safety Net up on BLAST · catches rubble, not buildings" : "Safety Net off");
+                Hud.I.ChipState(key, Boosters.Stock(key), netOn); return;
             }
+            if (armed != null && armed != key) Hud.I.ChipState(armed, Boosters.Stock(armed), false);
             armed = armed == key ? null : key;
             Hud.I.ChipState(key, Boosters.Stock(key), armed == key);
             if (armed == "wreck") { ballSwings = 2; UI.Toast("Tap to swing"); }
@@ -590,8 +597,9 @@ namespace CityBlast
 
         void NetUp()
         {
-            if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); armed = null; Hud.I.ChipState("net", Boosters.Stock("net"), false); return; }
-            Boosters.Add("net", -1); armed = null; Hud.I.ChipState("net", Boosters.Stock("net"), false);
+            netOn = false;
+            if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); Hud.I.ChipState("net", Boosters.Stock("net"), false); return; }
+            Spend("net"); Hud.I.ChipState("net", Boosters.Stock("net"), false);
             // a fence in front of each protected member's building, 2.4 m tall, 0.3 m thick (catches rubble, not buildings)
             foreach (var k in sim.blocks)
             {
@@ -604,20 +612,52 @@ namespace CityBlast
             }
         }
 
+        // U-23a: owned uses + the credit paid at the level start; a use takes the credit first
+        int Have(string k) { int c; paid.TryGetValue(k, out c); return Boosters.Stock(k) + c; }
+        void Spend(string k)
+        {
+            int c;
+            if (paid.TryGetValue(k, out c) && c > 0) { paid[k] = c - 1; return; }
+            Boosters.Add(k, -1);
+        }
+
+        // U-23a (web prelevel.js O3): each booster picked before a Hard / Boss level spends 1 use now, then is armed as from
+        // the tray: Ball = aim (its 2 swings), Net = up on the next BLAST (not spent on a level with nothing to protect),
+        // Sky Strike = waits for a building tap (not armed when the Ball takes the tap: its chip keeps the paid use).
+        public void PrePaid(List<string> picks)
+        {
+            if (picks == null || sim == null) return;
+            bool wreck = false;
+            foreach (var k in picks)
+            {
+                if (!Boosters.Unlocked(k) || Boosters.Stock(k) <= 0) continue;
+                if (k == "net" && sim.keepCount == 0) continue;
+                Boosters.Add(k, -1);
+                int c; paid.TryGetValue(k, out c); paid[k] = c + 1;
+                if (k == "wreck") { wreck = true; armed = "wreck"; ballSwings = 2; }
+                else if (k == "net") netOn = true;
+            }
+            if (!wreck && paid.ContainsKey("sky")) armed = "sky";
+            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), armed == b.key || (b.key == "net" && netOn));
+            if (armed == "wreck") UI.Toast("Tap to swing");
+            else if (armed == "sky") UI.Toast("Tap a building");
+            Services.Analytics.Event("prelevel_pick", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "picks", string.Join("+", picks.ToArray()) } });
+        }
+
         void UseBoosterAt(Member m, Vector3 point)
         {
             if (m.keep) { UI.Toast("Protected! Hands off."); return; }
             float s = Mathf.Clamp(L.tnt / 8f, 0.4f, 1f);
             if (armed == "wreck")
             {
-                if (ballSwings == 2) Boosters.Add("wreck", -1);
+                if (ballSwings == 2) Spend("wreck");
                 ballSwings--;
                 StartCoroutine(Ball(point, s));
                 if (ballSwings <= 0) { armed = null; Hud.I.ChipState("wreck", Boosters.Stock("wreck"), false); }
             }
             else if (armed == "sky")
             {
-                Boosters.Add("sky", -1); armed = null; Hud.I.ChipState("sky", Boosters.Stock("sky"), false);
+                Spend("sky"); armed = null; Hud.I.ChipState("sky", Boosters.Stock("sky"), false);
                 StartCoroutine(Sky(m, s));
             }
         }
@@ -666,9 +706,9 @@ namespace CityBlast
         void HandleInput()
         {
             if (Pointer.Key("b")) Blast();
-            if (Pointer.Key("r")) { App.I.PlayLevel(levelIdx, true); return; }
+            if (Pointer.Key("r")) { App.I.PlayLevel(levelIdx, true, true); return; }
             if (Pointer.Key("p")) PlacePlan();
-            if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; App.I.PlayLevel(levelIdx, true); return; }
+            if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; App.I.PlayLevel(levelIdx, true, true); return; }
             float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Wheel(wh);
             var pts = Pointer.Read();
             if (pts.Count >= 2)

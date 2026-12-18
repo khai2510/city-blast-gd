@@ -160,7 +160,7 @@ namespace CityBlast.Bench
             // 1. the opening camera, as the player sees the level
             stage = "camera";
             var app = App.I;
-            app.PlayLevel(lv.idx, true);
+            app.PlayLevel(lv.idx, true, true);   // U-23a: no booster pick in the bench
             for (int k = 0; k < 150; k++)
             {
                 EditorApplication.Step();

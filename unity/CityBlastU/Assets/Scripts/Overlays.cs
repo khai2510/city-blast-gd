@@ -1,6 +1,7 @@
 // Responsive Unity-native flow overlays: CLEARED! stamp, Lose card, Pause, Intro cards, Booster GetMore, and Tutorial ring.
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -697,6 +698,128 @@ namespace CityBlast
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
             close.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
             var ct2 = UI.Txt("t", close.transform, "Not now", 15, C.Hex("#526485"), true); ct2.font = UI.bodyBold; UI.Stretch(ct2.rectTransform);
+        }
+
+        // ---------------------------------------------------------------- pre-level booster pick (U-23a, web main/prelevel.js)
+        // Before a Hard / Boss level: "Hard Level N" / "Boss Level N", "Pick Your Boosters", the 3 tray boosters as round tiles
+        // (owned count, "+" when 0 = Get more, locked = lock + "Lv.N", picked = gold tile + check), one PLAY, ✕ (nothing spent).
+        // Teach: the first unlocked + owned booster not yet taught gets the hand on its tile (0 words), once per booster.
+        // onPlay gets the picked keys (spent by Game.PrePaid at the level start); ✕ calls onClose. Layout = logic skeleton:
+        // the look (U-23 visual) is Gemini's.
+        public static IEnumerator PreLevel(int levelN, bool boss, Action<List<string>> onPlay, Action onClose)
+        {
+            bool done = false, closed = false;
+            var picks = new List<string>();
+            string teach = null;
+            foreach (var b in Boosters.All)
+                if (Boosters.Unlocked(b.key) && Boosters.Stock(b.key) > 0 && Save.D.Intro("pre_" + b.key).f == 0) { teach = b.key; break; }
+            Action teachOff = () => { if (teach != null) { Save.D.Intro("pre_" + teach).f = 1; Save.Write(); teach = null; } };
+
+            var r = UI.Full("prelevel", UI.root); r.SetAsLastSibling();
+            UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.62f));
+            var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
+            var card = UI.Img("panel", col, "ui-panel-clean");
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(332, 330));
+
+            var rib = Screens.Ribbon(card.transform, (boss ? "BOSS LEVEL " : "HARD LEVEL ") + levelN, Vector2.zero, 316f, 82f, true);
+            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
+            rib.pivot = new Vector2(0.5f, 0.5f);
+            rib.anchoredPosition = new Vector2(0, 6f);
+
+            var closeBg = UI.Img("closeX", card.transform, "ui-btn-close-red");
+            closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));
+            var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
+            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); teachOff(); closed = true; done = true; });
+            var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
+            closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
+            UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
+
+            var sub = UI.Txt("sub", card.transform, "Pick Your Boosters", 20, C.Body, true, TextAnchor.MiddleCenter);
+            sub.font = UI.bodyBold;
+            UI.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -82f), new Vector2(290, 30));
+
+            var row = UI.Node("tiles", card.transform);
+            UI.Place(row, new Vector2(0.5f, 1f), new Vector2(0, -158f), new Vector2(300, 104));
+
+            Action render = null;
+            render = () =>
+            {
+                if (row == null) return;
+                for (int i = row.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(row.GetChild(i).gameObject);
+                var all = Boosters.All;
+                for (int i = 0; i < all.Length; i++)
+                {
+                    var b = all[i]; string k = b.key;
+                    bool lck = !Boosters.Unlocked(k); int n = Boosters.Stock(k);
+                    if (lck || n <= 0) picks.Remove(k);
+                    bool sel = picks.Contains(k);
+                    var tile = UI.RoundBtn("t-" + k, row, lck ? "ic-lock" : b.icon, lck ? 24f : 12f, 80f, () =>
+                    {
+                        teachOff();
+                        if (Boosters.Unlocked(k) == false) { UI.Toast("Unlocks at Level " + b.unlockAt); render(); return; }
+                        if (Boosters.Stock(k) <= 0) { GetMore(b, render); render(); return; }
+                        if (picks.Contains(k)) picks.Remove(k); else picks.Add(k);
+                        render();
+                    });
+                    UI.Place((RectTransform)tile.transform, new Vector2(0.5f, 0.5f), new Vector2((i - 1) * 98f, 8f), new Vector2(80, 80));
+                    var bg = tile.targetGraphic as UnityEngine.UI.Image;
+                    if (bg != null) bg.color = lck ? new Color(0.86f, 0.84f, 0.80f) : sel ? C.Ring : Color.white;
+                    if (lck)
+                    {
+                        var lv = UI.Txt("lv", tile.transform, "Lv." + b.unlockAt, 16, C.Hex("#6F675E"), true, TextAnchor.MiddleCenter);
+                        UI.Place(lv.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -14f), new Vector2(80, 22));
+                        continue;
+                    }
+                    var badge = UI.Img("n", tile.transform, n > 0 ? "ui-badge-value-red" : "ui-badge-stock-green");
+                    badge.type = UnityEngine.UI.Image.Type.Simple; badge.raycastTarget = false;
+                    UI.Place(badge.rectTransform, new Vector2(1, 1), new Vector2(6, 6), new Vector2(32, 32), new Vector2(1, 1));
+                    var nt = UI.Txt("t", badge.transform, n > 0 ? n.ToString() : "+", 18, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2f);
+                    UI.Stretch(nt.rectTransform);
+                    if (sel)
+                    {
+                        var ok = UI.Img("ok", tile.transform, "ic-check-clean");
+                        ok.type = UnityEngine.UI.Image.Type.Simple; ok.preserveAspect = true; ok.raycastTarget = false;
+                        UI.Place(ok.rectTransform, new Vector2(0, 0), new Vector2(-6, -6), new Vector2(30, 30), new Vector2(0, 0));
+                    }
+                    if (k == teach)
+                    {
+                        var hand = UI.Img("hand", tile.transform, "ic-hand");
+                        hand.type = UnityEngine.UI.Image.Type.Simple; hand.preserveAspect = true; hand.raycastTarget = false;
+                        UI.Place(hand.rectTransform, new Vector2(0.5f, 0f), new Vector2(14f, -30f), new Vector2(60, 60), new Vector2(0.2f, 0.85f));
+                        if (!Save.D.rm) hand.gameObject.AddComponent<PreHandBob>();
+                    }
+                }
+            };
+            render();
+
+            var playWrap = UI.Node("playWrap", card.transform);
+            UI.Place(playWrap, new Vector2(0.5f, 0f), new Vector2(0, 52f), new Vector2(240, 70));
+            var play = UI.Btn("play", playWrap, boss ? "btn-boss" : "btn-hard", "PLAY", 32, () => { teachOff(); done = true; },
+                Color.white, boss ? C.BossOl : C.HardOl);
+            UI.Stretch((RectTransform)play.transform);
+
+            yield return UI.Tween(0.3f, x => { if (card != null) card.transform.localScale = Vector3.one * UI.PopIn(x); });
+            while (!done && r != null) yield return null;
+            if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+            row = null;
+            if (closed || r == null) { if (onClose != null) onClose(); }
+            else if (onPlay != null) onPlay(picks);
+        }
+    }
+
+    // U-23a: the pre-level teach hand taps up and down on its tile (unscaled time; off with Reduce Motion)
+    public class PreHandBob : MonoBehaviour
+    {
+        Vector2 p0; bool init;
+        void Update()
+        {
+            var rt = (RectTransform)transform;
+            if (!init) { p0 = rt.anchoredPosition; init = true; }
+            float k = Mathf.Repeat(Time.unscaledTime, 1.2f) / 1.2f;
+            float y = k < 0.5f ? Mathf.Sin(k * 2f * Mathf.PI) * 10f : 0f;
+            rt.anchoredPosition = p0 + new Vector2(0, y);
         }
     }
 

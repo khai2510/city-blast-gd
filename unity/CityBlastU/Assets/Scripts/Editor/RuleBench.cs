@@ -154,7 +154,7 @@ namespace CityBlast.Bench
             // 1. the opening camera (BotBench.LevelJob step 1)
             stage = "camera";
             var app = App.I;
-            app.PlayLevel(idx, true);
+            app.PlayLevel(idx, true, true);   // U-23a: no booster pick in the bench
             for (int k = 0; k < 150; k++)
             {
                 EditorApplication.Step();

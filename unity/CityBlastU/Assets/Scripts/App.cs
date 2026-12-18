@@ -19,6 +19,16 @@ namespace CityBlast
         GameObject padGo;
         CityBackdrop cityBackdrop;
         bool busy;
+        // U-23a: fails per level this session (web bstFailN): the Hard / Boss booster pick shows on the first try and again
+        // from the 3rd try after 2 fails, not on the try right after the first fail. A win resets it.
+        readonly Dictionary<int, int> failN = new Dictionary<int, int>();
+        public void NoteResult(int idx, bool won) { int f; failN.TryGetValue(idx, out f); failN[idx] = won ? 0 : f + 1; }
+        bool PreWants(int idx, LevelInfo li)
+        {
+            if (li == null || !(li.hard || li.boss)) return false;
+            int f; failN.TryGetValue(idx, out f);
+            return f == 0 || f >= 2;
+        }
 
         // Seamless horizon: Fog EXACTLY matches Sky so the distant ground plane melts softly into daylight sky (ZERO top-band seam!)
         static readonly Color Sky = new Color32(0x98, 0xD6, 0xFF, 255), Fog = new Color32(0x98, 0xD6, 0xFF, 255);
@@ -98,19 +108,28 @@ namespace CityBlast
         }
 
         // ---------------------------------------------------------------- flow
-        public void PlayLevel(int idx, bool retry = false)
+        // noPick (U-23a): Pause > Restart and the bench keys start the level straight, as web startLevel (no booster pick)
+        public void PlayLevel(int idx, bool retry = false, bool noPick = false)
         {
             if (busy) return;
             if (idx >= levels.Count) { GoHome(0); Screens.I.ShowMap(); UI.Toast("More levels soon"); return; } // toast last: ShowMap adds the map as the root's last child
-            StartCoroutine(PlayRun(idx, retry));
+            StartCoroutine(PlayRun(idx, retry, noPick));
         }
 
-        IEnumerator PlayRun(int idx, bool retry)
+        IEnumerator PlayRun(int idx, bool retry, bool noPick)
         {
             busy = true;
+            var li = levels[idx];
+            // U-23a: the booster pick before a Hard / Boss level, on top of whatever screen called Play (✕ = stay there)
+            List<string> picks = null;
+            if (!noPick && PreWants(idx, li))
+            {
+                bool closed = false;
+                yield return Overlays.PreLevel(idx + 1, li.boss, p => picks = p, () => closed = true);
+                if (closed) { busy = false; yield break; }
+            }
             EndLevel();
             Screens.I.HideAll();
-            var li = levels[idx];
             // intro cards for this level show on Play, before the level is built (web INTROFIRST)
             if (!retry)
                 foreach (var d in Intros.Due(idx + 1, li.hard || li.boss))
@@ -128,6 +147,7 @@ namespace CityBlast
             var g = new GameObject("Level " + (idx + 1)); g.transform.SetParent(transform);
             game = g.AddComponent<Game>();
             game.Begin(idx, L, rig, retry);
+            if (picks != null && picks.Count > 0) game.PrePaid(picks);
             busy = false;
         }
 
