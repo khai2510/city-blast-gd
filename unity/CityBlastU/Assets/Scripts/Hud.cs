@@ -448,10 +448,31 @@ namespace CityBlast
             banR.anchorMin = new Vector2(0, 0.76f); banR.anchorMax = new Vector2(1, 0.76f); banR.pivot = new Vector2(0.5f, 1f);
             banR.anchoredPosition = Vector2.zero; banR.sizeDelta = new Vector2(0, 76f);
             banCg = ban.gameObject.AddComponent<CanvasGroup>(); banCg.alpha = 0f; banCg.blocksRaycasts = false; banCg.interactable = false;
-            // web text "⚠ Hard! ⚠": the warning sign is left out (not sure the headline font has the glyph; Gemini may add icons)
-            var bt = UI.Txt("t", banR, isBoss ? "Boss!" : "Hard!", 44, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, isBoss ? C.BossOl : C.HardOl, 8f);
-            bt.horizontalOverflow = HorizontalWrapMode.Overflow;
-            UI.Stretch(bt.rectTransform, 0f, 4f, 0f, 6f);
+            // web text "⚠ Hard! ⚠": flanked with crisp SDF warning icons matching the gold headline & Hard / Boss outline (U-61b art)
+            var banOl = isBoss ? C.BossOl : C.HardOl;
+            var banRow = UI.Node("row", banR);
+            UI.Stretch(banRow, 0f, 4f, 0f, 6f);
+            var banHl = banRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            banHl.childAlignment = TextAnchor.MiddleCenter;
+            banHl.spacing = 10f;
+            banHl.childControlWidth = false; banHl.childControlHeight = false;
+            banHl.childForceExpandWidth = false; banHl.childForceExpandHeight = false;
+            for (int side = 0; side < 2; side++)
+            {
+                if (side == 1)
+                {
+                    var bt = UI.Txt("t", banRow, isBoss ? "Boss!" : "Hard!", 44, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 8f);
+                    bt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                    var csf = bt.gameObject.AddComponent<ContentSizeFitter>();
+                    csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                }
+                var wi = UI.Img(side == 0 ? "warnL" : "warnR", banRow, "ui-ic-white-warn", C.Hex("#FFE27A"));
+                wi.type = UnityEngine.UI.Image.Type.Simple; wi.preserveAspect = true; wi.raycastTarget = false;
+                wi.rectTransform.sizeDelta = new Vector2(34f, 34f);
+                var wco = wi.gameObject.AddComponent<CartoonOutline>();
+                wco.outlineColor = banOl; wco.thickness = 2.6f; wco.shadowDrop = 2.2f;
+            }
             ban.gameObject.SetActive(false);
 
             // web #feelRules .k (Q8, Hard / Boss levels with protected buildings): a cream chip with the shield beside the

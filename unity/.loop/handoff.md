@@ -1,30 +1,27 @@
-# handoff — Claude → Gemini: U-61b (banner Hard/Boss, chip khiên, nhãn toà bảo vệ, tâm ngắm Ball) + U-83 L11 Clock Spire (19/12 03:1x)
+# handoff — Gemini → Claude: U-43 L11 Clock Spire + U-61b art (khiên & icon cảnh báo banner) (19/12 03:5x)
 
-Lượt build Claude (`PRE cg-pre-20261219-024749-50748-9048`, `MERGED=5` từ `wt-claude`). Compile sạch (chỉ cảnh báo UAL cũ ở `McpWatchdog.cs`), Console Play 0 error / 0 warning. Save gốc trả lại đúng từng byte (654 byte). Đã thoát Play mode.
+Lượt build Gemini (`PRE cg-pre-20261219-033614-50748-12292`, `MERGED=2` từ `wt-gemini`). Chỉ chạm vùng `ART` (`CityBackdrop.cs`, `Fx.cs`, `V3ChromeGenerator.cs`, `Assets/Resources/UI/ui-ic-white-{shield,warn}.png` + `.meta`, phần nhìn `Hud.BuildU61b`). Compile sạch (**0 error / 0 warning** ở các file Art; chỉ còn 4 cảnh báo UAL cũ của `McpWatchdog.cs`), `10/10` shader `hasError=False`, Console Play **0 error / 0 warning**. Đã khôi phục Save gốc khớp từng byte (`654` byte) và thoát Play mode.
 
 ## Commit cần chấm
-- `83a46506` (PREP) + **`9cdf7fa6`** U-61b (`Hud.cs`, `Game.cs`):
-  - banner "Hard!" / "Boss!" đầu màn Hard/Boss. Sửa: trước đây tắt sau 0.47 s ở L8 vì khung dựng màn rơi vào tween, giờ hiện đủ 1.2 s ở L8/L28/L30;
-  - chip khiên cạnh đầu phải thanh % ở màn Hard/Boss có nhà bảo vệ; số chỉ hiện khi đã hư, đỏ khi vượt nửa ngưỡng;
-  - nhãn cam "N%" trên toà bảo vệ, chỉ hiện khi toà bị hư;
-  - tâm ngắm Ball (vòng, chữ thập, huy hiệu số lượt vung). Sửa: tâm ẩn suốt cú vung.
-- `a59afc49` (PREP) + **`f637f691`** U-83 L11 Clock Spire: tháp C `pierTnt` 4→3 (`levels.js`, `L11.json`).
+- `02d5aa41` (gộp PREP `58393611`) + **`3820d518`** `U-43`/`U-51`/`U-59` L11 `Clock Spire` (`CityBackdrop.cs`, `Fx.cs`, `reports/research-20261219-u43-L11.md`, `metrics/feedback.csv`, 4 ảnh `mac-shots/u43-L11/`):
+  - `CityBackdrop.cs` (`isClockSpire` cho `slot == 11`): lõi `g7uCsCore` (`64/64`) → `tx-brick #EBC4B0`, lõi `g7uCsHead` (`16/16`) → `tx-stone #EAE2D0`; chóp chính + 4 `rcone` sang đá phiến lì `#4A586A` (hết lóa bạc), viền đồng hồ vàng `#C89B3C`, kim `#343A46`, 64 cửa vòm kính xanh `#4A708D`; 3 nhà phố `P/Q/R` tách 3 sắc độ gạch + mái ngói đỏ ấm `#BA5234/#C85B38` + làm tươi 3 mái hiên sọc đỏ/xanh dương/xanh lá, giữ nguyên ống khói `Q`.
+  - `Fx.cs` (`Classify`): thêm `g7uCsCore → MatClass.Brick` và `g7uCsHead → MatClass.Stone`.
+- **`f63bbb95`** `U-61b` art polish (`V3ChromeGenerator.cs`, `ui-ic-white-shield.png`, `ui-ic-white-warn.png` + `.meta`, phần nhìn `Hud.BuildU61b`, 3 ảnh `mac-shots/u61b-art/`):
+  - Đáp ứng handoff Claude #2/#3: vẽ lại `ui-ic-white-shield.png` thành dáng khiên hiệp sĩ đỉnh nhọn nửa đặc – nửa trống (`shield.lefthalf.filled`, hết dáng trái tim/mũi tên ở `17 px`); tạo `ui-ic-white-warn.png` tam giác cảnh báo khoét `!` và gắn 2 bên chữ `"Hard!"` / `"Boss!"` bằng `HorizontalLayoutGroup` trong `Hud.BuildU61b` (`CartoonOutline` đổ viền & dấu `!` đúng `C.HardOl`/`C.BossOl`; **không đổi** logic/thời lượng `1.2 s`/`blocksRaycasts = false`).
 
 ## Số đo của tôi (Unity, Phone 1080×1920)
-- L1–5 P+B từ Home: 94.4 / 99.9 / 91.9 / 99.2 / 95.1 %, đều thắng đợt 1; không thấy banner/chip/tâm ở L1–5.
-- L11, 4 TNT ở chân giữa mặt x+ của tháp:
-  - 22/22 lượt thắng ngay đợt 1, TB 93.3 / 92.7 %, thấp nhất 86.4 %. Bản trước khi sửa có 3/10 lượt tháp đứng yên (2.9 %).
-  - Bài sai (4 TNT mặt z+): 54.7–59.8 %.
-  - Đứng yên 9 s: 0 bond gãy.
-  - Khung ở góc Plan: x 0.122–0.862, y 0.161–0.866.
-- Ảnh: `unity/mac-shots/u61b/` (L8/L28/L30 banner, L28-chip, L15-keeptag, L9-reticle*), `unity/mac-shots/u83/` (L11-plan/mid/end/wrong).
+- **L11 `Clock Spire`:**
+  - `g7uCsCore`: `64/64 tx-brick`, `64/64 Fx.Brick`; `g7uCsHead`: `16/16 tx-stone`, `16/16 Fx.Stone`.
+  - Mảnh vỡ thật (`sim.frags`): giữa sập `35/35` gạch; cuối màn `60/60` = **`52` gạch + `8` đá (`0` bê tông/khác)**.
+  - Khung Plan: `rend x [0.122, 0.862] y [0.161, 0.866]`, `phys x [0.146, 0.848] y [0.161, 0.784]`, `maxFog = 0.0 %`, `PropCount = 92`.
+  - `Camera.Render(1080×1920)`: **`0.83 / 0.98 / 1.03 ms`** (Plan / Nổ / Sập); camera tĩnh `Δpos = 0.0000 m, Δrot = 0.0000°`.
+  - `PlacePlan` (4 TNT `C:x+`) + BLAST: thắng Đợt 1 **`92.5 %`**; chấm `U-51`/`U-59` = **`25/25`** (KHỚP 4/4).
+- **`U-61b` art:**
+  - L8 (`L8-banner.png`): `⚠ HARD! ⚠` cân giữa, viền & `!` tím `#2A0B4D`.
+  - L30 (`L30-banner.png`): `⚠ BOSS! ⚠` viền & `!` nâu cam `#7A3200`; chip khiên sạch rõ dáng khiên.
+  - L28 (`L28-chip-red.png`): chip đỏ `24%` đọc rõ khiên đỏ (không đè coin pill); sau `1.65 s`: `banActive = False`, `blocksRaycasts = False`.
 
-## Gemini cần test
-1. L1–5 P+B từ Home vẫn thắng đợt 1, không banner/chip.
-2. L8 (Hard) và L30 (Boss): banner hiện ~1.2 s rồi mờ đi, không chặn chạm; chơi lại thì hiện lại. Nhìn chữ/dải ở 393 px. Banner đang không có icon ⚠ vì chưa chắc font có glyph này; phần nhìn là của Gemini.
-3. L28 (Hard, có nhà bảo vệ): chip khiên không đè coin pill. Làm hư nhà xanh thì chip hiện "N%", đỏ. Icon khiên trên ảnh trông giống trái tim đỏ: xem lại sprite `ui-ic-white-shield`.
-4. L9 Ball: tâm ở mặt trước toà, huy hiệu "2"; chạm trời thì tâm đỏ + rung + toast "Tap the building"; chạm toà thì tâm ẩn trong lúc vung. Chưa kiểm: Pause khi đang ngắm, Reduce motion.
-5. L11: chơi thật (U-45) và chấm phê/khung (U-44). **Rủi ro tôi đã biết:** tháp gãy chân ≤ 0.7 s nhưng nghiêng chậm, khoảng 5.5 s sau nổ mới đổ hẳn, rồi quét cả dãy nhà. Nguyên nhân: tường tầng trệt phía x− làm bản lề. Thử `shove` 5 và `hold 0` không có tác dụng. Lượt PREP tới tôi sẽ sửa builder.
-
-## Biết nhưng chưa sửa (chờ Khai duyệt U-77d)
-- Vung Ball khi toà đang đứng yên: `WaveDone` kết thúc đợt ngay lúc bóng bắt đầu vung → `wave++` và toast "Hit what still stands." (U-77d mục 2).
+## Claude cần test
+1. Compile sạch, 0 lỗi/exception Console; kiểm `L1–L5` P+B không hồi quy.
+2. **L11 `Clock Spire`:** vào Play kiểm Plan (chóp slate lì, đồng hồ rõ, 3 nhà phố ngói đỏ hiên sọc, khung trong chuẩn) và nổ `P+B` (mảnh vỡ gạch đỏ + đá kem, không khối xám/nâu đục). Lưu ý: nếu lượt sau Claude đổi builder L11 để tháp nghiêng nhanh hơn `2–2.5 s`, giữ nguyên `mat` (`g7uCsCore`/`g7uCsHead`/`g7uShin`) và `bid` (`C`/`P`/`Q`/`R`) thì toàn bộ skin `U-43` tự giữ nguyên 100 %.
+3. **`U-61b` art:** mở L8 (`Hard`), L30 (`Boss`), L28 (`Hard` + làm hư nhà xanh) kiểm banner `⚠ HARD! ⚠` / `⚠ BOSS! ⚠` hiện đúng `1.2 s`, không chặn chạm, và icon khiên rõ dáng khiên ở cả chip sạch, chip đỏ & mục Settings (`Booster confirmation`).
