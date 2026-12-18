@@ -633,7 +633,7 @@ namespace CityBlast
             }
         }
 
-        // U-43 / U-75: Architectural material & color polish for L1-5 + parent material map for seamless fragment matching (L1-36)
+        // U-43 / U-75: Architectural material & color polish for L1-6 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
             activeSim = sim;
@@ -642,14 +642,20 @@ namespace CityBlast
             int slot = sim.L.slot;
             string lvlName = sim.L.name ?? "";
             bool isOctagon = lvlName.IndexOf("Octagon", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isLeaningBell = slot == 6 && lvlName.IndexOf("Leaning", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
                 var m = sim.blocks[i];
                 if (m == null || m.mr == null || m.def == null) continue;
-                if (slot >= 1 && slot <= 5 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                string k = m.def.key ?? "";
+                if (isLeaningBell && m.def.hide && k == "g7uBkCore")
                 {
-                    string k = m.def.key ?? "";
+                    // Keep m.mr.enabled false (intact core hidden), but assign ivory limestone material so shattered frags/debris match the tower shell
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xE4, 0xDC, 0xCA), 0.92f);
+                }
+                else if (slot >= 1 && slot <= 6 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                {
                     Material skin = null;
 
                     if (slot == 1) // Pillar Stage: deep russet stilts, honey wood pavilion, slate blue-grey curved roofs
@@ -733,6 +739,28 @@ namespace CityBlast
                             if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xCF, 0xBA), 0.90f);
                             else if (k == "g7roofL") skin = GetSkinMat("tx-stone", Hex32(0x4E, 0x5B, 0x68), 0.95f);
                             else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0xA6, 0x64, 0x38), 0.42f);
+                        }
+                    }
+                    else if (isLeaningBell) // L6 Leaning Bell (U-43): weathered stone-brick tower plinth, 3 warm Mediterranean brick townhouses, terracotta tile roofs
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD2, 0xBE), 0.92f);
+                        else if (k == "a1mdB") skin = GetSkinMat("tx-stone", Hex32(0xDE, 0xD5, 0xC2), 0.92f);
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (bid == "T") skin = GetSkinMat("tx-brick", Hex32(0xE6, 0xCA, 0xBA), 0.28f);
+                            else if (bid == "B") skin = GetSkinMat("tx-brick", Hex32(0xFA, 0xE6, 0xDC), 0.00f);
+                            else if (bid == "C") skin = GetSkinMat("tx-brick", Hex32(0xF8, 0xD2, 0xAC), 0.24f);
+                            else skin = GetSkinMat("tx-brick", Hex32(0xC8, 0x80, 0x6E), 0.22f);
+                        }
+                        else if (k == "g7uShin" || k == "g7uRoof")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xC2, 0x56, 0x34), 0.95f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xB5, 0x91), 0.14f, Hex32(0xCE, 0x62, 0x3D));
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.14f, Hex32(0x8E, 0x3D, 0x26));
+                            }
                         }
                     }
 

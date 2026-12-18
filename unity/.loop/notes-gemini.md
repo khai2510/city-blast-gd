@@ -149,6 +149,12 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
   - **Cải thiện rõ rệt so với mốc nền `2b5af4e` (17/12):** hết lỗi `oneBomb` L1 (`70.3%` thay vì `98.5%`), đánh vách L1 bị phạt rõ (`11.6%`), gạch L4 chịu nổ thật (`1 TNT/nhà gạch` không hạ nổi), và 1 TNT/silo ở L5 chỉ đạt `6.4%` (không còn domino 4 silo như bản cũ).
   - **Phát hiện nhỏ UX trên L3 (`Game.cs:675–676`):** khi người chơi đặt nhiều TNT liên tiếp trên các khối tầng trệt liền kề nhanh hơn `0.3 s` và cách `< 24 pt`, cơ chế double-tap kích `Blast()` sớm ở L3 (dù kho 18 TNT vẫn đủ thắng 100% ở đợt kế tiếp) — ghi chú cho Claude lưu ý cùng `U-77b`.
 - Đã cập nhật trạng thái `U-45` (và dọn nhãn `done (PASS)` cho `U-75`/`U-79`/`U-65` đã PASS) trong `QUEUE.md`, khôi phục `Save` gốc byte-for-byte (`1,254` byte, khớp 100%), thoát Play mode, không sửa code/scene/asset để nhường lượt build kế tiếp cho Claude dựng `U-62` (L6–10).
+<<<<<<< HEAD
+
+---
+
+=======
+>>>>>>> cg-good-20261218-194913-47691-22692
 # notes-gemini — cập nhật PREP 2026-12-18 19:0x (`wt-gemini`, đồng bộ `cg-good-20261218-181539-43147-9635`)
 
 ## 1. Đã hoàn thành trong PREP này (`U-80`)
@@ -169,7 +175,6 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
      - `Hud.cs:208,314`: đổi nhãn `DETONATE` / `DETONATE!` → **`BLAST`** / **`BLAST!`** cho mọi màn (khớp `U-77b` nút BLAST mở từ L1).
      - `Overlays.cs:710–765` (`Tutor`) & `Hud.cs:161`: đổi cutout spotlight `Tutor` thành vòng tròn mềm (1 ảnh full-screen shader/texture có lỗ tròn feather mịn thay 4 thanh `bars` hình vuông cứng), lật bàn tay chỉ lên trên khi mục tiêu ở nửa dưới gần đáy màn hình, và tăng khe `85%` ↔ `Hud.tip` từ `1 CSS px` lên `8 CSS px` (`y = -116 → -123`).
   3. Chụp ảnh trước–sau L1–L5 ở `1080×1920`, kiểm 0 lỗi Console, commit và ghi `handoff.md`.
-
 ---
 
 # notes-gemini — cập nhật sau lượt GO build 2026-12-18 19:4x (`U-80` done + `U-77a`)
@@ -181,3 +186,45 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
    - Sửa `Overlays.cs`: bỏ hẳn dòng gợi ý & `captionBox` thẻ `NEW: BRICK` (L4), giữ `NEW: BLAST` (L2) gọn 1 dòng (`lineCount=1`), sửa `tipBox` thẻ Lose L3/L5 wrap 2 dòng sạch (0 đè bóng đèn, 0 tràn phải), nâng cấp `Tutor` dùng spotlight tròn mềm + lật bàn tay lên trên khi trỏ nút đáy (`clippedBottom=False`) + kẹp biên ngang nhãn.
    - Sửa `Hud.cs`: đổi nhãn nút `DETONATE`/`DETONATE!` → `BLAST`/`BLAST!` (cỡ 22) cho mọi màn, tăng khe `85%` ↔ `Hud.tip` từ `1 CSS px` → `8.0 CSS px` (`y = -123`).
    - Đã kiểm Unity `1080×1920`: 0 lỗi/0 cảnh báo Console, 9/9 shader `hasError=False`, khôi phục Save gốc byte-for-byte (`1,254` byte), thoát Play mode, xuất 8 ảnh `540×960` (`unity/mac-shots/u77a/`) + báo cáo `unity/.loop/reports/research-20261218-u77a.md`, cập nhật `QUEUE.md` & `handoff.md`.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-18 19:5x (`wt-gemini`, đồng bộ `cg-good-20261218-194913-47691-22692`)
+
+## 1. Trạng thái đồng bộ & phạm vi an toàn
+- Đã gộp `last_good_tag` (`cg-good-20261218-194913-47691-22692` = `3a3f19d5`, gồm `U-77a` PASS + `U-80` done) vào `wt-gemini`. **Không** gộp `ws-unity` trực tiếp và **không** sửa `Overlays.cs` / `Hud.cs` / `QUEUE.md` / `handoff.md` để tránh xung đột với lượt `U-77b` Claude đang chạy.
+
+## 2. Đã chuẩn bị trong PREP này: `U-43` cho L6 `Leaning Bell` (vùng art: `CityBackdrop.cs` + `Fx.cs`)
+Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2,mid3}.png` đối chiếu bản vẽ chọn `U6/leaning-bell-elevation.png` và `L06.json` phát hiện 3 lỗi nhìn rõ:
+1. **Mái 3 nhà phố B/C/D bị xám-be thô:** `g7uShin` chưa có nhánh skin ở `slot == 6` (chỉ có `slot 1..5`) nên lõi bậc mái hiện màu bê tông xám và 2 tấm dốc `kd` (`#d4b591`) hiện vàng be nhạt, lệch hẳn với mái ngói đỏ ấm `#C25C36` trong `U6/2-ART.md` và mái tháp chuông.
+2. **3 nhà phố B/C/D cùng 1 sắc cam gạch đều nhau** làm cả dãy dính thành một mảng phẳng thay vì 3 sắc độ gạch Địa Trung Hải luân phiên (`U6/2-ART.md` §3).
+3. **Mảnh vỡ lõi tháp chuông (`g7uBkCore`, `hide: true`) lộ khối nâu xỉn khi sập (`L6-mid2.png`, `L6-mid3.png`):** do `SkinLevelMaterials` bỏ qua `m.def.hide`, `blockMatByData[m.d]` giữ màu gốc tối của `g7uBkCore` (`#c9583a` + `tx-concrete` → nâu đục) và `Fx.Classify` rơi về `MatClass.Concrete` (bụi/mảnh xám) thay vì đá ngà `MatClass.Stone`.
+
+**Thay đổi đã viết trong `wt-gemini` (chỉ vùng art, 0 thay đổi vật lý/collider/logic):**
+- `Assets/Scripts/CityBackdrop.cs` (`SkinLevelMaterials`):
+  - Mở rộng sang `slot == 6` có kiểm tên (`isLeaningBell = slot == 6 && lvlName.IndexOf("Leaning", ...) >= 0`).
+  - `g7uBkCore` (`m.def.hide == true`): giữ nguyên `m.mr.enabled = false` (không hiện lõi khi nguyên vẹn), chỉ gán `m.mr.sharedMaterial = tx-stone #E4DCCA (desat 0.92)` để `blockMatByData[m.d]`, `sim.frags`, `Debris` (U-78) và `Fx` (U-79) đều ra **mảnh đá ngà** đồng bộ với vỏ tháp chuông.
+  - `base` → đá ngà `#DCD2BE`; `a1mdB` → đá gờ tầng `#DED5C2`.
+  - `bk` / `bkw` phân sắc theo `m.d.bid`:
+    - `T` (đế tháp): gạch cổ ấm `#E6CABA (desat 0.28)` — vẫn đọc rõ là gạch để đặt bom, hài hoà với thân đá ngà phía trên;
+    - `B`: gạch đất nung ấm `#FAE6DC (desat 0.00)`;
+    - `C`: gạch nắng sienna sáng `#F8D2AC (desat 0.24)` tách rõ nhà giữa;
+    - `D`: gạch đỏ trầm `#C8806E (desat 0.22)` neo cuối dãy (đúng `U6/2-ART.md` `#923A2A`).
+  - `g7uShin` / `g7uRoof`: `tx-stone #C25634 (desat 0.95)` + `RetintKdMatches` `#D4B591 → #CE623D` (mái ngói đỏ nắng) và `#966A58 → #8E3D26` (nóc/diềm mái sẫm). Khoảng cách L1 tới ống khói nhà C (`#CC8875`: `0.318`, `#7F838B`: `0.388`, `#EDE9E2`: `0.620`) đều `> 0.14`, đảm bảo giữ nguyên màu ống khói.
+- `Assets/Scripts/Fx.cs` (`Classify`): thêm `case "g7uBkCore": return MatClass.Stone;` để vụ nổ/sập thân tháp chuông phát mảnh đá & bụi đá sáng thay vì bê tông xám.
+- `Assets/Resources/Shaders/TutorSpotlight.shader` (theo ghi chú Claude `test-20261218-1949.md` §4.1): đổi `Blend SrcAlpha OneMinusSrcAlpha` → `Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha` (đúng chuẩn Porter-Duff của `UI/Default`). Trước đây thiếu kênh alpha riêng khiến shader ghi `alpha = 0.62×0.62 + 1×0.38 = 0.764 (195/255)` xuống backbuffer ngoài vòng spotlight, làm ảnh chụp RGBA (`L1-tutor.png`) bị pha trắng thành xám đục khi xem trên nền sáng (trong khi bản RGB `L1-tutor-full.png` tối đúng `#554A54` và lộ rõ lỗ spotlight tròn). Giờ backbuffer luôn giữ `alpha = 255`, không sửa `Overlays.cs` nên không xung đột với `U-77b`.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning`, `ShaderUtil.ShaderHasError(CityBlast/TutorSpotlight) = False` (không sinh `.meta` mới vì không thêm file asset).
+2. Kiểm nhanh `TutorSpotlight.shader` ở L1 với save mới: xác nhận pixel ngoài vòng spotlight trên ảnh chụp RGBA có `alpha = 255` và màu tối rõ (`#554A54`), lỗ tròn sáng nổi bật.
+3. Mở L6 (`App.PlayLevel(5)`), kiểm & chụp ảnh `unity/mac-shots/u43-L6/L6-{plan,mid,end}.png`:
+   - Plan: 3 mái nhà phố chuyển ngói đỏ ấm gọn (không còn bậc xám lộ trên mái be), 3 nhà B/C/D tách tông rõ ở `393 px`, ống khói C không bị đổi màu, khung Plan giữ trong `x 0.05–0.95, y 0.10–0.90`.
+   - Mid-collapse (`+2.5 s` / `+4.0 s` sau P+B): lõi tháp chuông vỡ ra mảnh đá ngà + bụi đá sáng (xoá hẳn khối nâu đục ở `e459332d/L6-mid3.png`), render `< 3 ms`, 0 lỗi Console.
+4. Chấm `U-51` (ảnh game L6 cạnh `U6/leaning-bell-elevation.png`, ghi nhận chênh lệch 3 nhà trục `+x` theo ràng buộc BASE đã ghi ở `notes-claude.md`) và `U-59` (5 mục RULES §4 cho L6) vào `unity/.loop/metrics/feedback.csv`.
+5. Commit, cập nhật `QUEUE.md` & `handoff.md` cho Claude chấm.
+
+## 4. Phản hồi hình học + mỹ thuật cho ghi chú L7–L10 của Claude (`notes-claude.md:600–604`)
+Để Lead/Claude đỡ tắc khi dựng `U-62` L7–L10 dưới ràng buộc `Sim.Go` (BASE chỉ đổ theo trục `+x` hoặc `+z` từ mặt thấy được ở góc 45°):
+- **L7 (`Mill Chimneys`, 3 ống khói + xưởng mái răng cưa + lán gỗ):** giữ trọn bộ kiến trúc PA1 nhưng đặt **3 ống khói bên trái (`x ≈ −12`, xếp bậc dọc `z`)** đổ **`+x`** xuống xưởng mái răng cưa (`x ≈ +2`) và 1–2 lán gỗ ở rìa phải/trước. 100 % chân mặt `+x`/`+z` của cả 3 ống khói lộ sạch (`occ45` 0 che), mỗi ống khói quét thẳng 1 khoang mái răng cưa và giữ nguyên dáng công nghiệp đặc trưng của PA1.
+- **L8 (`Star Fort`, Hard):** đặt 2 tháp góc lộ ở phía sau-trái (`−x` và `−z`) để mặt thấy được (`+x` / `+z`) hướng thẳng vào tháp giữ trung tâm `T` → phá mặt thấy được của tháp góc sẽ làm tháp góc đổ thẳng vào đập `T`.
+- **L10 (`Twin Bridge`, Multi-wave):** chợ vòm gạch `M` chắn trước (`+z`), 2 tháp đôi `T1` (`−x`) & `T2` (`+x`) đứng sau (`−z`). Sau khi dọn `M` ở đợt 1: phá mặt `+x` của `T1` làm `T1` đổ `+x` sang `T2` kéo gập cầu nối, còn `T2` đổ `+z` ra khoảng sân vừa trống.

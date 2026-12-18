@@ -1096,6 +1096,7 @@ namespace CityBlast
                 case "g7bk": case "g7bkw": case "a1mdB": case "mdB":
                     return MatClass.Brick;
                 case "stone": case "entab": case "ashlar": case "sand": case "lime": case "colm": case "plinth": case "slate":
+                case "g7uBkCore":
                     return MatClass.Stone;
                 case "timber": case "post": case "crate": case "bwood": case "bboard": case "rtank": case "screen": case "hedge":
                 case "wpost": case "wfloor": case "wwall": case "wPod": case "g7post": case "mdW": case "tdeck":
