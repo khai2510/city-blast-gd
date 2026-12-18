@@ -850,3 +850,11 @@
   5. Thắng một màn (L1): sau dấu CLEARED, huy hiệu `>>` hiện bên phải trên ray booster trong lúc tua 3×, tắt khi hiện thẻ Win. Thua → không có huy hiệu ở đợt sau.
   6. Reduce motion bật: số không nảy (vẫn hiện).
   7. Double-tap TNT ở L1 (bài học) vẫn nổ; chạm cột kế bên vẫn đặt quả 2 (U-77b) — TNT không có collider nên không đổi cách chạm.
+
+## 2026-12-19 02:1x BUILD (MERGED=4): U-23b + U-61a kiểm Unity — không phải sửa code
+- Compile sạch (chỉ cảnh báo UAL cũ của `McpWatchdog.cs`); Console Play 0 error / 0 warning. Save gốc sao lưu `/tmp/cb-save-backup-0210.json`, trả lại đúng từng byte (gán `Save.D` từ JSON, KHÔNG gọi `Save.Load` vì nó tăng `shop.sess`).
+- U-23b: L9 (level 8, chưa mở Ball) → thẻ Unlocked → CLAIM → Plan + ~0.4–0.6 s: tối, lỗ + tay trên chip Ball (`L9-forced.png`). Chạm qua lớp `swallow` ở BLAST / pause / giữa màn: `forceBlocked = 3`, TNT vẫn 20, không pause.
+  Chạm chip: `armed = wreck`, 2 cú, `f = 1`; 2 cú vung chỉ trừ 1 Ball (2 → 1). GoHome trước khi chạm → `f` vẫn 0, vào lại: không thẻ, ép lại; `f = 1` → vào lại 8 s không ép. L19: thẻ Net, ép chip Net, chạm chip Ball: `blocked 1`, không armed; chạm Net: `netOn`, f = 1.
+  P bench L9 với `c = 1, f = 0`: không ép (PlacePlan xoá forceKey).
+- U-61a: P+B từ Home L1–5 + L9: 3-2-1 đủ, số tắt khi hết đếm; FF bật trong lúc tua, tắt lúc Done. Cỡ bó TNT (cạnh lớn, px trên 1080×1920): L1 105, L2 101–108, L3 101–105, L4 98–104, L9 101–110, **L5 58–67** (camera ~230 m, `art` chạm trần 4.4 = 2 × 2.2 như web chargeFace; vẫn đọc rõ, xem `L5-placed.png`). Không chạy kiểm Reduce motion (chỉ đọc code: `!Save.D.rm` mới tween).
+- Bẫy driver: callback `EditorApplication.update` đừng `return` khi `game == null` trước các bước chạy lúc đang ở Home (driver kẹt im lặng).
