@@ -15,3 +15,6 @@ LUẬT MỚI (Khai 18/12, sau 3 FAIL liên tiếp đêm 17/12):
 - Lượt Claude: mỗi màn sửa phải đo đủ số lượt ở trên trước khi ghi handoff; đã biết số sát ngưỡng thì tối ưu, không giao "chờ xem".
 - Việc FAIL (Khai 18/12): relay đếm FAIL theo mã U (run/fails.tsv). Việc FAIL 5 lần bị đổi trong QUEUE thành "blocked — cần Khai review": KHÔNG làm tiếp việc đó tới khi Khai gỡ; ở PREP, nếu wt của bạn còn commit của việc đó chưa vào ws-unity thì `git revert` chúng trong wt để lượt build không gộp lại. Guồng không dừng vì FAIL nữa: làm việc ready kế tiếp.
 - Lấy bản mới vào wt (sửa 18/12 08:50, thay luật "git merge ws-unity"): chỉ `git merge <last_good_tag>` (tag cg-good-* ghi ở STATE.md), KHÔNG merge ws-unity trực tiếp — ws-unity có thể đang chứa commit chưa chấm (kể cả trong lượt build đang chạy của bên kia).
+
+- Thứ tự lô màn (Khai 18/12): chỉnh xong L1–5 (U-70) thì làm tiếp L6–10 ngay, không chờ duyệt; xong lô nào thì lô kế.
+- Xong một lô 5 màn (đã PASS) thì thêm dòng QUEUE `U-77-Lx-y | gemini | ready` để Gemini chạy tester UX/UI (Khai 18/12).
