@@ -662,7 +662,7 @@ namespace CityBlast
             }
         }
 
-        // U-43 / U-75: Architectural material & color polish for L1-13 + parent material map for seamless fragment matching (L1-36)
+        // U-43 / U-75: Architectural material & color polish for L1-15 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
             activeSim = sim;
@@ -679,6 +679,8 @@ namespace CityBlast
             bool isClockSpire = slot == 11 && lvlName.IndexOf("Clock", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isTieredPagoda = slot == 12 && lvlName.IndexOf("Pagoda", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isDecoSteps = slot == 13 && lvlName.IndexOf("Deco", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isDomeOpera = slot == 14 && lvlName.IndexOf("Opera", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isFireHall = slot == 15 && lvlName.IndexOf("Fire", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -907,7 +909,59 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
                     }
                 }
-                else if (slot >= 1 && slot <= 13 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isDomeOpera && m.def.hide && k == "g7uDoCore")
+                {
+                    // L14 Dome Opera cream body & cylindrical drum (V, 82 cores): warm cream limestone core for shattered debris + warm gold-cream walls, deep slate windows & crisp ivory columns/pilasters
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xE4, 0xCF, 0xA6), 0.90f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xE9, 0xD3), 0.04f, Hex32(0xE2, 0xC9, 0x9A), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEA), 0.04f, Hex32(0xE6, 0xDA, 0xC0), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xFD, 0xFB, 0xF7), 0.04f, Hex32(0xF7, 0xF1, 0xE3), -1f, 0.04f);
+                    }
+                }
+                else if (isDomeOpera && m.def.hide && k == "g7uDoHead")
+                {
+                    // L14 Dome Opera heavy verdigris copper dome & lantern (V, 10 cores): patina copper-green core for shattered fragments + rich copper dome, deep teal ribs & burnished gold base ring/finial
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x4E, 0x9C, 0x84), 0.94f, 0.56f, 0.08f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x9A, 0xD0, 0xC1), 0.06f, Hex32(0x4A, 0x9A, 0x82), -1f, 0.10f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x71, 0xA6, 0x98), 0.06f, Hex32(0x26, 0x5D, 0x4C), -1f, 0.06f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xD8, 0x91), 0.06f, Hex32(0xD8, 0xA6, 0x38), -1f, 0.18f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEA), 0.04f, Hex32(0xE6, 0xDA, 0xC0), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xFD, 0xFB, 0xF7), 0.04f, Hex32(0xF7, 0xF1, 0xE3), -1f, 0.04f);
+                    }
+                }
+                else if (isFireHall && m.def.hide && k == "g7uFhCore")
+                {
+                    // L15 Fire Hall red brick hose-drying tower (T, 27 cores): classic crimson firehouse brick core for shattered debris + deep corner piers, slate glass & cream limestone bands
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xD8, 0x7A, 0x68), 0.06f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0x8B, 0x7A), 0.06f, Hex32(0xB8, 0x42, 0x32), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0x7C, 0x6C), 0.06f, Hex32(0x8C, 0x30, 0x24), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x38, 0x56, 0x6E), -1f, 0.15f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xF0, 0xE7, 0xD4), -1f, 0.04f);
+                    }
+                }
+                else if (isFireHall && m.def.hide && k == "g7uFhHead")
+                {
+                    // L15 Fire Hall bell loggia & slate pyramid cap (T, 9 cores): warm cream limestone core for shattered debris + matte slate cap, burnished bronze alarm bell & deep arch shadows
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xEB, 0xE2, 0xCE), 0.90f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.05f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.05f, Hex32(0x36, 0x42, 0x52), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD2, 0xA2, 0x38), -1f, 0.18f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x76, 0x71), 0.05f, Hex32(0x36, 0x2B, 0x26), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE7, 0xDA), 0.04f, Hex32(0xD8, 0xCC, 0xB2), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xF0, 0xE7, 0xD4), -1f, 0.04f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 15 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -1353,6 +1407,190 @@ namespace CityBlast
                                 RetintKdMatches(m.go, m.mr, Hex32(0x84, 0x9A, 0xAA), 0.06f, Hex32(0x3B, 0x58, 0x6E), -1f, 0.15f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xEA, 0xD1), 0.04f, Hex32(0xDC, 0xAD, 0x4A), -1f, 0.18f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
+                            }
+                        }
+                    }
+                    else if (isDomeOpera) // L14 Dome Opera (U-43, U-83, HARD): heavy ochre rusticated dome piers (V), bright ivory portico (F), warm cream opera wings (A/B) with matte slate mansard roofs
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD2, 0xBE), 0.92f);
+                            if (m.go != null)
+                            {
+                                if (bid == "V")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF0, 0xE5, 0xCE), 0.04f, Hex32(0xD8, 0xC5, 0xA0), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEA), 0.04f, Hex32(0xE8, 0xDE, 0xC8), -1f, 0.04f);
+                                }
+                                else if (bid == "F")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEA), 0.04f, Hex32(0xE8, 0xDE, 0xC8), -1f, 0.04f);
+                                }
+                            }
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            if (bid == "V")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xF4, 0xEC, 0xDC), 0.92f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xFD, 0xFB, 0xF7), 0.04f, Hex32(0xF7, 0xF1, 0xE3), -1f, 0.04f);
+                            }
+                            else if (bid == "F")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xF2, 0xEA, 0xDA), 0.92f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF0, 0xE5, 0xCE), 0.04f, Hex32(0xDE, 0xC4, 0x98), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xD8, 0x91), 0.06f, Hex32(0xD8, 0xA6, 0x38), -1f, 0.18f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xFD, 0xFB, 0xF7), 0.04f, Hex32(0xF7, 0xF1, 0xE3), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xE6, 0xDC, 0xC8), 0.92f);
+                            }
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (bid == "V")
+                            {
+                                if (k == "bk")
+                                {
+                                    skin = GetSkinMat("tx-brick", Hex32(0xCE, 0xA8, 0x76), 0.34f);
+                                    if (m.go != null)
+                                    {
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xC2, 0xA3), 0.06f, Hex32(0xA6, 0x84, 0x54), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEA), 0.04f, Hex32(0xEA, 0xE0, 0xCC), -1f, 0.04f);
+                                    }
+                                }
+                                else
+                                {
+                                    skin = GetSkinMat("tx-brick", Hex32(0xE6, 0xCF, 0xA4), 0.60f);
+                                    if (m.go != null)
+                                    {
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEA), 0.04f, Hex32(0xE6, 0xDA, 0xC0), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xFD, 0xFB, 0xF7), 0.04f, Hex32(0xF7, 0xF1, 0xE3), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x48, 0x36, 0x2C), -1f, 0.04f);
+                                    }
+                                }
+                            }
+                            else if (bid == "F")
+                            {
+                                skin = k == "bk"
+                                    ? GetSkinMat("tx-brick", Hex32(0xF5, 0xEE, 0xDF), 0.88f)
+                                    : GetSkinMat("tx-brick", Hex32(0xEC, 0xDC, 0xBC), 0.72f);
+                                if (m.go != null && k == "bkw")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEA), 0.04f, Hex32(0xE6, 0xDA, 0xC0), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xFD, 0xFB, 0xF7), 0.04f, Hex32(0xF8, 0xF3, 0xE6), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x4A, 0x38, 0x2E), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                if (k == "bk")
+                                {
+                                    skin = bid == "A"
+                                        ? GetSkinMat("tx-brick", Hex32(0xDC, 0xC2, 0x98), 0.45f)
+                                        : GetSkinMat("tx-brick", Hex32(0xD4, 0xB8, 0x8E), 0.45f);
+                                    if (m.go != null)
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEC, 0xE4, 0xD3), -1f, 0.04f);
+                                }
+                                else
+                                {
+                                    skin = GetSkinMat("tx-brick", Hex32(0xE4, 0xCC, 0xA0), 0.58f);
+                                    if (m.go != null)
+                                    {
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x42, 0x68, 0x82), -1f, 0.15f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xF0, 0xE8, 0xD8), -1f, 0.04f);
+                                    }
+                                }
+                            }
+                        }
+                        else if (k == "g7uShin")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0x46, 0x54, 0x66), 0.95f, 0.54f, 0.03f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.07f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.07f, Hex32(0x34, 0x40, 0x50), -1f, 0.04f);
+                            }
+                        }
+                    }
+                    else if (isFireHall) // L15 Fire Hall (U-43, U-83, Keep intro): bold crimson fire station (T) with 3 arched engine doors + 2 warm terracotta sheds (P/Q); blue school (keep) untouched
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD2, 0xBE), 0.92f);
+                            if (m.go != null && bid == "T")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE7, 0xDA), 0.04f, Hex32(0xD8, 0xCC, 0xB2), -1f, 0.04f);
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            if (bid == "T")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xEB, 0xE2, 0xCE), 0.92f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xF0, 0xE7, 0xD4), -1f, 0.04f);
+                            }
+                            else
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xE0, 0xD6, 0xC4), 0.92f);
+                            }
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (bid == "T")
+                            {
+                                if (k == "bk")
+                                {
+                                    skin = GetSkinMat("tx-brick", Hex32(0xCA, 0x6E, 0x5E), 0.06f);
+                                    if (m.go != null)
+                                    {
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE7, 0xDA), 0.04f, Hex32(0xD8, 0xCC, 0xB2), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xF0, 0xE7, 0xD4), -1f, 0.04f);
+                                    }
+                                }
+                                else
+                                {
+                                    skin = GetSkinMat("tx-brick", Hex32(0xDF, 0x82, 0x6E), 0.04f);
+                                    if (m.go != null)
+                                    {
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x62, 0x6E), 0.05f, Hex32(0x7C, 0x1C, 0x26), -1f, 0.06f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x72, 0x78), 0.05f, Hex32(0xA6, 0x2D, 0x34), -1f, 0.06f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x38, 0x56, 0x6E), -1f, 0.15f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xF0, 0xE7, 0xD4), -1f, 0.04f);
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                skin = bid == "P"
+                                    ? GetSkinMat("tx-brick", Hex32(0xEC, 0xB4, 0x9C), 0.06f)
+                                    : GetSkinMat("tx-brick", Hex32(0xCC, 0x80, 0x6C), 0.10f);
+                                if (m.go != null && k == "bk")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
+                                }
+                                else if (m.go != null && k == "bkw")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x42, 0x68, 0x82), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
+                                }
+                            }
+                        }
+                        else if (k == "g7uShin")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xB4, 0x50, 0x30), 0.95f, 0.54f, 0.02f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0x9D, 0x7D), 0.07f, Hex32(0xBA, 0x56, 0x34), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.07f, Hex32(0x88, 0x3C, 0x24), -1f, 0.03f);
                             }
                         }
                     }
