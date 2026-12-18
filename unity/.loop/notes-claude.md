@@ -647,6 +647,13 @@
 6. Bot U-57 (kho 24, lời giải 15) — ghi TNT dùng; ảnh `mac-shots/u62/L7-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u62.md` mục L7.
 - Tiếp theo (PREP sau): L8 Star Fort, L9, L10 Twin Bridge theo cùng ràng buộc đổ +x/+z.
 
+## 2026-12-18 ~21:1x BUILD (MERGED=7): U-77b sửa FAIL + L7 kiểm Unity
+- U-77b FAIL lần 1 (`test-20261218-2010`): bản sửa `51a4308b` của lượt trước đã bị trả về, không có trong wt → sửa lại `ec59bd3d` (`onCharge` theo khối mang TNT, `tutv = TUT_V`).
+- L7: bỏ lán E (Unity: ống khói A vỡ vụn trên mái xưởng, không vươn tới E; E đứng 7/9 lượt, TB 87.6). Sau sửa P 10/10 Đ1 TB 97.6, nhiều đợt 5/5 TB 99.6.
+- Mẹo đo: Editor bị pause giữa chừng (không lỗi, không rõ ai bật) → driver đứng; đặt `Application.runInBackground = true` và kiểm `EditorApplication.isPaused` mỗi lần poll.
+  Screenshot: `ScreenCapture.CaptureScreenshot(<đường tuyệt đối>)` trong Play; `manage_camera` chỉ ghi trong project (dùng `Temp/`). Ảnh 1080×1920 ~2.5 MB → `sips -Z 960`.
+- Tiếp theo (PREP): L8 Star Fort, L9, L10 Twin Bridge (ràng buộc đổ +x/+z); bài học L7: toà phụ phải nằm trên đường sập chắc chắn của Unity (ống khói vỡ ở chân, đổ ngắn hơn web).
+
 ## 2026-12-18 ~21:4x PREP: U-62 L8 Star Fort dựng (web) + xuất L08.json (chưa Unity) — `6da56165`
 - Phiên PREP trước để dở L8 (g7u.js `g7uFortTower`/`g7uFortWall` + levels.js U8 chưa commit) → kiểm web, commit; rồi gộp tag good `cg-good-20261218-204231-47691-4104` (sạch).
   Không gộp ws-unity (đang chờ chấm `9457d52e`).

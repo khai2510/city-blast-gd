@@ -33,7 +33,7 @@ namespace CityBlast
         public List<KV> nu = new List<KV>();
         public List<IntroMark> intro = new List<IntroMark>();
         public List<KV> pre = new List<KV>();     // pre-level lesson taught per booster
-        public int tutv = 2;
+        public int tutv = Save.TUT_V;
         public ShopState shop = new ShopState();
 
         public static int Get(List<KV> l, string k) { foreach (var e in l) if (e.k == k) return e.v; return 0; }
@@ -56,6 +56,7 @@ namespace CityBlast
             SaveData d = null;
             if (!string.IsNullOrEmpty(s)) { try { d = JsonUtility.FromJson<SaveData>(s); } catch (Exception e) { Debug.LogWarning("save: unreadable, fresh start (" + e.Message + ")"); } }
             D = d ?? new SaveData();
+            if (d != null && !s.Contains("\"tutv\"")) D.tutv = 0;   // saves from before tutv existed relearn the lessons
             if (D.cv != 6) { D.best.Clear(); D.bp.Clear(); D.cv = 6; }
             if (D.tutv < TUT_V) { D.intro.RemoveAll(m => m.id == "t2l1" || m.id == "t2l2" || m.id == "blast"); D.tutv = TUT_V; }
             D.shop.sess++;

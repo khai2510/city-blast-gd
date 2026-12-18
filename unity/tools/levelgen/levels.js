@@ -244,23 +244,23 @@ const U6 = {
 // as L6 T: one lost pier tips it, the side = the charge's side on a corner pier, the pier's position on a mid one):
 //   A (K1) 42 m left of the mill, falls +x along it (its x+ mid pier's column passes just in front of the mill's front-left corner);
 //   B (K2) 38 m front-left, falls +x across the yard onto shed D (S1); C (K3) 34 m right of the mill, falls +z (toward the camera) onto D;
-//   shed E (S2) stands behind C on A's line, past the mill. The mill (n 1, pierTnt 3): three TNT on its front-left corner pier (the only
+//   (shed E (S2) behind C on A's line was dropped 18/12 21:0x: on Unity A crumbles on the mill and never reaches it; E stood alone
+//   in 7 of 9 runs, 85.2-85.8 %, mean 87.6 < 90, and looked unfinished). The mill (n 1, pierTnt 3): three TNT on its front-left corner pier (the only
 //   front pier no shed hides) and it tips toward the camera; a chimney that kills one of its ground piers drops it too. Sample 15 TNT.
 // Each lesson pier's screen column (x - z) is clear of every building nearer the camera; every target corner within 17.7 m.
 const U7 = {
-  name: 'Mill Chimneys', bp: 'U7', slot: 7, tier: 'R', f: 9, kind: 'scene', hero: 'A,B,C,M,D,E', heroId: 'U-U7', teaches: 'tall',
+  name: 'Mill Chimneys', bp: 'U7', slot: 7, tier: 'R', f: 9, kind: 'scene', hero: 'A,B,C,M,D', heroId: 'U-U7', teaches: 'tall',
   target: 0.85, yaw: 0, d: 1,
   base: { A: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, B: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, C: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 },
-    D: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 2 }, E: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 2 },
+    D: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 2 },
     M: { preset: 'weak-tip', shove: 1.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
-  pattern: 'ground, brick, many bombs, rest: a sawtooth weaving mill, three round brick chimneys and two timber sheds; four TNT on a chimney\'s foot and it falls long across the mill or the sheds',
+  pattern: 'ground, brick, many bombs, rest: a sawtooth weaving mill, three round brick chimneys and a timber shed; four TNT on a chimney\'s foot and it falls long across the mill or the sheds',
   parts: [
     { id: 'M', kind: 'g7uSawMill', x: 2.5, z: -7.5, hx: 7.0, hz: 4.0, bg: 121 },
     { id: 'A', kind: 'g7uChimney', x: -11, z: -7, h: 42, D: 4.0, Dt: 2.8, bg0: 122 },
     { id: 'B', kind: 'g7uChimney', x: -6, z: 5, h: 38, D: 3.8, Dt: 2.7, bg0: 123 },
     { id: 'C', kind: 'g7uChimney', x: 12.5, z: -1, h: 34, D: 3.6, Dt: 2.6, bg0: 124 },
-    { id: 'E', kind: 'g7uWing', x: 11.75, z: -8.25, hx: 1.75, hz: 2.25, bg: 125, tw: 0xD9B98C },
     { id: 'D', kind: 'g7uWing', x: 12.25, z: 5, hx: 2.75, hz: 2.5, bg: 126, tw: 0xD9B98C }
   ],
   charges: { tnt: 24 }, tntStart: 24,
@@ -272,7 +272,7 @@ const U7 = {
     ['tnt', 'C:z+', 0, 2], ['tnt', 'C:z+', 0, 2], ['tnt', 'C:z+', 0, 2], ['tnt', 'C:z+', 0, 2],
     ['tnt', 'M:z+', 0, 0], ['tnt', 'M:z+', 0, 0], ['tnt', 'M:z+', 0, 0]],
   pad: { dx: 0, dz: 0, r: 18 },
-  u42: { legs: ['A', 'B', 'C', 'M'], wrong: ['M', 'D', 'E'], other: true, occInfo: 'L7: only the back / hidden-side piers of each chimney are blocked; the lesson piers (A, B x+ mid, C z+ right corner, M z+ left corner) show' }
+  u42: { legs: ['A', 'B', 'C', 'M'], wrong: ['M', 'D'], other: true, occInfo: 'L7: only the back / hidden-side piers of each chimney are blocked; the lesson piers (A, B x+ mid, C z+ right corner, M z+ left corner) show' }
 };
 // U-62 L8 Star Fort (spec unity/levels-gd/U8, PA a; first Hard level, 22 TNT, sample ~19). The spec's corner towers fall INWARD (the
 // front ones -x / -z: hidden faces at the 45° camera) and the square is turned 20°: the base tip rule falls along an axis toward the
