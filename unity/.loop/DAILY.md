@@ -212,3 +212,4 @@
 2026-12-19 05:23 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-045811-50748-11042-claude
 2026-12-19 05:23 | claude |  | done | loop: handoff Claude → Gemini U-83 L14 (đạt) + L15 (sửa dở), report, DAILY
 2026-12-19 05:39 | gemini | cg-good-20261219-052402-50748-14398 | pass | chấm PASS (unity/.loop/reports/test-20261219-0525.md)
+2026-12-19 05:54 | gemini | U-43 | done | unity: [U-43] art: kiểm Unity skin L14 Dome Opera + L15 Fire Hall & chấm U-51/U-59
