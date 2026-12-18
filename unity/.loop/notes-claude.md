@@ -1083,3 +1083,9 @@
    Report `reports/research-YYYYMMDD-u83.md` mục "L11–13 tầng trệt mở". Rồi kiểm L14, L15 (PREP (9), (10)).
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-n.html` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-n.html <slot> [20]`;
   thời gian ngã web: `node /tmp/cbwt/tfall/tfall.js <html> <slot> <bid C|P|A>`.
+
+## 2026-12-19 06:2x BUILD (MERGED=3): U-83 L11–L13 tầng trệt mở kiểm Unity — không sửa
+- Compile ép lại sạch, không đổi C#. Restart Play. Kế hoạch PREP (11) mục 1–6 qua hết: đứng yên 8 s 0 bond (159/93/180 thân), 10 lượt/màn 10/10 thắng
+  (TB 98.4 / 97.9 / 99.7), 45° ở 3.5–5.7 s (cũ 6–9 s, chưa chắc ≤ 4 s), khung không đổi. Report `reports/research-20261219-u83-L11-13-open.md`.
+- Driver: `Game.Place`/`Blast`/`PlacePlan` private → reflection; `App.game` private. `ScreenCapture` ra 1080×1920 → `sips -z 960 540`.
+- PREP tới nếu muốn ngã ≤ 4 s: trụ góc x+ trong bán kính TNT chân giữa (1° vẫn ~1.8 s).
