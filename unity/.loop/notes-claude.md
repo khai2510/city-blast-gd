@@ -597,3 +597,8 @@
 5. Bot thường U-57 (cổng 6/7: N 80–90 % thắng lần đầu, TNT dùng 65–80 %): lời giải chỉ 4/20 TNT → bot có thể thắng quá dễ / TNT dùng thấp. Nếu lệch dải: hạ kho 20→14 hoặc u70 hp nhà,
    ghi trước–sau. Cảm giác phê: tháp ngã ~2 s đè B→C→D.
 6. Ảnh `mac-shots/u62/L6-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u62.md`; L7–L10 làm tiếp cùng cách (builder mới + levels.js slot + check/spread + export).
+- **L7–L10 (chưa dựng, cần Lead/Gemini xem bố cục):** từ L6 rút ra ràng buộc hình học cho mọi màn "đổ đè": luật BASE chỉ đổ theo trục, người chơi chỉ thấy mặt **x+ / z+**
+  (camera web +X+Z), nên toà đổ chỉ đổ được **+x** (phải-xuống màn hình) hoặc **+z** (trái-xuống). Toà bị đè phải nằm cùng hàng phía đó, khe ≥ (nửa sâu toà bị đè − nửa rộng toà đổ + ~1 m),
+  và không toà nào gần camera hơn đứng trùng cột màn hình (x − z) với chân lời giải. Phiếu L7 (ống khói trước xưởng, "đổ về sau đè xưởng") cần đổ **−z** = mặt khuất → không làm được
+  như bản vẽ PA1. Đề xuất L7: ống khói đứng **bên trái** xưởng/lán cùng hàng z, đổ +x (như L6), hoặc ống khói trước–phải lán, đổ +z lên lán đặt phía trước có lệch ngang; khung 17.7 m chỉ đủ
+  ~2 cặp "đổ → bị đè". Cần Lead chốt trước khi dựng L7; L8 (Star Fort), L10 (Twin Bridge) soát lại cùng ràng buộc.
