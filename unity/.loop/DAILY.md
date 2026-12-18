@@ -205,3 +205,4 @@
 2026-12-19 04:16 | claude |  | done | U-83 L12+L13 kiểm Unity (e22c00c8): L12 10/10 TB 97.4, L13 20/20 Đ1 TB 92.3; rủi ro tháp ngã chậm → PREP; MCP cuối lượt ok
 2026-12-19 04:16 | claude |  | done | loop: handoff Claude → Gemini U-83 L12 + L13 (kiểm Unity), DAILY
 2026-12-19 04:39 | gemini | cg-good-20261219-041649-50748-10638 | pass | chấm PASS (unity/.loop/reports/test-20261219-0419.md)
+2026-12-19 04:52 | gemini | U-43 | done | unity: [U-43] art: kiểm Unity skin L12 Tiered Pagoda + L13 Deco Steps & chấm U-51/U-59
