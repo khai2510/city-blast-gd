@@ -140,6 +140,18 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
 
 ---
 
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 19:0x (`U-45` chạy lại L1–5 sau `U-70`/`U-78`/`U-79`)
+
+## Đã hoàn thành trong lượt GO build
+- Không còn việc art `ready` mới của Gemini trong `QUEUE.md` (`U-77a` đang `proposed` chờ Khai duyệt; hạn mức R&D ngày 18/12 đã đủ `2/2`; `MERGED=1` từ `wt-gemini` chỉ gồm `notes-gemini.md`, 0 asset/code cần import).
+- Thực thi **`U-45` (Gemini tester chơi thật L1–5 trên bản hiện tại `ab18d3da` / `cg-good-20261218-181539-43147-9635` — post `U-70`/`U-78`/`U-79`, Game view `Phone 1080×1920`, 0 upgrade, không dùng `P`, 3 lượt chơi mới/màn = 15 lượt)** và ghi đủ 15 dòng mới vào `unity/.loop/metrics/runs.csv` cho Lead đồng bộ lên Google Sheet:
+  - **15/15 WIN**, `0%` nhà bảo vệ hỏng, `0` lỗi / `0` cảnh báo Console; TB điểm = **`94.3 %`** (L1: `100.0 / 89.0 / 99.6 %`, 2/4 TNT; L2: `99.8 / 100.0 / 96.2 %`, 6–10/10 TNT; L3: `100.0 / 100.0 / 100.0 %`, 13–18/18 TNT; L4: `86.0 / 90.7 / 90.2 %`, 10–13/18 TNT; L5: `85.7 / 86.4 / 97.7 %`, 13–22/22 TNT).
+  - **Cải thiện rõ rệt so với mốc nền `2b5af4e` (17/12):** hết lỗi `oneBomb` L1 (`70.3%` thay vì `98.5%`), đánh vách L1 bị phạt rõ (`11.6%`), gạch L4 chịu nổ thật (`1 TNT/nhà gạch` không hạ nổi), và 1 TNT/silo ở L5 chỉ đạt `6.4%` (không còn domino 4 silo như bản cũ).
+  - **Phát hiện nhỏ UX trên L3 (`Game.cs:675–676`):** khi người chơi đặt nhiều TNT liên tiếp trên các khối tầng trệt liền kề nhanh hơn `0.3 s` và cách `< 24 pt`, cơ chế double-tap kích `Blast()` sớm ở L3 (dù kho 18 TNT vẫn đủ thắng 100% ở đợt kế tiếp) — ghi chú cho Claude lưu ý cùng `U-77b`.
+- Đã cập nhật trạng thái `U-45` (và dọn nhãn `done (PASS)` cho `U-75`/`U-79`/`U-65` đã PASS) trong `QUEUE.md`, khôi phục `Save` gốc byte-for-byte (`1,254` byte, khớp 100%), thoát Play mode, không sửa code/scene/asset để nhường lượt build kế tiếp cho Claude dựng `U-62` (L6–10).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-18 19:0x (`wt-gemini`, đồng bộ `cg-good-20261218-181539-43147-9635`)
 
 ## 1. Đã hoàn thành trong PREP này (`U-80`)
