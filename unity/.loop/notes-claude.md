@@ -485,3 +485,30 @@
 4. Nhìn cảm giác phê: tháp đổ ngang qua mặt trước hội trường (+x), dây chuyền nhanh. Ảnh `mac-shots/u70/unity-L3-{open,plan,boom,end}.png`.
 5. Nếu Unity < ngưỡng: thử `u70: { bond: 0.7 }` hoặc shove 3 trên A/T; nếu quá dễ (8 TNT thắng chắc) vẫn chấp nhận (mục tiêu phê). Lệnh build/kiểm/xuất: mục 02:3x, slot 3.
 - Việc tiếp: L4 / L5 lên đất cùng kiểu (chưa làm), rồi report `reports/research-20261218-u65.md` (U-70).
+
+## 2026-12-18 ~16:xx PREP: U-70 đợt 3 — L4 + L5 trên đất (`4362fcbb`, `767017df`, chưa kiểm Unity)
+- STATE ws-unity: `commit_awaiting_verdict: bcb80f57` (U-70 đợt 2 L3, Gemini đang chấm) → KHÔNG gộp ws-unity; gộp tag good `cg-good-20261218-151731-89669-24796`.
+  Nếu L3 đợt 2 FAIL: sửa L3 trước (lệnh build/kiểm/xuất ở mục 02:3x), rồi mới tới L4/L5 dưới đây.
+- **L4 Pile Light** (`levels.js` U4, bản chân giữ `U4legs`): hải đăng bỏ 6 chân cao, ngồi trên tầng trệt có vách (`g7uPileLight ground:1`: 4 cột gỗ trắng
+  pierTnt 2, cửa đỏ z+, 6 chân trên r 3.6 + phòng đèn như cũ, cao 25.3 m thay 30). Nhà gạch B/C pierTnt 3 (gạch cứng hơn gỗ = bài học L4).
+  Kho 18, lời giải 16 (A:x- 2 cột × 2, B/C:z+ 2 trụ × 3). Câu: ftip "Brick is tough: pile more TNT on it.", dud "Not yet. Brick needs more TNT!".
+  Web: plan 98.2, spread 20 lượt TB 97.8 min 87.9, đứng yên 0 gãy; 1 TNT/cột (6) 58 %, 2/cột (12) 45 %, chỉ 2 nhà × 3 (12) 40.7 (nhà gạch đổ 100 %, 2 TNT/trụ chỉ ~20 %).
+  78 thân, 138 bond, 341 decor.
+- **L5 Red Barn** (màn Unity đang chơi; Octagon Farm giữ `U5octo` chờ Khai): cùng bố cục E02, tầng trệt hở của kho + 4 silo được phủ vách gỗ + cửa
+  **làm decor bám cột** (`g7uBarnG`/`g7uSiloG` bọc builder web `wsBarn`/`wsSilo`). Thử vách là member trước: vách sau/hông giữ hàng cột sau → kho 82 %, plan 85.3 → bỏ.
+  Cột trệt pierTnt 2 (hp 30 → 433). Kho 22, lời giải 20 (mỗi toà 2 cột trước × 2). ftip "Blast two corners on one side: it tips that way.".
+  Web: plan 98.0, spread TB 98.2 min 97.2, đứng yên 0 gãy; 1 TNT/cột (10) vẫn 97.1 (như L3: cột chết do va đập — chấp nhận, mục tiêu phê).
+  check.js báo pad fail (far 33.2 > r 30.5, target 29.8 > 17.7) **y hệt bản Red Barn cũ** (bố cục web; Unity khung đã PASS ở test-1201) → không phải lỗi mới.
+- Xuất lại L1–L4 sau khi sửa g7u.js: giống hệt từng byte (chỉ L04/L05 đổi). Không đổi C#.
+- **Vùng art (Gemini, ghi vào handoff):** `CityBackdrop.cs` slot 4 tô mọi `wwall` màu đỏ (cho phòng đèn) → vách tầng trệt hải đăng (y < 5) sẽ ra đỏ thay vì trắng;
+  nên tô `wwall` có `spawn.y < 5` trắng (0xF0EDE5). L5 vách trệt là decor (màu trong kdGeo: kho đỏ 0xB8432F, silo gỗ 0xC58B55, nẹp 0x5E4330, cửa trắng/đỏ).
+
+### Kế hoạch kiểm lượt Claude (Unity MCP)
+1. Compile (không đổi C#). **Stop/Play lại** (App cache màn). L04.json: 78 thân / 138 bond / 3 nhóm base / kho 18; L05.json: 267 / 583 / 5 / kho 22, decor 1773.
+2. Khung Plan mở màn (Phone 1080×1920) L4, L5: toà + khối tính điểm trong x 0.05–0.95, y 0.10–0.90 (L4 thấp hơn cũ, L5 cùng bố cục cũ đã lọt).
+3. Đứng yên 8 s: 0 gãy (L4 có tầng trệt mới; L5 vật lý như cũ + hp cột).
+4. **≥ 10 lượt mỗi màn**, luật L3+ (Khai 15:0x): 10/10 thắng trong số đợt cho phép, TB ≥ 90. BotBench theo plan (L4 16 TNT, L5 20); lượt nào đợt 1 < 85 thì đặt TNT còn lại
+   vào khối còn đứng rồi BLAST, ghi % đợt 2. Ghi thời gian sập, số khối đổ, ms/bước. Thử thêm 1 TNT/cột để ghi (biết trước: dễ).
+5. Nhìn cảm giác phê: L4 hải đăng đổ ngang −x đè nhà B, 2 nhà gạch sụp; L5 kho + 4 silo đổ về phía camera. Ảnh `mac-shots/u70/unity-L4-*`, `unity-L5-*` {open,plan,boom,mid,end}.
+6. Nếu Unity < ngưỡng: L4 thử `shove` A 3 hoặc nhà gạch pierTnt 2 + thêm 1 TNT/trụ trong sol; L5 thử `u70: { bond: 0.7 }`. Lệnh: mục 02:3x với slot 4,5.
+7. Xong: report `reports/research-20261218-u70.md` thêm mục "đợt 3", handoff Gemini chấm L4/L5 (+ ghi chú màu vách L4 ở trên). PASS cả lô → U-77-L1-5 cho Gemini, rồi U-62 + U-76 (L6–10).
