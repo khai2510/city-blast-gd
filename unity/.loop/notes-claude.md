@@ -706,3 +706,29 @@
    đầu toà tách, rơi sau toà trong bãi; ghi % sau Ball, rồi TNT thêm → thắng. Ball chỉ quét thấp (không tới 38 m) → ghi, đề xuất hạ đầu (phiếu §8), không sửa code Ball (C#: Game.Ball, pivot 13 m).
 6. Bot U-57 (kho 20, sol 7): ghi TNT dùng; nếu < 65 % → đề xuất hạ kho 20→14 (≥ 15 theo luật bom nhiều: giữ 15). Ảnh `mac-shots/u62/L9-{plan,mid,end,ball}.png`; report mục L9.
 - Tiếp theo (PREP sau): L10 Twin Bridge (ra mắt nhiều đợt nổ) theo cùng ràng buộc, rồi lô L6–10 xong → `U-77-L6-10` (Gemini UX).
+
+## 2026-12-18 ~23:3x PREP: U-62 L10 Twin Bridge dựng (web) + xuất L10.json (chưa Unity) — `99f76614`
+- Phiên PREP trước để dở L10 (g7u.js `g7uTwinTower`/`g7uSkyBridge`/`g7uMarket`, levels.js U10, check.js/spread.js đọc `L.solW`) → chỉnh, kiểm web, commit;
+  rồi gộp tag good `cg-good-20261218-225134-50748-1419` (sạch). Không gộp ws-unity (đang chờ chấm `9f9d955f` L9).
+- Bố cục: chợ vòm gạch 2 nửa M (−5.6, 4.5) / N (7.6, 4.5), 13 × 7 m, cao 14 m (2 tầng vòm + mái gỗ nặng `ROOF_MK` 0.8), che chân 2 tháp gạch
+  T (−7, −7) / U (7, −9) (cornice 37 m, chóp ~45 m), cầu kính-gỗ B ở 28–32 m cùng nhóm bond 151 với 2 tháp. 26 TNT, waves 3.
+- **Lệch phiếu U10:** phiếu cho 2 tháp đổ vào nhau (T2 mặt −x: khuất). Web: T +x vào U → đống gạch cao 9 m, đợt 2 ~88 %; **cả 2 tháp +z** (qua đống chợ, cầu gãy giữa)
+  ~96 % → `sol` đợt 2 = 4 TNT `T:z+` giữa + 4 `U:z+` giữa. T +x vẫn thắng (cách khác của người chơi).
+- Chỉnh khối lượng: `CORE_TW` 0.16 → **0.07** (chợ ~60 % khối lượng → đợt 1 từ 28.6 lên 36.9 %, phiếu cổng 2 cần ≥ 35). Thử `ROOF_MK` 1.4/2.0 (chợ nặng hơn): chợ đổ ngược đè T ngay đợt 1 / đợt 2 tụt → bỏ.
+- Số web (`check.js` 0 fail): 306 thân / 788 bond / 1304 decor; đứng yên 8 s 0 bond (drift 0.002); đợt 1 (8 TNT góc trái trước M, N) **36.9 %**, đợt 2 **95.9 %**;
+  1 đợt dồn 20 TNT (chợ + `U:x+` lộ cuối chợ) **39 %** (< 85 ✓ cổng 3); rải tường 48.6 %; 1 TNT 0.5 %; far 17.6 (pad 18), farT 17.0.
+  spread 10 lượt (2 đợt) TB **93.5** min 85.4 (2 lượt ~85: còn 10 TNT cho đợt 3). occ45 web: 38/68 chân bị che — chủ ý (chân tháp sau chợ ở Plan, phiếu §4).
+- Exporter in "web plan 16 TNT 93.1 % đợt 1": `sol` đặt cả 2 đợt một lần (P của Unity cũng vậy) — chỉ tham chiếu, chân tháp bị chợ che với người chơi.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L10
+1. Compile (không đổi C#). Restart Play (level JSON cache). `App.I.PlayLevel(9)`: 0 lỗi Console; nhìn tháp (tường gạch, cửa sổ kem 2 hàng/đoạn, chóp slate 4 mái + cửa mái, chóp nhọn),
+   cầu kính (song gỗ, mái slate), chợ (vòm tròn, mái hiên sọc đỏ-trắng ở mặt z+, mái gỗ hai dốc).
+2. **Khung** Phone 1080×1920 ở Plan: chóp tháp (~45 m) và góc chợ N (14.1, 8) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → `hc` 37→33 (part T/U), xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy (cầu nối 2 lõi nhẹ, mái chợ nặng). Gãy ở chợ → `dhp` M/N 2→3; ở cầu → kiểm nhóm bond 151.
+4. **Đo kiểu người chơi nhiều đợt** (luật L3+): đợt 1 chạm 4 TNT góc trái trước M + 4 góc trái trước N, BLAST; đợt 2 chạm 4 chân giữa mặt trước T + 4 U, BLAST; còn thiếu → đợt 3.
+   ≥ 10 lượt: **10/10 thắng, TB ≥ 90**; ghi % sau đợt 1 (phiếu ≥ 35, có sập lớn) và từng toà. Unity gạch chắc hơn web (U-53): tháp không đổ với 4 TNT → `pierTnt` T/U 4→3.
+   Tháp lõi nhẹ (×0.07): nếu Unity tháp vỡ vụn tại chỗ thay vì ngã → `CORE_TW` 0.07→0.10 (đợt 1 tụt ~31 %: chấp nhận) hoặc `shove` 6→8.
+5. **Cổng 3** (không thắng 1 đợt): đặt hết 26 TNT đợt 1 vào thứ thấy được ở Plan (chợ + `U:x+` lộ cuối chợ) → < 85. Chạm được chân tháp qua khe vòm chợ (R9 22 pt) → ghi; phiếu §8: thu khe / chợ cao 16 m.
+6. Thẻ "Blast again!" hiện sau đợt 1 lần đầu ở L10 (phiếu cổng 6, logic có sẵn): xác nhận, không sửa code nếu không hiện — ghi lại.
+7. Phê: chợ đổ về camera, rồi 2 tháp 45 m ngã cùng hướng, cầu gãy giữa. Ảnh `mac-shots/u62/L10-{plan,w1,w2,end}.png`; report mục L10.
+- Tiếp theo: lô L6–10 xong → `U-77-L6-10` (Gemini UX) theo QUEUE.
