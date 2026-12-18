@@ -52,7 +52,35 @@ const U2 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['A'] }
 };
+// U-70 đợt 2 (Khai 18/12 14:4x): from L3 the buildings sit on the ground (no leg gate), sturdier, 15+ TNT. Same idea and kit as the
+// U-42 Clock House (white clapboard hall, clock tower, wings), re-laid for the opening 45° view (camera +x +z sees the x+ / z+ faces):
+// the tower stands left of the hall and tips +x across the hall's front; the hall, an annex and a front wing each take two neighbour
+// corner posts. Every ground post is pierTnt 2 (Tram Depot r4 precedent): ONE TNT does not cut a post, TWO do -> 4 buildings x 2 posts
+// x 2 TNT = 16 in one wave, stock 18. The leg version stays in git (cg-good-20261218-143032) if Khai wants it back.
 const U3 = {
+  name: 'Clock House', bp: 'U3', slot: 3, tier: 'T', f: 7, kind: 'scene', hero: 'T,A,E,D', heroId: 'U-U3', teaches: 'legs',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 2 }, A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, many bombs: a white clapboard hall with an annex, a clock tower on the ground left of it, a wing in front; two TNT on each of two neighbour corner posts per building, the tower falls across the hall',
+  parts: [
+    { id: 'A', kind: 'g7uHall', x: -2, z: -5, hx: 4.0, hz: 4.0, bg: 82 },
+    { id: 'T', kind: 'g7uClockTower', x: -10.5, z: 1, ground: 1, ns: 2, bg0: 83 },
+    { id: 'E', kind: 'g7uWing', x: 5.5, z: -4, bg: 85 },
+    { id: 'D', kind: 'g7uWing', x: 12, z: -3.5, hx: 3.0, hz: 3.5, bg: 86 }
+  ],
+  charges: { tnt: 18 }, tntStart: 18,
+  tip: '', dud: 'Not yet. More TNT on the ground floor!',
+  ftip: 'Big buildings: fill the ground floor with TNT.',
+  // T:x+ floor 0 = the tower's two right posts (z descending); A / D / B:z+ = the two front corner posts from the left. Each post twice.
+  sol: [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1],
+    ['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 1], ['tnt', 'A:z+', 0, 1],
+    ['tnt', 'D:z+', 0, 0], ['tnt', 'D:z+', 0, 0], ['tnt', 'D:z+', 0, 1], ['tnt', 'D:z+', 0, 1],
+    ['tnt', 'E:z+', 0, 0], ['tnt', 'E:z+', 0, 0], ['tnt', 'E:z+', 0, 1], ['tnt', 'E:z+', 0, 1]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['T', 'A', 'E', 'D'], wrong: ['A', 'T', 'E', 'D'], other: true, phe: true }
+};
+const U3legs = {
   name: 'Clock House', bp: 'U3', slot: 3, tier: 'T', f: 7, kind: 'scene', hero: 'T,A,B,C', heroId: 'U-U3', teaches: 'legs',
   target: 0.85, yaw: 0, d: 1,
   // pierTnt 1: a ground post holds 0.6 of one TNT on contact (BASE v15), so a TNT ON a post breaks it but one on the wall panel next to it

@@ -20,7 +20,17 @@ once(M1, 'g7 engine end'); once(M2, 'play order end');
 const g7u = fs.readFileSync(path.join(__dirname, 'g7u.js'), 'utf8');
 const put = {}; slots.forEach(s => { put[s] = DEFS[s]; });
 const data = '\n// ---- unity/tools/levelgen/build.js (U-42): the remade slots ' + slots.join(',') + ' (play order is final here)\n' +
-  'try{ (function(){ var U = ' + JSON.stringify(put) + '; Object.keys(U).forEach(function(s){ LEVELS[+s - 1] = U[s]; }); window.__u42 = Object.keys(U).map(Number); })(); }catch(e){ console.error("u42 levels", e); }\n';
+  'try{ (function(){ var U = ' + JSON.stringify(put) + '; Object.keys(U).forEach(function(s){ LEVELS[+s - 1] = U[s]; }); window.__u42 = Object.keys(U).map(Number); })(); }catch(e){ console.error("u42 levels", e); }\n' +
+  // U-70 (Khai 18/12: sturdier buildings, more bombs): L.u70 = { hp: k, bond: k } scales every member's hp and every bond's capacities
+  // (t / s / m / c, not the stiffness) right after the level is built, the same as BotBench.hpMul / bondMul on Unity. Done on the
+  // web page so check.js / spread.js measure it and export-levels.js writes the scaled numbers (Unity reads them, no C# change).
+  // Needs ?debug=1 (window.__blastI), as every levelgen tool runs.
+  'try{ (function hook(){ var t = window.__blast && window.__blast.test, I = window.__blastI; if(!t || !I) return setTimeout(hook, 30); if(t.__u70) return; t.__u70 = 1;\n' +
+  '  var p0 = t.play; t.play = function(){ var r = p0.apply(this, arguments), L = t.level(), u = L && L.u70; if(!u) return r;\n' +
+  '    var h = u.hp || 1, k = u.bond || 1, nb = 0, nl = 0;\n' +
+  '    if(h !== 1) I.blocks().forEach(function(b){ if(b.anchor || b.prop || !(b.hp < 1e8)) return; b.hp *= h; if(b.hp0 != null) b.hp0 *= h; nb++; });\n' +
+  '    if(k !== 1) I.links().forEach(function(l){ if(!l.cap) return; l.cap.t *= k; l.cap.s *= k; l.cap.m *= k; l.cap.c *= k; nl++; });\n' +
+  '    window.__u70 = { slot: L.name, hp: h, bond: k, blocks: nb, links: nl }; return r; }; })(); }catch(e){ console.error("u70 hook", e); }\n';
 html = html.replace(M1, g7u + '\n' + M1).replace(M2, M2 + data);
 fs.writeFileSync(OUT, html);
 console.log('build.js: ' + path.basename(OUT) + ' slots ' + slots.map(s => s + ' "' + DEFS[s].name + '"').join(', '));
