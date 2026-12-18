@@ -1,0 +1,133 @@
+// U-42: the remade L1-5 for the Unity port, as web level data (the same fields the current L1-5 carry, see the A1 / g7 levels).
+// Spec + drawings: unity/levels-gd/U<n>/1-GD-SPEC.md, 2-ART.md ("Phương án chọn"). Builders: g7u.js. Slot = play position (1-based).
+// sol = the sample plan [kind, "<bid>:<face>", floor, index] (selectMembers: the upright members of that building on the extreme
+// line of that face; x faces sorted by z descending, z faces by x ascending). Unity's L1 hand points at sol[0], the L2 hand at sol[0], sol[1].
+'use strict';
+const U1 = {
+  name: 'Pillar Stage', bp: 'U1', slot: 1, tier: 'T', f: 9, kind: 'scene', hero: 'A,B', heroId: 'U-U1', teaches: 'wood',
+  target: 0.85, yaw: 0, d: 1,
+  // weak-tip (n 1): one lost post and the stage tips that way (L1 teaches the double tap: ONE TNT must drop the hall). U-53 measured
+  // that a TNT on a post face does not break the post 4.6 m away in Unity, so the spec's "one TNT between two posts" pair rule is not
+  // relied on: one corner post is enough, the tip rule does the rest.
+  base: { A: { preset: 'weak-tip', shove: 2.5 }, B: { preset: 'weak-tip', shove: 2.5 }, '*': 'weak' },
+  sf: [],
+  pattern: 'tutorial: a timber temple hall on a forest of tall posts; the back-right corner post gone and the stage tips, the hall slides off onto the gate',
+  parts: [
+    { id: 'A', kind: 'g7uStage', x: 0, z: 2, bg0: 61, deckF0: 1, podT: 0.4, podD: 0.4 },
+    { id: 'B', kind: 'g7uGate', x: 8, z: -8.5, bg: 63 }
+  ],
+  charges: { tnt: 4 }, tntStart: 4,
+  hint: 'A:x+', tip: '', noWords: 1, aid: { tip: false }, dbl: 1,
+  ftip: 'A post holds a building up. Hit the posts.',
+  lesson: { check: [[]] },
+  // A:x+ floor 0: the right post line sorted by z descending -> [0] front-right, [1] back-right (towards the gate)
+  sol: [['tnt', 'A:x+', 0, 1], ['tnt', 'B:z+', 0, 0]],
+  bot: { hints: [['A', 'A:x+', 1], ['A', 'B:z+', 1]] },
+  solW: [[['tnt', 'A:x+', 0, 1]], [['tnt', 'B:z+', 0, 0]]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['A'] }   // check.js: lesson posts that must show from the opening 45° view
+};
+const U2 = {
+  name: 'Spire Belfry', bp: 'U2', slot: 2, tier: 'T', f: 12, kind: 'scene', hero: 'A,B,C,D', heroId: 'U-U2', teaches: 'wood',
+  target: 0.85, yaw: 0, d: 1,
+  // two legs side by side (reach 1.6 gaps: the 6 m / 8 m sides are neighbours, the 10 m diagonal is not): the tower tips that way.
+  // B: two front corner posts (8.45 m, gap 8.3) are a pair -> ring; reach written out = what the exporter gives Unity by default
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5 }, B: { preset: 'crush', reach: 1.6 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 2 } },
+  sf: [],
+  pattern: 'tutorial (BLAST card): a needle-spire belfry on a 4-leg gate in front of a log church; two back legs and the spire falls along the church roof; each farmhouse takes its two front corner posts',
+  parts: [
+    { id: 'A', kind: 'g7uBelfry', x: 0, z: 10, bg0: 71 },
+    { id: 'B', kind: 'g7uLogChurch', x: 0, z: -6, bg: 73, open1: 1, roofD: 0.3 },
+    { id: 'C', kind: 'g7uFarmhouse', x: -11.5, z: 3.5, bg: 74 },
+    { id: 'D', kind: 'g7uFarmhouse', x: 11.5, z: 3.5, bg: 75 }
+  ],
+  charges: { tnt: 10 }, tntStart: 10,
+  hint: 'A:z+', tip: '', dud: 'Not yet. Two legs side by side!',
+  ftip: 'Break two tower legs on the same side.',
+  lesson: { check: [[]] },
+  // A:z- floor 0 = the two back legs (x ascending); C / D / B:z+ = the two front corner posts. Unity's L2 hand: sol[0], sol[1]
+  sol: [['tnt', 'A:z-', 0, 0], ['tnt', 'A:z-', 0, 1], ['tnt', 'C:z+', 0, 0], ['tnt', 'C:z+', 0, 1], ['tnt', 'D:z+', 0, 0], ['tnt', 'D:z+', 0, 1], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1]],
+  bot: { hints: [['A', 'A:z-', 1], ['A', 'A:z-', 1], ['A', 'C:z+', 1], ['A', 'D:z+', 1]] },
+  batch: 2,
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['A'] }
+};
+const U3 = {
+  name: 'Clock House', bp: 'U3', slot: 3, tier: 'T', f: 7, kind: 'scene', hero: 'T,A,B,C', heroId: 'U-U3', teaches: 'legs',
+  target: 0.85, yaw: 0, d: 1,
+  // pierTnt 1: a ground post holds 0.6 of one TNT on contact (BASE v15), so a TNT ON a post breaks it but one on the wall panel next to it
+  // (>= 1.8 m away: 260 x (1 - d/3.8)^1.1) does not: "legs, not walls" holds by the numbers, not by luck
+  base: { T: { preset: 'stiff-tip', reach: 1.6, shove: 2.5, pierTnt: 1 }, A: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 1 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 1 } },
+  sf: [],
+  pattern: 'legs not walls: a white clapboard hall with a clock tower on a 4-leg gate in front of it; the two back legs and the tower breaks the hall roof in two; the wings take their two front corner posts',
+  parts: [
+    { id: 'A', kind: 'g7uHall', x: 0, z: -7.5, bg: 82 },
+    { id: 'T', kind: 'g7uClockTower', x: 0, z: 3.0, bg0: 83 },   // spec z 1.5 (legs 1 m before the hall wall): a TNT on that wall then broke a leg; 2.5 m keeps "wall" and "leg" apart
+    { id: 'B', kind: 'g7uWing', x: -13, z: 2, bg: 85 },
+    { id: 'C', kind: 'g7uWing', x: 13, z: 2, bg: 86 }
+  ],
+  charges: { tnt: 10 }, tntStart: 10,
+  tip: '', dud: 'Not yet. Two legs side by side!',
+  ftip: "Blast the clock tower's legs, not its walls.",
+  sol: [['tnt', 'T:z-', 0, 0], ['tnt', 'T:z-', 0, 1], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1], ['tnt', 'C:z+', 0, 0], ['tnt', 'C:z+', 0, 1], ['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 1]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['T'], wrong: ['A', 'T', 'B', 'C'] }
+};
+const U4 = {
+  name: 'Pile Light', bp: 'U4', slot: 4, tier: 'N', f: 11, kind: 'scene', hero: 'A,B,C', heroId: 'U-U4', teaches: 'brick',
+  target: 0.85, yaw: 0, d: 1,
+  // two legs side by side (5.5 m apart; reach 1.6: a leg between them is not "nearby", 9.5 m), the brick houses 2 corner piers on one face
+  // brick piers keep the ladder (pierTnt 2 tried: house C dropped one storey only, plan 62 %). Web gates 3 / 4 for N miss with this
+  // (3 best = 58 %, 5 TNT = 88.7 %: the lighthouse lands on house B whole); BotBench re-measures them on Unity physics (U-53: brick sturdier)
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5, pierTnt: 1 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1 } },
+  sf: [],
+  pattern: 'two nearby legs: a white timber pile lighthouse on six legs between two brick houses; the two legs on the -x side and it falls across the keeper house; brick is shown (harder than wood) before it is taught',
+  parts: [
+    { id: 'A', kind: 'g7uPileLight', x: 0, z: 1.5, bg0: 91 },
+    { id: 'B', kind: 'g7uBrickHouse', x: -13, z: -2, bg: 93 },
+    { id: 'C', kind: 'g7uBrickHouse', x: 13, z: -2, bg: 94, chimney: 2.0 }
+  ],
+  charges: { tnt: 10 }, tntStart: 10,
+  tip: '', dud: 'Not yet. Two legs side by side!',
+  ftip: 'Two nearby legs topple the lighthouse.',
+  // A:x- floor 0 = the two legs at 150 / 210 deg (x -4.76), z descending; C / B:z+ = the front corner piers (x ascending)
+  sol: [['tnt', 'A:x-', 0, 0], ['tnt', 'A:x-', 0, 1], ['tnt', 'C:z+', 0, 0], ['tnt', 'C:z+', 0, 1], ['tnt', 'C:z+', 0, 1], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1]],
+  launch: { el: ['brick'], slot: 4 },
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['A'] }
+};
+// U5 silos: centre = (R sin phi, -9 + R cos phi) round the barn (spec §4); inner legs = the two on the barn side
+const u5 = (phi, R) => [Math.round(R*Math.sin(phi*Math.PI/180)*100)/100, Math.round((-9 + R*Math.cos(phi*Math.PI/180))*100)/100];
+const [wx, wz] = u5(-60, 13), [fx, fz] = u5(-23, 16.5), [gx, gz] = u5(23, 16.5), [ex, ez] = u5(60, 13);
+// (spec: W/E R 14 legs 5.5, F/G phi 20 R 15 legs 5.5 x 6.5: the leg decks (bounding boxes of the turned legs) of W and F overlapped and
+// blew apart at rest, and the decks hid inner legs at 45 deg; searched on the real boxes: these give 8/8 at both camera signs, deck gap 0.97 m)
+// (18/12, after Unity: the leg frame is longer in-out than across (W/E 5.5 x 4.0, F/G 5.0 x 4.5) so that, in the BASE tip rule's axis
+// frame (Sim.Go / v15-base: dir = the dominant axis, |u| <= 0.35 = "mid" line, killed at 0.4 s), both OUTER legs of a turned silo
+// stay in the far (hinge) line: at 5 x 5 one outer leg of W/E was "mid" (u -0.27), the silo hung on one leg and slid past the barn;
+// F/G at 4.5 x 5 sat at u 0.36 (edge). Now W/E 0.41, F/G 0.45. F/G R 16.5 keeps 8/8 at 45 deg; web: plan 89.5, outward 49.4,
+// inner 91.5. The outward test is chaotic here (the hinge legs kick into the barn on some layouts: 49 vs 93 %), check after edits.)
+const U5 = {
+  name: 'Octagon Farm', bp: 'U5', slot: 5, tier: 'N', f: 7, kind: 'scene', hero: 'A,W,F,G,E', heroId: 'U-U5', teaches: 'tip',
+  target: 0.85, yaw: 0, d: 1,
+  // reach 1.3 gaps: the 5.5 / 6.5 m sides are neighbours, the 7.8 / 8.5 m diagonals are not (one per side = it leans and stands)
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 1 }, '*': { preset: 'stiff-tip', reach: 1.3, shove: 2, pierTnt: 1 } },
+  sf: [],
+  pattern: 'two legs on one side: four stave silos on an arc in front of an octagonal barn, each turned to face it; the two inner legs of each and the four fold in like petals onto the barn',
+  parts: [
+    { id: 'A', kind: 'g7uOctoBarn', x: 0, z: -9, bg: 100 },
+    { id: 'W', kind: 'g7uStaveSilo', x: wx, z: wz, phi: -60, lg: [5.5, 4.0], D: 5.0, h: 30, bg0: 101, col: 0xB57F4D },
+    { id: 'F', kind: 'g7uStaveSilo', x: fx, z: fz, phi: -23, lg: [5.0, 4.5], D: 4.5, h: 24, bg0: 103, col: 0xD9B079 },
+    { id: 'G', kind: 'g7uStaveSilo', x: gx, z: gz, phi: 23, lg: [5.0, 4.5], D: 4.5, h: 24, bg0: 105, col: 0xD9B079 },
+    { id: 'E', kind: 'g7uStaveSilo', x: ex, z: ez, phi: 60, lg: [5.5, 4.0], D: 5.0, h: 30, bg0: 107, col: 0xB57F4D }
+  ],
+  charges: { tnt: 11 }, tntStart: 11,
+  tip: '', dud: 'Not yet. Two legs side by side!',
+  ftip: 'Each silo needs two legs on one side.',
+  // inner legs (turned frames): W x+ / z-, F x+ / z-, G x- / z-, E x- / z- (the extreme leg of that face is an inner one)
+  sol: [['tnt', 'W:x+', 0, 0], ['tnt', 'W:z-', 0, 0], ['tnt', 'F:x+', 0, 0], ['tnt', 'F:z-', 0, 0], ['tnt', 'G:x-', 0, 0], ['tnt', 'G:z-', 0, 0], ['tnt', 'E:x-', 0, 0], ['tnt', 'E:z-', 0, 0]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['W', 'F', 'G', 'E'], inner: true, altOnly: true,
+    // spec §8: 1 TNT per silo < 30 % (silos stand); 2 on diagonal legs: lean and stand; 8 outward (silos in the field, barn whole) < 85 %
+    alt: { one: { pick: 'inner1', max: 30 }, diag: { pick: 'diag', max: 50 }, outward: { pick: 'outer', max: 85 }, inner: { pick: 'inner', max: 101 } } }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5 };

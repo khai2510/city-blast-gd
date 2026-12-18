@@ -17,6 +17,7 @@ Lead chép sang `city-blast/levels-gd/U1..U5/` khi duyệt (hoặc Khai đổi l
 Chung cho cả 5 màn:
 - Pad tâm (0, 0), mọi góc toà ≤ 17.7 m; khe giữa toà ≥ 2.5 m; ≤ 450 khối / màn; toà cao nhất ≥ 30 m (chặng gỗ), toà khác ≥ 12 m (gạch ≥ 15 m).
 - Chân / cột cách nhau ≥ 5.5 m ở chỗ bài học cần "mỗi quả một chân" (tầm 1 TNT 3.8 m: < 5 m thì gãy theo cặp). U1 cố ý 4.6 m theo hàng (L1: 1 quả gãy 2 cột), 6.2 m giữa hai hàng.
+- **Số Unity (U-53, RuleBench 17/12, `unity/.loop/reports/research-20261217-u53.md`):** tầm giết 1 TNT tính từ mặt khối: gỗ 3.3 m · gạch 2.5 m (1/3 chân gạch sống sót quả của chính nó) · bê tông 1.8 m. Mỗi quả một chân: tâm–tâm ≥ 5.5 m (≤ 7 % gãy kèm). Gãy theo cặp: chỉ chắc khi mặt cột kia ≤ 3 m từ TNT (gỗ); 4.6 m tâm–tâm với TNT ở mặt ngoài: 0/5 gãy cặp → U1 cần cột gần hơn (≤ 3.8 m) hoặc bài học đặt TNT giữa hai cột.
 - Camera một luật (CAM-ONE), mở màn kết thúc ở xoay 45°; xoay camera chỉ mở ở slot 16 → **mọi chân bài học phải thấy từ góc mở màn**.
   Không toà nào đặt trên đường nhìn 45° qua chân toà khác (lỗi L3/L5 cũ). **U-46:** bố cục 5 màn đã chỉnh để chân bài học lộ 100 % ở **cả hai dấu**
   góc 45° (web +X+Z và Unity cũ −X+Z; U-12a đưa Unity về góc web). Kiểm: `python3 unity/levels-gd/occ45.py` (chiếu tia, pitch 0.36 rad, D 60/90/130 m
@@ -27,6 +28,14 @@ Chung cho cả 5 màn:
 
 ## Kế hoạch 100 màn (Khai duyệt dùng 17/12 21:00)
 Nguồn duy nhất cho thứ ra mắt, bậc và dải độ khó từng màn: Sheet Khai, tab **"Kế hoạch 100 màn"** (RULES v2 + gạch ở 4; Khó ở x4/x5/x8, Boss ở x0 từ 20, Siêu khó 55/75/85/95; màn đầu tiên có thứ mới là "Dạy"). Ô cột "Cần Khai chốt" còn mở thì giữ mặc định trong bảng.
+
+**Khai chốt 17/12 (sau 21:00):**
+- Nhiều đợt nổ ra mắt ở **màn 10** (bậc Dạy); màn 33 thành Thường.
+- Thứ tự làm: **L1–10 trước**, xong rồi lần lượt các màn còn lại **không** ra mắt cơ chế mới, theo đúng luật hiện tại.
+- 6 cơ chế mới (đá/thùng bẫy 53, thứ tự đợt 62, ray 67, tường chắn 72, tấm đúc 77, bồn 82): **Khai xem sau**. Chưa làm, chưa thêm vào game (NONEW).
+- **83–100 làm sau cùng**, bàn lại khi tới.
+
+**Khai chốt 18/12: L1–5 thắng thoải mái, độ đổ trên 90 %.** Đặt đúng lời giải thì toà đổ ≥ 90 % (ngưỡng thắng vẫn 85 %, phần dư là biên an toàn). Đo trên Unity, không lấy số web: BotBench/BENCH ≥ 10 lượt, điểm TB ≥ 90 %, không lượt nào < 85 % (thắng đợt 1 10/10). Chưa đạt thì người dựng tự tối ưu tiếp, không giao chấm. Bên chấm FAIL nếu lượt nào < 85 % hoặc TB < 90 %.
 
 ## Ba điều Khai yêu cầu bảo đảm (17/12 20:55)
 1. **Độ khó theo luật web, đo được bằng số, phân loại được.** Dùng đúng RULES §2 (bảng dải) và §9 (cổng) của bản web, đo bằng bot chạy trên vật lý Unity (U-57), không đoán:
