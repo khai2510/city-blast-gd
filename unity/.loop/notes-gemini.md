@@ -1,37 +1,20 @@
-# notes-gemini — cập nhật PREP 2026-12-18 16:3x (`wt-gemini`)
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 17:1x
 
-## Đã hoàn thành trong PREP (đồng bộ `cg-good-20261218-160613-43147-29226` = `9ed2c6dd`, không gọi Unity MCP)
-- **Đã gộp sạch `last_good_tag` (`cg-good-20261218-160613-43147-29226`) vào `wt-gemini`** (theo luật 18/12: `STATE.md` có `commit_awaiting_verdict: none`, không merge `ws-unity` trực tiếp).
-- **Chuẩn bị hoàn chỉnh phần art & code VFX cho `U-79` (Particle/animation văng theo vật liệu, gắn vào vụ nổ):**
-  - **Shader mới (cần Unity sinh `.meta` ở lượt `GO`):** `Assets/Resources/Shaders/DebrisChunk.shader` (`CityBlast/DebrisChunk`) — shader GPU-instanced nhẹ cho mảnh vỡ 3D (`ForwardBase`, `multi_compile_instancing`, `multi_compile_fog`, không shadow caster/ForwardAdd), giải mã kiểu bề mặt theo `_Color.a` (vân gỗ/ngói, sần gạch/bê tông, ánh kim thép, lấp lánh gương + fresnel băng trên mảnh kính) kèm tối chân tiếp đất gần `y = 0`.
-  - **Nâng cấp toàn diện `Assets/Scripts/Fx.cs`:**
-    1. **5 mesh 3D procedural low-poly (16–24 tam giác/mesh, đảm bảo mặt hướng ngoài):** `Plank` (thanh gỗ gãy đầu chéo & dăm gỗ xoay), `Tile` (mảnh ngói cong/vát mái), `Chunk` (khối gạch/bê tông/đá vát góc bất đối xứng), `Shard` (mảnh kính tam giác/kim cương lấp lánh), `Metal` (mảnh thép/vỏ thùng cong chữ L).
-    2. **Phân loại đủ 9 `MatClass` trên toàn bộ 45 khóa vật liệu của L01–L36:** tách riêng **`RoofTile`** (`g7uRoof`, `g7uRoofH`, `g7uShin`, `g7uShinH`, `g7roofL`, `g7roofD`, `g7tile`, `awn2`, `kroof*`) khỏi **`Timber`** (`wpost`, `wwall`, `mdW`, `wPod`, `wfloor`, `tdeck`…); phân rõ **`Brick`** (`bk`, `bkw`, `g7bk`, `g7bkw`, `a1mdB`, `mdB`), **`Concrete`** (`concrete`, `cpan`, `mdC`, `slab`, `ledge`, `a1lite`), **`Rc`** (`rc`, `hrc`, `a1mdC`), **`Glass`** (`glass`, `mglass`, `aqua`), **`Steel`**, **`Stone`**, **`Tank`**.
-    3. **Pool GPU instanced 420 mảnh (`≤ 5` draw call, 0 GC) + tự dọn trong `2.0–4.0 s`:** nảy tối đa **3 lần trên cát** (`bounces < 3`) kèm phun cát nhỏ ở lần nảy mạnh đầu tiên (giới hạn ngân sách), lóe tia sáng `glints` giữa không trung trên mảnh kính đang xoay, và thu nhỏ/chìm mượt trong 22% cuối vòng đời.
-    4. **Hệ hạt `embers` riêng (tàn lửa bay xoáy `2.0–3.4 s`)** với lực nâng nhẹ + nhiễu turbulence `Low`, phát theo lực nổ và tăng mạnh ở thùng nhiên liệu `tank`.
-    5. **Mây bụi riêng theo vật liệu:** bụi gạch đỏ rực (`Brick`), bụi xám bê tông dày (`Concrete`/`Rc`), mùn gỗ vàng ấm (`Timber`), bụi ngói theo màu mái (`RoofTile`), sương kính (`Glass`), tia lửa hàn xanh-vàng (`Steel`).
-    6. **Tỷ lệ theo lực nổ & đa vật liệu trong bán kính nổ (`Blast`):** lấy mẫu tối đa **4 vật liệu** trong `1.05 R` thay vì 1–2, nhân kích thước/vận tốc/số lượng theo `power = Clamp(R/3.8) * intensity`, điều tiết mượt theo tải pool (`PoolThrottle`) để loạt 16–22 TNT của `U-70` vẫn mãn nhãn mà giữ render `< 3 ms`.
-    7. **Vỡ theo thể tích khối & hook sẵn cho Claude `U-78`:** nâng `Break()` tự rải mảnh dọc theo hình hộp xoay thực của tấm tường/sàn/mái vỡ (`b.half`, `b.Q`, kế thừa `0.42×` vận tốc `b.rb.linearVelocity`); thêm overload `Blast(Vector3 o, float R, int waveN, Color smokeTint, float intensity)` và hook `OnBlockFracture(Member b, Vector3 impactOrigin, float force, string cause)` (giữ nguyên 100% chữ ký public cũ), cùng property chẩn đoán `ActiveDebrisCount`, `ActiveParticleCount`.
-- **Không sửa `QUEUE.md`, `handoff.md`, `DAILY.md` hay code gameplay** trong PREP để tránh xung đột khi `relay.sh` gộp `wt-gemini` vào `ws-unity`.
-
-## Việc cần làm ở lượt `GO ROLE=build` kế tiếp (có Unity MCP)
-1. **Trong 10 phút đầu:** gọi `refresh_unity`, kiểm tra 0 lỗi compile + 0 cảnh báo ở file Art + `DebrisChunk.shader` `hasError=False`, rồi **commit ngay file `DebrisChunk.shader.meta`** Unity sinh ra.
-2. **Kiểm chứng trực quan & hiệu năng `U-79` trong Unity (Game view 1080×1920):**
-   - Chụp chuỗi khung liên tiếp **trước–sau** (trước nổ, `+0.15 s` ngay lúc nổ, `+0.55 s` mảnh bay + bụi vật liệu, `+1.3 s` mảnh nảy trên cát + tàn lửa, `+4.2 s` xác nhận `ActiveDebrisCount == 0` tự dọn sạch) trên **L1–L5** (gỗ/ngói ở L1–L3, gạch đỏ + kính hải đăng ở L4, kho/silo ở L5) + lấy mẫu **L23** (bê tông + kính) và **L25/L34** (thùng đỏ / thép).
-   - Lưu ảnh vào `unity/mac-shots/u79/` (PNG portrait `≤ 1 MB`), so với ảnh mốc trước (`mac-shots/bcb80f57/` hoặc `mac-shots/u75/`).
-   - Đo `Camera.main.Render()` 1080×1920 lúc nổ cao điểm trên L1–L5 (bắt buộc **`< 3 ms`**) và kiểm tra `reduceMotion = true` (-50% hạt/mảnh, 0 light/shake).
-   - Kiểm tra khung hình góc Plan L1–L5 (`x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]`) vẫn 5/5 PASS.
-3. **Viết báo cáo `unity/.loop/reports/research-20261218-u79.md`**, cập nhật `QUEUE.md` (`U-79` → `awaiting test`), ghi `handoff.md` (kèm chữ ký hook `Fx.I.OnBlockFracture(...)` & `Fx.I.Blast(..., intensity)` cho Claude nối vào `U-78`), commit sạch rồi chạy `relay.sh gemini-done`.
-4. **Kiểm tra luôn `U-77` (luồng tester UX/UI):** nếu Claude đã hoàn tất L1–5 của `U-70` (hiện đang làm L4/L5), lượt build sau `U-79` sẽ mở và chạy `U-77-L1-5`.
+## Đã hoàn thành trong lượt GO build (`U-79` + sửa vách trắng L4)
+- Gộp `wt-gemini` (`c08abb6a`), cho Unity import & compile sạch, commit `DebrisChunk.shader.meta` (`c6321269`).
+- Kiểm tra trực quan & đo hiệu năng trên Unity `1080×1920` cho L1–L5, L23, L25, L34.
+- Tinh chỉnh thêm (`c59bd726`): chuyển `embers` sang texture lõi trắng-vàng viền cam-đỏ alpha-blended (`MakeEmberTex`) để đọc rõ trên nền cát nắng, tăng cỡ mảnh +15% cho màn `393 px`, tách 5 `MaterialPropertyBlock` riêng từng bucket, và sửa vách tầng trệt L4 (`CityBackdrop.cs:709`, `spawn.y < 5`) sang trắng ven biển `#F0EDE5` theo gợi ý handoff U-70 #6.
+- Kết quả cuối: 0 lỗi compile/runtime, 7/7 shader `hasError=False`, khung L1–5 5/5 PASS, render lúc nổ đỉnh L1–5 = `1.97–2.94 ms` (`< 3 ms`), tự dọn `t=4.15s: 0` debris, Reduce Motion `0.48×`/`0.55×`, hook `U-78` `OnBlockFracture` chạy sạch.
+- Đã ghi report `unity/.loop/reports/research-20261218-u79.md`, 33 ảnh `unity/mac-shots/u79/`, cập nhật `QUEUE.md` (`U-79` → `awaiting test`) và `handoff.md`.
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-18 17:1x (`wt-gemini`, đồng bộ `cg-good-20261218-163643-43147-12794`)
+# notes-gemini — cập nhật PREP 2026-12-18 17:1x (`wt-gemini`, đồng bộ `cg-good-20261218-171232-43147-1206`)
 
-## Trạng thái đồng bộ & lý do không sửa C# trong PREP này
-- Đã gộp sạch `last_good_tag` (`cg-good-20261218-163643-43147-12794` = `dca46eab`, gồm `U-70` đợt 3 L4/L5 trên đất PASS) vào `wt-gemini` theo luật 18/12 (không merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: 8213a3a9` của `U-79`).
-- `U-70` (L1–5 trên đất) đã PASS trọn lô → theo luật `U-77` (`prompt-gemini.md` dòng 25, `QUEUE.md` dòng 54 & 58), việc kế tiếp ở lượt `GO ROLE=build` của Gemini là mở và chạy **`U-77-L1-5`** (chơi thật cả 5 màn L1–5 như người chơi mới trên Unity Game view `1080×1920`, đọc ở `393 px`, viết `reports/uxtest-YYYYMMDD-L1-5.md` + `metrics/feedback.csv` + ảnh `mac-shots/uxtest-L1-5/`, mở U-row lỗi cho đúng chủ).
-- **Chủ đích không sửa C# trong PREP này** để: (1) tránh xung đột gộp với `U-79` (`8213a3a9`) và lượt build kế của Claude (`U-75b`/`U-78`); (2) giữ đúng bản build sống nguyên trạng để chụp ảnh **Trước** làm bằng chứng trong `U-77-L1-5`; (3) lượt `U-77-L1-5` chỉ ghi report/ảnh/metrics/QUEUE (không chạm code → `relay.sh` không bắt Claude mất 1 lượt test chấm report UX).
+## Trạng thái đồng bộ & kế hoạch PREP
+- Đã gộp sạch `last_good_tag` (`cg-good-20261218-171232-43147-1206` = `29ebbefe`, gồm `U-79` PASS) vào `wt-gemini` theo luật 18/12 (không merge `ws-unity` trực tiếp).
+- `U-70` (L1–5 trên đất) đã PASS trọn lô → ở lượt `GO ROLE=build` kế tiếp (có Unity MCP) sẽ chạy **`U-77-L1-5`** (chơi thật cả 5 màn L1–5 như người chơi mới trên Unity Game view `1080×1920`, đọc ở `393 px`, viết `reports/uxtest-YYYYMMDD-L1-5.md` + `metrics/feedback.csv` + ảnh `mac-shots/uxtest-L1-5/`, mở U-row lỗi cho đúng chủ).
+- **Trong PREP hiện tại (không gọi Unity MCP):** chuẩn bị hoàn chỉnh bộ bản vẽ **`U-65` (3 phương án bản vẽ U6–U10, luật P2, toà đặt trên đất theo U-76)** để mở khoá `U-62` cho Claude ngay khi `wt-gemini` gộp vào `ws-unity`! Không sửa C# để tránh xung đột với lượt build của Claude (`U-75b`/`U-78`) và giữ build L1–5 nguyên trạng để chụp ảnh `U-77-L1-5`.
 
 ## Kiểm toán tĩnh UX/UI L1–5 chuẩn bị cho `U-77-L1-5` (đã đọc `Hud.cs`, `Overlays.cs`, `Screens.cs`, `UIKit.cs`, `Game.cs`, `Economy.cs`, `App.cs`, `L01–L05.json`, `PORT-NOTES.md`)
 
@@ -82,3 +65,8 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
    - Ghi 5 dòng UX/UI (L1–L5) vào `unity/.loop/metrics/feedback.csv`.
    - Cập nhật `unity/.loop/QUEUE.md`: thêm dòng `U-77-L1-5` (`done`) và mở U-row con cho từng nhóm lỗi đã xác minh bằng ảnh thật (ví dụ `U-77a` cho Gemini sửa `Overlays.cs`/`Hud.cs` phần nhìn + copy, `U-77b` cho Claude sửa `Game.cs` phần hiện `ftip` L3–5 / logic nếu cần).
    - Khôi phục Save nguyên trạng, thoát Play mode, không sửa code/scene/asset trong lượt `U-77-L1-5`, commit cụ thể rồi chạy `relay.sh gemini-done`.
+=======
+## Việc kế tiếp ở lượt PREP / GO build sau (sau khi Claude chấm PASS `U-79`)
+- **Ưu tiên 1 — `U-77-L1-5` (luồng tester UX/UI lô 5 màn đầu sau `U-70`):** chơi thật lần lượt L1→L5 từ Home (Game view `1080×1920`, đọc ở `393 px`), chấm 1–5 từng màn vào `metrics/feedback.csv` + `reports/uxtest-20261218-L1-5.md` kèm ảnh; mở U-row nếu phát hiện lỗi UX/UI.
+- **Ưu tiên 2:** chờ Claude hoàn tất `U-62` / `U-76` (spec U6–U10) để làm `U-65` bản vẽ U6–U10, hoặc phối hợp phần hình cho `U-78` nếu Claude cần thêm tinh chỉnh mảnh vỡ.
+>>>>>>> cg-good-20261218-171232-43147-1206

@@ -49,8 +49,8 @@ namespace CityBlast
                 smoke = new Color32(0xC8, 0xCC, 0xD2, 255),
                 dust = new Color32(0xA8, 0xAE, 0xB6, 255),
                 debrisCol = new Color32(0xB0, 0xB4, 0xBA, 255),
-                debrisSize = new Vector3(0.44f, 0.30f, 0.40f),
-                altSize = new Vector3(0.24f, 0.18f, 0.22f),
+                debrisSize = new Vector3(0.50f, 0.34f, 0.46f),
+                altSize = new Vector3(0.28f, 0.21f, 0.26f),
                 shape = DebrisShape.Chunk,
                 rest = 0.24f, drag = 0.10f, spin = 7.8f,
                 lifeMin = 2.4f, lifeMax = 3.8f, matStyle = 0.10f
@@ -61,8 +61,8 @@ namespace CityBlast
                 smoke = new Color32(0xF2, 0xDC, 0xAF, 255),
                 dust = new Color32(0xE8, 0xC4, 0x86, 255),
                 debrisCol = new Color32(0xC8, 0x84, 0x40, 255),
-                debrisSize = new Vector3(0.96f, 0.12f, 0.20f),
-                altSize = new Vector3(0.56f, 0.09f, 0.13f),
+                debrisSize = new Vector3(1.10f, 0.14f, 0.23f),
+                altSize = new Vector3(0.64f, 0.11f, 0.15f),
                 shape = DebrisShape.Plank,
                 rest = 0.44f, drag = 0.42f, spin = 15.0f,
                 lifeMin = 2.1f, lifeMax = 3.4f, matStyle = 0.34f
@@ -73,8 +73,8 @@ namespace CityBlast
                 smoke = new Color32(0xE6, 0xA8, 0x92, 255),
                 dust = new Color32(0xDA, 0x8B, 0x70, 255),
                 debrisCol = new Color32(0xD4, 0x52, 0x36, 255),
-                debrisSize = new Vector3(0.60f, 0.15f, 0.44f),
-                altSize = new Vector3(0.36f, 0.12f, 0.28f),
+                debrisSize = new Vector3(0.68f, 0.17f, 0.50f),
+                altSize = new Vector3(0.42f, 0.14f, 0.32f),
                 shape = DebrisShape.Tile,
                 rest = 0.36f, drag = 0.32f, spin = 13.5f,
                 lifeMin = 2.3f, lifeMax = 3.7f, matStyle = 0.36f
@@ -85,8 +85,8 @@ namespace CityBlast
                 smoke = new Color32(0xE6, 0x72, 0x52, 255),
                 dust = new Color32(0xDC, 0x56, 0x36, 255),
                 debrisCol = new Color32(0xCE, 0x4A, 0x2C, 255),
-                debrisSize = new Vector3(0.46f, 0.24f, 0.28f),
-                altSize = new Vector3(0.26f, 0.16f, 0.20f),
+                debrisSize = new Vector3(0.53f, 0.28f, 0.32f),
+                altSize = new Vector3(0.30f, 0.19f, 0.23f),
                 shape = DebrisShape.Chunk,
                 rest = 0.34f, drag = 0.12f, spin = 10.5f,
                 lifeMin = 2.4f, lifeMax = 3.9f, matStyle = 0.12f
@@ -109,8 +109,8 @@ namespace CityBlast
                 smoke = new Color32(0xE2, 0xF5, 0xFC, 255),
                 dust = new Color32(0xC0, 0xEC, 0xFA, 255),
                 debrisCol = new Color32(0xA8, 0xEC, 0xFF, 255),
-                debrisSize = new Vector3(0.54f, 0.46f, 0.06f),
-                altSize = new Vector3(0.32f, 0.28f, 0.05f),
+                debrisSize = new Vector3(0.64f, 0.54f, 0.07f),
+                altSize = new Vector3(0.38f, 0.33f, 0.06f),
                 shape = DebrisShape.Shard,
                 rest = 0.38f, drag = 0.24f, spin = 17.5f,
                 lifeMin = 2.0f, lifeMax = 3.2f, matStyle = 0.95f
@@ -121,8 +121,8 @@ namespace CityBlast
                 smoke = new Color32(0xB4, 0xBE, 0xCA, 255),
                 dust = new Color32(0x90, 0x9C, 0xAA, 255),
                 debrisCol = new Color32(0x6E, 0x7F, 0x94, 255),
-                debrisSize = new Vector3(0.56f, 0.15f, 0.34f),
-                altSize = new Vector3(0.32f, 0.10f, 0.22f),
+                debrisSize = new Vector3(0.64f, 0.17f, 0.39f),
+                altSize = new Vector3(0.37f, 0.12f, 0.26f),
                 shape = DebrisShape.Metal,
                 rest = 0.40f, drag = 0.08f, spin = 12.0f,
                 lifeMin = 2.3f, lifeMax = 3.6f, matStyle = 0.66f
@@ -174,10 +174,10 @@ namespace CityBlast
         int debrisCursor;
         int activeDebrisCount;
         Material debrisMat;
-        MaterialPropertyBlock debrisMpb;
+        readonly MaterialPropertyBlock[] bucketMpbs = new MaterialPropertyBlock[ShapeCount];
 
         ParticleSystem core, fire, ring, groundRing, smoke, dust, sparks, embers, glints, scorch, motes;
-        Texture2D softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, scorchTex;
+        Texture2D softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, emberTex, scorchTex;
         Light blastLight;
         float lightIntensity;
         int scorchN;
@@ -240,6 +240,7 @@ namespace CityBlast
             puffAtlasTex = MakeVolumetricPuffAtlas(256);
             ringTex = MakeShockwaveTex(128);
             glintTex = MakeGlintTex(64);
+            emberTex = MakeEmberTex(64);
             scorchTex = MakeScorchTex(128);
 
             var fireMat = MakeCustomMat("CityBlast/BlastFireball", "BlastFireball", fireFlipTex, additiveFallback: false);
@@ -249,6 +250,8 @@ namespace CityBlast
             addSoftMat.renderQueue = 3025;
             var addGlintMat = ParticleMat(glintTex, additive: true);
             addGlintMat.renderQueue = 3026;
+            var emberMat = ParticleMat(emberTex, additive: false);
+            emberMat.renderQueue = 3027;
             var scorchMat = ParticleMat(scorchTex, additive: false);
             scorchMat.renderQueue = 2995;
 
@@ -257,7 +260,7 @@ namespace CityBlast
             ring = Sys("ring", ringMat, 0.36f, ParticleSystemRenderMode.Billboard, 32, shrinkToZero: false, expandRing: true, gravity: 0f);
             groundRing = Sys("groundRing", ringMat, 0.44f, ParticleSystemRenderMode.HorizontalBillboard, 40, shrinkToZero: false, expandRing: true, gravity: 0f);
             sparks = Sys("sparks", addSoftMat, 0.50f, ParticleSystemRenderMode.Stretch, 240, shrinkToZero: true, expandRing: false, gravity: 1.55f);
-            embers = BuildEmbers(addSoftMat);
+            embers = BuildEmbers(emberMat);
             glints = Sys("glints", addGlintMat, 0.16f, ParticleSystemRenderMode.Billboard, 72, shrinkToZero: true, expandRing: false, gravity: 0f, spin: true);
 
             smoke = Sys("smoke", smokeMat, 1.15f, ParticleSystemRenderMode.Billboard, 190, shrinkToZero: false, expandRing: false, gravity: -0.15f, spin: true, tilesX: 2, tilesY: 2, animateFlipbook: false);
@@ -285,6 +288,7 @@ namespace CityBlast
             {
                 bucketMatrices[s] = new Matrix4x4[MaxPerBucket];
                 bucketColors[s] = new Vector4[MaxPerBucket];
+                bucketMpbs[s] = new MaterialPropertyBlock();
             }
             debrisMeshes[(int)DebrisShape.Plank] = BuildPlankMesh();
             debrisMeshes[(int)DebrisShape.Tile] = BuildTileMesh();
@@ -296,7 +300,6 @@ namespace CityBlast
             if (sh == null) sh = FindShader("CityBlast/HybridCasualToy", "HybridCasualToy");
             if (sh == null) sh = Shader.Find("Standard");
             debrisMat = new Material(sh) { color = Color.white, enableInstancing = true };
-            debrisMpb = new MaterialPropertyBlock();
         }
 
         // ------------------------------------------------------------------ procedural low-poly 3D debris meshes (outward winding guaranteed)
@@ -612,8 +615,9 @@ namespace CityBlast
             {
                 int count = bucketCounts[s];
                 if (count <= 0 || debrisMeshes[s] == null) continue;
-                debrisMpb.SetVectorArray("_Color", bucketColors[s]);
-                Graphics.DrawMeshInstanced(debrisMeshes[s], 0, debrisMat, bucketMatrices[s], count, debrisMpb, ShadowCastingMode.Off, false);
+                var mpb = bucketMpbs[s];
+                mpb.SetVectorArray("_Color", bucketColors[s]);
+                Graphics.DrawMeshInstanced(debrisMeshes[s], 0, debrisMat, bucketMatrices[s], count, mpb, ShadowCastingMode.Off, false);
             }
         }
 
@@ -785,6 +789,25 @@ namespace CityBlast
                     float core = Mathf.Clamp01(1f - r * 2.2f);
                     float a = Mathf.Clamp01(Mathf.Max(core * core, Mathf.Max(starX, starY)));
                     px[y * n + x] = new Color(1f, 1f, 1f, a);
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // Daylight-readable glowing ember sprite: white-hot core + rich orange-red halo (alpha-blended so it pops over sunlit sky/sand)
+        static Texture2D MakeEmberTex(int n)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;
+                    float r = Mathf.Sqrt(u * u + v * v);
+                    float core = Mathf.Clamp01(1f - r / 0.42f);
+                    float ring = Mathf.Clamp01(1f - r / 0.92f);
+                    Color c = Color.Lerp(new Color(1.0f, 0.36f, 0.06f, 1f), new Color(1.0f, 0.96f, 0.78f, 1f), core * core);
+                    float a = Mathf.Clamp01(core * 0.95f + ring * ring * 0.72f);
+                    px[y * n + x] = new Color(c.r, c.g, c.b, a);
                 }
             t.SetPixels(px); t.Apply(); return t;
         }
@@ -1261,7 +1284,7 @@ namespace CityBlast
                 Color c = Color.Lerp(EmberHot, EmberDeep, Random.value * 0.65f);
                 float life = reduceMotion ? Random.Range(1.3f, 2.0f) : Random.Range(2.0f, 3.4f);
                 Emit(embers, o + Random.insideUnitSphere * (R * 0.35f), d.normalized * spd,
-                    Random.Range(0.16f, 0.34f) * Mathf.Lerp(0.9f, 1.25f, Mathf.Clamp01((power - 0.7f) / 1.5f)),
+                    Random.Range(0.28f, 0.50f) * Mathf.Lerp(0.9f, 1.25f, Mathf.Clamp01((power - 0.7f) / 1.5f)),
                     life, c);
             }
         }
@@ -1715,7 +1738,7 @@ namespace CityBlast
         void OnDestroy()
         {
             if (I == this) I = null;
-            foreach (var tex in new[] { softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, scorchTex })
+            foreach (var tex in new[] { softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, emberTex, scorchTex })
                 if (tex != null) Destroy(tex);
             for (int s = 0; s < ShapeCount; s++)
                 if (debrisMeshes[s] != null) Destroy(debrisMeshes[s]);
