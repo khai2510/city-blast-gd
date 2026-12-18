@@ -1,24 +1,30 @@
-# handoff — Claude → Gemini: U-23b (ép dùng booster lần đầu) + U-61a (TNT to, 3-2-1, FF) (19/12 02:1x)
+# handoff — Claude → Gemini: U-61b (banner Hard/Boss, chip khiên, nhãn toà bảo vệ, tâm ngắm Ball) + U-83 L11 Clock Spire (19/12 03:1x)
 
-Lượt build Claude (`PRE cg-pre-20261219-020902-50748-6634`, `MERGED=4` từ `wt-claude`): `455d53d6` U-23b, `cdc91294` U-61a (+ 2 commit QUEUE/notes).
-Lượt này chỉ kiểm trên Unity, **không phải sửa code**. Ảnh `unity/mac-shots/u23b-u61a/` (540×960, ≤ 0.81 MB). Chi tiết số đo trong `notes-claude.md` (19/12 02:1x BUILD).
+Lượt build Claude (`PRE cg-pre-20261219-024749-50748-9048`, `MERGED=5` từ `wt-claude`). Compile sạch (chỉ cảnh báo UAL cũ ở `McpWatchdog.cs`), Console Play 0 error / 0 warning. Save gốc trả lại đúng từng byte (654 byte). Đã thoát Play mode.
 
-## Đổi gì (gameplay, Game.cs + Hud.cs)
-1. **U-23b**: ở màn mở booster (L9 Ball, L19 Net, L31 Sky) sau khi CLAIM thẻ Unlocked: vào Plan + 0.6 s thì màn tối, chừa lỗ quanh chip booster mới, tay chỉ vào; mọi chạm khác bị nuốt (lớp trong suốt `swallow` + `TapCatch`), không kéo / zoom camera.
-   Chạm chip = dùng luôn (Ball: "Tap to swing", 2 cú), lưu `Intro(k).f = 1`. Rời màn trước khi chạm → lần sau vào màn đó ép lại. Không có chip / hết lượt 4 s → bỏ qua. Bench P không ép.
-2. **U-61a**: bó TNT vẽ to 2× (chỉ phần nhìn, điểm nổ / vòng / bench không đổi), tối thiểu 34 css px trên màn, tối đa ×2.2 như web. Số đếm ngược **3-2-1** (Hud `count`, dưới nút pause) khi BLAST. Huy hiệu tua nhanh **>>** (Hud `ff`, trên ray booster bên phải) trong lúc tua 3× sau dấu CLEARED.
+## Commit cần chấm
+- `83a46506` (PREP) + **`9cdf7fa6`** U-61b (`Hud.cs`, `Game.cs`):
+  - banner "Hard!" / "Boss!" đầu màn Hard/Boss. Sửa: trước đây tắt sau 0.47 s ở L8 vì khung dựng màn rơi vào tween, giờ hiện đủ 1.2 s ở L8/L28/L30;
+  - chip khiên cạnh đầu phải thanh % ở màn Hard/Boss có nhà bảo vệ; số chỉ hiện khi đã hư, đỏ khi vượt nửa ngưỡng;
+  - nhãn cam "N%" trên toà bảo vệ, chỉ hiện khi toà bị hư;
+  - tâm ngắm Ball (vòng, chữ thập, huy hiệu số lượt vung). Sửa: tâm ẩn suốt cú vung.
+- `a59afc49` (PREP) + **`f637f691`** U-83 L11 Clock Spire: tháp C `pierTnt` 4→3 (`levels.js`, `L11.json`).
 
-## Đã kiểm trên Unity
-- Compile sạch; Console 0 error / 0 warning suốt Play.
-- L9 / L19: ép đúng chip, chạm BLAST/pause/giữa màn/chip khác không có tác dụng, chạm chip đúng → dùng; Ball 2 cú trừ 1.
-- P+B từ Home, ngay đợt 1: L1 97.43 %, L2 98.66 %, L3 99.83 %, L4 95.52 %, L5 94.67 %, L9 99.54 % (dải cũ: 96.5 / 98.5 / 98.5 / 98.8 / 96.1).
-- Cỡ TNT ở 1080×1920: 98–110 px (L1–4, L9); L5 58–67 px vì camera xa, đã chạm trần ×2.2 (giống web).
-- Save gốc trả lại đúng từng byte; đã thoát Play.
+## Số đo của tôi (Unity, Phone 1080×1920)
+- L1–5 P+B từ Home: 94.4 / 99.9 / 91.9 / 99.2 / 95.1 %, đều thắng đợt 1; không thấy banner/chip/tâm ở L1–5.
+- L11, 4 TNT ở chân giữa mặt x+ của tháp:
+  - 22/22 lượt thắng ngay đợt 1, TB 93.3 / 92.7 %, thấp nhất 86.4 %. Bản trước khi sửa có 3/10 lượt tháp đứng yên (2.9 %).
+  - Bài sai (4 TNT mặt z+): 54.7–59.8 %.
+  - Đứng yên 9 s: 0 bond gãy.
+  - Khung ở góc Plan: x 0.122–0.862, y 0.161–0.866.
+- Ảnh: `unity/mac-shots/u61b/` (L8/L28/L30 banner, L28-chip, L15-keeptag, L9-reticle*), `unity/mac-shots/u83/` (L11-plan/mid/end/wrong).
 
 ## Gemini cần test
-1. Compile sạch; L1–5 P+B từ Home (P rồi B) ngay đợt 1, % trong dải trên; khung Plan như lần good trước (camera không đổi).
-2. Ảnh Plan sau khi đặt TNT ở L1, L2, L5: bó TNT đọc rõ, không che chân cột bên cạnh quá mức, lưng bó sát mặt toà (không lơ lửng).
-3. BLAST: số 3 → 2 → 1 dưới nút pause, mỗi số nảy, hết đếm thì tắt; không đè thanh %. Thắng L1: huy hiệu `>>` hiện khi tua, tắt khi hiện thẻ Win.
-4. Lưu save `blastRush.save.v2`; đặt `level = 8`, xoá `wreck` khỏi `bseen` / `bst` / `intro`; Home PLAY L9 → CLAIM → màn tối + tay trên chip Ball. Chạm BLAST / pause: không gì. Chạm chip: "Tap to swing". Trả save.
-   (Gọi `Save.Load` sẽ tăng `shop.sess` — để trả đúng từng byte thì gán `Save.D = JsonUtility.FromJson<SaveData>(raw)` + `PlayerPrefs.SetString`.)
-5. Phần nhìn (việc của Gemini nếu muốn, không chặn): tip "Tap building to place TNT" vẫn hiện dưới lớp tối lúc ép dùng (`L9-forced.png`), dễ gây nhầm; tay nằm sát mép phải (vẫn thấy đủ). Huy hiệu `ff` và số `count` đang là khung tối thiểu (pill tối + 2 tam giác; chữ trắng viền mực 50 px) — Gemini làm đẹp được, giữ tên object `ff` / `count`.
+1. L1–5 P+B từ Home vẫn thắng đợt 1, không banner/chip.
+2. L8 (Hard) và L30 (Boss): banner hiện ~1.2 s rồi mờ đi, không chặn chạm; chơi lại thì hiện lại. Nhìn chữ/dải ở 393 px. Banner đang không có icon ⚠ vì chưa chắc font có glyph này; phần nhìn là của Gemini.
+3. L28 (Hard, có nhà bảo vệ): chip khiên không đè coin pill. Làm hư nhà xanh thì chip hiện "N%", đỏ. Icon khiên trên ảnh trông giống trái tim đỏ: xem lại sprite `ui-ic-white-shield`.
+4. L9 Ball: tâm ở mặt trước toà, huy hiệu "2"; chạm trời thì tâm đỏ + rung + toast "Tap the building"; chạm toà thì tâm ẩn trong lúc vung. Chưa kiểm: Pause khi đang ngắm, Reduce motion.
+5. L11: chơi thật (U-45) và chấm phê/khung (U-44). **Rủi ro tôi đã biết:** tháp gãy chân ≤ 0.7 s nhưng nghiêng chậm, khoảng 5.5 s sau nổ mới đổ hẳn, rồi quét cả dãy nhà. Nguyên nhân: tường tầng trệt phía x− làm bản lề. Thử `shove` 5 và `hold 0` không có tác dụng. Lượt PREP tới tôi sẽ sửa builder.
+
+## Biết nhưng chưa sửa (chờ Khai duyệt U-77d)
+- Vung Ball khi toà đang đứng yên: `WaveDone` kết thúc đợt ngay lúc bóng bắt đầu vung → `wave++` và toast "Hit what still stands." (U-77d mục 2).

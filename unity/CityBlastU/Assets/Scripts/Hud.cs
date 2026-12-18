@@ -29,6 +29,21 @@ namespace CityBlast
         RectTransform blastGlowR;
         UnityEngine.UI.Text countT;   // U-61a: web #count (3-2-1)
         RectTransform ffR;            // U-61a: web #ff (fast-forward badge)
+        // U-61b: web #hardBan (Hard / Boss banner at the level start), #feelRules .k (the protected-building chip by the
+        // meter on Hard / Boss levels), .shield (a damage % tag over each hit protected building), #bRet (the Ball reticle)
+        RectTransform banR, keepR, retR, retBadgeR, tagLayer;
+        CanvasGroup banCg;
+        Coroutine banCo;
+        UnityEngine.UI.Image keepBg, keepRing, keepIc, retRing;
+        UnityEngine.UI.Text keepN, retN;
+        readonly List<UnityEngine.UI.Image> retLines = new List<UnityEngine.UI.Image>();
+        readonly List<RectTransform> keepTags = new List<RectTransform>();
+        readonly List<UnityEngine.UI.Text> keepTagN = new List<UnityEngine.UI.Text>();
+        Color keepRingCol;
+        string keepTxt;
+        bool keepBadNow, retBadNow;
+        float retShakeT = -1f;
+        Vector2 retPos;
         Color baseVignette, vignetteTarget;
         UnityEngine.UI.Button blastBtn;
         public readonly Dictionary<string, UnityEngine.UI.Button> chips = new Dictionary<string, UnityEngine.UI.Button>();
@@ -248,6 +263,8 @@ namespace CityBlast
             countT.horizontalOverflow = HorizontalWrapMode.Overflow; countT.verticalOverflow = VerticalWrapMode.Overflow;
             UI.Place(countT.rectTransform, new Vector2(0, 1), new Vector2(36f, -66f), new Vector2(61f, 58f), new Vector2(0.5f, 1));
 
+            BuildU61b(band, isHard, isBoss);
+
             captionT = UI.Txt("caption", col, "", 66, C.Timber, true, TextAnchor.MiddleCenter, C.Ink, 7.5f);
             UI.Place(captionT.rectTransform, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(368, 92));
         }
@@ -415,6 +432,215 @@ namespace CityBlast
         // U-61a: the fast-forward badge, on while the rest of the fall plays 3x after the stamp
         public void FastBadge(bool on) { if (ffR != null) ffR.gameObject.SetActive(on); }
 
+        // ------------------------------------------------------------------ U-61b (logic + a plain look; Gemini owns the look)
+        void BuildU61b(RectTransform band, bool isHard, bool isBoss)
+        {
+            keepTags.Clear(); keepTagN.Clear(); retLines.Clear();
+            keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
+            if (banCo != null) { UI.Stop(banCo); banCo = null; }
+
+            // web #hardBan: at 24 % from the top, the play column's width, a purple (Boss: orange) band that fades out at its
+            // top and bottom edges, 44 px gold-top text with the Hard / Boss outline. Hidden until HardBanner.
+            var banCol = isBoss ? new Color(C.Orange.r, C.Orange.g, C.Orange.b, 0.94f) : new Color(C.Hard.r, C.Hard.g, C.Hard.b, 0.92f);
+            var ban = UI.Img("hardBan", col, null, banCol);
+            ban.sprite = BandSprite(); ban.type = UnityEngine.UI.Image.Type.Simple; ban.raycastTarget = false;
+            banR = ban.rectTransform;
+            banR.anchorMin = new Vector2(0, 0.76f); banR.anchorMax = new Vector2(1, 0.76f); banR.pivot = new Vector2(0.5f, 1f);
+            banR.anchoredPosition = Vector2.zero; banR.sizeDelta = new Vector2(0, 76f);
+            banCg = ban.gameObject.AddComponent<CanvasGroup>(); banCg.alpha = 0f; banCg.blocksRaycasts = false; banCg.interactable = false;
+            // web text "⚠ Hard! ⚠": the warning sign is left out (not sure the headline font has the glyph; Gemini may add icons)
+            var bt = UI.Txt("t", banR, isBoss ? "Boss!" : "Hard!", 44, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, isBoss ? C.BossOl : C.HardOl, 8f);
+            bt.horizontalOverflow = HorizontalWrapMode.Overflow;
+            UI.Stretch(bt.rectTransform, 0f, 4f, 0f, 6f);
+            ban.gameObject.SetActive(false);
+
+            // web #feelRules .k (Q8, Hard / Boss levels with protected buildings): a cream chip with the shield beside the
+            // meter's right end (meter.right + 8, centred on the meter), the number only once something is damaged
+            keepRingCol = isBoss ? C.Orange : C.Hard;
+            keepRing = UI.Img("keepRules", band, "ui-pill-cream", keepRingCol);
+            keepRing.raycastTarget = false;
+            keepR = keepRing.rectTransform;
+            UI.Place(keepR, new Vector2(0.5f, 1), new Vector2(122f + 8f - 2.5f, -66f + 2.5f), new Vector2(31f, 31f), new Vector2(0, 1));
+            keepBg = UI.Img("bg", keepR, "ui-pill-cream");
+            keepBg.raycastTarget = false;
+            UI.Stretch(keepBg.rectTransform, 2.5f, 2.5f, 2.5f, 2.5f);
+            keepIc = UI.Img("ic", keepR, "ui-ic-white-shield", C.Ink);
+            keepIc.type = UnityEngine.UI.Image.Type.Simple; keepIc.preserveAspect = true; keepIc.raycastTarget = false;
+            UI.Place(keepIc.rectTransform, new Vector2(0, 0.5f), new Vector2(7f, 0), new Vector2(17f, 17f), new Vector2(0, 0.5f));
+            keepN = UI.Txt("n", keepR, "", 12, C.Ink, false, TextAnchor.MiddleLeft);
+            keepN.font = UI.bodyBold; keepN.horizontalOverflow = HorizontalWrapMode.Overflow;
+            UI.Place(keepN.rectTransform, new Vector2(0, 0.5f), new Vector2(25f, 0), new Vector2(40f, 20f), new Vector2(0, 0.5f));
+            keepR.gameObject.SetActive(false);
+
+            // web .shield (ui2: only once hit): the per-building damage tags, under the HUD column
+            tagLayer = UI.Full("keepTags", root);
+            tagLayer.SetSiblingIndex(col.GetSiblingIndex());
+
+            // web #bRet: 72 px ring (white 4 px border, ink 3 px outside and inside), a white cross 14 px past the ring, a coral
+            // dot, the blue "swings left" badge at its top right; red + a shake on a refused tap; pulses 1 -> 1.08 in 1.2 s
+            retR = UI.Node("bRet", root);
+            UI.Place(retR, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(72f, 72f), new Vector2(0.5f, 0.5f));
+            retRing = UI.Img("ring", retR, null, Color.white);
+            retRing.sprite = RingSprite(); retRing.type = UnityEngine.UI.Image.Type.Simple; retRing.raycastTarget = false;
+            UI.Place(retRing.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(78f, 78f));
+            var inkC = C.Hex("#2B2140");
+            for (int k = 0; k < 2; k++)
+            {
+                var ln = UI.Rect(k == 0 ? "v" : "h", retR, Color.white);
+                ln.raycastTarget = false;
+                UI.Place(ln.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, k == 0 ? new Vector2(4f, 100f) : new Vector2(100f, 4f));
+                var o = ln.gameObject.AddComponent<UnityEngine.UI.Outline>();
+                o.effectColor = inkC; o.effectDistance = new Vector2(2f, -2f);
+                retLines.Add(ln);
+            }
+            var dot = UI.Img("i", retR, "ui-dot-red");
+            dot.type = UnityEngine.UI.Image.Type.Simple; dot.preserveAspect = true; dot.raycastTarget = false;
+            UI.Place(dot.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f));
+            var bb = UI.Img("b", retR, "ui-pill-cream", C.Hex("#2F7CF6"));
+            bb.raycastTarget = false;
+            retBadgeR = bb.rectTransform;
+            UI.Place(retBadgeR, new Vector2(1, 1), new Vector2(30f, 26f), new Vector2(30f, 30f), new Vector2(1, 1));
+            var bo = bb.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            bo.effectColor = inkC; bo.effectDistance = new Vector2(2f, -2f);
+            retN = UI.Txt("n", retBadgeR, "", 20, Color.white, true, TextAnchor.MiddleCenter);
+            UI.Stretch(retN.rectTransform);
+            retR.gameObject.SetActive(false);
+        }
+
+        // web startLevel (isHard && !manual): the banner shows on every start of a Hard / Boss level. As released the
+        // hardIn animation is replaced by fadeOnly for everyone: full for 80 % of 1.2 s, then it fades out.
+        public void HardBanner(bool on)
+        {
+            if (banR == null) return;
+            if (banCo != null) { UI.Stop(banCo); banCo = null; }
+            banR.gameObject.SetActive(on);
+            if (!on) return;
+            banCg.alpha = 1f;
+            banCo = UI.Run(BanRun(banCg, banR));
+        }
+        IEnumerator BanRun(CanvasGroup g, RectTransform r)
+        {
+            // HardBanner is called from Game.Begin, in the frame that builds the level: skip that frame, else its whole build
+            // time lands in the tween's first delta (L8 editor: the banner was gone after 0.47 s instead of 1.2 s)
+            yield return null;
+            yield return UI.Tween(1.2f, x => { if (g != null) g.alpha = x < 0.8f ? 1f : 1f - (x - 0.8f) / 0.2f; });
+            if (r != null) r.gameObject.SetActive(false);
+            if (r == banR) banCo = null;
+        }
+
+        public void KeepRules(bool on)
+        {
+            if (keepR == null) return;
+            keepR.gameObject.SetActive(on);
+            keepTxt = null; keepBadNow = false;
+            KeepLive(0f, 1f);
+        }
+
+        // web q8Rules: "N%" only once a protected part is hurt; red past half the allowed share (the old #collat .bad test)
+        public void KeepLive(float cl, float km)
+        {
+            if (keepR == null || !keepR.gameObject.activeSelf) return;
+            int v = Mathf.RoundToInt(cl * 100f);
+            string t = v > 0 ? v + "%" : "";
+            bool bad = v > Mathf.RoundToInt(km * 100f) * 0.5f;
+            if (t == keepTxt && bad == keepBadNow) return;
+            keepTxt = t; keepBadNow = bad;
+            keepN.text = t;
+            keepR.sizeDelta = new Vector2(v > 0 ? 32f + 7f * t.Length : 31f, 31f);
+            var red = C.Hex("#A8161B");
+            keepRing.color = bad ? red : keepRingCol;
+            keepBg.color = bad ? C.Hex("#FFD5CC") : Color.white;
+            keepIc.color = bad ? red : C.Ink;
+            keepN.color = bad ? red : C.Ink;
+        }
+
+        // web .shield under ui2: an orange "N%" pill over protected building i, only once it is hit (screen = its anchor)
+        public void KeepTag(int i, bool on, Vector2 screen, int pct)
+        {
+            if (tagLayer == null || i < 0) return;
+            while (keepTags.Count <= i)
+            {
+                var bg = UI.Img("keep" + keepTags.Count, tagLayer, "ui-pill-cream", C.Orange);
+                bg.raycastTarget = false;
+                var r = bg.rectTransform;
+                UI.Place(r, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 24f));
+                var t = UI.Txt("n", r, "", 16, Color.white, false, TextAnchor.MiddleCenter);
+                t.font = UI.bodyBold;
+                UI.Stretch(t.rectTransform, 4f, 0f, 4f, 0f);
+                r.gameObject.SetActive(false);
+                keepTags.Add(r); keepTagN.Add(t);
+            }
+            var tag = keepTags[i];
+            if (tag == null) return;
+            if (tag.gameObject.activeSelf != on) tag.gameObject.SetActive(on);
+            if (!on) return;
+            Vector2 p;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(tagLayer, screen, null, out p);
+            tag.anchoredPosition = p;
+            string s = pct + "%";
+            if (keepTagN[i] != null && keepTagN[i].text != s) keepTagN[i].text = s;
+        }
+
+        // the Ball reticle at a screen point; bad = a refused tap (red); n = swings left
+        public void Reticle(bool on, Vector2 screen, bool bad, int n)
+        {
+            if (retR == null) return;
+            if (retR.gameObject.activeSelf != on) retR.gameObject.SetActive(on);
+            if (!on) { retShakeT = -1f; return; }
+            Vector2 p;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screen, null, out p);
+            retPos = p;
+            if (retShakeT < 0f) retR.anchoredPosition = p;
+            if (bad != retBadNow)
+            {
+                retBadNow = bad;
+                var c = bad ? C.Hex("#FF5A3C") : Color.white;
+                retRing.color = c;
+                foreach (var l in retLines) if (l != null) l.color = c;
+            }
+            string s = n.ToString();
+            if (retN.text != s) retN.text = s;
+        }
+        public void RetShake() { retShakeT = 0f; }
+
+        static Sprite bandSpr, ringSpr;
+        // 0 -> 1 over the bottom 22 %, 1 -> 0 over the top 22 % (web: the banner's linear-gradient)
+        static Sprite BandSprite()
+        {
+            if (bandSpr != null) return bandSpr;
+            const int h = 64;
+            var t = new Texture2D(4, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[4 * h];
+            for (int y = 0; y < h; y++)
+            {
+                float v = (y + 0.5f) / h, a = v < 0.22f ? v / 0.22f : v > 0.78f ? (1f - v) / 0.22f : 1f;
+                for (int x = 0; x < 4; x++) px[y * 4 + x] = new Color(1f, 1f, 1f, a);
+            }
+            t.SetPixels(px); t.Apply();
+            bandSpr = Sprite.Create(t, new Rect(0, 0, 4, h), new Vector2(0.5f, 0.5f));
+            return bandSpr;
+        }
+        // the reticle ring over 78 css px: ink 36-39 px from the centre, white 32-36, ink 29-32 (web border + box-shadows)
+        static Sprite RingSprite()
+        {
+            if (ringSpr != null) return ringSpr;
+            const int n = 128;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[n * n];
+            var ink = C.Hex("#2B2140");
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = new Vector2(x + 0.5f - n * 0.5f, y + 0.5f - n * 0.5f).magnitude / (n * 0.5f) * 39f;
+                    float a = Mathf.Clamp01((39f - d) * 1.6f) * Mathf.Clamp01((d - 29f) * 1.6f);
+                    var c = d > 36f || d < 32f ? ink : Color.white;
+                    px[y * n + x] = new Color(c.r, c.g, c.b, a);
+                }
+            t.SetPixels(px); t.Apply();
+            ringSpr = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+            return ringSpr;
+        }
+
         public void Flash(float a) { flashV = Mathf.Max(flashV, Mathf.Min(Save.D.rm ? 0.10f : 0.22f, a)); }
         public void Vignette(bool on) { vignetteTarget = on ? new Color(0.05f, 0.03f, 0.1f, 0.50f) : baseVignette; }
 
@@ -439,6 +665,21 @@ namespace CityBlast
         {
             if (flash != null) { flashV *= Mathf.Pow(0.006f, Time.unscaledDeltaTime); flash.color = new Color(1, 0.96f, 0.84f, flashV); }
             if (vignette != null) vignette.color = Color.Lerp(vignette.color, vignetteTarget, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
+            // U-61b: the reticle's pulse (web bret, off under Reduce motion) and the refused-tap shake (web bshake, 0.3 s)
+            if (retR != null && retR.gameObject.activeSelf)
+            {
+                float sx = 0f;
+                if (retShakeT >= 0f)
+                {
+                    retShakeT += Time.unscaledDeltaTime;
+                    float x = retShakeT / 0.3f;
+                    if (x >= 1f) retShakeT = -1f;
+                    else sx = x < 0.25f ? -8f * x / 0.25f : x < 0.75f ? Mathf.Lerp(-8f, 8f, (x - 0.25f) / 0.5f) : 8f * (1f - x) / 0.25f;
+                }
+                retR.anchoredPosition = retPos + new Vector2(sx, 0f);
+                float pul = Save.D.rm || retShakeT >= 0f ? 0f : 0.04f * (1f - Mathf.Cos(Time.unscaledTime * Mathf.PI * 2f / 1.2f));
+                retR.localScale = Vector3.one * (1f + pul);
+            }
             if (meter != null && meter.gameObject.activeSelf && Mathf.Abs(meterTargetPct - meterShownPct) > 0.0005f)
             {
                 meterShownPct = Mathf.Lerp(meterShownPct, meterTargetPct, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));

@@ -378,4 +378,30 @@ const U10 = {
         ['tnt', 'M:z+', 0, 2], ['tnt', 'M:z+', 0, 2], ['tnt', 'N:z+', 0, 2], ['tnt', 'N:z+', 0, 2], ['tnt', 'M:z+', 0, 4], ['tnt', 'N:z+', 0, 4]] },
     occInfo: 'L10: the tower piers are meant to hide behind the market at the opening view (spec §4); U (T2) x+ shows past the market end (one wave still cannot win: T stands)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10 };
+// U-83 L11 Clock Spire (spec unity/levels-gd/U11, PA1; rest level after L10, 22 TNT, sample ~4-8). L6's recipe with a square Gothic
+// clock tower: the tower C (46 m: 34 m shaft, a heavy clock room as its own body group, a slate spire) at the head of a row of three
+// brick town houses running +x; four TNT on its x+ mid pier and it falls +x down the row. Layout moved from the spec table so that the
+// x+ mid pier's screen column (x - z = -8) is clear of house P's front-left corner (-4.5, 2.5: -7.0): the tower at z 0, the row at
+// z -1.5, P 3.5 m from the tower (spec 2.5-4.5), the houses a little narrower (P 7 x 8, Q / R 6.4 x 8: R's far corner 16.9 m <= 17.7).
+// Web ids are one letter: C = tower, P / Q / R = R1 / R2 / R3 of the spec.
+const U11 = {
+  name: 'Clock Spire', bp: 'U11', slot: 11, tier: 'R', f: 9, kind: 'scene', hero: 'C,P,Q,R', heroId: 'U-U11', teaches: 'sweep',
+  target: 0.85, yaw: 0, d: 1,
+  base: { C: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs, rest: a square Gothic brick clock tower with a heavy clock room and a slate spire at the head of a row of brick town houses; four TNT on its mid pier on the row side and it falls down the row',
+  parts: [
+    { id: 'C', kind: 'g7uClockSpire', x: -12, z: 0, hx: 4.0, hz: 4.5, cols: 4, bg0: 161 },
+    { id: 'P', kind: 'g7uBrickHouse', x: -1, z: -1.5, hx: 3.5, hz: 4.0, fh: 5.5, ns: 2, bg: 163, awn: 0xD0392E },
+    { id: 'Q', kind: 'g7uBrickHouse', x: 6.0, z: -1.5, hx: 3.2, hz: 4.0, fh: 5.0, ns: 2, bg: 164, awn: 0x2F5E8E, chimney: 1.0 },
+    { id: 'R', kind: 'g7uBrickHouse', x: 12.8, z: -1.5, hx: 3.2, hz: 4.0, fh: 5.0, ns: 2, bg: 165, awn: 0x2E7D5B }
+  ],
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Drop the tower onto the row!',
+  ftip: 'Tip the clock tower onto the row.',
+  // C:x+ floor 0 = the tower's right piers, z descending: [0] front, [1] mid, [2] back; the mid one x 4
+  sol: [['tnt', 'C:x+', 0, 1], ['tnt', 'C:x+', 0, 1], ['tnt', 'C:x+', 0, 1], ['tnt', 'C:x+', 0, 1]],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['C'], wrong: ['P', 'Q', 'R'], other: true, occInfo: 'L11: only the back x+ pier of the tower can sit behind house P; the lesson piers (front, mid) show' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11 };

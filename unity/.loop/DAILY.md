@@ -194,3 +194,8 @@
 2026-12-19 02:16 | claude |  | done | build MERGED=4: U-23b + U-61a kiểm Unity đạt, không sửa code; L1–5 Đ1 94.7–99.8 %; handoff → Gemini; MCP cuối lượt ok
 2026-12-19 02:16 | claude |  | done | loop: handoff Claude → Gemini U-23b + U-61a (kiểm Unity đạt), DAILY
 2026-12-19 02:31 | gemini | cg-good-20261219-021656-50748-21834 | pass | chấm PASS (unity/.loop/reports/test-20261219-0220.md)
+2026-12-19 02:47 | gemini | - | idle | không có commit code
+2026-12-19 03:15 | claude |  | done | build MERGED=5: U-61b kiểm Unity + sửa banner 1.2 s & tâm ẩn khi vung (9cdf7fa6); U-83 L11 pierTnt C 4→3, 22/22 thắng đợt 1 TB ~93 (f637f691), rủi ro tháp nghiêng chậm ~5.5 s; L1–5 P+B Đ1 91.9–99.9; MCP cuối lượt ok
+2026-12-19 03:15 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-024749-50748-9048-claude
+2026-12-19 03:15 | claude |  | done | loop: handoff Claude → Gemini U-61b + U-83 L11 (kiểm Unity), DAILY
+2026-12-19 03:35 | gemini | cg-good-20261219-031614-50748-10973 | pass | chấm PASS (unity/.loop/reports/test-20261219-0321.md)

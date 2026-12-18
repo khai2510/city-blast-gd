@@ -858,3 +858,66 @@
   P bench L9 với `c = 1, f = 0`: không ép (PlacePlan xoá forceKey).
 - U-61a: P+B từ Home L1–5 + L9: 3-2-1 đủ, số tắt khi hết đếm; FF bật trong lúc tua, tắt lúc Done. Cỡ bó TNT (cạnh lớn, px trên 1080×1920): L1 105, L2 101–108, L3 101–105, L4 98–104, L9 101–110, **L5 58–67** (camera ~230 m, `art` chạm trần 4.4 = 2 × 2.2 như web chargeFace; vẫn đọc rõ, xem `L5-placed.png`). Không chạy kiểm Reduce motion (chỉ đọc code: `!Save.D.rm` mới tween).
 - Bẫy driver: callback `EditorApplication.update` đừng `return` khi `game == null` trước các bước chạy lúc đang ở Home (driver kẹt im lặng).
+
+## 2026-12-19 PREP (5): U-61b banner Hard/Boss + nhà bảo vệ + tâm ngắm Ball (code, chưa compile) — `83a46506`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-002515-50748-7214`: Already up to date.
+- Việc ready kế: U-74 (cần Lead/Sheet + đo Unity) bỏ qua; U-83 chờ Gemini U-88; U-23a/b, U-61a đã code → **U-61b**.
+- Đối chiếu web `city-blast/release/index-hard5-release.html`:
+  - `#hardBan` (startLevel ~17280): mỗi lần vào màn Hard/Boss (cả chơi lại), "⚠ Hard! ⚠" / "⚠ Boss! ⚠", top 24 %, dải tím (Boss cam) mờ 2 mép, chữ 44 px `#FFE27A` viền HardOl/BossOl.
+    Bản phát hành ép `fadeOnly` (~1292): hiện đủ 80 % của 1.2 s rồi mờ đi, không phóng to.
+  - `#collat`: bản phát hành **ẩn** ở màn chỉ có nhà bảo vệ (`uicKeepTag` ~20171, `fq8h` ~20517; Unity không có `street`).
+    Thay vào đó: màn Hard/Boss có nhà bảo vệ → chip kem có khiên cạnh đầu phải thanh % (`#feelRules .k`, Q8: số chỉ hiện khi đã hư, đỏ khi > nửa ngưỡng `keepMax`);
+    mọi màn có nhà bảo vệ → nhãn cam "N%" trên từng toà bảo vệ **chỉ khi bị hư** (`.shield`, `html.ui2 .shield:not(.hit){display:none}`). Port đúng hai thứ này.
+  - `#bRet` (ballRet ~18172): vòng 72 px viền trắng 4 / mực 3, chữ thập, chấm đỏ, huy hiệu xanh số lượt vung; chạm trượt → tâm dời tới chỗ chạm, đỏ + rung 0.3 s + toast "Tap the building"; ẩn khi đang vung, hiện lại sau khi vung nếu còn lượt; ẩn khi pause.
+    Không port gợi ý điểm vung (`ballSuggest`) và nhãn `#bAimTip` (Unity chưa có gợi ý; toast "Tap to swing" giữ như cũ).
+- Đổi:
+  - `Hud.cs`: `BuildU61b` (banner, chip khiên, lớp nhãn toà, tâm ngắm; sprite dải/vòng sinh bằng code), `HardBanner`, `KeepRules`, `KeepLive`, `KeepTag`, `Reticle`, `RetShake`; nhịp đập 1→1.08 trong 1.2 s (tắt khi Reduce motion) + rung trong `Update`.
+    Chữ banner bỏ ký hiệu ⚠ (chưa chắc font headline có glyph) — Gemini thêm icon nếu muốn.
+  - `Game.cs`: `Begin` gọi banner / `KeepRules` / `BuildKeepGroups` (gom khối keep chạm nhau ±0.5 m thành 1 toà); `KeepHud` mỗi frame (chữ mỗi 6 frame; hư = chết hoặc dời > 0.9 m như `Sim.Collateral`);
+    `RetStep` (bật khi Plan + Ball đang ngắm + còn lượt; điểm mặc định = mặt trước khối đích, y = max(1.4, 0.3 H)); `RetRefuse` khi chạm trượt (miss) hoặc chạm toà bảo vệ; `UseBoosterAt` thêm tham số `screen`; `Pause` ẩn tâm.
+- Kế hoạch kiểm lượt build (Unity MCP, Phone 1080×1920):
+  1. Compile 0 lỗi / 0 warning mới; Console sạch (kiểm `CS0136` trùng tên biến trong `BuildKeepGroups` nếu có).
+  2. L1–L5 P+B không đổi % (không đụng vật lý); không thấy banner/chip/nhãn ở L1–5.
+  3. L8 (Hard, `App.I.PlayLevel(7, true, true)`): banner "Hard!" tím hiện ngay khi vào màn, tắt sau ~1.2 s, không chặn chạm; chụp 1 khung. Chơi lại (r) → hiện lại.
+     Màn Boss (L30 hoặc màn có `boss`): banner cam "Boss!".
+  4. Màn Hard/Boss có nhà bảo vệ (tìm `keep` trong `Resources/Levels/L*.json`, vd L18/L35): chip khiên cạnh phải thanh %, không đè coin pill; nổ làm hư nhà xanh → chip hiện "N%", đỏ khi > nửa `keepMax`.
+     Màn thường có nhà bảo vệ: không có chip; khi nhà xanh bị hư → nhãn cam "N%" bám trên toà, đi theo camera; toà không hư → không nhãn.
+  5. Ball (save có Ball, vd L9 sau ForcedUse hoặc chip Ball): bật Ball → tâm ngắm ở mặt trước toà, huy hiệu "2"; chạm trời → tâm nhảy tới chỗ chạm, đỏ, rung, toast "Tap the building";
+     chạm toà → tâm ẩn khi vung; sau đợt, tâm hiện lại với "1"; hết lượt → tắt. Pause khi đang ngắm → tâm ẩn, Resume → hiện lại. Chạm toà xanh khi ngắm → "Protected! Hands off." + tâm đỏ.
+  6. Reduce motion: tâm không đập (vẫn rung khi chạm trượt); banner vẫn mờ dần.
+
+## 2026-12-19 PREP (6): U-83 L11 Clock Spire dựng (web) + xuất L11.json (chưa Unity) — `a59afc49`
+- STATE ws-unity `commit_awaiting_verdict: none` → gộp tag `cg-good-20261219-021656-50748-21834` (xung đột QUEUE/notes: lấy dòng U-61a của tag, giữ U-61b PREP; notes giữ cả hai, `f2f7c484`).
+- U-88 (Gemini) xong bản vẽ U11–U15, `gate0` 5/5 → U-83 mở. Làm L11 trước. Pipeline như L6 (notes 18/12 18:3x); /tmp/cbwt/game.html (18/12 22:07) dùng lại.
+- Builder mới `g7uClockSpire` (g7u.js, cuối file): tầng trệt gạch 3×3 trụ (8 × 9 m), 4 đoạn lõi ẩn 7 m (`P.cols` 4 → cột 1.9 × 2.15 m; `CORE_CS` 0.18 gạch), vỏ decor: tường gạch,
+  cửa sổ vòm nhọn khung đá kem, trụ góc đá kem suốt thân, gờ đá; phòng đồng hồ 34–40 m = 1 đoạn lõi `g7uCsHead` (×2 nặng) **nhóm bond riêng `bg0 + 1`** nằm rời trên thân (như đầu L9),
+  khối kem phình, 4 mặt đồng hồ viền vàng (`clockFace` của L3); chóp slate (cone chữ nhật) + 4 cửa mái + 4 chóp con `rcone` + chóp vàng (decor) tới ~46 m.
+- **Lệch phiếu bố cục** (để chân x+ giữa của tháp lộ ở 45°: cột màn hình x − z = −8 không bị P che): tháp C (−12, 0), dãy ở z −1.5: P (−1, 7 × 8 m, 16 m), Q (6.0, 6.4 × 8, 15 m),
+  R (12.8, 6.4 × 8, 15 m). Khe C–P 3.5 m (phiếu 2.5–4.5). Id web 1 chữ: C = tháp, P/Q/R = R1/R2/R3. farT 16.9 (≤ 17.7), far 17.5 (pad 18).
+- Số web (`check.js` 0 fail): 167 thân / 356 bond / 668 decor; đứng yên 8 s 0 bond (drift 0.024); `sol` 4 TNT `C:x+` giữa **90.3 %** đợt 1 (C 60 % nằm + 39 % nằm cao, P/Q/R 84–100 %);
+  spread 10 lượt TB **89.4** min 85.7 (10/10 ≥ 85); 3 TNT 0.8 % (pierTnt 4); bài sai 4 TNT `C:z+` giữa **57.1 %** (tháp đổ về camera, 3 nhà đứng; phiếu < 60 ✓); rải 11 TNT tường nhà 13.1 %.
+  Đã thử: lõi 3×3 (×0.30) 86 %; lõi 4×4 ×0.30 89.6 % nhưng bài sai 62.9; ×0.22 87.8/58.1; chọn ×0.18. occ45 web 12/16: che chỉ là chân/tấm sau mặt x+ và mặt z− (sau P); chân lời giải (C:7 giữa, C:8 trước) lộ.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L11
+1. Compile (không đổi C#). Restart Play (level JSON cache). `App.I.PlayLevel(10)`: 0 lỗi Console; nhìn tháp: cửa sổ vòm nhọn khớp mặt, trụ góc kem, 4 mặt đồng hồ không lệch khỏi khối kem,
+   chóp slate + 4 chóp con tròn (`rcone` — hình mới trong kdGeo, kiểm có vẽ, không lộn mặt), dãy nhà mái hiên sọc đỏ / xanh dương / xanh lá.
+2. **Khung** Phone 1080×1920 ở Plan: chóp ~46 m + R (16, −5.5) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → `hs` 34→30 (levels.js part C), xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy; phòng đồng hồ rời không trượt khỏi thân (PhysX). Trượt → gộp vào bg0 (bỏ `bgSet(n1, bg0 + 1)`) và ghi lại.
+4. Kiểu người chơi (chạm `Game.Tap` vào chân giữa mặt phải của tháp ×4, BLAST; còn nhà đứng → chạm chân trước nhà đó, BLAST) ≥ 10 lượt: **10/10 thắng, TB ≥ 90**, ≥ 7/10 ≥ 70 % ngay đợt 1 (phiếu cổng 2);
+   ghi % từng toà. Unity gạch chắc hơn web (U-53): tháp không đổ với 4 TNT → `pierTnt` C 4→3. Lõi nhẹ (×0.18): nếu Unity tháp vỡ vụn tại chỗ, không tới Q/R → `CORE_CS` 0.18→0.25 (kiểm lại bài sai < 60).
+5. Bài sai: 4 TNT chân giữa mặt z+ (trước) → tháp đổ về camera, dãy đứng, < 60 % (phiếu cổng 3; ghi số, không chặn).
+6. Phê: tháp ngã ≤ 2.5 s, đập ≥ 2 mái (phiếu cổng 7). Ảnh `mac-shots/u83/L11-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u83.md` mục L11.
+- Tiếp (PREP sau): L12 Tiered Pagoda, L13 Deco Steps, L14 Dome Opera (Khó), L15 Fire Hall (toà xanh) theo cùng ràng buộc đổ +x/+z.
+
+## 2026-12-19 03:1x BUILD (MERGED=5): U-61b + U-83 L11 kiểm Unity
+- Compile sạch (chỉ UAL cũ `McpWatchdog.cs`); Console Play 0 error / 0 warning. Save gốc `/tmp/cb-save-backup-0300.json` (654 byte) trả lại đúng từng byte qua `Save.D = FromJson` + `Save.Write` (key `blastRush.save.v2`).
+- L1–5 P+B từ Home: 94.4 / 99.9 / 91.9 / 99.2 / 95.1, đều đợt 1; không banner / chip / tâm.
+- U-61b: **sửa 2 lỗi** (`9cdf7fa6`): (1) banner tắt ở 0.47 s trên L8: `HardBanner` gọi trong khung dựng màn, cả thời gian dựng rơi vào delta đầu của `UI.Tween` → `BanRun` bỏ 1 khung; sau sửa L8/L28/L30 tắt ở 1.21–1.22 s.
+  (2) tâm ngắm hiện lại giữa cú vung: `WaveDone` trả true ngay khi Ball bắt đầu (stableT > 0.5 từ trước, `lastBlastT` cũ) → `WaveEnd` về Plan, `wave++`, toast "Hit what still stands." (= lỗi U-77d mục 2, chưa sửa vì chờ Khai) → thêm cờ `swinging` (đặt trong `Ball`), `RetStep` tắt khi đang vung.
+  Kiểm: L28 dời 2 khối keep → chip đỏ "100%" cạnh thanh %, nhãn cam trên toà (`L28-chip.png`); L15 (thường) nhãn "100%", không chip (`L15-keeptag.png`); L9 Ball: tâm "2" ở mặt trước toà, chạm trời → đỏ + rung + toast (`L9-reticle-miss.png`), chạm toà → ẩn suốt cú vung, 1 cú thắng 100 % → tắt ở Done.
+  Chưa kiểm: Pause khi đang ngắm, Reduce motion, chạm toà xanh khi ngắm (đọc code: `UseBoosterAt` keep → `RetRefuse`).
+- U-83 L11: khung x 0.122–0.862 y 0.161–0.866; đứng yên 9 s 0 bond, drift 0.022. Bản PREP (pierTnt C 4): 10/10 thắng TB 94.0 nhưng **3/10 đợt 1 tháp đứng (2.9 %)**, cần đợt 2.
+  → `pierTnt` C 4→3 (`f637f691`): web 92.7 %, spread TB 90.5 min 86.3; Unity 12 + 10 lượt = **22/22 thắng ngay đợt 1**, TB 93.3 / 92.7, min 86.4. Bài sai z+ 4 TNT: 59.8 / 54.7 / 56.7 (< 60).
+- **Rủi ro phê (cổng 7 "tháp ngã ≤ 2.5 s" chưa đạt):** đo phòng đồng hồ theo thời gian: chân C gãy hết ≤ 0.7 s nhưng 4 tường trệt `bkw` phía x− / z (skin chỉ chết theo chân GẦN) đỡ sàn `a1mdB` → tháp xoay quanh tường x− như bản lề,
+  bò 0.2–1.4 m/0.5 s, TIMBER ~5.5 s, đỉnh < 12 m ~9.4 s (game time từ BLAST). Đã thử `shove` 5 và `hold: 0` (chân xa chết 0.7 s): **không đổi** (tường vẫn đỡ) → trả về.
+  PREP tới: builder `g7uClockSpire` — tường tầng trệt thành decor (kd trên chân) hoặc `split`/skin để tường x− chết theo; đo lại web (plan, spread, bài sai) + Unity thời gian ngã. L6 cùng công thức: nên đo luôn.

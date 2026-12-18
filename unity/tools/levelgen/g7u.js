@@ -974,4 +974,71 @@
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
+
+  // ==================================================================================================================
+  // U11 · Clock Spire (slot 11, U-83 / U-76: on the ground, brick, rest level after L10): a square Gothic brick clock tower (cream stone
+  // corner buttresses, lancet windows) at the head of a row of three brick town houses; a heavy clock / bell room at 34-40 m, a slate
+  // spire with four pinnacles to 46 m. Spec unity/levels-gd/U11 (PA1). As L6: the row runs along +x, the tower falls +x down it (n 1 base:
+  // TNT on the x+ mid pier tips it that way; on a z+ pier it falls toward the camera and the row stands = the wrong way).
+  // Members: a 3 x 3 pier brick ground storey (P.hx x P.hz), P.ns hidden core sections (P.cols x P.cols columns: a lying column is
+  // < 2.9 m, under the 1.5 m "down" line) = bg0; the clock room = one section of heavier core columns, its own body group (bg0 + 1) resting
+  // on the shaft (as the L9 crown): in the fall it swings out far and lands as one heavy block on R2 / R3. Spire and pinnacles are decor.
+  // ==================================================================================================================
+  var K11 = { brick:0xC25C3E, brickD:0x9A4630, stone:0xEAE2D0, stoneD:0xCFC5AE, slate:0x4A586A, slateD:0x3A4656, gold:0xC49A3E, glass:0x3E4C5A, shade:0x4A3A32, lit:0xFFE3A3 };
+  var CORE_CS = 0.18, HEAD_CS = 0.36;   // shaft: a hollow brick tower; the clock room twice as heavy per m3 (bells, clockwork)
+  MEMBERS.g7uCsCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_CS, hide:true }); MATS.g7uCsCore = MATS.bk || MATS.concrete;
+  MEMBERS.g7uCsHead = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*HEAD_CS, hide:true }); MATS.g7uCsHead = MATS.bk || MATS.concrete;
+  V5_PARTS.g7uClockSpire = function(P){
+    var n0 = blocks.length, hx = P.hx || 4.0, hz = P.hz || 4.5, gh = P.gh || 6.0, Hs = P.hs || 34, ns = P.ns || 4, hh = P.hh || 6.0, rh = P.rh || 6.0;
+    var chp = P.chp || 8, n = P.cols || 3, bg0 = P.bg0 || 161, k, t;
+    var sx = 2*hx - 0.4, sz = 2*hz - 0.4, cx = sx/n, cz = sz/n, sh = (Hs - gh)/ns;
+    var base = addBlock(0, -0.25, 0, 2*hx + 1.4, 0.5, 2*hz + 1.4, "base", {anchor:true}); kd(base, "box", K11.stoneD, 0, 0.1, 0, 2*hx + 1.2, 0.2, 2*hz + 1.2);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[1, 1], dk:0.5, tp:K11.brickD, td:K11.brickD, tw:K11.brick });
+    g.piers.forEach(function(p){ kd(p, "box", K11.stoneD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);                     // plinth
+      for(var c = 0; c < 4; c++) kd(p, "ibox", K11.stone, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });   // quoins
+    g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), aw = Math.min(L*0.55, 1.8);
+      onF(w, "box", K11.stone, 0, -hgt*0.1, aw + 0.3, hgt*0.58, 0.08);                                                                            // pointed-arch surround
+      onF(w, "box", w.a1face === "z+" ? K11.shade : K11.glass, 0, -hgt*0.12, aw, hgt*0.52, 0.1);                                                  // door (z+) / window
+      onF(w, "box", K11.stone, 0, hgt*0.42, L, 0.35, 0.12); });                                                                                   // string course
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K11.stone, 0, gh - 0.2, 0, 2*hx + 0.4, 0.4, 2*hz + 0.4); });
+    // one section of core columns + its skin: brick wall slabs, a tall lancet window (stone frame) per column on each face, stone courses,
+    // stone corner buttresses (decor, full height), the four faces; key = core member key
+    function section(y0, h, key, fl, col){ var cs = [];
+      for(var i = 0; i < n; i++) for(var j = 0; j < n; j++){ var q = mem(key, (i - (n - 1)/2)*cx, y0 + h/2, (j - (n - 1)/2)*cz, cx - 0.02, h - 0.02, cz - 0.02, fl, null, null, col);
+        q.hp = q.hp0 = q.hp*chp; cs.push(q); }
+      return cs; }
+    function skin(cs, y0, h, lancet, wall){
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], ex = sx/2 + 0.12, ez = sz/2 + 0.12;
+        for(var c2 = 0; c2 < n; c2++){ var u = (c2 - (n - 1)/2)*(X ? cz : cx), hs = H.near(cs, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2), px = X ? f[0]*ex : u, pz = X ? u : f[1]*ez;
+          kd(hs, "box", wall, px, y0 + h/2, pz, X ? 0.24 : cx + 0.17, h, X ? cz + 0.17 : 0.24);                                                   // wall slab
+          if(lancet && c2 !== (n - 1)/2){ var wy = y0 + h*0.52, ww = Math.min(X ? cz : cx, 2.6)*0.36, wh = h*0.5, ox = X ? f[0]*0.12 : 0, oz = X ? 0 : f[1]*0.12;
+            kd(hs, "box", K11.stone, px + ox, wy, pz + oz, X ? 0.06 : ww + 0.3, wh + 0.3, X ? ww + 0.3 : 0.06);
+            kd(hs, "box", K11.glass, px + ox*1.4, wy, pz + oz*1.4, X ? 0.06 : ww, wh, X ? ww : 0.06);
+            kd(hs, "cone", K11.stone, px + ox, wy + wh/2 + 0.45, pz + oz, X ? 0.1 : ww + 0.3, 0.9, X ? ww + 0.3 : 0.1); } }                         // pointed head
+        kd(H.near(cs, f[0]*sx/2, f[1]*sz/2), "box", K11.stone, f[0]*(ex + 0.05), y0 + 0.2, f[1]*(ez + 0.05), X ? 0.3 : sx + 0.6, 0.4, X ? sz + 0.6 : 0.3); });   // course
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ kd(H.near(cs, q2[0]*sx/2, q2[1]*sz/2), "ibox", K11.stone, q2[0]*(sx/2 + 0.15), y0 + h/2, q2[1]*(sz/2 + 0.15), 0.9, h, 0.9); });   // buttresses
+    }
+    var y = gh;
+    for(k = 0; k < ns; k++){ var cs = section(y, sh, "g7uCsCore", 1 + k, K11.brick); skin(cs, y, sh, true, K11.brick); y += sh; }
+    bgSet(n0, bg0);
+    // the clock room (bg0 + 1): heavier core columns, a cream stone block bulging 0.3 m, a clock on each face, a cornice; then the spire (decor)
+    var n1 = blocks.length, hd = section(y, hh, "g7uCsHead", 1 + ns, K11.stone);
+    skin(hd, y, hh, false, K11.stone);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], hst = H.near(hd, f[0]*sx/2, f[1]*sz/2), e = (X ? sx : sz)/2 + 0.42;
+      kd(hst, "box", K11.stoneD, X ? f[0]*(e - 0.1) : 0, y + hh/2, X ? 0 : f[1]*(e - 0.1), X ? 0.2 : sx + 0.6, hh - 0.4, X ? sz + 0.6 : 0.2);    // bulge panel
+      kd(hst, "cyl", K11.gold, X ? f[0]*(e + 0.02) : 0, y + hh*0.5, X ? 0 : f[1]*(e + 0.02), 4.3, 0.1, 4.3, X ? 0 : Math.PI/2, 0, X ? Math.PI/2 : 0);   // gold ring
+      clockFace(hst, X ? f[0]*(e + 0.02) : 0, y + hh*0.5, X ? 0 : f[1]*(e + 0.02), f[0], f[1], 3.8); });
+    y += hh;
+    var top = H.near(hd, 0, 0);
+    kd(top, "box", K11.stoneD, 0, y + 0.3, 0, sx + 1.2, 0.6, sz + 1.2); kd(top, "box", K11.gold, 0, y + 0.03, 0, sx + 1.0, 0.06, sz + 1.0);          // cornice
+    kd(top, "cone", K11.slate, 0, y + 0.6 + (rh - 0.6)/2, 0, sx + 0.4, rh - 0.6, sz + 0.4);                                                          // spire
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ kd(top, "cone", K11.slateD, f[0]*(sx/2)*0.45, y + 1.9, f[1]*(sz/2)*0.45, f[0] ? 0.9 : 1.4, 2.4, f[0] ? 1.4 : 0.9); });   // lucarnes
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ var px = q2[0]*(sx/2 + 0.1), pz = q2[1]*(sz/2 + 0.1);
+      kd(H.near(hd, q2[0]*sx/2, q2[1]*sz/2), "icyl", K11.stone, px, y + 1.0, pz, 0.9, 0.8, 0.9);
+      kd(H.near(hd, q2[0]*sx/2, q2[1]*sz/2), "rcone", K11.slate, px, y + 2.6, pz, 1.0, 2.4, 1.0); });                                              // pinnacles
+    kd(top, "box", K11.gold, 0, y + rh + 0.5, 0, 0.12, 1.4, 0.12); kd(top, "sph", K11.gold, 0, y + rh, 0, 0.45, 0.45, 0.45);                          // finial
+    bgSet(n1, bg0 + 1);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
 })();
