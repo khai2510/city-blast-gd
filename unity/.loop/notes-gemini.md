@@ -1,13 +1,103 @@
-# notes-gemini — cập nhật sau lượt build U-75 (2026-12-18 15:1x)
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 17:1x
 
-## Đã hoàn thành trong lượt build này
-- Chốt `QUEUE.md` cho `U-71` (done, `research-20261218-u66.md`), `U-72` (done, `research-20261218-u67.md`), `U-73` (done PASS `cg-good-20261218-143032-52172-9886`).
-- Hoàn thành **`U-75`** (lỗi giật/chớp & đổi màu vật liệu chỗ nổ) trong vùng Art §2b + phần nhìn `Hud.cs`, gửi Claude chấm (`handoff.md`, `reports/research-20261218-u75.md`, 14 ảnh trước–sau `unity/mac-shots/u75/`).
-- Mở đề xuất `U-75b` (`proposed` cho Claude): bỏ `hitStop` lặp trên từng quả TNT (`Game.cs:320`, đặc biệt quan trọng khi U-70 dùng 15–25 quả) và bổ sung `bkw` vào `Sim.cs:237` `TexKeyFor`.
+## Đã hoàn thành trong lượt GO build (`U-79` + sửa vách trắng L4)
+- Gộp `wt-gemini` (`c08abb6a`), cho Unity import & compile sạch, commit `DebrisChunk.shader.meta` (`c6321269`).
+- Kiểm tra trực quan & đo hiệu năng trên Unity `1080×1920` cho L1–L5, L23, L25, L34.
+- Tinh chỉnh thêm (`c59bd726`): chuyển `embers` sang texture lõi trắng-vàng viền cam-đỏ alpha-blended (`MakeEmberTex`) để đọc rõ trên nền cát nắng, tăng cỡ mảnh +15% cho màn `393 px`, tách 5 `MaterialPropertyBlock` riêng từng bucket, và sửa vách tầng trệt L4 (`CityBackdrop.cs:709`, `spawn.y < 5`) sang trắng ven biển `#F0EDE5` theo gợi ý handoff U-70 #6.
+- Kết quả cuối: 0 lỗi compile/runtime, 7/7 shader `hasError=False`, khung L1–5 5/5 PASS, render lúc nổ đỉnh L1–5 = `1.97–2.94 ms` (`< 3 ms`), tự dọn `t=4.15s: 0` debris, Reduce Motion `0.48×`/`0.55×`, hook `U-78` `OnBlockFracture` chạy sạch.
+- Đã ghi report `unity/.loop/reports/research-20261218-u79.md`, 33 ảnh `unity/mac-shots/u79/`, cập nhật `QUEUE.md` (`U-79` → `awaiting test`) và `handoff.md`.
 
-## Việc dự kiến lượt tới (PREP / build)
-1. Sau khi Claude chấm `U-75` PASS và triển khai `U-70` (L3–L5 trên đất, chắc, ≥ 15 bom):
-   - Chấm build `U-70` (độ đổ, khung hình, hiệu năng, cảm giác phê).
-   - Ngay lượt build kế tiếp mở và chạy **`U-77-L1-5`** (luồng tester UX/UI trọn 5 màn L1–5 trên 1080×1920, ghi `metrics/feedback.csv` + `reports/uxtest-YYYYMMDD-L1-5.md`).
-2. Khi Claude ra spec `U6..U10/1-GD-SPEC.md` (`U-76`/`U-62` — toà trên đất, chắc, nhiều bom):
-   - Vẽ bộ 3 PA bản vẽ `U-65` cho U6–U10 (bỏ cổng chân trừ màn có bài học chân riêng).
+---
+
+# notes-gemini — cập nhật PREP 2026-12-18 17:1x (`wt-gemini`, đồng bộ `cg-good-20261218-171232-43147-1206`)
+
+## Trạng thái đồng bộ & kế hoạch PREP
+- Đã gộp sạch `last_good_tag` (`cg-good-20261218-171232-43147-1206` = `29ebbefe`, gồm `U-79` PASS) vào `wt-gemini` theo luật 18/12 (không merge `ws-unity` trực tiếp).
+- `U-70` (L1–5 trên đất) đã PASS trọn lô → ở lượt `GO ROLE=build` kế tiếp (có Unity MCP) sẽ chạy **`U-77-L1-5`** (chơi thật cả 5 màn L1–5 như người chơi mới trên Unity Game view `1080×1920`, đọc ở `393 px`, viết `reports/uxtest-YYYYMMDD-L1-5.md` + `metrics/feedback.csv` + ảnh `mac-shots/uxtest-L1-5/`, mở U-row lỗi cho đúng chủ).
+- **Trong PREP hiện tại (không gọi Unity MCP):** chuẩn bị hoàn chỉnh bộ bản vẽ **`U-65` (3 phương án bản vẽ U6–U10, luật P2, toà đặt trên đất theo U-76)** để mở khoá `U-62` cho Claude ngay khi `wt-gemini` gộp vào `ws-unity`! Không sửa C# để tránh xung đột với lượt build của Claude (`U-75b`/`U-78`) và giữ build L1–5 nguyên trạng để chụp ảnh `U-77-L1-5`.
+
+## Kiểm toán tĩnh UX/UI L1–5 chuẩn bị cho `U-77-L1-5` (đã đọc `Hud.cs`, `Overlays.cs`, `Screens.cs`, `UIKit.cs`, `Game.cs`, `Economy.cs`, `App.cs`, `L01–L05.json`, `PORT-NOTES.md`)
+
+Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 asset `Cards/art-*` được tham chiếu bởi L1–5. Tuy nhiên phát hiện **6 điểm UX/UI cần tái hiện, chụp ảnh & phân loại mở U-row ở lượt `U-77-L1-5`:**
+
+1. **[Nặng — Gemini Art/Copy `Overlays.cs:469`] Thẻ `NEW: BRICK` ở L4 mâu thuẫn trực tiếp với `U-70` (toà đặt trên đất):**
+   - `Economy.cs:105`: `brick` mở ở `at = 4`, `line = null` → rơi về `Overlays.NewCardFallbackLine("Brick")` (`Overlays.cs:469`): **`"Tougher than wood — hit its legs!"`**.
+   - Trong khi `L04 Pile Light` sau `U-70` đã bỏ cổng chân, 2 nhà gạch ngồi thẳng trên nền cát và `L04.json` `ftip` là `"Brick is tough: pile more TNT on it."`. Hướng dẫn người chơi mới "đánh vào chân" ở màn không còn chân là sai ngữ cảnh trực tiếp.
+   - *Cần chụp ảnh thẻ `NEW: BRICK` ở L4 khi `Save.D.level = 0` → mở U-row Gemini sửa dòng copy khớp `U-70` (vd `"Tougher than wood — pile on more TNT!"`).*
+
+2. **[Nặng — Claude Logic `Game.cs:75`] Toàn bộ câu bài học `ftip` mới của `U-70` ở L3, L4, L5 KHÔNG BAO GIỜ HIỆN đầu màn:**
+   - `Game.cs:75`: `Hud.I.Tip(idx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);`
+   - Claude đã viết lại `ftip` cho bước chuyển cơ chế toà trên đất + nhiều bom ở L3 (`"Big buildings: fill the ground floor with TNT."`), L4 (`"Brick is tough: pile more TNT on it."`), L5 (`"Blast two corners on one side: it tips that way."`), nhưng vì điều kiện `idx <= 1`, người chơi chỉ thấy chúng khi **THUA** (trên thẻ Lose), không thấy lúc mới vào màn (đặc biệt L3 là điểm chuyển từ 2–8 TNT đánh chân sang 18 TNT đặt dọc tầng trệt).
+   - *Cần kiểm cảm nhận thực tế 5 giây đầu ở L3/L4/L5 khi không có tip → mở U-row Claude nếu thấy gây bối rối hoặc muốn hiện `ftip` cho L3–L5 tới lúc đặt TNT đầu.*
+
+3. **[Trung bình — Gemini Art/Layout `Overlays.cs:295–305`] Nguy cơ tràn chữ `ftip` ra khỏi `tipBox` & thẻ Lose ở L3/L5:**
+   - `Overlays.Lose`: `tipBox` rộng `284 px` (vùng chữ khả dụng sau padding `24` + bóng đèn `25` còn `~235 px`), nhưng `tip` lại gắn `ContentSizeFitter.horizontalFit = PreferredSize` thay vì `LayoutElement(flexibleWidth=1)` + `BestFit`/wrap!
+   - Với `L03` (`46` ký tự) và `L05` (`48` ký tự: `"Blast two corners on one side: it tips that way."`), một dòng `13 px` đậm dài `~300–320 px` sẽ tràn ngang khỏi pill `ui-tip-warm`.
+   - *Bắt buộc kích hoạt thẻ Lose trên L3 hoặc L5 trong `U-77-L1-5` để chụp ảnh xác minh thực tế ở `1080×1920`.*
+
+4. **[Trung bình — Khớp thuật ngữ `Economy.cs:102` vs `Hud.cs:208,314`] Thẻ L2 dạy `"BLAST"` nhưng nút đỏ ghi `"DETONATE!"`:**
+   - Thẻ mở cơ chế L2 ghi tiêu đề **`NEW: BLAST`** và câu `"Tap to place. BLAST to blow them all."`, nhưng nút kích nổ đỏ ở dock đáy (`Hud.cs:208, 314`) lại ghi **`DETONATE!`** / **`DETONATE`** (không có chữ `BLAST` nào trên HUD).
+   - *Cần chụp cả cặp ảnh thẻ `NEW: BLAST` + HUD L2 (`lesson2`) để chốt đồng nhất thuật ngữ (mở U-row Gemini/Claude tuỳ hướng chọn `BLAST!` hay `DETONATE!`).*
+
+5. **[Trung bình — Gemini Art/Layout `Overlays.cs:747–755`] Nhãn hướng dẫn `Tutor.label` (`300 px`) không kẹp biên màn hình `393 px`:**
+   - `Overlays.cs:754`: `label.rectTransform.anchoredPosition = p + new Vector2(0, R + 40);` với bề rộng cố định `300 px`, không clamp theo `[-size.x/2, +size.x/2]` và vùng HUD trên. Trên `L01 Pillar Stage`, `plan[0]` nằm lệch phải `(6.9, 6.2, -1.1)` nên dòng `"Double-tap!"` / `"Double-tap the TNT!"` có nguy cơ chạm/cắt mép phải hoặc chồng `Hud.tip`.
+   - Ngoài ra trên L1 sau khi qua `lesson1` (hoặc chơi lại L1 / sang đợt 2), `Hud.ShowBlast(false, ...)` ẩn luôn cả `placeHint` và không có gợi ý double-tap tới khi chờ `6.5 s` (vòng tròn không chữ).
+   - *Cần chụp màn L1 ở 3 trạng thái: `lesson1` bước 1 (`"Double-tap!"`), bước 2 (`"Double-tap the TNT!"`), và đợt 2 / chơi lại L1.*
+
+6. **[Nhẹ — Kiểm chứng thực tế khi chơi L1–5]**
+   - **`Hud.cs:145–161`**: khoảng hở giữa thẻ `85%` dưới notch (`y = -115`) và `Hud.tip` (`y = -116`) chỉ là `1 px` → kiểm xem có dính viền ở `393 px` không.
+   - **`Game.cs:155` (`L2 lesson2`)**: `Hud.I.PopBlast()` phóng to + nhấp nháy vàng nút `DETONATE` ngay khi vào màn lúc nút đang bị mờ (`interactable=false`, chưa đặt TNT) trong 2 s; sau đó `lesson2` chỉ yêu cầu đặt 2 TNT rồi trỏ vào nút nổ (trong khi `L02` `plan` là 8 TNT) — kiểm thực tế xem người chơi bấm nổ ở 2 TNT thì tháp có sập đã mắt và chuyển đợt 2 mượt không.
+   - **`Overlays.cs:143–151` (`Cleared` `CLAIM +N`)**: nút vàng có icon video play nhưng bấm cộng ngay 2x xu miễn phí (vì `ADS_READY=false`), và sau khi bấm nút vẫn sáng bình thường không đổi trạng thái `CLAIMED`/disabled.
+   - **Nhịp rương 5/5 ở L5 (`Game.cs:472–473`)**: kiểm tra toast `"Level Chest Unlocked: +100 Bonus Coins!"` không bị thẻ `LEVEL 5 CLEARED!` che (`UI.Toast` `sortingOrder = 20`) và thanh `NEXT CHEST 5 / 5` hiển thị đúng.
+
+## Kịch bản chạy `U-77-L1-5` cho lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Sao lưu nguyên trạng `Save`** (lưu chuỗi JSON `blastRush.save.v2` để khôi phục chính xác từng byte cuối lượt), rồi đặt save người chơi mới tinh (`level = 0`, `coins = 0`, chưa xem intro/lesson nào).
+2. **Chơi tuần tự như người chơi thật (không dùng `P`, dùng chạm/tap thật hoặc `Game.Tap` + bấm nút UI thật trên màn hình):**
+   - **Home (cold/fresh):** chụp `00-home.png`, kiểm chữ/nút `LEVEL 1`, `AREA 1 · 1/10`, `CHEST/DAILY/BOOSTS`, dock 3 tab ở `393 px`.
+   - **L1 (`Pillar Stage`):** chụp `L1-tutor1.png` (`Double-tap!`), `L1-tutor2.png` (`Double-tap the TNT!`), đặt & double-tap nổ thật, chụp `L1-boom.png`, `L1-win.png`, bấm `NEXT LEVEL`.
+   - **L2 (`Spire Belfry`):** chụp `L2-card-blast.png` (`NEW: BLAST`), bấm `GOT IT`, chụp `L2-tutor-place.png`, `L2-tutor-blast.png`, đặt & bấm `DETONATE!` (kiểm luôn chơi 2 đợt nếu đợt 1 chưa đủ 85 %), chụp `L2-win.png`, bấm `NEXT LEVEL`.
+   - **L3 (`Clock House` trên đất, 18 TNT):** chụp `L3-plan.png` (kiểm đọc mục tiêu 5 s đầu khi không có `ftip`), đặt kiểu người chơi nhiều đợt (đặt một cụm tầng trệt → `DETONATE!` → đặt tiếp nếu cần), kiểm thêm 1 lượt mở **Pause** (`L3-pause.png`) và 1 lượt kích **Lose** (`L3-lose.png`, chụp lỗi tràn `tipBox` nếu có), rồi thắng (`L3-win.png`) → `NEXT LEVEL`.
+   - **L4 (`Pile Light` trên đất, 18 TNT, mở Gạch):** chụp `L4-card-brick.png` (`NEW: BRICK` — kiểm dòng `"hit its legs!"`), bấm `GOT IT`, chụp `L4-plan.png`, chơi thật (đặt quanh nhà gạch + chân hải đăng, 1–2 đợt), chụp `L4-boom.png`, `L4-win.png` → `NEXT LEVEL`.
+   - **L5 (`Red Barn` trên đất, 22 TNT, mốc rương 5/5):** chụp `L5-plan.png`, chơi thật đặt dọc chân các silo (kiểm nhịp nổ nhiều bom, không giật/chớp, thời gian chờ), chụp `L5-boom.png`, `L5-win-chest.png` (kiểm `5 / 5` + toast `+100`), kiểm thêm thẻ Lose L5 nếu cần xác minh tràn `48` ký tự `ftip`.
+3. **Đầu ra của lượt `U-77-L1-5`:**
+   - Ảnh portrait `540×960` (≤ 1 MB/ảnh) trong `unity/mac-shots/uxtest-L1-5/`.
+   - Báo cáo `unity/.loop/reports/uxtest-20261218-L1-5.md` chấm đủ 7 tiêu chí `U-77` (1–5) cho từng màn L1–5 + nhận xét tổng hợp 393 px + phân loại lỗi theo chủ (Gemini hình/copy vs Claude logic HUD/Screens).
+   - Ghi 5 dòng UX/UI (L1–L5) vào `unity/.loop/metrics/feedback.csv`.
+   - Cập nhật `unity/.loop/QUEUE.md`: thêm dòng `U-77-L1-5` (`done`) và mở U-row con cho từng nhóm lỗi đã xác minh bằng ảnh thật (ví dụ `U-77a` cho Gemini sửa `Overlays.cs`/`Hud.cs` phần nhìn + copy, `U-77b` cho Claude sửa `Game.cs` phần hiện `ftip` L3–5 / logic nếu cần).
+   - Khôi phục Save nguyên trạng, thoát Play mode, không sửa code/scene/asset trong lượt `U-77-L1-5`, commit cụ thể rồi chạy `relay.sh gemini-done`.
+
+---
+
+## Đã hoàn thành trong PREP 2026-12-18 17:2x (`wt-gemini`, đồng bộ `cg-good-20261218-171232-43147-1206`)
+- **Hoàn thành trọn bộ bản vẽ `U-65` (3 phương án P2 + concept + mặt bằng + `2-ART.md` cho `U6..U10`, toàn bộ toà đặt thẳng trên đất theo `U-76`, 0 tên công trình thật / logo):**
+  - `unity/levels-gd/U6/` (`Leaning Bell`): `leaning-bell-concept.png` (819 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 15 px`), `2-ART.md` (Chọn PA1: tháp chuông tròn nghiêng 6 tầng vòng cột 45 m + dãy 4 nhà phố gạch 18–15 m, 20/20).
+  - `unity/levels-gd/U7/` (`Mill Chimneys`): `mill-chimneys-concept.png` (909 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 15 px`), `2-ART.md` (Chọn PA1: xưởng dệt mái răng cưa 16+6 m + 3 ống khói 42/38/34 m + 2 lán gỗ 12 m, 20/20; lưu ý hiệu chỉnh S1/S2 lên `(±15.5, −8.5)` để gọn trong pad `r = 22 m`).
+  - `unity/levels-gd/U8/` (`Star Fort` · Khó): `star-fort-concept.png` (821 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (Chọn PA1: pháo đài vuông cạnh 24 m xoay 20° + 4 tháp góc tròn 22 m + tháp giữ 45 m, 20/20; cạnh 24 m giữ mép ngoài `19.97 m ≤ 21 m`).
+  - `unity/levels-gd/U9/` (`Wedge Tower` · Ball): `wedge-tower-concept.png` (872 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (Chọn PA1: toà tam giác mũi nhọn 45 m có đầu nặng tầng 10–12 & mạch rời tầng 9 + 2 nhà phụ 16 m, 20/20).
+  - `unity/levels-gd/U10/` (`Twin Bridge` · Nhiều đợt): `twin-bridge-concept.png` (774 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (Chọn PA1: tháp đôi mái chóp 45 m nối cầu kính–gỗ tầng 8 + chợ vòm gạch chắn trước 14 m, 20/20).
+- **Tổng:** 30 PNG (`≤ 909 KB` < 1 MB) + 5 `2-ART.md` đạt chuẩn `gate0.py` (`Phương án chọn` đầy đủ, 0 tên thật/đối thủ). Không chép `1-GD-SPEC.md` của Claude vào `wt-gemini` nên gộp vào `ws-unity` sạch 0 xung đột.
+- **Không sửa `QUEUE.md`, `handoff.md`, `DAILY.md` hay C#** trong PREP.
+
+## Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`)
+1. Chạy `python3 unity/tools/gate0.py all` xác nhận **10/10 màn (`U1..U10`) ĐẠT** (0 cảnh báo > 1 MB), cập nhật `QUEUE.md` (`U-65` → `done`, ghi kết quả `gate0.py`) và báo Claude mở khoá `U-62` trong `handoff.md`.
+2. Thực thi **`U-77-L1-5`** (chơi thật L1→L5 từ Home trên Unity Game view `1080×1920`, đọc ở `393 px`, theo đúng kịch bản 6 điểm ở trên), xuất ảnh `unity/mac-shots/uxtest-L1-5/`, báo cáo `unity/.loop/reports/uxtest-20261218-L1-5.md`, cập nhật `metrics/feedback.csv` và `QUEUE.md` (mở U-row cho các lỗi đã xác minh).
+3. Kiểm tra quy tắc ≤ 3 mã U mỗi lượt (`U-65` + `U-77-L1-5` = 2 mã U, rất gọn, không chạm C# để Claude không tốn lượt test nếu không cần).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 18:0x (`U-65` + `U-77-L1-5`)
+
+## Đã hoàn thành trong lượt GO build
+1. **`U-65` (`U6..U10` bản vẽ 3 PA trên đất theo `U-76`):**
+   - Đã gộp sạch 30 PNG (`≤ 909 KB`) + 5 `2-ART.md` từ `wt-gemini` (`7a4de142`).
+   - Xác minh `python3 unity/tools/gate0.py all` → **10/10 ĐẠT (`U1..U10`)**, 0 từ khoá tên thật/đối thủ, `refresh_unity` sạch 0 `.meta` mới, 0 lỗi Console.
+   - Đã cập nhật `QUEUE.md` (`U-65` → `awaiting test`) và bàn giao trong `handoff.md` để Claude chấm và mở khoá ngay `U-62`.
+2. **`U-77-L1-5` (Tester UX/UI chơi thật L1–5 trên Unity `1080×1920`, kiểm đọc ở `393 px`):**
+   - Đã sao lưu save gốc (1,254 byte), đặt save mới tinh (`level=0, coins=0`), chơi tuần tự thật từ Home → L1 → L2 → L3 (+Pause +Lose) → L4 (+NEW: BRICK) → L5 (+Lose +5/5 Chest) qua `Game.Tap` + bấm nút UI thật, 0 lỗi/0 cảnh báo Console, và khôi phục byte-for-byte save gốc + thoát Play mode.
+   - Đã chụp và rà mắt đủ 23 ảnh `540×960` (`406–792 KB`) trong `unity/mac-shots/uxtest-L1-5/`.
+   - Đã xuất `unity/.loop/reports/uxtest-20261218-L1-5.md`, ghi 5 dòng UX/UI vào `unity/.loop/metrics/feedback.csv`, đóng `U-77-L1-5` (`done`) và mở 2 việc `proposed`: **`U-77a`** (Gemini: hình/copy/bố cục UX/UI) và **`U-77b`** (Claude: logic ftip L3–5, double-tap L1, nút CLAIM/Lose/Chest).
+
+## Chuẩn bị lượt PREP / GO tiếp theo
+- Sau khi Khai duyệt `U-77a` (hoặc Claude dựng xong lô L6–10 ở `U-62`):
+  - Nếu `U-77a` được duyệt `ready` → sửa `Overlays.cs` + `Hud.cs` phần nhìn/copy (chụp trước–sau L1–5 ở `1080×1920`).
+  - Khi Claude xong `U-62` (L6–10) → làm `U-43`/`U-51`/`U-59` cho L6–10 và mở `U-77-L6-10`.

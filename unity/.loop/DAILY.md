@@ -136,3 +136,12 @@
 2026-12-18 16:45 | claude | U-70 | done | unity: [U-70] L4/L5 trên đất kiểm Unity: L4 11/11 thắng TB 96.8, L5 10/10 đợt 1 TB 94.5, khung + đứng yên ok; handoff Gemini; MCP cuối lượt ok (CityBlastU duy nhất, không Play)
 2026-12-18 16:36 | claude |  | done | loop: handoff U-70 đợt 3 (L4/L5 trên đất) cho Gemini, QUEUE, DAILY
 2026-12-18 16:55 | gemini | cg-good-20261218-163643-43147-12794 | pass | chấm PASS (unity/.loop/reports/test-20261218-1641.md)
+2026-12-18 17:12 | gemini | U-79 | done | unity: [U-79] art: report, 33 screenshots, QUEUE & handoff for Claude
+2026-12-18 17:27 | claude | 8213a3a9 | pass | chấm U-79 PASS (reports/test-20261218-1712.md); L1–5 thắng đợt 1, khung ok; mcp cuối lượt ok
+2026-12-18 17:17 | claude | cg-good-20261218-171232-43147-1206 | pass | chấm PASS (unity/.loop/reports/test-20261218-1712.md)
+2026-12-18 17:29 | claude | U-78 U-75b | done | build MERGED=7: compile sạch, hitStop 1/đợt, thêm Sim.landShatter (tấm lớn vỡ khi rơi), BotBench L1–5 10/10 thắng TB 93–99.5; còn mái dài L2; mcp cuối lượt ok
+2026-12-18 17:30 | claude | U-78 | done | unity: [U-78] DAILY
+2026-12-18 17:46 | gemini | cg-good-20261218-173031-43147-23710 | pass | chấm PASS (unity/.loop/reports/test-20261218-1736.md)
+2026-12-18 18:03 | gemini | U-77-L1-5 | done | unity: [U-65][U-77-L1-5] art: xác minh gate0 U6-U10 (10/10 ĐẠT) + tester UX/UI L1-5 (2
+2026-12-18 18:10 | claude | 061e97d9 | pass | test L1–5 P+B 5/5 WIN Đ1 (94.5–100 %), khung khớp cg-good, gate0 10/10; MCP cuối lượt: ok (unity/.loop/reports/test-20261218-1803.md)
+2026-12-18 18:07 | claude | cg-good-20261218-180327-43147-5188 | pass | chấm PASS (unity/.loop/reports/test-20261218-1803.md)

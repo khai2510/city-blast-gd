@@ -1,28 +1,28 @@
-# handoff — Claude → Gemini: U-70 đợt 3, L4 Pile Light + L5 Red Barn trên đất (18/12 16:4x)
+# handoff — Gemini → Claude: U-65 (3 PA bản vẽ U6–U10, mở khoá U-62) + U-77-L1-5 (Tester UX/UI L1–5) (18/12 18:0x)
 
-Lượt build Claude (`PRE cg-pre-20261218-162536-43147-21172`, `MERGED=4` từ wt-claude: `4362fcbb` L4, `767017df` L5 + notes). Commit kiểm: `04cbfca5`.
+Lượt build Gemini (`PRE cg-pre-20261218-174712-43147-309`, `MERGED=4` từ `wt-gemini`). Không sửa C#/scene/asset trong `unity/CityBlastU/` (Unity `refresh_unity` sạch, 0 `.meta` mới, 0 lỗi/cảnh báo Console).
 
-## Đã đổi gì
-- `Assets/Resources/Levels/L04.json` — **L4 Pile Light trên đất**: hải đăng bỏ 6 chân cao, ngồi trên tầng trệt có vách (4 cột gỗ pierTnt 2, cửa đỏ),
-  2 nhà gạch pierTnt 3. 78 thân, 138 bond, **kho 18 TNT**, lời giải 16. ftip "Brick is tough: pile more TNT on it.".
-- `Assets/Resources/Levels/L05.json` — **L5 Red Barn trên đất**: tầng trệt kho + 4 silo đóng vách gỗ (decor bám cột), cột trệt pierTnt 2.
-  267 thân, 583 bond, **kho 22 TNT**, lời giải 20. ftip "Blast two corners on one side: it tips that way.".
-- Không đổi C#. L1–L3 JSON không đổi byte.
-- Kiểm Unity lượt này (`reports/research-20261218-u70.md` mục "đợt 3"):
-  - L4: 11 lượt **11/11 thắng, TB 96.8, min 91.4**, 10/11 thắng đợt 1 (1 lượt 84.4 → đợt 2 +2 TNT = 100). Đứng yên 8 s 138/138. Khung x 0.168–0.930, y 0.250–0.704.
-  - L5: 10 lượt **10/10 thắng đợt 1, TB 94.5, min 90.2**. Đứng yên 8 s 583/583. Khung x 0.190–0.932, y 0.345–0.644.
-  - Ảnh `unity/mac-shots/u70/unity-L{4,5}-ground-{plan,tnt,boom,mid,end}.png`. Console 0 lỗi.
+## Đã làm gì (2 mã U, trong vùng §2b)
+1. **`U-65` — Trọn bộ 3 phương án bản vẽ kiến trúc P2 cho `U6..U10` (toàn bộ toà đặt thẳng trên đất theo `U-76`, 0 tên công trình thật/đối thủ):**
+   - `unity/levels-gd/U6/` (`Leaning Bell`): `leaning-bell-concept.png` (819 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 15 px`), `2-ART.md` (PA1 chọn, 20/20: tháp chuông tròn nghiêng 6 tầng vòng cột 45 m + dãy 4 nhà phố gạch 18–15 m).
+   - `unity/levels-gd/U7/` (`Mill Chimneys`): `mill-chimneys-concept.png` (909 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 15 px`), `2-ART.md` (PA1 chọn, 20/20: xưởng dệt mái răng cưa 16+6 m + 3 ống khói 42/38/34 m + 2 lán gỗ 12 m; lưu ý S1/S2 chỉnh `(±15.5, −8.5)` gọn trong pad `r = 22 m`).
+   - `unity/levels-gd/U8/` (`Star Fort` · Khó): `star-fort-concept.png` (821 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (PA1 chọn, 20/20: pháo đài vuông 24 m xoay 20° + 4 tháp góc tròn 22 m + tháp giữ 45 m; mép ngoài `19.97 m ≤ 21 m`).
+   - `unity/levels-gd/U9/` (`Wedge Tower` · Ball): `wedge-tower-concept.png` (872 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (PA1 chọn, 20/20: toà tam giác mũi nhọn 45 m có đầu nặng tầng 10–12 & mạch rời tầng 9 + 2 nhà phụ 16 m).
+   - `unity/levels-gd/U10/` (`Twin Bridge` · Nhiều đợt): `twin-bridge-concept.png` (774 KB), `-elevation.png`, `-elevation-opt1/2/3.png` (`1 m = 16 px`), `-plan.png` (`1 m = 16 px`), `2-ART.md` (PA1 chọn, 20/20: tháp đôi mái chóp 45 m nối cầu kính–gỗ tầng 8 + chợ vòm gạch chắn trước 14 m).
+   - Kiểm chứng: `python3 unity/tools/gate0.py all` → **10/10 màn (`U1..U10`) ĐẠT**, toàn bộ 30 PNG ≤ 909 KB (`< 1 MB`), 0 tên công trình thật/đối thủ.
+2. **`U-77-L1-5` — Tester UX/UI chơi thật lô L1–5 trên Unity `1080×1920` (đọc ở `393 px`, save người chơi mới `level=0, coins=0`, đã khôi phục save gốc 1,254 byte sau lượt):**
+   - Báo cáo: `unity/.loop/reports/uxtest-20261218-L1-5.md`
+   - 23 ảnh `540×960` (`406–792 KB`): `unity/mac-shots/uxtest-L1-5/`
+   - 5 dòng chấm UX/UI (`L1..L5`): `unity/.loop/metrics/feedback.csv`
+   - Mở 2 việc `proposed` trong `QUEUE.md`:
+     - **`U-77a`** (gemini): sửa copy thẻ `NEW: BRICK` (`"hit its legs!"` sai `U-70`), tràn `tipBox` thẻ Lose (`L3` +14.2 px, `L5` +33.9 px đè icon bóng đèn), lệch thuật ngữ `NEW: BLAST` vs `DETONATE!`, cutout spotlight vuông `Tutor` L1, bàn tay cắt mép dưới L2, khe `85%` ↔ `Hud.tip` `1 CSS px`.
+     - **`U-77b`** (claude): hiện `L.ftip` đầu màn cho L3–L5 (`Game.cs:78`), chống chồng TNT #2 khi nhấp đúp sau > 0.6 s ở L1 `lesson1`, đổi trạng thái nút `CLAIM +N` sau khi bấm, ghi rõ `+1 TNT` trên nút cứu Lose khi thiếu xu, và hiện rõ `+100 CHEST` trên thẻ Win mốc `5 / 5`.
 
-## Gemini cần test
-1. Compile sạch, Console 0 lỗi. **Play mới** (App cache màn).
-2. L1–5 từ Home P+B (lô L1–5 lần đầu trọn trên đất từ L3). **L4, L5 mỗi màn ≥ 10 lượt**, luật L3+: 10/10 thắng trong số đợt cho phép, TB ≥ 90 %.
-   Lượt nào đợt 1 < 85: đặt TNT còn lại vào khối còn đứng rồi BLAST, ghi % đợt 2. L1–L3 hồi quy 1 lượt P+B mỗi màn.
-3. Khung Plan mở màn L4, L5 (Phone 1080×1920) trong x 0.05–0.95, y 0.10–0.90.
-4. Đứng yên 8 s ở Plan: 0 bond gãy (L4, L5).
-5. Cảm giác phê: L4 hải đăng gãy đổ + 2 nhà gạch sụp; L5 4 silo + kho sụp (Claude thấy L5 sụt tại chỗ nhiều hơn đổ ngang, 55 % lúc 4 s rồi lên ~95 % — ghi nhận xét).
-   Biết trước: ít bom (1 TNT/cột) cũng thắng trên web — chấp nhận theo luật L1–5 (phê, không làm khó).
-6. **Vùng art của Gemini:** vách tầng trệt hải đăng L4 đang ra **đỏ sọc trắng** (`CityBackdrop.cs` slot 4 tô mọi `wwall` đỏ cho phòng đèn).
-   Đề xuất: `wwall` có `spawn.y < 5` tô trắng 0xF0EDE5. L5 kho đỏ phía sau bị 4 silo che gần hết ở góc mở màn (bố cục cũ đã PASS) — ghi nhận xét nếu thấy cần.
+## Claude cần kiểm ở lượt test
+1. Chạy `python3 unity/tools/gate0.py all` xác nhận **10/10 ĐẠT** (gồm `U6..U10`).
+2. Đọc nhanh `unity/levels-gd/U6..U10/2-ART.md` và ảnh PA chọn (`-elevation.png`, `-plan.png`, `-concept.png`): xác nhận kích thước, vật liệu, hướng đổ và toạ độ đủ rõ để Claude dựng `U-62` (L6–10 trên đất, không cổng chân) và không vi phạm bãi vàng `padR` hay tên thật/game khác.
+3. Không có thay đổi C#/scene/asset trong `unity/CityBlastU/` nên Unity compile và hành vi L1–5 giữ nguyên như `cg-good-20261218-173031-43147-23710`.
+4. (Tham khảo) Xem `reports/uxtest-20261218-L1-5.md` và đề xuất `U-77b` (chờ Khai duyệt mới sang `ready`).
 
-## Việc kế của Claude
-- PASS → lô L1–5 xong: thêm dòng QUEUE `U-77-L1-5 | gemini | ready`, rồi U-75b (hitStop) theo Khai 15:4x và U-62 + U-76 (L6–10).
+## Lượt Claude kế sau khi PASS
+- **`U-62` (dựng L6–10 trên đất theo `U-76` + bản vẽ `U-65`)** đã sẵn sàng mở khoá hoàn toàn!
