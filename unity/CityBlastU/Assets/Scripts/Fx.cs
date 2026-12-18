@@ -108,8 +108,11 @@ namespace CityBlast
             var smokeMat = MakeCustomMat("CityBlast/BlastSmoke", "BlastSmoke", puffAtlasTex, additiveFallback: false);
             var ringMat = MakeCustomMat("CityBlast/BlastShockwave", "BlastShockwave", ringTex, additiveFallback: false);
             var addSoftMat = ParticleMat(softTex, additive: true);
+            addSoftMat.renderQueue = 3025;
             var addGlintMat = ParticleMat(glintTex, additive: true);
+            addGlintMat.renderQueue = 3026;
             var scorchMat = ParticleMat(scorchTex, additive: false);
+            scorchMat.renderQueue = 2995;
 
             core = Sys("core", addSoftMat, 0.18f, ParticleSystemRenderMode.Billboard, 32, shrinkToZero: true, expandRing: false, gravity: 0f);
             fire = Sys("fire", fireMat, 0.40f, ParticleSystemRenderMode.Billboard, 96, shrinkToZero: false, expandRing: false, gravity: -0.28f, spin: true, tilesX: 2, tilesY: 2, animateFlipbook: true);
@@ -639,6 +642,20 @@ namespace CityBlast
             return MatClass.Concrete;
         }
 
+        // U-75: read the block's actual rendered material color (including CityBackdrop L1-5 skins) so debris never mismatches building color
+        static Color EffectiveBlockColor(Member b, Color fallback)
+        {
+            if (b != null && b.mr != null && b.mr.sharedMaterial != null)
+            {
+                Color mc = b.mr.sharedMaterial.color;
+                // Keep raw palette color when material uses untinted colored texture (e.g. tx-brick with near-white tint)
+                float desat = b.mr.sharedMaterial.HasProperty("_TexDesat") ? b.mr.sharedMaterial.GetFloat("_TexDesat") : 0f;
+                if (desat >= 0.35f) return mc;
+                if (mc.r + mc.g + mc.b < 2.65f) return mc;
+            }
+            return b != null ? b.color : fallback;
+        }
+
         Member FindNearestMember(Vector3 p, float maxDist, bool preferLanded)
         {
             RefreshSceneRefs();
@@ -786,8 +803,8 @@ namespace CityBlast
                         float hm = Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z));
                         if ((b.P - o).magnitude - hm > reach) continue;
                         int ci = (int)Classify(b.def);
-                        if (ci == bestIdx && primaryBlockCol.a < 0.5f) primaryBlockCol = b.color;
-                        if (ci == secondIdx && secondaryBlockCol.a < 0.5f) secondaryBlockCol = b.color;
+                        if (ci == bestIdx && primaryBlockCol.a < 0.5f) primaryBlockCol = EffectiveBlockColor(b, b.color);
+                        if (ci == secondIdx && secondaryBlockCol.a < 0.5f) secondaryBlockCol = EffectiveBlockColor(b, b.color);
                     }
                 }
             }
@@ -797,15 +814,12 @@ namespace CityBlast
             Color matSmoke = bestIdx >= 0 ? domProf.smoke : smokeTint;
             Color matDust = bestIdx >= 0 ? Color.Lerp(domProf.dust, DustA, 0.35f) : DustA;
 
-            // 2) Dynamic warm explosion point light (disabled on reduceMotion)
-            if (blastLight != null && !reduceMotion)
+            // 2) Keep unused dynamic point light off (HybridCasualToy/SoftSandPad have no ForwardAdd pass; toggling it only churns light culling — U-75)
+            if (blastLight != null && blastLight.enabled)
             {
-                blastLight.transform.position = o + Vector3.up * 0.9f;
-                blastLight.range = Mathf.Clamp(R * 6.0f, 20f, 38f);
-                blastLight.color = hitTank ? new Color32(0xFF, 0x6A, 0x26, 255) : new Color32(0xFF, 0xA8, 0x48, 255);
-                lightIntensity = Mathf.Max(lightIntensity, (hitTank ? 7.4f : 6.2f) * wk);
-                blastLight.intensity = lightIntensity;
-                blastLight.enabled = true;
+                lightIntensity = 0f;
+                blastLight.intensity = 0f;
+                blastLight.enabled = false;
             }
 
             // 3) Incandescent ignition flash core + impact starburst + 4-frame flipbook fireball crown (U-73)
@@ -856,12 +870,14 @@ namespace CityBlast
 
             // 7) Visual-only 3D flying debris from the blast point (splinters, brick chunks, shards — 1 ground bounce)
             int primCount = N(11f * wk);
-            Color? primCol = primaryBlockCol.a > 0.5f ? Color.Lerp(primaryBlockCol, domProf.debrisCol, 0.35f) : (Color?)null;
+            float primBlend = domMat == MatClass.Brick ? 0.60f : 0.15f;
+            Color? primCol = primaryBlockCol.a > 0.5f ? Color.Lerp(primaryBlockCol, domProf.debrisCol, primBlend) : (Color?)null;
             SpawnMaterialDebrisBurst(o, domMat, primCol, primCount, 6.0f, 12.5f, 2.8f, 7.5f, 0.82f, 1.32f, R * 0.24f);
             if (secondIdx >= 0)
             {
                 var secMat = (MatClass)secondIdx;
-                Color? secCol = secondaryBlockCol.a > 0.5f ? Color.Lerp(secondaryBlockCol, Profiles[secondIdx].debrisCol, 0.35f) : (Color?)null;
+                float secBlend = secMat == MatClass.Brick ? 0.60f : 0.15f;
+                Color? secCol = secondaryBlockCol.a > 0.5f ? Color.Lerp(secondaryBlockCol, Profiles[secondIdx].debrisCol, secBlend) : (Color?)null;
                 SpawnMaterialDebrisBurst(o, secMat, secCol, N(4f * wk), 5.0f, 10.5f, 2.2f, 6.2f, 0.78f, 1.22f, R * 0.28f);
             }
             if (glassCount > 0)
@@ -881,12 +897,12 @@ namespace CityBlast
                 Emit(dust, pos, d.normalized * Random.Range(2.4f, 5.2f), R * Random.Range(0.72f, 1.22f), Random.Range(1.25f, 1.85f), dc);
             }
 
-            // 9) Charred blast crater scorch decal
+            // 9) Charred blast crater scorch decal (raised slightly to prevent sand/road z-fighting — U-75)
             if (scorchN < 28 && o.y < 14f)
             {
                 scorchN++;
                 float k = Mathf.Clamp(1.18f - o.y / 14f, 0.52f, 1.18f);
-                Emit(scorch, new Vector3(o.x, 0.04f, o.z), Vector3.zero, R * Random.Range(1.10f, 1.42f) * k, 9999f, new Color(0.14f, 0.11f, 0.09f, 0.92f));
+                Emit(scorch, new Vector3(o.x, 0.055f, o.z), Vector3.zero, R * Random.Range(1.10f, 1.42f) * k, 9999f, new Color(0.14f, 0.11f, 0.09f, 0.85f));
             }
         }
 
@@ -904,7 +920,8 @@ namespace CityBlast
             var prof = Profiles[(int)mc];
 
             int count = N(impact ? 4f : 6f);
-            Color pieceCol = Color.Lerp(c, prof.debrisCol, 0.22f);
+            Color effCol = near != null ? EffectiveBlockColor(near, c) : c;
+            Color pieceCol = mc == MatClass.Brick ? Color.Lerp(effCol, prof.debrisCol, 0.72f) : Color.Lerp(effCol, prof.debrisCol, 0.14f);
             SpawnMaterialDebrisBurst(p, mc, pieceCol, count, 2.6f, 6.8f, 1.2f, 4.6f, 0.85f, 1.32f, 0.35f);
 
             int puffN = mc == MatClass.Glass ? 1 : (mc == MatClass.Brick || mc == MatClass.Stone ? 3 : 2);
@@ -967,7 +984,7 @@ namespace CityBlast
 
             if (weight >= 0.85f)
             {
-                SpawnMaterialDebrisBurst(new Vector3(p.x, 0.22f, p.z), mc, m != null ? (Color?)m.color : null,
+                SpawnMaterialDebrisBurst(new Vector3(p.x, 0.22f, p.z), mc, m != null ? (Color?)EffectiveBlockColor(m, m.color) : null,
                     N(2f + weight * 1.4f), 2.2f, 5.2f, 1.8f, 4.2f, 0.65f, 1.05f, 0.5f);
 
                 if (!reduceMotion && rigRef != null && Time.unscaledTime - landThudT >= 0.18f)

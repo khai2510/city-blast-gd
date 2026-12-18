@@ -34,8 +34,8 @@ namespace CityBlast
         bool opening;
         // gestures
         float dragYaw0; Vector2 dragStart; bool dragH, dragV; float pan0; float pinchZ0, pinchD0;
-        // feel (Q3 collapse camera + dynamic fog + U-34 blast shake punch)
-        float trauma, kickT, kickPx, boomRollT, boomRollAmp, rollT, roll, timberT = -1f;
+        // feel (Q3 collapse camera + dynamic fog + U-34/U-75 smooth blast shake)
+        float trauma, kickT, kickPx, boomRollT, boomRollAmp, boomRollCur, boomRollVel, rollT, roll, timberT = -1f;
         int boomSign = 1;
         bool timberActive, timberReturning, prevCollapse, fuseFallback;
         float timberBackT, timberYaw, timberYaw0, dollyK = 1f, dollyT = 1f, dolly0 = 1f, dollyVel, timberScanT;
@@ -50,8 +50,8 @@ namespace CityBlast
         // Web turns +PI/4 (camera into +X/+Z); in Unity that is -PI/4 (camera into +X/-Z = web +X/+Z).
         const float FOV = 34f, PITCH = 0.36f, TILT = 0.17f, TURN = -Mathf.PI / 4f, TURN_DUR = 0.6f, ZOOM_DUR = 1f;
         const float TIMBER_YAW = -0.12f, TIMBER_YAW_T = 1.2f, TIMBER_BACK_T = 0.6f;
-        const float FUSE_K = 0.97f, DOLLY_FILL_W = 0.70f, DOLLY_FILL_H = 0.95f, DOLLY_MIN = 0.82f, DOLLY_MAX = 1.15f;
-        const float DOLLY_MARGIN = 14f, DOLLY_SCAN_DT = 0.1f;
+        const float FUSE_K = 0.97f, DOLLY_FILL_W = 0.70f, DOLLY_FILL_H = 0.95f, DOLLY_MIN = 0.85f, DOLLY_MAX = 1.12f;
+        const float DOLLY_MARGIN = 6f, DOLLY_SCAN_DT = 0.14f;
         float ViewW { get { return cam != null && cam.pixelWidth > 10 ? cam.pixelWidth : Screen.width; } }
         float ViewH { get { return cam != null && cam.pixelHeight > 10 ? cam.pixelHeight : Screen.height; } }
         float cssK { get { return Mathf.Max(0.5f, ViewH / 852f); } }   // web layouts are in CSS px of a 393 x 852 phone
@@ -96,12 +96,17 @@ namespace CityBlast
             zOpen = 1f; zoomT = zoomK = 1f;
             lastScreenW = Mathf.RoundToInt(ViewW); lastScreenH = Mathf.RoundToInt(ViewH);
             zMax = Mathf.Max(1.25f, 2.0f);
-            panT = pan = 0; tiltK = 0; trauma = 0; kickT = 0; boomRollT = 0; boomRollAmp = 0; roll = 0; rollT = 0;
+            panT = pan = 0; tiltK = 0; trauma = 0; kickT = 0; boomRollT = 0; boomRollAmp = 0; boomRollCur = 0; boomRollVel = 0; roll = 0; rollT = 0;
             timberT = -1f; timberActive = false; timberReturning = false; timberBackT = 0f;
             timberYaw = 0f; timberYaw0 = 0f; dollyK = dollyT = dolly0 = 1f; dollyVel = 0f; timberScanT = 0f;
             fuseK = 1f; fuseVel = 0f; prevCollapse = false; fuseFallback = false;
+            standingH = buildingH;   // U-75: prevent 5m vertical camera whiplash during Count before Boom updates standingH
             camFocusY = focusY;
             pitch = PITCH; collapseMode = false;
+            // U-75: keep per-level shadow distance & near clip fixed so shadows never pop off/on or shimmer during dolly/shake (covers L1-L5 including L5 D~210m)
+            QualitySettings.shadowDistance = Mathf.Clamp(Mathf.Max(220f, dist * 1.40f + lotRadius + 60f), 180f, 360f);
+            QualitySettings.shadowCascade2Split = 0.25f;
+            if (cam != null) cam.nearClipPlane = Mathf.Clamp(dist * 0.03f, 0.8f, 5.0f);
             if (animate && !reduceMotion)
             {
                 opening = true; openT = 0; turnT = 0; turnFrom = face; zFrom = 1.22f; zoomK = zoomT = zFrom;
@@ -242,17 +247,17 @@ namespace CityBlast
             fuseFallback = false;
             if (reduceMotion) return;
             float wn = Mathf.Sqrt(Mathf.Max(1, waveN));
-            trauma = Mathf.Min(1.2f, trauma + 0.5f * scale / wn);
-            kickPx = Mathf.Max(kickT > 0 ? kickPx * kickT / 0.25f : 0, 9.5f * scale / wn); kickT = 0.25f;
+            trauma = Mathf.Min(0.85f, trauma + 0.36f * scale / wn);
+            kickPx = Mathf.Max(kickT > 0 ? kickPx * kickT / 0.22f : 0, 6.0f * scale / wn); kickT = 0.22f;
             boomSign = -boomSign;
-            boomRollAmp = Mathf.Min(0.85f, 0.72f * scale / wn) * boomSign;
-            boomRollT = 0.22f;
+            boomRollAmp = Mathf.Min(0.42f, 0.38f * scale / wn) * boomSign;
+            boomRollT = 0.24f;
         }
         public void SmallBoom(float add)
         {
             if (reduceMotion) return;
-            trauma = Mathf.Min(1.2f, trauma + add);
-            if (add >= 0.08f) { kickPx = Mathf.Max(kickPx, Mathf.Min(4.5f, add * 22f)); kickT = Mathf.Max(kickT, 0.14f); }
+            trauma = Mathf.Min(0.85f, trauma + add * 0.75f);
+            if (add >= 0.08f) { kickPx = Mathf.Max(kickPx, Mathf.Min(3.2f, add * 16f)); kickT = Mathf.Max(kickT, 0.14f); }
         }
         public void Timber(float dur)
         {
@@ -431,18 +436,23 @@ namespace CityBlast
 
             rollT -= udt;
             if (boomRollT > 0f) boomRollT = Mathf.Max(0f, boomRollT - udt);
-            float bRoll = (boomRollT > 0f && !reduceMotion) ? boomRollAmp * (boomRollT / 0.22f) * (boomRollT / 0.22f) : 0f;
-            if (snap) roll = 0f;
-            else if (udt > 0f) roll = Mathf.Lerp(roll, rollT > 0 && !reduceMotion ? 1.5f : 0f, 1f - Mathf.Exp(-udt / 0.25f * 3f));
+            float bRollTarget = (boomRollT > 0f && !reduceMotion) ? boomRollAmp * (boomRollT / 0.24f) * (boomRollT / 0.24f) : 0f;
+            if (snap) { boomRollCur = 0f; boomRollVel = 0f; roll = 0f; }
+            else if (udt > 0f)
+            {
+                boomRollCur = Mathf.SmoothDamp(boomRollCur, bRollTarget, ref boomRollVel, 0.06f, Mathf.Infinity, udt);
+                roll = Mathf.Lerp(roll, rollT > 0 && !reduceMotion ? 1.2f : 0f, 1f - Mathf.Exp(-udt / 0.25f * 3f));
+            }
             // tilt with zoom
             float close = Mathf.Clamp01((1f - zoomK) / 0.45f), closeO = Mathf.Clamp01((1f - zOpen) / 0.45f);
             if (udt > 0f) tiltK = Mathf.SmoothDamp(tiltK, close, ref tiltVel, 0.3f / 3f, Mathf.Infinity, udt);
             float pt = PITCH + TILT * Mathf.Min(close, closeO) - TILT * tiltK;
             if (snap) pitch = pt;
             else if (udt > 0f) pitch = Mathf.SmoothDamp(pitch, pt, ref pitchVel, 0.1f, Mathf.Infinity, udt);
-            // focus height: planning = the lot's mid height (+ pan); collapse = what still stands
+            // focus height: planning/count = lot mid height (+ pan); collapse (falling only) = smoothly follow what still stands (U-75)
             if (udt > 0f) pan = Mathf.SmoothDamp(pan, collapseMode ? 0 : panT, ref panVel, 0.25f / 3f, Mathf.Infinity, udt);
-            float fy = collapseMode ? Mathf.Max(0.3f * buildingH, Mathf.Max(0.5f * standingH, 3f)) : focusY + pan;
+            float effStandingH = standingH > 0.01f ? standingH : buildingH;
+            float fy = (collapseMode && falling) ? Mathf.Max(0.3f * buildingH, Mathf.Max(0.5f * effStandingH, 3f)) : focusY + pan;
             if (snap) camFocusY = fy;
             else if (udt > 0f) camFocusY = Mathf.SmoothDamp(camFocusY, fy, ref focusVel, 0.83f / 3f, Mathf.Infinity, udt);
             var look = Vector3.Lerp(new Vector3(pivot.x, 0, pivot.z), heroXZ, tiltK);
@@ -451,36 +461,38 @@ namespace CityBlast
             if (snap || opening) { camDist = dTarget; camDistVel = 0f; }
             else if (udt > 0f)
             {
-                float tD = timberActive ? 0.12f : (inCount ? 0.15f : 0.67f);
+                float tD = timberActive ? 0.36f : (inCount ? 0.18f : 0.67f);
                 camDist = Mathf.SmoothDamp(camDist, dTarget, ref camDistVel, tD, Mathf.Infinity, udt);
             }
             float D = camDist * zoomK;
-            var rot = Quaternion.Euler(pitch * Mathf.Rad2Deg, (yaw + timberYaw) * Mathf.Rad2Deg, roll + bRoll);
+            var rot = Quaternion.Euler(pitch * Mathf.Rad2Deg, (yaw + timberYaw) * Mathf.Rad2Deg, roll + boomRollCur);
             cam.transform.SetPositionAndRotation(look + rot * new Vector3(0, 0, -D), rot);
-            cam.nearClipPlane = Mathf.Max(0.5f, Mathf.Min(6f, Mathf.Min(0.04f * D, Mathf.Max(0.5f, 0.5f * cam.transform.position.y))));
             UpdateFog(D);
             // lens shift: the pivot at the horizontal centre, the lot's centre at the middle of the play area
             float playMid = (botInsetPx + (ViewH - topInsetPx)) / 2f - ViewH / 2f;   // px from screen centre, + up
             shiftT = new Vector2(0, playMid);
             if (snap) shift = shiftT;
             else if (udt > 0f) shift = Vector2.SmoothDamp(shift, shiftT, ref shiftVel, 0.25f / 3f, Mathf.Infinity, udt);
-            // shake + kick (px), as the web: trauma^2 x 0.3 m at the focus distance + seismic low-freq rumble (U-34)
+            // U-75: smooth low-frequency seismic rumble (zero 11Hz frame-aliasing jitter) + smooth kick envelope
             Vector2 sh = Vector2.zero;
             if (trauma > 0 || kickT > 0)
             {
                 float t = Time.unscaledTime, pxPerM = ViewH / (2f * D * Mathf.Tan(FOV * Mathf.Deg2Rad / 2f));
-                float amp = trauma * trauma * 0.3f * pxPerM;
-                float sx = 0.38f * Mathf.Sin(17 * t + 0.4f) + 0.38f * Mathf.Sin(41 * t) + 0.24f * Mathf.Sin(67 * t + 1.3f);
-                float sy = 0.42f * Mathf.Sin(23 * t + 1.1f) + 0.36f * Mathf.Sin(47 * t + 0.7f) + 0.22f * Mathf.Sin(71 * t + 2.1f);
+                float amp = Mathf.Min(12f * cssK, trauma * trauma * 0.22f * pxPerM);
+                float sx = 0.50f * Mathf.Sin(17f * t + 0.4f) + 0.32f * Mathf.Sin(29f * t) + 0.18f * Mathf.Sin(37f * t + 1.3f);
+                float sy = 0.48f * Mathf.Sin(21f * t + 1.1f) + 0.34f * Mathf.Sin(31f * t + 0.7f) + 0.18f * Mathf.Sin(41f * t + 2.1f);
                 sh = new Vector2(sx, sy) * amp;
                 if (kickT > 0)
                 {
-                    float kn = Mathf.Clamp01(kickT / 0.25f);
-                    float k = kickPx * cssK * kn * kn;
-                    sh += new Vector2(Mathf.Sin(53 * t) * 0.65f, -0.55f + Mathf.Cos(61 * t) * 0.45f) * k;
+                    float kn = Mathf.Clamp01(kickT / 0.22f);
+                    float env = Mathf.Sin(kn * Mathf.PI) * kn;
+                    float k = kickPx * cssK * env;
+                    sh += new Vector2(Mathf.Sin(27f * t) * 0.55f, -0.45f + Mathf.Cos(33f * t) * 0.35f) * k;
                     kickT -= udt;
                 }
-                trauma = Mathf.Max(0, trauma - 2.5f * udt);
+                float maxSh = 14f * cssK;
+                if (sh.sqrMagnitude > maxSh * maxSh) sh = sh.normalized * maxSh;
+                trauma = Mathf.Max(0, trauma - 2.8f * udt);
             }
             if (reduceMotion) sh = Vector2.zero;
             ApplyShift(shift + sh);

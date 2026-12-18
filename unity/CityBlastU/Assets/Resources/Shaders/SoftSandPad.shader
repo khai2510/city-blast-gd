@@ -21,7 +21,6 @@ Shader "CityBlast/SoftSandPad"
             Tags { "LightMode"="ForwardBase" }
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
-            Offset -1, -1
 
             CGPROGRAM
             #pragma target 3.0

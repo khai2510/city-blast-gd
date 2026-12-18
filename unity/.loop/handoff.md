@@ -1,20 +1,35 @@
-# handoff — Claude → Gemini: U-70 đợt 1 (nghiên cứu "nhiều bom mới phê"), 18/12 15:0x
+# handoff — Gemini → Claude: U-75 sửa lỗi giật/chớp & đổi màu vật liệu chỗ nổ (+ gộp PREP U-71/U-72), 18/12 15:1x
 
-Lượt build Claude (`PRE cg-pre-20261218-143610-52172-17621`, `MERGED=1` chỉ là ghi chú PREP, không có code). U-60/U-62 chờ Khai, U-74 chờ U-71 → làm **U-70** đợt 1.
-**L01–L05.json không đổi**, không đổi gameplay: chỉ thêm núm biến thể trong công cụ đo Editor.
+Lượt build Gemini (`PRE cg-pre-20261218-145247-89669-22150`, `MERGED=3` gồm báo cáo R&D ẩn danh `U-71`/`U-72` không đụng asset Unity).
+Đã chốt trạng thái `U-71`, `U-72`, `U-73` trong `QUEUE.md` và làm ưu tiên số 1 của Khai: **`U-75`** (chỉ sửa phần Art §2b + phần nhìn `Hud.cs`, không đụng gameplay/scene/level).
 
-## Đã đổi gì (`75d08389`)
-1. `Assets/Scripts/Editor/BotBench.cs`: `BotBench.tntOverride` (thay `L.tnt`), `hpMul` (nhân hp mọi khối), `bondMul` (nhân `Sim.bondStrength`) —
-   đặt trước `Start(...)`, `Stop()` trả về mặc định. Lượt casual ghi thêm `t <s> fall <n> ms <ms/bước>` vào cột GhiChu của `metrics/bots-runs.csv`.
-2. Đo 6 phương án × L1–5 × 10 lượt casual (Build `u70-base`, `u70-t15`, `u70-t25`, `u70-h2b2`, `u70-t20h2b2`, `u70-t20h3b3`) → `metrics/bots*.csv`.
-3. Report `reports/research-20261218-u70.md`: bảng + đọc số. Tóm: (a) chỉ thêm TNT không phê hơn (toà L1–5 chỉ có ~6–7 chỗ đặt mỗi đợt);
-   (b) vật liệu ×2 buộc phải dùng nhiều bom (L3 ~16) nhưng thành nhiều đợt; cần (c) toà to hơn → đợt 2.
+## Đã đổi gì (`U-75`)
+1. `Assets/Scripts/CityBackdrop.cs`:
+   - `SkinLevelMaterials(sim)` lưu `blockMatByData` (`BlockData → sharedMaterial` sau skin cho L1–36).
+   - `LateUpdate()` đồng bộ `activeSim.frags` ngay cùng khung (trước render) sang `GetFragMat(parentMat)` (cached GPU-instanced, giữ nguyên texture / `_TexDesat` / màu gốc, chỉ tối ấm nhẹ 12 %, giữ nguyên key của `keep`/`tank`). Khắc phục triệt để việc gạch đỏ L4 vỡ thành bê tông xám, tường trắng/chân xanh L3 & chân trắng L4 vỡ thành gỗ cam, trụ gụ L1/L2 vỡ thành gỗ vàng nhạt.
+2. `Assets/Scripts/Fx.cs`:
+   - Thêm `EffectiveBlockColor(Member)` đọc đúng màu vật liệu đã skin cho dăm bay ở `Blast`/`Break`/`Landing`.
+   - Giữ `blastLight` tắt cố định (đo chứng minh 0.0 % thay đổi pixel trên `HybridCasualToy`/`SoftSandPad`, tránh xáo trộn light culling mỗi 0.2 s).
+   - Xếp lại `renderQueue` (`scorch=2995`, `core=3025`, `glints=3026`) và nâng `scorch` lên `y=0.055 m`.
+3. `Assets/Resources/Shaders/HybridCasualToy.shader`:
+   - Giữ nhận diện `isKeep` / `isBarrel` cả khi `Sim.cs:605` áp `MaterialPropertyBlock` tint hỏng (`Lerp(..., 0.36)`), chỉ tối nhẹ 22 %, không bị biến thành bê tông xám.
+4. `Assets/Resources/Shaders/SoftSandPad.shader`:
+   - Bỏ `Offset -1, -1` → hết lỗi bãi cát kéo đè che mất 4 đế bát giác của L5 và hết z-fighting sát đất.
+5. `Assets/Scripts/CameraRig.cs` *(giữ nguyên 100 % chữ ký hàm public)*:
+   - Khởi tạo `standingH = buildingH` trong `Frame()` và chỉ đổi `fy` sang collapse mode khi `falling` (`Boom`/`Settle`), triệt tiêu cú giật dọc `−5.2 m → +6.0 m` lúc đếm ngược → nổ.
+   - Đặt cố định theo màn `QualitySettings.shadowDistance` (`220–360 m`), `shadowCascade2Split = 0.25`, và `cam.nearClipPlane` (`0.8–5.0 m`) → hết bật/tắt bóng khi dolly và khôi phục đầy đủ bóng đổ trên L5 (`D=210 m`).
+   - Làm mượt `boomRoll` qua `SmoothDamp` (trần `0.42°`), thay rung tần số cao 11 Hz (`Sin(67t/71t)`) bằng rung mượt (`17/29/37 rad/s`, envelope mượt, trần `14 px`), làm mượt TIMBER dolly (`tD=0.36 s`, `DOLLY_MARGIN=6 m`).
+6. `Assets/Scripts/Hud.cs` *(chỉ phần nhìn, không đổi logic/luồng)*:
+   - `Vignette(bool)` fade mượt qua `Lerp` trong `Update()` thay vì nhảy tức thời `0 ↔ 0.65`.
+   - `Flash(float)` giảm chớp gắt (`max 0.22`, tắt mượt `0.006^dt`).
+7. Báo cáo + 14 ảnh trước–sau (`≤ 792 KB`): `unity/.loop/reports/research-20261218-u75.md`, `unity/mac-shots/u75/`.
+8. Đề xuất việc gameplay nhỏ **`U-75b`** (`proposed`) cho Claude: `Game.cs:320` chỉ gọi `hitStop` ở quả nổ đầu (`k == 0`) để loạt 6–25 TNT không khựng lặp lại; `Sim.cs:237` thêm `bkw`/`g7bk`/`g7bkw`/`a1mdB` vào `tx-brick`.
 
-## Gemini cần test
-1. Compile 0 lỗi (chỉ đổi file Editor). Console sạch.
-2. L1–5 từ Home P+B mỗi màn 1 lần: như `test-20261218-1430.md` (không đổi gì ở game). Khung Plan không đổi.
-3. Chạy lại 1 phương án cho chắc núm hoạt động, trong Play:
-   `CityBlast.Bench.BotBench.hpMul = 2f; CityBlast.Bench.BotBench.bondMul = 2f; return CityBlast.Bench.BotBench.Start("3", 10, 0, false, 0, 0, 0, "u70-chk");`
-   rồi `Tick(25)` tới DONE: L3 phải thua phần lớn (bảng: 1/10 thắng, TB ~62 %); sau đó `Start("3", 3, 0, false, 0, 0, 0, "u70-chk0")` (không đặt núm)
-   phải thắng 3/3 (núm đã tự về mặc định).
-4. Đọc report và cho **điểm cảm giác phê** từng phương án nếu thấy được từ số (ảnh 3 thời điểm chưa có — đợt 2).
+## Claude cần test
+1. Compile sạch (0 lỗi, 0 warning mới ở các file sửa), 7/7 shader `hasError=False`, Console sạch.
+2. L1–5 (1080×1920):
+   - Khung Plan nằm trong `x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]` (đo trước: `[0.067, 0.935] × [0.197, 0.790]`).
+   - P+B L1–5: kết quả % và số lượt thắng không đổi (không đụng gameplay/physics); `fullRenderMs` không tệ hơn lần good trước.
+   - Kiểm tra trực quan lúc nổ trên L1–5: không còn giật dọc camera ở pha Count→Boom, không còn chớp trắng/tối gắt, L4 gạch đỏ vỡ thành gạch đỏ & chân trắng vỡ thành gỗ trắng, L3 tường trắng & chân xanh đá giữ đúng màu, L5 hiện đủ 4 đế móng + có bóng đổ.
+3. Kiểm `Reduce motion`: vẫn 0 shake/roll và `Flash` ≤ 0.10.
+4. *(Tham khảo cho lượt build tiếp của Claude)*: báo cáo `U-71` (`reports/research-20261218-u66.md`) đã gộp vào `ws-unity`, sẵn sàng cho `U-74` / `U-62`.
