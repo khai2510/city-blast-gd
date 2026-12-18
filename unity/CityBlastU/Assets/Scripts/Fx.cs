@@ -1081,13 +1081,14 @@ namespace CityBlast
         }
 
         // Complete 36-level material classifier (U-79: separates RoofTile from Timber & maps all 45 L01-L36 keys)
-        static MatClass Classify(Member m)
+        MatClass Classify(Member m)
         {
             if (m == null) return MatClass.Concrete;
-            if (m.def != null && m.def.key == "g7uBkCore" && m.mr != null && m.mr.sharedMaterial != null)
+            if (m.def != null && m.def.key == "g7uBkCore")
             {
-                var tex = m.mr.sharedMaterial.mainTexture;
-                if (tex != null && tex.name.IndexOf("brick", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                if (simRef == null) RefreshSceneRefs();
+                if (simRef != null && simRef.L != null && simRef.L.slot == 8
+                    && simRef.L.name != null && simRef.L.name.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0)
                     return MatClass.Brick;
             }
             return Classify(m.def);
@@ -1105,10 +1106,10 @@ namespace CityBlast
                 case "g7uShin": case "g7uShinH": case "awn2": case "kroof": case "kroofN": case "kroofW":
                     return MatClass.RoofTile;
                 case "brick": case "gate": case "bbrick": case "terra": case "bk": case "bkw":
-                case "g7bk": case "g7bkw": case "a1mdB": case "mdB": case "g7uChCore":
+                case "g7bk": case "g7bkw": case "a1mdB": case "mdB": case "g7uChCore": case "g7uWgCore":
                     return MatClass.Brick;
                 case "stone": case "entab": case "ashlar": case "sand": case "lime": case "colm": case "plinth": case "slate":
-                case "g7uBkCore":
+                case "g7uBkCore": case "g7uWgHead":
                     return MatClass.Stone;
                 case "timber": case "post": case "crate": case "bwood": case "bboard": case "rtank": case "screen": case "hedge":
                 case "wpost": case "wfloor": case "wwall": case "wPod": case "g7post": case "mdW": case "tdeck":
