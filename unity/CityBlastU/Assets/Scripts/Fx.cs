@@ -1081,13 +1081,14 @@ namespace CityBlast
         }
 
         // Complete 36-level material classifier (U-79: separates RoofTile from Timber & maps all 45 L01-L36 keys)
-        static MatClass Classify(Member m)
+        MatClass Classify(Member m)
         {
             if (m == null) return MatClass.Concrete;
-            if (m.def != null && m.def.key == "g7uBkCore" && m.mr != null && m.mr.sharedMaterial != null)
+            if (m.def != null && m.def.key == "g7uBkCore")
             {
-                var tex = m.mr.sharedMaterial.mainTexture;
-                if (tex != null && tex.name.IndexOf("brick", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                if (simRef == null) RefreshSceneRefs();
+                if (simRef != null && simRef.L != null && simRef.L.slot == 8
+                    && simRef.L.name != null && simRef.L.name.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0)
                     return MatClass.Brick;
             }
             return Classify(m.def);
