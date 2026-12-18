@@ -1040,3 +1040,11 @@
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u15.html 15` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u15.html 15 [20]`;
   probe % từng toà + trường (`K`) mỗi đợt: `/tmp/cbwt/p15/probe.js <html> 15 <n>` (W2='[[…]]' thay solW).
 - Lô L11–15 dựng web xong (chưa Unity cả 5). Tiếp: kiểm Unity L11→L15 ở lượt build; rồi Gemini tester UX/UI lô L11–15 (U-77); PREP sau: phiếu lô L16–20.
+
+## 2026-12-19 05:2x BUILD (MERGED=4): U-83 L14 + L15 kiểm Unity — `50ccfcf6`
+- Compile sạch (không đổi C#). Driver như 04:0x (+ ghi khối keep bị hại theo thời gian, khối tràn khung). Save 654 byte trả lại khớp. Report `reports/research-20261219-u83-L14-15.md`.
+- **L14 đạt, không sửa**: khung x 0.107–0.905 y 0.182–0.781; đứng yên 0 bond; solW 10/10 thắng TB 99.2 (8/10 thắng ngay đợt 1, B đổ theo); bài sai z+ giữa + x+ giữa 0.7 %. Dễ hơn web → chờ bot U-57 (> 50 % thì V pierTnt 4 → 5).
+- **L15 chưa đạt**: bản PREP tràn khung trái (x −0.008, mái trường #155: camera bỏ keep khi lấy khung, web cũng vậy) + 3/20 OOPS (1–2 kính `kwin` = 2.8 %/ô, keepMax 5 %) + 1–2/10 tháp không đổ.
+  Đã đổi (levels.js U15): trường (−8, 8) 4×3 → (−5, 8) **4×2** gian (khung 0.060–0.798), T pierTnt 4 → 3. Web 0 fail, spread TB 90.1 min 86.5. Unity 10 lượt: tháp đổ đợt 1 10/10 nhưng **8/10 thắng, TB 87.5**:
+  2 OOPS do tháp ngã chéo về +z trúng trường ở 9–10 s. (Bản trung gian (−5, 7) pierTnt 4: 8/10, 2/10 tháp không đổ, kính trúng mảnh ở 1.5 s.)
+- PREP tới (L15): hướng ngã của tháp (đo yaw ngã web/Unity; TNT trụ sau [3], shove/hold, lầu chuông lùi −z); TB đợt 1 (P/Q còn 5–20 %: P/Q pierTnt 3 → 2 hoặc khe nhỏ hơn); giữ trường x − z ≥ −19, khe ≥ 5 m. Đo Unity ≥ 10 lượt + bài sai OOPS ≥ 5 + thẻ "New: Blue Building".

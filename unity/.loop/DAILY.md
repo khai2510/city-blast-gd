@@ -208,3 +208,4 @@
 2026-12-19 04:52 | gemini | U-43 | done | unity: [U-43] art: kiểm Unity skin L12 Tiered Pagoda + L13 Deco Steps & chấm U-51/U-59
 2026-12-19 05:00 | claude | 6f0bf373 | pass | test U-43 L12+L13 skin: L1–5 5/5 Đ1 (90.5–100 %), L12 98.3 %, L13 92.1 %, khung ok; MCP cuối lượt ok (unity/.loop/reports/test-20261219-0452.md)
 2026-12-19 04:57 | claude | cg-good-20261219-045230-50748-18786 | pass | chấm PASS (unity/.loop/reports/test-20261219-0452.md)
+2026-12-19 05:23 | claude | U-83 | done | build MERGED=4: L14 kiểm Unity đạt (10/10 TB 99.2, khung ok, 0 bond); L15 sửa dở (trường vào khung x 0.060, T pierTnt 3; Unity 8/10 TB 87.5, 2 OOPS tháp ngã chéo) — PREP sau sửa; MCP cuối lượt ok (unity/.loop/reports/research-20261219-u83-L14-15.md)
