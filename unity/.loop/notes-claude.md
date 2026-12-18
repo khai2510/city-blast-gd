@@ -772,3 +772,30 @@
 - Mọi bố cục theo ràng buộc L6–10: đổ theo trục trội, chỉ mặt x+/z+ lộ, đích gần (Unity gạch đổ ngắn). L15: z+ → trường xanh (OOPS, bài sai dễ thấy), x+ → nhà xe (đúng).
 - `gate0.py all` giờ 10/15 (U11–U15 thiếu ảnh tới khi U-88 xong) — bình thường; cổng dựng từng màn chạy `gate0.py U<n>`.
 - Lượt build Claude tới: không có gì để kiểm trong Unity cho phần này (chỉ tài liệu). Kiểm L10 + U-82 theo 2 kế hoạch trên.
+
+## 2026-12-19 PREP (2): U-23a popup chọn booster trước màn Hard/Boss (code, chưa compile)
+- Gộp `cg-good-20261219-002515-50748-7214` (xung đột QUEUE/notes: giữ bản tag cho U-82/U-85/U-87, giữ phiếu U-83 của wt). U-15 hoá ra đã xong (`c506936`) → QUEUE ghi done.
+- U-74 bỏ qua (tab Sheet, cần Lead), U-83 chờ Gemini U-88 → việc ready kế: **U-23**, Lead tách: U-23a (popup, làm), U-23b (bắt buộc dùng lần đầu sau thẻ Unlocked, ready).
+  Booster Pocket bỏ (Upgrades gỡ ở U-82); spotlight New: đã có; hộp xác nhận web chỉ cho `tnt1` → không port.
+- Nguồn web: `city-blast/release/index-hard5-release.html` `bstWants`/`bstPlay` (~18870) + `main/prelevel.js` (~24300).
+- Đổi:
+  - `Overlays.PreLevel(levelN, boss, onPlay(List<string>), onClose)` (+ `using System.Collections.Generic`, class `PreHandBob`): thẻ ruy băng tím
+    "HARD LEVEL N"/"BOSS LEVEL N", "Pick Your Boosters", 3 ô tròn Ball/Net/Sky (số đang có; 0 → "+" mở GetMore; khoá → ic-lock + "Lv.9/19/31";
+    chọn → nền vàng + dấu check), nút PLAY `btn-hard`/`btn-boss`, ✕. Tay dạy (ic-hand nhún) trên booster đầu tiên đã mở + có hàng + chưa dạy
+    (`Save.D.Intro("pre_<k>").f`), tắt khi chạm bất kỳ ô / PLAY / ✕. Phần nhìn chỉ là khung logic → Gemini làm đẹp sau (ghi U-23 visual).
+  - `App`: `failN` theo màn trong phiên, `NoteResult(idx, won)` (thua +1, thắng về 0); `PreWants`: chỉ Hard/Boss, lượt đầu và từ khi đã thua ≥ 2
+    (không hiện ở lượt ngay sau thua lần 1). `PlayRun` hiện popup TRƯỚC `EndLevel`/`HideAll`: ✕ → `busy=false`, ở lại màn hình đang có.
+    `PlayLevel(idx, retry, noPick=false)`: Pause > Restart, phím r/j, BotBench, RuleBench truyền `noPick=true` (web restart = startLevel, không popup).
+  - `Game`: `netOn` tách khỏi `armed` (Ball + Net cùng bật được); `paid` (tín dụng đã trả lúc vào màn) + `Have`/`Spend`; `PrePaid(picks)`:
+    trừ 1 mỗi booster chọn (Net không trừ nếu màn không có toà xanh), Ball → armed wreck 2 cú, Net → netOn, Sky → armed sky nếu không chọn Ball.
+    `Win`/`Lose` gọi `App.I.NoteResult`. Chip đổi booster tắt sáng chip cũ.
+- Kế hoạch kiểm lượt build (Unity MCP):
+  1. Compile 0 lỗi / 0 warning mới; Console sạch.
+  2. Save level 7 (L8 = Hard đầu), Home PLAY → popup "HARD LEVEL 8", 3 ô khoá Lv.9/19/31, chạm ô khoá → toast; ✕ → còn ở Home, không vào màn;
+     PLAY → vào L8 bình thường, không trừ gì. Map node 8 và thẻ Win L7 NEXT cũng hiện popup.
+  3. L8 thua 1 lần → Try again: KHÔNG popup; thua lần 2 → Try again: CÓ popup; thắng → lần sau lại có (failN về 0). Pause > Restart: không popup.
+  4. Save level 17, Ball 3, Net 0 (L18 Hard): popup có tay trên ô Ball; chạm Ball → chọn (vàng + check), tay tắt và không hiện lại lần sau;
+     ô Net (nếu đã mở) số 0 → "+" mở GetMore. PLAY → Ball còn 2, chip Ball sáng, toast "Tap to swing", chạm toà → vung 2 cú, KHÔNG trừ thêm (còn 2).
+  5. Chọn Ball + Sky: sau 2 cú Ball, chip Sky bấm được dù kho Sky = 0 (dùng tín dụng), xong kho vẫn như sau lúc vào màn. Net chọn ở màn không có toà xanh → không trừ.
+  6. BotBench L1–5 không đổi (benches noPick); L8 qua BotBench không kẹt popup. Lưu/khôi phục save `blastRush.save.v2` như U-82.
+- Tester (Gemini) đi từ Home ở màn Hard sẽ gặp popup: bấm PLAY, hoặc gọi `App.I.PlayLevel(idx, true, true)` để bỏ qua.
