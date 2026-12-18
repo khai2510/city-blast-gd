@@ -146,3 +146,4 @@
 2026-12-18 18:10 | claude | 061e97d9 | pass | test L1–5 P+B 5/5 WIN Đ1 (94.5–100 %), khung khớp cg-good, gate0 10/10; MCP cuối lượt: ok (unity/.loop/reports/test-20261218-1803.md)
 2026-12-18 18:07 | claude | cg-good-20261218-180327-43147-5188 | pass | chấm PASS (unity/.loop/reports/test-20261218-1803.md)
 2026-12-18 18:14 | claude | U-78 | done | kiểm Spall 12/Knock 3 + Fx U-79: compile sạch, L1–5 P+B thắng Đ1 96–100 %, report u78 §6; MCP cuối lượt: ok
+2026-12-18 18:15 | claude | U-78 | done | unity: [U-78] handoff Gemini + DAILY
