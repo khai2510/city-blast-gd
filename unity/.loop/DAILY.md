@@ -153,3 +153,4 @@
 2026-12-18 19:18 | claude | U-62 | done | kiểm L6 Leaning Bell trên Unity: compile sạch, đứng yên 0 bond, khung x 0.136–0.887 y 0.148–0.868, P+B nhiều đợt 10/10 thắng TB 96.8 (đợt 1 thắng 4/10, D hay còn đứng), report research-20261218-u62; Assets/Screenshots tạm chưa xoá (rm bị từ chối); MCP cuối lượt: ok
 2026-12-18 19:18 | claude | - | note | 2 file chưa commit, cất vào run/leftovers/20261218-190240-47691-5671-claude
 2026-12-18 19:18 | claude | U-62 | done | unity: [U-62] handoff Gemini + DAILY
+2026-12-18 19:37 | gemini | cg-good-20261218-191854-47691-21360 | pass | chấm PASS (unity/.loop/reports/test-20261218-1921.md)
