@@ -673,6 +673,13 @@
 5. Phê: 4 tháp + keep ngã dây chuyền đè tường; keep 45 m ngã ~2–3 s. Màn Hard đầu: U-23 (offer booster trước Hard) chưa làm — chỉ ghi, không thêm.
 6. Ảnh `mac-shots/u62/L8-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u62.md` mục L8. Tiếp: L9, L10 Twin Bridge (PREP sau).
 
+## 2026-12-18 ~21:5x BUILD (MERGED=3): L8 kiểm Unity — đạt, không sửa
+- P 10/10 Đ1 TB 97.5; nhiều đợt (chạm `Game.Tap`) 6/6 TB 98.1; 0 bond; khung x .149–.883 y .158–.867.
+- Bài học bot: "4 khối thấp nhất của toà" chọn trúng tấm tường `bkw` (hp 40, mặt khuất) → keep không đổ dù 10 TNT. Đo kiểu người chơi nên chạm màn hình
+  (`cam.WorldToScreenPoint` tâm chân tầng trệt toà, 4 lần cách 0.5 s, ±30 px) thay vì Place vào khối thấp nhất.
+- Editor: `Screen.width` trong callback update trả cửa sổ editor (3420×1868); ảnh `CaptureScreenshot` vẫn 1080×1920. Game time ≈ 1/3 thật khi 20 TNT nổ.
+- Tiếp (PREP): L9, L10 Twin Bridge; keep L8 lề kho mỏng — chờ tester.
+
 ## 2026-12-18 ~22:3x PREP: U-62 L9 Wedge Tower dựng (web) + xuất L09.json (chưa Unity) — `6516ff3f`
 - STATE (ws-unity): `commit_awaiting_verdict: 6c849710` (L8 build của mình) → KHÔNG gộp ws-unity; gộp tag good `cg-good-20261218-211628-30131-599`
   (xung đột notes-claude.md: giữ cả hai mục, `6ac45fd6`). /tmp/cbwt/game.html dựng lại (build-main.js, Pillow qua /tmp/cbwt/bin).
