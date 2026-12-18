@@ -646,3 +646,22 @@
 5. Phê: 3 ống khói ngã dài ~2 s, đè xưởng/lán (TIMBER). Ống khói vỡ vụn tại chỗ thay vì ngã → ghi nhận, giảm `CORE_CH`/hp lõi.
 6. Bot U-57 (kho 24, lời giải 15) — ghi TNT dùng; ảnh `mac-shots/u62/L7-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u62.md` mục L7.
 - Tiếp theo (PREP sau): L8 Star Fort, L9, L10 Twin Bridge theo cùng ràng buộc đổ +x/+z.
+
+## 2026-12-18 ~21:4x PREP: U-62 L8 Star Fort dựng (web) + xuất L08.json (chưa Unity) — `6da56165`
+- Phiên PREP trước để dở L8 (g7u.js `g7uFortTower`/`g7uFortWall` + levels.js U8 chưa commit) → kiểm web, commit; rồi gộp tag good `cg-good-20261218-204231-47691-4104` (sạch).
+  Không gộp ws-unity (đang chờ chấm `9457d52e`).
+- Bố cục (lệch phiếu U8 PA a như ràng buộc 18:3x: tháp góc không đổ vào trong / không xoay 20° vì mặt khuất): hàng sau A (−10, −8) – keep T 45 m (2, −8) – B (10.5, −8);
+  hàng trước C (−10, 7), D (11, 5); tường trái L (dọc z), tường trước F (dọc x); không tường sau. Tháp tròn 22 m (lõi `g7uChCore` 2×2 × 3 đoạn), keep lõi `g7uBkCore` 3×3 × 6 đoạn.
+- Số web (`check.js` 0 fail): 277 thân / 658 bond / 441 decor; đứng yên 8 s 0 bond (drift 0.006); `sol` 20 TNT (4 mỗi chân giữa tầng 0: A z+, C x+, B z+, T x+, D z+)
+  **90.4 %** đợt 1, mọi toà ~100 % đổ (phần thiếu là đống gạch nằm > 1.5 m tính nửa + đống keep 5.5 m); spread 10 lượt TB **90.5** min 88.2; 1 TNT 0.3 %; 5 TNT rải tường 2.4 %;
+  far 17.6 (pad 18), farT 16.7. occ45 web: chân lời giải A:81, C:142, B:112, T:7, D:174 **đều lộ** (che: chân sau/trong). Thử lõi hẹp (tháp tròn cols 3, keep cols 4): không hơn (90.1/90.9) → giữ.
+- Kho 22, lời giải 20: màn Hard đầu tiên, ít dư. Web TB ~90 sát ngưỡng TB ≥ 90.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L8
+1. Compile (không đổi C#). Restart Play (level JSON cache). `App.I.PlayLevel(7)`: 0 lỗi Console; nhìn tháp tròn (vỏ icyl khớp lõi, khe bắn tên, mái nón 2 lớp, cờ), keep vuông (tấm tường + khe), tường thành có răng cưa.
+2. **Khung** Phone 1080×1920 ở Plan: keep 45 m + cờ (~54 m) và D (11, 5) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → hạ keep `h` 45→38 / `ns` 6→5 (levels.js part T), xuất lại.
+3. Đứng yên ≥ 8 s: 0 bond gãy (keep cao, lõi 3×3 hp×8). Gãy → `pw` / bond qua `u70`.
+4. P+B ≥ 10 lượt kiểu đặt–nổ–đặt tiếp: 10/10 thắng, TB ≥ 90; ghi % từng toà. Rủi ro TB < 90 (web 90.5): đống gạch dày nằm cao tính nửa. Đòn bẩy: `chp` 8→6 (lõi vỡ vụn hơn khi đập),
+   hoặc kho 22→24 để còn bom đợt 2 nếu đợt 1 < 85. Unity gạch chắc hơn web (U-53): tháp không đổ với 4 TNT → `pierTnt` 4→3.
+5. Phê: 4 tháp + keep ngã dây chuyền đè tường; keep 45 m ngã ~2–3 s. Màn Hard đầu: U-23 (offer booster trước Hard) chưa làm — chỉ ghi, không thêm.
+6. Ảnh `mac-shots/u62/L8-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u62.md` mục L8. Tiếp: L9, L10 Twin Bridge (PREP sau).
