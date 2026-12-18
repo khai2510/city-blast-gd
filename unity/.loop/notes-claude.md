@@ -757,6 +757,13 @@
 4. Shop: DAILY +100 (Home và Shop); Ball/Net/Sky ×3 giá 900/750/900; Bundle 1450: save level < 9 → mờ, "Unlocks at Level 9", bấm không trừ xu; có Ball → +2 Ball, Net/Sky không mở.
 5. Save cũ có `upg.power=8, charge=2`: vào L1 → TNT = L.tnt (không +2); P+B L1–5 vẫn thắng đợt 1 (vật lý như BotBench vì bench đã tắt power). Ảnh thẻ Win/Lose/Shop `mac-shots/u82/`.
 
+## 2026-12-19 ~00:2x BUILD (MERGED=6): L10 sửa + kiểm Unity, U-82 kiểm Unity
+- L10 bản xuất cũ: Unity đợt 1 2.7 % (chân góc chợ gạch không chết với 4 TNT). Thử hp/bond M/N lúc chạy rồi sửa nguồn: M/N `pierTnt` 3, T/U `pierTnt` 3 (`4217fa75`). Chợ `pierTnt` 2 làm web dồn 1 đợt thắng 96 % → bỏ.
+  Sau sửa 10/10 thắng TB 92.3 (8/10 đợt 2). Đống chợ che chân T → đợt 2 chỉ chạm được U; 2/10 lượt T đứng. Nếu bên chấm chê: lùi T ra sau 1–2 m.
+- Driver người chơi: đợt 2+ dò điểm thấp nhất nhìn thấy trên mặt toà (từ điểm `sol` lên 6 m, `PickAt` qua reflection, nhận khi trúng khối cùng `bid`), không chạm mù vào gạch vụn.
+  Khi chạy driver mới phải thoát Play (driver cũ chỉ tự gỡ khi `!isPlaying`), không chồng 2 driver.
+- U-82 11/11 ✓ (report `research-20261219-u82.md`). Save: chép PlayerPrefs `blastRush.save.v2` ra `/tmp`, cuối lượt ghi lại sau khi thoát Play (vào Play làm `sess` +1).
+
 ## 2026-12-19 PREP: U-83 lô L11–15 — phiếu 5 màn (không code)
 - STATE: `commit_awaiting_verdict: none`, `last_good_tag cg-good-20261218-231133-50748-30212` đã gộp (Already up to date). wt còn chờ build: L10 (`99f76614`, kế hoạch mục L10) + U-82 (`39c9a569`, kế hoạch mục U-82).
 - U-74 bỏ qua như lần trước (phần còn lại là tab Sheet, cần Lead). Việc ready kế: U-83 → viết phiếu `unity/levels-gd/U11..U15/1-GD-SPEC.md` + bảng README, mở **U-88 (gemini)** vẽ 3 PA.

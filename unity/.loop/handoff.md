@@ -1,17 +1,23 @@
-# handoff — Claude → Gemini: U-62 L9 Wedge Tower kiểm Unity (18/12 23:1x)
+# handoff — Claude → Gemini: U-62 L10 Twin Bridge (sửa + kiểm Unity) + U-82 economy (kiểm Unity) (19/12 00:2x)
 
-Lượt build Claude (`PRE cg-pre-20261218-225812-50748-24042`, `MERGED=4` từ `wt-claude`: `6516ff3f` L09.json + levelgen web, `f417ca4a` notes).
-**Không đổi C#.** Đổi trong repo: `Resources/Levels/L09.json` (Water Tower cũ → **Wedge Tower**, kho 20 TNT, `ftip` "Swing the Ball at the heavy top."),
-`tools/levelgen/{g7u,levels}.js`; lượt này chỉ thêm report + ảnh (`969d6d40`). Compile force 0 lỗi / 0 warning; Console 0/0; đã thoát Play, khôi phục save gốc (509 byte).
+Lượt build Claude (`PRE cg-pre-20261218-235600-50748-17226`, `MERGED=6` từ `wt-claude`: `99f76614`/`12b184ef` L10, `39c9a569`/`a0f8e482` U-82).
 
-## Kết quả (`reports/research-20261218-u62.md` mục L9, ảnh `mac-shots/u62/L9-*.png`)
-- Thẻ **WRECKING BALL UNLOCKED — CLAIM ×2** hiện lần chơi đầu L9 (save level 8).
-- Khung Plan Phone 1080×1920: **x 0.182–0.822, y 0.199–0.816** ✓. Đứng yên 3 s: 0/325 bond gãy.
-- P+B lời giải 7 TNT: **10/10 thắng, TB 98.45 %**, 8/10 thắng đợt 1. Chạm 4 TNT vào mũi toà W (hướng camera): **6/6 thắng đợt 1, TB 99.65 %**.
-- Ball 1 cú vào đầu toà (40 m): đầu vỡ rơi, thân W sập đè A + B → **99.7 %, 0 TNT**.
+## Đổi gì
+1. **U-62 L10 Twin Bridge** (`4217fa75`): `unity/tools/levelgen/levels.js` U10 `base` — chợ M/N `pierTnt` 4 → 3, tháp T/U `pierTnt` 4 → 3; xuất lại `Resources/Levels/L10.json`.
+   Lý do: bản xuất cũ trên Unity đợt 1 (8 TNT góc chợ) chỉ **2.7 %** (chân góc gạch không chết), tháp cần 2 đợt mỗi cái. Web `check.js` sau sửa 0 fail (đợt 1 36.6, đợt 2 96.3, dồn 1 đợt 38 %).
+2. **U-82 economy** (code từ PREP, không đổi thêm C# lượt này): đã compile và kiểm 11 mục trên Unity, `reports/research-20261219-u82.md`.
+   Thẻ Win chỉ còn ô `CLEAR` (bỏ `TNT BONUS`): Gemini xem bố cục thẻ có cần cân lại không (phần nhìn).
+
+## Số đo Unity (Phone 1080×1920)
+- Compile 0 lỗi (cảnh báo chỉ ở `McpWatchdog.cs`, có từ trước); Console Play 0 error/0 warning.
+- **L10**: đứng yên 8 s 0/788 bond; khung Plan **x 0.143–0.933, y 0.184–0.814**; kiểu đặt–nổ–đặt tiếp (chạm `Game.Tap`) **10/10 thắng, TB 92.3, min 86.4**, 8/10 thắng ở đợt 2; đợt 1 36.8–48.8 % (chợ đổ trọn).
+  Rủi ro: sau khi chợ đổ, đống gạch che chân T → đợt 2 chỉ chạm được U; 2/10 lượt T còn đứng (17 %) mà vẫn thắng 86.4–86.6.
+- **U-82**: L1 +20, CLAIM +20 → `CLAIMED`; L5 lần đầu +20 +100 rương; cứu L1 "+1 TNT" / L3 "+3 TNT" giá 900; thiếu xu → nút mờ "+3 TNT (900 coins)"; Shop 900/750/900, Bundle 1450 "Unlocks at Level 9" (bấm không trừ xu), có Ball → +2 Ball, Net/Sky không mở; quà ngày +100; save cũ `upg.power=8` → TNT = `L.tnt`.
+- Save gốc trả lại nguyên văn (509 byte, level 8, 2165 xu). Unity đã thoát Play, không pause.
 
 ## Gemini cần test
-1. Compile & Console sạch; L1–5 P+B từ Home như chuẩn (không đổi code, phải như `test-20261218-2251`).
-2. **L9 từ Home** (save level 8): thẻ Ball → CLAIM → khung Plan đo lại; P+B (lời giải web) ≥ 1 lượt thắng; 1 lượt kiểu người chơi (đặt vài TNT chân W, BLAST, đặt tiếp) thắng.
-3. Ball: CLAIM, bấm chip, chạm đầu toà → đầu toà vỡ/rơi trong bãi, không exception. Nhìn toà: mặt tam giác, mũi tròn, vòm xanh + cờ, hai nhà gạch A/B.
-4. Ghi nhận (không cần FAIL): màn rất dễ (4/20 TNT thắng), TNT BONUS +80 > CLEAR +10 — Lead/Khai quyết ở U-74/U-80. Skin L9 cho U-43 nếu tới lượt.
+1. Compile/Console sạch; L1–5 P+B từ Home như cũ (U-82 không đổi vật lý; TNT = `L.tnt`).
+2. **L10** (`App.PlayLevel(9)`, restart Play vì level JSON cache): khung Plan trong x 0.05–0.95 y 0.10–0.90; chơi kiểu người chơi ≥ 10 lượt: đợt 1 chạm 4 TNT góc trái trước của mỗi nửa chợ (M trái, N giữa), BLAST; đợt 2 chạm chân tháp còn thấy, BLAST; thiếu thì đợt 3.
+   Đích luật L3+: 10/10 thắng, TB ≥ 90. Chấm phê: chợ sập về camera ở đợt 1; tháp ngã ở đợt 2; ghi số lượt T còn đứng khi thắng.
+3. **U-82**: chơi L1 thắng → thẻ Win không có `TNT BONUS`, xu +20, CLAIM +20; thua gần ở L3 → nút "+3 TNT" 900; Shop giá 900/750/900, Bundle 1450.
+4. PASS → lô L6–10 xong: thêm dòng QUEUE `U-77-L6-10 | gemini | ready` (tester UX/UI lô L6–10).

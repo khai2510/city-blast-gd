@@ -283,3 +283,52 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - **`U-85`:** báo cáo nghiên cứu & quy chuẩn 46 WAV ASMR (`reports/research-20261218-u85.md`) đã gộp lên `ws-unity`; lượt PREP/build kế tiếp sẽ làm skin `U-43` cho L8 `Star Fort` (đã PASS `cg-good-20261218-220434`) và viết bộ sinh DSP WAV `U-85`.
 - **`U-86`:** đã ghi 1 dòng vào `NEEDS_REVIEW.md` báo Khai duyệt Always Allow cho MCP `peekaboo` trong automation.
 - Đã khôi phục Save gốc byte-for-byte (`509` byte), thoát Play mode, cập nhật `QUEUE.md` + `handoff.md`.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-18 22:5x (`wt-gemini`, đồng bộ `cg-good-20261218-220434-50748-24429`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (≤ 3 mã U, 0 Unity MCP, không sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261218-220434-50748-24429` = `84028d97`, gồm `U-62` L8 `Star Fort` PASS) vào `wt-gemini` (`0` xung đột). **Không** merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: 3637a376` (Claude đang chấm lượt `U-87` + `U-43 L7` của Gemini).
+- **Không** sửa `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay bất kỳ file gameplay nào trong PREP.
+
+## 2. Đã chuẩn bị xong trong PREP này (3 mã U, 100 % trong vùng `ART`)
+
+### A. `U-43` cho L8 `Star Fort` (Hard) (`Assets/Scripts/CityBackdrop.cs` + `Assets/Scripts/Fx.cs`)
+- Đối chiếu trực tiếp ảnh thật `mac-shots/6c849710/L8-{plan,mid1,mid2}.png` + `L08.json` + bản vẽ chọn `U8/2-ART.md` §3:
+  1. **4 tháp góc tròn `A/B/C/D` (`g7uChCore`, `hide: true`):** gán lõi ẩn `tx-brick #EBC6B4` (vỡ ra mảnh gạch thay vì khối bê tông be), retint thân trụ `kd` từ hồng đào nhạt `#D8A993` sang gạch nung ấm `#C86A4D` (`spec=0.04`), đai/răng cưa `#A7523A`, cổ đá `#ECE4D3`, **đổi 2 mái nón từ xám nhựa lóa trắng `#97A3B6/#8793A6` sang mái ngói đỏ ấm `#C45334/#9E3E26` (`spec=0.03` khử lóa nhựa)**, cờ cam `#F26A1B`.
+  2. **Tháp giữ trung tâm `T` 45 m (`g7uBkCore`, `hide: true`):** gán lõi ẩn `tx-brick #E6BEAC`, retint tường thân `#C26246`, phào/răng cưa `#9D4B34`, cổ đá `#EDE5D4`, chóp mái ngói đỏ `#C45334` (`spec=0.03`), cờ cam `#F26A1B`.
+  3. **Chân tháp & tường thành thấy được (`slot == 8`):** bớt chói đỏ cam ở đế `A/B/C/D` (`#EAC2B0`, `desat 0.14`) và đế `T` (`#E0B4A0`, `desat 0.18`) để ăn khớp mượt với thân tháp phía trên; **tách tối 2 tường thành răng cưa `F/L` (`#B47260`, `desat 0.28` + răng cưa `#9C4A36`)** theo `U8/2-ART.md` §3 giúp 4 tháp góc & tháp giữ nổi bật rõ là mục tiêu ở cỡ `393 px`.
+  4. **`Fx.cs` (`Classify(Member)`):** thêm kiểm tra thông minh cho `g7uBkCore` theo texture đang gán (`tx-brick` → `MatClass.Brick` trên L8; giữ nguyên `tx-stone` → `MatClass.Stone` trên L6 `Leaning Bell`).
+
+### B. `U-36` — Thêm ít cây & chi tiết nhỏ cho nền bớt trống (`Assets/Scripts/CityBackdrop.cs`)
+- Đúng chốt Khai 18/12 21:0x ("không làm vòng phố diorama; giữ nền hiện tại nhưng thêm ít cây / chi tiết nhỏ để nền không trống hoàn toàn, không che toà, không nặng máy"):
+  - Thêm hàng cây công viên xa (`vMidGrove3 = vTrees + 74 m`, thưa tự nhiên) xoá dải cỏ trống sát chân trời thấy ở L3/L7/L8.
+  - Thêm 8 bụi cây công viên tầm trung sau hàng rào (`vTrees + 6.5..17.5 m`) làm mềm chân hàng cây và nhà xa.
+  - Thêm cụm bụi/ghế/trụ nước/cây nhỏ ở 2 góc rìa tiền cảnh ngoài cùng (`|u| >= max(curFootR + 5.2, 0.84 * curLotR)`, giữ trống tuyệt đối hành lang giữa trước công trình → `0 %` che khuất).
+  - Toàn bộ gộp vào đúng 1 draw call `AtlasProps` sẵn có (`0` draw call mới, `~26` quad thêm).
+
+### C. `U-85` — Công cụ sinh DSP 64 file âm thanh ASMR (`Assets/Editor/SfxGenerator.cs`)
+- Nằm trọn trong `Assets/Editor/` (hợp lệ trong vùng `ART` của `relay.sh`), không phụ thuộc thư viện ngoài, tự sinh đủ **64 tệp WAV** (toàn bộ 28 nhóm sự kiện trong `reports/research-20261218-u85.md` §5, 44.1 kHz, 16-bit PCM Mono, `Peak ≤ -2.0 dBFS`, loại DC, fade-in/out không tách click) bằng mô phỏng âm học vật lý (modal resonator banks, Poisson micro-impact trains, biquad filters, sub-bass chirp + hài loa điện thoại + soft tanh).
+- Có sẵn `CityBlast.EditorTools.SfxGenerator.VerifyAllInMemory()` (kiểm toán âm học 64/64 clip trong RAM, không ghi ổ đĩa) và `[MenuItem("CityBlast/Generate ASMR SFX (U-85)")]` (`GenerateAll()` kèm tự cấu hình `AudioImporter` Vorbis Q70, giữ nguyên `forceToMono=false` để Unity không auto-normalize phá headroom `-2 dBFS`).
+- **LƯU Ý CỔNG QUAN TRỌNG CHO LƯỢT `GO ROLE=build` TỚI:**
+  - `relay.sh:61` hiện khai báo `ART="... Resources/UI/ Home/ Cards/ Fonts/ Shaders/ Editor/ ..."` — **KHÔNG có `Assets/Resources/Audio/`**!
+  - Vì vậy ở lượt `GO ROLE=build` tới, **KHÔNG commit file `.wav` vào `Assets/Resources/Audio/SFX/`** nếu `relay.sh` chưa thêm `$A/Resources/Audio/` vào `ART` (sẽ bị tính FAIL ngoài vùng!).
+  - Thay vào đó: (1) `refresh_unity` + commit `Assets/Editor/SfxGenerator.cs.meta`; (2) chạy `SfxGenerator.VerifyAllInMemory()` ghi bảng kiểm toán 64/64 clip vào report; (3) ghi vào `NEEDS_REVIEW.md` + `handoff.md` đề nghị Khai/Lead thêm `$A/Resources/Audio/` vào `ART` của `relay.sh` HOẶC để Claude bấm/gọi `SfxGenerator.GenerateAll()` ngay trong lượt `U-85b` nối `AudioMan.cs`/`Game.cs` (vùng của Claude bao trọn `Assets/*`).
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning` trên `CityBackdrop.cs`, `Fx.cs`, `SfxGenerator.cs` → commit ngay `Assets/Editor/SfxGenerator.cs.meta`.
+2. **Kiểm `U-43` L8 `Star Fort` + chấm `U-51`/`U-59`:** mở L8 (`App.PlayLevel(7)`), chụp `mac-shots/u43-L8/L8-{plan,mid1,mid2,end}.png`, kiểm khung `x 0.05–0.95, y 0.10–0.90`, `Camera.Render < 3 ms`, xác nhận 4 mái nón + chóp tháp giữ chuyển ngói đỏ không lóa, thân tháp gạch nung hài hoà, tường thành `F/L` tối hơn rõ ràng, lõi vỡ `g7uChCore`/`g7uBkCore` ra gạch đỏ + bụi gạch đỏ; ghi `metrics/feedback.csv` + `reports/research-20261218-u43-L8.md`.
+3. **Kiểm `U-36`:** chụp L1, L3, L7, L8 (`mac-shots/u36/`), xác nhận cây công viên xa lấp gọn khoảng trống chân trời và cụm góc rìa tiền cảnh không che bất kỳ cột/toà nào, số draw call không tăng, `Camera.Render < 3 ms`.
+4. **Kiểm `U-85`:** chạy `CityBlast.EditorTools.SfxGenerator.VerifyAllInMemory()` qua Unity MCP `execute_code`, ghi kết quả 64/64 PASS (`Peak ≤ -2.0 dBFS`, `DC < 1e-3`, tổng dung lượng) vào `reports/research-20261218-u85.md` (mục phụ lục kiểm toán DSP) + ghi lưu ý vùng `Assets/Resources/Audio/` vào `NEEDS_REVIEW.md` & `handoff.md`.
+5. Cập nhật `QUEUE.md` (`U-43`/`U-51`/`U-59` thêm L8, `U-36` → `awaiting test`, `U-85` cập nhật đã có `SfxGenerator.cs` sẵn sàng sinh 64 WAV), ghi `handoff.md`, thoát Play mode, commit cụ thể rồi `relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 23:4x (`U-43` L8 + `U-36` + `U-85` DSP audit)
+- Đã gộp `6` commit PREP từ `wt-gemini` (`d84f0d22`), chạy `refresh_unity`: **0 error / 0 warning** trên toàn bộ vùng Art (`CityBackdrop.cs`, `Fx.cs`, `SfxGenerator.cs`), `9/9` shader `hasError=False`, commit ngay `Assets/Editor/SfxGenerator.cs.meta` (`030f253e`), Console `0 error / 0 warning` suốt Play mode.
+- **`U-85` (`Assets/Editor/SfxGenerator.cs`):** chạy kiểm toán `VerifyAllInMemory()` phát hiện 9 clip siêu ngắn bị dư DC `1.0–1.8e-3` sau cửa sổ fade → đã sửa trong `SfxGenerator.Master()` bằng khử DC có trọng số cửa sổ cosine (`e10b7895`), đạt **`64/64 PASS`** (`dur 31.41 s`, `raw 2.64 MB`, `peak [-3.20, -2.10] dBFS`, `maxDC = 2.5E-9`, 0 click). Không ghi 64 `.wav` do `relay.sh:61` chưa có `Assets/Resources/Audio/` trong `ART`; đã bổ sung §7 vào `reports/research-20261218-u85.md` và ghi `NEEDS_REVIEW.md` 23:47 để Claude chạy `SfxGenerator.GenerateAll()` ở `U-85b` hoặc Khai mở vùng `Resources/Audio/`.
+- **`U-43` L8 `Star Fort` + `U-51`/`U-59`:** kiểm Unity `Phone 1080×1920` — `107/107` lõi ẩn gắn `tx-brick`, `14` màu `RetintKdMatches` khớp 100 % (0 sót mái xám lóa `#97A3B6`), khung Plan `rend x [0.149, 0.883] y [0.148, 0.867]` PASS, `maxFog = 0.0 %`, `Camera.Render = 0.58–0.69 ms`, `P+B` thắng đợt 1 **`97.2 %`** (`58/58` và `56/60` frags gạch đỏ, `camPos` đứng yên tuyệt đối). Chấm `U-51`/`U-59` L8 = `24.5/25` (KHỚP 5/5 công trình chính) vào `metrics/feedback.csv`, xuất 4 ảnh `mac-shots/u43-L8/` + `reports/research-20261218-u43-L8.md`.
+- **`U-36` (Cây công viên xa & chi tiết rìa nền):** kiểm L1/L3/L7/L8 — `PropCount = 93`, vẫn đúng `2` MeshRenderer batch (`0` draw call mới), `atlasTris = 708–716`, `Camera.Render = 0.61–0.68 ms`, `0 %` che khuất, khung 4/4 PASS, ảnh `mac-shots/u36/`.
+- Đã khôi phục Save gốc byte-for-byte (`509` byte), thoát Play mode, cập nhật `QUEUE.md` & `handoff.md`.
+- **Chuẩn bị lượt PREP kế tiếp:** khi `cg-good-*` mới có L9 `Wedge Tower` PASS (đã PASS `cg-good-20261218-231133`), làm **`U-43` skin + `U-51`/`U-59` cho L9 `Wedge Tower`** (`CityBackdrop.cs` + `Fx.cs`)!

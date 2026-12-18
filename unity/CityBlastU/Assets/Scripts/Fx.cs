@@ -1081,6 +1081,18 @@ namespace CityBlast
         }
 
         // Complete 36-level material classifier (U-79: separates RoofTile from Timber & maps all 45 L01-L36 keys)
+        static MatClass Classify(Member m)
+        {
+            if (m == null) return MatClass.Concrete;
+            if (m.def != null && m.def.key == "g7uBkCore" && m.mr != null && m.mr.sharedMaterial != null)
+            {
+                var tex = m.mr.sharedMaterial.mainTexture;
+                if (tex != null && tex.name.IndexOf("brick", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    return MatClass.Brick;
+            }
+            return Classify(m.def);
+        }
+
         static MatClass Classify(MatDef def)
         {
             if (def == null) return MatClass.Concrete;
@@ -1372,7 +1384,7 @@ namespace CityBlast
                     float dist = (b.P - o).magnitude - hm;
                     if (dist > reach) continue;
 
-                    var mc = Classify(b.def);
+                    var mc = Classify(b);
                     int mi = (int)mc;
                     if (mc == MatClass.Tank) hitTank = true;
                     if (mc == MatClass.Glass) glassCount++;
@@ -1526,7 +1538,7 @@ namespace CityBlast
         public void Chips(Vector3 o, Color c, float wk)
         {
             var near = FindNearestMember(o, 2.2f, preferLanded: false);
-            var mc = near != null ? Classify(near.def) : MatClass.Concrete;
+            var mc = near != null ? Classify(near) : MatClass.Concrete;
             SpawnMaterialDebrisBurst(o, mc, c, N(12f * wk * PoolThrottle()), 5.2f, 10.2f, 2.8f, 7.0f, 1.0f, 0.35f, Vector3.zero);
         }
 
@@ -1560,7 +1572,7 @@ namespace CityBlast
             float burstThrottle = breakWinN > 16 ? 0.38f : (breakWinN > 8 ? 0.65f : 1.0f);
             float poolScale = PoolThrottle() * burstThrottle;
 
-            var mc = Classify(b.def);
+            var mc = Classify(b);
             var prof = Profiles[(int)mc];
             Color effCol = EffectiveBlockColor(b, fallbackCol);
             Color baseCol = ResolveDebrisColor(mc, effCol);
@@ -1639,7 +1651,7 @@ namespace CityBlast
             Color matTint = DustA;
             if (m != null)
             {
-                mc = Classify(m.def);
+                mc = Classify(m);
                 float foot = Mathf.Max(m.half.x, m.half.z) * 2f;
                 weight = Mathf.Clamp(Mathf.Max(m.mass / 1000f, foot / 2.2f), 0.45f, 2.2f);
                 matTint = Color.Lerp(DustA, Profiles[(int)mc].dust, mc == MatClass.Brick || mc == MatClass.Concrete || mc == MatClass.Rc ? 0.55f : 0.38f);
