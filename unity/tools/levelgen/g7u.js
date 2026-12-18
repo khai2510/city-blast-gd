@@ -73,7 +73,7 @@
     return out;
   }
   // a hipped roof body (members): stacked slabs shrinking to a ridge; returns them (the heavy roof that lands whole)
-  function hip(y, levels, fl){ var out = []; levels.forEach(function(l){ out.push(mem("g7uRoof", 0, y + l[1]/2, 0, l[0], l[1], l[2], fl, null, null, K.roofD)); y += l[1]; }); out.top = y; return out; }
+  function hip(y, levels, fl, key){ var out = []; levels.forEach(function(l){ out.push(mem(key || "g7uRoof", 0, y + l[1]/2, 0, l[0], l[1], l[2], fl, null, null, K.roofD)); y += l[1]; }); out.top = y; return out; }
 
   // ==================================================================================================================
   // U1 · Pillar Stage (slot 1): a two-storey timber temple hall on a forest of tall posts (stilt stage on a hillside), and a
@@ -142,8 +142,11 @@
     railRect(e1, 0, 0, y + 0.34, hx2 + 0.5, hz2 + 0.5, 1.0, K.post);
     y += h2;
     // big roof: a wide heavy slab (overhang 2.5 m) + a hipped body to the ridge (members), the curved tiled skin + tips (decor)
-    var big = mem("g7uRoof", 0, y + 0.25, 0, 2*(hx2 + 2.5), 0.5, 2*(hz2 + 2.5), 4, null, null, K.roof);
-    var body = hip(y + 0.5, [[2*hx2 + 1.4, 1.6, 2*hz2 + 1.0], [2*hx2 - 1.0, 1.6, 2*hz2 - 1.0], [2*hx2 - 3.2, 1.5, Math.max(1.4, 2*hz2 - 2.8)], [6.8, 1.1, 1.2]], 4);
+    // P.roofD (U-42 18/12 build): the big roof + hipped body at P.roofD of g7uRoof's density (key g7uRoofH). Unity end state: height 0,
+    // but the roof lies whole on the rubble above groundY 1.5 = 8.4 % of the score (Unity TB 89.8); light, it counts less
+    var rk = "g7uRoof"; if(P.roofD && P.roofD !== 1){ rk = "g7uRoofH"; MEMBERS.g7uRoofH = Object.assign({}, MEMBERS.g7uRoof, { density:(MEMBERS.g7uRoof.density || 600)*P.roofD }); MATS.g7uRoofH = MATS.g7uRoof; }
+    var big = mem(rk, 0, y + 0.25, 0, 2*(hx2 + 2.5), 0.5, 2*(hz2 + 2.5), 4, null, null, K.roof);
+    var body = hip(y + 0.5, [[2*hx2 + 1.4, 1.6, 2*hz2 + 1.0], [2*hx2 - 1.0, 1.6, 2*hz2 - 1.0], [2*hx2 - 3.2, 1.5, Math.max(1.4, 2*hz2 - 2.8)], [6.8, 1.1, 1.2]], 4, rk);
     var hosts = [big].concat(body);
     roofC([big], 0, 0, y + 0.5, hx2, hz2, 2.5, 2.2, K.roof, K.tile);
     // the curved roof planes up to the ridge (decor on the hipped body)

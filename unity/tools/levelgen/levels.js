@@ -9,11 +9,11 @@ const U1 = {
   // weak-tip (n 1): one lost post and the stage tips that way (L1 teaches the double tap: ONE TNT must drop the hall). U-53 measured
   // that a TNT on a post face does not break the post 4.6 m away in Unity, so the spec's "one TNT between two posts" pair rule is not
   // relied on: one corner post is enough, the tip rule does the rest.
-  base: { A: { preset: 'weak-tip', shove: 2.5 }, B: { preset: 'weak-tip', shove: 2.5 }, '*': 'weak' },
+  base: { A: { preset: 'weak-tip', shove: 3.5 }, B: { preset: 'weak-tip', shove: 2.5 }, '*': 'weak' },
   sf: [],
   pattern: 'tutorial: a timber temple hall on a forest of tall posts; the back-right corner post gone and the stage tips, the hall slides off onto the gate',
   parts: [
-    { id: 'A', kind: 'g7uStage', x: 0, z: 2, bg0: 61, deckF0: 1, podT: 0.4, podD: 0.4 },
+    { id: 'A', kind: 'g7uStage', x: 0, z: 2, bg0: 61, deckF0: 1, podT: 0.4, podD: 0.4, roofD: 0.4 },
     { id: 'B', kind: 'g7uGate', x: 8, z: -8.5, bg: 63 }
   ],
   charges: { tnt: 4 }, tntStart: 4,
@@ -57,7 +57,7 @@ const U3 = {
   target: 0.85, yaw: 0, d: 1,
   // pierTnt 1: a ground post holds 0.6 of one TNT on contact (BASE v15), so a TNT ON a post breaks it but one on the wall panel next to it
   // (>= 1.8 m away: 260 x (1 - d/3.8)^1.1) does not: "legs, not walls" holds by the numbers, not by luck
-  base: { T: { preset: 'stiff-tip', reach: 1.6, shove: 2.5, pierTnt: 1 }, A: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 1 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 1 } },
+  base: { T: { preset: 'stiff-tip', reach: 1.6, shove: 2.5, pierTnt: 1 }, A: { preset: 'stiff-tip', reach: 1.6, shove: 3, pierTnt: 1 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 1 } },
   sf: [],
   pattern: 'legs not walls: a white clapboard hall with a clock tower on a 4-leg gate in front of it; the two back legs and the tower breaks the hall roof in two; the wings take their two front corner posts',
   parts: [
