@@ -445,3 +445,19 @@
 - L2 đuôi < 85: sàn nhà trại D nằm y 3.7 (< standDrop) nên 'đứng', no-stubs bỏ qua -> tường tầng 2 đứng 7.1 m. Sửa base '*' stiff (hold 0). shove riêng không đổi gì trên Unity (cùng chuỗi số).
 - Unity tất định theo thứ tự chạy sau khi vào Play: muốn thấy đuôi phải chạy nhiều lượt liên tiếp (L2 lỗi ở lượt thứ 15).
 - Bộ chạy: execute_code đăng ký EditorApplication.update + IEnumerator (Step mỗi MoveNext), kết quả ở SessionState cbRes; in khối còn đứng khi < 90.
+
+## 2026-12-18 ~12:0x PREP: không có việc mới chuẩn bị được
+- STATE trên ws-unity: `commit_awaiting_verdict: 0db46bb9` (U-42 build 11:5x, sau FAIL test-0954), last_good_tag vẫn `cg-good-20261218-085602-89649-8478`
+  (wt đã gộp, "Already up to date"). Không gộp ws-unity (luật 08:50).
+- Việc Claude: U-42 awaiting test; U-60 chờ U-51 (Gemini, sau U-43) + U-59 phần ảnh game; U-62 sau U-60; U-58/U-52/U-22a chờ Lead → không có việc ready.
+- Bản wt-claude chưa có `c23dc9f`/`2ce7cfa` (L1 roofD 0.25 + shove 3.5, L2 nhà trại stiff, L3 shove 3, L5 Red Barn): lượt sau nếu cần sửa L1–5 thì làm trên ws-unity, KHÔNG từ bản wt.
+- Lượt tới: U-42 PASS → U-60 khi U-51/U-59 xong; FAIL → sửa theo report (lệnh build/kiểm/xuất ở mục 02:3x).
+
+## 2026-12-18 ~12:3x PREP: gộp tag good mới, không có việc ready
+- STATE ws-unity: `commit_awaiting_verdict: none`, U-42 **PASS** (`test-20261218-1201`: L1 15 lượt TB 93.0 min 90.7, L2 20: 93.0/89.0, L3 20: 95.5/90.8,
+  L4 10: 94.4/91.2, L5 Red Barn 10: 95.5/93.1; khung 5/5 lọt). Gộp `cg-good-20261218-115536-89649-8503` vào wt (`4256eac9`); xung đột chỉ `notes-claude.md` (giữ cả hai mục).
+  wt-claude giờ đã có `c23dc9f`/`2ce7cfa` → cảnh báo "đừng sửa L1–5 từ bản wt cũ" ở các mục trước hết hiệu lực.
+- Việc Claude: U-60 chờ U-43 → U-51 (Gemini, ảnh game khớp bản vẽ) + U-59 phần ảnh game; U-62 sau U-60; U-58/U-52/U-22a chờ Lead;
+  U-57 còn "chạy lại L1–5 sau U-42" cần Unity (có thể làm ở lượt Claude nếu không có việc khác: BotBench L1–5 → `metrics/bots.csv`). → không có việc PREP được.
+- Lượt tới: nếu không có FAIL và U-51/U-59 chưa xong → U-57 chạy lại bot L1–5 (Unity); khi U-51/U-59 xong → U-60 gói `reports/l1-5-khai-check.md`
+  (số Unity lấy từ `test-20261218-1201.md` §2–3, ảnh `mac-shots/u42c/`).

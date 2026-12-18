@@ -95,7 +95,7 @@ Shader "CityBlast/SoftSandPad"
                 half ndl = saturate(L.y);
                 half shadow = SHADOW_ATTENUATION(i);
                 fixed3 lit = albedo * dampRim * contactAo * (fixed3(0.56, 0.54, 0.50) + _LightColor0.rgb * (0.48 * ndl * shadow));
-                lit = lerp(lit * fixed3(0.70, 0.61, 0.50), lit, shadow);
+                lit = lerp(lit * fixed3(0.68, 0.59, 0.48), lit, shadow);
 
                 fixed4 col = fixed4(lit, alpha);
                 UNITY_APPLY_FOG(i.fogCoord, col);

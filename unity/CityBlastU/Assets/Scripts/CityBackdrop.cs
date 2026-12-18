@@ -197,8 +197,18 @@ namespace CityBlast
             // and the back road + fence + spectators align cleanly behind the level's exact opening yaw.
             if (pendingSimSync)
             {
-                var sim = GetComponentInChildren<Sim>();
-                if (sim != null && sim.blocks != null && sim.blocks.Count > 0 && sim.L != null)
+                Sim sim = null;
+                var sims = GetComponentsInChildren<Sim>();
+                for (int i = sims.Length - 1; i >= 0; i--)
+                {
+                    var s = sims[i];
+                    if (s != null && s.gameObject.activeInHierarchy && s.blocks != null && s.blocks.Count > 0 && s.L != null)
+                    {
+                        sim = s;
+                        break;
+                    }
+                }
+                if (sim != null)
                 {
                     pendingSimSync = false;
                     float maxR = 0f;
@@ -276,10 +286,10 @@ namespace CityBlast
             Vector3 fwd = new Vector3(Mathf.Sin(curYaw), 0f, Mathf.Cos(curYaw));
             Vector3 right = new Vector3(Mathf.Cos(curYaw), 0f, -Mathf.Sin(curYaw));
 
-            // 1) 360-deg sky + pastel city skyline cylinder (always wider than max collapse/dolly camera radius + Cull Back)
-            float skyR = Mathf.Max(235f, curLotR * 7.2f);
-            float skyH = skyR * 0.44f;
-            var skyMesh = BuildCylinderBand(skyR, skyH, -2.4f, 64);
+            // 1) 360-deg sky + pastel city skyline cylinder (always stays outside the furthest end/zoom camera; Cull Back prevents outside occlusion)
+            float skyR = Mathf.Max(265f, curLotR * 7.2f);
+            float skyH = skyR * 0.43f;
+            var skyMesh = BuildCylinderBand(skyR, skyH, -2.0f, 64);
             var skyGo = AddMesh("SkylineBand", skyMesh, Vector3.zero, Vector3.one, matSkyBand, false, false);
             skyGo.transform.localRotation = Quaternion.Euler(0f, curYaw * Mathf.Rad2Deg + 18f, 0f);
 
@@ -463,7 +473,7 @@ namespace CityBlast
                 EmitProp(tk, ToWorld(u, vMidGrove2 + NextF(-3.0f, 8.0f)), NextF(1.75f, 2.35f), rng.NextDouble() < 0.5, false);
             }
 
-            // Emit batched atlas mesh + shadow blob mesh (2 draw calls total for all ~70+ props!)
+            // Emit batched atlas mesh + shadow blob mesh (2 draw calls total for all props!)
             if (sprV.Count > 0)
             {
                 var propMesh = new Mesh { name = "BackdropPropsBatch" };
@@ -472,7 +482,7 @@ namespace CityBlast
                 propMesh.SetUVs(1, sprUV2);
                 propMesh.SetColors(sprCol);
                 propMesh.SetTriangles(sprT, 0);
-                propMesh.bounds = new Bounds(Vector3.zero, new Vector3(520f, 100f, 520f));
+                propMesh.bounds = new Bounds(Vector3.zero, new Vector3(400f, 80f, 400f));
                 ownedMeshes.Add(propMesh);
                 AddMesh("AtlasProps", propMesh, Vector3.zero, Vector3.one, matAtlas, false, false);
             }
