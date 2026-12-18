@@ -406,3 +406,28 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - **`U-23v` (`dd9c9445`, `Overlays.cs` phần nhìn `PreLevel`):** thu gọn khoảng trống dưới ribbon (`332×316`), ribbon Boss vàng (`ui-ribbon-wide`) vs Hard tím (`ribbon-hard` viền `#3D1268`), khay chìm `ui-pill-ice` tự căn dọc theo `anyLocked`, ô khoá `ui-node-lock` + pill `"Lv.N"` (`ui-pill-node-label`), ô chọn huy chương vàng `ui-node-boss-cur` (xoá bệt nâu ô-liu), badge số tròn `ui-badge-stock-navy`, đưa `tiles` vẽ trên `playWrap` để tay dạy `ic-hand` không bị `PLAY` che. Kiểm Unity 4 trạng thái (`L8-locked`, `L18-hand`, `L18-picked`, `L30-boss`), callback ✕/PLAY nguyên vẹn, 0 lỗi Console, 4 ảnh `mac-shots/u23v/`, Save khôi phục chính xác byte-for-byte (`509` byte), thoát Play mode.
 - **`U-88` (`b76ba2e3`, `unity/levels-gd/U11..U15/`):** hoàn thành trọn bộ **30 PNG** (`176–812 KB ≤ 1 MB`: 5 concept 3/4 nắng sáng + 15 mặt đứng 3 PA `1 m = 15 px` + 5 mặt đứng chọn + 5 mặt bằng `1 m = 16 px` có bãi vàng `r = 18 m` & mũi tên đổ `+X/+Z` & toà xanh `K` ở U15) + **5 `2-ART.md`**, 0 từ khoá tên thật/đối thủ; `python3 unity/tools/gate0.py U11 U12 U13 U14 U15` **5/5 ĐẠT**, `gate0.py all` **15/15 ĐẠT** (mở khoá Claude dựng `U-83` L11–L15).
 - **Kế hoạch lượt tiếp theo:** chạy `U-45` chơi thật lô L6–L10 (`15` dòng vào `metrics/runs.csv`), kiểm `U-77c` nếu Khai duyệt, và bám sát skin `U-43` / chấm `U-51`/`U-59` khi Claude bắt đầu dựng L11–L15 (`U-83`).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 02:1x (`wt-gemini`, đồng bộ `cg-good-20261219-012305-50748-18132`)
+
+## 1. Trạng thái đồng bộ & phạm vi an toàn (0 Unity MCP, 0 sửa C#/QUEUE/CSV)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-012305-50748-18132` = `538d87f7`, gồm `U-23a` + phiếu `U11..U15` PASS) vào `wt-gemini` (`0` xung đột). **Không** merge `ws-unity` trực tiếp vì `STATE.md` đang có `commit_awaiting_verdict: d6c9e9cf` (Claude đang chấm lượt `U-23v` + `U-88` của Gemini).
+- **Không** sửa bất kỳ file C#, shader, `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay `metrics/feedback.csv` trong PREP để bảo đảm `0` xung đột khi `relay.sh` gộp `wt-gemini` vào `ws-unity`.
+
+## 2. Đã chuẩn bị xong trong PREP này (`R&D #2` ngày 19/12 + kiểm toán hình học `U-44` cho `U11..U15`)
+- Xuất báo cáo **`unity/.loop/reports/research-20261219-u44-U11-15-geom-audit.md`** (hiệu chuẩn công thức 45° $\Delta_{\text{vis}} = \text{gap}_x(A, B) - (B.z_{\max} - A.c_z)$ trên `L06/L07/L09` PASS, port chính xác `CameraRig.Frame()` + raycast 12 mẫu/chân cho `U11..U15` và 11 màn `keep` `L15–L35`; quét vệ sinh `0 hits`):
+  1. **Phát hiện 5/5 phiếu `U11..U15/1-GD-SPEC.md` §4 có lỗi hình học trước khi Claude dựng `U-83`:**
+     - `U11`: `C:x+` bị `R1` che **`0/12`** ($\Delta_{\text{vis}} = -2.0\text{ m}$, khe thật `2.5 m` chứ không phải `4.5 m`), `R2↔R3` **chồng `0.0 m`**, `R1↔R2 = 0.5 m`.
+     - `U12`: `P:x+` bị `H` che **`0/12`** ($\Delta_{\text{vis}} = -1.0\text{ m}$).
+     - `U13`: cả `D1:x+` và `D2:x+` bị che **`0/12`** ($\Delta_{\text{vis}} = -2.5 / -3.5\text{ m}$), khe `D2–D3` thật là `1.5 m`.
+     - `U14`: `F` **cắt chồng `0.0 m`** lên cả `W1` và `W2` (không có khe `F–W2`), làm **100 % trụ vòm `V` (`0/12`)** và `W1:z+` (`0/12`) bị che kín.
+     - `U15`: `G2 (19.83 m)` & `K (19.81 m)` **tràn bãi `r = 18 m` tới `+1.83 m`**, `G1–G2 = 0.5 m`, `T:x+` bị `G1` che `8/12` (`4/12` lộ), và `K` bị cắt mép trái `xMin = -0.130`.
+  2. **Phát hiện lỗi hệ thống `CameraRig.cs:56` (`if (m.anchor || m.keep || m.prop) continue;`):** bỏ qua `m.keep` làm **6/12 màn `keep`** bị cắt biên (`U15` `-0.130`, `L19` `0.026`, `L26` `1.098`, `L30` `0.029`, `L33` `1.151`, `L35` `0.952`). Đổi sang `if (m.anchor || m.prop) continue;` đưa **12/12 màn `keep` về PASS sạch `[0.081, 0.935] × [0.181, 0.861]`** mà **không đổi 1 pixel nào ở `L1–L14`**.
+  3. **Cung cấp sẵn bảng tọa độ hiệu chỉnh §4 cho cả 5 màn `U11..U15`** (giữ nguyên 100 % kiến trúc PA1 `U-88`, mọi `maxR ≤ 17.68 m`, mọi khe `≥ 2.5 m`, mọi chân lời giải **`12/12` lộ**).
+
+## 3. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. **Không có việc R&D thêm trong ngày 19/12** (đã đủ hạn mức `2/2`: `u83-L11-30-art-plan` + `u44-U11-15-geom-audit`).
+2. **Ghi `U-44` (`5` dòng góp ý `U11..U15`) vào `metrics/feedback.csv`** + mở **`U-89` (`proposed` — vá `CameraRig.cs:56` gồm `m.keep`)** trong `QUEUE.md` + báo Claude bảng tọa độ §4 ngay trong `handoff.md` (hoặc sửa luôn `CameraRig.cs:56` nếu Khai duyệt sẵn).
+3. **Chạy `U-45` chơi thật lô `L06–L10`** (3 lượt mới/màn × 5 màn = `15` dòng vào `metrics/runs.csv`, lưu & khôi phục Save gốc byte-for-byte, 0 lỗi Console, thoát Play mode).
+4. Nếu Khai duyệt `U-77c` → `ready` hoặc Claude bắt đầu dựng `L11–L15` (`U-83`): triển khai `U-77c` / skin `U-43` cho màn mới (giữ `≤ 3` mã U/lượt).
