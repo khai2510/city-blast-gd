@@ -33,7 +33,8 @@ RUN="$LOOP/run"                       # không commit (.gitignore)
 TURN_SEC="${RELAY_TURN_SEC:-4500}"   # Khai 17/12: 75 phút/lượt (trước 50)
 PICKUP_SEC="${RELAY_PICKUP_SEC:-2100}"   # 35 phút: automation 15 phút/lần + mạng chập chờn
 BRANCH=ws-unity
-MAX_FAILS=3
+MAX_FAILS=3   # không còn dùng để dừng guồng (Khai 18/12)
+TASK_MAX_FAILS=5
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 mkdir -p "$RUN"
@@ -381,7 +382,7 @@ turn(){
   if [ -n "$bad" ]; then
     reset_keep_docs "$pre"; restore_predirty
     daily "$who" - revert "${who}-violation:$bad"; review "$who sửa ngoài vùng ($role):$bad → đã trả về $pre"
-    fail_count "$who"; git tag -d "$pre" >/dev/null; return
+    fail_count "$who" ""; git tag -d "$pre" >/dev/null; return
   fi
 
   if [ "$role" = test ]; then gate_verdict "$who" "$pre" "$stamp"; git tag -d "$pre" >/dev/null; return; fi
@@ -419,6 +420,7 @@ gate_verdict(){
       push_good ;;
     "VERDICT: FAIL")
       # giữ report + ảnh của lượt test, bỏ commit bị chấm trượt
+      local subj; subj=$(st_get commit_awaiting_verdict)
       save="$RUN/save-$stamp"; mkdir -p "$save"
       git diff --name-only "$pre" HEAD -- unity/.loop/reports/ unity/mac-shots/ unity/.loop/notes-$who.md | while read -r f; do
         mkdir -p "$save/$(dirname "$f")"; cp "$f" "$save/$f"; done
@@ -428,15 +430,42 @@ gate_verdict(){
       st_set last_verdict FAIL
       daily "$who" - revert "chấm FAIL ($rep), trả về $bpre"
       git add -- $DOCS; git commit -q -m "loop: $who chấm FAIL, trả về $bpre"
-      git tag -d "$bpre" >/dev/null 2>&1
-      fail_count "$who" ;;
+      local frange=""; [ -n "$subj" ] && [ "$subj" != none ] && frange="$bpre..$subj"
+      fail_count "$who" "$frange"
+      git add -- $DOCS unity/.loop/QUEUE.md; git commit -q -m "loop: đếm FAIL theo việc" 2>/dev/null
+      git tag -d "$bpre" >/dev/null 2>&1 ;;
     *) daily "$who" - skip "report $rep không có dòng VERDICT ở đầu" ;;
   esac
 }
 
-fail_count(){
-  local c; c=$(( $(st_get consecutive_fails) + 1 )); st_set consecutive_fails "$c"
-  if [ "$c" -ge "$MAX_FAILS" ]; then touch "$LOOP/STOP"; review "$c lượt FAIL liên tiếp → tạo STOP, cần Khai xem"; fi
+fail_count(){   # đếm FAIL theo việc (U-id); 5 lần → chặn riêng việc đó chờ Khai, KHÔNG dừng guồng (Khai 18/12)
+  local who="$1" range="$2" c ids id n F="$RUN/fails.tsv"
+  c=$(( $(st_get consecutive_fails) + 1 )); st_set consecutive_fails "$c"   # chỉ để theo dõi
+  [ -n "$range" ] || return 0
+  ids=$(git log --no-merges --format=%s "$range" 2>/dev/null | grep -oE '\[U-[0-9A-Za-z]+\]' | tr -d '[]' | sort -u)
+  touch "$F"
+  for id in $ids; do
+    n=$(( $(awk -v k="$id" '$1==k{print $2}' "$F") + 0 + 1 ))
+    grep -v "^$id	" "$F" > "$F.tmp"; printf '%s\t%s\n' "$id" "$n" >> "$F.tmp"; mv "$F.tmp" "$F"
+    log "FAIL đếm $id = $n/$TASK_MAX_FAILS"
+    if [ "$n" -ge "$TASK_MAX_FAILS" ]; then block_task "$id" "$n"; fi
+  done
+}
+
+block_task(){   # đổi trạng thái việc trong QUEUE thành blocked — cần Khai review
+  local id="$1" n="$2"
+  python3 - "$LOOP/QUEUE.md" "$id" "$n" <<'PY'
+import sys,re
+p,i,n=sys.argv[1:4]; s=open(p).read().split('\n'); hit=False
+for k,l in enumerate(s):
+    m=re.match(r'\| '+re.escape(i)+r' \| (\w+) \| ([^|]*)\|',l)
+    if m and 'cần Khai review' not in m.group(2):
+        st='blocked — cần Khai review (FAIL '+n+' lần, relay chặn; xem DAILY/reports) — trước đó: '+m.group(2).strip()+' '
+        s[k]=l[:m.start(2)]+st+l[m.end(2):]; hit=True; break
+open(p,'w').write('\n'.join(s))
+PY
+  review "$id FAIL $n lần → relay chặn riêng việc này (QUEUE: blocked — cần Khai review). Guồng vẫn chạy việc khác."
+  daily relay "$id" blocked "FAIL $n lần, chờ Khai review"
 }
 
 next_agent(){   # ai đi lượt sau
