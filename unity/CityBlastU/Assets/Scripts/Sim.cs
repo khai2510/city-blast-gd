@@ -60,6 +60,7 @@ namespace CityBlast
         public Vector2 dir;
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // tuning knobs set over MCP; plain statics
     public class Sim : MonoBehaviour
     {
         [System.NonSerialized] public LevelData L;
@@ -97,7 +98,11 @@ namespace CityBlast
         public float bondStrength = 1f;   // global multiplier on every bond capacity (Khai 17/12: "chắc hơn bản web cũng được")
         public int bondDebounce = 3;      // a bond fails after this many consecutive steps over capacity (filters the blast's joint-error spike) ...
         public float bondSnap = 4f;       // ... or at once when the load is over bondSnap x capacity
-        public int fragCap = 4;           // U-78: max physics fragments per broken member (4 = web; 8 = finer pieces, A/B against Debris chips)
+        public static bool landShatter = true;   // U-78: big landed panels break on a hard hit (false = before U-78)
+        public static float landShatterMin = 1.6f, landShatterDv = 3f;   // longest side (m), impact velocity change (m/s)
+        public static float landShatterDrop = 2f;   // ... or a panel that has dropped this far and slams onto the pile (roofs resting on rubble above 2 m)
+        public int landShatters;                  // U-78 diagnostics: panels broken by landShatter since Build
+        public int fragCap = 4;          // U-78: max physics fragments per broken member (4 = web; 8 = finer pieces, A/B against Debris chips)
         public float SubDt { get { return (L != null ? L.dt : 1f / 60f) / Mathf.Max(1, subSteps); } }
         // U-31 diagnostics: bond failures by reason, member failures by cause, since Build and within 1 s of the first blast
         public readonly Dictionary<string, int> bondBreaks = new Dictionary<string, int>(), bondBreaks1s = new Dictionary<string, int>();
@@ -576,6 +581,12 @@ namespace CityBlast
             if (gameT - b.lastHit < 0.06f) return;
             b.lastHit = gameT;
             if (dv > b.def.shatter) { FailMember(b, "impact"); return; }
+            // U-78 (Khai 18/12 15:3x): a big panel (wall, roof, deck, plank sheet) that has already come down (landed) and slams
+            // into the ground / pile breaks into fragments instead of lying there as one whole slab. Only members that have come
+            // down (landed, or dropped > landShatterDrop): the score can only go up (a dead member never counts as standing);
+            // keep/prop/BASE excluded.
+            if (landShatter && (b.landed || b.spawn.y - b.P.y > landShatterDrop) && !b.keep && !b.prop && b.baseG == null && !IsColumn(b) && dv > landShatterDv
+                && 2f * Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z)) >= landShatterMin) { landShatters++; FailMember(b, "impact"); return; }
             Damage(b, (dv - L.impactBase) * L.impactMul * b.def.dmg, false, "impact");
         }
 

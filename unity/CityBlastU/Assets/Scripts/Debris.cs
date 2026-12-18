@@ -12,6 +12,7 @@ using UnityEngine.Rendering;
 
 namespace CityBlast
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // tuning knobs set over MCP; plain statics
     public class Debris
     {
         public static int mode = 1;            // 0 off, 1 chips on
