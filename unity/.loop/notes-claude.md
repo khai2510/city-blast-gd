@@ -971,3 +971,10 @@
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u13.html 13` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u13.html 13 [20]`;
   probe % từng toà mỗi đợt: `/tmp/cbwt/p13/probe.js <html> 13 <n>` (W2='[[…],[…]]' thay solW).
 - Tiếp (PREP sau): L14 Dome Opera (Khó), L15 Fire Hall (toà xanh).
+
+## 2026-12-19 04:0x BUILD (MERGED=4): U-83 L12 + L13 kiểm Unity — `e22c00c8`
+- Compile sạch (không đổi C#). Driver Play + `EditorApplication.update` (gọi `Game.Place` riêng từng TNT theo `plan`, đợt sau đặt phần plan còn lại / fallback 3 TNT chân thấp nhất x+ toà còn đứng). Save 654 byte trả lại khớp.
+- L11 mốc 10/10 đợt 1 TB 93.8. **L12** khung x 0.073–0.915 y 0.194–0.865; đứng yên 0 bond; 2 đợt (P x+ rồi B) 10/10 thắng TB 97.4, 4/10 thắng ngay đợt 1. **L13** khung x 0.163–0.846 y 0.179–0.868; đứng yên 0 bond; 4 TNT A x+ 20/20 thắng đợt 1 TB 92.3/92.4 min 89.6, domino A→B→C mọi lượt.
+- **Không đổi gì** (số đạt luật L3+). Chưa đo bài sai L12/L13 và cách khác L12 (z+ rồi H).
+- **Rủi ro phê chung L11–13**: tháp bò ~2 s mới nghiêng, ngã 6.5–9 s. L13: 4 TNT chân giữa x+ chỉ giết trụ 7 (+ 2 tấm `bkw` x+); trụ góc x+ 6/8 cách 4.5 m > R 3.8 còn hp 798 → tháp tựa 8 trụ.
+  PREP tới (builder chung g7u.js): đưa trụ góc x+ vào bán kính TNT chân giữa (nhịp ≤ 3.4 m / lưới 3×2 / `weak` / split) cho L11, L12, L13; đo lại web (plan, spread, bài sai) rồi Unity (thời gian ngã + 10 lượt).
