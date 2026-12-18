@@ -289,19 +289,31 @@ namespace CityBlast
             var pibSh = pctInBar.gameObject.AddComponent<Shadow>(); pibSh.effectColor = new Color(0.04f, 0.08f, 0.22f, 0.85f); pibSh.effectDistance = new Vector2(0, -1.5f);
             UI.Stretch(pctInBar.rectTransform);
 
-            // Warm coaching tip callout with lightbulb icon (visually distinct from clickable Settings rows!)
+            // Warm coaching tip callout with lightbulb icon — multi-line wrap with dynamic height (U-77a)
             if (!string.IsNullOrEmpty(ftip))
             {
                 var tipBox = UI.Img("tipBox", card.transform, "ui-tip-warm");
-                tipBox.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
-                var th = UI.Node("h", tipBox.transform); UI.Stretch(th, 12f, 4f, 12f, 4f);
-                var thl = th.gameObject.AddComponent<HorizontalLayoutGroup>();
-                thl.spacing = 7f; thl.childAlignment = TextAnchor.MiddleCenter;
-                thl.childControlWidth = true; thl.childControlHeight = false; thl.childForceExpandWidth = false; thl.childForceExpandHeight = false;
-                var bulb = UI.Img("bulb", th, "ui-ic-white-bulb", C.Hex("#D97A06")); bulb.type = UnityEngine.UI.Image.Type.Simple; bulb.preserveAspect = true; bulb.raycastTarget = false;
-                var bulbLe = bulb.gameObject.AddComponent<LayoutElement>(); bulbLe.preferredWidth = 18f; bulbLe.preferredHeight = 18f;
-                var tip = UI.Txt("tip", th, ftip, 13, C.Hex("#5E3808"), true, TextAnchor.MiddleCenter); tip.font = UI.bodyBold;
-                tip.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; tip.rectTransform.sizeDelta = new Vector2(180, 24);
+                var tipBoxLe = tipBox.gameObject.AddComponent<LayoutElement>();
+                tipBoxLe.minHeight = 40f;
+                var thl = tipBox.gameObject.AddComponent<HorizontalLayoutGroup>();
+                thl.padding = new RectOffset(12, 12, 8, 8);
+                thl.spacing = 8f;
+                thl.childAlignment = TextAnchor.MiddleLeft;
+                thl.childControlWidth = true;
+                thl.childControlHeight = true;
+                thl.childForceExpandWidth = false;
+                thl.childForceExpandHeight = false;
+                var bulb = UI.Img("bulb", tipBox.transform, "ui-ic-white-bulb", C.Hex("#D97A06"));
+                bulb.type = UnityEngine.UI.Image.Type.Simple; bulb.preserveAspect = true; bulb.raycastTarget = false;
+                var bulbLe = bulb.gameObject.AddComponent<LayoutElement>();
+                bulbLe.minWidth = 18f; bulbLe.preferredWidth = 18f; bulbLe.minHeight = 18f; bulbLe.preferredHeight = 18f; bulbLe.flexibleWidth = 0f;
+                var tip = UI.Txt("tip", tipBox.transform, ftip, 13, C.Hex("#5E3808"), true, TextAnchor.MiddleLeft);
+                tip.font = UI.bodyBold;
+                tip.horizontalOverflow = HorizontalWrapMode.Wrap;
+                tip.verticalOverflow = VerticalWrapMode.Overflow;
+                tip.lineSpacing = 1.08f;
+                var tipTxtLe = tip.gameObject.AddComponent<LayoutElement>();
+                tipTxtLe.flexibleWidth = 1f;
             }
 
             // Split Action / Price CTA: [TNT +1 TNT] left + Recessed warm-amber price pill [coin 150] right!
@@ -466,7 +478,7 @@ namespace CityBlast
         static string NewCardFallbackLine(string name)
         {
             string k = (name ?? "").ToLowerInvariant();
-            if (k.Contains("brick")) return "Tougher than wood — hit its legs!";
+            if (k.Contains("brick")) return null;   // U-77a (Khai 18/12): no gameplay hint on NEW: BRICK card
             if (k.Contains("blue") || k.Contains("keep")) return "Protect it — keep it standing!";
             if (k.Contains("concrete")) return "Heavy slabs — target the supports!";
             if (k.Contains("barrel")) return "Blast one to trigger a chain boom!";
@@ -503,9 +515,12 @@ namespace CityBlast
             rib.pivot = new Vector2(0.5f, 0.5f);
             rib.anchoredPosition = new Vector2(0, 6f);
 
+            string caption = !string.IsNullOrEmpty(line) ? line : NewCardFallbackLine(name);
+            bool hasCaption = !string.IsNullOrEmpty(caption);
+
             // Centered 1-second visual emblem with warm rotating sunburst rays behind it
             var artWrap = UI.Node("artWrap", card.transform);
-            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f;
+            artWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = hasCaption ? 136f : 152f;
             var rays = UI.Img("rays", artWrap, "fx-sunburst-rays", new Color(1f, 0.90f, 0.48f, 0.92f));
             rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
             UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210, 210));
@@ -513,16 +528,19 @@ namespace CityBlast
 
             var art = UI.Img("art", artWrap, NewCardArt(name));
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
-            UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(124, 124));
+            UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, hasCaption ? new Vector2(124, 124) : new Vector2(132, 132));
 
-            // Single concise 1-line utility callout (uses level line if given, else crisp material hint)
-            string caption = !string.IsNullOrEmpty(line) ? line : NewCardFallbackLine(name);
-            var tipPill = UI.Img("captionBox", card.transform, "ui-pill-ice");
-            tipPill.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
-            var t = UI.Txt("line", tipPill.transform, caption, 15, C.Ink, true, TextAnchor.MiddleCenter);
-            t.font = UI.bodyBold;
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 12; t.resizeTextMaxSize = 16;
-            UI.Stretch(t.rectTransform, 12f, 4f, 12f, 4f);
+            // Single concise 1-line utility callout (omitted when card has no hint, e.g. NEW: BRICK — U-77a)
+            if (hasCaption)
+            {
+                var tipPill = UI.Img("captionBox", card.transform, "ui-pill-ice");
+                tipPill.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+                var t = UI.Txt("line", tipPill.transform, caption, 14, C.Ink, true, TextAnchor.MiddleCenter);
+                t.font = UI.bodyBold;
+                t.resizeTextForBestFit = true; t.resizeTextMinSize = 11; t.resizeTextMaxSize = 14;
+                // Keep 1-line captions from dropping an orphan last word (e.g. "all." on NEW: BLAST)
+                UI.Stretch(t.rectTransform, 8f, 8f, 8f, 8f);
+            }
 
             var okWrap = UI.Node("okWrap", card.transform);
             okWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
@@ -699,10 +717,13 @@ namespace CityBlast
         public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(true); dim.color = new Color(0.05f, 0.09f, 0.19f, 0.52f); label.text = idle; }
     }
 
-    // tutorial layer: dim with a hole, gold ring, hand, label. Follows a screen point cleanly at any resolution.
+    // tutorial layer: soft circular spotlight dim, gold ring, hand, label. Follows a screen point cleanly at any resolution.
     public class Tutor : MonoBehaviour
     {
-        RectTransform ring, hand; UnityEngine.UI.Text label; UnityEngine.UI.Image[] bars;
+        RectTransform ring, hand; UnityEngine.UI.Text label;
+        UnityEngine.UI.Image dimImg; Material dimMat;
+        static readonly int PropHole = Shader.PropertyToID("_Hole");
+        static readonly int PropRectSize = Shader.PropertyToID("_RectSize");
         public Func<Vector2?> target;
         public bool dim = true; public float radius = 40f;
 
@@ -710,8 +731,17 @@ namespace CityBlast
         {
             var r = UI.Full("tutor", UI.root); r.SetAsLastSibling();
             var t = r.gameObject.AddComponent<Tutor>(); t.dim = dim;
-            t.bars = new UnityEngine.UI.Image[4];
-            for (int i = 0; i < 4; i++) { t.bars[i] = UI.Rect("dim" + i, r, dim ? C.Dim : new Color(0, 0, 0, 0)); t.bars[i].raycastTarget = false; }
+
+            t.dimImg = UI.Rect("dim", r, dim ? C.Dim : new Color(0, 0, 0, 0));
+            UI.Stretch(t.dimImg.rectTransform);
+            t.dimImg.raycastTarget = false;
+            var sh = Shader.Find("CityBlast/TutorSpotlight") ?? Resources.Load<Shader>("Shaders/TutorSpotlight");
+            if (sh != null)
+            {
+                t.dimMat = new Material(sh);
+                t.dimImg.material = t.dimMat;
+            }
+
             var ringI = UI.Img("ring", r, null, C.Ring);
             ringI.sprite = Sprite.Create(RingTex(), new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f));
             ringI.raycastTarget = false; t.ring = ringI.rectTransform;
@@ -721,6 +751,11 @@ namespace CityBlast
             t.label = UI.Txt("label", r, text, 28, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 4.5f);
             t.label.rectTransform.sizeDelta = new Vector2(300, 42);
             return t;
+        }
+
+        void OnDestroy()
+        {
+            if (dimMat != null) { Destroy(dimMat); dimMat = null; }
         }
 
         static Texture2D RingTex()
@@ -742,26 +777,41 @@ namespace CityBlast
             var sp = target != null ? target() : null;
             bool on = sp.HasValue;
             ring.gameObject.SetActive(on); hand.gameObject.SetActive(on); label.gameObject.SetActive(on);
-            foreach (var b in bars) b.gameObject.SetActive(on && dim);
+            if (dimImg != null) dimImg.gameObject.SetActive(on && dim);
             if (!on) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, sp.Value, null, out var p);
             var size = UI.Size;
             float R = radius * (1f + 0.06f * Mathf.Sin(Time.unscaledTime * 6f));
             ring.anchoredPosition = p; ring.sizeDelta = Vector2.one * R * 2.2f;
+
             float press = Mathf.Repeat(Time.unscaledTime, 1.2f);
             float k = press < 0.15f || (press > 0.3f && press < 0.45f) ? 0.85f : 1f;
-            hand.anchoredPosition = p + new Vector2(-10, -14); hand.localScale = Vector3.one * k;
-            label.rectTransform.anchoredPosition = p + new Vector2(0, R + 40);
-            float hx0 = p.x - R, hx1 = p.x + R, hy0 = p.y - R, hy1 = p.y + R;
-            float X0 = -size.x / 2, X1 = size.x / 2, Y0 = -size.y / 2, Y1 = size.y / 2;
-            SetBar(bars[0], X0, hy1, X1, Y1); SetBar(bars[1], X0, Y0, X1, hy0);
-            SetBar(bars[2], X0, hy0, hx0, hy1); SetBar(bars[3], hx1, hy0, X1, hy1);
-        }
 
-        static void SetBar(UnityEngine.UI.Image b, float x0, float y0, float x1, float y1)
-        {
-            var r = b.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f); r.pivot = Vector2.zero;
-            r.anchoredPosition = new Vector2(x0, y0); r.sizeDelta = new Vector2(Mathf.Max(0, x1 - x0), Mathf.Max(0, y1 - y0));
+            // U-77a: when pointing at a target near the bottom edge (e.g. BLAST! dock button), flip hand above target pointing down so wrist is never clipped
+            bool nearBottom = (p.y - (-size.y * 0.5f)) < 96f;
+            if (nearBottom)
+            {
+                hand.anchoredPosition = p + new Vector2(6f, 14f);
+                hand.localScale = new Vector3(k, -k, 1f);
+            }
+            else
+            {
+                hand.anchoredPosition = p + new Vector2(-10f, -14f);
+                hand.localScale = new Vector3(k, k, 1f);
+            }
+
+            // Clamp tutorial label inside horizontal bounds so it never clips at 393 px width
+            float halfW = Mathf.Max(0f, size.x * 0.5f - 156f);
+            float lx = Mathf.Clamp(p.x, -halfW, halfW);
+            float ly = nearBottom ? p.y + R + 68f : p.y + R + 40f;
+            label.rectTransform.anchoredPosition = new Vector2(lx, ly);
+
+            if (dimMat != null)
+            {
+                Vector2 holeCenter = p + size * 0.5f;
+                dimMat.SetVector(PropRectSize, new Vector4(size.x, size.y, 0f, 0f));
+                dimMat.SetVector(PropHole, new Vector4(holeCenter.x, holeCenter.y, R * 0.94f, 24f));
+            }
         }
 
         public bool Inside(Vector2 screen)

@@ -169,3 +169,15 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
      - `Hud.cs:208,314`: đổi nhãn `DETONATE` / `DETONATE!` → **`BLAST`** / **`BLAST!`** cho mọi màn (khớp `U-77b` nút BLAST mở từ L1).
      - `Overlays.cs:710–765` (`Tutor`) & `Hud.cs:161`: đổi cutout spotlight `Tutor` thành vòng tròn mềm (1 ảnh full-screen shader/texture có lỗ tròn feather mịn thay 4 thanh `bars` hình vuông cứng), lật bàn tay chỉ lên trên khi mục tiêu ở nửa dưới gần đáy màn hình, và tăng khe `85%` ↔ `Hud.tip` từ `1 CSS px` lên `8 CSS px` (`y = -116 → -123`).
   3. Chụp ảnh trước–sau L1–L5 ở `1080×1920`, kiểm 0 lỗi Console, commit và ghi `handoff.md`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 19:4x (`U-80` done + `U-77a`)
+
+## Đã hoàn thành trong lượt GO build
+1. **`U-80`:** Đã gộp sạch báo cáo `unity/.loop/reports/research-20261218-u80.md` từ `wt-gemini` (`2424b8dc`) và đánh dấu `done` trong `QUEUE.md` (chỉ nghiên cứu, chờ Khai duyệt từng mục).
+2. **`U-77a` (Sửa hình/copy/bố cục UX/UI L1–5 đúng chốt Khai 18/12 19:0x):**
+   - Thêm `Assets/Resources/Shaders/TutorSpotlight.shader` (+ `.meta`) cắt lỗ spotlight vòng tròn feather mềm `24 CSS px`.
+   - Sửa `Overlays.cs`: bỏ hẳn dòng gợi ý & `captionBox` thẻ `NEW: BRICK` (L4), giữ `NEW: BLAST` (L2) gọn 1 dòng (`lineCount=1`), sửa `tipBox` thẻ Lose L3/L5 wrap 2 dòng sạch (0 đè bóng đèn, 0 tràn phải), nâng cấp `Tutor` dùng spotlight tròn mềm + lật bàn tay lên trên khi trỏ nút đáy (`clippedBottom=False`) + kẹp biên ngang nhãn.
+   - Sửa `Hud.cs`: đổi nhãn nút `DETONATE`/`DETONATE!` → `BLAST`/`BLAST!` (cỡ 22) cho mọi màn, tăng khe `85%` ↔ `Hud.tip` từ `1 CSS px` → `8.0 CSS px` (`y = -123`).
+   - Đã kiểm Unity `1080×1920`: 0 lỗi/0 cảnh báo Console, 9/9 shader `hasError=False`, khôi phục Save gốc byte-for-byte (`1,254` byte), thoát Play mode, xuất 8 ảnh `540×960` (`unity/mac-shots/u77a/`) + báo cáo `unity/.loop/reports/research-20261218-u77a.md`, cập nhật `QUEUE.md` & `handoff.md`.
