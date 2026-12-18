@@ -142,3 +142,4 @@
 2026-12-18 17:29 | claude | U-78 U-75b | done | build MERGED=7: compile sạch, hitStop 1/đợt, thêm Sim.landShatter (tấm lớn vỡ khi rơi), BotBench L1–5 10/10 thắng TB 93–99.5; còn mái dài L2; mcp cuối lượt ok
 2026-12-18 17:30 | claude | U-78 | done | unity: [U-78] DAILY
 2026-12-18 17:46 | gemini | cg-good-20261218-173031-43147-23710 | pass | chấm PASS (unity/.loop/reports/test-20261218-1736.md)
+2026-12-18 18:03 | gemini | U-77-L1-5 | done | unity: [U-65][U-77-L1-5] art: xác minh gate0 U6-U10 (10/10 ĐẠT) + tester UX/UI L1-5 (2
