@@ -959,6 +959,19 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x76, 0x71), 0.05f, Hex32(0x36, 0x2B, 0x26), -1f, 0.03f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE7, 0xDA), 0.04f, Hex32(0xD8, 0xCC, 0xB2), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEC), 0.04f, Hex32(0xF0, 0xE7, 0xD4), -1f, 0.04f);
+                        // Open belfry visual fix: hide the 4 protruding cream full-disc cyls (which clip through the slate spire)
+                        // and the 4 opaque recess plates so the open 4-column belfry cleanly frames the golden brass fire bell.
+                        var kdRenderers = m.go.GetComponentsInChildren<MeshRenderer>(true);
+                        for (int r = 0; r < kdRenderers.Length; r++)
+                        {
+                            var kr = kdRenderers[r];
+                            if (kr == null || kr == m.mr) continue;
+                            Vector3 ls = kr.transform.localScale;
+                            Vector3 lp = kr.transform.localPosition;
+                            bool protrudingDisc = ls.y <= 0.15f && ls.x >= 3.5f && ls.x <= 4.8f && ls.z >= 3.5f && ls.z <= 4.8f && Mathf.Abs(lp.y - 1.225f) < 0.35f;
+                            bool opaquePlate = ls.y >= 2.0f && ls.y <= 2.8f && (ls.x <= 0.12f || ls.z <= 0.12f);
+                            if (protrudingDisc || opaquePlate) kr.enabled = false;
+                        }
                     }
                 }
                 else if (slot >= 1 && slot <= 15 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
