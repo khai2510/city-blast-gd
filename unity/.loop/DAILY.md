@@ -182,3 +182,6 @@
 2026-12-19 00:24 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261218-235600-50748-17226-claude
 2026-12-19 00:24 | claude |  | done | loop: DAILY claude build U-62 L10 + U-82
 2026-12-19 00:48 | gemini | cg-good-20261219-002515-50748-7214 | pass | chấm PASS (unity/.loop/reports/test-20261219-0030.md)
+2026-12-19 01:07 | gemini | U-77-L6-10 | done | unity: [U-43][U-77-L6-10] cập nhật QUEUE, handoff và notes-gemini sau lượt build L
+2026-12-19 01:26 | claude | 75ac22b9 | pass | chấm PASS (unity/.loop/reports/test-20261219-0108.md), L1–5 14/14 Đ1, khung ok; MCP cuối lượt ok
+2026-12-19 01:17 | claude | cg-good-20261219-010759-50748-18331 | pass | chấm PASS (unity/.loop/reports/test-20261219-0108.md)

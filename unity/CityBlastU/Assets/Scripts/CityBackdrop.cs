@@ -662,7 +662,7 @@ namespace CityBlast
             }
         }
 
-        // U-43 / U-75: Architectural material & color polish for L1-9 + parent material map for seamless fragment matching (L1-36)
+        // U-43 / U-75: Architectural material & color polish for L1-10 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
             activeSim = sim;
@@ -675,6 +675,7 @@ namespace CityBlast
             bool isMillChimneys = slot == 7 && lvlName.IndexOf("Mill", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isStarFort = slot == 8 && lvlName.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isWedgeTower = slot == 9 && lvlName.IndexOf("Wedge", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isTwinBridge = slot == 10 && lvlName.IndexOf("Twin", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -763,7 +764,37 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF0, 0xE4), 0.08f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
                     }
                 }
-                else if (slot >= 1 && slot <= 9 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isTwinBridge && m.def.hide && k == "g7uTwCore")
+                {
+                    // L10 Twin Bridge twin towers (T/U, 45 m): terracotta brick core for shattered debris + rich architectural brick, crisp slate-blue glass windows & matte slate pyramid spires (no plastic silver glare)
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xE8, 0xC0, 0xAE), 0.10f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.06f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.06f, Hex32(0x3A, 0x46, 0x56), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0x9A, 0x83), 0.06f, Hex32(0xC4, 0x5E, 0x42), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xB5, 0xD2, 0xE2), 0.06f, Hex32(0x58, 0x86, 0xA4), -1f, 0.14f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE3, 0xD5), 0.06f, Hex32(0xE6, 0xDD, 0xCC), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xEA), 0.06f, Hex32(0xF0, 0xE8, 0xD8), -1f, 0.04f);
+                    }
+                }
+                else if (isTwinBridge && m.def.hide && k == "g7uRoofK")
+                {
+                    // L10 Twin Bridge foreground market hall roof (M/N): warm timber core for shattered debris + honey-cedar timber roof slopes & dark wood ridge
+                    m.mr.sharedMaterial = GetSkinMat("tx-wood", Hex32(0xAC, 0x76, 0x46), 0.55f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xB8, 0x93), 0.08f, Hex32(0xB0, 0x76, 0x46), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.08f, Hex32(0x78, 0x4C, 0x2E), -1f, 0.03f);
+                    }
+                }
+                else if (isTwinBridge && m.def.glass)
+                {
+                    // L10 Twin Bridge skybridge (B) glass mullions: warm timber framing matching U10/2-ART.md
+                    if (m.go != null)
+                        RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x9C, 0x7A), 0.08f, Hex32(0xA8, 0x6E, 0x3E), -1f, 0.05f);
+                }
+                else if (slot >= 1 && slot <= 10 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -970,6 +1001,49 @@ namespace CityBlast
                             {
                                 RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xB5, 0x91), 0.12f, Hex32(0xC6, 0x5C, 0x39), -1f, 0.03f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.12f, Hex32(0x8B, 0x3B, 0x24), -1f, 0.03f);
+                            }
+                        }
+                    }
+                    else if (isTwinBridge) // L10 Twin Bridge (U-43, Multi-wave): brighter sunlit market hall foreground (M/N), deeper cohesive twin towers ground floor (T/U), warm timber skybridge (B)
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        bool isMarket = bid == "M" || bid == "N";
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD3, 0xC1), 0.92f);
+                        else if (k == "a1mdB")
+                        {
+                            skin = isMarket
+                                ? GetSkinMat("tx-stone", Hex32(0xDF, 0xD2, 0xBE), 0.90f)
+                                : GetSkinMat("tx-stone", Hex32(0xE6, 0xDD, 0xCC), 0.92f);
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (isMarket)
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xFA, 0xD4, 0xBC), 0.08f);
+                                if (m.go != null && k == "bkw")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE8, 0x81, 0x76), 0.06f, Hex32(0xD8, 0x48, 0x36), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x7A, 0x69, 0x5E), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0x9C, 0x86), 0.06f, Hex32(0xCE, 0x76, 0x56), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xE2, 0xB6, 0xA2), 0.16f);
+                                if (m.go != null && k == "bkw")
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xB5, 0xD2, 0xE2), 0.06f, Hex32(0x52, 0x7E, 0x9B), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x74, 0x64, 0x5A), -1f, 0.04f);
+                                }
+                            }
+                        }
+                        else if (k == "mdW")
+                        {
+                            skin = GetSkinMat("tx-wood", Hex32(0xB8, 0x7E, 0x4A), 0.48f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x9C, 0x7A), 0.08f, Hex32(0xA8, 0x6E, 0x3E), -1f, 0.05f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.08f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
                             }
                         }
                     }
