@@ -496,4 +496,34 @@ const U14 = {
   pad: { dx: 0, dz: -1, r: 18 },
   u42: { legs: ['V', 'A', 'B'], wrong: ['F', 'A', 'B'], other: true, occInfo: 'L14: V z+ left corner and A z+ right corner sit behind F, V x+ back pier behind B (by design); the sol piers (V z+ mid / right, A z+ left, B z+ left) show' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14 };
+// U-83 L15 Fire Hall (spec unity/levels-gd/U15, PA1; teaches the blue building: the `keep` intro card is at 15; 24 TNT, sample ~12-17).
+// A red brick fire station T (two storeys, three engine doors on its x+ face) carrying a 45 m hose tower, two brick engine sheds G1 / G2
+// (web ids P / Q) along +x, and a blue school (keep6, `keeps`) in front of the station (+z). The n 1 base tips the tower toward the face
+// that loses its pier: x+ = down the shed row (right), z+ (the face toward the camera, the first one players tap) = onto the school
+// -> OOPS. Layout moved from the spec table (its corners were 19.8 m from the pad centre, not 17.3): station at (-9, -5), the row at
+// z -6.5 (the x+ piers' line of sight passes in front of P), the school 4 x 3 bays (8.7 x 6 m, spec 12 x 7) at (-8, 8): 5.5 m from
+// the station's z+ face, 10 m from the x+ pier TNT; every corner <= 17.7 m from the pad centre (0, 0).
+const U15w1 = [['tnt', 'T:x+', 0, 2], ['tnt', 'T:x+', 0, 2], ['tnt', 'T:x+', 0, 2], ['tnt', 'T:x+', 0, 2]];
+const U15w2 = [['tnt', 'Q:z+', 0, 0], ['tnt', 'Q:z+', 0, 0], ['tnt', 'Q:z+', 0, 1], ['tnt', 'Q:z+', 0, 1]];
+const U15 = {
+  name: 'Fire Hall', bp: 'U15', slot: 15, tier: 'T', f: 9, kind: 'scene', hero: 'T,P,Q', heroId: 'U-U15', teaches: 'keep',
+  target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs, blue building: a brick fire station with a tall hose tower, two engine sheds beside it and a blue school in front; four TNT on its mid pier on the shed side and it falls down the sheds; on the front it falls on the school',
+  parts: [
+    { id: 'T', kind: 'g7uFireHall', x: -9, z: -5, hx: 4.0, hz: 4.5, bg0: 201 },
+    { id: 'P', kind: 'g7uBrickHouse', x: 3.5, z: -6.5, hx: 3.5, hz: 4.0, fh: 4.6, ns: 2, bg: 203, tw: 0xC85A3E, rc: 0xB85634, rcD: 0x8E4026 },
+    { id: 'Q', kind: 'g7uBrickHouse', x: 10.7, z: -6.5, hx: 3.2, hz: 4.0, fh: 4.6, ns: 2, bg: 204, tw: 0xA64430, rc: 0xB85634, rcD: 0x8E4026, chimney: 1.0 }
+  ],
+  keeps: [{ kind: 'keep6', x: -8, z: 8, floors: 3, cx: 4, cz: 3, name: 'the school', role: 'school', type: 'school', fixType: 'school' }],
+  keep: { name: 'the school', sides: [], type: 'school', role: 'school', full: 1 },
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Not yet. Drop the tower onto the sheds!',
+  ftip: 'Tip it away from the blue building.',
+  // T:x+ floor 0 = the station's right piers (4: three door bays), z descending: [0] front, [1] front-mid, [2] back-mid, [3] back
+  sol: U15w1, solW: [U15w1, U15w2],
+  pad: { dx: 0, dz: 0, r: 18 },
+  u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L15: the z+ left piers of the station sit behind the school (by design: the wrong way); the x+ piers show' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15 };
