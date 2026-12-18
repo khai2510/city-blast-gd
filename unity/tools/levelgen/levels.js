@@ -13,7 +13,7 @@ const U1 = {
   sf: [],
   pattern: 'tutorial: a timber temple hall on a forest of tall posts; the back-right corner post gone and the stage tips, the hall slides off onto the gate',
   parts: [
-    { id: 'A', kind: 'g7uStage', x: 0, z: 2, bg0: 61, deckF0: 1, podT: 0.4, podD: 0.4, roofD: 0.4 },
+    { id: 'A', kind: 'g7uStage', x: 0, z: 2, bg0: 61, deckF0: 1, podT: 0.4, podD: 0.4, roofD: 0.25 },
     { id: 'B', kind: 'g7uGate', x: 8, z: -8.5, bg: 63 }
   ],
   charges: { tnt: 4 }, tntStart: 4,
@@ -32,7 +32,7 @@ const U2 = {
   target: 0.85, yaw: 0, d: 1,
   // two legs side by side (reach 1.6 gaps: the 6 m / 8 m sides are neighbours, the 10 m diagonal is not): the tower tips that way.
   // B: two front corner posts (8.45 m, gap 8.3) are a pair -> ring; reach written out = what the exporter gives Unity by default
-  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5 }, B: { preset: 'crush', reach: 1.6 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 2 } },
+  base: { A: { preset: 'stiff-tip', reach: 1.6, shove: 2.5 }, B: { preset: 'crush', reach: 1.6 }, '*': { preset: 'stiff', reach: 1.6, shove: 3 } },
   sf: [],
   pattern: 'tutorial (BLAST card): a needle-spire belfry on a 4-leg gate in front of a log church; two back legs and the spire falls along the church roof; each farmhouse takes its two front corner posts',
   parts: [
