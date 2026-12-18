@@ -431,3 +431,33 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 2. **Ghi `U-44` (`5` dòng góp ý `U11..U15`) vào `metrics/feedback.csv`** + mở **`U-89` (`proposed` — vá `CameraRig.cs:56` gồm `m.keep`)** trong `QUEUE.md` + báo Claude bảng tọa độ §4 ngay trong `handoff.md` (hoặc sửa luôn `CameraRig.cs:56` nếu Khai duyệt sẵn).
 3. **Chạy `U-45` chơi thật lô `L06–L10`** (3 lượt mới/màn × 5 màn = `15` dòng vào `metrics/runs.csv`, lưu & khôi phục Save gốc byte-for-byte, 0 lỗi Console, thoát Play mode).
 4. Nếu Khai duyệt `U-77c` → `ready` hoặc Claude bắt đầu dựng `L11–L15` (`U-83`): triển khai `U-77c` / skin `U-43` cho màn mới (giữ `≤ 3` mã U/lượt).
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 02:1x (`wt-gemini`, đồng bộ `cg-good-20261219-020130-50748-745`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (0 Unity MCP, 0 sửa C#/QUEUE/asset)
+- Đã gộp sạch `last_good_tag` mới nhất (`cg-good-20261219-020130-50748-745` = `854633cb`, gồm `U-23v` + `U-88` U11–U15 PASS; `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini` (`0` xung đột).
+- **Không** sửa bất kỳ file C# (`Hud.cs`, `Overlays.cs`, `Screens.cs`, `CityBackdrop.cs`, `Fx.cs`, `CityBlastAssetPipeline.cs`), `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay asset trong PREP để đảm bảo `0` xung đột khi `relay.sh` gộp `wt-gemini` vào `ws-unity` (Claude đang chạy lượt build `U-23b` / `U-61a` / `U-83` L11–15).
+
+## 2. Đã hoàn thành trong PREP này (R&D #2/2 ngày 2026-12-19)
+- Xuất báo cáo công khai ẩn danh (0 tên game/thương hiệu/công trình thật): **`unity/.loop/reports/research-20261219-mobile-assets-ui-audit.md`**:
+  1. **Kiểm toán `Assets/Resources/` cho mốc build iOS/Android (`U-84` & `U-38`):** đo trực tiếp `241` tệp (`24.11 MB` đĩa) → **`66.88 MB` RGBA32 chưa nén** (`55.45 MB` bị `CityBlastAssetPipeline.cs:118` ép `Uncompressed`), gồm **`53` PNG thừa** (`4.05 MB` đĩa / **`17.33 MB` RGBA32**) và 3 texture 3D nền `la-atlas`/`la-skyline`/`la-sand` (`6.07 MB` RGBA32) bị lọt khỏi `Is3DTexture()` nên tắt mipmap làm vô hiệu `anisoLevel = 4`. Dọn `U-38` + thêm override `ASTC_6x6`/`ASTC_4x4` (`U-89`, đề xuất) hạ VRAM/bundle từ **`66.88 MB` → `~7–9 MB` (−87 %)**.
+  2. **Kiểm toán toán học `U-23b` (`Overlays.Tutor` trên chip mép phải):** chứng minh chip ở `p.x = +164.5` (`32 CSS px` tới mép phải) khiến bàn tay `68 px` (`pivot.x = 0.2`) vươn tới `+208.9 CSS px` → **cắt `12.4 CSS px` mép phải ở `393 px`**; chốt sẵn công thức sửa 3 dòng `nearRight` (lật ngang `scale.x = -k`) để áp ngay sau khi Claude merge `U-23b`.
+  3. **Đặc tả tọa độ `393 px` & danh sách sprite có sẵn cho `U-61b`** (`#collat` ở `y = -123`, `#hardBan` ở `y = 0.72` dùng `ribbon-hard`/`ui-ribbon-wide`, `#bRet` vòng `72 px`) giúp Claude dựng sạch 0 chồng lấn.
+  4. **Trích sẵn bản đồ tọa độ `L06–L10.json` cho `U-45`:**
+     - `L6 Leaning Bell` (`20 TNT`, 138 khối): `T` (`x[-16.4,-8.7] h43.5`), `B/C/D` (`x[-3.4..16.8] h15.4–17.4`).
+     - `L7 Mill Chimneys` (`24 TNT`, 168 khối): 3 ống khói `A/B/C` (`h41.3/37.3/33.3`), xưởng `M` (`x[-4.3,9.3] z[-11.3,-3.6]`), lán `D` (`x[9.7,14.8] z[2.6,7.3]`).
+     - `L8 Star Fort` HARD (`22 TNT`, 277 khối): 4 tháp góc `A/B/C/D` (`h21.2`), tường `F/L`, tháp giữ `T` (`x[-1.3,5.4] z[-11.3,-4.7] h44.2`).
+     - `L9 Wedge Tower` (`20 TNT`, 159 khối): toà chính `W` (`x[-13.4,-2.1] z[-9.5,1.9] h42.7`), nhà phụ `A/B` (`h15.4`).
+     - `L10 Twin Bridge` (`26 TNT`, 306 khối): chợ trước `M/N` (`z[1.1,7.8] h13.4`), tháp đôi `T/U` (`z[-12.8,-3.1] h36.4`), cầu `B` (`y[28.2,31.8]`).
+
+## 3. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+*(Lưu ý: hạn mức R&D ngày 19/12 đã đạt `2/2` sau khi gộp báo cáo trên.)*
+1. **Chạy `U-45` chơi thật lô `L06–L10`** (không sửa code nếu không cần): lưu & khôi phục Save gốc byte-for-byte, chơi thật **3 lượt mới/màn × 5 màn = 15 dòng** vào `unity/.loop/metrics/runs.csv` (dùng `Game.Tap` + bấm `BLAST!`, không dùng phím `P`), kiểm 0 lỗi Console, thoát Play mode.
+2. **Cập nhật `QUEUE.md` (chỉ ở lượt GO):** bổ sung số liệu `53 PNG / 17.33 MB` cho `U-38` (`proposed`) và thêm dòng `U-89` (`gemini`, `proposed`: nén texture di động `ASTC` + sửa `la-*` trong `CityBlastAssetPipeline.cs` cho `U-84`).
+3. **Nếu Claude đã merge `U-23b` / `U-61a` / `U-83` L11+:**
+   - Kiểm phần nhìn `U-23b` (`Tutor` trên chip L9) → áp sửa `nearRight` nếu bị cắt mép phải (gộp chỉnh nhẹ khay `PreLevel` L8 `-8 px` theo góp ý `test-20261219-0201.md` §5).
+   - Nếu Claude đã dựng màn mới trong `L11–L15` (`U-83`) → làm ngay skin `U-43` + chấm `U-51`/`U-59` (giữ `≤ 3` mã U mỗi lượt).
+   - Nếu Khai đã duyệt `U-77c` → triển khai luôn trong lượt.
