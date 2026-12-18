@@ -602,3 +602,27 @@
   và không toà nào gần camera hơn đứng trùng cột màn hình (x − z) với chân lời giải. Phiếu L7 (ống khói trước xưởng, "đổ về sau đè xưởng") cần đổ **−z** = mặt khuất → không làm được
   như bản vẽ PA1. Đề xuất L7: ống khói đứng **bên trái** xưởng/lán cùng hàng z, đổ +x (như L6), hoặc ống khói trước–phải lán, đổ +z lên lán đặt phía trước có lệch ngang; khung 17.7 m chỉ đủ
   ~2 cặp "đổ → bị đè". Cần Lead chốt trước khi dựng L7; L8 (Star Fort), L10 (Twin Bridge) soát lại cùng ràng buộc.
+
+## 2026-12-18 ~19:2x PREP: U-77b (Khai duyệt 19:0x có chỉnh) — code xong, chưa compile
+- STATE ws-unity: `commit_awaiting_verdict: e459332d` (U-62 L6 build) → KHÔNG gộp ws-unity; gộp tag good mới `cg-good-20261218-181539-43147-9635` (sạch).
+  Dòng duyệt U-77b (`f7d18591`) nằm ở ws-unity, chưa vào tag good → đọc qua `git show`, KHÔNG sửa dòng QUEUE trong wt (tránh xung đột khi relay gộp).
+- `90084b04`:
+  (1) ftip đầu màn: **không đổi** (Khai: không hiện ở L3–5; `Game.cs:78` vẫn `idx <= 1`).
+  (2) `Game.cs`: `ShowBlast(true, …)` mọi màn (trước `levelIdx != 0`). Bài L1 (`lesson1`): "Tap to place TNT!" (ring + dim) trên `PlanHost(0)` →
+      nếu lời giải có chân thứ 2 thì "One more TNT!" trên `PlanHost(1)` (để L1 theo bài vẫn thắng đợt 1) → bỏ dim, tay **luân phiên 1.6 s** giữa "Double-tap the TNT!"
+      (quả mới nhất) và "Or tap BLAST!" (trỏ nút, `GlowBlast`). Double-tap lên toà vẫn đặt + nổ. Sửa lỗi đặt chồng: trong `lesson1`, chạm chậm (> 0.6 s) lên
+      quả TNT đã đặt (≤ 40 pt màn hình) không đặt thêm, chỉ mở double-tap mới. Hàm `BlastScreen()` dùng chung L1/L2 (null khi nút ẩn).
+      `Economy.cs`: intro `blast` → `at 1, how "hand"` (hết thẻ "New: BLAST" ở L2; bài L2 đặt 2 TNT → BLAST giữ nguyên). `Save.TUT_V 2 → 3` (save cũ chơi lại bài L1 mới).
+  (3) `Overlays.cs`: CLAIM +N → bấm xong chữ `CLAIMED` + `interactable = false`; nút cứu khi thiếu xu: `+1 TNT (150 coins)` (trước "150 coins needed");
+      thẻ Win khi rương đầy (`chestProg == 5`, chỉ lần thắng đầu làm đầy): nhãn trái `+100 CHEST!` cam thay "NEXT CHEST".
+  Phần nhìn để Gemini U-77a: nhãn `DETONATE` → `BLAST!` (`Hud.cs:208/314`), thẻ BRICK, tipBox Lose, spotlight Tutor.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — U-77b
+1. Compile 0 lỗi/0 warning mới. Restart Play.
+2. Xoá save (hoặc `Save.D.intro` t2l1) → L1 từ Home: nút BLAST hiện ngay (mờ khi chưa đặt), tay trỏ toà 1 → đặt → "One more TNT!" toà 2 → đặt → tay luân phiên TNT ↔ nút BLAST,
+   dim tắt. Thử 3 đường: (a) bấm BLAST, (b) double-tap TNT, (c) chạm chậm 2 lần lên TNT (> 0.6 s): **không** có TNT thứ 3, số TNT không giảm. (a)/(b) L1 thắng đợt 1.
+   Kiểm nhãn tutor 28 pt không tràn 300 px ("Double-tap the TNT!", "Or tap BLAST!"); ảnh `mac-shots/u77b/L1-{tap,one-more,dbl,blast}.png`.
+3. L2: không còn thẻ "New: BLAST" trước màn; bài L2 vẫn chạy (đặt 2 → glow BLAST). L1–L2 thắng đợt 1.
+4. Thẻ Win: bấm CLAIM → `CLAIMED`, nút xám, bấm lại không cộng xu. Thắng L5 lần đầu (save level 5) → `+100 CHEST!` + 5/5. Thẻ Lose thiếu xu (`Save.D.coins = 0`):
+   nút ghi `+1 TNT (150 coins)` không tràn 264 px (16 pt).
+5. BotBench L1–5 1 vòng ngắn: không ảnh hưởng (bench dùng `PlacePlan`, tắt lesson).
