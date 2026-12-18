@@ -1089,11 +1089,11 @@ namespace CityBlast
             if (def.glass || k == "glass" || k == "mglass" || k == "aqua") return MatClass.Glass;
             switch (k)
             {
-                case "g7roofL": case "g7roofD": case "g7tile": case "g7uRoof": case "g7uRoofH":
+                case "g7roofL": case "g7roofD": case "g7tile": case "g7uRoof": case "g7uRoofH": case "g7uRoofM":
                 case "g7uShin": case "g7uShinH": case "awn2": case "kroof": case "kroofN": case "kroofW":
                     return MatClass.RoofTile;
                 case "brick": case "gate": case "bbrick": case "terra": case "bk": case "bkw":
-                case "g7bk": case "g7bkw": case "a1mdB": case "mdB":
+                case "g7bk": case "g7bkw": case "a1mdB": case "mdB": case "g7uChCore":
                     return MatClass.Brick;
                 case "stone": case "entab": case "ashlar": case "sand": case "lime": case "colm": case "plinth": case "slate":
                 case "g7uBkCore":

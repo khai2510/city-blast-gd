@@ -633,7 +633,7 @@ namespace CityBlast
             }
         }
 
-        // U-43 / U-75: Architectural material & color polish for L1-6 + parent material map for seamless fragment matching (L1-36)
+        // U-43 / U-75: Architectural material & color polish for L1-7 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
             activeSim = sim;
@@ -643,6 +643,7 @@ namespace CityBlast
             string lvlName = sim.L.name ?? "";
             bool isOctagon = lvlName.IndexOf("Octagon", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isLeaningBell = slot == 6 && lvlName.IndexOf("Leaning", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isMillChimneys = slot == 7 && lvlName.IndexOf("Mill", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -654,7 +655,30 @@ namespace CityBlast
                     // Keep m.mr.enabled false (intact core hidden), but assign ivory limestone material so shattered frags/debris match the tower shell
                     m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xE4, 0xDC, 0xCA), 0.92f);
                 }
-                else if (slot >= 1 && slot <= 6 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isMillChimneys && m.def.hide && k == "g7uChCore")
+                {
+                    // Keep chimney core hidden when intact, but skin its material to terracotta brick so mid-collapse fragments match the brick chimneys
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xE8, 0xC4, 0xB4), 0.06f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDB, 0x9A, 0x84), 0.10f, Hex32(0xC8, 0x5C, 0x40));
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0x84, 0x71), 0.10f, Hex32(0xA3, 0x44, 0x2F));
+                        RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xE8, 0xDD), 0.10f, Hex32(0x4A, 0x58, 0x6A));
+                        RetintKdMatches(m.go, m.mr, Hex32(0x84, 0x7D, 0x79), 0.10f, Hex32(0x3A, 0x40, 0x48));
+                    }
+                }
+                else if (isMillChimneys && m.def.hide && k == "g7uRoofM")
+                {
+                    // Sawtooth factory roof core: timber material for shattered fragments + slate/wood/sky-glass polish on visible kd roofs
+                    m.mr.sharedMaterial = GetSkinMat("tx-wood", Hex32(0xB4, 0x7E, 0x4E), 0.55f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x8E, 0x95, 0x9D), 0.08f, Hex32(0x5E, 0x6D, 0x7C));
+                        RetintKdMatches(m.go, m.mr, Hex32(0x9D, 0xA5, 0xAD), 0.08f, Hex32(0xB8, 0x82, 0x52));
+                        RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xD3, 0xDD), 0.08f, Hex32(0x74, 0xA8, 0xC8));
+                    }
+                }
+                else if (slot >= 1 && slot <= 7 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -760,6 +784,30 @@ namespace CityBlast
                             {
                                 RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xB5, 0x91), 0.14f, Hex32(0xCE, 0x62, 0x3D));
                                 RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.14f, Hex32(0x8E, 0x3D, 0x26));
+                            }
+                        }
+                    }
+                    else if (isMillChimneys) // L7 Mill Chimneys (U-43): kiln-brick chimney plinths, brighter textile mill brick, honey timber shed with dark shingle roof
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base") skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD2, 0xBE), 0.92f);
+                        else if (k == "a1mdB") skin = GetSkinMat("tx-stone", Hex32(0xDF, 0xD6, 0xC5), 0.92f);
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            skin = bid == "M"
+                                ? GetSkinMat("tx-brick", Hex32(0xFC, 0xE2, 0xD4), 0.00f)
+                                : GetSkinMat("tx-brick", Hex32(0xDB, 0xB8, 0xAC), 0.12f);
+                        }
+                        else if (k == "wpost") skin = GetSkinMat("tx-wood", Hex32(0x9A, 0x5A, 0x32), 0.65f);
+                        else if (k == "mdW") skin = GetSkinMat("tx-wood", Hex32(0xAE, 0x6E, 0x3E), 0.55f);
+                        else if (k == "wwall") skin = GetSkinMat("tx-wood", Hex32(0xE8, 0xBC, 0x84), 0.38f);
+                        else if (k == "g7uShin")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0x82, 0x54, 0x32), 0.95f, 0.54f, 0.02f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE4, 0x87, 0x78), 0.12f, Hex32(0x8B, 0x5B, 0x37));
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.12f, Hex32(0x63, 0x3E, 0x24));
                             }
                         }
                     }

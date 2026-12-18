@@ -234,3 +234,42 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
   - `TutorSpotlight.shader`: test GPU ARGB32 `Global Alpha min=255 max=255`, ảnh `mac-shots/u43-L6/L1-tutor-rgba.png` tối rõ ngoài vòng tròn spotlight.
   - L6 `Leaning Bell`: khung Plan `phys x=[0.165, 0.872] y=[0.139, 0.843]`, `rend x=[0.136, 0.887] y=[0.139, 0.868]` (PASS), `maxFog=0.0%`, `PropCount=85`, `Camera.Render` = `0.69 ms` (Plan) / `0.96–1.24 ms` (lúc nổ/sập), `P+B` thắng đợt 1 `99.5%`. Mái ngói đỏ ấm, 3 nhà B/C/D tách 3 sắc độ gạch, ống khói C giữ nguyên màu, lõi `g7uBkCore` vỡ ra mảnh đá ngà vân đá + bụi đá sáng.
 - Đã ghi báo cáo `reports/research-20261218-u43-L6.md`, 6 ảnh `mac-shots/u43-L6/`, chấm `U-51`/`U-59` L6 (`24.5/25`, KHỚP 4/4 toà) vào `metrics/feedback.csv`, cập nhật `QUEUE.md` & `handoff.md`, khôi phục Save gốc byte-for-byte (`447` byte) và thoát Play mode.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-18 21:4x (`wt-gemini`, đồng bộ `cg-good-20261218-211628-30131-599`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (≤ 3 mã U, 0 Unity MCP, không sửa ngoài `.wt/gemini`)
+- Đã fast-forward `wt-gemini` sạch lên `last_good_tag` (`cg-good-20261218-211628-30131-599` = `beaf94cf`, gồm `U-77b` + `U-62` L7 `Mill Chimneys` PASS; `STATE.md` có `commit_awaiting_verdict: none`).
+- Không sửa `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay bất kỳ file gameplay nào trong PREP để tránh xung đột với lượt Claude.
+- **Trạng thái `U-86` (iPhone Mirroring qua `peekaboo`):** đã gọi thử `peekaboo/permissions` và `peekaboo/window(list, app="iPhone Mirroring")` ngay bước đầu theo chỉ dẫn `U-86`, nhưng cả 2 lệnh bị Antigravity từ chối ở lớp quyền MCP tool trong chế độ automation (`user denied permission for mcp(peekaboo/permissions)` — chưa có auto-approve cho MCP `peekaboo` trong Antigravity, dù macOS đã cấp Accessibility/Screen Recording). Đã dừng ngay việc `U-86` (không lách quyền); lượt `GO ROLE=build` tới cần ghi 1 dòng vào `NEEDS_REVIEW.md` báo Khai bật cho phép (Always Allow) các tool MCP `peekaboo` cho phiên automation nếu muốn chạy `U-86` tự động.
+
+## 2. Đã chuẩn bị xong trong PREP này (3 mã U: `U-87`, `U-43` L7, `U-85` nghiên cứu)
+
+### A. `U-87` (ƯU TIÊN SỐ 1 — Khai chốt 18/12 21:4x): Camera tĩnh chỉ đi theo thao tác người chơi (`Assets/Scripts/CameraRig.cs`)
+- **Gỡ sạch mọi chuyển động camera tự động trong gameplay** (rút gọn `510 → 283` dòng, xoá toàn bộ biến/hàm thừa tránh warning compiler):
+  - Gỡ animation mở màn tự xoay `-45°` + zoom `1.22× → 1.0×` trong `Frame()`: đặt thẳng góc mở màn chuẩn `finalYaw`, `zoomK = zoomT = zOpen = 1f` (`Opening` trả `false`, `TouchDuringOpening()` thành no-op).
+  - Gỡ **TIMBER yaw drift (`-0.12 rad`)**, **TIMBER roll (`1.2°`)**, và **live TIMBER dolly (`0.85–1.12×`)**: `Timber(float dur)` thành no-op; xoá `ComputeTimberDolly()`.
+  - Gỡ **fuse push-in (`0.97×`)** lúc `Count`.
+  - Gỡ **boom roll** và **kick** trong `Boom()` & `SmallBoom()`.
+  - Gỡ **tự trượt dọc `camFocusY` theo `standingH` & tự reset `pan → 0` khi `collapseMode == true`**: `camFocusY` chỉ đi theo `focusY + pan` (tay người chơi), không còn trượt xuống khi sập rồi trượt lên giữa các đợt!
+- **Giữ nguyên 100 % chữ ký public của `CameraRig`** (`collapseMode`, `standingH`, `Setup`, `Frame`, `Opening`, `TouchDuringOpening`, `DragBegin/Move/End`, `PinchBegin/Pinch`, `Wheel`, `ResetFraming`, `Boom`, `SmallBoom`, `Timber`), giữ nguyên khung mở màn `SolvePivotAndDist` (5–95 % x, 10–90 % y), thao tác kéo xoay / pan / pinch / wheel / double-tap reset, và sương mù động `UpdateFog(D)` (`U-54`).
+- **Rung màn hình khi nổ (`trauma`):** giữ nhẹ dạng dịch thấu kính `ApplyShift` (`trauma <= 0.70`, `amp <= 8 CSS px`, tắt hoàn toàn khi `reduceMotion`), tắt sạch về `0` sau `~0.25 s`, **0 thay đổi `cam.transform.position` hay `cam.transform.rotation`**.
+
+### B. `U-43` cho L7 `Mill Chimneys` (`Assets/Scripts/CityBackdrop.cs` + `Assets/Scripts/Fx.cs`)
+- Đối chiếu trực tiếp ảnh thật `unity/mac-shots/9457d52e/L7-{plan,mid1}.png` + `L07.json` + bản vẽ chọn `U7/2-ART.md` §3 phát hiện 4 lỗi nhìn rõ và đã sửa sạch:
+  1. **Lán gỗ `D` (mái `g7uShin`):** sửa khối lõi bậc xám-trắng + 2 tấm dốc hồng nhạt `#E48778` sang ngói gỗ nâu trầm `#825432` / `#8B5B37` + diềm `#633E24` (khớp `U7/2-ART.md` `#805430`), vách gỗ mật ong `#E8BC84`, cột `#9A5A32`.
+  2. **3 ống khói `A/B/C` (`g7uChCore`, `hide: true`):** gán vật liệu gạch nung `tx-brick #E8C4B4` cho lõi ẩn (giữ `mr.enabled = false`) để khi sập (`L7-mid1.png`) mảnh vỡ lõi là **gạch đất nung** thay vì khối bê tông màu be; đồng thời retint các vòng vỏ trụ `kd` từ hồng nhạt `#DB9A84/#C58471` sang gạch nung đậm `#C85C40` / đai `#A3442F`, vành đỉnh từ trắng kem `#EEE8DD` sang **đai sắt đá phiến sẫm `#4A586A`** (đúng `U7/2-ART.md` §3) và lòng ống khói `#3A4048`. Đế gạch ống khói `A/B/C` hơi trầm (`#DBB8AC`) để tách lớp khỏi xưởng dệt `M` sáng ấm phía sau (`#FCE2D4`).
+  3. **Mái răng cưa xưởng dệt `M` (`g7uRoofM`, `hide: true`):** gán lõi vỡ `tx-wood #B47E4E` + retint `kd` (mái dốc `#5E6D7C`, đầu hồi gỗ `#B88252`, kính giếng trời `#74A8C8`, giữ nguyên tháp nước gỗ & nan trắng).
+  4. **`Fx.cs` (`Classify`):** thêm `g7uChCore → MatClass.Brick` và `g7uRoofM → MatClass.RoofTile` để mảnh văng 3D & bụi nổ khớp đúng vật liệu ống khói và mái xưởng.
+
+### C. `U-85` — Nghiên cứu & Quy chuẩn Bộ Âm Thanh ASMR (`unity/.loop/reports/research-20261218-u85.md`)
+- Hoàn thành bản nghiên cứu đầy đủ (ẩn danh 100 %, `0 hits` tên/URL đối thủ): kiểm toán 14 tệp MP3 + 19 SFX toán học `AudioMan.Synth()`, chẩn đoán 5 lỗi gây rè/nhạt trên loạt `15–26 TNT` (`12` đuôi `boom` chồng tới `+18.8 dBFS`, `OnLand` câm, `SndOf` thiếu 9 key mới khiến `mdW` phát tiếng sắt `clang`), thiết kế kiến trúc chống rè 6 lớp (headroom `-2 dBFS`, chia 5 bus cứng, `boom <= 3` + `boom_chain` ngắn `0.62 s`, `Dynamic Bus Gain`, no-repeat round-robin), và bảng quy chuẩn **46 tệp WAV** tự sinh bằng DSP Python (`unity/tools/sfxgen/gen_sfx.py`) + phân vai rõ Gemini (sinh WAV + import) vs Claude (nối `AudioMan.cs`/`Game.cs`).
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `1080×1920`)
+1. `refresh_unity(force, all, compile=request)` → xác nhận `0 error / 0 warning` ở toàn bộ file Art (không thêm asset mới nên 0 `.meta` phát sinh).
+2. **Kiểm chứng `U-87` (L1–L6):** đo tọa độ `cam.transform.position`, `cam.transform.eulerAngles`, `cam.fieldOfView`, `cam.projectionMatrix` qua từng pha (`Plan` → đặt TNT → `Count` → `Boom` → `TIMBER/Settle` → giữa 2 đợt trên L3/L6): xác nhận **`Δpos = 0.000 m`, `Δrot = 0.000°` suốt đặt–nổ–sập–giữa đợt** khi không kéo tay; xác nhận `trauma` chỉ tạo lens-shift nhẹ `≤ 8 CSS px` và về `0` sau nổ (`0 px` khi `reduceMotion`); kiểm kéo xoay / pan / zoom tay vẫn chạy mượt; chụp ảnh trước–sau (`mac-shots/u87/`) + viết `reports/research-20261218-u87.md`.
+3. **Kiểm chứng `U-43` L7 `Mill Chimneys` + chấm `U-51`/`U-59`:** mở L7 (`App.PlayLevel(6)`), chụp `mac-shots/u43-L7/L7-{plan,mid1,mid2,end}.png`, kiểm khung Plan `x 0.05–0.95, y 0.10–0.90`, render `< 3 ms`, xác nhận mái lán `D` nâu gỗ sạch bậc xám, 3 ống khói gạch đậm + vành đỉnh `#4A586A`, lõi vỡ `g7uChCore` ra mảnh gạch đỏ + bụi gạch đỏ, chấm `U-51`/`U-59` vào `metrics/feedback.csv` + `reports/research-20261218-u43-L7.md`.
+4. **Báo cáo `U-86` vào `NEEDS_REVIEW.md`:** ghi ngắn gọn lý do MCP `peekaboo` bị chặn auto-approve trong automation để Khai duyệt quyền tool nếu muốn chạy `U-86` tự động.
+5. Cập nhật `QUEUE.md` (`U-87` → `awaiting test`, `U-51`/`U-59` thêm L7, `U-85` ghi đã xong phần nghiên cứu `research-20261218-u85.md`), ghi `handoff.md` cho Claude chấm, commit gọn rồi chạy `relay.sh gemini-done`.
+
