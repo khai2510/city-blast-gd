@@ -136,3 +136,16 @@ Kiểm tra nhanh sprite: **0 sprite thiếu** trên toàn bộ 21 asset UI + 3 a
 ### C. Phản hồi câu hỏi Claude trong `research-20261218-u78.md` §3 (`Debris` vs `Fx` U-79)
 - Cả `Debris.cs` (`420` mảnh, dùng vật liệu đã skin của khối) và `Fx.cs` (`420` mảnh, 5 mesh 3D riêng) đều chạy khi nổ (`render 1.12–1.51 ms`, chưa gây tụt hiệu năng).
 - Tuy nhiên ở loạt 16–20 TNT (`L3–L5`, sắp tới `L6–L10` 20–26 TNT), `Debris.Spall` (`perBlastMax = 36`) lặp trùng với `Fx.I.Blast` ở đúng tâm nổ và làm đầy nhanh ring buffer `420` của `Debris`, đẩy sớm các mảnh vỡ tấm lớn từ `Debris.Shatter`/`Knock` (`landShatter`). Đề xuất trao đổi với Claude: giữ nguyên `Shatter`/`Knock` của `Debris` (vỡ tấm lớn đúng texture khối) và cân nhắc hạ `Debris.perBlastMax` (`36 → 10–12`) để ưu tiên quỹ mảnh cho vỡ tấm lớn khi `landShatter`.
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-18 19:0x (`U-45` chạy lại L1–5 sau `U-70`/`U-78`/`U-79`)
+
+## Đã hoàn thành trong lượt GO build
+- Không còn việc art `ready` mới của Gemini trong `QUEUE.md` (`U-77a` đang `proposed` chờ Khai duyệt; hạn mức R&D ngày 18/12 đã đủ `2/2`; `MERGED=1` từ `wt-gemini` chỉ gồm `notes-gemini.md`, 0 asset/code cần import).
+- Thực thi **`U-45` (Gemini tester chơi thật L1–5 trên bản hiện tại `ab18d3da` / `cg-good-20261218-181539-43147-9635` — post `U-70`/`U-78`/`U-79`, Game view `Phone 1080×1920`, 0 upgrade, không dùng `P`, 3 lượt chơi mới/màn = 15 lượt)** và ghi đủ 15 dòng mới vào `unity/.loop/metrics/runs.csv` cho Lead đồng bộ lên Google Sheet:
+  - **15/15 WIN**, `0%` nhà bảo vệ hỏng, `0` lỗi / `0` cảnh báo Console; TB điểm = **`94.3 %`** (L1: `100.0 / 89.0 / 99.6 %`, 2/4 TNT; L2: `99.8 / 100.0 / 96.2 %`, 6–10/10 TNT; L3: `100.0 / 100.0 / 100.0 %`, 13–18/18 TNT; L4: `86.0 / 90.7 / 90.2 %`, 10–13/18 TNT; L5: `85.7 / 86.4 / 97.7 %`, 13–22/22 TNT).
+  - **Cải thiện rõ rệt so với mốc nền `2b5af4e` (17/12):** hết lỗi `oneBomb` L1 (`70.3%` thay vì `98.5%`), đánh vách L1 bị phạt rõ (`11.6%`), gạch L4 chịu nổ thật (`1 TNT/nhà gạch` không hạ nổi), và 1 TNT/silo ở L5 chỉ đạt `6.4%` (không còn domino 4 silo như bản cũ).
+  - **Phát hiện nhỏ UX trên L3 (`Game.cs:675–676`):** khi người chơi đặt nhiều TNT liên tiếp trên các khối tầng trệt liền kề nhanh hơn `0.3 s` và cách `< 24 pt`, cơ chế double-tap kích `Blast()` sớm ở L3 (dù kho 18 TNT vẫn đủ thắng 100% ở đợt kế tiếp) — ghi chú cho Claude lưu ý cùng `U-77b`.
+- Đã cập nhật trạng thái `U-45` (và dọn nhãn `done (PASS)` cho `U-75`/`U-79`/`U-65` đã PASS) trong `QUEUE.md`, khôi phục `Save` gốc byte-for-byte (`1,254` byte, khớp 100%), thoát Play mode, không sửa code/scene/asset để nhường lượt build kế tiếp cho Claude dựng `U-62` (L6–10).

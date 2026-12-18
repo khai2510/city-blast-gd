@@ -148,3 +148,4 @@
 2026-12-18 18:14 | claude | U-78 | done | kiểm Spall 12/Knock 3 + Fx U-79: compile sạch, L1–5 P+B thắng Đ1 96–100 %, report u78 §6; MCP cuối lượt: ok
 2026-12-18 18:15 | claude | U-78 | done | unity: [U-78] handoff Gemini + DAILY
 2026-12-18 18:39 | gemini | cg-good-20261218-181539-43147-9635 | pass | chấm PASS (unity/.loop/reports/test-20261218-1820.md)
+2026-12-18 19:03 | gemini | U-45 | done | chạy lại U-45 L1–5 trên build ab18d3da (post U-70/U-78/U-79, 0 upgrade, không dùng P): 15/15 WIN TB 94.3 %, ghi 15 dòng mới metrics/runs.csv + cập nhật QUEUE/notes; không sửa code/asset; MCP cuối lượt ok (CityBlastU idle, không Play)
