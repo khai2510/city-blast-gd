@@ -97,6 +97,7 @@ namespace CityBlast
         public float bondStrength = 1f;   // global multiplier on every bond capacity (Khai 17/12: "chắc hơn bản web cũng được")
         public int bondDebounce = 3;      // a bond fails after this many consecutive steps over capacity (filters the blast's joint-error spike) ...
         public float bondSnap = 4f;       // ... or at once when the load is over bondSnap x capacity
+        public int fragCap = 4;           // U-78: max physics fragments per broken member (4 = web; 8 = finer pieces, A/B against Debris chips)
         public float SubDt { get { return (L != null ? L.dt : 1f / 60f) / Mathf.Max(1, subSteps); } }
         // U-31 diagnostics: bond failures by reason, member failures by cause, since Build and within 1 s of the first blast
         public readonly Dictionary<string, int> bondBreaks = new Dictionary<string, int>(), bondBreaks1s = new Dictionary<string, int>();
@@ -234,7 +235,7 @@ namespace CityBlast
             if (k.Contains("roof") || k.Contains("stone")) return "tx-stone";
             if (k.StartsWith("w") || k.Contains("wood") || k.Contains("timber") || k == "mdW") return "tx-wood";
             if (b == "steel" || k.Contains("steel")) return "tx-steel";
-            if (b == "masonry" || k.Contains("brick") || k == "bk") return "tx-brick";
+            if (b == "masonry" || k.Contains("brick") || k == "bk" || k == "bkw" || k == "g7bk" || k == "g7bkw" || k == "a1mdB") return "tx-brick";   // U-75b
             if (k.Contains("pier")) return "tx-pier";
             // Give wide upright concrete/facade wall panels crisp recessed architectural windows (no blank grey boxes!)
             if (half.y >= 0.72f && Mathf.Max(half.x, half.z) >= 1.1f) return "tx-target-win";
@@ -694,8 +695,8 @@ namespace CityBlast
             float keepFrac = cause == "impact" ? 0.85f : 0.6f;
             Vector3 ext = b.half * 2f; float piece = b.def.glass ? 0.8f : 1f;
             int[] n = { 1, 1, 1 };
-            for (int i = 0; i < 3; i++) n[i] = Mathf.Max(1, Mathf.Min(3, Mathf.RoundToInt(ext[i] / piece)));
-            while (n[0] * n[1] * n[2] > 4) { int k = n[0] >= n[1] && n[0] >= n[2] ? 0 : n[1] >= n[2] ? 1 : 2; n[k]--; }
+            for (int i = 0; i < 3; i++) n[i] = Mathf.Max(1, Mathf.Min(fragCap > 4 ? 4 : 3, Mathf.RoundToInt(ext[i] / piece)));
+            while (n[0] * n[1] * n[2] > Mathf.Max(2, fragCap)) { int k = n[0] >= n[1] && n[0] >= n[2] ? 0 : n[1] >= n[2] ? 1 : 2; n[k]--; }
             if (n[0] * n[1] * n[2] == 1) { int big = ext[0] >= ext[1] && ext[0] >= ext[2] ? 0 : ext[1] >= ext[2] ? 1 : 2; n[big] = 2; }
             int count = n[0] * n[1] * n[2];
             Vector3 h = new Vector3(ext.x / n[0] / 2, ext.y / n[1] / 2, ext.z / n[2] / 2), hs = h;
