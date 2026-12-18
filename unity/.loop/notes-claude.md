@@ -439,3 +439,9 @@
 - Commit sửa trong lượt build (`c0dcd3f8` L1 mái nhẹ + shove 3.5, `35cf1138` L3 shove 3) chỉ có ở ws-unity, chưa ở wt-claude: lượt sau KHÔNG sửa lại L1/L3 từ bản wt.
 - Việc Claude: U-42 awaiting test; U-60 chờ U-51 (Gemini, sau U-43) + U-59 phần ảnh game; U-62 chờ U-60; U-58/U-52 chờ Lead. → không có việc ready.
 - Lượt tới: nếu U-42 PASS → U-60 khi U-51/U-59 xong; nếu FAIL → sửa theo report (lệnh build/kiểm/xuất ở mục 02:3x). Octagon Farm (L5) để sau, notes mục 02:3x.
+
+## 2026-12-18 ~11:5x BUILD: U-42 sửa sau FAIL test-0954
+- Relay trả về cg-pre-091424 làm mất c0dcd3f8 (L1) / 35cf1138 (L3) / L5 Red Barn: đã lấy lại bằng checkout file từ f444759a (c23dc9f). wt-claude chưa có c23dc9f/2ce7cfa: PREP sau chỉ gộp tag good, đừng sửa L1/L2/L3 từ bản wt cũ.
+- L2 đuôi < 85: sàn nhà trại D nằm y 3.7 (< standDrop) nên 'đứng', no-stubs bỏ qua -> tường tầng 2 đứng 7.1 m. Sửa base '*' stiff (hold 0). shove riêng không đổi gì trên Unity (cùng chuỗi số).
+- Unity tất định theo thứ tự chạy sau khi vào Play: muốn thấy đuôi phải chạy nhiều lượt liên tiếp (L2 lỗi ở lượt thứ 15).
+- Bộ chạy: execute_code đăng ký EditorApplication.update + IEnumerator (Step mỗi MoveNext), kết quả ở SessionState cbRes; in khối còn đứng khi < 90.
