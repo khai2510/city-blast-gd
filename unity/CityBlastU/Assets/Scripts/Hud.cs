@@ -33,7 +33,7 @@ namespace CityBlast
         readonly Dictionary<string, UnityEngine.UI.Image> chipBadgeBg = new Dictionary<string, UnityEngine.UI.Image>();
         float flashV, targetPct = Config.PASS;
         float meterTargetPct, meterShownPct;
-        bool meterWasPast;
+        bool meterWasPast, blastArmedVisual, blastPopActive;
         CanvasGroup cg;
         public Action onBlast, onPause, onChipTap;
         public Action<string> onChip;
@@ -165,17 +165,17 @@ namespace CityBlast
             bot.anchoredPosition = Vector2.zero;
             bot.sizeDelta = new Vector2(0, 270);
 
-            // Concentric rounded-rect bottom dock (R_outer = 17px wrapping R_inner = 11px DETONATE! — ZERO corner pinch!)
+            // Concentric rounded-rect bottom dock (tighter y=34 frees extra vertical space over building feet!)
             var dock = UI.Img("dock", bot, "ui-dock-gameplay");
             dockR = dock.rectTransform;
-            UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0, 42f), new Vector2(280f, 66f), new Vector2(0.5f, 0));
+            UI.Place(dockR, new Vector2(0.5f, 0), new Vector2(0, 34f), new Vector2(280f, 64f), new Vector2(0.5f, 0));
 
-            var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans");
+            var hintPill = UI.Img("placeHint", bot, "ui-pill-dark-trans", new Color(1f, 1f, 1f, 0.88f));
             hintPill.raycastTarget = false;
             placeHintR = hintPill.rectTransform;
-            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0, 114f), new Vector2(208f, 26f), new Vector2(0.5f, 0));
-            var hintTxt = UI.Txt("t", placeHintR, "Tap building to place TNT", 12, Color.white, true, TextAnchor.MiddleCenter);
-            hintTxt.font = UI.bodyBold; UI.Stretch(hintTxt.rectTransform, 10f, 2f, 10f, 2f);
+            UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0, 104f), new Vector2(198f, 23f), new Vector2(0.5f, 0));
+            var hintTxt = UI.Txt("t", placeHintR, "Tap building to place TNT", 11, Color.white, true, TextAnchor.MiddleCenter);
+            hintTxt.font = UI.bodyBold; UI.Stretch(hintTxt.rectTransform, 10f, 1f, 10f, 1f);
 
             // Subtle recessed dark-navy pocket for [TNT N] on left of dock
             lastTnt = -1;
@@ -209,8 +209,8 @@ namespace CityBlast
                 bi++;
             }
 
-            captionT = UI.Txt("caption", col, "", 62, C.Timber, true, TextAnchor.MiddleCenter, C.Ink, 7f);
-            UI.Place(captionT.rectTransform, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(360, 88));
+            captionT = UI.Txt("caption", col, "", 66, C.Timber, true, TextAnchor.MiddleCenter, C.Ink, 7.5f);
+            UI.Place(captionT.rectTransform, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(368, 92));
         }
 
         static Texture2D VigTex()
@@ -281,7 +281,13 @@ namespace CityBlast
         {
             if (blastR == null) return;
             blastR.gameObject.SetActive(visible);
-            if (dockR != null) dockR.sizeDelta = new Vector2(visible ? 280f : 100f, 66f);
+            blastArmedVisual = visible && armed;
+            if (!blastArmedVisual && !blastPopActive)
+            {
+                blastR.localScale = Vector3.one;
+                if (blastImg != null) blastImg.color = Color.white;
+            }
+            if (dockR != null) dockR.sizeDelta = new Vector2(visible ? 280f : 100f, 64f);
             blastBtn.interactable = armed;
             if (placeHintR != null) placeHintR.gameObject.SetActive(visible && !armed);
             if (blastImg != null) blastImg.sprite = UI.S(armed ? "ui-btn-red-rect" : "ui-btn-red-dim");
@@ -301,14 +307,16 @@ namespace CityBlast
         public void PopBlast() { UI.Run(PopGlow()); }
         IEnumerator PopGlow()
         {
+            blastPopActive = true;
             var r = blastR;
             var img = blastImg;
             yield return UI.Tween(0.45f, x => { if (r != null) r.localScale = Vector3.one * (x < 0.6f ? Mathf.Lerp(0.4f, 1.15f, x / 0.6f) : Mathf.Lerp(1.15f, 1f, (x - 0.6f) / 0.4f)); });
             for (int i = 0; i < 3; i++)
             {
-                if (img == null) yield break;
+                if (img == null) { blastPopActive = false; yield break; }
                 yield return UI.Tween(0.5f, x => { if (img != null) img.color = Color.Lerp(Color.white, C.Gold, Mathf.Sin(x * Mathf.PI)); });
             }
+            blastPopActive = false;
         }
         public void GlowBlast()
         {
@@ -362,13 +370,15 @@ namespace CityBlast
             var ct = captionT;
             if (ct == null) yield break;
             ct.text = s; ct.color = C.Timber;
-            yield return UI.Tween(0.9f, x =>
+            yield return UI.Tween(0.95f, x =>
             {
                 if (ct == null) return;
-                ct.transform.localScale = Vector3.one * UI.PopIn(Mathf.Min(1, x / 0.5f));
-                ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, x < 0.7f ? 1 : 1 - (x - 0.7f) / 0.3f);
+                float p = UI.PopIn(Mathf.Min(1f, x / 0.46f));
+                ct.transform.localScale = Vector3.one * p;
+                ct.transform.localRotation = Quaternion.Euler(0, 0, Save.D.rm ? 0f : -2.6f * (1f - x));
+                ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, x < 0.72f ? 1f : 1f - (x - 0.72f) / 0.28f);
             });
-            if (ct != null) ct.text = "";
+            if (ct != null) { ct.text = ""; ct.transform.localRotation = Quaternion.identity; }
         }
 
         void Update()
@@ -378,6 +388,21 @@ namespace CityBlast
             {
                 meterShownPct = Mathf.Lerp(meterShownPct, meterTargetPct, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
                 ApplyMeterVisual(meterShownPct);
+            }
+            // U-61: subtle heartbeat scale & warm highlight on armed DETONATE! button (respects Reduce motion)
+            if (blastArmedVisual && !blastPopActive && blastR != null && blastR.gameObject.activeInHierarchy)
+            {
+                if (Save.D.rm)
+                {
+                    blastR.localScale = Vector3.one;
+                    if (blastImg != null) blastImg.color = Color.white;
+                }
+                else
+                {
+                    float w = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5.2f);
+                    blastR.localScale = Vector3.one * (1f + 0.032f * (w * 2f - 1f));
+                    if (blastImg != null) blastImg.color = Color.Lerp(Color.white, new Color(1f, 0.95f, 0.82f, 1f), w);
+                }
             }
         }
 

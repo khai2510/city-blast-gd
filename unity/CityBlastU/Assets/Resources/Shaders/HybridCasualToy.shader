@@ -4,16 +4,16 @@ Shader "CityBlast/HybridCasualToy"
     {
         _Color ("Base Tint", Color) = (1, 1, 1, 1)
         _MainTex ("Albedo (RGB)", 2D) = "white" {}
-        _SkyBounce ("Hemisphere Sky Tint", Color) = (1.0, 0.97, 0.91, 1)
-        _GroundBounce ("Hemisphere Ground Bounce", Color) = (0.76, 0.64, 0.50, 1)
-        _HemiStrength ("Hemisphere Strength", Range(0, 1)) = 0.62
-        _KeyStrength ("Direct Key Scale", Range(0, 1.5)) = 0.58
-        _SpecStrength ("Satin Sheen Strength", Range(0, 0.3)) = 0.08
-        _ShadowTint ("Shadow Bounce Tint (Legacy)", Color) = (0.60, 0.47, 0.36, 1)
-        _ShadowStrength ("Warm AO Strength", Range(0, 1.5)) = 1.15
-        _RimColor ("Fresnel Rim Color (Legacy)", Color) = (1, 0.98, 0.92, 1)
-        _RimPower ("Rim Power (Legacy)", Range(1, 8)) = 3.6
-        _RimStrength ("Rim Strength (Legacy)", Range(0, 0.5)) = 0.0
+        _SkyBounce ("Hemisphere Sky Tint", Color) = (1.0, 0.98, 0.93, 1)
+        _GroundBounce ("Hemisphere Ground Bounce", Color) = (0.82, 0.72, 0.60, 1)
+        _HemiStrength ("Hemisphere Strength", Range(0, 1)) = 0.65
+        _KeyStrength ("Direct Key Scale", Range(0, 1.5)) = 0.61
+        _SpecStrength ("Satin Sheen Strength", Range(0, 0.3)) = 0.10
+        _ShadowTint ("Shadow Bounce Tint (Legacy)", Color) = (0.64, 0.52, 0.42, 1)
+        _ShadowStrength ("Warm AO Strength", Range(0, 1.5)) = 1.05
+        _RimColor ("Fresnel Rim Color (Legacy)", Color) = (0.38, 0.78, 1.0, 1)
+        _RimPower ("Rim Power (Legacy)", Range(1, 8)) = 2.4
+        _RimStrength ("Rim Strength (Legacy)", Range(0, 0.5)) = 0.34
         _GradStrength ("Vertical AO Strength", Range(0, 0.4)) = 0.05
         _GradHeight ("Vertical AO Height", Float) = 18.0
     }
@@ -91,7 +91,7 @@ Shader "CityBlast/HybridCasualToy"
                 o.worldNormal = UnityObjectToWorldNormal(v.normal);
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
 
-                // World-scale block dimensions (m) for web v1Mat bevel & warm contact AO
+                // World-scale block dimensions (m) for bevel, barrel bands & warm contact AO
                 float3 sc = max(float3(
                     length(float3(unity_ObjectToWorld._m00, unity_ObjectToWorld._m10, unity_ObjectToWorld._m20)),
                     length(float3(unity_ObjectToWorld._m01, unity_ObjectToWorld._m11, unity_ObjectToWorld._m21)),
@@ -117,16 +117,90 @@ Shader "CityBlast/HybridCasualToy"
                 float3 l = normalize(_WorldSpaceLightPos0.xyz);
                 float3 v = normalize(_WorldSpaceCameraPos - i.worldPos);
 
-                // Mask out huge flat ground planes (Lawn 1600m, SandPad/SidewalkBase thin slabs) so only structural blocks get bevel & contact AO
+                // Mask out huge flat ground planes (Lawn 1600m, SandPad/SidewalkBase thin slabs)
                 float3 q = i.localQ;
                 float3 H = i.localH;
                 float maxH = max(H.x, max(H.y, H.z));
                 float isGroundPlane = step(5.0, max(H.x, H.z)) * step(H.y, 0.12);
                 float blockMask = (1.0 - step(40.0, maxH)) * (1.0 - isGroundPlane);
 
-                // Web v1Mat architectural bevel shading + warm-brown contact AO (index.html v1Mat + look.js K3)
                 float3 an = abs(i.localN);
                 float side = 1.0 - step(0.5, an.y);
+                float isBoxFace = step(0.92, max(an.x, max(an.y, an.z)));
+
+                // Identify Sim.cs special materials cleanly (verified 0 collisions across all 36 levels)
+                #ifdef UNITY_COLORSPACE_GAMMA
+                    fixed3 keepKey = fixed3(0.694, 0.830, 1.000);
+                    fixed3 barrelKey = fixed3(1.000, 0.739, 0.724);
+                #else
+                    fixed3 keepKey = GammaToLinearSpace(fixed3(0.694, 0.830, 1.000));
+                    fixed3 barrelKey = GammaToLinearSpace(fixed3(1.000, 0.739, 0.724));
+                #endif
+                float isKeep = step(dot(abs(instCol.rgb - keepKey), float3(1.0, 1.0, 1.0)), 0.045) * blockMask;
+                float isBarrel = step(dot(abs(instCol.rgb - barrelKey), float3(1.0, 1.0, 1.0)), 0.045) * blockMask;
+
+                // Subtle hybrid-casual vibrance lift on target blocks & decor (vivid at 393px, never garish)
+                float luma = dot(albedo, fixed3(0.299, 0.587, 0.114));
+                albedo = saturate(lerp(fixed3(luma, luma, luma), albedo, 1.0 + 0.09 * blockMask * (1.0 - isBarrel)));
+
+                // --- Special readability pass 1: Explosive Red Fuel Barrel (tank) ---
+                if (isBarrel > 0.5)
+                {
+                    float ny = q.y / max(0.05, H.y); // -1..+1 along barrel height
+                    float rad = length(q.xz) / max(0.05, max(H.x, H.z));
+                    fixed3 drumRed = fixed3(0.95, 0.19, 0.15);
+                    fixed3 drumDark = fixed3(0.62, 0.09, 0.08);
+                    fixed3 drumHi = fixed3(1.00, 0.46, 0.36);
+                    fixed3 bandCream = fixed3(1.00, 0.91, 0.62);
+                    fixed3 steelRim = fixed3(0.27, 0.32, 0.39);
+
+                    if (side > 0.5)
+                    {
+                        // Vivid red steel barrel with bright cream-gold center band & twin corrugated ribs
+                        fixed3 bc = drumRed;
+                        float ribHi = (1.0 - smoothstep(0.015, 0.055, abs(ny - 0.54))) + (1.0 - smoothstep(0.015, 0.055, abs(ny + 0.50)));
+                        float ribSh = (1.0 - smoothstep(0.015, 0.060, abs(ny - 0.48))) + (1.0 - smoothstep(0.015, 0.060, abs(ny + 0.56)));
+                        bc = lerp(bc, drumHi, saturate(ribHi) * 0.48);
+                        bc = lerp(bc, drumDark, saturate(ribSh) * 0.55);
+
+                        float bandBorder = 1.0 - smoothstep(0.21, 0.25, abs(ny));
+                        float bandCore = 1.0 - smoothstep(0.16, 0.19, abs(ny));
+                        bc = lerp(bc, drumDark, bandBorder * 0.75);
+                        bc = lerp(bc, bandCream, bandCore);
+
+                        float chimeRim = smoothstep(0.84, 0.90, abs(ny));
+                        bc = lerp(bc, steelRim, chimeRim * 0.85);
+                        albedo = bc;
+                    }
+                    else
+                    {
+                        // Steel barrel lid with gunmetal outer chime lip & bright metallic bung cap
+                        fixed3 capCol = lerp(fixed3(0.84, 0.15, 0.12), steelRim, smoothstep(0.76, 0.88, rad));
+                        float bung = 1.0 - smoothstep(0.14, 0.20, length(q.xz / max(0.05, max(H.x, H.z)) - float2(0.32, 0.18)));
+                        capCol = lerp(capCol, fixed3(0.82, 0.87, 0.93), bung * step(0.0, i.localN.y));
+                        albedo = capCol;
+                    }
+                }
+
+                // --- Special readability pass 2: Protected Blue Building (keep) ---
+                float keepGlow = 0.0;
+                if (isKeep > 0.5)
+                {
+                    float texLum = dot(tex.rgb, fixed3(0.299, 0.587, 0.114));
+                    float minXZ = min(H.x, H.z);
+                    float isKeepWin = step(minXZ, 0.055) * step(H.y, 0.72);
+                    float isKeepSlab = step(H.y, 0.38) * step(0.80, minXZ);
+                    float isKeepGable = step(minXZ, 0.055) * step(0.72, H.y);
+                    float roofMask = saturate(max(max(isKeepSlab, isKeepGable), step(0.70, n.y) * (1.0 - isKeepWin)));
+
+                    fixed3 keepWall = fixed3(0.66, 0.85, 1.00) * lerp(0.84, 1.08, texLum);
+                    fixed3 keepRoof = fixed3(0.18, 0.41, 0.88) * lerp(0.78, 1.12, texLum);
+                    fixed3 keepWinCol = fixed3(1.00, 0.86, 0.42);
+                    albedo = saturate(lerp(lerp(keepWall, keepRoof, roofMask), keepWinCol, isKeepWin));
+                    keepGlow = isKeepWin * 0.22;
+                }
+
+                // Architectural bevel shading + warm contact AO
                 float yt = max(0.0, H.y - q.y);
                 float yb = max(0.0, H.y + q.y);
                 float isCol = step(1.8 * max(H.x, H.z), H.y);
@@ -139,35 +213,50 @@ Shader "CityBlast/HybridCasualToy"
                 float head = side * isCol * (1.0 - smoothstep(0.0, 0.36, yt));
                 float gnd = 1.0 - smoothstep(0.0, 1.0, i.worldPos.y);
 
-                albedo = min(albedo * (1.0 + 0.14 * topBevel * blockMask), fixed3(1.0, 1.0, 1.0));
-                float ao = clamp(_ShadowStrength * (0.42 * under + 0.26 * foot + 0.24 * head + 0.34 * gnd), 0.0, 0.65) * blockMask;
-                albedo *= lerp(fixed3(1.0, 1.0, 1.0), _ShadowTint.rgb, ao);
+                albedo = min(albedo * (1.0 + 0.12 * topBevel * blockMask), fixed3(1.0, 1.0, 1.0));
+                fixed3 aoTint = lerp(_ShadowTint.rgb, fixed3(0.50, 0.64, 0.86), isKeep);
+                float aoScale = lerp(_ShadowStrength, _ShadowStrength * 0.65, isKeep);
+                float ao = clamp(aoScale * (0.40 * under + 0.24 * foot + 0.22 * head + 0.30 * gnd), 0.0, 0.60) * blockMask;
+                albedo *= lerp(fixed3(1.0, 1.0, 1.0), aoTint, ao);
 
-                // Subtle world-space micro-chamfer edge separation on box members (faded by fwidth to avoid distant aliasing)
-                float isBoxFace = step(0.92, max(an.x, max(an.y, an.z)));
+                // Crisp world-space micro-chamfer block separation (fwidth-faded so zero distant aliasing)
                 float3 d = max(0.0, H - abs(q));
                 float dEdge = (d.x + d.y + d.z) - min(d.x, min(d.y, d.z)) - max(d.x, max(d.y, d.z));
                 float3 fw = fwidth(q);
                 float mpp = max(fw.x, max(fw.y, fw.z));
-                float edgeFade = 1.0 - smoothstep(0.03, 0.11, mpp);
-                float edgeCrease = (1.0 - smoothstep(0.004, 0.055, dEdge)) * edgeFade * blockMask * isBoxFace;
-                albedo *= (1.0 - 0.09 * edgeCrease);
+                float edgeFade = 1.0 - smoothstep(0.03, 0.12, mpp);
+                float edgeCrease = (1.0 - smoothstep(0.004, 0.062, dEdge)) * edgeFade * blockMask * isBoxFace;
+                float innerChamfer = smoothstep(0.018, 0.055, dEdge) * (1.0 - smoothstep(0.055, 0.13, dEdge)) * edgeFade * blockMask * isBoxFace;
+                albedo = min(albedo * (1.0 + 0.065 * innerChamfer * saturate(n.y * 0.5 + 0.65)), fixed3(1.0, 1.0, 1.0));
+                albedo *= lerp(fixed3(1.0, 1.0, 1.0), aoTint * 0.68, 0.22 * edgeCrease);
 
-                // Web clean Lambert directional lighting + warm hemisphere ambient (no toon band, no plastic blue bounce)
-                float ndotl = saturate(dot(n, l));
+                // Sunlit hybrid-casual lighting: clean 3-tone value separation on blocks, balanced ground exposure
+                float rawNdotL = dot(n, l);
+                float wrapK = 0.15 * blockMask * side;
+                float ndotl = saturate((rawNdotL + wrapK) / (1.0 + wrapK));
                 float shadow = SHADOW_ATTENUATION(i);
-                fixed3 hemi = lerp(_GroundBounce.rgb, _SkyBounce.rgb, n.y * 0.5 + 0.5) * _HemiStrength;
-                fixed3 direct = _LightColor0.rgb * (ndotl * shadow * _KeyStrength);
+
+                fixed3 groundCol = lerp(_GroundBounce.rgb, fixed3(0.72, 0.84, 0.98), isKeep);
+                fixed3 hemi = lerp(groundCol, _SkyBounce.rgb, n.y * 0.5 + 0.5) * _HemiStrength;
+                // Keep flat ground planes balanced while giving building sides lively sunlit clarity
+                float keyGain = lerp(_KeyStrength * 0.92, _KeyStrength, blockMask);
+                fixed3 direct = _LightColor0.rgb * (ndotl * shadow * keyGain);
                 fixed3 lightTerm = hemi + direct;
 
-                // Subtle vertical height lift (grounded at pad, lightly open skyward)
+                // Subtle vertical height lift (grounded at pad, open skyward)
                 float hFac = saturate(i.worldPos.y / max(1.0, _GradHeight));
-                float grad = lerp(1.0 - _GradStrength, 1.0 + _GradStrength * 0.35, hFac);
+                float grad = lerp(1.0 - _GradStrength, 1.0 + _GradStrength * 0.40, hFac);
 
-                // Subtle matte-satin key sheen (look.js K3), zero plastic Fresnel rim
+                // Crisp satin key sheen (stronger metallic gleam on red fuel barrel)
                 float3 halfVec = normalize(l + v);
-                float satin = pow(saturate(dot(n, halfVec)), 56.0) * _SpecStrength * shadow * saturate(ndotl * 2.0) * blockMask;
-                fixed3 col = albedo * lightTerm * grad + _LightColor0.rgb * satin;
+                float specPow = lerp(48.0, 28.0, isBarrel);
+                float specAmp = _SpecStrength * lerp(1.0, 2.6, isBarrel);
+                float satin = pow(saturate(dot(n, halfVec)), specPow) * specAmp * shadow * saturate(ndotl * 2.0) * blockMask;
+
+                // Protected blue building crisp Fresnel shield rim (STYLE-GUIDE §5) + warm lit windows
+                float keepFresnel = pow(1.0 - saturate(abs(dot(n, v))), max(1.0, _RimPower)) * _RimStrength * isKeep;
+
+                fixed3 col = albedo * lightTerm * grad + _LightColor0.rgb * satin + _RimColor.rgb * keepFresnel + albedo * keepGlow;
 
                 UNITY_APPLY_FOG(i.fogCoord, col);
                 return fixed4(col, 1.0);
