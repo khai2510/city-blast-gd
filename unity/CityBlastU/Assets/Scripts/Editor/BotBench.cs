@@ -13,6 +13,10 @@
 //   return CityBlast.Bench.BotBench.Start("1-5", 10, 3, true);   // levels "1-5" / "1,4,8" / "all"; casual runs, expert runs, gates
 //   return CityBlast.Bench.BotBench.Tick(20);                     // call again until it returns "DONE ..." (20 s per call)
 //   return CityBlast.Bench.BotBench.Status();  /  CityBlast.Bench.BotBench.Stop();
+// U-70 variants (research only, the level files are not touched): set before Start, e.g.
+//   BotBench.tntOverride = 20; BotBench.hpMul = 2f; BotBench.bondMul = 2f; return BotBench.Start("1-5", 10, 0, false, 0, 0, 0, "u70-t20h2b2");
+//   tntOverride > 0 replaces L.tnt, hpMul scales every member's hp, bondMul scales Sim.bondStrength (all bonds). Stop() resets them.
+//   Casual rows then carry "t <s> fall <n> ms <ms/step>" in GhiChu: collapse time (first BLAST to the end), members down, physics cost.
 // Output: unity/.loop/metrics/bots.csv (one row per level), unity/.loop/metrics/bots-runs.csv (one row per bot / gate run).
 using System;
 using System.Collections;
@@ -39,6 +43,7 @@ namespace CityBlast.Bench
         static string stage = "";
         static int levelsDone;
         static readonly StringBuilder summary = new StringBuilder();
+        public static int tntOverride = 0; public static float hpMul = 1f, bondMul = 1f;   // U-70 variants
 
         static GameObject simGo; static Sim sim;
         static GameObject camGo; static Camera cam;
@@ -59,7 +64,9 @@ namespace CityBlast.Bench
         public static string Start(string levels, int casualRuns, int expertRuns, bool withGates, int randomPlans, int halfPlans, int pairCap, string buildTag)
         {
             if (!EditorApplication.isPlaying || App.I == null) return "enter Play mode first (App.I is null)";
+            int vT = tntOverride; float vH = hpMul, vB = bondMul;   // Stop() resets the variant: keep the one set for this run
             Stop();
+            tntOverride = vT; hpMul = vH; bondMul = vB;
             nCasual = casualRuns; nExpert = expertRuns; gates = withGates; nRandom = randomPlans; nHalf = halfPlans; maxPairs = pairCap;
             build = string.IsNullOrEmpty(buildTag) ? GitHead() : buildTag;
             int n = App.I.levels.Count;
@@ -85,7 +92,7 @@ namespace CityBlast.Bench
 
         public static string Stop()
         {
-            job = null; cur = null; queue.Clear(); stage = "";
+            job = null; cur = null; queue.Clear(); stage = ""; tntOverride = 0; hpMul = 1f; bondMul = 1f;
             if (simGo != null) UnityEngine.Object.Destroy(simGo); simGo = null; sim = null;
             if (camGo != null) UnityEngine.Object.Destroy(camGo); camGo = null; cam = null;
             byRb.Clear();
@@ -138,11 +145,13 @@ namespace CityBlast.Bench
             public Lv(int i, int s)
             {
                 idx = i; slot = s; L = LevelData.Load(s);
+                if (tntOverride > 0) L.tnt = tntOverride;
+                if (hpMul != 1f) foreach (var b in L.blocks) b.hp *= hpMul;
                 specTier = L.boss || L.tier == "B" || L.tier == "SH" ? "SH" : L.tier == "H" ? "H" : L.tier == "R" ? "R" : "N";
             }
         }
 
-        class RunRes { public string bot; public int seed; public bool win; public float pct, keep; public int used, B, waves; public string log = "", res = ""; }
+        class RunRes { public string bot; public int seed; public bool win; public float pct, keep, tCollapse, msStep; public int used, B, waves, down; public string log = "", res = ""; }
 
         class Mem { public Member m; public Vector2 s; public Vector3 p; public bool on, pick; public float anchorY, dk; public int d, hd; }
 
@@ -279,6 +288,7 @@ namespace CityBlast.Bench
 
         static W Fresh(Lv lv, int stock)
         {
+            sim.bondStrength = bondMul;
             sim.Build(lv.L, BondMode.Spring);
             byRb.Clear(); foreach (var m in sim.blocks) if (m.rb != null) byRb[m.rb] = m;
             Cur = new W { L = lv.L, stock = stock };
@@ -506,6 +516,7 @@ namespace CityBlast.Bench
             int B = lv.L.tnt; r.B = B;
             var w = Fresh(lv, B);
             for (int s = 0; s < 30; s++) { Step1(); yield return null; }
+            var swR = System.Diagnostics.Stopwatch.StartNew(); float g0 = sim.gameT;
             var log = new List<string>(); int stuck = 0, wi = 0; bool over = false, win = false; string code = "";
             for (int q = 0; q < 30 && !over && w.stock > 0; q++)
             {
@@ -537,6 +548,9 @@ namespace CityBlast.Bench
                 else if (w.coll > w.L.keepMax || w.stock == 0 || w.wave >= w.L.maxWaves) { over = true; code = "LOSE " + (w.coll > w.L.keepMax ? "OOPS" : w.stock == 0 ? "TNT" : "waves"); }
                 else w.wave++;
             }
+            r.tCollapse = w.firstBlastT >= 0 ? sim.gameT - w.firstBlastT : 0f;
+            r.down = sim.blocks.Count(b => Tgt(b) && (b.dead || b.spawn.y - b.P.y > 1.5f));
+            int nSteps = Mathf.Max(1, Mathf.RoundToInt((sim.gameT - g0) / lv.L.dt)); r.msStep = (float)swR.Elapsed.TotalMilliseconds / nSteps;
             r.win = win; r.pct = w.pct * 100f; r.keep = w.coll; r.used = B - w.stock; r.waves = wi; r.log = string.Join(" ", log.ToArray());
             r.res = win ? "WIN" : (code.StartsWith("LOSE") ? code : "LOSE " + (code == "" ? "end" : code));
         }
@@ -551,7 +565,7 @@ namespace CityBlast.Bench
         static void LogRun(Lv lv, RunRes r)
         {
             Append("bots-runs.csv", "Ngay,Level,Ten,Build,Bot,Seed,KQ,Pct,Used,B,Waves,Log,Keep,GhiChu",
-                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + r.bot + "," + r.seed + "," + r.res + "," + r.pct.ToString("0.0") + "," + r.used + "," + r.B + "," + r.waves + "," + Q(r.log) + "," + (r.keep * 100f).ToString("0.0") + ",");
+                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + r.bot + "," + r.seed + "," + r.res + "," + r.pct.ToString("0.0") + "," + r.used + "," + r.B + "," + r.waves + "," + Q(r.log) + "," + (r.keep * 100f).ToString("0.0") + "," + Q("t " + r.tCollapse.ToString("0.0") + " fall " + r.down + " ms " + r.msStep.ToString("0.00")));
         }
 
         static void WriteLevel(Lv lv)
