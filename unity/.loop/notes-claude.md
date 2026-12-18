@@ -908,3 +908,29 @@
 5. Bài sai: 4 TNT chân giữa mặt z+ (trước) → tháp đổ về camera, dãy đứng, < 60 % (phiếu cổng 3; ghi số, không chặn).
 6. Phê: tháp ngã ≤ 2.5 s, đập ≥ 2 mái (phiếu cổng 7). Ảnh `mac-shots/u83/L11-{plan,mid,end}.png`; report `reports/research-YYYYMMDD-u83.md` mục L11.
 - Tiếp (PREP sau): L12 Tiered Pagoda, L13 Deco Steps, L14 Dome Opera (Khó), L15 Fire Hall (toà xanh) theo cùng ràng buộc đổ +x/+z.
+
+## 2026-12-19 PREP (7): U-83 L12 Tiered Pagoda dựng (web) + xuất L12.json (chưa Unity) — `fcd9b536`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-021656-50748-21834`: Already up to date. Report mới nhất `test-20261219-0220` PASS.
+- Builder mới `g7uPagoda` (g7u.js, cuối file): tầng trệt gạch 3×3 trụ 9 × 10 m (cột gỗ đỏ, cửa lưới), rồi mỗi tầng: hộp mái ẩn `g7uPgRoof` (×0.45 gạch, nhô 1 m, dày 0.8)
+  + mái cong decor `roofC` + lan can, tầng trên = lõi 3×3 cột ẩn `g7uPgCore` (×0.18 gạch, **shatter 5**) rộng 8.0 → 5.2 m; 5 tầng × 7.5 m, chóp đồng 9 vòng tới ~45 m.
+  Nhóm thân `grp` [0,0,0,1,1] (trệt + tầng 2 + 3 / tầng 4 + 5). `g7uBrickHouse` thêm `P.open` (tầng trệt chỉ 4 trụ), `P.bell`, `P.rc/rcD`, `P.tw` (mặc định = cũ; L6–L11 không đổi).
+- **Lệch phiếu bố cục** (để chân giữa x+ của P lộ ở 45°: H theo phiếu đứng ngay trên tia nhìn): P (−6, −5), H (8, −6.5) 10 × 9 m, B (−6, 9) 7 × 8 m tầng trệt mở + chuông.
+  B, H cao 15 m (phiếu 15/16). farT 17.0, far 17.2 (pad (0,−1) r 18). occ45 web 10/16: lời giải (x+ giữa, z+ giữa) lộ; che chỉ là chân/tấm sau.
+- Số web: 101 thân / 228 bond / 785 decor; đứng yên 8 s 0 bond (drift 0.013). Lời giải 2 đợt (`solW`): 4 TNT `P:x+` giữa (tháp đổ +x sập H; ~66–68 %) rồi 4 TNT `B:z+` (2 mỗi trụ trước, pierTnt 2):
+  **spread 20 lượt TB 93.7 min 90.4**. `sol` = cả 8 trong 1 đợt (P bench Unity) 93.9. Cách khác 4 TNT `P:z+` giữa (đổ lên B) rồi 6 TNT `H:z+` (3 mỗi trụ trước, H stiff n 2 pierTnt 3):
+  6 lượt TB 93.3 min 88.7. Rải 1 TNT mỗi chân (8) 2.5 % (pierTnt 4: không gì đổ; phiếu < 70 ✓). 1 TNT 0.9 %.
+- Đã thử: nhóm [0,0,1,1,2] → sàn trệt + mái tầng 1 nằm vắt trên hàng chân bản lề (khối tầng 2 nằm dưới mép gần, cao 8 m): P 86 %, spread TB 90.3; shove 4–6 / hold 1 không đỡ;
+  H weak-tip làm tháp đè H chỉ đổ 70 %. Mỗi tầng lõi giữ nguyên khối 8 m khi nằm (tính nửa) → shatter 5 cho lõi.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L12 (sau L11 nếu cùng lượt)
+1. Compile (không đổi C#). **Restart Play** (App cache màn). `App.I.PlayLevel(11)`: Console 0 lỗi. Nhìn: 5 mái cong đỏ không lệch khỏi hộp, lan can, chóp đồng vòng, `cone` mái chóp xoay 45°,
+   chuông trong lầu B (cone + icyl), H tường kem mái đỏ. Nếu `roofC` (kq xoay) lộn mặt / lệch → ghi cho Gemini (U-51), không chặn.
+2. **Khung** Phone 1080×1920 ở Plan: chóp ~45 m + B (−9.5, 13) + H (13, −11) trong x 0.05–0.95, y 0.10–0.90. Tràn trên → `th` 7.5 → 7.0 (part P) rồi build + check + xuất lại (lệnh ở cuối).
+3. Đứng yên ≥ 8 s: 0 bond gãy; nhóm tầng 4–5 (bg 172) không trượt khỏi mái tầng 3. Trượt → `grp: [0,0,0,0,0]` (part P) và đo lại.
+4. Kiểu người chơi nhiều đợt ≥ 10 lượt: chạm `Game.Tap` chân giữa mặt phải P ×4 → BLAST; còn B → 2 TNT mỗi trụ trước B → BLAST (còn đứng gì thì đặt tiếp).
+   **10/10 thắng, TB ≥ 90**; ghi % từng đợt + % từng toà. Cách khác (z+ rồi H) ≥ 5 lượt: 5/5 thắng. Bot (U-57) nếu kịp: thắng lần đầu 80–90 %.
+   Unity gạch chắc hơn web (U-53): nếu 4 TNT không đổ P → `pierTnt` P 4 → 3. Tầng lõi không vỡ khi đập (shatter đọc từ JSON) → xem `Sim` có dùng `def.shatter` cho member ẩn.
+5. Bài sai: 1 TNT mỗi chân trệt P (8) → < 70 % (web 2.5). Phê: tháp ngã ≤ 3 s, H sập trọn, mái tách lớp. Ảnh `mac-shots/u83/L12-{plan,mid,end}.png`; report mục L12.
+- Lệnh (worktree, /tmp mất khi khởi động lại: dựng lại theo notes 18/12 18:3x): `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u12.html 12`
+  rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-u12.html 12 [20]`.
+- Tiếp (PREP sau): L13 Deco Steps, L14 Dome Opera (Khó), L15 Fire Hall (toà xanh).
