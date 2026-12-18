@@ -439,3 +439,10 @@
 - Commit sửa trong lượt build (`c0dcd3f8` L1 mái nhẹ + shove 3.5, `35cf1138` L3 shove 3) chỉ có ở ws-unity, chưa ở wt-claude: lượt sau KHÔNG sửa lại L1/L3 từ bản wt.
 - Việc Claude: U-42 awaiting test; U-60 chờ U-51 (Gemini, sau U-43) + U-59 phần ảnh game; U-62 chờ U-60; U-58/U-52 chờ Lead. → không có việc ready.
 - Lượt tới: nếu U-42 PASS → U-60 khi U-51/U-59 xong; nếu FAIL → sửa theo report (lệnh build/kiểm/xuất ở mục 02:3x). Octagon Farm (L5) để sau, notes mục 02:3x.
+
+## 2026-12-18 ~12:0x PREP: không có việc mới chuẩn bị được
+- STATE trên ws-unity: `commit_awaiting_verdict: 0db46bb9` (U-42 build 11:5x, sau FAIL test-0954), last_good_tag vẫn `cg-good-20261218-085602-89649-8478`
+  (wt đã gộp, "Already up to date"). Không gộp ws-unity (luật 08:50).
+- Việc Claude: U-42 awaiting test; U-60 chờ U-51 (Gemini, sau U-43) + U-59 phần ảnh game; U-62 sau U-60; U-58/U-52/U-22a chờ Lead → không có việc ready.
+- Bản wt-claude chưa có `c23dc9f`/`2ce7cfa` (L1 roofD 0.25 + shove 3.5, L2 nhà trại stiff, L3 shove 3, L5 Red Barn): lượt sau nếu cần sửa L1–5 thì làm trên ws-unity, KHÔNG từ bản wt.
+- Lượt tới: U-42 PASS → U-60 khi U-51/U-59 xong; FAIL → sửa theo report (lệnh build/kiểm/xuất ở mục 02:3x).
