@@ -43,6 +43,8 @@ namespace CityBlast
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
         Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lessonOnBlast;
+        // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
+        string forceKey; float forceT; bool forcing; public int forceBlocked;
         // boosters
         string armed;   // "wreck" | "sky" waiting for a tap
         bool netOn;     // Safety Net armed for the next BLAST (U-23a: its own flag, so a picked Ball and Net can both be armed)
@@ -89,6 +91,14 @@ namespace CityBlast
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
+            // U-23b: the card was claimed (c) but the first use is not done (f): the forced use waits for the plan phase
+            forceKey = null; forceT = 0; forcing = false; forceBlocked = 0;
+            foreach (var b in Boosters.All)
+            {
+                if (b.unlockAt != idx + 1 || !Boosters.Unlocked(b.key)) continue;
+                var mk = Save.D.Intro(b.key);
+                if (mk.c != 0 && mk.f == 0) { forceKey = b.key; break; }
+            }
             Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
         }
 
@@ -158,7 +168,7 @@ namespace CityBlast
                 CheckTimber(); CheckPass();
             }
             if ((phase == Phase.Settle || phase == Phase.Booster) && WaveDone()) WaveEnd();
-            if (phase == Phase.Plan) Lessons(udt);
+            if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
             HandleInput();
         }
 
@@ -238,7 +248,51 @@ namespace CityBlast
             return RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center));
         }
 
-        void EndTutor() { if (tutor != null) Destroy(tutor.gameObject); tutor = null; idleT = 0; }
+        void EndTutor() { if (tutor != null) Destroy(tutor.gameObject); tutor = null; idleT = 0; forcing = false; }
+
+        // ------------------------------------------------------------------ U-23b: forced first use (web intro.js inForcedWait)
+        // Plan + 0.6 s: the screen dims except the new booster's chip, the hand points at it, every other tap is swallowed
+        // (a clear full-screen catcher over the HUD, so no TNT, no drag, no BLAST, no pause). The tap on the chip is the use:
+        // the chip's own flow takes over (Ball armed: "Tap to swing"), then input is released and the mark is saved (f).
+        // Nothing to point at (chip missing / no use left) for 4 s: skipped and marked, never trap the player. A level left
+        // or blasted by key before the tap is not marked: the forced use shows again next time on this level.
+        void ForcedUse(float udt)
+        {
+            if (forceKey == null || forcing || paused) return;
+            if (tutor != null || armed != null) { forceT = 0; return; }
+            forceT += udt;
+            if (forceT < 0.6f) return;
+            string k = forceKey;
+            if (!ChipScreen(k).HasValue || Have(k) <= 0)
+            {
+                if (forceT > 4.6f) { var mk = Save.D.Intro(k); mk.f = 1; Save.Write(); forceKey = null; }
+                return;
+            }
+            forcing = true; forceBlocked = 0;
+            tutor = Tutor.Make("", true); tutor.radius = 30f;
+            tutor.target = () => ChipScreen(k);
+            var catcher = UI.Rect("swallow", tutor.transform, new Color(0, 0, 0, 0));
+            UI.Stretch(catcher.rectTransform); catcher.raycastTarget = true; catcher.transform.SetAsFirstSibling();
+            catcher.gameObject.AddComponent<TapCatch>().onTap = pos => ForcedTap(k, pos);
+        }
+
+        void ForcedTap(string k, Vector2 screen)
+        {
+            if (!forcing || tutor == null) return;
+            var sp = ChipScreen(k);
+            if (sp.HasValue && Vector2.Distance(screen, sp.Value) > (30f + 6f) * UI.Scale) { forceBlocked++; return; }
+            EndTutor(); forceKey = null;
+            if (sp.HasValue && phase == Phase.Plan) Chip(k);   // the use; Chip saves the mark
+            var mk = Save.D.Intro(k); if (mk.f == 0) { mk.f = 1; Save.Write(); }
+        }
+
+        Vector2? ChipScreen(string k)
+        {
+            UnityEngine.UI.Button b;
+            if (Hud.I == null || !Hud.I.chips.TryGetValue(k, out b) || b == null || !b.gameObject.activeInHierarchy) return null;
+            var r = (RectTransform)b.transform;
+            return RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(r.rect.center));
+        }
 
         // ------------------------------------------------------------------ placing and firing
         bool Place(Member m, Vector3 point, Vector3 normal)
@@ -709,6 +763,7 @@ namespace CityBlast
             if (Pointer.Key("r")) { App.I.PlayLevel(levelIdx, true, true); return; }
             if (Pointer.Key("p")) PlacePlan();
             if (Pointer.Key("j")) { bondMode = bondMode == BondMode.Spring ? BondMode.Rigid : BondMode.Spring; App.I.PlayLevel(levelIdx, true, true); return; }
+            if (forcing) { pinching = false; downId = int.MinValue; return; }   // U-23b: no pinch / wheel / drag under the forced use
             float wh = Pointer.Wheel(); if (Mathf.Abs(wh) > 0.01f) rig.Wheel(wh);
             var pts = Pointer.Read();
             if (pts.Count >= 2)
@@ -816,7 +871,7 @@ namespace CityBlast
         void PlacePlan()
         {
             if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
-            EndTutor(); lesson1 = lesson2 = false;
+            EndTutor(); lesson1 = lesson2 = false; forceKey = null;   // bench: no forced booster use (web: never in the harness)
             stock = Mathf.Max(stock, L.plan.Count);
             foreach (var kv in L.plan)
             {
@@ -843,5 +898,12 @@ namespace CityBlast
                 "physics " + sim.stepMsAvg.ToString("0.00") + " ms/step, " + sim.stepsThisFrame + " steps this frame\n" +
                 "phase " + phase + "  wave " + wave + "  " + Mathf.FloorToInt(pct * 100) + "%\n" + L.webResult + "  [P plan]", st);
         }
+    }
+
+    // U-23b: a clear full-screen layer that takes every tap (and drag) while a forced use is up; reports where a tap landed
+    public class TapCatch : MonoBehaviour, UnityEngine.EventSystems.IPointerClickHandler
+    {
+        public System.Action<Vector2> onTap;
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e) { if (onTap != null) onTap(e.position); }
     }
 }
