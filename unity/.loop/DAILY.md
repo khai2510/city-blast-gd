@@ -372,3 +372,4 @@
 2026-12-20 05:52 | claude | U-83 | done | đo Unity L17 đường −z 12 lượt: 9 thắng TB 95.6, 1 OOPS 85 %, 2 hết TNT (driver); nguồn chạm K = ngọn tháp T; 0 đổi game; MCP cuối lượt ok
 2026-12-20 05:41 | claude | - | idle | không có commit code
 2026-12-20 05:58 | gemini | - | idle | không có commit code
+2026-12-20 06:14 | claude | U-83 | done | L17 bản b (T shove 6 + shoveAll): T:x+ 10/10 TB 96.9, −z 12/12 TB 95.8, K 0 % sau Đ1, z+ OOPS 6/6; MCP cuối lượt ok
