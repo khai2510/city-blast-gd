@@ -575,7 +575,7 @@ const U17 = {
     { id: 'M1', kind: 'g7uBrickHouse', x: 9.5, z: -2, hx: 4.0, hz: 5.0, fh: 5.0, ns: 2, bg: 223, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828, vents: [0] },
     { id: 'M2', kind: 'g7uBrickHouse', x: -4, z: -11.5, hx: 5.0, hz: 2.5, fh: 5.0, ns: 2, bg: 224, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, vents: [-2, 2] }
   ],
-  keeps: [{ kind: 'keep6', x: -8, z: 9, floors: 4, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keeps: [{ kind: 'keep6', x: -9, z: 10, floors: 4, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
   keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower onto the malt houses!',
@@ -588,9 +588,12 @@ const U17 = {
   // (T:z- then M1:x-) 94-95 %; front corner pier T:x+ [0] falls diagonally +x+z: 62-98 %, K <= 0.2 %. The score's height term is now
   // over 30 m (not 45), so a malt-house stub left standing costs more: wave 2 = M2:z+ [0] [1] + M2:x+/x- (8 TNT; 4 on z+ only: 1/20
   // under 85). Spread 20: avg 92.4, min 85.2, 20/20 wins in two waves.
+  // Unity build 19/12 23:4x (20 P+B each): K (-8, 9) 16/20 wins, 2 OOPS in wave 1 (K 7.5 / 67.5 %), 2 runs past the plan; T ns 4 (25 m):
+  // wave 1 only ~46 %, 4/10 still ~60 % after wave 2, 0 OOPS -> dropped; K (-9, 10) + pad r 19: 16/20 wins (avg 94.1), 0 OOPS,
+  // K 0.0 % in 20/20, 4 runs past the plan at 64-71 % with 12-20 TNT left. Web spread 20: avg 93.0 min 86.
   // M2:z+ [0] [1] = the back malt house's two front piers (seen once T is down)
   sol: U17w1.concat(U17w2), solW: [U17w1, U17w2],
-  pad: { dx: 0, dz: 1, r: 18 },
+  pad: { dx: 0, dz: 1, r: 19 },
   u42: { multi: { w1min: 60, w1max: 84, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L17: the z- right way is on the hidden back face (turn the view); x+ shows' }
 };
 // U-83 L18 Gate Keep (spec unity/levels-gd/U18; hard tier, rule `layer7` n 2 on the gate tower's ground piers; 28 TNT, sample ~9-12).
@@ -670,7 +673,9 @@ const U20 = {
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
   // 20/12 PREP (37): W1 / W2 shove 2.5 -> 4. Unity 19/12 23:xx: 1/5 (4 OOPS, a tower fell forward onto the school); the four TNT on
   // the z- face push the tower +z (toward K), against the shove. Web: plan 98.8 %, spread 10 avg 97.1 min 95.8, K 0; wrong z+ OOPS 3/3.
-  base: { W1: { preset: 'stiff-tip', n: 1, shove: 4, pierTnt: 4 }, W2: { preset: 'stiff-tip', n: 1, shove: 4, pierTnt: 4 },
+  // 20/12 BUILD: Unity 2/10 with shove 4 (the tower crumbles in place, its top falls back onto the school). shove 6 + shoveAll (the
+  // exporter adds every tower member above the deck to the group's decks, Unity only): 8/10; + school z 14.5 -> 16 (see the keep below).
+  base: { W1: { preset: 'stiff-tip', n: 1, shove: 6, shoveAll: 1, pierTnt: 4 }, W2: { preset: 'stiff-tip', n: 1, shove: 6, shoveAll: 1, pierTnt: 4 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
   pattern: 'ground, stone and brick, many bombs, boss: a cream stone minster with two 46 m spired towers and a rose window between them, the long nave with flying buttresses behind, a blue school in front; turn the view and lay both towers back across the nave',
@@ -679,7 +684,7 @@ const U20 = {
     { id: 'W2', kind: 'g7uClockSpire', minster: 1, x: 5, z: 2, hx: 3.5, hz: 4.0, gh: 6, cols: 3, hs: 32, hh: 6, rh: 8, bg0: 253 },
     { id: 'N', kind: 'g7uBrickHouse', nave: 1, x: 0, z: -10, hx: 6.0, hz: 6.5, fh: 5.5, ns: 4, rh: 6, bg: 255, tw: 0xB8644E, rc: 0x4A586A, rcD: 0x3A4656 }
   ],
-  keeps: [{ kind: 'keep6', x: 0, z: 14.5, floors: 4, cx: 4, cz: 2, name: 'the school', role: 'school', type: 'school', fixType: 'school' }],
+  keeps: [{ kind: 'keep6', x: 0, z: 16, floors: 4, cx: 4, cz: 2, name: 'the school', role: 'school', type: 'school', fixType: 'school' }],
   keep: { name: 'the school', sides: [], type: 'school', role: 'school', full: 1 },
   charges: { tnt: 30 }, tntStart: 30,
   tip: '', dud: 'Not yet. Both spires must fall!',
@@ -687,7 +692,7 @@ const U20 = {
   // W1:z- / W2:z- floor 0 = a tower's back piers, x ascending: [1] mid (seen after a turn); N:x+ / N:x- [0] = the nave's side piers
   // sol = wave 1 only (Unity's plan / the level bot blasts L.sol once): the 12 TNT in one BLAST OOPSed the school 1 run in 5 on the web
   sol: U20w1, solW: [U20w1, U20w2],
-  pad: { dx: 0, dz: 0.3, r: 18 },
+  pad: { dx: 0, dz: 0.3, r: 19 },
   u42: { legs: ['W1', 'W2'], wrong: ['W1', 'W2'], other: true, occInfo: 'L20: the right piers are on the hidden z- faces (turn the view, by design)' }
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20 };

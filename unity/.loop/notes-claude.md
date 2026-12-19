@@ -1402,6 +1402,10 @@
 - Sau commit: ws-unity có lượt build `b0e52c9a` (đang chấm, chưa vào tag → không gộp): L17 bản 45 m đo bằng plan đúng **6/10**, và "hướng đổ Unity ngẫu nhiên khi TNT gần tâm trụ" (L19/L20). Bản 30 m này thay L17 đó; nếu đường +x vẫn đổ lệch, thử đặt TNT về mép x+ của trụ giữa (driver chạm theo `plan`, xem report `research-20261219-u83-L17-L20-unity.md` §1) trước khi đổi bố cục.
 - `git merge-tree ws-unity HEAD`: xung đột **chỉ `notes-claude.md`** (hai bên cùng nối cuối file sau PREP 35) → lượt build (WTCONFLICT=1) giữ cả hai đoạn: BUILD 22:3x của ws-unity rồi PREP (36) này.
 - Commit phiếu **U21 Pilotis Tower** (`7cc24e65`, viết ở phiên PREP 22:2x, chưa commit) + README bảng lô L21–25 (mới L21). Chỉ tài liệu, không có gì compile. Gemini (đang idle chờ phiếu U21–25) có thể vẽ 3 PA U21. L22–L25 chưa viết: để PREP sau, ưu tiên sau khi L17/L19/L20 đạt trên Unity (Lead: lô trước PASS mới làm lô kế).
+## 2026-12-19 23:3x – 20/12 00:4x BUILD (MERGED=5, PREP 36): L17 concept (2) đo Unity, dời toà xanh (`06b0227f`)
+- Compile force 0 lỗi. Driver P+B 20 lượt (report `research-20261220-u83-L17-unity.md`): bản PREP 36 16/20, **2 OOPS Đ1**; T ns 4: Đ1 ~46 %, bỏ; **K (−9, 10) + pad r 19: 16/20 thắng TB 94.1, 0 OOPS, K 0 % 20/20**, 4 lượt quá plan ở 64–71 % (còn TNT). Khung đạt.
+- Lượt kế (L17): đo bài sai 4 TNT T:z+ (còn OOPS không?) + đường −z; driver thêm đợt 3 thông minh hơn (chân phần còn đứng cao nhất, 4 TNT dồn 1 trụ) để xác nhận 4 lượt quá plan xong được. Rồi L19/L20 theo report 19/12 §4.
+- ⚠ `execute_code replay` theo index: history đánh số cả lệnh đọc trạng thái → replay nhầm driver làm chạy 2 driver cùng lúc. Đọc trạng thái bằng `execute` mới.
 
 ## 2026-12-20 PREP (38): `U-83` L19 kho thấp + toà xanh xa (`5cadab82`, chưa Unity) — đặt trước PREP 37 để không đụng đoạn ws-unity nối cuối file
 - ws-unity có build `9f43711b` chờ chấm (L20 `shoveAll` 10/10) → KHÔNG gộp ws-unity/tag mới. wt chưa có `shoveAll` của `export-levels.js`; L19 bản này không dùng nó.
@@ -1433,3 +1437,8 @@
 4. Nếu `shove` 4 cứu được L19/L20 thì L17 (nếu còn OOPS sau chấm) dùng cùng cách: T `shove` 2.5 → 4 trước khi dời bố cục.
 5. L18: driver thêm đợt dự phòng "khối chủ còn đứng thấp nhất" thay vì sửa `plan` (report §4).
 - Pipeline: `node /tmp/cbwt/pv/var.js <slot> <tên> '<js sửa L>'` → `/tmp/cbwt/pv/<tên>.html`; check/spread/export như cũ với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; tâm khối sau đổ `/tmp/cbwt/p20/dir.js`.
+
+## 2026-12-20 01:1x – 03:3x BUILD (MERGED=3, PREP 37): L20 đạt Unity 10/10 (`9f128e09`), L19 chưa (trả lại)
+- Compile force 0 lỗi. Driver P+B viết lại (history `execute_code` trống; `SessionState drv_*` còn số cũ L17 → đặt lại trước). Report `research-20261220-u83-L19-L20-unity.md`.
+- **L20:** PREP 37 (shove 4) 2/10. Chẩn đoán: tháp sụp tại chỗ, tầng chuông rơi ngược lên trường; `shove` web chỉ đẩy 1 deck y 5.7. Sửa: `export-levels.js` `shoveAll` (thêm khối trên deck vào `decks`, chỉ Unity) + shove 6 + trường z 16 + pad 19 → **10/10 TB 99.4 K ≤ 2.2**, bài sai 5/5 OOPS, khung đạt. Lệch web↔Unity có chủ đích → ghi NEEDS_REVIEW cho Lead.
+- **L19:** PREP 37 không Net 2/8; + shoveAll không Net 1/10, có Net 3/9; + kho ns 2 có Net 3/10 → trả lại hết. Không khối T/W nào nằm trên nền trường khi OOPS → trường bị xô/đập (khe kho–trường ~3 m), Net không cứu. Lượt sau: K z 8.5 + kho ns 2; đếm `frags` vùng K; kho không giòn / shove kho x+. 2 lượt nữa không đạt → NEEDS_REVIEW concept.

@@ -66,8 +66,14 @@ function dump() {
   const groups = [], seen = new Set();
   B.forEach(b => { const G = b.baseG; if (!G || seen.has(G)) return; seen.add(G);
     const ids = a => (a || []).map(x => idx.get(x)).filter(x => x != null);
+    // U-83 L20 (base spec shoveAll: 1, Unity only): the tip `shove` also pushes every member of the building above its ground decks, not
+    // only the deck (Unity 20/12: a 46 m tower cut at the foot crumbled in place and its top fell back onto the school in 8/10 runs with
+    // the deck-only shove; the web is deterministic and falls the right way with it). The web game never reads this list.
+    let decks = G.decks;
+    if (G.sp.shoveAll) { const y0 = Math.max(...G.decks.map(d => d.spawn.y), 0);
+      decks = decks.concat(B.filter(b => String(b.bid) === String(G.bid) && !b.anchor && !b.prop && !b.keep && b.rb && b.spawn.y > y0 + 0.5 && G.decks.indexOf(b) < 0)); }
     groups.push({ bid: String(G.bid), rule: G.sp.rule, n: G.sp.n || 2, reach: G.sp.reach || 1.6, hold: G.sp.hold || 0, sag: G.sp.sag ? 1 : 0,
-      shove: G.sp.shove || 0, via: !!G.via, piers: ids(G.piers), skin: ids(G.skin), decks: ids(G.decks), c: G.c.map(r4), hh: G.h.map(r4), gap: r4(G.gap) }); });
+      shove: G.sp.shove || 0, via: !!G.via, piers: ids(G.piers), skin: ids(G.skin), decks: ids(decks), c: G.c.map(r4), hh: G.h.map(r4), gap: r4(G.gap) }); });
   const defs = {}; B.forEach(b => { defs[b.key] = defs[b.key] || b.def; });
   const mats = {}; Object.keys(keys).forEach(k => { const m = defs[k]; mats[k] = { hp: m.hp, density: m.density, fric: m.fric, rest: m.rest, dmg: m.dmg,
     armor: m.armor, shatter: m.shatter, bond: m.bond, color: hex(m.color), glass: !!m.glass, volatile: !!m.volatile, prop: !!m.prop,

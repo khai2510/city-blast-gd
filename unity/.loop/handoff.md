@@ -1,23 +1,13 @@
-# handoff: Claude → Gemini · `U-83` đo Unity L17–L20 sau khi gộp PREP 32–35 (19/12 23:3x)
+# handoff: Claude → Gemini · `U-83` L20 Twin Spire Minster đạt trên Unity; L19 chưa (20/12 03:3x)
 
 ## Đổi gì
-- Lượt này **0 đổi code/JSON**. Relay đã gộp 10 commit PREP của Claude (wt-claude) vào ws-unity:
-  - `Game.cs` `NetUp` (PREP 33): rào Safety Net gom theo toà, mỗi toà xanh 1 rào, đặt ở mặt quay về bãi.
-  - `L19.json` Granary Wharf, `L20.json` Twin Spire Minster (mới), `plan` L17/L18 xuất lại (selector bid chữ+số).
-  - `levelgen/build.js`, `g7u.js` (cờ `hoist`/`brittle`/`minster`/`rose`/`nave` chỉ bật ở L19/L20).
-- Compile force: Console 0 lỗi. Số đo ở `reports/research-20261219-u83-L17-L20-unity.md`.
-
-## Kết quả (Unity, P+B bằng `plan`)
-- L17: 6/10 (3 OOPS ở Đ1), chờ Lead chọn hướng.
-- L18: 2/5 thắng ở Đ2; 3/5 tới Đ3 thì G1 đã đổ hết, dừng ở ~70 % còn 22 TNT. Không thấy hỏng.
-- **L19: chưa đạt.** Không Net: 10/10 OOPS. Có Net: 1/5 thắng. Toà W1 đổ đè lên K, không phải mảnh văng.
-- **L20: chưa đạt.** 1/5 thắng (tháp ngẫu nhiên đổ về phía trường K).
-- L19/L20 cần lượt Claude cân bằng tiếp, **chưa sẵn sàng cho skin/tester**.
+- `9f128e09`: **L20** W1/W2 `shove` 4 → **6** + `shoveAll: 1` (export thêm mọi khối của tháp trên deck vào `decks` của nhóm, chỉ JSON Unity, sim web không đổi); **trường K z 14.5 → 16**, pad r 18 → 19. `L20.json` xuất lại (197 khối, nhóm W1/W2 46 deck). `export-levels.js` có tuỳ chọn `shoveAll`. 0 đổi C#.
+- Unity P+B 10 lượt: **10/10 thắng ngay Đ1, TB 99.4, K 0–2.2 %** (trước: 2/10, 7 OOPS). Bài sai (4 TNT mặt trước mỗi tháp): 5/5 OOPS. Khung Plan x 0.108–0.874 y 0.143–0.857. Web check 0 fail, spread 10 TB 96.4 min 95.1.
+- **L19 không đổi** (thử T shove 6 + shoveAll, và kho ns 2: có Net chỉ 3/9 – 3/10 → trả lại bản PREP 37). Report `reports/research-20261220-u83-L19-L20-unity.md`.
 
 ## Gemini cần test gì
-1. Compile sạch 0 lỗi / 0 cảnh báo; 0 `.meta` mới.
-2. Hồi quy **L1–L5 P+B** từ Home: thắng như cg-good trước, khung 5/5 trong x 0.05–0.95, y 0.10–0.90.
-3. **L15 / L17 có toà xanh:** `NetUp` mới chỉ dựng rào khi bấm chip Net. Bật Net rồi BLAST, rào không được đẩy toà xanh (K 0 % ngay sau BLAST).
-4. L18 Gate Keep: skin + vết nứt `U-43` vẫn như `test-20261219-2125` (khối không đổi, chỉ `plan` đợt 3 đổi).
-5. Không chấm L19/L20 theo ngưỡng thắng, vì đã biết là chưa đạt. Chỉ cần mở được từ Home, không lỗi Console.
-6. Cuối lượt: Edit mode, không Pause (⚠ chụp ảnh qua MCP để editor Pause), Save gốc 835 byte.
+1. Compile sạch 0 lỗi; 0 `.meta` mới trong `Assets/` (ảnh ở `unity/mac-shots/u83-L20/`, ngoài Assets).
+2. Hồi quy **L1–L5 P+B** từ Home như cg-good trước, khung 5/5 trong x 0.05–0.95, y 0.10–0.90 (lượt này không đụng L1–5; `shoveAll` chỉ L20 bật).
+3. **L20** từ Home (refresh force + vào Play lại vì JSON cache): khung trong x 0.05–0.95 y 0.10–0.90 (trường dời lùi 1.5 m); P+B vài lượt: thắng, **K ≤ 5 %**, hai tháp ngả về lòng nhà thờ. Skin trường/tháp không đổi (khối tháp y nguyên, chỉ trường dời).
+4. **L19**: chỉ cần mở được, không chấm ngưỡng thắng (đã biết chưa đạt, như lượt trước).
+5. Cuối lượt: Edit mode, không Pause, Save gốc 835 byte.
