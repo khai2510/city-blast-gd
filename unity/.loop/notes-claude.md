@@ -1117,3 +1117,7 @@
 
 ## 2026-12-19 PREP (15): không đổi so với PREP (14)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 chờ compile; U-74/U-92 chờ Lead/Khai → hết việc PREP.
+
+## 2026-12-19 PREP (16): không đổi so với PREP (15)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
+- U16–U20 vẫn chỉ có phiếu (chưa có bản vẽ U-91 của Gemini); U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
