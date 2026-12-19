@@ -632,11 +632,14 @@ const U19 = {
   name: 'Granary Wharf', bp: 'U19', slot: 19, tier: 'T', f: 9, kind: 'scene', hero: 'T,W1,W2', heroId: 'U-U19', teaches: 'net',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
   // the warehouse piers are their own key (g7uGwPier, brittle): force so the base rule still takes them
-  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3, force: 1 } },
+  // 20/12 PREP (37): T shove 2.5 -> 4 and T z -3 -> -4.5 (in line with the warehouses, 1.5 m further from K). Unity 19/12 23:xx: 10/10
+  // OOPS without the Net (the hoist fell off its line, a warehouse went over onto K); the four TNT on the x+ face push the tower -x,
+  // against the shove, so the fall direction is left to noise. Web (deterministic) did not tell the versions apart: 98 %, K 0.
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 4, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3, force: 1 } },
   sf: [],
   pattern: 'ground, brick and timber, many bombs, teaches the Safety Net: a 45 m brick grain hoist with loading doors and a hoist hood at the head of two brick warehouses on a wharf, a blue hospital across the lane; tip it down the warehouses and the flying brick hits the net, not the hospital',
   parts: [
-    { id: 'T', kind: 'g7uClockSpire', hoist: 1, x: -11, z: -3, hx: 4.0, hz: 4.5, cols: 3, hs: 33, hh: 5, rh: 7, bg0: 241 },
+    { id: 'T', kind: 'g7uClockSpire', hoist: 1, x: -11, z: -4.5, hx: 4.0, hz: 4.5, cols: 3, hs: 33, hh: 5, rh: 7, bg0: 241 },
     { id: 'W1', kind: 'g7uBrickHouse', brittle: 1, x: 0, z: -4, hx: 4.0, hz: 5.0, fh: 5.0, ns: 3, bg: 243, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828 },
     { id: 'W2', kind: 'g7uBrickHouse', brittle: 1, x: 9, z: -4.5, hx: 3.5, hz: 4.5, fh: 5.0, ns: 3, bg: 244, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, chimney: 1.0 }
   ],
@@ -663,7 +666,9 @@ const U20w2 = [['tnt', 'N:x+', 0, 0], ['tnt', 'N:x+', 0, 0], ['tnt', 'N:x-', 0, 
 const U20 = {
   name: 'Twin Spire Minster', bp: 'U20', slot: 20, tier: 'B', boss: true, f: 9, kind: 'scene', hero: 'W1,W2,N', heroId: 'U-U20', teaches: '',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
-  base: { W1: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, W2: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 },
+  // 20/12 PREP (37): W1 / W2 shove 2.5 -> 4. Unity 19/12 23:xx: 1/5 (4 OOPS, a tower fell forward onto the school); the four TNT on
+  // the z- face push the tower +z (toward K), against the shove. Web: plan 98.8 %, spread 10 avg 97.1 min 95.8, K 0; wrong z+ OOPS 3/3.
+  base: { W1: { preset: 'stiff-tip', n: 1, shove: 4, pierTnt: 4 }, W2: { preset: 'stiff-tip', n: 1, shove: 4, pierTnt: 4 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
   pattern: 'ground, stone and brick, many bombs, boss: a cream stone minster with two 46 m spired towers and a rose window between them, the long nave with flying buttresses behind, a blue school in front; turn the view and lay both towers back across the nave',
