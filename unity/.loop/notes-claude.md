@@ -1458,3 +1458,8 @@
 - Compile force 0 lỗi. Driver P+B viết lại (history `execute_code` trống; `SessionState drv_*` còn số cũ L17 → đặt lại trước). Report `research-20261220-u83-L19-L20-unity.md`.
 - **L20:** PREP 37 (shove 4) 2/10. Chẩn đoán: tháp sụp tại chỗ, tầng chuông rơi ngược lên trường; `shove` web chỉ đẩy 1 deck y 5.7. Sửa: `export-levels.js` `shoveAll` (thêm khối trên deck vào `decks`, chỉ Unity) + shove 6 + trường z 16 + pad 19 → **10/10 TB 99.4 K ≤ 2.2**, bài sai 5/5 OOPS, khung đạt. Lệch web↔Unity có chủ đích → ghi NEEDS_REVIEW cho Lead.
 - **L19:** PREP 37 không Net 2/8; + shoveAll không Net 1/10, có Net 3/9; + kho ns 2 có Net 3/10 → trả lại hết. Không khối T/W nào nằm trên nền trường khi OOPS → trường bị xô/đập (khe kho–trường ~3 m), Net không cứu. Lượt sau: K z 8.5 + kho ns 2; đếm `frags` vùng K; kho không giòn / shove kho x+. 2 lượt nữa không đạt → NEEDS_REVIEW concept.
+
+## 2026-12-20 03:1x – 03:5x BUILD (MERGED=4, PREP 38/39): L19 `s6allk10` 17/20 (`f6100b14`), chưa đạt → NEEDS_REVIEW
+- Compile force 0 lỗi. Driver P+B có Net viết lại (history trống), đo nguồn đập K bằng khoảng cách collider. Report `research-20261220-u83-L19-unity-b2.md`.
+- PREP 38 2/10; `s6all` 10/16 (tường tầng 2 z+ của W1 đổ vào K); **`s6allk10` 17/20** (deck T / gạch rơi K tầng 2–3, trên Net) → commit, `levels.js` khớp, xuất lại trùng byte. Khung đạt.
+- Lượt sau: chờ Lead chọn concept L19 (NEEDS_REVIEW). Không chờ được thì L17 bài sai T:z+ / đường −z, L18 đợt dự phòng driver.
