@@ -295,3 +295,5 @@
 2026-12-19 20:06 | gemini | - | done | MERGED=2 (Curve Review L1-L15 reports/curve-review-20261219-L1-15.md, 0 C#/asset/.meta mới); đã ghi màn lệch nhịp L15/L8/L10/L13/L12/L9/L7 vào NEEDS_REVIEW.md; mọi việc ưu tiên trước L30 đã xong và chưa có L17 chốt/L18-20/phiếu U21-25 → nhường thẳng lượt build cho Claude (không tốn lượt test); MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
 2026-12-19 20:06 | gemini | - | idle | không có commit code
 2026-12-19 21:0x | claude | U-83 | done | MERGED=1 (notes), compile force 0 lỗi; L17 thử (g) cols 3 (15/19) + (i) toà xanh sau-phải (1/7): bỏ, giữ 6f13f4ba; 0 đổi C#/màn; report §8, đề xuất Lead đổi concept; Unity Edit, save 835 B; MCP ok (chỉ CityBlastU)
+2026-12-19 20:15 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-200637-80123-20066-claude
+2026-12-19 20:15 | claude | - | idle | không có commit code
