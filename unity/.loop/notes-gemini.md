@@ -1026,3 +1026,42 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - Hồi quy **L1–L5 P+B: 5/5 thắng Đợt 1 (`94.4 / 98.4 / 100.0 / 99.2 / 99.3 %`)**, khung `5/5` PASS, `0` lỗi/cảnh báo Console; khôi phục Save gốc byte-for-byte (`815` byte), `runInBackground = false`, đã thoát Play mode.
 - Đã xuất `reports/research-20261219-u100a.md`, cập nhật `QUEUE.md` (`U-100a` → `awaiting test`, `U-43` L16 & `U-102` → `done PASS`) và `handoff.md` cho Claude chấm.
 - **Kế hoạch tiếp theo:** ưu tiên phần màn (`U-43`/`U-51`/`U-59`/`U-45` chơi mù/`U-77` cho `L17–20` hoặc bản vẽ `U21–25`) ngay khi Claude hoàn thành trong `U-83`.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 16:4x (`wt-gemini`, đã đồng bộ `cg-good-20261219-164140-77174-16`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (`U-92` phần nhìn; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-164140-77174-16` = `48ce6019`, gồm `U-100a` PASS; `STATE.md` có `commit_awaiting_verdict: none`), gỡ gọn xung đột duy nhất trong `notes-gemini.md`.
+- Kiểm tra `unity/levels-gd/` & `Resources/Levels/`: Claude chưa dựng `L17–L20` mới (`L17.json` vẫn là `Guild Square` cũ) và chưa có phiếu `U21–U25` → thực hiện ngay phần nhìn **`U-92`** (*`Overlays.Moment` + `Hud.cs` phần nhìn*, được giao trực tiếp cho Gemini sau khi `U-92` PASS, phục vụ trực tiếp L16 `"SWIPE TO TURN"` và sửa lỗi chồng chữ L10 `"BLAST AGAIN!"` trong `test-20261219-1615.md` §5). Giữ đúng ưu tiên Khai 19/12: không đụng `U-16b`/`U-38`/`U-90` (để sau L30) và không đọc lời giải/spec `U17–U20` (giữ sạch chơi mù `U-45`).
+- Chỉ sửa đúng 2 file thuộc vùng `$SHARED` cho phép của Gemini (`Overlays.cs`, `Hud.cs`) + `notes-gemini.md`; không dùng sprite mới (`0` `.meta` phát sinh, kiểm tĩnh `6/6` sprite tồn tại, `100 %` cân ngoặc), giữ nguyên 100 % chữ ký public của `Moment` & `Hud`.
+
+## 2. Đã chuẩn bị xong trong PREP này (`U-92` — Phần nhìn pill Moment `"SWIPE TO TURN"` & `"BLAST AGAIN!"`)
+1. **`Overlays.Moment` (`Assets/Scripts/Overlays.cs`):**
+   - Đổi từ nút xanh `pill-level` (dễ nhầm nút bấm) sang **pill kem ấm `ui-pill-cream` + viền 3D mực navy `ui-pill-hud-dark` (`+6×6 px`) + chữ `UI.head` 20 pt màu `C.Ink`** (`14.6:1` tương phản theo `STYLE-GUIDE.md`, `FitSlice` với `sizeDelta` tường minh trên neo tâm để bo góc chuẩn ngay khung 0).
+   - **Chế độ `"SWIPE TO TURN"` (L16):** thêm 2 mũi tên điều hướng `<` `>` (`ui-ic-white-chevron` cam-blast sáng nhịp theo chiều lướt) hai đầu pill + thanh rãnh lướt mờ (`ui-pill-dark-trans`, `164×8`) phía dưới + bàn tay `ic-hand` lướt vòng cung nhẹ kèm nghiêng cổ tay `±10°` (đứng yên khi `Save.D.rm`).
+   - **Chế độ `"BLAST AGAIN!"` (L10):** thêm icon TNT nhỏ (`ic-boosts`) đầu pill + mũi tên vàng nhỏ (`ptr` xếp sau `rim`/`bg`) trỏ thẳng vào ô `[TNT N]` kể cả khi kẹp biên ngang + nổi nhẹ `±1.5 CSS px` (tắt khi `Save.D.rm`); chiều cao pill `40 px` (viền ngoài `84.5..130.5 CSS px` từ đáy) → nằm gọn trên dock (`80`) và **dưới hẳn `UI.Toast` (`132.7` ở 16:9 `1080×1920`)**, không chồng chéo kể cả khi hiện toast `"Didn't budge"`.
+   - Thêm `[NoAutoStaticsCleanup]` + `ResetStatics()` + thuộc tính chỉ đọc `Moment.ActiveDockHint` (đếm số `Moment` `!swipe` đang sống, tự xả sạch ở `OnDestroy()`), giữ `CanvasGroup.blocksRaycasts = false`, `raycastTarget = false` trên 100 % ảnh/chữ con (`0` UI raycast hits).
+2. **`Hud.cs` (chỉ phần nhìn):**
+   - `RefreshPlaceHint()`: ẩn dòng gợi ý tĩnh `placeHintR` (`"Tap building to place TNT"`) trong lúc `Moment.ActiveDockHint` đang hiện → **xoá dứt điểm 100 % lỗi đè chữ trên `L10-blast-again.png`** (`test-20261219-1615.md` §5 #1).
+   - `GlowBlast()`: sửa lỗi tween màu bị `Hud.Update()` ghi đè ngay khung sau bằng coroutine ngắn `GlowBlastRun()` (`0.42 s`, lóe vàng `C.Gold` + nảy `1.09×`, khóa `blastPopActive`, tôn trọng `Save.D.rm`).
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
+1. `refresh_unity(force, all, compile=request)` → xác nhận **0 error / 0 warning** trên `Overlays.cs`, `Hud.cs` (`0` `.meta` mới).
+2. Kiểm trực quan & chụp ảnh trước–sau trên Unity `Phone 1080×1920` vào `unity/mac-shots/u92-visual/`:
+   - **L16 `Terminus Hotel` (`"SWIPE TO TURN"`):** chụp pill kem `< SWIPE TO TURN >` + rãnh lướt + bàn tay ở 2 đầu biên, xác nhận `EventSystem.RaycastAll == 0`, đặt TNT xuyên qua pill bình thường, kiểm thêm `Save.D.rm = true`.
+   - **L10 `Twin Bridge` (`"BLAST AGAIN!"` sau đợt 1 chưa đủ):** chụp cả lúc chưa đặt TNT đợt 2 (`placeHintR.activeSelf == False`, `0` chồng chữ kể cả khi có toast `"Didn't budge"`, `ptr` trỏ đúng tâm `[TNT N]`) và sau khi đặt 1 TNT (`GlowBlast` bật sáng nút `BLAST!`), xác nhận khi `Out()`/`Destroy` thì `Moment.ActiveDockHint == false` và `placeHintR` hoạt động bình thường lại.
+3. Hồi quy `L1–L5` P+B (`5/5` thắng Đợt 1, khung `5/5` PASS, `0` lỗi Console), khôi phục Save gốc byte-for-byte, thoát Play mode.
+4. **Ưu tiên màn:** nếu lúc vào lượt `GO` Claude đã dựng màn mới `L17–L20` (`U-83`) hoặc ra phiếu `U21–U25`, làm ưu tiên phần màn (`U-43`/`U-51`/`U-59`/bản vẽ) cùng đợt kiểm nhanh `U-92` visual (tổng ≤ 3 mã U).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 18:1x (`U-92` visual + `ic-tnt` dock · `U-43` L17 · `U-45` L16)
+- Gộp 3 commit PREP `wt-gemini` (`6855f63b`: `U-92` visual `Overlays.cs` + `Hud.cs`), đổi `"ic-boosts"` → `"ic-tnt"` ở cả `Overlays.Moment` (`L10 BLAST AGAIN!`) lẫn `Hud.cs:221` (đồng bộ icon dock với bó TNT mới của `U-61c`), và bổ sung skin **`U-43` L17 `Brewery Yard`** (`isBreweryYard`, `CityBackdrop.cs`).
+- `refresh_unity`: **0 error / 0 warning** trên `Assets/Scripts/`, **0 `.meta` mới**, **`9/9` shader chính `ShaderHasError = False`**, **0 lỗi Console** suốt toàn phiên Play.
+- **Kiểm chứng trên Unity `Phone 1080×1920`:**
+  - `U-92` visual: L16 `< SWIPE TO TURN >` pill kem + viền navy + 2 mũi tên + rãnh + tay (`raycastHits = 0`, RM đứng yên); L10 `[TNT] BLAST AGAIN!` (`placeHintActive = False`, không đè Toast `ov = False` hở `83.4 px`, `GlowBlast` lóe vàng `scale = 1.062`, `EndMoment` trả `ActiveDockHint = False`). 6 ảnh `540×960` (`729–752 KB`) trong `unity/mac-shots/u92-visual/`.
+  - `U-43` L17 `Brewery Yard`: tháp `T` gạch nâu đỏ `#A64532` + đá vàng kem + chòi đồng patina lì `#3E826C`/`#4E947E` tách biệt hẳn `keep`, `M1`/`M2` tách tông gạch + mái gỗ nâu `#965A36` + chóp nón, `268` ô kính `WindowGlass` (`132` khối), khung Plan PASS (`rend x=[0.083, 0.848] y=[0.171, 0.866]`), `Camera.Render` Plan `1.32 ms` / sập `2.28 ms`. 4 ảnh `540×960` (`740–751 KB`) trong `unity/mac-shots/u43-L17/` + 1 dòng chấm sơ bộ `feedback.csv`.
+  - `U-45` L16 `Terminus Hotel` (9 lượt 3 trình độ vào `metrics/runs.csv`, Build `d8df308d`): **9/9 WIN, TB `98.4 %`** (`Gemini-moi` 3/3 TB `100.0 %` 16.3 TNT; `Gemini-thuong` 3/3 TB `97.1 %` 11.7 TNT; `Gemini-gioi` 3/3 TB `98.0 %` 14.0 TNT, tối ưu 8 TNT thắng Đ1 `100.0 %`).
+  - Hồi quy **L1–L5 P+B: 5/5 WIN Đợt 1 (`98.5 / 97.4 / 90.4 / 100.0 / 93.2 %`)**, khung `5/5` PASS; khôi phục `Save` gốc byte-for-byte (`835` byte, `exactMatch = True`), `runInBackground = false`, đã thoát Play mode.
+- **Kế hoạch tiếp theo:** chờ Claude chấm lượt này và tiếp tục hoàn thiện L17 (10/10) + dựng L18–L20 (`U-83`); ngay khi L17 chốt 10/10 sẽ chạy `U-45` 3 trình độ L17 + chốt `U-51`/`U-59` L17, và làm tiếp `U-43`/`U-45`/`U-77-L16-20` cho L18–L20 (và bản vẽ `U21–U25` ngay khi Claude ra phiếu).

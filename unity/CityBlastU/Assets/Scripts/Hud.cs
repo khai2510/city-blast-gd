@@ -218,7 +218,7 @@ namespace CityBlast
             var tPocket = UI.Img("tnt", dock.transform, "ui-bar-track-dark");
             tntCard = tPocket.rectTransform;
             UI.Place(tntCard, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(82f, 48f), new Vector2(0, 0.5f));
-            var tIc = UI.Img("ic", tntCard, "ic-boosts");
+            var tIc = UI.Img("ic", tntCard, "ic-tnt");
             tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
             UI.Place(tIc.rectTransform, new Vector2(0, 0.5f), new Vector2(6, 0), new Vector2(30, 30), new Vector2(0, 0.5f));
             tntN = UI.Txt("n", tntCard, "0", 21, Color.white, true, TextAnchor.MiddleCenter);
@@ -357,7 +357,7 @@ namespace CityBlast
         {
             if (placeHintR == null || placeHintT == null) return;
             bool inPlan = activeGame == null || activeGame.phase == Game.Phase.Plan;
-            if (!inPlan)
+            if (!inPlan || Moment.ActiveDockHint)
             {
                 if (placeHintR.gameObject.activeSelf) placeHintR.gameObject.SetActive(false);
                 return;
@@ -447,8 +447,22 @@ namespace CityBlast
         }
         public void GlowBlast()
         {
-            var img = blastImg;
-            if (img != null) UI.Run(UI.Tween(0.5f, x => { if (img != null) img.color = Color.Lerp(Color.white, C.Gold, Mathf.Sin(x * Mathf.PI)); }));
+            if (Save.D.rm || blastPopActive || blastImg == null || blastR == null) return;
+            UI.Run(GlowBlastRun());
+        }
+        IEnumerator GlowBlastRun()
+        {
+            blastPopActive = true;
+            var img = blastImg; var r = blastR;
+            yield return UI.Tween(0.42f, x =>
+            {
+                float s = Mathf.Sin(x * Mathf.PI);
+                if (img != null) img.color = Color.Lerp(Color.white, C.Gold, s);
+                if (r != null) r.localScale = Vector3.one * (1f + 0.09f * s);
+            });
+            if (r != null) r.localScale = Vector3.one;
+            if (img != null) img.color = Color.white;
+            blastPopActive = false;
         }
 
         public void Meter(float pct, bool show)

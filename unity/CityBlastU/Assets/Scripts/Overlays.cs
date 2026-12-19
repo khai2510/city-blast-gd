@@ -1522,36 +1522,130 @@ namespace CityBlast
         public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(true); dim.color = new Color(0.05f, 0.09f, 0.19f, 0.52f); label.text = idle; }
     }
 
-    // U-92: moment lesson pill (web intro.js #inMom / #inSwipe): a cream label pill that never takes taps or drags (the game
-    // keeps playing under it). swipe: centred, a hand sweeping left-right under it. Otherwise it sits above the point `above`
-    // gives (the TNT count). Visual pass (outline, lip, art) is Gemini's.
+    // U-92: moment lesson pill (web intro.js #inMom / #inSwipe): a warm cream label pill with crisp ink lip that never takes
+    // taps or drags (the game keeps playing under it). swipe: centred with directional chevrons + arched sweeping hand under it.
+    // Otherwise it sits above the TNT pocket with a downward pointer (and clears Hud.placeHintR while visible).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public class Moment : MonoBehaviour
     {
-        RectTransform pill, hand; bool swipe, outing; float t;
+        static int activeDockCount;
+        public static bool ActiveDockHint => activeDockCount > 0;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { activeDockCount = 0; }
+
+        RectTransform pill, hand, ptr, chevL, chevR, track;
+        UnityEngine.UI.Image chevLImg, chevRImg;
+        bool swipe, outing, dockCounted;
+        float t;
         public Func<Vector2?> above;
+
+        void ReleaseDockCount()
+        {
+            if (!dockCounted) return;
+            dockCounted = false;
+            if (activeDockCount > 0) activeDockCount--;
+        }
+
+        void OnDestroy() { ReleaseDockCount(); }
 
         public static Moment Make(string text, bool swipe)
         {
             var r = UI.Full("moment", UI.root); r.SetAsLastSibling();
             var cg = r.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.interactable = false;
             var m = r.gameObject.AddComponent<Moment>(); m.swipe = swipe;
-            // pill-level is a navy sprite (a cream tint stays navy): white text, as the toast (build check: ink on navy was unreadable)
-            var bg = UI.Img("pill", r, "pill-level", Color.white); bg.raycastTarget = false;
-            var tx = UI.Txt("t", bg.transform, text ?? "", 24, Color.white, true, TextAnchor.MiddleCenter);
+            if (!swipe) { m.dockCounted = true; activeDockCount++; }
+
+            var size = UI.Size;
+            float pillH = 40f;
+            float maxW = Mathf.Max(180f, size.x - 24f);
+
+            // Outer wrapper holds rim + cream face + callout pointer so pop-in scale & screen clamping move as one unit
+            var pillWrap = UI.Node("pill", r);
+            pillWrap.pivot = new Vector2(0.5f, 0.5f);
+            m.pill = pillWrap;
+
+            var rim = UI.Img("rim", pillWrap, "ui-pill-hud-dark", Color.white);
+            rim.raycastTarget = false;
+
+            var bg = UI.Img("bg", pillWrap, "ui-pill-cream", Color.white);
+            bg.raycastTarget = false;
+
+            var tx = UI.Txt("t", bg.transform, (text ?? "").ToUpperInvariant(), 20, C.Ink, true, TextAnchor.MiddleCenter);
             tx.horizontalOverflow = HorizontalWrapMode.Overflow;
-            float w = Mathf.Max(150f, tx.preferredWidth + 44f);
-            m.pill = bg.rectTransform;
-            m.pill.sizeDelta = new Vector2(w, 46f);
-            m.pill.anchoredPosition = new Vector2(0f, swipe ? -0.08f * UI.Size.y : -0.5f * UI.Size.y + 250f);
-            UI.Stretch(tx.rectTransform, 12f, 2f, 12f, 2f);
+            tx.raycastTarget = false;
+
+            float padSide = swipe ? 76f : 56f;
+            float w = Mathf.Clamp(tx.preferredWidth + padSide, 168f, maxW);
+            if (tx.preferredWidth + padSide > maxW && tx.preferredWidth > 1f)
+                tx.fontSize = Mathf.Clamp(Mathf.FloorToInt(20f * (maxW - padSide) / tx.preferredWidth), 15, 20);
+
+            pillWrap.sizeDelta = new Vector2(w, pillH);
+
+            // Explicit sizeDelta on centered anchors so UI.FitSlice reads exact height on frame 0
+            rim.rectTransform.anchorMin = rim.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            rim.rectTransform.anchoredPosition = new Vector2(0f, -0.5f);
+            rim.rectTransform.sizeDelta = new Vector2(w + 6f, pillH + 6f);
+            UI.FitSlice(rim);
+
+            bg.rectTransform.anchorMin = bg.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            bg.rectTransform.anchoredPosition = Vector2.zero;
+            bg.rectTransform.sizeDelta = new Vector2(w, pillH);
             UI.FitSlice(bg);
+
             if (swipe)
             {
+                UI.Stretch(tx.rectTransform, 34f, 1f, 34f, 2f);
+
+                var cl = UI.Img("chevL", bg.transform, "ui-ic-white-chevron", C.Hex("#D97A2B"));
+                cl.type = UnityEngine.UI.Image.Type.Simple; cl.preserveAspect = true; cl.raycastTarget = false;
+                UI.Place(cl.rectTransform, new Vector2(0f, 0.5f), new Vector2(18f, 0f), new Vector2(14f, 14f), new Vector2(0.5f, 0.5f));
+                cl.rectTransform.localScale = new Vector3(-1f, 1f, 1f);
+                m.chevL = cl.rectTransform; m.chevLImg = cl;
+
+                var cr = UI.Img("chevR", bg.transform, "ui-ic-white-chevron", C.Hex("#D97A2B"));
+                cr.type = UnityEngine.UI.Image.Type.Simple; cr.preserveAspect = true; cr.raycastTarget = false;
+                UI.Place(cr.rectTransform, new Vector2(1f, 0.5f), new Vector2(-18f, 0f), new Vector2(14f, 14f), new Vector2(0.5f, 0.5f));
+                m.chevR = cr.rectTransform; m.chevRImg = cr;
+
+                var tr = UI.Img("track", r, "ui-pill-dark-trans", new Color(1f, 1f, 1f, 0.42f));
+                tr.raycastTarget = false;
+                m.track = tr.rectTransform;
+                m.track.sizeDelta = new Vector2(164f, 8f);
+                UI.FitSlice(tr);
+
                 var h = UI.Img("hand", r, "ic-hand");
                 h.type = UnityEngine.UI.Image.Type.Simple; h.preserveAspect = true; h.raycastTarget = false;
-                m.hand = h.rectTransform; m.hand.sizeDelta = new Vector2(68f, 68f); m.hand.pivot = new Vector2(0.2f, 0.85f);
+                m.hand = h.rectTransform; m.hand.sizeDelta = new Vector2(64f, 64f); m.hand.pivot = new Vector2(0.22f, 0.85f);
             }
-            m.pill.localScale = Save.D.rm ? Vector3.one : Vector3.zero;
+            else
+            {
+                var ic = UI.Img("ic", bg.transform, "ic-tnt");
+                ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
+                UI.Place(ic.rectTransform, new Vector2(0f, 0.5f), new Vector2(19f, 0f), new Vector2(21f, 21f), new Vector2(0.5f, 0.5f));
+                UI.Stretch(tx.rectTransform, 35f, 1f, 14f, 2f);
+
+                // Compact downward gold chevron kissing the bottom rim and aiming straight at the TNT pocket
+                var pWrap = UI.Node("ptr", pillWrap);
+                pWrap.anchorMin = pWrap.anchorMax = new Vector2(0.5f, 0.5f);
+                pWrap.anchoredPosition = new Vector2(0f, -pillH * 0.5f - 8.5f);
+                pWrap.sizeDelta = new Vector2(14f, 12f);
+                pWrap.SetAsFirstSibling();
+                var pSh = UI.Img("sh", pWrap, "ui-ic-white-chevron", C.Ink);
+                pSh.type = UnityEngine.UI.Image.Type.Simple; pSh.preserveAspect = true; pSh.raycastTarget = false;
+                pSh.rectTransform.sizeDelta = new Vector2(12f, 12f);
+                pSh.rectTransform.anchoredPosition = new Vector2(0f, -0.5f);
+                pSh.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -90f);
+                var pFg = UI.Img("fg", pWrap, "ui-ic-white-chevron", C.Hex("#FFD24A"));
+                pFg.type = UnityEngine.UI.Image.Type.Simple; pFg.preserveAspect = true; pFg.raycastTarget = false;
+                pFg.rectTransform.sizeDelta = new Vector2(8.5f, 8.5f);
+                pFg.rectTransform.anchoredPosition = new Vector2(0f, 0.5f);
+                pFg.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -90f);
+                m.ptr = pWrap;
+            }
+
+            pillWrap.anchoredPosition = new Vector2(0f, swipe ? -0.08f * size.y : -0.5f * size.y + 108f);
+            if (m.track != null) m.track.anchoredPosition = pillWrap.anchoredPosition + new Vector2(0f, -46f);
+            pillWrap.localScale = Save.D.rm ? Vector3.one : Vector3.zero;
             m.Update();
             return m;
         }
@@ -1569,14 +1663,34 @@ namespace CityBlast
                 {
                     Vector2 p;
                     RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, sp.Value, null, out p);
-                    float halfW = Mathf.Max(0f, size.x * 0.5f - pill.sizeDelta.x * 0.5f - 8f);
-                    pill.anchoredPosition = new Vector2(Mathf.Clamp(p.x, -halfW, halfW), p.y + pill.sizeDelta.y * 0.5f + 14f);
+                    float halfW = Mathf.Max(0f, size.x * 0.5f - (pill.sizeDelta.x * 0.5f + 3f) - 8f);
+                    float px = Mathf.Clamp(p.x, -halfW, halfW);
+                    float bob = Save.D.rm ? 0f : 1.5f * Mathf.Sin(t * 3.8f);
+                    // Sits at y = 84.5..130.5 CSS px above bottom (clears dock 80, hides placeHintR, and stays below Toast 132.7 at 1080x1920)
+                    pill.anchoredPosition = new Vector2(px, p.y + pill.sizeDelta.y * 0.5f + 14f + bob);
+                    if (ptr != null)
+                    {
+                        float ptrX = Mathf.Clamp(p.x - px, -pill.sizeDelta.x * 0.5f + 22f, pill.sizeDelta.x * 0.5f - 22f);
+                        ptr.anchoredPosition = new Vector2(ptrX, -pill.sizeDelta.y * 0.5f - 8.5f);
+                    }
                 }
             }
             if (hand != null)
             {
                 float s = Save.D.rm ? 0f : Mathf.Sin(t * 2.6f);
-                hand.anchoredPosition = pill.anchoredPosition + new Vector2(70f * s, -56f);
+                float arcY = Save.D.rm ? -44f : (-46f + 5f * (1f - s * s));
+                hand.anchoredPosition = pill.anchoredPosition + new Vector2(68f * s, arcY);
+                hand.localRotation = Save.D.rm ? Quaternion.identity : Quaternion.Euler(0f, 0f, -10f * s);
+                if (track != null) track.anchoredPosition = pill.anchoredPosition + new Vector2(0f, -46f);
+                if (chevL != null && chevR != null)
+                {
+                    float lP = Save.D.rm ? 0f : Mathf.Clamp01(-s);
+                    float rP = Save.D.rm ? 0f : Mathf.Clamp01(s);
+                    chevL.anchoredPosition = new Vector2(18f - 3f * lP, 0f);
+                    chevR.anchoredPosition = new Vector2(-18f + 3f * rP, 0f);
+                    if (chevLImg != null) chevLImg.color = Color.Lerp(C.Hex("#D97A2B"), C.Hex("#FF6A1A"), lP);
+                    if (chevRImg != null) chevRImg.color = Color.Lerp(C.Hex("#D97A2B"), C.Hex("#FF6A1A"), rP);
+                }
             }
         }
 

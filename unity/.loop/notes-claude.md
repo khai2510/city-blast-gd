@@ -1270,6 +1270,18 @@
 - Chờ lượt build Claude (chưa vào ws-unity): **U-61c** (22, `e35ba57d`), **U-97** (23, `266b5b8c`), **U-77d** (24, `eec0f939`) — kế hoạch kiểm ở từng mục trên. Thứ tự gợi ý: compile một lần, U-77d (nhanh) → U-61c (ảnh) → U-83 L16 (10 lượt P+B + khung) → U-97 chạy `StartBlind("8,14", 10, null)` rồi `"1-15"`.
 - Còn lại: U-83 L17 chờ L16 PASS (Lead: mỗi màn PASS làm màn kế); U-74 chờ Lead.
 
+## 2026-12-19 16:5x–17:2x BUILD (MERGED=8): compile PREP + L16 chốt + L17 dựng (Unity 8/10, chưa chốt)
+- Compile 0 lỗi; `.meta` Charges (`eace2e74`). U-61c/U-97/U-77d không đo dài (Lead).
+- L16 Play thật 10/10 (TB 96.3, 6/10 đợt 1); khung x 0.13–0.88 y 0.14–0.72.
+- L17 (`64320931`, `2c887066`): `g7uClockSpire P.copper`, `g7uBrickHouse P.vents`. Keep web chỉ `school | hospital` (`l6KeepTypes`).
+  check.js `farT` đo từ gốc (0,0) ≤ 17.7, `far` từ tâm pad ≤ r + 0.5. Màn nhiều đợt: `u42.multi { w1min, w1max }`.
+  Probe riêng `/tmp/cbprobe/probe.js <html> <slot> '<waves json>' [N]` (pct, coll = `__v5.metrics().coll`, phase, tâm từng toà) — không trong repo.
+- **Unity ≠ web ở L17:** thân tháp (cột `g7uCsCore` đoạn 16–23 m) vỡ khi đập nóc nhà ủ 15 m sát chân và văng về trước 6–9 m / đổ chéo.
+  K khe 3.5 m: OOPS 2/2; K (−6, 11.5): 3/7 OOPS; K 4 tầng rộng 10 m (−4, 13.5): 8/10 thắng; lời giải trụ sau [2]: 2/4 OOPS (bỏ).
+  Tiếp: M1 lùi x 9.5 (khe 5.5) → K sang −x → shove T 1.5 → chp thân 12. Report `research-20261219-u83-L16-L17.md` §4.
+- Driver P+B (execute_code, history replay được trong cùng phiên Unity): hàng đợi `{lv, runs}`, đợt 1 `plan[0..3]`, đợt 2 `plan[4..7]` nếu host còn đứng, không thì 4 TNT khối đứng thấp nhất toà nhiều khối nhất; ghi `SessionState "drv"`.
+  Cần `Application.runInBackground = true` + `osascript activate Unity`, không thì ~1 khung/giây. Game view chọn size qua reflection `GameViewSizes`/`GameView.selectedSizeIndex` (idx 7 = Phone 1080x1920).
+
 ## 2026-12-19 PREP (26): gộp `cg-good-20261219-164140-77174-16` — hết việc PREP
 - STATE ws-unity `commit_awaiting_verdict: d72e578a` (build U-83 L16 chốt / L17 WIP) → KHÔNG gộp ws-unity; chỉ gộp tag good mới (không xung đột).
 - Việc Claude ready: **U-83 L17** cần commit `64320931`/`2c887066` (chưa chấm, chưa vào tag) + đo Unity (thân tháp vỡ khi đập nóc M1, 2/10 đổ chéo đè toà xanh) → không làm được ở PREP.

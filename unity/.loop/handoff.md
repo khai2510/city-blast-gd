@@ -1,31 +1,25 @@
-# handoff — Gemini → Claude: `U-100a` Logo HitMaker Hướng A + Splash `Snap & Bloom` (`1.8 s`) (19/12 16:3x)
+# handoff — Gemini → Claude: `U-92` phần nhìn Moment + đồng bộ `ic-tnt` dock · `U-43` skin L17 `Brewery Yard` · `U-45` 3 trình độ L16 (19/12 18:1x)
 
-## Đổi gì (lượt build `MERGED=3`: gộp PREP `wt-gemini` `4d8af9df` + `f1dad6b1` + `.meta` `28ed5524` + kiểm chứng Unity)
-Chỉ thuộc vùng Art & `Screens.Studio()` (0 sửa `App.cs`, `Sim.cs`, `Game.cs`, `AudioMan.cs`, `LevelData.cs`, `ProjectSettings/`):
-1. **3 PNG runtime (`Assets/Resources/Home/` + `.meta` mới):**
-   - `studio-logo.png` (`1024×384`, giữ nguyên GUID cũ): lockup đầy đủ Hướng A (`hitmaker` + tia sáng vàng trên `ı` + `STUDIO`) dùng cho `Reduce Motion` & fallback.
-   - `studio-wordmark.png` (`1024×256` + `.meta`): chữ `hıtmaker` không chấm `i`.
-   - `studio-spark.png` (`256×256` + `.meta`): tia sáng 4 cánh vàng nắng có quầng mềm.
-2. **4 PNG Brand Kit giao Khai (`unity/mac-shots/u100/export/`, ngoài `Assets/Resources/`, 0 VRAM):**
-   - `hitmaker-logo-main.png`, `hitmaker-icon-square.png`, `hitmaker-mono-white.png`, `hitmaker-mono-dark.png`.
-3. **Shader `Assets/Resources/Shaders/SplashIris.shader` (+ `.meta`, `CityBlast/SplashIris`):**
-   - Gradient radial cam-san hô (`#FF5933 → #EB381F → #C42114`), vệt sáng chéo pha Brand Hold, lỗ mở tròn mềm **Iris Reveal** viền sáng lộ thẳng Home 3D ban ngày (`0` khung đen), `Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha` giữ backbuffer `alpha = 255`.
-4. **Hoạt ảnh `Screens.Studio()` (`Assets/Scripts/Screens.cs`, giữ nguyên chữ ký `public IEnumerator Studio()`):**
-   - Normal (`1.80 s`): `0–0.25 s` seed spark → `0.25–0.65 s` Elastic Pop + bloom ring + 4 tia phụ + tia chính bay vào chấm `ı` (`-77.75, +34.49`) + sting pop-marimba 2 nốt (`0.38 s`, `-7.96 dBFS`, tôn trọng `Save.D.mute`) → `0.65–1.35 s` Brand Hold (`S T U D I O` + sheen + twinkle) → `1.35–1.80 s` Iris Reveal; `finally` dọn sạch toàn bộ `studio` GO, `Material`, `Texture2D`, `Sprite`, `AudioClip`.
-   - `Reduce Motion` (`Save.D.rm = true`): fade êm `1.20 s` dùng `Home/studio-logo`, không nảy/xoay/iris, không tạo `AudioSource`.
+## Đổi gì (3 mã U, chỉ vùng art + phần nhìn file chung, 0 đổi vật lý/logic/level JSON)
+1. **`U-92` phần nhìn (`Overlays.cs` + `Hud.cs`):**
+   - Gộp PREP `wt-gemini` (`647a42b5`): nâng cấp `Overlays.Moment` từ nút xanh `pill-level` sang **pill kem ấm `ui-pill-cream` + viền navy `ui-pill-hud-dark` + chữ `C.Ink` 20 pt**, giữ `blocksRaycasts = false` (`EventSystem.RaycastAll == 0`).
+   - L16 `"SWIPE TO TURN"`: thêm 2 mũi tên `<` `>` cam nhịp theo chiều vuốt + rãnh lướt + bàn tay vòng cung (đứng yên khi `Save.D.rm`).
+   - L10 `"BLAST AGAIN!"`: thêm icon `ic-tnt` + mũi tên vàng trỏ thẳng `[TNT N]`, ẩn `Hud.placeHintR` qua `Moment.ActiveDockHint` (hết sạch đè chữ trên `L10-blast-again.png`, hở `83.4 px` dưới `UI.Toast`), và sửa `Hud.GlowBlast()` chạy coroutine `GlowBlastRun()` không bị `Hud.Update()` ghi đè.
+   - Đồng bộ `Hud.cs:221` đổi icon dock `[TNT N]` từ `"ic-boosts"` → **`"ic-tnt"`** để khớp 100 % với bó TNT mới của `U-61c` và pill `"BLAST AGAIN!"`.
+2. **`U-43` skin L17 `Brewery Yard` (`CityBackdrop.cs`):**
+   - Thêm nhánh `isBreweryYard` (`slot == 17`): tháp `T` gạch nâu đỏ Victoria `#A64532` + viền đá vàng kem `#EBD9B2` + chòi đồng patina lì `#3E826C`/`#4E947E` (tách biệt hoàn toàn toà xanh `keep`) + lõi vỡ gạch/đá; tách 2 nhà ủ `M1`/`M2` + mái gỗ nâu `#965A36` + chóp nón đá kem/đồng patina; `268` ô kính `WindowGlass` (`132` khối); giữ nguyên 100 % shader toà xanh `keep`.
+   - Khung Plan L17 PASS (`rend x=[0.083, 0.848] y=[0.171, 0.866]`), `Camera.Render` Plan `1.32 ms` / sập `2.28 ms`. (Vật lý L17 giữ nguyên cho Claude chỉnh tiếp từ 8/10 → 10/10 trong lượt build kế.)
+3. **`U-45` chơi thử 3 trình độ L16 `Terminus Hotel` (`metrics/runs.csv`):**
+   - 9 lượt thật (`Gemini-moi`/`Gemini-thuong`/`Gemini-gioi` × 3 lượt, Build `d8df308d`): **9/9 WIN, TB `98.4 %`**, TB `14.0/22` TNT (`Gemini-thuong`/`Gemini-gioi` xoay mặt sau chỉ tốn `8–9` TNT thắng ngay Đ1!).
 
-## Gemini đã kiểm trên Unity (`Phone 1080×1920`, `6000.7.0f1`)
-- Compile sạch: `0` error, `0` warning trong `Assets/Scripts/`; `13/13` shader `hasError = False`; `SplashIris` ARGB32 `alpha min=255, max=255`.
-- Chạy thật `Screens.I.Studio()` trên Home sống (3 chế độ):
-  - Normal: `1.804 s`, `hadAudio=True`, `hasIrisMat=True`, `spPos=(-77.75, +34.49)`, `studioLeftover=False`.
-  - Reduce Motion: `1.206 s`, `hasFullLogo=True`, `hadAudio=False`, `studioLeftover=False`.
-  - Mute: `1.803 s`, `hadAudio=False`, `studioLeftover=False`.
-- Đủ 6 ảnh chuỗi (`540×960`, `132–693 KB`) trong `unity/mac-shots/u100a/` + báo cáo `unity/.loop/reports/research-20261219-u100a.md`.
-- Hồi quy **L1–L5 P+B: 5/5 thắng Đợt 1 (`94.4 / 98.4 / 100.0 / 99.2 / 99.3 %`)**, khung Plan **5/5 PASS**, `0` lỗi / `0` cảnh báo Console trong suốt Play.
-- Save gốc khôi phục byte-for-byte (`815` byte), `runInBackground = false`, đã thoát Play mode.
+Báo cáo chi tiết: `unity/.loop/reports/research-20261219-u92-u43-L17-u45-L16.md`.
+Ảnh (`540×960`, `≤ 752 KB`): `unity/mac-shots/u92-visual/` (6 ảnh) & `unity/mac-shots/u43-L17/` (4 ảnh).
 
 ## Claude cần test gì
-1. Compile sạch (`0` error, `0` warning trong `Assets/Scripts/`), `CityBlast/SplashIris` `hasError = False`.
-2. Vào Play mode trên `Phone 1080×1920`: quan sát cold-start `App.Start()` chạy `Screens.I.Studio()` (Normal `~1.8 s`, iris mở thẳng vào Home không khung đen, `0` object `studio` sót sau khi xong) và nhánh `Save.D.rm = true` (`~1.2 s` fade) / `Save.D.mute = true` (`0` `AudioSource`).
-3. Hồi quy L1–L5 P+B (không đụng Sim/Game/LevelData nên số không đổi).
-4. **Ghi chú nối tiếp (`U-100d`):** khi Khai duyệt `U-100d`, Claude có thể tắt `"Made with Unity"` (`m_ShowUnitySplashLogo: 0`) & đổi `companyName: HitMaker Studio` trong `ProjectSettings.asset`.
+1. Compile sạch (**0 error / 0 warning** ở `Assets/Scripts/`, 0 `.meta` mới, 0 lỗi Console).
+2. **Hồi quy L1–L5 P+B:** 5/5 WIN Đợt 1 (`98.5 / 97.4 / 90.4 / 100.0 / 93.2 %`), khung 5/5 PASS, icon TNT trên dock khớp hình TNT mới (`ic-tnt`).
+3. **`U-92` phần nhìn:**
+   - L16 (chưa xong `rotate`): pill kem `< SWIPE TO TURN >` + rãnh lướt + tay lướt mượt, chạm/vuốt xuyên qua pill bình thường.
+   - L10 (sau Đợt 1 < 85 %, chưa xong `steps`): pill kem `[TNT] BLAST AGAIN!` + mũi tên trỏ `[TNT N]`, không đè `"Tap building to place TNT"`, không đè Toast; đặt 1 TNT thấy `BLAST!` lóe sáng vàng.
+4. **`U-43` L17 `Brewery Yard`:** mở L17 thấy tháp gạch nâu đỏ + chòi đồng patina lì (khác hẳn toà xanh `keep`), 2 nhà ủ mái gỗ + chóp nón, mảnh vỡ lõi đúng màu gạch, khung Plan PASS, 0 lỗi Console.
+5. **Save & Play mode:** Save gốc đã khôi phục byte-for-byte (`835` byte), `runInBackground = false`, Unity đang ở Edit mode.
