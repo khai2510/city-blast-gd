@@ -244,3 +244,4 @@
 2026-12-19 12:52 | claude | 59d7eec8 | test | chấm PASS (L1–5 2 lượt 10/10 Đ1, khung trùng good, art U-36b/U-95 nhìn đúng; reports/test-20261219-1241.md); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
 2026-12-19 12:47 | claude | cg-good-20261219-123629-43370-19426 | pass | chấm PASS (unity/.loop/reports/test-20261219-1241.md)
 2026-12-19 12:51 | claude | c3acccc0 | build | U-98 đo bot mù L8 Unity: casual 0/10, expert 0/3 (đã khó bằng kết cấu dồn 4 TNT); hp×0.75 → 5/10; không sửa màn, U-98 blocked chờ Lead/Khai (reports/research-20261219-u98.md); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 12:51 | claude | - | idle | không có commit code
