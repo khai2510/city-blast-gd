@@ -520,13 +520,13 @@ namespace CityBlast
             var ban = UI.Img("hardBan", col, null, banCol);
             ban.sprite = BandSprite(); ban.type = UnityEngine.UI.Image.Type.Simple; ban.raycastTarget = false;
             banR = ban.rectTransform;
-            banR.anchorMin = new Vector2(0, 0.76f); banR.anchorMax = new Vector2(1, 0.76f); banR.pivot = new Vector2(0.5f, 1f);
-            banR.anchoredPosition = Vector2.zero; banR.sizeDelta = new Vector2(0, 76f);
+            banR.anchorMin = new Vector2(0, 0.77f); banR.anchorMax = new Vector2(1, 0.77f); banR.pivot = new Vector2(0.5f, 1f);
+            banR.anchoredPosition = Vector2.zero; banR.sizeDelta = new Vector2(0, 102f);
             banCg = ban.gameObject.AddComponent<CanvasGroup>(); banCg.alpha = 0f; banCg.blocksRaycasts = false; banCg.interactable = false;
             // web text "⚠ Hard! ⚠": flanked with crisp SDF warning icons matching the gold headline & Hard / Boss outline (U-61b art)
             var banOl = isBoss ? C.BossOl : C.HardOl;
             var banRow = UI.Node("row", banR);
-            UI.Stretch(banRow, 0f, 4f, 0f, 6f);
+            UI.Stretch(banRow, 0f, 30f, 0f, 8f);
             var banHl = banRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             banHl.childAlignment = TextAnchor.MiddleCenter;
             banHl.spacing = 10f;
@@ -536,7 +536,7 @@ namespace CityBlast
             {
                 if (side == 1)
                 {
-                    var bt = UI.Txt("t", banRow, isBoss ? "Boss!" : "Hard!", 44, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 8f);
+                    var bt = UI.Txt("t", banRow, isBoss ? "Boss!" : "Hard!", 42, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 8f);
                     bt.horizontalOverflow = HorizontalWrapMode.Overflow;
                     var csf = bt.gameObject.AddComponent<ContentSizeFitter>();
                     csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -544,10 +544,25 @@ namespace CityBlast
                 }
                 var wi = UI.Img(side == 0 ? "warnL" : "warnR", banRow, "ui-ic-white-warn", C.Hex("#FFE27A"));
                 wi.type = UnityEngine.UI.Image.Type.Simple; wi.preserveAspect = true; wi.raycastTarget = false;
-                wi.rectTransform.sizeDelta = new Vector2(34f, 34f);
+                wi.rectTransform.sizeDelta = new Vector2(32f, 32f);
                 var wco = wi.gameObject.AddComponent<CartoonOutline>();
                 wco.outlineColor = banOl; wco.thickness = 2.6f; wco.shadowDrop = 2.2f;
             }
+            // U-96e / U-102 Step (3): explicit coin reward badge (+50 / +100 COINS) beneath Hard / Boss banner headline
+            var banRew = UI.Img("rewardPill", banR, "ui-pill-dark-trans");
+            banRew.raycastTarget = false;
+            UI.Place(banRew.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(142f, 24f), new Vector2(0.5f, 0f));
+            var brRow = UI.Node("row", banRew.transform); UI.Stretch(brRow, 8f, 1f, 8f, 1f);
+            var brH = brRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            brH.spacing = 5f; brH.childAlignment = TextAnchor.MiddleCenter;
+            brH.childControlWidth = true; brH.childControlHeight = false;
+            brH.childForceExpandWidth = false; brH.childForceExpandHeight = false;
+            var brIc = UI.Img("ic", brRow, "ic-coin-gold"); brIc.type = UnityEngine.UI.Image.Type.Simple; brIc.preserveAspect = true; brIc.raycastTarget = false;
+            var brIcLe = brIc.gameObject.AddComponent<LayoutElement>(); brIcLe.preferredWidth = 16f; brIcLe.preferredHeight = 16f;
+            var brT = UI.Txt("t", brRow, (isBoss ? "+100" : "+50") + " COINS", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
+            brT.font = UI.bodyBold;
+            brT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            brT.rectTransform.sizeDelta = new Vector2(96f, 20f);
             ban.gameObject.SetActive(false);
 
             // web #feelRules .k (Q8, Hard / Boss levels with protected buildings): a cream chip with the shield beside the

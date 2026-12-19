@@ -910,3 +910,55 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Mở Shop ở cả 2 mốc `Save.D.level = 0` (trước Lv.10: Starter khoá rõ) và `Save.D.level = 10` (Starter mở với đếm ngược `48h`), chụp ảnh cuộn đủ các phần + hộp thoại `IAP PREVIEW (MOCK)` + sau mua `Remove Ads` (`OWNED`) + `Restore Purchases` vào `unity/mac-shots/u102/`.
    - Khôi phục Save gốc byte-for-byte, chạy hồi quy `L1–5` (xác nhận không ảnh hưởng gameplay), cập nhật `QUEUE.md` (`U-102` đang làm: Bước 1/mục 5 xong chờ chấm) & `handoff.md`.
 3. **Ưu tiên màn L16–30:** nếu Claude đã hoàn tất dựng lô L16–20 (`U-83`) thì ưu tiên làm `U-43`/`U-51`/`U-59` + `U-45` chơi mù 3 vai + `U-77-L16-20` ngay trước khi tiếp `U-102` Bước 2.
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 13:5x (`wt-gemini`, không merge `ws-unity` vì `0ae6c004` đang chờ Claude chấm)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U: `U-102` Bước `(1)(2)(3)`; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- `STATE.md` đang có `commit_awaiting_verdict: 0ae6c004` (`U-85b` + `U-102` Bước 5 Shop IAP đang chờ Claude chấm) nên tuân thủ luật 18/12: **KHÔNG merge `ws-unity` vào `wt-gemini`** (`wt-gemini` đã giữ sẵn `last_good_tag: cg-good-20261219-130420-94680-30770` và các commit cũ `b228163f`/`da9cdc75` đã được gộp vào `ws-unity` tại `4d3b6f9e`).
+- **0 xung đột với `0ae6c004`:** không chạm `Screens.cs`, `IapCatalogExporter.cs`, `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md` hay `reports/research-20261219-u85b.md`. Chỉ sửa 2 file hoàn toàn thuộc vùng `$SHARED` cho phép của Gemini trong `relay.sh`:
+  - `unity/CityBlastU/Assets/Scripts/Overlays.cs`
+  - `unity/CityBlastU/Assets/Scripts/Hud.cs`
+- Không dùng sprite mới (`0` `.meta` phát sinh, kiểm tĩnh `0` sprite thiếu, `0` từ khoá đối thủ/mạng QC), giữ nguyên 100 % chữ ký public của `Overlays` và `Hud` để khớp `Game.cs`/`App.cs` ở cả bản cũ lẫn sau khi gộp `0ae6c004`.
+
+## 2. Đã chuẩn bị xong trong PREP này (`U-102` — Bước `(1)`, `(2)`, `(3)` theo thứ tự Khai 19/12 13:0x: IAP trước → `(1)(2)(3)(6)` → `(4)` quảng cáo giả lập cuối cùng)
+
+### A. Bước `(1)` (`U-96a` + `U-96b` + `U-96c`) — Màn Thắng 2 pha + Xu bay đếm lên + Thẻ `OOPS!` riêng (`Overlays.cs`)
+1. **`Overlays.Cleared` (Màn Thắng 2 pha):**
+   - **Pha 1 (`0.0 → 0.80 s`, bỏ qua mượt khi `Save.D.rm`):** màn tối nhẹ (`alpha 0.16`) để người chơi ngắm đống đổ nát, dập con dấu vàng **`CLEARED!`** squash-and-stretch + tia sunburst giữa cảnh cùng confetti/pháo hoa, sau đó chuyển mượt sang Pha 2.
+   - **Pha 2 (Bố cục thoáng, xoá lặp số thưởng):**
+     - Thanh trên đối xứng với thẻ Thua: nút **`Home`** góc trên trái + **ví xu sống** góc trên phải (`BuildCleanCoinPill`).
+     - Bỏ hẳn pill lặp `LEVEL CLEAR +N` thừa sau `U-82`; thay dấu tick xanh trung tâm bằng **đống xu vàng cỡ lớn `ic-coin-stack` + huy hiệu tick xanh nhỏ góc + 1 số `+20/+50/+100` duy nhất**.
+     - Tự động thả **8 đồng xu bay** từ đống xu lên ví góc trên phải, đếm tăng đơn điệu (`shownWallet`, chống giật lùi kể cả khi bấm `×2` sớm); mốc **Rương `5/5`** nảy nắp rương + thả thêm **6 đồng xu `+100`** bay lên ví!
+     - Hàng nút đáy 1 dòng gọn gàng (`344×62` trong `393 px`): trái **`×2 +N`** (vàng, đổi `CLAIMED` + thả thêm 8 xu bay lên ví khi bấm; **chưa gắn biểu tượng/luồng quảng cáo** vì bước 4 làm sau cùng), phải **`NEXT LEVEL >`** (xanh lá, 1 chạm).
+     - **Mốc mở sắp tới (`U-96e`):** tự hiện 1 pill nhỏ `"Next unlock: <Tên> at Lv.<N>"` khi còn `≤ 3` màn tới mốc `new`/`unlock` tiếp theo (vd L6–8 báo `Wrecking Ball at Lv.9`, L12–14 báo `Blue Building at Lv.15`).
+2. **`Overlays.Lose` (Thẻ `OOPS!` riêng & thanh `%` động):**
+   - Khi `reason` là **`OOPS!`**: thay thanh `%` cam (vốn gây hiểu nhầm khi đạt `88 %` vẫn thua) bằng **huy hiệu Toà Xanh `card-keep` kèm dấu `X` đỏ + pill `"Blue Building Damaged!"`** (đọc hiểu `< 1 s`); đổi chữ `HOLD TO SEE` khi giữ sang `"Blue Building hit · protect blue!"`.
+   - Khi thua hết TNT (`OUT OF TNT!` / `SO CLOSE!`): thanh `%` chạy animation mượt `0 → pct` trong `0.55 s` (tắt khi `Reduce Motion`) + hiện dòng nhấn **`"Only N% short of 85%!"`** khi hụt `≤ 15` điểm.
+
+### B. Bước `(2)` (`U-96d`) — Lối sống khi thua & thiếu xu `< 900` bằng IAP giả lập (không nút đỏ chết, chưa gắn Ads!)
+- Khi `canRescue == true && Save.D.coins >= 900`: nâng cấp nút cứu vàng với `ic-tnt` + `+3 TNT` (L3+) / `+1 TNT` (L1–2) + pill giá `900`.
+- Khi `canRescue == true && Save.D.coins < 900`: thay nút đỏ mờ chết (`interactable=false`) bằng thẻ sống **`FAIL OFFER` `$4.99`** (`hitmaker.puzzlecity.cityblast.fail_offer`: `+3 TNT now + 1,500 Coins [+1 Ball nếu đã mở]`, khớp `Economy.Iap.FailOffer`) mở hộp xác nhận **`SANDBOX IAP`** nội tuyến (không trừ tiền thật; tự chuyển sang `Services.IAP.Purchase` khi gắn SDK thật; khi bấm `SIMULATE BUY` cộng `1,500 + RescueCost` xu + `1` Ball nếu đã mở rồi gọi ngay `onRescue()` → trừ `RescueCost`, cộng `+3 TNT` và tiếp tục màn với số xu ròng đúng `+1,500`!).
+- Nút **`+`** trên ví xu góc trên phải thẻ Thua mở nhanh hộp mock **`Mini Coin Pack` (`$1.99 = 1,000 Coins`)** ngay trên thẻ Thua (không mất ván), giúp nạp thử rồi thấy nút Rescue `900` xu tự bật vàng ngay lập tức!
+
+### C. Bước `(3)` (`U-96e` + `U-96f`) — Badge thưởng Hard/Boss & khay Booster nhanh trên thẻ Thua (`Overlays.cs` + `Hud.cs`)
+- **`Overlays.PreLevel`:** thêm badge **`REWARD +50 COINS`** (Hard) / **`REWARD +100 COINS`** (Boss) ngay dưới ribbon; sửa phụ đề trước Lv.9 từ `"Pick Your Boosters"` → `"Boosters unlock at Lv.9"` khi cả 3 ô đang khoá.
+- **`Hud.BuildU61b` (`HardBanner`):** thêm pill **`+50 COINS`** / **`+100 COINS`** ngay dưới dòng `⚠ Hard! ⚠` / `⚠ Boss! ⚠` đầu màn.
+- **`Overlays.Cleared` & `Overlays.Lose`:** gắn pill **`HARD REWARD · +50`** / **`BOSS REWARD · +100`** trên màn Hard/Boss.
+- **`Overlays.Lose` (`U-96f`):** khi người chơi đã mở `≥ 1` booster (Lv.9+), hiện 1 hàng **`BOOSTERS`** gọn (`42 px`) cho phép xem số lượng và bấm mua bổ sung (`GetMore`) ngay trước khi bấm `TRY AGAIN` (giữ nguyên thử lại 1 chạm).
+
+### D. Ghi chú Bước `(6)` (`U-96g` xu khởi điểm L1–10) & Bước `(4)` (Ads giả lập)
+- **`U-96g` (xu khởi điểm L1–10):** `Save.cs` nằm ngoài vùng file cho phép Gemini trong `relay.sh` → lượt `GO` sau ghi đề xuất 1 dòng cho Claude (hoặc bàn Khai chọn giữa tặng xu khởi điểm trong `Save.cs` vs dùng nút Rewarded `+3 TNT` ở Bước 4).
+- **Bước `(4)` (quảng cáo giả lập):** đúng chỉ đạo Khai 19/12 13:0x, để làm sau cùng ở lượt sau (và bổ sung badge `+50/+100` trên nút Play Home trong `Screens.cs` sau khi `0ae6c004` PASS).
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
+1. `refresh_unity(force, all, compile=request)` → xác nhận **0 error / 0 warning** trên `Overlays.cs` & `Hud.cs`, **0 `.meta` mới**.
+2. Kiểm trực quan trên Unity `Phone 1080×1920` (đọc ở `393 px`) & chụp ảnh vào `unity/mac-shots/u102-endscreens/`:
+   - **L1/L5 Win:** Pha 1 con dấu `CLEARED!` trên đống đổ nát (`+0.25 s`) → Pha 2 thẻ Thắng (không còn pill `LEVEL CLEAR` lặp, có ví xu góc trên phải + nút Home góc trên trái + hàng nút đáy `×2 +N` & `NEXT LEVEL >`) → bấm `×2` kiểm xu bay + ví tăng đúng + nút đổi `CLAIMED`; L5 kiểm Rương `5/5` nảy + `+100` xu bay.
+   - **L8 Hard & L10 Boss:** kiểm badge `REWARD +50/+100 COINS` trên `PreLevel`, `HardBanner`, thẻ Win (`Next unlock: Wrecking Ball at Lv.9` ở L8!) và thẻ Lose.
+   - **L3/L14 Lose (`70–84%`, ví `< 900` vs `≥ 900`):** kiểm thanh `%` chạy + `"Only N% short!"` + Fail Offer `$4.99` mock (thay nút đỏ chết) + bấm `+` nạp nhanh `$1.99` thấy nút Rescue `900` bật vàng + khay `BOOSTERS` nhanh (từ Lv.9+).
+   - **L15 `OOPS!`:** kiểm huy hiệu Toà Xanh + dấu `X` đỏ + `"Blue Building Damaged!"` (0 còn thanh `%` cam gây hiểu nhầm).
+3. Chạy hồi quy `L1–L5` P+B (đảm bảo 5/5 thắng Đợt 1, khung 5/5 PASS), khôi phục Save gốc byte-for-byte, thoát Play mode, xuất báo cáo `unity/.loop/reports/research-20261219-u102-endscreens.md`, cập nhật `QUEUE.md` & `handoff.md`.
+4. **Ưu tiên số 1 nếu Claude đã xong màn mới L16–20 (`U-83`) hoặc phiếu `U21–25`:** xử lý việc màn (`U-43`/`U-51`/`U-59`/`U-45` chơi mù/`U-77` hoặc vẽ 3 PA `U21–25`) song song hoặc trước bước `(4)`.
