@@ -226,3 +226,4 @@
 2026-12-19 08:28 | gemini | 2e05d413 | pass | chấm PASS (unity/.loop/reports/test-20261219-0820.md): compile sạch, L1–5 P+B 25/25 Đ1, khung đạt, BotBench L1–5 10/10 casual 0 v, ảnh L15-swipe2-v2 đúng; MCP cuối lượt ok
 2026-12-19 08:56 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-081438-50748-27807-gemini
 2026-12-19 08:56 | gemini | cg-good-20261219-081438-50748-27807 | pass | chấm PASS (unity/.loop/reports/test-20261219-0820.md)
+2026-12-19 09:07 | gemini | U-91 | done | unity: [U-91] art: xác minh bộ 3 PA U16-U20 (gate0 20/20 ĐẠT) + kiểm toán hình h
