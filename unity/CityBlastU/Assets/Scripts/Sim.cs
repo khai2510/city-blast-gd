@@ -718,13 +718,7 @@ namespace CityBlast
             {
                 // over budget: a pulverised member turns to dust; a member shattered by an impact stays one unbonded body
                 if (cause != "impact") { RemoveBody(b); return; }
-                b.rubble = true;
-                if ((L.rubbleAng > 0 || L.rubbleLin > 0) && 2f * Mathf.Max(b.half.x, Mathf.Max(b.half.y, b.half.z)) >= L.rubbleLen)
-                {   // U-77f rules.rubble7: a long rubble body settles where it lands instead of rolling on (LevelData)
-                    b.rb.angularDamping = Mathf.Max(b.rb.angularDamping, L.rubbleAng);
-                    b.rb.linearDamping = Mathf.Max(b.rb.linearDamping, L.rubbleLin);
-                }
-                return;
+                b.rubble = true; return;
             }
             RemoveBody(b);
             for (int x = 0; x < n[0]; x++) for (int y = 0; y < n[1]; y++) for (int z = 0; z < n[2]; z++)

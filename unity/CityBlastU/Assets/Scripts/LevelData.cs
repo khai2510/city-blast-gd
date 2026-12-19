@@ -76,10 +76,6 @@ namespace CityBlast
         public HashSet<string> hit7Keys; public float hit7Armor = 0.97f, hit7F = 3f, hit7Reach = 0.6f; public bool hit7Self, hit7Drums;
         // g7 layer7 (U-19, L18): a member of these keys loses at most 1/n of its hp per BLAST, however many TNT hit it; the damage stays
         public HashSet<string> layer7Keys; public int layer7N = 3;
-        // U-77f (Unity only, the web ignores it): rules.rubble7 = {ang, lin, len}: a member that dies from an impact while the fragment
-        // budget is full stays one unbonded body (Sim.Fragment, "rubble"); if its longest side is >= len (m) it gets this angular /
-        // linear damping so a long tower segment does not roll on across the scene (L15: a 9 m core segment rolled onto the school)
-        public float rubbleAng, rubbleLin, rubbleLen = 3f;
         // constants
         public float gravity, dt, crushN, tiltMaxDeg, standDrop, groundY, impactMin, impactBase, impactMul;
         public int solverIt, pgsIt, maxFrag;
@@ -168,8 +164,6 @@ namespace CityBlast
                 L.layer7Keys = new HashSet<string>(); foreach (var k7 in l7.A("keys")) L.layer7Keys.Add(k7 as string);
                 if (l7.I("n") > 0) L.layer7N = l7.I("n");
             }
-            var r7 = j.O("rules") != null ? j.O("rules").O("rubble7") : null;
-            if (r7 != null) { L.rubbleAng = r7.F("ang"); L.rubbleLin = r7.F("lin"); if (r7.F("len") > 0) L.rubbleLen = r7.F("len"); }
             var pad = j.O("pad");
             if (pad != null) { L.padX = pad.F("dx"); L.padZ = -pad.F("dz"); L.padR = pad.F("r", 12f); } else L.padR = 14f;
             var k = j.O("constants");

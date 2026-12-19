@@ -523,10 +523,6 @@ const U15 = {
   ftip: 'Tip it away from the blue building.',
   // T:x+ floor 0 = the station's right piers (4: three door bays), z descending: [0] front, [1] front-mid, [2] back-mid, [3] back
   sol: U15w1, solW: [U15w1, U15w2],
-  // U-77f (Unity only: export -> rules.rubble7, LevelData / Sim.Fragment): Unity 19/12 saw a 9 m front core segment (12-21 m) die on landing
-  // while the fragment budget was full, stay one body and roll back onto the school 26-29 s later (3/12 runs); a rubble body >= 3 m
-  // gets this damping. (Core bonds x2 tried on the web first: no help, the segments die from impact, not bonds.)
-  rubble7: { ang: 2, lin: 0.3, len: 3 },
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L15: the z+ left piers of the station sit behind the school (by design: the wrong way); the x+ piers show' }
 };
