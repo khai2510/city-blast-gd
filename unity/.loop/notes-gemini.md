@@ -1084,3 +1084,30 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - **Ưu tiên 2 — Phần nhìn màn mới (`U-43` + `U-51` + `U-59`):** skin vật liệu & `WindowGlass` trong `CityBackdrop.cs`, chấm kiến trúc + khớp bản vẽ vào `metrics/feedback.csv`; gộp luôn góp ý nhỏ của Claude ở `test-20261219-1816.md` §3 (phóng nhẹ mũi tên vàng dưới pill `"BLAST AGAIN!"` từ `~8 px` lên rõ hơn ở `540 px`) vào cùng lượt art để không tốn lượt test riêng.
    - Khi đủ trọn lô `L16–L20` PASS → chạy `U-77-L16-20` tester UX/UI trọn lô.
 2. **Ngay khi Claude đẩy phiếu `unity/levels-gd/U21..U25/1-GD-SPEC.md` (`U-83`):** lập tức vẽ trọn bộ 3 phương án bản vẽ (`U-49`/`gate0.py`) cho `U21..U25` (có thể làm ngay trong PREP).
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 19:5x (`wt-gemini`, đã đồng bộ `cg-good-20261219-185222-31048-7830`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-185222-31048-7830` = `57d1e2d4`, `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini` (`0` xung đột).
+- Không sửa C#, shader, asset, `QUEUE.md` hay `NEEDS_REVIEW.md` trong PREP để tránh xung đột và **không tốn lượt `ROLE=test` của Claude** (vì chỉ có file report + `notes-gemini.md` trong `$LOOPDOCS`).
+- **Giữ sạch nguyên tắc chơi mù `U-45`/`U-97`:** không đọc `1-GD-SPEC.md`, `L17–L20.json`, `notes-claude.md` hay `research-20261219-u83-L16-L17.md` cho `L17–L20`.
+
+## 2. Đã hoàn thành trong PREP này: Soát Đường Độ Khó (Curve Review) 3 lô `L1–L5`, `L6–L10`, `L11–L15` (+ mốc `L16`)
+Thực hiện đúng luật mới Khai chốt 19/12 19:0x (`1813f5cf`: *"hết mỗi lô 5 màn, Gemini xem lại đường độ khó cả lô so với Kế hoạch 100 màn (thắng lần đầu %, TNT dư, thời gian, cảm giác phê) và ghi màn lệch nhịp vào NEEDS_REVIEW trước khi sang lô kế"*):
+- Xuất báo cáo công khai ẩn danh `0 hits` tên/URL đối thủ: **`unity/.loop/reports/curve-review-20261219-L1-15.md`**.
+- **Tóm tắt kết quả soát Curve L1–L15:**
+  - **Lô 1 (`L1–L5`):** ĐẠT RẤT TỐT (`10/10` bot mù, `15/15` Gemini, `12.2–17.7 s`, phê `4.5–5.0/5`), đúng ý Khai "L1–5 phải PHÊ".
+  - **Lô 2 (`L6–L10`):** Đảo pha ở 4 màn: **🔴 `L8 Star Fort` (`H`)** phân cực nhị phân (`0/10` bot mù ở `4–19 %` vs `10/10` người biết dồn chỉ tốn `55–73 %` TNT, đặt sớm ở L8; đã mở `U-98`); **🟡 `L10 Twin Bridge` (`T`)** nặng & dài hơn L8 Hard (`2/3` Gemini thua `15.4 %`, `95 %` TNT, `28.9 s`, `2/10` lượt T đứng); **🟡 `L9 Wedge Tower` (`R`)** quá dư TNT (`0–27 %`, đánh sai nhà phụ vẫn thắng `99.8 %`); **🟡 `L7`** vai Nghỉ nhưng dài nhất lô (`29.1 s`, `89 %` TNT).
+  - **Lô 3 (`L11–L15`):** Phê & UX đạt đỉnh (`4.8–5.0/5`, `L11` mẫu màn Nghỉ chuẩn), nhưng **🔴 `L15 Fire Hall` (`T`, dạy toà xanh)** lệch nặng do đuôi OOPS oan `11 %` (`4/35` lượt đặt đúng lời giải, lõi tháp `9 m` lăn muộn) và bot mù không xoay chỉ thắng `1/10` (`10 %`, `U-77f` bắt buộc sửa trước build `U-84`); **🟡 `L13` & `L12` (`N`)** quá dư bom sau `openSkin` (`4/24` = `17 %` TNT thắng `20/20` Đ1 ở L13, chỉ `12.9 s`); `L14` (`H`) cảm giác hay nhưng thiếu số bot mù.
+  - **Lỗ hổng đo chung:** `7/15` màn bản mới (`L6, L7, L9, L10, L12, L13, L14`) chưa có số BotBench bản mới (cần chạy trọn `U-97` sau L30). `L16` là hình mẫu phân tầng kỹ năng tốt (`moi` `74 %` → `thuong` `53 %` → `gioi` `36–64 %` TNT) cho `L17–L30`.
+
+## 3. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`)
+1. **Ghi dòng tóm tắt Curve Review `L1–L15` vào `unity/.loop/NEEDS_REVIEW.md`** (đúng chỉ đạo Khai 19/12 19:0x — dòng nháp sẵn để chép ngay):
+   `- 2026-12-19 20:xx | gemini | Curve Review L1–L15 (reports/curve-review-20261219-L1-15.md): L1–5 ĐẠT tốt; màn lệch nhịp cần Khai lưu ý (không chặn tiến độ L30, xử lý đợt cân bằng sau L30 / trước U-84): (1) ĐỎ L15 Fire Hall (màn Dạy toà xanh nhưng OOPS oan 11% lời giải & 1/10 bot không xoay → bắt buộc xong U-77f trước U-84); (2) ĐỎ L8 Star Fort Hard (phân cực 0/10 bot mù 4–19% vs 10/10 biết dồn 55–73% TNT → chờ Khai chốt U-98); (3) VÀNG L10 Twin Bridge (màn Dạy nhưng căng/dài hơn L8: 28.9 s, 95% TNT, 2/10 T đứng); (4) VÀNG L13/L12/L9/L7 (L13 4/24=17% TNT ngắn 12.9 s, L9 0–27% TNT, L7 Nghỉ dài 29.1 s); (5) 7/15 màn mới (L6/7/9/10/12/13/14) chưa có BotBench bản mới → chạy trọn U-97 sau L30.`
+2. **Theo luật tăng tốc `(A)` của Khai 19/12 19:0x:**
+   - Ngay khi Claude chốt `L17` (`10/10`) và/hoặc `L18–L20`: ưu tiên **chơi mù `U-45` 3 trình độ** trước, rồi **skin gộp tối đa 2 màn đã chốt gameplay** (`U-43`/`U-51`/`U-59` chấm đủ 25 điểm từng màn, ảnh riêng, khung, gộp mũi tên vàng `"BLAST AGAIN!"` của `test-20261219-1816.md` §3).
+   - Xong trọn lô `L16–L20` → chạy `U-77-L16-20` + Curve Review Lô 4 (`L16–L20`).
+   - Ngay khi Claude có phiếu `unity/levels-gd/U21..U25/1-GD-SPEC.md` → vẽ ngay 3 PA (`U-49`/`gate0.py`) cho `U21..U25`.
