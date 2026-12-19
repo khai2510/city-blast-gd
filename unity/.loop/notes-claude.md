@@ -1468,3 +1468,9 @@
 - Compile force 0 lỗi. Driver P+B có Net viết lại (history trống), đo nguồn đập K bằng khoảng cách collider. Report `research-20261220-u83-L19-unity-b2.md`.
 - PREP 38 2/10; `s6all` 10/16 (tường tầng 2 z+ của W1 đổ vào K); **`s6allk10` 17/20** (deck T / gạch rơi K tầng 2–3, trên Net) → commit, `levels.js` khớp, xuất lại trùng byte. Khung đạt.
 - Lượt sau: chờ Lead chọn concept L19 (NEEDS_REVIEW). Không chờ được thì L17 bài sai T:z+ / đường −z, L18 đợt dự phòng driver.
+
+## 2026-12-20 04:47–05:15 BUILD (MERGED=4, PREP 41): L17 bài sai/−z + L18 đợt dự phòng đo Unity (0 đổi game)
+- Compile force 0 lỗi. Driver P+B viết lại (reflection `Place`/`Blast`/`wave`/`pct`/`coll`, `EditorApplication.update`, delegate giữ ở `AppDomain.SetData("drv")`). Report `research-20261220-u83-L17-L18-unity.md`.
+- **L17:** sai z+ (4 TNT chân T (−7.55, 2.05) mặt z+) **6/6 OOPS Đ1** K 60–77.5 %. Đường −z (chân (−7.55, −6.05) mặt z−) 3 thắng 93–99 %, **2 OOPS** (K đã 5.0 % sau Đ1), 1 chưa xong (dự phòng dồn 1 khối M1 yếu).
+- **L18:** `plan` 3 đợt + dự phòng → **6/6 thắng** TB 94.3, Đ1 0.6 % (layer7), không cần sửa màn.
+- Lượt sau: L17 −z đo nguồn chạm K ≥ 10 lượt (khoảng cách collider); L19 chờ Lead.
