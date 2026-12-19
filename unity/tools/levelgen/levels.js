@@ -537,7 +537,7 @@ const U16w2 = [['tnt', 'B:x+', 0, 0], ['tnt', 'B:x+', 0, 0], ['tnt', 'B:x+', 0, 
 const U16 = {
   name: 'Terminus Hotel', bp: 'U16', slot: 16, tier: 'T', f: 9, kind: 'scene', hero: 'T,S,B', heroId: 'U-U16', teaches: 'rotate',
   target: 0.85, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 3 },
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 2 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 3 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
   pattern: 'ground, brick, many bombs, teaches turning: a tall red brick station hotel with a slate mansard; the station hall and a waiting hall stand behind it; turn the view and tip it back onto the station',
