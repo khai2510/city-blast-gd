@@ -924,15 +924,43 @@ namespace CityBlast
             netOn = false;
             if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); Hud.I.ChipState("net", Boosters.Stock("net"), false); return; }
             Spend("net"); Hud.I.ChipState("net", Boosters.Stock("net"), false);
-            // a fence in front of each protected member's building, 2.4 m tall, 0.3 m thick (catches rubble, not buildings)
+            // a fence in front of each protected building, 2.4 m tall, 0.3 m thick (catches rubble, not buildings).
+            // U-83 L19: one fence per building on the face that looks at the pad (was one per member: the far members' fences
+            // stood inside the building at ground level and shoved its bottom storey)
+            var box = new List<Bounds>(); var live = new List<bool>();
             foreach (var k in sim.blocks)
             {
-                if (!k.keep || k.anchor) continue;
-                var f = new GameObject("net"); f.transform.SetParent(sim.transform);
-                var dir = new Vector3(L.padX, 0, L.padZ) - k.spawn; dir.y = 0; if (dir.sqrMagnitude < 1e-4f) dir = Vector3.forward; dir.Normalize();
-                var p = k.spawn + dir * (Mathf.Max(k.half.x, k.half.z) + 0.6f);
-                f.transform.SetPositionAndRotation(new Vector3(p.x, 1.2f, p.z), Quaternion.LookRotation(dir));
-                var bc = f.AddComponent<BoxCollider>(); bc.size = new Vector3(Mathf.Max(k.half.x, k.half.z) * 2.4f, 2.4f, 0.3f);
+                if (!k.keep) continue;
+                var b = new Bounds(k.spawn, k.half * 2f);
+                int hit = -1;
+                for (int i = 0; i < box.Count; i++) { var e = box[i]; e.Expand(1f); if (e.Intersects(b)) { hit = i; break; } }
+                if (hit < 0) { box.Add(b); live.Add(!k.anchor); continue; }
+                var m = box[hit]; m.Encapsulate(b); box[hit] = m; if (!k.anchor) live[hit] = true;
+            }
+            for (bool again = true; again; )
+            {
+                again = false;
+                for (int i = 0; i < box.Count && !again; i++)
+                    for (int j = i + 1; j < box.Count; j++)
+                    {
+                        var e = box[i]; e.Expand(1f); if (!e.Intersects(box[j])) continue;
+                        var m = box[i]; m.Encapsulate(box[j]); box[i] = m; live[i] = live[i] || live[j];
+                        box.RemoveAt(j); live.RemoveAt(j); again = true; break;
+                    }
+            }
+            for (int i = 0; i < box.Count; i++)
+            {
+                if (!live[i]) continue;
+                Vector3 c = box[i].center, ex = box[i].extents;
+                float dx = L.padX - c.x, dz = L.padZ - c.z;
+                // the face the line to the pad leaves through (an elongated building shows its long face)
+                bool zFace = Mathf.Abs(dz) * ex.x >= Mathf.Abs(dx) * ex.z;
+                const float GAP = 0.75f;   // 0.6 m clear + half the fence
+                Vector3 p, size;
+                if (zFace) { p = new Vector3(c.x, 1.2f, c.z + (dz >= 0 ? 1f : -1f) * (ex.z + GAP)); size = new Vector3(ex.x * 2f + 1f, 2.4f, 0.3f); }
+                else { p = new Vector3(c.x + (dx >= 0 ? 1f : -1f) * (ex.x + GAP), 1.2f, c.z); size = new Vector3(0.3f, 2.4f, ex.z * 2f + 1f); }
+                var f = new GameObject("net"); f.transform.SetParent(sim.transform); f.transform.position = p;
+                var bc = f.AddComponent<BoxCollider>(); bc.size = size;
             }
         }
 
