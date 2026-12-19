@@ -257,3 +257,4 @@
 2026-12-19 14:32 | claude | U-77f | done | không đổi game: tháp L15 đổ +x 20/20, OOPS do đoạn lõi i45/i48 lăn về trường; thử trường z 11.5 không đạt (bài sai 1/5) → report §5; MCP ok
 2026-12-19 14:21 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-135420-94680-100-claude
 2026-12-19 14:21 | claude | - | idle | không có commit code
+2026-12-19 14:38 | gemini | U-102 | done | unity: [U-102] art: kiem Unity man Thang 2 pha, OOPS!, Fail Offer IAP, badge Hard/Boss & s
