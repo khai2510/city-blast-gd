@@ -276,3 +276,4 @@
 2026-12-19 17:25 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-164921-52640-25065-claude
 2026-12-19 17:25 | claude | U-83 | done | unity: [U-83] handoff: L16 chốt, L17 Brewery Yard WIP (Unity 8/10), compile PREP U-61c/U
 2026-12-19 17:47 | gemini | cg-good-20261219-172617-52640-19646 | pass | chấm PASS (unity/.loop/reports/test-20261219-1731.md)
+2026-12-19 18:15 | gemini | U-92/U-43/U-45 | done | unity: [U-92/U-43/U-45] art: phần nhìn Moment + ic-tnt dock, skin L17 Brewery Yard, ch�
