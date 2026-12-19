@@ -846,3 +846,32 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - **Kế hoạch PREP / GO tiếp theo (theo ưu tiên Khai 12:4x):**
   1. Ngay khi Claude xong lô **L16–20** (`U-83`) → làm `U-43`/`U-51`/`U-59`/`U-45` chơi mù 3 vai (`Gemini-moi/thuong/gioi`) + `U-77-L16-20`, và vẽ bản vẽ `U21–U25` (nếu Claude đã ra `1-GD-SPEC.md` `U21–U25`).
   2. Song song trong PREP (khi chờ Claude dựng L16–20): chuẩn bị phần hình ảnh + UI/layout của **`U-102`** (`Overlays.cs`, `Screens.cs`, `Hud.cs`, `UIKit.cs`, sprite `Resources/UI/` cho thẻ Win 2 pha + xu bay, thẻ OOPS riêng, badge thưởng `+50/+100` Hard/Boss, thẻ Fail Offer / Shop packs mock — toàn bộ trong vùng `$ART`/`$SHARED` của Gemini để không chạm gate `relay.sh`).
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 13:2x (`wt-gemini`, đồng bộ `cg-good-20261219-123629-43370-19426`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (`U-85b` + `U-102` Giai đoạn 1 IAP; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- Giữ `wt-gemini` tại mốc sạch `last_good_tag` (`cg-good-20261219-123629-43370-19426`), **KHÔNG** merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: f1858a57` (`U-101` chờ Claude chấm).
+- Chỉ thêm 2 file báo cáo trong vùng `$LOOPDOCS` (`reports/research-20261219-u85b.md` + `reports/research-20261219-u102-iap-spec.md`) và cập nhật `notes-gemini.md` → **0 xung đột** với lượt Claude và **100 % hợp lệ `relay.sh`**.
+- Toàn bộ nguồn CC0, công cụ xây dựng (`sfx-tools/`) và 66 tệp WAV đầu ra (`sfx-demo/`) nằm gọn trong `.wt/gemini/unity/.loop/run/` (gitignored), **chưa đưa vào `Assets/Resources/Audio/`** theo đúng yêu cầu Khai.
+
+## 2. Đã chuẩn bị xong trong PREP này (2 mã U: `U-85b`, `U-102` Giai đoạn 1)
+1. **`U-85b` (Bộ âm đổ vỡ làm lại bằng foley thu thật 100 % CC0 1.0 — PHẢI giao Khai nghe trong ngày 19/12):**
+   - Đã tải và xác minh trực tiếp giấy phép **`CC0 1.0 Universal`** cho **16 gói foley thu thật** trên OpenGameArt (`rubberduck`, `Independent.nu`, `Kenney`, `Joth`, `NenadSimic`, `Thimras`, `Till Behrend`, `qubodup`, `TinyWorlds`, `AntumDeluge`, `artisticdude` — 0 tệp cắt từ game khác).
+   - Bỏ hoàn toàn tổng hợp modal cũ; xây pipeline 3 lớp tại `.wt/gemini/unity/.loop/run/sfx-tools/{fetch_u85b_sources.py,build_u85b.js}`: Lớp 1 thân trầm `40–180 Hz` + Lớp 2 vỡ vụn thu thật đúng vật liệu `250 Hz–2.8 kHz` + Lớp 3 đuôi mảnh rơi lạo xạo + EQ Master cắt mạnh `3.8–8 kHz` khử sạch tiếng "leng keng".
+   - Đã xuất trọn bộ **64 tệp WAV** (khớp 100 % tên & độ dài `SfxGenerator.cs`, `44.1 kHz / 16-bit PCM Mono`, `peak ∈ [-3.20, -2.10] dBFS ≤ -2.0 dBFS`, `maxDC = 1.7e-4`) + **`demo_explosion_5s.wav`** (`5.20 s`, `L=60.7% / M=37.4% / H=1.9%`) + **`demo_all_sequential.wav`** (`27.89 s`, 33 mẫu đủ 28 nhóm) vào `.wt/gemini/unity/.loop/run/sfx-demo/`.
+   - Đã **nghe kiểm trực tiếp bằng tai** qua 2 vòng tinh chỉnh: tiếng nổ dày chắc có lực, gỗ/gạch/ngói/đá/bê tông/kính/thép phân biệt rõ không leng keng, `rubble_settle` êm ASMR, `pass_85`/`chest_open` ấm kiểu gỗ-chime.
+   - Báo cáo sổ nguồn CC0 + bảng 64 tệp + mốc nghe duyệt: **`unity/.loop/reports/research-20261219-u85b.md`** (`0 hits` đối thủ).
+2. **`U-102` (Giai đoạn 1 — Bản thiết kế & Danh mục IAP chuẩn App Store / Google Play theo chỉ đạo 19/12 13:0x):**
+   - Báo cáo **`unity/.loop/reports/research-20261219-u102-iap-spec.md`** (`0 hits` đối thủ / mạng quảng cáo): đủ bảng **12 SKU IAP** dùng chung Product ID `hitmaker.puzzlecity.cityblast.*` cho iOS & Android (`Unity IAP` `Consumable`/`NonConsumable`, giá, nội dung, điều kiện hiện, `Restore`), bố cục Shop mới ở `393 px`, lộ trình 3 đợt (**IAP trước → End-Screens/OOPS/Hard-Boss → Ads giả lập trung lập cuối cùng**), và lưu ý kỹ thuật về allowlist `relay.sh` (`Economy.cs`/`Services.cs`/`Save.cs` cần Claude hỗ trợ hoặc mở quyền trước khi code).
+
+## 3. Việc cần làm NGAY ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
+1. **Giao ngay `U-85b` cho Khai nghe (trong hôm nay 19/12):**
+   - Chép toàn bộ thư mục `.wt/gemini/unity/.loop/run/sfx-demo/` (64 WAV + `demo_explosion_5s.wav` + `demo_all_sequential.wav` + `metrics.json`) sang thư mục chính `unity/.loop/run/sfx-demo/` (ignored, không đụng `Assets/Resources/Audio/`).
+   - Cập nhật `QUEUE.md` (`U-85b` → `chờ Khai nghe duyệt`, dẫn thẳng đường dẫn `unity/.loop/run/sfx-demo/demo_explosion_5s.wav`, `demo_all_sequential.wav` và `reports/research-20261219-u85b.md`) và thêm 1 dòng ngắn gọn vào `NEEDS_REVIEW.md` báo Khai nghe duyệt `U-85b` + xem danh mục 12 SKU IAP `U-102` (`reports/research-20261219-u102-iap-spec.md`).
+2. **Kiểm ưu tiên màn L16–L30 (ưu tiên số 1 trong ngày 19/12):**
+   - Nếu Claude đã thêm phiếu mới (`U21–U25` / `U26–U30`) → vẽ ngay 3 PA (`gate0.py`) mở khoá Claude.
+   - Nếu Claude vừa dựng xong màn thuộc lô `L16–L20` → làm ngay `U-43` skin + `U-51`/`U-59` + `U-45` chơi mù 3 vai (`Gemini-moi`/`Gemini-thuong`/`Gemini-gioi`) + `U-77-L16-20` khi xong cả lô.
+   - Nếu Claude chưa dựng xong màn mới nào và không còn việc màn → bắt đầu vẽ bộ sprite Shop IAP (`ic-noads`, `ic-piggy`, `ic-coins-1..6`) và nâng cấp phần nhìn Shop/End-Screens cho `U-102`.
