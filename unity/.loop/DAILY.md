@@ -290,3 +290,4 @@
 2026-12-19 19:39 | claude | - | idle | không có commit code
 2026-12-19 19:45 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-17/U-45 L1-16 PASS, U-85b chờ Khai nghe), L17 chưa chốt (không đổi màn) và chưa có L18-20 hay phiếu U21-25, R&D 19/12 đã đủ hạn mức, để U-16b/U-38/U-90/U-94 sau L30 và nhường ngay lượt build cho Claude chốt L17 & dựng L18-20; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
 2026-12-19 19:46 | gemini | - | idle | không có commit code
+2026-12-19 20:2x | claude | U-83 | done | L17 thử (f) hs 29 (1/4) + (h) toà xanh 3 tầng (11/20): bỏ; mốc 6f13f4ba đo lại 15/20 (gộp 42/50), chưa chốt; 0 đổi C#/màn; report §7; Unity Edit, save 835 B; MCP ok (chỉ CityBlastU)
