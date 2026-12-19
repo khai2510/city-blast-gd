@@ -1281,6 +1281,7 @@
   Tiếp: M1 lùi x 9.5 (khe 5.5) → K sang −x → shove T 1.5 → chp thân 12. Report `research-20261219-u83-L16-L17.md` §4.
 - Driver P+B (execute_code, history replay được trong cùng phiên Unity): hàng đợi `{lv, runs}`, đợt 1 `plan[0..3]`, đợt 2 `plan[4..7]` nếu host còn đứng, không thì 4 TNT khối đứng thấp nhất toà nhiều khối nhất; ghi `SessionState "drv"`.
   Cần `Application.runInBackground = true` + `osascript activate Unity`, không thì ~1 khung/giây. Game view chọn size qua reflection `GameViewSizes`/`GameView.selectedSizeIndex` (idx 7 = Phone 1080x1920).
+
 ## 2026-12-19 PREP (26): gộp `cg-good-20261219-164140-77174-16` — hết việc PREP
 - STATE ws-unity `commit_awaiting_verdict: d72e578a` (build U-83 L16 chốt / L17 WIP) → KHÔNG gộp ws-unity; chỉ gộp tag good mới (không xung đột).
 - Việc Claude ready: **U-83 L17** cần commit `64320931`/`2c887066` (chưa chấm, chưa vào tag) + đo Unity (thân tháp vỡ khi đập nóc M1, 2/10 đổ chéo đè toà xanh) → không làm được ở PREP.
@@ -1290,6 +1291,10 @@
 ## 2026-12-19 PREP (27): không có việc mới — dừng
 - STATE `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261219-164140-77174-16`: gộp → Already up to date.
 - QUEUE không đổi so với PREP (26): việc Claude ready duy nhất là **U-83 L17**, cần đo trên Unity (L17 sửa theo `research-20261219-u83-L16-L17.md` §4) → để lượt build. U-98 blocked; U-99b/c, U-100d proposed (chờ Khai); U-84 chờ L30.
+
+## 2026-12-19 PREP (28): gộp `cg-good-20261219-181612-52640-4036` — hết việc PREP
+- STATE ws-unity: `commit_awaiting_verdict: e604439c` (build U-83 L17: M1 x 9.5, toà xanh (−8, 9), Unity 18/20, chưa chốt) → KHÔNG gộp ws-unity; chỉ gộp tag good mới (xung đột notes-claude: giữ cả hai, `aff14afc`).
+- Việc Claude ready: U-61c / U-97 / U-77d đã có code (PREP 22–24, compile ở build 16:5x), còn đo Unity. U-83 L17 đang chờ chấm, sửa tiếp cần Unity. U-74 chờ Lead; U-94a sau L30; U-98 blocked. → dừng, chờ lượt build.
 
 ## 2026-12-19 18:2x–18:5x BUILD (MERGED=3, chỉ notes): U-83 L17 18/20 trên Unity — `6f13f4ba`, chưa chốt
 - Compile force: 0 lỗi. L17: M1 x 9.5 + K (−8, 9) → Unity 18/20 (trước 8/10), web 0 fail, bài sai z+ OOPS 3/3, khung đạt. Bỏ: shove 1.5, K (−5.5, 12), chp 12. Report §5.
