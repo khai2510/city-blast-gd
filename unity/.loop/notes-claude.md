@@ -1211,3 +1211,10 @@
   (3) **Bài sai host 14** (4 TNT mặt trước, phía trường) 5 lượt: **≥ 4/5 OOPS** (rubble7 không được làm mất bài học). (4) % đợt 1 không tụt (TB cũ ~86–88).
   (5) Nếu vẫn OOPS do rubble: thử ang 4 / lin 0.6; do mảnh nhỏ (frag) hay đoạn còn sống → ghi lại, hướng khác (lõi hp ×2 hoặc ép tách rubble ≥ len thành 2–3 khúc).
   Không đạt sau 2 thử → revert `368e488d`, ghi report §6.
+
+## 2026-12-19 16:1x BUILD (MERGED=5): U-92 kiểm Unity đạt + sửa chữ pill; U-77f rubble7 chưa đạt → revert
+- Compile 0 lỗi. U-92: đủ các bước kế hoạch PREP (20) (xem handoff). Sửa: chữ pill mực trên sprite navy không đọc được → trắng (`a4cec3b1`).
+- U-77f rubble7: lời giải L15 5 lượt Play thật: W 87.7 / 86.4 (trường 2.8 % ≤ keepMax 5 %) / 90.4, đợt 2 81.5, OOPS 83 % trường 50 % → `git revert 368e488d` (`f7b20751`). Gác tới sau L30.
+- **Bẫy:** `manage_camera screenshot` trong Play để editor **pause** → player loop "đứng" (frameCount không tăng) — không phải do ở nền. `EditorApplication.isPaused = false` là chạy lại;
+  chụp trong Play dùng `ScreenCapture.CaptureScreenshot(absPath)` trong callback. Sau pause dài, `udt` khổng lồ làm moment/turn-check hết giờ ngay (chỉ là hiện vật khi test).
+- Driver P+B nhiều màn (1 callback, hàng đợi idx, `PlacePlan` + `Blast`, ghi `SessionState "drv"`) chạy nền ~15–33 s/lượt với `QueuePlayerLoopUpdate` + bỏ pause.

@@ -266,3 +266,4 @@
 2026-12-19 15:50 | gemini | U-43 | done | unity: [U-43] art: skin L16 Terminus Hotel (dựng đứng vòm cửa mọi slot, gạch �
 2026-12-19 15:56 | claude | cfb378dd | pass | test cfb378dd PASS: L1–5 5/5 Đ1 94.28–100 %, khung 6/6, L16 skin flatKdCyl=0, MockAds cổng đúng; MCP ok (reports/test-20261219-1550.md)
 2026-12-19 15:56 | claude | cg-good-20261219-155052-77174-3690 | pass | chấm PASS (unity/.loop/reports/test-20261219-1550.md)
+2026-12-19 16:1x | claude | U-92 | done | build MERGED=5: U-92 kiểm Unity đạt + chữ pill trắng; U-77f rubble7 1/5 OOPS → revert; L1–5 5/5 Đ1; MCP ok
