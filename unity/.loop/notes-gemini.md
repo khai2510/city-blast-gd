@@ -1014,3 +1014,15 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Hồi quy `L1–L5` P+B (đảm bảo 5/5 thắng Đợt 1, 0 lỗi Console).
 3. Xuất báo cáo ngắn `reports/research-20261219-u100a.md`, cập nhật `QUEUE.md` (`U-100a` → `awaiting test`) & `handoff.md` (nhắc Claude về `U-100d` tắt logo Unity khi Khai duyệt).
 4. **Ưu tiên màn:** nếu lúc vào lượt `GO` Claude đã dựng màn mới L17–20 (`U-83`) hoặc ra phiếu `U21–25`, ưu tiên làm phần màn (`U-43`/`U-51`/`U-59`/bản vẽ) cùng đợt kiểm `U-100a` (tổng ≤ 3 mã U).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 16:3x (`U-100a` Logo HitMaker Hướng A + Splash `1.8 s`)
+- Gộp 3 commit PREP `wt-gemini` (`eb74a937`), chạy `refresh_unity`: **0 error / 0 warning** trên `Assets/Scripts/`, **`13/13` shader `hasError = False`**, commit ngay 3 `.meta` mới (`28ed5524`).
+- Kiểm trực quan & tự động `Screens.I.Studio()` trên Unity `Phone 1080×1920`:
+  - `SplashIris` ARGB32 `alpha min=255 max=255`.
+  - Normal (`1.804 s`, `hadAudio=True`, `spPos=(-77.75, +34.49)` chuẩn tâm `ı`, `studioLeftover=False`), Reduce Motion (`1.206 s`, `hasFullLogo=True`, `hadAudio=False`, `studioLeftover=False`), Mute (`1.803 s`, `hadAudio=False`, `studioLeftover=False`).
+  - Rà mắt đủ 6 ảnh `540×960` (`132–693 KB`) trong `unity/mac-shots/u100a/` + 4 ảnh Brand Kit `mac-shots/u100/export/`: màu cam-san hô rực, căn tia sáng chết tâm `ı`, iris mở thẳng Home không khung đen.
+- Hồi quy **L1–L5 P+B: 5/5 thắng Đợt 1 (`94.4 / 98.4 / 100.0 / 99.2 / 99.3 %`)**, khung `5/5` PASS, `0` lỗi/cảnh báo Console; khôi phục Save gốc byte-for-byte (`815` byte), `runInBackground = false`, đã thoát Play mode.
+- Đã xuất `reports/research-20261219-u100a.md`, cập nhật `QUEUE.md` (`U-100a` → `awaiting test`, `U-43` L16 & `U-102` → `done PASS`) và `handoff.md` cho Claude chấm.
+- **Kế hoạch tiếp theo:** ưu tiên phần màn (`U-43`/`U-51`/`U-59`/`U-45` chơi mù/`U-77` cho `L17–20` hoặc bản vẽ `U21–25`) ngay khi Claude hoàn thành trong `U-83`.
