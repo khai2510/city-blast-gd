@@ -1174,3 +1174,15 @@
 - Thủ phạm (12 lượt bản hiện tại, 3 chạm ở 26–29 s): đoạn lõi `g7uFhCore` 9 m hàng trước `i45` / `i48` (web p (−10.8|−9.0, 16.5, −3.07)) gãy rời rồi lăn về trường. Report §5.
 - PREP kế: giữ đoạn lõi 12–21 m dính thân (bond giữa đoạn ×2 hoặc hp ×2 riêng hàng z −3.07/−4.99) trong `levelgen` U15/g7u, check web; lượt build đo 20 lượt + 5 bài sai.
 - Driver: Unity ở nền bị bóp nhịp → `Application.runInBackground = true` + `EditorApplication.QueuePlayerLoopUpdate()` trong update. Lượt chạy ~12–15 s game.
+
+## 2026-12-19 PREP (20): U-92 code (`0d6a334f`, chưa compile) + gộp `cg-good-20261219-143858-94680-23202`
+- STATE ở ws-unity: `commit_awaiting_verdict: e938e30c` (L16 của mình) → KHÔNG gộp ws-unity; chỉ gộp tag tốt mới (xung đột notes-claude: giữ cả hai đoạn, `9017b695`).
+- Lấy **U-92** (ready, Khai duyệt 09:3x; L16 dạy xoay cần thẻ này). Không đụng levels.js / L16–17 để khỏi xung đột với `b7e86cce`/`20f957b8` đang chờ chấm.
+- Đổi: `Economy.cs` `IntroDef.upto` + `Intros.MomentDue/MomentDone` (steps mode `wave` L10–14, rotate mode `swipe` L16–19); `Hud.cs` getter `TntRect`;
+  `Overlays.cs` class `Moment` (pill kem, `CanvasGroup.blocksRaycasts=false`, swipe có tay `ic-hand` lắc ±70 px); `Game.cs` `Moments()` trong Update,
+  `Turned()` (drag trong Plan rồi yaw camera lệch > 30° trong 1.2 s = người chơi xoay → lưu `rotate.f`, mọi màn), WaveEnd đặt `stepDef` (TNT đã nổ + còn TNT; thay toast "Hit what still stands."), Blast xoá `stepDef` chưa hiện.
+- **Kiểm ở lượt build:** (1) compile 0 lỗi. (2) Save xoá `rotate`/`steps`; `App.PlayLevel(15)` L16: sau ~0.8 s ở Plan pill "Swipe to turn" + tay; chạm/đặt TNT vẫn được qua pill;
+  vuốt ngang 1/4 vòng → pill tắt, `Save.D.Intro("rotate").f == 1`; vào L17 không hiện. 12 s không vuốt → tắt, `f == 0`, L17 hiện lại; L20 không hiện.
+  (3) L10 (`PlayLevel(9)`): đặt ít TNT, BLAST chưa đủ → pill "Blast again!" trên ô TNT (không trùng toast), ô TNT nhún 1.6 s; đặt 1 TNT → BLAST sáng; BLAST → `steps.f == 1`, không hiện lại.
+  (4) Hard/Boss: không hiện. (5) Ảnh Phone 1080×1920 vị trí pill (ô TNT ở dock trái; pill phải trong màn, không che BLAST). (6) BotBench L1–5 không đổi (moment không chạm Sim).
+- Phần nhìn (viền mực, lip, font Lilita, ảnh tay vuốt) → việc art cho Gemini sau khi PASS.
