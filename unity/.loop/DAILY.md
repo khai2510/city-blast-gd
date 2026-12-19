@@ -237,3 +237,4 @@
 2026-12-19 11:05 | claude | cg-good-20261219-110002-86002-11499 | pass | chấm PASS (unity/.loop/reports/test-20261219-1100.md)
 2026-12-19 11:41 | claude | - | note | 3 file chưa commit, cất vào run/leftovers/20261219-110628-86002-16299-claude
 2026-12-19 11:41 | claude | - | idle | không có commit code
+2026-12-19 11:56 | gemini | U-95 | done | unity: [U-36b] [U-95] art: kiểm Unity + tinh chỉnh mảnh kính Fx, ảnh trước-sau
