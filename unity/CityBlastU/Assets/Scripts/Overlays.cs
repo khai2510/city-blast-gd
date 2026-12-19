@@ -364,6 +364,7 @@ namespace CityBlast
                 nuH.childControlWidth = true; nuH.childControlHeight = false;
                 nuH.childForceExpandWidth = false; nuH.childForceExpandHeight = false;
                 var ni = UI.Img("ic", nuRow, nextIc); ni.type = UnityEngine.UI.Image.Type.Simple; ni.preserveAspect = true; ni.raycastTarget = false;
+                ni.rectTransform.sizeDelta = new Vector2(20f, 20f);
                 var niLe = ni.gameObject.AddComponent<LayoutElement>(); niLe.preferredWidth = 20f; niLe.preferredHeight = 20f;
                 var nt2 = UI.Txt("t", nuRow, nextLbl, 12, C.Ink, true, TextAnchor.MiddleCenter); nt2.font = UI.bodyBold;
                 nt2.resizeTextForBestFit = true; nt2.resizeTextMinSize = 10; nt2.resizeTextMaxSize = 12;
@@ -628,6 +629,8 @@ namespace CityBlast
                 int pay = Economy.WinCoins(li);
                 var tp = UI.Img("tierPill", lvRow, isBoss ? "ui-pill-hud-boss" : "ui-pill-hud-hard");
                 tp.raycastTarget = false;
+                tp.rectTransform.sizeDelta = new Vector2(104f, 22f);
+                UI.FitSlice(tp);
                 var tpLe = tp.gameObject.AddComponent<LayoutElement>(); tpLe.preferredWidth = 104f; tpLe.preferredHeight = 22f;
                 var tt = UI.Txt("t", tp.transform, (isBoss ? "BOSS · +" : "HARD · +") + pay, 11, Color.white, true, TextAnchor.MiddleCenter, isBoss ? C.BossOl : C.HardOl, 1.8f);
                 tt.font = UI.bodyBold; UI.Stretch(tt.rectTransform, 6f, 1f, 6f, 1f);

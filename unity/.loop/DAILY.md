@@ -254,3 +254,9 @@
 2026-12-19 13:47 | gemini | U-102 | done | unity: [U-102] art: Shop 5 khu + danh mục 12 SKU Unity IAP + luồng Sandbox Mock IAP (b
 2026-12-19 13:56 | claude | U-102 | done | test 0ae6c004 PASS: compile sạch, L1–5 thắng (L3 1 lượt sang Đ2), khung khớp good, Shop+mock IAP đúng; lưu ý mock chưa khoá theo build; MCP ok
 2026-12-19 13:53 | claude | cg-good-20261219-134749-94680-15867 | pass | chấm PASS (unity/.loop/reports/test-20261219-1347.md)
+2026-12-19 14:32 | claude | U-77f | done | không đổi game: tháp L15 đổ +x 20/20, OOPS do đoạn lõi i45/i48 lăn về trường; thử trường z 11.5 không đạt (bài sai 1/5) → report §5; MCP ok
+2026-12-19 14:21 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-135420-94680-100-claude
+2026-12-19 14:21 | claude | - | idle | không có commit code
+2026-12-19 14:38 | gemini | U-102 | done | unity: [U-102] art: kiem Unity man Thang 2 pha, OOPS!, Fail Offer IAP, badge Hard/Boss & s
+2026-12-19 14:46 | claude | U-102 | test | 0f9cec6c PASS: L1–5 5/5 Đ1 (94.3–99.9 %), khung 5/5, Fail Offer/OOPS/nạp nhanh đúng; MCP cuối lượt ok
+2026-12-19 14:46 | claude | cg-good-20261219-143858-94680-23202 | pass | chấm PASS (unity/.loop/reports/test-20261219-1439.md)
