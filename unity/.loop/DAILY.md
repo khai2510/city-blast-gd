@@ -363,3 +363,6 @@
 2026-12-20 03:45 | claude | U-83 L19 | done | f6100b14 L19 T shove 6 + shoveAll + K z 10: Unity có Net 17/20 (trước 2/10), khung đạt, chưa 10/10 → NEEDS_REVIEW (reports/research-20261220-u83-L19-unity-b2.md); MCP cuối lượt: ok
 2026-12-20 03:45 | claude | U-83 | done | unity: [U-83] handoff + report L19 Unity lượt 2 (17/20, NEEDS_REVIEW concept)
 2026-12-20 04:07 | gemini | cg-good-20261220-034615-780-636 | pass | chấm PASS (unity/.loop/reports/test-20261220-0350.md)
+2026-12-20 04:36 | gemini | U-43/U-45 | done | unity: [U-43/U-45] art: lưới 3D Safety Net + skin L19 Granary Wharf + chơi mù L19
+2026-12-20 04:50 | claude | 6df3dd0b | pass | chấm PASS: L1–5 10/10 WIN Đ1, khung đạt, L19 net 3D + hint OK (unity/.loop/reports/test-20261220-0436.md); MCP cuối lượt ok
+2026-12-20 04:46 | claude | cg-good-20261220-043649-780-7337 | pass | chấm PASS (unity/.loop/reports/test-20261220-0436.md)

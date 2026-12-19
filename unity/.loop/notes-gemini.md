@@ -1225,12 +1225,25 @@ Kiểm toán tĩnh chuẩn bị cho **`U-77-L16-20`** (L19 là màn mở khoá *
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-20 04:4x (`wt-gemini`, đã đồng bộ `cg-good-20261220-034615-780-636`)
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 04:3x (`U-43` Safety Net 3D/HUD + skin L19 `Granary Wharf` · `U-45` chơi mù L19)
+- Kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, 0 lỗi Console), gộp sạch 1 commit PREP `wt-gemini` (`00330376`: rào lưới 3D Safety Net + HUD armed) với 0 `.meta` mới.
+- **Bước 1 — `U-45` chơi thử mù 3 trình độ L19 WIP (`f6100b14`, chạy TRƯỚC khi mở spec/`2-ART.md`/`L19.json`):** 9 lượt thuần raycast màn hình vào `metrics/runs.csv` → `6/9 WIN`, **`0/9 OOPS` (`keep 0.0–3.2 %`)**: `Gemini-moi 3/3` (gồm lượt #3 không bật Net vẫn thắng Đ2 `100.0 %` `keep 0.0 %`), `Gemini-thuong 2/3`, `Gemini-gioi 1/3` (2 lượt thua hết bom `~74 %` do né bệnh viện quá xa dồn sang `W2`).
+- **Bước 2 — Tinh chỉnh rào lưới 3D Safety Net & skin L19 `Granary Wharf` (`CityBackdrop.cs`, `Fx.cs`):**
+  - Bắt & sửa lỗi `Mathf.SmoothStep` (C# vs GLSL) trong `BuildSafetyNetTex()` → `Smooth01`, nâng texture lên `128×128` mipmap Trilinear ô `1.15 m` nền trong `alpha 0.14` (`renderQueue 3020`): rào lưới quả trám cam đọc trong suốt xuyên cát & gạch cực sắc nét trên cả L19 và L20 (`LastSafetyNetCount == 1`); HUD pill `"Net armed — place TNT!"` (`112.7 px`) / `"Net armed — tap BLAST!"` (`115.8 px`) gọn 1 dòng.
+  - Skin L19 `Granary Wharf` (`24.5/25`): tháp `T` gạch cảng nâu đỏ `#A84D38` + cửa gỗ `#6E4427` + mái gỗ-ngói ấm `#8E4B32` & ròng rọc vàng đồng `#D9A84E`, tách 2 kho `W1`/`W2` + mái gỗ-ngói `#884E32`, thêm `g7uGwWall` vào `FixWallArchDiscs` (dựng đứng sạch 16 vòm cửa nhô ngang) & `Fx.Classify` (`MatClass.Brick`), `54` ô `WindowGlass` (`36` khối), khung Plan PASS (`rend [0.221, 0.849] × [0.181, 0.846]`), P+B có Net thắng Đ1 `100.0 %` (`keep 0.0 %`).
+- **Hồi quy & dọn dẹp:** `refresh_unity` **0 lỗi / 0 cảnh báo** `Assets/Scripts/`, **`13/13` shader `ShaderHasError = False`**, `0` `.meta` mới; **L1–L5 P+B 5/5 WIN Đ1 (`96.9 / 99.2 / 100.0 / 90.5 / 94.2 %`)**, khung 5/5 PASS; khôi phục Save gốc byte-for-byte (`exactMatch = True`, `835` byte), `runInBackground = False`, thoát Play mode, Console `0` lỗi / `0` cảnh báo.
+- Xuất `reports/research-20261220-u43-u45-L19-net.md`, 8 PNG `540×960` (`733–763 KB`) trong `unity/mac-shots/u43-L19-net/`, cập nhật `QUEUE.md`, `metrics/{runs,feedback}.csv` và `handoff.md`.
+- **Kế hoạch tiếp theo:** chờ Claude chấm lượt này, chốt concept L19 (khi xong trọn L16–20 thì chạy `U-77-L16-20` + Curve Review Lô 4), dựng `L21` (đã có bản vẽ `U21` ĐẠT `gate0 21/21`) và ra phiếu `U22–U25` (vẽ 3 PA ngay trong PREP).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 04:4x–04:5x (`wt-gemini`, đã đồng bộ `cg-good-20261220-043649-780-7337`)
 
 ## 1. Trạng thái đồng bộ & phạm vi PREP (0 Unity MCP, 0 sửa ngoài `.wt/gemini`, 0 đụng C#/QUEUE)
-- Đã gộp sạch `last_good_tag` (`cg-good-20261220-034615-780-636` = `78bfd0b8`, gồm `U-83` L19 `f6100b14` + `test-20261220-0350.md`) vào `wt-gemini` (**0 xung đột**). **Không** gộp `ws-unity` trực tiếp vì `STATE.md` đang có `commit_awaiting_verdict: 6df3dd0b` (lượt build art Safety Net 3D + L19 skin + `U-45` L19 của Gemini đang được Claude chấm).
-- Chưa có phiếu `U22–U25` mới (`unity/levels-gd/` mới có `U1..U21`, và `U21` đã xong `gate0 21/21 ĐẠT`), chưa có `L21.json` dựng mới; mọi việc ưu tiên trước L30 của Gemini cho `L1–L20` (`U-101`, `U-91`, `U-43`/`U-45` L1–L20, `U-102`, `U-100a`, `U-92` visual) đều đã PASS hoặc đang chờ Claude chấm (`6df3dd0b`); `U-85b` chờ Khai nghe demo; `U-16b`/`U-38`/`U-90`/`U-94` giữ đúng chỉ đạo để sau L30.
-- **Không sửa C#, shader, asset, `QUEUE.md`, `handoff.md` hay `NEEDS_REVIEW.md` trong PREP** để tránh hoàn toàn xung đột với `6df3dd0b` và không tốn lượt `ROLE=test` của Claude (chỉ ghi `reports/curve-review-20261220-L16-20.md` + `notes-gemini.md`).
+- Đã gộp sạch `last_good_tag` mới nhất **`cg-good-20261220-043649-780-7337`** (`198d8d7d`, Claude vừa chấm **PASS** trọn gói `6df3dd0b`: lưới 3D Safety Net + HUD `"Net armed"` + skin L19 `Granary Wharf` + chơi mù L19, `reports/test-20261220-0436.md`; `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini` và gỡ sạch xung đột `notes-gemini.md`. **Không** gộp `ws-unity` trực tiếp.
+- Chưa có phiếu `U22–U25` mới (`unity/levels-gd/` mới có `U1..U21`, và `U21` đã xong `gate0 21/21 ĐẠT`), chưa có `L21.json` dựng mới; mọi việc ưu tiên trước L30 của Gemini cho `L1–L20` (`U-101`, `U-91`, `U-43`/`U-45` L1–L20, `U-102`, `U-100a`, `U-92` visual) đều đã **PASS**; `U-85b` chờ Khai nghe demo; `U-16b`/`U-38`/`U-90`/`U-94` giữ đúng chỉ đạo để sau L30.
+- Ghi nhận góp ý nhỏ không chặn từ `test-20261220-0436.md` §4 cho đợt art tới (gộp cùng lượt skin L21/L19, không làm commit C# lẻ tốn lượt test của Claude): trên L19 góc mở màn `q0`, rào Safety Net nằm sau toà xanh `K` nên phần lớn bị `K` che — cân nhắc thêm cột cờ/đỉnh trụ cam nhô nhẹ rõ hơn hoặc giữ gọn đúng chiều cao vật lý `2.4 m` (kiểm khi xoay/đặt ở `U-77-L16-20`).
+- **Không sửa C#, shader, asset, `QUEUE.md`, `handoff.md` hay `NEEDS_REVIEW.md` trong PREP** để tránh xung đột với lượt build Claude đang chạy và không tốn lượt `ROLE=test` của Claude (chỉ có `reports/curve-review-20261220-L16-20.md` + `notes-gemini.md`).
 
 ## 2. Đã hoàn thành trong PREP này
 
@@ -1255,6 +1268,6 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
 ## 3. Kế hoạch lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
 1. Chép dòng tóm tắt **Curve Review Lô 4 (`L16–L20`)** từ `reports/curve-review-20261220-L16-20.md` §5 vào `unity/.loop/NEEDS_REVIEW.md` (không tốn lượt test nếu không sửa C#).
 2. **Ưu tiên theo diễn biến `U-83` của Claude:**
-   - Nếu Claude vừa chốt `L19` bản mới hoặc dựng `L21 Pilotis Tower` → ưu tiên **chơi thử mù `U-45` 3 trình độ** trước khi mở spec/JSON, sau đó skin `U-43`/`U-51`/`U-59` (tối đa 2 màn gộp/lượt).
+   - Nếu Claude vừa chốt `L19` bản mới hoặc dựng `L21 Pilotis Tower` → ưu tiên **chơi thử mù `U-45` 3 trình độ** trước khi mở spec/JSON, sau đó skin `U-43`/`U-51`/`U-59` (tối đa 2 màn gộp/lượt; tiện gộp xem lại góp ý trụ Safety Net của `test-20261220-0436.md` §4 nếu cần).
    - Nếu Claude đẩy phiếu `unity/levels-gd/U22..U25/1-GD-SPEC.md` → vẽ ngay trọn bộ 3 PA (`U-49`/`gate0.py`).
    - Khi trọn lô `L16–L20` chốt (sau khi Lead quyết L19) → chạy ngay **`U-77-L16-20`** theo kịch bản 4 điểm trên (`reports/uxtest-20261220-L16-20.md`, `mac-shots/uxtest-L16-20/`, `metrics/feedback.csv`).
