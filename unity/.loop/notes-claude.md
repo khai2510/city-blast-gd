@@ -1048,3 +1048,44 @@
   Đã đổi (levels.js U15): trường (−8, 8) 4×3 → (−5, 8) **4×2** gian (khung 0.060–0.798), T pierTnt 4 → 3. Web 0 fail, spread TB 90.1 min 86.5. Unity 10 lượt: tháp đổ đợt 1 10/10 nhưng **8/10 thắng, TB 87.5**:
   2 OOPS do tháp ngã chéo về +z trúng trường ở 9–10 s. (Bản trung gian (−5, 7) pierTnt 4: 8/10, 2/10 tháp không đổ, kính trúng mảnh ở 1.5 s.)
 - PREP tới (L15): hướng ngã của tháp (đo yaw ngã web/Unity; TNT trụ sau [3], shove/hold, lầu chuông lùi −z); TB đợt 1 (P/Q còn 5–20 %: P/Q pierTnt 3 → 2 hoặc khe nhỏ hơn); giữ trường x − z ≥ −19, khe ≥ 5 m. Đo Unity ≥ 10 lượt + bài sai OOPS ≥ 5 + thẻ "New: Blue Building".
+## 2026-12-19 04:0x BUILD (MERGED=4): U-83 L12 + L13 kiểm Unity — `e22c00c8`
+- Compile sạch (không đổi C#). Driver Play + `EditorApplication.update` (gọi `Game.Place` riêng từng TNT theo `plan`, đợt sau đặt phần plan còn lại / fallback 3 TNT chân thấp nhất x+ toà còn đứng). Save 654 byte trả lại khớp.
+- L11 mốc 10/10 đợt 1 TB 93.8. **L12** khung x 0.073–0.915 y 0.194–0.865; đứng yên 0 bond; 2 đợt (P x+ rồi B) 10/10 thắng TB 97.4, 4/10 thắng ngay đợt 1. **L13** khung x 0.163–0.846 y 0.179–0.868; đứng yên 0 bond; 4 TNT A x+ 20/20 thắng đợt 1 TB 92.3/92.4 min 89.6, domino A→B→C mọi lượt.
+- **Không đổi gì** (số đạt luật L3+). Chưa đo bài sai L12/L13 và cách khác L12 (z+ rồi H).
+- **Rủi ro phê chung L11–13**: tháp bò ~2 s mới nghiêng, ngã 6.5–9 s. L13: 4 TNT chân giữa x+ chỉ giết trụ 7 (+ 2 tấm `bkw` x+); trụ góc x+ 6/8 cách 4.5 m > R 3.8 còn hp 798 → tháp tựa 8 trụ.
+  PREP tới (builder chung g7u.js): đưa trụ góc x+ vào bán kính TNT chân giữa (nhịp ≤ 3.4 m / lưới 3×2 / `weak` / split) cho L11, L12, L13; đo lại web (plan, spread, bài sai) rồi Unity (thời gian ngã + 10 lượt).
+
+## 2026-12-19 PREP (11): U-83 L11–L13 tầng trệt mở (web + JSON, chưa Unity) — `ee29e56e`
+- STATE `commit_awaiting_verdict: none`, report mới nhất `test-20261219-0452` PASS; wt đã có `cg-good-20261219-045230-50748-18786` (merge f920a62d), không merge thêm.
+- Vì sao: Unity L11–13 tháp bò ~2 s rồi ngã 6.5–9 s (cổng phê ≤ 3–4 s). Luật tip giết trụ gần (+ tường kề) rồi 0.4 s sau hàng giữa, nhưng các tấm tường `bkw`
+  bên hông giữa hàng giữa và hàng xa vẫn là member → làm vây cạnh bản lề giữ tháp (bẫy giống L5 barn).
+- Đổi (g7u.js): `openSkin(g, tw)` — boxSt tầng trệt dựng `skin:"open"` cho `g7uClockSpire` (L11), pagoda (L12), deco (L13); tấm tường thành **decor** (kd box) gắn
+  vào trụ góc gần nhất, trả stand-in `{spawn, half, a1face, g7uHost}` để code trang trí tường cũ (`onF`/dressWall: cửa, cửa sổ, gờ) vẽ lên trụ host. Lõi L11
+  `g7uCsCore` thêm `shatter: 2.5`. check.js: toà bài học không có tường member → bài sai tường chỉ ghi warn (info), đo bằng probe.
+- Web (`/tmp/cbwt/game-n.html`, tfall.js = góc nghiêng max của khối cao > 18 m mỗi 0.5 s):
+  | Màn | 45° cũ → mới | spread 20 lượt cũ → mới | check |
+  |---|---|---|---|
+  | L11 | 6.0 → 5.5 s | TB 89.4 min 85.7 → **95.0 min 86.1** | 0 fail, đứng yên 0 bond |
+  | L12 | 5.0 → 5.0 s (đợt 1) | TB 93.7 min 90.4 → **97.1 min 93.6** (2 đợt) | 0 fail, 0 bond |
+  | L13 | 7.5 → **4.5 s** | TB 91.9 min 86 → **98.9 min 95.6** | 0 fail, 0 bond; thân 204 → 180 |
+  Bài sai (probe, 1 lượt): L11 z+ 4 TNT 59 % (cũ 59.5); L12 z+ rồi H 68.6 → 98.4 (cũ 63.4 → 93.1); L13 z+ 43 % (cũ 39.9); rải 8 quả L12 0 %.
+- Rủi ro: L13 có thể quá dễ (98.9) — phê là mục tiêu, giữ; web 45° vẫn > 4 s ở L11/L12: chờ số Unity. Skin Gemini (U-43) cho `bkw` tầng trệt L11–13 không còn
+  áp (tường giờ là decor màu web `tw`) → nhìn ảnh Plan so với `mac-shots/u43-L12/L12-plan.png`, `u43-L13/L13-plan.png`; lệch nhiều thì mở dòng cho Gemini, không sửa art.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — L11–L13 sau tầng trệt mở
+1. Compile (không đổi C#). **Restart Play** (App cache màn). Console 0 lỗi; L11/L12/L13 load: số thân 159 / 93 / 180.
+2. Đứng yên ≥ 8 s mỗi màn: 0 bond gãy (tầng trệt chỉ còn trụ: kiểm sàn tầng 2 không võng, tháp không lún). Gãy → `pw` trụ 1.0 → 1.2 hoặc sàn `mdB` hp ×2.
+3. **Thời gian ngã**: lời giải đợt 1 (`L.solW[0]` / sol) → đo t lúc tháp nghiêng 45° (góc max khối cao > 18 m) ≥ 5 lượt/màn. Mốc cũ Unity: 45° ở 6–7 s (L11–13),
+   1° ở 2 s. Đích ≤ 4 s. Vẫn > 5 s → thử trụ góc x+ vào bán kính TNT (nhịp `nx/nz` 3 → 2 hoặc `pw` nhỏ hơn) ở PREP sau, ghi số.
+4. 10 lượt mỗi màn theo luật L3+ (đặt – BLAST – đặt tiếp): **10/10 thắng, TB ≥ 90**; ghi % đợt 1. L12 2 đợt (P x+ rồi B), L11/L13 4 TNT x+.
+5. Khung Phone 1080×1920 ở Plan (x 0.05–0.95, y 0.10–0.90) — không đổi hình bao, chỉ đo lại cho chắc.
+6. Nhìn ảnh Plan/mid/end L11–13 (`mac-shots/u83/L1{1,2,3}-open-{plan,mid,end}.png`): tầng trệt còn tường (decor) nhìn liền, không thấy hở; tường decor bay theo trụ góc khi sập.
+   Report `reports/research-YYYYMMDD-u83.md` mục "L11–13 tầng trệt mở". Rồi kiểm L14, L15 (PREP (9), (10)).
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-n.html` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-n.html <slot> [20]`;
+  thời gian ngã web: `node /tmp/cbwt/tfall/tfall.js <html> <slot> <bid C|P|A>`.
+
+## 2026-12-19 06:2x BUILD (MERGED=3): U-83 L11–L13 tầng trệt mở kiểm Unity — không sửa
+- Compile ép lại sạch, không đổi C#. Restart Play. Kế hoạch PREP (11) mục 1–6 qua hết: đứng yên 8 s 0 bond (159/93/180 thân), 10 lượt/màn 10/10 thắng
+  (TB 98.4 / 97.9 / 99.7), 45° ở 3.5–5.7 s (cũ 6–9 s, chưa chắc ≤ 4 s), khung không đổi. Report `reports/research-20261219-u83-L11-13-open.md`.
+- Driver: `Game.Place`/`Blast`/`PlacePlan` private → reflection; `App.game` private. `ScreenCapture` ra 1080×1920 → `sips -z 960 540`.
+- PREP tới nếu muốn ngã ≤ 4 s: trụ góc x+ trong bán kính TNT chân giữa (1° vẫn ~1.8 s).
