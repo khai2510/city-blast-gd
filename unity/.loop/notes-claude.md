@@ -1312,3 +1312,18 @@
 ## 2026-12-19 PREP (31): không có việc mới — dừng
 - Tag `cg-good-20261219-185222-31048-7830` đã gộp (Already up to date). ws-unity có thêm `59b3ebab`/`fc69df6c` (U-83 L17 (g)/(i) chỉ đo, chưa vào tag) → không gộp.
 - U-83 L17 chờ Lead chọn hướng (bỏ toà xanh hoặc hạ tháp ~30 m, report §8). U-61c / U-97 / U-77d chờ đo Unity. U-74 chờ Lead; U-94a sau L30; U-98 blocked → lượt build.
+
+## 2026-12-19 PREP (32): `U-83` L18 Gate Keep dựng web + xuất `L18.json` (`0edad361`, chưa Unity)
+- STATE `commit_awaiting_verdict: none`, tag `cg-good-20261219-185222-31048-7830` đã gộp. Lead 16:4x cho PREP chuẩn bị levelgen L17–L20 → làm L18 (L17 chờ Lead chọn hướng, cần Unity).
+- Đổi: `g7u.js` `g7uClockSpire` thêm `P.gate` (chỉ khi có cờ; L11/L16/L17 không đổi): 2×2 trụ góc `pw` 3 m key riêng `g7uGkPier`, xà `dk` 1.2, vòm nhọn + song sắt (decor), thân đá, lỗ châu mai + răng cưa thay mặt đồng hồ.
+  `levels.js` slot 18: T (0, −2) 10×8, gh 13, hs 34 hh 5 rh 7; G1 (−11.5, −2) / G2 (11.5, −2) 7×10 ns 3 fh 4.2; `layer7 {keys [g7uGkPier], n 2}`, `rcKeep` (vết nứt web), base T `force: 1` (key không thuộc ladder), 28 TNT.
+- Lời giải 3 đợt (15 TNT): 3+3 TNT hai trụ x+ → BLAST (nứt, 1.1 %) → lặp → T đổ +x đè G2 (73 %) → 3 TNT G1:z+ [1] → 98.8 %.
+  Web: check 0 fail, đứng yên 0 bond, far 16.4 (pad 18), spread 20 TB 98.6 min 93.9. 1 đợt rải 28 TNT (4 trụ + 2 nhà gác) 8.8 % (trụ chỉ nứt).
+  Cách khác: 6 TNT chỉ trụ x+ trước ×2 đợt + G1 → 99.1; đổ z+ (trụ trước) ra quảng trường 64.5 rồi G1 + G2 → 98.7 (18 TNT) → khó chỉ ở "nổ lại cùng trụ", không ép hướng.
+  occ45 (info): ở 45° G2 (web) / G1 (unity-old) che trụ sau; trụ x+ trước lộ.
+- Lượt build kiểm trên Unity (refresh force + vào Play lại vì JSON cache):
+  1. Compile (không đổi C#). Mở L18 từ Home: dáng tháp cổng, vòm xuyên z, khung Plan x 0.05–0.95 y 0.10–0.90.
+  2. `layer7`: sau đợt 1 trụ x+ còn ≈ ½ hp (Sim l7max/l7d), đợt 2 gãy; `waves` 3 = đúng 3 đợt của lời giải (đợt rải là thua) — xem có cần nới.
+  3. Dấu hiệu nứt: Unity chưa port `rcKeep` (web lane D) → sau đợt 1 trụ trông y nguyên? Nếu vậy ghi việc art Gemini (tint/nứt theo `hp/l7max` cho key layer7), phiếu §8.
+  4. P+B 3 đợt ≥ 10 lượt (lời giải mẫu ≥ 9/10, TB ≥ 88); bot thường/mù `U-97` nhắm 30–50 % thắng lần đầu. Bot > 50 %: pierTnt 3 → 4; < 30 %: hạ pierTnt hoặc thêm đợt.
+- Pipeline: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u18.html 18`; probe từng đợt `/tmp/cbwt/probe/probe.js` (WAVES=json).
