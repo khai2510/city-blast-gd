@@ -1327,3 +1327,19 @@
   3. Dấu hiệu nứt: Unity chưa port `rcKeep` (web lane D) → sau đợt 1 trụ trông y nguyên? Nếu vậy ghi việc art Gemini (tint/nứt theo `hp/l7max` cho key layer7), phiếu §8.
   4. P+B 3 đợt ≥ 10 lượt (lời giải mẫu ≥ 9/10, TB ≥ 88); bot thường/mù `U-97` nhắm 30–50 % thắng lần đầu. Bot > 50 %: pierTnt 3 → 4; < 30 %: hạ pierTnt hoặc thêm đợt.
 - Pipeline: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u18.html 18`; probe từng đợt `/tmp/cbwt/probe/probe.js` (WAVES=json).
+
+## 2026-12-19 PREP (33): `U-83` L19 Granary Wharf dựng web + xuất `L19.json` (`4c631af3`) + sửa `NetUp` (`5eaee227`) — chưa Unity
+- Tag `cg-good-20261219-185222-31048-7830` đã gộp (Already up to date). L18 xong ở PREP (32) → làm L19 (Lead: PREP chuẩn bị levelgen L17–L20).
+- **`Game.cs` `NetUp` (C#, cần compile):** trước đây mỗi khối keep có một rào 2.4 m dựng ở `y 1.2` (mặt đất). Rào của các khối phía xa, và của các khối tầng trên, mọc ngay trong toà xanh, nên collider tĩnh có thể đẩy tầng trệt (làm hỏng K ngay khi BLAST).
+  Bản mới: gom khối keep thành từng toà (Bounds giãn 1 m chạm nhau thì gộp, kể cả `kbase`), mỗi toà một rào 2.4 × 0.3 m, cách mặt toà quay về bãi 0.75 m, dài hơn mặt đó 1 m. Mặt chọn theo `|dz|·ex ≥ |dx|·ez` (toà dài lộ mặt dài). Chỉ có collider, chưa có hình (như cũ).
+- `g7u.js`: `g7uClockSpire` `P.hoist` (cửa bốc hàng gỗ trên cột giữa z+ mỗi đoạn; phòng đỉnh: cửa sập gỗ z+, lỗ thông gió tròn 3 mặt còn lại; mái hồi đá đen dọc z + chòi cần trục: dầm, ròng rọc, dây, bao hạt; bỏ tháp chuông nhọn/chóp nhỏ/chóp vàng). `g7uBrickHouse` `P.brittle` (key `g7uGwPier`/`g7uGwWall` = gạch shatter 3.5). Cả hai chỉ bật khi có cờ: L11/L15/L16/L17/L18 không đổi.
+- `levels.js` slot 19: T (−11, −3) 8×9 cols 3 hs 33 hh 5 rh 7; W1 (0, −4) 8×10, W2 (9, −4.5) 7×9, ns 3 fh 5 brittle; K keep6 (2, **6**) floors 3 cx 5 cz 2 "the hospital" (lối đi W1–K **2.7 m**; phiếu ghi 3.5); pad (0, −1) r 18; `'*'` base `force: 1` (key cột kho không thuộc ladder); 22 TNT; ftip = bài học phiếu.
+- Web (không có Net, vì web `netPlan` chỉ dựng rào theo trục x): check 0 fail, đứng yên 0 bond, far 17.3 (pad 18). Lời giải 4 TNT T:x+ [1] cho 98.5 % ở đợt 1, rải 20 lượt TB 96.9, thấp nhất 94.4 (20/20 thắng đợt 1). Đổ sai z+ (4 TNT) 51 %, K 0 %. Cột trước x+ [0] 3 lượt: 1/3 K 3 %.
+  **K không Net trên web ≈ 0 %** (lối đi 3.7 m: 0/10; 2.2 m: 0.3 % ở 3/8) → web không tái hiện được mảnh văng. Phải đo trên Unity (maxFrag 60).
+- Lượt build kiểm trên Unity (refresh force + vào Play lại vì JSON cache):
+  1. Compile `NetUp`. Mở L19 từ Home: thẻ Unlocked Safety Net (`IntroDef net at 19`) hiện 1 lần, chip Net sáng, bấm BLAST dựng rào. Đếm GameObject "net" = 1, nằm ở z ≈ 6 − 2.3 − 0.75 ≈ 2.95, x ≈ −4.9…8.9. Toà xanh K 0 % sau 8 s đứng yên khi rào đã dựng (rào cũ có làm hỏng không thì so trên L15/L17 nếu tiện).
+  2. Khung Plan x 0.05–0.95 y 0.10–0.90 (tháp 45 m + K). Dáng tháp nâng hạt: chòi cần trục nhô z+, cửa gỗ dọc thân.
+  3. P+B lời giải 4 TNT T:x+ [1] **có Net** ≥ 10 lượt: 10/10 thắng, TB ≥ 90, K ≤ 1 %. **Không Net** ≥ 10 lượt: đích K TB 1–5 %, OOPS 2–4/10.
+     Không Net mà K luôn 0 %: thu lối đi (K z 6 → 5.5 → 5), hoặc W hs cao hơn (ns 3 → 4). Luôn OOPS: nới (K z 6 → 7). Có Net mà K > 1 %: hạ W ns 3 → 2 (phiếu §8). Không đổi chiều cao rào.
+  4. Bot thường (U-57) 80–90 % thắng lần đầu. Gemini kiểm phần nhìn của rào (hiện chỉ có collider, không thấy lưới thì người chơi không hiểu bài học → mở việc art, phiếu §8).
+- Pipeline: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u19.html 19`; đo K từng lượt `/tmp/cbwt/p19/kp.js` (WAVES=json), biến thể `/tmp/cbwt/p19/var.js <tên> '<js sửa L>'`.
