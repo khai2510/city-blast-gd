@@ -18,6 +18,7 @@ namespace CityBlast
             int totalCoins = baseCoins;   // U-82: no TNT BONUS; CLAIM x2 doubles the win pay only (not the chest)
             if (Hud.I != null) Hud.I.Hide(true);
             var r = UI.Full("cleared", UI.root); r.SetAsLastSibling();
+            r.gameObject.AddComponent<ToastTopGuard>();   // U-77c: keep chest/+2x toasts in top sky, never overlapping Win card bottom border
             // Balanced dark-navy scrim (alpha 0.42) giving crisp modal focal hierarchy over sunlit 3D scene!
             UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.42f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
@@ -73,25 +74,26 @@ namespace CityBlast
             cn.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             cn.rectTransform.sizeDelta = new Vector2(80, 50);
 
-            // Symmetrically balanced breakdown cards: BOTH have icon + navy header (NO warning red!) + matched +22px value!
+            // Compact centered breakdown pill (~204 px, 1 crisp row: [check] LEVEL CLEAR +N — U-77c after U-82 removed TNT BONUS)
             var pills = UI.Node("pills", card.transform);
-            pills.gameObject.AddComponent<LayoutElement>().preferredHeight = 64f;
+            pills.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
             var ph = pills.gameObject.AddComponent<HorizontalLayoutGroup>();
-            ph.spacing = 10f; ph.childControlWidth = true; ph.childControlHeight = true;
-            ph.childForceExpandWidth = true; ph.childForceExpandHeight = true;
+            ph.spacing = 10f; ph.childAlignment = TextAnchor.MiddleCenter;
+            ph.childControlWidth = true; ph.childControlHeight = true;
+            ph.childForceExpandWidth = false; ph.childForceExpandHeight = true;
 
             var p1 = UI.Img("clearPill", pills, "ui-pill-ice");
-            var p1Row = UI.Node("row", p1.transform); UI.Stretch(p1Row, 8f, 6f, 8f, 6f);
+            var p1Le = p1.gameObject.AddComponent<LayoutElement>(); p1Le.preferredWidth = 204f; p1Le.minWidth = 196f;
+            var p1Row = UI.Node("row", p1.transform); UI.Stretch(p1Row, 12f, 4f, 12f, 4f);
             var p1Hlg = p1Row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            p1Hlg.spacing = 6f; p1Hlg.childAlignment = TextAnchor.MiddleCenter;
+            p1Hlg.spacing = 8f; p1Hlg.childAlignment = TextAnchor.MiddleCenter;
             p1Hlg.childControlWidth = true; p1Hlg.childControlHeight = false; p1Hlg.childForceExpandWidth = false; p1Hlg.childForceExpandHeight = false;
             var p1ic = UI.Img("ic", p1Row, "ui-badge-check-green"); p1ic.type = UnityEngine.UI.Image.Type.Simple; p1ic.preserveAspect = true; p1ic.raycastTarget = false;
-            var p1icLe = p1ic.gameObject.AddComponent<LayoutElement>(); p1icLe.preferredWidth = 26f; p1icLe.preferredHeight = 26f;
-            var p1Col = UI.Node("col", p1Row); p1Col.gameObject.AddComponent<LayoutElement>().preferredWidth = 68f; p1Col.sizeDelta = new Vector2(68, 46);
-            var p1Lbl = UI.Txt("l", p1Col, "CLEAR", 12, C.Ink, true, TextAnchor.UpperCenter); p1Lbl.font = UI.bodyBold;
-            UI.Place(p1Lbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -2), new Vector2(68, 18), new Vector2(0.5f, 1f));
-            var p1Val = UI.Txt("v", p1Col, "+" + baseCoins, 21, C.Hex("#FFC824"), true, TextAnchor.LowerCenter, C.Hex("#6E3A00"), 2.6f); p1Val.font = UI.bodyBold;
-            UI.Place(p1Val.rectTransform, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(68, 24), new Vector2(0.5f, 0f));
+            var p1icLe = p1ic.gameObject.AddComponent<LayoutElement>(); p1icLe.preferredWidth = 24f; p1icLe.preferredHeight = 24f;
+            var p1Lbl = UI.Txt("l", p1Row, "LEVEL CLEAR", 13, C.Ink, true, TextAnchor.MiddleCenter); p1Lbl.font = UI.bodyBold;
+            p1Lbl.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; p1Lbl.rectTransform.sizeDelta = new Vector2(90, 24);
+            var p1Val = UI.Txt("v", p1Row, "+" + baseCoins, 20, C.Hex("#FFC824"), true, TextAnchor.MiddleCenter, C.Hex("#6E3A00"), 2.4f); p1Val.font = UI.bodyBold;
+            p1Val.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; p1Val.rectTransform.sizeDelta = new Vector2(46, 28);
 
             // U-82 (Khai 18/12): TNT BONUS pill removed (no coins for leftover TNT); CLEAR is the only pill
 
@@ -476,7 +478,7 @@ namespace CityBlast
             string k = (name ?? "").ToLowerInvariant();
             if (k.Contains("brick")) return null;   // U-77a (Khai 18/12): no gameplay hint on NEW: BRICK card
             if (k.Contains("blue") || k.Contains("keep")) return "Protect it — keep it standing!";
-            if (k.Contains("concrete")) return "Heavy slabs — target the supports!";
+            if (k.Contains("concrete")) return null;   // U-77c: drop outdated "target the supports!" hint (on-ground buildings U-76)
             if (k.Contains("barrel")) return "Blast one to trigger a chain boom!";
             if (k.Contains("steel")) return "Super strong — break the joints!";
             return "Tap to place, then BLAST!";
@@ -719,7 +721,7 @@ namespace CityBlast
             UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.66f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
             var card = UI.Img("panel", col, "ui-panel-clean");
-            UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(332, 316));
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(332, 308));
 
             var rib = Screens.Ribbon(card.transform, (boss ? "BOSS LEVEL " : "HARD LEVEL ") + levelN, Vector2.zero, 314f, 78f, !boss);
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
@@ -747,7 +749,7 @@ namespace CityBlast
 
             var tray = UI.Img("tray", card.transform, "ui-pill-ice");
             tray.raycastTarget = false;
-            UI.Place(tray.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -82f), new Vector2(302, 128), new Vector2(0.5f, 1f));
+            UI.Place(tray.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -82f), new Vector2(302, 120), new Vector2(0.5f, 1f));
 
             // Create PLAY before tiles row so the tutorial hand renders cleanly above PLAY
             var playWrap = UI.Node("playWrap", card.transform);
@@ -762,7 +764,7 @@ namespace CityBlast
             UI.Stretch((RectTransform)play.transform);
 
             var row = UI.Node("tiles", card.transform);
-            UI.Place(row, new Vector2(0.5f, 1f), new Vector2(0, -82f), new Vector2(302, 128), new Vector2(0.5f, 1f));
+            UI.Place(row, new Vector2(0.5f, 1f), new Vector2(0, -82f), new Vector2(302, 120), new Vector2(0.5f, 1f));
 
             Action render = null;
             render = () =>
@@ -772,7 +774,7 @@ namespace CityBlast
                 var all = Boosters.All;
                 bool anyLocked = false;
                 for (int i = 0; i < all.Length; i++) if (!Boosters.Unlocked(all[i].key)) { anyLocked = true; break; }
-                float tileY = anyLocked ? -52f : -64f;
+                float tileY = anyLocked ? -50f : -60f;
                 for (int i = 0; i < all.Length; i++)
                 {
                     var b = all[i]; string k = b.key;
@@ -797,7 +799,7 @@ namespace CityBlast
                         if (ic != null) ic.color = new Color(0.95f, 0.96f, 0.99f, 0.92f);
                         var lvPill = UI.Img("lvPill", tile.transform, "ui-pill-node-label");
                         lvPill.raycastTarget = false;
-                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -5f), new Vector2(66, 22), new Vector2(0.5f, 1f));
+                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(66, 22), new Vector2(0.5f, 1f));
                         UI.FitSlice(lvPill);
                         var lv = UI.Txt("lv", lvPill.transform, "Lv." + b.unlockAt, 13, C.Hex("#3A4A68"), true, TextAnchor.MiddleCenter);
                         lv.font = UI.bodyBold;
@@ -942,18 +944,13 @@ namespace CityBlast
             float press = Mathf.Repeat(Time.unscaledTime, 1.2f);
             float k = press < 0.15f || (press > 0.3f && press < 0.45f) ? 0.85f : 1f;
 
-            // U-77a: when pointing at a target near the bottom edge (e.g. BLAST! dock button), flip hand above target pointing down so wrist is never clipped
+            // U-77a / U-77c: flip hand vertically near bottom edge (BLAST! button) & horizontally near right edge (booster rail) so wrist never clips
             bool nearBottom = (p.y - (-size.y * 0.5f)) < 96f;
-            if (nearBottom)
-            {
-                hand.anchoredPosition = p + new Vector2(6f, 14f);
-                hand.localScale = new Vector3(k, -k, 1f);
-            }
-            else
-            {
-                hand.anchoredPosition = p + new Vector2(-10f, -14f);
-                hand.localScale = new Vector3(k, k, 1f);
-            }
+            bool nearRight = (size.x * 0.5f - p.x) < 68f;
+            float ox = nearRight ? 6f : (nearBottom ? 6f : -10f);
+            float oy = nearBottom ? 14f : -14f;
+            hand.anchoredPosition = p + new Vector2(ox, oy);
+            hand.localScale = new Vector3(nearRight ? -k : k, nearBottom ? -k : k, 1f);
 
             // Clamp tutorial label inside horizontal bounds so it never clips at 393 px width
             float halfW = Mathf.Max(0f, size.x * 0.5f - 156f);

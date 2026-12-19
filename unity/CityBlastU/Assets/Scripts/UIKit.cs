@@ -43,7 +43,7 @@ namespace CityBlast
         {
             canvas = null; root = null; head = body = bodyBold = null;
             sprites.Clear(); runner = null;
-            toastT = null; toastBg = null; toastC = null;
+            toastT = null; toastBg = null; toastC = null; toastTopCount = 0;
         }
 
         // Fallback 9-slice border calculation only used if a Texture2D has not yet been imported as Sprite
@@ -377,26 +377,65 @@ namespace CityBlast
             if (t != null) Run(Tween(dur, x => { if (t != null) t.localScale = Vector3.one * (1f + (k - 1f) * Mathf.Sin(x * Mathf.PI)); }));
         }
 
-        // toast (bottom-centre pill, 1.6 s) — dedicated sortingOrder 20 so newly built screens/modals never cover it
+        // toast (bottom-centre pill, or top sky while Win card is open — U-77c) — dedicated sortingOrder 20 so newly built screens/modals never cover it
         static UnityEngine.UI.Text toastT;
         static UnityEngine.UI.Image toastBg;
         static Coroutine toastC;
+        static int toastTopCount;
+
+        static void ApplyToastPos()
+        {
+            if (toastBg == null) return;
+            var rt = toastBg.rectTransform;
+            if (toastTopCount > 0)
+            {
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                rt.anchoredPosition = new Vector2(0f, -(TopSafeCss + 24f));
+            }
+            else
+            {
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.22f);
+                rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.anchoredPosition = Vector2.zero;
+            }
+        }
+
+        public static void PushToastTop() { toastTopCount++; ApplyToastPos(); }
+        public static void PopToastTop() { toastTopCount = Mathf.Max(0, toastTopCount - 1); ApplyToastPos(); }
 
         public static void Toast(string s)
         {
             if (toastBg == null)
             {
                 toastBg = Img("toast", root, "pill-level", new Color(0.14f, 0.18f, 0.36f, 0.94f));
-                Place(toastBg.rectTransform, new Vector2(0.5f, 0.22f), Vector2.zero, new Vector2(320, 44));
+                Place(toastBg.rectTransform, new Vector2(0.5f, 0.22f), Vector2.zero, new Vector2(348f, 42f));
                 toastBg.raycastTarget = false;
                 var tc = toastBg.gameObject.AddComponent<Canvas>();
                 tc.overrideSorting = true;
                 tc.sortingOrder = 20;
-                toastT = Txt("t", toastBg.transform, "", 18, Color.white, false, TextAnchor.MiddleCenter);
-                Stretch(toastT.rectTransform, 18f, 4f, 18f, 4f);
+                toastT = Txt("t", toastBg.transform, "", 17, Color.white, false, TextAnchor.MiddleCenter);
+                Stretch(toastT.rectTransform, 16f, 4f, 16f, 4f);
             }
             toastBg.transform.SetAsLastSibling();
-            toastT.text = s;
+            toastT.text = s ?? "";
+            // U-77c: shrink single-line toasts cleanly (avoid orphan "Coins!" wrap); only wrap & grow height for very long copy
+            const float maxW = 316f;
+            toastT.horizontalOverflow = HorizontalWrapMode.Overflow;
+            int sz = 17;
+            toastT.fontSize = sz;
+            float pw = toastT.preferredWidth;
+            if (pw > maxW && pw > 1f)
+            {
+                sz = Mathf.Clamp(Mathf.FloorToInt(sz * (maxW / pw)), 13, 17);
+                toastT.fontSize = sz;
+                while (sz > 13 && toastT.preferredWidth > maxW) { sz--; toastT.fontSize = sz; }
+            }
+            bool wrap = toastT.preferredWidth > maxW;
+            toastT.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
+            toastBg.rectTransform.sizeDelta = new Vector2(348f, wrap ? 52f : 42f);
+            FitSlice(toastBg);
+            ApplyToastPos();
             toastBg.gameObject.SetActive(true);
             var tcActive = toastBg.GetComponent<Canvas>();
             if (tcActive != null) { tcActive.overrideSorting = true; tcActive.sortingOrder = 20; }
@@ -434,6 +473,14 @@ namespace CityBlast
             Stretch(t.rectTransform, icSize * 0.85f, 2f, 10f, 2f);
             return t;
         }
+    }
+
+    // Moves active & new toasts to the top sky band while a tall modal (e.g. Win card) is open (U-77c)
+    public class ToastTopGuard : MonoBehaviour
+    {
+        bool pushed;
+        void OnEnable() { if (!pushed) { pushed = true; UI.PushToastTop(); } }
+        void OnDestroy() { if (pushed) { pushed = false; UI.PopToastTop(); } }
     }
 
     // Automatically keeps 9-sliced horizontal pills / ribbons / bars at exact 1:1 round endcaps at any height

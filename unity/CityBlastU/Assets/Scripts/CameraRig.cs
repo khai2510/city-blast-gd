@@ -53,7 +53,7 @@ namespace CityBlast
             var all = new Bounds(); bool has = false;
             foreach (var m in sim.blocks)
             {
-                if (m.anchor || m.keep || m.prop) continue;
+                if (m.anchor || m.prop) continue;   // U-89: include protected (keep) buildings in Plan framing bounds
                 var bb = new Bounds(m.spawn, m.half * 2f);
                 if (m.go != null)
                 {

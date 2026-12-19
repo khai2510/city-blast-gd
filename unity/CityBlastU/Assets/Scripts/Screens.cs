@@ -575,21 +575,31 @@ namespace CityBlast
             TabBar(map, 2);
         }
 
-        // Tall, wide curved golden-orange ribbon so single-line titles ALWAYS fit with >=15% vertical margin!
+        // Tall, wide curved golden-orange ribbon so single-line titles ALWAYS fit inside the ribbon folds (U-77e)
         public static RectTransform Ribbon(Transform parent, string title, Vector2 pos, float w, float h = 68f, bool hard = false)
         {
             var r = UI.Img("ribbon", parent, hard ? "ribbon-hard" : "ui-ribbon-wide");
             r.type = UnityEngine.UI.Image.Type.Simple;
             r.preserveAspect = false;
             UI.Place(r.rectTransform, new Vector2(0.5f, 0.5f), pos, new Vector2(w, h));
-            var t = UI.Txt("t", r.transform, title, Mathf.Clamp(h * 0.40f, 20f, 28f), Color.white, true, TextAnchor.MiddleCenter, C.Hex("#6E2D04"), 3.4f);
+            int maxSz = Mathf.RoundToInt(Mathf.Clamp(h * 0.40f, 20f, 28f));
+            const int minSz = 14;
+            var t = UI.Txt("t", r.transform, title, maxSz, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#6E2D04"), 3.4f);
             t.font = UI.bodyBold;
-            t.resizeTextForBestFit = true;
-            t.resizeTextMinSize = 15;
-            t.resizeTextMaxSize = Mathf.RoundToInt(Mathf.Clamp(h * 0.40f, 20f, 28f));
+            t.resizeTextForBestFit = false;
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             t.verticalOverflow = VerticalWrapMode.Overflow;
-            UI.Stretch(t.rectTransform, w * 0.14f, h * 0.24f, w * 0.14f, h * 0.16f);
+            float padX = w * (hard ? 0.16f : 0.14f);
+            UI.Stretch(t.rectTransform, padX, h * 0.24f, padX, h * 0.16f);
+            float maxW = Mathf.Max(40f, w - padX * 2f - 6f);
+            int sz = maxSz;
+            float pw = t.preferredWidth;
+            if (pw > maxW && pw > 1f)
+            {
+                sz = Mathf.Clamp(Mathf.FloorToInt(sz * (maxW / pw)), minSz, maxSz);
+                t.fontSize = sz;
+                while (sz > minSz && t.preferredWidth > maxW) { sz--; t.fontSize = sz; }
+            }
             return r.rectTransform;
         }
 
