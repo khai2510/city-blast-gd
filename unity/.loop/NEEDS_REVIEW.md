@@ -39,3 +39,4 @@
 - 2026-12-19 22:11 relay: gộp wt-claude vào ws-unity bị xung đột: claude cần merge ws-unity vào wt-claude và gỡ xung đột trong .wt/claude
 - 2026-12-19 22:16 relay: gộp wt-claude vào ws-unity bị xung đột: claude cần merge ws-unity vào wt-claude và gỡ xung đột trong .wt/claude
 - 2026-12-19 22:21 relay: gộp wt-claude vào ws-unity bị xung đột: claude cần merge ws-unity vào wt-claude và gỡ xung đột trong .wt/claude
+- 2026-12-19 22:25 relay: gộp wt-claude vào ws-unity bị xung đột: claude cần merge ws-unity vào wt-claude và gỡ xung đột trong .wt/claude
