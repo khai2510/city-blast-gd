@@ -29,3 +29,4 @@
 - 2026-12-19 21:3x | claude | **L17 Brewery Yard (U-83) cần Lead/Khai chọn concept:** sau 5 lượt build, 9 hướng chỉnh trong concept đều không đạt 10/10 trên Unity (mốc `6f13f4ba` gộp 42/50, OOPS tới 72 %): tháp ClockSpire 45 m trên Unity sụp quanh chân, mảnh rơi mọi hướng ~12 m, không có chỗ an toàn cho toà xanh trong khung `farT` 17.7. Chọn: (1) bỏ toà xanh (nhà kho thường, giữ "hai đường đổ" + xoay) hoặc (2) tháp thấp ~30 m. Report `reports/research-20261219-u83-L16-L17.md` §8–9. Lượt build kế sang L18 trong lúc chờ.
 - 2026-12-19 20:59 relay: gộp wt-claude vào ws-unity bị xung đột: claude cần merge ws-unity vào wt-claude và gỡ xung đột trong .wt/claude
 - 2026-12-19 21:31 relay: gộp wt-claude vào ws-unity bị xung đột: claude cần merge ws-unity vào wt-claude và gỡ xung đột trong .wt/claude
+- 2026-12-19 21:36 relay: gộp wt-claude vào ws-unity bị xung đột: claude cần merge ws-unity vào wt-claude và gỡ xung đột trong .wt/claude
