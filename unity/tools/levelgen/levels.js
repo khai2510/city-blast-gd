@@ -571,16 +571,17 @@ const U17 = {
   parts: [
     { id: 'T', kind: 'g7uClockSpire', x: -4, z: -2, hx: 4.0, hz: 4.5, cols: 4, hs: 33, hh: 5, rh: 7, copper: 1, bg0: 221 },
     { id: 'M1', kind: 'g7uBrickHouse', x: 7.5, z: -2, hx: 4.0, hz: 5.0, fh: 5.0, ns: 2, bg: 223, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828, vents: [0] },
-    { id: 'M2', kind: 'g7uBrickHouse', x: -4, z: -12, hx: 5.0, hz: 3.0, fh: 5.0, ns: 2, bg: 224, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, vents: [-2, 2] }
+    { id: 'M2', kind: 'g7uBrickHouse', x: -4, z: -11.5, hx: 5.0, hz: 2.5, fh: 5.0, ns: 2, bg: 224, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, vents: [-2, 2] }
   ],
-  keeps: [{ kind: 'keep6', x: -4, z: 8.5, floors: 3, cx: 4, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keeps: [{ kind: 'keep6', x: -4, z: 13.5, floors: 4, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
   keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower onto the malt houses!',
   ftip: 'Two ways down. Pick the one away from the blue.',
-  // T:x+ floor 0 = the tower's right piers, z order as L11 / L16: [1] mid; M2:z+ [0] [1] = the back malt house's two front piers (seen once T is down)
+  // T:x+ floor 0 = the tower's right piers, z descending: [1] mid (Unity 19/12: 8/10 wins; 2/10 the shaft broke on M1 and fell
+  // diagonally onto the blue building; the back pier [2] was worse, 2/4 OOPS — WIP, see reports/research-20261219-u83-L16-L17.md); M2:z+ [0] [1] = the back malt house's two front piers (seen once T is down)
   sol: U17w1.concat(U17w2), solW: [U17w1, U17w2],
-  pad: { dx: 0, dz: -2, r: 18 },
+  pad: { dx: 0, dz: 1, r: 18 },
   u42: { multi: { w1min: 60, w1max: 84, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L17: the z- right way is on the hidden back face (turn the view); x+ shows' }
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17 };
