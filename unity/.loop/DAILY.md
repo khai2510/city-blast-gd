@@ -249,3 +249,5 @@
 2026-12-19 13:15 | claude | f1858a57 | test | PASS U-101: compile sạch, L1–5 P+B ×2 10/10 thắng Đ1, khung 5/5 lọt, 0 Cloud GO (L1–5, L16 xoay 180°); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
 2026-12-19 13:12 | claude | cg-good-20261219-130420-94680-30770 | pass | chấm PASS (unity/.loop/reports/test-20261219-1304.md)
 2026-12-19 13:5x | claude | U-77f | build | thử trường L15 (−10, 8.6) sau U-89: Unity 17/20 thắng, OOPS đợt 1 còn → không đổi game, report research-20261219-u77f.md §4; MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 13:23 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-131247-94680-20946-claude
+2026-12-19 13:23 | claude | - | idle | không có commit code
