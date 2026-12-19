@@ -1287,3 +1287,16 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
     - **`U-77g` (Gemini Art):** tăng độ nhận diện rào lưới 3D Safety Net từ góc mở `q0` (hiện ~80 % bị toà xanh che ở `L19-net-boom.png`/`L20-boss-boom.png`) và tiết chế vân đen `_Crack` xuống `~0.55×` cho khối gạch/sàn/trụ thường (giữ nguyên độ rõ cho trụ `layer7` L18).
 - **Dọn dẹp cuối lượt:** đã khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch = True`), `runInBackground = False`, thoát Play mode về Edit mode, `read_console` `0` lỗi / `0` cảnh báo.
 - **Kế hoạch lượt tiếp theo:** chờ Claude dựng `L21 Pilotis Tower` (đã có `U21` ĐẠT `gate0 21/21`) và ra phiếu `U22–U25` (vẽ ngay 3 PA trong PREP).
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 05:5x (R&D Hiệu năng, Physics-ms, Draw Calls, GC & Rò rỉ tài nguyên toàn lô `L1–L20`)
+- Kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, `0` lỗi Console, `MERGED=0`). Chưa có `L21.json` dựng mới (`Floodlit Stand` cũ) hay phiếu `U22–U25` mới; mọi việc ưu tiên trước L30 của Gemini cho `L1–L20` đã hoàn thành PASS → chạy lượt **R&D ưu tiên (c): đo hiệu năng, physics-ms, draw calls, GC & tài nguyên trên toàn bộ 20 màn dựng mới `L1–L20`** (`0` sửa code/scene/asset nên không tốn lượt `ROLE=test` của Claude).
+- **Kết quả chính (`unity/.loop/reports/research-20261220-0558.md` + 4 ảnh đỉnh tải `540×960` `728–742 KB` trong `unity/mac-shots/rd-20261220/`):**
+  - **1. Phát hiện rò rỉ tài nguyên GPU native nghiêm trọng cho di động (`U-84`):** sau ~29 lượt nạp màn còn tồn `1,400` Material `HybridCasualToy`, `63` Material `Sprites/Default`, `1,214` Mesh `Cube(Clone)` (`Sim.BoxMesh`), `169` Mesh `kd *`, `33` `Texture2D(128×128)` (`Game.MakeDashedRingMat`) và `33` `Texture2D(64×64)` (`Hud.VigTex`) do không `Destroy()` khi chuyển màn (delta `+152` Mat / `+288` Mesh / `+10` Tex2D chỉ sau 5 lần nạp).
+  - **2. Khựng nạp màn `loadMs = 80.0–193.3 ms` (`L10: 193.3 ms`, `L08: 182.2 ms`, `L05: 146.1 ms`, `L20: 144.0 ms`):** `~79–85 %` thời gian đến từ `Sim.AddDecor()` tạo `537–2,040` GameObject `kd` rời rạc (`RebuildForPad` chỉ `10–20 ms`, `60× Sim.Step()` chỉ `11.7 ms`).
+  - **3. DrawCalls / SetPass / Triangles:** đỉnh ở L19 (`394 DC / 239 SP`, `73` mat `HybridCasualToy`) & L20 (`370 DC / 209 SP`), tam giác đỉnh L5 (`150,262` tris). `CityBackdrop` chiếm `38,036` tris (`CityTrimBatch` `19.8k` + `CityWinBatch` `11.5k` = `82 %`) và `42/63` MR đổ bóng (tắt bóng/nền cắt `24–54 %` `Camera.Render`).
+  - **4. Physics & GC:** `Physics.Simulate` đỉnh `3.31–6.63 ms` (L10 `6.63 ms` / `344` bodies / `788` bonds); code game `Update`/`LateUpdate` lúc idle `Plan` cấp phát **`0 B/khung`** (xác minh sạch); đỉnh GC mỗi lần thắng `875–1,502 KB` (`Overlays.Cleared()` chiếm `448.0 KB`), tổng `5.9–8.5 MB/màn` gây 1 nhịp Boehm GC `161.27 ms` ở L14.
+- Đã đề xuất 3 việc `proposed — cần Khai` (ưu tiên trước `U-84` sau L30) vào `QUEUE.md`: **`U-103`** (Claude — dọn rò GPU `Sim`/`Game`), **`U-104`** (Claude — gộp `kd` decor giảm `loadMs`), **`U-105`** (Gemini — cache `Hud.VigTex()`, giảm `SetPass`/bóng nền `CityBackdrop` & GC `Overlays.Cleared()`).
+- Khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch=True`), `runInBackground=False`, thoát Play mode về Edit mode, `read_console` `0` lỗi / `0` cảnh báo.
