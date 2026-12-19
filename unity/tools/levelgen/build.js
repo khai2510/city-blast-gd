@@ -31,6 +31,11 @@ const data = '\n// ---- unity/tools/levelgen/build.js (U-42): the remade slots '
   '    if(h !== 1) I.blocks().forEach(function(b){ if(b.anchor || b.prop || !(b.hp < 1e8)) return; b.hp *= h; if(b.hp0 != null) b.hp0 *= h; nb++; });\n' +
   '    if(k !== 1) I.links().forEach(function(l){ if(!l.cap) return; l.cap.t *= k; l.cap.s *= k; l.cap.m *= k; l.cap.c *= k; nl++; });\n' +
   '    window.__u70 = { slot: L.name, hp: h, bond: k, blocks: nb, links: nl }; return r; }; })(); }catch(e){ console.error("u70 hook", e); }\n';
-html = html.replace(M1, g7u + '\n' + M1).replace(M2, M2 + data);
+// U-83 (19/12): the part-scoped selector "<bid>:<sel>" (v5Select) only took a one-letter bid, so "M2:z+" / "G1:z+" / "W1:z-" fell
+// through to the plain selector (axis "M"/"G"/"W": the lowest-z uprights of EVERY building, i.e. the wrong building) in L.sol, check.js
+// plan, spread.js and the exporter's sol positions. Take a letter + digits too (bids A..Z, M1, W2, ...).
+const M3 = 'var sc = /^([A-Z]):(.+)$/.exec(sel);';
+once(M3, 'part-scoped selector');
+html = html.replace(M1, g7u + '\n' + M1).replace(M2, M2 + data).replace(M3, 'var sc = /^([A-Z][0-9]*):(.+)$/.exec(sel);');
 fs.writeFileSync(OUT, html);
 console.log('build.js: ' + path.basename(OUT) + ' slots ' + slots.map(s => s + ' "' + DEFS[s].name + '"').join(', '));

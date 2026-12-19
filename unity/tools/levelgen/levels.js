@@ -614,4 +614,67 @@ const U18 = {
   pad: { dx: 0, dz: -1, r: 18 },
   u42: { multi: { w1min: 0, w1max: 20, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L18: T x+ piers show at the opening view' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18 };
+// U-83 L19 Granary Wharf (spec unity/levels-gd/U19, PA1; teaches the Safety Net (intro net at 19, U-23b); a short rest level before the
+// boss, 22 TNT, sample ~4-7 + Net). The L11 / L15 tower recipe as a red brick grain hoist T (g7uClockSpire P.hoist: timber loading doors
+// up the z+ face, a slate gable with a hoist hood, pulley and sack) at the head of two brittle brick warehouses W1 / W2 (P.brittle:
+// shatter 3.5, many flying pieces) running +x; the blue hospital K runs along their z+ side across a 2.7 m lane (web 19/12: 3.7 m and no Net, K 0 % in 10/10 runs). Four TNT on T's x+ mid
+// pier lay it down the row; the crushed warehouses throw brick across the lane at K: the Safety Net (Unity NetUp, one fence on K's
+// face toward the pad) catches it. T is not in front of K (K x -4.4..8.4, T x -15..-7): a z+ fall lands on the lane, no OOPS.
+const U19w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U19w2 = [['tnt', 'W2:z+', 0, 0], ['tnt', 'W2:z+', 0, 0], ['tnt', 'W2:z+', 0, 1]];
+const U19 = {
+  name: 'Granary Wharf', bp: 'U19', slot: 19, tier: 'T', f: 9, kind: 'scene', hero: 'T,W1,W2', heroId: 'U-U19', teaches: 'net',
+  target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
+  // the warehouse piers are their own key (g7uGwPier, brittle): force so the base rule still takes them
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3, force: 1 } },
+  sf: [],
+  pattern: 'ground, brick and timber, many bombs, teaches the Safety Net: a 45 m brick grain hoist with loading doors and a hoist hood at the head of two brick warehouses on a wharf, a blue hospital across the lane; tip it down the warehouses and the flying brick hits the net, not the hospital',
+  parts: [
+    { id: 'T', kind: 'g7uClockSpire', hoist: 1, x: -11, z: -3, hx: 4.0, hz: 4.5, cols: 3, hs: 33, hh: 5, rh: 7, bg0: 241 },
+    { id: 'W1', kind: 'g7uBrickHouse', brittle: 1, x: 0, z: -4, hx: 4.0, hz: 5.0, fh: 5.0, ns: 3, bg: 243, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828 },
+    { id: 'W2', kind: 'g7uBrickHouse', brittle: 1, x: 9, z: -4.5, hx: 3.5, hz: 4.5, fh: 5.0, ns: 3, bg: 244, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, chimney: 1.0 }
+  ],
+  keeps: [{ kind: 'keep6', x: 2, z: 6, floors: 3, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Drop the hoist onto the warehouses!',
+  ftip: 'Rubble flies. Raise the Safety Net before you BLAST.',
+  // T:x+ floor 0 = the hoist's right piers, z descending: [0] front, [1] mid, [2] back; W2:z+ [0] [1] = the far warehouse's front piers
+  // sol = wave 1 only (Unity's plan): with "W2:z+" resolved right (build.js, 19/12) the 7 TNT in one BLAST OOPSed the hospital on the web
+  sol: U19w1, solW: [U19w1, U19w2],
+  pad: { dx: 0, dz: -1, r: 18 },
+  u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L19: at 45° W1 / K can hide the x+ piers (Gemini U-44 19/12); the opening view (yaw 0) shows them, as L15' }
+};
+// U-83 L20 Twin Spire Minster (spec unity/levels-gd/U20, PA1; the first BOSS: boss true, tier B, 30 TNT, sample ~12-16; no intro card).
+// Two L11-recipe towers in cream stone (g7uClockSpire P.minster: belfry lancets, a slender slate spire with ribs and crockets; W1 carries
+// the west front between them as decor, P.rose: a screen, the middle portal, a rose window) stand side by side, the long brick nave N
+// (g7uBrickHouse P.nave: ridge along z, flying buttresses) right behind them (gap 1 m), the blue school K in front (gap ~2 m).
+// The right way is the hidden back (-z, turn the view): four TNT on each tower's z- mid pier lay both spires back across the nave. The
+// grand front (z+, seen first) drops a tower on the school: OOPS. One tower only leaves half the nave standing (a near miss).
+const U20w1 = [['tnt', 'W1:z-', 0, 1], ['tnt', 'W1:z-', 0, 1], ['tnt', 'W1:z-', 0, 1], ['tnt', 'W1:z-', 0, 1],
+  ['tnt', 'W2:z-', 0, 1], ['tnt', 'W2:z-', 0, 1], ['tnt', 'W2:z-', 0, 1], ['tnt', 'W2:z-', 0, 1]];
+const U20w2 = [['tnt', 'N:x+', 0, 0], ['tnt', 'N:x+', 0, 0], ['tnt', 'N:x-', 0, 0], ['tnt', 'N:x-', 0, 0]];
+const U20 = {
+  name: 'Twin Spire Minster', bp: 'U20', slot: 20, tier: 'B', boss: true, f: 9, kind: 'scene', hero: 'W1,W2,N', heroId: 'U-U20', teaches: '',
+  target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
+  base: { W1: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, W2: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, stone and brick, many bombs, boss: a cream stone minster with two 46 m spired towers and a rose window between them, the long nave with flying buttresses behind, a blue school in front; turn the view and lay both towers back across the nave',
+  parts: [
+    { id: 'W1', kind: 'g7uClockSpire', minster: 1, rose: 1, roseW: 3.1, x: -5, z: 2, hx: 3.5, hz: 4.0, gh: 6, cols: 3, hs: 32, hh: 6, rh: 8, bg0: 251 },
+    { id: 'W2', kind: 'g7uClockSpire', minster: 1, x: 5, z: 2, hx: 3.5, hz: 4.0, gh: 6, cols: 3, hs: 32, hh: 6, rh: 8, bg0: 253 },
+    { id: 'N', kind: 'g7uBrickHouse', nave: 1, x: 0, z: -10, hx: 6.0, hz: 6.5, fh: 5.5, ns: 4, rh: 6, bg: 255, tw: 0xB8644E, rc: 0x4A586A, rcD: 0x3A4656 }
+  ],
+  keeps: [{ kind: 'keep6', x: 0, z: 14.5, floors: 4, cx: 4, cz: 2, name: 'the school', role: 'school', type: 'school', fixType: 'school' }],
+  keep: { name: 'the school', sides: [], type: 'school', role: 'school', full: 1 },
+  charges: { tnt: 30 }, tntStart: 30,
+  tip: '', dud: 'Not yet. Both spires must fall!',
+  ftip: 'Drop both spires back onto the nave. Turn the view.',
+  // W1:z- / W2:z- floor 0 = a tower's back piers, x ascending: [1] mid (seen after a turn); N:x+ / N:x- [0] = the nave's side piers
+  // sol = wave 1 only (Unity's plan / the level bot blasts L.sol once): the 12 TNT in one BLAST OOPSed the school 1 run in 5 on the web
+  sol: U20w1, solW: [U20w1, U20w2],
+  pad: { dx: 0, dz: 0.3, r: 18 },
+  u42: { legs: ['W1', 'W2'], wrong: ['W1', 'W2'], other: true, occInfo: 'L20: the right piers are on the hidden z- faces (turn the view, by design)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20 };

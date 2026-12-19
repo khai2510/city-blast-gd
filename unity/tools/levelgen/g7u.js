@@ -501,12 +501,16 @@
   }
   // B / C: a two-storey brick house (piers bk, panels bkw, decks mdB), a timber gable along x; P.chimney = x of a brick chimney (decor) through the roof
   // U-62 (L6 Leaning Bell): P.fh storey height (default 5.0), P.ns storeys (default 2), P.awn = striped shop awning colour on the z+ ground wall
+  // U-83 L19 (warehouses, P.brittle): the same brick with shatter 3.5 (8): a crushed house breaks into many flying pieces (frags)
+  MEMBERS.g7uGwPier = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { shatter:3.5 }); MATS.g7uGwPier = MATS.bk || MATS.concrete;
+  MEMBERS.g7uGwWall = Object.assign({}, MEMBERS.bkw || MEMBERS.bk || MEMBERS.wwall, { shatter:3.5 }); MATS.g7uGwWall = MATS.bkw || MATS.bk || MATS.concrete;
   V5_PARTS.g7uBrickHouse = function(P){
     var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0, fh = P.fh || 5.0, ns = P.ns || 2;
     addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
     // U-83 (L12): P.open = an open ground storey (4 piers, no panels: a bell pavilion), P.bell = a bronze bell (decor) under its deck,
     // P.rc / P.rcD = roof colours, P.tw = wall colour (defaults = the old house)
-    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:"bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:P.tw || K4.brick });
+    var sts = [];
+    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.7, fl:f, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:P.tw || K4.brick });
       if(P.bell && f === 0 && st.decks.length){ var dk0 = st.decks[0];
         kd(dk0, "icyl", 0x5C3A22, 0, y + fh - 0.9, 0, 0.3, 1.0, 0.3); kd(dk0, "cone", 0x8C6A30, 0, y + fh - 2.2, 0, 2.0, 2.0, 2.0);
         kd(dk0, "icyl", 0xC49A3E, 0, y + fh - 3.25, 0, 2.2, 0.2, 2.2); }
@@ -515,8 +519,16 @@
       st.walls.forEach(function(w){ onF(w, "box", K4.stone, 0, 0.5, 1.3, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.5, 1.0, 1.6, 0.1); onF(w, "cyl", K4.stone, 0, 1.45, 1.3, 0.1, 1.3);
         if(P.awn && f === 0 && w.a1face === "z+"){ var L = 2*Math.max(w.half[0], w.half[2]);   // the shop front: a striped awning over the window
           for(var s = 0; s < 5; s++) kq(w, "box", s % 2 ? 0xF5F0E4 : P.awn, w.spawn.x + (s - 2)*L/5, w.spawn.y + 1.75, w.spawn.z + w.half[2] + 0.55, L/5, 0.12, 1.2, -0.35, 0, 0); } });
-      y += fh; }
-    var r = gable(y, 2*hx, 2*hz, 5.0, 4, false, 2, P.rc || K4.roof, P.rcD || K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
+      sts.push(st); y += fh; }
+    // U-83 L20 (nave, P.nave): the ridge runs along z (P.rh high), and flying buttresses (decor) down both x sides: a cream stone
+    // buttress pier on the ground storey, a pinnacle on it, an arch bar up to the top storey's wall (they fall with the walls they ride)
+    var r = gable(y, 2*hx, 2*hz, P.rh || 5.0, 4, !!P.nave, 2, P.rc || K4.roof, P.rcD || K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
+    if(P.nave){ var nb = Math.max(2, Math.round(2*hz/4)), bh = y*0.55, bo = 1.7;
+      [1, -1].forEach(function(e){ for(var b = 0; b < nb; b++){ var bz = -hz + 2*hz*(b + 0.5)/nb, bx = e*(hx + bo);
+        var h0 = H.near(sts[0].piers, e*hx, bz), h1 = H.near(sts[sts.length - 1].piers, e*hx, bz);
+        kd(h0, "box", 0xD2C6AE, bx, bh/2, bz, 1.0, bh, 1.3); kd(h0, "box", 0xE4DAC6, bx, bh*0.33, bz, 1.25, 0.35, 1.55);
+        kd(h0, "cone", 0x4A586A, bx, bh + 1.1, bz, 0.9, 2.2, 0.9);                                                                                  // pinnacle
+        bar(h1, 0xE4DAC6, bx, bh - 0.4, bz, e*(hx + 0.12), y - 1.4, bz, 0.4); } }); }                                                           // flying arch
     // the brick chimney (to 19 m) is decor riding the roof: as a ground member it stood alone after the house fell (and held 1/4 of its mass)
     if(P.chimney){ var cx = P.chimney, cz = -hz*0.45; kd(r[1], "box", K4.brickD, cx, y + 4.0, cz, 1.5, 8.0, 1.5); kd(r[1], "box", K4.stone, cx, y + 8.3, cz, 1.8, 0.6, 1.8); kd(r[1], "box", K4.dark, cx, y + 8.62, cz, 1.0, 0.05, 1.0); }
     // U-83 L17 (malt house): P.vents = x of conical malt-kiln vents on the ridge (decor riding the roof: a brick drum, a slate cone, a cap)
@@ -1018,20 +1030,23 @@
   var CORE_CS = 0.18, HEAD_CS = 0.36;   // shaft: a hollow brick tower; the clock room twice as heavy per m3 (bells, clockwork)
   MEMBERS.g7uCsCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_CS, hide:true, shatter:2.5 }); MATS.g7uCsCore = MATS.bk || MATS.concrete;
   MEMBERS.g7uCsHead = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*HEAD_CS, hide:true }); MATS.g7uCsHead = MATS.bk || MATS.concrete;
+  var K19 = { wood:0x7A5232, woodD:0x4E3420, iron:0x3A3632, rope:0xC8B48A, sack:0xD8C08A };   // U-83 L19 grain hoist (P.hoist)
+  var K20 = { stone:0xE4DAC6, stoneD:0xD2C6AE, rose:0x3B5B78, gold:0xE6B84C, shade:0x3A3430 };   // U-83 L20 minster towers (P.minster)
   V5_PARTS.g7uClockSpire = function(P){
     var n0 = blocks.length, hx = P.hx || 4.0, hz = P.hz || 4.5, gh = P.gh || 6.0, Hs = P.hs || 34, ns = P.ns || 4, hh = P.hh || 6.0, rh = P.rh || 6.0;
-    var chp = P.chp || 8, n = P.cols || 3, bg0 = P.bg0 || 161, k, t;
+    var chp = P.chp || 8, n = P.cols || 3, bg0 = P.bg0 || 161, k, t, MS = !!P.minster, wc = MS ? K20.stone : K11.brick;
+    var tc = MS ? K20.stoneD : K11.stone;   // U-83 L20: cream stone walls take darker stone trims (courses, buttresses, quoins)
     var sx = 2*hx - 0.4, sz = 2*hz - 0.4, cx = sx/n, cz = sz/n, sh = (Hs - gh)/ns;
     var base = addBlock(0, -0.25, 0, 2*hx + 1.4, 0.5, 2*hz + 1.4, "base", {anchor:true}); kd(base, "box", K11.stoneD, 0, 0.1, 0, 2*hx + 1.2, 0.2, 2*hz + 1.2);
     var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"open", mat:"brick", wall:"bkw",
-      split:[1, 1], dk:0.5, tp:K11.brickD, td:K11.brickD, tw:K11.brick });
-    g.walls = openSkin(g, K11.brick);   // U-83: decor walls (the tower tips on its far piers, no wall fins)
+      split:[1, 1], dk:0.5, tp:MS ? K20.stoneD : K11.brickD, td:MS ? K20.stoneD : K11.brickD, tw:wc });
+    g.walls = openSkin(g, wc);   // U-83: decor walls (the tower tips on its far piers, no wall fins)
     // U-83 L18 (gate keep): P.pierKey = own member key for the ground piers (a copy of their brick member, same hp / TNT ladder) so that
     // L.layer7 { keys:[P.pierKey], n } acts on these piers only (one layer per BLAST, damage kept), not on the other buildings' bk piers
     if(P.pierKey){ var pk0 = g.piers[0].key; MEMBERS[P.pierKey] = MEMBERS[P.pierKey] || Object.assign({}, MEMBERS[pk0]); MATS[P.pierKey] = MATS[P.pierKey] || MATS[pk0];
       g.piers.forEach(function(p){ p.key = P.pierKey; p.def = MEMBERS[P.pierKey]; }); }
     g.piers.forEach(function(p){ kd(p, "box", K11.stoneD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);                     // plinth
-      for(var c = 0; c < 4; c++) kd(p, "ibox", K11.stone, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });   // quoins
+      for(var c = 0; c < 4; c++) kd(p, "ibox", tc, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });   // quoins
     g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), aw = Math.min(L*0.55, 1.8);
       onF(w, "box", K11.stone, 0, -hgt*0.1, aw + 0.3, hgt*0.58, 0.08);                                                                            // pointed-arch surround
       onF(w, "box", w.a1face === "z+" ? K11.shade : K11.glass, 0, -hgt*0.12, aw, hgt*0.52, 0.1);                                                  // door (z+) / window
@@ -1051,16 +1066,51 @@
             kd(hs, "box", K11.stone, px + ox, wy, pz + oz, X ? 0.06 : ww + 0.3, wh + 0.3, X ? ww + 0.3 : 0.06);
             kd(hs, "box", K11.glass, px + ox*1.4, wy, pz + oz*1.4, X ? 0.06 : ww, wh, X ? ww : 0.06);
             kd(hs, "cone", K11.stone, px + ox, wy + wh/2 + 0.45, pz + oz, X ? 0.1 : ww + 0.3, 0.9, X ? ww + 0.3 : 0.1); } }                         // pointed head
-        kd(H.near(cs, f[0]*sx/2, f[1]*sz/2), "box", K11.stone, f[0]*(ex + 0.05), y0 + 0.2, f[1]*(ez + 0.05), X ? 0.3 : sx + 0.6, 0.4, X ? sz + 0.6 : 0.3); });   // course
-      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ kd(H.near(cs, q2[0]*sx/2, q2[1]*sz/2), "ibox", K11.stone, q2[0]*(sx/2 + 0.15), y0 + h/2, q2[1]*(sz/2 + 0.15), 0.9, h, 0.9); });   // buttresses
+        kd(H.near(cs, f[0]*sx/2, f[1]*sz/2), "box", tc, f[0]*(ex + 0.05), y0 + 0.2, f[1]*(ez + 0.05), X ? 0.3 : sx + 0.6, 0.4, X ? sz + 0.6 : 0.3); });   // course
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ kd(H.near(cs, q2[0]*sx/2, q2[1]*sz/2), "ibox", tc, q2[0]*(sx/2 + 0.15), y0 + h/2, q2[1]*(sz/2 + 0.15), 0.9, h, 0.9); });   // buttresses
     }
-    var y = gh;
-    for(k = 0; k < ns; k++){ var cs = section(y, sh, "g7uCsCore", 1 + k, K11.brick); skin(cs, y, sh, true, K11.brick); y += sh; }
+    var y = gh, secs = [];
+    for(k = 0; k < ns; k++){ var cs = section(y, sh, "g7uCsCore", 1 + k, wc); skin(cs, y, sh, true, wc); secs.push({ cs:cs, y0:y });
+      if(P.hoist){ var dc = H.near(cs, 0, sz/2);   // U-83 L19: a timber loading door on the z+ middle column of every section (decor)
+        kd(dc, "box", K11.stone, 0, y + sh*0.45, sz/2 + 0.27, cx*0.62, sh*0.6, 0.06); kd(dc, "box", K19.wood, 0, y + sh*0.45, sz/2 + 0.31, cx*0.5, sh*0.52, 0.08);
+        kd(dc, "box", K19.woodD, 0, y + sh*0.45, sz/2 + 0.36, 0.12, sh*0.52, 0.04); kd(dc, "box", K19.woodD, 0, y + sh*0.18, sz/2 + 0.4, cx*0.7, 0.18, 0.5); }
+      y += sh; }
+    // U-83 L20 (P.rose = +1 / -1: the side of the gap to the twin tower): the west front between the two towers as DECOR riding this
+    // tower (not a member, the towers stay free): a cream screen P.roseW wide, set back 0.4 m from the z+ face, from the ground to
+    // 0.8 x the shaft, a pointed gable on it, the middle portal at the foot and a round rose window (blue glass, gold tracery) up high
+    if(P.rose){ var rs = P.rose, rw = P.roseW || 3.4, rx = rs*(sx/2 + 0.12 + rw/2), rzf = sz/2 - 0.4, rtop = gh + (Hs - gh)*0.8, ry = gh + (Hs - gh)*0.62;
+      var gp = H.near(g.piers, rs*hx, hz), pw3 = Math.min(rw*0.62, 2.2);
+      kd(gp, "box", K20.stone, rx, gh/2, rzf, rw + 0.2, gh, 0.4);                                                                                  // screen, ground storey
+      kd(gp, "box", tc, rx, gh*0.42, rzf + 0.22, pw3 + 0.3, gh*0.8 + 0.2, 0.06);                                                                   // portal surround
+      kd(gp, "box", K20.shade, rx, gh*0.4, rzf + 0.26, pw3, gh*0.76, 0.06);                                                                        // middle portal
+      kd(gp, "cone", tc, rx, gh*0.8 + 0.7, rzf + 0.24, pw3 + 0.3, 1.4, 0.08);                                                                      // pointed head
+      secs.forEach(function(sc){ var y1 = Math.min(sc.y0 + sh, rtop); if(y1 <= sc.y0) return; var hs2 = H.near(sc.cs, rs*sx/2, sz/2);
+        kd(hs2, "box", K20.stone, rx, (sc.y0 + y1)/2, rzf, rw + 0.2, y1 - sc.y0, 0.4);
+        kd(hs2, "box", tc, rx, sc.y0 + 0.2, rzf + 0.22, rw + 0.2, 0.4, 0.06);                                                                   // course
+        if(ry >= sc.y0 && ry < sc.y0 + sh){ var rr = Math.min(rw*0.42, 1.6);
+          kd(hs2, "cyl", tc, rx, ry, rzf + 0.22, 2*rr + 0.5, 0.1, 2*rr + 0.5, Math.PI/2, 0, 0);                                                   // stone ring
+          kd(hs2, "cyl", K20.rose, rx, ry, rzf + 0.27, 2*rr, 0.1, 2*rr, Math.PI/2, 0, 0);                                                         // glass
+          for(var sp = 0; sp < 4; sp++) kd(hs2, "box", K20.gold, rx, ry, rzf + 0.33, 0.12, 2*rr, 0.06, 0, 0, sp*Math.PI/4);                       // tracery
+          kd(hs2, "cyl", K20.gold, rx, ry, rzf + 0.34, rr*0.5, 0.08, rr*0.5, Math.PI/2, 0, 0); }
+        if(rtop > sc.y0 && rtop <= sc.y0 + sh){ var ga = Math.atan2(2.2, rw/2), gl = Math.hypot(2.2, rw/2) + 0.3;                               // the gable on top
+          [1, -1].forEach(function(e){ kd(hs2, "box", tc, rx + e*rw/4, rtop + 1.1, rzf, gl, 0.5, 0.5, 0, 0, -e*ga); });
+          kd(hs2, "box", K20.stone, rx, rtop + 0.7, rzf, rw*0.5, 1.4, 0.4); } }); }
     bgSet(n0, bg0);
     // the clock room (bg0 + 1): heavier core columns, a cream stone block bulging 0.3 m, a clock on each face, a cornice; then the spire (decor)
     var n1 = blocks.length, hd = section(y, hh, "g7uCsHead", 1 + ns, K11.stone);
     skin(hd, y, hh, false, K11.stone);
-    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], hst = H.near(hd, f[0]*sx/2, f[1]*sz/2), e = (X ? sx : sz)/2 + 0.42;
+    if(MS) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], hst = H.near(hd, f[0]*sx/2, f[1]*sz/2), e = (X ? sx : sz)/2 + 0.2, L = X ? sz : sx;
+      [-1, 1].forEach(function(a){ var u = a*L*0.2, lw = Math.min(L*0.22, 1.5), lh = hh*0.62, ly = y + hh*0.46;   // U-83 L20: two tall louvred belfry lancets a face
+        kd(hst, "box", K20.stoneD, X ? f[0]*e : u, ly, X ? u : f[1]*e, X ? 0.08 : lw + 0.4, lh + 0.3, X ? lw + 0.4 : 0.08);
+        kd(hst, "box", K20.shade, X ? f[0]*(e + 0.03) : u, ly, X ? u : f[1]*(e + 0.03), X ? 0.08 : lw, lh, X ? lw : 0.08);
+        for(var lv = 0; lv < 5; lv++) kd(hst, "box", K20.stoneD, X ? f[0]*(e + 0.08) : u, ly - lh*0.4 + lv*lh*0.2, X ? u : f[1]*(e + 0.08), X ? 0.08 : lw, 0.14, X ? lw : 0.08);
+        kd(hst, "cone", K20.stoneD, X ? f[0]*e : u, ly + lh/2 + 0.6, X ? u : f[1]*e, X ? 0.1 : lw + 0.4, 1.2, X ? lw + 0.4 : 0.1); });
+      kd(hst, "box", K20.stoneD, X ? f[0]*(e + 0.05) : 0, y + hh - 0.3, X ? 0 : f[1]*(e + 0.05), X ? 0.3 : sx + 0.5, 0.5, X ? sz + 0.5 : 0.3); })   // parapet band
+    else if(P.hoist) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], hst = H.near(hd, f[0]*sx/2, f[1]*sz/2), e = (X ? sx : sz)/2 + 0.32;
+      if(f[1] === 1){ kd(hst, "box", K11.stone, 0, y + hh*0.45, e, sx*0.42, hh*0.72, 0.08); kd(hst, "box", K19.wood, 0, y + hh*0.45, e + 0.05, sx*0.34, hh*0.64, 0.1);   // the top hatch
+        for(var pl = -1; pl <= 1; pl++) kd(hst, "box", K19.woodD, pl*sx*0.1, y + hh*0.45, e + 0.11, 0.08, hh*0.64, 0.04); }
+      else kd(hst, "cyl", K11.stone, X ? f[0]*e : 0, y + hh*0.5, X ? 0 : f[1]*e, 1.8, 0.12, 1.8, X ? 0 : Math.PI/2, 0, X ? Math.PI/2 : 0); })   // round vents
+    else [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], hst = H.near(hd, f[0]*sx/2, f[1]*sz/2), e = (X ? sx : sz)/2 + 0.42;
       kd(hst, "box", K11.stoneD, X ? f[0]*(e - 0.1) : 0, y + hh/2, X ? 0 : f[1]*(e - 0.1), X ? 0.2 : sx + 0.6, hh - 0.4, X ? sz + 0.6 : 0.2);    // bulge panel
       kd(hst, "cyl", K11.gold, X ? f[0]*(e + 0.02) : 0, y + hh*0.5, X ? 0 : f[1]*(e + 0.02), 4.3, 0.1, 4.3, X ? 0 : Math.PI/2, 0, X ? Math.PI/2 : 0);   // gold ring
       clockFace(hst, X ? f[0]*(e + 0.02) : 0, y + hh*0.5, X ? 0 : f[1]*(e + 0.02), f[0], f[1], 3.8); });
@@ -1084,14 +1134,32 @@
       kd(top, "box", cuD, 0, y + 0.7 + lh, 0, sx*0.9, 0.25, sz*0.9);
       kd(top, "sph", cu, 0, y + 0.8 + lh, 0, sx*0.78, (rh - lh)*1.1, sz*0.78);                                                                      // dome
       kd(top, "box", K11.brickD, sx*0.3, y + 0.6 + lh + 1.4, -sz*0.3, 0.9, 2.8, 0.9); kd(top, "box", K11.stone, sx*0.3, y + 0.6 + lh + 2.9, -sz*0.3, 1.1, 0.3, 1.1);   // flue
+    } else if(P.hoist){   // U-83 L19 (grain hoist): a slate gable (ridge along z) over a brick gable fill, and a timber hoist hood over the
+      // z+ hatch: a beam out 3 m, a pulley wheel, a rope and a grain sack (decor, same members)
+      var rise = rh*0.6, y0 = y + 0.6, ang = Math.atan2(rise, sx/2), pw2 = Math.sqrt(rise*rise + sx*sx/4) + 0.5;
+      kd(top, "box", K11.brick, 0, y0 + rise*0.32, 0, sx*0.62, rise*0.64, sz);
+      [1, -1].forEach(function(s){ kd(top, "box", K11.slate, s*sx/4, y0 + rise/2, 0, pw2, 0.3, sz + 1.0, 0, 0, -s*ang); });
+      kd(top, "box", K11.slateD, 0, y0 + rise + 0.05, 0, 0.4, 0.3, sz + 1.1);                                                                          // ridge
+      var hy = y0 + rise*0.4, hz2 = sz/2;
+      kd(top, "box", K19.woodD, 0, hy, hz2 + 1.0, 0.45, 0.45, 3.4); bar(top, K19.woodD, 0, hy - 0.1, hz2 + 2.4, 0, hy - 2.2, hz2 + 0.3, 0.25);           // beam + strut
+      [1, -1].forEach(function(s){ kd(top, "box", K11.slate, s*0.75, hy + 1.05, hz2 + 1.5, 1.7, 0.18, 3.0, 0, 0, -s*0.55); });                         // hood
+      kd(top, "cyl", K19.wood, 0, hy - 0.5, hz2 + 2.5, 1.0, 0.25, 1.0, 0, 0, Math.PI/2); kd(top, "box", K19.iron, 0, hy - 0.5, hz2 + 2.5, 0.5, 0.15, 0.15);   // pulley
+      kd(top, "box", K19.rope, 0, hy - 3.3, hz2 + 2.98, 0.07, 5.6, 0.07); kd(top, "box", K19.sack, 0, hy - 6.4, hz2 + 2.98, 0.8, 1.0, 0.6);           // rope + sack
+    } else if(MS){   // U-83 L20 (minster): a tall slender slate spire with stone ribs and crockets up its four corners (decor, same members)
+      var sh2 = rh - 0.6, sw = Math.min(sx, sz)*0.86;
+      kd(top, "cone", K11.slate, 0, y + 0.6 + sh2/2, 0, sw, sh2, sw);
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ var r0 = sw*0.5*0.72;
+        bar(top, K20.stone, q2[0]*r0, y + 0.6, q2[1]*r0, 0, y + 0.6 + sh2, 0, 0.18);                                                               // rib
+        for(var cr = 1; cr <= 4; cr++){ var fr2 = cr/5.2; kd(top, "ibox", K20.stone, q2[0]*r0*(1 - fr2), y + 0.6 + sh2*fr2, q2[1]*r0*(1 - fr2), 0.36, 0.36, 0.36); } });   // crockets
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ kd(top, "cone", K11.slateD, f[0]*(sx/2)*0.42, y + 2.2, f[1]*(sz/2)*0.42, f[0] ? 0.8 : 1.3, 2.8, f[0] ? 1.3 : 0.8); });   // lucarnes
     } else {
     kd(top, "cone", K11.slate, 0, y + 0.6 + (rh - 0.6)/2, 0, sx + 0.4, rh - 0.6, sz + 0.4);                                                          // spire
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ kd(top, "cone", K11.slateD, f[0]*(sx/2)*0.45, y + 1.9, f[1]*(sz/2)*0.45, f[0] ? 0.9 : 1.4, 2.4, f[0] ? 1.4 : 0.9); });   // lucarnes
     }
-    if(!P.copper) [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ var px = q2[0]*(sx/2 + 0.1), pz = q2[1]*(sz/2 + 0.1);
+    if(!P.copper && !P.hoist) [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ var px = q2[0]*(sx/2 + 0.1), pz = q2[1]*(sz/2 + 0.1);
       kd(H.near(hd, q2[0]*sx/2, q2[1]*sz/2), "icyl", K11.stone, px, y + 1.0, pz, 0.9, 0.8, 0.9);
       kd(H.near(hd, q2[0]*sx/2, q2[1]*sz/2), "rcone", K11.slate, px, y + 2.6, pz, 1.0, 2.4, 1.0); });                                              // pinnacles
-    kd(top, "box", K11.gold, 0, y + rh + 0.5, 0, 0.12, 1.4, 0.12); kd(top, "sph", K11.gold, 0, y + rh, 0, 0.45, 0.45, 0.45);                          // finial
+    if(!P.hoist){ kd(top, "box", MS ? K20.stone : K11.gold, 0, y + rh + 0.5, 0, 0.12, 1.4, 0.12); kd(top, "sph", MS ? K20.stone : K11.gold, 0, y + rh, 0, 0.45, 0.45, 0.45); }         // finial
     bgSet(n1, bg0 + 1);
     return { w:2*hx + 2, d:2*hz + 2 };
   };

@@ -1316,3 +1316,61 @@
 ## 2026-12-19 PREP (31): không có việc mới — dừng
 - Tag `cg-good-20261219-185222-31048-7830` đã gộp (Already up to date). ws-unity có thêm `59b3ebab`/`fc69df6c` (U-83 L17 (g)/(i) chỉ đo, chưa vào tag) → không gộp.
 - U-83 L17 chờ Lead chọn hướng (bỏ toà xanh hoặc hạ tháp ~30 m, report §8). U-61c / U-97 / U-77d chờ đo Unity. U-74 chờ Lead; U-94a sau L30; U-98 blocked → lượt build.
+
+## 2026-12-19 PREP (32): `U-83` L18 Gate Keep dựng web + xuất `L18.json` (`0edad361`, chưa Unity)
+- STATE `commit_awaiting_verdict: none`, tag `cg-good-20261219-185222-31048-7830` đã gộp. Lead 16:4x cho PREP chuẩn bị levelgen L17–L20 → làm L18 (L17 chờ Lead chọn hướng, cần Unity).
+- Đổi: `g7u.js` `g7uClockSpire` thêm `P.gate` (chỉ khi có cờ; L11/L16/L17 không đổi): 2×2 trụ góc `pw` 3 m key riêng `g7uGkPier`, xà `dk` 1.2, vòm nhọn + song sắt (decor), thân đá, lỗ châu mai + răng cưa thay mặt đồng hồ.
+  `levels.js` slot 18: T (0, −2) 10×8, gh 13, hs 34 hh 5 rh 7; G1 (−11.5, −2) / G2 (11.5, −2) 7×10 ns 3 fh 4.2; `layer7 {keys [g7uGkPier], n 2}`, `rcKeep` (vết nứt web), base T `force: 1` (key không thuộc ladder), 28 TNT.
+- Lời giải 3 đợt (15 TNT): 3+3 TNT hai trụ x+ → BLAST (nứt, 1.1 %) → lặp → T đổ +x đè G2 (73 %) → 3 TNT G1:z+ [1] → 98.8 %.
+  Web: check 0 fail, đứng yên 0 bond, far 16.4 (pad 18), spread 20 TB 98.6 min 93.9. 1 đợt rải 28 TNT (4 trụ + 2 nhà gác) 8.8 % (trụ chỉ nứt).
+  Cách khác: 6 TNT chỉ trụ x+ trước ×2 đợt + G1 → 99.1; đổ z+ (trụ trước) ra quảng trường 64.5 rồi G1 + G2 → 98.7 (18 TNT) → khó chỉ ở "nổ lại cùng trụ", không ép hướng.
+  occ45 (info): ở 45° G2 (web) / G1 (unity-old) che trụ sau; trụ x+ trước lộ.
+- Lượt build kiểm trên Unity (refresh force + vào Play lại vì JSON cache):
+  1. Compile (không đổi C#). Mở L18 từ Home: dáng tháp cổng, vòm xuyên z, khung Plan x 0.05–0.95 y 0.10–0.90.
+  2. `layer7`: sau đợt 1 trụ x+ còn ≈ ½ hp (Sim l7max/l7d), đợt 2 gãy; `waves` 3 = đúng 3 đợt của lời giải (đợt rải là thua) — xem có cần nới.
+  3. Dấu hiệu nứt: Unity chưa port `rcKeep` (web lane D) → sau đợt 1 trụ trông y nguyên? Nếu vậy ghi việc art Gemini (tint/nứt theo `hp/l7max` cho key layer7), phiếu §8.
+  4. P+B 3 đợt ≥ 10 lượt (lời giải mẫu ≥ 9/10, TB ≥ 88); bot thường/mù `U-97` nhắm 30–50 % thắng lần đầu. Bot > 50 %: pierTnt 3 → 4; < 30 %: hạ pierTnt hoặc thêm đợt.
+- Pipeline: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u18.html 18`; probe từng đợt `/tmp/cbwt/probe/probe.js` (WAVES=json).
+
+## 2026-12-19 PREP (33): `U-83` L19 Granary Wharf dựng web + xuất `L19.json` (`4c631af3`) + sửa `NetUp` (`5eaee227`) — chưa Unity
+- Tag `cg-good-20261219-185222-31048-7830` đã gộp (Already up to date). L18 xong ở PREP (32) → làm L19 (Lead: PREP chuẩn bị levelgen L17–L20).
+- **`Game.cs` `NetUp` (C#, cần compile):** trước đây mỗi khối keep có một rào 2.4 m dựng ở `y 1.2` (mặt đất). Rào của các khối phía xa, và của các khối tầng trên, mọc ngay trong toà xanh, nên collider tĩnh có thể đẩy tầng trệt (làm hỏng K ngay khi BLAST).
+  Bản mới: gom khối keep thành từng toà (Bounds giãn 1 m chạm nhau thì gộp, kể cả `kbase`), mỗi toà một rào 2.4 × 0.3 m, cách mặt toà quay về bãi 0.75 m, dài hơn mặt đó 1 m. Mặt chọn theo `|dz|·ex ≥ |dx|·ez` (toà dài lộ mặt dài). Chỉ có collider, chưa có hình (như cũ).
+- `g7u.js`: `g7uClockSpire` `P.hoist` (cửa bốc hàng gỗ trên cột giữa z+ mỗi đoạn; phòng đỉnh: cửa sập gỗ z+, lỗ thông gió tròn 3 mặt còn lại; mái hồi đá đen dọc z + chòi cần trục: dầm, ròng rọc, dây, bao hạt; bỏ tháp chuông nhọn/chóp nhỏ/chóp vàng). `g7uBrickHouse` `P.brittle` (key `g7uGwPier`/`g7uGwWall` = gạch shatter 3.5). Cả hai chỉ bật khi có cờ: L11/L15/L16/L17/L18 không đổi.
+- `levels.js` slot 19: T (−11, −3) 8×9 cols 3 hs 33 hh 5 rh 7; W1 (0, −4) 8×10, W2 (9, −4.5) 7×9, ns 3 fh 5 brittle; K keep6 (2, **6**) floors 3 cx 5 cz 2 "the hospital" (lối đi W1–K **2.7 m**; phiếu ghi 3.5); pad (0, −1) r 18; `'*'` base `force: 1` (key cột kho không thuộc ladder); 22 TNT; ftip = bài học phiếu.
+- Web (không có Net, vì web `netPlan` chỉ dựng rào theo trục x): check 0 fail, đứng yên 0 bond, far 17.3 (pad 18). Lời giải 4 TNT T:x+ [1] cho 98.5 % ở đợt 1, rải 20 lượt TB 96.9, thấp nhất 94.4 (20/20 thắng đợt 1). Đổ sai z+ (4 TNT) 51 %, K 0 %. Cột trước x+ [0] 3 lượt: 1/3 K 3 %.
+  **K không Net trên web ≈ 0 %** (lối đi 3.7 m: 0/10; 2.2 m: 0.3 % ở 3/8) → web không tái hiện được mảnh văng. Phải đo trên Unity (maxFrag 60).
+- Lượt build kiểm trên Unity (refresh force + vào Play lại vì JSON cache):
+  1. Compile `NetUp`. Mở L19 từ Home: thẻ Unlocked Safety Net (`IntroDef net at 19`) hiện 1 lần, chip Net sáng, bấm BLAST dựng rào. Đếm GameObject "net" = 1, nằm ở z ≈ 6 − 2.3 − 0.75 ≈ 2.95, x ≈ −4.9…8.9. Toà xanh K 0 % sau 8 s đứng yên khi rào đã dựng (rào cũ có làm hỏng không thì so trên L15/L17 nếu tiện).
+  2. Khung Plan x 0.05–0.95 y 0.10–0.90 (tháp 45 m + K). Dáng tháp nâng hạt: chòi cần trục nhô z+, cửa gỗ dọc thân.
+  3. P+B lời giải 4 TNT T:x+ [1] **có Net** ≥ 10 lượt: 10/10 thắng, TB ≥ 90, K ≤ 1 %. **Không Net** ≥ 10 lượt: đích K TB 1–5 %, OOPS 2–4/10.
+     Không Net mà K luôn 0 %: thu lối đi (K z 6 → 5.5 → 5), hoặc W hs cao hơn (ns 3 → 4). Luôn OOPS: nới (K z 6 → 7). Có Net mà K > 1 %: hạ W ns 3 → 2 (phiếu §8). Không đổi chiều cao rào.
+  4. Bot thường (U-57) 80–90 % thắng lần đầu. Gemini kiểm phần nhìn của rào (hiện chỉ có collider, không thấy lưới thì người chơi không hiểu bài học → mở việc art, phiếu §8).
+- Pipeline: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u19.html 19`; đo K từng lượt `/tmp/cbwt/p19/kp.js` (WAVES=json), biến thể `/tmp/cbwt/p19/var.js <tên> '<js sửa L>'`.
+
+## 2026-12-19 PREP (34): `U-83` L20 Twin Spire Minster dựng web + xuất `L20.json` (`0d117c07`), sửa selector bid chữ+số, xuất lại plan L17/L18/L19 (`acb64744`) — chưa Unity
+- STATE `commit_awaiting_verdict: none`, tag `cg-good-20261219-185222-31048-7830` đã gộp (Already up to date). Hai commit trên làm ở phiên PREP trước, lúc đó chưa kịp ghi notes; phần này ghi bù kế hoạch kiểm.
+- **Lỗi đã sửa (`build.js`, chỉ công cụ web):** selector theo toà `"<bid>:<sel>"` chỉ nhận bid một chữ, nên `"M2:z+"`, `"G1:z+"`, `"W2:z+"`, `"W1:z-"` rơi về selector thường (lấy cột z nhỏ nhất của MỌI toà) → `plan` trong JSON đặt TNT sai toà. Giờ nhận `[A-Z][0-9]*`.
+  Xuất lại: L17 `plan` 8 (đợt 2 giờ đúng M2 z+), web 99.4 %; L18 `plan` 15 (G1:z+ đúng), web 99.5 %; **L19 `plan` chỉ còn đợt 1 (4 TNT T:x+ [1])**, web 96 %: 7 TNT trong một đợt (khi W2:z+ đã đúng toà) làm OOPS bệnh viện trên web.
+  ⚠ Số Unity L17 18/20 và 3/5 ở `test-20261219-1854` đo bằng `plan[4..7]` CŨ (đợt 2 đặt sai toà). Đo lại L17 bằng plan mới trước khi so.
+- **L20 Twin Spire Minster (Boss đầu, `boss: true`, tier B, 30 TNT, `waves` 3, không thẻ giới thiệu):** 2 tháp đá kem 46 m (`g7uClockSpire` `P.minster`: cửa sổ nhọn tầng chuông, chóp đá đen thanh có gờ; W1 mang mặt tiền `P.rose`: bình phong, cổng giữa, cửa sổ hoa hồng) W1 (−5, 2) / W2 (5, 2); lòng nhà thờ gạch N (0, −10) 12×13 ns 4 (`g7uBrickHouse` `P.nave`: nóc dọc z, trụ bay); trường xanh K `keep6` (0, **14.5**) 4 tầng.
+  Cờ `minster`/`rose`/`nave` chỉ bật ở L20: L11/L15–L19 không đổi hình.
+  Bài: mặt đẹp z+ (nhìn thấy trước) là bẫy, đổ tháp lên trường = OOPS. Đúng là mặt sau z− (phải xoay camera): 4 TNT trụ giữa z− mỗi tháp → 2 chóp ngửa về sau đè lòng nhà thờ. Chỉ 1 tháp: lòng nhà thờ còn một nửa (suýt thắng).
+  Web: check 0 fail; lời giải 8 TNT z− hai tháp (đợt 1) 96.8 %, rải 20 lượt TB 96.6, thấp nhất 94.7, K 0; đổ sai z+ OOPS 4/5. 12 TNT (thêm 4 TNT trụ hông N) trong một đợt → OOPS trường 1/5, nên `sol` = chỉ đợt 1 (`solW` giữ 2 đợt: đợt 2 = N:x± [0]).
+- Lượt build kiểm trên Unity (refresh force + vào Play lại vì JSON cache):
+  1. Compile (lượt này 0 đổi C#; `NetUp` từ PREP 33 vẫn chờ compile). Console sạch.
+  2. **L17:** chơi lại bằng `plan` mới (đợt 1 = `plan[0..3]` trụ giữa x+ của T, đợt 2 = `plan[4..7]` M2 z+ đúng toà) ≥ 10 lượt; ghi số, so với 18/20 cũ (đo bằng plan sai). Nếu 10/10 hai lần liền → chốt.
+  3. **L18 / L19:** theo PREP (32)/(33) ở trên; L19 `plan` giờ chỉ 4 TNT (đợt 1), đợt 2 W2:z+ người chơi tự đặt nếu cần.
+  4. **L20:** mở từ Home → thẻ chọn booster Boss (`Overlays.PreLevel` boss), băng Boss + chip toà xanh (`KeepRules`). Khung Plan Phone 1080×1920: 2 chóp 46 m + trường z 14.5 trong x 0.05–0.95, y 0.10–0.90 (Plan nhìn từ z+, mặt tiền phía trước).
+     Dáng: mặt tiền + cửa sổ hoa hồng giữa hai tháp, trụ bay dọc lòng nhà thờ, không mảnh nào lơ lửng; bond đứng yên 8 s = 0 gãy.
+     P+B `plan` (8 TNT z− hai tháp, đợt 1) ≥ 10 lượt: 10/10 thắng, TB ≥ 90, K ≤ 5 % (`keepMax` 0.05). Đổ sai z+ 4 TNT/tháp ≥ 5 lượt: phải OOPS đa số. Một tháp: không đạt 85 %.
+     Driver P+B chạm theo `plan` (vị trí thế giới) nên mặt sau đặt được không cần xoay; bot mù (U-97) chỉ chạm từ góc mở màn → thấp, đúng ý Boss (cổng phiếu L20 25–35 %), ghi số, không sửa vì thế.
+     Lệch: Unity K > 5 % ở lời giải → dời K z 14.5 → 16 (pad r 18 còn chỗ?) hoặc giảm `shove` W 2.5 → 2; không đạt 85 % → `pierTnt` W 4 → 5. Đổ sai z+ không OOPS → K z 14.5 → 13.
+- Pipeline: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u20.html 20`; probe `/tmp/cbwt/p20*/`.
+
+## 2026-12-19 PREP (35): gỡ xung đột wt-claude ↔ ws-unity (`5c485e60`) — lý do các lượt Claude 22:xx "skip"
+- STATE `commit_awaiting_verdict: none`. Gộp tag mới `cg-good-20261219-212501-22657-25707` → xung đột `levels.js`, `g7u.js`, `L18.json`: L18 Gate Keep có **hai bản dựng song song** (PREP 32 `P.gate` 2×2 trụ, vs lượt build `2db6868a`/`ef8562d5` `P.pierKey` 9 trụ đã PASS + skin `U-43` slot 18 dựa trên nó).
+- Gỡ: **giữ bản ws-unity cho L18** (khối, `pierKey`, rules, lời thoại); bỏ đường `P.gate` (K18, `MEMBERS.g7uGkPier` tĩnh, vòm, lỗ châu mai). Giữ L19/L20 + màu đá `P.minster` (`tw/tp/td` qua `wc`).
+- Xuất lại kiểm: **khối L17/L18/L19/L20 trùng hệt** bản trước gộp (diff JSON chỉ khác `plan`/`web`). L18 chỉ đổi `plan` đợt 3: G1:z+ giờ là trụ mặt trước G1 (i 57, z 3) thay vì mặt sau (i 56, z −7) — nhờ sửa selector ở `acb64744`; web 95.9 % (trước 97.5).
+- `git merge-tree ws-unity HEAD` sạch → relay gộp được.
+- Lượt build kiểm thêm (ngoài PREP 33/34): L18 P+B 3 đợt bằng `plan` mới (đợt 3 = `plan[6..8]` G1 trước) vài lượt, xác nhận vẫn thắng như `test-20261219-2125` (Đ2 81.3 %). Skin slot 18 không đổi (khối không đổi). Bỏ qua mục L18 ở PREP (32) — bản `P.gate` không còn.
