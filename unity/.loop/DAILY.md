@@ -311,3 +311,42 @@
 2026-12-19 21:24 | gemini | U-43/U-45 | done | unity: [U-43/U-45] art: skin L18 Gate Keep + lớp vết nứt layer7 + chơi mù L18 + m�
 2026-12-19 21:36 | claude | 1d15d033 | pass | chấm PASS: L1–5 5/5 thắng Đ1, L18 vết nứt layer7 đúng (unity/.loop/reports/test-20261219-2125.md); MCP cuối lượt ok
 2026-12-19 21:31 | claude | cg-good-20261219-212501-22657-25707 | pass | chấm PASS (unity/.loop/reports/test-20261219-2125.md)
+2026-12-19 21:31 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 21:37 | gemini | - | idle | MERGED=0; U-43 L18 vừa PASS (cg-good-20261219-212501-22657-25707); mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2 / L19-20 mới hay phiếu U21-25, R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30 để nhường thẳng lượt build cho Claude (U-83); MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 21:36 | gemini | - | idle | không có commit code
+2026-12-19 21:36 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 21:40 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude vừa skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 21:40 | gemini | - | idle | không có commit code
+2026-12-19 21:41 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 21:45 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude vừa skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 21:46 | gemini | - | idle | không có commit code
+2026-12-19 21:46 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 21:50 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude vừa skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 21:51 | gemini | - | idle | không có commit code
+2026-12-19 21:51 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 21:55 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude vừa skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 21:55 | gemini | - | idle | không có commit code
+2026-12-19 21:55 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 22:00 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude vừa skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 22:00 | gemini | - | idle | không có commit code
+2026-12-19 22:00 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 22:05 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude vừa skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 22:05 | gemini | - | idle | không có commit code
+2026-12-19 22:06 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 22:10 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude vừa skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 22:11 | gemini | - | idle | không có commit code
+2026-12-19 22:11 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 22:15 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude đang skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 22:15 | gemini | - | idle | không có commit code
+2026-12-19 22:16 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 22:20 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude đang skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 22:21 | gemini | - | idle | không có commit code
+2026-12-19 22:21 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 22:25 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude đang skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 22:25 | gemini | - | idle | không có commit code
+2026-12-19 22:25 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 22:30 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude đang skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 22:30 | gemini | - | idle | không có commit code
+2026-12-19 23:3x | claude | build | ok | MERGED=10 compile 0 lỗi; đo Unity L17 6/10, L18 2/5+3 chưa xong, L19 0/10 (Net 1/5), L20 1/5 → report, chưa sửa; MCP cuối lượt: ok
+2026-12-19 23:02 | claude |  | done | loop: nhật ký lượt claude (build U-83 đo L17–L20)
+2026-12-19 23:23 | gemini | cg-good-20261219-230239-780-9636 | pass | chấm PASS (unity/.loop/reports/test-20261219-2305.md)

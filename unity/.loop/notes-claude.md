@@ -1375,6 +1375,11 @@
 - `git merge-tree ws-unity HEAD` sạch → relay gộp được.
 - Lượt build kiểm thêm (ngoài PREP 33/34): L18 P+B 3 đợt bằng `plan` mới (đợt 3 = `plan[6..8]` G1 trước) vài lượt, xác nhận vẫn thắng như `test-20261219-2125` (Đ2 81.3 %). Skin slot 18 không đổi (khối không đổi). Bỏ qua mục L18 ở PREP (32) — bản `P.gate` không còn.
 
+## 2026-12-19 22:3x–23:3x BUILD (MERGED=10, PREP 32–35): compile + đo Unity L17–L20, 0 đổi code
+- Compile force 0 lỗi (`NetUp` đã vào). Driver P+B mới: report `research-20261219-u83-L17-L20-unity.md` §1 (có `drv_net`; screenshot làm editor Pause → `isPaused = false`).
+- L17 6/10 (plan đúng). L18 2/5 thắng Đ2, 3/5 chưa xong (G1 chết trước Đ3). **L19 0/10 không Net, 1/5 có Net; L20 1/5**: toà đổ cả khối lên K, hướng đổ Unity ngẫu nhiên (TNT gần tâm trụ). Thử L19 K z 8.5: 1/5 → trả lại.
+- Lượt kế: L20 TNT mép z− trụ / thêm trụ; L19 W ns 2 hoặc K z ≥ 11; L18 plan Đ3 trỏ khối còn đứng. Mỗi bản ≥ 10 lượt.
+
 ## 2026-12-19 PREP (36): `U-83` L17 dựng lại theo concept (2) của Lead — tháp 30 m (`db413ebd`, chưa Unity)
 - STATE `commit_awaiting_verdict: none`, tag `cg-good-20261219-212501-22657-25707` đã gộp (Already up to date). Report mới nhất `test-20261219-2125` PASS (L18 skin).
 - QUEUE U-83: Lead 20:4x chọn hướng (2) cho L17, "chấm L18 xong → dựng lại L17 trong PREP". Làm việc đó.
