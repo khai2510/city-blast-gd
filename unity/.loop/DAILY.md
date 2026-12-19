@@ -264,3 +264,4 @@
 2026-12-19 15:08 | claude |  | done | loop: claude handoff U-83 L16 Terminus Hotel (dựng + kiểm một phần; Play thật 2/
 2026-12-19 15:28 | gemini | cg-good-20261219-150828-64487-3108 | pass | chấm PASS (unity/.loop/reports/test-20261219-1511.md)
 2026-12-19 15:50 | gemini | U-43 | done | unity: [U-43] art: skin L16 Terminus Hotel (dựng đứng vòm cửa mọi slot, gạch �
+2026-12-19 15:56 | claude | cfb378dd | pass | test cfb378dd PASS: L1–5 5/5 Đ1 94.28–100 %, khung 6/6, L16 skin flatKdCyl=0, MockAds cổng đúng; MCP ok (reports/test-20261219-1550.md)
