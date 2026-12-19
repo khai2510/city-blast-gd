@@ -273,3 +273,5 @@
 2026-12-19 16:48 | claude | 6ec961a0 | test | chấm U-100a PASS (unity/.loop/reports/test-20261219-1641.md); mcp cuối lượt: ok (CityBlastU duy nhất)
 2026-12-19 16:49 | claude | cg-good-20261219-164140-77174-16 | pass | chấm PASS (unity/.loop/reports/test-20261219-1641.md)
 2026-12-19 17:25 | claude | U-83 | done | L16 chốt 10/10 TB 96.3 (Play thật, khung đạt); L17 Brewery Yard dựng, web đạt, Unity 8/10 chưa chốt; compile PREP U-61c/U-97/U-77d 0 lỗi; mcp cuối lượt: ok (CityBlastU duy nhất), Edit mode, 0 lỗi console
+2026-12-19 17:25 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-164921-52640-25065-claude
+2026-12-19 17:25 | claude | U-83 | done | unity: [U-83] handoff: L16 chốt, L17 Brewery Yard WIP (Unity 8/10), compile PREP U-61c/U
