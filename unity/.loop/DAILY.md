@@ -247,3 +247,4 @@
 2026-12-19 12:51 | claude | - | idle | không có commit code
 2026-12-19 13:04 | gemini | U-101 | done | unity: [U-101] art: bỏ mây 3D bay ngang màn hình (CityBackdrop), đóng U-96/U-99/U-1
 2026-12-19 13:15 | claude | f1858a57 | test | PASS U-101: compile sạch, L1–5 P+B ×2 10/10 thắng Đ1, khung 5/5 lọt, 0 Cloud GO (L1–5, L16 xoay 180°); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 13:12 | claude | cg-good-20261219-130420-94680-30770 | pass | chấm PASS (unity/.loop/reports/test-20261219-1304.md)
