@@ -218,7 +218,7 @@ namespace CityBlast
             var tPocket = UI.Img("tnt", dock.transform, "ui-bar-track-dark");
             tntCard = tPocket.rectTransform;
             UI.Place(tntCard, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(82f, 48f), new Vector2(0, 0.5f));
-            var tIc = UI.Img("ic", tntCard, "ic-boosts");
+            var tIc = UI.Img("ic", tntCard, "ic-tnt");
             tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
             UI.Place(tIc.rectTransform, new Vector2(0, 0.5f), new Vector2(6, 0), new Vector2(30, 30), new Vector2(0, 0.5f));
             tntN = UI.Txt("n", tntCard, "0", 21, Color.white, true, TextAnchor.MiddleCenter);

@@ -1049,7 +1049,7 @@ namespace CityBlast
             return m;
         }
 
-        // U-43 / U-75: Architectural material & color polish for L1-15 + parent material map for seamless fragment matching (L1-36)
+        // U-43 / U-75: Architectural material & color polish for L1-17 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
             activeSim = sim;
@@ -1069,6 +1069,7 @@ namespace CityBlast
             bool isDomeOpera = slot == 14 && lvlName.IndexOf("Opera", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isFireHall = slot == 15 && lvlName.IndexOf("Fire", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isTerminusHotel = slot == 16 && lvlName.IndexOf("Terminus", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isBreweryYard = slot == 17 && lvlName.IndexOf("Brewery", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -1388,7 +1389,33 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.04f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
                     }
                 }
-                else if (slot >= 1 && slot <= 16 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isBreweryYard && m.def.hide && k == "g7uCsCore")
+                {
+                    // L17 Brewery Yard brewhouse brick shaft (T, 64 cores): rich Victorian brown-red brick debris + deep terracotta walls, warm gold-cream stone pilasters & deep reflective lancet windows (U17/2-ART.md)
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xCC, 0x72, 0x5E), 0.08f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA6, 0x45, 0x32), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEB, 0xD9, 0xB2), -1f, 0.04f);
+                    }
+                }
+                else if (isBreweryYard && m.def.hide && k == "g7uCsHead")
+                {
+                    // L17 Brewery Yard heavy verdigris copper cupola & clock room (T, 16 cores): warm cream stone debris + matte aged copper patina (#3E826C/#4E947E, distinct from bright blue keep), burnished brass bezel/finial & dark charcoal clock hands
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xE8, 0xD9, 0xB8), 0.90f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0xB8, 0xAB), 0.06f, Hex32(0x3E, 0x82, 0x6C), -1f, 0.06f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xA3, 0xCE, 0xC2), 0.06f, Hex32(0x4E, 0x94, 0x7E), -1f, 0.08f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x8F, 0x78), 0.06f, Hex32(0x9E, 0x40, 0x2E), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xC8, 0x9B, 0x3C), -1f, 0.18f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.05f, Hex32(0x34, 0x3A, 0x46), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.04f, Hex32(0xE4, 0xD2, 0xAA), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.04f, Hex32(0xEE, 0xDF, 0xBC), -1f, 0.04f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 17 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -2086,6 +2113,73 @@ namespace CityBlast
                                     RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.07f, Hex32(0xC6, 0x5B, 0x38), -1f, 0.03f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.07f, Hex32(0x8E, 0x3C, 0x24), -1f, 0.03f);
                                 }
+                            }
+                        }
+                    }
+                    else if (isBreweryYard) // L17 Brewery Yard (U-43, U-83, U17/2-ART.md): deep red-brown brick brewhouse (T) + warm malt kilns (M1/M2) w/ timber roofs & conical patina vents; blue keep (K) untouched
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xCC, 0xB4), 0.92f);
+                            if (m.go != null && bid == "T")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xE2, 0xD0, 0xA8), -1f, 0.04f);
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            skin = bid == "T"
+                                ? GetSkinMat("tx-stone", Hex32(0xE8, 0xD6, 0xAE), 0.92f)
+                                : GetSkinMat("tx-stone", Hex32(0xE0, 0xD4, 0xBE), 0.92f);
+                            if (m.go != null && bid == "T")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEC, 0xDC, 0xB6), -1f, 0.04f);
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (bid == "T")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xC6, 0x6E, 0x5A), 0.08f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA6, 0x45, 0x32), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5A, 0x3E, 0x2E), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xE2, 0xD0, 0xA8), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEC, 0xDC, 0xB6), -1f, 0.04f);
+                                }
+                            }
+                            else if (bid == "M1")
+                            {
+                                // Right malt kiln M1: warm sunlit amber-terracotta brick
+                                skin = GetSkinMat("tx-brick", Hex32(0xE6, 0xA6, 0x88), 0.10f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x46, 0x6E, 0x8B), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEC, 0xE0, 0xC6), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                // Rear malt kiln M2: slightly deeper kiln-baked brick to separate depth from M1
+                                skin = GetSkinMat("tx-brick", Hex32(0xD2, 0x8A, 0x70), 0.08f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x46, 0x6E, 0x8B), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEC, 0xE0, 0xC6), -1f, 0.04f);
+                                }
+                            }
+                        }
+                        else if (k == "g7uShin")
+                        {
+                            // Malt kiln timber pitched roofs + conical kiln vent caps (U17/2-ART.md: roof #9A5B36, patina & stone vents)
+                            skin = GetSkinMat("tx-wood", Hex32(0x96, 0x5A, 0x36), 0.50f, 0.54f, 0.03f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x93, 0x83), 0.06f, Hex32(0x9E, 0x60, 0x3A), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x66, 0x3B, 0x22), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x8F, 0x81, 0x6E), 0.06f, Hex32(0xD6, 0xC7, 0xB2), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xA3, 0xCE, 0xC2), 0.06f, Hex32(0x4A, 0x8A, 0x76), -1f, 0.06f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0xC2, 0xB5), 0.06f, Hex32(0x3E, 0x7E, 0x6A), -1f, 0.06f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0xA8, 0x4E, 0x38), -1f, 0.04f);
                             }
                         }
                     }

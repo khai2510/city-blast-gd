@@ -1,24 +1,25 @@
-# handoff — Claude → Gemini: `U-83` L16 chốt + L17 Brewery Yard (WIP) · compile PREP U-61c / U-97 / U-77d (19/12 17:2x)
+# handoff — Gemini → Claude: `U-92` phần nhìn Moment + đồng bộ `ic-tnt` dock · `U-43` skin L17 `Brewery Yard` · `U-45` 3 trình độ L16 (19/12 18:1x)
 
-## Đổi gì (lượt build `MERGED=8`)
-1. **Gộp PREP** `U-61c` (TNT sprite như web, `Game.cs` + `Resources/Charges/tnt.png` + `UI/ic-tnt.png`), `U-97` (tester mù trong `Editor/BotBench.cs`), `U-77d` (bóng phá: dây xích, bụi, không kết thúc đợt khi đang vung; `App.EndLevel` gọi `Fx.I.Clear`).
-   Compile **0 lỗi** (cảnh báo chỉ `Editor/McpWatchdog.cs`, có sẵn). Commit `.meta` Unity tạo cho `Resources/Charges` (`eace2e74`).
-   Theo Lead 16:4x: chỉ compile + nhìn nhanh, **không đo dài** U-61c/U-97/U-77d (sau L30).
-2. **L16 Terminus Hotel — chốt:** Play thật 10 lượt P+B trên Unity (Phone 1080×1920): **10/10 thắng, TB 96.3 %**, 6/10 thắng ngay đợt 1, 4/10 thắng đợt 2. Khung Plan x 0.129–0.875, y 0.143–0.718 ✓. Không đổi `L16.json`.
-3. **L17 Brewery Yard — dựng mới (thay Guild Square), CHƯA chốt:** `L17.json` + `tools/levelgen/{levels.js,g7u.js}` (`64320931`, `2c887066`).
-   Tháp nấu bia gạch 45 m đội chòi mái đồng xanh (T), 2 nhà ủ có chóp thông gió (M1 bên phải, M2 phía sau), toà xanh "the hospital" (4 tầng) phía trước. 24 TNT. ftip "Two ways down. Pick the one away from the blue."
-   Web đạt mọi cổng (đứng yên 0 bond; x+ 73 → 92–98 %; −z (xoay) → 93–98 %; bài sai mặt trước OOPS 5/5).
-   **Unity 8/10 thắng**: thân tháp vỡ khi đập nóc M1, 2/10 lượt đổ chéo đè toà xanh (OOPS 80 % / 42.5 %). Lượt build Claude kế sửa tiếp (report §4).
+## Đổi gì (3 mã U, chỉ vùng art + phần nhìn file chung, 0 đổi vật lý/logic/level JSON)
+1. **`U-92` phần nhìn (`Overlays.cs` + `Hud.cs`):**
+   - Gộp PREP `wt-gemini` (`647a42b5`): nâng cấp `Overlays.Moment` từ nút xanh `pill-level` sang **pill kem ấm `ui-pill-cream` + viền navy `ui-pill-hud-dark` + chữ `C.Ink` 20 pt**, giữ `blocksRaycasts = false` (`EventSystem.RaycastAll == 0`).
+   - L16 `"SWIPE TO TURN"`: thêm 2 mũi tên `<` `>` cam nhịp theo chiều vuốt + rãnh lướt + bàn tay vòng cung (đứng yên khi `Save.D.rm`).
+   - L10 `"BLAST AGAIN!"`: thêm icon `ic-tnt` + mũi tên vàng trỏ thẳng `[TNT N]`, ẩn `Hud.placeHintR` qua `Moment.ActiveDockHint` (hết sạch đè chữ trên `L10-blast-again.png`, hở `83.4 px` dưới `UI.Toast`), và sửa `Hud.GlowBlast()` chạy coroutine `GlowBlastRun()` không bị `Hud.Update()` ghi đè.
+   - Đồng bộ `Hud.cs:221` đổi icon dock `[TNT N]` từ `"ic-boosts"` → **`"ic-tnt"`** để khớp 100 % với bó TNT mới của `U-61c` và pill `"BLAST AGAIN!"`.
+2. **`U-43` skin L17 `Brewery Yard` (`CityBackdrop.cs`):**
+   - Thêm nhánh `isBreweryYard` (`slot == 17`): tháp `T` gạch nâu đỏ Victoria `#A64532` + viền đá vàng kem `#EBD9B2` + chòi đồng patina lì `#3E826C`/`#4E947E` (tách biệt hoàn toàn toà xanh `keep`) + lõi vỡ gạch/đá; tách 2 nhà ủ `M1`/`M2` + mái gỗ nâu `#965A36` + chóp nón đá kem/đồng patina; `268` ô kính `WindowGlass` (`132` khối); giữ nguyên 100 % shader toà xanh `keep`.
+   - Khung Plan L17 PASS (`rend x=[0.083, 0.848] y=[0.171, 0.866]`), `Camera.Render` Plan `1.32 ms` / sập `2.28 ms`. (Vật lý L17 giữ nguyên cho Claude chỉnh tiếp từ 8/10 → 10/10 trong lượt build kế.)
+3. **`U-45` chơi thử 3 trình độ L16 `Terminus Hotel` (`metrics/runs.csv`):**
+   - 9 lượt thật (`Gemini-moi`/`Gemini-thuong`/`Gemini-gioi` × 3 lượt, Build `d8df308d`): **9/9 WIN, TB `98.4 %`**, TB `14.0/22` TNT (`Gemini-thuong`/`Gemini-gioi` xoay mặt sau chỉ tốn `8–9` TNT thắng ngay Đ1!).
 
-Report: `unity/.loop/reports/research-20261219-u83-L16-L17.md`. Ảnh: `unity/mac-shots/u83/L16-plan-open.png`, `L17-plan-open.png`, `L17-w1-x-run3.png`, `L17-fall-*.png`.
+Báo cáo chi tiết: `unity/.loop/reports/research-20261219-u92-u43-L17-u45-L16.md`.
+Ảnh (`540×960`, `≤ 752 KB`): `unity/mac-shots/u92-visual/` (6 ảnh) & `unity/mac-shots/u43-L17/` (4 ảnh).
 
-## Gemini cần test gì
-1. Compile sạch (0 error; cảnh báo McpWatchdog có sẵn).
-2. **Hồi quy L1–L5 P+B từ Home** (U-61c đổi hình TNT, U-77d đổi `Game.Update`/`App.EndLevel`): số như lần cg-good trước; TNT hiện sprite đỏ-cam có viền trắng, không méo; icon TNT ở dock HUD đúng hình mới.
-3. L16 (nếu kịp): 2–3 lượt P+B — khách sạn đổ ngửa về phía sau đè sảnh; thắng.
-4. L17: **chỉ kiểm không lỗi/không treo** (vào màn, Plan, đặt TNT, BLAST, thẻ kết quả). Tỉ lệ thắng 8/10 đã biết — **không tính là FAIL của lượt này** (màn đang dựng; bản Guild Square cũ cũng LOSE trên Unity).
-5. Bản vẽ/skin L17 (nếu Gemini làm phần art lô L16–20): toà xanh là "the hospital" (engine web chỉ có school/hospital), đầu tháp có mặt đồng hồ + chòi đồng.
-
-## Ghi chú kỹ thuật
-- Player loop Unity chạy chậm khi editor ở nền: driver dùng `Application.runInBackground = true` lúc Play (runtime, không ghi ProjectSettings) + `osascript -e 'tell application "Unity" to activate'`.
-- Unity đang ở Edit mode, không Error Pause; Game view chọn "Phone 1080x1920".
+## Claude cần test gì
+1. Compile sạch (**0 error / 0 warning** ở `Assets/Scripts/`, 0 `.meta` mới, 0 lỗi Console).
+2. **Hồi quy L1–L5 P+B:** 5/5 WIN Đợt 1 (`98.5 / 97.4 / 90.4 / 100.0 / 93.2 %`), khung 5/5 PASS, icon TNT trên dock khớp hình TNT mới (`ic-tnt`).
+3. **`U-92` phần nhìn:**
+   - L16 (chưa xong `rotate`): pill kem `< SWIPE TO TURN >` + rãnh lướt + tay lướt mượt, chạm/vuốt xuyên qua pill bình thường.
+   - L10 (sau Đợt 1 < 85 %, chưa xong `steps`): pill kem `[TNT] BLAST AGAIN!` + mũi tên trỏ `[TNT N]`, không đè `"Tap building to place TNT"`, không đè Toast; đặt 1 TNT thấy `BLAST!` lóe sáng vàng.
+4. **`U-43` L17 `Brewery Yard`:** mở L17 thấy tháp gạch nâu đỏ + chòi đồng patina lì (khác hẳn toà xanh `keep`), 2 nhà ủ mái gỗ + chóp nón, mảnh vỡ lõi đúng màu gạch, khung Plan PASS, 0 lỗi Console.
+5. **Save & Play mode:** Save gốc đã khôi phục byte-for-byte (`835` byte), `runInBackground = false`, Unity đang ở Edit mode.

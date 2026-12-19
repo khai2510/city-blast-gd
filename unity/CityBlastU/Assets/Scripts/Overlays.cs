@@ -1619,7 +1619,7 @@ namespace CityBlast
             }
             else
             {
-                var ic = UI.Img("ic", bg.transform, "ic-boosts");
+                var ic = UI.Img("ic", bg.transform, "ic-tnt");
                 ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
                 UI.Place(ic.rectTransform, new Vector2(0f, 0.5f), new Vector2(19f, 0f), new Vector2(21f, 21f), new Vector2(0.5f, 0.5f));
                 UI.Stretch(tx.rectTransform, 35f, 1f, 14f, 2f);
