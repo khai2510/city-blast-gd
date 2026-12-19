@@ -640,7 +640,8 @@ const U19 = {
   tip: '', dud: 'Not yet. Drop the hoist onto the warehouses!',
   ftip: 'Rubble flies. Raise the Safety Net before you BLAST.',
   // T:x+ floor 0 = the hoist's right piers, z descending: [0] front, [1] mid, [2] back; W2:z+ [0] [1] = the far warehouse's front piers
-  sol: U19w1.concat(U19w2), solW: [U19w1, U19w2],
+  // sol = wave 1 only (Unity's plan): with "W2:z+" resolved right (build.js, 19/12) the 7 TNT in one BLAST OOPSed the hospital on the web
+  sol: U19w1, solW: [U19w1, U19w2],
   pad: { dx: 0, dz: -1, r: 18 },
   u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L19: at 45° W1 / K can hide the x+ piers (Gemini U-44 19/12); the opening view (yaw 0) shows them, as L15' }
 };
