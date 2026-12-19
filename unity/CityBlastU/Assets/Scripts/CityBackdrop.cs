@@ -288,30 +288,35 @@ namespace CityBlast
                 }
             }
 
-            // U-43 / layer7: show crisp cracks & scorch on surviving multi-wave piers (both m.mr & kd children, zero GC, only updates when hp changes)
+            // U-43 / layer7 & concrete damage: show crisp cracks & chipped edges on surviving damaged piers/blocks (zero GC, only updates when hp changes)
             if (activeSim != null)
-                SyncLayer7Damage(activeSim);
+                SyncStructuralDamage(activeSim);
         }
 
-        void SyncLayer7Damage(Sim sim)
+        void SyncStructuralDamage(Sim sim)
         {
-            if (sim.L == null || sim.L.layer7Keys == null || sim.L.layer7Keys.Count == 0 || sim.blocks == null)
+            if (sim.L == null || sim.blocks == null)
                 return;
-            if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+            var l7 = sim.L.layer7Keys;
+            bool hasL7 = l7 != null && l7.Count > 0;
             var blocks = sim.blocks;
             for (int i = 0; i < blocks.Count; i++)
             {
                 var m = blocks[i];
-                if (m == null || m.dead || m.def == null || m.go == null) continue;
-                if (!sim.L.layer7Keys.Contains(m.def.key)) continue;
+                if (m == null || m.dead || m.keep || m.prop || m.anchor || m.def == null || m.go == null) continue;
+                if (m.def.hide || m.def.key == "tank") continue;
                 float maxHp = m.l7max > 0f ? m.l7max : (m.d != null ? m.d.hp : 0f);
-                if (maxHp <= 0f) continue;
+                if (maxHp <= 0f || m.hp >= maxHp) continue;
+                bool isL7 = hasL7 && l7.Contains(m.def.key);
                 float dmgFrac = Mathf.Clamp01(1f - m.hp / maxHp);
-                if (dmgFrac < 0.05f) continue;
-                float visCrack = Mathf.Clamp01(0.32f + dmgFrac * 1.10f);
-                if (layer7CrackApplied.TryGetValue(m, out float prev) && Mathf.Abs(prev - visCrack) < 0.04f)
+                if (dmgFrac < (isL7 ? 0.05f : 0.12f)) continue;
+                float visCrack = isL7
+                    ? Mathf.Clamp01(0.42f + dmgFrac * 1.15f)
+                    : Mathf.Clamp01(0.26f + dmgFrac * 1.10f);
+                if (layer7CrackApplied.TryGetValue(m, out float prev) && Mathf.Abs(prev - visCrack) < 0.05f)
                     continue;
                 layer7CrackApplied[m] = visCrack;
+                if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
                 var mrs = m.go.GetComponentsInChildren<MeshRenderer>(false);
                 for (int r = 0; r < mrs.Length; r++)
                 {
@@ -320,7 +325,7 @@ namespace CityBlast
                     if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") continue;
                     kr.GetPropertyBlock(crackMpb);
                     Color baseCol = kr.sharedMaterial.color;
-                    crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), 0.30f * visCrack));
+                    crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), (isL7 ? 0.32f : 0.28f) * visCrack));
                     crackMpb.SetFloat("_Crack", visCrack);
                     kr.SetPropertyBlock(crackMpb);
                 }
@@ -2200,7 +2205,7 @@ namespace CityBlast
                             }
                         }
                     }
-                    else if (isBreweryYard) // L17 Brewery Yard (U-43, U-83, U17/2-ART.md): deep red-brown brick brewhouse (T) + warm malt kilns (M1/M2) w/ timber roofs & conical patina vents; blue keep (K) untouched
+                    else if (isBreweryYard) // L17 Brewery Yard (U-43, U-83 concept 2, U17/2-ART.md): deep red-brown brick brewhouse (T, 30 m) w/ matte aged copper patina roof & vent cupola + warm malt kilns (M1/M2) w/ timber roofs; blue keep (K) untouched
                     {
                         string bid = m.d != null ? (m.d.bid ?? "") : "";
                         if (k == "base")
@@ -2221,9 +2226,12 @@ namespace CityBlast
                         {
                             if (bid == "T")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xC6, 0x6E, 0x5A), 0.08f);
+                                // Tall brewhouse tower T (g7uBrickHouse ns 5): richer Victorian brown-red brick, warm cream-gold stone quoins/frames & reflective slate lancet glass
+                                skin = GetSkinMat("tx-brick", Hex32(0xB8, 0x5E, 0x4C), 0.14f);
                                 if (m.go != null)
                                 {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEC, 0xDC, 0xB6), -1f, 0.04f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA6, 0x45, 0x32), -1f, 0.04f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5A, 0x3E, 0x2E), -1f, 0.05f);
@@ -2254,16 +2262,32 @@ namespace CityBlast
                         }
                         else if (k == "g7uShin")
                         {
-                            // Malt kiln timber pitched roofs + conical kiln vent caps (U17/2-ART.md: roof #9A5B36, patina & stone vents)
-                            skin = GetSkinMat("tx-wood", Hex32(0x96, 0x5A, 0x36), 0.50f, 0.54f, 0.03f);
-                            if (m.go != null)
+                            if (bid == "T")
                             {
-                                RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x93, 0x83), 0.06f, Hex32(0x9E, 0x60, 0x3A), -1f, 0.03f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x66, 0x3B, 0x22), -1f, 0.03f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0x8F, 0x81, 0x6E), 0.06f, Hex32(0xD6, 0xC7, 0xB2), -1f, 0.04f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0xA3, 0xCE, 0xC2), 0.06f, Hex32(0x4A, 0x8A, 0x76), -1f, 0.06f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0xC2, 0xB5), 0.06f, Hex32(0x3E, 0x7E, 0x6A), -1f, 0.06f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0xA8, 0x4E, 0x38), -1f, 0.04f);
+                                // Brewhouse tower T (30 m): cohesive matte aged copper patina roof (#3E826C) + oxidized verdigris cupola & dark bronze-patina fascia (distinct from sky-blue keep K)
+                                skin = GetSkinMat("tx-stone", Hex32(0x3E, 0x82, 0x6C), 0.94f, 0.56f, 0.06f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0xC2, 0xB5), 0.06f, Hex32(0x38, 0x78, 0x63), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA3, 0xCE, 0xC2), 0.06f, Hex32(0x4E, 0x94, 0x7E), -1f, 0.08f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0xB2, 0xA7), 0.06f, Hex32(0x30, 0x6A, 0x57), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x2B, 0x54, 0x46), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0x9E, 0x44, 0x32), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                // Malt kiln M1/M2 timber pitched roofs + conical kiln vent caps (U17/2-ART.md: roof #9A5B36, patina & stone vents)
+                                skin = GetSkinMat("tx-wood", Hex32(0x96, 0x5A, 0x36), 0.50f, 0.54f, 0.03f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x93, 0x83), 0.06f, Hex32(0x9E, 0x60, 0x3A), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x66, 0x3B, 0x22), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x8F, 0x81, 0x6E), 0.06f, Hex32(0xD6, 0xC7, 0xB2), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA3, 0xCE, 0xC2), 0.06f, Hex32(0x4A, 0x8A, 0x76), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0xC2, 0xB5), 0.06f, Hex32(0x3E, 0x7E, 0x6A), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0xA8, 0x4E, 0x38), -1f, 0.04f);
+                                }
                             }
                         }
                     }
