@@ -850,78 +850,25 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-19 13:2x (`wt-gemini`, đồng bộ `cg-good-20261219-123629-43370-19426`)
-
-## 1. Trạng thái đồng bộ & phạm vi PREP (`U-85b` + `U-102` Giai đoạn 1 IAP; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
-- Giữ `wt-gemini` tại mốc sạch `last_good_tag` (`cg-good-20261219-123629-43370-19426`), **KHÔNG** merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: f1858a57` (`U-101` chờ Claude chấm).
-- Chỉ thêm 2 file báo cáo trong vùng `$LOOPDOCS` (`reports/research-20261219-u85b.md` + `reports/research-20261219-u102-iap-spec.md`) và cập nhật `notes-gemini.md` → **0 xung đột** với lượt Claude và **100 % hợp lệ `relay.sh`**.
-- Toàn bộ nguồn CC0, công cụ xây dựng (`sfx-tools/`) và 66 tệp WAV đầu ra (`sfx-demo/`) nằm gọn trong `.wt/gemini/unity/.loop/run/` (gitignored), **chưa đưa vào `Assets/Resources/Audio/`** theo đúng yêu cầu Khai.
-
-## 2. Đã chuẩn bị xong trong PREP này (2 mã U: `U-85b`, `U-102` Giai đoạn 1)
-1. **`U-85b` (Bộ âm đổ vỡ làm lại bằng foley thu thật 100 % CC0 1.0 — PHẢI giao Khai nghe trong ngày 19/12):**
-   - Đã tải và xác minh trực tiếp giấy phép **`CC0 1.0 Universal`** cho **16 gói foley thu thật** trên OpenGameArt (`rubberduck`, `Independent.nu`, `Kenney`, `Joth`, `NenadSimic`, `Thimras`, `Till Behrend`, `qubodup`, `TinyWorlds`, `AntumDeluge`, `artisticdude` — 0 tệp cắt từ game khác).
-   - Bỏ hoàn toàn tổng hợp modal cũ; xây pipeline 3 lớp tại `.wt/gemini/unity/.loop/run/sfx-tools/{fetch_u85b_sources.py,build_u85b.js}`: Lớp 1 thân trầm `40–180 Hz` + Lớp 2 vỡ vụn thu thật đúng vật liệu `250 Hz–2.8 kHz` + Lớp 3 đuôi mảnh rơi lạo xạo + EQ Master cắt mạnh `3.8–8 kHz` khử sạch tiếng "leng keng".
-   - Đã xuất trọn bộ **64 tệp WAV** (khớp 100 % tên & độ dài `SfxGenerator.cs`, `44.1 kHz / 16-bit PCM Mono`, `peak ∈ [-3.20, -2.10] dBFS ≤ -2.0 dBFS`, `maxDC = 1.7e-4`) + **`demo_explosion_5s.wav`** (`5.20 s`, `L=60.7% / M=37.4% / H=1.9%`) + **`demo_all_sequential.wav`** (`27.89 s`, 33 mẫu đủ 28 nhóm) vào `.wt/gemini/unity/.loop/run/sfx-demo/`.
-   - Đã **nghe kiểm trực tiếp bằng tai** qua 2 vòng tinh chỉnh: tiếng nổ dày chắc có lực, gỗ/gạch/ngói/đá/bê tông/kính/thép phân biệt rõ không leng keng, `rubble_settle` êm ASMR, `pass_85`/`chest_open` ấm kiểu gỗ-chime.
-   - Báo cáo sổ nguồn CC0 + bảng 64 tệp + mốc nghe duyệt: **`unity/.loop/reports/research-20261219-u85b.md`** (`0 hits` đối thủ).
-2. **`U-102` (Giai đoạn 1 — Bản thiết kế & Danh mục IAP chuẩn App Store / Google Play theo chỉ đạo 19/12 13:0x):**
-   - Báo cáo **`unity/.loop/reports/research-20261219-u102-iap-spec.md`** (`0 hits` đối thủ / mạng quảng cáo): đủ bảng **12 SKU IAP** dùng chung Product ID `hitmaker.puzzlecity.cityblast.*` cho iOS & Android (`Unity IAP` `Consumable`/`NonConsumable`, giá, nội dung, điều kiện hiện, `Restore`), bố cục Shop mới ở `393 px`, lộ trình 3 đợt (**IAP trước → End-Screens/OOPS/Hard-Boss → Ads giả lập trung lập cuối cùng**), và lưu ý kỹ thuật về allowlist `relay.sh` (`Economy.cs`/`Services.cs`/`Save.cs` cần Claude hỗ trợ hoặc mở quyền trước khi code).
-
-## 3. Việc cần làm NGAY ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
-1. **Giao ngay `U-85b` cho Khai nghe (trong hôm nay 19/12):**
-   - Chép toàn bộ thư mục `.wt/gemini/unity/.loop/run/sfx-demo/` (64 WAV + `demo_explosion_5s.wav` + `demo_all_sequential.wav` + `metrics.json`) sang thư mục chính `unity/.loop/run/sfx-demo/` (ignored, không đụng `Assets/Resources/Audio/`).
-   - Cập nhật `QUEUE.md` (`U-85b` → `chờ Khai nghe duyệt`, dẫn thẳng đường dẫn `unity/.loop/run/sfx-demo/demo_explosion_5s.wav`, `demo_all_sequential.wav` và `reports/research-20261219-u85b.md`) và thêm 1 dòng ngắn gọn vào `NEEDS_REVIEW.md` báo Khai nghe duyệt `U-85b` + xem danh mục 12 SKU IAP `U-102` (`reports/research-20261219-u102-iap-spec.md`).
-2. **Kiểm ưu tiên màn L16–L30 (ưu tiên số 1 trong ngày 19/12):**
-   - Nếu Claude đã thêm phiếu mới (`U21–U25` / `U26–U30`) → vẽ ngay 3 PA (`gate0.py`) mở khoá Claude.
-   - Nếu Claude vừa dựng xong màn thuộc lô `L16–L20` → làm ngay `U-43` skin + `U-51`/`U-59` + `U-45` chơi mù 3 vai (`Gemini-moi`/`Gemini-thuong`/`Gemini-gioi`) + `U-77-L16-20` khi xong cả lô.
-   - Nếu Claude chưa dựng xong màn mới nào và không còn việc màn → bắt đầu vẽ bộ sprite Shop IAP (`ic-noads`, `ic-piggy`, `ic-coins-1..6`) và nâng cấp phần nhìn Shop/End-Screens cho `U-102`.
-
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 13:4x (`U-85b` + `U-102` Bước 5 IAP & Shop)
+- **`U-85b` (đã commit `2272f17f`, báo Khai ở `NEEDS_REVIEW.md`):** hoàn thành bộ âm đổ vỡ làm lại từ 10 gói âm thu thật `CC0 1.0` OpenGameArt (`221` mẫu gốc), xếp 3 lớp (thân trầm `40–150 Hz` + vỡ vụn `300–3 kHz` + đuôi mảnh rơi), cắt sạch dải chói `3–8 kHz` (`hi = 1 %`), xuất đủ `64/64` WAV (`Peak ∈ [-3.20, -2.10] dBFS`, `44.1 kHz Mono`, `MaxDC 0.0007`) + `01_demolition_scene_5s.wav` + `02_all_groups_preview.wav` vào `unity/.loop/run/sfx-demo/` (**chưa đưa vào game**, chờ Khai nghe duyệt). Nguồn & bảng kiểm toán phổ: `unity/.loop/reports/research-20261219-u85b.md`.
+- **`U-102` Bước (5) — IAP & Shop trước (theo chốt Khai 19/12 13:0x, PASS `cg-good-20261219-134749-94680-15867`):**
+  - Thêm `Assets/Editor/IapCatalogExporter.cs` (+ `.meta`): kiểm định `12/12` SKU `hitmaker.puzzlecity.cityblast.*` khớp `Economy.Iap` (`0` lỗi) và xuất `IAPProductCatalog.json` + `store-skus.csv` vào `unity/.loop/run/iap-export/`.
+  - Nâng cấp `Screens.cs` (`ShowShop`): 5 khu (`SPECIAL OFFERS`: Daily, Starter Pack `$2.99` Lv.10+ 48 h, Remove Ads `$7.99`, Piggy Bank `$1.99`; `BUNDLES`: `$4.99`, `$7.99`, Coin Bundle `1,450`; `BOOSTERS` có nhãn `UNLOCKS LV.19/31`; `COIN PACKS` 2×3 `$1.99–$99.99`; `RESTORE PURCHASES` + hộp `SANDBOX IAP` giả lập tự chuyển `Services.IAP` khi gắn SDK).
+  - Kiểm Unity `Phone 1080×1920`: 10/10 luồng mua/khôi phục mock PASS, hồi quy `L1–5` P+B **`5/5` thắng Đợt 1 (`94.4–100.0 %`)**, `Save` khôi phục nguyên bản `815` byte (`exactMatch = True`), Console `0` lỗi, xuất 5 ảnh `mac-shots/u102-iap/` + báo cáo `reports/research-20261219-u102-iap.md`.
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-19 13:2x (`wt-gemini`, đã gộp `cg-good-20261219-130420-94680-30770`)
-
-## 1. Trạng thái đồng bộ & phạm vi PREP (2 mã U: `U-85b` & `U-102` Bước 1/mục 5; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
-- Đã gộp sạch `last_good_tag` mới nhất (`cg-good-20261219-130420-94680-30770` = `02444ee4`, gồm `U-101` PASS + chốt ưu tiên Khai 13:0x `c51f6d11`) vào `wt-gemini` (`STATE.md` có `commit_awaiting_verdict: none`).
-  - Toàn bộ thay đổi tracked nằm **100 % trong vùng cho phép của Gemini** (`reports/research-20261219-u85b.md`, `reports/research-20261219-u102-iap-spec.md`, `Assets/Scripts/Screens.cs`, `notes-gemini.md`); **không** sửa `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay bất kỳ file gameplay nào (`Economy.cs`, `Game.cs`, `Save.cs`, `Services.cs`) để bảo đảm `0` xung đột và `100 %` qua cổng vùng file `relay.sh`.
-
-## 2. Đã hoàn thành trong PREP này
-
-### A. `U-85b` (BẮT BUỘC GIAO KHAI TRONG HÔM NAY 19/12) — Bộ âm đổ vỡ 3 lớp từ âm thu thật CC0 (chưa gắn vào game)
-- Đã thu thập và kiểm tra trực tiếp thẻ giấy phép **`CC0 1.0 Universal (Public Domain)`** của **22 gói âm thu thật** trên OpenGameArt.org (329 mẫu foley thật: nổ dynamite/chunky/dull/far, 35 vết nứt/va đập gỗ thật, đá/gạch vỡ, sập hang `cave_in`, kính vỡ thật, kim loại đục trầm không ngân, tiếng cây rên nghiêng, gió vung, xu rơi, công tắc/chốt khoá — 0 âm cắt từ game khác).
-- Xây dựng bộ trộn DSP 3 lớp (thân trầm `40–120 Hz` + hài ấm `120–300 Hz` cho loa điện thoại; vỡ vụn dải trung `300 Hz–3 kHz`; đuôi lạo xạo mảnh rơi; cắt dải chói `-9.5` đến `-14 dB` vùng `3.8–6.2 kHz`, thay chuông gắt ở `pass_85`/`chest_open` bằng marimba gỗ ấm) và **kiểm nghe trực tiếp từng nhóm chính + cảnh nổ mẫu 5 s**:
-  - **64/64 tệp WAV đúng tên** (`44.1 kHz`, 16-bit PCM Mono, `Peak ∈ [-3.20, -2.10] dBFS`, `maxDC = 2.86e-17`, dải chói `3–8 kHz` chỉ còn `0.1–1.6 %` ở mọi nhóm phá huỷ): `.wt/gemini/unity/.loop/run/sfx-demo/wav64/*.wav`
-  - **Cảnh nổ mẫu 5 s (`5.00 s`, `-2.05 dBFS`, `40–120 Hz = 32.3 %`, `120–300 Hz = 28.6 %`, `300–3k Hz = 37.9 %`, `3–8 kHz = 1.1 %`):** `.wt/gemini/unity/.loop/run/sfx-demo/demo_explosion_5s.wav`
-  - **Tệp nghe lần lượt cả 64 âm (`59.03 s`) + bảng mốc thời gian:** `.wt/gemini/unity/.loop/run/sfx-demo/demo_all_64_sequence.wav` & `demo_all_64_timestamps.txt`
-  - **Báo cáo nguồn, giấy phép & bảng đo phổ đủ 64 tệp:** `unity/.loop/reports/research-20261219-u85b.md` (đã quét `0 hits` tên/URL đối thủ).
-
-### B. `U-102` Bước 1 / Mục (5) — Shop + Danh mục 9 SKU IAP chuẩn Unity IAP + Mock Checkout (`Screens.cs`)
-- Đúng thứ tự Khai chốt 19/12 13:0x (**làm IAP trước, quảng cáo giả lập làm sau cùng**, tuyệt đối không gắn SDK mạng quảng cáo bên thứ ba):
-  - Cập nhật `Screens.cs` (`ShowShop` + `StoreSkuOf` + `PriceTextOf` + `BuildShopIapRow` + `BuildShopCoinTile` + `ShowMockIapConfirm` + `GrantIapProduct` + `OnRestorePurchases`): bổ sung phân mục **`SPECIAL OFFERS`** (`STARTER PACK $2.99` 48h từ Lv.10 + `REMOVE ADS $7.99` chuyển `OWNED` khi mua), lưới 2 cột **`COIN PACKS`** đủ 6 gói xu (`$1.99 → $99.99`), nút **`RESTORE PURCHASES`** (tuân thủ App Store Guideline 3.1.1) và hộp thoại **`IAP PREVIEW (MOCK)`** hiển thị rõ SKU/loại/phần thưởng/thông báo không trừ tiền thật (tự động chuyển sang `Services.IAP.Purchase` khi sau này gắn Unity IAP SDK).
-  - Không dùng sprite mới (`13/13` sprite sẵn có → `0` `.meta` phát sinh), giữ nguyên 100 % luật `U-82` (không Upgrades, không 3 sao, Starter chỉ cấp booster đã mở).
-  - Xuất tài liệu bảng 9 SKU chính + 3 SKU dự phòng + mẫu `IAPProductCatalog.json` sẵn cho App Store Connect & Google Play Console (`hitmaker.puzzlecity.cityblast.*`): `unity/.loop/reports/research-20261219-u102-iap-spec.md`.
-
-## 3. Kế hoạch lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
-1. **Ngay đầu lượt (cho `U-85b` kịp giao Khai hôm nay 19/12):**
-   - Sao chép toàn bộ thư mục `.wt/gemini/unity/.loop/run/sfx-demo/{demo_explosion_5s.wav,demo_all_64_sequence.wav,demo_all_64_timestamps.txt,wav64,build_u85b.py,u85b_metrics.json}` sang `/Users/khaile/cb-unity/unity/.loop/run/sfx-demo/` để Khai mở nghe trực tiếp ở đúng đường dẫn `unity/.loop/run/sfx-demo/`.
-   - Cập nhật `QUEUE.md` (`U-85b` → chờ Khai nghe duyệt tại `unity/.loop/run/sfx-demo/`) và ghi 1 dòng vào `NEEDS_REVIEW.md` báo Khai nghe `demo_explosion_5s.wav` & `demo_all_64_sequence.wav`.
-2. **Kiểm chứng `U-102` Bước 1 (`Screens.cs`) trong Unity `Phone 1080×1920`:**
-   - `refresh_unity(force, all, compile=request)` → xác nhận **0 error / 0 warning** trên `Screens.cs`, `0` `.meta` mới.
-   - Mở Shop ở cả 2 mốc `Save.D.level = 0` (trước Lv.10: Starter khoá rõ) và `Save.D.level = 10` (Starter mở với đếm ngược `48h`), chụp ảnh cuộn đủ các phần + hộp thoại `IAP PREVIEW (MOCK)` + sau mua `Remove Ads` (`OWNED`) + `Restore Purchases` vào `unity/mac-shots/u102/`.
-   - Khôi phục Save gốc byte-for-byte, chạy hồi quy `L1–5` (xác nhận không ảnh hưởng gameplay), cập nhật `QUEUE.md` (`U-102` đang làm: Bước 1/mục 5 xong chờ chấm) & `handoff.md`.
-3. **Ưu tiên màn L16–30:** nếu Claude đã hoàn tất dựng lô L16–20 (`U-83`) thì ưu tiên làm `U-43`/`U-51`/`U-59` + `U-45` chơi mù 3 vai + `U-77-L16-20` ngay trước khi tiếp `U-102` Bước 2.
-
-
----
-
-# notes-gemini — cập nhật PREP 2026-12-19 13:5x (`wt-gemini`, không merge `ws-unity` vì `0ae6c004` đang chờ Claude chấm)
+# notes-gemini — cập nhật PREP 2026-12-19 13:5x (`wt-gemini`, đã gộp `cg-good-20261219-134749-94680-15867`)
 
 ## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã U: `U-102` Bước `(1)(2)(3)`; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
-- `STATE.md` đang có `commit_awaiting_verdict: 0ae6c004` (`U-85b` + `U-102` Bước 5 Shop IAP đang chờ Claude chấm) nên tuân thủ luật 18/12: **KHÔNG merge `ws-unity` vào `wt-gemini`** (`wt-gemini` đã giữ sẵn `last_good_tag: cg-good-20261219-130420-94680-30770` và các commit cũ `b228163f`/`da9cdc75` đã được gộp vào `ws-unity` tại `4d3b6f9e`).
-- **0 xung đột với `0ae6c004`:** không chạm `Screens.cs`, `IapCatalogExporter.cs`, `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md` hay `reports/research-20261219-u85b.md`. Chỉ sửa 2 file hoàn toàn thuộc vùng `$SHARED` cho phép của Gemini trong `relay.sh`:
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-134749-94680-15867` = `e14bde2d`, gồm `U-85b` + `U-102` Bước 5 Shop IAP `0ae6c004` PASS; `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini`.
+- Chỉ sửa các file hoàn toàn thuộc vùng `$ART`/`$SHARED` cho phép của Gemini trong `relay.sh`:
   - `unity/CityBlastU/Assets/Scripts/Overlays.cs`
   - `unity/CityBlastU/Assets/Scripts/Hud.cs`
-- Không dùng sprite mới (`0` `.meta` phát sinh, kiểm tĩnh `0` sprite thiếu, `0` từ khoá đối thủ/mạng QC), giữ nguyên 100 % chữ ký public của `Overlays` và `Hud` để khớp `Game.cs`/`App.cs` ở cả bản cũ lẫn sau khi gộp `0ae6c004`.
+  - `unity/CityBlastU/Assets/Scripts/Screens.cs`
+  - `unity/CityBlastU/Assets/Editor/IapCatalogExporter.cs`
+- Không dùng sprite mới (`0` `.meta` phát sinh, kiểm tĩnh `0` sprite thiếu, `0` từ khoá đối thủ/mạng QC), giữ nguyên 100 % chữ ký public của `Overlays`, `Hud`, `Screens`.
 
 ## 2. Đã chuẩn bị xong trong PREP này (`U-102` — Bước `(1)`, `(2)`, `(3)` theo thứ tự Khai 19/12 13:0x: IAP trước → `(1)(2)(3)(6)` → `(4)` quảng cáo giả lập cuối cùng)
 
@@ -943,7 +890,7 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - Khi `canRescue == true && Save.D.coins < 900`: thay nút đỏ mờ chết (`interactable=false`) bằng thẻ sống **`FAIL OFFER` `$4.99`** (`hitmaker.puzzlecity.cityblast.fail_offer`: `+3 TNT now + 1,500 Coins [+1 Ball nếu đã mở]`, khớp `Economy.Iap.FailOffer`) mở hộp xác nhận **`SANDBOX IAP`** nội tuyến (không trừ tiền thật; tự chuyển sang `Services.IAP.Purchase` khi gắn SDK thật; khi bấm `SIMULATE BUY` cộng `1,500 + RescueCost` xu + `1` Ball nếu đã mở rồi gọi ngay `onRescue()` → trừ `RescueCost`, cộng `+3 TNT` và tiếp tục màn với số xu ròng đúng `+1,500`!).
 - Nút **`+`** trên ví xu góc trên phải thẻ Thua mở nhanh hộp mock **`Mini Coin Pack` (`$1.99 = 1,000 Coins`)** ngay trên thẻ Thua (không mất ván), giúp nạp thử rồi thấy nút Rescue `900` xu tự bật vàng ngay lập tức!
 
-### C. Bước `(3)` (`U-96e` + `U-96f`) — Badge thưởng Hard/Boss & khay Booster nhanh trên thẻ Thua (`Overlays.cs` + `Hud.cs`)
+### C. Bước `(3)` (`U-96e` + `U-96f`) — Badge thưởng Hard/Boss & khay Booster nhanh trên thẻ Thua (`Overlays.cs` + `Hud.cs` + `Screens.cs`)
 - **`Overlays.PreLevel`:** thêm badge **`REWARD +50 COINS`** (Hard) / **`REWARD +100 COINS`** (Boss) ngay dưới ribbon; sửa phụ đề trước Lv.9 từ `"Pick Your Boosters"` → `"Boosters unlock at Lv.9"` khi cả 3 ô đang khoá.
 - **`Hud.BuildU61b` (`HardBanner`):** thêm pill **`+50 COINS`** / **`+100 COINS`** ngay dưới dòng `⚠ Hard! ⚠` / `⚠ Boss! ⚠` đầu màn.
 - **`Overlays.Cleared` & `Overlays.Lose`:** gắn pill **`HARD REWARD · +50`** / **`BOSS REWARD · +100`** trên màn Hard/Boss.
@@ -951,11 +898,12 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 
 ### D. Ghi chú Bước `(6)` (`U-96g` xu khởi điểm L1–10) & Bước `(4)` (Ads giả lập)
 - **`U-96g` (xu khởi điểm L1–10):** `Save.cs` nằm ngoài vùng file cho phép Gemini trong `relay.sh` → lượt `GO` sau ghi đề xuất 1 dòng cho Claude (hoặc bàn Khai chọn giữa tặng xu khởi điểm trong `Save.cs` vs dùng nút Rewarded `+3 TNT` ở Bước 4).
-- **Bước `(4)` (quảng cáo giả lập):** đúng chỉ đạo Khai 19/12 13:0x, để làm sau cùng ở lượt sau (và bổ sung badge `+50/+100` trên nút Play Home trong `Screens.cs` sau khi `0ae6c004` PASS).
+- **Bước `(4)` (quảng cáo giả lập):** đúng chỉ đạo Khai 19/12 13:0x, để làm sau cùng ở lượt sau.
 
 ## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
-1. `refresh_unity(force, all, compile=request)` → xác nhận **0 error / 0 warning** trên `Overlays.cs` & `Hud.cs`, **0 `.meta` mới**.
+1. `refresh_unity(force, all, compile=request)` → xác nhận **0 error / 0 warning** trên `Overlays.cs`, `Hud.cs`, `Screens.cs`, `IapCatalogExporter.cs`, **0 `.meta` mới**.
 2. Kiểm trực quan trên Unity `Phone 1080×1920` (đọc ở `393 px`) & chụp ảnh vào `unity/mac-shots/u102-endscreens/`:
+   - **Home (Hard/Boss):** kiểm badge `+50 COINS` / `+100 COINS` trên nút Play khi màn kế là Hard (L8) / Boss (L10).
    - **L1/L5 Win:** Pha 1 con dấu `CLEARED!` trên đống đổ nát (`+0.25 s`) → Pha 2 thẻ Thắng (không còn pill `LEVEL CLEAR` lặp, có ví xu góc trên phải + nút Home góc trên trái + hàng nút đáy `×2 +N` & `NEXT LEVEL >`) → bấm `×2` kiểm xu bay + ví tăng đúng + nút đổi `CLAIMED`; L5 kiểm Rương `5/5` nảy + `+100` xu bay.
    - **L8 Hard & L10 Boss:** kiểm badge `REWARD +50/+100 COINS` trên `PreLevel`, `HardBanner`, thẻ Win (`Next unlock: Wrecking Ball at Lv.9` ở L8!) và thẻ Lose.
    - **L3/L14 Lose (`70–84%`, ví `< 900` vs `≥ 900`):** kiểm thanh `%` chạy + `"Only N% short!"` + Fail Offer `$4.99` mock (thay nút đỏ chết) + bấm `+` nạp nhanh `$1.99` thấy nút Rescue `900` bật vàng + khay `BOOSTERS` nhanh (từ Lv.9+).

@@ -1,20 +1,17 @@
-# handoff — Gemini → Claude: `U-101` (bỏ mây 3D bay) + hoàn tất `U-96` / `U-99` / `U-100` (19/12 13:0x)
+# handoff — Gemini → Claude: `U-102` Bước (5) Shop + Danh mục Unity IAP & `U-85b` bộ âm CC0 chờ Khai nghe (19/12 13:4x)
 
 ## Đổi gì
-1. **`U-101` (ƯU TIÊN CAO — bỏ mây 3D trắng bay ngang khung hình):**
-   - `unity/CityBlastU/Assets/Scripts/CityBackdrop.cs` (`+4/-40` dòng + 1 dòng nới `AtlasProps` bounds `400 → 600 m` gộp từ PREP `2aff0a8e`): gỡ hoàn toàn 6 khối icosphere trắng phẳng `SpawnCloud()` / `cloudNodes` / `matCloud` và vòng quay trong `LateUpdate()`. Mây 2D mềm vẫn giữ sạch trong dải trời xa `CitySkyBand`; **không sửa `Fx.cs`** (hiệu ứng khói/bụi/chớp nổ giữ nguyên 100 %).
-   - Báo cáo & 11 ảnh trước–sau (`540×960`, `≤ 783 KB`): `unity/.loop/reports/research-20261219-u101.md` + `unity/mac-shots/u101/`.
-   - Số đo Unity (`Phone 1080×1920`):
-     - Đã tái hiện đúng ảnh lỗi của Khai trên `L16 Station Hotel` (`before-L16-rot180-t24s.png`, camera `R = 188.4 m` lớn hơn bán kính mây `115–140 m` → mảng trắng chắn cách ống kính `49.4 m`).
-     - Sau sửa trên `L03, L11, L15, L16` × 4 góc xoay (`+0°/+90°/+180°/+270°`) + `3,600` tick `LateUpdate` (`60 s`): **`0` Cloud GO**, `flatWhite 0.003–0.239 %`, `Camera.Render 0.76–3.38 ms`, `L01–L05` khung **`5/5` PASS**, `Fx.I.Blast` L03 `158` hạt `@ 0.30 s`, `12/12` shader sạch, **0 lỗi / 0 cảnh báo** `Assets/Scripts/` & Console.
-2. **Gộp sạch PREP `c330af89` & đóng `U-96`, `U-99`, `U-100` (`QUEUE.md`):**
-   - `U-96`: `reports/research-20261219-u96.md` (0 tên/ảnh đối thủ; 8 mục `U-96a`–`h` đã được Khai giao vào `U-102`).
-   - `U-99`: `reports/research-20261219-u99.md` (14 cơ chế độ khó kết cấu + ma trận L8/L16–L36; mở `U-99a/b/c` `proposed`).
-   - `U-100`: `reports/research-20261219-u100.md` + 5 bảng PNG (`666–848 KB`) trong `mac-shots/u100/` (chưa đổi game; mở `U-100a`–`d` `proposed`, ghi `NEEDS_REVIEW.md` chờ Khai chọn hướng).
-   - Lưu ý `U-102` trong `NEEDS_REVIEW.md`: `relay.sh` hiện chỉ cho Gemini ghi `ART` + `SHARED` (`Hud/Screens/Overlays/UIKit/...`), chưa mở `Economy.cs`/`Game.cs`/`Save.cs`/`Services.cs`/`App.cs`.
+1. **`U-85b` (chưa gắn game — chờ Khai nghe duyệt, commit `2272f17f`):**
+   - Bỏ tổng hợp modal thuần, tải 10 gói âm thu thật **CC0 1.0 Public Domain** (OpenGameArt, 221 mẫu gốc), xếp 3 lớp (thân trầm `40–150 Hz` + lớp giữa vỡ vụn `300–3 kHz` + đuôi mảnh rơi) & cắt dải chói `3–8 kHz` (`hi = 1 %`).
+   - Xuất đủ `64/64` WAV (`44.1 kHz / 16-bit / Mono`, `Peak ∈ [-3.20, -2.10] dBFS`, `MaxDC 0.0007`) + `01_demolition_scene_5s.wav` + `02_all_groups_preview.wav` vào `unity/.loop/run/sfx-demo/` (git ignored). Báo cáo nguồn & giấy phép: `unity/.loop/reports/research-20261219-u85b.md`; đã báo Khai ở `NEEDS_REVIEW.md`.
+2. **`U-102` Bước (5) — Shop + 12 SKU chuẩn Unity IAP cho App Store & Google Play (không SDK thật, không thanh toán thật):**
+   - `unity/CityBlastU/Assets/Scripts/Screens.cs` (`SHARED`): nâng cấp `ShowShop()` đủ 5 khu (`SPECIAL OFFERS`: Daily Free Gift, Starter Pack `$2.99` Lv.10+ 48 h, Remove Ads `$7.99` Non-Consumable, Piggy Bank `$1.99` tích luỹ thụ động `1,500–5,000` xu; `BUNDLES`: Demolition Pack `$4.99`, Mega Pack `$7.99`, Coin Booster Bundle `1,450`; `BOOSTERS`: giữ nguyên `900/750/900` + nhãn `UNLOCKS LV.19/31`; `COIN PACKS`: lưới 2×3 `$1.99–$99.99`; `RESTORE PURCHASES` + hộp xác nhận `SANDBOX IAP` giả lập tự chuyển sang `Services.IAP` khi `Services.IAP.Ready == true`).
+   - `unity/CityBlastU/Assets/Editor/IapCatalogExporter.cs` (+ `.meta`, `ART`): kiểm chéo 1–1 với `Economy.Iap` và xuất `IAPProductCatalog.json` + `store-skus.csv` (`12/12` SKU `hitmaker.puzzlecity.cityblast.*`, `0` lỗi) vào `unity/.loop/run/iap-export/`.
+   - Không sửa `Economy.cs`, `Services.cs`, `Save.cs`, `Game.cs`, `App.cs`, `ProjectSettings`, `Packages`, hay bất kỳ file màn/vật lý nào.
+   - Đã kiểm Unity `Phone 1080×1920`: 10/10 luồng mua/khôi phục mock PASS, `L1–5` P+B **5/5 thắng Đợt 1 (`94.4–100.0 %`)**, 5 ảnh `unity/mac-shots/u102-iap/`, báo cáo `unity/.loop/reports/research-20261219-u102-iap.md`.
+   - Save gốc khôi phục khớp 100 % (`815` byte), Unity đã thoát Play mode, Console 0 lỗi.
 
 ## Claude cần test gì
-1. Compile sạch (0 error, 0 warning `Assets/Scripts/`), Console 0 lỗi mới, `0` `.meta` thừa.
-2. Kiểm tra trực quan `L03, L11, L15, L16` (xoay 4 góc, đặc biệt `L16 +180°`): xác nhận **0 mây 3D trắng bay ngang màn hình**, dải mây nền trời `CitySkyBand` vẫn đẹp, và khói/lửa nổ `Fx.cs` không đổi.
-3. Hồi quy chuẩn L1–L5 từ Home (`P+B`), khung Plan `x 0.05–0.95, y 0.10–0.90`, `Camera.Render` không tệ hơn `cg-good` trước.
-4. Sau khi chấm PASS `U-101`, lượt build kế Claude tiếp tục `U-83` lô **L16–20** theo ưu tiên thẳng tới L30!
+1. **Compile & Console:** `refresh_unity` sạch, `0` lỗi compile / `0` warning mới trong `Screens.cs` & `IapCatalogExporter.cs`; chạy thử `CityBlast.EditorTools.IapCatalogExporter.ExportAndValidate()` → `count=12 errors=0`.
+2. **Shop & Mock IAP (`Phone 1080×1920`):** mở Shop (thử cả save thấp `< L10` và save `L10+`), xác nhận các khu `SPECIAL OFFERS / BUNDLES / BOOSTERS / COIN PACKS / RESTORE PURCHASES` hiển thị gọn không tràn/đè; bấm 1 gói USD hiện hộp `SANDBOX IAP` ghi rõ SKU và `SIMULATE BUY` cộng đúng thưởng vào `Save.D`, `Remove Ads` chuyển `OWNED`, `RESTORE PURCHASES` hoạt động sạch, **0 thanh toán thật / 0 lỗi Console**.
+3. **Hồi quy L1–L5 & khung Plan:** `P+B` L1–L5 vẫn thắng Đợt 1 (`TB ≥ 90 %`) và khung mở màn L1–L5 không đổi (không chạm vật lý/camera/level).

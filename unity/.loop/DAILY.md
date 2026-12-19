@@ -248,3 +248,9 @@
 2026-12-19 13:04 | gemini | U-101 | done | unity: [U-101] art: bỏ mây 3D bay ngang màn hình (CityBackdrop), đóng U-96/U-99/U-1
 2026-12-19 13:15 | claude | f1858a57 | test | PASS U-101: compile sạch, L1–5 P+B ×2 10/10 thắng Đ1, khung 5/5 lọt, 0 Cloud GO (L1–5, L16 xoay 180°); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
 2026-12-19 13:12 | claude | cg-good-20261219-130420-94680-30770 | pass | chấm PASS (unity/.loop/reports/test-20261219-1304.md)
+2026-12-19 13:5x | claude | U-77f | build | thử trường L15 (−10, 8.6) sau U-89: Unity 17/20 thắng, OOPS đợt 1 còn → không đổi game, report research-20261219-u77f.md §4; MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 13:23 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-131247-94680-20946-claude
+2026-12-19 13:23 | claude | - | idle | không có commit code
+2026-12-19 13:47 | gemini | U-102 | done | unity: [U-102] art: Shop 5 khu + danh mục 12 SKU Unity IAP + luồng Sandbox Mock IAP (b
+2026-12-19 13:56 | claude | U-102 | done | test 0ae6c004 PASS: compile sạch, L1–5 thắng (L3 1 lượt sang Đ2), khung khớp good, Shop+mock IAP đúng; lưu ý mock chưa khoá theo build; MCP ok
+2026-12-19 13:53 | claude | cg-good-20261219-134749-94680-15867 | pass | chấm PASS (unity/.loop/reports/test-20261219-1347.md)

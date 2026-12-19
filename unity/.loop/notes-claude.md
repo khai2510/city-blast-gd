@@ -1151,3 +1151,14 @@
 ## 2026-12-19 PREP (16): không đổi so với PREP (15)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
 - U16–U20 vẫn chỉ có phiếu (chưa có bản vẽ U-91 của Gemini); U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
+
+## 2026-12-19 PREP (17): không đổi so với PREP (16)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
+- U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
+
+## 2026-12-19 13:4x BUILD (MERGED=1, chỉ notes): U-77f thử trường (−10, 8.6) — chưa đạt, không đổi game
+- 17/20 thắng (OOPS đợt 1 run dy +1.12 36 %; 2 OOPS đợt 2 do driver đặt 4 TNT lên khối thấp nhất). Trả bản cũ. Report §4.
+- Bài sai: chọn host theo "trụ tầng 0 mặt gần trường, x gần −9" ra **host 6 (dầm y 2.8) — sai**; dùng thẳng **host 14** như lượt 11:xx.
+- Lượt 11:xx (không report, `/tmp/u77f-out/L15.json`): trường (−6, 14) → 20/20, 0 OOPS, nhưng bài sai 1/5 OOPS.
+- Tiếp (PREP hoặc lượt sau): ghi yaw ngã đỉnh tháp + khối đầu tiên trúng trường mỗi lượt; thử trường z 11–12; cổng 20 lượt + 5 bài sai host 14 (≥ 4/5 OOPS).
+- Driver code: lịch sử `execute_code` (st 0 PlayLevel(14,true,true) → st 1 chờ Plan 90 frame → st 2 Place+Blast → st 3 chờ Done / wave mới). ~11–17 s game mỗi lượt.
