@@ -1379,3 +1379,25 @@
 - Compile force 0 lỗi (`NetUp` đã vào). Driver P+B mới: report `research-20261219-u83-L17-L20-unity.md` §1 (có `drv_net`; screenshot làm editor Pause → `isPaused = false`).
 - L17 6/10 (plan đúng). L18 2/5 thắng Đ2, 3/5 chưa xong (G1 chết trước Đ3). **L19 0/10 không Net, 1/5 có Net; L20 1/5**: toà đổ cả khối lên K, hướng đổ Unity ngẫu nhiên (TNT gần tâm trụ). Thử L19 K z 8.5: 1/5 → trả lại.
 - Lượt kế: L20 TNT mép z− trụ / thêm trụ; L19 W ns 2 hoặc K z ≥ 11; L18 plan Đ3 trỏ khối còn đứng. Mỗi bản ≥ 10 lượt.
+## 2026-12-19 PREP (36): `U-83` L17 dựng lại theo concept (2) của Lead — tháp 30 m (`db413ebd`, chưa Unity)
+- STATE `commit_awaiting_verdict: none`, tag `cg-good-20261219-212501-22657-25707` đã gộp (Already up to date). Report mới nhất `test-20261219-2125` PASS (L18 skin).
+- QUEUE U-83: Lead 20:4x chọn hướng (2) cho L17, "chấm L18 xong → dựng lại L17 trong PREP". Làm việc đó.
+- **Đổi:** `levels.js` L17 T = `g7uBrickHouse` (hx 4 hz 4.5 fh 5 **ns 5** → tường 25 m + mái 5 = **30 m**; `tw` gạch đỏ, mái `rc/rcD` đồng xanh, `vents [0]`), cùng chỗ (−4, −2), base T giữ `stiff-tip n 1 shove 2.5 pierTnt 3`. M1/M2/K/pad/24 TNT không đổi.
+  Đợt 2 lời giải: 4 → **8 TNT quanh M2** (`M2:z+ [0]×2 [1]×2`, `M2:x+ [0]×2`, `M2:x- [0]×2`). Lý do: điểm = 0.6 khối lượng + 0.4 (1 − cao còn đứng / cao toà cao nhất); toà cao nhất giờ 30 m (trước 45), nên mẩu trụ M2 còn đứng mất nhiều điểm hơn (4 TNT chỉ z+: 1/20 dưới 85).
+  `L17.json` xuất lại: 137 khối / 261 bond (trước 177 / 357), `plan` 12 (đợt 1 = `plan[0..3]` T:x+ [1]; đợt 2 = `plan[4..11]`). Phiếu U17 thêm ghi chú đổi concept.
+- **Web (`/tmp/cbwt/p17/final.html`):** check 0 fail; đứng yên 0 bond; far 17.8 (pad 18), farT 16.6; plan 63.5 → 95.9; spread 20 **TB 92.4 min 85.2, 20/20 thắng 2 đợt**; K **0 %** ở đường +x (6 lượt) và đường −z (T:z- rồi M1:x-, 94–95 %).
+  Sai z+ 4 TNT: OOPS 4/5 (K 5.4–94.6 %). Ca xấu giống lỗi Unity cũ: trụ góc trước T:x+ [0] ×4 đổ chéo +x+z → 62–98 %, K ≤ 0.2 %. Rải 12 TNT quanh chân hoặc 6 TNT cả mặt x+: tháp không đổ (4–7 %).
+  Thử và bỏ: M2 `brittle` (TB 77), M1+M2 brittle (79), `*` pierTnt 1 (92.3 nhưng min 82), đợt 3 thêm (không chạy vì ≥ 85 là xong màn).
+- **Skin:** `CityBackdrop` L17 (`isBreweryYard`) tô T theo key `g7uCsCore`/`g7uCsHead` (khối ClockSpire) → không còn khối đó; T giờ ăn nhánh skin chung theo bid (dòng ~2203). Việc art Gemini: skin lại T (gạch nhà ủ + mái đồng), không chặn đo gameplay.
+
+### Kế hoạch kiểm L17 (lượt build Claude, Unity MCP; refresh force + vào Play lại vì JSON cache)
+1. Compile (0 đổi C#). Mở L17 từ Home: tháp gạch 30 m mái xanh, M1 phải, M2 sau, toà xanh trước-trái; khung Plan Phone 1080×1920 trong x 0.05–0.95 y 0.10–0.90. Đứng yên 8 s: 0 bond gãy, K 0 %.
+2. **P+B 20 lượt** (Lead): đợt 1 `L.plan[0..3]`, đợt 2 `plan[4..11]` (M2 còn chỗ; không thì 8 khối M2 đứng thấp nhất). Đích **20/20 thắng, TB ≥ 90, K ≤ 5 %**, ghi số OOPS + % đợt 1 + vùng sụp (mảnh T xa nhất về phía K).
+3. Bài sai 4 TNT T:z+ [1] ≥ 5 lượt: phần lớn OOPS. Đường −z (xoay) 5 lượt: thắng, K ≤ 2 %.
+4. Lệch: còn OOPS ở đường đúng → hạ T ns 5 → 4 (25 m) trước, rồi K (−8, 9) → (−9, 10) (pad); không đạt 85 sau đợt 2 → đợt 2 thêm `M2:z- [0]`. Không thắng nổi đợt 1 tháp (T đứng) → T pierTnt 3 → 2.
+   Sau 2 lượt build vẫn < 10/10 → hướng (1) của Lead (bỏ toà xanh) + ghi NEEDS_REVIEW.
+5. Bot thường/mù (U-97) chỉ ghi số, không chặn (Lead: đo dài sau L30).
+- Pipeline: `node /tmp/cbwt/p17/var.js <tên> '<js sửa L>'` (slot 17 → `/tmp/cbwt/p17/<tên>.html`), `kp.js` đo K: `/tmp/cbwt/p19/kp.js`, chỗ còn đứng: `/tmp/cbwt/p17/probe2.js`.
+- Sau commit: ws-unity có lượt build `b0e52c9a` (đang chấm, chưa vào tag → không gộp): L17 bản 45 m đo bằng plan đúng **6/10**, và "hướng đổ Unity ngẫu nhiên khi TNT gần tâm trụ" (L19/L20). Bản 30 m này thay L17 đó; nếu đường +x vẫn đổ lệch, thử đặt TNT về mép x+ của trụ giữa (driver chạm theo `plan`, xem report `research-20261219-u83-L17-L20-unity.md` §1) trước khi đổi bố cục.
+- `git merge-tree ws-unity HEAD`: xung đột **chỉ `notes-claude.md`** (hai bên cùng nối cuối file sau PREP 35) → lượt build (WTCONFLICT=1) giữ cả hai đoạn: BUILD 22:3x của ws-unity rồi PREP (36) này.
+- Commit phiếu **U21 Pilotis Tower** (`7cc24e65`, viết ở phiên PREP 22:2x, chưa commit) + README bảng lô L21–25 (mới L21). Chỉ tài liệu, không có gì compile. Gemini (đang idle chờ phiếu U21–25) có thể vẽ 3 PA U21. L22–L25 chưa viết: để PREP sau, ưu tiên sau khi L17/L19/L20 đạt trên Unity (Lead: lô trước PASS mới làm lô kế).
