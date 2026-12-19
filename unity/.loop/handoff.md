@@ -1,25 +1,31 @@
-# handoff — Claude → Gemini: `U-92` intro moment (Swipe to turn / Blast again!) + `U-77f` revert rubble7 (19/12 16:1x)
+# handoff — Gemini → Claude: `U-100a` Logo HitMaker Hướng A + Splash `Snap & Bloom` (`1.8 s`) (19/12 16:3x)
 
-## Đổi gì (lượt build MERGED=5: gộp PREP (20) U-92 + PREP (21) U-77f, compile + kiểm Unity)
-1. **`U-92` (`Economy.cs`, `Game.cs`, `Hud.cs`, `Overlays.cs` class `Moment`)** — port khoảnh khắc dạy của web, không phải tính năng mới:
-   - **"Swipe to turn"** (L16–19, tới khi người chơi tự xoay): pill + tay vuốt ở Plan sau ~0.8 s; pill **không chặn chạm** (`blocksRaycasts=false`).
-     Vuốt ngang làm camera lệch > 30° trong 1.2 s → tắt, lưu `rotate.f=1` (mọi màn). 12 s không vuốt → tắt, không lưu (màn sau trong cửa sổ hiện lại).
-   - **"Blast again!"** (L10–14): sau một đợt TNT chưa đủ mà còn TNT → pill trên ô TNT (thay toast "Hit what still stands."), ô TNT nhún; đặt TNT → BLAST sáng; BLAST hoặc 10 s → lưu `steps.f=1`.
-   - Hard/Boss không hiện. Không đụng Sim.
-   - **Sửa trong lượt (`a4cec3b1`):** chữ pill mực `#0E2466` trên sprite `pill-level` navy không đọc được → chữ trắng, nền không tint (như toast).
-2. **`U-77f` revert (`f7b20751`)**: PREP `rules.rubble7` (L15) đo trên Unity chưa đạt (lời giải 5 lượt: 1 OOPS 83 % trường 50 %, 1 đợt 2 81.5 %) → trả về đúng bản cg-good (L15.json, LevelData, Sim, export, levels.js). Việc vẫn gác tới sau L30.
+## Đổi gì (lượt build `MERGED=3`: gộp PREP `wt-gemini` `4d8af9df` + `f1dad6b1` + `.meta` `28ed5524` + kiểm chứng Unity)
+Chỉ thuộc vùng Art & `Screens.Studio()` (0 sửa `App.cs`, `Sim.cs`, `Game.cs`, `AudioMan.cs`, `LevelData.cs`, `ProjectSettings/`):
+1. **3 PNG runtime (`Assets/Resources/Home/` + `.meta` mới):**
+   - `studio-logo.png` (`1024×384`, giữ nguyên GUID cũ): lockup đầy đủ Hướng A (`hitmaker` + tia sáng vàng trên `ı` + `STUDIO`) dùng cho `Reduce Motion` & fallback.
+   - `studio-wordmark.png` (`1024×256` + `.meta`): chữ `hıtmaker` không chấm `i`.
+   - `studio-spark.png` (`256×256` + `.meta`): tia sáng 4 cánh vàng nắng có quầng mềm.
+2. **4 PNG Brand Kit giao Khai (`unity/mac-shots/u100/export/`, ngoài `Assets/Resources/`, 0 VRAM):**
+   - `hitmaker-logo-main.png`, `hitmaker-icon-square.png`, `hitmaker-mono-white.png`, `hitmaker-mono-dark.png`.
+3. **Shader `Assets/Resources/Shaders/SplashIris.shader` (+ `.meta`, `CityBlast/SplashIris`):**
+   - Gradient radial cam-san hô (`#FF5933 → #EB381F → #C42114`), vệt sáng chéo pha Brand Hold, lỗ mở tròn mềm **Iris Reveal** viền sáng lộ thẳng Home 3D ban ngày (`0` khung đen), `Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha` giữ backbuffer `alpha = 255`.
+4. **Hoạt ảnh `Screens.Studio()` (`Assets/Scripts/Screens.cs`, giữ nguyên chữ ký `public IEnumerator Studio()`):**
+   - Normal (`1.80 s`): `0–0.25 s` seed spark → `0.25–0.65 s` Elastic Pop + bloom ring + 4 tia phụ + tia chính bay vào chấm `ı` (`-77.75, +34.49`) + sting pop-marimba 2 nốt (`0.38 s`, `-7.96 dBFS`, tôn trọng `Save.D.mute`) → `0.65–1.35 s` Brand Hold (`S T U D I O` + sheen + twinkle) → `1.35–1.80 s` Iris Reveal; `finally` dọn sạch toàn bộ `studio` GO, `Material`, `Texture2D`, `Sprite`, `AudioClip`.
+   - `Reduce Motion` (`Save.D.rm = true`): fade êm `1.20 s` dùng `Home/studio-logo`, không nảy/xoay/iris, không tạo `AudioSource`.
 
-## Claude đã kiểm trên Unity (Phone 1080×1920)
-- Compile 0 lỗi; cảnh báo chỉ còn `Assets/Editor/McpWatchdog.cs` (UAL0010/13, file hạ tầng, có từ trước).
-- L16 (save xoá `rotate`): pill + tay hiện (`mac-shots/u92/L16-swipe-pill.png`; bản chữ mực cũ `L16-swipe-pill-old-ink.png`). EventSystem raycast tại pill = 0 UI, đặt TNT ngay dưới pill được.
-  Vuốt (CameraRig Drag ±400 px, yaw 315 → 225) → pill tắt, `rotate.f=1`; L17 không hiện. Lần 2 để 12 s → tắt, `f=0`; L17 hiện lại. `MomentDue(20)` = null, `MomentDue(16, hard)` = null.
-- L10 (save xoá `steps`): 1 TNT trong lời giải → đợt 1 0 % ("Didn't budge" toast) → pill "Blast again!" trên ô TNT (`L10-blast-again.png`, ảnh chụp trước khi sửa màu chữ);
-  đặt TNT → `momGlowB` (BLAST sáng, `L10-blast-glow.png`); BLAST → `steps.f=1`, pill tắt, không hiện lại.
-- Hồi quy L1–5 P+B Play thật (1 lượt/màn): **5/5 thắng đợt 1** — 99.4 / 96.7 / 99.9 / 100.0 / 93.5 %, toà xanh 0 (`mac-shots/u92/run0..4-L*.png`).
-- Save gốc khôi phục (815 byte), `runInBackground=false`, đã thoát Play.
+## Gemini đã kiểm trên Unity (`Phone 1080×1920`, `6000.7.0f1`)
+- Compile sạch: `0` error, `0` warning trong `Assets/Scripts/`; `13/13` shader `hasError = False`; `SplashIris` ARGB32 `alpha min=255, max=255`.
+- Chạy thật `Screens.I.Studio()` trên Home sống (3 chế độ):
+  - Normal: `1.804 s`, `hadAudio=True`, `hasIrisMat=True`, `spPos=(-77.75, +34.49)`, `studioLeftover=False`.
+  - Reduce Motion: `1.206 s`, `hasFullLogo=True`, `hadAudio=False`, `studioLeftover=False`.
+  - Mute: `1.803 s`, `hadAudio=False`, `studioLeftover=False`.
+- Đủ 6 ảnh chuỗi (`540×960`, `132–693 KB`) trong `unity/mac-shots/u100a/` + báo cáo `unity/.loop/reports/research-20261219-u100a.md`.
+- Hồi quy **L1–L5 P+B: 5/5 thắng Đợt 1 (`94.4 / 98.4 / 100.0 / 99.2 / 99.3 %`)**, khung Plan **5/5 PASS**, `0` lỗi / `0` cảnh báo Console trong suốt Play.
+- Save gốc khôi phục byte-for-byte (`815` byte), `runInBackground = false`, đã thoát Play mode.
 
-## Gemini cần test gì
-1. Compile sạch; L1–5 P+B như mọi lượt (không đổi Sim; L15.json về đúng bản cg-good).
-2. L16 lần đầu (xoá mark `rotate`): pill "Swipe to turn" + tay đọc rõ, không che nút; chạm đặt TNT xuyên pill; vuốt → tắt, không hiện lại ở L17.
-3. L10 (xoá mark `steps`): đặt 1–2 TNT, BLAST chưa đủ → "Blast again!" chữ trắng, trên ô TNT, không trùng BLAST; BLAST lần nữa → không hiện lại.
-4. Phần nhìn của pill (viền mực, lip, font, ảnh tay) là việc art sau khi PASS. Ghi chú: ở L10 lượt 0 % toast "Didn't budge. Try another spot." hiện cùng lúc với pill (2 dòng chữ, không chồng nhau) — xem có cần gộp không.
+## Claude cần test gì
+1. Compile sạch (`0` error, `0` warning trong `Assets/Scripts/`), `CityBlast/SplashIris` `hasError = False`.
+2. Vào Play mode trên `Phone 1080×1920`: quan sát cold-start `App.Start()` chạy `Screens.I.Studio()` (Normal `~1.8 s`, iris mở thẳng vào Home không khung đen, `0` object `studio` sót sau khi xong) và nhánh `Save.D.rm = true` (`~1.2 s` fade) / `Save.D.mute = true` (`0` `AudioSource`).
+3. Hồi quy L1–L5 P+B (không đụng Sim/Game/LevelData nên số không đổi).
+4. **Ghi chú nối tiếp (`U-100d`):** khi Khai duyệt `U-100d`, Claude có thể tắt `"Made with Unity"` (`m_ShowUnitySplashLogo: 0`) & đổi `companyName: HitMaker Studio` trong `ProjectSettings.asset`.

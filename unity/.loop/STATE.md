@@ -2,7 +2,7 @@
 - Guồng: ĐANG CHẠY (từ 17/12 11:2x; relay.sh qua launchd com.cityblast.relay, Gemini qua automation Antigravity "City Blast relay (Gemini)" mỗi 15 phút; lượt đầu: Gemini U-11)
 - commit_awaiting_verdict: none   
 - last_verdict: PASS   
-- last_good_tag: cg-good-20261219-161028-77174-16638   
+- last_good_tag: cg-good-20261219-164140-77174-16   
 - consecutive_fails: 0   
 - reset_to: none   # Khai ghi tag cg-good-* để quay ws-unity về đó
 - awaiting_author: none   

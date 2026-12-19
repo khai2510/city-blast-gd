@@ -1017,10 +1017,22 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-19 16:4x (`wt-gemini`, đã đồng bộ `cg-good-20261219-161028-77174-16638`)
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 16:3x (`U-100a` Logo HitMaker Hướng A + Splash `1.8 s`)
+- Gộp 3 commit PREP `wt-gemini` (`eb74a937`), chạy `refresh_unity`: **0 error / 0 warning** trên `Assets/Scripts/`, **`13/13` shader `hasError = False`**, commit ngay 3 `.meta` mới (`28ed5524`).
+- Kiểm trực quan & tự động `Screens.I.Studio()` trên Unity `Phone 1080×1920`:
+  - `SplashIris` ARGB32 `alpha min=255 max=255`.
+  - Normal (`1.804 s`, `hadAudio=True`, `spPos=(-77.75, +34.49)` chuẩn tâm `ı`, `studioLeftover=False`), Reduce Motion (`1.206 s`, `hasFullLogo=True`, `hadAudio=False`, `studioLeftover=False`), Mute (`1.803 s`, `hadAudio=False`, `studioLeftover=False`).
+  - Rà mắt đủ 6 ảnh `540×960` (`132–693 KB`) trong `unity/mac-shots/u100a/` + 4 ảnh Brand Kit `mac-shots/u100/export/`: màu cam-san hô rực, căn tia sáng chết tâm `ı`, iris mở thẳng Home không khung đen.
+- Hồi quy **L1–L5 P+B: 5/5 thắng Đợt 1 (`94.4 / 98.4 / 100.0 / 99.2 / 99.3 %`)**, khung `5/5` PASS, `0` lỗi/cảnh báo Console; khôi phục Save gốc byte-for-byte (`815` byte), `runInBackground = false`, đã thoát Play mode.
+- Đã xuất `reports/research-20261219-u100a.md`, cập nhật `QUEUE.md` (`U-100a` → `awaiting test`, `U-43` L16 & `U-102` → `done PASS`) và `handoff.md` cho Claude chấm.
+- **Kế hoạch tiếp theo:** ưu tiên phần màn (`U-43`/`U-51`/`U-59`/`U-45` chơi mù/`U-77` cho `L17–20` hoặc bản vẽ `U21–25`) ngay khi Claude hoàn thành trong `U-83`.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 16:4x (`wt-gemini`, đã đồng bộ `cg-good-20261219-164140-77174-16`)
 
 ## 1. Trạng thái đồng bộ & phạm vi PREP (`U-92` phần nhìn; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
-- Đã gộp sạch `last_good_tag` (`cg-good-20261219-161028-77174-16638` = `ca86c647`, gồm `U-102` Bước 4 + `U-43` L16 + `U-92` PASS; **không** merge `ws-unity` trực tiếp vì `6ec961a0` `U-100a` đang `commit_awaiting_verdict`), gỡ gọn xung đột duy nhất trong `notes-gemini.md`.
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-164140-77174-16` = `48ce6019`, gồm `U-100a` PASS; `STATE.md` có `commit_awaiting_verdict: none`), gỡ gọn xung đột duy nhất trong `notes-gemini.md`.
 - Kiểm tra `unity/levels-gd/` & `Resources/Levels/`: Claude chưa dựng `L17–L20` mới (`L17.json` vẫn là `Guild Square` cũ) và chưa có phiếu `U21–U25` → thực hiện ngay phần nhìn **`U-92`** (*`Overlays.Moment` + `Hud.cs` phần nhìn*, được giao trực tiếp cho Gemini sau khi `U-92` PASS, phục vụ trực tiếp L16 `"SWIPE TO TURN"` và sửa lỗi chồng chữ L10 `"BLAST AGAIN!"` trong `test-20261219-1615.md` §5). Giữ đúng ưu tiên Khai 19/12: không đụng `U-16b`/`U-38`/`U-90` (để sau L30) và không đọc lời giải/spec `U17–U20` (giữ sạch chơi mù `U-45`).
 - Chỉ sửa đúng 2 file thuộc vùng `$SHARED` cho phép của Gemini (`Overlays.cs`, `Hud.cs`) + `notes-gemini.md`; không dùng sprite mới (`0` `.meta` phát sinh, kiểm tĩnh `6/6` sprite tồn tại, `100 %` cân ngoặc), giữ nguyên 100 % chữ ký public của `Moment` & `Hud`.
 
