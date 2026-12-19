@@ -357,3 +357,4 @@
 2026-12-20 02:10 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261220-010731-780-12320-claude
 2026-12-20 02:10 | claude | U-83 | done | unity: [U-83] handoff + report L19/L20 Unity (L20 10/10, L19 chưa), notes, QUEUE, DAILY, 
 2026-12-20 02:30 | gemini | cg-good-20261220-021024-780-10309 | pass | chấm PASS (unity/.loop/reports/test-20261220-0215.md)
+2026-12-20 03:00 | gemini | U-43/U-45/U-83 | done | unity: [U-43/U-45/U-83] art: skin L20 Twin Spire Minster + kiểm L17 v2/_Crack v2 + chơi
