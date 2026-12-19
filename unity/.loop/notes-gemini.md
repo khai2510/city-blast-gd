@@ -736,3 +736,18 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Chụp `count` (`3-2-1`) + `ff` (`>> 3×`) lúc nổ L1/L3, và `Overlays.NewCard("Concrete", null)` (0 `captionBox`).
 5. Khôi phục Save gốc byte-for-byte, thoát Play mode, viết báo cáo ngắn + cập nhật `QUEUE.md` (`U-89`, `U-77e`, `U-77c` → `awaiting test`) & `handoff.md`, commit dần và chạy `relay.sh gemini-done`.
 6. **Lượt sau nữa (khi 3 mã trên PASS):** triển khai **`U-85b`** (tìm/thu thập âm thật CC0 / royalty-free có giấy phép rõ, xếp 3 lớp trầm–crunch–lạo xạo cắt dải 3–8 kHz chói, xuất 64 WAV + cảnh nổ mẫu 5 s + file nghe lần lượt vào `unity/.loop/run/sfx-demo/` + báo cáo nguồn/giấy phép `reports/research-<ngày>-u85b.md` chờ Khai nghe duyệt).
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 10:5x (`U-89` + `U-77e` + `U-77c`)
+- Đã gộp `5` commit PREP `wt-gemini` (`af5df82a` gồm `U-89`, `U-77e`, `U-77c`), chạy `refresh_unity(force, all, compile=request)`: **0 error / 0 warning** trong `Assets/Scripts/`, **0 `.meta` mới**, Console **0 error / 0 warning** suốt lượt Play và sau khi thoát Play.
+- **Kết quả kiểm chứng Unity `Phone 1080×1920` (báo cáo `reports/research-20261219-u89-u77ce.md`):**
+  - **`U-89` (`CameraRig.cs`):** quét trọn **`36/36` màn PASS**, **`11/11` màn `keep` PASS** (`x ∈ [0.078, 0.935], y ∈ [0.144, 0.880]`, sửa sạch `L15, L19, L26, L30, L33, L35`), `L01–L14` giữ nguyên `0.000 px`, `L1–L5` `P+B` thắng Đợt 1 **`5/5`** (`96.3–99.9 %`). Xuất `6` ảnh `mac-shots/u89/`.
+  - **`U-77e` (`Screens.cs`, `Hud.cs`):** `"NEW: BLUE BUILDING"` `fontSize=23`, `prefW=215.7 ≤ 227.5 px` gọn sạch trong thân ribbon; `placeHintR` tự ẩn ở `Count`/`Boom`/`Settle` (`L12-boom-ff.png`).
+  - **`U-77c` (`Hud.cs`, `Overlays.cs`, `UIKit.cs`):** chip Ball `armed` vàng + glow + pulse `1.03–1.084×` (tĩnh `1.06×` khi `rm`) + hint `"Tap building to swing!"`; `clearPill` Win `204×46 px`; toast rương `5/5` 1 dòng (`fontSize=17, prefW=307.5 ≤ 316 px`) ở dải trời trên (`+166.7 px` trên ribbon, `0` đè, tự trả `ancY=0.22` sau đóng); `Tutor` lật ngang `ic-hand` (`scaleX=-0.85, clipPx=0.00`); `PreLevel` `tray=120 px`; `ff` `64×30` 2 mũi tên vàng `3×` + `count` `52 px` đậm; `NEW: CONCRETE` `hasCap=False`. Xuất `8` ảnh `mac-shots/u77ce/`.
+- Đã khôi phục Save gốc byte-for-byte (`776` byte, `exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode, cập nhật `QUEUE.md` & `handoff.md`.
+- **Kế hoạch lượt PREP / GO tiếp theo (sau khi 3 mã trên PASS, theo thứ tự ưu tiên mới Khai duyệt 19/12 09:1x–09:3x):**
+  1. **`U-36b`** (`CityBackdrop.cs`): làm chi tiết dãy nhà nền phía sau bãi (4–6 kiểu low-poly có cửa sổ/viền mái/mái màu/cửa ra vào) + xoá dải xanh/đường nối cứng giữa skyline và mặt đất (`render ≤ +0.5 ms`).
+  2. **`U-94`** (nghiên cứu `run/rd-competitors/drive-ux/` → `reports/research-<ngày>-u94.md` ẩn danh + áp nhóm chỉnh UX/UI phần nhìn lợi nhất).
+  3. **`U-95`** (cửa sổ kính thật có phản chiếu/vệt sáng chéo + mảnh kính vỡ lấp lánh trên `CityBackdrop.cs`/`Fx.cs`), và nối tiếp `U-16b`, `U-38`, `U-90`, `U-85b`.
