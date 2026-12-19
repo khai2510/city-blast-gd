@@ -1301,3 +1301,7 @@
 - Driver P+B (execute_code, codedom C# 6): closure trên `EditorApplication.update`, `SessionState drv_n/drv_lv/drv`, reflection `App.game`, `Game.Place/Blast/wave`; ~15 s/lượt khi Unity ở trước (`osascript activate`).
   Đổi `L17.json` → thoát Play, `ImportAsset` force, vào Play lại. Save gốc chép `/tmp/cb-save-bak-1819.json`, khôi phục cuối lượt.
 - Lượt kế: (e) lời giải trụ giữa + trụ sau, (f) `hs` 29, (g) `cols` 3; mỗi bản 20 lượt; đạt 10/10 hai lần liền mới chốt, rồi L18.
+
+## 2026-12-19 PREP (29): không có việc mới — dừng
+- STATE `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261219-185222-31048-7830` đã gộp sẵn (`1ad71995`).
+- Việc Claude ready: **U-83 L17** (18/20, còn hướng e/f/g) cần đo Unity → lượt build. U-61c / U-97 / U-77d có code, chờ đo. U-74 chờ Lead; U-94a sau L30; U-98 blocked.
