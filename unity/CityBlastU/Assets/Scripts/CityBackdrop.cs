@@ -178,7 +178,7 @@ namespace CityBlast
             matNetCap = MakeMat(new Color32(0xFF, 0xB8, 0x24, 255), null, Vector2.one);
             matNetBar = MakeMat(new Color32(0xFF, 0x7A, 0x28, 255), null, Vector2.one);
             netMeshTex = BuildSafetyNetTex();
-            matNetMesh = new Material(Shader.Find("Sprites/Default")) { mainTexture = netMeshTex, color = Color.white };
+            matNetMesh = new Material(Shader.Find("Sprites/Default")) { mainTexture = netMeshTex, color = Color.white, renderQueue = 3020 };
 
             jacketMats.Add(MakeMat(new Color32(0xF2, 0x6A, 0x2E, 255), null, Vector2.one)); // safety orange
             jacketMats.Add(MakeMat(new Color32(0x2F, 0x8C, 0xE8, 255), null, Vector2.one)); // sky jacket
@@ -397,8 +397,8 @@ namespace CityBlast
         {
             float hl = len * 0.5f;
             float hh = h * 0.5f;
-            float uRep = Mathf.Max(2f, Mathf.Round(len / 0.65f));
-            float vRep = Mathf.Max(2f, Mathf.Round(h / 0.65f));
+            float uRep = Mathf.Max(2f, Mathf.Round(len / 1.15f));
+            float vRep = Mathf.Max(2f, Mathf.Round(h / 1.15f));
             var verts = alongX
                 ? new[] { new Vector3(-hl, -hh, 0f), new Vector3(hl, -hh, 0f), new Vector3(hl, hh, 0f), new Vector3(-hl, hh, 0f) }
                 : new[] { new Vector3(0f, -hh, -hl), new Vector3(0f, -hh, hl), new Vector3(0f, hh, hl), new Vector3(0f, hh, -hl) };
@@ -412,19 +412,26 @@ namespace CityBlast
             return m;
         }
 
+        static float Smooth01(float e0, float e1, float x)
+        {
+            float t = Mathf.Clamp01((x - e0) / (e1 - e0));
+            return t * t * (3f - 2f * t);
+        }
+
         static Texture2D BuildSafetyNetTex()
         {
-            const int S = 64;
-            var t = new Texture2D(S, S, TextureFormat.RGBA32, false)
+            const int S = 128;
+            var t = new Texture2D(S, S, TextureFormat.RGBA32, true)
             {
                 wrapMode = TextureWrapMode.Repeat,
-                filterMode = FilterMode.Bilinear,
-                anisoLevel = 4
+                filterMode = FilterMode.Trilinear,
+                anisoLevel = 8
             };
             var px = new Color[S * S];
-            Color fillCol = new Color(1.00f, 0.54f, 0.24f, 0.28f);   // translucent #FF8A3D web safety orange
-            Color strandCol = new Color(1.00f, 0.49f, 0.16f, 0.94f); // crisp orange diamond netting strands
-            Color knotCol = new Color(1.00f, 0.74f, 0.36f, 0.98f);   // sunlit amber intersections
+            Color fillCol = new Color(1.00f, 0.54f, 0.24f, 0.14f);   // see-through #FF8A3D safety orange tint so diamonds read cleanly at 393 px
+            Color rimCol = new Color(0.58f, 0.22f, 0.04f, 0.90f);    // crisp dark-amber strand edge against bright sand
+            Color strandCol = new Color(1.00f, 0.48f, 0.14f, 0.96f); // bold orange diamond netting strands
+            Color knotCol = new Color(1.00f, 0.84f, 0.38f, 0.98f);   // sunlit amber knots at crossings
             for (int y = 0; y < S; y++)
             {
                 float v = (y + 0.5f) / S;
@@ -434,15 +441,17 @@ namespace CityBlast
                     float a = Mathf.Abs(Mathf.Repeat(u + v, 1f) - 0.5f);
                     float b = Mathf.Abs(Mathf.Repeat(u - v + 1f, 1f) - 0.5f);
                     float d = Mathf.Min(a, b);
-                    float strand = 1f - Mathf.SmoothStep(0.055f, 0.095f, d);
-                    float knot = (1f - Mathf.SmoothStep(0.055f, 0.105f, a)) * (1f - Mathf.SmoothStep(0.055f, 0.105f, b));
-                    Color c = Color.Lerp(fillCol, strandCol, strand);
-                    c = Color.Lerp(c, knotCol, knot * 0.75f);
+                    float outer = 1f - Smooth01(0.088f, 0.125f, d);
+                    float inner = 1f - Smooth01(0.052f, 0.084f, d);
+                    float knot = (1f - Smooth01(0.055f, 0.110f, a)) * (1f - Smooth01(0.055f, 0.110f, b));
+                    Color c = Color.Lerp(fillCol, rimCol, outer);
+                    c = Color.Lerp(c, strandCol, inner);
+                    c = Color.Lerp(c, knotCol, knot * 0.82f);
                     px[y * S + x] = c;
                 }
             }
             t.SetPixels(px);
-            t.Apply();
+            t.Apply(true, false);
             return t;
         }
 
@@ -1284,6 +1293,7 @@ namespace CityBlast
             bool isTerminusHotel = slot == 16 && lvlName.IndexOf("Terminus", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBreweryYard = slot == 17 && lvlName.IndexOf("Brewery", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isGateKeep = slot == 18 && lvlName.IndexOf("Gate", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isGranaryWharf = slot == 19 && lvlName.IndexOf("Granary", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isTwinSpireMinster = slot == 20 && lvlName.IndexOf("Minster", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
@@ -1670,6 +1680,38 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xC8, 0x94, 0x3C), -1f, 0.16f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xA6, 0x9E, 0x90), -1f, 0.04f);
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xC4, 0xBC, 0xAE), -1f, 0.04f);
+                    }
+                }
+                else if (isGranaryWharf && m.def.hide && k == "g7uCsCore")
+                {
+                    // L19 Granary Wharf (U-43, U19/2-ART.md): rich 19th-century harbor red-brown brick shaft (#A84D38), weathered timber loading doors (#6E4427), sandstone-cream quoins (#E8DEC8) & deep reflective glass (#3E607A)
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xC8, 0x6C, 0x58), 0.08f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA8, 0x4D, 0x38), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x7D, 0x63), 0.06f, Hex32(0x6E, 0x44, 0x27), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x9A, 0x7A), 0.06f, Hex32(0x8C, 0x5D, 0x38), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xE8, 0xDE, 0xC8), -1f, 0.04f);
+                    }
+                }
+                else if (isGranaryWharf && m.def.hide && k == "g7uCsHead")
+                {
+                    // L19 Granary Wharf top hoist gable & timber pulley crane: warm terracotta-timber pitched roof (#8E4B32/#5E3322, removing raw grey slab), dark timber hoist doors (#6A4024), brass-gold pulley accent (#D9A84E) & forged iron crane (#3D424A)
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xDF, 0xD4, 0xBE), 0.90f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.05f, Hex32(0x8E, 0x4B, 0x32), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.05f, Hex32(0x5E, 0x33, 0x22), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x7F, 0x7A), 0.05f, Hex32(0x3D, 0x42, 0x4A), -1f, 0.08f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA8, 0x4D, 0x38), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x7D, 0x63), 0.06f, Hex32(0x6A, 0x40, 0x24), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x9A, 0x7A), 0.06f, Hex32(0xC8, 0x92, 0x3E), -1f, 0.14f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD9, 0xA8, 0x4E), -1f, 0.16f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xE4, 0xD8, 0xC0), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0xDB, 0xC2), 0.05f, Hex32(0xE4, 0xD8, 0xC0), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE1, 0xC2), 0.05f, Hex32(0xE8, 0xDC, 0xC4), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEA, 0xE0, 0xCC), -1f, 0.04f);
                     }
                 }
                 else if (isTwinSpireMinster && m.def.hide && k == "g7uCsCore")
@@ -2556,6 +2598,73 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isGranaryWharf) // L19 Granary Wharf (U-43, U-83, Safety Net intro, U19/2-ART.md): 19th-century harbor red-brown brick granary tower (T) + twin terracotta brick wharf warehouses (W1/W2) w/ timber-tile roofs; blue hospital (K) untouched
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xD6, 0xCB, 0xB6), 0.90f);
+                            if (m.go != null && bid == "T")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xDA, 0xD0, 0xBA), -1f, 0.04f);
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            skin = bid == "T"
+                                ? GetSkinMat("tx-stone", Hex32(0xE4, 0xDA, 0xC6), 0.90f)
+                                : GetSkinMat("tx-stone", Hex32(0xDC, 0xD1, 0xBC), 0.90f);
+                            if (m.go != null && bid == "T")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEA, 0xE0, 0xCC), -1f, 0.04f);
+                        }
+                        else if (k == "bk")
+                        {
+                            // Granary tower T ground-floor piers: cohesive harbor red-brown brick + weathered timber loading door & sandstone trim
+                            skin = GetSkinMat("tx-brick", Hex32(0xBE, 0x68, 0x54), 0.10f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA6, 0x4B, 0x38), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5E, 0x3A, 0x24), -1f, 0.05f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xDE, 0xD2, 0xBA), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xE8, 0xDE, 0xC8), -1f, 0.04f);
+                            }
+                        }
+                        else if (k == "g7uGwPier" || k == "g7uGwWall")
+                        {
+                            if (bid == "W1")
+                            {
+                                // Wharf warehouse W1: warm sunlit terracotta brick (#C86648) + sandstone quoins + reflective harbor glass
+                                skin = GetSkinMat("tx-brick", Hex32(0xDE, 0x94, 0x7A), 0.08f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x42, 0x68, 0x82), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE8, 0xDE, 0xC6), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                // Wharf warehouse W2: slightly deeper kiln terracotta (#BD5D40) for crisp depth separation from W1
+                                skin = GetSkinMat("tx-brick", Hex32(0xCC, 0x7E, 0x66), 0.10f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x42, 0x68, 0x82), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE2, 0xD8, 0xC0), -1f, 0.04f);
+                                }
+                            }
+                        }
+                        else if (k == "g7uShin")
+                        {
+                            // Twin warehouse warm timber-terracotta pitched roofs (U19/2-ART.md #7A5034 / concept art warm tile, removing pale tan stepped blocks)
+                            skin = GetSkinMat("tx-stone", Hex32(0x88, 0x4E, 0x32), 0.94f, 0.54f, 0.02f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x93, 0x83), 0.06f, Hex32(0x9E, 0x5B, 0x3A), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x6B, 0x3A, 0x24), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0xB4, 0x54, 0x3C), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE4, 0xDA, 0xC4), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x7F, 0x83, 0x8B), 0.05f, Hex32(0x42, 0x49, 0x52), -1f, 0.05f);
+                            }
+                        }
+                    }
                     else if (isTwinSpireMinster) // L20 Twin Spire Minster BOSS (U-43, U-83, U20/2-ART.md): Gothic cream limestone twin towers (W1/W2) + antique terracotta nave (N) w/ cream flying buttresses & matte dark slate roof; blue keep school (K) untouched
                     {
                         string bid = m.d != null ? (m.d.bid ?? "") : "";
@@ -2621,7 +2730,7 @@ namespace CityBlast
                 }
 
                 // U-43 visual fix: stand upright horizontal protruding "kd cyl" arch discs on wall panels (all slots, visual-only)
-                if (!m.keep && !m.prop && !m.def.glass && !m.def.hide && m.go != null && m.d != null && (k == "wwall" || k == "bkw"))
+                if (!m.keep && !m.prop && !m.def.glass && !m.def.hide && m.go != null && m.d != null && (k == "wwall" || k == "bkw" || k == "g7uGwWall"))
                     FixWallArchDiscs(m);
 
                 // Always remember each block's final rendered material so its fragments keep the exact same texture/skin
