@@ -1306,3 +1306,6 @@
 - Compile force 0 lỗi. Driver P+B dựng lại (history execute_code trống sau khởi động lại MCP): xem report §6. **z Unity = −z JSON**: đặt bom tự tay phải lật z (hoặc dùng `g.L.plan`, đã lật).
 - (e') 5/7, K (−7, 12) cx 4: 14/18 OOPS nặng; mốc 9/10 (gộp 27/30). Lượt kế: (f) hs 29 / (g) cols 3 / (h) toà xanh 3 tầng, 20 lượt mỗi bản.
 - Pipeline web: `node unity/tools/levelgen/build.js /tmp/cb-game.html /tmp/game-u.html 17`, `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js …`, probe `/tmp/cbprobe/probe.js`, export `unity/tools/export-levels.js` (cùng NODE_PATH).
+## 2026-12-19 PREP (29): không có việc mới — dừng
+- STATE `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261219-185222-31048-7830` đã gộp sẵn (`1ad71995`).
+- Việc Claude ready: **U-83 L17** (18/20, còn hướng e/f/g) cần đo Unity → lượt build. U-61c / U-97 / U-77d có code, chờ đo. U-74 chờ Lead; U-94a sau L30; U-98 blocked.
