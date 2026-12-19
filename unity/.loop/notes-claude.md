@@ -1202,3 +1202,20 @@
   (3) **Bài sai host 14** (4 TNT mặt trước, phía trường) 5 lượt: **≥ 4/5 OOPS** (rubble7 không được làm mất bài học). (4) % đợt 1 không tụt (TB cũ ~86–88).
   (5) Nếu vẫn OOPS do rubble: thử ang 4 / lin 0.6; do mảnh nhỏ (frag) hay đoạn còn sống → ghi lại, hướng khác (lõi hp ×2 hoặc ép tách rubble ≥ len thành 2–3 khúc).
   Không đạt sau 2 thử → revert `368e488d`, ghi report §6.
+
+## 2026-12-19 PREP (22): U-61c TNT như web (code, chưa compile) — `e35ba57d`
+- STATE `commit_awaiting_verdict: none`; tag `cg-good-20261219-143858-94680-23202` đã gộp (Already up to date). U-92 (20), U-77f (21) đã PREP → lấy **U-61c** (ready, Khai 09:1x).
+- **Web thật (đã đọc `index.html`):** `fdChargeModel` = THREE.Sprite ảnh `FD_IMG.tnt` 387×595, cao `sqrt(bs.x·bs.y·1.5/asp)` với bs = khung trước `chargeGeoOf std ×1.2` (0.792×0.744) → 0.758×1.166 m;
+  `main/look.js` thêm viền trắng (quad ×1.14, giãn alpha 0.034 uv, 12 mẫu) → **0.864×1.329 m**; `chargeFace` tối thiểu 34 px (×2.2 trần).
+  **Khác mô tả QUEUE:** web hiện KHÔNG còn `depthTest` tắt — `main/occlude.js` (Owner 14/11) bật depth test + kéo độ sâu về camera 0.6 × chiều cao (TNT sau toà thì bị che). Port theo web thật.
+  Đèn xanh: sprite web không nhấp nháy (CBLINK chỉ ở model 3D cũ) → không thêm. `cutter`/`cluster`: Unity chưa có loại bom này → không tách.
+- **Đổi:** `unity/tools/u61c_tnt.py` (python thuần + `sips`) tạo `Assets/Resources/Charges/tnt.png` 441×678 (viền trắng nướng sẵn, texel trong suốt = trắng) và ghi đè `UI/ic-tnt.png` 256×256 (cùng hình, không viền, như chip web `--ul-ic-tnt`; giữ `.meta` cũ).
+  `Game.cs`: `CreateTntBundle` = root + quad `art` (Sprites/Default, queue 3050, không bóng/collider) + con `fuse` ở đỉnh vòng dây (0.045, 0.42);
+  `FitArt` mỗi khung: quay theo `cam.rotation`, k 34 px, kéo về camera `0.6·TNT_H·k·scale` và co cùng tỉ lệ (giữ chỗ + cỡ trên màn); gọi thêm ở `Camera.onPreCull` (không trễ 1 khung khi xoay);
+  `FuseAt` = vị trí `fuse`. Bỏ `strapMat`/`fuseMat` (thừa). Điểm nổ, vòng bán kính, luật, bench: không đổi.
+- **Kiểm ở lượt build:** (1) compile 0 lỗi/0 cảnh báo; `Charges/` + `tnt.png` có `.meta` mới do Unity tạo → **commit `.meta`** (thư mục Charges không thuộc `CityBlastAssetPipeline` → Default, có mipmap).
+  (2) L1, L5, L11: đặt TNT, ảnh Phone 1080×1920 cạnh `index.html` (web) cùng góc: cùng hình, viền trắng, cỡ trên màn (đo px chiều cao: web ~ Unity ±15 %); ≥ 34 px ở màn xa (L5).
+  (3) Xoay camera ra sau toà: TNT mặt kia bị toà che; ở mặt gần: không bị mặt tường cắt nửa. Nếu bị cắt → tăng `TNT_PULL` 0.8.
+  (4) Tia lửa ngòi ra ở đỉnh vòng dây (Plan + đếm 3-2-1); nếu lệch chỉnh `TNT_FUSE`. (5) Mép ảnh không viền đen/nháy răng cưa khi nhỏ (nếu có: bật mipmap/aniso cho `tnt.png` trong importer).
+  (6) Icon HUD dock + thẻ Lose (`Overlays` 736/782) hiện hình mới, không méo (ảnh vuông 256). (7) BotBench L1–5 P+B: số không đổi (chỉ phần nhìn) — đợt 1 thắng như trước.
+- Không đạt phần hình (viền/kích cỡ) thì chỉnh hằng số, không đổi luật. Phần nhìn tinh (đèn, bóng) nếu Khai muốn thêm → Gemini sau PASS.
