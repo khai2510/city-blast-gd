@@ -1026,6 +1026,10 @@
     var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"open", mat:"brick", wall:"bkw",
       split:[1, 1], dk:0.5, tp:K11.brickD, td:K11.brickD, tw:K11.brick });
     g.walls = openSkin(g, K11.brick);   // U-83: decor walls (the tower tips on its far piers, no wall fins)
+    // U-83 L18 (gate keep): P.pierKey = own member key for the ground piers (a copy of their brick member, same hp / TNT ladder) so that
+    // L.layer7 { keys:[P.pierKey], n } acts on these piers only (one layer per BLAST, damage kept), not on the other buildings' bk piers
+    if(P.pierKey){ var pk0 = g.piers[0].key; MEMBERS[P.pierKey] = MEMBERS[P.pierKey] || Object.assign({}, MEMBERS[pk0]); MATS[P.pierKey] = MATS[P.pierKey] || MATS[pk0];
+      g.piers.forEach(function(p){ p.key = P.pierKey; p.def = MEMBERS[P.pierKey]; }); }
     g.piers.forEach(function(p){ kd(p, "box", K11.stoneD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);                     // plinth
       for(var c = 0; c < 4; c++) kd(p, "ibox", K11.stone, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });   // quoins
     g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), aw = Math.min(L*0.55, 1.8);

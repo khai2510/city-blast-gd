@@ -587,4 +587,31 @@ const U17 = {
   pad: { dx: 0, dz: 1, r: 18 },
   u42: { multi: { w1min: 60, w1max: 84, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L17: the z- right way is on the hidden back face (turn the view); x+ shows' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17 };
+// U-83 L18 Gate Keep (spec unity/levels-gd/U18; hard tier, rule `layer7` n 2 on the gate tower's ground piers; 28 TNT, sample ~9-12).
+// The L11 / L16 tower recipe as a 46 m gate tower T (slate spire + four pinnacles) between two brick gatehouses G1 (-x) and G2 (+x).
+// T's nine ground piers carry their own key `g7uGkPier` (P.pierKey: a copy of brick) listed in L.layer7 { n 2 }: a pier loses at most half
+// its hp per BLAST and keeps the damage. Three TNT on the x+ mid pier crack it (wave 1, T stands); three more there (wave 2) and T falls +x
+// onto G2; wave 3 takes G1. Spread the TNT round the piers in one wave: everything cracks, nothing falls.
+const U18w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U18w3 = [['tnt', 'G1:z+', 0, 0], ['tnt', 'G1:z+', 0, 0], ['tnt', 'G1:z+', 0, 0]];
+const U18 = {
+  name: 'Gate Keep', bp: 'U18', slot: 18, tier: 'H', f: 9, kind: 'scene', hero: 'T,G1,G2', heroId: 'U-U18', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  layer7: { keys: ['g7uGkPier'], n: 2 }, rcKeep: ['g7uGkPier'],
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick and stone, many bombs, hard (layer7): a 46 m gate tower with a slate spire between two brick gatehouses; its piers crack in one blast and break in the next; hit the same pier again and it falls on a gatehouse',
+  parts: [
+    { id: 'T', kind: 'g7uClockSpire', x: 0, z: -2, hx: 5.0, hz: 4.0, cols: 3, hs: 34, hh: 5, rh: 7, bg0: 231, pierKey: 'g7uGkPier' },
+    { id: 'G1', kind: 'g7uBrickHouse', x: -11.5, z: -2, hx: 3.5, hz: 5.0, fh: 5.0, ns: 3, bg: 233, tw: 0xB85B3C, rc: 0x5C4A3A, rcD: 0x463828, chimney: 1.0 },
+    { id: 'G2', kind: 'g7uBrickHouse', x: 11.5, z: -2, hx: 3.5, hz: 5.0, fh: 5.0, ns: 3, bg: 234, tw: 0xC25C3E, rc: 0x5C4A3A, rcD: 0x463828 }
+  ],
+  charges: { tnt: 28 }, tntStart: 28,
+  tip: '', dud: 'Not yet. Cracked stone needs another BLAST!',
+  ftip: 'Stone piers need two BLASTs. Hit the same side again.',
+  // T:x+ floor 0 = the tower's right piers, z descending: [1] mid (cracked by wave 1, broken by wave 2); G1:z+ [0] = the left gatehouse's front-left corner
+  sol: U18w1.concat(U18w1, U18w3), solW: [U18w1, U18w1, U18w3],
+  pad: { dx: 0, dz: -1, r: 18 },
+  u42: { multi: { w1min: 0, w1max: 20, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L18: T x+ piers show at the opening view' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18 };
