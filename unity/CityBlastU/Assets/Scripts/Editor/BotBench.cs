@@ -21,7 +21,15 @@
 //   BotBench.tntOverride = 20; BotBench.hpMul = 2f; BotBench.bondMul = 2f; return BotBench.Start("1-5", 10, 0, false, 0, 0, 0, "u70-t20h2b2");
 //   tntOverride > 0 replaces L.tnt, hpMul scales every member's hp, bondMul scales Sim.bondStrength (all bonds). Stop() resets them.
 //   Casual rows then carry "t <s> fall <n> ms <ms/step>" in GhiChu: collapse time (first BLAST to the end), members down, physics cost.
-// Output: unity/.loop/metrics/bots.csv (one row per level), unity/.loop/metrics/bots-runs.csv (one row per bot / gate run).
+// U-97 (Khai 19/12 11:4x): three "blind" testers that see only what the player sees (no plan, no bid "A", no spec): moi (new player:
+// opening view, taps the ground storey of the biggest building evenly, ~60 % of the TNT in wave 1, no turn before wave 1), thuong
+// (turns to the view showing the most feet, stacks 3-4 TNT per foot, several waves), gioi (trial and error with memory: stacks 4 TNT
+// on the lowest hard members of the tallest standing building, looks around every wave, keeps >= 3 TNT in reserve, avoids the
+// blue building). The old expert (knows building A) is now "loigiai": a solvability gate only, not a player win rate.
+//   return CityBlast.Bench.BotBench.StartBlind("1-15", 10, null);   // 10 runs x 3 blind profiles per level, no casual/gates
+// Each bot row's GhiChu carries "tg <s>": game time from entering the level to the result (physics + 1.5 s a tap + 1 s a quarter turn).
+// Output: unity/.loop/metrics/bots.csv (one row per level), unity/.loop/metrics/bots-runs.csv (one row per bot / gate run),
+// unity/.loop/metrics/bots-blind.csv (U-97: one row per level x blind profile).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -40,7 +48,8 @@ namespace CityBlast.Bench
     {
         // ------------------------------------------------------------------ config + state
         static readonly List<int> queue = new List<int>();   // level indices (0-based) still to run
-        static int nCasual = 10, nExpert = 3, nRandom = 30, nHalf = 30, maxPairs = 12;
+        static int nCasual = 10, nExpert = 3, nRandom = 30, nHalf = 30, maxPairs = 12, nBlind = 0;
+        static readonly string[] BLIND = { "moi", "thuong", "gioi" };   // U-97 blind testers
         static bool gates = true;
         static string build = "?";
         static Lv cur;
@@ -73,11 +82,22 @@ namespace CityBlast.Bench
 
         public static string Start(string levels, int casualRuns, int expertRuns, bool withGates, int randomPlans, int halfPlans, int pairCap, string buildTag)
         {
+            return Start(levels, casualRuns, expertRuns, withGates, randomPlans, halfPlans, pairCap, buildTag, 0);
+        }
+
+        // U-97: only the blind testers (runs per profile), no casual / loigiai / gates 2-4
+        public static string StartBlind(string levels, int runs, string buildTag)
+        {
+            return Start(levels, 0, 0, false, 0, 0, 0, buildTag, runs);
+        }
+
+        public static string Start(string levels, int casualRuns, int expertRuns, bool withGates, int randomPlans, int halfPlans, int pairCap, string buildTag, int blindRuns)
+        {
             if (!EditorApplication.isPlaying || App.I == null) return "enter Play mode first (App.I is null)";
             int vT = tntOverride, vR = rotFrom; float vH = hpMul, vB = bondMul;   // Stop() resets the variant: keep the one set for this run
             Stop();
             tntOverride = vT; hpMul = vH; bondMul = vB; rotFrom = vR;
-            nCasual = casualRuns; nExpert = expertRuns; gates = withGates; nRandom = randomPlans; nHalf = halfPlans; maxPairs = pairCap;
+            nCasual = casualRuns; nExpert = expertRuns; gates = withGates; nRandom = randomPlans; nHalf = halfPlans; maxPairs = pairCap; nBlind = Mathf.Max(0, blindRuns);
             build = string.IsNullOrEmpty(buildTag) ? GitHead() : buildTag;
             int n = App.I.levels.Count;
             queue.Clear();
@@ -92,7 +112,7 @@ namespace CityBlast.Bench
                 }
             levelsDone = 0; summary.Length = 0;
             EditorApplication.isPaused = true;
-            return "queued " + queue.Count + " levels (casual " + nCasual + ", expert " + nExpert + ", gates " + gates + ", build " + build + "). Call Tick(20) until DONE.";
+            return "queued " + queue.Count + " levels (casual " + nCasual + ", loigiai " + nExpert + ", blind " + nBlind + "x3, gates " + gates + ", build " + build + "). Call Tick(20) until DONE.";
         }
 
         public static string Status()
@@ -150,7 +170,8 @@ namespace CityBlast.Bench
             public string specTier;          // N / R / H / SH (lv.js tierOf)
             public float restPct = -1; public int restDead = -1;
             public int padBad = -1; public float padOver; public string padWho = "";
-            public List<RunRes> casual = new List<RunRes>(), expert = new List<RunRes>();
+            public List<RunRes> casual = new List<RunRes>(), expert = new List<RunRes>();   // expert = the "loigiai" bot (U-97)
+            public readonly Dictionary<string, List<RunRes>> blind = new Dictionary<string, List<RunRes>>();
             public float g2Best = -1, g2Fall = -1; public string g2At = "";
             public float g3 = -1, g3m = -1, g4 = -1, g4m = -1, spread = -1; public int half; public bool tall;
             public Lv(int i, int s)
@@ -162,7 +183,7 @@ namespace CityBlast.Bench
             }
         }
 
-        class RunRes { public string bot; public int seed; public bool win, rot; public float pct, keep, tCollapse, msStep; public int used, B, waves, down; public string log = "", res = ""; }
+        class RunRes { public string bot; public int seed; public bool win, rot; public float pct, keep, tCollapse, msStep, tGame; public int used, B, waves, down; public string log = "", res = ""; }
 
         class Mem { public Member m; public Vector2 s; public Vector3 p; public bool on, pick; public float anchorY, dk; public int d, hd, view; }
 
@@ -219,7 +240,13 @@ namespace CityBlast.Bench
 
             // 3. bots (gates 6, 7)
             for (int sd = 1; sd <= nCasual; sd++) { stage = "casual " + sd + "/" + nCasual; var r = new RunRes { bot = "casual", seed = sd }; var e = BotRun(lv, "casual", sd, r); while (e.MoveNext()) yield return null; lv.casual.Add(r); LogRun(lv, r); }
-            for (int sd = 1; sd <= nExpert; sd++) { stage = "expert " + sd + "/" + nExpert; var r = new RunRes { bot = "expert", seed = sd }; var e = BotRun(lv, "expert", sd, r); while (e.MoveNext()) yield return null; lv.expert.Add(r); LogRun(lv, r); }
+            for (int sd = 1; sd <= nExpert; sd++) { stage = "loigiai " + sd + "/" + nExpert; var r = new RunRes { bot = "loigiai", seed = sd }; var e = BotRun(lv, "loigiai", sd, r); while (e.MoveNext()) yield return null; lv.expert.Add(r); LogRun(lv, r); }
+            foreach (var prof in BLIND)
+            {
+                if (nBlind <= 0) break;
+                var lst = new List<RunRes>(); lv.blind[prof] = lst;
+                for (int sd = 1; sd <= nBlind; sd++) { stage = prof + " " + sd + "/" + nBlind; var r = new RunRes { bot = prof, seed = sd }; var e = BlindRun(lv, prof, sd, r); while (e.MoveNext()) yield return null; lst.Add(r); LogRun(lv, r); }
+            }
             if (!gates) yield break;
 
             // 4. gate 2: one TNT on each low member of every building (tester.js oneBomb, 18 candidates)
@@ -544,7 +571,7 @@ namespace CityBlast.Bench
             {
                 foreach (var m in heap) { var mm = m; mm.d = heap.Count(o => XZ(o.p, mm.p) < 3f); mm.hd = IsHard(mm.m) ? 1 : 0; }
                 var hs = heap.OrderByDescending(m => m.hd).ThenByDescending(m => m.d).ToList();
-                int nh = prof == "casual" ? left : Mathf.Min(left, 4);
+                int nh = prof == "casual" || prof == "moi" ? left : Mathf.Min(left, 4);
                 foreach (var m in hs) { if (want.Count >= nh) break; var mm = m; if (want.Any(u => XZ(u.p, mm.p) < 3f)) continue; want.Add(m); }
                 return want;
             }
@@ -557,7 +584,7 @@ namespace CityBlast.Bench
                 if (want.Count < nn) EvenPick(stand.Where(m => m.anchorY < y0 + 3.5f && !want.Contains(m)).ToList(), nn - want.Count, want, 0.5f);
                 return want.Take(nn).ToList();
             }
-            // expert, plan 1 (bots.js always plays attempt 1): hard members first, then the foot of the main building, ~45 %
+            // loigiai (the old expert), plan 1 (bots.js always plays attempt 1): hard members first, then the foot of the main building, ~45 %
             var A = stand.Where(m => m.m.d.bid == "A").ToList(); var main = A.Count > 0 ? A : stand; float yA = main.Min(m => m.anchorY);
             int ne = Math.Min(left, Math.Max(2, (int)Math.Ceiling(B * 0.45)));
             foreach (var m in main.Where(q => IsHard(q.m) && q.anchorY < yA + 3.2f).OrderBy(q => q.anchorY)) { if (want.Count >= ne) break; if (!Spaced(want, m)) continue; want.Add(m); }
@@ -598,16 +625,16 @@ namespace CityBlast.Bench
             // opening view for wave 1; once wave 1 scores < 60 % (or the view has nothing left to tap) it turns to the view that shows
             // the most standing ground members, and looks again before each later wave.
             bool rot = lv.idx + 1 >= rotFrom; r.rot = rot;
-            int view = 0; bool turning = false; float w1 = -1f;
+            int view = 0; bool turning = false; float w1 = -1f; int taps = 0, turns = 0;
             for (int q = 0; q < 30 && !over && w.stock > 0; q++)
             {
-                if (rot && prof == "casual" && (turning || (wi >= 1 && w1 < 0.6f))) { turning = true; view = BestView(view); }
-                int[] views = !rot ? ONE_VIEW : prof == "expert" ? ALL_VIEWS : new[] { view };
+                if (rot && prof == "casual" && (turning || (wi >= 1 && w1 < 0.6f))) { turning = true; int pv = view; view = BestView(view); turns += Quarters(pv, view); }
+                int[] views = !rot ? ONE_VIEW : prof == "loigiai" ? ALL_VIEWS : new[] { view };
                 var all = Members(views);
                 var M = all.Where(m => !m.m.keep && m.pick).ToList();
                 var KP = all.Where(m => m.m.keep).ToList();
                 var stand = M.Where(m => Tgt(m.m) && sim.Standing(m.m)).ToList();
-                bool careful = prof == "expert";   // the casual player learns the blue building after one hit (attempt >= 2: not run)
+                bool careful = prof == "loigiai";   // the casual player learns the blue building after one hit (attempt >= 2: not run)
                 if (careful && KP.Count > 0)
                 {
                     var f = stand.Where(m => !KP.Any(k => XZ(k.p, m.p) < 2.8f)).ToList(); if (f.Count > 0) stand = f;
@@ -624,6 +651,7 @@ namespace CityBlast.Bench
                 if (want.Count == 0) { code = "no target"; break; }
                 int placed = 0; var vs = new List<int>();
                 foreach (var m in want) { if (w.stock <= 0) break; if (Tap(w, m.view, m.s)) { placed++; if (!vs.Contains(m.view)) vs.Add(m.view); } }
+                taps += placed;
                 if (placed == 0) { if (++stuck > 2) { code = "stuck"; break; } continue; }
                 var e = FireWave(w); while (e.MoveNext()) yield return null;
                 log.Add(placed + (rot ? "v" + string.Join("", vs.Select(x => x.ToString()).ToArray()) : "") + "=" + Mathf.RoundToInt(w.pct * 100));
@@ -637,6 +665,166 @@ namespace CityBlast.Bench
             r.tCollapse = w.firstBlastT >= 0 ? sim.gameT - w.firstBlastT : 0f;
             r.down = sim.blocks.Count(b => Tgt(b) && (b.dead || b.spawn.y - b.P.y > 1.5f));
             int nSteps = Mathf.Max(1, Mathf.RoundToInt((sim.gameT - g0) / lv.L.dt)); r.msStep = (float)swR.Elapsed.TotalMilliseconds / nSteps;
+            r.tGame = (sim.gameT - g0) + TAP_S * taps + TURN_S * turns;
+            r.win = win; r.pct = w.pct * 100f; r.keep = w.coll; r.used = B - w.stock; r.waves = wi; r.log = string.Join(" ", log.ToArray());
+            r.res = win ? "WIN" : (code.StartsWith("LOSE") ? code : "LOSE " + (code == "" ? "end" : code));
+        }
+
+        // ------------------------------------------------------------------ U-97 blind testers (moi / thuong / gioi)
+        // They read only what is on the screen: members their camera can tap, where they stand, how big / tall each building looks and
+        // what it is made of (concrete / steel read as hard). No plan, no bid "A", no spec. The blue building is visible (only gioi steers
+        // clear of it; the others find out by OOPS, like a first play).
+        const float TAP_S = 1.5f, TURN_S = 1f;   // U-97 player time: 1.5 s a tap, 1 s a quarter turn (added to the physics time)
+
+        static int Quarters(int a, int b)
+        {
+            if (a == b) return 0;
+            float d = Mathf.Abs(Mathf.DeltaAngle(VIEW_DEG[a], VIEW_DEG[b]));
+            return Mathf.Max(1, Mathf.RoundToInt(d / 90f));
+        }
+
+        static float Vol(Member b) { return b.half.x * b.half.y * b.half.z; }
+
+        // the building that looks biggest in the view (standing volume), "" when nothing stands
+        static string BiggestBid(List<Mem> stand)
+        {
+            string best = ""; float bv = -1f;
+            foreach (var g in stand.GroupBy(m => m.m.d.bid)) { float v = g.Sum(m => Vol(m.m)); if (v > bv) { bv = v; best = g.Key; } }
+            return best;
+        }
+
+        // EvenPick that adds up to n more members to outL (spread across the screen, spaced as a finger would)
+        static void EvenAdd(List<Mem> c0, int n, List<Mem> outL, float ph)
+        {
+            if (n <= 0) return;
+            var c = c0.Where(m => !outL.Contains(m)).OrderBy(m => m.view).ThenBy(m => m.s.x).ToList(); if (c.Count == 0) return;
+            int goal = outL.Count + n; float step = c.Count / (float)n;
+            for (int k = 0; k < n; k++) { var m = c[Mathf.Min(c.Count - 1, Mathf.FloorToInt((k + ph) * step))]; if (outL.Count < goal && Spaced(outL, m)) outL.Add(m); }
+            foreach (var m in c) { if (outL.Count >= goal) break; if (Spaced(outL, m)) outL.Add(m); }
+        }
+
+        // the heads, tapped again and again in turn until `quota` TNT (a stack of quota / heads on each)
+        static List<Mem> Stack(List<Mem> heads, int quota)
+        {
+            var want = new List<Mem>();
+            while (heads.Count > 0 && want.Count < quota) foreach (var h in heads) { if (want.Count >= quota) break; want.Add(h); }
+            return want;
+        }
+
+        // gioi's targets, best first: the lowest members (base within 3.2 m) of the tallest standing building, hard ones first, then
+        // low, then bulky. Members it already bombed that still stand go last (memory: they did not give). Not near the blue building.
+        static List<Member> GioiTargets(HashSet<Member> tried)
+        {
+            var standAll = sim.blocks.Where(b => Tgt(b) && !b.dead && b.rb != null && sim.Standing(b)).ToList();
+            var keeps = sim.blocks.Where(b => b.keep && !b.dead && b.rb != null).ToList();
+            if (keeps.Count > 0) { var f = standAll.Where(b => !keeps.Any(k => XZ(k.P, b.P) < 2.8f)).ToList(); if (f.Count > 0) standAll = f; }
+            if (standAll.Count == 0) return new List<Member>();
+            string tallest = standAll.GroupBy(b => b.d.bid).OrderByDescending(g => g.Max(b => b.P.y + b.half.y)).First().Key;
+            var bld = standAll.Where(b => b.d.bid == tallest).ToList();
+            float yb = bld.Min(b => b.spawn.y - b.half.y);
+            return bld.Where(b => b.spawn.y - b.half.y < yb + 3.2f)
+                      .OrderBy(b => tried.Contains(b) ? 1 : 0).ThenByDescending(b => IsHard(b) ? 1 : 0)
+                      .ThenBy(b => Mathf.Round((b.spawn.y - b.half.y) * 2f)).ThenByDescending(b => Vol(b)).ToList();
+        }
+
+        // gioi looks around every wave: the view where the most of its first 8 targets can be tapped (earlier = worth more)
+        static int GioiView(int curView, List<Member> cand)
+        {
+            if (cand.Count == 0) return BestView(curView);
+            int best = curView, bestS = -1;
+            var order = new List<int> { curView }; foreach (var v in ALL_VIEWS) if (v != curView) order.Add(v);
+            foreach (var v in order)
+            {
+                var pick = new HashSet<Member>(Members(new[] { v }).Where(m => m.pick).Select(m => m.m));
+                int sc = 0; for (int k = 0; k < cand.Count && k < 8; k++) if (pick.Contains(cand[k])) sc += 8 - k;
+                if (sc > bestS) { best = v; bestS = sc; }
+            }
+            return best;
+        }
+
+        static IEnumerator BlindRun(Lv lv, string prof, int seed, RunRes r)
+        {
+            rs = 7919L * (lv.idx + 1) + 104729L * seed + (prof == "moi" ? 3 : prof == "thuong" ? 4 : 5); rs %= 2147483647; for (int q = 0; q < 3; q++) Rnd();
+            int B = lv.L.tnt; r.B = B; r.rot = true;
+            var w = Fresh(lv, B);
+            for (int s = 0; s < 30; s++) { Step1(); yield return null; }
+            var swR = System.Diagnostics.Stopwatch.StartNew(); float g0 = sim.gameT;
+            var log = new List<string>(); int stuck = 0, wi = 0, taps = 0, turns = 0; bool over = false, win = false; string code = "";
+            int view = 0; bool lookAround = false; float w1 = -1f;
+            var tried = new HashSet<Member>();
+            for (int q = 0; q < 30 && !over && w.stock > 0; q++)
+            {
+                // 1. where to look. moi: the opening view; it turns only after a weak wave 1 once the game has taught turning (rotFrom,
+                // the L16 "Swipe to turn" card), or when nothing is left to tap. thuong: the view with the most feet, every wave.
+                // gioi: the view that shows its targets best, every wave.
+                List<Member> cand = null;
+                int pv = view;
+                if (prof == "moi") { if (lookAround || (wi >= 1 && w1 < 0.6f && lv.idx + 1 >= rotFrom)) { lookAround = true; view = BestView(view); } }
+                else if (prof == "thuong") view = BestView(view);
+                else { cand = GioiTargets(tried); view = GioiView(view, cand); }
+                turns += Quarters(pv, view);
+
+                var all = Members(new[] { view });
+                var M = all.Where(m => !m.m.keep && m.pick).ToList();
+                var stand = M.Where(m => Tgt(m.m) && sim.Standing(m.m)).ToList();
+                var heap = M.Where(m => Tgt(m.m) && !sim.Standing(m.m)).ToList();
+                int left = w.stock, wavesLeft = w.L.maxWaves - w.wave + 1;
+                var want = new List<Mem>();
+                if (stand.Count == 0) want = Choose(prof == "moi" ? "moi" : "loigiai", wi, left, B, stand, heap);   // only rubble left: the heap rule
+                else if (prof == "moi")
+                {
+                    if (wi == 0)
+                    {
+                        int n = Math.Min(left, Math.Max(1, (int)Math.Ceiling(B * 0.6 * (0.85 + 0.3 * Rnd()))));
+                        string big = BiggestBid(stand);
+                        var bigS = stand.Where(m => m.m.d.bid == big).ToList(); float yb = bigS.Min(m => m.anchorY), y0 = stand.Min(m => m.anchorY);
+                        EvenAdd(bigS.Where(m => m.anchorY < yb + 0.8f).ToList(), n, want, Rnd());
+                        EvenAdd(stand.Where(m => m.anchorY < y0 + 0.8f).ToList(), n - want.Count, want, 0.5f);
+                        EvenAdd(stand.Where(m => m.anchorY < y0 + 3.5f).ToList(), n - want.Count, want, 0.5f);
+                    }
+                    else want = Choose("casual", wi, left, B, stand, heap);   // after wave 1: everything on what still stands
+                }
+                else if (prof == "thuong")
+                {
+                    int quota = wavesLeft <= 1 ? left : Math.Min(left, Math.Max(3, (int)Math.Ceiling(B * 0.4)));
+                    int per = Rnd() < 0.5f ? 3 : 4, nf = Math.Max(1, (quota + per - 1) / per);
+                    string big = BiggestBid(stand); float y0 = stand.Min(m => m.anchorY);
+                    var feet = stand.Where(m => m.anchorY < y0 + 0.8f).ToList();
+                    var heads = new List<Mem>();
+                    EvenAdd(feet.Where(m => m.m.d.bid == big).ToList(), nf, heads, Rnd());
+                    EvenAdd(feet, nf - heads.Count, heads, 0.5f);
+                    EvenAdd(stand.Where(m => m.anchorY < y0 + 3.5f).ToList(), nf - heads.Count, heads, 0.5f);
+                    want = Stack(heads, quota);
+                }
+                else
+                {
+                    int quota = wavesLeft <= 1 || left <= 3 ? left : Math.Min(left - 3, Math.Max(4, (int)Math.Ceiling(B * 0.4)));
+                    var map = new Dictionary<Member, Mem>(); foreach (var m in stand) map[m.m] = m;
+                    var heads = new List<Mem>(); int nh = Math.Max(1, (quota + 3) / 4);
+                    foreach (var b in cand) { Mem mm; if (heads.Count >= nh) break; if (!map.TryGetValue(b, out mm) || !Spaced(heads, mm)) continue; heads.Add(mm); }
+                    if (heads.Count < nh) { float y0 = stand.Min(m => m.anchorY); EvenAdd(stand.Where(m => m.anchorY < y0 + 0.8f).ToList(), nh - heads.Count, heads, 0.5f); }
+                    foreach (var h in heads) tried.Add(h.m);
+                    want = Stack(heads, quota);
+                }
+                if (want.Count == 0 && prof == "moi" && !lookAround) { lookAround = true; continue; }   // nothing to tap here: look around
+                if (want.Count == 0) { code = "no target"; break; }
+                int placed = 0;
+                foreach (var m in want) { if (w.stock <= 0) break; if (Tap(w, m.view, m.s)) placed++; }
+                taps += placed;
+                if (placed == 0) { if (++stuck > 2) { code = "stuck"; break; } continue; }
+                var e = FireWave(w); while (e.MoveNext()) yield return null;
+                log.Add(placed + "v" + view + "=" + Mathf.RoundToInt(w.pct * 100));
+                if (wi == 0) w1 = w.pct;
+                wi++;
+                // Game.WaveEnd
+                if (w.pct >= w.L.target && w.coll <= w.L.keepMax) { over = true; win = true; code = "WIN"; }
+                else if (w.coll > w.L.keepMax || w.stock == 0 || w.wave >= w.L.maxWaves) { over = true; code = "LOSE " + (w.coll > w.L.keepMax ? "OOPS" : w.stock == 0 ? "TNT" : "waves"); }
+                else w.wave++;
+            }
+            r.tCollapse = w.firstBlastT >= 0 ? sim.gameT - w.firstBlastT : 0f;
+            r.down = sim.blocks.Count(b => Tgt(b) && (b.dead || b.spawn.y - b.P.y > 1.5f));
+            int nSteps = Mathf.Max(1, Mathf.RoundToInt((sim.gameT - g0) / lv.L.dt)); r.msStep = (float)swR.Elapsed.TotalMilliseconds / nSteps;
+            r.tGame = (sim.gameT - g0) + TAP_S * taps + TURN_S * turns;
             r.win = win; r.pct = w.pct * 100f; r.keep = w.coll; r.used = B - w.stock; r.waves = wi; r.log = string.Join(" ", log.ToArray());
             r.res = win ? "WIN" : (code.StartsWith("LOSE") ? code : "LOSE " + (code == "" ? "end" : code));
         }
@@ -651,7 +839,7 @@ namespace CityBlast.Bench
         static void LogRun(Lv lv, RunRes r)
         {
             Append("bots-runs.csv", "Ngay,Level,Ten,Build,Bot,Seed,KQ,Pct,Used,B,Waves,Log,Keep,GhiChu",
-                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + r.bot + "," + r.seed + "," + r.res + "," + r.pct.ToString("0.0") + "," + r.used + "," + r.B + "," + r.waves + "," + Q(r.log) + "," + (r.keep * 100f).ToString("0.0") + "," + Q("t " + r.tCollapse.ToString("0.0") + " fall " + r.down + " ms " + r.msStep.ToString("0.00") + (r.rot ? " rot" : "")));
+                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + r.bot + "," + r.seed + "," + r.res + "," + r.pct.ToString("0.0") + "," + r.used + "," + r.B + "," + r.waves + "," + Q(r.log) + "," + (r.keep * 100f).ToString("0.0") + "," + Q("t " + r.tCollapse.ToString("0.0") + " fall " + r.down + " ms " + r.msStep.ToString("0.00") + " tg " + r.tGame.ToString("0") + (r.rot ? " rot" : "")));
         }
 
         static void WriteLevel(Lv lv)
@@ -670,7 +858,7 @@ namespace CityBlast.Bench
             string g4 = lv.g4 < 0 ? "" : (kh < 85 ? "PASS " : "FAIL ") + kh.ToString("0") + "% (" + lv.half + " TNT" + (lv.tall ? ", mass; score " + lv.g4.ToString("0") + "%" : "") + ")";
             int slack = band == "N" ? 10 : 0;
             string g6 = wr < 0 ? "" : (cas.Count >= 10 && wr >= wLo && wr <= wHi + slack ? "PASS " : "FAIL ") + cw + "/" + cas.Count + "=" + wr + "% band " + wLo + "-" + wHi;
-            string g7 = um < 0 ? "FAIL no win" : (um >= uLo && um <= uHi ? "PASS " : "FAIL ") + um + "% band " + uLo + "-" + uHi;
+            string g7 = um < 0 ? (cas.Count + lv.expert.Count == 0 ? "" : "FAIL no win") : (um >= uLo && um <= uHi ? "PASS " : "FAIL ") + um + "% band " + uLo + "-" + uHi;
             string pad = lv.padBad < 0 ? "" : (lv.padBad == 0 ? "PASS" : "FAIL " + lv.padBad + " khối, +" + lv.padOver.ToString("0.0") + " m: " + lv.padWho);
             // §8 big collapse: half the wins have one wave that adds >= 50 points
             int big = 0; foreach (var x in wins) { int prev = 0, mx = 0; foreach (var t in x.log.Split(' ')) { int eq = t.IndexOf('='); int v; if (eq > 0 && int.TryParse(t.Substring(eq + 1), out v)) { mx = Math.Max(mx, v - prev); prev = v; } } if (mx >= 50) big++; }
@@ -681,6 +869,18 @@ namespace CityBlast.Bench
             Append("bots.csv", "Ngay,Level,Ten,Build,BacSpec,BacDo,ThangLanDau,TNTDung,PctTungLuot,Cong1,Cong2,Cong3,Cong4,Cong6,Cong7,Bai,SapLon,Expert,Spread,Loi",
                 Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + lv.specTier + "," + measured + "," + wr + "," + um + "," + Q(pcts) + "," + Q(g1) + "," + Q(g2) + "," + Q(g3) + "," + Q(g4) + "," + Q(g6) + "," + Q(g7) + "," + Q(pad) + "," + Q(sap) + "," + Q(exp) + "," + Q(spread) + "," + Q(lv.err ?? ""));
             summary.AppendLine("L" + (lv.idx + 1) + " " + lv.L.name + " [" + lv.specTier + "→" + measured + "] casual " + wr + "% used " + um + "% · g1 " + g1 + " · g6 " + g6 + " · g7 " + g7 + " · pad " + pad + (lv.err != null ? " · ERR " + lv.err : ""));
+            // U-97: one row per blind profile; the player win rate is these, not casual / loigiai
+            foreach (var kv in lv.blind)
+            {
+                var l = kv.Value; if (l.Count == 0) continue;
+                int nw = l.Count(x => x.win), nw1 = l.Count(x => x.win && x.waves == 1);
+                Append("bots-blind.csv", "Ngay,Level,Ten,Build,BacSpec,Bot,Luot,Thang,Thua,TiLeThang,ThangDot1,PctTB,TNTDungTB,TNTConTB,DotTB,TgTB,KQ",
+                    Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + lv.specTier + "," + kv.Key + "," + l.Count + "," + nw + "," + (l.Count - nw) + "," +
+                    Mathf.RoundToInt(100f * nw / l.Count) + "," + nw1 + "," + l.Average(x => x.pct).ToString("0.0") + "," + l.Average(x => (float)x.used).ToString("0.0") + "," +
+                    l.Average(x => (float)(x.B - x.used)).ToString("0.0") + "," + l.Average(x => (float)x.waves).ToString("0.0") + "," + l.Average(x => x.tGame).ToString("0") + "," +
+                    Q(string.Join(" ", l.Select(x => x.res == "WIN" ? "W" + x.waves : x.res.Replace("LOSE ", "L-")).ToArray())));
+                summary.AppendLine("  " + kv.Key + " " + nw + "/" + l.Count + " (dot1 " + nw1 + ") pct " + l.Average(x => x.pct).ToString("0") + " tnt " + l.Average(x => (float)x.used).ToString("0.0") + "/" + l[0].B + " tg " + l.Average(x => x.tGame).ToString("0") + " s");
+            }
         }
 
         static string Q(string s) { return "\"" + (s ?? "").Replace("\"", "'") + "\""; }

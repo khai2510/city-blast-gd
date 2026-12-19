@@ -157,6 +157,7 @@ namespace CityBlast
             // steps inside Game.Begin in this same frame, and Destroy alone only removes the old bodies at the end of the frame.
             if (game != null) { if (game.sim != null) game.sim.Clear(); Destroy(game.gameObject); game = null; }
             Hud.I.Teardown();
+            if (Fx.I != null) Fx.I.Clear();   // U-77d: no scorch / debris of the old level behind the Unlock card or Home
             Time.timeScale = 1f;
         }
 
