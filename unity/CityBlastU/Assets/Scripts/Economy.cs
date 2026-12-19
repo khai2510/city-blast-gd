@@ -77,7 +77,10 @@ namespace CityBlast
     }
 
     // intro schedule (build level numbers). how: hand = tutorial only, new = "New:" card, unlock = booster Unlocked card + forced use
-    public class IntroDef { public string id, how, title, line, mode; public int at; }
+    // how = moment (U-92, web intro.js "swipe" / "wave" lessons): no card, a pill that never takes taps, at its moment in the level;
+    // mode swipe = "Swipe to turn" on plan (levels at..at+3 until the player turns the view), wave = "Blast again!" after a wave
+    // that was not enough (levels at..upto)
+    public class IntroDef { public string id, how, title, line, mode; public int at, upto; }
 
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Intros
@@ -89,10 +92,10 @@ namespace CityBlast
             new IntroDef { id = "dbltap",   at = 1,  how = "hand" },
             new IntroDef { id = "blast",    at = 1,  how = "hand" },   // U-77b (Khai 18/12): BLAST is in the L1 lesson, no "New: BLAST" card at L2
             new IntroDef { id = "wreck",    at = 9,  how = "unlock" },
-            new IntroDef { id = "steps",    at = 10, how = "moment", title = "Blast again!" },
+            new IntroDef { id = "steps",    at = 10, how = "moment", title = "Blast again!", mode = "wave", upto = 14 },   // web L11-15 (lv..upto)
             new IntroDef { id = "brick",    at = 4,  how = "new", title = "Brick", mode = "place" },   // Khai 17/12: brick opens at 4 (EASY-PACK SLOTS-50; web build: 11)
             new IntroDef { id = "keep",     at = 15, how = "new", title = "Blue Building", mode = "look" },
-            new IntroDef { id = "rotate",   at = 16, how = "moment", title = "Swipe to turn" },
+            new IntroDef { id = "rotate",   at = 16, how = "moment", title = "Swipe to turn", mode = "swipe" },
             new IntroDef { id = "net",      at = 19, how = "unlock" },
             new IntroDef { id = "concrete", at = 21, how = "new", title = "Concrete", mode = "place" },
             new IntroDef { id = "barrels",  at = 25, how = "new", title = "Barrels", mode = "noForce" },
@@ -108,6 +111,20 @@ namespace CityBlast
             foreach (var d in All) if (d.at == n && (d.how == "new" || d.how == "unlock") && !Save.D.IntroDone(d.id)) r.Add(d);
             return r;
         }
+
+        // U-92: the moment lesson of this mode due on level n (1-based), or null. Moments only set f (IntroDone = done).
+        public static IntroDef MomentDue(int n, bool hard, string mode)
+        {
+            if (hard) return null;
+            foreach (var d in All)
+            {
+                if (d.how != "moment" || d.mode != mode) continue;
+                int hi = d.upto > 0 ? d.upto : (mode == "swipe" ? d.at + 3 : d.at);
+                if (n >= d.at && n <= hi && !Save.D.IntroDone(d.id)) return d;
+            }
+            return null;
+        }
+        public static void MomentDone(string id) { var m = Save.D.Intro(id); if (m.f == 0) { m.f = 1; Save.Write(); } }
 
         // a player past a booster's level without its card gets it quietly (+2, no card)
         public static void QuietGrants(int n)

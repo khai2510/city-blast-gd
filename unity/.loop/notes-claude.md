@@ -1165,6 +1165,10 @@
 ## 2026-12-19 PREP (18): không đổi so với PREP (17)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
 - U16–U20 vẫn chỉ có phiếu (U-91 Gemini chưa vẽ); U-93 chờ compile ở lượt build; U-74 chờ Lead; U-40/U-46/U-58/U-76 chờ duyệt/Gemini → hết việc PREP.
+
+## 2026-12-19 PREP (19): không đổi so với PREP (18)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Handoff vẫn U-43 L12/L13 (Gemini, art).
+- U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
 ## 2026-12-19 13:5x BUILD (MERGED=1, chỉ notes): U-77f thử trường (−5.5, 11.5) + chẩn đoán — không đổi game
 - Bài sai host 14 chỉ 1/5 OOPS, lời giải 18/20 → trả bản cũ. Đỉnh tháp đổ +x 20/20 (yaw ±1°): không phải tháp lệch.
 - Thủ phạm (12 lượt bản hiện tại, 3 chạm ở 26–29 s): đoạn lõi `g7uFhCore` 9 m hàng trước `i45` / `i48` (web p (−10.8|−9.0, 16.5, −3.07)) gãy rời rồi lăn về trường. Report §5.
@@ -1180,3 +1184,37 @@
 - **Player loop Unity đứng khi editor ở nền** (frameCount không tăng; editor update vẫn ~7 Hz). Thoát/vào Play, focus GameView, QueuePlayerLoopUpdate, `caffeinate -u`: không ăn. BotBench vẫn chạy (tự bước Sim).
 - Headless lời giải (reflection BotBench `Fresh/Place/FireWave`, Step1×30 trước khi đặt): T đổ chéo đè cả B, 8/8 trụ chết, S 71–90 % — cả với hp trụ cũ → headless ≠ Play thật cho màn đổ đè. Chưa tìm nguyên nhân.
 - Tiếp: đo 10 lượt P+B Play thật L16 + khung (Unity ở trước); nếu đợt 1 < phiếu, thử S hz 4→5 hoặc dời S z −7. Rồi L17 Brewery Yard.
+## 2026-12-19 PREP (20): U-92 code (`0d6a334f`, chưa compile) + gộp `cg-good-20261219-143858-94680-23202`
+- STATE ở ws-unity: `commit_awaiting_verdict: e938e30c` (L16 của mình) → KHÔNG gộp ws-unity; chỉ gộp tag tốt mới (xung đột notes-claude: giữ cả hai đoạn, `9017b695`).
+- Lấy **U-92** (ready, Khai duyệt 09:3x; L16 dạy xoay cần thẻ này). Không đụng levels.js / L16–17 để khỏi xung đột với `b7e86cce`/`20f957b8` đang chờ chấm.
+- Đổi: `Economy.cs` `IntroDef.upto` + `Intros.MomentDue/MomentDone` (steps mode `wave` L10–14, rotate mode `swipe` L16–19); `Hud.cs` getter `TntRect`;
+  `Overlays.cs` class `Moment` (pill kem, `CanvasGroup.blocksRaycasts=false`, swipe có tay `ic-hand` lắc ±70 px); `Game.cs` `Moments()` trong Update,
+  `Turned()` (drag trong Plan rồi yaw camera lệch > 30° trong 1.2 s = người chơi xoay → lưu `rotate.f`, mọi màn), WaveEnd đặt `stepDef` (TNT đã nổ + còn TNT; thay toast "Hit what still stands."), Blast xoá `stepDef` chưa hiện.
+- **Kiểm ở lượt build:** (1) compile 0 lỗi. (2) Save xoá `rotate`/`steps`; `App.PlayLevel(15)` L16: sau ~0.8 s ở Plan pill "Swipe to turn" + tay; chạm/đặt TNT vẫn được qua pill;
+  vuốt ngang 1/4 vòng → pill tắt, `Save.D.Intro("rotate").f == 1`; vào L17 không hiện. 12 s không vuốt → tắt, `f == 0`, L17 hiện lại; L20 không hiện.
+  (3) L10 (`PlayLevel(9)`): đặt ít TNT, BLAST chưa đủ → pill "Blast again!" trên ô TNT (không trùng toast), ô TNT nhún 1.6 s; đặt 1 TNT → BLAST sáng; BLAST → `steps.f == 1`, không hiện lại.
+  (4) Hard/Boss: không hiện. (5) Ảnh Phone 1080×1920 vị trí pill (ô TNT ở dock trái; pill phải trong màn, không che BLAST). (6) BotBench L1–5 không đổi (moment không chạm Sim).
+- Phần nhìn (viền mực, lip, font Lilita, ảnh tay vuốt) → việc art cho Gemini sau khi PASS.
+
+## 2026-12-19 PREP (21): U-77f code (`368e488d`, chưa compile) — L15 `rules.rubble7`
+- STATE `commit_awaiting_verdict: none`, tag `cg-good-20261219-143858-94680-23202` đã gộp. U-92 đã PREP (20). Lấy **U-77f** (ready; hướng (b) report §5).
+- **Thử (b) bond lõi ×2 trên web trước (bỏ, không commit):** hook `u70.keys` nhân cap 54 bond `g7uFhCore`↔`g7uFhCore`. Probe 8 lượt (`/tmp/cbwt/dbg/u77f-core.js`):
+  bản cũ còn 2–17 bond lõi, 8–18/27 đoạn lõi chết; ×2 gần như y hệt (1–17, 11–24 chết) và tệ hơn: 1 lượt trường xê dịch 5/37, khối lõi cách trường 3.8 m (cũ ≥ 6.8).
+  ⇒ đoạn lõi **chết do va chạm khi tháp nằm xuống** (shatter 8), không do bond. Ở Unity khi hết ngân sách mảnh (`maxFrag`), thân chết do impact
+  ở lại nguyên khối không bond (`Sim.Fragment` → `rubble`) — chính đoạn 9 m lăn về trường lúc 26–29 s.
+- **Đổi:** luật màn mới chỉ Unity `rules.rubble7 = {ang 2, lin 0.3, len 3}` (web bỏ qua): `levels.js` U15 → `export-levels.js` (thêm `rubble7` vào danh sách rules)
+  → `L15.json` (xuất lại, chỉ khác `rules`) → `LevelData` (`rubbleAng/Lin/Len`) → `Sim.Fragment` nhánh rubble: thân dài ≥ len được `angularDamping`/`linearDamping`.
+  Màn khác không có luật → không đổi gì (L1–5 bench giữ nguyên).
+- Web check L15 0 fail, plan 87 % (= webResult cũ), đứng yên 0 bond.
+- **Kiểm ở lượt build:** (1) compile 0 lỗi; refresh + restart Play (JSON cache). (2) Driver U-77f cũ (notes 13:5x: `PlayLevel(14,true,true)`, `runInBackground`,
+  `QueuePlayerLoopUpdate`), lời giải `L.plan` dy −0.4/0/+0.6/+1.12/+1.6 × 4 = **20 lượt: 0 OOPS, 20/20 thắng**; ghi số `rubble` thân dài + khối gần trường lúc 30 s.
+  (3) **Bài sai host 14** (4 TNT mặt trước, phía trường) 5 lượt: **≥ 4/5 OOPS** (rubble7 không được làm mất bài học). (4) % đợt 1 không tụt (TB cũ ~86–88).
+  (5) Nếu vẫn OOPS do rubble: thử ang 4 / lin 0.6; do mảnh nhỏ (frag) hay đoạn còn sống → ghi lại, hướng khác (lõi hp ×2 hoặc ép tách rubble ≥ len thành 2–3 khúc).
+  Không đạt sau 2 thử → revert `368e488d`, ghi report §6.
+
+## 2026-12-19 16:1x BUILD (MERGED=5): U-92 kiểm Unity đạt + sửa chữ pill; U-77f rubble7 chưa đạt → revert
+- Compile 0 lỗi. U-92: đủ các bước kế hoạch PREP (20) (xem handoff). Sửa: chữ pill mực trên sprite navy không đọc được → trắng (`a4cec3b1`).
+- U-77f rubble7: lời giải L15 5 lượt Play thật: W 87.7 / 86.4 (trường 2.8 % ≤ keepMax 5 %) / 90.4, đợt 2 81.5, OOPS 83 % trường 50 % → `git revert 368e488d` (`f7b20751`). Gác tới sau L30.
+- **Bẫy:** `manage_camera screenshot` trong Play để editor **pause** → player loop "đứng" (frameCount không tăng) — không phải do ở nền. `EditorApplication.isPaused = false` là chạy lại;
+  chụp trong Play dùng `ScreenCapture.CaptureScreenshot(absPath)` trong callback. Sau pause dài, `udt` khổng lồ làm moment/turn-check hết giờ ngay (chỉ là hiện vật khi test).
+- Driver P+B nhiều màn (1 callback, hàng đợi idx, `PlacePlan` + `Blast`, ghi `SessionState "drv"`) chạy nền ~15–33 s/lượt với `QueuePlayerLoopUpdate` + bỏ pause.

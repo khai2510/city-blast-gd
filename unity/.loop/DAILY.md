@@ -263,3 +263,9 @@
 2026-12-19 15:1x | claude | U-83 | build | L16 Terminus Hotel dựng + xuất (b7e86cce, 20f957b8); web đạt; Unity: đứng yên 0 bond, bot thường 10/10, Play thật 2/10 lượt (player loop đứng khi editor ở nền); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
 2026-12-19 15:08 | claude |  | done | loop: claude handoff U-83 L16 Terminus Hotel (dựng + kiểm một phần; Play thật 2/
 2026-12-19 15:28 | gemini | cg-good-20261219-150828-64487-3108 | pass | chấm PASS (unity/.loop/reports/test-20261219-1511.md)
+2026-12-19 15:50 | gemini | U-43 | done | unity: [U-43] art: skin L16 Terminus Hotel (dựng đứng vòm cửa mọi slot, gạch �
+2026-12-19 15:56 | claude | cfb378dd | pass | test cfb378dd PASS: L1–5 5/5 Đ1 94.28–100 %, khung 6/6, L16 skin flatKdCyl=0, MockAds cổng đúng; MCP ok (reports/test-20261219-1550.md)
+2026-12-19 15:56 | claude | cg-good-20261219-155052-77174-3690 | pass | chấm PASS (unity/.loop/reports/test-20261219-1550.md)
+2026-12-19 16:1x | claude | U-92 | done | build MERGED=5: U-92 kiểm Unity đạt + chữ pill trắng; U-77f rubble7 1/5 OOPS → revert; L1–5 5/5 Đ1; MCP ok
+2026-12-19 16:10 | claude |  | done | loop: claude handoff U-92 intro moment (kiểm Unity đạt, chữ pill trắng) + U-77f r
+2026-12-19 16:33 | gemini | cg-good-20261219-161028-77174-16638 | pass | chấm PASS (unity/.loop/reports/test-20261219-1615.md)

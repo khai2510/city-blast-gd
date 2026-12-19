@@ -428,6 +428,7 @@ namespace CityBlast
         }
 
         public RectTransform BlastRect { get { return blastR; } }
+        public RectTransform TntRect { get { return tntCard; } }   // U-92: the "Blast again!" pill sits above the TNT count
         public RectTransform PauseRect { get { return pauseR; } }
 
         public void PopBlast() { UI.Run(PopGlow()); }

@@ -968,6 +968,14 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 4. Viết báo cáo tổng hợp đầy đủ **`unity/.loop/reports/research-20261219-u102.md`** (bảng tất cả điểm chạm monetization: màn nào, khi nào, thưởng gì, giá, nguồn R&D, tổng hợp ảnh IAP + Endscreens + Ads), cập nhật `QUEUE.md` & `handoff.md`.
 5. **Lưu ý ưu tiên màn:** nếu khi vào lượt `GO` Claude đã dựng xong màn mới `L16–20` (`U-83`) hoặc ra phiếu `U21–U25`, ưu tiên kiểm nhanh `U-102` Bước 4 rồi xử lý việc màn ngay.
 
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 15:4x (`U-102` Bước 4 Mock Ads + `U-43`/`U-51`/`U-59` L16 `Terminus Hotel`)
+- Gộp 3 commit PREP `wt-gemini` (`54a9df99`: `U-102` Bước 4 Mock Ads); sửa tương thích Unity `6000.7` (`Overlays.cs` `MockAds.SyncCurrentRun`: `FindFirstObjectByType`/`GetInstanceID` → `FindAnyObjectByType<Game>()` + `static Game lastGameRef`), `refresh_unity`: **0 error / 0 warning** trên `Assets/Scripts/`, **0 `.meta` mới**.
+- **Hoàn thành trọn bộ `U-102` Bước (4) (`dfdcb948`):** kiểm tự động toàn bộ luồng Mock Ads trên Unity `Phone 1080×1920` (Home L14/L15 `NO ADS` `Y_DELTA=0.00`, RV `win_x2` L1 FTUE vs L5 `SKIP`/`COMPLETE` + giữ khi `noAds`, RV `lose_tnt` L14 `<900` & `≥900` 0 chồng lấn + chênh ví `0`, RV `booster_free` khóa 1/màn/loại `"Free +1 used this level"`, Interstitial Post-Win đủ 7 cổng + `REMOVE ADS $7.99` + `0` sau thua), rà mắt đủ `13/13` ảnh `540×960` (`mac-shots/u102-ads/`), xuất báo cáo tổng hợp `reports/research-20261219-u102.md` (`0 hits` đối thủ/mạng QC).
+- **Hoàn thành `U-43` + `U-51` + `U-59` cho L16 `Terminus Hotel`:** mở `FixWallArchDiscs` cho mọi slot `≥ 1` (hết sạch 32 đĩa vòm cửa nằm ngang `flatHoriz = 0`), skin `T` gạch đỏ Victoria `#BE4B39` + mansard đá phiến lì `#465466` + lõi vỡ gạch đỏ, tách `S` mái đá phiến `#4A5D72` vs `B` gạch sáng mái ngói `#BC5434` (giữ ống khói), `86` ô kính `WindowGlass` (`68` khối), chấm `24.5/25` vào `feedback.csv`, xuất `reports/research-20261219-u43-L16.md` + 4 ảnh `mac-shots/u43-L16/`.
+- Hồi quy `L1–L5` P+B: **5/5 WIN Đợt 1 (`94.09–100.00 %`)**, khung `L1–L5` & `L16` `6/6` PASS, `0` lỗi Console; khôi phục `Save` gốc byte-for-byte (`815` byte), `runInBackground = false`, đã thoát Play mode.
+- **Kế hoạch tiếp theo:** chờ Claude chấm `U-102` Bước 4 + `U-43` L16 và dựng tiếp `L17–L20` (`U-83`); khi có `L17–L20` ưu tiên làm `U-43`/`U-51`/`U-59`/`U-45` chơi mù 3 vai (`Gemini-moi/thuong/gioi`) + `U-77-L16-20`; trong PREP song song có thể triển khai **`U-100a`** (logo HitMaker Hướng A + Splash `1.8 s` Khai đã chọn 19/12 14:5x, không chen việc màn).
 
 ---
 

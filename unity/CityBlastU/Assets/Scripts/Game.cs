@@ -50,6 +50,9 @@ namespace CityBlast
         Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lessonOnBlast;
         // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
         string forceKey; float forceT; bool forcing; public int forceBlocked;
+        // U-92: moment lessons (web intro.js inSwipe / inStep): "Swipe to turn" on plan, "Blast again!" after a wave that was not enough
+        Moment moment; IntroDef momDef, swipeDef, stepDef; float momT, momWait, tntPulseT;
+        bool momGlowB; float turnYaw0, turnCheckT = -1f;
         // boosters
         string armed;   // "wreck" | "sky" waiting for a tap
         bool netOn;     // Safety Net armed for the next BLAST (U-23a: its own flag, so a picked Ball and Net can both be armed)
@@ -114,6 +117,7 @@ namespace CityBlast
                 var mk = Save.D.Intro(b.key);
                 if (mk.c != 0 && mk.f == 0) { forceKey = b.key; break; }
             }
+            swipeDef = Intros.MomentDue(idx + 1, L.hard || L.boss, "swipe"); stepDef = null; momDef = null; momWait = 0; turnCheckT = -1f;
             Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
         }
 
@@ -126,6 +130,7 @@ namespace CityBlast
         {
             foreach (var c in charges) { if (c.go != null) Destroy(c.go); if (c.ringGo != null) Destroy(c.ringGo); }
             if (tutor != null) Destroy(tutor.gameObject);
+            if (moment != null) Destroy(moment.gameObject);   // U-92: leaving the level while it shows: not saved, shows again
             if (pauseR != null) Destroy(pauseR.gameObject);
             if (clearR != null) Destroy(clearR.gameObject);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
@@ -185,6 +190,7 @@ namespace CityBlast
             }
             if ((phase == Phase.Settle || phase == Phase.Booster) && WaveDone()) WaveEnd();
             if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
+            Moments(udt);
             KeepHud();
             HandleInput();
             RetStep();
@@ -368,6 +374,82 @@ namespace CityBlast
             }
         }
 
+        // ------------------------------------------------------------------ U-92: moment lessons (web intro.js inSwipe / inStep)
+        // Swipe to turn: on plan (0.8 s in, nothing else on screen), levels 16-19 until done; done the first time the PLAYER turns
+        // the view in plan on any level (a drag that ends a quarter turn away, not a game camera move); 12 s or leaving plan hides
+        // it unsaved (shows again on the next level of the window). Blast again!: after a TNT wave that was not enough with TNT
+        // left, levels 10-14: the pill over the TNT count, the count pulses, once a TNT is placed BLAST glows; done (saved) at
+        // the next BLAST or after 10 s; leaving the level hides it unsaved. Neither takes taps, names a spot or blocks input.
+        float CamYaw() { return cam != null ? cam.transform.eulerAngles.y : 0f; }
+
+        void Turned()
+        {
+            foreach (var d in Intros.All)
+                if (d.how == "moment" && d.mode == "swipe" && !Save.D.IntroDone(d.id)) Intros.MomentDone(d.id);
+            if (moment != null && momDef != null && momDef.mode == "swipe") { AudioMan.I.Sfx("tap", 0.5f); EndMoment(false); }
+        }
+
+        void ShowMoment(IntroDef d)
+        {
+            momDef = d; momT = 0; momGlowB = false; tntPulseT = 1.6f;
+            moment = Moment.Make(d.title, d.mode == "swipe");
+            if (d.mode != "swipe") moment.above = TntTop;
+            AudioMan.I.Sfx("tap", 0.4f);
+        }
+
+        void EndMoment(bool save)
+        {
+            if (save && momDef != null) Intros.MomentDone(momDef.id);
+            if (moment != null) moment.Out();
+            moment = null; momDef = null;
+        }
+
+        Vector2? TntTop()
+        {
+            var r = Hud.I != null ? Hud.I.TntRect : null;
+            if (r == null || !r.gameObject.activeInHierarchy) return null;
+            return RectTransformUtility.WorldToScreenPoint(null, r.TransformPoint(new Vector3(r.rect.center.x, r.rect.yMax, 0f)));
+        }
+
+        void Moments(float udt)
+        {
+            // the turn check runs for 1.2 s after a drag in plan: the camera eases to the new quarter (a short drag springs back)
+            if (turnCheckT >= 0f)
+            {
+                turnCheckT += udt;
+                if (phase != Phase.Plan) turnCheckT = -1f;
+                else if (Mathf.Abs(Mathf.DeltaAngle(turnYaw0, CamYaw())) > 30f) { turnCheckT = -1f; Turned(); }
+                else if (turnCheckT > 1.2f) turnCheckT = -1f;
+            }
+            if (moment != null)
+            {
+                momT += udt;
+                if (momDef.mode == "swipe")
+                {
+                    if (phase != Phase.Plan || momT > 12f) EndMoment(false);
+                    return;
+                }
+                if (phase != Phase.Plan || momT > 10f) { EndMoment(true); return; }
+                if (!momGlowB && charges.Exists(c => !c.fired)) { momGlowB = true; Hud.I.GlowBlast(); }
+                if (!momGlowB)
+                {
+                    tntPulseT += udt;
+                    var tr = Hud.I.TntRect;
+                    if (tntPulseT >= 1.6f && tr != null && !Save.D.rm) { tntPulseT = 0; UI.Bump(tr, 1.1f, 0.3f); }
+                }
+                return;
+            }
+            if (phase != Phase.Plan || tutor != null || forcing || armed != null) { momWait = 0; return; }
+            momWait += udt;
+            if (swipeDef != null && momWait > 0.8f)
+            {
+                var d = swipeDef; swipeDef = null;
+                if (!Save.D.IntroDone(d.id)) ShowMoment(d);
+                return;
+            }
+            if (stepDef != null && momWait > 0.3f) { var d = stepDef; stepDef = null; ShowMoment(d); }
+        }
+
         Vector2? BlastScreen()
         {
             var r = Hud.I != null ? Hud.I.BlastRect : null;
@@ -549,6 +631,7 @@ namespace CityBlast
             if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; }
             if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; }
             EndTutor();
+            stepDef = null;   // U-92: a "Blast again!" not shown yet is dropped (the player found it alone)
             Hud.I.ShowBlast(true, false);
             if (netOn) NetUp();
             StartCoroutine(Fire(wv));
@@ -721,7 +804,10 @@ namespace CityBlast
             Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
             AudioMan.I.Sfx("dust", 0.6f);
             Hud.I.ShowBlast(true, charges.Exists(c => !c.fired));
-            UI.Toast("Hit what still stands.");
+            // U-92 (web inStepDue): a TNT blast that was not enough, TNT left -> "Blast again!" (its pill replaces the toast)
+            stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
+            momWait = 0;
+            if (stepDef == null) UI.Toast("Hit what still stands.");
         }
 
         void Win()
@@ -940,14 +1026,14 @@ namespace CityBlast
                 var es = UnityEngine.EventSystems.EventSystem.current;
                 if (es != null && es.IsPointerOverGameObject(p.id < 0 ? -1 : p.id)) { downId = int.MinValue; return; }
                 if (rig.Opening) { rig.TouchDuringOpening(); downId = int.MinValue; return; }
-                downId = p.id; downPos = p.pos; downT = Time.unscaledTime; dragging = false; idleT = 0; rig.DragBegin(p.pos); return;
+                downId = p.id; downPos = p.pos; downT = Time.unscaledTime; dragging = false; idleT = 0; rig.DragBegin(p.pos); turnYaw0 = CamYaw(); return;
             }
             if (p.id != downId) return;
             if (!dragging && Vector2.Distance(p.pos, downPos) > 10f * UI.Scale) dragging = true;
             if (dragging && !p.ended && !lesson1) rig.DragMove(p.pos);
             if (p.ended)
             {
-                if (dragging) rig.DragEnd(p.pos);
+                if (dragging) { rig.DragEnd(p.pos); if (phase == Phase.Plan && !lesson1) turnCheckT = 0f; }   // U-92: did this drag turn the view?
                 else if (Time.unscaledTime - downT < 0.5f) Tap(p.pos);
                 downId = int.MinValue; dragging = false;
             }
