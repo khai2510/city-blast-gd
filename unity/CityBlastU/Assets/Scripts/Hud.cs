@@ -357,7 +357,7 @@ namespace CityBlast
         {
             if (placeHintR == null || placeHintT == null) return;
             bool inPlan = activeGame == null || activeGame.phase == Game.Phase.Plan;
-            if (!inPlan)
+            if (!inPlan || Moment.ActiveDockHint)
             {
                 if (placeHintR.gameObject.activeSelf) placeHintR.gameObject.SetActive(false);
                 return;
@@ -447,8 +447,22 @@ namespace CityBlast
         }
         public void GlowBlast()
         {
-            var img = blastImg;
-            if (img != null) UI.Run(UI.Tween(0.5f, x => { if (img != null) img.color = Color.Lerp(Color.white, C.Gold, Mathf.Sin(x * Mathf.PI)); }));
+            if (Save.D.rm || blastPopActive || blastImg == null || blastR == null) return;
+            UI.Run(GlowBlastRun());
+        }
+        IEnumerator GlowBlastRun()
+        {
+            blastPopActive = true;
+            var img = blastImg; var r = blastR;
+            yield return UI.Tween(0.42f, x =>
+            {
+                float s = Mathf.Sin(x * Mathf.PI);
+                if (img != null) img.color = Color.Lerp(Color.white, C.Gold, s);
+                if (r != null) r.localScale = Vector3.one * (1f + 0.09f * s);
+            });
+            if (r != null) r.localScale = Vector3.one;
+            if (img != null) img.color = Color.white;
+            blastPopActive = false;
         }
 
         public void Meter(float pct, bool show)
