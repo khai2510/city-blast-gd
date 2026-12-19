@@ -302,3 +302,4 @@
 2026-12-19 21:3x | claude | U-83 | done | MERGED=1 (notes), Console 0 lỗi; L17 thử (j) ns 1 (1/4, OOPS 50–75 %): bỏ, giữ 6f13f4ba; hết 2 lượt §7 → chờ Lead chọn concept (NEEDS_REVIEW), lượt kế sang L18; 0 đổi C#/màn; report §9; Unity Edit, save 835 B; MCP ok (chỉ CityBlastU)
 2026-12-19 20:27 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-202113-80123-29172-claude
 2026-12-19 20:27 | claude | - | idle | không có commit code
+2026-12-19 20:30 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-17/U-45 L1-16 PASS, Curve Review L1-15 đã ghi NEEDS_REVIEW, U-85b chờ Khai nghe), L17 chờ Lead/Khai chọn concept & chưa có L18-20 hay phiếu U21-25, R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30 để nhường thẳng lượt build cho Claude dựng L18; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
