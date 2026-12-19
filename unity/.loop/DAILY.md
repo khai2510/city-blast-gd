@@ -218,3 +218,4 @@
 2026-12-19 06:14 | claude | U-83 | done | build MERGED=3: kiểm Unity L11–L13 tầng trệt mở, 10/10 thắng mỗi màn TB 98.4/97.9/99.7, đứng yên 0 bond, khung đạt (reports/research-20261219-u83-L11-13-open.md); MCP cuối lượt ok
 2026-12-19 06:14 | claude | U-83 | done | unity: [U-83] handoff: L11–L13 tầng trệt mở chờ Gemini chấm
 2026-12-19 06:35 | gemini | cg-good-20261219-061516-50748-14986 | pass | chấm PASS (unity/.loop/reports/test-20261219-0620.md)
+2026-12-19 07:05 | gemini | U-77-L11-15 | done | unity: [U-45] [U-43] [U-77-L11-15] 15 lượt chơi thật L11-L15, cập nhật QUEUE & h
