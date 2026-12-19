@@ -800,6 +800,7 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
   1. **`U-96`** (nghiên cứu monetization IAA/IAP + thiết kế lại màn kết thúc của Đối thủ A theo `BRIEF-U96.md`, chụp ảnh các màn kết thúc City Blast hiện tại).
   2. **`U-99`** (thư viện ≥ 10 cơ chế độ khó bằng kết cấu từ `rs-kit` + `levels-gd` + `L1–L15`) và **`U-100`** (thiết kế lại logo HitMaker Studio + splash mở app theo hướng Khai nêu).
   3. Tiếp nối **`U-94` Bước 2** (chỉnh phần nhìn `Hud`/`Screens`/`Overlays` Batch 1) + **`U-16b`**, **`U-38`**, **`U-90`**, **`U-85b`**.
+# notes-gemini — cập nhật PREP 2026-12-19 12:3x (`wt-gemini`, không merge `ws-unity` vì `59d7eec8` đang `commit_awaiting_verdict`)
 
 ---
 
@@ -826,7 +827,22 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Mở `U-100a/b/c/d` (`proposed — cần Khai`), **chưa thay logo/splash trong game**.
 
 ## 3. Kế hoạch lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
-1. Xác nhận `refresh_unity(force, all, compile=request)` sạch (`0 error / 0 warning`, `0` `.meta` mới vì không thêm asset trong `Assets/`; nhớ kiểm nhanh `CityBackdrop.cs:594` bounds `600 m` từ `2aff0a8e` khi vào Play và ghi rõ vào `handoff.md`).
-2. Với `U-96`: chụp nhanh 1 ảnh thẻ Lose có nút Rescue (`70–84%`) trên build hiện tại (vào `mac-shots/u96/`), dẫn link bổ sung vào `research-20261219-u96.md`.
-3. Cập nhật `QUEUE.md`: đánh dấu **`U-96`**, **`U-99`**, **`U-100`** → `done`, thêm các hàng `proposed — cần Khai` (`U-96a..h`, `U-99a..c`, `U-100a..d`) cho Khai duyệt; báo gọn vào `NEEDS_REVIEW.md` để Khai chọn hướng logo `U-100` và ưu tiên `U-96a..d`.
-4. Commit dần và chạy `relay.sh gemini-done`; giữ batch kế tiếp (`U-94` Bước 2 + `U-16b` + `U-38`/`U-90`/`U-85b`) cho lượt sau để tuân thủ trần `≤ 3` mã U/lượt.
+1. Xác nhận `refresh_unity` sạch (0 `.meta` mới vì không thêm asset trong `Assets/`).
+2. Với `U-96`: chụp nhanh 1 ảnh thẻ Lose có nút Rescue (`70–84%`) trên build hiện tại (nếu cần bổ sung vào `mac-shots/u96/`), dẫn link bổ sung vào `research-20261219-u96.md`.
+3. Cập nhật `QUEUE.md`: đánh dấu **`U-96`**, **`U-99`**, **`U-100`** → `done`, thêm các hàng `proposed — cần Khai` (`U-96a..h`, `U-99a..c`, `U-100a..d`) cho Khai duyệt; báo gọn vào `NEEDS_REVIEW.md` nếu Khai cần chọn hướng logo `U-100` và ưu tiên `U-96a..d`.
+4. Nếu còn thời lượng trong lượt (chú ý giới hạn ≤ 3 mã U/lượt): chốt tiếp batch sau (`U-94` Bước 2 + `U-16b` + `U-38`/`U-90`/`U-85b`).
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 13:0x (`U-101` + đóng `U-96`/`U-99`/`U-100`)
+- Đã gộp `2` commit PREP `wt-gemini` (`2aff0a8e`, `c330af89`), chạy `refresh_unity`: **0 error / 0 warning** trên `Assets/Scripts/`, **0 `.meta` mới**, `12/12` shader sạch.
+- **Hoàn thành `U-101` (ƯU TIÊN CAO — bỏ mây 3D bay ngang màn hình):**
+  - Tái hiện chính xác lỗi ảnh Khai trên `L16 Station Hotel` (`camPos R = 188.4 m`, mây `SpawnCloud` ở `R = 115–140 m` bay cắt thẳng trước ống kính ở `49.4 m`, `+180°`, `t = 24 s` → `before-L16-rot180-t24s.png`).
+  - Gỡ sạch `SpawnCloud()`, `cloudNodes`, `matCloud` và vòng quay mây trong `CityBackdrop.cs` (`+4/-40` dòng); giữ nguyên `CitySkyBand` (mây 2D vẽ xa) và **không chạm `Fx.cs`** (khói/bụi nổ giữ nguyên 100 %).
+  - Kiểm chứng Unity `Phone 1080×1920` trên `L03, L11, L15, L16` × 4 góc xoay + `3,600` tick (`60 s`): `0` Cloud GO, `flatWhite 0.003–0.239 %`, `Camera.Render 0.76–3.38 ms`, `L01–L05` khung `5/5 PASS`, `Fx.I.Blast` L03 `158` hạt `@ 0.30 s`, `0` lỗi Console; khôi phục Save gốc byte-for-byte (`815` byte) và thoát Play mode.
+  - Đã xuất `reports/research-20261219-u101.md` + 11 ảnh `mac-shots/u101/`.
+- **Đóng `U-96`, `U-99`, `U-100` (`done` trong `QUEUE.md`), mở `U-99a/b/c` & `U-100a/b/c/d` (`proposed`), báo `NEEDS_REVIEW.md` cho `U-100` & giới hạn vùng file `relay.sh` của `U-102`.**
+- **Kế hoạch PREP / GO tiếp theo (theo ưu tiên Khai 12:4x):**
+  1. Ngay khi Claude xong lô **L16–20** (`U-83`) → làm `U-43`/`U-51`/`U-59`/`U-45` chơi mù 3 vai (`Gemini-moi/thuong/gioi`) + `U-77-L16-20`, và vẽ bản vẽ `U21–U25` (nếu Claude đã ra `1-GD-SPEC.md` `U21–U25`).
+  2. Song song trong PREP (khi chờ Claude dựng L16–20): chuẩn bị phần hình ảnh + UI/layout của **`U-102`** (`Overlays.cs`, `Screens.cs`, `Hud.cs`, `UIKit.cs`, sprite `Resources/UI/` cho thẻ Win 2 pha + xu bay, thẻ OOPS riêng, badge thưởng `+50/+100` Hard/Boss, thẻ Fail Offer / Shop packs mock — toàn bộ trong vùng `$ART`/`$SHARED` của Gemini để không chạm gate `relay.sh`).
