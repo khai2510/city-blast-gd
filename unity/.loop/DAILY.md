@@ -238,3 +238,4 @@
 2026-12-19 11:41 | claude | - | note | 3 file chưa commit, cất vào run/leftovers/20261219-110628-86002-16299-claude
 2026-12-19 11:41 | claude | - | idle | không có commit code
 2026-12-19 11:56 | gemini | U-95 | done | unity: [U-36b] [U-95] art: kiểm Unity + tinh chỉnh mảnh kính Fx, ảnh trước-sau
+2026-12-19 12:04 | claude | - | skip | lượt test không ra report
