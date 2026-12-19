@@ -800,3 +800,29 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
   1. **`U-96`** (nghiên cứu monetization IAA/IAP + thiết kế lại màn kết thúc của Đối thủ A theo `BRIEF-U96.md`, chụp ảnh các màn kết thúc City Blast hiện tại).
   2. **`U-99`** (thư viện ≥ 10 cơ chế độ khó bằng kết cấu từ `rs-kit` + `levels-gd` + `L1–L15`) và **`U-100`** (thiết kế lại logo HitMaker Studio + splash mở app theo hướng Khai nêu).
   3. Tiếp nối **`U-94` Bước 2** (chỉnh phần nhìn `Hud`/`Screens`/`Overlays` Batch 1) + **`U-16b`**, **`U-38`**, **`U-90`**, **`U-85b`**.
+# notes-gemini — cập nhật PREP 2026-12-19 12:3x (`wt-gemini`, không merge `ws-unity` vì `59d7eec8` đang `commit_awaiting_verdict`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (đúng 3 mã U ưu tiên `ready`: `U-96`, `U-99`, `U-100`; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- Giữ nguyên nền `wt-gemini` đã đồng bộ `last_good_tag` (`cg-good-20261219-110002-86002-11499`), **không** merge `ws-unity` (tuân thủ luật 18/12 khi `STATE.md` còn `commit_awaiting_verdict: 59d7eec8`).
+- Toàn bộ 3 mã U lần này là **tệp báo cáo mới + 5 ảnh mẫu mới** (`reports/research-20261219-{u96,u99,u100}.md` + `mac-shots/u100/*.png`), **không** chạm C#, shader, `QUEUE.md`, `handoff.md` hay bất kỳ tệp nào thuộc `59d7eec8` / vùng Claude → đảm bảo **`0` xung đột** khi `relay.sh` gộp vào `ws-unity`.
+
+## 2. Đã chuẩn bị xong 3 mã U
+1. **`U-96` (Monetization IAA/IAP, kinh tế, gói bán & thiết kế lại màn kết thúc của Đối thủ A):**
+   - Báo cáo công khai ẩn danh 100 %: `unity/.loop/reports/research-20261219-u96.md` (`0 hits` tên game/gói độc quyền/URL đối thủ); bảng dẫn chiếu thô có tên nằm ở thư mục git ignore `unity/.loop/run/rd-competitors/u96-raw.md`.
+   - Đủ 5 mục theo `BRIEF-U96.md`: (1) IAA vs IAP (`~77 % IAP` độ tin C, bản đồ vị trí/tần suất/thiếu dữ liệu); (2) kinh tế 3 chặng L1–10 / L10–30 / L30–100 đối chiếu thẳng `Economy.cs` (`U-82`, phát hiện lỗ hổng tổng thu L1–10 `510–820 < 900` xu cho nút cứu); (3) bảng gói bán Top-10 `≤ $7.99` & Fail Offer ngữ cảnh; (4) layout + thứ tự animation Win (2 pha stamp → dark full-screen) & Lose/Continue/Oops đặt cạnh ảnh City Blast hiện tại (`L14-win`, `L10-win-chest`, `L14-lose`, `L15-oops-lose`); (5) 8 đề xuất `U-96a`–`U-96h` xếp `P0/P1/P2` (rõ chủ Gemini/Claude, công sức, rủi ro, `proposed — cần Khai`, không đổi code/giá).
+2. **`U-99` (Thư viện cơ chế độ khó bằng kết cấu — không bớt bom):**
+   - Báo cáo công khai ẩn danh 100 %: `unity/.loop/reports/research-20261219-u99.md` (`0 hits` đối thủ).
+   - **14 cơ chế kết cấu** phân 3 nhóm: Nhóm I (`#01–#10`, dùng ngay được trong `Sim.cs`/`levelgen`: trụ cứng `pierTnt 3–4`, giáp đa đợt `layer7`, lớp tiền cảnh chắn lõi, điểm yếu mặt khuất xoay camera, nhà xanh chặn hướng đổ, mặt bằng đa cụm chia bom, đế rộng `BaseRule n≥2`, bẫy khối phụ vs lõi, chuỗi thùng đỏ trong lõi, khung giằng thép); Nhóm II (`#11–#12`, tinh chỉnh `levelgen`/`hit7` có sẵn: mái nặng lệch tâm, khối bọc giáp chống nổ buộc dùng toà khác đè); Nhóm III (`#13–#14`, mới chờ Khai: sàn chuyển tầng 2 cao độ, khung chắn ngoại vi L53+). Kèm đủ 7 cột yêu cầu + ma trận áp dụng L8 & L16–L36 + 3 đề xuất `U-99a/b/c`.
+3. **`U-100` (Thiết kế lại Logo HitMaker Studio & Màn Splash mở app):**
+   - Báo cáo công khai: `unity/.loop/reports/research-20261219-u100.md` (0 tên game đối thủ, 0 ảnh đối thủ; ghi chép đầy đủ tên studio/game tham khảo ở thư mục ignore `unity/.loop/run/rd-competitors/u100-studio-refs.md`).
+   - Đã xác minh đúng 3 studio Khai nêu (`Cypher Games` 100%, `Flow Games` 95%, `Loom Games` 98%) + đối chiếu 5 studio hybrid-casual đầu ngành + kiểm `ProjectSettings.asset` (Unity `6000.7.0f1` cho phép tắt logo `"Made with Unity"` bằng `m_ShowUnitySplashLogo: 0` và sửa `companyName: DefaultCompany`).
+   - Đã vẽ & nén sạch **5 bảng mẫu PNG (`666–848 KB ≤ 1 MB`)** trong `unity/mac-shots/u100/`:
+     - 3 hướng logo (mỗi hướng đủ Logo chính + Icon vuông + Bản 1 màu): `logo-concept-a-wordmark.png` (Tactile Wordmark cam-san hô, khuyên dùng), `logo-concept-b-monogram.png` (Kinetic Spark H indigo), `logo-concept-c-weave.png` (Playful Weave teal).
+     - 2 mock splash động 5 khung (`≤ 2.5 s`): `splash-concept-1-snap-bloom.png` (`1.8 s`, iris reveal), `splash-concept-2-weave-drop.png` (`2.2 s`, sky crossfade).
+   - Mở `U-100a/b/c/d` (`proposed — cần Khai`), **chưa thay logo/splash trong game**.
+
+## 3. Kế hoạch lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
+1. Xác nhận `refresh_unity` sạch (0 `.meta` mới vì không thêm asset trong `Assets/`).
+2. Với `U-96`: chụp nhanh 1 ảnh thẻ Lose có nút Rescue (`70–84%`) trên build hiện tại (nếu cần bổ sung vào `mac-shots/u96/`), dẫn link bổ sung vào `research-20261219-u96.md`.
+3. Cập nhật `QUEUE.md`: đánh dấu **`U-96`**, **`U-99`**, **`U-100`** → `done`, thêm các hàng `proposed — cần Khai` (`U-96a..h`, `U-99a..c`, `U-100a..d`) cho Khai duyệt; báo gọn vào `NEEDS_REVIEW.md` nếu Khai cần chọn hướng logo `U-100` và ưu tiên `U-96a..d`.
+4. Nếu còn thời lượng trong lượt (chú ý giới hạn ≤ 3 mã U/lượt): chốt tiếp batch sau (`U-94` Bước 2 + `U-16b` + `U-38`/`U-90`/`U-85b`).

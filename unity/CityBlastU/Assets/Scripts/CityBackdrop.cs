@@ -594,7 +594,7 @@ namespace CityBlast
                 propMesh.SetUVs(1, sprUV2);
                 propMesh.SetColors(sprCol);
                 propMesh.SetTriangles(sprT, 0);
-                propMesh.bounds = new Bounds(Vector3.zero, new Vector3(400f, 80f, 400f));
+                propMesh.bounds = new Bounds(Vector3.zero, new Vector3(600f, 80f, 600f));
                 ownedMeshes.Add(propMesh);
                 AddMesh("AtlasProps", propMesh, Vector3.zero, Vector3.one, matAtlas, false, false);
             }
