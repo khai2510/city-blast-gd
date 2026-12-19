@@ -19,10 +19,14 @@ namespace CityBlast
 
         class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public Transform art, tip; }
 
-        // U-61a (web chargeGeoOf std x 1.2 + the figma sprite at 1.5 x its area: ~0.9 m wide, ~1.2 m tall): the bundle is drawn
-        // TNT_K x its old size (0.5 x 0.7 m). Visual only: the charge point (blast centre, ring, bench) does not move; the art
-        // sits forward along the face normal so its back stays on the face. Never smaller than 34 px on screen (web chargeFace).
-        const float TNT_K = 2f, TNT_EXT = 0.7f, TNT_BACK = 0.25f, TNT_MINPX = 34f;
+        // U-61c: the TNT is the web's Figma picture (FD_IMG "tnt", Resources/Charges/tnt.png made by unity/tools/u61c_tnt.py with
+        // main/look.js's white rim baked in) on a camera-facing quad, sized like web fdChargeModel: area = 1.5 x the front box of
+        // chargeGeoOf std x 1.2 (0.792 x 0.744 m), aspect 387/595 -> 0.758 x 1.166 m, x RIM_S 1.14 (rim) = TNT_W x TNT_H.
+        // Visual only: the charge point (blast centre, ring, bench) does not move. Never smaller than 34 px on screen, x 2.2 at
+        // most (web chargeFace). Depth tested like web main/occlude.js: drawn pulled toward the camera by TNT_PULL x its height
+        // (same screen spot and size), so the face it sits on never cuts it but a building in front still hides it.
+        const float TNT_W = 0.864f, TNT_H = 1.329f, TNT_MINPX = 34f, TNT_PULL = 0.6f;
+        static readonly Vector2 TNT_FUSE = new Vector2(0.045f, 0.42f);   // the top of the wire loop, in quad units (centre 0,0)
 
         public Sim sim;
         [System.NonSerialized] public LevelData L;
@@ -38,7 +42,7 @@ namespace CityBlast
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
-        Material chargeMat, strapMat, fuseMat, radiusRingMat;
+        Material chargeMat, tntMat, radiusRingMat;
         float fuseTickT;
         RectTransform pauseR, clearR;
         Overlays.LoseCard lose;
@@ -83,8 +87,8 @@ namespace CityBlast
             var baseMat = toySh != null ? new Material(toySh) { enableInstancing = true } : Resources.Load<Material>("Toy");
             if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
             chargeMat = new Material(baseMat) { color = C.Hex("#E83B28") };
-            strapMat = new Material(baseMat) { color = C.Gold };
-            fuseMat = new Material(baseMat) { color = C.Hex("#2A2438") };
+            tntMat = MakeTntMat();
+            if (!preCullOn) { Camera.onPreCull += PreCull; preCullOn = true; }   // U-61c
             radiusRingMat = MakeDashedRingMat();
             stock = L.tnt;   // U-82: no Starting TNT upgrade
             wave = 1; phase = Phase.Build; buildT = 0;
@@ -126,8 +130,18 @@ namespace CityBlast
             if (debris != null) debris.Draw();   // U-78: every frame, also while paused (chips hold still)
         }
 
+        // U-61c: face / size / pull the TNT pictures after the camera rig has moved this frame (its LateUpdate order vs ours is
+        // not fixed), so they never lag a frame behind a turning camera
+        bool preCullOn;
+        void PreCull(Camera c)
+        {
+            if (c == null || c != cam) return;
+            foreach (var ch in charges) if (!ch.fired && ch.go != null) FitArt(ch);
+        }
+
         void OnDestroy()
         {
+            if (preCullOn) { Camera.onPreCull -= PreCull; preCullOn = false; }
             foreach (var c in charges) { if (c.go != null) Destroy(c.go); if (c.ringGo != null) Destroy(c.ringGo); }
             if (tutor != null) Destroy(tutor.gameObject);
             if (moment != null) Destroy(moment.gameObject);   // U-92: leaving the level while it shows: not saved, shows again
@@ -566,61 +580,69 @@ namespace CityBlast
             return q;
         }
 
-        // Stylized 3-stick TNT bundle with yellow strap & glowing fuse tip (replaces bare red capsule)
-        // U-61a: the parts hang under an "art" child (scaled TNT_K, pushed out along the face by FitArt); the root stays the
-        // charge point. tip = the fuse cap (the live sparks).
+        // U-61c: the web's TNT picture (sprite, unlit, no fog, soft alpha; depth tested, writes no depth). Sprites/Default is always
+        // included (Game's blast ring uses it too). Clear texels of tnt.png are white, so mip / bilinear edges fade to the rim.
+        static Material MakeTntMat()
+        {
+            var tex = Resources.Load<Texture2D>("Charges/tnt");
+            var m = new Material(Shader.Find("Sprites/Default"));
+            if (tex != null) { tex.wrapMode = TextureWrapMode.Clamp; m.mainTexture = tex; }
+            else m.color = C.Hex("#E83B28");   // the picture is missing: a red card rather than nothing
+            m.renderQueue = 3050;   // after the blast-radius ring (3000), like web renderOrder 6
+            return m;
+        }
+
+        // root = the charge point (pop-in / pulse scale); "art" = the picture quad, turned to the camera and pulled toward it by
+        // FitArt every frame; tip = the top of the wire loop (the live sparks).
         GameObject CreateTntBundle(out Transform artT, out Transform tipT)
         {
             var root = new GameObject("TNT");
-            var art = new GameObject("art").transform;
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            q.name = "art";
+            DestroyImmediate(q.GetComponent<Collider>());
+            var art = q.transform;
             art.SetParent(root.transform, false);
-            art.localScale = Vector3.one * TNT_K;
-            artT = art;
-            Vector3[] stickOffsets = { new Vector3(-0.14f, 0f, -0.07f), new Vector3(0.14f, 0f, -0.07f), new Vector3(0f, 0f, 0.13f) };
-            for (int i = 0; i < stickOffsets.Length; i++)
-            {
-                var st = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                DestroyImmediate(st.GetComponent<Collider>());
-                st.transform.SetParent(art, false);
-                st.transform.localPosition = stickOffsets[i];
-                st.transform.localScale = new Vector3(0.22f, 0.30f, 0.22f);
-                st.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
-            }
-            var band = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            DestroyImmediate(band.GetComponent<Collider>());
-            band.transform.SetParent(art, false);
-            band.transform.localScale = new Vector3(0.50f, 0.09f, 0.50f);
-            band.GetComponent<MeshRenderer>().sharedMaterial = strapMat;
-
-            var cap = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            DestroyImmediate(cap.GetComponent<Collider>());
-            cap.transform.SetParent(art, false);
-            cap.transform.localPosition = new Vector3(0f, 0.32f, 0f);
-            cap.transform.localScale = new Vector3(0.10f, 0.08f, 0.10f);
-            cap.GetComponent<MeshRenderer>().sharedMaterial = fuseMat;
-            tipT = cap.transform;
+            art.localScale = new Vector3(TNT_W, TNT_H, 1f);
+            var mr = q.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = tntMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            var tip = new GameObject("fuse").transform;
+            tip.SetParent(art, false);
+            tip.localPosition = new Vector3(TNT_FUSE.x, TNT_FUSE.y, 0f);
+            artT = art; tipT = tip;
             return root;
         }
 
-        // U-61a: size the art (TNT_K, up to 2.2 x more so its largest extent is >= 34 css px on screen, web chargeFace)
-        // and keep its back on the face: the parts reach TNT_BACK m behind the art's centre, the root is 0.18 m off the face.
+        // U-61c (web chargeFace + fdChargeModel + main/occlude.js): the quad faces the camera like a THREE.Sprite; its height is
+        // TNT_H x k, k = 1 or up to 2.2 so it is >= 34 css px on screen (at rest size, so the pop-in / pulse still read); then
+        // it is moved toward the camera by TNT_PULL x its world height and shrunk by the same ratio: same screen spot and size,
+        // only its depth changes (web pulls gl_Position.z the same way).
         void FitArt(Charge c)
         {
-            if (c.art == null || cam == null) return;
-            float k = TNT_K;
-            float d = Mathf.Max(1f, Vector3.Distance(cam.transform.position, c.go.transform.position));
+            if (c.art == null || cam == null || c.go == null) return;
+            var ct = cam.transform;
+            Vector3 p = c.go.transform.position, cp = ct.position;
+            float k = 1f;
+            float d = Mathf.Max(1f, Vector3.Distance(cp, p));
             float pxm = cam.pixelHeight / (2f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * d);
-            float hp = TNT_EXT * k * pxm, want = TNT_MINPX * UI.Scale;   // at rest size, so the pop-in / pulse still read
-            if (hp > 1e-3f && hp < want) k *= Mathf.Min(2.2f, want / hp);
-            c.art.localScale = Vector3.one * k;
-            c.art.localPosition = new Vector3(0f, 0f, Mathf.Max(0f, TNT_BACK * k - 0.18f));
+            float hp = TNT_H * pxm, want = TNT_MINPX * UI.Scale;
+            if (hp > 1e-3f && hp < want) k = Mathf.Min(2.2f, want / hp);
+            float s = c.go.transform.localScale.y;   // the root's pop-in / pulse (uniform)
+            float dist = Vector3.Distance(cp, p);
+            float f = dist > 1e-3f ? Mathf.Max(0.02f, (dist - TNT_PULL * TNT_H * k * s) / dist) : 1f;
+            c.art.rotation = ct.rotation;
+            c.art.position = cp + (p - cp) * f;
+            c.art.localScale = new Vector3(TNT_W * k * f, TNT_H * k * f, 1f);
         }
 
-        // the live spark at the fuse cap's top (old: the charge point + 0.36 m up)
+        // the live spark at the top of the picture's wire loop (old: the charge point + 0.36 m up)
         Vector3 FuseAt(Charge c)
         {
             if (c.tip == null) return c.world + Vector3.up * 0.36f;
-            return c.tip.position + Vector3.up * 0.04f * c.tip.lossyScale.y / 0.08f;
+            return c.tip.position;
         }
 
         void Blast()
