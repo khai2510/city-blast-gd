@@ -1097,8 +1097,10 @@ namespace CityBlast
                     if (m.def.key == "g7uBkCore" && simRef.L.slot == 8
                         && simRef.L.name.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0)
                         return MatClass.Brick;
-                    if (m.def.key == "g7uCsCore" && simRef.L.slot == 18
+                    if (m.def.key == "g7uCsCore" && ((simRef.L.slot == 18
                         && simRef.L.name.IndexOf("Gate", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        || (simRef.L.slot == 20
+                        && simRef.L.name.IndexOf("Minster", System.StringComparison.OrdinalIgnoreCase) >= 0)))
                         return MatClass.Stone;
                 }
             }

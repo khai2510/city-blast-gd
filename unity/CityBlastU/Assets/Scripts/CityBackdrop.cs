@@ -288,30 +288,35 @@ namespace CityBlast
                 }
             }
 
-            // U-43 / layer7: show crisp cracks & scorch on surviving multi-wave piers (both m.mr & kd children, zero GC, only updates when hp changes)
+            // U-43 / layer7 & concrete damage: show crisp cracks & chipped edges on surviving damaged piers/blocks (zero GC, only updates when hp changes)
             if (activeSim != null)
-                SyncLayer7Damage(activeSim);
+                SyncStructuralDamage(activeSim);
         }
 
-        void SyncLayer7Damage(Sim sim)
+        void SyncStructuralDamage(Sim sim)
         {
-            if (sim.L == null || sim.L.layer7Keys == null || sim.L.layer7Keys.Count == 0 || sim.blocks == null)
+            if (sim.L == null || sim.blocks == null)
                 return;
-            if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+            var l7 = sim.L.layer7Keys;
+            bool hasL7 = l7 != null && l7.Count > 0;
             var blocks = sim.blocks;
             for (int i = 0; i < blocks.Count; i++)
             {
                 var m = blocks[i];
-                if (m == null || m.dead || m.def == null || m.go == null) continue;
-                if (!sim.L.layer7Keys.Contains(m.def.key)) continue;
+                if (m == null || m.dead || m.keep || m.prop || m.anchor || m.def == null || m.go == null) continue;
+                if (m.def.hide || m.def.key == "tank") continue;
                 float maxHp = m.l7max > 0f ? m.l7max : (m.d != null ? m.d.hp : 0f);
-                if (maxHp <= 0f) continue;
+                if (maxHp <= 0f || m.hp >= maxHp) continue;
+                bool isL7 = hasL7 && l7.Contains(m.def.key);
                 float dmgFrac = Mathf.Clamp01(1f - m.hp / maxHp);
-                if (dmgFrac < 0.05f) continue;
-                float visCrack = Mathf.Clamp01(0.32f + dmgFrac * 1.10f);
-                if (layer7CrackApplied.TryGetValue(m, out float prev) && Mathf.Abs(prev - visCrack) < 0.04f)
+                if (dmgFrac < (isL7 ? 0.05f : 0.12f)) continue;
+                float visCrack = isL7
+                    ? Mathf.Clamp01(0.42f + dmgFrac * 1.15f)
+                    : Mathf.Clamp01(0.26f + dmgFrac * 1.10f);
+                if (layer7CrackApplied.TryGetValue(m, out float prev) && Mathf.Abs(prev - visCrack) < 0.05f)
                     continue;
                 layer7CrackApplied[m] = visCrack;
+                if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
                 var mrs = m.go.GetComponentsInChildren<MeshRenderer>(false);
                 for (int r = 0; r < mrs.Length; r++)
                 {
@@ -320,7 +325,7 @@ namespace CityBlast
                     if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") continue;
                     kr.GetPropertyBlock(crackMpb);
                     Color baseCol = kr.sharedMaterial.color;
-                    crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), 0.30f * visCrack));
+                    crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), (isL7 ? 0.32f : 0.28f) * visCrack));
                     crackMpb.SetFloat("_Crack", visCrack);
                     kr.SetPropertyBlock(crackMpb);
                 }
@@ -1112,6 +1117,7 @@ namespace CityBlast
             bool isTerminusHotel = slot == 16 && lvlName.IndexOf("Terminus", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBreweryYard = slot == 17 && lvlName.IndexOf("Brewery", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isGateKeep = slot == 18 && lvlName.IndexOf("Gate", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isTwinSpireMinster = slot == 20 && lvlName.IndexOf("Minster", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -1499,7 +1505,35 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xC4, 0xBC, 0xAE), -1f, 0.04f);
                     }
                 }
-                else if (slot >= 1 && slot <= 18 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isTwinSpireMinster && m.def.hide && k == "g7uCsCore")
+                {
+                    // L20 Twin Spire Minster BOSS (U-43, U20/2-ART.md): warm Gothic cream limestone twin tower shafts (#E4DAC6) + sculpted buttress depth (#D5C8B0) + stained cobalt/gold rose window (#2B507A / #E8B43C)
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xE4, 0xDA, 0xC6), 0.90f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xEE, 0xE4), 0.04f, Hex32(0xE7, 0xDE, 0xC9), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xEA, 0xE4, 0xD7), 0.04f, Hex32(0xD8, 0xCC, 0xB4), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.04f, Hex32(0xF0, 0xE8, 0xD6), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x84, 0xA1, 0xB6), 0.06f, Hex32(0x2B, 0x50, 0x7A), -1f, 0.20f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xDD, 0x94), 0.06f, Hex32(0xE8, 0xB4, 0x3C), -1f, 0.18f);
+                    }
+                }
+                else if (isTwinSpireMinster && m.def.hide && k == "g7uCsHead")
+                {
+                    // L20 Twin Spire Minster belfries & 8-sided Gothic spires: matte dark slate spires & corner pinnacles (#465466/#364354), warm limestone belfry, crisp shadowed louvers (#4A4743) & gilded finials (#D4A446)
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xDF, 0xD5, 0xC0), 0.90f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.05f, Hex32(0x46, 0x54, 0x66), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.05f, Hex32(0x36, 0x43, 0x54), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x7D, 0x78), 0.05f, Hex32(0x4A, 0x47, 0x43), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD4, 0xA4, 0x46), -1f, 0.16f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xEE, 0xE4), 0.04f, Hex32(0xE6, 0xDC, 0xC7), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xEA, 0xE4, 0xD7), 0.04f, Hex32(0xD6, 0xCA, 0xB2), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.04f, Hex32(0xEE, 0xE6, 0xD4), -1f, 0.04f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 20 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -2200,7 +2234,7 @@ namespace CityBlast
                             }
                         }
                     }
-                    else if (isBreweryYard) // L17 Brewery Yard (U-43, U-83, U17/2-ART.md): deep red-brown brick brewhouse (T) + warm malt kilns (M1/M2) w/ timber roofs & conical patina vents; blue keep (K) untouched
+                    else if (isBreweryYard) // L17 Brewery Yard (U-43, U-83 concept 2, U17/2-ART.md): deep red-brown brick brewhouse (T, 30 m) w/ matte aged copper patina roof & vent cupola + warm malt kilns (M1/M2) w/ timber roofs; blue keep (K) untouched
                     {
                         string bid = m.d != null ? (m.d.bid ?? "") : "";
                         if (k == "base")
@@ -2221,9 +2255,12 @@ namespace CityBlast
                         {
                             if (bid == "T")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xC6, 0x6E, 0x5A), 0.08f);
+                                // Tall brewhouse tower T (g7uBrickHouse ns 5): richer Victorian brown-red brick, warm cream-gold stone quoins/frames & reflective slate lancet glass
+                                skin = GetSkinMat("tx-brick", Hex32(0xB8, 0x5E, 0x4C), 0.14f);
                                 if (m.go != null)
                                 {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEC, 0xDC, 0xB6), -1f, 0.04f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xA6, 0x45, 0x32), -1f, 0.04f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3E, 0x60, 0x7A), -1f, 0.15f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5A, 0x3E, 0x2E), -1f, 0.05f);
@@ -2254,16 +2291,32 @@ namespace CityBlast
                         }
                         else if (k == "g7uShin")
                         {
-                            // Malt kiln timber pitched roofs + conical kiln vent caps (U17/2-ART.md: roof #9A5B36, patina & stone vents)
-                            skin = GetSkinMat("tx-wood", Hex32(0x96, 0x5A, 0x36), 0.50f, 0.54f, 0.03f);
-                            if (m.go != null)
+                            if (bid == "T")
                             {
-                                RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x93, 0x83), 0.06f, Hex32(0x9E, 0x60, 0x3A), -1f, 0.03f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x66, 0x3B, 0x22), -1f, 0.03f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0x8F, 0x81, 0x6E), 0.06f, Hex32(0xD6, 0xC7, 0xB2), -1f, 0.04f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0xA3, 0xCE, 0xC2), 0.06f, Hex32(0x4A, 0x8A, 0x76), -1f, 0.06f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0xC2, 0xB5), 0.06f, Hex32(0x3E, 0x7E, 0x6A), -1f, 0.06f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0xA8, 0x4E, 0x38), -1f, 0.04f);
+                                // Brewhouse tower T (30 m): cohesive matte aged copper patina roof (#3E826C) + oxidized verdigris cupola & dark bronze-patina fascia (distinct from sky-blue keep K)
+                                skin = GetSkinMat("tx-stone", Hex32(0x3E, 0x82, 0x6C), 0.94f, 0.56f, 0.06f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0xC2, 0xB5), 0.06f, Hex32(0x38, 0x78, 0x63), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA3, 0xCE, 0xC2), 0.06f, Hex32(0x4E, 0x94, 0x7E), -1f, 0.08f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0xB2, 0xA7), 0.06f, Hex32(0x30, 0x6A, 0x57), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x2B, 0x54, 0x46), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0x9E, 0x44, 0x32), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                // Malt kiln M1/M2 timber pitched roofs + conical kiln vent caps (U17/2-ART.md: roof #9A5B36, patina & stone vents)
+                                skin = GetSkinMat("tx-wood", Hex32(0x96, 0x5A, 0x36), 0.50f, 0.54f, 0.03f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x93, 0x83), 0.06f, Hex32(0x9E, 0x60, 0x3A), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x66, 0x3B, 0x22), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x8F, 0x81, 0x6E), 0.06f, Hex32(0xD6, 0xC7, 0xB2), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA3, 0xCE, 0xC2), 0.06f, Hex32(0x4A, 0x8A, 0x76), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0xC2, 0xB5), 0.06f, Hex32(0x3E, 0x7E, 0x6A), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0xA8, 0x4E, 0x38), -1f, 0.04f);
+                                }
                             }
                         }
                     }
@@ -2333,6 +2386,65 @@ namespace CityBlast
                                 RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0xA8, 0x4A, 0x34), -1f, 0.04f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDD, 0xD5, 0xC4), -1f, 0.04f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0x7F, 0x83, 0x8B), 0.05f, Hex32(0x44, 0x4C, 0x56), -1f, 0.05f);
+                            }
+                        }
+                    }
+                    else if (isTwinSpireMinster) // L20 Twin Spire Minster BOSS (U-43, U-83, U20/2-ART.md): Gothic cream limestone twin towers (W1/W2) + antique terracotta nave (N) w/ cream flying buttresses & matte dark slate roof; blue keep school (K) untouched
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        bool isTower = bid == "W1" || bid == "W2";
+                        if (k == "base")
+                        {
+                            skin = isTower
+                                ? GetSkinMat("tx-stone", Hex32(0xD4, 0xC8, 0xB2), 0.90f)
+                                : GetSkinMat("tx-stone", Hex32(0xD6, 0xCA, 0xB6), 0.90f);
+                            if (m.go != null && isTower)
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xDA, 0xCE, 0xB8), -1f, 0.04f);
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            skin = isTower
+                                ? GetSkinMat("tx-stone", Hex32(0xE0, 0xD6, 0xC0), 0.90f)
+                                : GetSkinMat("tx-stone", Hex32(0xDB, 0xCF, 0xBA), 0.90f);
+                            if (m.go != null && isTower)
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEA, 0xE1, 0xCE), -1f, 0.04f);
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (isTower)
+                            {
+                                // Carved Gothic limestone ground piers (#D4C8B0, slightly deeper than upper shaft so TNT placement zones read cleanly without red-brick clash)
+                                skin = GetSkinMat("tx-stone", Hex32(0xD2, 0xC6, 0xAE), 0.84f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xEE, 0xE4), 0.04f, Hex32(0xE5, 0xDB, 0xC6), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEA, 0xE4, 0xD7), 0.04f, Hex32(0xD6, 0xCA, 0xB2), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.04f, Hex32(0xEE, 0xE6, 0xD4), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5B, 0x4B, 0x42), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x7D, 0x78), 0.05f, Hex32(0x4E, 0x44, 0x3E), -1f, 0.05f);
+                                }
+                            }
+                            else
+                            {
+                                // Cathedral nave N: warm antique cathedral terracotta brick (#B8644E) contrasting crisply against cream flying buttresses (#E4DAC6) & slate buttress caps (#465466)
+                                skin = GetSkinMat("tx-brick", Hex32(0xD4, 0x8E, 0x7A), 0.16f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.04f, Hex32(0xE4, 0xDA, 0xC6), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEA, 0xE4, 0xD7), 0.04f, Hex32(0xD8, 0xCC, 0xB4), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xEE, 0xE4), 0.04f, Hex32(0xE8, 0xDF, 0xCC), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.05f, Hex32(0x46, 0x54, 0x66), -1f, 0.04f);
+                                }
+                            }
+                        }
+                        else if (k == "g7uShin")
+                        {
+                            // Nave N pitched Gothic slate roof (#4A586A matte slate + deep ridge #354150, removing pale grey concrete steps)
+                            skin = GetSkinMat("tx-stone", Hex32(0x4A, 0x58, 0x6A), 0.92f, 0.56f, 0.03f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.06f, Hex32(0x46, 0x54, 0x66), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x35, 0x41, 0x50), -1f, 0.03f);
                             }
                         }
                     }
