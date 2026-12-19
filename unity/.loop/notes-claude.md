@@ -1162,3 +1162,6 @@
 - Lượt 11:xx (không report, `/tmp/u77f-out/L15.json`): trường (−6, 14) → 20/20, 0 OOPS, nhưng bài sai 1/5 OOPS.
 - Tiếp (PREP hoặc lượt sau): ghi yaw ngã đỉnh tháp + khối đầu tiên trúng trường mỗi lượt; thử trường z 11–12; cổng 20 lượt + 5 bài sai host 14 (≥ 4/5 OOPS).
 - Driver code: lịch sử `execute_code` (st 0 PlayLevel(14,true,true) → st 1 chờ Plan 90 frame → st 2 Place+Blast → st 3 chờ Done / wave mới). ~11–17 s game mỗi lượt.
+## 2026-12-19 PREP (18): không đổi so với PREP (17)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
+- U16–U20 vẫn chỉ có phiếu (U-91 Gemini chưa vẽ); U-93 chờ compile ở lượt build; U-74 chờ Lead; U-40/U-46/U-58/U-76 chờ duyệt/Gemini → hết việc PREP.
