@@ -307,3 +307,4 @@
 2026-12-19 20:42 | claude | U-83 | build | L18 Gate Keep dựng web+xuất (layer7 n 2), Unity 10/10 TB 96.2, khung đạt; bài rải 58.9 % cần đo thêm; mcp ok
 2026-12-19 20:40 | claude | U-83 | done | unity: [U-83] L18 Gate Keep đo Unity 10/10 (TB 96.2, khung đạt) + report, handoff, QUE
 2026-12-19 20:59 | gemini | cg-good-20261219-204109-80123-23647 | pass | chấm PASS (unity/.loop/reports/test-20261219-2044.md)
+2026-12-19 20:59 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
