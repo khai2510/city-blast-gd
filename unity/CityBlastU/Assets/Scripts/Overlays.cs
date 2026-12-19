@@ -1642,7 +1642,7 @@ namespace CityBlast
         static float lastRvTime = -999f;
         static int winsSinceInt;
         static int intShownSession;
-        static int lastGameInstId;
+        static Game lastGameRef;
         static string lastIntDecision = "";
         static readonly HashSet<string> freeBoosterUsed = new HashSet<string>();
 
@@ -1654,7 +1654,7 @@ namespace CityBlast
             lastRvTime = -999f;
             winsSinceInt = 0;
             intShownSession = 0;
-            lastGameInstId = 0;
+            lastGameRef = null;
             lastIntDecision = "";
             freeBoosterUsed.Clear();
         }
@@ -1688,11 +1688,10 @@ namespace CityBlast
 
         static void SyncCurrentRun()
         {
-            var g = UnityEngine.Object.FindFirstObjectByType<Game>();
-            int id = g != null ? g.GetInstanceID() : 0;
-            if (id != lastGameInstId)
+            var g = UnityEngine.Object.FindAnyObjectByType<Game>();
+            if (g != lastGameRef)
             {
-                lastGameInstId = id;
+                lastGameRef = g;
                 freeBoosterUsed.Clear();
             }
         }
