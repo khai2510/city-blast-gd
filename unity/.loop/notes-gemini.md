@@ -785,3 +785,18 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Chạy P+B `L1–L5` xác nhận số thắng & % không đổi (vật lý bất biến).
 4. **Cập nhật tài liệu & bàn giao:** ghi báo cáo ngắn `reports/research-20261219-u36b-u95.md`, cập nhật `QUEUE.md` (`U-36b` & `U-95` → `awaiting test`; `U-94` ghi rõ Bước 1 xong báo cáo, tiếp tục Bước 2 ở lượt sau; mở đề xuất `U-94a` & `U-94b` `proposed`) & `handoff.md`, commit dần và chạy `relay.sh gemini-done`.
 5. **Lượt sau nữa:** `U-94` Bước 2 (phần nhìn `Hud.cs`/`Overlays.cs` + chốt `U-16b`), `U-38` (dọn 53 PNG thừa), `U-90` (ASTC mobile), và `U-85b` (bộ âm thu thật CC0).
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 11:5x (`U-36b` + `U-95` + `U-94` Bước 1 đủ 8/8 gói)
+- Đã gộp `2` commit PREP `wt-gemini` (`bc2b18c0`, `0f05413a`), `refresh_unity`: **0 error / 0 warning** trong `Assets/Scripts/`, **`12/12` shader `hasError=False`**, commit ngay `2` `.meta` mới (`HorizonMeadow.shader.meta`, `WindowGlass.shader.meta`, `727d8fb0`).
+- Tinh chỉnh độ đọc mảnh kính vỡ trên `393 px` trong `Fx.cs` (`EmitWindowGlassShatter`: mảnh kính xanh-trắng sắc nét hơn `1.05–1.42×`, `glints` `0.85–1.55 m / 0.22 s`) và bổ sung đủ 3 gói Drive mới (11:1x: `6-uxui-intro-premium-pastel`, `7-research-visual-gap`, `rs-kit`) vào `reports/research-20261219-u94.md` (`0 hits` tên/URL đối thủ).
+- **Kết quả kiểm chứng Unity `Phone 1080×1920` (báo cáo `reports/research-20261219-u36b-u95.md`, Console 0 error / 0 warning):**
+  - **`U-36b`:** 48 nhà nền 6 kiểu low-poly gom `22` mesh batch + `HorizonMeadowRing` + 2 vành cây công viên xoá sạch 100 % dải xanh chân trời (đã kiểm `L1/L5/L11/L13/L15` + xoay `+90°`/`+180°` trên `L15`); khung `5/5` PASS, `maxFog=0.0 %`, `Camera.Render` Plan = `1.49–1.99 ms` (`≤ +0.5 ms`). Xuất `7` ảnh `mac-shots/u36b/`.
+  - **`U-95`:** nâng cấp toàn bộ ô cửa có khung (`L01 19`, `L05 15`, `L11 94`, `L13 216`, `L15 122`, `0` nhầm lẫn mái/mái hiên/đồng hồ); mảnh kính `Shard` + `glints` bắn rõ khi nổ/vỡ (`peakShards 25–56`, `ActiveDebrisCount ≤ 420`, `Camera.Render` đỉnh vỡ `1.98–2.60 ms < 3 ms`); hồi quy **`L1–5` P+B `5/5` thắng Đợt 1** (`94.4–100.0 %`). Xuất `10` ảnh `mac-shots/u95/`.
+- Đã khôi phục Save gốc byte-for-byte (`796` byte, `exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode, cập nhật `QUEUE.md` & `handoff.md`.
+- **Kế hoạch lượt PREP / GO tiếp theo (ưu tiên đầu QUEUE):**
+  1. **`U-96`** (nghiên cứu monetization IAA/IAP + thiết kế lại màn kết thúc của Đối thủ A theo `BRIEF-U96.md`, chụp ảnh các màn kết thúc City Blast hiện tại).
+  2. **`U-99`** (thư viện ≥ 10 cơ chế độ khó bằng kết cấu từ `rs-kit` + `levels-gd` + `L1–L15`) và **`U-100`** (thiết kế lại logo HitMaker Studio + splash mở app theo hướng Khai nêu).
+  3. Tiếp nối **`U-94` Bước 2** (chỉnh phần nhìn `Hud`/`Screens`/`Overlays` Batch 1) + **`U-16b`**, **`U-38`**, **`U-90`**, **`U-85b`**.
