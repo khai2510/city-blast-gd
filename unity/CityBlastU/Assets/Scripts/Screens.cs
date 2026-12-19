@@ -30,6 +30,10 @@ namespace CityBlast
         public const string IapBundlePrefix = "hitmaker.puzzlecity.cityblast.";
         const int PiggyPerLevel = 150, PiggyMin = 1500, PiggyCap = 5000;
 
+        // Safety guard (Claude review 19/12): Sandbox Mock IAP is allowed in Editor & Development Builds only;
+        // release builds fall back cleanly to "Store unavailable" when Services.IAP is not ready.
+        public static bool AllowMockIap { get { return Application.isEditor || Debug.isDebugBuild; } }
+
         public static string StoreSku(string internalId)
         {
             switch (internalId)
@@ -268,6 +272,24 @@ namespace CityBlast
             playTabTxt.font = UI.bodyBold;
             UI.Stretch(playTabTxt.rectTransform, 6f, 4f, 6f, 2f);
 
+            // U-96e / U-102 Step (3): Hard / Boss coin reward pill cleanly centered above the PLAY tab (hidden on normal levels)
+            var playRewPill = UI.Img("playRewPill", playWrap, "ui-pill-hud-hard");
+            playRewPill.raycastTarget = false;
+            UI.Place(playRewPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, 2f), new Vector2(142, 24), new Vector2(0.5f, 0f));
+            var prRow = UI.Node("row", playRewPill.transform); UI.Stretch(prRow, 8f, 1f, 8f, 1f);
+            var prHlg = prRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            prHlg.spacing = 5f; prHlg.childAlignment = TextAnchor.MiddleCenter;
+            prHlg.childControlWidth = true; prHlg.childControlHeight = false;
+            prHlg.childForceExpandWidth = false; prHlg.childForceExpandHeight = false;
+            var prIc = UI.Img("ic", prRow, "ic-coin-gold"); prIc.type = UnityEngine.UI.Image.Type.Simple; prIc.preserveAspect = true; prIc.raycastTarget = false;
+            var prIcLe = prIc.gameObject.AddComponent<LayoutElement>(); prIcLe.preferredWidth = 16f; prIcLe.preferredHeight = 16f;
+            var playRewTxt = UI.Txt("t", prRow, "+50 COINS", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 2.0f);
+            playRewTxt.font = UI.bodyBold;
+            playRewTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            playRewTxt.rectTransform.sizeDelta = new Vector2(88, 18);
+            var playRewOl = playRewTxt.GetComponent<CartoonOutline>();
+            playRewPill.gameObject.SetActive(false);
+
             // Flat edge-to-edge 3-tab bottom navigation dock (SHOP · HOME · MAP — ZERO Upgrades tab!)
             TabBar(home, 1);
 
@@ -290,6 +312,17 @@ namespace CityBlast
                 {
                     playOutline.outlineColor = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#135E24");
                     playLevelTxt.SetVerticesDirty();
+                }
+                if (playRewPill != null)
+                {
+                    bool showRew = isBoss || isHard;
+                    playRewPill.gameObject.SetActive(showRew);
+                    if (showRew)
+                    {
+                        playRewPill.sprite = UI.S(isBoss ? "ui-pill-hud-boss" : "ui-pill-hud-hard");
+                        playRewTxt.text = "+" + Economy.WinCoins(li) + " COINS";
+                        if (playRewOl != null) { playRewOl.outlineColor = isBoss ? C.BossOl : C.HardOl; playRewTxt.SetVerticesDirty(); }
+                    }
                 }
             });
         }
@@ -1276,6 +1309,11 @@ namespace CityBlast
                 });
                 return;
             }
+            if (!AllowMockIap)
+            {
+                UI.Toast("Store unavailable — please try again later.");
+                return;
+            }
             ShowMockIapConfirm(sku, title, usd, summary, grantReward);
         }
 
@@ -1366,6 +1404,11 @@ namespace CityBlast
                     UI.Toast(restoredNoAds ? "Purchases restored (No Ads active)!" : "No prior purchases found.");
                     if (shop != null && shop.gameObject.activeSelf) ShowShop();
                 });
+                return;
+            }
+            if (!AllowMockIap)
+            {
+                UI.Toast("Store unavailable — please try again later.");
                 return;
             }
             Services.Log("restore_mock");

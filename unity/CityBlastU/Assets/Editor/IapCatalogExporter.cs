@@ -95,7 +95,7 @@ namespace CityBlast.EditorTools
                 new SkuSpec {
                     InternalId = "coins_6", StoreSku = BundleId + ".coins.100000", UnityProductType = 0,
                     Title = "Mega Coin Pack", Description = "100,000 Coins (Best Value).",
-                    Usd = 99.99f, ApplePriceTier = 60, Coins = 100000, Notes = "Best Value badge"
+                    Usd = 99.99f, ApplePriceTier = 87, Coins = 100000, Notes = "Best Value badge (Apple Price Point USD 99.99)"
                 },
             };
         }
