@@ -1053,3 +1053,15 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - **L10 `Twin Bridge` (`"BLAST AGAIN!"` sau đợt 1 chưa đủ):** chụp cả lúc chưa đặt TNT đợt 2 (`placeHintR.activeSelf == False`, `0` chồng chữ kể cả khi có toast `"Didn't budge"`, `ptr` trỏ đúng tâm `[TNT N]`) và sau khi đặt 1 TNT (`GlowBlast` bật sáng nút `BLAST!`), xác nhận khi `Out()`/`Destroy` thì `Moment.ActiveDockHint == false` và `placeHintR` hoạt động bình thường lại.
 3. Hồi quy `L1–L5` P+B (`5/5` thắng Đợt 1, khung `5/5` PASS, `0` lỗi Console), khôi phục Save gốc byte-for-byte, thoát Play mode.
 4. **Ưu tiên màn:** nếu lúc vào lượt `GO` Claude đã dựng màn mới `L17–L20` (`U-83`) hoặc ra phiếu `U21–U25`, làm ưu tiên phần màn (`U-43`/`U-51`/`U-59`/bản vẽ) cùng đợt kiểm nhanh `U-92` visual (tổng ≤ 3 mã U).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 18:1x (`U-92` visual + `ic-tnt` dock · `U-43` L17 · `U-45` L16)
+- Gộp 3 commit PREP `wt-gemini` (`6855f63b`: `U-92` visual `Overlays.cs` + `Hud.cs`), đổi `"ic-boosts"` → `"ic-tnt"` ở cả `Overlays.Moment` (`L10 BLAST AGAIN!`) lẫn `Hud.cs:221` (đồng bộ icon dock với bó TNT mới của `U-61c`), và bổ sung skin **`U-43` L17 `Brewery Yard`** (`isBreweryYard`, `CityBackdrop.cs`).
+- `refresh_unity`: **0 error / 0 warning** trên `Assets/Scripts/`, **0 `.meta` mới**, **`9/9` shader chính `ShaderHasError = False`**, **0 lỗi Console** suốt toàn phiên Play.
+- **Kiểm chứng trên Unity `Phone 1080×1920`:**
+  - `U-92` visual: L16 `< SWIPE TO TURN >` pill kem + viền navy + 2 mũi tên + rãnh + tay (`raycastHits = 0`, RM đứng yên); L10 `[TNT] BLAST AGAIN!` (`placeHintActive = False`, không đè Toast `ov = False` hở `83.4 px`, `GlowBlast` lóe vàng `scale = 1.062`, `EndMoment` trả `ActiveDockHint = False`). 6 ảnh `540×960` (`729–752 KB`) trong `unity/mac-shots/u92-visual/`.
+  - `U-43` L17 `Brewery Yard`: tháp `T` gạch nâu đỏ `#A64532` + đá vàng kem + chòi đồng patina lì `#3E826C`/`#4E947E` tách biệt hẳn `keep`, `M1`/`M2` tách tông gạch + mái gỗ nâu `#965A36` + chóp nón, `268` ô kính `WindowGlass` (`132` khối), khung Plan PASS (`rend x=[0.083, 0.848] y=[0.171, 0.866]`), `Camera.Render` Plan `1.32 ms` / sập `2.28 ms`. 4 ảnh `540×960` (`740–751 KB`) trong `unity/mac-shots/u43-L17/` + 1 dòng chấm sơ bộ `feedback.csv`.
+  - `U-45` L16 `Terminus Hotel` (9 lượt 3 trình độ vào `metrics/runs.csv`, Build `d8df308d`): **9/9 WIN, TB `98.4 %`** (`Gemini-moi` 3/3 TB `100.0 %` 16.3 TNT; `Gemini-thuong` 3/3 TB `97.1 %` 11.7 TNT; `Gemini-gioi` 3/3 TB `98.0 %` 14.0 TNT, tối ưu 8 TNT thắng Đ1 `100.0 %`).
+  - Hồi quy **L1–L5 P+B: 5/5 WIN Đợt 1 (`98.5 / 97.4 / 90.4 / 100.0 / 93.2 %`)**, khung `5/5` PASS; khôi phục `Save` gốc byte-for-byte (`835` byte, `exactMatch = True`), `runInBackground = false`, đã thoát Play mode.
+- **Kế hoạch tiếp theo:** chờ Claude chấm lượt này và tiếp tục hoàn thiện L17 (10/10) + dựng L18–L20 (`U-83`); ngay khi L17 chốt 10/10 sẽ chạy `U-45` 3 trình độ L17 + chốt `U-51`/`U-59` L17, và làm tiếp `U-43`/`U-45`/`U-77-L16-20` cho L18–L20 (và bản vẽ `U21–U25` ngay khi Claude ra phiếu).
