@@ -202,7 +202,9 @@ namespace CityBlast
                 rig.standingH = sim.StandingH();
                 CheckTimber(); CheckPass();
             }
-            if ((phase == Phase.Settle || phase == Phase.Booster) && WaveDone()) WaveEnd();
+            // U-77d: not while the wrecking ball swings (before its hit lastBlastT is the old wave's, so WaveDone ended the wave and
+            // toasted "Hit what still stands." mid-swing); Ball resets stableT when it is back up
+            if ((phase == Phase.Settle || phase == Phase.Booster) && !swinging && WaveDone()) WaveEnd();
             if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
             Moments(udt);
             KeepHud();
@@ -991,15 +993,22 @@ namespace CityBlast
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * 1.925f;
             ball.GetComponent<MeshRenderer>().sharedMaterial = new Material(chargeMat) { color = C.Hex("#3A3D45") };
             var pivot = hit + Vector3.up * 13f; var axis = Vector3.Cross(Vector3.up, camF);
-            yield return UI.Tween(0.55f, x => { float a = Mathf.Lerp(0.75f, 0f, x * x); ball.transform.position = pivot + Quaternion.AngleAxis(-a * Mathf.Rad2Deg, axis) * Vector3.down * 13f; });
+            // U-77d: the chain from the pivot to the ball (a dark line, redrawn every frame of the swing)
+            var chainGo = new GameObject("BallChain"); chainGo.transform.SetParent(transform, false); var chain = chainGo.AddComponent<LineRenderer>();
+            chain.positionCount = 2; chain.useWorldSpace = true; chain.startWidth = chain.endWidth = 0.16f;
+            chain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; chain.receiveShadows = false;
+            var chainMat = new Material(Shader.Find("Sprites/Default")); chain.sharedMaterial = chainMat; chain.startColor = chain.endColor = C.Hex("#2A2C31");
+            System.Action drawChain = () => { if (chain != null && ball != null) { chain.SetPosition(0, pivot); chain.SetPosition(1, ball.transform.position); } };
+            yield return UI.Tween(0.55f, x => { float a = Mathf.Lerp(0.75f, 0f, x * x); ball.transform.position = pivot + Quaternion.AngleAxis(-a * Mathf.Rad2Deg, axis) * Vector3.down * 13f; drawChain(); });
             bool clang; var a0 = hit - camF * 1.6f;
             sim.CapsuleHit(a0, hit + camF * 4f * s, 360f, 1.3f, 3.5f, 1.3f, 60, 14000f, out clang);
             sim.Loosen(hit, 7.5f, 0.55f); sim.Drive(a0, camF, 9000f, 4.4f); sim.Drive(hit, Vector3.up * 0.2f + camF, 1600f, 7.5f);
             sim.WakeTarget(); lastBlastT = sim.gameT; hitStop = 0.12f; slowPassLeft = Mathf.Max(slowPassLeft, 0.32f);
             Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx(clang ? "clang" : "boom", 0.8f); rig.Boom(0.8f, 1);
+            if (Fx.I != null) { Fx.I.Chips(hit, C.Hex("#E8CFA6"), 1.6f); Fx.I.SettleCloud(hit, 2.5f); }   // U-77d: chips + dust at the hit
             var p0 = ball.transform.position;
-            yield return UI.Tween(1.2f, x => ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f - camF * 6f, x));
-            Destroy(ball); swinging = false;
+            yield return UI.Tween(1.2f, x => { ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f - camF * 6f, x); drawChain(); });
+            Destroy(ball); Destroy(chainGo); Destroy(chainMat); swinging = false;
             stableT = 0; dudChecked = true;
         }
 
