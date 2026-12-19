@@ -1170,3 +1170,7 @@
 - Thủ phạm (12 lượt bản hiện tại, 3 chạm ở 26–29 s): đoạn lõi `g7uFhCore` 9 m hàng trước `i45` / `i48` (web p (−10.8|−9.0, 16.5, −3.07)) gãy rời rồi lăn về trường. Report §5.
 - PREP kế: giữ đoạn lõi 12–21 m dính thân (bond giữa đoạn ×2 hoặc hp ×2 riêng hàng z −3.07/−4.99) trong `levelgen` U15/g7u, check web; lượt build đo 20 lượt + 5 bài sai.
 - Driver: Unity ở nền bị bóp nhịp → `Application.runInBackground = true` + `EditorApplication.QueuePlayerLoopUpdate()` trong update. Lượt chạy ~12–15 s game.
+
+## 2026-12-19 PREP (19): không đổi so với PREP (18)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Handoff vẫn U-43 L12/L13 (Gemini, art).
+- U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
