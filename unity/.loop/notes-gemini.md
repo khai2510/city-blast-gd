@@ -912,3 +912,17 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - **L15 `OOPS!`:** kiểm huy hiệu Toà Xanh + dấu `X` đỏ + `"Blue Building Damaged!"` (0 còn thanh `%` cam gây hiểu nhầm).
 3. Chạy hồi quy `L1–L5` P+B (đảm bảo 5/5 thắng Đợt 1, khung 5/5 PASS), khôi phục Save gốc byte-for-byte, thoát Play mode, xuất báo cáo `unity/.loop/reports/research-20261219-u102-endscreens.md`, cập nhật `QUEUE.md` & `handoff.md`.
 4. **Ưu tiên số 1 nếu Claude đã xong màn mới L16–20 (`U-83`) hoặc phiếu `U21–25`:** xử lý việc màn (`U-43`/`U-51`/`U-59`/`U-45` chơi mù/`U-77` hoặc vẽ 3 PA `U21–25`) song song hoặc trước bước `(4)`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 14:3x (`U-102` Bước 1·2·3: Màn Thắng 2 pha, OOPS!, Fail Offer IAP, Badge Hard/Boss)
+- Đã gộp `5` commit PREP `wt-gemini` (`eb8ee93f`), `refresh_unity`: **0 error / 0 warning** trên toàn bộ `Assets/Scripts/` & `Assets/Editor/IapCatalogExporter.cs`, **0 `.meta` mới**.
+- **Sửa 3 lỗi hình phát hiện khi kiểm trực quan vòng 1 trên `Phone 1080×1920`:**
+  1. `Overlays.cs` (`Lose` `lvRow/tierPill`): đặt `sizeDelta = (104, 22)` + `UI.FitSlice(tp)` (sửa hình tròn `104×104` thành pill gọn `(104, 22)`).
+  2. `UIKit.cs` (`ApplyToastPos`): đẩy `ToastTopGuard` xuống `y = -(TopSafeCss + 74)` để toast màn Thắng nằm gọn giữa top bar (`Home` + ví xu) và ribbon (`ovToastTop = False, ovToastCard = False`).
+  3. `Overlays.cs` (`Cleared` `nextUnlock` icon): cố định `sizeDelta = (20, 20)`.
+- **Kiểm chứng vòng 2 trên Unity `Phone 1080×1920` (`0` lỗi / `0` cảnh báo Console):**
+  - Đủ `14/14` ảnh sạch (`540×960`, `339–750 KB`) trong `unity/mac-shots/u102-endscreens/` + báo cáo `unity/.loop/reports/research-20261219-u102-endscreens.md`.
+  - Xác nhận: Home L8 `+50 COINS` / L30 Boss `+100 COINS`, `PreLevel` L8 (`REWARD +50 COINS` + `"Boosters unlock at Lv.9"`), HUD Hard/Boss Banner (`+50/+100 COINS`), Win 2 pha + xu bay khớp chính xác `Save.D.coins` (`120/120`, `320/320`), `×2` đổi `CLAIMED`, `Next unlock: Wrecking Ball at Lv.9`, `Fail Offer $4.99` (`hitmaker.puzzlecity.cityblast.failoffer`, net `+1,500` xu, `+1` Ball, `Hud.Hide(false)`), nạp nhanh `+` `$1.99` tự bật nút vàng `900`, thẻ `OOPS!` L15 riêng (`hasMeter=False, hasOopsHero=True`).
+  - Hồi quy **`L1–L5` P+B: `5/5` thắng Đợt 1 (`86.0–100.0 %`)**, khung `5/5` PASS, khôi phục `Save` gốc nguyên bản `815` byte (`exactMatch = True`), `runInBackground = false`, đã thoát Play mode.
+- **Kế hoạch tiếp theo:** chờ Claude chấm `U-102` Bước `(1)(2)(3)`; nếu Claude xong lô **L16–20** (`U-83`) hoặc phiếu `U21–25` thì ưu tiên làm phần màn (`U-43`/`U-51`/`U-59`/`U-45` chơi mù/`U-77` hoặc bản vẽ `U21–25`), còn thời gian thì hoàn thiện Bước `(4)` lớp `Ads` giả lập cuối cùng của `U-102`.

@@ -391,7 +391,8 @@ namespace CityBlast
             {
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.anchoredPosition = new Vector2(0f, -(TopSafeCss + 24f));
+                // Sit cleanly below the Win top bar (Home + Coin wallet at y = -18..-66) and above the Win card ribbon
+                rt.anchoredPosition = new Vector2(0f, -(TopSafeCss + 74f));
             }
             else
             {
