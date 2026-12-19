@@ -241,3 +241,4 @@
 2026-12-19 12:04 | claude | - | skip | lượt test không ra report
 2026-12-19 12:12 | claude | - | skip | lượt test không ra report
 2026-12-19 12:36 | claude | - | skip | lượt test không ra report
+2026-12-19 12:52 | claude | 59d7eec8 | test | chấm PASS (L1–5 2 lượt 10/10 Đ1, khung trùng good, art U-36b/U-95 nhìn đúng; reports/test-20261219-1241.md); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
