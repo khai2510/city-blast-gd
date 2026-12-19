@@ -1407,6 +1407,17 @@
 - Lượt kế (L17): đo bài sai 4 TNT T:z+ (còn OOPS không?) + đường −z; driver thêm đợt 3 thông minh hơn (chân phần còn đứng cao nhất, 4 TNT dồn 1 trụ) để xác nhận 4 lượt quá plan xong được. Rồi L19/L20 theo report 19/12 §4.
 - ⚠ `execute_code replay` theo index: history đánh số cả lệnh đọc trạng thái → replay nhầm driver làm chạy 2 driver cùng lúc. Đọc trạng thái bằng `execute` mới.
 
+## 2026-12-20 PREP (39): gộp `cg-good-20261220-021024-780-10309` + dự phòng L19 `shoveAll` (chỉ /tmp, 0 đổi game)
+- STATE repo chính: `commit_awaiting_verdict: none` → gộp tag (L20 `shoveAll` 10/10 đã PASS). Không xung đột. wt giờ có cả `export-levels.js shoveAll` và L19 bản PREP 38 (`5cadab82`).
+- Xuất lại L19 bằng exporter mới: **trùng từng byte** với `L19.json` PREP 38 (`shoveAll` không bật ở L19) → không cần commit JSON.
+- **Dự phòng mới** (`/tmp/cbwt/exp-p39/<tên>/L19.json`, kho ns 2 như bản chính, nhóm T 46 deck):
+  `s6all` = T `shove` 6 + `shoveAll: 1`, K z 8.5 (web plan 97.9 %); `s6allk10` = như trên + K z 10 (web plan 98.0 %).
+  Chọn bản nào thì sửa `levels.js` L19 `base.T` (`shove: 6, shoveAll: 1`, và K z nếu k10) cho khớp, xuất lại, commit; ghi NEEDS_REVIEW như L20 (lệch web↔Unity có chủ đích).
+### Kế hoạch kiểm L19 (thay bước 3 của PREP 38)
+1–2 như PREP 38 (bản chính, có Net ≥ 10 lượt, đích 10/10 TB ≥ 90 K ≤ 1 %).
+3. Còn OOPS có Net → thứ tự: `s6all` → `s6allk10` → `/tmp/cbwt/exp-p38/k10n2` (không shoveAll). Mỗi bản ≥ 10 lượt có Net + khung Plan (K z 10 dời về camera: đo y dưới ≥ 0.10). Ghi `frags` vùng K mỗi OOPS.
+4. Vẫn không đạt → NEEDS_REVIEW concept L19 (Lead: 2 lượt build không đạt). Rồi L17 bài sai T:z+ / đường −z (việc tồn).
+
 ## 2026-12-20 PREP (38): `U-83` L19 kho thấp + toà xanh xa (`5cadab82`, chưa Unity) — đặt trước PREP 37 để không đụng đoạn ws-unity nối cuối file
 - ws-unity có build `9f43711b` chờ chấm (L20 `shoveAll` 10/10) → KHÔNG gộp ws-unity/tag mới. wt chưa có `shoveAll` của `export-levels.js`; L19 bản này không dùng nó.
 - Theo report `research-20261220-u83-L19-L20-unity.md` §3 hướng (a): OOPS L19 là K bị kho đổ xô/đè qua lối ~3 m, Net không cứu.
