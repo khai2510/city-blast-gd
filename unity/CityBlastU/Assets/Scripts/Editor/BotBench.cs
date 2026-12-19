@@ -191,8 +191,8 @@ namespace CityBlast.Bench
                 c.CopyFrom(mc);
                 var turn = Quaternion.AngleAxis(VIEW_DEG[v], Vector3.up);
                 var p0 = mc.transform.position;
-                var off = turn * new Vector3(p0.x - axis.x, 0f, p0.z - axis.z);
-                c.transform.SetPositionAndRotation(new Vector3(axis.x + off.x, p0.y, axis.z + off.z), turn * mc.transform.rotation);
+                var off = turn * new Vector3(p0.x - axis.x, 0f, p0.z - axis.y);   // axis = look point x/z (Vector2: y holds z)
+                c.transform.SetPositionAndRotation(new Vector3(axis.x + off.x, p0.y, axis.y + off.z), turn * mc.transform.rotation);
                 c.enabled = false;
             }
             camGo = camGos[0]; cam = cams[0];
