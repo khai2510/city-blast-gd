@@ -240,3 +240,4 @@
 2026-12-19 11:56 | gemini | U-95 | done | unity: [U-36b] [U-95] art: kiểm Unity + tinh chỉnh mảnh kính Fx, ảnh trước-sau
 2026-12-19 12:04 | claude | - | skip | lượt test không ra report
 2026-12-19 12:12 | claude | - | skip | lượt test không ra report
+2026-12-19 12:36 | claude | - | skip | lượt test không ra report
