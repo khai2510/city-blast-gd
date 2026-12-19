@@ -343,10 +343,15 @@ turn(){
   # chuẩn bị của bên kia chạy song song trong worktree của nó
   if [ "$who" = claude ]; then stop_claude_prep; rm -f "$P" "$P.started"; touch "$P"
   else start_claude_prep; rm -f "$P" "$P.started"; fi
-  MERGED=0
+  MERGED=0; WTCONFLICT=
   if [ "$role" = build ] && ! merge_wt "$who"; then
+    if [ "$who" = claude ]; then
+      # Lead 19/12: xung đột wt-claude → vẫn cho Claude lượt build để gỡ trước (trước đây bỏ lượt: Gemini idle 12 lượt ~1 giờ)
+      WTCONFLICT=1; log "claude: wt-claude xung đột khi gộp, vẫn chạy lượt build (WTCONFLICT=1) để Claude gỡ"
+    else
     daily "$who" - skip "xung đột khi gộp wt-$who vào $BRANCH"; review "gộp wt-$who vào $BRANCH bị xung đột: $who cần merge $BRANCH vào wt-$who và gỡ xung đột trong .wt/$who"
     git tag -d "$pre" >/dev/null; return
+    fi
   fi
   log "$who $role subject=$subject pre=$pre merged=$MERGED"
 
@@ -358,7 +363,7 @@ turn(){
     fi
   else
   local prompt cmd
-  prompt="ROLE=$role SUBJECT=$subject PRE=$pre MERGED=$MERGED. $(cat "$LOOP/prompt-$who.md")"
+  prompt="ROLE=$role SUBJECT=$subject PRE=$pre MERGED=$MERGED${WTCONFLICT:+ WTCONFLICT=1}. $(cat "$LOOP/prompt-$who.md")"
   cmd=$(agent_cmd "$who")
   # shellcheck disable=SC2086
   set -- $cmd
