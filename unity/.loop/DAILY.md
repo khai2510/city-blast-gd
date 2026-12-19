@@ -235,3 +235,5 @@
 2026-12-19 10:59 | gemini | U-77c | done | unity: [U-89] [U-77e] [U-77c] art: kiem chung Unity 1080x1920 (36/36 khung PASS, 14 anh) &
 2026-12-19 11:1x | claude | 4347c976 | test | chấm PASS (L1–5 5/5 Đ1, khung trong ngưỡng, art L9/L15 khớp; reports/test-20261219-1100.md); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
 2026-12-19 11:05 | claude | cg-good-20261219-110002-86002-11499 | pass | chấm PASS (unity/.loop/reports/test-20261219-1100.md)
+2026-12-19 11:41 | claude | - | note | 3 file chưa commit, cất vào run/leftovers/20261219-110628-86002-16299-claude
+2026-12-19 11:41 | claude | - | idle | không có commit code
