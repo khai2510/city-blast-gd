@@ -1281,3 +1281,12 @@
   Tiếp: M1 lùi x 9.5 (khe 5.5) → K sang −x → shove T 1.5 → chp thân 12. Report `research-20261219-u83-L16-L17.md` §4.
 - Driver P+B (execute_code, history replay được trong cùng phiên Unity): hàng đợi `{lv, runs}`, đợt 1 `plan[0..3]`, đợt 2 `plan[4..7]` nếu host còn đứng, không thì 4 TNT khối đứng thấp nhất toà nhiều khối nhất; ghi `SessionState "drv"`.
   Cần `Application.runInBackground = true` + `osascript activate Unity`, không thì ~1 khung/giây. Game view chọn size qua reflection `GameViewSizes`/`GameView.selectedSizeIndex` (idx 7 = Phone 1080x1920).
+## 2026-12-19 PREP (26): gộp `cg-good-20261219-164140-77174-16` — hết việc PREP
+- STATE ws-unity `commit_awaiting_verdict: d72e578a` (build U-83 L16 chốt / L17 WIP) → KHÔNG gộp ws-unity; chỉ gộp tag good mới (không xung đột).
+- Việc Claude ready: **U-83 L17** cần commit `64320931`/`2c887066` (chưa chấm, chưa vào tag) + đo Unity (thân tháp vỡ khi đập nóc M1, 2/10 đổ chéo đè toà xanh) → không làm được ở PREP.
+  U-74 chờ Lead; U-94a / U-102 logic sau L30; U-98 blocked. → dừng, chờ lượt build.
+- Lượt build kế (theo Lead 16:4x): sửa L17 trên Unity theo report `research-20261219-u83-L16-L17.md` §4 tới 10/10 + khung, rồi L18.
+
+## 2026-12-19 PREP (27): không có việc mới — dừng
+- STATE `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261219-164140-77174-16`: gộp → Already up to date.
+- QUEUE không đổi so với PREP (26): việc Claude ready duy nhất là **U-83 L17**, cần đo trên Unity (L17 sửa theo `research-20261219-u83-L16-L17.md` §4) → để lượt build. U-98 blocked; U-99b/c, U-100d proposed (chờ Khai); U-84 chờ L30.
