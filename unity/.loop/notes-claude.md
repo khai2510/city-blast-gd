@@ -1269,3 +1269,9 @@
 - STATE ws-unity `commit_awaiting_verdict: none` → gộp tag mới (xung đột chỉ notes-claude: giữ cả hai, `cb2009cf`). Tag đã có U-92 + revert U-77f (`f7b20751`, gác tới sau L30).
 - Chờ lượt build Claude (chưa vào ws-unity): **U-61c** (22, `e35ba57d`), **U-97** (23, `266b5b8c`), **U-77d** (24, `eec0f939`) — kế hoạch kiểm ở từng mục trên. Thứ tự gợi ý: compile một lần, U-77d (nhanh) → U-61c (ảnh) → U-83 L16 (10 lượt P+B + khung) → U-97 chạy `StartBlind("8,14", 10, null)` rồi `"1-15"`.
 - Còn lại: U-83 L17 chờ L16 PASS (Lead: mỗi màn PASS làm màn kế); U-74 chờ Lead.
+
+## 2026-12-19 PREP (26): gộp `cg-good-20261219-164140-77174-16` — hết việc PREP
+- STATE ws-unity `commit_awaiting_verdict: d72e578a` (build U-83 L16 chốt / L17 WIP) → KHÔNG gộp ws-unity; chỉ gộp tag good mới (không xung đột).
+- Việc Claude ready: **U-83 L17** cần commit `64320931`/`2c887066` (chưa chấm, chưa vào tag) + đo Unity (thân tháp vỡ khi đập nóc M1, 2/10 đổ chéo đè toà xanh) → không làm được ở PREP.
+  U-74 chờ Lead; U-94a / U-102 logic sau L30; U-98 blocked. → dừng, chờ lượt build.
+- Lượt build kế (theo Lead 16:4x): sửa L17 trên Unity theo report `research-20261219-u83-L16-L17.md` §4 tới 10/10 + khung, rồi L18.
