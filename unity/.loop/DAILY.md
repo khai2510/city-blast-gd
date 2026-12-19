@@ -232,3 +232,4 @@
 2026-12-19 10:1x | claude | U-77f | build | đo Unity L15 chưa đạt (OOPS 4/35 mọi độ cao, tháp/trạm sập lệch +z muộn), thử dời trường 2 chỗ vẫn OOPS → không đổi game, report research-20261219-u77f.md; MCP cuối lượt: ok (chỉ CityBlastU, không Play)
 2026-12-19 09:40 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-091305-67247-7580-claude
 2026-12-19 09:40 | claude | - | idle | không có commit code
+2026-12-19 10:59 | gemini | U-77c | done | unity: [U-89] [U-77e] [U-77c] art: kiem chung Unity 1080x1920 (36/36 khung PASS, 14 anh) &
