@@ -21,7 +21,7 @@ namespace CityBlast
 
         public RectTransform root;
         RectTransform col;
-        UnityEngine.UI.Text tntN, meterPct, coinN, tipT, captionT, targetTxt;
+        UnityEngine.UI.Text tntN, meterPct, coinN, tipT, captionT, targetTxt, placeHintT;
         RectTransform tntCard, meter, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
         readonly List<GameObject> fxLayers = new List<GameObject>();
         readonly List<Coroutine> fxCoros = new List<Coroutine>();
@@ -49,9 +49,13 @@ namespace CityBlast
         public readonly Dictionary<string, UnityEngine.UI.Button> chips = new Dictionary<string, UnityEngine.UI.Button>();
         readonly Dictionary<string, UnityEngine.UI.Text> chipBadge = new Dictionary<string, UnityEngine.UI.Text>();
         readonly Dictionary<string, UnityEngine.UI.Image> chipBadgeBg = new Dictionary<string, UnityEngine.UI.Image>();
+        readonly Dictionary<string, UnityEngine.UI.Image> chipFrame = new Dictionary<string, UnityEngine.UI.Image>();
+        readonly Dictionary<string, UnityEngine.UI.Image> chipGlow = new Dictionary<string, UnityEngine.UI.Image>();
+        readonly HashSet<string> chipLive = new HashSet<string>();
         float flashV, targetPct = Config.PASS;
         float meterTargetPct, meterShownPct;
-        bool meterWasPast, blastArmedVisual, blastPopActive;
+        bool meterWasPast, blastVisibleVisual, blastArmedVisual, blastPopActive;
+        Game activeGame;
         CanvasGroup cg;
         public Action onBlast, onPause, onChipTap;
         public Action<string> onChip;
@@ -68,11 +72,17 @@ namespace CityBlast
             chips.Clear();
             chipBadge.Clear();
             chipBadgeBg.Clear();
+            chipFrame.Clear();
+            chipGlow.Clear();
+            chipLive.Clear();
             meterTargetPct = 0f;
             meterShownPct = 0f;
             meterWasPast = false;
+            blastVisibleVisual = false;
             blastArmedVisual = false;
             blastPopActive = false;
+            var gs = GetComponentsInChildren<Game>();
+            activeGame = gs.Length > 0 ? gs[gs.Length - 1] : null;
             targetPct = (L != null && L.target > 0.1f) ? L.target : Config.PASS;
 
             root = UI.Full("hud", UI.root);
@@ -201,6 +211,7 @@ namespace CityBlast
             UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0, 86f), new Vector2(188f, 22f), new Vector2(0.5f, 0));
             var hintTxt = UI.Txt("t", placeHintR, "Tap building to place TNT", 11, Color.white, true, TextAnchor.MiddleCenter);
             hintTxt.font = UI.bodyBold; UI.Stretch(hintTxt.rectTransform, 10f, 1f, 10f, 1f);
+            placeHintT = hintTxt;
 
             // Subtle recessed dark-navy pocket for [TNT N] on left of dock
             lastTnt = -1;
@@ -242,23 +253,25 @@ namespace CityBlast
                 bi++;
             }
 
-            // U-61a (web #ff, fastForward / ffOff): a dark pill with the fast-forward mark while the fall plays 3x,
-            // at the right edge just over the booster rail (web: right, above the bottom bar). Logic only: Gemini owns the look.
-            var ffBg = UI.Img("ff", bot, "ui-pill-dark-trans");
+            // U-61a / U-77c (web #ff, fastForward / ffOff): dark HUD pill with gold dual arrows + "3×" label over the booster rail
+            var ffBg = UI.Img("ff", bot, "ui-pill-hud-dark");
             ffBg.raycastTarget = false;
             ffR = ffBg.rectTransform;
-            UI.Place(ffR, new Vector2(1, 0), new Vector2(rX, rY + bi * (bs + bGap)), new Vector2(52f, 30f), new Vector2(1, 0));
+            UI.Place(ffR, new Vector2(1, 0), new Vector2(rX - 32f, rY + bi * (bs + bGap) + 15f), new Vector2(64f, 30f), new Vector2(0.5f, 0.5f));
             for (int k = 0; k < 2; k++)
             {
-                var tri = UI.Img("tri" + k, ffR, "ui-ic-white-playtri");
+                var tri = UI.Img("tri" + k, ffR, "ui-ic-white-playtri", C.Timber);
                 tri.type = UnityEngine.UI.Image.Type.Simple; tri.preserveAspect = true; tri.raycastTarget = false;
-                UI.Place(tri.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(k == 0 ? -7f : 7f, 0), new Vector2(16f, 16f), new Vector2(0.5f, 0.5f));
+                UI.Place(tri.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(k == 0 ? -18f : -8f, 0), new Vector2(12f, 12f), new Vector2(0.5f, 0.5f));
             }
+            var ffLbl = UI.Txt("lbl", ffR, "3×", 14, Color.white, true, TextAnchor.MiddleCenter);
+            ffLbl.font = UI.bodyBold;
+            UI.Place(ffLbl.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(13f, 0), new Vector2(28f, 24f), new Vector2(0.5f, 0.5f));
             ffR.gameObject.SetActive(false);
 
-            // U-61a (web #count, jCount with the uilayout HUD): the 3-2-1 digit stands in the left gutter under the pause
-            // button (off the meter, its tag and the building), ~50 px, white with the ink outline
-            countT = UI.Txt("count", band, "", 50, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 4f);
+            // U-61a / U-77c (web #count): bold 3-2-1 digit under the pause button with strong ink outline & 3->2->1 warm tint
+            countT = UI.Txt("count", band, "", 52, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 5.5f);
+            countT.font = UI.bodyBold;
             countT.raycastTarget = false;
             countT.horizontalOverflow = HorizontalWrapMode.Overflow; countT.verticalOverflow = VerticalWrapMode.Overflow;
             UI.Place(countT.rectTransform, new Vector2(0, 1), new Vector2(36f, -66f), new Vector2(61f, 58f), new Vector2(0.5f, 1));
@@ -285,10 +298,17 @@ namespace CityBlast
         void Chip(RectTransform parent, string key, Vector2 anchor, Vector2 pos, float bs)
         {
             var def = Boosters.Get(key);
-            // Glossy sky-blue rounded square matching Home buttons so dark icons pop cleanly!
+            var centerPos = new Vector2(pos.x - bs * 0.5f, pos.y + bs * 0.5f);
+            // U-77c: warm golden halo behind chip when armed
+            var glow = UI.Img("chipGlow_" + key, parent, "ui-glow-red-soft", new Color(1f, 0.86f, 0.28f, 0.85f));
+            glow.type = UnityEngine.UI.Image.Type.Simple; glow.raycastTarget = false;
+            UI.Place(glow.rectTransform, anchor, centerPos, new Vector2(bs + 24f, bs + 24f), new Vector2(0.5f, 0.5f));
+            glow.gameObject.SetActive(false);
+
+            // Glossy sky-blue rounded square matching Home buttons (switches to golden ui-btn-gold-rect when armed — U-77c)
             var frame = UI.Img("chip_" + key, parent, "ui-sq-blue");
             var r = frame.rectTransform;
-            UI.Place(r, anchor, pos, new Vector2(bs, bs), anchor);
+            UI.Place(r, anchor, centerPos, new Vector2(bs, bs), new Vector2(0.5f, 0.5f));
             var b = frame.gameObject.AddComponent<UnityEngine.UI.Button>();
             b.navigation = new Navigation { mode = Navigation.Mode.None };
             b.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onChip?.Invoke(key); });
@@ -308,6 +328,8 @@ namespace CityBlast
             chips[key] = b;
             chipBadge[key] = bt;
             chipBadgeBg[key] = badge;
+            chipFrame[key] = frame;
+            chipGlow[key] = glow;
         }
 
         public void ChipState(string key, int n, bool live)
@@ -316,6 +338,52 @@ namespace CityBlast
             t.text = n > 0 ? n.ToString() : "+";
             if (chipBadgeBg.TryGetValue(key, out var bg) && bg != null)
                 bg.sprite = UI.S(n > 0 ? "ui-badge-stock-navy" : "ui-badge-stock-green");
+            if (live) chipLive.Add(key); else chipLive.Remove(key);
+            if (chipFrame.TryGetValue(key, out var frame) && frame != null)
+            {
+                frame.sprite = UI.S(live ? "ui-btn-gold-rect" : "ui-sq-blue");
+                frame.color = Color.white;
+                if (!live) frame.rectTransform.localScale = Vector3.one;
+            }
+            if (chipGlow.TryGetValue(key, out var glow) && glow != null)
+            {
+                glow.gameObject.SetActive(live);
+                if (!live) glow.rectTransform.localScale = Vector3.one;
+            }
+            RefreshPlaceHint();
+        }
+
+        void RefreshPlaceHint()
+        {
+            if (placeHintR == null || placeHintT == null) return;
+            bool inPlan = activeGame == null || activeGame.phase == Game.Phase.Plan;
+            if (!inPlan)
+            {
+                if (placeHintR.gameObject.activeSelf) placeHintR.gameObject.SetActive(false);
+                return;
+            }
+            string txt;
+            Color colTxt;
+            bool show;
+            if (chipLive.Contains("wreck"))
+            {
+                show = true; txt = "Tap building to swing!"; colTxt = C.Hex("#FFE47A");
+            }
+            else if (chipLive.Contains("sky"))
+            {
+                show = true; txt = "Tap building to strike!"; colTxt = C.Hex("#FFE47A");
+            }
+            else
+            {
+                show = blastVisibleVisual && !blastArmedVisual;
+                txt = "Tap building to place TNT"; colTxt = Color.white;
+            }
+            if (placeHintR.gameObject.activeSelf != show) placeHintR.gameObject.SetActive(show);
+            if (show)
+            {
+                if (placeHintT.text != txt) placeHintT.text = txt;
+                if (placeHintT.color != colTxt) placeHintT.color = colTxt;
+            }
         }
 
         public void Wiggle(string key)
@@ -337,6 +405,7 @@ namespace CityBlast
         {
             if (blastR == null) return;
             blastR.gameObject.SetActive(visible);
+            blastVisibleVisual = visible;
             blastArmedVisual = visible && armed;
             if (!blastArmedVisual && !blastPopActive)
             {
@@ -346,7 +415,7 @@ namespace CityBlast
             if (blastGlowR != null) blastGlowR.gameObject.SetActive(blastArmedVisual && !Save.D.rm);
             if (dockR != null) dockR.sizeDelta = new Vector2(visible ? 272f : 94f, 60f);
             blastBtn.interactable = armed;
-            if (placeHintR != null) placeHintR.gameObject.SetActive(visible && !armed);
+            RefreshPlaceHint();
             if (blastImg != null) blastImg.sprite = UI.S(armed ? "ui-btn-red-rect" : "ui-btn-red-dim");
             var lbl = blastBtn.GetComponentInChildren<UnityEngine.UI.Text>();
             if (lbl != null)
@@ -418,11 +487,12 @@ namespace CityBlast
             tip.gameObject.SetActive(true);
         }
 
-        // U-61a: the BLAST countdown digit (3, 2, 1; 0 clears). Each digit punches 1.3 -> 1 in 120 ms (not under Reduce motion).
+        // U-61a / U-77c: the BLAST countdown digit (3, 2, 1; 0 clears). Each digit punches 1.3 -> 1 in 120 ms (not under Reduce motion).
         public void CountDigit(int n)
         {
             if (countT == null) return;
             countT.text = n > 0 ? n.ToString() : "";
+            countT.color = n == 1 ? C.Hex("#FFB82E") : n == 2 ? C.Hex("#FFE259") : Color.white;
             var t = countT.transform;
             t.localScale = Vector3.one;
             if (n > 0 && !Save.D.rm)
@@ -430,7 +500,12 @@ namespace CityBlast
         }
 
         // U-61a: the fast-forward badge, on while the rest of the fall plays 3x after the stamp
-        public void FastBadge(bool on) { if (ffR != null) ffR.gameObject.SetActive(on); }
+        public void FastBadge(bool on)
+        {
+            if (ffR == null) return;
+            ffR.gameObject.SetActive(on);
+            if (!on) ffR.localScale = Vector3.one;
+        }
 
         // ------------------------------------------------------------------ U-61b (logic + a plain look; Gemini owns the look)
         void BuildU61b(RectTransform band, bool isHard, bool isBoss)
@@ -445,13 +520,13 @@ namespace CityBlast
             var ban = UI.Img("hardBan", col, null, banCol);
             ban.sprite = BandSprite(); ban.type = UnityEngine.UI.Image.Type.Simple; ban.raycastTarget = false;
             banR = ban.rectTransform;
-            banR.anchorMin = new Vector2(0, 0.76f); banR.anchorMax = new Vector2(1, 0.76f); banR.pivot = new Vector2(0.5f, 1f);
-            banR.anchoredPosition = Vector2.zero; banR.sizeDelta = new Vector2(0, 76f);
+            banR.anchorMin = new Vector2(0, 0.77f); banR.anchorMax = new Vector2(1, 0.77f); banR.pivot = new Vector2(0.5f, 1f);
+            banR.anchoredPosition = Vector2.zero; banR.sizeDelta = new Vector2(0, 102f);
             banCg = ban.gameObject.AddComponent<CanvasGroup>(); banCg.alpha = 0f; banCg.blocksRaycasts = false; banCg.interactable = false;
             // web text "⚠ Hard! ⚠": flanked with crisp SDF warning icons matching the gold headline & Hard / Boss outline (U-61b art)
             var banOl = isBoss ? C.BossOl : C.HardOl;
             var banRow = UI.Node("row", banR);
-            UI.Stretch(banRow, 0f, 4f, 0f, 6f);
+            UI.Stretch(banRow, 0f, 30f, 0f, 8f);
             var banHl = banRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             banHl.childAlignment = TextAnchor.MiddleCenter;
             banHl.spacing = 10f;
@@ -461,7 +536,7 @@ namespace CityBlast
             {
                 if (side == 1)
                 {
-                    var bt = UI.Txt("t", banRow, isBoss ? "Boss!" : "Hard!", 44, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 8f);
+                    var bt = UI.Txt("t", banRow, isBoss ? "Boss!" : "Hard!", 42, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 8f);
                     bt.horizontalOverflow = HorizontalWrapMode.Overflow;
                     var csf = bt.gameObject.AddComponent<ContentSizeFitter>();
                     csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -469,10 +544,25 @@ namespace CityBlast
                 }
                 var wi = UI.Img(side == 0 ? "warnL" : "warnR", banRow, "ui-ic-white-warn", C.Hex("#FFE27A"));
                 wi.type = UnityEngine.UI.Image.Type.Simple; wi.preserveAspect = true; wi.raycastTarget = false;
-                wi.rectTransform.sizeDelta = new Vector2(34f, 34f);
+                wi.rectTransform.sizeDelta = new Vector2(32f, 32f);
                 var wco = wi.gameObject.AddComponent<CartoonOutline>();
                 wco.outlineColor = banOl; wco.thickness = 2.6f; wco.shadowDrop = 2.2f;
             }
+            // U-96e / U-102 Step (3): explicit coin reward badge (+50 / +100 COINS) beneath Hard / Boss banner headline
+            var banRew = UI.Img("rewardPill", banR, "ui-pill-dark-trans");
+            banRew.raycastTarget = false;
+            UI.Place(banRew.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(142f, 24f), new Vector2(0.5f, 0f));
+            var brRow = UI.Node("row", banRew.transform); UI.Stretch(brRow, 8f, 1f, 8f, 1f);
+            var brH = brRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            brH.spacing = 5f; brH.childAlignment = TextAnchor.MiddleCenter;
+            brH.childControlWidth = true; brH.childControlHeight = false;
+            brH.childForceExpandWidth = false; brH.childForceExpandHeight = false;
+            var brIc = UI.Img("ic", brRow, "ic-coin-gold"); brIc.type = UnityEngine.UI.Image.Type.Simple; brIc.preserveAspect = true; brIc.raycastTarget = false;
+            var brIcLe = brIc.gameObject.AddComponent<LayoutElement>(); brIcLe.preferredWidth = 16f; brIcLe.preferredHeight = 16f;
+            var brT = UI.Txt("t", brRow, (isBoss ? "+100" : "+50") + " COINS", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
+            brT.font = UI.bodyBold;
+            brT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            brT.rectTransform.sizeDelta = new Vector2(96f, 20f);
             ban.gameObject.SetActive(false);
 
             // web #feelRules .k (Q8, Hard / Boss levels with protected buildings): a cream chip with the shield beside the
@@ -732,6 +822,30 @@ namespace CityBlast
             {
                 blastGlowR.gameObject.SetActive(false);
             }
+            // U-77e / U-77c: keep bottom hint synced to Game.phase (hidden during Count/Boom/Settle/Booster) and armed booster
+            if (root != null)
+            {
+                if (activeGame == null) { var gs = GetComponentsInChildren<Game>(); if (gs.Length > 0) activeGame = gs[gs.Length - 1]; }
+                RefreshPlaceHint();
+            }
+            // U-77c: clear armed booster visual pulse (static gold highlight under Reduce Motion)
+            if (chipLive.Count > 0)
+            {
+                float cw = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5.8f);
+                foreach (var key in chipLive)
+                {
+                    if (chipFrame.TryGetValue(key, out var fr) && fr != null)
+                        fr.rectTransform.localScale = Vector3.one * (Save.D.rm ? 1.06f : (1.03f + 0.055f * cw));
+                    if (chipGlow.TryGetValue(key, out var gl) && gl != null)
+                    {
+                        gl.rectTransform.localScale = Vector3.one * (Save.D.rm ? 1.0f : (1.02f + 0.12f * cw));
+                        gl.color = new Color(1f, 0.86f, 0.28f, Save.D.rm ? 0.72f : Mathf.Lerp(0.45f, 0.92f, cw));
+                    }
+                }
+            }
+            // U-77c: subtle 3x fast-forward pulse (off under Reduce Motion)
+            if (ffR != null && ffR.gameObject.activeSelf)
+                ffR.localScale = Save.D.rm ? Vector3.one : Vector3.one * (1f + 0.03f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6.4f)));
         }
 
         public void Hide(bool h) { if (cg != null) { cg.alpha = h ? 0 : 1; cg.blocksRaycasts = !h; } }
@@ -743,7 +857,7 @@ namespace CityBlast
                 if (fxLayers[i] != null) Destroy(fxLayers[i]);
             fxLayers.Clear();
         }
-        public void Teardown() { ClearFx(); if (root != null) Destroy(root.gameObject); root = null; }
+        public void Teardown() { ClearFx(); activeGame = null; chipLive.Clear(); if (root != null) Destroy(root.gameObject); root = null; }
 
         public void Confetti(int n, Color[] pal)
         {

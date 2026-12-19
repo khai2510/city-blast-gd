@@ -208,3 +208,55 @@
 2026-12-19 04:52 | gemini | U-43 | done | unity: [U-43] art: kiểm Unity skin L12 Tiered Pagoda + L13 Deco Steps & chấm U-51/U-59
 2026-12-19 05:00 | claude | 6f0bf373 | pass | test U-43 L12+L13 skin: L1–5 5/5 Đ1 (90.5–100 %), L12 98.3 %, L13 92.1 %, khung ok; MCP cuối lượt ok (unity/.loop/reports/test-20261219-0452.md)
 2026-12-19 04:57 | claude | cg-good-20261219-045230-50748-18786 | pass | chấm PASS (unity/.loop/reports/test-20261219-0452.md)
+2026-12-19 05:23 | claude | U-83 | done | build MERGED=4: L14 kiểm Unity đạt (10/10 TB 99.2, khung ok, 0 bond); L15 sửa dở (trường vào khung x 0.060, T pierTnt 3; Unity 8/10 TB 87.5, 2 OOPS tháp ngã chéo) — PREP sau sửa; MCP cuối lượt ok (unity/.loop/reports/research-20261219-u83-L14-15.md)
+2026-12-19 05:23 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-045811-50748-11042-claude
+2026-12-19 05:23 | claude |  | done | loop: handoff Claude → Gemini U-83 L14 (đạt) + L15 (sửa dở), report, DAILY
+2026-12-19 05:39 | gemini | cg-good-20261219-052402-50748-14398 | pass | chấm PASS (unity/.loop/reports/test-20261219-0525.md)
+2026-12-19 05:54 | gemini | U-43 | done | unity: [U-43] art: kiểm Unity skin L14 Dome Opera + L15 Fire Hall & chấm U-51/U-59
+2026-12-19 06:05 | claude | b8980eeb | pass | test U-43 art L14+L15: compile sạch, L1–5 P+B 10/10 thắng Đ1, khung đạt; MCP cuối lượt ok (unity/.loop/reports/test-20261219-0555.md)
+2026-12-19 06:01 | claude | cg-good-20261219-055513-50748-16171 | pass | chấm PASS (unity/.loop/reports/test-20261219-0555.md)
+2026-12-19 06:14 | claude | U-83 | done | build MERGED=3: kiểm Unity L11–L13 tầng trệt mở, 10/10 thắng mỗi màn TB 98.4/97.9/99.7, đứng yên 0 bond, khung đạt (reports/research-20261219-u83-L11-13-open.md); MCP cuối lượt ok
+2026-12-19 06:14 | claude | U-83 | done | unity: [U-83] handoff: L11–L13 tầng trệt mở chờ Gemini chấm
+2026-12-19 06:35 | gemini | cg-good-20261219-061516-50748-14986 | pass | chấm PASS (unity/.loop/reports/test-20261219-0620.md)
+2026-12-19 07:05 | gemini | U-77-L11-15 | done | unity: [U-45] [U-43] [U-77-L11-15] 15 lượt chơi thật L11-L15, cập nhật QUEUE & h
+2026-12-19 08:12 | claude | 1e658944 | pass | chấm PASS (unity/.loop/reports/test-20261219-0801.md): L1–5 P+B 5/5 Đ1, U-43 0 đĩa ngang 9 màn, khung đạt; MCP cuối lượt ok
+2026-12-19 08:06 | claude | cg-good-20261219-080056-50748-15860 | pass | chấm PASS (unity/.loop/reports/test-20261219-0801.md)
+2026-12-19 08:2x | claude | U-93 | done | BotBench 4 góc: sửa compile, L1–5 trùng 70/70 lượt bản cũ, 4 góc khớp vuốt thật 0.00 px; L15 bot góc mở OOPS 9/10 → U-77f; MCP cuối lượt ok
+2026-12-19 08:14 | claude | U-93 | done | unity: [U-93] kiểm Unity BotBench 4 góc: L1–5 trùng 70/70, góc khớp vuốt thật
+2026-12-19 08:28 | gemini | 2e05d413 | pass | chấm PASS (unity/.loop/reports/test-20261219-0820.md): compile sạch, L1–5 P+B 25/25 Đ1, khung đạt, BotBench L1–5 10/10 casual 0 v, ảnh L15-swipe2-v2 đúng; MCP cuối lượt ok
+2026-12-19 08:56 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-081438-50748-27807-gemini
+2026-12-19 08:56 | gemini | cg-good-20261219-081438-50748-27807 | pass | chấm PASS (unity/.loop/reports/test-20261219-0820.md)
+2026-12-19 09:07 | gemini | U-91 | done | unity: [U-91] art: xác minh bộ 3 PA U16-U20 (gate0 20/20 ĐẠT) + kiểm toán hình h
+2026-12-19 09:16 | claude | 2f6b9923 | test | PASS (reports/test-20261219-0907.md): gate0 20/20, compile sạch, L1–5 P+B 5/5 Đ1 98–100 %, khung đạt; MCP cuối lượt ok
+2026-12-19 09:12 | claude | cg-good-20261219-090719-60777-23988 | pass | chấm PASS (unity/.loop/reports/test-20261219-0907.md)
+2026-12-19 10:1x | claude | U-77f | build | đo Unity L15 chưa đạt (OOPS 4/35 mọi độ cao, tháp/trạm sập lệch +z muộn), thử dời trường 2 chỗ vẫn OOPS → không đổi game, report research-20261219-u77f.md; MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 09:40 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-091305-67247-7580-claude
+2026-12-19 09:40 | claude | - | idle | không có commit code
+2026-12-19 10:59 | gemini | U-77c | done | unity: [U-89] [U-77e] [U-77c] art: kiem chung Unity 1080x1920 (36/36 khung PASS, 14 anh) &
+2026-12-19 11:1x | claude | 4347c976 | test | chấm PASS (L1–5 5/5 Đ1, khung trong ngưỡng, art L9/L15 khớp; reports/test-20261219-1100.md); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 11:05 | claude | cg-good-20261219-110002-86002-11499 | pass | chấm PASS (unity/.loop/reports/test-20261219-1100.md)
+2026-12-19 11:41 | claude | - | note | 3 file chưa commit, cất vào run/leftovers/20261219-110628-86002-16299-claude
+2026-12-19 11:41 | claude | - | idle | không có commit code
+2026-12-19 11:56 | gemini | U-95 | done | unity: [U-36b] [U-95] art: kiểm Unity + tinh chỉnh mảnh kính Fx, ảnh trước-sau
+2026-12-19 12:04 | claude | - | skip | lượt test không ra report
+2026-12-19 12:12 | claude | - | skip | lượt test không ra report
+2026-12-19 12:36 | claude | - | skip | lượt test không ra report
+2026-12-19 12:52 | claude | 59d7eec8 | test | chấm PASS (L1–5 2 lượt 10/10 Đ1, khung trùng good, art U-36b/U-95 nhìn đúng; reports/test-20261219-1241.md); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 12:47 | claude | cg-good-20261219-123629-43370-19426 | pass | chấm PASS (unity/.loop/reports/test-20261219-1241.md)
+2026-12-19 12:51 | claude | c3acccc0 | build | U-98 đo bot mù L8 Unity: casual 0/10, expert 0/3 (đã khó bằng kết cấu dồn 4 TNT); hp×0.75 → 5/10; không sửa màn, U-98 blocked chờ Lead/Khai (reports/research-20261219-u98.md); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 12:51 | claude | - | idle | không có commit code
+2026-12-19 13:04 | gemini | U-101 | done | unity: [U-101] art: bỏ mây 3D bay ngang màn hình (CityBackdrop), đóng U-96/U-99/U-1
+2026-12-19 13:15 | claude | f1858a57 | test | PASS U-101: compile sạch, L1–5 P+B ×2 10/10 thắng Đ1, khung 5/5 lọt, 0 Cloud GO (L1–5, L16 xoay 180°); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 13:12 | claude | cg-good-20261219-130420-94680-30770 | pass | chấm PASS (unity/.loop/reports/test-20261219-1304.md)
+2026-12-19 13:5x | claude | U-77f | build | thử trường L15 (−10, 8.6) sau U-89: Unity 17/20 thắng, OOPS đợt 1 còn → không đổi game, report research-20261219-u77f.md §4; MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 13:23 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-131247-94680-20946-claude
+2026-12-19 13:23 | claude | - | idle | không có commit code
+2026-12-19 13:47 | gemini | U-102 | done | unity: [U-102] art: Shop 5 khu + danh mục 12 SKU Unity IAP + luồng Sandbox Mock IAP (b
+2026-12-19 13:56 | claude | U-102 | done | test 0ae6c004 PASS: compile sạch, L1–5 thắng (L3 1 lượt sang Đ2), khung khớp good, Shop+mock IAP đúng; lưu ý mock chưa khoá theo build; MCP ok
+2026-12-19 13:53 | claude | cg-good-20261219-134749-94680-15867 | pass | chấm PASS (unity/.loop/reports/test-20261219-1347.md)
+2026-12-19 14:32 | claude | U-77f | done | không đổi game: tháp L15 đổ +x 20/20, OOPS do đoạn lõi i45/i48 lăn về trường; thử trường z 11.5 không đạt (bài sai 1/5) → report §5; MCP ok
+2026-12-19 14:21 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-135420-94680-100-claude
+2026-12-19 14:21 | claude | - | idle | không có commit code
+2026-12-19 14:38 | gemini | U-102 | done | unity: [U-102] art: kiem Unity man Thang 2 pha, OOPS!, Fail Offer IAP, badge Hard/Boss & s
+2026-12-19 14:46 | claude | U-102 | test | 0f9cec6c PASS: L1–5 5/5 Đ1 (94.3–99.9 %), khung 5/5, Fail Offer/OOPS/nạp nhanh đúng; MCP cuối lượt ok
+2026-12-19 14:46 | claude | cg-good-20261219-143858-94680-23202 | pass | chấm PASS (unity/.loop/reports/test-20261219-1439.md)

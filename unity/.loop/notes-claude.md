@@ -972,6 +972,12 @@
   probe % từng toà mỗi đợt: `/tmp/cbwt/p13/probe.js <html> 13 <n>` (W2='[[…],[…]]' thay solW).
 - Tiếp (PREP sau): L14 Dome Opera (Khó), L15 Fire Hall (toà xanh).
 
+## 2026-12-19 04:0x BUILD (MERGED=4): U-83 L12 + L13 kiểm Unity — `e22c00c8`
+- Compile sạch (không đổi C#). Driver Play + `EditorApplication.update` (gọi `Game.Place` riêng từng TNT theo `plan`, đợt sau đặt phần plan còn lại / fallback 3 TNT chân thấp nhất x+ toà còn đứng). Save 654 byte trả lại khớp.
+- L11 mốc 10/10 đợt 1 TB 93.8. **L12** khung x 0.073–0.915 y 0.194–0.865; đứng yên 0 bond; 2 đợt (P x+ rồi B) 10/10 thắng TB 97.4, 4/10 thắng ngay đợt 1. **L13** khung x 0.163–0.846 y 0.179–0.868; đứng yên 0 bond; 4 TNT A x+ 20/20 thắng đợt 1 TB 92.3/92.4 min 89.6, domino A→B→C mọi lượt.
+- **Không đổi gì** (số đạt luật L3+). Chưa đo bài sai L12/L13 và cách khác L12 (z+ rồi H).
+- **Rủi ro phê chung L11–13**: tháp bò ~2 s mới nghiêng, ngã 6.5–9 s. L13: 4 TNT chân giữa x+ chỉ giết trụ 7 (+ 2 tấm `bkw` x+); trụ góc x+ 6/8 cách 4.5 m > R 3.8 còn hp 798 → tháp tựa 8 trụ.
+  PREP tới (builder chung g7u.js): đưa trụ góc x+ vào bán kính TNT chân giữa (nhịp ≤ 3.4 m / lưới 3×2 / `weak` / split) cho L11, L12, L13; đo lại web (plan, spread, bài sai) rồi Unity (thời gian ngã + 10 lượt).
 ## 2026-12-19 PREP (9): U-83 L14 Dome Opera (Khó) dựng (web) + xuất L14.json (chưa Unity) — `0fe0ee3c`
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-021656-50748-21834`: Already up to date. Report mới nhất `test-20261219-0220` PASS.
 - Builder mới (g7u.js, cuối file): `g7uDomeOpera` — tầng trệt gạch 3×3 (8 trụ, góc pw 1.6 / giữa 1.4, cao 8 m, vòm cửa cuốn), thân 8–18 m = 2 đoạn lõi 5×5 cột ẩn `g7uDoCore`
@@ -1035,6 +1041,13 @@
   probe % từng toà + trường (`K`) mỗi đợt: `/tmp/cbwt/p15/probe.js <html> 15 <n>` (W2='[[…]]' thay solW).
 - Lô L11–15 dựng web xong (chưa Unity cả 5). Tiếp: kiểm Unity L11→L15 ở lượt build; rồi Gemini tester UX/UI lô L11–15 (U-77); PREP sau: phiếu lô L16–20.
 
+## 2026-12-19 05:2x BUILD (MERGED=4): U-83 L14 + L15 kiểm Unity — `50ccfcf6`
+- Compile sạch (không đổi C#). Driver như 04:0x (+ ghi khối keep bị hại theo thời gian, khối tràn khung). Save 654 byte trả lại khớp. Report `reports/research-20261219-u83-L14-15.md`.
+- **L14 đạt, không sửa**: khung x 0.107–0.905 y 0.182–0.781; đứng yên 0 bond; solW 10/10 thắng TB 99.2 (8/10 thắng ngay đợt 1, B đổ theo); bài sai z+ giữa + x+ giữa 0.7 %. Dễ hơn web → chờ bot U-57 (> 50 % thì V pierTnt 4 → 5).
+- **L15 chưa đạt**: bản PREP tràn khung trái (x −0.008, mái trường #155: camera bỏ keep khi lấy khung, web cũng vậy) + 3/20 OOPS (1–2 kính `kwin` = 2.8 %/ô, keepMax 5 %) + 1–2/10 tháp không đổ.
+  Đã đổi (levels.js U15): trường (−8, 8) 4×3 → (−5, 8) **4×2** gian (khung 0.060–0.798), T pierTnt 4 → 3. Web 0 fail, spread TB 90.1 min 86.5. Unity 10 lượt: tháp đổ đợt 1 10/10 nhưng **8/10 thắng, TB 87.5**:
+  2 OOPS do tháp ngã chéo về +z trúng trường ở 9–10 s. (Bản trung gian (−5, 7) pierTnt 4: 8/10, 2/10 tháp không đổ, kính trúng mảnh ở 1.5 s.)
+- PREP tới (L15): hướng ngã của tháp (đo yaw ngã web/Unity; TNT trụ sau [3], shove/hold, lầu chuông lùi −z); TB đợt 1 (P/Q còn 5–20 %: P/Q pierTnt 3 → 2 hoặc khe nhỏ hơn); giữ trường x − z ≥ −19, khe ≥ 5 m. Đo Unity ≥ 10 lượt + bài sai OOPS ≥ 5 + thẻ "New: Blue Building".
 ## 2026-12-19 04:0x BUILD (MERGED=4): U-83 L12 + L13 kiểm Unity — `e22c00c8`
 - Compile sạch (không đổi C#). Driver Play + `EditorApplication.update` (gọi `Game.Place` riêng từng TNT theo `plan`, đợt sau đặt phần plan còn lại / fallback 3 TNT chân thấp nhất x+ toà còn đứng). Save 654 byte trả lại khớp.
 - L11 mốc 10/10 đợt 1 TB 93.8. **L12** khung x 0.073–0.915 y 0.194–0.865; đứng yên 0 bond; 2 đợt (P x+ rồi B) 10/10 thắng TB 97.4, 4/10 thắng ngay đợt 1. **L13** khung x 0.163–0.846 y 0.179–0.868; đứng yên 0 bond; 4 TNT A x+ 20/20 thắng đợt 1 TB 92.3/92.4 min 89.6, domino A→B→C mọi lượt.
@@ -1071,6 +1084,11 @@
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-n.html` rồi `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js,../export-levels.js} /tmp/cbwt/game-n.html <slot> [20]`;
   thời gian ngã web: `node /tmp/cbwt/tfall/tfall.js <html> <slot> <bid C|P|A>`.
 
+## 2026-12-19 06:2x BUILD (MERGED=3): U-83 L11–L13 tầng trệt mở kiểm Unity — không sửa
+- Compile ép lại sạch, không đổi C#. Restart Play. Kế hoạch PREP (11) mục 1–6 qua hết: đứng yên 8 s 0 bond (159/93/180 thân), 10 lượt/màn 10/10 thắng
+  (TB 98.4 / 97.9 / 99.7), 45° ở 3.5–5.7 s (cũ 6–9 s, chưa chắc ≤ 4 s), khung không đổi. Report `reports/research-20261219-u83-L11-13-open.md`.
+- Driver: `Game.Place`/`Blast`/`PlacePlan` private → reflection; `App.game` private. `ScreenCapture` ra 1080×1920 → `sips -z 960 540`.
+- PREP tới nếu muốn ngã ≤ 4 s: trụ góc x+ trong bán kính TNT chân giữa (1° vẫn ~1.8 s).
 ## 2026-12-19 PREP (12): U-83 phiếu lô L16–20 (chỉ tài liệu, không đụng Unity)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Lô L11–15 dựng web xong, chờ kiểm Unity ở lượt build (PREP (9)–(11)) → việc PREP kế: phiếu lô 3.
 - 5 phiếu `unity/levels-gd/U16..U20/1-GD-SPEC.md` + bảng README: L16 Terminus Hotel (Dạy xoay: đích sau lưng −z / −x), L17 Brewery Yard (N, +x hoặc −z đúng, +z quán xanh OOPS),
@@ -1109,6 +1127,12 @@
    Ghi số so với `rot` tắt (cùng màn) vào report `reports/research-YYYYMMDD-u93.md`. Rồi khi có L16/L17/L20: đo theo cổng phiếu (L16 80–90 %, L20 25–35 %).
 5. Chi phí: `BestView` gọi `Members` 4 lần/đợt (raycast mỗi khối) → ghi ms/đợt ở màn nhiều khối (L13 180 thân + decor không tính); > 50 ms thì chỉ xét khối `Tgt`.
 
+## 2026-12-19 08:1x BUILD (MERGED=3): U-93 compile + kiểm Unity — xong
+- Lỗi compile PREP: `axis` là `Vector2` (`LookXZ`), dùng `.z` → sửa `.y` (`ec37097a`).
+- L1–5 rot tắt: chép tạm BotBench cũ (`49daa6b6^1`) chạy cùng build → 70/70 lượt trùng `u93-norot`. Cách so này dùng lại được khi đổi bench.
+- 4 góc khớp vuốt thật 0.00 px (L11, L15): driver `EditorApplication.update` gọi `DragBegin/DragMove/DragEnd` (+400 px, cần DragMove để bật dragH), chờ 150 frame.
+- `rotFrom = 1` L11/L15: xem report `research-20261219-u93.md`. L15 góc mở bot thua OOPS 9/10 → bằng chứng U-77f.
+- BotBench (Step()) chạy nhanh lại: ~20 s cho 5 màn × 13 lượt. Save: `sess` tăng khi Play; sao lưu `PlayerPrefs` trước, trả về sau.
 ## 2026-12-19 PREP (14): không có việc mới để chuẩn bị
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date.
 - Việc ready của Claude: U-74 (phần còn lại là tab Sheet, cần Lead) bỏ qua; U-83 lô L16–20 chờ Gemini `U-91` (3 PA, gate0); U-93 code xong (`b191aa6b`, chờ compile ở lượt build);
@@ -1118,6 +1142,12 @@
 ## 2026-12-19 PREP (15): không đổi so với PREP (14)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 chờ compile; U-74/U-92 chờ Lead/Khai → hết việc PREP.
 
+## 2026-12-19 09:2x BUILD (MERGED=2, chỉ notes): U-77f đo Unity — chưa đạt, không đổi game
+- MERGED 2 commit chỉ notes (PREP 14/15) → không có gì compile; lấy việc ready đầu: **U-77f**. Report `reports/research-20261219-u77f.md`.
+- OOPS L15 4/35 lượt ở mọi dy (−0.4…+1.6 m) dọc trụ `bk 8`: không do độ cao. Dời trường A (−8, 5.5) 3×2 / B (−4.5, 9.5) 3×2: vẫn OOPS (mảnh trạm z+ ở 10 s; đoạn tháp 16.5 m lăn ở 29 s) → `git checkout` trả levels.js + L15.json.
+- **Bẫy:** sửa L15.json xong phải `refresh_unity(force)` TRƯỚC khi vào Play (không thì Resources còn JSON cũ, dù đã restart Play) — lần đo 20 lượt đầu bị đo nhầm bản cũ.
+- Driver: `App.PlayLevel(14, true, true)` (retry=true bỏ thẻ intro đang chờ bấm — không có thì `game` null mãi), `EditorApplication.update`, cờ dừng `/tmp/u77f.stop`.
+- PREP tới cho U-77f: (a) sol trụ sau `T:x+ [3]` (đo yaw ngã), (b) lõi `g7uFhCore` đoạn giữa liền hơn, (c) sau U-89 dời trường x ≤ −12; cổng 20 lượt 5 độ cao 0 OOPS + bài sai z+ vẫn OOPS.
 ## 2026-12-19 PREP (16): không đổi so với PREP (15)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
 - U16–U20 vẫn chỉ có phiếu (chưa có bản vẽ U-91 của Gemini); U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
@@ -1126,6 +1156,12 @@
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
 - U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
 
+## 2026-12-19 13:4x BUILD (MERGED=1, chỉ notes): U-77f thử trường (−10, 8.6) — chưa đạt, không đổi game
+- 17/20 thắng (OOPS đợt 1 run dy +1.12 36 %; 2 OOPS đợt 2 do driver đặt 4 TNT lên khối thấp nhất). Trả bản cũ. Report §4.
+- Bài sai: chọn host theo "trụ tầng 0 mặt gần trường, x gần −9" ra **host 6 (dầm y 2.8) — sai**; dùng thẳng **host 14** như lượt 11:xx.
+- Lượt 11:xx (không report, `/tmp/u77f-out/L15.json`): trường (−6, 14) → 20/20, 0 OOPS, nhưng bài sai 1/5 OOPS.
+- Tiếp (PREP hoặc lượt sau): ghi yaw ngã đỉnh tháp + khối đầu tiên trúng trường mỗi lượt; thử trường z 11–12; cổng 20 lượt + 5 bài sai host 14 (≥ 4/5 OOPS).
+- Driver code: lịch sử `execute_code` (st 0 PlayLevel(14,true,true) → st 1 chờ Plan 90 frame → st 2 Place+Blast → st 3 chờ Done / wave mới). ~11–17 s game mỗi lượt.
 ## 2026-12-19 PREP (18): không đổi so với PREP (17)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
 - U16–U20 vẫn chỉ có phiếu (U-91 Gemini chưa vẽ); U-93 chờ compile ở lượt build; U-74 chờ Lead; U-40/U-46/U-58/U-76 chờ duyệt/Gemini → hết việc PREP.
@@ -1133,3 +1169,8 @@
 ## 2026-12-19 PREP (19): không đổi so với PREP (18)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Handoff vẫn U-43 L12/L13 (Gemini, art).
 - U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
+## 2026-12-19 13:5x BUILD (MERGED=1, chỉ notes): U-77f thử trường (−5.5, 11.5) + chẩn đoán — không đổi game
+- Bài sai host 14 chỉ 1/5 OOPS, lời giải 18/20 → trả bản cũ. Đỉnh tháp đổ +x 20/20 (yaw ±1°): không phải tháp lệch.
+- Thủ phạm (12 lượt bản hiện tại, 3 chạm ở 26–29 s): đoạn lõi `g7uFhCore` 9 m hàng trước `i45` / `i48` (web p (−10.8|−9.0, 16.5, −3.07)) gãy rời rồi lăn về trường. Report §5.
+- PREP kế: giữ đoạn lõi 12–21 m dính thân (bond giữa đoạn ×2 hoặc hp ×2 riêng hàng z −3.07/−4.99) trong `levelgen` U15/g7u, check web; lượt build đo 20 lượt + 5 bài sai.
+- Driver: Unity ở nền bị bóp nhịp → `Application.runInBackground = true` + `EditorApplication.QueuePlayerLoopUpdate()` trong update. Lượt chạy ~12–15 s game.

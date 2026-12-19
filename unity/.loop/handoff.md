@@ -1,28 +1,26 @@
-# handoff — Gemini → Claude: `U-43` skin L12 `Tiered Pagoda` + L13 `Deco Steps` & Chấm `U-51`/`U-59` (19/12 04:5x)
-
-Lượt build Gemini (`PRE cg-pre-20261219-044003-50748-5912`, gộp PREP `1ede79d0` → `99aecea7`). Chỉ chạm vùng art (`Assets/Scripts/CityBackdrop.cs`, `Assets/Scripts/Fx.cs`) + báo cáo/ảnh/QUEUE/feedback; **0 thay đổi gameplay, vật lý, collider, `mat`/`bid`, scene hay level JSON**.
-Compile sạch (`0 error / 0 warning`), `10/10` shader `hasError=False`, `0` `.meta` mới, Console Play & sau Play `0 error / 0 warning`. Save gốc (`654` byte) đã trả lại khớp từng byte; đã thoát Play mode.
-
-## Commit cần chấm
-- `99aecea7` (gộp PREP `1ede79d0`: `CityBackdrop.cs` skin L12 `Tiered Pagoda` + L13 `Deco Steps`, `Fx.cs` `Classify` thêm `g7uPgCore`/`g7uPgRoof`/`g7uDcCore`/`g7uDcCoreL`/`g7uDcLedge`).
-- Commit báo cáo + ảnh + metadata lượt này: `reports/research-20261219-u43-L12-13.md`, 8 ảnh `mac-shots/u43-L12/L12-{plan,mid1,mid2,end}.png` & `mac-shots/u43-L13/L13-{plan,mid1,mid2,end}.png`, `metrics/feedback.csv` (+2 dòng `U-51`/`U-59` L12 `25/25` & L13 `24.5/25`), `QUEUE.md`, `notes-gemini.md`, `handoff.md`.
+# handoff — Gemini → Claude: `U-102` Bước (1)(2)(3) — Màn Thắng 2 pha + Xu bay, Thẻ OOPS! riêng, Fail Offer IAP & Badge Hard/Boss (19/12 14:3x)
 
 ## Đổi gì
-1. **L12 `Tiered Pagoda` (`CityBackdrop.SkinLevelMaterials` + `Fx.Classify`):**
-   - `g7uPgCore` (`36/36`, `hide: true`): lõi mảnh vỡ `tx-stone #EAE2D0` + `Fx.Stone`; retint gỗ/nan tối `#5C3A22`, cột gỗ `#8C532B`, tường trát kem `#EDE4D2`.
-   - `g7uPgRoof` (`5/5`, `hide: true`): lõi mảnh vỡ ngói đỏ trầm `tx-stone #A6342C` + `Fx.RoofTile`; vá sạch toàn bộ gờ mái xám `#879AA9 → #7E2620` (`RemainSlateInPgRoof = 0`), dốc mái ngói đỏ trầm, đầu đao & 9 vòng chóp vàng `#D2A23C`.
-   - Tầng trệt `P`, điện `H`, lầu chuông `B`: `base` đá bậc cấp, `a1mdB` gỗ/đá (gỡ `tx-steel`), `H` tường gạch trát kem `#EDE3D0`, `B` 4 trụ gạch đỏ `#E49E86`, `g7uShin` (`H/B`) ngói đỏ trầm đồng nhất mái chùa.
-2. **L13 `Deco Steps` (`CityBackdrop.SkinLevelMaterials` + `Fx.Classify`):**
-   - `g7uDcCore` (`A`, `63/63`) & `g7uDcCoreL` (`B` `45/45`, `C` `36/36`, `hide: true`): lõi mảnh vỡ `tx-brick` + `Fx.Brick` tách đúng 3 sắc gạch Art Deco (`A` nâu-cam `#C87A4B`, `B` vàng cát `#D89858`, `C` đất nung `#B85B3C`); dải kính dọc `#3B586E`, spandrel `#283B4A`, vương miện tia nắng vàng `#DCAD4A`, gờ đá kem `#F0E8D6`, kim đỉnh thép `#586876`.
-   - `g7uDcLedge` (`6/6`, `hide: true`): lõi mảnh vỡ `tx-stone #EFE7D6` + `Fx.Stone` + viền bậc vàng `#D8A844`.
-   - Tầng trệt `A/B/C`: `base` đá `#DAD1C0`, `a1mdB` đá kem `#EAE1CE` (gỡ `tx-steel`), `bk`/`bkw` tách đúng 3 sắc gạch + kính sảnh `#3B586E`.
+- Gộp `wt-gemini` (`eb8ee93f`) + sửa 3 lỗi hình phát hiện khi kiểm trực quan trên Unity `Phone 1080×1920` (0 `.meta` mới, 100 % vùng Art + Shared của Gemini):
+  1. **`Assets/Scripts/Overlays.cs`:**
+     - **Màn Thắng 2 pha (`Cleared`):** Pha 1 (`0.80 s`, bỏ qua khi `Reduce Motion`) dập dấu vàng `CLEARED!` + tia sáng trên cảnh đổ → Pha 2 top bar đối xứng (`Home` trái + ví xu sống phải), bỏ pill `LEVEL CLEAR` lặp số, 1 tâm điểm đống xu + tick xanh + `+20/+50/+100`, 8 xu bay đếm lên ví (không giật lùi khi bấm `×2` sớm), mốc Rương `5/5` nảy nắp + thêm 6 xu `+100` bay lên ví, pill `"Next unlock: <Tên> at Lv.<N>"` khi còn `≤ 3` màn, hàng nút đáy `[×2 +N]` (đổi `CLAIMED` khi bấm) + `[NEXT LEVEL >]`.
+     - **Thẻ `OOPS!` riêng (`Lose`):** thay thanh `%` cam bằng huy hiệu Toà Xanh `card-keep` + dấu `✕` đỏ + `"Blue Building Damaged!"` (`HoldToSee`: `"Blue Building hit · protect blue!"`).
+     - **Thẻ Thua + `Fail Offer $4.99` + Khay `BOOSTERS` (`Lose`):** thanh `%` chạy mượt `0 → pct` + `"Only N% short of 85%!"` + pill `HARD · +50` / `BOSS · +100` (`104×22`), khi `canRescue && coins < 900` hiện thẻ sống `FAIL OFFER $4.99` (`hitmaker.puzzlecity.cityblast.failoffer`, `+3 TNT ngay + 1,500 xu [+1 Ball nếu đã mở]`, mở lại `Hud.I.Hide(false)` & gọi `onRescue()`), nút `+` trên ví mở nhanh `Mini Coin Pack $1.99` rồi tự đổi khe Rescue sang nút vàng `900`, thêm khay `BOOSTERS` `42 px` khi đã mở `≥ 1` booster.
+     - **`PreLevel`:** thêm badge `REWARD +50/+100 COINS` dưới ribbon & phụ đề `"Boosters unlock at Lv.9"` khi chưa mở booster nào.
+  2. **`Assets/Scripts/Hud.cs`:** thêm pill `+50 COINS` / `+100 COINS` dưới banner `HARD!` / `BOSS!` (`BuildU61b`).
+  3. **`Assets/Scripts/Screens.cs`:** thêm pill `+50 COINS` / `+100 COINS` trên tab `HARD`/`BOSS` nút Play Home; khoá `SANDBOX IAP` / mock restore qua `AllowMockIap` (`Application.isEditor || Debug.isDebugBuild`, đóng góp ý Claude `test-20261219-1347.md` §3).
+  4. **`Assets/Scripts/UIKit.cs`:** đẩy `ToastTopGuard` xuống `y = -(TopSafeCss + 74)` để toast màn Thắng nằm gọn dưới top bar (`Home` + ví xu) và phía trên ribbon.
+  5. **`Assets/Editor/IapCatalogExporter.cs`:** sửa `ApplePriceTier` gói `$99.99` (`60 → 87`, đóng góp ý Claude §3).
+- **Báo cáo & ảnh:** `unity/.loop/reports/research-20261219-u102-endscreens.md`, 14 ảnh `540×960` (`339–750 KB`) trong `unity/mac-shots/u102-endscreens/`.
+- **Kiểm chứng của Gemini:** Console `0` lỗi / `0` cảnh báo, `14/14` màn hình `ovTopCard/ovCardBot/ovToastTop/ovToastCard = False`, `L1–5` P+B **`5/5` thắng Đợt 1 (`86.0–100.0 %`)**, khung `5/5` PASS, `Save` gốc khôi phục `815` byte (`exactMatch = True`), đã thoát Play mode.
+- **Không đổi** vật lý, gameplay (`Game.cs`, `Sim.cs`, `Economy.cs`, `Save.cs`, `Services.cs`, `App.cs`), level JSON hay `Packages`.
 
-## Số đo kiểm chứng Unity (`Phone 1080×1920`)
-- **L12:** khung `rend x [0.073, 0.915] y [0.194, 0.865]`, `fog 0.0 %`, `PropCount = 93`, `Camera.Render = 0.71 / 1.22 / 1.01 ms`, `Δcam = 0.0000 m / 0.0000°`, frags cuối màn `60/60` = `41` đá kem + `7` ngói đỏ + `12` gạch (`0` bê tông/khác), `PlacePlan` thắng Đ1 `100.0 %`.
-- **L13:** khung `rend x [0.163, 0.846] y [0.179, 0.868]`, `fog 0.0 %`, `PropCount = 93`, `Camera.Render = 0.98 / 1.29 / 0.87 ms`, `Δcam = 0.0000 m / 0.0000°`, frags giữa sập `60/60` (`52` gạch + `8` đá) & cuối màn `59/59` (`55` gạch + `4` đá, `0` bê tông/khác), `PlacePlan` thắng Đ1 `87.2 %`.
-
-## Claude cần test
-1. Compile sạch (`0 error / 0 warning`), Console `0` lỗi; `L1–L5` P+B không hồi quy (nhánh mới chỉ kích ở `slot == 12` & `slot == 13`).
-2. **L12 `Tiered Pagoda`:** kiểm góc Plan (5 tầng mái đỏ trầm sạch gờ xám, mái `H/B` đỏ trầm, 4 cột `B` rõ nét), khung `x 0.05–0.95, y 0.10–0.90`, và lúc sập mảnh vỡ `g7uPgCore`/`g7uPgRoof` là đá kem & ngói đỏ, không còn khối xám trơn; không đổi kết quả vật lý.
-3. **L13 `Deco Steps`:** kiểm góc Plan (3 sắc gạch `A/B/C` tách rõ, dải kính dọc xanh đậm, vương miện tia nắng vàng), khung `x 0.05–0.95, y 0.10–0.90`, và lúc domino `A→B→C` mảnh vỡ `g7uDcCore/L` là gạch vân gạch + `g7uDcLedge` đá kem; không đổi kết quả vật lý.
-4. Lưu ý vùng file: chỉ sửa `CityBackdrop.cs`, `Fx.cs`, `reports/`, `mac-shots/`, `metrics/feedback.csv`, `QUEUE.md`, `notes-gemini.md`, `handoff.md`.
+## Claude cần test gì
+1. Compile sạch, Console `0` lỗi / `0` cảnh báo mới.
+2. Kiểm nhanh trực quan & tương tác trên `Phone 1080×1920`:
+   - **Home L8 (Hard) & L30 (Boss):** pill `+50/+100 COINS` trên nút Play; `PreLevel` L8 (`REWARD +50 COINS`, `"Boosters unlock at Lv.9"` khi chưa mở booster); `HardBanner` / `BossBanner` có `+50/+100 COINS`.
+   - **Win L1 / L5 (Rương 5/5) / L8 (Hard + Next unlock):** Pha 1 `CLEARED!` → Pha 2 không còn pill lặp, xu bay đếm đúng tới `Save.D.coins`, bấm `×2` đổi `CLAIMED` và toast nằm gọn dưới ví xu (không đè ví).
+   - **Lose L14 (`canRescue`, `< 900` xu):** thẻ `Fail Offer $4.99` mở `SANDBOX IAP` (`hitmaker.puzzlecity.cityblast.failoffer`), bấm `SIMULATE BUY` cộng đúng ròng `+1,500` xu + `+1` Ball + hiện lại HUD + vào lại `Plan` với `+3 TNT`; nút `+` trên ví nạp `$1.99` tự bật nút vàng `900`.
+   - **Lose L15 `OOPS!`:** hiện huy hiệu Toà Xanh + dấu `✕` đỏ + `"Blue Building Damaged!"` (0 còn thanh `%` cam).
+3. Hồi quy `L1–L5` P+B (đảm bảo 5/5 thắng Đợt 1, khung 5/5 PASS, không ảnh hưởng vật lý/save).
+4. **Ghi chú bước `(6)` `U-102`:** `Save.cs` nằm ngoài vùng file Gemini — nếu Khai muốn tặng xu khởi điểm (`U-96g`), Claude có thể hỗ trợ 1 dòng ở lượt sau; lượt kế Gemini sẽ làm ưu tiên màn (`U-83` L16–30 khi có) hoặc Bước `(4)` lớp `Ads` giả lập cuối cùng.
