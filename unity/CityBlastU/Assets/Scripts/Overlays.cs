@@ -11,7 +11,6 @@ namespace CityBlast
     public static class Overlays
     {
         static readonly Color[] Confetti = { C.Hex("#FFCB2E"), C.Hex("#FD702A"), C.Hex("#4DBA2F"), C.Hex("#2F7CF6"), Color.white, C.Hex("#E5352B") };
-        const string IapPrefix = "hitmaker.puzzlecity.cityblast.";
 
         // Helper: next upcoming material/booster unlock within 3 levels (U-96e / U-102)
         static bool TryNextUnlock(int levelN, out string label, out string iconSprite)
@@ -108,14 +107,28 @@ namespace CityBlast
         static void ShowInlineMockIap(RectTransform hostRoot, string internalId, string title, string rewardLine, float usd, Action onGranted)
         {
             if (hostRoot == null) return;
-            string sku = IapPrefix + internalId;
+            string sku = Screens.StoreSku(internalId);
+            Services.Analytics.Event("iap_tap", new Dictionary<string, object> { { "sku", sku }, { "usd", usd } });
             if (Services.IAP != null && Services.IAP.Ready)
             {
                 Services.IAP.Purchase(sku, (ok, err) =>
                 {
-                    if (ok) onGranted?.Invoke();
+                    if (ok)
+                    {
+                        if (Save.D.shop.txn == null) Save.D.shop.txn = new List<string>();
+                        Save.D.shop.txn.Add("live:" + sku + ":" + DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                        Save.Write();
+                        Services.Log("iap_ok:" + sku);
+                        Services.Analytics.Event("iap_purchase", new Dictionary<string, object> { { "sku", sku }, { "usd", usd }, { "mock", false } });
+                        onGranted?.Invoke();
+                    }
                     else if (!string.IsNullOrEmpty(err) && err != "cancel") UI.Toast(err);
                 });
+                return;
+            }
+            if (!Screens.AllowMockIap)
+            {
+                UI.Toast("Store unavailable — please try again later.");
                 return;
             }
             string priceStr = "$" + usd.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
@@ -173,7 +186,11 @@ namespace CityBlast
 
             var buyBtn = UI.Btn("simBuy", row, "ui-btn-green-rect", "SIMULATE BUY", 16, () =>
             {
-                Services.Log("iap_mock_buy:" + sku);
+                if (Save.D.shop.txn == null) Save.D.shop.txn = new List<string>();
+                Save.D.shop.txn.Add("mock:" + sku + ":" + DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                Save.Write();
+                Services.Log("iap_mock_ok:" + sku);
+                Services.Analytics.Event("iap_purchase", new Dictionary<string, object> { { "sku", sku }, { "usd", usd }, { "mock", true } });
                 UnityEngine.Object.Destroy(m.gameObject);
                 onGranted?.Invoke();
             }, Color.white, C.Hex("#135E24"));
@@ -409,14 +426,14 @@ namespace CityBlast
             if (Hud.I != null) { Hud.I.Confetti(60, Confetti); Hud.I.Fireworks(); }
             AudioMan.I.Sfx("star"); Services.Haptics.Play("win");
 
-            UI.Run(WinSequenceRoutine(r, dim, targetDimA, stampRt, stampCg, p2Cg, card.rectTransform, coinHero.rectTransform, cn, totalCoins, walletRt, addShownWallet, chestOpen, chestPay, chestIc.rectTransform));
+            UI.Run(WinSequenceRoutine(r, dim, targetDimA, stampRt, stampCg, p2Cg, card.rectTransform, coinHero.rectTransform, cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet, chestOpen, chestPay, chestIc.rectTransform));
             return r;
         }
 
         static IEnumerator WinSequenceRoutine(
             RectTransform r, UnityEngine.UI.Image dim, float targetDimA,
             RectTransform stampRt, CanvasGroup stampCg, CanvasGroup p2Cg,
-            RectTransform cardRt, RectTransform coinHeroRt, UnityEngine.UI.Text cn, int totalCoins,
+            RectTransform cardRt, RectTransform coinHeroRt, UnityEngine.UI.Text cn, Func<int> getDisplayedTotal, int totalCoins,
             RectTransform walletRt, Action<int> addShownWallet,
             bool chestOpen, int chestPay, RectTransform chestRt)
         {
@@ -454,7 +471,8 @@ namespace CityBlast
             UI.Run(UI.Tween(0.65f, x =>
             {
                 if (cn == null) return;
-                cn.text = "+" + Mathf.RoundToInt(totalCoins * UI.OutCubic(x));
+                int target = getDisplayedTotal != null ? getDisplayedTotal() : totalCoins;
+                cn.text = "+" + Mathf.RoundToInt(target * UI.OutCubic(x));
             }));
 
             FlyCoinsDelta(r, coinHeroRt, walletRt, totalCoins, addShownWallet, 8, 0.22f);
@@ -700,7 +718,11 @@ namespace CityBlast
                     if (afford)
                     {
                         rbWrapLe.preferredHeight = 58f;
-                        var rb = UI.Btn("rescue", rbWrap, "ui-btn-gold-rect", null, 0, onRescue);
+                        var rb = UI.Btn("rescue", rbWrap, "ui-btn-gold-rect", null, 0, () =>
+                        {
+                            if (Hud.I != null) Hud.I.Hide(false);
+                            onRescue?.Invoke();
+                        });
                         UI.Place((RectTransform)rb.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(268, 54));
 
                         var leftG = UI.Node("left", rb.transform);
@@ -733,7 +755,7 @@ namespace CityBlast
                         var fo = Iap.FailOffer;
                         bool ballOk = Boosters.Unlocked("wreck");
                         string rewSummary = "+" + addTnt + " TNT now + " + fo.coins.ToString("N0") + " Coins" + (ballOk ? " + " + fo.ball + " Ball" : "");
-                        string sku = IapPrefix + fo.id;
+                        string sku = Screens.StoreSku(fo.id);
                         string priceStr = (Services.IAP != null && Services.IAP.Ready) ? Services.IAP.PriceLabel(sku) : "$" + fo.usd.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
 
                         var foBtn = UI.Btn("rescue", rbWrap, "ui-card-shop-gold", null, 0, () =>
@@ -742,8 +764,13 @@ namespace CityBlast
                             {
                                 // Game.Rescue() deducts Economy.RescueCost; add fo.coins + RescueCost so net wallet gain is exact +1,500 coins!
                                 Save.D.coins += fo.coins + Economy.RescueCost;
-                                if (ballOk && fo.ball > 0) Boosters.Add("wreck", fo.ball);
+                                if (ballOk && fo.ball > 0)
+                                {
+                                    Boosters.Add("wreck", fo.ball);
+                                    if (Hud.I != null) Hud.I.ChipState("wreck", Boosters.Stock("wreck"), false);
+                                }
                                 Save.Write();
+                                if (Hud.I != null) Hud.I.Hide(false);
                                 onRescue?.Invoke();
                             });
                         });
