@@ -108,48 +108,362 @@ namespace CityBlast
 
         void Awake() { I = this; }
 
-        // ---------------------------------------------------------------- studio card (cold start)
+        // ---------------------------------------------------------------- studio splash (U-100a: HitMaker Direction A + Snap & Bloom 1.8s)
+        static float StudioOutBack(float t)
+        {
+            t = Mathf.Clamp01(t);
+            const float c1 = 1.35f;
+            const float c3 = c1 + 1f;
+            float u = t - 1f;
+            return 1f + c3 * u * u * u + c1 * u * u;
+        }
+
         public IEnumerator Studio()
         {
             var r = UI.Full("studio", UI.root);
-            var bg = UI.Rect("bg", r, C.Hex("#18243D")); UI.Stretch(bg.rectTransform);
-            var glow = UI.Img("glow", r, null, C.Hex("#26386A"));
-            UI.Place(glow.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(640, 640));
-            glow.sprite = Sprite.Create(Radial(), new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
-            glow.raycastTarget = false;
-
-            var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
-            var logo = UI.Img("logo", col, "Home/studio-logo");
-            logo.type = UnityEngine.UI.Image.Type.Simple;
-            logo.preserveAspect = true;
-            logo.raycastTarget = false;
-            UI.Place(logo.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(260, 260));
-
+            r.SetAsLastSibling();
             var cg = r.gameObject.AddComponent<CanvasGroup>();
-            logo.color = new Color(1, 1, 1, 0);
-            float t0 = Time.unscaledTime;
-            yield return new WaitForSecondsRealtime(0.06f);
-            yield return UI.Tween(0.56f, x =>
+            cg.blocksRaycasts = true;
+
+            var bg = UI.Rect("bg", r, Color.white);
+            UI.Stretch(bg.rectTransform);
+            bg.raycastTarget = true;
+
+            Material irisMat = null;
+            var irisShader = Shader.Find("CityBlast/SplashIris") ?? Resources.Load<Shader>("Shaders/SplashIris");
+            if (irisShader != null)
             {
-                logo.color = new Color(1, 1, 1, x);
-                logo.transform.localScale = Vector3.one * Mathf.Lerp(0.9f, 1f, UI.OutCubic(x));
-            });
-            while (Time.unscaledTime - t0 < 1.2f) yield return null;
-            yield return UI.Tween(0.32f, x => cg.alpha = 1 - x);
-            Destroy(r.gameObject);
+                irisMat = new Material(irisShader);
+                bg.material = irisMat;
+            }
+            else
+            {
+                bg.color = C.Hex("#EB381F");
+            }
+
+            Texture2D radTex = null, ringTex = null;
+            Sprite radSpr = null, ringSpr = null;
+            AudioClip stingClip = null;
+
+            try
+            {
+                // Reduce Motion: calm 1.20s crossfade with full official Direction A lockup
+                if (Save.D != null && Save.D.rm)
+                {
+                    var colRm = UI.SafeColumn("col", r, UI.MaxContentWidth);
+                    var fullLogo = UI.Img("logo", colRm, "Home/studio-logo");
+                    fullLogo.type = UnityEngine.UI.Image.Type.Simple;
+                    fullLogo.preserveAspect = true;
+                    fullLogo.raycastTarget = false;
+                    UI.Place(fullLogo.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(306f, 115f));
+                    fullLogo.color = new Color(1f, 1f, 1f, 0f);
+
+                    float tRm = 0f;
+                    while (tRm < 1.20f)
+                    {
+                        if (r == null) yield break;
+                        if (irisMat != null)
+                        {
+                            Vector2 szRm = r.rect.size;
+                            if (szRm.x < 1f || szRm.y < 1f) szRm = UI.Size;
+                            irisMat.SetVector("_RectSize", new Vector4(szRm.x, szRm.y, 0f, 0f));
+                            irisMat.SetVector("_Iris", new Vector4(szRm.x * 0.5f, szRm.y * 0.5f, -20f, 18f));
+                            irisMat.SetVector("_Sheen", new Vector4(-1f, 0.22f, 0f, 0f));
+                        }
+                        if (tRm < 0.30f)
+                            fullLogo.color = new Color(1f, 1f, 1f, UI.OutCubic(tRm / 0.30f));
+                        else if (tRm < 0.90f)
+                            fullLogo.color = Color.white;
+                        else
+                        {
+                            float fp = UI.OutCubic((tRm - 0.90f) / 0.30f);
+                            cg.alpha = 1f - fp;
+                            if (fp > 0.65f) { bg.raycastTarget = false; cg.blocksRaycasts = false; }
+                        }
+                        yield return null;
+                        tRm += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                    }
+                    yield break;
+                }
+
+                // Normal mode: Snap & Bloom (1.80s)
+                // 0.00-0.25s Instant Color + seed spark | 0.25-0.65s Elastic Pop + chime | 0.65-1.35s Brand Hold + sheen | 1.35-1.80s Iris Reveal
+                radTex = Radial();
+                radSpr = Sprite.Create(radTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
+                ringTex = SplashRingTex();
+                ringSpr = Sprite.Create(ringTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
+
+                var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
+                var stage = UI.Node("stage", col);
+                UI.Stretch(stage);
+
+                var bloomGlow = UI.Img("bloomGlow", stage, null, new Color(1f, 0.88f, 0.45f, 0f));
+                bloomGlow.sprite = radSpr;
+                bloomGlow.raycastTarget = false;
+                UI.Place(bloomGlow.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(180f, 180f));
+
+                var bloomRing = UI.Img("bloomRing", stage, null, new Color(1f, 0.92f, 0.62f, 0f));
+                bloomRing.sprite = ringSpr;
+                bloomRing.raycastTarget = false;
+                UI.Place(bloomRing.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(168f, 168f));
+
+                // 4 subtle accent sparkles bursting softly on Elastic Pop
+                var burstSparks = new UnityEngine.UI.Image[4];
+                var burstDirs = new[]
+                {
+                    new Vector2(-118f, 64f), new Vector2(104f, 72f),
+                    new Vector2(-92f, -52f), new Vector2(124f, -44f)
+                };
+                for (int i = 0; i < burstSparks.Length; i++)
+                {
+                    var sp = UI.Img("sp" + i, stage, "Home/studio-spark", new Color(1f, 1f, 1f, 0f));
+                    sp.type = UnityEngine.UI.Image.Type.Simple;
+                    sp.preserveAspect = true;
+                    sp.raycastTarget = false;
+                    float sSz = (i % 2 == 0) ? 16f : 12f;
+                    UI.Place(sp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(sSz, sSz));
+                    burstSparks[i] = sp;
+                }
+
+                var logoGroup = UI.Node("logoGroup", stage);
+                UI.Place(logoGroup, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 160f));
+                var logoCg = logoGroup.gameObject.AddComponent<CanvasGroup>();
+
+                const float wmW = 306f;
+                const float wmH = 76.5f;
+                const float wmY = 16f;
+                var wordmark = UI.Img("wordmark", logoGroup, "Home/studio-wordmark", new Color(1f, 1f, 1f, 0f));
+                wordmark.type = UnityEngine.UI.Image.Type.Simple;
+                wordmark.preserveAspect = true;
+                wordmark.raycastTarget = false;
+                UI.Place(wordmark.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, wmY), new Vector2(wmW, wmH));
+
+                // Measured exact dotless-'i' center in studio-wordmark.png: (-0.25408, +0.24169)
+                var sparkStart = new Vector2(0f, 8f);
+                var sparkTarget = new Vector2(-0.25408f * wmW, wmY + 0.24169f * wmH);
+                var spark = UI.Img("spark", logoGroup, "Home/studio-spark", new Color(1f, 1f, 1f, 0f));
+                spark.type = UnityEngine.UI.Image.Type.Simple;
+                spark.preserveAspect = true;
+                spark.raycastTarget = false;
+                UI.Place(spark.rectTransform, new Vector2(0.5f, 0.5f), sparkStart, new Vector2(35f, 35f));
+
+                var studioTxt = UI.Txt("studioSub", logoGroup, "S  T  U  D  I  O", 15f, new Color(1f, 0.985f, 0.96f, 0f), false, TextAnchor.MiddleCenter);
+                studioTxt.font = UI.body;
+                studioTxt.horizontalOverflow = HorizontalWrapMode.Overflow;
+                UI.Place(studioTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -40f), new Vector2(260f, 28f));
+                var subShadow = studioTxt.gameObject.AddComponent<UnityEngine.UI.Shadow>();
+                subShadow.effectColor = new Color(0.42f, 0.04f, 0.01f, 0.30f);
+                subShadow.effectDistance = new Vector2(0f, -1.5f);
+
+                AudioSource stingSrc = null;
+                if (Save.D == null || !Save.D.mute)
+                {
+                    stingClip = CreateSplashSting();
+                    stingSrc = r.gameObject.AddComponent<AudioSource>();
+                    stingSrc.playOnAwake = false;
+                    stingSrc.spatialBlend = 0f;
+                    stingSrc.volume = 0.85f;
+                }
+
+                bool playedSting = false;
+                const float totalDur = 1.80f;
+                const float irisFeather = 20f;
+                float t = 0f;
+
+                while (t < totalDur)
+                {
+                    if (r == null) yield break;
+
+                    Vector2 sz = r.rect.size;
+                    if (sz.x < 1f || sz.y < 1f) sz = UI.Size;
+
+                    // Phase 1: 0.00 - 0.25s — Instant Color & seed spark pulse + anticipation
+                    if (t < 0.25f)
+                    {
+                        float p = t / 0.25f;
+                        float s = p < 0.72f
+                            ? Mathf.Lerp(0.32f, 1.55f, UI.OutCubic(p / 0.72f))
+                            : Mathf.Lerp(1.55f, 0.96f, (p - 0.72f) / 0.28f);
+                        spark.rectTransform.anchoredPosition = sparkStart;
+                        spark.rectTransform.localScale = Vector3.one * s;
+                        spark.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(-20f, 12f, p));
+                        spark.color = new Color(1f, 1f, 1f, Mathf.Clamp01(p * 3.2f));
+
+                        float ga = Mathf.Sin(p * Mathf.PI) * 0.65f + 0.22f * p;
+                        bloomGlow.color = new Color(1f, 0.88f, 0.45f, Mathf.Clamp01(ga));
+                        bloomGlow.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.35f, 1.15f, p);
+                    }
+                    else
+                    {
+                        if (!playedSting)
+                        {
+                            playedSting = true;
+                            if (stingSrc != null && stingClip != null && (Save.D == null || !Save.D.mute))
+                                stingSrc.PlayOneShot(stingClip, 0.85f);
+                        }
+
+                        // Phase 2: 0.25 - 0.65s — Elastic Pop + bloom ring + spark lands on 'i'
+                        float popP = Mathf.Clamp01((t - 0.25f) / 0.40f);
+                        float wmScale = Mathf.Lerp(0.58f, 1f, StudioOutBack(popP));
+                        float wmAlpha = Mathf.Clamp01((t - 0.25f) / 0.12f);
+                        wordmark.rectTransform.localScale = Vector3.one * wmScale;
+                        wordmark.color = new Color(1f, 1f, 1f, wmAlpha);
+
+                        // Radial bloom ring & central warm glow dissipate gracefully
+                        float ringP = Mathf.Clamp01((t - 0.25f) / 0.45f);
+                        bloomRing.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.28f, 2.55f, UI.OutCubic(ringP));
+                        bloomRing.color = new Color(1f, 0.92f, 0.62f, (1f - ringP) * (1f - ringP) * 0.68f);
+
+                        float glowP = Mathf.Clamp01((t - 0.25f) / 0.50f);
+                        bloomGlow.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.15f, 2.15f, UI.OutCubic(glowP));
+                        bloomGlow.color = new Color(1f, 0.86f, 0.42f, (1f - glowP) * 0.55f);
+
+                        // Accent sparkles fan outward and fade
+                        for (int i = 0; i < burstSparks.Length; i++)
+                        {
+                            float bp = Mathf.Clamp01((t - (0.26f + i * 0.025f)) / 0.42f);
+                            float be = UI.OutCubic(bp);
+                            burstSparks[i].rectTransform.anchoredPosition = Vector2.Lerp(sparkStart, burstDirs[i], be);
+                            burstSparks[i].rectTransform.localScale = Vector3.one * Mathf.Sin(bp * Mathf.PI);
+                            burstSparks[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, bp * (i % 2 == 0 ? 55f : -55f));
+                            burstSparks[i].color = new Color(1f, 0.95f, 0.72f, Mathf.Sin(bp * Mathf.PI) * 0.85f);
+                        }
+
+                        // Golden spark glides cleanly into exact 'i'-dot with gentle 45° settle + Brand Hold twinkle
+                        float arcE = UI.OutCubic(popP);
+                        Vector2 arcPos = Vector2.Lerp(sparkStart, sparkTarget, arcE);
+                        arcPos.y += Mathf.Sin(arcE * Mathf.PI) * 26f;
+                        float twinkle = (t >= 0.80f && t <= 1.12f)
+                            ? 1f + 0.18f * Mathf.Sin(((t - 0.80f) / 0.32f) * Mathf.PI)
+                            : 1f;
+                        float spScale = Mathf.Lerp(1.38f, 1f, arcE) * twinkle;
+                        spark.rectTransform.anchoredPosition = arcPos;
+                        spark.rectTransform.localScale = Vector3.one * spScale;
+                        spark.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(45f, 0f, arcE));
+                        spark.color = Color.white;
+
+                        // Phase 3: 0.65 - 1.35s — Brand Hold (STUDIO subtitle fades in + diagonal sheen)
+                        float subP = Mathf.Clamp01((t - 0.62f) / 0.26f);
+                        float subE = UI.OutCubic(subP);
+                        studioTxt.color = new Color(1f, 0.985f, 0.96f, 0.94f * subE);
+                        studioTxt.rectTransform.anchoredPosition = new Vector2(0f, Mathf.Lerp(-44f, -32f, subE));
+                    }
+
+                    // Phase 4: 1.35 - 1.80s — Soft Iris Reveal straight onto live Home
+                    float sheenProgress = -1f;
+                    float sheenIntensity = 0f;
+                    if (t >= 0.72f && t <= 1.24f)
+                    {
+                        float sp = (t - 0.72f) / 0.52f;
+                        sheenProgress = Mathf.Lerp(-0.25f, 1.55f, sp);
+                        sheenIntensity = Mathf.Sin(sp * Mathf.PI) * 0.16f;
+                    }
+
+                    float irisRadius = -irisFeather;
+                    float rimStrength = 0f;
+                    if (t >= 1.32f)
+                    {
+                        float logoFade = Mathf.Clamp01((t - 1.32f) / 0.20f);
+                        logoCg.alpha = 1f - UI.OutCubic(logoFade);
+                        logoGroup.localScale = Vector3.one * Mathf.Lerp(1f, 1.08f, UI.OutCubic(logoFade));
+                    }
+                    if (t >= 1.35f)
+                    {
+                        float ip = Mathf.Clamp01((t - 1.35f) / 0.45f);
+                        float ie = UI.InOutCubic(ip);
+                        float maxRad = Mathf.Sqrt(sz.x * sz.x + sz.y * sz.y) * 0.56f + irisFeather + 12f;
+                        irisRadius = Mathf.Lerp(-irisFeather, maxRad, ie);
+                        rimStrength = Mathf.Sin(ip * Mathf.PI);
+                        if (ip > 0.65f) { bg.raycastTarget = false; cg.blocksRaycasts = false; }
+                        if (irisMat == null) cg.alpha = 1f - ie;
+                    }
+
+                    if (irisMat != null)
+                    {
+                        irisMat.SetVector("_RectSize", new Vector4(sz.x, sz.y, 0f, 0f));
+                        irisMat.SetVector("_Iris", new Vector4(sz.x * 0.5f, sz.y * 0.5f, irisRadius, irisFeather));
+                        irisMat.SetVector("_Sheen", new Vector4(sheenProgress, 0.20f, sheenIntensity, rimStrength));
+                    }
+
+                    yield return null;
+                    t += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                }
+            }
+            finally
+            {
+                if (r != null) Destroy(r.gameObject);
+                if (irisMat != null) Destroy(irisMat);
+                if (radSpr != null) Destroy(radSpr);
+                if (radTex != null) Destroy(radTex);
+                if (ringSpr != null) Destroy(ringSpr);
+                if (ringTex != null) Destroy(ringTex);
+                if (stingClip != null) Destroy(stingClip);
+            }
         }
 
         static Texture2D Radial()
         {
-            var t = new Texture2D(64, 64);
+            var t = new Texture2D(64, 64, TextureFormat.RGBA32, false);
             var px = new Color[64 * 64];
             for (int y = 0; y < 64; y++)
                 for (int x = 0; x < 64; x++)
                 {
-                    float d = new Vector2(x - 31.5f, y - 31.5f).magnitude / 32f;
-                    px[y * 64 + x] = new Color(1, 1, 1, Mathf.Clamp01(1 - d));
+                    float d = new Vector2(x - 31.5f, y - 31.5f).magnitude / 31.5f;
+                    float a = Mathf.Clamp01(1f - d);
+                    px[y * 64 + x] = new Color(1f, 1f, 1f, a * a);
                 }
             t.SetPixels(px); t.Apply(); return t;
+        }
+
+        static Texture2D SplashRingTex()
+        {
+            var t = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+            var px = new Color[64 * 64];
+            for (int y = 0; y < 64; y++)
+                for (int x = 0; x < 64; x++)
+                {
+                    float d = new Vector2(x - 31.5f, y - 31.5f).magnitude / 31.5f;
+                    float band = Mathf.Exp(-Mathf.Pow((d - 0.82f) / 0.085f, 2f));
+                    px[y * 64 + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(band));
+                }
+            t.SetPixels(px); t.Apply(); return t;
+        }
+
+        // Warm 2-note pop-marimba audio sting (0.38s, peak <= -7.9 dBFS, respects Save.D.mute)
+        static AudioClip CreateSplashSting()
+        {
+            const int sr = 44100;
+            const float dur = 0.38f;
+            int n = Mathf.CeilToInt(sr * dur);
+            var data = new float[n];
+            float peak = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr;
+                float s = 0f;
+                // Note 1: warm C5 (523.25 Hz) marimba pop
+                float e1 = t < 0.005f ? t / 0.005f : Mathf.Exp(-(t - 0.005f) / 0.085f);
+                s += (Mathf.Sin(2f * Mathf.PI * 523.25f * t) + 0.16f * Mathf.Sin(2f * Mathf.PI * 1046.5f * t)) * e1 * 0.55f;
+                // Note 2: bright G5 (783.99 Hz) bloom fifth + gentle E6 sparkle
+                if (t >= 0.085f)
+                {
+                    float u = t - 0.085f;
+                    float e2 = u < 0.005f ? u / 0.005f : Mathf.Exp(-(u - 0.005f) / 0.135f);
+                    s += (Mathf.Sin(2f * Mathf.PI * 783.99f * u)
+                        + 0.14f * Mathf.Sin(2f * Mathf.PI * 1567.98f * u)
+                        + 0.05f * Mathf.Sin(2f * Mathf.PI * 1318.51f * u)) * e2 * 0.65f;
+                }
+                // Smooth tail fade last 25ms
+                if (t > dur - 0.025f) s *= Mathf.Clamp01((dur - t) / 0.025f);
+                data[i] = s;
+                float a = Mathf.Abs(s);
+                if (a > peak) peak = a;
+            }
+            float gain = peak > 0.0001f ? 0.40f / peak : 1f; // -7.96 dBFS <= -6 dBFS
+            for (int i = 0; i < n; i++) data[i] *= gain;
+            var clip = AudioClip.Create("hitmaker_splash_sting", n, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         public void Refresh() { foreach (var f in refreshers) f(); }
