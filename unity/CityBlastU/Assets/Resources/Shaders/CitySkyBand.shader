@@ -6,9 +6,10 @@ Shader "CityBlast/CitySkyBand"
         _SkyTop ("Sky Zenith Color", Color) = (0.31, 0.71, 1.0, 1)
         _SkyMid ("Sky Mid Color", Color) = (0.61, 0.84, 1.0, 1)
         _SkyHor ("Sky Horizon Color", Color) = (0.86, 0.95, 1.0, 1)
+        _GroundMist ("Bottom Park Mist Color", Color) = (0.72, 0.88, 0.82, 1)
         _Tint ("Skyline Tint", Color) = (1, 1, 1, 1)
         _RepeatX ("Horizontal Repeat", Float) = 6.0
-        _HazeAmt ("Bottom Haze Blend", Range(0, 0.5)) = 0.14
+        _HazeAmt ("Bottom Haze Blend", Range(0, 0.6)) = 0.24
     }
 
     SubShader
@@ -32,6 +33,7 @@ Shader "CityBlast/CitySkyBand"
             fixed4 _SkyTop;
             fixed4 _SkyMid;
             fixed4 _SkyHor;
+            fixed4 _GroundMist;
             fixed4 _Tint;
             float _RepeatX;
             half _HazeAmt;
@@ -64,25 +66,27 @@ Shader "CityBlast/CitySkyBand"
                     ? lerp(_SkyHor.rgb, _SkyMid.rgb, smoothstep(0.0, 0.42, v))
                     : lerp(_SkyMid.rgb, _SkyTop.rgb, smoothstep(0.42, 1.0, v));
 
-                // Sample repeating skyline + clouds band in the lower-mid portion of the cylinder (v = 0..0.72)
-                float bandV = clamp(v / 0.72, 0.004, 0.996);
+                // Sample repeating skyline + clouds band in the lower-mid portion of the cylinder (v = 0..0.74)
+                float bandV = clamp(v / 0.74, 0.004, 0.996);
                 fixed4 tex = fixed4(0, 0, 0, 0);
-                if (v <= 0.72)
+                if (v <= 0.74)
                 {
                     float2 suv = float2(i.uv.x * _RepeatX, bandV);
                     tex = tex2D(_MainTex, suv);
-                    tex.a *= 1.0 - smoothstep(0.69, 0.72, v);
+                    tex.a *= 1.0 - smoothstep(0.71, 0.74, v);
                     tex.rgb *= _Tint.rgb;
-                    // Gentle aerial perspective mist at the very base of the distant treeline
-                    half baseHaze = _HazeAmt * (1.0 - smoothstep(0.0, 0.22, bandV));
-                    tex.rgb = lerp(tex.rgb, _SkyHor.rgb, baseHaze);
+                    // Seamless soft aerial mist blending distant park treeline into the horizon (U-36b: zero hard cut)
+                    half baseHaze = _HazeAmt * (1.0 - smoothstep(0.0, 0.28, bandV));
+                    fixed3 mistCol = lerp(_GroundMist.rgb, _SkyHor.rgb, smoothstep(0.04, 0.26, bandV));
+                    tex.rgb = lerp(tex.rgb, mistCol, baseHaze);
                 }
 
                 fixed3 col = lerp(sky, tex.rgb, tex.a);
+                // Softly feather the bottom edge right above ground level so the treeline emerges organically from the park
+                half botFeather = smoothstep(0.03, 0.09, v);
                 // Fade cylinder smoothly into camera clear sky near the very top edge
                 half edgeFade = 1.0 - smoothstep(0.86, 1.0, v);
-                // Keep bottom treeline crisp; blend cleanly above skyline
-                half outA = max(tex.a, edgeFade);
+                half outA = max(tex.a, edgeFade) * botFeather;
                 return fixed4(col, outA);
             }
             ENDCG

@@ -186,9 +186,14 @@ namespace CityBlast
         CameraRig rigRef;
         float landT, landThudT = -9f;
         int landN;
-        float bouncePuffT, glassGlintT, breakWinT;
-        int bouncePuffN, glassGlintN, breakWinN;
+        float bouncePuffT, glassGlintT, breakWinT, windowGlassWinT;
+        int bouncePuffN, glassGlintN, breakWinN, windowGlassWinN;
         readonly List<Vector2> landPts = new List<Vector2>(24);
+        // U-95: blocks carrying framed glass windows (registered by CityBackdrop; zero physics/gameplay edits)
+        readonly Dictionary<Member, int> windowBlocks = new Dictionary<Member, int>();
+        public int WindowBlockCount => windowBlocks.Count;
+        public void ClearWindowBlocks() { windowBlocks.Clear(); windowGlassWinN = 0; }
+        public void RegisterWindowBlock(Member m, int paneCount) { if (m != null && paneCount > 0) windowBlocks[m] = paneCount; }
 
         // Scratch buffers for multi-material Blast inspection (zero GC)
         readonly float[] matWeights = new float[MatCount];
@@ -1371,6 +1376,8 @@ namespace CityBlast
             }
             bool hitTank = false;
             int glassCount = 0;
+            int hitWindowPanes = 0;
+            Vector3 hitWindowCenter = Vector3.zero;
             bool hitSteel = false;
             float totalWeight = 0f;
 
@@ -1391,6 +1398,11 @@ namespace CityBlast
                     if (mc == MatClass.Tank) hitTank = true;
                     if (mc == MatClass.Glass) glassCount++;
                     if (mc == MatClass.Steel) hitSteel = true;
+                    if (mc != MatClass.Glass && windowBlocks.TryGetValue(b, out int bPanes) && bPanes > 0)
+                    {
+                        hitWindowPanes += bPanes;
+                        hitWindowCenter += b.P * bPanes;
+                    }
 
                     float prox = Mathf.Clamp01(1f - Mathf.Max(0f, dist) / Mathf.Max(0.5f, reach));
                     float volW = Mathf.Clamp(hm * 0.85f, 0.6f, 2.4f);
@@ -1517,6 +1529,11 @@ namespace CityBlast
                 for (int g = 0; g < N(Mathf.Min(8f, 3f + glassCount * 1.5f) * volleyScale); g++)
                     Emit(glints, o + Random.insideUnitSphere * (R * 0.55f), Vector3.zero, Random.Range(0.75f, 1.35f), 0.16f, Color.white);
             }
+            if (hitWindowPanes > 0)
+            {
+                Vector3 wc = Vector3.Lerp(o, hitWindowCenter / hitWindowPanes, 0.55f);
+                EmitWindowGlassShatter(wc, Vector3.one * (R * 0.42f), Quaternion.identity, Vector3.zero, hitWindowPanes, power, volleyScale, isBlast: true);
+            }
 
             // 8) Radial ground-hugging blast dust wave
             float dustN = 12f * volleyScale * Mathf.Clamp(power, 0.85f, 1.45f);
@@ -1628,7 +1645,11 @@ namespace CityBlast
                 for (int g = 0; g < N(3f * burstThrottle); g++)
                     Emit(glints, center + rot * Vector3.Scale(Random.insideUnitSphere, half), Vector3.zero, Random.Range(0.55f, 1.05f), 0.14f, Color.white);
             }
-            else if (mc == MatClass.Steel || mc == MatClass.Tank || isImpact)
+            else if (windowBlocks.TryGetValue(b, out int winPanes) && winPanes > 0)
+            {
+                EmitWindowGlassShatter(center, half, rot, inheritVel, winPanes, force, burstThrottle, isBlast: false);
+            }
+            if (mc == MatClass.Steel || mc == MatClass.Tank || isImpact)
             {
                 int spN = (mc == MatClass.Steel || mc == MatClass.Tank) ? N(6f * burstThrottle) : N(2f * burstThrottle);
                 for (int i = 0; i < spN; i++)
@@ -1637,6 +1658,61 @@ namespace CityBlast
                     Emit(sparks, center, Random.onUnitSphere * Random.Range(4.8f, 9.2f) + Vector3.up * 2.4f, Random.Range(0.13f, 0.22f), Random.Range(0.22f, 0.36f), sc);
                 }
                 if (mc == MatClass.Tank) EmitEmbersBurst(center, 2.2f, 1.2f, N(8f * burstThrottle));
+            }
+        }
+
+        // U-95: Sparkling glass shard burst + glints + density-throttled shatter SFX when a window-bearing block shatters or takes blast damage
+        void EmitWindowGlassShatter(Vector3 center, Vector3 half, Quaternion rot, Vector3 inheritVel, int panes, float force, float throttle, bool isBlast)
+        {
+            float now = Time.time;
+            if (now - windowGlassWinT >= 0.12f) { windowGlassWinT = now; windowGlassWinN = 0; }
+            int winCap = reduceMotion ? 14 : 28;
+            int rem = winCap - windowGlassWinN;
+            if (rem <= 0) return;
+
+            float raw = (isBlast ? (2.2f + Mathf.Min(panes, 12) * 0.85f) : (1.5f + Mathf.Min(panes, 8) * 0.70f))
+                        * Mathf.Clamp(force, 0.75f, 1.45f) * throttle * PoolThrottle();
+            int count = Mathf.Min(rem, N(Mathf.Clamp(raw, 2f, isBlast ? 14f : 8f)));
+            if (count <= 0) return;
+            windowGlassWinN += count;
+
+            var prof = Profiles[(int)MatClass.Glass];
+            Color shardBase = new Color32(0xB4, 0xF0, 0xFF, 255);
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 localOff = new Vector3(
+                    Random.Range(-half.x * 0.90f, half.x * 0.90f),
+                    Random.Range(-half.y * 0.90f, half.y * 0.90f),
+                    Random.Range(-half.z * 0.90f, half.z * 0.90f));
+                Vector3 wp = center + rot * localOff;
+                if (wp.y < 0.14f) wp.y = 0.14f;
+                Vector3 outDir = wp - center;
+                if (outDir.sqrMagnitude < 0.01f) outDir = Random.onUnitSphere;
+                else outDir.Normalize();
+                outDir = (outDir * 0.62f + Random.onUnitSphere * 0.45f).normalized;
+
+                float spd = Random.Range(isBlast ? 6.5f : 3.8f, isBlast ? 13.5f : 8.8f) * Mathf.Clamp(force, 0.8f, 1.45f);
+                Vector3 vel = inheritVel + outDir * spd + Vector3.up * Random.Range(1.8f, 5.4f);
+                Vector3 sz = (i % 3 == 2) ? prof.altSize : prof.debrisSize;
+                Color sc = Color.Lerp(shardBase, Color.white, Random.Range(0f, 0.35f));
+                SpawnDebris(wp, vel, sz * Random.Range(0.85f, 1.18f), sc, MatClass.Glass, 0.92f);
+            }
+
+            int glintN = Mathf.Min(isBlast ? 4 : 3, N(1.2f + panes * 0.25f));
+            for (int g = 0; g < glintN; g++)
+            {
+                Vector3 gp = center + rot * Vector3.Scale(Random.insideUnitSphere, half);
+                if (gp.y < 0.20f) gp.y = 0.20f;
+                Emit(glints, gp, Vector3.zero, Random.Range(0.65f, 1.25f), 0.16f, Color.white);
+            }
+
+            if (isBlast || panes >= 2)
+                EmitMaterialDust(center, MatClass.Glass, Mathf.Clamp(force, 0.8f, 1.3f), 1, Mathf.Max(0.35f, half.magnitude * 0.45f));
+
+            if (AudioMan.I != null)
+            {
+                float vol = Mathf.Clamp(0.28f + panes * 0.03f, 0.28f, 0.52f);
+                AudioMan.I.MatSfx("glass_shatter", "glass", vol, center);
             }
         }
 
@@ -1741,6 +1817,8 @@ namespace CityBlast
             bouncePuffN = 0;
             glassGlintN = 0;
             breakWinN = 0;
+            windowGlassWinN = 0;
+            windowBlocks.Clear();
             landPts.Clear();
             landThudT = -9f;
             lightIntensity = 0f;

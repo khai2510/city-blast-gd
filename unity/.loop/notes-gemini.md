@@ -751,3 +751,37 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
   1. **`U-36b`** (`CityBackdrop.cs`): làm chi tiết dãy nhà nền phía sau bãi (4–6 kiểu low-poly có cửa sổ/viền mái/mái màu/cửa ra vào) + xoá dải xanh/đường nối cứng giữa skyline và mặt đất (`render ≤ +0.5 ms`).
   2. **`U-94`** (nghiên cứu `run/rd-competitors/drive-ux/` → `reports/research-<ngày>-u94.md` ẩn danh + áp nhóm chỉnh UX/UI phần nhìn lợi nhất).
   3. **`U-95`** (cửa sổ kính thật có phản chiếu/vệt sáng chéo + mảnh kính vỡ lấp lánh trên `CityBackdrop.cs`/`Fx.cs`), và nối tiếp `U-16b`, `U-38`, `U-90`, `U-85b`.
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 11:1x (`wt-gemini`, đồng bộ `cg-good-20261219-110002-86002-11499` + `bc2b18c0`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (đúng 3 mã U ưu tiên đầu QUEUE: `U-94`, `U-36b`, `U-95`; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- `wt-gemini` đã đồng bộ sạch lên `last_good_tag` mới nhất (`cg-good-20261219-110002-86002-11499` = `41ee0da1`, `U-89`/`U-77e`/`U-77c` PASS) cùng commit `bc2b18c0` (`U-94` báo cáo ẩn danh `reports/research-20261219-u94.md`).
+- Toàn bộ 3 mã U chuẩn bị lần này nằm **100 % trong vùng ART độc quyền của Gemini** (`reports/research-20261219-u94.md`, `CityBackdrop.cs`, `Fx.cs`, `Shaders/{CitySkyBand,HorizonMeadow,WindowGlass}.shader`), **không** chạm `CameraRig.cs`, `Hud.cs`, `Screens.cs`, `Overlays.cs`, `UIKit.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md` hay bất kỳ file gameplay/JSON nào → bảo đảm **`0` xung đột** khi `relay.sh` gộp vào `ws-unity`.
+
+## 2. Đã chuẩn bị xong 3 mã U
+1. **`U-94` (Bước 1 — Nghiên cứu UX/UI toàn bộ 5 gói `drive-ux/`, `209` tệp):**
+   - Xuất báo cáo công khai sạch 100 % ẩn danh: **`unity/.loop/reports/research-20261219-u94.md`** (quét regex `0 hits` tên/URL đối thủ).
+   - Đủ bảng *"Họ làm gì / Mình đang thế nào / Chỉnh gì"* cho 7 mảng (Home, Map, HUD, Thẻ Win/Lose/Oops, Booster Intro & Pre-Level, Shop, FTUE/Empty-tap) + Phụ lục A áp thẳng vào `U-36b`/`U-95` + Phụ lục B đúc kết `SOUND-HYBRID-CASUAL.md` cho `U-85b`.
+   - Tôn trọng tuyệt đối quyết định đã khoá của Khai (BLAST từ L1, không nói trước bài học, không Upgrades/3 sao, không thêm cơ chế mới chưa duyệt); tách rõ 3 giỏ: phần nhìn Gemini (Nhóm 1 đang làm, Nhóm 2 & 3 cho lượt build kế tiếp), đề xuất logic Claude (`U-94a`) và mục mới chờ Khai (`U-94b`).
+2. **`U-36b` (Dãy nhà nền 6 kiểu hoàn chỉnh & xoá dải xanh nhạt cứng chân trời):**
+   - **`CityBackdrop.cs`:** thay `SpawnDistantHouse` (~`360` GameObject hộp trắng đơn điệu) bằng **`BuildNeighborhoodBatches`** gom toàn bộ **48 nhà nền 4 lớp độ sâu** vào **`~15` mesh batch theo vật liệu** (giảm mạnh draw call) với **6 kiểu kiến trúc low-poly** (nhà mái dốc gable + ống khói, biệt thự mái bánh ú hip, chung cư mái mansard có cửa sổ mái dormer & gờ tầng, nhà phố tiệm có mái hiên màu + cửa kính mặt tiền + ban công, chung cư bậc thang có lan can mái & tum kỹ thuật, nhà Địa Trung Hải có cửa chớp gỗ) — đầy đủ bệ đá, cửa ra vào, khung cửa sổ trắng & kính phản chiếu `WindowGlass` trên **cả mặt trước lẫn mặt hông**.
+   - **Xoá dải xanh nhạt trống giữa đất & skyline:** kéo `SkylineBand` về `skyR = max(225, curLotR * 6.2)` (`yBase = -5.5`), thêm 2 vành cây công viên nối tiếp (`vMidGrove4/5`) + vành cây 360° (dùng chung đúng 1 draw call `AtlasProps`) để các lớp phủ trùng nhau `4–6%` chiều cao màn hình từ `Row 1` → `SkyBase`, bổ sung **`HorizonMeadow.shader`** (`Queue=Geometry+3`, 1 draw call vòng cỏ chuyển sương xanh-cây mịn từ `r = 88 → skyR + 12`) và làm mềm chân **`CitySkyBand.shader`** (`botFeather` + `_GroundMist`) để hàng cây skyline mọc liền mạch khỏi công viên ở mọi góc xoay 360°.
+3. **`U-95` (Cửa sổ kính thật có chiều sâu phản chiếu + bắn mảnh kính lấp lánh khi vỡ):**
+   - **`Assets/Resources/Shaders/WindowGlass.shader`:** shader kính kiến trúc GPU-instanced (`Queue=Geometry+1`, hoạt động cả khi `Sim.KdMesh` không có UV bằng nội suy toạ độ cục bộ, hoặc dùng UV khi `_UseUV=1` cho nhà nền) — có độ sâu phòng tối dần bên trong, phản chiếu bầu trời + mây theo góc nhìn, vệt sáng chéo đôi có thị sai khi xoay/sập, bóng hốc khung bên trong, Fresnel rìa kính và specular nắng.
+   - **`CityBackdrop.cs` (`UpgradeWindowGlass`):** tự động nâng cấp mọi ô cửa kính khung trên toà chính (`L01–L15` và mở rộng tự động cho `L16–L36`, bảng màu 24 sắc chuẩn với sai số L1 `≤ 0.012` đã kiểm chứng Python **`0` va chạm** với mái slate/tôn/mái hiên xanh/spandrel kim loại; giữ nguyên 100 % vật lý/JSON/collider) và đăng ký số ô kính từng khối sang `Fx`.
+   - **`Fx.cs` (`EmitWindowGlassShatter`):** khi khối mang cửa kính trúng nổ (`Blast`) hoặc vỡ (`Break`/`OnBlockFracture`), bắn thêm mảnh kính 3D lấp lánh (`DebrisShape.Shard`, tỉ lệ theo số ô kính, trần cứng `28` mảnh/`0.12 s` hoặc `14` khi `reduceMotion` + `PoolThrottle`) + chớp sáng `glints` + sương kính nhẹ + phát âm kính vỡ có giới hạn mật độ qua `AudioMan.I.MatSfx("glass_shatter", "glass", ...)`.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `Phone 1080×1920`)
+1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → **commit ngay 2 file `.meta` mới sinh** (`HorizonMeadow.shader.meta`, `WindowGlass.shader.meta`); xác nhận **0 error / 0 warning** trên `CityBackdrop.cs` & `Fx.cs`, `12/12` shader `ShaderUtil.ShaderHasError = False`.
+2. **Kiểm chứng `U-36b` (`L1, L5, L11, L13, L15` + xoay 90°/180° trên L15):**
+   - Chụp ảnh so trước–sau vào `unity/mac-shots/u36b/L{01,05,11,13,15}-plan.png` (+ góc xoay).
+   - Xác nhận bằng mắt: dãy nhà nền có 6 kiểu mái/cửa/khung kính sắc nét, **hết sạch dải xanh nhạt trống & đường cắt cứng chân trời**, không che vùng chơi, khung `5/5` PASS `x 0.05–0.95, y 0.10–0.90`, `Camera.Render` delta `≤ +0.5 ms` so với mốc `u43-arches` (`0.74–1.87 ms`), 0 lỗi Console.
+3. **Kiểm chứng `U-95` (`L1, L5, L11, L13, L15` lúc Plan & lúc nổ/sập):**
+   - In số đo `CityBackdrop.LastWindowPaneCount` / `LastWindowBlockCount` & `Fx.I.WindowBlockCount` trên L1, L5, L11, L13, L15; rà mắt xác nhận **0 nhầm lẫn** sang mái/mái hiên/đồng hồ/vách.
+   - Chụp ảnh trước–sau lúc Plan + lúc nổ vỡ vào `unity/mac-shots/u95/L{01,05,11,13,15}-{plan,shatter}.png`: thấy rõ kính phản chiếu trời + vệt sáng chéo có chiều sâu ở Plan, và mảnh kính lấp lánh `Shard` + `glints` bắn ra khi nổ/vỡ, tổng mảnh `ActiveDebrisCount <= 420`, render `≤ +0.5 ms`.
+   - Chạy P+B `L1–L5` xác nhận số thắng & % không đổi (vật lý bất biến).
+4. **Cập nhật tài liệu & bàn giao:** ghi báo cáo ngắn `reports/research-20261219-u36b-u95.md`, cập nhật `QUEUE.md` (`U-36b` & `U-95` → `awaiting test`; `U-94` ghi rõ Bước 1 xong báo cáo, tiếp tục Bước 2 ở lượt sau; mở đề xuất `U-94a` & `U-94b` `proposed`) & `handoff.md`, commit dần và chạy `relay.sh gemini-done`.
+5. **Lượt sau nữa:** `U-94` Bước 2 (phần nhìn `Hud.cs`/`Overlays.cs` + chốt `U-16b`), `U-38` (dọn 53 PNG thừa), `U-90` (ASTC mobile), và `U-85b` (bộ âm thu thật CC0).
