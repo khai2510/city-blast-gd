@@ -575,7 +575,7 @@ const U17 = {
     { id: 'M1', kind: 'g7uBrickHouse', x: 9.5, z: -2, hx: 4.0, hz: 5.0, fh: 5.0, ns: 2, bg: 223, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828, vents: [0] },
     { id: 'M2', kind: 'g7uBrickHouse', x: -4, z: -11.5, hx: 5.0, hz: 2.5, fh: 5.0, ns: 2, bg: 224, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, vents: [-2, 2] }
   ],
-  keeps: [{ kind: 'keep6', x: -8, z: 9, floors: 4, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keeps: [{ kind: 'keep6', x: -9, z: 10, floors: 4, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
   keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower onto the malt houses!',
@@ -588,9 +588,12 @@ const U17 = {
   // (T:z- then M1:x-) 94-95 %; front corner pier T:x+ [0] falls diagonally +x+z: 62-98 %, K <= 0.2 %. The score's height term is now
   // over 30 m (not 45), so a malt-house stub left standing costs more: wave 2 = M2:z+ [0] [1] + M2:x+/x- (8 TNT; 4 on z+ only: 1/20
   // under 85). Spread 20: avg 92.4, min 85.2, 20/20 wins in two waves.
+  // Unity build 19/12 23:4x (20 P+B each): K (-8, 9) 16/20 wins, 2 OOPS in wave 1 (K 7.5 / 67.5 %), 2 runs past the plan; T ns 4 (25 m):
+  // wave 1 only ~46 %, 4/10 still ~60 % after wave 2, 0 OOPS -> dropped; K (-9, 10) + pad r 19: 16/20 wins (avg 94.1), 0 OOPS,
+  // K 0.0 % in 20/20, 4 runs past the plan at 64-71 % with 12-20 TNT left. Web spread 20: avg 93.0 min 86.
   // M2:z+ [0] [1] = the back malt house's two front piers (seen once T is down)
   sol: U17w1.concat(U17w2), solW: [U17w1, U17w2],
-  pad: { dx: 0, dz: 1, r: 18 },
+  pad: { dx: 0, dz: 1, r: 19 },
   u42: { multi: { w1min: 60, w1max: 84, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L17: the z- right way is on the hidden back face (turn the view); x+ shows' }
 };
 // U-83 L18 Gate Keep (spec unity/levels-gd/U18; hard tier, rule `layer7` n 2 on the gate tower's ground piers; 28 TNT, sample ~9-12).
