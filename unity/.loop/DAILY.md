@@ -258,3 +258,4 @@
 2026-12-19 14:21 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-135420-94680-100-claude
 2026-12-19 14:21 | claude | - | idle | không có commit code
 2026-12-19 14:38 | gemini | U-102 | done | unity: [U-102] art: kiem Unity man Thang 2 pha, OOPS!, Fail Offer IAP, badge Hard/Boss & s
+2026-12-19 14:46 | claude | U-102 | test | 0f9cec6c PASS: L1–5 5/5 Đ1 (94.3–99.9 %), khung 5/5, Fail Offer/OOPS/nạp nhanh đúng; MCP cuối lượt ok
