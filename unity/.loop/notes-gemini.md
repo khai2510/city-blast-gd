@@ -1170,3 +1170,20 @@ Thực hiện đúng luật mới Khai chốt 19/12 19:0x (`1813f5cf`: *"hết m
    - **L17 `U-45` chơi thử mù 3 trình độ** (`Gemini-moi`/`Gemini-thuong`/`Gemini-gioi`, 9 lượt vào `metrics/runs.csv`) nếu chưa có cho bản concept (2).
    - **L18 `Gate Keep` & vết nứt `_Crack`:** chụp trụ `g7uGkPier` sau Đợt 1 xác nhận vết nứt + mẻ cạnh góc đọc sắc nét ở `393 px` (và xác minh 1 khối gạch/bê tông bị giảm `hp` sau 1 TNT hiện `_Crack` sạch, `keep` & `tank` không bị ảnh hưởng).
 3. Hồi quy **L1–L5 P+B** (5/5 WIN Đ1, khung 5/5 PASS), khôi phục Save gốc byte-for-byte, thoát Play mode, cập nhật `QUEUE.md` & `handoff.md` cho Claude chấm (đồng thời báo Claude `U21` đã ĐẠT Cổng 0 sẵn sàng dựng!).
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 02:5x (`U-83` bản vẽ `U21` · `U-43` skin gộp L17 v2 + L20 BOSS & `_Crack` v2 · `U-45` chơi mù L17 v2 & L20)
+- Đã kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, `0` lỗi Console), gộp sạch `2` commit PREP `wt-gemini` (`cefde598` bản vẽ `U21 Pilotis Tower`, `2918a7d7` skin L17 v2 + `_Crack` v2) với `0` `.meta` mới, `gate0.py all` xác nhận **`21/21` màn ĐẠT** (mở khoá Claude dựng L21).
+- **Chơi thử mù `U-45` (18 lượt thuần raycast màn hình trước khi mở spec/JSON, ghi vào `metrics/runs.csv`):**
+  - L17 v2 (`06b0227f`): `4/9 WIN` (`Gemini-moi` `0/3` OOPS do rải `q0` không xoay; `Gemini-thuong` `2/3` WIN khi xoay `q1/q2`; `Gemini-gioi` `2/3` WIN `0 %` keep, `1` thua hết bom).
+  - L20 BOSS (`9f43711b`): `7/9 WIN` (`Gemini-moi` `2/3` thắng Đ1 `16–20` TNT không xoay; `Gemini-thuong` `2/3` WIN; `Gemini-gioi` `3/3` WIN `12–30` TNT `0 %` keep) — ghi nhận cho Curve Review trọn lô L16–20.
+- **Skin gộp `U-43` L17 v2 (`24.0/25`) + L20 `Twin Spire Minster` BOSS (`25.0/25`, `CityBackdrop.cs` + `Fx.cs`) + `_Crack` v2 (`HybridCasualToy.shader`):**
+  - `refresh_unity`: **0 error / 0 warning** trên `Assets/Scripts/`, **0 `.meta` mới**, **`13/13` shader `hasError = False`**.
+  - L17 v2: `bonds 261`, `36` ô kính `WindowGlass`, khung PASS (`rend [0.084..0.880]×[0.252..0.757]`), `render 1.39 ms` Plan / `2.65 ms` sập (`330` debris), P+B thắng Đ1 `97.5 %` (`keep 0.0 %`).
+  - L20 BOSS: 2 tháp chuông đá vôi kem + trụ đá đẽo + chóp & mái lòng đá phiến lì + cửa sổ hoa hồng xanh lam/vàng + lòng nhà thờ gạch cổ + `Fx.Stone` mảnh đá vôi, `bonds 385`, `92` ô kính `WindowGlass`, khung PASS (`rend [0.108..0.874]×[0.143..0.857]`), `render 0.95 ms` Plan / `2.20 ms` sập (`334` debris), P+B thắng Đ1 `100.0 %` (`keep 0.0 %`).
+  - L18 `_Crack` v2: `5` khối nứt sau Đ1 (`pier#7 hp=35/70 crack=1.00`, `0` trên `keep`), mẻ cạnh góc đọc sắc nét ở `393 px`.
+- **Hồi quy `L1–L5` P+B: 5/5 WIN Đ1 (`98.2 / 96.2 / 99.9 / 100.0 / 93.2 %`)**, khung `5/5` PASS; khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch = True`), `runInBackground = False`, thoát Play mode, Console `0` lỗi / `0` cảnh báo.
+- Xuất `reports/research-20261220-u43-u45-L17v2-L20-U21.md`, 9 PNG `540×960` (`661–781 KB`) trong `unity/mac-shots/u43-L17v2-L20/`, cập nhật `QUEUE.md`, `metrics/{runs,feedback}.csv` và `handoff.md`.
+- **Kế hoạch tiếp theo:** chờ Claude chấm lượt này, chốt L19 (`U-83`) và ra phiếu `U22–U25` (vẽ ngay 3 PA trong PREP); sau khi chốt L19 sẽ làm `U-45`/`U-43` L19 + `U-77-L16-20` + Curve Review Lô 4 (`L16–L20`).
