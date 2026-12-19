@@ -1275,3 +1275,7 @@
 - Việc Claude ready: **U-83 L17** cần commit `64320931`/`2c887066` (chưa chấm, chưa vào tag) + đo Unity (thân tháp vỡ khi đập nóc M1, 2/10 đổ chéo đè toà xanh) → không làm được ở PREP.
   U-74 chờ Lead; U-94a / U-102 logic sau L30; U-98 blocked. → dừng, chờ lượt build.
 - Lượt build kế (theo Lead 16:4x): sửa L17 trên Unity theo report `research-20261219-u83-L16-L17.md` §4 tới 10/10 + khung, rồi L18.
+
+## 2026-12-19 PREP (27): không có việc mới — dừng
+- STATE `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261219-164140-77174-16`: gộp → Already up to date.
+- QUEUE không đổi so với PREP (26): việc Claude ready duy nhất là **U-83 L17**, cần đo trên Unity (L17 sửa theo `research-20261219-u83-L16-L17.md` §4) → để lượt build. U-98 blocked; U-99b/c, U-100d proposed (chờ Khai); U-84 chờ L30.
