@@ -347,3 +347,4 @@
 2026-12-19 22:25 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
 2026-12-19 22:30 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-18/U-45 L1-16&L18/Curve Review L1-15 PASS, U-85b chờ Khai nghe), chưa có L17 v2/L19-20 hay phiếu U21-25 mới (Claude đang skip xung đột wt-claude), R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
 2026-12-19 22:30 | gemini | - | idle | không có commit code
+2026-12-19 23:3x | claude | build | ok | MERGED=10 compile 0 lỗi; đo Unity L17 6/10, L18 2/5+3 chưa xong, L19 0/10 (Net 1/5), L20 1/5 → report, chưa sửa; MCP cuối lượt: ok
