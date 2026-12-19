@@ -1218,3 +1218,54 @@
 - **Bẫy:** `manage_camera screenshot` trong Play để editor **pause** → player loop "đứng" (frameCount không tăng) — không phải do ở nền. `EditorApplication.isPaused = false` là chạy lại;
   chụp trong Play dùng `ScreenCapture.CaptureScreenshot(absPath)` trong callback. Sau pause dài, `udt` khổng lồ làm moment/turn-check hết giờ ngay (chỉ là hiện vật khi test).
 - Driver P+B nhiều màn (1 callback, hàng đợi idx, `PlacePlan` + `Blast`, ghi `SessionState "drv"`) chạy nền ~15–33 s/lượt với `QueuePlayerLoopUpdate` + bỏ pause.
+## 2026-12-19 PREP (22): U-61c TNT như web (code, chưa compile) — `e35ba57d`
+- STATE `commit_awaiting_verdict: none`; tag `cg-good-20261219-143858-94680-23202` đã gộp (Already up to date). U-92 (20), U-77f (21) đã PREP → lấy **U-61c** (ready, Khai 09:1x).
+- **Web thật (đã đọc `index.html`):** `fdChargeModel` = THREE.Sprite ảnh `FD_IMG.tnt` 387×595, cao `sqrt(bs.x·bs.y·1.5/asp)` với bs = khung trước `chargeGeoOf std ×1.2` (0.792×0.744) → 0.758×1.166 m;
+  `main/look.js` thêm viền trắng (quad ×1.14, giãn alpha 0.034 uv, 12 mẫu) → **0.864×1.329 m**; `chargeFace` tối thiểu 34 px (×2.2 trần).
+  **Khác mô tả QUEUE:** web hiện KHÔNG còn `depthTest` tắt — `main/occlude.js` (Owner 14/11) bật depth test + kéo độ sâu về camera 0.6 × chiều cao (TNT sau toà thì bị che). Port theo web thật.
+  Đèn xanh: sprite web không nhấp nháy (CBLINK chỉ ở model 3D cũ) → không thêm. `cutter`/`cluster`: Unity chưa có loại bom này → không tách.
+- **Đổi:** `unity/tools/u61c_tnt.py` (python thuần + `sips`) tạo `Assets/Resources/Charges/tnt.png` 441×678 (viền trắng nướng sẵn, texel trong suốt = trắng) và ghi đè `UI/ic-tnt.png` 256×256 (cùng hình, không viền, như chip web `--ul-ic-tnt`; giữ `.meta` cũ).
+  `Game.cs`: `CreateTntBundle` = root + quad `art` (Sprites/Default, queue 3050, không bóng/collider) + con `fuse` ở đỉnh vòng dây (0.045, 0.42);
+  `FitArt` mỗi khung: quay theo `cam.rotation`, k 34 px, kéo về camera `0.6·TNT_H·k·scale` và co cùng tỉ lệ (giữ chỗ + cỡ trên màn); gọi thêm ở `Camera.onPreCull` (không trễ 1 khung khi xoay);
+  `FuseAt` = vị trí `fuse`. Bỏ `strapMat`/`fuseMat` (thừa). Điểm nổ, vòng bán kính, luật, bench: không đổi.
+- **Kiểm ở lượt build:** (1) compile 0 lỗi/0 cảnh báo; `Charges/` + `tnt.png` có `.meta` mới do Unity tạo → **commit `.meta`** (thư mục Charges không thuộc `CityBlastAssetPipeline` → Default, có mipmap).
+  (2) L1, L5, L11: đặt TNT, ảnh Phone 1080×1920 cạnh `index.html` (web) cùng góc: cùng hình, viền trắng, cỡ trên màn (đo px chiều cao: web ~ Unity ±15 %); ≥ 34 px ở màn xa (L5).
+  (3) Xoay camera ra sau toà: TNT mặt kia bị toà che; ở mặt gần: không bị mặt tường cắt nửa. Nếu bị cắt → tăng `TNT_PULL` 0.8.
+  (4) Tia lửa ngòi ra ở đỉnh vòng dây (Plan + đếm 3-2-1); nếu lệch chỉnh `TNT_FUSE`. (5) Mép ảnh không viền đen/nháy răng cưa khi nhỏ (nếu có: bật mipmap/aniso cho `tnt.png` trong importer).
+  (6) Icon HUD dock + thẻ Lose (`Overlays` 736/782) hiện hình mới, không méo (ảnh vuông 256). (7) BotBench L1–5 P+B: số không đổi (chỉ phần nhìn) — đợt 1 thắng như trước.
+- Không đạt phần hình (viền/kích cỡ) thì chỉnh hằng số, không đổi luật. Phần nhìn tinh (đèn, bóng) nếu Khai muốn thêm → Gemini sau PASS.
+
+## 2026-12-19 PREP (23): U-97 tester mù 3 trình độ trong BotBench (code, chưa compile) — `266b5b8c`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-143858-94680-23202`: Already up to date. U-92 (20), U-77f (21), U-61c (22) đã PREP; U-74 chờ Lead → lấy **U-97** (ready, Khai 11:4x).
+- **Đổi (chỉ `Editor/BotBench.cs`, không đổi màn/game):**
+  - `BotBench.StartBlind("1-15", 10, null)`: chỉ 3 hồ sơ mù × 10 lượt/màn (không casual/loigiai/cổng 2–4; vẫn chụp camera + cổng 1 nghỉ 8 s).
+    `Start(...)` 9 tham số có `blindRuns`; bản 4/8 tham số cũ không đổi hành vi (blind 0).
+  - Hồ sơ mù chỉ dùng thứ trên màn hình: khối chạm được ở góc đang nhìn, độ cao, toà nào to/cao, vật liệu cứng (`IsHard`). Không `plan`, không bid `"A"`.
+    `moi`: góc mở, đợt 1 ~60 % B (×0.85–1.15) rải đều chân tầng trệt toà to nhất (thể tích đứng), sau đó dồn hết lên cái còn đứng (như casual);
+    chỉ xoay khi đợt 1 < 60 % VÀ màn ≥ `rotFrom` (16, đã có thẻ "Swipe to turn"), hoặc khi góc này hết chỗ chạm.
+    `thuong`: mỗi đợt `BestView` (nhiều chân đứng nhất), quota `max(3, ⌈0.4B⌉)` (đợt cuối được phép: hết), dồn 3 hoặc 4 quả/chân, ưu tiên chân toà to nhất.
+    `gioi`: mỗi đợt chọn toà cao nhất đang đứng (tránh khối < 2.8 m cạnh toà xanh), khối đáy (≤ 3.2 m) cứng trước → thấp → to; khối đã bom mà còn đứng xếp cuối (nhớ);
+    xoay sang góc chạm được nhiều đích nhất (`GioiView`); dồn 4 quả/khối, quota `max(4, ⌈0.4B⌉)` nhưng giữ ≥ 3 quả (trừ khi còn ≤ 3 / đợt cuối).
+  - `expert` → `loigiai` (nhãn `Bot` trong `bots-runs.csv`, `stage`); cột `Expert` của `bots.csv` giữ tên cũ. Cổng 7 không báo "FAIL no win" khi không chạy casual/loigiai.
+  - Mọi lượt bot: `GhiChu` thêm `tg <s>` = thời gian vật lý từ lúc vào Plan tới kết quả + 1.5 s/lần chạm + 1 s/¼ vòng xoay.
+  - File mới `unity/.loop/metrics/bots-blind.csv` (1 dòng/màn × hồ sơ): Luot, Thang, Thua, TiLeThang, ThangDot1, PctTB, TNTDungTB, TNTConTB, DotTB, TgTB, KQ (`W2 W1 L-OOPS …`). `Status()` in thêm 3 dòng/màn.
+- **Kiểm ở lượt build:** (1) compile 0 lỗi/0 cảnh báo mới ở BotBench (C# 6; tên biến lambda/foreach đã rà).
+  (2) Play, `EditorApplication.isPaused = true`, `return CityBlast.Bench.BotBench.StartBlind("1", 2, null);` + `Tick(20)` tới DONE: 6 dòng `bots-runs.csv` Bot moi/thuong/gioi có `tg`, 3 dòng `bots-blind.csv`.
+  Nhìn log: thuong có `Used` chia hết cho 3/4 mỗi đợt (dồn), gioi có `v<góc>` đổi và còn ≥ 3 TNT sau đợt 1 khi B ≥ 8.
+  (3) Hồi quy: `Start("1-5", 10, 3, true)` L1 vẫn chạy, nhãn `loigiai`, số casual như cũ (cùng seed → cùng Pct).
+  (4) Chạy thật: `StartBlind("1-15", 10, null)` (ưu tiên chạy trước `"8,14"`), 30 lượt/màn → report `reports/research-<ngày>-u97.md`: bảng màn × hồ sơ (thắng/thua, tỉ lệ, đợt 1, TNT dùng/còn, đợt, tg) so dải bậc tab "Kế hoạch 100 màn"; KHÔNG đổi màn.
+  (5) Nếu hồ sơ nào "stuck"/"no target" nhiều (> 2/10 một màn): ghi màn + góc, chỉnh luật chọn trong bench (không đổi màn).
+
+## 2026-12-19 PREP (24): U-77d bóng phá + Fx.Clear (code, chưa compile) — `eec0f939`
+- Lấy **U-77d** (ready, Khai 09:0x). Mục (1) "Blast again!" L10 đã nằm trong U-92 (`0d6a334f`). Mục (3a) nhãn khoá booster Shop: **đã có** (`Screens.cs:1138` `UNLOCKS LV.<n>` + Bundle "Unlocks at Level", Gemini U-102) → không sửa `Screens.cs` (Gemini đang sửa, tránh xung đột).
+- **Đổi:** `Game.cs` Update: `WaveDone()` không xét khi `swinging` — trước cú va `lastBlastT` là của đợt cũ nên `t > 4 && moving < 3` kết thúc đợt ngay giữa cú vung (toast "Hit what still stands." + về Plan). Ball cuối cú vung vẫn đặt `stableT = 0`, `dudChecked = true`.
+  `Game.Ball`: dây xích `LineRenderer` (Sprites/Default, `#2A2C31`, 0.16 m, con của Game) pivot→bóng mỗi khung lúc vung + kéo lên; lúc va `Fx.I.Chips(hit, #E8CFA6, 1.6)` + `Fx.I.SettleCloud(hit, 2.5)`; cuối huỷ dây + material.
+  `App.EndLevel`: `Fx.I.Clear()` (vết cháy/mảnh màn cũ không còn sau thẻ Unlock / Home).
+- **Kiểm ở lượt build:** (1) compile 0 lỗi. (2) L9 (`PlayLevel(8)`, Ball bị ép): chạm toà → bóng vung có dây nối từ trên xuống, lúc va có mảnh + bụi; KHÔNG hiện "Hit what still stands." trong lúc vung/kéo lên; sau khi bóng biến mất ~1 s mới kết thúc đợt (về Plan + toast nếu chưa đủ, hoặc Win).
+  Cú vung thứ 2 (ballSwings 2) cũng vậy. Chụp `mac-shots/u77d/L9-ball-*.png`. (3) Thắng L9 → thẻ Unlock Ball → vào L10: không còn vết cháy/mảnh L9. (4) BotBench L1–5 không đổi (bench không chạy Game).
+- Phần nhìn dây xích (mắt xích thật, bóng) nếu Khai muốn → Gemini sau PASS.
+
+## 2026-12-19 PREP (25): gộp `cg-good-20261219-161028-77174-16638` — hết việc PREP
+- STATE ws-unity `commit_awaiting_verdict: none` → gộp tag mới (xung đột chỉ notes-claude: giữ cả hai, `cb2009cf`). Tag đã có U-92 + revert U-77f (`f7b20751`, gác tới sau L30).
+- Chờ lượt build Claude (chưa vào ws-unity): **U-61c** (22, `e35ba57d`), **U-97** (23, `266b5b8c`), **U-77d** (24, `eec0f939`) — kế hoạch kiểm ở từng mục trên. Thứ tự gợi ý: compile một lần, U-77d (nhanh) → U-61c (ảnh) → U-83 L16 (10 lượt P+B + khung) → U-97 chạy `StartBlind("8,14", 10, null)` rồi `"1-15"`.
+- Còn lại: U-83 L17 chờ L16 PASS (Lead: mỗi màn PASS làm màn kế); U-74 chờ Lead.
