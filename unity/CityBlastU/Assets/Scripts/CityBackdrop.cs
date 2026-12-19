@@ -55,6 +55,8 @@ namespace CityBlast
         Texture2D blobTex;
         Material matBase, matSkyBand, matHorizonMeadow, matSandPad, matRoad, matSidewalk, matAtlas, matBlob;
         Material matSkin, matDarkPants, matHelmetYel, matHelmetWht, matHouseTrim, matHousePlinth, matHouseDoor, matHouseWin;
+        Material matNetMesh, matNetPost, matNetCap, matNetBar;
+        Texture2D netMeshTex;
         Shader windowGlassShader;
         readonly List<Material> jacketMats = new List<Material>();
         readonly List<Material> houseWallMats = new List<Material>();
@@ -71,16 +73,20 @@ namespace CityBlast
         MaterialPropertyBlock crackMpb;
         readonly List<GameObject> dynamicPieces = new List<GameObject>();
         readonly List<Mesh> ownedMeshes = new List<Mesh>();
+        readonly List<Mesh> ownedNetMeshes = new List<Mesh>();
 
         Sim activeSim;
+        Transform lastSimTail;
+        int lastSimChildCount = -1;
         float curPadX, curPadZ, curPadR, curLotR, curFootR, curYaw;
         int curSeed;
         bool pendingSimSync;
 
-        // Public diagnostic counts (U-56 props, U-95 upgraded glass windows)
+        // Public diagnostic counts (U-56 props, U-95 upgraded glass windows, U-23/L19 Safety Net 3D fences)
         public int PropCount { get; private set; }
         public int LastWindowPaneCount { get; private set; }
         public int LastWindowBlockCount { get; private set; }
+        public int LastSafetyNetCount { get; private set; }
 
         public void Init(Material toyMat)
         {
@@ -167,6 +173,13 @@ namespace CityBlast
                 matHouseWin = MakeMat(new Color32(0x5A, 0x86, 0xA8, 255), null, Vector2.one);
             }
 
+            // 6) Safety Net booster 3D fence materials (web netMat #FF8A3D + postMat #2B2140, purely visual, zero colliders)
+            matNetPost = MakeMat(new Color32(0x2B, 0x21, 0x40, 255), null, Vector2.one);
+            matNetCap = MakeMat(new Color32(0xFF, 0xB8, 0x24, 255), null, Vector2.one);
+            matNetBar = MakeMat(new Color32(0xFF, 0x7A, 0x28, 255), null, Vector2.one);
+            netMeshTex = BuildSafetyNetTex();
+            matNetMesh = new Material(Shader.Find("Sprites/Default")) { mainTexture = netMeshTex, color = Color.white };
+
             jacketMats.Add(MakeMat(new Color32(0xF2, 0x6A, 0x2E, 255), null, Vector2.one)); // safety orange
             jacketMats.Add(MakeMat(new Color32(0x2F, 0x8C, 0xE8, 255), null, Vector2.one)); // sky jacket
             jacketMats.Add(MakeMat(new Color32(0xE8, 0x45, 0x45, 255), null, Vector2.one)); // crimson hoodie
@@ -220,6 +233,10 @@ namespace CityBlast
             curYaw = -Mathf.PI * 0.25f;   // matches U-12a opening camera yaw when L.yawDeg == 0
             curSeed = Mathf.Abs(Mathf.RoundToInt(padX * 17f + padZ * 31f + padR * 13f)) + 7;
             activeSim = null;
+            lastSimTail = null;
+            lastSimChildCount = -1;
+            LastSafetyNetCount = 0;
+            ClearSafetyNetMeshes();
             blockMatByData.Clear();
             pendingSimSync = true;
             BuildScene();
@@ -290,7 +307,150 @@ namespace CityBlast
 
             // U-43 / layer7 & concrete damage: show crisp cracks & chipped edges on surviving damaged piers/blocks (zero GC, only updates when hp changes)
             if (activeSim != null)
+            {
                 SyncStructuralDamage(activeSim);
+                SyncSafetyNetVisuals(activeSim);
+            }
+        }
+
+        void SyncSafetyNetVisuals(Sim sim)
+        {
+            if (matNetPost == null || matNetMesh == null) return;
+            var tr = sim.transform;
+            int cc = tr.childCount;
+            Transform tail = cc > 0 ? tr.GetChild(cc - 1) : null;
+            if (cc == lastSimChildCount && tail == lastSimTail) return;
+            lastSimChildCount = cc;
+            lastSimTail = tail;
+            for (int i = 0; i < cc; i++)
+            {
+                var ch = tr.GetChild(i);
+                if (ch == null || ch.name != "net") continue;
+                if (ch.Find("net_vis") != null) continue;
+                var bc = ch.GetComponent<BoxCollider>();
+                if (bc == null) continue;
+                BuildSafetyNetVisual(ch, bc.size);
+                LastSafetyNetCount++;
+            }
+        }
+
+        void BuildSafetyNetVisual(Transform netTr, Vector3 size)
+        {
+            bool alongX = size.x >= size.z;
+            float len = Mathf.Max(0.8f, alongX ? size.x : size.z);
+            float h = Mathf.Max(0.8f, size.y);
+            float thick = Mathf.Clamp(alongX ? size.z : size.x, 0.12f, 0.5f);
+
+            var vis = new GameObject("net_vis");
+            vis.transform.SetParent(netTr, false);
+
+            // 1) Translucent safety-orange diamond netting sheet (double-sided Sprites/Default, exact 1:1 diamond UV scale)
+            float sheetH = Mathf.Max(0.4f, h - 0.16f);
+            var sheetMesh = BuildNetQuadMesh(len, sheetH, alongX);
+            ownedNetMeshes.Add(sheetMesh);
+            var sheetGo = new GameObject("sheet");
+            sheetGo.transform.SetParent(vis.transform, false);
+            sheetGo.transform.localPosition = new Vector3(0f, 0.02f, 0f);
+            sheetGo.AddComponent<MeshFilter>().sharedMesh = sheetMesh;
+            var sheetMr = sheetGo.AddComponent<MeshRenderer>();
+            sheetMr.sharedMaterial = matNetMesh;
+            sheetMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            sheetMr.receiveShadows = false;
+
+            // 2) Dark indigo steel fence posts + hi-vis amber safety caps every ~2.4 m (matches web postMat 0x2B2140)
+            int segs = Mathf.Max(2, Mathf.CeilToInt(len / 2.4f));
+            for (int k = 0; k <= segs; k++)
+            {
+                float t = -len * 0.5f + len * k / segs;
+                Vector3 pPos = alongX ? new Vector3(t, 0.07f, 0f) : new Vector3(0f, 0.07f, t);
+                AddNetBox(vis.transform, "post" + k, pPos, new Vector3(0.18f, h + 0.14f, 0.18f), matNetPost);
+                Vector3 cPos = alongX ? new Vector3(t, h * 0.5f + 0.18f, 0f) : new Vector3(0f, h * 0.5f + 0.18f, t);
+                AddNetBox(vis.transform, "cap" + k, cPos, new Vector3(0.24f, 0.12f, 0.24f), matNetCap);
+            }
+
+            // 3) Top steel rail, ground curb bar & bright safety-orange top warning bar for instant 393 px readability
+            float railLen = len + 0.12f;
+            Vector3 curbScale = alongX ? new Vector3(railLen, 0.14f, Mathf.Max(0.16f, thick * 0.62f)) : new Vector3(Mathf.Max(0.16f, thick * 0.62f), 0.14f, railLen);
+            AddNetBox(vis.transform, "curb", new Vector3(0f, -h * 0.5f + 0.07f, 0f), curbScale, matNetPost);
+
+            Vector3 topScale = alongX ? new Vector3(railLen, 0.11f, 0.13f) : new Vector3(0.13f, 0.11f, railLen);
+            AddNetBox(vis.transform, "topRail", new Vector3(0f, h * 0.5f - 0.03f, 0f), topScale, matNetPost);
+
+            Vector3 barScale = alongX ? new Vector3(len + 0.04f, 0.11f, 0.15f) : new Vector3(0.15f, 0.11f, len + 0.04f);
+            AddNetBox(vis.transform, "warnBar", new Vector3(0f, h * 0.5f - 0.16f, 0f), barScale, matNetBar);
+        }
+
+        void AddNetBox(Transform parent, string name, Vector3 localPos, Vector3 scale, Material mat)
+        {
+            var g = new GameObject(name);
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = localPos;
+            g.transform.localScale = scale;
+            g.AddComponent<MeshFilter>().sharedMesh = cubeMesh;
+            var mr = g.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            mr.receiveShadows = true;
+        }
+
+        static Mesh BuildNetQuadMesh(float len, float h, bool alongX)
+        {
+            float hl = len * 0.5f;
+            float hh = h * 0.5f;
+            float uRep = Mathf.Max(2f, Mathf.Round(len / 0.65f));
+            float vRep = Mathf.Max(2f, Mathf.Round(h / 0.65f));
+            var verts = alongX
+                ? new[] { new Vector3(-hl, -hh, 0f), new Vector3(hl, -hh, 0f), new Vector3(hl, hh, 0f), new Vector3(-hl, hh, 0f) }
+                : new[] { new Vector3(0f, -hh, -hl), new Vector3(0f, -hh, hl), new Vector3(0f, hh, hl), new Vector3(0f, hh, -hl) };
+            var uvs = new[] { new Vector2(0f, 0f), new Vector2(uRep, 0f), new Vector2(uRep, vRep), new Vector2(0f, vRep) };
+            var m = new Mesh { name = "SafetyNetQuad" };
+            m.vertices = verts;
+            m.uv = uvs;
+            m.triangles = new[] { 0, 2, 1, 0, 3, 2 };
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            return m;
+        }
+
+        static Texture2D BuildSafetyNetTex()
+        {
+            const int S = 64;
+            var t = new Texture2D(S, S, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 4
+            };
+            var px = new Color[S * S];
+            Color fillCol = new Color(1.00f, 0.54f, 0.24f, 0.28f);   // translucent #FF8A3D web safety orange
+            Color strandCol = new Color(1.00f, 0.49f, 0.16f, 0.94f); // crisp orange diamond netting strands
+            Color knotCol = new Color(1.00f, 0.74f, 0.36f, 0.98f);   // sunlit amber intersections
+            for (int y = 0; y < S; y++)
+            {
+                float v = (y + 0.5f) / S;
+                for (int x = 0; x < S; x++)
+                {
+                    float u = (x + 0.5f) / S;
+                    float a = Mathf.Abs(Mathf.Repeat(u + v, 1f) - 0.5f);
+                    float b = Mathf.Abs(Mathf.Repeat(u - v + 1f, 1f) - 0.5f);
+                    float d = Mathf.Min(a, b);
+                    float strand = 1f - Mathf.SmoothStep(0.055f, 0.095f, d);
+                    float knot = (1f - Mathf.SmoothStep(0.055f, 0.105f, a)) * (1f - Mathf.SmoothStep(0.055f, 0.105f, b));
+                    Color c = Color.Lerp(fillCol, strandCol, strand);
+                    c = Color.Lerp(c, knotCol, knot * 0.75f);
+                    px[y * S + x] = c;
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            return t;
+        }
+
+        void ClearSafetyNetMeshes()
+        {
+            for (int i = 0; i < ownedNetMeshes.Count; i++)
+                if (ownedNetMeshes[i] != null) Destroy(ownedNetMeshes[i]);
+            ownedNetMeshes.Clear();
         }
 
         void SyncStructuralDamage(Sim sim)
@@ -346,6 +506,7 @@ namespace CityBlast
         void OnDestroy()
         {
             ClearDynamic();
+            ClearSafetyNetMeshes();
             foreach (var kv in skinMatCache)
                 if (kv.Value != null) Destroy(kv.Value);
             skinMatCache.Clear();
@@ -357,9 +518,15 @@ namespace CityBlast
             fragMatCache.Clear();
             blockMatByData.Clear();
             activeSim = null;
+            lastSimTail = null;
             skinTexCache.Clear();
             if (icoMesh != null) { Destroy(icoMesh); icoMesh = null; }
             if (blobTex != null) { Destroy(blobTex); blobTex = null; }
+            if (matNetMesh != null) { Destroy(matNetMesh); matNetMesh = null; }
+            if (matNetPost != null) { Destroy(matNetPost); matNetPost = null; }
+            if (matNetCap != null) { Destroy(matNetCap); matNetCap = null; }
+            if (matNetBar != null) { Destroy(matNetBar); matNetBar = null; }
+            if (netMeshTex != null) { Destroy(netMeshTex); netMeshTex = null; }
         }
 
         void BuildScene()

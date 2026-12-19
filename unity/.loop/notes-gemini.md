@@ -1187,3 +1187,37 @@ Thực hiện đúng luật mới Khai chốt 19/12 19:0x (`1813f5cf`: *"hết m
 - **Hồi quy `L1–L5` P+B: 5/5 WIN Đ1 (`98.2 / 96.2 / 99.9 / 100.0 / 93.2 %`)**, khung `5/5` PASS; khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch = True`), `runInBackground = False`, thoát Play mode, Console `0` lỗi / `0` cảnh báo.
 - Xuất `reports/research-20261220-u43-u45-L17v2-L20-U21.md`, 9 PNG `540×960` (`661–781 KB`) trong `unity/mac-shots/u43-L17v2-L20/`, cập nhật `QUEUE.md`, `metrics/{runs,feedback}.csv` và `handoff.md`.
 - **Kế hoạch tiếp theo:** chờ Claude chấm lượt này, chốt L19 (`U-83`) và ra phiếu `U22–U25` (vẽ ngay 3 PA trong PREP); sau khi chốt L19 sẽ làm `U-45`/`U-43` L19 + `U-77-L16-20` + Curve Review Lô 4 (`L16–L20`).
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 03:1x (`wt-gemini`, đã đồng bộ `cg-good-20261220-030043-780-24100`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (1 mã art trực tiếp cho L19–L20; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` (`cg-good-20261220-030043-780-24100` = `86544bea`, gồm `aca1dce9` PASS trọn gói `U-43` L17 v2 + L20 BOSS + `_Crack` v2 + `U21` bản vẽ `gate0 21/21 ĐẠT`; `STATE.md` có `commit_awaiting_verdict: none`).
+- **Giữ nguyên tắc chơi mù `U-45`/`U-97` cho L19:** KHÔNG mở `U19/`, `L19.json` hay báo cáo L19 của Claude.
+- Chưa có phiếu `U22–U25` mới; chưa có `L19` chốt cuối hay `L21.json` dựng mới; các việc ngoài lô màn (`U-16b`/`U-38`/`U-90`/`U-94`) giữ đúng chỉ đạo để sau L30. Không sửa `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay bất kỳ file gameplay nào trong PREP (`0` xung đột).
+
+## 2. Phát hiện lỗi nhìn nghiêm trọng ở L19–L20 & Đã chuẩn bị sẵn trong PREP (`U-43` / `U-23v`: Phần nhìn 3D + HUD cho Safety Net)
+Kiểm toán tĩnh chuẩn bị cho **`U-77-L16-20`** (L19 là màn mở khoá **Safety Net**, L20 BOSS có trường xanh & Safety Net đã mở) phát hiện **2 thiếu sót hiển thị trực tiếp ở L19–L20**:
+1. **Safety Net 3D hoàn toàn tàng hình trong Unity (`Game.cs:962–963`):** `Game.NetUp()` hiện chỉ tạo `new GameObject("net")` gắn `BoxCollider`, **không có `MeshRenderer` hay mesh nào** — người chơi kích Safety Net ở L19/L20 rồi bấm BLAST sẽ không thấy hàng rào lưới bảo vệ nào xuất hiện (trong khi bản web `index-hard5-release.html:18740–18769` dựng hàng rào lưới cam mờ `#FF8A3D` + hàng trụ thép tối `#2B2140` mỗi `2.5 m`).
+2. **Dòng gợi ý đáy `Hud.RefreshPlaceHint()` bỏ sót trạng thái `net` đang bật (`Hud.cs:368–380`):** chỉ có nhánh `"wreck"` và `"sky"`, nên khi bật chip Safety Net (nút phát sáng vàng), dòng đáy vẫn hiện chữ trắng `"Tap building to place TNT"` như chưa bật.
+
+**Thay đổi đã viết trong `wt-gemini` (100 % vùng Art + phần nhìn `Hud.cs`, `0` `.meta` mới, `0` đổi vật lý/collider/logic):**
+- `Assets/Scripts/CityBackdrop.cs`:
+  - Thêm `SyncSafetyNetVisuals(Sim)` trong `LateUpdate()` (so đúng `childCount` & `lastSimTail` — O(1), `0` GC lúc nghỉ) để tự gắn nhóm visual `"net_vis"` (không collider, không rigidbody, tự huỷ theo `Sim`) ngay khung `Game.NetUp()` sinh `"net"`, khớp chính xác `BoxCollider.size`:
+    - Tấm lưới quả trám cam an toàn bán trong suốt (`BuildSafetyNetTex()` `64×64` RGBA32 lặp 1:1 theo tỷ lệ `0.65 m/ô` trên `Sprites/Default` 2 mặt, khớp màu web `#FF8A3D`, `castShadow = Off`).
+    - Hàng trụ thép chàm đậm `#2B2140` (khớp web `postMat`) mỗi `≤ 2.4 m` kèm chóp bảo hộ vàng cam `#FFB824` (`castShadow = On`).
+    - Thanh chân thép sát đất + thanh đỉnh thép + dải cảnh báo cam sáng phía trên giúp đọc ngay hàng rào bảo vệ ở `393 px`.
+  - Theo dõi `LastSafetyNetCount` (chẩn đoán test) & dọn sạch `ownedNetMeshes`, `matNet*`, `netMeshTex` trong `RebuildForPad()` / `OnDestroy()`.
+- `Assets/Scripts/Hud.cs` (`RefreshPlaceHint`): thêm nhánh `chipLive.Contains("net")` hiện chữ vàng `#FFE47A` gọn 1 dòng trong pill `188×22`: **`"Net armed — place TNT!"`** (chưa đặt TNT) / **`"Net armed — tap BLAST!"`** (đã đặt TNT), tự ẩn khi `Moment.ActiveDockHint` hiện hoặc `phase != Plan`.
+
+## 3. Kiểm toán tĩnh & Kịch bản chuẩn bị cho `U-77-L16-20` (chạy ngay sau khi Claude chốt L19)
+- **Kiểm đủ asset L16–L20:** `Cards/art-net.png` (`81 KB`), `UI/ic-net.png` (`97 KB`), `UI/card-keep.png` (`44 KB`), `UI/btn-boss.png`, `UI/ui-pill-hud-boss.png`, `UI/ui-ic-white-shield.png` đều đủ (`0` asset thiếu).
+- **Ghi nhận nhỏ phần logic (chỉ ghi lại kiểm chứng trong `U-77-L16-20`, không sửa `Game.cs`):** `Game.cs:908–913` nhánh `key == "net"` trả sớm trước dòng `919` (`Save.D.Intro(key).f = 1`) — `ForcedTap` dòng `511` vẫn gán `f = 1` ở L19 nên không kẹt, nhưng cần xác minh thực tế lúc chạy `U-77-L16-20`.
+- **Kịch bản kiểm `GO ROLE=build` kế tiếp (tổng ≤ 3 mã U, 1080×1920):**
+  1. `refresh_unity(force, all, compile=request)` → xác nhận **0 error / 0 warning** trên `CityBackdrop.cs`, `Hud.cs`, `0` `.meta` mới.
+  2. **Nếu Claude đã chốt L19:** chạy **`U-45` chơi thử mù 3 trình độ L19 TRƯỚC** khi mở `U19/` hay `L19.json`, rồi làm **`U-43`/`U-51`/`U-59` skin L19** (và nếu Claude ra phiếu `U22–25`, vẽ 3 PA).
+  3. **Kiểm trực quan Safety Net 3D + HUD trên L19/L20 (`Phone 1080×1920`):** chụp lúc chip `net` armed (`"Net armed — place TNT!"` / `"Net armed — tap BLAST!"` 1 dòng sạch không cắt chữ) và sau `BLAST` (`CityBackdrop.LastSafetyNetCount >= 1`, hàng rào lưới cam quả trám + trụ thép chàm + chóp vàng chắn đúng trước toà xanh `keep`, `renderMs < 3 ms`, mảnh vỡ nảy vào lưới đúng `BoxCollider`, `0` lỗi Console).
+  4. **Khi trọn lô L16–L20 đã chốt:** chạy **`U-77-L16-20`** (Home `AREA 2 · 6/10` → L16 `SWIPE TO TURN` → L17 v2 + OOPS `card-keep` → L18 Hard `PreLevel`/`Hard!`/`_Crack` v2 → L19 `SAFETY NET UNLOCKED!` + `U-23b` forced spotlight + lưới 3D → L20 BOSS `PreLevel` đủ Ball+Net + `Boss!` + `keepRules` + lưới 3D + Chest 5/5 → `AREA 3 · 1/10`) + **Curve Review Lô 4 (`L16–L20`)** ghi vào `NEEDS_REVIEW.md` trước khi sang L21–L25.
+  5. Hồi quy **L1–L5 P+B** (5/5 WIN Đ1, khung 5/5 PASS), khôi phục Save gốc, thoát Play mode, cập nhật `QUEUE.md` & `handoff.md`.
