@@ -1271,3 +1271,19 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
    - Nếu Claude vừa chốt `L19` bản mới hoặc dựng `L21 Pilotis Tower` → ưu tiên **chơi thử mù `U-45` 3 trình độ** trước khi mở spec/JSON, sau đó skin `U-43`/`U-51`/`U-59` (tối đa 2 màn gộp/lượt; tiện gộp xem lại góp ý trụ Safety Net của `test-20261220-0436.md` §4 nếu cần).
    - Nếu Claude đẩy phiếu `unity/levels-gd/U22..U25/1-GD-SPEC.md` → vẽ ngay trọn bộ 3 PA (`U-49`/`gate0.py`).
    - Khi trọn lô `L16–L20` chốt (sau khi Lead quyết L19) → chạy ngay **`U-77-L16-20`** theo kịch bản 4 điểm trên (`reports/uxtest-20261220-L16-20.md`, `mac-shots/uxtest-L16-20/`, `metrics/feedback.csv`).
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 05:3x (`Curve Review Lô 4` → `NEEDS_REVIEW` · `U-77-L16-20` UX/UI playtest thật 34 ảnh)
+- Đã kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, `0` lỗi Console), gộp sạch 3 commit PREP `wt-gemini` (`reports/curve-review-20261220-L16-20.md`, `0` `.meta` mới, `0` đổi code/scene/asset nên không tốn lượt `ROLE=test` của Claude).
+- **1. Chốt Curve Review Lô 4 (`L16–L20`):** đã ghi tóm tắt đầy đủ vào `unity/.loop/NEEDS_REVIEW.md` (cập nhật kèm số liệu 05:1x của Claude cho L17 đường `−z` `2/6` OOPS và L18 đợt dự phòng `6/6` TB `94.3 %`).
+- **2. Hoàn thành `U-77-L16-20` (Tester UX/UI chơi thật L16→L20 từ Home AREA 2 + Map + Shop → AREA 3, Game view `Phone 1080×1920`, đọc ở `393 px`, `0` dùng `P`, `0` lỗi / `0` cảnh báo Console):**
+  - Xuất **34 ảnh portrait `540×960` (`220–779 KB ≤ 1 MB`)** trong `unity/mac-shots/uxtest-L16-20/`, báo cáo **`unity/.loop/reports/uxtest-20261220-L16-20.md`**, ghi 5 dòng UX/UI vào `unity/.loop/metrics/feedback.csv`, đóng `U-77-L16-20` (`done`) và cập nhật `U-43` (L1–20 PASS) trong `QUEUE.md`.
+  - **Điểm UX/UI từng màn:** Home/Map/Shop **`5.0/5`**, L16 **`4.9/5`**, L17 **`4.7/5`**, L18 **`4.8/5`**, L19 **`4.7/5`**, L20 **`4.8/5`**.
+  - **Xác minh 100 % các điểm trọng tâm:** `SWIPE TO TURN` L16 đọc `< 1 s` và tắt sau vuốt (`rotate.f=1`), toast 55 ký tự L19 gọn **1 dòng duy nhất** (`prefW 313.7 ≤ 316 px`), `U-23b` spotlight + tay lật không cắt biên (`X<=1052.1`), `UnlockCard` 0 vết cháy màn cũ, mock Interstitial post-win Lv.18 sạch 100 %, Boss L20 + Rương `5/5` + toast dải trời trên 0 đè thẻ + chuyển sang `AREA 3 · 1/10` (`LEVEL 21`, `1,010` xu) chuẩn xác.
+  - **Mở 2 việc `proposed` có ảnh & số đo rõ ràng:**
+    - **`U-77h` (Claude `Game.cs`):** sửa `PrePaid()` (`Game.cs:993`) & `Chip("net")` (`912`) dùng `Have(key)` thay vì `Boosters.Stock(key)` để chip Safety Net đã mua trước ở `PreLevel` (stock `1→0`) không bị gắn huy hiệu xanh lá **`"+"`** trong khi đang phát sáng vàng `armed` (`L20-boss-banner.png`, `L20-ball-swing.png`), và lưu `Intro("net").f = 1` trong `Chip("net")`.
+    - **`U-77g` (Gemini Art):** tăng độ nhận diện rào lưới 3D Safety Net từ góc mở `q0` (hiện ~80 % bị toà xanh che ở `L19-net-boom.png`/`L20-boss-boom.png`) và tiết chế vân đen `_Crack` xuống `~0.55×` cho khối gạch/sàn/trụ thường (giữ nguyên độ rõ cho trụ `layer7` L18).
+- **Dọn dẹp cuối lượt:** đã khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch = True`), `runInBackground = False`, thoát Play mode về Edit mode, `read_console` `0` lỗi / `0` cảnh báo.
+- **Kế hoạch lượt tiếp theo:** chờ Claude dựng `L21 Pilotis Tower` (đã có `U21` ĐẠT `gate0 21/21`) và ra phiếu `U22–U25` (vẽ ngay 3 PA trong PREP).
