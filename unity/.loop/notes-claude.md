@@ -1374,3 +1374,23 @@
 - Xuất lại kiểm: **khối L17/L18/L19/L20 trùng hệt** bản trước gộp (diff JSON chỉ khác `plan`/`web`). L18 chỉ đổi `plan` đợt 3: G1:z+ giờ là trụ mặt trước G1 (i 57, z 3) thay vì mặt sau (i 56, z −7) — nhờ sửa selector ở `acb64744`; web 95.9 % (trước 97.5).
 - `git merge-tree ws-unity HEAD` sạch → relay gộp được.
 - Lượt build kiểm thêm (ngoài PREP 33/34): L18 P+B 3 đợt bằng `plan` mới (đợt 3 = `plan[6..8]` G1 trước) vài lượt, xác nhận vẫn thắng như `test-20261219-2125` (Đ2 81.3 %). Skin slot 18 không đổi (khối không đổi). Bỏ qua mục L18 ở PREP (32) — bản `P.gate` không còn.
+
+## 2026-12-19 PREP (36): `U-83` L17 dựng lại theo concept (2) của Lead — tháp 30 m (`db413ebd`, chưa Unity)
+- STATE `commit_awaiting_verdict: none`, tag `cg-good-20261219-212501-22657-25707` đã gộp (Already up to date). Report mới nhất `test-20261219-2125` PASS (L18 skin).
+- QUEUE U-83: Lead 20:4x chọn hướng (2) cho L17, "chấm L18 xong → dựng lại L17 trong PREP". Làm việc đó.
+- **Đổi:** `levels.js` L17 T = `g7uBrickHouse` (hx 4 hz 4.5 fh 5 **ns 5** → tường 25 m + mái 5 = **30 m**; `tw` gạch đỏ, mái `rc/rcD` đồng xanh, `vents [0]`), cùng chỗ (−4, −2), base T giữ `stiff-tip n 1 shove 2.5 pierTnt 3`. M1/M2/K/pad/24 TNT không đổi.
+  Đợt 2 lời giải: 4 → **8 TNT quanh M2** (`M2:z+ [0]×2 [1]×2`, `M2:x+ [0]×2`, `M2:x- [0]×2`). Lý do: điểm = 0.6 khối lượng + 0.4 (1 − cao còn đứng / cao toà cao nhất); toà cao nhất giờ 30 m (trước 45), nên mẩu trụ M2 còn đứng mất nhiều điểm hơn (4 TNT chỉ z+: 1/20 dưới 85).
+  `L17.json` xuất lại: 137 khối / 261 bond (trước 177 / 357), `plan` 12 (đợt 1 = `plan[0..3]` T:x+ [1]; đợt 2 = `plan[4..11]`). Phiếu U17 thêm ghi chú đổi concept.
+- **Web (`/tmp/cbwt/p17/final.html`):** check 0 fail; đứng yên 0 bond; far 17.8 (pad 18), farT 16.6; plan 63.5 → 95.9; spread 20 **TB 92.4 min 85.2, 20/20 thắng 2 đợt**; K **0 %** ở đường +x (6 lượt) và đường −z (T:z- rồi M1:x-, 94–95 %).
+  Sai z+ 4 TNT: OOPS 4/5 (K 5.4–94.6 %). Ca xấu giống lỗi Unity cũ: trụ góc trước T:x+ [0] ×4 đổ chéo +x+z → 62–98 %, K ≤ 0.2 %. Rải 12 TNT quanh chân hoặc 6 TNT cả mặt x+: tháp không đổ (4–7 %).
+  Thử và bỏ: M2 `brittle` (TB 77), M1+M2 brittle (79), `*` pierTnt 1 (92.3 nhưng min 82), đợt 3 thêm (không chạy vì ≥ 85 là xong màn).
+- **Skin:** `CityBackdrop` L17 (`isBreweryYard`) tô T theo key `g7uCsCore`/`g7uCsHead` (khối ClockSpire) → không còn khối đó; T giờ ăn nhánh skin chung theo bid (dòng ~2203). Việc art Gemini: skin lại T (gạch nhà ủ + mái đồng), không chặn đo gameplay.
+
+### Kế hoạch kiểm L17 (lượt build Claude, Unity MCP; refresh force + vào Play lại vì JSON cache)
+1. Compile (0 đổi C#). Mở L17 từ Home: tháp gạch 30 m mái xanh, M1 phải, M2 sau, toà xanh trước-trái; khung Plan Phone 1080×1920 trong x 0.05–0.95 y 0.10–0.90. Đứng yên 8 s: 0 bond gãy, K 0 %.
+2. **P+B 20 lượt** (Lead): đợt 1 `L.plan[0..3]`, đợt 2 `plan[4..11]` (M2 còn chỗ; không thì 8 khối M2 đứng thấp nhất). Đích **20/20 thắng, TB ≥ 90, K ≤ 5 %**, ghi số OOPS + % đợt 1 + vùng sụp (mảnh T xa nhất về phía K).
+3. Bài sai 4 TNT T:z+ [1] ≥ 5 lượt: phần lớn OOPS. Đường −z (xoay) 5 lượt: thắng, K ≤ 2 %.
+4. Lệch: còn OOPS ở đường đúng → hạ T ns 5 → 4 (25 m) trước, rồi K (−8, 9) → (−9, 10) (pad); không đạt 85 sau đợt 2 → đợt 2 thêm `M2:z- [0]`. Không thắng nổi đợt 1 tháp (T đứng) → T pierTnt 3 → 2.
+   Sau 2 lượt build vẫn < 10/10 → hướng (1) của Lead (bỏ toà xanh) + ghi NEEDS_REVIEW.
+5. Bot thường/mù (U-97) chỉ ghi số, không chặn (Lead: đo dài sau L30).
+- Pipeline: `node /tmp/cbwt/p17/var.js <tên> '<js sửa L>'` (slot 17 → `/tmp/cbwt/p17/<tên>.html`), `kp.js` đo K: `/tmp/cbwt/p19/kp.js`, chỗ còn đứng: `/tmp/cbwt/p17/probe2.js`.
