@@ -567,7 +567,10 @@ const U17w2 = [['tnt', 'M2:z+', 0, 0], ['tnt', 'M2:z+', 0, 0], ['tnt', 'M2:z+', 
 const U17 = {
   name: 'Brewery Yard', bp: 'U17', slot: 17, tier: 'N', f: 9, kind: 'scene', hero: 'T,M1,M2', heroId: 'U-U17', teaches: '',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  // 20/12 BUILD 06:1x (U-83, PREP 43 'b'): T shove 2.5 -> 6 + shoveAll (Unity-only, as L19/L20) so the tower's top goes with its shaft:
+  // Unity T:x+ 10/10 (avg 96.9, K 0 % after wave 1 in 10/10), z- way 12/12 (avg 95.8, K 0 % in 12/12; was 5/12 touched, 1 OOPS),
+  // wrong z+ still OOPS 6/6 (K 62-95 %). Web unchanged in layout; shoveAll is a deliberate web<->Unity gap (NEEDS_REVIEW).
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 6, shoveAll: 1, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
   pattern: 'ground, brick, many bombs, blue building, two right ways: a 30 m red brick brewhouse with a green copper roof, two malt houses on its right and behind it, a blue hospital in front; tip it right or back, never forward',
   parts: [
