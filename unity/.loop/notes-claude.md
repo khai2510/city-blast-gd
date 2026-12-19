@@ -1219,3 +1219,24 @@
   (4) Tia lửa ngòi ra ở đỉnh vòng dây (Plan + đếm 3-2-1); nếu lệch chỉnh `TNT_FUSE`. (5) Mép ảnh không viền đen/nháy răng cưa khi nhỏ (nếu có: bật mipmap/aniso cho `tnt.png` trong importer).
   (6) Icon HUD dock + thẻ Lose (`Overlays` 736/782) hiện hình mới, không méo (ảnh vuông 256). (7) BotBench L1–5 P+B: số không đổi (chỉ phần nhìn) — đợt 1 thắng như trước.
 - Không đạt phần hình (viền/kích cỡ) thì chỉnh hằng số, không đổi luật. Phần nhìn tinh (đèn, bóng) nếu Khai muốn thêm → Gemini sau PASS.
+
+## 2026-12-19 PREP (23): U-97 tester mù 3 trình độ trong BotBench (code, chưa compile) — `266b5b8c`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-143858-94680-23202`: Already up to date. U-92 (20), U-77f (21), U-61c (22) đã PREP; U-74 chờ Lead → lấy **U-97** (ready, Khai 11:4x).
+- **Đổi (chỉ `Editor/BotBench.cs`, không đổi màn/game):**
+  - `BotBench.StartBlind("1-15", 10, null)`: chỉ 3 hồ sơ mù × 10 lượt/màn (không casual/loigiai/cổng 2–4; vẫn chụp camera + cổng 1 nghỉ 8 s).
+    `Start(...)` 9 tham số có `blindRuns`; bản 4/8 tham số cũ không đổi hành vi (blind 0).
+  - Hồ sơ mù chỉ dùng thứ trên màn hình: khối chạm được ở góc đang nhìn, độ cao, toà nào to/cao, vật liệu cứng (`IsHard`). Không `plan`, không bid `"A"`.
+    `moi`: góc mở, đợt 1 ~60 % B (×0.85–1.15) rải đều chân tầng trệt toà to nhất (thể tích đứng), sau đó dồn hết lên cái còn đứng (như casual);
+    chỉ xoay khi đợt 1 < 60 % VÀ màn ≥ `rotFrom` (16, đã có thẻ "Swipe to turn"), hoặc khi góc này hết chỗ chạm.
+    `thuong`: mỗi đợt `BestView` (nhiều chân đứng nhất), quota `max(3, ⌈0.4B⌉)` (đợt cuối được phép: hết), dồn 3 hoặc 4 quả/chân, ưu tiên chân toà to nhất.
+    `gioi`: mỗi đợt chọn toà cao nhất đang đứng (tránh khối < 2.8 m cạnh toà xanh), khối đáy (≤ 3.2 m) cứng trước → thấp → to; khối đã bom mà còn đứng xếp cuối (nhớ);
+    xoay sang góc chạm được nhiều đích nhất (`GioiView`); dồn 4 quả/khối, quota `max(4, ⌈0.4B⌉)` nhưng giữ ≥ 3 quả (trừ khi còn ≤ 3 / đợt cuối).
+  - `expert` → `loigiai` (nhãn `Bot` trong `bots-runs.csv`, `stage`); cột `Expert` của `bots.csv` giữ tên cũ. Cổng 7 không báo "FAIL no win" khi không chạy casual/loigiai.
+  - Mọi lượt bot: `GhiChu` thêm `tg <s>` = thời gian vật lý từ lúc vào Plan tới kết quả + 1.5 s/lần chạm + 1 s/¼ vòng xoay.
+  - File mới `unity/.loop/metrics/bots-blind.csv` (1 dòng/màn × hồ sơ): Luot, Thang, Thua, TiLeThang, ThangDot1, PctTB, TNTDungTB, TNTConTB, DotTB, TgTB, KQ (`W2 W1 L-OOPS …`). `Status()` in thêm 3 dòng/màn.
+- **Kiểm ở lượt build:** (1) compile 0 lỗi/0 cảnh báo mới ở BotBench (C# 6; tên biến lambda/foreach đã rà).
+  (2) Play, `EditorApplication.isPaused = true`, `return CityBlast.Bench.BotBench.StartBlind("1", 2, null);` + `Tick(20)` tới DONE: 6 dòng `bots-runs.csv` Bot moi/thuong/gioi có `tg`, 3 dòng `bots-blind.csv`.
+  Nhìn log: thuong có `Used` chia hết cho 3/4 mỗi đợt (dồn), gioi có `v<góc>` đổi và còn ≥ 3 TNT sau đợt 1 khi B ≥ 8.
+  (3) Hồi quy: `Start("1-5", 10, 3, true)` L1 vẫn chạy, nhãn `loigiai`, số casual như cũ (cùng seed → cùng Pct).
+  (4) Chạy thật: `StartBlind("1-15", 10, null)` (ưu tiên chạy trước `"8,14"`), 30 lượt/màn → report `reports/research-<ngày>-u97.md`: bảng màn × hồ sơ (thắng/thua, tỉ lệ, đợt 1, TNT dùng/còn, đợt, tg) so dải bậc tab "Kế hoạch 100 màn"; KHÔNG đổi màn.
+  (5) Nếu hồ sơ nào "stuck"/"no target" nhiều (> 2/10 một màn): ghi màn + góc, chỉnh luật chọn trong bench (không đổi màn).
