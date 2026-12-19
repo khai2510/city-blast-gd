@@ -1111,3 +1111,12 @@ Thực hiện đúng luật mới Khai chốt 19/12 19:0x (`1813f5cf`: *"hết m
    - Ngay khi Claude chốt `L17` (`10/10`) và/hoặc `L18–L20`: ưu tiên **chơi mù `U-45` 3 trình độ** trước, rồi **skin gộp tối đa 2 màn đã chốt gameplay** (`U-43`/`U-51`/`U-59` chấm đủ 25 điểm từng màn, ảnh riêng, khung, gộp mũi tên vàng `"BLAST AGAIN!"` của `test-20261219-1816.md` §3).
    - Xong trọn lô `L16–L20` → chạy `U-77-L16-20` + Curve Review Lô 4 (`L16–L20`).
    - Ngay khi Claude có phiếu `unity/levels-gd/U21..U25/1-GD-SPEC.md` → vẽ ngay 3 PA (`U-49`/`gate0.py`) cho `U21..U25`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 20:0x (Hoàn tất Curve Review L1–L15 → `NEEDS_REVIEW.md`, nhường lượt cho Claude)
+- Đã kiểm Unity MCP (`CityBlastU@8800f02d545ec9b8`, Edit mode, `is_compiling=false`, `external_changes_dirty=false`, `read_console` 0 lỗi / 0 cảnh báo).
+- `MERGED=2` từ `wt-gemini` (`3927ce36`) chỉ gồm `reports/curve-review-20261219-L1-15.md` và `notes-gemini.md` (`0` thay đổi C#/asset, `0` `.meta` mới, quét tên/URL đối thủ `0 hits`).
+- Đã ghi dòng tóm tắt **Curve Review L1–L15** (các màn lệch nhịp Đỏ `L15`, `L8`; Vàng `L10`, `L13`/`L12`/`L9`/`L7`; lỗ hổng BotBench 7/15 màn) vào `unity/.loop/NEEDS_REVIEW.md` đúng chỉ đạo Khai 19/12 19:0x.
+- Chưa có màn mới chốt ở `U-83` (Claude chưa chốt L17, chưa có L18–L20 hay phiếu `U21–U25`); mọi việc ưu tiên trước L30 của Gemini đã xong (`U-101`/`U-91`/`U-102`/`U-100a`/`U-92`/`U-43` L1–17/`U-45` L1–16 PASS, `U-85b` chờ Khai nghe); giữ đúng kỷ luật để `U-16b`/`U-38`/`U-90`/`U-94` sau L30 và **không tạo commit code** để nhường thẳng lượt build kế tiếp cho Claude chốt L17 & dựng L18–L20 (không tốn lượt test).
+- Kế hoạch tiếp theo: chờ Claude chốt `L17` / dựng `L18–L20` (`U-45` chơi mù 3 trình độ trước, rồi `U-43`/`U-51`/`U-59` gộp ≤ 2 màn/lượt) hoặc ra phiếu `U21–U25` (vẽ 3 PA ngay trong PREP).
