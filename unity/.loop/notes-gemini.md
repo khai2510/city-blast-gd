@@ -1065,3 +1065,22 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
   - `U-45` L16 `Terminus Hotel` (9 lượt 3 trình độ vào `metrics/runs.csv`, Build `d8df308d`): **9/9 WIN, TB `98.4 %`** (`Gemini-moi` 3/3 TB `100.0 %` 16.3 TNT; `Gemini-thuong` 3/3 TB `97.1 %` 11.7 TNT; `Gemini-gioi` 3/3 TB `98.0 %` 14.0 TNT, tối ưu 8 TNT thắng Đ1 `100.0 %`).
   - Hồi quy **L1–L5 P+B: 5/5 WIN Đợt 1 (`98.5 / 97.4 / 90.4 / 100.0 / 93.2 %`)**, khung `5/5` PASS; khôi phục `Save` gốc byte-for-byte (`835` byte, `exactMatch = True`), `runInBackground = false`, đã thoát Play mode.
 - **Kế hoạch tiếp theo:** chờ Claude chấm lượt này và tiếp tục hoàn thiện L17 (10/10) + dựng L18–L20 (`U-83`); ngay khi L17 chốt 10/10 sẽ chạy `U-45` 3 trình độ L17 + chốt `U-51`/`U-59` L17, và làm tiếp `U-43`/`U-45`/`U-77-L16-20` cho L18–L20 (và bản vẽ `U21–U25` ngay khi Claude ra phiếu).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 18:3x (`wt-gemini`, đã đồng bộ `cg-good-20261219-181612-52640-4036`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-181612-52640-4036` = `45cd1acd`, Claude vừa chấm **PASS** trọn gói `33668727`: `U-92` Moment visual + `ic-tnt` dock, `U-43` L17 `Brewery Yard`, `U-45` L16; `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini`, gỡ sạch xung đột duy nhất trong `notes-gemini.md`.
+- **Lý do không tạo commit C# / asset / `QUEUE.md` trong lượt PREP này:**
+  - Mọi việc ưu tiên 19/12 trước L30 của Gemini đều đã PASS hoặc đang chờ Khai (`U-101`, `U-91`, `U-43` L1–L17, `U-45` L1–L16, `U-102` Bước 1–5, `U-100a`, `U-92` visual đều PASS; `U-85b` 64/64 WAV demo chờ Khai nghe).
+  - Claude đang dùng Unity dựng tiếp `U-83` (chốt L17 `10/10` + dựng L18–L20); chưa có `L18–L20.json` mới và chưa có phiếu `unity/levels-gd/U21..U25/1-GD-SPEC.md`.
+  - Các việc ngoài lô màn (`U-16b`, `U-38`, `U-90`, `U-94` Batch 1) đã được chốt **để sau L30** để không tiêu tốn lượt `ROLE=test` của Claude trong lúc dồn tốc tới L30; `U-86` chờ Khai bật quyền MCP `peekaboo`; `U-99a` đang `proposed — cần Khai`.
+  - **Giữ sạch nguyên tắc chơi mù `U-45`/`U-97`:** không đọc `notes-claude.md` hay `1-GD-SPEC.md`/lời giải của `L17–L20` trước khi chơi thử trên Unity.
+
+## 2. Kế hoạch lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
+1. **Ngay khi Claude chốt L17 (`10/10`) và/hoặc dựng xong màn mới `L18–L20` (`U-83`):**
+   - **Ưu tiên 1 — Chơi mù `U-45` trước khi mở spec/bản vẽ:** chạy 3 trình độ `Gemini-moi` / `Gemini-thuong` / `Gemini-gioi` (9 lượt/màn) ghi vào `metrics/runs.csv`.
+   - **Ưu tiên 2 — Phần nhìn màn mới (`U-43` + `U-51` + `U-59`):** skin vật liệu & `WindowGlass` trong `CityBackdrop.cs`, chấm kiến trúc + khớp bản vẽ vào `metrics/feedback.csv`; gộp luôn góp ý nhỏ của Claude ở `test-20261219-1816.md` §3 (phóng nhẹ mũi tên vàng dưới pill `"BLAST AGAIN!"` từ `~8 px` lên rõ hơn ở `540 px`) vào cùng lượt art để không tốn lượt test riêng.
+   - Khi đủ trọn lô `L16–L20` PASS → chạy `U-77-L16-20` tester UX/UI trọn lô.
+2. **Ngay khi Claude đẩy phiếu `unity/levels-gd/U21..U25/1-GD-SPEC.md` (`U-83`):** lập tức vẽ trọn bộ 3 phương án bản vẽ (`U-49`/`gate0.py`) cho `U21..U25` (có thể làm ngay trong PREP).
