@@ -1120,7 +1120,7 @@ namespace CityBlast
                     return MatClass.RoofTile;
                 case "brick": case "gate": case "bbrick": case "terra": case "bk": case "bkw":
                 case "g7bk": case "g7bkw": case "a1mdB": case "mdB": case "g7uChCore": case "g7uWgCore": case "g7uTwCore": case "g7uCsCore":
-                case "g7uDcCore": case "g7uDcCoreL": case "g7uFhCore":
+                case "g7uDcCore": case "g7uDcCoreL": case "g7uFhCore": case "g7uGwPier": case "g7uGwWall":
                     return MatClass.Brick;
                 case "stone": case "entab": case "ashlar": case "sand": case "lime": case "colm": case "plinth": case "slate":
                 case "g7uBkCore": case "g7uWgHead": case "g7uCsHead": case "g7uPgCore": case "g7uDcLedge": case "g7uDoCore": case "g7uFhHead": case "g7uGkPier":

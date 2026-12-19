@@ -373,6 +373,12 @@ namespace CityBlast
             {
                 show = true; txt = "Tap building to strike!"; colTxt = C.Hex("#FFE47A");
             }
+            else if (chipLive.Contains("net"))
+            {
+                show = true;
+                txt = blastArmedVisual ? "Net armed — tap BLAST!" : "Net armed — place TNT!";
+                colTxt = C.Hex("#FFE47A");
+            }
             else
             {
                 show = blastVisibleVisual && !blastArmedVisual;
