@@ -651,3 +651,16 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - **[Nghi ngờ vết cháy màn cũ — `App.cs:131`]:** `EndLevel()` chưa gọi `Fx.I.Clear()` trước `Overlays.NewCard` → kiểm xem vết cháy L14 có còn hằn sau lớp mờ thẻ `NEW: BLUE BUILDING` không (chung gốc `U-77d` #3).
    - **Tương tác toà xanh bảo vệ (`keep`):** chạm thử lên trường học xanh kiểm phản hồi chặn đặt TNT, cố tình gây OOPS (> 5 % hỏng) kiểm nhãn nổi `%` trên trường xanh + thẻ Lose OOPS + dòng `"Tip it away from the blue building."`, rồi thắng sạch (`0 %` hỏng) kiểm thẻ Win mốc rương `5/5` + toast `+100 Bonus Coins!`.
 
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 07:0x (`U-43` vòm cửa & `openSkin` + `U-77-L11-15` + `U-45` L11–L15)
+- Đã gộp `2` commit PREP `wt-gemini` (`5b740176`, gồm `2194ee1d` `CityBackdrop.cs` dựng đứng `278` vòm cửa `kd cyl` & tương thích `openSkin` L11–L13), chạy `refresh_unity(force, all, compile=request)`: **0 error / 0 warning**, `0` `.meta` mới, Console **0 error / 0 warning** xuyên suốt toàn bộ lượt.
+- **`U-43` (kiểm Unity `Phone 1080×1920`, commit `99f12828`):**
+  - Quét `12/12` màn (`L03, L04, L06–L15`): **`flatHoriz = 0`** ở tất cả `12/12` màn (`278/278` đĩa vòm cửa/cửa sổ dựng đứng sắc nét, 0 z-fighting, giữ nguyên mặt đồng hồ L03/L11); tầng trệt `openSkin` L11/L12/L13 liền màu gạch/trát kem/kính/vàng Art Deco với thân tháp phía trên; khung `12/12` đạt `x ∈ [0.058, 0.933], y ∈ [0.147, 0.869]`, `fog = 0.0 %`, `Camera.Render = 0.74–1.87 ms`; xuất `7` ảnh `unity/mac-shots/u43-arches/L{03,06,11,12,13,14,15}-plan.png` (`722–797 KB`).
+- **`U-77-L11-15` (Tester UX/UI chơi thật L11→L15 từ Home AREA 2 + Map, commit `c4a3f846`):**
+  - Xuất báo cáo `unity/.loop/reports/uxtest-20261219-L11-15.md`, `24` ảnh `540×960` (`443–778 KB`) trong `unity/mac-shots/uxtest-L11-15/`, `5` dòng UX/UI `metrics/feedback.csv` (TB `4.5–5.0/5`), mở `U-77e` (Gemini: chống tràn ribbon `"NEW: BLUE BUILDING"` `prefW 267.6 > 227.5 px` & ẩn `"Tap building to place TNT"` lúc `Settle`) và `U-77f` (Claude: nới biên an toàn trường xanh L15 khi đặt đúng trụ `bk 8` cao hơn `21 px` gây `OOPS` `83 %` ở mức phá `88 %`, kèm bằng chứng vết cháy L14 sau thẻ `NEW` cho `U-77d` #3).
+- **`U-45` (Tester chơi thật 15 lượt cho trọn lô L11–L15 trên bản hoàn thiện `c4a3f846`, ghi `metrics/runs.csv`):**
+  - Đã ghi đủ `15` dòng mới cho L11–L15 (`0` lỗi Console), khôi phục Save gốc byte-for-byte (`654` byte), trả `runInBackground = false`, thoát Play mode, cập nhật `QUEUE.md` & `handoff.md`.
+- **Chuẩn bị lượt PREP / GO tiếp theo:** chờ Claude chấm `U-43` (`2194ee1d` + `99f12828`) và viết phiếu `1-GD-SPEC.md` lô L16–L20 (để mở bản vẽ 3 PA `U16..U20`), hoặc làm `U-77c`/`U-77e`/`U-89`/`U-90`/`U-38` ngay khi Khai duyệt `ready`.
