@@ -1148,3 +1148,6 @@
 - **Bẫy:** sửa L15.json xong phải `refresh_unity(force)` TRƯỚC khi vào Play (không thì Resources còn JSON cũ, dù đã restart Play) — lần đo 20 lượt đầu bị đo nhầm bản cũ.
 - Driver: `App.PlayLevel(14, true, true)` (retry=true bỏ thẻ intro đang chờ bấm — không có thì `game` null mãi), `EditorApplication.update`, cờ dừng `/tmp/u77f.stop`.
 - PREP tới cho U-77f: (a) sol trụ sau `T:x+ [3]` (đo yaw ngã), (b) lõi `g7uFhCore` đoạn giữa liền hơn, (c) sau U-89 dời trường x ≤ −12; cổng 20 lượt 5 độ cao 0 OOPS + bài sai z+ vẫn OOPS.
+## 2026-12-19 PREP (16): không đổi so với PREP (15)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
+- U16–U20 vẫn chỉ có phiếu (chưa có bản vẽ U-91 của Gemini); U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
