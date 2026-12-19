@@ -5,7 +5,7 @@
 // - Hand-painted prop atlas (1 batched draw call + 1 contact-shadow draw call): wooden fence, street lamps,
 //   construction props (mixer, brick pallets, timber, cinder stacks, sand pile, wheelbarrow, dumpster, cabin,
 //   striped barricades, cones), park benches, fire hydrants, taxis, vans, lush bushes & double tree line
-// - Stylized 3D spectators safely behind the back fence + distant pastel neighborhood houses + drifting 3D clouds
+// - Stylized 3D spectators safely behind the back fence + distant pastel neighborhood houses (U-101: clouds live only in CitySkyBand)
 // Zero physics, zero colliders, zero scoring impact, strict pillar-sightline clearance (+/-45 deg).
 using System.Collections.Generic;
 using UnityEngine;
@@ -53,7 +53,7 @@ namespace CityBlast
         GameObject root;
         Mesh cubeMesh, icoMesh;
         Texture2D blobTex;
-        Material matBase, matSkyBand, matHorizonMeadow, matSandPad, matRoad, matSidewalk, matAtlas, matBlob, matCloud;
+        Material matBase, matSkyBand, matHorizonMeadow, matSandPad, matRoad, matSidewalk, matAtlas, matBlob;
         Material matSkin, matDarkPants, matHelmetYel, matHelmetWht, matHouseTrim, matHousePlinth, matHouseDoor, matHouseWin;
         Shader windowGlassShader;
         readonly List<Material> jacketMats = new List<Material>();
@@ -69,7 +69,6 @@ namespace CityBlast
         readonly Dictionary<Material, Material> fragMatCache = new Dictionary<Material, Material>();
         readonly List<GameObject> dynamicPieces = new List<GameObject>();
         readonly List<Mesh> ownedMeshes = new List<Mesh>();
-        readonly List<Transform> cloudNodes = new List<Transform>();
 
         Sim activeSim;
         float curPadX, curPadZ, curPadR, curLotR, curFootR, curYaw;
@@ -142,8 +141,7 @@ namespace CityBlast
             matBlob.mainTexture = blobTex;
             matBlob.color = new Color(0.28f, 0.18f, 0.09f, 0.34f);
 
-            // 5) Stylized 3D spectator, neighborhood house & cloud materials (HybridCasualToy instanced)
-            matCloud = new Material(Shader.Find("Unlit/Color")) { color = new Color32(0xFA, 0xFD, 0xFF, 255) };
+            // 5) Stylized 3D spectator & neighborhood house materials (HybridCasualToy instanced)
             matSkin = MakeMat(new Color32(0xF6, 0xC8, 0xA2, 255), null, Vector2.one);
             matDarkPants = MakeMat(new Color32(0x2E, 0x3A, 0x52, 255), null, Vector2.one);
             matHelmetYel = MakeMat(new Color32(0xFF, 0xC6, 0x24, 255), null, Vector2.one);
@@ -287,17 +285,6 @@ namespace CityBlast
                         fr.mr.sharedMaterial = fMat;
                 }
             }
-
-            // Gentle cloud drift (paused when Reduce motion is enabled)
-            if (cloudNodes.Count > 0 && !Save.D.rm)
-            {
-                float dt = Time.unscaledDeltaTime;
-                for (int i = 0; i < cloudNodes.Count; i++)
-                {
-                    var ct = cloudNodes[i];
-                    if (ct != null) ct.RotateAround(root.transform.position, Vector3.up, (0.35f + (i % 3) * 0.14f) * dt);
-                }
-            }
         }
 
         void ClearDynamic()
@@ -308,7 +295,6 @@ namespace CityBlast
             for (int i = 0; i < ownedMeshes.Count; i++)
                 if (ownedMeshes[i] != null) Destroy(ownedMeshes[i]);
             ownedMeshes.Clear();
-            cloudNodes.Clear();
             PropCount = 0;
         }
 
@@ -624,16 +610,7 @@ namespace CityBlast
             // 6) U-36b: Clean batched 6-archetype low-poly neighborhood & town rows (true pitched/hipped/mansard roofs,
             //    framed reflective windows on front & sides, doorways, awnings, cornices, ~14 draw calls total vs ~360 before!)
             BuildNeighborhoodBatches(ToWorld, roadRot, vTrees, curLotR, NextF);
-
-            // 7) Subtle 3D puffy clouds floating high in the sky
-            float cloudR = Mathf.Max(115f, curLotR * 3.8f);
-            for (int i = 0; i < 6; i++)
-            {
-                float ang = curYaw + (i - 2.5f) * 0.55f;
-                float cy = 54f + (i % 3) * 9f;
-                Vector3 cp = new Vector3(Mathf.Sin(ang) * cloudR, cy, Mathf.Cos(ang) * cloudR);
-                SpawnCloud(cp, NextF(1.0f, 1.55f));
-            }
+            // U-101: 3D flying icosphere clouds removed; painted clouds remain cleanly inside distant CitySkyBand.
         }
 
         void SpawnSpectator(Vector3 pos, Quaternion facing, int idx)
@@ -2226,19 +2203,6 @@ namespace CityBlast
         }
 
         static Color Hex32(byte r, byte g, byte b) { return new Color32(r, g, b, 255); }
-
-        void SpawnCloud(Vector3 pos, float scale)
-        {
-            var g = new GameObject("Cloud");
-            g.transform.SetParent(root.transform, false);
-            g.transform.localPosition = pos;
-            dynamicPieces.Add(g);
-            cloudNodes.Add(g.transform);
-
-            AddChild(g.transform, icoMesh, new Vector3(0f, 0f, 0f), new Vector3(8.5f, 3.8f, 5.2f) * scale, matCloud, false, false);
-            AddChild(g.transform, icoMesh, new Vector3(-5.2f, -0.7f, 0.4f) * scale, new Vector3(5.6f, 2.9f, 4.2f) * scale, matCloud, false, false);
-            AddChild(g.transform, icoMesh, new Vector3( 5.4f, -0.5f, -0.3f) * scale, new Vector3(6.2f, 3.1f, 4.4f) * scale, matCloud, false, false);
-        }
 
         void AddChild(Transform parent, Mesh mesh, Vector3 pos, Vector3 scale, Material mat, bool castShadow = true, bool recvShadow = true)
         {
