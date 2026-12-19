@@ -1402,3 +1402,21 @@
 - Sau commit: ws-unity có lượt build `b0e52c9a` (đang chấm, chưa vào tag → không gộp): L17 bản 45 m đo bằng plan đúng **6/10**, và "hướng đổ Unity ngẫu nhiên khi TNT gần tâm trụ" (L19/L20). Bản 30 m này thay L17 đó; nếu đường +x vẫn đổ lệch, thử đặt TNT về mép x+ của trụ giữa (driver chạm theo `plan`, xem report `research-20261219-u83-L17-L20-unity.md` §1) trước khi đổi bố cục.
 - `git merge-tree ws-unity HEAD`: xung đột **chỉ `notes-claude.md`** (hai bên cùng nối cuối file sau PREP 35) → lượt build (WTCONFLICT=1) giữ cả hai đoạn: BUILD 22:3x của ws-unity rồi PREP (36) này.
 - Commit phiếu **U21 Pilotis Tower** (`7cc24e65`, viết ở phiên PREP 22:2x, chưa commit) + README bảng lô L21–25 (mới L21). Chỉ tài liệu, không có gì compile. Gemini (đang idle chờ phiếu U21–25) có thể vẽ 3 PA U21. L22–L25 chưa viết: để PREP sau, ưu tiên sau khi L17/L19/L20 đạt trên Unity (Lead: lô trước PASS mới làm lô kế).
+
+## 2026-12-20 PREP (37): `U-83` L19/L20 chống đổ ngược về toà xanh (`e886dfc9`, chưa Unity)
+- STATE (repo chính): `commit_awaiting_verdict: 3756d9db` (L17 dời K, chờ Gemini chấm) → KHÔNG gộp ws-unity; gộp tag `cg-good-20261219-230239-780-9636` (`9228cd21`, xung đột chỉ notes: giữ cả đoạn BUILD 22:3x và PREP 36). L17 không đụng (đang chờ chấm).
+- **Chẩn đoán (đọc `Sim.cs` Blast/Push/Go):** `Push` cho mọi khối trong bán kính một xung hướng ra xa TNT. TNT ở mặt z− (L20) / x+ (L19) của trụ nên xung đẩy thân tháp về **phía ngược** hướng đổ đúng (L20: về +z = về K), còn `shove` của luật tip (+ 0.2 s, chỉ vào deck) đẩy hướng đúng. Hai lực ngang ngửa → hướng đổ phó mặc nhiễu PhysX (đúng như report `research-20261219-u83-L17-L20-unity.md` §3). Web tất định, kể cả thêm nhiễu vận tốc ±0.5 m/s mọi khối sau BLAST (`/tmp/cbwt/p20/kpj.js`, `JIT=1.0`) vẫn 6/6 đúng hướng K 0 → web không tái hiện, chỉ kiểm "không hỏng".
+- **Đổi (`levels.js` + xuất lại JSON):**
+  - L20: W1/W2 `shove` 2.5 → **4** (JSON chỉ đổi `groups[].shove`, khối/bond/plan y nguyên). Web plan 98.8 %, spread 20 TB 97.1 min 95.8, K 0; đổ sai z+ 4 TNT/tháp: OOPS 3/3.
+  - L19: T `shove` 2.5 → **4**, T z −3 → **−4.5** (thẳng hàng hai kho, xa K thêm 1.5 m; plan dời theo). Web plan 98 %, spread 20 TB 96.8 min 94.2, far 17.9 (pad 18).
+- **Dự phòng đã xuất sẵn** (`/tmp/cbwt/exp-p37/<tên>/Lxx.json`, chép đè vào `Assets/Resources/Levels/` rồi refresh force + vào Play lại; nếu chọn thì sửa `levels.js` cho khớp rồi commit):
+  `v20s6` (W shove 6, web 98.5 %), `v20n3` (lòng nhà thờ N ns 4 → 3, thấp ~5.5 m, shove 4; web 98.2 %, 188 khối), `v19wn2` (kho W ns 3 → 2 + T như bản chính; web 96.5 %, 133 khối).
+### Kế hoạch kiểm (lượt build Claude, Unity MCP; refresh force + vào Play lại vì JSON cache)
+1. Compile (0 đổi C#). Console sạch.
+2. **L20** P+B `plan` (8 TNT z− hai tháp, Đ1) ≥ 10 lượt: đích 10/10 thắng, TB ≥ 90, K ≤ 5 %. Ghi hướng ngọn mỗi tháp (z Unity dương = đúng, về nhà thờ). Đổ sai z+ ≥ 5 lượt: phải OOPS đa số.
+   Còn OOPS → thử `v20s6`; vẫn OOPS mà tháp ngả về sau rồi bật lại (đè lòng nhà thờ không sập) → `v20n3`. Mỗi bản ≥ 10 lượt.
+3. **L19** P+B `plan` (4 TNT T:x+ [1]) **không Net** ≥ 10 lượt và **có Net** ≥ 5 lượt. Đích phiếu: có Net 10/10, K ≤ 1 %; không Net K 1–5 %, OOPS 2–4/10. Ghi T đổ lệch z hay kho bị đẩy sang K.
+   Kho vẫn ngã sang K → `v19wn2`. Khung Plan L19 (T dời 1.5 m về −z JSON) vẫn trong x 0.05–0.95 y 0.10–0.90.
+4. Nếu `shove` 4 cứu được L19/L20 thì L17 (nếu còn OOPS sau chấm) dùng cùng cách: T `shove` 2.5 → 4 trước khi dời bố cục.
+5. L18: driver thêm đợt dự phòng "khối chủ còn đứng thấp nhất" thay vì sửa `plan` (report §4).
+- Pipeline: `node /tmp/cbwt/pv/var.js <slot> <tên> '<js sửa L>'` → `/tmp/cbwt/pv/<tên>.html`; check/spread/export như cũ với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; tâm khối sau đổ `/tmp/cbwt/p20/dir.js`.
