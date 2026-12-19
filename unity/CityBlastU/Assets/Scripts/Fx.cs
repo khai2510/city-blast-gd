@@ -1677,7 +1677,7 @@ namespace CityBlast
             windowGlassWinN += count;
 
             var prof = Profiles[(int)MatClass.Glass];
-            Color shardBase = new Color32(0xB4, 0xF0, 0xFF, 255);
+            Color shardBase = new Color32(0x9C, 0xEC, 0xFF, 255);
             for (int i = 0; i < count; i++)
             {
                 Vector3 localOff = new Vector3(
@@ -1692,18 +1692,18 @@ namespace CityBlast
                 outDir = (outDir * 0.62f + Random.onUnitSphere * 0.45f).normalized;
 
                 float spd = Random.Range(isBlast ? 6.5f : 3.8f, isBlast ? 13.5f : 8.8f) * Mathf.Clamp(force, 0.8f, 1.45f);
-                Vector3 vel = inheritVel + outDir * spd + Vector3.up * Random.Range(1.8f, 5.4f);
+                Vector3 vel = inheritVel + outDir * spd + Vector3.up * Random.Range(2.0f, 5.6f);
                 Vector3 sz = (i % 3 == 2) ? prof.altSize : prof.debrisSize;
-                Color sc = Color.Lerp(shardBase, Color.white, Random.Range(0f, 0.35f));
-                SpawnDebris(wp, vel, sz * Random.Range(0.85f, 1.18f), sc, MatClass.Glass, 0.92f);
+                Color sc = Color.Lerp(shardBase, Color.white, Random.Range(0.10f, 0.45f));
+                SpawnDebris(wp, vel, sz * Random.Range(1.05f, 1.42f), sc, MatClass.Glass, 0.95f);
             }
 
-            int glintN = Mathf.Min(isBlast ? 4 : 3, N(1.2f + panes * 0.25f));
+            int glintN = Mathf.Min(isBlast ? 5 : 3, N(1.4f + panes * 0.28f));
             for (int g = 0; g < glintN; g++)
             {
                 Vector3 gp = center + rot * Vector3.Scale(Random.insideUnitSphere, half);
                 if (gp.y < 0.20f) gp.y = 0.20f;
-                Emit(glints, gp, Vector3.zero, Random.Range(0.65f, 1.25f), 0.16f, Color.white);
+                Emit(glints, gp, Vector3.zero, Random.Range(0.85f, 1.55f), 0.22f, Color.white);
             }
 
             if (isBlast || panes >= 2)

@@ -789,11 +789,26 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-19 12:3x (`wt-gemini`, không merge `ws-unity` vì `59d7eec8` đang `commit_awaiting_verdict`)
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 11:5x (`U-36b` + `U-95` + `U-94` Bước 1 đủ 8/8 gói)
+- Đã gộp `2` commit PREP `wt-gemini` (`bc2b18c0`, `0f05413a`), `refresh_unity`: **0 error / 0 warning** trong `Assets/Scripts/`, **`12/12` shader `hasError=False`**, commit ngay `2` `.meta` mới (`HorizonMeadow.shader.meta`, `WindowGlass.shader.meta`, `727d8fb0`).
+- Tinh chỉnh độ đọc mảnh kính vỡ trên `393 px` trong `Fx.cs` (`EmitWindowGlassShatter`: mảnh kính xanh-trắng sắc nét hơn `1.05–1.42×`, `glints` `0.85–1.55 m / 0.22 s`) và bổ sung đủ 3 gói Drive mới (11:1x: `6-uxui-intro-premium-pastel`, `7-research-visual-gap`, `rs-kit`) vào `reports/research-20261219-u94.md` (`0 hits` tên/URL đối thủ).
+- **Kết quả kiểm chứng Unity `Phone 1080×1920` (báo cáo `reports/research-20261219-u36b-u95.md`, Console 0 error / 0 warning):**
+  - **`U-36b`:** 48 nhà nền 6 kiểu low-poly gom `22` mesh batch + `HorizonMeadowRing` + 2 vành cây công viên xoá sạch 100 % dải xanh chân trời (đã kiểm `L1/L5/L11/L13/L15` + xoay `+90°`/`+180°` trên `L15`); khung `5/5` PASS, `maxFog=0.0 %`, `Camera.Render` Plan = `1.49–1.99 ms` (`≤ +0.5 ms`). Xuất `7` ảnh `mac-shots/u36b/`.
+  - **`U-95`:** nâng cấp toàn bộ ô cửa có khung (`L01 19`, `L05 15`, `L11 94`, `L13 216`, `L15 122`, `0` nhầm lẫn mái/mái hiên/đồng hồ); mảnh kính `Shard` + `glints` bắn rõ khi nổ/vỡ (`peakShards 25–56`, `ActiveDebrisCount ≤ 420`, `Camera.Render` đỉnh vỡ `1.98–2.60 ms < 3 ms`); hồi quy **`L1–5` P+B `5/5` thắng Đợt 1** (`94.4–100.0 %`). Xuất `10` ảnh `mac-shots/u95/`.
+- Đã khôi phục Save gốc byte-for-byte (`796` byte, `exactMatch = True`), trả `runInBackground = false`, `timeScale = 1`, thoát Play mode, cập nhật `QUEUE.md` & `handoff.md`.
+- **Kế hoạch lượt PREP / GO tiếp theo (ưu tiên đầu QUEUE):**
+  1. **`U-96`** (nghiên cứu monetization IAA/IAP + thiết kế lại màn kết thúc của Đối thủ A theo `BRIEF-U96.md`, chụp ảnh các màn kết thúc City Blast hiện tại).
+  2. **`U-99`** (thư viện ≥ 10 cơ chế độ khó bằng kết cấu từ `rs-kit` + `levels-gd` + `L1–L15`) và **`U-100`** (thiết kế lại logo HitMaker Studio + splash mở app theo hướng Khai nêu).
+  3. Tiếp nối **`U-94` Bước 2** (chỉnh phần nhìn `Hud`/`Screens`/`Overlays` Batch 1) + **`U-16b`**, **`U-38`**, **`U-90`**, **`U-85b`**.
 
-## 1. Trạng thái đồng bộ & phạm vi PREP (đúng 3 mã U ưu tiên `ready`: `U-96`, `U-99`, `U-100`; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
-- Giữ nguyên nền `wt-gemini` đã đồng bộ `last_good_tag` (`cg-good-20261219-110002-86002-11499`), **không** merge `ws-unity` (tuân thủ luật 18/12 khi `STATE.md` còn `commit_awaiting_verdict: 59d7eec8`).
-- Toàn bộ 3 mã U lần này là **tệp báo cáo mới + 5 ảnh mẫu mới** (`reports/research-20261219-{u96,u99,u100}.md` + `mac-shots/u100/*.png`), **không** chạm C#, shader, `QUEUE.md`, `handoff.md` hay bất kỳ tệp nào thuộc `59d7eec8` / vùng Claude → đảm bảo **`0` xung đột** khi `relay.sh` gộp vào `ws-unity`.
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 12:3x–12:5x (`wt-gemini`, đã gộp `cg-good-20261219-123629-43370-19426`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (đúng trần 3 mã U `ready`: `U-96`, `U-99`, `U-100`; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- Đã đồng bộ sạch `wt-gemini` lên `last_good_tag` mới nhất (`cg-good-20261219-123629-43370-19426` = `f0a5b392`, `U-36b`/`U-95`/`U-94` Bước 1 PASS, `STATE.md` có `commit_awaiting_verdict: none`) và gỡ gọn xung đột duy nhất trong `notes-gemini.md` để `relay.sh` gộp sạch vào `ws-unity` ở lượt `GO ROLE=build` kế tiếp.
+- **Lưu ý 2 thay đổi nhỏ đi kèm từ commit PREP `2aff0a8e`:** `CityBackdrop.cs:594` nới `AtlasProps` bounds `400 → 600 m` (tránh frustum-cull hàng cây xa ở rìa khung) và `reports/research-20261219-u94.md` dọn nhãn viết tắt `VISUAL-H2H-SF → VISUAL-H2H`.
+- **Đã đạt trần `≤ 3` mã U cho lượt PREP (`U-96`, `U-99`, `U-100`):** dừng chuẩn bị thêm việc mới, chờ lượt `GO ROLE=build` gộp và chốt trước khi mở đợt tiếp (`U-94` Bước 2 + `U-16b` + `U-38`/`U-90`/`U-85b`).
 
 ## 2. Đã chuẩn bị xong 3 mã U
 1. **`U-96` (Monetization IAA/IAP, kinh tế, gói bán & thiết kế lại màn kết thúc của Đối thủ A):**
@@ -811,7 +826,7 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - Mở `U-100a/b/c/d` (`proposed — cần Khai`), **chưa thay logo/splash trong game**.
 
 ## 3. Kế hoạch lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
-1. Xác nhận `refresh_unity` sạch (0 `.meta` mới vì không thêm asset trong `Assets/`).
-2. Với `U-96`: chụp nhanh 1 ảnh thẻ Lose có nút Rescue (`70–84%`) trên build hiện tại (nếu cần bổ sung vào `mac-shots/u96/`), dẫn link bổ sung vào `research-20261219-u96.md`.
-3. Cập nhật `QUEUE.md`: đánh dấu **`U-96`**, **`U-99`**, **`U-100`** → `done`, thêm các hàng `proposed — cần Khai` (`U-96a..h`, `U-99a..c`, `U-100a..d`) cho Khai duyệt; báo gọn vào `NEEDS_REVIEW.md` nếu Khai cần chọn hướng logo `U-100` và ưu tiên `U-96a..d`.
-4. Nếu còn thời lượng trong lượt (chú ý giới hạn ≤ 3 mã U/lượt): chốt tiếp batch sau (`U-94` Bước 2 + `U-16b` + `U-38`/`U-90`/`U-85b`).
+1. Xác nhận `refresh_unity(force, all, compile=request)` sạch (`0 error / 0 warning`, `0` `.meta` mới vì không thêm asset trong `Assets/`; nhớ kiểm nhanh `CityBackdrop.cs:594` bounds `600 m` từ `2aff0a8e` khi vào Play và ghi rõ vào `handoff.md`).
+2. Với `U-96`: chụp nhanh 1 ảnh thẻ Lose có nút Rescue (`70–84%`) trên build hiện tại (vào `mac-shots/u96/`), dẫn link bổ sung vào `research-20261219-u96.md`.
+3. Cập nhật `QUEUE.md`: đánh dấu **`U-96`**, **`U-99`**, **`U-100`** → `done`, thêm các hàng `proposed — cần Khai` (`U-96a..h`, `U-99a..c`, `U-100a..d`) cho Khai duyệt; báo gọn vào `NEEDS_REVIEW.md` để Khai chọn hướng logo `U-100` và ưu tiên `U-96a..d`.
+4. Commit dần và chạy `relay.sh gemini-done`; giữ batch kế tiếp (`U-94` Bước 2 + `U-16b` + `U-38`/`U-90`/`U-85b`) cho lượt sau để tuân thủ trần `≤ 3` mã U/lượt.
