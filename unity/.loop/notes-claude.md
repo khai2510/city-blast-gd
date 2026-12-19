@@ -1407,6 +1407,23 @@
 - Lượt kế (L17): đo bài sai 4 TNT T:z+ (còn OOPS không?) + đường −z; driver thêm đợt 3 thông minh hơn (chân phần còn đứng cao nhất, 4 TNT dồn 1 trụ) để xác nhận 4 lượt quá plan xong được. Rồi L19/L20 theo report 19/12 §4.
 - ⚠ `execute_code replay` theo index: history đánh số cả lệnh đọc trạng thái → replay nhầm driver làm chạy 2 driver cùng lúc. Đọc trạng thái bằng `execute` mới.
 
+## 2026-12-20 PREP (42): gộp `cg-good-20261220-043649-780-7337` + 4 bản dự phòng L19 theo 4 hướng Lead (chỉ /tmp, 0 đổi game)
+- STATE repo chính: `commit_awaiting_verdict: none` → gộp tag (U-43 rào Net 3D + skin L19 của Gemini). Không xung đột. Bản đo L17 bài sai/−z (`45a0a62f`) còn ở ws-unity, chưa vào tag → wt chưa có.
+- NEEDS_REVIEW L19 (03:5x) chưa có Lead trả lời. Để lượt build khỏi mất thời gian dựng, xuất sẵn cả 4 hướng report `research-20261220-u83-L19-unity-b2.md` §3 trên nền bản chính `s6allk10` (`f6100b14`: T shove 6 + `shoveAll`, K z 10, kho ns 2):
+  | bản | đổi | web check | plan | kp có Net 4 lượt (pct / K %) |
+  |---|---|---|---|---|
+  | `a` | K `floors` 3 → 2 (124 khối / 237 bond) | 0 fail, đứng yên 0 | 98.2 | 95.8–98.5 / ≤ 0.4 |
+  | `b` | T `hs` 33 → 25 (đỉnh T 38 → 30 m) | 0 fail, đứng yên 0 | 95.0 | 92.9–96.3 / 0 |
+  | `c` | K z 10 → 12, pad r 18 → 19 | 0 fail, đứng yên 0 | 98.3 | 97.5–98.7 / ≤ 0.3 |
+  | `d` | W1/W2 bỏ `brittle` | 0 fail, đứng yên 0 | 97.6 | 97.6–98.7 / ≤ 0.3 |
+  File: `/tmp/cbwt/exp-p42/<a|b|c|d>/L19.json` (web: `/tmp/cbwt/pv/p42<x>.html`). Web tất định nên không phân biệt được OOPS; chỉ chứng minh "không hỏng".
+### Kế hoạch kiểm (lượt build, chỉ khi Lead đã chọn hướng L19; chưa chọn thì làm L17/L18 như PREP 41)
+1. Chép `/tmp/cbwt/exp-p42/<x>/L19.json` đè `Assets/Resources/Levels/L19.json`, refresh force + vào Play lại (JSON cache).
+2. Khung Plan Phone 1080×1920: `c` dời K 2 m về camera → đo y dưới ≥ 0.10; `b` đo lại x/y (tháp thấp hơn).
+3. P+B `plan` có Net ≥ 10 lượt (đích 10/10, TB ≥ 90, K ≤ 1 %), không Net ≥ 5 lượt (ghi OOPS). Ghi nguồn đập K như report b2.
+4. Đạt → sửa `levels.js` L19 khớp (a: `keeps[0].floors: 2`; b: `T.hs: 25`; c: `keeps[0].z: 12`, `pad.r: 19`; d: bỏ `brittle: 1` ở W1/W2), xuất lại bằng exporter (phải trùng byte file /tmp), commit `unity: [U-83] L19 …`, cập nhật comment màn.
+5. Lead cho phép thử nhiều hướng: thứ tự `c` → `d` → `a` → `b` (ít đổi concept nhất trước; `b` đổi dáng tháp → cần Gemini xem lại skin).
+
 ## 2026-12-20 PREP (41): gộp `cg-good-20261220-034615-780-636`, không có việc chuẩn bị được (0 đổi game)
 - STATE repo chính: `commit_awaiting_verdict: none` → gộp tag (L19 `s6allk10` 17/20 đã PASS chấm, Gemini xác nhận 25/30). Không xung đột. Đoạn này đặt trước PREP 40 để không đụng đoạn BUILD ws-unity nối cuối file.
 - Việc Claude: U-83 L19 chờ Lead chọn concept (NEEDS_REVIEW 03:5x); L17 bài sai T:z+ / đường −z và L18 đợt dự phòng driver đều cần Unity → lượt build. Còn lại như PREP 40.
