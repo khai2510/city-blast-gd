@@ -4,6 +4,11 @@ Chặng: gạch + gỗ. Bậc: **Thường** (tab "Kế hoạch 100 màn": L17 k
 Thay `L17.json` "Guild Square" (web cũ, bậc N, 14 TNT, ftip "Tip each house away from the blue."; Unity sweep LOSE 56.6 % OOPS 7.7 %).
 Luật: toà trên đất, chắc, nhiều bom; phê. Dải N: bot thường 80–90 %, TNT dùng 70–80 % (U-71: còn dư bom rộng tay trước Khó).
 
+> **Đổi concept (Lead 19/12 20:4x, hướng (2); dựng PREP 19/12 (36)):** tháp T không còn là `g7uClockSpire` 45 m mà là nhà ủ gạch cao
+> (`g7uBrickHouse` 5 tầng × 5 m + mái = **30 m**, mái đồng xanh + chóp thông gió), 8 × 9 m ở (−4, −2). Toà xanh giữ (−8, 9), M1/M2 không đổi.
+> Lý do: trên Unity thân 45 m vỡ quanh chân, mảnh tới toà xanh (gộp 42/50, report `research-20261219-u83-L16-L17.md` §5–§9).
+> Lời giải mẫu: đợt 1 4 TNT T:x+ [1]; đợt 2 8 TNT quanh M2 (z+ [0] [1], x+ [0], x− [0]) = 12/24. Các số 45 m ở dưới là bản cũ.
+
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|

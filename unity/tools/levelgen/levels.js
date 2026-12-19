@@ -555,21 +555,23 @@ const U16 = {
   u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L16: the lesson pier is on the hidden z- face (turn the view, by design)' }
 };
 // U-83 L17 Brewery Yard (spec unity/levels-gd/U17, PA1; normal tier, revises turning (L16) + the blue building (L15); 24 TNT, sample ~7).
-// The L11 / L16 tower recipe as a red brick brewhouse T with a green copper lantern (g7uClockSpire P.copper), two brick malt houses with
-// kiln vents: M1 on its +x side (seen at the opening view), M2 on its -z side (behind it), and a blue building K (keep6, web types: school | hospital only) in front (+z).
-// Two right ways: four TNT on T's x+ mid pier lay it on M1 (then four on M2's front piers), or on the z- mid pier lay it on M2 (then M1).
+// Lead 19/12 20:4x concept (2): the brewhouse T is the malt-house recipe made tall (g7uBrickHouse, 5 x 5 m storeys + gable = 30 m, a green
+// copper roof + kiln vent), not the 45 m g7uClockSpire: on Unity the 45 m shaft broke round its feet and its debris reached the blue
+// building (best 42/50, report research-20261219-u83-L16-L17.md §5-§9). Two brick malt houses with kiln vents: M1 on its +x side (seen at the opening view), M2 on its -z side (behind it), and a blue building K (keep6, web types: school | hospital only) in front (+z).
+// Two right ways: four TNT on T's x+ mid pier lay it on M1 (then eight round M2), or on the z- mid pier lay it on M2 (then M1).
 // The malt houses take 2 TNT a pier (pierTnt 2). The blue building has three storeys (two: T fell over it, OOPS 0/2).
 // TNT on the z+ face (the arched front, the nicest) drops it on the blue building: OOPS.
 const U17w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
-const U17w2 = [['tnt', 'M2:z+', 0, 0], ['tnt', 'M2:z+', 0, 0], ['tnt', 'M2:z+', 0, 1], ['tnt', 'M2:z+', 0, 1]];
+const U17w2 = [['tnt', 'M2:z+', 0, 0], ['tnt', 'M2:z+', 0, 0], ['tnt', 'M2:z+', 0, 1], ['tnt', 'M2:z+', 0, 1],
+  ['tnt', 'M2:x+', 0, 0], ['tnt', 'M2:x+', 0, 0], ['tnt', 'M2:x-', 0, 0], ['tnt', 'M2:x-', 0, 0]];
 const U17 = {
   name: 'Brewery Yard', bp: 'U17', slot: 17, tier: 'N', f: 9, kind: 'scene', hero: 'T,M1,M2', heroId: 'U-U17', teaches: '',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
   base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
-  pattern: 'ground, brick, many bombs, blue building, two right ways: a red brick brewhouse tower with a green copper lantern, two malt houses on its right and behind it, a blue hospital in front; tip it right or back, never forward',
+  pattern: 'ground, brick, many bombs, blue building, two right ways: a 30 m red brick brewhouse with a green copper roof, two malt houses on its right and behind it, a blue hospital in front; tip it right or back, never forward',
   parts: [
-    { id: 'T', kind: 'g7uClockSpire', x: -4, z: -2, hx: 4.0, hz: 4.5, cols: 4, hs: 33, hh: 5, rh: 7, copper: 1, bg0: 221 },
+    { id: 'T', kind: 'g7uBrickHouse', x: -4, z: -2, hx: 4.0, hz: 4.5, fh: 5.0, ns: 5, bg: 221, tw: 0xB0553A, rc: 0x4E8A76, rcD: 0x3E7262, vents: [0] },
     { id: 'M1', kind: 'g7uBrickHouse', x: 9.5, z: -2, hx: 4.0, hz: 5.0, fh: 5.0, ns: 2, bg: 223, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828, vents: [0] },
     { id: 'M2', kind: 'g7uBrickHouse', x: -4, z: -11.5, hx: 5.0, hz: 2.5, fh: 5.0, ns: 2, bg: 224, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, vents: [-2, 2] }
   ],
@@ -582,6 +584,10 @@ const U17 = {
   // diagonally onto the blue building; the back pier [2] was worse, 2/4 OOPS). 19/12 18:3x: M1 out to x 9.5 (gap 5.5 m) and the blue
   // building to (-8, 9), left of the diagonal path (a z+ wrong-way fall still lands on it: web OOPS 3/3) -> Unity 18/20 (was 8/10);
   // tried and dropped: T shove 1.5 (6/10), K (-5.5, 12) (8/10), T chp 12 (8/10) — WIP, see reports/research-20261219-u83-L16-L17.md §5;
+  // 19/12 PREP (36): T = 30 m brick brewhouse (concept (2)). Web: wave 1 61-66 %, K 0 %; wrong z+ 4 TNT OOPS 4/5 (K 5-95 %); back way
+  // (T:z- then M1:x-) 94-95 %; front corner pier T:x+ [0] falls diagonally +x+z: 62-98 %, K <= 0.2 %. The score's height term is now
+  // over 30 m (not 45), so a malt-house stub left standing costs more: wave 2 = M2:z+ [0] [1] + M2:x+/x- (8 TNT; 4 on z+ only: 1/20
+  // under 85). Spread 20: avg 92.4, min 85.2, 20/20 wins in two waves.
   // M2:z+ [0] [1] = the back malt house's two front piers (seen once T is down)
   sol: U17w1.concat(U17w2), solW: [U17w1, U17w2],
   pad: { dx: 0, dz: 1, r: 18 },
