@@ -846,3 +846,16 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - **Kế hoạch PREP / GO tiếp theo (theo ưu tiên Khai 12:4x):**
   1. Ngay khi Claude xong lô **L16–20** (`U-83`) → làm `U-43`/`U-51`/`U-59`/`U-45` chơi mù 3 vai (`Gemini-moi/thuong/gioi`) + `U-77-L16-20`, và vẽ bản vẽ `U21–U25` (nếu Claude đã ra `1-GD-SPEC.md` `U21–U25`).
   2. Song song trong PREP (khi chờ Claude dựng L16–20): chuẩn bị phần hình ảnh + UI/layout của **`U-102`** (`Overlays.cs`, `Screens.cs`, `Hud.cs`, `UIKit.cs`, sprite `Resources/UI/` cho thẻ Win 2 pha + xu bay, thẻ OOPS riêng, badge thưởng `+50/+100` Hard/Boss, thẻ Fail Offer / Shop packs mock — toàn bộ trong vùng `$ART`/`$SHARED` của Gemini để không chạm gate `relay.sh`).
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 13:4x (`U-85b` + `U-102` Bước 5 IAP & Shop)
+- **`U-85b` (đã commit `2272f17f`, báo Khai ở `NEEDS_REVIEW.md`):** hoàn thành bộ âm đổ vỡ làm lại từ 10 gói âm thu thật `CC0 1.0` OpenGameArt (`221` mẫu gốc), xếp 3 lớp (thân trầm `40–150 Hz` + vỡ vụn `300–3 kHz` + đuôi mảnh rơi), cắt sạch dải chói `3–8 kHz` (`hi = 1 %`), xuất đủ `64/64` WAV (`Peak ∈ [-3.20, -2.10] dBFS`, `44.1 kHz Mono`, `MaxDC 0.0007`) + `01_demolition_scene_5s.wav` + `02_all_groups_preview.wav` vào `unity/.loop/run/sfx-demo/` (**chưa đưa vào game**, chờ Khai nghe duyệt). Nguồn & bảng kiểm toán phổ: `unity/.loop/reports/research-20261219-u85b.md`.
+- **`U-102` Bước (5) — IAP & Shop trước (theo chốt Khai 19/12 13:0x):**
+  - Thêm `Assets/Editor/IapCatalogExporter.cs` (+ `.meta`): kiểm định `12/12` SKU `hitmaker.puzzlecity.cityblast.*` khớp `Economy.Iap` (`0` lỗi) và xuất `IAPProductCatalog.json` + `store-skus.csv` vào `unity/.loop/run/iap-export/`.
+  - Nâng cấp `Screens.cs` (`ShowShop`): 5 khu (`SPECIAL OFFERS`: Daily, Starter Pack `$2.99` Lv.10+ 48 h, Remove Ads `$7.99`, Piggy Bank `$1.99`; `BUNDLES`: `$4.99`, `$7.99`, Coin Bundle `1,450`; `BOOSTERS` có nhãn `UNLOCKS LV.19/31`; `COIN PACKS` 2×3 `$1.99–$99.99`; `RESTORE PURCHASES` + hộp `SANDBOX IAP` giả lập tự chuyển `Services.IAP` khi gắn SDK).
+  - Kiểm Unity `Phone 1080×1920`: 10/10 luồng mua/khôi phục mock PASS, hồi quy `L1–5` P+B **`5/5` thắng Đợt 1 (`94.4–100.0 %`)**, `Save` khôi phục nguyên bản `815` byte (`exactMatch = True`), Console `0` lỗi, xuất 5 ảnh `mac-shots/u102-iap/` + báo cáo `reports/research-20261219-u102-iap.md`.
+- **Kế hoạch PREP / GO kế tiếp:**
+  1. Ngay khi Claude dựng xong màn L16–20 (`U-83`) → làm `U-43`/`U-51`/`U-59`/`U-45` chơi mù 3 vai + `U-77-L16-20`, và vẽ bản vẽ `U21–U25` khi có `1-GD-SPEC.md`.
+  2. Song song trong PREP (khi chờ màn mới & sau khi `U-102` Bước 5 PASS): làm tiếp **`U-102` Bước `(1)(2)(3)`** (thẻ Win 2 pha + xu bay, thẻ `OOPS!` tách biệt + Fail Offer `$4.99` trên thẻ Lose, badge `+50/+100` Hard/Boss) trong vùng `Overlays.cs`/`Screens.cs`/`Hud.cs`.
