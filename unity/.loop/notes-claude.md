@@ -1305,3 +1305,6 @@
 ## 2026-12-19 PREP (29): không có việc mới — dừng
 - STATE `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261219-185222-31048-7830` đã gộp sẵn (`1ad71995`).
 - Việc Claude ready: **U-83 L17** (18/20, còn hướng e/f/g) cần đo Unity → lượt build. U-61c / U-97 / U-77d có code, chờ đo. U-74 chờ Lead; U-94a sau L30; U-98 blocked.
+
+## 2026-12-19 PREP (30): không có việc mới — dừng
+- Tag `cg-good-20261219-185222-31048-7830` đã gộp; STATE và QUEUE không đổi so với PREP (29). Việc Claude ready (U-83 L17 hướng e/f/g; đo U-61c / U-97 / U-77d) đều cần Unity → lượt build.
