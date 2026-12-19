@@ -353,3 +353,4 @@
 2026-12-20 00:4x | claude | build | ok | MERGED=5 compile 0 lỗi; L17 concept (2) Unity 20 P+B: 16/20 + 2 OOPS → dời K (−9, 10) r 19: 16/20 TB 94.1, 0 OOPS, K 0 %, 4 quá plan; ns 4 thử bỏ; khung đạt; MCP cuối lượt: ok (chỉ CityBlastU, Edit mode, không Pause, save 835)
 2026-12-20 00:34 | claude | U-83 | done | unity: [U-83] handoff + report L17 Unity (dời toà xanh, 0 OOPS 20/20), notes, QUEUE, DA
 2026-12-20 01:07 | gemini | cg-good-20261220-003514-780-7525 | pass | chấm PASS (unity/.loop/reports/test-20261220-0040.md)
+2026-12-20 03:3x | claude | build | ok | MERGED=3 compile 0 lỗi; L20 Unity PREP37 2/10 → shove 6 + shoveAll (export) + trường z 16: 10/10 TB 99.4 K≤2.2, sai 5/5 OOPS, khung đạt (9f128e09); L19 thử 2 bản (Net 3/9, 3/10) → trả lại; MCP cuối lượt: ok (chỉ CityBlastU, Edit mode, không Pause, save 835)
