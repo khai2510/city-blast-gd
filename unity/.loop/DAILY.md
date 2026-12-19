@@ -305,3 +305,4 @@
 2026-12-19 20:30 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-17/U-45 L1-16 PASS, Curve Review L1-15 đã ghi NEEDS_REVIEW, U-85b chờ Khai nghe), L17 chờ Lead/Khai chọn concept & chưa có L18-20 hay phiếu U21-25, R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30 để nhường thẳng lượt build cho Claude dựng L18; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
 2026-12-19 20:30 | gemini | - | idle | không có commit code
 2026-12-19 20:42 | claude | U-83 | build | L18 Gate Keep dựng web+xuất (layer7 n 2), Unity 10/10 TB 96.2, khung đạt; bài rải 58.9 % cần đo thêm; mcp ok
+2026-12-19 20:40 | claude | U-83 | done | unity: [U-83] L18 Gate Keep đo Unity 10/10 (TB 96.2, khung đạt) + report, handoff, QUE
