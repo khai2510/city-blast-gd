@@ -910,7 +910,335 @@ namespace CityBlast
                 ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(44, 28);
             }
 
+            // 4) U-102 STEP 5: SPECIAL IAP OFFERS (Starter Pack 48h + Remove Ads — Unity IAP SKU-ready, Mock Checkout until SDK wired)
+            ShopSectionHeader(content, "SPECIAL OFFERS");
+
+            // 4a) Starter Pack ($2.99, 48h window from L10, 1-time purchase)
+            var stDef = Iap.Starter;
+            bool stUnlocked = (Save.D.level + 1) >= stDef.fromLevel;
+            long nowSec = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (stUnlocked && !Save.D.shop.starter && Save.D.shop.starterT <= 0)
+            {
+                Save.D.shop.starterT = nowSec;
+                Save.Write();
+            }
+            long stWindow = stDef.hours * 3600L;
+            long stRemain = (stUnlocked && Save.D.shop.starterT > 0) ? (Save.D.shop.starterT + stWindow - nowSec) : stWindow;
+            bool stExpired = stUnlocked && !Save.D.shop.starter && stRemain <= 0;
+            if (!Save.D.shop.starter && !stExpired)
+            {
+                string stTimer = stUnlocked
+                    ? string.Format("{0:D2}h {1:D2}m left", (int)(stRemain / 3600), (int)((stRemain % 3600) / 60))
+                    : ("Unlocks at Level " + stDef.fromLevel);
+                string stSub = stDef.coins.ToString("N0") + " Coins + " + stDef.boosterEach + "× Boosters · " + stTimer;
+                BuildShopIapRow(
+                    content, "iap_starter", stDef, StoreSkuOf(stDef.id), "Non-Consumable",
+                    "STARTER PACK", stSub, "SAVE 60%", "ic-daily", true,
+                    locked: !stUnlocked, owned: false,
+                    lockMsg: "Unlocks at Level " + stDef.fromLevel,
+                    onGrant: () => GrantIapProduct(stDef, StoreSkuOf(stDef.id)));
+            }
+
+            // 4b) Remove Ads ($7.99, Non-Consumable — always visible, flips to OWNED ✓ after purchase/restore)
+            var naDef = Iap.NoAds;
+            BuildShopIapRow(
+                content, "iap_noads", naDef, StoreSkuOf(naDef.id), "Non-Consumable",
+                "REMOVE ADS", Save.D.shop.noAds ? "Forced ads removed forever" : "No forced ads · Rewards stay free",
+                Save.D.shop.noAds ? "ACTIVE" : "FOREVER", "ui-ic-white-shield", false,
+                locked: false, owned: Save.D.shop.noAds,
+                lockMsg: null,
+                onGrant: () => GrantIapProduct(naDef, StoreSkuOf(naDef.id)));
+
+            // 5) COIN PACKS (2-column grid covering all 6 Unity IAP Coin SKUs: $1.99 -> $99.99)
+            ShopSectionHeader(content, "COIN PACKS");
+            string[] coinBadges = { null, "+12%", "POPULAR", "+40%", "+60%", "BEST VALUE" };
+            for (int rowIdx = 0; rowIdx < Iap.Coins.Length; rowIdx += 2)
+            {
+                var pair = UI.Node("coinRow_" + rowIdx, content);
+                pair.gameObject.AddComponent<LayoutElement>().preferredHeight = 148f;
+                var hlg = pair.gameObject.AddComponent<HorizontalLayoutGroup>();
+                hlg.spacing = 10f;
+                hlg.childAlignment = TextAnchor.MiddleCenter;
+                hlg.childControlWidth = true; hlg.childControlHeight = true;
+                hlg.childForceExpandWidth = true; hlg.childForceExpandHeight = true;
+
+                for (int c = 0; c < 2 && rowIdx + c < Iap.Coins.Length; c++)
+                {
+                    int idx = rowIdx + c;
+                    BuildShopCoinTile(pair, Iap.Coins[idx], coinBadges[idx], idx);
+                }
+            }
+
+            // 6) App Store Guideline 3.1.1 Restore Purchases + Sandbox Mock IAP disclosure
+            var foot = UI.Node("iapFooter", content);
+            foot.gameObject.AddComponent<LayoutElement>().preferredHeight = 76f;
+            var fv = foot.gameObject.AddComponent<VerticalLayoutGroup>();
+            fv.spacing = 6f; fv.padding = new RectOffset(0, 0, 6, 4);
+            fv.childAlignment = TextAnchor.MiddleCenter;
+            fv.childControlWidth = false; fv.childControlHeight = false;
+            fv.childForceExpandWidth = false; fv.childForceExpandHeight = false;
+
+            var restBtn = UI.Btn("restoreBtn", foot, "ui-pill-ice", "RESTORE PURCHASES", 13, OnRestorePurchases, C.Ink, Color.clear);
+            restBtn.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
+            var restRt = (RectTransform)restBtn.transform; restRt.sizeDelta = new Vector2(210f, 36f);
+            var restTxt = restBtn.GetComponentInChildren<UnityEngine.UI.Text>();
+            if (restTxt != null) restTxt.font = UI.bodyBold;
+
+            var modeNote = UI.Txt("modeNote", foot,
+                Services.IAP.Ready ? "Store connected · Prices shown in local currency" : "IAP Preview Mode (Mock) · No real charge",
+                11, new Color(0.86f, 0.93f, 1f, 0.88f), true, TextAnchor.MiddleCenter);
+            modeNote.font = UI.bodyBold;
+            modeNote.rectTransform.sizeDelta = new Vector2(340f, 18f);
+
             TabBar(shop, 0);
+        }
+
+        // Canonical Apple App Store Connect & Google Play Console product ID (matches Bundle Id hitmaker.puzzlecity.cityblast)
+        public static string StoreSkuOf(string shortId) { return "hitmaker.puzzlecity.cityblast." + shortId; }
+
+        public static string PriceTextOf(IapDef def)
+        {
+            string sku = StoreSkuOf(def.id);
+            if (Services.IAP != null && Services.IAP.Ready)
+            {
+                string lbl = Services.IAP.PriceLabel(sku);
+                if (!string.IsNullOrEmpty(lbl) && lbl != "—") return lbl;
+            }
+            return "$" + def.usd.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        void ShopSectionHeader(Transform parent, string title)
+        {
+            var row = UI.Node("sec_" + title, parent);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+            var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            h.spacing = 8f; h.padding = new RectOffset(4, 4, 4, 0);
+            h.childAlignment = TextAnchor.MiddleCenter;
+            h.childControlWidth = true; h.childControlHeight = false;
+            h.childForceExpandWidth = false; h.childForceExpandHeight = false;
+
+            var lLine = UI.Rect("l", row, new Color(1f, 1f, 1f, 0.35f));
+            var lLe = lLine.gameObject.AddComponent<LayoutElement>(); lLe.flexibleWidth = 1f; lLe.preferredHeight = 2f;
+
+            var t = UI.Txt("t", row, title, 13, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 1.8f);
+            t.font = UI.bodyBold;
+            t.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            t.rectTransform.sizeDelta = new Vector2(120f, 20f);
+
+            var rLine = UI.Rect("r", row, new Color(1f, 1f, 1f, 0.35f));
+            var rLe = rLine.gameObject.AddComponent<LayoutElement>(); rLe.flexibleWidth = 1f; rLe.preferredHeight = 2f;
+        }
+
+        void BuildShopIapRow(Transform parent, string goName, IapDef def, string sku, string typeLabel,
+            string title, string subtitle, string badge, string iconName, bool goldCard,
+            bool locked, bool owned, string lockMsg, Action onGrant)
+        {
+            var card = UI.Img(goName, parent, goldCard ? "ui-card-shop-gold" : "ui-card-shop");
+            card.gameObject.AddComponent<LayoutElement>().preferredHeight = 102f;
+            var inner = UI.Node("inner", card.transform); UI.Stretch(inner, 14f, 12f, 14f, 12f);
+
+            var tile = UI.Img("tile", inner, goldCard ? "ui-tile-gold" : "ui-pill-ice");
+            UI.Place(tile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
+            bool whiteIc = iconName.StartsWith("ui-ic-white-");
+            var ic = UI.Img("ic", tile.transform, iconName, whiteIc ? C.Hex("#1E4E8C") : Color.white);
+            ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
+            UI.Stretch(ic.rectTransform, whiteIc ? 14f : 6f, whiteIc ? 14f : 6f, whiteIc ? 14f : 6f, whiteIc ? 14f : 6f);
+
+            var info = UI.Node("info", inner); UI.Stretch(info, 76f, 6f, 110f, 6f);
+            var vlg = info.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.spacing = 4f; vlg.childAlignment = TextAnchor.MiddleLeft;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+
+            var nm = UI.Txt("nm", info, title, 16, C.Ink, true, TextAnchor.MiddleLeft);
+            nm.font = UI.bodyBold; nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
+            var sub = UI.Txt("sub", info, subtitle, 12, goldCard ? C.Hex("#7D4204") : C.Body, true, TextAnchor.MiddleLeft);
+            sub.font = UI.bodyBold; sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 10; sub.resizeTextMaxSize = 12;
+            sub.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+
+            if (!string.IsNullOrEmpty(badge))
+            {
+                var tag = UI.Img("tag", card.transform, owned ? "ui-pill-hud-dark" : "ui-badge-value-red");
+                tag.raycastTarget = false;
+                UI.Place(tag.rectTransform, new Vector2(1, 1), new Vector2(-14, 6), new Vector2(88, 22), new Vector2(1, 1));
+                var tagT = UI.Txt("t", tag.transform, badge, 10, owned ? C.Hex("#6CF29B") : Color.white, true, TextAnchor.MiddleCenter);
+                tagT.font = UI.bodyBold; UI.Stretch(tagT.rectTransform, 4f, 1f, 4f, 1f);
+            }
+
+            string priceLbl = owned ? "OWNED" : PriceTextOf(def);
+            string btnSpr = owned ? "ui-pill-ice" : locked ? "ui-btn-red-dim" : (goldCard ? "ui-btn-gold-rect" : "ui-btn-green-rect");
+            Color txtCol = owned ? C.Hex("#135E24") : Color.white;
+            Color olCol = owned ? Color.clear : locked ? C.Hex("#242E40") : (goldCard ? C.Hex("#7D3B03") : C.Hex("#135E24"));
+
+            var bt = UI.Btn("buy", inner, btnSpr, null, 0, () =>
+            {
+                if (owned) { UI.Toast("Already owned!"); return; }
+                if (locked) { UI.Toast(lockMsg ?? "Locked"); return; }
+                StartIapFlow(def, sku, typeLabel, onGrant);
+            });
+            UI.Place((RectTransform)bt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 50), new Vector2(1, 0.5f));
+            var bTxt = UI.Txt("t", bt.transform, priceLbl, 18, txtCol, true, TextAnchor.MiddleCenter, olCol, owned ? 0f : 2.2f);
+            bTxt.font = UI.bodyBold; bTxt.resizeTextForBestFit = true; bTxt.resizeTextMinSize = 13; bTxt.resizeTextMaxSize = 18;
+            UI.Stretch(bTxt.rectTransform, 6f, 8f, 6f, 4f);
+        }
+
+        void BuildShopCoinTile(Transform parent, IapDef def, string badge, int tierIdx)
+        {
+            bool featured = tierIdx == 2 || tierIdx == 5;
+            var card = UI.Img("iap_" + def.id, parent, featured ? "ui-card-shop-gold" : "ui-card-shop");
+            var inner = UI.Node("inner", card.transform); UI.Stretch(inner, 10f, 10f, 10f, 10f);
+
+            if (!string.IsNullOrEmpty(badge))
+            {
+                var tag = UI.Img("tag", card.transform, featured ? "ui-badge-value-red" : "ui-pill-hud-dark");
+                tag.raycastTarget = false;
+                UI.Place(tag.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, 6), new Vector2(featured ? 90f : 56f, 20f), new Vector2(0.5f, 1f));
+                var tagT = UI.Txt("t", tag.transform, badge, 10, featured ? Color.white : C.Hex("#FFE259"), true, TextAnchor.MiddleCenter);
+                tagT.font = UI.bodyBold; UI.Stretch(tagT.rectTransform, 4f, 1f, 4f, 1f);
+            }
+
+            float icSz = Mathf.Lerp(40f, 54f, tierIdx / 5f);
+            var ic = UI.Img("ic", inner, "ic-coin-gold");
+            ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
+            UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -6), new Vector2(icSz, icSz), new Vector2(0.5f, 1f));
+
+            var amt = UI.Txt("amt", inner, def.coins.ToString("N0"), 20, C.Ink, true, TextAnchor.MiddleCenter);
+            amt.font = UI.bodyBold; amt.resizeTextForBestFit = true; amt.resizeTextMinSize = 15; amt.resizeTextMaxSize = 20;
+            UI.Place(amt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -8), new Vector2(144, 24), new Vector2(0.5f, 0.5f));
+
+            string sku = StoreSkuOf(def.id);
+            var bt = UI.Btn("buy", inner, featured ? "ui-btn-gold-rect" : "ui-btn-green-rect", null, 0, () =>
+            {
+                StartIapFlow(def, sku, "Consumable", () => GrantIapProduct(def, sku));
+            });
+            UI.Place((RectTransform)bt.transform, new Vector2(0.5f, 0f), new Vector2(0, 2), new Vector2(132, 42), new Vector2(0.5f, 0f));
+            var pTxt = UI.Txt("t", bt.transform, PriceTextOf(def), 17, Color.white, true, TextAnchor.MiddleCenter,
+                featured ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.0f);
+            pTxt.font = UI.bodyBold; UI.Stretch(pTxt.rectTransform, 6f, 6f, 6f, 3f);
+        }
+
+        void StartIapFlow(IapDef def, string sku, string typeLabel, Action onGrant)
+        {
+            if (Services.IAP != null && Services.IAP.Ready)
+            {
+                Services.IAP.Purchase(sku, (ok, err) =>
+                {
+                    if (ok) { onGrant?.Invoke(); ShowShop(); }
+                    else if (!string.IsNullOrEmpty(err) && err != "cancel") UI.Toast(err);
+                });
+                return;
+            }
+            ShowMockIapConfirm(def, sku, typeLabel, onGrant);
+        }
+
+        void ShowMockIapConfirm(IapDef def, string sku, string typeLabel, Action onGrant)
+        {
+            var host = shop != null ? shop : UI.root;
+            var modal = UI.Full("mockIap", host);
+            UI.Blocker(modal, new Color(0.04f, 0.07f, 0.16f, 0.68f));
+
+            var panel = UI.Panel("p", modal, "ui-panel-clean", new Vector2(326, 294), 1.0f, out var inner, 20f, 20f, 18f);
+
+            var hdr = UI.Img("hdr", panel.transform, "ui-pill-hud-dark");
+            hdr.raycastTarget = false;
+            UI.Place(hdr.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, 6), new Vector2(214, 28), new Vector2(0.5f, 0.5f));
+            var hdrT = UI.Txt("t", hdr.transform, "IAP PREVIEW (MOCK)", 12, C.Hex("#FFE259"), true, TextAnchor.MiddleCenter);
+            hdrT.font = UI.bodyBold; UI.Stretch(hdrT.rectTransform);
+
+            var t1 = UI.Txt("t1", inner, def.name, 22, C.Ink, true, TextAnchor.MiddleCenter);
+            t1.font = UI.bodyBold;
+            UI.Place(t1.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -6), new Vector2(280, 30), new Vector2(0.5f, 1f));
+
+            var skuBox = UI.Img("skuBox", inner, "ui-pill-ice");
+            UI.Place(skuBox.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -44), new Vector2(284, 42), new Vector2(0.5f, 1f));
+            var skuT = UI.Txt("t", skuBox.transform, sku + "\n" + typeLabel + " · " + PriceTextOf(def), 11, C.Hex("#1E3A6D"), true, TextAnchor.MiddleCenter);
+            skuT.font = UI.bodyBold; skuT.resizeTextForBestFit = true; skuT.resizeTextMinSize = 9; skuT.resizeTextMaxSize = 11;
+            UI.Stretch(skuT.rectTransform, 8f, 3f, 8f, 3f);
+
+            var rewardLines = new List<string>();
+            if (def.coins > 0) rewardLines.Add("+" + def.coins.ToString("N0") + " Coins");
+            if (def.boosterEach > 0) rewardLines.Add("+" + def.boosterEach + "× every unlocked Booster");
+            if (def.tnt > 0) rewardLines.Add("+" + def.tnt + " TNT");
+            if (def.ball > 0) rewardLines.Add("+" + def.ball + " Wrecking Ball");
+            if (def.noAds) rewardLines.Add("Removes forced interstitial ads forever");
+
+            var rew = UI.Txt("rew", inner, string.Join(" · ", rewardLines), 14, C.Hex("#135E24"), true, TextAnchor.MiddleCenter);
+            rew.font = UI.bodyBold;
+            UI.Place(rew.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -98), new Vector2(280, 44), new Vector2(0.5f, 1f));
+
+            var disc = UI.Txt("disc", inner, "Mock checkout — no real payment is charged.", 12, C.Body, false, TextAnchor.MiddleCenter);
+            UI.Place(disc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -148), new Vector2(280, 26), new Vector2(0.5f, 1f));
+
+            var cancel = UI.Btn("cancel", inner, "ui-pill-ice", "CANCEL", 16, () => Destroy(modal.gameObject), C.Ink, Color.clear);
+            if (cancel.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text ct3) ct3.font = UI.bodyBold;
+            UI.Place((RectTransform)cancel.transform, new Vector2(0.5f, 0f), new Vector2(-72, 4), new Vector2(130, 50), new Vector2(0.5f, 0f));
+
+            var ok = UI.Btn("confirm", inner, "ui-btn-green-rect", "BUY " + PriceTextOf(def), 16, () =>
+            {
+                Destroy(modal.gameObject);
+                onGrant?.Invoke();
+                ShowShop();
+            }, Color.white, C.Hex("#135E24"));
+            if (ok.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text okT3)
+            {
+                okT3.font = UI.bodyBold;
+                okT3.resizeTextForBestFit = true; okT3.resizeTextMinSize = 12; okT3.resizeTextMaxSize = 16;
+                UI.Stretch(okT3.rectTransform, 8f, 8f, 8f, 4f);
+            }
+            UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0f), new Vector2(72, 4), new Vector2(138, 50), new Vector2(0.5f, 0f));
+        }
+
+        void GrantIapProduct(IapDef def, string sku)
+        {
+            if (def.coins > 0) Save.D.coins += def.coins;
+            if (def.boosterEach > 0)
+            {
+                foreach (var b in Boosters.All)
+                    if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, def.boosterEach);
+            }
+            if (def.ball > 0) Boosters.Add("wreck", def.ball);
+            if (def.noAds) { Save.D.shop.noAds = true; Save.D.shop.noAdsNew = true; }
+            if (def.id == Iap.Starter.id) { Save.D.shop.starter = true; Save.D.shop.starterNew = true; }
+            if (!Save.D.shop.txn.Contains(sku)) Save.D.shop.txn.Add(sku);
+            Save.Write();
+            Services.Log((Services.IAP != null && Services.IAP.Ready ? "iap_ok:" : "iap_mock_ok:") + sku);
+            Services.Analytics.Event("iap_purchase", new Dictionary<string, object> { { "sku", sku }, { "usd", def.usd }, { "mock", Services.IAP == null || !Services.IAP.Ready } });
+            AudioMan.I.Sfx(def.coins > 0 ? "coin" : "upgrade", 0.9f);
+            Services.Haptics.Play("unlock_card");
+            Refresh();
+            UI.Toast(def.noAds ? "Remove Ads activated!" : (def.name + " received!"));
+        }
+
+        void OnRestorePurchases()
+        {
+            if (Services.IAP != null && Services.IAP.Ready)
+            {
+                Services.IAP.Restore(ids =>
+                {
+                    bool restored = false;
+                    string noAdsSku = StoreSkuOf(Iap.NoAds.id);
+                    if (ids != null && (ids.Contains(noAdsSku) || ids.Contains(Iap.NoAds.id)))
+                    {
+                        Save.D.shop.noAds = true; Save.Write(); restored = true;
+                    }
+                    UI.Toast(restored ? "Purchases restored!" : "No prior purchases found.");
+                    ShowShop();
+                });
+                return;
+            }
+            string mockNoAds = StoreSkuOf(Iap.NoAds.id);
+            if (Save.D.shop.noAds || Save.D.shop.txn.Contains(mockNoAds))
+            {
+                Save.D.shop.noAds = true; Save.Write();
+                Services.Log("iap_mock_restore:no_ads");
+                UI.Toast("Restored: Remove Ads!");
+                ShowShop();
+            }
+            else
+            {
+                Services.Log("iap_mock_restore:empty");
+                UI.Toast("Restore (Mock): No non-consumable purchases yet.");
+            }
         }
 
         void LateUpdate()

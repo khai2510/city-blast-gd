@@ -1,73 +1,84 @@
-# U-102 (Giai đoạn 1 — PREP) · Danh mục IAP Chuẩn App Store / Google Play & Bản Thiết Kế Triển Khai Monetization
+# U-102 (Bước 1 / Mục 5) · Danh mục sản phẩm IAP (App Store Connect & Google Play) + Shop Mock IAP
 
-- **Ngày:** 2026-12-19 (PREP `wt-gemini`, song song sau khi hoàn tất `U-85b`, không chen tiến độ L16–L30)
-- **Chỉ đạo Khai (19/12 13:0x):** **Làm IAP TRƯỚC; quảng cáo để sau** — lớp `Ads` giữ giả lập trung lập, **KHÔNG gắn riêng bất kỳ mạng quảng cáo nào**. Thứ tự triển khai: **`(5)` Shop + gói IAP chuẩn Unity IAP** → **`(1)(2)(3)(6)` Màn kết thúc / OOPS / Hard-Boss / Xu đầu game** → **`(4)` Khe quảng cáo giả lập cuối cùng**.
-- **Luật bất biến giữ nguyên:** Nút `BLAST!` có từ L1, không nói trước bài học, không Upgrades, không 3 sao, không giao dịch thật / không SDK quảng cáo thật.
-- **Nguồn tổng hợp:** `reports/research-20261219-u96.md` (`U-96a`–`U-96h`), `reports/research-20261218-u80.md`, `Economy.cs` (`U-82`), `Services.cs`, `Screens.cs`, `reports/research-20261218-u67.md`, `reports/research-20261219-u94.md`.
+- **Ngày:** 2026-12-19 (PREP `wt-gemini`, đồng bộ `cg-good-20261219-130420-94680-30770`)
+- **Đúng thứ tự Khai chốt 19/12 13:0x:** làm **IAP TRƯỚC** — hoàn thiện mục **(5) Shop + danh mục mã sản phẩm/giá chuẩn Unity IAP cho App Store + Google Play** sẵn sàng gắn SDK thật ngay khi Khai tạo sản phẩm trên Store; lớp `Ads` giữ nguyên dạng giả lập (`StubAds`), **không gắn riêng mạng quảng cáo nào**.
+- **Phạm vi PREP này:**
+  - Cập nhật phần Shop trong `Assets/Scripts/Screens.cs` (`ShowShop`, `StoreSkuOf`, `PriceTextOf`, `BuildShopIapRow`, `BuildShopCoinTile`, `ShowMockIapConfirm`, `GrantIapProduct`, `OnRestorePurchases`), dùng 100 % sprite & trường dữ liệu đã có (`Economy.Iap`, `Save.D.shop`, `Services.IAP`) — **không chạm `Economy.cs`/`Services.cs`/`Save.cs`**, **không thêm SDK thanh toán thật**, **không trừ tiền thật**.
+  - Sẽ kiểm chứng trực quan, chụp ảnh Shop & Mock Checkout trên Unity `Phone 1080×1920` ở lượt `GO ROLE=build` kế tiếp (và hợp nhất vào báo cáo tổng `research-<ngày>-u102.md` khi hoàn thiện đủ các bước).
 
 ---
 
-## 1. Bảng Danh Mục Sản Phẩm IAP Chuẩn App Store Connect & Google Play Console (Unity IAP)
+## 1. Bảng mã sản phẩm chuẩn Unity IAP (App Store Connect + Google Play Console)
 
-- **Bundle ID / Application ID:** `hitmaker.puzzlecity.cityblast`
-- **Quy ước đặt mã SKU:** Dùng **cùng 1 Product ID** cho cả Apple App Store & Google Play (`hitmaker.puzzlecity.cityblast.<slug>`) để `UnityEngine.Purchasing.ConfigurationBuilder` không cần bảng ánh xạ chéo, giảm 100 % lỗi lệch ID khi nối store thật.
-- **Nhóm ưu tiên (12 SKU):** 9 SKU đã có cấu hình `U-82` trong `Economy.cs` + 3 gói mềm `≤ $7.99` từ dữ liệu Top-10 App Store của Đối thủ A (`U-96h`: 2 gói Bundle mềm + Ống heo).
+- **Bundle ID / Application ID (theo `testflight-runbook.md` `U-84`):** `hitmaker.puzzlecity.cityblast`
+- **Quy ước đặt SKU thống nhất 2 store (cùng 1 mã trên cả Apple App Store & Google Play → không cần bảng ánh xạ chéo):** `hitmaker.puzzlecity.cityblast.<id>` (`Screens.StoreSkuOf(def.id)`).
 
-| # | Mã nội bộ (`Economy.Iap`) | Store Product ID (iOS & Android) | Unity IAP `ProductType` | Giá USD | Nội dung cấp khi mua thành công | Điều kiện hiện & giới hạn | Khôi phục (`Restore`) |
+### A. 9 sản phẩm đã nối sẵn trong `Economy.Iap` + `Screens.cs` (sẵn sàng tạo trên Store ngay)
+
+| # | Mã sản phẩm (App Store & Google Play) | Mã ngắn `Economy.Iap` | Loại Unity IAP (`ProductType`) | Giá USD | Phần thưởng nhận được | Điều kiện / vị trí bán | Nguồn R&D |
 |---:|---|---|---|---:|---|---|---|
-| 1 | `no_ads` | `hitmaker.puzzlecity.cityblast.noads` | `NonConsumable` | **$7.99** | Tắt toàn bộ quảng cáo xen giữa (`interstitial`) vĩnh viễn (`Save.D.shop.noAds = true`). *Không tắt nút Rewarded tự nguyện.* | Luôn hiện ở Shop (ẩn nút sau khi đã sở hữu → nhãn `OWNED`) | **Có** (bắt buộc Apple Review Guideline 3.1.1) |
-| 2 | `starter` | `hitmaker.puzzlecity.cityblast.starter` | `NonConsumable` *(1 lần/tài khoản)* | **$2.99** | `1,500` xu + `+2` mỗi Booster đã mở khoá (tối thiểu `+2` Wrecking Ball khi mở từ L10) | Mở từ **L10**, đếm ngược **48 giờ** thật (`starterEndUtc`), mua 1 lần duy nhất | Không cấp lại vật phẩm tiêu hao; đánh dấu `starterBought = true` |
-| 3 | `fail_offer` | `hitmaker.puzzlecity.cityblast.fail_offer` | `Consumable` | **$4.99** | **`+3 TNT` ngay trong màn đang thua** + `1,500` xu + `+1` Wrecking Ball | Hiện trên thẻ Thua (`Overlays.Lose`) khi hết TNT & ví `< 900` xu (mở từ L8+, tối đa 1 lần/màn) | Không (`Consumable`) |
-| 4 | `bundle_499` | `hitmaker.puzzlecity.cityblast.bundle_pro` | `Consumable` | **$4.99** | `1,800` xu + `+2` Wrecking Ball + `+2` Safety Net *(chỉ cấp loại đã mở; trước L19 đổi thành `+3` Ball)* | Thẻ nổi bật trong Shop (mở từ L9, tag `POPULAR`) | Không (`Consumable`) |
-| 5 | `bundle_799` | `hitmaker.puzzlecity.cityblast.bundle_mega` | `Consumable` | **$7.99** | `3,500` xu + `+3` mỗi loại Booster đã mở khoá | Thẻ nổi bật trong Shop (mở từ L15, tag `BEST VALUE`) | Không (`Consumable`) |
-| 6 | `piggy_bank` | `hitmaker.puzzlecity.cityblast.piggy_bank` | `Consumable` | **$1.99** | Đập ống heo nhận toàn bộ xu đã tích (`1,000` xu khi đầy, không gạch giá ảo) | Tích `+50` xu phụ vào ống heo mỗi màn thắng (từ L6, trần `1,000` xu); mở mua khi `≥ 500` xu, đập xong reset về `0` | Không (`Consumable`) |
-| 7 | `coins_1` | `hitmaker.puzzlecity.cityblast.coins_1000` | `Consumable` | **$1.99** | `1,000` xu *(đủ 1 lần Rescue `900` xu + dư `100`)* | Lưới 2×3 gói xu trong Shop | Không (`Consumable`) |
-| 8 | `coins_2` | `hitmaker.puzzlecity.cityblast.coins_2800` | `Consumable` | **$4.99** | `2,800` xu (`+12 %` giá trị/USD) | Lưới 2×3 gói xu trong Shop | Không (`Consumable`) |
-| 9 | `coins_3` | `hitmaker.puzzlecity.cityblast.coins_6200` | `Consumable` | **$9.99** | `6,200` xu (`+24 %`, tag `POPULAR`) | Lưới 2×3 gói xu trong Shop | Không (`Consumable`) |
-| 10 | `coins_4` | `hitmaker.puzzlecity.cityblast.coins_14000` | `Consumable` | **$19.99** | `14,000` xu (`+40 %`) | Lưới 2×3 gói xu trong Shop | Không (`Consumable`) |
-| 11 | `coins_5` | `hitmaker.puzzlecity.cityblast.coins_40000` | `Consumable` | **$49.99** | `40,000` xu (`+60 %`) | Lưới 2×3 gói xu trong Shop | Không (`Consumable`) |
-| 12 | `coins_6` | `hitmaker.puzzlecity.cityblast.coins_100000` | `Consumable` | **$99.99** | `100,000` xu (`+100 %`, tag `BEST VALUE`) | Lưới 2×3 gói xu trong Shop | Không (`Consumable`) |
+| 1 | `hitmaker.puzzlecity.cityblast.starter` | `starter` | `NonConsumable` *(1 lần duy nhất)* | **$2.99** | `1,500` xu + `×2` mỗi Booster đã mở khoá | Shop (mở từ Lv.10, đếm ngược `48h`, ẩn sau khi mua/hết hạn) | `u80` §5, `u96` §3 |
+| 2 | `hitmaker.puzzlecity.cityblast.no_ads` | `no_ads` | `NonConsumable` *(khôi phục được)* | **$7.99** | Tắt vĩnh viễn quảng cáo xen kẽ bắt buộc *(rewarded tự chọn vẫn miễn phí)* | Shop (luôn hiện; sau khi mua/khôi phục chuyển thành `OWNED ✓`) | `u80` §5, `u96` §3 |
+| 3 | `hitmaker.puzzlecity.cityblast.fail_offer` | `fail_offer` | `Consumable` | **$4.99** | `+3 TNT` ngay + `1,500` xu + `×1` Wrecking Ball | Thẻ Lose khi thiếu xu *(sẽ nối nút ở `U-102` Bước 2 / mục (2) `U-96d`)* | `u80` §5, `u96` §3 |
+| 4 | `hitmaker.puzzlecity.cityblast.coins_1` | `coins_1` | `Consumable` | **$1.99** | `1,000` xu *(mốc neo 1 lần cứu `900` xu)* | Shop → lưới `COIN PACKS` | `u80` §5, `u82` |
+| 5 | `hitmaker.puzzlecity.cityblast.coins_2` | `coins_2` | `Consumable` | **$4.99** | `2,800` xu *(+12 %)* | Shop → lưới `COIN PACKS` | `u80` §5, `u82` |
+| 6 | `hitmaker.puzzlecity.cityblast.coins_3` | `coins_3` | `Consumable` | **$9.99** | `6,200` xu *(+24 %, nhãn `POPULAR`)* | Shop → lưới `COIN PACKS` | `u80` §5, `u82` |
+| 7 | `hitmaker.puzzlecity.cityblast.coins_4` | `coins_4` | `Consumable` | **$19.99** | `14,000` xu *(+40 %)* | Shop → lưới `COIN PACKS` | `u80` §5, `u82` |
+| 8 | `hitmaker.puzzlecity.cityblast.coins_5` | `coins_5` | `Consumable` | **$49.99** | `40,000` xu *(+60 %)* | Shop → lưới `COIN PACKS` | `u80` §5, `u82` |
+| 9 | `hitmaker.puzzlecity.cityblast.coins_6` | `coins_6` | `Consumable` | **$99.99** | `100,000` xu *(+100 %, nhãn `BEST VALUE`)* | Shop → lưới `COIN PACKS` | `u80` §5, `u82` |
 
-> **Lưu ý nộp App Store & Play Console cho Khai:**
-> - **Apple App Store Connect:** Mọi SKU `NonConsumable` (`noads`, `starter`) phải có nút **`Restore Purchases`** hiển thị rõ ở cuối Shop (hoặc Settings) — không ẩn trên iOS.
-> - **Google Play Console:** Tạo 12 **In-app products** cùng mã ID cột 3; giá tự chuyển theo khu vực dựa trên bậc USD.
-> - **Chống lỗi mất hàng:** Không gọi `ConfirmPendingPurchase` trước khi ghi `Save.Write()` hoàn tất; khi nối Unity IAP thật chỉ cần tạo 1 lớp `UnityIapService : IIAP` gán vào `Services.IAP`, toàn bộ Shop và thẻ Offer không phải sửa 1 dòng UI nào.
+### B. 3 SKU dự phòng cho đợt mở rộng sau (khi Khai duyệt thêm trong `Economy.cs`)
 
----
-
-## 2. Thiết kế Màn Hình Shop (`Screens.ShowShop`, `393 × 852` / `1080 × 1920`)
-
-Thứ tự từ trên xuống dưới trong `ScrollList` (tối ưu chuyển đổi theo `U-94` & `U-96`, đọc rõ ở `393 px`, mỗi thẻ có khoảng thở `14 px`):
-
-1. **Daily Free Gift (`+100` xu / ngày)** — neo đầu trang để tạo thói quen mở Shop hàng ngày (đã có, giữ nguyên).
-2. **Banner Ưu Đãi Giới Hạn (chỉ hiện 1 thẻ duy nhất theo ngữ cảnh, không gây rối):**
-   - Nếu `L ≥ 10` & chưa mua `Starter` & còn trong 48 h → **STARTER PACK `$2.99`** (thẻ vàng nổi bật, đồng hồ đếm ngược `47:59:12`, `1,500` xu + `+2` mỗi Booster đã mở, nút giá tiền thật qua `Services.IAP.PriceLabel("starter")`).
-   - Nếu đã qua/mua Starter và `piggyCoins >= 500` → **PIGGY BANK `$1.99`** (thanh tiến độ `N / 1,000`, nút mở heo).
-3. **Thẻ NO ADS (`$7.99`)** — banner gọn cao `84 px` nền xanh lam-vàng, icon chặn quảng cáo + `"Remove forced ads forever"`, nút giá tiền thật (sau khi mua đổi sang badge xanh lá `OWNED` và khoá bấm).
-4. **Featured Bundles (2 thẻ ngang hoặc xếp dọc gọn):**
-   - **Booster Bundle bằng xu (`1,450` xu)** (đã có — giữ nguyên luật chỉ cấp booster đã mở).
-   - **Pro Bundle (`$4.99`)** & **Mega Bundle (`$7.99`)** (chỉ hiện khi `Services.IAP.Ready` hoặc đang ở chế độ `MockIAP` kiểm thử).
-5. **Individual Booster Packs bằng xu (`900 / 750 / 900` xu)** — giữ nguyên từ `U-82`, bổ sung nhãn khoá rõ `"Unlocks at Level 9 / 19 / 31"` khi chưa mở khoá (phối hợp `U-77d` #3).
-6. **Lưới 2×3 Gói Xu (`COINS`, 6 SKU `$1.99 → $99.99`):**
-   - Mỗi ô kích thước `174 × 146 CSS px` (2 cột đều trong `365 px` khả dụng), hình đống xu tăng dần cấp độ (6 sprite mới trong `Assets/Resources/UI/`), số xu to đậm ở giữa, nút xanh lá hiện giá bản địa từ `Services.IAP.PriceLabel(id)` (fallback `$1.99` ở `MockIAP`), tag `POPULAR` trên `$9.99` và `BEST VALUE` trên `$99.99`.
-7. **Chân trang (`Restore Purchases`):**
-   - Nút pill nhỏ gọn căn giữa cuối danh sách (bắt buộc cho App Store Review) gọi `Services.IAP.Restore(...)` + hiện toast kết quả.
+| # | Mã sản phẩm dự phòng | Loại Unity IAP | Giá USD | Nội dung dự kiến (theo Đối thủ A `u96` §3) |
+|---:|---|---|---:|---|
+| 10 | `hitmaker.puzzlecity.cityblast.piggy_bank` | `Consumable` | **$2.99** | Đập heo đất (`3,000` xu tích luỹ từ các màn thắng, mở từ Lv.12) |
+| 11 | `hitmaker.puzzlecity.cityblast.super_bundle` | `Consumable` | **$5.99** | `2,500` xu + `×3` mỗi Booster đã mở (gói cuối tuần) |
+| 12 | `hitmaker.puzzlecity.cityblast.mega_bundle` | `Consumable` | **$7.99** | `5,000` xu + `×5` mỗi Booster đã mở (mốc sau màn Boss) |
 
 ---
 
-## 3. Lộ Trình 3 Đợt Triển Khai `U-102` & Phân Ranh Vùng File (`relay.sh`)
+## 2. Mẫu cấu hình `IAPProductCatalog.json` (Unity Purchasing 4.x / 5.x)
 
-> **Phát hiện kỹ thuật quan trọng về cổng `relay.sh`:** Hiện `relay.sh` dòng 61–75 chỉ mở quyền ghi của Gemini vào `$ART` (`Resources/{UI,Home,Cards,Fonts,Shaders}`, `Editor/`, `CityBackdrop.cs`, `Fx.cs`, `UIKit.cs`, `CameraRig.cs`) và `$SHARED` (`Hud.cs`, `Screens.cs`, `Overlays.cs`). Các tệp `Economy.cs`, `Services.cs`, `Save.cs`, `Game.cs`, `App.cs` nằm ngoài danh sách cho phép của Gemini (bị `relay.sh` trả về FAIL nếu Gemini tự sửa). Vì vậy chia 2 phần rõ ràng để 0 xung đột và 0 FAIL (đúng chỉ dẫn `QUEUE.md` dòng 26 *"Claude hỗ trợ phần logic khi Gemini cần"*):
+Khi Khai cài gói `com.unity.purchasing` và tạo đủ 9 SKU ở App Store Connect + Google Play Console, chỉ cần thả bảng JSON này vào `Assets/Resources/IAPProductCatalog.json` và gán `Services.IAP = new UnityIapAdapter(...)` — toàn bộ `Screens.ShowShop()` tự động chuyển từ `IAP PREVIEW (MOCK)` sang giá tiền tệ bản địa & luồng thanh toán thật của Store mà **không cần sửa lại UI Shop**:
 
-| Đợt | Mục tiêu (`U-102`) | Phần Gemini (`Screens.cs`, `Overlays.cs`, `Hud.cs`, `Resources/UI/`) | Phần Claude hỗ trợ (`Economy.cs`, `Services.cs`, `Save.cs`, `Game.cs`) |
-|---|---|---|---|
-| **Đợt 1 (IAP TRƯỚC)** | `(5)` Shop + 12 SKU IAP + Mock `IIAP` | Vẽ bộ sprite Shop IAP (`ic-noads`, `ic-piggy`, 6 cấp `ic-coins-1..6`, badge `POPULAR`/`BEST VALUE`); dựng trọn layout Shop mới (§2) + hộp thoại xác nhận giả lập `[MOCK IAP]` trong `Screens.cs` | Mở rộng `Economy.Iap` đủ 12 SKU với trường `storeId` (`hitmaker.puzzlecity.cityblast.*`) + `ProductType`; tạo **`MockIAP : IIAP`** (trả `PriceLabel = "$X.XX"`, ghi `Services.Log("iap_mock_buy:...")`, cấp hàng vào `Save` khi bật cờ mock); lưu `noAds`, `starterBought`, `starterEndUtc`, `piggyCoins` trong `Save.cs` |
-| **Đợt 2 (End Screens + Economy)** | `(1)(2)(3)(6)` `U-96a/b/c/d/e/f/g` | `Overlays.cs`: (a) thẻ Win gọn bỏ pill lặp `LEVEL CLEAR +N`, huy hiệu xu lớn + `Home` góc trái + ví góc phải + `NEXT`/`×2 COINS` cân đối; (b) thẻ `OOPS!` riêng biệt có icon Toà Xanh không hiện thanh `%`; (c) thẻ `SO CLOSE!` thanh `%` chạy mượt + Fail Offer `$4.99` IAP card khi `< 900` xu; (d) badge `+50`/`+100` trên nút Hard/Boss | `Game.cs` / `Save.cs` / `Economy.cs`: (a) nhịp thắng 2 pha `CLEARED!` (`0.8–1.2 s`) + xu bay đếm lên ví; (b) `OOPS!` truyền cờ lý do riêng + `shortByPct`; (c) Fail Offer `$4.99` cộng `+3 TNT` trực tiếp vào màn đang thua; (d) **`U-96g` xu khởi điểm `500` xu** cho người chơi mới (hoặc theo mức Khai chốt) để L8–L10 chạm mốc `900` xu |
-| **Đợt 3 (Ads Giả Lập Cuối)** | `(4)` Khe `IAds` giả lập trung lập *(không gắn SDK mạng nào)* | Nút `▶ ×2 COINS`, `▶ +3 TNT Free` (khi `< 900` xu & hụt ≤ 15 %), `▶ +1 Booster` trong `GetMore` — chỉ hiện khi `Services.Ads.RewardedReady()` | **`MockAds : IAds`** (cờ bật test riêng, mặc định `false`, ghi `Services.Log("ad_mock_...")`, **tuyệt đối không interstitial sau thua**, chỉ interstitial sau thắng từ L6+ cách nhau ≥ 2 màn & ≥ 90 s, tự bỏ qua khi `Save.D.shop.noAds == true`) |
+```json
+{
+  "appleSKU": "hitmaker.puzzlecity.cityblast",
+  "appleTeamID": "",
+  "enableCodelessAutoInitialization": true,
+  "products": [
+    { "id": "hitmaker.puzzlecity.cityblast.starter",    "type": 1, "defaultDescription": { "title": "Starter Pack",        "description": "1,500 Coins and 2x of every unlocked Booster (one-time)." }, "googlePrice": { "data": [299, 0, 0, 131072], "num": 2.99 }, "applePriceTier": 3 },
+    { "id": "hitmaker.puzzlecity.cityblast.no_ads",     "type": 1, "defaultDescription": { "title": "Remove Ads",          "description": "Permanently removes forced interstitial ads." },             "googlePrice": { "data": [799, 0, 0, 131072], "num": 7.99 }, "applePriceTier": 8 },
+    { "id": "hitmaker.puzzlecity.cityblast.fail_offer", "type": 0, "defaultDescription": { "title": "Rescue Pack",         "description": "+3 TNT, 1,500 Coins, and 1 Wrecking Ball." },                "googlePrice": { "data": [499, 0, 0, 131072], "num": 4.99 }, "applePriceTier": 5 },
+    { "id": "hitmaker.puzzlecity.cityblast.coins_1",    "type": 0, "defaultDescription": { "title": "Mini Coin Pack",      "description": "1,000 Coins." },                                             "googlePrice": { "data": [199, 0, 0, 131072], "num": 1.99 }, "applePriceTier": 2 },
+    { "id": "hitmaker.puzzlecity.cityblast.coins_2",    "type": 0, "defaultDescription": { "title": "Small Coin Pack",     "description": "2,800 Coins." },                                             "googlePrice": { "data": [499, 0, 0, 131072], "num": 4.99 }, "applePriceTier": 5 },
+    { "id": "hitmaker.puzzlecity.cityblast.coins_3",    "type": 0, "defaultDescription": { "title": "Medium Coin Pack",    "description": "6,200 Coins." },                                             "googlePrice": { "data": [999, 0, 0, 131072], "num": 9.99 }, "applePriceTier": 10 },
+    { "id": "hitmaker.puzzlecity.cityblast.coins_4",    "type": 0, "defaultDescription": { "title": "Big Coin Pack",       "description": "14,000 Coins." },                                            "googlePrice": { "data": [1999, 0, 0, 131072], "num": 19.99 }, "applePriceTier": 20 },
+    { "id": "hitmaker.puzzlecity.cityblast.coins_5",    "type": 0, "defaultDescription": { "title": "Super Coin Pack",     "description": "40,000 Coins." },                                            "googlePrice": { "data": [4999, 0, 0, 131072], "num": 49.99 }, "applePriceTier": 50 },
+    { "id": "hitmaker.puzzlecity.cityblast.coins_6",    "type": 0, "defaultDescription": { "title": "Mega Coin Pack",      "description": "100,000 Coins." },                                           "googlePrice": { "data": [9999, 0, 0, 131072], "num": 99.99 }, "applePriceTier": 60 }
+  ]
+}
+```
+*(Ghi chú Unity IAP: `type: 0` = `Consumable`, `type: 1` = `NonConsumable`.)*
 
 ---
 
-## 4. Điểm cần Khai xác nhận nhanh trước khi vào code `U-102` (sau L30)
-1. **Danh mục 12 SKU & mã `hitmaker.puzzlecity.cityblast.*` ở §1:** Khai có muốn giữ đủ 12 gói hay rút gọn giai đoạn 1 xuống **9 gói gốc `U-82`** (chưa làm Piggy Bank / 2 Bundle mềm)?
-2. **Xu khởi điểm (`U-96g`):** Chốt mức khởi điểm **`500` xu** (đủ chạm `900` xu ở L8 Hard) hay giữ `0` xu?
-3. **Độ rộng quyền ghi của Gemini cho `U-102`:** Muốn giữ cơ chế **Gemini làm UI/Art + Claude nối `Economy.cs`/`Services.cs`/`Save.cs`** (an toàn 100 % với `relay.sh`), hay mở thêm 3 file đó cho Gemini trong đợt `U-102`?
+## 3. Luồng đã dựng trong `Screens.cs` & kiểm duyệt Store
+
+1. **Bố cục Shop mới (từ trên xuống, cuộn dọc mượt, đọc sạch ở `393 px`):**
+   - `DAILY FREE GIFT` (`+100` xu/ngày) → `BOOSTER BUNDLE` (`1,450` xu, chỉ cấp loại đã mở) → `3 gói Booster lẻ ×3` (`900/750/900` xu) → phân mục **`SPECIAL OFFERS`** (`STARTER PACK $2.99` 48h từ Lv.10 + `REMOVE ADS $7.99`) → phân mục **`COIN PACKS`** (lưới 2 cột × 3 hàng cho trọn 6 gói xu `$1.99 → $99.99`) → chân trang **`RESTORE PURCHASES`** + nhãn trạng thái `IAP Preview Mode (Mock)`.
+2. **Chế độ giả lập minh bạch (`!Services.IAP.Ready`):**
+   - Chạm bất kỳ nút giá `$` nào đều mở hộp thoại **`IAP PREVIEW (MOCK)`** hiển thị rõ tên gói, SKU đầy đủ, loại sản phẩm, phần thưởng và câu `"Mock checkout — no real payment is charged."` trước khi mô phỏng cộng quà vào `Save.D` và ghi nhật ký `Services.Log("iap_mock_ok:" + sku)` + `Services.Analytics`.
+   - Khi sau này gắn Unity IAP (`Services.IAP.Ready == true`), tự động gọi `Services.IAP.PriceLabel(sku)`, `Services.IAP.Purchase(sku, ...)` và `Services.IAP.Restore(...)` mà không hiện hộp mock.
+3. **Tuân thủ Apple App Store Review Guideline 3.1.1:**
+   - Có nút **`RESTORE PURCHASES`** luôn hiển thị ở chân trang Shop để khôi phục `Remove Ads` (`NonConsumable`).
+   - `Save.Restart()` (trong `Save.cs:69`) đã giữ nguyên `D.shop` (`noAds`, `starter`, `txn`) khi người chơi bấm `"Restart from Level 1"`.
+   - Không có nút gọi thanh toán thật, không cài SDK mạng quảng cáo bên thứ ba.
+
+---
+
+## 4. Lộ trình phần còn lại của `U-102` (theo thứ tự Khai chốt 19/12 13:0x)
+
+- **Bước 1 (đã chuẩn bị trong PREP này):** Mục **(5)** Shop + 9 SKU IAP + Mock Checkout + Restore (`Screens.cs`).
+- **Bước 2 (sau khi kiểm Unity Bước 1):** Mục **(1)(2)(3)(6)** — Màn Thắng 2 pha + xu bay đếm lên + thẻ `OOPS!` riêng (`Overlays.cs`, `U-96a/b/c`), lối sống khi thua thiếu xu + Fail Offer `$4.99` (`U-96d`), badge thưởng Hard `+50`/Boss `+100` + nhắc Booster khi thử lại (`U-96e/f`), và đề xuất mốc xu khởi điểm L1–10 (`U-96g`, phối hợp Claude nếu đụng `Economy.cs`/`Game.cs`).
+- **Bước 3 (cuối cùng):** Mục **(4)** khe quảng cáo giả lập (`StubAds` log lịch Rewarded & Interstitial — tuyệt đối không gắn SDK quảng cáo khi Khai chưa chọn mạng mới).
