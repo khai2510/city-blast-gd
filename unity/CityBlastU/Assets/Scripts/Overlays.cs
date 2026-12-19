@@ -165,7 +165,8 @@ namespace CityBlast
             bVlg.childControlWidth = true; bVlg.childControlHeight = true;
             bVlg.childForceExpandWidth = true; bVlg.childForceExpandHeight = false;
             var tRew = UI.Txt("rew", box.transform, rewardLine, 14, C.Ink, true, TextAnchor.MiddleCenter);
-            tRew.font = UI.bodyBold; tRew.gameObject.AddComponent<LayoutElement>().minHeight = 20f;
+            tRew.font = UI.bodyBold; tRew.horizontalOverflow = HorizontalWrapMode.Wrap; tRew.verticalOverflow = VerticalWrapMode.Overflow;
+            tRew.gameObject.AddComponent<LayoutElement>().minHeight = 20f;
             var tSku = UI.Txt("sku", box.transform, "SKU: " + sku, 11, C.Hex("#4A5D82"), false, TextAnchor.MiddleCenter);
             tSku.font = UI.bodyBold; tSku.resizeTextForBestFit = true; tSku.resizeTextMinSize = 9; tSku.resizeTextMaxSize = 11;
             tSku.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
@@ -761,11 +762,12 @@ namespace CityBlast
                                 rvRescueBusy = false;
                                 if (r == null) return;
                                 if (!ok) { UI.Toast("Watch full ad for +" + addTnt + " Free TNT"); return; }
+                                if (onRescue == null) return;
                                 // Game.Rescue() deducts Economy.RescueCost; credit exact RescueCost so net coin delta = 0!
                                 Save.D.coins += Economy.RescueCost;
                                 Save.Write();
                                 if (Hud.I != null) Hud.I.Hide(false);
-                                onRescue?.Invoke();
+                                onRescue.Invoke();
                             });
                         });
                         UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, yTop), new Vector2(width, 44f), new Vector2(0.5f, 1f));
@@ -1317,6 +1319,7 @@ namespace CityBlast
                 {
                     var usedPill = UI.Img("rvUsed", rvWrap, "ui-pill-ice");
                     UI.Place(usedPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(226, 26));
+                    UI.FitSlice(usedPill);
                     var ut = UI.Txt("t", usedPill.transform, "Free +1 used this level", 12, C.Hex("#526485"), true, TextAnchor.MiddleCenter);
                     ut.font = UI.bodyBold; UI.Stretch(ut.rectTransform, 8f, 2f, 8f, 2f);
                 }
@@ -1775,6 +1778,7 @@ namespace CityBlast
             var tagPill = UI.Img("tagPill", tagWrap, "ui-pill-hud-dark");
             tagPill.raycastTarget = false;
             UI.Place(tagPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 24));
+            UI.FitSlice(tagPill);
             var tagTxt = UI.Txt("t", tagPill.transform, "REWARDED · " + (placement ?? "ad").ToUpperInvariant(), 11, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
             tagTxt.font = UI.bodyBold; tagTxt.resizeTextForBestFit = true; tagTxt.resizeTextMinSize = 9; tagTxt.resizeTextMaxSize = 11;
             UI.Stretch(tagTxt.rectTransform, 8f, 2f, 8f, 2f);
@@ -1875,19 +1879,27 @@ namespace CityBlast
                 onContinue?.Invoke(); return;
             }
 
+            bool isMock = !UsingRealAdsSdk();
+            if (isMock && (!AllowMockAds || UI.root == null))
+            {
+                lastIntDecision = "skip:no_sdk";
+                Services.Log("int_skip:no_sdk");
+                onContinue?.Invoke();
+                return;
+            }
+
             // All cadence guards passed: fire interstitial!
             winsSinceInt = 0;
             lastIntTime = now;
             intShownSession++;
             lastIntDecision = "shown:" + placement;
-            bool isMock = !UsingRealAdsSdk();
             Services.Ads?.ShowInterstitial(placement, levelN - 1);
             Services.Analytics.Event("ad_int_show", new Dictionary<string, object>
             {
                 { "placement", placement }, { "level", levelN }, { "mock", isMock }
             });
 
-            if (!isMock || !AllowMockAds || UI.root == null)
+            if (!isMock)
             {
                 onContinue?.Invoke();
                 return;
@@ -1921,6 +1933,7 @@ namespace CityBlast
             var tagPill = UI.Img("tagPill", tagWrap, "ui-pill-hud-dark");
             tagPill.raycastTarget = false;
             UI.Place(tagPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(256, 24));
+            UI.FitSlice(tagPill);
             var tagTxt = UI.Txt("t", tagPill.transform, "INTERSTITIAL · POST-WIN · LV." + levelN, 11, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
             tagTxt.font = UI.bodyBold; tagTxt.resizeTextForBestFit = true; tagTxt.resizeTextMinSize = 9; tagTxt.resizeTextMaxSize = 11;
             UI.Stretch(tagTxt.rectTransform, 8f, 2f, 8f, 2f);
