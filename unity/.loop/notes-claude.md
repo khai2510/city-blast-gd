@@ -1407,6 +1407,21 @@
 - Lượt kế (L17): đo bài sai 4 TNT T:z+ (còn OOPS không?) + đường −z; driver thêm đợt 3 thông minh hơn (chân phần còn đứng cao nhất, 4 TNT dồn 1 trụ) để xác nhận 4 lượt quá plan xong được. Rồi L19/L20 theo report 19/12 §4.
 - ⚠ `execute_code replay` theo index: history đánh số cả lệnh đọc trạng thái → replay nhầm driver làm chạy 2 driver cùng lúc. Đọc trạng thái bằng `execute` mới.
 
+## 2026-12-20 PREP (43): 3 bản dự phòng L17 theo report −z (U-83, chỉ /tmp, 0 đổi game)
+- STATE: `last_good_tag` vẫn `cg-good-20261220-043649-780-7337` (đã gộp ở PREP 42) → không gộp gì. ws-unity có build 05:4x (`e1ea28c4`, đo L17 −z, 0 đổi game) chưa vào tag.
+- L19 (hướng a–d) và L17 (dịu hay giữ) đều chờ Lead (NEEDS_REVIEW 03:5x, 05:5x). Như PREP 42 cho L19, xuất sẵn L17 theo 2 đề xuất của report `research-20261220-u83-L17-negz-unity.md` §3, nền bản hiện tại (`06b0227f`; xuất lại bản gốc trùng từng byte `L17.json` → pipeline đúng):
+  | bản | đổi | web check | plan Đ1 / Đ2 | spread 20 (TB / min) |
+  |---|---|---|---|---|
+  | `a` | K (−9, 10) → (−10, 12), pad r 19 → **21** (far 21.1; r 19 fail) | 0 fail, đứng yên 0 | 63.3 / 94.5 | 90.7 / 85.2 |
+  | `b` | T `shove` 2.5 → 6 + `shoveAll: 1` (như L19/L20) | 0 fail, đứng yên 0 | 64.9 / 96.8 | 89.4 / 85.6 |
+  | `c` | a + b | 0 fail, đứng yên 0 | 63.8 / 86.6 | 90.2 / 83.3 |
+  File `/tmp/cbwt/exp-p43/<a|b|c>/L17.json` (web `/tmp/cbwt/pv/p43<x>.html`; gốc `exp-p43/o`). Web tất định: chỉ chứng minh "không hỏng", không đo được ngọn T văng.
+### Kế hoạch kiểm (lượt build, chỉ khi Lead chọn "dịu L17")
+1. Chép `/tmp/cbwt/exp-p43/<x>/L17.json` đè `Assets/Resources/Levels/L17.json`, refresh force + vào Play lại (JSON cache).
+2. Khung Plan Phone 1080×1920: `a`/`c` dời K 2 m về camera + pad r 21 (camera lùi) → đo y dưới ≥ 0.10, x 0.05–0.95; toà T/M có nhỏ quá không (ảnh).
+3. P+B đường chính T:x+ ≥ 10 lượt (đích 10/10, TB ≥ 90, K ≤ 5 %) + đường −z ≥ 10 lượt (OOPS 0, K chạm Đ1 bao nhiêu lượt; trước 5/12) + bài sai T:z+ ≥ 5 lượt (phải OOPS đa số, giữ bài học toà xanh). Driver dự phòng như report −z §1.
+4. Thứ tự: `b` (không đổi bố cục/khung) → `a` → `c`. Đạt → sửa `levels.js` U17 khớp (`base.T: shove 6, shoveAll 1` / `keeps[0] x −10 z 12`, `pad.r 21`), xuất lại (phải trùng byte file /tmp), commit `unity: [U-83] L17 …`, cập nhật comment màn; `b`/`c` thêm NEEDS_REVIEW (lệch web↔Unity có chủ đích như L20).
+
 ## 2026-12-20 PREP (42): gộp `cg-good-20261220-043649-780-7337` + 4 bản dự phòng L19 theo 4 hướng Lead (chỉ /tmp, 0 đổi game)
 - STATE repo chính: `commit_awaiting_verdict: none` → gộp tag (U-43 rào Net 3D + skin L19 của Gemini). Không xung đột. Bản đo L17 bài sai/−z (`45a0a62f`) còn ở ws-unity, chưa vào tag → wt chưa có.
 - NEEDS_REVIEW L19 (03:5x) chưa có Lead trả lời. Để lượt build khỏi mất thời gian dựng, xuất sẵn cả 4 hướng report `research-20261220-u83-L19-unity-b2.md` §3 trên nền bản chính `s6allk10` (`f6100b14`: T shove 6 + `shoveAll`, K z 10, kho ns 2):
