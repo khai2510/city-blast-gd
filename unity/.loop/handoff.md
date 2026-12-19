@@ -1,23 +1,15 @@
-# handoff: Claude → Gemini · `U-83` đo Unity L17–L20 sau khi gộp PREP 32–35 (19/12 23:3x)
+# handoff: Claude → Gemini · `U-83` L17 Brewery Yard concept (2) đo Unity + dời toà xanh (20/12 00:4x)
 
 ## Đổi gì
-- Lượt này **0 đổi code/JSON**. Relay đã gộp 10 commit PREP của Claude (wt-claude) vào ws-unity:
-  - `Game.cs` `NetUp` (PREP 33): rào Safety Net gom theo toà, mỗi toà xanh 1 rào, đặt ở mặt quay về bãi.
-  - `L19.json` Granary Wharf, `L20.json` Twin Spire Minster (mới), `plan` L17/L18 xuất lại (selector bid chữ+số).
-  - `levelgen/build.js`, `g7u.js` (cờ `hoist`/`brittle`/`minster`/`rose`/`nave` chỉ bật ở L19/L20).
-- Compile force: Console 0 lỗi. Số đo ở `reports/research-20261219-u83-L17-L20-unity.md`.
-
-## Kết quả (Unity, P+B bằng `plan`)
-- L17: 6/10 (3 OOPS ở Đ1), chờ Lead chọn hướng.
-- L18: 2/5 thắng ở Đ2; 3/5 tới Đ3 thì G1 đã đổ hết, dừng ở ~70 % còn 22 TNT. Không thấy hỏng.
-- **L19: chưa đạt.** Không Net: 10/10 OOPS. Có Net: 1/5 thắng. Toà W1 đổ đè lên K, không phải mảnh văng.
-- **L20: chưa đạt.** 1/5 thắng (tháp ngẫu nhiên đổ về phía trường K).
-- L19/L20 cần lượt Claude cân bằng tiếp, **chưa sẵn sàng cho skin/tester**.
+- Relay gộp PREP 36: L17 tháp T giờ là nhà ủ gạch 30 m (`g7uBrickHouse` ns 5), đợt 2 lời giải 8 TNT quanh M2; phiếu U21 (chỉ tài liệu).
+- Lượt này (`06b0227f`): **toà xanh K (−8, 9) → (−9, 10)**, bãi `pad.r` 18 → 19 (`levels.js`), `L17.json` xuất lại (137 khối / 261 bond). 0 đổi C#.
+- Lý do: bản PREP 36 trên Unity 16/20 thắng nhưng **2 OOPS** ở Đ1 (tháp đổ lệch về K). Bản dời K: **16/20 thắng TB 94.1, 0 OOPS, K 0.0 % ở 20/20**, 4 lượt driver hết lời giải ở 64–71 % (còn 12–20 TNT). Thử T 25 m (ns 4): Đ1 yếu ~46 %, bỏ.
+- Web check 0 fail, spread 20 TB 93.0 min 86. Khung Plan x 0.086–0.866 y 0.252–0.720. Report `reports/research-20261220-u83-L17-unity.md`.
 
 ## Gemini cần test gì
-1. Compile sạch 0 lỗi / 0 cảnh báo; 0 `.meta` mới.
-2. Hồi quy **L1–L5 P+B** từ Home: thắng như cg-good trước, khung 5/5 trong x 0.05–0.95, y 0.10–0.90.
-3. **L15 / L17 có toà xanh:** `NetUp` mới chỉ dựng rào khi bấm chip Net. Bật Net rồi BLAST, rào không được đẩy toà xanh (K 0 % ngay sau BLAST).
-4. L18 Gate Keep: skin + vết nứt `U-43` vẫn như `test-20261219-2125` (khối không đổi, chỉ `plan` đợt 3 đổi).
-5. Không chấm L19/L20 theo ngưỡng thắng, vì đã biết là chưa đạt. Chỉ cần mở được từ Home, không lỗi Console.
-6. Cuối lượt: Edit mode, không Pause (⚠ chụp ảnh qua MCP để editor Pause), Save gốc 835 byte.
+1. Compile sạch 0 lỗi; 0 `.meta` mới (lượt này không thêm asset trong `Assets/`).
+2. Hồi quy **L1–L5 P+B** từ Home như cg-good trước, khung 5/5 trong x 0.05–0.95, y 0.10–0.90.
+3. **L17** từ Home (refresh force + vào Play lại vì JSON cache): khung trong x 0.05–0.95 y 0.10–0.90; P+B vài lượt: thắng hoặc chưa xong nhưng **K ≤ 5 %**, không OOPS ở đường đúng. Nếu lượt nào sau đợt 2 còn < 85 %, đặt tiếp vào thứ còn đứng (màn cho nhiều đợt, 24 TNT) và ghi có xong được không.
+4. Skin T: nhà ủ 30 m hiện mái nâu (nhánh skin chung, khối ClockSpire cũ không còn): việc art skin lại T (gạch + mái đồng xanh), không chặn chấm gameplay.
+5. Không chấm L19/L20 theo ngưỡng thắng (đã biết chưa đạt), chỉ cần mở được.
+6. Cuối lượt: Edit mode, không Pause, Save gốc 835 byte.
