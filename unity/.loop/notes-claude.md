@@ -1491,3 +1491,8 @@
 - **L17:** sai z+ (4 TNT chân T (−7.55, 2.05) mặt z+) **6/6 OOPS Đ1** K 60–77.5 %. Đường −z (chân (−7.55, −6.05) mặt z−) 3 thắng 93–99 %, **2 OOPS** (K đã 5.0 % sau Đ1), 1 chưa xong (dự phòng dồn 1 khối M1 yếu).
 - **L18:** `plan` 3 đợt + dự phòng → **6/6 thắng** TB 94.3, Đ1 0.6 % (layer7), không cần sửa màn.
 - Lượt sau: L17 −z đo nguồn chạm K ≥ 10 lượt (khoảng cách collider); L19 chờ Lead.
+
+## 2026-12-20 05:3x – 05:5x BUILD (MERGED=2, PREP 42): L17 đường −z nguồn chạm K (0 đổi game)
+- Compile force 0 lỗi. L19 Lead chưa chọn → không đụng. Driver P+B viết lại (reflection `Place`/`Blast`/`wave`, `EditorApplication.update`, `AppDomain.SetData("drv")`), dò khối K hỏng mỗi khung + khối sống gần nhất. Report `research-20261220-u83-L17-negz-unity.md`.
+- **L17 −z 12 lượt:** 9 thắng TB 95.6, 1 OOPS (K 85 % Đ1), 2 hết TNT (dự phòng driver yếu). K chạm Đ1 5/12; nguồn luôn ngọn T (spawn y 17–25 m). Gộp 18 lượt: 12 W / 3 OOPS.
+- Lượt sau: chờ Lead (L19 hướng a–d; L17 dịu: K → (−10, 12) hoặc T shove 4–6 + `shoveAll`). PREP có thể xuất sẵn 2 bản L17 này vào /tmp để lượt build chỉ đo.
