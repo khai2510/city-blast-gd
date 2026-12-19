@@ -1295,3 +1295,9 @@
 ## 2026-12-19 PREP (28): gộp `cg-good-20261219-181612-52640-4036` — hết việc PREP
 - STATE ws-unity: `commit_awaiting_verdict: e604439c` (build U-83 L17: M1 x 9.5, toà xanh (−8, 9), Unity 18/20, chưa chốt) → KHÔNG gộp ws-unity; chỉ gộp tag good mới (xung đột notes-claude: giữ cả hai, `aff14afc`).
 - Việc Claude ready: U-61c / U-97 / U-77d đã có code (PREP 22–24, compile ở build 16:5x), còn đo Unity. U-83 L17 đang chờ chấm, sửa tiếp cần Unity. U-74 chờ Lead; U-94a sau L30; U-98 blocked. → dừng, chờ lượt build.
+
+## 2026-12-19 18:2x–18:5x BUILD (MERGED=3, chỉ notes): U-83 L17 18/20 trên Unity — `6f13f4ba`, chưa chốt
+- Compile force: 0 lỗi. L17: M1 x 9.5 + K (−8, 9) → Unity 18/20 (trước 8/10), web 0 fail, bài sai z+ OOPS 3/3, khung đạt. Bỏ: shove 1.5, K (−5.5, 12), chp 12. Report §5.
+- Driver P+B (execute_code, codedom C# 6): closure trên `EditorApplication.update`, `SessionState drv_n/drv_lv/drv`, reflection `App.game`, `Game.Place/Blast/wave`; ~15 s/lượt khi Unity ở trước (`osascript activate`).
+  Đổi `L17.json` → thoát Play, `ImportAsset` force, vào Play lại. Save gốc chép `/tmp/cb-save-bak-1819.json`, khôi phục cuối lượt.
+- Lượt kế: (e) lời giải trụ giữa + trụ sau, (f) `hs` 29, (g) `cols` 3; mỗi bản 20 lượt; đạt 10/10 hai lần liền mới chốt, rồi L18.

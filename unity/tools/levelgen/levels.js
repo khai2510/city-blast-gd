@@ -570,16 +570,19 @@ const U17 = {
   pattern: 'ground, brick, many bombs, blue building, two right ways: a red brick brewhouse tower with a green copper lantern, two malt houses on its right and behind it, a blue hospital in front; tip it right or back, never forward',
   parts: [
     { id: 'T', kind: 'g7uClockSpire', x: -4, z: -2, hx: 4.0, hz: 4.5, cols: 4, hs: 33, hh: 5, rh: 7, copper: 1, bg0: 221 },
-    { id: 'M1', kind: 'g7uBrickHouse', x: 7.5, z: -2, hx: 4.0, hz: 5.0, fh: 5.0, ns: 2, bg: 223, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828, vents: [0] },
+    { id: 'M1', kind: 'g7uBrickHouse', x: 9.5, z: -2, hx: 4.0, hz: 5.0, fh: 5.0, ns: 2, bg: 223, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828, vents: [0] },
     { id: 'M2', kind: 'g7uBrickHouse', x: -4, z: -11.5, hx: 5.0, hz: 2.5, fh: 5.0, ns: 2, bg: 224, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, vents: [-2, 2] }
   ],
-  keeps: [{ kind: 'keep6', x: -4, z: 13.5, floors: 4, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keeps: [{ kind: 'keep6', x: -8, z: 9, floors: 4, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
   keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower onto the malt houses!',
   ftip: 'Two ways down. Pick the one away from the blue.',
-  // T:x+ floor 0 = the tower's right piers, z descending: [1] mid (Unity 19/12: 8/10 wins; 2/10 the shaft broke on M1 and fell
-  // diagonally onto the blue building; the back pier [2] was worse, 2/4 OOPS — WIP, see reports/research-20261219-u83-L16-L17.md); M2:z+ [0] [1] = the back malt house's two front piers (seen once T is down)
+  // T:x+ floor 0 = the tower's right piers, z descending: [1] mid (Unity 19/12 17:2x: 8/10 wins; 2/10 the shaft broke on M1 and fell
+  // diagonally onto the blue building; the back pier [2] was worse, 2/4 OOPS). 19/12 18:3x: M1 out to x 9.5 (gap 5.5 m) and the blue
+  // building to (-8, 9), left of the diagonal path (a z+ wrong-way fall still lands on it: web OOPS 3/3) -> Unity 18/20 (was 8/10);
+  // tried and dropped: T shove 1.5 (6/10), K (-5.5, 12) (8/10), T chp 12 (8/10) — WIP, see reports/research-20261219-u83-L16-L17.md §5;
+  // M2:z+ [0] [1] = the back malt house's two front piers (seen once T is down)
   sol: U17w1.concat(U17w2), solW: [U17w1, U17w2],
   pad: { dx: 0, dz: 1, r: 18 },
   u42: { multi: { w1min: 60, w1max: 84, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L17: the z- right way is on the hidden back face (turn the view); x+ shows' }
