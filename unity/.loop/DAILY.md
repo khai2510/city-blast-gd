@@ -261,3 +261,4 @@
 2026-12-19 14:46 | claude | U-102 | test | 0f9cec6c PASS: L1–5 5/5 Đ1 (94.3–99.9 %), khung 5/5, Fail Offer/OOPS/nạp nhanh đúng; MCP cuối lượt ok
 2026-12-19 14:46 | claude | cg-good-20261219-143858-94680-23202 | pass | chấm PASS (unity/.loop/reports/test-20261219-1439.md)
 2026-12-19 15:1x | claude | U-83 | build | L16 Terminus Hotel dựng + xuất (b7e86cce, 20f957b8); web đạt; Unity: đứng yên 0 bond, bot thường 10/10, Play thật 2/10 lượt (player loop đứng khi editor ở nền); MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 15:08 | claude |  | done | loop: claude handoff U-83 L16 Terminus Hotel (dựng + kiểm một phần; Play thật 2/
