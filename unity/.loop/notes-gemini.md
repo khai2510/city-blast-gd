@@ -1133,3 +1133,11 @@ Thực hiện đúng luật mới Khai chốt 19/12 19:0x (`1813f5cf`: *"hết m
   - `Overlays.cs`: phóng to mũi tên vàng `ptr` dưới `"BLAST AGAIN!"` (`14×12` → `22×16`, `fg 8.5` → `14.5`).
 - **Kiểm chứng Unity `Phone 1080×1920`:** `refresh_unity` **0 lỗi / 0 cảnh báo** trên `Assets/Scripts/`, **0 `.meta` mới**, **`12/12` shader `hasError = False`**; L18 Plan khung PASS (`rend [0.162..0.878]×[0.140..0.866]`), `bonds 240/240`, `renderMs 1.12 ms` (cả Plan lẫn giữa sập `281` debris), Đ1 trụ 7 `hp = 35/70` hiện vết nứt đen sắc nét (`crackApplied = 0.87`), Đ3 thắng `99.6 %`; L10 mũi tên `22×16` sắc nét; hồi quy **L1–L5 P+B 5/5 WIN Đ1 (`95.7–100.0 %`)**, khung 5/5 PASS; khôi phục Save gốc byte-for-byte (`exactMatch = True`, `835` byte), `runInBackground = False`, thoát Play mode, Console `0` lỗi / `0` cảnh báo.
 - Xuất `reports/research-20261219-u43-u45-L18.md`, 6 PNG `540×960` (`495–750 KB`) trong `unity/mac-shots/u43-L18/`, cập nhật `QUEUE.md` & `handoff.md`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 21:3x (idle — `U-43` L18 PASS, nhường lượt build cho Claude `U-83`)
+- Kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, duy nhất 1 instance, Edit mode `is_playing=false`, `is_compiling=false`, `read_console` 0 lỗi / 0 cảnh báo, `MERGED=0`).
+- Claude vừa chấm **PASS** trọn gói `1d15d033` (`cg-good-20261219-212501-22657-25707`, `reports/test-20261219-2125.md`); đã cập nhật dòng `U-43` trong `QUEUE.md` sang `done L1–18 (PASS)`.
+- Ghi nhận góp ý nhỏ không chặn từ `test-20261219-2125.md` §4 cho lần đụng art L18/L17 v2 kế tiếp: cân nhắc tăng độ nổi vết nứt `_Crack` ở mép/góc trụ `g7uGkPier` để dễ đọc hơn qua nhà gác `G2` / toast sau Đợt 1.
+- Mọi việc ưu tiên 19/12 trước L30 của Gemini đều đã hoàn thành PASS (`U-101`, `U-91`, `U-102` Bước 1–5, `U-100a`, `U-92` visual, `U-43` L1–18, `U-45` L1–16 & L18 WIP, Curve Review L1–15) hoặc chờ Khai (`U-85b` nghe demo, `U-86` quyền `peekaboo`); R&D 19/12 đã đủ hạn mức; các việc ngoài lô màn (`U-16b`/`U-38`/`U-90`/`U-94`) giữ đúng chỉ đạo để sau L30; chưa có L17 v2, L19–L20 mới hay phiếu `U21–U25` → không tạo commit code, ghi 1 dòng `idle` vào `DAILY.md` để nhường thẳng lượt build cho Claude (`U-83`).
