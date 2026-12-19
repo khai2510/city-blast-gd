@@ -309,3 +309,4 @@
 2026-12-19 20:59 | gemini | cg-good-20261219-204109-80123-23647 | pass | chấm PASS (unity/.loop/reports/test-20261219-2044.md)
 2026-12-19 20:59 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
 2026-12-19 21:24 | gemini | U-43/U-45 | done | unity: [U-43/U-45] art: skin L18 Gate Keep + lớp vết nứt layer7 + chơi mù L18 + m�
+2026-12-19 21:36 | claude | 1d15d033 | pass | chấm PASS: L1–5 5/5 thắng Đ1, L18 vết nứt layer7 đúng (unity/.loop/reports/test-20261219-2125.md); MCP cuối lượt ok
