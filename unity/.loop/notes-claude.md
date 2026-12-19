@@ -1343,3 +1343,23 @@
      Không Net mà K luôn 0 %: thu lối đi (K z 6 → 5.5 → 5), hoặc W hs cao hơn (ns 3 → 4). Luôn OOPS: nới (K z 6 → 7). Có Net mà K > 1 %: hạ W ns 3 → 2 (phiếu §8). Không đổi chiều cao rào.
   4. Bot thường (U-57) 80–90 % thắng lần đầu. Gemini kiểm phần nhìn của rào (hiện chỉ có collider, không thấy lưới thì người chơi không hiểu bài học → mở việc art, phiếu §8).
 - Pipeline: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u19.html 19`; đo K từng lượt `/tmp/cbwt/p19/kp.js` (WAVES=json), biến thể `/tmp/cbwt/p19/var.js <tên> '<js sửa L>'`.
+
+## 2026-12-19 PREP (34): `U-83` L20 Twin Spire Minster dựng web + xuất `L20.json` (`0d117c07`), sửa selector bid chữ+số, xuất lại plan L17/L18/L19 (`acb64744`) — chưa Unity
+- STATE `commit_awaiting_verdict: none`, tag `cg-good-20261219-185222-31048-7830` đã gộp (Already up to date). Hai commit trên làm ở phiên PREP trước, lúc đó chưa kịp ghi notes; phần này ghi bù kế hoạch kiểm.
+- **Lỗi đã sửa (`build.js`, chỉ công cụ web):** selector theo toà `"<bid>:<sel>"` chỉ nhận bid một chữ, nên `"M2:z+"`, `"G1:z+"`, `"W2:z+"`, `"W1:z-"` rơi về selector thường (lấy cột z nhỏ nhất của MỌI toà) → `plan` trong JSON đặt TNT sai toà. Giờ nhận `[A-Z][0-9]*`.
+  Xuất lại: L17 `plan` 8 (đợt 2 giờ đúng M2 z+), web 99.4 %; L18 `plan` 15 (G1:z+ đúng), web 99.5 %; **L19 `plan` chỉ còn đợt 1 (4 TNT T:x+ [1])**, web 96 %: 7 TNT trong một đợt (khi W2:z+ đã đúng toà) làm OOPS bệnh viện trên web.
+  ⚠ Số Unity L17 18/20 và 3/5 ở `test-20261219-1854` đo bằng `plan[4..7]` CŨ (đợt 2 đặt sai toà). Đo lại L17 bằng plan mới trước khi so.
+- **L20 Twin Spire Minster (Boss đầu, `boss: true`, tier B, 30 TNT, `waves` 3, không thẻ giới thiệu):** 2 tháp đá kem 46 m (`g7uClockSpire` `P.minster`: cửa sổ nhọn tầng chuông, chóp đá đen thanh có gờ; W1 mang mặt tiền `P.rose`: bình phong, cổng giữa, cửa sổ hoa hồng) W1 (−5, 2) / W2 (5, 2); lòng nhà thờ gạch N (0, −10) 12×13 ns 4 (`g7uBrickHouse` `P.nave`: nóc dọc z, trụ bay); trường xanh K `keep6` (0, **14.5**) 4 tầng.
+  Cờ `minster`/`rose`/`nave` chỉ bật ở L20: L11/L15–L19 không đổi hình.
+  Bài: mặt đẹp z+ (nhìn thấy trước) là bẫy, đổ tháp lên trường = OOPS. Đúng là mặt sau z− (phải xoay camera): 4 TNT trụ giữa z− mỗi tháp → 2 chóp ngửa về sau đè lòng nhà thờ. Chỉ 1 tháp: lòng nhà thờ còn một nửa (suýt thắng).
+  Web: check 0 fail; lời giải 8 TNT z− hai tháp (đợt 1) 96.8 %, rải 20 lượt TB 96.6, thấp nhất 94.7, K 0; đổ sai z+ OOPS 4/5. 12 TNT (thêm 4 TNT trụ hông N) trong một đợt → OOPS trường 1/5, nên `sol` = chỉ đợt 1 (`solW` giữ 2 đợt: đợt 2 = N:x± [0]).
+- Lượt build kiểm trên Unity (refresh force + vào Play lại vì JSON cache):
+  1. Compile (lượt này 0 đổi C#; `NetUp` từ PREP 33 vẫn chờ compile). Console sạch.
+  2. **L17:** chơi lại bằng `plan` mới (đợt 1 = `plan[0..3]` trụ giữa x+ của T, đợt 2 = `plan[4..7]` M2 z+ đúng toà) ≥ 10 lượt; ghi số, so với 18/20 cũ (đo bằng plan sai). Nếu 10/10 hai lần liền → chốt.
+  3. **L18 / L19:** theo PREP (32)/(33) ở trên; L19 `plan` giờ chỉ 4 TNT (đợt 1), đợt 2 W2:z+ người chơi tự đặt nếu cần.
+  4. **L20:** mở từ Home → thẻ chọn booster Boss (`Overlays.PreLevel` boss), băng Boss + chip toà xanh (`KeepRules`). Khung Plan Phone 1080×1920: 2 chóp 46 m + trường z 14.5 trong x 0.05–0.95, y 0.10–0.90 (Plan nhìn từ z+, mặt tiền phía trước).
+     Dáng: mặt tiền + cửa sổ hoa hồng giữa hai tháp, trụ bay dọc lòng nhà thờ, không mảnh nào lơ lửng; bond đứng yên 8 s = 0 gãy.
+     P+B `plan` (8 TNT z− hai tháp, đợt 1) ≥ 10 lượt: 10/10 thắng, TB ≥ 90, K ≤ 5 % (`keepMax` 0.05). Đổ sai z+ 4 TNT/tháp ≥ 5 lượt: phải OOPS đa số. Một tháp: không đạt 85 %.
+     Driver P+B chạm theo `plan` (vị trí thế giới) nên mặt sau đặt được không cần xoay; bot mù (U-97) chỉ chạm từ góc mở màn → thấp, đúng ý Boss (cổng phiếu L20 25–35 %), ghi số, không sửa vì thế.
+     Lệch: Unity K > 5 % ở lời giải → dời K z 14.5 → 16 (pad r 18 còn chỗ?) hoặc giảm `shove` W 2.5 → 2; không đạt 85 % → `pierTnt` W 4 → 5. Đổ sai z+ không OOPS → K z 14.5 → 13.
+- Pipeline: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u20.html 20`; probe `/tmp/cbwt/p20*/`.
