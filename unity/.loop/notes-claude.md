@@ -1126,3 +1126,10 @@
 4. `rotFrom = 1; Start("11,15", 10, 3, false)`: log casual có lượt đổi góc khi đợt 1 < 60 %; expert có `v` khác 0 ở màn có chân che. L15: bài sai z+ chạm được từ góc mở như trước.
    Ghi số so với `rot` tắt (cùng màn) vào report `reports/research-YYYYMMDD-u93.md`. Rồi khi có L16/L17/L20: đo theo cổng phiếu (L16 80–90 %, L20 25–35 %).
 5. Chi phí: `BestView` gọi `Members` 4 lần/đợt (raycast mỗi khối) → ghi ms/đợt ở màn nhiều khối (L13 180 thân + decor không tính); > 50 ms thì chỉ xét khối `Tgt`.
+
+## 2026-12-19 08:1x BUILD (MERGED=3): U-93 compile + kiểm Unity — xong
+- Lỗi compile PREP: `axis` là `Vector2` (`LookXZ`), dùng `.z` → sửa `.y` (`ec37097a`).
+- L1–5 rot tắt: chép tạm BotBench cũ (`49daa6b6^1`) chạy cùng build → 70/70 lượt trùng `u93-norot`. Cách so này dùng lại được khi đổi bench.
+- 4 góc khớp vuốt thật 0.00 px (L11, L15): driver `EditorApplication.update` gọi `DragBegin/DragMove/DragEnd` (+400 px, cần DragMove để bật dragH), chờ 150 frame.
+- `rotFrom = 1` L11/L15: xem report `research-20261219-u93.md`. L15 góc mở bot thua OOPS 9/10 → bằng chứng U-77f.
+- BotBench (Step()) chạy nhanh lại: ~20 s cho 5 màn × 13 lượt. Save: `sess` tăng khi Play; sao lưu `PlayerPrefs` trước, trả về sau.
