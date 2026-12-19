@@ -1108,3 +1108,9 @@
 4. `rotFrom = 1; Start("11,15", 10, 3, false)`: log casual có lượt đổi góc khi đợt 1 < 60 %; expert có `v` khác 0 ở màn có chân che. L15: bài sai z+ chạm được từ góc mở như trước.
    Ghi số so với `rot` tắt (cùng màn) vào report `reports/research-YYYYMMDD-u93.md`. Rồi khi có L16/L17/L20: đo theo cổng phiếu (L16 80–90 %, L20 25–35 %).
 5. Chi phí: `BestView` gọi `Members` 4 lần/đợt (raycast mỗi khối) → ghi ms/đợt ở màn nhiều khối (L13 180 thân + decor không tính); > 50 ms thì chỉ xét khối `Tgt`.
+
+## 2026-12-19 PREP (14): không có việc mới để chuẩn bị
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date.
+- Việc ready của Claude: U-74 (phần còn lại là tab Sheet, cần Lead) bỏ qua; U-83 lô L16–20 chờ Gemini `U-91` (3 PA, gate0); U-93 code xong (`b191aa6b`, chờ compile ở lượt build);
+  U-92 / U-77d / U-42b còn `proposed` (chờ Khai/Lead) → hết việc PREP.
+- Lượt build Claude: giữ kế hoạch PREP (11) L11–L13 → (9) L14 → (10) L15 trên Unity, rồi (13) U-93.
