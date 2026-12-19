@@ -694,3 +694,45 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 - Xác minh `python3 unity/tools/gate0.py all` → **20/20 màn ĐẠT (`U1..U20`)**, 0 từ khoá tên công trình thật/logo/chữ thập đỏ/đối thủ; rà mắt các ảnh concept, mặt đứng & mặt bằng `U16..U20` và sửa 1 lỗi số nhỏ trong `U20/2-ART.md` (`14.23 m` → `16.62 m` cho phương án dự phòng `K 9×5` ở `z = 12.5`, khớp `twin-spire-minster-plan.png`).
 - Hoàn thành kiểm toán **`U-44`** (chiếu tia 45° 4 góc xoay `v0..v3` ở `y = 1.5–3.0 m` & khung `CameraRig` `1080×1920`) và chấm **`U-59`** bản vẽ cho trọn lô `U16–U20` (10 dòng mới trong `metrics/feedback.csv`): phát hiện 5/5 phiếu `U16–U20` có lỗi che khuất 45° hoặc tràn khung `keep` (nặng nhất `U19` `T:+x` bị `W1+K` che `6/6` mọi góc, `U20` `W1/W2:-z` trụ giữa bị `N` 24 m che 100 % mọi góc, `U18` `G2` che trụ góc sau `T:+x:z-`, `U17` `K` tràn mép trái `x=0.012` và `M1/M2` che trụ giữa `T`, `U16` `S` chỉ lộ `39.3 % < 50 %`) và bàn giao bảng tọa độ đề xuất đã kiểm chứng toán học trong `handoff.md` để Claude dựng sạch ngay từ lần đầu ở `U-83`.
 - Đã cập nhật `QUEUE.md` (`U-91` → `awaiting test`, cập nhật `U-44` & `U-59`) và `handoff.md`. Chuẩn bị cho lượt sau: chờ Claude chấm `U-91` và dựng `U-83` L16–L20 (để làm `U-43`/`U-51`/`U-59` và mở `U-77-L16-20`), hoặc làm ngay các việc `proposed` (`U-77c`, `U-77e`, `U-89`, `U-90`, `U-38`) khi Khai duyệt `ready`.
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 09:1x (`wt-gemini`, đồng bộ `cg-good-20261219-081438-50748-27807`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (3 mã U: `U-89`, `U-77e`, `U-77c`, 0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-081438-50748-27807` = `ad6bd8ea`, gồm `U-93` PASS) vào `wt-gemini` theo luật 18/12 (`0` xung đột; **không** merge `ws-unity` trực tiếp vì `STATE.md` đang có `commit_awaiting_verdict: 2f6b9923` Claude đang chấm).
+- Khai vừa duyệt 19/12 09:0x các việc `ready` của Gemini theo thứ tự ưu tiên QUEUE: **`U-77e`**, **`U-89`**, **`U-77c`** (đủ hạn mức `≤ 3` mã U/lượt; **`U-85b`** sẽ làm ở lượt sau khi gộp xong 3 mã này).
+- **Không** sửa `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md`, `metrics/*.csv` hay bất kỳ file gameplay nào (`Game.cs`, `App.cs`, `Sim.cs`, `Economy.cs`…) trong PREP để bảo đảm `0` xung đột với lượt của Claude (`U-77f`/`U-77d`/`U-83`).
+
+## 2. Đã chuẩn bị xong 3 mã U (100 % vùng art / phần nhìn, 0 thay đổi logic / chữ ký public, 0 asset mới)
+1. **`U-89` — `Assets/Scripts/CameraRig.cs:56`:**
+   - Đổi `if (m.anchor || m.keep || m.prop) continue;` → `if (m.anchor || m.prop) continue;` để `Frame()` tính cả toà xanh bảo vệ (`keep`) vào hộp khung Plan `1080×1920` (`x 0.05–0.95, y 0.10–0.90`), khắc phục `6/12` màn `keep` cắt biên (`L19/L26/L30/L33/L35` + `L15`), giữ **`0 px` thay đổi** trên toàn bộ `L1–L14`.
+2. **`U-77e` — `Assets/Scripts/Screens.cs` (`Ribbon`) & `Assets/Scripts/Hud.cs` (`RefreshPlaceHint`):**
+   - `Screens.Ribbon`: tắt `resizeTextForBestFit` (vốn bị `HorizontalWrapMode.Overflow` vô hiệu ngang) và tính trực tiếp `fontSize` (`14..maxSz`) bằng `t.preferredWidth` so với thân trong của ribbon `maxW = w - padX * 2 - 6` (`padX = 0.14w` / `0.16w` cho `hard`), giữ mọi tiêu đề đơn dòng (`"NEW: BLUE BUILDING"`, `"LEVEL 10 CLEARED!"`, `"HARD LEVEL 14"`, `"WRECKING BALL"`) gọn sạch trong thân ribbon, không tràn ra 2 đuôi gập và không rớt 2 dòng.
+   - `Hud.RefreshPlaceHint` + `Hud.Update`: đọc `activeGame.phase` (từ `GetComponentsInChildren<Game>()` trên `App`, không sửa `Game.cs`), tự ẩn `placeHintR` (`"Tap building to place TNT"`) khi `phase != Game.Phase.Plan` (lúc đếm ngược, nổ, sập, vung booster) để vùng đáy `L12-boom` sạch hoàn toàn.
+3. **`U-77c` — `Assets/Scripts/Hud.cs`, `Assets/Scripts/Overlays.cs`, `Assets/Scripts/UIKit.cs` (phần nhìn):**
+   - **Trạng thái `armed` chip booster (`Hud.cs`):** thêm hào quang vàng `chipGlow_<key>` (`ui-glow-red-soft` `#FFDB47`) phía sau `chip_<key>` (đổi pivot tâm `(0.5, 0.5)` giữ nguyên vị trí màn hình); `Hud.ChipState(key, n, live)` khi `live == true` đổi khung từ `ui-sq-blue` → `ui-btn-gold-rect` (cùng `spriteBorder 32` sắc nét) + bật hào quang + nhịp scale `1.03..1.085×` (tĩnh `1.06×` khi `Save.D.rm`), đồng thời đổi dòng hint đáy thành **`"Tap building to swing!"`** (`wreck`) / **`"Tap building to strike!"`** (`sky`) chữ vàng `#FFE47A`.
+   - **Thu gọn `clearPill` thẻ Win (`Overlays.Cleared`):** đổi `childForceExpandWidth = false`, căn giữa viên `ui-pill-ice` gọn `204×46 px`, 1 hàng `[check] LEVEL CLEAR  +N` cân đối thay cho thanh giãn full `288 px`.
+   - **Toast rương `5/5` sạch 1 dòng & không đè thẻ Win (`UIKit.cs` + `Overlays.Cleared`):** mở rộng `toastBg` `320 → 348 px` (`maxW = 316 px`), tự co `fontSize` `17 → 13` theo `preferredWidth` để `"Level Chest Unlocked: +100 Bonus Coins!"` nằm gọn **1 dòng duy nhất** (hết rớt cô đơn `"Coins!"`, chỉ wrap & nâng cao `52 px` nếu câu siêu dài); thêm `UI.PushToastTop()` / `PopToastTop()` + `ToastTopGuard` gắn trên `cleared` (kèm reset `toastTopCount = 0` trong `UI.ResetStatics()`) để toast rương & `+2x` hiện sạch trên dải trời trên cùng (`y = -(TopSafeCss + 24)`), không đè viền đáy thẻ Win hay nút `CLAIM`.
+   - **4 mục gộp `U-77c` #4:**
+     - `Overlays.Tutor.Update`: thêm `nearRight = (size.x * 0.5f - p.x) < 68f` lật ngang `ic-hand` (`scale.x = -k`, `ox = +6`) khi trỏ booster mép phải (L9/L19/L31), xoá sạch cắt `12.4 CSS px`.
+     - `Overlays.PreLevel`: hạ khay `tray`/`tiles` `128 → 120 px`, `card` `316 → 308 px`, `tileY = anyLocked ? -50f : -60f`, `lvPill` offset `-4f` (`test-20261219-0201.md` §5).
+     - `Hud.Build` / `CountDigit` / `Update`: trau chuốt `ff` sang `ui-pill-hud-dark` `64×30` có 2 mũi tên vàng `C.Timber` + nhãn `"3×"` + nhịp nhẹ (`!Save.D.rm`), và `count` sang `UI.bodyBold` `52 px` viền `C.Ink 5.5` chuyển sắc `3 (trắng) → 2 (#FFE259) → 1 (#FFB82E)`.
+     - `Overlays.NewCardFallbackLine`: `"concrete"` trả `null` (bỏ copy lỗi thời `"Heavy slabs — target the supports!"`, đồng nhất `NEW: BRICK` & nhà trên đất `U-76`).
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (Unity MCP, Game view `Phone 1080×1920`)
+1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → xác nhận **0 error / 0 warning** trên 5 file C# sửa (`0` `.meta` mới).
+2. **Kiểm chứng `U-89` (`CameraRig.cs`):**
+   - Đo khung mở màn `1080×1920` cho **toàn bộ màn `keep`** (`L15, L17, L19, L20, L24, L26, L27, L28, L30, L33, L35` — xác nhận `100 %` toà chính + toà xanh lọt `x 0.05–0.95, y 0.10–0.90`) và **L1–L5** (xác nhận khung không đổi `0.000 px`, `P+B` thắng đợt 1 cả 5 màn). Chụp ảnh minh chứng `mac-shots/u89/` (vd `L15`, `L19`, `L26`, `L30`, `L33`).
+3. **Kiểm chứng `U-77e` (`Screens.Ribbon` + `Hud.placeHint`):**
+   - Chụp thẻ `NEW: BLUE BUILDING` ở L15 (`mac-shots/u77ce/L15-card-keep.png`): xác nhận `t.preferredWidth <= rect.width`, 1 dòng gọn trong thân ribbon.
+   - Chụp `L12` lúc đang nổ/sập `phase == Settle` (`L12-boom.png`): xác nhận `placeHintR.activeSelf == False`, vùng đáy sạch.
+4. **Kiểm chứng `U-77c` (trên `Phone 1080×1920`, lưu ảnh `mac-shots/u77ce/`):**
+   - L9 bật `chip_wreck`: xác nhận chip đổi sang `ui-btn-gold-rect` + hào quang vàng + pulse, hint đáy đổi `"Tap building to swing!"` vàng; kiểm luôn `Save.D.rm = true` (tĩnh không rung/pulse).
+   - L9 (hoặc L19) `ForcedUse` `U-23b`: xác nhận `ic-hand` lật ngang `scale.x < 0`, **0 px cắt mép phải**.
+   - L10 (hoặc L5) thắng mốc rương `5/5`: xác nhận `clearPill` gọn ~`204×46 px` (`[check] LEVEL CLEAR +20`), toast `"Level Chest Unlocked: +100 Bonus Coins!"` nằm **1 dòng duy nhất** trên dải trời trên cùng, **0 đè thẻ Win / `CLAIM`**, và sau khi đóng `cleared` thì toast trở lại `y = 0.22`.
+   - `PreLevel` L8 (`anyLocked`) & L18/L30: xác nhận khay `120 px` cân đối, `Lv.N` không chạm đáy.
+   - Chụp `count` (`3-2-1`) + `ff` (`>> 3×`) lúc nổ L1/L3, và `Overlays.NewCard("Concrete", null)` (0 `captionBox`).
+5. Khôi phục Save gốc byte-for-byte, thoát Play mode, viết báo cáo ngắn + cập nhật `QUEUE.md` (`U-89`, `U-77e`, `U-77c` → `awaiting test`) & `handoff.md`, commit dần và chạy `relay.sh gemini-done`.
+6. **Lượt sau nữa (khi 3 mã trên PASS):** triển khai **`U-85b`** (tìm/thu thập âm thật CC0 / royalty-free có giấy phép rõ, xếp 3 lớp trầm–crunch–lạo xạo cắt dải 3–8 kHz chói, xuất 64 WAV + cảnh nổ mẫu 5 s + file nghe lần lượt vào `unity/.loop/run/sfx-demo/` + báo cáo nguồn/giấy phép `reports/research-<ngày>-u85b.md` chờ Khai nghe duyệt).
