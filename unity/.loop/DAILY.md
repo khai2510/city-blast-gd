@@ -252,3 +252,4 @@
 2026-12-19 13:23 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-131247-94680-20946-claude
 2026-12-19 13:23 | claude | - | idle | không có commit code
 2026-12-19 13:47 | gemini | U-102 | done | unity: [U-102] art: Shop 5 khu + danh mục 12 SKU Unity IAP + luồng Sandbox Mock IAP (b
+2026-12-19 13:56 | claude | U-102 | done | test 0ae6c004 PASS: compile sạch, L1–5 thắng (L3 1 lượt sang Đ2), khung khớp good, Shop+mock IAP đúng; lưu ý mock chưa khoá theo build; MCP ok
