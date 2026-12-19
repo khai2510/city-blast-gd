@@ -6,7 +6,7 @@ Bãi vàng: tâm `(0, −1)`, bán kính `r = 18 m` (kiểm toán góc xa nhất
 ## 1. Bộ ảnh bản vẽ (mặt đứng `1 m = 15 px`, mặt bằng `1 m = 16 px`)
 | File | Nội dung |
 |---|---|
-| `granary-wharf-concept.png` | Phối cảnh diorama 3/4 nắng sáng: tháp nâng hạt kho thóc cảng gạch nâu đỏ có cột cửa bốc hàng gỗ chồng dọc & mái hồi nhô gắn cần trục ròng rọc gỗ; nối tiếp 2 nhà kho gạch mái răng cưa kính trời; song song bên kia lối đi hẹp là bệnh viện XANH 2 tầng mái hiên trắng & chữ thập TRẮNG trang trí trên nóc xanh |
+| `granary-wharf-concept.png` | Phối cảnh diorama 3/4 nắng sáng: tháp nâng hạt kho thóc cảng gạch nâu đỏ có cột cửa bốc hàng gỗ chồng dọc & mái hồi nhô gắn cần trục ròng rọc gỗ; nối tiếp 2 nhà kho gạch mái dốc/răng cưa; song song bên kia lối đi hẹp là bệnh viện XANH 2 tầng mái hiên trắng & chóp kính trắng trên nóc xanh (0 chữ thập đỏ/biểu tượng tổ chức thật) |
 | `granary-wharf-elevation.png` | **Mặt đứng phương án chọn (PA1)**, tỷ lệ `1 m = 15 px`: tháp nâng hạt T `45 m` (`0–39` thân + `39–45` mái hồi cần trục) + 2 kho `W1/W2` `15 m` + bệnh viện XANH `K` `10 m` cùng rào Safety Net `2.4 m` |
 | `granary-wharf-elevation-opt1.png` | Mặt đứng PA1 (**CHỌN**): tháp nâng hạt cần trục gỗ + 2 kho mái răng cưa + bệnh viện XANH (`keep`) |
 | `granary-wharf-elevation-opt2.png` | Mặt đứng PA2 (so sánh P2): tháp nước nhà máy bồn tròn + 2 xưởng + trạm y tế xanh (`keep`) |
@@ -45,7 +45,7 @@ Bãi vàng: tâm `(0, −1)`, bán kính `r = 18 m` (kiểm toán góc xa nhất
 ### K · Bệnh viện XANH bảo vệ (`keep`) — Tâm `(2.0, 7.0)`, cao **10.0 m**, ~45 khối
 | Phần | `y0 → y1` (m) | Kích thước X × Z (m) | Vật liệu & vai |
 |---|---|---|---|
-| Bệnh viện 2 tầng xanh ngọc | `0.0 → 8.2` tường + `8.2 → 10.0` gờ mái | `14.0 × 5.0` (khe lối đi từ W1 = `3.5 m`, từ W2 = `4.5 m`) | `keep` (`keepMax = 0.05`, `keep.name = "the hospital"`), mái hiên trắng + **chữ thập TRẮNG trang trí trên nóc xanh** (0 chữ, 0 chữ thập đỏ/biểu tượng tổ chức thật) |
+| Bệnh viện 2 tầng xanh ngọc | `0.0 → 8.2` tường + `8.2 → 10.0` gờ mái | `14.0 × 5.0` (khe lối đi từ W1 = `3.5 m`, từ W2 = `4.5 m`) | `keep` (`keepMax = 0.05`, `keep.name = "the hospital"`), mái hiên trắng + chóp sáng trắng (có thể gắn decor dấu cộng trắng trên nóc xanh; 0 chữ, 0 chữ thập đỏ/biểu tượng tổ chức thật) |
 
 ## 3. Bảng màu & vật liệu (sRGB, chặng gạch + gỗ)
 | Bộ phận | Key vật liệu | Mã màu gợi ý (hex) | Ghi chú |
