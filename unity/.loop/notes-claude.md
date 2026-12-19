@@ -1240,3 +1240,12 @@
   (3) Hồi quy: `Start("1-5", 10, 3, true)` L1 vẫn chạy, nhãn `loigiai`, số casual như cũ (cùng seed → cùng Pct).
   (4) Chạy thật: `StartBlind("1-15", 10, null)` (ưu tiên chạy trước `"8,14"`), 30 lượt/màn → report `reports/research-<ngày>-u97.md`: bảng màn × hồ sơ (thắng/thua, tỉ lệ, đợt 1, TNT dùng/còn, đợt, tg) so dải bậc tab "Kế hoạch 100 màn"; KHÔNG đổi màn.
   (5) Nếu hồ sơ nào "stuck"/"no target" nhiều (> 2/10 một màn): ghi màn + góc, chỉnh luật chọn trong bench (không đổi màn).
+
+## 2026-12-19 PREP (24): U-77d bóng phá + Fx.Clear (code, chưa compile) — `eec0f939`
+- Lấy **U-77d** (ready, Khai 09:0x). Mục (1) "Blast again!" L10 đã nằm trong U-92 (`0d6a334f`). Mục (3a) nhãn khoá booster Shop: **đã có** (`Screens.cs:1138` `UNLOCKS LV.<n>` + Bundle "Unlocks at Level", Gemini U-102) → không sửa `Screens.cs` (Gemini đang sửa, tránh xung đột).
+- **Đổi:** `Game.cs` Update: `WaveDone()` không xét khi `swinging` — trước cú va `lastBlastT` là của đợt cũ nên `t > 4 && moving < 3` kết thúc đợt ngay giữa cú vung (toast "Hit what still stands." + về Plan). Ball cuối cú vung vẫn đặt `stableT = 0`, `dudChecked = true`.
+  `Game.Ball`: dây xích `LineRenderer` (Sprites/Default, `#2A2C31`, 0.16 m, con của Game) pivot→bóng mỗi khung lúc vung + kéo lên; lúc va `Fx.I.Chips(hit, #E8CFA6, 1.6)` + `Fx.I.SettleCloud(hit, 2.5)`; cuối huỷ dây + material.
+  `App.EndLevel`: `Fx.I.Clear()` (vết cháy/mảnh màn cũ không còn sau thẻ Unlock / Home).
+- **Kiểm ở lượt build:** (1) compile 0 lỗi. (2) L9 (`PlayLevel(8)`, Ball bị ép): chạm toà → bóng vung có dây nối từ trên xuống, lúc va có mảnh + bụi; KHÔNG hiện "Hit what still stands." trong lúc vung/kéo lên; sau khi bóng biến mất ~1 s mới kết thúc đợt (về Plan + toast nếu chưa đủ, hoặc Win).
+  Cú vung thứ 2 (ballSwings 2) cũng vậy. Chụp `mac-shots/u77d/L9-ball-*.png`. (3) Thắng L9 → thẻ Unlock Ball → vào L10: không còn vết cháy/mảnh L9. (4) BotBench L1–5 không đổi (bench không chạy Game).
+- Phần nhìn dây xích (mắt xích thật, bóng) nếu Khai muốn → Gemini sau PASS.
