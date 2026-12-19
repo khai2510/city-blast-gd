@@ -1397,6 +1397,79 @@ namespace CityBlast
         public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { card.SetActive(true); dim.color = new Color(0.05f, 0.09f, 0.19f, 0.52f); label.text = idle; }
     }
 
+    // U-92: moment lesson pill (web intro.js #inMom / #inSwipe): a cream label pill that never takes taps or drags (the game
+    // keeps playing under it). swipe: centred, a hand sweeping left-right under it. Otherwise it sits above the point `above`
+    // gives (the TNT count). Visual pass (outline, lip, art) is Gemini's.
+    public class Moment : MonoBehaviour
+    {
+        RectTransform pill, hand; bool swipe, outing; float t;
+        public Func<Vector2?> above;
+
+        public static Moment Make(string text, bool swipe)
+        {
+            var r = UI.Full("moment", UI.root); r.SetAsLastSibling();
+            var cg = r.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.interactable = false;
+            var m = r.gameObject.AddComponent<Moment>(); m.swipe = swipe;
+            var bg = UI.Img("pill", r, "pill-level", C.Cream); bg.raycastTarget = false;
+            var tx = UI.Txt("t", bg.transform, text ?? "", 24, C.Ink, true, TextAnchor.MiddleCenter);
+            tx.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float w = Mathf.Max(150f, tx.preferredWidth + 44f);
+            m.pill = bg.rectTransform;
+            m.pill.sizeDelta = new Vector2(w, 46f);
+            m.pill.anchoredPosition = new Vector2(0f, swipe ? -0.08f * UI.Size.y : -0.5f * UI.Size.y + 250f);
+            UI.Stretch(tx.rectTransform, 12f, 2f, 12f, 2f);
+            UI.FitSlice(bg);
+            if (swipe)
+            {
+                var h = UI.Img("hand", r, "ic-hand");
+                h.type = UnityEngine.UI.Image.Type.Simple; h.preserveAspect = true; h.raycastTarget = false;
+                m.hand = h.rectTransform; m.hand.sizeDelta = new Vector2(68f, 68f); m.hand.pivot = new Vector2(0.2f, 0.85f);
+            }
+            m.pill.localScale = Save.D.rm ? Vector3.one : Vector3.zero;
+            m.Update();
+            return m;
+        }
+
+        void Update()
+        {
+            if (pill == null) return;
+            t += Time.unscaledDeltaTime;
+            if (!outing) pill.localScale = Vector3.one * (Save.D.rm ? 1f : UI.PopIn(Mathf.Clamp01(t / 0.3f)));
+            var size = UI.Size;
+            if (!swipe && above != null)
+            {
+                var sp = above();
+                if (sp.HasValue)
+                {
+                    Vector2 p;
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, sp.Value, null, out p);
+                    float halfW = Mathf.Max(0f, size.x * 0.5f - pill.sizeDelta.x * 0.5f - 8f);
+                    pill.anchoredPosition = new Vector2(Mathf.Clamp(p.x, -halfW, halfW), p.y + pill.sizeDelta.y * 0.5f + 14f);
+                }
+            }
+            if (hand != null)
+            {
+                float s = Save.D.rm ? 0f : Mathf.Sin(t * 2.6f);
+                hand.anchoredPosition = pill.anchoredPosition + new Vector2(70f * s, -56f);
+            }
+        }
+
+        public void Out()
+        {
+            if (outing) return;
+            outing = true;
+            UI.Run(OutRun());
+        }
+
+        IEnumerator OutRun()
+        {
+            var cg = GetComponent<CanvasGroup>();
+            var pl = pill;
+            yield return UI.Tween(0.25f, x => { if (cg != null) cg.alpha = 1f - x; if (pl != null) pl.localScale = Vector3.one * (1f - 0.1f * x); });
+            if (this != null) Destroy(gameObject);
+        }
+    }
+
     // tutorial layer: soft circular spotlight dim, gold ring, hand, label. Follows a screen point cleanly at any resolution.
     public class Tutor : MonoBehaviour
     {
