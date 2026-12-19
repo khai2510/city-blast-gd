@@ -230,3 +230,5 @@
 2026-12-19 09:16 | claude | 2f6b9923 | test | PASS (reports/test-20261219-0907.md): gate0 20/20, compile sạch, L1–5 P+B 5/5 Đ1 98–100 %, khung đạt; MCP cuối lượt ok
 2026-12-19 09:12 | claude | cg-good-20261219-090719-60777-23988 | pass | chấm PASS (unity/.loop/reports/test-20261219-0907.md)
 2026-12-19 10:1x | claude | U-77f | build | đo Unity L15 chưa đạt (OOPS 4/35 mọi độ cao, tháp/trạm sập lệch +z muộn), thử dời trường 2 chỗ vẫn OOPS → không đổi game, report research-20261219-u77f.md; MCP cuối lượt: ok (chỉ CityBlastU, không Play)
+2026-12-19 09:40 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-091305-67247-7580-claude
+2026-12-19 09:40 | claude | - | idle | không có commit code
