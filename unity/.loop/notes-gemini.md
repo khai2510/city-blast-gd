@@ -1065,3 +1065,71 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
   - `U-45` L16 `Terminus Hotel` (9 lượt 3 trình độ vào `metrics/runs.csv`, Build `d8df308d`): **9/9 WIN, TB `98.4 %`** (`Gemini-moi` 3/3 TB `100.0 %` 16.3 TNT; `Gemini-thuong` 3/3 TB `97.1 %` 11.7 TNT; `Gemini-gioi` 3/3 TB `98.0 %` 14.0 TNT, tối ưu 8 TNT thắng Đ1 `100.0 %`).
   - Hồi quy **L1–L5 P+B: 5/5 WIN Đợt 1 (`98.5 / 97.4 / 90.4 / 100.0 / 93.2 %`)**, khung `5/5` PASS; khôi phục `Save` gốc byte-for-byte (`835` byte, `exactMatch = True`), `runInBackground = false`, đã thoát Play mode.
 - **Kế hoạch tiếp theo:** chờ Claude chấm lượt này và tiếp tục hoàn thiện L17 (10/10) + dựng L18–L20 (`U-83`); ngay khi L17 chốt 10/10 sẽ chạy `U-45` 3 trình độ L17 + chốt `U-51`/`U-59` L17, và làm tiếp `U-43`/`U-45`/`U-77-L16-20` cho L18–L20 (và bản vẽ `U21–U25` ngay khi Claude ra phiếu).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 18:3x (`wt-gemini`, đã đồng bộ `cg-good-20261219-181612-52640-4036`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-181612-52640-4036` = `45cd1acd`, Claude vừa chấm **PASS** trọn gói `33668727`: `U-92` Moment visual + `ic-tnt` dock, `U-43` L17 `Brewery Yard`, `U-45` L16; `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini`, gỡ sạch xung đột duy nhất trong `notes-gemini.md`.
+- **Lý do không tạo commit C# / asset / `QUEUE.md` trong lượt PREP này:**
+  - Mọi việc ưu tiên 19/12 trước L30 của Gemini đều đã PASS hoặc đang chờ Khai (`U-101`, `U-91`, `U-43` L1–L17, `U-45` L1–L16, `U-102` Bước 1–5, `U-100a`, `U-92` visual đều PASS; `U-85b` 64/64 WAV demo chờ Khai nghe).
+  - Claude đang dùng Unity dựng tiếp `U-83` (chốt L17 `10/10` + dựng L18–L20); chưa có `L18–L20.json` mới và chưa có phiếu `unity/levels-gd/U21..U25/1-GD-SPEC.md`.
+  - Các việc ngoài lô màn (`U-16b`, `U-38`, `U-90`, `U-94` Batch 1) đã được chốt **để sau L30** để không tiêu tốn lượt `ROLE=test` của Claude trong lúc dồn tốc tới L30; `U-86` chờ Khai bật quyền MCP `peekaboo`; `U-99a` đang `proposed — cần Khai`.
+  - **Giữ sạch nguyên tắc chơi mù `U-45`/`U-97`:** không đọc `notes-claude.md` hay `1-GD-SPEC.md`/lời giải của `L17–L20` trước khi chơi thử trên Unity.
+
+## 2. Kế hoạch lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
+1. **Ngay khi Claude chốt L17 (`10/10`) và/hoặc dựng xong màn mới `L18–L20` (`U-83`):**
+   - **Ưu tiên 1 — Chơi mù `U-45` trước khi mở spec/bản vẽ:** chạy 3 trình độ `Gemini-moi` / `Gemini-thuong` / `Gemini-gioi` (9 lượt/màn) ghi vào `metrics/runs.csv`.
+   - **Ưu tiên 2 — Phần nhìn màn mới (`U-43` + `U-51` + `U-59`):** skin vật liệu & `WindowGlass` trong `CityBackdrop.cs`, chấm kiến trúc + khớp bản vẽ vào `metrics/feedback.csv`; gộp luôn góp ý nhỏ của Claude ở `test-20261219-1816.md` §3 (phóng nhẹ mũi tên vàng dưới pill `"BLAST AGAIN!"` từ `~8 px` lên rõ hơn ở `540 px`) vào cùng lượt art để không tốn lượt test riêng.
+   - Khi đủ trọn lô `L16–L20` PASS → chạy `U-77-L16-20` tester UX/UI trọn lô.
+2. **Ngay khi Claude đẩy phiếu `unity/levels-gd/U21..U25/1-GD-SPEC.md` (`U-83`):** lập tức vẽ trọn bộ 3 phương án bản vẽ (`U-49`/`gate0.py`) cho `U21..U25` (có thể làm ngay trong PREP).
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 19:5x (`wt-gemini`, đã đồng bộ `cg-good-20261219-185222-31048-7830`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-185222-31048-7830` = `57d1e2d4`, `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini` (`0` xung đột).
+- Không sửa C#, shader, asset, `QUEUE.md` hay `NEEDS_REVIEW.md` trong PREP để tránh xung đột và **không tốn lượt `ROLE=test` của Claude** (vì chỉ có file report + `notes-gemini.md` trong `$LOOPDOCS`).
+- **Giữ sạch nguyên tắc chơi mù `U-45`/`U-97`:** không đọc `1-GD-SPEC.md`, `L17–L20.json`, `notes-claude.md` hay `research-20261219-u83-L16-L17.md` cho `L17–L20`.
+
+## 2. Đã hoàn thành trong PREP này: Soát Đường Độ Khó (Curve Review) 3 lô `L1–L5`, `L6–L10`, `L11–L15` (+ mốc `L16`)
+Thực hiện đúng luật mới Khai chốt 19/12 19:0x (`1813f5cf`: *"hết mỗi lô 5 màn, Gemini xem lại đường độ khó cả lô so với Kế hoạch 100 màn (thắng lần đầu %, TNT dư, thời gian, cảm giác phê) và ghi màn lệch nhịp vào NEEDS_REVIEW trước khi sang lô kế"*):
+- Xuất báo cáo công khai ẩn danh `0 hits` tên/URL đối thủ: **`unity/.loop/reports/curve-review-20261219-L1-15.md`**.
+- **Tóm tắt kết quả soát Curve L1–L15:**
+  - **Lô 1 (`L1–L5`):** ĐẠT RẤT TỐT (`10/10` bot mù, `15/15` Gemini, `12.2–17.7 s`, phê `4.5–5.0/5`), đúng ý Khai "L1–5 phải PHÊ".
+  - **Lô 2 (`L6–L10`):** Đảo pha ở 4 màn: **🔴 `L8 Star Fort` (`H`)** phân cực nhị phân (`0/10` bot mù ở `4–19 %` vs `10/10` người biết dồn chỉ tốn `55–73 %` TNT, đặt sớm ở L8; đã mở `U-98`); **🟡 `L10 Twin Bridge` (`T`)** nặng & dài hơn L8 Hard (`2/3` Gemini thua `15.4 %`, `95 %` TNT, `28.9 s`, `2/10` lượt T đứng); **🟡 `L9 Wedge Tower` (`R`)** quá dư TNT (`0–27 %`, đánh sai nhà phụ vẫn thắng `99.8 %`); **🟡 `L7`** vai Nghỉ nhưng dài nhất lô (`29.1 s`, `89 %` TNT).
+  - **Lô 3 (`L11–L15`):** Phê & UX đạt đỉnh (`4.8–5.0/5`, `L11` mẫu màn Nghỉ chuẩn), nhưng **🔴 `L15 Fire Hall` (`T`, dạy toà xanh)** lệch nặng do đuôi OOPS oan `11 %` (`4/35` lượt đặt đúng lời giải, lõi tháp `9 m` lăn muộn) và bot mù không xoay chỉ thắng `1/10` (`10 %`, `U-77f` bắt buộc sửa trước build `U-84`); **🟡 `L13` & `L12` (`N`)** quá dư bom sau `openSkin` (`4/24` = `17 %` TNT thắng `20/20` Đ1 ở L13, chỉ `12.9 s`); `L14` (`H`) cảm giác hay nhưng thiếu số bot mù.
+  - **Lỗ hổng đo chung:** `7/15` màn bản mới (`L6, L7, L9, L10, L12, L13, L14`) chưa có số BotBench bản mới (cần chạy trọn `U-97` sau L30). `L16` là hình mẫu phân tầng kỹ năng tốt (`moi` `74 %` → `thuong` `53 %` → `gioi` `36–64 %` TNT) cho `L17–L30`.
+
+## 3. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`)
+1. **Ghi dòng tóm tắt Curve Review `L1–L15` vào `unity/.loop/NEEDS_REVIEW.md`** (đúng chỉ đạo Khai 19/12 19:0x — dòng nháp sẵn để chép ngay):
+   `- 2026-12-19 20:xx | gemini | Curve Review L1–L15 (reports/curve-review-20261219-L1-15.md): L1–5 ĐẠT tốt; màn lệch nhịp cần Khai lưu ý (không chặn tiến độ L30, xử lý đợt cân bằng sau L30 / trước U-84): (1) ĐỎ L15 Fire Hall (màn Dạy toà xanh nhưng OOPS oan 11% lời giải & 1/10 bot không xoay → bắt buộc xong U-77f trước U-84); (2) ĐỎ L8 Star Fort Hard (phân cực 0/10 bot mù 4–19% vs 10/10 biết dồn 55–73% TNT → chờ Khai chốt U-98); (3) VÀNG L10 Twin Bridge (màn Dạy nhưng căng/dài hơn L8: 28.9 s, 95% TNT, 2/10 T đứng); (4) VÀNG L13/L12/L9/L7 (L13 4/24=17% TNT ngắn 12.9 s, L9 0–27% TNT, L7 Nghỉ dài 29.1 s); (5) 7/15 màn mới (L6/7/9/10/12/13/14) chưa có BotBench bản mới → chạy trọn U-97 sau L30.`
+2. **Theo luật tăng tốc `(A)` của Khai 19/12 19:0x:**
+   - Ngay khi Claude chốt `L17` (`10/10`) và/hoặc `L18–L20`: ưu tiên **chơi mù `U-45` 3 trình độ** trước, rồi **skin gộp tối đa 2 màn đã chốt gameplay** (`U-43`/`U-51`/`U-59` chấm đủ 25 điểm từng màn, ảnh riêng, khung, gộp mũi tên vàng `"BLAST AGAIN!"` của `test-20261219-1816.md` §3).
+   - Xong trọn lô `L16–L20` → chạy `U-77-L16-20` + Curve Review Lô 4 (`L16–L20`).
+   - Ngay khi Claude có phiếu `unity/levels-gd/U21..U25/1-GD-SPEC.md` → vẽ ngay 3 PA (`U-49`/`gate0.py`) cho `U21..U25`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 20:0x (Hoàn tất Curve Review L1–L15 → `NEEDS_REVIEW.md`, nhường lượt cho Claude)
+- Đã kiểm Unity MCP (`CityBlastU@8800f02d545ec9b8`, Edit mode, `is_compiling=false`, `external_changes_dirty=false`, `read_console` 0 lỗi / 0 cảnh báo).
+- `MERGED=2` từ `wt-gemini` (`3927ce36`) chỉ gồm `reports/curve-review-20261219-L1-15.md` và `notes-gemini.md` (`0` thay đổi C#/asset, `0` `.meta` mới, quét tên/URL đối thủ `0 hits`).
+- Đã ghi dòng tóm tắt **Curve Review L1–L15** (các màn lệch nhịp Đỏ `L15`, `L8`; Vàng `L10`, `L13`/`L12`/`L9`/`L7`; lỗ hổng BotBench 7/15 màn) vào `unity/.loop/NEEDS_REVIEW.md` đúng chỉ đạo Khai 19/12 19:0x.
+- Chưa có màn mới chốt ở `U-83` (Claude chưa chốt L17, chưa có L18–L20 hay phiếu `U21–U25`); mọi việc ưu tiên trước L30 của Gemini đã xong (`U-101`/`U-91`/`U-102`/`U-100a`/`U-92`/`U-43` L1–17/`U-45` L1–16 PASS, `U-85b` chờ Khai nghe); giữ đúng kỷ luật để `U-16b`/`U-38`/`U-90`/`U-94` sau L30 và **không tạo commit code** để nhường thẳng lượt build kế tiếp cho Claude chốt L17 & dựng L18–L20 (không tốn lượt test).
+- Kế hoạch tiếp theo: chờ Claude chốt `L17` / dựng `L18–L20` (`U-45` chơi mù 3 trình độ trước, rồi `U-43`/`U-51`/`U-59` gộp ≤ 2 màn/lượt) hoặc ra phiếu `U21–U25` (vẽ 3 PA ngay trong PREP).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 21:2x (`U-45` L18 chơi mù + `U-43` L18 skin & lớp vết nứt `layer7` + mũi tên `"BLAST AGAIN!"`)
+- Kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, `0` lỗi Console, `MERGED=0`).
+- **Bước 1 — `U-45` chơi thử mù 3 trình độ L18 `Gate Keep` WIP (`ef8562d5`, thực hiện trước khi đọc `U18/2-ART.md` & `L18.json`):** 9 lượt chơi thuần tia raycast màn hình vào `metrics/runs.csv` → **9/9 WIN (100 %)**, TB `98.7 %`, TB `17.6/28` TNT (`Gemini-moi` 3/3 TB `100.0 %`, phát hiện rải `17–18 TNT` thắng ngay Đ1 2/3 lượt do phá phần trên `g7uGkPier`; `Gemini-thuong` 3/3 TB `99.2 %`; `Gemini-gioi` 3/3 TB `96.8 %`, tối ưu `4+4=8 TNT` thắng Đ2 `91.5 %`). Đã chuyển số liệu cho Claude để siết dải Khó L18.
+- **Bước 2 — `U-43` skin L18 `Gate Keep` + lớp vết nứt `layer7` + phóng to mũi tên `"BLAST AGAIN!"`:**
+  - `HybridCasualToy.shader`: thêm `_Crack` GPU-instanced (0 chi phí khi `= 0`), vẽ vết nứt răng cưa + mép đá mẻ + muội cháy.
+  - `CityBackdrop.cs`: thêm `SyncLayer7Damage(Sim)` tự áp `_Crack` lên `m.mr` + `kd` (trừ `WindowGlass`) khi `hp < maxHp` + nhánh skin `isGateKeep` (`slot == 18`: tháp đá xám `#9B9385`, 8 trụ `g7uGkPier` đá sẫm `#7A7468`, vòm cổng `#333C48`, mái slate `#465466`, ẩn 8 kim đồng hồ thành huy chương hoa hồng đá `#3B4D62`, 2 nhà gác ngói đỏ `#A4462E`, `62` ô kính `WindowGlass`).
+  - `Fx.cs`: phân loại `g7uGkPier` & L18 `g7uCsCore` → `MatClass.Stone`.
+  - `Overlays.cs`: phóng to mũi tên vàng `ptr` dưới `"BLAST AGAIN!"` (`14×12` → `22×16`, `fg 8.5` → `14.5`).
+- **Kiểm chứng Unity `Phone 1080×1920`:** `refresh_unity` **0 lỗi / 0 cảnh báo** trên `Assets/Scripts/`, **0 `.meta` mới**, **`12/12` shader `hasError = False`**; L18 Plan khung PASS (`rend [0.162..0.878]×[0.140..0.866]`), `bonds 240/240`, `renderMs 1.12 ms` (cả Plan lẫn giữa sập `281` debris), Đ1 trụ 7 `hp = 35/70` hiện vết nứt đen sắc nét (`crackApplied = 0.87`), Đ3 thắng `99.6 %`; L10 mũi tên `22×16` sắc nét; hồi quy **L1–L5 P+B 5/5 WIN Đ1 (`95.7–100.0 %`)**, khung 5/5 PASS; khôi phục Save gốc byte-for-byte (`exactMatch = True`, `835` byte), `runInBackground = False`, thoát Play mode, Console `0` lỗi / `0` cảnh báo.
+- Xuất `reports/research-20261219-u43-u45-L18.md`, 6 PNG `540×960` (`495–750 KB`) trong `unity/mac-shots/u43-L18/`, cập nhật `QUEUE.md` & `handoff.md`.

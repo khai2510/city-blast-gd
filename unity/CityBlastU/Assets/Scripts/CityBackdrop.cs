@@ -67,6 +67,8 @@ namespace CityBlast
         readonly Dictionary<string, Texture2D> skinTexCache = new Dictionary<string, Texture2D>();
         readonly Dictionary<BlockData, Material> blockMatByData = new Dictionary<BlockData, Material>();
         readonly Dictionary<Material, Material> fragMatCache = new Dictionary<Material, Material>();
+        readonly Dictionary<Member, float> layer7CrackApplied = new Dictionary<Member, float>();
+        MaterialPropertyBlock crackMpb;
         readonly List<GameObject> dynamicPieces = new List<GameObject>();
         readonly List<Mesh> ownedMeshes = new List<Mesh>();
 
@@ -283,6 +285,44 @@ namespace CityBlast
                     var fMat = GetFragMat(parentMat);
                     if (fr.mr.sharedMaterial != fMat)
                         fr.mr.sharedMaterial = fMat;
+                }
+            }
+
+            // U-43 / layer7: show crisp cracks & scorch on surviving multi-wave piers (both m.mr & kd children, zero GC, only updates when hp changes)
+            if (activeSim != null)
+                SyncLayer7Damage(activeSim);
+        }
+
+        void SyncLayer7Damage(Sim sim)
+        {
+            if (sim.L == null || sim.L.layer7Keys == null || sim.L.layer7Keys.Count == 0 || sim.blocks == null)
+                return;
+            if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+            var blocks = sim.blocks;
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                var m = blocks[i];
+                if (m == null || m.dead || m.def == null || m.go == null) continue;
+                if (!sim.L.layer7Keys.Contains(m.def.key)) continue;
+                float maxHp = m.l7max > 0f ? m.l7max : (m.d != null ? m.d.hp : 0f);
+                if (maxHp <= 0f) continue;
+                float dmgFrac = Mathf.Clamp01(1f - m.hp / maxHp);
+                if (dmgFrac < 0.05f) continue;
+                float visCrack = Mathf.Clamp01(0.32f + dmgFrac * 1.10f);
+                if (layer7CrackApplied.TryGetValue(m, out float prev) && Mathf.Abs(prev - visCrack) < 0.04f)
+                    continue;
+                layer7CrackApplied[m] = visCrack;
+                var mrs = m.go.GetComponentsInChildren<MeshRenderer>(false);
+                for (int r = 0; r < mrs.Length; r++)
+                {
+                    var kr = mrs[r];
+                    if (kr == null || kr.sharedMaterial == null) continue;
+                    if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") continue;
+                    kr.GetPropertyBlock(crackMpb);
+                    Color baseCol = kr.sharedMaterial.color;
+                    crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), 0.30f * visCrack));
+                    crackMpb.SetFloat("_Crack", visCrack);
+                    kr.SetPropertyBlock(crackMpb);
                 }
             }
         }
@@ -1049,11 +1089,12 @@ namespace CityBlast
             return m;
         }
 
-        // U-43 / U-75: Architectural material & color polish for L1-17 + parent material map for seamless fragment matching (L1-36)
+        // U-43 / U-75: Architectural material & color polish for L1-18 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
             activeSim = sim;
             blockMatByData.Clear();
+            layer7CrackApplied.Clear();
             if (sim == null || sim.L == null || sim.blocks == null) return;
             int slot = sim.L.slot;
             string lvlName = sim.L.name ?? "";
@@ -1070,6 +1111,7 @@ namespace CityBlast
             bool isFireHall = slot == 15 && lvlName.IndexOf("Fire", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isTerminusHotel = slot == 16 && lvlName.IndexOf("Terminus", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBreweryYard = slot == 17 && lvlName.IndexOf("Brewery", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isGateKeep = slot == 18 && lvlName.IndexOf("Gate", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -1415,7 +1457,49 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.04f, Hex32(0xEE, 0xDF, 0xBC), -1f, 0.04f);
                     }
                 }
-                else if (slot >= 1 && slot <= 17 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isGateKeep && m.def.hide && k == "g7uCsCore")
+                {
+                    // L18 Gate Keep (U-43, U18/2-ART.md): warm medieval grey ashlar stone shaft (#9B9385), cut limestone quoins (#CCC4B4) & deep slate lancet glass (#3A5B74)
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x9C, 0x94, 0x86), 0.90f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0x9B, 0x93, 0x85), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xCC, 0xC4, 0xB4), -1f, 0.04f);
+                    }
+                }
+                else if (isGateKeep && m.def.hide && k == "g7uCsHead")
+                {
+                    // L18 Gate Keep turret & slate spire roof: warm ashlar stone crown, matte slate roof (#465466/#344050), bronze finials & Gothic rose oculus medallions (hide clock hands so it reads as fortress keep, not clock tower)
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x94, 0x8C, 0x7E), 0.90f);
+                    if (m.go != null)
+                    {
+                        var headMrs = m.go.GetComponentsInChildren<MeshRenderer>(false);
+                        Color handCol = Hex32(0x72, 0x65, 0x89);
+                        for (int r = 0; r < headMrs.Length; r++)
+                        {
+                            var kr = headMrs[r];
+                            if (kr == null || kr == m.mr || kr.sharedMaterial == null) continue;
+                            Color c = kr.sharedMaterial.color;
+                            float dist = Mathf.Abs(c.r - handCol.r) + Mathf.Abs(c.g - handCol.g) + Mathf.Abs(c.b - handCol.b);
+                            if (dist <= 0.18f)
+                            {
+                                Vector3 ls = kr.transform.localScale;
+                                float maxD = Mathf.Max(ls.x, Mathf.Max(ls.y, ls.z));
+                                float minD = Mathf.Min(ls.x, Mathf.Min(ls.y, ls.z));
+                                if (maxD >= 0.85f && minD <= 0.09f) kr.enabled = false;
+                            }
+                        }
+                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.05f, Hex32(0x46, 0x54, 0x66), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.05f, Hex32(0x34, 0x40, 0x50), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xFF, 0xFE, 0xFC), 0.05f, Hex32(0x3B, 0x4D, 0x62), -1f, 0.12f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.05f, Hex32(0x2C, 0x35, 0x42), -1f, 0.05f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xC8, 0x94, 0x3C), -1f, 0.16f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xA6, 0x9E, 0x90), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xC4, 0xBC, 0xAE), -1f, 0.04f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 18 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -2180,6 +2264,75 @@ namespace CityBlast
                                 RetintKdMatches(m.go, m.mr, Hex32(0xA3, 0xCE, 0xC2), 0.06f, Hex32(0x4A, 0x8A, 0x76), -1f, 0.06f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0x96, 0xC2, 0xB5), 0.06f, Hex32(0x3E, 0x7E, 0x6A), -1f, 0.06f);
                                 RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0xA8, 0x4E, 0x38), -1f, 0.04f);
+                            }
+                        }
+                    }
+                    else if (isGateKeep) // L18 Gate Keep (U-43, U-83, U18/2-ART.md): reinforced dark ashlar stone layer7 piers (#7A7468) + warm medieval stone keep (T) + twin terracotta-roofed brick guardhouses (G1/G2)
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = bid == "T"
+                                ? GetSkinMat("tx-stone", Hex32(0xA4, 0x9C, 0x8E), 0.92f)
+                                : GetSkinMat("tx-stone", Hex32(0xCF, 0xC6, 0xB6), 0.92f);
+                            if (m.go != null && bid == "T")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xA8, 0xA0, 0x92), -1f, 0.04f);
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            skin = bid == "T"
+                                ? GetSkinMat("tx-stone", Hex32(0xB4, 0xAC, 0x9C), 0.92f)
+                                : GetSkinMat("tx-stone", Hex32(0xD8, 0xCF, 0xBF), 0.92f);
+                            if (m.go != null && bid == "T")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xB8, 0xB0, 0xA0), -1f, 0.04f);
+                        }
+                        else if (k == "g7uGkPier")
+                        {
+                            // Heavy reinforced layer7 ground piers: darker ashlar stone (#7A7468) so players immediately read reinforced toughness vs #9B9385 upper shaft
+                            skin = GetSkinMat("tx-stone", Hex32(0x78, 0x72, 0x67), 0.92f, 0.58f, 0.04f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0x7A, 0x74, 0x68), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0x8E, 0x87, 0x7A), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xB8, 0xB0, 0xA0), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x33, 0x3C, 0x48), -1f, 0.06f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
+                            }
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (bid == "G1")
+                            {
+                                // Left brick guardhouse G1: warm medieval kiln brick
+                                skin = GetSkinMat("tx-brick", Hex32(0xD2, 0x7A, 0x62), 0.08f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x46, 0x6E, 0x8B), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDF, 0xD7, 0xC6), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                // Right brick guardhouse G2: slightly sunlit terracotta brick for figure-ground separation
+                                skin = GetSkinMat("tx-brick", Hex32(0xE4, 0x8E, 0x72), 0.08f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x46, 0x6E, 0x8B), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE4, 0xDC, 0xCB), -1f, 0.04f);
+                                }
+                            }
+                        }
+                        else if (k == "g7uShin")
+                        {
+                            // Twin guardhouse terracotta tile roofs (U18/2-ART.md: #9A422B / #B04C32 tiles, dark ridge #6E2C1B)
+                            skin = GetSkinMat("tx-stone", Hex32(0xA4, 0x46, 0x2E), 0.92f, 0.56f, 0.03f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x93, 0x83), 0.06f, Hex32(0xB0, 0x4C, 0x32), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x6E, 0x2C, 0x1B), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.06f, Hex32(0xA8, 0x4A, 0x34), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDD, 0xD5, 0xC4), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x7F, 0x83, 0x8B), 0.05f, Hex32(0x44, 0x4C, 0x56), -1f, 0.05f);
                             }
                         }
                     }

@@ -283,3 +283,31 @@
 2026-12-19 18:50 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-182606-52640-23444-claude
 2026-12-19 18:50 | claude | U-83 | done | unity: [U-83] handoff + notes + QUEUE: L17 18/20, chưa chốt
 2026-12-19 19:06 | gemini | cg-good-20261219-185222-31048-7830 | pass | chấm PASS (unity/.loop/reports/test-20261219-1854.md)
+2026-12-19 19:12 | gemini | - | idle | MERGED=3 chỉ có notes-gemini.md (0 .meta mới, refresh_unity 0 lỗi/0 cảnh báo); mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-17/U-45 L1-16 PASS, U-85b chờ Khai nghe), R&D 19/12 đã đủ hạn mức, để U-16b/U-38/U-90/U-94 sau L30 và nhường ngay lượt build cho Claude chốt L17 & dựng L18-20; MCP ok (CityBlastU duy nhất, Edit mode)
+2026-12-19 19:11 | gemini | - | idle | không có commit code
+2026-12-19 19:39 | claude | U-83 | done | L17 thử (e') 3+3 trụ (5/7) + toà xanh (−7, 12) (14/18 OOPS nặng): đều tệ hơn, giữ bản 6f13f4ba (mốc 9/10, gộp 27/30, chưa chốt); 0 đổi C#/màn; report §6; Unity Edit, save 835 B; MCP ok (chỉ CityBlastU)
+2026-12-19 19:39 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-191151-31048-24598-claude
+2026-12-19 19:39 | claude | - | idle | không có commit code
+2026-12-19 19:45 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-17/U-45 L1-16 PASS, U-85b chờ Khai nghe), L17 chưa chốt (không đổi màn) và chưa có L18-20 hay phiếu U21-25, R&D 19/12 đã đủ hạn mức, để U-16b/U-38/U-90/U-94 sau L30 và nhường ngay lượt build cho Claude chốt L17 & dựng L18-20; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 19:46 | gemini | - | idle | không có commit code
+2026-12-19 20:2x | claude | U-83 | done | L17 thử (f) hs 29 (1/4) + (h) toà xanh 3 tầng (11/20): bỏ; mốc 6f13f4ba đo lại 15/20 (gộp 42/50), chưa chốt; 0 đổi C#/màn; report §7; Unity Edit, save 835 B; MCP ok (chỉ CityBlastU)
+2026-12-19 20:01 | claude | - | idle | không có commit code
+2026-12-19 20:06 | gemini | - | done | MERGED=2 (Curve Review L1-L15 reports/curve-review-20261219-L1-15.md, 0 C#/asset/.meta mới); đã ghi màn lệch nhịp L15/L8/L10/L13/L12/L9/L7 vào NEEDS_REVIEW.md; mọi việc ưu tiên trước L30 đã xong và chưa có L17 chốt/L18-20/phiếu U21-25 → nhường thẳng lượt build cho Claude (không tốn lượt test); MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 20:06 | gemini | - | idle | không có commit code
+2026-12-19 21:0x | claude | U-83 | done | MERGED=1 (notes), compile force 0 lỗi; L17 thử (g) cols 3 (15/19) + (i) toà xanh sau-phải (1/7): bỏ, giữ 6f13f4ba; 0 đổi C#/màn; report §8, đề xuất Lead đổi concept; Unity Edit, save 835 B; MCP ok (chỉ CityBlastU)
+2026-12-19 20:15 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-200637-80123-20066-claude
+2026-12-19 20:15 | claude | - | idle | không có commit code
+2026-12-19 20:20 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-17/U-45 L1-16 PASS, Curve Review L1-15 đã ghi NEEDS_REVIEW, U-85b chờ Khai nghe), L17 chưa chốt (chờ Lead chọn hướng) và chưa có L18-20 hay phiếu U21-25, R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30 để nhường thẳng lượt build cho Claude; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 20:20 | gemini | - | idle | không có commit code
+2026-12-19 21:3x | claude | U-83 | done | MERGED=1 (notes), Console 0 lỗi; L17 thử (j) ns 1 (1/4, OOPS 50–75 %): bỏ, giữ 6f13f4ba; hết 2 lượt §7 → chờ Lead chọn concept (NEEDS_REVIEW), lượt kế sang L18; 0 đổi C#/màn; report §9; Unity Edit, save 835 B; MCP ok (chỉ CityBlastU)
+2026-12-19 20:27 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261219-202113-80123-29172-claude
+2026-12-19 20:27 | claude | - | idle | không có commit code
+2026-12-19 20:30 | gemini | - | idle | MERGED=0; mọi việc ưu tiên trước L30 đã xong (U-101/U-91/U-102/U-100a/U-92/U-43 L1-17/U-45 L1-16 PASS, Curve Review L1-15 đã ghi NEEDS_REVIEW, U-85b chờ Khai nghe), L17 chờ Lead/Khai chọn concept & chưa có L18-20 hay phiếu U21-25, R&D 19/12 đã đủ hạn mức, giữ U-16b/U-38/U-90/U-94 sau L30 để nhường thẳng lượt build cho Claude dựng L18; MCP ok (CityBlastU duy nhất, Edit mode, 0 lỗi Console)
+2026-12-19 20:30 | gemini | - | idle | không có commit code
+2026-12-19 20:42 | claude | U-83 | build | L18 Gate Keep dựng web+xuất (layer7 n 2), Unity 10/10 TB 96.2, khung đạt; bài rải 58.9 % cần đo thêm; mcp ok
+2026-12-19 20:40 | claude | U-83 | done | unity: [U-83] L18 Gate Keep đo Unity 10/10 (TB 96.2, khung đạt) + report, handoff, QUE
+2026-12-19 20:59 | gemini | cg-good-20261219-204109-80123-23647 | pass | chấm PASS (unity/.loop/reports/test-20261219-2044.md)
+2026-12-19 20:59 | claude | - | skip | xung đột khi gộp wt-claude vào ws-unity
+2026-12-19 21:24 | gemini | U-43/U-45 | done | unity: [U-43/U-45] art: skin L18 Gate Keep + lớp vết nứt layer7 + chơi mù L18 + m�
+2026-12-19 21:36 | claude | 1d15d033 | pass | chấm PASS: L1–5 5/5 thắng Đ1, L18 vết nứt layer7 đúng (unity/.loop/reports/test-20261219-2125.md); MCP cuối lượt ok
+2026-12-19 21:31 | claude | cg-good-20261219-212501-22657-25707 | pass | chấm PASS (unity/.loop/reports/test-20261219-2125.md)

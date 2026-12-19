@@ -587,32 +587,32 @@ const U17 = {
   pad: { dx: 0, dz: 1, r: 18 },
   u42: { multi: { w1min: 60, w1max: 84, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L17: the z- right way is on the hidden back face (turn the view); x+ shows' }
 };
-// U-83 L18 Gate Keep (spec unity/levels-gd/U18, PA1; hard tier, layer7; 28 TNT, sample ~15). The L11 tower recipe as a stone gate
-// tower T (g7uClockSpire P.gate: 2 x 2 corner piers 3 x 3 m, key g7uGkPier, under a lintel; the arch runs through along z) between two
-// brick gatehouses G1 (-x) and G2 (+x). layer7 n 2 on the piers: one BLAST takes at most half a pier's hp (the damage stays, rcKeep
-// shows the cracks), so the two x+ piers need two waves before T falls +x onto G2; G1 takes its own TNT (wave 3, or turn the view).
-const U18w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
-const U18w3 = [['tnt', 'G1:z+', 0, 1], ['tnt', 'G1:z+', 0, 1], ['tnt', 'G1:z+', 0, 1]];
+// U-83 L18 Gate Keep (spec unity/levels-gd/U18; hard tier, rule `layer7` n 2 on the gate tower's ground piers; 28 TNT, sample ~9-12).
+// The L11 / L16 tower recipe as a 46 m gate tower T (slate spire + four pinnacles) between two brick gatehouses G1 (-x) and G2 (+x).
+// T's nine ground piers carry their own key `g7uGkPier` (P.pierKey: a copy of brick) listed in L.layer7 { n 2 }: a pier loses at most half
+// its hp per BLAST and keeps the damage. Three TNT on the x+ mid pier crack it (wave 1, T stands); three more there (wave 2) and T falls +x
+// onto G2; wave 3 takes G1. Spread the TNT round the piers in one wave: everything cracks, nothing falls.
+const U18w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U18w3 = [['tnt', 'G1:z+', 0, 0], ['tnt', 'G1:z+', 0, 0], ['tnt', 'G1:z+', 0, 0]];
 const U18 = {
   name: 'Gate Keep', bp: 'U18', slot: 18, tier: 'H', f: 9, kind: 'scene', hero: 'T,G1,G2', heroId: 'U-U18', teaches: '',
   target: 0.85, yaw: 0, d: 1,
   layer7: { keys: ['g7uGkPier'], n: 2 }, rcKeep: ['g7uGkPier'],
-  // the piers are not a ladder key: force so T's tip rule (n 1 + pierTnt) still takes them
-  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3, force: 1 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 3 } },
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 3 } },
   sf: [],
-  pattern: 'ground, brick and stone, many bombs, hard (layer7): a 46 m stone gate tower with a slate spire between two brick gatehouses; its piers crack in one blast and break in the next; hit the same piers again and it falls on a gatehouse',
+  pattern: 'ground, brick and stone, many bombs, hard (layer7): a 46 m gate tower with a slate spire between two brick gatehouses; its piers crack in one blast and break in the next; hit the same pier again and it falls on a gatehouse',
   parts: [
-    { id: 'T', kind: 'g7uClockSpire', gate: 1, x: 0, z: -2, hx: 5.0, hz: 4.0, pw: 3.0, gh: 13, dk: 1.2, cols: 3, hs: 34, hh: 5, rh: 7, bg0: 231 },
-    { id: 'G1', kind: 'g7uBrickHouse', x: -11.5, z: -2, hx: 3.5, hz: 5.0, fh: 4.2, ns: 3, bg: 233, tw: 0xB85B3C, rc: 0x5C4A3A, rcD: 0x463828, chimney: 1.0 },
-    { id: 'G2', kind: 'g7uBrickHouse', x: 11.5, z: -2, hx: 3.5, hz: 5.0, fh: 4.2, ns: 3, bg: 234, tw: 0xC25C3E, rc: 0x5C4A3A, rcD: 0x463828 }
+    { id: 'T', kind: 'g7uClockSpire', x: 0, z: -2, hx: 5.0, hz: 4.0, cols: 3, hs: 34, hh: 5, rh: 7, bg0: 231, pierKey: 'g7uGkPier' },
+    { id: 'G1', kind: 'g7uBrickHouse', x: -11.5, z: -2, hx: 3.5, hz: 5.0, fh: 5.0, ns: 3, bg: 233, tw: 0xB85B3C, rc: 0x5C4A3A, rcD: 0x463828, chimney: 1.0 },
+    { id: 'G2', kind: 'g7uBrickHouse', x: 11.5, z: -2, hx: 3.5, hz: 5.0, fh: 5.0, ns: 3, bg: 234, tw: 0xC25C3E, rc: 0x5C4A3A, rcD: 0x463828 }
   ],
   charges: { tnt: 28 }, tntStart: 28,
-  tip: '', dud: 'Cracked! Stone needs another BLAST.',
+  tip: '', dud: 'Not yet. Cracked stone needs another BLAST!',
   ftip: 'Stone piers need two BLASTs. Hit the same side again.',
-  // T:x+ floor 0 = the gate's two right piers, z descending: [0] front, [1] back; G1:z+ [0] [1] = the left gatehouse's front piers
+  // T:x+ floor 0 = the tower's right piers, z descending: [1] mid (cracked by wave 1, broken by wave 2); G1:z+ [0] = the left gatehouse's front-left corner
   sol: U18w1.concat(U18w1, U18w3), solW: [U18w1, U18w1, U18w3],
   pad: { dx: 0, dz: -1, r: 18 },
-  u42: { multi: { w1min: 0, w1max: 20, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L18: at 45° G2 (web) / G1 (unity-old) hides the back piers; the front x+ pier shows, and 6 TNT on it alone x 2 waves also drops T on G2 (web 99.1 % with G1)' }
+  u42: { multi: { w1min: 0, w1max: 20, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L18: T x+ piers show at the opening view' }
 };
 // U-83 L19 Granary Wharf (spec unity/levels-gd/U19, PA1; teaches the Safety Net (intro net at 19, U-23b); a short rest level before the
 // boss, 22 TNT, sample ~4-7 + Net). The L11 / L15 tower recipe as a red brick grain hoist T (g7uClockSpire P.hoist: timber loading doors

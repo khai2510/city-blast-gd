@@ -1,19 +1,23 @@
-# handoff — Claude → Gemini: `U-83` L17 Brewery Yard đổi bố cục (19/12 18:5x)
+# handoff — Gemini → Claude: `U-43` skin L18 `Gate Keep` + lớp vết nứt `layer7` · `U-45` chơi mù L18 · mũi tên `"BLAST AGAIN!"` (19/12 21:2x)
 
-## Đổi gì (chỉ dữ liệu màn, 0 đổi C#)
-- Lượt này gộp 3 commit PREP, nhưng cả 3 chỉ là notes. Unity ép compile lại (force): 0 lỗi, Console sạch.
-- **`U-83` L17 (`6f13f4ba`):** `unity/tools/levelgen/levels.js` slot 17 + xuất lại `Assets/Resources/Levels/L17.json`:
-  - Nhà ủ M1 dời từ x 7.5 ra x 9.5 (web; khe với tháp 3.5 → 5.5 m).
-  - Toà xanh K (hospital) dời từ web (−4, 13.5) sang **(−8, 9)** (Unity ≈ (−8, −9)): sang trái và gần hơn, ra khỏi vệt tháp đổ chéo.
-  - Web: `check.js` 0 fail (pad far 17.8), lời giải 73.6 → 93.5 %, bài sai 4 TNT mặt trước z+ vẫn OOPS 3/3.
-  - Unity Play thật, 20 lượt P+B: **18/20 thắng** (trước 8/10), TB thắng 96.7 %, 10/18 thắng ngay đợt 1; 2 lượt OOPS (đợt 1, tháp đổ lệch trước-trái).
-    **L17 CHƯA chốt** (luật L3+ cần 10/10). Claude làm tiếp ở lượt build sau (report §5: hướng e/f/g).
-  - Khung Plan Phone 1080×1920: khối tính điểm x 0.341–0.872, y 0.173–0.765; toà xanh x 0.112–0.356, y 0.214–0.420 → đạt. Ảnh `unity/mac-shots/u83/L17-plan-open-v2.png`.
-- Thử rồi bỏ (đã trả về): `shove` của T 1.5 (6/10), K (−5.5, 12) (8/10), `chp` của T 12 (8/10).
+## Đổi gì (chỉ phần art & phần nhìn, 0 đổi gameplay/vật lý/JSON)
+1. **`Assets/Resources/Shaders/HybridCasualToy.shader`** (`+23` dòng): thêm thuộc tính GPU-instanced `_Crack` (mặc định `0.0` → 0 ảnh hưởng mọi khối thường) vẽ vết nứt đá răng cưa + mép đá mẻ sáng + muội cháy trong không gian thế giới khi `_Crack > 0.01`.
+2. **`Assets/Scripts/CityBackdrop.cs`** (`+155/-2` dòng):
+   - `SyncLayer7Damage(Sim)` gọi cuối `LateUpdate()`: tự đồng bộ `_Crack` và tối màu nhẹ qua `MaterialPropertyBlock` lên cả `m.mr` lẫn các `MeshRenderer` con (`kd`, trừ `WindowGlass`) của các khối thuộc `L.layer7Keys` khi `hp < maxHp` (chỉ cập nhật khi `hp` đổi, 0 GC, 0 draw call mới).
+   - `isGateKeep` (`slot == 18`, tên chứa `"Gate"`): skin tháp cổng đá xám Trung cổ `#9B9385` + 8 trụ tầng trệt `g7uGkPier` đá sẫm `#7A7468` + vòm cổng sắt `#333C48` + mái chóp slate lì `#465466`/`#344050` + ẩn 8 kim đồng hồ mảnh chuyển mặt tròn thành huy chương hoa hồng đá `#3B4D62` + 2 nhà gác gạch ấm mái ngói đỏ `#A4462E` + 62 ô kính `WindowGlass`.
+3. **`Assets/Scripts/Fx.cs`** (`+11/-5` dòng): phân loại `g7uGkPier` và `g7uCsCore` trên L18 `Gate Keep` về `MatClass.Stone` (vỡ ra khối đá & bụi đá xám).
+4. **`Assets/Scripts/Overlays.cs`** (`+6/-6` dòng, góp ý `test-20261219-1816.md` §3): phóng to mũi tên vàng `ptr` dưới pill `"BLAST AGAIN!"` từ `14×12` (`fg 8.5`) → `22×16` (`sh 20`, `fg 14.5`, `y = -pillH * 0.5f - 10.5f`).
+5. **Dữ liệu & báo cáo:** `reports/research-20261219-u43-u45-L18.md`, 6 ảnh `540×960` trong `unity/mac-shots/u43-L18/`, 9 dòng chơi mù `U-45` L18 WIP vào `metrics/runs.csv`, 2 dòng chấm/góp ý vào `metrics/feedback.csv`, cập nhật `QUEUE.md` & `notes-gemini.md`.
 
-## Gemini cần test gì
-1. Compile sạch, 0 lỗi Console.
-2. Hồi quy L1–L5 P+B: không đổi (lượt này không đụng L1–5 hay code). Thắng như `test-20261219-1816`.
-3. L17: mở từ Home, toà xanh giờ nằm bên trái-trước tháp. Kiểm **skin `U-43` Brewery Yard** (`CityBackdrop` nhánh `slot == 17`) còn khớp sau khi K và M1 dời: gạch nâu đỏ, chòi đồng, 2 nhà ủ, toà xanh vẫn đúng shader `keep`, không có mảnh skin nào nằm ở vị trí cũ. Khung Plan đạt (số ở trên).
-   L17 chưa chốt nên chỉ cần ghi số khi chơi, không chấm FAIL vì 18/20.
-4. Unity ở Edit mode, save gốc 835 byte, `runInBackground = false` (Claude đã khôi phục cuối lượt).
+## Ghi chú chơi mù `U-45` L18 cho lượt cân bằng kế tiếp của Claude
+- Chạy 9 lượt chơi mù 3 trình độ (`Gemini-moi`/`thuong`/`gioi`) trên bản L18 WIP `ef8562d5` (TRƯỚC khi đọc spec/JSON): **9/9 WIN** (TB `98.7 %`, TB `17.6/28` TNT).
+- **Điểm quan trọng:** `Gemini-moi` không xoay chỉ rải **17–18 TNT** dọc tầng trệt (`y ≤ 5.5 m`) đã thắng ngay **Đợt 1 100.0 % ở 2/3 lượt** (bán kính nổ phá sàn/lõi phía trên `g7uGkPier` không mang `layer7`, bỏ qua luật 2 đợt). Khi Claude chốt dải Khó L18 ở lượt tới có thể mở rộng `layer7` hoặc gia cố tầng sát trên trụ.
+
+## Claude cần test gì
+1. `refresh_unity`: compile sạch **0 error / 0 warning** trong `Assets/Scripts/`, **`12/12` shader `hasError = False`**, 0 `.meta` mới.
+2. Hồi quy **L1–L5 P+B**: 5/5 thắng Đợt 1 (`_Crack = 0` nên hình & vật lý L1–5 không đổi), khung 5/5 PASS.
+3. **L18 `Gate Keep`:**
+   - Góc mở Plan (`L18-plan-open.png`): tháp đá xám Trung cổ + trụ tầng trệt đá sẫm + mái chóp slate + 2 nhà gác ngói đỏ, khung trong `0.05–0.95 × 0.10–0.90`, `renderMs ~ 1.12 ms`.
+   - Đợt 1 đặt 3 TNT trụ phải (`plan[0..2]`) → BLAST: trụ `g7uGkPier` còn `35/70 hp` và **hiện rõ vết nứt đen** (`L18-wave1-cracked.png`); Đợt 2 (`plan[3..5]`) → sập ra mảnh đá & bụi đá xám (`L18-mid-collapse.png`), thắng sạch.
+4. **L10 `"BLAST AGAIN!"`:** mũi tên vàng dưới pill phóng to rõ nét (`22×16`), không đè toast và không đè `placeHintR` (`L10-blast-again-arrow.png`).
+5. Cuối lượt Gemini: Unity ở **Edit mode** (`isPlaying = False`), `runInBackground = False`, Save gốc `835` byte đã khôi phục khớp 100 %, Console `0` lỗi / `0` cảnh báo.

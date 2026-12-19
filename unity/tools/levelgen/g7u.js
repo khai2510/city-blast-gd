@@ -1030,30 +1030,23 @@
   var CORE_CS = 0.18, HEAD_CS = 0.36;   // shaft: a hollow brick tower; the clock room twice as heavy per m3 (bells, clockwork)
   MEMBERS.g7uCsCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_CS, hide:true, shatter:2.5 }); MATS.g7uCsCore = MATS.bk || MATS.concrete;
   MEMBERS.g7uCsHead = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*HEAD_CS, hide:true }); MATS.g7uCsHead = MATS.bk || MATS.concrete;
-  // U-83 L18 (gate tower, P.gate): the four corner piers are their own key so the level's layer7 can name them (one layer per BLAST);
-  // the same brick member otherwise (hp from the level base pierTnt, with base force: the base rule only takes ladder keys by itself)
-  MEMBERS.g7uGkPier = Object.assign({}, MEMBERS.bk || MEMBERS.wwall); MATS.g7uGkPier = MATS.bk || MATS.concrete;
-  var K18 = { stone:0xB8AE9C, stoneD:0x948A7A, iron:0x3A3632 };
   var K19 = { wood:0x7A5232, woodD:0x4E3420, iron:0x3A3632, rope:0xC8B48A, sack:0xD8C08A };   // U-83 L19 grain hoist (P.hoist)
   var K20 = { stone:0xE4DAC6, stoneD:0xD2C6AE, rose:0x3B5B78, gold:0xE6B84C, shade:0x3A3430 };   // U-83 L20 minster towers (P.minster)
   V5_PARTS.g7uClockSpire = function(P){
     var n0 = blocks.length, hx = P.hx || 4.0, hz = P.hz || 4.5, gh = P.gh || 6.0, Hs = P.hs || 34, ns = P.ns || 4, hh = P.hh || 6.0, rh = P.rh || 6.0;
-    var chp = P.chp || 8, n = P.cols || 3, bg0 = P.bg0 || 161, k, t, GT = !!P.gate, MS = !!P.minster, wc = GT ? K18.stone : MS ? K20.stone : K11.brick;
+    var chp = P.chp || 8, n = P.cols || 3, bg0 = P.bg0 || 161, k, t, MS = !!P.minster, wc = MS ? K20.stone : K11.brick;
     var tc = MS ? K20.stoneD : K11.stone;   // U-83 L20: cream stone walls take darker stone trims (courses, buttresses, quoins)
     var sx = 2*hx - 0.4, sz = 2*hz - 0.4, cx = sx/n, cz = sz/n, sh = (Hs - gh)/ns;
     var base = addBlock(0, -0.25, 0, 2*hx + 1.4, 0.5, 2*hz + 1.4, "base", {anchor:true}); kd(base, "box", K11.stoneD, 0, 0.1, 0, 2*hx + 1.2, 0.2, 2*hz + 1.2);
-    // P.gate (U-83 L18): 2 x 2 corner piers P.pw wide (key g7uGkPier) under a P.dk thick lintel: the arch runs through along z between them
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:GT ? 2 : 3, nz:GT ? 2 : 3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:GT ? Object.assign({}, api.mat("brick"), { pier:"g7uGkPier" }) : api.mat("brick"),
-      deck:"mdB", skin:"open", mat:"brick", wall:"bkw", split:[1, 1], dk:GT ? (P.dk || 1.2) : 0.5, tp:GT ? K18.stoneD : MS ? K20.stoneD : K11.brickD, td:GT ? K18.stoneD : MS ? K20.stoneD : K11.brickD, tw:wc });
-    g.walls = GT ? [] : openSkin(g, MS ? K20.stone : K11.brick);   // U-83: decor walls (the tower tips on its far piers, no wall fins); the gate: open arch + side passages
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"open", mat:"brick", wall:"bkw",
+      split:[1, 1], dk:0.5, tp:MS ? K20.stoneD : K11.brickD, td:MS ? K20.stoneD : K11.brickD, tw:wc });
+    g.walls = openSkin(g, wc);   // U-83: decor walls (the tower tips on its far piers, no wall fins)
+    // U-83 L18 (gate keep): P.pierKey = own member key for the ground piers (a copy of their brick member, same hp / TNT ladder) so that
+    // L.layer7 { keys:[P.pierKey], n } acts on these piers only (one layer per BLAST, damage kept), not on the other buildings' bk piers
+    if(P.pierKey){ var pk0 = g.piers[0].key; MEMBERS[P.pierKey] = MEMBERS[P.pierKey] || Object.assign({}, MEMBERS[pk0]); MATS[P.pierKey] = MATS[P.pierKey] || MATS[pk0];
+      g.piers.forEach(function(p){ p.key = P.pierKey; p.def = MEMBERS[P.pierKey]; }); }
     g.piers.forEach(function(p){ kd(p, "box", K11.stoneD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);                     // plinth
-      for(var c = 0; c < (GT ? Math.floor((gh - 2.2)/1.15) : 4); c++) kd(p, "ibox", tc, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });   // quoins
-    if(GT){ var lt = g.decks[0], ch0 = gh - (P.dk || 1.2), aw = hx - (P.pw || 1.0);   // the arch: aw = half its width
-      [1, -1].forEach(function(s){ var zf = s*(hz + 0.08);
-        kd(lt, "box", K11.stone, 0, gh - (P.dk || 1.2)/2, zf, 2*hx + 0.2, (P.dk || 1.2) + 0.1, 0.16);                                                  // lintel face
-        [1, -1].forEach(function(e){ kd(lt, "box", K11.stone, e*aw*0.5, ch0 - 0.7, zf, aw*1.25, 0.7, 0.3, 0, 0, -e*0.55); });                         // pointed arch head
-        for(var b = 0; b < 5; b++) kd(lt, "box", K18.iron, (b - 2)*aw*0.4, ch0 - 1.5, s*(hz - 0.3), 0.14, 2.6, 0.14);                              // portcullis (raised)
-        kd(lt, "box", K18.iron, 0, ch0 - 2.5, s*(hz - 0.3), 2*aw - 0.4, 0.16, 0.14); }); }
+      for(var c = 0; c < 4; c++) kd(p, "ibox", tc, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });   // quoins
     g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), aw = Math.min(L*0.55, 1.8);
       onF(w, "box", K11.stone, 0, -hgt*0.1, aw + 0.3, hgt*0.58, 0.08);                                                                            // pointed-arch surround
       onF(w, "box", w.a1face === "z+" ? K11.shade : K11.glass, 0, -hgt*0.12, aw, hgt*0.52, 0.1);                                                  // door (z+) / window
@@ -1106,11 +1099,7 @@
     // the clock room (bg0 + 1): heavier core columns, a cream stone block bulging 0.3 m, a clock on each face, a cornice; then the spire (decor)
     var n1 = blocks.length, hd = section(y, hh, "g7uCsHead", 1 + ns, K11.stone);
     skin(hd, y, hh, false, K11.stone);
-    if(GT) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], hst = H.near(hd, f[0]*sx/2, f[1]*sz/2), e = (X ? sx : sz)/2 + 0.2, L = X ? sz : sx;
-      for(var a = -1; a <= 1; a++) kd(hst, "box", K11.shade, X ? f[0]*e : a*L*0.3, y + hh*0.45, X ? a*L*0.3 : f[1]*e, X ? 0.08 : 0.3, 1.8, X ? 0.3 : 0.08);   // arrow slits (gate: no clock)
-      var nm = Math.max(3, Math.round(L/1.6));
-      for(var m = 0; m < nm; m++) kd(hst, "box", K18.stone, X ? f[0]*(e + 0.3) : (m - (nm - 1)/2)*L/nm, y + hh + 1.05, X ? (m - (nm - 1)/2)*L/nm : f[1]*(e + 0.3), X ? 0.5 : L/nm*0.55, 0.9, X ? L/nm*0.55 : 0.5); });   // merlons
-    else if(MS) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], hst = H.near(hd, f[0]*sx/2, f[1]*sz/2), e = (X ? sx : sz)/2 + 0.2, L = X ? sz : sx;
+    if(MS) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], hst = H.near(hd, f[0]*sx/2, f[1]*sz/2), e = (X ? sx : sz)/2 + 0.2, L = X ? sz : sx;
       [-1, 1].forEach(function(a){ var u = a*L*0.2, lw = Math.min(L*0.22, 1.5), lh = hh*0.62, ly = y + hh*0.46;   // U-83 L20: two tall louvred belfry lancets a face
         kd(hst, "box", K20.stoneD, X ? f[0]*e : u, ly, X ? u : f[1]*e, X ? 0.08 : lw + 0.4, lh + 0.3, X ? lw + 0.4 : 0.08);
         kd(hst, "box", K20.shade, X ? f[0]*(e + 0.03) : u, ly, X ? u : f[1]*(e + 0.03), X ? 0.08 : lw, lh, X ? lw : 0.08);
