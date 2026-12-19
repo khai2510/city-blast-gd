@@ -1060,8 +1060,19 @@
     y += hh;
     var top = H.near(hd, 0, 0);
     kd(top, "box", K11.stoneD, 0, y + 0.3, 0, sx + 1.2, 0.6, sz + 1.2); kd(top, "box", K11.gold, 0, y + 0.03, 0, sx + 1.0, 0.06, sz + 1.0);          // cornice
+    if(P.mansard){   // U-83 L16 (hotel): a steep slate mansard with dormers and a low cap instead of the spire (decor, same members)
+      var mh = rh*0.62;
+      kd(top, "box", K11.slate, 0, y + 0.6 + mh/2, 0, sx + 0.2, mh, sz + 0.2);
+      kd(top, "box", K11.slateD, 0, y + 0.6 + mh + 0.1, 0, sx + 0.5, 0.2, sz + 0.5);
+      kd(top, "cone", K11.slate, 0, y + 0.8 + mh + (rh - mh - 0.2)/2, 0, sx, rh - mh - 0.2, sz);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0];
+        for(var dI = -1; dI <= 1; dI += 2){ var u = dI*(X ? sz : sx)*0.22, px = X ? f[0]*(sx/2 + 0.25) : u, pz = X ? u : f[1]*(sz/2 + 0.25), dy = y + 0.6 + mh*0.45;
+          kd(top, "box", K11.stone, px, dy, pz, X ? 0.5 : 1.3, 1.9, X ? 1.3 : 0.5); kd(top, "box", K11.glass, px + (X ? f[0]*0.06 : 0), dy - 0.1, pz + (X ? 0 : f[1]*0.06), X ? 0.5 : 0.8, 1.2, X ? 0.8 : 0.5);
+          kd(top, "cone", K11.slateD, px, dy + 1.35, pz, X ? 0.6 : 1.5, 0.8, X ? 1.5 : 0.6); } });                                              // dormers
+    } else {
     kd(top, "cone", K11.slate, 0, y + 0.6 + (rh - 0.6)/2, 0, sx + 0.4, rh - 0.6, sz + 0.4);                                                          // spire
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ kd(top, "cone", K11.slateD, f[0]*(sx/2)*0.45, y + 1.9, f[1]*(sz/2)*0.45, f[0] ? 0.9 : 1.4, 2.4, f[0] ? 1.4 : 0.9); });   // lucarnes
+    }
     [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ var px = q2[0]*(sx/2 + 0.1), pz = q2[1]*(sz/2 + 0.1);
       kd(H.near(hd, q2[0]*sx/2, q2[1]*sz/2), "icyl", K11.stone, px, y + 1.0, pz, 0.9, 0.8, 0.9);
       kd(H.near(hd, q2[0]*sx/2, q2[1]*sz/2), "rcone", K11.slate, px, y + 2.6, pz, 1.0, 2.4, 1.0); });                                              // pinnacles

@@ -72,7 +72,7 @@ function dump() {
   const mats = {}; Object.keys(keys).forEach(k => { const m = defs[k]; mats[k] = { hp: m.hp, density: m.density, fric: m.fric, rest: m.rest, dmg: m.dmg,
     armor: m.armor, shatter: m.shatter, bond: m.bond, color: hex(m.color), glass: !!m.glass, volatile: !!m.volatile, prop: !!m.prop,
     hide: (() => { const h = B.find(b => b.key === k && b.im); return h ? !h.im.visible : !!m.hide; })() }; });   // hidden member: only its decor is drawn
-  const rules = {}; ['hard7', 'stage7', 'rack7', 'drop7', 'layer7', 'cap7', 'hit7', 'dom7', 'rubble7'].forEach(k => { if (L[k]) rules[k] = L[k]; });
+  const rules = {}; ['hard7', 'stage7', 'rack7', 'drop7', 'layer7', 'cap7', 'hit7', 'dom7'].forEach(k => { if (L[k]) rules[k] = L[k]; });
   return {
     format: 'cityblast-level/1', slot: st.level, name: L.name, target: L.target, keepMax: L.keepMax, stock: Object.assign({}, st.stock),
     waves: L.waves || 0, maxWaves: st.waves, tntStart: L.tntStart || null, hint: L.hint || null, ftip: L.ftip || null, yaw: L.yaw || 0,

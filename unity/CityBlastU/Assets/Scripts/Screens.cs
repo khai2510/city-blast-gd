@@ -247,6 +247,16 @@ namespace CityBlast
 
             // ---------------- SIDE RAIL BUTTONS (Removed duplicate TASKS / fake permanent red dot! Dynamic dot ONLY on unclaimed DAILY!) ----------------
             HomeSideSquare(col, "CHEST", "ic-chest", new Vector2(0, 0.60f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: OnChestTap, out _);
+            var noAdsGo = HomeSideSquare(col, "NO ADS", "ui-ic-white-shield", new Vector2(0, 0.48f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: () =>
+            {
+                var na = Iap.NoAds;
+                RequestIapPurchase(na.id, StoreSku(na.id), "Remove Ads", na.usd, "Removes all interstitial ads forever.\nRewarded bonuses stay free!", () =>
+                {
+                    Save.D.shop.noAds = true; Save.Write(); Refresh();
+                    UI.Toast("Remove Ads activated!");
+                });
+            }, out _);
+            noAdsGo.SetActive(false);
             HomeSideSquare(col, "DAILY", "ic-daily", new Vector2(1, 0.60f), new Vector2(-14, 0), new Vector2(1, 0.5f), showRedDot: true, onClick: OnDailyTap, out dailyRedDot);
             HomeSideSquare(col, "BOOSTS", "ic-sky", new Vector2(1, 0.48f), new Vector2(-14, 0), new Vector2(1, 0.5f), showRedDot: false, onClick: ShowShop, out _);
 
@@ -301,6 +311,7 @@ namespace CityBlast
                 int inArea = (Save.D.level % 10) + 1;
                 if (areaText != null) areaText.text = "AREA " + area + "  ·  " + inArea + "/10";
                 if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(Save.D.shop.foDay != DateTime.Now.ToString("yyyy-MM-dd"));
+                if (noAdsGo != null) noAdsGo.SetActive(Save.D.level >= MockAds.InterstitialFromLevel - 1 && !Save.D.shop.noAds);
                 var li = App.I.Info(Save.D.level);
                 bool isBoss = li != null && li.boss;
                 bool isHard = li != null && li.hard && !isBoss;
@@ -357,7 +368,7 @@ namespace CityBlast
             return tx;
         }
 
-        void HomeSideSquare(Transform parent, string label, string iconSprite, Vector2 anchor, Vector2 pos, Vector2 pivot, bool showRedDot, Action onClick, out UnityEngine.UI.Image dotImg)
+        GameObject HomeSideSquare(Transform parent, string label, string iconSprite, Vector2 anchor, Vector2 pos, Vector2 pivot, bool showRedDot, Action onClick, out UnityEngine.UI.Image dotImg)
         {
             dotImg = null;
             var frame = UI.Img("side_" + label, parent, "ui-sq-blue");
@@ -389,6 +400,7 @@ namespace CityBlast
                 dotImg.type = UnityEngine.UI.Image.Type.Simple; dotImg.preserveAspect = true; dotImg.raycastTarget = false;
                 UI.Place(dotImg.rectTransform, new Vector2(1, 1), new Vector2(3, 3), new Vector2(16, 16), new Vector2(1, 1));
             }
+            return frame.gameObject;
         }
 
         void OnChestTap()

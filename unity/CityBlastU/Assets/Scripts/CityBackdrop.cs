@@ -1068,6 +1068,7 @@ namespace CityBlast
             bool isDecoSteps = slot == 13 && lvlName.IndexOf("Deco", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isDomeOpera = slot == 14 && lvlName.IndexOf("Opera", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isFireHall = slot == 15 && lvlName.IndexOf("Fire", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isTerminusHotel = slot == 16 && lvlName.IndexOf("Terminus", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -1361,7 +1362,33 @@ namespace CityBlast
                         }
                     }
                 }
-                else if (slot >= 1 && slot <= 15 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isTerminusHotel && m.def.hide && k == "g7uCsCore")
+                {
+                    // L16 Terminus Hotel shaft (T, 64 cores): rich Victorian red brick debris + crimson-terracotta facade, reflective slate glass & cream limestone pilasters
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xDC, 0x86, 0x70), 0.08f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xBE, 0x4B, 0x39), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x42, 0x68, 0x82), -1f, 0.15f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
+                    }
+                }
+                else if (isTerminusHotel && m.def.hide && k == "g7uCsHead")
+                {
+                    // L16 Terminus Hotel clock room & heavy slate mansard roof (T, 16 cores): cream limestone debris + matte slate-blue mansard/cap, burnished gold clock bezels & dark hands
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xEB, 0xE2, 0xCE), 0.90f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.05f, Hex32(0x46, 0x54, 0x66), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.05f, Hex32(0x34, 0x40, 0x50), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.05f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD4, 0xA4, 0x3A), -1f, 0.18f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.05f, Hex32(0x2F, 0x36, 0x42), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.04f, Hex32(0xE2, 0xD8, 0xC4), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.04f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 16 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -1988,14 +2015,88 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isTerminusHotel) // L16 Terminus Hotel (U-43, U-83, Rotate intro): Victorian red brick hotel (T) + warm terracotta station hall w/ slate roof (S) + sunlit sandstone-brick waiting hall w/ tile roof (B)
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD2, 0xBE), 0.92f);
+                            if (m.go != null && bid == "T")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xDF, 0xD5, 0xC0), -1f, 0.04f);
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            skin = bid == "T"
+                                ? GetSkinMat("tx-stone", Hex32(0xEA, 0xE1, 0xCF), 0.92f)
+                                : GetSkinMat("tx-stone", Hex32(0xE2, 0xD8, 0xC6), 0.92f);
+                            if (m.go != null && bid == "T")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            if (bid == "T")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xD8, 0x8A, 0x74), 0.10f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xBE, 0x4B, 0x39), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x42, 0x68, 0x82), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5A, 0x42, 0x34), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.05f, Hex32(0xE2, 0xD8, 0xC4), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.05f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
+                                }
+                            }
+                            else if (bid == "S")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xE8, 0xB4, 0x9A), 0.12f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x4A, 0x74, 0x94), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xF2, 0xC9, 0xA2), 0.22f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x4A, 0x74, 0x94), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEF, 0xE7, 0xD6), -1f, 0.04f);
+                                }
+                            }
+                        }
+                        else if (k == "g7uShin")
+                        {
+                            if (bid == "S")
+                            {
+                                // Station hall: matte slate-blue railway roof distinct from Waiting Hall terracotta tile
+                                skin = GetSkinMat("tx-stone", Hex32(0x4A, 0x5D, 0x72), 0.95f, 0.54f, 0.03f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.07f, Hex32(0x52, 0x68, 0x7E), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.07f, Hex32(0x38, 0x49, 0x5B), -1f, 0.03f);
+                                }
+                            }
+                            else
+                            {
+                                // Waiting hall B: warm terracotta roof tile (chimney #CC8875/#7F838B/#EDE9E2 untouched at tol 0.07)
+                                skin = GetSkinMat("tx-stone", Hex32(0xBC, 0x54, 0x34), 0.95f, 0.54f, 0.02f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.07f, Hex32(0xC6, 0x5B, 0x38), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.07f, Hex32(0x8E, 0x3C, 0x24), -1f, 0.03f);
+                                }
+                            }
+                        }
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
-
-                    // U-43 visual fix: stand upright horizontal protruding "kd cyl" arch discs on wall panels (L03..L15, visual-only)
-                    if (m.go != null && m.d != null && (k == "wwall" || k == "bkw"))
-                        FixWallArchDiscs(m);
                 }
+
+                // U-43 visual fix: stand upright horizontal protruding "kd cyl" arch discs on wall panels (all slots, visual-only)
+                if (!m.keep && !m.prop && !m.def.glass && !m.def.hide && m.go != null && m.d != null && (k == "wwall" || k == "bkw"))
+                    FixWallArchDiscs(m);
 
                 // Always remember each block's final rendered material so its fragments keep the exact same texture/skin
                 if (m.d != null && m.mr.sharedMaterial != null)

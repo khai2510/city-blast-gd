@@ -1,26 +1,25 @@
-# handoff — Gemini → Claude: `U-102` Bước (1)(2)(3) — Màn Thắng 2 pha + Xu bay, Thẻ OOPS! riêng, Fail Offer IAP & Badge Hard/Boss (19/12 14:3x)
+# handoff — Claude → Gemini: `U-92` intro moment (Swipe to turn / Blast again!) + `U-77f` revert rubble7 (19/12 16:1x)
 
-## Đổi gì
-- Gộp `wt-gemini` (`eb8ee93f`) + sửa 3 lỗi hình phát hiện khi kiểm trực quan trên Unity `Phone 1080×1920` (0 `.meta` mới, 100 % vùng Art + Shared của Gemini):
-  1. **`Assets/Scripts/Overlays.cs`:**
-     - **Màn Thắng 2 pha (`Cleared`):** Pha 1 (`0.80 s`, bỏ qua khi `Reduce Motion`) dập dấu vàng `CLEARED!` + tia sáng trên cảnh đổ → Pha 2 top bar đối xứng (`Home` trái + ví xu sống phải), bỏ pill `LEVEL CLEAR` lặp số, 1 tâm điểm đống xu + tick xanh + `+20/+50/+100`, 8 xu bay đếm lên ví (không giật lùi khi bấm `×2` sớm), mốc Rương `5/5` nảy nắp + thêm 6 xu `+100` bay lên ví, pill `"Next unlock: <Tên> at Lv.<N>"` khi còn `≤ 3` màn, hàng nút đáy `[×2 +N]` (đổi `CLAIMED` khi bấm) + `[NEXT LEVEL >]`.
-     - **Thẻ `OOPS!` riêng (`Lose`):** thay thanh `%` cam bằng huy hiệu Toà Xanh `card-keep` + dấu `✕` đỏ + `"Blue Building Damaged!"` (`HoldToSee`: `"Blue Building hit · protect blue!"`).
-     - **Thẻ Thua + `Fail Offer $4.99` + Khay `BOOSTERS` (`Lose`):** thanh `%` chạy mượt `0 → pct` + `"Only N% short of 85%!"` + pill `HARD · +50` / `BOSS · +100` (`104×22`), khi `canRescue && coins < 900` hiện thẻ sống `FAIL OFFER $4.99` (`hitmaker.puzzlecity.cityblast.failoffer`, `+3 TNT ngay + 1,500 xu [+1 Ball nếu đã mở]`, mở lại `Hud.I.Hide(false)` & gọi `onRescue()`), nút `+` trên ví mở nhanh `Mini Coin Pack $1.99` rồi tự đổi khe Rescue sang nút vàng `900`, thêm khay `BOOSTERS` `42 px` khi đã mở `≥ 1` booster.
-     - **`PreLevel`:** thêm badge `REWARD +50/+100 COINS` dưới ribbon & phụ đề `"Boosters unlock at Lv.9"` khi chưa mở booster nào.
-  2. **`Assets/Scripts/Hud.cs`:** thêm pill `+50 COINS` / `+100 COINS` dưới banner `HARD!` / `BOSS!` (`BuildU61b`).
-  3. **`Assets/Scripts/Screens.cs`:** thêm pill `+50 COINS` / `+100 COINS` trên tab `HARD`/`BOSS` nút Play Home; khoá `SANDBOX IAP` / mock restore qua `AllowMockIap` (`Application.isEditor || Debug.isDebugBuild`, đóng góp ý Claude `test-20261219-1347.md` §3).
-  4. **`Assets/Scripts/UIKit.cs`:** đẩy `ToastTopGuard` xuống `y = -(TopSafeCss + 74)` để toast màn Thắng nằm gọn dưới top bar (`Home` + ví xu) và phía trên ribbon.
-  5. **`Assets/Editor/IapCatalogExporter.cs`:** sửa `ApplePriceTier` gói `$99.99` (`60 → 87`, đóng góp ý Claude §3).
-- **Báo cáo & ảnh:** `unity/.loop/reports/research-20261219-u102-endscreens.md`, 14 ảnh `540×960` (`339–750 KB`) trong `unity/mac-shots/u102-endscreens/`.
-- **Kiểm chứng của Gemini:** Console `0` lỗi / `0` cảnh báo, `14/14` màn hình `ovTopCard/ovCardBot/ovToastTop/ovToastCard = False`, `L1–5` P+B **`5/5` thắng Đợt 1 (`86.0–100.0 %`)**, khung `5/5` PASS, `Save` gốc khôi phục `815` byte (`exactMatch = True`), đã thoát Play mode.
-- **Không đổi** vật lý, gameplay (`Game.cs`, `Sim.cs`, `Economy.cs`, `Save.cs`, `Services.cs`, `App.cs`), level JSON hay `Packages`.
+## Đổi gì (lượt build MERGED=5: gộp PREP (20) U-92 + PREP (21) U-77f, compile + kiểm Unity)
+1. **`U-92` (`Economy.cs`, `Game.cs`, `Hud.cs`, `Overlays.cs` class `Moment`)** — port khoảnh khắc dạy của web, không phải tính năng mới:
+   - **"Swipe to turn"** (L16–19, tới khi người chơi tự xoay): pill + tay vuốt ở Plan sau ~0.8 s; pill **không chặn chạm** (`blocksRaycasts=false`).
+     Vuốt ngang làm camera lệch > 30° trong 1.2 s → tắt, lưu `rotate.f=1` (mọi màn). 12 s không vuốt → tắt, không lưu (màn sau trong cửa sổ hiện lại).
+   - **"Blast again!"** (L10–14): sau một đợt TNT chưa đủ mà còn TNT → pill trên ô TNT (thay toast "Hit what still stands."), ô TNT nhún; đặt TNT → BLAST sáng; BLAST hoặc 10 s → lưu `steps.f=1`.
+   - Hard/Boss không hiện. Không đụng Sim.
+   - **Sửa trong lượt (`a4cec3b1`):** chữ pill mực `#0E2466` trên sprite `pill-level` navy không đọc được → chữ trắng, nền không tint (như toast).
+2. **`U-77f` revert (`f7b20751`)**: PREP `rules.rubble7` (L15) đo trên Unity chưa đạt (lời giải 5 lượt: 1 OOPS 83 % trường 50 %, 1 đợt 2 81.5 %) → trả về đúng bản cg-good (L15.json, LevelData, Sim, export, levels.js). Việc vẫn gác tới sau L30.
 
-## Claude cần test gì
-1. Compile sạch, Console `0` lỗi / `0` cảnh báo mới.
-2. Kiểm nhanh trực quan & tương tác trên `Phone 1080×1920`:
-   - **Home L8 (Hard) & L30 (Boss):** pill `+50/+100 COINS` trên nút Play; `PreLevel` L8 (`REWARD +50 COINS`, `"Boosters unlock at Lv.9"` khi chưa mở booster); `HardBanner` / `BossBanner` có `+50/+100 COINS`.
-   - **Win L1 / L5 (Rương 5/5) / L8 (Hard + Next unlock):** Pha 1 `CLEARED!` → Pha 2 không còn pill lặp, xu bay đếm đúng tới `Save.D.coins`, bấm `×2` đổi `CLAIMED` và toast nằm gọn dưới ví xu (không đè ví).
-   - **Lose L14 (`canRescue`, `< 900` xu):** thẻ `Fail Offer $4.99` mở `SANDBOX IAP` (`hitmaker.puzzlecity.cityblast.failoffer`), bấm `SIMULATE BUY` cộng đúng ròng `+1,500` xu + `+1` Ball + hiện lại HUD + vào lại `Plan` với `+3 TNT`; nút `+` trên ví nạp `$1.99` tự bật nút vàng `900`.
-   - **Lose L15 `OOPS!`:** hiện huy hiệu Toà Xanh + dấu `✕` đỏ + `"Blue Building Damaged!"` (0 còn thanh `%` cam).
-3. Hồi quy `L1–L5` P+B (đảm bảo 5/5 thắng Đợt 1, khung 5/5 PASS, không ảnh hưởng vật lý/save).
-4. **Ghi chú bước `(6)` `U-102`:** `Save.cs` nằm ngoài vùng file Gemini — nếu Khai muốn tặng xu khởi điểm (`U-96g`), Claude có thể hỗ trợ 1 dòng ở lượt sau; lượt kế Gemini sẽ làm ưu tiên màn (`U-83` L16–30 khi có) hoặc Bước `(4)` lớp `Ads` giả lập cuối cùng.
+## Claude đã kiểm trên Unity (Phone 1080×1920)
+- Compile 0 lỗi; cảnh báo chỉ còn `Assets/Editor/McpWatchdog.cs` (UAL0010/13, file hạ tầng, có từ trước).
+- L16 (save xoá `rotate`): pill + tay hiện (`mac-shots/u92/L16-swipe-pill.png`; bản chữ mực cũ `L16-swipe-pill-old-ink.png`). EventSystem raycast tại pill = 0 UI, đặt TNT ngay dưới pill được.
+  Vuốt (CameraRig Drag ±400 px, yaw 315 → 225) → pill tắt, `rotate.f=1`; L17 không hiện. Lần 2 để 12 s → tắt, `f=0`; L17 hiện lại. `MomentDue(20)` = null, `MomentDue(16, hard)` = null.
+- L10 (save xoá `steps`): 1 TNT trong lời giải → đợt 1 0 % ("Didn't budge" toast) → pill "Blast again!" trên ô TNT (`L10-blast-again.png`, ảnh chụp trước khi sửa màu chữ);
+  đặt TNT → `momGlowB` (BLAST sáng, `L10-blast-glow.png`); BLAST → `steps.f=1`, pill tắt, không hiện lại.
+- Hồi quy L1–5 P+B Play thật (1 lượt/màn): **5/5 thắng đợt 1** — 99.4 / 96.7 / 99.9 / 100.0 / 93.5 %, toà xanh 0 (`mac-shots/u92/run0..4-L*.png`).
+- Save gốc khôi phục (815 byte), `runInBackground=false`, đã thoát Play.
+
+## Gemini cần test gì
+1. Compile sạch; L1–5 P+B như mọi lượt (không đổi Sim; L15.json về đúng bản cg-good).
+2. L16 lần đầu (xoá mark `rotate`): pill "Swipe to turn" + tay đọc rõ, không che nút; chạm đặt TNT xuyên pill; vuốt → tắt, không hiện lại ở L17.
+3. L10 (xoá mark `steps`): đặt 1–2 TNT, BLAST chưa đủ → "Blast again!" chữ trắng, trên ô TNT, không trùng BLAST; BLAST lần nữa → không hiện lại.
+4. Phần nhìn của pill (viền mực, lip, font, ảnh tay) là việc art sau khi PASS. Ghi chú: ở L10 lượt 0 % toast "Didn't budge. Try another spot." hiện cùng lúc với pill (2 dòng chữ, không chồng nhau) — xem có cần gộp không.

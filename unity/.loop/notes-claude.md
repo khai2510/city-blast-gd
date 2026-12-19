@@ -1175,6 +1175,15 @@
 - PREP kế: giữ đoạn lõi 12–21 m dính thân (bond giữa đoạn ×2 hoặc hp ×2 riêng hàng z −3.07/−4.99) trong `levelgen` U15/g7u, check web; lượt build đo 20 lượt + 5 bài sai.
 - Driver: Unity ở nền bị bóp nhịp → `Application.runInBackground = true` + `EditorApplication.QueuePlayerLoopUpdate()` trong update. Lượt chạy ~12–15 s game.
 
+## 2026-12-19 PREP (19): không đổi so với PREP (18)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Handoff vẫn U-43 L12/L13 (Gemini, art).
+- U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
+## 2026-12-19 14:4x BUILD (MERGED=1, chỉ notes): U-83 L16 Terminus Hotel dựng + kiểm một phần — `b7e86cce`, `20f957b8`
+- Pipeline /tmp/cbwt còn (game.html 18/12). `g7uClockSpire` + `P.mansard`; slot 16 T (5,6) / S (5,−8) 10×8 (phiếu 20×8 ở x −2: S chỉ đổ 32 %) / B (−9,5). Report `reports/research-20261219-u83-L16.md`.
+- pierTnt T 3: Play thật 2 lượt 73→100 (T+S 100, B 0–2); BotBench casual 6/10. → 2: casual 10/10, TNT dùng 97 %; web vẫn đạt.
+- **Player loop Unity đứng khi editor ở nền** (frameCount không tăng; editor update vẫn ~7 Hz). Thoát/vào Play, focus GameView, QueuePlayerLoopUpdate, `caffeinate -u`: không ăn. BotBench vẫn chạy (tự bước Sim).
+- Headless lời giải (reflection BotBench `Fresh/Place/FireWave`, Step1×30 trước khi đặt): T đổ chéo đè cả B, 8/8 trụ chết, S 71–90 % — cả với hp trụ cũ → headless ≠ Play thật cho màn đổ đè. Chưa tìm nguyên nhân.
+- Tiếp: đo 10 lượt P+B Play thật L16 + khung (Unity ở trước); nếu đợt 1 < phiếu, thử S hz 4→5 hoặc dời S z −7. Rồi L17 Brewery Yard.
 ## 2026-12-19 PREP (20): U-92 code (`0d6a334f`, chưa compile) + gộp `cg-good-20261219-143858-94680-23202`
 - STATE ở ws-unity: `commit_awaiting_verdict: e938e30c` (L16 của mình) → KHÔNG gộp ws-unity; chỉ gộp tag tốt mới (xung đột notes-claude: giữ cả hai đoạn, `9017b695`).
 - Lấy **U-92** (ready, Khai duyệt 09:3x; L16 dạy xoay cần thẻ này). Không đụng levels.js / L16–17 để khỏi xung đột với `b7e86cce`/`20f957b8` đang chờ chấm.
@@ -1203,6 +1212,12 @@
   (5) Nếu vẫn OOPS do rubble: thử ang 4 / lin 0.6; do mảnh nhỏ (frag) hay đoạn còn sống → ghi lại, hướng khác (lõi hp ×2 hoặc ép tách rubble ≥ len thành 2–3 khúc).
   Không đạt sau 2 thử → revert `368e488d`, ghi report §6.
 
+## 2026-12-19 16:1x BUILD (MERGED=5): U-92 kiểm Unity đạt + sửa chữ pill; U-77f rubble7 chưa đạt → revert
+- Compile 0 lỗi. U-92: đủ các bước kế hoạch PREP (20) (xem handoff). Sửa: chữ pill mực trên sprite navy không đọc được → trắng (`a4cec3b1`).
+- U-77f rubble7: lời giải L15 5 lượt Play thật: W 87.7 / 86.4 (trường 2.8 % ≤ keepMax 5 %) / 90.4, đợt 2 81.5, OOPS 83 % trường 50 % → `git revert 368e488d` (`f7b20751`). Gác tới sau L30.
+- **Bẫy:** `manage_camera screenshot` trong Play để editor **pause** → player loop "đứng" (frameCount không tăng) — không phải do ở nền. `EditorApplication.isPaused = false` là chạy lại;
+  chụp trong Play dùng `ScreenCapture.CaptureScreenshot(absPath)` trong callback. Sau pause dài, `udt` khổng lồ làm moment/turn-check hết giờ ngay (chỉ là hiện vật khi test).
+- Driver P+B nhiều màn (1 callback, hàng đợi idx, `PlacePlan` + `Blast`, ghi `SessionState "drv"`) chạy nền ~15–33 s/lượt với `QueuePlayerLoopUpdate` + bỏ pause.
 ## 2026-12-19 PREP (22): U-61c TNT như web (code, chưa compile) — `e35ba57d`
 - STATE `commit_awaiting_verdict: none`; tag `cg-good-20261219-143858-94680-23202` đã gộp (Already up to date). U-92 (20), U-77f (21) đã PREP → lấy **U-61c** (ready, Khai 09:1x).
 - **Web thật (đã đọc `index.html`):** `fdChargeModel` = THREE.Sprite ảnh `FD_IMG.tnt` 387×595, cao `sqrt(bs.x·bs.y·1.5/asp)` với bs = khung trước `chargeGeoOf std ×1.2` (0.792×0.744) → 0.758×1.166 m;
