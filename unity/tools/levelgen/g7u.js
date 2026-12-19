@@ -519,6 +519,9 @@
     var r = gable(y, 2*hx, 2*hz, 5.0, 4, false, 2, P.rc || K4.roof, P.rcD || K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
     // the brick chimney (to 19 m) is decor riding the roof: as a ground member it stood alone after the house fell (and held 1/4 of its mass)
     if(P.chimney){ var cx = P.chimney, cz = -hz*0.45; kd(r[1], "box", K4.brickD, cx, y + 4.0, cz, 1.5, 8.0, 1.5); kd(r[1], "box", K4.stone, cx, y + 8.3, cz, 1.8, 0.6, 1.8); kd(r[1], "box", K4.dark, cx, y + 8.62, cz, 1.0, 0.05, 1.0); }
+    // U-83 L17 (malt house): P.vents = x of conical malt-kiln vents on the ridge (decor riding the roof: a brick drum, a slate cone, a cap)
+    if(P.vents) P.vents.forEach(function(vx){ kd(r[1], "cyl", K4.brickD, vx, y + 4.6, 0, 2.0, 1.6, 2.0); kd(r[1], "cone", P.rcD || K4.roofD, vx, y + 6.4, 0, 2.6, 2.0, 2.6);
+      kd(r[1], "box", 0x5E9E8A, vx, y + 7.6, 0, 0.9, 0.5, 0.9); kd(r[1], "cone", 0x4E8A76, vx, y + 8.1, 0, 1.2, 0.6, 1.2); });
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
@@ -1069,11 +1072,19 @@
         for(var dI = -1; dI <= 1; dI += 2){ var u = dI*(X ? sz : sx)*0.22, px = X ? f[0]*(sx/2 + 0.25) : u, pz = X ? u : f[1]*(sz/2 + 0.25), dy = y + 0.6 + mh*0.45;
           kd(top, "box", K11.stone, px, dy, pz, X ? 0.5 : 1.3, 1.9, X ? 1.3 : 0.5); kd(top, "box", K11.glass, px + (X ? f[0]*0.06 : 0), dy - 0.1, pz + (X ? 0 : f[1]*0.06), X ? 0.5 : 0.8, 1.2, X ? 0.8 : 0.5);
           kd(top, "cone", K11.slateD, px, dy + 1.35, pz, X ? 0.6 : 1.5, 0.8, X ? 1.5 : 0.6); } });                                              // dormers
+    } else if(P.copper){   // U-83 L17 (brewhouse): a green copper lantern with louvres, a copper dome and a short brick flue (decor, same members)
+      var cu = 0x5E9E8A, cuD = 0x3E7A68, lh = rh*0.5;
+      kd(top, "box", cu, 0, y + 0.6 + lh/2, 0, sx*0.8, lh, sz*0.8);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0];
+        for(var lI = 0; lI < 4; lI++) kd(top, "box", cuD, X ? f[0]*(sx*0.4 + 0.05) : 0, y + 1.1 + lI*lh*0.22, X ? 0 : f[1]*(sz*0.4 + 0.05), X ? 0.1 : sx*0.6, 0.22, X ? sz*0.6 : 0.1); });   // louvres
+      kd(top, "box", cuD, 0, y + 0.7 + lh, 0, sx*0.9, 0.25, sz*0.9);
+      kd(top, "sph", cu, 0, y + 0.8 + lh, 0, sx*0.78, (rh - lh)*1.1, sz*0.78);                                                                      // dome
+      kd(top, "box", K11.brickD, sx*0.3, y + 0.6 + lh + 1.4, -sz*0.3, 0.9, 2.8, 0.9); kd(top, "box", K11.stone, sx*0.3, y + 0.6 + lh + 2.9, -sz*0.3, 1.1, 0.3, 1.1);   // flue
     } else {
     kd(top, "cone", K11.slate, 0, y + 0.6 + (rh - 0.6)/2, 0, sx + 0.4, rh - 0.6, sz + 0.4);                                                          // spire
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ kd(top, "cone", K11.slateD, f[0]*(sx/2)*0.45, y + 1.9, f[1]*(sz/2)*0.45, f[0] ? 0.9 : 1.4, 2.4, f[0] ? 1.4 : 0.9); });   // lucarnes
     }
-    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ var px = q2[0]*(sx/2 + 0.1), pz = q2[1]*(sz/2 + 0.1);
+    if(!P.copper) [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q2){ var px = q2[0]*(sx/2 + 0.1), pz = q2[1]*(sz/2 + 0.1);
       kd(H.near(hd, q2[0]*sx/2, q2[1]*sz/2), "icyl", K11.stone, px, y + 1.0, pz, 0.9, 0.8, 0.9);
       kd(H.near(hd, q2[0]*sx/2, q2[1]*sz/2), "rcone", K11.slate, px, y + 2.6, pz, 1.0, 2.4, 1.0); });                                              // pinnacles
     kd(top, "box", K11.gold, 0, y + rh + 0.5, 0, 0.12, 1.4, 0.12); kd(top, "sph", K11.gold, 0, y + rh, 0, 0.45, 0.45, 0.45);                          // finial

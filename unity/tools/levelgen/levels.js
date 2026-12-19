@@ -554,4 +554,33 @@ const U16 = {
   pad: { dx: 0, dz: -1, r: 18 },
   u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L16: the lesson pier is on the hidden z- face (turn the view, by design)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16 };
+// U-83 L17 Brewery Yard (spec unity/levels-gd/U17, PA1; normal tier, revises turning (L16) + the blue building (L15); 24 TNT, sample ~7).
+// The L11 / L16 tower recipe as a red brick brewhouse T with a green copper lantern (g7uClockSpire P.copper), two brick malt houses with
+// kiln vents: M1 on its +x side (seen at the opening view), M2 on its -z side (behind it), and a blue building K (keep6, web types: school | hospital only) in front (+z).
+// Two right ways: four TNT on T's x+ mid pier lay it on M1 (then four on M2's front piers), or on the z- mid pier lay it on M2 (then M1).
+// The malt houses take 2 TNT a pier (pierTnt 2). The blue building has three storeys (two: T fell over it, OOPS 0/2).
+// TNT on the z+ face (the arched front, the nicest) drops it on the blue building: OOPS.
+const U17w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U17w2 = [['tnt', 'M2:z+', 0, 0], ['tnt', 'M2:z+', 0, 0], ['tnt', 'M2:z+', 0, 1], ['tnt', 'M2:z+', 0, 1]];
+const U17 = {
+  name: 'Brewery Yard', bp: 'U17', slot: 17, tier: 'N', f: 9, kind: 'scene', hero: 'T,M1,M2', heroId: 'U-U17', teaches: '',
+  target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs, blue building, two right ways: a red brick brewhouse tower with a green copper lantern, two malt houses on its right and behind it, a blue hospital in front; tip it right or back, never forward',
+  parts: [
+    { id: 'T', kind: 'g7uClockSpire', x: -4, z: -2, hx: 4.0, hz: 4.5, cols: 4, hs: 33, hh: 5, rh: 7, copper: 1, bg0: 221 },
+    { id: 'M1', kind: 'g7uBrickHouse', x: 7.5, z: -2, hx: 4.0, hz: 5.0, fh: 5.0, ns: 2, bg: 223, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828, vents: [0] },
+    { id: 'M2', kind: 'g7uBrickHouse', x: -4, z: -12, hx: 5.0, hz: 3.0, fh: 5.0, ns: 2, bg: 224, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, vents: [-2, 2] }
+  ],
+  keeps: [{ kind: 'keep6', x: -4, z: 8.5, floors: 3, cx: 4, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Not yet. Drop the tower onto the malt houses!',
+  ftip: 'Two ways down. Pick the one away from the blue.',
+  // T:x+ floor 0 = the tower's right piers, z order as L11 / L16: [1] mid; M2:z+ [0] [1] = the back malt house's two front piers (seen once T is down)
+  sol: U17w1.concat(U17w2), solW: [U17w1, U17w2],
+  pad: { dx: 0, dz: -2, r: 18 },
+  u42: { multi: { w1min: 60, w1max: 84, extra: [] }, legs: ['T'], wrong: ['T'], other: true, occInfo: 'L17: the z- right way is on the hidden back face (turn the view); x+ shows' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17 };
