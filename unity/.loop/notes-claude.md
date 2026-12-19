@@ -1367,3 +1367,10 @@
      Driver P+B chạm theo `plan` (vị trí thế giới) nên mặt sau đặt được không cần xoay; bot mù (U-97) chỉ chạm từ góc mở màn → thấp, đúng ý Boss (cổng phiếu L20 25–35 %), ghi số, không sửa vì thế.
      Lệch: Unity K > 5 % ở lời giải → dời K z 14.5 → 16 (pad r 18 còn chỗ?) hoặc giảm `shove` W 2.5 → 2; không đạt 85 % → `pierTnt` W 4 → 5. Đổ sai z+ không OOPS → K z 14.5 → 13.
 - Pipeline: `node unity/tools/levelgen/build.js /tmp/cbwt/game.html /tmp/cbwt/game-u20.html 20`; probe `/tmp/cbwt/p20*/`.
+
+## 2026-12-19 PREP (35): gỡ xung đột wt-claude ↔ ws-unity (`5c485e60`) — lý do các lượt Claude 22:xx "skip"
+- STATE `commit_awaiting_verdict: none`. Gộp tag mới `cg-good-20261219-212501-22657-25707` → xung đột `levels.js`, `g7u.js`, `L18.json`: L18 Gate Keep có **hai bản dựng song song** (PREP 32 `P.gate` 2×2 trụ, vs lượt build `2db6868a`/`ef8562d5` `P.pierKey` 9 trụ đã PASS + skin `U-43` slot 18 dựa trên nó).
+- Gỡ: **giữ bản ws-unity cho L18** (khối, `pierKey`, rules, lời thoại); bỏ đường `P.gate` (K18, `MEMBERS.g7uGkPier` tĩnh, vòm, lỗ châu mai). Giữ L19/L20 + màu đá `P.minster` (`tw/tp/td` qua `wc`).
+- Xuất lại kiểm: **khối L17/L18/L19/L20 trùng hệt** bản trước gộp (diff JSON chỉ khác `plan`/`web`). L18 chỉ đổi `plan` đợt 3: G1:z+ giờ là trụ mặt trước G1 (i 57, z 3) thay vì mặt sau (i 56, z −7) — nhờ sửa selector ở `acb64744`; web 95.9 % (trước 97.5).
+- `git merge-tree ws-unity HEAD` sạch → relay gộp được.
+- Lượt build kiểm thêm (ngoài PREP 33/34): L18 P+B 3 đợt bằng `plan` mới (đợt 3 = `plan[6..8]` G1 trước) vài lượt, xác nhận vẫn thắng như `test-20261219-2125` (Đ2 81.3 %). Skin slot 18 không đổi (khối không đổi). Bỏ qua mục L18 ở PREP (32) — bản `P.gate` không còn.
