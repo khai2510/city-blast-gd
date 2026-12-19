@@ -638,15 +638,20 @@ const U19 = {
   // 20/12 PREP (37): T shove 2.5 -> 4 and T z -3 -> -4.5 (in line with the warehouses, 1.5 m further from K). Unity 19/12 23:xx: 10/10
   // OOPS without the Net (the hoist fell off its line, a warehouse went over onto K); the four TNT on the x+ face push the tower -x,
   // against the shove, so the fall direction is left to noise. Web (deterministic) did not tell the versions apart: 98 %, K 0.
-  base: { T: { preset: 'stiff-tip', n: 1, shove: 4, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3, force: 1 } },
+  // 20/12 PREP (38): Unity 20/12 01:xx still OOPS with the Net (3/9): K was shoved / crushed by the warehouses toppling across the ~3 m
+  // lane, not hit by flying brick. Warehouses W1 / W2 ns 3 -> 2 (15 m) and K z 6 -> 8.5 (lane ~5.5 m). Web: plan 99.6, spread 20 avg 98.0 min 96.2, K <= 0.3 %.
+  // 20/12 BUILD (03:xx): Unity with the Net, base above 2/10 (W1's upper z+ wall toppled across the lane); T shove 6 + shoveAll 10/16;
+  // with K z 8.5 -> 10 (lane ~7 m): 17/20 TB ~99.5, 3 OOPS from T deck pieces / brick landing on K floors 1-2 (above the 2.4 m Net).
+  // Web plan 98 %. Unity-only shoveAll (as L20) and not yet 10/10: Lead review of the L19 concept (NEEDS_REVIEW).
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 6, shoveAll: 1, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3, force: 1 } },
   sf: [],
   pattern: 'ground, brick and timber, many bombs, teaches the Safety Net: a 45 m brick grain hoist with loading doors and a hoist hood at the head of two brick warehouses on a wharf, a blue hospital across the lane; tip it down the warehouses and the flying brick hits the net, not the hospital',
   parts: [
     { id: 'T', kind: 'g7uClockSpire', hoist: 1, x: -11, z: -4.5, hx: 4.0, hz: 4.5, cols: 3, hs: 33, hh: 5, rh: 7, bg0: 241 },
-    { id: 'W1', kind: 'g7uBrickHouse', brittle: 1, x: 0, z: -4, hx: 4.0, hz: 5.0, fh: 5.0, ns: 3, bg: 243, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828 },
-    { id: 'W2', kind: 'g7uBrickHouse', brittle: 1, x: 9, z: -4.5, hx: 3.5, hz: 4.5, fh: 5.0, ns: 3, bg: 244, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, chimney: 1.0 }
+    { id: 'W1', kind: 'g7uBrickHouse', brittle: 1, x: 0, z: -4, hx: 4.0, hz: 5.0, fh: 5.0, ns: 2, bg: 243, tw: 0xB0553A, rc: 0x5C4A3A, rcD: 0x463828 },
+    { id: 'W2', kind: 'g7uBrickHouse', brittle: 1, x: 9, z: -4.5, hx: 3.5, hz: 4.5, fh: 5.0, ns: 2, bg: 244, tw: 0xA64C34, rc: 0x5C4A3A, rcD: 0x463828, chimney: 1.0 }
   ],
-  keeps: [{ kind: 'keep6', x: 2, z: 6, floors: 3, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keeps: [{ kind: 'keep6', x: 2, z: 10, floors: 3, cx: 5, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
   keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 22 }, tntStart: 22,
   tip: '', dud: 'Not yet. Drop the hoist onto the warehouses!',

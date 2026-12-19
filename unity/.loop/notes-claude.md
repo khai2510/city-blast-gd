@@ -1407,6 +1407,30 @@
 - Lượt kế (L17): đo bài sai 4 TNT T:z+ (còn OOPS không?) + đường −z; driver thêm đợt 3 thông minh hơn (chân phần còn đứng cao nhất, 4 TNT dồn 1 trụ) để xác nhận 4 lượt quá plan xong được. Rồi L19/L20 theo report 19/12 §4.
 - ⚠ `execute_code replay` theo index: history đánh số cả lệnh đọc trạng thái → replay nhầm driver làm chạy 2 driver cùng lúc. Đọc trạng thái bằng `execute` mới.
 
+## 2026-12-20 PREP (39): gộp `cg-good-20261220-021024-780-10309` + dự phòng L19 `shoveAll` (chỉ /tmp, 0 đổi game)
+- STATE repo chính: `commit_awaiting_verdict: none` → gộp tag (L20 `shoveAll` 10/10 đã PASS). Không xung đột. wt giờ có cả `export-levels.js shoveAll` và L19 bản PREP 38 (`5cadab82`).
+- Xuất lại L19 bằng exporter mới: **trùng từng byte** với `L19.json` PREP 38 (`shoveAll` không bật ở L19) → không cần commit JSON.
+- **Dự phòng mới** (`/tmp/cbwt/exp-p39/<tên>/L19.json`, kho ns 2 như bản chính, nhóm T 46 deck):
+  `s6all` = T `shove` 6 + `shoveAll: 1`, K z 8.5 (web plan 97.9 %); `s6allk10` = như trên + K z 10 (web plan 98.0 %).
+  Chọn bản nào thì sửa `levels.js` L19 `base.T` (`shove: 6, shoveAll: 1`, và K z nếu k10) cho khớp, xuất lại, commit; ghi NEEDS_REVIEW như L20 (lệch web↔Unity có chủ đích).
+### Kế hoạch kiểm L19 (thay bước 3 của PREP 38)
+1–2 như PREP 38 (bản chính, có Net ≥ 10 lượt, đích 10/10 TB ≥ 90 K ≤ 1 %).
+3. Còn OOPS có Net → thứ tự: `s6all` → `s6allk10` → `/tmp/cbwt/exp-p38/k10n2` (không shoveAll). Mỗi bản ≥ 10 lượt có Net + khung Plan (K z 10 dời về camera: đo y dưới ≥ 0.10). Ghi `frags` vùng K mỗi OOPS.
+4. Vẫn không đạt → NEEDS_REVIEW concept L19 (Lead: 2 lượt build không đạt). Rồi L17 bài sai T:z+ / đường −z (việc tồn).
+
+## 2026-12-20 PREP (38): `U-83` L19 kho thấp + toà xanh xa (`5cadab82`, chưa Unity) — đặt trước PREP 37 để không đụng đoạn ws-unity nối cuối file
+- ws-unity có build `9f43711b` chờ chấm (L20 `shoveAll` 10/10) → KHÔNG gộp ws-unity/tag mới. wt chưa có `shoveAll` của `export-levels.js`; L19 bản này không dùng nó.
+- Theo report `research-20261220-u83-L19-L20-unity.md` §3 hướng (a): OOPS L19 là K bị kho đổ xô/đè qua lối ~3 m, Net không cứu.
+- **Đổi:** `levels.js` L19 W1/W2 `ns` 3 → **2** (15 m), K z 6 → **8.5** (lối ~5.5 m). T, TNT 22, `plan` (4 TNT T:x+ [1]) giữ. `L19.json` xuất lại: 133 khối / 253 bond.
+- **Web:** check 0 fail, đứng yên 0 bond, far 17.9 (pad 18); plan 99.6 %; spread 20 TB 98.0 min 96.2; kp 4 lượt K 0–0.3 %.
+- **Dự phòng** `/tmp/cbwt/exp-p38/k10n2/L19.json`: K z **10** + ns 2 (web plan 94.9, spread 20 TB 97.4 min 92.2). Chép đè vào `Assets/Resources/Levels/` khi bản chính còn OOPS; chọn thì sửa `levels.js` K z cho khớp rồi commit.
+### Kế hoạch kiểm L19 (lượt build Claude; refresh force + vào Play lại vì JSON cache)
+1. Compile (0 đổi C#). Khung Plan Phone 1080×1920: K dời 2.5 m về phía camera → đo y dưới ≥ 0.10 (x 0.05–0.95).
+2. P+B `plan` **có Net** ≥ 10 lượt: đích 10/10 thắng, TB ≥ 90, K ≤ 1 %. **Không Net** ≥ 10 lượt: ghi OOPS (phiếu muốn 2–4/10; 0/10 cũng chấp nhận được nhưng ghi lại: bài Net yếu).
+   Ghi mỗi OOPS: K dời hướng nào, có khối T/W trên nền K không, đếm `frags` trong vùng K (report §3 (b)).
+3. Còn OOPS có Net → dự phòng `k10n2`; vẫn còn → T `shove` 6 + `shoveAll` (sau khi `9f128e09` vào wt) hoặc kho bỏ `brittle`. Không đạt sau lượt này → NEEDS_REVIEW concept L19.
+4. Sau L19: L17 bài sai T:z+ ≥ 5 lượt + đường −z 5 lượt (việc tồn).
+
 ## 2026-12-20 PREP (37): `U-83` L19/L20 chống đổ ngược về toà xanh (`e886dfc9`, chưa Unity)
 - STATE (repo chính): `commit_awaiting_verdict: 3756d9db` (L17 dời K, chờ Gemini chấm) → KHÔNG gộp ws-unity; gộp tag `cg-good-20261219-230239-780-9636` (`9228cd21`, xung đột chỉ notes: giữ cả đoạn BUILD 22:3x và PREP 36). L17 không đụng (đang chờ chấm).
 - **Chẩn đoán (đọc `Sim.cs` Blast/Push/Go):** `Push` cho mọi khối trong bán kính một xung hướng ra xa TNT. TNT ở mặt z− (L20) / x+ (L19) của trụ nên xung đẩy thân tháp về **phía ngược** hướng đổ đúng (L20: về +z = về K), còn `shove` của luật tip (+ 0.2 s, chỉ vào deck) đẩy hướng đúng. Hai lực ngang ngửa → hướng đổ phó mặc nhiễu PhysX (đúng như report `research-20261219-u83-L17-L20-unity.md` §3). Web tất định, kể cả thêm nhiễu vận tốc ±0.5 m/s mọi khối sau BLAST (`/tmp/cbwt/p20/kpj.js`, `JIT=1.0`) vẫn 6/6 đúng hướng K 0 → web không tái hiện, chỉ kiểm "không hỏng".
@@ -1429,3 +1453,8 @@
 - Compile force 0 lỗi. Driver P+B viết lại (history `execute_code` trống; `SessionState drv_*` còn số cũ L17 → đặt lại trước). Report `research-20261220-u83-L19-L20-unity.md`.
 - **L20:** PREP 37 (shove 4) 2/10. Chẩn đoán: tháp sụp tại chỗ, tầng chuông rơi ngược lên trường; `shove` web chỉ đẩy 1 deck y 5.7. Sửa: `export-levels.js` `shoveAll` (thêm khối trên deck vào `decks`, chỉ Unity) + shove 6 + trường z 16 + pad 19 → **10/10 TB 99.4 K ≤ 2.2**, bài sai 5/5 OOPS, khung đạt. Lệch web↔Unity có chủ đích → ghi NEEDS_REVIEW cho Lead.
 - **L19:** PREP 37 không Net 2/8; + shoveAll không Net 1/10, có Net 3/9; + kho ns 2 có Net 3/10 → trả lại hết. Không khối T/W nào nằm trên nền trường khi OOPS → trường bị xô/đập (khe kho–trường ~3 m), Net không cứu. Lượt sau: K z 8.5 + kho ns 2; đếm `frags` vùng K; kho không giòn / shove kho x+. 2 lượt nữa không đạt → NEEDS_REVIEW concept.
+
+## 2026-12-20 03:1x – 03:5x BUILD (MERGED=4, PREP 38/39): L19 `s6allk10` 17/20 (`f6100b14`), chưa đạt → NEEDS_REVIEW
+- Compile force 0 lỗi. Driver P+B có Net viết lại (history trống), đo nguồn đập K bằng khoảng cách collider. Report `research-20261220-u83-L19-unity-b2.md`.
+- PREP 38 2/10; `s6all` 10/16 (tường tầng 2 z+ của W1 đổ vào K); **`s6allk10` 17/20** (deck T / gạch rơi K tầng 2–3, trên Net) → commit, `levels.js` khớp, xuất lại trùng byte. Khung đạt.
+- Lượt sau: chờ Lead chọn concept L19 (NEEDS_REVIEW). Không chờ được thì L17 bài sai T:z+ / đường −z, L18 đợt dự phòng driver.
