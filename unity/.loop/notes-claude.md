@@ -1186,3 +1186,19 @@
   (3) L10 (`PlayLevel(9)`): đặt ít TNT, BLAST chưa đủ → pill "Blast again!" trên ô TNT (không trùng toast), ô TNT nhún 1.6 s; đặt 1 TNT → BLAST sáng; BLAST → `steps.f == 1`, không hiện lại.
   (4) Hard/Boss: không hiện. (5) Ảnh Phone 1080×1920 vị trí pill (ô TNT ở dock trái; pill phải trong màn, không che BLAST). (6) BotBench L1–5 không đổi (moment không chạm Sim).
 - Phần nhìn (viền mực, lip, font Lilita, ảnh tay vuốt) → việc art cho Gemini sau khi PASS.
+
+## 2026-12-19 PREP (21): U-77f code (`368e488d`, chưa compile) — L15 `rules.rubble7`
+- STATE `commit_awaiting_verdict: none`, tag `cg-good-20261219-143858-94680-23202` đã gộp. U-92 đã PREP (20). Lấy **U-77f** (ready; hướng (b) report §5).
+- **Thử (b) bond lõi ×2 trên web trước (bỏ, không commit):** hook `u70.keys` nhân cap 54 bond `g7uFhCore`↔`g7uFhCore`. Probe 8 lượt (`/tmp/cbwt/dbg/u77f-core.js`):
+  bản cũ còn 2–17 bond lõi, 8–18/27 đoạn lõi chết; ×2 gần như y hệt (1–17, 11–24 chết) và tệ hơn: 1 lượt trường xê dịch 5/37, khối lõi cách trường 3.8 m (cũ ≥ 6.8).
+  ⇒ đoạn lõi **chết do va chạm khi tháp nằm xuống** (shatter 8), không do bond. Ở Unity khi hết ngân sách mảnh (`maxFrag`), thân chết do impact
+  ở lại nguyên khối không bond (`Sim.Fragment` → `rubble`) — chính đoạn 9 m lăn về trường lúc 26–29 s.
+- **Đổi:** luật màn mới chỉ Unity `rules.rubble7 = {ang 2, lin 0.3, len 3}` (web bỏ qua): `levels.js` U15 → `export-levels.js` (thêm `rubble7` vào danh sách rules)
+  → `L15.json` (xuất lại, chỉ khác `rules`) → `LevelData` (`rubbleAng/Lin/Len`) → `Sim.Fragment` nhánh rubble: thân dài ≥ len được `angularDamping`/`linearDamping`.
+  Màn khác không có luật → không đổi gì (L1–5 bench giữ nguyên).
+- Web check L15 0 fail, plan 87 % (= webResult cũ), đứng yên 0 bond.
+- **Kiểm ở lượt build:** (1) compile 0 lỗi; refresh + restart Play (JSON cache). (2) Driver U-77f cũ (notes 13:5x: `PlayLevel(14,true,true)`, `runInBackground`,
+  `QueuePlayerLoopUpdate`), lời giải `L.plan` dy −0.4/0/+0.6/+1.12/+1.6 × 4 = **20 lượt: 0 OOPS, 20/20 thắng**; ghi số `rubble` thân dài + khối gần trường lúc 30 s.
+  (3) **Bài sai host 14** (4 TNT mặt trước, phía trường) 5 lượt: **≥ 4/5 OOPS** (rubble7 không được làm mất bài học). (4) % đợt 1 không tụt (TB cũ ~86–88).
+  (5) Nếu vẫn OOPS do rubble: thử ang 4 / lin 0.6; do mảnh nhỏ (frag) hay đoạn còn sống → ghi lại, hướng khác (lõi hp ×2 hoặc ép tách rubble ≥ len thành 2–3 khúc).
+  Không đạt sau 2 thử → revert `368e488d`, ghi report §6.
