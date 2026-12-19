@@ -222,3 +222,4 @@
 2026-12-19 08:12 | claude | 1e658944 | pass | chấm PASS (unity/.loop/reports/test-20261219-0801.md): L1–5 P+B 5/5 Đ1, U-43 0 đĩa ngang 9 màn, khung đạt; MCP cuối lượt ok
 2026-12-19 08:06 | claude | cg-good-20261219-080056-50748-15860 | pass | chấm PASS (unity/.loop/reports/test-20261219-0801.md)
 2026-12-19 08:2x | claude | U-93 | done | BotBench 4 góc: sửa compile, L1–5 trùng 70/70 lượt bản cũ, 4 góc khớp vuốt thật 0.00 px; L15 bot góc mở OOPS 9/10 → U-77f; MCP cuối lượt ok
+2026-12-19 08:14 | claude | U-93 | done | unity: [U-93] kiểm Unity BotBench 4 góc: L1–5 trùng 70/70, góc khớp vuốt thật
