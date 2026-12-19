@@ -1133,3 +1133,11 @@
 - 4 góc khớp vuốt thật 0.00 px (L11, L15): driver `EditorApplication.update` gọi `DragBegin/DragMove/DragEnd` (+400 px, cần DragMove để bật dragH), chờ 150 frame.
 - `rotFrom = 1` L11/L15: xem report `research-20261219-u93.md`. L15 góc mở bot thua OOPS 9/10 → bằng chứng U-77f.
 - BotBench (Step()) chạy nhanh lại: ~20 s cho 5 màn × 13 lượt. Save: `sess` tăng khi Play; sao lưu `PlayerPrefs` trước, trả về sau.
+## 2026-12-19 PREP (14): không có việc mới để chuẩn bị
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date.
+- Việc ready của Claude: U-74 (phần còn lại là tab Sheet, cần Lead) bỏ qua; U-83 lô L16–20 chờ Gemini `U-91` (3 PA, gate0); U-93 code xong (`b191aa6b`, chờ compile ở lượt build);
+  U-92 / U-77d / U-42b còn `proposed` (chờ Khai/Lead) → hết việc PREP.
+- Lượt build Claude: giữ kế hoạch PREP (11) L11–L13 → (9) L14 → (10) L15 trên Unity, rồi (13) U-93.
+
+## 2026-12-19 PREP (15): không đổi so với PREP (14)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 chờ compile; U-74/U-92 chờ Lead/Khai → hết việc PREP.
