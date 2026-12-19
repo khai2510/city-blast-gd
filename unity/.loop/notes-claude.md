@@ -1141,3 +1141,10 @@
 
 ## 2026-12-19 PREP (15): không đổi so với PREP (14)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 chờ compile; U-74/U-92 chờ Lead/Khai → hết việc PREP.
+
+## 2026-12-19 09:2x BUILD (MERGED=2, chỉ notes): U-77f đo Unity — chưa đạt, không đổi game
+- MERGED 2 commit chỉ notes (PREP 14/15) → không có gì compile; lấy việc ready đầu: **U-77f**. Report `reports/research-20261219-u77f.md`.
+- OOPS L15 4/35 lượt ở mọi dy (−0.4…+1.6 m) dọc trụ `bk 8`: không do độ cao. Dời trường A (−8, 5.5) 3×2 / B (−4.5, 9.5) 3×2: vẫn OOPS (mảnh trạm z+ ở 10 s; đoạn tháp 16.5 m lăn ở 29 s) → `git checkout` trả levels.js + L15.json.
+- **Bẫy:** sửa L15.json xong phải `refresh_unity(force)` TRƯỚC khi vào Play (không thì Resources còn JSON cũ, dù đã restart Play) — lần đo 20 lượt đầu bị đo nhầm bản cũ.
+- Driver: `App.PlayLevel(14, true, true)` (retry=true bỏ thẻ intro đang chờ bấm — không có thì `game` null mãi), `EditorApplication.update`, cờ dừng `/tmp/u77f.stop`.
+- PREP tới cho U-77f: (a) sol trụ sau `T:x+ [3]` (đo yaw ngã), (b) lõi `g7uFhCore` đoạn giữa liền hơn, (c) sau U-89 dời trường x ≤ −12; cổng 20 lượt 5 độ cao 0 OOPS + bài sai z+ vẫn OOPS.
