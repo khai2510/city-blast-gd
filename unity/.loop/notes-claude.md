@@ -1165,3 +1165,8 @@
 ## 2026-12-19 PREP (18): không đổi so với PREP (17)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất vẫn `test-20261219-0452` PASS.
 - U16–U20 vẫn chỉ có phiếu (U-91 Gemini chưa vẽ); U-93 chờ compile ở lượt build; U-74 chờ Lead; U-40/U-46/U-58/U-76 chờ duyệt/Gemini → hết việc PREP.
+## 2026-12-19 13:5x BUILD (MERGED=1, chỉ notes): U-77f thử trường (−5.5, 11.5) + chẩn đoán — không đổi game
+- Bài sai host 14 chỉ 1/5 OOPS, lời giải 18/20 → trả bản cũ. Đỉnh tháp đổ +x 20/20 (yaw ±1°): không phải tháp lệch.
+- Thủ phạm (12 lượt bản hiện tại, 3 chạm ở 26–29 s): đoạn lõi `g7uFhCore` 9 m hàng trước `i45` / `i48` (web p (−10.8|−9.0, 16.5, −3.07)) gãy rời rồi lăn về trường. Report §5.
+- PREP kế: giữ đoạn lõi 12–21 m dính thân (bond giữa đoạn ×2 hoặc hp ×2 riêng hàng z −3.07/−4.99) trong `levelgen` U15/g7u, check web; lượt build đo 20 lượt + 5 bài sai.
+- Driver: Unity ở nền bị bóp nhịp → `Application.runInBackground = true` + `EditorApplication.QueuePlayerLoopUpdate()` trong update. Lượt chạy ~12–15 s game.
