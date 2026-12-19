@@ -248,7 +248,7 @@ Shader "CityBlast/HybridCasualToy"
                 albedo = min(albedo * (1.0 + 0.085 * innerChamfer * saturate(n.y * 0.5 + 0.65)), fixed3(1.0, 1.0, 1.0));
                 albedo *= lerp(fixed3(1.0, 1.0, 1.0), aoTint * 0.64, 0.27 * edgeCrease);
 
-                // U-43 / layer7: world-space structural fracture overlay on damaged multi-wave piers (0 cost when _Crack == 0, 100% instanced)
+                // U-43 / layer7 & concrete damage: world-space structural fracture + chipped corner overlay (0 cost when _Crack == 0, 100% instanced)
                 half crackAmt = UNITY_ACCESS_INSTANCED_PROP(Props, _Crack) * blockMask;
                 if (crackAmt > 0.01)
                 {
@@ -260,13 +260,17 @@ Shader "CityBlast/HybridCasualToy"
                     float c2 = abs(frac((p2.x * 0.44 - p2.y * 0.48 + jag2) * 1.25) - 0.5);
                     float jag3 = sin((p2.x + p2.y) * 9.5) * 0.10;
                     float c3 = abs(frac(p2.y * 0.85 - p2.x * 0.25 + jag3) - 0.5);
-                    float dMin = min(min(c1, c2), c3 * 1.35);
-                    float lineCore = (1.0 - smoothstep(0.018, 0.056, dMin)) * saturate(crackAmt * 1.25);
-                    float chipRim = smoothstep(0.045, 0.075, dMin) * (1.0 - smoothstep(0.075, 0.135, dMin)) * crackAmt;
-                    float soot = (1.0 - smoothstep(0.03, 0.24, dMin)) * 0.42 * crackAmt;
-                    albedo = lerp(albedo, albedo * fixed3(0.56, 0.50, 0.46), soot);
-                    albedo = min(albedo * (1.0 + 0.28 * chipRim), fixed3(1.0, 1.0, 1.0));
-                    albedo = lerp(albedo, fixed3(0.11, 0.09, 0.08), lineCore * 0.92);
+                    float dMin = min(min(c1, c2), c3 * 1.30);
+                    float lineCore = (1.0 - smoothstep(0.022, 0.068, dMin)) * saturate(crackAmt * 1.30);
+                    float chipRim = smoothstep(0.052, 0.088, dMin) * (1.0 - smoothstep(0.088, 0.155, dMin)) * crackAmt;
+                    float soot = (1.0 - smoothstep(0.03, 0.26, dMin)) * 0.46 * crackAmt;
+                    // Chipped masonry edge highlight near pier corners so damage reads clearly at 393 px behind foreground blocks (test-20261219-2125 §4 & U21 §8)
+                    float cornerJ = 0.07 * sin(p2.y * 11.0 + p2.x * 7.5);
+                    float edgeChip = (1.0 - smoothstep(0.02, 0.22 + cornerJ, dEdge)) * edgeFade * isBoxFace * crackAmt;
+                    float edgeNotch = (1.0 - smoothstep(0.01, 0.09 + cornerJ * 0.5, dEdge)) * edgeFade * isBoxFace * crackAmt;
+                    albedo = lerp(albedo, albedo * fixed3(0.54, 0.48, 0.44), saturate(soot + edgeNotch * 0.42));
+                    albedo = min(albedo * (1.0 + 0.38 * chipRim + 0.24 * edgeChip * (1.0 - edgeNotch)), fixed3(1.0, 1.0, 1.0));
+                    albedo = lerp(albedo, fixed3(0.09, 0.08, 0.07), saturate(lineCore * 0.94 + edgeNotch * 0.38));
                 }
 
                 // Sunlit hybrid-casual lighting: clean 3-tone value separation on blocks, balanced ground exposure

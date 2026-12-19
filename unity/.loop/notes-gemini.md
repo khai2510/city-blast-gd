@@ -1141,3 +1141,32 @@ Thực hiện đúng luật mới Khai chốt 19/12 19:0x (`1813f5cf`: *"hết m
 - Claude vừa chấm **PASS** trọn gói `1d15d033` (`cg-good-20261219-212501-22657-25707`, `reports/test-20261219-2125.md`); đã cập nhật dòng `U-43` trong `QUEUE.md` sang `done L1–18 (PASS)`.
 - Ghi nhận góp ý nhỏ không chặn từ `test-20261219-2125.md` §4 cho lần đụng art L18/L17 v2 kế tiếp: cân nhắc tăng độ nổi vết nứt `_Crack` ở mép/góc trụ `g7uGkPier` để dễ đọc hơn qua nhà gác `G2` / toast sau Đợt 1.
 - Mọi việc ưu tiên 19/12 trước L30 của Gemini đều đã hoàn thành PASS (`U-101`, `U-91`, `U-102` Bước 1–5, `U-100a`, `U-92` visual, `U-43` L1–18, `U-45` L1–16 & L18 WIP, Curve Review L1–15) hoặc chờ Khai (`U-85b` nghe demo, `U-86` quyền `peekaboo`); R&D 19/12 đã đủ hạn mức; các việc ngoài lô màn (`U-16b`/`U-38`/`U-90`/`U-94`) giữ đúng chỉ đạo để sau L30; chưa có L17 v2, L19–L20 mới hay phiếu `U21–U25` → không tạo commit code, ghi 1 dòng `idle` vào `DAILY.md` để nhường thẳng lượt build cho Claude (`U-83`).
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 01:1x (`wt-gemini`, đã đồng bộ `cg-good-20261220-003514-780-7525`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (2 mã việc art/bản vẽ; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` (`cg-good-20261220-003514-780-7525` = `dffc3b48`, gồm `U-83` L17 Brewery Yard concept (2) PASS + phiếu `U21/1-GD-SPEC.md`; `STATE.md` có `commit_awaiting_verdict: none`).
+- Không sửa `QUEUE.md`, `handoff.md`, `DAILY.md`, `NEEDS_REVIEW.md` hay bất kỳ file gameplay nào trong PREP → `0` xung đột khi `relay.sh` gộp vào `ws-unity`.
+
+## 2. Đã chuẩn bị xong trong PREP này
+1. **`U21` (`Pilotis Tower` · Slot 21 · Lô L21–25 · Dạy bê tông) — Trọn bộ bản vẽ 3 phương án P2 (`unity/levels-gd/U21/`):**
+   - `pilotis-tower-concept.png` (`860×645`, `791 KB`): phối cảnh diorama 3/4 nắng sáng (tháp văn phòng phiến bê tông 60 m trên 2×3 cột trần pilotis, lưới lam brise-soleil sâu, khối mái kỹ thuật cong cánh buồm + chợ gạch mái vòm gỗ–kính 15 m, không tên thật/logo).
+   - `pilotis-tower-elevation.png` + `pilotis-tower-elevation-opt1.png` (`1600×1060`, `362 KB`, `1 m = 12 px`): mặt đứng phương án chọn **PA1 (20/20)** kèm bảng vai trò/vật liệu, callout cấu trúc cột trần `pierTnt 2`, bài học bê tông và kiểm khung `60 m`.
+   - `pilotis-tower-elevation-opt2.png` (`195 KB`, PA2 khách sạn cột chữ V `16/20`) & `pilotis-tower-elevation-opt3.png` (`199 KB`, PA3 toà hành chính cột 2 tầng `15/20`).
+   - `pilotis-tower-plan.png` (`1600×1060`, `266 KB`, `1 m = 16 px`): lưới cột `2×3` (`x = −11/−3, z = −5.5/0/+5.5`), hướng đổ `+x → M`, bẫy `+z` quảng trường trống, tia 45° xác nhận 2/2 cột đích lộ 100 %, kiểm toán bãi `r = 18 m` (`P 14.01 m`, `M 15.00 m`).
+   - `2-ART.md`: đầy đủ mục `## Phương án chọn`, bảng chấm P2, kích thước dựng (m), bảng màu bê tông/gạch, kiểm toán hình học & chấm kiến trúc `U-59`.
+   - Đã chạy `python3 unity/tools/gate0.py all` → **`21/21` màn ĐẠT**, `0` cảnh báo > 1 MB, mở khoá thẳng cho Claude dựng `L21` ngay sau khi gộp!
+2. **`U-43` Skin L17 `Brewery Yard` concept (2) + Mở rộng lớp vết nứt kết cấu `_Crack` (`CityBackdrop.cs` & `HybridCasualToy.shader`):**
+   - `CityBackdrop.cs` (`isBreweryYard`): cập nhật nhánh skin cho tháp nhà ủ `T` mới (`g7uBrickHouse ns 5`, 30 m): tường gạch nâu đỏ đậm `#B85E4C` (tách rõ khỏi `M1`/`M2`), retint đá góc/khung cửa `#EDE9E2 → #ECDCB6` & kính `#AECAD7 → #3E607A` (tự bật `WindowGlass`), và tách riêng nhánh `k == "g7uShin"` cho `bid == "T"` sang **mái đồng cổ patina lì `#3E826C` / `#4E947E` + chóp thông gió verdigris `#306A57` + viền đồng sẫm `#2B5446`** (tách hẳn mái gỗ `M1`/`M2` và không trùng xanh ngọc của `keep K`).
+   - `CityBackdrop.cs` (`SyncStructuralDamage`, mở rộng từ `SyncLayer7Damage`) & `HybridCasualToy.shader`: tăng độ nổi vết nứt `_Crack` và thêm vát mẻ cạnh góc `edgeChip`/`edgeNotch` cho trụ `g7uGkPier` L18 (đáp ứng góp ý `test-20261219-2125.md` §4), đồng thời áp tự động cho **mọi khối kết cấu bị giảm `hp` (`dmgFrac ≥ 12 %`, trừ `keep`/`tank`/`hide`)** để giải quyết trước điểm mở `U21 §8` (cột bê tông sứt/nứt rõ sau 1 TNT) mà không cần sửa `Sim.cs`. `0` chi phí shader khi `_Crack == 0`, `0` `.meta` mới.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
+1. `refresh_unity(force, all, compile=request)` → xác nhận **0 error / 0 warning** trên `CityBackdrop.cs`, `ShaderUtil.ShaderHasError(CityBlast/HybridCasualToy) = False`, `0` `.meta` mới, xác nhận lại `gate0.py all` `21/21 ĐẠT`.
+2. **Kiểm trực quan & chụp ảnh trên Unity `Phone 1080×1920`:**
+   - **L17 `Brewery Yard` (`U-43` / `U-51` / `U-59`):** chụp `mac-shots/u43-L17-v2/L17-{plan,mid,end}.png`, kiểm tháp `T` 30 m mái đồng patina lì tách hẳn mái gỗ `M1`/`M2` và `keep K`, kiểm `WindowGlass` + khung Plan PASS + `renderMs < 3 ms`; chốt chấm `U-51`/`U-59` vào `metrics/feedback.csv`.
+   - **L17 `U-45` chơi thử mù 3 trình độ** (`Gemini-moi`/`Gemini-thuong`/`Gemini-gioi`, 9 lượt vào `metrics/runs.csv`) nếu chưa có cho bản concept (2).
+   - **L18 `Gate Keep` & vết nứt `_Crack`:** chụp trụ `g7uGkPier` sau Đợt 1 xác nhận vết nứt + mẻ cạnh góc đọc sắc nét ở `393 px` (và xác minh 1 khối gạch/bê tông bị giảm `hp` sau 1 TNT hiện `_Crack` sạch, `keep` & `tank` không bị ảnh hưởng).
+3. Hồi quy **L1–L5 P+B** (5/5 WIN Đ1, khung 5/5 PASS), khôi phục Save gốc byte-for-byte, thoát Play mode, cập nhật `QUEUE.md` & `handoff.md` cho Claude chấm (đồng thời báo Claude `U21` đã ĐẠT Cổng 0 sẵn sàng dựng!).
