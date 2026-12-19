@@ -1535,8 +1535,9 @@ namespace CityBlast
             var r = UI.Full("moment", UI.root); r.SetAsLastSibling();
             var cg = r.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.interactable = false;
             var m = r.gameObject.AddComponent<Moment>(); m.swipe = swipe;
-            var bg = UI.Img("pill", r, "pill-level", C.Cream); bg.raycastTarget = false;
-            var tx = UI.Txt("t", bg.transform, text ?? "", 24, C.Ink, true, TextAnchor.MiddleCenter);
+            // pill-level is a navy sprite (a cream tint stays navy): white text, as the toast (build check: ink on navy was unreadable)
+            var bg = UI.Img("pill", r, "pill-level", Color.white); bg.raycastTarget = false;
+            var tx = UI.Txt("t", bg.transform, text ?? "", 24, Color.white, true, TextAnchor.MiddleCenter);
             tx.horizontalOverflow = HorizontalWrapMode.Overflow;
             float w = Mathf.Max(150f, tx.preferredWidth + 44f);
             m.pill = bg.rectTransform;
