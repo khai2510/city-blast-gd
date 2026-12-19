@@ -802,9 +802,14 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
   3. Tiếp nối **`U-94` Bước 2** (chỉnh phần nhìn `Hud`/`Screens`/`Overlays` Batch 1) + **`U-16b`**, **`U-38`**, **`U-90`**, **`U-85b`**.
 # notes-gemini — cập nhật PREP 2026-12-19 12:3x (`wt-gemini`, không merge `ws-unity` vì `59d7eec8` đang `commit_awaiting_verdict`)
 
-## 1. Trạng thái đồng bộ & phạm vi PREP (đúng 3 mã U ưu tiên `ready`: `U-96`, `U-99`, `U-100`; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
-- Giữ nguyên nền `wt-gemini` đã đồng bộ `last_good_tag` (`cg-good-20261219-110002-86002-11499`), **không** merge `ws-unity` (tuân thủ luật 18/12 khi `STATE.md` còn `commit_awaiting_verdict: 59d7eec8`).
-- Toàn bộ 3 mã U lần này là **tệp báo cáo mới + 5 ảnh mẫu mới** (`reports/research-20261219-{u96,u99,u100}.md` + `mac-shots/u100/*.png`), **không** chạm C#, shader, `QUEUE.md`, `handoff.md` hay bất kỳ tệp nào thuộc `59d7eec8` / vùng Claude → đảm bảo **`0` xung đột** khi `relay.sh` gộp vào `ws-unity`.
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 12:3x–12:5x (`wt-gemini`, đã gộp `cg-good-20261219-123629-43370-19426`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (đúng trần 3 mã U `ready`: `U-96`, `U-99`, `U-100`; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- Đã đồng bộ sạch `wt-gemini` lên `last_good_tag` mới nhất (`cg-good-20261219-123629-43370-19426` = `f0a5b392`, `U-36b`/`U-95`/`U-94` Bước 1 PASS, `STATE.md` có `commit_awaiting_verdict: none`) và gỡ gọn xung đột duy nhất trong `notes-gemini.md` để `relay.sh` gộp sạch vào `ws-unity` ở lượt `GO ROLE=build` kế tiếp.
+- **Lưu ý 2 thay đổi nhỏ đi kèm từ commit PREP `2aff0a8e`:** `CityBackdrop.cs:594` nới `AtlasProps` bounds `400 → 600 m` (tránh frustum-cull hàng cây xa ở rìa khung) và `reports/research-20261219-u94.md` dọn nhãn viết tắt `VISUAL-H2H-SF → VISUAL-H2H`.
+- **Đã đạt trần `≤ 3` mã U cho lượt PREP (`U-96`, `U-99`, `U-100`):** dừng chuẩn bị thêm việc mới, chờ lượt `GO ROLE=build` gộp và chốt trước khi mở đợt tiếp (`U-94` Bước 2 + `U-16b` + `U-38`/`U-90`/`U-85b`).
 
 ## 2. Đã chuẩn bị xong 3 mã U
 1. **`U-96` (Monetization IAA/IAP, kinh tế, gói bán & thiết kế lại màn kết thúc của Đối thủ A):**
