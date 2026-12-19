@@ -1407,6 +1407,16 @@
 - Lượt kế (L17): đo bài sai 4 TNT T:z+ (còn OOPS không?) + đường −z; driver thêm đợt 3 thông minh hơn (chân phần còn đứng cao nhất, 4 TNT dồn 1 trụ) để xác nhận 4 lượt quá plan xong được. Rồi L19/L20 theo report 19/12 §4.
 - ⚠ `execute_code replay` theo index: history đánh số cả lệnh đọc trạng thái → replay nhầm driver làm chạy 2 driver cùng lúc. Đọc trạng thái bằng `execute` mới.
 
+## 2026-12-20 PREP (41): gộp `cg-good-20261220-034615-780-636`, không có việc chuẩn bị được (0 đổi game)
+- STATE repo chính: `commit_awaiting_verdict: none` → gộp tag (L19 `s6allk10` 17/20 đã PASS chấm, Gemini xác nhận 25/30). Không xung đột. Đoạn này đặt trước PREP 40 để không đụng đoạn BUILD ws-unity nối cuối file.
+- Việc Claude: U-83 L19 chờ Lead chọn concept (NEEDS_REVIEW 03:5x); L17 bài sai T:z+ / đường −z và L18 đợt dự phòng driver đều cần Unity → lượt build. Còn lại như PREP 40.
+- Lượt build kế: compile, rồi L17 (bài sai T:z+ ≥ 5 lượt, đường −z 5 lượt) và L18 (driver thêm đợt "khối chủ còn đứng thấp nhất"); L19 chỉ làm khi Lead đã chọn.
+
+## 2026-12-20 PREP (40): gộp `cg-good-20261220-030043-780-24100`, không có việc chuẩn bị được (0 đổi game)
+- STATE repo chính: `commit_awaiting_verdict: df6e240a` (L19 `s6allk10` 17/20, NEEDS_REVIEW) → KHÔNG gộp ws-unity; gộp tag tốt mới (U21 bản vẽ, skin L17 v2/L20, `_Crack` v2 của Gemini). Không xung đột. Đoạn này đặt trước PREP 39 để không đụng đoạn BUILD 03:1x ws-unity nối cuối file.
+- Việc Claude: U-83 L19 chờ Lead (concept); L17 bài sai T:z+ / đường −z và L18 đợt dự phòng driver đều cần Unity → lượt build. U-61c / U-97 / U-77d có code, chờ đo. U-74 chờ Lead; U-94a sau L30; U-98 blocked. L21 (U21 gate0 đạt) chờ lô L16–20 xong (Lead: lô trước PASS mới làm lô kế).
+- Lượt build kế: compile (đã có C# Gemini `CityBackdrop.cs`/`Fx.cs`/shader từ tag), rồi theo đoạn BUILD 03:1x.
+
 ## 2026-12-20 PREP (39): gộp `cg-good-20261220-021024-780-10309` + dự phòng L19 `shoveAll` (chỉ /tmp, 0 đổi game)
 - STATE repo chính: `commit_awaiting_verdict: none` → gộp tag (L20 `shoveAll` 10/10 đã PASS). Không xung đột. wt giờ có cả `export-levels.js shoveAll` và L19 bản PREP 38 (`5cadab82`).
 - Xuất lại L19 bằng exporter mới: **trùng từng byte** với `L19.json` PREP 38 (`shoveAll` không bật ở L19) → không cần commit JSON.
