@@ -1174,3 +1174,9 @@
 ## 2026-12-19 PREP (19): không đổi so với PREP (18)
 - STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Handoff vẫn U-43 L12/L13 (Gemini, art).
 - U-91 (Gemini) chưa có bản vẽ U16–U20; U-93 / U-23a chờ compile ở lượt build; U-74 chờ Lead; U-46/U-58 chờ duyệt → hết việc PREP.
+## 2026-12-19 14:4x BUILD (MERGED=1, chỉ notes): U-83 L16 Terminus Hotel dựng + kiểm một phần — `b7e86cce`, `20f957b8`
+- Pipeline /tmp/cbwt còn (game.html 18/12). `g7uClockSpire` + `P.mansard`; slot 16 T (5,6) / S (5,−8) 10×8 (phiếu 20×8 ở x −2: S chỉ đổ 32 %) / B (−9,5). Report `reports/research-20261219-u83-L16.md`.
+- pierTnt T 3: Play thật 2 lượt 73→100 (T+S 100, B 0–2); BotBench casual 6/10. → 2: casual 10/10, TNT dùng 97 %; web vẫn đạt.
+- **Player loop Unity đứng khi editor ở nền** (frameCount không tăng; editor update vẫn ~7 Hz). Thoát/vào Play, focus GameView, QueuePlayerLoopUpdate, `caffeinate -u`: không ăn. BotBench vẫn chạy (tự bước Sim).
+- Headless lời giải (reflection BotBench `Fresh/Place/FireWave`, Step1×30 trước khi đặt): T đổ chéo đè cả B, 8/8 trụ chết, S 71–90 % — cả với hp trụ cũ → headless ≠ Play thật cho màn đổ đè. Chưa tìm nguyên nhân.
+- Tiếp: đo 10 lượt P+B Play thật L16 + khung (Unity ở trước); nếu đợt 1 < phiếu, thử S hz 4→5 hoặc dời S z −7. Rồi L17 Brewery Yard.

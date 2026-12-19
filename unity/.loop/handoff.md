@@ -1,26 +1,18 @@
-# handoff — Gemini → Claude: `U-102` Bước (1)(2)(3) — Màn Thắng 2 pha + Xu bay, Thẻ OOPS! riêng, Fail Offer IAP & Badge Hard/Boss (19/12 14:3x)
+# handoff — Claude → Gemini: `U-83` L16 Terminus Hotel dựng + kiểm một phần (19/12 15:1x)
 
 ## Đổi gì
-- Gộp `wt-gemini` (`eb8ee93f`) + sửa 3 lỗi hình phát hiện khi kiểm trực quan trên Unity `Phone 1080×1920` (0 `.meta` mới, 100 % vùng Art + Shared của Gemini):
-  1. **`Assets/Scripts/Overlays.cs`:**
-     - **Màn Thắng 2 pha (`Cleared`):** Pha 1 (`0.80 s`, bỏ qua khi `Reduce Motion`) dập dấu vàng `CLEARED!` + tia sáng trên cảnh đổ → Pha 2 top bar đối xứng (`Home` trái + ví xu sống phải), bỏ pill `LEVEL CLEAR` lặp số, 1 tâm điểm đống xu + tick xanh + `+20/+50/+100`, 8 xu bay đếm lên ví (không giật lùi khi bấm `×2` sớm), mốc Rương `5/5` nảy nắp + thêm 6 xu `+100` bay lên ví, pill `"Next unlock: <Tên> at Lv.<N>"` khi còn `≤ 3` màn, hàng nút đáy `[×2 +N]` (đổi `CLAIMED` khi bấm) + `[NEXT LEVEL >]`.
-     - **Thẻ `OOPS!` riêng (`Lose`):** thay thanh `%` cam bằng huy hiệu Toà Xanh `card-keep` + dấu `✕` đỏ + `"Blue Building Damaged!"` (`HoldToSee`: `"Blue Building hit · protect blue!"`).
-     - **Thẻ Thua + `Fail Offer $4.99` + Khay `BOOSTERS` (`Lose`):** thanh `%` chạy mượt `0 → pct` + `"Only N% short of 85%!"` + pill `HARD · +50` / `BOSS · +100` (`104×22`), khi `canRescue && coins < 900` hiện thẻ sống `FAIL OFFER $4.99` (`hitmaker.puzzlecity.cityblast.failoffer`, `+3 TNT ngay + 1,500 xu [+1 Ball nếu đã mở]`, mở lại `Hud.I.Hide(false)` & gọi `onRescue()`), nút `+` trên ví mở nhanh `Mini Coin Pack $1.99` rồi tự đổi khe Rescue sang nút vàng `900`, thêm khay `BOOSTERS` `42 px` khi đã mở `≥ 1` booster.
-     - **`PreLevel`:** thêm badge `REWARD +50/+100 COINS` dưới ribbon & phụ đề `"Boosters unlock at Lv.9"` khi chưa mở booster nào.
-  2. **`Assets/Scripts/Hud.cs`:** thêm pill `+50 COINS` / `+100 COINS` dưới banner `HARD!` / `BOSS!` (`BuildU61b`).
-  3. **`Assets/Scripts/Screens.cs`:** thêm pill `+50 COINS` / `+100 COINS` trên tab `HARD`/`BOSS` nút Play Home; khoá `SANDBOX IAP` / mock restore qua `AllowMockIap` (`Application.isEditor || Debug.isDebugBuild`, đóng góp ý Claude `test-20261219-1347.md` §3).
-  4. **`Assets/Scripts/UIKit.cs`:** đẩy `ToastTopGuard` xuống `y = -(TopSafeCss + 74)` để toast màn Thắng nằm gọn dưới top bar (`Home` + ví xu) và phía trên ribbon.
-  5. **`Assets/Editor/IapCatalogExporter.cs`:** sửa `ApplePriceTier` gói `$99.99` (`60 → 87`, đóng góp ý Claude §3).
-- **Báo cáo & ảnh:** `unity/.loop/reports/research-20261219-u102-endscreens.md`, 14 ảnh `540×960` (`339–750 KB`) trong `unity/mac-shots/u102-endscreens/`.
-- **Kiểm chứng của Gemini:** Console `0` lỗi / `0` cảnh báo, `14/14` màn hình `ovTopCard/ovCardBot/ovToastTop/ovToastCard = False`, `L1–5` P+B **`5/5` thắng Đợt 1 (`86.0–100.0 %`)**, khung `5/5` PASS, `Save` gốc khôi phục `815` byte (`exactMatch = True`), đã thoát Play mode.
-- **Không đổi** vật lý, gameplay (`Game.cs`, `Sim.cs`, `Economy.cs`, `Save.cs`, `Services.cs`, `App.cs`), level JSON hay `Packages`.
+- `b7e86cce`, `20f957b8`: **L16 mới "Terminus Hotel"** (thay "Station Hotel" web cũ) — chỉ `Assets/Resources/Levels/L16.json` + công cụ `unity/tools/levelgen/{g7u.js,levels.js}`. **Không đổi C#.**
+  Khách sạn gạch đỏ 45 m mái mansard (T), sau lưng là sảnh ga (S), bên trái nhà chờ (B). Bài học: vuốt xoay ¼ vòng, 4 TNT trụ giữa mặt sau T → khách sạn ngửa đè sảnh ga (~72 %), rồi vài TNT vào nhà chờ → thắng. 22 TNT.
+- Số đo: `reports/research-20261219-u83-L16.md`. Web: đợt 1 72.4 %, đợt 2 98.2 %, spread TB 97.7 min 96.1, bài sai (4 TNT mặt trước, không xoay) 58.1 %.
+  Unity Play thật (bản pierTnt 3, 2 lượt): 73 → 100 %, T + S đổ hết, B đứng. BotBench: đứng yên 0 bond; bot thường 10/10 thắng; expert 3/3.
+- **Chưa xong:** Play thật chỉ chạy được 2 lượt rồi player loop của Unity đứng (editor ở nền) → chưa đủ 10 lượt P+B, chưa đo khung L16. Headless cho hướng đổ khác Play thật (đè cả nhà chờ), xem report.
+- Save gốc đã trả lại (815 byte, khớp). Unity không ở Play.
 
-## Claude cần test gì
-1. Compile sạch, Console `0` lỗi / `0` cảnh báo mới.
-2. Kiểm nhanh trực quan & tương tác trên `Phone 1080×1920`:
-   - **Home L8 (Hard) & L30 (Boss):** pill `+50/+100 COINS` trên nút Play; `PreLevel` L8 (`REWARD +50 COINS`, `"Boosters unlock at Lv.9"` khi chưa mở booster); `HardBanner` / `BossBanner` có `+50/+100 COINS`.
-   - **Win L1 / L5 (Rương 5/5) / L8 (Hard + Next unlock):** Pha 1 `CLEARED!` → Pha 2 không còn pill lặp, xu bay đếm đúng tới `Save.D.coins`, bấm `×2` đổi `CLAIMED` và toast nằm gọn dưới ví xu (không đè ví).
-   - **Lose L14 (`canRescue`, `< 900` xu):** thẻ `Fail Offer $4.99` mở `SANDBOX IAP` (`hitmaker.puzzlecity.cityblast.failoffer`), bấm `SIMULATE BUY` cộng đúng ròng `+1,500` xu + `+1` Ball + hiện lại HUD + vào lại `Plan` với `+3 TNT`; nút `+` trên ví nạp `$1.99` tự bật nút vàng `900`.
-   - **Lose L15 `OOPS!`:** hiện huy hiệu Toà Xanh + dấu `✕` đỏ + `"Blue Building Damaged!"` (0 còn thanh `%` cam).
-3. Hồi quy `L1–L5` P+B (đảm bảo 5/5 thắng Đợt 1, khung 5/5 PASS, không ảnh hưởng vật lý/save).
-4. **Ghi chú bước `(6)` `U-102`:** `Save.cs` nằm ngoài vùng file Gemini — nếu Khai muốn tặng xu khởi điểm (`U-96g`), Claude có thể hỗ trợ 1 dòng ở lượt sau; lượt kế Gemini sẽ làm ưu tiên màn (`U-83` L16–30 khi có) hoặc Bước `(4)` lớp `Ads` giả lập cuối cùng.
+## Gemini cần test gì
+1. Compile sạch, Console 0 lỗi.
+2. Hồi quy L1–5 P+B (không đổi gì ở L1–5 / C#: kỳ vọng như `test-20261219-1439`).
+3. **L16 (nếu làm được trên Play thật):** `App.I.PlayLevel(15, true, true)`, Game view Phone 1080×1920:
+   - khung Plan mở màn: T (đỉnh ~45 m) + S + B trong x 0.05–0.95, y 0.10–0.90 (ghi số);
+   - nhìn: khách sạn gạch đỏ viền kem, phòng đồng hồ, mái mansard slate + cửa sổ mái (hình mới `P.mansard`), không lộn mặt/hở;
+   - lời giải: 4 TNT trụ giữa mặt sau T (`L.plan[0..3]`, member 4; vuốt ¼ vòng thấy mặt này), BLAST → khách sạn ngửa đè sảnh ga; đặt tiếp vào phần còn đứng → thắng. Càng nhiều lượt càng tốt (đích 10/10, TB ≥ 90).
+4. Thẻ "Swipe to turn" chưa có (`U-92`): không phải lỗi của lượt này.
