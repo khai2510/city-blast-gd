@@ -1,7 +1,7 @@
 # U20 · Twin Spire Minster (Slot 20 · L20 · BOSS) — Hồ sơ bản vẽ kiến trúc (U-91 · P2 · U-59 · U-76)
 
 Nguồn spec: `unity/levels-gd/U20/1-GD-SPEC.md` (U-83 / U-76, bậc **BOSS** đầu tiên của game — banner BOSS, vignette cam, thưởng `100` xu, gộp xoay camera + toà xanh bảo vệ + 2 tháp, toà đặt thẳng trên đất, 30 TNT).
-Bãi vàng: tâm `(0, −1)`, bán kính `r = 18 m` (kiểm toán góc xa nhất: `K (±5, 16)` = **`17.72 m ≤ 18 m`** [sát biên `0.28 m` — có dự phòng `9×5 m` ở `z = 12.5` → `14.23 m`], `N (±6, −15)` = `15.23 m`, `W1/W2 (±8.5, 8)` = `12.38 m`; `0` chồng khối).
+Bãi vàng: tâm `(0, −1)`, bán kính `r = 18 m` (kiểm toán góc xa nhất: `K (±5, 16)` = **`17.72 m ≤ 18 m`** [sát biên `0.28 m` — có dự phòng `9×5 m` ở `z = 12.5` → `16.62 m`], `N (±6, −15)` = `15.23 m`, `W1/W2 (±8.5, 8)` = `12.38 m`; `0` chồng khối).
 
 ## 1. Bộ ảnh bản vẽ (mặt đứng `1 m = 15 px`, mặt bằng `1 m = 16 px`)
 | File | Nội dung |
@@ -58,7 +58,7 @@ Bãi vàng: tâm `(0, −1)`, bán kính `r = 18 m` (kiểm toán góc xa nhất
 | Trường XANH bảo vệ K | `keep` (`isKeep`) | Giữ nguyên shader xanh `isKeep` | Tương phản cực mạnh trước mặt tiền đá kem |
 
 ## 4. Lưu ý dựng & kiểm toán hình học cho Claude (U-83)
-- **Kiểm toán bãi & khe:** `Pad (0, −1) r = 18 m` — `K (±5, 16) = 17.72 m` (chỉ dư `0.28 m` — nếu bản dựng thật trượt bãi ở `U-52`, dùng ngay phương án dự phòng trong spec: `K 9×5 m` ở `z = 12.5` → `14.23 m`), `N = 15.23 m`, `W1/W2 = 12.38 m` (0 chồng khối; khe `W1–W2 = 3.0 m`, `W–N = 1.0 m`, `W–K = 2.0 m`).
+- **Kiểm toán bãi & khe:** `Pad (0, −1) r = 18 m` — `K (±5, 16) = 17.72 m` (chỉ dư `0.28 m` — nếu bản dựng thật trượt bãi ở `U-52`, dùng ngay phương án dự phòng trong spec: `K 9×5 m` ở `z = 12.5` → `16.62 m`), `N = 15.23 m`, `W1/W2 = 12.38 m` (0 chồng khối; khe `W1–W2 = 3.0 m`, `W–N = 1.0 m`, `W–K = 2.0 m`).
 - **Mặt khuất `−z` & kiểm khung `keep`:** Sau khi xoay ¼ vòng sang `+X,−Z`, mặt `z−` của cả `W1` và `W2` lộ `100 %`; kiểm tra kỹ `K` ở `z = 13` trong khung Plan `1080×1920` (nếu `K` chạm mép dưới `y < 0.10`, báo kích hoạt `U-89`).
 - **Cờ Boss & tổng khối:** Đảm bảo exporter ghi `boss: true`, `tier: "B"` để bật banner BOSS + vignette cam + thưởng `100` xu; giữ tổng khối `≈ 300` (`≤ 450`).
 
