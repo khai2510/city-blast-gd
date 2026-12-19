@@ -912,3 +912,44 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
    - **L15 `OOPS!`:** kiểm huy hiệu Toà Xanh + dấu `X` đỏ + `"Blue Building Damaged!"` (0 còn thanh `%` cam gây hiểu nhầm).
 3. Chạy hồi quy `L1–L5` P+B (đảm bảo 5/5 thắng Đợt 1, khung 5/5 PASS), khôi phục Save gốc byte-for-byte, thoát Play mode, xuất báo cáo `unity/.loop/reports/research-20261219-u102-endscreens.md`, cập nhật `QUEUE.md` & `handoff.md`.
 4. **Ưu tiên số 1 nếu Claude đã xong màn mới L16–20 (`U-83`) hoặc phiếu `U21–25`:** xử lý việc màn (`U-43`/`U-51`/`U-59`/`U-45` chơi mù/`U-77` hoặc vẽ 3 PA `U21–25`) song song hoặc trước bước `(4)`.
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 14:4x (`wt-gemini`, không merge `ws-unity` vì `0f9cec6c` đang chờ Claude chấm)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (`U-102` Bước `(4)` cuối cùng; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- `STATE.md` đang có `commit_awaiting_verdict: 0f9cec6c` (Claude đang chấm `U-102` Bước `(1)(2)(3)`) và `last_good_tag: cg-good-20261219-134749-94680-15867` đã có sẵn trong `wt-gemini` (`5ecfa541`) → đúng luật 18/12 **KHÔNG** merge `ws-unity` trực tiếp.
+- Kiểm tra `unity/levels-gd/` & `Resources/Levels/`: Claude chưa dựng `L16–20` mới và chưa có phiếu `U21–U25` → ưu tiên song song theo Khai 19/12 12:4x & 13:0x là hoàn thiện **`U-102` Bước `(4)` — Lớp `Ads` giả lập (Mock Ads) cuối cùng**, hoàn toàn độc lập mạng quảng cáo (**0 SDK thật, 0 tên mạng quảng cáo, 0 tên đối thủ**, tự động nhường sang `Services.Ads` khi Khai chọn và gắn SDK thật sau này).
+- Chỉ sửa đúng 2 file thuộc vùng `$SHARED` cho phép của Gemini (`Overlays.cs`, `Screens.cs`), **tránh hoàn toàn** vùng dòng mà `0f9cec6c` đã chỉnh (`Overlays.cs:356`, `Overlays.cs:598`, `UIKit.cs:394`) để bảo đảm `0` xung đột 3-way merge khi `relay.sh` gộp `wt-gemini` vào `ws-unity`. Không sửa `QUEUE.md`, `handoff.md`, `DAILY.md`, `UIKit.cs` hay file gameplay nào; `0` `.meta` mới.
+
+## 2. Đã chuẩn bị xong trong PREP này (`U-102` Bước `(4)` — Mock Ads độc lập mạng quảng cáo)
+1. **Lớp `MockAds` (`Overlays.cs`, `[NoAutoStaticsCleanup]` + `ResetStatics()`):**
+   - Khoá an toàn release `AllowMockAds` (`Application.isEditor || Debug.isDebugBuild`, khớp `Screens.AllowMockIap`): khi `Services.Ads` gắn SDK thật (`RewardedReady()` / `!(Services.Ads is StubAds)`), tự chuyển 100 % sang `Services.Ads`; trong Editor/Dev bật modal **`SANDBOX AD`** giả lập rõ ràng (0 mạng thật) kèm log `Services.Log` + `Services.Analytics.Event`.
+   - **Rewarded #1 — `win_x2` (`Overlays.Cleared`):**
+     - L1–L4 (FTUE): giữ `×2` miễn phí tức thì (không quảng cáo, icon xu vàng).
+     - L5+ (khi `RewardedAvailable()`): nút `×2 +N` hiện icon `ui-ic-white-play`, mở `SANDBOX AD` (`COMPLETE AD` → cộng `+totalCoins`, đánh dấu `CLAIMED`, thả 8 xu bay lên ví, bật cờ `watchedRvThisWin` & `lastRvTime` chặn interstitial ngay sau đó; `SKIP` → 0 xu, nút vẫn bấm lại được).
+     - Mua `No Ads` **KHÔNG** cắt Rewarded (đúng lời hứa `PORT-NOTES.md`).
+   - **Rewarded #2 — `lose_tnt` (`Overlays.Lose` khi `canRescue && levelN >= 5`):**
+     - Hiện nút **`▶ FREE +3 TNT`** (`+1` ở L1–2) song song nút cứu xu `900` (khi đủ xu) hoặc phía trên thẻ `Fail Offer $4.99` (khi `< 900` xu) — lấp khoảng trống người chơi không nạp tiền vẫn có lối cứu ở màn Khó L8+!
+     - Khi `COMPLETE AD`: cộng tạm đúng `Economy.RescueCost` rồi gọi `onRescue()` → `Game.Rescue()` trừ lại `Economy.RescueCost`, kết quả **chênh ví ròng = `0` xu**, thêm **`+3 TNT` miễn phí**, mở lại `Hud.I.Hide(false)` và tiếp tục ván ngay ở pha `Plan`! `SKIP` không cộng gì.
+   - **Rewarded #3 — `booster_free_<key>` (`Overlays.GetMore`):**
+     - Thêm nút **`▶ +1 FREE`** dưới nút mua `×3` bằng xu, giới hạn cứng **1 lần / màn / loại booster** (tự reset mỗi khi tạo `Game` mới qua `FindFirstObjectByType<Game>().GetInstanceID()` mà không đụng `Game.cs`); sau khi nhận 1 lần trong màn đổi sang pill `"Free +1 used this level"`.
+   - **Interstitial sau THẮNG — `win_next` / `win_home` (KHÔNG BAO GIỜ sau THUA):**
+     - Đủ 7 cổng kiểm soát theo lịch đã chốt: (1) `!Save.D.shop.noAds`; (2) `levelN >= 15`; (3) qua `120 s` đầu phiên (`SessionGraceSec`); (4) màn kế không phải Boss; (5) không vừa xem Rewarded (`!watchedRvThisWin` & cách `lastRvTime ≥ 60 s`); (6) `≥ 2` màn thắng từ lần interstitial trước (`WinsBetweenInterstitials`); (7) cách lần trước `≥ 90 s` (`InterstitialCooldownSec`).
+     - Hiện `SANDBOX AD` (`INTERSTITIAL · POST-WIN · LV.N`) với **`CLOSE & CONTINUE`** và nút nâng cấp nhanh **`REMOVE ADS · $7.99`** (gọi thẳng `Overlays.ShowInlineMockIap`, mua xong bật `Save.D.shop.noAds = true` và đi tiếp vào màn kế).
+     - `Overlays.Lose` **KHÔNG** có bất kỳ lời gọi interstitial nào.
+2. **Nút `NO ADS` đối xứng trên Home (`Screens.cs`):**
+   - Đặt ở cột trái `y = 0.48` (đối xứng `BOOSTS` cột phải), **chỉ hiện từ L15+ (`Save.D.level >= 14`) khi `!Save.D.shop.noAds`** (ẩn sạch ở L1–L14 và ẩn ngay sau khi mua), bấm mở thẳng `RequestIapPurchase` gói `Remove Ads $7.99`.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
+1. `refresh_unity(force, all, compile=request)` → xác nhận **0 error / 0 warning** trên `Overlays.cs`, `Screens.cs`, **0 `.meta` mới**.
+2. Kiểm chứng toàn diện `U-102` Bước `(4)` trên Unity `Phone 1080×1920` (chụp ảnh vào `unity/mac-shots/u102-ads/`):
+   - **Home L1–14 vs L15+:** L1–14 không có nút `NO ADS`; L15+ hiện `NO ADS` đối xứng cột trái, mua xong biến mất.
+   - **Rewarded `win_x2` (L1 vs L5):** L1 giữ icon xu + bấm ăn ngay; L5 hiện icon `play` → test cả `SKIP` (0 xu, còn bấm được) lẫn `COMPLETE AD` (`×2` xu + xu bay + `CLAIMED`), xác nhận vẫn hiện khi `noAds == true`.
+   - **Rewarded `lose_tnt` (L14 `< 900` xu & `≥ 900` xu):** kiểm bố cục 0 chồng lấn (`ovTopCard/ovCardBot = False`), test `COMPLETE AD` → `+3 TNT`, ví xu ròng `Δ = 0`, `Hud` mở lại, vào `Plan` sạch.
+   - **Rewarded `booster_free` (`Overlays.GetMore` L9):** test `COMPLETE AD` → `+1` Ball, mở lại `GetMore` trong cùng màn thấy `"Free +1 used this level"` (khóa 1/màn/loại).
+   - **Interstitial Post-Win (7 cổng + 0 sau thua):** dùng `MockAds.ResetSessionForTest(...)` xác nhận đủ cả 7 nhánh (`below_L15`, `grace_120s`, `wins_lt_2`, `shown` ở thắng #2 sau 120 s, `cooldown_90s`, `after_rv`, `before_boss`, `no_ads`, và **0 interstitial sau Lose**), kiểm nút `REMOVE ADS · $7.99` trong modal Interstitial.
+3. Hồi quy `L1–L5` P+B (`5/5` thắng Đợt 1, khung `5/5` PASS), khôi phục Save gốc byte-for-byte, thoát Play mode.
+4. Viết báo cáo tổng hợp đầy đủ **`unity/.loop/reports/research-20261219-u102.md`** (bảng tất cả điểm chạm monetization: màn nào, khi nào, thưởng gì, giá, nguồn R&D, tổng hợp ảnh IAP + Endscreens + Ads), cập nhật `QUEUE.md` & `handoff.md`.
+5. **Lưu ý ưu tiên màn:** nếu khi vào lượt `GO` Claude đã dựng xong màn mới `L16–20` (`U-83`) hoặc ra phiếu `U21–U25`, ưu tiên kiểm nhanh `U-102` Bước 4 rồi xử lý việc màn ngay.

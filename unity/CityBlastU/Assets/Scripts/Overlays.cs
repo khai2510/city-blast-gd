@@ -103,8 +103,8 @@ namespace CityBlast
             onHit?.Invoke();
         }
 
-        // Inline Sandbox IAP Confirmation Modal for Lose Fail Offer / Quick Coin Pack (U-102 Steps 2 & 5, zero real charge!)
-        static void ShowInlineMockIap(RectTransform hostRoot, string internalId, string title, string rewardLine, float usd, Action onGranted)
+        // Inline Sandbox IAP Confirmation Modal for Lose Fail Offer / Quick Coin Pack / No Ads (U-102 Steps 2, 4 & 5, zero real charge!)
+        internal static void ShowInlineMockIap(RectTransform hostRoot, string internalId, string title, string rewardLine, float usd, Action onGranted)
         {
             if (hostRoot == null) return;
             string sku = Screens.StoreSku(internalId);
@@ -211,6 +211,9 @@ namespace CityBlast
             var li = App.I != null ? App.I.Info(levelN - 1) : null;
             bool isBoss = li != null && li.boss;
             bool isHard = li != null && li.hard && !isBoss;
+            bool claimed2x = false, watchedRvThisWin = false, rvBusy = false;
+            bool useRvFor2x = levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable();
+            MockAds.RecordWin();
 
             if (Hud.I != null) Hud.I.Hide(true);
             var r = UI.Full("cleared", UI.root); r.SetAsLastSibling();
@@ -254,7 +257,12 @@ namespace CityBlast
             UI.Place(homeBg.rectTransform, new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(46, 46), new Vector2(0, 0.5f));
             var homeBtn = homeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             homeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            homeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); UnityEngine.Object.Destroy(r.gameObject); onHome?.Invoke(); });
+            homeBtn.onClick.AddListener(() =>
+            {
+                AudioMan.I.Sfx("tap", 0.6f);
+                UnityEngine.Object.Destroy(r.gameObject);
+                MockAds.TryShowPostWinInterstitial(levelN, "win_home", watchedRvThisWin, onHome);
+            });
             var homeIc = UI.Img("ic", homeBg.transform, "ui-ic-white-home");
             homeIc.type = UnityEngine.UI.Image.Type.Simple; homeIc.preserveAspect = true; homeIc.raycastTarget = false;
             UI.Stretch(homeIc.rectTransform, 10f, 10f, 10f, 10f);
@@ -385,11 +393,10 @@ namespace CityBlast
             fHlg.childControlWidth = false; fHlg.childControlHeight = false;
             fHlg.childForceExpandWidth = false; fHlg.childForceExpandHeight = false;
 
-            bool claimed2x = false;
             UnityEngine.UI.Button claimBtn = null; UnityEngine.UI.Text c2t = null; UnityEngine.UI.Image claimImg = null;
-            claimBtn = UI.Btn("claim2x", footRow, "ui-btn-gold-rect", null, 0, () =>
+            Action grant2x = () =>
             {
-                if (claimed2x) return;
+                if (claimed2x || r == null) return;
                 claimed2x = true;
                 Save.D.coins += totalCoins; Save.Write();
                 AudioMan.I.Sfx("coin", 0.9f);
@@ -400,6 +407,25 @@ namespace CityBlast
                 if (claimImg != null) claimImg.sprite = UI.S("ui-btn-red-dim");
                 if (claimBtn != null) claimBtn.interactable = false;
                 FlyCoinsDelta(r, (RectTransform)claimBtn.transform, walletRt, totalCoins, addShownWallet, 8, 0.04f);
+            };
+            claimBtn = UI.Btn("claim2x", footRow, "ui-btn-gold-rect", null, 0, () =>
+            {
+                if (claimed2x || rvBusy) return;
+                if (useRvFor2x)
+                {
+                    rvBusy = true;
+                    MockAds.ShowRewarded("win_x2", "+" + totalCoins + " Extra Coins (2× Win Bonus)", ok =>
+                    {
+                        rvBusy = false;
+                        if (!ok) { UI.Toast("Watch full ad to claim 2x bonus"); return; }
+                        watchedRvThisWin = true;
+                        grant2x();
+                    });
+                }
+                else
+                {
+                    grant2x();
+                }
             });
             claimImg = claimBtn.targetGraphic as UnityEngine.UI.Image;
             ((RectTransform)claimBtn.transform).sizeDelta = new Vector2(146, 62);
@@ -407,12 +433,16 @@ namespace CityBlast
             var c2l = c2h.gameObject.AddComponent<HorizontalLayoutGroup>();
             c2l.spacing = 6f; c2l.childAlignment = TextAnchor.MiddleCenter;
             c2l.childControlWidth = true; c2l.childControlHeight = false; c2l.childForceExpandWidth = false; c2l.childForceExpandHeight = false;
-            var c2Ic = UI.Img("ic", c2h, "ic-coin-gold"); c2Ic.type = UnityEngine.UI.Image.Type.Simple; c2Ic.preserveAspect = true; c2Ic.raycastTarget = false;
-            var c2IcLe = c2Ic.gameObject.AddComponent<LayoutElement>(); c2IcLe.preferredWidth = 24f; c2IcLe.preferredHeight = 24f;
+            var c2Ic = UI.Img("ic", c2h, useRvFor2x ? "ui-ic-white-play" : "ic-coin-gold"); c2Ic.type = UnityEngine.UI.Image.Type.Simple; c2Ic.preserveAspect = true; c2Ic.raycastTarget = false;
+            var c2IcLe = c2Ic.gameObject.AddComponent<LayoutElement>(); c2IcLe.preferredWidth = useRvFor2x ? 20f : 24f; c2IcLe.preferredHeight = useRvFor2x ? 20f : 24f;
             c2t = UI.Txt("t", c2h, "×2 +" + totalCoins, 19, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 2.6f); c2t.font = UI.bodyBold;
             c2t.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; c2t.rectTransform.sizeDelta = new Vector2(82, 32);
 
-            var nextBtn = UI.Btn("next", footRow, "ui-btn-green-rect", null, 0, () => { UnityEngine.Object.Destroy(r.gameObject); onNext?.Invoke(); });
+            var nextBtn = UI.Btn("next", footRow, "ui-btn-green-rect", null, 0, () =>
+            {
+                UnityEngine.Object.Destroy(r.gameObject);
+                MockAds.TryShowPostWinInterstitial(levelN, "win_next", watchedRvThisWin, onNext);
+            });
             ((RectTransform)nextBtn.transform).sizeDelta = new Vector2(186, 62);
             var nh = UI.Node("h", nextBtn.transform); UI.Stretch(nh, 10f, 9f, 10f, 4f);
             var nl = nh.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -701,12 +731,13 @@ namespace CityBlast
                 tipTxtLe.flexibleWidth = 1f;
             }
 
-            // U-96d / U-102 Step (2): Live Rescue Slot — Gold coin Rescue when coins >= 900, OR live Fail Offer ($4.99 Mock IAP) when coins < 900 (NO dead greyed-out button!)
+            // U-96d / U-102 Steps (2) & (4): Live Rescue Slot — Coin Rescue (900) / Fail Offer ($4.99 Mock IAP) + Rewarded Free +3 TNT (L5+, zero interstitial after lose!)
             if (canRescue)
             {
                 var rbWrap = UI.Node("rescueWrap", card.transform);
                 var rbWrapLe = rbWrap.gameObject.AddComponent<LayoutElement>();
                 rbWrapLe.preferredHeight = 60f;
+                bool rvRescueBusy = false;
 
                 refreshRescueSlot = () =>
                 {
@@ -714,16 +745,53 @@ namespace CityBlast
                     for (int i = rbWrap.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(rbWrap.GetChild(i).gameObject);
                     bool afford = Save.D.coins >= Economy.RescueCost;
                     int addTnt = Economy.RescueTnt(levelN);
+                    bool showFreeRv = levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable();
+
+                    Action<float, float, string, Color> buildFreeRvBtn = (yTop, width, spriteName, olCol) =>
+                    {
+                        var rvBtn = UI.Btn("rescueRv", rbWrap, spriteName, null, 0, () =>
+                        {
+                            if (rvRescueBusy) return;
+                            rvRescueBusy = true;
+                            MockAds.ShowRewarded("lose_tnt", "+" + addTnt + " TNT Free Rescue", ok =>
+                            {
+                                rvRescueBusy = false;
+                                if (r == null) return;
+                                if (!ok) { UI.Toast("Watch full ad for +" + addTnt + " Free TNT"); return; }
+                                // Game.Rescue() deducts Economy.RescueCost; credit exact RescueCost so net coin delta = 0!
+                                Save.D.coins += Economy.RescueCost;
+                                Save.Write();
+                                if (Hud.I != null) Hud.I.Hide(false);
+                                onRescue?.Invoke();
+                            });
+                        });
+                        UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, yTop), new Vector2(width, 44f), new Vector2(0.5f, 1f));
+                        var rvRow = UI.Node("row", rvBtn.transform); UI.Stretch(rvRow, 12f, 5f, 12f, 3f);
+                        var rvH = rvRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+                        rvH.spacing = 7f; rvH.childAlignment = TextAnchor.MiddleCenter;
+                        rvH.childControlWidth = true; rvH.childControlHeight = false;
+                        rvH.childForceExpandWidth = false; rvH.childForceExpandHeight = false;
+                        var pIc = UI.Img("play", rvRow, "ui-ic-white-play"); pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
+                        var pLe = pIc.gameObject.AddComponent<LayoutElement>(); pLe.preferredWidth = 18f; pLe.preferredHeight = 18f;
+                        var ti2 = UI.Img("ti", rvRow, "ic-tnt"); ti2.type = UnityEngine.UI.Image.Type.Simple; ti2.preserveAspect = true; ti2.raycastTarget = false;
+                        var ti2Le = ti2.gameObject.AddComponent<LayoutElement>(); ti2Le.preferredWidth = 24f; ti2Le.preferredHeight = 24f;
+                        var rTxt = UI.Txt("t", rvRow, "FREE +" + addTnt + " TNT", 17, Color.white, true, TextAnchor.MiddleCenter, olCol, 2.4f); rTxt.font = UI.bodyBold;
+                        rTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                        rTxt.rectTransform.sizeDelta = new Vector2(126f, 28f);
+                    };
 
                     if (afford)
                     {
-                        rbWrapLe.preferredHeight = 58f;
+                        rbWrapLe.preferredHeight = showFreeRv ? 104f : 58f;
                         var rb = UI.Btn("rescue", rbWrap, "ui-btn-gold-rect", null, 0, () =>
                         {
                             if (Hud.I != null) Hud.I.Hide(false);
                             onRescue?.Invoke();
                         });
-                        UI.Place((RectTransform)rb.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(268, 54));
+                        if (showFreeRv)
+                            UI.Place((RectTransform)rb.transform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(268, 52), new Vector2(0.5f, 1f));
+                        else
+                            UI.Place((RectTransform)rb.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(268, 54));
 
                         var leftG = UI.Node("left", rb.transform);
                         UI.Place(leftG, new Vector2(0, 0.5f), new Vector2(14, 2), new Vector2(140, 36), new Vector2(0, 0.5f));
@@ -747,11 +815,15 @@ namespace CityBlast
                         var t2 = UI.Txt("t2", ph2, Economy.RescueCost.ToString(), 18, Color.white, true, TextAnchor.MiddleCenter); t2.font = UI.bodyBold;
                         t2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; t2.rectTransform.sizeDelta = new Vector2(40, 28);
                         lc.rescue = rb;
+
+                        if (showFreeRv) buildFreeRvBtn(-58f, 268f, "ui-btn-green-rect", C.Hex("#135E24"));
                     }
                     else
                     {
-                        // Live Fail Offer IAP card ($4.99: +3 TNT now + 1,500 coins [+1 Ball if unlocked]) — replaces dead red button!
-                        rbWrapLe.preferredHeight = 64f;
+                        // Live Rewarded Free +3 TNT (L5+) + Fail Offer IAP card ($4.99: +3 TNT now + 1,500 coins [+1 Ball if unlocked]) — replaces dead red button!
+                        rbWrapLe.preferredHeight = showFreeRv ? 112f : 64f;
+                        if (showFreeRv) buildFreeRvBtn(0f, 276f, "ui-btn-gold-rect", C.Hex("#7D3902"));
+
                         var fo = Iap.FailOffer;
                         bool ballOk = Boosters.Unlocked("wreck");
                         string rewSummary = "+" + addTnt + " TNT now + " + fo.coins.ToString("N0") + " Coins" + (ballOk ? " + " + fo.ball + " Ball" : "");
@@ -774,7 +846,10 @@ namespace CityBlast
                                 onRescue?.Invoke();
                             });
                         });
-                        UI.Place((RectTransform)foBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(276, 62));
+                        if (showFreeRv)
+                            UI.Place((RectTransform)foBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, -50f), new Vector2(276, 62), new Vector2(0.5f, 1f));
+                        else
+                            UI.Place((RectTransform)foBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(276, 62));
 
                         var foIc = UI.Img("ti", foBtn.transform, "ic-tnt");
                         foIc.type = UnityEngine.UI.Image.Type.Simple; foIc.preserveAspect = true; foIc.raycastTarget = false;
@@ -1197,6 +1272,53 @@ namespace CityBlast
             ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(72, 34);
             buy.interactable = afford;
 
+            // U-96f / U-102 Step (4): Rewarded +1 Free Booster (capped 1 / level / booster type; stays available even with No Ads!)
+            if (MockAds.RewardedAvailable())
+            {
+                bool canFree = MockAds.CanClaimFreeBooster(b.key);
+                var rvWrap = UI.Node("rvFreeWrap", card.transform);
+                rvWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = canFree ? 52f : 28f;
+                if (canFree)
+                {
+                    bool rvBstBusy = false;
+                    var rvBtn = UI.Btn("rvFree", rvWrap, "ui-btn-gold-rect", null, 0, () =>
+                    {
+                        if (rvBstBusy) return;
+                        rvBstBusy = true;
+                        MockAds.ShowRewarded("booster_free_" + b.key, "+1 " + b.name + " (Free Ad Reward)", ok =>
+                        {
+                            rvBstBusy = false;
+                            if (!ok) { UI.Toast("Watch full ad for +1 " + b.name); return; }
+                            MockAds.MarkFreeBoosterClaimed(b.key);
+                            Boosters.Add(b.key, 1); Save.Write();
+                            AudioMan.I.Sfx("coin", 0.8f);
+                            UI.Toast("+1 " + b.name + " (Ad Reward)!");
+                            if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                            bought?.Invoke();
+                        });
+                    });
+                    UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(226, 48));
+                    var rvh = UI.Node("content", rvBtn.transform); UI.Stretch(rvh, 12f, 6f, 12f, 4f);
+                    var rvl = rvh.gameObject.AddComponent<HorizontalLayoutGroup>();
+                    rvl.spacing = 7f; rvl.childAlignment = TextAnchor.MiddleCenter;
+                    rvl.childControlWidth = true; rvl.childControlHeight = false;
+                    rvl.childForceExpandWidth = false; rvl.childForceExpandHeight = false;
+                    var rpi = UI.Img("play", rvh, "ui-ic-white-play"); rpi.type = UnityEngine.UI.Image.Type.Simple; rpi.preserveAspect = true; rpi.raycastTarget = false;
+                    var rpiLe = rpi.gameObject.AddComponent<LayoutElement>(); rpiLe.preferredWidth = 18f; rpiLe.preferredHeight = 18f;
+                    var rvt = UI.Txt("lbl", rvh, "+1 FREE", 20, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 2.6f);
+                    rvt.font = UI.bodyBold;
+                    rvt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    rvt.rectTransform.sizeDelta = new Vector2(88, 30);
+                }
+                else
+                {
+                    var usedPill = UI.Img("rvUsed", rvWrap, "ui-pill-ice");
+                    UI.Place(usedPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(226, 26));
+                    var ut = UI.Txt("t", usedPill.transform, "Free +1 used this level", 12, C.Hex("#526485"), true, TextAnchor.MiddleCenter);
+                    ut.font = UI.bodyBold; UI.Stretch(ut.rectTransform, 8f, 2f, 8f, 2f);
+                }
+            }
+
             var close = UI.Btn("close", card.transform, null, null, 0, () => UnityEngine.Object.Destroy(r.gameObject));
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
             close.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
@@ -1490,6 +1612,361 @@ namespace CityBlast
         {
             var sp = target != null ? target() : null; if (!sp.HasValue) return false;
             return Vector2.Distance(screen, sp.Value) <= (radius + 16f) * UI.Scale;
+        }
+    }
+
+    // ---------------------------------------------------------------- U-102 Step (4): Network-Agnostic Mock Ads Layer
+    // Zero ad network SDKs, zero network branding. Delegates automatically to Services.Ads once a real SDK is wired;
+    // in Editor & Development builds provides a Sandbox Ad preview modal + full cadence/guard logging:
+    // - Rewarded (L5+): win_x2, lose_tnt, booster_free_<key> (1/level/type); stays available even after buying No Ads.
+    // - Interstitial (L15+, POST-WIN ONLY — NEVER after Lose): skips when noAds, <L15, first 120s of session,
+    //   before Boss, right after RV (<60s), <2 wins since last interstitial, or <90s cooldown.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public static class MockAds
+    {
+        public const int RewardedFromLevel = 5;
+        public const int InterstitialFromLevel = 15;
+        public const float SessionGraceSec = 120f;
+        public const float InterstitialCooldownSec = 90f;
+        public const float PostRewardedCooldownSec = 60f;
+        public const int WinsBetweenInterstitials = 2;
+
+        static float sessionStart = -1f;
+        static float lastIntTime = -999f;
+        static float lastRvTime = -999f;
+        static int winsSinceInt;
+        static int intShownSession;
+        static int lastGameInstId;
+        static string lastIntDecision = "";
+        static readonly HashSet<string> freeBoosterUsed = new HashSet<string>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            sessionStart = -1f;
+            lastIntTime = -999f;
+            lastRvTime = -999f;
+            winsSinceInt = 0;
+            intShownSession = 0;
+            lastGameInstId = 0;
+            lastIntDecision = "";
+            freeBoosterUsed.Clear();
+        }
+
+        public static bool AllowMockAds { get { return Application.isEditor || Debug.isDebugBuild; } }
+        public static bool RealRewardedReady() { return Services.Ads != null && Services.Ads.RewardedReady(); }
+        public static bool RewardedAvailable() { return RealRewardedReady() || AllowMockAds; }
+        public static bool UsingRealAdsSdk() { return Services.Ads != null && !(Services.Ads is StubAds); }
+
+        public static int WinsSinceInterstitial { get { return winsSinceInt; } }
+        public static int InterstitialShownCount { get { return intShownSession; } }
+        public static string LastInterstitialDecision { get { return lastIntDecision; } }
+
+        // Editor/QA test helper: simulates session age & resets cadence counters cleanly without waiting 2 real minutes
+        public static void ResetSessionForTest(float fakeElapsedSec = 0f, int initialWinsSinceInt = 0)
+        {
+            float now = Time.realtimeSinceStartup;
+            sessionStart = now - Mathf.Max(0f, fakeElapsedSec);
+            lastIntTime = -999f;
+            lastRvTime = -999f;
+            winsSinceInt = Mathf.Max(0, initialWinsSinceInt);
+            intShownSession = 0;
+            lastIntDecision = "";
+            freeBoosterUsed.Clear();
+        }
+
+        static void EnsureSession()
+        {
+            if (sessionStart < 0f) sessionStart = Time.realtimeSinceStartup;
+        }
+
+        static void SyncCurrentRun()
+        {
+            var g = UnityEngine.Object.FindFirstObjectByType<Game>();
+            int id = g != null ? g.GetInstanceID() : 0;
+            if (id != lastGameInstId)
+            {
+                lastGameInstId = id;
+                freeBoosterUsed.Clear();
+            }
+        }
+
+        public static void RecordWin()
+        {
+            EnsureSession();
+            winsSinceInt++;
+            freeBoosterUsed.Clear();
+        }
+
+        public static bool CanClaimFreeBooster(string boosterKey)
+        {
+            if (string.IsNullOrEmpty(boosterKey) || !RewardedAvailable()) return false;
+            SyncCurrentRun();
+            return !freeBoosterUsed.Contains(boosterKey);
+        }
+
+        public static void MarkFreeBoosterClaimed(string boosterKey)
+        {
+            if (string.IsNullOrEmpty(boosterKey)) return;
+            SyncCurrentRun();
+            freeBoosterUsed.Add(boosterKey);
+        }
+
+        public static void ShowRewarded(string placement, string rewardDesc, Action<bool> done)
+        {
+            EnsureSession();
+            Services.Log("rv_tap:" + placement);
+            Services.Analytics.Event("ad_rv_tap", new Dictionary<string, object> { { "placement", placement }, { "mock", !RealRewardedReady() } });
+
+            if (RealRewardedReady())
+            {
+                Services.Ads.ShowRewarded(placement, ok =>
+                {
+                    if (ok)
+                    {
+                        lastRvTime = Time.realtimeSinceStartup;
+                        Services.Log("rv_complete:" + placement);
+                        Services.Analytics.Event("ad_rv_complete", new Dictionary<string, object> { { "placement", placement }, { "mock", false } });
+                    }
+                    else
+                    {
+                        Services.Log("rv_cancel:" + placement);
+                    }
+                    done?.Invoke(ok);
+                });
+                return;
+            }
+
+            if (!AllowMockAds || UI.root == null)
+            {
+                Services.Log("rv_unavailable:" + placement);
+                done?.Invoke(false);
+                return;
+            }
+
+            // Sandbox Rewarded Ad Preview Modal (zero real network/SDK)
+            var m = UI.Full("mockAdModal", UI.root); m.SetAsLastSibling();
+            UI.Blocker(m, new Color(0.03f, 0.06f, 0.14f, 0.80f));
+            var col = UI.SafeColumn("col", m, UI.MaxContentWidth);
+
+            var panel = UI.Img("panel", col, "ui-panel-clean");
+            UI.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(332, 316));
+            var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(20, 20, 52, 20);
+            vlg.spacing = 10f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+            var csf = panel.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var rib = Screens.Ribbon(panel.transform, "SANDBOX AD", Vector2.zero, 240f, 68f);
+            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
+            rib.pivot = new Vector2(0.5f, 0.5f);
+            rib.anchoredPosition = new Vector2(0, 6f);
+
+            var tagWrap = UI.Node("tagWrap", panel.transform);
+            tagWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f;
+            var tagPill = UI.Img("tagPill", tagWrap, "ui-pill-hud-dark");
+            tagPill.raycastTarget = false;
+            UI.Place(tagPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 24));
+            var tagTxt = UI.Txt("t", tagPill.transform, "REWARDED · " + (placement ?? "ad").ToUpperInvariant(), 11, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
+            tagTxt.font = UI.bodyBold; tagTxt.resizeTextForBestFit = true; tagTxt.resizeTextMinSize = 9; tagTxt.resizeTextMaxSize = 11;
+            UI.Stretch(tagTxt.rectTransform, 8f, 2f, 8f, 2f);
+
+            var box = UI.Img("box", panel.transform, "ui-pill-ice");
+            var bVlg = box.gameObject.AddComponent<VerticalLayoutGroup>();
+            bVlg.padding = new RectOffset(14, 14, 12, 12); bVlg.spacing = 8f;
+            bVlg.childAlignment = TextAnchor.MiddleCenter;
+            bVlg.childControlWidth = true; bVlg.childControlHeight = true;
+            bVlg.childForceExpandWidth = true; bVlg.childForceExpandHeight = false;
+
+            var playWrap = UI.Node("playWrap", box.transform);
+            playWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
+            var playBadge = UI.Img("playBadge", playWrap, "ui-btn-sq-navy");
+            playBadge.raycastTarget = false;
+            UI.Place(playBadge.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46, 46));
+            var playIc = UI.Img("ic", playBadge.transform, "ui-ic-white-play");
+            playIc.type = UnityEngine.UI.Image.Type.Simple; playIc.preserveAspect = true; playIc.raycastTarget = false;
+            UI.Stretch(playIc.rectTransform, 11f, 11f, 11f, 11f);
+
+            var rewTxt = UI.Txt("rew", box.transform, rewardDesc ?? "Bonus Reward", 15, C.Ink, true, TextAnchor.MiddleCenter);
+            rewTxt.font = UI.bodyBold; rewTxt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            rewTxt.gameObject.AddComponent<LayoutElement>().minHeight = 22f;
+
+            var note = UI.Txt("note", panel.transform, "Mock ad preview — no real ad SDK attached.", 12, C.Hex("#6B4208"), false, TextAnchor.MiddleCenter);
+            note.font = UI.bodyBold;
+            note.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+
+            var row = UI.Node("btns", panel.transform);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 54f;
+            var hl = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            hl.spacing = 10f; hl.childAlignment = TextAnchor.MiddleCenter;
+            hl.childControlWidth = true; hl.childControlHeight = true;
+            hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
+
+            var skipBtn = UI.Btn("skipAd", row, "ui-pill-ice", "SKIP", 16, () =>
+            {
+                Services.Log("rv_mock_skip:" + placement);
+                Services.Analytics.Event("ad_rv_skip", new Dictionary<string, object> { { "placement", placement }, { "mock", true } });
+                UnityEngine.Object.Destroy(m.gameObject);
+                done?.Invoke(false);
+            }, C.Ink, Color.clear);
+            if (skipBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text st) st.font = UI.bodyBold;
+
+            var okBtn = UI.Btn("completeAd", row, "ui-btn-green-rect", "COMPLETE AD", 15, () =>
+            {
+                lastRvTime = Time.realtimeSinceStartup;
+                Services.Log("rv_mock_ok:" + placement);
+                Services.Analytics.Event("ad_rv_complete", new Dictionary<string, object> { { "placement", placement }, { "mock", true } });
+                UnityEngine.Object.Destroy(m.gameObject);
+                done?.Invoke(true);
+            }, Color.white, C.Hex("#135E24"));
+            if (okBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text ot) { ot.font = UI.bodyBold; UI.Stretch(ot.rectTransform, 6f, 6f, 6f, 3f); }
+
+            UI.Run(UI.Tween(0.20f, x => { if (panel != null) panel.transform.localScale = Vector3.one * UI.PopIn(x); }));
+        }
+
+        // POST-WIN Interstitial ONLY (never called after Lose!)
+        public static void TryShowPostWinInterstitial(int levelN, string placement, bool watchedRvThisWin, Action onContinue)
+        {
+            EnsureSession();
+            float now = Time.realtimeSinceStartup;
+
+            if (Save.D.shop.noAds)
+            {
+                lastIntDecision = "skip:no_ads"; Services.Log("int_skip:no_ads");
+                onContinue?.Invoke(); return;
+            }
+            if (levelN < InterstitialFromLevel)
+            {
+                lastIntDecision = "skip:below_L15"; Services.Log("int_skip:below_L15:" + levelN);
+                onContinue?.Invoke(); return;
+            }
+            if (now - sessionStart < SessionGraceSec)
+            {
+                lastIntDecision = "skip:grace_120s"; Services.Log("int_skip:grace_120s");
+                onContinue?.Invoke(); return;
+            }
+            var nextLi = App.I != null ? App.I.Info(levelN) : null;
+            if (nextLi != null && nextLi.boss)
+            {
+                lastIntDecision = "skip:before_boss"; Services.Log("int_skip:before_boss");
+                onContinue?.Invoke(); return;
+            }
+            if (watchedRvThisWin || (now - lastRvTime < PostRewardedCooldownSec))
+            {
+                lastIntDecision = "skip:after_rv"; Services.Log("int_skip:after_rv");
+                onContinue?.Invoke(); return;
+            }
+            if (winsSinceInt < WinsBetweenInterstitials)
+            {
+                lastIntDecision = "skip:wins_lt_2"; Services.Log("int_skip:wins_lt_2:" + winsSinceInt);
+                onContinue?.Invoke(); return;
+            }
+            if (now - lastIntTime < InterstitialCooldownSec)
+            {
+                lastIntDecision = "skip:cooldown_90s"; Services.Log("int_skip:cooldown_90s");
+                onContinue?.Invoke(); return;
+            }
+
+            // All cadence guards passed: fire interstitial!
+            winsSinceInt = 0;
+            lastIntTime = now;
+            intShownSession++;
+            lastIntDecision = "shown:" + placement;
+            bool isMock = !UsingRealAdsSdk();
+            Services.Ads?.ShowInterstitial(placement, levelN - 1);
+            Services.Analytics.Event("ad_int_show", new Dictionary<string, object>
+            {
+                { "placement", placement }, { "level", levelN }, { "mock", isMock }
+            });
+
+            if (!isMock || !AllowMockAds || UI.root == null)
+            {
+                onContinue?.Invoke();
+                return;
+            }
+
+            // Sandbox Interstitial Preview Modal (with Remove Ads upsell & instant Continue)
+            var m = UI.Full("mockIntModal", UI.root); m.SetAsLastSibling();
+            UI.Blocker(m, new Color(0.03f, 0.05f, 0.12f, 0.88f));
+            var col = UI.SafeColumn("col", m, UI.MaxContentWidth);
+
+            var panel = UI.Img("panel", col, "ui-panel-clean");
+            UI.Place(panel.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(332, 336));
+            var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(20, 20, 52, 20);
+            vlg.spacing = 10f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+            var csf = panel.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var rib = Screens.Ribbon(panel.transform, "SANDBOX AD", Vector2.zero, 240f, 68f);
+            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
+            rib.pivot = new Vector2(0.5f, 0.5f);
+            rib.anchoredPosition = new Vector2(0, 6f);
+
+            var tagWrap = UI.Node("tagWrap", panel.transform);
+            tagWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f;
+            var tagPill = UI.Img("tagPill", tagWrap, "ui-pill-hud-dark");
+            tagPill.raycastTarget = false;
+            UI.Place(tagPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(256, 24));
+            var tagTxt = UI.Txt("t", tagPill.transform, "INTERSTITIAL · POST-WIN · LV." + levelN, 11, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
+            tagTxt.font = UI.bodyBold; tagTxt.resizeTextForBestFit = true; tagTxt.resizeTextMinSize = 9; tagTxt.resizeTextMaxSize = 11;
+            UI.Stretch(tagTxt.rectTransform, 8f, 2f, 8f, 2f);
+
+            var box = UI.Img("box", panel.transform, "ui-pill-ice");
+            var bVlg = box.gameObject.AddComponent<VerticalLayoutGroup>();
+            bVlg.padding = new RectOffset(14, 14, 10, 10); bVlg.spacing = 6f;
+            bVlg.childAlignment = TextAnchor.MiddleCenter;
+            bVlg.childControlWidth = true; bVlg.childControlHeight = true;
+            bVlg.childForceExpandWidth = true; bVlg.childForceExpandHeight = false;
+
+            var desc = UI.Txt("desc", box.transform, "Full-screen ad break (mock)\nPost-win only from Lv.15+ (≥2 wins & ≥90s)\nNever shown after losing.", 13, C.Ink, true, TextAnchor.MiddleCenter);
+            desc.font = UI.bodyBold; desc.horizontalOverflow = HorizontalWrapMode.Wrap; desc.lineSpacing = 1.12f;
+            desc.gameObject.AddComponent<LayoutElement>().minHeight = 56f;
+
+            var contWrap = UI.Node("contWrap", panel.transform);
+            contWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 54f;
+            var contBtn = UI.Btn("closeInt", contWrap, "ui-btn-green-rect", "CLOSE & CONTINUE", 18, () =>
+            {
+                Services.Log("int_mock_close:" + placement);
+                UnityEngine.Object.Destroy(m.gameObject);
+                onContinue?.Invoke();
+            }, Color.white, C.Hex("#135E24"));
+            if (contBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text ct) { ct.font = UI.bodyBold; UI.Stretch(ct.rectTransform, 8f, 6f, 8f, 3f); }
+            UI.Place((RectTransform)contBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(262, 52));
+
+            if (!Save.D.shop.noAds)
+            {
+                var naDef = Iap.NoAds;
+                string sku = Screens.StoreSku(naDef.id);
+                string pStr = (Services.IAP != null && Services.IAP.Ready) ? Services.IAP.PriceLabel(sku) : "$" + naDef.usd.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                var naWrap = UI.Node("naWrap", panel.transform);
+                naWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
+                var naBtn = UI.Btn("removeAdsInt", naWrap, "ui-btn-gold-rect", "REMOVE ADS · " + pStr, 15, () =>
+                {
+                    Overlays.ShowInlineMockIap(m, naDef.id, "REMOVE ADS", "Removes all interstitial ads forever\n(Rewarded bonuses stay free!)", naDef.usd, () =>
+                    {
+                        Save.D.shop.noAds = true;
+                        Save.Write();
+                        UI.Toast("Remove Ads activated!");
+                        if (m != null) UnityEngine.Object.Destroy(m.gameObject);
+                        onContinue?.Invoke();
+                    });
+                }, Color.white, C.Hex("#7D3B02"));
+                if (naBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text nat) { nat.font = UI.bodyBold; UI.Stretch(nat.rectTransform, 8f, 4f, 8f, 2f); }
+                UI.Place((RectTransform)naBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(246, 40));
+            }
+
+            UI.Run(UI.Tween(0.20f, x => { if (panel != null) panel.transform.localScale = Vector3.one * UI.PopIn(x); }));
         }
     }
 }
