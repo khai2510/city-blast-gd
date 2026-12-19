@@ -369,3 +369,4 @@
 2026-12-20 05:15 | claude | U-83 | done | đo Unity L17 sai z+ 6/6 OOPS, −z 3/6 thắng 2 OOPS; L18 dự phòng 6/6 thắng; 0 đổi game; MCP cuối lượt ok
 2026-12-20 05:11 | claude | - | idle | không có commit code
 2026-12-20 05:32 | gemini | - | idle | không có commit code
+2026-12-20 05:52 | claude | U-83 | done | đo Unity L17 đường −z 12 lượt: 9 thắng TB 95.6, 1 OOPS 85 %, 2 hết TNT (driver); nguồn chạm K = ngọn tháp T; 0 đổi game; MCP cuối lượt ok
