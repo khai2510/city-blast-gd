@@ -526,4 +526,32 @@ const U15 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L15: the z+ left piers of the station sit behind the school (by design: the wrong way); the x+ piers show' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15 };
+// U-83 L16 Terminus Hotel (spec unity/levels-gd/U16, PA a; teaches turning the camera: the `rotate` moment is at 16; 22 TNT, sample ~7).
+// L11's tower recipe (n 1 base: the face that loses its mid pier is the way it falls) as a red brick hotel T with a cream clock storey
+// and a slate mansard (g7uClockSpire P.mansard). The targets sit BEHIND it: the station hall S on its -z side (only partly seen past T
+// at the opening view), the waiting hall B on its -x side. Four TNT on T's z- mid pier (turn a quarter to see it) lay T back over S; B
+// takes three TNT on a corner (wave 2). The faces the opening camera shows (z+ / x+) drop T on the empty square in front.
+// S is shorter than the spec (14 x 8 m, not 20 x 8) so T's 9 m wide fall covers most of it.
+const U16w1 = [['tnt', 'T:z-', 0, 1], ['tnt', 'T:z-', 0, 1], ['tnt', 'T:z-', 0, 1], ['tnt', 'T:z-', 0, 1]];
+const U16w2 = [['tnt', 'B:x+', 0, 0], ['tnt', 'B:x+', 0, 0], ['tnt', 'B:x+', 0, 0]];
+const U16 = {
+  name: 'Terminus Hotel', bp: 'U16', slot: 16, tier: 'T', f: 9, kind: 'scene', hero: 'T,S,B', heroId: 'U-U16', teaches: 'rotate',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 3 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
+  sf: [],
+  pattern: 'ground, brick, many bombs, teaches turning: a tall red brick station hotel with a slate mansard; the station hall and a waiting hall stand behind it; turn the view and tip it back onto the station',
+  parts: [
+    { id: 'T', kind: 'g7uClockSpire', x: 5, z: 6, hx: 4.0, hz: 4.5, cols: 4, hs: 33, hh: 5, rh: 7, mansard: 1, bg0: 211 },
+    { id: 'S', kind: 'g7uBrickHouse', x: 5, z: -8, hx: 5.0, hz: 4.0, fh: 6.0, ns: 2, bg: 213, tw: 0xB85B3C, rc: 0x4A586A, rcD: 0x3A4656 },
+    { id: 'B', kind: 'g7uBrickHouse', x: -9, z: 5, hx: 4.0, hz: 5.0, fh: 5.0, ns: 2, bg: 214, tw: 0xC25C3E, rc: 0x4A586A, rcD: 0x3A4656, chimney: 1.0 }
+  ],
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Turn the view and look behind!',
+  ftip: 'Turn the view. Tip the hotel back onto the station.',
+  // T:z- floor 0 = the hotel's back piers, x ascending: [1] mid (seen after a quarter turn); B:x+ [0] = the waiting hall's right-front corner
+  sol: U16w1.concat(U16w2), solW: [U16w1, U16w2],
+  pad: { dx: 0, dz: -1, r: 18 },
+  u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L16: the lesson pier is on the hidden z- face (turn the view, by design)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16 };
