@@ -1264,3 +1264,8 @@
 - **Kiểm ở lượt build:** (1) compile 0 lỗi. (2) L9 (`PlayLevel(8)`, Ball bị ép): chạm toà → bóng vung có dây nối từ trên xuống, lúc va có mảnh + bụi; KHÔNG hiện "Hit what still stands." trong lúc vung/kéo lên; sau khi bóng biến mất ~1 s mới kết thúc đợt (về Plan + toast nếu chưa đủ, hoặc Win).
   Cú vung thứ 2 (ballSwings 2) cũng vậy. Chụp `mac-shots/u77d/L9-ball-*.png`. (3) Thắng L9 → thẻ Unlock Ball → vào L10: không còn vết cháy/mảnh L9. (4) BotBench L1–5 không đổi (bench không chạy Game).
 - Phần nhìn dây xích (mắt xích thật, bóng) nếu Khai muốn → Gemini sau PASS.
+
+## 2026-12-19 PREP (25): gộp `cg-good-20261219-161028-77174-16638` — hết việc PREP
+- STATE ws-unity `commit_awaiting_verdict: none` → gộp tag mới (xung đột chỉ notes-claude: giữ cả hai, `cb2009cf`). Tag đã có U-92 + revert U-77f (`f7b20751`, gác tới sau L30).
+- Chờ lượt build Claude (chưa vào ws-unity): **U-61c** (22, `e35ba57d`), **U-97** (23, `266b5b8c`), **U-77d** (24, `eec0f939`) — kế hoạch kiểm ở từng mục trên. Thứ tự gợi ý: compile một lần, U-77d (nhanh) → U-61c (ảnh) → U-83 L16 (10 lượt P+B + khung) → U-97 chạy `StartBlind("8,14", 10, null)` rồi `"1-15"`.
+- Còn lại: U-83 L17 chờ L16 PASS (Lead: mỗi màn PASS làm màn kế); U-74 chờ Lead.
