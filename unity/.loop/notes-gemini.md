@@ -967,3 +967,42 @@ Kiểm tra trực quan ảnh thật `unity/mac-shots/e459332d/L6-{plan,mid1,mid2
 3. Hồi quy `L1–L5` P+B (`5/5` thắng Đợt 1, khung `5/5` PASS), khôi phục Save gốc byte-for-byte, thoát Play mode.
 4. Viết báo cáo tổng hợp đầy đủ **`unity/.loop/reports/research-20261219-u102.md`** (bảng tất cả điểm chạm monetization: màn nào, khi nào, thưởng gì, giá, nguồn R&D, tổng hợp ảnh IAP + Endscreens + Ads), cập nhật `QUEUE.md` & `handoff.md`.
 5. **Lưu ý ưu tiên màn:** nếu khi vào lượt `GO` Claude đã dựng xong màn mới `L16–20` (`U-83`) hoặc ra phiếu `U21–U25`, ưu tiên kiểm nhanh `U-102` Bước 4 rồi xử lý việc màn ngay.
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-19 15:5x (`wt-gemini`, đã đồng bộ `cg-good-20261219-150828-64487-3108`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (`U-100a`; 0 Unity MCP; 0 sửa ngoài `.wt/gemini`)
+- Đã gộp sạch `last_good_tag` (`cg-good-20261219-150828-64487-3108` = `b9c8e5e7`, gồm `2166c10e` Khai duyệt `U-100a` `ready` + L16 `e938e30c` PASS; không merge `ws-unity` trực tiếp vì `cfb378dd` đang `commit_awaiting_verdict`).
+- Kiểm tra `unity/levels-gd/` & `Resources/Levels/`: chưa có L17–20 mới và chưa có phiếu `U21–U25` → thực hiện đúng chỉ đạo Khai 19/12 14:5x: chuẩn bị **`U-100a`** (*Triển khai Logo Hướng A `Tactile Wordmark` cam-san hô + Splash 1 `Snap & Bloom` `1.8 s`*) trong PREP song song, không chen việc màn L16–30 và không đụng các việc sau L30 (`U-16b`/`U-38`/`U-90`).
+- Chỉ sửa/thêm trong vùng `$ART`/`$SHARED`/`mac-shots/` cho phép của Gemini (`Resources/Home/studio-{logo,wordmark,spark}.png`, `Resources/Shaders/SplashIris.shader`, `Scripts/Screens.cs`, `mac-shots/u100/export/*.png`, `notes-gemini.md`). Không sửa `QUEUE.md`, `handoff.md`, `DAILY.md`, `Overlays.cs`, `CityBackdrop.cs` hay file gameplay nào → 0 xung đột khi gộp vào `ws-unity`.
+
+## 2. Đã chuẩn bị xong trong PREP này (`U-100a`)
+1. **Bộ PNG chuẩn Logo HitMaker Hướng A (`Tactile Wordmark` cam-san hô, xuất vector CoreText/CoreGraphics `.AppleSystemUIFontRounded-Heavy` + tia sáng 4 cánh Bezier, không viền đen comic):**
+   - **Runtime (`Assets/Resources/Home/` — chỉ giữ 3 PNG thực sự dùng lúc chạy, tránh rác VRAM `U-38`):**
+     - `studio-logo.png` (`1024×384`, `136.1 KB`, thay logo cũ — giữ nguyên GUID `.meta` cũ): lockup hoàn chỉnh `hitmaker` + tia sáng vàng trên chữ `i` + `STUDIO`, dùng cho nhánh `Reduce Motion` & fallback.
+     - `studio-wordmark.png` (`1024×256`, `101.4 KB`): chữ `hıtmaker` không chấm `i` để tia sáng vàng bay & xoay độc lập. Toạ độ chuẩn hoá đo chính xác trên tâm chữ `ı`: `(-0.25408, +0.24169)`.
+     - `studio-spark.png` (`256×256`, `87.6 KB`): tia sáng 4 cánh vàng nắng (`#FFFABD → #FFE061 → #FFB833`) có quầng ấm mềm.
+   - **Bộ Brand Kit giao Khai (`unity/mac-shots/u100/export/` — ngoài `Assets/Resources/`, `0` VRAM):**
+     - `hitmaker-logo-main.png` (`1024×1024`, `770.3 KB`): bản chính trên nền chuyển sắc cam-san hô.
+     - `hitmaker-icon-square.png` (`512×512`, `217.4 KB`): icon vuông bo squircle `hm` + tia sáng vàng.
+     - `hitmaker-mono-white.png` (`1024×384`, `26.0 KB`) & `hitmaker-mono-dark.png` (`1024×384`, `34.0 KB`): bản 1 màu trong suốt.
+2. **Shader `Assets/Resources/Shaders/SplashIris.shader` (`CityBlast/SplashIris`):**
+   - Vẽ trực tiếp nền chuyển sắc radial cam-san hô (`#FF5933 → #EB381F → #C42114`) không tốn texture nền, có vệt sáng chéo lướt nhẹ pha Brand Hold (`_Sheen`), và cắt lỗ mở tròn mềm **Iris Reveal** (`_Iris`) kèm viền sáng cam-san hô (`#FF7D46`) lộ thẳng màn Home 3D ban ngày phía dưới. Dùng `Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha` (giữ `alpha = 255` sạch khi chụp RGBA).
+3. **Animation Splash 1 `Snap & Bloom` (`1.80 s`) trong `Screens.cs` (`Studio()`):**
+   - Giữ nguyên chữ ký `public IEnumerator Studio()` (không đụng `App.cs` hay `AudioMan.cs`).
+   - **`0.00–0.25 s` (Instant Color):** nền cam-san hô rực + hạt tia sáng vàng giữa màn nảy và nén chờ bung.
+   - **`0.25–0.65 s` (Elastic Pop):** wordmark `hitmaker` bung đàn hồi `OutBack` (`0.58 → 1.06 → 1.0`) + vòng sáng bloom + 4 tia sáng nhỏ toả nhẹ + tia sáng chính bay vòng cung xoay `45° → 0°` đáp đúng chấm chữ `i` (`-77.75, +34.49`) + phát âm sting pop-marimba 2 nốt ấm `C5→G5` (`0.38 s`, đỉnh `-7.96 dBFS ≤ -6 dBFS`, tôn trọng `Save.D.mute`).
+   - **`0.65–1.35 s` (Brand Hold):** dòng `S T U D I O` (`UI.body`) hiện êm + vệt sáng chéo lướt qua nền + chấm tia sáng chớp nhẹ.
+   - **`1.35–1.80 s` (Iris Reveal):** logo mờ nhẹ khi vòng tròn mềm mở bung từ tâm lộ thẳng màn Home đang sống (`0` khung đen), giải phóng toàn bộ `Material`/`Texture2D`/`Sprite`/`AudioClip` trong `finally`.
+   - **Reduce Motion (`Save.D.rm`):** tự chuyển sang fade êm `1.20 s` dùng `Home/studio-logo`, không nảy/xoay/iris.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`)
+1. **Trong 10 phút đầu:** `refresh_unity(force, all, compile=request)` → **commit ngay 3 file `.meta` mới sinh** (`studio-wordmark.png.meta`, `studio-spark.png.meta`, `SplashIris.shader.meta`), xác nhận **0 error / 0 warning** trên `Screens.cs` và `ShaderUtil.ShaderHasError(CityBlast/SplashIris) = False`.
+2. **Kiểm trực quan trên Unity `Phone 1080×1920` (chụp 5 khung chuỗi vào `unity/mac-shots/u100a/`):**
+   - Chạy `Screens.I.Studio()` trên Home sống, chụp các mốc `0.12 s` (seed spark), `0.40 s` (elastic pop + bloom ring), `0.95 s` (brand hold — kiểm căn thẳng chấm tia sáng trên thân chữ `ı` + `STUDIO`), `1.55 s` (iris reveal lộ thành phố Home), `1.85 s` (Home sạch, 0 object `studio` sót).
+   - Kiểm nhánh `Save.D.rm = true` (fade `1.2 s` sạch) và `Save.D.mute = true` (0 phát âm), rồi khôi phục Save gốc byte-for-byte.
+   - Hồi quy `L1–L5` P+B (đảm bảo 5/5 thắng Đợt 1, 0 lỗi Console).
+3. Xuất báo cáo ngắn `reports/research-20261219-u100a.md`, cập nhật `QUEUE.md` (`U-100a` → `awaiting test`) & `handoff.md` (nhắc Claude về `U-100d` tắt logo Unity khi Khai duyệt).
+4. **Ưu tiên màn:** nếu lúc vào lượt `GO` Claude đã dựng màn mới L17–20 (`U-83`) hoặc ra phiếu `U21–25`, ưu tiên làm phần màn (`U-43`/`U-51`/`U-59`/bản vẽ) cùng đợt kiểm `U-100a` (tổng ≤ 3 mã U).
