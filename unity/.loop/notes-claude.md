@@ -1089,3 +1089,47 @@
   (TB 98.4 / 97.9 / 99.7), 45° ở 3.5–5.7 s (cũ 6–9 s, chưa chắc ≤ 4 s), khung không đổi. Report `reports/research-20261219-u83-L11-13-open.md`.
 - Driver: `Game.Place`/`Blast`/`PlacePlan` private → reflection; `App.game` private. `ScreenCapture` ra 1080×1920 → `sips -z 960 540`.
 - PREP tới nếu muốn ngã ≤ 4 s: trụ góc x+ trong bán kính TNT chân giữa (1° vẫn ~1.8 s).
+## 2026-12-19 PREP (12): U-83 phiếu lô L16–20 (chỉ tài liệu, không đụng Unity)
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Lô L11–15 dựng web xong, chờ kiểm Unity ở lượt build (PREP (9)–(11)) → việc PREP kế: phiếu lô 3.
+- 5 phiếu `unity/levels-gd/U16..U20/1-GD-SPEC.md` + bảng README: L16 Terminus Hotel (Dạy xoay: đích sau lưng −z / −x), L17 Brewery Yard (N, +x hoặc −z đúng, +z quán xanh OOPS),
+  L18 Gate Keep (Khó, giữ `layer7` n 2 trên 4 trụ góc — port U-19 — bỏ hit7/hard7), L19 Granary Wharf (Dạy Net: mảnh vụn văng về bệnh viện xanh sát lối đi 3.5 m), L20 Twin Spire Minster (Boss đầu: 2 tháp phải ngửa −z đè lòng nhà thờ, trường xanh trước mặt z+).
+  Kho 22/24/28/22/30. LANDMARKS 1–10 hết → nhánh toà cao tầng kiến trúc rõ.
+- **Phát hiện khi đọc code:** (1) intro `moment` (`rotate` L16, `steps` L10) không bao giờ hiện: `Intros.Due` chỉ lấy new/unlock → mở `U-92` (proposed, cùng gốc U-77d (1)).
+  (2) vuốt xoay không khoá theo màn (`CameraRig.DragEnd`), nên bài xoay chơi được ngay. (3) BotBench chỉ chạm từ góc mở màn → L16/L17/L20 bot sẽ dưới dải → mở `U-93` (ready, công cụ Editor).
+  (4) Net (`Game.NetUp`) chỉ thêm BoxCollider, chưa thấy hình lưới → L19 cần Gemini kiểm phần nhìn (phiếu U19 §8). (5) L18 cần dấu hiệu trụ nứt sau đợt 1 (tint hỏng) → phần art.
+- `gate0.py all` giờ 15/20 (U16–U20 thiếu bản vẽ: bình thường, chờ `U-91` Gemini).
+### Lượt build Claude
+- Không có gì compile cho phiếu. Vẫn làm kế hoạch PREP (11) (L11–L13 tầng trệt mở) → PREP (9) L14 → PREP (10) L15 trên Unity trước.
+- Nếu còn thời gian / chờ U-91: làm `U-93` (BotBench 4 góc) — cần Unity để kiểm nên không viết mù ở PREP.
+
+## 2026-12-19 PREP (13): U-93 BotBench chạm ở 4 góc ¼ vòng (chưa compile) — `b191aa6b`
+- STATE `commit_awaiting_verdict: none`; gộp `cg-good-20261219-045230-50748-18786`: Already up to date. Report mới nhất `test-20261219-0452` PASS.
+- Việc ready: U-74 (Sheet, cần Lead) bỏ qua; U-83 lô L16–20 chờ Gemini `U-91` (3 PA) → **U-93** (chỉ `Assets/Scripts/Editor/BotBench.cs`, công cụ Editor, không vào game).
+- **Đổi:**
+  - Lúc chép camera mở màn: thêm 3 camera `BotBenchCam1..3` = camera mở màn xoay +90° / 180° / −90° quanh trục đứng qua điểm nhìn của `CameraRig`
+    (`Lerp(pivot, heroXZ, tiltK)`, đọc field private bằng reflection; thiếu field → cảnh báo + lấy điểm trên vệt nhìn gần tâm bãi nhất).
+    Đúng công thức `CameraRig.Apply` khi vuốt (`baseYaw ± π/2, π`, cùng pitch/khoảng cách/lens shift; `FitAll` đã tính khung cho cả 4 mặt).
+  - `Members(int[] views)`: mỗi khối lấy góc đầu tiên trong danh sách mà tia qua tâm trúng nó trước (pickable = hợp các góc); `Mem.view`; `Tap(w, view, s)`;
+    `Spaced` chỉ so khoảng cách màn hình khi cùng góc; `EvenPick` xếp theo (góc, x).
+  - `BotRun`: `rot = level ≥ BotBench.rotFrom` (mặc định 16; `Stop()` trả về 16, `Start` giữ giá trị đặt trước như các biến U-70). Không `rot` → y như cũ
+    (chỉ góc 0, không gọi thêm `Rnd`, log cũ) ⇒ **L1–15 không đổi số**. Có `rot`: expert hợp 4 góc (thứ tự 0, +90, −90, 180);
+    casual đợt 1 góc mở; sau đợt 1 < 60 % (hoặc góc hiện tại không còn gì để chạm) chọn `BestView` = góc có nhiều khối đứng sát đất (anchorY < y0 + 0.8) chạm được nhất
+    (không còn gì đứng → nhiều khối đống nhất), góc hiện tại thắng khi hoà, 3 góc kia xét theo thứ tự ngẫu nhiên theo seed; chọn lại trước mỗi đợt sau.
+  - Log lượt: `"<đặt>v<các góc>=<%>"` (vd `4v0=48 5v2=93`); GhiChu `bots-runs.csv` thêm ` rot`. `WriteLevel` vẫn đọc số sau `=`.
+
+### Kế hoạch kiểm lượt Claude (Unity MCP) — U-93
+1. Compile 0 lỗi / 0 warning mới ở `BotBench.cs` (C# 6: `const BindingFlags` cục bộ, unbox `(Vector3)fp.GetValue(rig)`).
+2. **Không hồi quy**: `BotBench.Start("1-5", 10, 3, false)` → `bots.csv` L1–5 casual/expert khớp lượt bench trước (cùng build: cùng seed nên trùng từng lượt; khác build thì ± dao động). Log không có `v`.
+3. **Góc xoay đúng**: Play L16 nếu đã có (chưa có → L11 hoặc L15), `BotBench.rotFrom = 1; Start("11", 0, 0, false)` rồi dừng ngay sau stage `probe`, hoặc gọi tay:
+   đặt `cams[v].enabled = true` lần lượt (reflection `BotBench.cams`), chụp Game view → `mac-shots/u93/L11-v{0..3}.png`. So với vuốt tay trong Game (`CameraRig.DragBegin/DragEnd` ±200 px):
+   ảnh phải trùng góc (lệch < 1 px tâm). Lệch → kiểm `pivot` reflection (field đổi tên?) và dấu góc (`VIEW_DEG` +90 = vuốt trái hay phải: thứ tự không quan trọng, chỉ cần 4 góc đúng).
+4. `rotFrom = 1; Start("11,15", 10, 3, false)`: log casual có lượt đổi góc khi đợt 1 < 60 %; expert có `v` khác 0 ở màn có chân che. L15: bài sai z+ chạm được từ góc mở như trước.
+   Ghi số so với `rot` tắt (cùng màn) vào report `reports/research-YYYYMMDD-u93.md`. Rồi khi có L16/L17/L20: đo theo cổng phiếu (L16 80–90 %, L20 25–35 %).
+5. Chi phí: `BestView` gọi `Members` 4 lần/đợt (raycast mỗi khối) → ghi ms/đợt ở màn nhiều khối (L13 180 thân + decor không tính); > 50 ms thì chỉ xét khối `Tgt`.
+
+## 2026-12-19 08:1x BUILD (MERGED=3): U-93 compile + kiểm Unity — xong
+- Lỗi compile PREP: `axis` là `Vector2` (`LookXZ`), dùng `.z` → sửa `.y` (`ec37097a`).
+- L1–5 rot tắt: chép tạm BotBench cũ (`49daa6b6^1`) chạy cùng build → 70/70 lượt trùng `u93-norot`. Cách so này dùng lại được khi đổi bench.
+- 4 góc khớp vuốt thật 0.00 px (L11, L15): driver `EditorApplication.update` gọi `DragBegin/DragMove/DragEnd` (+400 px, cần DragMove để bật dragH), chờ 150 frame.
+- `rotFrom = 1` L11/L15: xem report `research-20261219-u93.md`. L15 góc mở bot thua OOPS 9/10 → bằng chứng U-77f.
+- BotBench (Step()) chạy nhanh lại: ~20 s cho 5 màn × 13 lượt. Save: `sess` tăng khi Play; sao lưu `PlayerPrefs` trước, trả về sau.

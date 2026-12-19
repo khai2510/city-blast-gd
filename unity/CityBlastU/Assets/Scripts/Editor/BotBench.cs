@@ -8,6 +8,10 @@
 // (win >= target with keep <= keepMax; OOPS / out of TNT / max waves = lose). Upgrades are off (Blast Power 0, TNT = L.tnt).
 // Taps: the opening camera of each level is copied once (App.PlayLevel retry, a few frames, back Home); a member is tappable
 // when the ray through its centre on screen hits it first (web members().pickable); the bot places where that ray lands.
+// U-93: from level `rotFrom` (16) on the bots may turn the camera: the opening camera is also turned a quarter / half turn about its
+// look point (CameraRig's swipe). Expert taps the union of the 4 views; casual plays wave 1 from the opening view, and once wave 1
+// scores < 60 % (or nothing is left to tap there) turns to the view showing the most standing ground members. Log tokens then read
+// "<placed>v<views>=<pct>" and GhiChu ends in " rot". BotBench.rotFrom = 1 before Start to let the bots turn on every level.
 //
 // Run in Play mode over Unity MCP execute_code (EditorApplication.isPaused = true is fine: the bench steps the physics itself):
 //   return CityBlast.Bench.BotBench.Start("1-5", 10, 3, true);   // levels "1-5" / "1,4,8" / "all"; casual runs, expert runs, gates
@@ -23,6 +27,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using UnityEditor;
@@ -46,7 +51,12 @@ namespace CityBlast.Bench
         public static int tntOverride = 0; public static float hpMul = 1f, bondMul = 1f;   // U-70 variants
 
         static GameObject simGo; static Sim sim;
-        static GameObject camGo; static Camera cam;
+        static GameObject camGo; static Camera cam;   // = view 0 (the opening camera)
+        // U-93: the four quarter-turn views. 0 = opening, 1 = +90 deg, 2 = 180 deg, 3 = -90 deg (yaw about the look point).
+        static readonly GameObject[] camGos = new GameObject[4]; static readonly Camera[] cams = new Camera[4];
+        static readonly float[] VIEW_DEG = { 0f, 90f, 180f, -90f };
+        static readonly int[] ONE_VIEW = { 0 }, ALL_VIEWS = { 0, 1, 3, 2 };   // the expert looks at the quarter turns before the half turn
+        public static int rotFrom = 16;   // U-93: bots may turn the camera from this level number on (1 = every level, 999 = never)
         static float px = 1f;   // canvas scale: 1 web CSS px (393-wide phone) on this screen
         static readonly Dictionary<Rigidbody, Member> byRb = new Dictionary<Rigidbody, Member>();
 
@@ -64,9 +74,9 @@ namespace CityBlast.Bench
         public static string Start(string levels, int casualRuns, int expertRuns, bool withGates, int randomPlans, int halfPlans, int pairCap, string buildTag)
         {
             if (!EditorApplication.isPlaying || App.I == null) return "enter Play mode first (App.I is null)";
-            int vT = tntOverride; float vH = hpMul, vB = bondMul;   // Stop() resets the variant: keep the one set for this run
+            int vT = tntOverride, vR = rotFrom; float vH = hpMul, vB = bondMul;   // Stop() resets the variant: keep the one set for this run
             Stop();
-            tntOverride = vT; hpMul = vH; bondMul = vB;
+            tntOverride = vT; hpMul = vH; bondMul = vB; rotFrom = vR;
             nCasual = casualRuns; nExpert = expertRuns; gates = withGates; nRandom = randomPlans; nHalf = halfPlans; maxPairs = pairCap;
             build = string.IsNullOrEmpty(buildTag) ? GitHead() : buildTag;
             int n = App.I.levels.Count;
@@ -92,9 +102,10 @@ namespace CityBlast.Bench
 
         public static string Stop()
         {
-            job = null; cur = null; queue.Clear(); stage = ""; tntOverride = 0; hpMul = 1f; bondMul = 1f;
+            job = null; cur = null; queue.Clear(); stage = ""; tntOverride = 0; hpMul = 1f; bondMul = 1f; rotFrom = 16;
             if (simGo != null) UnityEngine.Object.Destroy(simGo); simGo = null; sim = null;
-            if (camGo != null) UnityEngine.Object.Destroy(camGo); camGo = null; cam = null;
+            for (int v = 0; v < 4; v++) { if (camGos[v] != null) UnityEngine.Object.Destroy(camGos[v]); camGos[v] = null; cams[v] = null; }
+            camGo = null; cam = null;
             byRb.Clear();
             return "stopped";
         }
@@ -151,9 +162,9 @@ namespace CityBlast.Bench
             }
         }
 
-        class RunRes { public string bot; public int seed; public bool win; public float pct, keep, tCollapse, msStep; public int used, B, waves, down; public string log = "", res = ""; }
+        class RunRes { public string bot; public int seed; public bool win, rot; public float pct, keep, tCollapse, msStep; public int used, B, waves, down; public string log = "", res = ""; }
 
-        class Mem { public Member m; public Vector2 s; public Vector3 p; public bool on, pick; public float anchorY, dk; public int d, hd; }
+        class Mem { public Member m; public Vector2 s; public Vector3 p; public bool on, pick; public float anchorY, dk; public int d, hd, view; }
 
         static IEnumerator LevelJob(Lv lv)
         {
@@ -168,9 +179,23 @@ namespace CityBlast.Bench
                 if (k >= 12 && g != null && g.phase == Game.Phase.Plan) break;
                 yield return null;
             }
-            var mc = Camera.main;
-            if (camGo == null) { camGo = new GameObject("BotBenchCam"); cam = camGo.AddComponent<Camera>(); cam.enabled = false; }
-            cam.CopyFrom(mc); cam.transform.SetPositionAndRotation(mc.transform.position, mc.transform.rotation); cam.enabled = false;
+            var rig = UnityEngine.Object.FindAnyObjectByType<CameraRig>();
+            var mc = rig != null && rig.cam != null ? rig.cam : Camera.main;
+            // U-93: the 3 other quarter turns (CameraRig.DragEnd: baseYaw +- PI/2, PI) orbit the same look point, so each view is the
+            // opening camera turned about the vertical line through that point (same pitch, distance, lens shift).
+            var axis = LookXZ(rig, mc, lv.L);
+            for (int v = 0; v < 4; v++)
+            {
+                if (camGos[v] == null) { camGos[v] = new GameObject("BotBenchCam" + v); cams[v] = camGos[v].AddComponent<Camera>(); cams[v].enabled = false; }
+                var c = cams[v];
+                c.CopyFrom(mc);
+                var turn = Quaternion.AngleAxis(VIEW_DEG[v], Vector3.up);
+                var p0 = mc.transform.position;
+                var off = turn * new Vector3(p0.x - axis.x, 0f, p0.z - axis.y);   // axis = look point x/z (Vector2: y holds z)
+                c.transform.SetPositionAndRotation(new Vector3(axis.x + off.x, p0.y, axis.y + off.z), turn * mc.transform.rotation);
+                c.enabled = false;
+            }
+            camGo = camGos[0]; cam = cams[0];
             px = UI.Scale;
             app.GoHome(0);
             EditorApplication.Step(); EditorApplication.Step();
@@ -320,11 +345,32 @@ namespace CityBlast.Bench
             return Place(w, m, face, dir);
         }
 
-        // a screen tap (Game.Tap without the double tap): the first collider under the finger
-        static bool Tap(W w, Vector2 s)
+        // U-93: the x/z of CameraRig's look point (Apply: Lerp(pivot, heroXZ, tiltK)), read from the rig's private pose. Fallback when the
+        // fields are missing: the point of the camera's ground track nearest the pad centre.
+        static Vector2 LookXZ(CameraRig rig, Camera mc, LevelData L)
+        {
+            if (rig != null)
+            {
+                const BindingFlags F = BindingFlags.NonPublic | BindingFlags.Instance;
+                var fp = typeof(CameraRig).GetField("pivot", F); var fh = typeof(CameraRig).GetField("heroXZ", F); var ft = typeof(CameraRig).GetField("tiltK", F);
+                if (fp != null && fh != null && ft != null)
+                {
+                    var l = Vector3.Lerp((Vector3)fp.GetValue(rig), (Vector3)fh.GetValue(rig), (float)ft.GetValue(rig));
+                    return new Vector2(l.x, l.z);
+                }
+                Debug.LogWarning("BotBench U-93: CameraRig pivot/heroXZ/tiltK not found, turning about the pad centre's nearest track point");
+            }
+            var p = mc.transform.position; var f = mc.transform.forward;
+            var d = new Vector2(f.x, f.z); if (d.sqrMagnitude < 1e-6f) return new Vector2(p.x, p.z); d.Normalize();
+            var o = new Vector2(p.x, p.z); float t = Vector2.Dot(new Vector2(L.padX, L.padZ) - o, d);
+            return o + d * Mathf.Max(0f, t);
+        }
+
+        // a screen tap (Game.Tap without the double tap): the first collider under the finger, on view `view`
+        static bool Tap(W w, int view, Vector2 s)
         {
             RaycastHit hit; Member m;
-            if (!Physics.Raycast(cam.ScreenPointToRay(s), out hit, 500f)) return false;
+            if (!Physics.Raycast(cams[view].ScreenPointToRay(s), out hit, 500f)) return false;
             var rb = hit.collider.attachedRigidbody;
             if (rb == null || !byRb.TryGetValue(rb, out m)) return false;
             return Place(w, m, hit.point, hit.normal);
@@ -448,19 +494,29 @@ namespace CityBlast.Bench
         static long rs = 1;
         static float Rnd() { rs = (rs * 16807) % 2147483647; return rs / 2147483647f; }
 
-        static List<Mem> Members()
+        // every live member; on / pick / s / view come from the first view in `views` where the ray through its centre hits it first
+        // (pickable = the union of those views); a member no view can pick keeps the first view's screen point
+        static List<Mem> Members(int[] views)
         {
-            var outL = new List<Mem>(); var rect = cam.pixelRect;
+            var outL = new List<Mem>();
             foreach (var b in sim.blocks)
             {
                 if (b.anchor || b.dead || b.rb == null) continue;
-                var sp = cam.WorldToScreenPoint(b.P);
-                var mm = new Mem { m = b, s = new Vector2(sp.x, sp.y), p = b.P, anchorY = b.spawn.y };
-                mm.on = sp.z > 0 && rect.Contains(mm.s);
-                if (mm.on)
+                Mem mm = null;
+                for (int k = 0; k < views.Length; k++)
                 {
-                    RaycastHit hit; Member hm;
-                    if (Physics.Raycast(cam.ScreenPointToRay(mm.s), out hit, 500f) && hit.collider.attachedRigidbody != null && byRb.TryGetValue(hit.collider.attachedRigidbody, out hm) && hm == b) mm.pick = true;
+                    int v = views[k]; var c = cams[v];
+                    var sp = c.WorldToScreenPoint(b.P);
+                    var s = new Vector2(sp.x, sp.y);
+                    bool on = sp.z > 0 && c.pixelRect.Contains(s), pick = false;
+                    if (on)
+                    {
+                        RaycastHit hit; Member hm;
+                        if (Physics.Raycast(c.ScreenPointToRay(s), out hit, 500f) && hit.collider.attachedRigidbody != null && byRb.TryGetValue(hit.collider.attachedRigidbody, out hm) && hm == b) pick = true;
+                    }
+                    if (k == 0) mm = new Mem { m = b, s = s, p = b.P, anchorY = b.spawn.y, on = on, pick = pick, view = v };
+                    else if (pick) { mm.s = s; mm.on = true; mm.pick = true; mm.view = v; }
+                    if (pick) break;
                 }
                 outL.Add(mm);
             }
@@ -469,13 +525,13 @@ namespace CityBlast.Bench
 
         static bool Spaced(List<Mem> list, Mem m)
         {
-            foreach (var u in list) if (Vector2.Distance(u.s, m.s) < 45f * px || Vector3.Distance(u.p, m.p) < 1.2f) return false;
+            foreach (var u in list) if ((u.view == m.view && Vector2.Distance(u.s, m.s) < 45f * px) || Vector3.Distance(u.p, m.p) < 1.2f) return false;
             return true;
         }
 
         static void EvenPick(List<Mem> c0, int n, List<Mem> outL, float ph)
         {
-            var c = c0.OrderBy(m => m.s.x).ToList(); if (c.Count == 0 || n <= 0) return;
+            var c = c0.OrderBy(m => m.view).ThenBy(m => m.s.x).ToList(); if (c.Count == 0 || n <= 0) return;
             float step = c.Count / (float)n;
             for (int k = 0; k < n; k++) { var m = c[Mathf.Min(c.Count - 1, Mathf.FloorToInt((k + ph) * step))]; if (Spaced(outL, m)) outL.Add(m); }
             foreach (var m in c) { if (outL.Count >= n) break; if (Spaced(outL, m)) outL.Add(m); }
@@ -510,6 +566,26 @@ namespace CityBlast.Bench
             return want.Take(ne).ToList();
         }
 
+        // U-93: the view a looking-around casual player settles on: the most standing ground members it can tap (the heap when nothing
+        // stands). The current view wins ties; the other three are tried in a seeded random order.
+        static int BestView(int curView)
+        {
+            var standAll = sim.blocks.Where(b => Tgt(b) && !b.dead && b.rb != null && sim.Standing(b)).ToList();
+            float y0 = standAll.Count > 0 ? standAll.Min(b => b.spawn.y) : 0f;
+            var order = new List<int> { curView };
+            var rest = new List<int>(); for (int v = 0; v < 4; v++) if (v != curView) rest.Add(v);
+            while (rest.Count > 0) { int k = Mathf.Min(rest.Count - 1, Mathf.FloorToInt(Rnd() * rest.Count)); order.Add(rest[k]); rest.RemoveAt(k); }
+            int best = curView, bestN = -1, bestH = -1;
+            foreach (var v in order)
+            {
+                var ms = Members(new[] { v }).Where(m => m.pick && Tgt(m.m)).ToList();
+                int n = standAll.Count > 0 ? ms.Count(m => sim.Standing(m.m) && m.anchorY < y0 + 0.8f) : 0;
+                int h = ms.Count(m => !sim.Standing(m.m));
+                if (n > bestN || (n == bestN && bestN == 0 && h > bestH)) { best = v; bestN = n; bestH = h; }
+            }
+            return best;
+        }
+
         static IEnumerator BotRun(Lv lv, string prof, int seed, RunRes r)
         {
             rs = 7919L * (lv.idx + 1) + 104729L * seed + (prof == "casual" ? 1 : 2); rs %= 2147483647; for (int q = 0; q < 3; q++) Rnd();
@@ -518,9 +594,16 @@ namespace CityBlast.Bench
             for (int s = 0; s < 30; s++) { Step1(); yield return null; }
             var swR = System.Diagnostics.Stopwatch.StartNew(); float g0 = sim.gameT;
             var log = new List<string>(); int stuck = 0, wi = 0; bool over = false, win = false; string code = "";
+            // U-93 views: off below rotFrom (the opening camera only, as before). Expert: the union of the 4 quarter turns. Casual: the
+            // opening view for wave 1; once wave 1 scores < 60 % (or the view has nothing left to tap) it turns to the view that shows
+            // the most standing ground members, and looks again before each later wave.
+            bool rot = lv.idx + 1 >= rotFrom; r.rot = rot;
+            int view = 0; bool turning = false; float w1 = -1f;
             for (int q = 0; q < 30 && !over && w.stock > 0; q++)
             {
-                var all = Members();
+                if (rot && prof == "casual" && (turning || (wi >= 1 && w1 < 0.6f))) { turning = true; view = BestView(view); }
+                int[] views = !rot ? ONE_VIEW : prof == "expert" ? ALL_VIEWS : new[] { view };
+                var all = Members(views);
                 var M = all.Where(m => !m.m.keep && m.pick).ToList();
                 var KP = all.Where(m => m.m.keep).ToList();
                 var stand = M.Where(m => Tgt(m.m) && sim.Standing(m.m)).ToList();
@@ -537,12 +620,15 @@ namespace CityBlast.Bench
                 }
                 var heap = M.Where(m => Tgt(m.m) && !sim.Standing(m.m)).ToList();
                 var want = Choose(prof, wi, w.stock, B, stand, heap);
+                if (want.Count == 0 && rot && prof == "casual" && !turning) { turning = true; continue; }   // nothing to tap here: look around
                 if (want.Count == 0) { code = "no target"; break; }
-                int placed = 0;
-                foreach (var m in want) { if (w.stock <= 0) break; if (Tap(w, m.s)) placed++; }
+                int placed = 0; var vs = new List<int>();
+                foreach (var m in want) { if (w.stock <= 0) break; if (Tap(w, m.view, m.s)) { placed++; if (!vs.Contains(m.view)) vs.Add(m.view); } }
                 if (placed == 0) { if (++stuck > 2) { code = "stuck"; break; } continue; }
                 var e = FireWave(w); while (e.MoveNext()) yield return null;
-                log.Add(placed + "=" + Mathf.RoundToInt(w.pct * 100)); wi++;
+                log.Add(placed + (rot ? "v" + string.Join("", vs.Select(x => x.ToString()).ToArray()) : "") + "=" + Mathf.RoundToInt(w.pct * 100));
+                if (wi == 0) w1 = w.pct;
+                wi++;
                 // Game.WaveEnd
                 if (w.pct >= w.L.target && w.coll <= w.L.keepMax) { over = true; win = true; code = "WIN"; }
                 else if (w.coll > w.L.keepMax || w.stock == 0 || w.wave >= w.L.maxWaves) { over = true; code = "LOSE " + (w.coll > w.L.keepMax ? "OOPS" : w.stock == 0 ? "TNT" : "waves"); }
@@ -565,7 +651,7 @@ namespace CityBlast.Bench
         static void LogRun(Lv lv, RunRes r)
         {
             Append("bots-runs.csv", "Ngay,Level,Ten,Build,Bot,Seed,KQ,Pct,Used,B,Waves,Log,Keep,GhiChu",
-                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + r.bot + "," + r.seed + "," + r.res + "," + r.pct.ToString("0.0") + "," + r.used + "," + r.B + "," + r.waves + "," + Q(r.log) + "," + (r.keep * 100f).ToString("0.0") + "," + Q("t " + r.tCollapse.ToString("0.0") + " fall " + r.down + " ms " + r.msStep.ToString("0.00")));
+                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + r.bot + "," + r.seed + "," + r.res + "," + r.pct.ToString("0.0") + "," + r.used + "," + r.B + "," + r.waves + "," + Q(r.log) + "," + (r.keep * 100f).ToString("0.0") + "," + Q("t " + r.tCollapse.ToString("0.0") + " fall " + r.down + " ms " + r.msStep.ToString("0.00") + (r.rot ? " rot" : "")));
         }
 
         static void WriteLevel(Lv lv)
