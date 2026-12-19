@@ -17,6 +17,7 @@ Shader "CityBlast/HybridCasualToy"
         _GradStrength ("Vertical AO Strength", Range(0, 0.4)) = 0.05
         _GradHeight ("Vertical AO Height", Float) = 18.0
         _TexDesat ("Texture Desaturate Before Tint", Range(0, 1)) = 0.0
+        _Crack ("Structural Crack Overlay", Range(0, 1)) = 0.0
     }
 
     SubShader
@@ -59,6 +60,7 @@ Shader "CityBlast/HybridCasualToy"
 
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)
+                UNITY_DEFINE_INSTANCED_PROP(half, _Crack)
             UNITY_INSTANCING_BUFFER_END(Props)
 
             struct appdata
@@ -245,6 +247,27 @@ Shader "CityBlast/HybridCasualToy"
                 float innerChamfer = smoothstep(0.018, 0.058, dEdge) * (1.0 - smoothstep(0.058, 0.14, dEdge)) * edgeFade * blockMask * isBoxFace;
                 albedo = min(albedo * (1.0 + 0.085 * innerChamfer * saturate(n.y * 0.5 + 0.65)), fixed3(1.0, 1.0, 1.0));
                 albedo *= lerp(fixed3(1.0, 1.0, 1.0), aoTint * 0.64, 0.27 * edgeCrease);
+
+                // U-43 / layer7: world-space structural fracture overlay on damaged multi-wave piers (0 cost when _Crack == 0, 100% instanced)
+                half crackAmt = UNITY_ACCESS_INSTANCED_PROP(Props, _Crack) * blockMask;
+                if (crackAmt > 0.01)
+                {
+                    float3 wp = i.worldPos;
+                    float2 p2 = side > 0.5 ? float2(wp.x + wp.z * 0.73, wp.y) : wp.xz;
+                    float jag1 = sin(p2.y * 5.2 + cos(p2.x * 3.7) * 1.4) * 0.22;
+                    float c1 = abs(frac(p2.x * 0.52 + p2.y * 0.34 + jag1) - 0.5);
+                    float jag2 = cos(p2.x * 6.4 - sin(p2.y * 4.5) * 1.3) * 0.18;
+                    float c2 = abs(frac((p2.x * 0.44 - p2.y * 0.48 + jag2) * 1.25) - 0.5);
+                    float jag3 = sin((p2.x + p2.y) * 9.5) * 0.10;
+                    float c3 = abs(frac(p2.y * 0.85 - p2.x * 0.25 + jag3) - 0.5);
+                    float dMin = min(min(c1, c2), c3 * 1.35);
+                    float lineCore = (1.0 - smoothstep(0.018, 0.056, dMin)) * saturate(crackAmt * 1.25);
+                    float chipRim = smoothstep(0.045, 0.075, dMin) * (1.0 - smoothstep(0.075, 0.135, dMin)) * crackAmt;
+                    float soot = (1.0 - smoothstep(0.03, 0.24, dMin)) * 0.42 * crackAmt;
+                    albedo = lerp(albedo, albedo * fixed3(0.56, 0.50, 0.46), soot);
+                    albedo = min(albedo * (1.0 + 0.28 * chipRim), fixed3(1.0, 1.0, 1.0));
+                    albedo = lerp(albedo, fixed3(0.11, 0.09, 0.08), lineCore * 0.92);
+                }
 
                 // Sunlit hybrid-casual lighting: clean 3-tone value separation on blocks, balanced ground exposure
                 float rawNdotL = dot(n, l);

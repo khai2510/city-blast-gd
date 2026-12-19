@@ -1120,3 +1120,16 @@ Thực hiện đúng luật mới Khai chốt 19/12 19:0x (`1813f5cf`: *"hết m
 - Đã ghi dòng tóm tắt **Curve Review L1–L15** (các màn lệch nhịp Đỏ `L15`, `L8`; Vàng `L10`, `L13`/`L12`/`L9`/`L7`; lỗ hổng BotBench 7/15 màn) vào `unity/.loop/NEEDS_REVIEW.md` đúng chỉ đạo Khai 19/12 19:0x.
 - Chưa có màn mới chốt ở `U-83` (Claude chưa chốt L17, chưa có L18–L20 hay phiếu `U21–U25`); mọi việc ưu tiên trước L30 của Gemini đã xong (`U-101`/`U-91`/`U-102`/`U-100a`/`U-92`/`U-43` L1–17/`U-45` L1–16 PASS, `U-85b` chờ Khai nghe); giữ đúng kỷ luật để `U-16b`/`U-38`/`U-90`/`U-94` sau L30 và **không tạo commit code** để nhường thẳng lượt build kế tiếp cho Claude chốt L17 & dựng L18–L20 (không tốn lượt test).
 - Kế hoạch tiếp theo: chờ Claude chốt `L17` / dựng `L18–L20` (`U-45` chơi mù 3 trình độ trước, rồi `U-43`/`U-51`/`U-59` gộp ≤ 2 màn/lượt) hoặc ra phiếu `U21–U25` (vẽ 3 PA ngay trong PREP).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-19 21:2x (`U-45` L18 chơi mù + `U-43` L18 skin & lớp vết nứt `layer7` + mũi tên `"BLAST AGAIN!"`)
+- Kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, `0` lỗi Console, `MERGED=0`).
+- **Bước 1 — `U-45` chơi thử mù 3 trình độ L18 `Gate Keep` WIP (`ef8562d5`, thực hiện trước khi đọc `U18/2-ART.md` & `L18.json`):** 9 lượt chơi thuần tia raycast màn hình vào `metrics/runs.csv` → **9/9 WIN (100 %)**, TB `98.7 %`, TB `17.6/28` TNT (`Gemini-moi` 3/3 TB `100.0 %`, phát hiện rải `17–18 TNT` thắng ngay Đ1 2/3 lượt do phá phần trên `g7uGkPier`; `Gemini-thuong` 3/3 TB `99.2 %`; `Gemini-gioi` 3/3 TB `96.8 %`, tối ưu `4+4=8 TNT` thắng Đ2 `91.5 %`). Đã chuyển số liệu cho Claude để siết dải Khó L18.
+- **Bước 2 — `U-43` skin L18 `Gate Keep` + lớp vết nứt `layer7` + phóng to mũi tên `"BLAST AGAIN!"`:**
+  - `HybridCasualToy.shader`: thêm `_Crack` GPU-instanced (0 chi phí khi `= 0`), vẽ vết nứt răng cưa + mép đá mẻ + muội cháy.
+  - `CityBackdrop.cs`: thêm `SyncLayer7Damage(Sim)` tự áp `_Crack` lên `m.mr` + `kd` (trừ `WindowGlass`) khi `hp < maxHp` + nhánh skin `isGateKeep` (`slot == 18`: tháp đá xám `#9B9385`, 8 trụ `g7uGkPier` đá sẫm `#7A7468`, vòm cổng `#333C48`, mái slate `#465466`, ẩn 8 kim đồng hồ thành huy chương hoa hồng đá `#3B4D62`, 2 nhà gác ngói đỏ `#A4462E`, `62` ô kính `WindowGlass`).
+  - `Fx.cs`: phân loại `g7uGkPier` & L18 `g7uCsCore` → `MatClass.Stone`.
+  - `Overlays.cs`: phóng to mũi tên vàng `ptr` dưới `"BLAST AGAIN!"` (`14×12` → `22×16`, `fg 8.5` → `14.5`).
+- **Kiểm chứng Unity `Phone 1080×1920`:** `refresh_unity` **0 lỗi / 0 cảnh báo** trên `Assets/Scripts/`, **0 `.meta` mới**, **`12/12` shader `hasError = False`**; L18 Plan khung PASS (`rend [0.162..0.878]×[0.140..0.866]`), `bonds 240/240`, `renderMs 1.12 ms` (cả Plan lẫn giữa sập `281` debris), Đ1 trụ 7 `hp = 35/70` hiện vết nứt đen sắc nét (`crackApplied = 0.87`), Đ3 thắng `99.6 %`; L10 mũi tên `22×16` sắc nét; hồi quy **L1–L5 P+B 5/5 WIN Đ1 (`95.7–100.0 %`)**, khung 5/5 PASS; khôi phục Save gốc byte-for-byte (`exactMatch = True`, `835` byte), `runInBackground = False`, thoát Play mode, Console `0` lỗi / `0` cảnh báo.
+- Xuất `reports/research-20261219-u43-u45-L18.md`, 6 PNG `540×960` (`495–750 KB`) trong `unity/mac-shots/u43-L18/`, cập nhật `QUEUE.md` & `handoff.md`.

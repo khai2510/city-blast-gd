@@ -1624,20 +1624,20 @@ namespace CityBlast
                 UI.Place(ic.rectTransform, new Vector2(0f, 0.5f), new Vector2(19f, 0f), new Vector2(21f, 21f), new Vector2(0.5f, 0.5f));
                 UI.Stretch(tx.rectTransform, 35f, 1f, 14f, 2f);
 
-                // Compact downward gold chevron kissing the bottom rim and aiming straight at the TNT pocket
+                // Crisp downward gold chevron kissing the bottom rim and aiming straight at the TNT pocket (enlarged per test-20261219-1816 §3)
                 var pWrap = UI.Node("ptr", pillWrap);
                 pWrap.anchorMin = pWrap.anchorMax = new Vector2(0.5f, 0.5f);
-                pWrap.anchoredPosition = new Vector2(0f, -pillH * 0.5f - 8.5f);
-                pWrap.sizeDelta = new Vector2(14f, 12f);
+                pWrap.anchoredPosition = new Vector2(0f, -pillH * 0.5f - 10.5f);
+                pWrap.sizeDelta = new Vector2(22f, 16f);
                 pWrap.SetAsFirstSibling();
                 var pSh = UI.Img("sh", pWrap, "ui-ic-white-chevron", C.Ink);
                 pSh.type = UnityEngine.UI.Image.Type.Simple; pSh.preserveAspect = true; pSh.raycastTarget = false;
-                pSh.rectTransform.sizeDelta = new Vector2(12f, 12f);
+                pSh.rectTransform.sizeDelta = new Vector2(20f, 20f);
                 pSh.rectTransform.anchoredPosition = new Vector2(0f, -0.5f);
                 pSh.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -90f);
                 var pFg = UI.Img("fg", pWrap, "ui-ic-white-chevron", C.Hex("#FFD24A"));
                 pFg.type = UnityEngine.UI.Image.Type.Simple; pFg.preserveAspect = true; pFg.raycastTarget = false;
-                pFg.rectTransform.sizeDelta = new Vector2(8.5f, 8.5f);
+                pFg.rectTransform.sizeDelta = new Vector2(14.5f, 14.5f);
                 pFg.rectTransform.anchoredPosition = new Vector2(0f, 0.5f);
                 pFg.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -90f);
                 m.ptr = pWrap;
@@ -1671,7 +1671,7 @@ namespace CityBlast
                     if (ptr != null)
                     {
                         float ptrX = Mathf.Clamp(p.x - px, -pill.sizeDelta.x * 0.5f + 22f, pill.sizeDelta.x * 0.5f - 22f);
-                        ptr.anchoredPosition = new Vector2(ptrX, -pill.sizeDelta.y * 0.5f - 8.5f);
+                        ptr.anchoredPosition = new Vector2(ptrX, -pill.sizeDelta.y * 0.5f - 10.5f);
                     }
                 }
             }

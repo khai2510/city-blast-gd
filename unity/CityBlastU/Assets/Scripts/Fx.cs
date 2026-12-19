@@ -1089,12 +1089,18 @@ namespace CityBlast
         MatClass Classify(Member m)
         {
             if (m == null) return MatClass.Concrete;
-            if (m.def != null && m.def.key == "g7uBkCore")
+            if (m.def != null && (m.def.key == "g7uBkCore" || m.def.key == "g7uCsCore"))
             {
                 if (simRef == null) RefreshSceneRefs();
-                if (simRef != null && simRef.L != null && simRef.L.slot == 8
-                    && simRef.L.name != null && simRef.L.name.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0)
-                    return MatClass.Brick;
+                if (simRef != null && simRef.L != null && simRef.L.name != null)
+                {
+                    if (m.def.key == "g7uBkCore" && simRef.L.slot == 8
+                        && simRef.L.name.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        return MatClass.Brick;
+                    if (m.def.key == "g7uCsCore" && simRef.L.slot == 18
+                        && simRef.L.name.IndexOf("Gate", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                        return MatClass.Stone;
+                }
             }
             return Classify(m.def);
         }
@@ -1115,7 +1121,7 @@ namespace CityBlast
                 case "g7uDcCore": case "g7uDcCoreL": case "g7uFhCore":
                     return MatClass.Brick;
                 case "stone": case "entab": case "ashlar": case "sand": case "lime": case "colm": case "plinth": case "slate":
-                case "g7uBkCore": case "g7uWgHead": case "g7uCsHead": case "g7uPgCore": case "g7uDcLedge": case "g7uDoCore": case "g7uFhHead":
+                case "g7uBkCore": case "g7uWgHead": case "g7uCsHead": case "g7uPgCore": case "g7uDcLedge": case "g7uDoCore": case "g7uFhHead": case "g7uGkPier":
                     return MatClass.Stone;
                 case "timber": case "post": case "crate": case "bwood": case "bboard": case "rtank": case "screen": case "hedge":
                 case "wpost": case "wfloor": case "wwall": case "wPod": case "g7post": case "mdW": case "tdeck":
