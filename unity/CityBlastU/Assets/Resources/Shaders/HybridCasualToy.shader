@@ -18,6 +18,7 @@ Shader "CityBlast/HybridCasualToy"
         _GradHeight ("Vertical AO Height", Float) = 18.0
         _TexDesat ("Texture Desaturate Before Tint", Range(0, 1)) = 0.0
         _Crack ("Structural Crack Overlay", Range(0, 1)) = 0.0
+        _StructTier ("Structural Durability Tier (0=Norm,1=Pier,2=Layer7,3=Hit7)", Range(0, 3)) = 0.0
     }
 
     SubShader
@@ -61,6 +62,7 @@ Shader "CityBlast/HybridCasualToy"
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)
                 UNITY_DEFINE_INSTANCED_PROP(half, _Crack)
+                UNITY_DEFINE_INSTANCED_PROP(half, _StructTier)
             UNITY_INSTANCING_BUFFER_END(Props)
 
             struct appdata
@@ -239,7 +241,9 @@ Shader "CityBlast/HybridCasualToy"
 
                 // Crisp world-space micro-chamfer block separation (tuned for 393px phone readability, fwidth-faded so zero aliasing — U-73)
                 float3 d = max(0.0, H - abs(q));
-                float dEdge = (d.x + d.y + d.z) - min(d.x, min(d.y, d.z)) - max(d.x, max(d.y, d.z));
+                float dMin1 = min(d.x, min(d.y, d.z));
+                float dMax1 = max(d.x, max(d.y, d.z));
+                float dEdge = (d.x + d.y + d.z) - dMin1 - dMax1;
                 float3 fw = fwidth(q);
                 float mpp = max(fw.x, max(fw.y, fw.z));
                 float edgeFade = 1.0 - smoothstep(0.04, 0.16, mpp);
@@ -248,7 +252,79 @@ Shader "CityBlast/HybridCasualToy"
                 albedo = min(albedo * (1.0 + 0.085 * innerChamfer * saturate(n.y * 0.5 + 0.65)), fixed3(1.0, 1.0, 1.0));
                 albedo *= lerp(fixed3(1.0, 1.0, 1.0), aoTint * 0.64, 0.27 * edgeCrease);
 
-                // U-43 / layer7 & concrete damage: world-space structural fracture + chipped corner overlay (0 cost when _Crack == 0, 100% instanced)
+                // U-99a: Standardized 3-tier structural durability visual cues at 393 px (0 cost when _StructTier == 0, 100% instanced)
+                // Tier 1 = Heavy multi-TNT masonry/concrete pier (pierTnt >= 3): grounded plinth, load-bearing capital & dressed corner quoins
+                // Tier 2 = Multi-wave 2-layer shell (layer7): forged-iron reinforcement straps & corner rivets intact -> exposed warm inner core on crack
+                // Tier 3 = Blast-resistant crush-only armor (hit7, armor >= 0.5): bolted slate-steel bunker plate cladding & metallic sheen
+                half structTier = UNITY_ACCESS_INSTANCED_PROP(Props, _StructTier) * blockMask * (1.0 - isKeep) * (1.0 - isBarrel);
+                float tierSpecMul = 1.0;
+                float isL7Tier = step(1.5, structTier) * (1.0 - step(2.5, structTier));
+                if (structTier > 0.5)
+                {
+                    float dHoriz = lerp(max(0.0, H.x - abs(q.x)), max(0.0, H.z - abs(q.z)), step(0.5, an.x));
+                    if (structTier < 1.5)
+                    {
+                        // Tier 1: Grounded plinth base + top capital collar + subtle dressed corner quoins (preserves architectural palette)
+                        float plinthH = min(0.72, H.y * 0.36);
+                        float inPlinth = side * (1.0 - smoothstep(plinthH - 0.06, plinthH + 0.02, yb));
+                        float plinthLip = side * smoothstep(plinthH - 0.08, plinthH - 0.02, yb) * (1.0 - smoothstep(plinthH - 0.02, plinthH + 0.06, yb));
+                        float capH = min(0.46, H.y * 0.24);
+                        float inCap = side * (1.0 - smoothstep(capH - 0.05, capH + 0.02, yt));
+                        float capGroove = side * smoothstep(capH - 0.02, capH + 0.04, yt) * (1.0 - smoothstep(capH + 0.04, capH + 0.14, yt));
+                        float quoinRow = step(0.5, frac((yb + 0.05) * 0.85));
+                        float quoinW = lerp(0.18, 0.34, quoinRow);
+                        float inQuoin = isBoxFace * side * (1.0 - smoothstep(quoinW - 0.03, quoinW + 0.02, dHoriz)) * step(plinthH, yb) * step(capH, yt) * edgeFade;
+
+                        albedo *= lerp(1.0, 0.80, inPlinth);
+                        albedo = min(albedo * (1.0 + 0.14 * plinthLip), fixed3(1.0, 1.0, 1.0));
+                        albedo = min(albedo * (1.0 + 0.11 * inCap), fixed3(1.0, 1.0, 1.0));
+                        albedo *= lerp(1.0, 0.78, capGroove);
+                        albedo = lerp(albedo, min(albedo * lerp(0.90, 1.10, quoinRow), fixed3(1.0, 1.0, 1.0)), inQuoin * 0.78);
+                    }
+                    else if (structTier < 2.5)
+                    {
+                        // Tier 2 (layer7): Dual forged-iron clamping bands + corner steel rivets so 2-wave toughness reads before Wave 1
+                        float ny = q.y / max(0.05, H.y);
+                        float bTop = 1.0 - smoothstep(0.075, 0.105, abs(ny - 0.44));
+                        float bBot = 1.0 - smoothstep(0.075, 0.105, abs(ny + 0.44));
+                        float bandMask = saturate(bTop + bBot) * side;
+                        float eTop = 1.0 - smoothstep(0.105, 0.140, abs(ny - 0.44));
+                        float eBot = 1.0 - smoothstep(0.105, 0.140, abs(ny + 0.44));
+                        float bandEdge = saturate(eTop + eBot) * side * (1.0 - bandMask);
+                        float rivetOff = min(0.24, max(H.x, H.z) * 0.35);
+                        float dyBand = min(abs(ny - 0.44), abs(ny + 0.44)) * H.y;
+                        float rivetDist = length(float2(dHoriz - rivetOff, dyBand));
+                        float rivet = (1.0 - smoothstep(0.050, 0.082, rivetDist)) * bandMask * isBoxFace * edgeFade;
+
+                        albedo *= lerp(1.0, 0.70, bandEdge);
+                        albedo = lerp(albedo, fixed3(0.22, 0.26, 0.32), bandMask * 0.88);
+                        albedo = lerp(albedo, fixed3(0.70, 0.75, 0.82), rivet * 0.88);
+                        tierSpecMul = max(tierSpecMul, lerp(1.0, 2.2, bandMask));
+                    }
+                    else
+                    {
+                        // Tier 3 (hit7): Bolted slate-steel crush-only armor plating with recessed seams & 4 corner bolt studs per box face
+                        float lumA = dot(albedo, fixed3(0.299, 0.587, 0.114));
+                        fixed3 plateBase = lerp(albedo, fixed3(0.36, 0.43, 0.51) * lerp(0.80, 1.18, lumA), 0.64);
+                        float seam = smoothstep(0.14, 0.18, dEdge) * (1.0 - smoothstep(0.18, 0.24, dEdge)) * edgeFade * isBoxFace;
+                        float plateBevel = smoothstep(0.22, 0.26, dEdge) * (1.0 - smoothstep(0.26, 0.32, dEdge)) * edgeFade * isBoxFace;
+                        float boltOff = clamp(min(H.x, min(H.y, H.z)) * 0.42, 0.12, 0.30);
+                        float boltR = clamp(boltOff * 0.34, 0.045, 0.095);
+                        float boltDist = length(float2(dEdge - boltOff, dMax1 - boltOff));
+                        float boltRing = (1.0 - smoothstep(boltR, boltR * 1.45, boltDist)) * edgeFade * isBoxFace;
+                        float boltHead = (1.0 - smoothstep(boltR * 0.45, boltR * 0.92, boltDist)) * edgeFade * isBoxFace;
+
+                        plateBase *= lerp(1.0, 0.62, seam);
+                        plateBase = min(plateBase * (1.0 + 0.12 * plateBevel), fixed3(1.0, 1.0, 1.0));
+                        plateBase = lerp(plateBase, fixed3(0.14, 0.18, 0.23), boltRing * 0.82);
+                        plateBase = lerp(plateBase, fixed3(0.76, 0.82, 0.88), boltHead * 0.90);
+                        albedo = plateBase;
+                        tierSpecMul = max(tierSpecMul, 1.9);
+                    }
+                }
+
+                // U-43 / U-77g / U-99a: world-space structural fracture + chipped corner overlay (0 cost when _Crack == 0, 100% instanced)
+                // Restrained hairline fractures on regular blocks (_Crack <= 0.58) vs bold structural splits + warm exposed inner core on layer7 piers
                 half crackAmt = UNITY_ACCESS_INSTANCED_PROP(Props, _Crack) * blockMask;
                 if (crackAmt > 0.01)
                 {
@@ -261,16 +337,21 @@ Shader "CityBlast/HybridCasualToy"
                     float jag3 = sin((p2.x + p2.y) * 9.5) * 0.10;
                     float c3 = abs(frac(p2.y * 0.85 - p2.x * 0.25 + jag3) - 0.5);
                     float dMin = min(min(c1, c2), c3 * 1.30);
-                    float lineCore = (1.0 - smoothstep(0.022, 0.068, dMin)) * saturate(crackAmt * 1.30);
-                    float chipRim = smoothstep(0.052, 0.088, dMin) * (1.0 - smoothstep(0.088, 0.155, dMin)) * crackAmt;
-                    float soot = (1.0 - smoothstep(0.03, 0.26, dMin)) * 0.46 * crackAmt;
+                    float boldK = max(isL7Tier, smoothstep(0.56, 0.78, crackAmt));
+                    float lineW = lerp(0.048, 0.068, boldK);
+                    float lineCore = (1.0 - smoothstep(0.016, lineW, dMin)) * saturate(crackAmt * lerp(1.05, 1.32, boldK));
+                    float chipRim = smoothstep(lineW * 0.76, lineW * 1.28, dMin) * (1.0 - smoothstep(lineW * 1.28, 0.155, dMin)) * crackAmt;
+                    float soot = (1.0 - smoothstep(0.03, 0.24, dMin)) * lerp(0.24, 0.46, boldK) * crackAmt;
                     // Chipped masonry edge highlight near pier corners so damage reads clearly at 393 px behind foreground blocks (test-20261219-2125 §4 & U21 §8)
                     float cornerJ = 0.07 * sin(p2.y * 11.0 + p2.x * 7.5);
-                    float edgeChip = (1.0 - smoothstep(0.02, 0.22 + cornerJ, dEdge)) * edgeFade * isBoxFace * crackAmt;
-                    float edgeNotch = (1.0 - smoothstep(0.01, 0.09 + cornerJ * 0.5, dEdge)) * edgeFade * isBoxFace * crackAmt;
-                    albedo = lerp(albedo, albedo * fixed3(0.54, 0.48, 0.44), saturate(soot + edgeNotch * 0.42));
-                    albedo = min(albedo * (1.0 + 0.38 * chipRim + 0.24 * edgeChip * (1.0 - edgeNotch)), fixed3(1.0, 1.0, 1.0));
-                    albedo = lerp(albedo, fixed3(0.09, 0.08, 0.07), saturate(lineCore * 0.94 + edgeNotch * 0.38));
+                    float edgeChip = (1.0 - smoothstep(0.02, 0.20 + cornerJ, dEdge)) * edgeFade * isBoxFace * crackAmt;
+                    float edgeNotch = (1.0 - smoothstep(0.01, 0.08 + cornerJ * 0.5, dEdge)) * edgeFade * isBoxFace * crackAmt;
+                    albedo = lerp(albedo, albedo * fixed3(0.56, 0.50, 0.46), saturate(soot + edgeNotch * lerp(0.24, 0.42, boldK)));
+                    albedo = min(albedo * (1.0 + lerp(0.22, 0.38, boldK) * chipRim + lerp(0.14, 0.24, boldK) * edgeChip * (1.0 - edgeNotch)), fixed3(1.0, 1.0, 1.0));
+                    // U-99a Tier 2 (layer7): reveal warm exposed terracotta-amber inner masonry core inside chipped spall edges after Wave 1
+                    float coreExpose = saturate(chipRim * 1.15 + edgeChip * (1.0 - edgeNotch) * 0.85) * isL7Tier;
+                    albedo = lerp(albedo, fixed3(0.84, 0.52, 0.28), coreExpose * 0.65);
+                    albedo = lerp(albedo, fixed3(0.09, 0.08, 0.07), saturate(lineCore * lerp(0.68, 0.94, boldK) + edgeNotch * lerp(0.22, 0.38, boldK)));
                 }
 
                 // Sunlit hybrid-casual lighting: clean 3-tone value separation on blocks, balanced ground exposure
@@ -290,10 +371,10 @@ Shader "CityBlast/HybridCasualToy"
                 float hFac = saturate(i.worldPos.y / max(1.0, _GradHeight));
                 float grad = lerp(1.0 - _GradStrength, 1.0 + _GradStrength * 0.40, hFac);
 
-                // Crisp satin key sheen (stronger metallic gleam on red fuel barrel)
+                // Crisp satin key sheen (stronger metallic gleam on red fuel barrel, layer7 iron bands & hit7 armor plates)
                 float3 halfVec = normalize(l + v);
                 float specPow = lerp(48.0, 28.0, isBarrel);
-                float specAmp = _SpecStrength * lerp(1.0, 2.6, isBarrel);
+                float specAmp = _SpecStrength * lerp(tierSpecMul, 2.6, isBarrel);
                 float satin = pow(saturate(dot(n, halfVec)), specPow) * specAmp * shadow * saturate(ndotl * 2.0) * blockMask;
 
                 // Protected blue building crisp Fresnel shield rim (STYLE-GUIDE §5) + warm lit windows

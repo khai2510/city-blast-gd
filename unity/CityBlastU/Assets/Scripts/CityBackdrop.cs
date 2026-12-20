@@ -70,6 +70,7 @@ namespace CityBlast
         readonly Dictionary<BlockData, Material> blockMatByData = new Dictionary<BlockData, Material>();
         readonly Dictionary<Material, Material> fragMatCache = new Dictionary<Material, Material>();
         readonly Dictionary<Member, float> layer7CrackApplied = new Dictionary<Member, float>();
+        readonly Dictionary<Member, float> memberStructTier = new Dictionary<Member, float>();
         MaterialPropertyBlock crackMpb;
         readonly List<GameObject> dynamicPieces = new List<GameObject>();
         readonly List<Mesh> ownedMeshes = new List<Mesh>();
@@ -82,11 +83,18 @@ namespace CityBlast
         int curSeed;
         bool pendingSimSync;
 
-        // Public diagnostic counts (U-56 props, U-95 upgraded glass windows, U-23/L19 Safety Net 3D fences)
+        // Optional Before/After review preview toggles (default false in production; used for U-77g / U-99a side-by-side capture)
+        public static bool PreviewLegacyU77g;
+        public static bool PreviewLegacyU99a;
+
+        // Public diagnostic counts (U-56 props, U-95 upgraded glass windows, U-23/L19 Safety Net 3D fences, U-99a structural tiers)
         public int PropCount { get; private set; }
         public int LastWindowPaneCount { get; private set; }
         public int LastWindowBlockCount { get; private set; }
         public int LastSafetyNetCount { get; private set; }
+        public int LastTier1Count { get; private set; }
+        public int LastTier2Count { get; private set; }
+        public int LastTier3Count { get; private set; }
 
         public void Init(Material toyMat)
         {
@@ -236,8 +244,12 @@ namespace CityBlast
             lastSimTail = null;
             lastSimChildCount = -1;
             LastSafetyNetCount = 0;
+            LastTier1Count = 0;
+            LastTier2Count = 0;
+            LastTier3Count = 0;
             ClearSafetyNetMeshes();
             blockMatByData.Clear();
+            memberStructTier.Clear();
             pendingSimSync = true;
             BuildScene();
         }
@@ -287,6 +299,8 @@ namespace CityBlast
                     }
                     // U-43: purely visual architectural material polish for L1-5 (zero physics/collider/logic edits)
                     SkinLevelMaterials(sim);
+                    // U-99a: standardized 3-tier structural durability cues (heavy piers, layer7 2-wave shell, hit7 crush-only armor)
+                    ApplyStructuralTierCues(sim);
                 }
             }
 
@@ -378,6 +392,65 @@ namespace CityBlast
 
             Vector3 barScale = alongX ? new Vector3(len + 0.04f, 0.11f, 0.15f) : new Vector3(0.15f, 0.11f, len + 0.04f);
             AddNetBox(vis.transform, "warnBar", new Vector3(0f, h * 0.5f - 0.16f, 0f), barScale, matNetBar);
+
+            // U-77g: Visual-only corner flank wings & hi-vis safety beacon poles at both fence ends so Safety Net reads clearly
+            // from opening camera angle q0 even when the middle of the 2.4 m fence sits behind the blue keep building (0 collider changes).
+            if (!PreviewLegacyU77g)
+            {
+                float wingLen = 1.65f;
+                float poleH = h + 3.60f;
+                float poleMidY = -h * 0.5f + poleH * 0.5f;
+                float poleTopY = -h * 0.5f + poleH;
+                var wingSheetMesh = BuildNetQuadMesh(wingLen, sheetH, alongX);
+                ownedNetMeshes.Add(wingSheetMesh);
+                for (int sideSign = -1; sideSign <= 1; sideSign += 2)
+                {
+                    var wingPivot = new GameObject(sideSign < 0 ? "wingL" : "wingR");
+                    wingPivot.transform.SetParent(vis.transform, false);
+                    wingPivot.transform.localPosition = alongX
+                        ? new Vector3(sideSign * len * 0.5f, 0f, 0f)
+                        : new Vector3(0f, 0f, sideSign * len * 0.5f);
+                    // Slight inward cant (24 deg) wraps the flank around the keep perimeter cleanly from both q0 & rotated angles
+                    wingPivot.transform.localRotation = Quaternion.Euler(0f, sideSign * 24f, 0f);
+
+                    Vector3 wingMid = alongX
+                        ? new Vector3(sideSign * wingLen * 0.5f, 0f, 0f)
+                        : new Vector3(0f, 0f, sideSign * wingLen * 0.5f);
+                    Vector3 wingTip = alongX
+                        ? new Vector3(sideSign * wingLen, 0f, 0f)
+                        : new Vector3(0f, 0f, sideSign * wingLen);
+
+                    var wSheet = new GameObject("wingSheet");
+                    wSheet.transform.SetParent(wingPivot.transform, false);
+                    wSheet.transform.localPosition = wingMid + new Vector3(0f, 0.02f, 0f);
+                    wSheet.AddComponent<MeshFilter>().sharedMesh = wingSheetMesh;
+                    var wMr = wSheet.AddComponent<MeshRenderer>();
+                    wMr.sharedMaterial = matNetMesh;
+                    wMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    wMr.receiveShadows = false;
+
+                    Vector3 wTopScale = alongX ? new Vector3(wingLen + 0.08f, 0.11f, 0.13f) : new Vector3(0.13f, 0.11f, wingLen + 0.08f);
+                    AddNetBox(wingPivot.transform, "wingTopRail", wingMid + new Vector3(0f, h * 0.5f - 0.03f, 0f), wTopScale, matNetPost);
+                    Vector3 wBarScale = alongX ? new Vector3(wingLen + 0.04f, 0.11f, 0.15f) : new Vector3(0.15f, 0.11f, wingLen + 0.04f);
+                    AddNetBox(wingPivot.transform, "wingWarnBar", wingMid + new Vector3(0f, h * 0.5f - 0.16f, 0f), wBarScale, matNetBar);
+                    Vector3 wCurbScale = alongX ? new Vector3(wingLen + 0.08f, 0.14f, 0.18f) : new Vector3(0.18f, 0.14f, wingLen + 0.08f);
+                    AddNetBox(wingPivot.transform, "wingCurb", wingMid + new Vector3(0f, -h * 0.5f + 0.07f, 0f), wCurbScale, matNetPost);
+
+                    // Tall slender hi-vis corner beacon pole + amber safety finial + safety-orange pennant flag visible past keep silhouette
+                    AddNetBox(wingPivot.transform, "beaconPole", wingTip + new Vector3(0f, poleMidY, 0f), new Vector3(0.15f, poleH, 0.15f), matNetPost);
+                    AddNetBox(wingPivot.transform, "beaconSleeve", wingTip + new Vector3(0f, h * 0.5f + 1.05f, 0f), new Vector3(0.21f, 0.62f, 0.21f), matNetBar);
+                    AddNetBox(wingPivot.transform, "beaconCap", wingTip + new Vector3(0f, poleTopY + 0.12f, 0f), new Vector3(0.32f, 0.24f, 0.32f), matNetCap);
+
+                    float flagW = 1.25f;
+                    Vector3 flagOff = alongX
+                        ? new Vector3(-sideSign * (flagW * 0.5f + 0.05f), poleTopY - 0.44f, 0f)
+                        : new Vector3(0f, poleTopY - 0.44f, -sideSign * (flagW * 0.5f + 0.05f));
+                    Vector3 flagScale = alongX ? new Vector3(flagW, 0.68f, 0.09f) : new Vector3(0.09f, 0.68f, flagW);
+                    AddNetBox(wingPivot.transform, "flagBody", wingTip + flagOff, flagScale, matNetBar);
+                    Vector3 stripeScale = alongX ? new Vector3(flagW * 0.96f, 0.20f, 0.12f) : new Vector3(0.12f, 0.20f, flagW * 0.96f);
+                    AddNetBox(wingPivot.transform, "flagStripe", wingTip + flagOff, stripeScale, matNetCap);
+                }
+            }
         }
 
         void AddNetBox(Transform parent, string name, Vector3 localPos, Vector3 scale, Material mat)
@@ -462,6 +535,107 @@ namespace CityBlast
             ownedNetMeshes.Clear();
         }
 
+        // U-99a: Classify structural blocks into 3 visual durability tiers (100% GPU-instanced _StructTier MPB, 0 new Materials/GOs, 0 collider changes)
+        public void ApplyStructuralTierCues(Sim sim)
+        {
+            memberStructTier.Clear();
+            LastTier1Count = 0;
+            LastTier2Count = 0;
+            LastTier3Count = 0;
+            if (sim == null || sim.L == null || sim.blocks == null) return;
+
+            var L = sim.L;
+            var l7 = L.layer7Keys;
+            bool hasL7 = l7 != null && l7.Count > 0;
+            var h7 = L.hit7Keys;
+            bool hasRealH7 = h7 != null && h7.Count > 0 && L.hit7Armor >= 0.50f;
+
+            HashSet<int> pierIds = null;
+            if (L.groups != null && L.groups.Count > 0)
+            {
+                pierIds = new HashSet<int>();
+                for (int g = 0; g < L.groups.Count; g++)
+                {
+                    var grp = L.groups[g];
+                    if (grp == null || grp.piers == null) continue;
+                    for (int p = 0; p < grp.piers.Length; p++) pierIds.Add(grp.piers[p]);
+                }
+            }
+
+            float tntDmg = L.tntDmg > 1f ? L.tntDmg : 100f;
+            if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var m = sim.blocks[i];
+                if (m == null || m.mr == null || m.def == null || m.d == null) continue;
+                if (m.keep || m.prop || m.anchor || m.def.hide || m.def.glass || m.def.key == "tank") continue;
+
+                float tier = 0f;
+                if (!PreviewLegacyU99a)
+                {
+                    if (hasRealH7 && h7.Contains(m.def.key))
+                    {
+                        tier = 3f;
+                        LastTier3Count++;
+                    }
+                    else if (hasL7 && l7.Contains(m.def.key))
+                    {
+                        tier = 2f;
+                        LastTier2Count++;
+                    }
+                    else if (pierIds != null && pierIds.Contains(m.i) && m.def.bond != "wood")
+                    {
+                        float dmgMul = m.def.dmg > 0.05f ? m.def.dmg : 1f;
+                        float effTnt = m.d.hp / Mathf.Max(1f, tntDmg * dmgMul * Mathf.Max(0.05f, 1f - m.def.armor));
+                        if (effTnt >= 2.8f)
+                        {
+                            tier = 1f;
+                            LastTier1Count++;
+                        }
+                    }
+                }
+
+                if (tier > 0.5f)
+                {
+                    memberStructTier[m] = tier;
+                    ApplyTierToMemberRenderers(m, tier);
+                }
+                else if (PreviewLegacyU99a && m.go != null)
+                {
+                    ApplyTierToMemberRenderers(m, 0f);
+                }
+            }
+        }
+
+        static bool IsStructuralTierRenderer(Member m, MeshRenderer kr, float tier)
+        {
+            if (kr == null || kr.sharedMaterial == null) return false;
+            if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") return false;
+            if (kr == m.mr) return true;
+            if (tier < 1.5f) return false; // Tier 1 (plinth/capital/quoins) applies to main pier shaft only
+            if (kr.gameObject.name != "kd box") return false;
+            Vector3 ls = kr.transform.localScale;
+            return ls.y >= 1.5f && Mathf.Max(ls.x, ls.z) >= 0.45f;
+        }
+
+        void ApplyTierToMemberRenderers(Member m, float tier)
+        {
+            if (m.go == null) return;
+            var mrs = m.go.GetComponentsInChildren<MeshRenderer>(false);
+            for (int r = 0; r < mrs.Length; r++)
+            {
+                var kr = mrs[r];
+                if (!IsStructuralTierRenderer(m, kr, tier > 0.5f ? tier : 2f)) continue;
+                if (tier <= 0.5f && !kr.HasPropertyBlock()) continue;
+                kr.GetPropertyBlock(crackMpb);
+                if (!kr.HasPropertyBlock() && kr.sharedMaterial != null)
+                    crackMpb.SetColor("_Color", kr.sharedMaterial.color);
+                crackMpb.SetFloat("_StructTier", tier);
+                kr.SetPropertyBlock(crackMpb);
+            }
+        }
+
         void SyncStructuralDamage(Sim sim)
         {
             if (sim.L == null || sim.blocks == null)
@@ -479,14 +653,20 @@ namespace CityBlast
                 bool isL7 = hasL7 && l7.Contains(m.def.key);
                 float dmgFrac = Mathf.Clamp01(1f - m.hp / maxHp);
                 if (dmgFrac < (isL7 ? 0.05f : 0.12f)) continue;
+                // U-77g: Keep crisp full-contrast cracks on layer7 piers (L18), attenuate normal brick/slab/pier cracks to ~0.55x so facades stay clean
                 float visCrack = isL7
-                    ? Mathf.Clamp01(0.42f + dmgFrac * 1.15f)
-                    : Mathf.Clamp01(0.26f + dmgFrac * 1.10f);
-                if (layer7CrackApplied.TryGetValue(m, out float prev) && Mathf.Abs(prev - visCrack) < 0.05f)
+                    ? Mathf.Clamp01(0.44f + dmgFrac * 1.15f)
+                    : (PreviewLegacyU77g
+                        ? Mathf.Clamp01(0.26f + dmgFrac * 1.10f)
+                        : Mathf.Clamp01(0.14f + dmgFrac * 0.42f));
+                if (layer7CrackApplied.TryGetValue(m, out float prev) && Mathf.Abs(prev - visCrack) < 0.04f)
                     continue;
                 layer7CrackApplied[m] = visCrack;
                 if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+                float ownTier = 0f;
+                memberStructTier.TryGetValue(m, out ownTier);
                 var mrs = m.go.GetComponentsInChildren<MeshRenderer>(false);
+                float charScale = isL7 ? 0.32f : (PreviewLegacyU77g ? 0.28f : 0.17f);
                 for (int r = 0; r < mrs.Length; r++)
                 {
                     var kr = mrs[r];
@@ -494,8 +674,9 @@ namespace CityBlast
                     if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") continue;
                     kr.GetPropertyBlock(crackMpb);
                     Color baseCol = kr.sharedMaterial.color;
-                    crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), (isL7 ? 0.32f : 0.28f) * visCrack));
+                    crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), charScale * visCrack));
                     crackMpb.SetFloat("_Crack", visCrack);
+                    crackMpb.SetFloat("_StructTier", IsStructuralTierRenderer(m, kr, ownTier) ? ownTier : 0f);
                     kr.SetPropertyBlock(crackMpb);
                 }
             }
