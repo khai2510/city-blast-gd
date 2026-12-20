@@ -1836,3 +1836,8 @@
 - STATE `commit_awaiting_verdict: none`; `git merge cg-good-20261220-153751-1192-12395` → đã cập nhật (không có gì mới).
 - QUEUE: U-02..U-07 còn ghi `ready` ở bảng LOOP-CG §7 dòng 112–117 nhưng đã đóng 17/12 (`5bb9d6d9` "close U-02/03/05/06/07", U-04 `a94ebab4`) — lượt build nên sửa trạng thái bảng (LOOP-CG nằm trong city-blast/, ngoài vùng PREP).
 - Lượt build giữ thứ tự kiểm: U-110 → U-109 → L22–L25 → U-85c, U-112 → U-48 (PREP 101).
+
+## 2026-12-20 23:xx PREP (103): hết việc chuẩn bị được — dừng
+- STATE `commit_awaiting_verdict: none`; `git merge cg-good-20261220-153751-1192-12395` → Already up to date (tag vẫn là bản 15:37, không có PASS mới).
+- Việc ready của Claude không đổi: U-110, U-109, U-112, U-83 (L22–25 chờ đo; L26 chờ Gemini `U-113`, `U26/` mới có `1-GD-SPEC.md`), U-85c, U-48 đều đã chuẩn bị ở PREP (91)–(101). U-94a / U-103 / U-104 "SAU L30"; U-100d chỉ `ProjectSettings/`.
+- Lượt build giữ thứ tự kiểm: U-110 → U-109 → L22–L25 → U-85c, U-112 → U-48.
