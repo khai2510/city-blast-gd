@@ -1839,3 +1839,18 @@
 - Bot mù L14v2 (`BotBench.levelRes = "Levels/L14v2"; levelResSlot = 14;` + `App.data[13] = LoadRes(...)`, `StartBlind("14", 10, "u112-L14v2")`, Tick(25) ×2 ~1 phút): mới 1/10 · thường 0/10 · giỏi 10/10 (Đ1 9/10, `11v2` = 11 TNT ở view 2 = xoay 180°).
 - Driver P+B lượt này: closure `EditorApplication.update` (codedom), jobs `SessionState "drvJobs"` = `idx:runs:split1,split2..:variant`, log `SessionState "drvLog"` (% sau mỗi đợt); vị trí plan đợt sau = toạ độ cục bộ khối chủ lúc Plan. Ảnh: `cam.Render` vào RT 540×960 (không ScreenCapture).
 - **Lượt kế U-112:** (1) ảnh L14v2 ở view 2 (xoay 180°) + đếm viên cụm lộ ở cả 4 góc Unity (z lật → chong chóng đổi chiều so với occ45 web); (2) che góc lộ (dãy nhà chạy quá cả 2 góc / khối góc) và xem hạ dãy nhà 1 tầng cho mới/thường có cửa; (3) đo lại solW ≥ 10 + bot mù; đích dải H 30–50 % chung. Bench thấy stock 26 (JSON 20): tra.
+## 2026-12-20 20:xx PREP (100): hết việc chuẩn bị được — dừng
+- STATE `commit_awaiting_verdict: none`; `git merge cg-good-20261220-153751-1192-12395` → đã cập nhật.
+- Việc ready của Claude: U-110 sửa FAIL, U-109, L22–L25 (U-83), U-85c, U-112 đã chuẩn bị ở PREP (91)–(98), chờ compile/đo Unity. U-83 L26 chờ Gemini `U-113` (U26 mới có `1-GD-SPEC.md`, chưa có bản vẽ / gate0). U-94a / U-103 / U-104 ghi "SAU L30". U-100d chỉ sửa `ProjectSettings/` (ngoài vùng PREP).
+- Lượt build: làm theo thứ tự kiểm ở PREP (95) U-110 → (92) U-109 → (93)–(97) L22–L25 → (98) U-85c, U-112.
+
+## 2026-12-20 21:xx PREP (101): U-48 sửa lộn mặt `prism` — bản thử sau cờ, chưa compile
+- STATE `commit_awaiting_verdict: none`; `git merge cg-good-20261220-153751-1192-12395` → đã cập nhật.
+- Kiểm toán lại 36 `L*.json`: chỉ `prism` có thể tích âm (−0.5, 8 tam giác, normal hướng vào trong), có ở 13 màn: L03 L05 L22 L25 L27 L29–L36. **L13 / L15 hiện KHÔNG dùng `prism`** (kdGeo L13: box/ibox/cone/icyl/sph) → ảnh trước/sau chụp ở L3 (Red… mái nhà) và L5, thêm L22 nếu có mái.
+- Code (`Sim.cs`): cờ tĩnh `Sim.fixInsideOutDecor = false` (mặc định TẮT = hành vi cũ, vì Khai muốn "sửa thử, chưa merge khi chưa duyệt"). Bật: `KdMesh` tính thể tích có dấu của hình gốc (khung web); `vol < −1 % thể tích hộp bao` → giữ thứ tự tam giác gốc (gương z đã tự đảo winding) và đảo dấu normal. Hình khác không đổi (thể tích dương). Cache `kdMeshes` xoá mỗi lần dựng màn → đổi cờ rồi chơi lại màn là đủ.
+- **Kiểm lượt build:** (1) compile 0 lỗi; (2) L3 Plan: chụp cận mái/đầu hồi `prism` với cờ tắt → `unity/mac-shots/u48-prism/before-L03.png`; `execute_code` `CityBlast.Sim.fixInsideOutDecor = true` (kiểm namespace thật) + chơi lại L3 → `after-L03.png`; lặp L5 (và L22); (3) nhìn: sau = mặt ngoài mái/đầu hồi đặc, sáng đúng hướng đèn; trước = thấy mặt trong/xuyên. Nếu "sau" tối ngược sáng → normal đảo sai, ghi lại; (4) Console 0 lỗi; (5) ghi đường dẫn ảnh vào DAILY, QUEUE U-48 → "chờ Khai xem demo". Khai duyệt → đổi mặc định cờ thành `true` (1 dòng). Không đổi vật lý (decor không có collider).
+
+## 2026-12-20 22:xx PREP (102): hết việc chuẩn bị được — dừng
+- STATE `commit_awaiting_verdict: none`; `git merge cg-good-20261220-153751-1192-12395` → đã cập nhật (không có gì mới).
+- QUEUE: U-02..U-07 còn ghi `ready` ở bảng LOOP-CG §7 dòng 112–117 nhưng đã đóng 17/12 (`5bb9d6d9` "close U-02/03/05/06/07", U-04 `a94ebab4`) — lượt build nên sửa trạng thái bảng (LOOP-CG nằm trong city-blast/, ngoài vùng PREP).
+- Lượt build giữ thứ tự kiểm: U-110 → U-109 → L22–L25 → U-85c, U-112 → U-48 (PREP 101).
