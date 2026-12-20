@@ -24,7 +24,16 @@ namespace CityBlast
 
     public interface IAnalytics { void Event(string name, Dictionary<string, object> p = null); }
 
-    public interface IHaptics { void Play(string evt); }
+    // U-109: the web's haptics2 facade (Haptics.cs WebHaptics). lv = the first hit's level instead of the table's (web
+    // opts.lv), delayMs = web opts.delay, stretch = web opts.stretch; Cancel(null) = every scheduled hit
+    public interface IHaptics
+    {
+        void Play(string evt);
+        void Play(string evt, string lv, float delayMs, float stretch = 1f);
+        void Cancel(string evt);
+        void NewWave();
+        void Reset();
+    }
 
     public class StubAds : IAds
     {
@@ -51,32 +60,14 @@ namespace CityBlast
         }
     }
 
-    // Web haptics2 patterns (L 10 ms, M 20, H 40, S 6). On a phone without a native plugin Unity only has one fixed
-    // vibration (Handheld.Vibrate), so the stub plays it for the strong events only; a native plugin replaces this class.
-    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
-    public class StubHaptics : IHaptics
-    {
-        static readonly HashSet<string> strong = new HashSet<string> { "blast_press", "boom_first", "timber", "win", "unlock_card" };
-        float last;
-        public void Play(string evt)
-        {
-            if (!Save.D.vib) return;
-            if (Time.unscaledTime - last < 0.1f) return;   // web budget: <= 10 / s
-            last = Time.unscaledTime;
-#if UNITY_IOS || UNITY_ANDROID
-            if (strong.Contains(evt)) Handheld.Vibrate();
-#endif
-        }
-    }
-
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Services
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); IAP = new StubIAP(); Analytics = new LogAnalytics(); Haptics = new StubHaptics(); log.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); IAP = new StubIAP(); Analytics = new LogAnalytics(); Haptics = new WebHaptics(); log.Clear(); }
         public static IAds Ads = new StubAds();
         public static IIAP IAP = new StubIAP();
         public static IAnalytics Analytics = new LogAnalytics();
-        public static IHaptics Haptics = new StubHaptics();
+        public static IHaptics Haptics = new WebHaptics();
         public static readonly List<string> log = new List<string>();
         public static void Log(string s) { log.Add(s); if (log.Count > 200) log.RemoveAt(0); }
     }

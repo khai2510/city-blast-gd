@@ -578,7 +578,7 @@ namespace CityBlast
             var playWrap = UI.Node("playWrap", col);
             UI.Place(playWrap, new Vector2(0.5f, 0), new Vector2(0, 118), new Vector2(262, 98), new Vector2(0.5f, 0));
 
-            var playBtn = UI.Btn("play", playWrap, "ui-btn-play-green", null, 0, () => App.I.PlayLevel(Save.D.level));
+            var playBtn = UI.Btn("play", playWrap, "ui-btn-play-green", null, 0, () => { Services.Haptics.Play("play_tap"); App.I.PlayLevel(Save.D.level); });   // U-109: web hg("play", "play_tap")
             playImg = playBtn.targetGraphic as UnityEngine.UI.Image;
             UI.Place((RectTransform)playBtn.transform, new Vector2(0.5f, 0), Vector2.zero, new Vector2(256, 80), new Vector2(0.5f, 0));
 
@@ -1089,7 +1089,7 @@ namespace CityBlast
             ToggleRowLayout(panel.transform, "Sound", () => !Save.D.mute, v => Save.D.mute = !v, "ui-ic-white-sound");
             ToggleRowLayout(panel.transform, "Music", () => Save.D.music, v => Save.D.music = v, "ui-ic-white-music");
             if (Application.isMobilePlatform)
-                ToggleRowLayout(panel.transform, "Vibration", () => Save.D.vib, v => Save.D.vib = v, "ui-ic-white-motion");
+                ToggleRowLayout(panel.transform, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
             bool anyBooster = false;
             foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) anyBooster = true;
             if (anyBooster)
