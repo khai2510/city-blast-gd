@@ -640,3 +640,5 @@
 2026-12-21 02:56 | claude | test f218d883 | pass | L1–5 + L27 P+B 6/6 Đ1 (96.7–100 %), khung khớp good, 0 lỗi; skin L27 đúng; MCP cuối lượt ok (unity/.loop/reports/test-20261221-0249.md)
 2026-12-21 02:53 | claude | cg-good-20261221-024928-1192-12079 | pass | chấm PASS (unity/.loop/reports/test-20261221-0249.md)
 2026-12-21 04:1x | claude | U-83 | done | L28 Unity: OOPS 9/10 → shove 6+shoveAll, B/WT +2.5 m: 9/10 thắng TB 94 (chưa đủ 10/10); L29 đạt 10/10 Đ1 TB 96.9; L1–5 5/5; MCP cuối lượt ok (CityBlastU duy nhất) (unity/.loop/reports/research-20261221-u83-L28-L29.md)
+2026-12-21 03:25 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261221-025333-1192-1133-claude
+2026-12-21 03:25 | claude |  | done | loop: DAILY claude build U-83 L28/L29
