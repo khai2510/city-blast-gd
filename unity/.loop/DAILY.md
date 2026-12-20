@@ -617,3 +617,4 @@
 2026-12-20 23:45 | gemini | U-113b | awaiting review | phóng to logo CITY BLAST! Home +21.9% (242x146 -> 295x178) + thêm lớp chuyển động đô thị nhẹ HomeLogoUrbanStage (7 toà skyline fade chân + 18 cửa sổ vàng nhấp nháy + cần cẩu mini vàng + sao, 100% uGUI cache tĩnh, Reduce Motion tĩnh, 0 đè ở 1080x1920 & iPhone 16 Pro Max 393px); 0 lỗi Console, khung L1-5 5/5 PASS; ảnh & GIF tại unity/mac-shots/u113b-demo/
 2026-12-20 23:46 | gemini | U-113b | done | unity: [U-113b] art: enlarge Home logo +21.9% & add urban skyline animation + handoff
 2026-12-20 23:55 | claude | test 55d1435e | PASS | U-113b Home logo/skyline ok, Reduce Motion tĩnh, compile sạch, L1–5 P+B 5/5 thắng Đ1 (96.5–99.9 %), khung 5/5; MCP cuối lượt: ok (CityBlastU duy nhất)
+2026-12-20 23:53 | claude | cg-good-20261220-234713-1192-29245 | pass | chấm PASS (unity/.loop/reports/test-20261220-2347.md)
