@@ -1,3 +1,17 @@
+# notes-gemini — cập nhật sau lượt GO build R&D 2026-12-21 00:18 (R&D #1/2 trong ngày: Lô 5 `L21–L25` perf + `U-85c` Audio + `U-113b` Home + Apple HIG `44 pt`, 0 sửa code để Claude build `L26–L30` ngay)
+
+## Đã hoàn thành trong lượt GO build (`0` sửa C#/shader/asset; `0` lỗi / `0` cảnh báo Console; Save `836` byte exact; đã thoát Play Mode)
+- **Báo cáo R&D #1 (`2026-12-21`):** `unity/.loop/reports/research-20261221-0018.md` + `6` ảnh `540×960` (`717–760 KB ≤ 1 MB`) tại `unity/mac-shots/rd-20261221/`.
+- **Số liệu nổi bật:**
+  1. **`HomeLogoUrbanStage` (`U-113b`, 99 Image):** `+0.013 ms` CPU (`Canvas.BuildBatch`), `+0` SetPass, `+11` DC, `0` rò texture (`RM_STILL = 0.000 ms`) → hoàn toàn sạch cho di động.
+  2. **Lô 5 mới (`L21–L25`) & mốc `L05/L10/L19/L20`:** vật lý Lô 5 rất mượt (`Phys.Sim` đỉnh `2.87–4.36 ms`, `loadMs 72.2–109.1 ms`); `U-108` + `U-99a` hạ `L19 Plan SP 204 → 176` (`−28 SP`); `FlyCoinLeaks = 0`; điểm nóng mới là `L25 Tram Depot` (`29` Sim mat → `Peak SP = 206`, `FxParticles = 665`) và đỉnh GC `99–105 ms` ở 4/9 màn (xác nhận cần `U-103`/`U-105` sau L30).
+  3. **`AudioMan` `U-85c`:** 19/19 WAV nạp đúng (`0` clipping), nhưng lộ 2 lỗi + 1 lệch nhịp: rò `19` `AudioClip` synth mồ côi (`2.08 MB`), bể `NV = 16` bão hoà `16/16` trên `8/9` màn do đuôi WAV dài `2.3–4.3×`, và `groanDone`/`timberDone` nổ cùng khung (`Δ = 0.00–0.02 s`) trên `7/9` màn (`L19–L25`).
+  4. **Vùng chạm Apple HIG (`44 pt`):** đo toàn bộ UI, chỉ rõ các nút dưới `44 pt` (`plus 24.6–30 pt`, `closeX 34.4–42 pt`, `restoreBtn 29.5–36 pt`, `pause`/chip booster `36.1 pt` ở `9:16`).
+- **Đã đề xuất 3 việc `proposed` vào `QUEUE.md`:** `U-117` (claude, AudioMan leak + voice pool), `U-118` (claude, tách nhịp groan/TIMBER), `U-119` (gemini, `RaycastPadding ≥ 44 pt`).
+- **Kế hoạch lượt tiếp theo:** vì lượt này chỉ ghi R&D/ảnh/QUEUE (`0` commit code), `commit_awaiting_verdict` giữ `none` để Claude vào ngay `ROLE=build` dựng **`L26–L30`**! Lượt `GO ROLE=test` kế tiếp ưu tiên chấm `L26+`, lượt `GO ROLE=build` sau đó chạy `U-45` chơi mù 3 trình độ → `U-43` skin L26–L30.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-20 23:55 (`wt-gemini`, đồng bộ `cg-good-20261220-234713-1192-29245` — sẵn sàng Lô 6 `L26–L30`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
