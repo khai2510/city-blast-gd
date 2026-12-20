@@ -264,42 +264,43 @@ Shader "CityBlast/HybridCasualToy"
                     float dHoriz = lerp(max(0.0, H.x - abs(q.x)), max(0.0, H.z - abs(q.z)), step(0.5, an.x));
                     if (structTier < 1.5)
                     {
-                        // Tier 1: Grounded plinth base + top capital collar + subtle dressed corner quoins (preserves architectural palette)
-                        float plinthH = min(0.72, H.y * 0.36);
+                        // Tier 1: Heavy grounded stone plinth + load-bearing capital collar + dressed corner quoins (legible at 393 px, preserves level palette)
+                        float plinthH = min(0.88, H.y * 0.42);
                         float inPlinth = side * (1.0 - smoothstep(plinthH - 0.06, plinthH + 0.02, yb));
-                        float plinthLip = side * smoothstep(plinthH - 0.08, plinthH - 0.02, yb) * (1.0 - smoothstep(plinthH - 0.02, plinthH + 0.06, yb));
-                        float capH = min(0.46, H.y * 0.24);
+                        float plinthLip = side * smoothstep(plinthH - 0.09, plinthH - 0.02, yb) * (1.0 - smoothstep(plinthH - 0.02, plinthH + 0.08, yb));
+                        float capH = min(0.56, H.y * 0.28);
                         float inCap = side * (1.0 - smoothstep(capH - 0.05, capH + 0.02, yt));
-                        float capGroove = side * smoothstep(capH - 0.02, capH + 0.04, yt) * (1.0 - smoothstep(capH + 0.04, capH + 0.14, yt));
-                        float quoinRow = step(0.5, frac((yb + 0.05) * 0.85));
-                        float quoinW = lerp(0.18, 0.34, quoinRow);
+                        float capGroove = side * smoothstep(capH - 0.02, capH + 0.05, yt) * (1.0 - smoothstep(capH + 0.05, capH + 0.18, yt));
+                        float quoinRow = step(0.5, frac((yb + 0.05) * 0.80));
+                        float quoinW = lerp(0.24, 0.44, quoinRow);
                         float inQuoin = isBoxFace * side * (1.0 - smoothstep(quoinW - 0.03, quoinW + 0.02, dHoriz)) * step(plinthH, yb) * step(capH, yt) * edgeFade;
 
-                        albedo *= lerp(1.0, 0.80, inPlinth);
-                        albedo = min(albedo * (1.0 + 0.14 * plinthLip), fixed3(1.0, 1.0, 1.0));
-                        albedo = min(albedo * (1.0 + 0.11 * inCap), fixed3(1.0, 1.0, 1.0));
-                        albedo *= lerp(1.0, 0.78, capGroove);
-                        albedo = lerp(albedo, min(albedo * lerp(0.90, 1.10, quoinRow), fixed3(1.0, 1.0, 1.0)), inQuoin * 0.78);
+                        albedo = lerp(albedo, albedo * fixed3(0.64, 0.63, 0.65), inPlinth);
+                        albedo = min(albedo * (1.0 + 0.22 * plinthLip), fixed3(1.0, 1.0, 1.0));
+                        albedo = min(albedo * (1.0 + 0.16 * inCap), fixed3(1.0, 1.0, 1.0));
+                        albedo *= lerp(1.0, 0.68, capGroove);
+                        albedo = lerp(albedo, min(albedo * lerp(0.78, 1.18, quoinRow), fixed3(1.0, 1.0, 1.0)), inQuoin * 0.86);
+                        tierSpecMul = max(tierSpecMul, lerp(1.0, 1.35, saturate(inPlinth + inCap)));
                     }
                     else if (structTier < 2.5)
                     {
-                        // Tier 2 (layer7): Dual forged-iron clamping bands + corner steel rivets so 2-wave toughness reads before Wave 1
+                        // Tier 2 (layer7): Dual forged-iron clamping bands + corner steel rivets so 2-wave toughness reads clearly at 393 px
                         float ny = q.y / max(0.05, H.y);
-                        float bTop = 1.0 - smoothstep(0.075, 0.105, abs(ny - 0.44));
-                        float bBot = 1.0 - smoothstep(0.075, 0.105, abs(ny + 0.44));
+                        float bTop = 1.0 - smoothstep(0.090, 0.122, abs(ny - 0.44));
+                        float bBot = 1.0 - smoothstep(0.090, 0.122, abs(ny + 0.44));
                         float bandMask = saturate(bTop + bBot) * side;
-                        float eTop = 1.0 - smoothstep(0.105, 0.140, abs(ny - 0.44));
-                        float eBot = 1.0 - smoothstep(0.105, 0.140, abs(ny + 0.44));
+                        float eTop = 1.0 - smoothstep(0.122, 0.162, abs(ny - 0.44));
+                        float eBot = 1.0 - smoothstep(0.122, 0.162, abs(ny + 0.44));
                         float bandEdge = saturate(eTop + eBot) * side * (1.0 - bandMask);
-                        float rivetOff = min(0.24, max(H.x, H.z) * 0.35);
+                        float rivetOff = min(0.26, max(H.x, H.z) * 0.36);
                         float dyBand = min(abs(ny - 0.44), abs(ny + 0.44)) * H.y;
                         float rivetDist = length(float2(dHoriz - rivetOff, dyBand));
-                        float rivet = (1.0 - smoothstep(0.050, 0.082, rivetDist)) * bandMask * isBoxFace * edgeFade;
+                        float rivet = (1.0 - smoothstep(0.060, 0.095, rivetDist)) * bandMask * isBoxFace * edgeFade;
 
-                        albedo *= lerp(1.0, 0.70, bandEdge);
-                        albedo = lerp(albedo, fixed3(0.22, 0.26, 0.32), bandMask * 0.88);
-                        albedo = lerp(albedo, fixed3(0.70, 0.75, 0.82), rivet * 0.88);
-                        tierSpecMul = max(tierSpecMul, lerp(1.0, 2.2, bandMask));
+                        albedo *= lerp(1.0, 0.64, bandEdge);
+                        albedo = lerp(albedo, fixed3(0.20, 0.24, 0.31), bandMask * 0.92);
+                        albedo = lerp(albedo, fixed3(0.78, 0.83, 0.90), rivet * 0.92);
+                        tierSpecMul = max(tierSpecMul, lerp(1.0, 2.4, bandMask));
                     }
                     else
                     {
