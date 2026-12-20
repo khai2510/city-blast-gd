@@ -950,4 +950,36 @@ const U28 = {
   pad: { dx: -1, dz: 3, r: 20 },
   u42: { legs: ['P'], other: true, occInfo: 'L28: the x+ columns hide behind the pump house W (by design: open W first)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28 };
+// U-83 L29 Car Park Tower (spec unity/levels-gd/U29, PA1; REST, catalog U-99 #08 light "the core falls and sweeps the low block"; 22 TNT,
+// sample 15-17; no blue building, no drums, nothing new). A 60 m 1970s concrete office tower O (g7uPilotis P.band: ribbon windows,
+// 9 x 9 m on 2 x 2 bare columns 8 m high, pierTnt 2) next to an open six-deck car park C (g7uCarPark: thin concrete decks on slim
+// columns, weak-tip, toy cars as decor, a round ramp at the far x+ end); a ticket kiosk V off the fall line (+z). Two TNT on each x+
+// column of O and it lies down along C, the decks pancake. O:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-.
+// Off the spec (Lead to know): C 16 m long (spec 18, §8 allows 16) centred x 5.5 so the round ramp (decor, R 2) sits outside its x+ end
+// inside the pad; the cars are decor (no physics, R10), not light bodies.
+// V 3.5 m (spec 6): the kiosk stays up in every right run and a 6 m kiosk cost ~5 points of height score (wave 1 88.7 -> 94.3).
+// O core in 9 sections (~5.4 m, near cubes): the fallen core heaps up past C and sets the height score (ceiling ~95 on the web);
+// core hp (chp) and O shove 1.5 / 6 made no difference. Mass O 75 · C 23 · V 2 % (spec 50 / 45 / 5).
+// Web: stand 0 bonds (drift 0.004); plan wave 1 92.9 (O 100, C 100, 18/18 decks down); spread 20 avg 92.4 min 84.5; AMP 0.3 x 10 avg
+// 92.3 min 88; 3 TNT on O x+ -> 1.6 %; O z+ 2+2 -> 70.5 % (O down, C standing); 8 TNT on C first -> 14.4 % then the plan -> 93.8.
+const U29w1 = [['tnt', 'O:x+', 0, 0], ['tnt', 'O:x+', 0, 0], ['tnt', 'O:x+', 0, 1], ['tnt', 'O:x+', 0, 1]];
+const U29 = {
+  name: 'Car Park Tower', bp: 'U29', slot: 29, tier: 'R', f: 9, kind: 'scene', hero: 'O,C', heroId: 'U-U29', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { O: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 2 }, C: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete, rest: a 60 m concrete office tower with ribbon windows on bare columns next to a long open six-deck car park full of toy cars, a small ticket kiosk aside; two TNT on each column facing the car park and the tower lies down on it, the decks pancake',
+  parts: [
+    { id: 'O', kind: 'g7uPilotis', x: -10, z: 0, hx: 4.5, hz: 4.5, gh: 8.0, hs: 57.0, ns: 9, gx: 2, gz: 2, pw: 2.0, band: 1, bg0: 351 },
+    { id: 'C', kind: 'g7uCarPark', x: 5.5, z: 0, hx: 8.0, hz: 5.5, fh: 3.0, ns: 6, nx: 4, nz: 3, cw: 0.8, split: [3, 1], ramp: 2.0, bg: 356 },
+    { id: 'V', kind: 'g7uBrickHouse', x: 4, z: 11, hx: 2.5, hz: 2.0, fh: 3.5, ns: 1, flat: 1, bg: 357, tw: 0xD6D3D1, pc: 0x64748B }
+  ],
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Tip the tower onto the car park!',
+  ftip: 'Tip the tower onto the car park. Watch it pancake.',
+  sol: U29w1, solW: [U29w1],
+  pad: { dx: -1, dz: 2, r: 19 },
+  u42: { legs: ['O'], other: true, occInfo: 'L29: the x- columns of O hide behind its x+ row (by design: the lesson pair x+ shows)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29 };

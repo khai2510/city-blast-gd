@@ -1200,7 +1200,7 @@
   MEMBERS.g7uPtCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_PT, hide:true, shatter:3.5 });
   MATS.g7uPtCore = MATS.concrete || MATS.bk;
   V5_PARTS.g7uPilotis = function(P){
-    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.ind ? K28 : P.xch ? K27 : P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.band ? K29 : P.ind ? K28 : P.xch ? K27 : P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
     // U-83 L23 (P.curt): P.gx x P.gz ground columns (default 2 x 3), the same grid of core columns per section, deck split P.split
     var nxc = P.gx || 2, nzc = P.gz || 3, sx = 2*hx, sz = 2*hz, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
     var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", KP.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
@@ -1219,6 +1219,7 @@
       // U-83 L22 (P.bal, the hotel slab): continuous balcony bands instead of the fin grid, see balF below
       if(P.bal){ balF(cs, y, sh, sx, sz); secs.push(cs); y += sh; continue; }
       if(P.curt){ curtF(cs, y, sh, sx, sz, gh); secs.push(cs); y += sh; continue; }   // U-83 L23: the teal glass curtain wall
+      if(P.band){ bandF(cs, y, sh, sx, sz); secs.push(cs); y += sh; continue; }   // U-83 L29: ribbon windows (dark bands) between light concrete bands
       // skin: a concrete face slab with a deep brise-soleil grid (fins every bay, a sill band per floor) over blue glass
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, nb = Math.round(L/1.75);
         var hst = function(u){ return H.near(cs, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2); };
@@ -1245,6 +1246,7 @@
     if(P.tram){ tramCrown(rf, y, sx, sz, P.tank || [6.2, 8.0]); bgSet(n0, bg0); drums(P); return { w:sx + 2, d:sz + 2 }; }   // U-83 L25
     if(P.xch){ xchCrown(rf, y, sx, sz, P, ns + 1); bgSet(n0, bg0); return { w:sx + (P.ov != null ? P.ov : 5.0) + 2, d:sz + 2 }; }   // U-83 L27
     if(P.harb){ harbCrown(rf, y, sx, sz, P.cab || [1.5, 5.5]); bgSet(n0, bg0); return { w:sx + 2 + 2*(P.cab ? P.cab[0] : 1.5), d:sz + 2 + 2*(P.cab ? P.cab[0] : 1.5) }; }   // U-83 L26
+    if(P.band){ bandCrown(rf, y, sx, sz); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }   // U-83 L29
     if(P.ind){ indDress(secs, sx, sz, gh, sh, y); drums(P); }   // U-83 L28: standpipes, grating platforms, the drums in the column bay
     kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
     railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
@@ -1889,5 +1891,65 @@
     kd(top, "sph", K15.bell, 0, y + 3.8, 0, 0.4, 0.4, 0.4); kd(top, "box", K15.bell, 0, y + 4.4, 0, 0.1, 1.0, 0.1);                                  // finial
     bgSet(n1, bg0 + 1);
     return { w:2*hx + 2, d:2*hz + 2 };
+  };
+  // ==================================================================================================================
+  // U29 · Car Park Tower (slot 29, U-83 lô L26-30: rest level, concrete, catalog U-99 #08 light: "the core falls and sweeps the low
+  // block"): a 60 m 1970s concrete office tower O (g7uPilotis P.band: ribbon windows between light concrete bands, a plant box on the
+  // roof) on 2 x 2 bare columns, and next to it on +x an open six-deck car park C (g7uCarPark: thin concrete decks on slim columns,
+  // no walls, toy cars on every deck, a round ramp at the far end). O tips +x and the decks pancake. Spec unity/levels-gd/U29 (PA1).
+  // No real names, no landmark, no letters.
+  // ==================================================================================================================
+  var K29 = { col:0x94A3B8, colD:0x7F8792, colT:0xA8B0BA, body:0xE2E8F0, lite:0xEEF2F6, band:0x334155, glass:0x334155, roof:0x64748B,
+    deck:0xCBD5E1, deckD:0xA8B3C1, line:0xF8FAFC, ramp:0xB8C2CF, cars:[0xEF4444, 0xF59E0B, 0x3B82F6, 0x10B981, 0xEC4899] };
+  // P.band dress of one hidden-core section (cs, y .. y + sh): per floor (~3.3 m) a dark ribbon window band over a light spandrel band
+  function bandF(cs, y, sh, sx, sz){ var K = K29, nf = Math.max(1, Math.round(sh/3.3)), fh = sh/nf;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, h = H.near(cs, f[0]*sx/2, f[1]*sz/2);
+      for(var q = 0; q < nf; q++){ var fy = y + q*fh;
+        kd(h, "box", K.body, X ? f[0]*(e + 0.12) : 0, fy + fh*0.25, X ? 0 : f[1]*(e + 0.12), X ? 0.24 : L + 0.24, fh*0.5, X ? L + 0.24 : 0.24);   // spandrel
+        kd(h, "box", K.band, X ? f[0]*(e + 0.03) : 0, fy + fh*0.74, X ? 0 : f[1]*(e + 0.03), X ? 0.06 : L - 0.1, fh*0.48, X ? L - 0.1 : 0.06);   // ribbon window
+        kd(h, "ibox", K.lite, X ? f[0]*(e + 0.25) : 0, fy + fh*0.5 + 0.02, X ? 0 : f[1]*(e + 0.25), X ? 0.1 : L + 0.5, 0.12, X ? L + 0.5 : 0.1); }   // sill
+      [-1, 1].forEach(function(s2){ kd(H.near(cs, X ? f[0]*sx/2 : s2*sx/2, X ? s2*sz/2 : f[1]*sz/2), "box", K.body,
+        X ? f[0]*(e + 0.06) : s2*(L/2 - 0.35), y + sh/2, X ? s2*(L/2 - 0.35) : f[1]*(e + 0.06), X ? 0.12 : 0.7, sh, X ? 0.7 : 0.12); }); });   // corner strips
+  }
+  // the roof of O: a slab edge, a parapet, a dark plant box (5.8 x 3 x 5.8 m), vents and a mast (decor)
+  function bandCrown(rf, y, sx, sz){ var K = K29, top = H.near(rf, 0, 0);
+    kd(top, "box", K.lite, 0, y + 0.15, 0, sx + 0.7, 0.3, sz + 0.7);
+    railRect(rf, 0, 0, y + 0.3, sx/2 + 0.2, sz/2 + 0.2, 2.0, K.lite);
+    kd(top, "box", K.roof, 0, y + 1.8, 0, 5.8, 3.0, 5.8); kd(top, "box", K.col, 0, y + 3.4, 0, 6.1, 0.2, 6.1);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ kd(top, "box", K.band, f[0]*2.92, y + 1.8, f[1]*2.92, f[0] ? 0.06 : 4.2, 1.6, f[0] ? 4.2 : 0.06); });   // louvres
+    kd(top, "icyl", K.colD, sx*0.3, y + 0.8, -sz*0.3, 1.0, 1.0, 1.0); kd(top, "icyl", K.colD, -sx*0.3, y + 0.8, sz*0.32, 1.0, 1.0, 1.0);
+    kd(top, "box", K.col, 1.6, y + 5.5, 1.6, 0.14, 4.0, 0.14); }
+  // C: P.ns open decks P.fh apart (H.boxSt skin "open": P.nx x P.nz perimeter columns P.cw, decks split P.split, concrete), no walls; decor:
+  // a round skin on every column, low parapets on the deck edges, white bay lines, toy cars (decor: they fly with their deck), and a
+  // round ramp at the x+ end (P.ramp = radius, decor riding the x+ end decks)
+  V5_PARTS.g7uCarPark = function(P){
+    var n0 = blocks.length, hx = P.hx || 8.0, hz = P.hz || 5.5, fh = P.fh || 3.0, ns = P.ns || 6, cw = P.cw || 0.8, dk = P.dk || 0.4, K = K29, y = 0, f, R = P.ramp || 0;
+    var base = addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true}); kd(base, "box", K.colD, 0, 0.1, 0, 2*hx + 0.2, 0.2, 2*hz + 0.2);
+    var rnd = H.rng(P.seed || 29), ch = fh - dk, ci = 0, ends = [];
+    for(f = 0; f < ns; f++){
+      var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:P.nx || 4, nz:P.nz || 3, pw:cw, mw:cw, fl:f, MT:api.mat("concrete"), mat:"concrete", skin:"open",
+        split:P.split || [3, 1], dk:dk, tp:K.col, td:K.deck }), yt = y + fh, y0 = y;
+      st.piers.forEach(function(p){ kd(p, "icyl", K.colT, p.spawn.x, y0 + ch/2, p.spawn.z, cw*1.5, ch, cw*1.5); });
+      st.decks.forEach(function(d){ var dx = d.spawn.x, w = 2*d.half[0];
+        kd(d, "box", K.deckD, dx, y0 + ch + dk/2, 0, w + 0.06, dk + 0.04, 2*hz + 0.06);                                                          // slab edge (darker)
+        [-1, 1].forEach(function(s2){ kd(d, "box", K.lite, dx, yt + 0.4, s2*(hz - 0.12), w, 0.8, 0.24); });                                     // z parapets
+        if(dx + w/2 > hx - 0.1 && !R) kd(d, "box", K.lite, hx - 0.12, yt + 0.4, 0, 0.24, 0.8, 2*hz);
+        if(dx - w/2 < -hx + 0.1) kd(d, "box", K.lite, -hx + 0.12, yt + 0.4, 0, 0.24, 0.8, 2*hz);                                                   // x parapets
+        var nb = Math.max(1, Math.floor(w/2.6));
+        for(var b = 0; b < nb; b++){ var bx = dx - w/2 + (b + 0.5)*w/nb;
+          [-1, 1].forEach(function(s2){ var bz = s2*hz*0.55;
+            kd(d, "ibox", K.line, bx - w/nb/2, yt + 0.01, bz, 0.08, 0.02, 2.4);                                                                   // bay line
+            if(rnd() < 0.55){ var c = K.cars[ci++ % K.cars.length];
+              kd(d, "box", c, bx, yt + 0.4, bz, 1.0, 0.5, 2.0); kd(d, "box", K.glass, bx, yt + 0.82, bz - 0.1, 0.86, 0.36, 1.0);                   // toy car + cabin
+              kd(d, "box", c, bx, yt + 1.02, bz - 0.1, 0.9, 0.06, 1.04); } }); } });
+      ends.push(H.near(st.decks, hx, 0)); y += fh; }
+    if(R){ var rx = hx + R + 0.15, nt = 10, top = y;
+      kd(ends[0], "icyl", K.colT, rx, top/2, 0, 1.0, top, 1.0);                                                                                 // ramp core
+      for(f = 0; f < ns; f++){ for(var t = 0; t < nt; t++){ var a = t*2*Math.PI/nt, yy = f*fh + (t + 0.5)*fh/nt, rr = R*0.62;
+        kd(ends[f], "ibox", K.ramp, rx + Math.sin(a)*rr, yy, Math.cos(a)*rr, 1.5, 0.25, R*0.8, 0, a, 0);                                       // helix slab
+        kd(ends[f], "ibox", K.lite, rx + Math.sin(a)*R, yy + 0.45, Math.cos(a)*R, 1.4, 0.9, 0.2, 0, a, 0); } }                                  // outer upstand
+      kd(ends[ns - 1], "icyl", K.lite, rx, top + 0.15, 0, 2*R + 0.3, 0.3, 2*R + 0.3); }
+    if(P.bg) bgSet(n0, P.bg);
+    return { w:2*hx + 2 + (R ? 2*R + 0.3 : 0), d:2*hz + 2 };
   };
 })();
