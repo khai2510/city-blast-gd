@@ -877,4 +877,30 @@ const U26 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['H'], wrong: ['H'], other: true, occInfo: 'L26: H x- row hides behind its x+ row and the x+ back column [2] behind K1 (by design: the lesson pair x+ [0] / [1] shows)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26 };
+// U-83 L27 Crown Exchange (spec unity/levels-gd/U27, PA1; N, catalog U-99 #08 "a big light block in front vs a small core" + #11 "a heavy
+// top off centre"; 24 TNT, sample 17-19; no blue building: L26 just had one). A 64 m concrete exchange tower X on 2 x 2 bare concrete
+// columns (8 m, pierTnt 2) with a solid concrete crown (one member, real mass) overhanging 5 m on +x: the centre of mass leans +x, so the
+// x+ pair (2 TNT x 2 columns) folds it +x along the wide low glass hall G (brittle walls dressed as glass, decor). The annex A (concrete,
+// g7uPilotis P.office) stands past G on +z: X only clips it, it needs its own TNT. X:x+ floor 0 = the x+ column row, z descending.
+const U27w1 = [['tnt', 'X:x+', 0, 0], ['tnt', 'X:x+', 0, 0], ['tnt', 'X:x+', 0, 1], ['tnt', 'X:x+', 0, 1]];
+const U27w2 = [['tnt', 'A:x+', 0, 0], ['tnt', 'A:x+', 0, 0], ['tnt', 'A:x+', 0, 1], ['tnt', 'A:x+', 0, 1]];
+const U27 = {
+  name: 'Crown Exchange', bp: 'U27', slot: 27, tier: 'N', f: 9, kind: 'scene', hero: 'X,G,A', heroId: 'U-U27', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { X: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 2 }, A: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and glass, normal: a 64 m concrete exchange tower on bare columns with a heavy crown overhanging one side, a wide low glass hall under the overhang, a concrete annex behind; blast the legs under the heavy side and it folds along the hall',
+  parts: [
+    { id: 'X', kind: 'g7uPilotis', x: -9, z: -1, hx: 4.5, hz: 5.0, gh: 8.0, hs: 54.0, ns: 5, gx: 2, gz: 3, pw: 2.0, xch: 1, ov: 5.0, ch: 10.0, bg0: 331 },
+    { id: 'G', kind: 'g7uBrickHouse', x: 5, z: -3.5, hx: 7.0, hz: 4.5, fh: 6.0, ns: 2, nx: 4, nz: 2, flat: 1, brittle: 1, glz: 1, bg: 336, tw: 0x7DD3FC, tp: 0xCBD5E1, pc: 0xCBD5E1 },
+    { id: 'A', kind: 'g7uPilotis', x: 10, z: 7, hx: 3.0, hz: 3.0, gh: 4.5, hs: 22.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 337 }
+  ],
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Not yet. Blast under the heavy top!',
+  ftip: 'The heavy top pulls. Blast under it.',
+  sol: U27w1.concat(U27w2), solW: [U27w1, U27w2],
+  pad: { dx: 0, dz: 3, r: 19 },
+  u42: { legs: ['X'], other: true, occInfo: 'L27: the x+ z- column [2] hides behind the glass hall G (by design: the lesson pair x+ [0] / [1] and the x- row show)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27 };

@@ -510,11 +510,12 @@
     // U-83 (L12): P.open = an open ground storey (4 piers, no panels: a bell pavilion), P.bell = a bronze bell (decor) under its deck,
     // P.rc / P.rcD = roof colours, P.tw = wall colour (defaults = the old house)
     var sts = [];
-    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:P.nx || 2, nz:P.nz || 2, pw:0.9, mw:0.7, fl:f, split:P.split, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:P.tw || K4.brick });
+    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:P.nx || 2, nz:P.nz || 2, pw:0.9, mw:0.7, fl:f, split:P.split, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:P.tp || K4.brickD, td:P.tp || K4.brickD, tw:P.tw || K4.brick });
       if(P.bell && f === 0 && st.decks.length){ var dk0 = st.decks[0];
         kd(dk0, "icyl", 0x5C3A22, 0, y + fh - 0.9, 0, 0.3, 1.0, 0.3); kd(dk0, "cone", 0x8C6A30, 0, y + fh - 2.2, 0, 2.0, 2.0, 2.0);
         kd(dk0, "icyl", 0xC49A3E, 0, y + fh - 3.25, 0, 2.2, 0.2, 2.2); }
       var nq = Math.max(4, Math.round(fh/1.25));
+      if(P.glz){ glzF(st, P); sts.push(st); y += fh; continue; }   // U-83 L27: a glass hall (concrete frame, glass panes, decor)
       st.piers.forEach(function(q){ for(var c = 0; c < nq; c++) kd(q, "ibox", K4.stone, q.spawn.x, y + 0.6 + c*(fh - 0.2)/nq, q.spawn.z, 2*q.half[0] + 0.1, 0.5, 2*q.half[2] + 0.1); });   // stone quoins
       st.walls.forEach(function(w){ onF(w, "box", K4.stone, 0, 0.5, 1.3, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.5, 1.0, 1.6, 0.1); onF(w, "cyl", K4.stone, 0, 1.45, 1.3, 0.1, 1.3);
         if(P.awn && f === 0 && w.a1face === "z+"){ var L = 2*Math.max(w.half[0], w.half[2]);   // the shop front: a striped awning over the window
@@ -1197,7 +1198,7 @@
   MEMBERS.g7uPtCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_PT, hide:true, shatter:3.5 });
   MATS.g7uPtCore = MATS.concrete || MATS.bk;
   V5_PARTS.g7uPilotis = function(P){
-    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.xch ? K27 : P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
     // U-83 L23 (P.curt): P.gx x P.gz ground columns (default 2 x 3), the same grid of core columns per section, deck split P.split
     var nxc = P.gx || 2, nzc = P.gz || 3, sx = 2*hx, sz = 2*hz, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
     var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", KP.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
@@ -1240,6 +1241,7 @@
     if(P.civic){ civicCrown(rf, y, sx, sz, P.cor || 2.8, K24); bgSet(n0, bg0); if(P.steps) civicSteps(P, hx, hz, bg0 + 5); return { w:sx + 2 + (P.steps ? 2*P.steps[0] : 0), d:sz + 2 }; }
     if(P.office){ civicCrown(rf, y, sx, sz, 1.2, K24o); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }
     if(P.tram){ tramCrown(rf, y, sx, sz, P.tank || [6.2, 8.0]); bgSet(n0, bg0); drums(P); return { w:sx + 2, d:sz + 2 }; }   // U-83 L25
+    if(P.xch){ xchCrown(rf, y, sx, sz, P, ns + 1); bgSet(n0, bg0); return { w:sx + (P.ov != null ? P.ov : 5.0) + 2, d:sz + 2 }; }   // U-83 L27
     if(P.harb){ harbCrown(rf, y, sx, sz, P, ns + 1); bgSet(n0, bg0); var ov2 = P.ov != null ? P.ov : 1.5; return { w:sx + 2*ov2 + 1, d:sz + 2*ov2 + 1 }; }   // U-83 L26
     kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
     railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
@@ -1484,6 +1486,41 @@
       for(var r = 1; r < nr; r++){ var u = -L/2 + r*L/nr;
         [1, -1].forEach(function(s){ kd(b, "ibox", K26.rib, c[0] + (X ? u : s*(W/2 + 0.02)), cy, c[1] + (X ? s*(W/2 + 0.02) : u), X ? 0.08 : 0.05, 2.3, X ? 0.05 : 0.08); }); }
       kd(b, "box", K26.rib, c[0], cy + 1.25, c[1], c[2] + 0.06, 0.08, c[3] + 0.06); } }); }
+
+  // ==================================================================================================================
+  // U27 · Crown Exchange (slot 27, U-83 lô L26-30: on the ground, concrete + glass, normal, catalog U-99 #08 "a big light block in front
+  // vs a small core" + #11 "a heavy top off centre"): a 64 m concrete exchange tower X (g7uPilotis P.xch: 9 x 10 m on 2 x 2 bare concrete
+  // columns 8 m high, fin grid, a solid concrete crown 10 m high that overhangs P.ov 5 m on +x: one member with real mass, so the
+  // tower's centre of mass leans +x) tips +x along a wide low glass hall G (g7uBrickHouse P.glz: brittle walls dressed as glass) and
+  // clips the annex A (g7uPilotis P.office). Spec unity/levels-gd/U27 (PA1). No real names, no copied landmark, no letters.
+  // ==================================================================================================================
+  var K27 = { col:0x94A3B8, colD:0x7F8792, colT:0xA8B0BA, body:0xD6D3CD, lite:0xE7E5E0, hole:0x334155, glass:0x456E8D,
+    crown:0x9CA3AF, crownD:0x64748B, slit:0x334155, hall:0x7DD3FC, hallD:0x0284C7, frame:0xCBD5E1 };
+  // the crown: solid concrete (CROWN_D x the concrete density; the shaft core is CORE_PT 0.16) -> about 45 % of X, top-heavy and off centre
+  var CROWN_D = 0.4;
+  MEMBERS.g7uXcCrown = Object.assign({}, MEMBERS.g7uPtCore, { density:conD*CROWN_D, hide:true, shatter:3.5 }); MATS.g7uXcCrown = MATS.g7uPtCore;
+  // rf = the top core section, y = its top; the member spans the shaft plus ov on +x (its centre ov/2 off the shaft axis, still over it)
+  function xchCrown(rf, y, sx, sz, P, fl){ var ov = P.ov != null ? P.ov : 5.0, ch = P.ch || 10.0, wx = sx + ov, cx = ov/2, K = K27;
+    var cr = mem("g7uXcCrown", cx, y + ch/2, 0, wx - 0.02, ch - 0.02, sz - 0.02, fl, null, null, K.crown);
+    cr.hp = cr.hp0 = cr.hp*(P.chp || 8);
+    kd(cr, "box", K.crown, cx, y + ch/2 + 0.4, 0, wx, ch - 0.8, sz);                                                                    // the solid block
+    kd(cr, "box", K.crownD, cx, y + 0.4, 0, wx + 0.3, 0.8, sz + 0.3);                                                                    // dark base band (reads the overhang)
+    kd(cr, "box", K.lite, cx, y + ch - 0.25, 0, wx + 0.4, 0.5, sz + 0.4);                                                                // coping
+    // tall window slits on every face (decor), ~1.5 m apart
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], L = X ? sz : wx, e = X ? (f[0] > 0 ? cx + wx/2 : cx - wx/2) : f[1]*sz/2, n = Math.max(3, Math.round(L/1.5));
+      for(var m = 0; m < n; m++){ var u = -L/2 + (m + 0.5)*L/n;
+        kd(cr, "ibox", K.slit, X ? e + f[0]*0.04 : cx + u, y + ch/2 + 0.3, X ? u : e + f[1]*0.04, X ? 0.08 : 0.42, ch - 3.0, X ? 0.42 : 0.08); } });
+    kd(cr, "box", K.colT, cx - 2.0, y + ch + 0.6, -1.5, 3.2, 1.2, 3.0);                                                                  // plant box
+    kd(cr, "icyl", K.crownD, cx + 2.5, y + ch + 1.5, 1.5, 0.25, 3.0, 0.25);                                                              // mast
+    kd(cr, "sph", 0xEF4444, cx + 2.5, y + ch + 3.1, 1.5, 0.3, 0.3, 0.3);                                                                 // warning light
+    return cr; }
+  // glass hall walls (g7uBrickHouse P.glz): each wall member wears a sky-blue pane, white mullions every ~1.5 m and a sill (decor);
+  // the piers wear a plain concrete casing (P.tp) instead of the stone quoins
+  function glzF(st, P){ var K = K27;
+    st.walls.forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1], n = Math.max(2, Math.round(L/1.5));
+      onF(w, "box", P.gc || K.hall, 0, 0.1, L - 0.1, hh - 0.5, 0.06);
+      for(var m = 1; m < n; m++) onF(w, "box", K.frame, -L/2 + m*L/n, 0.1, 0.12, hh - 0.5, 0.12);
+      onF(w, "box", K.hallD, 0, -hh/2 + 0.3, L, 0.4, 0.14); onF(w, "box", K.frame, 0, hh/2 - 0.15, L, 0.3, 0.14); }); }
 
   // ==================================================================================================================
   // U12 · Tiered Pagoda (slot 12, U-83 / U-76: on the ground, brick + timber, normal level): a five-tier pagoda (cream plastered brick
