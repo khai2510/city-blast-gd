@@ -82,6 +82,9 @@ namespace CityBlast
         int curSeed;
         bool pendingSimSync;
 
+        // Optional Before/After review preview toggles (default false in production; used for U-77g / U-99a side-by-side capture)
+        public static bool PreviewLegacyU77g;
+
         // Public diagnostic counts (U-56 props, U-95 upgraded glass windows, U-23/L19 Safety Net 3D fences)
         public int PropCount { get; private set; }
         public int LastWindowPaneCount { get; private set; }
@@ -378,6 +381,65 @@ namespace CityBlast
 
             Vector3 barScale = alongX ? new Vector3(len + 0.04f, 0.11f, 0.15f) : new Vector3(0.15f, 0.11f, len + 0.04f);
             AddNetBox(vis.transform, "warnBar", new Vector3(0f, h * 0.5f - 0.16f, 0f), barScale, matNetBar);
+
+            // U-77g: Visual-only corner flank wings & hi-vis safety beacon poles at both fence ends so Safety Net reads clearly
+            // from opening camera angle q0 even when the middle of the 2.4 m fence sits behind the blue keep building (0 collider changes).
+            if (!PreviewLegacyU77g)
+            {
+                float wingLen = 1.65f;
+                float poleH = h + 3.60f;
+                float poleMidY = -h * 0.5f + poleH * 0.5f;
+                float poleTopY = -h * 0.5f + poleH;
+                var wingSheetMesh = BuildNetQuadMesh(wingLen, sheetH, alongX);
+                ownedNetMeshes.Add(wingSheetMesh);
+                for (int sideSign = -1; sideSign <= 1; sideSign += 2)
+                {
+                    var wingPivot = new GameObject(sideSign < 0 ? "wingL" : "wingR");
+                    wingPivot.transform.SetParent(vis.transform, false);
+                    wingPivot.transform.localPosition = alongX
+                        ? new Vector3(sideSign * len * 0.5f, 0f, 0f)
+                        : new Vector3(0f, 0f, sideSign * len * 0.5f);
+                    // Slight inward cant (24 deg) wraps the flank around the keep perimeter cleanly from both q0 & rotated angles
+                    wingPivot.transform.localRotation = Quaternion.Euler(0f, sideSign * 24f, 0f);
+
+                    Vector3 wingMid = alongX
+                        ? new Vector3(sideSign * wingLen * 0.5f, 0f, 0f)
+                        : new Vector3(0f, 0f, sideSign * wingLen * 0.5f);
+                    Vector3 wingTip = alongX
+                        ? new Vector3(sideSign * wingLen, 0f, 0f)
+                        : new Vector3(0f, 0f, sideSign * wingLen);
+
+                    var wSheet = new GameObject("wingSheet");
+                    wSheet.transform.SetParent(wingPivot.transform, false);
+                    wSheet.transform.localPosition = wingMid + new Vector3(0f, 0.02f, 0f);
+                    wSheet.AddComponent<MeshFilter>().sharedMesh = wingSheetMesh;
+                    var wMr = wSheet.AddComponent<MeshRenderer>();
+                    wMr.sharedMaterial = matNetMesh;
+                    wMr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    wMr.receiveShadows = false;
+
+                    Vector3 wTopScale = alongX ? new Vector3(wingLen + 0.08f, 0.11f, 0.13f) : new Vector3(0.13f, 0.11f, wingLen + 0.08f);
+                    AddNetBox(wingPivot.transform, "wingTopRail", wingMid + new Vector3(0f, h * 0.5f - 0.03f, 0f), wTopScale, matNetPost);
+                    Vector3 wBarScale = alongX ? new Vector3(wingLen + 0.04f, 0.11f, 0.15f) : new Vector3(0.15f, 0.11f, wingLen + 0.04f);
+                    AddNetBox(wingPivot.transform, "wingWarnBar", wingMid + new Vector3(0f, h * 0.5f - 0.16f, 0f), wBarScale, matNetBar);
+                    Vector3 wCurbScale = alongX ? new Vector3(wingLen + 0.08f, 0.14f, 0.18f) : new Vector3(0.18f, 0.14f, wingLen + 0.08f);
+                    AddNetBox(wingPivot.transform, "wingCurb", wingMid + new Vector3(0f, -h * 0.5f + 0.07f, 0f), wCurbScale, matNetPost);
+
+                    // Tall slender hi-vis corner beacon pole + amber safety finial + safety-orange pennant flag visible past keep silhouette
+                    AddNetBox(wingPivot.transform, "beaconPole", wingTip + new Vector3(0f, poleMidY, 0f), new Vector3(0.15f, poleH, 0.15f), matNetPost);
+                    AddNetBox(wingPivot.transform, "beaconSleeve", wingTip + new Vector3(0f, h * 0.5f + 1.05f, 0f), new Vector3(0.21f, 0.62f, 0.21f), matNetBar);
+                    AddNetBox(wingPivot.transform, "beaconCap", wingTip + new Vector3(0f, poleTopY + 0.12f, 0f), new Vector3(0.32f, 0.24f, 0.32f), matNetCap);
+
+                    float flagW = 1.25f;
+                    Vector3 flagOff = alongX
+                        ? new Vector3(-sideSign * (flagW * 0.5f + 0.05f), poleTopY - 0.44f, 0f)
+                        : new Vector3(0f, poleTopY - 0.44f, -sideSign * (flagW * 0.5f + 0.05f));
+                    Vector3 flagScale = alongX ? new Vector3(flagW, 0.68f, 0.09f) : new Vector3(0.09f, 0.68f, flagW);
+                    AddNetBox(wingPivot.transform, "flagBody", wingTip + flagOff, flagScale, matNetBar);
+                    Vector3 stripeScale = alongX ? new Vector3(flagW * 0.96f, 0.20f, 0.12f) : new Vector3(0.12f, 0.20f, flagW * 0.96f);
+                    AddNetBox(wingPivot.transform, "flagStripe", wingTip + flagOff, stripeScale, matNetCap);
+                }
+            }
         }
 
         void AddNetBox(Transform parent, string name, Vector3 localPos, Vector3 scale, Material mat)
@@ -479,14 +541,18 @@ namespace CityBlast
                 bool isL7 = hasL7 && l7.Contains(m.def.key);
                 float dmgFrac = Mathf.Clamp01(1f - m.hp / maxHp);
                 if (dmgFrac < (isL7 ? 0.05f : 0.12f)) continue;
+                // U-77g: Keep crisp full-contrast cracks on layer7 piers (L18), attenuate normal brick/slab/pier cracks to ~0.55x so facades stay clean
                 float visCrack = isL7
-                    ? Mathf.Clamp01(0.42f + dmgFrac * 1.15f)
-                    : Mathf.Clamp01(0.26f + dmgFrac * 1.10f);
-                if (layer7CrackApplied.TryGetValue(m, out float prev) && Mathf.Abs(prev - visCrack) < 0.05f)
+                    ? Mathf.Clamp01(0.44f + dmgFrac * 1.15f)
+                    : (PreviewLegacyU77g
+                        ? Mathf.Clamp01(0.26f + dmgFrac * 1.10f)
+                        : Mathf.Clamp01(0.14f + dmgFrac * 0.42f));
+                if (layer7CrackApplied.TryGetValue(m, out float prev) && Mathf.Abs(prev - visCrack) < 0.04f)
                     continue;
                 layer7CrackApplied[m] = visCrack;
                 if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
                 var mrs = m.go.GetComponentsInChildren<MeshRenderer>(false);
+                float charScale = isL7 ? 0.32f : (PreviewLegacyU77g ? 0.28f : 0.17f);
                 for (int r = 0; r < mrs.Length; r++)
                 {
                     var kr = mrs[r];
@@ -494,7 +560,7 @@ namespace CityBlast
                     if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") continue;
                     kr.GetPropertyBlock(crackMpb);
                     Color baseCol = kr.sharedMaterial.color;
-                    crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), (isL7 ? 0.32f : 0.28f) * visCrack));
+                    crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), charScale * visCrack));
                     crackMpb.SetFloat("_Crack", visCrack);
                     kr.SetPropertyBlock(crackMpb);
                 }

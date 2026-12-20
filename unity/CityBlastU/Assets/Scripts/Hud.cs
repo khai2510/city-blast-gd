@@ -949,24 +949,34 @@ namespace CityBlast
             var c = UI.Img("fly", UI.root, "ic-coin-gold");
             c.type = UnityEngine.UI.Image.Type.Simple; c.preserveAspect = true; c.raycastTarget = false;
             c.rectTransform.sizeDelta = new Vector2(30, 30);
+            bool trackHudFx = root != null && target == coinPill;
+            if (trackHudFx) fxLayers.Add(c.gameObject);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, screenFrom, null, out var p0);
             var wTo = target.TransformPoint(target.rect.center);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, RectTransformUtility.WorldToScreenPoint(null, wTo), null, out var p1);
             var mid = (p0 + p1) * 0.5f + new Vector2(UnityEngine.Random.Range(-40f, 40f), 60f);
-            UI.Run(FlyRun(c, p0, mid, p1, onHit));
+            var co = UI.Run(FlyRun(c, target, trackHudFx, p0, mid, p1, onHit));
+            if (trackHudFx) fxCoros.Add(co);
         }
 
-        IEnumerator FlyRun(UnityEngine.UI.Image c, Vector2 a, Vector2 b, Vector2 d, Action onHit)
+        IEnumerator FlyRun(UnityEngine.UI.Image c, RectTransform target, bool trackHudFx, Vector2 a, Vector2 b, Vector2 d, Action onHit)
         {
+            var go = c != null ? c.gameObject : null;
             yield return UI.Tween(0.42f, x =>
             {
                 if (c == null) return;
+                if (target == null)
+                {
+                    Destroy(c.gameObject);
+                    return;
+                }
                 float u = 1 - x;
                 c.rectTransform.anchoredPosition = u * u * a + 2 * u * x * b + x * x * d;
                 c.transform.localScale = Vector3.one * Mathf.Lerp(1f, 0.7f, x);
             });
+            if (trackHudFx && go != null) fxLayers.Remove(go);
             if (c != null) Destroy(c.gameObject);
-            onHit?.Invoke();
+            if (target != null) onHit?.Invoke();
         }
     }
 

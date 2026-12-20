@@ -248,7 +248,8 @@ Shader "CityBlast/HybridCasualToy"
                 albedo = min(albedo * (1.0 + 0.085 * innerChamfer * saturate(n.y * 0.5 + 0.65)), fixed3(1.0, 1.0, 1.0));
                 albedo *= lerp(fixed3(1.0, 1.0, 1.0), aoTint * 0.64, 0.27 * edgeCrease);
 
-                // U-43 / layer7 & concrete damage: world-space structural fracture + chipped corner overlay (0 cost when _Crack == 0, 100% instanced)
+                // U-43 / U-77g / layer7 & concrete damage: world-space structural fracture + chipped corner overlay (0 cost when _Crack == 0, 100% instanced)
+                // Restrained hairline fractures on regular blocks (_Crack <= 0.58) vs bold structural splits on heavy/layer7 piers (_Crack >= 0.70)
                 half crackAmt = UNITY_ACCESS_INSTANCED_PROP(Props, _Crack) * blockMask;
                 if (crackAmt > 0.01)
                 {
@@ -261,16 +262,18 @@ Shader "CityBlast/HybridCasualToy"
                     float jag3 = sin((p2.x + p2.y) * 9.5) * 0.10;
                     float c3 = abs(frac(p2.y * 0.85 - p2.x * 0.25 + jag3) - 0.5);
                     float dMin = min(min(c1, c2), c3 * 1.30);
-                    float lineCore = (1.0 - smoothstep(0.022, 0.068, dMin)) * saturate(crackAmt * 1.30);
-                    float chipRim = smoothstep(0.052, 0.088, dMin) * (1.0 - smoothstep(0.088, 0.155, dMin)) * crackAmt;
-                    float soot = (1.0 - smoothstep(0.03, 0.26, dMin)) * 0.46 * crackAmt;
+                    float boldK = smoothstep(0.56, 0.78, crackAmt);
+                    float lineW = lerp(0.048, 0.068, boldK);
+                    float lineCore = (1.0 - smoothstep(0.016, lineW, dMin)) * saturate(crackAmt * lerp(1.05, 1.32, boldK));
+                    float chipRim = smoothstep(lineW * 0.76, lineW * 1.28, dMin) * (1.0 - smoothstep(lineW * 1.28, 0.155, dMin)) * crackAmt;
+                    float soot = (1.0 - smoothstep(0.03, 0.24, dMin)) * lerp(0.24, 0.46, boldK) * crackAmt;
                     // Chipped masonry edge highlight near pier corners so damage reads clearly at 393 px behind foreground blocks (test-20261219-2125 §4 & U21 §8)
                     float cornerJ = 0.07 * sin(p2.y * 11.0 + p2.x * 7.5);
-                    float edgeChip = (1.0 - smoothstep(0.02, 0.22 + cornerJ, dEdge)) * edgeFade * isBoxFace * crackAmt;
-                    float edgeNotch = (1.0 - smoothstep(0.01, 0.09 + cornerJ * 0.5, dEdge)) * edgeFade * isBoxFace * crackAmt;
-                    albedo = lerp(albedo, albedo * fixed3(0.54, 0.48, 0.44), saturate(soot + edgeNotch * 0.42));
-                    albedo = min(albedo * (1.0 + 0.38 * chipRim + 0.24 * edgeChip * (1.0 - edgeNotch)), fixed3(1.0, 1.0, 1.0));
-                    albedo = lerp(albedo, fixed3(0.09, 0.08, 0.07), saturate(lineCore * 0.94 + edgeNotch * 0.38));
+                    float edgeChip = (1.0 - smoothstep(0.02, 0.20 + cornerJ, dEdge)) * edgeFade * isBoxFace * crackAmt;
+                    float edgeNotch = (1.0 - smoothstep(0.01, 0.08 + cornerJ * 0.5, dEdge)) * edgeFade * isBoxFace * crackAmt;
+                    albedo = lerp(albedo, albedo * fixed3(0.56, 0.50, 0.46), saturate(soot + edgeNotch * lerp(0.24, 0.42, boldK)));
+                    albedo = min(albedo * (1.0 + lerp(0.22, 0.38, boldK) * chipRim + lerp(0.14, 0.24, boldK) * edgeChip * (1.0 - edgeNotch)), fixed3(1.0, 1.0, 1.0));
+                    albedo = lerp(albedo, fixed3(0.09, 0.08, 0.07), saturate(lineCore * lerp(0.68, 0.94, boldK) + edgeNotch * lerp(0.22, 0.38, boldK)));
                 }
 
                 // Sunlit hybrid-casual lighting: clean 3-tone value separation on blocks, balanced ground exposure
