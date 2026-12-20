@@ -782,4 +782,68 @@ const U23 = {
   pad: { dx: 0, dz: 2, r: 19 },
   u42: { legs: ['G'], other: true, occInfo: 'L23: G z+ [0] / [1] hide behind the shop block B and the z- row behind the z+ row (by design: the lesson pair z+ [2] / [3] shows)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23 };
+// U-83 L24 Civic Steps (spec unity/levels-gd/U24, PA1; HARD, catalog U-99 #04 "weak side hidden, turn the camera" + #03 "a shield in
+// front"; 24 TNT). A 60 m concrete town-hall tower C on 3 x 4 concrete columns (10 x 14 m): its x+ front is a wide stone stair plinth S
+// (part of C, own bond group) over the x+ columns, its z+ / z- / x+ ground faces are walled (decor riding the columns), only the x- back
+// shows its four bare columns. Two NEIGHBOUR columns of one row in one blast tip it that way (stiff-tip reach 1.1, pierTnt 3 = 6 TNT:
+// the spec's "BaseRule n 3" does not exist on the web, as L22 F / L23). x- pair: it falls back across the two office blocks O1, O2 (an
+// alley between them lines up with the middle x- columns [1] / [2]); z+ pair (the side the opening view shows): it falls +z into the
+// empty street and O1 + O2 still stand (a near loss: they need their own TNT). C:x- floor 0 = the x- column row, z descending ([0] z+).
+const U24w1 = [['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 2], ['tnt', 'C:x-', 0, 2], ['tnt', 'C:x-', 0, 2]];
+const U24o = (f, i) => [['tnt', f, 0, i], ['tnt', f, 0, i], ['tnt', f, 0, i]];
+const U24w2 = U24o('O1:x-', 0).concat(U24o('O1:x-', 1), U24o('O2:x-', 0), U24o('O2:x-', 1));
+const U24 = {
+  name: 'Civic Steps', bp: 'U24', slot: 24, tier: 'H', f: 9, kind: 'scene', hero: 'C,O1,O2', heroId: 'U-U24', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { C: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 3 }, O1: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
+    O2: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and stone, hard, weak side hidden: a 60 m concrete town-hall tower behind a stone stair plinth, walled on the faces you see; its bare columns are on the back, turn round, two neighbours there and it falls back across two office blocks',
+  parts: [
+    { id: 'C', kind: 'g7uPilotis', x: 3, z: 0, hx: 5.0, hz: 7.0, gh: 7.0, hs: 57.0, ns: 6, gx: 3, gz: 4, split: [1, 2], civic: 1, cor: 2.8, steps: [6.0, 9.0, 10.0, 3], bg0: 291 },
+    { id: 'O1', kind: 'g7uPilotis', x: -12.5, z: 0, hx: 3.5, hz: 3.5, gh: 4.5, hs: 18.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 301 },
+    { id: 'O2', kind: 'g7uPilotis', x: -9.0, z: 7.5, hx: 3.5, hz: 3.5, gh: 4.5, hs: 16.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 306 }
+  ],
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Not yet. Look round the back!',
+  ftip: 'The strong side faces you. Go round the back.',
+  sol: U24w1.concat(U24w2), solW: [U24w1, U24w2],
+  pad: { dx: -0.5, dz: 0, r: 19 },
+  u42: { legs: ['C'], other: true, occInfo: 'L24: the lesson columns are on the hidden x- back (turn the view, by design); the x+ row is under the stone steps' }
+};
+// U-83 L25 Tram Depot (spec unity/levels-gd/U25, PA1; teaches the red drums (Economy intro "barrels" at 25, noForce); rest level after
+// the L24 hard; 22 TNT, sample with drums 8-10). A 62 m concrete clock tower D on 2 x 2 bare columns (10 m, pierTnt 2) with two pairs of
+// red drums (the web's tank prop, 1.6 x 2.0 m to read at 393 px: U25 art r >= 1.1 overlapped its own cluster spacing) 0.6 m off its x+
+// columns; one TNT on each x+ column sets its pair off and the drums finish the column: it tips +x onto the brick tram shed Y.
+// Without the drums it is the L21 lesson (2 TNT a column), still a win (noForce). R, the rail house on +z, has a third pair by its
+// x+ z+ pier (weak-tip: one pier and it goes +z into the street).
+// Off the spec plan (Lead to know): Y 10 x 8.5 m at (10.5, -2.75) and R 9 x 6 m at (-5.5, 11) instead of 12 x 16 at (7, -2) /
+// 12 x 6 at (-6, 12): at the opening 45° view the spec's Y hid D's x+ z- column and its drums, R hid the x+ z+ column (occ45 'web'),
+// and R's far corner was 19.2 m from the origin (> 17.7). Y is brittle (g7uGwPier, as L19 / L23): crushed to rubble, no base rule
+// (its L.base entry is unused). The drums are D's / R's props (bid D / R; the base rule and the score skip props).
+// D:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-. R:z+ floor 0 = the z+ pier row, x ascending: [1] = by the drums.
+const U25w1 = [['tnt', 'D:x+', 0, 0], ['tnt', 'D:x+', 0, 1], ['tnt', 'R:z+', 0, 1]];
+const U25w2 = [['tnt', 'Y:z+', 0, 0], ['tnt', 'Y:z+', 0, 1]];
+const U25 = {
+  name: 'Tram Depot', bp: 'U25', slot: 25, tier: 'T', f: 9, kind: 'scene', hero: 'D,Y,R', heroId: 'U-U25', teaches: 'barrels',
+  target: 0.85, yaw: 0, d: 1,
+  wslv: 1,   // the web has an old level named "Tram Depot" (main/wslv.js tunes it by name): skip that tune, as L22
+  base: { D: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 2 }, Y: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    R: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and brick, teaches red drums: a 62 m concrete clock tower with a water tank on bare columns, red fuel drums by its columns, a brick tram shed with a sawtooth roof where it falls and a rail house with its own drums',
+  parts: [
+    { id: 'D', kind: 'g7uPilotis', x: -8, z: 0, hx: 4.5, hz: 4.5, gh: 10.0, hs: 52.0, ns: 5, gx: 2, gz: 2, pw: 1.4, tram: 1, tank: [6.2, 8.0], bg0: 311,
+      drums: [[5.9, 4.65], [5.9, 2.95], [5.9, -2.95], [5.9, -4.65]], dd: 1.6, dh: 2.0 },
+    { id: 'Y', kind: 'g7uBrickHouse', brittle: 1, x: 10.5, z: -2.75, hx: 5.0, hz: 4.25, fh: 6.0, ns: 2, saw: 3, sawH: 3.6, bg: 316, tw: 0xBA4F37 },
+    { id: 'R', kind: 'g7uBrickHouse', x: -5.5, z: 11, hx: 4.5, hz: 3.0, fh: 5.0, ns: 2, rh: 5, bg: 317, tw: 0xC97254, rc: 0x8C3424, rcD: 0x6E2A1C,
+      drums: [[3.2, 4.4], [4.9, 4.4]], dd: 1.6, dh: 2.0 }
+  ],
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Red drums blow big!',
+  ftip: 'Red drums blow big. Put one TNT by them.',
+  sol: U25w1.concat(U25w2), solW: [U25w1, U25w2],
+  pad: { dx: 0, dz: 2, r: 19 },
+  u42: { legs: ['D', 'R'], other: true, occInfo: 'L25: the x- columns of D hide behind its x+ row (by design: the lesson pair and the drums show)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25 };
