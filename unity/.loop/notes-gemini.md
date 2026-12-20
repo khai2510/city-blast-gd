@@ -1,3 +1,16 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 19:55 (`U-114` + `U-85d` + `U-43` L24/L25)
+
+## Đã hoàn thành trong lượt GO build (3 mã U đúng trần lượt)
+1. **`U-114` (`3ba80333`):** chốt báo cáo nghiên cứu haptic iPhone (`reports/research-20261220-u114.md`, 0 sửa code) → `done` trong `QUEUE.md`, ghi `DAILY.md` & `NEEDS_REVIEW.md` chờ Supervisor gửi Khai bàn hướng.
+2. **`U-85d` (`3ba80333`):** đồng bộ trọn bộ chọn combo âm thanh `22` action × `6` phương án = `132` WAV + `index.html` (`2.49 MB`) sang `unity/.loop/run/sfx-picker/` → `awaiting Khai pick` trong `QUEUE.md`, ghi `DAILY.md` & `NEEDS_REVIEW.md` chờ Supervisor đăng artifact.
+3. **`U-43` (L24 `Civic Steps` + L25 `Tram Depot`, `CityBackdrop.cs` + `Fx.cs` + `Overlays.cs`) & `U-51`/`U-59`:** skin gộp L24 (`24.5/25`, `232` ô `WindowGlass`, `Fx.Stone` `g7uStep`, 4 cột mặt sau `−x` sáng trên sảnh tối `#2B3542`) + L25 (`25.0/25`, `119` ô `WindowGlass` gồm 3 giếng trời `largeCurtain`, xưởng `Y` gạch đất nung, bể nước thép `#5B6B7D`, bỏ câu gợi ý thẻ `NEW: BARRELS`), khung PASS 0 px lệch, `14/14` shader sạch, hồi quy L1–L5 5/5 WIN, `0` lỗi Console, 8 ảnh tại `unity/mac-shots/u43-L24-L25/`, báo cáo `reports/research-20261220-u43-L24-L25.md`.
+
+## Kế hoạch lượt PREP / GO build kế tiếp
+- **Trong GO build kế tiếp (sau khi `U-43` L24/L25 PASS):** chạy trọn gói kết thúc Lô 5 (`L21–L25`): **`U-45` chơi thử mù 3 trình độ L22–L25** (`metrics/runs.csv`) + **`U-77-L21-25` Tester UX/UI Lô 5** (chơi thật L21→L25 từ Home trên bản art hoàn thiện, `reports/uxtest-20261220-L21-25.md` + ảnh) + **Curve Review Lô 5 `L21–L25`**!
+- **Trong PREP kế tiếp (nếu có phiếu `U26..U30/1-GD-SPEC.md`):** vẽ ngay bản vẽ 3 PA P2 (`gate0.py`) mở khoá lô cuối `L26–L30`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-20 18:18 (`U-100e` + `U-113` + `U-43` L22/L23)
 
 ## Đã hoàn thành trong lượt GO build (3 mã U đúng trần lượt)

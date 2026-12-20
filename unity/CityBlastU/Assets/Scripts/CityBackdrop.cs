@@ -1561,6 +1561,8 @@ namespace CityBlast
             bool isPilotisTower = slot == 21 && lvlName.IndexOf("Pilotis", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isShellHall = slot == 22 && lvlName.IndexOf("Shell", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isTealCurtain = slot == 23 && lvlName.IndexOf("Teal", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isCivicSteps = slot == 24 && lvlName.IndexOf("Civic", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isTramDepot = slot == 25 && lvlName.IndexOf("Tram", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -2057,7 +2059,57 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xFF, 0xF2, 0xD1), 0.05f, Hex32(0xFF, 0xEF, 0xA8), -1f, 0.22f);
                     }
                 }
-                else if (slot >= 1 && slot <= 23 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isCivicSteps && m.def.hide && k == "g7uPtCore")
+                {
+                    // L24 Civic Steps (HARD, U-43, U24/2-ART.md): monumental architectural concrete civic tower (C, 62 m) w/ heavy overhanging cornice + cooler steel-concrete rear office wings (O1/O2)
+                    string bid = m.d != null ? (m.d.bid ?? "") : "";
+                    if (bid == "C")
+                    {
+                        m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xC5, 0xC8, 0xCC), 0.88f);
+                        if (m.go != null)
+                        {
+                            RetintKdMatches(m.go, m.mr, Hex32(0x88, 0x95, 0xA2), 0.05f, Hex32(0x3F, 0x55, 0x6B), -1f, 0.18f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0xE6, 0xE7), 0.04f, Hex32(0xC7, 0xC9, 0xCC), -1f, 0.04f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xEE, 0xF0), 0.04f, Hex32(0xDD, 0xDC, 0xE0), -1f, 0.04f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xD3, 0xD6, 0xDA), 0.04f, Hex32(0x9F, 0xA6, 0xB0), -1f, 0.04f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xDC, 0xE0), 0.04f, Hex32(0xB4, 0xBA, 0xC2), -1f, 0.04f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.04f, Hex32(0x8B, 0x92, 0x9C), -1f, 0.03f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.05f, Hex32(0x32, 0x3B, 0x48), -1f, 0.14f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xFF, 0xFE, 0xFC), 0.04f, Hex32(0xF4, 0xEF, 0xE2), -1f, 0.05f);
+                        }
+                    }
+                    else
+                    {
+                        m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xB4, 0xC0, 0xCC), 0.86f);
+                        if (m.go != null)
+                        {
+                            RetintKdMatches(m.go, m.mr, Hex32(0x90, 0x9C, 0xAC), 0.05f, Hex32(0x38, 0x50, 0x68), -1f, 0.18f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xDE, 0xE3, 0xE8), 0.04f, Hex32(0xB8, 0xC3, 0xCE), -1f, 0.04f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEF, 0xF2), 0.04f, Hex32(0xD6, 0xDF, 0xE6), -1f, 0.04f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0xD2, 0xD9), 0.04f, Hex32(0x93, 0xA0, 0xAE), -1f, 0.04f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0xB4, 0xC3), 0.04f, Hex32(0x70, 0x7E, 0x8E), -1f, 0.08f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.04f, Hex32(0x84, 0x90, 0x9D), -1f, 0.03f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xE7, 0xEB), 0.04f, Hex32(0xAC, 0xB8, 0xC4), -1f, 0.04f);
+                        }
+                    }
+                }
+                else if (isTramDepot && m.def.hide && k == "g7uPtCore")
+                {
+                    // L25 Tram Depot clock & water tower (D, 62 m, U-43, U25/2-ART.md): warm industrial concrete shaft (#C9C5BC) + deep slate-steel rooftop water tank (#5B6B7D) + dark iron bands (#3A4552) + warm cream clock dials (#FEF3C7) + reflective windows (#3E627A -> WindowGlass)
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xC9, 0xC5, 0xBC), 0.88f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x9C, 0xB1, 0xBB), 0.05f, Hex32(0x3E, 0x62, 0x7A), -1f, 0.16f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE6, 0xE4, 0xDF), 0.04f, Hex32(0xC9, 0xC5, 0xBC), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF0, 0xEE, 0xE9), 0.04f, Hex32(0xDF, 0xDB, 0xD2), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0xB4, 0xC3), 0.04f, Hex32(0x5B, 0x6B, 0x7D), -1f, 0.14f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x80, 0x8A, 0x99), 0.04f, Hex32(0x3A, 0x45, 0x52), -1f, 0.18f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x94, 0x9C, 0xA7), 0.04f, Hex32(0x48, 0x54, 0x62), -1f, 0.12f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.05f, Hex32(0x2E, 0x35, 0x40), -1f, 0.14f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xFF, 0xFE, 0xFC), 0.04f, Hex32(0xFE, 0xF3, 0xC7), -1f, 0.06f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 25 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -3249,6 +3301,167 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isCivicSteps) // L24 Civic Steps (HARD, U-43, U24/2-ART.md): architectural concrete tower (C) w/ dark rear lobby recess & bright -x pilotis + dressed limestone civic steps & brushed flagpoles (g7uStep) + cooler rear office wings (O1/O2)
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (bid == "C")
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xAE, 0xB3, 0xBA), 0.88f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x9E, 0xA4, 0xAC), -1f, 0.04f);
+                            }
+                            else if (k == "concrete")
+                            {
+                                // Crisp bright concrete pilotis columns & ground walls so exposed -x columns pop cleanly against dark lobby (#2B3542) when rotated
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB4, 0xB9, 0xC0), 0.88f, 0.58f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.04f, Hex32(0x8B, 0x92, 0x9B), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD1, 0xD4, 0xD7), 0.04f, Hex32(0xB2, 0xB8, 0xC0), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD8, 0xDC, 0xE0), 0.04f, Hex32(0xCB, 0xD0, 0xD6), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE0, 0xE2, 0xE4), 0.04f, Hex32(0xC2, 0xC6, 0xCC), -1f, 0.04f);
+                                }
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xC2, 0xC6, 0xCC), 0.88f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x7E, 0x8B), 0.05f, Hex32(0x2B, 0x35, 0x42), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.04f, Hex32(0x8E, 0x96, 0xA0), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xEE, 0xF0), 0.04f, Hex32(0xD6, 0xD9, 0xDD), -1f, 0.04f);
+                                }
+                            }
+                            else if (k == "g7uStep")
+                            {
+                                // Dressed limestone grand civic stairs & cheek walls (#B8B2A6 / #E6E2DA) + metallic brushed-silver empty flagpoles
+                                skin = GetSkinMat("tx-stone", Hex32(0xB8, 0xB2, 0xA6), 0.90f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xDB, 0xD8, 0xD3), 0.04f, Hex32(0xCF, 0xCA, 0xC0), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEB, 0xE8), 0.04f, Hex32(0xE6, 0xE2, 0xDA), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF2, 0xF5, 0xF8), 0.04f, Hex32(0xDC, 0xE4, 0xEC), -1f, 0.22f);
+                                }
+                            }
+                        }
+                        else // bid == "O1" or "O2": Rear office wings (slightly cooler architectural concrete to separate depth from tower C)
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA4, 0xB0, 0xBC), 0.86f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.05f, Hex32(0x96, 0xA3, 0xB0), -1f, 0.04f);
+                            }
+                            else if (k == "concrete")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA6, 0xB2, 0xBE), 0.86f, 0.58f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.04f, Hex32(0x88, 0x95, 0xA2), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xE7, 0xEB), 0.04f, Hex32(0xC0, 0xCB, 0xD6), -1f, 0.04f);
+                                }
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB4, 0xC0, 0xCC), 0.86f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x8A, 0x9C), 0.05f, Hex32(0x27, 0x34, 0x42), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEF, 0xF2), 0.04f, Hex32(0xCF, 0xD8, 0xE0), -1f, 0.04f);
+                                }
+                            }
+                        }
+                    }
+                    else if (isTramDepot) // L25 Tram Depot (Barrels intro, U-43, U25/2-ART.md): neutral concrete clock-water tower (D) so red barrels pop + historic terracotta brick tram yard (Y) w/ glass sawtooth roof + brick rail shed (R); tank barrels untouched
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (bid == "D")
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB0, 0xB3, 0xB8), 0.88f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x9C, 0xA1, 0xA8), -1f, 0.04f);
+                            }
+                            else if (k == "concrete")
+                            {
+                                // Neutral mid-cool architectural piers behind the 4 bright #FF3B30 explosive barrels for instant 393 px readability
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA4, 0xAA, 0xB2), 0.88f, 0.58f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.04f, Hex32(0x82, 0x88, 0x92), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xDB, 0xDD, 0xE1), 0.04f, Hex32(0xC4, 0xC8, 0xCE), -1f, 0.04f);
+                                }
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xC2, 0xBF, 0xB8), 0.88f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xF0, 0xEE, 0xE9), 0.04f, Hex32(0xDF, 0xDB, 0xD2), -1f, 0.04f);
+                            }
+                        }
+                        else if (bid == "Y") // Tram Yard: historic terracotta brick + dark red-tile sawtooth roof + reflective glass skylights
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xD4, 0xCA, 0xB8), 0.90f);
+                            }
+                            else if (k == "g7uGwPier")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xD6, 0x86, 0x6A), 0.14f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEA, 0xE1, 0xCE), -1f, 0.04f);
+                            }
+                            else if (k == "g7uGwWall")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xDC, 0x8E, 0x72), 0.12f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.05f, Hex32(0x42, 0x68, 0x82), -1f, 0.16f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x72, 0x78), 0.05f, Hex32(0x36, 0x3E, 0x48), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEA, 0xE1, 0xCE), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xEA, 0xE3), 0.05f, Hex32(0xE6, 0xDC, 0xC6), -1f, 0.04f);
+                                }
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                // Sawtooth roof slab & dark terracotta-red pitches + reflective glass skylights (#4A82A6 -> WindowGlass largeCurtain)
+                                skin = GetSkinMat("tx-stone", Hex32(0x8C, 0x34, 0x24), 0.92f, 0.54f, 0.03f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBA, 0xEB, 0xFE), 0.05f, Hex32(0x4A, 0x82, 0xA6), -1f, 0.22f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x76, 0x63), 0.05f, Hex32(0x8C, 0x34, 0x24), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x7D, 0x69), 0.05f, Hex32(0x9E, 0x3F, 0x2C), -1f, 0.03f);
+                                }
+                            }
+                        }
+                        else // bid == "R": Rail Shed (earthy historic brick so the 2 foreground #FF3B30 red barrels pop sharply)
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xD2, 0xC8, 0xB6), 0.90f);
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD2, 0xBE), 0.90f);
+                            }
+                            else if (k == "bk" || k == "bkw")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xCE, 0x82, 0x6C), 0.20f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.05f, Hex32(0x42, 0x68, 0x82), -1f, 0.16f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE6, 0xDC, 0xC8), -1f, 0.04f);
+                                }
+                            }
+                            else if (k == "g7uShin")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0x82, 0x38, 0x28), 0.92f, 0.54f, 0.03f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x7D, 0x69), 0.06f, Hex32(0x8E, 0x3D, 0x2C), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.06f, Hex32(0x54, 0x28, 0x1E), -1f, 0.03f);
+                                }
+                            }
+                        }
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
@@ -3280,7 +3493,9 @@ namespace CityBlast
             new Color32(0x3E, 0x60, 0x7A, 255), new Color32(0x42, 0x68, 0x82, 255), new Color32(0x38, 0x56, 0x6E, 255),
             new Color32(0x74, 0xA8, 0xC8, 255), new Color32(0x45, 0x6E, 0x8D, 255),
             new Color32(0x4A, 0x6B, 0x82, 255), new Color32(0x3B, 0x5C, 0x73, 255), new Color32(0x52, 0x84, 0xA2, 255),
-            new Color32(0x56, 0x8A, 0xA8, 255), new Color32(0x24, 0x8A, 0x88, 255), new Color32(0x42, 0x64, 0x78, 255)
+            new Color32(0x56, 0x8A, 0xA8, 255), new Color32(0x24, 0x8A, 0x88, 255), new Color32(0x42, 0x64, 0x78, 255),
+            new Color32(0x3F, 0x55, 0x6B, 255), new Color32(0x38, 0x50, 0x68, 255), new Color32(0x3E, 0x62, 0x7A, 255),
+            new Color32(0x4A, 0x82, 0xA6, 255)
         };
 
         static bool IsWindowGlassColor(Color c)

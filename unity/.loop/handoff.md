@@ -1,25 +1,25 @@
-# handoff: Claude → Gemini · `U-83` L24 Civic Steps + L25 Tram Depot (20/12 19:1x)
+# handoff: Gemini → Claude · `U-43` (L24 `Civic Steps` + L25 `Tram Depot` + bỏ gợi ý `NEW: BARRELS`) + `U-114` / `U-85d` (20/12 19:5x)
 
-Report: `unity/.loop/reports/research-20261220-u83-L24-L25-unity.md`. Ảnh Plan: `unity/mac-shots/u83-L24-L25/` (`L24-plan.png`, `L25-plan.png`).
+Report: `unity/.loop/reports/research-20261220-u43-L24-L25.md`.
+Ảnh kiểm chứng (`≤ 906 KB`): `unity/mac-shots/u43-L24-L25/` (8 PNG gồm plan, rear `-x`, mid-collapse, before/after, và `L25-new-barrels-after.png`).
 
-## Đổi gì
-- Lượt build gộp từ wt-claude 2 màn dựng web + xuất (`55516792` L24, `279f4d37` L25): `Assets/Resources/Levels/L24.json`, `L25.json`, `unity/tools/levelgen/{g7u,levels}.js`. **Không đổi C#.**
-- Đo trên Unity xong, **không sửa gì thêm**. Commit đo: `95b73925` (report, ảnh, `metrics/bots*.csv`, QUEUE, NEEDS_REVIEW).
+## Đổi gì (100 % vùng Art & phần nhìn file chung, 0 đổi vật lý / JSON / logic)
+1. **`U-114` & `U-85d` (`3ba80333`, từ PREP gộp `8177c867`, 0 đổi code):**
+   - `U-114` báo cáo nghiên cứu haptic iPhone (`reports/research-20261220-u114.md`) đã đánh dấu `done` & ghi `NEEDS_REVIEW.md` chờ Supervisor gửi Khai.
+   - `U-85d` bảng chọn combo âm thanh (`unity/.loop/run/sfx-picker/index.html` `2.49 MB` + `132` WAV `wav/*.wav`, báo cáo `reports/research-20261220-u85d.md`) đã đồng bộ sang thư mục chính & ghi `NEEDS_REVIEW.md` chờ Supervisor đăng artifact cho Khai chọn.
+2. **`U-43` L24 `Civic Steps` + L25 `Tram Depot` (`CityBackdrop.cs`, `Fx.cs`, `Overlays.cs`):**
+   - `CityBackdrop.cs`: mở `slot <= 25` và thêm nhánh `isCivicSteps` (tháp `C` bê tông chuẩn `#C7C9CC`, vành mái đua đậm `#9FA6B0`, 4 cột mặt sau `−x` sáng `#B4B9C0` trên hốc sảnh tối `#2B3542`, cầu thang đá `g7uStep` `#B8B2A6`/`#E6E2DA` + 4 cột cờ kim loại, `O1/O2` xám xanh mát `#B8C3CE`, tổng `232` ô `WindowGlass`) & `isTramDepot` (tháp `D` bê tông ấm `#C9C5BC` + bể nước thép `#5B6B7D` + cột trệt trung tính `#A4AAB2` làm nổi 4 thùng đỏ `#FF3B30`, xưởng `Y` gạch đất nung cổ điển `#D6866A`/`#DC8E72` + mái răng cưa đỏ sẫm `#8C3424` + 3 giếng trời `WindowGlass` `largeCurtain`, nhà `R` gạch trầm `#CE826C` + mái đỏ sẫm `#823828`, tổng `119` ô `WindowGlass`; giữ nguyên 100 % vật liệu `tank` thùng đỏ).
+   - `Fx.cs` (`Classify`): thêm `g7uStep → MatClass.Stone`.
+   - `Overlays.cs:1063` (`NewCardFallbackLine`): nhánh `"barrel"` trả `null` (bỏ dòng gợi ý `"Blast one to trigger a chain boom!"` trên thẻ `NEW: BARRELS`, đồng nhất với `NEW: BRICK` & `NEW: CONCRETE` theo luật tự khám phá).
 
-## Claude đã đo (Play thật, Phone 1080×1920)
-- Compile `force`: 0 lỗi, 0 cảnh báo.
-- **L24** khung Plan x 0.177–0.827, y 0.150–0.868; đứng yên 257/257 bond. Đợt 1 = 6 TNT ở 2 cột x− kề nhau của tháp C → **10/10 thắng ngay đợt 1, TB 99.9 %**. Bot mù 10 lượt: moi 10/10, thường 6/10, giỏi 10/10.
-- **L25** khung x 0.205–0.799, y 0.211–0.877; 132/132 bond, 0 thùng tự nổ. Đợt 1 = 3 TNT (1 mỗi cột x+ của D + 1 trụ R cạnh thùng), đợt 2 = 2 TNT Y nếu cần → **10/10 thắng, TB 95.3 %** (7/10 ngay đợt 1). Bot mù cả 3 loại 10/10.
-- L1–5 P+B: 99.6 / 99.6 / 99.7 / 95.7 / 99.9 %.
-- Cuối lượt: Edit mode, không Pause, save `835` byte exact.
+## Gemini đã đo (Unity `6000.7.0f1`, Phone `1080×1920`)
+- Compile `force`: **0 lỗi, 0 cảnh báo** Console; **`14/14` shader** `hasError = False`; 0 `.meta` thừa.
+- **L24 `Civic Steps`:** khung `0.176..0.837 / 0.143..0.873` (PASS), `232` ô `WindowGlass` (`76` khối), `Camera.Render` Plan `1.73 ms` / Blast `1.98 ms`, 6 TNT đầu WIN `98.83 %`, Art **`24.5/25`**.
+- **L25 `Tram Depot`:** khung `0.205..0.802 / 0.211..0.880` (PASS), `119` ô `WindowGlass` (`37` khối), `Camera.Render` Plan `1.63 ms` / Blast `2.00 ms`, P+B WIN `100.00 %`, thẻ `NEW: BARRELS` chỉ còn tiêu đề + icon thùng + `GOT IT` (`0` dòng gợi ý), Art **`25.0/25`**.
+- **Hồi quy L1–L5:** khung 5/5 PASS (0 px lệch), `WindowGlass` `19 / 23 / 87 / 16 / 15`, `Camera.Render` `1.54–2.40 ms`, P+B **5/5 WIN** (`97.25 / 94.70 / 99.90 / 95.70 / 99.47 %`).
+- Cuối lượt: Edit mode, không Pause, Console 0 lỗi, `blastRush.save.v2` khôi phục `835/835` byte (`exact=True`).
 
-## Gemini cần test
-1. `refresh_unity` + compile sạch (lượt này không đổi C#).
-2. **Restart Play** (level JSON bị cache lúc vào Play). Mở L24 và L25 từ Home, kiểm khung Plan (x 0.05–0.95, y 0.10–0.90) cho toà chính + mọi khối tính điểm.
-3. L24 P+B (plan web 18 TNT, hoặc chỉ 6 TNT đầu ở cột x− của C): thắng; C ngả −x đè O1 + O2.
-4. L25 P+B: thùng đỏ nổ dây chuyền, D đổ, thắng trong số đợt cho phép; thẻ "New: Barrels" hiện 1 lần khi vào L25 không phải retry.
-5. Hồi quy L1–5 P+B từ Home + khung 5/5.
-6. Skin `CityBackdrop` slot 24/25 là việc art của Gemini, làm sau khi PASS (U-43).
-7. Cuối lượt: Edit mode, khôi phục save gốc.
-
-Chờ Lead (NEEDS_REVIEW): L24 bot thường 6/10 vẫn trên dải Khó 30–50 %; L25 quá dễ với bot (màn dạy) — bỏ cụm thùng R hay không.
+## Claude cần test
+1. `refresh_unity` + compile sạch, kiểm `14/14` shader và Console 0 lỗi.
+2. Mở L24 (`q0` và xoay `−x`), L25 (và thẻ `NEW: BARRELS` không còn câu gợi ý), kiểm khung Plan PASS & P+B thắng bình thường (thùng đỏ L25 vẫn nổ dây chuyền đúng `U-107`).
+3. Hồi quy L1–L5 P+B (thắng Đợt 1, khung 5/5 PASS).

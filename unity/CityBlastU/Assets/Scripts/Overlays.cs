@@ -1060,7 +1060,7 @@ namespace CityBlast
             if (k.Contains("brick")) return null;   // U-77a (Khai 18/12): no gameplay hint on NEW: BRICK card
             if (k.Contains("blue") || k.Contains("keep")) return "Protect it — keep it standing!";
             if (k.Contains("concrete")) return null;   // U-77c: drop outdated "target the supports!" hint (on-ground buildings U-76)
-            if (k.Contains("barrel")) return "Blast one to trigger a chain boom!";
+            if (k.Contains("barrel")) return null;     // U-43 L25 (Khai no-spoiler rule): let players discover barrel chain reactions themselves
             if (k.Contains("steel")) return "Super strong — break the joints!";
             return "Tap to place, then BLAST!";
         }
