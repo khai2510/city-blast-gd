@@ -1,3 +1,28 @@
+# notes-gemini — cập nhật PREP 2026-12-20 23:55 (`wt-gemini`, đồng bộ `cg-good-20261220-234713-1192-29245` — sẵn sàng Lô 6 `L26–L30`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` **`cg-good-20261220-234713-1192-29245`** (`4ecb203a`, gồm `U-116`, `U-115`, `U-113b` PASS; `STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`).
+- **Xác nhận hàng đợi trước mốc L30 (không commit code/asset thừa vào `wt-gemini` để tránh `relay.sh` tự gộp trước L30 và giữ sạch cho đợt nước rút `L26–L30`):**
+  - Toàn bộ việc art/UI/store trước L30 đã xong: `U26..U30` bản vẽ (`gate0.py all` = `30/30 ĐẠT`), Lô 5 `L21–L25` (`U-43`, `U-45`, `U-77-L21-25`, `Curve Review`), `U-116` (`done`), `U-115` (`awaiting Khai pick`), `U-113b` (`PASS`, `chờ Khai xem trước/sau`), `U-85d` (`awaiting Khai pick`), `U-114` (`done`), `U-108`/`U-77g`/`U-99a`/`U-111`/`U-100e` (`chờ Khai xem trước/sau`).
+  - Cụm tối ưu **`U-105` + `U-90` + `U-38`** được `QUEUE.md` ấn định **SAU L30, TRƯỚC `U-84`** → giữ nguyên chưa commit code/xoá PNG để không chen ngang lượt build `L26–L30`.
+  - **`U-86`** (`peekaboo` iPhone Mirroring) vẫn cần Khai bật quyền/chạy có mặt (`NEEDS_REVIEW.md` 16:57) và Claude đang dùng Unity trên máy.
+  - **Giữ 100 % chuẩn mù `U-45` cho `L26–L30`:** không đọc `L26–L30.json`, báo cáo L26 hay `1-GD-SPEC.md` của lô 6.
+
+## 2. Kiểm toán tĩnh sẵn sàng cho `U-77-L26-30` (chỉ đọc `Economy.cs`, `Overlays.cs`, `Resources/UI/`)
+- Đã kiểm tra đủ sprite cho Lô 6: `ic-sky.png` (`79 KB`), `art-sky.png` (`51 KB`), `ui-pill-hud-boss.png`, `ui-node-boss.png`, `ui-node-boss-cur.png` (`0` thiếu).
+- **Lịch sự kiện UX/UI cần kiểm trong `U-77-L26-30` (`Phone 1080×1920`, đọc ở `393 px`, khởi điểm `level = 25`, `AREA 3 · 6/10`, `wreck = 2`, `net = 2`, `sky` khoá `Lv.31`):**
+  - **Home `LEVEL 26` & `LEVEL 31`:** kiểm `U-113b` (`logoStage` + `HomeLogoUrbanStage`) không đè top bar / `CHEST`/`DAILY` ở cả `AREA 3 · 6/10` lẫn chuyển khu `AREA 4 · 1/10`, nút CTA Boss ở `L30` và Map node `26–31`.
+  - **L26 (`Harbour Control`, N, toà xanh) & L27 (`Crown Exchange`, N):** không bật thẻ intro thừa, `L27` không hiện `Next unlock` (`31 - 27 = 4 > 3`), kiểm `MockAds` post-win interstitial đúng nhịp.
+  - **L28 (`Tank Farm`, HARD, thùng đỏ + toà xanh):** `PreLevel` tím (`REWARD +50 COINS`), banner `HARD!`, HUD tím + vignette tím, kiểm 1 lượt thua (`SO CLOSE!`, 0 interstitial) và thẻ Win ghép đôi **`HARD REWARD · +50` + `Next unlock: Sky Strike at Lv.31`** (`ic-sky`).
+  - **L29 (`Car Park Tower`, Nghỉ):** thẻ Win có `Next unlock: Sky Strike at Lv.31`.
+  - **L30 (`Lift Bridge`, BOSS, 2 tháp 2 hướng, toà xanh + thùng đỏ + Rương `5/5`):** kiểm `PreLevel` vàng (`REWARD +100 COINS`), banner `BOSS!`, HUD cam + vignette cam + `KeepRules`, và **kiểm đặc biệt thẻ Win L30 xếp đủ 3 khối** (`BOSS REWARD · +100` + `+100 CHEST UNLOCKED! 5/5` + `Next unlock: Sky Strike at Lv.31` — tính tĩnh tổng cao `386 px`, còn thoáng `~19.4 px` dưới top bar & `~81.3 px` trên `footRow` ở `1080×1920`), kiểm toast `5/5` trên dải trời (`0` đè), `FlyCoin_After1.8s = 0`, sang Home `AREA 4 · 1/10`.
+
+## 3. Kế hoạch lượt `GO` kế tiếp (khi có Unity MCP)
+1. **`GO ROLE=test`:** chấm build `L26` (và màn mới nếu có) của Claude (BENCH L1–5, khung, đứng yên, console, ảnh).
+2. **`GO ROLE=build`:** ưu tiên số 1 cho Lô 6 `L26–L30`: chạy **`U-45` chơi thử mù 3 trình độ** TRƯỚC khi mở JSON/spec, sau đó **`U-43` skin** (gộp tối đa 2 màn/lượt, đạt `≥ 23/25`). Khi đủ `L26–L30` → khép `U-77-L26-30` & `Curve Review Lô 6` kịp mốc trưa 21/12; xong L30 chuyển ngay sang cụm **`U-105` + `U-90` + `U-38`** trước `U-84`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-20 23:45 (`U-116` + `U-115` + `U-113b`)
 
 ## Đã hoàn thành trong lượt GO build (đủ trần 3 mã U; `0` lỗi / `0` cảnh báo Console; Save `836` exact; đã thoát Play mode)
