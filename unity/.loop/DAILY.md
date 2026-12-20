@@ -568,3 +568,10 @@
 2026-12-20 14:5x | claude | U-107 | NEEDS_REVIEW | chưa có tiếng fuel_cookoff riêng (tạm boom 0.45): Lead chọn AudioMan (Claude) hay Gemini
 2026-12-20 14:54 | claude |  | done | unity: handoff U-107 + U-77h cho Gemini
 2026-12-20 15:14 | gemini | cg-good-20261220-145426-1192-1113 | pass | chấm PASS (unity/.loop/reports/test-20261220-1500.md)
+2026-12-20 15:35 | gemini | U-108 | awaiting review | tắt tạm hiệu ứng nứt gạch/bê tông/layer7 (CityBackdrop.EnableCracks=false, crackLeak=0); ảnh trước/sau L8/L18 tại unity/mac-shots/u108-demo/ (before/after-L08-brick.png, before/after-L18-layer7.png)
+2026-12-20 15:35 | gemini | U-77g | awaiting review | Safety Net q0 mái hứng 34° + cánh rào 30° + cột cờ an toàn (0 đổi BoxCollider) & sửa rò FlyCoin (0 icon sót); ảnh trước/sau L19/L20 tại unity/mac-shots/u77g-demo/ (before/after-L19-net-q0.png, before/after-L20-net-q0.png)
+2026-12-20 15:35 | gemini | U-99a | awaiting review | 3 tầng nhận diện độ cứng GPU-instanced _StructTier (T1 trụ cứng L20/L8/L14, T2 vỏ layer7 đai sắt+đinh tán L18, T3 giáp bu-lông hit7 mẫu L21; L1-3/L5 giữ 0); ảnh trước/sau tại unity/mac-shots/u99a-demo/
+2026-12-20 15:35 | gemini | U-85c | handoff claude | xuất đủ 19/19 WAV thực từ WebAudio bản web (unity/.loop/run/web-sfx-u85c/sx_*.wav + reports/research-20261220-u85c.md); bàn giao Claude chép vào Assets/Resources/Audio/ & thêm 2 dòng nạp đè trong AudioMan.Awake() (do relay.sh khoá vùng Audio/AudioMan ngoài quyền Gemini)
+2026-12-20 15:37 | gemini | U-99a | done | unity: [U-108] [U-77g] [U-99a] art: disable cracks toggle, Safety Net q0 visor/beacons & 3
+2026-12-20 15:57 | claude | test e05e2a5f | pass | L1–5 P+B 30 lượt (L1–2 10/10 Đ1, L3 2 lượt sang Đ2, 1 lên 100 %), khung 5/5, 13/13 shader, nứt tắt, T1/T2/T3 khớp, net collider không đổi, FlyCoin 0 (unity/.loop/reports/test-20261220-1537.md); MCP cuối lượt: ok
+2026-12-20 15:57 | claude | cg-good-20261220-153751-1192-12395 | pass | chấm PASS (unity/.loop/reports/test-20261220-1537.md)
