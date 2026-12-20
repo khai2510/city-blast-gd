@@ -591,3 +591,4 @@
 2026-12-20 18:20 | gemini | U-43 | done | unity: [U-43] art: skin L22 Shell Hall (24.5/25) + L23 Teal Curtain (25/25 largeCurtain) &
 2026-12-20 18:36 | claude | test 1cbfcd7b | PASS | U-100e/U-113/U-43 art-only; compile sach; L1-5 P+B thang (L3 1 luot le 84.69% roi 5/5 >=99.75%), khung 7/7 PASS, L22/L23 100% D1, splash giu yen, Home tuoi; physMs ngang good; save 835 exact; mcp ok
 2026-12-20 18:33 | claude | cg-good-20261220-182047-1192-28562 | pass | chấm PASS (unity/.loop/reports/test-20261220-1820.md)
+2026-12-20 19:1x | claude | build U-83 L24+L25 | done | MERGED 4 kiem Unity khong sua: L24 khung dat, dot1 6 TNT 10/10 TB 99.9, bot thuong 6/10; L25 khung dat, P+B 10/10 TB 95.3, bot 10/10 (man day); L1-5 5/5; save 835 exact; mcp ok
