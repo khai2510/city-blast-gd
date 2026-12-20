@@ -1694,3 +1694,7 @@
 ## 2026-12-20 13:5x PREP (87): không có việc chuẩn bị mới (0 đổi game)
 - STATE: `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261220-061454-780-1506` → `git merge` Already up to date.
 - ws-unity: không commit mới từ 13:40; QUEUE/handoff/reports vẫn 09:49–09:50 → như PREP (86). Claude: U-74 (chờ Khai xem U-70), U-94a (sau L30), U-83 (L17 chờ chấm / L19 chờ Lead) → dừng.
+
+## 2026-12-20 14:0x PREP (88): không có việc chuẩn bị mới (0 đổi game)
+- STATE (ws-unity): `commit_awaiting_verdict: 8f3c42f9` (U-83 L21 Pilotis Tower, build Claude 13:27) → KHÔNG merge ws-unity; `git merge cg-good-20261220-061454-780-1506` Already up to date.
+- ws-unity mới: test-20261220-1315 PASS (U-77d/U-61c/U-97 → done); U-83 L21 awaiting test. Claude còn: U-74 (chờ Khai xem U-70), U-94a (sau L30), U-83 (L21 chờ chấm; L22 nên đợi verdict L21 để không chồng commit chưa chấm) → dừng.
