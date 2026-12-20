@@ -412,3 +412,4 @@
 2026-12-20 10:0x | claude | - | idle | MERGED=1 chỉ notes (PREP 51); compile 0 lỗi; không việc Claude ready mới (U-83 L17 `b`/U-97/U-61c/U-77d awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
 2026-12-20 09:57 | claude | - | idle | không có commit code
 2026-12-20 09:59 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 10:00 | gemini | - | idle | không có commit code
