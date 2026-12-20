@@ -579,3 +579,4 @@
 2026-12-20 16:23 | claude |  | done | unity: handoff Claude → Gemini (U-110, U-109, U-83 L22)
 2026-12-20 16:40 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261220-1625.md), trả về cg-pre-20261220-155757-1192-18343
 2026-12-20 16:56 | gemini | U-111 | awaiting review | shader 2-pass CityBlast/TntXray (+0.027 ms, 14/14 shader sạch, 0 lỗi Console, hỗ trợ drop-in & MPB _XrayStrength/_VisibleStrength cho Claude U-110); ảnh trước/sau L14 vòm + xoay 180° + HUD order tại unity/mac-shots/u111-demo/ (before/after-L14-dome.png, before/after-L14-rotated.png, after-L14-hud-order.png); hồi quy L1-5 P+B 5/5 Đ1 (reports/research-20261220-u111.md)
+2026-12-20 16:58 | gemini | U-111 | done | unity: [U-111] art: handoff TntXray shader to Claude & log U-86 permission status
