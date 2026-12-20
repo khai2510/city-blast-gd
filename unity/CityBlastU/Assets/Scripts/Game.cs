@@ -81,6 +81,7 @@ namespace CityBlast
             sim.onFail = OnFail; sim.onLand = OnLand;
             debris = new Debris();   // U-78: visual chips, no physics
             sim.onBoom = (o, r) => { if (debris != null) debris.Spall(sim, o, r); };
+            sim.onFuel = OnFuel;   // U-107: a fuel barrel cooked off
             sim.Build(L, bondMode);
             byGo.Clear(); foreach (var m in sim.blocks) if (m.go != null) byGo[m.go] = m;
             var toySh = Shader.Find("CityBlast/HybridCasualToy");
@@ -721,6 +722,17 @@ namespace CityBlast
         {
             if (!passCrossed && pct >= L.target) { passCrossed = true; Hud.I.Flash(0.12f); slowPassLeft = 0.5f; Services.Haptics.Play("pass_cross"); passT = Time.unscaledTime; }
             if (passCrossed && !stamped && pct >= L.target && Time.unscaledTime - passT > 0.5f) { stamped = true; ffT = Time.unscaledTime + 0.5f; }
+        }
+
+        // U-107: web blast() opt.cause "fuel": smaller, red with black smoke, its own soft sound, light rumble, no freeze, no
+        // screen flash. Unity has no "fuel_cookoff" sound yet: a quiet boom stands in (NEEDS_REVIEW in notes-claude.md).
+        void OnFuel(Vector3 o, float R)
+        {
+            if (debris != null) debris.Spall(sim, o, R);
+            if (Fx.I != null) Fx.I.Blast(o, R * 0.55f, 1, C.Hex("#3A3433"), 0.6f);
+            if (rig != null) rig.SmallBoom(0.22f);
+            if (AudioMan.I != null) AudioMan.I.Sfx("boom", 0.45f, o, true);
+            Services.Haptics.Play("boom");
         }
 
         void OnFail(Member b, string cause)

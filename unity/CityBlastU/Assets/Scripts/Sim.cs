@@ -185,6 +185,7 @@ namespace CityBlast
             if (root != null) { root.SetActive(false); Destroy(root); }   // inactive now: out of the physics scene this frame
             blocks.Clear(); frags.Clear(); links.Clear(); groups.Clear(); timers.Clear(); crushQueue.Clear(); firedAt.Clear();
             bondBreaks.Clear(); bondBreaks1s.Clear(); memberFails.Clear(); memberFails1s.Clear(); firstBoomT = -1f; peakU = 0;
+            fuelQueue = 0; fuelBooms = 0;   // U-107 (web: fuelQueue = 0 at level start)
         }
 
         // U-31: count a bond / member failure (all time, and within 1 s of the first blast)
@@ -629,7 +630,9 @@ namespace CityBlast
             Tally(memberFails, memberFails1s, cause);
             foreach (var l in b.links) BreakLink(l);
             onFail?.Invoke(b, cause);
+            var fp = b.P;   // web: p = b.P.clone() before fragment() (the burst removes the body)
             Fragment(b, cause);
+            CookOffLater(b, fp);
             if (G != null && !G.done) BaseRule(G, b);
         }
 
@@ -663,7 +666,8 @@ namespace CityBlast
         void FailRaw(Member b, string cause)   // the web's fm0: fail without the base hook (the hinge check still applies)
         {
             if (b.dead) return;
-            b.dead = true; Tally(memberFails, memberFails1s, cause); foreach (var l in b.links) BreakLink(l); onFail?.Invoke(b, cause); Fragment(b, cause);
+            b.dead = true; Tally(memberFails, memberFails1s, cause); foreach (var l in b.links) BreakLink(l); onFail?.Invoke(b, cause);
+            var fp = b.P; Fragment(b, cause); CookOffLater(b, fp);
         }
 
         void Go(Group G, List<Member> lost)
@@ -782,9 +786,37 @@ namespace CityBlast
 
         public void Blast(Vector3 origin)
         {   // U-82: no Blast Power upgrade (was powerMul() d / p / r)
-            float dmg = L.tntDmg, I0 = L.tntImp, R = L.tntRadius;
             firedAt.Add(origin);
             if (firstBoomT < 0) firstBoomT = gameT;   // U-31 diagnostics
+            Boom(origin, L.tntDmg, L.tntImp, L.tntRadius);
+            onBoom?.Invoke(origin, L.tntRadius);
+        }
+
+        // ------------------------------------------------------------------ U-107 fuel barrels (web failMember + cookOff, base-1811)
+        // A volatile member (key "tank", def volatile) that fails bursts (no fragments) and cooks off 0.12 + 0.11 * queue s later:
+        // a secondary blast at the barrel's centre, web {dmg 200, radius 3.0, imp 6000}, no upgrade; it can set off the next barrel.
+        public const float FuelDmg = 200f, FuelRadius = 3.0f, FuelImp = 6000f;
+        public Action<Vector3, float> onFuel;   // Game: the small red cook-off flash, light rumble, sound (no freeze)
+        public int fuelBooms;                   // cook-offs this level (bench / probe)
+        int fuelQueue;
+
+        void CookOffLater(Member b, Vector3 p)
+        {
+            if (!b.def.isVolatile || !live) return;
+            float dly = 0.12f + 0.11f * (fuelQueue++);
+            Later(dly, () => { fuelQueue = Mathf.Max(0, fuelQueue - 1); CookOff(p); });
+        }
+
+        void CookOff(Vector3 p)
+        {
+            fuelBooms++;
+            Boom(p, FuelDmg, FuelImp, FuelRadius);
+            onFuel?.Invoke(p, FuelRadius);
+        }
+
+        // the web's blast(): game damage, then one radial impulse on every body in range
+        void Boom(Vector3 origin, float dmg, float I0, float R)
+        {
             // 1) game damage (charges never damage the protected building)
             for (int i = blocks.Count - 1; i >= 0; i--)
             {
@@ -798,7 +830,6 @@ namespace CityBlast
             // 2) physics: one radial impulse on every body in range (members, fragments, rubble)
             foreach (var b in blocks) if (!b.anchor && b.rb != null) Push(b, origin, I0, R);
             foreach (var f in frags) Push(f, origin, I0, R);
-            onBoom?.Invoke(origin, R);
         }
 
         void Push(Member o, Vector3 origin, float I0, float R)
