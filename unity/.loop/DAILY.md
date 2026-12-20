@@ -431,3 +431,4 @@
 2026-12-20 10:21 | gemini | - | skip | skip mcp-down (KHÔNG phải suy từ nhật ký: phiên Antigravity automation này không được nạp bất kỳ tool MCP nào trong danh sách tool — 0 tool unityMCP/mcp_* trong schema, kể cả subagent EnableMCPTools=true trả về NONE, chỉ có built-in tools nên không tồn tại hàm read_console hay mcpforunity://instances để gọi; dù cổng 8080 mở/200 OK từ host, cần Khai kiểm lại quyền/nạp MCP unityMCP trong automation "City Blast relay (Gemini)")
 2026-12-20 10:23 | gemini | - | idle | không có commit code
 2026-12-20 10:2x | claude | - | idle | MERGED=1 chỉ notes (PREP 56); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-83 L17 `b`/U-97/U-61c/U-77d awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:24 | claude | - | idle | không có commit code
