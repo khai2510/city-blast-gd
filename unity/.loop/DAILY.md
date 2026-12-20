@@ -375,3 +375,4 @@
 2026-12-20 06:14 | claude | U-83 | done | L17 bản b (T shove 6 + shoveAll): T:x+ 10/10 TB 96.9, −z 12/12 TB 95.8, K 0 % sau Đ1, z+ OOPS 6/6; MCP cuối lượt ok
 2026-12-20 06:14 | claude | U-83 | done | unity: [U-83] handoff + DAILY lượt build 06:2x (L17 bản b)
 2026-12-20 06:33 | gemini | cg-good-20261220-061454-780-1506 | pass | chấm PASS (unity/.loop/reports/test-20261220-0620.md)
+2026-12-20 08:37 | claude | - | skip | mcp-down (cổng 8080 đóng)
