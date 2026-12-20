@@ -53,6 +53,13 @@ namespace CityBlast
             foreach (var n in new[] { "menu", "play", "win", "lose", "unlock", "new", "hard", "horn", "beep", "birds", "crane", "pigeon", "timber-call" })
             { var a = Resources.Load<AudioClip>("Audio/" + n); if (a != null) clips[n] = a; }
             Synth();
+            // U-85c: the web build's WebAudio set rendered to WAV (Resources/Audio/sx_*.wav) replaces the synth clips;
+            // Synth() stays as the fallback for any file that is missing
+            foreach (var k in new List<string>(clips.Keys))
+            {
+                if (!k.StartsWith("sx_", System.StringComparison.Ordinal)) continue;
+                var w = Resources.Load<AudioClip>("Audio/" + k); if (w != null) clips[k] = w;
+            }
             nextAmb = Time.unscaledTime + Random.Range(6f, 18f);
         }
 

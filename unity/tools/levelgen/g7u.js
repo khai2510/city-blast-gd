@@ -510,7 +510,7 @@
     // U-83 (L12): P.open = an open ground storey (4 piers, no panels: a bell pavilion), P.bell = a bronze bell (decor) under its deck,
     // P.rc / P.rcD = roof colours, P.tw = wall colour (defaults = the old house)
     var sts = [];
-    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:2, nz:2, pw:0.9, mw:0.7, fl:f, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:P.tw || K4.brick });
+    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:P.nx || 2, nz:P.nz || 2, pw:0.9, mw:0.7, fl:f, split:P.split, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:K4.brickD, td:K4.brickD, tw:P.tw || K4.brick });
       if(P.bell && f === 0 && st.decks.length){ var dk0 = st.decks[0];
         kd(dk0, "icyl", 0x5C3A22, 0, y + fh - 0.9, 0, 0.3, 1.0, 0.3); kd(dk0, "cone", 0x8C6A30, 0, y + fh - 2.2, 0, 2.0, 2.0, 2.0);
         kd(dk0, "icyl", 0xC49A3E, 0, y + fh - 3.25, 0, 2.2, 0.2, 2.2); }
@@ -1609,15 +1609,23 @@
     var base = addBlock(0, -0.25, 0, 2*hx + 1.6, 0.5, 2*hz + 1.6, "base", {anchor:true});
     kd(base, "box", K14.whiteD, 0, 0.12, 0, 2*hx + 1.5, 0.24, 2*hz + 1.5); kd(base, "box", K14.creamD, 0, 0.3, 0, 2*hx + 0.8, 0.14, 2*hz + 0.8);   // stone steps
     // ground storey: thick rusticated brick piers, a big round-arched opening in every panel (the doors on the z+ front), a white cornice
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:3, nz:3, pw:P.pw || 1.6, mw:P.mw || 1.4, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
-      split:[2, 2], dk:0.5, tp:K14.pier, td:K14.pierD, tw:K14.cream });
-    g.piers.forEach(function(p){ kd(p, "box", K14.whiteD, p.spawn.x, 0.5, p.spawn.z, 2*p.half[0] + 0.3, 1.0, 2*p.half[2] + 0.3);                     // plinth
+    // U-112 (L14-v2, Khai 20/12 "strength you can see"): P.cl = the ground storey stands on four corner pier CLUSTERS of P.cl x P.cl plain
+    // brick columns (P.cs m each, material hp, no pierTnt), open arches between them (no wall panels hiding a pier). One TNT on a cluster
+    // face kills the bricks within ~2.5 m (2 of 3 rows at cs 1.3); the back row stands: a thick pier visibly takes a second TNT.
+    var cl = P.cl || 0, cs = P.cs || 1.3, inner = [], ca, cb2;
+    if(cl) [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(c){ for(ca = 0; ca < cl; ca++) for(cb2 = 0; cb2 < cl; cb2++){ if(!ca && !cb2) continue;
+      inner.push([c[0]*(hx - (cs - 0.02)/2 - ca*cs), c[1]*(hz - (cs - 0.02)/2 - cb2*cs), cs - 0.02]); } });
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:cl ? 2 : 3, nz:cl ? 2 : 3, pw:cl ? cs - 0.02 : (P.pw || 1.6), mw:P.mw || 1.4, fl:0, MT:api.mat("brick"), deck:"mdB",
+      skin:cl ? "open" : "wall", mat:"brick", wall:"bkw", inner:inner, split:[2, 2], dk:0.5, tp:K14.pier, td:K14.pierD, tw:K14.cream });
+    g.piers.forEach(function(p){ kd(p, "box", K14.whiteD, p.spawn.x, 0.5, p.spawn.z, 2*p.half[0] + (cl ? 0.04 : 0.3), 1.0, 2*p.half[2] + (cl ? 0.04 : 0.3));   // plinth
       for(var c = 0; c < 5; c++) kd(p, "ibox", K14.pierD, p.spawn.x, 1.6 + c*1.2, p.spawn.z, 2*p.half[0] + 0.12, 0.35, 2*p.half[2] + 0.12); });     // rustication
+    if(cl) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], ow = 2*(X ? hz : hx) - 2*cl*cs;   // a white arch head over each opening (decor on a deck)
+      kd(H.near(g.decks, f[0]*hx, f[1]*hz), "box", K14.white, f[0]*(hx - 0.2), gh - 1.1, f[1]*(hz - 0.2), X ? 0.5 : ow + 0.2, 1.2, X ? ow + 0.2 : 0.5); });
     g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), aw = Math.min(L*0.62, 2.8);
       onF(w, "box", K14.white, 0, -hgt*0.1, aw + 0.4, hgt*0.62, 0.08); onF(w, "box", w.a1face === "z+" ? K14.shade : K14.glass, 0, -hgt*0.12, aw, hgt*0.56, 0.1);
       onF(w, "cyl", K14.white, 0, hgt*0.18, aw + 0.4, 0.1, aw + 0.4);                                                                              // the arch head
       onF(w, "box", K14.whiteD, 0, hgt*0.44, L, 0.4, 0.12); });
-    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K14.white, d.spawn.x, gh - 0.2, d.spawn.z, 2*d.half[0] + 0.25, 0.4, 2*d.half[2] + 0.25); });
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*(P.dkK || 4); kd(d, "box", K14.white, d.spawn.x, gh - 0.2, d.spawn.z, 2*d.half[0] + 0.25, 0.4, 2*d.half[2] + 0.25); });
     // a section of n x n hidden core columns (w x d plan, h high)
     function cores(y0, h, w, d, n, key, fl){ var cs = [], cx = w/n, cz = d/n;
       for(i = 0; i < n; i++) for(j = 0; j < n; j++){ var q = mem(key, (i - (n - 1)/2)*cx, y0 + h/2, (j - (n - 1)/2)*cz, cx - 0.02, h - 0.02, cz - 0.02, fl, null, null, K14.cream);

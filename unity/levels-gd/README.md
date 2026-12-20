@@ -73,6 +73,17 @@ Kính: L20 web cũ là màn kính — để L21+ cùng bê tông. Không thùng 
 | 25 | U25 | Tram Depot | Red drums blow big. Put one TNT by them. | xưởng tàu điện mái răng cưa + tháp đồng hồ bể nước, thùng đỏ chân cột (U-99 #09 mức dạy) | tháp 62 m + xưởng 16 m + nhà ray 15 m | bê tông + gạch + **thùng đỏ (mới)** | 22 (8–10) | Dạy thùng đỏ |
 Phiếu L22–25 viết 20/12 13:5x (build Claude). Đường TNT 22 (L21) → 22 / 24 / 26 / 22. Không `layer7` ở L24 (lỗi L18). L25: Unity chưa có thùng nổ thứ cấp như web — port trước khi đo (U25 phiếu §0).
 
+### L26–30 (U-83 lô 5, phiếu PREP 20/12; cùng luật; chờ Gemini vẽ 3 PA mỗi toà — `U-113`)
+| Slot | Mã | Tên | Bài học (ftip) | Cảm hứng | Toà | Vật liệu | TNT kho (mẫu) | Bậc |
+|---|---|---|---|---|---|---|---|---|
+| 26 | U26 | Harbour Control | Drop the tower on the sheds, not the blue clinic. | tháp điều hành cảng buồng kính đỉnh + kho container (U-99 #05 + #01) | tháp 62 m + 2 kho 14 / 12 m + trạm xanh (keep) 9 m | bê tông + kính decor + toà xanh | 24 (17–19) | N |
+| 27 | U27 | Crown Exchange | The heavy top pulls. Blast under it. | toà giao dịch có khối vương miện đua lệch + sảnh kính rộng (U-99 #11 + #08) | tháp 64 m + sảnh kính 12 m + nhà phụ 16 m | bê tông + kính decor | 24 (17–19) | N |
+| 28 | U28 | Tank Farm | Open the pump house first. Then light the drums inside. | khu bồn nhiên liệu: tháp xử lý, khoang thùng sau nhà bơm, 2 bồn tròn, tháp nước bẫy cạnh nhà xanh (U-99 #09 + #03 + #05) | tháp 62 m + 2 bồn 16 / 14 m + nhà bơm 5 m + nhà xanh 8 m | bê tông + gạch + thùng đỏ + toà xanh | 28 (24–26) | **Khó** |
+| 29 | U29 | Car Park Tower | Tip the tower onto the car park. Watch it pancake. | tháp văn phòng dải cửa ngang + nhà xe 6 sàn hở dốc xoắn | tháp 60 m + nhà xe 18 m + ki-ốt 6 m | bê tông | 22 (15–17) | Nghỉ (≥ 70 % đợt 1) |
+| 30 | U30 | Lift Bridge | Two towers, two ways down. Turn the view for the far one. | cầu nâng cảng hai tháp + nhịp cầu treo, nhà điều hành xanh dưới cầu (U-99 #06 + #05 + #09 + #04) | 2 tháp 62 m + nhịp cầu 14 m + xưởng 16 m + kho bến 15 m + nhà xanh 8 m | bê tông + đá + thùng đỏ + toà xanh | 30 (26–28) | **Boss** |
+Phiếu L26–30 viết PREP 20/12 (98+). Đường TNT 22 (L25) → 24 / 24 / 28 / 22 / 30 (Khó/Boss không bóp bom). Không `layer7` (lỗi L18), không `hit7` (chưa có mốc Khai duyệt), không thẻ mới.
+Hai điều đọc từ code khi viết phiếu: (1) **nổ không gây sát thương cho toà xanh** (`Sim.Boom` bỏ `keep`, `Sim.cs:820`): toà xanh chỉ hỏng do va chạm → bẫy OOPS phải là một khối đổ đè (L28 tháp nước WT), không phải thùng nổ cạnh toà xanh; (2) sát thương nổ không bị tường chặn, chỉ khoảng cách (TNT r 3.8 m, thùng r 3.0 m, U-107): "tường chắn" chỉ che chạm, muốn TNT trên tường không kích thùng thì mặt tường cách thùng > 3.8 m.
+
 ## Kế hoạch 100 màn (Khai duyệt dùng 17/12 21:00)
 Nguồn duy nhất cho thứ ra mắt, bậc và dải độ khó từng màn: Sheet Khai, tab **"Kế hoạch 100 màn"** (RULES v2 + gạch ở 4; Khó ở x4/x5/x8, Boss ở x0 từ 20, Siêu khó 55/75/85/95; màn đầu tiên có thứ mới là "Dạy"). Ô cột "Cần Khai chốt" còn mở thì giữ mặc định trong bảng.
 
