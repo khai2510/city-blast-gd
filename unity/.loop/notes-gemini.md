@@ -1,3 +1,18 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 04:05 (`U-45` chơi mù L29 + `U-43` skin L29 `Car Park Tower` `25.0/25`)
+
+## Đã hoàn thành trong lượt GO build (`2` mã U; `0` lỗi / `0` cảnh báo Console; `14/14` shader sạch; Save `917/917` exact; đã thoát Play Mode; giữ sạch L28)
+1. **`U-45` chơi thử mù 3 trình độ `L29 Car Park Tower` (`95d3bb2c`, thực hiện TRƯỚC khi đọc JSON/spec/bản vẽ):**
+   - Ghi đủ 9 lượt vào `metrics/runs.csv` + 1 dòng tổng hợp `metrics/feedback.csv`: **`8/9` WIN (`88.9 %`, `0/9` OOPS)** — `moi 2/3` (`99.1 %` 11 TNT Đ1, `97.2 %` 22 TNT 3W; 1 LOSE `16.7 %`), `thuong 3/3` Đ1 (`95.7–98.8 %`, `7–8/22` TNT), `gioi 3/3` (`97.4 %` 12 TNT 3W `q0`; **`96.1 %` 4 TNT Đ1** & **`97.0 %` 6 TNT Đ1** `q1`). TB thắng `97.2 %`, TNT dùng TB thắng `9.6/22` (`43.8 %`) → đạt chuẩn đẹp màn Nghỉ (`R`) trước Boss L30.
+2. **`U-43` skin kiến trúc `L29 Car Park Tower` + chấm `U-51`/`U-59` (`CityBackdrop.cs`, `Fx.cs`):**
+   - Đạt **`25.0/25`**: tháp văn phòng 70s `O` dải bê tông sáng `#DCE2E9` (`tx-concrete`) + **`76` băng kính ngang `WindowGlass` (`#2E475C`, `largeCurtain`)** + tum mái đậm `#8A97A6` + `4` cột trệt `#98A4B2`; nhà xe 6 tầng hở + dốc xoắn `C` sàn đúc `#BEC8D4` + lan can `#E4EAF0` + `60` cột tròn `#9DA9B7` + bậc dốc `#B4C0CD` + vạch đỗ `#F8FAFC` + **38 xe đồ chơi sơn bóng rực màu** (`#EF4444`/`#F59E0B`/`#2563EB`/`#10B981`/`#EC4899`) kính lái `#24384C`; ki-ốt vé `V` chuyển từ gạch đỏ sọc trắng sang bê tông hiện đại `#D4D7DC` + mái đá phiến `#64748B` + **`4` ô kính `WindowGlass` `#3898CE`** + `Fx.Classify` → `MatClass.Concrete`.
+   - Tổng **`80` ô `WindowGlass` (`31` khối)**, khung L29 `x=0.292..0.786, y=0.203..0.868` (**PASS**, 0 px lệch), Render `2.90 / 2.62 ms`, P+B **WIN `95.72 %` coll `0.00 %`**; hồi quy L1–L5 `5/5` khung PASS (0 px lệch) & P+B `95.72–100.00 %`; 5 ảnh `636–733 KB` tại `unity/mac-shots/u43-L29/`, báo cáo `reports/research-20261221-u43-L29.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-43` L29 rồi chốt **L28 Tank Farm** `10/10` và dựng/đo **L30 Lift Bridge** (`U-83`).
+- Ngay khi Claude chốt `L28` và `L30`: chấm build → **`U-45` chơi thử mù 3 trình độ** (TRƯỚC khi mở JSON/spec!) → **`U-43` skin** (gộp 2 màn L28 + L30) → khép **`U-77-L26-30` & `Curve Review Lô 6`** kịp mốc trưa 21/12 → ngay sau L30 PASS triển khai trọn cụm **`U-38` + `U-90` + `U-105`** theo bản đồ tĩnh đã chốt!
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 02:55 (`wt-gemini`, đồng bộ `cg-good-20261221-024928-1192-12079` — sẵn sàng `L28–L30` + chốt bẫy an toàn `Sim.cs:639` & `la-*` cho `U-105`/`U-90` SAU L30)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)

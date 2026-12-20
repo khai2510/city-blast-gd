@@ -1565,6 +1565,7 @@ namespace CityBlast
             bool isTramDepot = slot == 25 && lvlName.IndexOf("Tram", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isHarbourControl = slot == 26 && lvlName.IndexOf("Harbour", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isCrownExchange = slot == 27 && lvlName.IndexOf("Crown", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isCarParkTower = slot == 29 && lvlName.IndexOf("Car Park", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -2170,7 +2171,21 @@ namespace CityBlast
                         }
                     }
                 }
-                else if (slot >= 1 && slot <= 27 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isCarParkTower && m.def.hide && k == "g7uPtCore")
+                {
+                    // L29 Car Park Tower (O 60 m 70s ribbon-window office tower, U-43, U29/2-ART.md): crisp cool precast concrete horizontal bands (#DCE2E9 w/ tx-concrete) alternating with continuous deep reflective ribbon glazing (#2E475C -> WindowGlass largeCurtain) + darker concrete mechanical penthouse (#8A97A6)
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xDC, 0xE2, 0xE9), 0.88f, 0.58f, 0.04f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x8A, 0x9C), 0.04f, Hex32(0x2E, 0x47, 0x5C), -1f, 0.22f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF2, 0xF5, 0xF8), 0.04f, Hex32(0xDC, 0xE2, 0xE9), 0.58f, 0.04f, "tx-concrete", 0.88f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF7, 0xF9, 0xFB), 0.04f, Hex32(0xEE, 0xF2, 0xF6), -1f, 0.05f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0xB4, 0xC3), 0.04f, Hex32(0x8A, 0x97, 0xA6), 0.56f, 0.05f, "tx-concrete", 0.86f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC8, 0xD1, 0xDD), 0.04f, Hex32(0xCB, 0xD5, 0xE1), -1f, 0.24f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.04f, Hex32(0x9A, 0xA6, 0xB4), -1f, 0.14f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 29 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -3700,6 +3715,97 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isCarParkTower) // L29 Car Park Tower (Rest, U-43, U29/2-ART.md): 70s ribbon-window office tower (O) + 6-level open concrete car park w/ spiral ramp & glossy miniature cars (C) + clean modern concrete ticket kiosk (V)
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (bid == "O")
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xAA, 0xB4, 0xBF), 0.90f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x88, 0x94, 0xA2), -1f, 0.04f);
+                            }
+                            else if (k == "concrete")
+                            {
+                                // Load-bearing ground piers separating clearly below the #DCE2E9 ribbon-window tower shaft
+                                skin = GetSkinMat("tx-concrete", Hex32(0x98, 0xA4, 0xB2), 0.88f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x76, 0x83, 0x91), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xD8, 0xDE), 0.05f, Hex32(0xC6, 0xCF, 0xD9), -1f, 0.05f);
+                                }
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB8, 0xC3, 0xCE), 0.88f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xF7, 0xF9, 0xFB), 0.05f, Hex32(0xE2, 0xE8, 0xF0), -1f, 0.05f);
+                            }
+                        }
+                        else if (bid == "C") // 6-level open concrete car park + helical spiral ramp + 38 colorful glossy miniature cars
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA6, 0xB1, 0xBE), 0.90f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x84, 0x90, 0x9E), -1f, 0.04f);
+                            }
+                            else if (k == "concrete")
+                            {
+                                // 60 round cylindrical concrete garage columns clearly distinct from bright deck fascias
+                                skin = GetSkinMat("tx-concrete", Hex32(0x9D, 0xA9, 0xB7), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xD8, 0xDE), 0.05f, Hex32(0x9D, 0xA9, 0xB7), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                // Poured parking-deck concrete (#BEC8D4) contrasting against crisp precast fascias (#E4EAF0), helical ramp steps (#B4C0CD), bright lane markings (#F8FAFC), & vibrant glossy cars
+                                skin = GetSkinMat("tx-concrete", Hex32(0xBE, 0xC8, 0xD4), 0.90f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xDA, 0xE2), 0.04f, Hex32(0xBE, 0xC8, 0xD4), 0.56f, 0.04f, "tx-concrete", 0.90f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF7, 0xF9, 0xFB), 0.03f, Hex32(0xE4, 0xEA, 0xF0), 0.58f, 0.05f, "tx-concrete", 0.90f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0xE2, 0xE9), 0.04f, Hex32(0xB4, 0xC0, 0xCD), 0.56f, 0.04f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xD8, 0xDE), 0.04f, Hex32(0xA6, 0xB2, 0xC0), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xFC, 0xFD, 0xFE), 0.025f, Hex32(0xF8, 0xFA, 0xFC), -1f, 0.06f);
+                                    // Vibrant glossy miniature cars (U29/2-ART.md palette) + tinted automotive windshields
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0x8D, 0x8D), 0.05f, Hex32(0xEF, 0x44, 0x44), 0.62f, 0.34f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xCE, 0x3B), 0.05f, Hex32(0xF5, 0x9E, 0x0B), 0.62f, 0.34f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x84, 0xBD, 0xFB), 0.05f, Hex32(0x25, 0x63, 0xEB), 0.62f, 0.34f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x47, 0xDD, 0xBD), 0.05f, Hex32(0x10, 0xB9, 0x81), 0.62f, 0.34f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0x91, 0xCB), 0.05f, Hex32(0xEC, 0x48, 0x99), 0.62f, 0.34f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x8A, 0x9C), 0.05f, Hex32(0x24, 0x38, 0x4C), 0.60f, 0.42f);
+                                }
+                            }
+                        }
+                        else if (bid == "V") // Clean modern concrete ticket kiosk (replaces raw red brick to match U29/2-ART.md: body #D4D7DC, slate canopy #64748B, sky-blue booth glass #3898CE)
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xAB, 0xB5, 0xC0), 0.90f);
+                            }
+                            else if (k == "bk")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xC8, 0xCE, 0xD4), 0.88f, 0.58f, 0.04f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDC, 0xE2, 0xE8), -1f, 0.05f);
+                            }
+                            else if (k == "bkw")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xD4, 0xD7, 0xDC), 0.88f, 0.58f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE6, 0xEB, 0xF0), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.05f, Hex32(0x38, 0x98, 0xCE), -1f, 0.24f);
+                                }
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0x64, 0x74, 0x8B), 0.86f, 0.56f, 0.08f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0xB4, 0xC3), 0.05f, Hex32(0x52, 0x62, 0x76), -1f, 0.12f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD1, 0xD8), 0.05f, Hex32(0x9A, 0xA6, 0xB4), -1f, 0.14f);
+                                }
+                            }
+                        }
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
@@ -3735,7 +3841,8 @@ namespace CityBlast
             new Color32(0x3F, 0x55, 0x6B, 255), new Color32(0x38, 0x50, 0x68, 255), new Color32(0x3E, 0x62, 0x7A, 255),
             new Color32(0x4A, 0x82, 0xA6, 255), new Color32(0x36, 0x62, 0x80, 255), new Color32(0x3A, 0x5E, 0x78, 255),
             new Color32(0x28, 0x8E, 0xC8, 255), new Color32(0x34, 0x51, 0x6A, 255), new Color32(0x26, 0x3B, 0x4F, 255),
-            new Color32(0x2C, 0x9A, 0xD4, 255), new Color32(0x3E, 0x59, 0x70, 255)
+            new Color32(0x2C, 0x9A, 0xD4, 255), new Color32(0x3E, 0x59, 0x70, 255),
+            new Color32(0x2E, 0x47, 0x5C, 255), new Color32(0x38, 0x98, 0xCE, 255)
         };
 
         static bool IsWindowGlassColor(Color c)
@@ -3815,6 +3922,8 @@ namespace CityBlast
                         && ((Mathf.Abs(c.r - 0x36 / 255f) + Mathf.Abs(c.g - 0x62 / 255f) + Mathf.Abs(c.b - 0x80 / 255f)) <= 0.015f
                             || (Mathf.Abs(c.r - 0x34 / 255f) + Mathf.Abs(c.g - 0x51 / 255f) + Mathf.Abs(c.b - 0x6A / 255f)) <= 0.015f
                             || (Mathf.Abs(c.r - 0x3E / 255f) + Mathf.Abs(c.g - 0x59 / 255f) + Mathf.Abs(c.b - 0x70 / 255f)) <= 0.015f))
+                        || (mx >= 4.0f && mid >= 1.2f
+                            && (Mathf.Abs(c.r - 0x2E / 255f) + Mathf.Abs(c.g - 0x47 / 255f) + Mathf.Abs(c.b - 0x5C / 255f)) <= 0.015f)
                         || (n == "kd ibox" && mx >= 4.0f);
                     bool largeCurtain = isCabGlass || isTallShaftRibbon || (mx >= 4.0f && mid >= 2.0f);
                     kr.sharedMaterial = GetWindowGlassMat(c, largeCurtain);
