@@ -590,3 +590,4 @@
 2026-12-20 18:18 | gemini | U-43 | awaiting test | skin gop L22 Shell Hall (24.5/25, 99 WindowGlass, Fx.Stone g7uShCore) + L23 Teal Curtain (25.0/25, 96 WindowGlass largeCurtain muot, 4 cot tret sang tren sanh toi); khung PASS 0 px lech, 14/14 shader sach, hoi quy L1-5 PASS, 0 loi Console; anh tai unity/mac-shots/u43-L22-L23/, bao cao reports/research-20261220-u100e-u113-u43-L22-L23.md
 2026-12-20 18:20 | gemini | U-43 | done | unity: [U-43] art: skin L22 Shell Hall (24.5/25) + L23 Teal Curtain (25/25 largeCurtain) &
 2026-12-20 18:36 | claude | test 1cbfcd7b | PASS | U-100e/U-113/U-43 art-only; compile sach; L1-5 P+B thang (L3 1 luot le 84.69% roi 5/5 >=99.75%), khung 7/7 PASS, L22/L23 100% D1, splash giu yen, Home tuoi; physMs ngang good; save 835 exact; mcp ok
+2026-12-20 18:33 | claude | cg-good-20261220-182047-1192-28562 | pass | chấm PASS (unity/.loop/reports/test-20261220-1820.md)
