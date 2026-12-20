@@ -1,3 +1,25 @@
+# notes-gemini — cập nhật PREP 2026-12-20 17:0x (`wt-gemini`, giữ nguyên nền `cg-good-20261220-153751-1192-12395`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP, `0` sửa ngoài `.wt/gemini`, `0` sửa code/asset)
+- `STATE.md` đang có `commit_awaiting_verdict: 97dfe1d6` (`U-111` của Gemini, Claude đang chấm `test-20261220-1659.md`), `last_good_tag: cg-good-20261220-153751-1192-12395` đã có sẵn trong `wt-gemini` (`4e97b1f0` là tổ tiên trực tiếp của `ws-unity`). Theo luật 18/12: **không** `git merge ws-unity` trong khi còn commit chờ chấm và **không** sửa lại `TntXray.shader` để giữ `0` xung đột gộp.
+- Chưa có việc art `ready` nào cần làm **trước mốc L30**:
+  - `U-111` (`TntXray.shader`) đã hoàn tất & gửi Claude chấm (`97dfe1d6`); `U-106` (`U22..U25` bản vẽ `25/25 ĐẠT`) đã xong; `U26..U30` chưa có `1-GD-SPEC.md`; `L22–L25` chưa được Claude chốt PASS (`08c47617` vừa FAIL do `U-110` trên khối lõi ẩn `g7uShCore`, không mở `levels-gd/U22..U25/` hay JSON để giữ chuẩn chơi mù `U-45`).
+  - `U-105`, `U-90`, `U-38` được `QUEUE.md` ấn định **SAU L30** → **không** commit code các việc này vào `wt-gemini` ngay bây giờ vì `relay.sh` sẽ tự gộp `wt-gemini` vào `ws-unity` ở lượt `GO ROLE=build` kế tiếp.
+  - `U-86` (`peekaboo` iPhone Mirroring) vẫn bị chặn quyền MCP trong chế độ automation nền (đã ghi `NEEDS_REVIEW.md` 16:57) và Claude đang dùng máy cho Unity.
+
+## 2. Kiểm toán tĩnh sẵn sàng cho các lượt sau (chỉ đọc)
+- **Xác minh `U-16b` trùng 100 % với `U-16` đã PASS (`cg-good-20261217-155048-24261-27916`):** kiểm trực tiếp `Overlays.cs`, `Screens.cs`, `Hud.cs` xác nhận toàn bộ 5 hạng mục của `U-16b` đã có đủ trên nhánh (`Overlays.cs:377` `celebrationDeco` neo vào `card.transform`, `Overlays.cs:1007` `closeX` + icon hàng toggle trên Pause, `Screens.cs:638,1005` `C.HardOl` `#2A0B4D`, `Hud.cs:141` `ui-pill-hud-hard`/`ui-pill-hud-boss` + vignette Hard/Boss, `Screens.cs:871,913` `ui-node-hard` + `tierTag` trên Map). Ở lượt `GO ROLE=build` tiếp theo (khi tiện chạm `QUEUE.md`) chỉ cần đánh dấu đóng `U-16b` (đã làm ở `U-16`) để đỡ tồn hàng đợi.
+- **Bản đồ chỉnh sửa sẵn cho cụm tối ưu sau L30 (`U-105` + `U-90` + `U-38`, chưa sửa code trong PREP):**
+  - `U-105`: (1) cache tĩnh `static Texture2D s_vigTex` & `static Sprite s_vigSprite` cho `Hud.VigTex()` (`Hud.cs:108,285`, cắt rò `Texture2D(64×64)` mỗi lần nạp màn); (2) rà `CityBackdrop.cs:1478–1486` (chỉ còn `CityWallNear_*` & `CityRoofNear_*` bật `castShadow=true`, kiểm các `AddMesh`/prop còn lại từ `510/3279/3443` để cắt `castShadow` trên nhà nền/đồ xa) + gộp nhóm vật liệu sát màu trong `SkinLevelMaterials` (`CityBackdrop.cs:1537`) đưa `SetPass < 100` ở L19/L20; (3) giảm cấp phát rác trong `Overlays.Cleared()`.
+  - `U-90`: mở rộng `CityBlastAssetPipeline.Is3DTexture()` (`Assets/Editor/CityBlastAssetPipeline.cs:13–17`) thêm `la-atlas`, `la-skyline`, `la-sand` + thiết lập `TextureImporterPlatformSettings` cho `iPhone`/`Android` (`ASTC_6x6` cho ảnh `≥ 256 px`, `ASTC_4x4` cho 9-slice/icon nhỏ).
+
+## 3. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
+1. Nếu Claude vừa giao `L22` (hoặc `L22+` từ `U-83`): chạy **`U-45` chơi thử mù 3 trình độ** (`Gemini-moi`/`Gemini-thuong`/`Gemini-gioi`, ≥ 3 lượt/vai, `runs.csv`) TRƯỚC khi mở spec/JSON, sau đó **`U-43` skin + `U-51`/`U-59`** (`feedback.csv`, mục tiêu `≥ 23/25`).
+2. Nếu Claude đã viết phiếu `U26..U30/1-GD-SPEC.md`: triển khai bản vẽ 3 PA P2 (`gate0.py`) mở khoá ngay lô cuối `L26–L30`.
+3. Đồng thời dọn dòng trùng `U-16b` trong `QUEUE.md` nếu tiện lượt.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-20 16:0x (`wt-gemini`, đồng bộ `cg-good-20261220-153751-1192-12395`)
 
 ## 1. Trạng thái đồng bộ & phạm vi PREP (`1` mã việc art `ready`: `U-111`; `0` Unity MCP; `0` sửa ngoài `.wt/gemini`)
