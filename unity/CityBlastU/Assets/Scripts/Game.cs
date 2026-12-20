@@ -917,18 +917,20 @@ namespace CityBlast
             if (!Boosters.Unlocked(key)) { Hud.I.Wiggle(key); UI.Toast("Unlocks at Level " + def.unlockAt); return; }
             if (phase != Phase.Plan) return;
             if (Have(key) <= 0) { Overlays.GetMore(def, () => Hud.I.ChipState(key, Boosters.Stock(key), false)); return; }
+            // U-77h: mark the intro as used before the Net branch returns (it skipped the mark); badges show Have()
+            // (stock + the credit paid at the level start), not the bare stock that reads "+" once PrePaid takes the last use
+            var mark = Save.D.Intro(key); if (mark.f == 0) { mark.f = 1; Save.Write(); }
             if (key == "net")
             {
                 netOn = !netOn;
                 UI.Toast(netOn ? "Safety Net up on BLAST · catches rubble, not buildings" : "Safety Net off");
-                Hud.I.ChipState(key, Boosters.Stock(key), netOn); return;
+                Hud.I.ChipState(key, Have(key), netOn); return;
             }
-            if (armed != null && armed != key) Hud.I.ChipState(armed, Boosters.Stock(armed), false);
+            if (armed != null && armed != key) Hud.I.ChipState(armed, Have(armed), false);
             armed = armed == key ? null : key;
-            Hud.I.ChipState(key, Boosters.Stock(key), armed == key);
+            Hud.I.ChipState(key, Have(key), armed == key);
             if (armed == "wreck") { ballSwings = 2; UI.Toast("Tap to swing"); }
             if (armed == "sky") UI.Toast("Tap a building");
-            var mark = Save.D.Intro(key); if (mark.f == 0) { mark.f = 1; Save.Write(); }
         }
 
         void NetUp()
@@ -1002,7 +1004,7 @@ namespace CityBlast
                 else if (k == "net") netOn = true;
             }
             if (!wreck && paid.ContainsKey("sky")) armed = "sky";
-            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), armed == b.key || (b.key == "net" && netOn));
+            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Have(b.key), armed == b.key || (b.key == "net" && netOn));   // U-77h
             if (armed == "wreck") UI.Toast("Tap to swing");
             else if (armed == "sky") UI.Toast("Tap a building");
             Services.Analytics.Event("prelevel_pick", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "picks", string.Join("+", picks.ToArray()) } });
