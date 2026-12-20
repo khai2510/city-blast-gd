@@ -1718,3 +1718,31 @@
 - Đổi `Game.cs`: `Tap` gọi `SitOnLook(m, ref point, ref normal)` trước `Place`: (a) tia camera→điểm chạm, lấy mặt hiện hình đầu tiên của chính member (raycast tam giác Möller–Trumbore trên mọi `MeshFilter` con có `MeshRenderer.enabled`, mesh readable, cache đỉnh/tam giác theo Mesh; pháp tuyến qua ma trận nghịch-chuyển vị, quay về phía nhìn); (b) tia trượt hình → tia từ điểm chạm về tâm bounds hình; (c) không có mesh hiện → giữ như cũ. Chỉ chạm của người chơi; `PlacePlan` (P+B) và `BotBench.Place` KHÔNG đổi → số bench không đổi. Không thêm collider (vật lý không đổi).
 - Bị che: thêm quad `ghost` con của `art` (theo FitArt), vật liệu `MakeTntGhostMat()` = `UI/Default`, ảnh tnt, màu `(1,0.42,0.36,0.5)`, `unity_GUIZTestMode=Always`, queue 3049 (ngay trước ảnh thật 3050): TNT nhìn thấy → ảnh thật phủ kín bóng (không đổi gì); phần bị khối che → chỉ còn bóng đỏ mờ. Không raycast mỗi khung. Hình là placeholder cho U-111 (Gemini thay material/shader, logic giữ ở Claude). `UI/Default` không tìm thấy → không có bóng (an toàn).
 - Kiểm lượt build: (1) `refresh_unity` force 0 lỗi; (2) L14 vòm + L8 + L21: chạm 20 điểm khó (đỉnh vòm, mép vòm sát góc hộp, mái prism, cạnh khối, thùng trụ L25) → đo khoảng cách `charge.world` tới mesh hiện (≤ 0.18 m + ε), 0 quả lơ lửng; chụp trước (ws-unity cũ / revert tạm) / sau vào `unity/mac-shots/u110-demo/`; (3) xoay camera ra sau toà → bóng đỏ mờ hiện đúng chỗ TNT, nhìn thẳng thì TNT y như cũ (so ảnh L1–5 Plan trước/sau: không viền đỏ quanh ảnh tnt; nếu mép mềm lộ đỏ → hạ alpha bóng hoặc dùng `_Cutoff`); bóng không đè HUD; (4) Count 3-2-1/nổ: bóng mất cùng TNT; (5) hồi quy L1–5 P+B (không đổi vì PlacePlan không qua SitOnLook) + chạm tay L1 bài học (double-tap vẫn nổ); (6) build iOS: kiểm `UI/Default` có trong Always Included Shaders (mặc định có), không thì thêm qua Lead (ProjectSettings ngoài vùng PREP). (7) Profiler: 1 lần chạm trên member decor lớn (L20/L21) < 2 ms.
+
+## 2026-12-20 15:2x PREP (92): U-109 haptic web → Unity — code xong, chờ compile/kiểm (commit `6c341e23`)
+- Nguồn web: `index.html` "haptics2 facade" (= `src/haptics2/haptics2.js`, thiết kế `docs/HAPTICS-V2.md`) + glue (`src/haptics2/glue.js`). Bảng `HAP`/`LADDER_HAP` trong `pipeline7/base-1811.html` là mẫu `navigator.vibrate` cũ của SFX — trên web đã bị facade chặn (facade giữ `navigator.vibrate`, "SFX hap patterns are inert"), nên port theo facade. iOS web đi đường Capacitor `impact/selection/notification` = `UIImpactFeedbackGenerator` & co → plugin dùng đúng các generator đó, KHÔNG cần Core Haptics để giống web (NEEDS_REVIEW nếu Khai vẫn muốn Core Haptics).
+- File mới: `Assets/Scripts/Haptics.cs` (`WebHaptics : IHaptics`, bảng 50 sự kiện giữ nguyên số: pri/cd/cdKey/focus/solo/cap/capGroup mat 4/s/perWave/absorbs/afterFocus/rumble ≤300 ms khi Reduce motion; ngân sách 10 hit/s, pri≥3 tối đa 8, cách ≥40 ms, nudge ≤2×40 ms; Runner ẩn DontDestroyOnLoad tick mỗi khung, vào nền huỷ hit đã hẹn), `Assets/Plugins/iOS/CBHaptics.mm` (`cbHapImpact/Selection/Notify`), Android `Vibrator` theo `WEB_MS` (L10 M20 H40 S6 OK[15,50,25] W[25,60,25,60,20]), Editor chỉ ghi `Log` (bật `WebHaptics.Verbose` để in). `IHaptics` thêm `Play(evt, lv, delayMs, stretch)`, `Cancel`, `NewWave`, `Reset`; `StubHaptics` bỏ.
+- Bảng map Unity ↔ web (glue):
+  | chỗ Unity | trước | nay (web) |
+  |---|---|---|
+  | `Game.Begin` | — | `Reset()` (hg level), Hard/Boss banner → `hard_intro` |
+  | `Game.Place` | `stacked`/`place_tnt` (không có trong bảng) | `place_tnt` / `place_stack` / `place_stack3` (TNT chưa nổ trong 1.5 m) |
+  | chạm toà giữ (TNT, Ball, Sky) | `protected_warn` | `protected_tap` |
+  | BLAST không có TNT | — | `invalid` |
+  | `Fire` | `blast_press` | `blast_press` + `NewWave` + nhóm chồng (union 1.5 m) |
+  | nổ | `boom_first` / `boom` (không có trong bảng) | `boom_first` (+25 ms) hoặc `boom_stack_head`; đầu nhóm khác `boom_stack`; còn lại `boom_follow` M, L từ quả thứ 4 |
+  | thùng đỏ (U-107) | `boom` | `fuel_cookoff` |
+  | vỡ khối (BreakSound, khi Boom/Settle/Booster) | — | `mat_wood/steel/brick/glass`, nghiền → `pancake` (H nếu đáy < 6 m; Unity không có `floor`) |
+  | toà giữ bị hại > ½ hạn mức | — | `protected_warn` 1 lần/đợt |
+  | groan / timber / timber_catch / pass_cross | như cũ | như cũ |
+  | về Plan đợt sau | — | `wave_ready` |
+  | Rescue +TNT | — | `rescue` |
+  | chọn booster | — | `booster_arm` |
+  | Ball | — | `ball_swing`, `ball_impact` / `ball_impact_steel` |
+  | Sky | — | `sky_marker`, `sky_impact` |
+  | xu bay (Overlays, App) | tick mỗi xu | tick xu lẻ 1,3,5… (< n−1), `coin_last` |
+  | thua | `lose` | `lose` / `lose_rule` (OOPS) |
+  | nút Play Home | `ui_tap` | `play_tap` (ui_tap chờ 1 khung để bị thay, như "claim" 25 ms của web) |
+  | công tắc Vibration | — | bật → `toggle_on`, tắt → huỷ hết |
+  - Không port (Unity không có hook/tính năng): `protected_near` (web toast "Careful…" khi vòng nổ chạm toà giữ), `street_warn`, `auto_fuse`, `combo_tier`, `tutorial_ok`, `remove`, `mat_concrete` từ va chạm mạnh. Mảnh xu debris khi rơi vẫn `coin_tick` (cap 8).
+- Kiểm lượt build: (1) `refresh_unity` force 0 lỗi; commit `.meta` mới của `Haptics.cs`, `Plugins/`, `Plugins/iOS/`, `CBHaptics.mm` (import: chỉ iOS); (2) Play L1 P+B và L8, đọc `((WebHaptics)Services.Haptics).Log` + `Drops` qua `execute_code`: thứ tự `blast_press H/M/H` → `boom_first H,H,M,L` (~25 ms sau nổ) → `boom_follow`… → `timber H H H` cách 80 ms, ≤10 hit trong 1 s bất kỳ, không hit nào trong cửa sổ solo TIMBER; (3) Settings tắt Vibration → Log không thêm; bật → `toggle_on`; (4) L20 Ball / Sky (nếu có) có `ball_*`/`sky_*`; (5) build iOS (chỉ khi Lead/Khai cho): Xcode compile `CBHaptics.mm` 0 lỗi, `UIKit` sẵn; Android: manifest còn `VIBRATE`; (6) hồi quy L1–5 P+B 5/5 (haptic không đổi vật lý).
