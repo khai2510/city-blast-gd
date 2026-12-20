@@ -1602,3 +1602,7 @@
 - Bẫy: chép JSON sau khi refresh → Play vẫn nạp bản cũ (3 lượt đầu là bản cũ). Luôn chép → refresh force → Play.
 - **T:x+ 10/10 TB 96.9; −z 12/12 TB 95.8; K 0 % sau Đ1 cả 22; z+ OOPS 6/6.** `levels.js` U17 khớp, xuất lại trùng byte. NEEDS_REVIEW (`shoveAll`).
 - Lượt sau: chờ chấm L17; L19 chờ Lead (a–d), `a`/`c` của L17 không cần.
+
+## 2026-12-20 PREP (65): không có việc chuẩn bị mới (0 đổi game)
+- STATE (06:33): `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261220-061454-780-1506` → `git merge` Already up to date.
+- Repo chính: QUEUE/handoff vẫn 09:49, NEEDS_REVIEW 08:41, report mới nhất vẫn U-97/U-61c/U-77d. Claude ready: U-74 (chờ Khai xem U-70), U-94a (sau L30), U-83 (awaiting test / L19 chờ Lead) → không việc chuẩn bị được; dừng.
