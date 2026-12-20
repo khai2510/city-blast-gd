@@ -493,8 +493,8 @@ namespace CityBlast
             home = UI.Full("home", UI.root);
             home.SetAsFirstSibling();
 
-            // Full-bleed atmospheric backdrop (covers wide tablets cleanly)
-            var backdrop = UI.Img("backdrop", home, "Home/e1-plate-864x1536", new Color(0.75f, 0.88f, 1f, 1f));
+            // Full-bleed atmospheric backdrop (covers wide tablets cleanly; U-113 brighter sunlit sky tint)
+            var backdrop = UI.Img("backdrop", home, "Home/e1-plate-864x1536", new Color(0.88f, 0.95f, 1f, 1f));
             backdrop.type = UnityEngine.UI.Image.Type.Simple;
             backdrop.raycastTarget = false;
             backdrop.rectTransform.anchorMin = backdrop.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
