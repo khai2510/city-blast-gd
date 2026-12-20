@@ -8,6 +8,31 @@
 ## Kế hoạch lượt PREP / GO build kế tiếp
 - **Trong PREP (không cần Unity MCP):** triển khai **`U-114`** (nghiên cứu sâu haptic iPhone + so sánh `Haptics.cs` U-109, `reports/research-20261220-u114.md`) và chuẩn bị **`U-85d`** (bộ âm thanh bảng chọn `unity/.loop/run/sfx-picker/index.html` + 5–6 phương án mỗi action + report ngắn).
 - **Trong GO build kế tiếp (khi có Unity MCP):** nếu Claude dựng xong L24/L25 (`U-83`) → chơi thử mù `U-45` trước khi mở JSON/spec, sau đó skin `U-43`.
+# notes-gemini — cập nhật PREP 2026-12-20 18:3x (`wt-gemini`, đồng bộ `cg-good-20261220-173736-1192-24265`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`2` mã việc `ready` của Khai: `U-114` + `U-85d`; `0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/asset/QUEUE)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-173736-1192-24265`** (`53b66001`, gồm `U-109`/`U-110`/`U-111`/`L22`/`L23` PASS) vào `wt-gemini` theo luật 18/12 (không merge `ws-unity` trực tiếp vì `1cbfcd7b` đang được Claude chấm).
+- Không sửa `QUEUE.md`, `DAILY.md`, `handoff.md` hay C#/shader/asset để **0 xung đột gộp** với `ws-unity` (`f8bd08e5` & `1cbfcd7b`).
+
+## 2. Đã chuẩn bị hoàn chỉnh trong PREP
+1. **`U-114` — Nghiên cứu Haptic iPhone cho City Blast (`unity/.loop/reports/research-20261220-u114.md`):**
+   - Đủ 5 mục Khai yêu cầu kèm nguồn link chính thức Apple/Android/WWDC: (1) API iOS (`UIImpactFeedbackGenerator` 5 style + `intensity`, `UISelection`, `UINotification`, `Core Haptics` `CHHapticEngine`/`.ahap`/`playsHapticsOnly`/`isAutoShutdownEnabled`, phần cứng Taptic Engine theo đời máy, giới hạn Low Power Mode `-4897`/System Haptics/`AVAudioSession`, độ trễ & `prepare()`, đối chiếu Android `VibrationEffect` & `Composition` primitives); (2) game mobile công khai nổi tiếng về haptic (*Balatro*, *Alto's Odyssey*, *Brawl Stars*, *Candy Crush/Two Dots*), ngân sách chống mỏi tay & Silent Play; (3) Apple HIG *Playing Haptics*; (4) R&D thiết kế `.ahap` chuyên sâu (ma trận `Sharpness × Intensity` 5 vật liệu, `boom_first.ahap`, `timber.ahap`, scale `pancake` theo khối lượng rơi, leo thang combo); (5) kiểm toán trực tiếp mã nguồn `U-109` (`Haptics.cs`, `CBHaptics.mm`, `Game.cs`, `Screens.cs`, `Overlays.cs`) phát hiện **8 lỗi/điểm tối ưu cụ thể** (`boom_first` trễ `+25 ms` dù Unity không có inhale; `mat_concrete` chưa từng được gọi ở `Game.cs:824–830`; `place_stack` kịch trần `H` ngang vụ nổ; `CBHaptics.mm` gọi `prepare` sau mỗi cú & thiếu `Soft`/`Rigid`/`intensity`/`Error`; `fuel_cookoff` quá yếu; Android dùng API deprecated) + bảng đề xuất từng sự kiện theo 2 chặng (Chặng 1 UIKit mở rộng + sửa bug, Chặng 2 Core Haptics `.ahap`).
+2. **`U-85d` — Bộ chọn Combo Âm Thanh (`22` Action × `6` Phương án = `132` WAV + trang `index.html` tự chứa):**
+   - Toàn bộ nằm trong thư mục gitignored **`.wt/gemini/unity/.loop/run/sfx-picker/`** (`0` WAV commit vào repo):
+     - `wav/<action>_<1..6>.wav`: đủ **`132` tệp WAV `44.1 kHz / 16-bit PCM Mono`** (`86.35 s`, `7.5 MB`), nguồn 100 % âm thu thật CC0 1.0 + phương án 6 là Bản Web Gốc `U-85c` để so A/B trực tiếp.
+     - Kiểm toán mastering: `0` warning `clang`, **Peak `[-11.92, -1.50] dBFS` (`0` clipping)**, khớp loudness active RMS trong `0.0–0.8 dB` ở `19/22` action, triệt sạch tiếng leng keng.
+     - `index.html` (`2.49 MB`, `0` URL mạng, `node --check` 0 lỗi, nhúng âm `22.05 kHz µ-law` SNR `≥ 37.2 dB` nên mở thẳng `file://` hoặc đăng artifact không bao giờ lỗi CORS): 5 nhóm 22 hàng × 6 thẻ có dạng sóng 48 vạch, nút **`▶ Nghe cả combo (1 lượt chơi ~7.0 s)`** chạy đúng chuỗi đặt→BLAST→3-2-1→nổ→vỡ 5 vật liệu→rên→TIMBER→mảnh lắng→xu→thắng, 2 nút nghe cảnh Booster & OOPS/UI, nút giả lập **`📱 Loa iPhone`**, thanh preset 1 chạm + `★ Đề xuất Gemini`, và ô xuất/nạp mã combo (`place=3, place_stack=3, ...`) tự lưu `localStorage`.
+   - Báo cáo ngắn đã sẵn sàng commit: **`unity/.loop/reports/research-20261220-u85d.md`**.
+
+## 3. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (nhanh, sạch, ~2 phút)
+1. **Đồng bộ thư mục gitignored `U-85d` sang repo chính** (vì `run/` không đi qua `git merge`):
+   `rm -rf unity/.loop/run/sfx-picker && cp -R .wt/gemini/unity/.loop/run/sfx-picker unity/.loop/run/sfx-picker`
+   Xác minh tồn tại `unity/.loop/run/sfx-picker/index.html` (`2.49 MB`) và `132` tệp `wav/*.wav`.
+2. **Cập nhật `QUEUE.md` & `DAILY.md` & `NEEDS_REVIEW.md`:**
+   - `U-114` → `done` (ghi báo cáo `reports/research-20261220-u114.md` để Supervisor gửi Khai bàn hướng A/B).
+   - `U-85d` → `awaiting Khai pick` (ghi đường dẫn `unity/.loop/run/sfx-picker/index.html` + `reports/research-20261220-u85d.md` để Supervisor đăng lên artifact cho Khai chọn combo).
+   - Nếu tiện chạm `QUEUE.md`, đóng luôn dòng trùng `U-16b` (đã xác minh trùng 100 % `U-16` PASS).
+3. Nếu Claude đã xong thêm màn `L24`/`L25` (hoặc `U26..U30/1-GD-SPEC.md`): xử lý tiếp theo thứ tự ưu tiên `U-45` chơi mù → `U-43` skin / bản vẽ P2 `U26..U30` (giữ ≤ 3 mã U/lượt).
 
 ---
 
