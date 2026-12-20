@@ -6,7 +6,7 @@ Shader "CityBlast/TntXray"
         _Color ("Visible Tint", Color) = (1, 1, 1, 1)
         _XrayColor ("Occluded Fill (Light Red, 40-60% Alpha)", Color) = (1.0, 0.36, 0.32, 0.46)
         _XrayRimColor ("Occluded Rim Outline", Color) = (1.0, 0.82, 0.78, 0.60)
-        _XrayRimWidth ("Outline Width (Texels)", Range(1.0, 12.0)) = 6.0
+        _XrayRimPx ("Outline Width (Screen Px)", Range(1.0, 8.0)) = 3.0
         _DetailMix ("Silhouette Detail Subtlety", Range(0.0, 0.5)) = 0.24
         _PulseAmp ("Breath Pulse Amplitude", Range(0.0, 0.15)) = 0.04
         _PulseSpeed ("Breath Pulse Speed", Range(0.0, 8.0)) = 3.0
@@ -44,10 +44,9 @@ Shader "CityBlast/TntXray"
 
             sampler2D _MainTex;
             float4 _MainTex_ST;
-            float4 _MainTex_TexelSize;
             fixed4 _XrayColor;
             fixed4 _XrayRimColor;
-            half _XrayRimWidth;
+            half _XrayRimPx;
             half _DetailMix;
             half _PulseAmp;
             half _PulseSpeed;
@@ -73,10 +72,10 @@ Shader "CityBlast/TntXray"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            half SampleAlphaBounded(float2 uv)
+            half SampleAlphaBounded(float2 uv, float2 duvX, float2 duvY)
             {
                 float inBounds = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
-                return (half)(tex2D(_MainTex, saturate(uv)).a * inBounds);
+                return (half)(tex2D(_MainTex, saturate(uv), duvX, duvY).a * inBounds);
             }
 
             v2f vertXray(appdata v)
@@ -93,26 +92,29 @@ Shader "CityBlast/TntXray"
             fixed4 fragXray(v2f i) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+                float2 duvX = ddx(i.uv);
+                float2 duvY = ddy(i.uv);
+                fixed4 tex = tex2D(_MainTex, i.uv, duvX, duvY);
+
                 half xrayOn = UNITY_ACCESS_INSTANCED_PROP(Props, _XrayStrength);
                 clip(xrayOn - 0.001h);
-
-                fixed4 tex = tex2D(_MainTex, i.uv);
                 clip(tex.a - 0.04h);
 
-                // 8-tap isotropic alpha erosion for crisp outer silhouette outline
-                float2 d = _MainTex_TexelSize.xy * _XrayRimWidth;
+                // 8-tap screen-space isotropic alpha erosion (invariant to nPOTScale and quad aspect)
+                float2 d = float2(length(float2(duvX.x, duvY.x)), length(float2(duvX.y, duvY.y))) * _XrayRimPx;
+                d = clamp(d, float2(0.012, 0.008), float2(0.075, 0.050));
                 float2 diag = d * 0.70710678;
-                half minA = SampleAlphaBounded(i.uv + float2(d.x, 0.0));
-                minA = min(minA, SampleAlphaBounded(i.uv - float2(d.x, 0.0)));
-                minA = min(minA, SampleAlphaBounded(i.uv + float2(0.0, d.y)));
-                minA = min(minA, SampleAlphaBounded(i.uv - float2(0.0, d.y)));
-                minA = min(minA, SampleAlphaBounded(i.uv + float2(diag.x, diag.y)));
-                minA = min(minA, SampleAlphaBounded(i.uv + float2(-diag.x, diag.y)));
-                minA = min(minA, SampleAlphaBounded(i.uv + float2(diag.x, -diag.y)));
-                minA = min(minA, SampleAlphaBounded(i.uv + float2(-diag.x, -diag.y)));
+                half minA = SampleAlphaBounded(i.uv + float2(d.x, 0.0), duvX, duvY);
+                minA = min(minA, SampleAlphaBounded(i.uv - float2(d.x, 0.0), duvX, duvY));
+                minA = min(minA, SampleAlphaBounded(i.uv + float2(0.0, d.y), duvX, duvY));
+                minA = min(minA, SampleAlphaBounded(i.uv - float2(0.0, d.y), duvX, duvY));
+                minA = min(minA, SampleAlphaBounded(i.uv + float2(diag.x, diag.y), duvX, duvY));
+                minA = min(minA, SampleAlphaBounded(i.uv + float2(-diag.x, diag.y), duvX, duvY));
+                minA = min(minA, SampleAlphaBounded(i.uv + float2(diag.x, -diag.y), duvX, duvY));
+                minA = min(minA, SampleAlphaBounded(i.uv + float2(-diag.x, -diag.y), duvX, duvY));
                 half edgeRim = smoothstep(0.05h, 0.55h, (half)tex.a - minA);
 
-                // Also highlight baked white rim on Charges/tnt.png so outline reads cleanly at 393 px over brick & stone
+                // Also highlight baked white rim (u61c_tnt.py RIM_R=0.034 UV) on Charges/tnt.png so outline reads cleanly at 393 px over brick & stone
                 half minRGB = min(tex.r, min(tex.g, tex.b));
                 half maxRGB = max(tex.r, max(tex.g, tex.b));
                 half sat = maxRGB - minRGB;
