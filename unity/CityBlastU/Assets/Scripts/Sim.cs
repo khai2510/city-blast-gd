@@ -99,6 +99,7 @@ namespace CityBlast
         public int bondDebounce = 3;      // a bond fails after this many consecutive steps over capacity (filters the blast's joint-error spike) ...
         public float bondSnap = 4f;       // ... or at once when the load is over bondSnap x capacity
         public static bool landShatter = true;   // U-78: big landed panels break on a hard hit (false = before U-78)
+        public static bool fixInsideOutDecor = false;   // U-48 trial (off until Khai approves): turn decor shapes with negative volume (web 'prism') right side out
         public static float landShatterMin = 1.6f, landShatterDv = 3f;   // longest side (m), impact velocity change (m/s)
         public static float landShatterDrop = 2f;   // ... or a panel that has dropped this far and slams onto the pile (roofs resting on rubble above 2 m)
         public int landShatters;                  // U-78 diagnostics: panels broken by landShatter since Build
@@ -349,14 +350,35 @@ namespace CityBlast
             var v = new Vector3[nv];
             for (int k = 0; k < nv; k++) v[k] = new Vector3(gd.v[k].x, gd.v[k].y, -gd.v[k].z);
             var tri = new int[gd.i.Length - gd.i.Length % 3];
-            for (int k = 0; k + 2 < tri.Length; k += 3) { tri[k] = gd.i[k]; tri[k + 1] = gd.i[k + 2]; tri[k + 2] = gd.i[k + 1]; }
+            // U-48: the web's 'prism' (patch/v10.js) is wound inside out (signed volume -0.5, normals inward); three.js hides
+            // it less, Unity culls its outer faces. A clearly negative volume (closed shapes only, flat ones ~0) -> flip back.
+            bool flip = false;
+            if (fixInsideOutDecor)
+            {
+                double vol = 0;
+                for (int k = 0; k + 2 < tri.Length; k += 3)
+                {
+                    Vector3 a = gd.v[gd.i[k]], b = gd.v[gd.i[k + 1]], c = gd.v[gd.i[k + 2]];
+                    vol += Vector3.Dot(a, Vector3.Cross(b, c)) / 6.0;
+                }
+                Vector3 mn = gd.v[0], mx = gd.v[0];
+                for (int k = 1; k < nv; k++) { mn = Vector3.Min(mn, gd.v[k]); mx = Vector3.Max(mx, gd.v[k]); }
+                Vector3 sz = mx - mn;
+                flip = vol < -0.01 * sz.x * sz.y * sz.z;
+            }
+            for (int k = 0; k + 2 < tri.Length; k += 3)
+            {
+                if (flip) { tri[k] = gd.i[k]; tri[k + 1] = gd.i[k + 1]; tri[k + 2] = gd.i[k + 2]; }   // mirror already reverses it
+                else { tri[k] = gd.i[k]; tri[k + 1] = gd.i[k + 2]; tri[k + 2] = gd.i[k + 1]; }
+            }
             mesh = new Mesh { name = "kd " + g };
             if (nv > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.vertices = v; mesh.triangles = tri;
             if (gd.n != null && gd.n.Length == nv)
             {
                 var n = new Vector3[nv];
-                for (int k = 0; k < nv; k++) n[k] = new Vector3(gd.n[k].x, gd.n[k].y, -gd.n[k].z);
+                float ns = flip ? -1f : 1f;
+                for (int k = 0; k < nv; k++) n[k] = new Vector3(gd.n[k].x, gd.n[k].y, -gd.n[k].z) * ns;
                 mesh.normals = n;
             }
             else mesh.RecalculateNormals();
