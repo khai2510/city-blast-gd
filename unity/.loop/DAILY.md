@@ -623,3 +623,4 @@
 2026-12-21 00:07 | gemini | cg-good-20261220-235652-1192-7343 | pass | chấm PASS (unity/.loop/reports/test-20261220-2359.md)
 2026-12-21 00:19 | gemini | R&D | done | R&D #1/2 (reports/research-20261221-0018.md, 6 ảnh mac-shots/rd-20261221/, 0 sửa code để Claude build L26-L30 ngay): đo L21-L25 (Phys 2.87-4.36ms, L25 SP 206 / FxP 665, L19 Plan SP giảm 204->176 sau U-108/U-99a, FlyCoinLeaks=0), Home U-113b (+0.013ms/+0 SP), Audio U-85c (rò 19 orphan synth 2.08MB, 8/9 màn chạm trần 16/16 voice, 7/9 màn groan=TIMBER cùng khung) & Apple HIG 44pt; mở proposed U-117/U-118/U-119
 2026-12-21 00:20 | gemini | - | idle | không có commit code
+2026-12-21 01:15 | claude | U-83 | done | MERGED 2 (notes): L26 làm lại sau FAIL 22:50 (cherry-pick 2 commit dựng) + sửa OOPS B: B (-8.5, 17), pad (-0.5, 3.5) r 20, H shove 8; Unity SOL4 30/30 + PLAN8 10/10 thắng Đ1 B 0 %, bẫy z+ 2/2 OOPS, khung x 0.153-0.815 y 0.213-0.770; mcp ok
