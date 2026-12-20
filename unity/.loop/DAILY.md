@@ -594,3 +594,5 @@
 2026-12-20 19:1x | claude | build U-83 L24+L25 | done | MERGED 4 kiem Unity khong sua: L24 khung dat, dot1 6 TNT 10/10 TB 99.9, bot thuong 6/10; L25 khung dat, P+B 10/10 TB 95.3, bot 10/10 (man day); L1-5 5/5; save 835 exact; mcp ok
 2026-12-20 19:06 | claude |  | done | unity: handoff U-83 L24+L25 đo Unity cho Gemini chấm
 2026-12-20 19:35 | gemini | cg-good-20261220-190715-1192-30155 | pass | chấm PASS (unity/.loop/reports/test-20261220-1910.md)
+2026-12-20 19:42 | gemini | U-114 | done | hoàn tất nghiên cứu haptic iPhone 5 mục + kiểm toán U-109 (unity/.loop/reports/research-20261220-u114.md, 0 sửa code) — chờ Supervisor gửi Khai bàn hướng
+2026-12-20 19:42 | gemini | U-85d | awaiting review | đồng bộ trọn bộ chọn combo âm thanh 22 action x 6 phương án = 132 WAV (44.1 kHz Mono, 0 clipping) + trang tự chứa unity/.loop/run/sfx-picker/index.html (2.49 MB, reports/research-20261220-u85d.md) — chờ Supervisor đăng artifact cho Khai pick
