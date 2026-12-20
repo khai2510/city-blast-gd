@@ -1505,3 +1505,20 @@
 - Compile force 0 lỗi. Driver P+B có Net viết lại (history trống), đo nguồn đập K bằng khoảng cách collider. Report `research-20261220-u83-L19-unity-b2.md`.
 - PREP 38 2/10; `s6all` 10/16 (tường tầng 2 z+ của W1 đổ vào K); **`s6allk10` 17/20** (deck T / gạch rơi K tầng 2–3, trên Net) → commit, `levels.js` khớp, xuất lại trùng byte. Khung đạt.
 - Lượt sau: chờ Lead chọn concept L19 (NEEDS_REVIEW). Không chờ được thì L17 bài sai T:z+ / đường −z, L18 đợt dự phòng driver.
+
+## 2026-12-20 04:47–05:15 BUILD (MERGED=4, PREP 41): L17 bài sai/−z + L18 đợt dự phòng đo Unity (0 đổi game)
+- Compile force 0 lỗi. Driver P+B viết lại (reflection `Place`/`Blast`/`wave`/`pct`/`coll`, `EditorApplication.update`, delegate giữ ở `AppDomain.SetData("drv")`). Report `research-20261220-u83-L17-L18-unity.md`.
+- **L17:** sai z+ (4 TNT chân T (−7.55, 2.05) mặt z+) **6/6 OOPS Đ1** K 60–77.5 %. Đường −z (chân (−7.55, −6.05) mặt z−) 3 thắng 93–99 %, **2 OOPS** (K đã 5.0 % sau Đ1), 1 chưa xong (dự phòng dồn 1 khối M1 yếu).
+- **L18:** `plan` 3 đợt + dự phòng → **6/6 thắng** TB 94.3, Đ1 0.6 % (layer7), không cần sửa màn.
+- Lượt sau: L17 −z đo nguồn chạm K ≥ 10 lượt (khoảng cách collider); L19 chờ Lead.
+
+## 2026-12-20 05:3x – 05:5x BUILD (MERGED=2, PREP 42): L17 đường −z nguồn chạm K (0 đổi game)
+- Compile force 0 lỗi. L19 Lead chưa chọn → không đụng. Driver P+B viết lại (reflection `Place`/`Blast`/`wave`, `EditorApplication.update`, `AppDomain.SetData("drv")`), dò khối K hỏng mỗi khung + khối sống gần nhất. Report `research-20261220-u83-L17-negz-unity.md`.
+- **L17 −z 12 lượt:** 9 thắng TB 95.6, 1 OOPS (K 85 % Đ1), 2 hết TNT (dự phòng driver yếu). K chạm Đ1 5/12; nguồn luôn ngọn T (spawn y 17–25 m). Gộp 18 lượt: 12 W / 3 OOPS.
+- Lượt sau: chờ Lead (L19 hướng a–d; L17 dịu: K → (−10, 12) hoặc T shove 4–6 + `shoveAll`). PREP có thể xuất sẵn 2 bản L17 này vào /tmp để lượt build chỉ đo.
+
+## 2026-12-20 06:0x – 06:2x BUILD (MERGED=1, PREP 43): L17 bản `b` đạt Unity (`6f033c27`)
+- Compile force 0 lỗi. Lead chưa chọn L17/L19; đo `b` vì không đổi bố cục/khung/độ khó thiết kế, chỉ bỏ OOPS ngẫu nhiên. Report `research-20261220-u83-L17-b-unity.md`.
+- Bẫy: chép JSON sau khi refresh → Play vẫn nạp bản cũ (3 lượt đầu là bản cũ). Luôn chép → refresh force → Play.
+- **T:x+ 10/10 TB 96.9; −z 12/12 TB 95.8; K 0 % sau Đ1 cả 22; z+ OOPS 6/6.** `levels.js` U17 khớp, xuất lại trùng byte. NEEDS_REVIEW (`shoveAll`).
+- Lượt sau: chờ chấm L17; L19 chờ Lead (a–d), `a`/`c` của L17 không cần.

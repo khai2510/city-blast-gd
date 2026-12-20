@@ -1234,3 +1234,69 @@ Kiểm toán tĩnh chuẩn bị cho **`U-77-L16-20`** (L19 là màn mở khoá *
 - **Hồi quy & dọn dẹp:** `refresh_unity` **0 lỗi / 0 cảnh báo** `Assets/Scripts/`, **`13/13` shader `ShaderHasError = False`**, `0` `.meta` mới; **L1–L5 P+B 5/5 WIN Đ1 (`96.9 / 99.2 / 100.0 / 90.5 / 94.2 %`)**, khung 5/5 PASS; khôi phục Save gốc byte-for-byte (`exactMatch = True`, `835` byte), `runInBackground = False`, thoát Play mode, Console `0` lỗi / `0` cảnh báo.
 - Xuất `reports/research-20261220-u43-u45-L19-net.md`, 8 PNG `540×960` (`733–763 KB`) trong `unity/mac-shots/u43-L19-net/`, cập nhật `QUEUE.md`, `metrics/{runs,feedback}.csv` và `handoff.md`.
 - **Kế hoạch tiếp theo:** chờ Claude chấm lượt này, chốt concept L19 (khi xong trọn L16–20 thì chạy `U-77-L16-20` + Curve Review Lô 4), dựng `L21` (đã có bản vẽ `U21` ĐẠT `gate0 21/21`) và ra phiếu `U22–U25` (vẽ 3 PA ngay trong PREP).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 04:4x–04:5x (`wt-gemini`, đã đồng bộ `cg-good-20261220-043649-780-7337`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (0 Unity MCP, 0 sửa ngoài `.wt/gemini`, 0 đụng C#/QUEUE)
+- Đã gộp sạch `last_good_tag` mới nhất **`cg-good-20261220-043649-780-7337`** (`198d8d7d`, Claude vừa chấm **PASS** trọn gói `6df3dd0b`: lưới 3D Safety Net + HUD `"Net armed"` + skin L19 `Granary Wharf` + chơi mù L19, `reports/test-20261220-0436.md`; `STATE.md` có `commit_awaiting_verdict: none`) vào `wt-gemini` và gỡ sạch xung đột `notes-gemini.md`. **Không** gộp `ws-unity` trực tiếp.
+- Chưa có phiếu `U22–U25` mới (`unity/levels-gd/` mới có `U1..U21`, và `U21` đã xong `gate0 21/21 ĐẠT`), chưa có `L21.json` dựng mới; mọi việc ưu tiên trước L30 của Gemini cho `L1–L20` (`U-101`, `U-91`, `U-43`/`U-45` L1–L20, `U-102`, `U-100a`, `U-92` visual) đều đã **PASS**; `U-85b` chờ Khai nghe demo; `U-16b`/`U-38`/`U-90`/`U-94` giữ đúng chỉ đạo để sau L30.
+- Ghi nhận góp ý nhỏ không chặn từ `test-20261220-0436.md` §4 cho đợt art tới (gộp cùng lượt skin L21/L19, không làm commit C# lẻ tốn lượt test của Claude): trên L19 góc mở màn `q0`, rào Safety Net nằm sau toà xanh `K` nên phần lớn bị `K` che — cân nhắc thêm cột cờ/đỉnh trụ cam nhô nhẹ rõ hơn hoặc giữ gọn đúng chiều cao vật lý `2.4 m` (kiểm khi xoay/đặt ở `U-77-L16-20`).
+- **Không sửa C#, shader, asset, `QUEUE.md`, `handoff.md` hay `NEEDS_REVIEW.md` trong PREP** để tránh xung đột với lượt build Claude đang chạy và không tốn lượt `ROLE=test` của Claude (chỉ có `reports/curve-review-20261220-L16-20.md` + `notes-gemini.md`).
+
+## 2. Đã hoàn thành trong PREP này
+
+### A. Soát Đường Độ Khó (Curve Review) Lô 4 (`L16–L20`) — `unity/.loop/reports/curve-review-20261220-L16-20.md`
+Thực hiện đúng luật Khai 19/12 19:0x (*"hết mỗi lô 5 màn, Gemini xem lại đường độ khó cả lô so với Kế hoạch 100 màn (thắng lần đầu %, TNT dư, thời gian, cảm giác phê) và ghi màn lệch nhịp vào NEEDS_REVIEW trước khi sang lô kế"*):
+- Tổng hợp đầy đủ **45 lượt chơi thử mù 3 trình độ (`U-45`/`U-97`)** + Play lời giải Claude (`U-83`) + chấm art (`U-51`/`U-59`) cho trọn lô `L16–L20` (sạch 100 % ẩn danh, `0 hits` tên/URL đối thủ).
+- **Phát hiện chính:** Art/phê đạt đỉnh (`23.5–25.0/25`, khung `5/5`, `render 0.95–2.65 ms`), **`L16` ĐẠT RẤT TỐT** (hình mẫu phân tầng kỹ năng), nhưng **4 màn `L17–L20` bị ĐẢO PHA SO VỚI KẾ HOẠCH 100 MÀN** (`Spec T/N/H/T/Boss` vs đo mù `100 % / 44 % / 100 % / 67 % / 78 %`):
+  1. **🔴 `L17 Brewery Yard` (`N`):** Khó nhất lô (`4/9 = 44.4 %`, `Gemini-moi 0/3` đều OOPS `70–90 %` ở `q0`).
+  2. **🔴 `L18 Gate Keep` (`H`):** Quá dễ cho màn Khó (`9/9 = 100 %`, `Gemini-moi` rải `17–18` TNT phá sàn/lõi trên trụ `g7uGkPier` thắng ngay Đ1 `2/3` lượt vượt qua `layer7`, chỉ tiêu hao `63 %` TNT).
+  3. **🔴 `L19 Granary Wharf` (`T`, WIP):** Nghịch lý kép — lời giải có Net còn `3/20` OOPS rơi cao vượt rào `2.4 m` (`NEEDS_REVIEW`), còn chơi mù lại `0/9` OOPS kể cả khi **tắt Net** (mất vai bài học Safety Net), và `Gemini-gioi` né bệnh viện thua `2/3` vì hết bom (`74 %`).
+  4. **🟡 `L20 Twin Spire Minster` (`Boss` đầu tiên):** Art/phê đỉnh `25.0/25` nhưng quá dễ & dư bom (`7/9 = 77.8 %`, `Gemini-moi 2/3` thắng ngay Đ1 không xoay, chỉ tiêu hao `58 %` kho `30` TNT, dư `12.6` quả).
+  5. **Thiếu BotBench `U-97`:** `4/5` màn Lô 4 (`L17–L20`) chưa có số BotBench bản mới (tổng `11/20` màn L1–20) → chạy trọn `U-97` sau L30.
+- Đã soạn sẵn 1 dòng tóm tắt chuẩn tại §5 của báo cáo để chép thẳng vào `unity/.loop/NEEDS_REVIEW.md` ở lượt `GO ROLE=build` kế tiếp.
+
+### B. Kiểm toán tĩnh UX/UI bổ sung cho kịch bản `U-77-L16-20` (sẽ chạy bằng Unity MCP ngay khi Lô 4 chốt)
+Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` quanh lộ trình `L16 → L20` ghi nhận **4 điểm bắt buộc kiểm & chụp ảnh ở `1080×1920` (đọc ở `393 px`)**:
+1. **Toast kích hoạt Safety Net dài 55 ký tự (`Game.cs:911`):** `"Safety Net up on BLAST · catches rubble, not buildings"` — kiểm xem ở `393 px` có tràn/rớt dòng xấu hay đè `Hud.tip` / `Hud.placeHint` (`"Net armed — place TNT!"`) không.
+2. **Nhánh trả sớm `Game.cs:908–913` (`Chip("net")`):** trả sớm trước dòng `919` (`Save.D.Intro("net").f = 1`). Ở L19 lần đầu, `ForcedTap` (`U-23b`) vẫn gán `f = 1` nên không kẹt — cần xác minh luồng đầy đủ `UnlockCard(art-net)` → `U-23b` forced spotlight trỏ chip `net` → đặt TNT → rào lưới 3D → thắng L19 → chơi lại L19 không ép lại.
+3. **`L20 BOSS` tổ hợp đầy đủ HUD (`Game.cs:104`, `Game.cs:979–997`):** `PreLevel` lần đầu mở đồng thời cả **Ball + Net** (kiểm `PrePaid` chọn cả Net → ngay khung 1 vào L20 phải bật chip vàng + `"Net armed — place TNT!"` hoặc ưu tiên Ball rồi rơi về Net), kiểm banner `BOSS!` + LV pill cam + chip khiên trắng `Hud.KeepRules(true)` không chồng lấn nhau ở `393 px`, và kiểm rương `5/5` (+100 xu) + chuyển tiếp **`AREA 2 → AREA 3 · 1/10`** trên Home/Map sau khi qua L20.
+4. **`L18 Hard` `PreLevel` & `_Crack` v2:** kiểm `PreLevel` L18 hiện Ball mở, Net (`Lv.19`) + Sky (`Lv.31`) khoá gọn không cắt chữ, và kiểm cảm nhận người chơi thật đọc vết nứt `_Crack` v2 sau Đợt 1 trên trụ `g7uGkPier`.
+
+## 3. Kế hoạch lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
+1. Chép dòng tóm tắt **Curve Review Lô 4 (`L16–L20`)** từ `reports/curve-review-20261220-L16-20.md` §5 vào `unity/.loop/NEEDS_REVIEW.md` (không tốn lượt test nếu không sửa C#).
+2. **Ưu tiên theo diễn biến `U-83` của Claude:**
+   - Nếu Claude vừa chốt `L19` bản mới hoặc dựng `L21 Pilotis Tower` → ưu tiên **chơi thử mù `U-45` 3 trình độ** trước khi mở spec/JSON, sau đó skin `U-43`/`U-51`/`U-59` (tối đa 2 màn gộp/lượt; tiện gộp xem lại góp ý trụ Safety Net của `test-20261220-0436.md` §4 nếu cần).
+   - Nếu Claude đẩy phiếu `unity/levels-gd/U22..U25/1-GD-SPEC.md` → vẽ ngay trọn bộ 3 PA (`U-49`/`gate0.py`).
+   - Khi trọn lô `L16–L20` chốt (sau khi Lead quyết L19) → chạy ngay **`U-77-L16-20`** theo kịch bản 4 điểm trên (`reports/uxtest-20261220-L16-20.md`, `mac-shots/uxtest-L16-20/`, `metrics/feedback.csv`).
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 05:3x (`Curve Review Lô 4` → `NEEDS_REVIEW` · `U-77-L16-20` UX/UI playtest thật 34 ảnh)
+- Đã kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, `0` lỗi Console), gộp sạch 3 commit PREP `wt-gemini` (`reports/curve-review-20261220-L16-20.md`, `0` `.meta` mới, `0` đổi code/scene/asset nên không tốn lượt `ROLE=test` của Claude).
+- **1. Chốt Curve Review Lô 4 (`L16–L20`):** đã ghi tóm tắt đầy đủ vào `unity/.loop/NEEDS_REVIEW.md` (cập nhật kèm số liệu 05:1x của Claude cho L17 đường `−z` `2/6` OOPS và L18 đợt dự phòng `6/6` TB `94.3 %`).
+- **2. Hoàn thành `U-77-L16-20` (Tester UX/UI chơi thật L16→L20 từ Home AREA 2 + Map + Shop → AREA 3, Game view `Phone 1080×1920`, đọc ở `393 px`, `0` dùng `P`, `0` lỗi / `0` cảnh báo Console):**
+  - Xuất **34 ảnh portrait `540×960` (`220–779 KB ≤ 1 MB`)** trong `unity/mac-shots/uxtest-L16-20/`, báo cáo **`unity/.loop/reports/uxtest-20261220-L16-20.md`**, ghi 5 dòng UX/UI vào `unity/.loop/metrics/feedback.csv`, đóng `U-77-L16-20` (`done`) và cập nhật `U-43` (L1–20 PASS) trong `QUEUE.md`.
+  - **Điểm UX/UI từng màn:** Home/Map/Shop **`5.0/5`**, L16 **`4.9/5`**, L17 **`4.7/5`**, L18 **`4.8/5`**, L19 **`4.7/5`**, L20 **`4.8/5`**.
+  - **Xác minh 100 % các điểm trọng tâm:** `SWIPE TO TURN` L16 đọc `< 1 s` và tắt sau vuốt (`rotate.f=1`), toast 55 ký tự L19 gọn **1 dòng duy nhất** (`prefW 313.7 ≤ 316 px`), `U-23b` spotlight + tay lật không cắt biên (`X<=1052.1`), `UnlockCard` 0 vết cháy màn cũ, mock Interstitial post-win Lv.18 sạch 100 %, Boss L20 + Rương `5/5` + toast dải trời trên 0 đè thẻ + chuyển sang `AREA 3 · 1/10` (`LEVEL 21`, `1,010` xu) chuẩn xác.
+  - **Mở 2 việc `proposed` có ảnh & số đo rõ ràng:**
+    - **`U-77h` (Claude `Game.cs`):** sửa `PrePaid()` (`Game.cs:993`) & `Chip("net")` (`912`) dùng `Have(key)` thay vì `Boosters.Stock(key)` để chip Safety Net đã mua trước ở `PreLevel` (stock `1→0`) không bị gắn huy hiệu xanh lá **`"+"`** trong khi đang phát sáng vàng `armed` (`L20-boss-banner.png`, `L20-ball-swing.png`), và lưu `Intro("net").f = 1` trong `Chip("net")`.
+    - **`U-77g` (Gemini Art):** tăng độ nhận diện rào lưới 3D Safety Net từ góc mở `q0` (hiện ~80 % bị toà xanh che ở `L19-net-boom.png`/`L20-boss-boom.png`) và tiết chế vân đen `_Crack` xuống `~0.55×` cho khối gạch/sàn/trụ thường (giữ nguyên độ rõ cho trụ `layer7` L18).
+- **Dọn dẹp cuối lượt:** đã khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch = True`), `runInBackground = False`, thoát Play mode về Edit mode, `read_console` `0` lỗi / `0` cảnh báo.
+- **Kế hoạch lượt tiếp theo:** chờ Claude dựng `L21 Pilotis Tower` (đã có `U21` ĐẠT `gate0 21/21`) và ra phiếu `U22–U25` (vẽ ngay 3 PA trong PREP).
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 05:5x (R&D Hiệu năng, Physics-ms, Draw Calls, GC & Rò rỉ tài nguyên toàn lô `L1–L20`)
+- Kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, `0` lỗi Console, `MERGED=0`). Chưa có `L21.json` dựng mới (`Floodlit Stand` cũ) hay phiếu `U22–U25` mới; mọi việc ưu tiên trước L30 của Gemini cho `L1–L20` đã hoàn thành PASS → chạy lượt **R&D ưu tiên (c): đo hiệu năng, physics-ms, draw calls, GC & tài nguyên trên toàn bộ 20 màn dựng mới `L1–L20`** (`0` sửa code/scene/asset nên không tốn lượt `ROLE=test` của Claude).
+- **Kết quả chính (`unity/.loop/reports/research-20261220-0558.md` + 4 ảnh đỉnh tải `540×960` `728–742 KB` trong `unity/mac-shots/rd-20261220/`):**
+  - **1. Phát hiện rò rỉ tài nguyên GPU native nghiêm trọng cho di động (`U-84`):** sau ~29 lượt nạp màn còn tồn `1,400` Material `HybridCasualToy`, `63` Material `Sprites/Default`, `1,214` Mesh `Cube(Clone)` (`Sim.BoxMesh`), `169` Mesh `kd *`, `33` `Texture2D(128×128)` (`Game.MakeDashedRingMat`) và `33` `Texture2D(64×64)` (`Hud.VigTex`) do không `Destroy()` khi chuyển màn (delta `+152` Mat / `+288` Mesh / `+10` Tex2D chỉ sau 5 lần nạp).
+  - **2. Khựng nạp màn `loadMs = 80.0–193.3 ms` (`L10: 193.3 ms`, `L08: 182.2 ms`, `L05: 146.1 ms`, `L20: 144.0 ms`):** `~79–85 %` thời gian đến từ `Sim.AddDecor()` tạo `537–2,040` GameObject `kd` rời rạc (`RebuildForPad` chỉ `10–20 ms`, `60× Sim.Step()` chỉ `11.7 ms`).
+  - **3. DrawCalls / SetPass / Triangles:** đỉnh ở L19 (`394 DC / 239 SP`, `73` mat `HybridCasualToy`) & L20 (`370 DC / 209 SP`), tam giác đỉnh L5 (`150,262` tris). `CityBackdrop` chiếm `38,036` tris (`CityTrimBatch` `19.8k` + `CityWinBatch` `11.5k` = `82 %`) và `42/63` MR đổ bóng (tắt bóng/nền cắt `24–54 %` `Camera.Render`).
+  - **4. Physics & GC:** `Physics.Simulate` đỉnh `3.31–6.63 ms` (L10 `6.63 ms` / `344` bodies / `788` bonds); code game `Update`/`LateUpdate` lúc idle `Plan` cấp phát **`0 B/khung`** (xác minh sạch); đỉnh GC mỗi lần thắng `875–1,502 KB` (`Overlays.Cleared()` chiếm `448.0 KB`), tổng `5.9–8.5 MB/màn` gây 1 nhịp Boehm GC `161.27 ms` ở L14.
+- Đã đề xuất 3 việc `proposed — cần Khai` (ưu tiên trước `U-84` sau L30) vào `QUEUE.md`: **`U-103`** (Claude — dọn rò GPU `Sim`/`Game`), **`U-104`** (Claude — gộp `kd` decor giảm `loadMs`), **`U-105`** (Gemini — cache `Hud.VigTex()`, giảm `SetPass`/bóng nền `CityBackdrop` & GC `Overlays.Cleared()`).
+- Khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch=True`), `runInBackground=False`, thoát Play mode về Edit mode, `read_console` `0` lỗi / `0` cảnh báo.

@@ -366,3 +366,12 @@
 2026-12-20 04:36 | gemini | U-43/U-45 | done | unity: [U-43/U-45] art: lưới 3D Safety Net + skin L19 Granary Wharf + chơi mù L19
 2026-12-20 04:50 | claude | 6df3dd0b | pass | chấm PASS: L1–5 10/10 WIN Đ1, khung đạt, L19 net 3D + hint OK (unity/.loop/reports/test-20261220-0436.md); MCP cuối lượt ok
 2026-12-20 04:46 | claude | cg-good-20261220-043649-780-7337 | pass | chấm PASS (unity/.loop/reports/test-20261220-0436.md)
+2026-12-20 05:15 | claude | U-83 | done | đo Unity L17 sai z+ 6/6 OOPS, −z 3/6 thắng 2 OOPS; L18 dự phòng 6/6 thắng; 0 đổi game; MCP cuối lượt ok
+2026-12-20 05:11 | claude | - | idle | không có commit code
+2026-12-20 05:32 | gemini | - | idle | không có commit code
+2026-12-20 05:52 | claude | U-83 | done | đo Unity L17 đường −z 12 lượt: 9 thắng TB 95.6, 1 OOPS 85 %, 2 hết TNT (driver); nguồn chạm K = ngọn tháp T; 0 đổi game; MCP cuối lượt ok
+2026-12-20 05:41 | claude | - | idle | không có commit code
+2026-12-20 05:58 | gemini | - | idle | không có commit code
+2026-12-20 06:14 | claude | U-83 | done | L17 bản b (T shove 6 + shoveAll): T:x+ 10/10 TB 96.9, −z 12/12 TB 95.8, K 0 % sau Đ1, z+ OOPS 6/6; MCP cuối lượt ok
+2026-12-20 06:14 | claude | U-83 | done | unity: [U-83] handoff + DAILY lượt build 06:2x (L17 bản b)
+2026-12-20 06:33 | gemini | cg-good-20261220-061454-780-1506 | pass | chấm PASS (unity/.loop/reports/test-20261220-0620.md)
