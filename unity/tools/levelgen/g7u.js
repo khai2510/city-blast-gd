@@ -537,7 +537,8 @@
     if(P.flat){ var td = sts[ns - 1].decks, pc = P.pc || K4.stone, tp = H.near(td, 0, 0);
       kd(tp, "box", pc, 0, y + 0.15, 0, 2*hx + 0.5, 0.3, 2*hz + 0.5);
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(q){ var X = !!q[0]; kd(H.near(td, q[0]*hx, q[1]*hz), "box", pc, q[0]*(hx + 0.1), y + 0.7, q[1]*(hz + 0.1), X ? 0.3 : 2*hx + 0.5, 0.8, X ? 2*hz + 0.5 : 0.3); });
-      kd(H.near(td, -hx*0.4, -hz*0.3), "box", 0x9CA3AF, -hx*0.4, y + 0.9, -hz*0.3, 2.2, 1.2, 1.6); kd(H.near(td, hx*0.35, -hz*0.4), "box", 0x9CA3AF, hx*0.35, y + 0.7, -hz*0.4, 1.4, 0.8, 1.4);
+      if(P.cont) contStack(td, y, P);   // U-83 L26 (container warehouses K1 / K2): stacked containers instead of the plant boxes
+      else { kd(H.near(td, -hx*0.4, -hz*0.3), "box", 0x9CA3AF, -hx*0.4, y + 0.9, -hz*0.3, 2.2, 1.2, 1.6); kd(H.near(td, hx*0.35, -hz*0.4), "box", 0x9CA3AF, hx*0.35, y + 0.7, -hz*0.4, 1.4, 0.8, 1.4); }
       if(P.bg) bgSet(n0, P.bg);
       return { w:2*hx + 2, d:2*hz + 2 }; }
     var r = gable(y, 2*hx, 2*hz, P.rh || 5.0, 4, !!P.nave, 2, P.rc || K4.roof, P.rcD || K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
@@ -1239,6 +1240,7 @@
     if(P.civic){ civicCrown(rf, y, sx, sz, P.cor || 2.8, K24); bgSet(n0, bg0); if(P.steps) civicSteps(P, hx, hz, bg0 + 5); return { w:sx + 2 + (P.steps ? 2*P.steps[0] : 0), d:sz + 2 }; }
     if(P.office){ civicCrown(rf, y, sx, sz, 1.2, K24o); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }
     if(P.tram){ tramCrown(rf, y, sx, sz, P.tank || [6.2, 8.0]); bgSet(n0, bg0); drums(P); return { w:sx + 2, d:sz + 2 }; }   // U-83 L25
+    if(P.harb){ harbCrown(rf, y, sx, sz, P.cab || [1.5, 5.5]); bgSet(n0, bg0); return { w:sx + 2 + 2*(P.cab ? P.cab[0] : 1.5), d:sz + 2 + 2*(P.cab ? P.cab[0] : 1.5) }; }   // U-83 L26
     kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
     railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
     kd(top, "box", K21.colT, 0, y + 0.9, -0.8, 4.0, 1.2, 7.2);                                                                                    // plant room
@@ -1439,6 +1441,34 @@
     kd(top, "box", K.tankD, 0, y1 + th + 0.15, 0, tw + 0.4, 0.3, tw + 0.4);
     [-0.3, 0.3].forEach(function(u){ kd(top, "ibox", K.band, tw/2 + 0.25, y1 + th/2, u, 0.08, th, 0.08); });                                       // ladder rails (x+)
     for(var r = 0; r < 8; r++) kd(top, "ibox", K.band, tw/2 + 0.25, y1 + (r + 0.5)*th/8, 0, 0.08, 0.06, 0.6); }
+
+  // ==================================================================================================================
+  // U26 · Harbour Control (slot 26, U-83 lô L26-30: on the ground, concrete, normal, catalog U-99 #05 "a blue building blocks the easy
+  // way" + #01 "stack TNT on a concrete column"): a 62 m concrete harbour control tower H (g7uPilotis P.harb: 9 x 8 m on 2 x 2 bare
+  // concrete columns, the fin grid, a glass control cab wider than the shaft on top, a radar mast) beside two container warehouses
+  // K1 / K2 on +x (g7uBrickHouse P.flat + P.cont: stacked containers on the flat roof) and a blue clinic (keep6) behind it on +z.
+  // Spec unity/levels-gd/U26 (PA a). The cab and the containers are decor riding the top deck / the roof decks (the spec's light
+  // physical containers: off for now, see levels.js). No real names, no copied landmark.
+  // ==================================================================================================================
+  var K26 = { cab:0x5B8FB0, cabD:0x2F4F66, frame:0xE6E1D7, mast:0x6B7280, radar:0xF1F5F9, red:0xD9473A,
+    cont:[0xC8473A, 0x2F7DB5, 0xE0A93A, 0x3F9A6B, 0xD9733A] };
+  // the cab: a deck slab overhanging the shaft by c[0] each side, a sloped-look glass box c[1] high (dark lower band, glass, white
+  // mullions), a roof slab, then a radar mast with a bar antenna (all decor on the top section, it falls with the shaft)
+  function harbCrown(rf, y, sx, sz, c){ var top = H.near(rf, 0, 0), o = c[0], h = c[1], wx = sx + 2*o, wz = sz + 2*o, K = K26, i;
+    kd(top, "box", K21.lite, 0, y + 0.25, 0, wx + 0.4, 0.5, wz + 0.4);
+    kd(top, "box", K.cabD, 0, y + 0.5 + 0.5, 0, wx, 1.0, wz);
+    kd(top, "box", K.cab, 0, y + 1.5 + (h - 1.0)/2, 0, wx - 0.1, h - 1.0, wz - 0.1);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], L = X ? wz : wx, nb = Math.round(L/2.2);
+      for(i = 0; i <= nb; i++){ var u = -L/2 + i*L/nb; kd(H.near(rf, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2), "box", K.frame, X ? f[0]*(wx/2 + 0.02) : u, y + 1.5 + (h - 1.0)/2, X ? u : f[1]*(wz/2 + 0.02), X ? 0.12 : 0.25, h - 1.0, X ? 0.25 : 0.12); } });
+    kd(top, "box", K.frame, 0, y + 0.5 + h + 0.3, 0, wx + 0.8, 0.6, wz + 0.8);
+    kd(top, "box", K21.colT, -1.0, y + 0.5 + h + 1.2, -0.8, 3.6, 1.2, 3.2);
+    kd(top, "icyl", K.mast, 1.6, y + 0.5 + h + 2.6, 1.2, 0.35, 4.0, 0.35);
+    kd(top, "box", K.radar, 1.6, y + 0.5 + h + 4.7, 1.2, 4.2, 0.35, 0.7);
+    kd(top, "box", K.red, 1.6, y + 0.5 + h + 5.0, 1.2, 0.4, 0.3, 0.4); }
+  // containers on a flat roof: P.cont = [[x, z, colour index, layer, along z?], ...] (part frame), 6.0 x 2.5 x 2.4 m, ribbed doors
+  function contStack(td, y, P){ (P.cont || []).forEach(function(q){ var X = !q[4], c = K26.cont[q[2] % K26.cont.length], cy = y + 0.3 + q[3]*2.55 + 1.25, h = H.near(td, q[0], q[1]);
+    kd(h, "box", c, q[0], cy, q[1], X ? 6.0 : 2.4, 2.5, X ? 2.4 : 6.0);
+    for(var r = 0; r < 5; r++){ var u = -2.4 + r*1.2; kd(h, "box", 0x1F2937, q[0] + (X ? u : 0), cy, q[1] + (X ? 0 : u), X ? 0.08 : 2.46, 2.3, X ? 2.46 : 0.08); } }); }
 
   // ==================================================================================================================
   // U12 · Tiered Pagoda (slot 12, U-83 / U-76: on the ground, brick + timber, normal level): a five-tier pagoda (cream plastered brick
