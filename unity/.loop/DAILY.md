@@ -464,3 +464,4 @@
 2026-12-20 11:05 | gemini | - | idle | không có commit code
 2026-12-20 11:06 | claude | - | idle | MERGED=1 chỉ notes (PREP 64); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
 2026-12-20 11:06 | claude | - | idle | không có commit code
+2026-12-20 11:06 | claude | - | idle | không có commit code
