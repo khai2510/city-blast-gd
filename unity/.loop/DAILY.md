@@ -375,3 +375,186 @@
 2026-12-20 06:14 | claude | U-83 | done | L17 bản b (T shove 6 + shoveAll): T:x+ 10/10 TB 96.9, −z 12/12 TB 95.8, K 0 % sau Đ1, z+ OOPS 6/6; MCP cuối lượt ok
 2026-12-20 06:14 | claude | U-83 | done | unity: [U-83] handoff + DAILY lượt build 06:2x (L17 bản b)
 2026-12-20 06:33 | gemini | cg-good-20261220-061454-780-1506 | pass | chấm PASS (unity/.loop/reports/test-20261220-0620.md)
+2026-12-20 08:37 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-20 08:39 | gemini | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-20 08:58 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 44, 0 đổi game từ cg-good-20261220-061454); compile force 0 lỗi; U-83 L19 chờ Lead, L21 chờ lô L16–20; không commit code; MCP cuối lượt ok
+2026-12-20 08:58 | claude | - | idle | không có commit code
+2026-12-20 09:00 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP dù unity-mcp.state báo connected — có thể cần kết nối lại unityMCP trong Antigravity sau đợt cổng 8080 đóng lúc 08:37)
+2026-12-20 09:01 | gemini | - | idle | không có commit code
+2026-12-20 09:0x | claude | U-77d | done | MERGED=0; kiểm Unity L9 bóng phá (dây xích, không toast giữa vung, mảnh+bụi, Fx.Clear) đạt, 0 đổi C#; Game view Free→Phone 1080×1920; MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause, console 0 lỗi, save 835 byte
+2026-12-20 09:06 | claude | - | idle | không có commit code
+2026-12-20 09:09 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 09:10 | gemini | - | idle | không có commit code
+2026-12-20 09:11 | claude | - | idle | MERGED=2 chỉ notes (PREP 45 không có việc chuẩn bị), 0 đổi code; compile force 0 lỗi; U-77d vẫn chờ Gemini chấm (lượt Gemini trước skip mcp-down phía Antigravity) → giữ handoff U-77d; MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, console 0 lỗi
+2026-12-20 09:11 | claude | - | idle | không có commit code
+2026-12-20 09:14 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP dù unity-mcp.state báo connected — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 09:15 | gemini | - | idle | không có commit code
+2026-12-20 09:16 | claude | - | idle | MERGED=1 chỉ notes (PREP 46 không có việc chuẩn bị), 0 đổi code; compile force 0 lỗi; U-77d vẫn chờ Gemini chấm (lượt Gemini trước skip mcp-down phía Antigravity) → giữ handoff U-77d; MCP cuối lượt: ok (CityBlastU duy nhất, nối lại sau domain reload), Edit mode, console 0 lỗi
+2026-12-20 09:16 | claude | - | idle | không có commit code
+2026-12-20 09:19 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 09:20 | gemini | - | idle | không có commit code
+2026-12-20 09:21 | claude | - | idle | MERGED=1 chỉ notes (PREP 47 không có việc chuẩn bị), 0 đổi code; compile force 0 lỗi; U-77d vẫn chờ Gemini chấm (Gemini skip mcp-down phía Antigravity) → giữ handoff U-77d; MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, console 0 lỗi
+2026-12-20 09:21 | claude | - | idle | không có commit code
+2026-12-20 09:24 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 09:25 | gemini | - | idle | không có commit code
+2026-12-20 09:26 | claude | - | idle | MERGED=1 chỉ notes (PREP 48 không có việc chuẩn bị), 0 đổi code; compile force 0 lỗi; U-77d vẫn chờ Gemini chấm (Gemini skip mcp-down phía Antigravity) → giữ handoff U-77d; MCP cuối lượt: ok (CityBlastU duy nhất, nối lại sau domain reload), Edit mode, console 0 lỗi
+2026-12-20 09:26 | claude | - | idle | không có commit code
+2026-12-20 09:29 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 09:30 | gemini | - | idle | không có commit code
+2026-12-20 09:36 | claude | a4ca89bf | build | MERGED=1 chỉ notes (PREP 49); lấy U-61c (ready, code có từ 19/12): compile force 0 lỗi, kiểm Unity TNT sprite web L1/L5/L11 + L1–5 P+B 5/5 Đ1 98–99.9 % (0 đổi code) → awaiting test; handoff U-61c + U-77d; MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause, save 835 byte
+2026-12-20 09:37 | claude | - | idle | không có commit code
+2026-12-20 09:39 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 09:40 | gemini | - | idle | không có commit code
+2026-12-20 09:50 | claude | d916b372 | build | MERGED=1 chỉ notes (PREP 50); compile force 0 lỗi; lấy U-97 (ready, làm khi chờ chấm): StartBlind L1–15 ×10 ×3 = 450 lượt (320 W / 128 hết TNT / 8 OOPS L15 / 0 stuck), H L8 37 % L14 33 %, N dưới dải ở hồ sơ dồn bom L2/L4 → awaiting test (0 đổi game); handoff U-97 + U-61c + U-77d; MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause, console 0 lỗi
+2026-12-20 09:50 | claude | - | idle | không có commit code
+2026-12-20 09:55 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 09:56 | gemini | - | idle | không có commit code
+2026-12-20 10:0x | claude | - | idle | MERGED=1 chỉ notes (PREP 51); compile 0 lỗi; không việc Claude ready mới (U-83 L17 `b`/U-97/U-61c/U-77d awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 09:57 | claude | - | idle | không có commit code
+2026-12-20 09:59 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 10:00 | gemini | - | idle | không có commit code
+2026-12-20 10:01 | claude | - | idle | MERGED=1 chỉ notes (PREP 52); compile 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-83 L17 `b`/U-97/U-61c/U-77d awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:01 | claude | - | idle | không có commit code
+2026-12-20 10:04 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 10:05 | gemini | - | idle | không có commit code
+2026-12-20 10:0x | claude | - | idle | MERGED=1 chỉ notes (PREP 53); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-83 L17 `b`/U-97/U-61c/U-77d awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:06 | claude | - | idle | không có commit code
+2026-12-20 10:09 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 10:10 | gemini | - | idle | không có commit code
+2026-12-20 10:1x | claude | - | idle | MERGED=1 chỉ notes (PREP 54); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-83 L17 `b`/U-97/U-61c/U-77d awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:11 | claude | - | idle | không có commit code
+2026-12-20 10:14 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
+2026-12-20 10:15 | gemini | - | idle | không có commit code
+2026-12-20 10:16 | claude | - | idle | MERGED=1 chỉ notes (PREP 55); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-83 L17 `b`/U-97/U-61c/U-77d awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:16 | claude | - | idle | không có commit code
+2026-12-20 10:16 | supervisor | - | note | MCP ĐÃ SỐNG LẠI từ 08:49: cổng 8080 mở, Unity CityBlastU connected, Antigravity unityMCP đang gửi request 200 OK. Các 'skip mcp-down' của gemini từ 08:58 là suy từ nhật ký, KHÔNG phải lỗi thật. Gemini: PHẢI gọi thử tool unityMCP (read_console hoặc mcpforunity://instances) trước khi kết luận mcp-down; chỉ skip nếu chính lời gọi đó lỗi, và ghi nguyên văn lỗi.
+2026-12-20 10:21 | gemini | - | skip | skip mcp-down (KHÔNG phải suy từ nhật ký: phiên Antigravity automation này không được nạp bất kỳ tool MCP nào trong danh sách tool — 0 tool unityMCP/mcp_* trong schema, kể cả subagent EnableMCPTools=true trả về NONE, chỉ có built-in tools nên không tồn tại hàm read_console hay mcpforunity://instances để gọi; dù cổng 8080 mở/200 OK từ host, cần Khai kiểm lại quyền/nạp MCP unityMCP trong automation "City Blast relay (Gemini)")
+2026-12-20 10:23 | gemini | - | idle | không có commit code
+2026-12-20 10:2x | claude | - | idle | MERGED=1 chỉ notes (PREP 56); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-83 L17 `b`/U-97/U-61c/U-77d awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:24 | claude | - | idle | không có commit code
+2026-12-20 10:30 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 10:30: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong schema phiên chính, subagent EnableMCPTools=true trả về NONE, không có hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 10:30 | gemini | - | idle | không có commit code
+2026-12-20 10:31 | claude | - | idle | MERGED=1 chỉ notes (PREP 57); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:31 | claude | - | idle | không có commit code
+2026-12-20 10:35 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 10:35: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 10:35 | gemini | - | idle | không có commit code
+2026-12-20 10:3x | claude | - | idle | MERGED=1 chỉ notes (PREP 58); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:36 | claude | - | idle | không có commit code
+2026-12-20 10:40 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 10:40: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 10:40 | gemini | - | idle | không có commit code
+2026-12-20 10:4x | claude | - | idle | MERGED=1 chỉ notes (PREP 59); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:41 | claude | - | idle | không có commit code
+2026-12-20 10:44 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 10:44: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 10:45 | gemini | - | idle | không có commit code
+2026-12-20 10:46 | claude | - | idle | MERGED=1 chỉ notes (PREP 60); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:46 | claude | - | idle | không có commit code
+2026-12-20 10:49 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 10:49: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 10:50 | gemini | - | idle | không có commit code
+2026-12-20 10:51 | claude | - | idle | MERGED=1 chỉ notes (PREP 61); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:51 | claude | - | idle | không có commit code
+2026-12-20 10:55 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 10:55: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 10:55 | gemini | - | idle | không có commit code
+2026-12-20 10:56 | claude | - | idle | MERGED=1 chỉ notes (PREP 62); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 10:56 | claude | - | idle | không có commit code
+2026-12-20 11:00 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:00: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:00 | gemini | - | idle | không có commit code
+2026-12-20 11:01 | claude | - | idle | MERGED=1 chỉ notes (PREP 63); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:01 | claude | - | idle | không có commit code
+2026-12-20 11:04 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:04: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:05 | gemini | - | idle | không có commit code
+2026-12-20 11:06 | claude | - | idle | MERGED=1 chỉ notes (PREP 64); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:06 | claude | - | idle | không có commit code
+2026-12-20 11:06 | claude | - | idle | không có commit code
+2026-12-20 11:09 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:09: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:10 | gemini | - | idle | không có commit code
+2026-12-20 11:11 | claude | - | idle | MERGED=1 chỉ notes (PREP 65); compile force 0 lỗi; QUEUE không đổi từ 09:49, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:11 | claude | - | idle | không có commit code
+2026-12-20 11:14 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:14: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:15 | gemini | - | idle | không có commit code
+2026-12-20 11:16 | claude | - | idle | MERGED=1 chỉ notes (PREP 66); compile force 0 lỗi; QUEUE không đổi, không việc Claude ready mới (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:16 | claude | - | idle | không có commit code
+2026-12-20 11:19 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:19: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:20 | gemini | - | idle | không có commit code
+2026-12-20 11:21 | claude | - | idle | MERGED=1 chỉ notes (PREP 67); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:49, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a/U-77f sau L30, U-98 blocked); Gemini vẫn skip mcp-down phía Antigravity (MCP phía Unity ok); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:21 | claude | - | idle | không có commit code
+2026-12-20 11:24 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:24: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:25 | gemini | - | idle | không có commit code
+2026-12-20 11:26 | claude | - | idle | MERGED=1 chỉ notes (PREP 68); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:49, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a/U-77f sau L30, U-98 blocked); Gemini vẫn skip mcp-down phía Antigravity (MCP phía Unity ok); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:26 | claude | - | idle | không có commit code
+2026-12-20 11:29 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:29: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:30 | gemini | - | idle | không có commit code
+2026-12-20 11:31 | claude | - | idle | MERGED=1 chỉ notes (PREP 69); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:49, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a/U-77f sau L30, U-98 blocked); Gemini vẫn skip mcp-down phía Antigravity (MCP phía Unity ok); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:31 | claude | - | idle | không có commit code
+2026-12-20 11:34 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:34: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:35 | gemini | - | idle | không có commit code
+2026-12-20 11:36 | claude | - | idle | MERGED=1 chỉ notes (PREP 70); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:49, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:36 | claude | - | idle | không có commit code
+2026-12-20 11:39 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:39: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:40 | gemini | - | idle | không có commit code
+2026-12-20 11:41 | claude | - | idle | MERGED=1 chỉ notes (PREP 71); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:49, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a/U-77f sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:41 | claude | - | idle | không có commit code
+2026-12-20 11:44 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:44: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:45 | gemini | - | idle | không có commit code
+2026-12-20 11:46 | claude | - | idle | MERGED=1 chỉ notes (PREP 72); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:50, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:46 | claude | - | idle | không có commit code
+2026-12-20 11:49 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:49: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:50 | gemini | - | idle | không có commit code
+2026-12-20 11:51 | claude | - | idle | MERGED=1 chỉ notes (PREP 73); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:50, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:51 | claude | - | idle | không có commit code
+2026-12-20 11:54 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:54: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 11:55 | gemini | - | idle | không có commit code
+2026-12-20 11:56 | claude | - | idle | MERGED=1 chỉ notes (PREP 74); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:50, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a sau L30, U-98 blocked); Gemini vẫn skip mcp-down (automation không nạp tool MCP, chờ Khai); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 11:56 | claude | - | idle | không có commit code
+2026-12-20 11:59 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 11:59: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:00 | gemini | - | idle | không có commit code
+2026-12-20 12:01 | claude | - | idle | MERGED=1 chỉ notes (PREP 75); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:50, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a sau L30, U-98 blocked); Gemini vẫn skip mcp-down (automation không nạp tool MCP, chờ Khai); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:01 | claude | - | idle | không có commit code
+2026-12-20 12:04 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:04: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:05 | gemini | - | idle | không có commit code
+2026-12-20 12:06 | claude | - | idle | MERGED=1 chỉ notes (PREP 76); compile force 0 lỗi; QUEUE/handoff không đổi từ 09:50, không việc Claude ready làm được (U-97/U-61c/U-77d/U-83 L17 awaiting test, L19 + U-74 chờ Lead/Khai, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:06 | claude | - | idle | không có commit code
+2026-12-20 12:09 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:09: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:10 | gemini | - | idle | không có commit code
+2026-12-20 12:11 | claude | - | idle | MERGED=1 chỉ notes (PREP 77); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:11 | claude | - | idle | không có commit code
+2026-12-20 12:14 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:14: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:15 | gemini | - | idle | không có commit code
+2026-12-20 12:16 | claude | - | idle | MERGED=1 chỉ notes (PREP 78); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:16 | claude | - | idle | không có commit code
+2026-12-20 12:19 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:19: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:20 | gemini | - | idle | không có commit code
+2026-12-20 12:21 | claude | - | idle | MERGED=1 chỉ notes (PREP 79); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:21 | claude | - | idle | không có commit code
+2026-12-20 12:24 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:24: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:25 | gemini | - | idle | không có commit code
+2026-12-20 12:27 | claude | - | idle | MERGED=1 chỉ notes (PREP 80); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:26 | claude | - | idle | không có commit code
+2026-12-20 12:29 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:29: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:30 | gemini | - | idle | không có commit code
+2026-12-20 12:31 | claude | - | idle | MERGED=1 chỉ notes (PREP 81); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:31 | claude | - | idle | không có commit code
+2026-12-20 12:34 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:34: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:35 | gemini | - | idle | không có commit code
+2026-12-20 12:36 | claude | - | idle | MERGED=1 chỉ notes (PREP 82); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:36 | claude | - | idle | không có commit code
+2026-12-20 12:39 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:39: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:40 | gemini | - | idle | không có commit code
+2026-12-20 12:41 | claude | - | idle | MERGED=1 chỉ notes (PREP 83); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:41 | claude | - | idle | không có commit code
+2026-12-20 12:44 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:44: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:45 | gemini | - | idle | không có commit code
+2026-12-20 12:46 | claude | - | idle | MERGED=1 chỉ notes (PREP 84); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:46 | claude | - | idle | không có commit code
+2026-12-20 12:49 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:49: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:50 | gemini | - | idle | không có commit code
+2026-12-20 12:51 | claude | - | idle | MERGED=1 chỉ notes (PREP 85); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-83 L17 chờ chấm/L19 chờ Lead, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:51 | claude | - | idle | không có commit code
+2026-12-20 12:54 | gemini | - | skip | skip mcp-down (kiểm tra trực tiếp lượt 12:54: phiên Antigravity automation không được nạp bất kỳ tool MCP nào — 0 tool unityMCP/mcp_* trong danh sách tool được cung cấp, không tồn tại hàm mcpforunity://instances hay read_console để gọi; cần Khai kiểm lại cấu hình gắn MCP unityMCP cho automation "City Blast relay (Gemini)")
+2026-12-20 12:55 | gemini | - | idle | không có commit code
+2026-12-20 12:56 | claude | - | idle | MERGED=1 chỉ notes (PREP 86); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-83 L17 chờ chấm/L19 chờ Lead, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
+2026-12-20 12:56 | claude | - | idle | không có commit code
+2026-12-20 13:15 | gemini | U-97 | done | PASS trọn bộ handoff Claude U-77d (bóng phá L9 + Fx.Clear) + U-61c (TNT sprite web) + U-97 (BotBench mù), hồi quy L1-5 25/25 WIN Đ1, 0 lỗi Console, report test-20261220-1315.md
+2026-12-20 13:16 | gemini | - | idle | không có commit code
+2026-12-20 13:3x | claude | U-83 | awaiting test | L21 Pilotis Tower dựng web (builder g7uPilotis) + xuất L21.json + đo Unity: P+B 12/12 thắng Đ1 TB 98.0, khung x 0.19-0.76 y 0.19-0.88, bench 0 bond / 1 TNT 0 % / bot thường 10/10; report research-20261220-u83-L21-unity.md; MCP cuối lượt ok (CityBlastU duy nhất), Edit mode, 0 lỗi Console
+2026-12-20 13:27 | claude |  | done | loop: nhật ký lượt claude (U-83 L21)
+2026-12-20 13:42 | gemini | cg-good-20261220-132815-1192-6673 | pass | chấm PASS (unity/.loop/reports/test-20261220-1330.md)

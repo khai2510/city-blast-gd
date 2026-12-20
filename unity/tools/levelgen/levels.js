@@ -701,4 +701,28 @@ const U20 = {
   pad: { dx: 0, dz: 0.3, r: 19 },
   u42: { legs: ['W1', 'W2'], wrong: ['W1', 'W2'], other: true, occInfo: 'L20: the right piers are on the hidden z- faces (turn the view, by design)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20 };
+// U-83 L21 Pilotis Tower (spec unity/levels-gd/U21, PA1; teaches concrete, rest level after the L20 boss; 22 TNT, sample 4).
+// A 60 m concrete office slab P on 2 x 3 bare concrete columns (pierTnt 2: one TNT only chips a column), a brick market hall M on its
+// +x side. Two TNT on each of the two front columns of P's x+ row: it tips +x and lands on M. One TNT a column (the brick habit): it stands.
+// P:x+ floor 0 = the x+ column row, z descending: [0] front (z+), [1] middle (both seen at the opening 45° view; [2] hides behind M).
+const U21w1 = [['tnt', 'P:x+', 0, 0], ['tnt', 'P:x+', 0, 0], ['tnt', 'P:x+', 0, 1], ['tnt', 'P:x+', 0, 1]];
+const U21w2 = [['tnt', 'M:z+', 0, 0], ['tnt', 'M:x+', 0, 0]];
+const U21 = {
+  name: 'Pilotis Tower', bp: 'U21', slot: 21, tier: 'T', f: 9, kind: 'scene', hero: 'P,M', heroId: 'U-U21', teaches: 'concrete',
+  target: 0.85, yaw: 0, d: 1,
+  base: { P: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 2 }, M: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and brick, teaches concrete: a 60 m mid-century concrete office slab on bare columns beside a brick market hall; two TNT on each of two front columns and the slab tips onto the market',
+  parts: [
+    { id: 'P', kind: 'g7uPilotis', x: -7, z: 0, hx: 4.5, hz: 7.0, gh: 7.0, hs: 58.2, ns: 6, bg0: 261 },
+    { id: 'M', kind: 'g7uBrickHouse', x: 7, z: -4, hx: 5.0, hz: 6.0, fh: 5.0, ns: 2, rh: 5, bg: 263, tw: 0xBD553B, rc: 0x8F4F2D, rcD: 0x6E4428 }
+  ],
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Concrete is tough!',
+  ftip: 'Concrete is tough. Stack TNT on each column.',
+  sol: U21w1, solW: [U21w1, U21w2],
+  pad: { dx: 0, dz: -1, r: 18 },
+  u42: { legs: ['P'], occInfo: 'L21: the x- column row hides behind the x+ row and the x+ back column behind the market, by design (lesson columns P:5 / P:6 show)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21 };

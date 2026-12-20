@@ -1165,6 +1165,51 @@
   };
 
   // ==================================================================================================================
+  // U21 · Pilotis Tower (slot 21, U-83 lô L21-25: on the ground, concrete + brick, teaches concrete, rest level after the L20 boss): a
+  // mid-century concrete office slab (9 x 14 m, 60 m) on an OPEN ground storey of 2 x 3 bare concrete columns (1.4 m, 7 m high), a deep
+  // brise-soleil grid on the faces, a curved plant room + parapet on the roof. Spec unity/levels-gd/U21 (PA1, 2-ART.md §2).
+  // Members: the 6 columns (boxSt nx 2 nz 3, skin "open", no wall at all: the "stands on columns" read), a transfer deck (hp x4),
+  // P.ns hidden concrete core sections of 2 x 3 columns (one body group bg0). Lam grid, glass, roof: decor. stiff-tip on the columns
+  // (two neighbours of the x+ row gone -> it tips +x onto the market), pierTnt 2 (one TNT only chips a column).
+  // ==================================================================================================================
+  var K21 = { col:0xA7A39A, colD:0x8C877E, colT:0xBDB8AE, body:0xCFCBC2, lite:0xE6E1D7, hole:0x8F8A80, glass:0x456E8D };
+  var CORE_PT = 0.16, conD = (MEMBERS.concrete && MEMBERS.concrete.density) || 2400;
+  MEMBERS.g7uPtCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_PT, hide:true, shatter:3.5 });
+  MATS.g7uPtCore = MATS.concrete || MATS.bk;
+  V5_PARTS.g7uPilotis = function(P){
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k;
+    var sx = 2*hx, sz = 2*hz, nxc = 2, nzc = 3, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
+    var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", K21.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:2, nz:3, pw:P.pw || 1.4, mw:P.pw || 1.4, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"open",
+      split:[1, 1], dk:1.0, tp:K21.col, td:K21.colT });
+    g.piers.forEach(function(p){ kd(p, "box", K21.colT, p.spawn.x, gh - 1.25, p.spawn.z, 2*p.half[0] + 0.3, 0.5, 2*p.half[2] + 0.3);          // column head
+      kd(p, "box", K21.colD, p.spawn.x, 0.25, p.spawn.z, 2*p.half[0] + 0.2, 0.5, 2*p.half[2] + 0.2); });                                       // foot
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K21.lite, 0, gh - 0.5, 0, sx + 0.4, 1.0, sz + 0.4); });
+    var y = gh, secs = [];
+    for(k = 0; k < ns; k++){ var cs = [];
+      for(var i = 0; i < nxc; i++) for(var j = 0; j < nzc; j++){ var q = mem("g7uPtCore", (i - (nxc - 1)/2)*cx, y + sh/2, (j - (nzc - 1)/2)*cz, cx - 0.02, sh - 0.02, cz - 0.02, 1 + k, null, null, K21.body);
+        q.hp = q.hp0 = q.hp*chp; cs.push(q); }
+      // skin: a concrete face slab with a deep brise-soleil grid (fins every bay, a sill band per floor) over blue glass
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, nb = Math.round(L/1.75);
+        var hst = function(u){ return H.near(cs, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2); };
+        for(var b2 = 0; b2 < nb; b2++){ var u = -L/2 + (b2 + 0.5)*L/nb, hh = hst(u);
+          kd(hh, "box", K21.glass, X ? f[0]*(e + 0.02) : u, y + sh/2, X ? u : f[1]*(e + 0.02), X ? 0.06 : L/nb - 0.1, sh - 0.1, X ? L/nb - 0.1 : 0.06); }
+        for(var b3 = 0; b3 <= nb; b3++){ var u2 = -L/2 + b3*L/nb;
+          kd(hst(u2), "box", K21.body, X ? f[0]*(e + 0.3) : u2, y + sh/2, X ? u2 : f[1]*(e + 0.3), X ? 0.6 : 0.22, sh, X ? 0.22 : 0.6); }          // fins
+        for(var fl2 = 0; fl2 < Math.round(sh/3.2); fl2++){ var fy = y + fl2*sh/Math.round(sh/3.2) + 0.2;
+          kd(hst(0), "box", fl2 % 2 ? K21.body : K21.lite, X ? f[0]*(e + 0.32) : 0, fy, X ? 0 : f[1]*(e + 0.32), X ? 0.64 : L + 0.6, 0.4, X ? L + 0.6 : 0.64); } });   // sills
+      secs.push(cs); y += sh; }
+    var top = H.near(secs[ns - 1], 0, 0), rf = secs[ns - 1];
+    kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
+    railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
+    kd(top, "box", K21.colT, 0, y + 0.9, -0.8, 4.0, 1.2, 7.2);                                                                                    // plant room
+    kd(top, "cyl", K21.lite, 0, y + 1.3, -0.8, 4.6, 7.6, 2.4, Math.PI/2, 0, 0);                                                                   // curved "sail" roof
+    kd(top, "box", K21.hole, 2.2, y + 0.8, 3.6, 1.2, 1.0, 1.2);                                                                                   // vent
+    bgSet(n0, bg0);
+    return { w:sx + 2, d:sz + 2 };
+  };
+
+  // ==================================================================================================================
   // U12 · Tiered Pagoda (slot 12, U-83 / U-76: on the ground, brick + timber, normal level): a five-tier pagoda (cream plastered brick
   // body, red timber posts, a heavy curved tiled roof on every tier, a bronze ringed spire to ~45 m) on stone steps, a shrine hall H on
   // its +x side and a bell pavilion B on its +z side. Spec unity/levels-gd/U12 (PA1). Two right ways to fall: four TNT on the x+ mid pier
