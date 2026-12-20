@@ -752,4 +752,31 @@ const U22 = {
   pad: { dx: 0, dz: 2, r: 19 },
   u42: { legs: ['T', 'F'], other: true, occInfo: 'L22: T x- row hides behind its x+ row, F z- row behind its z+ row (by design)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22 };
+// U-83 L23 Teal Curtain (spec unity/levels-gd/U23, PA1; N, catalog U-99 #07 "wide base, break one side together"; 24 TNT, sample 16-18).
+// A 64 m teal glass office tower G on 4 x 2 bare concrete columns (16 x 10 m) tips +z onto two 3-storey shop blocks A, B in front.
+// Two NEIGHBOUR columns of one long face must go in the same blast (stiff-tip n 2, reach 1.1: neighbours only); each takes 3 TNT
+// (pierTnt 3). The spec's "BaseRule n 3" does not exist on the web (n is 1 or 2), so its 6-TNT cost is pierTnt 3 x 2 columns, as L22 F.
+// Columns apart, on two faces, or across a corner: they break and the tower stands on the rest.
+// G:z+ floor 0 = the z+ column row, x ascending.
+const U23w1 = [['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 3], ['tnt', 'G:z+', 0, 3], ['tnt', 'G:z+', 0, 3]];
+const U23w2 = [['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 1], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1]];
+const U23 = {
+  name: 'Teal Curtain', bp: 'U23', slot: 23, tier: 'N', f: 9, kind: 'scene', hero: 'G,A,B', heroId: 'U-U23', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { G: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 3 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and glass, normal, wide base: a 64 m teal glass office tower on a row of bare concrete columns per face; two neighbour columns of one face in one blast and it folds forward onto two shop blocks',
+  parts: [
+    { id: 'G', kind: 'g7uPilotis', x: 0, z: -6, hx: 8.0, hz: 5.0, gh: 7.0, hs: 60.5, ns: 6, gx: 4, gz: 2, split: [2, 1], curt: 1, crown: 3.2, bg0: 281 },
+    { id: 'A', kind: 'g7uBrickHouse', x: -5.6, z: 9, hx: 3.5, hz: 5.0, fh: 5.0, ns: 3, flat: 1, brittle: 1, bg: 283, tw: 0xC8684A, pc: 0xE6DEC8, awn: 0x2C8B8A },
+    { id: 'B', kind: 'g7uBrickHouse', x: 2.8, z: 9, hx: 3.6, hz: 5.0, fh: 5.0, ns: 3, flat: 1, brittle: 1, bg: 284, tw: 0xC8684A, pc: 0xE6DEC8, awn: 0xC8684A }
+  ],
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Not yet. Hit the legs on one side!',
+  ftip: 'Break the legs on one side, all together.',
+  sol: U23w1.concat(U23w2), solW: [U23w1, U23w2],
+  pad: { dx: 0, dz: 2, r: 19 },
+  u42: { legs: ['G'], other: true, occInfo: 'L23: G z+ [0] / [1] hide behind the shop block B and the z- row behind the z+ row (by design: the lesson pair z+ [2] / [3] shows)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23 };

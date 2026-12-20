@@ -522,6 +522,13 @@
       sts.push(st); y += fh; }
     // U-83 L20 (nave, P.nave): the ridge runs along z (P.rh high), and flying buttresses (decor) down both x sides: a cream stone
     // buttress pier on the ground storey, a pinnacle on it, an arch bar up to the top storey's wall (they fall with the walls they ride)
+    // U-83 L23 (shop blocks, P.flat): a flat roof (decor on the top decks: slab, parapet, two plant boxes) instead of the gable members
+    if(P.flat){ var td = sts[ns - 1].decks, pc = P.pc || K4.stone, tp = H.near(td, 0, 0);
+      kd(tp, "box", pc, 0, y + 0.15, 0, 2*hx + 0.5, 0.3, 2*hz + 0.5);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(q){ var X = !!q[0]; kd(H.near(td, q[0]*hx, q[1]*hz), "box", pc, q[0]*(hx + 0.1), y + 0.7, q[1]*(hz + 0.1), X ? 0.3 : 2*hx + 0.5, 0.8, X ? 2*hz + 0.5 : 0.3); });
+      kd(H.near(td, -hx*0.4, -hz*0.3), "box", 0x9CA3AF, -hx*0.4, y + 0.9, -hz*0.3, 2.2, 1.2, 1.6); kd(H.near(td, hx*0.35, -hz*0.4), "box", 0x9CA3AF, hx*0.35, y + 0.7, -hz*0.4, 1.4, 0.8, 1.4);
+      if(P.bg) bgSet(n0, P.bg);
+      return { w:2*hx + 2, d:2*hz + 2 }; }
     var r = gable(y, 2*hx, 2*hz, P.rh || 5.0, 4, !!P.nave, 2, P.rc || K4.roof, P.rcD || K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
     if(P.nave){ var nb = Math.max(2, Math.round(2*hz/4)), bh = y*0.55, bo = 1.7;
       [1, -1].forEach(function(e){ for(var b = 0; b < nb; b++){ var bz = -hz + 2*hz*(b + 0.5)/nb, bx = e*(hx + bo);
@@ -1177,20 +1184,23 @@
   MEMBERS.g7uPtCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_PT, hide:true, shatter:3.5 });
   MATS.g7uPtCore = MATS.concrete || MATS.bk;
   V5_PARTS.g7uPilotis = function(P){
-    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.bal ? K22 : K21;
-    var sx = 2*hx, sz = 2*hz, nxc = 2, nzc = 3, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.curt ? K23 : P.bal ? K22 : K21;
+    // U-83 L23 (P.curt): P.gx x P.gz ground columns (default 2 x 3), the same grid of core columns per section, deck split P.split
+    var nxc = P.gx || 2, nzc = P.gz || 3, sx = 2*hx, sz = 2*hz, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
     var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", KP.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
-    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:2, nz:3, pw:P.pw || 1.4, mw:P.pw || 1.4, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"open",
-      split:[1, 1], dk:1.0, tp:KP.col, td:KP.colT });
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:nxc, nz:nzc, pw:P.pw || 1.4, mw:P.pw || 1.4, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"open",
+      split:P.split || [1, 1], dk:1.0, tp:KP.col, td:KP.colT });
     g.piers.forEach(function(p){ kd(p, "box", KP.colT, p.spawn.x, gh - 1.25, p.spawn.z, 2*p.half[0] + 0.3, 0.5, 2*p.half[2] + 0.3);          // column head
       kd(p, "box", KP.colD, p.spawn.x, 0.25, p.spawn.z, 2*p.half[0] + 0.2, 0.5, 2*p.half[2] + 0.2); });                                       // foot
     g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", KP.lite, 0, gh - 0.5, 0, sx + 0.4, 1.0, sz + 0.4); });
+    if(P.curt) curtLobby(g, sx, sz, gh);
     var y = gh, secs = [];
     for(k = 0; k < ns; k++){ var cs = [];
       for(var i = 0; i < nxc; i++) for(var j = 0; j < nzc; j++){ var q = mem("g7uPtCore", (i - (nxc - 1)/2)*cx, y + sh/2, (j - (nzc - 1)/2)*cz, cx - 0.02, sh - 0.02, cz - 0.02, 1 + k, null, null, KP.body);
         q.hp = q.hp0 = q.hp*chp; cs.push(q); }
       // U-83 L22 (P.bal, the hotel slab): continuous balcony bands instead of the fin grid, see balF below
       if(P.bal){ balF(cs, y, sh, sx, sz); secs.push(cs); y += sh; continue; }
+      if(P.curt){ curtF(cs, y, sh, sx, sz, gh); secs.push(cs); y += sh; continue; }   // U-83 L23: the teal glass curtain wall
       // skin: a concrete face slab with a deep brise-soleil grid (fins every bay, a sill band per floor) over blue glass
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, nb = Math.round(L/1.75);
         var hst = function(u){ return H.near(cs, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2); };
@@ -1209,6 +1219,7 @@
       kd(H.near(rf, hx*0.5, 0), "box", K22.sign, hx*0.55, y + 2.6, 0, 0.18, 2.0, 7.0);                                                             // blank panel
       kd(H.near(rf, hx*0.5, 0), "box", K22.col, hx*0.55, y + 3.65, 0, 0.3, 0.16, 7.2); kd(H.near(rf, hx*0.5, 0), "box", K22.col, hx*0.55, y + 1.55, 0, 0.3, 0.16, 7.2);
       bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }
+    if(P.curt){ curtCrown(rf, y, sx, sz, P.crown || 3.0); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }
     kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
     railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
     kd(top, "box", K21.colT, 0, y + 0.9, -0.8, 4.0, 1.2, 7.2);                                                                                    // plant room
@@ -1290,6 +1301,43 @@
     bgSet(n0, bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
+
+  // ==================================================================================================================
+  // U23 · Teal Curtain (slot 23, U-83 lô L21-25: on the ground, concrete + glass decor, normal, catalog U-99 #07 "wide base, break one
+  // side together"): a 64 m teal glass office tower G (g7uPilotis P.curt: 16 x 10 m on 4 x 2 bare concrete columns, a dark recessed
+  // lobby, a glass curtain wall with mullions and an aluminium band every 4 floors, a crown sloping up to -x with a light rig) and two
+  // 3-storey cream / brick shop blocks A, B in front on +z (g7uBrickHouse P.flat). Spec unity/levels-gd/U23 (PA1, 2-ART.md §2-3).
+  // Members as L21 (columns, transfer deck, hidden concrete core columns); all the glass is decor. No real names, no copied landmark.
+  // ==================================================================================================================
+  var K23 = { col:0xB4B8BC, colD:0x9EA3A8, colT:0xCBD5E1, lite:0xCBD5E1, body:0x9FB7B6, lobby:0x2E4A56, glass:0x2C8B8A, mull:0x7DD3CC,
+    alu:0xE2E8F0, lamp:0xFFE3A3 };
+  // the dark lobby glass box set 1.6 m inside the column line, under the transfer deck (decor on the deck)
+  function curtLobby(g, sx, sz, gh){ var d = H.near(g.decks, 0, 0);
+    kd(d, "box", K23.lobby, 0, (gh - 1.0)/2, 0, sx - 3.2, gh - 1.0, sz - 3.2);
+    kd(d, "box", K23.alu, 0, gh - 1.1, 0, sx - 3.0, 0.2, sz - 3.0);
+    for(var m = 0; m < 7; m++){ var u = -(sx - 3.2)/2 + (m + 0.5)*(sx - 3.2)/7; kd(d, "box", K23.colD, u, (gh - 1.0)/2, (sz - 3.2)/2 + 0.03, 0.12, gh - 1.0, 0.06); } }
+  // one core section of the curtain wall: per face one glass pane per core column (riding that column), mullions every ~2 m, aluminium
+  // corner posts, and an aluminium band at every 4th floor line (3.1 m floors from the deck at gh)
+  function curtF(cs, y, sh, sx, sz, gh){
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, nc = X ? Math.round(sz/5) : Math.round(sx/4), nm = Math.round(L/2.0);
+      var at = function(u){ return H.near(cs, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2); };
+      for(var c = 0; c < nc; c++){ var u = -L/2 + (c + 0.5)*L/nc;
+        kd(at(u), "box", K23.glass, X ? f[0]*(e + 0.03) : u, y + sh/2, X ? u : f[1]*(e + 0.03), X ? 0.06 : L/nc - 0.04, sh - 0.04, X ? L/nc - 0.04 : 0.06); }
+      for(var m = 1; m < nm; m++){ var um = -L/2 + m*L/nm;
+        kd(at(um), "box", K23.mull, X ? f[0]*(e + 0.1) : um, y + sh/2, X ? um : f[1]*(e + 0.1), X ? 0.12 : 0.1, sh, X ? 0.1 : 0.12); }
+      [-1, 1].forEach(function(s2){ var uc = s2*(L/2 - 0.1); kd(at(uc), "box", K23.alu, X ? f[0]*(e + 0.08) : uc, y + sh/2, X ? uc : f[1]*(e + 0.08), X ? 0.2 : 0.25, sh, X ? 0.25 : 0.2); });
+      for(var fl = Math.ceil((y - gh)/3.1 - 1e-6); gh + fl*3.1 < y + sh - 0.2; fl++){ if(fl % 4) continue; var fy = gh + fl*3.1;
+        kd(at(0), "box", K23.alu, X ? f[0]*(e + 0.12) : 0, fy + 0.25, X ? 0 : f[1]*(e + 0.12), X ? 0.24 : L + 0.3, 0.5, X ? L + 0.3 : 0.24); } }); }
+  // the crown: a roof edge, glass steps under an aluminium plate sloping up to -x (hc over the roof), a light rig on its high end
+  function curtCrown(rf, y, sx, sz, hc){ var top = H.near(rf, 0, 0), ang = Math.atan2(hc, sx), ns = 4;
+    kd(top, "box", K23.alu, 0, y + 0.15, 0, sx + 0.5, 0.3, sz + 0.5);
+    for(var t = 0; t < ns; t++){ var xc = -sx/2 + (t + 0.5)*sx/ns, ht = hc*(1 - (t + 1)/ns) + 0.25;
+      kd(H.near(rf, xc, 0), "box", K23.glass, xc, y + 0.3 + ht/2, 0, sx/ns - 0.05, ht, sz - 0.2); }
+    kq(top, "box", K23.alu, 0, y + 0.3 + hc/2, 0, Math.hypot(sx, hc) + 0.3, 0.25, sz + 0.3, 0, 0, -ang);
+    var hi = H.near(rf, -sx/2, 0), rx = -sx/2 + 0.6, ry = y + 0.3 + hc;
+    [-1, 1].forEach(function(s2){ kd(hi, "box", K23.alu, rx, ry + 0.9, s2*(sz/2 - 0.8), 0.18, 1.8, 0.18); });
+    kd(hi, "box", K23.alu, rx, ry + 1.75, 0, 0.16, 0.16, sz - 1.4); kd(hi, "box", K23.alu, rx, ry + 1.0, 0, 0.12, 0.12, sz - 1.4);
+    for(var l = 0; l < 4; l++) kd(hi, "lit", K23.lamp, rx + 0.15, ry + 1.4, -sz/2 + 1.6 + l*(sz - 3.2)/3, 0.3, 0.3, 0.3); }
 
   // ==================================================================================================================
   // U12 · Tiered Pagoda (slot 12, U-83 / U-76: on the ground, brick + timber, normal level): a five-tier pagoda (cream plastered brick
