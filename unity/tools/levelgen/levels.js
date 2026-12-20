@@ -864,7 +864,7 @@ const U26 = {
   name: 'Harbour Control', bp: 'U26', slot: 26, tier: 'N', f: 9, kind: 'scene', hero: 'H,K1,K2', heroId: 'U-U26', teaches: '',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
   wslv: 1,
-  base: { H: { preset: 'stiff-tip', reach: 1.1, shove: 6, shoveAll: 1, pierTnt: 2 }, K1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+  base: { H: { preset: 'stiff-tip', reach: 1.1, shove: 8, shoveAll: 1, pierTnt: 2 }, K1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     K2: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
   pattern: 'ground, concrete, normal, blue building: a 62 m concrete harbour control tower with a glass cab on bare columns, two container warehouses on its right and a blue clinic behind it; two TNT on each right column and it lies down on the warehouses, never back onto the clinic',
@@ -875,13 +875,13 @@ const U26 = {
     { id: 'K2', kind: 'g7uBrickHouse', x: 9.5, z: -8.5, hx: 4.0, hz: 2.5, fh: 4.0, ns: 3, flat: 1, bg: 327, tw: 0xA9B4BC, pc: 0xD6D1C6,
       cont: [[-1.3, 0, 1, 0, 1], [1.3, 0, 2, 0, 1], [0, 0, 4, 1, 1]] }
   ],
-  keeps: [{ kind: 'keep6', x: -6, z: 17.5, floors: 3, cx: 4, cz: 2, name: 'the clinic', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keeps: [{ kind: 'keep6', x: -8.5, z: 17, floors: 3, cx: 4, cz: 2, name: 'the clinic', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
   keep: { name: 'the clinic', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower on the sheds!',
   ftip: 'Drop the tower on the sheds, not the blue clinic.',
   sol: U26w1.concat(U26w2), solW: [U26w1, U26w2],
-  pad: { dx: 0.5, dz: 4, r: 20 },
+  pad: { dx: -0.5, dz: 3.5, r: 20 },
   u42: { legs: ['H'], wrong: ['H'], other: true, occInfo: 'L26: the x- columns of H hide behind its x+ row (by design: the lesson pair x+ shows)' }
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26 };
