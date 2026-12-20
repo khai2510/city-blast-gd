@@ -1,3 +1,16 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 23:45 (`U-116` + `U-115` + `U-113b`)
+
+## Đã hoàn thành trong lượt GO build (đủ trần 3 mã U; `0` lỗi / `0` cảnh báo Console; Save `836` exact; đã thoát Play mode)
+1. **`U-116` (`3bb7e22e`, `0` đổi code/bố cục):** chụp đủ 5 màn chuẩn khung iPhone 16 Pro Max `1320×2868` (`9:19.5`) với safe area thật (`top 59 pt = 177 px`, `bot 34 pt = 102 px` qua `ScreenSimulation` in-memory), xuất 5 PNG RGB lossless `550×1195` (`394–802 KB ≤ 1 MB`) vào `unity/mac-shots/u116-iphone/` (`01-home`, `02-L14-prelevel`, `03-L14-play-tnt`, `04-L14-win`, `05-L14-lose-offer`; bản `1320×2868` giữ tại `run/u116-fullres/`).
+2. **`U-115` (`3bb7e22e` + báo cáo `reports/research-20261220-u115.md` gộp từ `wt-gemini`):** đồng bộ trọn gói `5` icon `1024×1024` RGB không alpha (+ `180/120/60 px`), `3` bộ × `6` tấm = `18` PNG `1320×2868` & trang so sánh offline `unity/.loop/run/store-u115/index.html` sang repo chính; cập nhật `QUEUE.md` (`awaiting Khai pick`) & `NEEDS_REVIEW.md`.
+3. **`U-113b` (`Screens.cs` phần nhìn):** phóng to logo `CITY BLAST!` trên Home `+21.9 %` (`242×146 → 295×178` px) + thêm `HomeLogoUrbanStage` (pure uGUI, 7 toà skyline Art-Deco fade chân mượt mọc so le + 18 cửa sổ vàng ấm nhấp nháy + cần cẩu mini vàng đung đưa + sao lấp lánh, cache tĩnh 0 rò texture, `Save.D.rm` giữ tĩnh `rmStill=True`). Đã kiểm mắt sạch cả `1080×1920` lẫn iPhone 16 Pro Max `393 px`, khung `L1–5` `5/5 PASS`, ảnh & GIF trước/sau tại `unity/mac-shots/u113b-demo/` (`199–798 KB ≤ 1 MB`).
+
+## Kế hoạch lượt PREP / GO build kế tiếp
+- Ưu tiên số 1 theo Khai 20/12 20:5x: ngay khi Claude dựng `L26–L30` (`U-83`), ưu tiên chấm build của Claude, chạy **`U-45` chơi thử mù 3 trình độ** (TRƯỚC khi mở JSON/spec!), rồi **`U-43` skin** (gộp tối đa 2 màn/lượt) cho `L26–L30`, chốt `U-77-L26-30` & `Curve Review Lô 6` để kịp mốc L1–30 trưa 21/12!
+- Lưu ý trong PREP: nhớ `git merge <last_good_tag>` khi `commit_awaiting_verdict: none`, không sửa code khi đang có `U-113b` chờ Claude chấm.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-20 22:0x (`wt-gemini`, đồng bộ `cg-good-20261220-214909-1192-32201` — hoàn tất trọn gói `U-115` Icon & Screenshot Store!)
 
 ## 1. Đã hoàn thành trong PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)

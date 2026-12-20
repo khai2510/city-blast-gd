@@ -553,12 +553,17 @@ namespace CityBlast
             gearIc.type = UnityEngine.UI.Image.Type.Simple; gearIc.preserveAspect = true; gearIc.raycastTarget = false;
             UI.Stretch(gearIc.rectTransform, 9f, 9f, 9f, 9f);
 
-            // ---------------- ILLUSTRATED "CITY BLAST!" LOGO (Over clean open blue sky!) ----------------
-            var logoImg = UI.Img("logo", col, "logo-city-blast");
+            // ---------------- ILLUSTRATED "CITY BLAST!" LOGO + URBAN SKYLINE STAGE (U-113b: +21.9% larger logo + living city skyline behind letters) ----------------
+            var logoStage = UI.Node("logoStage", col);
+            UI.Place(logoStage, new Vector2(0.5f, 1f), new Vector2(0, -84), new Vector2(368, 182), new Vector2(0.5f, 1f));
+            var urbanAnim = logoStage.gameObject.AddComponent<HomeLogoUrbanStage>();
+
+            var logoImg = UI.Img("logo", logoStage, "logo-city-blast");
             logoImg.type = UnityEngine.UI.Image.Type.Simple;
             logoImg.preserveAspect = true;
             logoImg.raycastTarget = false;
-            UI.Place(logoImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -94), new Vector2(314, 146), new Vector2(0.5f, 1f));
+            UI.Place(logoImg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -1), new Vector2(340, 178), new Vector2(0.5f, 0.5f));
+            urbanAnim.Build(logoImg.rectTransform);
 
             // ---------------- SIDE RAIL BUTTONS (Removed duplicate TASKS / fake permanent red dot! Dynamic dot ONLY on unclaimed DAILY!) ----------------
             HomeSideSquare(col, "CHEST", "ic-chest", new Vector2(0, 0.60f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: OnChestTap, out _);
@@ -1776,6 +1781,408 @@ namespace CityBlast
         public float baseAngle = 0f;
         public float amplitude = 2f;
         void Update() { transform.localRotation = Quaternion.Euler(0, 0, baseAngle + amplitude * Mathf.Sin(Time.unscaledTime * 1.6f)); }
+    }
+
+    // U-113b: Lightweight urban city skyline accent behind Home "CITY BLAST!" logo (pure uGUI, static cached sprites, 0 GPU shaders, respects Save.D.rm)
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public class HomeLogoUrbanStage : MonoBehaviour
+    {
+        static Sprite s_haloSpr, s_cloudFadeSpr, s_starSpr, s_towerFadeSpr;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { s_haloSpr = null; s_cloudFadeSpr = null; s_starSpr = null; s_towerFadeSpr = null; }
+
+        struct TowerRec
+        {
+            public RectTransform rt;
+            public Vector2 basePos;
+            public float delay, phase, amp;
+        }
+        struct WinRec
+        {
+            public UnityEngine.UI.Image img;
+            public float phase, speed;
+            public Color onCol, offCol;
+        }
+        struct SparkRec
+        {
+            public RectTransform rt;
+            public UnityEngine.UI.Image img;
+            public Vector2 basePos, burstDir;
+            public float phase, baseAngle, baseScale;
+        }
+
+        RectTransform logoRt, haloRt, craneJibRt, craneHookRt;
+        Vector2 logoBasePos;
+        readonly List<TowerRec> towers = new List<TowerRec>();
+        readonly List<WinRec> windows = new List<WinRec>();
+        readonly List<SparkRec> sparks = new List<SparkRec>();
+        float enableT;
+        bool built;
+
+        static Sprite GetHaloSprite()
+        {
+            if (s_haloSpr != null) return s_haloSpr;
+            const int N = 64;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[N * N];
+            float half = (N - 1) * 0.5f;
+            for (int y = 0; y < N; y++)
+            {
+                float dy = (y - half) / half;
+                for (int x = 0; x < N; x++)
+                {
+                    float dx = (x - half) / half;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Clamp01(1f - d);
+                    a = a * a * (3f - 2f * a);
+                    px[y * N + x] = new Color32(255, 252, 232, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+            tex.SetPixels32(px); tex.Apply(false, true);
+            s_haloSpr = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+            return s_haloSpr;
+        }
+
+        static Sprite GetCloudFadeSprite()
+        {
+            if (s_cloudFadeSpr != null) return s_cloudFadeSpr;
+            const int W = 96, H = 32;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[W * H];
+            for (int y = 0; y < H; y++)
+            {
+                float v = y / (float)(H - 1); // 0 bottom, 1 top
+                float vMask = Mathf.Sin(v * Mathf.PI);
+                vMask = Mathf.Pow(Mathf.Clamp01(vMask), 1.25f);
+                for (int x = 0; x < W; x++)
+                {
+                    float u = (x / (float)(W - 1)) * 2f - 1f;
+                    float hMask = Mathf.Clamp01(1f - u * u);
+                    float puff = 0.80f + 0.20f * Mathf.Sin(x * 0.38f) * Mathf.Cos(x * 0.17f);
+                    float a = Mathf.Clamp01(vMask * hMask * puff);
+                    px[y * W + x] = new Color32(226, 246, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+            tex.SetPixels32(px); tex.Apply(false, true);
+            s_cloudFadeSpr = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
+            return s_cloudFadeSpr;
+        }
+
+        static Sprite GetStarSprite()
+        {
+            if (s_starSpr != null) return s_starSpr;
+            const int N = 32;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[N * N];
+            float half = (N - 1) * 0.5f;
+            for (int y = 0; y < N; y++)
+            {
+                float ay = Mathf.Abs((y - half) / half);
+                for (int x = 0; x < N; x++)
+                {
+                    float ax = Mathf.Abs((x - half) / half);
+                    // Crisp 4-point star diamond
+                    float d = Mathf.Pow(ax, 0.62f) + Mathf.Pow(ay, 0.62f);
+                    float a = Mathf.Clamp01((1.02f - d) * 3.8f);
+                    px[y * N + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+            tex.SetPixels32(px); tex.Apply(false, true);
+            s_starSpr = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+            return s_starSpr;
+        }
+
+        static Sprite GetTowerFadeSprite()
+        {
+            if (s_towerFadeSpr != null) return s_towerFadeSpr;
+            const int W = 4, H = 64;
+            var tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[W * H];
+            for (int y = 0; y < H; y++)
+            {
+                float v = y / (float)(H - 1); // 0 bottom -> 1 top
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(v / 0.34f)); // bottom 34% smoothly dissolves into sky!
+                byte ab = (byte)Mathf.RoundToInt(a * 255f);
+                for (int x = 0; x < W; x++) px[y * W + x] = new Color32(255, 255, 255, ab);
+            }
+            tex.SetPixels32(px); tex.Apply(false, true);
+            s_towerFadeSpr = Sprite.Create(tex, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f);
+            return s_towerFadeSpr;
+        }
+
+        static UnityEngine.UI.Image MakeBox(string name, Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Vector2 pivot, Color col, Sprite spr = null)
+        {
+            var r = UI.Node(name, parent);
+            var im = r.gameObject.AddComponent<UnityEngine.UI.Image>();
+            if (spr != null) im.sprite = spr;
+            im.color = col;
+            im.raycastTarget = false;
+            UI.Place(r, anchor, pos, size, pivot);
+            return im;
+        }
+
+        public void Build(RectTransform logo)
+        {
+            if (built) return;
+            built = true;
+            logoRt = logo;
+            logoBasePos = logo != null ? logo.anchoredPosition : Vector2.zero;
+
+            // Back layer sits behind logoImg inside logoStage
+            var back = UI.Node("urbanBack", transform);
+            UI.Stretch(back);
+            back.SetAsFirstSibling();
+
+            // 1) Soft sunlit warm-sky radial glow behind the logo
+            var haloGo = UI.Node("halo", back);
+            var haloImg = haloGo.gameObject.AddComponent<UnityEngine.UI.Image>();
+            haloImg.sprite = GetHaloSprite();
+            haloImg.color = new Color(1f, 0.98f, 0.88f, 0.44f);
+            haloImg.raycastTarget = false;
+            haloRt = haloGo;
+            UI.Place(haloRt, new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(356, 180), new Vector2(0.5f, 0.5f));
+
+            // 2) Stylized urban metropolis skyline silhouette arc peeking above & flanking "CITY BLAST!"
+            var sky = UI.Node("skyline", back);
+            UI.Place(sky, new Vector2(0.5f, 0.5f), new Vector2(0, -34), new Vector2(332, 114), new Vector2(0.5f, 0f));
+            var towerSpr = GetTowerFadeSprite();
+
+            // 7 architectural towers tuned so even central spire stays cleanly below Top Bar on 393px iPhone!
+            var specs = new[]
+            {
+                new { x = -120f, w = 30f, h = 58f, style = 0, front = false, wc = 2, wr = 2, delay = 0.20f },
+                new { x =  -88f, w = 36f, h = 82f, style = 1, front = true,  wc = 3, wr = 3, delay = 0.12f },
+                new { x =  -48f, w = 42f, h = 98f, style = 1, front = false, wc = 3, wr = 3, delay = 0.06f },
+                new { x =    0f, w = 46f, h = 108f, style = 2, front = true,  wc = 3, wr = 3, delay = 0.00f },
+                new { x =   48f, w = 40f, h = 96f, style = 1, front = false, wc = 3, wr = 3, delay = 0.07f },
+                new { x =   88f, w = 36f, h = 80f, style = 0, front = true,  wc = 3, wr = 3, delay = 0.14f },
+                new { x =  120f, w = 30f, h = 56f, style = 0, front = false, wc = 2, wr = 2, delay = 0.22f },
+            };
+
+            Color backBody = new Color(0.18f, 0.45f, 0.80f, 0.34f);
+            Color frontBody = new Color(0.14f, 0.38f, 0.72f, 0.44f);
+            Color rimHi = new Color(0.86f, 0.97f, 1.00f, 0.55f);
+            Color winOn = new Color(1.00f, 0.93f, 0.56f, 0.84f);
+            Color winOff = new Color(0.76f, 0.92f, 1.00f, 0.22f);
+
+            int winIdx = 0;
+            for (int i = 0; i < specs.Length; i++)
+            {
+                var sp = specs[i];
+                var tRt = UI.Node("t" + i, sky);
+                var basePos = new Vector2(sp.x, 0f);
+                UI.Place(tRt, new Vector2(0.5f, 0f), basePos, new Vector2(sp.w, sp.h), new Vector2(0.5f, 0f));
+
+                Color bCol = sp.front ? frontBody : backBody;
+                MakeBox("body", tRt, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(sp.w, sp.h), new Vector2(0.5f, 0f), bCol, towerSpr);
+                // Sunlit left & top architectural cornice rim (gives crisp hybrid-casual depth)
+                MakeBox("topRim", tRt, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(sp.w, 2.8f), new Vector2(0.5f, 1f), rimHi);
+                MakeBox("leftRim", tRt, new Vector2(0f, 0f), Vector2.zero, new Vector2(2.8f, sp.h), new Vector2(0f, 0f), new Color(rimHi.r, rimHi.g, rimHi.b, 0.35f), towerSpr);
+
+                if (sp.style == 1)
+                {
+                    MakeBox("crown", tRt, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(sp.w * 0.62f, 8.5f), new Vector2(0.5f, 0f), bCol);
+                    MakeBox("crownRim", tRt, new Vector2(0.5f, 1f), new Vector2(0f, 8.5f), new Vector2(sp.w * 0.62f, 2.2f), new Vector2(0.5f, 1f), rimHi);
+                }
+                else if (sp.style == 2)
+                {
+                    MakeBox("crown", tRt, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(sp.w * 0.64f, 9f), new Vector2(0.5f, 0f), bCol);
+                    MakeBox("tier2", tRt, new Vector2(0.5f, 1f), new Vector2(0f, 9f), new Vector2(sp.w * 0.36f, 6.5f), new Vector2(0.5f, 0f), bCol);
+                    MakeBox("spire", tRt, new Vector2(0.5f, 1f), new Vector2(0f, 15.5f), new Vector2(2.6f, 10f), new Vector2(0.5f, 0f), rimHi);
+                }
+
+                // Upper visible window grid (twinkling living-city windows!)
+                float padX = 6f;
+                float stepX = sp.wc > 1 ? (sp.w - padX * 2f) / (sp.wc - 1) : 0f;
+                for (int r = 0; r < sp.wr; r++)
+                {
+                    float wy = sp.h - 10f - r * 11f;
+                    if (wy < 22f) break;
+                    for (int c = 0; c < sp.wc; c++)
+                    {
+                        float wx = sp.wc > 1 ? (-sp.w * 0.5f + padX + c * stepX) : 0f;
+                        var wImg = MakeBox("w", tRt, new Vector2(0.5f, 0f), new Vector2(wx, wy), new Vector2(5.5f, 6.5f), new Vector2(0.5f, 0.5f), winOff);
+                        windows.Add(new WinRec
+                        {
+                            img = wImg,
+                            phase = winIdx * 1.17f + i * 0.63f,
+                            speed = 1.05f + (winIdx % 4) * 0.28f,
+                            onCol = winOn,
+                            offCol = winOff
+                        });
+                        winIdx++;
+                    }
+                }
+
+                // 3) Mini Golden Construction Crane perched on right-shoulder tower #5 (echoes the Home diorama crane!)
+                if (i == 5)
+                {
+                    var craneRoot = UI.Node("miniCrane", tRt);
+                    UI.Place(craneRoot, new Vector2(0.5f, 1f), new Vector2(8f, 0f), new Vector2(6f, 26f), new Vector2(0.5f, 0f));
+                    Color craneGold = new Color(1.00f, 0.84f, 0.28f, 0.92f);
+                    Color craneShade = new Color(0.84f, 0.54f, 0.08f, 0.90f);
+                    MakeBox("mast", craneRoot, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(4f, 22f), new Vector2(0.5f, 0f), craneGold);
+                    MakeBox("mastRim", craneRoot, new Vector2(0.5f, 0f), new Vector2(1.5f, 0f), new Vector2(1.5f, 22f), new Vector2(0.5f, 0f), craneShade);
+
+                    craneJibRt = UI.Node("jib", craneRoot);
+                    UI.Place(craneJibRt, new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(44f, 5f), new Vector2(0.28f, 0.5f));
+                    MakeBox("arm", craneJibRt, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(44f, 4f), new Vector2(0.5f, 0.5f), craneGold);
+                    MakeBox("cw", craneJibRt, new Vector2(0f, 0.5f), new Vector2(2f, -1f), new Vector2(8f, 6.5f), new Vector2(0f, 0.5f), craneShade);
+                    MakeBox("cab", craneJibRt, new Vector2(0.28f, 0.5f), new Vector2(0f, 2f), new Vector2(7f, 6f), new Vector2(0.5f, 0f), new Color(1f, 0.96f, 0.78f, 0.95f));
+
+                    craneHookRt = UI.Node("hookPivot", craneJibRt);
+                    UI.Place(craneHookRt, new Vector2(0.88f, 0.5f), new Vector2(0f, -1f), new Vector2(6f, 14f), new Vector2(0.5f, 1f));
+                    MakeBox("cable", craneHookRt, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1.5f, 11f), new Vector2(0.5f, 1f), new Color(0.22f, 0.34f, 0.56f, 0.75f));
+                    MakeBox("hook", craneHookRt, new Vector2(0.5f, 0f), Vector2.zero, new Vector2(5f, 4f), new Vector2(0.5f, 0f), craneShade);
+                }
+
+                towers.Add(new TowerRec
+                {
+                    rt = tRt,
+                    basePos = basePos,
+                    delay = sp.delay,
+                    phase = i * 0.85f,
+                    amp = sp.front ? 2.2f : 1.5f
+                });
+            }
+
+            // Soft cloud-horizon mist band blending skyline bottom cleanly into the sky behind "BLAST!"
+            var mistGo = UI.Node("skyMist", back);
+            var mistImg = mistGo.gameObject.AddComponent<UnityEngine.UI.Image>();
+            mistImg.sprite = GetCloudFadeSprite();
+            mistImg.color = new Color(0.82f, 0.95f, 1.0f, 0.62f);
+            mistImg.raycastTarget = false;
+            UI.Place(mistGo, new Vector2(0.5f, 0.5f), new Vector2(0, -34), new Vector2(360, 44), new Vector2(0.5f, 0.5f));
+
+            // 4) Crisp festive star sparkles & urban confetti flecks orbiting the logo edges
+            var starSpr = GetStarSprite();
+            var sparkSpecs = new[]
+            {
+                new { x = -146f, y =  46f, sz = 16f, col = new Color(1.00f, 0.92f, 0.36f, 0.95f), ang =  0f, ph = 0.0f },
+                new { x =  146f, y =  42f, sz = 14f, col = new Color(1.00f, 1.00f, 1.00f, 0.92f), ang = 12f, ph = 1.6f },
+                new { x = -114f, y =  72f, sz = 11f, col = new Color(1.00f, 1.00f, 1.00f, 0.88f), ang = 25f, ph = 2.9f },
+                new { x =   74f, y =  76f, sz = 13f, col = new Color(1.00f, 0.86f, 0.28f, 0.92f), ang = -8f, ph = 4.1f },
+                new { x = -154f, y = -10f, sz = 12f, col = new Color(1.00f, 0.54f, 0.24f, 0.90f), ang = 18f, ph = 5.0f },
+                new { x =  154f, y = -16f, sz = 12f, col = new Color(1.00f, 0.88f, 0.32f, 0.90f), ang = -15f, ph = 0.9f },
+            };
+            for (int i = 0; i < sparkSpecs.Length; i++)
+            {
+                var ss = sparkSpecs[i];
+                var sr = UI.Node("sp" + i, back);
+                var si = sr.gameObject.AddComponent<UnityEngine.UI.Image>();
+                si.sprite = starSpr;
+                si.color = ss.col;
+                si.raycastTarget = false;
+                var bp = new Vector2(ss.x, ss.y);
+                UI.Place(sr, new Vector2(0.5f, 0.5f), bp, new Vector2(ss.sz, ss.sz), new Vector2(0.5f, 0.5f));
+                sparks.Add(new SparkRec
+                {
+                    rt = sr,
+                    img = si,
+                    basePos = bp,
+                    burstDir = bp.normalized,
+                    phase = ss.ph,
+                    baseAngle = ss.ang,
+                    baseScale = 1f
+                });
+            }
+
+            ApplyFrame(0f, true);
+        }
+
+        void OnEnable()
+        {
+            enableT = Time.unscaledTime;
+            if (built) ApplyFrame(0f, Save.D.rm);
+        }
+
+        void Update()
+        {
+            if (!built) return;
+            float elapsed = Mathf.Max(0f, Time.unscaledTime - enableT);
+            ApplyFrame(elapsed, Save.D.rm);
+        }
+
+        static float OutBack(float x)
+        {
+            const float c1 = 1.70158f, c3 = c1 + 1f;
+            float u = Mathf.Clamp01(x) - 1f;
+            return 1f + c3 * u * u * u + c1 * u * u;
+        }
+
+        void ApplyFrame(float elapsed, bool reduceMotion)
+        {
+            float t = reduceMotion ? 10f : elapsed;
+
+            // Halo gentle breathe
+            if (haloRt != null)
+            {
+                float hs = reduceMotion ? 1.0f : (1.0f + 0.035f * Mathf.Sin(t * 1.55f));
+                haloRt.localScale = new Vector3(hs, hs, 1f);
+            }
+
+            // Skyline staggered rise on Home entrance + calm urban wave
+            for (int i = 0; i < towers.Count; i++)
+            {
+                var tw = towers[i];
+                if (tw.rt == null) continue;
+                float u = reduceMotion ? 1f : Mathf.Clamp01((elapsed - tw.delay) / 0.42f);
+                float sy = reduceMotion ? 1f : Mathf.Lerp(0.12f, 1f, OutBack(u));
+                float bob = reduceMotion ? 0f : (tw.amp * Mathf.Sin(t * 1.45f + tw.phase));
+                tw.rt.localScale = new Vector3(1f, Mathf.Max(0.05f, sy), 1f);
+                tw.rt.anchoredPosition = tw.basePos + new Vector2(0f, bob);
+            }
+
+            // Twinkling warm city windows (smooth breathing, never harsh flicker)
+            for (int i = 0; i < windows.Count; i++)
+            {
+                var w = windows[i];
+                if (w.img == null) continue;
+                float s = reduceMotion ? ((i % 3 == 0) ? 0.85f : 0.25f) : (0.5f + 0.5f * Mathf.Sin(t * w.speed + w.phase));
+                float lit = Mathf.SmoothStep(0.35f, 0.85f, s);
+                w.img.color = Color.Lerp(w.offCol, w.onCol, lit);
+            }
+
+            // Mini rooftop crane gentle jib nod + lagged hook pendulum
+            if (craneJibRt != null)
+            {
+                float jibAng = reduceMotion ? 4f : (4f + 3.2f * Mathf.Sin(t * 1.25f));
+                craneJibRt.localRotation = Quaternion.Euler(0f, 0f, jibAng);
+                if (craneHookRt != null)
+                {
+                    float hookAng = reduceMotion ? -4f : (-jibAng + 5.5f * Mathf.Sin(t * 1.25f - 0.8f));
+                    craneHookRt.localRotation = Quaternion.Euler(0f, 0f, hookAng);
+                }
+            }
+
+            // Festive sparkles: soft entrance outward pop + gentle twinkle
+            for (int i = 0; i < sparks.Count; i++)
+            {
+                var sp = sparks[i];
+                if (sp.rt == null || sp.img == null) continue;
+                float u = reduceMotion ? 1f : Mathf.Clamp01(elapsed / 0.45f);
+                float pop = reduceMotion ? 0f : ((1f - UI.OutCubic(u)) * -18f);
+                float drift = reduceMotion ? 0f : (2.6f * Mathf.Sin(t * 1.9f + sp.phase));
+                sp.rt.anchoredPosition = sp.basePos + sp.burstDir * pop + new Vector2(0f, drift);
+                float tw = reduceMotion ? 0.85f : (0.55f + 0.45f * Mathf.Sin(t * 2.6f + sp.phase));
+                float sc = sp.baseScale * (0.72f + 0.42f * tw);
+                sp.rt.localScale = new Vector3(sc, sc, 1f);
+                sp.rt.localRotation = Quaternion.Euler(0f, 0f, sp.baseAngle + (reduceMotion ? 0f : 12f * Mathf.Sin(t * 1.4f + sp.phase)));
+                var col = sp.img.color;
+                col.a = 0.40f + 0.55f * tw;
+                sp.img.color = col;
+            }
+
+            // Enlarged logo subtle entrance pop + calm floating breath
+            if (logoRt != null)
+            {
+                float u = reduceMotion ? 1f : Mathf.Clamp01(elapsed / 0.34f);
+                float sc = reduceMotion ? 1f : Mathf.Lerp(0.90f, 1f, OutBack(u));
+                float floatY = reduceMotion ? 0f : (1.5f * Mathf.Sin(t * 1.75f));
+                logoRt.localScale = new Vector3(sc, sc, 1f);
+                logoRt.anchoredPosition = logoBasePos + new Vector2(0f, floatY);
+            }
+        }
     }
 
     public class SafeTop : MonoBehaviour
