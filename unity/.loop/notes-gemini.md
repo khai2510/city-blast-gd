@@ -1,3 +1,27 @@
+# notes-gemini — cập nhật PREP 2026-12-21 02:02 (`wt-gemini`, đồng bộ `cg-good-20261221-015152-1192-22220` — sẵn sàng `L27–L30` + hoàn thiện bản đồ tĩnh `U-105` GC & Instanced `_Color`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` **`cg-good-20261221-015152-1192-22220`** (`62e36c4c`, gồm `U-45` + `U-43` L26 `Harbour Control` PASS `test-20261221-0151.md`; `STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`, Claude đang build `U-83` L27 trên `ws-unity`).
+- **Giữ sạch 100 % cho đợt nước rút `L27–L30` & chuẩn mù `U-45`:**
+  - Không đọc `L27–L30.json`, `unity/levels-gd/U27..U30/` hay báo cáo L27+ của Claude.
+  - Không commit C#/shader/xoá PNG của cụm **`U-38` + `U-90` + `U-105`** vào `wt-gemini` vì `QUEUE.md` ấn định **SAU L30, TRƯỚC `U-84`** (tránh `relay.sh` tự gộp chen vào lượt build `L27–L30`).
+
+## 2. Bổ sung bản đồ tĩnh `U-105` (tìm ra đúng gốc GC `448 KB` & giảm `SetPass` không đổi màu, sẵn sàng triển khai ngay SAU L30)
+1. **Gốc GC lớn nhất của `Overlays.Cleared()` (`448 KB`/lượt) & đếm số HUD/Win:**
+   - **`UIKit.cs:597` (`CartoonOutline.ModifyMesh`):** mỗi lần dựng/đổi chuỗi text có viền (`cn.text` count-up mỗi khung `0.65 s`, `pct` HUD, 7 nhãn trên thẻ Win/Lose) đều cấp phát mới `var outVerts = new List<UIVertex>(total)` (`108 B × 10 bản sao × 6 đỉnh/ký tự` → hàng chục–trăm KB rác mỗi thẻ/giây) → đổi sang buffer dùng lại `static readonly List<UIVertex> s_outVerts = new List<UIVertex>(2048)` (main thread only, `s_outVerts.Clear()` trước khi dùng).
+   - **`Hud.cs:883–944` (`Confetti(60)` & `Fireworks()`):** đang sinh **`60`** coroutine + closure `UI.Tween` ngay trong khung gọi `Overlays.Cleared()` và **`10 + 120`** coroutine + closure trong `Fireworks()` (tổng `190` coroutine) → gộp thành **1 vòng `IEnumerator` duy nhất cho `Confetti`** và **1 vòng cho `Fireworks`** chạy trên mảng `struct[]` gọn nhẹ + cache `static readonly Color[] FWColors` (cắt >70 % rác khung Win & bỏ 180 tick coroutine song song).
+   - **`Overlays.cs:381–382`:** đổi `starPos` / `starSz` trong `Cleared()` thành `static readonly`.
+2. **Giảm `SetPass` sâu (`L19 176 SP` / `L25 206 SP` → `< 100 SP`) với `0` đổi hình:**
+   - **`HybridCasualToy.shader:63` đã khai báo sẵn `UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)`!** Hiện `CityBackdrop.GetSkinMat()` (`CityBackdrop.cs:3776`) vẫn tạo `Material` mới cho từng mã màu RGBA (`skinMatCache`), khiến mỗi màn L19–L26 phát sinh hàng chục `Material` rời.
+   - Khi triển khai `U-105`: giữ `skinMatCache` chỉ khoá theo `(texName, texDesat, hemiOverride, specOverride)` (~`6–8` Material toàn màn) và gán `_Color` qua `MaterialPropertyBlock` (dùng `GetPropertyBlock` → `SetColor("_Color", col)` → `SetPropertyBlock` để không xoá `_StructTier`/`_Crack`); đồng thời cập nhật `Fx.EffectiveBlockColor` đọc `_Color` từ `MPB` trước khi fallback `sharedMaterial.color` và `RetintKdMatches` (`CityBackdrop.cs:3762`) đọc màu hiệu lực từ `MPB` (hoặc cache trước khi đổi) để bảo toàn 100 % màu gốc & bụi nổ theo vật liệu.
+   - Kèm 2 điểm `castShadow: false` đã xác minh đúng dòng mới sau L26: `SpawnSpectator` (`CityBackdrop.cs:1109–1112`), `CityWallNear_*` / `CityRoofNear_*` (`CityBackdrop.cs:1478–1479`), và 2 điểm cache `Sprite` chống rò `Texture2D`: `Hud.VigTex()` (`Hud.cs:108,285`) + `Overlays.Tutor.RingTex()` (`Overlays.cs:1739,1754`).
+
+## 3. Kế hoạch lượt `GO` kế tiếp (khi có Unity MCP)
+1. **`GO ROLE=test`:** chấm bản build `L27 Crown Exchange` (và màn mới nếu có) của Claude (BENCH L1–5, đứng yên, khung, console, ảnh).
+2. **`GO ROLE=build`:** ưu tiên số 1 cho `L27–L30`: **`U-45` chơi thử mù 3 trình độ** (TRƯỚC khi mở JSON/spec) → **`U-43` skin** (gộp tối đa 2 màn/lượt, đạt `≥ 23/25`). Đủ `L26–L30` → khép `U-77-L26-30` & `Curve Review Lô 6` → ngay sau L30 PASS triển khai trọn cụm **`U-38` + `U-90` + `U-105`** theo bản đồ §2!
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-21 01:52 (`U-45` chơi mù L26 + `U-43` skin L26 `Harbour Control` `25.0/25`)
 
 ## Đã hoàn thành trong lượt GO build (`2` mã U; `0` lỗi / `0` cảnh báo Console; `14/14` shader sạch; Save `917/917` exact; đã thoát Play Mode)
