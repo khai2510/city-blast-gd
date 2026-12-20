@@ -523,6 +523,17 @@
     // U-83 L20 (nave, P.nave): the ridge runs along z (P.rh high), and flying buttresses (decor) down both x sides: a cream stone
     // buttress pier on the ground storey, a pinnacle on it, an arch bar up to the top storey's wall (they fall with the walls they ride)
     // U-83 L23 (shop blocks, P.flat): a flat roof (decor on the top decks: slab, parapet, two plant boxes) instead of the gable members
+    // U-83 L25 (tram shed Y, P.saw = number of teeth): a roof slab and P.saw sawtooth ridges along x (decor prisms, dark red roofing)
+    // each with a sky-blue glazed face toward +z, over the top decks; arched tram doors (dark, decor) on the z+ / x+ ground walls
+    if(P.saw){ var sd = sts[ns - 1].decks, sp0 = H.near(sd, 0, 0), ht = P.sawH || 3.6, pz = 2*hz/P.saw;
+      kd(sp0, "box", K25.brickD, 0, y + 0.15, 0, 2*hx + 0.5, 0.3, 2*hz + 0.5);
+      for(var t = 0; t < P.saw; t++){ var rz = -hz + (t + 0.5)*pz, sh2 = H.near(sd, 0, rz);
+        kq(sh2, "prism", t % 2 ? K25.brickD : 0x7A2E20, 0, y + 0.3 + ht/2, rz, 2*hx + 0.3, ht, pz, 0, 0, 0);
+        kd(sh2, "box", K25.roofG, 0, y + 0.3 + ht*0.45, rz + pz/2 - 0.08, 2*hx - 0.4, ht*0.7, 0.08); }
+      sts[0].walls.forEach(function(w){ if(w.a1face !== "z+" && w.a1face !== "x+") return; var hh = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), dw = Math.min(4.2, L*0.4);
+        onF(w, "box", 0x2B2B30, 0, -hh*0.12, dw, hh*0.76, 0.12); onF(w, "cyl", K25.stone, 0, hh*0.26, dw + 0.4, 0.14, dw + 0.4); });
+      if(P.bg) bgSet(n0, P.bg); drums(P);
+      return { w:2*hx + 2, d:2*hz + 2 }; }
     if(P.flat){ var td = sts[ns - 1].decks, pc = P.pc || K4.stone, tp = H.near(td, 0, 0);
       kd(tp, "box", pc, 0, y + 0.15, 0, 2*hx + 0.5, 0.3, 2*hz + 0.5);
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(q){ var X = !!q[0]; kd(H.near(td, q[0]*hx, q[1]*hz), "box", pc, q[0]*(hx + 0.1), y + 0.7, q[1]*(hz + 0.1), X ? 0.3 : 2*hx + 0.5, 0.8, X ? 2*hz + 0.5 : 0.3); });
@@ -542,6 +553,7 @@
     if(P.vents) P.vents.forEach(function(vx){ kd(r[1], "cyl", K4.brickD, vx, y + 4.6, 0, 2.0, 1.6, 2.0); kd(r[1], "cone", P.rcD || K4.roofD, vx, y + 6.4, 0, 2.6, 2.0, 2.6);
       kd(r[1], "box", 0x5E9E8A, vx, y + 7.6, 0, 0.9, 0.5, 0.9); kd(r[1], "cone", 0x4E8A76, vx, y + 8.1, 0, 1.2, 0.6, 1.2); });
     if(P.bg) bgSet(n0, P.bg);
+    drums(P);   // U-83 L25 (rail house R): red drums by a pier (none unless P.drums)
     return { w:2*hx + 2, d:2*hz + 2 };
   };
 
@@ -1184,7 +1196,7 @@
   MEMBERS.g7uPtCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_PT, hide:true, shatter:3.5 });
   MATS.g7uPtCore = MATS.concrete || MATS.bk;
   V5_PARTS.g7uPilotis = function(P){
-    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
     // U-83 L23 (P.curt): P.gx x P.gz ground columns (default 2 x 3), the same grid of core columns per section, deck split P.split
     var nxc = P.gx || 2, nzc = P.gz || 3, sx = 2*hx, sz = 2*hz, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
     var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", KP.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
@@ -1213,6 +1225,7 @@
         for(var fl2 = 0; fl2 < Math.round(sh/3.2); fl2++){ var fy = y + fl2*sh/Math.round(sh/3.2) + 0.2;
           kd(hst(0), "box", fl2 % 2 ? KP.body : KP.lite, X ? f[0]*(e + 0.32) : 0, fy, X ? 0 : f[1]*(e + 0.32), X ? 0.64 : L + 0.6, 0.4, X ? L + 0.6 : 0.64); } });   // sills
       if(P.civic && k === ns - 1) clockFace(H.near(cs, sx/2, 0), sx/2 + 0.62, y + sh*0.45, 0, 1, 0, 3.4);   // U-83 L24: a plain clock on the x+ face (no numbers, no name)
+      if(P.tram && k === ns - 1){ clockFace(H.near(cs, sx/2, 0), sx/2 + 0.62, y + sh*0.5, 0, 1, 0, 3.6); clockFace(H.near(cs, 0, sz/2), 0, y + sh*0.5, sz/2 + 0.62, 0, 1, 3.6); }   // U-83 L25: plain clocks on x+ and z+
       secs.push(cs); y += sh; }
     var top = H.near(secs[ns - 1], 0, 0), rf = secs[ns - 1];
     if(P.bal){   // L22 hotel roof: a flat slab, a parapet, a plant room and an EMPTY sign frame (no letters: no real names)
@@ -1225,6 +1238,7 @@
     if(P.curt){ curtCrown(rf, y, sx, sz, P.crown || 3.0); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }
     if(P.civic){ civicCrown(rf, y, sx, sz, P.cor || 2.8, K24); bgSet(n0, bg0); if(P.steps) civicSteps(P, hx, hz, bg0 + 5); return { w:sx + 2 + (P.steps ? 2*P.steps[0] : 0), d:sz + 2 }; }
     if(P.office){ civicCrown(rf, y, sx, sz, 1.2, K24o); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }
+    if(P.tram){ tramCrown(rf, y, sx, sz, P.tank || [6.2, 8.0]); bgSet(n0, bg0); drums(P); return { w:sx + 2, d:sz + 2 }; }   // U-83 L25
     kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
     railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
     kd(top, "box", K21.colT, 0, y + 0.9, -0.8, 4.0, 1.2, 7.2);                                                                                    // plant room
@@ -1401,6 +1415,30 @@
     [-0.75, -0.25, 0.25, 0.75].forEach(function(v){ var q = H.near(low, hx + w - 0.8, v*hzS*1.6), z = v*hzS*1.6;                                  // 4 bare flag poles (no flags)
       kd(q, "icyl", K24.pole, hx + w - 0.8, h/nf + 4.0, z, 0.16, 8.0, 0.16); kd(q, "sph", K24.pole, hx + w - 0.8, h/nf + 8.1, z, 0.32, 0.32, 0.32); });
     bgSet(n1, bgS); }
+
+  // ==================================================================================================================
+  // U25 · Tram Depot (slot 25, U-83 lô L21-25: on the ground, concrete + brick, teaches the red drums): a 62 m concrete clock tower D
+  // (g7uPilotis P.tram: 9 x 9 m on 2 x 2 bare concrete columns 10 m high, fin grid, plain clocks on x+ / z+, a square water tank on legs
+  // on the roof) with two pairs of red fuel drums by its x+ columns; a brick tram shed Y with a sawtooth glass roof (g7uBrickHouse P.saw)
+  // on +x where D lands; a brick rail house R on +z with a third pair of drums by its x+ z+ pier. Spec unity/levels-gd/U25 (PA1).
+  // The drums are the web's L.tanks prop (key "tank": volatile, cooks off, the base rule skips props), placed by the part (P.drums).
+  // No real names, no copied landmark.
+  // ==================================================================================================================
+  var K25 = { col:0x9CA3AF, colD:0x7F8792, colT:0xB4B9C0, body:0xC9C5BC, lite:0xDEDAD0, hole:0x5B6573, glass:0x55707F,
+    tank:0x64748B, tankD:0x4B5563, band:0x374151, brick:0xBA4F37, brickD:0x8C3424, roofG:0x7DD3FC, stone:0xD8D2C4 };
+  // P.drums = [[x, z], ...] (part frame): red drums standing on the ground, P.dd across, P.dh high (the web's L.tanks: 0.9 x 1.2)
+  function drums(P){ var d = P.dd || 0.9, h = P.dh || 1.2; (P.drums || []).forEach(function(q){ addBlock(q[0], h/2, q[1], d, h, d, "tank", {floor:0}); }); }
+  // the roof of D: a slab, a parapet, four short legs and a square water tank (t[0] wide, t[1] high) with steel bands, a lid and a ladder
+  function tramCrown(rf, y, sx, sz, t){ var top = H.near(rf, 0, 0), tw = t[0], th = t[1], y1 = y + 1.6, K = K25;
+    kd(top, "box", K.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);
+    railRect(rf, 0, 0, y + 0.3, sx/2 + 0.2, sz/2 + 0.2, 2.0, K.lite);
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(H.near(rf, q[0]*sx/2, q[1]*sz/2), "box", K.tankD, q[0]*(tw/2 - 0.5), y + 0.95, q[1]*(tw/2 - 0.5), 0.6, 1.3, 0.6); });
+    kd(top, "box", K.tankD, 0, y1 - 0.1, 0, tw + 0.2, 0.2, tw + 0.2);
+    kd(top, "box", K.tank, 0, y1 + th/2, 0, tw, th, tw);
+    for(var b = 0; b < 3; b++) kd(top, "box", K.band, 0, y1 + (b + 0.5)*th/3, 0, tw + 0.14, 0.3, tw + 0.14);
+    kd(top, "box", K.tankD, 0, y1 + th + 0.15, 0, tw + 0.4, 0.3, tw + 0.4);
+    [-0.3, 0.3].forEach(function(u){ kd(top, "ibox", K.band, tw/2 + 0.25, y1 + th/2, u, 0.08, th, 0.08); });                                       // ladder rails (x+)
+    for(var r = 0; r < 8; r++) kd(top, "ibox", K.band, tw/2 + 0.25, y1 + (r + 0.5)*th/8, 0, 0.08, 0.06, 0.6); }
 
   // ==================================================================================================================
   // U12 · Tiered Pagoda (slot 12, U-83 / U-76: on the ground, brick + timber, normal level): a five-tier pagoda (cream plastered brick
