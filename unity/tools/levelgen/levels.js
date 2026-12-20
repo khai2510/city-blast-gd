@@ -851,7 +851,13 @@ const U25 = {
 // concrete columns 8 m high, pierTnt 2 as L21 / L25 without drums, a glass cab wider than the shaft on top) tips +x onto the container
 // warehouse K1; K2 (+x +z) takes its own TNT; a blue clinic B (keep6, hospital) stands behind H on +z: two x+ columns = the right way,
 // two z+ columns = it falls on the clinic (OOPS). H:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-.
-// Off the spec (Lead to know): the containers on K1 / K2 are decor riding the roof decks (not light physical blocks).
+// Off the spec (Lead to know): the containers on K1 / K2 are decor riding the roof decks (not light physical blocks); K1 (9.5, -1.25)
+// 9 x 4.5 brittle and K2 (9.5, -8.5) 8 x 5 sit under the 45° sight lines of H's x+ columns (the spec plan hid both lesson columns:
+// occ45 'web' 1/4), so K2 is behind K1 (-z) and H lands on K1 and the near half of K2; pad (0.5, 2), B z 14.5 (pad radius).
+// Web: wave 1 82.6 % (K2 standing), wave 2 93.1; spread 20 avg 94.5 min 85.1; z+ 2+2 OOPS; 1 TNT z+ 0 %, no OOPS.
+// 20/12 BUILD 22:xx (Unity): shove 3 -> the shaft broke round its feet and core pieces flew back ~17 m/s onto B (P+B 4/10, 6 OOPS;
+// core hp x3 did not help). shove 6 + shoveAll (Unity-only, as L17 / L22): P+B 10/10 win in wave 1 (avg 97.6, B 0 %), z+ 2+2 OOPS
+// 5/5, 1 TNT z+ 0 % / no OOPS 5/5. Unity is easier than web in wave 1 (H takes K2 too): the "keep TNT for K2" beat is web-only.
 const U26w1 = [['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:x+', 0, 1]];
 const U26w2 = [['tnt', 'K2:x+', 0, 0], ['tnt', 'K2:x+', 0, 0], ['tnt', 'K2:x+', 0, 1], ['tnt', 'K2:x+', 0, 1]];
 const U26 = {
@@ -869,13 +875,13 @@ const U26 = {
     { id: 'K2', kind: 'g7uBrickHouse', x: 9.5, z: -8.5, hx: 4.0, hz: 2.5, fh: 4.0, ns: 3, flat: 1, bg: 327, tw: 0xA9B4BC, pc: 0xD6D1C6,
       cont: [[-1.3, 0, 1, 0, 1], [1.3, 0, 2, 0, 1], [0, 0, 4, 1, 1]] }
   ],
-  keeps: [{ kind: 'keep6', x: -6, z: 14.5, floors: 3, cx: 4, cz: 2, name: 'the clinic', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keeps: [{ kind: 'keep6', x: -6, z: 17.5, floors: 3, cx: 4, cz: 2, name: 'the clinic', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
   keep: { name: 'the clinic', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower on the sheds!',
   ftip: 'Drop the tower on the sheds, not the blue clinic.',
   sol: U26w1.concat(U26w2), solW: [U26w1, U26w2],
-  pad: { dx: 0.5, dz: 2, r: 19 },
+  pad: { dx: 0.5, dz: 4, r: 20 },
   u42: { legs: ['H'], wrong: ['H'], other: true, occInfo: 'L26: the x- columns of H hide behind its x+ row (by design: the lesson pair x+ shows)' }
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26 };
