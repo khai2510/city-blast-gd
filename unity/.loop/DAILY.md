@@ -622,3 +622,4 @@
 2026-12-20 23:56 | claude | U-48 | done | unity: [U-48] handoff + QUEUE chờ Khai xem demo + DAILY/NEEDS_REVIEW
 2026-12-21 00:07 | gemini | cg-good-20261220-235652-1192-7343 | pass | chấm PASS (unity/.loop/reports/test-20261220-2359.md)
 2026-12-21 00:19 | gemini | R&D | done | R&D #1/2 (reports/research-20261221-0018.md, 6 ảnh mac-shots/rd-20261221/, 0 sửa code để Claude build L26-L30 ngay): đo L21-L25 (Phys 2.87-4.36ms, L25 SP 206 / FxP 665, L19 Plan SP giảm 204->176 sau U-108/U-99a, FlyCoinLeaks=0), Home U-113b (+0.013ms/+0 SP), Audio U-85c (rò 19 orphan synth 2.08MB, 8/9 màn chạm trần 16/16 voice, 7/9 màn groan=TIMBER cùng khung) & Apple HIG 44pt; mở proposed U-117/U-118/U-119
+2026-12-21 00:20 | gemini | - | idle | không có commit code
