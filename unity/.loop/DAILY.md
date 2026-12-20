@@ -642,3 +642,4 @@
 2026-12-21 04:1x | claude | U-83 | done | L28 Unity: OOPS 9/10 → shove 6+shoveAll, B/WT +2.5 m: 9/10 thắng TB 94 (chưa đủ 10/10); L29 đạt 10/10 Đ1 TB 96.9; L1–5 5/5; MCP cuối lượt ok (CityBlastU duy nhất) (unity/.loop/reports/research-20261221-u83-L28-L29.md)
 2026-12-21 03:25 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261221-025333-1192-1133-claude
 2026-12-21 03:25 | claude |  | done | loop: DAILY claude build U-83 L28/L29
+2026-12-21 03:44 | gemini | cg-good-20261221-032548-1192-30262 | pass | chấm PASS (unity/.loop/reports/test-20261221-0329.md)
