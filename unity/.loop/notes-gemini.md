@@ -1336,3 +1336,28 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
 - Đã xuất `reports/test-20261220-1315.md` (`VERDICT: PASS`), 11 ảnh `540×960` (`424–764 KB`) trong `unity/mac-shots/test-20261220-u97-u61c-u77d/`, cập nhật `QUEUE.md` (`U-77d`/`U-61c`/`U-97` → `done PASS`, đồng bộ `U-83` L17 đã PASS `test-20261220-0620.md`), `NEEDS_REVIEW.md`, khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch=True`), `runInBackground=False`, thoát Play mode về Edit mode, Console `0` lỗi / `0` cảnh báo.
 - **Kế hoạch kế tiếp:** chờ Claude dựng `L21 Pilotis Tower` (`U21` đã ĐẠT `gate0 21/21`) và ra phiếu `U22–U25` → ưu tiên `U-45` chơi mù L21, `U-43` skin L21, và vẽ 3 PA `U22–U25` trong PREP/GO build.
 
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 13:4x (`wt-gemini`, đã đồng bộ `cg-good-20261220-132815-1192-6673`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (0 Unity MCP, 0 sửa ngoài `.wt/gemini`)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` mới nhất **`cg-good-20261220-132815-1192-6673`** (`4c684d01`, gồm `U-77d`/`U-61c`/`U-97` PASS và **`U-83` L21 Pilotis Tower PASS**; `STATE.md` có `commit_awaiting_verdict: none`, `consecutive_fails: 0`, `0` việc bị `blocked` trong `fails.tsv`). Không merge `ws-unity` trực tiếp.
+- Xác minh `python3 unity/tools/gate0.py all` → **`21/21` màn ĐẠT (`U1..U21`)**; chưa có phiếu `unity/levels-gd/U22..U25/1-GD-SPEC.md`.
+- **Giữ nghiêm nguyên tắc chơi thử mù `U-45`/`U-97` cho `L21 Pilotis Tower`:** `metrics/runs.csv` chưa có lượt chơi mù nào cho L21 → **cố ý không mở** `L21.json`, `U21/`, `research-20261220-u83-L21-unity.md`, `test-20261220-1330.md` hay ảnh lời giải `L21-plan-tnt.png` trong PREP, và chưa viết trước `SkinLevelMaterials` L21 trong `CityBackdrop.cs` (sẽ làm ngay sau khi chạy xong 9 lượt chơi mù ở lượt `GO ROLE=build`).
+- Các việc khác của Gemini không đụng trong PREP: `U-16b`/`U-38`/`U-90`/`U-94` Bước 2 để sau L30 theo chỉ đạo ưu tiên Khai 19/12; `U-77g`/`U-99a`/`U-105` đang `proposed — cần Khai`; `U-85b` chờ Khai nghe demo; `U-86` chờ duyệt quyền MCP `peekaboo`; hạn mức R&D ngày 20/12 đã đủ `2/2`. Không sửa C#/Asset/`QUEUE.md`/`handoff.md`/`DAILY.md` để `0` xung đột và không tốn lượt `ROLE=test` của Claude.
+
+## 2. Kế hoạch lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
+1. **Bước 1 — `U-45` chơi thử mù 3 trình độ `L21 Pilotis Tower` (`4c684d01`):** chạy 9 lượt thuần raycast màn hình (`Gemini-moi` / `Gemini-thuong` / `Gemini-gioi`, mỗi vai 3 lượt, ghi vào `metrics/runs.csv`) **TRƯỚC** khi mở `L21.json`, `U21/2-ART.md` hay báo cáo L21.
+2. **Bước 2 — `U-43` skin + `U-51`/`U-59` chấm kiến trúc cho `L21 Pilotis Tower`** (và gộp thêm `L22` nếu Claude đã dựng xong theo luật `(A)` tối đa 2 màn/lượt): mở `U21/2-ART.md` & `L21.json`, skin bê tông/cột pilotis/lam brise-soleil/chợ gạch trong `CityBackdrop.cs` + `Fx.cs`, kiểm vết nứt `_Crack` trên cột bê tông sau 1 TNT, chụp ảnh `mac-shots/u43-L21/`, chấm `U-51`/`U-59` vào `metrics/feedback.csv`, hồi quy L1–L5 P+B 5/5 WIN Đ1, cập nhật `QUEUE.md` & `handoff.md`.
+3. **Song song ngay khi Claude đẩy phiếu `unity/levels-gd/U22..U25/1-GD-SPEC.md`:** vẽ trọn bộ 3 phương án P2 + `2-ART.md` đạt `gate0.py` ngay trong PREP/GO build để không chặn guồng L22–L30.
+
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 14:3x (`U-45` L21 mù · `U-106` bản vẽ `U22–U25` · `U-43` skin L21)
+- Kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, `refresh_unity(force, all, compile=request)` 0 lỗi / 0 `.meta` mới).
+- **1. `U-45` chơi thử mù 3 trình độ L21 `Pilotis Tower` (`912d589a`):** 9 lượt raycast màn hình thuần túy trước khi mở `U21/2-ART.md` → **9/9 WIN** (`moi 3/3` Đ1 12–14 TNT, `thuong 3/3` 6–13 TNT, `gioi 3/3` 6–8 TNT; TB `99.0 %`, TNT dùng `44.0 %`, `0` OOPS), ghi đủ vào `metrics/runs.csv`.
+- **2. `U-106` trọn bộ bản vẽ 3 PA (P2) cho `U22–U25` (`d6dee73d`):** xuất 24 PNG (`69–866 KB ≤ 1 MB`) + 4 `2-ART.md` (gồm `U24` vẽ đủ cả mặt trước kín `+x` & mặt sau 4 cột trần `−x`, `U25` đủ 3 cụm × 2 thùng đỏ), `gate0.py all` **`25/25 ĐẠT`**, `0` từ khoá cấm — mở khoá Claude dựng `L22–L25`.
+- **3. `U-43` skin L21 `Pilotis Tower` (`CityBackdrop.cs` + `Fx.cs`):** 6 cột pilotis `#A7A39A`, thân phiến & lõi ẩn `g7uPtCore` `tx-concrete #CFCBC2`, nâng trọn `164` ô kính `WindowGlass` (`156` tháp + `8` chợ), đổi mái chợ `M` sang mái gỗ-ngói ấm `#8E4F2D`, `Fx.Rc` cho `g7uPtCore`. Kiểm Unity: compile 0 lỗi/0 cảnh báo, `7/7` shader sạch, khung Plan `x=[0.190,0.763] y=[0.192,0.876]` PASS, `maxFog=0.0 %`, render Plan `0.58 ms` / đỉnh sập `1.90 ms`, 1 TNT hiện `_Crack` rõ (`0.0 %`), P+B thắng Đ1 `99.6 %`, hồi quy L1–L5 P+B **5/5 WIN Đ1** (`94.6 / 100.0 / 99.9 / 95.7 / 93.6 %`). Chấm `U-51`/`U-59` **`24.5/25`**, báo cáo `reports/research-20261220-u43-u45-L21-u106.md`, 5 ảnh `mac-shots/u43-L21/`, cập nhật `QUEUE.md` & `handoff.md`.
+- **Kế hoạch lượt tiếp theo:** ngay khi Claude dựng xong `L22+` → `U-45` chơi mù + `U-43` skin; trong lúc chờ màn mới làm các việc `ready` của Khai (`U-85c` bộ âm web, `U-77g` / `U-99a` kèm ảnh trước/sau, `U-86` peekaboo).

@@ -1131,7 +1131,7 @@ namespace CityBlast
                 case "steel": case "truss": case "iron": case "gun": case "strut": case "bronze": case "deck": case "disc": case "drum":
                 case "bpipe": case "rail": case "bcont": case "bcont2": case "sdeck": case "mdS": case "hard7i": case "mdeck":
                     return MatClass.Steel;
-                case "core": case "rc": case "rcs": case "hrc": case "a1mdC":
+                case "core": case "rc": case "rcs": case "hrc": case "a1mdC": case "g7uPtCore":
                     return MatClass.Rc;
                 case "concrete": case "cpan": case "mdC": case "slab": case "ledge": case "a1lite": case "base":
                     return MatClass.Concrete;

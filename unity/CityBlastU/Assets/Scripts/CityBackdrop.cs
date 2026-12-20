@@ -1295,6 +1295,7 @@ namespace CityBlast
             bool isGateKeep = slot == 18 && lvlName.IndexOf("Gate", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isGranaryWharf = slot == 19 && lvlName.IndexOf("Granary", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isTwinSpireMinster = slot == 20 && lvlName.IndexOf("Minster", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isPilotisTower = slot == 21 && lvlName.IndexOf("Pilotis", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -1742,7 +1743,20 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.04f, Hex32(0xEE, 0xE6, 0xD4), -1f, 0.04f);
                     }
                 }
-                else if (slot >= 1 && slot <= 20 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isPilotisTower && m.def.hide && k == "g7uPtCore")
+                {
+                    // L21 Pilotis Tower (U-43, U21/2-ART.md): warm sunlit architectural concrete shaft (#CFCBC2) + crisp brise-soleil ledges (#E6E1D7) + recessed sky-reflective glass (#456E8D -> WindowGlass)
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xCF, 0xCB, 0xC2), 0.86f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x8E, 0xAF, 0xC4), 0.05f, Hex32(0x45, 0x6E, 0x8D), -1f, 0.15f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE7, 0xE2), 0.04f, Hex32(0xCF, 0xCB, 0xC2), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xF1, 0xED), 0.04f, Hex32(0xE6, 0xE1, 0xD7), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDD, 0xD7), 0.04f, Hex32(0xBD, 0xB8, 0xAE), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0xC2, 0xBC), 0.04f, Hex32(0x8F, 0x8A, 0x80), -1f, 0.04f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 21 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -2724,6 +2738,56 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isPilotisTower) // L21 Pilotis Tower (U-43, U-83, Concrete intro, U21/2-ART.md): mid-century architectural concrete pilotis tower (P, 60 m) + warm terracotta brick market hall (M, 15 m) w/ timber-tile roof
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = bid == "P"
+                                ? GetSkinMat("tx-concrete", Hex32(0xB8, 0xB3, 0xA9), 0.86f)
+                                : GetSkinMat("tx-stone", Hex32(0xD6, 0xCC, 0xBA), 0.90f);
+                            if (m.go != null && bid == "P")
+                                RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xC0, 0xBB), 0.05f, Hex32(0xAE, 0xA9, 0x9F), -1f, 0.04f);
+                        }
+                        else if (k == "concrete")
+                        {
+                            // 6 exposed ground-floor pilotis columns: raw cast concrete one stop deeper (#A7A39A) w/ capital (#BDB8AE) & plinth (#8C877E) so TNT targets pop cleanly at 393 px
+                            skin = GetSkinMat("tx-concrete", Hex32(0xA7, 0xA3, 0x9A), 0.86f, 0.58f, 0.04f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDD, 0xD7), 0.05f, Hex32(0xBD, 0xB8, 0xAE), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xC0, 0xBB), 0.05f, Hex32(0x8C, 0x87, 0x7E), -1f, 0.04f);
+                            }
+                        }
+                        else if (k == "a1mdC")
+                        {
+                            // Transfer slab between pilotis and 16-floor brise-soleil shaft
+                            skin = GetSkinMat("tx-concrete", Hex32(0xC2, 0xBD, 0xB4), 0.86f);
+                            if (m.go != null)
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xF1, 0xED), 0.05f, Hex32(0xE2, 0xDC, 0xD1), -1f, 0.04f);
+                        }
+                        else if (k == "a1mdB")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xE2, 0xD9, 0xC6), 0.90f);
+                        }
+                        else if (k == "bk" || k == "bkw")
+                        {
+                            // Market hall M: warm terracotta brick contrasting cleanly against architectural concrete tower P
+                            skin = GetSkinMat("tx-brick", Hex32(0xDC, 0x82, 0x66), 0.08f);
+                            if (m.go != null)
+                                RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEA, 0xE1, 0xCE), -1f, 0.04f);
+                        }
+                        else if (k == "g7uShin")
+                        {
+                            // Market hall M warm timber-terracotta roof (replaces pale stepped beige #C59775/#966A58)
+                            skin = GetSkinMat("tx-wood", Hex32(0x8E, 0x4F, 0x2D), 0.45f, 0.54f, 0.03f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0x97, 0x75), 0.07f, Hex32(0x9E, 0x5A, 0x34), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.07f, Hex32(0x6E, 0x44, 0x28), -1f, 0.03f);
+                            }
+                        }
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
@@ -2753,7 +2817,7 @@ namespace CityBlast
             new Color32(0x58, 0x86, 0xA4, 255), new Color32(0x4A, 0x70, 0x8D, 255), new Color32(0x56, 0x84, 0xA2, 255),
             new Color32(0x54, 0x7F, 0x9C, 255), new Color32(0x3B, 0x58, 0x6E, 255), new Color32(0x3A, 0x5B, 0x74, 255),
             new Color32(0x3E, 0x60, 0x7A, 255), new Color32(0x42, 0x68, 0x82, 255), new Color32(0x38, 0x56, 0x6E, 255),
-            new Color32(0x74, 0xA8, 0xC8, 255)
+            new Color32(0x74, 0xA8, 0xC8, 255), new Color32(0x45, 0x6E, 0x8D, 255)
         };
 
         static bool IsWindowGlassColor(Color c)
