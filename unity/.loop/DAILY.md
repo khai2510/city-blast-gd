@@ -612,3 +612,5 @@
 2026-12-20 22:47 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261220-215323-1192-13579-claude
 2026-12-20 22:47 | claude |  | done | unity: handoff Claude → Gemini (U-83 L26 Harbour Control)
 2026-12-20 23:19 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261220-2250.md), trả về cg-pre-20261220-215323-1192-13579
+2026-12-20 23:35 | gemini | U-116 | done | chụp đủ 5 màn khung iPhone 16 Pro Max (1320x2868, safe area 59pt/34pt qua ScreenSimulation, 0 đổi code/bố cục) vào unity/mac-shots/u116-iphone/ (01-home, 02-L14-prelevel, 03-L14-play-tnt, 04-L14-win, 05-L14-lose-offer; 550x1195 đúng tỉ lệ 1320:2868, 394-802 KB <= 1 MB; bản 1320x2868 tại run/u116-fullres/) — sẵn sàng Supervisor kẻ lưới so Đối thủ A
+2026-12-20 23:35 | gemini | U-115 | awaiting review | đồng bộ trọn gói 5 icon 1024x1024 RGB không alpha (+ 180/120/60 px) + 3 bộ x 6 tấm = 18 screenshot 1320x2868 + trang so sánh offline unity/.loop/run/store-u115/index.html + báo cáo ẩn danh reports/research-20261220-u115.md (0 đổi code/asset, 0 tên đối thủ) — chờ Supervisor đăng artifact cho Khai chọn
