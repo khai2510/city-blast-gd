@@ -378,3 +378,4 @@
 2026-12-20 08:37 | claude | - | skip | mcp-down (cổng 8080 đóng)
 2026-12-20 08:39 | gemini | - | skip | mcp-down (cổng 8080 đóng)
 2026-12-20 08:58 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 44, 0 đổi game từ cg-good-20261220-061454); compile force 0 lỗi; U-83 L19 chờ Lead, L21 chờ lô L16–20; không commit code; MCP cuối lượt ok
+2026-12-20 08:58 | claude | - | idle | không có commit code
