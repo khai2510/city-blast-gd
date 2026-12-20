@@ -1,3 +1,31 @@
+# notes-gemini — cập nhật PREP 2026-12-20 15:4x (`wt-gemini`, đồng bộ `cg-good-20261220-145426-1192-1113`)
+*(Đặt ở đầu file để gộp 0 xung đột với đoạn cuối của `e05e2a5f` đang chờ chấm.)*
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (`1` mã việc art `ready`: `U-111`; `0` Unity MCP; `0` sửa ngoài `.wt/gemini`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-145426-1192-1113`** (`9a0368f3`, gồm `U-107` + `U-77h` PASS) vào `wt-gemini` theo đúng luật 18/12 (KHÔNG merge `ws-unity` vì `e05e2a5f` đang chờ Claude chấm verdict; `0` việc bị `blocked` trong `fails.tsv`).
+- Không sửa `CityBackdrop.cs`, `HybridCasualToy.shader`, `Hud.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md` hay bất kỳ file gameplay nào để **0 xung đột gộp** với `e05e2a5f` và tôn trọng đúng vùng file `relay.sh`.
+- Không chạy `U-86` (`peekaboo`) trong PREP vì Claude đang giữ Unity/Play mode trên máy.
+
+## 2. Đã chuẩn bị xong trong PREP: `U-111` — Shader viền/bóng xuyên khối cho TNT bị che (`Assets/Resources/Shaders/TntXray.shader`)
+- **Tệp mới (100 % vùng Art `$A/Resources/Shaders/`, chưa có `.meta` — Unity sinh ra ở lượt `GO ROLE=build`):**
+  - `unity/CityBlastU/Assets/Resources/Shaders/TntXray.shader` (`Shader "CityBlast/TntXray"`, nạp được qua cả `Shader.Find("CityBlast/TntXray")` lẫn `Resources.Load<Shader>("Shaders/TntXray")` chống stripping khi build iOS/Android).
+- **Kiến trúc 2 pass loại trừ nhau (0 double-blend, 0 vẽ đè HUD, 0 GameObject phụ):**
+  - `Queue = "Transparent+50"` (`3050`, khớp `Game.MakeTntMat()`, vẽ sau `TntBlastRing` `3000` và trước toàn bộ ScreenSpace-Overlay HUD Canvas → **không bao giờ đè lên HUD/thẻ/nút**).
+  - **Pass 1 (`XRAY_OCCLUDED`, `ZTest Greater`, `ZWrite Off`, `Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha`):** chỉ vẽ tại các pixel bị khối opaque (tường/vòm/trụ/kính `WindowGlass`) che khuất; màu nền đỏ nhạt mờ `_XrayColor = (1.00, 0.36, 0.32, 0.46)` (`46 %`) kết hợp viền sáng mảnh `_XrayRimColor = (1.00, 0.82, 0.78, 0.60)` (`60 %`) từ 8-tap alpha erosion (`_XrayRimWidth = 6` texel đẳng hướng cho `tnt.png` `441×678`) + nhận diện viền trắng baked của `Charges/tnt.png`, giữ độ tương phản nhẹ chi tiết bó TNT (`_DetailMix = 0.24`), nhịp thở nhẹ (`_PulseAmp = 0.04`, kẹp trần `alpha ≤ 0.60`, đặt `0` khi `reduceMotion`), và kênh alpha blend riêng giữ backbuffer `alpha = 255/255`.
+  - **Pass 2 (`VISIBLE_TNT`, `ZTest LEqual`, `ZWrite Off`):** vẽ hệt `Sprites/Default` cho phần pixel không bị che (giữ nguyên 100 % diện mạo `U-61c`, không lem đỏ lên TNT lộ mặt).
+  - **Giao diện cho Claude `U-110`:** hỗ trợ cả hai kiểu dùng chỉ với 1 shader (đều hỗ trợ `MaterialPropertyBlock` / `UNITY_INSTANCING_BUFFER`):
+    1. **Drop-in 1 dòng** trong `Game.MakeTntMat()`: thay `Shader.Find("Sprites/Default")` bằng `Shader.Find("CityBlast/TntXray") ?? Shader.Find("Sprites/Default")`, chỉnh `_XrayStrength` (`0` = tắt, `1` = bật) toàn cục hoặc từng quả qua `MaterialPropertyBlock`.
+    2. **Quad silhouette riêng** (nếu `U-110` muốn tách renderer): đặt `_VisibleStrength = 0`, `_XrayStrength = 1`.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
+1. **10 phút đầu:** `refresh_unity(force, all, compile=request)` → commit ngay `Assets/Resources/Shaders/TntXray.shader.meta` Unity sinh ra; xác nhận `ShaderUtil.ShaderHasError(Shader.Find("CityBlast/TntXray")) == False`, `0` lỗi / `0` cảnh báo Console.
+2. **Kiểm tra & chụp ảnh TRƯỚC / SAU trên L14 `Dome Opera` (vòm + trụ che, `Phone 1080×1920`, đọc ở `393 px`) vào `unity/mac-shots/u111-demo/`:**
+   - Đặt TNT trên vòm, sau mép vòm, sau trụ mặt khuất và trên mặt lộ trước; chụp `before-L14-dome.png` & `before-L14-rotated.png` (`_XrayStrength = 0` / `Sprites/Default`), rồi bật `CityBlast/TntXray` (`_XrayStrength = 1`) chụp `after-L14-dome.png` & `after-L14-rotated.png` đúng cùng góc + 1 ảnh kiểm chứng TNT bị che nằm dưới vùng HUD (`0` vẽ đè HUD).
+   - Xác minh: TNT lộ mặt trước giữ nguyên màu `U-61c` (`0` lem đỏ), TNT khuất hiện silhouette đỏ nhạt mờ `40–60 %` + viền sắc nét đọc rõ trên cả gạch đỏ lẫn đá kem, `Camera.Render` tăng `< 0.1 ms`, hồi quy L1–L5 P+B 5/5 WIN Đ1, cập nhật `QUEUE.md` & `handoff.md` bàn giao `CityBlast/TntXray` cho Claude nối vào `U-110`.
+3. **Nếu Claude đã dựng thêm màn mới `L22+` (`U-83`):** ưu tiên chạy `U-45` chơi thử mù 3 trình độ TRƯỚC khi mở JSON/spec, sau đó `U-43` skin.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-18 17:1x
 
 ## Đã hoàn thành trong lượt GO build (`U-79` + sửa vách trắng L4)
