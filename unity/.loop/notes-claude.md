@@ -1831,3 +1831,11 @@
   L26 Harbour Control (N, 24, toà xanh +z, đổ +x) · L27 Crown Exchange (N, 24, vương miện đua +x, sảnh kính bẫy rải) · L28 Tank Farm (Khó, 28, nhà bơm che khoang thùng, tháp nước bẫy đổ đè nhà xanh) · L29 Car Park Tower (Nghỉ, 22, domino sàn nhà xe) · L30 Lift Bridge (Boss, 30, T1 thùng +x, T2 mặt khuất −x, nhà xanh +z).
 - Hai điều đọc từ code, áp vào phiếu: (1) `Sim.Boom` bỏ khối `keep` (`Sim.cs:820`) → thùng/TNT nổ cạnh toà xanh không gây OOPS; toà xanh chỉ hỏng do va chạm → bẫy phải là khối đổ đè. (2) Sát thương nổ chỉ tính theo khoảng cách (không bị tường chặn): TNT r 3.8 m (`LevelData.cs:178`), thùng r 3.0 / dmg 200 / imp 6000 (`Sim.cs:798`) → thùng phải sát cột (≤ 0.5 m) mới gãy cột; "tường chắn" chỉ chắn chạm.
 - Lượt build (khi gate0 U26 đạt): dựng L26 theo phiếu; đo trước khung Plan (L30 hai tháp 62 m dễ tràn), rồi các cổng §7 từng phiếu. Không dựng trước L22–25 xong đo.
+
+## 2026-12-20 20:0x–20:4x BUILD (MERGED 5): U-85c + U-112 L14v2 đo Unity
+- Compile lỗi CS0136 do PREP (98): `LoadRes(string res)` trùng local `res` ở `LevelData.cs:232` → đổi tên `path` (`597dc9a2`). Bài học: PREP không compile được thì tránh tên tham số trùng local trong thân hàm.
+- U-85c: 19/19 clip `sx_*` nạp từ file (`AssetDatabase.Contains`), `.meta` đã commit. Chưa nghe bằng tai.
+- L1–5 P+B 23/24 Đ1 (L1 1 lượt lẻ 81.7 %). L14v2: khung PASS, 834/834 bond, solW 11/11 TB 94.0 (Unity 4–13 → 76–91 → 91–100; 5/11 thắng Đ2, web cần Đ3).
+- Bot mù L14v2 (`BotBench.levelRes = "Levels/L14v2"; levelResSlot = 14;` + `App.data[13] = LoadRes(...)`, `StartBlind("14", 10, "u112-L14v2")`, Tick(25) ×2 ~1 phút): mới 1/10 · thường 0/10 · giỏi 10/10 (Đ1 9/10, `11v2` = 11 TNT ở view 2 = xoay 180°).
+- Driver P+B lượt này: closure `EditorApplication.update` (codedom), jobs `SessionState "drvJobs"` = `idx:runs:split1,split2..:variant`, log `SessionState "drvLog"` (% sau mỗi đợt); vị trí plan đợt sau = toạ độ cục bộ khối chủ lúc Plan. Ảnh: `cam.Render` vào RT 540×960 (không ScreenCapture).
+- **Lượt kế U-112:** (1) ảnh L14v2 ở view 2 (xoay 180°) + đếm viên cụm lộ ở cả 4 góc Unity (z lật → chong chóng đổi chiều so với occ45 web); (2) che góc lộ (dãy nhà chạy quá cả 2 góc / khối góc) và xem hạ dãy nhà 1 tầng cho mới/thường có cửa; (3) đo lại solW ≥ 10 + bot mù; đích dải H 30–50 % chung. Bench thấy stock 26 (JSON 20): tra.
