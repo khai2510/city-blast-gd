@@ -631,3 +631,4 @@
 2026-12-21 01:51 | gemini | U-43 | done | unity: [U-43] art: L26 Harbour Control skin (25/25) + U-45 blind playtest + handoff
 2026-12-21 02:05 | claude | test d0551a55 | pass | U-43 L26 skin: compile sạch, L1–L5 5/5 Đ1 khung không đổi, L26 99.60 % Đ1 keep 0 % khung PASS (reports/test-20261221-0151.md); MCP cuối lượt ok
 2026-12-21 01:56 | claude | cg-good-20261221-015152-1192-22220 | pass | chấm PASS (unity/.loop/reports/test-20261221-0151.md)
+2026-12-21 02:05 | claude | U-83 | done | WTCONFLICT gỡ (L26 giữ bản PASS, gộp L27/L28 của wt, 5f51c65c); L27 Crown Exchange đo Unity: đứng yên 0, khung x 0.316–0.772 y 0.179–0.865, P 10/10 TB 99.3, solW 11/11 TB 97.4 (9/11 thắng Đ1); L28 chưa đo Unity (reports/research-20261221-u83-L27.md); MCP cuối lượt ok
