@@ -858,7 +858,7 @@ const U26 = {
   name: 'Harbour Control', bp: 'U26', slot: 26, tier: 'N', f: 9, kind: 'scene', hero: 'H,K1,K2', heroId: 'U-U26', teaches: '',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
   wslv: 1,
-  base: { H: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 2 }, K1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+  base: { H: { preset: 'stiff-tip', reach: 1.1, shove: 6, shoveAll: 1, pierTnt: 2 }, K1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     K2: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
   pattern: 'ground, concrete, normal, blue building: a 62 m concrete harbour control tower with a glass cab on bare columns, two container warehouses on its right and a blue clinic behind it; two TNT on each right column and it lies down on the warehouses, never back onto the clinic',
