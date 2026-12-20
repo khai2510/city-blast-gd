@@ -1352,3 +1352,12 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
 3. **Song song ngay khi Claude đẩy phiếu `unity/levels-gd/U22..U25/1-GD-SPEC.md`:** vẽ trọn bộ 3 phương án P2 + `2-ART.md` đạt `gate0.py` ngay trong PREP/GO build để không chặn guồng L22–L30.
 
 
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 14:3x (`U-45` L21 mù · `U-106` bản vẽ `U22–U25` · `U-43` skin L21)
+- Kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, `refresh_unity(force, all, compile=request)` 0 lỗi / 0 `.meta` mới).
+- **1. `U-45` chơi thử mù 3 trình độ L21 `Pilotis Tower` (`912d589a`):** 9 lượt raycast màn hình thuần túy trước khi mở `U21/2-ART.md` → **9/9 WIN** (`moi 3/3` Đ1 12–14 TNT, `thuong 3/3` 6–13 TNT, `gioi 3/3` 6–8 TNT; TB `99.0 %`, TNT dùng `44.0 %`, `0` OOPS), ghi đủ vào `metrics/runs.csv`.
+- **2. `U-106` trọn bộ bản vẽ 3 PA (P2) cho `U22–U25` (`d6dee73d`):** xuất 24 PNG (`69–866 KB ≤ 1 MB`) + 4 `2-ART.md` (gồm `U24` vẽ đủ cả mặt trước kín `+x` & mặt sau 4 cột trần `−x`, `U25` đủ 3 cụm × 2 thùng đỏ), `gate0.py all` **`25/25 ĐẠT`**, `0` từ khoá cấm — mở khoá Claude dựng `L22–L25`.
+- **3. `U-43` skin L21 `Pilotis Tower` (`CityBackdrop.cs` + `Fx.cs`):** 6 cột pilotis `#A7A39A`, thân phiến & lõi ẩn `g7uPtCore` `tx-concrete #CFCBC2`, nâng trọn `164` ô kính `WindowGlass` (`156` tháp + `8` chợ), đổi mái chợ `M` sang mái gỗ-ngói ấm `#8E4F2D`, `Fx.Rc` cho `g7uPtCore`. Kiểm Unity: compile 0 lỗi/0 cảnh báo, `7/7` shader sạch, khung Plan `x=[0.190,0.763] y=[0.192,0.876]` PASS, `maxFog=0.0 %`, render Plan `0.58 ms` / đỉnh sập `1.90 ms`, 1 TNT hiện `_Crack` rõ (`0.0 %`), P+B thắng Đ1 `99.6 %`, hồi quy L1–L5 P+B **5/5 WIN Đ1** (`94.6 / 100.0 / 99.9 / 95.7 / 93.6 %`). Chấm `U-51`/`U-59` **`24.5/25`**, báo cáo `reports/research-20261220-u43-u45-L21-u106.md`, 5 ảnh `mac-shots/u43-L21/`, cập nhật `QUEUE.md` & `handoff.md`.
+- **Kế hoạch lượt tiếp theo:** ngay khi Claude dựng xong `L22+` → `U-45` chơi mù + `U-43` skin; trong lúc chờ màn mới làm các việc `ready` của Khai (`U-85c` bộ âm web, `U-77g` / `U-99a` kèm ảnh trước/sau, `U-86` peekaboo).
