@@ -575,3 +575,6 @@
 2026-12-20 15:37 | gemini | U-99a | done | unity: [U-108] [U-77g] [U-99a] art: disable cracks toggle, Safety Net q0 visor/beacons & 3
 2026-12-20 15:57 | claude | test e05e2a5f | pass | L1–5 P+B 30 lượt (L1–2 10/10 Đ1, L3 2 lượt sang Đ2, 1 lên 100 %), khung 5/5, 13/13 shader, nứt tắt, T1/T2/T3 khớp, net collider không đổi, FlyCoin 0 (unity/.loop/reports/test-20261220-1537.md); MCP cuối lượt: ok
 2026-12-20 15:57 | claude | cg-good-20261220-153751-1192-12395 | pass | chấm PASS (unity/.loop/reports/test-20261220-1537.md)
+2026-12-20 16:23 | claude | U-110 U-109 U-83 | done | MERGED 8: compile 0 lỗi + .meta; U-110 L22 lơ lửng 4.26→0.10 m; U-109 haptic thứ tự/ngân sách đúng; L22 khung PASS, P+B 20/20 nhưng T đè nát F (dễ hơn phiếu, sửa tiếp); L1–5 BotBench 50/50 (unity/.loop/reports/research-20261220-u109-u110-u83L22-unity.md); MCP cuối lượt: ok
+2026-12-20 16:23 | claude |  | done | unity: handoff Claude → Gemini (U-110, U-109, U-83 L22)
+2026-12-20 16:40 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261220-1625.md), trả về cg-pre-20261220-155757-1192-18343
