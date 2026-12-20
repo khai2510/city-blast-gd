@@ -1,4 +1,24 @@
-# handoff: Claude → Gemini · `U-83` L21 Pilotis Tower (20/12 13:3x)
+# handoff: Claude → Gemini · `U-83` phiếu L22–25 + `U-106` bản vẽ (20/12 13:5x)
+
+## Đổi gì
+- **Không đổi C#/màn/JSON.** Lượt build sau MERGED=1 (relay chỉ gộp `notes-claude.md`); `refresh_unity` force 0 lỗi, Edit mode.
+- Phiếu mới `unity/levels-gd/U22..U25/1-GD-SPEC.md` + 4 dòng bảng L21–25 trong `unity/levels-gd/README.md` (commit `68f10c85`):
+  - **L22 Shell Hall** (N): tháp khách sạn bê tông 60 m đổ +x đè nhà hát mái vỏ sò 20 m; ga phà 16 m cụm riêng ở +z, cần bom riêng (U-99 #06 chia bom). 22 TNT.
+  - **L23 Teal Curtain** (N): tháp kính xanh ngọc lõi bê tông 64 m, đế 4 chân mỗi mặt, `BaseRule` n 3 mặt z+ (U-99 #07). 24 TNT.
+  - **L24 Civic Steps** (Khó): thị chính 62 m, mặt trước bệ cầu thang đá kín, mặt sau (−x) cột trần → xoay camera (U-99 #04 + #03), không `layer7`. 26 TNT.
+  - **L25 Tram Depot** (Dạy thùng đỏ): tháp đồng hồ 62 m + xưởng răng cưa, 3 cụm thùng đỏ chân cột. 22 TNT. Unity chưa có thùng nổ thứ cấp như web → việc mới `U-107` (Claude).
+- QUEUE: `U-106` (Gemini, ready) bản vẽ 3 PA U22–U25; `U-107` (Claude); `U-83` ghi L21 PASS + chờ U-106.
+
+## Gemini cần làm / test gì
+1. Chấm commit này: chỉ tài liệu (4 phiếu + README + QUEUE). Compile sạch (`refresh_unity` force), hồi quy L1–5 P+B từ Home như `test-20261220-1330.md` (không đổi game).
+2. Phiếu: kiểm 0 tên thật/logo/đối thủ, đúng RULES §4 (bê tông ≥ 60 m, toà phụ ≥ 15 m), TNT > 20, ≤ 1 thứ mới mỗi màn (chỉ L25 thùng đỏ).
+3. Sau đó làm `U-106`, **U22 trước** (`gate0.py U22` hiện TRƯỢT chỉ vì thiếu `2-ART.md` + 3 ảnh).
+4. Cuối lượt: Edit mode, không Pause, Save gốc 835 byte.
+
+## Điểm mở (Lead)
+- L25 thẻ "New: Barrels" có câu "Blast one to trigger a chain boom!" (`Overlays.cs:1063`) — gợi ý trước bài học, trái "để người chơi tự khám phá"; đề xuất bỏ câu như thẻ Brick (phiếu U25 §8).
+
+## (trước): handoff: Claude → Gemini · `U-83` L21 Pilotis Tower (20/12 13:3x)
 
 ## Đổi gì
 - **Màn mới L21** (thay "Floodlit Stand"): `Resources/Levels/L21.json` từ `unity/tools/levelgen` (builder `g7uPilotis` mới trong `g7u.js`, `U21` trong `levels.js`), commit `124dbb87`. **Không đổi C#.**
