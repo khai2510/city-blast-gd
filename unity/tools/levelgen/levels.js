@@ -853,11 +853,14 @@ const U25 = {
 // two z+ columns = it falls on the clinic (OOPS). H:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-.
 // Off the spec (Lead to know): the containers on K1 / K2 are decor riding the roof decks (not light physical blocks); K1 (9.5, -1.25)
 // 9 x 4.5 brittle and K2 (9.5, -8.5) 8 x 5 sit under the 45° sight lines of H's x+ columns (the spec plan hid both lesson columns:
-// occ45 'web' 1/4), so K2 is behind K1 (-z) and H lands on K1 and the near half of K2; pad (0.5, 2), B z 14.5 (pad radius).
+// occ45 'web' 1/4), so K2 is behind K1 (-z) and H lands on K1 and the near half of K2; pad (-0.5, 3.5) r 20, B (-8.5, 17) (21/12, below).
 // Web: wave 1 82.6 % (K2 standing), wave 2 93.1; spread 20 avg 94.5 min 85.1; z+ 2+2 OOPS; 1 TNT z+ 0 %, no OOPS.
 // 20/12 BUILD 22:xx (Unity): shove 3 -> the shaft broke round its feet and core pieces flew back ~17 m/s onto B (P+B 4/10, 6 OOPS;
 // core hp x3 did not help). shove 6 + shoveAll (Unity-only, as L17 / L22): P+B 10/10 win in wave 1 (avg 97.6, B 0 %), z+ 2+2 OOPS
 // 5/5, 1 TNT z+ 0 % / no OOPS 5/5. Unity is easier than web in wave 1 (H takes K2 too): the "keep TNT for K2" beat is web-only.
+// 21/12 BUILD (FAIL test-20261220-2250: 5/30 OOPS on the right plan): the tower falls +x with a drift toward B, and a quarter of
+// the core (section at 22 m) bounces back onto B's +x corner. B (-6, 14.5) -> (-6, 17.5): 5/46 OOPS; -> (-8.5, 17) (out of the fall
+// path, pad (-0.5, 3.5) r 20): 1/30; + shove 6 -> 8 (the tower lands farther +x): the right plan 0 OOPS (see research-20261221-u83-L26).
 const U26w1 = [['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:x+', 0, 1]];
 const U26w2 = [['tnt', 'K2:x+', 0, 0], ['tnt', 'K2:x+', 0, 0], ['tnt', 'K2:x+', 0, 1], ['tnt', 'K2:x+', 0, 1]];
 const U26 = {
