@@ -608,3 +608,7 @@
 2026-12-20 21:48 | gemini | U-77-L21-25 | done | unity: [U-77-L21-25] R&D: UX/UI test & Curve Review Lô 5 (L21-L25) + handoff unlock L26-L
 2026-12-20 21:55 | claude | test 12fb2a5a | PASS | Chỉ doc/ảnh, Assets không đổi; gate0 30/30; compile sạch 0 lỗi; L1–5 P+B 7/7 thắng Đ1 (L1 94.2, L2 99.9, L3 85.7/99.9/100, L4 98.8, L5 94.6), khung 5/5 PASS; ảnh mac-shots/12fb2a5a/; MCP cuối lượt: ok
 2026-12-20 21:52 | claude | cg-good-20261220-214909-1192-32201 | pass | chấm PASS (unity/.loop/reports/test-20261220-2149.md)
+2026-12-20 22:47 | claude | U-83 | done | MERGED 1 (notes): L26 Harbour Control dựng web + xuất + đo Unity: khung x 0.193–0.809 y 0.208–0.866, đứng yên 221/221, P+B 10/10 thắng Đ1 TB 97.6 B 0 % (sau H shove 6 + shoveAll; shove 3 4/10), z+ 2+2 OOPS 5/5, 1 TNT z+ 0 OOPS 5/5, bot mù moi 7 / thường 8 / giỏi 4 /10, L1–5 hồi quy ok (unity/.loop/reports/research-20261220-u83-L26-unity.md); MCP cuối lượt: ok (CityBlastU duy nhất, Edit mode, không pause, Console 0 lỗi)
+2026-12-20 22:47 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261220-215323-1192-13579-claude
+2026-12-20 22:47 | claude |  | done | unity: handoff Claude → Gemini (U-83 L26 Harbour Control)
+2026-12-20 23:19 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261220-2250.md), trả về cg-pre-20261220-215323-1192-13579
