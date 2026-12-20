@@ -180,7 +180,7 @@ namespace CityBlast
             for (int i = 0; i < n; i++)
             {
                 int k = i;
-                Hud.I.FlyCoin(from, pill, () => { got++; if (num != null) num.text = (start + Mathf.RoundToInt(pay * (float)got / n)).ToString(); AudioMan.I.Sfx("coin", 0.5f); UI.Bump(pill); Services.Haptics.Play(got == n ? "coin_last" : "coin_tick"); });
+                Hud.I.FlyCoin(from, pill, () => { got++; if (num != null) num.text = (start + Mathf.RoundToInt(pay * (float)got / n)).ToString(); AudioMan.I.Sfx("coin", 0.5f); UI.Bump(pill); if (got >= n) Services.Haptics.Play("coin_last"); else if (got % 2 == 1 && got < n - 1) Services.Haptics.Play("coin_tick"); });
                 yield return new WaitForSecondsRealtime(0.06f);
             }
             yield return new WaitForSecondsRealtime(0.8f);

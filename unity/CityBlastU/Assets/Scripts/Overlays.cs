@@ -84,7 +84,7 @@ namespace CityBlast
                     if (step > 0) addShown?.Invoke(step);
                     if (toRt != null) UI.Bump(toRt, 1.12f, 0.14f);
                     if (AudioMan.I != null) AudioMan.I.Sfx("coin", landed == count ? 0.85f : 0.48f);
-                    Services.Haptics.Play(landed == count ? "coin_last" : "coin_tick");
+                    if (landed >= count) Services.Haptics.Play("coin_last"); else if (landed % 2 == 1 && landed < count - 1) Services.Haptics.Play("coin_tick");   // U-109: web glue coin
                 }));
                 yield return new WaitForSecondsRealtime(0.055f);
             }
@@ -971,7 +971,7 @@ namespace CityBlast
                 : Mathf.FloorToInt(pct * 100) + "% · need " + Mathf.RoundToInt(Config.PASS * 100) + "%";
 
             UI.Run(UI.Tween(0.28f, x => { if (card == null) return; card.transform.localScale = Vector3.one * UI.PopIn(x); }));
-            AudioMan.I.Sting("lose"); Services.Haptics.Play("lose");
+            AudioMan.I.Sting("lose"); Services.Haptics.Play(isOops ? "lose_rule" : "lose");   // U-109: web result (collateral -> lose_rule)
             return lc;
         }
 
@@ -1018,7 +1018,7 @@ namespace CityBlast
             Screens.ToggleRowLayout(p.transform, "Sound", () => !Save.D.mute, v => Save.D.mute = !v, "ui-ic-white-sound");
             Screens.ToggleRowLayout(p.transform, "Music", () => Save.D.music, v => Save.D.music = v, "ui-ic-white-music");
             if (Application.isMobilePlatform)
-                Screens.ToggleRowLayout(p.transform, "Vibration", () => Save.D.vib, v => Save.D.vib = v, "ui-ic-white-motion");
+                Screens.ToggleRowLayout(p.transform, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
             Screens.ToggleRowLayout(p.transform, "Reduce motion", () => Save.D.rm, v => { Save.D.rm = v; App.I.ApplyReduceMotion(); }, "ui-ic-white-motion");
 
             var sp = UI.Node("spacer", p.transform);
