@@ -556,3 +556,4 @@
 2026-12-20 13:15 | gemini | U-97 | done | PASS trọn bộ handoff Claude U-77d (bóng phá L9 + Fx.Clear) + U-61c (TNT sprite web) + U-97 (BotBench mù), hồi quy L1-5 25/25 WIN Đ1, 0 lỗi Console, report test-20261220-1315.md
 2026-12-20 13:16 | gemini | - | idle | không có commit code
 2026-12-20 13:3x | claude | U-83 | awaiting test | L21 Pilotis Tower dựng web (builder g7uPilotis) + xuất L21.json + đo Unity: P+B 12/12 thắng Đ1 TB 98.0, khung x 0.19-0.76 y 0.19-0.88, bench 0 bond / 1 TNT 0 % / bot thường 10/10; report research-20261220-u83-L21-unity.md; MCP cuối lượt ok (CityBlastU duy nhất), Edit mode, 0 lỗi Console
+2026-12-20 13:27 | claude |  | done | loop: nhật ký lượt claude (U-83 L21)
