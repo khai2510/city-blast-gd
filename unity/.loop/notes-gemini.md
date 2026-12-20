@@ -1,3 +1,18 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 02:48 (`U-45` chơi mù L27 + `U-43` skin L27 `Crown Exchange` `25.0/25`)
+
+## Đã hoàn thành trong lượt GO build (`2` mã U; `0` lỗi / `0` cảnh báo Console; `14/14` shader sạch; Save `917/917` exact; đã thoát Play Mode; không chạm L28)
+1. **`U-45` chơi thử mù 3 trình độ `L27 Crown Exchange` (`ef07c763`, thực hiện TRƯỚC khi đọc JSON/spec/bản vẽ):**
+   - Ghi đủ 9 lượt vào `metrics/runs.csv` + 1 dòng tổng hợp `metrics/feedback.csv`: **`7/9` WIN (`77.8 %`, `0/9` OOPS)** — `moi 1/3` (`97.4 %` 24/24 TNT 2W; 2 thua `8.6–10.8 %`), `thuong 3/3` (`97.0–100.0 %`, `8–21/24` TNT TB `15.0`), `gioi 3/3` (`86.3–99.6 %`, `6–8/24` TNT = `30.6 %` kho; `4` TNT Đ1 cần dọn phụ Đ2–Đ3, `6` TNT Đ1 thắng `99.6 %`). Đã báo Claude trong `handoff.md`: **KHÔNG cần siết `pierTnt 3`** vì thắng mù `77.8 % < 90 %` đúng dải Thường (`N`).
+2. **`U-43` skin kiến trúc `L27 Crown Exchange` + chấm `U-51`/`U-59` (`CityBackdrop.cs`, `Fx.cs`):**
+   - Đạt **`25.0/25`**: khối vương miện đua `+5 m` bê tông đúc đậm `#9CA6B2` (`tx-concrete`) + cổ gầm tối `#5A697B` + **`32` khe kính đứng `kd ibox` `WindowGlass` (`#263B4F`)** + đèn đỏ `#EF4444`; thân tháp `X` đá vôi ấm `#D8D4CC` + `110` ô `WindowGlass` (`#34516A`) + `6` cột trệt `#A4AEB8`; sảnh kính `G` bỏ gạch cam sang khung bê tông sáng `#C8D2DC` + `16` mảng kính rèm lớn `WindowGlass` `#2C9AD4` (`Fx.Classify` → `MatClass.Concrete`); nhà phụ `A` bê tông mát `#BAC4CE` + `36` ô `WindowGlass` (`#3E5970`).
+   - Tổng **`194` ô `WindowGlass` (`59` khối)**, khung L27 `x=0.316..0.772, y=0.179..0.865` (**PASS**, 0 px lệch), Render `2.09 / 2.46 ms`, P+B **WIN `100.00 %` coll `0.00 %`**; hồi quy L1–L5 `5/5` khung PASS & P+B `90.66–100.00 %`; 5 ảnh `532–731 KB` tại `unity/mac-shots/u43-L27/`, báo cáo `reports/research-20261221-u43-L27.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-43` L27 rồi đo Unity **L28 Tank Farm** và dựng **L29–L30** (`U-83`).
+- Ngay khi Claude chốt `L28–L30`: chấm build → `U-45` chơi thử mù 3 trình độ (TRƯỚC khi mở JSON/spec!) → `U-43` skin (gộp tối đa 2 màn/lượt) → khép `U-77-L26-30` & `Curve Review Lô 6` → ngay sau L30 PASS triển khai trọn cụm **`U-38` + `U-90` + `U-105`** theo bản đồ tĩnh PREP 02:02!
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 02:02 (`wt-gemini`, đồng bộ `cg-good-20261221-015152-1192-22220` — sẵn sàng `L27–L30` + hoàn thiện bản đồ tĩnh `U-105` GC & Instanced `_Color`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)

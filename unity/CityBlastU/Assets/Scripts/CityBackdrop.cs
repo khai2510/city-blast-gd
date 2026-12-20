@@ -1564,6 +1564,7 @@ namespace CityBlast
             bool isCivicSteps = slot == 24 && lvlName.IndexOf("Civic", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isTramDepot = slot == 25 && lvlName.IndexOf("Tram", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isHarbourControl = slot == 26 && lvlName.IndexOf("Harbour", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isCrownExchange = slot == 27 && lvlName.IndexOf("Crown", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -2127,7 +2128,49 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0x90, 0x83), 0.05f, Hex32(0xEF, 0x44, 0x44), -1f, 0.26f);
                     }
                 }
-                else if (slot >= 1 && slot <= 26 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isCrownExchange && m.def.hide && (k == "g7uPtCore" || k == "g7uXcCrown"))
+                {
+                    // L27 Crown Exchange (X 64 m + A 16 m, U-43, U27/2-ART.md): heavy cantilevered concrete crown (#9CA6B2 w/ concrete grain + dark soffit collar #5A697B + 32 reflective vertical slit windows #263B4F) over warm limestone-concrete shaft X (#D8D4CC + #34516A WindowGlass) & cool civic concrete annex A (#BAC4CE + #3E5970 WindowGlass)
+                    string bid = m.d != null ? (m.d.bid ?? "") : "";
+                    if (k == "g7uXcCrown")
+                    {
+                        m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0x9C, 0xA6, 0xB2), 0.88f, 0.56f, 0.04f);
+                        if (m.go != null)
+                        {
+                            RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD1, 0xD8), 0.04f, Hex32(0x9C, 0xA6, 0xB2), 0.56f, 0.04f, "tx-concrete", 0.86f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0xB4, 0xC3), 0.04f, Hex32(0x5A, 0x69, 0x7B), 0.54f, 0.16f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xF3, 0xF1), 0.04f, Hex32(0xE5, 0xE7, 0xEB), -1f, 0.05f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x8A, 0x9C), 0.04f, Hex32(0x26, 0x3B, 0x4F), -1f, 0.22f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xD8, 0xDE), 0.04f, Hex32(0xBA, 0xC2, 0xCC), -1f, 0.05f, "tx-concrete", 0.88f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0x8D, 0x8D), 0.05f, Hex32(0xEF, 0x44, 0x44), -1f, 0.28f);
+                        }
+                    }
+                    else if (bid == "A")
+                    {
+                        m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xBA, 0xC4, 0xCE), 0.88f);
+                        if (m.go != null)
+                        {
+                            RetintKdMatches(m.go, m.mr, Hex32(0x90, 0x9C, 0xAC), 0.04f, Hex32(0x3E, 0x59, 0x70), -1f, 0.18f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xDE, 0xE3, 0xE8), 0.04f, Hex32(0xBA, 0xC4, 0xCE), -1f, 0.04f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEF, 0xF2), 0.04f, Hex32(0xD8, 0xE0, 0xE8), -1f, 0.05f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0xD2, 0xD9), 0.04f, Hex32(0xAA, 0xB5, 0xC2), -1f, 0.05f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.04f, Hex32(0x96, 0xA2, 0xB0), -1f, 0.05f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xE7, 0xEB), 0.04f, Hex32(0xCF, 0xD7, 0xE0), -1f, 0.05f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0xB4, 0xC3), 0.04f, Hex32(0x7E, 0x8C, 0x9C), -1f, 0.16f);
+                        }
+                    }
+                    else
+                    {
+                        m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xD8, 0xD4, 0xCC), 0.88f);
+                        if (m.go != null)
+                        {
+                            RetintKdMatches(m.go, m.mr, Hex32(0x8E, 0xAF, 0xC4), 0.05f, Hex32(0x34, 0x51, 0x6A), -1f, 0.18f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEB, 0xE8), 0.04f, Hex32(0xD8, 0xD4, 0xCC), -1f, 0.04f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xF3, 0xF1), 0.04f, Hex32(0xE8, 0xE5, 0xDE), -1f, 0.05f);
+                        }
+                    }
+                }
+                else if (slot >= 1 && slot <= 27 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -3574,6 +3617,89 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isCrownExchange) // L27 Crown Exchange (Normal, U-43, U27/2-ART.md): cantilevered exchange tower (X) + luminous azure glass hall (G) + cool civic concrete annex (A)
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (bid == "X")
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xAE, 0xB6, 0xC0), 0.90f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x8E, 0x98, 0xA4), -1f, 0.04f);
+                            }
+                            else if (k == "concrete")
+                            {
+                                // Tactile structural concrete for the 6 ground target piers separating cleanly below the #D8D4CC upper shaft
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA4, 0xAE, 0xB8), 0.88f, 0.58f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x7D, 0x89, 0x96), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xD8, 0xDE), 0.05f, Hex32(0xD0, 0xD7, 0xDF), -1f, 0.05f);
+                                }
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB8, 0xC1, 0xCA), 0.88f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xF3, 0xF1), 0.05f, Hex32(0xE6, 0xE3, 0xDC), -1f, 0.05f);
+                            }
+                        }
+                        else if (bid == "G") // Wide flat Glass Hall directly under the +5 m crown overhang: pale concrete/aluminum frame + radiant azure WindowGlass curtain panels
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB6, 0xC0, 0xCA), 0.90f);
+                            }
+                            else if (k == "g7uGwPier")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xC8, 0xD2, 0xDC), 0.88f, 0.60f, 0.06f);
+                            }
+                            else if (k == "g7uGwWall")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB2, 0xC0, 0xCE), 0.88f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBA, 0xEB, 0xFE), 0.05f, Hex32(0x2C, 0x9A, 0xD4), -1f, 0.24f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE7, 0xEC, 0xF1), 0.05f, Hex32(0xE2, 0xE8, 0xF0), -1f, 0.12f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x16, 0xBE, 0xE5), 0.05f, Hex32(0x4B, 0x70, 0x8A), -1f, 0.16f);
+                                }
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xCE, 0xD6, 0xE0), 0.88f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE7, 0xEC, 0xF1), 0.05f, Hex32(0xE4, 0xEA, 0xF0), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD1, 0xD8), 0.05f, Hex32(0x98, 0xA4, 0xB3), -1f, 0.14f);
+                                }
+                            }
+                        }
+                        else if (bid == "A") // Cool civic concrete annex (16 m) separated cleanly from warm-limestone tower X
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA8, 0xB3, 0xBF), 0.90f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.05f, Hex32(0x8C, 0x97, 0xA4), -1f, 0.04f);
+                            }
+                            else if (k == "concrete")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0x98, 0xA6, 0xB4), 0.88f, 0.58f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.05f, Hex32(0x7C, 0x8A, 0x98), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xE7, 0xEB), 0.05f, Hex32(0xCD, 0xD6, 0xDF), -1f, 0.05f);
+                                }
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB0, 0xBC, 0xC8), 0.88f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEF, 0xF2), 0.05f, Hex32(0xDD, 0xE4, 0xEC), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x8A, 0x9C), 0.05f, Hex32(0x3A, 0x4C, 0x60), -1f, 0.14f);
+                                }
+                            }
+                        }
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
@@ -3608,7 +3734,8 @@ namespace CityBlast
             new Color32(0x56, 0x8A, 0xA8, 255), new Color32(0x24, 0x8A, 0x88, 255), new Color32(0x42, 0x64, 0x78, 255),
             new Color32(0x3F, 0x55, 0x6B, 255), new Color32(0x38, 0x50, 0x68, 255), new Color32(0x3E, 0x62, 0x7A, 255),
             new Color32(0x4A, 0x82, 0xA6, 255), new Color32(0x36, 0x62, 0x80, 255), new Color32(0x3A, 0x5E, 0x78, 255),
-            new Color32(0x28, 0x8E, 0xC8, 255)
+            new Color32(0x28, 0x8E, 0xC8, 255), new Color32(0x34, 0x51, 0x6A, 255), new Color32(0x26, 0x3B, 0x4F, 255),
+            new Color32(0x2C, 0x9A, 0xD4, 255), new Color32(0x3E, 0x59, 0x70, 255)
         };
 
         static bool IsWindowGlassColor(Color c)
@@ -3667,7 +3794,7 @@ namespace CityBlast
                     var kr = mrs[r];
                     if (kr == null || kr == m.mr || !kr.enabled || kr.sharedMaterial == null) continue;
                     string n = kr.gameObject.name;
-                    if (n != "kd box" && n != "kd cyl") continue;
+                    if (n != "kd box" && n != "kd cyl" && n != "kd ibox") continue;
 
                     Vector3 ls = kr.transform.localScale;
                     float mn = Mathf.Min(ls.x, Mathf.Min(ls.y, ls.z));
@@ -3684,8 +3811,11 @@ namespace CityBlast
                     if (!isCabGlass && !IsWindowGlassColor(c)) continue;
 
                     float mid = ls.x + ls.y + ls.z - mn - mx;
-                    bool isTallShaftRibbon = mx >= 6.0f && mid >= 1.2f
-                        && (Mathf.Abs(c.r - 0x36 / 255f) + Mathf.Abs(c.g - 0x62 / 255f) + Mathf.Abs(c.b - 0x80 / 255f)) <= 0.015f;
+                    bool isTallShaftRibbon = (mx >= 5.0f && mid >= 1.2f
+                        && ((Mathf.Abs(c.r - 0x36 / 255f) + Mathf.Abs(c.g - 0x62 / 255f) + Mathf.Abs(c.b - 0x80 / 255f)) <= 0.015f
+                            || (Mathf.Abs(c.r - 0x34 / 255f) + Mathf.Abs(c.g - 0x51 / 255f) + Mathf.Abs(c.b - 0x6A / 255f)) <= 0.015f
+                            || (Mathf.Abs(c.r - 0x3E / 255f) + Mathf.Abs(c.g - 0x59 / 255f) + Mathf.Abs(c.b - 0x70 / 255f)) <= 0.015f))
+                        || (n == "kd ibox" && mx >= 4.0f);
                     bool largeCurtain = isCabGlass || isTallShaftRibbon || (mx >= 4.0f && mid >= 2.0f);
                     kr.sharedMaterial = GetWindowGlassMat(c, largeCurtain);
                     panes += isCabGlass ? 4 : 1;
@@ -3759,7 +3889,7 @@ namespace CityBlast
             }
         }
 
-        void RetintKdMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol, float hemiOverride = -1f, float specOverride = -1f)
+        void RetintKdMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol, float hemiOverride = -1f, float specOverride = -1f, string texName = null, float texDesat = 0f)
         {
             var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
             for (int i = 0; i < mrs.Length; i++)
@@ -3769,7 +3899,7 @@ namespace CityBlast
                 Color c = r.sharedMaterial.color;
                 float diff = Mathf.Abs(c.r - fromCol.r) + Mathf.Abs(c.g - fromCol.g) + Mathf.Abs(c.b - fromCol.b);
                 if (diff <= tol)
-                    r.sharedMaterial = GetSkinMat(null, toCol, 0f, hemiOverride, specOverride);
+                    r.sharedMaterial = GetSkinMat(texName, toCol, texDesat, hemiOverride, specOverride);
             }
         }
 
