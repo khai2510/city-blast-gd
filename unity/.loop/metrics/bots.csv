@@ -129,3 +129,4 @@ Ngay,Level,Ten,Build,BacSpec,BacDo,ThangLanDau,TNTDung,PctTungLuot,Cong1,Cong2,C
 2026-12-20 09:47,12,"Tiered Pagoda",bfd51b47,N,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""
 2026-12-20 09:48,13,"Deco Steps",bfd51b47,N,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""
 2026-12-20 09:48,15,"Fire Hall",bfd51b47,N,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""
+2026-12-20 13:21,21,"Pilotis Tower",124dbb87,N,N,100,38,"100 100 100 100 100 99 99 100 100 99","PASS 0.0% dead 0","CHECK best 6% fall 100% @bk@M:f1","PASS 12% (mass, tall hero; score 7%)","FAIL 99% (11 TNT, mass; score 95%)","PASS 10/10=100% band 80-90","FAIL 38% band 70-80","PASS","PASS 20/20","10/10 WIN:8v0123=6 4v01=100 WIN:8v0123=7 4v01=100 WIN:8v0123=100 WIN:8v0123=99 WIN:8v0123=7 4v01=100 WIN:8v0123=99 WIN:8v0123=100 WIN:8v0123=95 WIN:8v0123=100 WIN:8v0123=95","100% EASY",""
