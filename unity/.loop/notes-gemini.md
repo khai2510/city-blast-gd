@@ -1361,3 +1361,49 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
 - **2. `U-106` trọn bộ bản vẽ 3 PA (P2) cho `U22–U25` (`d6dee73d`):** xuất 24 PNG (`69–866 KB ≤ 1 MB`) + 4 `2-ART.md` (gồm `U24` vẽ đủ cả mặt trước kín `+x` & mặt sau 4 cột trần `−x`, `U25` đủ 3 cụm × 2 thùng đỏ), `gate0.py all` **`25/25 ĐẠT`**, `0` từ khoá cấm — mở khoá Claude dựng `L22–L25`.
 - **3. `U-43` skin L21 `Pilotis Tower` (`CityBackdrop.cs` + `Fx.cs`):** 6 cột pilotis `#A7A39A`, thân phiến & lõi ẩn `g7uPtCore` `tx-concrete #CFCBC2`, nâng trọn `164` ô kính `WindowGlass` (`156` tháp + `8` chợ), đổi mái chợ `M` sang mái gỗ-ngói ấm `#8E4F2D`, `Fx.Rc` cho `g7uPtCore`. Kiểm Unity: compile 0 lỗi/0 cảnh báo, `7/7` shader sạch, khung Plan `x=[0.190,0.763] y=[0.192,0.876]` PASS, `maxFog=0.0 %`, render Plan `0.58 ms` / đỉnh sập `1.90 ms`, 1 TNT hiện `_Crack` rõ (`0.0 %`), P+B thắng Đ1 `99.6 %`, hồi quy L1–L5 P+B **5/5 WIN Đ1** (`94.6 / 100.0 / 99.9 / 95.7 / 93.6 %`). Chấm `U-51`/`U-59` **`24.5/25`**, báo cáo `reports/research-20261220-u43-u45-L21-u106.md`, 5 ảnh `mac-shots/u43-L21/`, cập nhật `QUEUE.md` & `handoff.md`.
 - **Kế hoạch lượt tiếp theo:** ngay khi Claude dựng xong `L22+` → `U-45` chơi mù + `U-43` skin; trong lúc chờ màn mới làm các việc `ready` của Khai (`U-85c` bộ âm web, `U-77g` / `U-99a` kèm ảnh trước/sau, `U-86` peekaboo).
+
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 14:4x (`wt-gemini`, đã đồng bộ `cg-good-20261220-134850-1192-18102`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (`2` mã việc art `ready`; `0` Unity MCP; `0` sửa ngoài `.wt/gemini`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-134850-1192-18102`** (`eabf5c8b`) vào `wt-gemini` theo đúng luật 18/12 (KHÔNG merge `ws-unity` vì `02e66506` đang chờ Claude chấm verdict; `0` việc bị `blocked` trong `fails.tsv`).
+- Mọi chỉnh sửa trong `CityBackdrop.cs` nằm trọn ở vùng dòng `70–685` (cách xa > 600 dòng so với skin L21 ở `02e66506` dòng `1296/1744/2739/2818`) → **0 xung đột gộp** khi `relay.sh` gộp `wt-gemini` vào `ws-unity`; **0 file `.meta` mới**, **0 sửa `QUEUE.md`/`handoff.md`/`DAILY.md`/`NEEDS_REVIEW.md`**.
+- **Lý do không chạy `U-86` (iPhone Mirroring / `peekaboo`) trong PREP:** Claude đang chạy Unity Play mode trên máy (`player loop Unity đứng khi ở nền`); gọi `peekaboo` bật cửa sổ iPhone Mirroring + click chuột ngoài lượt dễ cướp focus Unity của Claude → để chạy `U-86` trong lượt `GO ROLE=build` (khi chỉ mình Gemini giữ máy).
+
+## 2. Đã chuẩn bị sẵn 2 mã art `ready` trong `wt-gemini` (đều có cờ chụp TRƯỚC/SAU cùng góc cho Khai duyệt)
+
+### A. `U-77g` — Tinh chỉnh hình UX/UI Lô 4 (`033af202`, `CityBackdrop.cs`, `HybridCasualToy.shader`, `Hud.cs`)
+1. **Rào Safety Net 3D đọc rõ ngay từ góc mở `q0` (`CityBackdrop.BuildSafetyNetVisual`):**
+   - Giữ nguyên 100 % `BoxCollider` & thân lưới `2.4 m`; bổ sung **2 cánh rào góc nghiêng `24°` (`1.65 m`)** ở hai đầu lưới kèm **2 cột mốc an toàn cao `h + 3.60 m`** (trụ thép chàm + cổ phản quang cam + chóp đèn hổ phách + cờ tam-sọc cam/vàng) ôm hai bên hông toà xanh `keep` → kể cả khi thân giữa bị `keep` che từ `q0`, người chơi thấy ngay 2 cánh rào + cờ an toàn ở cả 2 bên toà xanh!
+2. **Tiết chế vân đen `_Crack` xuống `~0.55×` trên khối gạch/sàn/trụ thường (`CityBackdrop.SyncStructuralDamage` & `HybridCasualToy.shader`):**
+   - Khối thường (`!isL7`): hạ `visCrack` từ `0.26 + 1.10·dmg` → **`0.14 + 0.42·dmg` (tối đa `0.56`)**, giảm char tint `0.28 → 0.17`, và trong shader hạ độ dày nét `0.068 → 0.048`, soot `0.46 → 0.24`, độ đen `0.94 → 0.68` → vết nứt thanh mảnh, sạch bề mặt trên L17/L19/L20.
+   - Trụ `layer7` (`L18` `g7uGkPier`): giữ nguyên cường độ rõ nét `0.44 + 1.15·dmg`.
+3. **Sửa dứt điểm 1 icon xu lẻ thoáng qua khi chuyển màn nhanh (`Hud.cs:946–970` `FlyCoin`/`FlyRun`):**
+   - Tìm ra đúng nguyên nhân: `Hud.FlyCoin` tạo `UI.Img("fly", UI.root, "ic-coin-gold")` trực tiếp trên `UI.root` nhưng không đăng ký vào `fxLayers`/`fxCoros` và không kiểm `target == null` trong `FlyRun` → khi bấm `NEXT LEVEL`/`TRY AGAIN` nhanh lúc xu rơi từ `Game.cs:795` đang bay, xu lẻ sống sót sang màn sau (`L17-oops-boom.png`).
+   - Đã gắn `fxLayers`/`fxCoros` cho xu bay vào `coinPill` & tự huỷ ngay trong `FlyRun` khi `target == null` (giữ nguyên hành vi `App.cs:183` ở Home).
+4. **Cờ chụp trước/sau cùng góc:** `CityBackdrop.PreviewLegacyU77g` (mặc định `false`).
+
+### B. `U-99a` — Chuẩn hoá ngôn ngữ hình ảnh độ cứng kết cấu 3 tầng ở `393 px` (`88f9d88e`, `HybridCasualToy.shader`, `CityBackdrop.cs`)
+- Thêm 1 thuộc tính GPU-instanced duy nhất `_StructTier` (`0 = thường`, `1 = trụ cứng`, `2 = vỏ 2 đợt layer7`, `3 = giáp chống nổ hit7`) — **0 chi phí khi `_StructTier == 0`, 0 Material mới, 0 draw call tăng, 0 đổi vật lý/collider:**
+  1. **Tầng 1 (`_StructTier = 1` — Trụ chịu lực cứng `pierTnt >= 3` trên trụ phi-gỗ `m.def.bond != "wood"` có `effTnt >= 2.8`, vd `L08 Star Fort`, `L14 Dome Opera`, `L18 G1/G2`, `L20`, `L21`):** chân đế bệ đá tối vững + gờ sáng + đầu cột chịu lực + đá góc quoin luân phiên giữ nguyên bảng màu kiến trúc từng màn (không đụng L1–L3 gỗ).
+  2. **Tầng 2 (`_StructTier = 2` — Vỏ 2 đợt `layer7`, vd `L18 Gate Keep` `g7uGkPier` cả trụ lẫn tấm tường tầng trệt `kd box`):** nguyên vẹn có **2 đai sắt rèn tối + đinh tán kim loại góc** để đọc rõ giáp 2 lớp TRƯỚC khi đánh Đợt 1; sau Đợt 1 (`_Crack > 0`) nứt mạnh lộ **lõi gạch-đất nung ấm `#D68547`** xuyên qua mép vỡ báo hiệu đánh tiếp Đợt 2 đúng chỗ!
+  3. **Tầng 3 (`_StructTier = 3` — Giáp chống nổ chỉ vỡ khi bị đè `hit7`, khoá điều kiện `L.hit7Armor >= 0.50f` để KHÔNG bao giờ bật nhầm lên L05 Red Barn `armor = 0.001` hay L26 `armor = 0.001`):** tấm ốp bê tông-thép xanh xám có rãnh khung + **4 đầu bu-lông kim loại ở 4 góc mặt khối** + độ bóng kim loại `1.9×`.
+- **Chẩn đoán & cờ chụp trước/sau:** `CityBackdrop.LastTier1Count/2/3`, `CityBackdrop.PreviewLegacyU99a` (mặc định `false`).
+
+## 3. Kiểm toán tĩnh cho `U-85c` (Bộ âm bản web tạm trong Unity — phát hiện 2 điểm chặn vùng file)
+- Đã kiểm tra `city-blast/release/index-hard5-release.html:9546–9760` (`createComposite` + bảng `ROUTE` + `GAIN_EV`/`GAIN_R2`) và `AudioMan.cs:53–55,198–221`:
+  - Bản web hỗ trợ sẵn `OfflineAudioContext` và ánh xạ đủ 19 sự kiện sang 19 tên `sx_*` trong `AudioMan.cs` (`tap`, `place`, `press`, `tick`, `tickHi`, `boom`, `crack`, `snap`, `glass`, `clang`, `gravel`, `thud`, `groan`, `timber`, `coin`, `star`, `protected`, `upgrade`, `dust`).
+  - **2 điểm chặn hiện tại cần báo Khai/Lead (ở lượt `GO` sau khi render sẵn 19 WAV mẫu vào `run/u85c-web-wav/`):**
+    1. `AudioMan.cs:53–55` hiện chỉ nạp 13 tệp `.mp3` nhạc/sting/môi trường (`Resources/Audio/<tên>`), **chưa từng nạp bất kỳ file WAV `sx_*` nào từ `Resources/Audio/`** (mọi hiệu ứng đang do `Synth()` tự tổng hợp trong RAM; bộ 64 WAV `U-85` chưa từng đưa vào `Resources/Audio/`).
+    2. `relay.sh:61` chưa mở `Assets/Resources/Audio/` và `Assets/Scripts/AudioMan.cs` cho Gemini (ghi vào đó sẽ bị gate `relay.sh` trả về và tính FAIL).
+  - **Đề xuất sạch nhất (0 sửa `relay.sh`):** lượt `GO` Gemini xuất 19 WAV chuẩn 44.1 kHz Mono từ `OfflineAudioContext` web vào `unity/.loop/run/u85c-web-wav/` (kiểm peak/duration giống web) + báo Claude chép vào `Assets/Resources/Audio/` và thêm 3 dòng `Resources.Load<AudioClip>("Audio/sx_" + name)` trước fallback `Synth()` trong `AudioMan.cs`.
+
+## 4. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (khi có Unity MCP, ≤ 3 mã U/lượt)
+1. **10 phút đầu:** `refresh_unity(force, all, compile=request)` → xác nhận `0` error / `0` warning ở `Assets/Scripts/`, `ShaderUtil.ShaderHasError(CityBlast/HybridCasualToy) = False`, `0` `.meta` mới.
+2. **Nếu Claude vừa dựng xong `L22 Shell Hall` (hoặc `L22+`):** ưu tiên `U-45` chơi mù TRƯỚC khi mở `L22.json`.
+3. **Chụp TRƯỚC / SAU cùng góc (`Phone 1080×1920`, kiểm ở `393 px`) cho Khai duyệt:**
+   - **`U-77g` → `unity/mac-shots/u77g-demo/` (`before-*.png`, `after-*.png`):** bật `PreviewLegacyU77g = true` chụp `before-L19-net-q0.png`, `before-L20-net-q0.png`, `before-L17-crack.png`, `before-L19-crack-rot.png`, rồi tắt về `false` chụp `after-*.png` đúng cùng góc; xác nhận 0 icon xu lẻ khi chuyển màn nhanh; ghi đường dẫn vào `DAILY.md`, đổi trạng thái `U-77g` → `"chờ Khai xem trước/sau"`.
+   - **`U-99a` → `unity/mac-shots/u99a-demo/` (`before-*.png`, `after-*.png`):** bật `PreviewLegacyU99a = true` chụp `before-L08-piers.png`, `before-L14-piers.png`, `before-L18-l7-plan.png`, `before-L18-l7-w1.png`, rồi tắt về `false` chụp `after-*.png` (kèm 1 ảnh `after-tier3-hit7-preview.png` bật tạm `hit7` ở RAM rồi trả nguyên để Khai duyệt cả mẫu tấm ốp bu-lông Tầng 3); xác nhận `L05 Red Barn` `LastTier3Count == 0` và `L01–L03` `LastTier1Count == 0`; ghi đường dẫn vào `DAILY.md`, đổi trạng thái `U-99a` → `"chờ Khai xem trước/sau"`.
+4. **Hồi quy `L1–L5` P+B** (5/5 WIN Đ1, khung 5/5 PASS, `renderMs < 3 ms`, 0 lỗi Console), khôi phục Save gốc byte-for-byte, thoát Play mode, commit dần theo từng mã U, ghi `handoff.md` và chạy `relay.sh gemini-done`.
