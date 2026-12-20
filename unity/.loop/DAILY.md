@@ -401,3 +401,4 @@
 2026-12-20 09:26 | claude | - | idle | không có commit code
 2026-12-20 09:29 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
 2026-12-20 09:30 | gemini | - | idle | không có commit code
+2026-12-20 09:36 | claude | a4ca89bf | build | MERGED=1 chỉ notes (PREP 49); lấy U-61c (ready, code có từ 19/12): compile force 0 lỗi, kiểm Unity TNT sprite web L1/L5/L11 + L1–5 P+B 5/5 Đ1 98–99.9 % (0 đổi code) → awaiting test; handoff U-61c + U-77d; MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause, save 835 byte
