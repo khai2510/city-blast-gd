@@ -1820,3 +1820,8 @@
   L26 Harbour Control (N, 24, toà xanh +z, đổ +x) · L27 Crown Exchange (N, 24, vương miện đua +x, sảnh kính bẫy rải) · L28 Tank Farm (Khó, 28, nhà bơm che khoang thùng, tháp nước bẫy đổ đè nhà xanh) · L29 Car Park Tower (Nghỉ, 22, domino sàn nhà xe) · L30 Lift Bridge (Boss, 30, T1 thùng +x, T2 mặt khuất −x, nhà xanh +z).
 - Hai điều đọc từ code, áp vào phiếu: (1) `Sim.Boom` bỏ khối `keep` (`Sim.cs:820`) → thùng/TNT nổ cạnh toà xanh không gây OOPS; toà xanh chỉ hỏng do va chạm → bẫy phải là khối đổ đè. (2) Sát thương nổ chỉ tính theo khoảng cách (không bị tường chặn): TNT r 3.8 m (`LevelData.cs:178`), thùng r 3.0 / dmg 200 / imp 6000 (`Sim.cs:798`) → thùng phải sát cột (≤ 0.5 m) mới gãy cột; "tường chắn" chỉ chắn chạm.
 - Lượt build (khi gate0 U26 đạt): dựng L26 theo phiếu; đo trước khung Plan (L30 hai tháp 62 m dễ tràn), rồi các cổng §7 từng phiếu. Không dựng trước L22–25 xong đo.
+
+## 2026-12-20 20:xx PREP (100): hết việc chuẩn bị được — dừng
+- STATE `commit_awaiting_verdict: none`; `git merge cg-good-20261220-153751-1192-12395` → đã cập nhật.
+- Việc ready của Claude: U-110 sửa FAIL, U-109, L22–L25 (U-83), U-85c, U-112 đã chuẩn bị ở PREP (91)–(98), chờ compile/đo Unity. U-83 L26 chờ Gemini `U-113` (U26 mới có `1-GD-SPEC.md`, chưa có bản vẽ / gate0). U-94a / U-103 / U-104 ghi "SAU L30". U-100d chỉ sửa `ProjectSettings/` (ngoài vùng PREP).
+- Lượt build: làm theo thứ tự kiểm ở PREP (95) U-110 → (92) U-109 → (93)–(97) L22–L25 → (98) U-85c, U-112.
