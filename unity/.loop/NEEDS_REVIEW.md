@@ -46,3 +46,4 @@
 - 2026-12-20 05:5x claude: L17 Brewery Yard đường −z (xoay) trên Unity: 18 lượt gộp 12 thắng / 3 OOPS, K chạm Đ1 ~40 % lượt do ngọn tháp T gãy văng về toà xanh (report research-20261220-u83-L17-negz-unity.md). Cùng hướng Curve Review Gemini (L17 bậc N quá gắt). Lead chọn: giữ, hay dịu (K → (−10, 12) / T shove 4–6 + shoveAll). L19 vẫn chờ chọn hướng a–d.
 - 2026-12-20 06:2x claude: L17 dùng T shove 6 + `shoveAll` (bản PREP 43 `b`, `6f033c27`, không đổi bố cục/khung): Unity hai đường đúng 22/22 thắng, K 0 % sau Đ1; bài sai z+ OOPS 6/6. Lệch web↔Unity có chủ đích như L19/L20 → Lead xem. Câu hỏi 05:5x (L17 giữ/dịu) coi như đã giải phần OOPS ngẫu nhiên; dời K (`a`/`c`) không làm.
 - 2026-12-20 08:39 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
+- 2026-12-20 08:41 relay: MCP CityBlastU rớt sau lượt gemini, McpWatchdog không tự nối lại được (server-down): mở cửa sổ MCP for Unity bấm Connect
