@@ -903,4 +903,41 @@ const U27 = {
   pad: { dx: 0, dz: 3, r: 19 },
   u42: { legs: ['X'], other: true, occInfo: 'L27: the x+ z- column [2] hides behind the glass hall G (by design: the lesson pair x+ [0] / [1] and the x- row show)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27 };
+// U-83 L28 Tank Farm (spec unity/levels-gd/U28, PA1; HARD, catalog U-99 #09 "red drums inside the core" + #03 "a shield in front" + #05
+// "a blue building"; 28 TNT, sample 11 (3 waves); no layer7 / hit7). A 62 m concrete process tower P on 2 x 2 thick columns (8 m,
+// pierTnt 2.7: still 3 TNT per column straight on, 2.7 not 3 so the drum chain breaks them with margin: at 3 a column kept ~0 hp in
+// 3/20 jittered runs) with three red drums round the inner corner of each x+ column, behind a low brick pump house W (its x+ face is
+// > 3.8 m from the drums: TNT on W does not set them off). Wave 1 opens W, wave 2 one TNT by each column: the six drums break the x+
+// columns and P tips +x onto the fuel tank T1 (z -2, on P's fall line); wave 3 clears T2 (past T1's end) and the rest of T1.
+// The trap: a brick water tower WT with two red drums at its foot on the B side (x-), ~1.5 m from the blue control room B (z 12.5):
+// light them and WT tips -x onto B (web: OOPS in 2/6 ways of lighting them at 9 m; 12 m tall gave 5/6 but capped the sample % ~88,
+// the standing WT costs height points). P:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-. W:x+ floor 0 = W's x+ pier row.
+const U28w1 = [['tnt', 'W:x+', 0, 0], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 2]];
+const U28w2 = [['tnt', 'P:x+', 0, 0], ['tnt', 'P:x+', 0, 1]];
+const U28w3 = [['tnt', 'T2:z+', 1, 0], ['tnt', 'T2:z+', 1, 0], ['tnt', 'T2:x+', 1, 0], ['tnt', 'T2:x+', 1, 0], ['tnt', 'T1:x+', 1, 0], ['tnt', 'T1:x+', 1, 0]];
+const U28 = {
+  name: 'Tank Farm', bp: 'U28', slot: 28, tier: 'H', f: 9, kind: 'scene', hero: 'P,T1,T2', heroId: 'U-U28', teaches: '',
+  target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
+  base: { P: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 2.7 }, W: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    WT: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete, brick, red drums and a blue building, hard: a 62 m concrete process tower with red drums in its column bay behind a low brick pump house, two round fuel tanks on its right, a blue control room by a small water tower with two drums at its foot; open the pump house, then light the drums inside',
+  parts: [
+    { id: 'P', kind: 'g7uPilotis', x: -8, z: -2, hx: 5.0, hz: 5.0, gh: 8.0, hs: 62.0, ns: 6, gx: 2, gz: 2, pw: 2.0, ind: 1, bg0: 341,
+      drums: [[4.0, 2.1], [2.1, 4.0], [2.25, 2.25], [4.0, -2.1], [2.1, -4.0], [2.25, -2.25]], dd: 1.6, dh: 2.4 },
+    { id: 'W', kind: 'g7uBrickHouse', x: 0.6, z: -2, hx: 1.0, hz: 4.5, fh: 5.0, ns: 1, nx: 2, nz: 3, flat: 1, bg: 346, tw: 0xBA4F37, pc: 0x7C2D12 },
+    { id: 'T1', kind: 'g7uFuelTank', x: 8, z: -2, D: 9.0, h: 16.0, ns: 3, lite: 1, chp: 1, bg: 347, a0: 200 },
+    { id: 'T2', kind: 'g7uFuelTank', x: 8.5, z: 8, D: 8.0, h: 14.0, ns: 3, bg: 348, a0: 120 },
+    { id: 'WT', kind: 'g7uBrickHouse', x: -1.0, z: 12, hx: 1.5, hz: 1.5, fh: 4.5, ns: 2, flat: 1, wtk: 3.0, bg: 349, tw: 0xBA4F37, pc: 0x7C2D12,
+      drums: [[-2.4, 0.9], [-2.4, -0.9]], dd: 1.6, dh: 2.0 }
+  ],
+  keeps: [{ kind: 'keep6', x: -8, z: 12.5, floors: 2, cx: 3, cz: 2, name: 'the control room', role: 'school', type: 'school', fixType: 'school' }],
+  keep: { name: 'the control room', sides: [], type: 'school', role: 'school', full: 1 },
+  charges: { tnt: 28 }, tntStart: 28,
+  tip: '', dud: 'Not yet. What is behind the pump house?',
+  ftip: 'Open the pump house first. Then light the drums inside.',
+  sol: U28w1.concat(U28w2, U28w3), solW: [U28w1, U28w2, U28w3],
+  pad: { dx: -1, dz: 3, r: 20 },
+  u42: { legs: ['P'], other: true, occInfo: 'L28: the x+ columns hide behind the pump house W (by design: open W first)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28 };

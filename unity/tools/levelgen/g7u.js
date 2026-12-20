@@ -538,8 +538,10 @@
     if(P.flat){ var td = sts[ns - 1].decks, pc = P.pc || K4.stone, tp = H.near(td, 0, 0);
       kd(tp, "box", pc, 0, y + 0.15, 0, 2*hx + 0.5, 0.3, 2*hz + 0.5);
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(q){ var X = !!q[0]; kd(H.near(td, q[0]*hx, q[1]*hz), "box", pc, q[0]*(hx + 0.1), y + 0.7, q[1]*(hz + 0.1), X ? 0.3 : 2*hx + 0.5, 0.8, X ? 2*hz + 0.5 : 0.3); });
+      if(P.wtk) wtkTop(td, y, P.wtk);   // U-83 L28 (water tower WT): a round tank on legs on the roof (decor)
+      drums(P);
       if(P.ctr) ctrs(P, y, ns);   // U-83 L26: shipping containers (light members) on the roof instead of the two plant boxes
-      else { kd(H.near(td, -hx*0.4, -hz*0.3), "box", 0x9CA3AF, -hx*0.4, y + 0.9, -hz*0.3, 2.2, 1.2, 1.6); kd(H.near(td, hx*0.35, -hz*0.4), "box", 0x9CA3AF, hx*0.35, y + 0.7, -hz*0.4, 1.4, 0.8, 1.4); }
+      else if(!P.wtk){ kd(H.near(td, -hx*0.4, -hz*0.3), "box", 0x9CA3AF, -hx*0.4, y + 0.9, -hz*0.3, 2.2, 1.2, 1.6); kd(H.near(td, hx*0.35, -hz*0.4), "box", 0x9CA3AF, hx*0.35, y + 0.7, -hz*0.4, 1.4, 0.8, 1.4); }
       if(P.bg) bgSet(n0, P.bg);
       return { w:2*hx + 2, d:2*hz + 2 }; }
     var r = gable(y, 2*hx, 2*hz, P.rh || 5.0, 4, !!P.nave, 2, P.rc || K4.roof, P.rcD || K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor
@@ -1198,7 +1200,7 @@
   MEMBERS.g7uPtCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_PT, hide:true, shatter:3.5 });
   MATS.g7uPtCore = MATS.concrete || MATS.bk;
   V5_PARTS.g7uPilotis = function(P){
-    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.xch ? K27 : P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.ind ? K28 : P.xch ? K27 : P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
     // U-83 L23 (P.curt): P.gx x P.gz ground columns (default 2 x 3), the same grid of core columns per section, deck split P.split
     var nxc = P.gx || 2, nzc = P.gz || 3, sx = 2*hx, sz = 2*hz, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
     var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", KP.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
@@ -1243,6 +1245,7 @@
     if(P.tram){ tramCrown(rf, y, sx, sz, P.tank || [6.2, 8.0]); bgSet(n0, bg0); drums(P); return { w:sx + 2, d:sz + 2 }; }   // U-83 L25
     if(P.xch){ xchCrown(rf, y, sx, sz, P, ns + 1); bgSet(n0, bg0); return { w:sx + (P.ov != null ? P.ov : 5.0) + 2, d:sz + 2 }; }   // U-83 L27
     if(P.harb){ harbCrown(rf, y, sx, sz, P, ns + 1); bgSet(n0, bg0); var ov2 = P.ov != null ? P.ov : 1.5; return { w:sx + 2*ov2 + 1, d:sz + 2*ov2 + 1 }; }   // U-83 L26
+    if(P.ind){ indDress(secs, sx, sz, gh, sh, y); drums(P); }   // U-83 L28: standpipes, grating platforms, the drums in the column bay
     kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
     railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
     kd(top, "box", K21.colT, 0, y + 0.9, -0.8, 4.0, 1.2, 7.2);                                                                                    // plant room
@@ -1521,6 +1524,59 @@
       onF(w, "box", P.gc || K.hall, 0, 0.1, L - 0.1, hh - 0.5, 0.06);
       for(var m = 1; m < n; m++) onF(w, "box", K.frame, -L/2 + m*L/n, 0.1, 0.12, hh - 0.5, 0.12);
       onF(w, "box", K.hallD, 0, -hh/2 + 0.3, L, 0.4, 0.14); onF(w, "box", K.frame, 0, hh/2 - 0.15, L, 0.3, 0.14); }); }
+
+  // ==================================================================================================================
+  // U28 · Tank Farm (slot 28, U-83 lô L26-30: on the ground, concrete + brick + red drums + a blue building, HARD, catalog U-99 #09 "red
+  // drums inside the core" + #03 "a shield in front" + #05): a 62 m concrete process tower P (g7uPilotis P.ind: 10 x 10 m on 2 x 2 thick
+  // columns, pierTnt 2.7, two standpipes and three grating platforms as decor) with three red drums round the inner corner of each x+
+  // column, behind a low brick pump house W; two round fuel tanks T1, T2 (g7uFuelTank) on +x; a blue control room B on
+  // +z next to a brick water tower WT with two trap drums at its foot on the B side. Spec unity/levels-gd/U28 (PA1). No names, no logos.
+  // ==================================================================================================================
+  var K28 = { col:0x94A3B8, colD:0x7F8792, colT:0xA8B0BA, body:0xC7C9CC, lite:0xDADCDF, hole:0x334155, glass:0x475569, pipe:0x475569,
+    grate:0x475569, rail:0xF59E0B, tank:0xE8EDF2, tankB:0xB8C2CC, stair:0x475569, padC:0x9CA3AF, wt:0x8C9AA6 };
+  // P.ind dress: two standpipes up the z+ face (a segment per section), grating platforms with a yellow rail at P.plat heights
+  function indDress(secs, sx, sz, gh, sh, yTop){ var K = K28, ns = secs.length;
+    for(var k = 0; k < ns; k++){ var y0 = gh + k*sh, cs = secs[k];
+      [-sx*0.28, sx*0.18].forEach(function(u){ var hh = H.near(cs, u, sz/2);
+        kd(hh, "icyl", K.pipe, u, y0 + sh/2, sz/2 + 0.75, 0.8, sh, 0.8);
+        kd(hh, "icyl", K.colD, u, y0 + 0.3, sz/2 + 0.75, 1.1, 0.25, 1.1);
+        kd(hh, "box", K.colD, u, y0 + sh*0.5, sz/2 + 0.3, 0.3, 0.3, 0.6); }); }
+    [24, 40, 54].forEach(function(py){ if(py > yTop - 1) return; var k = Math.min(ns - 1, Math.max(0, Math.floor((py - gh)/sh))), cs = secs[k], o = 1.3;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], L = (X ? sz : sx) + 2*o, hh = H.near(cs, X ? f[0]*sx/2 : 0, X ? 0 : f[1]*sz/2);
+        kd(hh, "box", K.grate, X ? f[0]*(sx/2 + o/2) : 0, py, X ? 0 : f[1]*(sz/2 + o/2), X ? o : L, 0.15, X ? L : o);
+        kd(hh, "box", K.rail, X ? f[0]*(sx/2 + o) : 0, py + 1.0, X ? 0 : f[1]*(sz/2 + o), X ? 0.08 : L, 0.08, X ? L : 0.08);
+        for(var r = 0; r <= 4; r++){ var u = -L/2 + r*L/4; kd(hh, "ibox", K.rail, X ? f[0]*(sx/2 + o) : u, py + 0.5, X ? u : f[1]*(sz/2 + o), 0.08, 1.0, 0.08); } }); }); }
+  // a round water tank on four legs on a flat roof (decor on the top decks td; y = the roof top, w = tank diameter)
+  function wtkTop(td, y, w){ var K = K28, t = H.near(td, 0, 0);
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(H.near(td, q[0], q[1]), "box", K.pipe, q[0]*w*0.3, y + 1.0, q[1]*w*0.3, 0.25, 2.0, 0.25); });
+    kd(t, "icyl", K.wt, 0, y + 2.0 + w*0.45, 0, w, w*0.9, w); kd(t, "cone", K.pipe, 0, y + 2.1 + w*0.9 + 0.35, 0, w + 0.2, 0.7, w + 0.2);
+    kd(t, "icyl", K.pipe, 0, y + 2.0 + w*0.3, 0, w + 0.1, 0.2, w + 0.1); }
+  // T1, T2: a round fuel tank on the ground. P.D diameter, P.h height (P.rh of it a low dome), P.ns stacked hidden core sections
+  // (inscribed squares, floors 1.. so no base rule: physics only), the drum, seams, a dome and a spiral stair as decor.
+  // TANK_D x the concrete density (a hollow steel / concrete shell holding fuel), hp x P.chp (default 2: 2 TNT on the bottom ring)
+  var TANK_D = 0.5;
+  MEMBERS.g7uTkCore = Object.assign({}, MEMBERS.g7uPtCore, { density:conD*TANK_D, hide:true, shatter:3.5 }); MATS.g7uTkCore = MATS.g7uPtCore;
+  // P.lite: a lighter shell (TANK_DL): the tank the tower lands on (a heavy one outweighs the tower's hidden core boxes, which then shatter on it)
+  var TANK_DL = 0.2;
+  MEMBERS.g7uTkCoreL = Object.assign({}, MEMBERS.g7uTkCore, { density:conD*TANK_DL }); MATS.g7uTkCoreL = MATS.g7uPtCore;
+  V5_PARTS.g7uFuelTank = function(P){
+    var n0 = blocks.length, D = P.D || 9.0, Ht = P.h || 16.0, ns = P.ns || 3, rH = P.rh || 2.0, bh = Ht - rH, s = D/Math.SQRT2, sh = bh/ns, y = 0, K = K28, secs = [];
+    var base = addBlock(0, -0.25, 0, D + 0.6, 0.5, D + 0.6, "base", {anchor:true}); kd(base, "cyl", K.padC, 0, 0.1, 0, D + 1.2, 0.2, D + 1.2);
+    for(var k = 0; k < ns; k++){ var c = mem(P.lite ? "g7uTkCoreL" : "g7uTkCore", 0, y + sh/2, 0, s - 0.02, sh - 0.02, s - 0.02, 1 + k, null, null, K.tank);
+      c.hp = c.hp0 = c.hp*(P.chp || 2); secs.push(c);
+      kd(c, "icyl", K.tank, 0, y + sh/2, 0, D, sh, D);
+      y += sh; kd(c, "icyl", K.tankB, 0, y - 0.15, 0, D + 0.16, 0.3, D + 0.16); }                                                       // seam band
+    var top = secs[ns - 1];
+    kd(top, "sph", K.tank, 0, bh - 0.05, 0, D - 0.1, 2*rH, D - 0.1);                                                                      // low dome
+    kd(top, "icyl", K.pipe, 0, bh + rH + 0.2, 0, 1.0, 0.5, 1.0);                                                                          // vent
+    // spiral stair (decor): treads round the drum, a rail post every 3rd tread
+    var nt = Math.max(8, Math.round(bh/0.75)), a0 = (P.a0 || 0)*Math.PI/180;
+    for(var t = 0; t < nt; t++){ var a = a0 + t*1.6*Math.PI/nt, yy = 0.4 + t*(bh - 0.8)/nt, hs = secs[Math.min(ns - 1, Math.floor(yy/sh))], R = D/2 + 0.45;
+      kd(hs, "ibox", K.stair, Math.sin(a)*R, yy, Math.cos(a)*R, 0.9, 0.12, 0.9, 0, a, 0);
+      if(t % 3 === 0) kd(hs, "ibox", K.rail, Math.sin(a)*(R + 0.42), yy + 0.5, Math.cos(a)*(R + 0.42), 0.06, 1.0, 0.06); }
+    bgSet(n0, P.bg || 341);
+    return { w:D + 1.2, d:D + 1.2 };
+  };
 
   // ==================================================================================================================
   // U12 · Tiered Pagoda (slot 12, U-83 / U-76: on the ground, brick + timber, normal level): a five-tier pagoda (cream plastered brick
