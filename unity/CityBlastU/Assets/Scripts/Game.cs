@@ -1211,7 +1211,7 @@ namespace CityBlast
             // TNT on it; it only starts a new double tap
             if (lesson1 && onCharge && charges.Exists(c => !c.fired)) return;
             if (m == null) { if (dbl) rig.ResetFraming(); return; }
-            SitOnLook(m, ref point, ref normal);   // U-110
+            if (!SitOnLook(ref m, ref point, ref normal)) return;   // U-110: a tap on empty air beside a hidden core places nothing
             Place(m, point, normal);
         }
 
@@ -1269,48 +1269,83 @@ namespace CityBlast
         // the line from the camera through the tap; (b) when that line misses the look (tap on the empty box corner), the first
         // visible face from the tap point toward the look's centre. The normal is that face's, turned toward where it was seen
         // from. No visible mesh found: unchanged. Player taps only; bench / bots (PlacePlan, BotBench) keep their exact points.
+        // FAIL 08c47617 (L22 shell, test-20261220-1625): a hidden core member that draws nothing itself (g7uShCore: 10 of 12
+        // cores have kd = [], the dome is drawn by 2 of them) was left as is -> TNT in the air up to 2.6 m. Such a member now
+        // looks at the drawn meshes of its own building (same bid, live, not anchor / keep): (a) camera line as above; (b) from
+        // the tap toward the member's own box centre (inside the shell); the TNT goes on the member that draws the face it
+        // lands on. Both miss -> the tap was on empty air beside the shape: false, nothing placed (web raycaster hits the mesh).
         readonly Dictionary<Mesh, Vector3[]> lookV = new Dictionary<Mesh, Vector3[]>();
         readonly Dictionary<Mesh, int[]> lookT = new Dictionary<Mesh, int[]>();
-        readonly List<MeshFilter> lookMf = new List<MeshFilter>();
+        readonly List<MeshFilter> lookMf = new List<MeshFilter>(), lookTmp = new List<MeshFilter>();
+        readonly List<Member> lookOwn = new List<Member>();
 
-        void SitOnLook(Member m, ref Vector3 point, ref Vector3 normal)
+        bool SitOnLook(ref Member m, ref Vector3 point, ref Vector3 normal)
         {
-            if (m == null || m.go == null || cam == null) return;
+            if (m == null || m.go == null || cam == null) return true;
             var col = m.go.GetComponent<Collider>();
             float span = col != null ? col.bounds.size.magnitude : 4f;
             Vector3 cp = cam.transform.position, d = point - cp;
             float dist = d.magnitude;
-            if (dist < 1e-3f) return;
-            Bounds lb; float t; Vector3 n;
-            if (!LookBounds(m, out lb)) return;
+            if (dist < 1e-3f) return true;
+            Bounds lb; float t; Vector3 n; int hi;
+            bool own = LookBounds(m, out lb);
+            if (!own)
+            {
+                if (!LookBuilding(m)) return true;   // nothing drawn in the whole building: as before
+                lb = col != null ? col.bounds : new Bounds(m.P, Vector3.one);
+            }
             var r1 = new Ray(cp, d / dist);
-            if (LookHit(r1, dist + span, out t, out n)) { point = r1.GetPoint(t); normal = n; return; }
+            if (LookHit(r1, dist + span, out t, out n, out hi)) { point = r1.GetPoint(t); normal = n; m = lookOwn[hi]; return true; }
             Vector3 toC = lb.center - point; float dc = toC.magnitude;
-            if (dc < 1e-3f) return;
+            if (dc < 1e-3f) return own;
             var r2 = new Ray(point, toC / dc);
-            if (LookHit(r2, dc + span, out t, out n)) { point = r2.GetPoint(t); normal = n; }
+            // a hidden core: only up to a little past its own centre (its shell covers it), never a far wall of the building
+            if (LookHit(r2, dc + (own ? span : 0.25f * span), out t, out n, out hi)) { point = r2.GetPoint(t); normal = n; m = lookOwn[hi]; return true; }
+            return own;
         }
 
-        // fills lookMf with the member's drawn meshes (enabled renderer, readable mesh); false when it has none
+        // adds the member's drawn meshes (enabled renderer, readable mesh) to lookMf / lookOwn; false when it has none
+        bool AddLook(Member m, ref Bounds b, ref bool any)
+        {
+            bool got = false;
+            m.go.GetComponentsInChildren(false, lookTmp);
+            foreach (var mf in lookTmp)
+            {
+                var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                if (mesh == null || !mesh.isReadable || mr == null || !mr.enabled) continue;
+                lookMf.Add(mf); lookOwn.Add(m); got = true;
+                if (!any) { b = mr.bounds; any = true; } else b.Encapsulate(mr.bounds);
+            }
+            return got;
+        }
+
+        // lookMf = the member's own drawn meshes; false when it has none
         bool LookBounds(Member m, out Bounds b)
         {
             b = new Bounds(); bool any = false;
-            m.go.GetComponentsInChildren(false, lookMf);
-            for (int i = lookMf.Count - 1; i >= 0; i--)
-            {
-                var mf = lookMf[i]; var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
-                if (mesh == null || !mesh.isReadable || mr == null || !mr.enabled) { lookMf.RemoveAt(i); continue; }
-                if (!any) { b = mr.bounds; any = true; } else b.Encapsulate(mr.bounds);
-            }
+            lookMf.Clear(); lookOwn.Clear();
+            return AddLook(m, ref b, ref any);
+        }
+
+        // lookMf = the drawn meshes of every live, placeable member of m's building (same bid); false when none draws anything
+        bool LookBuilding(Member m)
+        {
+            lookMf.Clear(); lookOwn.Clear();
+            if (string.IsNullOrEmpty(m.d.bid)) return false;
+            var b = new Bounds(); bool any = false;
+            foreach (var q in sim.blocks)
+                if (q != m && q.go != null && !q.dead && !q.anchor && !q.keep && q.d.bid == m.d.bid) AddLook(q, ref b, ref any);
             return any;
         }
 
-        // nearest hit of the world ray on the meshes in lookMf (two-sided), within maxD; n = the face normal, facing the ray
-        bool LookHit(Ray wr, float maxD, out float best, out Vector3 bestN)
+        // nearest hit of the world ray on the meshes in lookMf (two-sided), within maxD; n = the face normal, facing the ray;
+        // bestI = index in lookMf / lookOwn of the mesh hit
+        bool LookHit(Ray wr, float maxD, out float best, out Vector3 bestN, out int bestI)
         {
-            best = maxD; bestN = Vector3.zero; bool hit = false;
-            foreach (var mf in lookMf)
+            best = maxD; bestN = Vector3.zero; bestI = -1; bool hit = false;
+            for (int mi = 0; mi < lookMf.Count; mi++)
             {
+                var mf = lookMf[mi];
                 var mr = mf.GetComponent<MeshRenderer>(); float bd;
                 if (!mr.bounds.Contains(wr.origin) && (!mr.bounds.IntersectRay(wr, out bd) || bd > best)) continue;
                 var mesh = mf.sharedMesh;
@@ -1336,7 +1371,7 @@ namespace CityBlast
                     if (nw.sqrMagnitude < 1e-12f) continue;
                     nw.Normalize();
                     if (Vector3.Dot(nw, wr.direction) > 0f) nw = -nw;
-                    best = tt; bestN = nw; hit = true;
+                    best = tt; bestN = nw; bestI = mi; hit = true;
                 }
             }
             return hit;
