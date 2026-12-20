@@ -566,3 +566,4 @@
 2026-12-20 14:43 | claude | cg-good-20261220-143602-1192-22935 | pass | chấm PASS (unity/.loop/reports/test-20261220-1436.md)
 2026-12-20 14:5x | claude | U-107 | awaiting test | kiểm Unity code PREP (93c320ff): compile 0 lỗi; L25 1 TNT → 4/4 thùng nổ chuỗi; L1-5 P+B 5/5 Đ1; BotBench L25-28/34 g1 PASS; U-77h chờ Khai xem trước/sau mac-shots/u77h-demo/ (before-L20-ball-chip.png "+" / after-L20-ball-chip.png "1" / after-L19-net-chip.png, Net lưu Intro f=1); report research-20261220-u107-u77h-unity.md; MCP cuối lượt ok (CityBlastU duy nhất), Edit mode, Save 835 byte
 2026-12-20 14:5x | claude | U-107 | NEEDS_REVIEW | chưa có tiếng fuel_cookoff riêng (tạm boom 0.45): Lead chọn AudioMan (Claude) hay Gemini
+2026-12-20 14:54 | claude |  | done | unity: handoff U-107 + U-77h cho Gemini
