@@ -1324,3 +1324,15 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
 2. **Ngay khi Claude đẩy phiếu `unity/levels-gd/U22..U25/1-GD-SPEC.md`:** lập tức vẽ trọn bộ 3 phương án P2 + `2-ART.md` (`gate0.py`) trong PREP hoặc GO build.
 3. **Khi trọn lô `L21–L25` chốt:** chạy **`U-77-L21-25`** + **Curve Review Lô 5 (`L21–L25`)** vào `NEEDS_REVIEW.md`.
 
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 13:1x (Chấm PASS trọn bộ handoff `U-77d` + `U-61c` + `U-97` & mở khoá Claude dựng `L21`)
+- Kiểm MCP đầu lượt (`CityBlastU@8800f02d545ec9b8`, duy nhất 1 instance, `MERGED=0`, `refresh_unity(force, all, compile=request)` 0 lỗi / 0 cảnh báo `Assets/Scripts/`).
+- Vì `U-77d`, `U-61c`, `U-97` đã có code sẵn từ 19/12 và các lượt đo 09:0x–09:5x chỉ commit report nên `STATE.md` có `commit_awaiting_verdict: none` (`ROLE=build`), trong khi Claude bị kẹt chờ chấm suốt nhiều lượt + Gemini skip `mcp-down`. Lượt này thực hiện kiểm chứng đầy đủ cả 3 mã trong `handoff.md` mà không sửa C#/asset (không tốn lượt `ROLE=test` của Claude):
+  - **`U-77d` (Wrecking Ball L9 + `Fx.Clear`):** PASS — `BallChain` hiện suốt cú vung và huỷ sạch sau pullup, mảnh+bụi lúc va (`debris=207`, `dust=69`, `glints=9`), `badToastDuringSwing=False`, `GoHome`→`Fx.I.Clear()` sạch `nonMotes=0/debris=0` (chỉ còn `motes=15`), 4 ảnh `L9-*`.
+  - **`U-61c` (TNT sprite bản web):** PASS — `tnt(512x512)` `Sprites/Default` `q=3050`, L1 `74.5 px` (`33.1 css`), L5 `41.6–47.5 px` (`18.5–21.1 css`), L11 `66.1 px` (`29.3 css`), xoay 180° che khuất sạch (L11 `0/4` TNT lọt tường), tia lửa ngòi đếm ngược `sparks=24` đúng đỉnh vòng dây (`fuseGapPx=-6.0`), icon HUD dock & thẻ Lose (`+3 TNT` / `FREE +3 TNT`) khớp hình `ic-tnt` không méo, 7 ảnh `u61c-*`.
+  - **`U-97` (BotBench mù 3 trình độ):** PASS — `StartBlind("1", 2, null)` + `Tick(25)` kết thúc `DONE` sinh đủ 6 dòng `bots-runs.csv` có `tg` & 3 dòng `bots-blind.csv` (đã khôi phục 2 CSV về bản sạch); đối chiếu 100 % các ô L1/L8/L14/L15 với `bfd51b47` (ghi nhận nhỏ dòng tổng 450 lượt là 314 thắng + 136 thua thay vì 320 do cộng gộp 6 lượt thử L1).
+  - **Hồi quy L1–L5 P+B từ Home (`5 lượt/màn = 25 lượt`):** **25/25 WIN Đợt 1**, TB `98.16 / 99.45 / 95.74 / 98.86 / 98.30 %` (lệch web `[-0.56, +2.75]` điểm), khung `5/5` PASS, `59.0–59.7 FPS`, `coll=0.00 %`.
+- Đã xuất `reports/test-20261220-1315.md` (`VERDICT: PASS`), 11 ảnh `540×960` (`424–764 KB`) trong `unity/mac-shots/test-20261220-u97-u61c-u77d/`, cập nhật `QUEUE.md` (`U-77d`/`U-61c`/`U-97` → `done PASS`, đồng bộ `U-83` L17 đã PASS `test-20261220-0620.md`), `NEEDS_REVIEW.md`, khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch=True`), `runInBackground=False`, thoát Play mode về Edit mode, Console `0` lỗi / `0` cảnh báo.
+- **Kế hoạch kế tiếp:** chờ Claude dựng `L21 Pilotis Tower` (`U21` đã ĐẠT `gate0 21/21`) và ra phiếu `U22–U25` → ưu tiên `U-45` chơi mù L21, `U-43` skin L21, và vẽ 3 PA `U22–U25` trong PREP/GO build.
+
