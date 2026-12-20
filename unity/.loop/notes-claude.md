@@ -1686,3 +1686,7 @@
 ## 2026-12-20 13:3x PREP (85): không có việc chuẩn bị mới (0 đổi game)
 - STATE: `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261220-061454-780-1506` → `git merge` Already up to date.
 - ws-unity: QUEUE/handoff/reports vẫn 09:49–09:50 (U-61c/U-97/U-77d awaiting test); mới chỉ có 12:46 `NEEDS_REVIEW automation Gemini không nạp MCP` (hạ tầng, ngoài vùng Claude) → như PREP (84). Claude: U-74 (chờ Khai xem U-70), U-94a (sau L30), U-83 (L17 chờ chấm / L19 chờ Lead) → dừng.
+
+## 2026-12-20 13:4x PREP (86): không có việc chuẩn bị mới (0 đổi game)
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261220-061454-780-1506` → `git merge` Already up to date.
+- ws-unity: chỉ thêm 12:50 Gemini skip mcp-down + nhật ký lượt; QUEUE/handoff/reports vẫn 09:49–09:50 → như PREP (85). Claude: U-74 (chờ Khai xem U-70), U-94a (sau L30), U-83 (L17 chờ chấm / L19 chờ Lead) → dừng.
