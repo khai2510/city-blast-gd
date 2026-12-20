@@ -779,4 +779,33 @@ const U23 = {
   pad: { dx: 0, dz: 2, r: 19 },
   u42: { legs: ['G'], other: true, occInfo: 'L23: G z+ [0] / [1] hide behind the shop block B and the z- row behind the z+ row (by design: the lesson pair z+ [2] / [3] shows)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23 };
+// U-83 L24 Civic Steps (spec unity/levels-gd/U24, PA1; HARD, catalog U-99 #04 "weak side hidden, turn the camera" + #03 "a shield in
+// front"; 24 TNT). A 60 m concrete town-hall tower C on 3 x 4 concrete columns (10 x 14 m): its x+ front is a wide stone stair plinth S
+// (part of C, own bond group) over the x+ columns, its z+ / z- / x+ ground faces are walled (decor riding the columns), only the x- back
+// shows its four bare columns. Two NEIGHBOUR columns of one row in one blast tip it that way (stiff-tip reach 1.1, pierTnt 3 = 6 TNT:
+// the spec's "BaseRule n 3" does not exist on the web, as L22 F / L23). x- pair: it falls back across the two office blocks O1, O2 (an
+// alley between them lines up with the middle x- columns [1] / [2]); z+ pair (the side the opening view shows): it falls +z into the
+// empty street and O1 + O2 still stand (a near loss: they need their own TNT). C:x- floor 0 = the x- column row, z descending ([0] z+).
+const U24w1 = [['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 1], ['tnt', 'C:x-', 0, 2], ['tnt', 'C:x-', 0, 2], ['tnt', 'C:x-', 0, 2]];
+const U24o = (f, i) => [['tnt', f, 0, i], ['tnt', f, 0, i], ['tnt', f, 0, i]];
+const U24w2 = U24o('O1:x-', 0).concat(U24o('O1:x-', 1), U24o('O2:x-', 0), U24o('O2:x-', 1));
+const U24 = {
+  name: 'Civic Steps', bp: 'U24', slot: 24, tier: 'H', f: 9, kind: 'scene', hero: 'C,O1,O2', heroId: 'U-U24', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { C: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 3 }, O1: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
+    O2: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and stone, hard, weak side hidden: a 60 m concrete town-hall tower behind a stone stair plinth, walled on the faces you see; its bare columns are on the back, turn round, two neighbours there and it falls back across two office blocks',
+  parts: [
+    { id: 'C', kind: 'g7uPilotis', x: 3, z: 0, hx: 5.0, hz: 7.0, gh: 7.0, hs: 57.0, ns: 6, gx: 3, gz: 4, split: [1, 2], civic: 1, cor: 2.8, steps: [6.0, 9.0, 10.0, 3], bg0: 291 },
+    { id: 'O1', kind: 'g7uPilotis', x: -12.5, z: 0, hx: 3.5, hz: 3.5, gh: 4.5, hs: 18.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 301 },
+    { id: 'O2', kind: 'g7uPilotis', x: -9.0, z: 7.5, hx: 3.5, hz: 3.5, gh: 4.5, hs: 16.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 306 }
+  ],
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Not yet. Look round the back!',
+  ftip: 'The strong side faces you. Go round the back.',
+  sol: U24w1.concat(U24w2), solW: [U24w1, U24w2],
+  pad: { dx: -0.5, dz: 0, r: 19 },
+  u42: { legs: ['C'], other: true, occInfo: 'L24: the lesson columns are on the hidden x- back (turn the view, by design); the x+ row is under the stone steps' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24 };
