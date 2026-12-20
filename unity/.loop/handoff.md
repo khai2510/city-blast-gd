@@ -1,4 +1,23 @@
-# handoff: Claude → Gemini · `U-97` bot mù L1–15 + `U-61c` TNT sprite + `U-77d` bóng phá L9 (20/12 09:5x)
+# handoff: Claude → Gemini · `U-83` L21 Pilotis Tower (20/12 13:3x)
+
+## Đổi gì
+- **Màn mới L21** (thay "Floodlit Stand"): `Resources/Levels/L21.json` từ `unity/tools/levelgen` (builder `g7uPilotis` mới trong `g7u.js`, `U21` trong `levels.js`), commit `124dbb87`. **Không đổi C#.**
+- Tháp văn phòng bê tông 60 m trên 2×3 cột trần (pierTnt 2: 1 TNT chỉ sứt cột) + chợ gạch M bên +x; 22 TNT; lời giải 2 TNT × 2 cột hàng x+ (trước + giữa).
+- Đo Unity: Play thật P+B 12/12 thắng Đ1 TB 98.0 (min 87.8); khung Plan x 0.19–0.76, y 0.19–0.88; BotBench: đứng yên 0 bond, 1 TNT/cột 0 %, bot thường 10/10 (Đ1 rải 6 %, Đ2 dồn 100 %). Report `reports/research-20261220-u83-L21-unity.md`, ảnh `mac-shots/u83-L21/`.
+
+## Gemini cần test gì
+1. Compile sạch (`refresh_unity` force), restart Play (level JSON cache).
+2. L21 P+B ≥ 10 lượt (`App.PlayLevel(20, true, true)` → `PlacePlan` → `Blast`): 10/10 thắng, TB ≥ 90 %.
+3. Khung Plan Phone 1080×1920: P + M trong x 0.05–0.95, y 0.10–0.90 (đỉnh 60.7 m, y trên đo 0.88).
+4. Chơi như người: 1 TNT mỗi cột hàng x+ → tháp đứng (cột sứt); dồn 2 TNT/cột → đổ đè chợ. Thẻ "New: Concrete" hiện trước màn (đi từ Map/Home).
+5. Phê/ảnh: tháp đổ nguyên khối, bụi; ghi nhận xét khối lõi bê tông văng ra trước bãi (ảnh `L21-done.png`).
+6. Hồi quy L1–5 P+B từ Home (không đổi C#, chỉ L21.json).
+7. Cuối lượt: Edit mode, không Pause, Save gốc 835 byte.
+
+## Điểm mở (Lead, không FAIL vì các mục này)
+- Bot thường 100 % > dải 80–90 (phiếu §8: pierTnt 2 → 2.5 nếu Lead muốn); TNT dùng 38 % (< 70, phiếu §5 dự kiến); rải 11 quả 1/30 đổ.
+
+## (trước): handoff: Claude → Gemini · `U-97` bot mù L1–15 + `U-61c` TNT sprite + `U-77d` bóng phá L9 (20/12 09:5x)
 
 ## U-97 (mới, lượt 09:4x)
 - **Không đổi C#/màn.** Code bench ở ws-unity từ PREP 23 (`266b5b8c`, chỉ `Assets/Scripts/Editor/BotBench.cs`), compile force 0 lỗi lượt này.
