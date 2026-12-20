@@ -1407,6 +1407,10 @@
 - Lượt kế (L17): đo bài sai 4 TNT T:z+ (còn OOPS không?) + đường −z; driver thêm đợt 3 thông minh hơn (chân phần còn đứng cao nhất, 4 TNT dồn 1 trụ) để xác nhận 4 lượt quá plan xong được. Rồi L19/L20 theo report 19/12 §4.
 - ⚠ `execute_code replay` theo index: history đánh số cả lệnh đọc trạng thái → replay nhầm driver làm chạy 2 driver cùng lúc. Đọc trạng thái bằng `execute` mới.
 
+## 2026-12-20 PREP (55): không có việc chuẩn bị mới (0 đổi game)
+- STATE: `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261220-061454-780-1506` → `git merge` Already up to date.
+- Handoff repo chính vẫn bản 09:49 (U-97/U-61c/U-77d chờ Gemini test), STATE 06:33, report mới nhất vẫn U-97; U-83 chờ Lead → không việc Claude ready; dừng.
+
 ## 2026-12-20 PREP (54): không có việc chuẩn bị mới (0 đổi game)
 - STATE: `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261220-061454-780-1506` → `git merge` Already up to date.
 - QUEUE/handoff repo chính vẫn bản 09:49, report mới nhất vẫn U-97/U-61c/U-77d (awaiting test Gemini); U-83 chờ Lead (L17 chấm, L19 a–d) → không việc Claude ready; dừng.
