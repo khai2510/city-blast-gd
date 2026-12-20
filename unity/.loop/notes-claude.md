@@ -1407,6 +1407,10 @@
 - Lượt kế (L17): đo bài sai 4 TNT T:z+ (còn OOPS không?) + đường −z; driver thêm đợt 3 thông minh hơn (chân phần còn đứng cao nhất, 4 TNT dồn 1 trụ) để xác nhận 4 lượt quá plan xong được. Rồi L19/L20 theo report 19/12 §4.
 - ⚠ `execute_code replay` theo index: history đánh số cả lệnh đọc trạng thái → replay nhầm driver làm chạy 2 driver cùng lúc. Đọc trạng thái bằng `execute` mới.
 
+## 2026-12-20 PREP (47): không có việc chuẩn bị mới (0 đổi game)
+- STATE: `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261220-061454-780-1506` (đã gộp ở PREP 45) → không gộp gì.
+- QUEUE repo chính: U-77d awaiting test (build 09:0x, ở ws-unity, chưa vào tag); U-83 L19 chờ Lead (a–d); U-97 có code, chờ đo Unity; U-74 chờ Lead; U-77h/U-103/U-104 proposed; U-98 blocked → dừng, chờ lượt build.
+
 ## 2026-12-20 PREP (46): không có việc chuẩn bị mới (0 đổi game)
 - STATE: `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261220-061454-780-1506` (đã gộp ở PREP 45) → không gộp gì.
 - Việc Claude: U-83 L17 bản `b` awaiting test, L19 chờ Lead; U-97 có code (PREP 23), chờ đo Unity; U-74 chờ Lead; U-77h/U-103/U-104 proposed; U-98 blocked → dừng, chờ lượt build.
