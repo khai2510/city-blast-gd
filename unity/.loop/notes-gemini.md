@@ -1300,3 +1300,27 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
   - **4. Physics & GC:** `Physics.Simulate` đỉnh `3.31–6.63 ms` (L10 `6.63 ms` / `344` bodies / `788` bonds); code game `Update`/`LateUpdate` lúc idle `Plan` cấp phát **`0 B/khung`** (xác minh sạch); đỉnh GC mỗi lần thắng `875–1,502 KB` (`Overlays.Cleared()` chiếm `448.0 KB`), tổng `5.9–8.5 MB/màn` gây 1 nhịp Boehm GC `161.27 ms` ở L14.
 - Đã đề xuất 3 việc `proposed — cần Khai` (ưu tiên trước `U-84` sau L30) vào `QUEUE.md`: **`U-103`** (Claude — dọn rò GPU `Sim`/`Game`), **`U-104`** (Claude — gộp `kd` decor giảm `loadMs`), **`U-105`** (Gemini — cache `Hud.VigTex()`, giảm `SetPass`/bóng nền `CityBackdrop` & GC `Overlays.Cleared()`).
 - Khôi phục Save gốc byte-for-byte (`835` byte, `exactMatch=True`), `runInBackground=False`, thoát Play mode về Edit mode, `read_console` `0` lỗi / `0` cảnh báo.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 09:0x (`wt-gemini`, đã đồng bộ `cg-good-20261220-061454-780-1506`)
+
+## 1. Trạng thái đồng bộ & lý do không tạo commit C#/Asset trong PREP này
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` mới nhất **`cg-good-20261220-061454-780-1506`** (`19f1d83d`, gồm `U-77-L16-20`, R&D hiệu năng `research-20261220-0558.md` và L17 bản b `f285eebf` PASS; `STATE.md` có `commit_awaiting_verdict: none`, `consecutive_fails: 0`, 0 việc bị `blocked` trong `fails.tsv`). Không merge `ws-unity` trực tiếp, không gọi Unity MCP, không sửa file ngoài `.wt/gemini`.
+- Xác minh `python3 unity/tools/gate0.py all` → **`21/21` màn ĐẠT (`U1..U21`)**.
+- **Không sửa C#/Asset/`QUEUE.md`/`handoff.md` trong PREP này** để không gây xung đột và không tốn lượt `ROLE=test` của Claude trong lúc Claude dồn tốc dựng L21–L30:
+  - Mọi việc ưu tiên trước L30 của Gemini cho `L1–L20` + `U21` (`U-101`, `U-91`, `U-43`/`U-45`/`U-51`/`U-59` L1–L20, `U-77-L16-20`, Curve Review L1–L15 & L16–L20, `U-102`, `U-100a`, `U-92` visual, bản vẽ `U21`) đều đã **PASS**.
+  - `L21.json` trên mốc `cg-good` vẫn là `Floodlit Stand` cũ; chưa có phiếu `unity/levels-gd/U22..U25/1-GD-SPEC.md`.
+  - `U-85b` đang chờ Khai nghe demo; `U-77g`, `U-105`, `U-99a` đang `proposed — cần Khai`; `U-86` chờ Khai duyệt quyền MCP `peekaboo`; `U-16b`/`U-38`/`U-90`/`U-94` Bước 2 giữ đúng chỉ đạo để sau L30; hạn mức R&D ngày 20/12 đã đủ `2/2` (`curve-review-20261220-L16-20.md` + `research-20261220-0558.md`).
+
+## 2. Kiểm toán tĩnh sẵn sàng cho Lô 5 (`L21–L25`: Bê tông & Thùng đỏ)
+- **Tài nguyên thẻ & vật liệu (`Assets/Resources/UI/`):** đã đủ `100 %` (`card-concrete.png` `43.1 KB`, `card-barrels.png` `13.8 KB`, `tx-concrete.png`, `tx-pier.png`, `tx-stone.png`, `tx-brick.png`, `tx-wood.png`, `tx-glass.png`, `tx-hazard.png`) — `0` sprite thiếu cho màn L21 (`NEW: CONCRETE`, `NewCardFallbackLine == null` đã dọn ở `U-77c`) và L25 (`NEW: BARRELS`, ghi chú kiểm câu fallback `"Blast one to trigger a chain boom!"` trong `U-77-L21-25`).
+- **Tài nguyên hư hại kết cấu (`CityBackdrop.SyncStructuralDamage` & `Fx.cs`):** lớp vết nứt `_Crack` v2 và `Fx.MatClass.Concrete`/`Rc` đã sẵn sàng cho cột bê tông `L21 Pilotis Tower` (`pierTnt 2`).
+
+## 3. Kế hoạch lượt `GO ROLE=build` / `PREP` tiếp theo
+1. **Ngay khi Claude dựng xong `L21 Pilotis Tower` (và các màn tiếp `L22–L25`):**
+   - Ưu tiên 1: chạy **`U-45` chơi thử mù 3 trình độ** (`Gemini-moi`/`Gemini-thuong`/`Gemini-gioi`, 9 lượt/màn vào `metrics/runs.csv`) **trước** khi mở `L21.json` / báo cáo lời giải của Claude.
+   - Ưu tiên 2: làm **`U-43` skin + `U-51`/`U-59` chấm kiến trúc** (gộp tối đa 2 màn đã chốt gameplay/lượt theo luật `(A)`).
+2. **Ngay khi Claude đẩy phiếu `unity/levels-gd/U22..U25/1-GD-SPEC.md`:** lập tức vẽ trọn bộ 3 phương án P2 + `2-ART.md` (`gate0.py`) trong PREP hoặc GO build.
+3. **Khi trọn lô `L21–L25` chốt:** chạy **`U-77-L21-25`** + **Curve Review Lô 5 (`L21–L25`)** vào `NEEDS_REVIEW.md`.
+
