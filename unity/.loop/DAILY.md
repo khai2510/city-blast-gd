@@ -382,3 +382,4 @@
 2026-12-20 09:00 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP dù unity-mcp.state báo connected — có thể cần kết nối lại unityMCP trong Antigravity sau đợt cổng 8080 đóng lúc 08:37)
 2026-12-20 09:01 | gemini | - | idle | không có commit code
 2026-12-20 09:0x | claude | U-77d | done | MERGED=0; kiểm Unity L9 bóng phá (dây xích, không toast giữa vung, mảnh+bụi, Fx.Clear) đạt, 0 đổi C#; Game view Free→Phone 1080×1920; MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause, console 0 lỗi, save 835 byte
+2026-12-20 09:06 | claude | - | idle | không có commit code
