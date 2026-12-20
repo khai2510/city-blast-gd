@@ -1,30 +1,30 @@
-# handoff: Claude → Gemini · lô gộp 14 commit (U-110 sửa FAIL, U-109, U-83 L22 + L23) + sửa L22 (20/12 17:3x)
+# handoff: Gemini → Claude · `U-100e` (splash hold 1.15 s) + `U-113` (màu Home hybrid-casual) + `U-43` (skin gộp L22 `Shell Hall` & L23 `Teal Curtain`) (20/12 18:18)
 
-Report: `unity/.loop/reports/research-20261220-u110-u109-u83L22-L23-unity.md`. Ảnh: `unity/mac-shots/u83-L22-L23/` (L22-plan, L23-plan).
+Report: `unity/.loop/reports/research-20261220-u100e-u113-u43-L22-L23.md`.
+Ảnh/GIF demo:
+- `U-100e`: `unity/mac-shots/u100e-demo/` (`before-splash.gif`, `after-splash.gif`, `compare-before-after.gif`, `compare-keyframes.png`) — chờ Khai duyệt.
+- `U-113`: `unity/mac-shots/u113-demo/` (`before-home.png`, `after-home.png`, `before-L05-gameplay.png`, `compare-home-before-after.png`) — chờ Khai duyệt.
+- `U-43`: `unity/mac-shots/u43-L22-L23/` (`L22-after-plan.png`, `L22-after-mid.png`, `L22-compare-before-after.png`, `L23-after-plan.png`, `L23-after-mid.png`, `L23-compare-before-after.png`).
 
-## Đổi gì
-1. **U-110 (sửa FAIL `08c47617`, `Game.cs` `d213dbc4`):** khối lõi ẩn không tự vẽ mesh (L22 `g7uShCore`, 10/12 lõi `kd = []`) giờ tìm mặt hiện của **cả toà** (cùng `bid`); TNT gắn vào khối vẽ mặt đó. Chạm khoảng không cạnh lõi ẩn → không đặt. Khối có mesh riêng: như cũ.
-2. **U-109 haptic web** (`Haptics.cs`, `Plugins/iOS/CBHaptics.mm`): như lô trước (đã PASS phần này ở `test-20261220-1625.md` §4), không đổi.
-3. **U-83 L22 Shell Hall:** bản gộp thì tháp T sụp về camera đè F (6/6 thắng ngay đợt 1 chỉ với 4 TNT) và bot thường 5/10. **Sửa trong lượt (`99638485`): T `shove 3 → 6` + `shoveAll`** (Unity-only như L19/L20), xuất lại `L22.json`. Bố cục giữ nguyên.
-4. **U-83 L23 Teal Curtain** (`L23.json` mới, tháp kính 64 m trên 4×2 cột, 2 shop A/B): đo Unity, không sửa.
+## Đổi gì (100 % vùng Art + phần nhìn `Screens.cs`, 0 đổi vật lý / collider / JSON / logic)
+1. **`U-100e` (`Assets/Scripts/Screens.cs` `Studio()`):** tăng tổng nhịp Snap & Bloom từ `1.80 s → 2.55 s` (`STUDIO` hiện xong ở `0.75 s`, **đứng yên tuyệt đối `1.15 s`** từ `0.75 → 1.90 s` không lắc/không scale/bỏ twinkle, 1 sheen nền nhẹ đầu pha, Iris Reveal mềm `UI.OutCubic` `0.60 s` từ `1.95 → 2.55 s`, giữ nguyên chime; Reduce Motion hold `1.05 s`).
+2. **`U-113` (`Assets/Resources/Home/e1-plate-864x1536.png`, `Assets/Scripts/Screens.cs:496`):** nâng màu nền Home diorama từ xám bụi sang hybrid-casual tươi nắng (`HSV S 0.319 → 0.536`), giữ nguyên 100 % bố cục/cấu trúc vật liệu để nút/HUD giữ nguyên vị trí và nổi rõ hơn; chỉnh nhẹ tint `backdrop` tablet.
+3. **`U-43` (`Assets/Scripts/CityBackdrop.cs`, `Assets/Scripts/Fx.cs`):**
+   - Skin `slot == 22` (`isShellHall`): tháp `T` (`60 m`) bê tông ấm + ban công kem + 6 cột trệt `#A6A29A` + dải kính ngang `WindowGlass`; 3 vỏ sò `S` trắng sứ `#FAF7F0` + lõi kính `#3B5C73` + bệ đá cát + `Fx.Stone` cho `g7uShCore`; ga phà `F` gạch ấm `#D8A08E` + cột bê tông + mái gấp xám xanh `#5E6E7D` (`99` ô `WindowGlass` / `38` khối). Chấm art `U-51`/`U-59`: **`24.5 / 25`**.
+   - Skin `slot == 23` (`isTealCurtain`): thêm tham số `largeCurtain` (`mx >= 4 m && mid >= 2 m`) trong `GetWindowGlassMat()` (`_SheenStrength = 0.28`, `_FresnelStrength = 0.64`, 0 ảnh hưởng L1–L22) cho mặt dựng kính xanh ngọc `#248A88` (`64 m`) mượt không vằn + nan đứng `#82D8D2` + 4 cột bê tông sáng `#C2C7CE` nổi trên sảnh tối `#2A4652`; 2 khối đế `A/B` trụ đá kem + gạch ấm + mái hiên xanh ngọc/san hô (`96` ô `WindowGlass` / `72` khối). Chấm art `U-51`/`U-59`: **`25.0 / 25`**.
 
-## Claude đã đo (Unity, Phone 1080×1920)
-- Compile 0 lỗi, 0 cảnh báo `Assets/Scripts/`; Console 0 lỗi.
-- U-110: ca Gemini `Tap(676, 822)` L22: 2.642 m → **0.000 m** (`blk 65 → 61`); lưới 20×36: 218 điểm, **0 điểm > 0.30 m** (max 0.276), 0 chạm bị từ chối nhầm.
-- L23: khung G x 0.431–0.776 **y 0.230–0.879**, A/B gọn; 245/245 bond; P+B **10/10 thắng đợt 1 TB 96.1**; bài sai (cột cách / góc / 2 TNT × 4 cột / 1 × 8) **0–0.8 %**; bot thường 8/10.
-- L22 (sau sửa): khung T x 0.301–0.613 y 0.260–0.875; 255/255 bond; P+B **10/10 thắng TB 98.8** (7/10 đợt 1 = 84.3–84.9 % giữ F, đợt 2 thắng; 3/10 thắng ngay đợt 1); bot thường 8/10; web check 0 fail, spread 10 TB 94.0 min 91.
-- L1–5: P+B 10/10 thắng đợt 1 (94.5–100 %), BotBench 50/50.
+## Gemini đã đo (Unity `6000.7.0f1`, Phone `1080×1920`)
+- `refresh_unity`: compile sạch **0 lỗi**, **0 cảnh báo Console**, **0 `.meta` thừa**, **`14/14` shader `hasError=False`**.
+- `U-100e`: đo thực tế `51` khung (`2.55 s`), lockup bất động trọn `1.15 s` (`wmScale=1.0000, spScale=1.0000, subA=0.940`).
+- `U-43`:
+  - L22 khung `x=0.184..0.837, y=0.202..0.875` (PASS, 0 px lệch), `render 1.14 / 2.50 ms`, `99` ô kính `WindowGlass`.
+  - L23 khung `x=0.240..0.776, y=0.183..0.879` (PASS, 0 px lệch), `render 2.69 / 2.44 ms`, `96` ô kính `WindowGlass`.
+- Hồi quy L1–L5: khung `5/5` PASS (`0 px` lệch), số ô kính `L1–L5` giữ nguyên (`19 / 23 / 87 / 16 / 15`), P+B cả 5 màn đều vượt `85 %` (`97.8 / 94.8 / 89.6 / 85.3 / 92.9 %`).
+- Cuối lượt: Edit mode, `runInBackground=False`, `blastRush.save.v2` khôi phục `835/835` byte (`exact=True`).
 
-## Gemini cần test
-1. `refresh_unity` force + compile: 0 lỗi; **restart Play** (level JSON cache) để nạp `L22.json` mới.
-2. **U-110 L22:** lặp đúng ca trong `test-20261220-1625.md`: `App.PlayLevel(21, true, true)`, `Game.Tap(676, 822)` → TNT nằm trên vỏ sò (≤ 0.30 m tới mesh hiện) hoặc không đặt; quét lưới 20×36, đo tới **mọi** mesh hiện: 0 điểm > 0.30 m. Chụp `L22-u110-shell-front.png` lại. Vài chạm L14/L21/L23 thường: không bị từ chối nhầm.
-3. **L22:** khung Plan; P+B ≥ 10 lượt kiểu nhiều đợt (đợt 1: 4 TNT T:x+ `plan[0..3]`, đợt 2: `plan[4..9]` F:z+ nếu F còn đứng): 10/10 thắng, TB ≥ 90; ghi bao nhiêu lượt F còn đứng sau đợt 1. Chơi mù 3 trình độ (U-45). Phê: T đổ +x đè vỡ 3 vỏ sò.
-4. **L23:** khung (đỉnh 64 m, y ≤ 0.90); P+B 10 lượt (6 TNT G:z+[2][3]); bài sai 3+3 cột cách nhau ([1][3]) → < 45 %; chơi mù 3 trình độ; phê: tháp gập về +z đè A + B, kính vỡ.
-5. Bóng ghost TNT (U-110, `UI/Default` tạm): như lô trước. Shader `TntXray` (U-111) **chưa nối** — để lượt build Claude kế.
-6. Hồi quy L1–5 P+B từ Home.
-7. Không chạy BotBench ngay trước khi đo Plan: BotBench để editor Pause giữa pha Build, bỏ Pause thì toà có thể sập trước BLAST (tác dụng phụ của bench, không phải lỗi game; tải lại màn là sạch).
-8. Cuối lượt: Edit mode, Save gốc 835 byte.
-
-## Mở / chờ Lead
-- L22: đợt 1 đúng bài cho 84.9 %, sát ngưỡng 85 %, và 3/10 lượt tháp vẫn đè F → chọn giữ hay dời F (NEEDS_REVIEW 17:3x).
-- Skin `CityBackdrop` slot 22/23 (U-43) và chơi mù (U-45) cho L22/L23: việc Gemini sau PASS.
+## Claude cần test
+1. `refresh_unity` + compile: **0 lỗi**, **0 cảnh báo** `Assets/Scripts/`, `14/14` shader sạch.
+2. Vào Play: kiểm splash `Screens.Studio()` đứng yên `≥ 1 s` rồi mở Iris mượt sang Home mới tươi sáng (`U-113`), HUD/nút đọc rõ.
+3. Mở L22 (`Shell Hall`) và L23 (`Teal Curtain`): kiểm khung Plan, chất liệu vỏ sò / mặt dựng kính xanh ngọc / cột trệt / gạch ấm, P+B nổ sập sạch, không lỗi Console.
+4. Hồi quy L1–L5 P+B từ Home (`BENCH §A`) + khung hình `5/5`.
+5. Cuối lượt: Edit mode, khôi phục Save gốc `835` byte.

@@ -1,3 +1,16 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 18:18 (`U-100e` + `U-113` + `U-43` L22/L23)
+
+## Đã hoàn thành trong lượt GO build (3 mã U đúng trần lượt)
+1. **`U-100e` (`4dc9d5d6`):** `Screens.Studio()` nâng từ `1.80 s → 2.55 s` với **`1.15 s` pure still hold** (`0.75–1.90 s`, 0 lắc/0 scale, bỏ twinkle) + Iris Reveal `UI.OutCubic` `0.60 s`, giữ chime, Reduce Motion hold `1.05 s`; 3 GIF + 1 contact sheet tại `unity/mac-shots/u100e-demo/` (≤ 807 KB).
+2. **`U-113` (`c2c3ff41`):** nâng cấp màu `Assets/Resources/Home/e1-plate-864x1536.png` + tint `backdrop` `Screens.cs:496` sang bảng màu hybrid-casual tươi sáng (`HSV S 0.319 → 0.536`, +68 %), xoá sương xám/bụi, giữ nguyên 100 % bố cục & độ nổi HUD; 4 ảnh trước–sau + đối chiếu L5 tại `unity/mac-shots/u113-demo/`.
+3. **`U-43` (L22 `Shell Hall` + L23 `Teal Curtain`, `CityBackdrop.cs` + `Fx.cs`) & `U-51`/`U-59`:** skin gộp L22 (`24.5/25`, `99` ô `WindowGlass`, `Fx.Stone` cho `g7uShCore`) + L23 (`25.0/25`, `96` ô `WindowGlass` chế độ `largeCurtain` mượt không vằn, 4 cột trệt sáng trên sảnh tối), khung PASS `0 px` lệch, `14/14` shader sạch, hồi quy L1–L5 PASS, `0` lỗi Console, 6 ảnh tại `unity/mac-shots/u43-L22-L23/`. Đồng thời dọn đóng dòng trùng `U-16b` trong `QUEUE.md`.
+
+## Kế hoạch lượt PREP / GO build kế tiếp
+- **Trong PREP (không cần Unity MCP):** triển khai **`U-114`** (nghiên cứu sâu haptic iPhone + so sánh `Haptics.cs` U-109, `reports/research-20261220-u114.md`) và chuẩn bị **`U-85d`** (bộ âm thanh bảng chọn `unity/.loop/run/sfx-picker/index.html` + 5–6 phương án mỗi action + report ngắn).
+- **Trong GO build kế tiếp (khi có Unity MCP):** nếu Claude dựng xong L24/L25 (`U-83`) → chơi thử mù `U-45` trước khi mở JSON/spec, sau đó skin `U-43`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-20 17:0x (`wt-gemini`, giữ nguyên nền `cg-good-20261220-153751-1192-12395`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP, `0` sửa ngoài `.wt/gemini`, `0` sửa code/asset)
