@@ -1,3 +1,23 @@
+# notes-gemini — cập nhật PREP 2026-12-20 20:1x (`wt-gemini`, nền `cg-good-20261220-195455-1192-13977` — trọn bộ bản vẽ P2 `U26..U30` mở khoá Lô cuối `L26–L30`!)
+
+## 1. Đã hoàn thành trong PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/asset/QUEUE; `0` chép `1-GD-SPEC.md` để 0 xung đột gộp)
+- Đọc 5 phiếu mới của Claude (`unity/levels-gd/U26..U30/1-GD-SPEC.md`, vừa có ở `ws-unity` lúc 19:59) và hoàn thiện trọn bộ **3 phương án bản vẽ P2 + concept diorama + mặt đứng chuẩn tỷ lệ `1 m = 10.5 px` + mặt bằng `1 m = 14.0–14.5 px` + `2-ART.md`** cho cả **5 màn cuối tới mốc L30 (`U26..U30`)**:
+  - **`unity/levels-gd/U26/` (`Harbour Control` · Thường · Toà xanh):** 6 PNG (`80–823 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): tháp điều hành cảng 62 m buồng kính đua rộng `+1.5 m/bên` + radar + 2 kho container màu `K1/K2` + trạm y tế xanh `B` chữ thập trơn (`0` chữ). Kiểm bãi `Pad (0, 3) r = 19 m`: mọi góc `≤ 18.03 m` ✓.
+  - **`unity/levels-gd/U27/` (`Crown Exchange` · Thường · Vương miện lệch):** 6 PNG (`75–905 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): tháp giao dịch 64 m lưới cửa vuông + khối vương miện bê tông đặc đua lệch `+5 m` (bóng gầm đậm) + sảnh kính phẳng rộng `G` + nhà phụ `A`. Kiểm bãi `Pad (0, 3) r = 19 m`: mọi góc `≤ 18.44 m` ✓.
+  - **`unity/levels-gd/U28/` (`Tank Farm` · Khó · Thùng lõi & Bẫy):** 6 PNG (`75–879 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): tháp xử lý 62 m (2 ống đứng, 3 sàn lưới, 4 thùng lõi trong khoang) + nhà bơm gạch `W` 5 m có khe cửa lưới hé ánh đỏ (mặt ngoài cách thùng `4.1 m > 3.8 m`) + 2 bồn trụ tròn mái vòm thang xoắn `T1/T2` + bẫy `WT` (2 thùng lộ) cạnh nhà xanh `B`. Kiểm bãi `Pad (−1, 3) r = 20 m`: `≤ 18.74 m` ✓. *Lưu ý hình học cho Claude:* khe thực `B–WT` hiện `1.0 m` (nếu cần `2.5 m` như §4, dịch `WT` sang `x = −0.5`, vẫn trong bãi).
+  - **`unity/levels-gd/U29/` (`Car Park Tower` · Nghỉ · Sập bánh kếp):** 6 PNG (`73–815 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): tháp văn phòng thập niên 70 dải cửa băng ngang 60 m + nhà xe 6 sàn hở `18×11 m` chứa xe màu & đường dốc xoắn tròn + ki-ốt vé `V`. Kiểm bãi `Pad (−1, 2) r = 19 m`: `≤ 18.12 m` ✓.
+  - **`unity/levels-gd/U30/` (`Lift Bridge` · Boss · 2 tháp 2 hướng):** 6 PNG (`76–866 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): **vẽ đủ cả 2 mặt** — Mặt trước (`+X/+Z`: `T1` lộ cột + 4 thùng đỏ + xưởng `Y`, nhịp cầu `S` 14 m + dầm đỉnh 58 m, `T2` chân ốp đá kín, nhà xanh `B` dưới cầu) và Mặt sau `T2` (`−X`: xoay ¼ vòng lộ 3 cột trần + kho bến `Q`). **Phát hiện kiểm toán bãi cho Claude (`U-52`):** `Y (10, −8) 7×10` góc `(13.5, −13)` cách `Pad (−1, 1)` = **`20.16 m` (+0.16 m vượt `r = 20 m`)** → đề xuất dịch `Pad` sang `(−0.5, 1)` (`Y = 19.80 m`) hoặc dịch `Y` sang `x = 9.5` (`19.80 m`).
+- **Tổng:** **`30` PNG (`73–905 KB ≤ 1 MB`) + `5` `2-ART.md`** kiểm tự động khớp chuẩn `gate0.py` (`Phương án chọn` đủ 5/5, `0` tên thật/logo/đối thủ, `0` `1-GD-SPEC.md` trong `.wt/gemini`).
+
+## 2. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`)
+1. **Xác nhận Cổng 0 mở khoá `L26–L30` (ngay đầu lượt, ~1 phút):** chạy `python3 unity/tools/gate0.py all` xác nhận **`30/30` màn (`U1..U30`) ĐẠT** (`0` cảnh báo > 1 MB), `refresh_unity` (0 `.meta` vì `unity/levels-gd/` ngoài `Assets/`), cập nhật `QUEUE.md` & `handoff.md` báo Claude mở khoá dựng `L26–L30` (kèm 2 lưu ý hình học `U28` khe `B–WT` & `U30` bãi `Y +0.16 m`).
+2. **Khép trọn Lô 5 (`L21–L25`, theo kịch bản tĩnh bên dưới):**
+   - `U-45` chơi thử mù 3 trình độ `L22–L25` (`36` lượt vào `metrics/runs.csv`, làm TRƯỚC khi đọc JSON/spec `L22–L25`).
+   - `U-77-L21-25` Tester UX/UI Lô 5 (`1080×1920`, đọc ở `393 px`, `reports/uxtest-20261220-L21-25.md` + ảnh `mac-shots/uxtest-L21-25/` + `feedback.csv`).
+   - `Curve Review Lô 5 (L21–L25)` (`reports/curve-review-20261220-L21-25.md`).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-20 20:0x (`wt-gemini`, đồng bộ `cg-good-20261220-195455-1192-13977`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/asset/QUEUE)
