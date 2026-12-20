@@ -725,4 +725,31 @@ const U21 = {
   pad: { dx: 0, dz: -1, r: 18 },
   u42: { legs: ['P'], occInfo: 'L21: the x- column row hides behind the x+ row and the x+ back column behind the market, by design (lesson columns P:5 / P:6 show)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21 };
+// U-83 L22 Shell Hall (spec unity/levels-gd/U22, PA1; N, catalog U-99 #06 "two jobs, share the bombs"; 22 TNT, sample 10-12).
+// A 60 m concrete hotel slab T on 2 x 3 bare columns (pierTnt 2, as L21) tips +x onto a harbour hall S of three white sail shells; a
+// ferry terminal F stands apart on +z (concrete columns, brick body, sawtooth roof) and needs its own TNT: 3 on each of two neighbour
+// z+ columns (pierTnt 3; the spec's "BaseRule n 3" does not exist on the web: n is 1 or 2, so the 6-TNT cost is pierTnt 3 x 2 columns).
+// T:x+ floor 0 = the x+ column row, z descending: [0] front (z+), [1] middle. F:z+ floor 0 = the z+ column row, x ascending.
+const U22w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U22w2 = [['tnt', 'F:z+', 0, 1], ['tnt', 'F:z+', 0, 1], ['tnt', 'F:z+', 0, 1], ['tnt', 'F:z+', 0, 2], ['tnt', 'F:z+', 0, 2], ['tnt', 'F:z+', 0, 2]];
+const U22 = {
+  name: 'Shell Hall', bp: 'U22', slot: 22, tier: 'N', f: 9, kind: 'scene', hero: 'T,S,F', heroId: 'U-U22', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  wslv: 1,   // the web has an old level named "Shell Hall": its main/wslv.js tune (sol A:z+, two keep6 buildings) matches by name; 1 = skip it
+  base: { T: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 2 }, S: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    F: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and brick, normal, two jobs: a 60 m concrete hotel slab on bare columns tips onto a harbour hall of white sail shells; a ferry terminal apart needs its own TNT',
+  parts: [
+    { id: 'T', kind: 'g7uPilotis', x: -7, z: -4, hx: 4.5, hz: 6.5, gh: 6.0, hs: 58.7, ns: 6, bg0: 271, bal: 1 },
+    { id: 'S', kind: 'g7uShellHall', x: 8, z: -5, hx: 5.5, hz: 6.0, th: 4.0, bg: 273 },
+    { id: 'F', kind: 'g7uFerry', x: -4, z: 11.5, hx: 6.0, hz: 3.0, gh: 5.5, bh: 7.0, nx: 4, nt: 5, bg: 274 }
+  ],
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Save TNT for the ferry hall!',
+  ftip: 'Two jobs. Keep TNT for the ferry hall.',
+  sol: U22w1.concat(U22w2), solW: [U22w1, U22w2],
+  pad: { dx: 0, dz: 2, r: 19 },
+  u42: { legs: ['T', 'F'], other: true, occInfo: 'L22: T x- row hides behind its x+ row, F z- row behind its z+ row (by design)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22 };

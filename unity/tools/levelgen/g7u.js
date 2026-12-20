@@ -1177,18 +1177,20 @@
   MEMBERS.g7uPtCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_PT, hide:true, shatter:3.5 });
   MATS.g7uPtCore = MATS.concrete || MATS.bk;
   V5_PARTS.g7uPilotis = function(P){
-    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k;
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.bal ? K22 : K21;
     var sx = 2*hx, sz = 2*hz, nxc = 2, nzc = 3, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
-    var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", K21.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
+    var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", KP.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
     var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:2, nz:3, pw:P.pw || 1.4, mw:P.pw || 1.4, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"open",
-      split:[1, 1], dk:1.0, tp:K21.col, td:K21.colT });
-    g.piers.forEach(function(p){ kd(p, "box", K21.colT, p.spawn.x, gh - 1.25, p.spawn.z, 2*p.half[0] + 0.3, 0.5, 2*p.half[2] + 0.3);          // column head
-      kd(p, "box", K21.colD, p.spawn.x, 0.25, p.spawn.z, 2*p.half[0] + 0.2, 0.5, 2*p.half[2] + 0.2); });                                       // foot
-    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K21.lite, 0, gh - 0.5, 0, sx + 0.4, 1.0, sz + 0.4); });
+      split:[1, 1], dk:1.0, tp:KP.col, td:KP.colT });
+    g.piers.forEach(function(p){ kd(p, "box", KP.colT, p.spawn.x, gh - 1.25, p.spawn.z, 2*p.half[0] + 0.3, 0.5, 2*p.half[2] + 0.3);          // column head
+      kd(p, "box", KP.colD, p.spawn.x, 0.25, p.spawn.z, 2*p.half[0] + 0.2, 0.5, 2*p.half[2] + 0.2); });                                       // foot
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", KP.lite, 0, gh - 0.5, 0, sx + 0.4, 1.0, sz + 0.4); });
     var y = gh, secs = [];
     for(k = 0; k < ns; k++){ var cs = [];
-      for(var i = 0; i < nxc; i++) for(var j = 0; j < nzc; j++){ var q = mem("g7uPtCore", (i - (nxc - 1)/2)*cx, y + sh/2, (j - (nzc - 1)/2)*cz, cx - 0.02, sh - 0.02, cz - 0.02, 1 + k, null, null, K21.body);
+      for(var i = 0; i < nxc; i++) for(var j = 0; j < nzc; j++){ var q = mem("g7uPtCore", (i - (nxc - 1)/2)*cx, y + sh/2, (j - (nzc - 1)/2)*cz, cx - 0.02, sh - 0.02, cz - 0.02, 1 + k, null, null, KP.body);
         q.hp = q.hp0 = q.hp*chp; cs.push(q); }
+      // U-83 L22 (P.bal, the hotel slab): continuous balcony bands instead of the fin grid, see balF below
+      if(P.bal){ balF(cs, y, sh, sx, sz); secs.push(cs); y += sh; continue; }
       // skin: a concrete face slab with a deep brise-soleil grid (fins every bay, a sill band per floor) over blue glass
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, nb = Math.round(L/1.75);
         var hst = function(u){ return H.near(cs, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2); };
@@ -1200,6 +1202,13 @@
           kd(hst(0), "box", fl2 % 2 ? K21.body : K21.lite, X ? f[0]*(e + 0.32) : 0, fy, X ? 0 : f[1]*(e + 0.32), X ? 0.64 : L + 0.6, 0.4, X ? L + 0.6 : 0.64); } });   // sills
       secs.push(cs); y += sh; }
     var top = H.near(secs[ns - 1], 0, 0), rf = secs[ns - 1];
+    if(P.bal){   // L22 hotel roof: a flat slab, a parapet, a plant room and an EMPTY sign frame (no letters: no real names)
+      kd(top, "box", K22.balc, 0, y + 0.15, 0, sx + 1.0, 0.3, sz + 1.0); railRect(rf, 0, 0, y + 0.3, hx + 0.3, hz + 0.3, 2.0, K22.balc);
+      kd(top, "box", K22.col, -1.2, y + 1.0, -1.5, 4.2, 1.4, 6.0);
+      [-3.2, 3.2].forEach(function(u){ kd(H.near(rf, hx*0.5, u), "box", K22.col, hx*0.55, y + 1.9, u, 0.3, 3.5, 0.3); });                            // sign posts
+      kd(H.near(rf, hx*0.5, 0), "box", K22.sign, hx*0.55, y + 2.6, 0, 0.18, 2.0, 7.0);                                                             // blank panel
+      kd(H.near(rf, hx*0.5, 0), "box", K22.col, hx*0.55, y + 3.65, 0, 0.3, 0.16, 7.2); kd(H.near(rf, hx*0.5, 0), "box", K22.col, hx*0.55, y + 1.55, 0, 0.3, 0.16, 7.2);
+      bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }
     kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
     railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
     kd(top, "box", K21.colT, 0, y + 0.9, -0.8, 4.0, 1.2, 7.2);                                                                                    // plant room
@@ -1207,6 +1216,79 @@
     kd(top, "box", K21.hole, 2.2, y + 0.8, 3.6, 1.2, 1.0, 1.2);                                                                                   // vent
     bgSet(n0, bg0);
     return { w:sx + 2, d:sz + 2 };
+  };
+
+  // ==================================================================================================================
+  // U22 · Shell Hall (slot 22, U-83 lô L21-25: on the ground, concrete + brick, normal, catalog U-99 #06 "two jobs, share the bombs"):
+  // a 60 m concrete hotel slab T on bare columns (g7uPilotis P.bal: balcony bands), a harbour concert hall S with three white sail
+  // shells on a stone terrace on its +x side (T tips +x onto it), and a ferry terminal F (concrete ground columns, brick body, sawtooth
+  // roof) apart on +z: the player must keep TNT for F. Spec unity/levels-gd/U22 (PA1, 2-ART.md §2-3). No real names, no copied landmark.
+  // ==================================================================================================================
+  var K22 = { col:0xA8A49C, colD:0x8E8A82, colT:0xBDB8AE, body:0xD4D0C8, lite:0xE6E1D7, balc:0xECE8DF, glass:0x4A6B82, sign:0xF2EEE6,
+    shell:0xF6F3EC, shellD:0xE2DED4, sGlass:0x3B5C73, terr:0xC7BCA6, terrD:0xA99E88,
+    brick:0xC45B40, brickD:0x9E4A35, fcol:0x9CA3AF, fcolD:0x7F8792, froof:0x5E6E7D, froofD:0x4C5A67, fglass:0x6EA2C2 };
+  // T's floors: per storey a glass band, a balcony slab (0.45 m out) and its rail, all round; a plain end strip at each corner
+  function balF(cs, y, sh, sx, sz){
+    var nf = Math.max(1, Math.round(sh/3.1)), fh = sh/nf;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, h = H.near(cs, f[0]*sx/2, f[1]*sz/2);
+      for(var q = 0; q < nf; q++){ var fy = y + q*fh;
+        kd(h, "box", K22.glass, X ? f[0]*(e + 0.02) : 0, fy + fh*0.55, X ? 0 : f[1]*(e + 0.02), X ? 0.06 : L - 1.2, fh*0.5, X ? L - 1.2 : 0.06);
+        kd(h, "box", K22.balc, X ? f[0]*(e + 0.22) : 0, fy + 0.15, X ? 0 : f[1]*(e + 0.22), X ? 0.45 : L + 0.45, 0.25, X ? L + 0.45 : 0.45);
+        kd(h, "ibox", K22.col, X ? f[0]*(e + 0.42) : 0, fy + 0.95, X ? 0 : f[1]*(e + 0.42), X ? 0.06 : L + 0.4, 0.08, X ? L + 0.4 : 0.06); }
+      [-1, 1].forEach(function(s2){ kd(H.near(cs, X ? f[0]*sx/2 : s2*sx/2, X ? s2*sz/2 : f[1]*sz/2), "box", K22.body,
+        X ? f[0]*(e + 0.05) : s2*(L/2 - 0.3), y + sh/2, X ? s2*(L/2 - 0.3) : f[1]*(e + 0.05), X ? 0.1 : 0.6, sh, X ? 0.6 : 0.1); }); });
+  }
+  // S: a stone terrace storey (concrete, nx x nz piers, walls; weak-tip) and on its deck P.shells = [[x, z, h, w, d, lean]...] sail shells:
+  // each a stack of 2 x 2 hidden concrete cores (P.th -> h) wearing a white half-dome leaning +x (decor) with a dark glass half-dome
+  // inside. Light and brittle (CORE_SH): it is the slab's landing target, ~1/4 of the level.
+  var CORE_SH = 0.14;
+  MEMBERS.g7uShCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_SH, hide:true, shatter:3.0 });
+  MATS.g7uShCore = MATS.concrete || MATS.bk;
+  V5_PARTS.g7uShellHall = function(P){
+    var n0 = blocks.length, hx = P.hx || 5.5, hz = P.hz || 6.0, th = P.th || 4.0, bg = P.bg || 264, chp = P.chp || 2;
+    var base = addBlock(0, -0.25, 0, 2*hx + 0.6, 0.5, 2*hz + 0.6, "base", {anchor:true}); kd(base, "box", K22.terrD, 0, 0.12, 0, 2*hx + 1.4, 0.24, 2*hz + 1.4);
+    // the terrace walls are decor on the piers (openSkin): as cpan members the 4 m terrace stood whole under the fallen slab (S 46 % down)
+    var g = H.boxSt({ y0:0, h:th, hx:hx, hz:hz, nx:3, nz:3, pw:1.1, mw:0.9, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"open",
+      split:[2, 2], dk:0.5, tp:K22.terrD, td:K22.terr });
+    openSkin(g, K22.terr).forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1];
+      onF(w, "box", K22.terrD, 0, hh*0.42, L, 0.3, 0.1); onF(w, "box", K22.sGlass, 0, -hh*0.05, L*0.7, hh*0.45, 0.1); });
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*(P.dhp || 0.5); kd(d, "box", K22.shellD, d.spawn.x, th - 0.15, d.spawn.z, 2*d.half[0] + 0.2, 0.3, 2*d.half[2] + 0.2); });
+    railRect(g.decks, 0, 0, th, hx + 0.05, hz + 0.05, 2.0, K22.shell);
+    (P.shells || [[-1.5, 2.5, 20, 6.5, 6.0, 0.22], [1.5, -1.0, 17.5, 6.0, 5.5, 0.22], [3.5, -4.0, 14.5, 4.5, 4.0, 0.22]]).forEach(function(s, si){
+      var x = s[0], z = s[1], h = s[2] - th, w = s[3], d = s[4], lean = s[5], ns = h > 12 ? 3 : 2, sh = h/ns, top = null;
+      for(var k = 0; k < ns; k++){ var cw = w*(1 - 0.28*k/ns)*0.55, cd = d*(1 - 0.28*k/ns)*0.55;
+        for(var i = 0; i < 2; i++) for(var j = 0; j < 2; j++){ var q = mem("g7uShCore", x + (i - 0.5)*cw/2 + k*sh*Math.tan(lean)*0.5, th + k*sh + sh/2, z + (j - 0.5)*cd/2, cw/2 - 0.02, sh - 0.02, cd/2 - 0.02, 1 + k, null, null, K22.shell);
+          q.hp = q.hp0 = q.hp*chp; if(k === 0 && i === 0 && j === 0) top = q; if(k === ns - 1) top = q; } }
+      var base0 = H.near(blocks.slice(n0).filter(function(b){ return b.key === "g7uShCore"; }), x, z);
+      kq(base0, "dome", K22.shell, x + h*0.12, th + h/2, z, w, h, d, 0, 0, -lean);                                                                  // the sail
+      kq(base0, "dome", K22.sGlass, x + h*0.12 - 0.5, th + h*0.42, z, w*0.82, h*0.8, d*0.82, 0, 0, -lean);                                          // glass inside
+      kq(top, "box", K22.shellD, x + h*0.24, th + h*0.92, z, 0.5, 0.4, d*0.5, 0, 0, -lean); });                                                     // rib cap
+    if(P.bg !== 0) bgSet(n0, bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
+  };
+  // F: the ferry terminal, long along x: an open ground storey of P.nx x 2 concrete columns (P.gh high, pierTnt set in L.base), a heavy
+  // deck, a brick storey (P.bh) with long glass bands, a roof slab and P.nt sawtooth roof ridges (decor prisms, ridges along z) to ~16 m.
+  V5_PARTS.g7uFerry = function(P){
+    var n0 = blocks.length, hx = P.hx || 8.0, hz = P.hz || 3.5, gh = P.gh || 5.5, bh = P.bh || 7.0, nx = P.nx || 4, nt = P.nt || 5, bg = P.bg || 265;
+    var base = addBlock(0, -0.25, 0, 2*hx + 0.6, 0.5, 2*hz + 0.6, "base", {anchor:true}); kd(base, "box", K22.terrD, 0, 0.12, 0, 2*hx + 1.2, 0.24, 2*hz + 1.2);
+    var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:nx, nz:2, pw:P.pw || 1.2, mw:P.pw || 1.2, fl:0, MT:api.mat("concrete"), mat:"concrete", skin:"open",
+      split:[2, 1], dk:0.6, tp:K22.fcol, td:K22.fcolD });
+    g.piers.forEach(function(p){ kd(p, "box", K22.fcolD, p.spawn.x, 0.25, p.spawn.z, 2*p.half[0] + 0.2, 0.5, 2*p.half[2] + 0.2); });
+    g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; kd(d, "box", K22.fcolD, d.spawn.x, gh - 0.3, d.spawn.z, 2*d.half[0] + 0.3, 0.6, 2*d.half[2] + 0.3); });
+    var u = H.boxSt({ y0:gh, h:bh, hx:hx, hz:hz, nx:nx, nz:2, pw:0.9, mw:0.8, fl:1, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+      split:[2, 1], dk:0.5, tp:K22.brickD, td:K22.froofD, tw:K22.brick });
+    u.piers.forEach(function(p){ p.hp = p.hp0 = p.hp*4; }); u.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*3; });
+    u.walls.forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]), hh = 2*w.half[1], lng = w.a1face === "z+" || w.a1face === "z-";
+      onF(w, "box", K22.fcol, 0, hh*0.18, L, 0.18, 0.1);
+      onF(w, "box", K22.fglass, 0, lng ? hh*0.02 : hh*0.1, L*0.84, lng ? hh*0.34 : hh*0.4, 0.1);
+      if(lng) onF(w, "box", K22.fglass, 0, -hh*0.32, L*0.6, hh*0.16, 0.1); });
+    var y = gh + bh, tops = u.decks;
+    kd(H.near(tops, 0, 0), "box", K22.fcolD, 0, y + 0.1, 0, 2*hx + 0.6, 0.2, 2*hz + 0.6);
+    for(var t = 0; t < nt; t++){ var rx = -hx + (t + 0.5)*2*hx/nt, ht = (P.rh || 3.3), h = H.near(tops, rx, 0);
+      kq(h, "prism", t % 2 ? K22.froof : K22.froofD, rx, y + 0.2 + ht/2, 0, 2*hz + 0.4, ht, 2*hx/nt, Math.PI/2, 0, 0);                              // a sawtooth ridge along z
+      kd(h, "box", K22.fglass, rx - hx/nt + 0.06, y + 0.2 + ht*0.45, 0, 0.08, ht*0.7, 2*hz - 0.2); }                                               // its glazed face
+    bgSet(n0, bg);
+    return { w:2*hx + 2, d:2*hz + 2 };
   };
 
   // ==================================================================================================================
