@@ -846,36 +846,46 @@ const U25 = {
   pad: { dx: 0, dz: 2, r: 19 },
   u42: { legs: ['D', 'R'], other: true, occInfo: 'L25: the x- columns of D hide behind its x+ row (by design: the lesson pair and the drums show)' }
 };
-// U-83 L26 Harbour Control (spec unity/levels-gd/U26, PA1; N, catalog U-99 #05 "the blue building blocks the easy way" + #01 "stack TNT on
-// a concrete column"; 24 TNT, sample 17-19). A 62 m concrete harbour control tower H on 2 x 2 bare concrete columns (9 m, pierTnt 2, as
-// L21 / L25) with a glass control cab 1.5 m wider than the shaft each side (one light member: top-heavy, falls cleanly) tips +x onto two
-// container sheds K1, K2 (flat roofs with shipping containers: light members that score and fly). A blue first-aid post B (keep6) stands
-// apart on +z (gap 10 m to H): the z+ pair (2 TNT x 2 columns) drops the tower onto it (OOPS); one TNT on one z+ column only chips it.
-// H:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-. K2:z+ floor 0 = K2's z+ corner piers, x ascending.
+// U-83 L26 Harbour Control (spec unity/levels-gd/U26, PA a; N, catalog U-99 #05 "a blue building blocks the easy way" + #01 "stack TNT
+// on a concrete column"; 24 TNT, sample 17-19). A 62 m concrete harbour control tower H (g7uPilotis P.harb: 9 x 8 m on 2 x 2 bare
+// concrete columns 8 m high, pierTnt 2 as L21 / L25 without drums, a glass cab wider than the shaft on top) tips +x onto the container
+// warehouse K1; K2 (+x +z) takes its own TNT; a blue clinic B (keep6, hospital) stands behind H on +z: two x+ columns = the right way,
+// two z+ columns = it falls on the clinic (OOPS). H:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-.
+// Off the spec (Lead to know): the containers on K1 / K2 are decor riding the roof decks (not light physical blocks); K1 (9.5, -1.25)
+// 9 x 4.5 brittle and K2 (9.5, -8.5) 8 x 5 sit under the 45° sight lines of H's x+ columns (the spec plan hid both lesson columns:
+// occ45 'web' 1/4), so K2 is behind K1 (-z) and H lands on K1 and the near half of K2; pad (-0.5, 3.5) r 20, B (-8.5, 17) (21/12, below).
+// Web: wave 1 82.6 % (K2 standing), wave 2 93.1; spread 20 avg 94.5 min 85.1; z+ 2+2 OOPS; 1 TNT z+ 0 %, no OOPS.
+// 20/12 BUILD 22:xx (Unity): shove 3 -> the shaft broke round its feet and core pieces flew back ~17 m/s onto B (P+B 4/10, 6 OOPS;
+// core hp x3 did not help). shove 6 + shoveAll (Unity-only, as L17 / L22): P+B 10/10 win in wave 1 (avg 97.6, B 0 %), z+ 2+2 OOPS
+// 5/5, 1 TNT z+ 0 % / no OOPS 5/5. Unity is easier than web in wave 1 (H takes K2 too): the "keep TNT for K2" beat is web-only.
+// 21/12 BUILD (FAIL test-20261220-2250: 5/30 OOPS on the right plan): the tower falls +x with a drift toward B, and a quarter of
+// the core (section at 22 m) bounces back onto B's +x corner. B (-6, 14.5) -> (-6, 17.5): 5/46 OOPS; -> (-8.5, 17) (out of the fall
+// path, pad (-0.5, 3.5) r 20): 1/30; + shove 6 -> 8 (the tower lands farther +x): the right plan 0 OOPS (see research-20261221-u83-L26).
 const U26w1 = [['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:x+', 0, 1]];
-const U26w2 = [['tnt', 'K2:z+', 0, 0], ['tnt', 'K2:z+', 0, 0], ['tnt', 'K2:z+', 0, 1], ['tnt', 'K2:z+', 0, 1]];
+const U26w2 = [['tnt', 'K2:x+', 0, 0], ['tnt', 'K2:x+', 0, 0], ['tnt', 'K2:x+', 0, 1], ['tnt', 'K2:x+', 0, 1]];
 const U26 = {
   name: 'Harbour Control', bp: 'U26', slot: 26, tier: 'N', f: 9, kind: 'scene', hero: 'H,K1,K2', heroId: 'U-U26', teaches: '',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
-  base: { H: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 2 }, K1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+  wslv: 1,
+  base: { H: { preset: 'stiff-tip', reach: 1.1, shove: 8, shoveAll: 1, pierTnt: 2 }, K1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     K2: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
-  pattern: 'ground, concrete and glass, normal, blue building: a 62 m concrete harbour control tower with a wide glass cab on bare columns, two container sheds on its right, a blue first-aid post in front; stack TNT on the right columns and it lies down on the sheds',
+  pattern: 'ground, concrete, normal, blue building: a 62 m concrete harbour control tower with a glass cab on bare columns, two container warehouses on its right and a blue clinic behind it; two TNT on each right column and it lies down on the warehouses, never back onto the clinic',
   parts: [
-    { id: 'H', kind: 'g7uPilotis', x: -6, z: -7.25, hx: 4.5, hz: 4.0, gh: 9.0, hs: 54.0, ns: 5, gx: 3, gz: 3, pw: 1.6, harb: 1, ov: 1.5, ch: 7.0, bg0: 321 },
-    { id: 'K1', kind: 'g7uBrickHouse', x: 7, z: -8.5, hx: 5.0, hz: 3.75, fh: 4.5, ns: 2, flat: 1, bg: 326, tw: 0xCBD5E1, pc: 0x94A3B8,
-      ctr: [[-2.0, -1.5, 6.0, 2.4, 0xEF4444, 2, 0x2563EB], [-2.0, 1.2, 6.0, 2.4, 0xF59E0B, 2, 0x0D9488], [3.4, -0.5, 2.4, 6.0, 0x2563EB, 1]] },
-    { id: 'K2', kind: 'g7uBrickHouse', x: 4, z: 9.75, hx: 3.0, hz: 3.0, fh: 4.5, ns: 3, flat: 1, bg: 327, tw: 0xD6D3D1, pc: 0x94A3B8,
-      ctr: [[0, -1.3, 5.6, 2.4, 0x0D9488, 1], [0, 1.3, 5.6, 2.4, 0xEF4444, 1]] }
+    { id: 'H', kind: 'g7uPilotis', x: -7, z: -2, hx: 4.5, hz: 4.0, gh: 8.0, hs: 54.0, ns: 5, gx: 2, gz: 2, pw: 1.8, harb: 1, cab: [1.5, 5.5], bg0: 321 },
+    { id: 'K1', kind: 'g7uBrickHouse', brittle: 1, x: 9.5, z: -1.25, hx: 4.5, hz: 2.25, fh: 4.5, ns: 3, flat: 1, bg: 326, tw: 0xB8B2A6, pc: 0xD6D1C6,
+      cont: [[-1.4, -0.6, 0, 0, 1], [1.4, -0.6, 1, 0, 1], [-1.4, -0.6, 2, 1, 1], [3.1, 0, 3, 0, 1]] },
+    { id: 'K2', kind: 'g7uBrickHouse', x: 9.5, z: -8.5, hx: 4.0, hz: 2.5, fh: 4.0, ns: 3, flat: 1, bg: 327, tw: 0xA9B4BC, pc: 0xD6D1C6,
+      cont: [[-1.3, 0, 1, 0, 1], [1.3, 0, 2, 0, 1], [0, 0, 4, 1, 1]] }
   ],
-  keeps: [{ kind: 'keep6', x: -7, z: 12.5, floors: 3, cx: 3, cz: 2, name: 'the hospital', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
-  keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
+  keeps: [{ kind: 'keep6', x: -8.5, z: 17, floors: 3, cx: 4, cz: 2, name: 'the clinic', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keep: { name: 'the clinic', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower on the sheds!',
   ftip: 'Drop the tower on the sheds, not the blue clinic.',
   sol: U26w1.concat(U26w2), solW: [U26w1, U26w2],
-  pad: { dx: 0, dz: 0, r: 19 },
-  u42: { legs: ['H'], wrong: ['H'], other: true, occInfo: 'L26: H x- row hides behind its x+ row and the x+ back column [2] behind K1 (by design: the lesson pair x+ [0] / [1] shows)' }
+  pad: { dx: -0.5, dz: 3.5, r: 20 },
+  u42: { legs: ['H'], wrong: ['H'], other: true, occInfo: 'L26: the x- columns of H hide behind its x+ row (by design: the lesson pair x+ shows)' }
 };
 // U-83 L27 Crown Exchange (spec unity/levels-gd/U27, PA1; N, catalog U-99 #08 "a big light block in front vs a small core" + #11 "a heavy
 // top off centre"; 24 TNT, sample 17-19; no blue building: L26 just had one). A 64 m concrete exchange tower X on 2 x 2 bare concrete

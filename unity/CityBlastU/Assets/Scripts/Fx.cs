@@ -1089,19 +1089,27 @@ namespace CityBlast
         MatClass Classify(Member m)
         {
             if (m == null) return MatClass.Concrete;
-            if (m.def != null && (m.def.key == "g7uBkCore" || m.def.key == "g7uCsCore"))
+            if (m.def != null)
             {
-                if (simRef == null) RefreshSceneRefs();
-                if (simRef != null && simRef.L != null && simRef.L.name != null)
+                string dk = m.def.key ?? "";
+                if (dk == "g7uBkCore" || dk == "g7uCsCore" || dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "bk" || dk == "bkw" || dk == "a1mdB")
                 {
-                    if (m.def.key == "g7uBkCore" && simRef.L.slot == 8
-                        && simRef.L.name.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0)
-                        return MatClass.Brick;
-                    if (m.def.key == "g7uCsCore" && ((simRef.L.slot == 18
-                        && simRef.L.name.IndexOf("Gate", System.StringComparison.OrdinalIgnoreCase) >= 0)
-                        || (simRef.L.slot == 20
-                        && simRef.L.name.IndexOf("Minster", System.StringComparison.OrdinalIgnoreCase) >= 0)))
-                        return MatClass.Stone;
+                    if (simRef == null) RefreshSceneRefs();
+                    if (simRef != null && simRef.L != null && simRef.L.name != null)
+                    {
+                        if (dk == "g7uBkCore" && simRef.L.slot == 8
+                            && simRef.L.name.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                            return MatClass.Brick;
+                        if (dk == "g7uCsCore" && ((simRef.L.slot == 18
+                            && simRef.L.name.IndexOf("Gate", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                            || (simRef.L.slot == 20
+                            && simRef.L.name.IndexOf("Minster", System.StringComparison.OrdinalIgnoreCase) >= 0)))
+                            return MatClass.Stone;
+                        if (simRef.L.slot == 26
+                            && simRef.L.name.IndexOf("Harbour", System.StringComparison.OrdinalIgnoreCase) >= 0
+                            && (dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "bk" || dk == "bkw" || dk == "a1mdB"))
+                            return MatClass.Concrete;
+                    }
                 }
             }
             return Classify(m.def);

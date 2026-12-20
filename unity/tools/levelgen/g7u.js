@@ -540,7 +540,7 @@
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(q){ var X = !!q[0]; kd(H.near(td, q[0]*hx, q[1]*hz), "box", pc, q[0]*(hx + 0.1), y + 0.7, q[1]*(hz + 0.1), X ? 0.3 : 2*hx + 0.5, 0.8, X ? 2*hz + 0.5 : 0.3); });
       if(P.wtk) wtkTop(td, y, P.wtk);   // U-83 L28 (water tower WT): a round tank on legs on the roof (decor)
       drums(P);
-      if(P.ctr) ctrs(P, y, ns);   // U-83 L26: shipping containers (light members) on the roof instead of the two plant boxes
+      if(P.cont) contStack(td, y, P);   // U-83 L26 (container warehouses K1 / K2): stacked containers instead of the plant boxes
       else if(!P.wtk){ kd(H.near(td, -hx*0.4, -hz*0.3), "box", 0x9CA3AF, -hx*0.4, y + 0.9, -hz*0.3, 2.2, 1.2, 1.6); kd(H.near(td, hx*0.35, -hz*0.4), "box", 0x9CA3AF, hx*0.35, y + 0.7, -hz*0.4, 1.4, 0.8, 1.4); }
       if(P.bg) bgSet(n0, P.bg);
       return { w:2*hx + 2, d:2*hz + 2 }; }
@@ -1244,7 +1244,7 @@
     if(P.office){ civicCrown(rf, y, sx, sz, 1.2, K24o); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }
     if(P.tram){ tramCrown(rf, y, sx, sz, P.tank || [6.2, 8.0]); bgSet(n0, bg0); drums(P); return { w:sx + 2, d:sz + 2 }; }   // U-83 L25
     if(P.xch){ xchCrown(rf, y, sx, sz, P, ns + 1); bgSet(n0, bg0); return { w:sx + (P.ov != null ? P.ov : 5.0) + 2, d:sz + 2 }; }   // U-83 L27
-    if(P.harb){ harbCrown(rf, y, sx, sz, P, ns + 1); bgSet(n0, bg0); var ov2 = P.ov != null ? P.ov : 1.5; return { w:sx + 2*ov2 + 1, d:sz + 2*ov2 + 1 }; }   // U-83 L26
+    if(P.harb){ harbCrown(rf, y, sx, sz, P.cab || [1.5, 5.5]); bgSet(n0, bg0); return { w:sx + 2 + 2*(P.cab ? P.cab[0] : 1.5), d:sz + 2 + 2*(P.cab ? P.cab[0] : 1.5) }; }   // U-83 L26
     if(P.ind){ indDress(secs, sx, sz, gh, sh, y); drums(P); }   // U-83 L28: standpipes, grating platforms, the drums in the column bay
     kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
     railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
@@ -1448,47 +1448,32 @@
     for(var r = 0; r < 8; r++) kd(top, "ibox", K.band, tw/2 + 0.25, y1 + (r + 0.5)*th/8, 0, 0.08, 0.06, 0.6); }
 
   // ==================================================================================================================
-  // U26 · Harbour Control (slot 26, U-83 lô L26-30: on the ground, concrete + glass + a blue building, normal, catalog U-99 #05 "the blue
-  // building blocks the easy way" + #01 "stack TNT on a concrete column"): a 62 m concrete harbour control tower H (g7uPilotis P.harb:
-  // 9 x 8 m on 2 x 2 bare concrete columns 9 m high, fin grid, a glass control cab 1.5 m wider than the shaft each side on top, a radar
-  // mast) tips +x onto two container sheds K1, K2 (g7uBrickHouse P.flat + P.ctr: shipping containers on the roof are light members that
-  // count for the score and fly when the tower lands); a blue first-aid post B (keep6) stands apart on +z. Spec unity/levels-gd/U26 (PA1).
-  // No real names, no copied landmark, no letters (a plain white cross on B is the web keep6 dress).
+  // U26 · Harbour Control (slot 26, U-83 lô L26-30: on the ground, concrete, normal, catalog U-99 #05 "a blue building blocks the easy
+  // way" + #01 "stack TNT on a concrete column"): a 62 m concrete harbour control tower H (g7uPilotis P.harb: 9 x 8 m on 2 x 2 bare
+  // concrete columns, the fin grid, a glass control cab wider than the shaft on top, a radar mast) beside two container warehouses
+  // K1 / K2 on +x (g7uBrickHouse P.flat + P.cont: stacked containers on the flat roof) and a blue clinic (keep6) behind it on +z.
+  // Spec unity/levels-gd/U26 (PA a). The cab and the containers are decor riding the top deck / the roof decks (the spec's light
+  // physical containers: off for now, see levels.js). No real names, no copied landmark.
   // ==================================================================================================================
-  var K26 = { col:0x94A3B8, colD:0x64748B, colT:0xA9B4C4, body:0xCBD5E1, lite:0xE2E8F0, hole:0x334155, glass:0x38BDF8, glassD:0x0369A1,
-    mast:0x475569, dish:0xF1F5F9, red:0xEF4444, blue:0x2563EB, gold:0xF59E0B, teal:0x0D9488, rib:0x1F2937 };
-  // the cab is a hollow glass room: one light member (so the tower is top-heavy and falls cleanly, spec §5), the glass is decor
-  MEMBERS.g7uHbCab = Object.assign({}, MEMBERS.g7uPtCore, { density:conD*0.10, hide:true, shatter:3.5 }); MATS.g7uHbCab = MATS.g7uPtCore;
-  // shipping containers on the shed roofs: hollow steel boxes (light, weak, they break off and fly), members so they score
-  MEMBERS.g7uCtr = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:220, hp:60, armor:0, shatter:4, hide:false }); MATS.g7uCtr = MATS.bk || MATS.concrete;
-  // the cab on the shaft top (rf = the top core section, y = its top): ov = overhang each side, ch = cab height; a radar mast + dish
-  function harbCrown(rf, y, sx, sz, P, fl){ var ov = P.ov != null ? P.ov : 1.5, ch = P.ch || 6.0, wx = sx + 2*ov, wz = sz + 2*ov, K = K26;
-    var cab = mem("g7uHbCab", 0, y + ch/2, 0, wx - 0.02, ch - 0.02, wz - 0.02, fl, null, null, K.body);
-    cab.hp = cab.hp0 = cab.hp*(P.chp || 8);
-    kd(cab, "box", K.lite, 0, y + 0.3, 0, wx + 0.3, 0.6, wz + 0.3);                                                                   // floor slab edge
-    kd(cab, "box", K.colD, 0, y - 0.6, 0, sx + 0.6, 1.2, sz + 0.6);                                                                    // the neck under the overhang
-    // the glass: each face leans out (the top wider than the bottom), mullions every ~1.6 m, a dark sill band
-    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? wx : wz)/2, L = X ? wz : wx, s = X ? f[0] : f[1], tl = 0.16;
-      kq(cab, "box", K.glass, X ? s*(e + 0.15) : 0, y + 0.6 + (ch - 1.4)/2, X ? 0 : s*(e + 0.15), X ? 0.1 : L, ch - 1.4, X ? L : 0.1, 0, X ? 0 : s*tl, X ? -s*tl : 0);
-      kd(cab, "box", K.glassD, X ? s*(e + 0.05) : 0, y + 0.9, X ? 0 : s*(e + 0.05), X ? 0.2 : L + 0.2, 0.5, X ? L + 0.2 : 0.2);
-      var nm = Math.max(3, Math.round(L/1.6));
-      for(var m = 0; m <= nm; m++){ var u = -L/2 + m*L/nm;
-        kq(cab, "ibox", K.rib, X ? s*(e + 0.22) : u, y + 0.6 + (ch - 1.4)/2, X ? u : s*(e + 0.22), 0.12, ch - 1.4, 0.12, 0, X ? 0 : s*tl, X ? -s*tl : 0); } });
-    kd(cab, "box", K.lite, 0, y + ch - 0.4, 0, wx + 0.8, 0.8, wz + 0.8);                                                               // the roof lid (overhangs the glass)
-    kd(cab, "box", K.colT, -1.2, y + ch + 0.6, -1.0, 3.0, 1.2, 3.0);                                                                   // plant box
-    kd(cab, "icyl", K.mast, 1.2, y + ch + 2.2, 0.8, 0.3, 4.4, 0.3);                                                                    // radar mast (4 m)
-    kd(cab, "box", K.dish, 1.2, y + ch + 4.5, 0.8, 4.2, 0.5, 0.5); kd(cab, "box", K.mast, 1.2, y + ch + 4.5, 0.8, 0.5, 0.7, 0.7);       // the radar bar (still)
-    kd(cab, "sph", K.red, -1.2, y + ch + 1.45, -1.0, 0.35, 0.35, 0.35);                                                                // warning light
-    return cab; }
-  // P.ctr = [[x, z, lx, lz, colour, tiers, colour2], ...] (part frame): containers stacked on the flat roof deck (y0 = its top), each tier
-  // a member 2.5 m high; ribs (decor) on the long faces, a door end on the short +x / -x faces
-  function ctrs(P, y0, fl){ (P.ctr || []).forEach(function(c){ var X = c[2] >= c[3], L = X ? c[2] : c[3], W = X ? c[3] : c[2];
-    for(var t = 0; t < (c[5] || 1); t++){ var cy = y0 + 1.25 + t*2.5, col = t % 2 && c[6] != null ? c[6] : c[4];
-      var b = mem("g7uCtr", c[0], cy, c[1], c[2] - 0.04, 2.49, c[3] - 0.04, fl + t, null, null, col);
-      var nr = Math.max(3, Math.round(L/0.9));
-      for(var r = 1; r < nr; r++){ var u = -L/2 + r*L/nr;
-        [1, -1].forEach(function(s){ kd(b, "ibox", K26.rib, c[0] + (X ? u : s*(W/2 + 0.02)), cy, c[1] + (X ? s*(W/2 + 0.02) : u), X ? 0.08 : 0.05, 2.3, X ? 0.05 : 0.08); }); }
-      kd(b, "box", K26.rib, c[0], cy + 1.25, c[1], c[2] + 0.06, 0.08, c[3] + 0.06); } }); }
+  var K26 = { cab:0x5B8FB0, cabD:0x2F4F66, frame:0xE6E1D7, mast:0x6B7280, radar:0xF1F5F9, red:0xD9473A,
+    cont:[0xC8473A, 0x2F7DB5, 0xE0A93A, 0x3F9A6B, 0xD9733A] };
+  // the cab: a deck slab overhanging the shaft by c[0] each side, a sloped-look glass box c[1] high (dark lower band, glass, white
+  // mullions), a roof slab, then a radar mast with a bar antenna (all decor on the top section, it falls with the shaft)
+  function harbCrown(rf, y, sx, sz, c){ var top = H.near(rf, 0, 0), o = c[0], h = c[1], wx = sx + 2*o, wz = sz + 2*o, K = K26, i;
+    kd(top, "box", K21.lite, 0, y + 0.25, 0, wx + 0.4, 0.5, wz + 0.4);
+    kd(top, "box", K.cabD, 0, y + 0.5 + 0.5, 0, wx, 1.0, wz);
+    kd(top, "box", K.cab, 0, y + 1.5 + (h - 1.0)/2, 0, wx - 0.1, h - 1.0, wz - 0.1);
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], L = X ? wz : wx, nb = Math.round(L/2.2);
+      for(i = 0; i <= nb; i++){ var u = -L/2 + i*L/nb; kd(H.near(rf, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2), "box", K.frame, X ? f[0]*(wx/2 + 0.02) : u, y + 1.5 + (h - 1.0)/2, X ? u : f[1]*(wz/2 + 0.02), X ? 0.12 : 0.25, h - 1.0, X ? 0.25 : 0.12); } });
+    kd(top, "box", K.frame, 0, y + 0.5 + h + 0.3, 0, wx + 0.8, 0.6, wz + 0.8);
+    kd(top, "box", K21.colT, -1.0, y + 0.5 + h + 1.2, -0.8, 3.6, 1.2, 3.2);
+    kd(top, "icyl", K.mast, 1.6, y + 0.5 + h + 2.6, 1.2, 0.35, 4.0, 0.35);
+    kd(top, "box", K.radar, 1.6, y + 0.5 + h + 4.7, 1.2, 4.2, 0.35, 0.7);
+    kd(top, "box", K.red, 1.6, y + 0.5 + h + 5.0, 1.2, 0.4, 0.3, 0.4); }
+  // containers on a flat roof: P.cont = [[x, z, colour index, layer, along z?], ...] (part frame), 6.0 x 2.5 x 2.4 m, ribbed doors
+  function contStack(td, y, P){ (P.cont || []).forEach(function(q){ var X = !q[4], c = K26.cont[q[2] % K26.cont.length], cy = y + 0.3 + q[3]*2.55 + 1.25, h = H.near(td, q[0], q[1]);
+    kd(h, "box", c, q[0], cy, q[1], X ? 6.0 : 2.4, 2.5, X ? 2.4 : 6.0);
+    for(var r = 0; r < 5; r++){ var u = -2.4 + r*1.2; kd(h, "box", 0x1F2937, q[0] + (X ? u : 0), cy, q[1] + (X ? 0 : u), X ? 0.08 : 2.46, 2.3, X ? 2.46 : 0.08); } }); }
 
   // ==================================================================================================================
   // U27 · Crown Exchange (slot 27, U-83 lô L26-30: on the ground, concrete + glass, normal, catalog U-99 #08 "a big light block in front
