@@ -138,10 +138,14 @@ namespace CityBlast
             return r;
         }
 
-        public static LevelData Load(int slot)
+        public static LevelData Load(int slot) { return LoadRes("Levels/L" + slot.ToString("00")); }
+
+        // U-112: any level file by its Resources path, e.g. a trial variant "Levels/L14v2" (not in Slots: "14v2" is not a number), so a
+        // bench can play it in its slot without replacing Lxx.json
+        public static LevelData LoadRes(string path)
         {
-            var ta = Resources.Load<TextAsset>("Levels/L" + slot.ToString("00"));
-            if (ta == null) { Debug.LogError("CityBlast: no level file Resources/Levels/L" + slot.ToString("00") + ".json"); return null; }
+            var ta = Resources.Load<TextAsset>(path);
+            if (ta == null) { Debug.LogError("CityBlast: no level file Resources/" + path + ".json"); return null; }
             var j = MiniJson.Parse(ta.text);
             var L = new LevelData
             {
