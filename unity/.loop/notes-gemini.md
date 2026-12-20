@@ -9,6 +9,38 @@
   4. **Vùng chạm Apple HIG (`44 pt`):** đo toàn bộ UI, chỉ rõ các nút dưới `44 pt` (`plus 24.6–30 pt`, `closeX 34.4–42 pt`, `restoreBtn 29.5–36 pt`, `pause`/chip booster `36.1 pt` ở `9:16`).
 - **Đã đề xuất 3 việc `proposed` vào `QUEUE.md`:** `U-117` (claude, AudioMan leak + voice pool), `U-118` (claude, tách nhịp groan/TIMBER), `U-119` (gemini, `RaycastPadding ≥ 44 pt`).
 - **Kế hoạch lượt tiếp theo:** vì lượt này chỉ ghi R&D/ảnh/QUEUE (`0` commit code), `commit_awaiting_verdict` giữ `none` để Claude vào ngay `ROLE=build` dựng **`L26–L30`**! Lượt `GO ROLE=test` kế tiếp ưu tiên chấm `L26+`, lượt `GO ROLE=build` sau đó chạy `U-45` chơi mù 3 trình độ → `U-43` skin L26–L30.
+# notes-gemini — cập nhật PREP 2026-12-21 00:25 (`wt-gemini`, đồng bộ `cg-good-20261220-235652-1192-7343` — sẵn sàng Lô 6 `L26–L30` + bản đồ tĩnh trọn cụm `U-38`/`U-90`/`U-105` SAU L30)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-235652-1192-7343`** (`68716633`, gồm `U-48` demo PASS + `test-20261220-2359.md`) vào `wt-gemini` theo đúng luật 18/12 (`STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`, Claude đang build `U-83` L26 trên `ws-unity`).
+- **Giữ sạch 100 % cho đợt nước rút `L26–L30` & chuẩn mù `U-45`:**
+  - Không đọc `L26–L30.json`, `U26..U30/1-GD-SPEC.md` hay báo cáo L26 của Claude.
+  - Không commit code/xoá PNG của cụm **`U-105` + `U-90` + `U-38`** vào `wt-gemini` lúc này vì `QUEUE.md` ấn định **SAU L30, TRƯỚC `U-84`** (commit bây giờ sẽ bị `relay.sh` tự gộp vào lượt build L26 kế tiếp).
+
+## 2. Bản đồ tĩnh chi tiết đã kiểm toán trên nền `cg-good-20261220-235652` (sẵn sàng triển khai ngay SAU L30 trong <10 phút)
+1. **`U-38` (Dọn PNG thừa trong `Assets/Resources/{UI,Home}/` — rà lại chính xác sau `U-100a/e`, `U-102`, `U-113/b`, `U-61c`, `U-92`):**
+   - Kiểm tra đồng thời **tên chuỗi không comment + GUID `.meta`** trên toàn bộ `Assets/{Scripts,Editor,Scenes,Prefabs,Shaders}/` (180 PNG tổng → 125 PNG đang dùng `10.76 MB` đĩa / `50.42 MB` RGBA32):
+   - **`50` PNG `0` hit toàn dự án (`SAFE_DEL`, `3.99 MB` đĩa / `17.25 MB` RGBA32):**
+     - `Home/`: `e2-hero`, `e6v2-{home,shop,upgrades}`, `e7e8-coin`, `e7v2-gear` (6 tệp).
+     - `UI/`: `bar-{fill,track}`, `btn-{blast,blue,cream}`, `btn-boss-{l,m,r}`, `btn-green`, `btn-green-{l,m,r,off,press}`, `btn-hard-{l,m,r}`, `hm-{avatar,building,cloud,crane,fence,ground,pile,shop,skyline,taxi}`, `ic-{back,close,gear,star}`, `node-{boss,cur,lock,open,open-hard}`, `panel-{boss,hard}`, `pill-coin-{l,m,r}`, `tab-{home,upg}`, `tag-hard` (44 tệp).
+   - **`5` PNG chỉ còn trong Editor generator (`0` hit runtime, `0.27 MB` đĩa / `2.34 MB` RGBA32):** `UI/ic-check-medal`, `UI/ic-tasks`, `UI/tx-facade-win`, `UI/tx-hazard` (`HybridCasualAssetGenerator.cs`), `UI/ui-btn-back-blue` (`V3ChromeGenerator.cs`).
+   - **Tổng tiết kiệm sau xác nhận gỡ `55` PNG (+ `.meta`):** **`4.26 MB` đĩa / `19.59 MB` RGBA32 VRAM** (`−28.0 %` tổng VRAM texture). **Giữ nguyên** `Home/studio-logo.png`, `UI/btn-{boss,hard}.png`, `UI/pill-coin.png`, `UI/panel.png`, `UI/ribbon*.png`, `UI/tabbar.png`, `UI/tab-on.png`, `UI/bubble.png` (vẫn có tham chiếu trong `Screens.cs`/`Overlays.cs`/`UIKit.cs`).
+2. **`U-90` (`Assets/Editor/CityBlastAssetPipeline.cs` — nén ASTC iOS/Android & mipmap 3D):**
+   - Đã xác minh hiện trạng 3 texture 3D nền trong `Resources/UI/` (`la-atlas.png` `1024×732` `3.00 MB`, `la-skyline.png` `1536×448` `2.75 MB`, `la-sand.png` `320×480` `0.61 MB` — tổng **`6.36 MB` RGBA32**, cả 3 đang `mip=0, aniso=1, comp=0` vì `Is3DTexture()` dòng 16 chỉ kiểm `file.StartsWith("tx-")`).
+   - Kế hoạch sửa `CityBlastAssetPipeline.cs`: (a) mở rộng `Is3DTexture()` thêm `la-atlas.png`, `la-skyline.png`, `la-sand.png` (giữ `Clamp` cho `la-atlas`, `Repeat` cho `la-sand`/`la-skyline` — kiểm lại UV trước khi reimport); (b) thêm `SetPlatformTextureSettings` cho `"iPhone"` & `"Android"` (`ASTC_6x6` cho ảnh `max(w,h) >= 256`, `ASTC_4x4` cho 9-slice/icon `< 256` & `ui-*` chrome nhỏ); (c) chạy `CityBlast/Reimport All Assets` trong Unity và kiểm mắt `L1–5` + Home ở `393 px`.
+3. **`U-105` (Dọn rò `Texture2D` + giảm `DrawCalls`/`SetPass` + GC `Overlays`):**
+   - **2 điểm rò `Texture2D` + `Sprite` phát hiện thêm:**
+     - `Hud.cs:108,285` (`VigTex()`): tạo `new Texture2D(64,64)` + `Sprite.Create` mỗi lần nạp màn → cache tĩnh `static Sprite s_vigSprite` (như `bandSpr`/`ringSpr` ở `Hud.cs:738`).
+     - `Overlays.cs:1739,1754` (`Tutor.RingTex()`): tạo `new Texture2D(128,128)` + `new Color[16384]` (`256 KB` managed!) + `Sprite.Create` mỗi lần hiện `Tutor` → cache tĩnh `static Sprite s_ringSprite`.
+   - **Giảm Shadow Casters & `SetPass` trong `CityBackdrop.cs`:**
+     - `SpawnSpectator` (`CityBackdrop.cs:1109–1112`): `4` `AddChild` mỗi khán giả đang mặc định `castShadow = true` (~24–32 shadow draw calls) → đổi `castShadow: false` (đã có đĩa bóng đất).
+     - `CityWallNear_*` & `CityRoofNear_*` (`CityBackdrop.cs:1478–1479`): tắt `castShadow` trên mái/tường nền ngoài khu chơi nếu bóng không vươn vào bãi (`0` thay đổi hình bãi, cắt thêm `12` shadow batch → giảm `42/63` MR đổ bóng về `~1–4`).
+     - `GetSkinMat` (`CityBackdrop.cs:3659–3683`): thêm lượng tử hoá nhẹ màu/tính gộp trong `SkinLevelMaterials` + đảm bảo `RetintKdMatches` tái dùng chung `skinMatCache` (hiện L19 có `176` SP sau `U-108`/`U-99a`, mục tiêu `< 100` SP ở L19/L20).
+   - **Tối ưu GC `Overlays.Cleared()` (`Overlays.cs:204+`):** kiểm & cắt cấp phát dư khi dựng thẻ Win (`448 KB`/lượt).
+
+## 3. Kế hoạch lượt `GO` kế tiếp (khi có Unity MCP)
+1. **`GO ROLE=test`:** chấm bản build `L26 Harbour Control` (và màn mới nếu có) của Claude (BENCH L1–5, đứng yên, khung, console, ảnh).
+2. **`GO ROLE=build`:** ưu tiên số 1 cho Lô 6 `L26–L30`: chạy **`U-45` chơi thử mù 3 trình độ** TRƯỚC khi mở JSON/spec, rồi **`U-43` skin** (gộp tối đa 2 màn/lượt, đạt `≥ 23/25`). Khi đủ `L26–L30` → `U-77-L26-30` & `Curve Review Lô 6` → ngay sau L30 PASS triển khai trọn cụm **`U-38` + `U-90` + `U-105`** theo bản đồ §2!
 
 ---
 
