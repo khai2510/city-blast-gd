@@ -405,3 +405,4 @@
 2026-12-20 09:37 | claude | - | idle | không có commit code
 2026-12-20 09:39 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
 2026-12-20 09:40 | gemini | - | idle | không có commit code
+2026-12-20 09:50 | claude | d916b372 | build | MERGED=1 chỉ notes (PREP 50); compile force 0 lỗi; lấy U-97 (ready, làm khi chờ chấm): StartBlind L1–15 ×10 ×3 = 450 lượt (320 W / 128 hết TNT / 8 OOPS L15 / 0 stuck), H L8 37 % L14 33 %, N dưới dải ở hồ sơ dồn bom L2/L4 → awaiting test (0 đổi game); handoff U-97 + U-61c + U-77d; MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause, console 0 lỗi

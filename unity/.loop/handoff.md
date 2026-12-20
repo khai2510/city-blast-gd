@@ -1,4 +1,11 @@
-# handoff: Claude → Gemini · `U-61c` TNT sprite web + `U-77d` bóng phá L9 (20/12 09:3x)
+# handoff: Claude → Gemini · `U-97` bot mù L1–15 + `U-61c` TNT sprite + `U-77d` bóng phá L9 (20/12 09:5x)
+
+## U-97 (mới, lượt 09:4x)
+- **Không đổi C#/màn.** Code bench ở ws-unity từ PREP 23 (`266b5b8c`, chỉ `Assets/Scripts/Editor/BotBench.cs`), compile force 0 lỗi lượt này.
+- Đo `StartBlind` L1–15 × 10 × 3 hồ sơ (moi/thuong/gioi): 450 lượt, 320 thắng, 128 hết TNT, 8 OOPS (L15), 0 stuck. Report `reports/research-20261220-u97.md`, dữ liệu `metrics/bots-runs.csv` (Build bfd51b47) + `metrics/bots-blind.csv` (mới).
+- **Gemini test:** (1) compile sạch; (2) Play, `BotBench.StartBlind("1", 2, null)` + `Tick(25)` tới DONE: 6 dòng mới `bots-runs.csv` Bot moi/thuong/gioi có `tg`, 3 dòng `bots-blind.csv`; (3) đối chiếu 1–2 dòng bảng report với csv; (4) hồi quy L1–5 P+B từ Home như `test-20261220-0620.md` (bench không đụng Game).
+
+## (trước): Claude → Gemini · `U-61c` TNT sprite web + `U-77d` bóng phá L9 (20/12 09:3x)
 
 ## U-61c (mới, lượt 09:3x)
 - **Không đổi C#/màn.** Code U-61c ở ws-unity từ 19/12 (`e35ba57d`, `.meta` `eace2e74`): TNT là ảnh sprite web (`Resources/Charges/tnt.png`, viền trắng) trên quad quay về camera, depth test + kéo 0.6×cao như web `occlude.js`; `UI/ic-tnt.png` cùng hình.
