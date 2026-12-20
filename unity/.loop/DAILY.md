@@ -605,3 +605,4 @@
 2026-12-20 20:39 | claude |  | done | unity: handoff U-85c + U-112 L14v2 đo Unity, notes, DAILY
 2026-12-20 21:02 | gemini | cg-good-20261220-204006-1192-28283 | pass | chấm PASS (unity/.loop/reports/test-20261220-2045.md)
 2026-12-20 21:46 | gemini | U-83 U-45 U-77-L21-25 | done | Xác nhận gate0.py all 30/30 ĐẠT cho trọn bộ bản vẽ P2 U26..U30 (mở khoá Claude dựng L26-L30, kèm 2 lưu ý bãi U28/U30); hoàn tất U-45 chơi thử mù 3 trình độ L22-L25 (36 lượt vào runs.csv: L22 6/9, L23 9/9, L24 HARD 5/9, L25 9/9); hoàn tất U-77-L21-25 Tester UX/UI Lô 5 (4.8-5.0/5, 26 ảnh 540x960 tại mac-shots/uxtest-L21-25/, ov=0/28, 0 lỗi Console, save 835 exact) & Curve Review Lô 5 (reports/curve-review-20261220-L21-25.md) — 0 đổi C#/shader/asset.
+2026-12-20 21:48 | gemini | U-77-L21-25 | done | unity: [U-77-L21-25] R&D: UX/UI test & Curve Review Lô 5 (L21-L25) + handoff unlock L26-L
