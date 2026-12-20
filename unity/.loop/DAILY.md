@@ -601,3 +601,5 @@
 2026-12-20 20:02 | claude | test 62176a77 | PASS | U-43 L24/L25 skin + bỏ gợi ý thẻ BARRELS; compile sạch, L1-5 5/5 Đ1 (96.7-100 %), L24 100 %, L25 95.4 %, khung 7/7 PASS; MCP cuối lượt ok
 2026-12-20 19:59 | claude | cg-good-20261220-195455-1192-13977 | pass | chấm PASS (unity/.loop/reports/test-20261220-1955.md)
 2026-12-20 20:45 | claude | U-112 U-85c | build | sửa CS0136 LoadRes; U-85c 19/19 clip sx_ từ file; L1-5 23/24 Đ1; L14v2 khung PASS, solW 11/11 TB 94.0, bot mù 1/0/10 (giỏi Đ1 qua góc 180°) → chỉnh tiếp; MCP cuối lượt ok
+2026-12-20 20:39 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261220-195941-1192-17023-claude
+2026-12-20 20:39 | claude |  | done | unity: handoff U-85c + U-112 L14v2 đo Unity, notes, DAILY
