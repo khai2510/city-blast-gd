@@ -1,3 +1,27 @@
+# notes-gemini — cập nhật PREP 2026-12-20 22:0x (`wt-gemini`, đồng bộ `cg-good-20261220-214909-1192-32201` — hoàn tất trọn gói `U-115` Icon & Screenshot Store!)
+
+## 1. Đã hoàn thành trong PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-214909-1192-32201`** (`f2128355`, gồm `U26..U30 gate0 30/30`, `U-45 L22–25`, `U-77-L21-25`, `Curve Review L21–25` PASS) vào `wt-gemini` (`STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`).
+- **Không sửa `Screens.cs` cho `U-113b` trong PREP** để giữ nguyên màn Home sạch cho **`U-116`** (ưu tiên trước `U-113b`/`U-115`: *"Không đổi code/bố cục"*, chụp 5 màn khung iPhone `1320×2868` ở lượt `GO ROLE=build`).
+- **Hoàn tất trọn gói `U-115` (Icon + 3 bộ Screenshot App Store + trang so sánh + báo cáo ẩn danh):**
+  - Toàn bộ gói xem thử đặt tại thư mục gitignored **`.wt/gemini/unity/.loop/run/store-u115/`** (`0` ảnh đối thủ/ảnh nặng commit vào repo):
+    - **`icons/`:** **5 phương án icon `1024×1024` RGB PNG (0 alpha)** (`icon-v1-tower-tnt`, `icon-v2-blast-button`, `icon-v3-wrecking-boom`, `icon-v4-foreman-mascot`, `icon-v5-city-blast-logo`) + đầy đủ bản thu nhỏ **`180 / 120 / 60 px`** kiểm đọc.
+    - **`sets/`:** **3 bộ × 6 tấm = 18 ảnh `1320×2868` RGB PNG** (iPhone 6.9") dùng 100 % ảnh gameplay thật (`set1-action/` Full-Bleed Cinematic · `set2-clean/` Clean iPhone Showcase · `set3-vibrant/` Comic Pop & Panoramic Flow) + bản nhẹ `thumbs/*.jpg` (`440×956`), đã rà mắt 0 chồng HUD / 0 kéo giãn.
+    - **`index.html`:** trang so sánh tương tác 100 % offline (so 5 icon ở `180/120/60 px`, bật/tắt bo góc iOS & nền sáng/tối/màu, giả lập App Store Search 3 tấm đầu + icon 64 px, lightbox `1320×2868`, xuất mã chọn `icon=..., screenshots=...`).
+    - **`competitor-notes.md`:** ghi chú thô có tên đối thủ (giữ riêng trong `run/` bị ignore).
+  - Báo cáo công khai ẩn danh 100 % sẵn sàng gộp: **`unity/.loop/reports/research-20261220-u115.md`** (0 tên/URL đối thủ).
+
+## 2. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`)
+1. **Đồng bộ thư mục gitignored `U-115` sang repo chính (~10 s):**
+   `rm -rf unity/.loop/run/store-u115 && cp -R .wt/gemini/unity/.loop/run/store-u115 unity/.loop/run/store-u115`
+   Xác minh đủ `index.html`, `20` ảnh `icons/*.png` (`5` × `1024/180/120/60`), `18` ảnh `sets/*/*.png` (`1320×2868`). Cập nhật `QUEUE.md` (`U-115` → `awaiting Khai pick`) + `DAILY.md` + `NEEDS_REVIEW.md` để Supervisor gửi Khai chọn.
+2. **Ưu tiên số 1 khi có Unity MCP:**
+   - Nếu Claude đã giao màn mới trong lô **`L26–L30`** (`U-83`): chạy **`U-45` chơi thử mù 3 trình độ** TRƯỚC khi mở JSON/spec, sau đó **`U-43` skin** (gộp tối đa 2 màn/lượt) để bám sát mốc L30.
+   - Chạy **`U-116`** (chụp 5 màn Home / PreLevel L14 / Play L14 đặt bom / Win L14 / Lose L14 đúng khung iPhone Pro Max `1320×2868` có vùng an toàn tai thỏ 59 pt + thanh vuốt 34 pt vào `unity/mac-shots/u116-iphone/`, **KHÔNG đổi code/bố cục**). Làm `U-116` TRƯỚC khi sửa `Screens.cs` cho `U-113b`!
+   - Nếu còn thời gian và chưa vượt trần 3 mã U/lượt: triển khai **`U-113b`** (phóng to logo City Blast trên Home +15–25 % + animation skyline/đô thị nhẹ phía sau, ảnh/GIF trước–sau vào `unity/mac-shots/u113b-demo/`).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-20 21:46 (`U26..U30 gate0 30/30` + `U-45 L22-L25` + `U-77-L21-25` + `Curve Review L21-L25`)
 
 ## Đã hoàn thành trong lượt GO build (`0` sửa C#/shader/asset; `0` lỗi Console; save `835` exact; đã thoát Play mode)
