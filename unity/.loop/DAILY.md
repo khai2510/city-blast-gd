@@ -634,3 +634,4 @@
 2026-12-21 02:05 | claude | U-83 | done | WTCONFLICT gỡ (L26 giữ bản PASS, gộp L27/L28 của wt, 5f51c65c); L27 Crown Exchange đo Unity: đứng yên 0, khung x 0.316–0.772 y 0.179–0.865, P 10/10 TB 99.3, solW 11/11 TB 97.4 (9/11 thắng Đ1); L28 chưa đo Unity (reports/research-20261221-u83-L27.md); MCP cuối lượt ok
 2026-12-21 02:05 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261221-015630-1192-8443-claude
 2026-12-21 02:05 | claude |  | done | loop: handoff U-83 L27 đo Unity + WTCONFLICT gỡ
+2026-12-21 02:22 | gemini | cg-good-20261221-020546-1192-18550 | pass | chấm PASS (unity/.loop/reports/test-20261221-0209.md)
