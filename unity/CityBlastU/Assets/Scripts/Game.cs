@@ -81,6 +81,7 @@ namespace CityBlast
             sim.onFail = OnFail; sim.onLand = OnLand;
             debris = new Debris();   // U-78: visual chips, no physics
             sim.onBoom = (o, r) => { if (debris != null) debris.Spall(sim, o, r); };
+            sim.onFuel = OnFuel;   // U-107: a fuel barrel cooked off
             sim.Build(L, bondMode);
             byGo.Clear(); foreach (var m in sim.blocks) if (m.go != null) byGo[m.go] = m;
             var toySh = Shader.Find("CityBlast/HybridCasualToy");
@@ -723,6 +724,17 @@ namespace CityBlast
             if (passCrossed && !stamped && pct >= L.target && Time.unscaledTime - passT > 0.5f) { stamped = true; ffT = Time.unscaledTime + 0.5f; }
         }
 
+        // U-107: web blast() opt.cause "fuel": smaller, red with black smoke, its own soft sound, light rumble, no freeze, no
+        // screen flash. Unity has no "fuel_cookoff" sound yet: a quiet boom stands in (NEEDS_REVIEW in notes-claude.md).
+        void OnFuel(Vector3 o, float R)
+        {
+            if (debris != null) debris.Spall(sim, o, R);
+            if (Fx.I != null) Fx.I.Blast(o, R * 0.55f, 1, C.Hex("#3A3433"), 0.6f);
+            if (rig != null) rig.SmallBoom(0.22f);
+            if (AudioMan.I != null) AudioMan.I.Sfx("boom", 0.45f, o, true);
+            Services.Haptics.Play("boom");
+        }
+
         void OnFail(Member b, string cause)
         {
             if (b.frag || Fx.I == null) return;
@@ -905,18 +917,20 @@ namespace CityBlast
             if (!Boosters.Unlocked(key)) { Hud.I.Wiggle(key); UI.Toast("Unlocks at Level " + def.unlockAt); return; }
             if (phase != Phase.Plan) return;
             if (Have(key) <= 0) { Overlays.GetMore(def, () => Hud.I.ChipState(key, Boosters.Stock(key), false)); return; }
+            // U-77h: mark the intro as used before the Net branch returns (it skipped the mark); badges show Have()
+            // (stock + the credit paid at the level start), not the bare stock that reads "+" once PrePaid takes the last use
+            var mark = Save.D.Intro(key); if (mark.f == 0) { mark.f = 1; Save.Write(); }
             if (key == "net")
             {
                 netOn = !netOn;
                 UI.Toast(netOn ? "Safety Net up on BLAST · catches rubble, not buildings" : "Safety Net off");
-                Hud.I.ChipState(key, Boosters.Stock(key), netOn); return;
+                Hud.I.ChipState(key, Have(key), netOn); return;
             }
-            if (armed != null && armed != key) Hud.I.ChipState(armed, Boosters.Stock(armed), false);
+            if (armed != null && armed != key) Hud.I.ChipState(armed, Have(armed), false);
             armed = armed == key ? null : key;
-            Hud.I.ChipState(key, Boosters.Stock(key), armed == key);
+            Hud.I.ChipState(key, Have(key), armed == key);
             if (armed == "wreck") { ballSwings = 2; UI.Toast("Tap to swing"); }
             if (armed == "sky") UI.Toast("Tap a building");
-            var mark = Save.D.Intro(key); if (mark.f == 0) { mark.f = 1; Save.Write(); }
         }
 
         void NetUp()
@@ -990,7 +1004,7 @@ namespace CityBlast
                 else if (k == "net") netOn = true;
             }
             if (!wreck && paid.ContainsKey("sky")) armed = "sky";
-            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), armed == b.key || (b.key == "net" && netOn));
+            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Have(b.key), armed == b.key || (b.key == "net" && netOn));   // U-77h
             if (armed == "wreck") UI.Toast("Tap to swing");
             else if (armed == "sky") UI.Toast("Tap a building");
             Services.Analytics.Event("prelevel_pick", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "picks", string.Join("+", picks.ToArray()) } });
