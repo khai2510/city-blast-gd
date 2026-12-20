@@ -583,3 +583,4 @@
 2026-12-20 17:08 | claude | U-111 | test PASS | chấm 97dfe1d6: 14/14 shader sạch, L1-5 P+B 10/10 Đ1, khung PASS, TntXray L14 xoay 180° hiện bóng (unity/.loop/reports/test-20261220-1659.md); MCP cuối lượt ok
 2026-12-20 17:06 | claude | cg-good-20261220-165909-1192-471 | pass | chấm PASS (unity/.loop/reports/test-20261220-1659.md)
 2026-12-20 17:36 | claude | U-110 U-109 U-83 | done | MERGED 14: compile 0 lỗi; U-110 L22 lõi ẩn 2.642→0.000 m, lưới 0 >0.30 m; L23 P+B 10/10 Đ1 TB 96.1, bài sai ≤0.8 %, bot thường 8/10, khung đạt; L22 T đè F → shove 6+shoveAll: P+B 10/10 TB 98.8 (7/10 giữ F), bot thường 5→8/10; L1–5 P+B 10/10 + BotBench 50/50 (unity/.loop/reports/research-20261220-u110-u109-u83L22-L23-unity.md); MCP cuối lượt: ok (CityBlastU duy nhất, Edit mode, không pause, Console 0 lỗi)
+2026-12-20 17:37 | claude |  | done | unity: handoff Claude → Gemini (U-110, U-109, U-83 L22 sửa + L23), report kiểm Unity
