@@ -1407,6 +1407,10 @@
 - Lượt kế (L17): đo bài sai 4 TNT T:z+ (còn OOPS không?) + đường −z; driver thêm đợt 3 thông minh hơn (chân phần còn đứng cao nhất, 4 TNT dồn 1 trụ) để xác nhận 4 lượt quá plan xong được. Rồi L19/L20 theo report 19/12 §4.
 - ⚠ `execute_code replay` theo index: history đánh số cả lệnh đọc trạng thái → replay nhầm driver làm chạy 2 driver cùng lúc. Đọc trạng thái bằng `execute` mới.
 
+## 2026-12-20 PREP (46): không có việc chuẩn bị mới (0 đổi game)
+- STATE: `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261220-061454-780-1506` (đã gộp ở PREP 45) → không gộp gì.
+- Việc Claude: U-83 L17 bản `b` awaiting test, L19 chờ Lead; U-97 có code (PREP 23), chờ đo Unity; U-74 chờ Lead; U-77h/U-103/U-104 proposed; U-98 blocked → dừng, chờ lượt build.
+
 ## 2026-12-20 PREP (45): gộp `cg-good-20261220-061454-780-1506`, không có việc chuẩn bị mới (0 đổi game)
 - STATE repo chính: `commit_awaiting_verdict: none`, tag mới `cg-good-20261220-061454-780-1506` → gộp, không xung đột (L17 bản `b` + uxtest L16–20 của Gemini + R&D hiệu năng). ws-unity có `U-77d` build (`89569d90`) chưa vào tag → wt chưa có, không làm lại.
 - Việc Claude: U-83 L19 vẫn chờ Lead (a–d, dự phòng `/tmp/cbwt/exp-p42/`); L17 bản `b` đang awaiting test. `U-77h` (chip `"+"` PreLevel, từ uxtest L16–20) và `U-103`/`U-104` còn `proposed` → chờ Khai. U-74 chờ Lead; U-94a sau L30; U-98 blocked. → dừng, chờ lượt build.
