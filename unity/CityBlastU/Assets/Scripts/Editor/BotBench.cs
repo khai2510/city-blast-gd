@@ -58,6 +58,9 @@ namespace CityBlast.Bench
         static int levelsDone;
         static readonly StringBuilder summary = new StringBuilder();
         public static int tntOverride = 0; public static float hpMul = 1f, bondMul = 1f;   // U-70 variants
+        // U-112: bench a trial level file in its slot (e.g. levelRes = "Levels/L14v2", levelResSlot = 14); the caller also puts the
+        // same LevelData in App's cache so PlayLevel (opening camera) shows it. Stop() resets it.
+        public static string levelRes = null; public static int levelResSlot = 0;
 
         static GameObject simGo; static Sim sim;
         static GameObject camGo; static Camera cam;   // = view 0 (the opening camera)
@@ -122,7 +125,7 @@ namespace CityBlast.Bench
 
         public static string Stop()
         {
-            job = null; cur = null; queue.Clear(); stage = ""; tntOverride = 0; hpMul = 1f; bondMul = 1f; rotFrom = 16;
+            job = null; cur = null; queue.Clear(); stage = ""; tntOverride = 0; hpMul = 1f; bondMul = 1f; rotFrom = 16; levelRes = null; levelResSlot = 0;
             if (simGo != null) UnityEngine.Object.Destroy(simGo); simGo = null; sim = null;
             for (int v = 0; v < 4; v++) { if (camGos[v] != null) UnityEngine.Object.Destroy(camGos[v]); camGos[v] = null; cams[v] = null; }
             camGo = null; cam = null;
@@ -176,7 +179,7 @@ namespace CityBlast.Bench
             public float g3 = -1, g3m = -1, g4 = -1, g4m = -1, spread = -1; public int half; public bool tall;
             public Lv(int i, int s)
             {
-                idx = i; slot = s; L = LevelData.Load(s);
+                idx = i; slot = s; L = levelRes != null && s == levelResSlot ? LevelData.LoadRes(levelRes) : LevelData.Load(s);
                 if (tntOverride > 0) L.tnt = tntOverride;
                 if (hpMul != 1f) foreach (var b in L.blocks) b.hp *= hpMul;
                 specTier = L.boss || L.tier == "B" || L.tier == "SH" ? "SH" : L.tier == "H" ? "H" : L.tier == "R" ? "R" : "N";

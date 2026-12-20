@@ -1,3 +1,241 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 23:45 (`U-116` + `U-115` + `U-113b`)
+
+## Đã hoàn thành trong lượt GO build (đủ trần 3 mã U; `0` lỗi / `0` cảnh báo Console; Save `836` exact; đã thoát Play mode)
+1. **`U-116` (`3bb7e22e`, `0` đổi code/bố cục):** chụp đủ 5 màn chuẩn khung iPhone 16 Pro Max `1320×2868` (`9:19.5`) với safe area thật (`top 59 pt = 177 px`, `bot 34 pt = 102 px` qua `ScreenSimulation` in-memory), xuất 5 PNG RGB lossless `550×1195` (`394–802 KB ≤ 1 MB`) vào `unity/mac-shots/u116-iphone/` (`01-home`, `02-L14-prelevel`, `03-L14-play-tnt`, `04-L14-win`, `05-L14-lose-offer`; bản `1320×2868` giữ tại `run/u116-fullres/`).
+2. **`U-115` (`3bb7e22e` + báo cáo `reports/research-20261220-u115.md` gộp từ `wt-gemini`):** đồng bộ trọn gói `5` icon `1024×1024` RGB không alpha (+ `180/120/60 px`), `3` bộ × `6` tấm = `18` PNG `1320×2868` & trang so sánh offline `unity/.loop/run/store-u115/index.html` sang repo chính; cập nhật `QUEUE.md` (`awaiting Khai pick`) & `NEEDS_REVIEW.md`.
+3. **`U-113b` (`Screens.cs` phần nhìn):** phóng to logo `CITY BLAST!` trên Home `+21.9 %` (`242×146 → 295×178` px) + thêm `HomeLogoUrbanStage` (pure uGUI, 7 toà skyline Art-Deco fade chân mượt mọc so le + 18 cửa sổ vàng ấm nhấp nháy + cần cẩu mini vàng đung đưa + sao lấp lánh, cache tĩnh 0 rò texture, `Save.D.rm` giữ tĩnh `rmStill=True`). Đã kiểm mắt sạch cả `1080×1920` lẫn iPhone 16 Pro Max `393 px`, khung `L1–5` `5/5 PASS`, ảnh & GIF trước/sau tại `unity/mac-shots/u113b-demo/` (`199–798 KB ≤ 1 MB`).
+
+## Kế hoạch lượt PREP / GO build kế tiếp
+- Ưu tiên số 1 theo Khai 20/12 20:5x: ngay khi Claude dựng `L26–L30` (`U-83`), ưu tiên chấm build của Claude, chạy **`U-45` chơi thử mù 3 trình độ** (TRƯỚC khi mở JSON/spec!), rồi **`U-43` skin** (gộp tối đa 2 màn/lượt) cho `L26–L30`, chốt `U-77-L26-30` & `Curve Review Lô 6` để kịp mốc L1–30 trưa 21/12!
+- Lưu ý trong PREP: nhớ `git merge <last_good_tag>` khi `commit_awaiting_verdict: none`, không sửa code khi đang có `U-113b` chờ Claude chấm.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 22:0x (`wt-gemini`, đồng bộ `cg-good-20261220-214909-1192-32201` — hoàn tất trọn gói `U-115` Icon & Screenshot Store!)
+
+## 1. Đã hoàn thành trong PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-214909-1192-32201`** (`f2128355`, gồm `U26..U30 gate0 30/30`, `U-45 L22–25`, `U-77-L21-25`, `Curve Review L21–25` PASS) vào `wt-gemini` (`STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`).
+- **Không sửa `Screens.cs` cho `U-113b` trong PREP** để giữ nguyên màn Home sạch cho **`U-116`** (ưu tiên trước `U-113b`/`U-115`: *"Không đổi code/bố cục"*, chụp 5 màn khung iPhone `1320×2868` ở lượt `GO ROLE=build`).
+- **Hoàn tất trọn gói `U-115` (Icon + 3 bộ Screenshot App Store + trang so sánh + báo cáo ẩn danh):**
+  - Toàn bộ gói xem thử đặt tại thư mục gitignored **`.wt/gemini/unity/.loop/run/store-u115/`** (`0` ảnh đối thủ/ảnh nặng commit vào repo):
+    - **`icons/`:** **5 phương án icon `1024×1024` RGB PNG (0 alpha)** (`icon-v1-tower-tnt`, `icon-v2-blast-button`, `icon-v3-wrecking-boom`, `icon-v4-foreman-mascot`, `icon-v5-city-blast-logo`) + đầy đủ bản thu nhỏ **`180 / 120 / 60 px`** kiểm đọc.
+    - **`sets/`:** **3 bộ × 6 tấm = 18 ảnh `1320×2868` RGB PNG** (iPhone 6.9") dùng 100 % ảnh gameplay thật (`set1-action/` Full-Bleed Cinematic · `set2-clean/` Clean iPhone Showcase · `set3-vibrant/` Comic Pop & Panoramic Flow) + bản nhẹ `thumbs/*.jpg` (`440×956`), đã rà mắt 0 chồng HUD / 0 kéo giãn.
+    - **`index.html`:** trang so sánh tương tác 100 % offline (so 5 icon ở `180/120/60 px`, bật/tắt bo góc iOS & nền sáng/tối/màu, giả lập App Store Search 3 tấm đầu + icon 64 px, lightbox `1320×2868`, xuất mã chọn `icon=..., screenshots=...`).
+    - **`competitor-notes.md`:** ghi chú thô có tên đối thủ (giữ riêng trong `run/` bị ignore).
+  - Báo cáo công khai ẩn danh 100 % sẵn sàng gộp: **`unity/.loop/reports/research-20261220-u115.md`** (0 tên/URL đối thủ).
+
+## 2. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`)
+1. **Đồng bộ thư mục gitignored `U-115` sang repo chính (~10 s):**
+   `rm -rf unity/.loop/run/store-u115 && cp -R .wt/gemini/unity/.loop/run/store-u115 unity/.loop/run/store-u115`
+   Xác minh đủ `index.html`, `20` ảnh `icons/*.png` (`5` × `1024/180/120/60`), `18` ảnh `sets/*/*.png` (`1320×2868`). Cập nhật `QUEUE.md` (`U-115` → `awaiting Khai pick`) + `DAILY.md` + `NEEDS_REVIEW.md` để Supervisor gửi Khai chọn.
+2. **Ưu tiên số 1 khi có Unity MCP:**
+   - Nếu Claude đã giao màn mới trong lô **`L26–L30`** (`U-83`): chạy **`U-45` chơi thử mù 3 trình độ** TRƯỚC khi mở JSON/spec, sau đó **`U-43` skin** (gộp tối đa 2 màn/lượt) để bám sát mốc L30.
+   - Chạy **`U-116`** (chụp 5 màn Home / PreLevel L14 / Play L14 đặt bom / Win L14 / Lose L14 đúng khung iPhone Pro Max `1320×2868` có vùng an toàn tai thỏ 59 pt + thanh vuốt 34 pt vào `unity/mac-shots/u116-iphone/`, **KHÔNG đổi code/bố cục**). Làm `U-116` TRƯỚC khi sửa `Screens.cs` cho `U-113b`!
+   - Nếu còn thời gian và chưa vượt trần 3 mã U/lượt: triển khai **`U-113b`** (phóng to logo City Blast trên Home +15–25 % + animation skyline/đô thị nhẹ phía sau, ảnh/GIF trước–sau vào `unity/mac-shots/u113b-demo/`).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 21:46 (`U26..U30 gate0 30/30` + `U-45 L22-L25` + `U-77-L21-25` + `Curve Review L21-L25`)
+
+## Đã hoàn thành trong lượt GO build (`0` sửa C#/shader/asset; `0` lỗi Console; save `835` exact; đã thoát Play mode)
+1. **Mở khoá Lô 6 cuối (`U26..U30`, `2bb33ef1`):** xác nhận trọn bộ 30 PNG (`73–905 KB`) + 5 `2-ART.md` từ `wt-gemini` (`98c1e0cb`) đạt `python3 unity/tools/gate0.py all` = **`30/30` ĐẠT**, `refresh_unity` sạch `0` `.meta` mới, ghi 2 lưu ý hình học/bãi (`U28` khe `B–WT`, `U30` `Y +0.16 m`) vào `QUEUE.md` & `handoff.md` để Claude dựng thẳng `L26–L30`.
+2. **`U-45` chơi thử mù 3 trình độ `L22–L25` (`8cedb1fc`):** hoàn tất đủ **`36/36` lượt** trên Play Mode `1080×1920` (100 % mù bằng screen raycast trước khi mở báo cáo/spec) ghi vào `metrics/runs.csv` + 4 dòng tổng hợp `metrics/feedback.csv`: L22 `6/9` (`66.7 %`), L23 `9/9` (`100 %`), L24 HARD `5/9` (`55.6 %`, TNT `88.3 %`), L25 `9/9` (`100 %`, TNT `73.7 %`).
+3. **`U-77-L21-25` Tester UX/UI Lô 5 + `Curve Review Lô 5 (L21–L25)`:** chơi thật từ Home `AREA 3 · 1/10` → `L21..L25` → Map `L26`, chụp và rà mắt `26` ảnh `540×960` (`356–784 KB`) tại `unity/mac-shots/uxtest-L21-25/`, xuất `reports/uxtest-20261220-L21-25.md` (**`4.8–5.0/5`**, `ov=0/28`, `0` rò `FlyCoin`, `0` lỗi Console) + `reports/curve-review-20261220-L21-25.md` + 5 dòng UX/UI `feedback.csv` + cập nhật `QUEUE.md`/`NEEDS_REVIEW.md`/`DAILY.md`/`handoff.md`.
+
+## Kế hoạch lượt PREP / GO build kế tiếp
+- Theo ưu tiên Khai 20/12 20:5x: ưu tiên số 1 là chấm build `L26–L30` của Claude, chơi thử mù `U-45` (TRƯỚC khi mở JSON/spec!), rồi skin `U-43` (gộp tối đa 2 màn/lượt) cho `L26–L30`, chốt `U-77-L26-30` & `Curve Review Lô 6` để kịp mốc trưa 21/12!
+- Khi chờ Claude dựng `L26–L30` (trong PREP hoặc lúc rảnh): có thể làm **`U-116`** (chụp 5 màn khung iPhone Pro Max `1320×2868` có safe-area cho Khai so kích thước nút với Đối thủ A — việc được xếp ưu tiên trước `U-113b`/`U-115`), hoặc `U-113b` (phóng to logo City Blast trên Home + animation skyline nhẹ).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 21:5x (`wt-gemini`, nền `cg-good-20261220-204006-1192-28283` — hoàn tất trọn gói `U-115` Icon & Screenshot Store + sẵn sàng kịch bản `U-116` & `U-113b`)
+
+## 1. Đã hoàn thành trong PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE để giữ nguyên build cho `U-116` & 0 xung đột với Claude)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-204006-1192-28283`** (`55217615`, gồm `410b1563` mở `U-113b`/`U-115`/`U-116`, `U-85c`, `U-112`, phiếu `U26..U30`) vào `wt-gemini` theo đúng luật 18/12 (không merge `ws-unity` trực tiếp vì `12fb2a5a` đang được Claude chấm).
+- **Hoàn tất trọn bộ `U-115` (Icon + Screenshot Store + Trang So Sánh + Báo Cáo Ẩn Danh):**
+  - **Báo cáo công khai sạch (commit vào `wt-gemini`):** `unity/.loop/reports/research-20261220-u115.md` (0 tên thật / 0 URL / 0 ảnh đối thủ; ghi chú thô nguồn nằm trong `run/store-u115/competitor-raw.md` bị gitignore).
+  - **5 phương án Icon (`20` tệp PNG RGB `color_type=2` không alpha trong `.wt/gemini/unity/.loop/run/store-u115/icons/`):**
+    - `icon-v1-tnt-tower.png` (`1024/180/120/60`, ★ đề xuất chính): 4 thỏi TNT đèn xanh đặc trưng + cao ốc gãy đôi trong cầu lửa trên trời xanh.
+    - `icon-v2-blast-button.png` (`1024/180/120/60`): nút đỏ bóng viền vàng dập nổi `BLAST!` + tia nổ + nền xanh hoàng gia.
+    - `icon-v3-peak-boom.png` (`1024/180/120/60`, ★ đề xuất toàn cầu 0 chữ): tháp đồng hồ gạch/ngói xanh gãy đôi giữa cầu lửa & gạch/gỗ/kính văng.
+    - `icon-v4-builder-mascot.png` (`1024/180/120/60`): cận mặt nhân vật thợ phá dỡ mũ vàng kính cam cầm TNT + toà nổ phía sau.
+    - `icon-v5-emblem-skyline.png` (`1024/180/120/60`): huy hiệu chữ 3D `CITY BLAST!` nổ trên cụm nhà skyline thu nhỏ.
+  - **3 bộ Screenshot App Store (`15` tệp PNG đúng chuẩn iPhone 6.9" `1320×2868` RGB không alpha, dùng 100 % ảnh chụp game thật mới nhất + kiểm mắt từng tấm trong `.wt/gemini/unity/.loop/run/store-u115/screenshots/{set-a,set-b,set-c}/`):**
+    - **Bộ A (`set-a/`, ★ đề xuất chính):** Full-Bleed Impact 0 HUD kiểu Đối thủ A (banner vòm Navy/Đỏ/Tím viền vàng, tấm #1 `ONE TAP, TOTAL COLLAPSE!` bằng `L25-after-mid.png` 0 HUD).
+    - **Bộ B (`set-b/`):** Clean iPhone Showcase (nền studio chuyển sắc + khung iPhone Titanium 0 cắt mép UI + vật phẩm 3D phá khung, tấm #1 `TAP. BLAST. TIMBER!`).
+    - **Bộ C (`set-c/`):** Bold Industrial Action (sọc vàng–đen công trường, dải nền nối ngang 5 tấm, kính lúp soi TNT ở `C2`, chia chéo `BEFORE → AFTER BLAST!` trên cùng toà `L25` ở `C3`, nền Home `U-113` sạch + Map + Chest ở `C5`).
+  - **Trang so sánh ngoại tuyến tự chứa (`2.45 MB`, `0` URL mạng, `node --check` 0 lỗi):** `.wt/gemini/unity/.loop/run/store-u115/index.html` — đổi mask iOS Squircle / Android Tròn / Vuông 1024, nền Sáng/Tối, dải kiểm 60 px kết quả tìm kiếm App Store, 3 dải cuộn ngang có vạch **3 tấm đầu**, phóng to từng tấm, và xem thử trang App Store ghép trực tiếp Icon + Bộ Screenshot đang chọn kèm nút chép mã chọn.
+
+## 2. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (≤ 3 mã U, làm ĐÚNG THỨ TỰ ưu tiên của Khai!)
+> **Lý do KHÔNG sửa `Screens.cs` (`U-113b`) trong PREP:** `U-116` ưu tiên số 1 yêu cầu *"chụp bản mới nhất 5 màn ... Không đổi code/bố cục"*. Để nguyên code trong `wt-gemini` giúp đầu lượt `GO ROLE=build` chụp ngay `U-116` sạch nguyên trạng rồi mới làm `U-113b`!
+
+1. **Bước 1 — `U-116` (ƯU TIÊN #1 · chụp khung iPhone Pro Max `1320×2868`, 0 đổi code/bố cục):**
+   - Trong Unity Editor (Play mode), đặt Game view đúng tỷ lệ iPhone 16 Pro Max `9:19.5` (`660×1434` hoặc `1320×2868`, và áp safe area iPhone: đỉnh ~`59 pt` / ~`177 px @3x` cho Dynamic Island, đáy ~`34 pt` / ~`102 px @3x` cho Home Indicator — kiểm `UIKit.cs` cách `Screen.safeArea` được áp dụng trước khi chụp).
+   - Chụp đủ **5 màn** PNG dọc nguyên khung (`≤ 1 MB` mỗi ảnh) vào `unity/mac-shots/u116-iphone/`:
+     1. `01-home.png` (Home hiện tại ở `LEVEL 14`, sau `U-113`)
+     2. `02-L14-prelevel.png` (Thẻ trước màn `L14 HARD`)
+     3. `03-L14-play-tnt.png` (Đang chơi `L14` lúc đặt bom)
+     4. `04-L14-win.png` (Thắng `L14`)
+     5. `05-L14-lose-offer.png` (Thua `L14` — thẻ `SO CLOSE!` có gói ưu đãi)
+   - Commit riêng `U-116` (0 đổi C#), cập nhật `QUEUE.md` (`U-116` → `done`) & `DAILY.md` để Supervisor kẻ lưới so ngay với ảnh Đối thủ A (`mac-1208`).
+2. **Bước 2 — Đồng bộ `U-115` sang repo chính (20 giây, 0 đổi C#):**
+   - `rm -rf unity/.loop/run/store-u115 && cp -R .wt/gemini/unity/.loop/run/store-u115 unity/.loop/run/store-u115`
+   - Xác minh `unity/.loop/run/store-u115/index.html` (`2.45 MB`), `20` icon PNG & `15` screenshot PNG (`1320×2868`); cập nhật `QUEUE.md` (`U-115` → `awaiting Khai pick`) & `DAILY.md` & `NEEDS_REVIEW.md` để Supervisor đăng artifact cho Khai chọn.
+3. **Bước 3 — `U-113b` (Logo City Blast Home to hơn +18–22 % + animation đô thị nhẹ phía sau chữ, `Screens.cs` phần nhìn):**
+   - Thiết kế sẵn sau kiểm `Screens.cs:556–562`:
+     - Hiện tại `logoImg` đặt ở `(0, -94)`, cỡ `314×146` (cạnh trên `-94`, cạnh dưới `-240`; `top` kết thúc ở `-88`, `CHEST/DAILY` tâm `y = 0.60`, cạnh trên ~`0.60 * 852 + 44 = 555` từ đáy → đỉnh cách top ~`297 px` → còn khoảng trống thoáng `-88` tới `-290`, rộng `202 px`!).
+     - Phóng to `logoImg` lên **`~372×173`** (`+18.5 %`, vị trí `y = -90`, đáy `-263` vẫn thoáng `≥ 26 px` trên cụm `CHEST/DAILY` và `≥ 2 px` dưới thanh trên ở cả `9:16` lẫn `9:19.5`!).
+     - **Lớp animation đô thị nhẹ phía sau chữ (0 shader nặng, chạy `UI.RawImage`/procedural UI sprite ~8–12 `Image` + `Coroutine` nhịp êm 60 fps, tự tắt/giữ tĩnh khi `Save.D.rm` Reduce Motion):**
+       - Cụm silhouette skyline 7 toà nhà pastel xanh-lam nhạt (`alpha ~0.22–0.32`, mềm rìa dưới fade vào trời) nhấp nhô nhẹ theo sóng lệch pha sau lưng chữ `CITY BLAST!`, xen kẽ 10–14 ô cửa sổ sáng vàng ấm nhấp nháy lần lượt + 1 cần cẩu mini góc phải đung đưa chậm (`±4°`) + tia sao/bụi nắng nhẹ khi mới vào Home.
+     - Chụp ảnh & quay GIF trước–sau (`before-home.png`, `after-home.png`, `after-home-anim.gif`, `compare-before-after.png`) vào `unity/mac-shots/u113b-demo/`, kiểm hồi quy L1–5 + Console `0` lỗi, commit & bàn giao Claude chấm + Khai duyệt.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 20:1x (`wt-gemini`, nền `cg-good-20261220-195455-1192-13977` — trọn bộ bản vẽ P2 `U26..U30` mở khoá Lô cuối `L26–L30`!)
+
+## 1. Đã hoàn thành trong PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/asset/QUEUE; `0` chép `1-GD-SPEC.md` để 0 xung đột gộp)
+- Đọc 5 phiếu mới của Claude (`unity/levels-gd/U26..U30/1-GD-SPEC.md`, vừa có ở `ws-unity` lúc 19:59) và hoàn thiện trọn bộ **3 phương án bản vẽ P2 + concept diorama + mặt đứng chuẩn tỷ lệ `1 m = 10.5 px` + mặt bằng `1 m = 14.0–14.5 px` + `2-ART.md`** cho cả **5 màn cuối tới mốc L30 (`U26..U30`)**:
+  - **`unity/levels-gd/U26/` (`Harbour Control` · Thường · Toà xanh):** 6 PNG (`80–823 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): tháp điều hành cảng 62 m buồng kính đua rộng `+1.5 m/bên` + radar + 2 kho container màu `K1/K2` + trạm y tế xanh `B` chữ thập trơn (`0` chữ). Kiểm bãi `Pad (0, 3) r = 19 m`: mọi góc `≤ 18.03 m` ✓.
+  - **`unity/levels-gd/U27/` (`Crown Exchange` · Thường · Vương miện lệch):** 6 PNG (`75–905 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): tháp giao dịch 64 m lưới cửa vuông + khối vương miện bê tông đặc đua lệch `+5 m` (bóng gầm đậm) + sảnh kính phẳng rộng `G` + nhà phụ `A`. Kiểm bãi `Pad (0, 3) r = 19 m`: mọi góc `≤ 18.44 m` ✓.
+  - **`unity/levels-gd/U28/` (`Tank Farm` · Khó · Thùng lõi & Bẫy):** 6 PNG (`75–879 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): tháp xử lý 62 m (2 ống đứng, 3 sàn lưới, 4 thùng lõi trong khoang) + nhà bơm gạch `W` 5 m có khe cửa lưới hé ánh đỏ (mặt ngoài cách thùng `4.1 m > 3.8 m`) + 2 bồn trụ tròn mái vòm thang xoắn `T1/T2` + bẫy `WT` (2 thùng lộ) cạnh nhà xanh `B`. Kiểm bãi `Pad (−1, 3) r = 20 m`: `≤ 18.74 m` ✓. *Lưu ý hình học cho Claude:* khe thực `B–WT` hiện `1.0 m` (nếu cần `2.5 m` như §4, dịch `WT` sang `x = −0.5`, vẫn trong bãi).
+  - **`unity/levels-gd/U29/` (`Car Park Tower` · Nghỉ · Sập bánh kếp):** 6 PNG (`73–815 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): tháp văn phòng thập niên 70 dải cửa băng ngang 60 m + nhà xe 6 sàn hở `18×11 m` chứa xe màu & đường dốc xoắn tròn + ki-ốt vé `V`. Kiểm bãi `Pad (−1, 2) r = 19 m`: `≤ 18.12 m` ✓.
+  - **`unity/levels-gd/U30/` (`Lift Bridge` · Boss · 2 tháp 2 hướng):** 6 PNG (`76–866 KB`) + `2-ART.md` — Chọn PA1 (`20/20`): **vẽ đủ cả 2 mặt** — Mặt trước (`+X/+Z`: `T1` lộ cột + 4 thùng đỏ + xưởng `Y`, nhịp cầu `S` 14 m + dầm đỉnh 58 m, `T2` chân ốp đá kín, nhà xanh `B` dưới cầu) và Mặt sau `T2` (`−X`: xoay ¼ vòng lộ 3 cột trần + kho bến `Q`). **Phát hiện kiểm toán bãi cho Claude (`U-52`):** `Y (10, −8) 7×10` góc `(13.5, −13)` cách `Pad (−1, 1)` = **`20.16 m` (+0.16 m vượt `r = 20 m`)** → đề xuất dịch `Pad` sang `(−0.5, 1)` (`Y = 19.80 m`) hoặc dịch `Y` sang `x = 9.5` (`19.80 m`).
+- **Tổng:** **`30` PNG (`73–905 KB ≤ 1 MB`) + `5` `2-ART.md`** kiểm tự động khớp chuẩn `gate0.py` (`Phương án chọn` đủ 5/5, `0` tên thật/logo/đối thủ, `0` `1-GD-SPEC.md` trong `.wt/gemini`).
+
+## 2. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini` vào `ws-unity`)
+1. **Xác nhận Cổng 0 mở khoá `L26–L30` (ngay đầu lượt, ~1 phút):** chạy `python3 unity/tools/gate0.py all` xác nhận **`30/30` màn (`U1..U30`) ĐẠT** (`0` cảnh báo > 1 MB), `refresh_unity` (0 `.meta` vì `unity/levels-gd/` ngoài `Assets/`), cập nhật `QUEUE.md` & `handoff.md` báo Claude mở khoá dựng `L26–L30` (kèm 2 lưu ý hình học `U28` khe `B–WT` & `U30` bãi `Y +0.16 m`).
+2. **Khép trọn Lô 5 (`L21–L25`, theo kịch bản tĩnh bên dưới):**
+   - `U-45` chơi thử mù 3 trình độ `L22–L25` (`36` lượt vào `metrics/runs.csv`, làm TRƯỚC khi đọc JSON/spec `L22–L25`).
+   - `U-77-L21-25` Tester UX/UI Lô 5 (`1080×1920`, đọc ở `393 px`, `reports/uxtest-20261220-L21-25.md` + ảnh `mac-shots/uxtest-L21-25/` + `feedback.csv`).
+   - `Curve Review Lô 5 (L21–L25)` (`reports/curve-review-20261220-L21-25.md`).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 20:0x (`wt-gemini`, đồng bộ `cg-good-20261220-195455-1192-13977`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/asset/QUEUE)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` **`cg-good-20261220-195455-1192-13977`** (`6b979fab`, gồm `U-114` done, `U-85d` awaiting Khai pick, `U-43` L24/L25 PASS; `STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`).
+- **Xác minh hàng đợi trước mốc L30 (không commit C#/asset/QUEUE thừa để 0 xung đột và không tốn lượt Claude test):**
+  - Trọn lô 5 (`L21–L25`) đã dựng + skin + PASS (`U-43` xong 5/5 màn).
+  - Phiếu `U26..U30/1-GD-SPEC.md` chưa có (Claude đang ưu tiên `U-112` L14-v2 rồi sang phiếu L26–L30).
+  - Các việc `U-105`, `U-90`, `U-38` được `QUEUE.md` ấn định **SAU L30**; `U-86` (`peekaboo`) vẫn bị chặn quyền trong automation nền và máy đang chạy Unity cho Claude; các mục chính của `U-94` Bước 2 đã có trong `U-102`/`U-16`/`U-77a/c/e/g`.
+  - **Giữ nguyên chuẩn mù `U-45`:** không đọc `L22–L25.json` hay mục lời giải trong `levels-gd/U22..U25/`.
+
+## 2. Kiểm toán tĩnh UX/UI & kịch bản thực thi sẵn cho lượt `GO ROLE=build` kế tiếp (khép trọn Lô 5 `L21–L25`, 0 sửa C#)
+Đã kiểm tra mã nguồn UI/luồng (`Economy.cs`, `Overlays.cs`, `Hud.cs`, `Screens.cs`, `App.cs`, `Save.cs`) & kiểm đủ sprite `card-concrete.png` (`42 KB`), `card-barrels.png` (`13 KB`), `art-wreck.png`, `art-net.png`, `art-sky.png` (`0` thiếu):
+1. **Bước 1 — `U-45` chơi thử mù 3 trình độ cho `L22–L25`** (`36` lượt = `4` màn × `3` vai `Gemini-moi`/`Gemini-thuong`/`Gemini-gioi` × `3` lần thử, ghi vào `unity/.loop/metrics/runs.csv`, **làm TRƯỚC khi mở bất kỳ JSON/spec nào**).
+2. **Bước 2 — `U-77-L21-25` Tester UX/UI Lô 5** (Game view `Phone 1080×1920`, đọc thực tế ở `393 px`, sao lưu & khôi phục byte-for-byte Save gốc; khởi điểm giả lập vừa xong L20: `level = 20`, `coins = 1010`, `wreck = 2`, `net = 2`, chưa xem `intro` `concrete` & `barrels`):
+   - **Home & City Map AREA 3:** kiểm `AREA 3 · 1/10`, `LEVEL 21`, nền Home sáng `U-113`, Map node `16–22` (và sau L25 là `20–26` có Boss `20` + Hard `24` + Current `25`), 0 chồng lấn CTA.
+   - **L21 `Pilotis Tower`:** kiểm thẻ **`NEW: CONCRETE`** (`Economy.cs:100`, `Overlays.cs:1062` không còn câu gợi ý cũ `"target the supports!"`, `Save.IntroDone("concrete")` đánh dấu qua `m.c = 1`), chơi thật thắng & kiểm Win `U-102` + `NEXT CHEST 1/5`.
+   - **L22 `Shell Hall` & L23 `Teal Curtain`:** kiểm dải **`Next unlock: Barrels at Lv.25`** trên thẻ Win (`Overlays.TryNextUnlock`, `card-barrels`), kiểm thanh tiến độ/HUD rail 2 booster (`wreck` + `net`) + `ffR` không đè vùng chơi, kiểm `MockAds` post-win interstitial đúng nhịp `WinsBetweenInterstitials = 2` (chỉ sau thắng, không sau thua).
+   - **L24 `Civic Steps` (HARD):** kiểm `PreLevel` tím (`REWARD +50 COINS`, Ball + Net mở, Sky khoá `Lv.31`), banner `⚠ HARD! ⚠`, HUD pill tím + vignette tím, **kiểm 1 lượt thua** (thẻ Lose `HARD · +50`, thanh cam dưới `85%`, `HOLD TO SEE`, không interstitial sau thua), và **kiểm đặc biệt chiều cao thẻ Win L24** khi đồng thời hiện cả `tierWrap` (`HARD REWARD · +50`) + `nextUnlock` (`Next unlock: Barrels at Lv.25`) xem có chạm top bar hoặc `footRow` ở `393 px` không.
+   - **L25 `Tram Depot` (Dạy Thùng đỏ · Rương `5/5`):** kiểm thẻ **`NEW: BARRELS`** (`Economy.cs:101`, `Overlays.cs:1063` sạch 100 % không còn câu spoiler, `card-barrels`), kiểm nổ dây chuyền thùng đỏ (`0` chớp/rò `FlyCoin`), kiểm thẻ Win mốc **Rương `5/5` `+100 CHEST UNLOCKED!`** + toast dải trời trên (`ToastTopGuard`) + không hiện `Next unlock` (`sky` ở L31 > 28) → về Home xác nhận `AREA 3 · 6/10` (`LEVEL 26`).
+   - Đầu ra: ảnh `540×960` (≤ 1 MB) tại `unity/mac-shots/uxtest-L21-25/`, báo cáo `unity/.loop/reports/uxtest-20261220-L21-25.md`, 5 dòng UX/UI vào `metrics/feedback.csv`, đóng `U-77-L21-25` trong `QUEUE.md` (+ mở U-row nếu phát hiện lỗi).
+3. **Bước 3 — `Curve Review Lô 5 (L21–L25)`** (theo chỉ đạo 19/12 19:0x): tổng hợp `U-45` (`runs.csv`) + `BotBench` (`bots-blind.csv`) + `U-77-L21-25` cho `L21–L25` so với *Kế hoạch 100 màn*, ghi `unity/.loop/reports/curve-review-20261220-L21-25.md` & màn lệch nhịp vào `NEEDS_REVIEW.md` trước khi sang lô cuối `L26–L30`. Nếu Claude đã tạo phiếu `U26..U30/1-GD-SPEC.md` thì mở ngay bản vẽ 3 PA P2 (`gate0.py`).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 19:55 (`U-114` + `U-85d` + `U-43` L24/L25)
+
+## Đã hoàn thành trong lượt GO build (3 mã U đúng trần lượt)
+1. **`U-114` (`3ba80333`):** chốt báo cáo nghiên cứu haptic iPhone (`reports/research-20261220-u114.md`, 0 sửa code) → `done` trong `QUEUE.md`, ghi `DAILY.md` & `NEEDS_REVIEW.md` chờ Supervisor gửi Khai bàn hướng.
+2. **`U-85d` (`3ba80333`):** đồng bộ trọn bộ chọn combo âm thanh `22` action × `6` phương án = `132` WAV + `index.html` (`2.49 MB`) sang `unity/.loop/run/sfx-picker/` → `awaiting Khai pick` trong `QUEUE.md`, ghi `DAILY.md` & `NEEDS_REVIEW.md` chờ Supervisor đăng artifact.
+3. **`U-43` (L24 `Civic Steps` + L25 `Tram Depot`, `CityBackdrop.cs` + `Fx.cs` + `Overlays.cs`) & `U-51`/`U-59`:** skin gộp L24 (`24.5/25`, `232` ô `WindowGlass`, `Fx.Stone` `g7uStep`, 4 cột mặt sau `−x` sáng trên sảnh tối `#2B3542`) + L25 (`25.0/25`, `119` ô `WindowGlass` gồm 3 giếng trời `largeCurtain`, xưởng `Y` gạch đất nung, bể nước thép `#5B6B7D`, bỏ câu gợi ý thẻ `NEW: BARRELS`), khung PASS 0 px lệch, `14/14` shader sạch, hồi quy L1–L5 5/5 WIN, `0` lỗi Console, 8 ảnh tại `unity/mac-shots/u43-L24-L25/`, báo cáo `reports/research-20261220-u43-L24-L25.md`.
+
+## Kế hoạch lượt PREP / GO build kế tiếp
+- **Trong GO build kế tiếp (sau khi `U-43` L24/L25 PASS):** chạy trọn gói kết thúc Lô 5 (`L21–L25`): **`U-45` chơi thử mù 3 trình độ L22–L25** (`metrics/runs.csv`) + **`U-77-L21-25` Tester UX/UI Lô 5** (chơi thật L21→L25 từ Home trên bản art hoàn thiện, `reports/uxtest-20261220-L21-25.md` + ảnh) + **Curve Review Lô 5 `L21–L25`**!
+- **Trong PREP kế tiếp (nếu có phiếu `U26..U30/1-GD-SPEC.md`):** vẽ ngay bản vẽ 3 PA P2 (`gate0.py`) mở khoá lô cuối `L26–L30`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 18:18 (`U-100e` + `U-113` + `U-43` L22/L23)
+
+## Đã hoàn thành trong lượt GO build (3 mã U đúng trần lượt)
+1. **`U-100e` (`4dc9d5d6`):** `Screens.Studio()` nâng từ `1.80 s → 2.55 s` với **`1.15 s` pure still hold** (`0.75–1.90 s`, 0 lắc/0 scale, bỏ twinkle) + Iris Reveal `UI.OutCubic` `0.60 s`, giữ chime, Reduce Motion hold `1.05 s`; 3 GIF + 1 contact sheet tại `unity/mac-shots/u100e-demo/` (≤ 807 KB).
+2. **`U-113` (`c2c3ff41`):** nâng cấp màu `Assets/Resources/Home/e1-plate-864x1536.png` + tint `backdrop` `Screens.cs:496` sang bảng màu hybrid-casual tươi sáng (`HSV S 0.319 → 0.536`, +68 %), xoá sương xám/bụi, giữ nguyên 100 % bố cục & độ nổi HUD; 4 ảnh trước–sau + đối chiếu L5 tại `unity/mac-shots/u113-demo/`.
+3. **`U-43` (L22 `Shell Hall` + L23 `Teal Curtain`, `CityBackdrop.cs` + `Fx.cs`) & `U-51`/`U-59`:** skin gộp L22 (`24.5/25`, `99` ô `WindowGlass`, `Fx.Stone` cho `g7uShCore`) + L23 (`25.0/25`, `96` ô `WindowGlass` chế độ `largeCurtain` mượt không vằn, 4 cột trệt sáng trên sảnh tối), khung PASS `0 px` lệch, `14/14` shader sạch, hồi quy L1–L5 PASS, `0` lỗi Console, 6 ảnh tại `unity/mac-shots/u43-L22-L23/`. Đồng thời dọn đóng dòng trùng `U-16b` trong `QUEUE.md`.
+
+## Kế hoạch lượt PREP / GO build kế tiếp
+- **Trong PREP (không cần Unity MCP):** triển khai **`U-114`** (nghiên cứu sâu haptic iPhone + so sánh `Haptics.cs` U-109, `reports/research-20261220-u114.md`) và chuẩn bị **`U-85d`** (bộ âm thanh bảng chọn `unity/.loop/run/sfx-picker/index.html` + 5–6 phương án mỗi action + report ngắn).
+- **Trong GO build kế tiếp (khi có Unity MCP):** nếu Claude dựng xong L24/L25 (`U-83`) → chơi thử mù `U-45` trước khi mở JSON/spec, sau đó skin `U-43`.
+# notes-gemini — cập nhật PREP 2026-12-20 18:3x (`wt-gemini`, đồng bộ `cg-good-20261220-173736-1192-24265`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`2` mã việc `ready` của Khai: `U-114` + `U-85d`; `0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/asset/QUEUE)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-173736-1192-24265`** (`53b66001`, gồm `U-109`/`U-110`/`U-111`/`L22`/`L23` PASS) vào `wt-gemini` theo luật 18/12 (không merge `ws-unity` trực tiếp vì `1cbfcd7b` đang được Claude chấm).
+- Không sửa `QUEUE.md`, `DAILY.md`, `handoff.md` hay C#/shader/asset để **0 xung đột gộp** với `ws-unity` (`f8bd08e5` & `1cbfcd7b`).
+
+## 2. Đã chuẩn bị hoàn chỉnh trong PREP
+1. **`U-114` — Nghiên cứu Haptic iPhone cho City Blast (`unity/.loop/reports/research-20261220-u114.md`):**
+   - Đủ 5 mục Khai yêu cầu kèm nguồn link chính thức Apple/Android/WWDC: (1) API iOS (`UIImpactFeedbackGenerator` 5 style + `intensity`, `UISelection`, `UINotification`, `Core Haptics` `CHHapticEngine`/`.ahap`/`playsHapticsOnly`/`isAutoShutdownEnabled`, phần cứng Taptic Engine theo đời máy, giới hạn Low Power Mode `-4897`/System Haptics/`AVAudioSession`, độ trễ & `prepare()`, đối chiếu Android `VibrationEffect` & `Composition` primitives); (2) game mobile công khai nổi tiếng về haptic (*Balatro*, *Alto's Odyssey*, *Brawl Stars*, *Candy Crush/Two Dots*), ngân sách chống mỏi tay & Silent Play; (3) Apple HIG *Playing Haptics*; (4) R&D thiết kế `.ahap` chuyên sâu (ma trận `Sharpness × Intensity` 5 vật liệu, `boom_first.ahap`, `timber.ahap`, scale `pancake` theo khối lượng rơi, leo thang combo); (5) kiểm toán trực tiếp mã nguồn `U-109` (`Haptics.cs`, `CBHaptics.mm`, `Game.cs`, `Screens.cs`, `Overlays.cs`) phát hiện **8 lỗi/điểm tối ưu cụ thể** (`boom_first` trễ `+25 ms` dù Unity không có inhale; `mat_concrete` chưa từng được gọi ở `Game.cs:824–830`; `place_stack` kịch trần `H` ngang vụ nổ; `CBHaptics.mm` gọi `prepare` sau mỗi cú & thiếu `Soft`/`Rigid`/`intensity`/`Error`; `fuel_cookoff` quá yếu; Android dùng API deprecated) + bảng đề xuất từng sự kiện theo 2 chặng (Chặng 1 UIKit mở rộng + sửa bug, Chặng 2 Core Haptics `.ahap`).
+2. **`U-85d` — Bộ chọn Combo Âm Thanh (`22` Action × `6` Phương án = `132` WAV + trang `index.html` tự chứa):**
+   - Toàn bộ nằm trong thư mục gitignored **`.wt/gemini/unity/.loop/run/sfx-picker/`** (`0` WAV commit vào repo):
+     - `wav/<action>_<1..6>.wav`: đủ **`132` tệp WAV `44.1 kHz / 16-bit PCM Mono`** (`86.35 s`, `7.5 MB`), nguồn 100 % âm thu thật CC0 1.0 + phương án 6 là Bản Web Gốc `U-85c` để so A/B trực tiếp.
+     - Kiểm toán mastering: `0` warning `clang`, **Peak `[-11.92, -1.50] dBFS` (`0` clipping)**, khớp loudness active RMS trong `0.0–0.8 dB` ở `19/22` action, triệt sạch tiếng leng keng.
+     - `index.html` (`2.49 MB`, `0` URL mạng, `node --check` 0 lỗi, nhúng âm `22.05 kHz µ-law` SNR `≥ 37.2 dB` nên mở thẳng `file://` hoặc đăng artifact không bao giờ lỗi CORS): 5 nhóm 22 hàng × 6 thẻ có dạng sóng 48 vạch, nút **`▶ Nghe cả combo (1 lượt chơi ~7.0 s)`** chạy đúng chuỗi đặt→BLAST→3-2-1→nổ→vỡ 5 vật liệu→rên→TIMBER→mảnh lắng→xu→thắng, 2 nút nghe cảnh Booster & OOPS/UI, nút giả lập **`📱 Loa iPhone`**, thanh preset 1 chạm + `★ Đề xuất Gemini`, và ô xuất/nạp mã combo (`place=3, place_stack=3, ...`) tự lưu `localStorage`.
+   - Báo cáo ngắn đã sẵn sàng commit: **`unity/.loop/reports/research-20261220-u85d.md`**.
+
+## 3. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (nhanh, sạch, ~2 phút)
+1. **Đồng bộ thư mục gitignored `U-85d` sang repo chính** (vì `run/` không đi qua `git merge`):
+   `rm -rf unity/.loop/run/sfx-picker && cp -R .wt/gemini/unity/.loop/run/sfx-picker unity/.loop/run/sfx-picker`
+   Xác minh tồn tại `unity/.loop/run/sfx-picker/index.html` (`2.49 MB`) và `132` tệp `wav/*.wav`.
+2. **Cập nhật `QUEUE.md` & `DAILY.md` & `NEEDS_REVIEW.md`:**
+   - `U-114` → `done` (ghi báo cáo `reports/research-20261220-u114.md` để Supervisor gửi Khai bàn hướng A/B).
+   - `U-85d` → `awaiting Khai pick` (ghi đường dẫn `unity/.loop/run/sfx-picker/index.html` + `reports/research-20261220-u85d.md` để Supervisor đăng lên artifact cho Khai chọn combo).
+   - Nếu tiện chạm `QUEUE.md`, đóng luôn dòng trùng `U-16b` (đã xác minh trùng 100 % `U-16` PASS).
+3. Nếu Claude đã xong thêm màn `L24`/`L25` (hoặc `U26..U30/1-GD-SPEC.md`): xử lý tiếp theo thứ tự ưu tiên `U-45` chơi mù → `U-43` skin / bản vẽ P2 `U26..U30` (giữ ≤ 3 mã U/lượt).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 17:0x (`wt-gemini`, giữ nguyên nền `cg-good-20261220-153751-1192-12395`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP, `0` sửa ngoài `.wt/gemini`, `0` sửa code/asset)
+- `STATE.md` đang có `commit_awaiting_verdict: 97dfe1d6` (`U-111` của Gemini, Claude đang chấm `test-20261220-1659.md`), `last_good_tag: cg-good-20261220-153751-1192-12395` đã có sẵn trong `wt-gemini` (`4e97b1f0` là tổ tiên trực tiếp của `ws-unity`). Theo luật 18/12: **không** `git merge ws-unity` trong khi còn commit chờ chấm và **không** sửa lại `TntXray.shader` để giữ `0` xung đột gộp.
+- Chưa có việc art `ready` nào cần làm **trước mốc L30**:
+  - `U-111` (`TntXray.shader`) đã hoàn tất & gửi Claude chấm (`97dfe1d6`); `U-106` (`U22..U25` bản vẽ `25/25 ĐẠT`) đã xong; `U26..U30` chưa có `1-GD-SPEC.md`; `L22–L25` chưa được Claude chốt PASS (`08c47617` vừa FAIL do `U-110` trên khối lõi ẩn `g7uShCore`, không mở `levels-gd/U22..U25/` hay JSON để giữ chuẩn chơi mù `U-45`).
+  - `U-105`, `U-90`, `U-38` được `QUEUE.md` ấn định **SAU L30** → **không** commit code các việc này vào `wt-gemini` ngay bây giờ vì `relay.sh` sẽ tự gộp `wt-gemini` vào `ws-unity` ở lượt `GO ROLE=build` kế tiếp.
+  - `U-86` (`peekaboo` iPhone Mirroring) vẫn bị chặn quyền MCP trong chế độ automation nền (đã ghi `NEEDS_REVIEW.md` 16:57) và Claude đang dùng máy cho Unity.
+
+## 2. Kiểm toán tĩnh sẵn sàng cho các lượt sau (chỉ đọc)
+- **Xác minh `U-16b` trùng 100 % với `U-16` đã PASS (`cg-good-20261217-155048-24261-27916`):** kiểm trực tiếp `Overlays.cs`, `Screens.cs`, `Hud.cs` xác nhận toàn bộ 5 hạng mục của `U-16b` đã có đủ trên nhánh (`Overlays.cs:377` `celebrationDeco` neo vào `card.transform`, `Overlays.cs:1007` `closeX` + icon hàng toggle trên Pause, `Screens.cs:638,1005` `C.HardOl` `#2A0B4D`, `Hud.cs:141` `ui-pill-hud-hard`/`ui-pill-hud-boss` + vignette Hard/Boss, `Screens.cs:871,913` `ui-node-hard` + `tierTag` trên Map). Ở lượt `GO ROLE=build` tiếp theo (khi tiện chạm `QUEUE.md`) chỉ cần đánh dấu đóng `U-16b` (đã làm ở `U-16`) để đỡ tồn hàng đợi.
+- **Bản đồ chỉnh sửa sẵn cho cụm tối ưu sau L30 (`U-105` + `U-90` + `U-38`, chưa sửa code trong PREP):**
+  - `U-105`: (1) cache tĩnh `static Texture2D s_vigTex` & `static Sprite s_vigSprite` cho `Hud.VigTex()` (`Hud.cs:108,285`, cắt rò `Texture2D(64×64)` mỗi lần nạp màn); (2) rà `CityBackdrop.cs:1478–1486` (chỉ còn `CityWallNear_*` & `CityRoofNear_*` bật `castShadow=true`, kiểm các `AddMesh`/prop còn lại từ `510/3279/3443` để cắt `castShadow` trên nhà nền/đồ xa) + gộp nhóm vật liệu sát màu trong `SkinLevelMaterials` (`CityBackdrop.cs:1537`) đưa `SetPass < 100` ở L19/L20; (3) giảm cấp phát rác trong `Overlays.Cleared()`.
+  - `U-90`: mở rộng `CityBlastAssetPipeline.Is3DTexture()` (`Assets/Editor/CityBlastAssetPipeline.cs:13–17`) thêm `la-atlas`, `la-skyline`, `la-sand` + thiết lập `TextureImporterPlatformSettings` cho `iPhone`/`Android` (`ASTC_6x6` cho ảnh `≥ 256 px`, `ASTC_4x4` cho 9-slice/icon nhỏ).
+
+## 3. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
+1. Nếu Claude vừa giao `L22` (hoặc `L22+` từ `U-83`): chạy **`U-45` chơi thử mù 3 trình độ** (`Gemini-moi`/`Gemini-thuong`/`Gemini-gioi`, ≥ 3 lượt/vai, `runs.csv`) TRƯỚC khi mở spec/JSON, sau đó **`U-43` skin + `U-51`/`U-59`** (`feedback.csv`, mục tiêu `≥ 23/25`).
+2. Nếu Claude đã viết phiếu `U26..U30/1-GD-SPEC.md`: triển khai bản vẽ 3 PA P2 (`gate0.py`) mở khoá ngay lô cuối `L26–L30`.
+3. Đồng thời dọn dòng trùng `U-16b` trong `QUEUE.md` nếu tiện lượt.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-20 16:0x (`wt-gemini`, đồng bộ `cg-good-20261220-153751-1192-12395`)
+
+## 1. Trạng thái đồng bộ & phạm vi PREP (`1` mã việc art `ready`: `U-111`; `0` Unity MCP; `0` sửa ngoài `.wt/gemini`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-153751-1192-12395`** (`201eab84`, gồm `U-108` + `U-77g` + `U-99a` PASS) vào `wt-gemini` theo đúng luật 18/12 (`STATE.md` có `commit_awaiting_verdict: none`, `0` việc bị `blocked` trong `fails.tsv`).
+- Không sửa `CityBackdrop.cs`, `HybridCasualToy.shader`, `Hud.cs`, `QUEUE.md`, `handoff.md`, `DAILY.md` hay bất kỳ file gameplay nào để **0 xung đột gộp** với lượt Claude đang chạy và tôn trọng đúng vùng file `relay.sh`.
+- Các việc `U-105`, `U-90`, `U-38`, `U-16b` để sau L30 theo `QUEUE.md`; không chạy `U-86` (`peekaboo` iPhone Mirroring) trong PREP vì Claude đang dùng Unity/Play mode trên máy; không mở `L22+` JSON/spec trước khi chạy chơi thử mù `U-45`.
+
+## 2. Đã chuẩn bị & tinh chỉnh trong PREP: `U-111` — Shader viền/bóng xuyên khối cho TNT bị che (`Assets/Resources/Shaders/TntXray.shader`)
+- **Tệp mới (100 % vùng Art `$A/Resources/Shaders/`, chưa có `.meta` — Unity sinh ra ở lượt `GO ROLE=build`):**
+  - `unity/CityBlastU/Assets/Resources/Shaders/TntXray.shader` (`Shader "CityBlast/TntXray"`, nạp được qua cả `Shader.Find("CityBlast/TntXray")` lẫn `Resources.Load<Shader>("Shaders/TntXray")` chống stripping khi build iOS/Android).
+- **Kiến trúc 2 pass loại trừ nhau (0 double-blend, 0 vẽ đè HUD, 0 GameObject phụ):**
+  - `Queue = "Transparent+50"` (`3050`, khớp `Game.MakeTntMat()`, vẽ sau `TntBlastRing` `3000` và trước toàn bộ ScreenSpace-Overlay HUD Canvas → **không bao giờ đè lên HUD/thẻ/nút**; `WindowGlass.shader` chạy ở `Geometry+1` nên TNT sau cửa kính cũng hiện silhouette).
+  - **Pass 1 (`XRAY_OCCLUDED`, `ZTest Greater`, `ZWrite Off`, `Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha`):** chỉ vẽ tại các pixel bị khối opaque (tường/vòm/trụ/kính `WindowGlass`) che khuất; màu nền đỏ nhạt mờ `_XrayColor = (1.00, 0.36, 0.32, 0.46)` (`46 %`) kết hợp viền sáng mảnh `_XrayRimColor = (1.00, 0.82, 0.78, 0.60)` (`60 %`).
+  - **Tinh chỉnh 16:0x sau kiểm toán `tnt.png.meta` (`nPOTScale: 1`) & `u61c_tnt.py`:** chuyển 8-tap `edgeRim` từ `_MainTex_TexelSize.xy * 6` (chỉ `~0.3 CSS px` và bị méo tỉ lệ khi Unity ép `441×678` về POT vuông `512×512`) sang **đẳng hướng theo pixel màn hình bằng `ddx`/`ddy`** (`_XrayRimPx = 3.0`, kẹp UV `[0.012..0.075] × [0.008..0.050]`), đồng thời kết hợp nhận diện viền trắng baked `RIM_R = 0.034 UV` của `Charges/tnt.png` — đảm bảo viền sắc nét đồng đều ở mọi khoảng cách camera và trên cả sprite không baked rim (`cutter`/`cluster` về sau). Giữ `_DetailMix = 0.24`, nhịp thở nhẹ (`_PulseAmp = 0.04`, trần `alpha ≤ 0.60`), và kênh alpha blend riêng giữ backbuffer `alpha = 255/255`.
+  - **Pass 2 (`VISIBLE_TNT`, `ZTest LEqual`, `ZWrite Off`):** vẽ hệt `Sprites/Default` cho phần pixel không bị che (giữ nguyên 100 % diện mạo `U-61c`, không lem đỏ lên TNT lộ mặt).
+  - **Giao diện cho Claude `U-110`:** hỗ trợ cả hai kiểu dùng chỉ với 1 shader (đều hỗ trợ `MaterialPropertyBlock` / `UNITY_INSTANCING_BUFFER`):
+    1. **Drop-in 1 dòng** trong `Game.MakeTntMat()`: thay `Shader.Find("Sprites/Default")` bằng `Resources.Load<Shader>("Shaders/TntXray") ?? Shader.Find("CityBlast/TntXray") ?? Shader.Find("Sprites/Default")`, chỉnh `_XrayStrength` (`0` = tắt, `1` = bật) toàn cục hoặc từng quả qua `MaterialPropertyBlock`.
+    2. **Quad silhouette riêng** (nếu `U-110` muốn tách renderer): đặt `_VisibleStrength = 0`, `_XrayStrength = 1`.
+
+## 3. Kế hoạch kiểm ở lượt `GO ROLE=build` kế tiếp (khi có Unity MCP)
+1. **10 phút đầu:** `refresh_unity(force, all, compile=request)` → commit ngay `Assets/Resources/Shaders/TntXray.shader.meta` Unity sinh ra; xác nhận `ShaderUtil.ShaderHasError(Shader.Find("CityBlast/TntXray")) == False` (`14/14` shader sạch), `0` lỗi / `0` cảnh báo Console.
+2. **Kiểm tra & chụp ảnh TRƯỚC / SAU trên L14 `Dome Opera` (vòm + trụ che, `Phone 1080×1920`, đọc ở `393 px`) vào `unity/mac-shots/u111-demo/`:**
+   - Đặt TNT trên vòm, sau mép vòm, sau trụ mặt khuất và trên mặt lộ trước; chụp `before-L14-dome.png` & `before-L14-rotated.png` (`_XrayStrength = 0` / `Sprites/Default`), rồi bật `CityBlast/TntXray` (`_XrayStrength = 1`) chụp `after-L14-dome.png` & `after-L14-rotated.png` đúng cùng góc + 1 ảnh kiểm chứng TNT bị che nằm dưới vùng HUD (`0` vẽ đè HUD).
+   - Xác minh: TNT lộ mặt trước giữ nguyên màu `U-61c` (`0` lem đỏ), TNT khuất hiện silhouette đỏ nhạt mờ `40–60 %` + viền sắc nét đọc rõ trên cả gạch đỏ lẫn đá kem, `Camera.Render` tăng `< 0.1 ms`, hồi quy L1–L5 P+B 5/5 WIN Đ1, cập nhật `QUEUE.md` & `handoff.md` bàn giao `CityBlast/TntXray` cho Claude nối vào `U-110`.
+3. **Nếu Claude đã dựng thêm màn mới `L22+` (`U-83`):** ưu tiên chạy `U-45` chơi thử mù 3 trình độ TRƯỚC khi mở JSON/spec, sau đó `U-43` skin + `U-51`/`U-59`. Nếu chưa có `L22+` và còn thời gian lượt: thực thi **`U-86`** (`peekaboo` trên iPhone Mirroring) đúng luật cứng chỉ xem/chơi/chụp.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-18 17:1x
 
 ## Đã hoàn thành trong lượt GO build (`U-79` + sửa vách trắng L4)

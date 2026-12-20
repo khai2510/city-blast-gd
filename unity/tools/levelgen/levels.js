@@ -736,7 +736,7 @@ const U22 = {
   name: 'Shell Hall', bp: 'U22', slot: 22, tier: 'N', f: 9, kind: 'scene', hero: 'T,S,F', heroId: 'U-U22', teaches: '',
   target: 0.85, yaw: 0, d: 1,
   wslv: 1,   // the web has an old level named "Shell Hall": its main/wslv.js tune (sol A:z+, two keep6 buildings) matches by name; 1 = skip it
-  base: { T: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 2 }, S: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+  base: { T: { preset: 'stiff-tip', reach: 1.1, shove: 6, shoveAll: 1, pierTnt: 2 }, S: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     F: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
   pattern: 'ground, concrete and brick, normal, two jobs: a 60 m concrete hotel slab on bare columns tips onto a harbour hall of white sail shells; a ferry terminal apart needs its own TNT',
@@ -748,6 +748,9 @@ const U22 = {
   charges: { tnt: 22 }, tntStart: 22,
   tip: '', dud: 'Not yet. Save TNT for the ferry hall!',
   ftip: 'Two jobs. Keep TNT for the ferry hall.',
+  // 20/12 BUILD 17:2x (Unity): with shove 3 the tower sank in place and fell toward the camera onto F in 6/6 P+B runs (4 TNT won in
+  // wave 1, the "save TNT for F" lesson lost) and casual 5/10. T shove 3 -> 6 + shoveAll (Unity-only, as L19/L20): P+B 10/10 win, 7/10
+  // leave F standing after wave 1 (84.3-84.9 %, F 96-100 %) and win in wave 2; casual 8/10. Web: check 0 fail, spread 10 avg 94.0 min 91.
   sol: U22w1.concat(U22w2), solW: [U22w1, U22w2],
   pad: { dx: 0, dz: 2, r: 19 },
   u42: { legs: ['T', 'F'], other: true, occInfo: 'L22: T x- row hides behind its x+ row, F z- row behind its z+ row (by design)' }

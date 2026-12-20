@@ -142,10 +142,10 @@ namespace CityBlast
 
         // U-112: any level file by its Resources path, e.g. a trial variant "Levels/L14v2" (not in Slots: "14v2" is not a number), so a
         // bench can play it in its slot without replacing Lxx.json
-        public static LevelData LoadRes(string res)
+        public static LevelData LoadRes(string path)
         {
-            var ta = Resources.Load<TextAsset>(res);
-            if (ta == null) { Debug.LogError("CityBlast: no level file Resources/" + res + ".json"); return null; }
+            var ta = Resources.Load<TextAsset>(path);
+            if (ta == null) { Debug.LogError("CityBlast: no level file Resources/" + path + ".json"); return null; }
             var j = MiniJson.Parse(ta.text);
             var L = new LevelData
             {
