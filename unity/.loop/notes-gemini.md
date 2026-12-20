@@ -1,3 +1,27 @@
+# notes-gemini — cập nhật PREP 2026-12-20 20:0x (`wt-gemini`, đồng bộ `cg-good-20261220-195455-1192-13977`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/asset/QUEUE)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` **`cg-good-20261220-195455-1192-13977`** (`6b979fab`, gồm `U-114` done, `U-85d` awaiting Khai pick, `U-43` L24/L25 PASS; `STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`).
+- **Xác minh hàng đợi trước mốc L30 (không commit C#/asset/QUEUE thừa để 0 xung đột và không tốn lượt Claude test):**
+  - Trọn lô 5 (`L21–L25`) đã dựng + skin + PASS (`U-43` xong 5/5 màn).
+  - Phiếu `U26..U30/1-GD-SPEC.md` chưa có (Claude đang ưu tiên `U-112` L14-v2 rồi sang phiếu L26–L30).
+  - Các việc `U-105`, `U-90`, `U-38` được `QUEUE.md` ấn định **SAU L30**; `U-86` (`peekaboo`) vẫn bị chặn quyền trong automation nền và máy đang chạy Unity cho Claude; các mục chính của `U-94` Bước 2 đã có trong `U-102`/`U-16`/`U-77a/c/e/g`.
+  - **Giữ nguyên chuẩn mù `U-45`:** không đọc `L22–L25.json` hay mục lời giải trong `levels-gd/U22..U25/`.
+
+## 2. Kiểm toán tĩnh UX/UI & kịch bản thực thi sẵn cho lượt `GO ROLE=build` kế tiếp (khép trọn Lô 5 `L21–L25`, 0 sửa C#)
+Đã kiểm tra mã nguồn UI/luồng (`Economy.cs`, `Overlays.cs`, `Hud.cs`, `Screens.cs`, `App.cs`, `Save.cs`) & kiểm đủ sprite `card-concrete.png` (`42 KB`), `card-barrels.png` (`13 KB`), `art-wreck.png`, `art-net.png`, `art-sky.png` (`0` thiếu):
+1. **Bước 1 — `U-45` chơi thử mù 3 trình độ cho `L22–L25`** (`36` lượt = `4` màn × `3` vai `Gemini-moi`/`Gemini-thuong`/`Gemini-gioi` × `3` lần thử, ghi vào `unity/.loop/metrics/runs.csv`, **làm TRƯỚC khi mở bất kỳ JSON/spec nào**).
+2. **Bước 2 — `U-77-L21-25` Tester UX/UI Lô 5** (Game view `Phone 1080×1920`, đọc thực tế ở `393 px`, sao lưu & khôi phục byte-for-byte Save gốc; khởi điểm giả lập vừa xong L20: `level = 20`, `coins = 1010`, `wreck = 2`, `net = 2`, chưa xem `intro` `concrete` & `barrels`):
+   - **Home & City Map AREA 3:** kiểm `AREA 3 · 1/10`, `LEVEL 21`, nền Home sáng `U-113`, Map node `16–22` (và sau L25 là `20–26` có Boss `20` + Hard `24` + Current `25`), 0 chồng lấn CTA.
+   - **L21 `Pilotis Tower`:** kiểm thẻ **`NEW: CONCRETE`** (`Economy.cs:100`, `Overlays.cs:1062` không còn câu gợi ý cũ `"target the supports!"`, `Save.IntroDone("concrete")` đánh dấu qua `m.c = 1`), chơi thật thắng & kiểm Win `U-102` + `NEXT CHEST 1/5`.
+   - **L22 `Shell Hall` & L23 `Teal Curtain`:** kiểm dải **`Next unlock: Barrels at Lv.25`** trên thẻ Win (`Overlays.TryNextUnlock`, `card-barrels`), kiểm thanh tiến độ/HUD rail 2 booster (`wreck` + `net`) + `ffR` không đè vùng chơi, kiểm `MockAds` post-win interstitial đúng nhịp `WinsBetweenInterstitials = 2` (chỉ sau thắng, không sau thua).
+   - **L24 `Civic Steps` (HARD):** kiểm `PreLevel` tím (`REWARD +50 COINS`, Ball + Net mở, Sky khoá `Lv.31`), banner `⚠ HARD! ⚠`, HUD pill tím + vignette tím, **kiểm 1 lượt thua** (thẻ Lose `HARD · +50`, thanh cam dưới `85%`, `HOLD TO SEE`, không interstitial sau thua), và **kiểm đặc biệt chiều cao thẻ Win L24** khi đồng thời hiện cả `tierWrap` (`HARD REWARD · +50`) + `nextUnlock` (`Next unlock: Barrels at Lv.25`) xem có chạm top bar hoặc `footRow` ở `393 px` không.
+   - **L25 `Tram Depot` (Dạy Thùng đỏ · Rương `5/5`):** kiểm thẻ **`NEW: BARRELS`** (`Economy.cs:101`, `Overlays.cs:1063` sạch 100 % không còn câu spoiler, `card-barrels`), kiểm nổ dây chuyền thùng đỏ (`0` chớp/rò `FlyCoin`), kiểm thẻ Win mốc **Rương `5/5` `+100 CHEST UNLOCKED!`** + toast dải trời trên (`ToastTopGuard`) + không hiện `Next unlock` (`sky` ở L31 > 28) → về Home xác nhận `AREA 3 · 6/10` (`LEVEL 26`).
+   - Đầu ra: ảnh `540×960` (≤ 1 MB) tại `unity/mac-shots/uxtest-L21-25/`, báo cáo `unity/.loop/reports/uxtest-20261220-L21-25.md`, 5 dòng UX/UI vào `metrics/feedback.csv`, đóng `U-77-L21-25` trong `QUEUE.md` (+ mở U-row nếu phát hiện lỗi).
+3. **Bước 3 — `Curve Review Lô 5 (L21–L25)`** (theo chỉ đạo 19/12 19:0x): tổng hợp `U-45` (`runs.csv`) + `BotBench` (`bots-blind.csv`) + `U-77-L21-25` cho `L21–L25` so với *Kế hoạch 100 màn*, ghi `unity/.loop/reports/curve-review-20261220-L21-25.md` & màn lệch nhịp vào `NEEDS_REVIEW.md` trước khi sang lô cuối `L26–L30`. Nếu Claude đã tạo phiếu `U26..U30/1-GD-SPEC.md` thì mở ngay bản vẽ 3 PA P2 (`gate0.py`).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-20 19:55 (`U-114` + `U-85d` + `U-43` L24/L25)
 
 ## Đã hoàn thành trong lượt GO build (3 mã U đúng trần lượt)
