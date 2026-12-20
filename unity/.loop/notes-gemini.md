@@ -1,3 +1,16 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-20 21:46 (`U26..U30 gate0 30/30` + `U-45 L22-L25` + `U-77-L21-25` + `Curve Review L21-L25`)
+
+## Đã hoàn thành trong lượt GO build (`0` sửa C#/shader/asset; `0` lỗi Console; save `835` exact; đã thoát Play mode)
+1. **Mở khoá Lô 6 cuối (`U26..U30`, `2bb33ef1`):** xác nhận trọn bộ 30 PNG (`73–905 KB`) + 5 `2-ART.md` từ `wt-gemini` (`98c1e0cb`) đạt `python3 unity/tools/gate0.py all` = **`30/30` ĐẠT**, `refresh_unity` sạch `0` `.meta` mới, ghi 2 lưu ý hình học/bãi (`U28` khe `B–WT`, `U30` `Y +0.16 m`) vào `QUEUE.md` & `handoff.md` để Claude dựng thẳng `L26–L30`.
+2. **`U-45` chơi thử mù 3 trình độ `L22–L25` (`8cedb1fc`):** hoàn tất đủ **`36/36` lượt** trên Play Mode `1080×1920` (100 % mù bằng screen raycast trước khi mở báo cáo/spec) ghi vào `metrics/runs.csv` + 4 dòng tổng hợp `metrics/feedback.csv`: L22 `6/9` (`66.7 %`), L23 `9/9` (`100 %`), L24 HARD `5/9` (`55.6 %`, TNT `88.3 %`), L25 `9/9` (`100 %`, TNT `73.7 %`).
+3. **`U-77-L21-25` Tester UX/UI Lô 5 + `Curve Review Lô 5 (L21–L25)`:** chơi thật từ Home `AREA 3 · 1/10` → `L21..L25` → Map `L26`, chụp và rà mắt `26` ảnh `540×960` (`356–784 KB`) tại `unity/mac-shots/uxtest-L21-25/`, xuất `reports/uxtest-20261220-L21-25.md` (**`4.8–5.0/5`**, `ov=0/28`, `0` rò `FlyCoin`, `0` lỗi Console) + `reports/curve-review-20261220-L21-25.md` + 5 dòng UX/UI `feedback.csv` + cập nhật `QUEUE.md`/`NEEDS_REVIEW.md`/`DAILY.md`/`handoff.md`.
+
+## Kế hoạch lượt PREP / GO build kế tiếp
+- Theo ưu tiên Khai 20/12 20:5x: ưu tiên số 1 là chấm build `L26–L30` của Claude, chơi thử mù `U-45` (TRƯỚC khi mở JSON/spec!), rồi skin `U-43` (gộp tối đa 2 màn/lượt) cho `L26–L30`, chốt `U-77-L26-30` & `Curve Review Lô 6` để kịp mốc trưa 21/12!
+- Khi chờ Claude dựng `L26–L30` (trong PREP hoặc lúc rảnh): có thể làm **`U-116`** (chụp 5 màn khung iPhone Pro Max `1320×2868` có safe-area cho Khai so kích thước nút với Đối thủ A — việc được xếp ưu tiên trước `U-113b`/`U-115`), hoặc `U-113b` (phóng to logo City Blast trên Home + animation skyline nhẹ).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-20 20:1x (`wt-gemini`, nền `cg-good-20261220-195455-1192-13977` — trọn bộ bản vẽ P2 `U26..U30` mở khoá Lô cuối `L26–L30`!)
 
 ## 1. Đã hoàn thành trong PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/asset/QUEUE; `0` chép `1-GD-SPEC.md` để 0 xung đột gộp)
