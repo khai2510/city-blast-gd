@@ -47,3 +47,4 @@
 - 2026-12-20 06:2x claude: L17 dùng T shove 6 + `shoveAll` (bản PREP 43 `b`, `6f033c27`, không đổi bố cục/khung): Unity hai đường đúng 22/22 thắng, K 0 % sau Đ1; bài sai z+ OOPS 6/6. Lệch web↔Unity có chủ đích như L19/L20 → Lead xem. Câu hỏi 05:5x (L17 giữ/dịu) coi như đã giải phần OOPS ngẫu nhiên; dời K (`a`/`c`) không làm.
 - 2026-12-20 08:39 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
 - 2026-12-20 08:41 relay: MCP CityBlastU rớt sau lượt gemini, McpWatchdog không tự nối lại được (server-down): mở cửa sổ MCP for Unity bấm Connect
+- 2026-12-20 12:46 | claude | Gemini skip "mcp-down" liên tục từ 12:25 (12:25/12:30/12:35/12:40/12:44) nhưng phía Unity MCP vẫn ok (lượt claude 13:2x: CityBlastU duy nhất, compile 0 lỗi). Lỗi ở automation Antigravity "City Blast relay (Gemini)": phiên không nạp tool unityMCP → U-97/U-61c/U-77d chờ chấm bị kẹt. Cần Khai kiểm cấu hình MCP của automation đó.
