@@ -725,4 +725,61 @@ const U21 = {
   pad: { dx: 0, dz: -1, r: 18 },
   u42: { legs: ['P'], occInfo: 'L21: the x- column row hides behind the x+ row and the x+ back column behind the market, by design (lesson columns P:5 / P:6 show)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21 };
+// U-83 L22 Shell Hall (spec unity/levels-gd/U22, PA1; N, catalog U-99 #06 "two jobs, share the bombs"; 22 TNT, sample 10-12).
+// A 60 m concrete hotel slab T on 2 x 3 bare columns (pierTnt 2, as L21) tips +x onto a harbour hall S of three white sail shells; a
+// ferry terminal F stands apart on +z (concrete columns, brick body, sawtooth roof) and needs its own TNT: 3 on each of two neighbour
+// z+ columns (pierTnt 3; the spec's "BaseRule n 3" does not exist on the web: n is 1 or 2, so the 6-TNT cost is pierTnt 3 x 2 columns).
+// T:x+ floor 0 = the x+ column row, z descending: [0] front (z+), [1] middle. F:z+ floor 0 = the z+ column row, x ascending.
+const U22w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U22w2 = [['tnt', 'F:z+', 0, 1], ['tnt', 'F:z+', 0, 1], ['tnt', 'F:z+', 0, 1], ['tnt', 'F:z+', 0, 2], ['tnt', 'F:z+', 0, 2], ['tnt', 'F:z+', 0, 2]];
+const U22 = {
+  name: 'Shell Hall', bp: 'U22', slot: 22, tier: 'N', f: 9, kind: 'scene', hero: 'T,S,F', heroId: 'U-U22', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  wslv: 1,   // the web has an old level named "Shell Hall": its main/wslv.js tune (sol A:z+, two keep6 buildings) matches by name; 1 = skip it
+  base: { T: { preset: 'stiff-tip', reach: 1.1, shove: 6, shoveAll: 1, pierTnt: 2 }, S: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    F: { preset: 'stiff-tip', reach: 1.6, shove: 2, pierTnt: 3 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and brick, normal, two jobs: a 60 m concrete hotel slab on bare columns tips onto a harbour hall of white sail shells; a ferry terminal apart needs its own TNT',
+  parts: [
+    { id: 'T', kind: 'g7uPilotis', x: -7, z: -4, hx: 4.5, hz: 6.5, gh: 6.0, hs: 58.7, ns: 6, bg0: 271, bal: 1 },
+    { id: 'S', kind: 'g7uShellHall', x: 8, z: -5, hx: 5.5, hz: 6.0, th: 4.0, bg: 273 },
+    { id: 'F', kind: 'g7uFerry', x: -4, z: 11.5, hx: 6.0, hz: 3.0, gh: 5.5, bh: 7.0, nx: 4, nt: 5, bg: 274 }
+  ],
+  charges: { tnt: 22 }, tntStart: 22,
+  tip: '', dud: 'Not yet. Save TNT for the ferry hall!',
+  ftip: 'Two jobs. Keep TNT for the ferry hall.',
+  // 20/12 BUILD 17:2x (Unity): with shove 3 the tower sank in place and fell toward the camera onto F in 6/6 P+B runs (4 TNT won in
+  // wave 1, the "save TNT for F" lesson lost) and casual 5/10. T shove 3 -> 6 + shoveAll (Unity-only, as L19/L20): P+B 10/10 win, 7/10
+  // leave F standing after wave 1 (84.3-84.9 %, F 96-100 %) and win in wave 2; casual 8/10. Web: check 0 fail, spread 10 avg 94.0 min 91.
+  sol: U22w1.concat(U22w2), solW: [U22w1, U22w2],
+  pad: { dx: 0, dz: 2, r: 19 },
+  u42: { legs: ['T', 'F'], other: true, occInfo: 'L22: T x- row hides behind its x+ row, F z- row behind its z+ row (by design)' }
+};
+// U-83 L23 Teal Curtain (spec unity/levels-gd/U23, PA1; N, catalog U-99 #07 "wide base, break one side together"; 24 TNT, sample 16-18).
+// A 64 m teal glass office tower G on 4 x 2 bare concrete columns (16 x 10 m) tips +z onto two 3-storey shop blocks A, B in front.
+// Two NEIGHBOUR columns of one long face must go in the same blast (stiff-tip n 2, reach 1.1: neighbours only); each takes 3 TNT
+// (pierTnt 3). The spec's "BaseRule n 3" does not exist on the web (n is 1 or 2), so its 6-TNT cost is pierTnt 3 x 2 columns, as L22 F.
+// Columns apart, on two faces, or across a corner: they break and the tower stands on the rest.
+// G:z+ floor 0 = the z+ column row, x ascending.
+const U23w1 = [['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 3], ['tnt', 'G:z+', 0, 3], ['tnt', 'G:z+', 0, 3]];
+const U23w2 = [['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 1], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1]];
+const U23 = {
+  name: 'Teal Curtain', bp: 'U23', slot: 23, tier: 'N', f: 9, kind: 'scene', hero: 'G,A,B', heroId: 'U-U23', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { G: { preset: 'stiff-tip', reach: 1.1, shove: 3, pierTnt: 3 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and glass, normal, wide base: a 64 m teal glass office tower on a row of bare concrete columns per face; two neighbour columns of one face in one blast and it folds forward onto two shop blocks',
+  parts: [
+    { id: 'G', kind: 'g7uPilotis', x: 0, z: -6, hx: 8.0, hz: 5.0, gh: 7.0, hs: 60.5, ns: 6, gx: 4, gz: 2, split: [2, 1], curt: 1, crown: 3.2, bg0: 281 },
+    { id: 'A', kind: 'g7uBrickHouse', x: -5.6, z: 9, hx: 3.5, hz: 5.0, fh: 5.0, ns: 3, flat: 1, brittle: 1, bg: 283, tw: 0xC8684A, pc: 0xE6DEC8, awn: 0x2C8B8A },
+    { id: 'B', kind: 'g7uBrickHouse', x: 2.8, z: 9, hx: 3.6, hz: 5.0, fh: 5.0, ns: 3, flat: 1, brittle: 1, bg: 284, tw: 0xC8684A, pc: 0xE6DEC8, awn: 0xC8684A }
+  ],
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Not yet. Hit the legs on one side!',
+  ftip: 'Break the legs on one side, all together.',
+  sol: U23w1.concat(U23w2), solW: [U23w1, U23w2],
+  pad: { dx: 0, dz: 2, r: 19 },
+  u42: { legs: ['G'], other: true, occInfo: 'L23: G z+ [0] / [1] hide behind the shop block B and the z- row behind the z+ row (by design: the lesson pair z+ [2] / [3] shows)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23 };

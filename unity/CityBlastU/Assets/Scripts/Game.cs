@@ -38,11 +38,12 @@ namespace CityBlast
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; }   // bench: J switches Spring <-> Rigid joints (reloads the level)
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
+        bool keepWarned;   // U-109
         bool dudChecked, timberDone, groanDone, stamped, rescued, paused, passCrossed, ffOn;
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
-        Material chargeMat, tntMat, radiusRingMat;
+        Material chargeMat, tntMat, tntGhostMat, radiusRingMat;
         float fuseTickT;
         RectTransform pauseR, clearR;
         Overlays.LoseCard lose;
@@ -89,10 +90,12 @@ namespace CityBlast
             if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
             chargeMat = new Material(baseMat) { color = C.Hex("#E83B28") };
             tntMat = MakeTntMat();
+            tntGhostMat = MakeTntGhostMat();   // U-110
             if (!preCullOn) { Camera.onPreCull += PreCull; preCullOn = true; }   // U-61c
             radiusRingMat = MakeDashedRingMat();
             stock = L.tnt;   // U-82: no Starting TNT upgrade
             wave = 1; phase = Phase.Build; buildT = 0;
+            Services.Haptics.Reset();   // U-109: web hg("level") -> Haptics.reset()
             Hud.I.Build(L, idx);
             Hud.I.onBlast = Blast; Hud.I.onPause = Pause; Hud.I.onChip = Chip;
             Hud.I.SetTnt(stock); Hud.I.Meter(0, false); Hud.I.Coins(Save.D.coins, false);
@@ -101,7 +104,7 @@ namespace CityBlast
             Hud.I.Tip(idx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
             // U-61b: the Hard / Boss banner on every start of such a level (web startLevel), the protected-building chip by
             // the meter on Hard / Boss levels with something to protect (web Q8), the per-building damage tags
-            if (L.hard || L.boss) Hud.I.HardBanner(true);
+            if (L.hard || L.boss) { Hud.I.HardBanner(true); Services.Haptics.Play("hard_intro"); }   // U-109: web hg("play", "hard_intro")
             Hud.I.KeepRules(sim.keepCount > 0 && (L.hard || L.boss));
             BuildKeepGroups();
             retW = null; retAt = null; retBad = false; retShown = false; swinging = false; hudFrame = 0;
@@ -199,6 +202,8 @@ namespace CityBlast
             if (phase == Phase.Boom || phase == Phase.Settle || phase == Phase.Booster)
             {
                 pct = sim.Score(); coll = sim.Collateral();
+                // U-109 (web glue live): the protected pill turning red (> half the allowance), once per wave, while it comes down
+                if (!keepWarned && phase != Phase.Booster && sim.keepCount > 0 && coll > L.keepMax * 0.5f) { keepWarned = true; Services.Haptics.Play("protected_warn"); }
                 Hud.I.Meter(pct, true);
                 rig.standingH = sim.StandingH();
                 CheckTimber(); CheckPass();
@@ -524,7 +529,7 @@ namespace CityBlast
         bool Place(Member m, Vector3 point, Vector3 normal)
         {
             if (stock <= 0 || m.dead || m.anchor || m.go == null) return false;
-            if (m.keep) { UI.Toast("Protected! Hands off."); AudioMan.I.Sfx("protected"); Services.Haptics.Play("protected_warn"); return false; }
+            if (m.keep) { UI.Toast("Protected! Hands off."); AudioMan.I.Sfx("protected"); Services.Haptics.Play("protected_tap"); return false; }   // U-109: web snd("protected_hit") -> protected_tap
             int stacked = 0; foreach (var c in charges) if (!c.fired && c.host == m && Vector3.Distance(c.world, point) < 0.6f) stacked++;
             stock--;
             Transform art, tip;
@@ -541,7 +546,9 @@ namespace CityBlast
             FitArt(ch);
             if (Fx.I != null) Fx.I.PlaceRing(w, blastR);
             Hud.I.SetTnt(stock); Hud.I.Tip(null);
-            AudioMan.I.Sfx("place"); Services.Haptics.Play(stacked > 0 ? "stacked" : "place_tnt");
+            // U-109 (web glue place): the 2nd TNT within 1.5 m of an unfired one is a stack, the 3rd a stack3 (any member)
+            int near = 0; foreach (var c in charges) if (c != ch && !c.fired && Vector3.Distance(c.world, w) < 1.5f) near++;
+            AudioMan.I.Sfx("place"); Services.Haptics.Play(near >= 2 ? "place_stack3" : near == 1 ? "place_stack" : "place_tnt");
             Hud.I.ShowBlast(true, true);
             return true;
         }
@@ -595,6 +602,22 @@ namespace CityBlast
             return m;
         }
 
+        // U-110 (Khai 20/12 TestFlight L14 "đặt xong vẫn bị che"): the same picture, light red, half see-through, drawn with no
+        // depth test just BEFORE the real picture (queue 3049 < 3050). Where the TNT is in plain view the real picture paints
+        // over it (same quad, same shape), so nothing changes; where a block hides the TNT only the ghost is left: the player
+        // always sees the bombs placed. No raycast needed. UI/Default reads unity_GUIZTestMode (8 = Always); the HUD is a
+        // screen-space overlay canvas, drawn after the camera, so the ghost never covers it. Placeholder look: Gemini's U-111
+        // swaps this material (shader / colour), the logic stays here.
+        Material MakeTntGhostMat()
+        {
+            var sh = Shader.Find("UI/Default");
+            if (sh == null || tntMat == null || tntMat.mainTexture == null) return null;   // no ghost rather than a ghost that hides the real picture
+            var m = new Material(sh) { mainTexture = tntMat.mainTexture, color = new Color(1f, 0.42f, 0.36f, 0.5f) };
+            m.SetInt("unity_GUIZTestMode", (int)UnityEngine.Rendering.CompareFunction.Always);
+            m.renderQueue = 3049;
+            return m;
+        }
+
         // root = the charge point (pop-in / pulse scale); "art" = the picture quad, turned to the camera and pulled toward it by
         // FitArt every frame; tip = the top of the wire loop (the live sparks).
         GameObject CreateTntBundle(out Transform artT, out Transform tipT)
@@ -612,6 +635,19 @@ namespace CityBlast
             mr.receiveShadows = false;
             mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            if (tntGhostMat != null)   // U-110: the see-through ghost, a child of the picture so FitArt moves / turns / sizes both
+            {
+                var gq = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                gq.name = "ghost";
+                DestroyImmediate(gq.GetComponent<Collider>());
+                gq.transform.SetParent(art, false);
+                var gr = gq.GetComponent<MeshRenderer>();
+                gr.sharedMaterial = tntGhostMat;
+                gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                gr.receiveShadows = false;
+                gr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                gr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            }
             var tip = new GameObject("fuse").transform;
             tip.SetParent(art, false);
             tip.localPosition = new Vector3(TNT_FUSE.x, TNT_FUSE.y, 0f);
@@ -652,7 +688,7 @@ namespace CityBlast
         {
             if (phase != Phase.Plan) return;
             var wv = charges.FindAll(c => !c.fired);
-            if (wv.Count == 0) { UI.Toast("Tap a building"); return; }
+            if (wv.Count == 0) { UI.Toast("Tap a building"); Services.Haptics.Play("invalid"); return; }   // U-109: web snd("ui_tap", gain .4) -> invalid
             if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; }
             if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; }
             EndTutor();
@@ -666,6 +702,13 @@ namespace CityBlast
         {
             phase = Phase.Count; stableT = 0; dudChecked = false;
             AudioMan.I.Sfx("press"); Services.Haptics.Play("blast_press");
+            keepWarned = false;
+            // U-109 (web glue wave): new wave for the per-wave caps; stack groups = union of the charges within 1.5 m
+            Services.Haptics.NewWave();
+            var grp = new int[wv.Count]; for (int g = 0; g < grp.Length; g++) grp[g] = g;
+            for (int a = 0; a < wv.Count; a++) for (int b = a + 1; b < wv.Count; b++) if (Vector3.Distance(wv[a].world, wv[b].world) < 1.5f) grp[Root(grp, b)] = Root(grp, a);
+            var grpN = new Dictionary<int, int>(); for (int g = 0; g < grp.Length; g++) { int r = Root(grp, g), q; grpN.TryGetValue(r, out q); grpN[r] = q + 1; }
+            var grpFired = new HashSet<int>();
             Hud.I.Meter(pct, true); Hud.I.Coins(Save.D.coins, true);
             rig.collapseMode = true;
             // 3-2-1 (150 ms apart) with the fuse sparkling; U-61a: the digit shows (web startCountdown: cd.textContent = 3 - i)
@@ -689,7 +732,14 @@ namespace CityBlast
                     sim.Blast(c.world);
                     Fx.I.Blast(c.world, L.tntRadius, n, C.Hex("#E8CFA6"));
                     rig.Boom(1f, n); if (k == 0) hitStop = Mathf.Max(hitStop, 0.06f);   // U-75b: one freeze per volley, not one per TNT
-                    if (k == 0) { Hud.I.Flash(0.35f); Services.Haptics.Play("boom_first"); } else { Services.Haptics.Play("boom"); AudioMan.I.Duck(1.5f); }
+                    // U-109 (web glue boom): the 1st boom is the signature (+25 ms, the SFX inhale; stack head when it is part of a
+                    // stack), the first of each other stack a stack boom, the rest followers (M, L from the 4th)
+                    int root = Root(grp, k); bool stack = grpN[root] > 1, head = stack && grpFired.Add(root);
+                    if (!stack) grpFired.Add(root);
+                    if (k == 0) Services.Haptics.Play(stack ? "boom_stack_head" : "boom_first", null, 25f);
+                    else if (head) Services.Haptics.Play("boom_stack");
+                    else Services.Haptics.Play("boom_follow", k >= 3 ? "L" : "M", 0f);
+                    if (k == 0) Hud.I.Flash(0.35f); else AudioMan.I.Duck(1.5f);
                     AudioMan.I.Sfx("boom", k == 0 ? 1f : 0.7f, c.world, false);
                 });
             }
@@ -732,7 +782,7 @@ namespace CityBlast
             if (Fx.I != null) Fx.I.Blast(o, R * 0.55f, 1, C.Hex("#3A3433"), 0.6f);
             if (rig != null) rig.SmallBoom(0.22f);
             if (AudioMan.I != null) AudioMan.I.Sfx("boom", 0.45f, o, true);
-            Services.Haptics.Play("boom");
+            Services.Haptics.Play("fuel_cookoff");   // U-109: web snd("fuel_cookoff") -> fuel_cookoff
         }
 
         void OnFail(Member b, string cause)
@@ -754,6 +804,7 @@ namespace CityBlast
         {
             var A = AudioMan.I; if (A == null || b.prop) return;
             var at = b.P;
+            BreakHaptic(b, cause);
             if (cause == "crush") { if (A.Take("pancake")) A.Sfx("thud", 0.5f, at); else A.limited++; return; }
             if (b.def.glass) { A.MatSfx("glass_shatter", "glass", 0.45f, at); return; }
             string s = SndOf(b.def);
@@ -762,6 +813,21 @@ namespace CityBlast
             else if (s == "grit") { A.MatSfx("concrete_crack", "crack", 0.45f, at); if (A.Take("gravel")) A.Sfx("gravel", 0.4f, at); }
             else if (s == "thud" && IsBeam(b)) { if (A.Take("concrete") && A.Take("all")) A.Sfx("thud", 0.6f, at); else A.limited++; }
             else A.MatSfx(s == null && IsBeam(b) ? "beam_snap" : "concrete_crack", s == null && IsBeam(b) ? "snap" : "crack", 0.45f, at);
+        }
+
+        // U-109 (web glue snd / mat / pancake, only while it comes down): the break sound's haptic (beam_snap -> mat_wood,
+        // steel_clang -> mat_steel, concrete_crack -> mat_brick, glass_shatter -> mat_glass; a crushed member -> pancake,
+        // H on floor 0-1). The heavy-landing mat_concrete of the web (debris mass >= 1.5) has no Unity sound hook: not ported.
+        void BreakHaptic(Member b, string cause)
+        {
+            if (phase != Phase.Boom && phase != Phase.Settle && phase != Phase.Booster) return;
+            if (cause == "crush") { Services.Haptics.Play("pancake", b.spawn.y < 6f ? "H" : "M", 0f); return; }   // web b.floor <= 1; Unity has no floor index: built below 6 m
+            if (b.def.glass) { Services.Haptics.Play("mat_glass"); return; }
+            string s = SndOf(b.def);
+            if (s == "wood" || (s == null && IsBeam(b))) Services.Haptics.Play("mat_wood");
+            else if (s == "metal") Services.Haptics.Play("mat_steel");
+            else if (s == "thud" && IsBeam(b)) { }
+            else Services.Haptics.Play("mat_brick");
         }
 
         // web isBeam: a slab / truss / steel key, or a member thinner in y than in x and z
@@ -838,7 +904,7 @@ namespace CityBlast
             if (coll > L.keepMax || stock == 0 || wave >= L.maxWaves) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
             wave++; phase = Phase.Plan; rig.collapseMode = false;
             Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
-            AudioMan.I.Sfx("dust", 0.6f);
+            AudioMan.I.Sfx("dust", 0.6f); Services.Haptics.Play("wave_ready");   // U-109: web hg("play", "wave_ready")
             Hud.I.ShowBlast(true, charges.Exists(c => !c.fired));
             // U-92 (web inStepDue): a TNT blast that was not enough, TNT left -> "Blast again!" (its pill replaces the toast)
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
@@ -896,7 +962,7 @@ namespace CityBlast
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             lose = null;
             wave++; phase = Phase.Plan; rig.collapseMode = false; Hud.I.ShowBlast(true, false);
-            UI.Toast("+" + add + " TNT! Tap the building");
+            UI.Toast("+" + add + " TNT! Tap the building"); Services.Haptics.Play("rescue");   // U-109
         }
 
         // ------------------------------------------------------------------ pause
@@ -926,6 +992,7 @@ namespace CityBlast
                 UI.Toast(netOn ? "Safety Net up on BLAST · catches rubble, not buildings" : "Safety Net off");
                 Hud.I.ChipState(key, Have(key), netOn); return;
             }
+            Services.Haptics.Play("booster_arm");   // U-109: web selectBooster hg("play", "booster_arm")
             if (armed != null && armed != key) Hud.I.ChipState(armed, Have(armed), false);
             armed = armed == key ? null : key;
             Hud.I.ChipState(key, Have(key), armed == key);
@@ -1012,7 +1079,7 @@ namespace CityBlast
 
         void UseBoosterAt(Member m, Vector3 point, Vector2 screen)
         {
-            if (m.keep) { UI.Toast("Protected! Hands off."); if (armed == "wreck") RetRefuse(screen, false); return; }
+            if (m.keep) { UI.Toast("Protected! Hands off."); Services.Haptics.Play("protected_tap"); if (armed == "wreck") RetRefuse(screen, false); return; }
             float s = Mathf.Clamp(L.tnt / 8f, 0.4f, 1f);
             if (armed == "wreck")
             {
@@ -1041,12 +1108,14 @@ namespace CityBlast
             chain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; chain.receiveShadows = false;
             var chainMat = new Material(Shader.Find("Sprites/Default")); chain.sharedMaterial = chainMat; chain.startColor = chain.endColor = C.Hex("#2A2C31");
             System.Action drawChain = () => { if (chain != null && ball != null) { chain.SetPosition(0, pivot); chain.SetPosition(1, ball.transform.position); } };
+            Services.Haptics.Play("ball_swing");   // U-109
             yield return UI.Tween(0.55f, x => { float a = Mathf.Lerp(0.75f, 0f, x * x); ball.transform.position = pivot + Quaternion.AngleAxis(-a * Mathf.Rad2Deg, axis) * Vector3.down * 13f; drawChain(); });
             bool clang; var a0 = hit - camF * 1.6f;
             sim.CapsuleHit(a0, hit + camF * 4f * s, 360f, 1.3f, 3.5f, 1.3f, 60, 14000f, out clang);
             sim.Loosen(hit, 7.5f, 0.55f); sim.Drive(a0, camF, 9000f, 4.4f); sim.Drive(hit, Vector3.up * 0.2f + camF, 1600f, 7.5f);
             sim.WakeTarget(); lastBlastT = sim.gameT; hitStop = 0.12f; slowPassLeft = Mathf.Max(slowPassLeft, 0.32f);
             Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx(clang ? "clang" : "boom", 0.8f); rig.Boom(0.8f, 1);
+            Services.Haptics.Play(clang ? "ball_impact_steel" : "ball_impact");   // U-109
             if (Fx.I != null) { Fx.I.Chips(hit, C.Hex("#E8CFA6"), 1.6f); Fx.I.SettleCloud(hit, 2.5f); }   // U-77d: chips + dust at the hit
             var p0 = ball.transform.position;
             yield return UI.Tween(1.2f, x => { ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f - camF * 6f, x); drawChain(); });
@@ -1062,6 +1131,7 @@ namespace CityBlast
             var bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule); DestroyImmediate(bomb.GetComponent<Collider>()); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
             bomb.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
             bomb.transform.position = top + Vector3.up * 28f;
+            Services.Haptics.Play("sky_marker");   // U-109: web skyStrike marker
             yield return new WaitForSecondsRealtime(0.3f);
             yield return UI.Tween(0.45f, x => bomb.transform.position = top + Vector3.up * 28f * (1 - x * x));
             Destroy(bomb);
@@ -1070,7 +1140,7 @@ namespace CityBlast
             sim.Blast(top);   // the burst, on the TNT model (web: r 4.4, dmg 300, imp 9000)
             sim.Loosen(top, 7f, 0.55f); sim.Drive(top + Vector3.up, Vector3.down, 11000f, 7f);
             Fx.I.Blast(top, 4.4f, 1, C.Hex("#E8CFA6")); rig.Boom(1f, 1); Hud.I.Flash(0.35f);
-            Hud.I.Caption("STRIKE!"); AudioMan.I.Sfx("boom");
+            Hud.I.Caption("STRIKE!"); AudioMan.I.Sfx("boom"); Services.Haptics.Play("sky_impact");   // U-109
             sim.WakeTarget(); lastBlastT = sim.gameT;
             stableT = 0; dudChecked = true;
         }
@@ -1141,6 +1211,7 @@ namespace CityBlast
             // TNT on it; it only starts a new double tap
             if (lesson1 && onCharge && charges.Exists(c => !c.fired)) return;
             if (m == null) { if (dbl) rig.ResetFraming(); return; }
+            if (!SitOnLook(ref m, ref point, ref normal)) return;   // U-110: a tap on empty air beside a hidden core places nothing
             Place(m, point, normal);
         }
 
@@ -1190,6 +1261,121 @@ namespace CityBlast
         }
 
         static bool SnapOk(Member q) { return q != null && !q.keep && !q.anchor && !q.dead && q.go != null; }
+
+        // U-110 (Khai 20/12 TestFlight L14 "bom vẫn có quả lơ lửng"): the pick hits the member's BoxCollider (web physics), but
+        // what the player sees may be smaller than that box: a dome / curved roof / prism roof / cylinder tank / decor-only
+        // member (def.hide). The TNT then sat on the invisible box corner, in the air. Here the tap point is moved onto the
+        // member's visible meshes (the web's raycaster hits the drawn mesh too): (a) the first visible face of this member on
+        // the line from the camera through the tap; (b) when that line misses the look (tap on the empty box corner), the first
+        // visible face from the tap point toward the look's centre. The normal is that face's, turned toward where it was seen
+        // from. No visible mesh found: unchanged. Player taps only; bench / bots (PlacePlan, BotBench) keep their exact points.
+        // FAIL 08c47617 (L22 shell, test-20261220-1625): a hidden core member that draws nothing itself (g7uShCore: 10 of 12
+        // cores have kd = [], the dome is drawn by 2 of them) was left as is -> TNT in the air up to 2.6 m. Such a member now
+        // looks at the drawn meshes of its own building (same bid, live, not anchor / keep): (a) camera line as above; (b) from
+        // the tap toward the member's own box centre (inside the shell); the TNT goes on the member that draws the face it
+        // lands on. Both miss -> the tap was on empty air beside the shape: false, nothing placed (web raycaster hits the mesh).
+        readonly Dictionary<Mesh, Vector3[]> lookV = new Dictionary<Mesh, Vector3[]>();
+        readonly Dictionary<Mesh, int[]> lookT = new Dictionary<Mesh, int[]>();
+        readonly List<MeshFilter> lookMf = new List<MeshFilter>(), lookTmp = new List<MeshFilter>();
+        readonly List<Member> lookOwn = new List<Member>();
+
+        bool SitOnLook(ref Member m, ref Vector3 point, ref Vector3 normal)
+        {
+            if (m == null || m.go == null || cam == null) return true;
+            var col = m.go.GetComponent<Collider>();
+            float span = col != null ? col.bounds.size.magnitude : 4f;
+            Vector3 cp = cam.transform.position, d = point - cp;
+            float dist = d.magnitude;
+            if (dist < 1e-3f) return true;
+            Bounds lb; float t; Vector3 n; int hi;
+            bool own = LookBounds(m, out lb);
+            if (!own)
+            {
+                if (!LookBuilding(m)) return true;   // nothing drawn in the whole building: as before
+                lb = col != null ? col.bounds : new Bounds(m.P, Vector3.one);
+            }
+            var r1 = new Ray(cp, d / dist);
+            if (LookHit(r1, dist + span, out t, out n, out hi)) { point = r1.GetPoint(t); normal = n; m = lookOwn[hi]; return true; }
+            Vector3 toC = lb.center - point; float dc = toC.magnitude;
+            if (dc < 1e-3f) return own;
+            var r2 = new Ray(point, toC / dc);
+            // a hidden core: only up to a little past its own centre (its shell covers it), never a far wall of the building
+            if (LookHit(r2, dc + (own ? span : 0.25f * span), out t, out n, out hi)) { point = r2.GetPoint(t); normal = n; m = lookOwn[hi]; return true; }
+            return own;
+        }
+
+        // adds the member's drawn meshes (enabled renderer, readable mesh) to lookMf / lookOwn; false when it has none
+        bool AddLook(Member m, ref Bounds b, ref bool any)
+        {
+            bool got = false;
+            m.go.GetComponentsInChildren(false, lookTmp);
+            foreach (var mf in lookTmp)
+            {
+                var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                if (mesh == null || !mesh.isReadable || mr == null || !mr.enabled) continue;
+                lookMf.Add(mf); lookOwn.Add(m); got = true;
+                if (!any) { b = mr.bounds; any = true; } else b.Encapsulate(mr.bounds);
+            }
+            return got;
+        }
+
+        // lookMf = the member's own drawn meshes; false when it has none
+        bool LookBounds(Member m, out Bounds b)
+        {
+            b = new Bounds(); bool any = false;
+            lookMf.Clear(); lookOwn.Clear();
+            return AddLook(m, ref b, ref any);
+        }
+
+        // lookMf = the drawn meshes of every live, placeable member of m's building (same bid); false when none draws anything
+        bool LookBuilding(Member m)
+        {
+            lookMf.Clear(); lookOwn.Clear();
+            if (string.IsNullOrEmpty(m.d.bid)) return false;
+            var b = new Bounds(); bool any = false;
+            foreach (var q in sim.blocks)
+                if (q != m && q.go != null && !q.dead && !q.anchor && !q.keep && q.d.bid == m.d.bid) AddLook(q, ref b, ref any);
+            return any;
+        }
+
+        // nearest hit of the world ray on the meshes in lookMf (two-sided), within maxD; n = the face normal, facing the ray;
+        // bestI = index in lookMf / lookOwn of the mesh hit
+        bool LookHit(Ray wr, float maxD, out float best, out Vector3 bestN, out int bestI)
+        {
+            best = maxD; bestN = Vector3.zero; bestI = -1; bool hit = false;
+            for (int mi = 0; mi < lookMf.Count; mi++)
+            {
+                var mf = lookMf[mi];
+                var mr = mf.GetComponent<MeshRenderer>(); float bd;
+                if (!mr.bounds.Contains(wr.origin) && (!mr.bounds.IntersectRay(wr, out bd) || bd > best)) continue;
+                var mesh = mf.sharedMesh;
+                Vector3[] v; int[] tri;
+                if (!lookV.TryGetValue(mesh, out v)) { v = mesh.vertices; lookV[mesh] = v; }
+                if (!lookT.TryGetValue(mesh, out tri)) { tri = mesh.triangles; lookT[mesh] = tri; }
+                var tr = mf.transform;
+                // the ray in the mesh's own frame: the map is affine, so the ray parameter t is the same in both frames
+                Vector3 o = tr.InverseTransformPoint(wr.origin), dir = tr.InverseTransformPoint(wr.origin + wr.direction) - o;
+                for (int k = 0; k + 2 < tri.Length; k += 3)
+                {
+                    Vector3 a = v[tri[k]], e1 = v[tri[k + 1]] - a, e2 = v[tri[k + 2]] - a;
+                    var pv = Vector3.Cross(dir, e2); float det = Vector3.Dot(e1, pv);
+                    if (Mathf.Abs(det) < 1e-9f) continue;
+                    float inv = 1f / det; var tv = o - a;
+                    float u = Vector3.Dot(tv, pv) * inv; if (u < 0f || u > 1f) continue;
+                    var qv = Vector3.Cross(tv, e1);
+                    float w = Vector3.Dot(dir, qv) * inv; if (w < 0f || u + w > 1f) continue;
+                    float tt = Vector3.Dot(e2, qv) * inv;
+                    if (tt < 1e-4f || tt >= best) continue;
+                    // a normal goes to world by the inverse transpose (non-uniform scale: the member box mesh is scaled by h x 2)
+                    var nw = tr.worldToLocalMatrix.transpose.MultiplyVector(Vector3.Cross(e1, e2));
+                    if (nw.sqrMagnitude < 1e-12f) continue;
+                    nw.Normalize();
+                    if (Vector3.Dot(nw, wr.direction) > 0f) nw = -nw;
+                    best = tt; bestN = nw; bestI = mi; hit = true;
+                }
+            }
+            return hit;
+        }
 
         // BENCH: the web level's own solution on the same members (unity/BENCH.md)
         void PlacePlan()

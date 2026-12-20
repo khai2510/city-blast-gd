@@ -4,10 +4,10 @@ Shader "CityBlast/TntXray"
     {
         _MainTex ("TNT Sprite (RGBA)", 2D) = "white" {}
         _Color ("Visible Tint", Color) = (1, 1, 1, 1)
-        _XrayColor ("Occluded Fill (Light Red, 40-60% Alpha)", Color) = (1.0, 0.36, 0.32, 0.46)
-        _XrayRimColor ("Occluded Rim Outline", Color) = (1.0, 0.82, 0.78, 0.60)
-        _XrayRimPx ("Outline Width (Screen Px)", Range(1.0, 8.0)) = 3.0
-        _DetailMix ("Silhouette Detail Subtlety", Range(0.0, 0.5)) = 0.24
+        _XrayColor ("Occluded Fill (Light Red, 40-60% Alpha)", Color) = (1.0, 0.22, 0.28, 0.50)
+        _XrayRimColor ("Occluded Rim Outline", Color) = (1.0, 0.94, 0.94, 0.60)
+        _XrayRimPx ("Outline Width (Screen Px)", Range(1.0, 8.0)) = 2.6
+        _DetailMix ("Silhouette Detail Subtlety", Range(0.0, 1.0)) = 0.55
         _PulseAmp ("Breath Pulse Amplitude", Range(0.0, 0.15)) = 0.04
         _PulseSpeed ("Breath Pulse Speed", Range(0.0, 8.0)) = 3.0
         _XrayStrength ("X-Ray Strength (0=Off, 1=On)", Range(0.0, 1.0)) = 1.0
@@ -121,12 +121,14 @@ Shader "CityBlast/TntXray"
                 half bakedRim = smoothstep(0.82h, 0.95h, minRGB) * (1.0h - smoothstep(0.06h, 0.18h, sat));
                 half rim = saturate(max(edgeRim, bakedRim * 0.88h));
 
-                // Preserve subtle internal TNT bundle contrast (sticks, belt, wire loop)
-                half luma = dot(tex.rgb, fixed3(0.299, 0.587, 0.114));
-                half shade = lerp(1.0h, 0.72h + 0.36h * luma, _DetailMix);
+                // Preserve clear internal TNT bundle contrast (bright sticks vs dark belt/clock/gaps) so silhouette reads as TNT at 393 px
+                half bodyVal = smoothstep(0.18h, 0.72h, maxRGB);
+                half shade = lerp(1.0h, 0.48h + 0.60h * bodyVal, _DetailMix);
                 half pulse = 1.0h + sin(_Time.y * _PulseSpeed) * _PulseAmp;
 
-                fixed3 rgb = lerp(_XrayColor.rgb * shade, _XrayRimColor.rgb, rim);
+                // Keep soft red tint readable even over saturated green domes (avoid muddy brown) while staying strictly 40-60% alpha
+                fixed3 fillRgb = saturate(_XrayColor.rgb * shade);
+                fixed3 rgb = lerp(fillRgb, _XrayRimColor.rgb, rim);
                 half alpha = lerp((half)_XrayColor.a, (half)_XrayRimColor.a, rim) * (half)tex.a * (half)i.color.a * xrayOn * pulse;
                 alpha = saturate(min(alpha, 0.60h));
                 return fixed4(rgb, alpha);

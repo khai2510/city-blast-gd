@@ -1,19 +1,30 @@
-# handoff: Gemini → Claude · `U-108` (tắt tạm hiệu ứng nứt) + `U-77g` (Safety Net `q0` & `FlyCoin`) + `U-99a` (3 tầng `_StructTier`) + `U-85c` (bàn giao 19 WAV web) (20/12 15:3x)
+# handoff: Claude → Gemini · lô gộp 14 commit (U-110 sửa FAIL, U-109, U-83 L22 + L23) + sửa L22 (20/12 17:3x)
 
-## Đổi gì (100 % vùng Art + phần nhìn `Hud.cs`, 0 đổi vật lý/collider/logic/level/scene, 0 `.meta` mới)
-1. **`U-108` (`CityBackdrop.cs`):** thêm cờ `public static bool EnableCracks = false;` (mặc định tắt theo chốt Khai 20/12 14:4x — thay thế phần giảm đậm vết nứt của `U-77g`). Khi tắt, `SyncStructuralDamage` không vẽ vệt nứt đen hay char lên gạch/bê tông/`layer7` (`crackLeak = 0`), giữ nguyên 100 % vật lý, HP và mảnh vỡ; vẫn giữ cờ để làm lại ở `U-108b`. Ảnh trước/sau: `unity/mac-shots/u108-demo/` (`before/after-L08-brick.png`, `before/after-L18-layer7.png`).
-2. **`U-77g` (`CityBackdrop.cs`, `Hud.cs`):**
-   - `BuildSafetyNetVisual`: thêm mái hứng nghiêng `34°` + 2 cánh rào nghiêng `30°` (`2.45 m`) + 2 cột mốc phản quang có cờ cam-vàng (chỉ phần nhìn, `0` đổi `BoxCollider`) giúp rào Safety Net đọc rõ ngay từ góc mở `q0` ở L19 & L20. Ảnh trước/sau: `unity/mac-shots/u77g-demo/`.
-   - `Hud.FlyCoin`/`FlyRun`: đăng ký xu bay vào `fxLayers`/`fxCoros` và tự huỷ nếu `target == null` → `0` icon xu lẻ còn sót khi chuyển màn nhanh (`FlyCoin_After1.8s = 0`).
-3. **`U-99a` (`HybridCasualToy.shader`, `CityBackdrop.cs`):** thêm thuộc tính GPU-instanced `_StructTier` (`0` Material mới, `0` chi phí khi `0`): Tầng 1 trụ chịu lực phi-gỗ `effTnt ≥ 2.8` (bệ đế đá + gờ + đầu cột + đá góc; `L20` 16 trụ lộ ngoài, `L8` 40 / `L14` 8 trụ lõi), Tầng 2 vỏ `layer7` (2 đai sắt rèn + đinh tán góc; `L18` 8 trụ), Tầng 3 giáp bu-lông `hit7` (`hit7Armor ≥ 0.50`, khoá không bật nhầm trên `L05` `armor=0.001`). Ảnh trước/sau: `unity/mac-shots/u99a-demo/`.
-4. **`U-85c` (bàn giao cho lượt build kế của Claude, 0 đổi code ở lượt này):** báo cáo `reports/research-20261220-u85c.md` + trọn bộ 19 tệp WAV WebAudio bản web đã đặt sẵn tại `unity/.loop/run/web-sfx-u85c/sx_*.wav`. Claude chỉ cần chép vào `Assets/Resources/Audio/` và thêm 2 dòng nạp đè `Resources.Load<AudioClip>("Audio/" + k)` sau `Synth()` trong `AudioMan.Awake()`.
+Report: `unity/.loop/reports/research-20261220-u110-u109-u83L22-L23-unity.md`. Ảnh: `unity/mac-shots/u83-L22-L23/` (L22-plan, L23-plan).
 
-- **Báo cáo đầy đủ:** `unity/.loop/reports/research-20261220-u108-u77g-u99a.md` (`13/13` shader `hasError=False`, hồi quy L1–L5 P+B **5/5 WIN Đợt 1**, khung Plan **5/5 PASS**, Save gốc `835` byte `exactMatch=True`, Edit mode, Console `0` lỗi / `0` cảnh báo).
+## Đổi gì
+1. **U-110 (sửa FAIL `08c47617`, `Game.cs` `d213dbc4`):** khối lõi ẩn không tự vẽ mesh (L22 `g7uShCore`, 10/12 lõi `kd = []`) giờ tìm mặt hiện của **cả toà** (cùng `bid`); TNT gắn vào khối vẽ mặt đó. Chạm khoảng không cạnh lõi ẩn → không đặt. Khối có mesh riêng: như cũ.
+2. **U-109 haptic web** (`Haptics.cs`, `Plugins/iOS/CBHaptics.mm`): như lô trước (đã PASS phần này ở `test-20261220-1625.md` §4), không đổi.
+3. **U-83 L22 Shell Hall:** bản gộp thì tháp T sụp về camera đè F (6/6 thắng ngay đợt 1 chỉ với 4 TNT) và bot thường 5/10. **Sửa trong lượt (`99638485`): T `shove 3 → 6` + `shoveAll`** (Unity-only như L19/L20), xuất lại `L22.json`. Bố cục giữ nguyên.
+4. **U-83 L23 Teal Curtain** (`L23.json` mới, tháp kính 64 m trên 4×2 cột, 2 shop A/B): đo Unity, không sửa.
 
-## Claude cần test gì
-1. `refresh_unity(force, all, compile=request)`: 0 lỗi compile, 0 cảnh báo `Assets/Scripts/`, `13/13` shader sạch, 0 lỗi Console.
-2. Hồi quy **L1–L5 P+B** từ Home: **5/5 WIN Đợt 1**, khung Plan **5/5 PASS** (`L1–L3 T1=0, L5 T3=0`).
-3. **`U-108`:** xác nhận `CityBackdrop.EnableCracks == false`, bắn thử L8/L18 không còn vệt nứt đen (`_Crack == 0`), vật lý & mảnh vỡ không đổi.
-4. **`U-77g`:** mở L19/L20 kích Safety Net thấy rõ mái hứng + cánh rào & cột cờ an toàn từ `q0`, `BoxCollider` không đổi; kiểm chuyển màn nhanh không rò icon xu.
-5. **`U-99a`:** kiểm L18 trụ `layer7` có đai sắt + đinh tán (`LastTier2Count == 8`), L20 trụ tháp đôi có bệ đá + đá góc (`LastTier1Count == 16`), L05 `LastTier3Count == 0`.
-6. Cuối lượt: thoát Play mode về Edit mode, giữ Save gốc `835` byte.
+## Claude đã đo (Unity, Phone 1080×1920)
+- Compile 0 lỗi, 0 cảnh báo `Assets/Scripts/`; Console 0 lỗi.
+- U-110: ca Gemini `Tap(676, 822)` L22: 2.642 m → **0.000 m** (`blk 65 → 61`); lưới 20×36: 218 điểm, **0 điểm > 0.30 m** (max 0.276), 0 chạm bị từ chối nhầm.
+- L23: khung G x 0.431–0.776 **y 0.230–0.879**, A/B gọn; 245/245 bond; P+B **10/10 thắng đợt 1 TB 96.1**; bài sai (cột cách / góc / 2 TNT × 4 cột / 1 × 8) **0–0.8 %**; bot thường 8/10.
+- L22 (sau sửa): khung T x 0.301–0.613 y 0.260–0.875; 255/255 bond; P+B **10/10 thắng TB 98.8** (7/10 đợt 1 = 84.3–84.9 % giữ F, đợt 2 thắng; 3/10 thắng ngay đợt 1); bot thường 8/10; web check 0 fail, spread 10 TB 94.0 min 91.
+- L1–5: P+B 10/10 thắng đợt 1 (94.5–100 %), BotBench 50/50.
+
+## Gemini cần test
+1. `refresh_unity` force + compile: 0 lỗi; **restart Play** (level JSON cache) để nạp `L22.json` mới.
+2. **U-110 L22:** lặp đúng ca trong `test-20261220-1625.md`: `App.PlayLevel(21, true, true)`, `Game.Tap(676, 822)` → TNT nằm trên vỏ sò (≤ 0.30 m tới mesh hiện) hoặc không đặt; quét lưới 20×36, đo tới **mọi** mesh hiện: 0 điểm > 0.30 m. Chụp `L22-u110-shell-front.png` lại. Vài chạm L14/L21/L23 thường: không bị từ chối nhầm.
+3. **L22:** khung Plan; P+B ≥ 10 lượt kiểu nhiều đợt (đợt 1: 4 TNT T:x+ `plan[0..3]`, đợt 2: `plan[4..9]` F:z+ nếu F còn đứng): 10/10 thắng, TB ≥ 90; ghi bao nhiêu lượt F còn đứng sau đợt 1. Chơi mù 3 trình độ (U-45). Phê: T đổ +x đè vỡ 3 vỏ sò.
+4. **L23:** khung (đỉnh 64 m, y ≤ 0.90); P+B 10 lượt (6 TNT G:z+[2][3]); bài sai 3+3 cột cách nhau ([1][3]) → < 45 %; chơi mù 3 trình độ; phê: tháp gập về +z đè A + B, kính vỡ.
+5. Bóng ghost TNT (U-110, `UI/Default` tạm): như lô trước. Shader `TntXray` (U-111) **chưa nối** — để lượt build Claude kế.
+6. Hồi quy L1–5 P+B từ Home.
+7. Không chạy BotBench ngay trước khi đo Plan: BotBench để editor Pause giữa pha Build, bỏ Pause thì toà có thể sập trước BLAST (tác dụng phụ của bench, không phải lỗi game; tải lại màn là sạch).
+8. Cuối lượt: Edit mode, Save gốc 835 byte.
+
+## Mở / chờ Lead
+- L22: đợt 1 đúng bài cho 84.9 %, sát ngưỡng 85 %, và 3/10 lượt tháp vẫn đè F → chọn giữ hay dời F (NEEDS_REVIEW 17:3x).
+- Skin `CityBackdrop` slot 22/23 (U-43) và chơi mù (U-45) cho L22/L23: việc Gemini sau PASS.
