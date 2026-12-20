@@ -1563,6 +1563,7 @@ namespace CityBlast
             bool isTealCurtain = slot == 23 && lvlName.IndexOf("Teal", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isCivicSteps = slot == 24 && lvlName.IndexOf("Civic", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isTramDepot = slot == 25 && lvlName.IndexOf("Tram", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isHarbourControl = slot == 26 && lvlName.IndexOf("Harbour", System.StringComparison.OrdinalIgnoreCase) >= 0;
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -2109,7 +2110,24 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xFF, 0xFE, 0xFC), 0.04f, Hex32(0xFE, 0xF3, 0xC7), -1f, 0.06f);
                     }
                 }
-                else if (slot >= 1 && slot <= 25 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isHarbourControl && m.def.hide && k == "g7uPtCore")
+                {
+                    // L26 Harbour Control tower (H, 62 m, U-43, U26/2-ART.md): clean harbour architectural concrete shaft (#CBD5E1) + panoramic reflective sky-cyan control cab (#288EC8 -> WindowGlass largeCurtain) + deep slate overhang collar (#485B6E) + radar mast & red beacon
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xCB, 0xD5, 0xE1), 0.88f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x8E, 0xAF, 0xC4), 0.05f, Hex32(0x36, 0x62, 0x80), -1f, 0.18f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xA1, 0xC5, 0xD8), 0.05f, Hex32(0x28, 0x8E, 0xC8), -1f, 0.24f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x77, 0x97, 0xAA), 0.05f, Hex32(0x48, 0x5B, 0x6E), -1f, 0.14f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE7, 0xE2), 0.04f, Hex32(0xCB, 0xD5, 0xE1), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xF1, 0xED), 0.04f, Hex32(0xE4, 0xEA, 0xF1), -1f, 0.05f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDD, 0xD7), 0.04f, Hex32(0xC4, 0xCF, 0xD9), -1f, 0.05f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xAD, 0xB2, 0xBC), 0.04f, Hex32(0xB8, 0xC5, 0xD4), -1f, 0.26f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF9, 0xFB, 0xFC), 0.04f, Hex32(0xF8, 0xFA, 0xFC), -1f, 0.24f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0x90, 0x83), 0.05f, Hex32(0xEF, 0x44, 0x44), -1f, 0.26f);
+                    }
+                }
+                else if (slot >= 1 && slot <= 26 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -3462,6 +3480,100 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isHarbourControl) // L26 Harbour Control (Normal + Keep, U-43, U26/2-ART.md): architectural concrete control tower (H) + industrial concrete port warehouses (K1/K2) w/ vibrant maritime shipping containers; protected blue clinic (B) untouched
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (bid == "H")
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xAC, 0xB6, 0xC2), 0.88f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xC0, 0xBB), 0.05f, Hex32(0x94, 0xA0, 0xAE), -1f, 0.04f);
+                            }
+                            else if (k == "concrete")
+                            {
+                                // Stronger cool architectural slate-concrete for the 4 target corner piers so they separate cleanly below the #CBD5E1 shaft
+                                skin = GetSkinMat("tx-concrete", Hex32(0x98, 0xA5, 0xB4), 0.88f, 0.58f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xC0, 0xBB), 0.05f, Hex32(0x7C, 0x8A, 0x98), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDD, 0xD7), 0.05f, Hex32(0xD4, 0xDD, 0xE7), -1f, 0.05f);
+                                }
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB8, 0xC4, 0xD1), 0.88f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xF1, 0xED), 0.05f, Hex32(0xE4, 0xEA, 0xF1), -1f, 0.05f);
+                            }
+                        }
+                        else if (bid == "K1") // Port Container Warehouse 1: cool industrial concrete + vibrant red/cobalt/amber/teal shipping containers
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xAE, 0xB7, 0xC2), 0.90f);
+                            }
+                            else if (k == "g7uGwPier")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB8, 0xC3, 0xCF), 0.88f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDC, 0xE3, 0xEB), -1f, 0.04f);
+                            }
+                            else if (k == "g7uGwWall")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xC9, 0xD3, 0xDE), 0.88f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.05f, Hex32(0x3A, 0x5E, 0x78), -1f, 0.16f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE2, 0xE8, 0xF0), -1f, 0.04f);
+                                }
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0x98, 0xA3, 0xB0), 0.90f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEA, 0xE4), 0.05f, Hex32(0xDC, 0xE3, 0xEB), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x62, 0x70, 0x80), 0.05f, Hex32(0x33, 0x41, 0x55), -1f, 0.20f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0x90, 0x83), 0.05f, Hex32(0xDC, 0x3B, 0x32), -1f, 0.18f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x77, 0xBA, 0xDB), 0.05f, Hex32(0x25, 0x63, 0xEB), -1f, 0.18f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF1, 0xD5, 0x83), 0.05f, Hex32(0xF0, 0xA5, 0x1A), -1f, 0.18f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x88, 0xCC, 0xAD), 0.05f, Hex32(0x0D, 0x94, 0x88), -1f, 0.18f);
+                                }
+                            }
+                        }
+                        else if (bid == "K2") // Port Container Warehouse 2: warm-grey concrete to separate cleanly from K1 + vibrant cobalt/orange/amber shipping containers
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB8, 0xB4, 0xAC), 0.90f);
+                            }
+                            else if (k == "bk")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xC4, 0xBF, 0xB7), 0.88f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE6, 0xE2, 0xDA), -1f, 0.04f);
+                            }
+                            else if (k == "bkw")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xD4, 0xCF, 0xC7), 0.88f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.05f, Hex32(0x3A, 0x5E, 0x78), -1f, 0.16f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEB, 0xE7, 0xE0), -1f, 0.04f);
+                                }
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0x9E, 0xA4, 0xAC), 0.90f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEA, 0xE4), 0.05f, Hex32(0xE4, 0xE1, 0xDA), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x62, 0x70, 0x80), 0.05f, Hex32(0x33, 0x41, 0x55), -1f, 0.20f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x77, 0xBA, 0xDB), 0.05f, Hex32(0x25, 0x63, 0xEB), -1f, 0.18f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xB3, 0x83), 0.05f, Hex32(0xEA, 0x6A, 0x20), -1f, 0.18f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF1, 0xD5, 0x83), 0.05f, Hex32(0xF0, 0xA5, 0x1A), -1f, 0.18f);
+                                }
+                            }
+                        }
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
@@ -3495,7 +3607,8 @@ namespace CityBlast
             new Color32(0x4A, 0x6B, 0x82, 255), new Color32(0x3B, 0x5C, 0x73, 255), new Color32(0x52, 0x84, 0xA2, 255),
             new Color32(0x56, 0x8A, 0xA8, 255), new Color32(0x24, 0x8A, 0x88, 255), new Color32(0x42, 0x64, 0x78, 255),
             new Color32(0x3F, 0x55, 0x6B, 255), new Color32(0x38, 0x50, 0x68, 255), new Color32(0x3E, 0x62, 0x7A, 255),
-            new Color32(0x4A, 0x82, 0xA6, 255)
+            new Color32(0x4A, 0x82, 0xA6, 255), new Color32(0x36, 0x62, 0x80, 255), new Color32(0x3A, 0x5E, 0x78, 255),
+            new Color32(0x28, 0x8E, 0xC8, 255)
         };
 
         static bool IsWindowGlassColor(Color c)
@@ -3559,19 +3672,23 @@ namespace CityBlast
                     Vector3 ls = kr.transform.localScale;
                     float mn = Mathf.Min(ls.x, Mathf.Min(ls.y, ls.z));
                     float mx = Mathf.Max(ls.x, Mathf.Max(ls.y, ls.z));
-                    if (mn > 0.165f || mx < 0.35f) continue;
+                    Color c = kr.sharedMaterial.color;
+                    bool isCabGlass = n == "kd box" && mn >= 3.0f && mn <= 5.2f && mx >= 10.0f
+                        && (Mathf.Abs(c.r - 0x28 / 255f) + Mathf.Abs(c.g - 0x8E / 255f) + Mathf.Abs(c.b - 0xC8 / 255f)) <= 0.015f;
+                    if (!isCabGlass && (mn > 0.165f || mx < 0.35f)) continue;
 
                     // Skip flat horizontal awnings (keep angled roof skylights such as L07 factory sawtooth windows)
                     bool isRotated = Quaternion.Angle(kr.transform.localRotation, Quaternion.identity) > 4f;
-                    if (n == "kd box" && ls.y <= 0.145f && ls.x >= 0.55f && ls.z >= 0.55f && !isRotated) continue;
+                    if (!isCabGlass && n == "kd box" && ls.y <= 0.145f && ls.x >= 0.55f && ls.z >= 0.55f && !isRotated) continue;
 
-                    Color c = kr.sharedMaterial.color;
-                    if (!IsWindowGlassColor(c)) continue;
+                    if (!isCabGlass && !IsWindowGlassColor(c)) continue;
 
                     float mid = ls.x + ls.y + ls.z - mn - mx;
-                    bool largeCurtain = mx >= 4.0f && mid >= 2.0f;
+                    bool isTallShaftRibbon = mx >= 6.0f && mid >= 1.2f
+                        && (Mathf.Abs(c.r - 0x36 / 255f) + Mathf.Abs(c.g - 0x62 / 255f) + Mathf.Abs(c.b - 0x80 / 255f)) <= 0.015f;
+                    bool largeCurtain = isCabGlass || isTallShaftRibbon || (mx >= 4.0f && mid >= 2.0f);
                     kr.sharedMaterial = GetWindowGlassMat(c, largeCurtain);
-                    panes++;
+                    panes += isCabGlass ? 4 : 1;
                 }
 
                 if (panes > 0)

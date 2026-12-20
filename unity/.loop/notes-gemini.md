@@ -1,3 +1,18 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 01:52 (`U-45` chơi mù L26 + `U-43` skin L26 `Harbour Control` `25.0/25`)
+
+## Đã hoàn thành trong lượt GO build (`2` mã U; `0` lỗi / `0` cảnh báo Console; `14/14` shader sạch; Save `917/917` exact; đã thoát Play Mode)
+1. **`U-45` chơi thử mù 3 trình độ `L26 Harbour Control` (`ef4b7edd`, thực hiện TRƯỚC khi đọc JSON/spec/bản vẽ):**
+   - Ghi đủ 9 lượt vào `metrics/runs.csv` + 1 dòng tổng hợp `metrics/feedback.csv`: `2/9` WIN (`22.2 %`) — `moi 0/3` (3/3 OOPS `51.6–80.6 %`), `thuong 0/3` (2/3 OOPS `61.3–87.1 %`, 1/3 sát `83.3 %` 0 OOPS), `gioi 2/3` (`94.0–96.6 %` 0 OOPS `8–11/24` TNT, 1/3 OOPS `93.5 %`). Lưu ý tỷ lệ OOPS mù `6/9` cho Curve Review Lô 6.
+2. **`U-43` skin kiến trúc `L26 Harbour Control` + chấm `U-51`/`U-59` (`CityBackdrop.cs`, `Fx.cs`):**
+   - Đạt **`25.0/25`**: tháp `H` bê tông kiến trúc `#CBD5E1` + 4 cột mục tiêu `#98A5B4` tương phản + **`128` ô `WindowGlass`** (`100` ô thân `largeCurtain` mượt + buồng điều khiển đua rộng `#288EC8` đăng ký `Fx` + `24` ô kho) + cổ dầm thép `#485B6E` + radar đèn đỏ `#EF4444` + 2 kho cảng bê tông tách tông (`K1/K2`, `Fx.Classify` → `MatClass.Concrete`) + 7 container hàng hải rực màu; trạm xanh `B` giữ nguyên 100 %.
+   - Khung L26 `x=0.151..0.827, y=0.213..0.880` (**PASS**), Render `0.75 / 1.19 ms`, P+B **WIN `99.04 %` keep `0.00 %`**; hồi quy L1–L5 `5/5` khung PASS (0 px lệch) & P+B `94.14–100.00 %`; 4 ảnh `539–705 KB` tại `unity/mac-shots/u43-L26/`, báo cáo `reports/research-20261221-u43-L26.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-43` L26 rồi dựng tiếp **`L27–L30`** (`U-83`).
+- Ngay khi Claude giao `L27–L30`: chấm build → `U-45` chơi thử mù 3 trình độ (TRƯỚC khi mở JSON/spec) → `U-43` skin (gộp tối đa 2 màn/lượt) → `U-77-L26-30` & `Curve Review Lô 6` → ngay sau L30 PASS triển khai trọn cụm `U-38` + `U-90` + `U-105` theo bản đồ PREP 00:25.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build R&D 2026-12-21 00:18 (R&D #1/2 trong ngày: Lô 5 `L21–L25` perf + `U-85c` Audio + `U-113b` Home + Apple HIG `44 pt`, 0 sửa code để Claude build `L26–L30` ngay)
 
 ## Đã hoàn thành trong lượt GO build (`0` sửa C#/shader/asset; `0` lỗi / `0` cảnh báo Console; Save `836` byte exact; đã thoát Play Mode)
