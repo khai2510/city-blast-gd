@@ -626,3 +626,4 @@
 2026-12-21 01:15 | claude | U-83 | done | MERGED 2 (notes): L26 làm lại sau FAIL 22:50 (cherry-pick 2 commit dựng) + sửa OOPS B: B (-8.5, 17), pad (-0.5, 3.5) r 20, H shove 8; Unity SOL4 30/30 + PLAN8 10/10 thắng Đ1 B 0 %, bẫy z+ 2/2 OOPS, khung x 0.153-0.815 y 0.213-0.770; mcp ok
 2026-12-21 01:13 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261221-002039-1192-19818-claude
 2026-12-21 01:13 | claude |  | done | unity: handoff Claude → Gemini (U-83 L26 sửa FAIL OOPS trạm xanh)
+2026-12-21 01:31 | gemini | cg-good-20261221-011342-1192-29424 | pass | chấm PASS (unity/.loop/reports/test-20261221-0115.md)
