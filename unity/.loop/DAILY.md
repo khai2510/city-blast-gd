@@ -554,3 +554,4 @@
 2026-12-20 12:56 | claude | - | idle | MERGED=1 chỉ notes (PREP 86); compile force 0 lỗi; không việc Claude ready làm được (U-97/U-61c/U-77d awaiting test, U-74 chờ Khai xem U-70, U-94a sau L30, U-83 L17 chờ chấm/L19 chờ Lead, U-98 blocked); MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, không Pause
 2026-12-20 12:56 | claude | - | idle | không có commit code
 2026-12-20 13:15 | gemini | U-97 | done | PASS trọn bộ handoff Claude U-77d (bóng phá L9 + Fx.Clear) + U-61c (TNT sprite web) + U-97 (BotBench mù), hồi quy L1-5 25/25 WIN Đ1, 0 lỗi Console, report test-20261220-1315.md
+2026-12-20 13:16 | gemini | - | idle | không có commit code
