@@ -67,7 +67,11 @@ Kính: L20 web cũ là màn kính — để L21+ cùng bê tông. Không thùng 
 | Slot | Mã | Tên | Bài học (ftip) | Cảm hứng | Toà | Vật liệu | TNT kho (mẫu) | Bậc |
 |---|---|---|---|---|---|---|---|---|
 | 21 | U21 | Pilotis Tower | Concrete is tough. Stack TNT on each column. | toà văn phòng bê tông trên cột trần, lưới lam | tháp 60 m + chợ gạch 15 m | bê tông + gạch | 22 (4–6) | Dạy (bê tông), nghỉ sau Boss |
-L22–L25: phiếu chưa viết (PREP sau). L25 có thùng đỏ theo tab "Kế hoạch 100 màn".
+| 22 | U22 | Shell Hall | Two jobs. Keep TNT for the ferry hall. | bến cảng: nhà hát mái vỏ sò lõi bê tông (LANDMARKS #6) + tháp khách sạn + ga phà (U-99 #06 chia bom 2 cụm) | tháp 60 m + nhà hát 20 m + ga phà 16 m | bê tông + gạch | 22 (14–16) | N |
+| 23 | U23 | Teal Curtain | Break the legs on one side, all together. | tháp kính xanh ngọc lõi bê tông (LANDMARKS #8) trên đế 4 chân mỗi mặt (U-99 #07, n 3) | tháp 64 m + 2 đế thương mại 15 m | bê tông + kính decor | 24 (16–18) | N |
+| 24 | U24 | Civic Steps | The strong side faces you. Go round the back. | thị chính tháp hộp trên bệ cầu thang đá; mặt sau cột trần (U-99 #04 + #03) | tháp 62 m + 2 văn phòng sau 18 / 16 m + bệ đá 10 m | bê tông + đá | 26 (23–24) | **Khó** |
+| 25 | U25 | Tram Depot | Red drums blow big. Put one TNT by them. | xưởng tàu điện mái răng cưa + tháp đồng hồ bể nước, thùng đỏ chân cột (U-99 #09 mức dạy) | tháp 62 m + xưởng 16 m + nhà ray 15 m | bê tông + gạch + **thùng đỏ (mới)** | 22 (8–10) | Dạy thùng đỏ |
+Phiếu L22–25 viết 20/12 13:5x (build Claude). Đường TNT 22 (L21) → 22 / 24 / 26 / 22. Không `layer7` ở L24 (lỗi L18). L25: Unity chưa có thùng nổ thứ cấp như web — port trước khi đo (U25 phiếu §0).
 
 ## Kế hoạch 100 màn (Khai duyệt dùng 17/12 21:00)
 Nguồn duy nhất cho thứ ra mắt, bậc và dải độ khó từng màn: Sheet Khai, tab **"Kế hoạch 100 màn"** (RULES v2 + gạch ở 4; Khó ở x4/x5/x8, Boss ở x0 từ 20, Siêu khó 55/75/85/95; màn đầu tiên có thứ mới là "Dạy"). Ô cột "Cần Khai chốt" còn mở thì giữ mặc định trong bảng.
