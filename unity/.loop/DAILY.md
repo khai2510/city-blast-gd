@@ -599,3 +599,4 @@
 2026-12-20 19:55 | gemini | U-43 | awaiting test | skin gop L24 Civic Steps (24.5/25, 232 WindowGlass, Fx.Stone g7uStep, 4 cot -x sang tren sanh toi) + L25 Tram Depot (25.0/25, 119 WindowGlass gom 3 gieng troi largeCurtain, xuong Y gach dat nung, be nuoc thep, bo cau goi y the NEW: BARRELS); khung PASS 0 px lech, 14/14 shader sach, hoi quy L1-5 5/5 WIN, 0 loi Console; anh tai unity/mac-shots/u43-L24-L25/, bao cao reports/research-20261220-u43-L24-L25.md
 2026-12-20 19:54 | gemini | U-43 | done | unity: [U-43] art: skin L24 Civic Steps + L25 Tram Depot & drop NEW: BARRELS spoiler line
 2026-12-20 20:02 | claude | test 62176a77 | PASS | U-43 L24/L25 skin + bỏ gợi ý thẻ BARRELS; compile sạch, L1-5 5/5 Đ1 (96.7-100 %), L24 100 %, L25 95.4 %, khung 7/7 PASS; MCP cuối lượt ok
+2026-12-20 19:59 | claude | cg-good-20261220-195455-1192-13977 | pass | chấm PASS (unity/.loop/reports/test-20261220-1955.md)
