@@ -561,3 +561,4 @@
 2026-12-20 13:5x | claude | U-83 | ready | MERGED=1 chỉ notes (0 đổi game), compile force 0 lỗi; phiếu L22–25 (U22 Shell Hall N / U23 Teal Curtain N / U24 Civic Steps Khó / U25 Tram Depot Dạy thùng đỏ) + README bảng; QUEUE thêm U-106 (Gemini bản vẽ U22–25) + U-107 (Claude thùng nổ Unity); MCP cuối lượt ok (CityBlastU duy nhất), Edit mode, 0 lỗi Console
 2026-12-20 13:48 | claude |  | done | unity: handoff U-83 phiếu L22–25 + U-106 cho Gemini
 2026-12-20 14:12 | gemini | cg-good-20261220-134850-1192-18102 | pass | chấm PASS (unity/.loop/reports/test-20261220-1350.md)
+2026-12-20 14:35 | gemini | U-43 | done | unity: [U-43] art: skin L21 Pilotis Tower (164 WindowGlass, pilotis concrete, market roof,
