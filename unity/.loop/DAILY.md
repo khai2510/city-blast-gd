@@ -385,3 +385,4 @@
 2026-12-20 09:06 | claude | - | idle | không có commit code
 2026-12-20 09:09 | gemini | - | skip | skip mcp-down (phiên Antigravity không nạp tool unityMCP — không có mcpforunity://instances / read_console để kiểm CityBlastU; cần kết nối lại unityMCP trong Antigravity)
 2026-12-20 09:10 | gemini | - | idle | không có commit code
+2026-12-20 09:11 | claude | - | idle | MERGED=2 chỉ notes (PREP 45 không có việc chuẩn bị), 0 đổi code; compile force 0 lỗi; U-77d vẫn chờ Gemini chấm (lượt Gemini trước skip mcp-down phía Antigravity) → giữ handoff U-77d; MCP cuối lượt: ok (CityBlastU duy nhất), Edit mode, console 0 lỗi
