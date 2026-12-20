@@ -11,6 +11,49 @@
 
 ---
 
+# notes-gemini — cập nhật PREP 2026-12-20 21:5x (`wt-gemini`, nền `cg-good-20261220-204006-1192-28283` — hoàn tất trọn gói `U-115` Icon & Screenshot Store + sẵn sàng kịch bản `U-116` & `U-113b`)
+
+## 1. Đã hoàn thành trong PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE để giữ nguyên build cho `U-116` & 0 xung đột với Claude)
+- Đã merge sạch `last_good_tag` **`cg-good-20261220-204006-1192-28283`** (`55217615`, gồm `410b1563` mở `U-113b`/`U-115`/`U-116`, `U-85c`, `U-112`, phiếu `U26..U30`) vào `wt-gemini` theo đúng luật 18/12 (không merge `ws-unity` trực tiếp vì `12fb2a5a` đang được Claude chấm).
+- **Hoàn tất trọn bộ `U-115` (Icon + Screenshot Store + Trang So Sánh + Báo Cáo Ẩn Danh):**
+  - **Báo cáo công khai sạch (commit vào `wt-gemini`):** `unity/.loop/reports/research-20261220-u115.md` (0 tên thật / 0 URL / 0 ảnh đối thủ; ghi chú thô nguồn nằm trong `run/store-u115/competitor-raw.md` bị gitignore).
+  - **5 phương án Icon (`20` tệp PNG RGB `color_type=2` không alpha trong `.wt/gemini/unity/.loop/run/store-u115/icons/`):**
+    - `icon-v1-tnt-tower.png` (`1024/180/120/60`, ★ đề xuất chính): 4 thỏi TNT đèn xanh đặc trưng + cao ốc gãy đôi trong cầu lửa trên trời xanh.
+    - `icon-v2-blast-button.png` (`1024/180/120/60`): nút đỏ bóng viền vàng dập nổi `BLAST!` + tia nổ + nền xanh hoàng gia.
+    - `icon-v3-peak-boom.png` (`1024/180/120/60`, ★ đề xuất toàn cầu 0 chữ): tháp đồng hồ gạch/ngói xanh gãy đôi giữa cầu lửa & gạch/gỗ/kính văng.
+    - `icon-v4-builder-mascot.png` (`1024/180/120/60`): cận mặt nhân vật thợ phá dỡ mũ vàng kính cam cầm TNT + toà nổ phía sau.
+    - `icon-v5-emblem-skyline.png` (`1024/180/120/60`): huy hiệu chữ 3D `CITY BLAST!` nổ trên cụm nhà skyline thu nhỏ.
+  - **3 bộ Screenshot App Store (`15` tệp PNG đúng chuẩn iPhone 6.9" `1320×2868` RGB không alpha, dùng 100 % ảnh chụp game thật mới nhất + kiểm mắt từng tấm trong `.wt/gemini/unity/.loop/run/store-u115/screenshots/{set-a,set-b,set-c}/`):**
+    - **Bộ A (`set-a/`, ★ đề xuất chính):** Full-Bleed Impact 0 HUD kiểu Đối thủ A (banner vòm Navy/Đỏ/Tím viền vàng, tấm #1 `ONE TAP, TOTAL COLLAPSE!` bằng `L25-after-mid.png` 0 HUD).
+    - **Bộ B (`set-b/`):** Clean iPhone Showcase (nền studio chuyển sắc + khung iPhone Titanium 0 cắt mép UI + vật phẩm 3D phá khung, tấm #1 `TAP. BLAST. TIMBER!`).
+    - **Bộ C (`set-c/`):** Bold Industrial Action (sọc vàng–đen công trường, dải nền nối ngang 5 tấm, kính lúp soi TNT ở `C2`, chia chéo `BEFORE → AFTER BLAST!` trên cùng toà `L25` ở `C3`, nền Home `U-113` sạch + Map + Chest ở `C5`).
+  - **Trang so sánh ngoại tuyến tự chứa (`2.45 MB`, `0` URL mạng, `node --check` 0 lỗi):** `.wt/gemini/unity/.loop/run/store-u115/index.html` — đổi mask iOS Squircle / Android Tròn / Vuông 1024, nền Sáng/Tối, dải kiểm 60 px kết quả tìm kiếm App Store, 3 dải cuộn ngang có vạch **3 tấm đầu**, phóng to từng tấm, và xem thử trang App Store ghép trực tiếp Icon + Bộ Screenshot đang chọn kèm nút chép mã chọn.
+
+## 2. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (≤ 3 mã U, làm ĐÚNG THỨ TỰ ưu tiên của Khai!)
+> **Lý do KHÔNG sửa `Screens.cs` (`U-113b`) trong PREP:** `U-116` ưu tiên số 1 yêu cầu *"chụp bản mới nhất 5 màn ... Không đổi code/bố cục"*. Để nguyên code trong `wt-gemini` giúp đầu lượt `GO ROLE=build` chụp ngay `U-116` sạch nguyên trạng rồi mới làm `U-113b`!
+
+1. **Bước 1 — `U-116` (ƯU TIÊN #1 · chụp khung iPhone Pro Max `1320×2868`, 0 đổi code/bố cục):**
+   - Trong Unity Editor (Play mode), đặt Game view đúng tỷ lệ iPhone 16 Pro Max `9:19.5` (`660×1434` hoặc `1320×2868`, và áp safe area iPhone: đỉnh ~`59 pt` / ~`177 px @3x` cho Dynamic Island, đáy ~`34 pt` / ~`102 px @3x` cho Home Indicator — kiểm `UIKit.cs` cách `Screen.safeArea` được áp dụng trước khi chụp).
+   - Chụp đủ **5 màn** PNG dọc nguyên khung (`≤ 1 MB` mỗi ảnh) vào `unity/mac-shots/u116-iphone/`:
+     1. `01-home.png` (Home hiện tại ở `LEVEL 14`, sau `U-113`)
+     2. `02-L14-prelevel.png` (Thẻ trước màn `L14 HARD`)
+     3. `03-L14-play-tnt.png` (Đang chơi `L14` lúc đặt bom)
+     4. `04-L14-win.png` (Thắng `L14`)
+     5. `05-L14-lose-offer.png` (Thua `L14` — thẻ `SO CLOSE!` có gói ưu đãi)
+   - Commit riêng `U-116` (0 đổi C#), cập nhật `QUEUE.md` (`U-116` → `done`) & `DAILY.md` để Supervisor kẻ lưới so ngay với ảnh Đối thủ A (`mac-1208`).
+2. **Bước 2 — Đồng bộ `U-115` sang repo chính (20 giây, 0 đổi C#):**
+   - `rm -rf unity/.loop/run/store-u115 && cp -R .wt/gemini/unity/.loop/run/store-u115 unity/.loop/run/store-u115`
+   - Xác minh `unity/.loop/run/store-u115/index.html` (`2.45 MB`), `20` icon PNG & `15` screenshot PNG (`1320×2868`); cập nhật `QUEUE.md` (`U-115` → `awaiting Khai pick`) & `DAILY.md` & `NEEDS_REVIEW.md` để Supervisor đăng artifact cho Khai chọn.
+3. **Bước 3 — `U-113b` (Logo City Blast Home to hơn +18–22 % + animation đô thị nhẹ phía sau chữ, `Screens.cs` phần nhìn):**
+   - Thiết kế sẵn sau kiểm `Screens.cs:556–562`:
+     - Hiện tại `logoImg` đặt ở `(0, -94)`, cỡ `314×146` (cạnh trên `-94`, cạnh dưới `-240`; `top` kết thúc ở `-88`, `CHEST/DAILY` tâm `y = 0.60`, cạnh trên ~`0.60 * 852 + 44 = 555` từ đáy → đỉnh cách top ~`297 px` → còn khoảng trống thoáng `-88` tới `-290`, rộng `202 px`!).
+     - Phóng to `logoImg` lên **`~372×173`** (`+18.5 %`, vị trí `y = -90`, đáy `-263` vẫn thoáng `≥ 26 px` trên cụm `CHEST/DAILY` và `≥ 2 px` dưới thanh trên ở cả `9:16` lẫn `9:19.5`!).
+     - **Lớp animation đô thị nhẹ phía sau chữ (0 shader nặng, chạy `UI.RawImage`/procedural UI sprite ~8–12 `Image` + `Coroutine` nhịp êm 60 fps, tự tắt/giữ tĩnh khi `Save.D.rm` Reduce Motion):**
+       - Cụm silhouette skyline 7 toà nhà pastel xanh-lam nhạt (`alpha ~0.22–0.32`, mềm rìa dưới fade vào trời) nhấp nhô nhẹ theo sóng lệch pha sau lưng chữ `CITY BLAST!`, xen kẽ 10–14 ô cửa sổ sáng vàng ấm nhấp nháy lần lượt + 1 cần cẩu mini góc phải đung đưa chậm (`±4°`) + tia sao/bụi nắng nhẹ khi mới vào Home.
+     - Chụp ảnh & quay GIF trước–sau (`before-home.png`, `after-home.png`, `after-home-anim.gif`, `compare-before-after.png`) vào `unity/mac-shots/u113b-demo/`, kiểm hồi quy L1–5 + Console `0` lỗi, commit & bàn giao Claude chấm + Khai duyệt.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-20 20:1x (`wt-gemini`, nền `cg-good-20261220-195455-1192-13977` — trọn bộ bản vẽ P2 `U26..U30` mở khoá Lô cuối `L26–L30`!)
 
 ## 1. Đã hoàn thành trong PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/asset/QUEUE; `0` chép `1-GD-SPEC.md` để 0 xung đột gộp)
