@@ -42,7 +42,7 @@ namespace CityBlast
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
-        Material chargeMat, tntMat, radiusRingMat;
+        Material chargeMat, tntMat, tntGhostMat, radiusRingMat;
         float fuseTickT;
         RectTransform pauseR, clearR;
         Overlays.LoseCard lose;
@@ -89,6 +89,7 @@ namespace CityBlast
             if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
             chargeMat = new Material(baseMat) { color = C.Hex("#E83B28") };
             tntMat = MakeTntMat();
+            tntGhostMat = MakeTntGhostMat();   // U-110
             if (!preCullOn) { Camera.onPreCull += PreCull; preCullOn = true; }   // U-61c
             radiusRingMat = MakeDashedRingMat();
             stock = L.tnt;   // U-82: no Starting TNT upgrade
@@ -595,6 +596,22 @@ namespace CityBlast
             return m;
         }
 
+        // U-110 (Khai 20/12 TestFlight L14 "đặt xong vẫn bị che"): the same picture, light red, half see-through, drawn with no
+        // depth test just BEFORE the real picture (queue 3049 < 3050). Where the TNT is in plain view the real picture paints
+        // over it (same quad, same shape), so nothing changes; where a block hides the TNT only the ghost is left: the player
+        // always sees the bombs placed. No raycast needed. UI/Default reads unity_GUIZTestMode (8 = Always); the HUD is a
+        // screen-space overlay canvas, drawn after the camera, so the ghost never covers it. Placeholder look: Gemini's U-111
+        // swaps this material (shader / colour), the logic stays here.
+        Material MakeTntGhostMat()
+        {
+            var sh = Shader.Find("UI/Default");
+            if (sh == null || tntMat == null || tntMat.mainTexture == null) return null;   // no ghost rather than a ghost that hides the real picture
+            var m = new Material(sh) { mainTexture = tntMat.mainTexture, color = new Color(1f, 0.42f, 0.36f, 0.5f) };
+            m.SetInt("unity_GUIZTestMode", (int)UnityEngine.Rendering.CompareFunction.Always);
+            m.renderQueue = 3049;
+            return m;
+        }
+
         // root = the charge point (pop-in / pulse scale); "art" = the picture quad, turned to the camera and pulled toward it by
         // FitArt every frame; tip = the top of the wire loop (the live sparks).
         GameObject CreateTntBundle(out Transform artT, out Transform tipT)
@@ -612,6 +629,19 @@ namespace CityBlast
             mr.receiveShadows = false;
             mr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
             mr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            if (tntGhostMat != null)   // U-110: the see-through ghost, a child of the picture so FitArt moves / turns / sizes both
+            {
+                var gq = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                gq.name = "ghost";
+                DestroyImmediate(gq.GetComponent<Collider>());
+                gq.transform.SetParent(art, false);
+                var gr = gq.GetComponent<MeshRenderer>();
+                gr.sharedMaterial = tntGhostMat;
+                gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                gr.receiveShadows = false;
+                gr.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                gr.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            }
             var tip = new GameObject("fuse").transform;
             tip.SetParent(art, false);
             tip.localPosition = new Vector3(TNT_FUSE.x, TNT_FUSE.y, 0f);
@@ -1141,6 +1171,7 @@ namespace CityBlast
             // TNT on it; it only starts a new double tap
             if (lesson1 && onCharge && charges.Exists(c => !c.fired)) return;
             if (m == null) { if (dbl) rig.ResetFraming(); return; }
+            SitOnLook(m, ref point, ref normal);   // U-110
             Place(m, point, normal);
         }
 
@@ -1190,6 +1221,86 @@ namespace CityBlast
         }
 
         static bool SnapOk(Member q) { return q != null && !q.keep && !q.anchor && !q.dead && q.go != null; }
+
+        // U-110 (Khai 20/12 TestFlight L14 "bom vẫn có quả lơ lửng"): the pick hits the member's BoxCollider (web physics), but
+        // what the player sees may be smaller than that box: a dome / curved roof / prism roof / cylinder tank / decor-only
+        // member (def.hide). The TNT then sat on the invisible box corner, in the air. Here the tap point is moved onto the
+        // member's visible meshes (the web's raycaster hits the drawn mesh too): (a) the first visible face of this member on
+        // the line from the camera through the tap; (b) when that line misses the look (tap on the empty box corner), the first
+        // visible face from the tap point toward the look's centre. The normal is that face's, turned toward where it was seen
+        // from. No visible mesh found: unchanged. Player taps only; bench / bots (PlacePlan, BotBench) keep their exact points.
+        readonly Dictionary<Mesh, Vector3[]> lookV = new Dictionary<Mesh, Vector3[]>();
+        readonly Dictionary<Mesh, int[]> lookT = new Dictionary<Mesh, int[]>();
+        readonly List<MeshFilter> lookMf = new List<MeshFilter>();
+
+        void SitOnLook(Member m, ref Vector3 point, ref Vector3 normal)
+        {
+            if (m == null || m.go == null || cam == null) return;
+            var col = m.go.GetComponent<Collider>();
+            float span = col != null ? col.bounds.size.magnitude : 4f;
+            Vector3 cp = cam.transform.position, d = point - cp;
+            float dist = d.magnitude;
+            if (dist < 1e-3f) return;
+            Bounds lb; float t; Vector3 n;
+            if (!LookBounds(m, out lb)) return;
+            var r1 = new Ray(cp, d / dist);
+            if (LookHit(r1, dist + span, out t, out n)) { point = r1.GetPoint(t); normal = n; return; }
+            Vector3 toC = lb.center - point; float dc = toC.magnitude;
+            if (dc < 1e-3f) return;
+            var r2 = new Ray(point, toC / dc);
+            if (LookHit(r2, dc + span, out t, out n)) { point = r2.GetPoint(t); normal = n; }
+        }
+
+        // fills lookMf with the member's drawn meshes (enabled renderer, readable mesh); false when it has none
+        bool LookBounds(Member m, out Bounds b)
+        {
+            b = new Bounds(); bool any = false;
+            m.go.GetComponentsInChildren(false, lookMf);
+            for (int i = lookMf.Count - 1; i >= 0; i--)
+            {
+                var mf = lookMf[i]; var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                if (mesh == null || !mesh.isReadable || mr == null || !mr.enabled) { lookMf.RemoveAt(i); continue; }
+                if (!any) { b = mr.bounds; any = true; } else b.Encapsulate(mr.bounds);
+            }
+            return any;
+        }
+
+        // nearest hit of the world ray on the meshes in lookMf (two-sided), within maxD; n = the face normal, facing the ray
+        bool LookHit(Ray wr, float maxD, out float best, out Vector3 bestN)
+        {
+            best = maxD; bestN = Vector3.zero; bool hit = false;
+            foreach (var mf in lookMf)
+            {
+                var mr = mf.GetComponent<MeshRenderer>(); float bd;
+                if (!mr.bounds.Contains(wr.origin) && (!mr.bounds.IntersectRay(wr, out bd) || bd > best)) continue;
+                var mesh = mf.sharedMesh;
+                Vector3[] v; int[] tri;
+                if (!lookV.TryGetValue(mesh, out v)) { v = mesh.vertices; lookV[mesh] = v; }
+                if (!lookT.TryGetValue(mesh, out tri)) { tri = mesh.triangles; lookT[mesh] = tri; }
+                var tr = mf.transform;
+                // the ray in the mesh's own frame: the map is affine, so the ray parameter t is the same in both frames
+                Vector3 o = tr.InverseTransformPoint(wr.origin), dir = tr.InverseTransformPoint(wr.origin + wr.direction) - o;
+                for (int k = 0; k + 2 < tri.Length; k += 3)
+                {
+                    Vector3 a = v[tri[k]], e1 = v[tri[k + 1]] - a, e2 = v[tri[k + 2]] - a;
+                    var pv = Vector3.Cross(dir, e2); float det = Vector3.Dot(e1, pv);
+                    if (Mathf.Abs(det) < 1e-9f) continue;
+                    float inv = 1f / det; var tv = o - a;
+                    float u = Vector3.Dot(tv, pv) * inv; if (u < 0f || u > 1f) continue;
+                    var qv = Vector3.Cross(tv, e1);
+                    float w = Vector3.Dot(dir, qv) * inv; if (w < 0f || u + w > 1f) continue;
+                    float tt = Vector3.Dot(e2, qv) * inv;
+                    if (tt < 1e-4f || tt >= best) continue;
+                    // a normal goes to world by the inverse transpose (non-uniform scale: the member box mesh is scaled by h x 2)
+                    var nw = tr.worldToLocalMatrix.transpose.MultiplyVector(Vector3.Cross(e1, e2));
+                    if (nw.sqrMagnitude < 1e-12f) continue;
+                    nw.Normalize();
+                    if (Vector3.Dot(nw, wr.direction) > 0f) nw = -nw;
+                    best = tt; bestN = nw; hit = true;
+                }
+            }
+            return hit;
+        }
 
         // BENCH: the web level's own solution on the same members (unity/BENCH.md)
         void PlacePlan()
