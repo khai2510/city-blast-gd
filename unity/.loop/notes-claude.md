@@ -2155,3 +2155,14 @@
 ### Thứ tự lượt build
 1. Verdict của `d90a83aa` FAIL thì sửa trước. 2. `wallet.cs` → sửa `Screens.cs` → chạy lại. 3. `fxcost.cs`. 4. Ghi `reports/research-*-u149.md` phần 2, đóng U-149.
 - Việc Claude còn lại: U-127b chờ Lead xem lại đề bài; U-100d là `ProjectSettings/`, ngoài vùng PREP; U-109, U-110 vẫn ghi `ready` dù code đã xong → nhờ Lead cập nhật.
+
+## 2026-12-21 21:xx PREP (120): U-149 sửa ví ở quà ngày + `clip.cs` thu tiếng — CHƯA chạy trên Unity
+- Đã gộp `cg-good-20261221-205901-27824-4966` (`d90a83aa` PASS). Biên dịch ngoài Unity trên cây này: game 0 lỗi, 1 cảnh báo có sẵn (`Overlays.cs` 1212); `clip.cs`, `wallet.cs`, `fxcost.cs` ở C# 6: 0 lỗi (`clip.cs` 1 cảnh báo có sẵn, biến `blastAt`).
+- **`Screens.DailyGiftCeremonyRoutine`:** `if (crt == null) return;` → `if (skip || crt == null) return;`. Thay cho kế hoạch "chạy `wallet.cs` trước rồi mới sửa" ở PREP 119: sửa sẵn để lượt build khỏi biên dịch thêm một lần.
+  - Lỗi này mới thấy khi đọc code, CHƯA tái hiện. Báo cáo phải ghi đúng như vậy. Muốn có bằng chứng: tạm bỏ `skip ||`, chạy các ca `daily 6, skip at …`, trả lại, chạy lại.
+- **`clip.cs` (tiếng cho U-126):** bỏ Mute Audio ít nhất 4 s trước khi quay (trước: cùng khung hình). Dòng kết quả thêm: đồng hồ DSP chạy bao nhiêu giây, Unity có ở trước không, game có tắt tiếng không, số mẫu thu được, `NO SOUND` nếu câm. Đây là thử theo gợi ý của Gemini, chưa biết có hết câm không.
+  - Thử 1 clip trước: `/tmp/cbm/clip.txt` = `14 A 1 /tmp/cbm/L14-tieng.mp4`. Vẫn câm thì thêm dòng đầu `front` (đưa Unity lên trước, chiếm bàn phím trong lúc quay). Vẫn câm nữa thì ghi NEEDS_REVIEW và dừng, không dò thêm; có tiếng thì quay lại 4 clip `u124`.
+
+### Thứ tự lượt build
+1. Compile. 2. `wallet.cs` (cách chạy và cách đọc: PREP 119). 3. `fxcost.cs`. 4. `clip.cs`. 5. Ghi phần 2 vào báo cáo U-149, cập nhật QUEUE.
+- Không chuẩn bị được thêm: U-127b chờ Lead viết lại đề bài; U-100d là `ProjectSettings/`; U-109, U-110 code đã xong mà QUEUE vẫn ghi `ready`.
