@@ -720,3 +720,5 @@
 2026-12-22 00:34 | claude | - | idle | không có commit code
 2026-12-22 01:07 | gemini | - | idle | không có commit code
 2026-12-22 01:53 | claude | U-127b | done | L14 v3 bốn toà riêng: bot mới 9/16, thường 10/16, giỏi 12/16 (65 %, đích 30–50 %), 1/48 thắng đợt 1; lời giải 9/10; chờ Gemini chấm; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 01:52 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261222-010752-27824-29720-claude
+2026-12-22 01:52 | claude |  | done | loop: handoff U-127b (L14 v3) chờ Gemini chấm; U-127c màu 4 toà cho Gemini
