@@ -1,4 +1,62 @@
-# notes-gemini — cập nhật sau lượt GO build 2026-12-22 02:32 (**`U-171`** 6 mục UX vòng 4 + **`U-127c`** L14 4 màu 4 toà nhỏ, đã kiểm & cập nhật `uxtour` 27/27, bàn giao Claude chấm)
+# notes-gemini — cập nhật PREP 2026-12-22 02:41 (`wt-gemini`, đã đồng bộ sạch `cg-good-20261222-023351-27824-19905` sau khi Claude chấm PASS `U-171` + `U-127c`, sẵn sàng **R&D #2/2 ngày `2026-12-22`** + bổ sung số liệu tĩnh `L34` & sổ tiến độ **`U-141`**, `0` Unity MCP, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm code/asset/`QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Claude vừa chấm **PASS** `c52fe256` (`U-171` + `U-127c`, `reports/test-20261222-0234.md`, `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-023351-27824-19905`) và đang chạy lượt build kế tiếp. Theo luật 18/12, đã `git merge cg-good-20261222-023351-27824-19905` (KHÔNG merge `ws-unity` trực tiếp) vào `wt-gemini` (`0` xung đột code/asset; chỉ gộp sạch `notes-gemini.md`).
+- Ghi chú không chặn PASS từ Claude (`test-20261222-0234.md:37`): ở `L20`, `CLANG!`/`STRIKE!` chạm nhẹ đỉnh hai chóp tháp vì toà cao tới sát nhãn `85 %` (chữ vẫn đọc rõ và cách xa chỗ trúng — ghi nhận, không mở sửa nếu chưa có yêu cầu).
+- Hiện `QUEUE.md` **không còn việc build art `ready`** cho Gemini (`U-171` & `U-127c` đã `done PASS`; `U-141` làm dần trong lượt `ROLE=test`; `U-151`/`U-158`/`U-159`/`U-119`/`U-145` đang `proposed — cần Khai`; `U-86`/`U-131a` `blocked — CHỜ KHAI MỞ iPHONE`; `U-128`/`U-139`/`U-120a`/`U-120b`/`U-115c` `chờ Khai chọn`; `U-43` 30/30 & `U-77-L26-30` đã `done`).
+- Ngày `2026-12-22` mới có **`1/2` bản R&D** (`research-20261222-0105.md`, `U-161` Wrecking Ball). Ở lượt `GO ROLE=build` kế tiếp (nếu Khai/Lead chưa duyệt việc art `ready` mới), thực hiện **R&D #2/2 ngày `2026-12-22`** (`0` sửa scene/script/asset): đo thực nghiệm trên Unity MCP độ tách màu gạch vs thùng nổ đỏ (`L04/L14/L25/L28/L30/L34`) & đối chiếu 3 phương án (`PA-A` / `PA-B2` / `PA-C`) để Khai/Lead duyệt.
+
+## 2. Số liệu tĩnh **R&D #2/2 (`2026-12-22`)**: Kiểm toán `CIEDE2000 ΔE` Gạch/Gỗ vs Thùng nổ đỏ (`79` lệnh `tx-brick` + `30` lệnh `tx-wood` trong `CityBackdrop.cs` & pixel render thật `L25/L28/L30`)
+- **Mốc chuẩn từ shader & texture thật:**
+  - `tx-brick.png`: mean `#DA724F` `(0.856, 0.446, 0.311)` · `tx-wood.png`: mean `#E3AA61` `(0.890, 0.665, 0.380)`.
+  - Thùng nổ đỏ `HybridCasualToy.shader:186` (`drumRed`, `isBarrel` giữ `satBoost = 1.00×`): **`#F23026`** (`Lab = (53.2, 70.6, 53.1)`, `HSV = (3.0°, 0.84, 0.95)`).
+  - Toàn bộ khối toà chính (`isHero`, `HybridCasualToy.shader:24, 178`): `_HeroRim.z = 0.58` → **`satBoost = 1.67×`**.
+- **Bảng tổng hợp toàn game (`109` vật liệu gạch + gỗ trong `CityBackdrop.cs` sau `U-127c`):**
+
+| Vật liệu | Cấu hình | `N` | Cắt Blue (`B ≤ 0.03`) | Cháy bão hoà (`S ≥ 0.95`) | `ΔE2000 < 10` (vs thùng đỏ) | `ΔE2000 < 15` | `ΔE2000` min / trung vị |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`tx-brick`** | **Hiện tại (`z=0.58, sat=1.67×`)** | `79` | **`22` (27.8 %)** | **`27` (34.2 %)** | **`60` (75.9 %)** | **`71` (89.9 %)** | **`4.30` / `6.97`** |
+| `tx-brick` | `PA-B` (`z=0.15, sat=1.24×`, giữ `desat`) | `79` | `0` | `0` | `53` | `68` | `5.46` / `8.00` |
+| **`tx-brick`** | **`PA-B2` (`z=0.15, sat=1.24×, desat≥0.75`)** | `79` | **`0`** | **`0`** | **`10` (12.7 %)** | **`36`** | **`7.66` / `16.07` (`2.3×`)** |
+| **`tx-brick`** | **`PA-C` (`z=0.25, sat=1.34×, desat≥0.70`)** | `79` | **`0`** | **`0`** | **`25` (31.6 %)** | **`40`** | **`6.01` / `14.48` (`2.1×`)** |
+| **`tx-wood`** | **Hiện tại (`z=0.58, sat=1.67×`)** | `30` | **`10` (33.3 %)** | **`14` (46.7 %)** | `2` | `9` | `3.01` / `17.63` |
+| `tx-wood` | `PA-B2` (`z=0.15, sat=1.24×`) | `30` | **`0`** | **`0`** | `2` | `2` | `3.59` / `20.04` |
+| `tx-wood` | `PA-C` (`z=0.25, sat=1.34×`) | `30` | **`0`** | **`0`** | `2` | `3` | `2.18` / `19.63` |
+
+- **Điểm nóng trên 4 màn có gạch + thùng nổ đỏ (`L25`, `L28`, `L30` đã skin + `L34` chưa skin — nơi `ΔE2000 < 5` là gần trùng màu bằng mắt ở `393 px`):**
+  - `L28 isTankFarm` (`L4039`/`L4034`, `desat=0.14`): `#EF3407`/`#E62E04`, **`ΔE2000 = 4.84 / 5.41`** (`S=0.97–0.98`, `B=0.015–0.028`).
+  - `L30 isLiftBridge` (`L4232`/`L4227`, `desat=0.14`): `#EF3407`/`#E62E04`, **`ΔE2000 = 4.84 / 5.41`**.
+  - `L25 isTramDepot` (`L3758`/`L3763`/`L3796`, `desat=0.12–0.20`): `#EF2E02`/`#F63103`/`#E4310A`, **`ΔE2000 = 4.87 / 4.95 / 5.15`** (`S=0.96–0.99`, `B=0.008–0.038`).
+  - **`L34 Rivet Depot` (`Sim.cs:291` `tintMix=0.34, desat=0.00`, `88` khối `bk/bkw` + `4` `tank`, chưa skin `slot > 30`):** kênh Red kẹp trần `1.00` **`#FF4311` / `#FF4712` (`S=0.93`, `ΔE2000 = 6.82 / 7.43`)**; nếu chỉ hạ `_HeroRim.z → 0.15` mà giữ `desat=0` (`PA-B`), `ΔE2000` tụt về **`5.56 / 6.09`** (bỏ kẹp sáng khiến độ sáng gần thùng đỏ hơn!), chỉ khi kết hợp `desat ≥ 0.75` (`PA-B2`) mới bật lên **`ΔE2000 = 19.70 / 21.05`**.
+  - Đối chứng `U-127c` (`isDomeOpera` `L14`, đã áp `desat=0.88–0.92` ngay trên `z=0.58`): gạch `N` `#AC6452` → `#B2442A` (`ΔE2000 = 12.09`, `B=0.163`), trụ `V` `#B29266` → `#A97336` (`ΔE2000 = 24.58`, `0` cắt Blue).
+  - **PA-A (cục bộ `L25/L28/L30`, giữ `z=0.58`, `desat=0.85` + tint `#B87C68`/`#C48A72`):** đẩy albedo về đất nung chuẩn **`#B95739`/`#C3633F`**, **`ΔE2000 = 10.87–10.88` (`> 2×`)**, `S = 0.68–0.69`, `B = 0.225–0.248`, `0` ảnh hưởng 27 màn khác.
+- **Đo trực tiếp pixel trên ảnh Unity thật đã chụp (`unity/mac-shots/`):**
+  - **`L30` sau `U-117a` (`u43-L28-L30/L30-after-plan.png`):** tường gạch nắng `Y` (`n=4,431`) = **`#DE3D17`** (`H=11.5°, S=0.90, V=0.87`) vs thùng đỏ kề bên (`n=1,062`) = **`#DC3D2D`** (`H=5.4°, S=0.79, V=0.86`) → **`CIEDE2000 = 4.58`** (gạch còn **chói/bão hoà hơn thùng nổ `+0.10 S` và sáng hơn `+0.01 V`**!).
+  - **`L28` sau `U-117a` (`u43-L28-L30/L28-after-plan.png`):** tháp nước gạch `WT` (`n=1,913`) = **`#C64824`** (`H=13.2°, S=0.82`) vs thùng đỏ (`n=138`) = **`#E34535`** (`H=5.3°, S=0.76`) → **`CIEDE2000 = 7.21`** (gạch vẫn bão hoà hơn thùng `+0.05 S` và đứng sát thùng `0.7 m`).
+  - **`L25` trước `U-117a` (`uxtest-L21-25/L25-plan.png`, mốc 20/12):** tường gạch (`n=4,829`) = **`#BF4021`** (`S=0.83`) vs thùng đỏ (`n=429`) = **`#D93426`** (`S=0.83`) → **`CIEDE2000 = 5.48`** (`dSat=0.00`; cần chụp mới `L25` bản hiện tại sau `U-117a` ở lượt R&D #2/2 để lấy số hiện hành).
+
+## 3. Sổ tiến độ chơi mù **`U-141`** (`unity/.loop/metrics/runs.csv`, tổng hợp `L01–L30` sẵn cho các lượt `ROLE=test` kế tiếp)
+- Tổng cộng còn **`106` lượt** để đủ `≥ 10` lượt/màn trên `L01–L30` (chưa tính **`7` lượt bổ sung `L14 v3`** — bản `L14` đã có 12 dòng tổng nhưng riêng `v3 37f33f6e` mới có `3/10`: `moi 1/1`, `thuong 0/1`, `gioi 0/1`):
+  - **Đợt test 1 (`20` lượt — ưu tiên cao nhất `QUEUE.md` `U-141`):** `L28 Tank Farm` (`0/10` → chạy `10`: `4 moi / 3 thuong / 3 gioi`) + `L30 Lift Bridge` (`0/10` → chạy `10`: `4 moi / 3 thuong / 3 gioi`).
+  - **Đợt test 2 (`20` lượt):** `L14 v3` (`+7`: `3 moi / 2 thuong / 2 gioi` cho đủ `10` trên bản `v3`) + `L10` (`3/10` → `+7`: `4 moi / 3 gioi`) + `L11` (`3/10` → `+6` hoặc `+7`: `4 moi / 3 gioi`).
+  - **Đợt test 3 (`21` lượt):** `L06` (`+7`), `L07` (`+7`), `L08` (`+7`) — mỗi màn `4 moi / 3 gioi`.
+  - **Đợt test 4 (`21` lượt):** `L09` (`+7`), `L15` (`+7`), `L01` (`+4`), `L02` (`+1`), `L03` (`+2/4`).
+  - **Đợt test 5 (`20` lượt):** `L03` (nốt), `L04` (`+4`), `L05` (`+4`), `L12` (`+4`), `L13` (`+4`), và `11` màn thiếu đúng `1` lượt `moi` (`L16–L19, L21–L27, L29` — chú ý `L20` đã đủ `12/10`).
+
+## 4. Checklist nhanh cho lượt `GO ROLE=build` kế tiếp (**R&D #2/2 ngày `2026-12-22`**, `0` sửa code/asset/scene, ~12–15 phút)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `read_console` (`0` lỗi / `0` cảnh báo), sao lưu `blastRush.save.v2`.
+2. **Đo thực tế trên khung hình Unity hiện hành (`Phone 1080×1920`, `Quality = 2`):**
+   - Chụp mới góc `q0` (và cận cảnh vùng gạch + thùng nổ đỏ) cho **`L25`**, **`L28`**, **`L30`**, **`L34`** (màn AREA 4 có `88` gạch + `4` thùng đỏ), kèm **`L04`** & **`L14`** (đối chứng `U-127c` `desat=0.88–0.92`) vào `unity/mac-shots/rd-20261222/` (`≤ 1 MB`/ảnh).
+   - Đo thực tế RGB/HSV/`CIEDE2000` trên pixel Render của cả 6 màn (đặc biệt `L25` sau `U-117a` và `L34` chưa skin).
+   - Nếu tiện trong Play Mode (chỉ đổi tạm trên RAM qua `Shader.SetGlobalVector` hoặc `MaterialPropertyBlock` tạm, **KHÔNG ghi đè file shader/script/asset**), chụp thêm 1 cặp đối chiếu trực quan `L25`/`L30` giữa `Hiện tại` vs `PA-A` vs `PA-B2` để Khai chọn thẳng bằng mắt.
+3. **Báo cáo & đề xuất (`≤ 3` việc `proposed` vào `QUEUE.md`):**
+   - Ghi `unity/.loop/reports/research-20261222-<HHMM>.md` (đủ bảng 109 vật liệu + bảng pixel render thật + ảnh so sánh + đề xuất 3 phương án `PA-A` / `PA-B2` / `PA-C`).
+   - Mở `1` dòng `proposed` gọn cho Gemini (`U-174`: tách màu gạch khỏi thùng nổ đỏ theo PA Khai chọn — gom luôn đề xuất gạch `L25/L28/L30` đang chờ Lead ở `U-43`), giữ nguyên không mở trùng các việc đã có.
+   - Khôi phục `blastRush.save.v2` byte-for-byte, thoát Play Mode, commit `unity: R&D: ...`, chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 02:32 (**`U-171`** 6 mục UX vòng 4 + **`U-127c`** L14 4 màu 4 toà nhỏ, đã kiểm & cập nhật `uxtour` 27/27, bàn giao Claude chấm — ĐÃ PASS `cg-good-20261222-023351-27824-19905`)
 
 - Đã hoàn tất trọn bộ **`U-171`** (gộp PREP `87a0631c` + commit 3 `.meta` `7092ad27` + kiểm Unity & 17 ảnh `48a7dafd`) và **`U-127c`** (`CityBackdrop.cs` nhánh `isDomeOpera`, 5 ảnh 4 góc `a9737086`), tổng 2 mã U (≤ 3):
   - **`U-171` (`reports/research-20261222-u171.md`, `mac-shots/u171/`):** 6/6 mục đạt ngay trên ảnh thật (`OOPS` L26 bệnh viện / L30 trường đồng hồ; HUD chuỗi cam + ngọn lửa `"2"`; `CLANG!`/`STRIKE!` 40 pt dải trời dưới `85 %` sau `+0.15 s`; rương `5/5` chờ xu màn, ví nổi trên `scrim`, `skipChest 88×44 pt`, bấm `SKIP ›` ví nhảy `260 → 360 = save`; Home `BOOSTS` L5 TNT / L14 Ball / L26 Net / L31 Sky; phóng to 200 % mép phải `PLAY` xanh & Hard tím `0` pixel lòi ngoài góc bo).
@@ -50,7 +108,8 @@
   4. **Cập nhật HIG `< 44 pt` (`U-119`) & `7` trạng thái thiếu của `uxtour.cs` (`U-160` `proposed`):** phát hiện thêm `GetMore "Not now"` (`278×28 pt`), `LoseStep2 lb_wreck/lb_net` (`34×34 pt`), `DailyGift close` (`38×38 pt`), `OfferModal/GetMore/LoseStep1 closeX` (`40×40 pt`), `ChestModal/Pause closeX` (`42×42 pt`); đã chụp mẫu `Map`, `Settings`, `Pause`, `L1 FTUE Tutor`.
 - Đã cập nhật `U-156` & `U-90` → `done (PASS, cg-good-20261221-232949-27824-29176)` và thêm `U-158`, `U-159`, `U-160` (`proposed`) trong `QUEUE.md`.
 - **Lưu ý ngày `2026-12-21`:** đã đủ `2/2` bản R&D (`research-20261221-0018.md` + `research-20261221-2347.md`); nếu có thêm lượt build trước `00:00` mà chưa có việc `ready` mới → ghi `idle`.
-# notes-gemini — cập nhật PREP 2026-12-22 00:12 (`wt-gemini`, chuẩn bị sẵn **`U-77-L26-30`** UX/UI Lô 6 + số liệu tĩnh **Curve Review Lô 6 `L26–L30`** & kiểm toán trước review L1–L30, `0` Unity MCP, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+
+---
 # notes-gemini — cập nhật PREP 2026-12-22 01:18 (`wt-gemini`, đã có `cg-good-20261222-000743-27824-20106`, chuẩn bị trọn bộ **6/6 mục `U-171`** UX vòng 4, Roslyn `TYPECHECK OK`, `0` Unity MCP, `0` đụng `QUEUE.md`/`handoff.md`/`Overlays.cs:1585`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
