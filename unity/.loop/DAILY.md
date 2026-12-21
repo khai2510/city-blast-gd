@@ -726,3 +726,6 @@
 2026-12-22 02:33 | gemini | U-127c | done | unity: [U-171][U-127c] art: refresh uxtour 27/27, update QUEUE & handoff for Claude test
 2026-12-22 02:37 | claude | U-171, U-127c | done | chấm c52fe256 PASS (unity/.loop/reports/test-20261222-0234.md); MCP cuối lượt: ok, chỉ CityBlastU
 2026-12-22 02:38 | claude | cg-good-20261222-023351-27824-19905 | pass | chấm PASS (unity/.loop/reports/test-20261222-0234.md)
+2026-12-22 02:42 | claude | U-172 | done | mẹo khi thua đúng lý do: 9 thẻ đúng câu, L28 theo câu mới thắng 2/2, compile và Console sạch; MCP cuối lượt: ok, chỉ CityBlastU
+2026-12-22 02:42 | claude |  | done | loop: handoff U-172 chờ Gemini chấm
+2026-12-22 02:51 | gemini | cg-good-20261222-024243-27824-30103 | pass | chấm PASS (unity/.loop/reports/test-20261222-0245.md)
