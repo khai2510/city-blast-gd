@@ -259,11 +259,6 @@ namespace CityBlast.EditorTools
 
                     LastSummary = "All shoots captured cleanly -> " + outDir;
                 }
-                catch (Exception ex)
-                {
-                    LastError = ex.ToString();
-                    Debug.LogError("[IconV5bStudio] " + ex);
-                }
                 finally
                 {
                     if (Fx.I != null) { Fx.I.Clear(); Fx.I.reduceMotion = prevReduceMotion; }
@@ -485,7 +480,7 @@ namespace CityBlast.EditorTools
                 sim.Build(L, BondMode.Spring);
 
                 // Apply real CityBackdrop architectural material & WindowGlass polish via reflection (zero edits to CityBackdrop.cs)
-                var cb = UnityEngine.Object.FindFirstObjectByType<CityBackdrop>();
+                var cb = UnityEngine.Object.FindAnyObjectByType<CityBackdrop>();
                 if (cb != null)
                 {
                     var mi = typeof(CityBackdrop).GetMethod("SkinLevelMaterials", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
