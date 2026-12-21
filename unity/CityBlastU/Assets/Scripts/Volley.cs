@@ -1,9 +1,11 @@
 // U-124 + U-126: when each TNT of one BLAST goes off. One rule for Game.Fire and BotBench.FireWave, so the bots play the real rhythm.
-//   U-126 rhythm: 1-3 TNT keep the old 0.2 s step. From 4 on: 0.12 s, 0.12 s, then each gap 0.72 x the one before down to a floor;
+//   U-126 rhythm: 1-6 TNT keep the old 0.2 s step (at most 1.0 s; faster than that, L19's 4 TNT hit the blue building 16 of 40
+//         runs instead of 6, 21/12). From 7 on: 0.12 s, 0.12 s, then each gap 0.72 x the one before down to a floor;
 //         the whole volley never takes longer than `cap` game seconds (no slow-mo runs before the last TNT, so also real seconds
 //         on a device that keeps up). Plan A: floor 0.045, cap 1.2. Plan B: floor 0.06, cap 1.7. Plan 0: 0.2 s as before (A/B test).
 //   U-124 chain: a TNT whose block is gone (burst, crushed, taken by a booster) does not hang in the air until its turn: it goes off
 //         at its last place, 0.05 s after the one before; a crowd of them is let off faster so that none waits more than ~0.1 s.
+//         Not in a volley of 1-6: there it moved L19's OOPS from 23 to 44 of 120 runs; Game lets the picture drop until its turn.
 //   Never more than 2 blasts in one physics step. Placing order is kept. Every TNT goes off exactly once.
 using System;
 using UnityEngine;
@@ -15,7 +17,7 @@ namespace CityBlast
     {
         public static char plan = 'A';      // 'A' | 'B' | '0' (before U-126)
         public static bool chain = true;    // false = before U-124
-        const int PER_STEP = 2;
+        const int PER_STEP = 2, SMALL = 6;
         const float CHAIN_GAP = 0.05f, CHAIN_MAX = 0.1f, TAIL = 0.5f;
 
         public int left;                    // TNT still to go off
@@ -41,7 +43,7 @@ namespace CityBlast
         public static float[] Offsets(int n)
         {
             var t = new float[n];
-            if (n <= 3 || plan == '0') { for (int i = 1; i < n; i++) t[i] = i * 0.2f; return t; }
+            if (n <= SMALL || plan == '0') { for (int i = 1; i < n; i++) t[i] = i * 0.2f; return t; }
             float floor = plan == 'B' ? 0.06f : 0.045f, cap = plan == 'B' ? 1.7f : 1.2f, gap = 0.12f;
             for (int i = 1; i < n; i++) { if (i > 2) gap = Mathf.Max(floor, gap * 0.72f); t[i] = t[i - 1] + gap; }
             // too long: squeeze what comes after the third TNT
@@ -52,7 +54,7 @@ namespace CityBlast
         void Step()
         {
             float now = sim.gameT + 1e-4f; int shots = 0;
-            if (chain)
+            if (chain && done.Length > SMALL)
             {
                 int waiting = 0; float oldest = now;
                 for (int i = 0; i < done.Length; i++)

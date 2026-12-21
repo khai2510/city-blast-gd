@@ -17,7 +17,7 @@ namespace CityBlast
     {
         public enum Phase { Build, Plan, Count, Boom, Settle, Done, Booster }
 
-        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public Transform art, tip; }
+        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public float fallV; public Transform art, tip; }
 
         // U-61c: the TNT is the web's Figma picture (FD_IMG "tnt", Resources/Charges/tnt.png made by unity/tools/u61c_tnt.py with
         // main/look.js's white rim baked in) on a camera-facing quad, sized like web fdChargeModel: area = 1.5 x the front box of
@@ -222,6 +222,12 @@ namespace CityBlast
                     FitArt(c);
                     if (emitLiveSpark && Fx.I != null) Fx.I.Fuse(FuseAt(c));
                 }   // bombs ride their block and sparkle while live
+                else if (!c.fired && c.host.go == null && c.go != null && Volleying)
+                {   // U-124: its block is gone: the picture drops until its turn. c.world (the blast point) stays, as before
+                    float dt = Time.deltaTime; c.fallV += 9.8f * dt; var fp = c.go.transform.position;
+                    c.go.transform.position = new Vector3(fp.x, Mathf.Max(Mathf.Min(fp.y, 0.4f), fp.y - c.fallV * dt), fp.z);
+                    FitArt(c);
+                }
             if (phase == Phase.Boom || phase == Phase.Settle || phase == Phase.Booster)
             {
                 pct = sim.Score(); coll = sim.Collateral();
