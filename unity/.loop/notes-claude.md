@@ -1977,3 +1977,30 @@
 4. L28: hồi quy ngắn `28:S` ≥ 5. L1–L5 P+B. Khôi phục save.
 5. **Commit L30 ngay khi mục 3 đủ số; chưa đủ thì KHÔNG giao:** U-83 đang 4/5 FAIL (`run/fails.tsv`), thêm một FAIL là khoá chờ Khai.
 - U-94a / U-103 / U-104 vẫn chờ L30 PASS; U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc chuẩn bị được.
+
+## 2026-12-21 14:29 PREP (112): U-103 rò GPU, U-104 nạp màn, U-94a phần còn thiếu — code xong, CHƯA chạy trên Unity
+- STATE: `commit_awaiting_verdict: 2884dea0` (U-83 L30 + L28 của Claude). Chỉ merge tag tốt `cg-good-20261221-133027-1192-23475` vào wt, không lấy `2884dea0`. L26–30 không còn gì để dựng nên làm các việc "SAU L30".
+- **Biên dịch ngoài Unity** (csc + `Assembly-CSharp.rsp` của Unity, nguồn wt): game 0 lỗi 0 cảnh báo; `bench/load.cs` (C# 6) 0 lỗi, 1 cảnh báo CS0618.
+- **Nếu `2884dea0` FAIL:** U-83 thành 5/5, bị khoá chờ Khai. wt không có commit U-83 nào chưa vào ws-unity nên không phải revert gì; ba việc dưới đây không phụ thuộc L30.
+### U-103 (`6c2d0612`, `Sim.cs` + `Game.cs`)
+- Material của Sim, mesh trụ, 4 material của Game (TNT, bóng TNT, vòng nổ + texture 128, đỏ): tạo 1 lần, dùng chung cả phiên. Mesh hộp, mesh decor, PhysicsMaterial: huỷ trong `Sim.OnDestroy`.
+- Material KHÔNG huỷ theo màn vì `CityBackdrop.fragMatCache` (sống cả phiên) lấy chính chúng làm khoá: huỷ rồi tạo lại thì cache đó phình thêm mỗi màn. Trần: 326 màu decor + 68 cặp (loại, màu) khối cho cả L1–36.
+- Kèm theo: rời màn giữa cú vung Ball / Sky thì quả bóng / bom nằm lại trong cảnh (object không có cha) → giờ là con của màn.
+- Chưa đụng: `Hud.VigTex` (U-105, Gemini).
+### U-104 (`75f34767`, `Sim.cs`): KHÔNG gộp mesh như QUEUE ghi
+- Đếm từ JSON: decor đang vẽ theo nhóm instancing (hình, màu): L5 **28**, L10 **19**, L20 34. Gộp theo (khối, màu) thành mesh riêng: L5 **453**, L10 **694**, L20 391, không instancing được → draw call tăng. `CityBackdrop` còn đổi skin / kính / vết nứt từng mảnh theo tên `kd box`, màu, kích thước.
+- Đã làm: mảnh đầu của mỗi hình tạo như cũ, các mảnh sau `Instantiate` từ nó; khoá material là số thay chuỗi. Cây object, tên, thứ tự, vật liệu giữ như cũ. Tắt để so: `Sim.cloneDecor = false`.
+- `Sim.msBodies / msDecor / msBonds / msSettle`: ms từng chặng của lần Build cuối. Report 20/12 suy ra decor chiếm ~79–85 % bằng phép trừ, chưa đo riêng. **Chưa biết có đạt < 60 ms không.**
+### U-94a (`App.cs`, `Game.cs`)
+- Đã có từ trước: Hold to See, phụ đề "Boosters unlock at Lv.9", xu đếm tăng (thắng, rương, thua, Home). Không sửa.
+- Mới: (a) chạm hụt khi đặt TNT, lần 2 trong 4 s → "Tap the building" (không hiện trong bài học, khi hết TNT, khi double-tap). (b) Dựng màn trước, 0.6 s sau mới hiện thẻ Unlock/New (đổi thứ tự INTROFIRST của web, theo Khai 19/12); lúc chờ khoá chạm và Pause; nhận booster xong dựng lại HUD vì `Hud.Build` bỏ chip còn khoá.
+### Kế hoạch kiểm (lượt build; sao lưu save trước)
+1. `refresh_unity(force)`, 0 lỗi; restart Play.
+2. `bench/load.cs` → `/tmp/cbm/load.txt`: Material / Mesh / Texture2D / PhysicsMaterial / GameObject **delta 0** sau 10 lượt nạp; bảng ms cũ / clone L5, L8, L10, L20, L30. Texture2D còn tăng ~1 mỗi lượt → đó là `Hud.VigTex`.
+3. PlayLevel vẫn > 60 ms: xem chặng lớn nhất (bonds? settle? hay phần ngoài Sim: HUD, nền) rồi mới sửa tiếp. Clone không nhanh hơn thì bỏ, báo Lead sửa mục tiêu U-104.
+4. Hình: L5, L10, L20 chụp cùng góc với `cloneDecor` true / false → giống nhau; kính, skin, vết nứt còn đủ. Đổi màn 5 lần: không khối hồng / mất mesh; Home → Play lại; restart Play (không domain reload) → không hồng.
+5. L1–5 P+B thắng Đ1; đứng yên 10 s L5, L10 (vật lý không đổi).
+6. Ball L9: vung bình thường; rời màn giữa cú vung → không còn bóng trong cảnh.
+7. U-94a với save thử: L4 (New: Brick), L9 và L19 (Unlock): thấy toà ~0.6 s → thẻ → đóng → chip mới có số 2 → bước ép bấm chạy; Pause / chạm trong 0.6 s không có tác dụng; chơi lại không hiện thẻ. Chạm nền trống 2 lần chậm → báo chữ; double-tap nền → chỉ reset góc nhìn.
+8. Khôi phục save. Giao từng mã riêng trong handoff để một mã FAIL không kéo mã khác.
+- QUEUE cần Lead dọn: U-109, U-110 vẫn ghi `ready` dù đã nằm trong tag tốt. U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc ready chuẩn bị được.
