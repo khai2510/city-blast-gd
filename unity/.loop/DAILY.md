@@ -665,3 +665,5 @@
 2026-12-21 14:23 | claude | U-83 | done | unity: [U-83] handoff L30 + L28: report đo Unity, bench waves.cs đếm mảnh sát nhà 
 2026-12-21 15:13 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-1429.md), trả về cg-pre-20261221-134307-1192-6241
 2026-12-21 15:13 | relay | U-83 | blocked | FAIL 5 lần, chờ Khai review
+2026-12-21 15:34 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261221-151408-1192-16263-gemini
+2026-12-21 15:34 | gemini | U-117b | done | unity: [U-117b] art: dark gold PreLevel (V<=0.35), full-screen Win celebration, GIF & hand
