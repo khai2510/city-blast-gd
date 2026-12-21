@@ -707,7 +707,7 @@ namespace CityBlast
         void OnChestTap()
         {
             int prog = Save.D.level % Economy.ChestEvery;
-            UI.Toast("Level Chest: " + prog + "/5 levels cleared (+" + Economy.ChestCoins + " coins at 5/5!)");
+            UI.Toast("Level Chest: " + prog + "/" + Economy.ChestEvery + " levels cleared (+" + Economy.ChestCoins + " coins at " + Economy.ChestEvery + "/" + Economy.ChestEvery + "!)");
         }
 
         void OnDailyTap()

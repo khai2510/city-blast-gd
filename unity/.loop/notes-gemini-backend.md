@@ -38,3 +38,13 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
   1. Mở Shop với 1 / 2 / 3 booster đã mở → Booster Bundle hiện đúng 500 / 950 / 1 450 xu và trừ đúng khi mua.
   2. Kiểm Demolition Pack hiện `2,500 Coins` ($4.99), Mega Pack hiện `4,500 Coins` ($7.99).
   3. Chạy `IapCatalogExporter.ExportAndValidate()` → 0 lỗi.
+
+## [U-125b] Đối chiếu & hoàn thiện logic rương tiến độ
+- Đã rà commit `749aef34` của Claude đối chiếu toàn bộ yêu cầu U-125b:
+  - `Economy.ChestStep(beaten, levelIdx, out from, out to)`: thắng mới L1→L11 cho chuỗi `0→1, 1→2, 2→3, 3→4, 4→5 (+100, Home=0/5), 0→1, 1→2, 2→3, 3→4, 4→5 (+100, Home=0/5), 0→1`.
+  - Chơi lại màn cũ (`levelIdx < beaten`): `from == to == beaten % 5`, không cộng xu rương, thẻ hiển thị `"New levels fill the chest"` + mức hiện tại, thanh không chạy giả.
+  - Bỏ toast `"Level Chest Unlocked"` trùng cảnh mở rương; thẻ `Cleared` tự chạy thanh (`ChestFill`) và bung xu rương.
+  - Bổ sung: `Screens.OnChestTap` dùng `Economy.ChestEvery` thay số `5` cứng; `grant2x` gọi `Economy.TrackCoins(totalCoins, "win_x2", levelN)`.
+- **Cần kiểm trong Unity:**
+  1. Thắng mới L1–L11 → xác nhận thanh rương chạy từ `from` đến `to`, cộng `+100` đúng 1 lần ở L5 và L10, về Home ngay sau L5/L10 hiện `0/5`.
+  2. Chơi lại L3 khi đang ở L7 → thẻ ghi `"New levels fill the chest"` và `2 / 5`, không cộng `+100`.

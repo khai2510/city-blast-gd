@@ -416,6 +416,7 @@ namespace CityBlast
                 if (claimed2x || r == null) return;
                 claimed2x = true;
                 Save.D.coins += totalCoins; Save.Write();
+                Economy.TrackCoins(totalCoins, "win_x2", levelN);
                 AudioMan.I.Sfx("coin", 0.9f);
                 cn.text = "+" + (totalCoins * 2);
                 UI.Bump(cn.transform, 1.22f, 0.22f);
