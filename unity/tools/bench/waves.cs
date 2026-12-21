@@ -35,13 +35,14 @@ cb = () => { try {
   int ns = 30 + rnd.Next(30); for (int s = 0; s < ns; s++) step();
   int idx = 0; float S = 0, C = 0; string trace = ""; int res = 0;
   for (int w = 0; w < W.Length && res == 0; w++) {
-    sim.WakeTarget(); sim.wave = w + 1; int fired = 0; float c0 = C; var seen = new HashSet<string>();
+    sim.WakeTarget(); sim.wave = w + 1; int fired = 0; float c0 = C; var ps = new List<Vector3>(); var hs = new List<CityBlast.Member>(); var seen = new HashSet<string>();
     for (int i = 0; i < W[w]; i++) { var kv = L.plan[idx++]; var m = sim.blocks[kv.Key]; if (m.dead || m.rb == null) continue;
       var pw = m.P + m.Q * (Quaternion.Inverse(m.d.q) * (kv.Value - m.d.p)) + new Vector3(0, (float)rnd.NextDouble() * 0.6f, ((float)rnd.NextDouble() - 0.5f) * 0.6f);
-      sim.Later(fired * 0.2f, () => sim.Blast(pw)); fired++; }
+      ps.Add(pw); hs.Add(m); fired++; }
     if (fired == 0) continue;
-    float last = sim.gameT + (fired - 1) * 0.2f; var box = kb; box.Expand(1.0f);
-    for (int s = 0; s < 3000; s++) { step(); float t = sim.gameT - last;
+    var vol = new CityBlast.Volley(sim, fired, i => hs[i].rb == null, i => sim.Blast(ps[i]), null);  // the game's own rhythm (U-126)
+    var box = kb; box.Expand(1.0f);
+    for (int s = 0; s < 3000; s++) { step(); float t = vol.Done ? sim.gameT - vol.lastT : 0f;
       if (s % 3 == 0) { foreach (var m in sim.blocks) if (!m.keep && !m.anchor && !m.prop && !m.dead && m.rb != null && box.Contains(m.rb.ClosestPointOnBounds(kb.center))) seen.Add("mem "+m.d.bid+"/"+m.d.key);
         foreach (var m in sim.frags) if (m.rb != null && m.mass > 200f && box.Contains(m.rb.ClosestPointOnBounds(kb.center))) seen.Add("frag"); }
       if (t < 1f) continue;

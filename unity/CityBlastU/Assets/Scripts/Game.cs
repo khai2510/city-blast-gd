@@ -1,7 +1,7 @@
 // One level, as the web plays it (spec: unity/PORT-NOTES.md). Built by App on Play, destroyed on Home.
 //   build (opening camera) -> plan: a tap places a TNT (stock = level TNT + Starting TNT upgrade); BLAST button on every
 //   level (U-77b, Khai 18/12), BLAST or a double tap fires (a double tap on a building places and fires) -> count 3-2-1 ->
-//   charges fire 0.2 s apart (they ride their block) -> the world settles -> wave end: >= 85 % = win (stamp, coins, Home);
+//   charges fire in Volley's rhythm (they ride their block; a lost block sets its TNT off) -> the world settles -> wave end: >= 85 % = win (stamp, coins, Home);
 //   TNT left = next wave; else the lose card (+1 TNT for 150 coins, Try Again, Skip for Now on a beaten level).
 //   TIMBER: once per level when the building comes down: slow-mo 0.35 x for 0.8 + 0.1 x Slow-mo s, caption, voice, roll.
 //   PASS crossing: flash 0.12, 0.4 x for 0.5 s; CLEARED! when the meter has stayed over PASS for 0.5 s; the rest of the
@@ -39,7 +39,7 @@ namespace CityBlast
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
         bool keepWarned;   // U-109
-        bool dudChecked, timberDone, groanDone, stamped, rescued, paused, passCrossed, ffOn;
+        bool dudChecked, timberDone, timberDue, groanDone, stamped, rescued, paused, passCrossed, ffOn;
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
@@ -233,7 +233,8 @@ namespace CityBlast
             }
             // U-77d: not while the wrecking ball swings (before its hit lastBlastT is the old wave's, so WaveDone ended the wave and
             // toasted "Hit what still stands." mid-swing); Ball resets stableT when it is back up
-            if ((phase == Phase.Settle || phase == Phase.Booster) && !swinging && WaveDone()) WaveEnd();
+            LostCharges();   // U-124
+            if ((phase == Phase.Settle || phase == Phase.Booster) && !swinging && !Volleying && WaveDone()) WaveEnd();
             if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
             Moments(udt);
             KeepHud();
@@ -740,7 +741,6 @@ namespace CityBlast
             var grp = new int[wv.Count]; for (int g = 0; g < grp.Length; g++) grp[g] = g;
             for (int a = 0; a < wv.Count; a++) for (int b = a + 1; b < wv.Count; b++) if (Vector3.Distance(wv[a].world, wv[b].world) < 1.5f) grp[Root(grp, b)] = Root(grp, a);
             var grpN = new Dictionary<int, int>(); for (int g = 0; g < grp.Length; g++) { int r = Root(grp, g), q; grpN.TryGetValue(r, out q); grpN[r] = q + 1; }
-            var grpFired = new HashSet<int>();
             Hud.I.Meter(pct, true); Hud.I.Coins(Save.D.coins, true);
             rig.collapseMode = true;
             // 3-2-1 (150 ms apart) with the fuse sparkling; U-61a: the digit shows (web startCountdown: cd.textContent = 3 - i)
@@ -751,31 +751,63 @@ namespace CityBlast
             phase = Phase.Boom; sim.wave = wave;   // U-19 layer7: damage of this volley counts against this wave
             AudioMan.I.Duck(2f);
             if (firstBlastT < 0) firstBlastT = sim.gameT;
-            int n = wv.Count;
-            for (int i = 0; i < n; i++)
+            StartVolley(wv, grp, grpN);
+        }
+
+        // U-124 / U-126: the TNT of one BLAST go off in Volley's rhythm (Volley.cs; BotBench plays the same one). In a long volley
+        // (4+) the freeze, the flash and the strongest shake / sound / rumble come on the LAST one, and nothing slows time before it.
+        Volley volley;
+        bool Volleying { get { return volley != null && !volley.Done; } }
+
+        void StartVolley(List<Charge> wv, int[] grp, Dictionary<int, int> grpN)
+        {
+            var grpFired = new HashSet<int>();
+            int n = wv.Count, k = 0; float lastHap = -9f; bool big = n > 3 && Volley.plan != '0';
+            volley = new Volley(sim, n, i => wv[i].host.go == null, i =>
             {
-                var c = wv[i]; int k = i;
-                sim.Later(i * 0.2f, () =>
+                var c = wv[i]; bool first = k == 0, last = big && volley.Done;
+                c.fired = true;
+                if (c.go != null) Destroy(c.go);
+                if (c.ringGo != null) Destroy(c.ringGo);
+                lastBlastT = sim.gameT;
+                sim.Blast(c.world);
+                Fx.I.Blast(c.world, L.tntRadius, n, C.Hex("#E8CFA6"));
+                rig.Boom(last ? Mathf.Sqrt(n) : 1f, n);   // Boom divides by sqrt(n): the last one shakes like a single TNT
+                if (big ? last : first) hitStop = Mathf.Max(hitStop, 0.06f);   // U-75b: one freeze per volley, not one per TNT
+                // U-109 (web glue boom): the 1st boom is the signature (+25 ms, the SFX inhale; stack head when it is part of a
+                // stack), the first of each other stack a stack boom, the rest followers (M, L from the 4th). U-126: in a long volley
+                // the hits after the first are at least 90 ms apart (a fast run is felt as one roll), the last one is a full hit.
+                int root = Root(grp, i); bool stack = grpN[root] > 1, head = grpFired.Add(root) && stack;
+                float now = Time.unscaledTime;
+                if (first) { Services.Haptics.Play(stack ? "boom_stack_head" : "boom_first", null, 25f); lastHap = now; }
+                else if (last) Services.Haptics.Play("boom_stack_head");
+                else if (!big || now - lastHap >= 0.09f)
                 {
-                    if (c.fired) return; c.fired = true;
-                    if (c.go != null) Destroy(c.go);
-                    if (c.ringGo != null) Destroy(c.ringGo);
-                    lastBlastT = sim.gameT;
-                    sim.Blast(c.world);
-                    Fx.I.Blast(c.world, L.tntRadius, n, C.Hex("#E8CFA6"));
-                    rig.Boom(1f, n); if (k == 0) hitStop = Mathf.Max(hitStop, 0.06f);   // U-75b: one freeze per volley, not one per TNT
-                    // U-109 (web glue boom): the 1st boom is the signature (+25 ms, the SFX inhale; stack head when it is part of a
-                    // stack), the first of each other stack a stack boom, the rest followers (M, L from the 4th)
-                    int root = Root(grp, k); bool stack = grpN[root] > 1, head = stack && grpFired.Add(root);
-                    if (!stack) grpFired.Add(root);
-                    if (k == 0) Services.Haptics.Play(stack ? "boom_stack_head" : "boom_first", null, 25f);
-                    else if (head) Services.Haptics.Play("boom_stack");
-                    else Services.Haptics.Play("boom_follow", k >= 3 ? "L" : "M", 0f);
-                    if (k == 0) Hud.I.Flash(0.35f); else AudioMan.I.Duck(1.5f);
-                    AudioMan.I.Sfx("boom", k == 0 ? 1f : 0.7f, c.world, false);
-                });
-            }
-            sim.Later(n * 0.2f + 0.3f, () => { if (phase == Phase.Boom) { phase = Phase.Settle; stableT = 0; } });
+                    lastHap = now;
+                    if (head) Services.Haptics.Play("boom_stack"); else Services.Haptics.Play("boom_follow", k >= 3 ? "L" : "M", 0f);
+                }
+                if (first) Hud.I.Flash(0.35f); else AudioMan.I.Duck(1.5f);
+                if (last) Hud.I.Flash(0.25f);
+                if (!big) AudioMan.I.Sfx("boom", first ? 1f : 0.7f, c.world, false);
+                else AudioMan.I.Boom(c.world, first || last ? 1f : 0.55f, last ? 0.94f : 1f + Mathf.Min(0.2f, 0.015f * k));   // the run climbs a little, the last one is deep
+                k++;
+            },
+            () => sim.Later(0.5f, () => { if (phase == Phase.Boom) { phase = Phase.Settle; stableT = 0; } }));
+        }
+
+        // U-124: a booster (or what it brings down) took the block of a TNT that waits for the next BLAST: the TNT goes off now, where
+        // it was, and the wave ends the booster's way (Phase.Booster)
+        void LostCharges()
+        {
+            if (!Volley.chain || Volleying || (phase != Phase.Plan && phase != Phase.Booster)) return;
+            var wv = charges.FindAll(c => !c.fired && c.host.go == null);
+            if (wv.Count == 0) return;
+            if (phase == Phase.Plan) { phase = Phase.Booster; stableT = 0; dudChecked = true; }
+            sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT;
+            lastBlastT = sim.gameT;
+            var grp = new int[wv.Count]; var grpN = new Dictionary<int, int>();
+            for (int g = 0; g < grp.Length; g++) { grp[g] = g; grpN[g] = 1; }
+            StartVolley(wv, grp, grpN);
         }
 
         // ------------------------------------------------------------------ feel
@@ -788,7 +820,9 @@ namespace CityBlast
             // metal groan: the frame starts to give, just before the topple (web: from 0.05 s, its own test, before TIMBER's)
             if (!groanDone && (fast >= 3 || standH < 0.93f * sim.buildingH)) { groanDone = true; AudioMan.I.Sfx("groan"); Services.Haptics.Play("groan"); }
             if (since < 0.12f) return;
-            if (fast >= Mathf.Max(6, 0.18f * sim.targetCount) || standH < 0.8f * sim.buildingH)
+            if (fast >= Mathf.Max(6, 0.18f * sim.targetCount) || standH < 0.8f * sim.buildingH) timberDue = true;
+            // U-126: seen during a volley, played right after its last TNT (the slow-mo used to stretch the volley itself)
+            if (timberDue && !(Volleying && Volley.plan != '0'))
             {
                 timberDone = true; timberT = sim.gameT;
                 slowLeft = Economy.SlowDur; Hud.I.Vignette(!Save.D.rm);
@@ -802,6 +836,7 @@ namespace CityBlast
 
         void CheckPass()
         {
+            if (Volleying && Volley.plan != '0') return;   // U-126: no slow-mo before the last TNT
             if (!passCrossed && pct >= L.target) { passCrossed = true; Hud.I.Flash(0.12f); slowPassLeft = 0.5f; Services.Haptics.Play("pass_cross"); passT = Time.unscaledTime; }
             if (passCrossed && !stamped && pct >= L.target && Time.unscaledTime - passT > 0.5f) { stamped = true; ffT = Time.unscaledTime + 0.5f; }
         }
@@ -933,7 +968,8 @@ namespace CityBlast
             bool ok = pct >= L.target && coll <= L.keepMax;
             ffT = -1f; ffOn = false; Hud.I.FastBadge(false);   // U-61a
             if (ok) { Win(); return; }
-            if (coll > L.keepMax || stock == 0 || wave >= L.maxWaves) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
+            // U-124: out of TNT = none in stock AND none still on the building (a booster used after placing the last one lost the level)
+            if (coll > L.keepMax || (stock == 0 && !charges.Exists(c => !c.fired)) || wave >= L.maxWaves) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
             wave++; phase = Phase.Plan; rig.collapseMode = false;
             Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
             AudioMan.I.Sfx("dust", 0.6f); Services.Haptics.Play("wave_ready");   // U-109: web hg("play", "wave_ready")
