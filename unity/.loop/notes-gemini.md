@@ -1,3 +1,13 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 03:38 (Hoàn tất **`U-141` Đợt 1: `20` lượt chơi mù `L28` `10/10` & `L30` `10/10`** theo `TESTER.md`, `0` sửa code/asset/scene; đã đủ trần `2/2` R&D ngày `2026-12-22`)
+
+- Không còn việc art `ready` mới và ngày `2026-12-22` đã đủ trần `2/2` bản R&D (`research-20261222-0105.md` + `research-20261222-0300.md`), nên trong lượt `GO ROLE=build` đã thực hiện **`U-141` Đợt 1 (`20` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True`, đã thoát Play Mode)**:
+  - **`L28 Tank Farm` (`10/10` đóng đo):** **`3/10` WIN** (`moi 0/4`, `thuong 2/3`, `gioi 1/3`), **`7/7` thua đều OOPS** (`14.8–100.0 %`, `0` hết TNT) — chạm mục 5 `TESTER.md` (`gioi < thuong`, OOPS dội ngược từ tháp nước gạch + thùng đỏ sát nhà xanh); đã ghi `NEEDS_REVIEW.md`.
+  - **`L30 Lift Bridge` (`10/10` đóng đo):** **`6/10` WIN** (`moi 2/4`, `thuong 1/3`, `gioi 3/3` sạch `0.0 %` coll, dư `8–15/30` TNT) — **ĐẠT tốt**, đã đóng `L30`.
+  - Hồ sơ: `unity/.loop/metrics/runs.csv` (+20 dòng), `unity/.loop/reports/u141-20261222-L28-L30.md`, cập nhật `QUEUE.md` (`U-141`, `U-45`) và `NEEDS_REVIEW.md`.
+- **Đợt kế tiếp của `U-141` (`~20` lượt):** `L14 v3` (`+7`: `3 moi / 2 thuong / 2 gioi`) + `L10` (`+7`: `4 moi / 3 gioi`) + `L11` (`+7`: `4 moi / 3 gioi`). Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build R&D #2/2 2026-12-22 03:00 (Hoàn tất **R&D #2/2 ngày `2026-12-22`**: Kiểm toán thực nghiệm Gạch vs Thùng nổ đỏ & 4 phương án `U-174`, `0` sửa code/asset/scene; đã đủ trần `2/2` R&D ngày `2026-12-22`)
 
 - Đã hoàn tất **R&D #2/2 ngày `2026-12-22`** (`reports/research-20261222-0300.md`, `8` PNG mới `14..21` `694–864 KB ≤ 1 MB` tại `unity/mac-shots/rd-20261222/`, `22` khung đo thực tế trên `Phone 1080×1920`, `Quality = 2`, `save_same = True`, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode, `0` sửa file trong `unity/CityBlastU/Assets/`):
