@@ -119,3 +119,12 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
 - **Cần kiểm trong Unity / thiết bị thật:**
   1. Thử chuỗi thắng 3/5/7 từ L6+: L1–5 không hiện; thắng liên tiếp L6–L12 mở đủ 3 rương 40/60/100 xu; tắt app ở thẻ thua rồi vào lại → chuỗi về 0; cứu bằng xu/RV rồi thắng → chuỗi tăng 1.
   2. Quà ngày 7 bậc: nhận đủ 7 ngày không cộng 2 lần trong cùng ngày; **thử chỉnh giờ máy tới +1 ngày trên iPhone thật** → đồng hồ chống chỉnh giờ vẫn giữ trạng thái đã nhận.
+
+## [U-109] Bộ haptic web (đã xong từ trước)
+- Kiểm tra `git log`: đã được port hoàn chỉnh trong `6c341e23` (`Haptics.cs` 50 sự kiện + ngân sách 10/s + Android `Vibrator` + `Assets/Plugins/iOS/CBHaptics.mm`) và `f2c4e6d4` (`.meta` chỉ iOS), đã PASS ở vòng trước — bỏ qua theo hướng dẫn `backend.md`.
+
+## [Research] 3 tài liệu cho Khai đọc và chốt
+Đã ghi đầy đủ vào `/Users/khaile/cb-unity/unity/.loop/run/solo/research/` (ngoài repo):
+1. `monetization.md`: đối chiếu từng gói bán với Đối thủ A, bảng xu kiếm/tiêu L1–L30 (tính trực tiếp từ `L01–L30.json`), vị trí/tần suất IAA, kế hoạch test & ngưỡng đổi giá.
+2. `app-store-connect.md`: bảng 15 SKU chính (+ 1 SKU legacy) kèm Product ID, loại, giá USD/Apple Tier, mô tả EN, ảnh Review cần nộp, và hướng dẫn từng bước trên App Store Connect & Google Play Console.
+3. `luong-choi-doi-thu.md`: phân tích 7 luồng chơi của Đối thủ A (chuyển động, nhịp thời gian, chỗ học/chỗ tránh, danh sách animation ưu tiên cho City Blast).
