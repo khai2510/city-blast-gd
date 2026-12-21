@@ -739,3 +739,4 @@
 2026-12-22 04:26 | claude | - | idle | không có việc ready của Claude: U-182 (việc mới) và U-146, U-157, U-173 chờ Khai duyệt, U-83, U-98 blocked, U-100d vùng cấm; việc ready kế tiếp là U-180 của Gemini; compile lại 0 lỗi, Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-22 04:26 | claude | - | idle | không có commit code
 2026-12-22 04:56 | gemini | U-181 | done | unity: [U-181] art: 4 mục hình/chữ UX vòng 5 (Piggy, TNT X-ray/×N, PreLevel, +N MOR
+2026-12-22 05:07 | claude | U-180+U-181 | test PASS | chấm 7d6f4645 (kèm 6635f1b1): compile + Console 0 lỗi; Piggy/PreLevel/L14 20 TNT/+20 MORE (+20 xu thật) đạt; mảnh vỡ L28/L26 giữ cửa sổ-gờ, 60 fps; nit vạch piggy sát chữ; MCP cuối lượt ok (chỉ CityBlastU)
