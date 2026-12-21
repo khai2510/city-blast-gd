@@ -668,3 +668,4 @@
 2026-12-21 15:34 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261221-151408-1192-16263-gemini
 2026-12-21 15:34 | gemini | U-117b | done | unity: [U-117b] art: dark gold PreLevel (V<=0.35), full-screen Win celebration, GIF & hand
 2026-12-21 15:45 | claude | test 9d30c698 | pass | U-117b: compile sạch, L1–5 P+B 10/10 WIN Đ1 (TB 95.6–100), khung khớp, 58–59 fps; popup L14/L30 + màn thắng + ×2 đúng; thiết kế chờ Khai xem; MCP cuối lượt ok (unity/.loop/reports/test-20261221-1535.md)
+2026-12-21 15:44 | claude | cg-good-20261221-153511-1192-20523 | pass | chấm PASS (unity/.loop/reports/test-20261221-1535.md)
