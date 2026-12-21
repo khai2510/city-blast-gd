@@ -121,6 +121,7 @@ namespace CityBlast
         }
 
         public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a
+        public bool LoseCardOpen { get { return game != null && game.LoseOpen; } }   // U-147.8
 
         public LevelInfo Info(int idx) { return idx >= 0 && idx < levels.Count ? levels[idx] : null; }
 

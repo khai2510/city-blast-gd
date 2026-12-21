@@ -205,7 +205,9 @@ namespace CityBlast
             if (d.tnt > 0) RescueDeliverySeq++;
             if (Screens.I != null) Screens.I.WalletChanged();
             if (App.I != null) App.I.WalletChanged();
-            if (!here) UI.Toast(d.name + " delivered!");   // approved later, or paid in the last session
+            bool loseGone = d.tnt > 0 && (App.I == null || !App.I.LoseCardOpen);
+            if (!here) UI.Toast(loseGone ? "Rescue Pack added to your wallet" : (d.name + " delivered!"));   // approved later, or paid in the last session
+            else if (loseGone) UI.Toast("Rescue Pack added to your wallet");   // Lose card closed while checkout was running
             return true;
         }
 
