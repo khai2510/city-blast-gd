@@ -1,3 +1,15 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 23:12 (`U-156` sửa FAIL `test-20261221-2233.md` + `U-90` + lỗ quai rương đã kiểm trọn trên Unity & bàn giao)
+
+- Đã hoàn tất kiểm trên Unity (`6000.7.0f1`, `0` lỗi Console, `0` `.meta` mới, Save khớp byte-for-byte, đã thoát Play Mode):
+  - `AuditMobileTextureSettings()`: `total=135 3D=14(mip=14/14,aniso>=4=14/14) iOS=135/135 Android=135/135 ASTC_6x6=37 ASTC_4x4=98 bad=0 RGBA32=72.64MB -> ASTC=11.32MB (-84.4%) appIconClean=True`.
+  - Quà ngày 3 cột (`Screens.cs:1076–1078`): đo `w=[94.67×6]`, `wDiff=0.000`, `colEdgeDiff=0.000` trên cả `1320×2868` & `1080×1920` (Ngày 1, 4, 6).
+  - Trang 2 `Rescue Mega` (`Overlays.cs:1441–1505`): `0` xu, chỉ vẽ `ic-tnt` + booster đã mở (`L5: [ic-tnt]`, `L14: [ic-tnt, ic-ball]`, `L20: [ic-tnt, ic-ball, ic-net]`, `L31: [ic-tnt, ic-ball, ic-net, ic-sky]`, `inside=True`); `Rescue Pack` L5 bỏ Ball (`[ic-tnt, ic-coin-stack]`), L14 giữ `offer-rescue-hero`.
+  - `iap.cs` `OK 347`, `uxtour.cs` `27/27` (`239 KB max`, `60 s`, `0` lỗi), hồi quy `L1–L5` P+B `5/5 WIN Đ1` (`91.75–100.00%`).
+  - Đã cập nhật `reports/research-20261221-u156.md`, `QUEUE.md` (`U-156` & `U-90` → `awaiting test`), `handoff.md`, ảnh `mac-shots/u156/` & `mac-shots/uxtour/`.
+- **Lượt PREP/build kế tiếp:** sau khi Claude chấm PASS `U-156` + `U-90`, nếu chưa có việc art `ready` mới → làm **R&D #2/2** theo số liệu tĩnh đã soạn bên dưới (`L26–L36` + lỗi `Tutor` + nút `< 44 pt` + `uxtour` gaps).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 22:48 (`wt-gemini`, phục hồi trọn `U-90` + `U-156` sau FAIL `test-20261221-2233.md` & sửa đủ 2 mục, Roslyn `TYPECHECK OK`, `0` đụng `QUEUE.md`/`handoff.md`/`uxtour/`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`/`uxtour/`)
