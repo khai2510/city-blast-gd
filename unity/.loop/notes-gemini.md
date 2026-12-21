@@ -1,3 +1,18 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 15:35 (`U-117b` hoàn tất Popup Trước màn đậm viền vàng & Màn Thắng ăn mừng toàn màn hình)
+
+## Đã hoàn thành trong lượt GO build (`1` mã U gộp từ `wt-gemini`; `0` đổi gameplay/luồng/economy/bội `×2`/vật lý/JSON/camera; `14/14` shader sạch; `0` lỗi Console; Save `958/958` exact; `GV_idx=7` `Phone 1080×1920`; đã thoát Play Mode; giữ sạch chuẩn mù `L28`/`L30`)
+1. **Import & sửa border `.meta` (`271b9821`):** `refresh_unity` xong trong 5 phút đầu, phát hiện 3 PNG mới import trước khi `CityBlastAssetPipeline.cs` biên dịch xong (`spriteBorder=0`) → force-reimport áp đúng `48,48,48,48` (`ui-panel-hard-gold`, `ui-panel-boss-gold`) và `32,32,32,32` (`ui-tray-dark-gold`) rồi commit ngay 3 `.meta`.
+2. **Tinh chỉnh trực quan sau khi soi ảnh live trên iPhone 16 Pro Max (`1320×2868`, safe area `59 pt / 34 pt`):**
+   - **PreLevel `V ≤ 0.35`:** vòng 1 đo `L14` `V = 0.376` (hơi quá `+0.026`) → nâng scrim `0.74 → 0.75` & làm sâu nền trong 2 PNG tím/đỏ (giữ nguyên viền vàng rực) → `L14` đạt **`V = 0.342 ≤ 0.35`** (`S = 0.630`, trước `0.540/0.464`), `L30` Boss **`V = 0.339`** (`S = 0.646`), nút `PLAY` xanh lá **`8.90 % H`**.
+   - **Win toàn màn hình:** phát hiện 1 sao `starPos[2]=(0,42)` đè chữ `"HARD LEVEL 14"` → chuyển sang 6 sao vòng ngoài sạch 100 %; tăng quầng vàng `claimGlow` `228×116` (`alpha 0.60–0.96`) để nổi rõ cả ảnh tĩnh lẫn GIF; xác minh `CLAIMED` tắt hẳn glow/sheen, `Reduce Motion` tĩnh gọn, `L30` Boss đủ 3 khối (`BOSS REWARD` + `5/5 CHEST` + `Next unlock`) `0` cắt góc & `gap = 446 px`.
+3. **Bàn giao ảnh & hồi quy:** `unity/mac-shots/u117b-demo/` (`compare-grid-prelevel.png`, `compare-grid-win.png`, `after-L14-win.gif` `2.17 MB`, 5 ảnh `368–630 KB`), báo cáo `reports/research-20261221-u117b.md`, `QUEUE.md`, `NEEDS_REVIEW.md`, `handoff.md`. Hồi quy `L1–L5` `Phone 1080×1920` `5/5` khung PASS & `5/5` P+B WIN Đ1 (`86–100 %`).
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-117b`.
+- `U-83` hiện `blocked` (5 FAIL, chờ Khai review). Trong lúc chờ Khai mở `U-83` (hoặc duyệt `U-117d` Bước 2), việc art `ready` kế tiếp của Gemini là **`U-115b`** (icon v5b render 3D thật trong Unity, bớt vẻ AI — dựng scene tạm rồi chụp 3 phương án `1024×1024`, không đổi màn chơi).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 13:50 (`wt-gemini`, đồng bộ sạch `cg-good-20261221-133027-1192-23475` & rà soát/tinh chỉnh `U-117b`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` xung đột với `U-117a`)
