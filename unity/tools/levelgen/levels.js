@@ -1041,5 +1041,5 @@ const U30 = {
   pad: { dx: -0.15, dz: 0.1, r: 20 },
   u42: { legs: ['T1'], other: true, multi: { w1min: 15, w1max: 50 }, occInfo: 'L30: the x- columns of T1 hide behind its x+ row; T2 is not a legs part (its bare x- row is hidden by design: turn the view)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v2, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30 };
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };

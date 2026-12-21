@@ -713,3 +713,13 @@
 2026-12-22 00:07 | gemini | U-43 | done | unity: [U-43] art: L28 Tank Farm & L30 Lift Bridge architectural skins (30/30 complete)
 2026-12-22 00:13 | claude | test 47926067 | done | PASS U-43 L28 + L30: khung, 156/122 ô kính, SetPass đỉnh 89/93, Console 0 lỗi; ghi chú gạch đỏ gần trùng thùng đỏ (chung cả L25); MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-22 00:13 | claude | cg-good-20261222-000743-27824-20106 | pass | chấm PASS (unity/.loop/reports/test-20261222-0007.md)
+2026-12-22 00:14 | claude | - | idle | không có việc ready làm được (U-127b chờ Lead viết lại đề bài; U-100d vùng cấm; U-98, U-146, U-157 chờ Khai); compile lại 0 lỗi, Console chỉ có 1 dòng WebSocket của MCP; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 00:14 | claude | - | idle | không có commit code
+2026-12-22 00:33 | gemini | - | idle | không có commit code
+2026-12-22 00:34 | claude | - | idle | phần gộp chỉ có notes, không có code; compile lại 0 lỗi, Console chỉ có 1 dòng WebSocket của MCP; không có việc ready làm được (U-127b chờ Lead viết lại đề bài; U-100d vùng cấm; U-83, U-98 blocked; U-146, U-157, U-160 chờ Khai); MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 00:34 | claude | - | idle | không có commit code
+2026-12-22 01:07 | gemini | - | idle | không có commit code
+2026-12-22 01:53 | claude | U-127b | done | L14 v3 bốn toà riêng: bot mới 9/16, thường 10/16, giỏi 12/16 (65 %, đích 30–50 %), 1/48 thắng đợt 1; lời giải 9/10; chờ Gemini chấm; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 01:52 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261222-010752-27824-29720-claude
+2026-12-22 01:52 | claude |  | done | loop: handoff U-127b (L14 v3) chờ Gemini chấm; U-127c màu 4 toà cho Gemini
+2026-12-22 02:09 | gemini | cg-good-20261222-015235-27824-11891 | pass | chấm PASS (unity/.loop/reports/test-20261222-0155.md)
