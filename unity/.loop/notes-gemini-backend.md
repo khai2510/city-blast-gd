@@ -16,3 +16,13 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
   3. Chạm vào đống đổ nát / mảnh vỡ phía trước khối còn sống → không gắn TNT vào khối khuất sau.
   4. Dùng Sky Strike → đợt giữ nguyên cho tới khi bom rơi và nổ xong.
   5. Chạy `tapgrid.cs` kiểm `miss` max < 8 ms.
+
+## [U-138] Dạy xoay ở level 2 (bỏ L16–19)
+- `Economy.cs`: đổi intro `rotate` từ `at = 16` sang `at = 2, upto = 3` (nhắc lại ở L3 nếu chưa xoay ở L2; bỏ hẳn ở L16–19; người chơi cũ có `IntroDone("rotate")` không hiện lại).
+- `Game.cs`: ở L2 (`EnterPlan`), nếu chưa xoay thì hiện `Swipe to turn` trước bài đặt bom (`lesson2WaitSwipe`), cho phép kéo xoay tự do; xoay vượt 25° (hoặc thả tay xoay > 30°) sẽ lưu xong và chuyển sang tay chỉ đặt bom L2; nếu không xoay sau 6 s thì tự qua (không lưu, sẽ nhắc lại ở L3).
+- `Overlays.cs` (`Moment.Make`): hạ vị trí pill `swipe` xuống `-0.5 * size.y + BotSafeCss + 190` (dưới chân toà, trên dock) để không che chỗ đặt bom.
+- **Cần kiểm trong Unity:**
+  1. Save mới: vào L1 (chỉ đặt bom + BLAST) → thắng vào L2 thấy "Swipe to turn" dưới toà trước khi hiện tay đặt bom; xoay 1 lần thì biến mất và hiện tay đặt bom L2.
+  2. Save mới vào L2 không xoay 6 s → tự qua bài đặt bom; qua L3 thấy nhắc lại 1 lần.
+  3. Mở L16–19 với save chưa xoay → không hiện "Swipe to turn".
+  4. Kiểm lời giải L1–2 vẫn thắng.

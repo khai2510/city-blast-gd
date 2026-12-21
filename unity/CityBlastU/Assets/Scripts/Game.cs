@@ -52,7 +52,7 @@ namespace CityBlast
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
-        Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lessonOnBlast;
+        Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lesson2WaitSwipe, lessonOnBlast;
         // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
         string forceKey; float forceT; bool forcing; public int forceBlocked;
         // U-92: moment lessons (web intro.js inSwipe / inStep): "Swipe to turn" on plan, "Blast again!" after a wave that was not enough
@@ -111,6 +111,7 @@ namespace CityBlast
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
+            lesson2WaitSwipe = false;
             forceT = 0; forcing = false; forceBlocked = 0; missN = 0;
             FindForced();
             swipeDef = Intros.MomentDue(idx + 1, L.hard || L.boss, "swipe"); stepDef = null; momDef = null; momWait = 0; turnCheckT = -1f;
@@ -365,7 +366,25 @@ namespace CityBlast
         {
             phase = Phase.Plan;
             if (lesson1) { tutor = Tutor.Make("Tap to place TNT!", true); lessonStep = 0; var h = PlanHost(0); tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(h.P) : null; }
-            if (lesson2) { Hud.I.PopBlast(); tutor = Tutor.Make("", false); lessonStep = 0; var a = PlanHost(0); tutor.target = () => a != null && !a.dead ? (Vector2?)ScreenOf(a.P) : null; }
+            if (lesson2)
+            {
+                Hud.I.PopBlast();
+                if (swipeDef != null && !Save.D.IntroDone(swipeDef.id))
+                {   // U-138: teach swipe to turn first on L2, then start the L2 TNT placement hand
+                    var d = swipeDef; swipeDef = null;
+                    lesson2WaitSwipe = true;
+                    ShowMoment(d);
+                }
+                else StartLesson2Tutor();
+            }
+        }
+
+        void StartLesson2Tutor()
+        {
+            lesson2WaitSwipe = false;
+            if (!lesson2 || tutor != null || phase != Phase.Plan) return;
+            tutor = Tutor.Make("", false); lessonStep = 0;
+            var a = PlanHost(0); tutor.target = () => a != null && !a.dead ? (Vector2?)ScreenOf(a.P) : null;
         }
 
         Member PlanHost(int k) { return k < L.plan.Count && L.plan[k].Key >= 0 && L.plan[k].Key < sim.blocks.Count ? sim.blocks[L.plan[k].Key] : null; }
@@ -458,6 +477,7 @@ namespace CityBlast
             if (save && momDef != null) Intros.MomentDone(momDef.id);
             if (moment != null) moment.Out();
             moment = null; momDef = null;
+            if (lesson2WaitSwipe) StartLesson2Tutor();
         }
 
         Vector2? TntTop()
@@ -482,7 +502,8 @@ namespace CityBlast
                 momT += udt;
                 if (momDef.mode == "swipe")
                 {
-                    if (phase != Phase.Plan || momT > 12f) EndMoment(false);
+                    float maxT = levelIdx == 1 ? 6f : 10f;   // U-138: L2 moves on after 6 s (unsaved -> reminds at L3)
+                    if (phase != Phase.Plan || momT > maxT) EndMoment(false);
                     return;
                 }
                 if (phase != Phase.Plan || momT > 10f) { EndMoment(true); return; }
@@ -1274,7 +1295,12 @@ namespace CityBlast
             // U-122: a quick tap that slips up to 18 pt is still a tap (it was a drag of 10-18 pt that turned nothing and placed nothing)
             float slip = Vector2.Distance(p.pos, downPos) / UI.Scale;
             if (!dragging && slip > (Time.unscaledTime - downT < 0.2f ? 18f : 10f)) dragging = true;
-            if (dragging && !p.ended && !lesson1) rig.DragMove(p.pos);
+            if (dragging && !p.ended && !lesson1)
+            {
+                rig.DragMove(p.pos);
+                if (phase == Phase.Plan && moment != null && momDef != null && momDef.mode == "swipe" && Mathf.Abs(Mathf.DeltaAngle(turnYaw0, CamYaw())) > 25f)
+                    Turned();
+            }
             if (p.ended)
             {
                 if (dragging) { rig.DragEnd(p.pos); if (phase == Phase.Plan && !lesson1) turnCheckT = 0f; }   // U-92: did this drag turn the view?
@@ -1613,7 +1639,7 @@ namespace CityBlast
         void PlacePlan()
         {
             if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
-            EndTutor(); lesson1 = lesson2 = false; forceKey = null;   // bench: no forced booster use (web: never in the harness)
+            EndTutor(); lesson1 = lesson2 = lesson2WaitSwipe = false; if (moment != null) EndMoment(false); forceKey = null;   // bench: no forced booster use (web: never in the harness)
             stock = Mathf.Max(stock, L.plan.Count);
             foreach (var kv in L.plan)
             {

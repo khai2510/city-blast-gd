@@ -1766,7 +1766,7 @@ namespace CityBlast
                 m.ptr = pWrap;
             }
 
-            pillWrap.anchoredPosition = new Vector2(0f, swipe ? -0.08f * size.y : -0.5f * size.y + 108f);
+            pillWrap.anchoredPosition = new Vector2(0f, swipe ? -0.5f * size.y + UI.BotSafeCss + 190f : -0.5f * size.y + 108f);
             if (m.track != null) m.track.anchoredPosition = pillWrap.anchoredPosition + new Vector2(0f, -46f);
             pillWrap.localScale = Save.D.rm ? Vector3.one : Vector3.zero;
             m.Update();

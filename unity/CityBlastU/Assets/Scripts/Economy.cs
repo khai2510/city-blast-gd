@@ -111,7 +111,7 @@ namespace CityBlast
             new IntroDef { id = "steps",    at = 10, how = "moment", title = "Blast again!", mode = "wave", upto = 14 },   // web L11-15 (lv..upto)
             new IntroDef { id = "brick",    at = 4,  how = "new", title = "Brick", mode = "place" },   // Khai 17/12: brick opens at 4 (EASY-PACK SLOTS-50; web build: 11)
             new IntroDef { id = "keep",     at = 15, how = "new", title = "Blue Building", mode = "look" },
-            new IntroDef { id = "rotate",   at = 16, how = "moment", title = "Swipe to turn", mode = "swipe" },
+            new IntroDef { id = "rotate",   at = 2,  upto = 3, how = "moment", title = "Swipe to turn", mode = "swipe" },   // U-138: L2 first, remind L3 if not turned; gone from L16-19
             new IntroDef { id = "net",      at = 19, how = "unlock" },
             new IntroDef { id = "concrete", at = 21, how = "new", title = "Concrete", mode = "place" },
             new IntroDef { id = "barrels",  at = 25, how = "new", title = "Barrels", mode = "noForce" },
