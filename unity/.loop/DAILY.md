@@ -742,3 +742,4 @@
 2026-12-22 05:07 | claude | U-180+U-181 | test PASS | chấm 7d6f4645 (kèm 6635f1b1): compile + Console 0 lỗi; Piggy/PreLevel/L14 20 TNT/+20 MORE (+20 xu thật) đạt; mảnh vỡ L28/L26 giữ cửa sổ-gờ, 60 fps; nit vạch piggy sát chữ; MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-22 05:07 | claude | cg-good-20261222-045704-27824-13902 | pass | chấm PASS (unity/.loop/reports/test-20261222-0457.md)
 2026-12-22 05:08 | claude | - | idle | MERGED=1 chỉ là notes PREP 129 (không code); QUEUE không có việc ready của Claude (U-182, U-146, U-157, U-173 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm); lỗi % kẹt L10 chờ Lead mở mã U; compile lại 0 lỗi, Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 05:08 | claude | - | idle | không có commit code
