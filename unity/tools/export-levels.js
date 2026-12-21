@@ -16,11 +16,19 @@
  */
 'use strict';
 const path = require('path'), fs = require('fs');
-const { chromium } = require('playwright');
 const FILE = path.resolve(process.argv[2] || ''), SLOTS = (process.argv[3] || '1,2,7').split(',').map(Number);
 const LIBS = process.env.BLAST_LIBS || '/dev/shm/cb-rel-libs';
 const OUT = process.env.EXPORT_OUT ? path.resolve(process.env.EXPORT_OUT) : path.join(__dirname, '..', 'CityBlastU', 'Assets', 'Resources', 'Levels');
 if (!fs.existsSync(FILE)) { console.error('usage: export-levels.js <built game.html> [slots csv]'); process.exit(2); }
+// U-130a: a level edited by hand in Unity's Level Editor carries "handEdited" in its Lxx.json. Exporting over it would throw that work
+// away, so the export stops before it starts (levelgen's only writer is this script). FORCE_HAND=1 overwrites on purpose; to give a
+// level back to levelgen use "Quay lại bản cũ" in the editor.
+const levelFile = s => path.join(OUT, 'L' + String(s).padStart(2, '0') + '.json');
+const HAND = SLOTS.map(s => { try { const h = JSON.parse(fs.readFileSync(levelFile(s), 'utf8')).handEdited; return h ? 'L' + s + ' (' + h + ')' : null; } catch (e) { return null; } }).filter(Boolean);
+if (HAND.length && process.env.FORCE_HAND !== '1') {
+  console.error('export-levels.js: TỪ CHỐI ghi đè màn đã sửa tay trong Level Editor: ' + HAND.join(', ') + '\n  Xuất ra chỗ khác: EXPORT_OUT=<thư mục>. Cố ý ghi đè: FORCE_HAND=1.');
+  process.exit(3);
+}
 
 // runs inside the page after __blast.test.play(slotIndex, 1)
 function dump() {
@@ -106,6 +114,7 @@ const TABLES = {
 };
 
 (async () => {
+  const { chromium } = require('playwright');
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const ctx = await browser.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 1 });
@@ -129,7 +138,7 @@ const TABLES = {
       var st = window.__blast.state(); return { waves: r, final: Math.round(st.pct*1000)/10, result: st.result ? { ok: st.result.ok, pct: Math.round(st.result.pct*1000)/10, code: st.result.code || null } : null }; })()`);
     Object.assign(d, TABLES);
     if (d.slot !== s) throw new Error('slot mismatch: asked ' + s + ', got ' + d.slot);
-    const f = path.join(OUT, 'L' + String(s).padStart(2, '0') + '.json');
+    const f = levelFile(s);
     fs.writeFileSync(f, JSON.stringify(d));
     console.log('L' + s + ' "' + d.name + '": ' + d.counts.blocks + ' bodies, ' + d.counts.links + ' bonds, ' + d.counts.groups + ' base groups, ' + d.counts.kd + ' decor pieces (' + Object.keys(d.kdGeo).join('/') + '), TNT ' + JSON.stringify(d.stock) +
       ', keep ' + d.blocks.filter(b => b.keep && !b.anchor).length + ', rules ' + (Object.keys(d.rules).join(',') || '-') + ', web plan ' + d.plan.length + ' TNT -> ' + JSON.stringify(d.web) + ' -> ' + path.relative(process.cwd(), f) + ' (' + (fs.statSync(f).size / 1024).toFixed(0) + ' KB)');
