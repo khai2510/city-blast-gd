@@ -17,7 +17,8 @@ namespace CityBlast
     {
         public enum Phase { Build, Plan, Count, Boom, Settle, Done, Booster }
 
-        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public float fallV; public Transform art, tip; }
+        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public float fallV; public Transform art, tip;
+            public Charge lead; public int n = 1, tag = -1; public Vector2 scr; public float depth; }   // U-135(6): whose picture stands for this one (itself when shown), how many it stands for
 
         // U-61c: the TNT is the web's Figma picture (FD_IMG "tnt", Resources/Charges/tnt.png made by unity/tools/u61c_tnt.py with
         // main/look.js's white rim baked in) on a camera-facing quad, sized like web fdChargeModel: area = 1.5 x the front box of
@@ -168,6 +169,7 @@ namespace CityBlast
         void LateUpdate()
         {
             if (debris != null) debris.Draw();   // U-78: every frame, also while paused (chips hold still)
+            GroupTnt();
         }
 
         // U-61c: face / size / pull the TNT pictures after the camera rig has moved this frame (its LateUpdate order vs ours is
@@ -235,7 +237,7 @@ namespace CityBlast
                     if (c.ringGo != null) c.ringGo.transform.position = new Vector3(c.world.x, 0.08f, c.world.z);
                     if (c.go.transform.localScale.x > 0.92f) c.go.transform.localScale = Vector3.one * pulse;
                     FitArt(c);
-                    if (emitLiveSpark && Fx.I != null) Fx.I.Fuse(FuseAt(c));
+                    if (emitLiveSpark && Fx.I != null && Shown(c)) Fx.I.Fuse(FuseAt(c));
                 }   // bombs ride their block and sparkle while live
                 else if (!c.fired && c.host.go == null && c.go != null && phase == Phase.Done)
                 {   // U-142: orphan bomb in Done is hidden (never explodes, intact bombs stay for Rescue)
@@ -556,7 +558,7 @@ namespace CityBlast
         // ------------------------------------------------------------------ U-23b: forced first use (web intro.js inForcedWait)
         // Plan + 0.6 s: the screen dims except the new booster's chip, the hand points at it, every other tap is swallowed
         // (a clear full-screen catcher over the HUD, so no TNT, no drag, no BLAST, no pause). The tap on the chip is the use:
-        // the chip's own flow takes over (Ball armed: "Tap to swing"), then input is released and the mark is saved (f).
+        // the chip's own flow takes over (Ball armed: the dock line "Tap building to swing!"), then input is released and the mark is saved (f).
         // Nothing to point at (chip missing / no use left) for 4 s: skipped and marked, never trap the player. A level left
         // or blasted by key before the tap is not marked: the forced use shows again next time on this level.
         void ForcedUse(float udt)
@@ -758,6 +760,56 @@ namespace CityBlast
             c.art.localScale = new Vector3(TNT_W * k * f, TNT_H * k * f, 1f);
         }
 
+        // U-135(6): TNT whose points are under 24 pt apart on screen show ONE picture with "xN" (20 on L14 read as 8). Every frame,
+        // since turning the view parts them again. The one nearest the camera stands for the others, so a TNT in plain view is never
+        // hidden behind the ghost of one at the back. Two pictures are never under 24 pt apart; one already joined parts at 28 pt,
+        // so it does not flicker at the edge. Picture only: stock, charge points, ground rings and the volley know nothing of it.
+        const float GROUP_PT = 24f, GROUP_OFF_PT = 28f;
+        readonly List<Charge> grpOrder = new List<Charge>(), grpLeads = new List<Charge>();
+        int tagNext;
+        static bool Shown(Charge c) { return c.lead == null || c.lead == c; }
+
+        void GroupTnt()
+        {
+            if (cam == null || Hud.I == null || charges.Count == 0) return;
+            grpOrder.Clear(); grpLeads.Clear();
+            foreach (var c in charges)
+            {
+                if (c.fired || c.go == null || c.art == null || !c.go.activeSelf)
+                {
+                    if (c.tag >= 0) Hud.I.TntCount(c.tag, false, Vector2.zero, 0);
+                    continue;
+                }
+                var s = cam.WorldToScreenPoint(c.go.transform.position);
+                c.scr = new Vector2(s.x, s.y);
+                c.depth = s.z - (c.lead == c ? 0.3f : 0f);   // a shown one keeps its place against one about as near
+                int i = grpOrder.Count; grpOrder.Add(c);
+                for (; i > 0 && grpOrder[i - 1].depth > c.depth; i--) grpOrder[i] = grpOrder[i - 1];
+                grpOrder[i] = c;
+            }
+            float on = GROUP_PT * UI.Scale, off = GROUP_OFF_PT * UI.Scale;
+            foreach (var c in grpOrder)
+            {
+                Charge to = null; float best = float.MaxValue;
+                foreach (var l in grpLeads)
+                {
+                    float d = Vector2.Distance(l.scr, c.scr);
+                    if (d < best && d < (c.lead == l ? off : on)) { best = d; to = l; }
+                }
+                c.n = 1;
+                if (to != null) { to.n++; c.lead = to; }
+                else { c.lead = c; grpLeads.Add(c); }
+            }
+            foreach (var c in grpOrder)
+            {
+                bool show = c.lead == c, lab = show && c.n > 1 && phase != Phase.Done;
+                if (c.art.gameObject.activeSelf != show) c.art.gameObject.SetActive(show);
+                if (!lab) { if (c.tag >= 0) Hud.I.TntCount(c.tag, false, Vector2.zero, 0); continue; }
+                if (c.tag < 0) c.tag = tagNext++;
+                Hud.I.TntCount(c.tag, true, ScreenOf(c.art.TransformPoint(0.42f, 0.34f, 0f)), c.n);   // the picture's top right corner
+            }
+        }
+
         // the live spark at the top of the picture's wire loop (old: the charge point + 0.36 m up)
         Vector3 FuseAt(Charge c)
         {
@@ -793,7 +845,7 @@ namespace CityBlast
             Hud.I.Meter(pct, true); Hud.I.Coins(Save.D.coins, true);
             rig.collapseMode = true;
             // 3-2-1 (150 ms apart) with the fuse sparkling; U-61a: the digit shows (web startCountdown: cd.textContent = 3 - i)
-            for (int i = 0; i < 3; i++) { Hud.I.CountDigit(3 - i); AudioMan.I.Sfx(i == 2 ? "tickHi" : "tick"); foreach (var c in wv) Fx.I.Fuse(FuseAt(c)); yield return new WaitForSecondsRealtime(0.15f); }
+            for (int i = 0; i < 3; i++) { Hud.I.CountDigit(3 - i); AudioMan.I.Sfx(i == 2 ? "tickHi" : "tick"); foreach (var c in wv) if (Shown(c)) Fx.I.Fuse(FuseAt(c)); yield return new WaitForSecondsRealtime(0.15f); }
             Hud.I.CountDigit(0);   // timing kept as before (the web adds a 50 ms gap here; not ported, bench timing unchanged)
             waveStart.Clear(); foreach (var m in sim.blocks) if (m.rb != null && !m.anchor) waveStart[m] = m.P;
             sim.WakeTarget();
@@ -1186,14 +1238,13 @@ namespace CityBlast
             if (key == "net")
             {
                 netOn = !netOn;
-                UI.Toast(netOn ? "Net ready!" : "Safety Net off");
+                if (!netOn) UI.Toast("Safety Net off");   // U-135(7): one line at a time: armed is said by the line over the dock (Hud.RefreshPlaceHint)
                 RefreshChips(); return;
             }
             Services.Haptics.Play("booster_arm");   // U-109: web selectBooster hg("play", "booster_arm")
             armed = armed == key ? null : key;
             RefreshChips();
-            if (armed == "wreck") { ballSwings = 2; UI.Toast("Tap to swing"); }
-            if (armed == "sky") UI.Toast("Tap a building");
+            if (armed == "wreck") ballSwings = 2;   // U-135(7): the dock line says what to tap and goes with the tap; a toast outlived it
         }
 
         void NetUp()
@@ -1256,7 +1307,6 @@ namespace CityBlast
             if (sim == null || sim.keepCount == 0 || !Boosters.Unlocked("net") || Boosters.Stock("net") <= 0 || netOn) return;
             netOn = true;
             RefreshChips();
-            UI.Toast("Net ready!");
         }
 
         // U-23a (web prelevel.js O3): each booster picked before a Hard / Boss level spends 1 use now, then is armed as from
@@ -1277,8 +1327,6 @@ namespace CityBlast
             }
             if (!wreck && paid.ContainsKey("sky")) armed = "sky";
             RefreshChips();   // U-77h / U-147.7
-            if (armed == "wreck") UI.Toast("Tap to swing");
-            else if (armed == "sky") UI.Toast("Tap a building");
             Services.Analytics.Event("prelevel_pick", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "picks", string.Join("+", picks.ToArray()) } });
         }
 
