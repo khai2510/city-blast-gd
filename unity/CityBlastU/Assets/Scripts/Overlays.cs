@@ -572,7 +572,7 @@ namespace CityBlast
         }
 
         // ---------------------------------------------------------------- U-102 Steps (1)/(2)/(3): Lose / OOPS! / Live Fail Offer + Booster Strip
-        public class LoseCard { public RectTransform r; public UnityEngine.UI.Button rescue; }
+        public class LoseCard { public RectTransform r; public UnityEngine.UI.Button rescue; public Action refresh; }
 
         public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome)
         {
@@ -611,6 +611,15 @@ namespace CityBlast
                 if (loseCoinTxt != null) loseCoinTxt.text = loseShownCoins.ToString("N0");
             };
             Action refreshRescueSlot = null;
+            Action renderBstStrip = null;
+            lc.refresh = () =>
+            {
+                if (r == null) return;
+                loseShownCoins = Save.D.coins;
+                if (loseCoinTxt != null) loseCoinTxt.text = loseShownCoins.ToString("N0");
+                refreshRescueSlot?.Invoke();
+                renderBstStrip?.Invoke();
+            };
             Action openQuickCoins = () =>
             {
                 var p = Iap.Coins[0];   // Mini Coin Pack $1.99 = 1,000 coins (covers 900-coin Rescue!)
@@ -938,7 +947,6 @@ namespace CityBlast
                 var bLbl = UI.Txt("lbl", bRow, "BOOSTERS", 11, C.Hex("#4A5D82"), true, TextAnchor.MiddleLeft);
                 bLbl.font = UI.bodyBold; bLbl.rectTransform.sizeDelta = new Vector2(64, 24);
 
-                Action renderBstStrip = null;
                 var bTiles = UI.Node("tiles", bRow);
                 bTiles.sizeDelta = new Vector2(168, 34);
                 var btHlg = bTiles.gameObject.AddComponent<HorizontalLayoutGroup>();

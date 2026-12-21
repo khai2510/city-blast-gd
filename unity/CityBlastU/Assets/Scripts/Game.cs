@@ -49,7 +49,7 @@ namespace CityBlast
         Overlays.LoseCard lose;
         int coinsShown; float lastCoinT;
         // pointer
-        Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching;
+        Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
         Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lessonOnBlast;
@@ -222,6 +222,10 @@ namespace CityBlast
                     FitArt(c);
                     if (emitLiveSpark && Fx.I != null) Fx.I.Fuse(FuseAt(c));
                 }   // bombs ride their block and sparkle while live
+                else if (!c.fired && c.host.go == null && c.go != null && phase == Phase.Done)
+                {   // U-142: orphan bomb in Done is hidden (never explodes, intact bombs stay for Rescue)
+                    c.go.SetActive(false); if (c.ringGo != null) c.ringGo.SetActive(false);
+                }
                 else if (!c.fired && c.host.go == null && c.go != null && Volleying)
                 {   // U-124: its block is gone: the picture drops until its turn. c.world (the blast point) stays, as before
                     float dt = Time.deltaTime; c.fallV += 9.8f * dt; var fp = c.go.transform.position;
@@ -986,9 +990,20 @@ namespace CityBlast
             if (stepDef == null) UI.Toast("Hit what still stands.");
         }
 
+        void HideOrphanCharges()
+        {
+            foreach (var c in charges)
+                if (!c.fired && c.host.go == null)
+                {
+                    if (c.go != null) c.go.SetActive(false);
+                    if (c.ringGo != null) c.ringGo.SetActive(false);
+                }
+        }
+
         void Win()
         {
             phase = Phase.Done;
+            HideOrphanCharges();
             App.I.NoteResult(levelIdx, true);   // U-23a
             int basePay = Economy.WinCoins(App.I.Info(levelIdx));
             Save.D.coins += basePay;   // U-82: no coins for leftover TNT
@@ -1012,6 +1027,7 @@ namespace CityBlast
         void Lose(string reason)
         {
             phase = Phase.Done;
+            HideOrphanCharges();
             App.I.NoteResult(levelIdx, false);   // U-23a
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "lose" }, { "pct", pct }, { "waves", wave } });
             bool placeable = sim.blocks.Exists(b => !b.dead && !b.anchor && !b.keep && b.rb != null);
@@ -1021,12 +1037,13 @@ namespace CityBlast
             lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0));
         }
 
-        // U-129a: a purchase arrived (approved late) while a level is open
+        // U-129a / U-142: a purchase arrived (approved late) while a level is open — redraw HUD and open LoseCard
         public void WalletChanged()
         {
             if (sim == null || Hud.I == null || Hud.I.root == null) return;
             Hud.I.Coins(Save.D.coins, true);
             foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Have(b.key), armed == b.key || (b.key == "net" && netOn));
+            if (lose != null && lose.r != null && lose.refresh != null) lose.refresh();
         }
 
         void Rescue()
@@ -1206,7 +1223,7 @@ namespace CityBlast
 
         IEnumerator Sky(Member m, float s)
         {
-            phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT;
+            phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             float roof = 0; foreach (var b in sim.blocks) if (!b.dead && !b.anchor && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f) roof = Mathf.Max(roof, b.P.y + b.half.y);
             var top = new Vector3(m.P.x, roof, m.P.z);
             var bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule); DestroyImmediate(bomb.GetComponent<Collider>()); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
@@ -1224,7 +1241,7 @@ namespace CityBlast
             Fx.I.Blast(top, 4.4f, 1, C.Hex("#E8CFA6")); rig.Boom(1f, 1); Hud.I.Flash(0.35f);
             Hud.I.Caption("STRIKE!"); AudioMan.I.Sfx("boom"); Services.Haptics.Play("sky_impact");   // U-109
             sim.WakeTarget(); lastBlastT = sim.gameT;
-            stableT = 0; dudChecked = true;
+            stableT = 0; dudChecked = true; swinging = false;
         }
 
         // ------------------------------------------------------------------ input
@@ -1251,7 +1268,7 @@ namespace CityBlast
                 var es = UnityEngine.EventSystems.EventSystem.current;
                 if (es != null && es.IsPointerOverGameObject(p.id < 0 ? -1 : p.id)) { downId = int.MinValue; return; }
                 if (rig.Opening) { rig.TouchDuringOpening(); downId = int.MinValue; return; }
-                downId = p.id; downPos = p.pos; downT = Time.unscaledTime; dragging = false; idleT = 0; rig.DragBegin(p.pos); turnYaw0 = CamYaw(); return;
+                downId = p.id; downPos = p.pos; downT = Time.unscaledTime; downPhase = phase; dragging = false; idleT = 0; rig.DragBegin(p.pos); turnYaw0 = CamYaw(); return;
             }
             if (p.id != downId) return;
             // U-122: a quick tap that slips up to 18 pt is still a tap (it was a drag of 10-18 pt that turned nothing and placed nothing)
@@ -1261,7 +1278,7 @@ namespace CityBlast
             if (p.ended)
             {
                 if (dragging) { rig.DragEnd(p.pos); if (phase == Phase.Plan && !lesson1) turnCheckT = 0f; }   // U-92: did this drag turn the view?
-                else Tap(slip > 10f ? downPos : p.pos);   // U-122: a slow press counts too (over 0.5 s it was dropped without a word)
+                else if (downPhase == Phase.Plan) Tap(slip > 10f ? downPos : p.pos);   // U-122 / U-142: only Tap if pointer began in Plan
                 downId = int.MinValue; dragging = false;
             }
         }
@@ -1329,7 +1346,7 @@ namespace CityBlast
         // tools/bench/tapgrid.cs calls this one by reflection.
         bool Aim(Vector2 screen, out Member m, out Vector3 point, out Vector3 normal, out bool touched)
         {
-            CollectSeen();
+            CollectSeen(screen);
             touched = SeenAt(screen, out m, out point, out normal);
             if (m != null && !m.anchor && !m.dead) return true;   // protected ones too: Place says "Protected!"
             m = null;
@@ -1355,19 +1372,51 @@ namespace CityBlast
         readonly List<Member> seenOwn = new List<Member>();
         readonly List<Bounds> seenB = new List<Bounds>();
 
-        // every drawn mesh of every live member, with its world box (once per tap: the building does not move during one)
-        void CollectSeen()
+        // U-142: screen-space bounding-box filter (pad covers 22 pt SnapPick rings) so SnapPick misses stay well under 8 ms
+        bool BoxNearScreen(Bounds b, Vector2 screen, float padPx)
+        {
+            Vector3 mn = b.min, mx = b.max;
+            float sx0 = float.MaxValue, sx1 = float.MinValue, sy0 = float.MaxValue, sy1 = float.MinValue;
+            for (int c = 0; c < 8; c++)
+            {
+                var p = cam.WorldToScreenPoint(new Vector3((c & 1) != 0 ? mx.x : mn.x, (c & 2) != 0 ? mx.y : mn.y, (c & 4) != 0 ? mx.z : mn.z));
+                if (p.z <= 0.01f) return true;
+                if (p.x < sx0) sx0 = p.x; if (p.x > sx1) sx1 = p.x;
+                if (p.y < sy0) sy0 = p.y; if (p.y > sy1) sy1 = p.y;
+            }
+            return sx1 >= screen.x - padPx && sx0 <= screen.x + padPx && sy1 >= screen.y - padPx && sy0 <= screen.y + padPx;
+        }
+
+        // every drawn mesh of every live member + dead rubble + frags (occluders with owner null, U-142), filtered by screen box
+        void CollectSeen(Vector2 screen)
         {
             seenMf.Clear(); seenOwn.Clear(); seenB.Clear();
+            float padPx = 22f * UI.Scale + 4f;
             foreach (var q in sim.blocks)
             {
-                if (q.dead || q.go == null) continue;
+                if (q.go == null || (q.dead && !q.rubble)) continue;
+                var own = q.dead ? null : q;
                 q.go.GetComponentsInChildren(false, lookTmp);
                 foreach (var mf in lookTmp)
                 {
                     var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
                     if (mesh == null || !mesh.isReadable || mr == null || !mr.enabled) continue;
-                    seenMf.Add(mf); seenOwn.Add(q); seenB.Add(mr.bounds);
+                    var b = mr.bounds;
+                    if (!BoxNearScreen(b, screen, padPx)) continue;
+                    seenMf.Add(mf); seenOwn.Add(own); seenB.Add(b);
+                }
+            }
+            foreach (var f in sim.frags)
+            {
+                if (f.go == null) continue;
+                f.go.GetComponentsInChildren(false, lookTmp);
+                foreach (var mf in lookTmp)
+                {
+                    var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                    if (mesh == null || !mesh.isReadable || mr == null || !mr.enabled) continue;
+                    var b = mr.bounds;
+                    if (!BoxNearScreen(b, screen, padPx)) continue;
+                    seenMf.Add(mf); seenOwn.Add(null); seenB.Add(b);
                 }
             }
         }

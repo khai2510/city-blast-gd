@@ -48,7 +48,7 @@ namespace CityBlast
             var d = Iap.Get(id); if (d == null) return;
             if (d.noAds && Save.D.shop.noAds) { UI.Toast("Ads are already off"); return; }
             if (waiting.Contains(id)) { UI.Toast("Waiting for approval. It arrives by itself."); return; }
-            if (cur != null && Time.realtimeSinceStartup - curT < 120f) return;   // one checkout at a time (120 s: a store that never answers)
+            if (cur != null && Time.realtimeSinceStartup - curT < 120f) { UI.Toast("Purchase in progress"); return; }   // one checkout at a time (120 s: a store that never answers)
             string sku = Screens.StoreSku(id);
             Track("iap_tap", sku, d, !Live);
             if (Live)

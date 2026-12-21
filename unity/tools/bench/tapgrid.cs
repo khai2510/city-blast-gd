@@ -12,7 +12,7 @@ var mAim = tG.GetMethod("Aim", BF); var mPick = tG.GetMethod("PickAt", BF); var 
 string o = "/tmp/cbm/tap-out.txt"; System.IO.File.WriteAllText(o, "");
 var a = System.IO.File.ReadAllText("/tmp/cbm/tap.txt").Split(new[]{' ','\n'}, System.StringSplitOptions.RemoveEmptyEntries);
 float stepPt = float.Parse(a[0], System.Globalization.CultureInfo.InvariantCulture); int k = 1, stage = 0, yaw = 0; double t0 = 0;
-int n = 0, okN = 0, okO = 0, off = 0; double msSum = 0, msMax = 0; string bad = ""; string per = "";
+int n = 0, okN = 0, okO = 0, off = 0, missN = 0; double msSum = 0, msMax = 0, missMsSum = 0, missMsMax = 0; string bad = ""; string per = "";
 System.Func<CityBlast.Member, bool> can = (m) => m != null && !m.keep && !m.anchor && !m.dead && m.go != null;
 EditorApplication.CallbackFunction cb = null;
 cb = () => { try {
@@ -20,7 +20,7 @@ cb = () => { try {
   EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate();
   if (k >= a.Length) { System.IO.File.AppendAllText(o, "DONE\n"); EditorApplication.update -= cb; return; }
   int lv = int.Parse(a[k]);
-  if (stage == 0) { CityBlast.App.I.PlayLevel(lv - 1, true, true); t0 = EditorApplication.timeSinceStartup; stage = 1; yaw = 0; n = okN = okO = off = 0; msSum = msMax = 0; bad = ""; per = ""; return; }
+  if (stage == 0) { CityBlast.App.I.PlayLevel(lv - 1, true, true); t0 = EditorApplication.timeSinceStartup; stage = 1; yaw = 0; n = okN = okO = off = missN = 0; msSum = msMax = missMsSum = missMsMax = 0; bad = ""; per = ""; return; }
   var g = fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
   if (g == null || g.levelIdx != lv - 1 || g.phase != CityBlast.Game.Phase.Plan || EditorApplication.timeSinceStartup - t0 < 2.5) {
     if (EditorApplication.timeSinceStartup - t0 > 60) { System.IO.File.AppendAllText(o, "L" + lv + " NOLOAD\n"); k++; stage = 0; } return; }
@@ -34,10 +34,11 @@ cb = () => { try {
         var c = new GameObject("t"); c.layer = 31; c.transform.SetParent(tmp.transform, false); c.transform.SetPositionAndRotation(mf.transform.position, mf.transform.rotation);
         c.transform.localScale = mf.transform.lossyScale; var mc = c.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; owner[mc] = m; } }
     Physics.SyncTransforms();
-    var pts = new List<Vector2>(); var hits = new List<RaycastHit>(); var own = new List<CityBlast.Member>();
+    var pts = new List<Vector2>(); var hits = new List<RaycastHit>(); var own = new List<CityBlast.Member>(); var missPts = new List<Vector2>();
     for (float y = stepPt; y < cam.pixelHeight / scale; y += stepPt) for (float x = stepPt; x < cam.pixelWidth / scale; x += stepPt) {
-      RaycastHit h; var s = new Vector2(x, y) * scale; if (!Physics.Raycast(cam.ScreenPointToRay(s), out h, 500f, 1 << 31)) continue;
-      var m = owner[h.collider]; if (!can(m)) continue; pts.Add(s); hits.Add(h); own.Add(m); }
+      RaycastHit h; var s = new Vector2(x, y) * scale;
+      if (!Physics.Raycast(cam.ScreenPointToRay(s), out h, 500f, 1 << 31)) { missPts.Add(s); continue; }
+      var m = owner[h.collider]; if (!can(m)) { missPts.Add(s); continue; } pts.Add(s); hits.Add(h); own.Add(m); }
     tmp.SetActive(false); Physics.SyncTransforms();
     int n0 = n, a0 = okN, b0 = okO;
     for (int i = 0; i < pts.Count; i++) {
@@ -52,11 +53,16 @@ cb = () => { try {
           pr = new object[]{ pts[i] + new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * R[r] * scale, null, null, null }; if ((bool)mPick.Invoke(g, pr) && can(pr[1] as CityBlast.Member)) { hit = true; break; } } }
       if (hit && can(pr[1] as CityBlast.Member)) { var sr = new object[]{ pr[1], pr[2], pr[3] }; if ((bool)mSit.Invoke(g, sr)) okO++; }
     }
+    for (int i = 0; i < missPts.Count; i++) {
+      missN++;
+      var ar = new object[]{ missPts[i], null, null, null, null }; var sw = System.Diagnostics.Stopwatch.StartNew(); mAim.Invoke(g, ar); double ms = sw.Elapsed.TotalMilliseconds;
+      missMsSum += ms; if (ms > missMsMax) missMsMax = ms;
+    }
     per += " " + (45 * yaw) + ":" + (n - n0) + "/" + (okN - a0) + "/" + (okO - b0);
   } finally { ct.SetPositionAndRotation(p0, q0); UnityEngine.Object.DestroyImmediate(tmp); Physics.SyncTransforms(); }
   yaw++;
-  if (yaw >= 8) { float d = Mathf.Max(1, n);
-    System.IO.File.AppendAllText(o, "L" + lv + " points " + n + " new " + (100f * okN / d).ToString("0.00") + "% old " + (100f * okO / d).ToString("0.00") + "% off>0.05 " + off + " ms avg " + (msSum / d).ToString("0.00") + " max " + msMax.ToString("0.0") + " | yaw:points/new/old" + per + " | missed" + bad + "\n");
+  if (yaw >= 8) { float d = Mathf.Max(1, n), dm = Mathf.Max(1, missN);
+    System.IO.File.AppendAllText(o, "L" + lv + " points " + n + " new " + (100f * okN / d).ToString("0.00") + "% old " + (100f * okO / d).ToString("0.00") + "% off>0.05 " + off + " ms avg " + (msSum / d).ToString("0.00") + " max " + msMax.ToString("0.0") + " miss(" + missN + ") avg " + (missMsSum / dm).ToString("0.00") + " max " + missMsMax.ToString("0.0") + " | yaw:points/new/old" + per + " | missed" + bad + "\n");
     k++; stage = 0; }
 } catch (System.Exception e) { System.IO.File.AppendAllText(o, "ERR " + e + "\n"); EditorApplication.update -= cb; } };
 EditorApplication.update += cb; return "on " + (a.Length - 1);
