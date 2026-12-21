@@ -1,7 +1,9 @@
 // Automatic Unity asset import pipeline for CityBlast.
 // Ensures all UI/Home/Cards PNGs import as crisp Sprite (2D and UI) with NPOT=None, no mipmaps,
-// Clamp wrap, AlphaIsTransparency, and mathematically measured 9-slice borders; and all 3D tx-*
-// textures import as tileable Repeat textures with mipmaps and anisotropic filtering.
+// Clamp wrap, AlphaIsTransparency, and mathematically measured 9-slice borders; all 3D tx-* and
+// la-* (la-atlas, la-sand, la-skyline) textures import as Default textures with mipmaps and
+// anisotropic filtering; and mobile targets (iOS/Android) use ASTC_6x6 (large >=256 px & 3D) or
+// ASTC_4x4 (9-slice chrome & icons) overrides (U-90).
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build;
@@ -22,7 +24,46 @@ namespace CityBlast.EditorTools
         {
             var file = Path.GetFileName(assetPath);
             if (!assetPath.StartsWith("Assets/Resources/UI/")) return false;
-            return file.StartsWith("tx-") || file == "la-sand.png" || file == "la-skyline.png";
+            return file.StartsWith("tx-")
+                || file == "la-atlas.png"
+                || file == "la-sand.png"
+                || file == "la-skyline.png";
+        }
+
+        static bool ShouldUseAstc4x4ForUI(string fileNameNoExt, int w, int h, Vector4 border)
+        {
+            if (border != Vector4.zero) return true;
+            if (Mathf.Max(w, h) < 256) return true;
+            if (fileNameNoExt.StartsWith("ic-")
+                || fileNameNoExt.StartsWith("ui-ic-")
+                || fileNameNoExt.StartsWith("ui-node-")
+                || fileNameNoExt.StartsWith("ui-badge-")
+                || fileNameNoExt == "btn-round")
+                return true;
+            return false;
+        }
+
+        static void ApplyMobileOverride(TextureImporter imp, string platformName, int maxTexSize, TextureImporterFormat format)
+        {
+            var ps = imp.GetPlatformTextureSettings(platformName);
+            if (string.IsNullOrEmpty(ps.name)) ps.name = platformName;
+            ps.overridden = true;
+            ps.maxTextureSize = maxTexSize;
+            ps.format = format;
+            ps.textureCompression = TextureImporterCompression.CompressedHQ;
+            ps.compressionQuality = 100;
+            ps.crunchedCompression = false;
+            ps.allowsAlphaSplitting = false;
+            ps.androidETC2FallbackOverride = AndroidETC2FallbackOverride.Quality32Bit;
+            imp.SetPlatformTextureSettings(ps);
+        }
+
+        static void ClearMobileOverride(TextureImporter imp, string platformName)
+        {
+            var ps = imp.GetPlatformTextureSettings(platformName);
+            if (string.IsNullOrEmpty(ps.name)) ps.name = platformName;
+            ps.overridden = false;
+            imp.SetPlatformTextureSettings(ps);
         }
 
         static bool Is2xHdChrome(string fileNameNoExt, int w)
@@ -132,27 +173,68 @@ namespace CityBlast.EditorTools
                 imp.maxTextureSize = 1024;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
                 imp.ignoreMipmapLimit = true;
+                ClearMobileOverride(imp, "iPhone");
+                ClearMobileOverride(imp, "Android");
             }
             else if (Is3DTexture(assetPath))
             {
-                bool isSkyline = Path.GetFileName(assetPath) == "la-skyline.png";
+                imp.GetSourceTextureWidthAndHeight(out int w, out int h);
+                var file = Path.GetFileName(assetPath);
+                bool isSkyline = file == "la-skyline.png";
+                bool isAtlas = file == "la-atlas.png";
+                bool isRoad = file == "tx-road.png";
+
                 imp.textureType = TextureImporterType.Default;
                 imp.npotScale = TextureImporterNPOTScale.None;
                 imp.mipmapEnabled = true;
+                imp.mipMapsPreserveCoverage = isAtlas;
+                if (isAtlas) imp.alphaTestReferenceValue = 0.35f;
                 imp.sRGBTexture = true;
-                imp.alphaIsTransparency = isSkyline;
-                imp.wrapMode = TextureWrapMode.Repeat;
+                imp.alphaIsTransparency = isSkyline || isAtlas;
+
+                if (isAtlas)
+                {
+                    imp.wrapMode = TextureWrapMode.Clamp;
+                }
+                else if (isSkyline)
+                {
+                    imp.wrapModeU = TextureWrapMode.Repeat;
+                    imp.wrapModeV = TextureWrapMode.Clamp;
+                    imp.wrapModeW = TextureWrapMode.Clamp;
+                }
+                else if (isRoad)
+                {
+                    imp.wrapModeU = TextureWrapMode.Clamp;
+                    imp.wrapModeV = TextureWrapMode.Repeat;
+                    imp.wrapModeW = TextureWrapMode.Clamp;
+                }
+                else
+                {
+                    imp.wrapMode = TextureWrapMode.Repeat;
+                }
+
                 imp.filterMode = FilterMode.Trilinear;
-                imp.anisoLevel = 4;
-                imp.maxTextureSize = isSkyline ? 4096 : 1024;
-                imp.textureCompression = isSkyline ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
+                imp.anisoLevel = isRoad ? 8 : 4;
+                int maxSize = isSkyline ? 4096 : (Mathf.Max(w, h) > 1024 ? 2048 : 1024);
+                imp.maxTextureSize = maxSize;
+                imp.textureCompression = (isSkyline || isAtlas)
+                    ? TextureImporterCompression.Uncompressed
+                    : TextureImporterCompression.CompressedHQ;
                 imp.compressionQuality = 100;
+
+                var mobFmt = Mathf.Max(w, h) >= 256
+                    ? TextureImporterFormat.ASTC_6x6
+                    : TextureImporterFormat.ASTC_4x4;
+                ApplyMobileOverride(imp, "iPhone", maxSize, mobFmt);
+                ApplyMobileOverride(imp, "Android", maxSize, mobFmt);
             }
             else if (IsUISprite(assetPath))
             {
                 imp.GetSourceTextureWidthAndHeight(out int w, out int h);
                 var name = Path.GetFileNameWithoutExtension(assetPath);
                 bool hd2x = Is2xHdChrome(name, w);
+                int maxSize = Mathf.Max(w, h) > 2048 ? 4096 : 2048;
+
                 imp.textureType = TextureImporterType.Sprite;
                 imp.spriteImportMode = SpriteImportMode.Single;
                 imp.spritePixelsPerUnit = hd2x ? 200f : 100f;
@@ -162,7 +244,7 @@ namespace CityBlast.EditorTools
                 imp.alphaIsTransparency = true;
                 imp.wrapMode = TextureWrapMode.Clamp;
                 imp.filterMode = FilterMode.Bilinear;
-                imp.maxTextureSize = Mathf.Max(w, h) > 2048 ? 4096 : 2048;
+                imp.maxTextureSize = maxSize;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
 
                 var border = GetSpriteBorder(name, w, h);
@@ -174,6 +256,12 @@ namespace CityBlast.EditorTools
                 settings.spriteBorder = border;
                 settings.spritePivot = new Vector2(0.5f, 0.5f);
                 imp.SetTextureSettings(settings);
+
+                var mobFmt = ShouldUseAstc4x4ForUI(name, w, h, border)
+                    ? TextureImporterFormat.ASTC_4x4
+                    : TextureImporterFormat.ASTC_6x6;
+                ApplyMobileOverride(imp, "iPhone", maxSize, mobFmt);
+                ApplyMobileOverride(imp, "Android", maxSize, mobFmt);
             }
         }
 
@@ -202,6 +290,82 @@ namespace CityBlast.EditorTools
             }
             AssetDatabase.Refresh();
             Debug.Log($"[CityBlastAssetPipeline] Reimported {count} assets with consistent Unity Sprite/3D settings.");
+        }
+
+        static long EstimateAstcBytes(int w, int h, int block, bool mip)
+        {
+            long total = 0;
+            int cw = Mathf.Max(1, w), ch = Mathf.Max(1, h);
+            while (true)
+            {
+                long bx = (cw + block - 1) / block;
+                long by = (ch + block - 1) / block;
+                total += bx * by * 16L;
+                if (!mip || (cw == 1 && ch == 1)) break;
+                cw = Mathf.Max(1, cw >> 1);
+                ch = Mathf.Max(1, ch >> 1);
+            }
+            return total;
+        }
+
+        [MenuItem("CityBlast/Audit Mobile Texture Compression (U-90)")]
+        public static string AuditMobileTextureSettings()
+        {
+            string[] roots = { "Assets/Resources/UI", "Assets/Resources/Home", "Assets/Resources/Cards" };
+            var guids = AssetDatabase.FindAssets("t:Texture2D", roots);
+            int total = 0, tex3D = 0, mip3DOk = 0, aniso3DOk = 0;
+            int iosOk = 0, andOk = 0, cnt6x6 = 0, cnt4x4 = 0, bad = 0;
+            long rgbaBytes = 0, astcBytes = 0;
+
+            foreach (var g in guids)
+            {
+                var p = AssetDatabase.GUIDToAssetPath(g);
+                if (!IsUISprite(p) && !Is3DTexture(p)) continue;
+                var imp = AssetImporter.GetAtPath(p) as TextureImporter;
+                if (imp == null) continue;
+                total++;
+                imp.GetSourceTextureWidthAndHeight(out int w, out int h);
+                rgbaBytes += (long)w * h * 4L;
+
+                bool is3d = Is3DTexture(p);
+                if (is3d)
+                {
+                    tex3D++;
+                    if (imp.mipmapEnabled) mip3DOk++;
+                    if (imp.anisoLevel >= 4) aniso3DOk++;
+                }
+
+                var ios = imp.GetPlatformTextureSettings("iPhone");
+                var and = imp.GetPlatformTextureSettings("Android");
+                bool iOk = ios.overridden && (ios.format == TextureImporterFormat.ASTC_6x6 || ios.format == TextureImporterFormat.ASTC_4x4);
+                bool aOk = and.overridden && and.format == ios.format;
+                if (iOk) iosOk++;
+                if (aOk) andOk++;
+                if (!iOk || !aOk) bad++;
+
+                int blk = ios.format == TextureImporterFormat.ASTC_6x6 ? 6 : 4;
+                if (iOk)
+                {
+                    if (blk == 6) cnt6x6++;
+                    else cnt4x4++;
+                }
+                astcBytes += iOk ? EstimateAstcBytes(w, h, blk, imp.mipmapEnabled) : (long)w * h * 4L;
+            }
+
+            var iconImp = AssetImporter.GetAtPath(AppIconAssetPath) as TextureImporter;
+            bool iconClean = iconImp != null
+                && iconImp.textureCompression == TextureImporterCompression.Uncompressed
+                && !iconImp.GetPlatformTextureSettings("iPhone").overridden
+                && !iconImp.GetPlatformTextureSettings("Android").overridden;
+
+            float rgbaMB = rgbaBytes / 1048576f;
+            float astcMB = astcBytes / 1048576f;
+            float pct = rgbaBytes > 0 ? (1f - (float)astcBytes / rgbaBytes) * 100f : 0f;
+            string msg = $"[U-90 Audit] total={total} 3D={tex3D}(mip={mip3DOk}/{tex3D},aniso>=4={aniso3DOk}/{tex3D}) "
+                + $"iOS={iosOk}/{total} Android={andOk}/{total} ASTC_6x6={cnt6x6} ASTC_4x4={cnt4x4} bad={bad} "
+                + $"RGBA32={rgbaMB:F2}MB -> ASTC={astcMB:F2}MB (-{pct:F1}%) appIconClean={iconClean}";
+            Debug.Log(msg);
+            return msg;
         }
 
         [MenuItem("CityBlast/U-140 Apply App Icon (iOS & Android)")]

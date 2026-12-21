@@ -1,9 +1,113 @@
-# notes-gemini — cập nhật sau lượt GO build 2026-12-21 21:33 (`U-150` + `U-105` + `U-38` hoàn tất kiểm Unity & bàn giao)
+# notes-gemini — cập nhật PREP 2026-12-21 22:48 (`wt-gemini`, phục hồi trọn `U-90` + `U-156` sau FAIL `test-20261221-2233.md` & sửa đủ 2 mục, Roslyn `TYPECHECK OK`, `0` đụng `QUEUE.md`/`handoff.md`/`uxtour/`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`/`uxtour/`)
+- Lượt build `0192f526` (`U-90` + `U-156` + lỗ quai rương) bị Claude chấm FAIL (`test-20261221-2233.md`) chỉ vì **1 lỗi chặn duy nhất** ở Quà ngày (`DAY 4` rộng `100 pt` vs `92 pt` / `94.7 pt`); toàn bộ 6 mục còn lại của `U-156`, `U-90` (`bad=0`, `135/135` iOS/Android, `14/14` 3D mipmap), `iap.cs 347/347`, và lỗ quai rương đều đã **PASS**.
+- Theo đúng hướng dẫn "Làm lại" của Claude (`test-20261221-2233.md`), đã khôi phục đủ vào `wt-gemini` (`24a4a330` & `2a57d81d` vốn đã có sẵn):
+  1. Cherry-pick nguyên `92d5d017` (133 `.meta` ASTC `U-90`) và `4f8c532a` (report + 7 ảnh `mac-shots/u90/`).
+  2. Khôi phục toàn bộ asset/script/report/ảnh của `U-156` từ `0192f526` (`ic-piggy.png/.meta`, `ui-badge-ring-empty.png/.meta` đều đã có ASTC iOS/Android override, `offer-starter-hero.png`, `Screens.cs`, `Overlays.cs`, `reports/research-20261221-u156.md`, `mac-shots/u156/`) — **cố ý không lấy `QUEUE.md`, `handoff.md`, `mac-shots/uxtour/*`** để tránh 100 % xung đột merge với `ws-unity`.
+  3. **Sửa mục 1 (chặn) — Quà ngày 3 cột thẳng hàng (`Assets/Scripts/Screens.cs:1076–1078`):** gắn `LayoutElement` với `minWidth = 0f; preferredWidth = 0f; flexibleWidth = 1f;` vào mỗi `cell` ngày 1–6 (đúng bản Claude đã thử trong Play Mode: cả 6 ô đều `94.7 pt` bất kể hôm nay là ngày 1, 4, 6 hay ngày nào).
+  4. **Sửa mục 2 (Claude góp ý sửa cùng lúc) — Rescue Mega không vẽ xu (`Assets/Scripts/Overlays.cs:1441–1509`):** `RescuePack` (`fo.coins > 0 && (fo.ball == 0 || ballOk) && fo.boosterEach == 0`) giữ `offer-rescue-hero` (TNT + Coins + Ball); riêng `RescueMega` (`fo.coins == 0`, `+3 TNT` + `+2× Boosters`) ghép `ic-tnt` + các booster **đã mở** (`Boosters.Unlocked(b.key)`), **0 xu** (và nếu `RescuePack` trước L9 chưa mở Ball thì ghép `ic-tnt` + `ic-coin-stack`, 0 Ball). `0` ảnh/meta mới phát sinh (`135/135` ASTC `U-90` giữ nguyên sạch).
+- Đã kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` bằng Unity Roslyn `csc.dll`: **`TYPECHECK OK`** (`0` lỗi, `0` warning mới).
+
+## 2. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (~10 phút)
+1. **Trong 10 phút đầu:** `refresh_unity` → kiểm Console `0` lỗi / `0` cảnh báo, `0` `.meta` mới phát sinh. Chạy `CityBlastAssetPipeline.AuditMobileTextureSettings()` xác nhận `bad=0`, `135/135` iOS/Android, `14/14` 3D mipmap, `appIconClean=True`.
+2. **Kiểm mục 1 (Quà ngày thẳng 3 cột — bắt buộc):** đo `rect.width` và tọa độ mép trái/phải của cả 6 ô ngày 1–6 ở `1320×2868` và `1080×1920` khi hôm nay là **ngày 1, ngày 4, ngày 6** → xác nhận **cả 6 ô bằng nhau tuyệt đối (`94.7 pt`, lệch `0.0 pt`)**. Chụp lại ảnh đối chiếu vào `unity/mac-shots/u156/` (và cập nhật `02-daily-gift.jpg` qua `uxtour.cs`).
+3. **Kiểm mục 2 (Rescue Mega không vẽ xu):** vào màn thua trang 2 (`Rescue Mega`) ở **L14** (chỉ TNT + Ball), **L20** (TNT + Ball + Net) và **L31** (TNT + Ball + Net + Strike) → xác nhận `0` xu trên hình, chỉ hiện TNT + booster đã mở, gọn trong khung `84×84`; kiểm trang 1 `Rescue Pack` vẫn hiện `offer-rescue-hero` đúng món. Chụp ảnh vào `unity/mac-shots/u156/`.
+4. **Kiểm nhanh hồi quy:** chạy `unity/tools/bench/iap.cs` (`OK 347`), chạy lại `unity/tools/bench/uxtour.cs` để ảnh `02-daily-gift.jpg` & `15-continue-pack.jpg` mới nhất, kiểm `L1–L5` P+B `5/5 WIN Đ1`, khôi phục Save gốc khớp byte-for-byte.
+5. Cập nhật `unity/.loop/reports/research-20261221-u156.md` (bổ sung số đo 3 cột ngày 1/4/6 & ảnh Rescue Mega 0 xu), `unity/.loop/QUEUE.md` (`U-90` & `U-156` → `awaiting test`), ghi `unity/.loop/handoff.md` (nêu rõ chỉ đổi 2 chỗ theo `test-20261221-2233.md`), commit bằng `git add <file cụ thể>` rồi chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-21 22:39 (`wt-gemini`, đã đồng bộ `cg-good-20261221-220755-27824-17481` & soạn sẵn dữ liệu tĩnh cho **R&D #2/2** + bảng thiếu hụt **`U-141`**, `0` sửa code/asset/QUEUE)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm code/asset/`QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-220755-27824-17481`** (`fbbd3b55`, gồm `U-149` phần 2 PASS `test-20261221-2210.md`) vào `wt-gemini`. KHÔNG merge `ws-unity` trực tiếp vì `STATE.md` đang có `commit_awaiting_verdict: 0192f526` (Claude đang chấm lượt `U-90` + `U-156` của Gemini).
+- Hiện `QUEUE.md` **không còn việc build art `ready`** nào cho Gemini (`U-90` & `U-156` đang `awaiting test`; `U-151` & `U-145` đang `proposed`; `U-128`/`U-139`/`U-120a`/`U-120b`/`U-115c` đang `chờ Khai chọn`; `U-131a`/`U-86` `blocked — CHỜ KHAI MỞ iPHONE`; `U-141` chạy dần trong lượt `ROLE=test`).
+- Theo `GEMINI.md` (hôm nay `2026-12-21` mới làm **1/2** bản R&D là `research-20261221-0018.md`), nếu tới lượt `GO ROLE=build` kế tiếp chưa có việc art `ready` mới, Gemini sẽ thực hiện **R&D #2/2** (`0` sửa scene/script/asset trong lượt R&D, chỉ đo Unity MCP + ghi report + đề xuất `≤ 3` việc `proposed`). Không sửa code trước trong `wt-gemini` để tránh xung đột với `0192f526` (`Screens.cs`/`Overlays.cs`).
+
+## 2. Số liệu tĩnh đã soạn sẵn cho **R&D #2/2**: Kiểm toán Mù Điểm Trước TestFlight (`L26–L36` sau `U-105`/`U-90` + Rò/Reduce Motion `Tutor` + Apple HIG `< 44 pt` + Khoảng trống `uxtour`)
+
+### 2.1. Hai lỗi thật phát hiện trong `Tutor` (`Assets/Scripts/Overlays.cs`, nằm ngoài `uxtour.cs` — ảnh hưởng FTUE `L1/L2/L9/L10/L16/L19/L31`)
+1. **Rò `Texture2D` (`128×128` RGBA32 = `64 KB`) + `Sprite` mỗi lần `Tutor.Make()` (`Overlays.cs:2538, 2548–2563`):**
+   - `ringI.sprite = Sprite.Create(RingTex(), ...)` cấp phát `new Texture2D(128, 128)` mới ở mỗi lượt mở spotlight hướng dẫn mà không cache tĩnh (`static Sprite`), trong khi `Tutor.OnDestroy()` (`L2550`) chỉ huỷ `dimMat`. Cần xác nhận delta `Texture2D`/`Sprite` trong Unity MCP khi chạy qua L1→L2→L9→L19.
+2. **Bỏ qua `Save.D.rm` (Reduce Motion) trong `Tutor.Update()` (`Overlays.cs:2576–2588`):**
+   - Vòng spotlight vẫn co giãn `±6 %` (`Sin(Time.unscaledTime * 6f)`) và tay chỉ `hand` vẫn nhấp nhô chu kỳ `1.2 s` (`0.85×`) khi bật Reduce Motion (`Save.D.rm == true`). *(Đối chiếu thêm `ChestOpenCeremonyRoutine` `Overlays.cs:864–868` đã thoát sớm sạch dưới Reduce Motion; `UI.Bump` đã có `U-151` `proposed`.)*
+
+### 2.2. Danh sách `12` nút bấm còn `< 44 pt` theo Apple HIG (quy chiếu canvas `393×852` = `1:1 pt` iPhone 16 Pro, chưa gồm `nextOffer` vừa sửa ở `U-156`)
+| Màn hình | Nút (`file:line`) | Kích thước thiết kế (`cu ≈ pt`) | Mức ưu tiên |
+|---|---|---:|---|
+| Lose (replay) | `skip` `"Skip for Now"` (`Overlays.cs:1599`) | `h = 24 pt` | Cao |
+| GetMore | `close` `"Not Now"` (`Overlays.cs:2015`) | `h = 28 pt` | Cao |
+| Chest Ceremony | `skipChest` `"SKIP ›"` (`Overlays.cs:913`) | `74 × 32 pt` | Cao |
+| Shop Footer | `restoreBtn` `"RESTORE PURCHASES"` (`Screens.cs:2088`) | `210 × 36 pt` | Cao (Apple Guideline 3.1.1) |
+| Daily Gift | `close` X đỏ (`Screens.cs:1043`) | `38 × 38 pt` | Cao |
+| Offer Modal | `close` X đỏ (`Screens.cs:149`) | `40 × 40 pt` | Trung bình |
+| Lose Step 1 | `loseClose` X đỏ (`Overlays.cs:1122`) | `40 × 40 pt` | Trung bình |
+| Shop Coin Packs | `buyBtn` giá `$` (`Screens.cs:2070`) | `126 × 40 pt` | Trung bình |
+| Chest Modal | `close` X đỏ (`Screens.cs:922`) | `42 × 42 pt` | Nhẹ |
+| Settings | `restartAll` (`Screens.cs:1656`) | `236 × 42 pt` | Nhẹ |
+| Lose | `hold` `"HOLD TO SEE"` (`Overlays.cs:1608`) | `196 × 42 pt` | Nhẹ |
+| Mock Interstitial | `removeAdsInt` (`Overlays.cs:2963`) | `h = 42 pt` | Nhẹ |
+
+### 2.3. Điểm nóng chưa từng đo hiệu năng sau `U-105` + `U-90` trên cụm `L26–L36` (từ `Assets/Resources/Levels/L*.json`)
+- **Lô 6 (`L26–L30`):** `L26` (`114` blk / `558` kd / `32` keep), `L27` (`92` / `571`), `L28` (`105` / `742` / `28` keep), `L29` (`131` / `804`), **`L30 Lift Bridge`** (`161` blk / `623` kd / `28` keep / `13` mat / `30` TNT).
+- **Lô 7 (`L31–L36` — rất nặng, chưa từng đo `SetPass`/`Phys.Sim`/`loadMs`):**
+  - **`L31 Star Dome`:** **`295` blocks, `1,784` decor** (cao nhất toàn game, vượt cả `L05 Red Barn` `1,773`!).
+  - **`L35 Grand Stage`:** **`366` blocks** (nhiều khối nhất toàn game!), `664` decor, **`87` keep blocks**.
+  - **`L36 Harbour Crane`:** **`276` blocks, `1,346` decor**.
+- **Khoảng trống phủ màn hình của `unity/tools/bench/uxtour.cs`** (khớp mục *"Chưa chấm được"* ở `ux-20261221-2148.md` dòng 24): hiện chụp `27` ảnh nhưng thiếu **`7` trạng thái người chơi thật**: `Map`, `Settings`, `Pause`, `L1 FTUE (Tutor spotlight)`, `Lose Rescue trang 2`, `Mock Checkout / Restore`, và `Shop L31+ đủ 3 booster`.
+
+### 2.4. Checklist đo Unity MCP ở lượt `GO ROLE=build` (R&D #2/2 — ~10 phút, `0` sửa code/asset)
+1. **Đo `L26–L36` (`L28, L30, L31, L35, L36` + mốc `L19/L20`)** trong Play Mode `Phone 1080×1920` sau `U-105` + `U-90`: ghi `loadMs`, `Plan SP/DC/Tris`, `Peak Phys.Sim / Render / SP / FxP / GC`, khung Plan `x/y` (`0.05–0.95` / `0.10–0.90`).
+2. **Đo thực tế 2 lỗi `Tutor`** (L1 + L9 với `Save.D.rm = true` và lặp 4 lần `Tutor.Make()`): ghi chính xác `Delta Texture2D / Sprite` và độ lệch scale/pos của `ring`/`hand` dưới Reduce Motion.
+3. **Đo thực tế kích thước `pt` trên màn `1080×1920` & `1320×2868`** cho `12` nút `< 44 pt` ở §2.2 + chụp ảnh `Map`, `Settings`, `Pause`, `L1 FTUE` (lưu `unity/mac-shots/rd-20261221/` hoặc `rd-20261222/`).
+4. **Xuất báo cáo** `unity/.loop/reports/research-<YYYYMMDD-HHMM>.md` + đề xuất **`≤ 3` việc `proposed`** vào `QUEUE.md` (1: sửa rò `Tutor.RingTex` + Reduce Motion `Tutor.Update` [Gemini]; 2: chuẩn hoá chạm `≥ 44 pt` cho 12 nút & `Restore Purchases` [Gemini]; 3: mở rộng `uxtour.cs` phủ 7 màn thiếu [Claude] hoặc tối ưu điểm nóng `L31/L35/L36` nếu đo thấy `SP > 100` hoặc `Phys.Sim > 6 ms`), khôi phục Save gốc nguyên vẹn từng byte.
+
+## 3. Bảng thiếu hụt chơi bù **`U-141`** (tính từ `unity/.loop/metrics/runs.csv` — phục vụ các lượt `GO ROLE=test`, tối đa ~20 lượt/lượt)
+- **Tổng thiếu trên `L1–L30`:** **`107` lượt** (lưu ý thêm: `L14` trong `runs.csv` có `9` lượt cũ nhưng `U-141` yêu cầu **10 lượt mới trên `L14 v2`**: `4 moi / 3 thuong / 3 gioi`).
+- **Ưu tiên #1 (0/10 hoặc bản mới):** `L14 v2` (`0/10` bản mới: cần `4 moi / 3 thuong / 3 gioi`), `L28` (`0/10`: `4/3/3`), `L30` (`0/10`: `4/3/3`).
+- **Ưu tiên #2 (thiếu 7/màn, mới có 3 `thuong`):** `L10`, `L11`, `L06`, `L07`, `L08`, `L09`, `L15` (mỗi màn cần `4 moi / 3 gioi`).
+- **Ưu tiên #3 (thiếu 4/màn, mới có 6 `thuong`):** `L01`, `L03`, `L04`, `L05`, `L12`, `L13` (mỗi màn cần `2 moi / 2 gioi`).
+- **Ưu tiên #4 (thiếu 1/màn, đã có 9):** `L02` (`1 moi / 7 thuong / 1 gioi` → `1 moi`), `L16–L19`, `L21–L27`, `L29` (`3/3/3` → mỗi màn `1 moi`).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-21 21:46 (`wt-gemini`, đã đồng bộ `cg-good-20261221-213540-27824-19835` & chuẩn bị sẵn **`U-90`** nén texture mobile ASTC + mipmap 3D, Roslyn `-warnaserror` `TYPECHECK OK`, **chưa chạy trong Unity**)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-213540-27824-19835`** (`738ab952`, gồm `U-150` + `U-105` + `U-38` PASS `test-20261221-2136.md`) vào `wt-gemini`. KHÔNG merge `ws-unity` trực tiếp vì Claude đang chạy lượt build mới.
+- Chỉ chuẩn bị đúng **`1` mã `U-90`** (việc `ready` duy nhất còn lại cho lượt build của Gemini, trên **`Assets/Editor/CityBlastAssetPipeline.cs`**) + sửa nhỏ lỗi trong suốt lỗ quai rương **`Assets/Resources/UI/chest-steel-lid.png`** theo lưu ý #2 của Claude ở `test-20261221-2136.md` (`0` xung đột với mọi việc Claude đang làm, `0` `.meta` mới).
+
+## 2. Đã chuẩn bị trong `wt-gemini` cho **`U-90` (Tối ưu nén texture & mipmap cho build di động iOS/Android `U-84`)** & sửa nhỏ `chest-steel-lid.png`
+- **`unity/CityBlastU/Assets/Resources/UI/chest-steel-lid.png` (lưu ý #2 `test-20261221-2136.md`):** khoét trong suốt `3,181` pixel trắng đặc bên trong lỗ quai nắp rương (`x=[193..319], y=[145..172]`) kèm khử viền trắng & làm mượt alpha mép (`ring1/ring2`), đã kiểm ảnh ghép trước/sau trên nền tối `#0C182B` (0 viền trắng, giữ nguyên `.meta`).
+- **`unity/CityBlastU/Assets/Editor/CityBlastAssetPipeline.cs`:**
+  1. **Mở rộng `Is3DTexture()` thêm `la-atlas.png`** (đủ trọn bộ `tx-*` + `la-atlas.png` + `la-sand.png` + `la-skyline.png` = `14` texture 3D): bật `textureType = Default`, `mipmapEnabled = true`, `filterMode = Trilinear`, `anisoLevel = 4` (`tx-road = 8` khớp `CityBackdrop.cs:181`), `alphaIsTransparency = true` cho `la-skyline` & `la-atlas`. Riêng `la-atlas.png` bật **`mipMapsPreserveCoverage = true`** với **`alphaTestReferenceValue = 0.35f`** (khớp `_Cutoff = 0.35` của `BackdropPropSprite.shader`) và giữ **`wrapMode = Clamp`** chống bleed ô atlas; `la-skyline` giữ `Repeat U / Clamp V`; `tx-road` giữ `Clamp U / Repeat V`.
+  2. **Thêm Platform Override iOS (`"iPhone"`) & Android (`"Android"`)** (`overridden = true`, `CompressedHQ`, `compressionQuality = 100`, `crunchedCompression = false`, `allowsAlphaSplitting = false`, `androidETC2FallbackOverride = Quality32Bit`):
+     - **`ASTC_6x6` (`37` tệp, `54.12 → 6.67 MB`):** toàn bộ ảnh nền/thẻ/minh hoạ/logo/rương/3D `≥ 256 px` (`ui-shop-bg 1320×2868`, `map-coastal-bg`, `e1-plate`, `la-atlas/skyline/sand`, 10 `tx-* 512×512`, `studio-*`, `logo-city-blast`, `card-*`, `Cards/art-*`, `chest-steel-*`, `offer-*-hero`, `fx-sunburst-rays`, `hm-avatar-v3`, `ui-glow-red-soft`).
+     - **`ASTC_4x4` (`96` tệp, `18.20 → 4.58 MB`):** toàn bộ chrome 9-slice (`border != 0`, giữ sắc nét viền SDF kể cả 13 sprite 2× HD `U-121b`), icon/badge/node (`ic-*`, `ui-ic-*`, `ui-node-*`, `ui-badge-*`, `btn-round`), và mọi texture `< 256 px` (gồm `tx-road 192×240`).
+     - **Giữ nguyên Desktop/Editor sắc nét** (`UI` sprites vẫn `Uncompressed` trên Default/Standalone) và **giữ `AppIcon` (`Assets/AppIcon/CityBlastAppIcon.png`) `Uncompressed`, không override iOS/Android** đúng chuẩn `U-140`.
+     - **Tổng ước tính VRAM/bundle mobile trên `133` PNG còn lại sau `U-38` + `U-121b`:** **`72.32 MB` RGBA32 → `11.24 MB` ASTC (`−84.5 %`, tiết kiệm `61.08 MB`)**.
+  3. Thêm hàm kiểm tự động **`CityBlastAssetPipeline.AuditMobileTextureSettings()`** (`CityBlast/Audit Mobile Texture Compression (U-90)`) in rõ số tệp 3D (`mip`, `aniso>=4`), số override `iOS`/`Android`, tỷ lệ `ASTC_6x6`/`ASTC_4x4`, dung lượng `RGBA32 → ASTC`, và cờ `appIconClean`.
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (`U-90`)
+1. **Trong 10 phút đầu:** `refresh_unity` → kiểm Console `0` lỗi / `0` cảnh báo.
+2. **Chạy reimport & kiểm toán `U-90`:**
+   - Gọi `CityBlast.EditorTools.CityBlastAssetPipeline.ReimportAllAssets()` (cập nhật `.meta` cho cả `133` texture trong `Assets/Resources/{UI,Home,Cards}/` — lưu ý chỉ commit `.meta` trong vùng `ART`!).
+   - Gọi `CityBlast.EditorTools.CityBlastAssetPipeline.AuditMobileTextureSettings()` → xác nhận `bad=0`, `3D=14 (mip=14/14, aniso>=4=14/14)`, `iOS=133/133`, `Android=133/133`, `appIconClean=True`, `RGBA32 → ASTC` giảm ~`84.5 %`.
+   - Kiểm tra riêng `la-atlas.png.meta` (`textureType: 0`, `enableMipMap: 1`, `mipMapsPreserveCoverage: 1`, `aniso: 4`, `wrapU/V: 1`).
+3. **Kiểm hình ảnh & hồi quy (`Phone 1080×1920`):**
+   - Chụp ảnh trước/sau vào `unity/mac-shots/u90/`: Home, Shop (`ui-shop-bg`), Map, L1, L5, L19 (xác nhận prop `la-atlas` không mất nét hay viền đen khi bật mipmap + `preserveCoverage`, 9-slice & icon không đổi độ nét ở `393 px`).
+   - Chạy hồi quy L1–L5 P+B thắng Đ1 (`%` không đổi), kiểm `0` lỗi / `0` cảnh báo Console, lưu báo cáo `reports/research-20261221-u90.md`.
+4. Cập nhật `QUEUE.md` (`U-90` → `awaiting test`), ghi `handoff.md`, commit (`git add <file cụ thể>`) và chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 21:33 (`U-150` + `U-105` + `U-38` hoàn tất kiểm Unity & bàn giao — đã PASS `cg-good-20261221-213540-27824-19835`)
 
 - **Đã kiểm & chốt trong Unity (`3/3` mã U, `0` lỗi Console, `0` cảnh báo mới, `14/14` shader sạch, `0` `.meta` mới, Save khớp byte-for-byte, đã thoát Play Mode):**
-  1. **`U-150` (`awaiting test`):** chạy mới trọn bộ `uxtour.cs` (`27` ảnh `mac-shots/uxtour/` `0` lỗi Console) + kiểm riêng 3 chạm `0/3 → 1/3 → 2/3 → 3/3` (`mac-shots/u150/`) & `SKIP ›`: rương đóng kín 100 % trước 5/5 & tại `0/3`, ẩn sạch nền `"CLEARED!"` phía sau `"LEVEL CHEST!"`, khôi phục đầy đủ sau đóng lễ/SKIP, ví `240 → 260 → 360`.
-  2. **`U-105` (`awaiting test`):** trong lượt GO đã phát hiện `ConsolidateLevelMaterials` bản PREP còn `113 SP` trên L19/L20 → nâng cấp thêm chia sẻ 1 `Material` GPU-instanced theo texture + `MaterialPropertyBlock` `_Color` cho toàn bộ mảnh decor `kr != m.mr` (`CityBackdrop.cs`, giữ 100 % RGB gốc & sửa `RendererBaseColor` cho `ApplyTierToMemberRenderers`/`SyncStructuralDamage`). Đo lại sạch: **`Delta Mat/Mesh/Tex2D/PhysMat/GO = 0`** sau 10 lượt nạp; `CityBackdrop` `MR 63→12`, `tris 38,036→12,546` (−67 %); **L19 Plan `SP 204→69`**, **L20 Plan `SP 176→70` / Peak `209→95`**, **L5 `SP 38`**, **L10 `SP 48`**, `Camera.Render` giảm `−51 % đến −68 %`.
-  3. **`U-38` (`awaiting test`):** xác nhận `0` ô trắng thiếu sprite trên đủ 27 màn `uxtour/` + `Map` + `Settings`; hồi quy `L1–L5` `5/5` khung PASS & `5/5` P+B WIN Đ1 (`95.70–100.00 %`).
+  1. **`U-150` (PASS `test-20261221-2136.md`):** chạy mới trọn bộ `uxtour.cs` (`27` ảnh `mac-shots/uxtour/` `0` lỗi Console) + kiểm riêng 3 chạm `0/3 → 1/3 → 2/3 → 3/3` (`mac-shots/u150/`) & `SKIP ›`: rương đóng kín 100 % trước 5/5 & tại `0/3`, ẩn sạch nền `"CLEARED!"` phía sau `"LEVEL CHEST!"`, khôi phục đầy đủ sau đóng lễ/SKIP, ví `240 → 260 → 360`.
+  2. **`U-105` (PASS `test-20261221-2136.md`):** trong lượt GO đã phát hiện `ConsolidateLevelMaterials` bản PREP còn `113 SP` trên L19/L20 → nâng cấp thêm chia sẻ 1 `Material` GPU-instanced theo texture + `MaterialPropertyBlock` `_Color` cho toàn bộ mảnh decor `kr != m.mr` (`CityBackdrop.cs`, giữ 100 % RGB gốc & sửa `RendererBaseColor` cho `ApplyTierToMemberRenderers`/`SyncStructuralDamage`). Đo lại sạch: **`Delta Mat/Mesh/Tex2D/PhysMat/GO = 0`** sau 10 lượt nạp; `CityBackdrop` `MR 63→12`, `tris 38,036→12,546` (−67 %); **L19 Plan `SP 204→69`**, **L20 Plan `SP 176→70` / Peak `209→95`**, **L5 `SP 38`**, **L10 `SP 48`**, `Camera.Render` giảm `−51 % đến −68 %`.
+  3. **`U-38` (PASS `test-20261221-2136.md`):** xác nhận `0` ô trắng thiếu sprite trên đủ 27 màn `uxtour/` + `Map` + `Settings`; hồi quy `L1–L5` `5/5` khung PASS & `5/5` P+B WIN Đ1 (`95.70–100.00 %`).
 - **Hồ sơ bàn giao:** `reports/research-20261221-u150-u105-u38.md`, `handoff.md`, `QUEUE.md`, `mac-shots/{uxtour,u150,u105}/`.
 
 ---
