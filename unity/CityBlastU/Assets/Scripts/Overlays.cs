@@ -1581,8 +1581,8 @@ namespace CityBlast
                 refreshRescueSlot?.Invoke();
             });
 
-            // U-135: OOPS before Lv.19 (before Safety Net unlocks) gives actionable tilt advice instead of generic/missing ftip
-            string shownTip = (isOops && levelN < 19) ? "Tip the tower away from the blue building." : ftip;
+            // U-135 / U-172: every OOPS (a blue building got hit) gives the blue-building tip; ftip is only for ending short of the target
+            string shownTip = isOops ? "Tip the tower away from the blue building." : ftip;
             // Warm coaching tip callout with lightbulb icon — multi-line wrap with dynamic height (U-77a)
             if (!string.IsNullOrEmpty(shownTip))
             {
