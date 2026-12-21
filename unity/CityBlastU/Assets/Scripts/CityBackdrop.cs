@@ -102,9 +102,18 @@ namespace CityBlast
         readonly Dictionary<string, Material> consolidatedMatCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Material> glassMatCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Texture2D> skinTexCache = new Dictionary<string, Texture2D>();
+        struct FragFacadeSpec
+        {
+            public string key;
+            public int style; // 1=GridTower, 2=RibbonTower, 3=TankShell, 4=SlitCrown, 5=GothicLancet, 6=PrecastSlab
+            public float winScale, ledgeScale, accent;
+            public Color winCol, ledgeCol, accentCol;
+        }
         readonly Dictionary<BlockData, Material> blockMatByData = new Dictionary<BlockData, Material>();
+        readonly Dictionary<BlockData, FragFacadeSpec> blockFragSpec = new Dictionary<BlockData, FragFacadeSpec>();
         readonly Dictionary<MeshRenderer, Color> instancedDecorColor = new Dictionary<MeshRenderer, Color>();
         readonly Dictionary<Material, Material> fragMatCache = new Dictionary<Material, Material>();
+        readonly Dictionary<string, Material> archFragMatCache = new Dictionary<string, Material>();
         readonly List<MeshRenderer> tmpSkinRends = new List<MeshRenderer>(16);
         readonly Dictionary<Member, float> layer7CrackApplied = new Dictionary<Member, float>();
         readonly Dictionary<Member, float> memberStructTier = new Dictionary<Member, float>();
@@ -254,6 +263,7 @@ namespace CityBlast
             LastTier3Count = 0;
             ClearSafetyNetMeshes();
             blockMatByData.Clear();
+            blockFragSpec.Clear();
             instancedDecorColor.Clear();
             memberStructTier.Clear();
             pendingSimSync = true;
@@ -310,7 +320,8 @@ namespace CityBlast
                 }
             }
 
-            // U-75: keep newly spawned fragments visually matched to their parent block's exact material/skin (0-frame lag, 100% instanced)
+            // U-75 / U-180: keep newly spawned fragments visually matched to their parent block's exact material/skin
+            // and apply architectural facade faces (windows/ledges on 1-2 exterior walls + ~20% darker rough concrete fractures)
             if (activeSim != null && activeSim.frags != null && activeSim.frags.Count > 0 && blockMatByData.Count > 0)
             {
                 var frags = activeSim.frags;
@@ -319,9 +330,13 @@ namespace CityBlast
                     var fr = frags[i];
                     if (fr == null || fr.mr == null || fr.d == null) continue;
                     if (!blockMatByData.TryGetValue(fr.d, out var parentMat) || parentMat == null) continue;
-                    var fMat = GetFragMat(parentMat);
+                    bool hasSpec = blockFragSpec.TryGetValue(fr.d, out var spec);
+                    var fMat = hasSpec ? GetArchFragMat(parentMat, spec) : GetFragMat(parentMat);
                     if (fr.mr.sharedMaterial != fMat)
+                    {
                         fr.mr.sharedMaterial = fMat;
+                        if (hasSpec) ApplyFragFaceMask(fr);
+                    }
                 }
             }
 
@@ -800,7 +815,11 @@ namespace CityBlast
             foreach (var kv in fragMatCache)
                 if (kv.Value != null) Destroy(kv.Value);
             fragMatCache.Clear();
+            foreach (var kv in archFragMatCache)
+                if (kv.Value != null) Destroy(kv.Value);
+            archFragMatCache.Clear();
             blockMatByData.Clear();
+            blockFragSpec.Clear();
             instancedDecorColor.Clear();
             activeSim = null;
             lastSimTail = null;
@@ -1610,6 +1629,7 @@ namespace CityBlast
         {
             activeSim = sim;
             blockMatByData.Clear();
+            blockFragSpec.Clear();
             instancedDecorColor.Clear();
             layer7CrackApplied.Clear();
             if (sim == null || sim.L == null || sim.blocks == null) return;
@@ -4260,7 +4280,61 @@ namespace CityBlast
 
                 // Always remember each block's final rendered material so its fragments keep the exact same texture/skin
                 if (m.d != null && m.mr.sharedMaterial != null)
+                {
                     blockMatByData[m.d] = m.mr.sharedMaterial;
+                    // U-180: Register architectural fragment facade spec (L28 verified first, then L20, L26, L27, L29)
+                    if (!m.keep && !m.prop && !m.def.glass)
+                    {
+                        string bid = m.d.bid ?? "";
+                        if (isTankFarm)
+                        {
+                            if (k == "g7uPtCore")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L28_P", style = 1, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x32, 0x4E, 0x6A), ledgeCol = Hex32(0xE2, 0xE5, 0xEA), accentCol = Hex32(0x47, 0x55, 0x69) };
+                            else if (k == "g7uTkCoreL" || k == "g7uTkCore")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L28_TK", style = 3, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x47, 0x55, 0x69), ledgeCol = Hex32(0xE6, 0xEC, 0xF2), accentCol = Hex32(0x52, 0x61, 0x73) };
+                            else if (k == "a1mdC" || k == "concrete")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L28_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x47, 0x55, 0x69), ledgeCol = Hex32(0xD8, 0xDC, 0xE2), accentCol = Hex32(0x5A, 0x66, 0x74) };
+                        }
+                        else if (isHarbourControl)
+                        {
+                            if (k == "g7uPtCore" && m.d.p.y >= 46f)
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L26_CAB", style = 1, winScale = 0.92f, ledgeScale = 1.15f, accent = 2.0f, winCol = Hex32(0x28, 0x8E, 0xC8), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0x48, 0x5B, 0x6E) };
+                            else if (k == "g7uPtCore")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L26_H", style = 1, winScale = 0.95f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x36, 0x68, 0x8C), ledgeCol = Hex32(0xE8, 0xEE, 0xF5), accentCol = Hex32(0x48, 0x5B, 0x6E) };
+                            else if (k == "g7uGwWall" || (bid == "K1" || bid == "K2") && (k == "bkw" || k == "a1mdB"))
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L26_K", style = 1, winScale = 1.35f, ledgeScale = 1.20f, accent = 0f, winCol = Hex32(0x3E, 0x62, 0x7D), ledgeCol = Hex32(0xEA, 0xE6, 0xDC), accentCol = Hex32(0x58, 0x66, 0x74) };
+                            else if (k == "a1mdC" || k == "concrete")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L26_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x36, 0x62, 0x80), ledgeCol = Hex32(0xE2, 0xE8, 0xF0), accentCol = Hex32(0x48, 0x5B, 0x6E) };
+                        }
+                        else if (isCrownExchange)
+                        {
+                            if (k == "g7uXcCrown")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L27_CRN", style = 4, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x26, 0x3E, 0x56), ledgeCol = Hex32(0xE5, 0xE7, 0xEB), accentCol = Hex32(0x5A, 0x69, 0x7B) };
+                            else if (k == "g7uPtCore" && bid == "A")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L27_A", style = 1, winScale = 0.96f, ledgeScale = 0.96f, accent = 0f, winCol = Hex32(0x38, 0x5B, 0x78), ledgeCol = Hex32(0xD8, 0xE0, 0xE8), accentCol = Hex32(0x5A, 0x69, 0x7B) };
+                            else if (k == "g7uPtCore")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L27_X", style = 1, winScale = 0.96f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x32, 0x53, 0x70), ledgeCol = Hex32(0xE8, 0xE5, 0xDE), accentCol = Hex32(0x5A, 0x69, 0x7B) };
+                            else if (k == "a1mdC" || k == "concrete")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L27_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x34, 0x51, 0x6A), ledgeCol = Hex32(0xDC, 0xE0, 0xE6), accentCol = Hex32(0x5A, 0x69, 0x7B) };
+                        }
+                        else if (isCarParkTower)
+                        {
+                            if (k == "g7uPtCore")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L29_O", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2C, 0x4A, 0x64), ledgeCol = Hex32(0xEE, 0xF2, 0xF6), accentCol = Hex32(0x5B, 0x69, 0x78) };
+                            else if (k == "a1mdC" || k == "concrete" || k == "a1mdB")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L29_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2E, 0x47, 0x5C), ledgeCol = Hex32(0xE8, 0xEC, 0xF2), accentCol = Hex32(0x64, 0x72, 0x82) };
+                        }
+                        else if (isTwinSpireMinster)
+                        {
+                            if (k == "g7uCsCore")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L20_W", style = 5, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2B, 0x54, 0x82), ledgeCol = Hex32(0xF0, 0xE8, 0xD6), accentCol = Hex32(0x4A, 0x47, 0x43) };
+                            else if (k == "g7uCsHead")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L20_H", style = 5, winScale = 0.92f, ledgeScale = 0.95f, accent = 1.0f, winCol = Hex32(0x4A, 0x47, 0x43), ledgeCol = Hex32(0xEE, 0xE6, 0xD4), accentCol = Hex32(0x46, 0x54, 0x66) };
+                            else if (k == "a1mdC" || k == "concrete")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L20_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2B, 0x50, 0x7A), ledgeCol = Hex32(0xE8, 0xDF, 0xCB), accentCol = Hex32(0x52, 0x4E, 0x46) };
+                        }
+                    }
+                }
             }
 
             // U-95: Upgrade framed window panes on main buildings to reflective architectural glass & register window blocks with Fx
@@ -4475,6 +4549,43 @@ namespace CityBlast
             };
             fragMatCache[parentMat] = m;
             return m;
+        }
+
+        // U-180: Cached GPU-instanced fragment material carrying procedural exterior facade details (windows/ledges) on 1-2 faces & ~20% darker rough concrete on fracture faces
+        Material GetArchFragMat(Material parentMat, FragFacadeSpec spec)
+        {
+            if (parentMat == null) return null;
+            Color32 pc = parentMat.color;
+            string cacheKey = spec.key + "_" + pc.r + "_" + pc.g + "_" + pc.b;
+            if (archFragMatCache.TryGetValue(cacheKey, out var cached) && cached != null) return cached;
+            var m = new Material(parentMat) { enableInstancing = true };
+            m.SetVector("_FragFacade", new Vector4(spec.style, spec.winScale, spec.ledgeScale, spec.accent));
+            m.SetColor("_FragWinCol", spec.winCol);
+            m.SetColor("_FragLedgeCol", spec.ledgeCol);
+            m.SetColor("_FragAccentCol", spec.accentCol);
+            archFragMatCache[cacheKey] = m;
+            return m;
+        }
+
+        // Pick 1-2 exterior vertical side faces (+X/-X and/or +Z/-Z) deterministically from fragment offset inside its parent block
+        void ApplyFragFaceMask(Member fr)
+        {
+            if (fr == null || fr.mr == null || fr.d == null) return;
+            Vector3 loc = Quaternion.Inverse(fr.d.q) * (fr.spawn - fr.d.p);
+            int xBit = loc.x >= 0f ? 1 : 2;
+            int zBit = loc.z >= 0f ? 4 : 8;
+            int mask;
+            // Thin chunks or ~30% interior slices keep 1 exterior wall face; corner chunks keep 2 adjacent exterior wall faces
+            float wx = fr.half.x * 2f, wz = fr.half.z * 2f;
+            int h = Mathf.Abs(Mathf.RoundToInt(fr.spawn.x * 37f + fr.spawn.y * 17f + fr.spawn.z * 53f)) % 10;
+            if (wx < 1.15f && wz >= 1.15f) mask = xBit;
+            else if (wz < 1.15f && wx >= 1.15f) mask = zBit;
+            else if (h < 2) mask = (wx >= wz) ? zBit : xBit;
+            else mask = xBit | zBit;
+            if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+            fr.mr.GetPropertyBlock(crackMpb);
+            crackMpb.SetFloat("_FragFace", mask);
+            fr.mr.SetPropertyBlock(crackMpb);
         }
 
         // Visual-only fix for wall-mounted "kd cyl" arch heads exported unrotated (localRotation = identity) at half + diameter/2,
