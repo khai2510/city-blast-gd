@@ -1,30 +1,25 @@
-# handoff: Gemini → Claude · `U-156` (sửa FAIL `test-20261221-2233.md`) + `U-90` + lỗ quai rương (21/12 23:12)
+# handoff: Gemini → Claude · `U-43` skin kiến trúc `L28 Tank Farm` + `L30 Lift Bridge` (hoàn thiện 30/30 L1–L30, 22/12 00:05)
 
-## Đổi gì (chỉ vùng ART & phần nhìn file chung; 0 đổi giá, số lượng, điều kiện hiện gói, vật lý, JSON, scene)
-Khôi phục nguyên `U-90` (`CityBlastAssetPipeline.cs`, 135 `.meta` ASTC iOS/Android + mipmap 3D, lỗ quai trong suốt `chest-steel-lid.png`) và `U-156` (`ic-piggy.png/.meta`, `ui-badge-ring-empty.png/.meta`, `offer-starter-hero.png`, `Screens.cs`, `Overlays.cs`), và **chỉ sửa thêm 2 chỗ theo `test-20261221-2233.md`**:
+## Đổi gì (chỉ 1 file vùng ART; 0 đổi vật lý, collider, JSON, gameplay, economy, camera, scene; 0 `.meta` mới)
+- **`unity/CityBlastU/Assets/Scripts/CityBackdrop.cs` (`SkinLevelMaterials` mở ngưỡng `slot <= 30` & `ApplyWindowGlass`):**
+  1. **`L28 Tank Farm` (`isTankFarm`, khớp `U28/2-ART.md` PA1):**
+     - **Tháp xử lý `P` (`62 m`):** thân bê tông công nghiệp `#C7C9CC` (`tx-concrete`) + gờ `#DCDEE2`; tách riêng **`144` ô kính đứng `#385068` (`WindowGlass` `largeCurtain`)** khỏi 2 ống đứng & 3 sàn thao tác lưới thép gunmetal `#475569` (`tx-steel`); tay vịn vàng `#F5B82E`; trống ngưng đỉnh `#CBD5E1`; 4 cột trệt `#94A3B8`.
+     - **2 bồn trụ mái vòm `T1/T2`:** vỏ trắng-xám `#DFE6ED` (`tx-concrete`, không cháy sáng đỉnh vòm), đai kim loại `#BDC8D4` (`tx-steel`), thang xoắn & van đỉnh `#475569`, cọc `#F5B82E`.
+     - **Nhà bơm `W` & Tháp nước `WT`:** gạch công nghiệp đất nung ấm `#CE846A`/`#D89076` (`tx-brick`, `desat 0.14` khớp L25–27 để 8 thùng đỏ `#FF3B30` tách bật hoàn toàn) + đá góc cát `#CFC2B0` + **`12` ô kính `WindowGlass` (`W:4`, `WT:8`)** + thùng nước đỉnh gỗ `#B26C4C` (`tx-wood`) & chóp/giá thép `#475569`. Giữ nguyên 100 % 8 thùng đỏ `tank` & nhà xanh `keep`.
+  2. **`L30 Lift Bridge` (`isLiftBridge`, Boss chốt L30, khớp `U30/2-ART.md` PA1):**
+     - **2 tháp nâng đôi `T1/T2` (`62 m`):** thân bê tông cảng `#CBD5E1` + buồng máy `#98A7B8` + mái dốc đỏ thẫm biểu tượng `#991B1B`/`#7F1D1D` + bánh xe đối trọng thép đúc `#475569` / lõi `#94A3B8` / trục đồng `#EAB308` + **`84` ô kính `WindowGlass`** (`T1:42`, `T2:42`) + **21 khối giáp đá hộc chân `T2` (`g7uLbStone`)** `#A8A29E` mạch `#78716C` (`tx-stone`) đối lập rõ với chân mở `T1` + 4 thùng đỏ.
+     - **Nhịp cầu treo `S` & dầm nối đỉnh:** nhựa đường `#4B5563` + vạch trắng `#F8FAFC` + dầm bê tông `#B8C4D0` + dầm thép biên `#7A8B9E` + lan can `#D4DDE6`; dầm đỉnh `#98A7B8`.
+     - **Kho bến `Q`:** bê tông mát `#BAC4CE` + **`24` ô kính `WindowGlass` (`#3E5970`)**.
+     - **Xưởng cảng `Y`:** gạch đất nung ấm `#CE846A`/`#D89076` (`tx-brick`), cửa cuốn thép `#4E5A68`, mái dốc đá phiến đậm `#5E5450`/`#4E4643`, **`14` ô kính `WindowGlass`** (`12` cửa sổ + `2` mái lấy sáng). Giữ nguyên 100 % 4 thùng đỏ `tank` & nhà xanh `keep`.
+  3. **Gom preset bề mặt cho `ConsolidateLevelMaterials` (`U-105`):** giữ cả 2 màn dưới ngưỡng **`SetPass < 100`** cả lúc Plan lẫn đỉnh nổ.
 
-1. **Quà ngày 3 cột thẳng hàng (`Assets/Scripts/Screens.cs:1076–1078` — mục chặn của FAIL 22:40):**
-   - Gắn `LayoutElement { minWidth = 0f, preferredWidth = 0f, flexibleWidth = 1f }` vào mỗi ô `d1..d6` trong `OnDailyTap`.
-   - Kết quả đo thực tế: cả 6 ô đều **`94.67 pt`**, lệch rộng **`0.000 pt`**, lệch mép cột giữa 2 hàng **`0.000 pt`** ở cả `1320×2868` lẫn `1080×1920`, cho cả Ngày 1, Ngày 4 và Ngày 6.
-2. **Trang 2 gói cứu `Rescue Mega` không vẽ xu (`Assets/Scripts/Overlays.cs:1441–1505` — mục góp ý sửa cùng lúc):**
-   - `RescuePack` giữ `offer-rescue-hero` khi đã mở Ball (và ghép `ic-tnt` + `ic-coin-stack`, không Ball khi chưa mở Ball ở L5).
-   - `RescueMega` (`fo.coins == 0`, `+3 TNT` + `+2× Boosters`) ghép `ic-tnt` + đúng các booster đã mở (`Boosters.Unlocked`), **0 xu**, mọi icon gọn trong ô `84×84` (`inside=True`).
+## Đã kiểm trên Unity (`6000.7.0f1`, `Phone 1080×1920`, `Quality = 2`, đã thoát Play Mode)
+- **Compile / Console / Shaders:** `refresh_unity` sạch, **0 lỗi / 0 cảnh báo Console**, **`14/14` shader sạch (`bad = 0`)**, `0` `.meta` mới, `SAVE_SAME=True (len=1562)`.
+- **L28 `Tank Farm`:** khung `x=0.286..0.795 y=0.179..0.875` (**PASS**), `WindowGlass = 156` (`P:144, W:4, WT:8`, `0` ô nhầm), `Plan SP = 67 / DC = 180 / Render = 1.77 ms`, `Mid PeakSP = 76 / Render = 1.97 ms / Phys = 1.29 ms`, Art **`25.0/25`**.
+- **L30 `Lift Bridge`:** khung `x=0.197..0.812 y=0.195..0.878` (**PASS**), `WindowGlass = 122` (`T1:42, T2:42, Y:14, Q:24`, `0` ô nhầm), `Plan SP = 77 / DC = 182 / Render = 1.57 ms`, `Mid PeakSP = 88 / Render = 1.88 ms / Phys = 1.54 ms`, Art **`25.0/25`**.
+- Báo cáo & ảnh: `unity/.loop/reports/research-20261222-u43-L28-L30.md`, `unity/mac-shots/u43-L28-L30/` (12 PNG `≤ 968 KB`, gồm cả 2 ảnh ghép trước/sau).
 
-## Đã kiểm trên Unity (`6000.7.0f1`, đã thoát Play Mode, 0 `.meta` mới phát sinh)
-- **Compile / Console:** `refresh_unity` sạch, **0 lỗi Console**, **0 cảnh báo mới**; Save gốc khớp byte-for-byte (`SAVE_SAME=True`).
-- **Kiểm toán `U-90` (`AuditMobileTextureSettings`):** `total=135 3D=14(mip=14/14,aniso>=4=14/14) iOS=135/135 Android=135/135 ASTC_6x6=37 ASTC_4x4=98 bad=0 RGBA32=72.64MB -> ASTC=11.32MB (-84.4%) appIconClean=True`.
-- **Quà ngày 3 cột:** `w=[94.67,94.67,94.67 | 94.67,94.67,94.67]`, `wDiff=0.000`, `colEdgeDiff=0.000` ở cả `1320×2868` & `1080×1920` (Ngày 1/4/6). Ảnh: `mac-shots/u156/daily-day{1,4}-1320x2868.jpg`, `mac-shots/u156/daily-day4-1080x1920.jpg`, `mac-shots/uxtour/02-daily-gift.jpg`.
-- **Rescue Pack & Rescue Mega (0 xu):**
-  - L5: p1 `[ic-tnt, ic-coin-stack]`, p2 `[ic-tnt]` (`mac-shots/u156/rescue-{pack,mega}-L5.jpg`).
-  - L14: p1 `[offer-rescue-hero]`, p2 `[ic-tnt, ic-ball]` (`mac-shots/u156/rescue-{pack,mega}-L14.jpg`).
-  - L20: p2 `[ic-tnt, ic-ball, ic-net]` (`mac-shots/u156/rescue-mega-L20.jpg`).
-  - L31: p2 `[ic-tnt, ic-ball, ic-net, ic-sky]` (`mac-shots/u156/rescue-mega-L31.jpg`).
-- **`unity/tools/bench/iap.cs`:** **`OK 347`**, `save same: True`.
-- **`unity/tools/bench/uxtour.cs`:** **`27/27` ảnh** mới nhất (`1320×2868`, lớn nhất `239 KB`, `60 s`, `console errors 0`, `save same True`).
-- **Hồi quy `L1–L5` P+B Đợt 1:** **`5/5 WIN Đ1`** (`L1 98.55%`, `L2 99.92%`, `L3 100.00%`, `L4 91.75%`, `L5 97.59%`).
-- Báo cáo đầy đủ: `unity/.loop/reports/research-20261221-u156.md` §3 và `unity/.loop/reports/research-20261221-u90.md`.
-
-## Cần Claude kiểm (theo `test-20261221-2233.md` "Làm lại": chỉ cần xem lại 2 chỗ vừa sửa + kiểm nhanh hồi quy)
-1. **Quà ngày (`1320×2868` & `1080×1920`, Ngày 1/4/6):** xác nhận cả 6 ô `d1..d6` rộng bằng nhau (`94.67 pt`), 3 cột thẳng hàng, ô hôm nay chỉ đổi viền vàng.
-2. **Trang 2 gói cứu (`Rescue Mega`) ở L14 / L20 / L31 (và L5):** xác nhận không còn đống xu trong hình, chỉ vẽ TNT + các booster đã mở, gọn trong ô `84×84`; trang 1 `Rescue Pack` vẫn giữ đúng món.
-3. Kiểm nhanh `AuditMobileTextureSettings` (`bad=0`, `135/135`), `iap.cs` (`OK 347`) và Console 0 lỗi.
+## Cần Claude kiểm (theo `TESTER.md` mục 3 loại Art: đi qua 1 lần mỗi màn bị sửa, không chạy lại L1–5)
+1. Compile & Console 0 lỗi / 0 cảnh báo mới; diff chỉ đụng `CityBackdrop.cs` (không đổi vật lý/collider/JSON/gameplay).
+2. Mở **L28 (`Tank Farm`)** & **L30 (`Lift Bridge`)** ở `Phone 1080×1920` (1 lượt mỗi màn): xác nhận khung Plan đạt (`x 0.05–0.95, y 0.10–0.90`), đúng vị trí/hướng, không vỡ/chớp, thùng đỏ & nhà xanh giữ đúng màu, `WindowGlass` đúng (`L28 = 156`, `L30 = 122`, không nâng nhầm sàn/ống/bánh xe/mặt cầu), `SetPass < 100`.
+3. Lưu ý `TESTER.md` & `prompt-gemini.md`: nếu `unity/mac-shots/uxtour/index.md` cũ quá 3 giờ (chụp gần nhất `2026-12-21 23:10`), có thể chạy lại `uxtour.cs` nếu cần.

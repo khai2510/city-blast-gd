@@ -2249,20 +2249,20 @@ namespace CityBlast
                 else if (isTankFarm && m.def.hide && k == "g7uPtCore")
                 {
                     // L28 Tank Farm (P 62 m industrial process tower, U-43, U28/2-ART.md): weathered industrial concrete shaft (#C7C9CC) + crisp precast ledges (#DCDEE2) + gunmetal steel catwalks & vertical standpipes (#475569) + safety-yellow railings (#F5B82E) + reflective vertical shaft windows (#385068 -> WindowGlass)
-                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xC7, 0xC9, 0xCC), 0.88f, 0.56f, 0.04f);
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xC7, 0xC9, 0xCC), 0.88f, 0.56f, 0.05f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0xE6, 0xE7), 0.04f, Hex32(0xC7, 0xC9, 0xCC), 0.56f, 0.04f, "tx-concrete", 0.88f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xEF, 0xF0), 0.04f, Hex32(0xDC, 0xDE, 0xE2), 0.58f, 0.05f, "tx-concrete", 0.90f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.04f, Hex32(0x7B, 0x88, 0x98), 0.56f, 0.26f, "tx-steel", 0.75f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xCE, 0x3B), 0.05f, Hex32(0xF5, 0xB8, 0x2E), 0.60f, 0.20f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDD, 0xD7), 0.04f, Hex32(0x7B, 0x86, 0x94), 0.56f, 0.12f, "tx-concrete", 0.85f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0xC2, 0xBC), 0.04f, Hex32(0x5E, 0x6B, 0x7A), 0.54f, 0.18f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE5, 0xE6, 0xE7), 0.04f, Hex32(0xC7, 0xC9, 0xCC), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xEE, 0xEF, 0xF0), 0.04f, Hex32(0xDC, 0xDE, 0xE2), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.04f, Hex32(0x7B, 0x88, 0x98), 0.56f, 0.22f, "tx-steel", 0.80f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xCE, 0x3B), 0.05f, Hex32(0xF5, 0xB8, 0x2E), -1f, 0.22f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDD, 0xD7), 0.04f, Hex32(0x7B, 0x86, 0x94), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC5, 0xC2, 0xBC), 0.04f, Hex32(0x5E, 0x6B, 0x7A), -1f, 0.22f);
                         // Separate tall vertical shaft glazing (#385068 -> WindowGlass) from horizontal catwalk gratings & vertical standpipes (#475569 gunmetal steel), and rooftop condenser drum from parapet trim
-                        var steelMat = GetSkinMat("tx-steel", Hex32(0x47, 0x55, 0x69), 0.78f, 0.54f, 0.24f);
+                        var steelMat = GetSkinMat("tx-steel", Hex32(0x47, 0x55, 0x69), 0.80f, 0.56f, 0.22f);
                         var bayGlassMat = GetSkinMat(null, Hex32(0x38, 0x50, 0x68), 0f, -1f, 0.22f);
-                        var drumMat = GetSkinMat("tx-steel", Hex32(0xCB, 0xD5, 0xE1), 0.80f, 0.58f, 0.24f);
-                        var roofTrimMat = GetSkinMat(null, Hex32(0xAE, 0xB8, 0xC4), 0f, -1f, 0.14f);
+                        var drumMat = GetSkinMat("tx-steel", Hex32(0xCB, 0xD5, 0xE1), 0.80f, 0.56f, 0.22f);
+                        var roofTrimMat = GetSkinMat(null, Hex32(0xAE, 0xB8, 0xC4), 0f, -1f, 0.05f);
                         m.go.GetComponentsInChildren(true, tmpSkinRends);
                         for (int r = 0; r < tmpSkinRends.Count; r++)
                         {
@@ -2285,14 +2285,14 @@ namespace CityBlast
                 }
                 else if (isTankFarm && m.def.hide && (k == "g7uTkCoreL" || k == "g7uTkCore"))
                 {
-                    // L28 Tank Farm (T1 Ø10 m & T2 Ø9 m domed cylindrical fuel tanks, U-43, U28/2-ART.md): crisp off-white painted tank shells (#E8EDF2), metallic bolted seam rings (#C2CCD6), gunmetal spiral stairs & vents (#475569), safety-yellow stair posts (#F5B82E)
-                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xE8, 0xED, 0xF2), 0.92f, 0.60f, 0.14f);
+                    // L28 Tank Farm (T1 Ø10 m & T2 Ø9 m domed cylindrical fuel tanks, U-43, U28/2-ART.md): clean off-white industrial tank shells (#DFE6ED avoids sunlit highlight clipping on domes), metallic bolted seam rings (#BDC8D4), gunmetal spiral stairs & vents (#475569), safety-yellow stair posts (#F5B82E)
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xDF, 0xE6, 0xED), 0.88f, 0.56f, 0.05f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xF5, 0xF7, 0xF9), 0.04f, Hex32(0xE8, 0xED, 0xF2), 0.60f, 0.14f, "tx-concrete", 0.92f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0xE2, 0xE7), 0.04f, Hex32(0xC2, 0xCC, 0xD6), 0.58f, 0.18f, "tx-steel", 0.82f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0x90, 0x9C, 0xAC), 0.04f, Hex32(0x47, 0x55, 0x69), 0.54f, 0.24f, "tx-steel", 0.78f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xCE, 0x3B), 0.05f, Hex32(0xF5, 0xB8, 0x2E), 0.60f, 0.22f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF5, 0xF7, 0xF9), 0.04f, Hex32(0xDF, 0xE6, 0xED), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0xE2, 0xE7), 0.04f, Hex32(0xBD, 0xC8, 0xD4), 0.56f, 0.22f, "tx-steel", 0.80f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x90, 0x9C, 0xAC), 0.04f, Hex32(0x47, 0x55, 0x69), 0.56f, 0.22f, "tx-steel", 0.80f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xCE, 0x3B), 0.05f, Hex32(0xF5, 0xB8, 0x2E), -1f, 0.22f);
                     }
                 }
                 else if (isCarParkTower && m.def.hide && k == "g7uPtCore")
@@ -2315,22 +2315,22 @@ namespace CityBlast
                     if (bid == "T1" || bid == "T2")
                     {
                         // L30 Lift Bridge (T1 & T2 62 m twin harbour lift towers, U-43, U30/2-ART.md): harbour concrete shafts (#CBD5E1), structured machine house & corner ribs (#98A7B8), iconic deep crimson pitched roofs (#991B1B / #7F1D1D), cast-iron counterweight sheaves (#475569 + #94A3B8 hubs + #EAB308 brass axles), reflective harbour windows (#34516A & #2E475C -> WindowGlass)
-                        m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xCB, 0xD5, 0xE1), 0.88f, 0.58f, 0.04f);
+                        m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xCB, 0xD5, 0xE1), 0.88f, 0.56f, 0.05f);
                         if (m.go != null)
                         {
-                            RetintKdMatches(m.go, m.mr, Hex32(0xE7, 0xEC, 0xF1), 0.04f, Hex32(0xCB, 0xD5, 0xE1), 0.58f, 0.04f, "tx-concrete", 0.88f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0xC8, 0xD1, 0xDD), 0.04f, Hex32(0x98, 0xA7, 0xB8), 0.56f, 0.06f, "tx-concrete", 0.86f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0xCB, 0x5C, 0x5C), 0.05f, Hex32(0x99, 0x1B, 0x1B), 0.54f, 0.08f, "tx-stone", 0.62f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x5F, 0x5F), 0.05f, Hex32(0x7F, 0x1D, 0x1D), 0.52f, 0.08f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xE7, 0xEC, 0xF1), 0.04f, Hex32(0xCB, 0xD5, 0xE1), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xC8, 0xD1, 0xDD), 0.04f, Hex32(0x98, 0xA7, 0xB8), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xCB, 0x5C, 0x5C), 0.05f, Hex32(0x99, 0x1B, 0x1B), 0.56f, 0.05f, "tx-stone", 0.80f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x5F, 0x5F), 0.05f, Hex32(0x7F, 0x1D, 0x1D), -1f, 0.05f);
                             RetintKdMatches(m.go, m.mr, Hex32(0x8E, 0xAF, 0xC4), 0.04f, Hex32(0x34, 0x51, 0x6A), -1f, 0.22f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xCE, 0x3B), 0.05f, Hex32(0xEA, 0xB3, 0x08), 0.62f, 0.36f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.04f, Hex32(0x64, 0x74, 0x8B), 0.54f, 0.24f, "tx-steel", 0.78f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0x8D, 0x8D), 0.05f, Hex32(0xEF, 0x44, 0x44), 0.65f, 0.35f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xCE, 0x3B), 0.05f, Hex32(0xEA, 0xB3, 0x08), -1f, 0.22f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.04f, Hex32(0x64, 0x74, 0x8B), 0.56f, 0.22f, "tx-steel", 0.80f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0x8D, 0x8D), 0.05f, Hex32(0xEF, 0x44, 0x44), -1f, 0.22f);
                             // Separate counterweight sheaves/frames (#475569 cast iron) from machine-house window bands (#2E475C -> WindowGlass), and inner wheel hubs (#94A3B8 steel) from concrete cornices (#E5ECF2)
-                            var castIronMat = GetSkinMat("tx-steel", Hex32(0x47, 0x55, 0x69), 0.78f, 0.54f, 0.26f);
+                            var castIronMat = GetSkinMat("tx-steel", Hex32(0x47, 0x55, 0x69), 0.80f, 0.56f, 0.22f);
                             var mhGlassMat = GetSkinMat(null, Hex32(0x2E, 0x47, 0x5C), 0f, -1f, 0.22f);
-                            var wheelHubMat = GetSkinMat("tx-steel", Hex32(0x94, 0xA3, 0xB8), 0.78f, 0.56f, 0.24f);
-                            var corniceMat = GetSkinMat("tx-concrete", Hex32(0xE5, 0xEC, 0xF2), 0.90f, 0.60f, 0.05f);
+                            var wheelHubMat = GetSkinMat("tx-steel", Hex32(0x94, 0xA3, 0xB8), 0.80f, 0.56f, 0.22f);
+                            var corniceMat = GetSkinMat("tx-concrete", Hex32(0xE5, 0xEC, 0xF2), 0.88f, 0.56f, 0.05f);
                             m.go.GetComponentsInChildren(true, tmpSkinRends);
                             for (int r = 0; r < tmpSkinRends.Count; r++)
                             {
@@ -2354,30 +2354,30 @@ namespace CityBlast
                     else if (bid == "Q")
                     {
                         // L30 Lift Bridge (Q 15 m concrete quay warehouse, U-43, U30/2-ART.md): cool quay concrete (#BAC4CE), crisp precast trim (#DCE4EC), reflective warehouse glazing (#3E5970 -> WindowGlass largeCurtain)
-                        m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xBA, 0xC4, 0xCE), 0.88f, 0.56f, 0.04f);
+                        m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xBA, 0xC4, 0xCE), 0.88f, 0.56f, 0.05f);
                         if (m.go != null)
                         {
-                            RetintKdMatches(m.go, m.mr, Hex32(0xDE, 0xE3, 0xE8), 0.04f, Hex32(0xBA, 0xC4, 0xCE), 0.56f, 0.04f, "tx-concrete", 0.88f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEF, 0xF2), 0.04f, Hex32(0xDC, 0xE4, 0xEC), 0.58f, 0.05f, "tx-concrete", 0.90f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xDE, 0xE3, 0xE8), 0.04f, Hex32(0xBA, 0xC4, 0xCE), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEF, 0xF2), 0.04f, Hex32(0xDC, 0xE4, 0xEC), 0.56f, 0.05f, "tx-concrete", 0.88f);
                             RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0xD2, 0xD9), 0.04f, Hex32(0x9C, 0xA9, 0xB8), 0.56f, 0.05f, "tx-concrete", 0.88f);
                             RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.04f, Hex32(0x96, 0xA3, 0xB2), 0.56f, 0.05f, "tx-concrete", 0.88f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xE7, 0xEB), 0.04f, Hex32(0x84, 0x93, 0xA4), 0.56f, 0.16f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0xB4, 0xC3), 0.04f, Hex32(0x64, 0x74, 0x8B), 0.54f, 0.20f);
-                            RetintKdMatches(m.go, m.mr, Hex32(0x90, 0x9C, 0xAC), 0.04f, Hex32(0x3E, 0x59, 0x70), -1f, 0.20f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xE7, 0xEB), 0.04f, Hex32(0x84, 0x93, 0xA4), -1f, 0.22f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0xA8, 0xB4, 0xC3), 0.04f, Hex32(0x64, 0x74, 0x8B), -1f, 0.22f);
+                            RetintKdMatches(m.go, m.mr, Hex32(0x90, 0x9C, 0xAC), 0.04f, Hex32(0x3E, 0x59, 0x70), -1f, 0.22f);
                         }
                     }
                 }
                 else if (isLiftBridge && m.def.hide && k == "g7uLbDeck")
                 {
                     // L30 Lift Bridge (S suspended lift span at y=14 m, U-43, U30/2-ART.md): dark asphalt roadway (#4B5563), crisp dashed white lane markings (#F8FAFC), structural concrete girder (#B8C4D0), steel side beams (#7A8B9E) & painted guardrails (#D4DDE6)
-                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0x94, 0xA3, 0xB8), 0.88f, 0.56f, 0.06f);
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0x94, 0xA3, 0xB8), 0.88f, 0.56f, 0.05f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0x94, 0x9C, 0xA7), 0.04f, Hex32(0x4B, 0x55, 0x63), 0.52f, 0.04f, "tx-concrete", 0.88f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xFC, 0xFD, 0xFE), 0.03f, Hex32(0xF8, 0xFA, 0xFC), 0.66f, 0.06f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0xE1, 0xE6), 0.04f, Hex32(0xB8, 0xC4, 0xD0), 0.56f, 0.06f, "tx-concrete", 0.88f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xC8, 0xD1, 0xDD), 0.04f, Hex32(0x7A, 0x8B, 0x9E), 0.56f, 0.16f, "tx-steel", 0.82f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xF2, 0xF5, 0xF8), 0.04f, Hex32(0xD4, 0xDD, 0xE6), 0.58f, 0.16f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x94, 0x9C, 0xA7), 0.04f, Hex32(0x4B, 0x55, 0x63), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xFC, 0xFD, 0xFE), 0.03f, Hex32(0xF8, 0xFA, 0xFC), -1f, 0.05f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xDD, 0xE1, 0xE6), 0.04f, Hex32(0xB8, 0xC4, 0xD0), 0.56f, 0.05f, "tx-concrete", 0.88f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xC8, 0xD1, 0xDD), 0.04f, Hex32(0x7A, 0x8B, 0x9E), 0.56f, 0.22f, "tx-steel", 0.80f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF2, 0xF5, 0xF8), 0.04f, Hex32(0xD4, 0xDD, 0xE6), -1f, 0.22f);
                     }
                 }
                 else if (slot >= 1 && slot <= 30 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
@@ -3910,20 +3910,20 @@ namespace CityBlast
                             }
                         }
                     }
-                    else if (isTankFarm) // L28 Tank Farm (Hard, U-43, U28/2-ART.md): industrial concrete process tower piers (P), brick pump house (W) & brick water tower w/ wood-toned barrel & steel cap (WT), circular tank pads (T1/T2)
+                    else if (isTankFarm) // L28 Tank Farm (Hard, U-43, U28/2-ART.md): industrial concrete process tower piers (P), weathered terracotta brick pump house (W) & brick water tower w/ wood-toned barrel & steel cap (WT), circular tank pads (T1/T2)
                     {
                         string bid = m.d != null ? (m.d.bid ?? "") : "";
                         if (bid == "P")
                         {
                             if (k == "base")
                             {
-                                skin = GetSkinMat("tx-concrete", Hex32(0xA8, 0xB2, 0xBC), 0.90f);
-                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x85, 0x91, 0x9E), -1f, 0.04f);
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA8, 0xB2, 0xBC), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x85, 0x91, 0x9E), -1f, 0.05f);
                             }
                             else if (k == "concrete")
                             {
                                 // 4 heavy structural ground piers (#94A3B8) separating clearly below #C7C9CC tower shaft
-                                skin = GetSkinMat("tx-concrete", Hex32(0x94, 0xA3, 0xB8), 0.86f, 0.56f, 0.05f);
+                                skin = GetSkinMat("tx-concrete", Hex32(0x94, 0xA3, 0xB8), 0.88f, 0.56f, 0.05f);
                                 if (m.go != null)
                                 {
                                     RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x64, 0x74, 0x8B), -1f, 0.05f);
@@ -3940,7 +3940,7 @@ namespace CityBlast
                         {
                             if (k == "base")
                             {
-                                skin = GetSkinMat("tx-concrete", Hex32(0xB4, 0xBE, 0xC8), 0.90f);
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB4, 0xBE, 0xC8), 0.88f, 0.56f, 0.05f);
                                 if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD1, 0xD8), 0.05f, Hex32(0x8E, 0x9A, 0xA8), -1f, 0.05f);
                             }
                         }
@@ -3948,34 +3948,35 @@ namespace CityBlast
                         {
                             if (k == "base")
                             {
-                                skin = GetSkinMat("tx-concrete", Hex32(0xB2, 0xB9, 0xC0), 0.90f);
+                                skin = GetSkinMat("tx-concrete", Hex32(0xB2, 0xB9, 0xC0), 0.88f, 0.56f, 0.05f);
                             }
                             else if (k == "bk")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xBA, 0x4F, 0x37), 0.08f, 0.56f, 0.04f);
-                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDD, 0xD4, 0xC6), -1f, 0.04f);
+                                // Warm earthy industrial terracotta brick (matches L25/L26 tx-brick multiplier so #FF3B30 red barrels pop clearly)
+                                skin = GetSkinMat("tx-brick", Hex32(0xCE, 0x84, 0x6A), 0.14f, 0.56f, 0.05f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xCF, 0xC2, 0xB0), -1f, 0.05f);
                             }
                             else if (k == "bkw")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xC4, 0x59, 0x3F), 0.08f, 0.56f, 0.04f);
+                                skin = GetSkinMat("tx-brick", Hex32(0xD8, 0x90, 0x76), 0.14f, 0.56f, 0.05f);
                                 if (m.go != null)
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xD9, 0xCF, 0xC0), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xCF, 0xC2, 0xB0), -1f, 0.05f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.05f, Hex32(0x34, 0x51, 0x6A), -1f, 0.22f);
                                 }
                             }
                             else if (k == "a1mdB")
                             {
-                                skin = GetSkinMat("tx-concrete", Hex32(0x7C, 0x2D, 0x12), 0.78f, 0.54f, 0.06f);
+                                skin = GetSkinMat("tx-concrete", Hex32(0x7A, 0x4A, 0x3A), 0.88f, 0.56f, 0.05f);
                                 if (m.go != null)
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xB9, 0x75, 0x4B), 0.05f, Hex32(0x8A, 0x3C, 0x24), -1f, 0.06f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD1, 0xD8), 0.05f, Hex32(0x94, 0xA3, 0xB8), -1f, 0.18f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xB9, 0x75, 0x4B), 0.05f, Hex32(0x8A, 0x52, 0x3E), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD1, 0xD8), 0.05f, Hex32(0x94, 0xA3, 0xB8), -1f, 0.22f);
                                     if (bid == "WT")
                                     {
-                                        // Rooftop water tower steel trestle + conical slate-steel roof (#475569) & weathered timber/rust tank drum (#A45A3F)
-                                        RetintKdMatches(m.go, m.mr, Hex32(0x90, 0x9C, 0xAC), 0.05f, Hex32(0x47, 0x55, 0x69), 0.54f, 0.24f, "tx-steel", 0.78f);
-                                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCC, 0xD3), 0.05f, Hex32(0xA4, 0x5A, 0x3F), 0.56f, 0.08f, "tx-wood", 0.35f);
+                                        // Rooftop water tower steel trestle + conical slate-steel roof (#475569) & weathered timber tank drum (#A45A3F)
+                                        RetintKdMatches(m.go, m.mr, Hex32(0x90, 0x9C, 0xAC), 0.05f, Hex32(0x47, 0x55, 0x69), 0.56f, 0.22f, "tx-steel", 0.80f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCC, 0xD3), 0.05f, Hex32(0xB2, 0x6C, 0x4C), 0.56f, 0.05f, "tx-wood", 0.35f);
                                     }
                                 }
                             }
@@ -4072,20 +4073,20 @@ namespace CityBlast
                             }
                         }
                     }
-                    else if (isLiftBridge) // L30 Lift Bridge (Boss, U-43, U30/2-ART.md): twin harbour lift towers (T1 open piers + T2 rugged ashlar stone armor), high connecting beam (S), cool concrete quay warehouse (Q), brick harbour workshop w/ dark slate pitched roof & skylights (Y)
+                    else if (isLiftBridge) // L30 Lift Bridge (Boss, U-43, U30/2-ART.md): twin harbour lift towers (T1 open piers + T2 rugged ashlar stone armor), high connecting beam (S), cool concrete quay warehouse (Q), weathered terracotta brick harbour workshop w/ dark slate pitched roof & skylights (Y)
                     {
                         string bid = m.d != null ? (m.d.bid ?? "") : "";
                         if (bid == "T1" || bid == "T2")
                         {
                             if (k == "base")
                             {
-                                skin = GetSkinMat("tx-concrete", Hex32(0xA8, 0xB2, 0xBC), 0.90f);
-                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x85, 0x91, 0x9E), -1f, 0.04f);
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA8, 0xB2, 0xBC), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x85, 0x91, 0x9E), -1f, 0.05f);
                             }
                             else if (k == "concrete")
                             {
                                 // Structural ground piers (#94A3B8) matching U30/2-ART.md
-                                skin = GetSkinMat("tx-concrete", Hex32(0x94, 0xA3, 0xB8), 0.86f, 0.56f, 0.05f);
+                                skin = GetSkinMat("tx-concrete", Hex32(0x94, 0xA3, 0xB8), 0.88f, 0.56f, 0.05f);
                                 if (m.go != null)
                                 {
                                     RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0x64, 0x74, 0x8B), -1f, 0.05f);
@@ -4100,22 +4101,22 @@ namespace CityBlast
                             else if (k == "g7uLbStone")
                             {
                                 // Rugged ashlar harbour stone cladding (#A8A29E) w/ dark stone joints (#78716C) replacing raw pale beige on T2 armored base
-                                skin = GetSkinMat("tx-stone", Hex32(0xA8, 0xA2, 0x9E), 0.78f, 0.56f, 0.04f);
-                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xB6, 0xB2, 0xAE), 0.05f, Hex32(0x78, 0x71, 0x6C), 0.54f, 0.04f, "tx-stone", 0.82f);
+                                skin = GetSkinMat("tx-stone", Hex32(0xA8, 0xA2, 0x9E), 0.80f, 0.56f, 0.05f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xB6, 0xB2, 0xAE), 0.05f, Hex32(0x78, 0x71, 0x6C), 0.56f, 0.05f, "tx-stone", 0.80f);
                             }
                         }
                         else if (bid == "S" && k == "g7uLbStone")
                         {
                             // High top connecting girder beam between T1 & T2 matching the twin concrete towers
-                            skin = GetSkinMat("tx-concrete", Hex32(0x98, 0xA7, 0xB8), 0.88f, 0.56f, 0.06f);
-                            if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xB6, 0xB2, 0xAE), 0.05f, Hex32(0x64, 0x74, 0x8B), 0.54f, 0.16f, "tx-steel", 0.78f);
+                            skin = GetSkinMat("tx-concrete", Hex32(0x98, 0xA7, 0xB8), 0.88f, 0.56f, 0.05f);
+                            if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xB6, 0xB2, 0xAE), 0.05f, Hex32(0x64, 0x74, 0x8B), 0.56f, 0.22f, "tx-steel", 0.80f);
                         }
                         else if (bid == "Q")
                         {
                             if (k == "base")
                             {
-                                skin = GetSkinMat("tx-concrete", Hex32(0xA6, 0xB1, 0xBC), 0.90f);
-                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.05f, Hex32(0x84, 0x90, 0x9E), -1f, 0.04f);
+                                skin = GetSkinMat("tx-concrete", Hex32(0xA6, 0xB1, 0xBC), 0.88f, 0.56f, 0.05f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.05f, Hex32(0x84, 0x90, 0x9E), -1f, 0.05f);
                             }
                             else if (k == "concrete")
                             {
@@ -4132,7 +4133,7 @@ namespace CityBlast
                                 if (m.go != null)
                                 {
                                     RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEF, 0xF2), 0.05f, Hex32(0xD4, 0xDD, 0xE6), -1f, 0.05f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x8A, 0x9C), 0.05f, Hex32(0x47, 0x55, 0x69), -1f, 0.16f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x8A, 0x9C), 0.05f, Hex32(0x47, 0x55, 0x69), -1f, 0.22f);
                                 }
                             }
                         }
@@ -4140,31 +4141,32 @@ namespace CityBlast
                         {
                             if (k == "base")
                             {
-                                skin = GetSkinMat("tx-stone", Hex32(0xAE, 0x9F, 0x92), 0.88f);
+                                skin = GetSkinMat("tx-stone", Hex32(0xAE, 0x9F, 0x92), 0.80f, 0.56f, 0.05f);
                             }
                             else if (k == "g7uGwPier")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xBA, 0x4F, 0x37), 0.08f, 0.56f, 0.04f);
-                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDD, 0xD2, 0xC2), -1f, 0.04f);
+                                // Warm earthy industrial terracotta brick matching L25/L26 so nearby #FF3B30 red barrels pop clearly
+                                skin = GetSkinMat("tx-brick", Hex32(0xCE, 0x84, 0x6A), 0.14f, 0.56f, 0.05f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xD0, 0xC3, 0xB0), -1f, 0.05f);
                             }
                             else if (k == "g7uGwWall")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xC4, 0x5B, 0x41), 0.08f, 0.56f, 0.04f);
+                                skin = GetSkinMat("tx-brick", Hex32(0xD8, 0x90, 0x76), 0.14f, 0.56f, 0.05f);
                                 if (m.go != null)
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDD, 0xD2, 0xC2), -1f, 0.04f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x72, 0x78), 0.05f, Hex32(0x4E, 0x5A, 0x68), 0.54f, 0.18f, "tx-steel", 0.78f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xD0, 0xC3, 0xB0), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x72, 0x78), 0.05f, Hex32(0x4E, 0x5A, 0x68), 0.56f, 0.22f, "tx-steel", 0.80f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.05f, Hex32(0x34, 0x51, 0x6A), -1f, 0.22f);
                                 }
                             }
                             else if (k == "a1mdB")
                             {
-                                skin = GetSkinMat("tx-stone", Hex32(0x52, 0x5D, 0x6B), 0.82f, 0.54f, 0.08f);
+                                skin = GetSkinMat("tx-stone", Hex32(0x52, 0x5D, 0x6B), 0.80f, 0.56f, 0.05f);
                                 if (m.go != null)
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x7D, 0x69), 0.05f, Hex32(0x5E, 0x54, 0x50), 0.54f, 0.08f, "tx-stone", 0.78f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x76, 0x63), 0.05f, Hex32(0x4E, 0x46, 0x43), 0.54f, 0.08f, "tx-stone", 0.78f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xBA, 0xEB, 0xFE), 0.05f, Hex32(0x4A, 0x82, 0xA6), -1f, 0.24f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x7D, 0x69), 0.05f, Hex32(0x5E, 0x54, 0x50), 0.56f, 0.05f, "tx-stone", 0.80f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x76, 0x63), 0.05f, Hex32(0x4E, 0x46, 0x43), 0.56f, 0.05f, "tx-stone", 0.80f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBA, 0xEB, 0xFE), 0.05f, Hex32(0x4A, 0x82, 0xA6), -1f, 0.22f);
                                 }
                             }
                         }

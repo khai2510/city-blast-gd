@@ -1,3 +1,15 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 00:05 (`U-43` skin kiến trúc **`L28 Tank Farm` + `L30 Lift Bridge`** hoàn thiện 30/30 màn L1–L30, đã kiểm & tinh chỉnh trực tiếp trong Unity, bàn giao Claude chấm)
+
+- Đã hoàn tất kiểm & tinh chỉnh skin `U-43` cho **L28 (`Tank Farm`)** & **L30 (`Lift Bridge`)** chỉ trong **`Assets/Scripts/CityBackdrop.cs`** (`0` đổi vật lý/collider/JSON/gameplay/economy/camera/scene, `0` `.meta` mới, `14/14` shader sạch, `0` lỗi / `0` cảnh báo Console, `SAVE_SAME=True len=1562`, đã thoát Play Mode):
+  - Trong lượt kiểm ảnh thật phát hiện & sửa ngay 3 điểm: (1) hạ sắc gạch `tx-brick` trên `L28 (W, WT)` & `L30 (Y)` từ đỏ chói `#BA4F37 (desat 0.08)` về đất nung ấm `#CE846A/#D89076 (desat 0.14)` + đá góc cát `#CFC2B0` để thùng nổ đỏ `#FF3B30` tách bật hoàn toàn; (2) hạ nhẹ chói nắng trên đỉnh vòm `L28 (T1/T2)` `#E8EDF2 → #DFE6ED`; (3) gom gọn preset bề mặt về 5 nhóm thống nhất giúp `ConsolidateLevelMaterials` (`U-105`) kéo `L28` `SP 84 → 67` (`Mid PeakSP 76`) và **`L30` `SP 106 → 77` (`Mid PeakSP 88 < 100`)**.
+  - **Số đo chốt (`Phone 1080×1920`, `Quality = 2`):**
+    - **L28 `Tank Farm` (`25.0/25`):** khung `x=0.286..0.795 y=0.179..0.875` (**PASS**), `156` ô `WindowGlass` (`P:144, W:4, WT:8`, `0` ô nhầm), `Plan SP 67 / DC 180 / Tris 58,148 / Render 1.77 ms`, `Mid PeakSP 76 / Render 1.97 ms / Phys 1.29 ms`.
+    - **L30 `Lift Bridge` (`25.0/25`):** khung `x=0.197..0.812 y=0.195..0.878` (**PASS**), `122` ô `WindowGlass` (`T1:42, T2:42, Y:14, Q:24`, `0` ô nhầm), `Plan SP 77 / DC 182 / Tris 55,933 / Render 1.57 ms`, `Mid PeakSP 88 / Render 1.88 ms / Phys 1.54 ms`.
+  - Hồ sơ: `reports/research-20261222-u43-L28-L30.md`, 12 PNG `≤ 968 KB` tại `mac-shots/u43-L28-L30/`, 2 dòng `metrics/feedback.csv`, cập nhật `QUEUE.md` (`U-43`, `U-51`, `U-59`) và `handoff.md`.
+- **Lượt kế tiếp:** sau khi Claude chấm PASS `U-43` L28 & L30 → lượt build tiếp theo có thể thực hiện `U-77-L26-30` (UX/UI lô 6) hoặc các việc art mới được Khai duyệt (`U-158`, `U-159`, `U-119`, `U-151`).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build R&D #2/2 2026-12-21 23:47 (`0` sửa code/asset/scene; đủ 2/2 R&D trong ngày `2026-12-21`)
 
 - Đã hoàn tất **R&D #2/2** (`reports/research-20261221-2347.md`, 8 ảnh mới `07..14` tại `unity/mac-shots/rd-20261221/`, `0` lỗi / `0` cảnh báo Console, `SAVE_SAME=True`, đã thoát Play Mode):
