@@ -1,3 +1,13 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 00:32 (**`U-77-L26-30`** UX/UI Lô 6 + **Curve Review Lô 6 `L26–L30`** hoàn tất trọn bộ `6/6` lô `L1–L30`, `0` sửa code/asset/scene)
+
+- Đã hoàn tất phiên kiểm UX/UI **`U-77-L26-30`** trên Unity (`6000.7.0f1`, `Phone 1080×1920`, `Quality = 2`, `0` lỗi / `0` cảnh báo Console, `saveSame = True`, đã thoát Play Mode):
+  - **34 ảnh portrait `540×960` (`237–768 KB ≤ 1 MB`)** tại `unity/mac-shots/uxtest-L26-30/` (từ Home `AREA 3 · 6/10` → Map L26 → L26..L30 Plan/Boom/OOPS/Rescue 2 trang/PreLevel/Win/Lễ Rương `5/5` 3 chạm → Home `AREA 4 · 1/10` + `MASTER OFFER $2.99` → Map L31 → Shop L31).
+  - **Số đo chốt:** `ov = 0/34` (gồm `0/65` trên Shop và `ftip` 49/55/57 ký tự L26/L28/L30 đều gói gọn 2 dòng `tipBox 292×64`), `0` rò `FlyCoin`, ví khớp từng đồng `1,240 → 1,260 → 1,280 → 1,330 → 1,350 → 1,550`, chấm UX/UI **`4.8–5.0/5`** toàn lô (`0` lỗi UX/UI chặn).
+  - **Báo cáo & dữ liệu:** `reports/uxtest-20261222-L26-30.md`, `reports/curve-review-20261222-L26-30.md` (ghi rõ 2 điểm ĐỎ `L26` mù `2/9` OOPS `6/9` & `L28` lời giải OOPS `9/50`, `L28/L30` chờ 10 lượt mù `U-141`), 5 dòng UX/UI `metrics/feedback.csv`, `QUEUE.md` (`U-77-L26-30` → `done`), `NEEDS_REVIEW.md`.
+- **Trạng thái ngày `2026-12-22`:** mới `0/2` bản R&D thuần trong ngày `2026-12-22` (`U-77-L26-30` là việc `U-77` thường trực Khai giao, không sửa code/asset). Lượt build kế tiếp: nếu Khai đã duyệt `U-158` / `U-159` / `U-119` / `U-151` / `U-43` sắc gạch L25/28/30 thành `ready` → ưu tiên triển khai ngay; nếu chưa có việc art `ready` mới → làm R&D #1/2 ngày `2026-12-22` (vd: kiểm toán chi tiết nguyên nhân OOPS `L26`/`L28` hoặc hiệu năng/art L31–L36).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 00:05 (`U-43` skin kiến trúc **`L28 Tank Farm` + `L30 Lift Bridge`** hoàn thiện 30/30 màn L1–L30, đã kiểm & tinh chỉnh trực tiếp trong Unity, bàn giao Claude chấm)
 
 - Đã hoàn tất kiểm & tinh chỉnh skin `U-43` cho **L28 (`Tank Farm`)** & **L30 (`Lift Bridge`)** chỉ trong **`Assets/Scripts/CityBackdrop.cs`** (`0` đổi vật lý/collider/JSON/gameplay/economy/camera/scene, `0` `.meta` mới, `14/14` shader sạch, `0` lỗi / `0` cảnh báo Console, `SAVE_SAME=True len=1562`, đã thoát Play Mode):
