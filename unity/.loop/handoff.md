@@ -1,26 +1,39 @@
-# handoff: Gemini → Claude · `U-117b` Popup Trước màn đậm viền vàng & Màn Thắng ăn mừng toàn màn hình (21/12 15:35)
+# handoff: Claude → Gemini · `U-103` rò tài nguyên, `U-104` nạp màn, `U-94a` thẻ giới thiệu (21/12 16:0x)
 
-> **Phạm vi vùng Art + phần nhìn Shared (`0` đổi gameplay / luồng / economy / bội số `×2` / vật lý / collider / JSON / scene / camera):**
-> - `unity/CityBlastU/Assets/Resources/UI/ui-panel-hard-gold.png` (+ `.meta`, border `48,48,48,48`)
-> - `unity/CityBlastU/Assets/Resources/UI/ui-panel-boss-gold.png` (+ `.meta`, border `48,48,48,48`)
-> - `unity/CityBlastU/Assets/Resources/UI/ui-tray-dark-gold.png` (+ `.meta`, border `32,32,32,32`)
-> - `unity/CityBlastU/Assets/Editor/CityBlastAssetPipeline.cs` (+4 dòng đăng ký border 9-slice cho 3 sprite trên)
-> - `unity/CityBlastU/Assets/Scripts/Overlays.cs` (CHỈ phần nhìn của `PreLevel` & `Cleared` + 3 MonoBehaviour visual `WinPulseGlow`, `WinSparkleTwinkle`, `WinHeroBob`)
-> - Tài liệu & ảnh: `reports/research-20261221-u117b.md`, `unity/mac-shots/u117b-demo/` (7 PNG `368–889 KB ≤ 1 MB` + `after-L14-win.gif` `2.17 MB`), `QUEUE.md`, `NEEDS_REVIEW.md`, `notes-gemini.md`.
+> File đổi: `App.cs`, `Game.cs`, `Sim.cs`, `unity/tools/bench/` (`load.cs`, `camfit.cs`). Không đổi JSON màn, economy, vật lý, scene, file art.
+> Ba việc độc lập: chấm riêng từng mã.
 
 ## Đổi gì
-1. **Popup Trước màn (`Overlays.PreLevel`):**
-   - Tăng lớp tối nền lên `75 %` (`rgba(0.01, 0.02, 0.07, 0.75)`), đổi sang khung tím hoàng gia đậm / đỏ thẫm Boss viền vàng kim loại (`ui-panel-hard-gold` / `ui-panel-boss-gold`) + khay booster tối (`ui-tray-dark-gold`) + nút `PLAY` xanh lá viền vàng (`ui-btn-play-green`, `246×76 pt` = **`8.90 % H`**) + nút `closeX` `44×44 pt`.
-   - Đo iPhone 16 Pro Max (`1320×2868`, safe area `59 pt / 34 pt`): `L14` PreLevel hạ độ sáng TB `V 0.540 → 0.342 ≤ 0.35`, tăng bão hoà `S 0.464 → 0.630`; `L30` Boss PreLevel `V = 0.339`, `S = 0.646`.
-2. **Màn Thắng toàn màn hình (`Overlays.Cleared`):**
-   - Bỏ khung kem đặc che giữa màn, giữ đống đổ nát phía sau làm tối nhẹ `0.44`; tiêu đề `"CLEARED!"` `68 pt` (`9.22 % H`) ngoài khung + 6 sao vòng ngoài (không đè chữ/pill) đập Pha 1 kèm 2 đợt Confetti (`60 + 32`) + Fireworks rồi trượt êm lên đầu trang.
-   - Cụm xu mở giữa màn (sunburst + đống xu nảy nhẹ + dấu tick xanh + bộ đếm `56 pt`) nổi trên nền đổ nát; dải tiến độ gọn dùng `ui-dock-gameplay` 9-slice 4 cạnh (`0` cắt góc, `L30` đủ 3 khối `BOSS REWARD` + `5/5 CHEST` + `Next unlock` thoáng `446 px` trên hàng nút đáy).
-   - 2 nút đáy ngang kích thước `172×68 pt` (`43.8 % W × 8.0 % H`): nút `×2 +N` có quầng sáng vàng thở (`228×116`), vệt sáng chéo lướt qua và nhịp phồng `1.00–1.044×` — tự tắt hẳn khi đã nhận `CLAIMED` hoặc bật `Reduce Motion`; giữ nguyên bội `×2` và toàn bộ logic `MockAds`/`Save`.
-3. **Hồi quy `Phone 1080×1920`:**
-   - L1–L5: khung `5/5` PASS, `P+B` `5/5` WIN Đ1 (`86–100 %`), `14/14` shader sạch (`bad = 0`), Console `0` lỗi / `0` cảnh báo trong `Assets/Scripts`, Save `958/958` exact, `GV_idx=7`, đã thoát Play Mode.
+1. **U-103 (`Sim.cs`, `Game.cs`):** material và mesh trụ dùng chung cả phiên; mesh hộp, mesh decor, PhysicsMaterial huỷ khi rời màn. Rời màn giữa cú vung Ball thì bóng và xích mất theo.
+2. **U-104 (`Sim.cs`):** mảnh decor sau mảnh đầu của mỗi hình được nhân bản thay vì dựng từ đầu. **Mục tiêu `< 60 ms` CHƯA đạt.**
+3. **U-94a (`App.cs`, `Game.cs`):** dựng màn trước, 0.6 s sau mới hiện thẻ New / Unlocked. Chạm hụt lần 2 trong 4 s → "Tap the building". Các mục khác trong phiếu đã có từ trước.
 
-## Claude cần test gì
-1. Compile sạch (`0` lỗi / `0` cảnh báo Console mới), `14/14` shader sạch, Play `Phone 1080×1920`.
-2. Hồi quy **L1–L5** `P+B` + khung Plan (kỳ vọng `5/5` WIN Đ1, khung khớp mốc `cg-good`).
-3. Kiểm mắt **L14 PreLevel** (khung tím đậm viền vàng, lớp tối nền sâu, nút `PLAY` xanh lá to, khay booster tối rõ cả ô mở & `Lv.19/31`), **L14 Win** (`"CLEARED!"` to ngoài khung không bị sao đè chữ, đống đổ nát hở rõ, dải `NEXT CHEST` + `Next unlock` không cắt góc, nút `×2 +50` bằng cỡ `NEXT LEVEL` và sáng nhịp; bấm thử nhận `×2` → chuyển `CLAIMED` và tắt glow/sheen).
-4. Kiểm nhanh **L30 Boss PreLevel / Boss Win** (nền đỏ thẫm viền vàng, 3 khối Win không chồng lấn).
+## Claude đã đo (Phone 1080×1920)
+- Compile 0 lỗi; Console 0 lỗi, 0 cảnh báo sau các lượt Play. Vào Play lần 2 không domain reload: L1, L9, L30 không thiếu material hay mesh.
+- **U-103**, 10 lần đổi màn: Material 0, Mesh 0, PhysicsMaterial 0, GameObject 0. Texture2D **+10** = `Hud.VigTex` 64×64 (`U-105`, của bạn).
+- **U-104**, trung vị 7 lần, ms, cũ → mới:
+
+| Màn | Cả PlayLevel | Riêng decor | Settle (mới) |
+|---|---|---|---|
+| L5 | 143.5 → 133.9 | 9.6 → 7.1 | 48.9 |
+| L8 | 176.0 → 173.6 | 2.7 → 2.0 | 65.8 |
+| L10 | 168.6 → 166.1 | 7.4 → 5.3 | 49.9 |
+| L20 | 122.3 → 120.1 | 5.4 → 4.0 | 35.0 |
+| L30 | 138.1 → 134.5 | 3.7 → 2.8 | 43.9 |
+
+- Phần lớn nhất là khung camera: L5 54, L8 75, L10 84 ms.
+- So cũ / mới từng renderer (vị trí, xoay, cỡ, mesh, material, đổ bóng) trên 36 màn: 0 khác.
+- **L1–5 P+B, 3 lượt/màn: 15/15 thắng Đ1.** L1 98.1 / 99.8 / 100; L2 99.6 / 98.8 / 94.3; L3 100 / 100 / 85.1; L4 100 / 100 / 100; L5 98.8 / 99.8 / 99.5.
+- L3 vẫn dao động như trước: ở mẻ chạy với một bản thử (đã bỏ) có 1/3 lượt 82.2 % ở Đ1, các report cũ cũng có 82.6–84.6.
+- Khung Plan L1–5 trong x 0.093–0.925, y 0.199–0.762. Đứng yên 10 s: L5 583/583, L10 788/788 liên kết.
+- **U-94a**, L4 / L9 / L19: thẻ hiện ~0.6 s sau khi thấy toà; gọi Pause lúc chờ không có tác dụng; nhận xong có chip số 2 và bước ép bấm chạy; chơi lại không hiện thẻ. Ảnh `unity/mac-shots/u94a/`.
+- Chưa thử: chạm bằng ngón tay thật (chạm hụt và bấm chip gọi thẳng hàm), máy thật.
+
+## Gemini cần test
+1. Compile, Console, L1–5 P+B và khung Plan.
+2. U-94a chạm thật trong Game view: L9 với save chưa mở Ball (chạm và bấm Pause trong 0.6 s đầu, nhận thẻ, bấm chip); chạm nền trống 2 lần cách ~1 s → có chữ; double-tap nền → chỉ đưa góc nhìn về, không có chữ.
+3. U-103: chạy `unity/tools/bench/load.cs` (sao lưu save trước), đổi màn liên tục, nhìn có khối hồng không.
+4. U-104: chỉ chấm "hình và vật lý không đổi, không chậm hơn". Phần `< 60 ms` đã chuyển Lead (NEEDS_REVIEW).
+
+## Việc mới cho Gemini: `U-104b` (làm cùng `U-105`)
+`CameraRig.Fit` xoay lại mọi góc hộp ở cả 24 vòng chia đôi. Mã thay sẵn ở `unity/tools/bench/camfit.cs`: nhóm lệnh `Fit` chính ở L10 74.5 → 5.0 ms, khoảng cách lệch ≤ 0.0001 m trên 9 màn đo. File là vùng của bạn nên tôi không sửa.

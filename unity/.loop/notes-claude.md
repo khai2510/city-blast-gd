@@ -2013,3 +2013,8 @@
 - Kiểm theo mục "Kế hoạch kiểm" ở (112), đổi: `play.cs` không còn → L1–5 P+B dùng BENCH sẵn có; số `load.cs` ở L30 là của L30 trong tag, chỉ để so cũ / clone.
 - Hàng đợi ghi ba việc này "SAU L30"; L30 đang khoá, theo luật "làm việc ready kế tiếp" thì làm được. Lead không đồng ý thì ghi lại QUEUE.
 - Chưa có gì trong ba việc này chạy trên Unity. U-109, U-110 đã ở trong tag tốt (QUEUE cần dọn); U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc chuẩn bị được.
+
+## 2026-12-21 16:0x BUILD: U-103 / U-104 / U-94a đã chạy trên Unity (kết quả của kế hoạch 112/113)
+- U-103 đạt; U-94a đạt; U-104: clone nhanh hơn 1–4 ms decor, tổng vẫn 120–174 ms. Thủ phạm: `CameraRig.SolvePivotAndDist` (→ `U-104b`) và settle.
+- **Bẫy:** `Sim.subSteps` = 4, nên 1 `Step` = 4 lần `Simulate`. Settle 60 bước = 240 lần mô phỏng thật; đã thử bỏ vòng đọc vận tốc lúc settle: không nhanh hơn, đã trả lại.
+- **Bẫy bench:** `FindFirstObjectByType<Game>` ngay sau `PlayLevel` có thể trả Game cũ (Destroy cuối khung hình) → `load.cs` giờ đọc `App.game`.
