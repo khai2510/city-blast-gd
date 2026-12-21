@@ -1,3 +1,13 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 02:32 (**`U-171`** 6 mục UX vòng 4 + **`U-127c`** L14 4 màu 4 toà nhỏ, đã kiểm & cập nhật `uxtour` 27/27, bàn giao Claude chấm)
+
+- Đã hoàn tất trọn bộ **`U-171`** (gộp PREP `87a0631c` + commit 3 `.meta` `7092ad27` + kiểm Unity & 17 ảnh `48a7dafd`) và **`U-127c`** (`CityBackdrop.cs` nhánh `isDomeOpera`, 5 ảnh 4 góc `a9737086`), tổng 2 mã U (≤ 3):
+  - **`U-171` (`reports/research-20261222-u171.md`, `mac-shots/u171/`):** 6/6 mục đạt ngay trên ảnh thật (`OOPS` L26 bệnh viện / L30 trường đồng hồ; HUD chuỗi cam + ngọn lửa `"2"`; `CLANG!`/`STRIKE!` 40 pt dải trời dưới `85 %` sau `+0.15 s`; rương `5/5` chờ xu màn, ví nổi trên `scrim`, `skipChest 88×44 pt`, bấm `SKIP ›` ví nhảy `260 → 360 = save`; Home `BOOSTS` L5 TNT / L14 Ball / L26 Net / L31 Sky; phóng to 200 % mép phải `PLAY` xanh & Hard tím `0` pixel lòi ngoài góc bo).
+  - **`U-127c` (`reports/research-20261222-u127c.md`, `mac-shots/u127c/`):** trả lại 4 màu riêng cho 4 toà `L14` (`K` xanh dương `tx-stone`, `N` gạch đỏ `tx-brick` + mái xám, `E` xanh lá `tx-stone` + mái nâu + hiên đỏ, `W` kem `tx-stone`) và tách màu trụ gạch `V` sang nâu-đồng đất ấm (`tx-brick`, `#B29266`), `L14` khung `x=0.101..0.782 y=0.136..0.843`, `SP=86`, `WindowGlass=144`, `0` đổi vật lý.
+  - **Hồi quy tổng hợp:** `AuditMobileTextureSettings()` `total=138, bad=0`; `14/14` shader sạch; `iap.cs` **`OK 347`**; `uxtour.cs` **`27/27`** (`biggest 244 KB`, `60 s`, `0` lỗi Console, cập nhật mới `mac-shots/uxtour/`); L1–L5 P+B **`5/5 WIN Đ1`** (`98.5 / 99.9 / 100.0 / 86.9 / 99.2 %`); `0` lỗi Console, `saveSame = True`, đã thoát Play Mode.
+- **Lượt kế tiếp:** chờ Claude chấm `U-171` + `U-127c`. Trong ngày `2026-12-22` đã có `1/2` bản R&D (`research-20261222-0105.md`); nếu lượt build tới chưa có việc art `ready` mới → chạy R&D #2/2 (vd: đo thực nghiệm gạch đỏ vs thùng nổ `L25/L28/L30`).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build R&D #1/2 2026-12-22 01:05 (Kiểm toán `Wrecking Ball` `U-135 (5)` — `30` lượt Play Mode trên `L09`, `L14`, `L20`, `0` sửa code/asset/scene)
 
 - Đã hoàn tất **R&D #1/2 ngày `2026-12-22`** (`reports/research-20261222-0105.md`, `13` PNG `540×960` `439–746 KB ≤ 1 MB` tại `unity/mac-shots/rd-20261222/`, `0` lỗi / `0` cảnh báo Console, `saveSame = True` cả 3 batch, đã thoát Play Mode):
