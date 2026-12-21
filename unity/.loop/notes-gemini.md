@@ -1,3 +1,31 @@
+# notes-gemini — cập nhật PREP 2026-12-21 20:43 (`wt-gemini`, đúng trần `3/3` mã U: `U-150` + `U-105` + `U-38`, Roslyn `TYPECHECK OK`, `0` `.meta` mới, **chưa kiểm trong Unity**)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Nhánh `wt-gemini` xuất phát từ `71b3d43e` (đã chứa `last_good_tag` `cg-good-20261221-174417-1192-19722` và phần gộp phiên 3); KHÔNG merge `ws-unity` trực tiếp vì Claude đang chạy lượt build trên `ws-unity`.
+- Toàn bộ 3 mã U (`U-150`, `U-105`, `U-38`) đều nằm trọn trong vùng `ART` + phần nhìn file chung (`UIKit.cs`, `Overlays.cs`, `Hud.cs`, `CityBackdrop.cs`, `HybridCasualToy.shader`, `Resources/{UI,Home}/`, `notes-gemini.md`), `0` đổi gameplay/vật lý/JSON/economy/luồng, đã kiểm biên dịch bằng Unity Roslyn `csc.dll` (`EXIT 0`, `0` lỗi, `0` cảnh báo mới).
+
+## 2. Đã chuẩn bị đủ 3 mã U trong `wt-gemini`
+1. **`U-150` (ưu tiên số 1 — Rương đóng kín trước khi mở + ẩn nền `CLEARED!` trong cảnh mở rương; `UIKit.cs`, `Overlays.cs`):**
+   - `SteelChestView` (`UIKit.cs`): hạ nắp đóng kín khít viền (`lidRestPos = (0, 0.095*s)`, `rot = 0°`), `coinsA = 0` và `allowLidBob = false` (tắt nhấp nhô nắp khi đang đóng) cho toàn bộ trạng thái chưa mở (`0/5..4/5` lẫn `0/3` cảnh mở). Ở `4/5` và `0/3`: nắp đóng kín 100 %, chỉ rung nhẹ thân rương + quầng sáng dự báo phía sau.
+   - Tiến trình 3 chạm mở rương trong `ChestOpenCeremonyRoutine` (`Overlays.cs`): thêm lớp `crackGlowImg` (ánh sáng vàng lọt thẳng từ khe nắp giữa `body` và `lid`) → **`0/3`** đóng kín + rung nhẹ (`0` xu), **`1/3`** hé sáng (`lid -5.5°`, ánh vàng mạnh từ khe, `0` xu dính ra mặt trước), **`2/3`** hé rộng (`lid -15°`, lộ xu sáng bên trong), **`3/3`** bật nắp (`lid -32°`, bung xu). Đã tự kiểm bằng ảnh ghép 5 trạng thái trước khi viết code.
+   - Ẩn hoàn toàn phần sau của màn thắng (`heroHeader` `"LEVEL N" / "CLEARED!"`, `backFxLayer`, `bodyStack`, `footRow`, `homeBg`) trong suốt `ChestOpenCeremonyRoutine` (chỉ giữ ví xu góc trên phải để thấy xu bay vào, khôi phục đủ ở cả đường mở thường lẫn `SKIP ›`). Chỉ phần nhìn, `0` đụng `Save.D.coins`.
+2. **`U-105` (tối ưu hiệu năng & rò tài nguyên trước `U-84`; `Hud.cs`, `HybridCasualToy.shader`, `CityBackdrop.cs`, `UIKit.cs`, `Overlays.cs`):**
+   - **Dọn rò `Hud.VigTex()` (`Hud.cs`):** cache tĩnh `cachedVigTex` (`64×64`) + `cachedVigSprite` (`HideFlags.DontUnloadUnusedAsset`) → `Delta Texture2D` / `Sprite` từ `Hud` = **`0`**.
+   - **Tối ưu `CityBackdrop` (`HybridCasualToy.shader` + `CityBackdrop.cs`):** thêm `_UseVertColor` (mặc định `0` giữ nguyên 100 % mọi material hiện có; chỉ bật `1` trên `matBackdropVC`), gộp toàn bộ 48 nhà nền + 8 khán giả (`31` material untextured + `54+` renderer + `42` shadow casters) thành **1 `Material` (`matBackdropVC`) + 2 `BatchMesh`** (`CityTownRecvBatch`, `CityTownFarBatch`) với **`0` shadow caster nền** và giữ nguyên 100 % bảng màu RGB trước `U-117a`; đổi kính/khung cửa sổ nền + cửa chớp từ hộp 6 mặt (12 tris) sang mặt phẳng 1 quad (2 tris) cắt ~70 % tam giác `CityTrimBatch` + `CityWinBatch`; dọn sạch các material sở hữu trong `OnDestroy()`.
+   - **Gộp material trùng sát nhau trên toà (`ConsolidateLevelMaterials` trong `CityBackdrop.cs`):** gộp các material `HybridCasualToy` cùng texture & thông số bề mặt trong bước lượng tử `12/255` (lệch tối đa `±6/255 ≈ 2.3 %`, không phân biệt bằng mắt; loại trừ tuyệt đối `WindowGlass`, `keep`, `tank`, `glass`) và đồng bộ `blockMatByData` → mục tiêu kéo `L19/L20 SetPass` từ `204–239` xuống **`< 100`**.
+   - **Giảm đỉnh GC `Overlays.Cleared()` (`UIKit.cs` + `Overlays.cs`):** tái sử dụng `CartoonOutline.outVerts` thay vì `new List<UIVertex>` mỗi lần rebuild text; thay ~158 coroutine/closure confetti + pháo hoa bằng 1 `WinBackFxRunner` duy nhất (`Update()` trên struct list) + đưa các mảng tĩnh ra khỏi `Cleared()`.
+3. **`U-38` (dọn tài nguyên thừa trước `U-84`; `Assets/Resources/{UI,Home}/`):**
+   - Đã kiểm chéo cả tên tệp lẫn GUID `.meta` trên toàn bộ `Assets/` (trừ `Editor`) + `ProjectSettings/`: xoá sạch **`56` PNG thừa + `56` `.meta`** (`49` tệp `0` hit toàn dự án + `7` tệp chỉ xuất bởi generator cũ `ic-check-clean`, `ic-check-medal`, `ic-chest`, `ic-tasks`, `tx-facade-win`, `tx-hazard`, `ui-btn-back-blue`), giảm **`4.22 MB` đĩa** (~`18 MB` RGBA32 VRAM).
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp
+1. **Trong 10 phút đầu:** `refresh_unity` → kiểm Console `0` lỗi / `0` cảnh báo, `14/14` shader compile sạch (đặc biệt `HybridCasualToy.shader` mới thêm `_UseVertColor`), `0` `.meta` mới phát sinh.
+2. **Kiểm `U-150`:** chạy `unity/tools/bench/uxtour.cs` (hoặc chơi L5 4/5 → 5/5) kiểm ảnh `03-chest`, `11-win-b` (4/5 nắp đóng kín, 0 xu), `12-win-c` (0/3 đóng kín, KHÔNG còn chữ `"CLEARED!"` sau `"LEVEL CHEST!"`), thử chạm từng nấc `0/3 → 1/3 (hé sáng) → 2/3 (hé rộng) → 3/3 (bật nắp)` + `SKIP ›`, xác nhận ví đúng `240 → 260 → 360`.
+3. **Kiểm `U-105`:** đo qua `ProfilerRecorder` & `Resources.FindObjectsOfTypeAll` trên **L5, L19, L20**: xác nhận `Delta Texture2D (Hud) = 0`, `CityBackdrop` `castShadow = 0` & tris giảm sâu, `L19/L20` **`SetPass < 100`**, đỉnh GC `Overlays.Cleared()` giảm rõ, chụp ảnh L1–5 / L19 / L20 xác nhận màu sắc & hình ảnh đẹp như trước.
+4. **Kiểm `U-38`:** kiểm Home, Shop, Map, Settings, PreLevel, L1–5, Win/Lose/OOPS (`0` ô trắng thiếu sprite, hồi quy L1–5 P+B thắng Đ1).
+5. Cập nhật `QUEUE.md` (`U-150`, `U-105`, `U-38` → `awaiting test`), ghi `handoff.md`, commit dần và chạy `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật Solo ART Phiên 3 (2026-12-21 20:05, `wt-gemini` — xong đủ 6/6 mục của `art.md`, mọi commit C# đều `TYPECHECK OK`, **chưa kiểm trong Unity**)
 
 ## Tóm tắt đã hoàn thành trong Phiên 3 (`0` Unity MCP, `0` đổi giá/xu/luật/logic, `0` đụng `Game.cs`/`Packages/`/`ProjectSettings/`, chưa đưa bố cục OOPS A/B vào game)
