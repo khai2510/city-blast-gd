@@ -1,4 +1,4 @@
-// U-129a purchase table: the BODY of an MCP execute_code call (Play mode, on Home, no level open). Not in Assets. NOT RUN YET (written in PREP).
+// U-129a purchase table: the BODY of an MCP execute_code call (Play mode, on Home, no level open). Not in Assets. Ran 21/12.
 // Every product x every way a checkout can end, on the misbehaving MockIAP; coins / boosters / flags before and after against numbers typed here
 // by hand (not read from Economy.cs). Then the build without any SDK: no way to a free reward. Writes /tmp/cbm/iap.txt, returns "FAIL n" or "OK n".
 // One call, one frame. The save is put back byte for byte; backup also in /tmp/cbm/iap-save.txt.

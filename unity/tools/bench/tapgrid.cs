@@ -1,4 +1,4 @@
-// U-122 tap grid: the BODY of an MCP execute_code call (Play mode, phone Game view). Not in Assets, Unity never compiles it. NOT RUN YET (written in PREP).
+// U-122 tap grid: the BODY of an MCP execute_code call (Play mode, phone Game view). Not in Assets, Unity never compiles it. Ran 21/12 (L1-30, all OK).
 // Jobs: /tmp/cbm/tap.txt = "<step pt> <level> <level> ..." e.g. "12 1 2 3" (newline at the end). Results: /tmp/cbm/tap-out.txt, last line DONE (or ERR ...).
 // Per level, 8 yaws (45 deg apart round the pad; the camera is turned inside one callback and put back, the rig never sees it), a grid over the screen:
 //   truth = first DRAWN mesh on the ray, asked from PhysX with temporary MeshColliders on layer 31 (independent of Game's own triangle test);

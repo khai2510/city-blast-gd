@@ -1,4 +1,4 @@
-// U-134 UX tour: the BODY of an MCP execute_code call, started in EDIT mode (it enters and leaves Play by itself). Not in Assets. NOT RUN YET (written in PREP).
+// U-134 UX tour: the BODY of an MCP execute_code call, started in EDIT mode (it enters and leaves Play by itself). Not in Assets. Ran 21/12.
 // 25 screens at 1320x2868 -> unity/mac-shots/uxtour/NN-name.jpg (half size, <= 500 KB) + index.md. Progress / result: /tmp/cbm/uxtour.txt, last line DONE or ERR.
 // Quality level 2 (what the phones run). iPhone safe area (62 pt top, 34 pt bottom) is put on the UI columns only: the 3D framing and the toasts do not know it.
 // The player's save is swapped for made-up ones and put back byte for byte; until then it is also in /tmp/cbm/uxtour-save.txt. Old pictures are only replaced by a full set.
