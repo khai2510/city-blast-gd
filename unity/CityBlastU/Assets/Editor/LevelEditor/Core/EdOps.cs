@@ -118,7 +118,8 @@ namespace CityBlast.LevelEd
 
         public static void SetKeep(LevelDoc d, ICollection<int> sel, bool on, string name)
         {
-            foreach (var b in d.blocks) if (sel.Contains(b.uid) && !b.prop) b.keep = on;
+            string nb = null;   // a blue house has no letter in the file; once it is a target it needs one (score per building, bots)
+            foreach (var b in d.blocks) if (sel.Contains(b.uid) && !b.prop) { b.keep = on; if (!on && b.bid == null) b.bid = nb ?? (nb = NewBid(d)); }
             bool any = d.blocks.Any(b => b.keep && !b.anchor);
             d.Set("keepName", any ? JV.S(string.IsNullOrEmpty(name) ? (d.root.St("keepName") ?? "the house") : name) : JV.Null); d.shapeEdited = true;
         }
