@@ -2266,3 +2266,8 @@
 ## 2026-12-22 PREP (130): vẫn không có việc `ready`
 - `wt-claude` đã có tag tốt mới nhất `cg-good-20261222-024243-27824-30103` (`git merge` báo đã cập nhật). QUEUE ở `ws-unity` (`e01f6c64`): không có dòng Claude nào `ready` hay FAIL; lỗi `%` kẹt ở L10 (PREP 129) vẫn chưa có mã U. Không sửa file game nào.
 - Lượt build kế: không có gì phải compile hay kiểm từ PREP này. Có phiếu cho lỗi L10 thì làm theo đề xuất ở PREP 129.
+
+## 2026-12-22 PREP (131): gộp tag tốt mới, vẫn không có việc `ready`
+- Gộp `cg-good-20261222-045704-27824-13902` (`U-180`, `U-181` của Gemini, PASS `test-20261222-0457.md`) vào `wt-claude`, không xung đột. Không sửa file game nào.
+- QUEUE ở `ws-unity` (`482335ad`): không có dòng Claude nào `ready` hay FAIL. `U-182` (OOPS tự tiêu Safety Net) mới ở mức `proposed`, chờ Khai. Lỗi `%` kẹt ở L10 (PREP 129) vẫn chưa có mã U.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
