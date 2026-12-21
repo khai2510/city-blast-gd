@@ -716,14 +716,14 @@ namespace CityBlast
         }
     }
 
-    // U-125a: 4-layer painted steel & brass construction chest (glow + body + coins + animated lid; respects Reduce Motion)
+    // U-125a / U-150: 4-layer painted steel & brass construction chest (glow + body + crack glow + coins + animated lid; stays sealed shut until opened; respects Reduce Motion)
     public class SteelChestView : MonoBehaviour
     {
-        public RectTransform root, glowRt, bodyRt, coinsRt, lidRt;
-        public UnityEngine.UI.Image glowImg, bodyImg, coinsImg, lidImg;
+        public RectTransform root, glowRt, bodyRt, crackGlowRt, coinsRt, lidRt;
+        public UnityEngine.UI.Image glowImg, bodyImg, crackGlowImg, coinsImg, lidImg;
         public float baseSize = 64f;
         float rattleAmp, rattleSpeed, shakeT, shakeDur, shakeAmp;
-        bool spinGlow;
+        bool spinGlow, allowLidBob;
         Vector2 lidRestPos;
         float lidRestRot;
 
@@ -745,15 +745,21 @@ namespace CityBlast
             v.bodyRt = v.bodyImg.rectTransform;
             UI.Place(v.bodyRt, new Vector2(0.5f, 0.5f), new Vector2(0f, -0.16f * size), new Vector2(size * 0.90f, size * 0.90f));
 
+            // U-150: Inner golden light spilling from the lid seam when cracked (1/3 & 2/3)
+            v.crackGlowImg = UI.Img("crackGlow", r, "chest-steel-glow", new Color(1f, 0.96f, 0.68f, 0f));
+            v.crackGlowImg.type = UnityEngine.UI.Image.Type.Simple; v.crackGlowImg.preserveAspect = false; v.crackGlowImg.raycastTarget = false;
+            v.crackGlowRt = v.crackGlowImg.rectTransform;
+            UI.Place(v.crackGlowRt, new Vector2(0.5f, 0.5f), new Vector2(0f, 0.03f * size), new Vector2(size * 1.08f, size * 0.42f));
+
             v.coinsImg = UI.Img("coins", r, "chest-steel-coins", new Color(1f, 1f, 1f, 0f));
             v.coinsImg.type = UnityEngine.UI.Image.Type.Simple; v.coinsImg.preserveAspect = true; v.coinsImg.raycastTarget = false;
             v.coinsRt = v.coinsImg.rectTransform;
-            UI.Place(v.coinsRt, new Vector2(0.5f, 0.5f), new Vector2(0f, -0.02f * size), new Vector2(size * 0.78f, size * 0.78f));
+            UI.Place(v.coinsRt, new Vector2(0.5f, 0.5f), new Vector2(0f, -0.01f * size), new Vector2(size * 0.78f, size * 0.78f));
 
             v.lidImg = UI.Img("lid", r, "chest-steel-lid");
             v.lidImg.type = UnityEngine.UI.Image.Type.Simple; v.lidImg.preserveAspect = true; v.lidImg.raycastTarget = false;
             v.lidRt = v.lidImg.rectTransform;
-            v.lidRestPos = new Vector2(0f, 0.11f * size);
+            v.lidRestPos = new Vector2(0f, 0.095f * size);
             UI.Place(v.lidRt, new Vector2(0.5f, 0.5f), v.lidRestPos, new Vector2(size * 0.90f, size * 0.90f));
             return v;
         }
@@ -761,50 +767,69 @@ namespace CityBlast
         public void SetState(int progress, int max, bool openBurst = false, int tapStage = 0)
         {
             float s = baseSize;
-            float glowA = 0f, coinsA = 0f, coinsY = -0.04f * s, coinsSc = 0.84f;
-            lidRestPos = new Vector2(0f, 0.11f * s);
+            float glowA = 0f, crackA = 0f, coinsA = 0f, coinsY = -0.01f * s, coinsSc = 0.84f;
+            lidRestPos = new Vector2(0f, 0.095f * s);
             lidRestRot = 0f;
-            rattleAmp = 0f; rattleSpeed = 0f; spinGlow = false;
+            rattleAmp = 0f; rattleSpeed = 0f; spinGlow = false; allowLidBob = false;
 
             if (openBurst)
             {
-                glowA = 0.98f; spinGlow = true;
-                coinsA = 1f; coinsY = 0.09f * s; coinsSc = 1.02f;
-                lidRestPos = new Vector2(0.08f * s, 0.32f * s);
-                lidRestRot = -30f;
+                // 3/3: Lid flung wide open, full coin burst
+                glowA = 1.0f; crackA = 0.65f; spinGlow = true;
+                coinsA = 1f; coinsY = 0.07f * s; coinsSc = 1.00f;
+                lidRestPos = new Vector2(0.09f * s, 0.34f * s);
+                lidRestRot = -32f;
             }
             else if (progress >= max)
             {
-                glowA = tapStage >= 2 ? 0.98f : tapStage == 1 ? 0.88f : 0.78f;
-                spinGlow = true;
-                coinsA = tapStage >= 1 ? 0.96f : 0.88f;
-                coinsY = (tapStage >= 2 ? 0.03f : tapStage == 1 ? 0.0f : -0.03f) * s;
-                coinsSc = tapStage >= 2 ? 0.94f : 0.86f;
-                lidRestPos = new Vector2(tapStage * 0.02f * s, (0.20f + tapStage * 0.045f) * s);
-                lidRestRot = -6f - tapStage * 7f;
-                rattleAmp = 3.2f + tapStage * 2.4f;
-                rattleSpeed = 14f + tapStage * 5f;
+                if (tapStage >= 2)
+                {
+                    // 2/3: Wide crack revealing gleaming coins inside
+                    glowA = 0.96f; crackA = 0.85f; spinGlow = true;
+                    coinsA = 0.92f; coinsY = -0.01f * s; coinsSc = 0.85f;
+                    lidRestPos = new Vector2(0.045f * s, 0.225f * s);
+                    lidRestRot = -15f;
+                    rattleAmp = 6.5f; rattleSpeed = 20f; allowLidBob = true;
+                }
+                else if (tapStage == 1)
+                {
+                    // 1/3: Lid cracked slightly, golden light pouring out (no coins exposed yet)
+                    glowA = 0.80f; crackA = 0.92f; spinGlow = true;
+                    coinsA = 0f;
+                    lidRestPos = new Vector2(0.015f * s, 0.145f * s);
+                    lidRestRot = -5.5f;
+                    rattleAmp = 4.6f; rattleSpeed = 16f; allowLidBob = true;
+                }
+                else
+                {
+                    // 0/3 (U-150): Sealed tight & rattling gently, zero coins visible
+                    glowA = 0.48f; crackA = 0f; spinGlow = true;
+                    coinsA = 0f;
+                    lidRestPos = new Vector2(0f, 0.095f * s);
+                    lidRestRot = 0f;
+                    rattleAmp = 2.8f; rattleSpeed = 11f; allowLidBob = false;
+                }
             }
             else if (progress >= max - 1)
             {
-                glowA = 0.68f; spinGlow = true;
-                coinsA = 0.82f; coinsY = -0.05f * s; coinsSc = 0.80f;
-                lidRestPos = new Vector2(0f, 0.185f * s);
-                lidRestRot = -4.5f;
-                rattleAmp = 2.4f; rattleSpeed = 10f;
+                // 4/5 (U-150): Lid stays sealed shut, zero coins visible; soft anticipation glow & gentle rattle
+                glowA = 0.42f; crackA = 0f; spinGlow = true;
+                coinsA = 0f;
+                lidRestPos = new Vector2(0f, 0.095f * s);
+                lidRestRot = 0f;
+                rattleAmp = 2.4f; rattleSpeed = 10f; allowLidBob = false;
             }
             else if (progress >= 3)
             {
-                glowA = 0.24f;
-                lidRestPos = new Vector2(0f, 0.125f * s);
-                lidRestRot = -1.5f;
+                glowA = 0.16f;
             }
             else if (progress >= 2)
             {
-                glowA = 0.12f;
+                glowA = 0.08f;
             }
 
             if (glowImg != null) glowImg.color = new Color(1f, 0.94f, 0.62f, glowA);
+            if (crackGlowImg != null) crackGlowImg.color = new Color(1f, 0.96f, 0.68f, crackA);
             if (coinsImg != null) coinsImg.color = new Color(1f, 1f, 1f, coinsA);
             if (coinsRt != null) { coinsRt.anchoredPosition = new Vector2(0f, coinsY); coinsRt.localScale = Vector3.one * coinsSc; }
             if (lidRt != null) { lidRt.anchoredPosition = lidRestPos; lidRt.localEulerAngles = new Vector3(0f, 0f, lidRestRot); }
@@ -842,9 +867,9 @@ namespace CityBlast
                     zRot = Mathf.Sin(cyc * rattleSpeed * Mathf.PI) * rattleAmp * Mathf.Sin(cyc / 0.48f * Mathf.PI);
             }
             if (root != null) root.localEulerAngles = new Vector3(0f, 0f, zRot);
-            if (lidRt != null && rattleAmp > 0.05f)
+            if (lidRt != null)
             {
-                float bob = 0.015f * baseSize * Mathf.Abs(Mathf.Sin(t * 5.2f));
+                float bob = allowLidBob && rattleAmp > 0.05f ? 0.015f * baseSize * Mathf.Abs(Mathf.Sin(t * 5.2f)) : 0f;
                 lidRt.anchoredPosition = lidRestPos + new Vector2(0f, bob);
             }
         }

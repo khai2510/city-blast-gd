@@ -568,12 +568,22 @@ namespace CityBlast
             }
             AudioMan.I.Sfx("star"); Services.Haptics.Play("win");
 
+            // U-150: Hide CLEARED! header, FX, bodyStack, footRow, home button behind the full-screen chest ceremony (keep top-right wallet visible for flying coins)
+            Action<bool> setWinBackdropVisible = vis =>
+            {
+                if (heroHeader != null) heroHeader.gameObject.SetActive(vis);
+                if (backFxLayer != null) backFxLayer.gameObject.SetActive(vis);
+                if (bodyStack != null) bodyStack.gameObject.SetActive(vis);
+                if (footRow != null) footRow.gameObject.SetActive(vis);
+                if (homeBg != null) homeBg.gameObject.SetActive(vis);
+            };
+
             UI.Run(WinSequenceRoutine(
                 r, dim, targetDimA, backFxLayer, heroHeader, headerCg, letterRts, tierScale, headerSlamY, headerRestY,
                 p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, claimWrap, (RectTransform)nextBtn.transform,
                 cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet,
                 chestOpen, chestPay, chestView, chestReplay || chestTo < 1 ? null : notchImgs[chestTo - 1].rectTransform, setChest,
-                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt));
+                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible));
             return r;
         }
 
@@ -647,7 +657,7 @@ namespace CityBlast
             bool chestOpen, int chestPay, SteelChestView chestView,
             RectTransform newNotch, Action<bool> setChest,
             bool isHard, bool isBoss, Func<bool> isSkip,
-            int streakChestCoins = 0, RectTransform streakChestRt = null)
+            int streakChestCoins = 0, RectTransform streakChestRt = null, Action<bool> setWinBackdropVisible = null)
         {
             // Phase 1 (<= 0.78 s, skippable on tap): Tight per-letter "CLEARED!" slam (controlled overshoot, ! never 2x) -> glide up!
             if (headerRt != null && headerCg != null && !Save.D.rm && (isSkip == null || !isSkip()))
@@ -783,12 +793,12 @@ namespace CityBlast
                 }
             }
 
-            // U-125a: 5/5 Interactive Chest Open Ceremony (visual-only; coins are ALREADY in Save.D.coins!)
+            // U-125a / U-150: 5/5 Interactive Chest Open Ceremony (visual-only; coins are ALREADY in Save.D.coins!)
             if (chestOpen && chestPay > 0)
             {
                 yield return new WaitForSecondsRealtime(0.26f);
                 if (r == null) yield break;
-                yield return ChestOpenCeremonyRoutine(r, chestView, chestPay, walletRt, addShownWallet);
+                yield return ChestOpenCeremonyRoutine(r, chestView, chestPay, walletRt, addShownWallet, setWinBackdropVisible);
             }
             if (streakChestCoins > 0)
             {
@@ -800,8 +810,8 @@ namespace CityBlast
             }
         }
 
-        // U-125a: 5/5 interactive chest ceremony — chest to center, dark scrim, 3 taps (auto-opens after 4 s, skippable), coins fly to wallet (VISUAL ONLY, never mutates Save.D.coins!)
-        static IEnumerator ChestOpenCeremonyRoutine(RectTransform winRoot, SteelChestView cardChest, int chestPay, RectTransform walletRt, Action<int> addShownWallet)
+        // U-125a / U-150: 5/5 interactive chest ceremony — hides CLEARED! backdrop completely, chest starts sealed (0/3 -> 1/3 crack glow -> 2/3 wide crack -> 3/3 burst), coins fly to wallet (VISUAL ONLY, never mutates Save.D.coins!)
+        static IEnumerator ChestOpenCeremonyRoutine(RectTransform winRoot, SteelChestView cardChest, int chestPay, RectTransform walletRt, Action<int> addShownWallet, Action<bool> setWinBackdropVisible = null)
         {
             if (winRoot == null) yield break;
             if (Save.D.rm)
@@ -811,6 +821,7 @@ namespace CityBlast
                 yield break;
             }
 
+            setWinBackdropVisible?.Invoke(false);
             var modal = UI.Full("chestOpenCeremony", winRoot);
             modal.SetAsLastSibling();
             var scrim = UI.Blocker(modal, new Color(0.03f, 0.06f, 0.16f, 0f));
@@ -818,7 +829,7 @@ namespace CityBlast
 
             var titleTxt = UI.Txt("title", col, "LEVEL CHEST!", 42, C.Hex("#FFE44D"), true, TextAnchor.MiddleCenter, C.Hex("#1A1038"), 6f);
             if (titleTxt.GetComponent<CartoonOutline>() is CartoonOutline tOl) { tOl.thickness = 3.2f; tOl.shadowDrop = 2.4f; }
-            UI.Place(titleTxt.rectTransform, new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(320, 56));
+            UI.Place(titleTxt.rectTransform, new Vector2(0.5f, 0.77f), Vector2.zero, new Vector2(320, 56));
 
             var hero = SteelChestView.Create(col, 196f);
             UI.Place(hero.root, new Vector2(0.5f, 0.54f), Vector2.zero, new Vector2(196f, 196f));
@@ -858,7 +869,7 @@ namespace CityBlast
             // Entrance pop
             yield return UI.Tween(0.28f, x =>
             {
-                if (scrim != null) scrim.color = new Color(0.03f, 0.06f, 0.16f, 0.80f * UI.OutCubic(x));
+                if (scrim != null) scrim.color = new Color(0.03f, 0.06f, 0.16f, 0.84f * UI.OutCubic(x));
                 if (hero != null && hero.root != null) hero.root.localScale = Vector3.one * Motion.OutBack(x);
             });
 
@@ -889,6 +900,7 @@ namespace CityBlast
             {
                 if (cardChest != null) cardChest.SetState(Economy.ChestEvery, Economy.ChestEvery, openBurst: true);
                 addShownWallet?.Invoke(chestPay);
+                setWinBackdropVisible?.Invoke(true);
                 if (modal != null) UnityEngine.Object.Destroy(modal.gameObject);
                 yield break;
             }
@@ -918,11 +930,12 @@ namespace CityBlast
                 waitDone += Time.unscaledDeltaTime;
                 yield return null;
             }
+            setWinBackdropVisible?.Invoke(true);
             if (modal != null)
             {
                 yield return UI.Tween(0.18f, x =>
                 {
-                    if (scrim != null) scrim.color = new Color(0.03f, 0.06f, 0.16f, 0.80f * (1f - x));
+                    if (scrim != null) scrim.color = new Color(0.03f, 0.06f, 0.16f, 0.84f * (1f - x));
                     if (col != null) col.localScale = Vector3.one * Mathf.Lerp(1f, 0.92f, x);
                 });
                 if (modal != null) UnityEngine.Object.Destroy(modal.gameObject);
