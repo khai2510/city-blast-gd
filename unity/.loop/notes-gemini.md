@@ -1,3 +1,36 @@
+# notes-gemini — cập nhật PREP 2026-12-21 13:38 (`wt-gemini`, chuẩn bị xong `U-117b`: Popup Trước màn tối sâu viền vàng + PLAY xanh ~9 % & Màn Thắng ăn mừng toàn màn + nút quảng cáo ngang cỡ phát sáng)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` xung đột với `U-117a` `eaa5f133`)
+- `STATE.md` hiện có `commit_awaiting_verdict: eaa5f133` (Claude đang chấm `U-117a`), `last_good_tag: cg-good-20261221-040430-1192-27267` (đã có trong lịch sử `wt-gemini`), `0` việc `blocked` trong `fails.tsv` → tuân thủ luật 18/12 **KHÔNG** merge `ws-unity`.
+- **Giữ sạch 100 % chuẩn mù `U-45` L28/L30:** chưa đọc `L28.json`, `L30.json`, `U28/U30/1-GD-SPEC.md` hay commit L28/L30 của Claude.
+- **Không xung đột với `U-117a` (`eaa5f133`):** `U-117b` chỉ sửa `Overlays.cs` (phần nhìn), `CityBlastAssetPipeline.cs` (+4 dòng 9-slice) và thêm 3 sprite PNG mới — hoàn toàn rời vùng file đã sửa ở `U-117a`.
+
+## 2. Đã chuẩn bị trong `wt-gemini` cho **`U-117b` (CHỈ phần nhìn, `0` đổi luồng/logic/economy/copy)**
+1. **3 sprite 9-slice SDF sắc nét (`Assets/Resources/UI/`, chưa `.meta` — Unity sẽ tự sinh khi `refresh_unity`):**
+   - `ui-panel-hard-gold.png` (`256×256`, border `48,48,48,48`): nền tím hoàng gia đậm `#5A2294 → #310F57` + viền kim loại vàng khối dày `#FFF5A8 → #F2A310 → #B55E04` + viền mực `#22073B`.
+   - `ui-panel-boss-gold.png` (`256×256`, border `48,48,48,48`): nền đỏ thẫm quyền lực `#96271C → #4F120D` + viền vàng khối dày.
+   - `ui-tray-dark-gold.png` (`220×124`, border `32,32,32,32`): khay booster tối chìm `#1C0E33 → #2B174A` viền vàng `#C98E26` làm nổi rõ cả ô mở lẫn ô khoá `"Lv.19/31"`.
+   - Đã đăng ký border 9-slice vào `Assets/Editor/CityBlastAssetPipeline.cs`.
+2. **`Overlays.PreLevel` (`Overlays.cs`, CHỈ phần nhìn):**
+   - Lớp tối nền tăng lên `74 %` (`new Color(0.02f, 0.04f, 0.10f, 0.74f)`, trong dải `65–75 %`) + chuyển sang khung đậm viền vàng (`ui-panel-hard-gold` / `ui-panel-boss-gold`) + khay tối `ui-tray-dark-gold` → mục tiêu hạ độ sáng TB ảnh từ `0.54 → ≤ 0.35` và đẩy bão hoà lên `~0.55`.
+   - Đổi nút `PLAY` sang `ui-btn-play-green` xanh lá viền vàng cao **`76 px` (`8.9 %` chiều cao `854 px` ≈ `9 %`)** × rộng `246 px`, cỡ chữ `34 pt` bold viền `#14460F` dày `3.2 px`; nút đóng `closeX` tăng `40 → 44 px` chuẩn HIG; phụ đề `sub` đổi trắng kem `#FFF7DC` viền tối đọc nét trên nền đậm.
+3. **`Overlays.Cleared` (`Overlays.cs`, CHỈ phần nhìn + 3 MonoBehaviour visual `WinPulseGlow`, `WinSparkleTwinkle`, `WinHeroBob`):**
+   - Giữ đống đổ nát đang bốc khói phía sau với màn tối nhẹ `0.44` (trước `0.54`), **bỏ khung kem đặc che kín giữa màn**.
+   - **Tiêu đề khen to ngoài khung:** `"CLEARED!"` `68 pt` (`~9.4 %` cao màn hình) vàng rực `#FFE042` viền dày `#1A1038` + pill `"LEVEL N"` / `"HARD LEVEL N"` / `"BOSS LEVEL N"` + sunburst quay + 7 sao lấp lánh `WinSparkleTwinkle` — Pha 1 đập đàn hồi ở giữa trên rồi trượt êm lên vị trí đầu trang (`y = -126`, tâm pivot `(0.5, 0.5)`), kèm 2 đợt Confetti (`60` + `32`) + Fireworks!
+   - **Cụm xu mở giữa màn:** sunburst `272×272` + đống xu `134×120` nảy nhẹ (`WinHeroBob`) + huy hiệu tick xanh `42×42` + bộ đếm `56 pt` nổi trực tiếp trên đống đổ nát; thanh tiến độ rương & `Next unlock` thu gọn trong dải tối trong suốt `ui-pill-dark-trans` (`123–214 px` khoảng thoáng trên hàng nút ngay cả ở L30 BOSS đủ 3 khối).
+   - **2 nút đáy ngang kích thước `172×68` mỗi nút** (`88–96 %` cao màn hình): nút quảng cáo `claim2x` có quầng sáng vàng thở + tia sáng chéo lướt qua + nhịp phồng `1.00–1.045×` (`WinPulseGlow`, tự tắt hẳn khi đã nhận `CLAIMED` hoặc bật Reduce Motion), giữ nguyên bội `×2` & toàn bộ logic `MockAds`/`Save`.
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (khi `relay.sh` tự gộp `wt-gemini`)
+1. **Trong 10 phút đầu:** gọi `refresh_unity` → kiểm 0 lỗi / 0 cảnh báo Console → commit ngay 3 file `.meta` Unity sinh ra (`ui-panel-hard-gold.png.meta`, `ui-panel-boss-gold.png.meta`, `ui-tray-dark-gold.png.meta`).
+2. **Kiểm mắt & đo số `U-117b` trên khung iPhone `1320×2868` (`U-116`) + `1080×1920`:**
+   - Chụp trước–sau `L14` PreLevel (so với `u116-iphone/02-L14-prelevel.png` & `u117a-demo/02-L14-prelevel-after.png`), đo **độ sáng TB `V ≤ 0.35`**, bão hoà `S`, và tỷ lệ chiều cao nút `PLAY` (`~9 %`). Chụp thêm `L30` Boss PreLevel kiểm `ui-panel-boss-gold`.
+   - Chụp trước–sau `L14` Win (so với `u116-iphone/04-L14-win.png`) + `L30` Boss Win (3 khối: `BOSS REWARD` + `5/5 CHEST` + `Next unlock`, kiểm `0` chồng lấn) + kiểm bấm `claim2x` chuyển sang `CLAIMED` & tắt glow + kiểm `Reduce Motion`.
+   - Quay **GIF màn Thắng (`after-L14-win.gif`, `≤ 3 MB`)** hiện rõ chuỗi đập tiêu đề → trượt lên → nảy xu → confetti/pháo hoa → nhịp sáng nút `claim2x`, lưu toàn bộ vào `unity/mac-shots/u117b-demo/`.
+   - Hồi quy L1–L5 `Phone 1080×1920` (khung `5/5` + P+B `5/5` WIN Đ1), viết báo cáo `reports/research-20261221-u117b.md`, cập nhật `QUEUE.md`, `NEEDS_REVIEW.md`, `handoff.md`.
+3. **Song song ưu tiên L28/L30:** nếu Claude vừa giao L28 hoặc L30 PASS thì vẫn ưu tiên **`U-45` chơi mù 3 trình độ** (KHÔNG mở JSON/spec trước!) + **`U-43` skin** trong cùng lượt (`≤ 3` mã U/lượt).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 10:15 (`wt-gemini`, xong Bước 1 `U-117d` Copy Deck chờ Khai duyệt + bản đồ kỹ thuật `U-117a`/`U-117b` sẵn sàng sau L28/L30)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
