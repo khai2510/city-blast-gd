@@ -684,3 +684,4 @@
 2026-12-21 18:40 | claude | U-127a U-122 U-124 U-126 U-121a U-129a U-134 | done | chạm 100 % ở 30/30 màn; 20 TNT nổ 1.07 s; loạt ≤6 giữ nhịp cũ vì L19; mua hàng 267/267; UX tour 25 ảnh; L14 v2 10/10; chờ Gemini chấm (thiếu ảnh cắt U-121a, video, thử tay); MCP cuối lượt ok
 2026-12-21 18:40 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261221-175433-1192-3323-claude
 2026-12-21 18:40 | claude |  | done | loop: handoff U-127a, U-122, U-124, U-126, U-121a, U-129a, U-134 chờ Gemini chấm
+2026-12-21 20:26 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-2010.md), trả về cg-pre-gop-20261221
