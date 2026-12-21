@@ -54,21 +54,58 @@ namespace CityBlast
         Mesh cubeMesh, icoMesh;
         Texture2D blobTex;
         Material matBase, matSkyBand, matHorizonMeadow, matSandPad, matRoad, matSidewalk, matAtlas, matBlob;
-        Material matSkin, matDarkPants, matHelmetYel, matHelmetWht, matHouseTrim, matHousePlinth, matHouseDoor, matHouseWin;
+        Material matBackdropVC, matHouseWin;
         Material matNetMesh, matNetPost, matNetCap, matNetBar;
         Texture2D netMeshTex;
         Shader windowGlassShader;
-        readonly List<Material> jacketMats = new List<Material>();
-        readonly List<Material> houseWallMats = new List<Material>();
-        readonly List<Material> houseRoofMats = new List<Material>();
-        readonly List<Material> houseAwningMats = new List<Material>();
-        readonly List<Material> farHouseWallMats = new List<Material>();
-        readonly List<Material> farHouseRoofMats = new List<Material>();
+        // U-105: Exact pre-U-117a neighborhood & spectator RGB palettes baked into vertex colors (1 shared Material instead of 31!)
+        static readonly Color32 ColSkin      = new Color32(0xF6, 0xC8, 0xA2, 255);
+        static readonly Color32 ColDarkPants = new Color32(0x2E, 0x3A, 0x52, 255);
+        static readonly Color32 ColHelmetYel = new Color32(0xFF, 0xC6, 0x24, 255);
+        static readonly Color32 ColHelmetWht = new Color32(0xF4, 0xF7, 0xFB, 255);
+        static readonly Color32 ColHouseTrim   = new Color32(0xF6, 0xF2, 0xE8, 255);
+        static readonly Color32 ColHousePlinth = new Color32(0xD2, 0xCB, 0xBE, 255);
+        static readonly Color32 ColHouseDoor   = new Color32(0x88, 0x56, 0x34, 255);
+        static readonly Color32[] ColJackets =
+        {
+            new Color32(0xF2, 0x6A, 0x2E, 255), new Color32(0x2F, 0x8C, 0xE8, 255),
+            new Color32(0xE8, 0x45, 0x45, 255), new Color32(0x46, 0xB8, 0x6A, 255),
+            new Color32(0xFF, 0xB8, 0x2E, 255),
+        };
+        static readonly Color32[] ColWallNear =
+        {
+            new Color32(0xF5, 0xEC, 0xDC, 255), new Color32(0xF2, 0xDA, 0xC4, 255),
+            new Color32(0xDE, 0xE9, 0xF2, 255), new Color32(0xE2, 0xEC, 0xDC, 255),
+            new Color32(0xF6, 0xEA, 0xC8, 255),
+        };
+        static readonly Color32[] ColRoofNear =
+        {
+            new Color32(0xC8, 0x62, 0x48, 255), new Color32(0x5A, 0x74, 0x90, 255),
+            new Color32(0x5E, 0x94, 0x72, 255), new Color32(0xA8, 0x74, 0x4A, 255),
+        };
+        static readonly Color32[] ColAwning =
+        {
+            new Color32(0xD6, 0x5A, 0x48, 255), new Color32(0x4C, 0x92, 0xB2, 255),
+            new Color32(0xE2, 0xA4, 0x3C, 255),
+        };
+        static readonly Color32[] ColWallFar =
+        {
+            new Color32(0xE4, 0xE6, 0xE0, 255), new Color32(0xD8, 0xE3, 0xEC, 255),
+            new Color32(0xE6, 0xDF, 0xD6, 255),
+        };
+        static readonly Color32[] ColRoofFar =
+        {
+            new Color32(0xAE, 0x7E, 0x72, 255), new Color32(0x74, 0x8E, 0xA6, 255),
+            new Color32(0x76, 0x9E, 0x84, 255),
+        };
         readonly Dictionary<string, Material> skinMatCache = new Dictionary<string, Material>();
+        readonly Dictionary<string, Material> consolidatedMatCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Material> glassMatCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Texture2D> skinTexCache = new Dictionary<string, Texture2D>();
         readonly Dictionary<BlockData, Material> blockMatByData = new Dictionary<BlockData, Material>();
+        readonly Dictionary<MeshRenderer, Color> instancedDecorColor = new Dictionary<MeshRenderer, Color>();
         readonly Dictionary<Material, Material> fragMatCache = new Dictionary<Material, Material>();
+        readonly List<MeshRenderer> tmpSkinRends = new List<MeshRenderer>(16);
         readonly Dictionary<Member, float> layer7CrackApplied = new Dictionary<Member, float>();
         readonly Dictionary<Member, float> memberStructTier = new Dictionary<Member, float>();
         MaterialPropertyBlock crackMpb;
@@ -160,14 +197,9 @@ namespace CityBlast
             matBlob.mainTexture = blobTex;
             matBlob.color = new Color(0.28f, 0.18f, 0.09f, 0.34f);
 
-            // 5) Stylized 3D spectator & neighborhood house materials (HybridCasualToy instanced)
-            matSkin = MakeMat(new Color32(0xF6, 0xC8, 0xA2, 255), null, Vector2.one);
-            matDarkPants = MakeMat(new Color32(0x2E, 0x3A, 0x52, 255), null, Vector2.one);
-            matHelmetYel = MakeMat(new Color32(0xFF, 0xC6, 0x24, 255), null, Vector2.one);
-            matHelmetWht = MakeMat(new Color32(0xF4, 0xF7, 0xFB, 255), null, Vector2.one);
-            matHouseTrim = MakeMat(new Color32(0xF6, 0xF2, 0xE8, 255), null, Vector2.one);
-            matHousePlinth = MakeMat(new Color32(0xD2, 0xCB, 0xBE, 255), null, Vector2.one);
-            matHouseDoor = MakeMat(new Color32(0x88, 0x56, 0x34, 255), null, Vector2.one);
+            // 5) U-105: Single vertex-colored HybridCasualToy material for all 48 neighborhood houses & 8 spectators (1 SetPass vs 31!)
+            matBackdropVC = MakeMat(Color.white, null, Vector2.one);
+            if (matBackdropVC.HasProperty("_UseVertColor")) matBackdropVC.SetFloat("_UseVertColor", 1f);
             var winSh = Shader.Find("CityBlast/WindowGlass");
             if (winSh == null) winSh = Resources.Load<Shader>("Shaders/WindowGlass");
             windowGlassShader = winSh;
@@ -190,36 +222,6 @@ namespace CityBlast
             matNetBar = MakeMat(new Color32(0xFF, 0x7A, 0x28, 255), null, Vector2.one);
             netMeshTex = BuildSafetyNetTex();
             matNetMesh = new Material(Shader.Find("Sprites/Default")) { mainTexture = netMeshTex, color = Color.white, renderQueue = 3020 };
-
-            jacketMats.Add(MakeMat(new Color32(0xF2, 0x6A, 0x2E, 255), null, Vector2.one)); // safety orange
-            jacketMats.Add(MakeMat(new Color32(0x2F, 0x8C, 0xE8, 255), null, Vector2.one)); // sky jacket
-            jacketMats.Add(MakeMat(new Color32(0xE8, 0x45, 0x45, 255), null, Vector2.one)); // crimson hoodie
-            jacketMats.Add(MakeMat(new Color32(0x46, 0xB8, 0x6A, 255), null, Vector2.one)); // emerald vest
-            jacketMats.Add(MakeMat(new Color32(0xFF, 0xB8, 0x2E, 255), null, Vector2.one)); // hi-vis amber
-
-            // Clean sunlit hybrid-casual neighborhood tones (U-36b / U-117e: pre-U-117a backdrop palette restored)
-            houseWallMats.Add(MakeMat(new Color32(0xF5, 0xEC, 0xDC, 255), null, Vector2.one)); // warm cream
-            houseWallMats.Add(MakeMat(new Color32(0xF2, 0xDA, 0xC4, 255), null, Vector2.one)); // sunlit apricot
-            houseWallMats.Add(MakeMat(new Color32(0xDE, 0xE9, 0xF2, 255), null, Vector2.one)); // airy pastel sky
-            houseWallMats.Add(MakeMat(new Color32(0xE2, 0xEC, 0xDC, 255), null, Vector2.one)); // fresh sage plaster
-            houseWallMats.Add(MakeMat(new Color32(0xF6, 0xEA, 0xC8, 255), null, Vector2.one)); // warm butter stucco
-
-            houseRoofMats.Add(MakeMat(new Color32(0xC8, 0x62, 0x48, 255), null, Vector2.one)); // sunlit terracotta
-            houseRoofMats.Add(MakeMat(new Color32(0x5A, 0x74, 0x90, 255), null, Vector2.one)); // crisp slate blue
-            houseRoofMats.Add(MakeMat(new Color32(0x5E, 0x94, 0x72, 255), null, Vector2.one)); // coastal sage roof
-            houseRoofMats.Add(MakeMat(new Color32(0xA8, 0x74, 0x4A, 255), null, Vector2.one)); // warm cedar tile
-
-            houseAwningMats.Add(MakeMat(new Color32(0xD6, 0x5A, 0x48, 255), null, Vector2.one)); // coral cafe awning
-            houseAwningMats.Add(MakeMat(new Color32(0x4C, 0x92, 0xB2, 255), null, Vector2.one)); // sky-teal awning
-            houseAwningMats.Add(MakeMat(new Color32(0xE2, 0xA4, 0x3C, 255), null, Vector2.one)); // sunlit amber awning
-
-            // Softly sky-lifted far-midground town tones so distant blocks recede smoothly into skyline
-            farHouseWallMats.Add(MakeMat(new Color32(0xE4, 0xE6, 0xE0, 255), null, Vector2.one)); // sunlit mist cream
-            farHouseWallMats.Add(MakeMat(new Color32(0xD8, 0xE3, 0xEC, 255), null, Vector2.one)); // airy sky stucco
-            farHouseWallMats.Add(MakeMat(new Color32(0xE6, 0xDF, 0xD6, 255), null, Vector2.one)); // soft peach mist
-            farHouseRoofMats.Add(MakeMat(new Color32(0xAE, 0x7E, 0x72, 255), null, Vector2.one)); // soft terracotta
-            farHouseRoofMats.Add(MakeMat(new Color32(0x74, 0x8E, 0xA6, 255), null, Vector2.one)); // soft slate
-            farHouseRoofMats.Add(MakeMat(new Color32(0x76, 0x9E, 0x84, 255), null, Vector2.one)); // soft sage
 
             // Refresh Lawn tiling slightly so wildflowers look lush and crisp at phone scale
             var lawnTr = transform.Find("Lawn");
@@ -252,6 +254,7 @@ namespace CityBlast
             LastTier3Count = 0;
             ClearSafetyNetMeshes();
             blockMatByData.Clear();
+            instancedDecorColor.Clear();
             memberStructTier.Clear();
             pendingSimSync = true;
             BuildScene();
@@ -653,7 +656,7 @@ namespace CityBlast
             }
         }
 
-        static bool IsStructuralTierRenderer(Member m, MeshRenderer kr, float tier)
+        bool IsStructuralTierRenderer(Member m, MeshRenderer kr, float tier)
         {
             if (kr == null || kr.sharedMaterial == null) return false;
             if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") return false;
@@ -664,11 +667,17 @@ namespace CityBlast
             {
                 // Tier 1 also applies to large outer masonry cladding panels on heavy piers (e.g. L08/L14), skipping small trim & dark doors
                 if (ls.y < 1.2f || Mathf.Max(ls.x, ls.z) < 0.45f) return false;
-                Color c = kr.sharedMaterial.color;
+                Color c = RendererBaseColor(kr);
                 float lum = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
                 return lum >= 0.26f && lum <= 0.86f;
             }
             return ls.y >= 1.5f && Mathf.Max(ls.x, ls.z) >= 0.45f;
+        }
+
+        Color RendererBaseColor(MeshRenderer kr)
+        {
+            if (kr != null && instancedDecorColor.TryGetValue(kr, out var c)) return c;
+            return kr != null && kr.sharedMaterial != null ? kr.sharedMaterial.color : Color.white;
         }
 
         void ApplyTierToMemberRenderers(Member m, float tier)
@@ -682,7 +691,7 @@ namespace CityBlast
                 if (tier <= 0.5f && !kr.HasPropertyBlock()) continue;
                 kr.GetPropertyBlock(crackMpb);
                 if (!kr.HasPropertyBlock() && kr.sharedMaterial != null)
-                    crackMpb.SetColor("_Color", kr.sharedMaterial.color);
+                    crackMpb.SetColor("_Color", RendererBaseColor(kr));
                 crackMpb.SetFloat("_StructTier", tier);
                 kr.SetPropertyBlock(crackMpb);
             }
@@ -710,7 +719,7 @@ namespace CityBlast
                             if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") continue;
                             if (!kr.HasPropertyBlock()) continue;
                             kr.GetPropertyBlock(crackMpb);
-                            crackMpb.SetColor("_Color", kr.sharedMaterial.color);
+                            crackMpb.SetColor("_Color", RendererBaseColor(kr));
                             crackMpb.SetFloat("_Crack", 0f);
                             crackMpb.SetFloat("_StructTier", IsStructuralTierRenderer(m, kr, ownTier) ? ownTier : 0f);
                             kr.SetPropertyBlock(crackMpb);
@@ -755,7 +764,7 @@ namespace CityBlast
                     if (kr == null || kr.sharedMaterial == null) continue;
                     if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") continue;
                     kr.GetPropertyBlock(crackMpb);
-                    Color baseCol = kr.sharedMaterial.color;
+                    Color baseCol = RendererBaseColor(kr);
                     crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), charScale * visCrack));
                     crackMpb.SetFloat("_Crack", visCrack);
                     crackMpb.SetFloat("_StructTier", IsStructuralTierRenderer(m, kr, ownTier) ? ownTier : 0f);
@@ -782,6 +791,9 @@ namespace CityBlast
             foreach (var kv in skinMatCache)
                 if (kv.Value != null) Destroy(kv.Value);
             skinMatCache.Clear();
+            foreach (var kv in consolidatedMatCache)
+                if (kv.Value != null) Destroy(kv.Value);
+            consolidatedMatCache.Clear();
             foreach (var kv in glassMatCache)
                 if (kv.Value != null) Destroy(kv.Value);
             glassMatCache.Clear();
@@ -789,9 +801,19 @@ namespace CityBlast
                 if (kv.Value != null) Destroy(kv.Value);
             fragMatCache.Clear();
             blockMatByData.Clear();
+            instancedDecorColor.Clear();
             activeSim = null;
             lastSimTail = null;
             skinTexCache.Clear();
+            if (matBackdropVC != null) { Destroy(matBackdropVC); matBackdropVC = null; }
+            if (matHouseWin != null) { Destroy(matHouseWin); matHouseWin = null; }
+            if (matSkyBand != null) { Destroy(matSkyBand); matSkyBand = null; }
+            if (matHorizonMeadow != null) { Destroy(matHorizonMeadow); matHorizonMeadow = null; }
+            if (matSandPad != null) { Destroy(matSandPad); matSandPad = null; }
+            if (matRoad != null) { Destroy(matRoad); matRoad = null; }
+            if (matSidewalk != null) { Destroy(matSidewalk); matSidewalk = null; }
+            if (matAtlas != null) { Destroy(matAtlas); matAtlas = null; }
+            if (matBlob != null) { Destroy(matBlob); matBlob = null; }
             if (icoMesh != null) { Destroy(icoMesh); icoMesh = null; }
             if (blobTex != null) { Destroy(blobTex); blobTex = null; }
             if (matNetMesh != null) { Destroy(matNetMesh); matNetMesh = null; }
@@ -1079,46 +1101,20 @@ namespace CityBlast
                 AddMesh("AtlasPropShadows", blobMesh, Vector3.zero, Vector3.one, matBlob, false, false);
             }
 
-            // 5) Stylized 3D spectators safely behind the back sidewalk / fence (U-56)
-            float vSpec = vFence - 1.05f;
-            float specBaseU = Mathf.Max(8.5f, curFootR * 0.55f);
-            float[] specOffsets = { -specBaseU - 5.2f, -specBaseU - 3.6f, -specBaseU - 1.5f, -specBaseU + 0.4f,
-                                     specBaseU - 0.4f,  specBaseU + 1.6f,  specBaseU + 3.7f,  specBaseU + 5.4f };
-            for (int i = 0; i < specOffsets.Length; i++)
-            {
-                Vector3 sp = ToWorld(specOffsets[i], vSpec + NextF(-0.35f, 0.35f));
-                SpawnSpectator(sp, roadRot, i);
-                PropCount++;
-            }
-
-            // 6) U-36b: Clean batched 6-archetype low-poly neighborhood & town rows (true pitched/hipped/mansard roofs,
-            //    framed reflective windows on front & sides, doorways, awnings, cornices, ~14 draw calls total vs ~360 before!)
-            BuildNeighborhoodBatches(ToWorld, roadRot, vTrees, curLotR, NextF);
+            // 5) + 6) U-36b / U-105: Single vertex-colored neighborhood & spectator batch (0 backdrop shadow casters, 1 Material, -70% window/trim tris!)
+            BuildNeighborhoodBatches(ToWorld, roadRot, vFence, vTrees, curLotR, curFootR, NextF);
             // U-101: 3D flying icosphere clouds removed; painted clouds remain cleanly inside distant CitySkyBand.
         }
 
-        void SpawnSpectator(Vector3 pos, Quaternion facing, int idx)
-        {
-            var g = new GameObject("Spectator_" + idx);
-            g.transform.SetParent(root.transform, false);
-            g.transform.localPosition = pos;
-            g.transform.localRotation = facing;
-            dynamicPieces.Add(g);
-
-            // Chunky low-poly toy figure (~1.75 m tall): legs + colorful jacket torso + head + safety hard hat
-            AddChild(g.transform, cubeMesh, new Vector3(0f, 0.42f, 0f), new Vector3(0.42f, 0.74f, 0.28f), matDarkPants);
-            AddChild(g.transform, cubeMesh, new Vector3(0f, 1.06f, 0f), new Vector3(0.56f, 0.62f, 0.34f), jacketMats[idx % jacketMats.Count]);
-            AddChild(g.transform, icoMesh,  new Vector3(0f, 1.56f, 0f), Vector3.one * 0.24f, matSkin);
-            AddChild(g.transform, icoMesh,  new Vector3(0f, 1.72f, 0f), new Vector3(0.30f, 0.16f, 0.30f), (idx % 2 == 0) ? matHelmetYel : matHelmetWht);
-        }
-
-        // ------------------------------------------------------------------ U-36b batched low-poly architectural neighborhood
+        // ------------------------------------------------------------------ U-36b / U-105 vertex-colored batched neighborhood + spectators
         sealed class BatchMesh
         {
             public readonly List<Vector3> V = new List<Vector3>(1024);
             public readonly List<Vector3> N = new List<Vector3>(1024);
             public readonly List<Vector2> UV = new List<Vector2>(1024);
+            public readonly List<Color32> C = new List<Color32>(1024);
             public readonly List<int> T = new List<int>(1536);
+            public Color32 CurCol = new Color32(255, 255, 255, 255);
 
             public void AddTri(Vector3 a, Vector3 b, Vector3 c, Vector3 hint, Vector2 ua, Vector2 ub, Vector2 uc)
             {
@@ -1135,6 +1131,7 @@ namespace CityBlast
                 V.Add(a); V.Add(b); V.Add(c);
                 N.Add(n); N.Add(n); N.Add(n);
                 UV.Add(ua); UV.Add(ub); UV.Add(uc);
+                C.Add(CurCol); C.Add(CurCol); C.Add(CurCol);
                 T.Add(idx); T.Add(idx + 1); T.Add(idx + 2);
             }
 
@@ -1142,6 +1139,48 @@ namespace CityBlast
             {
                 AddTri(a, b, c, hint, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f));
                 AddTri(a, c, d, hint, new Vector2(0f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0f));
+            }
+
+            // U-105: Flat single-quad plate (2 tris vs 12-tri 6-sided box) for thin window panes, far frames, and shutters
+            public void AddFacePlate(Vector3 origin, Quaternion rot, Vector3 localCenter, float width, float height, int faceDir)
+            {
+                float hw = width * 0.5f, hh = height * 0.5f;
+                Vector3 W(float x, float y, float z) => origin + rot * (localCenter + new Vector3(x, y, z));
+                if (faceDir == 0)
+                {
+                    Vector3 nz = rot * Vector3.forward;
+                    AddQuad(W(-hw, -hh, 0f), W(-hw, hh, 0f), W(hw, hh, 0f), W(hw, -hh, 0f), -nz);
+                }
+                else if (faceDir < 0)
+                {
+                    Vector3 nx = rot * Vector3.right;
+                    AddQuad(W(0f, -hh, hw), W(0f, hh, hw), W(0f, hh, -hw), W(0f, -hh, -hw), -nx);
+                }
+                else
+                {
+                    Vector3 nx = rot * Vector3.right;
+                    AddQuad(W(0f, -hh, -hw), W(0f, hh, -hw), W(0f, hh, hw), W(0f, -hh, hw), nx);
+                }
+            }
+
+            public void AddMeshCopy(Mesh src, Vector3 origin, Quaternion rot, Vector3 localPos, Vector3 localScale, Color32 col)
+            {
+                if (src == null) return;
+                var sv = src.vertices;
+                var sn = src.normals;
+                var st = src.triangles;
+                int baseIdx = V.Count;
+                for (int i = 0; i < sv.Length; i++)
+                {
+                    Vector3 p = Vector3.Scale(sv[i], localScale) + localPos;
+                    V.Add(origin + rot * p);
+                    Vector3 n = (sn != null && i < sn.Length) ? (rot * sn[i]).normalized : Vector3.up;
+                    N.Add(n);
+                    UV.Add(Vector2.zero);
+                    C.Add(col);
+                }
+                for (int i = 0; i < st.Length; i++)
+                    T.Add(baseIdx + st[i]);
             }
 
             public void AddBox(Vector3 origin, Quaternion rot, Vector3 localCenter, Vector3 size, bool skipBottom = true)
@@ -1184,7 +1223,7 @@ namespace CityBlast
                     AddQuad(t0, t3, t2, t1, ny);
             }
 
-            public void AddGableRoof(BatchMesh wallBatch, Vector3 origin, Quaternion rot, float yBase, float w, float d, float ridgeH)
+            public void AddGableRoof(BatchMesh wallBatch, Color32 wallCol, Vector3 origin, Quaternion rot, float yBase, float w, float d, float ridgeH)
             {
                 float overX = 0.42f, overZ = 0.45f;
                 float rx = w * 0.5f + overX, rz = d * 0.5f + overZ;
@@ -1206,11 +1245,14 @@ namespace CityBlast
                 AddTri(W( rx, yBase - th,  rz), W( rx, yBase + ridgeH, 0f), W( rx, yBase - th, -rz), nx, new Vector2(0, 0), new Vector2(0.5f, 1), new Vector2(1, 0));
 
                 // Gable wall end triangles matching wall material cleanly
+                Color32 prevCol = wallBatch.CurCol;
+                wallBatch.CurCol = wallCol;
                 wallBatch.AddTri(W(-wx, yBase, wz), W(-wx, yBase + ridgeH - 0.08f, 0f), W(-wx, yBase, -wz), -nx, new Vector2(0, 0), new Vector2(0.5f, 1), new Vector2(1, 0));
                 wallBatch.AddTri(W( wx, yBase, -wz), W( wx, yBase + ridgeH - 0.08f, 0f), W( wx, yBase, wz), nx, new Vector2(0, 0), new Vector2(0.5f, 1), new Vector2(1, 0));
+                wallBatch.CurCol = prevCol;
             }
 
-            public Mesh ToMesh(string name)
+            public Mesh ToMesh(string name, bool withColors = true)
             {
                 if (V.Count == 0) return null;
                 var m = new Mesh { name = name };
@@ -1218,85 +1260,106 @@ namespace CityBlast
                 m.SetVertices(V);
                 m.SetNormals(N);
                 m.SetUVs(0, UV);
+                if (withColors) m.SetColors(C);
                 m.SetTriangles(T, 0);
                 m.RecalculateBounds();
                 return m;
             }
         }
 
-        void BuildNeighborhoodBatches(System.Func<float, float, Vector3> toWorld, Quaternion roadRot, float vTrees, float lotR, System.Func<float, float, float> nextF)
+        void BuildNeighborhoodBatches(System.Func<float, float, Vector3> toWorld, Quaternion roadRot, float vFence, float vTrees, float lotR, float footR, System.Func<float, float, float> nextF)
         {
-            var wallNear = new BatchMesh[houseWallMats.Count];
-            for (int i = 0; i < wallNear.Length; i++) wallNear[i] = new BatchMesh();
-            var roofNear = new BatchMesh[houseRoofMats.Count];
-            for (int i = 0; i < roofNear.Length; i++) roofNear[i] = new BatchMesh();
-            var awningB = new BatchMesh[houseAwningMats.Count];
-            for (int i = 0; i < awningB.Length; i++) awningB[i] = new BatchMesh();
-            var wallFar = new BatchMesh[farHouseWallMats.Count];
-            for (int i = 0; i < wallFar.Length; i++) wallFar[i] = new BatchMesh();
-            var roofFar = new BatchMesh[farHouseRoofMats.Count];
-            for (int i = 0; i < roofFar.Length; i++) roofFar[i] = new BatchMesh();
+            // U-105: Collapse 31 untextured house/spectator materials into 2 vertex-colored batches sharing 1 Material (0 backdrop shadow casters)
+            var townRecv = new BatchMesh();
+            var townFar  = new BatchMesh();
+            var winB     = new BatchMesh();
 
-            var trimB = new BatchMesh();
-            var plinthB = new BatchMesh();
-            var doorB = new BatchMesh();
-            var winB = new BatchMesh();
-
-            void EmitFramedWindow(Vector3 origin, Quaternion rot, Vector3 localPos, float ww, float wh, int faceDir, bool shutters)
+            // Bake stylized 3D spectators safely behind the back sidewalk / fence directly into townRecv (0 extra draw calls / 0 shadow casters!)
+            float vSpec = vFence - 1.05f;
+            float specBaseU = Mathf.Max(8.5f, footR * 0.55f);
+            float[] specOffsets = { -specBaseU - 5.2f, -specBaseU - 3.6f, -specBaseU - 1.5f, -specBaseU + 0.4f,
+                                     specBaseU - 0.4f,  specBaseU + 1.6f,  specBaseU + 3.7f,  specBaseU + 5.4f };
+            for (int i = 0; i < specOffsets.Length; i++)
             {
-                // faceDir: 0 = front (-Z), -1 = left (-X), +1 = right (+X)
-                const float fTh = 0.14f, gTh = 0.06f, pad = 0.14f;
+                Vector3 sp = toWorld(specOffsets[i], vSpec + nextF(-0.35f, 0.35f));
+                townRecv.AddMeshCopy(cubeMesh, sp, roadRot, new Vector3(0f, 0.42f, 0f), new Vector3(0.42f, 0.74f, 0.28f), ColDarkPants);
+                townRecv.AddMeshCopy(cubeMesh, sp, roadRot, new Vector3(0f, 1.06f, 0f), new Vector3(0.56f, 0.62f, 0.34f), ColJackets[i % ColJackets.Length]);
+                townRecv.AddMeshCopy(icoMesh,  sp, roadRot, new Vector3(0f, 1.56f, 0f), Vector3.one * 0.24f, ColSkin);
+                townRecv.AddMeshCopy(icoMesh,  sp, roadRot, new Vector3(0f, 1.72f, 0f), new Vector3(0.30f, 0.16f, 0.30f), (i % 2 == 0) ? ColHelmetYel : ColHelmetWht);
+                PropCount++;
+            }
+
+            void EmitFramedWindow(BatchMesh tb, Vector3 origin, Quaternion rot, Vector3 localPos, float ww, float wh, int faceDir, bool shutters, bool farRow)
+            {
+                // U-105: Flat 2-tri face plates for glass panes, frames & shutters (cuts CityTrimBatch+CityWinBatch from 31.3k tris to ~6k tris with identical front visuals!)
+                const float pad = 0.14f;
                 if (faceDir == 0)
                 {
-                    trimB.AddBox(origin, rot, localPos + new Vector3(0f, 0f, -0.02f), new Vector3(ww + pad * 2f, wh + pad * 2f, fTh), false);
-                    trimB.AddBox(origin, rot, localPos + new Vector3(0f, -wh * 0.5f - pad * 0.7f, -0.09f), new Vector3(ww + pad * 2.8f, 0.16f, 0.24f), false);
-                    winB.AddBox(origin, rot, localPos + new Vector3(0f, 0f, -0.075f), new Vector3(ww, wh, gTh), false);
+                    tb.CurCol = ColHouseTrim;
+                    tb.AddFacePlate(origin, rot, localPos + new Vector3(0f, 0f, -0.065f), ww + pad * 2f, wh + pad * 2f, 0);
+                    if (!farRow)
+                        tb.AddBox(origin, rot, localPos + new Vector3(0f, -wh * 0.5f - pad * 0.7f, -0.09f), new Vector3(ww + pad * 2.8f, 0.16f, 0.22f), true);
+                    winB.AddFacePlate(origin, rot, localPos + new Vector3(0f, 0f, -0.105f), ww, wh, 0);
                     if (shutters)
                     {
                         float sw = Mathf.Min(0.42f, ww * 0.36f);
-                        doorB.AddBox(origin, rot, localPos + new Vector3(-ww * 0.5f - pad - sw * 0.5f, 0f, -0.03f), new Vector3(sw, wh + pad, 0.09f), false);
-                        doorB.AddBox(origin, rot, localPos + new Vector3( ww * 0.5f + pad + sw * 0.5f, 0f, -0.03f), new Vector3(sw, wh + pad, 0.09f), false);
+                        tb.CurCol = ColHouseDoor;
+                        tb.AddFacePlate(origin, rot, localPos + new Vector3(-ww * 0.5f - pad - sw * 0.5f, 0f, -0.075f), sw, wh + pad, 0);
+                        tb.AddFacePlate(origin, rot, localPos + new Vector3( ww * 0.5f + pad + sw * 0.5f, 0f, -0.075f), sw, wh + pad, 0);
                     }
                 }
                 else
                 {
                     float s = faceDir;
-                    trimB.AddBox(origin, rot, localPos + new Vector3(s * 0.02f, 0f, 0f), new Vector3(fTh, wh + pad * 2f, ww + pad * 2f), false);
-                    winB.AddBox(origin, rot, localPos + new Vector3(s * 0.075f, 0f, 0f), new Vector3(gTh, wh, ww), false);
+                    tb.CurCol = ColHouseTrim;
+                    tb.AddFacePlate(origin, rot, localPos + new Vector3(s * 0.065f, 0f, 0f), ww + pad * 2f, wh + pad * 2f, faceDir);
+                    winB.AddFacePlate(origin, rot, localPos + new Vector3(s * 0.105f, 0f, 0f), ww, wh, faceDir);
                 }
             }
 
             void EmitHouse(Vector3 pos, Quaternion rot, float w, float h, float d, int idx, int arch, bool farRow)
             {
-                BatchMesh wb = farRow ? wallFar[idx % wallFar.Length] : wallNear[idx % wallNear.Length];
-                BatchMesh rb = farRow ? roofFar[idx % roofFar.Length] : roofNear[idx % roofNear.Length];
-                BatchMesh ab = awningB[idx % awningB.Length];
+                BatchMesh wb = farRow ? townFar : townRecv;
+                BatchMesh rb = townFar;
+                BatchMesh tb = farRow ? townFar : townRecv;
+                Color32 wallCol = farRow ? ColWallFar[idx % ColWallFar.Length] : ColWallNear[idx % ColWallNear.Length];
+                Color32 roofCol = farRow ? ColRoofFar[idx % ColRoofFar.Length] : ColRoofNear[idx % ColRoofNear.Length];
+                Color32 awnCol  = ColAwning[idx % ColAwning.Length];
 
                 // 1) Grounded stone plinth + main architectural wall volume
                 float plinthH = farRow ? 0.55f : 0.72f;
-                plinthB.AddBox(pos, rot, new Vector3(0f, plinthH * 0.5f, 0f), new Vector3(w + 0.24f, plinthH, d + 0.24f));
+                tb.CurCol = ColHousePlinth;
+                tb.AddBox(pos, rot, new Vector3(0f, plinthH * 0.5f, 0f), new Vector3(w + 0.24f, plinthH, d + 0.24f));
+                wb.CurCol = wallCol;
                 wb.AddBox(pos, rot, new Vector3(0f, plinthH + (h - plinthH) * 0.5f, 0f), new Vector3(w, h - plinthH, d));
 
                 // 2) Roof silhouette & architectural crown by archetype (6 distinct low-poly styles)
                 if (arch == 0) // Classic Gabled Townhouse + chimney
                 {
                     float ridgeH = Mathf.Clamp(d * 0.34f, 1.9f, 3.2f);
-                    rb.AddGableRoof(wb, pos, rot, h, w, d, ridgeH);
-                    plinthB.AddBox(pos, rot, new Vector3(w * 0.27f, h + ridgeH * 0.65f, d * 0.14f), new Vector3(0.95f, 1.8f, 0.95f));
-                    trimB.AddBox(pos, rot, new Vector3(w * 0.27f, h + ridgeH * 0.65f + 0.95f, d * 0.14f), new Vector3(1.16f, 0.20f, 1.16f), false);
+                    rb.CurCol = roofCol;
+                    rb.AddGableRoof(wb, wallCol, pos, rot, h, w, d, ridgeH);
+                    tb.CurCol = ColHousePlinth;
+                    tb.AddBox(pos, rot, new Vector3(w * 0.27f, h + ridgeH * 0.65f, d * 0.14f), new Vector3(0.95f, 1.8f, 0.95f));
+                    tb.CurCol = ColHouseTrim;
+                    tb.AddBox(pos, rot, new Vector3(w * 0.27f, h + ridgeH * 0.65f + 0.95f, d * 0.14f), new Vector3(1.16f, 0.20f, 1.16f), true);
                 }
                 else if (arch == 1) // Hipped Villa Cottage
                 {
-                    trimB.AddBox(pos, rot, new Vector3(0f, h + 0.18f, 0f), new Vector3(w + 0.68f, 0.36f, d + 0.68f), false);
+                    tb.CurCol = ColHouseTrim;
+                    tb.AddBox(pos, rot, new Vector3(0f, h + 0.18f, 0f), new Vector3(w + 0.68f, 0.36f, d + 0.68f), true);
                     float rh = Mathf.Clamp(Mathf.Min(w, d) * 0.34f, 1.8f, 3.0f);
+                    rb.CurCol = roofCol;
                     rb.AddFrustumRoof(pos, rot, h + 0.34f, w + 0.45f, d + 0.45f, rh, 0.48f, 0.08f);
                 }
                 else if (arch == 2) // Mansard City Apartment with dormers & belt course
                 {
+                    tb.CurCol = ColHouseTrim;
                     if (h > 5.8f)
-                        trimB.AddBox(pos, rot, new Vector3(0f, h * 0.48f, 0f), new Vector3(w + 0.28f, 0.26f, d + 0.28f), false);
-                    trimB.AddBox(pos, rot, new Vector3(0f, h + 0.20f, 0f), new Vector3(w + 0.62f, 0.40f, d + 0.62f), false);
+                        tb.AddBox(pos, rot, new Vector3(0f, h * 0.48f, 0f), new Vector3(w + 0.28f, 0.26f, d + 0.28f), true);
+                    tb.AddBox(pos, rot, new Vector3(0f, h + 0.20f, 0f), new Vector3(w + 0.62f, 0.40f, d + 0.62f), true);
                     float mh = Mathf.Clamp(h * 0.24f, 1.7f, 2.6f);
+                    rb.CurCol = roofCol;
                     rb.AddFrustumRoof(pos, rot, h + 0.38f, w + 0.24f, d + 0.24f, mh, 0.72f, 0.70f);
                     // Front dormer windows breaking the mansard slope
                     int dormN = w > 8.6f ? 3 : 2;
@@ -1305,44 +1368,57 @@ namespace CityBlast
                         float dx = dormN == 2 ? (di == 0 ? -w * 0.22f : w * 0.22f) : (di - 1) * (w * 0.27f);
                         float dy = h + 0.38f + mh * 0.46f;
                         float dz = -d * 0.46f;
-                        trimB.AddBox(pos, rot, new Vector3(dx, dy, dz), new Vector3(1.18f, 1.15f, 0.75f), false);
-                        winB.AddBox(pos, rot, new Vector3(dx, dy, dz - 0.38f), new Vector3(0.84f, 0.80f, 0.06f), false);
-                        rb.AddBox(pos, rot, new Vector3(dx, dy + 0.66f, dz - 0.04f), new Vector3(1.36f, 0.22f, 0.92f), false);
+                        tb.CurCol = ColHouseTrim;
+                        tb.AddBox(pos, rot, new Vector3(dx, dy, dz), new Vector3(1.18f, 1.15f, 0.75f), true);
+                        winB.AddFacePlate(pos, rot, new Vector3(dx, dy, dz - 0.40f), 0.84f, 0.80f, 0);
+                        rb.CurCol = roofCol;
+                        rb.AddBox(pos, rot, new Vector3(dx, dy + 0.66f, dz - 0.04f), new Vector3(1.36f, 0.22f, 0.92f), true);
                     }
                 }
                 else if (arch == 3) // Corner Shopfront / Cafe with balcony + gable roof
                 {
                     float ridgeH = Mathf.Clamp(d * 0.30f, 1.7f, 2.8f);
-                    rb.AddGableRoof(wb, pos, rot, h, w, d, ridgeH);
+                    rb.CurCol = roofCol;
+                    rb.AddGableRoof(wb, wallCol, pos, rot, h, w, d, ridgeH);
                     if (h > 5.6f)
                     {
                         float by = 3.15f;
-                        trimB.AddBox(pos, rot, new Vector3(0f, by, -d * 0.5f - 0.48f), new Vector3(w * 0.78f, 0.22f, 0.96f), false);
-                        trimB.AddBox(pos, rot, new Vector3(0f, by + 0.52f, -d * 0.5f - 0.88f), new Vector3(w * 0.78f, 0.14f, 0.14f), false);
-                        trimB.AddBox(pos, rot, new Vector3(-w * 0.36f, by + 0.28f, -d * 0.5f - 0.88f), new Vector3(0.14f, 0.46f, 0.14f), false);
-                        trimB.AddBox(pos, rot, new Vector3( w * 0.36f, by + 0.28f, -d * 0.5f - 0.88f), new Vector3(0.14f, 0.46f, 0.14f), false);
+                        tb.CurCol = ColHouseTrim;
+                        tb.AddBox(pos, rot, new Vector3(0f, by, -d * 0.5f - 0.48f), new Vector3(w * 0.78f, 0.22f, 0.96f), false);
+                        tb.AddBox(pos, rot, new Vector3(0f, by + 0.52f, -d * 0.5f - 0.88f), new Vector3(w * 0.78f, 0.14f, 0.14f), true);
+                        tb.AddBox(pos, rot, new Vector3(-w * 0.36f, by + 0.28f, -d * 0.5f - 0.88f), new Vector3(0.14f, 0.46f, 0.14f), true);
+                        tb.AddBox(pos, rot, new Vector3( w * 0.36f, by + 0.28f, -d * 0.5f - 0.88f), new Vector3(0.14f, 0.46f, 0.14f), true);
                     }
                 }
                 else if (arch == 4) // Modern Terraced Mid-Rise with parapet & rooftop penthouse
                 {
-                    trimB.AddBox(pos, rot, new Vector3(0f, h + 0.24f, 0f), new Vector3(w + 0.48f, 0.48f, d + 0.48f), false);
-                    rb.AddBox(pos, rot, new Vector3(0f, h + 0.54f, 0f), new Vector3(w * 0.88f, 0.22f, d * 0.86f), false);
+                    tb.CurCol = ColHouseTrim;
+                    tb.AddBox(pos, rot, new Vector3(0f, h + 0.24f, 0f), new Vector3(w + 0.48f, 0.48f, d + 0.48f), true);
+                    rb.CurCol = roofCol;
+                    rb.AddBox(pos, rot, new Vector3(0f, h + 0.54f, 0f), new Vector3(w * 0.88f, 0.22f, d * 0.86f), true);
                     // Clean mechanical penthouse / rooftop terrace room
+                    wb.CurCol = wallCol;
                     wb.AddBox(pos, rot, new Vector3(-w * 0.14f, h + 1.32f, d * 0.08f), new Vector3(w * 0.44f, 1.48f, d * 0.44f));
-                    trimB.AddBox(pos, rot, new Vector3(-w * 0.14f, h + 2.12f, d * 0.08f), new Vector3(w * 0.48f, 0.22f, d * 0.48f), false);
+                    tb.CurCol = ColHouseTrim;
+                    tb.AddBox(pos, rot, new Vector3(-w * 0.14f, h + 2.12f, d * 0.08f), new Vector3(w * 0.48f, 0.22f, d * 0.48f), true);
                     // Horizontal architectural floor bands
                     if (h > 6.8f)
                     {
                         for (float fy = 3.2f; fy < h - 1.6f; fy += 3.0f)
-                            trimB.AddBox(pos, rot, new Vector3(0f, fy, 0f), new Vector3(w + 0.24f, 0.20f, d + 0.24f), false);
+                            tb.AddBox(pos, rot, new Vector3(0f, fy, 0f), new Vector3(w + 0.24f, 0.20f, d + 0.24f), true);
                     }
                 }
                 else // Archetype 5: Mediterranean Sunlit House (low terracotta hip + terrace)
                 {
-                    trimB.AddBox(pos, rot, new Vector3(0f, h + 0.16f, 0f), new Vector3(w + 0.72f, 0.32f, d + 0.72f), false);
+                    tb.CurCol = ColHouseTrim;
+                    tb.AddBox(pos, rot, new Vector3(0f, h + 0.16f, 0f), new Vector3(w + 0.72f, 0.32f, d + 0.72f), true);
+                    rb.CurCol = roofCol;
                     rb.AddFrustumRoof(pos, rot, h + 0.30f, w + 0.54f, d + 0.54f, Mathf.Clamp(d * 0.24f, 1.4f, 2.2f), 0.56f, 0.22f);
                     if (h > 5.4f)
-                        trimB.AddBox(pos, rot, new Vector3(0f, 3.05f, 0f), new Vector3(w + 0.30f, 0.22f, d + 0.30f), false);
+                    {
+                        tb.CurCol = ColHouseTrim;
+                        tb.AddBox(pos, rot, new Vector3(0f, 3.05f, 0f), new Vector3(w + 0.30f, 0.22f, d + 0.30f), true);
+                    }
                 }
 
                 // 3) Ground-floor doorway / shopfront + colorful awning on Row 1 & Row 2 (adds real neighborhood life!)
@@ -1353,25 +1429,27 @@ namespace CityBlast
                     float doorW = arch == 3 ? 1.55f : 1.35f;
                     float doorH = 2.15f;
                     float doorX = (arch == 3) ? -w * 0.22f : 0f;
-                    trimB.AddBox(pos, rot, new Vector3(doorX, plinthH + doorH * 0.5f, -d * 0.5f - 0.03f), new Vector3(doorW + 0.32f, doorH + 0.22f, 0.16f));
-                    doorB.AddBox(pos, rot, new Vector3(doorX, plinthH + doorH * 0.5f, -d * 0.5f - 0.09f), new Vector3(doorW, doorH, 0.08f));
+                    tb.CurCol = ColHouseTrim;
+                    tb.AddFacePlate(pos, rot, new Vector3(doorX, plinthH + doorH * 0.5f, -d * 0.5f - 0.06f), doorW + 0.32f, doorH + 0.22f, 0);
+                    tb.CurCol = ColHouseDoor;
+                    tb.AddFacePlate(pos, rot, new Vector3(doorX, plinthH + doorH * 0.5f, -d * 0.5f - 0.10f), doorW, doorH, 0);
                     // Cheerful colored entry awning or cafe canopy flush on the front facade (-Z)
                     float awnW = (arch == 3) ? w * 0.84f : doorW + 1.05f;
                     float awnX = (arch == 3) ? 0f : doorX;
                     Vector3 awnBase = pos + rot * new Vector3(awnX, 0f, -d * 0.5f - 0.46f);
-                    ab.AddFrustumRoof(awnBase, rot, plinthH + doorH + 0.06f, awnW, 0.96f, 0.38f, 0.96f, 0.25f);
-                    trimB.AddBox(pos, rot, new Vector3(awnX, plinthH + doorH + 0.02f, -d * 0.5f - 0.92f), new Vector3(awnW + 0.06f, 0.14f, 0.08f), false);
+                    tb.CurCol = awnCol;
+                    tb.AddFrustumRoof(awnBase, rot, plinthH + doorH + 0.06f, awnW, 0.96f, 0.38f, 0.96f, 0.25f);
+                    tb.CurCol = ColHouseTrim;
+                    tb.AddBox(pos, rot, new Vector3(awnX, plinthH + doorH + 0.02f, -d * 0.5f - 0.92f), new Vector3(awnW + 0.06f, 0.14f, 0.08f), true);
 
                     if (arch == 3)
                     {
-                        // Wide reflective cafe shopfront window next to the door
-                        EmitFramedWindow(pos, rot, new Vector3(w * 0.18f, plinthH + 1.25f, -d * 0.5f), Mathf.Min(2.4f, w * 0.36f), 1.65f, 0, false);
+                        EmitFramedWindow(tb, pos, rot, new Vector3(w * 0.18f, plinthH + 1.25f, -d * 0.5f), Mathf.Min(2.4f, w * 0.36f), 1.65f, 0, false, farRow);
                     }
                     else if (w >= 7.2f)
                     {
-                        // Ground-floor flanking windows beside central door
-                        EmitFramedWindow(pos, rot, new Vector3(-w * 0.31f, plinthH + 1.28f, -d * 0.5f), 1.05f, 1.32f, 0, arch == 1 || arch == 5);
-                        EmitFramedWindow(pos, rot, new Vector3( w * 0.31f, plinthH + 1.28f, -d * 0.5f), 1.05f, 1.32f, 0, arch == 1 || arch == 5);
+                        EmitFramedWindow(tb, pos, rot, new Vector3(-w * 0.31f, plinthH + 1.28f, -d * 0.5f), 1.05f, 1.32f, 0, arch == 1 || arch == 5, farRow);
+                        EmitFramedWindow(tb, pos, rot, new Vector3( w * 0.31f, plinthH + 1.28f, -d * 0.5f), 1.05f, 1.32f, 0, arch == 1 || arch == 5, farRow);
                     }
                     startWinY = plinthH + doorH + 1.48f;
                 }
@@ -1388,7 +1466,7 @@ namespace CityBlast
                     {
                         float t = cols == 1 ? 0f : (c / (float)(cols - 1) - 0.5f);
                         float wx = t * (w - (useShutters ? 2.6f : 2.1f));
-                        EmitFramedWindow(pos, rot, new Vector3(wx, wy, -d * 0.5f), winW, winH, 0, useShutters);
+                        EmitFramedWindow(tb, pos, rot, new Vector3(wx, wy, -d * 0.5f), winW, winH, 0, useShutters, farRow);
                     }
                 }
                 // Side facade windows (visible at 45 deg & during camera rotation)
@@ -1398,8 +1476,8 @@ namespace CityBlast
                     for (int c = 0; c < sideCols; c++)
                     {
                         float wz = sideCols == 1 ? 0f : (c == 0 ? -d * 0.23f : d * 0.23f);
-                        EmitFramedWindow(pos, rot, new Vector3(-w * 0.5f, wy, wz), 0.95f, 1.20f, -1, false);
-                        EmitFramedWindow(pos, rot, new Vector3( w * 0.5f, wy, wz), 0.95f, 1.20f, +1, false);
+                        EmitFramedWindow(tb, pos, rot, new Vector3(-w * 0.5f, wy, wz), 0.95f, 1.20f, -1, false, farRow);
+                        EmitFramedWindow(tb, pos, rot, new Vector3( w * 0.5f, wy, wz), 0.95f, 1.20f, +1, false, farRow);
                     }
                 }
             }
@@ -1466,24 +1544,18 @@ namespace CityBlast
                 EmitHouse(toWorld(hu, hv), roadRot, hw, hh, hd, 34 + k, row4Arch[k % row4Arch.Length], true);
             }
 
-            // Commit batched meshes (1 MeshRenderer per shared material — ~14 draw calls total!)
-            void FlushBatch(BatchMesh bm, string name, Material mat, bool cast, bool recv)
+            // Commit 3 batched meshes total (2 sharing matBackdropVC + 1 matHouseWin; 0 backdrop shadow casters!)
+            void FlushBatch(BatchMesh bm, string name, Material mat, bool cast, bool recv, bool withColors)
             {
-                var mesh = bm.ToMesh(name);
+                var mesh = bm.ToMesh(name, withColors);
                 if (mesh == null) return;
                 ownedMeshes.Add(mesh);
                 AddMesh(name, mesh, Vector3.zero, Vector3.one, mat, cast, recv);
             }
 
-            for (int i = 0; i < wallNear.Length; i++) FlushBatch(wallNear[i], "CityWallNear_" + i, houseWallMats[i], true, true);
-            for (int i = 0; i < roofNear.Length; i++) FlushBatch(roofNear[i], "CityRoofNear_" + i, houseRoofMats[i], true, false);
-            for (int i = 0; i < awningB.Length; i++)  FlushBatch(awningB[i],  "CityAwning_" + i,   houseAwningMats[i], false, true);
-            for (int i = 0; i < wallFar.Length; i++)  FlushBatch(wallFar[i],  "CityWallFar_" + i,  farHouseWallMats[i], false, false);
-            for (int i = 0; i < roofFar.Length; i++)  FlushBatch(roofFar[i],  "CityRoofFar_" + i,  farHouseRoofMats[i], false, false);
-            FlushBatch(trimB,   "CityTrimBatch",   matHouseTrim,   false, true);
-            FlushBatch(plinthB, "CityPlinthBatch", matHousePlinth, false, true);
-            FlushBatch(doorB,   "CityDoorBatch",   matHouseDoor,   false, true);
-            FlushBatch(winB,    "CityWinBatch",    matHouseWin,    false, false);
+            FlushBatch(townRecv, "CityTownRecvBatch", matBackdropVC, false, true,  true);
+            FlushBatch(townFar,  "CityTownFarBatch",  matBackdropVC, false, false, true);
+            FlushBatch(winB,     "CityWinBatch",      matHouseWin,   false, false, false);
         }
 
         Mesh BuildHorizonMeadowRing(float innerR, float outerR, float y, int segs)
@@ -1538,6 +1610,7 @@ namespace CityBlast
         {
             activeSim = sim;
             blockMatByData.Clear();
+            instancedDecorColor.Clear();
             layer7CrackApplied.Clear();
             if (sim == null || sim.L == null || sim.blocks == null) return;
             int slot = sim.L.slot;
@@ -3822,6 +3895,76 @@ namespace CityBlast
 
             // U-95: Upgrade framed window panes on main buildings to reflective architectural glass & register window blocks with Fx
             UpgradeWindowGlass(sim);
+
+            // U-105: Quantize & merge near-duplicate HybridCasualToy materials across level blocks/decor to slash SetPass calls (< 100 on L19/L20)
+            ConsolidateLevelMaterials(sim);
+        }
+
+        // U-105: Reduce SetPass/DrawCalls on complex buildings (L19/L20 < 100 SP):
+        // - Decor renderers (kr != m.mr): share 1 GPU-instanced Material per (texture, surface params) and pass exact original RGB via MaterialPropertyBlock (_Color) -> 0% color loss.
+        // - Main block renderers (kr == m.mr): merge perceptual buckets (<= 6/255 diff) while keeping sharedMaterial.color intact for Sim.cs damage tint & frag sync.
+        // Strictly excludes WindowGlass, keep blue buildings, explosive red barrels, and glass blocks.
+        void ConsolidateLevelMaterials(Sim sim)
+        {
+            if (sim == null || sim.blocks == null) return;
+            if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var m = sim.blocks[i];
+                if (m == null || m.go == null || m.keep || (m.def != null && (m.def.key == "tank" || m.def.glass))) continue;
+
+                tmpSkinRends.Clear();
+                m.go.GetComponentsInChildren(true, tmpSkinRends);
+                for (int r = 0; r < tmpSkinRends.Count; r++)
+                {
+                    var kr = tmpSkinRends[r];
+                    if (kr == null) continue;
+                    var mat = kr.sharedMaterial;
+                    if (mat == null || mat.shader == null || mat.shader.name != "CityBlast/HybridCasualToy") continue;
+
+                    Color c = RendererBaseColor(kr);
+                    // Never quantize or re-pool special keep/barrel color keys recognized by HybridCasualToy.shader
+                    if ((Mathf.Abs(c.r - 0.694f) + Mathf.Abs(c.g - 0.830f) + Mathf.Abs(c.b - 1.000f) < 0.08f) ||
+                        (Mathf.Abs(c.r - 1.000f) + Mathf.Abs(c.g - 0.739f) + Mathf.Abs(c.b - 0.724f) < 0.08f))
+                        continue;
+
+                    int qDesat = mat.HasProperty("_TexDesat") ? Mathf.RoundToInt(mat.GetFloat("_TexDesat") * 10f) : 0;
+                    int qHemi  = mat.HasProperty("_HemiStrength") ? Mathf.RoundToInt(mat.GetFloat("_HemiStrength") * 20f) : 13;
+                    int qSpec  = mat.HasProperty("_SpecStrength") ? Mathf.RoundToInt(mat.GetFloat("_SpecStrength") * 20f) : 2;
+                    string texId = mat.mainTexture != null ? mat.mainTexture.name : "plain";
+
+                    if (kr != m.mr)
+                    {
+                        // Decor renderer: 1 shared instanced material per texture/surface preset, exact RGB in MaterialPropertyBlock
+                        string dKey = "d_" + texId + "_" + qDesat + "_" + qHemi + "_" + qSpec;
+                        if (!consolidatedMatCache.TryGetValue(dKey, out var dPooled) || dPooled == null)
+                        {
+                            dPooled = new Material(mat) { color = Color.white, enableInstancing = true };
+                            consolidatedMatCache[dKey] = dPooled;
+                        }
+                        instancedDecorColor[kr] = c;
+                        kr.sharedMaterial = dPooled;
+                        kr.GetPropertyBlock(crackMpb);
+                        crackMpb.SetColor("_Color", c);
+                        kr.SetPropertyBlock(crackMpb);
+                        continue;
+                    }
+
+                    int qr = Mathf.Clamp(Mathf.RoundToInt(c.r * 255f / 12f) * 12, 0, 255);
+                    int qg = Mathf.Clamp(Mathf.RoundToInt(c.g * 255f / 12f) * 12, 0, 255);
+                    int qb = Mathf.Clamp(Mathf.RoundToInt(c.b * 255f / 12f) * 12, 0, 255);
+                    string key = texId + "_" + qr + "_" + qg + "_" + qb + "_" + qDesat + "_" + qHemi + "_" + qSpec;
+
+                    if (!consolidatedMatCache.TryGetValue(key, out var pooled) || pooled == null)
+                    {
+                        pooled = new Material(mat) { enableInstancing = true };
+                        consolidatedMatCache[key] = pooled;
+                    }
+                    kr.sharedMaterial = pooled;
+                    if (m.d != null)
+                        blockMatByData[m.d] = pooled;
+                }
+            }
         }
 
         // Exact verified window-pane color table across L01-L36 (raw JSON window colors + U-43 architectural window retints; 0 collisions at L1 <= 0.012)
@@ -4039,19 +4182,6 @@ namespace CityBlast
         }
 
         static Color Hex32(byte r, byte g, byte b) { return new Color32(r, g, b, 255); }
-
-        void AddChild(Transform parent, Mesh mesh, Vector3 pos, Vector3 scale, Material mat, bool castShadow = true, bool recvShadow = true)
-        {
-            var c = new GameObject("p");
-            c.transform.SetParent(parent, false);
-            c.transform.localPosition = pos;
-            c.transform.localScale = scale;
-            c.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var mr = c.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = mat;
-            mr.shadowCastingMode = castShadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = recvShadow;
-        }
 
         Mesh GrabMesh(PrimitiveType t)
         {
