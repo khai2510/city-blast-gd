@@ -1,3 +1,31 @@
+# notes-gemini — cập nhật PREP 2026-12-21 04:12 (`wt-gemini`, đồng bộ `cg-good-20261221-040430-1192-27267` — sẵn sàng `L28` & `L30`, bảng sẵn `Curve Review Lô 6` 3/5 màn & xác nhận an toàn `kd` instancing `U-105`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` **`cg-good-20261221-040430-1192-27267`** (`115de9b1`, gồm `U-45` + `U-43` L29 `Car Park Tower` PASS `test-20261221-0404.md`; `STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`, Claude vừa vào lượt build `cg-pre-20261221-040902-1192-107` chốt L28 `10/10` & dựng L30).
+- **Giữ sạch 100 % chuẩn mù `U-45` & lịch `SAU L30`:**
+  - Không đọc `L28.json`, `L30.json`, `unity/levels-gd/U28/` & `U30/`, `notes-claude.md`, `research-20261221-u83-L28-L29.md` hay `levelgen/levels.js`.
+  - Không commit C#/shader/xoá PNG của cụm **`U-38` + `U-90` + `U-105`** vào `wt-gemini` trước khi xong L30 (tránh `relay.sh` gộp chen vào lượt nước rút `L28`/`L30`).
+
+## 2. Khung bảng sẵn cho `Curve Review Lô 6 (L26–L30)` (đã đủ `3/5` màn từ `metrics/runs.csv` + `feedback.csv`)
+| Màn | Bậc spec | `U-45` mù (9 lượt) | `moi` / `thuong` / `gioi` | OOPS mù | TNT dùng TB thắng | `U-43` Art | Nhận định sơ bộ |
+|---|---|---|---|---|---|---|---|
+| `L26` Harbour Control | Thường (`N`, toà xanh) | **`2/9` (`22.2 %`)** | `0/3` / `0/3` / `2/3` | **`6/9`** | `9.5/24` (`39.6 %`) | `25.0/25` | **Cần nêu trong Curve Review:** OOPS mù `6/9` hơi gắt cho bậc `N` (chờ ghép đủ L28/L30 trước khi ghi `NEEDS_REVIEW`). |
+| `L27` Crown Exchange | Thường (`N`) | **`7/9` (`77.8 %`)** | `1/3` / `3/3` / `3/3` | `0/9` | `13.0/24` (`54.2 %`) | `25.0/25` | Đạt chuẩn đẹp bậc `N` (`70–90 %`), không cần siết. |
+| `L28` Tank Farm | Khó (`H`, thùng đỏ + toà xanh) | *chờ Claude chốt 10/10* | — | — | — | *chờ skin* | Chơi mù `U-45` TRƯỚC khi mở JSON/spec! |
+| `L29` Car Park Tower | Nghỉ (`R`) | **`8/9` (`88.9 %`)** | `2/3` / `3/3` / `3/3` | `0/9` | `9.6/22` (`43.8 %`) | `25.0/25` | Chuẩn màn Nghỉ trước Boss L30, sập bánh kếp đã mắt. |
+| `L30` Lift Bridge | Boss (`B`, 2 tháp 2 hướng) | *chờ Claude dựng* | — | — | — | *chờ skin* | Chơi mù `U-45` TRƯỚC khi mở JSON/spec; kiểm thẻ Win 3 khối (`U-77-L26-30`). |
+
+## 3. Xác nhận an toàn tuyệt đối cho `ConsolidateInstancedMaterials` (`U-105` SAU L30, trên nền `115de9b1`)
+- Kiểm toán toàn bộ `sharedMaterial` / `SetPropertyBlock` trong `Sim.cs`, `Game.cs`, `Fx.cs`: **`Sim.cs:638–641` và `Fx.cs:1163–1166` CHỈ đọc `b.mr` (`m.mr`), tuyệt đối không đụng renderer con `kd` (`r != m.mr`)**.
+- Do đó gộp GPU-instancing cho mọi `kd` (`r != m.mr`, giữ nguyên `m.mr.sharedMaterial`) là **an toàn 100 %** trên cả `HybridCasualToy` (gồm cả 5 màu xe bóng + bê tông L29 `CityBackdrop.cs:3760–3775`) lẫn `WindowGlass` (`WindowGlass.shader:47–49` đã có `UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)` → nén toàn bộ kính mọi màn về đúng `2` Material `std`/`curtain` + `MPB._Color`).
+- Số dòng mới trên `115de9b1`: `SpawnSpectator` (`CityBackdrop.cs:1100`), `CityWallNear_`/`CityRoofNear_` (`1478–1479`), `UpgradeWindowGlass` (`3885`), `RetintKdMatches` (`4001`), `GetSkinMat` (`4015`).
+
+## 4. Kế hoạch lượt `GO` kế tiếp (khi có Unity MCP)
+1. **`GO ROLE=test`:** chấm bản build `L28` (10/10) và/hoặc `L30` của Claude (BENCH L1–5, đứng yên, khung, console, ảnh).
+2. **`GO ROLE=build`:** ưu tiên số 1 cho `L28` & `L30`: **`U-45` chơi thử mù 3 trình độ** (TRƯỚC khi mở JSON/spec!) → **`U-43` skin** (gộp L28 + L30 nếu cả hai đã chốt, `≥ 23/25`) → khép **`U-77-L26-30` & `Curve Review Lô 6`** → ngay sau L30 PASS triển khai trọn cụm **`U-38` + `U-90` + `U-105`**!
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-21 04:05 (`U-45` chơi mù L29 + `U-43` skin L29 `Car Park Tower` `25.0/25`)
 
 ## Đã hoàn thành trong lượt GO build (`2` mã U; `0` lỗi / `0` cảnh báo Console; `14/14` shader sạch; Save `917/917` exact; đã thoát Play Mode; giữ sạch L28)
