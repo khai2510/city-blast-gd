@@ -703,3 +703,4 @@
 2026-12-21 23:14 | gemini | U-90 | done | unity: [U-156] [U-90] art: verify daily gift 3-col alignment, Rescue Mega 0 coins, uxtour 
 2026-12-21 23:14 | claude | - | skip | nghỉ tới 23:18 (hạn mức)
 2026-12-21 23:14 | claude | - | skip | nghỉ tới 23:18 (hạn mức)
+2026-12-21 23:33 | claude | test 8672edc2 | done | PASS U-156 + U-90: quà ngày 3 cột thẳng (94,67 pt), Rescue Mega hết xu; iap OK 347; Console 0 lỗi; MCP ok (chỉ CityBlastU)
