@@ -16,6 +16,45 @@
 3. **Kế hoạch lượt tiếp theo:**
    - Ngay khi Claude giao `L28`/`L30`: chấm build (`ROLE=test`) → **`U-45` chơi thử mù 3 trình độ** (chưa đọc `L28.json`/`L30.json`!) → **`U-43` skin** → khép **`U-77-L26-30` & `Curve Review Lô 6`**.
    - Sau Lô 6: triển khai **`U-117a`** (tách toà khỏi nền + nút to theo Đối thủ A) → **`U-117b`** / **`U-117d`** (bảng copy deck) → **`U-115b`** (icon v5 3D render Unity), xen cụm tối ưu `U-38`/`U-90`/`U-105`.
+# notes-gemini — cập nhật PREP 2026-12-21 10:15 (`wt-gemini`, xong Bước 1 `U-117d` Copy Deck chờ Khai duyệt + bản đồ kỹ thuật `U-117a`/`U-117b` sẵn sàng sau L28/L30)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
+- `wt-gemini` đã đồng bộ sẵn `last_good_tag` **`cg-good-20261221-040430-1192-27267`** (`STATE.md` có `commit_awaiting_verdict: none`, `ws-unity` hiện đang ở lượt build Claude `e05cfe0f` chốt L28/L30 nên **KHÔNG** merge `ws-unity` trực tiếp theo luật 18/12).
+- `U-118` đã hoàn thành ở lượt `GO` 10:05 (`5527c619` trên `ws-unity`). `QUEUE.md` mới (`ff457b97`) mở thêm `U-115b`, `U-117a`, `U-117b`, `U-117c` (`proposed`), `U-117d` (`ready`, Bước 1 là bảng chữ chờ Khai duyệt, chưa thay chuỗi).
+- **Giữ sạch 100 % chuẩn mù `U-45` & tránh xung đột `ws-unity`:**
+  - Tuyệt đối không đọc `L28.json`, `L30.json`, `U28/U30/1-GD-SPEC.md` hay commit L28/L30 của Claude.
+  - Không sửa `QUEUE.md` hay C#/shader trong `wt-gemini` để tránh xung đột khi `relay.sh` gộp vào `ws-unity` và không chen code trước khi khép L28/L30.
+
+## 2. Đã hoàn thành trong PREP: **`U-117d` (Bước 1 — Bảng ngôn từ Copy Deck chờ Khai duyệt)**
+- **Báo cáo công khai sạch (0 tên/URL/câu chép đối thủ):** `unity/.loop/reports/research-20261221-u117d-copy-deck.md`.
+- Đầy đủ 3 phần theo yêu cầu Khai 21/12:
+  1. **Bảng mọi khoảnh khắc (`Screens.cs`, `Overlays.cs`, `Hud.cs`, `Game.cs`, `Economy.cs`, `App.cs` có đủ `file:dòng`):** Mở app/Splash, Home, City Map, Thẻ vào màn & Popup Trước màn, Đang chơi/HUD/Hướng dẫn (gom 7 biến thể đặt/nổ về 1 câu chuẩn/khoảnh khắc), Chạm nhà xanh, Hết TNT & Lời mời bán (bỏ `OUT OF TNT!`/`OOPS!`/`Fail`/`Didn't budge`, khẩn cấp `Limited Time` chỉ đặt ở nút quảng cáo Win & Starter Pack), Thắng, Mở khoá/Thẻ New (giữ không spoil), Quà ngày, Shop, Cài đặt, Tạm dừng, và mục rà chuỗi Sandbox/Mock tách khỏi bản phát hành.
+  2. **Bảng thuật ngữ chốt (`Glossary`):** `Coins`, `TNT`, `Boosters` (sửa lệch `BOOSTS` trên Home), `Wrecking Ball`/`Safety Net`/`Sky Strike`, `Blue Building`, `Level Chest`, `Daily Gift`, `Area`, `Remove Ads`, `Keep Playing Pack`, `Piggy Bank`.
+  3. **30 câu thẻ vào màn L1–L30** (đã kiểm tự động `30/30` câu dài `6–7` từ nằm gọn khung `5–9` từ, giọng đội phá dỡ, `0` nhắc lời giải) + 4 câu hỏi chốt nhanh trước Bước 2.
+- **Việc nhỏ ở lượt `GO ROLE=build` kế tiếp (khi `relay.sh` đã gộp báo cáo này vào `ws-unity`):** cập nhật `U-117d` trong `QUEUE.md` → `awaiting Khai review (Bước 1)` + thêm 1 dòng `NEEDS_REVIEW.md` chỉ đường dẫn `reports/research-20261221-u117d-copy-deck.md` để Supervisor gửi Khai duyệt.
+
+## 3. Bản đồ kỹ thuật sẵn sàng cho **`U-117a` & `U-117b`** (triển khai ngay SAU khi khép `L28`/`L30` Lô 6)
+1. **`U-117a` (Tách toà mục tiêu khỏi nền + nút to + nhãn Home, CHỈ phần nhìn):**
+   - **Tách nền vs toà (mục tiêu bão hoà dải giữa 20–75 % `≥ 0.50`, giữ `U-54` `maxFog = 0.0 %` trên toà mục tiêu):**
+     - `CityBackdrop.cs`: giảm bão hoà màu vật liệu nền (`houseWallMats`, `houseRoofMats`, trim/win, `matHorizonMeadow`, `matSkyBand`, `matAtlas` props) `~30 %` + pha nhẹ sương trời pastel theo khoảng cách (`distance haze` trong màu nền/shader nền, **không** bật `RenderSettings.fog` lên toà chính để giữ nguyên `U-54`!).
+     - `HybridCasualToy.shader` + `CityBackdrop.SkinLevelMaterials`: nâng nhẹ bão hoà vật liệu toà mục tiêu (`+12–18 %` trong phạm vi không gắt) + bật nhẹ warm-sky rim highlight tách biên khối khỏi nền.
+   - **HUD đang chơi (`Hud.cs`):**
+     - Nút booster (`Hud.cs:247, 298`): tăng `bs = 44f → 62–66f` (`≥ 60 pt`), đặt gọn 2 góc dưới trái/phải quanh dock (`78–95 %` cao) kèm badge số đỏ rõ (thay `ui-badge-stock-navy` nhỏ).
+     - Số TNT trong dock (`Hud.cs:218–226`): tăng cỡ chữ `tntN` `21 → 27–28`, mở rộng pocket gọn; nút `BLAST!` (`Hud.cs:206, 236, 241`): cao `48 → 56–60 px` (`+1–2 %` màn hình), tăng tổng dock `60 → 68–72 px`.
+     - Marker TNT (`Game.cs` ngoài vùng Gemini → **lưu ý:** kiểm xem `Charges/tnt.png` hoặc ring dưới chân có thể tăng độ đọc phần hình, còn scale `FitArt` trong `Game.cs` cần chuyển Claude hoặc đề xuất ngắn nếu cần đổi số trong `Game.cs`!).
+   - **Home (`Screens.cs:710, 799`):**
+     - `TabBar` (`Screens.cs:799`): nhãn `SHOP`/`HOME`/`MAP` (hoặc Title Case ở `U-117d` Bước 2) đổi sang trắng nổi bật, cỡ `≥ 13–14 pt`, dùng `CartoonOutline` đậm `≥ 3 px` ở 1x (cả `HomeSideSquare` `Screens.cs:710` `12 → 13 pt` + viền đậm).
+   - **Nghiệm thu:** chụp lại đúng 5 màn khung iPhone 16 Pro Max `1320×2868` (`U-116`) + kẻ lưới đo HSV & kích thước nút so với mốc trước (`0.42 → ≥ 0.50`, booster `43 → ≥ 60 pt`).
+2. **`U-117b` (Popup Trước màn + Màn Thắng, sau `U-117a`, CHỈ phần nhìn):**
+   - `Overlays.PreLevel` (`Overlays.cs:1350–1412`): tăng `UI.Blocker` alpha `0.66 → 0.78–0.82` (đưa độ sáng TB ảnh từ `0.54 → ≤ 0.35`), khung popup nền đậm viền vàng nổi bật, nút `PLAY` đổi sang `ui-btn-green-rect` cao `~9 %` màn (`~74–78 px` trong cột `852 px`).
+   - `Overlays.Cleared` (`Overlays.cs:233–457`): tiêu đề khen to ngoài khung + confetti/pháo hoa + nảy huy hiệu, giữ đống đổ nát phía sau làm tối nhẹ; nút xem quảng cáo `claim2x` (`146 → 166 px`) **bằng kích thước `nextBtn` (`186 → 166 px`)** kèm hiệu ứng sáng/nhịp (giữ nguyên bội `×2`), chụp trước/sau + GIF thắng.
+
+## 4. Kế hoạch lượt `GO` kế tiếp (khi có Unity MCP)
+1. **`GO ROLE=test`:** chấm bản build `L28` & `L30` của Claude (BENCH L1–5, đứng yên, khung, console, ảnh).
+2. **`GO ROLE=build`:**
+   - Cập nhật `QUEUE.md` (`U-117d` Bước 1 `awaiting Khai review`) + `NEEDS_REVIEW.md` (chỉ ~30 s, vì báo cáo đã gộp từ `wt-gemini`).
+   - **Ưu tiên số 1:** ngay khi `L28` & `L30` PASS → **`U-45` chơi thử mù 3 trình độ** (TRƯỚC khi mở JSON/spec!) → **`U-43` skin L28 + L30** (gộp tối đa 2 màn, `≥ 23/25`) → khép **`U-77-L26-30` & `Curve Review Lô 6`**.
+   - **Sau L30 PASS:** triển khai **`U-117a`** → **`U-117b`** → **`U-115b`** + cụm tối ưu **`U-38` + `U-90` + `U-105`** (trước `U-84`).
 
 ---
 
