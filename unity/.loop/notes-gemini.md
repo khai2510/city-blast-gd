@@ -1,3 +1,23 @@
+# notes-gemini — cập nhật PREP 2026-12-21 22:48 (`wt-gemini`, phục hồi trọn `U-90` + `U-156` sau FAIL `test-20261221-2233.md` & sửa đủ 2 mục, Roslyn `TYPECHECK OK`, `0` đụng `QUEUE.md`/`handoff.md`/`uxtour/`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`/`uxtour/`)
+- Lượt build `0192f526` (`U-90` + `U-156` + lỗ quai rương) bị Claude chấm FAIL (`test-20261221-2233.md`) chỉ vì **1 lỗi chặn duy nhất** ở Quà ngày (`DAY 4` rộng `100 pt` vs `92 pt` / `94.7 pt`); toàn bộ 6 mục còn lại của `U-156`, `U-90` (`bad=0`, `135/135` iOS/Android, `14/14` 3D mipmap), `iap.cs 347/347`, và lỗ quai rương đều đã **PASS**.
+- Theo đúng hướng dẫn "Làm lại" của Claude (`test-20261221-2233.md`), đã khôi phục đủ vào `wt-gemini` (`24a4a330` & `2a57d81d` vốn đã có sẵn):
+  1. Cherry-pick nguyên `92d5d017` (133 `.meta` ASTC `U-90`) và `4f8c532a` (report + 7 ảnh `mac-shots/u90/`).
+  2. Khôi phục toàn bộ asset/script/report/ảnh của `U-156` từ `0192f526` (`ic-piggy.png/.meta`, `ui-badge-ring-empty.png/.meta` đều đã có ASTC iOS/Android override, `offer-starter-hero.png`, `Screens.cs`, `Overlays.cs`, `reports/research-20261221-u156.md`, `mac-shots/u156/`) — **cố ý không lấy `QUEUE.md`, `handoff.md`, `mac-shots/uxtour/*`** để tránh 100 % xung đột merge với `ws-unity`.
+  3. **Sửa mục 1 (chặn) — Quà ngày 3 cột thẳng hàng (`Assets/Scripts/Screens.cs:1076–1078`):** gắn `LayoutElement` với `minWidth = 0f; preferredWidth = 0f; flexibleWidth = 1f;` vào mỗi `cell` ngày 1–6 (đúng bản Claude đã thử trong Play Mode: cả 6 ô đều `94.7 pt` bất kể hôm nay là ngày 1, 4, 6 hay ngày nào).
+  4. **Sửa mục 2 (Claude góp ý sửa cùng lúc) — Rescue Mega không vẽ xu (`Assets/Scripts/Overlays.cs:1441–1509`):** `RescuePack` (`fo.coins > 0 && (fo.ball == 0 || ballOk) && fo.boosterEach == 0`) giữ `offer-rescue-hero` (TNT + Coins + Ball); riêng `RescueMega` (`fo.coins == 0`, `+3 TNT` + `+2× Boosters`) ghép `ic-tnt` + các booster **đã mở** (`Boosters.Unlocked(b.key)`), **0 xu** (và nếu `RescuePack` trước L9 chưa mở Ball thì ghép `ic-tnt` + `ic-coin-stack`, 0 Ball). `0` ảnh/meta mới phát sinh (`135/135` ASTC `U-90` giữ nguyên sạch).
+- Đã kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` bằng Unity Roslyn `csc.dll`: **`TYPECHECK OK`** (`0` lỗi, `0` warning mới).
+
+## 2. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (~10 phút)
+1. **Trong 10 phút đầu:** `refresh_unity` → kiểm Console `0` lỗi / `0` cảnh báo, `0` `.meta` mới phát sinh. Chạy `CityBlastAssetPipeline.AuditMobileTextureSettings()` xác nhận `bad=0`, `135/135` iOS/Android, `14/14` 3D mipmap, `appIconClean=True`.
+2. **Kiểm mục 1 (Quà ngày thẳng 3 cột — bắt buộc):** đo `rect.width` và tọa độ mép trái/phải của cả 6 ô ngày 1–6 ở `1320×2868` và `1080×1920` khi hôm nay là **ngày 1, ngày 4, ngày 6** → xác nhận **cả 6 ô bằng nhau tuyệt đối (`94.7 pt`, lệch `0.0 pt`)**. Chụp lại ảnh đối chiếu vào `unity/mac-shots/u156/` (và cập nhật `02-daily-gift.jpg` qua `uxtour.cs`).
+3. **Kiểm mục 2 (Rescue Mega không vẽ xu):** vào màn thua trang 2 (`Rescue Mega`) ở **L14** (chỉ TNT + Ball), **L20** (TNT + Ball + Net) và **L31** (TNT + Ball + Net + Strike) → xác nhận `0` xu trên hình, chỉ hiện TNT + booster đã mở, gọn trong khung `84×84`; kiểm trang 1 `Rescue Pack` vẫn hiện `offer-rescue-hero` đúng món. Chụp ảnh vào `unity/mac-shots/u156/`.
+4. **Kiểm nhanh hồi quy:** chạy `unity/tools/bench/iap.cs` (`OK 347`), chạy lại `unity/tools/bench/uxtour.cs` để ảnh `02-daily-gift.jpg` & `15-continue-pack.jpg` mới nhất, kiểm `L1–L5` P+B `5/5 WIN Đ1`, khôi phục Save gốc khớp byte-for-byte.
+5. Cập nhật `unity/.loop/reports/research-20261221-u156.md` (bổ sung số đo 3 cột ngày 1/4/6 & ảnh Rescue Mega 0 xu), `unity/.loop/QUEUE.md` (`U-90` & `U-156` → `awaiting test`), ghi `unity/.loop/handoff.md` (nêu rõ chỉ đổi 2 chỗ theo `test-20261221-2233.md`), commit bằng `git add <file cụ thể>` rồi chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 22:39 (`wt-gemini`, đã đồng bộ `cg-good-20261221-220755-27824-17481` & soạn sẵn dữ liệu tĩnh cho **R&D #2/2** + bảng thiếu hụt **`U-141`**, `0` sửa code/asset/QUEUE)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm code/asset/`QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)

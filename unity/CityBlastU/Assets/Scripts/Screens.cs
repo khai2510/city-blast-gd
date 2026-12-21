@@ -23,7 +23,7 @@ namespace CityBlast
 
         RectTransform home, map, settings, shop, iapModal, offerModal, dailyModal, chestModal, shopCoinPill;
         SteelChestView homeChestView;
-        UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipTimerTxt, offerModalTimerTxt;
+        UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipLabelTxt, offerChipTimerTxt, offerModalTimerTxt;
         UnityEngine.UI.Image playImg, dailyRedDot;
         GameObject offerChipGo;
         string liveOfferId, shopShownOfferId, offerModalId;
@@ -167,7 +167,7 @@ namespace CityBlast
             rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
             UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210f, 210f));
             rays.gameObject.AddComponent<SlowSpin>();
-            string heroSpr = d.id == Iap.Piggy.id ? "ic-coin-stack" : "offer-starter-hero";
+            string heroSpr = d.id == Iap.Piggy.id ? "ic-piggy" : "offer-starter-hero";
             var heroArt = UI.Img("heroArt", heroWrap, heroSpr);
             heroArt.type = UnityEngine.UI.Image.Type.Simple; heroArt.preserveAspect = true; heroArt.raycastTarget = false;
             UI.Place(heroArt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(138f, 134f));
@@ -685,14 +685,23 @@ namespace CityBlast
             homeChestView = SteelChestView.Create(chestSideGo.transform, 46f);
             UI.Place(homeChestView.root, new Vector2(0.5f, 1f), new Vector2(0, -3), new Vector2(46, 46), new Vector2(0.5f, 1f));
             homeChestView.SetState(Save.D.level % Economy.ChestEvery, Economy.ChestEvery);
-            offerChipGo = HomeSideSquare(col, "OFFER", "ic-coin-stack", new Vector2(0, 0.36f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: true, onClick: () =>
+            // U-156(7): Home timed offer chip shows Starter art + "STARTER" label, NO red dot (red dot is for free gifts only), timer in compact pill below
+            offerChipGo = HomeSideSquare(col, "STARTER", "offer-starter-hero", new Vector2(0, 0.36f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: () =>
             {
                 var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
                 if (live.kind != OfferKind.Timed) { Refresh(); return; }
                 if (Services.Analytics != null) Services.Analytics.Event("offer_open", new Dictionary<string, object> { { "id", live.id }, { "from", "chip" } });
                 ShowOfferModal(live, "chip");
             }, out _);
-            offerChipTimerTxt = offerChipGo.GetComponentInChildren<UnityEngine.UI.Text>();
+            offerChipLabelTxt = offerChipGo.transform.Find("t")?.GetComponent<UnityEngine.UI.Text>();
+            if (offerChipGo.transform.Find("ic") is RectTransform ocIcRt)
+                UI.Place(ocIcRt, new Vector2(0.5f, 1f), new Vector2(0, -3), new Vector2(46, 46), new Vector2(0.5f, 1f));
+            var ocTimerPill = UI.Img("timerPill", offerChipGo.transform, "ui-pill-hud-dark");
+            ocTimerPill.raycastTarget = false;
+            UI.Place(ocTimerPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -3f), new Vector2(74f, 18f), new Vector2(0.5f, 1f));
+            offerChipTimerTxt = UI.Txt("tm", ocTimerPill.transform, "", 10, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
+            offerChipTimerTxt.font = UI.bodyBold;
+            UI.Stretch(offerChipTimerTxt.rectTransform, 4f, 1f, 4f, 1f);
             offerChipGo.SetActive(false);
             var noAdsGo = HomeSideSquare(col, "NO ADS", "ui-ic-no-ads", new Vector2(0, 0.48f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: () =>
             {
@@ -785,6 +794,8 @@ namespace CityBlast
                     liveOfferId = showChip ? live.id : null;
                     liveOfferSecs = showChip ? live.secsLeft : 0;
                     liveOfferRefT = Time.realtimeSinceStartup;
+                    if (showChip && offerChipLabelTxt != null)
+                        offerChipLabelTxt.text = live.id == Iap.Progress1.id ? "BUILDER" : live.id == Iap.Progress2.id ? "MASTER" : "STARTER";
                     if (showChip && offerChipTimerTxt != null) offerChipTimerTxt.text = FormatCountdown(liveOfferSecs);
                 }
                 var li = App.I.Info(Save.D.level);
@@ -1047,11 +1058,11 @@ namespace CityBlast
             var cIc = UI.Img("x", closeX.transform, "ui-ic-white-x"); cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
             UI.Stretch(cIc.rectTransform, 9f, 9f, 9f, 9f);
 
-            // Days 1-6 (2 rows x 3 cells) + Day 7 full-width featured cell
+            // U-156(2): Days 1-6 (2 rows x 3 aligned columns, coin icon in every cell, today only changes border) + large Day 7 featured cell with Ball icon
             for (int row = 0; row < 2; row++)
             {
                 var rNode = UI.Node("row" + row, panel.transform);
-                rNode.gameObject.AddComponent<LayoutElement>().preferredHeight = 68f;
+                rNode.gameObject.AddComponent<LayoutElement>().preferredHeight = 88f;
                 var hlg = rNode.gameObject.AddComponent<HorizontalLayoutGroup>();
                 hlg.spacing = 8f; hlg.childControlWidth = true; hlg.childControlHeight = true;
                 hlg.childForceExpandWidth = true; hlg.childForceExpandHeight = true;
@@ -1061,23 +1072,73 @@ namespace CityBlast
                     var g = DailyGift7.Preview(step, day7Bst);
                     bool past = step < nextStep;
                     bool cur = step == nextStep;
-                    var cell = UI.Img("d" + step, rNode, cur && canClaim ? "ui-card-shop-gold" : "ui-pill-ice");
-                    var cv = cell.gameObject.AddComponent<VerticalLayoutGroup>();
-                    cv.padding = new RectOffset(4, 4, 6, 6); cv.spacing = 2f; cv.childAlignment = TextAnchor.MiddleCenter;
+                    bool highlight = cur && canClaim;
+                    var cell = UI.Img("d" + step, rNode, highlight ? "ui-card-shop-gold" : "ui-pill-ice");
+                    var cellLe = cell.gameObject.AddComponent<LayoutElement>();
+                    cellLe.minWidth = 0f; cellLe.preferredWidth = 0f; cellLe.flexibleWidth = 1f;
+                    Transform contentHost = cell.transform;
+                    if (highlight)
+                    {
+                        // Keep identical ice interior & 3-column geometry; only the rounded gold border highlights today
+                        var innerFill = UI.Img("fill", cell.transform, "ui-pill-ice");
+                        innerFill.raycastTarget = false;
+                        UI.Stretch(innerFill.rectTransform, 3.5f, 3.5f, 3.5f, 3.5f);
+                        contentHost = innerFill.transform;
+                    }
+                    var cv = contentHost.gameObject.AddComponent<VerticalLayoutGroup>();
+                    cv.padding = new RectOffset(4, 4, 5, 5); cv.spacing = 2f; cv.childAlignment = TextAnchor.MiddleCenter;
                     cv.childControlWidth = true; cv.childControlHeight = true; cv.childForceExpandWidth = true; cv.childForceExpandHeight = false;
-                    var dLbl = UI.Txt("d", cell.transform, "DAY " + step, 11, cur ? C.Hex("#9B4B04") : C.Body, true, TextAnchor.MiddleCenter);
-                    dLbl.font = UI.bodyBold; dLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
-                    var vLbl = UI.Txt("v", cell.transform, past ? "DONE" : ("+" + g.coins), 15, past ? C.Hex("#135E24") : C.Ink, true, TextAnchor.MiddleCenter);
-                    vLbl.font = UI.bodyBold; vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
+                    var dLbl = UI.Txt("d", contentHost, "DAY " + step, 11, highlight ? C.Hex("#9B4B04") : C.Body, true, TextAnchor.MiddleCenter);
+                    dLbl.font = UI.bodyBold; dLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = 15f;
+
+                    var icWrap = UI.Node("icWrap", contentHost);
+                    icWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                    var coinIc = UI.Img("ic", icWrap, step >= 5 ? "ic-coin-stack" : "ic-coin-gold");
+                    coinIc.type = UnityEngine.UI.Image.Type.Simple; coinIc.preserveAspect = true; coinIc.raycastTarget = false;
+                    if (past) coinIc.color = new Color(1f, 1f, 1f, 0.45f);
+                    UI.Place(coinIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30f, 30f));
+                    if (past)
+                    {
+                        var chk = UI.Img("chk", icWrap, "ui-badge-check-green");
+                        chk.type = UnityEngine.UI.Image.Type.Simple; chk.preserveAspect = true; chk.raycastTarget = false;
+                        UI.Place(chk.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(12f, -6f), new Vector2(18f, 18f));
+                    }
+
+                    var vLbl = UI.Txt("v", contentHost, past ? "DONE" : ("+" + g.coins), 15, past ? C.Hex("#135E24") : C.Ink, true, TextAnchor.MiddleCenter);
+                    vLbl.font = UI.bodyBold; vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
                 }
             }
             {
                 var g7 = DailyGift7.Preview(7, day7Bst);
                 bool cur7 = nextStep == 7;
                 var c7 = UI.Img("d7", panel.transform, cur7 && canClaim ? "ui-card-shop-gold" : "ui-tip-warm");
-                c7.gameObject.AddComponent<LayoutElement>().preferredHeight = 50f;
-                var t7 = UI.Txt("t", c7.transform, "DAY 7 BONUS · " + DailyRewardLabel(g7), 15, C.Ink, true, TextAnchor.MiddleCenter);
-                t7.font = UI.bodyBold; UI.Stretch(t7.rectTransform, 10f, 4f, 10f, 4f);
+                c7.gameObject.AddComponent<LayoutElement>().preferredHeight = 76f;
+                var c7In = UI.Node("in", c7.transform); UI.Stretch(c7In, 12f, 8f, 12f, 8f);
+
+                var c7Tile = UI.Img("tile", c7In, "ui-tile-gold"); c7Tile.raycastTarget = false;
+                UI.Place(c7Tile.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(58f, 58f), new Vector2(0f, 0.5f));
+                var c7Rays = UI.Img("rays", c7Tile.transform, "fx-sunburst-rays", new Color(1f, 0.90f, 0.44f, 0.72f));
+                c7Rays.type = UnityEngine.UI.Image.Type.Simple; c7Rays.preserveAspect = true; c7Rays.raycastTarget = false;
+                UI.Place(c7Rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(68f, 68f));
+                string d7Spr = "ic-coin-stack";
+                if (g7.booster != null)
+                {
+                    var b7 = Boosters.Get(g7.booster);
+                    if (b7 != null && !string.IsNullOrEmpty(b7.icon)) d7Spr = b7.icon;
+                }
+                var c7Ic = UI.Img("ic", c7Tile.transform, d7Spr);
+                c7Ic.type = UnityEngine.UI.Image.Type.Simple; c7Ic.preserveAspect = true; c7Ic.raycastTarget = false;
+                UI.Stretch(c7Ic.rectTransform, 6f, 6f, 6f, 6f);
+
+                var c7TxtWrap = UI.Node("info", c7In); UI.Stretch(c7TxtWrap, 70f, 4f, 6f, 4f);
+                var c7V = c7TxtWrap.gameObject.AddComponent<VerticalLayoutGroup>();
+                c7V.spacing = 2f; c7V.childAlignment = TextAnchor.MiddleLeft;
+                c7V.childControlWidth = true; c7V.childControlHeight = true;
+                c7V.childForceExpandWidth = true; c7V.childForceExpandHeight = false;
+                var t7Head = UI.Txt("h", c7TxtWrap, "DAY 7 BONUS", 12, C.Hex("#9B4B04"), true, TextAnchor.MiddleLeft);
+                t7Head.font = UI.bodyBold; t7Head.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                var t7Val = UI.Txt("v", c7TxtWrap, DailyRewardLabel(g7), 20, C.Ink, true, TextAnchor.MiddleLeft);
+                t7Val.font = UI.bodyBold; t7Val.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
             }
 
             var claimBtn = UI.Btn("claimDaily", panel.transform, canClaim ? "ui-btn-green-rect" : "ui-btn-red-dim", canClaim ? "CLAIM DAY " + nextStep : "COME BACK TOMORROW", 18, () =>
@@ -1878,9 +1939,9 @@ namespace CityBlast
 
                 var pgTile = UI.Img("tile", pgIn, "ui-tile-gold");
                 UI.Place(pgTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
-                // U-136(6): Piggy Bank uses coin-stack art instead of repeating the Level Chest icon
-                var pgIc = UI.Img("ic", pgTile.transform, "ic-coin-stack"); pgIc.type = UnityEngine.UI.Image.Type.Simple; pgIc.preserveAspect = true; pgIc.raycastTarget = false;
-                UI.Stretch(pgIc.rectTransform, 6f, 6f, 6f, 6f);
+                // U-156(5): Dedicated Piggy Bank icon instead of reusing coin-stack art
+                var pgIc = UI.Img("ic", pgTile.transform, "ic-piggy"); pgIc.type = UnityEngine.UI.Image.Type.Simple; pgIc.preserveAspect = true; pgIc.raycastTarget = false;
+                UI.Stretch(pgIc.rectTransform, 4f, 4f, 4f, 4f);
 
                 var pgInfo = UI.Node("info", pgIn); UI.Stretch(pgInfo, 76f, 6f, 112f, 6f);
                 var pgV = pgInfo.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -1926,12 +1987,37 @@ namespace CityBlast
             var bin = UI.Node("inner", bunCard.transform); UI.Stretch(bin, 14f, 12f, 14f, 12f);
             var bicTile = UI.Img("bicTile", bin, "ui-tile-gold");
             UI.Place(bicTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(68, 68), new Vector2(0, 0.5f));
-            var bI1 = UI.Img("i1", bicTile.transform, "ic-ball"); bI1.type = UnityEngine.UI.Image.Type.Simple; bI1.preserveAspect = true; bI1.raycastTarget = false;
-            UI.Place(bI1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-14, -10), new Vector2(34, 34));
-            var bI2 = UI.Img("i2", bicTile.transform, "ic-net"); bI2.type = UnityEngine.UI.Image.Type.Simple; bI2.preserveAspect = true; bI2.raycastTarget = false;
-            UI.Place(bI2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, -10), new Vector2(34, 34));
-            var bI3 = UI.Img("i3", bicTile.transform, "ic-sky"); bI3.type = UnityEngine.UI.Image.Type.Simple; bI3.preserveAspect = true; bI3.raycastTarget = false;
-            UI.Place(bI3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 12), new Vector2(38, 38));
+            // U-156(1): Only draw boosters that are actually unlocked (never show locked Sky Strike before Lv.31)
+            {
+                var openBstIcons = new List<string>();
+                foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) openBstIcons.Add(b.icon);
+                if (openBstIcons.Count == 0)
+                {
+                    var lk = UI.Img("lk", bicTile.transform, "ic-lock"); lk.type = UnityEngine.UI.Image.Type.Simple; lk.preserveAspect = true; lk.raycastTarget = false;
+                    UI.Place(lk.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(36, 36));
+                }
+                else if (openBstIcons.Count == 1)
+                {
+                    var bI1 = UI.Img("i1", bicTile.transform, openBstIcons[0]); bI1.type = UnityEngine.UI.Image.Type.Simple; bI1.preserveAspect = true; bI1.raycastTarget = false;
+                    UI.Place(bI1.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48, 48));
+                }
+                else if (openBstIcons.Count == 2)
+                {
+                    var bI1 = UI.Img("i1", bicTile.transform, openBstIcons[0]); bI1.type = UnityEngine.UI.Image.Type.Simple; bI1.preserveAspect = true; bI1.raycastTarget = false;
+                    UI.Place(bI1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-13, -5), new Vector2(36, 36));
+                    var bI2 = UI.Img("i2", bicTile.transform, openBstIcons[1]); bI2.type = UnityEngine.UI.Image.Type.Simple; bI2.preserveAspect = true; bI2.raycastTarget = false;
+                    UI.Place(bI2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(13, 6), new Vector2(36, 36));
+                }
+                else
+                {
+                    var bI1 = UI.Img("i1", bicTile.transform, openBstIcons[0]); bI1.type = UnityEngine.UI.Image.Type.Simple; bI1.preserveAspect = true; bI1.raycastTarget = false;
+                    UI.Place(bI1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-14, -10), new Vector2(34, 34));
+                    var bI2 = UI.Img("i2", bicTile.transform, openBstIcons[1]); bI2.type = UnityEngine.UI.Image.Type.Simple; bI2.preserveAspect = true; bI2.raycastTarget = false;
+                    UI.Place(bI2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, -10), new Vector2(34, 34));
+                    var bI3 = UI.Img("i3", bicTile.transform, openBstIcons[2]); bI3.type = UnityEngine.UI.Image.Type.Simple; bI3.preserveAspect = true; bI3.raycastTarget = false;
+                    UI.Place(bI3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 12), new Vector2(38, 38));
+                }
+            }
 
             var bInfo = UI.Node("bInfo", bin); UI.Stretch(bInfo, 78f, 12f, 110f, 12f);
             var bVlg = bInfo.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -2176,10 +2262,41 @@ namespace CityBlast
 
             var tile = UI.Img("tile", cin, "ui-tile-gold");
             UI.Place(tile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
-            var ic1 = UI.Img("c", tile.transform, "ic-coin-stack"); ic1.type = UnityEngine.UI.Image.Type.Simple; ic1.preserveAspect = true; ic1.raycastTarget = false;
-            UI.Place(ic1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-8, -6), new Vector2(42, 42));
-            var ic2 = UI.Img("b", tile.transform, internalId == "bundle_mega" ? "ic-sky" : "ic-ball"); ic2.type = UnityEngine.UI.Image.Type.Simple; ic2.preserveAspect = true; ic2.raycastTarget = false;
-            UI.Place(ic2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, 12), new Vector2(32, 32));
+            // U-156(1): Only draw coins + actually unlocked boosters (never draw locked Sky Strike on Mega Pack before Lv.31)
+            var openPackIcons = new List<string>();
+            foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) openPackIcons.Add(b.icon);
+            if (openPackIcons.Count == 0)
+            {
+                var ic1 = UI.Img("c", tile.transform, "ic-coin-stack"); ic1.type = UnityEngine.UI.Image.Type.Simple; ic1.preserveAspect = true; ic1.raycastTarget = false;
+                UI.Place(ic1.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(46, 46));
+            }
+            else if (openPackIcons.Count == 1)
+            {
+                var ic1 = UI.Img("c", tile.transform, "ic-coin-stack"); ic1.type = UnityEngine.UI.Image.Type.Simple; ic1.preserveAspect = true; ic1.raycastTarget = false;
+                UI.Place(ic1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-10, -7), new Vector2(42, 42));
+                var ic2 = UI.Img("b0", tile.transform, openPackIcons[0]); ic2.type = UnityEngine.UI.Image.Type.Simple; ic2.preserveAspect = true; ic2.raycastTarget = false;
+                UI.Place(ic2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, 11), new Vector2(32, 32));
+            }
+            else if (openPackIcons.Count == 2)
+            {
+                var ic1 = UI.Img("c", tile.transform, "ic-coin-stack"); ic1.type = UnityEngine.UI.Image.Type.Simple; ic1.preserveAspect = true; ic1.raycastTarget = false;
+                UI.Place(ic1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-12, -10), new Vector2(38, 38));
+                var ic2 = UI.Img("b0", tile.transform, openPackIcons[0]); ic2.type = UnityEngine.UI.Image.Type.Simple; ic2.preserveAspect = true; ic2.raycastTarget = false;
+                UI.Place(ic2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, -10), new Vector2(28, 28));
+                var ic3 = UI.Img("b1", tile.transform, openPackIcons[1]); ic3.type = UnityEngine.UI.Image.Type.Simple; ic3.preserveAspect = true; ic3.raycastTarget = false;
+                UI.Place(ic3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(6, 14), new Vector2(30, 30));
+            }
+            else
+            {
+                var ic1 = UI.Img("c", tile.transform, "ic-coin-stack"); ic1.type = UnityEngine.UI.Image.Type.Simple; ic1.preserveAspect = true; ic1.raycastTarget = false;
+                UI.Place(ic1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-13, -11), new Vector2(36, 36));
+                var ic2 = UI.Img("b0", tile.transform, openPackIcons[0]); ic2.type = UnityEngine.UI.Image.Type.Simple; ic2.preserveAspect = true; ic2.raycastTarget = false;
+                UI.Place(ic2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(15, -12), new Vector2(26, 26));
+                var ic3 = UI.Img("b1", tile.transform, openPackIcons[1]); ic3.type = UnityEngine.UI.Image.Type.Simple; ic3.preserveAspect = true; ic3.raycastTarget = false;
+                UI.Place(ic3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-12, 13), new Vector2(26, 26));
+                var ic4 = UI.Img("b2", tile.transform, openPackIcons[2]); ic4.type = UnityEngine.UI.Image.Type.Simple; ic4.preserveAspect = true; ic4.raycastTarget = false;
+                UI.Place(ic4.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(13, 13), new Vector2(30, 30));
+            }
 
             var info = UI.Node("info", cin); UI.Stretch(info, 76f, 8f, 112f, 8f);
             var iv = info.gameObject.AddComponent<VerticalLayoutGroup>();

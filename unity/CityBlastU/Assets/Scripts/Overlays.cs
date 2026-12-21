@@ -11,6 +11,27 @@ namespace CityBlast
     public static class Overlays
     {
         static readonly Color[] Confetti = { C.Hex("#FFCB2E"), C.Hex("#FD702A"), C.Hex("#4DBA2F"), C.Hex("#2F7CF6"), Color.white, C.Hex("#E5352B") };
+        static Sprite pagerDotSpr;
+
+        static Sprite GetPagerDotSprite()
+        {
+            if (pagerDotSpr != null) return pagerDotSpr;
+            const int S = 16;
+            var tex = new Texture2D(S, S, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontUnloadUnusedAsset };
+            var px = new Color[S * S];
+            float c = (S - 1) * 0.5f, r = S * 0.44f;
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                    float a = Mathf.Clamp01(r - d + 0.65f);
+                    px[y * S + x] = new Color(1f, 1f, 1f, a);
+                }
+            tex.SetPixels(px); tex.Apply(false, true);
+            pagerDotSpr = Sprite.Create(tex, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f));
+            pagerDotSpr.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            return pagerDotSpr;
+        }
 
         // Helper: next upcoming material/booster unlock within 3 levels (U-96e / U-102)
         static bool TryNextUnlock(int levelN, out string label, out string iconSprite)
@@ -434,13 +455,22 @@ namespace CityBlast
             };
             setChest(Save.D.rm);
 
-            // U-132: Piggy Bank "+N" line on new level wins from L9 until full
+            // U-132 / U-156(5): Piggy Bank savings line on new level wins ("Saved in Piggy Bank +150") so it is never confused with wallet payout
             if (piggyAdd > 0)
             {
                 var pgRow = UI.Img("piggyAdd", card.transform, "ui-pill-dark-trans");
-                pgRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f;
-                var pgT = UI.Txt("t", pgRow.transform, "PIGGY BANK  +" + piggyAdd + " COINS", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
-                pgT.font = UI.bodyBold; UI.Stretch(pgT.rectTransform, 8f, 1f, 8f, 1f);
+                pgRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+                var pgIn = UI.Node("row", pgRow.transform); UI.Stretch(pgIn, 10f, 1f, 10f, 1f);
+                var pgH = pgIn.gameObject.AddComponent<HorizontalLayoutGroup>();
+                pgH.spacing = 6f; pgH.childAlignment = TextAnchor.MiddleCenter;
+                pgH.childControlWidth = true; pgH.childControlHeight = false;
+                pgH.childForceExpandWidth = false; pgH.childForceExpandHeight = false;
+                var pgIc = UI.Img("ic", pgIn, "ic-piggy"); pgIc.type = UnityEngine.UI.Image.Type.Simple; pgIc.preserveAspect = true; pgIc.raycastTarget = false;
+                var pgIcLe = pgIc.gameObject.AddComponent<LayoutElement>(); pgIcLe.preferredWidth = 20f; pgIcLe.preferredHeight = 20f;
+                var pgT = UI.Txt("t", pgIn, "Saved in Piggy Bank +" + piggyAdd, 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
+                pgT.font = UI.bodyBold;
+                pgT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+                pgT.rectTransform.sizeDelta = new Vector2(160f, 20f);
             }
             // U-133: Win Streak Chest (3 / 5 / 7) opened on this first-try win
             RectTransform streakChestRt = null;
@@ -1253,6 +1283,11 @@ namespace CityBlast
             var offerBanner = UI.Img("offerBanner", loseStage, "ui-card-shop-gold");
             var offerBannerLe = offerBanner.gameObject.AddComponent<LayoutElement>();
             offerBannerLe.preferredHeight = 112f;
+            // U-156(4): Dedicated >=44 pt page switcher below offerBanner (2 page dots + arrow, never overlapping price button)
+            var offerPager = UI.Node("offerPager", loseStage);
+            var offerPagerLe = offerPager.gameObject.AddComponent<LayoutElement>();
+            offerPagerLe.preferredHeight = 44f;
+            offerPager.gameObject.SetActive(false);
             int offerPage = 0;
 
             // Step 2 container inside card: Tip + OOPS Net toggle + Booster strip + TRY AGAIN + Skip
@@ -1274,6 +1309,7 @@ namespace CityBlast
                 if (rbWrap == null || offerBanner == null) return;
                 for (int i = rbWrap.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(rbWrap.GetChild(i).gameObject);
                 for (int i = offerBanner.transform.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(offerBanner.transform.GetChild(i).gameObject);
+                for (int i = offerPager.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(offerPager.GetChild(i).gameObject);
 
                 bool afford = Save.D.coins >= Economy.RescueCost;
                 int addTnt = Economy.RescueTnt(levelN);
@@ -1285,6 +1321,7 @@ namespace CityBlast
 
                 rbWrap.gameObject.SetActive(!inStep2 || showStep2PlayOn);
                 offerBanner.gameObject.SetActive(!inStep2 && showOffer);
+                offerPager.gameObject.SetActive(!inStep2 && showOffer && activeOfferIds.Length > 1);
                 if (streakTxt != null) streakTxt.gameObject.SetActive(!inStep2);
                 closeXBg.gameObject.SetActive(!inStep2);
                 step2Group.gameObject.SetActive(inStep2);
@@ -1402,16 +1439,70 @@ namespace CityBlast
                     }
 
                     var bIn = UI.Node("bIn", offerBanner.transform); UI.Stretch(bIn, 10f, 8f, 10f, 8f);
-                    // U-144 / U-120b Style A: Large vivid TNT+Coins+Ball rescue pack hero illustration
+                    // U-144 / U-156(1): Draw only the items this rescue pack actually grants (RescuePack: TNT+Coins+Ball; RescueMega: TNT + unlocked boosters, NO coins)
                     var artTile = UI.Img("art", bIn, "ui-tile-gold"); artTile.raycastTarget = false;
                     UI.Place(artTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(84, 84), new Vector2(0, 0.5f));
                     var aGlow = UI.Img("gl", artTile.transform, "fx-sunburst-rays", new Color(1f, 0.90f, 0.44f, 0.65f));
                     aGlow.type = UnityEngine.UI.Image.Type.Simple; aGlow.preserveAspect = true; aGlow.raycastTarget = false;
                     UI.Place(aGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(106f, 106f));
-                    var aHero = UI.Img("hero", artTile.transform, "offer-rescue-hero");
-                    aHero.type = UnityEngine.UI.Image.Type.Simple; aHero.preserveAspect = true; aHero.raycastTarget = false;
-                    UI.Place(aHero.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(82f, 82f));
-                    var aFloat = aHero.gameObject.AddComponent<UIIdleFloat>(); aFloat.amplitude = 2.4f; aFloat.period = 2.8f;
+                    if (fo.coins > 0 && (fo.ball == 0 || ballOk) && fo.boosterEach == 0)
+                    {
+                        var aHero = UI.Img("hero", artTile.transform, "offer-rescue-hero");
+                        aHero.type = UnityEngine.UI.Image.Type.Simple; aHero.preserveAspect = true; aHero.raycastTarget = false;
+                        UI.Place(aHero.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(82f, 82f));
+                        var aFloat = aHero.gameObject.AddComponent<UIIdleFloat>(); aFloat.amplitude = 2.4f; aFloat.period = 2.8f;
+                    }
+                    else
+                    {
+                        var heroGroup = UI.Node("hero", artTile.transform);
+                        UI.Place(heroGroup, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80f, 80f));
+                        var aFloat = heroGroup.gameObject.AddComponent<UIIdleFloat>(); aFloat.amplitude = 2.4f; aFloat.period = 2.8f;
+                        if (fo.coins > 0)
+                        {
+                            var tIc = UI.Img("tnt", heroGroup, "ic-tnt"); tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
+                            UI.Place(tIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-15f, 2f), new Vector2(46f, 46f));
+                            var cIc = UI.Img("c", heroGroup, "ic-coin-stack"); cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
+                            UI.Place(cIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(15f, -6f), new Vector2(44f, 44f));
+                        }
+                        else
+                        {
+                            var openRescueIcons = new List<string>();
+                            if (fo.boosterEach > 0)
+                                foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) openRescueIcons.Add(b.icon);
+                            if (openRescueIcons.Count == 0)
+                            {
+                                var tIc = UI.Img("tnt", heroGroup, "ic-tnt"); tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
+                                UI.Place(tIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(54f, 54f));
+                            }
+                            else if (openRescueIcons.Count == 1)
+                            {
+                                var tIc = UI.Img("tnt", heroGroup, "ic-tnt"); tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
+                                UI.Place(tIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-16f, -2f), new Vector2(46f, 46f));
+                                var b0 = UI.Img("b0", heroGroup, openRescueIcons[0]); b0.type = UnityEngine.UI.Image.Type.Simple; b0.preserveAspect = true; b0.raycastTarget = false;
+                                UI.Place(b0.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(16f, 4f), new Vector2(44f, 44f));
+                            }
+                            else if (openRescueIcons.Count == 2)
+                            {
+                                var tIc = UI.Img("tnt", heroGroup, "ic-tnt"); tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
+                                UI.Place(tIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-17f, -6f), new Vector2(42f, 42f));
+                                var b0 = UI.Img("b0", heroGroup, openRescueIcons[0]); b0.type = UnityEngine.UI.Image.Type.Simple; b0.preserveAspect = true; b0.raycastTarget = false;
+                                UI.Place(b0.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(17f, -12f), new Vector2(34f, 34f));
+                                var b1 = UI.Img("b1", heroGroup, openRescueIcons[1]); b1.type = UnityEngine.UI.Image.Type.Simple; b1.preserveAspect = true; b1.raycastTarget = false;
+                                UI.Place(b1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(10f, 16f), new Vector2(36f, 36f));
+                            }
+                            else
+                            {
+                                var tIc = UI.Img("tnt", heroGroup, "ic-tnt"); tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
+                                UI.Place(tIc.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-17f, -12f), new Vector2(40f, 40f));
+                                var b0 = UI.Img("b0", heroGroup, openRescueIcons[0]); b0.type = UnityEngine.UI.Image.Type.Simple; b0.preserveAspect = true; b0.raycastTarget = false;
+                                UI.Place(b0.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(17f, -13f), new Vector2(32f, 32f));
+                                var b1 = UI.Img("b1", heroGroup, openRescueIcons[1]); b1.type = UnityEngine.UI.Image.Type.Simple; b1.preserveAspect = true; b1.raycastTarget = false;
+                                UI.Place(b1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-15f, 16f), new Vector2(32f, 32f));
+                                var b2 = UI.Img("b2", heroGroup, openRescueIcons[2]); b2.type = UnityEngine.UI.Image.Type.Simple; b2.preserveAspect = true; b2.raycastTarget = false;
+                                UI.Place(b2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(15f, 16f), new Vector2(34f, 34f));
+                            }
+                        }
+                    }
 
                     var info = UI.Node("info", bIn); UI.Stretch(info, 92f, 2f, 88f, 2f);
                     var iVlg = info.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -1444,16 +1535,38 @@ namespace CityBlast
                     pTxt.font = UI.bodyBold; UI.Stretch(pTxt.rectTransform, 4f, 4f, 4f, 2f); Screens.FitPrice(pTxt);
                     if (lc.rescue == null) lc.rescue = foBtn;
 
-                    // Page switcher pill when 2+ rescue offers exist (U-132)
+                    // U-156(4): 2 page dots + right arrow in a >=44 pt touch target centered below offerBanner (never overlaps price button)
                     if (activeOfferIds.Length > 1)
                     {
-                        var sw = UI.Btn("nextOffer", offerBanner.transform, "ui-pill-hud-dark", (offerPage + 1) + "/" + activeOfferIds.Length + " ›", 11, () =>
+                        var sw = UI.Btn("nextOffer", offerPager, null, null, 0, () =>
                         {
                             AudioMan.I.Sfx("tap", 0.5f);
                             offerPage = (offerPage + 1) % activeOfferIds.Length;
                             refreshRescueSlot?.Invoke();
-                        }, Color.white, Color.clear);
-                        UI.Place((RectTransform)sw.transform, new Vector2(1f, 1f), new Vector2(-10f, 8f), new Vector2(48f, 22f), new Vector2(1f, 1f));
+                        });
+                        if (sw.targetGraphic is UnityEngine.UI.Image swHit) swHit.color = new Color(0f, 0f, 0f, 0f);
+                        UI.Place((RectTransform)sw.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(124f, 44f));
+
+                        var pill = UI.Img("pill", sw.transform, "ui-pill-hud-dark");
+                        pill.raycastTarget = false;
+                        UI.Place(pill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(92f, 28f));
+                        var rowP = UI.Node("row", pill.transform); UI.Stretch(rowP, 12f, 2f, 10f, 2f);
+                        var hP = rowP.gameObject.AddComponent<HorizontalLayoutGroup>();
+                        hP.spacing = 8f; hP.childAlignment = TextAnchor.MiddleCenter;
+                        hP.childControlWidth = true; hP.childControlHeight = false;
+                        hP.childForceExpandWidth = false; hP.childForceExpandHeight = false;
+                        var dotSp = GetPagerDotSprite();
+                        for (int pi = 0; pi < activeOfferIds.Length; pi++)
+                        {
+                            bool act = pi == offerPage;
+                            var dImg = UI.Img("dot" + pi, rowP, null, act ? C.Hex("#FFD84D") : new Color(1f, 1f, 1f, 0.42f));
+                            dImg.sprite = dotSp; dImg.type = UnityEngine.UI.Image.Type.Simple; dImg.preserveAspect = true; dImg.raycastTarget = false;
+                            float dSz = act ? 9f : 7f;
+                            var dLe = dImg.gameObject.AddComponent<LayoutElement>(); dLe.preferredWidth = dSz; dLe.preferredHeight = dSz;
+                        }
+                        var arr = UI.Img("arr", rowP, "ui-ic-white-chevron", Color.white);
+                        arr.type = UnityEngine.UI.Image.Type.Simple; arr.preserveAspect = true; arr.raycastTarget = false;
+                        var aLe = arr.gameObject.AddComponent<LayoutElement>(); aLe.preferredWidth = 13f; aLe.preferredHeight = 13f;
                     }
                 }
             };
@@ -1836,7 +1949,8 @@ namespace CityBlast
             UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(224, 224));
             rays.gameObject.AddComponent<SlowSpin>();
 
-            var art = UI.Img("art", artWrap, "Cards/" + b.art);
+            // U-156(6): Unlock card uses the exact same booster icon as HUD/PreLevel/Shop buttons
+            var art = UI.Img("art", artWrap, b.icon);
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
             UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(138, 138));
             var artFloat = art.gameObject.AddComponent<UIIdleFloat>(); artFloat.amplitude = 3.5f; artFloat.period = 2.6f;
@@ -2151,7 +2265,7 @@ namespace CityBlast
                         UI.Stretch(lv.rectTransform, 4f, 1f, 4f, 1f);
                         continue;
                     }
-                    // U-136(8): Unmistakable selected (gold ring + green check) vs unselected ("+" add badge)
+                    // U-156(3): Selected uses green check + gold ring; unselected with stock uses empty circle ring (green "+" is exclusively for buy-more when stock == 0)
                     if (sel)
                     {
                         if (bg != null) bg.color = new Color(1f, 1f, 1f, 0f);
@@ -2170,11 +2284,9 @@ namespace CityBlast
                         tile.transform.localScale = Vector3.one;
                         if (n > 0)
                         {
-                            var addBadge = UI.Img("addPlus", tile.transform, "ui-badge-stock-green");
-                            addBadge.type = UnityEngine.UI.Image.Type.Simple; addBadge.preserveAspect = true; addBadge.raycastTarget = false;
-                            UI.Place(addBadge.rectTransform, new Vector2(1f, 0f), new Vector2(6f, -2f), new Vector2(26f, 26f), new Vector2(1f, 0f));
-                            var addT = UI.Txt("t", addBadge.transform, "+", 17, Color.white, true, TextAnchor.MiddleCenter, C.BtnOl, 2.0f);
-                            addT.font = UI.bodyBold; UI.Stretch(addT.rectTransform, 0f, 1f, 0f, 0f);
+                            var emptyRing = UI.Img("selEmpty", tile.transform, "ui-badge-ring-empty");
+                            emptyRing.type = UnityEngine.UI.Image.Type.Simple; emptyRing.preserveAspect = true; emptyRing.raycastTarget = false;
+                            UI.Place(emptyRing.rectTransform, new Vector2(1f, 0f), new Vector2(6f, -2f), new Vector2(26f, 26f), new Vector2(1f, 0f));
                         }
                     }
 
