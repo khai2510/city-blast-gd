@@ -1,11 +1,11 @@
-# notes-gemini — cập nhật PREP 2026-12-21 13:38 (`wt-gemini`, chuẩn bị xong `U-117b`: Popup Trước màn tối sâu viền vàng + PLAY xanh ~9 % & Màn Thắng ăn mừng toàn màn + nút quảng cáo ngang cỡ phát sáng)
+# notes-gemini — cập nhật PREP 2026-12-21 13:50 (`wt-gemini`, đồng bộ sạch `cg-good-20261221-133027-1192-23475` & rà soát/tinh chỉnh `U-117b`)
 
-## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` xung đột với `U-117a` `eaa5f133`)
-- `STATE.md` hiện có `commit_awaiting_verdict: eaa5f133` (Claude đang chấm `U-117a`), `last_good_tag: cg-good-20261221-040430-1192-27267` (đã có trong lịch sử `wt-gemini`), `0` việc `blocked` trong `fails.tsv` → tuân thủ luật 18/12 **KHÔNG** merge `ws-unity`.
-- **Giữ sạch 100 % chuẩn mù `U-45` L28/L30:** chưa đọc `L28.json`, `L30.json`, `U28/U30/1-GD-SPEC.md` hay commit L28/L30 của Claude.
-- **Không xung đột với `U-117a` (`eaa5f133`):** `U-117b` chỉ sửa `Overlays.cs` (phần nhìn), `CityBlastAssetPipeline.cs` (+4 dòng 9-slice) và thêm 3 sprite PNG mới — hoàn toàn rời vùng file đã sửa ở `U-117a`.
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` xung đột với `U-117a`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-133027-1192-23475`** (`a3885ce6`, gồm `U-117a` PASS `test-20261221-1330.md`, `U-117d` Bước 1 & `U-118`) vào `wt-gemini` (`STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`, Claude đang build `U-83` trên `ws-unity` nên **KHÔNG** merge `ws-unity` trực tiếp).
+- **Giữ sạch 100 % chuẩn mù `U-45` L28/L30:** chưa đọc `L28.json`, `L30.json`, `U28/U30/1-GD-SPEC.md` hay commit L28/L30 của Claude; chưa commit cụm SAU L30 (`U-38`/`U-90`/`U-105`) hay `U-115b` để `wt-gemini` gọn đúng `1` mã `U-117b` (≤ 3 mã U/lượt).
+- **Ghi nhận góp ý không chặn từ `test-20261221-1330.md` §4 (`U-117a`):** nền thành phố hiện hơi xanh đều khi `hazeMax` cao — giữ nguyên chờ Khai xem trước/sau `u117a-demo/`, chỉ chỉnh lại khi Khai góp ý.
 
-## 2. Đã chuẩn bị trong `wt-gemini` cho **`U-117b` (CHỈ phần nhìn, `0` đổi luồng/logic/economy/copy)**
+## 2. Đã chuẩn bị & rà soát trong `wt-gemini` cho **`U-117b` (CHỈ phần nhìn, `0` đổi luồng/logic/economy/copy)**
 1. **3 sprite 9-slice SDF sắc nét (`Assets/Resources/UI/`, chưa `.meta` — Unity sẽ tự sinh khi `refresh_unity`):**
    - `ui-panel-hard-gold.png` (`256×256`, border `48,48,48,48`): nền tím hoàng gia đậm `#5A2294 → #310F57` + viền kim loại vàng khối dày `#FFF5A8 → #F2A310 → #B55E04` + viền mực `#22073B`.
    - `ui-panel-boss-gold.png` (`256×256`, border `48,48,48,48`): nền đỏ thẫm quyền lực `#96271C → #4F120D` + viền vàng khối dày.
@@ -17,20 +17,54 @@
 3. **`Overlays.Cleared` (`Overlays.cs`, CHỈ phần nhìn + 3 MonoBehaviour visual `WinPulseGlow`, `WinSparkleTwinkle`, `WinHeroBob`):**
    - Giữ đống đổ nát đang bốc khói phía sau với màn tối nhẹ `0.44` (trước `0.54`), **bỏ khung kem đặc che kín giữa màn**.
    - **Tiêu đề khen to ngoài khung:** `"CLEARED!"` `68 pt` (`~9.4 %` cao màn hình) vàng rực `#FFE042` viền dày `#1A1038` + pill `"LEVEL N"` / `"HARD LEVEL N"` / `"BOSS LEVEL N"` + sunburst quay + 7 sao lấp lánh `WinSparkleTwinkle` — Pha 1 đập đàn hồi ở giữa trên rồi trượt êm lên vị trí đầu trang (`y = -126`, tâm pivot `(0.5, 0.5)`), kèm 2 đợt Confetti (`60` + `32`) + Fireworks!
-   - **Cụm xu mở giữa màn:** sunburst `272×272` + đống xu `134×120` nảy nhẹ (`WinHeroBob`) + huy hiệu tick xanh `42×42` + bộ đếm `56 pt` nổi trực tiếp trên đống đổ nát; thanh tiến độ rương & `Next unlock` thu gọn trong dải tối trong suốt `ui-pill-dark-trans` (`123–214 px` khoảng thoáng trên hàng nút ngay cả ở L30 BOSS đủ 3 khối).
-   - **2 nút đáy ngang kích thước `172×68` mỗi nút** (`88–96 %` cao màn hình): nút quảng cáo `claim2x` có quầng sáng vàng thở + tia sáng chéo lướt qua + nhịp phồng `1.00–1.045×` (`WinPulseGlow`, tự tắt hẳn khi đã nhận `CLAIMED` hoặc bật Reduce Motion), giữ nguyên bội `×2` & toàn bộ logic `MockAds`/`Save`.
+   - **Cụm xu mở giữa màn + dải tiến độ gọn (đã rà soát PREP 13:50):** sunburst `272×272` + đống xu `134×120` nảy nhẹ (`WinHeroBob`) + huy hiệu tick xanh `42×42` + bộ đếm `56 pt` nổi trực tiếp trên đống đổ nát; **sửa lỗi 9-slice tiềm ẩn trên L28–L30**: đổi nền dải tiến độ từ `ui-pill-dark-trans` (pill 2 đầu tròn `border (42,0,42,0)` bị `SlicedPillFitter` bo bán kính `59 px` khi cao `118 px` gây cắt góc `nextUnlock`) sang **`ui-dock-gameplay`** (`border (32,32,32,32)`, `ppuMul = 2.0f` góc bo gọn `16 px`, trong suốt `alpha 0.86`, vẫn giữ `132.8 px` thoáng trên `footRow` ở iPhone 16 Pro Max kể cả L30 đủ 3 khối).
+   - **2 nút đáy ngang kích thước `172×68` mỗi nút** (`85.4–93.4 %` cao iPhone): nút quảng cáo `claim2x` có quầng sáng vàng thở (chỉnh tint `(1, 0.96, 0.72)` cho `ui-glow-red-soft` vốn đã vàng ấm để phát sáng rực không bị xỉn cam) + tia sáng chéo lướt qua + nhịp phồng `1.00–1.045×` (`WinPulseGlow`, tự tắt hẳn khi đã nhận `CLAIMED` hoặc bật Reduce Motion), giữ nguyên bội `×2` & toàn bộ logic `MockAds`/`Save`.
 
 ## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (khi `relay.sh` tự gộp `wt-gemini`)
 1. **Trong 10 phút đầu:** gọi `refresh_unity` → kiểm 0 lỗi / 0 cảnh báo Console → commit ngay 3 file `.meta` Unity sinh ra (`ui-panel-hard-gold.png.meta`, `ui-panel-boss-gold.png.meta`, `ui-tray-dark-gold.png.meta`).
 2. **Kiểm mắt & đo số `U-117b` trên khung iPhone `1320×2868` (`U-116`) + `1080×1920`:**
    - Chụp trước–sau `L14` PreLevel (so với `u116-iphone/02-L14-prelevel.png` & `u117a-demo/02-L14-prelevel-after.png`), đo **độ sáng TB `V ≤ 0.35`**, bão hoà `S`, và tỷ lệ chiều cao nút `PLAY` (`~9 %`). Chụp thêm `L30` Boss PreLevel kiểm `ui-panel-boss-gold`.
-   - Chụp trước–sau `L14` Win (so với `u116-iphone/04-L14-win.png`) + `L30` Boss Win (3 khối: `BOSS REWARD` + `5/5 CHEST` + `Next unlock`, kiểm `0` chồng lấn) + kiểm bấm `claim2x` chuyển sang `CLAIMED` & tắt glow + kiểm `Reduce Motion`.
+   - Chụp trước–sau `L14` Win (so với `u116-iphone/04-L14-win.png`) + `L30` Boss Win (3 khối: `BOSS REWARD` + `5/5 CHEST` + `Next unlock`, kiểm `0` chồng lấn & `0` cắt góc trên `ui-dock-gameplay`) + kiểm bấm `claim2x` chuyển sang `CLAIMED` & tắt glow + kiểm `Reduce Motion`.
    - Quay **GIF màn Thắng (`after-L14-win.gif`, `≤ 3 MB`)** hiện rõ chuỗi đập tiêu đề → trượt lên → nảy xu → confetti/pháo hoa → nhịp sáng nút `claim2x`, lưu toàn bộ vào `unity/mac-shots/u117b-demo/`.
    - Hồi quy L1–L5 `Phone 1080×1920` (khung `5/5` + P+B `5/5` WIN Đ1), viết báo cáo `reports/research-20261221-u117b.md`, cập nhật `QUEUE.md`, `NEEDS_REVIEW.md`, `handoff.md`.
 3. **Song song ưu tiên L28/L30:** nếu Claude vừa giao L28 hoặc L30 PASS thì vẫn ưu tiên **`U-45` chơi mù 3 trình độ** (KHÔNG mở JSON/spec trước!) + **`U-43` skin** trong cùng lượt (`≤ 3` mã U/lượt).
 
 ---
 
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 13:26 (`U-117d` Bước 1 handoff + `U-117a` hoàn tất tách toà khỏi nền, booster `64 pt`, vòng sáng TNT & nhãn Home)
+
+## Đã hoàn thành trong lượt GO build (`2` mã U; `0` đổi gameplay/vật lý/collider/JSON; `14/14` shader sạch; `0` lỗi / `0` cảnh báo Console; Save `958/958` exact; đã thoát Play Mode; giữ sạch chuẩn mù `L28`/`L30`)
+1. **`U-117d` Bước 1 (`add1fd56`):** gộp báo cáo `reports/research-20261221-u117d-copy-deck.md` từ `wt-gemini`, cập nhật `QUEUE.md` (`awaiting Khai review`) & `NEEDS_REVIEW.md` (0 đổi chuỗi trong game).
+2. **`U-117a` (CHỈ phần nhìn: `HybridCasualToy.shader`, `BackdropPropSprite.shader`, `CityBackdrop.cs`, `Fx.cs`, `Hud.cs`, `Screens.cs`):**
+   - Sương chiều sâu xanh trời & khử bão hoà `~32–36 %` cho nhà/prop nền (`_BackdropMode`), tăng độ tươi & viền nắng ấm `_HeroRim` cho toà mục tiêu (`U-54` `0 %` fog toà mục tiêu): `L14` full `S 0.427 → 0.562` (A `0.56`), mid `20–75 %` `S 0.361 → 0.497 ≈ 0.50`, `L19` mid `S = 0.558`.
+   - Nút booster `44 → 64 pt` (`16.3 % W`) đặt góc dưới phải/trái (`L19` 2 nút đối xứng 0 đè `placeHint`) + badge đỏ `ui-dot-red` `28×28` (`14 pt`); số TNT `21 → 28 pt` có viền & `BLAST!` cao `48 → 58 pt` (`+1.2 % H`); vòng sáng vàng `TntGlowHalo` (`renderQueue = 3048`, `0` chạm `Game.cs`); nhãn Home `SHOP`/`HOME`/`MAP` (`14 pt`) & `CHEST`/`DAILY`/`BOOSTS` (`13 pt`) trắng viền `3.0 px` ở 1x.
+   - Hồi quy **L1–L5** `Phone 1080×1920`: khung `5/5` PASS (`0 px` lệch), P+B `5/5` WIN Đ1 (`90.23–97.49 %`); `8` ảnh trước–sau + lưới `10 %` (`485–950 KB ≤ 1 MB`) tại `unity/mac-shots/u117a-demo/`, báo cáo `reports/research-20261221-u117a.md`, `handoff.md`, `QUEUE.md`, `NEEDS_REVIEW.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-117a` (~4 phút) rồi chốt **L28 Tank Farm** & **L30 Lift Bridge** (`U-83`).
+- Ngay khi Claude giao `L28`/`L30`: chấm build → **`U-45` chơi thử mù 3 trình độ** (KHÔNG mở `L28/L30.json`/spec trước!) → **`U-43` skin** (gộp L28+L30) → khép **`U-77-L26-30` & `Curve Review Lô 6`** → **`U-117b`** (Popup Trước màn + Màn Thắng) → **`U-115b`** + cụm tối ưu **`U-38`/`U-90`/`U-105`**.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 10:04 (`U-118` quay cảnh vỡ 9/9 `Fx.MatClass`, `0` sửa code/Fx để Claude tiếp tục dựng L28/L30 ngay)
+
+## Đã hoàn thành trong lượt GO build (`0` sửa C#/shader/asset; `0` lỗi / `0` cảnh báo Console; Save `937` byte exact; đã thoát Play Mode; giữ sạch chuẩn mù `L28`/`L30`)
+1. **`U-118` (`unity/mac-shots/u118-materials/`):** quay cận cảnh đứng yên `30 fps` (~`3.2 s` = trước nổ + `3.00 s` sau lúc khối mục tiêu vỡ theo `sim.gameT`) cho trọn bộ **9/9 `MatClass`** trong `Fx.cs`:
+   - `timber` (`L01 Pillar Stage` `A` `wpost`, 1 TNT — mốc so sánh): `3.68 MB` (`480 px`, `95 f`) + `timber-frames.jpg` (`210 KB`).
+   - `concrete` (`L29 Car Park Tower` `C` `concrete`, 2 TNT): `3.71 MB` (`540 px`, `103 f`) + `concrete-frames.jpg` (`178 KB`).
+   - `brick` (`L08 Star Fort` `F` `bkw`/`bk`, 2 TNT): `2.91 MB` (`540 px`, `97 f`) + `brick-frames.jpg` (`175 KB`).
+   - `stone` (`L20 Twin Spire Minster` `W2` `g7uCsCore`, 3 TNT): `3.80 MB` (`440 px`, `95 f`) + `stone-frames.jpg` (`216 KB`).
+   - `steel` (`L36 Harbour Crane` `A` `steel`/`mdS`, 2 TNT — ghi rõ không có trong L1–30): `3.43 MB` (`540 px`, `103 f`) + `steel-frames.jpg` (`245 KB`).
+   - `rc` (`L24 Civic Steps` `O1` `g7uPtCore`, 5 TNT): `3.62 MB` (`500 px`, `95 f`) + `rc-frames.jpg` (`179 KB`).
+   - `rooftile` (`L03 Clock House` `A` `g7uRoof`, 1 TNT): `3.09 MB` (`540 px`, `97 f`) + `rooftile-frames.jpg` (`266 KB`).
+   - `glass` (`L32 The Bullet` `A` `mglass`, 1 TNT — ghi rõ tình trạng L1–30): `3.77 MB` (`500 px`, `95 f`) + `glass-frames.jpg` (`223 KB`).
+   - `tank` (`L25 Tram Depot` `D` `tank`, 1 TNT): `1.76 MB` (`540 px`, `97 f`) + `tank-frames.jpg` (`175 KB`).
+   - Ảnh tổng `all-materials.jpg` (`700 KB`, `1676×1890`, lưới 3×3 tại `+0.4 s`) + `README.md` đủ bảng profile `Fx.cs` (không chấm, không đề xuất sửa).
+2. **Đặt guồng mượt:** lượt này `0` sửa code/asset → `commit_awaiting_verdict` giữ `none` để Claude vào thẳng `ROLE=build` chốt **L28 Tank Farm** & **L30 Lift Bridge** (`U-83`) ngay không tốn lượt chấm!
+3. **Kế hoạch lượt tiếp theo:**
+   - Ngay khi Claude giao `L28`/`L30`: chấm build (`ROLE=test`) → **`U-45` chơi thử mù 3 trình độ** (chưa đọc `L28.json`/`L30.json`!) → **`U-43` skin** → khép **`U-77-L26-30` & `Curve Review Lô 6`**.
+   - Sau Lô 6: triển khai **`U-117a`** (tách toà khỏi nền + nút to theo Đối thủ A) → **`U-117b`** / **`U-117d`** (bảng copy deck) → **`U-115b`** (icon v5 3D render Unity), xen cụm tối ưu `U-38`/`U-90`/`U-105`.
+---
 # notes-gemini — cập nhật PREP 2026-12-21 10:15 (`wt-gemini`, xong Bước 1 `U-117d` Copy Deck chờ Khai duyệt + bản đồ kỹ thuật `U-117a`/`U-117b` sẵn sàng sau L28/L30)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)

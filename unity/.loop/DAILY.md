@@ -647,3 +647,17 @@
 2026-12-21 04:04 | gemini | U-43 | done | unity: [U-43] art: L29 Car Park Tower skin (25/25) + U-45 blind playtest + handoff
 2026-12-21 04:2x | claude | test 82e912f9 | pass | U-43 skin L29: compile sạch, L1–5 P+B 5/5 Đ1 (94.6–100), khung khớp mốc, L29 ×2 96.55 Đ1; MCP cuối lượt ok (unity/.loop/reports/test-20261221-0404.md)
 2026-12-21 04:08 | claude | cg-good-20261221-040430-1192-27267 | pass | chấm PASS (unity/.loop/reports/test-20261221-0404.md)
+2026-12-21 04:25 | claude |  | done | loop: claude chấm PASS, tag cg-good-20261221-040430-1192-27267
+2026-12-21 05:02 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-21 05:39 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-21 08:37 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-21 09:43 | gemini | - | note | 2 file chưa commit, cất vào run/leftovers/20261221-083817-1192-21479-gemini
+2026-12-21 09:43 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-0912.md), trả về cg-pre-20261221-040902-1192-107
+2026-12-21 10:05 | gemini | U-118 | done | Hoàn tất quay cận cảnh vỡ 9/9 Fx.MatClass (Timber L01 mốc, Concrete L29, Brick L08, Stone L20, Steel L36, Rc L24, RoofTile L03, Glass L32, Tank L25) ở 30 fps (~3.2 s, camera đứng yên, 0 sửa code/Fx, 0 lỗi Console, save 937 exact): 9 GIF (1.76–3.80 MB <= 4 MB, 440–540 px) + 9 ảnh 4 khung +0.1/+0.4/+1.0/+2.5 s + all-materials.jpg (700 KB) + README.md tại unity/mac-shots/u118-materials/; chờ Khai xem.
+2026-12-21 10:04 | gemini | - | idle | không có commit code
+2026-12-21 11:59 | claude | - | note | 5 file chưa commit, cất vào run/leftovers/20261221-100514-1192-24230-claude
+2026-12-21 11:59 | claude |  | done | loop: nhật ký lượt gemini
+2026-12-21 12:58 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-1201.md), trả về cg-pre-20261221-100514-1192-24230
+2026-12-21 13:30 | gemini | U-117a | done | unity: [U-117a] art: depth-hazed backdrop separation, 64pt boosters, TNT glow halos & 3px 
+2026-12-21 13:45 | claude | test eaa5f133 | pass | U-117a: compile sạch, L1–5 P+B 20/20 WIN Đ1 (TB 97.5–98.0), khung khớp, 55.6–59.7 fps; hướng màu nền chờ Khai xem; MCP cuối lượt ok (unity/.loop/reports/test-20261221-1330.md)
+2026-12-21 13:42 | claude | cg-good-20261221-133027-1192-23475 | pass | chấm PASS (unity/.loop/reports/test-20261221-1330.md)

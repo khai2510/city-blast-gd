@@ -5,6 +5,8 @@ Shader "CityBlast/BackdropPropSprite"
         _MainTex ("Prop Atlas (RGBA)", 2D) = "white" {}
         _Tint ("Warm Light Tint", Color) = (1.0, 0.98, 0.94, 1)
         _Cutoff ("Alpha Cutoff", Range(0.05, 0.8)) = 0.35
+        _DepthHazeColor ("Depth Haze Color", Color) = (0.40, 0.77, 1.00, 1)
+        _DepthHazeParams ("Depth Haze (Start, End, MaxAmt, Desat)", Vector) = (42.0, 125.0, 0.56, 0.30)
     }
 
     SubShader
@@ -27,6 +29,8 @@ Shader "CityBlast/BackdropPropSprite"
             sampler2D _MainTex;
             fixed4 _Tint;
             half _Cutoff;
+            fixed4 _DepthHazeColor;
+            float4 _DepthHazeParams;
 
             struct appdata
             {
@@ -41,6 +45,7 @@ Shader "CityBlast/BackdropPropSprite"
                 float4 pos : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 fixed4 col : COLOR;
+                float camDist : TEXCOORD2;
                 UNITY_FOG_COORDS(1)
             };
 
@@ -60,6 +65,7 @@ Shader "CityBlast/BackdropPropSprite"
                 o.pos = UnityWorldToClipPos(worldP);
                 o.uv = v.uv;
                 o.col = v.color * _Tint;
+                o.camDist = length(_WorldSpaceCameraPos - anchorW);
                 UNITY_TRANSFER_FOG(o, o.pos);
                 return o;
             }
@@ -69,6 +75,11 @@ Shader "CityBlast/BackdropPropSprite"
                 fixed4 c = tex2D(_MainTex, i.uv);
                 clip(c.a - _Cutoff);
                 c.rgb *= i.col.rgb;
+                // U-117a: Soften & haze distant backdrop trees/fences behind the lot so hero buildings separate cleanly
+                float distT = smoothstep(_DepthHazeParams.x, _DepthHazeParams.y, i.camDist);
+                float luma = dot(c.rgb, fixed3(0.299, 0.587, 0.114));
+                c.rgb = lerp(c.rgb, fixed3(luma, luma, luma), _DepthHazeParams.w * distT);
+                c.rgb = lerp(c.rgb, _DepthHazeColor.rgb, _DepthHazeParams.z * distT);
                 UNITY_APPLY_FOG(i.fogCoord, c);
                 return c;
             }
