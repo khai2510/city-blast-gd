@@ -2102,3 +2102,28 @@
 
 ### Còn lại, chưa làm
 - U-125b, U-135, U-130a, U-127b, U-129b. Dừng ở đây: 7 việc chưa đo đã là nhiều cho một lượt build 50 phút. Nếu không kịp, thứ tự kiểm: U-127a, U-122, U-124 + U-126, U-121a, U-129a, U-134.
+
+## 2026-12-21 20:xx PREP (118): gỡ xung đột wt-claude, U-127b dựa trên số đo sai — ĐỌC TRƯỚC khi làm U-127b
+**1. Nhánh wt-claude.** 6 commit U-130a / U-132 / U-133 và phần dở U-125b đã có trong `ws-unity` dưới mã khác, rồi được sửa tiếp; giữ ở wt thì lượt gộp kế xung đột 8 file. Đã commit phần dở U-125b (trùng `749aef34`) rồi revert cả 7 trong wt. Ngay sau revert, `git merge-tree` ra đúng cây của `ws-unity`. Việc "so từng chỗ sửa dở" ở U-149 coi như xong: không có gì mới để giữ. Đã gộp `cg-good-20261221-174417-1192-19722`.
+
+**2. U-127b: lỗi (2) và (3) trong phiếu là số đo của L14 CŨ, không phải v2.**
+- Lỗi trong `BotBench.Start()`: nó gọi `Stop()`, `Stop()` xoá `levelRes`, nên lần đo "u112-L14v2" 20/12 20:38 đã nạp `L14.json` lúc đó (v1). Bằng chứng: kho 26 (v2 là 20); chuỗi kết quả cùng dạng lần đo v1 09:43 (`7v0=4`, `11v0=9 11v0=15 4v0=18`, `11v2=99`).
+- Vậy v2 CHƯA từng được bot mù đo trên Unity. "Đường tắt góc 180° bằng 11 TNT" và "mới gần 0/10" không áp cho v2. Lời giải 11/11 và 10/10 của v2 (chơi thật) không đi qua BotBench, vẫn đúng.
+- Dò tia trên khối của `L14.json` (4 góc, camera 60–150 m, bước 0.5 m): 0 viên trụ lộ.
+- Đã sửa `BotBench.Start()` giữ `levelRes` / `levelResSlot`. CHƯA compile.
+- Mới: `tools/levelgen/blind.js`, 3 bot mù trên bản web (gần đúng, chỉ để so các bản với nhau). Chạy v1 ra lại dạng Unity: mới `7v0=4`, giỏi chọn góc 180°.
+
+| Web | mới | thường | giỏi | thắng đợt 1 |
+|---|---|---|---|---|
+| v1 (cũ), 6 lượt | 0/6 | 1/6 | 0/6 (Unity 10/10) | 0 |
+| **v2 (đang trong game)**, 10 lượt | 10/10 | 0/10 | 10/10 | 0 |
+| thử nhà 1 tầng cao 8 m, 4 màu, 10 lượt | 8/10 | 0/10 | 0/10 | 0 |
+
+  Bot web gần như lặp lại y nhau giữa các lượt, nên 10/10 không phải tỉ lệ thắng 100 %. Unity và web lệch nhau ở v1 (giỏi), đừng đọc thành số Unity.
+- Bản 1 tầng: lời giải 10 lượt TB 86.8, thấp nhất 84.0 (rớt chuẩn). KHÔNG giữ trong code. Nhà 1 tầng 5 m chưa thử: camera chỉ chúc ~21°, nhà 5 m để lộ phần trên của trụ 7.5 m.
+- `L14.json` KHÔNG đổi.
+
+**Lượt build:** (1) compile; (2) `BotBench.StartBlind("14", 10, "L14v2-that")`, `Tick(25)` tới DONE; dòng trong `bots-runs.csv` phải ghi kho 20; (3) có số thật rồi mới quyết: không ai thắng đợt 1 và đủ dải thì đề nghị Lead đóng mục (2), (3), chỉ còn (1) "4 toà nhỏ dáng khác nhau" là việc hình; chưa đạt thì chỉnh theo số mới, so bằng `blind.js` trước. (4) Ghi NEEDS_REVIEW để Lead và Khai biết số L14 v2 cũ bị sai.
+- Các lần khác từng dùng `levelRes` cũng nghi sai như vậy; tìm trong metrics trước khi trích lại.
+
+**3. Còn lại.** U-149 cần Unity, làm đầu lượt. U-109, U-110 vẫn ghi `ready` trong QUEUE dù code đã xong (PREP 91, 92, 95) → nhờ Lead cập nhật. U-100d là `ProjectSettings/`, ngoài vùng PREP.
