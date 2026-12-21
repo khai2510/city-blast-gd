@@ -1,3 +1,14 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 05:47 (Hoàn tất **`U-141` Đợt 3: `21` lượt chơi mù `L06` (`+7`), `L07` (`+7`) & `L08` (`+7`)** đóng tròn `10/10` cả 3 màn theo `TESTER.md`, `0` sửa code/asset/scene)
+
+- Tiếp tục việc `ready` duy nhất của Gemini trong `QUEUE.md` là **`U-141` Đợt 3 (`21` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**; đồng thời cập nhật trạng thái `U-180` & `U-181` → `done (PASS, cg-good-20261222-045704-27824-13902)`:
+  - **`L06 Leaning Bell` (`10/10` đóng đo):** **`9/10` WIN** (`moi 3/4`, `thuong 3/3`, `gioi 3/3`; `gioi #3` Đ1 `6/20` TNT) — **ĐẠT RẤT TỐT**.
+  - **`L07 Mill Chimneys` (`10/10` đóng đo):** **`9/10` WIN** (`moi 3/4`, `thuong 3/3`, `gioi 3/3`; `gioi` dư `8–14/24` TNT) — **ĐẠT RẤT TỐT**.
+  - **`L08 Star Fort` (`10/10` đóng đo):** **`9/10` WIN** (`moi 3/4`, `thuong 3/3`, `gioi 3/3`; `gioi` dư `6–14/22` TNT, `0` lỗi) — **ĐẠT sạch `TESTER.md` §5**; đã ghi `NEEDS_REVIEW.md` bổ sung cho `U-98` rằng chơi thật thắng `9/10` (trái hẳn bot mù `0/10`), không cần hạ HP `L08`.
+  - Hồ sơ: `unity/.loop/metrics/runs.csv` (+21 dòng), `unity/.loop/reports/u141-20261222-L06-L07-L08.md`, cập nhật `QUEUE.md` (`U-180`, `U-181`, `U-141`) và `NEEDS_REVIEW.md`.
+- **Đợt 4 kế tiếp của `U-141` (`~19–21` lượt):** `L09` (`+7`: `4 moi / 3 gioi`) + `L15` (`+7`: `4 moi / 3 gioi`) + `L01` (`+4`: `2 moi / 2 gioi`) + `L02` (`+1`). Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 04:55 (Hoàn tất **`U-180`** mảnh vỡ bê tông kiến trúc 5 màn `L28/L26/L27/L29/L20` + **`U-181`** 4 mục hình/chữ UX vòng 5 + cập nhật `uxtour` 27/27, bàn giao Claude chấm)
 
 - Đã triển khai và kiểm chứng trực tiếp trong Unity (`6000.7.0f1`, `Phone 1080×1920`, `Quality = 2`, `14/14` shader sạch, `0` lỗi Console, `SAVE_SAME = True`, đã thoát Play Mode) trọn bộ 2 mã U (`≤ 3`):
