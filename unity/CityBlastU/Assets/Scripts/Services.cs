@@ -2,6 +2,7 @@
 // Khai decides later). The facades follow the web's (src/main/shop.js): rewardedReady / showRewarded / showInterstitial,
 // purchase / restore, and the web's local event names.
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
@@ -61,22 +62,56 @@ namespace CityBlast
         public void Restore(Action<bool, List<string>> done) { Services.Log("restore (stub)"); done?.Invoke(false, null); }
     }
 
-    // U-129b / U-142: merges SDK "earned reward" + "ad closed" events into a single guaranteed-once done(bool rewarded) callback.
+    // U-129b / U-142 / U-147.5: merges SDK "earned reward" + "ad closed" events into a single guaranteed-once done(bool rewarded) callback.
     // Real ad SDK adapters (LevelPlay / MAX / AdMob) create one per ShowRewarded call so rewards never double-fire or fire before close.
+    // If OnClosed arrives before OnRewarded, waits GraceSec (1.5 s real time) for a late reward before emitting false.
     public sealed class RewardedOnce
     {
+        public const float GraceSec = 1.5f;
         Action<bool> done;
         bool rewarded, closed, sent;
+        Coroutine graceCo;
+
         public RewardedOnce(Action<bool> done) { this.done = done; }
-        public void OnRewarded() { rewarded = true; }
-        public void OnClosed() { closed = true; Flush(); }
-        public void OnFailed() { rewarded = false; closed = true; Flush(); }
-        void Flush()
+
+        public void OnRewarded()
         {
-            if (sent || !closed) return;
+            if (sent) return;
+            rewarded = true;
+            if (closed) Emit(true);
+        }
+
+        public void OnClosed()
+        {
+            if (sent || closed) return;
+            closed = true;
+            if (rewarded) { Emit(true); return; }
+            graceCo = UI.Run(WaitGrace());
+            if (graceCo == null) Emit(false);
+        }
+
+        public void OnFailed()
+        {
+            if (sent) return;
+            rewarded = false;
+            closed = true;
+            Emit(false);
+        }
+
+        IEnumerator WaitGrace()
+        {
+            yield return new WaitForSecondsRealtime(GraceSec);
+            graceCo = null;
+            Emit(rewarded);
+        }
+
+        void Emit(bool ok)
+        {
+            if (sent) return;
             sent = true;
+            if (graceCo != null) { UI.Stop(graceCo); graceCo = null; }
             var cb = done; done = null;
-            cb?.Invoke(rewarded);
+            cb?.Invoke(ok);
         }
     }
 
