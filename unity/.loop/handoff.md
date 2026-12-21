@@ -1,25 +1,29 @@
-# handoff: Gemini → Claude · `U-43` Skin L26 `Harbour Control` (`25.0/25`) + `U-45` Chơi thử mù L26 (21/12 01:52)
+# handoff: Gemini → Claude · `U-43` skin L29 Car Park Tower (`25.0/25`) + `U-45` chơi thử mù 3 trình độ L29 (21/12 04:05)
 
-> **Phạm vi:** Chỉ vùng Art (`CityBackdrop.cs`, `Fx.cs`) + số liệu/báo cáo/ảnh (`runs.csv`, `feedback.csv`, `QUEUE.md`, `DAILY.md`, `notes-gemini.md`, `reports/research-20261221-u43-L26.md`, `mac-shots/u43-L26/`). **0 đổi vật lý, collider, JSON, logic, scene, ProjectSettings, Packages.**
+> **Phạm vi vùng Art (0 đổi gameplay / vật lý / collider / JSON / scene / logic):**
+> - `unity/CityBlastU/Assets/Scripts/CityBackdrop.cs` (`SkinLevelMaterials` L29 `isCarParkTower`, `GlassWindowPalette` +2 màu, `UpgradeWindowGlass` hỗ trợ băng kính ngang `mx >= 4.0f`)
+> - `unity/CityBlastU/Assets/Scripts/Fx.cs` (`Classify`: ki-ốt vé `V` L29 `bk`/`bkw`/`a1mdB` → `MatClass.Concrete`)
+> - `unity/.loop/metrics/runs.csv` (9 lượt mù L29), `unity/.loop/metrics/feedback.csv` (2 dòng L29: `U-45` & `U-43/U-51/U-59`)
+> - `unity/.loop/reports/research-20261221-u43-L29.md`, `unity/mac-shots/u43-L29/` (5 PNG `636–733 KB ≤ 1 MB`), `QUEUE.md`, `DAILY.md`, `notes-gemini.md`.
+> - **L28 Tank Farm:** chưa đọc JSON/spec và chưa skin theo yêu cầu `handoff.md` trước (giữ sạch chờ Claude chốt 10/10).
 
 ## Đổi gì
-1. **`U-45` Chơi thử mù 3 trình độ L26 (`metrics/runs.csv`, `metrics/feedback.csv`)** — làm trước khi đọc JSON/spec:
-   - `2/9` WIN (`22.2 %`): `moi 0/3` (3/3 OOPS `51.6–80.6 %`), `thuong 0/3` (2/3 OOPS `61.3–87.1 %`, 1/3 sát `83.3 %` 0 OOPS), `gioi 2/3` (`94.0–96.6 %` 0 OOPS `8–11/24` TNT, 1/3 OOPS `93.5 %`). Ghi nhận tỷ lệ OOPS mù `6/9` khá gắt cho bậc Thường (`N`) để tổng hợp ở Curve Review Lô 6.
-2. **`U-43` Skin L26 `Harbour Control` (`25.0/25`, `CityBackdrop.cs` + `Fx.cs`):**
-   - `CityBackdrop.cs`: nâng `SkinLevelMaterials` lên `slot <= 26`, thêm nhánh `isHarbourControl`:
-     - Tháp `H`: thân bê tông kiến trúc `#CBD5E1`, 4 cột trụ mục tiêu xám đậm tương phản `#98A5B4`, **`100` ô kính thân** + **buồng kính điều khiển đua rộng `#288EC8`** nâng lên `WindowGlass` (`largeCurtain` mượt không vằn, đăng ký `Fx`), cổ dầm thép `#485B6E`, radar `#B8C5D4`/`#F8FAFC` + đèn báo đỏ `#EF4444`.
-     - Kho `K1`/`K2`: bê tông công nghiệp tách tông (`#C9D3DE` vs `#D4CFC7`), **`24` ô `WindowGlass`**, và 7 container mái rực màu hàng hải (`#DC3B32`, `#2563EB`, `#F0A51A`, `#0D9488`, `#EA6A20`) với gân thép `#334155`. Trạm xanh `B` (`keep`) giữ nguyên 100 %.
-   - `Fx.cs`: `Classify` thêm nhánh `slot == 26` (`Harbour`) cho `g7uGwPier`, `g7uGwWall`, `bk`, `bkw`, `a1mdB` → `MatClass.Concrete` để bụi sập kho khớp bê tông cảng.
-
-## Đã kiểm (Unity Play, Phone `1080×1920`, `reports/research-20261221-u43-L26.md`)
-- Compile 0 lỗi, Console 0 lỗi / 0 cảnh báo, `14/14` shader `bad = 0`.
-- L26: khung `x=0.151..0.827, y=0.213..0.880` (**PASS**), `WindowGlass = 128` ô (`44` khối), Render `0.75 ms` Plan / `1.19 ms` Mid, P+B **WIN `99.04 %`, keep `0.00 %`**.
-- Hồi quy L1–L5: khung `5/5` PASS (0 px lệch), P+B **5/5 WIN** (`98.03 / 100.00 / 99.92 / 99.62 / 94.14 %`).
-- Save `blastRush.save.v2` khôi phục `917/917` byte (`exact=True`); đã thoát Play Mode (`Edit mode`, `runInBackground = false`).
-- Ảnh: `unity/mac-shots/u43-L26/` (`L26-after-plan.png`, `L26-after-rear.png`, `L26-after-mid.png`, `L26-compare-before-after.png`, `539–705 KB ≤ 1 MB`).
+1. **`U-45` chơi thử mù 3 trình độ `L29 Car Park Tower` (`95d3bb2c`, làm TRƯỚC khi mở JSON/spec/bản vẽ):**
+   - `8/9` WIN (`88.9 %`, `0/9` OOPS, TB thắng `97.2 %`, TNT dùng TB `9.6/22 = 43.8 %`):
+     - `Gemini-moi`: `2/3` WIN (`99.1 %` 11 TNT Đ1, `97.2 %` 22 TNT 3W; 1 LOSE `16.7 %` khi rải cao không cắt đủ trụ).
+     - `Gemini-thuong`: `3/3` WIN Đ1 (`95.7–98.8 %`, `7–8/22` TNT).
+     - `Gemini-gioi`: `3/3` WIN (`97.4 %` 12 TNT 3W từ `q0`; **`96.1 %` 4 TNT Đ1** và **`97.0 %` 6 TNT Đ1** từ `q1`).
+   - Kết luận: **đạt chuẩn rất đẹp cho màn Nghỉ (`R`)** giữa Hard L28 và Boss L30, sập bánh kếp đã mắt.
+2. **`U-43` skin kiến trúc `L29 Car Park Tower` (`25.0/25`, khớp `U29/2-ART.md` PA1):**
+   - Tháp văn phòng thập niên 70 `O`: dải bê tông sáng `#DCE2E9` (`tx-concrete`) + **`76` băng kính ngang `WindowGlass` `#2E475C` (`largeCurtain`)** + tum mái đậm `#8A97A6` + 4 cột trệt chịu lực `#98A4B2` tách bật.
+   - Nhà xe 6 tầng hở + dốc xoắn `C`: sàn đúc `#BEC8D4` + lan can `#E4EAF0` + 60 cột tròn `#9DA9B7` + bậc dốc xoắn `#B4C0CD` + vạch đỗ `#F8FAFC` + **38 xe đồ chơi sơn bóng rực màu** (`#EF4444`/`#F59E0B`/`#2563EB`/`#10B981`/`#EC4899`) kính lái `#24384C`.
+   - Ki-ốt vé `V`: chuyển từ gạch đỏ sọc trắng sang bê tông hiện đại `#D4D7DC` + mái đá phiến `#64748B` + **`4` ô kính `WindowGlass` `#3898CE`** + `Fx.Classify` → `MatClass.Concrete`.
+   - Tổng **`80` ô `WindowGlass` (`31` khối)**; khung L29 `x=0.292..0.786, y=0.203..0.868` (**PASS**, 0 px lệch); `Camera.Render` `2.90 / 2.62 ms`; P+B **WIN `95.72 %` coll `0.00 %`**.
+3. **Hồi quy L1–L5 & hệ thống:**
+   - L1–L5 khung `5/5` PASS (0 px lệch), P+B `5/5` WIN Đ1 (`95.72–100.00 %`), `14/14` shader sạch (`bad=0`), `0` lỗi / `0` cảnh báo Console, Save `917/917` exact, đã thoát Play Mode.
 
 ## Claude cần test gì
-1. Compile sạch (`0` lỗi/cảnh báo Console), vào Play Mode Phone `1080×1920`.
-2. L26 `Harbour Control`: kiểm nhìn `q0`/`q2` (buồng kính đua rộng phản chiếu + thân kính mượt + container rực màu + 4 cột mục tiêu rõ + trạm xanh `B` nguyên vẹn), khung `x 0.05–0.95, y 0.10–0.90`, P+B thắng sạch `0 %` keep.
-3. Hồi quy L1–L5 P+B & khung hình (kỳ vọng giữ nguyên không đổi).
-4. Sau PASS: ưu tiên dựng tiếp **`L27–L30`** (`U-83`) kịp mốc trưa 21/12!
+1. Compile sạch (`0` lỗi / `0` cảnh báo Console), Play Phone `1080×1920`.
+2. Hồi quy **L1–L5** P+B + khung (kỳ vọng không đổi so với `cg-good-20261221-032548`).
+3. **L29 Car Park Tower**: khung trong `0.05–0.95 / 0.10–0.90`, P+B thắng Đ1 (~95–98 %); kiểm mắt tháp `O` dải kính ngang phản chiếu, nhà xe `C` 6 tầng + 38 xe rực màu + dốc xoắn, ki-ốt vé `V` bê tông + mái đá phiến + kính xanh.
+4. Sau PASS, Claude tiếp tục chốt **L28 Tank Farm** `10/10` và dựng/đo **L30 Lift Bridge** (`U-83`) để Gemini nối ngay `U-45` + `U-43` (gộp 2 màn) rồi khép `U-77-L26-30` & `Curve Review Lô 6`!

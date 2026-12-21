@@ -1,3 +1,85 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 04:05 (`U-45` chơi mù L29 + `U-43` skin L29 `Car Park Tower` `25.0/25`)
+
+## Đã hoàn thành trong lượt GO build (`2` mã U; `0` lỗi / `0` cảnh báo Console; `14/14` shader sạch; Save `917/917` exact; đã thoát Play Mode; giữ sạch L28)
+1. **`U-45` chơi thử mù 3 trình độ `L29 Car Park Tower` (`95d3bb2c`, thực hiện TRƯỚC khi đọc JSON/spec/bản vẽ):**
+   - Ghi đủ 9 lượt vào `metrics/runs.csv` + 1 dòng tổng hợp `metrics/feedback.csv`: **`8/9` WIN (`88.9 %`, `0/9` OOPS)** — `moi 2/3` (`99.1 %` 11 TNT Đ1, `97.2 %` 22 TNT 3W; 1 LOSE `16.7 %`), `thuong 3/3` Đ1 (`95.7–98.8 %`, `7–8/22` TNT), `gioi 3/3` (`97.4 %` 12 TNT 3W `q0`; **`96.1 %` 4 TNT Đ1** & **`97.0 %` 6 TNT Đ1** `q1`). TB thắng `97.2 %`, TNT dùng TB thắng `9.6/22` (`43.8 %`) → đạt chuẩn đẹp màn Nghỉ (`R`) trước Boss L30.
+2. **`U-43` skin kiến trúc `L29 Car Park Tower` + chấm `U-51`/`U-59` (`CityBackdrop.cs`, `Fx.cs`):**
+   - Đạt **`25.0/25`**: tháp văn phòng 70s `O` dải bê tông sáng `#DCE2E9` (`tx-concrete`) + **`76` băng kính ngang `WindowGlass` (`#2E475C`, `largeCurtain`)** + tum mái đậm `#8A97A6` + `4` cột trệt `#98A4B2`; nhà xe 6 tầng hở + dốc xoắn `C` sàn đúc `#BEC8D4` + lan can `#E4EAF0` + `60` cột tròn `#9DA9B7` + bậc dốc `#B4C0CD` + vạch đỗ `#F8FAFC` + **38 xe đồ chơi sơn bóng rực màu** (`#EF4444`/`#F59E0B`/`#2563EB`/`#10B981`/`#EC4899`) kính lái `#24384C`; ki-ốt vé `V` chuyển từ gạch đỏ sọc trắng sang bê tông hiện đại `#D4D7DC` + mái đá phiến `#64748B` + **`4` ô kính `WindowGlass` `#3898CE`** + `Fx.Classify` → `MatClass.Concrete`.
+   - Tổng **`80` ô `WindowGlass` (`31` khối)**, khung L29 `x=0.292..0.786, y=0.203..0.868` (**PASS**, 0 px lệch), Render `2.90 / 2.62 ms`, P+B **WIN `95.72 %` coll `0.00 %`**; hồi quy L1–L5 `5/5` khung PASS (0 px lệch) & P+B `95.72–100.00 %`; 5 ảnh `636–733 KB` tại `unity/mac-shots/u43-L29/`, báo cáo `reports/research-20261221-u43-L29.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-43` L29 rồi chốt **L28 Tank Farm** `10/10` và dựng/đo **L30 Lift Bridge** (`U-83`).
+- Ngay khi Claude chốt `L28` và `L30`: chấm build → **`U-45` chơi thử mù 3 trình độ** (TRƯỚC khi mở JSON/spec!) → **`U-43` skin** (gộp 2 màn L28 + L30) → khép **`U-77-L26-30` & `Curve Review Lô 6`** kịp mốc trưa 21/12 → ngay sau L30 PASS triển khai trọn cụm **`U-38` + `U-90` + `U-105`** theo bản đồ tĩnh đã chốt!
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-21 02:55 (`wt-gemini`, đồng bộ `cg-good-20261221-024928-1192-12079` — sẵn sàng `L28–L30` + chốt bẫy an toàn `Sim.cs:639` & `la-*` cho `U-105`/`U-90` SAU L30)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` **`cg-good-20261221-024928-1192-12079`** (`476fcdea`, gồm `U-45` + `U-43` L27 `Crown Exchange` PASS `test-20261221-0249.md`; `STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`, Claude vừa vào lượt build mới `cg-pre-20261221-025333`).
+- **Giữ sạch 100 % cho đợt nước rút `L28–L30` & chuẩn mù `U-45`:**
+  - Không đọc `L28–L30.json`, `unity/levels-gd/U28..U30/`, `notes-claude.md` hay `levelgen/levels.js`.
+  - Không commit C#/shader/xoá PNG của cụm **`U-38` + `U-90` + `U-105`** vào `wt-gemini` vì `QUEUE.md` ấn định **SAU L30, TRƯỚC `U-84`**.
+- **Ghi nhận không chặn từ `test-20261221-0249.md` §3 (L27):** ở góc mở `q0`, nhà phụ `A` (xám) và thân `X` (đá vôi ấm) chênh tông hơi ít khi `A` đứng trước `X` → nếu có dịp chỉnh nhẹ sau L30 có thể đẩy `A` mát/đậm hơn chút.
+
+## 2. Phát hiện an toàn quan trọng sau kiểm toán tĩnh trên `476fcdea` (cho cụm `U-105` + `U-90` ngay SAU L30)
+1. **Bẫy `Sim.cs:639` với GPU-instanced `_Color` (`U-105`):**
+   - `Sim.cs:639` đọc trực tiếp `b.mr.sharedMaterial.color` khi khối chịu `> 45 %` sát thương rồi ghi `Lerp(baseCol, darkChar, 0.36f)` vào `MPB._Color`. Nếu đổi `m.mr.sharedMaterial.color` sang trắng `#FFFFFF` để gộp instancing thì khối hỏng sẽ bị tẩy trắng (hồi quy `U-75`)!
+   - **Giải pháp sạch 100 % an toàn (`ConsolidateInstancedMaterials(sim)` trong `CityBackdrop.cs`, chạy sau `SkinLevelMaterials` + `UpgradeWindowGlass`, TRƯỚC `ApplyStructuralTierCues`):**
+     - **CHỈ gộp các `MeshRenderer` con `kd` (`r != m.mr`)**, giữ nguyên 100 % `m.mr.sharedMaterial` (bảo toàn tuyệt đối `Sim.cs:639`, `Fx.EffectiveBlockColor`, và `frags` `blockMatByData`).
+     - Gộp toàn bộ `kd` dùng `CityBlast/HybridCasualToy` theo khoá `(mainTexture, _TexDesat, _HemiStrength, _SpecStrength)` (`_Color = white`, `enableInstancing = true`) + gán màu gốc vào `MPB._Color`, VÀ gộp toàn bộ `kd` dùng `CityBlast/WindowGlass` (đã có sẵn `UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)` dòng `48`) về **2 Material chung** (`std` + `curtain`) + `MPB._Color` → nén `20–55` Material `kd` của `L19/L25` về `≤ 6` Material (`0` đổi pixel, `0` chạm `Sim.cs`, `ApplyStructuralTierCues` dòng `684` tự giữ `_Color` vì `kr.HasPropertyBlock()` đã `true`; nếu `EnableCracks` bật sau này thì lưu `origKdCol` để đọc đúng thay cho `kr.sharedMaterial.color`).
+   - Xác minh lại đúng số dòng mới trên `476fcdea`: `RetintKdMatches` (`CityBackdrop.cs:3892`), `GetSkinMat` (`CityBackdrop.cs:3906`), `SpawnSpectator` (`CityBackdrop.cs:1100`), `CityWallNear_`/`CityRoofNear_` (`CityBackdrop.cs:1478–1479`), `CartoonOutline.ModifyMesh` (`UIKit.cs:597`), `Hud.VigTex` (`Hud.cs:285`), `Hud.Confetti/Fireworks` (`Hud.cs:883–944`), `Overlays.Tutor.RingTex` (`Overlays.cs:1739,1754`).
+2. **Bẫy wrap/size/alpha của 3 ảnh nền `la-*` (`U-90` `CityBlastAssetPipeline.cs`):**
+   - Kiểm `CityBackdrop.cs:109–155`: không gộp mù 3 tệp `la-*` vào cấu hình `tx-*` mặc định (`maxTextureSize=1024, wrap=Repeat`), mà tách rõ từng tệp khi bật `mipmapEnabled=true, anisoLevel=4`:
+     - `la-skyline.png` (`1536×448`): `maxTextureSize = 2048` (không ép xuống 1024), `wrapModeU = Repeat`, `wrapModeV = Clamp` (tránh đường nối đỉnh/đáy trời).
+     - `la-atlas.png` (`1024×732`): `maxTextureSize = 1024`, `wrapMode = Clamp`, **`alphaIsTransparency = true`** (chống viền đen mipmap cho `BackdropPropSprite`).
+     - `la-sand.png` (`320×480`): `maxTextureSize = 1024`, `wrapMode = Repeat`.
+
+## 3. Kế hoạch lượt `GO` kế tiếp (khi có Unity MCP)
+1. **`GO ROLE=test`:** chấm bản build `L28 Tank Farm` (và màn mới nếu có) của Claude (BENCH L1–5, đứng yên, khung, console, ảnh).
+2. **`GO ROLE=build`:** ưu tiên số 1 cho `L28–L30`: **`U-45` chơi thử mù 3 trình độ** (TRƯỚC khi mở JSON/spec) → **`U-43` skin** (gộp tối đa 2 màn/lượt, đạt `≥ 23/25`). Đủ `L26–L30` → khép `U-77-L26-30` & `Curve Review Lô 6` → ngay sau L30 PASS triển khai trọn cụm **`U-38` + `U-90` + `U-105`** theo bản đồ đã chốt!
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 02:48 (`U-45` chơi mù L27 + `U-43` skin L27 `Crown Exchange` `25.0/25`)
+
+## Đã hoàn thành trong lượt GO build (`2` mã U; `0` lỗi / `0` cảnh báo Console; `14/14` shader sạch; Save `917/917` exact; đã thoát Play Mode; không chạm L28)
+1. **`U-45` chơi thử mù 3 trình độ `L27 Crown Exchange` (`ef07c763`, thực hiện TRƯỚC khi đọc JSON/spec/bản vẽ):**
+   - Ghi đủ 9 lượt vào `metrics/runs.csv` + 1 dòng tổng hợp `metrics/feedback.csv`: **`7/9` WIN (`77.8 %`, `0/9` OOPS)** — `moi 1/3` (`97.4 %` 24/24 TNT 2W; 2 thua `8.6–10.8 %`), `thuong 3/3` (`97.0–100.0 %`, `8–21/24` TNT TB `15.0`), `gioi 3/3` (`86.3–99.6 %`, `6–8/24` TNT = `30.6 %` kho; `4` TNT Đ1 cần dọn phụ Đ2–Đ3, `6` TNT Đ1 thắng `99.6 %`). Đã báo Claude trong `handoff.md`: **KHÔNG cần siết `pierTnt 3`** vì thắng mù `77.8 % < 90 %` đúng dải Thường (`N`).
+2. **`U-43` skin kiến trúc `L27 Crown Exchange` + chấm `U-51`/`U-59` (`CityBackdrop.cs`, `Fx.cs`):**
+   - Đạt **`25.0/25`**: khối vương miện đua `+5 m` bê tông đúc đậm `#9CA6B2` (`tx-concrete`) + cổ gầm tối `#5A697B` + **`32` khe kính đứng `kd ibox` `WindowGlass` (`#263B4F`)** + đèn đỏ `#EF4444`; thân tháp `X` đá vôi ấm `#D8D4CC` + `110` ô `WindowGlass` (`#34516A`) + `6` cột trệt `#A4AEB8`; sảnh kính `G` bỏ gạch cam sang khung bê tông sáng `#C8D2DC` + `16` mảng kính rèm lớn `WindowGlass` `#2C9AD4` (`Fx.Classify` → `MatClass.Concrete`); nhà phụ `A` bê tông mát `#BAC4CE` + `36` ô `WindowGlass` (`#3E5970`).
+   - Tổng **`194` ô `WindowGlass` (`59` khối)**, khung L27 `x=0.316..0.772, y=0.179..0.865` (**PASS**, 0 px lệch), Render `2.09 / 2.46 ms`, P+B **WIN `100.00 %` coll `0.00 %`**; hồi quy L1–L5 `5/5` khung PASS & P+B `90.66–100.00 %`; 5 ảnh `532–731 KB` tại `unity/mac-shots/u43-L27/`, báo cáo `reports/research-20261221-u43-L27.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-43` L27 rồi đo Unity **L28 Tank Farm** và dựng **L29–L30** (`U-83`).
+- Ngay khi Claude chốt `L28–L30`: chấm build → `U-45` chơi thử mù 3 trình độ (TRƯỚC khi mở JSON/spec!) → `U-43` skin (gộp tối đa 2 màn/lượt) → khép `U-77-L26-30` & `Curve Review Lô 6` → ngay sau L30 PASS triển khai trọn cụm **`U-38` + `U-90` + `U-105`** theo bản đồ tĩnh PREP 02:02!
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-21 02:02 (`wt-gemini`, đồng bộ `cg-good-20261221-015152-1192-22220` — sẵn sàng `L27–L30` + hoàn thiện bản đồ tĩnh `U-105` GC & Instanced `_Color`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
+- Đã fast-forward sạch `wt-gemini` lên `last_good_tag` **`cg-good-20261221-015152-1192-22220`** (`62e36c4c`, gồm `U-45` + `U-43` L26 `Harbour Control` PASS `test-20261221-0151.md`; `STATE.md` có `commit_awaiting_verdict: none`, `0` việc `blocked` trong `fails.tsv`, Claude đang build `U-83` L27 trên `ws-unity`).
+- **Giữ sạch 100 % cho đợt nước rút `L27–L30` & chuẩn mù `U-45`:**
+  - Không đọc `L27–L30.json`, `unity/levels-gd/U27..U30/` hay báo cáo L27+ của Claude.
+  - Không commit C#/shader/xoá PNG của cụm **`U-38` + `U-90` + `U-105`** vào `wt-gemini` vì `QUEUE.md` ấn định **SAU L30, TRƯỚC `U-84`** (tránh `relay.sh` tự gộp chen vào lượt build `L27–L30`).
+
+## 2. Bổ sung bản đồ tĩnh `U-105` (tìm ra đúng gốc GC `448 KB` & giảm `SetPass` không đổi màu, sẵn sàng triển khai ngay SAU L30)
+1. **Gốc GC lớn nhất của `Overlays.Cleared()` (`448 KB`/lượt) & đếm số HUD/Win:**
+   - **`UIKit.cs:597` (`CartoonOutline.ModifyMesh`):** mỗi lần dựng/đổi chuỗi text có viền (`cn.text` count-up mỗi khung `0.65 s`, `pct` HUD, 7 nhãn trên thẻ Win/Lose) đều cấp phát mới `var outVerts = new List<UIVertex>(total)` (`108 B × 10 bản sao × 6 đỉnh/ký tự` → hàng chục–trăm KB rác mỗi thẻ/giây) → đổi sang buffer dùng lại `static readonly List<UIVertex> s_outVerts = new List<UIVertex>(2048)` (main thread only, `s_outVerts.Clear()` trước khi dùng).
+   - **`Hud.cs:883–944` (`Confetti(60)` & `Fireworks()`):** đang sinh **`60`** coroutine + closure `UI.Tween` ngay trong khung gọi `Overlays.Cleared()` và **`10 + 120`** coroutine + closure trong `Fireworks()` (tổng `190` coroutine) → gộp thành **1 vòng `IEnumerator` duy nhất cho `Confetti`** và **1 vòng cho `Fireworks`** chạy trên mảng `struct[]` gọn nhẹ + cache `static readonly Color[] FWColors` (cắt >70 % rác khung Win & bỏ 180 tick coroutine song song).
+   - **`Overlays.cs:381–382`:** đổi `starPos` / `starSz` trong `Cleared()` thành `static readonly`.
+2. **Giảm `SetPass` sâu (`L19 176 SP` / `L25 206 SP` → `< 100 SP`) với `0` đổi hình:**
+   - **`HybridCasualToy.shader:63` đã khai báo sẵn `UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)`!** Hiện `CityBackdrop.GetSkinMat()` (`CityBackdrop.cs:3776`) vẫn tạo `Material` mới cho từng mã màu RGBA (`skinMatCache`), khiến mỗi màn L19–L26 phát sinh hàng chục `Material` rời.
+   - Khi triển khai `U-105`: giữ `skinMatCache` chỉ khoá theo `(texName, texDesat, hemiOverride, specOverride)` (~`6–8` Material toàn màn) và gán `_Color` qua `MaterialPropertyBlock` (dùng `GetPropertyBlock` → `SetColor("_Color", col)` → `SetPropertyBlock` để không xoá `_StructTier`/`_Crack`); đồng thời cập nhật `Fx.EffectiveBlockColor` đọc `_Color` từ `MPB` trước khi fallback `sharedMaterial.color` và `RetintKdMatches` (`CityBackdrop.cs:3762`) đọc màu hiệu lực từ `MPB` (hoặc cache trước khi đổi) để bảo toàn 100 % màu gốc & bụi nổ theo vật liệu.
+   - Kèm 2 điểm `castShadow: false` đã xác minh đúng dòng mới sau L26: `SpawnSpectator` (`CityBackdrop.cs:1109–1112`), `CityWallNear_*` / `CityRoofNear_*` (`CityBackdrop.cs:1478–1479`), và 2 điểm cache `Sprite` chống rò `Texture2D`: `Hud.VigTex()` (`Hud.cs:108,285`) + `Overlays.Tutor.RingTex()` (`Overlays.cs:1739,1754`).
+
+## 3. Kế hoạch lượt `GO` kế tiếp (khi có Unity MCP)
+1. **`GO ROLE=test`:** chấm bản build `L27 Crown Exchange` (và màn mới nếu có) của Claude (BENCH L1–5, đứng yên, khung, console, ảnh).
+2. **`GO ROLE=build`:** ưu tiên số 1 cho `L27–L30`: **`U-45` chơi thử mù 3 trình độ** (TRƯỚC khi mở JSON/spec) → **`U-43` skin** (gộp tối đa 2 màn/lượt, đạt `≥ 23/25`). Đủ `L26–L30` → khép `U-77-L26-30` & `Curve Review Lô 6` → ngay sau L30 PASS triển khai trọn cụm **`U-38` + `U-90` + `U-105`** theo bản đồ §2!
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-21 01:52 (`U-45` chơi mù L26 + `U-43` skin L26 `Harbour Control` `25.0/25`)
 
 ## Đã hoàn thành trong lượt GO build (`2` mã U; `0` lỗi / `0` cảnh báo Console; `14/14` shader sạch; Save `917/917` exact; đã thoát Play Mode)
