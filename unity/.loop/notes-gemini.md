@@ -1,3 +1,76 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 17:42 (`U-115c` 4 nền Icon v5 + `U-123` bỏ vòng sáng vàng TNT + `U-104b` tối ưu `CameraRig.Fit`)
+
+## Đã hoàn thành trong lượt GO build (`3/3` mã U đúng trần; `0` đổi gameplay/vật lý/JSON/scene/economy; `0` `.meta` mới; `14/14` shader sạch; `0` lỗi / `0` cảnh báo Console; Save `958/958` byte khớp tuyệt đối; đã thoát Play Mode)
+1. **`U-115c` (chờ Khai chọn, 0 đổi game):** chép đủ `16/16` PNG `8-bit RGB24` (`colortype = 2`, `1024/180/120/60 px`) sang `unity/.loop/run/store-u115/icons-v5c/`, kiểm mắt `unity/mac-shots/u115c/compare.jpg` (`545 KB`, rõ ở `60 px` cả nền sáng & nền tối), cập nhật `QUEUE.md` & `NEEDS_REVIEW.md`.
+2. **`U-123` (`Fx.cs` `-93/+2` dòng, awaiting test):** kiểm Play `Phone 1080×1920` trên **L2, L14, L19** mặt trước & sau xoay 180° — **`0` `TntGlowHalo`**, TNT có viền trắng đọc rõ trên cả tường kem & gạch đỏ, `TntXray` hoạt động bình thường; chụp `6` PNG `676–761 KB ≤ 1 MB` vào `unity/mac-shots/u123/`.
+3. **`U-104b` (`CameraRig.cs`, awaiting test):** chạy `unity/tools/bench/load.cs` — `clone` median `PlayLevel` giảm mạnh vượt mốc `≥ 45 ms`: **L5 `137.3 → 83.7 ms` (`-53.6 ms`)**, **L8 `171.0 → 103.0 ms` (`-68.0 ms`)**, **L10 `168.2 → 88.2 ms` (`-80.0 ms`)**, **L20 `115.9 → 70.2 ms` (`-45.7 ms`)**, **L30 `138.2 → 62.2 ms` (`-76.0 ms`)**, `Material/Mesh/PhysMat/GO` delta `0`; kiểm khung Plan **`L1–L36` `36/36 PASS`** (`maxDDiff = 0.000061 m`, `31/36` `0.000000 m`); hồi quy L1–L5 P+B `5/5 WIN Đ1` (`93.17–100.00 %`); báo cáo `reports/research-20261221-u123-u104b.md` & `handoff.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-123` + `U-104b` (và theo dõi `U-122` + `U-134`).
+- Thứ tự ưu tiên art/UX kế tiếp cho Gemini (sau `U-115c` & `U-123`): **`U-128`** (vẽ lại popup trước màn 2 mẫu D/E × 3 độ khó + cắt 200 % + GIF, đọc trước `run/rd-competitors/compare-u128/bai-hoc-khung-popup.md`) → **`U-131b`** (màn thắng ăn mừng nhiều lớp) / **`U-121b`** (ảnh nền + UI đủ nét `1320×2868`) → **`U-125a`** (rương `NEXT CHEST` sống động & tự tay mở) → **`U-120a`** (3 booster + nút booster); đồng thời hoàn tất `U-45` chơi mù & `U-43` skin L28/L30 khi Khai chốt lô review.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-21 17:02 (`wt-gemini`, đồng bộ `cg-good-20261221-164050-1192-23855` & sẵn sàng trọn 3 mã `U-115c` + `U-123` + `U-104b`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; đúng trần `3/3` mã U)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-164050-1192-23855`** (`1b34d9f8`, gồm `U-117e` + `U-117f` + `U-115b` PASS `test-20261221-1640.md`) vào `wt-gemini` (`STATE.md` có `commit_awaiting_verdict: none`, KHÔNG merge `ws-unity` trực tiếp).
+- Trong `wt-gemini` hiện có đúng **`3` mã U** (đúng trần 3 mã U/lượt, **`0` `.meta` mới**, **`0` xung đột với Claude**):
+  1. **`U-115c` (ƯU TIÊN SỐ 1 — 0 đổi game, đã làm xong 100 % trong PREP):**
+     - Đã tạo đủ **4 phương án nền** giữ nguyên 100 % cụm 4 toà + cần cẩu + cú nổ + chữ `CITY BLAST!` của `icon-v5` gốc (`A` hoàng hôn + bóng phố, `B` xanh trời đậm dần + thành phố nhiều lớp + mây khối, `C` tia nổ vàng-cam + viền xanh navy đậm, `D` nền C + thay sạch cả 8 viên gạch đồ chơi có núm bằng mảnh gạch vỡ/bê tông/kính rạn + khối thép-bê tông treo móc cẩu; bỏ sạch sao lấp lánh).
+     - Xuất đủ `16/16` PNG `8-bit RGB24` (`colortype = 2`, không alpha, không bo góc) cỡ `1024/180/120/60 px` tại **`.wt/gemini/unity/.loop/run/store-u115/icons-v5c/`** (lưu ý: `unity/.loop/run/` bị `.gitignore` nên lượt `GO` cần chép thư mục này sang `/Users/khaile/cb-unity/unity/.loop/run/store-u115/icons-v5c/`!).
+     - Đã xuất & kiểm mắt ảnh so sánh **`unity/mac-shots/u115c/compare.jpg`** (`545 KB < 1 MB`, có v5 gốc + A/B/C/D + dải `120 px` & `60 px` bo góc iOS trên cả nền sáng & nền tối) + báo cáo **`unity/.loop/reports/research-20261221-u115c.md`** (đều nằm trong git, `relay.sh` tự gộp).
+  2. **`U-123` (việc nhỏ làm trước cùng lượt — `Assets/Scripts/Fx.cs`, `-93/+2` dòng):**
+     - Gỡ sạch hoàn toàn vòng sáng vàng quanh TNT (`tntHaloTex`, `tntHaloMat`, `tntHalos`, `TntHaloBaseScale`, `sceneRootBuf`, `AttachTntMarkerHalos()`, `MakeTntHaloTex()`, vòng pulse trong `LateUpdate()`, dọn trong `Clear()`/`OnDestroy()`).
+     - Giữ nguyên 100 % viền trắng hình TNT, bóng xuyên khối khi bị che (`TntXray` `U-110`/`U-111`), và nhịp phóng của TNT trong `Game.cs`.
+  3. **`U-104b` (đã có sẵn từ PREP 16:48 — `Assets/Scripts/CameraRig.cs`):**
+     - Tiền xoay `8` góc của mọi `Bounds` đúng 1 lần/`Fit` trên `fitFx`/`fitFy`/`fitFz` + tái sử dụng `tmpRends` trong `Frame()` (khớp mẫu `unity/tools/bench/camfit.cs`).
+
+## 2. Checklist nhanh cho lượt `GO ROLE=build` kế tiếp (~10 phút tổng cộng)
+1. **Chép gói `run/` của `U-115c` (vì `run/` gitignored):**
+   - `mkdir -p unity/.loop/run/store-u115/icons-v5c && cp .wt/gemini/unity/.loop/run/store-u115/icons-v5c/*.png unity/.loop/run/store-u115/icons-v5c/`
+   - Kiểm đủ 16 PNG RGB24 + `unity/mac-shots/u115c/compare.jpg` (`545 KB`).
+2. **`refresh_unity` & Console sạch (`0` lỗi / `0` cảnh báo, `0` `.meta` mới).**
+3. **Kiểm `U-123` trong Play Mode (`Phone 1080×1920`):**
+   - Vào **L2, L14, L19**, đặt TNT trên khối sáng & gạch đỏ, kiểm tra `0` GameObject `TntGlowHalo` trước và sau khi xoay camera, chụp ảnh xác nhận TNT vẫn đọc rõ (giữ viền trắng + `TntXray`) lưu vào **`unity/mac-shots/u123/`**.
+4. **Kiểm `U-104b` (`unity/tools/bench/load.cs` + khung Plan `L1–L36`):**
+   - Sao lưu Save gốc → chạy `load.cs` so mốc trước (`439c67dd`: L5 `137.3 ms`, L8 `171.0 ms`, L10 `168.2 ms`, L20 `115.9 ms`, L30 `138.2 ms`) → xác nhận **`PlayLevel` giảm `≥ 45 ms` ở L5 và L10** + khung Plan `L1–L36` lệch `≤ 0.001` & `36/36` PASS → khôi phục Save gốc chính xác từng byte.
+   - Hồi quy nhanh L1–L5 P+B thắng Đ1, thoát Play Mode.
+5. **Cập nhật sổ & bàn giao:**
+   - `QUEUE.md`: `U-115c` → `chờ Khai chọn`, `U-123` → `awaiting test`, `U-104b` → `awaiting test`.
+   - `NEEDS_REVIEW.md`: thêm dòng mời Khai chọn `U-115c` (`unity/mac-shots/u115c/compare.jpg` + `unity/.loop/run/store-u115/icons-v5c/`).
+   - Ghi `handoff.md`, commit (`git add <file cụ thể>`), chạy `bash unity/.loop/relay.sh gemini-done`.
+
+## 3. Khảo sát chỉ đọc sẵn sàng cho lượt kế tiếp sau (`U-121b` nét màn `1320×2868` — chưa sửa file nào để giữ trần `3/3` mã U)
+- Đã kiểm kích thước gốc toàn bộ `183` PNG trong `Assets/Resources/` (`14.35 MB` đĩa). Các nhóm dưới tỉ lệ `1.0` ở `1320×2868` (gần `3.36×` canvas tham chiếu `393×852`) cần ưu tiên xuất lại từ nguồn/generator (KHÔNG upscale nội suy; tổng tăng `≤ 25 MB`):
+  - **Nền toàn màn hình:** `Home/e1-plate-864x1536.png` (`864×1536` → cần `≥ 1320×2347` hoặc `1440×2560`), `Home/e2-hero.png` (`814×1225`), `UI/ui-shop-bg.png` (`512×852` → `1320×2200` từ `V3ChromeGenerator.cs`), `UI/hm-ground.png` (`720×1290`), `UI/hm-skyline.png` (`1032×256`).
+  - **Nền 3D & vật liệu (`Assets/Editor/CityBlastAssetPipeline.cs` + `HybridCasualAssetGenerator.cs`):** `UI/la-skyline.png` (`1536×448` → `3072×896` + `maxTextureSize=4096` / mipmap + trilinear), `UI/la-atlas.png` (`1024×732` → `2048×1464`, `alphaIsTransparency=true`), `UI/la-sand.png` (`320×480` → `1024×1024` tileable), các `UI/tx-*.png` (`512×512` → `1024×1024`, mipmap + trilinear + aniso 4, không nén vỡ khối).
+  - **Chrome UI 9-slice & nút lớn (`V3ChromeGenerator.cs`):** `UI/btn-blast.png` (`384×185`), `UI/btn-green/blue/cream/hard/boss.png` (`354–384 px`), `UI/ui-panel-*.png` (`256×256`, giữ nguyên tỉ lệ `border` theo `ppuMul`), `UI/ui-ribbon-*.png` (`640×176` → `1280×352`), `UI/ui-btn-play-green.png` (`440×148` → `880×296`).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-21 16:48 (`wt-gemini`, đồng bộ `cg-good-20261221-155716-1192-6838` & chuẩn bị sẵn `U-104b` tối ưu `CameraRig.Fit`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm file đang chờ chấm `9ff89fe0`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-155716-1192-6838`** (`439c67dd`, gồm `U-103` + `U-104` + `U-94a` PASS `test-20261221-1559.md` và `unity/tools/bench/{camfit.cs,load.cs}`) vào `wt-gemini`. KHÔNG merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: 9ff89fe0` (Claude đang chấm `U-117e`/`U-117f`/`U-115b`).
+- Chỉ chuẩn bị gọn đúng **`1` mã `U-104b`** trên duy nhất 1 file **`Assets/Scripts/CameraRig.cs`** (`0` xung đột với `9ff89fe0`, `0` xung đột với `U-83b` của Claude, `0` `.meta` mới) để lượt `GO ROLE=build` kế tiếp có đủ chỗ cho cả `U-104b` (~2 phút kiểm) + **`U-45` chơi mù L28/L30** + **`U-43` skin L28/L30** = đúng trần `3/3` mã U!
+- Giữ sạch 100 % chuẩn mù `U-45` L28/L30 (không đọc `L28.json`/`L30.json`/spec `U28`/`U30`); chưa sửa `CityBackdrop.cs` (`U-105`) hay `CityBlastAssetPipeline.cs` (`U-90`) / xoá PNG (`U-38`) để dành gọn 1 lượt tối ưu mobile riêng sau L28/L30 và sau khi `9ff89fe0` PASS.
+
+## 2. Đã chuẩn bị trong `wt-gemini` cho **`U-104b` (`CameraRig.Fit` xoay góc hộp 1 lần trước chia đôi)**
+- **`unity/CityBlastU/Assets/Scripts/CameraRig.cs`:**
+  1. Thay vòng gọi `Fits(...)` lặp phép nhân quaternion `24` lần trong `Fit(Vector3 piv, float yw, float pt, float hFrac)` bằng tiền xoay `8` góc của mọi `Bounds` đúng **1 lần / `Fit`** trên 3 mảng tái sử dụng `fitFx`/`fitFy`/`fitFz` (không cấp phát mỗi lượt sau lần đầu), rồi chạy đúng 24 vòng chia đôi trên `z = fitFz[j] + D` khớp tuyệt đối mẫu `unity/tools/bench/camfit.cs` (L8 `67.3 → 4.4 ms`, L10 `74.5 → 5.0 ms`, lệch `D ≤ 0.00009 m`); bỏ hàm private `Fits(...)` không còn người gọi (đã grep toàn `Assets/` + `unity/tools/`).
+  2. Tái sử dụng `readonly List<Renderer> tmpRends = new List<Renderer>(16)` trong `Frame()` (`m.go.GetComponentsInChildren<Renderer>(false, tmpRends)`) thay vì cấp phát `Renderer[]` trên từng khối mỗi lần nạp màn; giữ nguyên 100 % chữ ký public của `CameraRig` và phép tính `Bounds`.
+- **Rà soát tươi `U-38` (chỉ đọc, để dành lượt tối ưu mobile kế sau L28/L30):** quét khớp token chính xác trên `439c67dd` cho thấy đúng **`53` PNG thừa** trong `Assets/Resources/{UI,Home}/` (`4.05 MB` đĩa: `50` tệp 0 hit toàn dự án + `3` tệp chỉ Editor `UI/ic-check-medal.png`, `UI/ic-tasks.png`, `UI/ui-btn-back-blue.png`; lưu ý `UI/ic-tnt.png` ĐANG dùng ở runtime từ `U-92`/`Hud.cs` nên KHÔNG xoá).
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (khi `relay.sh` gộp `U-104b`)
+1. **Compile sạch (`0` lỗi / `0` cảnh báo, `0` `.meta` mới):** `refresh_unity` → kiểm Console sạch.
+2. **Đo `U-104b` bằng `unity/tools/bench/load.cs` (so mốc `test-20261221-1559.md` §3):**
+   - Mốc trước (`439c67dd`, `clone` median): L5 `137.3 ms`, L8 `171.0 ms`, L10 `168.2 ms`, L20 `115.9 ms`, L30 `138.2 ms`.
+   - Điều kiện đạt `U-104b`: **`PlayLevel` giảm `≥ 45 ms` ở L5 và L10**; đo thêm khung hình Plan **`L1–L36`** (`1080×1920`) kiểm độ lệch **`≤ 0.001`** và 36/36 lọt `x 0.05–0.95, y 0.10–0.90`; lưu ý sao lưu & khôi phục Save gốc sau `load.cs`.
+3. **Gắn vào lượt cùng `U-45` + `U-43` L28/L30 (nếu `U-83b` đã PASS):** ưu tiên chơi mù `U-45` L28/L30 TRƯỚC khi mở JSON/spec → skin `U-43` → cập nhật `QUEUE.md` (`U-104b` → `awaiting test`), `handoff.md`, báo cáo ngắn → commit + `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-21 16:39 (`U-117e` trả màu nền cũ + `U-117f` 3 phương án PreLevel A/B/C + `U-115b` 3 icon 3D Unity + GIF)
 
 ## Đã hoàn thành trong lượt GO build (`3/3` mã U đúng trần; `0` đổi gameplay/vật lý/JSON/camera/economy/scene; `14/14` shader sạch; `0` lỗi Console; Save `958/958` exact; `GV_idx=7` `Phone 1080×1920`; đã thoát Play Mode)
