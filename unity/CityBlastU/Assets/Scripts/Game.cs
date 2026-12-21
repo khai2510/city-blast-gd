@@ -1066,7 +1066,7 @@ namespace CityBlast
             int piggyBefore = Save.D.shop.pk != null && Save.D.shop.pk.Count > 0 ? Save.D.shop.pk[0] : 0;
             int chestFrom, chestTo; Economy.ChestStep(Save.D.level, levelIdx, out chestFrom, out chestTo);
             Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
-            int piggyAfter = Screens.SyncPiggyBank();
+            int piggyAfter = Screens.SyncPiggyBank(false);   // U-147.10: Game.Win writes once below
             int piggyAdd = OfferTiming.PiggyLine(levelIdx + 1, firstWin, piggyBefore, piggyAfter);
             if (chestTo >= Economy.ChestEvery) { Save.D.coins += Economy.ChestCoins; Economy.TrackCoins(Economy.ChestCoins, "level_chest", levelIdx + 1); }
             // U-133: first-try win streak 3 / 5 / 7 (saved in the same Save.Write() as level win)

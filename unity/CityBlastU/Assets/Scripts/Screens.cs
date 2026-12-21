@@ -58,7 +58,7 @@ namespace CityBlast
             }
         }
 
-        internal static int SyncPiggyBank()
+        internal static int SyncPiggyBank(bool write = true)
         {
             var pk = Save.D.shop.pk;
             if (pk == null) { pk = new List<int>(); Save.D.shop.pk = pk; }
@@ -69,12 +69,12 @@ namespace CityBlast
                 int delta = curLv - pk[1];
                 pk[0] = Mathf.Min(PiggyCap, pk[0] + delta * PiggyPerLevel);
                 pk[1] = curLv;
-                Save.Write();
+                if (write) Save.Write();
             }
             else if (curLv < pk[1])
             {
                 pk[1] = curLv;
-                Save.Write();
+                if (write) Save.Write();
             }
             return Mathf.Clamp(pk[0], 0, PiggyCap);
         }
