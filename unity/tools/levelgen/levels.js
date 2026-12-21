@@ -659,7 +659,7 @@ const U19 = {
   keep: { name: 'the hospital', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 22 }, tntStart: 22,
   tip: '', dud: 'Not yet. Drop the hoist onto the warehouses!',
-  ftip: 'Rubble flies. Raise the Safety Net before you BLAST.',
+  ftip: 'Tip the tall tower along the red houses.',
   // T:x+ floor 0 = the hoist's right piers, z descending: [0] front, [1] mid, [2] back; W2:z+ [0] [1] = the far warehouse's front piers
   // sol = wave 1 only (Unity's plan): with "W2:z+" resolved right (build.js, 19/12) the 7 TNT in one BLAST OOPSed the hospital on the web
   sol: U19w1, solW: [U19w1, U19w2],
@@ -695,7 +695,7 @@ const U20 = {
   keep: { name: 'the school', sides: [], type: 'school', role: 'school', full: 1 },
   charges: { tnt: 30 }, tntStart: 30,
   tip: '', dud: 'Not yet. Both spires must fall!',
-  ftip: 'Drop both spires back onto the nave. Turn the view.',
+  ftip: 'Turn the view. Drop both towers back onto the red hall.',
   // W1:z- / W2:z- floor 0 = a tower's back piers, x ascending: [1] mid (seen after a turn); N:x+ / N:x- [0] = the nave's side piers
   // sol = wave 1 only (Unity's plan / the level bot blasts L.sol once): the 12 TNT in one BLAST OOPSed the school 1 run in 5 on the web
   sol: U20w1, solW: [U20w1, U20w2],
@@ -748,7 +748,7 @@ const U22 = {
   ],
   charges: { tnt: 22 }, tntStart: 22,
   tip: '', dud: 'Not yet. Save TNT for the ferry hall!',
-  ftip: 'Two jobs. Keep TNT for the ferry hall.',
+  ftip: 'Two jobs. Save TNT for the red building on legs.',
   // 20/12 BUILD 17:2x (Unity): with shove 3 the tower sank in place and fell toward the camera onto F in 6/6 P+B runs (4 TNT won in
   // wave 1, the "save TNT for F" lesson lost) and casual 5/10. T shove 3 -> 6 + shoveAll (Unity-only, as L19/L20): P+B 10/10 win, 7/10
   // leave F standing after wave 1 (84.3-84.9 %, F 96-100 %) and win in wave 2; casual 8/10. Web: check 0 fail, spread 10 avg 94.0 min 91.
@@ -883,7 +883,7 @@ const U26 = {
   keep: { name: 'the clinic', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Drop the tower on the sheds!',
-  ftip: 'Drop the tower on the sheds, not the blue clinic.',
+  ftip: 'Drop the tower onto the containers.',
   sol: U26w1.concat(U26w2), solW: [U26w1, U26w2],
   pad: { dx: -0.5, dz: 3.5, r: 20 },
   u42: { legs: ['H'], wrong: ['H'], other: true, occInfo: 'L26: the x- columns of H hide behind its x+ row (by design: the lesson pair x+ shows)' }
@@ -949,7 +949,7 @@ const U28 = {
   keep: { name: 'the control room', sides: [], type: 'school', role: 'school', full: 1 },
   charges: { tnt: 28 }, tntStart: 28,
   tip: '', dud: 'Not yet. What is behind the pump house?',
-  ftip: 'Open the pump house first. Then light the drums inside.',
+  ftip: 'Turn the view. Blast the red drums under the tall tower.',
   sol: U28w1.concat(U28w2, U28w3), solW: [U28w1, U28w2, U28w3],
   pad: { dx: -1.7, dz: 3.2, r: 20 },
   u42: { legs: ['P'], other: true, occInfo: 'L28: the x+ columns hide behind the pump house W (by design: open W first)' }
@@ -1036,7 +1036,7 @@ const U30 = {
   keep: { name: 'the control house', sides: [], type: 'school', role: 'school', full: 1 },
   charges: { tnt: 30 }, tntStart: 30,
   tip: '', dud: 'Not yet. Each tower needs its own way down!',
-  ftip: 'Two towers, two ways down. Turn the view for the far one.',
+  ftip: 'Blast the red drums. Then hit the stone tower from behind.',
   sol: U30w1.concat(U30w2), solW: [U30w1, U30w2],
   pad: { dx: -0.15, dz: 0.1, r: 20 },
   u42: { legs: ['T1'], other: true, multi: { w1min: 15, w1max: 50 }, occInfo: 'L30: the x- columns of T1 hide behind its x+ row; T2 is not a legs part (its bare x- row is hidden by design: turn the view)' }
