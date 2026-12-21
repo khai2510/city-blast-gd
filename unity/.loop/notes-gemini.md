@@ -41,6 +41,107 @@
 - Đã cập nhật `U-156` & `U-90` → `done (PASS, cg-good-20261221-232949-27824-29176)` và thêm `U-158`, `U-159`, `U-160` (`proposed`) trong `QUEUE.md`.
 - **Lưu ý ngày `2026-12-21`:** đã đủ `2/2` bản R&D (`research-20261221-0018.md` + `research-20261221-2347.md`); nếu có thêm lượt build trước `00:00` mà chưa có việc `ready` mới → ghi `idle`.
 # notes-gemini — cập nhật PREP 2026-12-22 00:12 (`wt-gemini`, chuẩn bị sẵn **`U-77-L26-30`** UX/UI Lô 6 + số liệu tĩnh **Curve Review Lô 6 `L26–L30`** & kiểm toán trước review L1–L30, `0` Unity MCP, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+# notes-gemini — cập nhật PREP 2026-12-22 01:18 (`wt-gemini`, đã có `cg-good-20261222-000743-27824-20106`, chuẩn bị trọn bộ **6/6 mục `U-171`** UX vòng 4, Roslyn `TYPECHECK OK`, `0` Unity MCP, `0` đụng `QUEUE.md`/`handoff.md`/`Overlays.cs:1585`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Nhánh `wt-gemini` đã có sẵn `last_good_tag` **`cg-good-20261222-000743-27824-20106`** (`8ed993c5`). Theo luật 18/12, **KHÔNG merge `ws-unity` trực tiếp** vì Claude đang chạy lượt build (`cg-pre-20261222-010752-27824-29720`).
+- Lead vừa mở việc **`U-171` (`ready`, UX vòng 4 `a29bef0d`)**: *"Sáu chỗ nhìn dễ hiểu sai"*. Toàn bộ `6/6` mục nằm trong phần art/visual của Gemini (`Assets/Resources/UI/`, `UIKit.cs`, `Hud.cs`, `Screens.cs`, `Overlays.cs` phần nhìn), **không chạm `Overlays.cs:1585`** (vùng `U-172` của Claude nên 0 xung đột merge), **0 đổi luật/giá/economy/gameplay**.
+- Đã kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` bằng Unity 6 Roslyn `csc.dll` (`6000.7.0f1`): **`TYPECHECK OK`** (`0` lỗi, `0` warning mới).
+
+## 2. Đã chuẩn bị đủ `6/6` mục **`U-171`** trong `wt-gemini`
+1. **OOPS hình nhà xanh đúng loại theo `keepName` (`Overlays.cs` + 2 PNG `512×512` RGBA mới):**
+   - Sinh mới `Assets/Resources/UI/card-keep-school.png` (`512×512`, `293 KB`, `cornersA=[0,0,0,0]` — trường xanh 2 tầng cửa sổ vàng + tháp đồng hồ đỉnh mái xanh khớp 3D `L30`/`L15`/`L20`/`L28`/`L33`) và `Assets/Resources/UI/card-keep-hospital.png` (`512×512`, `302 KB`, `cornersA=[0,0,0,0]` — bệnh viện xanh thấp 3 tầng cửa sổ vàng + sân trực thăng H trắng mái xanh khớp 3D `L26`/`L17`/`L19`/`L35`).
+   - `Overlays.KeepSpriteForLevel(levelN)` đọc `Game.L.keepName` (fallback `LevelData.Load(levelN).keepName`): `"school"` → `card-keep-school`, còn lại → `card-keep-hospital`.
+2. **Viên chuỗi thắng trên HUD (`Hud.cs` + `ic-flame.png` `128×128` RGBA mới):**
+   - Sinh mới `Assets/Resources/UI/ic-flame.png` (`128×128`, `7 KB`, `cornersA=[0,0,0,0]`, vector 4× supersampled viền nâu đậm `C.BossOl`).
+   - Đổi `streakChip` sang nền cam `ui-pill-hud-boss` (`56×26`, `UI.FitSlice`), xếp ngang `[ic-flame (16×19) + số trắng viền C.BossOl]`, `StreakChip(n)` hiển thị đúng `n.ToString()` (bỏ chữ `"x"`).
+3. **`CLANG!`/`SMASH!`/`STRIKE!` dời lên dải trời dưới `85 %` (`Hud.cs`):**
+   - Tách riêng `boostCaptionT` trong `band` ở `anchor (0.5, 1), pos (0, -124), size (280×50)` (dưới nhãn `85 %` `y=-115` đúng `9 pt`, trong dải trời trên cùng), `fontSize = 40` (nhỏ đi ~40 % so với `66` của `TIMBER!`), viền `4.5f`.
+   - `BoostCaptionRun(s)` chờ **`0.15 s`** sau cú chạm (0 che điểm trúng) rồi hiện **`0.60 s`**; `TIMBER!` giữ nguyên `captionT` cũ; `ClearFx()` huỷ sạch `boostCaptionCo`.
+4. **Mở rương `5/5` (`Overlays.cs`):**
+   - `FlyCoinsDelta`/`FlyCoinsRoutine` nhận thêm callback `onComplete` (tương thích 100 % caller cũ); `WinSequenceRoutine` chờ `levelCoinsDone` (xu màn bay hết + nhịp lắng `0.18 s`) rồi mới mở `ChestOpenCeremonyRoutine`.
+   - Trong `ChestOpenCeremonyRoutine`: nhấc `walletRt` lên `walletTop` trong `modal/col` (cùng toạ độ `(0, -14)` `h=48`, nằm **trên** lớp `scrim` tối, đọc rõ số) và hoàn trả `restoreWallet()` ở mọi nhánh thoát (`skipAll`, mở xong, huỷ sớm).
+   - Nút `skipChest` đổi vùng chạm thành **`88×44 pt`** (≥ `44 pt` HIG, nút hình `ui-pill-dark-trans` `80×32` căn giữa bên trong).
+5. **Nút `BOOSTS` ở Home (`Screens.cs`):**
+   - `LatestUnlockedBoosterIcon()` duyệt ngược `Boosters.All` (`sky` → `net` → `wreck`), lấy icon booster đã mở gần nhất (`ic-ball` ở L14, `ic-net` ở L26, `ic-sky` ở L31+), trước L9 dùng `ic-boosts` (TNT, không vẽ món khoá); tự đồng bộ trong `refreshers`.
+6. **Cắt vệt sáng theo góc bo thật (`UIKit.cs` + `Overlays.cs`):**
+   - `UISheenSweep.CreateShapeClip` thay `RectMask2D` bằng `UnityEngine.UI.Mask` (`showMaskGraphic = false`) + `Image` sao chép đúng sprite/type/`SlicedPillFitter` của nút (đặt sibling `0` sau chữ, tự đồng bộ khi `PLAY` đổi giữa `ui-btn-play-green` / `btn-hard` / `btn-boss`); áp luôn cho nút `claim2x` màn thắng.
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (~15–20 phút)
+1. **Trong 10 phút đầu:** `refresh_unity` → để Unity sinh 3 file `.meta` (`card-keep-school.png.meta`, `card-keep-hospital.png.meta`, `ic-flame.png.meta`) qua `CityBlastAssetPipeline` (`ASTC_6x6` cho `512×512`, `ASTC_4x4` cho `ic-flame`), chạy `AuditMobileTextureSettings()` xác nhận **`bad=0`**, kiểm Console `0` lỗi / `0` cảnh báo, commit ngay 3 `.meta`!
+2. **Kiểm & chụp đủ ảnh trước/sau `U-171` vào `unity/mac-shots/u171/` (`Phone 1080×1920`, lưu giữ bản sao `blastRush.save.v2` byte-for-byte):**
+   - **(1) OOPS L26 & L30:** vào L26 (`the hospital`) → chụp OOPS xác nhận hiện bệnh viện xanh 3 tầng + sân H (`card-keep-hospital`); vào L30 (`the school`) → chụp OOPS xác nhận hiện trường xanh có tháp đồng hồ cửa sổ vàng (`card-keep-school`).
+   - **(2) HUD chuỗi 2:** đặt `Save.D.shop.streak = 2`, vào màn → chụp HUD xác nhận pill cam + ngọn lửa + `"2"` (không còn `"x2"`).
+   - **(3) `CLANG!`/`SMASH!` & `STRIKE!` (3 khung mỗi booster):** dùng Ball & Strike ở L20 → chụp `t=0.05 s` (lúc chạm, 0 chữ che chỗ trúng), `t=0.30 s` (chữ nhỏ 40 pt ở dải trời dưới `85 %`), `t=0.85 s` (đã biến mất).
+   - **(4) Rương `3/3` & bấm `SKIP`:** thắng L5 (rương `5/5`) → xác nhận xu màn bay hết vào ví rồi rương mới mở, ví nằm **trên** lớp phủ tối đọc rõ số, đo `skipChest` `rect.height == 44 pt`, chụp rương `3/3`, và kiểm lại lần 2 bấm `SKIP ›` xác nhận ví cộng đúng `240 → 260 → 360`.
+   - **(5) Home L14 & L26 (và L5, L31):** chụp Home L14 (`BOOSTS` vẽ `ic-ball`), Home L26 (`BOOSTS` vẽ `ic-net`), xác nhận L5 vẽ `ic-boosts` và L31 vẽ `ic-sky`.
+   - **(6) Nút `PLAY` lúc vệt sáng ở mép phải:** chụp phóng to (crop 200 %) nút `PLAY` khi `sheen` đi qua góc bo phải (cả Home xanh & Hard tím) xác nhận 0 điểm sáng lòi ra ngoài góc bo.
+3. **Hồi quy nhanh:** chạy `unity/tools/bench/iap.cs` (`OK 347`), chạy lại `unity/tools/bench/uxtour.cs` (`27/27`, kiểm `01-home`, `12-win-c`, `12b-win-d`, `16-oops`, `18-ball`, `19-strike`), L1–L5 P+B `5/5 WIN Đ1`.
+4. Khôi phục `blastRush.save.v2` byte-for-byte, thoát Play Mode, ghi report `unity/.loop/reports/research-20261222-u171.md`, cập nhật `QUEUE.md` (`U-171` → `awaiting test`) & `handoff.md`, commit từng phần rồi chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-22 00:36 (`wt-gemini`, đã có `cg-good-20261222-000743-27824-20106`, chuẩn bị số liệu tĩnh & kịch bản đo cho **R&D #1/2 ngày `2026-12-22`**: Kiểm toán Bão hoà Shader Gạch/Gỗ vs Thùng đỏ `L1–L30` + Hình học OOPS `L26/L28` + Khảo sát Sẵn sàng `AREA 4 L31–L36`, `0` Unity MCP, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm code/asset/`QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Nhánh `wt-gemini` đã chứa sẵn `last_good_tag` **`cg-good-20261222-000743-27824-20106`** (`8ed993c5`). Theo luật 18/12, **KHÔNG merge `ws-unity` trực tiếp** vì Claude đang chạy lượt build (`5a3cf12f`).
+- Trong `ws-unity`, Gemini vừa hoàn tất trọn bộ **`U-77-L26-30`** (`455bf4b6`, `34` ảnh, `4.8–5.0/5`, `ov=0/34`, kèm `curve-review-20261222-L26-30.md`), khép đủ `6/6` lô `L1–L30`.
+- Hiện `QUEUE.md` **chưa có việc build art `ready` mới** cho Gemini (`U-43` done `30/30`; `U-77-L26-30` done; `U-158`/`U-159`/`U-119`/`U-151`/`U-145` đang `proposed — cần Khai`; gạch `L25/L28/L30` `chờ Lead`; `U-128`/`U-139`/`U-120a`/`U-120b`/`U-115c` `chờ Khai chọn`; `U-131a`/`U-86` `blocked — CHỜ KHAI MỞ iPHONE`; `U-141` chạy dần ở lượt `ROLE=test`).
+- Ngày `2026-12-22` mới **`0/2` bản R&D thuần**. Nếu tới lượt `GO ROLE=build` kế tiếp chưa có việc art `ready` mới từ Khai/Lead → chạy ngay **R&D #1/2 ngày `2026-12-22`** (`0` sửa scene/script/asset, chỉ đo Unity MCP + chụp ảnh vào `unity/mac-shots/rd-20261222/` + báo cáo `unity/.loop/reports/research-20261222-<HHMM>.md` + đề xuất `≤ 3` việc `proposed`). *(Nếu Khai/Lead kịp duyệt `U-158`/`U-159`/`U-119`/`U-151` hoặc sửa gạch `L25/L28/L30` thành `ready` → ưu tiên làm theo `QUEUE.md` trước.)*
+
+## 2. Số liệu tĩnh đã kiểm toán cho **R&D #1/2 (`2026-12-22`)**
+
+### 2.1. Kiểm toán Toàn bộ 107 Vật liệu Gạch & Gỗ (`CityBackdrop.cs` + `HybridCasualToy.shader`): Bão hoà `1.67×` làm cháy kênh Xanh & trùng màu Thùng nổ đỏ
+- Giải mã pixel trực tiếp bộ texture 3D (`Assets/Resources/UI/tx-*.png`):
+  - `tx-brick.png`: mean **`(0.856, 0.446, 0.311)` `#DA724F`** (bản thân PNG đã đỏ-cam mạnh)
+  - `tx-wood.png`: mean **`(0.890, 0.665, 0.380)` `#E3AA61`**
+  - `tx-concrete.png`: `#EBE7E0` · `tx-stone.png`: `#97A3B0` · `tx-pier.png`: `#717B8A` · `tx-steel.png`: `#75869A`
+- Mô phỏng chính xác phương trình `HybridCasualToy.shader:128–179` (`_HeroRim.z = 0.58` → `satBoost = 1.67×` cho khối toà chính, trong khi thùng nổ `isBarrel` giữ `1.00×`, màu `drumRed = #F23026`, `Hue = 2.9°`, `Sat = 0.84`) trên **toàn bộ `107` lệnh `GetSkinMat`** trong `CityBackdrop.cs`:
+  - **`tx-brick` (`77` lệnh trên L4–L30):**
+    - Hiện tại (`satBoost = 1.67×`): **`22/77` (28.6 %) bị cắt kênh Blue (`B ≤ 0.03`)**, **`27/77` (35.1 %) bão hoà `Sat ≥ 0.95`**, và **`64/77` (83.1 %) rơi vào khoảng cách màu `DistToBarrel < 0.20`** so với thùng đỏ `#F23026`! Riêng gạch `L28/L30` (`#CE846A`/`#D89076`, `desat = 0.14`) bị đẩy lên **`#E62E04` / `#EF3407` (`Sat = 0.97–0.98`, `DistToBarrel = 0.123–0.144`)** — tức gạch còn **gắt/bão hoà hơn cả thùng nổ đỏ (`Sat = 0.84`)**!
+    - So sánh **PA-A (cục bộ `L25/L28/L30`, giữ `satBoost = 1.67×`, đổi `texDesat = 0.85` + tint `#B87C68` / `#C48A72`)**: albedo chuẩn đất nung **`#B95739` / `#C3633F` (`Hue = 14–16°`, `Sat = 0.68–0.69`, `DistToBarrel = 0.282–0.288` — tăng `> 2.2×`)**, 0 ảnh hưởng 27 màn khác.
+    - So sánh **PA-B (tận gốc toàn game, hạ `_HeroRim.z: 0.58 → 0.15`, `satBoost = 1.24×`)**: **`0/77` bị cắt Blue**, **`0/77` `Sat ≥ 0.95`** (`L25/L28/L30` kèm `desat = 0.75` `#BA6D54` → `#AB4C32`, `DistToBarrel = 0.302`).
+  - **`tx-wood` (`30` lệnh trên L1–L30):**
+    - Hiện tại (`satBoost = 1.67×`): **`10/30` (33.3 %) bị cắt Blue (`B ≤ 0.03`)**, **`14/30` (46.7 %) `Sat ≥ 0.95`** (gỗ ấm `#D8A86E` bị đẩy thành cam neon `#EC6B00`).
+    - Dưới **PA-B (`satBoost = 1.24×`)**: **`0/30` bị cắt Blue**, **`0/30` `Sat ≥ 0.95`**.
+
+### 2.2. Kiểm toán Hình học Gốc rễ 2 Điểm Đỏ OOPS Lô 6 (`L26` & `L28`, đối chiếu đủ `7` màn `keep` `L15–L30`)
+| Màn | Bậc | `runs.csv` mù (WIN / OOPS) | Toà nguy cơ gần `keep` | Khoảng hở cạnh (`gap`) | Chiều cao `H` (`H/gap`) | Nguyên nhân hình học trực tiếp |
+|---|---|---|---:|---:|---:|---|
+| **L15** | `T` | `3/3` (`1` OOPS cũ) | `T` (`42.5 m`) | `6.7 m` | `6.30×` | Đã biết ở `U-77f` (đoạn lõi 9 m lăn `+z`) |
+| **L17** | `N` | `4/9` (**`5/9 = 55.6%` OOPS**) | `T` (`30.0 m`) | `5.7 m` | `5.23×` | Tháp `T` đứng sát sau `keep`, `vecToKeep=(-5,+12)` |
+| **L19** | `T` | `6/9` (`0%` OOPS — ép Net) | `W1` (`15 m`) / `T` (`38 m`) | `7.2 / 8.8 m` | `2.07 / 4.30×` | Tutorial ép bật Safety Net bảo vệ `keep` |
+| **L20** | `B` | `8/12` (`3/12 = 25.0%` OOPS) | `W1/W2` (`38.0 m`) | `8.2 m` | `4.61×` | Đúng kỳ vọng Boss |
+| **L26** | **`N`** | **`2/9` (`6/9 = 66.7%` OOPS!)** | **`H` (`54.0 m`)** | **`13.2 m`** | **`4.08×`** | **4 cột trệt `H` (`hp=393.95`) đồng nhất; góc `q0` lộ trực diện 2 cột trước `z=+1.1` (`i=2, 4`) → người chơi tự nhiên chạm mặt trước làm tháp 54 m đổ thẳng `+z` (`dx=-1.5 m`) đè nát `keep` (`x=[-13,-4], z=[15.2,18.8]`)!** |
+| **L28** | **`H`** | `0/10` (`U-141`); **lời giải `S`: `9/50 = 18%` OOPS!** | **`P` (`62.0 m`) → `WT` (`9.0 m`) + `2` thùng đỏ** | **`P→WT: 10.3 m` (`dx=0`), `WT→keep: 2.4 m`, `tank→keep: 0.7 m`!** | **`P: 5.77×`, `WT: 3.77×`** | **2 thùng nổ đỏ `i=75,76` (`x=-6.9, r=0.8 → -7.7`) chỉ cách tường nhà xanh (`x=-8.4`) đúng `0.7 m`**, và `WT` đứng thẳng hàng sau `P` (`dx=0`) nên mảnh rơi từ `P` chạm `WT` là sập ngay sang `keep` — lại ngồi trên nền gạch `#E62E04` gần trùng màu thùng đỏ! |
+| **L30** | `B` | `0/10` (`U-141`); lời giải `13/13` sạch | `T2` (`56.0 m`, có giáp đá) | `4.2 m` | `13.43×` | Giáp đá `T2` buộc đánh `T1` trước; cần đo mù `U-141` xác nhận |
+
+### 2.3. Khảo sát Sẵn sàng `AREA 4` (`L31–L36` — chặng kế tiếp sau khi Khai duyệt `L1–L30`)
+- **`CityBackdrop.cs:2383`:** chặn `slot <= 30` → toàn bộ **6/6 màn `L31–L36` chưa có skin `U-43`** (đang dùng vật liệu raw web export).
+- **Bảng điểm nóng tĩnh `L31–L36` (`Assets/Resources/Levels/L31..L36.json`):**
+  - **`L31 Star Dome` (`N`, `hard7`, `19` TNT):** **`295` blocks, `1,784` decor** (cao nhất toàn game), `113` brick, `8` `prism` lộn mặt.
+  - **`L32 The Bullet` (`N`, `16` TNT, `stock=13`):** `162` blocks, `704` decor, `48` brick, `6` `prism`.
+  - **`L33 Shell Hall` (`R`, `tntStart = null` / `stock = 12`):** **trùng tên với `L22 Shell Hall`**, `47` keep ở 2 bên (`gap = 0.0 m` với `A`), `6` `prism`.
+  - **`L34 Rivet Depot` (`N`, `14` TNT):** `138` blocks, `533` decor, **`4` thùng đỏ `tank` nằm cùng `88` khối gạch `bk/bkw`** (sẽ lặp lại lỗi gạch-đỏ trùng thùng nếu chưa sửa sắc gạch!), `6` `prism`.
+  - **`L35 Grand Stage` (`H`, `hard7`, `23` TNT):** **`366` blocks (nhiều nhất toàn game), `87` keep** (`gap = 0.0–0.5 m` từ `A/R` tới `keep`), `664` decor, `5` `prism`.
+  - **`L36 Harbour Crane` (`R`, `13` TNT, `stock=21`):** `276` blocks, `1,346` decor, `136` brick, `8` `prism`.
+
+## 3. Checklist đo thực nghiệm Unity MCP ở lượt `GO ROLE=build` kế tiếp (**R&D #1/2 ngày `2026-12-22`**, `0` sửa code/asset/scene, ~15 phút)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `read_console` (`0` lỗi / `0` cảnh báo), sao lưu `blastRush.save.v2` (so sánh byte-for-byte cuối lượt).
+2. **Đo thực tế tương phản màu Gạch vs Thùng nổ đỏ & Gỗ (`Phone 1080×1920`, đọc trực tiếp pixel Game View):**
+   - Chụp ảnh `L04`, `L17`, `L25`, `L28`, `L30`, `L34` ở `q0` (và cận cảnh `WT` + thùng đỏ `L28`, xưởng `Y` + thùng đỏ `L30`, nhà gạch `L25`), đo RGB/HSV trung bình vùng gạch nắng trực tiếp vs vùng thùng nổ đỏ ngay trên khung hình thật để đối chiếu với mô phỏng shader (`#E62E04` vs `#F23026`).
+3. **Đo thực tế hình học OOPS `L26` & `L28` (1–2 lượt tái hiện mỗi màn, không đổi code):**
+   - `L26`: tái hiện thao tác người chơi thật chạm 2 cột trước `q0` (`i=2, 4`) → ghi góc đổ, thời điểm va `keep`, % hư hại `keep`, chụp khung giữa sập & OOPS.
+   - `L28`: chụp cận cảnh khoảng hở `0.7 m` giữa thùng đỏ `i=75, 76` của `WT` với nhà xanh `keep`, ghi góc quan sát từ `q0`/`q1`.
+4. **Chụp mốc hiện trạng `AREA 4` (`L31–L36`):**
+   - Chụp nhanh Plan `q0` cho `L31`, `L33`, `L34`, `L35`, `L36` (vào `unity/mac-shots/rd-20261222/` ≤ 1 MB) + đo `WindowGlass = 0`, `SetPass`, số `prism` lộ xuyên mặt, độ lệch khung nếu có.
+5. **Xuất báo cáo & đề xuất:**
+   - Ghi `unity/.loop/reports/research-20261222-<HHMM>.md` kèm bảng số đo + ảnh.
+   - Đề xuất `≤ 3` việc `proposed` vào `unity/.loop/QUEUE.md` (1: [Gemini] chuẩn hoá sắc gạch tách thùng đỏ `L25/L28/L30` & giảm bão hoà cắt kênh Blue gạch/gỗ — đính kèm 2 phương án PA-A / PA-B cho Khai chọn; 2: [Claude] sửa 2 điểm đỏ OOPS `L26` + `L28` `WT`/`tank` cách `0.7 m` nhà xanh; 3: [Claude] dọn dữ liệu nhỏ `L22`/`L33` trùng tên `"Shell Hall"`, `L33` `tntStart`, `keepName` `L26/L28/L30` trước khi mở lô `L31–L36`).
+   - Khôi phục `blastRush.save.v2` khớp byte-for-byte, thoát Play Mode, commit `unity: R&D: ...`, rồi chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-22 00:18 (`wt-gemini`, đã đồng bộ `cg-good-20261222-000743-27824-20106`, chuẩn bị trọn **`U-77-L26-30`** UX/UI Lô 6 + **Curve Review `L26–L30` (`L01–L30`)** + chẩn đoán gốc rễ gạch đỏ `L25/L28/L30`, `0` Unity MCP, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm code/asset/`QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
