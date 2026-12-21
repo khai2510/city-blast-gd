@@ -2231,3 +2231,8 @@
 4. L28: đi đúng theo câu mới (xoay, đặt TNT cạnh thùng đỏ dưới toà cao mà KHÔNG phá nhà bơm trước) 1 lượt. Không ăn thì đổi câu; ghi kết quả.
 5. Chép bảng trên vào báo cáo; QUEUE `U-172` → awaiting test.
 - Việc khác: `U-173` và các việc proposed chờ Khai; `U-100d` ngoài vùng.
+
+## 2026-12-22 PREP (126): gộp tag tốt mới, U-172 đã sẵn sàng cho lượt build
+- Gộp `cg-good-20261222-015235-27824-11891` (`U-127b` L14 v3, PASS) vào `wt-claude`, không xung đột. Không sửa thêm file game nào.
+- Rà lại `U-172` sau khi gộp: khác tag chỉ ở `Overlays.cs`, 6 JSON màn (L19/20/22/26/28/30), `levels.js` và notes; `node --check` sạch; `ftip` L14–L30 trong JSON khớp bộ dựng màn. CHƯA compile, CHƯA chạy trên Unity.
+- Lượt build kế: làm đúng mục "Kiểm ở lượt build" của PREP 125 ở trên. Sau đó QUEUE không còn việc Claude nào `ready`; `U-146`, `U-157`, `U-173` chờ Khai, `U-100d` chờ Lead/Khai làm tay.
