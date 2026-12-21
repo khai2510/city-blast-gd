@@ -22,12 +22,12 @@ namespace CityBlast
         static void ResetStatics() { I = null; }
 
         RectTransform home, map, settings, shop, iapModal, offerModal, dailyModal;
-        UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipTimerTxt;
+        UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipTimerTxt, offerModalTimerTxt;
         UnityEngine.UI.Image playImg, dailyRedDot;
         GameObject offerChipGo;
-        string liveOfferId, shopShownOfferId;
-        long liveOfferSecs, shopOfferSecs;
-        float liveOfferRefT, shopOfferRefT;
+        string liveOfferId, shopShownOfferId, offerModalId;
+        long liveOfferSecs, shopOfferSecs, offerModalSecs;
+        float liveOfferRefT, shopOfferRefT, offerModalRefT;
         readonly List<Action> refreshers = new List<Action>();
 
         // U-102 Step (5): Standard Unity IAP / App Store / Google Play SKU mapping (Bundle ID: hitmaker.puzzlecity.cityblast)
@@ -116,6 +116,7 @@ namespace CityBlast
             var d = Iap.Get(pick.id);
             if (d == null) return;
             if (offerModal != null) { offerModal.name = "_oldOffer"; offerModal.gameObject.SetActive(false); Destroy(offerModal.gameObject); offerModal = null; }
+            offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
             if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", d.id }, { "trigger", trigger }, { "level", Save.D.level + 1 }, { "secs_left", pick.secsLeft } });
             Economy.TrackOfferView(d.id, trigger, Save.D.level + 1);
 
@@ -152,6 +153,7 @@ namespace CityBlast
             {
                 AudioMan.I.Sfx("tap", 0.5f);
                 if (Services.Analytics != null) Services.Analytics.Event("offer_close", new Dictionary<string, object> { { "id", d.id }, { "trigger", trigger } });
+                offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
                 if (offerModal != null) { Destroy(offerModal.gameObject); offerModal = null; }
             });
             var cIc = UI.Img("x", closeX.transform, "ui-ic-white-x");
@@ -173,10 +175,15 @@ namespace CityBlast
             {
                 var tm = UI.Txt("tm", panel.transform, "LIMITED TIME · " + FormatCountdown(pick.secsLeft), 13, C.Hex("#B53B08"), true, TextAnchor.MiddleCenter);
                 tm.font = UI.bodyBold; tm.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
+                offerModalTimerTxt = tm;
+                offerModalId = d.id;
+                offerModalSecs = pick.secsLeft;
+                offerModalRefT = Time.realtimeSinceStartup;
             }
 
             var buy = UI.Btn("buyOffer", panel.transform, "ui-btn-green-rect", Store.Price(d.id), 20, () =>
             {
+                offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
                 if (offerModal != null) { Destroy(offerModal.gameObject); offerModal = null; }
                 RequestIapPurchase(d.id, d.name, summary);
             }, Color.white, C.Hex("#135E24"));
@@ -1907,6 +1914,28 @@ namespace CityBlast
             if (shop != null && shop.gameObject.activeSelf) ShowShop();
         }
 
+        // U-147.12: returning from background refreshes daily red dot, Home countdown chip, open Shop, and open offer modal timer
+        public void OnAppResume()
+        {
+            Refresh();
+            if (shop != null && shop.gameObject.activeSelf) ShowShop();
+            if (offerModal != null && offerModalTimerTxt != null && !string.IsNullOrEmpty(offerModalId))
+            {
+                var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
+                if (live.kind == OfferKind.Timed && live.id == offerModalId && live.secsLeft > 0)
+                {
+                    offerModalSecs = live.secsLeft;
+                    offerModalRefT = Time.realtimeSinceStartup;
+                    offerModalTimerTxt.text = "LIMITED TIME · " + FormatCountdown(offerModalSecs);
+                }
+                else
+                {
+                    offerModalSecs = 0;
+                    offerModalTimerTxt.text = "OFFER ENDED";
+                }
+            }
+        }
+
         void LateUpdate()
         {
             if (shopCoins != null && shop != null && shop.gameObject.activeSelf) shopCoins.text = Save.D.coins.ToString("N0");
@@ -1914,12 +1943,20 @@ namespace CityBlast
             if (starterTimerTxt != null && shop != null && shop.gameObject.activeSelf && shopOfferSecs > 0)
             {
                 long rem = shopOfferSecs - (long)(Time.realtimeSinceStartup - shopOfferRefT);
-                starterTimerTxt.text = rem > 0 ? ("ENDS " + FormatCountdown(rem)) : "ENDED";
+                if (rem > 0) starterTimerTxt.text = "ENDS " + FormatCountdown(rem);
+                else { shopOfferSecs = 0; starterTimerTxt.text = "ENDED"; }
             }
             if (offerChipTimerTxt != null && offerChipGo != null && offerChipGo.activeSelf && liveOfferSecs > 0)
             {
                 long rem = liveOfferSecs - (long)(Time.realtimeSinceStartup - liveOfferRefT);
-                offerChipTimerTxt.text = rem > 0 ? FormatCountdown(rem) : "ENDED";
+                if (rem > 0) offerChipTimerTxt.text = FormatCountdown(rem);
+                else { liveOfferSecs = 0; Refresh(); }
+            }
+            if (offerModalTimerTxt != null && offerModal != null && offerModalSecs > 0)
+            {
+                long rem = offerModalSecs - (long)(Time.realtimeSinceStartup - offerModalRefT);
+                if (rem > 0) offerModalTimerTxt.text = "LIMITED TIME · " + FormatCountdown(rem);
+                else { offerModalSecs = 0; offerModalTimerTxt.text = "OFFER ENDED"; Refresh(); }
             }
         }
     }

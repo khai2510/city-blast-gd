@@ -101,7 +101,12 @@ namespace CityBlast
 
         void OnApplicationPause(bool pause)
         {
-            if (!pause && Save.D != null) { GameClock.Read(); Save.Write(); }
+            if (!pause && Save.D != null)
+            {
+                GameClock.Read();
+                Save.Write();
+                if (Screens.I != null) Screens.I.OnAppResume();
+            }
         }
 
         GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
