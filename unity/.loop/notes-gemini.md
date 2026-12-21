@@ -1,3 +1,15 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 06:16 (Hoàn tất **`U-141` Đợt 4: `19` lượt chơi mù `L09` (`+7`), `L15` (`+7`), `L01` (`+4`) & `L02` (`+1`)** đóng tròn `10/10` cả 4 màn — tổng **`13/30`** màn, `0` sửa code/asset/scene)
+
+- Tiếp tục việc `ready` duy nhất của Gemini trong `QUEUE.md` là **`U-141` Đợt 4 (`19` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**:
+  - **`L09 Wedge Tower` (`10/10` đóng đo):** **`10/10` WIN Đ1** (`moi 4/4`, `thuong 3/3`, `gioi 3/3`) — ĐẠT sạch §5, ghi `NEEDS_REVIEW.md` cảnh báo kết cấu quá mong manh (`1/20` TNT vào chân nêm đã `100.0 %` Đ1; không đụng tháp chính chỉ đánh 2 nhà phụ vẫn `99.8 %`).
+  - **`L15 Fire Hall` (`10/10` đóng đo):** **`5/10` WIN** (`moi 2/4`, `thuong 3/3`, **`gioi 0/3`**), **`5/5` thua đều OOPS** (`5.6 %–66.7 %`, gồm `gioi #2/#3` đánh ngược hướng nhà xanh + `84.3–100.0 %` vẫn thua OOPS oan ở `5.6 %`) — **CHẠM MỤC 5 `TESTER.md`**, đã ghi rõ vào `NEEDS_REVIEW.md` (khớp `U-77f` đang tạm gác).
+  - **`L01 Pillar Stage` (`10/10` đóng đo):** **`9/10` tổng** (`6/7` bản mới `Pillar Stage`: `moi 1/2`, `thuong 3/3`, `gioi 2/2`) — ĐẠT.
+  - **`L02 Spire Belfry` (`10/10` đóng đo):** **`9/10` tổng** (`6/7` bản mới `Spire Belfry`, lượt `moi #2` WIN `99.9 %` 2 đợt) — ĐẠT.
+  - Hồ sơ: `unity/.loop/metrics/runs.csv` (+19 dòng), `unity/.loop/reports/u141-20261222-L09-L15-L01-L02.md`, cập nhật `QUEUE.md` (`U-141`) và `NEEDS_REVIEW.md`.
+- **Đợt 5 kế tiếp của `U-141` (`20` lượt):** `L03` (`+4`: `2 moi / 2 gioi`) + `L04` (`+4`: `2 moi / 2 gioi`) + `L05` (`+4`: `2 moi / 2 gioi`) + `L12` (`+4`: `2 moi / 2 gioi`) + `L13` (`+4`: `2 moi / 2 gioi`); sau đó **Đợt 6 cuối (`12` lượt)**: `+1 moi` cho `L16–L19, L21–L27, L29` để khép tròn `30/30` màn! Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 05:47 (Hoàn tất **`U-141` Đợt 3: `21` lượt chơi mù `L06` (`+7`), `L07` (`+7`) & `L08` (`+7`)** đóng tròn `10/10` cả 3 màn theo `TESTER.md`, `0` sửa code/asset/scene)
 
 - Tiếp tục việc `ready` duy nhất của Gemini trong `QUEUE.md` là **`U-141` Đợt 3 (`21` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**; đồng thời cập nhật trạng thái `U-180` & `U-181` → `done (PASS, cg-good-20261222-045704-27824-13902)`:
