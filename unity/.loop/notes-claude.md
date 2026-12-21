@@ -2201,3 +2201,8 @@
 - Rà lại diff `47969d6a` (chỉ đọc mã): không thấy lỗi. `charges` không bị gỡ lẻ trong màn nên nhãn ×N không bị bỏ sót khi danh sách đổi.
 - Không có việc `ready` làm được: `U-127b` chờ Lead viết lại đề bài; `U-100d` chỉ sửa `ProjectSettings/`, chờ Lead/Khai làm tay; `U-83` blocked; `U-98`, `U-146`, `U-157` và lực Wrecking Ball chờ Khai (`NEEDS_REVIEW.md`).
 - Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
+
+## 2026-12-22 00:xx PREP (124): gộp tag tốt mới, không còn việc chuẩn bị được
+- `wt-claude` đi thẳng tới `cg-good-20261222-000743-27824-20106` (art L28, L30 của Gemini), không xung đột. Không sửa file game nào.
+- QUEUE không có việc Claude nào làm được: `U-127b` ghi `ready` nhưng chờ Lead viết lại đề bài; `U-100d` chờ Lead/Khai làm tay; `U-83`, `U-98` blocked; `U-146`, `U-157` và `U-160` (mới, 21/12 23:47) chờ Khai duyệt.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
