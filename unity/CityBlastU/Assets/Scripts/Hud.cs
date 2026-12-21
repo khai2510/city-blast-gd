@@ -27,7 +27,8 @@ namespace CityBlast
         readonly List<Coroutine> fxCoros = new List<Coroutine>();
         UnityEngine.UI.Image meterFillImg, notchImg, flash, vignette, blastImg, blastGlowImg;
         RectTransform blastGlowR;
-        UnityEngine.UI.Text countT;   // U-61a: web #count (3-2-1)
+        UnityEngine.UI.Text countT;   // U-61a / U-136: web #count (3-2-1)
+        public int LastTntLeft { get; private set; }   // U-136(5): read-only remaining TNT for Win praise pill
         RectTransform ffR;            // U-61a: web #ff (fast-forward badge)
         // U-61b: web #hardBan (Hard / Boss banner at the level start), #feelRules .k (the protected-building chip by the
         // meter on Hard / Boss levels), .shield (a damage % tag over each hit protected building), #bRet (the Ball reticle)
@@ -292,11 +293,12 @@ namespace CityBlast
             ffR.gameObject.SetActive(false);
 
             // U-61a / U-77c (web #count): bold 3-2-1 digit under the pause button with strong ink outline & 3->2->1 warm tint
-            countT = UI.Txt("count", band, "", 52, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 5.5f);
+            // U-136(4): Big upper-center 3-2-1 countdown so it reads unmistakably over the building
+            countT = UI.Txt("count", band, "", 76, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 7.5f);
             countT.font = UI.bodyBold;
             countT.raycastTarget = false;
             countT.horizontalOverflow = HorizontalWrapMode.Overflow; countT.verticalOverflow = VerticalWrapMode.Overflow;
-            UI.Place(countT.rectTransform, new Vector2(0, 1), new Vector2(36f, -66f), new Vector2(61f, 58f), new Vector2(0.5f, 1));
+            UI.Place(countT.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(120f, 84f), new Vector2(0.5f, 1f));
 
             BuildU61b(band, isHard, isBoss);
 
@@ -432,6 +434,7 @@ namespace CityBlast
         int lastTnt = -1;
         public void SetTnt(int n)
         {
+            LastTntLeft = Mathf.Max(0, n);
             if (tntN == null) return;
             tntN.text = n.ToString();
             if (lastTnt >= 0 && n != lastTnt) UI.Bump(tntCard, 1.16f);
