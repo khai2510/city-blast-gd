@@ -1965,16 +1965,36 @@ namespace CityBlast
                 string pgLine = canBreak ? ("Break it: get " + piggy.ToString("N0") + " coins") : (piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0") + " Coins saved");
                 var pgSub = UI.Txt("sub", pgInfo, pgLine, 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); pgSub.font = UI.bodyBold; pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
+                // U-181(1): Show "2,850 / 5,000" inside the bar, add 1,500 unlock threshold tick, and use "OPEN NOW" badge instead of "READY"
                 var pgBarWrap = UI.Node("barWrap", pgInfo);
-                pgBarWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+                pgBarWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
                 var pgTrk = UI.Img("trk", pgBarWrap, "ui-bar-track-dark"); UI.Stretch(pgTrk.rectTransform);
                 var pgFill = UI.Img("fl", pgTrk.transform, "ui-bar-fill-white", canBreak ? C.Hex("#26E09B") : C.Gold);
                 var pgFr = pgFill.rectTransform; pgFr.anchorMin = Vector2.zero; pgFr.anchorMax = new Vector2(Mathf.Clamp01((float)piggy / Economy.PiggyCap), 1f);
                 pgFr.offsetMin = new Vector2(3, 3); pgFr.offsetMax = new Vector2(-3, -3);
 
+                // Vertical threshold tick at Economy.PiggyMin (1,500 / 5,000 = 30%)
+                float minFrac = Mathf.Clamp01((float)Economy.PiggyMin / Economy.PiggyCap);
+                var tickShadow = UI.Rect("minTickSh", pgTrk.transform, new Color(0.06f, 0.10f, 0.18f, 0.72f));
+                tickShadow.raycastTarget = false;
+                var tsR = tickShadow.rectTransform;
+                tsR.anchorMin = new Vector2(minFrac, 0f); tsR.anchorMax = new Vector2(minFrac, 1f);
+                tsR.pivot = new Vector2(0.5f, 0.5f); tsR.sizeDelta = new Vector2(4f, -4f); tsR.anchoredPosition = Vector2.zero;
+                var tickLine = UI.Rect("minTick", pgTrk.transform, new Color(1f, 0.98f, 0.88f, 0.96f));
+                tickLine.raycastTarget = false;
+                var tlR = tickLine.rectTransform;
+                tlR.anchorMin = new Vector2(minFrac, 0f); tlR.anchorMax = new Vector2(minFrac, 1f);
+                tlR.pivot = new Vector2(0.5f, 0.5f); tlR.sizeDelta = new Vector2(2f, -4f); tlR.anchoredPosition = Vector2.zero;
+
+                var pgBarTxt = UI.Txt("barTxt", pgTrk.transform, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), 11, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#141E30"), 1.8f);
+                pgBarTxt.font = UI.bodyBold;
+                pgBarTxt.raycastTarget = false;
+                pgBarTxt.resizeTextForBestFit = true; pgBarTxt.resizeTextMinSize = 9; pgBarTxt.resizeTextMaxSize = 11;
+                UI.Stretch(pgBarTxt.rectTransform, 6f, 1f, 6f, 1f);
+
                 if (canBreak)
                 {
-                    ShopBadge(pgCard.transform, piggy >= Economy.PiggyCap ? "FULL!" : "READY");
+                    ShopBadge(pgCard.transform, piggy >= Economy.PiggyCap ? "FULL!" : "OPEN NOW");
                     ShopPriceButton(pgIn, "buyPiggy", Store.Price(Iap.Piggy.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(Iap.Piggy.id, "Piggy Bank", "Break bank for +" + SyncPiggyBank().ToString("N0") + " saved Coins!"));
                 }
                 else

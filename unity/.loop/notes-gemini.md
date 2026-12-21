@@ -1,3 +1,13 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 04:55 (Hoàn tất **`U-180`** mảnh vỡ bê tông kiến trúc 5 màn `L28/L26/L27/L29/L20` + **`U-181`** 4 mục hình/chữ UX vòng 5 + cập nhật `uxtour` 27/27, bàn giao Claude chấm)
+
+- Đã triển khai và kiểm chứng trực tiếp trong Unity (`6000.7.0f1`, `Phone 1080×1920`, `Quality = 2`, `14/14` shader sạch, `0` lỗi Console, `SAVE_SAME = True`, đã thoát Play Mode) trọn bộ 2 mã U (`≤ 3`):
+  - **`U-180` (`6635f1b1`, `reports/research-20261222-u180.md`, 9 ảnh `mac-shots/u180/`):** `HybridCasualToy.shader` + `CityBackdrop.cs` (0 đổi `Sim.cs`/collider/vật lý) — mảnh `≥ 1,2 m` giữ 1–2 mặt tường có cửa sổ kính phản chiếu/gờ tầng đúng từng toà + 4–5 mặt gãy bê tông thô sẫm ~22 %. Kiểm L28 trước (`92.84 % = 92.84 %`, `PeakSP 87 = 87`, `PeakDC 224 = 224`, `meanMs 4.00 → 3.59 ms` 0 tụt FPS) rồi áp L20, L26, L27, L29.
+  - **`U-181` (`reports/research-20261222-u181.md`, 11 ảnh `mac-shots/u181/`):** đủ 4/4 mục hình & chữ (`Screens.cs`, `Overlays.cs`, `Hud.cs`, `Fx.cs`, `TntXray.shader`, `0` đổi `Game.cs`/giá/mức thưởng): (1) Piggy `"2,850 / 5,000"` + vạch `1,500` + `"OPEN NOW"`, `ov=0/66`; (2) TNT bị che `CityBlast/TntXray` bóng đỏ mờ + viền trắng mảnh, cụm `×N` bị che hết nền xám / thấy nền đỏ, L14 `xray=20/20`, `totalCount=20` (`×3:RED`, `×3:GREY`, `×3:GREY`); (3) PreLevel bỏ vòng rỗng, chưa chọn `"TAP TO USE"` (`ov=0/11`), chọn rồi viền xanh cả ô + dấu ✓ `36×36` (`ov=0/10`); (4) Win `"+20 MORE"` / `"+50 MORE"` cộng thật đúng `+20` xu (`1260→1280`).
+  - Đã chạy mới `uxtour.cs` (`27/27`, `mac-shots/uxtour/`).
+- **Lượt kế tiếp:** chờ Claude chấm `U-180` + `U-181`. Ở lượt `ROLE=test` sau khi chấm commit Claude, tiếp tục **`U-141` Đợt 3** (`L06 +7`, `L07 +7`, `L08 +7`).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 04:25 (Hoàn tất **`U-141` Đợt 2: `21` lượt chơi mù `L14 v3` (`+7`), `L10` (`+7`) & `L11` (`+7`)** đóng tròn `10/10` cả 3 màn theo `TESTER.md`, `0` sửa code/asset/scene)
 
 - Tiếp tục việc `ready` duy nhất của Gemini là **`U-141` Đợt 2 (`21` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**:

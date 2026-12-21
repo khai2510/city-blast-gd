@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 namespace CityBlast
 {
@@ -19,8 +20,11 @@ namespace CityBlast
     public class Fx : MonoBehaviour
     {
         public static Fx I;
+        public static readonly List<Transform> LiveTntRoots = new List<Transform>();
+        readonly List<GameObject> tmpSceneRoots = new List<GameObject>(48);
+        Material tntXrayGhostMat;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { I = null; }
+        static void ResetStatics() { I = null; LiveTntRoots.Clear(); }
 
         public bool reduceMotion;
 
@@ -1367,6 +1371,45 @@ namespace CityBlast
                 var d = Random.onUnitSphere; d.y = Mathf.Abs(d.y) + 0.3f;
                 Emit(sparks, pos, d.normalized * Random.Range(3f, 6.5f), Random.Range(0.12f, 0.2f), Random.Range(0.22f, 0.34f), FireGold);
             }
+            SyncTntXrayGhosts();
+        }
+
+        // U-181(2): Upgrade Game.cs placeholder TNT ghost quads ("TNT/art/ghost") to CityBlast/TntXray (soft red fill + crisp thin white outline) and track live TNT roots for Hud occlusion badges
+        public void SyncTntXrayGhosts()
+        {
+            if (tntXrayGhostMat == null)
+            {
+                var sh = Shader.Find("CityBlast/TntXray");
+                var tex = Resources.Load<Texture2D>("Charges/tnt");
+                if (sh != null && tex != null)
+                {
+                    tntXrayGhostMat = new Material(sh) { mainTexture = tex, renderQueue = 3049 };
+                    tntXrayGhostMat.SetFloat("_XrayStrength", 1f);
+                    tntXrayGhostMat.SetFloat("_VisibleStrength", 0f);
+                }
+            }
+            LiveTntRoots.Clear();
+            var sc = SceneManager.GetActiveScene();
+            if (!sc.IsValid()) return;
+            tmpSceneRoots.Clear();
+            sc.GetRootGameObjects(tmpSceneRoots);
+            for (int i = 0; i < tmpSceneRoots.Count; i++)
+            {
+                var go = tmpSceneRoots[i];
+                if (go == null || !go.activeInHierarchy || go.name != "TNT") continue;
+                LiveTntRoots.Add(go.transform);
+                if (tntXrayGhostMat != null)
+                {
+                    var art = go.transform.Find("art");
+                    var ghost = art != null ? art.Find("ghost") : null;
+                    if (ghost != null)
+                    {
+                        var gr = ghost.GetComponent<MeshRenderer>();
+                        if (gr != null && gr.sharedMaterial != tntXrayGhostMat)
+                            gr.sharedMaterial = tntXrayGhostMat;
+                    }
+                }
+            }
         }
 
         public void Blast(Vector3 o, float R, int waveN, Color smokeTint)
@@ -1839,6 +1882,7 @@ namespace CityBlast
             breakWinN = 0;
             windowGlassWinN = 0;
             windowBlocks.Clear();
+            LiveTntRoots.Clear();
             landPts.Clear();
             landThudT = -9f;
             lightIntensity = 0f;
@@ -1856,6 +1900,8 @@ namespace CityBlast
             for (int s = 0; s < ShapeCount; s++)
                 if (debrisMeshes[s] != null) Destroy(debrisMeshes[s]);
             if (debrisMat != null) Destroy(debrisMat);
+            if (tntXrayGhostMat != null) { Destroy(tntXrayGhostMat); tntXrayGhostMat = null; }
+            LiveTntRoots.Clear();
         }
     }
 }

@@ -4,9 +4,9 @@ Shader "CityBlast/TntXray"
     {
         _MainTex ("TNT Sprite (RGBA)", 2D) = "white" {}
         _Color ("Visible Tint", Color) = (1, 1, 1, 1)
-        _XrayColor ("Occluded Fill (Light Red, 40-60% Alpha)", Color) = (1.0, 0.22, 0.28, 0.50)
-        _XrayRimColor ("Occluded Rim Outline", Color) = (1.0, 0.94, 0.94, 0.60)
-        _XrayRimPx ("Outline Width (Screen Px)", Range(1.0, 8.0)) = 2.6
+        _XrayColor ("Occluded Fill (Light Red, 40-60% Alpha)", Color) = (1.0, 0.26, 0.24, 0.48)
+        _XrayRimColor ("Occluded Rim Outline", Color) = (1.0, 1.0, 1.0, 0.92)
+        _XrayRimPx ("Outline Width (Screen Px)", Range(1.0, 8.0)) = 2.0
         _DetailMix ("Silhouette Detail Subtlety", Range(0.0, 1.0)) = 0.55
         _PulseAmp ("Breath Pulse Amplitude", Range(0.0, 0.15)) = 0.04
         _PulseSpeed ("Breath Pulse Speed", Range(0.0, 8.0)) = 3.0
@@ -127,11 +127,13 @@ Shader "CityBlast/TntXray"
                 half shade = lerp(1.0h, 0.48h + 0.60h * bodyVal, _DetailMix);
                 half pulse = 1.0h + sin(_Time.y * _PulseSpeed) * _PulseAmp;
 
-                // Keep soft red tint readable even over saturated green domes (avoid muddy brown) while staying strictly 40-60% alpha
+                // U-181(2): Keep interior fill soft translucent red (~48% alpha) while thin white rim outline pops crisply over brick & windows
                 fixed3 fillRgb = saturate(_XrayColor.rgb * shade);
                 fixed3 rgb = lerp(fillRgb, _XrayRimColor.rgb, rim);
-                half alpha = lerp((half)_XrayColor.a, (half)_XrayRimColor.a, rim) * (half)tex.a * (half)i.color.a * xrayOn * pulse;
-                alpha = saturate(min(alpha, 0.60h));
+                half fillA = min((half)_XrayColor.a * pulse, 0.56h);
+                half rimA = min((half)_XrayRimColor.a, 0.94h);
+                half alpha = lerp(fillA, rimA, rim) * (half)tex.a * (half)i.color.a * xrayOn;
+                alpha = saturate(alpha);
                 return fixed4(rgb, alpha);
             }
             ENDCG
