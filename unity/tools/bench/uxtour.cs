@@ -1,5 +1,5 @@
 // U-134 UX tour: the BODY of an MCP execute_code call, started in EDIT mode (it enters and leaves Play by itself). Not in Assets. Ran 21/12.
-// 25 screens at 1320x2868 -> unity/mac-shots/uxtour/NN-name.jpg (half size, <= 500 KB) + index.md. Progress / result: /tmp/cbm/uxtour.txt, last line DONE or ERR.
+// 26 screens at 1320x2868 -> unity/mac-shots/uxtour/NN-name.jpg (half size, <= 500 KB) + index.md. Progress / result: /tmp/cbm/uxtour.txt, last line DONE or ERR.
 // Quality level 2 (what the phones run). iPhone safe area (62 pt top, 34 pt bottom) is put on the UI columns only: the 3D framing and the toasts do not know it.
 // The player's save is swapped for made-up ones and put back byte for byte; until then it is also in /tmp/cbm/uxtour-save.txt. Old pictures are only replaced by a full set.
 if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return "leave Play / wait for the compile first";
@@ -49,10 +49,11 @@ Func<bool> idle = () => !(bool)fBusy.GetValue(CityBlast.App.I);
 // ---- the tour: do, wait until (or null), then `sec` later the picture `name` (null = none), what it shows
 var A = new List<Action>(); var C = new List<Func<bool>>(); var T = new List<float>(); var N = new List<string>(); var X = new List<string>();
 Action<Action, Func<bool>, float, string, string> S = (a, c, t, n, x) => { A.Add(a); C.Add(c); T.Add(t); N.Add(n); X.Add(x); };
-S(null, () => CityBlast.App.I != null && CityBlast.Screens.I != null && CityBlast.Screens.I.HomeVisible && !up("studio"), 0.8f, "01-home", "Home, màn kế là L14 (Hard)");
+S(null, () => CityBlast.App.I != null && CityBlast.Screens.I != null && CityBlast.Screens.I.HomeVisible && !up("studio"), 0.8f, "00-home-offer", "Home vừa mở, gói tự chào");
+S(() => drop("offerModal"), null, 0.3f, "01-home", "Home, màn kế là L14 (Hard)");
 S(() => typeof(CityBlast.Screens).GetMethod("OnDailyTap", F).Invoke(CityBlast.Screens.I, null), null, 0.4f, "02-daily-gift", "Vừa bấm DAILY (+100)");
-S(() => typeof(CityBlast.Screens).GetMethod("OnChestTap", F).Invoke(CityBlast.Screens.I, null), null, 0.4f, "03-chest", "Vừa bấm CHEST ở Home");
-S(null, null, 1.8f, null, null);   // the toast goes away
+S(() => { drop("dailyModal"); typeof(CityBlast.Screens).GetMethod("OnChestTap", F).Invoke(CityBlast.Screens.I, null); }, null, 0.4f, "03-chest", "Vừa bấm CHEST ở Home");
+S(() => { drop("dailyModal"); drop("offerModal"); }, null, 1.8f, null, null);   // the toast goes away
 S(() => CityBlast.App.I.PlayLevel(13), () => up("prelevel"), 0.8f, "04-before-hard", "Trước màn Hard L14, có Ball");
 S(() => click("prelevel", "closeX"), () => idle() && !up("prelevel"), 0f, null, null);
 S(() => { use(mk(19, 1240, 2, "wreck net", null)); CityBlast.App.I.PlayLevel(19); }, () => up("prelevel"), 0.8f, "05-before-boss", "Trước màn Boss L20, có Ball + Net");
@@ -121,6 +122,7 @@ cb = () => { try {
   EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate(); Application.runInBackground = true;
   if (CityBlast.UI.root != null) foreach (var c in CityBlast.UI.root.GetComponentsInChildren<CityBlast.SafeColumnFitter>()) { var r = (RectTransform)c.transform;
     if (r.anchorMax.y > 0.999f) { r.anchorMin = new Vector2(r.anchorMin.x, (float)BOT / H); r.anchorMax = new Vector2(r.anchorMax.x, 1f - (float)TOP / H); } }
+  if (step > 4) { drop("dailyModal"); drop("offerModal"); }
   if (step < 0) { step = 0; t0 = now(); if (A[0] != null) A[0](); return; }
   if (tOk < 0) { if (C[step] == null || C[step]()) tOk = now(); else if (now() - t0 > 30) throw new Exception("step " + step + " (" + N[step] + ") never came up"); else return; }
   if (now() - tOk < T[step]) return;

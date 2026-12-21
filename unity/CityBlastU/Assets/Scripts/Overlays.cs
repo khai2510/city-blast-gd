@@ -954,7 +954,7 @@ namespace CityBlast
                     offerPage = Mathf.Clamp(offerPage, 0, activeOfferIds.Length - 1);
                     var fo = Iap.Get(activeOfferIds[offerPage]) ?? Iap.FailOffer;
                     bool ballOk = Boosters.Unlocked("wreck");
-                    string rewSummary = "Free +" + addTnt + " TNT for this level!"
+                    string rewSummary = "+" + addTnt + " TNT for this level!"
                         + (fo.coins > 0 ? " + " + fo.coins.ToString("N0") + " Coins" : "")
                         + (fo.ball > 0 && ballOk ? " + " + fo.ball + " Ball" : "")
                         + (fo.boosterEach > 0 ? " + " + fo.boosterEach + "× Boosters" : "");
@@ -984,7 +984,7 @@ namespace CityBlast
                     var foSub = UI.Txt("s", info, string.IsNullOrEmpty(subLine) ? "For this level!" : subLine, 12, C.Hex("#9B4B04"), true, TextAnchor.MiddleLeft);
                     foSub.font = UI.bodyBold; foSub.resizeTextForBestFit = true; foSub.resizeTextMinSize = 10; foSub.resizeTextMaxSize = 12;
                     foSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
-                    var foScope = UI.Txt("sc", info, "Free +" + addTnt + " TNT for this level!", 11, C.Hex("#4A5D82"), true, TextAnchor.MiddleLeft);
+                    var foScope = UI.Txt("sc", info, "Keep playing this level!", 11, C.Hex("#4A5D82"), true, TextAnchor.MiddleLeft);
                     foScope.font = UI.bodyBold; foScope.gameObject.AddComponent<LayoutElement>().preferredHeight = 14f;
 
                     var foBtn = UI.Btn("rescueOffer", bIn, "ui-btn-green-rect", null, 0, () =>
