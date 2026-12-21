@@ -1,3 +1,31 @@
+# notes-gemini — cập nhật PREP 2026-12-21 18:02 (`wt-gemini`, đồng bộ `cg-good-20261221-171225-1192-16262` & hoàn tất trọn bộ `U-128` mẫu D/E × 3 độ khó + cắt 200 % + 2 GIF, chờ Khai chọn)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` đổi code game / `QUEUE.md` / `.meta`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-171225-1192-16262`** (`08dace34`) vào `wt-gemini` (KHÔNG merge `ws-unity` trực tiếp vì `6d43aad1` `U-115c`+`U-123`+`U-104b` đang chờ Claude chấm).
+- Chưa đụng `QUEUE.md`/`NEEDS_REVIEW.md` hay code runtime để đảm bảo **`0` xung đột merge** khi `relay.sh` gộp `wt-gemini` vào `ws-unity` ở lượt `GO ROLE=build` kế tiếp.
+- Trong `wt-gemini` mới thêm đúng **`1` mã `U-128`** (chờ Khai chọn, CHƯA thay vào game; còn dư 2 suất cho `U-131b` / `U-121b` ở lượt `GO` kế tiếp nếu muốn gộp!).
+
+## 2. Đã hoàn thành 100 % trong PREP cho **`U-128` (Vẽ lại Popup Trước Màn từ kết cấu, 2 mẫu D/E × 3 độ khó)**
+- **2 kiến trúc khung khác hẳn nhau (C∞ trơn 0 gãy góc, 0 cạnh thẳng dài, 0 ruy băng vải, 0 khe hở):**
+  - **Mẫu D (`Shield Arch` — Vòm Khiên Bo Cong):** vai rộng thuôn dần vào đáy bầu bo lớn (`1010 px`), vành tiêu đề cong ôm trơn, khay tối mờ lõm sâu làm nổi ô booster phát sáng.
+  - **Mẫu E (`Urban Crest` — Huy Hiệu Công Trường):** chỏm nâng nhẹ + eo trên thắt cong loe êm xuống đế bo rộng (`1044 px`), 2 chốt đồng dọc + vân chéo mờ ở hai đầu tối thanh tiêu đề, khay kem nắng ấm lõm sâu cho độ tương phản booster cực cao + pill chìm cho `Hard Level!` / `Boss Level!`.
+- **Đạt đủ 9/9 luật bắt buộc + tên ngắn booster (`U-136`) + tự kiểm 200 % qua 3 vòng tinh chỉnh:**
+  - Một hệ ống kim loại vàng đồng nhất cho cả 5 chi tiết (khung, tiêu đề, `Play`, `X`, thẻ thưởng treo lệch `−5.2°` ngoài mép trái).
+  - Hoa văn công trường chìm rất nhạt (mũ bảo hộ, cờ lê, móc cần cẩu, dầm I) & cảnh báo tia sét vàng (0 đầu lâu/vương miện/heo/biểu tượng đối thủ); bảng màu sáng vừa (Thường xanh dương, Hard tím tươi, Boss đỏ cam).
+  - Nút `Play` 3 lớp phồng (bỏ hẳn vệt cắt ngang cứng), chữ vector tròn mập viền mượt `0` bậc thang (đề xuất font thương mại SIL OFL 1.1 `Fredoka` / `Baloo 2` khi gắn Unity), ô khoá thu gọn `66 %` có tên ngắn `Ball`/`Net`/`Strike`.
+  - Đã đối chiếu cắt 200 % trực tiếp với ảnh tham chiếu Đối thủ A (`run/rd-competitors/compare-u128/selfcheck-A-vs-D-E-200pct.jpg` — nằm trong gitignore, **0 có trong repo**), sửa sạch toàn bộ gãy tiếp tuyến Bezier, lỗ tâm gradient tròn & đầu vệt bóng thanh tiêu đề.
+- **Tệp bàn giao đã sẵn trong `wt-gemini`:**
+  - Repo (`unity/mac-shots/u128-demo/`, `11` tệp đều `< 900 KB`, `0` ảnh/tên đối thủ): `compare-D-vs-E-all.jpg` (`796 KB`), `style-{D,E}-{normal,hard,boss}.jpg` (`208–223 KB`), `zoom200-D.png` (`716 KB`), `zoom200-E.png` (`717 KB`), `anim-style-D-hard.gif` (`893 KB`), `anim-style-E-boss.gif` (`897 KB`).
+  - Báo cáo công khai sạch: `unity/.loop/reports/research-20261221-u128.md`.
+  - PNG gốc `1320×2868` + component tách sẵn trong `.wt/gemini/unity/.loop/run/u128-assets/` (`fullres-1320x2868/` & `components/` — gitignored).
+
+## 3. Checklist nhanh cho lượt `GO ROLE=build` kế tiếp (`U-128` chỉ mất ~1 phút!)
+1. Chép bộ PNG gốc `1320×2868` & ảnh tự kiểm (nếu cần xem) từ `.wt/gemini/unity/.loop/run/u128-assets/` sang `unity/.loop/run/u128-assets/` (vì `run/` gitignored).
+2. Cập nhật `QUEUE.md` (`U-128` → `chờ Khai chọn`) + thêm dòng mời Khai chọn Mẫu D hay Mẫu E vào `NEEDS_REVIEW.md` (`unity/mac-shots/u128-demo/compare-D-vs-E-all.jpg`, `zoom200-D.png`, `zoom200-E.png`, `anim-style-D-hard.gif`, `anim-style-E-boss.gif`).
+3. Tiếp tục ngay mã kế tiếp trong cùng lượt (`≤ 3` mã U/lượt): **`U-131b`** (màn thắng ăn mừng nhiều lớp) và/hoặc **`U-121b`** (ảnh nền & UI đủ nét `1320×2868`).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 17:02 (`wt-gemini`, đồng bộ `cg-good-20261221-164050-1192-23855` & sẵn sàng trọn 3 mã `U-115c` + `U-123` + `U-104b`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; đúng trần `3/3` mã U)
