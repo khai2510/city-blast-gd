@@ -564,6 +564,9 @@ namespace CityBlast
             logoImg.raycastTarget = false;
             UI.Place(logoImg.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -1), new Vector2(340, 178), new Vector2(0.5f, 0.5f));
             urbanAnim.Build(logoImg.rectTransform);
+            // U-131c batch 1: gentle living float on the Home logo stage
+            var logoFloat = logoImg.gameObject.AddComponent<UIIdleFloat>();
+            logoFloat.amplitude = 3.2f; logoFloat.period = 3.4f;
 
             // ---------------- SIDE RAIL BUTTONS (Removed duplicate TASKS / fake permanent red dot! Dynamic dot ONLY on unclaimed DAILY!) ----------------
             HomeSideSquare(col, "CHEST", "ic-chest", new Vector2(0, 0.60f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: OnChestTap, out _);
@@ -583,10 +586,14 @@ namespace CityBlast
             // ---------------- PRIMARY CTA: Notched Golden "PLAY" Ribbon Tab + Pill-Rounded Glossy Green-Gold "LEVEL N" (Optical lift +3px!) ----------------
             var playWrap = UI.Node("playWrap", col);
             UI.Place(playWrap, new Vector2(0.5f, 0), new Vector2(0, 118), new Vector2(262, 98), new Vector2(0.5f, 0));
+            // U-131c batch 1: Home PLAY CTA breathing + press spring + diagonal sheen + instant non-blocking scene transition!
+            playWrap.gameObject.AddComponent<UIBreathe>();
 
-            var playBtn = UI.Btn("play", playWrap, "ui-btn-play-green", null, 0, () => { Services.Haptics.Play("play_tap"); App.I.PlayLevel(Save.D.level); });   // U-109: web hg("play", "play_tap")
+            var playBtn = UI.Btn("play", playWrap, "ui-btn-play-green", null, 0, () => { Services.Haptics.Play("play_tap"); Motion.FlashTransition(); App.I.PlayLevel(Save.D.level); });   // U-109 / U-131c
             playImg = playBtn.targetGraphic as UnityEngine.UI.Image;
             UI.Place((RectTransform)playBtn.transform, new Vector2(0.5f, 0), Vector2.zero, new Vector2(256, 80), new Vector2(0.5f, 0));
+            playBtn.gameObject.AddComponent<UIPressSpring>();
+            UISheenSweep.Attach(playBtn.transform, 8f, 46f, 200f);
 
             playLevelTxt = UI.Txt("lvl", playBtn.transform, "LEVEL 1", 34, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 3.8f);
             playLevelTxt.font = UI.bodyBold;

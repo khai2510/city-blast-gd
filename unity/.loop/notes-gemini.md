@@ -1,3 +1,40 @@
+# notes-gemini — cập nhật Solo ART Phiên 2 (2026-12-21 19:35, `wt-gemini` — đã xong toàn bộ 7/7 việc của `art.md`, mọi code C# đều `TYPECHECK OK`, **chưa kiểm trong Unity**)
+
+## Tóm tắt đã hoàn thành trong Phiên 2 (`0` Unity MCP, `0` push/reset/stash, `0` chạm `Packages/`/`ProjectSettings/`)
+1. **`U-125a` Rương v2 (sửa theo Lead 19:06, commit `49a29725`):**
+   - Vẽ lại rương công trường thép sơn xanh + đồng bóng 3D (hết nét vector phẳng/viền đen dày, cùng chất với U-120 booster & `ic-chest.png`).
+   - Xuất đủ **4 lớp RGBA 512×512 rời** kèm `.meta` vào `Assets/Resources/UI/chest-steel-{body,lid,glow,coins}.png` và bản xem `unity/mac-shots/u125/layers-v2/`.
+   - Giữ bản cũ, xuất bộ `-v2` dùng đúng font game (`BebasNeue` / `Barlow-ExtraBold` / `Barlow-Medium`) + khung U-128: `chest-states-and-flow-v2.jpg`, `home-chest-popup-1320x2868-v2.jpg`, `anim-chest-progress-and-open-v2.gif` (4 trạng thái, 5 vạch sao, 3 lần chạm).
+2. **`U-139` OOPS v2 & `U-120b` màn thua v2 (sửa đủ (a)–(e), commit `8e4dd004`):**
+   - Đúng font game (`BebasNeue` / `Barlow`) & nút game (`ui-btn-green-rect`, `ui-btn-gold-rect`, `ui-btn-sq-navy`, `ui-pill-cream`), bỏ khoảng trống dư (thẻ ôm sát nội dung), **chỉ còn 1 bộ HUD** (không đè Pause / Coin / % bar / dock BLAST).
+   - `U-139` tách rõ **2 bản trước L19** (không có nút Net, câu `"Tip it away from the blue building."`) và **từ L19+** (có `USE SAFETY NET`, câu `"Raise the Safety Net first."`): `unity/mac-shots/u139/{compare-old-A-B-v2,crop-100pct-text-v2,option-A-preL19-1320x2868-v2,option-A-L19plus-1320x2868-v2,option-B-preL19-1320x2868-v2,option-B-L19plus-1320x2868-v2}.jpg`.
+   - `U-120b` màn thua v2 (`unity/mac-shots/u120b-demo/02-lose-offer-compare-old-A-B-v2.jpg`): 1 bộ HUD, đúng font/nút game, **thêm lại nút quảng cáo `"FREE +3 TNT"`** + banner `KEEP PLAYING PACK` (`+3 TNT`, `1,500 Coins`, `1 Ball`, `$4.99`) minh hoạ 3D mới.
+3. **`U-140` đưa icon vào project (commit `c2d552ac`, `TYPECHECK OK`):**
+   - Chép `icon-1024.png` (8-bit RGB24, 0 alpha) vào `Assets/AppIcon/CityBlastAppIcon.png` + `.meta` không nén, `alphaUsage: 0`.
+   - Bổ sung rule `IsAppIcon` + menu `CityBlast/U-140 Apply App Icon (iOS & Android)` vào `Assets/Editor/CityBlastAssetPipeline.cs` (chưa chạm `ProjectSettings/` trực tiếp khi không mở Unity).
+4. **`U-131b` màn thắng ăn mừng nhiều lớp (commit `53ea0bdf`, `TYPECHECK OK`):**
+   - Sửa phần nhìn `Overlays.Cleared`: từng chữ `"CLEARED!"` đập xuống co giãn, pháo giấy đợt 1 nằm SAU chữ (`winBackFx`), cần cẩu + mũ công trường tung 2 bên, xu bay cong lên ví, thanh rương 5 mốc sao sáng lên, nút `×2` + `NEXT LEVEL` vào lần lượt + thở nhẹ, chạm nền bỏ qua ngay (`≤ 0.85 s`), tôn trọng Reduce Motion, `+0 MB` asset.
+   - Bàn giao `unity/mac-shots/u131b/{compare-before-after-all.jpg,after-normal-win.gif,after-hard-win.gif,after-boss-win.gif}`.
+5. **`U-121b` ảnh nền & UI đủ nét cho 1320×2868 (commit `0cef9d9e`, `TYPECHECK OK`):**
+   - Sinh lại thuần toán học/SDF (0 nội suy upscale) **14 asset UI**: `ui-shop-bg.png` (`1320×2868`) + 13 sprite 9-slice 2× với `spritePixelsPerUnit = 200` & biên ×2 trong `.meta` + `CityBlastAssetPipeline.cs` để không lệch bố cục; nâng import `la-skyline`/`la-sand`/`tx-*` lên mipmap + trilinear + aniso 4 (`la-skyline` không nén, giữ nguyên tranh vẽ tay không giảm chất lượng).
+   - Bàn giao `unity/mac-shots/u121b/{audit-table-u121b.md,compare-100pct-before-after.jpg}`.
+6. **`U-136` sửa hình UX vòng 1 (commit `f4c0e2cd`, `TYPECHECK OK`):**
+   - (2) Thay `Assets/Resources/UI/card-keep.png` (`512×512`) đúng nhà xanh mái bằng chữ H + khiên vàng; (4) `Hud.cs` đưa đếm ngược 3-2-1 ra giữa phía trên cỡ `76 pt`; (5) `Overlays.Cleared` đổi pill lặp số thành `"97% DOWN · N TNT LEFT"` (chỉ khen, không cộng xu); (6) `Screens.cs` đổi Piggy Bank sang `ic-coin-stack` và bỏ nhãn sai `POPULAR`/`BEST VALUE` ở Demolition/Mega; (7)+(8) `NewCardArt` dùng đúng `ic-ball`/`ic-net`/`ic-sky` và `PreLevel` thêm tên ngắn `Ball`/`Net`/`Strike` + vòng vàng + dấu tick xanh + phóng `1.07×` khi chọn.
+   - **Lưu ý mục (1) gộp TNT `< 24 px` có badge `"×N"`:** nằm trong `Game.cs` (vùng gameplay của Claude), chưa sửa ở lượt ART — cần giao Claude làm ở `Game.cs`.
+   - Bàn giao `unity/mac-shots/u136/u136-before-after-summary.jpg`.
+7. **`U-131c` đợt 1 (Home + PreLevel + bộ nhịp chung `UIKit.Motion`, `TYPECHECK OK`):**
+   - Thêm `Motion`, `UIBreathe`, `UIIdleFloat`, `UIPressSpring`, `UISheenSweep`, `Motion.FlashTransition()` (≤ 0.26 s, không chặn thao tác, tắt sạch khi Reduce Motion) vào `UIKit.cs`.
+   - Gắn lên Home (`Screens.cs`: logo nổi nhẹ, nút `PLAY` thở + lún lò xo + vệt sáng chéo + chuyển cảnh mềm) & PreLevel (`Overlays.cs`: bật nảy `OutBack 0.28 s` + nút `PLAY` thở + vệt sáng).
+   - Bàn giao `unity/mac-shots/u131c/u131c-batch1-home-prelevel.gif`.
+
+## Cần kiểm trong Unity (tất cả thay đổi code/asset trên đều **chưa kiểm trong Unity**)
+1. `refresh_unity` → kiểm Console `0` lỗi / `0` cảnh báo.
+2. Chạy menu `CityBlast/U-140 Apply App Icon (iOS & Android)` → kiểm Player Settings (Default/iOS/Android) trỏ `Assets/AppIcon/CityBlastAppIcon.png` không nén, không alpha.
+3. Chạy menu `CityBlast/Reimport All Assets` → mở `1320×2868` kiểm Home, Shop (`ui-shop-bg` 1320×2868, Piggy `ic-coin-stack`, bỏ badge sai ở Demolition/Mega), PreLevel (tên ngắn `Ball`/`Net`/`Strike`, tick xanh khi chọn, bật nảy `OutBack`, không lệch góc 9-slice PPU=200).
+4. Vào chơi L14 (Hard) & L30 (Boss): kiểm đếm ngược `3-2-1` to ở giữa-trên, thắng kiểm màn `U-131b` (từng chữ `CLEARED!`, pháo giấy sau chữ, pill `"97% DOWN · N TNT LEFT"`, 5 mốc rương sáng, chạm bỏ qua & `NEXT LEVEL` bấm được ≤ 1.2 s, Reduce Motion tĩnh gọn, fps ≥ 55) và hồi quy L1–5 P+B không đổi.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 18:02 (`wt-gemini`, đồng bộ `cg-good-20261221-171225-1192-16262` & hoàn tất trọn bộ `U-128` mẫu D/E × 3 độ khó + cắt 200 % + 2 GIF, chờ Khai chọn)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` đổi code game / `QUEUE.md` / `.meta`)

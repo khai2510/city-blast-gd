@@ -1372,7 +1372,10 @@ namespace CityBlast
             UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(230, 58));
 
             AudioMan.I.Sting("new");
-            yield return UI.Tween(0.3f, x => { if (card != null) card.transform.localScale = Vector3.one * UI.PopIn(x); });
+            // U-131c batch 1: elastic bounce-in using shared Motion.PopIn (0.28 s) & Motion.OutBack
+            if (!Save.D.rm)
+                yield return UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.80f, 1.0f, Motion.OutBack(x)); });
+            else if (card != null) card.transform.localScale = Vector3.one;
             while (!done) yield return null;
             UnityEngine.Object.Destroy(r.gameObject);
             yield return new WaitForSecondsRealtime(0.45f);
@@ -1435,7 +1438,10 @@ namespace CityBlast
             UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 58));
 
             AudioMan.I.Sting("unlock"); Services.Haptics.Play("unlock_card");
-            yield return UI.Tween(0.3f, x => { if (card != null) card.transform.localScale = Vector3.one * UI.PopIn(x); });
+            // U-131c batch 1: elastic bounce-in using shared Motion.PopIn (0.28 s) & Motion.OutBack
+            if (!Save.D.rm)
+                yield return UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.80f, 1.0f, Motion.OutBack(x)); });
+            else if (card != null) card.transform.localScale = Vector3.one;
             while (!done) yield return null;
             Boosters.Add(b.key, Boosters.INTRO_FREE); SaveData.Set(Save.D.bseen, b.key, 1); Save.D.Intro(b.key).c = 1; Save.Write();
             yield return UI.Tween(0.3f, x => { if (card != null) card.transform.localScale = Vector3.one * (1 - x); });
@@ -1647,8 +1653,11 @@ namespace CityBlast
             // Create chunky ~9% screen-height glossy green PLAY button before tiles row so tutorial hand renders above PLAY
             var playWrap = UI.Node("playWrap", card.transform);
             UI.Place(playWrap, new Vector2(0.5f, 0f), new Vector2(0, 22f), new Vector2(246, 76), new Vector2(0.5f, 0f));
-            var play = UI.Btn("play", playWrap, "ui-btn-play-green", "PLAY", 34, () => { teachOff(); done = true; },
+            playWrap.gameObject.AddComponent<UIBreathe>();
+            var play = UI.Btn("play", playWrap, "ui-btn-play-green", "PLAY", 34, () => { teachOff(); Motion.FlashTransition(); done = true; },
                 Color.white, C.BtnOl);
+            play.gameObject.AddComponent<UIPressSpring>();
+            UISheenSweep.Attach(play.transform, 6f, 40f, 180f);
             if (play.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text playT)
             {
                 playT.font = UI.bodyBold;
@@ -1731,12 +1740,6 @@ namespace CityBlast
                     var nt = UI.Txt("t", badge.transform, n > 0 ? n.ToString() : "+", 16, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2f);
                     nt.font = UI.bodyBold;
                     UI.Stretch(nt.rectTransform, 1f, 1f, 1f, 1f);
-                    if (sel)
-                    {
-                        var ok = UI.Img("ok", tile.transform, "ic-check-clean");
-                        ok.type = UnityEngine.UI.Image.Type.Simple; ok.preserveAspect = true; ok.raycastTarget = false;
-                        UI.Place(ok.rectTransform, new Vector2(0, 0), new Vector2(-4, -4), new Vector2(28, 28), new Vector2(0, 0));
-                    }
                     if (k == teach)
                     {
                         var hand = UI.Img("hand", tile.transform, "ic-hand");
@@ -1748,7 +1751,10 @@ namespace CityBlast
             };
             render();
 
-            yield return UI.Tween(0.3f, x => { if (card != null) card.transform.localScale = Vector3.one * UI.PopIn(x); });
+            // U-131c batch 1: elastic bounce-in using shared Motion.PopIn (0.28 s) & Motion.OutBack
+            if (!Save.D.rm)
+                yield return UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.80f, 1.0f, Motion.OutBack(x)); });
+            else if (card != null) card.transform.localScale = Vector3.one;
             while (!done && r != null) yield return null;
             if (r != null) UnityEngine.Object.Destroy(r.gameObject);
             row = null;

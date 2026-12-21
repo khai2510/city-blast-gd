@@ -567,6 +567,146 @@ namespace CityBlast
         }
     }
 
+    // U-131c: Shared motion rhythm & timing tokens across the whole game (durations, bounce, breathing, sheen; all <= 0.30 s interaction budget)
+    public static class Motion
+    {
+        public const float PressDown = 0.09f;
+        public const float PressUp = 0.14f;
+        public const float PopIn = 0.28f;
+        public const float Transition = 0.26f;
+        public const float BreathePeriod = 1.60f;
+        public const float BreatheAmp = 0.036f;
+        public const float SheenInterval = 3.00f;
+        public const float SheenDuration = 0.58f;
+
+        public static float OutBack(float x)
+        {
+            const float c1 = 1.70158f;
+            const float c3 = c1 + 1f;
+            float u = Mathf.Clamp01(x) - 1f;
+            return 1f + c3 * u * u * u + c1 * u * u;
+        }
+
+        // U-131c: Non-blocking <= 0.26 s soft navy veil flash when transitioning Home -> Level (0 ms input delay!)
+        public static void FlashTransition()
+        {
+            if (UI.root == null || (Save.D != null && Save.D.rm)) return;
+            var veil = UI.Rect("sceneTransition", UI.root, new Color(0.05f, 0.10f, 0.24f, 0f));
+            veil.raycastTarget = false;
+            veil.rectTransform.SetAsLastSibling();
+            UI.Stretch(veil.rectTransform);
+            UI.Run(RunFlashTransition(veil));
+        }
+
+        static IEnumerator RunFlashTransition(UnityEngine.UI.Image veil)
+        {
+            yield return UI.Tween(Transition * 0.42f, x =>
+            {
+                if (veil != null) veil.color = new Color(0.05f, 0.10f, 0.24f, Mathf.Lerp(0f, 0.72f, UI.OutCubic(x)));
+            });
+            yield return UI.Tween(Transition * 0.58f, x =>
+            {
+                if (veil != null) veil.color = new Color(0.05f, 0.10f, 0.24f, Mathf.Lerp(0.72f, 0f, UI.OutCubic(x)));
+            });
+            if (veil != null) UnityEngine.Object.Destroy(veil.gameObject);
+        }
+    }
+
+    // U-131c: Reusable gentle CTA breathing component (disabled automatically under Reduce Motion)
+    public class UIBreathe : MonoBehaviour
+    {
+        public float amplitude = Motion.BreatheAmp;
+        public float period = Motion.BreathePeriod;
+        public float phase = 0f;
+        void Update()
+        {
+            if (Save.D != null && Save.D.rm) { transform.localScale = Vector3.one; return; }
+            float w = 0.5f - 0.5f * Mathf.Cos((Time.unscaledTime / Mathf.Max(0.2f, period)) * Mathf.PI * 2f + phase);
+            float s = 1f + amplitude * w;
+            transform.localScale = new Vector3(s, s, 1f);
+        }
+    }
+
+    // U-131c: Subtle vertical bob for logos, floating badges & diorama elements
+    public class UIIdleFloat : MonoBehaviour
+    {
+        public float amplitude = 3.5f;
+        public float period = 3.2f;
+        public float phase = 0f;
+        Vector2 p0; bool init;
+        void Update()
+        {
+            var rt = transform as RectTransform;
+            if (rt == null) return;
+            if (!init) { p0 = rt.anchoredPosition; init = true; }
+            if (Save.D != null && Save.D.rm) { rt.anchoredPosition = p0; return; }
+            float dy = Mathf.Sin((Time.unscaledTime / Mathf.Max(0.2f, period)) * Mathf.PI * 2f + phase) * amplitude;
+            rt.anchoredPosition = p0 + new Vector2(0f, dy);
+        }
+    }
+
+    // U-131c: Tactile press-down / spring-back feedback for hero buttons (<= 0.14 s, respects Reduce Motion)
+    public class UIPressSpring : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        Coroutine co;
+        void AnimateTo(float target, float dur)
+        {
+            if (Save.D != null && Save.D.rm) { transform.localScale = Vector3.one; return; }
+            if (co != null) UI.Stop(co);
+            float start = transform.localScale.x;
+            co = UI.Run(UI.Tween(dur, x =>
+            {
+                if (this == null) return;
+                float s = Mathf.Lerp(start, target, target >= 1f ? Motion.OutBack(x) : UI.OutCubic(x));
+                transform.localScale = new Vector3(s, s, 1f);
+            }));
+        }
+        public void OnPointerDown(PointerEventData e) { AnimateTo(0.94f, Motion.PressDown); }
+        public void OnPointerUp(PointerEventData e) { AnimateTo(1.0f, Motion.PressUp); }
+        public void OnPointerExit(PointerEventData e) { AnimateTo(1.0f, Motion.PressUp); }
+    }
+
+    // U-131c: Glossy diagonal sheen sweep across CTA buttons every 3.0 s (disabled under Reduce Motion)
+    public class UISheenSweep : MonoBehaviour
+    {
+        public RectTransform bar;
+        public UnityEngine.UI.Image img;
+        public float travel = 190f;
+        public float interval = Motion.SheenInterval;
+        public float duration = Motion.SheenDuration;
+
+        public static UISheenSweep Attach(Transform btnTransform, float inset = 6f, float width = 44f, float travel = 190f)
+        {
+            var clip = UI.Node("sheenClip", btnTransform);
+            UI.Stretch(clip, inset, inset, inset, inset);
+            clip.gameObject.AddComponent<RectMask2D>();
+            var bar = UI.Rect("sheen", clip, new Color(1f, 0.99f, 0.88f, 0f));
+            bar.raycastTarget = false;
+            UI.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-travel, 0f), new Vector2(width, 140f));
+            bar.rectTransform.localEulerAngles = new Vector3(0f, 0f, -22f);
+            var sw = clip.gameObject.AddComponent<UISheenSweep>();
+            sw.bar = bar.rectTransform; sw.img = bar; sw.travel = travel;
+            return sw;
+        }
+
+        void Update()
+        {
+            if (bar == null || img == null) return;
+            if (Save.D != null && Save.D.rm) { img.color = new Color(1f, 0.99f, 0.88f, 0f); return; }
+            float cyc = Mathf.Repeat(Time.unscaledTime, Mathf.Max(0.8f, interval));
+            if (cyc < duration)
+            {
+                float u = cyc / duration;
+                bar.anchoredPosition = new Vector2(Mathf.Lerp(-travel, travel, UI.OutCubic(u)), 0f);
+                img.color = new Color(1f, 0.99f, 0.88f, 0.34f * Mathf.Sin(u * Mathf.PI));
+            }
+            else
+            {
+                img.color = new Color(1f, 0.99f, 0.88f, 0f);
+            }
+        }
+    }
+
     // Smooth 8-angle circular outline + subtle vertical drop shadow for legacy Text (eliminates blocky 2-Outline artifacts)
     public class CartoonOutline : BaseMeshEffect
     {
