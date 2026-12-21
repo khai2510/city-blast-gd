@@ -1003,10 +1003,11 @@ const U29 = {
 // Now: T1 (-4, -8), T2 (-5, 5.5) (offset, so the span and the girder show between them at q0), B (9.3, 13.3) (behind T2's fall -x, ~21 m
 // off T1's fall axis), T1 shove 6 / T2 shove 8 + shoveAll (Unity only), pierTnt 2.7 (still 3 TNT; at 3 the web left T2 up in 1/20-7/20),
 // Y (9.4, -9), Q 4.5 x 6 x 19 m at (-13.75, 4.6) (T2-Q gap 2.5 m: at 1.95 T2 stayed up 7/20), stone 3.0 m (at 2.6 with Q 15 m, 4 + 26 TNT
-// from the front won 86 % with no turn). Web: plan 25.3 -> 99.4; front-only plans <= 35 %, or 26 TNT on z+ 82.6 % with B crushed (OOPS).
+// from the front won 86 % with no turn). Front-only plans on the web (z+ / x+ stone, the corner stone, up to 26 TNT): T2 stays up, <= 34 %.
 // 21/12 build turn (Unity, 100 headless wave-1 runs per value): S sat flush between the towers and rammed T2 off its columns in the step
 // it shattered (T2 down in wave 1 9-14/100): S gap 1.0 m at the T2 end, corbel 2.0 m -> 0/100. T1 shove 6 let its core burst sideways
 // (debris in B's box 45/100), 12 -> 12, 16 -> 5, 20 -> 1. Stone on T2's z- face did not help (14/100), dropped.
+// Web with these: plan 24.8 -> 92.2, spread 20 avg 93.5 min 88.4.
 const U30w1 = [['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1], ['tnt', 'T1:x+', 0, 1]];
 const U30w2 = [['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2]];
 const U30 = {

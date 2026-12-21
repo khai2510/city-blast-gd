@@ -1935,3 +1935,25 @@
 6. Hồi quy L1–L5 P+B; sao lưu/khôi phục save.
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u30.html 30` → `check.js` / `spread.js` → `EXPORT_OUT=/tmp/exp30g node unity/tools/export-levels.js /tmp/game-u30.html 30` (cần `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`).
 - Thứ tự với bên kia: Khai đặt U-118 (Gemini quay cảnh vỡ) lên trước L28/L30. U-94a / U-103 / U-104 vẫn chờ L30 PASS. Gemini chưa skin L28/L30 tới khi chốt; khi skin L30 lưu ý vị trí tháp đã đổi.
+
+## 2026-12-21 12:1x PREP (110): U-83 L30 lấy lại bản sửa đã đo Unity lượt 10:05 + bench headless nhiều đợt cho L28
+- STATE lúc vào: `commit_awaiting_verdict: e05cfe0f` (của Claude) → KHÔNG merge. **`e05cfe0f` chưa có bản sửa L30 dưới đây** (lượt build 10:05–11:59 mất mạng, chưa commit; 5 file dở ở `run/leftovers/20261221-100514-1192-24230-claude`). Nếu Gemini chấm FAIL L30 vì OOPS / T2 đổ ở Đ1 thì lỗi đó đã được sửa ở commit dưới.
+- **L30 (`cd090aec`)**, lấy từ leftovers, dựng + xuất lại trong wt giống từng byte; L28, L29 xuất lại cũng giống byte. Nguyên nhân đo trên Unity:
+  | Lỗi | Nguyên nhân | Sửa | Số (100 lượt headless Đ1 mỗi mức) |
+  |---|---|---|---|
+  | T2 đổ theo ở Đ1 | nhịp S khít giữa 2 tháp, húc T2 khỏi cột đúng lúc S vỡ | S `gap 1.0` (đầu T2, decor vẫn phủ kín) + gờ đá `cl 2.0` | 9–14 → **0** |
+  | mảnh vào vùng B | T1 `shove 6` để lõi bung ngang | T1 `shove 20` | 45 → 12 (shove 12) → 5 (16) → **1** (20) |
+  Ốp đá thêm mặt `z-` của T2: không giúp (14/100) → bỏ.
+- **Play thật của đúng bản này (1080×1920):** đứng yên 10 s 287/287 bond, 0 thùng; khung x 0.197–0.812, y 0.145–0.878; `solW` **9 thắng (96.7–100 %, k ≤ 3.7) + 1 lượt driver hết giờ 120 s khi còn đang sập (20.3 %, k 0): không tính được**, phải đo bù; P+B 5/5 thắng (99.9–100, k 0; lượt cuối cũng hết giờ nhưng đã đủ điểm). T2 đứng sau Đ1 9/9 lượt xong.
+- **Web:** check 0 fail; plan 24.8 → 92.2; spread 20 TB 93.5 min 88.4. Đánh T2 từ mặt trước, không xoay (đá z+ 9/14/20/26, đá x+ 9, viên góc 9/20, trộn 26; vài bài thêm Q 6): T2 chỉ hạ 6–12 %, tổng ≤ 34 %.
+- **Sửa số cũ:** probe `z+` của PREP (109) lọc sai với đá 3 m (chọn đá x+, gắn TNT vào khe giữa hai viên, người chơi không chạm được) → số "4 + 26 z+ → 82.6 %, B 85 % OOPS" ở (109) và trong chú thích `levels.js` KHÔNG dùng. Spec cổng 4 vẫn đạt theo vế "< 80 %", không phải nhờ OOPS (B đã dời xa).
+- **Bench mới `unity/tools/bench/`** (dán thân file vào `execute_code`, ngoài Assets): `play.cs` = driver Play thật đã chạy hôm nay; `waves.cs` = headless đủ các đợt, đếm WIN/OOPS/LOSE + toà nào đổ sau Đ1. **`waves.cs` CHƯA compile / chưa chạy lần nào** — chạy thử `30 T1 - 20` trước, phải khớp Play thật rồi mới tin.
+- **L28:** dữ liệu không đổi so với (109). Nghi cùng lỗi lõi bung ngang như T1 của L30 (P đang `shove 6`). Web đã lọc trước P shove 12 / 16 / 20: check 0 fail, spread 20 TB 91.4 / 91.8 / 91.2, min 89.7 / 88.1 / 87.9 → mức nào cũng dùng được phía web; web không thấy mảnh văng nên phải chọn bằng Unity.
+### Kế hoạch kiểm (lượt build)
+1. `mkdir -p /tmp/cbm`; sao lưu save; `refresh_unity(force)`, 0 lỗi, restart Play. L30.json phải có 161 khối / 287 bond, T1 shove 20.
+2. `waves.cs`, `/tmp/cbm/var.txt`: `30 T1 - 100`, rồi `28 P 6 100`, `28 P 12 100`, `28 P 16 100`, `28 P 20 100`. Mẻ nhỏ (Unity từng treo ở mẻ lớn lúc 10:16).
+3. L28: chọn shove ít OOPS nhất; khác 6 → sửa `levels.js` (U28 `base.P.shove`), build → check → xuất → chép `L28.json`. Mọi mức còn > 2/100 OOPS → phương án B ở (109) mục 5.
+4. Play thật (`play.cs`): L30 `30:S` ≥ 20 + `30:P` ≥ 10; L28 `28:F`, `28:S` ≥ 20, bẫy WT ≥ 5. Cổng: 100 % thắng, TB ≥ 90, k ≤ 5.
+5. L30 bài sai trên Unity: `30:Z9 30:Z15 30:X9 30:X15 30:R30` → không thắng. Nhìn khe 1 m ở nhịp S (`/tmp/cbm/f30-*.png`): decor phải che kín.
+6. Hồi quy L1–L5 P+B; khôi phục save; **commit L30 ngay khi đạt, trước khi đo L28** (mạng rớt là mất cả lượt).
+- U-83 đang FAIL 3/5: nếu `e05cfe0f` FAIL nữa là 4/5 → chỉ giao khi mục 4 đủ số. U-94a / U-103 / U-104 vẫn chờ L30 PASS; U-100d ngoài vùng PREP.
