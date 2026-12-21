@@ -2823,7 +2823,7 @@ namespace CityBlast
                             }
                         }
                     }
-                    else if (isDomeOpera) // L14 Dome Opera (U-43, U-83, HARD): heavy ochre rusticated dome piers (V), bright ivory portico (F), warm cream opera wings (A/B) with matte slate mansard roofs
+                    else if (isDomeOpera) // L14 Dome Opera (U-43, U-83, U-127c, HARD): distinct warm bronze-ochre brick piers (V) + 4 distinct surrounding houses (K blue, N red brick, E green, W cream)
                     {
                         string bid = m.d != null ? (m.d.bid ?? "") : "";
                         if (k == "base")
@@ -2860,6 +2860,24 @@ namespace CityBlast
                                     RetintKdMatches(m.go, m.mr, Hex32(0xFD, 0xFB, 0xF7), 0.04f, Hex32(0xF7, 0xF1, 0xE3), -1f, 0.04f);
                                 }
                             }
+                            else if (bid == "K")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xE0, 0xE8), 0.94f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD1, 0xD8), 0.05f, Hex32(0xB8, 0xC4, 0xD0), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEA, 0xEE, 0xF2), -1f, 0.04f);
+                                }
+                            }
+                            else if (bid == "W")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xEE, 0xE6, 0xD4), 0.94f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xD1, 0xD8), 0.05f, Hex32(0xC6, 0xC2, 0xBA), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xF5, 0xEF, 0xE0), -1f, 0.04f);
+                                }
+                            }
                             else
                             {
                                 skin = GetSkinMat("tx-stone", Hex32(0xE6, 0xDC, 0xC8), 0.92f);
@@ -2871,10 +2889,11 @@ namespace CityBlast
                             {
                                 if (k == "bk")
                                 {
-                                    skin = GetSkinMat("tx-brick", Hex32(0xCE, 0xA8, 0x76), 0.34f);
+                                    // U-127c: warm weathered bronze-ochre masonry for V pier clusters (distinct from K blue, N red brick, E green, W cream, and V cream upper body)
+                                    skin = GetSkinMat("tx-brick", Hex32(0xB2, 0x92, 0x66), 0.92f);
                                     if (m.go != null)
                                     {
-                                        RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xC2, 0xA3), 0.06f, Hex32(0xA6, 0x84, 0x54), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xC2, 0xA3), 0.06f, Hex32(0x9A, 0x7A, 0x4E), -1f, 0.04f);
                                         RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xEA), 0.04f, Hex32(0xEA, 0xE0, 0xCC), -1f, 0.04f);
                                     }
                                 }
@@ -2888,6 +2907,52 @@ namespace CityBlast
                                         RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x3A, 0x5B, 0x74), -1f, 0.15f);
                                         RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x48, 0x36, 0x2C), -1f, 0.04f);
                                     }
+                                }
+                            }
+                            else if (bid == "K") // U-127c: Blue house (JSON tw #3F7396 / tp #2F5876; crisp architectural slate-blue masonry)
+                            {
+                                skin = k == "bk"
+                                    ? GetSkinMat("tx-stone", Hex32(0x50, 0x78, 0x98), 0.95f)
+                                    : GetSkinMat("tx-stone", Hex32(0x64, 0x8E, 0xAE), 0.95f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3B, 0x5A, 0x72), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xEE, 0xF2, 0xF6), -1f, 0.04f);
+                                }
+                            }
+                            else if (bid == "N") // U-127c: Red brick house (JSON tw #B84E38 / tp #9A3F2D)
+                            {
+                                skin = k == "bk"
+                                    ? GetSkinMat("tx-brick", Hex32(0xAC, 0x64, 0x52), 0.88f)
+                                    : GetSkinMat("tx-brick", Hex32(0xC8, 0x7D, 0x6B), 0.88f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3B, 0x5A, 0x72), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xF2, 0xEC, 0xE0), -1f, 0.04f);
+                                }
+                            }
+                            else if (bid == "E") // U-127c: Sage-forest green house (JSON tw #5E8F6A / tp #4A7355 + crimson awning)
+                            {
+                                skin = k == "bk"
+                                    ? GetSkinMat("tx-stone", Hex32(0x5E, 0x88, 0x6A), 0.95f)
+                                    : GetSkinMat("tx-stone", Hex32(0x74, 0x9E, 0x7E), 0.95f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3B, 0x5A, 0x72), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xF2, 0xEE, 0xE4), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE4, 0x87, 0x78), 0.06f, Hex32(0xC8, 0x44, 0x34), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF8, 0xF3), 0.04f, Hex32(0xF8, 0xF4, 0xEC), -1f, 0.04f);
+                                }
+                            }
+                            else if (bid == "W") // U-127c: Warm cream low house (JSON tw #F0DDB0 / tp #D8BE88)
+                            {
+                                skin = k == "bk"
+                                    ? GetSkinMat("tx-stone", Hex32(0xE2, 0xD2, 0xB2), 0.96f)
+                                    : GetSkinMat("tx-stone", Hex32(0xF0, 0xE4, 0xCA), 0.96f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3E, 0x62, 0x7C), -1f, 0.15f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xF8, 0xF4, 0xEA), -1f, 0.04f);
                                 }
                             }
                             else if (bid == "F")
@@ -2926,11 +2991,24 @@ namespace CityBlast
                         }
                         else if (k == "g7uShin")
                         {
-                            skin = GetSkinMat("tx-stone", Hex32(0x46, 0x54, 0x66), 0.95f, 0.54f, 0.03f);
-                            if (m.go != null)
+                            if (bid == "E")
                             {
-                                RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.07f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.07f, Hex32(0x34, 0x40, 0x50), -1f, 0.04f);
+                                // U-127c: Warm chestnut-brown pitched roof for green house E (JSON rc #7A4A32 / rcD #653C28)
+                                skin = GetSkinMat("tx-stone", Hex32(0x7C, 0x56, 0x42), 0.94f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.07f, Hex32(0x64, 0x40, 0x2E), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x93, 0x7A), 0.07f, Hex32(0x8C, 0x62, 0x4A), -1f, 0.04f);
+                                }
+                            }
+                            else
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0x46, 0x54, 0x66), 0.95f, 0.54f, 0.03f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.07f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.07f, Hex32(0x34, 0x40, 0x50), -1f, 0.04f);
+                                }
                             }
                         }
                     }
