@@ -1999,7 +1999,8 @@ namespace CityBlast
                     if (lck || n <= 0) picks.Remove(k);
                     bool sel = picks.Contains(k);
                     string bgSp = lck ? "ui-node-lock" : "btn-round";
-                    var tile = UI.RoundBtn("t-" + k, row, lck ? "ic-lock" : b.icon, lck ? 22f : 12f, 80f, () =>
+                    // U-136(8): Locked tile shows faded booster icon + mini lock badge; unlocked unselected shows "+" badge; selected shows gold ring + check
+                    var tile = UI.RoundBtn("t-" + k, row, b.icon, lck ? 14f : 12f, 80f, () =>
                     {
                         teachOff();
                         if (Boosters.Unlocked(k) == false) { UI.Toast("Unlocks at Level " + b.unlockAt); render(); return; }
@@ -2013,9 +2014,12 @@ namespace CityBlast
                     string shortNm = k == "wreck" ? "Ball" : k == "net" ? "Net" : k == "sky" ? "Strike" : k;
                     if (lck)
                     {
-                        if (bg != null) bg.color = new Color(0.92f, 0.94f, 0.98f, 0.95f);
+                        if (bg != null) bg.color = new Color(0.84f, 0.87f, 0.94f, 0.92f);
                         var ic = tile.transform.Find("ic")?.GetComponent<UnityEngine.UI.Image>();
-                        if (ic != null) ic.color = new Color(0.95f, 0.96f, 0.99f, 0.92f);
+                        if (ic != null) ic.color = new Color(0.75f, 0.80f, 0.90f, 0.44f);
+                        var miniLock = UI.Img("miniLock", tile.transform, "ic-lock");
+                        miniLock.type = UnityEngine.UI.Image.Type.Simple; miniLock.preserveAspect = true; miniLock.raycastTarget = false;
+                        UI.Place(miniLock.rectTransform, new Vector2(1f, 1f), new Vector2(4f, 4f), new Vector2(28f, 28f), new Vector2(1f, 1f));
                         var lvPill = UI.Img("lvPill", tile.transform, "ui-pill-node-label");
                         lvPill.raycastTarget = false;
                         UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(78, 22), new Vector2(0.5f, 1f));
@@ -2025,7 +2029,7 @@ namespace CityBlast
                         UI.Stretch(lv.rectTransform, 4f, 1f, 4f, 1f);
                         continue;
                     }
-                    // U-136(8): Unmistakable selected state (gold glow ring + scale 1.07x + emerald check badge)
+                    // U-136(8): Unmistakable selected (gold ring + green check) vs unselected ("+" add badge)
                     if (sel)
                     {
                         if (bg != null) bg.color = new Color(1f, 1f, 1f, 0f);
@@ -2042,6 +2046,14 @@ namespace CityBlast
                     {
                         if (bg != null) bg.color = Color.white;
                         tile.transform.localScale = Vector3.one;
+                        if (n > 0)
+                        {
+                            var addBadge = UI.Img("addPlus", tile.transform, "ui-badge-stock-green");
+                            addBadge.type = UnityEngine.UI.Image.Type.Simple; addBadge.preserveAspect = true; addBadge.raycastTarget = false;
+                            UI.Place(addBadge.rectTransform, new Vector2(1f, 0f), new Vector2(6f, -2f), new Vector2(26f, 26f), new Vector2(1f, 0f));
+                            var addT = UI.Txt("t", addBadge.transform, "+", 17, Color.white, true, TextAnchor.MiddleCenter, C.BtnOl, 2.0f);
+                            addT.font = UI.bodyBold; UI.Stretch(addT.rectTransform, 0f, 1f, 0f, 0f);
+                        }
                     }
 
                     var nmLbl = UI.Txt("nm", tile.transform, shortNm, 12, sel ? C.Hex("#FFE85C") : Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.2f);
