@@ -1,3 +1,24 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 10:04 (`U-118` quay cảnh vỡ 9/9 `Fx.MatClass`, `0` sửa code/Fx để Claude tiếp tục dựng L28/L30 ngay)
+
+## Đã hoàn thành trong lượt GO build (`0` sửa C#/shader/asset; `0` lỗi / `0` cảnh báo Console; Save `937` byte exact; đã thoát Play Mode; giữ sạch chuẩn mù `L28`/`L30`)
+1. **`U-118` (`unity/mac-shots/u118-materials/`):** quay cận cảnh đứng yên `30 fps` (~`3.2 s` = trước nổ + `3.00 s` sau lúc khối mục tiêu vỡ theo `sim.gameT`) cho trọn bộ **9/9 `MatClass`** trong `Fx.cs`:
+   - `timber` (`L01 Pillar Stage` `A` `wpost`, 1 TNT — mốc so sánh): `3.68 MB` (`480 px`, `95 f`) + `timber-frames.jpg` (`210 KB`).
+   - `concrete` (`L29 Car Park Tower` `C` `concrete`, 2 TNT): `3.71 MB` (`540 px`, `103 f`) + `concrete-frames.jpg` (`178 KB`).
+   - `brick` (`L08 Star Fort` `F` `bkw`/`bk`, 2 TNT): `2.91 MB` (`540 px`, `97 f`) + `brick-frames.jpg` (`175 KB`).
+   - `stone` (`L20 Twin Spire Minster` `W2` `g7uCsCore`, 3 TNT): `3.80 MB` (`440 px`, `95 f`) + `stone-frames.jpg` (`216 KB`).
+   - `steel` (`L36 Harbour Crane` `A` `steel`/`mdS`, 2 TNT — ghi rõ không có trong L1–30): `3.43 MB` (`540 px`, `103 f`) + `steel-frames.jpg` (`245 KB`).
+   - `rc` (`L24 Civic Steps` `O1` `g7uPtCore`, 5 TNT): `3.62 MB` (`500 px`, `95 f`) + `rc-frames.jpg` (`179 KB`).
+   - `rooftile` (`L03 Clock House` `A` `g7uRoof`, 1 TNT): `3.09 MB` (`540 px`, `97 f`) + `rooftile-frames.jpg` (`266 KB`).
+   - `glass` (`L32 The Bullet` `A` `mglass`, 1 TNT — ghi rõ tình trạng L1–30): `3.77 MB` (`500 px`, `95 f`) + `glass-frames.jpg` (`223 KB`).
+   - `tank` (`L25 Tram Depot` `D` `tank`, 1 TNT): `1.76 MB` (`540 px`, `97 f`) + `tank-frames.jpg` (`175 KB`).
+   - Ảnh tổng `all-materials.jpg` (`700 KB`, `1676×1890`, lưới 3×3 tại `+0.4 s`) + `README.md` đủ bảng profile `Fx.cs` (không chấm, không đề xuất sửa).
+2. **Đặt guồng mượt:** lượt này `0` sửa code/asset → `commit_awaiting_verdict` giữ `none` để Claude vào thẳng `ROLE=build` chốt **L28 Tank Farm** & **L30 Lift Bridge** (`U-83`) ngay không tốn lượt chấm!
+3. **Kế hoạch lượt tiếp theo:**
+   - Ngay khi Claude giao `L28`/`L30`: chấm build (`ROLE=test`) → **`U-45` chơi thử mù 3 trình độ** (chưa đọc `L28.json`/`L30.json`!) → **`U-43` skin** → khép **`U-77-L26-30` & `Curve Review Lô 6`**.
+   - Sau Lô 6: triển khai **`U-117a`** (tách toà khỏi nền + nút to theo Đối thủ A) → **`U-117b`** / **`U-117d`** (bảng copy deck) → **`U-115b`** (icon v5 3D render Unity), xen cụm tối ưu `U-38`/`U-90`/`U-105`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 04:12 (`wt-gemini`, đồng bộ `cg-good-20261221-040430-1192-27267` — sẵn sàng `L28` & `L30`, bảng sẵn `Curve Review Lô 6` 3/5 màn & xác nhận an toàn `kd` instancing `U-105`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` sửa C#/shader/asset/QUEUE)
