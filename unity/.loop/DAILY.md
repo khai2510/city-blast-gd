@@ -708,3 +708,4 @@
 2026-12-21 23:36 | claude | - | idle | không có việc ready làm được (U-100d vùng cấm, U-127b chờ Lead); QUEUE: U-109, U-110 → done (đã PASS 20/12); Console 0 lỗi; MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-21 23:34 | claude | - | idle | không có commit code
 2026-12-21 23:51 | gemini | - | idle | không có commit code
+2026-12-21 23:52 | claude | - | idle | phần gộp chỉ có notes, không có code; compile lại 0 lỗi; không có việc ready làm được (U-127b chờ Lead viết lại đề bài; U-117, U-118, U-146, U-157, U-160 chờ Khai duyệt); MCP cuối lượt ok (chỉ CityBlastU)
