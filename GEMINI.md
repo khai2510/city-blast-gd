@@ -43,11 +43,11 @@ trước khi nghỉ (LOOP-CG §6), nên hỏng là chuyện lạ: ghi rõ lỗi 
 ## Lượt Test (giờ lẻ, có commit chờ)
 1. Đọc `unity/.loop/handoff.md` và diff commit cuối trên `ws-unity`.
 2. Console: lỗi compile / exception mới.
-3. BENCH §A: L1–5, mỗi level P rồi B, 5 lần, ghi % so với số web; cùng phía 85 %? trong ±5 điểm?
+3. Chơi thử theo `unity/.loop/TESTER.md` (Khai 21/12): chỉ level bị sửa hoặc chưa đủ 10 lượt, đóng 3 vai người chơi thật, không dùng lời giải. Không chạy lại L1–5 nếu không đụng tới.
 4. Checklist `unity/README.md` §5; fps và physics ms lúc sập.
 5. Ảnh: trước BLAST, giữa sập, thẻ kết quả → `unity/mac-shots/<commit>/` (PNG portrait ≤ 1 MB).
-6. Report `unity/.loop/reports/test-<YYYYMMDD-HHMM>.md`, **dòng đầu** `VERDICT: PASS` hoặc `VERDICT: FAIL`, sau đó: commit, bảng BENCH, console, checklist, lỗi (cách tái hiện), góp ý feel (chỉ góp ý).
-FAIL khi: lỗi compile/exception mới; level nào lệch web > 5 điểm hoặc đổi phía 85 %; hành vi trong handoff sai; fps/physics ms tệ hơn lần good trước > 10 %. Không chắc → FAIL kèm lý do.
+6. Report `unity/.loop/reports/test-<YYYYMMDD-HHMM>.md`, **dòng đầu** `VERDICT: PASS` hoặc `VERDICT: FAIL`, sau đó: commit, bảng lượt chơi, console, checklist, lỗi (cách tái hiện), góp ý feel (chỉ góp ý).
+FAIL khi: lỗi compile/exception mới; level bị sửa rơi vào mục 5 của `TESTER.md`; hành vi trong handoff sai; fps/physics ms tệ hơn lần good trước > 10 %. Không chắc → FAIL kèm lý do.
 
 ## Lượt build (không có commit chờ): art, rồi R&D
 - Lấy việc `ready` đầu tiên của gemini trong QUEUE/BACKLOG. Art theo `docs/STYLE-GUIDE.md`.
