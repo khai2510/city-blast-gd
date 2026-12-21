@@ -195,9 +195,10 @@ namespace CityBlast
             ClearWaitingNoSave(d.id);
             string tail = "#" + txn;
             if (S.txn.Exists(t => t.EndsWith(tail, StringComparison.Ordinal))) { Services.Log("iap_repeat:" + sku); return true; }
-            Grant(d);
+            int coinsAdded = Grant(d);
             S.txn.Add((mock ? "mock:" : "live:") + sku + ":" + DateTimeOffset.UtcNow.ToUnixTimeSeconds() + tail);
             Save.Write();   // reward + transaction id together
+            if (coinsAdded > 0) Economy.TrackCoins(coinsAdded, "iap_" + d.id);
             Services.Log((mock ? "iap_mock_ok:" : "iap_ok:") + sku);
             Track("iap_purchase", sku, d, mock);
             bool here = cur != null && cur.id == d.id;
@@ -211,8 +212,8 @@ namespace CityBlast
             return true;
         }
 
-        // no Save.Write in here
-        static void Grant(IapDef d)
+        // no Save.Write in here; returns total coins granted for coin_delta analytics
+        static int Grant(IapDef d)
         {
             var S = Save.D.shop;
             if (d.noAds) S.noAds = true;
@@ -234,6 +235,7 @@ namespace CityBlast
                 int n = d.boosterEach + (b.key == "wreck" ? d.ball : 0);
                 if (n > 0) SaveData.Set(Save.D.bst, b.key, Boosters.Stock(b.key) + n);
             }
+            return coins;
         }
 
         public static void Restore()

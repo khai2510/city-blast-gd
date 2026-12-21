@@ -25,7 +25,7 @@ namespace CityBlast
         UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipTimerTxt;
         UnityEngine.UI.Image playImg, dailyRedDot;
         GameObject offerChipGo;
-        string liveOfferId;
+        string liveOfferId, shopShownOfferId;
         long liveOfferSecs, shopOfferSecs;
         float liveOfferRefT, shopOfferRefT;
         readonly List<Action> refreshers = new List<Action>();
@@ -568,6 +568,7 @@ namespace CityBlast
 
         public void HideAll()
         {
+            shopShownOfferId = null;
             foreach (var r in new[] { home, map, settings, shop })
                 if (r != null) r.gameObject.SetActive(false);
         }
@@ -1416,7 +1417,10 @@ namespace CityBlast
         // ---------------------------------------------------------------- Shop (U-102 Step 5: Unity IAP Catalog + Special Offers + Bundles + Boosters + 2x3 Coin Packs + Restore!)
         public void ShowShop()
         {
+            bool shopWasOpen = shop != null && shop.gameObject.activeSelf;
+            string prevShownOffer = shopWasOpen ? shopShownOfferId : null;
             HideAll();
+            shopShownOfferId = prevShownOffer;
             if (iapModal != null) { iapModal.name = "_oldIap"; iapModal.gameObject.SetActive(false); Destroy(iapModal.gameObject); iapModal = null; }
             if (shop != null) { shop.name = "_oldShop"; shop.gameObject.SetActive(false); Destroy(shop.gameObject); }
             starterTimerTxt = null;
@@ -1465,7 +1469,7 @@ namespace CityBlast
 
             int unlockedBoosterCount = 0;
             foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) unlockedBoosterCount++;
-            if (Services.Analytics != null) Services.Analytics.Event("shop_view", new Dictionary<string, object> { { "level", Save.D.level + 1 }, { "coins", Save.D.coins }, { "boosters_open", unlockedBoosterCount } });
+            if (!shopWasOpen && Services.Analytics != null) Services.Analytics.Event("shop_view", new Dictionary<string, object> { { "level", Save.D.level + 1 }, { "coins", Save.D.coins }, { "boosters_open", unlockedBoosterCount } });
 
             // 1b) ACTIVE TIMED OFFER (U-132: Starter after L9, Builder Offer after L20, Master Offer after L30 — 48 h real timer)
             var shopOffer = OfferTiming.Open(ref Save.D.shop.offer, OfferNow(false));
@@ -1475,7 +1479,11 @@ namespace CityBlast
                 var od = Iap.Get(shopOffer.id);
                 if (od != null)
                 {
-                    if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", od.id }, { "trigger", "shop" }, { "level", Save.D.level + 1 }, { "secs_left", shopOffer.secsLeft } });
+                    if (shopShownOfferId != od.id)
+                    {
+                        shopShownOfferId = od.id;
+                        if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", od.id }, { "trigger", "shop" }, { "level", Save.D.level + 1 }, { "secs_left", shopOffer.secsLeft } });
+                    }
                     shopOfferSecs = shopOffer.secsLeft; shopOfferRefT = Time.realtimeSinceStartup;
                     string stSummary = od.coins.ToString("N0") + " Coins" + (od.boosterEach > 0 && unlockedBoosterCount > 0 ? " + " + od.boosterEach + "× each unlocked Booster" : "");
                     var stCard = UI.Img("iap_" + od.id, content, "ui-card-shop-gold");

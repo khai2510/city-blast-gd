@@ -165,7 +165,11 @@ namespace CityBlast
             hl.childControlWidth = true; hl.childControlHeight = true;
             hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
 
-            var cancelBtn = UI.Btn("cancel", row, "ui-pill-ice", "CANCEL", 16, () => UnityEngine.Object.Destroy(m.gameObject), C.Ink, Color.clear);
+            var cancelBtn = UI.Btn("cancel", row, "ui-pill-ice", "CANCEL", 16, () =>
+            {
+                if (Services.Analytics != null) Services.Analytics.Event("iap_cancel", new Dictionary<string, object> { { "sku", sku }, { "id", internalId }, { "usd", usd }, { "mock", true }, { "level", Save.D.level + 1 }, { "coins", Save.D.coins } });
+                UnityEngine.Object.Destroy(m.gameObject);
+            }, C.Ink, Color.clear);
             if (cancelBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text ct) ct.font = UI.bodyBold;
 
             var buyBtn = UI.Btn("simBuy", row, "ui-btn-green-rect", "SIMULATE BUY", 16, () =>
@@ -603,7 +607,7 @@ namespace CityBlast
         // ---------------------------------------------------------------- U-102 Steps (1)/(2)/(3): Lose / OOPS! / Live Fail Offer + Booster Strip
         public class LoseCard { public RectTransform r; public UnityEngine.UI.Button rescue; public Action refresh; }
 
-        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null)
+        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null, Action onRescueAd = null)
         {
             var lc = new LoseCard();
             bool isOops = !string.IsNullOrEmpty(reason) && reason.IndexOf("OOPS", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -870,6 +874,7 @@ namespace CityBlast
             s2Vlg.childForceExpandHeight = false;
 
             bool rvRescueBusy = false;
+            var shownOfferIds = new HashSet<string>();   // U-147.11: fire offer_show at most once per viewed offer per card open
 
             Action syncStepUi = null;
             refreshRescueSlot = () =>
@@ -906,12 +911,18 @@ namespace CityBlast
                             rvRescueBusy = false;
                             if (r == null) return;
                             if (!ok) { UI.Toast("Watch full ad for +" + addTnt + " Free TNT"); return; }
-                            if (onRescue == null) return;
-                            // Game.Rescue() deducts Economy.RescueCost; credit exact RescueCost so net coin delta = 0!
-                            Save.D.coins += Economy.RescueCost;
-                            Save.Write();
-                            if (Hud.I != null) Hud.I.Hide(false);
-                            onRescue.Invoke();
+                            if (onRescueAd != null)
+                            {
+                                if (Hud.I != null) Hud.I.Hide(false);
+                                onRescueAd.Invoke();
+                            }
+                            else if (onRescue != null)
+                            {
+                                Save.D.coins += Economy.RescueCost;
+                                Save.Write();
+                                if (Hud.I != null) Hud.I.Hide(false);
+                                onRescue.Invoke();
+                            }
                         });
                     });
                     UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, yTop), new Vector2(width, 54f), new Vector2(0.5f, 1f));
@@ -990,8 +1001,11 @@ namespace CityBlast
                         + (fo.ball > 0 && ballOk ? " + " + fo.ball + " Ball" : "")
                         + (fo.boosterEach > 0 ? " + " + fo.boosterEach + "× Boosters" : "");
                     string priceStr = Store.Price(fo.id);
-                    Economy.TrackOfferView(fo.id, "lose", levelN);
-                    if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", fo.id }, { "trigger", "lose" }, { "level", levelN }, { "pct", pct } });
+                    if (shownOfferIds.Add(fo.id))
+                    {
+                        Economy.TrackOfferView(fo.id, "lose", levelN);
+                        if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", fo.id }, { "trigger", "lose" }, { "level", levelN }, { "pct", pct } });
+                    }
 
                     var bIn = UI.Node("bIn", offerBanner.transform); UI.Stretch(bIn, 12f, 10f, 12f, 10f);
                     var artTile = UI.Img("art", bIn, "ui-tile-gold"); artTile.raycastTarget = false;
@@ -1500,7 +1514,8 @@ namespace CityBlast
             var buy = UI.Btn("buy", buyWrap, afford ? "ui-btn-green-rect" : "ui-btn-red-dim", null, 0, () =>
             {
                 if (Save.D.coins < b.packCost) return;
-                Save.D.coins -= b.packCost; Boosters.Add(b.key, b.packN); Save.Write();
+                Save.D.coins -= b.packCost; Boosters.Add(b.key, b.packN);
+                Economy.TrackCoins(-b.packCost, "getmore_" + b.key);
                 UI.Toast("+" + b.packN + " " + b.name); UnityEngine.Object.Destroy(r.gameObject); bought?.Invoke();
             });
             UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(226, 58));

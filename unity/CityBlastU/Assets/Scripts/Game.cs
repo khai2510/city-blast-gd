@@ -1114,7 +1114,7 @@ namespace CityBlast
                 () => { onGiveUp(); App.I.PlayLevel(idx + 1); },
                 () => { onGiveUp(); App.I.GoHome(0, true); },
                 () => { onGiveUp(); App.I.PlayLevel(idx, true, false, true); },
-                onGiveUp, streakLine, rescuePacks);
+                onGiveUp, streakLine, rescuePacks, RescueAd);
         }
 
         // U-129a / U-142: a purchase arrived (approved late) while a level is open — redraw HUD and open LoseCard
@@ -1126,13 +1126,19 @@ namespace CityBlast
             if (lose != null && lose.r != null && lose.refresh != null) lose.refresh();
         }
 
-        void Rescue()
+        void Rescue() { DoRescue(false); }
+        void RescueAd() { DoRescue(true); }   // U-147.11: free rewarded rescue does not debit/log coin_delta -900
+
+        void DoRescue(bool viaAd)
         {
             if (phase != Phase.Done || lose == null) return;   // U-129a: one rescue per Lose card, whoever calls
-            if (Save.D.coins < Economy.RescueCost) return;
-            Save.D.coins -= Economy.RescueCost; Save.Write();
-            Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
-            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "wave", wave }, { "pct", pct } });
+            if (!viaAd)
+            {
+                if (Save.D.coins < Economy.RescueCost) return;
+                Save.D.coins -= Economy.RescueCost; Save.Write();
+                Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
+            }
+            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "wave", wave }, { "pct", pct }, { "via", viaAd ? "ad" : "coins" } });
             int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2
             rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
