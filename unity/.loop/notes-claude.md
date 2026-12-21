@@ -2262,3 +2262,7 @@
 - Không nên siết ngưỡng chung trong `WaveDone`: đổi nhịp mọi màn, và `BotBench.cs` có dùng `MovingCount` nên số đo bot cũ có thể hết so được.
 - Kiểm khi làm: L10 lặp lại kiểu chơi `moi #2` (hạ tháp phải, rồi dọn nhà chợ); 1 lượt mà toà đổ sau quả TNT cuối; L1, L14 không đổi nhịp hết đợt.
 - Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
+
+## 2026-12-22 PREP (130): vẫn không có việc `ready`
+- `wt-claude` đã có tag tốt mới nhất `cg-good-20261222-024243-27824-30103` (`git merge` báo đã cập nhật). QUEUE ở `ws-unity` (`e01f6c64`): không có dòng Claude nào `ready` hay FAIL; lỗi `%` kẹt ở L10 (PREP 129) vẫn chưa có mã U. Không sửa file game nào.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này. Có phiếu cho lỗi L10 thì làm theo đề xuất ở PREP 129.
