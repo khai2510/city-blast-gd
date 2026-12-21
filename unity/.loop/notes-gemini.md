@@ -1,3 +1,47 @@
+# notes-gemini — cập nhật PREP 2026-12-22 00:12 (`wt-gemini`, chuẩn bị sẵn **`U-77-L26-30`** UX/UI Lô 6 + số liệu tĩnh **Curve Review Lô 6 `L26–L30`** & kiểm toán trước review L1–L30, `0` Unity MCP, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm code/asset/`QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Claude hiện đang chấm commit `47926067` (`U-43` skin kiến trúc `L28 Tank Farm` + `L30 Lift Bridge`, `STATE.md`: `commit_awaiting_verdict: 47926067`, `last_good_tag: cg-good-20261221-232949-27824-29176`).
+- Theo luật 18/12: **KHÔNG merge `ws-unity`** khi đang có commit chờ chấm; `last_good_tag` đã là tổ tiên của `wt-gemini`. Không sửa `CityBackdrop.cs` hay bất kỳ tệp code/asset nào để tránh 100 % xung đột với `47926067`.
+- Hiện `QUEUE.md` **không còn việc build art `ready`** chưa làm cho Gemini (`U-43` L28/L30 đang `awaiting test`; `U-158`/`U-159`/`U-119`/`U-151`/`U-145` đang `proposed — cần Khai`; `U-128`/`U-139`/`U-120a`/`U-120b`/`U-115c` đang `chờ Khai chọn`; `U-131a`/`U-86` `blocked — CHỜ KHAI MỞ iPHONE`; `U-141` chạy dần ở lượt `ROLE=test`).
+- Việc kế tiếp đúng quy trình (`prompt-gemini.md:27` & `QUEUE.md:36`) ngay sau khi Claude chấm PASS `47926067` là mở & thực hiện **`U-77-L26-30` (Tester UX/UI Lô 6: `L26–L30`)** kèm **Soát Đường Độ Khó (Curve Review) Lô 6 (`L26–L30`)**. *(Nếu Claude chấm FAIL `47926067` → ưu tiên đọc report FAIL và sửa đúng mục `U-43` trước; nếu Khai vừa duyệt `U-158`/`U-159`/`U-119`/`U-151` thành `ready` → làm theo thứ tự `QUEUE.md`.)*
+
+## 2. Số liệu tĩnh & Phát hiện trước khi chạy **`U-77-L26-30`** (kiểm trực tiếp từ `L01..L36.json`, `runs.csv`, `feedback.csv`, `Screens.cs`, `Overlays.cs`, `Economy.cs`)
+
+### 2.1. Ma trận tổng hợp Lô 6 (`L26–L30`, nửa sau AREA 3 → chuyển sang AREA 4)
+| Màn | Tên | Bậc / Cờ | Kho TNT | Khối / Decor / Keep / Fuel | `ftip` (số ký tự) | Claude Play lời giải (Unity) | Gemini mù `runs.csv` (tính tới 22/12) | Art `U-43/U-51/U-59` | Luồng UI/UX bắt buộc kiểm ở `U-77-L26-30` |
+|---|---|---|---:|---|---|---|---|:---:|---|
+| **L26** | `Harbour Control` | `N` (`keep`) | 24 | `114 / 558 / 32 / 0` | `"Drop the tower on the sheds, not the blue clinic."` (`49`) | `30/30` SOL4 Đ1 (`97.8%`, `0` OOPS), `10/10` PLAN8 (`99.9%`) | **`2/9` (`22.2%`)** · `moi 0/3`, `thuong 0/3`, `gioi 2/3` (**`6/9` OOPS** `51.6–93.5%` nhà xanh!), TNT thắng `9.5/24` (`39.6%`), TB `32.2 s` | `25.0/25` (PASS) | Home `AREA 3 · 6/10` → Map → Plan (xem độ lộ trạm xanh B) → OOPS (`ftip` có vừa 2 dòng `393 px`) → Win |
+| **L27** | `Crown Exchange` | `N` | 24 | `92 / 571 / 0 / 0` | `"The heavy top pulls. Blast under it."` (`36`) | `10/10` P Đ1 (`99.3%`), `11/11` S (`97.4%`, `9/11` Đ1) | **`7/9` (`77.8%`)** · `moi 1/3`, `thuong 3/3`, `gioi 3/3`, `0` OOPS, TNT thắng `13.0/24` (`54.2%`), TB `17.8 s` | `25.0/25` (PASS) | Plan (nhận diện vương miện đua +5 m) → Boom → Win + Mock Interstitial check |
+| **L28** | `Tank Farm` | `H` (`hard=1`, `keep`) | 28 | `105 / 742 / 28 / 8` | `"Open the pump house first. Then light the drums inside."` (`55`) | **`U-83b`: `41/50` (`82%`)**, **`9/50` OOPS (`18%`)** — lời giải `S` vẫn hay văng mảnh sang nhà xanh qua WT! | **`0/0` (chưa chơi mù — chờ `U-141` ở lượt `ROLE=test`)** | `25.0/25` (`awaiting test 47926067`) | `PreLevel` (`HARD!`, Ball+Net mở / Strike khoá `LV.31`, `U-156(3)` vòng rỗng/tick/`+`) → `HARD!` banner → `KeepRules` → OOPS + Rescue 2 trang (`U-156`) → `HARD REWARD +50` |
+| **L29** | `Car Park Tower` | `R` (Nghỉ) | 22 | `131 / 804 / 0 / 0` | `"Tip the tower onto the car park. Watch it pancake."` (`50`) | `10/10` P Đ1 (`96.9%`, 4 TNT) | **`8/9` (`88.9%`)** · `moi 2/3`, `thuong 3/3`, `gioi 3/3`, `0` OOPS, TNT thắng `9.6/22` (`43.8%`), TB `12.8 s` | `25.0/25` (PASS) | Plan (nhà xe 6 tầng 38 xe) → hiệu ứng sập pancake → Win + Piggy `+150` + `Next unlock: Sky Strike at Lv.31` |
+| **L30** | `Lift Bridge` | `B` (`boss=1`, `keep`) | 30 | `161 / 623 / 28 / 4` | `"Two towers, two ways down. Turn the view for the far one."` (`57`) | **`U-83b`: `10/10` S (`96.4–100%`, `0` OOPS)**, `3/3` P (`100%`) | **`0/0` (chưa chơi mù — chờ `U-141` ở lượt `ROLE=test`)** | `25.0/25` (`awaiting test 47926067`) | `PreLevel` (`BOSS!`) → `BOSS!` banner → `KeepRules` → Boss Win (`+100` xu) → **Rương `5/5` lễ 3 chạm `SteelChestView` (`+100`, `U-150`)** → `Next unlock: Sky Strike at Lv.31` → về Home kiểm **`AREA 4 · 1/10`** + chip/popup **`Progress2` `"MASTER"` (`Master Offer` `$2.99`)** + Map sang L31 |
+
+### 2.2. Các điểm đáng chú ý phát hiện tĩnh (kiểm chứng trực tiếp trong Unity ở lượt `U-77-L26-30`)
+1. **Lệch nhịp độ khó đáng ghi `NEEDS_REVIEW` cho Curve Review Lô 6 (lưu ý `L28`/`L30` cần thêm 10 lượt mù `U-141` trước khi chốt cuối):**
+   - **`L26 Harbour Control` (`N`):** chơi mù `runs.csv` chỉ **`2/9` (`22.2 %`)** do **`6/9` OOPS** nhà xanh (`moi 0/3`, `thuong 0/3`, `gioi 2/3`) — khó hơn cả dải Hard (`30–50 %`) dù là màn Thường (`80–90 %`)!
+   - **`L28 Tank Farm` (`H`):** ngay cả lời giải chuẩn `S` ở `U-83b` vẫn OOPS **`9/50` (`18 %`)** do mảnh tháp `P` đụng `WT` → nhà xanh `B`.
+   - **`L27` (`7/9 = 77.8 %`, `0` OOPS) & `L29` (`8/9 = 88.9 %`, `0` OOPS):** đạt chuẩn đẹp cho màn Thường & Nghỉ trước Boss.
+2. **Độ dài `ftip` màn Lose/OOPS ở `393 px`:** `L28` (`55` ký tự) và `L30` (`57` ký tự — dài nhất toàn bộ `L01–L30`!) cần kiểm thực tế trong `Overlays.Lose` xem có bị cắt dòng hay đè khung ở `1080×1920` & `1320×2868` không.
+3. **2 lỗi dữ liệu/nhất quán nhỏ (`L01–L36`):**
+   - Trùng tên màn **`"Shell Hall"`** ở cả **`L22`** và **`L33`** (`L22.json`, `L33.json` — thuộc vùng JSON/gameplay của Claude, chỉ ghi nhận trong report).
+   - `keepName` trong JSON (`LevelData.cs` có nạp, UI hiện chưa hiển thị): `L26` ghi `keepName: "the hospital"` trong khi `ftip` viết `"the blue clinic"`; `L28` (Tank Farm) & `L30` (Lift Bridge) đều để mặc định `keepName: "the school"` thay vì `"the control room"` / `"the harbour office"`.
+4. **Icon nút `"BOOSTS"` trên Home (`Screens.cs:712`):** đang dùng sprite **`"ic-sky"`** (Sky Strike) ngay cả ở AREA 1–3 (`L1–L30`) khi Sky Strike vẫn khoá (`LV.31`) — ghi nhận mức nhẹ nếu thấy gây hiểu nhầm khi kiểm Home `AREA 3` & `AREA 4` (chú ý đối chiếu `U-156(1)`).
+5. **Chuyển chặng `L30 → L31` (`Progress2` Master Offer):** kiểm `Screens.cs:798` (chip Home đổi nhãn `"MASTER"`, vẫn dùng ảnh `offer-starter-hero` — xác nhận món vẽ khớp `1,800 Coins + 2× each unlocked Booster` khi ở `L31` có Ball + Net, chưa mở Strike cho tới khi qua màn thẻ Unlock L31), và kiểm Map cửa sổ 7 node hiển thị `L26..L31` không chồng nhãn dài (`"Harbour Control"`, `"Crown Exchange"`, `"Car Park Tower"`).
+
+## 3. Checklist chạy **`U-77-L26-30`** ở lượt `GO ROLE=build` kế tiếp (~15–20 phút, `0` đổi code/asset)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `read_console` (`0` lỗi / `0` cảnh báo), sao lưu `blastRush.save.v2` (so sánh byte-for-byte cuối lượt).
+2. **Chơi thật tuần tự `L26 → L30`** (`Phone 1080×1920`, đọc kiểm ở `393 px`) từ Home `AREA 3 · 6/10` + Map:
+   - Chụp đủ ~24–28 ảnh (`≤ 1 MB` mỗi ảnh) vào `unity/mac-shots/uxtest-L26-30/`: Home `AREA 3`, Map L26–30, từng màn `Plan`, `Boom`, `OOPS/Lose` (kiểm `ftip` L26/L28/L30 & Rescue 2 trang), `PreLevel` (`L28 HARD!`, `L30 BOSS!`), `Win` (`L28 +50`, `L30 +100`), **Rương `5/5` L30 (`0/3 → 1/3 → 3/3`)**, Home `AREA 4 · 1/10` + chip/popup `MASTER` (`Progress2`) + Shop L30/L31.
+   - Đo tự động tràn chữ (`ov == 0`), rò `FlyCoin == 0`, Console `0` lỗi / `0` cảnh báo.
+3. **Báo cáo & dữ liệu:**
+   - Ghi `unity/.loop/reports/uxtest-20261222-L26-30.md` (chấm 1–5 từng màn trên 7 tiêu chí `U-77`) + 5 dòng UX/UI vào `unity/.loop/metrics/feedback.csv`.
+   - Ghi `unity/.loop/reports/curve-review-20261222-L26-30.md` (tổng hợp L26–L30 + tổng kết nhanh đường cong `L1–L30` sẵn cho đợt review Khai; ghi rõ `L28`/`L30` còn chờ 10 lượt mù `U-141` và nêu `L26` OOPS 6/9 + `L28` OOPS 9/50 vào `NEEDS_REVIEW.md` nếu cần).
+   - Thêm dòng `U-77-L26-30 | gemini | done` vào `unity/.loop/QUEUE.md` (nếu phát hiện lỗi thật → mở U-row `proposed` đúng chủ).
+   - Khôi phục `blastRush.save.v2` khớp byte-for-byte, thoát Play Mode, commit `git add <file cụ thể>`, chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 23:42 (`wt-gemini`, đồng bộ `cg-good-20261221-232949-27824-29176` & chuẩn bị trọn **`U-43` skin `L28 Tank Farm` + `L30 Lift Bridge`** hoàn thiện 30/30 màn L1–L30, Roslyn `TYPECHECK OK`, `0` chạm `QUEUE.md`/`handoff.md`/`uxtour/`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`NEEDS_REVIEW.md`/`Packages/`/`ProjectSettings/`/`uxtour/`)
