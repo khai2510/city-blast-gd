@@ -2127,3 +2127,31 @@
 - Các lần khác từng dùng `levelRes` cũng nghi sai như vậy; tìm trong metrics trước khi trích lại.
 
 **3. Còn lại.** U-149 cần Unity, làm đầu lượt. U-109, U-110 vẫn ghi `ready` trong QUEUE dù code đã xong (PREP 91, 92, 95) → nhờ Lead cập nhật. U-100d là `ProjectSettings/`, ngoài vùng PREP.
+
+## 2026-12-21 21:xx PREP (119): bộ đo cho U-149 mục (2), (3), (4) — CHƯA chạy trên Unity
+- KHÔNG gộp gì: `d90a83aa` đang chờ chấm; tag tốt mới nhất trong STATE (`cg-good-20261221-174417-1192-19722`) đã có sẵn trong wt. Code cần đo chỉ có ở `ws-unity`, nên lượt này chỉ thêm 2 file mới, không sửa file game nào.
+- Biên dịch ngoài Unity (csc của Unity, nguồn `ws-unity` lúc `f898da3c`): game 0 lỗi, 1 cảnh báo có sẵn (`Overlays.cs` 1212, biến `syncStepUi` không dùng); `wallet.cs`, `fxcost.cs` ở C# 6: 0 lỗi, 0 cảnh báo. Chưa có số đo nào.
+
+### `bench/wallet.cs`: mục (2) ví và (3) Reduce Motion
+- Cách chạy: Play, đứng ở Home, chạy file, chờ `DONE` ở `/tmp/cbm/wallet.txt` (ước chừng 8–10 phút theo thời lượng các ca). Ảnh các màn khi bật Reduce Motion: `/tmp/cbm/wallet-*.png`.
+- Phần ví: thắng lại màn cũ, rương 5/5, chuỗi 3/5/7, Boss, ×2, chạm bỏ qua ở 5 thời điểm, chạm 3 lần mở rương, SKIP, rời thẻ giữa lúc xu bay, NEXT; quà ngày 1/6/7, mở từ Shop, bỏ qua ở 21 thời điểm. Ca chính chạy cả khi bật Reduce Motion. Số mong đợi gõ tay.
+- Mỗi ca so: save, save trên đĩa, ví trên thẻ (không tụt, không vượt save), số `+N`, vạch rương, rồi ví ở Home hoặc HUD màn sau.
+- Phần Reduce Motion: dòng `MOVE rm1 …` liệt kê thứ còn chuyển động, để đọc và xét, không tự tính là FAIL. `rm0` là đối chứng, phải thấy chuyển động.
+- Thắng bằng cách gọi thẳng `Game.Win()` với 95 %, không chơi cú nổ. Dòng cuối có số lần chạm không đi qua EventSystem kèm thứ nằm đè lên nút: đọc dòng đó, một nút bị che cũng là lỗi.
+- Script chết giữa chừng thì save thật nằm ở `/tmp/cbm/wallet-save.txt` và script không chịu chạy lại tới khi khôi phục (`fxcost-save.txt` cũng vậy).
+
+### Lỗi thấy khi đọc code, dự đoán `wallet.cs` sẽ bắt được
+- `Screens.DailyGiftCeremonyRoutine`: chạm bỏ qua đúng khung hình có một đồng xu vừa tới ví thì ví ở Home hiện THIẾU xu tới lần làm mới sau. Save vẫn đúng. Lý do: đoạn bỏ qua ghi số đúng trước, rồi trong cùng khung hình hàm của đồng xu ghi đè số cũ (`Destroy` chỉ xoá ở cuối khung). Shop không bị vì `LateUpdate` ghi lại mỗi khung.
+- Sửa 1 chỗ, trong `UI.Run(UI.Tween(0.36f, u => {` của `Screens.cs`: `if (crt == null) return;` → `if (skip || crt == null) return;`. Chưa sửa ở wt vì wt chưa có hàm này. Chạy `wallet.cs` TRƯỚC khi sửa để có bằng chứng, sửa xong chạy lại. Ca `daily 6, skip at …` không FAIL lần nào thì vẫn nên sửa, nhưng ghi là chưa tái hiện được.
+- `UI.Bump` không xét Reduce Motion: bấm ×2 thì số `+N` và ví vẫn nảy. Dự đoán có dòng `MOVE rm1 win-x2`. `UIKit.cs` là file art → nếu cần sửa thì giao Gemini.
+- Nhỏ: chạm lên thẻ thắng sau khoảng 0.8 s không bỏ qua được gì; chạm trong khoảng 0.8–1.4 s ở màn 5/5 làm rương trên thẻ hiện đã mở trước cảnh mở rương. Không sai số xu.
+
+### `bench/fxcost.cs`: mục (4) khung hình
+- Đặt Game view 1320×2868 trước, Play, đứng ở Home, chạy, chờ `DONE` ở `/tmp/cbm/fxcost.txt` (~3 phút). Tự đặt quality 2 và bỏ giới hạn fps, xong trả lại; vẫn xem `git status` không dính `ProjectSettings/`.
+- Home, L14 lúc đặt bom, thẻ thắng L5, L20: đo 3 lượt có hiệu ứng xen 3 lượt tắt hiệu ứng. Cú nổ L14 chỉ có số tuyệt đối.
+- **"Tắt hiệu ứng" không phải "bản trước".** Nó cho biết giá của hiệu ứng menu/thẻ thắng. Phiếu đòi trước/sau: muốn đúng thì chạy cùng file trên bản `cg-good-20261221-174417` (đã biên dịch được với bản đó) và so cột `on`; guồng cấm checkout nên cần Lead sắp. Không có thì ghi rõ là chỉ đo có/tắt.
+- Đây là số Editor, không phải số iPhone. Vượt 10 % thì ghi lỗi như phiếu.
+
+### Thứ tự lượt build
+1. Verdict của `d90a83aa` FAIL thì sửa trước. 2. `wallet.cs` → sửa `Screens.cs` → chạy lại. 3. `fxcost.cs`. 4. Ghi `reports/research-*-u149.md` phần 2, đóng U-149.
+- Việc Claude còn lại: U-127b chờ Lead xem lại đề bài; U-100d là `ProjectSettings/`, ngoài vùng PREP; U-109, U-110 vẫn ghi `ready` dù code đã xong → nhờ Lead cập nhật.
