@@ -1909,3 +1909,29 @@
 - STATE `commit_awaiting_verdict: none`; `git merge cg-good-20261221-015152-1192-22220` → Already up to date. wt còn 13 commit L26–L30 (U-83) chưa vào ws-unity, chờ lượt build đo Unity.
 - QUEUE việc Claude `ready`: U-109, U-110 đã có trong tag tốt (`6c341e23`, `468c1ea6`, `d213dbc4`) — bảng chỉ chưa đổi trạng thái (chờ Khai thử TestFlight). U-94a / U-103 / U-104 ghi "SAU L30": L30 mới đạt trên web, chưa đo Unity → chưa làm (không chồng sửa `Sim.cs` lên 5 màn chưa đo). U-100d chỉ `ProjectSettings/` (ngoài vùng PREP).
 - Lượt build: đo L26 → L30 theo kế hoạch PREP (104)–(107). L30 PASS thì PREP sau làm U-103 → U-104.
+
+## 2026-12-21 09:5x PREP (109): U-83 sửa L30 (FAIL `test-20261221-0912`) + L28 (OOPS 9/20) — web đạt, CHƯA đo Unity
+- STATE `commit_awaiting_verdict: none`; đã gộp tag `cg-good-20261221-040430-1192-27267` (không xung đột). Chỉ đổi dữ liệu (`levels.js`, `L28.json`, `L30.json`); 0 C#, `g7u.js` không đổi, xuất lại L26 giống byte.
+- **L30 (`32ca68c7`)** — nguyên nhân (đọc số đo + hình học, chưa thấy tận mắt trong Unity): mặt ốp đá z+ của T2 chỉ cách B 1.4 m; T1/T2 còn `shove 3`, không `shoveAll` (lỗi "lõi vụn tại chỗ" như L26/L28). Đổi:
+  | | Cũ | Mới (web) |
+  |---|---|---|
+  | T1 / T2 | (−5, −8) / (−3, 5.5) | (−4, −8) / (−5, 5.5): lệch ngang, ở q0 lộ nhịp S + dầm đỉnh (góp ý Gemini §4.1) |
+  | shove | 3 / 3 | 6 / 8 + `shoveAll` (chỉ Unity) |
+  | pierTnt T1, T2 | 3 | 2.7 (vẫn 3 TNT/cột) |
+  | B | (0, 15.5) | (9.3, 13.3): sau lưng hướng đổ −x của T2, ~21 m khỏi trục đổ T1 |
+  | Y / Q | (9.5, −9.5) / (−12, 5.5) 5×8×15 | (9.4, −9) / (−13.75, 4.6) 4.5×6×**19** (khe T2–Q phải ≥ 2.5 m: 1.95 → T2 đứng 7/20) |
+  | ốp đá | 2.6 | **3.0** |
+  | pad | (−1, 2) | (−0.15, 0.1) r 20 |
+  Web `check.js` 0 fail, far 20.3 / farT 17.7; `solW` 25.3 → 99.4; spread 30 TB 96.1 min 92.2; AMP 0.5 × 20 TB 95.7 min 92.3; B 0 %. Không xoay camera: 4 TNT T1 + 26 x+ ≤ 33 %, 4 + 26 z+ → 82.6 % và B 85 % (OOPS). Đánh T2 trước rồi T1: 99.8 % (thứ tự nào cũng được).
+- **L28** — B (−8, 15) → (−11.5, 15.5), WT (−1, 14.5) → (−4.5, 15), pad (−1.7, 3.2): ra khỏi luồng mảnh ±z của P (cách đã đạt ở L26). Web 0 fail, spread 20 TB 90.7 min 86.5 (trước 91.4 / 89), bẫy WT như cũ (2/6). Đã thử lõi P `shatter 7`: đống cao, TB 88–89 → bỏ.
+- **Rủi ro:** web không có `shoveAll` và không tái hiện mảnh văng của Unity (web B 0 % cả ở bản đã FAIL) → web đạt KHÔNG chứng minh hết OOPS; phải đo Unity.
+### Kế hoạch kiểm (lượt build, L30 trước)
+1. `refresh_unity(force)` + restart Play (App nhớ JSON); compile 0 lỗi.
+2. **L30**: đứng yên ≥ 10 s 0 bond (287), S không rơi; khung Plan x 0.05–0.95, y 0.10–0.90 (B gần camera hơn → xem mép dưới; Q cao 19).
+3. L30 `solW` ≥ 20 lượt: 100 % thắng, TB ≥ 90, B ≤ 5 %; T2 đứng sau Đ1 ≥ 19/20; P+B (10 TNT 1 đợt) ≥ 10. Ghi hướng mảnh trúng B nếu còn OOPS.
+   Nếu Đ1 vẫn kéo sập T2: `clad` thêm `'z-'` (chắn mảnh T1; thử web ở bản ct 2.6: 0 fail, TB 95.5 min 89.2). Nếu T2 văng vào B: T2 shove 8 → 10, hoặc bỏ `shoveAll` ở T1 để so.
+4. L30 cổng sai: đá z+ / x+ 9–15 TNT T2 không đổ; rải 30 từ q0 không thắng (2 lượt trở lên).
+5. **L28** `solW` ≥ 20 lượt (Gemini yêu cầu ≥ 20): thắng 20/20, 0 OOPS, fuel = 6 (WT không bị châm); khung Plan. Còn OOPS → phương án hai B (−13.5, 14), WT (−6.5, 13.5), pad (−2, 3) (web 91.1 / min 86.5). Bẫy WT ≥ 5 lượt.
+6. Hồi quy L1–L5 P+B; sao lưu/khôi phục save.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u30.html 30` → `check.js` / `spread.js` → `EXPORT_OUT=/tmp/exp30g node unity/tools/export-levels.js /tmp/game-u30.html 30` (cần `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`).
+- Thứ tự với bên kia: Khai đặt U-118 (Gemini quay cảnh vỡ) lên trước L28/L30. U-94a / U-103 / U-104 vẫn chờ L30 PASS. Gemini chưa skin L28/L30 tới khi chốt; khi skin L30 lưu ý vị trí tháp đã đổi.

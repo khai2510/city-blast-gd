@@ -922,6 +922,9 @@ const U27 = {
 // The trap: a brick water tower WT with two red drums at its foot on the B side (x-), ~1.5 m from the blue control room B (z 12.5):
 // light them and WT tips -x onto B (web: OOPS in 2/6 ways of lighting them at 9 m; 12 m tall gave 5/6 but capped the sample % ~88,
 // the standing WT costs height points). P:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-. W:x+ floor 0 = W's x+ pier row.
+// 21/12 PREP (Unity 9/20 OOPS on the right plan, test-20261221-0329: P's core breaks up in place, pieces fly +-z onto B): B (-8, 15) ->
+// (-11.5, 15.5), WT (-1, 14.5) -> (-4.5, 15) (same trap), pad (-1.7, 3.2): out of P's z lane and behind its fall +x, as L26. Web spread 20
+// avg 90.7 min 86.5. Tried: a tougher P core (shatter 7): the pile stays high, avg 88-89, dropped.
 const U28w1 = [['tnt', 'W:x+', 0, 0], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 2]];
 const U28w2 = [['tnt', 'P:x+', 0, 0], ['tnt', 'P:x+', 0, 1]];
 const U28w3 = [['tnt', 'T2:z+', 1, 0], ['tnt', 'T2:z+', 1, 0], ['tnt', 'T2:x+', 1, 0], ['tnt', 'T2:x+', 1, 0], ['tnt', 'T1:x+', 1, 0], ['tnt', 'T1:x+', 1, 0]];
@@ -938,16 +941,16 @@ const U28 = {
     { id: 'W', kind: 'g7uBrickHouse', x: 0.6, z: -2, hx: 1.0, hz: 4.5, fh: 5.0, ns: 1, nx: 2, nz: 3, flat: 1, bg: 346, tw: 0xBA4F37, pc: 0x7C2D12 },
     { id: 'T1', kind: 'g7uFuelTank', x: 8, z: -2, D: 9.0, h: 16.0, ns: 3, lite: 1, chp: 1, bg: 347, a0: 200 },
     { id: 'T2', kind: 'g7uFuelTank', x: 8.5, z: 8, D: 8.0, h: 14.0, ns: 3, bg: 348, a0: 120 },
-    { id: 'WT', kind: 'g7uBrickHouse', x: -1.0, z: 14.5, hx: 1.5, hz: 1.5, fh: 4.5, ns: 2, flat: 1, wtk: 3.0, bg: 349, tw: 0xBA4F37, pc: 0x7C2D12,
+    { id: 'WT', kind: 'g7uBrickHouse', x: -4.5, z: 15, hx: 1.5, hz: 1.5, fh: 4.5, ns: 2, flat: 1, wtk: 3.0, bg: 349, tw: 0xBA4F37, pc: 0x7C2D12,
       drums: [[-2.4, 0.9], [-2.4, -0.9]], dd: 1.6, dh: 2.0 }
   ],
-  keeps: [{ kind: 'keep6', x: -8, z: 15, floors: 2, cx: 3, cz: 2, name: 'the control room', role: 'school', type: 'school', fixType: 'school' }],
+  keeps: [{ kind: 'keep6', x: -11.5, z: 15.5, floors: 2, cx: 3, cz: 2, name: 'the control room', role: 'school', type: 'school', fixType: 'school' }],
   keep: { name: 'the control room', sides: [], type: 'school', role: 'school', full: 1 },
   charges: { tnt: 28 }, tntStart: 28,
   tip: '', dud: 'Not yet. What is behind the pump house?',
   ftip: 'Open the pump house first. Then light the drums inside.',
   sol: U28w1.concat(U28w2, U28w3), solW: [U28w1, U28w2, U28w3],
-  pad: { dx: -1, dz: 3, r: 20 },
+  pad: { dx: -1.7, dz: 3.2, r: 20 },
   u42: { legs: ['P'], other: true, occInfo: 'L28: the x+ columns hide behind the pump house W (by design: open W first)' }
 };
 // U-83 L29 Car Park Tower (spec unity/levels-gd/U29, PA1; REST, catalog U-99 #08 light "the core falls and sweeps the low block"; 22 TNT,
