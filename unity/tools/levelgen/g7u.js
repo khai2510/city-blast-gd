@@ -1200,7 +1200,7 @@
   MEMBERS.g7uPtCore = Object.assign({}, MEMBERS.concrete || MEMBERS.bk || MEMBERS.wwall, { density:conD*CORE_PT, hide:true, shatter:3.5 });
   MATS.g7uPtCore = MATS.concrete || MATS.bk;
   V5_PARTS.g7uPilotis = function(P){
-    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.lift ? K30 : P.band ? K29 : P.ind ? K28 : P.xch ? K27 : P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
+    var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.band ? K29 : P.ind ? K28 : P.xch ? K27 : P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
     // U-83 L23 (P.curt): P.gx x P.gz ground columns (default 2 x 3), the same grid of core columns per section, deck split P.split
     var nxc = P.gx || 2, nzc = P.gz || 3, sx = 2*hx, sz = 2*hz, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
     var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", KP.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
@@ -1220,7 +1220,6 @@
       if(P.bal){ balF(cs, y, sh, sx, sz); secs.push(cs); y += sh; continue; }
       if(P.curt){ curtF(cs, y, sh, sx, sz, gh); secs.push(cs); y += sh; continue; }   // U-83 L23: the teal glass curtain wall
       if(P.band){ bandF(cs, y, sh, sx, sz); secs.push(cs); y += sh; continue; }   // U-83 L29: ribbon windows (dark bands) between light concrete bands
-      if(P.lift){ liftF(cs, y, sh, sx, sz); secs.push(cs); y += sh; continue; }   // U-83 L30: plain concrete faces, window slits, corner piers
       // skin: a concrete face slab with a deep brise-soleil grid (fins every bay, a sill band per floor) over blue glass
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, nb = Math.round(L/1.75);
         var hst = function(u){ return H.near(cs, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2); };
@@ -1248,8 +1247,6 @@
     if(P.xch){ xchCrown(rf, y, sx, sz, P, ns + 1); bgSet(n0, bg0); return { w:sx + (P.ov != null ? P.ov : 5.0) + 2, d:sz + 2 }; }   // U-83 L27
     if(P.harb){ harbCrown(rf, y, sx, sz, P.cab || [1.5, 5.5]); bgSet(n0, bg0); return { w:sx + 2 + 2*(P.cab ? P.cab[0] : 1.5), d:sz + 2 + 2*(P.cab ? P.cab[0] : 1.5) }; }   // U-83 L26
     if(P.band){ bandCrown(rf, y, sx, sz); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }   // U-83 L29
-    if(P.lift){ liftCrown(rf, y, sx, sz, P); if(P.girder) liftGirder(secs, P.girder, sh, gh); bgSet(n0, bg0);   // U-83 L30: the machine room, the top girder (decor)
-      if(P.clad) liftClad(P, hx, hz, gh, bg0 + 5); drums(P); var ct = P.clad ? 2*(P.ct || 1.5) : 0; return { w:sx + 2 + ct, d:sz + 2 + ct }; }
     if(P.ind){ indDress(secs, sx, sz, gh, sh, y); drums(P); }   // U-83 L28: standpipes, grating platforms, the drums in the column bay
     kd(top, "box", K21.lite, 0, y + 0.15, 0, sx + 0.9, 0.3, sz + 0.9);                                                                             // roof slab edge
     railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K21.lite);                                                                               // parapet rail
@@ -1954,95 +1951,5 @@
       kd(ends[ns - 1], "icyl", K.lite, rx, top + 0.15, 0, 2*R + 0.3, 0.3, 2*R + 0.3); }
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2 + (R ? 2*R + 0.3 : 0), d:2*hz + 2 };
-  };
-
-  // ==================================================================================================================
-  // U30 · Lift Bridge (slot 30, U-83 lô L26-30: BOSS, concrete + stone + red drums + a blue building, catalog U-99 #06 "two jobs, share
-  // the bombs" + #05 "a blue building blocks the easy way" + #09 red drums + #04 "weak side hidden, turn the camera"): two 62 m concrete
-  // lift towers T1 / T2 (g7uPilotis P.lift: plain faces with window slits, a machine room with a dark red pitched roof and round
-  // counterweight wheels on top) joined by a road span S (g7uLiftSpan) at 14 m and a top girder (decor riding T1). T1 stands on bare
-  // columns with two pairs of red drums by its x+ columns; T2 (P.clad) wears a real stone cladding (members in their own bond group,
-  // bonded to the ground only) over its x+ / z+ ground faces: its bare columns are on x- (turn the view). Spec unity/levels-gd/U30 (PA1).
-  // No real names, no copied landmark, no letters.
-  // ==================================================================================================================
-  var K30 = { col:0x94A3B8, colD:0x7F8792, colT:0xA8B0BA, body:0xCBD5E1, lite:0xE2E8F0, hole:0x475569, glass:0x456E8D,
-    room:0x94A3B8, roof:0x991B1B, roofD:0x7F1D1D, wheel:0x475569, hub:0xF59E0B, stone:0xA8A29E, stoneD:0x78716C, deck:0xB8C0CA, road:0x4B5563 };
-  // a section's skin (decor on its core columns): a plain concrete face, two tall window slits per face, a light band at the joint,
-  // a corner pier at each corner
-  function liftF(cs, y, sh, sx, sz){ var K = K30;
-    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, hh = H.near(cs, X ? f[0]*sx/2 : 0, X ? 0 : f[1]*sz/2);
-      kd(hh, "box", K.body, X ? f[0]*(e + 0.04) : 0, y + sh/2, X ? 0 : f[1]*(e + 0.04), X ? 0.08 : L, sh, X ? L : 0.08);
-      [-0.22, 0.22].forEach(function(v){ var u = v*L, h2 = H.near(cs, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2);
-        kd(h2, "box", K.glass, X ? f[0]*(e + 0.1) : u, y + sh/2, X ? u : f[1]*(e + 0.1), X ? 0.06 : 0.8, sh - 1.8, X ? 0.8 : 0.06); });
-      kd(hh, "box", K.lite, X ? f[0]*(e + 0.12) : 0, y + 0.25, X ? 0 : f[1]*(e + 0.12), X ? 0.24 : L + 0.3, 0.5, X ? L + 0.3 : 0.24); });
-    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(H.near(cs, q[0]*sx/2, q[1]*sz/2), "box", K.col, q[0]*(sx/2 + 0.05), y + sh/2, q[1]*(sz/2 + 0.05), 0.9, sh, 0.9); }); }
-  // the top (decor on the top section): slab edge, rail, a machine room, a dark red pitched roof (ridge along x), a round
-  // counterweight wheel on each x side of the room (spokes, a yellow hub), a mast with a red light
-  function liftCrown(rf, y, sx, sz, P){ var K = K30, top = H.near(rf, 0, 0), rh = P.rh || 3.4, mh = 3.0, w = P.wheel || 4.6;
-    kd(top, "box", K.lite, 0, y + 0.15, 0, sx + 0.8, 0.3, sz + 0.8);
-    railRect(rf, 0, 0, y + 0.3, sx/2 + 0.25, sz/2 + 0.25, 2.0, K.lite);
-    var rx = sx - 1.6, rz = sz - 2.4, y0 = y + 0.3, yr = y0 + mh, ang = Math.atan2(rh, rz/2), pl = Math.sqrt(rh*rh + rz*rz/4) + 0.6;
-    kd(top, "box", K.room, 0, y0 + mh/2, 0, rx, mh, rz);
-    [1, -1].forEach(function(s){ kd(top, "box", K.hole, 0, y0 + mh*0.55, s*(rz/2 + 0.03), rx*0.6, mh*0.35, 0.06); });             // window bands
-    kd(top, "box", K.room, 0, yr + rh*0.32, 0, rx - 0.2, rh*0.64, rz*0.6);                                                          // gable fill
-    [1, -1].forEach(function(s){ kd(top, "box", K.roof, 0, yr + rh/2, s*rz/4, rx + 0.8, 0.3, pl, s*ang, 0, 0); });                   // roof planes
-    kd(top, "box", K.roofD, 0, yr + rh + 0.05, 0, rx + 0.9, 0.3, 0.4);                                                              // ridge
-    [1, -1].forEach(function(s){ var wx = s*(rx/2 + 0.35), wy = yr + 0.6;
-      kd(top, "cyl", K.wheel, wx, wy, 0, w, 0.35, w, 0, 0, Math.PI/2);
-      kd(top, "cyl", K.lite, wx, wy, 0, w*0.72, 0.4, w*0.72, 0, 0, Math.PI/2);
-      for(var k = 0; k < 4; k++) kd(top, "box", K.wheel, wx, wy, 0, 0.45, w*0.7, 0.22, k*Math.PI/4, 0, 0);
-      kd(top, "cyl", K.hub, wx, wy, 0, 0.8, 0.5, 0.8, 0, 0, Math.PI/2); });
-    kd(top, "icyl", K.colD, sx*0.32, y + 2.8, -sz*0.32, 0.25, 5.0, 0.25); kd(top, "sph", 0xEF4444, sx*0.32, y + 5.4, -sz*0.32, 0.35, 0.35, 0.35); }
-  // the top girder between the towers (decor riding the section of T1 at that height, so it leaves with T1): g = [x0, x1, z0, z1, y0, y1]
-  // in T1's frame; two trusses (chords + diagonals) and cross beams
-  function liftGirder(secs, g, sh, gh){ var K = K30, x0 = g[0], x1 = g[1], z0 = g[2], z1 = g[3], y0 = g[4], y1 = g[5], L = z1 - z0, zc = (z0 + z1)/2, i;
-    var k = Math.min(secs.length - 1, Math.max(0, Math.floor((y0 - gh)/sh))), h = H.near(secs[k], (x0 + x1)/2, z0);
-    [x0 + 0.3, x1 - 0.3].forEach(function(x){
-      kd(h, "box", K.col, x, y1 - 0.25, zc, 0.5, 0.5, L); kd(h, "box", K.col, x, y0 + 0.25, zc, 0.5, 0.5, L);
-      var n = Math.max(2, Math.round(L/1.8));
-      for(i = 0; i < n; i++){ var za = z0 + i*L/n, zb = z0 + (i + 1)*L/n; bar(h, K.colD, x, i % 2 ? y1 - 0.4 : y0 + 0.4, za, x, i % 2 ? y0 + 0.4 : y1 - 0.4, zb, 0.22); } });
-    for(i = 0; i <= 3; i++) kd(h, "box", K.colD, (x0 + x1)/2, y1 - 0.25, z0 + i*L/3, x1 - x0, 0.3, 0.3); }
-  // the stone cladding of T2's ground storey (P.clad = faces, P.ct thick, 3 courses up to P.chh or the ground storey height): members
-  // (key g7uLbStone, hollow-ish stone, not "upright": the base rule takes them as the storey's skin and crushes them once the tower
-  // goes), their own bond group bgC (bonded to each other and to the ground anchor, never to the tower). A TNT tapped on the stone sits
-  // on the stone, P.ct from the column behind it (spec §5: "the stone takes the blast").
-  var CLAD_D = 0.35;
-  MEMBERS.g7uLbStone = Object.assign({}, MEMBERS.stone || MEMBERS.concrete, { density:((MEMBERS.stone && MEMBERS.stone.density) || 2200)*CLAD_D, shatter:4, ns:true });
-  // ns (web isUpright): the plan selectors ("T2:x-") skip the stone, it is no column (the z+ course's x- end sat within 0.5 m of the x- row)
-  MATS.g7uLbStone = MATS.stone || MATS.concrete;
-  function liftClad(P, hx, hz, gh, bgC){ var n1 = blocks.length, K = K30, t = P.ct || 1.5, ch = P.chh || gh, nt = 3, th = ch/nt, fs = P.clad || [];
-    fs.forEach(function(f){ var X = f[0] === "x", s = f[1] === "+" ? 1 : -1, e = (X ? hx : hz) + 0.02 + t/2, a0 = -(X ? hz : hx), a1 = X ? hz : hx;
-      if(X && fs.indexOf("z+") >= 0) a1 += 0.02 + t;   // the x faces take the corner with a z face
-      if(X && fs.indexOf("z-") >= 0) a0 -= 0.02 + t;
-      var Ln = a1 - a0, n = Math.max(2, Math.round(Ln/2.8)), dl = Ln/n, o = e + t/2 + 0.02;
-      for(var k = 0; k < nt; k++) for(var j = 0; j < n; j++){ var u = a0 + (j + 0.5)*dl, yc = k*th + th/2;
-        var q = mem("g7uLbStone", X ? s*e : u, yc, X ? u : s*e, X ? t : dl - 0.02, th - 0.02, X ? dl - 0.02 : t, 0, null, null, K.stone);
-        kd(q, "box", K.stoneD, X ? s*o : u, yc + th/2 - 0.1, X ? u : s*o, X ? 0.06 : dl, 0.2, X ? dl : 0.06);                           // course joint
-        kd(q, "box", K.stoneD, X ? s*o : u + dl/2 - 0.05, yc, X ? u + dl/2 - 0.05 : s*o, X ? 0.06 : 0.1, th, X ? 0.1 : 0.06);         // head joint
-        if(k === nt - 1) kd(q, "box", K.stoneD, X ? s*e : u, ch + 0.12, X ? u : s*e, X ? t + 0.2 : dl, 0.24, X ? dl : t + 0.2); } });   // coping
-    bgSet(n1, bgC); }
-  // S: the road span (part frame). P.L = its length along z: from the T1 face (z -L/2 - 0.01) to the T2 face (z +L/2 + 0.01); P.w wide
-  // (x), deck centre at P.y, P.t deep. The deck is in T1's body group P.bgA (bonded to T1's z+ face, weak); a stone corbel P.cl long
-  // under its far end is in T2's group P.bgB (bonded to T2's z- face): the deck only RESTS on it, so it never pulls T2 when T1 goes
-  // (spec §5 gate 3), and it slides off and drops when T1 tips. The top girder is decor on T1 (P.girder of g7uPilotis).
-  var SPAN_D = 0.35;
-  MEMBERS.g7uLbDeck = Object.assign({}, MEMBERS.g7uPtCore, { density:conD*SPAN_D, hide:true, shatter:3.5 }); MATS.g7uLbDeck = MATS.g7uPtCore;
-  V5_PARTS.g7uLiftSpan = function(P){
-    var K = K30, L = P.L || 5.5, w = P.w || 6.0, y = P.y || 14.0, t = P.t || 1.2, cl = P.cl || 1.0, ch = P.chc || 0.8, n0 = blocks.length, i;
-    // P.gap: a movement joint at the T2 end (the body is P.gap short of T2's face, the decor still spans it): flush, the deck was a wedge
-    // between the towers and rammed T2 off its columns when T1's core burst (Unity 21/12: T2 down in wave 1 in ~10-15 % of the runs)
-    var gap = P.gap || 0, dk = mem("g7uLbDeck", 0, y, -gap/2, w - 0.02, t, L - gap, 2, null, null, K.deck); dk.weak = true;
-    kd(dk, "box", K.deck, 0, y, 0, w, t, L);
-    kd(dk, "box", K.road, 0, y + t/2 + 0.03, 0, w - 1.4, 0.06, L);                                                                     // road
-    for(i = 0; i < 3; i++) kd(dk, "box", 0xF8FAFC, 0, y + t/2 + 0.07, -L/2 + (i + 0.5)*L/3, 0.15, 0.02, L/6);                        // centre dashes
-    [-1, 1].forEach(function(s){ var xr = s*(w/2 - 0.25);
-      kd(dk, "box", K.col, s*(w/2 - 0.1), y - 0.35, 0, 0.2, t + 0.7, L);                                                               // fascia girder
-      kd(dk, "box", K.lite, xr, y + t/2 + 1.0, 0, 0.1, 0.1, L); kd(dk, "box", K.lite, xr, y + t/2 + 0.5, 0, 0.06, 0.06, L);              // rail
-      for(var r = 0; r <= 5; r++) kd(dk, "ibox", K.lite, xr, y + t/2 + 0.5, -L/2 + r*L/5, 0.1, 1.0, 0.1); });
-    bgSet(n0, P.bgA || 361);
-    var n1 = blocks.length, cb = mem("g7uLbStone", 0, y - t/2 - ch/2 - 0.01, L/2 - cl/2 + 0.01, w - 0.02, ch, cl, 2, null, null, K.stone);
-    kd(cb, "box", K.stoneD, 0, y - t/2 - ch - 0.1, L/2 - cl/2 + 0.01, w - 0.4, 0.2, cl - 0.2);
-    bgSet(n1, P.bgB || 366);
-    return { w:w + 1, d:L + 1 };
   };
 })();

@@ -2004,3 +2004,12 @@
 7. U-94a với save thử: L4 (New: Brick), L9 và L19 (Unlock): thấy toà ~0.6 s → thẻ → đóng → chip mới có số 2 → bước ép bấm chạy; Pause / chạm trong 0.6 s không có tác dụng; chơi lại không hiện thẻ. Chạm nền trống 2 lần chậm → báo chữ; double-tap nền → chỉ reset góc nhìn.
 8. Khôi phục save. Giao từng mã riêng trong handoff để một mã FAIL không kéo mã khác.
 - QUEUE cần Lead dọn: U-109, U-110 vẫn ghi `ready` dù đã nằm trong tag tốt. U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc ready chuẩn bị được.
+
+## 2026-12-21 15:xx PREP (113): U-83 bị khoá (FAIL 5 lần) → đã revert khỏi wt; đọc mục này TRƯỚC (112)
+- `test-20261221-1429` FAIL `2884dea0`: L30 1/20 OOPS ở Đ2 (đá ốp T2 #71/#75 văng qua khe 3.62 m trúng B), L28 1/6 OOPS ở Đ2 (2 thùng bẫy WT bị châm). QUEUE: U-83 "blocked — cần Khai review". KHÔNG làm tiếp tới khi Khai gỡ.
+- **Sửa câu sai ở (112)** ("không phải revert gì"): relay đưa ws-unity về trước lần gộp, nên các commit U-83 của wt lại thành chưa gộp. Đã revert `7e2185bc 32ca68c7 70d8e154 cd090aec 9802b82c 6926e0ba` trong 1 commit; notes giữ nguyên. `Levels/`, `tools/levelgen/` khớp tag `cg-good-20261221-133027-1192-23475`; L28/L30 là bản của tag.
+- **Khi Khai gỡ khoá:** `git revert` chính commit revert này để lấy lại L28/L30 + `play.cs`, `waves.cs`. Bản bị chấm còn có `T2 shove 20` của lượt build (`b07c29fb`), KHÔNG có trong wt. Gợi ý của Gemini, chưa đo: L30 dời B thêm +2..3 m về +x (hoặc ra khỏi dải z của đá ốp); L28 tách 2 thùng bẫy WT ra xa hơn.
+### Lượt build kế: chỉ còn U-103 → U-104 → U-94a
+- Kiểm theo mục "Kế hoạch kiểm" ở (112), đổi: `play.cs` không còn → L1–5 P+B dùng BENCH sẵn có; số `load.cs` ở L30 là của L30 trong tag, chỉ để so cũ / clone.
+- Hàng đợi ghi ba việc này "SAU L30"; L30 đang khoá, theo luật "làm việc ready kế tiếp" thì làm được. Lead không đồng ý thì ghi lại QUEUE.
+- Chưa có gì trong ba việc này chạy trên Unity. U-109, U-110 đã ở trong tag tốt (QUEUE cần dọn); U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc chuẩn bị được.

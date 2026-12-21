@@ -922,9 +922,6 @@ const U27 = {
 // The trap: a brick water tower WT with two red drums at its foot on the B side (x-), ~1.5 m from the blue control room B (z 12.5):
 // light them and WT tips -x onto B (web: OOPS in 2/6 ways of lighting them at 9 m; 12 m tall gave 5/6 but capped the sample % ~88,
 // the standing WT costs height points). P:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-. W:x+ floor 0 = W's x+ pier row.
-// 21/12 PREP (Unity 9/20 OOPS on the right plan, test-20261221-0329: P's core breaks up in place, pieces fly +-z onto B): B (-8, 15) ->
-// (-11.5, 15.5), WT (-1, 14.5) -> (-4.5, 15) (same trap), pad (-1.7, 3.2): out of P's z lane and behind its fall +x, as L26. Web spread 20
-// avg 90.7 min 86.5. Tried: a tougher P core (shatter 7): the pile stays high, avg 88-89, dropped.
 const U28w1 = [['tnt', 'W:x+', 0, 0], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 2]];
 const U28w2 = [['tnt', 'P:x+', 0, 0], ['tnt', 'P:x+', 0, 1]];
 const U28w3 = [['tnt', 'T2:z+', 1, 0], ['tnt', 'T2:z+', 1, 0], ['tnt', 'T2:x+', 1, 0], ['tnt', 'T2:x+', 1, 0], ['tnt', 'T1:x+', 1, 0], ['tnt', 'T1:x+', 1, 0]];
@@ -941,16 +938,16 @@ const U28 = {
     { id: 'W', kind: 'g7uBrickHouse', x: 0.6, z: -2, hx: 1.0, hz: 4.5, fh: 5.0, ns: 1, nx: 2, nz: 3, flat: 1, bg: 346, tw: 0xBA4F37, pc: 0x7C2D12 },
     { id: 'T1', kind: 'g7uFuelTank', x: 8, z: -2, D: 9.0, h: 16.0, ns: 3, lite: 1, chp: 1, bg: 347, a0: 200 },
     { id: 'T2', kind: 'g7uFuelTank', x: 8.5, z: 8, D: 8.0, h: 14.0, ns: 3, bg: 348, a0: 120 },
-    { id: 'WT', kind: 'g7uBrickHouse', x: -4.5, z: 15, hx: 1.5, hz: 1.5, fh: 4.5, ns: 2, flat: 1, wtk: 3.0, bg: 349, tw: 0xBA4F37, pc: 0x7C2D12,
+    { id: 'WT', kind: 'g7uBrickHouse', x: -1.0, z: 14.5, hx: 1.5, hz: 1.5, fh: 4.5, ns: 2, flat: 1, wtk: 3.0, bg: 349, tw: 0xBA4F37, pc: 0x7C2D12,
       drums: [[-2.4, 0.9], [-2.4, -0.9]], dd: 1.6, dh: 2.0 }
   ],
-  keeps: [{ kind: 'keep6', x: -11.5, z: 15.5, floors: 2, cx: 3, cz: 2, name: 'the control room', role: 'school', type: 'school', fixType: 'school' }],
+  keeps: [{ kind: 'keep6', x: -8, z: 15, floors: 2, cx: 3, cz: 2, name: 'the control room', role: 'school', type: 'school', fixType: 'school' }],
   keep: { name: 'the control room', sides: [], type: 'school', role: 'school', full: 1 },
   charges: { tnt: 28 }, tntStart: 28,
   tip: '', dud: 'Not yet. What is behind the pump house?',
   ftip: 'Open the pump house first. Then light the drums inside.',
   sol: U28w1.concat(U28w2, U28w3), solW: [U28w1, U28w2, U28w3],
-  pad: { dx: -1.7, dz: 3.2, r: 20 },
+  pad: { dx: -1, dz: 3, r: 20 },
   u42: { legs: ['P'], other: true, occInfo: 'L28: the x+ columns hide behind the pump house W (by design: open W first)' }
 };
 // U-83 L29 Car Park Tower (spec unity/levels-gd/U29, PA1; REST, catalog U-99 #08 light "the core falls and sweeps the low block"; 22 TNT,
@@ -985,57 +982,4 @@ const U29 = {
   pad: { dx: -1, dz: 2, r: 19 },
   u42: { legs: ['O'], other: true, occInfo: 'L29: the x- columns of O hide behind its x+ row (by design: the lesson pair x+ shows)' }
 };
-// U-83 L30 Lift Bridge (spec unity/levels-gd/U30, PA1; BOSS, catalog U-99 #06 "two jobs, share the bombs" + #05 "a blue building
-// blocks the easy way" + #09 red drums + #04 "weak side hidden, turn the camera"; 30 TNT; no layer7 / hit7). Two 62 m concrete lift
-// towers (g7uPilotis P.lift, 8 x 8 m on bare concrete columns 9 m high, core to 56 m + machine room / wheels decor) joined by a road
-// span S at 14 m (g7uLiftSpan: bonded to T1 only, resting on a stone corbel of T2) and a top girder (decor on T1).
-// T1 (2 x 2 columns, pierTnt 3) has a pair of red drums by each x+ column: one TNT on each x+ column lights them and T1 tips +x onto
-// the brick workshop Y (S is dragged off its corbel and drops). T2 (2 x 3 columns, pierTnt 3) wears real stone cladding (members, own
-// bond group, crushed by the base rule once T2 goes) on x+ / z+: its bare columns are on x-, hidden from the opening view; two
-// neighbours of that row (3 TNT each) lay it -x onto the concrete warehouse Q. Its z+ columns (behind the stone) drop it by the blue
-// control house B. T1:x+ floor 0 = the x+ column row, z descending ([0] z+, [1] z-); T2:x- = its x- row, z descending ([0] z+ by B).
-// Off the spec plan (Lead to know): the spec's plan put Y / Q corners 18.6 / 19.0 m from the centre (> 17.7) and Y right in front of
-// T1's x+ columns (it hid the lesson columns and the drums from the opening view), so: T1 (-5, -8) and T2 (-3, 5.5) (gap 5.5 m, §8
-// allows 5), Y 6 x 6 at (9.5, -9.5) (-z of the 45° sight lines, on the z- half of T1's fall band), Q 5 x 8 at (-12, 5.5), B (0, 15.5);
-// S 6 x 5.5 m. The top girder is decor (a member there would tie T2 to T1).
-// 21/12 PREP (FAIL test-20261221-0912: Unity 9/10 OOPS on the right plan, wave 1 took T2 along 2/10): B stood 1.4 m from T2's z+ stone,
-// next to its fall line; both towers had shove 3 without shoveAll (the L26 / L28 fault: the core crumbles in place and flings pieces).
-// Now: T1 (-4, -8), T2 (-5, 5.5) (offset, so the span and the girder show between them at q0), B (9.3, 13.3) (behind T2's fall -x, ~21 m
-// off T1's fall axis), T1 shove 6 / T2 shove 8 + shoveAll (Unity only), pierTnt 2.7 (still 3 TNT; at 3 the web left T2 up in 1/20-7/20),
-// Y (9.4, -9), Q 4.5 x 6 x 19 m at (-13.75, 4.6) (T2-Q gap 2.5 m: at 1.95 T2 stayed up 7/20), stone 3.0 m (at 2.6 with Q 15 m, 4 + 26 TNT
-// from the front won 86 % with no turn). Front-only plans on the web (z+ / x+ stone, the corner stone, up to 26 TNT): T2 stays up, <= 34 %.
-// 21/12 build turn (Unity, 100 headless wave-1 runs per value): S sat flush between the towers and rammed T2 off its columns in the step
-// it shattered (T2 down in wave 1 9-14/100): S gap 1.0 m at the T2 end, corbel 2.0 m -> 0/100. T1 shove 6 let its core burst sideways
-// (debris in B's box 45/100), 12 -> 12, 16 -> 5, 20 -> 1. Stone on T2's z- face did not help (14/100), dropped.
-// Web with these: plan 24.8 -> 92.2, spread 20 avg 93.5 min 88.4.
-const U30w1 = [['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1], ['tnt', 'T1:x+', 0, 1]];
-const U30w2 = [['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2]];
-const U30 = {
-  name: 'Lift Bridge', bp: 'U30', slot: 30, tier: 'B', boss: true, f: 9, kind: 'scene', hero: 'T1,T2,Y,Q', heroId: 'U-U30', teaches: '',
-  target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
-  wslv: 1,   // the web has an old level named "Lift Bridge" (main/wslv.js tunes it by name): skip that tune, as L22 / L25 / L26
-  base: { T1: { preset: 'stiff-tip', reach: 1.1, shove: 20, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.1, shove: 8, shoveAll: 1, pierTnt: 2.7 },
-    Y: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, Q: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
-    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
-  sf: [],
-  pattern: 'ground, concrete and stone, red drums, a blue building, boss: two 62 m concrete lift towers with red-roofed machine rooms and counterweight wheels, a road span and a top girder between them; red drums by the near tower\'s columns, the far tower clad in stone on the faces you see, a blue control house behind it; light the drums, then turn the view and drop the far tower the other way',
-  parts: [
-    { id: 'T1', kind: 'g7uPilotis', x: -4, z: -8, hx: 4.0, hz: 4.0, gh: 9.0, hs: 56.0, ns: 5, gx: 2, gz: 2, pw: 2.0, lift: 1, bg0: 361,
-      girder: [-3.0, 2.0, 4.0, 9.5, 50.0, 52.5],
-      drums: [[5.0, 3.85], [5.0, 2.15], [5.0, -2.15], [5.0, -3.85]], dd: 1.6, dh: 2.4 },
-    { id: 'T2', kind: 'g7uPilotis', x: -5, z: 5.5, hx: 4.0, hz: 4.0, gh: 9.0, hs: 56.0, ns: 5, gx: 2, gz: 3, pw: 2.0, lift: 1, bg0: 366,
-      clad: ['x+', 'z+'], ct: 3.0 },
-    { id: 'S', kind: 'g7uLiftSpan', x: -4.5, z: -1.25, L: 5.5, w: 6.0, y: 14.0, t: 1.2, gap: 1.0, cl: 2.0, bgA: 361, bgB: 366 },
-    { id: 'Y', kind: 'g7uBrickHouse', brittle: 1, x: 9.4, z: -9.0, hx: 3.0, hz: 3.0, fh: 4.5, ns: 3, saw: 2, sawH: 2.5, bg: 376, tw: 0xBA4F37 },
-    { id: 'Q', kind: 'g7uPilotis', x: -13.75, z: 4.6, hx: 2.25, hz: 3.0, gh: 4.5, hs: 19.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 377 }
-  ],
-  keeps: [{ kind: 'keep6', x: 9.3, z: 13.3, floors: 2, cx: 3, cz: 2, name: 'the control house', role: 'school', type: 'school', fixType: 'school' }],
-  keep: { name: 'the control house', sides: [], type: 'school', role: 'school', full: 1 },
-  charges: { tnt: 30 }, tntStart: 30,
-  tip: '', dud: 'Not yet. Each tower needs its own way down!',
-  ftip: 'Two towers, two ways down. Turn the view for the far one.',
-  sol: U30w1.concat(U30w2), solW: [U30w1, U30w2],
-  pad: { dx: -0.15, dz: 0.1, r: 20 },
-  u42: { legs: ['T1'], other: true, multi: { w1min: 15, w1max: 50 }, occInfo: 'L30: the x- columns of T1 hide behind its x+ row; T2 is not a legs part (its bare x- row is hidden by design: turn the view)' }
-};
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30 };
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: U14, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29 };
