@@ -174,6 +174,7 @@ namespace CityBlast.EditorTools
             {
                 // Save current world state so we leave the game 100% untouched
                 SimulationMode prevSimMode = Physics.simulationMode;
+                int prevCaptureFramerate = Time.captureFramerate;
                 bool prevFog = RenderSettings.fog;
                 Color prevFogCol = RenderSettings.fogColor;
                 float prevShadowDist = QualitySettings.shadowDistance;
@@ -190,6 +191,15 @@ namespace CityBlast.EditorTools
                 GameObject lawnGo = GameObject.Find("Lawn");
                 bool prevBackdropActive = backdropRoot != null && backdropRoot.activeSelf;
                 bool prevLawnActive = lawnGo != null && lawnGo.activeSelf;
+                var hiddenLevelRoots = new List<GameObject>();
+                foreach (var rootGo in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                {
+                    if (rootGo != null && rootGo.activeSelf && rootGo.name.StartsWith("Level ", StringComparison.Ordinal))
+                    {
+                        rootGo.SetActive(false);
+                        hiddenLevelRoots.Add(rootGo);
+                    }
+                }
 
                 var stageRoot = new GameObject("__IconV5bStudioStage__");
                 stageRoot.hideFlags = HideFlags.DontSave;
@@ -200,6 +210,9 @@ namespace CityBlast.EditorTools
 
                 try
                 {
+                    // Lock Unity deltaTime to exact 1/24s so Fx particles, Debris & GIF frames never jump on PNG saves
+                    Time.captureFramerate = 24;
+
                     var sunGo = GameObject.Find("Sun");
                     if (sunGo != null) sun = sunGo.GetComponent<Light>();
                     if (sun != null)
@@ -207,7 +220,8 @@ namespace CityBlast.EditorTools
                         prevSunRot = sun.transform.rotation;
                         prevSunInt = sun.intensity;
                         prevSunCol = sun.color;
-                        sun.transform.rotation = Quaternion.Euler(38f, -34f, 0f);
+                        // Shine from upper-left-front onto -Z front facades when camera looks toward +Z
+                        sun.transform.rotation = Quaternion.Euler(38f, 32f, 0f);
                         sun.intensity = 1.28f;
                         sun.color = new Color32(0xFF, 0xF1, 0xD2, 255);
                     }
@@ -215,7 +229,7 @@ namespace CityBlast.EditorTools
                     if (backdropRoot != null) backdropRoot.SetActive(false);
                     if (lawnGo != null) lawnGo.SetActive(false);
                     RenderSettings.fog = false;
-                    QualitySettings.shadowDistance = 75f;
+                    QualitySettings.shadowDistance = 95f;
                     QualitySettings.shadowCascades = 2;
                     QualitySettings.shadowResolution = ShadowResolution.VeryHigh;
                     if (Fx.I != null) { Fx.I.reduceMotion = false; Fx.I.Clear(); }
@@ -261,6 +275,7 @@ namespace CityBlast.EditorTools
                     ownedAssets.Clear();
 
                     Physics.simulationMode = prevSimMode;
+                    Time.captureFramerate = prevCaptureFramerate;
                     RenderSettings.fog = prevFog;
                     RenderSettings.fogColor = prevFogCol;
                     QualitySettings.shadowDistance = prevShadowDist;
@@ -274,6 +289,7 @@ namespace CityBlast.EditorTools
                     }
                     if (backdropRoot != null) backdropRoot.SetActive(prevBackdropActive);
                     if (lawnGo != null) lawnGo.SetActive(prevLawnActive);
+                    foreach (var rootGo in hiddenLevelRoots) if (rootGo != null) rootGo.SetActive(true);
 
                     IsRunning = false;
                     Destroy(gameObject);
@@ -286,13 +302,14 @@ namespace CityBlast.EditorTools
                 shootGo.transform.SetParent(stageRoot, false);
 
                 var sim = shootGo.AddComponent<Sim>();
+                sim.maxSteps = 4;
                 var debris = new Debris();
                 sim.onBoom = (o, r) => debris.Spall(sim, o, r);
                 sim.onFail = (b, cause) =>
                 {
                     if (b.frag || Fx.I == null) return;
-                    debris.Shatter(b, cause, b.def.glass ? "glass" : "thud", new Vector3(-0.3f, 2.2f, 0.4f), true);
-                    Fx.I.OnBlockFracture(b, new Vector3(-0.3f, 2.2f, 0.4f), 1.35f, cause);
+                    debris.Shatter(b, cause, b.def.glass ? "glass" : "thud", new Vector3(-0.3f, 2.2f, -0.4f), true);
+                    Fx.I.OnBlockFracture(b, new Vector3(-0.3f, 2.2f, -0.4f), 1.35f, cause);
                     Fx.I.Break(b.P, b.color, cause == "impact");
                 };
                 sim.onLand = (b) =>
@@ -317,40 +334,40 @@ namespace CityBlast.EditorTools
                 // Subtle rounded street-pad plinth beneath buildings so base looks grounded and sunlit (no floating void!)
                 BuildUrbanBasePlinth(shootGo.transform);
 
-                // Real 3D yellow lattice tower crane behind upper-right shoulder (matching v5 silhouette, 100% Unity 3D!)
-                var craneHookPivot = Build3DCrane(shootGo.transform, new Vector3(5.6f, 0f, -4.4f), -26f, 1.05f, glassMatTeal);
+                // Real 3D yellow lattice tower crane behind upper-right shoulder (+X right, +Z behind, looking along +Z)
+                var craneHookPivot = Build3DCrane(shootGo.transform, new Vector3(5.8f, 0f, 4.6f), 22f, 1.02f, glassMatTeal);
 
-                // Real 3D TNT bundle mounted visibly on the front-lower corner of the hero brick building
-                var tntGo = Build3DTntBundle(shootGo.transform, new Vector3(-1.35f, 2.35f, 2.55f), Quaternion.Euler(6f, -14f, -8f), 1.45f);
+                // Real 3D TNT bundle mounted visibly on the front-lower corner (-Z front) of the hero brick building
+                var tntGo = Build3DTntBundle(shootGo.transform, new Vector3(-1.35f, 2.35f, -2.55f), Quaternion.Euler(-6f, 14f, -8f), 1.45f);
 
-                // Warm explosion point light (ignites on blast so real 3D building walls catch orange fireball bounce!)
+                // Warm explosion point light in front (-Z) so real 3D building walls catch orange fireball bounce
                 var boomLightGo = new GameObject("BoomBounceLight");
                 boomLightGo.transform.SetParent(shootGo.transform, false);
-                boomLightGo.transform.position = new Vector3(-0.3f, 4.2f, 2.6f);
+                boomLightGo.transform.position = new Vector3(-0.3f, 4.2f, -2.8f);
                 var boomLight = boomLightGo.AddComponent<Light>();
                 boomLight.type = LightType.Point;
                 boomLight.color = new Color32(0xFF, 0x9E, 0x2E, 255);
-                boomLight.range = 28f;
+                boomLight.range = 32f;
                 boomLight.intensity = 0f;
 
-                // Camera A1: Faithful v5 Hero 3/4 Composition (buildings + crane framed in upper 66%, lower 34% clean for CITY BLAST! logo)
+                // Camera A1: Faithful v5 Hero 3/4 Composition (looking along +Z so -X=Left, +X=Right; buildings+crane in upper 66%, lower 34% clean for CITY BLAST! logo)
                 var camA1 = MakeIconCamera(shootGo.transform, "CamA1_Faithful",
-                    new Vector3(-1.4f, 6.4f, 24.5f),
-                    new Vector3(0.15f, 3.6f, -0.4f),
-                    34f, rt1024);
+                    new Vector3(1.1f, 6.2f, -38.5f),
+                    new Vector3(0.25f, 6.0f, 0.4f),
+                    38f, rt1024);
 
                 // Camera A2: Dramatic Low-Angle Action Close-Up (tighter, steeper upward hero angle!)
                 var camA2 = MakeIconCamera(shootGo.transform, "CamA2_Closeup",
-                    new Vector3(-4.2f, 4.4f, 18.8f),
-                    new Vector3(0.45f, 4.4f, -0.3f),
-                    39f, rt1024B);
+                    new Vector3(-5.4f, 5.2f, -31.5f),
+                    new Vector3(0.45f, 6.2f, 0.3f),
+                    42f, rt1024B);
                 camA2.enabled = false;
 
                 // Camera GIF: 512x512 smooth continuous animation camera (matches CamA1)
                 var camGif = MakeIconCamera(shootGo.transform, "CamGif",
-                    new Vector3(-1.4f, 6.4f, 24.5f),
-                    new Vector3(0.15f, 3.6f, -0.4f),
-                    34f, rt512);
+                    new Vector3(1.1f, 6.2f, -38.5f),
+                    new Vector3(0.25f, 6.0f, 0.4f),
+                    38f, rt512);
                 camGif.enabled = false;
 
                 string dirA1 = Path.Combine(outDir, "opt1_faithful");
@@ -385,8 +402,8 @@ namespace CityBlast.EditorTools
                     {
                         if (tntGo != null) tntGo.SetActive(false);
                         sim.WakeTarget();
-                        Vector3 b1 = new Vector3(-0.35f, 2.3f, 0.4f);
-                        Vector3 b2 = new Vector3(-1.25f, 3.8f, 0.9f);
+                        Vector3 b1 = new Vector3(-0.35f, 2.3f, -0.6f);
+                        Vector3 b2 = new Vector3(-1.25f, 3.8f, -1.1f);
                         sim.Blast(b1);
                         sim.Blast(b2);
                         // Add a clean outward demolition split so Brick tower tilts left and Teal tower tilts right!
@@ -394,17 +411,17 @@ namespace CityBlast.EditorTools
 
                         if (Fx.I != null)
                         {
-                            Fx.I.Blast(b1, 5.2f, 1, new Color32(0xD6, 0x6A, 0x42, 255), 1.35f);
-                            Fx.I.Blast(b2, 4.4f, 2, new Color32(0xE8, 0xB8, 0x7A, 255), 1.15f);
+                            Fx.I.Blast(b1, 5.6f, 1, new Color32(0xD6, 0x6A, 0x42, 255), 1.45f);
+                            Fx.I.Blast(b2, 4.8f, 2, new Color32(0xE8, 0xB8, 0x7A, 255), 1.25f);
                         }
                         boomLight.intensity = 10.5f;
                     }
                     else if (f == secondBlastFrame)
                     {
-                        Vector3 b3 = new Vector3(1.15f, 4.8f, 0.5f);
+                        Vector3 b3 = new Vector3(1.15f, 4.8f, -0.7f);
                         sim.Blast(b3);
                         if (Fx.I != null)
-                            Fx.I.Blast(b3, 4.6f, 2, new Color32(0x64, 0xB8, 0xD2, 255), 1.15f);
+                            Fx.I.Blast(b3, 4.8f, 2, new Color32(0x64, 0xB8, 0xD2, 255), 1.2f);
                         boomLight.intensity = Mathf.Max(boomLight.intensity, 8.5f);
                     }
 
@@ -449,6 +466,7 @@ namespace CityBlast.EditorTools
                 if (L == null) { Destroy(shootGo); yield break; }
 
                 var sim = shootGo.AddComponent<Sim>();
+                sim.maxSteps = 4;
                 var debris = new Debris();
                 sim.onBoom = (o, r) => debris.Spall(sim, o, r);
                 sim.onFail = (b, cause) =>
@@ -574,21 +592,21 @@ namespace CityBlast.EditorTools
                 L.mats["ochre"] = new MatDef { key = "brick_ochre", bond = "masonry", hp = 240f, density = 1350f, fric = 0.7f, rest = 0.08f, color = new Color32(0xE2, 0x96, 0x32, 255) };
                 L.mats["roof"] = new MatDef { key = "stone_roof", bond = "concrete", hp = 220f, density = 1100f, fric = 0.7f, rest = 0.08f, color = new Color32(0xEA, 0xDF, 0xCC, 255) };
 
-                // 1) Hero Left-Center Terracotta Brick Mid-Rise (6 storeys, x=-2.75, z=0.4)
+                // 1) Hero Left-Center Terracotta Brick Mid-Rise (6 storeys, x=-2.75, z=-0.45 facing -Z camera)
                 AddStackedBuilding(L, "B_BRICK", "brick", new Color32(0xD8, 0x56, 0x36, 255),
-                    new Vector3(-2.75f, 0f, 0.45f), 6, 4.1f, 3.8f, 1.85f, 18f);
+                    new Vector3(-2.75f, 0f, -0.45f), 6, 4.1f, 3.8f, 1.85f, -18f);
 
-                // 2) Hero Right-Center Teal Glass Skyscraper (7 storeys, x=+2.25, z=-0.35)
+                // 2) Hero Right-Center Teal Glass Skyscraper (7 storeys, x=+2.25, z=+0.35)
                 AddStackedBuilding(L, "B_TEAL", "glassTower", new Color32(0x26, 0x96, 0xBC, 255),
-                    new Vector3(2.25f, 0f, -0.35f), 7, 3.9f, 3.9f, 1.92f, -12f);
+                    new Vector3(2.25f, 0f, 0.35f), 7, 3.9f, 3.9f, 1.92f, 12f);
 
-                // 3) Left Sage-Green Apartment (4 storeys, x=-6.45, z=1.25)
+                // 3) Left Sage-Green Apartment (4 storeys, x=-6.45, z=-1.15)
                 AddStackedBuilding(L, "B_SAGE", "sage", new Color32(0x58, 0xA6, 0x84, 255),
-                    new Vector3(-6.45f, 0f, 1.25f), 4, 2.9f, 3.1f, 1.72f, 22f);
+                    new Vector3(-6.45f, 0f, -1.15f), 4, 2.9f, 3.1f, 1.72f, -22f);
 
-                // 4) Right Warm-Ochre Townhouse (4 storeys, x=+5.85, z=1.15)
+                // 4) Right Warm-Ochre Townhouse (4 storeys, x=+5.85, z=-1.05)
                 AddStackedBuilding(L, "B_OCHRE", "ochre", new Color32(0xE0, 0x92, 0x2E, 255),
-                    new Vector3(5.85f, 0f, 1.15f), 4, 2.9f, 3.1f, 1.72f, -18f);
+                    new Vector3(5.85f, 0f, -1.05f), 4, 2.9f, 3.1f, 1.72f, 18f);
 
                 return L;
             }
@@ -653,9 +671,9 @@ namespace CityBlast.EditorTools
 
                         if (fl == 0)
                         {
-                            // Recessed timber doorway + stone surround on front (+Z) face
-                            AddChildBox(t, "doorFrame", new Vector3(0f, -0.10f, h.z + 0.04f), new Vector3(1.18f, 1.56f, 0.12f), trimCream, false);
-                            AddChildBox(t, "door", new Vector3(0f, -0.15f, h.z + 0.09f), new Vector3(0.88f, 1.38f, 0.08f), woodDoor, false);
+                            // Recessed timber doorway + stone surround on front (-Z) face
+                            AddChildBox(t, "doorFrame", new Vector3(0f, -0.10f, -h.z - 0.04f), new Vector3(1.18f, 1.56f, 0.12f), trimCream, false);
+                            AddChildBox(t, "door", new Vector3(0f, -0.15f, -h.z - 0.09f), new Vector3(0.88f, 1.38f, 0.08f), woodDoor, false);
                             AddWindowRow(t, h, 2, true, glassDark, trimCream, 0.64f, 0.92f, new[] { -1.28f, 1.28f });
                         }
                         else
@@ -716,8 +734,11 @@ namespace CityBlast.EditorTools
                     float o = offsets[i];
                     if (frontZ)
                     {
-                        AddChildBox(parent, "wf", new Vector3(o, 0.02f, h.z + 0.03f), new Vector3(ww + 0.16f, wh + 0.16f, 0.08f), frameMat, false);
-                        AddChildBox(parent, "wg", new Vector3(o, 0.02f, h.z + 0.06f), new Vector3(ww, wh, 0.06f), glassMat, false);
+                        // Front (-Z camera-facing) + back (+Z in case block rotates while collapsing)
+                        AddChildBox(parent, "wff", new Vector3(o, 0.02f, -h.z - 0.03f), new Vector3(ww + 0.16f, wh + 0.16f, 0.08f), frameMat, false);
+                        AddChildBox(parent, "wgf", new Vector3(o, 0.02f, -h.z - 0.06f), new Vector3(ww, wh, 0.06f), glassMat, false);
+                        AddChildBox(parent, "wfb", new Vector3(o, 0.02f, h.z + 0.03f), new Vector3(ww + 0.16f, wh + 0.16f, 0.08f), frameMat, false);
+                        AddChildBox(parent, "wgb", new Vector3(o, 0.02f, h.z + 0.06f), new Vector3(ww, wh, 0.06f), glassMat, false);
                     }
                     else
                     {
@@ -741,7 +762,8 @@ namespace CityBlast.EditorTools
                 for (int i = 0; i < cols; i++)
                 {
                     float u = cols == 1 ? 0f : Mathf.Lerp(-spanX * 0.5f + pw * 0.55f, spanX * 0.5f - pw * 0.55f, (float)i / (cols - 1));
-                    AddChildBox(parent, "cgf", new Vector3(u, 0f, h.z + 0.05f), new Vector3(pw, panelH, 0.07f), glassMat, false);
+                    AddChildBox(parent, "cgf", new Vector3(u, 0f, -h.z - 0.05f), new Vector3(pw, panelH, 0.07f), glassMat, false);
+                    AddChildBox(parent, "cgb", new Vector3(u, 0f, h.z + 0.05f), new Vector3(pw, panelH, 0.07f), glassMat, false);
                     float uz = cols == 1 ? 0f : Mathf.Lerp(-spanZ * 0.5f + pw * 0.55f, spanZ * 0.5f - pw * 0.55f, (float)i / (cols - 1));
                     AddChildBox(parent, "cgl", new Vector3(-h.x - 0.05f, 0f, uz), new Vector3(0.07f, panelH, pw), glassMat, false);
                     AddChildBox(parent, "cgr", new Vector3(h.x + 0.05f, 0f, uz), new Vector3(0.07f, panelH, pw), glassMat, false);
@@ -760,22 +782,22 @@ namespace CityBlast.EditorTools
                     float yFrac = Mathf.Clamp01(m.P.y / 12f);
                     if (bid == "B_BRICK")
                     {
-                        m.rb.AddForce(new Vector3(-3.8f - yFrac * 3.4f, 1.4f + yFrac * 1.2f, 0.9f), ForceMode.VelocityChange);
-                        m.rb.AddTorque(new Vector3(-0.25f, 0.15f, 0.85f), ForceMode.VelocityChange);
+                        m.rb.AddForce(new Vector3(-3.8f - yFrac * 3.4f, 1.4f + yFrac * 1.2f, -0.8f), ForceMode.VelocityChange);
+                        m.rb.AddTorque(new Vector3(0.22f, -0.15f, 0.85f), ForceMode.VelocityChange);
                     }
                     else if (bid == "B_TEAL")
                     {
-                        m.rb.AddForce(new Vector3(3.4f + yFrac * 3.1f, 1.2f + yFrac * 1.0f, 0.4f), ForceMode.VelocityChange);
-                        m.rb.AddTorque(new Vector3(-0.20f, -0.18f, -0.78f), ForceMode.VelocityChange);
+                        m.rb.AddForce(new Vector3(3.4f + yFrac * 3.1f, 1.2f + yFrac * 1.0f, -0.4f), ForceMode.VelocityChange);
+                        m.rb.AddTorque(new Vector3(0.18f, 0.18f, -0.78f), ForceMode.VelocityChange);
                     }
                     else if (bid == "B_SAGE")
                     {
-                        m.rb.AddForce(new Vector3(-2.6f - yFrac * 1.5f, 0.6f, 0.6f), ForceMode.VelocityChange);
+                        m.rb.AddForce(new Vector3(-2.6f - yFrac * 1.5f, 0.6f, -0.5f), ForceMode.VelocityChange);
                         m.rb.AddTorque(new Vector3(0f, 0f, 0.65f), ForceMode.VelocityChange);
                     }
                     else if (bid == "B_OCHRE")
                     {
-                        m.rb.AddForce(new Vector3(2.4f + yFrac * 1.4f, 0.5f, 0.5f), ForceMode.VelocityChange);
+                        m.rb.AddForce(new Vector3(2.4f + yFrac * 1.4f, 0.5f, -0.4f), ForceMode.VelocityChange);
                         m.rb.AddTorque(new Vector3(0f, 0f, -0.58f), ForceMode.VelocityChange);
                     }
                 }
@@ -821,9 +843,9 @@ namespace CityBlast.EditorTools
                     AddChildBoxRot(crane.transform, "db", new Vector3(0f, y0, -mw), Quaternion.Euler(0f, 0f, -ang), new Vector3(0.12f, diagLen, 0.12f), yellowMat, false);
                 }
 
-                // Operator cabin at top of mast
-                AddChildBox(crane.transform, "cabBody", new Vector3(0.95f, mastH - 1.1f, 0.55f), new Vector3(1.55f, 1.45f, 1.35f), yellowMat, true);
-                AddChildBox(crane.transform, "cabGlass", new Vector3(1.18f, mastH - 0.98f, 1.20f), new Vector3(1.12f, 0.86f, 0.12f), cabGlass, false);
+                // Operator cabin at top of mast (glass facing -Z camera)
+                AddChildBox(crane.transform, "cabBody", new Vector3(0.95f, mastH - 1.1f, -0.55f), new Vector3(1.55f, 1.45f, 1.35f), yellowMat, true);
+                AddChildBox(crane.transform, "cabGlass", new Vector3(1.18f, mastH - 0.98f, -1.20f), new Vector3(1.12f, 0.86f, 0.12f), cabGlass, false);
 
                 // Peak apex tower above slewing ring
                 float apexY = mastH + 2.4f;
@@ -914,19 +936,22 @@ namespace CityBlast.EditorTools
                 rim.GetComponent<MeshRenderer>().sharedMaterial = rimMat;
             }
 
-            // Smooth vertical azure sky backdrop (vertex-colored curved quad behind the stage — crisp App Store blue, ZERO AI artifacts)
+            // Smooth 360-degree vertical azure sky cylinder (works for Shoot A AND Shoot B at any camera yaw — crisp App Store blue, ZERO AI artifacts)
             void BuildSkyDome(Transform parent)
             {
                 var go = new GameObject("IconSkyBackdrop");
                 go.transform.SetParent(parent, false);
-                go.transform.position = new Vector3(0f, 4f, -38f);
-                go.transform.localScale = new Vector3(135f, 105f, 1f);
+                go.transform.position = Vector3.zero;
 
-                var mesh = new Mesh { name = "IconSkyGrad" };
-                const int rows = 16;
-                var verts = new Vector3[(rows + 1) * 2];
-                var cols = new Color[(rows + 1) * 2];
-                var tris = new int[rows * 6];
+                var mesh = new Mesh { name = "IconSkyGrad360" };
+                const int segs = 32;
+                const int rows = 14;
+                float radius = 115f;
+                float yMin = -80f, yMax = 140f;
+
+                var verts = new Vector3[(rows + 1) * (segs + 1)];
+                var cols = new Color[(rows + 1) * (segs + 1)];
+                var tris = new int[rows * segs * 6];
 
                 Color cTop = new Color32(0x0A, 0x6E, 0xDB, 255); // deep crisp azure top
                 Color cMid = new Color32(0x1E, 0x95, 0xF5, 255); // vibrant mid sky
@@ -935,19 +960,29 @@ namespace CityBlast.EditorTools
                 for (int r = 0; r <= rows; r++)
                 {
                     float t = (float)r / rows;
-                    float y = Mathf.Lerp(-0.5f, 0.5f, t);
+                    float y = Mathf.Lerp(yMin, yMax, t);
                     Color c = t < 0.45f ? Color.Lerp(cBot, cMid, t / 0.45f) : Color.Lerp(cMid, cTop, (t - 0.45f) / 0.55f);
-                    verts[r * 2] = new Vector3(-0.5f, y, 0f);
-                    verts[r * 2 + 1] = new Vector3(0.5f, y, 0f);
-                    cols[r * 2] = c;
-                    cols[r * 2 + 1] = c;
+                    for (int s = 0; s <= segs; s++)
+                    {
+                        float ang = ((float)s / segs) * Mathf.PI * 2f;
+                        int idx = r * (segs + 1) + s;
+                        verts[idx] = new Vector3(Mathf.Cos(ang) * radius, y, Mathf.Sin(ang) * radius);
+                        cols[idx] = c;
+                    }
                 }
+                int ti = 0;
                 for (int r = 0; r < rows; r++)
                 {
-                    int v = r * 2;
-                    int ti = r * 6;
-                    tris[ti + 0] = v; tris[ti + 1] = v + 2; tris[ti + 2] = v + 1;
-                    tris[ti + 3] = v + 1; tris[ti + 4] = v + 2; tris[ti + 5] = v + 3;
+                    for (int s = 0; s < segs; s++)
+                    {
+                        int v00 = r * (segs + 1) + s;
+                        int v01 = v00 + 1;
+                        int v10 = v00 + (segs + 1);
+                        int v11 = v10 + 1;
+                        // Inward-facing winding (Sprites/Default is also double-sided)
+                        tris[ti++] = v00; tris[ti++] = v01; tris[ti++] = v10;
+                        tris[ti++] = v01; tris[ti++] = v11; tris[ti++] = v10;
+                    }
                 }
                 mesh.vertices = verts;
                 mesh.colors = cols;
@@ -977,7 +1012,7 @@ namespace CityBlast.EditorTools
                 cam.backgroundColor = new Color32(0x18, 0x8C, 0xF0, 255);
                 cam.fieldOfView = fov;
                 cam.nearClipPlane = 0.25f;
-                cam.farClipPlane = 180f;
+                cam.farClipPlane = 260f;
                 cam.allowHDR = false;
                 cam.allowMSAA = true;
                 cam.depth = 60f;
@@ -1098,7 +1133,8 @@ namespace CityBlast.EditorTools
 
             int maxArea = 0;
             foreach (var c in components) if (c.Count > maxArea) maxArea = c.Count;
-            int minKeep = Mathf.Max(500, Mathf.RoundToInt(maxArea * 0.03f));
+            // All letters of Home logo-city-blast.png share one navy-outlined island; keep ONLY that island (strips all 7 detached confetti/sparkle dots).
+            int minKeep = Mathf.Max(500, Mathf.RoundToInt(maxArea * 0.5f));
 
             int minX = w, minY = h, maxX = 0, maxY = 0;
             foreach (var c in components)
