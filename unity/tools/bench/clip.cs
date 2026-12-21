@@ -9,7 +9,7 @@ var mBlast = tG.GetMethod("Blast", BF); var mPlace = tG.GetMethod("Place", BF); 
 string o = "/tmp/cbm/clip-out.txt"; System.IO.File.WriteAllText(o, "");
 var jobs = System.IO.File.ReadAllLines("/tmp/cbm/clip.txt"); int k = 0, stage = 0, lastF = -1, n = 0, blastAt = 0; double t0 = 0; float g0 = 0; const int W = 540, H = 960, FPS = 60, LEN = 720; float us = 0, peak = 0; int bad = 0; bool muted = EditorUtility.audioMasterMute;
 RenderTexture rt = null; Texture2D tex = null; UnityEditor.Media.MediaEncoder enc = null; int ch = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2;
-System.Action clean = () => { EditorUtility.audioMasterMute = muted; AudioRenderer.Stop(); Time.captureFramerate = 0; if (enc != null) { enc.Dispose(); enc = null; } if (rt != null) { rt.Release(); UnityEngine.Object.DestroyImmediate(rt); rt = null; } if (tex != null) { UnityEngine.Object.DestroyImmediate(tex); tex = null; } CityBlast.Volley.plan = 'A'; CityBlast.Volley.chain = true; };
+System.Action clean = () => { EditorUtility.audioMasterMute = muted; Time.captureFramerate = 0; if (enc != null) { AudioRenderer.Stop(); enc.Dispose(); enc = null; } if (rt != null) { rt.Release(); UnityEngine.Object.DestroyImmediate(rt); rt = null; } if (tex != null) { UnityEngine.Object.DestroyImmediate(tex); tex = null; } CityBlast.Volley.plan = 'A'; CityBlast.Volley.chain = true; };
 EditorApplication.CallbackFunction cb = null;
 cb = () => { try {
   if (!EditorApplication.isPlaying) { EditorApplication.update -= cb; clean(); return; }
