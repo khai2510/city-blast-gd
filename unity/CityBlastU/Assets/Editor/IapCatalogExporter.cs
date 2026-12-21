@@ -54,18 +54,38 @@ namespace CityBlast.EditorTools
                 },
                 new SkuSpec {
                     InternalId = "fail_offer", StoreSku = BundleId + ".failoffer", UnityProductType = 0,
-                    Title = "Rescue Pack", Description = "Continue right now with +3 TNT, 1,500 Coins, and 1 Wrecking Ball.",
-                    Usd = 4.99f, ApplePriceTier = 5, Coins = 1500, Tnt = 3, Ball = 1, Notes = "Contextual Fail Offer on Lose screen"
+                    Title = "Rescue Pack (Legacy)", Description = "Continue right now with +3 TNT, 1,500 Coins, and 1 Wrecking Ball.",
+                    Usd = 4.99f, ApplePriceTier = 5, Coins = 1500, Tnt = 3, Ball = 1, Notes = "Legacy Fail Offer kept for pending delivery"
+                },
+                new SkuSpec {
+                    InternalId = "rescue_pack", StoreSku = BundleId + ".rescue.pack", UnityProductType = 0,
+                    Title = "Rescue Pack", Description = "Continue right now with +3 TNT for this level, 1,000 Coins, and 1 Wrecking Ball.",
+                    Usd = 3.99f, ApplePriceTier = 4, Coins = 1000, Tnt = 3, Ball = 1, Notes = "U-132 Lose page 1 rescue pack"
+                },
+                new SkuSpec {
+                    InternalId = "rescue_mega", StoreSku = BundleId + ".rescue.mega", UnityProductType = 0,
+                    Title = "Rescue Mega", Description = "Continue right now with +3 TNT for this level and 2 of each unlocked Booster.",
+                    Usd = 5.99f, ApplePriceTier = 6, Coins = 0, Tnt = 3, BoosterEach = 2, Notes = "U-132 Lose page 2 rescue pack"
+                },
+                new SkuSpec {
+                    InternalId = "progress_1", StoreSku = BundleId + ".progress.1", UnityProductType = 0,
+                    Title = "Builder Offer", Description = "Limited 48h offer after Boss Lv.20: 1,200 Coins + 1 of each unlocked Booster.",
+                    Usd = 1.99f, ApplePriceTier = 2, Coins = 1200, BoosterEach = 1, Notes = "U-132 one-time 48h offer after L20"
+                },
+                new SkuSpec {
+                    InternalId = "progress_2", StoreSku = BundleId + ".progress.2", UnityProductType = 0,
+                    Title = "Master Offer", Description = "Limited 48h offer after Boss Lv.30: 1,800 Coins + 2 of each unlocked Booster.",
+                    Usd = 2.99f, ApplePriceTier = 3, Coins = 1800, BoosterEach = 2, Notes = "U-132 one-time 48h offer after L30"
                 },
                 new SkuSpec {
                     InternalId = "bundle_small", StoreSku = BundleId + ".bundle.small", UnityProductType = 0,
-                    Title = "Demolition Pack", Description = "1,200 Coins + 2 of each unlocked Booster.",
-                    Usd = 4.99f, ApplePriceTier = 5, Coins = 1200, BoosterEach = 2, Notes = "Soft IAP bundle (<= $7.99 Top-10 tier)"
+                    Title = "Demolition Pack", Description = "2,500 Coins + 2 of each unlocked Booster.",
+                    Usd = 4.99f, ApplePriceTier = 5, Coins = 2500, BoosterEach = 2, Notes = "Soft IAP bundle (<= $7.99 Top-10 tier; U-137)"
                 },
                 new SkuSpec {
                     InternalId = "bundle_mega", StoreSku = BundleId + ".bundle.mega", UnityProductType = 0,
-                    Title = "Mega Demolition Pack", Description = "2,500 Coins + 3 of each unlocked Booster.",
-                    Usd = 7.99f, ApplePriceTier = 8, Coins = 2500, BoosterEach = 3, Notes = "Soft IAP bundle (<= $7.99 Top-10 tier)"
+                    Title = "Mega Demolition Pack", Description = "4,500 Coins + 3 of each unlocked Booster.",
+                    Usd = 7.99f, ApplePriceTier = 8, Coins = 4500, BoosterEach = 3, Notes = "Soft IAP bundle (<= $7.99 Top-10 tier; U-137)"
                 },
                 new SkuSpec {
                     InternalId = "coins_1", StoreSku = BundleId + ".coins.1000", UnityProductType = 0,
@@ -131,15 +151,24 @@ namespace CityBlast.EditorTools
             var st = list.Find(x => x.InternalId == CityBlast.Iap.Starter.id);
             if (st.Coins != CityBlast.Iap.Starter.coins || Mathf.Abs(st.Usd - CityBlast.Iap.Starter.usd) > 0.01f)
                 errors.Add("Economy.Iap mismatch for starter");
-            var fo = list.Find(x => x.InternalId == CityBlast.Iap.FailOffer.id);
-            if (fo.Coins != CityBlast.Iap.FailOffer.coins || fo.Tnt != CityBlast.Iap.FailOffer.tnt || Mathf.Abs(fo.Usd - CityBlast.Iap.FailOffer.usd) > 0.01f)
-                errors.Add("Economy.Iap mismatch for fail_offer");
+            foreach (var d in new[] { CityBlast.Iap.RescuePack, CityBlast.Iap.RescueMega, CityBlast.Iap.Progress1, CityBlast.Iap.Progress2 })
+            {
+                var q = list.Find(x => x.InternalId == d.id);
+                if (string.IsNullOrEmpty(q.StoreSku) || q.Coins != d.coins || q.Tnt != d.tnt || q.Ball != d.ball || q.BoosterEach != d.boosterEach || Mathf.Abs(q.Usd - d.usd) > 0.01f)
+                    errors.Add("Economy.Iap mismatch for " + d.id);
+            }
             var na = list.Find(x => x.InternalId == CityBlast.Iap.NoAds.id);
             if (!na.NoAds || Mathf.Abs(na.Usd - CityBlast.Iap.NoAds.usd) > 0.01f)
                 errors.Add("Economy.Iap mismatch for no_ads");
+            var bs = list.Find(x => x.InternalId == CityBlast.Iap.BundleSmall.id);
+            if (bs.Coins != CityBlast.Iap.BundleSmall.coins || bs.BoosterEach != CityBlast.Iap.BundleSmall.boosterEach || Mathf.Abs(bs.Usd - CityBlast.Iap.BundleSmall.usd) > 0.01f)
+                errors.Add("Economy.Iap mismatch for bundle_small");
+            var bm = list.Find(x => x.InternalId == CityBlast.Iap.BundleMega.id);
+            if (bm.Coins != CityBlast.Iap.BundleMega.coins || bm.BoosterEach != CityBlast.Iap.BundleMega.boosterEach || Mathf.Abs(bm.Usd - CityBlast.Iap.BundleMega.usd) > 0.01f)
+                errors.Add("Economy.Iap mismatch for bundle_mega");
 
-            // Export into unity/.loop/run/iap-export/ (ignored build artifact ready for Khai's store console)
-            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", ".loop", "run", "iap-export"));
+            // Export into unity/.loop/run/store-iap/ (U-129b: ready for App Store Connect & Google Play Console)
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", ".loop", "run", "store-iap"));
             Directory.CreateDirectory(outDir);
 
             // 1) Unity IAP standard IAPProductCatalog.json

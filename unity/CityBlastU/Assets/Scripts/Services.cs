@@ -3,6 +3,7 @@
 // purchase / restore, and the web's local event names.
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 namespace CityBlast
@@ -16,14 +17,16 @@ namespace CityBlast
 
     public enum BuyResult { Ok, Cancel, Fail, Pending }
 
-    // U-129a. Contract for a real provider: every PAID transaction goes through Deliver(productId, transactionId) first, at once,
-    // when it is approved later, or again at the next launch while it is unfinished; only when Deliver returns true is the
-    // transaction finished with the store. done() then only says how the checkout ended. Store.cs is the only caller.
+    // U-129a / U-129b. Contract for a real provider: every PAID transaction goes through Deliver(productId, transactionId) first,
+    // at once, when approved later, or again at the next launch while unfinished; only when Deliver returns true is the transaction
+    // finished with the store. Reject(productId, reason) clears a persisted pending/waiting purchase when declined or expired.
+    // done() then only says how the checkout ended. Store.cs is the only caller.
     public interface IIAP
     {
         bool Ready { get; }
         string PriceLabel(string productId);                              // from the store, in the player's currency; null = unknown
         Func<string, string, bool> Deliver { set; }
+        Action<string, string> Reject { set; }                             // U-129b / U-142: declined or expired pending purchase
         void Purchase(string productId, Action<BuyResult, string> done);  // the message is for the player (Fail only), may be null
         void Restore(Action<bool, List<string>> done);                    // reached the store?, owned non-consumables
     }
@@ -53,9 +56,134 @@ namespace CityBlast
         public bool Ready { get { return false; } }
         public string PriceLabel(string productId) { return null; }
         public Func<string, string, bool> Deliver { set { } }
+        public Action<string, string> Reject { set { } }
         public void Purchase(string productId, Action<BuyResult, string> done) { Services.Log("iap_start:" + productId + " (stub)"); done?.Invoke(BuyResult.Fail, null); }
         public void Restore(Action<bool, List<string>> done) { Services.Log("restore (stub)"); done?.Invoke(false, null); }
     }
+
+    // U-129b / U-142: merges SDK "earned reward" + "ad closed" events into a single guaranteed-once done(bool rewarded) callback.
+    // Real ad SDK adapters (LevelPlay / MAX / AdMob) create one per ShowRewarded call so rewards never double-fire or fire before close.
+    public sealed class RewardedOnce
+    {
+        Action<bool> done;
+        bool rewarded, closed, sent;
+        public RewardedOnce(Action<bool> done) { this.done = done; }
+        public void OnRewarded() { rewarded = true; }
+        public void OnClosed() { closed = true; Flush(); }
+        public void OnFailed() { rewarded = false; closed = true; Flush(); }
+        void Flush()
+        {
+            if (sent || !closed) return;
+            sent = true;
+            var cb = done; done = null;
+            cb?.Invoke(rewarded);
+        }
+    }
+
+#if UNITY_PURCHASING
+    // U-129b: ready-to-wire Unity IAP adapter (compiled only when com.unity.purchasing is added in a release build copy).
+    // No keys or store secrets live in repo; product IDs come directly from Economy.Iap + Screens.StoreSku.
+    public class UnityIapProvider : IIAP, UnityEngine.Purchasing.IDetailedStoreListener
+    {
+        UnityEngine.Purchasing.IStoreController ctrl;
+        UnityEngine.Purchasing.IExtensionProvider ext;
+        Func<string, string, bool> deliver;
+        Action<string, string> reject;
+        string activeSku;
+        Action<BuyResult, string> activeDone;
+
+        public bool Ready { get { return ctrl != null; } }
+        public Func<string, string, bool> Deliver { set { deliver = value; } }
+        public Action<string, string> Reject { set { reject = value; } }
+
+        public void Initialize()
+        {
+            var b = UnityEngine.Purchasing.ConfigurationBuilder.Instance(UnityEngine.Purchasing.StandardPurchasingModule.Instance());
+            foreach (var d in Iap.All)
+                b.AddProduct(Screens.StoreSku(d.id), d.noAds ? UnityEngine.Purchasing.ProductType.NonConsumable : UnityEngine.Purchasing.ProductType.Consumable);
+            UnityEngine.Purchasing.UnityPurchasing.Initialize(this, b);
+        }
+
+        public string PriceLabel(string productId)
+        {
+            if (ctrl == null) return null;
+            var p = ctrl.products.WithID(productId);
+            return p != null && p.availableToPurchase ? p.metadata.localizedPriceString : null;
+        }
+
+        public void Purchase(string productId, Action<BuyResult, string> done)
+        {
+            if (ctrl == null) { done?.Invoke(BuyResult.Fail, "Store not ready."); return; }
+            activeSku = productId; activeDone = done;
+            ctrl.InitiatePurchase(productId);
+        }
+
+        public void Restore(Action<bool, List<string>> done)
+        {
+            if (ctrl == null || ext == null) { done?.Invoke(false, null); return; }
+            Action<bool, string> finish = (ok, _) =>
+            {
+                var owned = new List<string>();
+                if (ok && ctrl != null)
+                    foreach (var p in ctrl.products.all)
+                        if (p.definition.type == UnityEngine.Purchasing.ProductType.NonConsumable && p.hasReceipt) owned.Add(p.definition.id);
+                done?.Invoke(ok, owned);
+            };
+#if UNITY_IOS || UNITY_TVOS || UNITY_STANDALONE_OSX
+            ext.GetExtension<UnityEngine.Purchasing.IAppleExtensions>().RestoreTransactions(finish);
+#elif UNITY_ANDROID
+            ext.GetExtension<UnityEngine.Purchasing.IGooglePlayStoreExtensions>().RestoreTransactions(finish);
+#else
+            finish(false, "unsupported");
+#endif
+        }
+
+        public void OnInitialized(UnityEngine.Purchasing.IStoreController c, UnityEngine.Purchasing.IExtensionProvider e)
+        {
+            ctrl = c; ext = e;
+            Services.Log("unity_iap_ready:" + (c != null ? c.products.all.Length : 0));
+#if UNITY_IOS || UNITY_TVOS || UNITY_STANDALONE_OSX
+            ext.GetExtension<UnityEngine.Purchasing.IAppleExtensions>().RegisterPurchaseDeferredListener(p =>
+            {
+                if (p != null && p.definition.id == activeSku) CompleteCheckout(BuyResult.Pending, null);
+            });
+#endif
+        }
+
+        public void OnInitializeFailed(UnityEngine.Purchasing.InitializationFailureReason error) { Services.Log("unity_iap_init_fail:" + error); }
+        public void OnInitializeFailed(UnityEngine.Purchasing.InitializationFailureReason error, string message) { Services.Log("unity_iap_init_fail:" + error + ":" + message); }
+
+        public UnityEngine.Purchasing.PurchaseProcessingResult ProcessPurchase(UnityEngine.Purchasing.PurchaseEventArgs args)
+        {
+            string sku = args.purchasedProduct != null ? args.purchasedProduct.definition.id : "";
+            string txn = args.purchasedProduct != null ? args.purchasedProduct.transactionID : "";
+            bool ok = deliver != null && deliver(sku, txn);
+            if (sku == activeSku) CompleteCheckout(BuyResult.Ok, null);
+            return ok ? UnityEngine.Purchasing.PurchaseProcessingResult.Complete : UnityEngine.Purchasing.PurchaseProcessingResult.Pending;
+        }
+
+        public void OnPurchaseFailed(UnityEngine.Purchasing.Product product, UnityEngine.Purchasing.PurchaseFailureReason reason)
+        {
+            OnPurchaseFailed(product, new UnityEngine.Purchasing.Extension.PurchaseFailureDescription(product != null ? product.definition.id : "", reason, reason.ToString()));
+        }
+
+        public void OnPurchaseFailed(UnityEngine.Purchasing.Product product, UnityEngine.Purchasing.Extension.PurchaseFailureDescription desc)
+        {
+            string sku = product != null ? product.definition.id : (desc != null ? desc.productId : "");
+            var r = desc != null ? desc.reason : UnityEngine.Purchasing.PurchaseFailureReason.Unknown;
+            if (sku == activeSku)
+                CompleteCheckout(r == UnityEngine.Purchasing.PurchaseFailureReason.UserCancelled ? BuyResult.Cancel : BuyResult.Fail, desc != null ? desc.message : null);
+            else if (!string.IsNullOrEmpty(sku))
+                reject?.Invoke(sku, r.ToString());
+        }
+
+        void CompleteCheckout(BuyResult res, string msg)
+        {
+            var cb = activeDone; activeDone = null; activeSku = null;
+            cb?.Invoke(res, msg);
+        }
+    }
+#endif
 
 #if UNITY_EDITOR
     // U-129a: a store that misbehaves on demand (tools/bench/iap.cs). Editor only.
@@ -67,10 +195,17 @@ namespace CityBlast
         public bool online = true, restoreOk = true;
         public readonly List<KeyValuePair<string, string>> open = new List<KeyValuePair<string, string>>();   // paid, not finished
         public readonly List<string> owned = new List<string>();
-        Func<string, string, bool> deliver; int n;
+        Func<string, string, bool> deliver; Action<string, string> reject; int n;
         public Func<string, string, bool> Deliver { set { deliver = value; } }
+        public Action<string, string> Reject { set { reject = value; } }
         public bool Ready { get { return online; } }
         public string PriceLabel(string productId) { return "1.234.000 ₫"; }
+
+        public void Expire(string productId, string reason = "expired")
+        {
+            open.RemoveAll(t => t.Key == productId);
+            reject?.Invoke(productId, reason);
+        }
 
         public void Purchase(string productId, Action<BuyResult, string> done)
         {
@@ -105,12 +240,37 @@ namespace CityBlast
         }
     }
 
+    // U-132 / U-133: single monotonic-guarded clock for offers, daily gift, and streak chests (unity/docs/offers-wiring.md §4)
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public static class GameClock
+    {
+        public static long Now { get; private set; }
+        public static int Day { get; private set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Now = 0; Day = 0; }
+#if UNITY_IOS && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern ulong clock_gettime_nsec_np(int id);   // 4 = CLOCK_MONOTONIC_RAW, counts sleep
+        static long Boot() { return (long)(clock_gettime_nsec_np(4) / 1000000000UL); }
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        static long Boot() { using (var c = new AndroidJavaClass("android.os.SystemClock")) return c.CallStatic<long>("elapsedRealtime") / 1000; }
+#else
+        static long Boot() { return 0; }
+#endif
+        public static void Read()
+        {
+            Now = GuardedClock.Read(ref Save.D.shop.clock, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Boot());
+            Day = GuardedClock.Day(Now, (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalSeconds);
+        }
+    }
+
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013, keep old behaviour
     public static class Services
     {
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); IAP = new StubIAP(); Analytics = new LogAnalytics(); Haptics = new WebHaptics(); log.Clear(); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Ads = new StubAds(); iap = new StubIAP(); Analytics = new LogAnalytics(); Haptics = new WebHaptics(); log.Clear(); }
         public static IAds Ads = new StubAds();
-        public static IIAP IAP = new StubIAP();
+        static IIAP iap = new StubIAP();
+        // U-129b / U-142: late assignment of Services.IAP always auto-wires Store.Deliver and Store.Reject
+        public static IIAP IAP { get { return iap; } set { iap = value ?? new StubIAP(); Store.BindProvider(iap); } }
         public static IAnalytics Analytics = new LogAnalytics();
         public static IHaptics Haptics = new WebHaptics();
         public static readonly List<string> log = new List<string>();

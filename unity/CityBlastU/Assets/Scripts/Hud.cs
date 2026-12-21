@@ -31,14 +31,16 @@ namespace CityBlast
         RectTransform ffR;            // U-61a: web #ff (fast-forward badge)
         // U-61b: web #hardBan (Hard / Boss banner at the level start), #feelRules .k (the protected-building chip by the
         // meter on Hard / Boss levels), .shield (a damage % tag over each hit protected building), #bRet (the Ball reticle)
-        RectTransform banR, keepR, retR, retBadgeR, tagLayer;
+        RectTransform banR, keepR, retR, retBadgeR, tagLayer, streakChipR;
         CanvasGroup banCg;
         Coroutine banCo;
         UnityEngine.UI.Image keepBg, keepRing, keepIc, retRing;
-        UnityEngine.UI.Text keepN, retN;
+        UnityEngine.UI.Text keepN, retN, streakChipT;
         readonly List<UnityEngine.UI.Image> retLines = new List<UnityEngine.UI.Image>();
         readonly List<RectTransform> keepTags = new List<RectTransform>();
         readonly List<UnityEngine.UI.Text> keepTagN = new List<UnityEngine.UI.Text>();
+        readonly List<UnityEngine.UI.Image> keepTagBg = new List<UnityEngine.UI.Image>();
+        readonly List<UnityEngine.UI.Image> keepTagIc = new List<UnityEngine.UI.Image>();
         Color keepRingCol;
         string keepTxt;
         bool keepBadNow, retBadNow;
@@ -64,6 +66,7 @@ namespace CityBlast
 
         public float TopInsetCss { get { return 102f + UI.TopSafeCss; } }
         public float BotInsetCss { get { return 94f + UI.BotSafeCss; } }
+        public bool Visible { get { return root != null && root.gameObject.activeInHierarchy && (cg == null || cg.alpha > 0.5f); } }
 
         public void Build(LevelData L, int levelIdx)
         {
@@ -180,6 +183,16 @@ namespace CityBlast
             mpSh.effectColor = new Color(0.04f, 0.08f, 0.22f, 0.85f); mpSh.effectDistance = new Vector2(0, -1.5f);
             UI.Stretch(meterPct.rectTransform);
             meter.gameObject.SetActive(true);
+
+            // U-133: compact win-streak chip on HUD (left of the % bar, hidden when streak < 2)
+            var scBg = UI.Img("streakChip", band, "ui-pill-hud-hard");
+            scBg.raycastTarget = false;
+            streakChipR = scBg.rectTransform;
+            UI.Place(streakChipR, new Vector2(0, 1), new Vector2(14, -79), new Vector2(56, 24), new Vector2(0, 0.5f));
+            streakChipT = UI.Txt("t", streakChipR, "", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 2.0f);
+            streakChipT.font = UI.bodyBold;
+            UI.Stretch(streakChipT.rectTransform, 4f, 1f, 4f, 1f);
+            streakChipR.gameObject.SetActive(false);
 
             // Compact lesson tip pill cleanly below 85% tag (y=-123 gives 8 CSS px gap below 85% bottom y=-115 — U-77a)
             var bub = UI.Img("tip", band, "ui-tip-warm");
@@ -346,10 +359,12 @@ namespace CityBlast
             chipGlow[key] = glow;
         }
 
-        public void ChipState(string key, int n, bool live)
+        public void ChipState(string key, int n, bool live, bool showRv = false)
         {
             if (!chipBadge.TryGetValue(key, out var t) || !Boosters.Unlocked(key)) return;
-            t.text = n > 0 ? n.ToString() : "+";
+            t.text = n > 0 ? n.ToString() : (showRv ? "▶+1" : "+");
+            t.resizeTextForBestFit = n <= 0 && showRv;
+            if (n <= 0 && showRv) { t.resizeTextMinSize = 8; t.resizeTextMaxSize = 11; }
             var bOl = t.GetComponent<CartoonOutline>();
             if (bOl != null) bOl.outlineColor = n > 0 ? C.Hex("#5A0A0A") : C.BtnOl;
             if (chipBadgeBg.TryGetValue(key, out var bg) && bg != null)
@@ -547,7 +562,7 @@ namespace CityBlast
         // ------------------------------------------------------------------ U-61b (logic + a plain look; Gemini owns the look)
         void BuildU61b(RectTransform band, bool isHard, bool isBoss)
         {
-            keepTags.Clear(); keepTagN.Clear(); retLines.Clear();
+            keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagIc.Clear(); retLines.Clear();
             keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
 
@@ -676,6 +691,13 @@ namespace CityBlast
             if (r == banR) banCo = null;
         }
 
+        public void StreakChip(int n)
+        {
+            if (streakChipR == null || streakChipT == null) return;
+            streakChipR.gameObject.SetActive(n > 0);
+            if (n > 0) streakChipT.text = "x" + n;
+        }
+
         public void KeepRules(bool on)
         {
             if (keepR == null) return;
@@ -715,8 +737,12 @@ namespace CityBlast
                 var t = UI.Txt("n", r, "", 16, Color.white, false, TextAnchor.MiddleCenter);
                 t.font = UI.bodyBold;
                 UI.Stretch(t.rectTransform, 4f, 0f, 4f, 0f);
+                var ic = UI.Img("ic", r, "ui-ic-white-shield", Color.white);
+                ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
+                UI.Stretch(ic.rectTransform, 6f, 6f, 6f, 6f);
+                ic.enabled = false;
                 r.gameObject.SetActive(false);
-                keepTags.Add(r); keepTagN.Add(t);
+                keepTags.Add(r); keepTagN.Add(t); keepTagBg.Add(bg); keepTagIc.Add(ic);
             }
             var tag = keepTags[i];
             if (tag == null) return;
@@ -725,8 +751,17 @@ namespace CityBlast
             Vector2 p;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(tagLayer, screen, null, out p);
             tag.anchoredPosition = p;
-            string s = pct + "%";
-            if (keepTagN[i] != null && keepTagN[i].text != s) keepTagN[i].text = s;
+            // U-135: pct <= 0 renders the 1.5 s start-of-level blue shield over the roof; pct > 0 renders the orange damage % pill
+            bool intro = pct <= 0;
+            if (keepTagBg[i] != null) keepTagBg[i].color = intro ? C.Hex("#2F7DF6") : C.Orange;
+            tag.sizeDelta = intro ? new Vector2(30f, 30f) : new Vector2(48f, 24f);
+            if (keepTagIc[i] != null) keepTagIc[i].enabled = intro;
+            if (keepTagN[i] != null)
+            {
+                keepTagN[i].enabled = !intro;
+                string s = pct + "%";
+                if (!intro && keepTagN[i].text != s) keepTagN[i].text = s;
+            }
         }
 
         // the Ball reticle at a screen point; bad = a refused tap (red); n = swings left

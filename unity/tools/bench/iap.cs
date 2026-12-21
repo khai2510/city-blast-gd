@@ -22,8 +22,11 @@ try {
   var want = new Dictionary<string, string> {
     { "coins_1", "c1700 b110 open110 pig2000" }, { "coins_2", "c3500 b110 open110 pig2000" }, { "coins_3", "c6900 b110 open110 pig2000" },
     { "coins_4", "c14700 b110 open110 pig2000" }, { "coins_5", "c40700 b110 open110 pig2000" }, { "coins_6", "c100700 b110 open110 pig2000" },
-    { "starter", "c2200 b330 open110 starter pig2000" }, { "fail_offer", "c3100 b210 open110 pig2000" }, { "no_ads", "c700 b110 open110 noads pig2000" },
-    { "piggy_bank", "c2700 b110 open110 pig0" }, { "bundle_small", "c1900 b330 open110 pig2000" }, { "bundle_mega", "c3200 b440 open110 pig2000" } };
+    { "starter", "c2200 b330 open110 starter pig2000" }, { "fail_offer", "c3100 b210 open110 pig2000" },
+    { "rescue_pack", "c2600 b210 open110 pig2000" }, { "rescue_mega", "c1600 b330 open110 pig2000" },
+    { "progress_1", "c1900 b220 open110 pig2000" }, { "progress_2", "c2500 b330 open110 pig2000" },
+    { "no_ads", "c700 b110 open110 noads pig2000" },
+    { "piggy_bank", "c2700 b110 open110 pig0" }, { "bundle_small", "c3200 b330 open110 pig2000" }, { "bundle_mega", "c5200 b440 open110 pig2000" } };
   string none = "c700 b110 open110 pig2000";
   if (CityBlast.Iap.All.Count != want.Count) { bad++; outp.Append("FAIL products " + CityBlast.Iap.All.Count + "\n"); }
   foreach (var p in CityBlast.Iap.All) {
@@ -47,7 +50,7 @@ try {
   { var m = new CityBlast.MockIAP(); CityBlast.Services.IAP = m; relaunch(); fresh(19, true, true); CityBlast.Store.Buy("coins_1", null, null); CityBlast.Store.Buy("coins_1", null, null); check("coins_1 bought twice", state(), "c2700 b110 open110 pig2000"); }
   // packs never open a booster: nothing opened / only the Ball opened
   foreach (var id in new[] { "bundle_small", "bundle_mega", "starter", "fail_offer" }) {
-    int each = id == "bundle_mega" ? 3 : id == "fail_offer" ? 0 : 2, ball = id == "fail_offer" ? 1 : each, c = id == "bundle_small" ? 1900 : id == "bundle_mega" ? 3200 : id == "starter" ? 2200 : 3100;
+    int each = id == "bundle_mega" ? 3 : id == "fail_offer" ? 0 : 2, ball = id == "fail_offer" ? 1 : each, c = id == "bundle_small" ? 3200 : id == "bundle_mega" ? 5200 : id == "starter" ? 2200 : 3100;
     CityBlast.Services.IAP = new CityBlast.MockIAP(); relaunch(); fresh(10, true, false); CityBlast.Store.Buy(id, null, null);
     check(id + " with only the Ball", state(), "c" + c + " b" + (1 + ball) + "00 open100" + (id == "starter" ? " starter" : "") + " pig2000");
     CityBlast.Services.IAP = new CityBlast.MockIAP(); relaunch(); fresh(3, false, false); CityBlast.Store.Buy(id, null, null);
@@ -65,7 +68,7 @@ try {
   CityBlast.Store.Restore(); check("no SDK restore", state(), none);
   bool paid = false; CityBlast.MockAds.ShowRewarded("bench", "", x => paid = x); check("no SDK rewarded ad", paid.ToString(), "False");
   Func<RectTransform, string, int> live = (r, n) => { int k = 0; foreach (var b in r.GetComponentsInChildren<UnityEngine.UI.Button>(true)) if (b.name == n && b.gameObject.activeInHierarchy) k++; return k; };
-  foreach (int lv in new[] { 1, 4, 5, 12, 20 }) { var r = CityBlast.Overlays.Cleared(lv, 0.95f, 20, 1, null, null);
+  foreach (int lv in new[] { 1, 4, 5, 12, 20 }) { var r = CityBlast.Overlays.Cleared(lv, 0.95f, 20, 0, 1, null, null);
     foreach (var b in r.GetComponentsInChildren<UnityEngine.UI.Button>(true)) if (b.name == "claim2x") b.onClick.Invoke();   // even a tap on the hidden button gives nothing
     check("no SDK win card L" + lv, "x2 " + live(r, "claim2x") + " next " + live(r, "next") + " " + state(), "x2 0 next 1 " + none); UnityEngine.Object.DestroyImmediate(r.gameObject); }
   { var lc = CityBlast.Overlays.Lose(12, 0.78f, null, null, true, false, () => { }, null, null, null); check("no SDK lose card, 700 coins", "ad " + live(lc.r, "rescueRv") + " rescue " + live(lc.r, "rescue"), "ad 0 rescue 0"); UnityEngine.Object.DestroyImmediate(lc.r.gameObject);

@@ -15,19 +15,75 @@ namespace CityBlast
         class Order { public string id; public bool delivered; }
 
         static Order cur; static float curT, restoreT = -999f;
-        static readonly HashSet<string> waiting = new HashSet<string>();   // paid or asked for, not handed over yet (this session)
         public static bool asRelease;   // bench: behave like a release build (no sandbox purchase, no sandbox ad)
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { cur = null; curT = 0f; restoreT = -999f; waiting.Clear(); asRelease = false; }
+        static void ResetStatics() { cur = null; curT = 0f; restoreT = -999f; asRelease = false; }
 
-        // fake purchases and fake ads: Editor and development builds only
-        public static bool Sandbox { get { return !asRelease && (Application.isEditor || Debug.isDebugBuild); } }
+        // U-129b: CB_TEST_STORE (OFF by default) enables fake purchases/ads in internal TestFlight builds with an explicit TEST badge.
+        // Any non-Editor build WITHOUT CB_TEST_STORE has Sandbox == false and NEVER grants fake rewards (even in Debug builds).
+        public static bool TestStore
+        {
+            get
+            {
+#if CB_TEST_STORE
+                return !asRelease;
+#else
+                return false;
+#endif
+            }
+        }
+        public static bool Sandbox
+        {
+            get
+            {
+                if (asRelease) return false;
+#if UNITY_EDITOR || CB_TEST_STORE
+                return true;
+#else
+                return false;
+#endif
+            }
+        }
         public static bool Live { get { return Services.IAP != null && Services.IAP.Ready; } }
         public static bool CanSell { get { return Live || Sandbox; } }
 
         // App start, after Save.Load: purchases left open by the last session may arrive from now on
-        public static void Init() { if (Services.IAP != null) Services.IAP.Deliver = (sku, txn) => Deliver(sku, txn, false); }
+        public static void Init() { BindProvider(Services.IAP); }
+        internal static void BindProvider(IIAP p)
+        {
+            if (p == null) return;
+            p.Deliver = (sku, txn) => Deliver(sku, txn, false);
+            p.Reject = OnReject;
+        }
+
+        static bool IsWaiting(string id)
+        {
+            var w = Save.D != null && Save.D.shop != null ? Save.D.shop.waiting : null;
+            return w != null && w.Contains(id);
+        }
+        static void MarkWaiting(string id)
+        {
+            if (Save.D == null || Save.D.shop == null) return;
+            if (Save.D.shop.waiting == null) Save.D.shop.waiting = new List<string>();
+            if (!Save.D.shop.waiting.Contains(id)) { Save.D.shop.waiting.Add(id); Save.Write(); }
+        }
+        static void ClearWaitingNoSave(string id)
+        {
+            var w = Save.D != null && Save.D.shop != null ? Save.D.shop.waiting : null;
+            if (w != null) w.Remove(id);
+        }
+        static void OnReject(string sku, string reason)
+        {
+            var d = Iap.All.Find(x => Screens.StoreSku(x.id) == sku);
+            if (d == null) return;
+            bool had = IsWaiting(d.id);
+            ClearWaitingNoSave(d.id);
+            if (had) Save.Write();
+            Services.Log("iap_reject:" + sku + ":" + (reason ?? ""));
+            Track("iap_fail", sku, d, false);
+            if (had) UI.Toast("Purchase was declined or expired.");
+        }
 
         // the store's own price in the player's currency; the $ of Economy.cs only stands in where purchases are fake
         public static string Price(string id)
@@ -47,8 +103,8 @@ namespace CityBlast
         {
             var d = Iap.Get(id); if (d == null) return;
             if (d.noAds && Save.D.shop.noAds) { UI.Toast("Ads are already off"); return; }
-            if (waiting.Contains(id)) { UI.Toast("Waiting for approval. It arrives by itself."); return; }
-            if (cur != null && Time.realtimeSinceStartup - curT < 120f) return;   // one checkout at a time (120 s: a store that never answers)
+            if (IsWaiting(id)) { UI.Toast("Waiting for approval. It arrives by itself."); return; }
+            if (cur != null && Time.realtimeSinceStartup - curT < 120f) { UI.Toast("Purchase in progress"); return; }   // one checkout at a time (120 s: a store that never answers)
             string sku = Screens.StoreSku(id);
             Track("iap_tap", sku, d, !Live);
             if (Live)
@@ -70,7 +126,7 @@ namespace CityBlast
                         return;
                     }
                     // Pending (a parent has to approve, a slow payment), or paid but not handed over yet: nothing is given now
-                    waiting.Add(id);
+                    MarkWaiting(id);
                     Track("iap_pending", sku, d, false);
                     UI.Toast(res == BuyResult.Pending ? "Waiting for approval. It arrives by itself." : "Payment received. Your items are on the way.");
                 });
@@ -92,7 +148,7 @@ namespace CityBlast
             var d = Iap.All.Find(x => Screens.StoreSku(x.id) == sku);
             if (d == null || string.IsNullOrEmpty(txn)) { Services.Log("iap_refused:" + sku); return false; }
             var S = Save.D.shop; if (S.txn == null) S.txn = new List<string>();
-            waiting.Remove(d.id);
+            ClearWaitingNoSave(d.id);
             string tail = "#" + txn;
             if (S.txn.Exists(t => t.EndsWith(tail, StringComparison.Ordinal))) { Services.Log("iap_repeat:" + sku); return true; }
             Grant(d);
@@ -114,6 +170,7 @@ namespace CityBlast
             var S = Save.D.shop;
             if (d.noAds) S.noAds = true;
             if (d.id == Iap.Starter.id) S.starter = true;
+            OfferTiming.Bought(ref S.offer, d.id);   // U-132: closes timed offer even if approved late
             int coins = d.coins;
             if (d.id == Iap.Piggy.id)
             {   // what is saved up at the moment of delivery; never under the minimum the pack is sold for
@@ -162,7 +219,7 @@ namespace CityBlast
 
         static void Track(string ev, string sku, IapDef d, bool mock)
         {
-            if (Services.Analytics != null) Services.Analytics.Event(ev, new Dictionary<string, object> { { "sku", sku }, { "usd", d.usd }, { "mock", mock } });
+            if (Services.Analytics != null) Services.Analytics.Event(ev, new Dictionary<string, object> { { "sku", sku }, { "id", d.id }, { "usd", d.usd }, { "mock", mock }, { "level", Save.D.level + 1 }, { "coins", Save.D.coins } });
         }
     }
 }
