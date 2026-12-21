@@ -709,7 +709,8 @@ namespace CityBlast
             }, out _);
             noAdsGo.SetActive(false);
             HomeSideSquare(col, "DAILY", "ic-daily", new Vector2(1, 0.60f), new Vector2(-14, 0), new Vector2(1, 0.5f), showRedDot: true, onClick: OnDailyTap, out dailyRedDot);
-            HomeSideSquare(col, "BOOSTS", "ic-sky", new Vector2(1, 0.48f), new Vector2(-14, 0), new Vector2(1, 0.5f), showRedDot: false, onClick: ShowShop, out _);
+            var boostsGo = HomeSideSquare(col, "BOOSTS", LatestUnlockedBoosterIcon(), new Vector2(1, 0.48f), new Vector2(-14, 0), new Vector2(1, 0.5f), showRedDot: false, onClick: ShowShop, out _);
+            var boostsIcImg = boostsGo.transform.Find("ic")?.GetComponent<UnityEngine.UI.Image>();
 
             // ---------------- PRIMARY CTA: Notched Golden "PLAY" Ribbon Tab + Pill-Rounded Glossy Green-Gold "LEVEL N" (Optical lift +3px!) ----------------
             var playWrap = UI.Node("playWrap", col);
@@ -776,6 +777,7 @@ namespace CityBlast
                 GameClock.Read();
                 if (homeChestView != null) homeChestView.SetState(Save.D.level % Economy.ChestEvery, Economy.ChestEvery);
                 if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day));
+                if (boostsIcImg != null) boostsIcImg.sprite = UI.S(LatestUnlockedBoosterIcon());
                 if (playStreakPill != null && playStreakTxt != null)
                 {
                     int stShown = Streak.Shown(Save.D.shop.streak);
@@ -822,6 +824,17 @@ namespace CityBlast
                     }
                 }
             });
+        }
+
+        // U-171(5): Home BOOSTS button shows the most recently unlocked booster (never a locked booster; TNT icon before L9)
+        static string LatestUnlockedBoosterIcon()
+        {
+            for (int i = Boosters.All.Length - 1; i >= 0; i--)
+            {
+                var b = Boosters.All[i];
+                if (Boosters.Unlocked(b.key)) return b.icon;
+            }
+            return "ic-boosts";
         }
 
         public static UnityEngine.UI.Text BuildCleanCoinPill(Transform parent, Vector2 anchor, Vector2 pos, out RectTransform pillRt, bool showPlus, Action onPlus)

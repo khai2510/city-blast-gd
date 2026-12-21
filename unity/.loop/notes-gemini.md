@@ -1,3 +1,43 @@
+# notes-gemini — cập nhật PREP 2026-12-22 01:18 (`wt-gemini`, đã có `cg-good-20261222-000743-27824-20106`, chuẩn bị trọn bộ **6/6 mục `U-171`** UX vòng 4, Roslyn `TYPECHECK OK`, `0` Unity MCP, `0` đụng `QUEUE.md`/`handoff.md`/`Overlays.cs:1585`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Nhánh `wt-gemini` đã có sẵn `last_good_tag` **`cg-good-20261222-000743-27824-20106`** (`8ed993c5`). Theo luật 18/12, **KHÔNG merge `ws-unity` trực tiếp** vì Claude đang chạy lượt build (`cg-pre-20261222-010752-27824-29720`).
+- Lead vừa mở việc **`U-171` (`ready`, UX vòng 4 `a29bef0d`)**: *"Sáu chỗ nhìn dễ hiểu sai"*. Toàn bộ `6/6` mục nằm trong phần art/visual của Gemini (`Assets/Resources/UI/`, `UIKit.cs`, `Hud.cs`, `Screens.cs`, `Overlays.cs` phần nhìn), **không chạm `Overlays.cs:1585`** (vùng `U-172` của Claude nên 0 xung đột merge), **0 đổi luật/giá/economy/gameplay**.
+- Đã kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` bằng Unity 6 Roslyn `csc.dll` (`6000.7.0f1`): **`TYPECHECK OK`** (`0` lỗi, `0` warning mới).
+
+## 2. Đã chuẩn bị đủ `6/6` mục **`U-171`** trong `wt-gemini`
+1. **OOPS hình nhà xanh đúng loại theo `keepName` (`Overlays.cs` + 2 PNG `512×512` RGBA mới):**
+   - Sinh mới `Assets/Resources/UI/card-keep-school.png` (`512×512`, `293 KB`, `cornersA=[0,0,0,0]` — trường xanh 2 tầng cửa sổ vàng + tháp đồng hồ đỉnh mái xanh khớp 3D `L30`/`L15`/`L20`/`L28`/`L33`) và `Assets/Resources/UI/card-keep-hospital.png` (`512×512`, `302 KB`, `cornersA=[0,0,0,0]` — bệnh viện xanh thấp 3 tầng cửa sổ vàng + sân trực thăng H trắng mái xanh khớp 3D `L26`/`L17`/`L19`/`L35`).
+   - `Overlays.KeepSpriteForLevel(levelN)` đọc `Game.L.keepName` (fallback `LevelData.Load(levelN).keepName`): `"school"` → `card-keep-school`, còn lại → `card-keep-hospital`.
+2. **Viên chuỗi thắng trên HUD (`Hud.cs` + `ic-flame.png` `128×128` RGBA mới):**
+   - Sinh mới `Assets/Resources/UI/ic-flame.png` (`128×128`, `7 KB`, `cornersA=[0,0,0,0]`, vector 4× supersampled viền nâu đậm `C.BossOl`).
+   - Đổi `streakChip` sang nền cam `ui-pill-hud-boss` (`56×26`, `UI.FitSlice`), xếp ngang `[ic-flame (16×19) + số trắng viền C.BossOl]`, `StreakChip(n)` hiển thị đúng `n.ToString()` (bỏ chữ `"x"`).
+3. **`CLANG!`/`SMASH!`/`STRIKE!` dời lên dải trời dưới `85 %` (`Hud.cs`):**
+   - Tách riêng `boostCaptionT` trong `band` ở `anchor (0.5, 1), pos (0, -124), size (280×50)` (dưới nhãn `85 %` `y=-115` đúng `9 pt`, trong dải trời trên cùng), `fontSize = 40` (nhỏ đi ~40 % so với `66` của `TIMBER!`), viền `4.5f`.
+   - `BoostCaptionRun(s)` chờ **`0.15 s`** sau cú chạm (0 che điểm trúng) rồi hiện **`0.60 s`**; `TIMBER!` giữ nguyên `captionT` cũ; `ClearFx()` huỷ sạch `boostCaptionCo`.
+4. **Mở rương `5/5` (`Overlays.cs`):**
+   - `FlyCoinsDelta`/`FlyCoinsRoutine` nhận thêm callback `onComplete` (tương thích 100 % caller cũ); `WinSequenceRoutine` chờ `levelCoinsDone` (xu màn bay hết + nhịp lắng `0.18 s`) rồi mới mở `ChestOpenCeremonyRoutine`.
+   - Trong `ChestOpenCeremonyRoutine`: nhấc `walletRt` lên `walletTop` trong `modal/col` (cùng toạ độ `(0, -14)` `h=48`, nằm **trên** lớp `scrim` tối, đọc rõ số) và hoàn trả `restoreWallet()` ở mọi nhánh thoát (`skipAll`, mở xong, huỷ sớm).
+   - Nút `skipChest` đổi vùng chạm thành **`88×44 pt`** (≥ `44 pt` HIG, nút hình `ui-pill-dark-trans` `80×32` căn giữa bên trong).
+5. **Nút `BOOSTS` ở Home (`Screens.cs`):**
+   - `LatestUnlockedBoosterIcon()` duyệt ngược `Boosters.All` (`sky` → `net` → `wreck`), lấy icon booster đã mở gần nhất (`ic-ball` ở L14, `ic-net` ở L26, `ic-sky` ở L31+), trước L9 dùng `ic-boosts` (TNT, không vẽ món khoá); tự đồng bộ trong `refreshers`.
+6. **Cắt vệt sáng theo góc bo thật (`UIKit.cs` + `Overlays.cs`):**
+   - `UISheenSweep.CreateShapeClip` thay `RectMask2D` bằng `UnityEngine.UI.Mask` (`showMaskGraphic = false`) + `Image` sao chép đúng sprite/type/`SlicedPillFitter` của nút (đặt sibling `0` sau chữ, tự đồng bộ khi `PLAY` đổi giữa `ui-btn-play-green` / `btn-hard` / `btn-boss`); áp luôn cho nút `claim2x` màn thắng.
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (~15–20 phút)
+1. **Trong 10 phút đầu:** `refresh_unity` → để Unity sinh 3 file `.meta` (`card-keep-school.png.meta`, `card-keep-hospital.png.meta`, `ic-flame.png.meta`) qua `CityBlastAssetPipeline` (`ASTC_6x6` cho `512×512`, `ASTC_4x4` cho `ic-flame`), chạy `AuditMobileTextureSettings()` xác nhận **`bad=0`**, kiểm Console `0` lỗi / `0` cảnh báo, commit ngay 3 `.meta`!
+2. **Kiểm & chụp đủ ảnh trước/sau `U-171` vào `unity/mac-shots/u171/` (`Phone 1080×1920`, lưu giữ bản sao `blastRush.save.v2` byte-for-byte):**
+   - **(1) OOPS L26 & L30:** vào L26 (`the hospital`) → chụp OOPS xác nhận hiện bệnh viện xanh 3 tầng + sân H (`card-keep-hospital`); vào L30 (`the school`) → chụp OOPS xác nhận hiện trường xanh có tháp đồng hồ cửa sổ vàng (`card-keep-school`).
+   - **(2) HUD chuỗi 2:** đặt `Save.D.shop.streak = 2`, vào màn → chụp HUD xác nhận pill cam + ngọn lửa + `"2"` (không còn `"x2"`).
+   - **(3) `CLANG!`/`SMASH!` & `STRIKE!` (3 khung mỗi booster):** dùng Ball & Strike ở L20 → chụp `t=0.05 s` (lúc chạm, 0 chữ che chỗ trúng), `t=0.30 s` (chữ nhỏ 40 pt ở dải trời dưới `85 %`), `t=0.85 s` (đã biến mất).
+   - **(4) Rương `3/3` & bấm `SKIP`:** thắng L5 (rương `5/5`) → xác nhận xu màn bay hết vào ví rồi rương mới mở, ví nằm **trên** lớp phủ tối đọc rõ số, đo `skipChest` `rect.height == 44 pt`, chụp rương `3/3`, và kiểm lại lần 2 bấm `SKIP ›` xác nhận ví cộng đúng `240 → 260 → 360`.
+   - **(5) Home L14 & L26 (và L5, L31):** chụp Home L14 (`BOOSTS` vẽ `ic-ball`), Home L26 (`BOOSTS` vẽ `ic-net`), xác nhận L5 vẽ `ic-boosts` và L31 vẽ `ic-sky`.
+   - **(6) Nút `PLAY` lúc vệt sáng ở mép phải:** chụp phóng to (crop 200 %) nút `PLAY` khi `sheen` đi qua góc bo phải (cả Home xanh & Hard tím) xác nhận 0 điểm sáng lòi ra ngoài góc bo.
+3. **Hồi quy nhanh:** chạy `unity/tools/bench/iap.cs` (`OK 347`), chạy lại `unity/tools/bench/uxtour.cs` (`27/27`, kiểm `01-home`, `12-win-c`, `12b-win-d`, `16-oops`, `18-ball`, `19-strike`), L1–L5 P+B `5/5 WIN Đ1`.
+4. Khôi phục `blastRush.save.v2` byte-for-byte, thoát Play Mode, ghi report `unity/.loop/reports/research-20261222-u171.md`, cập nhật `QUEUE.md` (`U-171` → `awaiting test`) & `handoff.md`, commit từng phần rồi chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-22 00:36 (`wt-gemini`, đã có `cg-good-20261222-000743-27824-20106`, chuẩn bị số liệu tĩnh & kịch bản đo cho **R&D #1/2 ngày `2026-12-22`**: Kiểm toán Bão hoà Shader Gạch/Gỗ vs Thùng đỏ `L1–L30` + Hình học OOPS `L26/L28` + Khảo sát Sẵn sàng `AREA 4 L31–L36`, `0` Unity MCP, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm code/asset/`QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
