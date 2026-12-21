@@ -53,6 +53,12 @@ namespace CityBlast
             QualitySettings.shadowResolution = ShadowResolution.High;
             QualitySettings.shadowDistance = 140f;
             QualitySettings.shadowCascades = 2;
+            // U-121a (Khai 21/12, TestFlight 101 "bể hình"): the phones run quality level "Medium" (no MSAA, aniso per texture, lodBias
+            // 0.7) while the Editor runs "Ultra", so the Editor always looked sharper than the device. Set here, the same on every level.
+            // Render size is already native: resolutionScalingMode 0, no RenderTexture, no SetResolution.
+            QualitySettings.antiAliasing = 4; cam.allowMSAA = true;
+            QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+            QualitySettings.lodBias = Mathf.Max(QualitySettings.lodBias, 1.5f);
 
             var lg = new GameObject("Sun"); lg.transform.SetParent(transform); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional;
             sun.color = new Color32(0xFF, 0xEF, 0xCC, 255); sun.intensity = 1.18f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.74f;
