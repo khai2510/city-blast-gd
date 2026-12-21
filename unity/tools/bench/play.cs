@@ -5,6 +5,7 @@
 Application.runInBackground = true;
 var BF = System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public;
 var tG = typeof(CityBlast.Game);
+var fGame = typeof(CityBlast.App).GetField("game", BF);
 var mBlast = tG.GetMethod("Blast", BF); var fWave = tG.GetField("wave", BF); var mPlace = tG.GetMethod("Place", BF); var mEnd = tG.GetMethod("EndTutor", BF);
 string outp = "/tmp/cbm/out.txt"; string jf = "/tmp/cbm/jobs.txt"; string jobTxt = System.IO.File.ReadAllText(jf); System.IO.File.WriteAllText(outp, "");
 System.Func<string, List<string>> parse = (t) => new List<string>(t.Split(new[]{' ','\n'}, System.StringSplitOptions.RemoveEmptyEntries));
@@ -27,7 +28,7 @@ cb = () => {
     return; }
   var pr = jobs[k].Split(':'); int lv = int.Parse(pr[0]); string mode = pr[1]; string shot = pr.Length > 2 ? pr[2] : "";
   if (stage == 0) { CityBlast.App.I.PlayLevel(lv-1, true, true); t0 = now(); stage = 1; lastW = 0; log = ""; mid = false; plan = false; return; }
-  var g = UnityEngine.Object.FindFirstObjectByType<CityBlast.Game>();
+  var g = fGame.GetValue(CityBlast.App.I) as CityBlast.Game; // not FindFirstObjectByType: right after PlayLevel it can return the old, finished Game (Destroy waits for the frame end)
   if (g == null || g.levelIdx != lv-1 || g.L == null) { if (now()-t0 > 60) { System.IO.File.AppendAllText(outp, jobs[k]+" NOLOAD\n"); k++; stage = 0; } return; }
   int w = (int)fWave.GetValue(g);
   if (stage == 1) {

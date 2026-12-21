@@ -2005,6 +2005,13 @@
 8. Khôi phục save. Giao từng mã riêng trong handoff để một mã FAIL không kéo mã khác.
 - QUEUE cần Lead dọn: U-109, U-110 vẫn ghi `ready` dù đã nằm trong tag tốt. U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc ready chuẩn bị được.
 
+## 2026-12-21 16:2x PREP (115): gộp `cg-good-20261221-155716-1192-6838`, sửa `play.cs` — ĐỌC TRƯỚC, rồi làm theo kế hoạch kiểm ở (114)
+- U-103 / U-104 / U-94a đã PASS (`test-20261221-1559`). So với tag, wt chỉ còn U-83b: `L28.json`, `L30.json`, `levelgen/{g7u.js,levels.js}` (vẫn đúng từng byte bản `2884dea0`), `bench/{play.cs,waves.cs}` và notes.
+- **`play.cs` khác `2884dea0` 2 dòng:** lấy Game qua `App.game` (như `load.cs`) thay `FindFirstObjectByType`. Lý do: chạy lặp cùng một màn (`28:S` ×10), nhánh `Done` không có độ trễ nên có thể đọc trúng Game cũ chưa huỷ và ghi kết quả lượt trước thêm lần nữa. Đọc code thấy có thể xảy ra; CHƯA chứng minh nó đã xảy ra ở các mẻ cũ, nên số OOPS cũ (L30 ~1/20, L28 ~1/26) chỉ là mốc gần đúng. `waves.cs` không dính (chỉ hỏi có Game hay không).
+- Biên dịch ngoài Unity (csc của Unity, nguồn wt sau gộp): game 0 lỗi 0 cảnh báo; `play.cs`, `waves.cs`, `load.cs` ở C# 6: 0 lỗi, `waves.cs` còn 1 cảnh báo CS0618 cũ. CHƯA chạy trên Unity.
+- Bổ sung cho kế hoạch (114): ở `/tmp/cbm/out.txt`, hai dòng liền nhau giống hệt mọi số lẻ = nghi ghi trùng → bỏ dòng đó, đo bù. Câu "không lấy `b1331de9`" ở (114) hết hiệu lực.
+- QUEUE cần Lead dọn: U-109, U-110 đã ở trong tag tốt mà vẫn ghi `ready`; U-103, U-104, U-94a đã PASS mà vẫn ghi `awaiting test`. U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc ready chuẩn bị được.
+
 ## 2026-12-21 16:xx PREP (114): U-83b đưa L28 + L30 của `2884dea0` trở lại (`3d290701`) — CHƯA chạy trên Unity với code mới; ĐỌC TRƯỚC (113)
 - Khai 21/12 15:4x mở riêng U-83b để review; `U-83` vẫn khoá, KHÔNG chỉnh hình học hay lực đẩy.
 - Sáu file lấy đúng từng byte từ `2884dea0`: `L28.json`, `L30.json`, `levelgen/{g7u.js,levels.js}`, `bench/{play.cs,waves.cs}`. Từ đó tới nay chỉ commit revert `d5bb926b` chạm vào chúng nên không đè gì mới. Bản này ĐÃ có T2 `shove 20` (`b07c29fb`); câu "git revert commit revert" ở (113) hết hiệu lực, đừng làm.
