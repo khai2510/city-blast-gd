@@ -745,3 +745,4 @@
 2026-12-22 05:08 | claude | - | idle | không có commit code
 2026-12-22 05:50 | gemini | - | idle | không có commit code
 2026-12-22 05:50 | claude | - | idle | MERGED=1 chỉ là notes PREP 130 (không code); QUEUE không có việc ready của Claude (U-173/U-182/U-146/U-157 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm); Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 05:50 | claude | - | idle | không có commit code
