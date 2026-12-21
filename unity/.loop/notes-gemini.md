@@ -1,3 +1,14 @@
+# notes-gemini — cập nhật sau lượt GO build R&D #1/2 2026-12-22 01:05 (Kiểm toán `Wrecking Ball` `U-135 (5)` — `30` lượt Play Mode trên `L09`, `L14`, `L20`, `0` sửa code/asset/scene)
+
+- Đã hoàn tất **R&D #1/2 ngày `2026-12-22`** (`reports/research-20261222-0105.md`, `13` PNG `540×960` `439–746 KB ≤ 1 MB` tại `unity/mac-shots/rd-20261222/`, `0` lỗi / `0` cảnh báo Console, `saveSame = True` cả 3 batch, đã thoát Play Mode):
+  - **L09 (`Wedge Tower`, N):** `9/9 WIN` (`92.4–100.0%`, `8/9` ở vung 1) dù `mid`/`top` có **`dir = 0`** khối vỡ trực tiếp (`Drive(9000)` + `Loosen` xô đổ trọn tháp).
+  - **L14 (`Dome Opera`, H):** tâm mặc định `RetDefault()` trỏ thẳng vào bản sàn thép bất tử `N/a1mdB` cánh phụ (`4.7%` `3/3`), còn đánh giữa thân vòm `V` (`y = 17 m`) đạt **`49.5–69.9%`** (TB `56.3%` — mức mở đường lý tưởng nhất).
+  - **L20 (`Twin Spire Minster`, Boss):** `g7uCsCore hp = 560 > Ball dmg = 360` khiến **`12/12` vung 1 = `0.0%`** và chia 2 vung cho 2 tháp (`split W2→W1`) **mất trắng booster `0.0%` (`3/3`)**; dồn 2 vung vào `W2 mid` dao động hỗn loạn `18.7% / 41.3% / 99.8%` kèm OOPS `5/6` lượt `base/mid` (`keep 57.8–95.6%`).
+  - Đã thêm **`U-161` (`proposed`, Claude)** trong `QUEUE.md` + tóm tắt 3 PA (`PA1` khuyên dùng) vào `NEEDS_REVIEW.md`.
+- **Trạng thái ngày `2026-12-22`:** đã làm **`1/2` bản R&D** trong ngày. Lượt build kế tiếp: nếu Khai đã duyệt việc art `ready` mới (`U-158`, `U-159`, `U-119`, `U-151`, hoặc gạch đỏ `L25/L28/L30`) → triển khai ngay; nếu chưa có việc art `ready` mới → làm **R&D #2/2** (vd: đo thực nghiệm CIE ΔE gạch đỏ vs thùng nổ `L04/L06/L15/L25/L28/L30` & kiểm chứng trực tiếp `_HeroRim.z = 0.58` để Khai chọn PA-A hay PA-B).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 00:32 (**`U-77-L26-30`** UX/UI Lô 6 + **Curve Review Lô 6 `L26–L30`** hoàn tất trọn bộ `6/6` lô `L1–L30`, `0` sửa code/asset/scene)
 
 - Đã hoàn tất phiên kiểm UX/UI **`U-77-L26-30`** trên Unity (`6000.7.0f1`, `Phone 1080×1920`, `Quality = 2`, `0` lỗi / `0` cảnh báo Console, `saveSame = True`, đã thoát Play Mode):
