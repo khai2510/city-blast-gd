@@ -53,6 +53,12 @@ namespace CityBlast
             QualitySettings.shadowResolution = ShadowResolution.High;
             QualitySettings.shadowDistance = 140f;
             QualitySettings.shadowCascades = 2;
+            // U-121a (Khai 21/12, TestFlight 101 "bể hình"): the phones run quality level "Medium" (no MSAA, aniso per texture, lodBias
+            // 0.7) while the Editor runs "Ultra", so the Editor always looked sharper than the device. Set here, the same on every level.
+            // Render size is already native: resolutionScalingMode 0, no RenderTexture, no SetResolution.
+            QualitySettings.antiAliasing = 4; cam.allowMSAA = true;
+            QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+            QualitySettings.lodBias = Mathf.Max(QualitySettings.lodBias, 1.5f);
 
             var lg = new GameObject("Sun"); lg.transform.SetParent(transform); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional;
             sun.color = new Color32(0xFF, 0xEF, 0xCC, 255); sun.intensity = 1.18f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.74f;
@@ -81,6 +87,7 @@ namespace CityBlast
             }
             Intros.QuietGrants(Save.D.level + 1);
             ApplyReduceMotion();
+            Store.Init();   // U-129a: after Save.Load and QuietGrants: a purchase the last session left open may arrive from here on
         }
 
         GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
@@ -97,6 +104,8 @@ namespace CityBlast
             Screens.I.ShowHome();
             yield return Screens.I.Studio();
         }
+
+        public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a
 
         public LevelInfo Info(int idx) { return idx >= 0 && idx < levels.Count ? levels[idx] : null; }
 

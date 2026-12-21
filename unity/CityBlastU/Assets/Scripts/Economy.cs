@@ -51,8 +51,15 @@ namespace CityBlast
         // Starter: from L10, 48 h; 1,500 coins + 2 of each unlocked booster
         public static readonly IapDef Starter = new IapDef { id = "starter", name = "Starter Pack", usd = 2.99f, coins = 1500, boosterEach = 2, fromLevel = 10, hours = 48 };
         // Fail Offer: +3 TNT now + 1,500 coins + 1 Wrecking Ball
-        public static readonly IapDef FailOffer = new IapDef { id = "fail_offer", name = "Fail Offer", usd = 4.99f, coins = 1500, tnt = 3, ball = 1 };
-        public static readonly IapDef NoAds = new IapDef { id = "no_ads", name = "No Ads", usd = 7.99f, noAds = true };
+        public static readonly IapDef FailOffer = new IapDef { id = "fail_offer", name = "Rescue Pack", usd = 4.99f, coins = 1500, tnt = 3, ball = 1 };
+        public static readonly IapDef NoAds = new IapDef { id = "no_ads", name = "Remove Ads", usd = 7.99f, noAds = true };
+        // U-129a: moved here from the Shop screen, numbers unchanged. Piggy: pays what is saved (Screens.SyncPiggyBank)
+        public static readonly IapDef Piggy = new IapDef { id = "piggy_bank", name = "Piggy Bank", usd = 1.99f };
+        public static readonly IapDef BundleSmall = new IapDef { id = "bundle_small", name = "Demolition Pack", usd = 4.99f, coins = 1200, boosterEach = 2 };
+        public static readonly IapDef BundleMega = new IapDef { id = "bundle_mega", name = "Mega Pack", usd = 7.99f, coins = 2500, boosterEach = 3 };
+
+        public static readonly List<IapDef> All = new List<IapDef>(Coins) { Starter, FailOffer, NoAds, Piggy, BundleSmall, BundleMega };
+        public static IapDef Get(string id) { return All.Find(d => d.id == id); }
     }
 
     public class LevelInfo { public int slot; public string name; public bool hard, boss; }

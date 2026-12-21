@@ -3,8 +3,8 @@
 // spread), city-blast/pipeline7/tester.js oneBomb (gate 2) and the bands of city-blast/graph/lv.js (BAND, tierOf, gates 6/7).
 //
 // Headless: the bench builds its own Sim (the same Build / Blast / Score / Collateral as Game), steps it directly (no frames,
-// no UI, no sound, no save write) and replays Game's own wave rules: count 3-2-1 (0.45 s), charges 0.2 s apart riding their
-// block, Settle after n * 0.2 + 0.3 s, Game.WaveDone (dud, stableT, TIMBER + 2.5 s, 4 s / 10 s caps) and Game.WaveEnd
+// no UI, no sound, no save write) and replays Game's own wave rules: count 3-2-1 (0.45 s), charges in Volley's rhythm riding
+// their block, Settle 0.5 s after the last one, Game.WaveDone (dud, stableT, TIMBER + 2.5 s, 4 s / 10 s caps) and Game.WaveEnd
 // (win >= target with keep <= keepMax; OOPS / out of TNT / max waves = lose). Upgrades are off (Blast Power 0, TNT = L.tnt).
 // Taps: the opening camera of each level is copied once (App.PlayLevel retry, a few frames, back Home); a member is tappable
 // when the ray through its centre on screen hits it first (web members().pickable); the bot places where that ray lands.
@@ -58,7 +58,7 @@ namespace CityBlast.Bench
         static int levelsDone;
         static readonly StringBuilder summary = new StringBuilder();
         public static int tntOverride = 0; public static float hpMul = 1f, bondMul = 1f;   // U-70 variants
-        // U-112: bench a trial level file in its slot (e.g. levelRes = "Levels/L14v2", levelResSlot = 14); the caller also puts the
+        // U-112: bench a trial level file in its slot (e.g. levelRes = "Levels/L14b", levelResSlot = 14); the caller also puts the
         // same LevelData in App's cache so PlayLevel (opening camera) shows it. Stop() resets it.
         public static string levelRes = null; public static int levelResSlot = 0;
 
@@ -336,7 +336,7 @@ namespace CityBlast.Bench
         class W
         {
             public LevelData L; public int stock, wave = 1;
-            public float lastBlastT = -1f, firstBlastT = -1f, timberT = -1f, pct, coll; public bool timberDone, dud;
+            public float lastBlastT = -1f, firstBlastT = -1f, timberT = -1f, pct, coll; public bool timberDone, timberDue, dud;
             public readonly List<Ch> live = new List<Ch>();
         }
         static W Cur;
@@ -415,17 +415,14 @@ namespace CityBlast.Bench
             sim.WakeTarget(); sim.wave = w.wave;
             if (w.firstBlastT < 0) w.firstBlastT = sim.gameT;
             float t0 = sim.gameT; w.lastBlastT = t0; w.dud = false;
-            for (int i = 0; i < n; i++)
-            {
-                var c = wv[i];
-                sim.Later(i * 0.2f, () => { if (c.fired) return; c.fired = true; w.lastBlastT = sim.gameT; sim.Blast(c.world); });
-            }
-            float settleAt = t0 + n * 0.2f + 0.3f, stableT = 0f; bool dudChecked = false;
+            // U-124 / U-126: the game's own rhythm and chain rule
+            var vol = new Volley(sim, n, i => wv[i].host.rb == null, i => { wv[i].fired = true; w.lastBlastT = sim.gameT; sim.Blast(wv[i].world); }, null);
+            float stableT = 0f; bool dudChecked = false;
             for (int guard = 0; guard < 60 * 40; guard++)
             {
                 Track(wv); Step1(); yield return null;
-                CheckTimber(w);
-                if (sim.gameT < settleAt) continue;
+                CheckTimber(w, vol);
+                if (!vol.Done || sim.gameT < vol.SettleAt) continue;
                 float t = sim.gameT - w.lastBlastT; int moving = sim.MovingCount();
                 if (!dudChecked && t > 1f && moving < 3) { dudChecked = true; if (!Budged(start)) { w.dud = true; break; } }
                 stableT = sim.calmSteps >= 1 ? stableT + w.L.dt : 0f;
@@ -444,11 +441,12 @@ namespace CityBlast.Bench
             return false;
         }
 
-        static void CheckTimber(W w)   // Game.CheckTimber: only the TIMBER time matters to the wave end
+        static void CheckTimber(W w, Volley vol)   // Game.CheckTimber: only the TIMBER time matters to the wave end
         {
             if (w.timberDone || w.firstBlastT < 0) return;
             if (sim.gameT - w.firstBlastT < 0.12f) return;
-            if (sim.FastCount() >= Mathf.Max(6, 0.18f * sim.targetCount) || sim.StandingH() < 0.8f * sim.buildingH) { w.timberDone = true; w.timberT = sim.gameT; }
+            if (sim.FastCount() >= Mathf.Max(6, 0.18f * sim.targetCount) || sim.StandingH() < 0.8f * sim.buildingH) w.timberDue = true;
+            if (w.timberDue && (vol.Done || Volley.plan == '0')) { w.timberDone = true; w.timberT = sim.gameT; }
         }
 
         // a fixed plan of member indices, one blast (gate.js run): [score %, mass down %]

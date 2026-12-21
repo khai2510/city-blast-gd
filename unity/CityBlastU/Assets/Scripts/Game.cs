@@ -1,7 +1,7 @@
 // One level, as the web plays it (spec: unity/PORT-NOTES.md). Built by App on Play, destroyed on Home.
 //   build (opening camera) -> plan: a tap places a TNT (stock = level TNT + Starting TNT upgrade); BLAST button on every
 //   level (U-77b, Khai 18/12), BLAST or a double tap fires (a double tap on a building places and fires) -> count 3-2-1 ->
-//   charges fire 0.2 s apart (they ride their block) -> the world settles -> wave end: >= 85 % = win (stamp, coins, Home);
+//   charges fire in Volley's rhythm (they ride their block; a lost block sets its TNT off) -> the world settles -> wave end: >= 85 % = win (stamp, coins, Home);
 //   TNT left = next wave; else the lose card (+1 TNT for 150 coins, Try Again, Skip for Now on a beaten level).
 //   TIMBER: once per level when the building comes down: slow-mo 0.35 x for 0.8 + 0.1 x Slow-mo s, caption, voice, roll.
 //   PASS crossing: flash 0.12, 0.4 x for 0.5 s; CLEARED! when the meter has stayed over PASS for 0.5 s; the rest of the
@@ -39,7 +39,7 @@ namespace CityBlast
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
         bool keepWarned;   // U-109
-        bool dudChecked, timberDone, groanDone, stamped, rescued, paused, passCrossed, ffOn;
+        bool dudChecked, timberDone, timberDue, groanDone, stamped, rescued, paused, passCrossed, ffOn;
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
@@ -233,7 +233,8 @@ namespace CityBlast
             }
             // U-77d: not while the wrecking ball swings (before its hit lastBlastT is the old wave's, so WaveDone ended the wave and
             // toasted "Hit what still stands." mid-swing); Ball resets stableT when it is back up
-            if ((phase == Phase.Settle || phase == Phase.Booster) && !swinging && WaveDone()) WaveEnd();
+            LostCharges();   // U-124
+            if ((phase == Phase.Settle || phase == Phase.Booster) && !swinging && !Volleying && WaveDone()) WaveEnd();
             if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
             Moments(udt);
             KeepHud();
@@ -740,7 +741,6 @@ namespace CityBlast
             var grp = new int[wv.Count]; for (int g = 0; g < grp.Length; g++) grp[g] = g;
             for (int a = 0; a < wv.Count; a++) for (int b = a + 1; b < wv.Count; b++) if (Vector3.Distance(wv[a].world, wv[b].world) < 1.5f) grp[Root(grp, b)] = Root(grp, a);
             var grpN = new Dictionary<int, int>(); for (int g = 0; g < grp.Length; g++) { int r = Root(grp, g), q; grpN.TryGetValue(r, out q); grpN[r] = q + 1; }
-            var grpFired = new HashSet<int>();
             Hud.I.Meter(pct, true); Hud.I.Coins(Save.D.coins, true);
             rig.collapseMode = true;
             // 3-2-1 (150 ms apart) with the fuse sparkling; U-61a: the digit shows (web startCountdown: cd.textContent = 3 - i)
@@ -751,31 +751,63 @@ namespace CityBlast
             phase = Phase.Boom; sim.wave = wave;   // U-19 layer7: damage of this volley counts against this wave
             AudioMan.I.Duck(2f);
             if (firstBlastT < 0) firstBlastT = sim.gameT;
-            int n = wv.Count;
-            for (int i = 0; i < n; i++)
+            StartVolley(wv, grp, grpN);
+        }
+
+        // U-124 / U-126: the TNT of one BLAST go off in Volley's rhythm (Volley.cs; BotBench plays the same one). In a long volley
+        // (4+) the freeze, the flash and the strongest shake / sound / rumble come on the LAST one, and nothing slows time before it.
+        Volley volley;
+        bool Volleying { get { return volley != null && !volley.Done; } }
+
+        void StartVolley(List<Charge> wv, int[] grp, Dictionary<int, int> grpN)
+        {
+            var grpFired = new HashSet<int>();
+            int n = wv.Count, k = 0; float lastHap = -9f; bool big = n > 3 && Volley.plan != '0';
+            volley = new Volley(sim, n, i => wv[i].host.go == null, i =>
             {
-                var c = wv[i]; int k = i;
-                sim.Later(i * 0.2f, () =>
+                var c = wv[i]; bool first = k == 0, last = big && volley.Done;
+                c.fired = true;
+                if (c.go != null) Destroy(c.go);
+                if (c.ringGo != null) Destroy(c.ringGo);
+                lastBlastT = sim.gameT;
+                sim.Blast(c.world);
+                Fx.I.Blast(c.world, L.tntRadius, n, C.Hex("#E8CFA6"));
+                rig.Boom(last ? Mathf.Sqrt(n) : 1f, n);   // Boom divides by sqrt(n): the last one shakes like a single TNT
+                if (big ? last : first) hitStop = Mathf.Max(hitStop, 0.06f);   // U-75b: one freeze per volley, not one per TNT
+                // U-109 (web glue boom): the 1st boom is the signature (+25 ms, the SFX inhale; stack head when it is part of a
+                // stack), the first of each other stack a stack boom, the rest followers (M, L from the 4th). U-126: in a long volley
+                // the hits after the first are at least 90 ms apart (a fast run is felt as one roll), the last one is a full hit.
+                int root = Root(grp, i); bool stack = grpN[root] > 1, head = grpFired.Add(root) && stack;
+                float now = Time.unscaledTime;
+                if (first) { Services.Haptics.Play(stack ? "boom_stack_head" : "boom_first", null, 25f); lastHap = now; }
+                else if (last) Services.Haptics.Play("boom_stack_head");
+                else if (!big || now - lastHap >= 0.09f)
                 {
-                    if (c.fired) return; c.fired = true;
-                    if (c.go != null) Destroy(c.go);
-                    if (c.ringGo != null) Destroy(c.ringGo);
-                    lastBlastT = sim.gameT;
-                    sim.Blast(c.world);
-                    Fx.I.Blast(c.world, L.tntRadius, n, C.Hex("#E8CFA6"));
-                    rig.Boom(1f, n); if (k == 0) hitStop = Mathf.Max(hitStop, 0.06f);   // U-75b: one freeze per volley, not one per TNT
-                    // U-109 (web glue boom): the 1st boom is the signature (+25 ms, the SFX inhale; stack head when it is part of a
-                    // stack), the first of each other stack a stack boom, the rest followers (M, L from the 4th)
-                    int root = Root(grp, k); bool stack = grpN[root] > 1, head = stack && grpFired.Add(root);
-                    if (!stack) grpFired.Add(root);
-                    if (k == 0) Services.Haptics.Play(stack ? "boom_stack_head" : "boom_first", null, 25f);
-                    else if (head) Services.Haptics.Play("boom_stack");
-                    else Services.Haptics.Play("boom_follow", k >= 3 ? "L" : "M", 0f);
-                    if (k == 0) Hud.I.Flash(0.35f); else AudioMan.I.Duck(1.5f);
-                    AudioMan.I.Sfx("boom", k == 0 ? 1f : 0.7f, c.world, false);
-                });
-            }
-            sim.Later(n * 0.2f + 0.3f, () => { if (phase == Phase.Boom) { phase = Phase.Settle; stableT = 0; } });
+                    lastHap = now;
+                    if (head) Services.Haptics.Play("boom_stack"); else Services.Haptics.Play("boom_follow", k >= 3 ? "L" : "M", 0f);
+                }
+                if (first) Hud.I.Flash(0.35f); else AudioMan.I.Duck(1.5f);
+                if (last) Hud.I.Flash(0.25f);
+                if (!big) AudioMan.I.Sfx("boom", first ? 1f : 0.7f, c.world, false);
+                else AudioMan.I.Boom(c.world, first || last ? 1f : 0.55f, last ? 0.94f : 1f + Mathf.Min(0.2f, 0.015f * k));   // the run climbs a little, the last one is deep
+                k++;
+            },
+            () => sim.Later(0.5f, () => { if (phase == Phase.Boom) { phase = Phase.Settle; stableT = 0; } }));
+        }
+
+        // U-124: a booster (or what it brings down) took the block of a TNT that waits for the next BLAST: the TNT goes off now, where
+        // it was, and the wave ends the booster's way (Phase.Booster)
+        void LostCharges()
+        {
+            if (!Volley.chain || Volleying || (phase != Phase.Plan && phase != Phase.Booster)) return;
+            var wv = charges.FindAll(c => !c.fired && c.host.go == null);
+            if (wv.Count == 0) return;
+            if (phase == Phase.Plan) { phase = Phase.Booster; stableT = 0; dudChecked = true; }
+            sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT;
+            lastBlastT = sim.gameT;
+            var grp = new int[wv.Count]; var grpN = new Dictionary<int, int>();
+            for (int g = 0; g < grp.Length; g++) { grp[g] = g; grpN[g] = 1; }
+            StartVolley(wv, grp, grpN);
         }
 
         // ------------------------------------------------------------------ feel
@@ -788,7 +820,9 @@ namespace CityBlast
             // metal groan: the frame starts to give, just before the topple (web: from 0.05 s, its own test, before TIMBER's)
             if (!groanDone && (fast >= 3 || standH < 0.93f * sim.buildingH)) { groanDone = true; AudioMan.I.Sfx("groan"); Services.Haptics.Play("groan"); }
             if (since < 0.12f) return;
-            if (fast >= Mathf.Max(6, 0.18f * sim.targetCount) || standH < 0.8f * sim.buildingH)
+            if (fast >= Mathf.Max(6, 0.18f * sim.targetCount) || standH < 0.8f * sim.buildingH) timberDue = true;
+            // U-126: seen during a volley, played right after its last TNT (the slow-mo used to stretch the volley itself)
+            if (timberDue && !(Volleying && Volley.plan != '0'))
             {
                 timberDone = true; timberT = sim.gameT;
                 slowLeft = Economy.SlowDur; Hud.I.Vignette(!Save.D.rm);
@@ -802,6 +836,7 @@ namespace CityBlast
 
         void CheckPass()
         {
+            if (Volleying && Volley.plan != '0') return;   // U-126: no slow-mo before the last TNT
             if (!passCrossed && pct >= L.target) { passCrossed = true; Hud.I.Flash(0.12f); slowPassLeft = 0.5f; Services.Haptics.Play("pass_cross"); passT = Time.unscaledTime; }
             if (passCrossed && !stamped && pct >= L.target && Time.unscaledTime - passT > 0.5f) { stamped = true; ffT = Time.unscaledTime + 0.5f; }
         }
@@ -933,7 +968,8 @@ namespace CityBlast
             bool ok = pct >= L.target && coll <= L.keepMax;
             ffT = -1f; ffOn = false; Hud.I.FastBadge(false);   // U-61a
             if (ok) { Win(); return; }
-            if (coll > L.keepMax || stock == 0 || wave >= L.maxWaves) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
+            // U-124: out of TNT = none in stock AND none still on the building (a booster used after placing the last one lost the level)
+            if (coll > L.keepMax || (stock == 0 && !charges.Exists(c => !c.fired)) || wave >= L.maxWaves) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
             wave++; phase = Phase.Plan; rig.collapseMode = false;
             Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
             AudioMan.I.Sfx("dust", 0.6f); Services.Haptics.Play("wave_ready");   // U-109: web hg("play", "wave_ready")
@@ -985,8 +1021,17 @@ namespace CityBlast
             lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0));
         }
 
+        // U-129a: a purchase arrived (approved late) while a level is open
+        public void WalletChanged()
+        {
+            if (sim == null || Hud.I == null || Hud.I.root == null) return;
+            Hud.I.Coins(Save.D.coins, true);
+            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Have(b.key), armed == b.key || (b.key == "net" && netOn));
+        }
+
         void Rescue()
         {
+            if (phase != Phase.Done || lose == null) return;   // U-129a: one rescue per Lose card, whoever calls
             if (Save.D.coins < Economy.RescueCost) return;
             Save.D.coins -= Economy.RescueCost; Save.Write();
             int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2
@@ -1209,12 +1254,14 @@ namespace CityBlast
                 downId = p.id; downPos = p.pos; downT = Time.unscaledTime; dragging = false; idleT = 0; rig.DragBegin(p.pos); turnYaw0 = CamYaw(); return;
             }
             if (p.id != downId) return;
-            if (!dragging && Vector2.Distance(p.pos, downPos) > 10f * UI.Scale) dragging = true;
+            // U-122: a quick tap that slips up to 18 pt is still a tap (it was a drag of 10-18 pt that turned nothing and placed nothing)
+            float slip = Vector2.Distance(p.pos, downPos) / UI.Scale;
+            if (!dragging && slip > (Time.unscaledTime - downT < 0.2f ? 18f : 10f)) dragging = true;
             if (dragging && !p.ended && !lesson1) rig.DragMove(p.pos);
             if (p.ended)
             {
                 if (dragging) { rig.DragEnd(p.pos); if (phase == Phase.Plan && !lesson1) turnCheckT = 0f; }   // U-92: did this drag turn the view?
-                else if (Time.unscaledTime - downT < 0.5f) Tap(p.pos);
+                else Tap(slip > 10f ? downPos : p.pos);   // U-122: a slow press counts too (over 0.5 s it was dropped without a word)
                 downId = int.MinValue; dragging = false;
             }
         }
@@ -1223,11 +1270,12 @@ namespace CityBlast
         {
             if (phase != Phase.Plan) return;
             // L1 lesson: only the ring takes taps before the first TNT
-            if (lesson1 && tutor != null && charges.Count == 0 && !tutor.Inside(screen)) return;
-            Member m; Vector3 point, normal;
-            if (!PickAt(screen, out m, out point, out normal)) SnapPick(screen, out m, out point, out normal);
+            if (lesson1 && tutor != null && charges.Count == 0 && !tutor.Inside(screen)) { DullTap(); return; }
+            Member m; Vector3 point, normal; bool touched;
+            Aim(screen, out m, out point, out normal, out touched);
             if (armed == "wreck" || armed == "sky")
             {
+                if (m == null && touched) PickAt(screen, out m, out point, out normal);   // the Ball / Strike may still go for the base, as before U-122
                 if (m != null) UseBoosterAt(m, point, screen);
                 else if (armed == "wreck") RetRefuse(screen, true);   // U-61b
                 return;
@@ -1247,24 +1295,102 @@ namespace CityBlast
             // U-77b: in the L1 lesson a slow re-tap on a placed TNT (the double tap missed the window) never stacks a second
             // TNT on it; it only starts a new double tap
             if (lesson1 && onCharge && charges.Exists(c => !c.fired)) return;
-            if (m == null) { if (dbl) { missN = 0; rig.ResetFraming(); } else Missed(); return; }
-            if (!SitOnLook(ref m, ref point, ref normal)) { Missed(); return; }   // U-110: a tap on empty air beside a hidden core places nothing
-            Place(m, point, normal);
+            if (m == null) { if (dbl && !touched) { missN = 0; rig.ResetFraming(); } else Missed(touched); return; }
+            if (!Place(m, point, normal) && !m.keep) DullTap();   // no TNT left (a protected building has its own words)
         }
 
-        // the game's own pick: the first collider under the finger, when it belongs to a member (protected and anchors included)
+        // U-122: a tap that did nothing is still answered: the dull tap sound and the light "invalid" tick
+        void DullTap() { AudioMan.I.Sfx("tap", 0.4f); Services.Haptics.Play("invalid"); }
+
         // U-94a: the second tap on empty ground within 4 s says what to do. Not in a lesson (it has its own words), not with no TNT
         // left, not for a double tap (that one resets the view).
+        // U-122: a miss ON the building (its base, a part that takes no TNT) is answered every time, in a lesson too; the L2 lesson
+        // has no words of its own, so it gets the toast as well.
         int missN; float missT;
-        void Missed()
+        void Missed(bool onBuilding)
         {
-            if (tutor != null || stock <= 0) { missN = 0; return; }
+            if (onBuilding) DullTap();
+            if ((tutor != null && !lesson2) || stock <= 0) { missN = 0; return; }
             float now = Time.unscaledTime;
             if (missN == 0 || now - missT > 4f) { missN = 1; missT = now; return; }
             missN = 0;
-            AudioMan.I.Sfx("tap", 0.4f); UI.Toast("Tap the building");
+            if (!onBuilding) AudioMan.I.Sfx("tap", 0.4f);
+            UI.Toast("Tap the building");
         }
 
+        // ------------------------------------------------------------------ U-122: what the player sees is what the tap takes
+        // The colliders are the web's physics boxes; the drawn shape reaches past them (L2: decor up to 4.7 m outside its box), so
+        // a tap on it fell through, and a tap on the base (anchor) was taken by a member that refuses TNT. Now, in this order:
+        //  1. the nearest DRAWN mesh of any live member on the tap's line (protected and base included, they hide what is behind);
+        //  2. nothing drawn there: the collider under the finger, moved onto the look by SitOnLook (U-110), as before;
+        //  3. 1-2 gave nothing or a base: the nearest placeable part within 22 pt (SnapPick, same rule on every ring point).
+        // m = the member the TNT (or the booster) goes to, null when there is none; touched = the finger was on the building all the
+        // same. The point is on a drawn face whenever 1 decided. Bots and PlacePlan do not come through here. No physics change.
+        // tools/bench/tapgrid.cs calls this one by reflection.
+        bool Aim(Vector2 screen, out Member m, out Vector3 point, out Vector3 normal, out bool touched)
+        {
+            CollectSeen();
+            touched = SeenAt(screen, out m, out point, out normal);
+            if (m != null && !m.anchor && !m.dead) return true;   // protected ones too: Place says "Protected!"
+            m = null;
+            return SnapPick(screen, out m, out point, out normal);
+        }
+
+        // step 1 + 2 for one screen point; CollectSeen() must have run for this tap. True = something of the building is there
+        // (m can still be null: empty air inside a collider box).
+        bool SeenAt(Vector2 screen, out Member m, out Vector3 point, out Vector3 normal)
+        {
+            m = null; point = Vector3.zero; normal = Vector3.up;
+            var ray = cam.ScreenPointToRay(screen);
+            float best = 500f; Vector3 bn = Vector3.up; int bi = -1;
+            for (int i = 0; i < seenMf.Count; i++)
+                if (BoxBefore(seenB[i], ray, best) && RayMesh(seenMf[i], ray, ref best, ref bn)) bi = i;
+            if (bi >= 0) { m = seenOwn[bi]; point = ray.GetPoint(best); normal = bn; return true; }
+            if (!PickAt(screen, out m, out point, out normal)) return false;
+            if (m.dead || (!m.anchor && !m.keep && !SitOnLook(ref m, ref point, ref normal))) m = null;
+            return true;
+        }
+
+        readonly List<MeshFilter> seenMf = new List<MeshFilter>();
+        readonly List<Member> seenOwn = new List<Member>();
+        readonly List<Bounds> seenB = new List<Bounds>();
+
+        // every drawn mesh of every live member, with its world box (once per tap: the building does not move during one)
+        void CollectSeen()
+        {
+            seenMf.Clear(); seenOwn.Clear(); seenB.Clear();
+            foreach (var q in sim.blocks)
+            {
+                if (q.dead || q.go == null) continue;
+                q.go.GetComponentsInChildren(false, lookTmp);
+                foreach (var mf in lookTmp)
+                {
+                    var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                    if (mesh == null || !mesh.isReadable || mr == null || !mr.enabled) continue;
+                    seenMf.Add(mf); seenOwn.Add(q); seenB.Add(mr.bounds);
+                }
+            }
+        }
+
+        // slab test: the ray enters the box before distance maxD (or starts inside it). Plain C#: it runs ~2000 x per ray.
+        static bool BoxBefore(Bounds b, Ray r, float maxD)
+        {
+            Vector3 mn = b.min, mx = b.max, o = r.origin, d = r.direction;
+            float t0 = 0f, t1 = maxD;
+            for (int a = 0; a < 3; a++)
+            {
+                float dn = d[a], on = o[a], lo = mn[a] - 1e-3f, hi = mx[a] + 1e-3f;
+                if (Mathf.Abs(dn) < 1e-9f) { if (on < lo || on > hi) return false; continue; }
+                float x = (lo - on) / dn, y = (hi - on) / dn;
+                if (x > y) { float z = x; x = y; y = z; }
+                if (x > t0) t0 = x;
+                if (y < t1) t1 = y;
+                if (t0 > t1) return false;
+            }
+            return true;
+        }
+
+        // the game's own collider pick: the first collider under the finger, when it belongs to a member (protected and anchors included)
         bool PickAt(Vector2 screen, out Member m, out Vector3 point, out Vector3 normal)
         {
             m = null; point = Vector3.zero; normal = Vector3.up;
@@ -1281,6 +1407,7 @@ namespace CityBlast
         // run on rings of 7.5 / 15 / 22 pt round the finger (8 points, then 12), the first ring that finds a part wins, and the
         // point is walked back toward the finger (3 halvings), so the charge sits where a direct tap at most 22 pt away puts it.
         // Thin columns get a 22 pt halo this way. Bots (BotBench) keep their exact taps.
+        // U-122: the ring points take what is drawn (SeenAt), not the bare colliders; Aim has run CollectSeen().
         readonly float[] SnapRings = { 7.5f, 15f, 22f };
         bool SnapPick(Vector2 screen, out Member m, out Vector3 point, out Vector3 normal)
         {
@@ -1294,13 +1421,13 @@ namespace CityBlast
                     float an = a / (float)n * 6.2832f + r * 0.26f;
                     var ps = screen + new Vector2(Mathf.Cos(an), Mathf.Sin(an)) * R;
                     Member q; Vector3 qp, qn;
-                    if (!PickAt(ps, out q, out qp, out qn) || !SnapOk(q)) continue;
+                    if (!SeenAt(ps, out q, out qp, out qn) || !SnapOk(q)) continue;
                     float lo = 0f, hi = 1f; var qs = ps;
                     for (int s = 0; s < 3; s++)
                     {
                         float mid = (lo + hi) * 0.5f; var ms = screen + (ps - screen) * mid;
                         Member t; Vector3 tp, tn;
-                        if (PickAt(ms, out t, out tp, out tn) && SnapOk(t)) { hi = mid; q = t; qp = tp; qn = tn; qs = ms; } else lo = mid;
+                        if (SeenAt(ms, out t, out tp, out tn) && SnapOk(t)) { hi = mid; q = t; qp = tp; qn = tn; qs = ms; } else lo = mid;
                     }
                     float d = Vector2.Distance(qs, screen);
                     if (d < bd) { bd = d; m = q; point = qp; normal = qn; }
@@ -1397,31 +1524,38 @@ namespace CityBlast
                 var mf = lookMf[mi];
                 var mr = mf.GetComponent<MeshRenderer>(); float bd;
                 if (!mr.bounds.Contains(wr.origin) && (!mr.bounds.IntersectRay(wr, out bd) || bd > best)) continue;
-                var mesh = mf.sharedMesh;
-                Vector3[] v; int[] tri;
-                if (!lookV.TryGetValue(mesh, out v)) { v = mesh.vertices; lookV[mesh] = v; }
-                if (!lookT.TryGetValue(mesh, out tri)) { tri = mesh.triangles; lookT[mesh] = tri; }
-                var tr = mf.transform;
-                // the ray in the mesh's own frame: the map is affine, so the ray parameter t is the same in both frames
-                Vector3 o = tr.InverseTransformPoint(wr.origin), dir = tr.InverseTransformPoint(wr.origin + wr.direction) - o;
-                for (int k = 0; k + 2 < tri.Length; k += 3)
-                {
-                    Vector3 a = v[tri[k]], e1 = v[tri[k + 1]] - a, e2 = v[tri[k + 2]] - a;
-                    var pv = Vector3.Cross(dir, e2); float det = Vector3.Dot(e1, pv);
-                    if (Mathf.Abs(det) < 1e-9f) continue;
-                    float inv = 1f / det; var tv = o - a;
-                    float u = Vector3.Dot(tv, pv) * inv; if (u < 0f || u > 1f) continue;
-                    var qv = Vector3.Cross(tv, e1);
-                    float w = Vector3.Dot(dir, qv) * inv; if (w < 0f || u + w > 1f) continue;
-                    float tt = Vector3.Dot(e2, qv) * inv;
-                    if (tt < 1e-4f || tt >= best) continue;
-                    // a normal goes to world by the inverse transpose (non-uniform scale: the member box mesh is scaled by h x 2)
-                    var nw = tr.worldToLocalMatrix.transpose.MultiplyVector(Vector3.Cross(e1, e2));
-                    if (nw.sqrMagnitude < 1e-12f) continue;
-                    nw.Normalize();
-                    if (Vector3.Dot(nw, wr.direction) > 0f) nw = -nw;
-                    best = tt; bestN = nw; bestI = mi; hit = true;
-                }
+                if (RayMesh(mf, wr, ref best, ref bestN)) { bestI = mi; hit = true; }
+            }
+            return hit;
+        }
+
+        // one mesh against the world ray (two-sided): true = a face nearer than `best`, which then becomes the new best / bestN
+        bool RayMesh(MeshFilter mf, Ray wr, ref float best, ref Vector3 bestN)
+        {
+            var mesh = mf.sharedMesh; bool hit = false;
+            Vector3[] v; int[] tri;
+            if (!lookV.TryGetValue(mesh, out v)) { v = mesh.vertices; lookV[mesh] = v; }
+            if (!lookT.TryGetValue(mesh, out tri)) { tri = mesh.triangles; lookT[mesh] = tri; }
+            var tr = mf.transform;
+            // the ray in the mesh's own frame: the map is affine, so the ray parameter t is the same in both frames
+            Vector3 o = tr.InverseTransformPoint(wr.origin), dir = tr.InverseTransformPoint(wr.origin + wr.direction) - o;
+            for (int k = 0; k + 2 < tri.Length; k += 3)
+            {
+                Vector3 a = v[tri[k]], e1 = v[tri[k + 1]] - a, e2 = v[tri[k + 2]] - a;
+                var pv = Vector3.Cross(dir, e2); float det = Vector3.Dot(e1, pv);
+                if (Mathf.Abs(det) < 1e-9f) continue;
+                float inv = 1f / det; var tv = o - a;
+                float u = Vector3.Dot(tv, pv) * inv; if (u < 0f || u > 1f) continue;
+                var qv = Vector3.Cross(tv, e1);
+                float w = Vector3.Dot(dir, qv) * inv; if (w < 0f || u + w > 1f) continue;
+                float tt = Vector3.Dot(e2, qv) * inv;
+                if (tt < 1e-4f || tt >= best) continue;
+                // a normal goes to world by the inverse transpose (non-uniform scale: the member box mesh is scaled by h x 2)
+                var nw = tr.worldToLocalMatrix.transpose.MultiplyVector(Vector3.Cross(e1, e2));
+                if (nw.sqrMagnitude < 1e-12f) continue;
+                nw.Normalize();
+                if (Vector3.Dot(nw, wr.direction) > 0f) nw = -nw;
+                best = tt; bestN = nw; hit = true;
             }
             return hit;
         }

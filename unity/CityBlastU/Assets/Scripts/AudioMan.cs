@@ -142,6 +142,22 @@ namespace CityBlast
             Play(c, vol, jitter ? Random.Range(0.92f, 1.08f) : 1f, pan);
         }
 
+        // U-126: the booms of a fast volley. At most BOOMS of them sound at once (a new one takes over the oldest), so 20-30 TNT in a
+        // second neither clip nor push every other sound out of the pool.
+        const int BOOMS = 5;
+        public void Boom(Vector3 at, float vol, float pitch)
+        {
+            AudioClip c;
+            if (!SoundOn || !clips.TryGetValue("sx_boom", out c)) return;
+            int n = 0, old = -1;
+            for (int i = 0; i < NV; i++)
+                if (pool[i].isPlaying && pool[i].clip == c) { n++; if (old < 0 || poolT[i] < poolT[old]) old = i; }
+            if (n >= BOOMS) pool[old].Stop();
+            float pan = 0f; var cam = Camera.main;
+            if (cam != null) { var v = cam.WorldToViewportPoint(at); if (v.z > 0) pan = Mathf.Clamp(v.x * 2f - 1f, -1f, 1f); }
+            Play(c, vol, pitch, pan);
+        }
+
         // one voice from the pool: a free one, else the one that started longest ago
         void Play(AudioClip c, float vol, float pitch, float pan)
         {

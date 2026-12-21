@@ -1,7 +1,7 @@
-// U-112 (Khai 20/12 15:2x): trial variants of a level, built and exported next to the real one (they never replace Lxx.json until Khai
-// approves). build.js takes them with VARIANT=<name>: the slot keeps its number in the web game (so check.js / spread.js / export-levels.js
-// run on it as usual); write the export elsewhere (EXPORT_OUT) and copy it to Resources/Levels/L14v2.json (LevelData.Slots skips it:
-// "14v2" is not a number; load it with LevelData.LoadRes("Levels/L14v2")).
+// U-112 (Khai 20/12 15:2x): trial variants of a level. build.js takes them with VARIANT=<name>: the slot keeps its number in the web game,
+// so check.js / spread.js / export-levels.js run on it as usual (export with EXPORT_OUT, not over Lxx.json).
+// U-127a (Khai 21/12, "tạm ok" = into the game): U14v2 below IS slot 14 now (levels.js takes it from here, exported as L14.json).
+// Way back to the old dome: VARIANT=L14v1 (U14 in levels.js), or L14.json from git before U-127a.
 'use strict';
 
 // L14-v2 Dome Opera, "strength you can see" (QUEUE U-112). The v1 dome stood on 8 brick piers with a hidden hp of 798 (pierTnt 4: four TNT
@@ -44,4 +44,5 @@ const U14v2 = {
   u42: { legs: ['V'], wrong: ['N', 'E', 'S', 'W'], other: true, multi: { w1min: 0, w1max: 30, extra: [['tnt', 'N:z+', 0, 0], ['tnt', 'N:z+', 0, 2], ['tnt', 'N:z+', 0, 4], ['tnt', 'E:x+', 0, 0], ['tnt', 'E:x+', 0, 2], ['tnt', 'E:x+', 0, 4]] }, occInfo: 'L14v2: every V cluster hidden behind the row on its face (by design)' }
 };
 
-module.exports = { L14v2: { 14: U14v2 } };
+// VARIANTS: name -> { slot: level }; levels.js adds L14v1 (build.js loads levels.js first)
+module.exports = { U14v2, VARIANTS: {} };

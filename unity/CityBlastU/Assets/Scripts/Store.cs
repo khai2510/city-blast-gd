@@ -1,0 +1,168 @@
+// U-129a: the one door for real-money purchases. Every screen buys through Store.Buy; every PAID transaction comes back through
+// Deliver, whether the player waits for it, it is approved an hour later, or the app was closed in between (the store hands an
+// unfinished transaction over again at the next launch). What a product gives is decided here from its id (Economy.cs Iap), never
+// by the button that sold it, and the reward and the transaction id are saved in ONE write: paid = granted exactly once.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+namespace CityBlast
+{
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013
+    public static class Store
+    {
+        class Order { public string id; public bool delivered; }
+
+        static Order cur; static float curT, restoreT = -999f;
+        static readonly HashSet<string> waiting = new HashSet<string>();   // paid or asked for, not handed over yet (this session)
+        public static bool asRelease;   // bench: behave like a release build (no sandbox purchase, no sandbox ad)
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { cur = null; curT = 0f; restoreT = -999f; waiting.Clear(); asRelease = false; }
+
+        // fake purchases and fake ads: Editor and development builds only
+        public static bool Sandbox { get { return !asRelease && (Application.isEditor || Debug.isDebugBuild); } }
+        public static bool Live { get { return Services.IAP != null && Services.IAP.Ready; } }
+        public static bool CanSell { get { return Live || Sandbox; } }
+
+        // App start, after Save.Load: purchases left open by the last session may arrive from now on
+        public static void Init() { if (Services.IAP != null) Services.IAP.Deliver = (sku, txn) => Deliver(sku, txn, false); }
+
+        // the store's own price in the player's currency; the $ of Economy.cs only stands in where purchases are fake
+        public static string Price(string id)
+        {
+            if (Live)
+            {
+                string s = Services.IAP.PriceLabel(Screens.StoreSku(id));
+                if (!string.IsNullOrEmpty(s)) return s;
+            }
+            var d = Iap.Get(id);
+            return Sandbox && d != null ? "$" + d.usd.ToString("0.00", CultureInfo.InvariantCulture) : "—";
+        }
+
+        // sandboxSheet(confirm): shows the fake checkout when no store is connected. onOk: the reward is already in the save; only
+        // the screen's own follow-up (toast, coins flying, back to the level). Not called when the purchase arrives later.
+        public static void Buy(string id, Action<Action> sandboxSheet, Action onOk)
+        {
+            var d = Iap.Get(id); if (d == null) return;
+            if (d.noAds && Save.D.shop.noAds) { UI.Toast("Ads are already off"); return; }
+            if (waiting.Contains(id)) { UI.Toast("Waiting for approval. It arrives by itself."); return; }
+            if (cur != null && Time.realtimeSinceStartup - curT < 120f) return;   // one checkout at a time (120 s: a store that never answers)
+            string sku = Screens.StoreSku(id);
+            Track("iap_tap", sku, d, !Live);
+            if (Live)
+            {
+                Init();   // the provider may have been set after App start
+                var o = new Order { id = id }; cur = o; curT = Time.realtimeSinceStartup;
+                bool answered = false;
+                Services.IAP.Purchase(sku, (res, err) =>
+                {
+                    if (answered) return;
+                    answered = true;
+                    if (cur == o) cur = null;
+                    if (o.delivered) { if (onOk != null) onOk(); return; }
+                    if (res == BuyResult.Cancel) { Track("iap_cancel", sku, d, false); return; }
+                    if (res == BuyResult.Fail)
+                    {
+                        Track("iap_fail", sku, d, false);
+                        UI.Toast(string.IsNullOrEmpty(err) ? "Purchase didn't go through. You weren't charged." : err);
+                        return;
+                    }
+                    // Pending (a parent has to approve, a slow payment), or paid but not handed over yet: nothing is given now
+                    waiting.Add(id);
+                    Track("iap_pending", sku, d, false);
+                    UI.Toast(res == BuyResult.Pending ? "Waiting for approval. It arrives by itself." : "Payment received. Your items are on the way.");
+                });
+                return;
+            }
+            if (!Sandbox || sandboxSheet == null) { UI.Toast("Store unavailable. Please try again later."); return; }
+            sandboxSheet(() =>
+            {
+                var o = new Order { id = id }; cur = o; curT = Time.realtimeSinceStartup;
+                Deliver(sku, "mock-" + Guid.NewGuid().ToString("N"), true);
+                cur = null;
+                if (o.delivered && onOk != null) onOk();
+            });
+        }
+
+        // true = the reward is saved (now or earlier): the provider may finish the transaction. false = keep it open.
+        static bool Deliver(string sku, string txn, bool mock)
+        {
+            var d = Iap.All.Find(x => Screens.StoreSku(x.id) == sku);
+            if (d == null || string.IsNullOrEmpty(txn)) { Services.Log("iap_refused:" + sku); return false; }
+            var S = Save.D.shop; if (S.txn == null) S.txn = new List<string>();
+            waiting.Remove(d.id);
+            string tail = "#" + txn;
+            if (S.txn.Exists(t => t.EndsWith(tail, StringComparison.Ordinal))) { Services.Log("iap_repeat:" + sku); return true; }
+            Grant(d);
+            S.txn.Add((mock ? "mock:" : "live:") + sku + ":" + DateTimeOffset.UtcNow.ToUnixTimeSeconds() + tail);
+            Save.Write();   // reward + transaction id together
+            Services.Log((mock ? "iap_mock_ok:" : "iap_ok:") + sku);
+            Track("iap_purchase", sku, d, mock);
+            bool here = cur != null && cur.id == d.id;
+            if (here) cur.delivered = true;
+            if (Screens.I != null) Screens.I.WalletChanged();
+            if (App.I != null) App.I.WalletChanged();
+            if (!here) UI.Toast(d.name + " delivered!");   // approved later, or paid in the last session
+            return true;
+        }
+
+        // no Save.Write in here
+        static void Grant(IapDef d)
+        {
+            var S = Save.D.shop;
+            if (d.noAds) S.noAds = true;
+            if (d.id == Iap.Starter.id) S.starter = true;
+            int coins = d.coins;
+            if (d.id == Iap.Piggy.id)
+            {   // what is saved up at the moment of delivery; never under the minimum the pack is sold for
+                coins = Mathf.Max(Screens.PiggyMin, Screens.SyncPiggyBank());
+                S.pk[0] = 0;
+            }
+            // the TNT of a rescue pack goes in as the price of a rescue: the open Lose card spends it at once (Game.Rescue); a pack
+            // that arrives after the card is gone leaves those coins in the wallet
+            if (d.tnt > 0) coins += Economy.RescueCost;
+            Save.D.coins += coins;
+            foreach (var b in Boosters.All)
+            {
+                if (!Boosters.Unlocked(b.key)) continue;   // never opens a booster early
+                int n = d.boosterEach + (b.key == "wreck" ? d.ball : 0);
+                if (n > 0) SaveData.Set(Save.D.bst, b.key, Boosters.Stock(b.key) + n);
+            }
+        }
+
+        public static void Restore()
+        {
+            if (!Live)
+            {
+                if (!Sandbox) { UI.Toast("Store unavailable. Please try again later."); return; }
+                Services.Log("restore_mock");
+                bool had = Save.D.shop.noAds || (Save.D.shop.txn != null && Save.D.shop.txn.Exists(t => t.Contains(".noads:")));
+                Restored(had, "[Mock] ");
+                return;
+            }
+            if (Time.realtimeSinceStartup - restoreT < 60f) return;   // already asking
+            restoreT = Time.realtimeSinceStartup;
+            Init();
+            Services.IAP.Restore((ok, owned) =>
+            {
+                restoreT = -999f;
+                if (!ok) { UI.Toast("Couldn't reach the store. Please try again."); return; }
+                Restored(Save.D.shop.noAds || (owned != null && owned.Contains(Screens.StoreSku(Iap.NoAds.id))), "");
+            });
+        }
+
+        static void Restored(bool noAds, string pre)
+        {
+            if (noAds && !Save.D.shop.noAds) { Save.D.shop.noAds = true; Save.Write(); }
+            if (Screens.I != null) Screens.I.WalletChanged();
+            UI.Toast(pre + (noAds ? "Purchases restored. Ads are off." : "Nothing to restore."));
+        }
+
+        static void Track(string ev, string sku, IapDef d, bool mock)
+        {
+            if (Services.Analytics != null) Services.Analytics.Event(ev, new Dictionary<string, object> { { "sku", sku }, { "usd", d.usd }, { "mock", mock } });
+        }
+    }
+}

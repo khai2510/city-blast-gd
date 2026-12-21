@@ -103,34 +103,17 @@ namespace CityBlast
             onHit?.Invoke();
         }
 
+        // U-129a: buy from inside a card. The reward is already saved when onOk runs (Store.Grant)
+        internal static void BuyInline(RectTransform hostRoot, string internalId, string title, string rewardLine, Action onOk)
+        {
+            Store.Buy(internalId, confirm => ShowInlineMockIap(hostRoot, internalId, title, rewardLine, Iap.Get(internalId).usd, confirm), onOk);
+        }
+
         // Inline Sandbox IAP Confirmation Modal for Lose Fail Offer / Quick Coin Pack / No Ads (U-102 Steps 2, 4 & 5, zero real charge!)
-        internal static void ShowInlineMockIap(RectTransform hostRoot, string internalId, string title, string rewardLine, float usd, Action onGranted)
+        static void ShowInlineMockIap(RectTransform hostRoot, string internalId, string title, string rewardLine, float usd, Action confirm)
         {
             if (hostRoot == null) return;
             string sku = Screens.StoreSku(internalId);
-            Services.Analytics.Event("iap_tap", new Dictionary<string, object> { { "sku", sku }, { "usd", usd } });
-            if (Services.IAP != null && Services.IAP.Ready)
-            {
-                Services.IAP.Purchase(sku, (ok, err) =>
-                {
-                    if (ok)
-                    {
-                        if (Save.D.shop.txn == null) Save.D.shop.txn = new List<string>();
-                        Save.D.shop.txn.Add("live:" + sku + ":" + DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-                        Save.Write();
-                        Services.Log("iap_ok:" + sku);
-                        Services.Analytics.Event("iap_purchase", new Dictionary<string, object> { { "sku", sku }, { "usd", usd }, { "mock", false } });
-                        onGranted?.Invoke();
-                    }
-                    else if (!string.IsNullOrEmpty(err) && err != "cancel") UI.Toast(err);
-                });
-                return;
-            }
-            if (!Screens.AllowMockIap)
-            {
-                UI.Toast("Store unavailable — please try again later.");
-                return;
-            }
             string priceStr = "$" + usd.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
             var m = UI.Full("inlineMockIap", hostRoot); m.SetAsLastSibling();
             UI.Blocker(m, new Color(0.04f, 0.07f, 0.16f, 0.72f));
@@ -187,13 +170,8 @@ namespace CityBlast
 
             var buyBtn = UI.Btn("simBuy", row, "ui-btn-green-rect", "SIMULATE BUY", 16, () =>
             {
-                if (Save.D.shop.txn == null) Save.D.shop.txn = new List<string>();
-                Save.D.shop.txn.Add("mock:" + sku + ":" + DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-                Save.Write();
-                Services.Log("iap_mock_ok:" + sku);
-                Services.Analytics.Event("iap_purchase", new Dictionary<string, object> { { "sku", sku }, { "usd", usd }, { "mock", true } });
                 UnityEngine.Object.Destroy(m.gameObject);
-                onGranted?.Invoke();
+                confirm();
             }, Color.white, C.Hex("#135E24"));
             if (buyBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text bt) { bt.font = UI.bodyBold; UI.Stretch(bt.rectTransform, 6f, 6f, 6f, 3f); }
 
@@ -413,6 +391,7 @@ namespace CityBlast
 
             var claimWrap = UI.Node("claimWrap", footRow);
             claimWrap.sizeDelta = new Vector2(172, 68);
+            claimWrap.gameObject.SetActive(useRvFor2x);   // U-129a: no rewarded ad ready = no x2 button (it used to pay for nothing); NEXT LEVEL centres itself
             var claimGlow = UI.Img("claimGlow", claimWrap, "ui-glow-red-soft", new Color(1f, 0.96f, 0.72f, 0.86f));
             claimGlow.type = UnityEngine.UI.Image.Type.Simple; claimGlow.raycastTarget = false;
             UI.Place(claimGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(228, 116));
@@ -434,22 +413,15 @@ namespace CityBlast
             };
             claimBtn = UI.Btn("claim2x", claimWrap, "ui-btn-gold-rect", null, 0, () =>
             {
-                if (claimed2x || rvBusy) return;
-                if (useRvFor2x)
+                if (claimed2x || rvBusy || !useRvFor2x) return;
+                rvBusy = true;
+                MockAds.ShowRewarded("win_x2", "+" + totalCoins + " Extra Coins (2× Win Bonus)", ok =>
                 {
-                    rvBusy = true;
-                    MockAds.ShowRewarded("win_x2", "+" + totalCoins + " Extra Coins (2× Win Bonus)", ok =>
-                    {
-                        rvBusy = false;
-                        if (!ok) { UI.Toast("Watch full ad to claim 2x bonus"); return; }
-                        watchedRvThisWin = true;
-                        grant2x();
-                    });
-                }
-                else
-                {
+                    rvBusy = false;
+                    if (!ok) { UI.Toast("Watch full ad to claim 2x bonus"); return; }
+                    watchedRvThisWin = true;
                     grant2x();
-                }
+                });
             });
             claimImg = claimBtn.targetGraphic as UnityEngine.UI.Image;
             UI.Stretch((RectTransform)claimBtn.transform);
@@ -619,10 +591,10 @@ namespace CityBlast
             Action openQuickCoins = () =>
             {
                 var p = Iap.Coins[0];   // Mini Coin Pack $1.99 = 1,000 coins (covers 900-coin Rescue!)
-                ShowInlineMockIap(r, p.id, p.name, "+" + p.coins.ToString("N0") + " Coins (enough for +" + Economy.RescueTnt(levelN) + " TNT Rescue!)", p.usd, () =>
+                BuyInline(r, p.id, p.name, "+" + p.coins.ToString("N0") + " Coins (enough for +" + Economy.RescueTnt(levelN) + " TNT Rescue!)", () =>
                 {
-                    Save.D.coins += p.coins; Save.Write();
-                    UI.Toast("+" + p.coins.ToString("N0") + " Coins added (Mock IAP)");
+                    if (r == null) return;   // the card is gone: the coins are in the wallet
+                    UI.Toast("+" + p.coins.ToString("N0") + " Coins added");
                     FlyCoinsDelta(r, loseCardRt ?? top, loseCoinRt, p.coins, addLoseCoins, 6, 0.02f);
                     refreshRescueSlot?.Invoke();
                 });
@@ -795,6 +767,7 @@ namespace CityBlast
                 refreshRescueSlot = () =>
                 {
                     if (rbWrap == null) return;
+                    rbWrap.gameObject.SetActive(true);
                     for (int i = rbWrap.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(rbWrap.GetChild(i).gameObject);
                     bool afford = Save.D.coins >= Economy.RescueCost;
                     int addTnt = Economy.RescueTnt(levelN);
@@ -874,6 +847,7 @@ namespace CityBlast
                     }
                     else
                     {
+                        if (!showFreeRv && !Store.CanSell) { rbWrap.gameObject.SetActive(false); lc.rescue = null; return; }   // U-129a: nothing here would work
                         // Live Rewarded Free +3 TNT (L5+) + Fail Offer IAP card ($4.99: +3 TNT now + 1,500 coins [+1 Ball if unlocked]) — replaces dead red button!
                         rbWrapLe.preferredHeight = showFreeRv ? 112f : 64f;
                         if (showFreeRv) buildFreeRvBtn(0f, 276f, "ui-btn-gold-rect", C.Hex("#7D3902"));
@@ -881,21 +855,15 @@ namespace CityBlast
                         var fo = Iap.FailOffer;
                         bool ballOk = Boosters.Unlocked("wreck");
                         string rewSummary = "+" + addTnt + " TNT now + " + fo.coins.ToString("N0") + " Coins" + (ballOk ? " + " + fo.ball + " Ball" : "");
-                        string sku = Screens.StoreSku(fo.id);
-                        string priceStr = (Services.IAP != null && Services.IAP.Ready) ? Services.IAP.PriceLabel(sku) : "$" + fo.usd.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                        string priceStr = Store.Price(fo.id);
+                        if (!Store.CanSell) { rbWrapLe.preferredHeight = 48f; lc.rescue = null; return; }   // only the free ad
 
                         var foBtn = UI.Btn("rescue", rbWrap, "ui-card-shop-gold", null, 0, () =>
                         {
-                            ShowInlineMockIap(r, fo.id, "KEEP PLAYING PACK", rewSummary, fo.usd, () =>
+                            BuyInline(r, fo.id, "KEEP PLAYING PACK", rewSummary, () =>
                             {
-                                // Game.Rescue() deducts Economy.RescueCost; add fo.coins + RescueCost so net wallet gain is exact +1,500 coins!
-                                Save.D.coins += fo.coins + Economy.RescueCost;
-                                if (ballOk && fo.ball > 0)
-                                {
-                                    Boosters.Add("wreck", fo.ball);
-                                    if (Hud.I != null) Hud.I.ChipState("wreck", Boosters.Stock("wreck"), false);
-                                }
-                                Save.Write();
+                                // Store.Grant paid coins + Ball + the price of one rescue, which Game.Rescue() takes back now. The card is gone: it stays in the wallet.
+                                if (r == null) return;
                                 if (Hud.I != null) Hud.I.Hide(false);
                                 onRescue?.Invoke();
                             });
@@ -924,7 +892,7 @@ namespace CityBlast
                         pTag.raycastTarget = false;
                         UI.Place(pTag.rectTransform, new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(74, 38), new Vector2(1, 0.5f));
                         var pTxt = UI.Txt("pt", pTag.transform, priceStr, 15, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 2.2f);
-                        pTxt.font = UI.bodyBold; UI.Stretch(pTxt.rectTransform, 4f, 4f, 4f, 2f);
+                        pTxt.font = UI.bodyBold; UI.Stretch(pTxt.rectTransform, 4f, 4f, 4f, 2f); Screens.FitPrice(pTxt);
                         lc.rescue = foBtn;
                     }
                 };
@@ -1251,6 +1219,7 @@ namespace CityBlast
         // ---------------------------------------------------------------- booster "Get more" (v4 unified modal, U-73)
         public static void GetMore(BoosterDef b, Action bought)
         {
+            if (!Boosters.Unlocked(b.key)) { UI.Toast("Unlocks at Level " + b.unlockAt); return; }   // U-129a
             var r = UI.Full("getmore", UI.root); r.SetAsLastSibling();
             UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.56f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
@@ -1970,7 +1939,7 @@ namespace CityBlast
             freeBoosterUsed.Clear();
         }
 
-        public static bool AllowMockAds { get { return Application.isEditor || Debug.isDebugBuild; } }
+        public static bool AllowMockAds { get { return Store.Sandbox; } }
         public static bool RealRewardedReady() { return Services.Ads != null && Services.Ads.RewardedReady(); }
         public static bool RewardedAvailable() { return RealRewardedReady() || AllowMockAds; }
         public static bool UsingRealAdsSdk() { return Services.Ads != null && !(Services.Ads is StubAds); }
@@ -2030,6 +1999,9 @@ namespace CityBlast
 
         public static void ShowRewarded(string placement, string rewardDesc, Action<bool> done)
         {
+            // U-129a: one answer per ad, whatever the network's SDK sends (a second "completed" paid twice)
+            var answer = done; bool answered = false;
+            done = ok => { if (answered) return; answered = true; if (answer != null) answer(ok); };
             EnsureSession();
             Services.Log("rv_tap:" + placement);
             Services.Analytics.Event("ad_rv_tap", new Dictionary<string, object> { { "placement", placement }, { "mock", !RealRewardedReady() } });
@@ -2273,18 +2245,16 @@ namespace CityBlast
             if (!Save.D.shop.noAds)
             {
                 var naDef = Iap.NoAds;
-                string sku = Screens.StoreSku(naDef.id);
-                string pStr = (Services.IAP != null && Services.IAP.Ready) ? Services.IAP.PriceLabel(sku) : "$" + naDef.usd.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                string pStr = Store.Price(naDef.id);
                 var naWrap = UI.Node("naWrap", panel.transform);
                 naWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
                 var naBtn = UI.Btn("removeAdsInt", naWrap, "ui-btn-gold-rect", "REMOVE ADS · " + pStr, 15, () =>
                 {
-                    Overlays.ShowInlineMockIap(m, naDef.id, "REMOVE ADS", "Removes all interstitial ads forever\n(Rewarded bonuses stay free!)", naDef.usd, () =>
+                    Overlays.BuyInline(m, naDef.id, "REMOVE ADS", "Removes all interstitial ads forever\n(Rewarded bonuses stay free!)", () =>
                     {
-                        Save.D.shop.noAds = true;
-                        Save.Write();
                         UI.Toast("Remove Ads activated!");
-                        if (m != null) UnityEngine.Object.Destroy(m.gameObject);
+                        if (m == null) return;   // already closed: the game has moved on
+                        UnityEngine.Object.Destroy(m.gameObject);
                         onContinue?.Invoke();
                     });
                 }, Color.white, C.Hex("#7D3B02"));

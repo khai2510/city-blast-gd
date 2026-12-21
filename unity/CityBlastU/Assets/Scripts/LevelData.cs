@@ -140,7 +140,7 @@ namespace CityBlast
 
         public static LevelData Load(int slot) { return LoadRes("Levels/L" + slot.ToString("00")); }
 
-        // U-112: any level file by its Resources path, e.g. a trial variant "Levels/L14v2" (not in Slots: "14v2" is not a number), so a
+        // U-112: any level file by its Resources path, e.g. a trial variant "Levels/L14b" (not in Slots: "14b" is not a number), so a
         // bench can play it in its slot without replacing Lxx.json
         public static LevelData LoadRes(string path)
         {
