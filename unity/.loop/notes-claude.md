@@ -2166,3 +2166,13 @@
 ### Thứ tự lượt build
 1. Compile. 2. `wallet.cs` (cách chạy và cách đọc: PREP 119). 3. `fxcost.cs`. 4. `clip.cs`. 5. Ghi phần 2 vào báo cáo U-149, cập nhật QUEUE.
 - Không chuẩn bị được thêm: U-127b chờ Lead viết lại đề bài; U-100d là `ProjectSettings/`; U-109, U-110 code đã xong mà QUEUE vẫn ghi `ready`.
+
+## 2026-12-21 22:xx PREP (121): đã gộp tag tốt mới nhất, KHÔNG có việc code nào chuẩn bị được
+- Gộp `cg-good-20261221-213540-27824-19835` (`U-150`, `U-105`, `U-38`), không xung đột. KHÔNG gộp `ac387412` (`U-149` phần 2) vì đang chờ Gemini chấm. Không sửa file game nào, chưa compile lại.
+- Các dòng của Claude còn ghi `ready` trong QUEUE, đã rà từng dòng:
+  - `U-109`, `U-110`: code đã vào từ 20/12 (`6c341e23`; `468c1ea6`, `d213dbc4`). QUEUE ghi trễ, nhờ Lead cập nhật.
+  - `U-100d`: chỉ sửa `ProjectSettings/`, ngoài vùng được phép. Cần Lead/Khai làm hoặc cho phép riêng.
+  - `U-127b`: chờ Lead viết lại đề bài (NEEDS_REVIEW 21/12 21:0x). Chưa làm trước mục (1) dáng 4 toà: đổi dáng là đổi độ khó, mà mục tiêu độ khó đang chờ viết lại.
+
+### Lượt build kế
+1. `ac387412` FAIL thì sửa trước (chỉ 2 chỗ trong `Screens.cs`: cụm PLAY khi có chuỗi, `skip ||` ở quà ngày). 2. PASS mà QUEUE chưa đổi thì không có việc build; chờ Lead chốt `U-127b` hoặc Khai chọn `U-98`, `U-146`.
