@@ -678,3 +678,4 @@
 2026-12-21 17:12 | claude | U-83b | done | L28 + L30 bản 2884dea0 chạy trên Unity: L30 13/13 thắng, L28 41/50 thắng + 9/50 OOPS (tháp WT đổ, không phải thùng bẫy); L1–5 10/10; Console sạch; MCP cuối lượt ok
 2026-12-21 17:12 | claude |  | done | loop: bỏ dòng NEEDS_REVIEW ghi trùng (U-83b)
 2026-12-21 17:33 | gemini | cg-good-20261221-171225-1192-16262 | pass | chấm PASS (unity/.loop/reports/test-20261221-1716.md)
+2026-12-21 17:43 | gemini | U-104b | done | unity: [U-115c] [U-123] [U-104b] art: verify TNT halo removal, CameraRig.Fit speedup & han
