@@ -19,6 +19,10 @@ Shader "CityBlast/HybridCasualToy"
         _TexDesat ("Texture Desaturate Before Tint", Range(0, 1)) = 0.0
         _Crack ("Structural Crack Overlay", Range(0, 1)) = 0.0
         _StructTier ("Structural Durability Tier (0=Norm,1=Pier,2=Layer7,3=Hit7)", Range(0, 3)) = 0.0
+        _BackdropMode ("Backdrop Mode (0=Hero, 1=Backdrop)", Range(0, 1)) = 0.0
+        _DepthHazeColor ("Backdrop Depth Haze Color", Color) = (0.28, 0.71, 1.00, 1)
+        _DepthHazeParams ("Backdrop Haze (Start, End, MaxAmt, Desat)", Vector) = (22.0, 108.0, 0.74, 0.34)
+        _HeroRim ("Hero Sun Rim (Strength, Power, ChromaBoost, 0)", Vector) = (0.30, 2.4, 0.58, 0.0)
     }
 
     SubShader
@@ -58,6 +62,10 @@ Shader "CityBlast/HybridCasualToy"
             half _GradStrength;
             half _GradHeight;
             half _TexDesat;
+            half _BackdropMode;
+            fixed4 _DepthHazeColor;
+            float4 _DepthHazeParams;
+            float4 _HeroRim;
 
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)
@@ -158,9 +166,14 @@ Shader "CityBlast/HybridCasualToy"
                 float isBarrel = max(isBarrelIntact, isBarrelDmg);
                 float specialDmgDark = lerp(1.0, 0.78, max(isKeepDmg, isBarrelDmg));
 
-                // Subtle hybrid-casual vibrance lift on target blocks & decor (vivid at 393px, never garish)
+                // U-117a: Hybrid-casual vibrance lift on target blocks vs ~30% desaturation on background city so hero buildings pop at 393 px
                 float luma = dot(albedo, fixed3(0.299, 0.587, 0.114));
-                albedo = saturate(lerp(fixed3(luma, luma, luma), albedo, 1.0 + 0.09 * blockMask * (1.0 - isBarrel)));
+                float isHero = (1.0 - _BackdropMode) * blockMask;
+                float satBoost = 1.0 + (0.09 + _HeroRim.z) * isHero * (1.0 - isBarrel);
+                float satFactor = lerp(satBoost, 1.0 - _DepthHazeParams.w, _BackdropMode);
+                albedo = saturate(lerp(fixed3(luma, luma, luma), albedo, satFactor));
+                // Gently lift dark shadow contrast on distant backdrop houses so roofs/doors never compete with hero silhouettes
+                albedo = lerp(albedo, lerp(albedo, fixed3(0.68, 0.84, 0.96), 0.22), _BackdropMode);
 
                 // --- Special readability pass 1: Explosive Red Fuel Barrel (tank) ---
                 if (isBarrel > 0.5)
@@ -378,10 +391,21 @@ Shader "CityBlast/HybridCasualToy"
                 float specAmp = _SpecStrength * lerp(tierSpecMul, 2.6, isBarrel);
                 float satin = pow(saturate(dot(n, halfVec)), specPow) * specAmp * shadow * saturate(ndotl * 2.0) * blockMask;
 
-                // Protected blue building crisp Fresnel shield rim (STYLE-GUIDE §5) + warm lit windows
-                float keepFresnel = pow(1.0 - saturate(abs(dot(n, v))), max(1.0, _RimPower)) * _RimStrength * isKeep;
+                // Protected blue building crisp Fresnel shield rim (STYLE-GUIDE §5) + U-117a warm sunlit rim on hero buildings
+                float fresnel = 1.0 - saturate(abs(dot(n, v)));
+                float keepFresnel = pow(fresnel, max(1.0, _RimPower)) * _RimStrength * isKeep;
+                float heroRimK = pow(fresnel, max(1.0, _HeroRim.y)) * _HeroRim.x * isHero * (1.0 - isKeep) * saturate(n.y * 0.45 + 0.65);
+                fixed3 heroRimCol = fixed3(1.00, 0.95, 0.80) * heroRimK;
 
-                fixed3 col = albedo * lightTerm * grad + _LightColor0.rgb * satin + _RimColor.rgb * keepFresnel + albedo * keepGlow;
+                fixed3 col = albedo * lightTerm * grad + _LightColor0.rgb * satin + _RimColor.rgb * keepFresnel + heroRimCol + albedo * keepGlow;
+
+                // U-117a: Smooth aerial depth haze ONLY on background city (_BackdropMode > 0.5), preserving U-54 0.0% fog on target buildings!
+                if (_BackdropMode > 0.5)
+                {
+                    float camDist = length(_WorldSpaceCameraPos - i.worldPos);
+                    float hazeT = smoothstep(_DepthHazeParams.x, _DepthHazeParams.y, camDist) * _DepthHazeParams.z;
+                    col = lerp(col, _DepthHazeColor.rgb, saturate(hazeT));
+                }
 
                 UNITY_APPLY_FOG(i.fogCoord, col);
                 return fixed4(col, 1.0);

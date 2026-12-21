@@ -1,3 +1,18 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 13:26 (`U-117d` Bước 1 handoff + `U-117a` hoàn tất tách toà khỏi nền, booster `64 pt`, vòng sáng TNT & nhãn Home)
+
+## Đã hoàn thành trong lượt GO build (`2` mã U; `0` đổi gameplay/vật lý/collider/JSON; `14/14` shader sạch; `0` lỗi / `0` cảnh báo Console; Save `958/958` exact; đã thoát Play Mode; giữ sạch chuẩn mù `L28`/`L30`)
+1. **`U-117d` Bước 1 (`add1fd56`):** gộp báo cáo `reports/research-20261221-u117d-copy-deck.md` từ `wt-gemini`, cập nhật `QUEUE.md` (`awaiting Khai review`) & `NEEDS_REVIEW.md` (0 đổi chuỗi trong game).
+2. **`U-117a` (CHỈ phần nhìn: `HybridCasualToy.shader`, `BackdropPropSprite.shader`, `CityBackdrop.cs`, `Fx.cs`, `Hud.cs`, `Screens.cs`):**
+   - Sương chiều sâu xanh trời & khử bão hoà `~32–36 %` cho nhà/prop nền (`_BackdropMode`), tăng độ tươi & viền nắng ấm `_HeroRim` cho toà mục tiêu (`U-54` `0 %` fog toà mục tiêu): `L14` full `S 0.427 → 0.562` (A `0.56`), mid `20–75 %` `S 0.361 → 0.497 ≈ 0.50`, `L19` mid `S = 0.558`.
+   - Nút booster `44 → 64 pt` (`16.3 % W`) đặt góc dưới phải/trái (`L19` 2 nút đối xứng 0 đè `placeHint`) + badge đỏ `ui-dot-red` `28×28` (`14 pt`); số TNT `21 → 28 pt` có viền & `BLAST!` cao `48 → 58 pt` (`+1.2 % H`); vòng sáng vàng `TntGlowHalo` (`renderQueue = 3048`, `0` chạm `Game.cs`); nhãn Home `SHOP`/`HOME`/`MAP` (`14 pt`) & `CHEST`/`DAILY`/`BOOSTS` (`13 pt`) trắng viền `3.0 px` ở 1x.
+   - Hồi quy **L1–L5** `Phone 1080×1920`: khung `5/5` PASS (`0 px` lệch), P+B `5/5` WIN Đ1 (`90.23–97.49 %`); `8` ảnh trước–sau + lưới `10 %` (`485–950 KB ≤ 1 MB`) tại `unity/mac-shots/u117a-demo/`, báo cáo `reports/research-20261221-u117a.md`, `handoff.md`, `QUEUE.md`, `NEEDS_REVIEW.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-117a` (~4 phút) rồi chốt **L28 Tank Farm** & **L30 Lift Bridge** (`U-83`).
+- Ngay khi Claude giao `L28`/`L30`: chấm build → **`U-45` chơi thử mù 3 trình độ** (KHÔNG mở `L28/L30.json`/spec trước!) → **`U-43` skin** (gộp L28+L30) → khép **`U-77-L26-30` & `Curve Review Lô 6`** → **`U-117b`** (Popup Trước màn + Màn Thắng) → **`U-115b`** + cụm tối ưu **`U-38`/`U-90`/`U-105`**.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-21 10:04 (`U-118` quay cảnh vỡ 9/9 `Fx.MatClass`, `0` sửa code/Fx để Claude tiếp tục dựng L28/L30 ngay)
 
 ## Đã hoàn thành trong lượt GO build (`0` sửa C#/shader/asset; `0` lỗi / `0` cảnh báo Console; Save `937` byte exact; đã thoát Play Mode; giữ sạch chuẩn mù `L28`/`L30`)

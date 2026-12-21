@@ -530,7 +530,7 @@ namespace CityBlast
             var areaBtn = areaPill.gameObject.AddComponent<UnityEngine.UI.Button>();
             areaBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             areaBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); ShowMap(); });
-            areaText = UI.Txt("t", areaPill.transform, "AREA 1  ·  1/10", 15, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.0f);
+            areaText = UI.Txt("t", areaPill.transform, "AREA 1  ·  1/10", 15, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 3.0f);
             areaText.font = UI.bodyBold;
             areaText.resizeTextForBestFit = true; areaText.resizeTextMinSize = 12; areaText.resizeTextMaxSize = 15;
             UI.Stretch(areaText.rectTransform, 20f, 4f, 8f, 2f);
@@ -613,7 +613,7 @@ namespace CityBlast
             prHlg.childForceExpandWidth = false; prHlg.childForceExpandHeight = false;
             var prIc = UI.Img("ic", prRow, "ic-coin-gold"); prIc.type = UnityEngine.UI.Image.Type.Simple; prIc.preserveAspect = true; prIc.raycastTarget = false;
             var prIcLe = prIc.gameObject.AddComponent<LayoutElement>(); prIcLe.preferredWidth = 16f; prIcLe.preferredHeight = 16f;
-            var playRewTxt = UI.Txt("t", prRow, "+50 COINS", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 2.0f);
+            var playRewTxt = UI.Txt("t", prRow, "+50 COINS", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 3.0f);
             playRewTxt.font = UI.bodyBold;
             playRewTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             playRewTxt.rectTransform.sizeDelta = new Vector2(88, 18);
@@ -706,13 +706,13 @@ namespace CityBlast
             ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
             UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(44, 44), new Vector2(0.5f, 1f));
 
-            // Crisp soft shadow instead of muddy heavy stroke on small 12px side-rail label
-            var t = UI.Txt("t", frame.transform, label, 12, Color.white, true, TextAnchor.MiddleCenter);
+            // U-117a: Crisp 13pt white side-rail labels with explicit 3.0px dark outline at 1x (bypassing UI.Txt 0.45x clamp)
+            var t = UI.Txt("t", frame.transform, label, 13, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#081B4A"), 3.0f);
             t.font = UI.bodyBold;
-            var tSh = t.gameObject.AddComponent<Shadow>();
-            tSh.effectColor = new Color(0.04f, 0.10f, 0.28f, 0.78f);
-            tSh.effectDistance = new Vector2(0f, -1.5f);
-            UI.Place(t.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 8), new Vector2(64, 16), new Vector2(0.5f, 0f));
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var tOl = t.GetComponent<CartoonOutline>();
+            if (tOl != null) { tOl.thickness = 3.0f; tOl.shadowDrop = 1.4f; }
+            UI.Place(t.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 6), new Vector2(70, 20), new Vector2(0.5f, 0f));
 
             if (showRedDot)
             {
@@ -793,18 +793,17 @@ namespace CityBlast
                 ic.type = UnityEngine.UI.Image.Type.Simple;
                 ic.preserveAspect = true;
                 ic.raycastTarget = false;
-                float icSz = isAct ? 58f : 50f;
-                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, isAct ? -2 : -5), new Vector2(icSz, icSz), new Vector2(0.5f, 1f));
+                float icSz = isAct ? 56f : 48f;
+                UI.Place(ic.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, isAct ? -1 : -4), new Vector2(icSz, icSz), new Vector2(0.5f, 1f));
 
-                var t = UI.Txt("t", cell, names[i], 13, isAct ? C.Hex("#15284E") : Color.white, true, TextAnchor.MiddleCenter);
+                // U-117a: High-contrast 14pt pure-white labels with explicit 3.0px bold outline at 1x on all bottom tabs (SHOP / HOME / MAP)
+                Color tabOl = isAct ? C.Hex("#4A2200") : C.Hex("#071538");
+                var t = UI.Txt("t", cell, names[i], 14, Color.white, true, TextAnchor.MiddleCenter, tabOl, 3.0f);
                 t.font = UI.bodyBold;
-                if (!isAct)
-                {
-                    var tSh = t.gameObject.AddComponent<Shadow>();
-                    tSh.effectColor = new Color(0.03f, 0.08f, 0.22f, 0.72f);
-                    tSh.effectDistance = new Vector2(0f, -1.5f);
-                }
-                UI.Place(t.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 15), new Vector2(110, 18), new Vector2(0.5f, 0f));
+                t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                var tabCo = t.GetComponent<CartoonOutline>();
+                if (tabCo != null) { tabCo.thickness = 3.0f; tabCo.shadowDrop = 1.6f; }
+                UI.Place(t.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 12), new Vector2(116, 22), new Vector2(0.5f, 0f));
             }
         }
 
