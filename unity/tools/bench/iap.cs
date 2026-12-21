@@ -7,6 +7,8 @@ System.IO.Directory.CreateDirectory("/tmp/cbm"); System.IO.File.WriteAllText("/t
 var SB = BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Public;
 var outp = new System.Text.StringBuilder(); int bad = 0, all = 0;
 var iap0 = CityBlast.Services.IAP; var ads0 = CityBlast.Services.Ads; var D0 = CityBlast.Save.D;
+// the guarded clock is read again by the Home screen after the save: the only field allowed to differ
+Func<string, string> noClock = j => System.Text.RegularExpressions.Regex.Replace(j, "\"clock\":\\{[^}]*\\}", "");
 Action relaunch = () => { typeof(CityBlast.Store).GetMethod("ResetStatics", SB).Invoke(null, null); CityBlast.Store.Init(); };
 // lv = levels beaten; ball / net opened, 1 of each in stock; 700 coins; piggy bank holds 2000
 Action<int, bool, bool> fresh = (lv, ball, net) => {
@@ -36,7 +38,7 @@ try {
       int thanks = 0; CityBlast.Store.Buy(id, null, () => thanks++);
       bool now = mode == "ok" || mode == "twice", never = mode == "cancel" || mode == "fail";
       check(id + " " + mode, state() + " thanks" + thanks, (now ? w : none) + " thanks" + (now ? 1 : 0));
-      if (now) { check(id + " " + mode + " saved", PlayerPrefs.GetString(KEY, "") == JsonUtility.ToJson(CityBlast.Save.D) ? "saved" : "not saved", "saved"); continue; }
+      if (now) { check(id + " " + mode + " saved", noClock(PlayerPrefs.GetString(KEY, "")) == noClock(JsonUtility.ToJson(CityBlast.Save.D)) ? "saved" : "not saved", "saved"); continue; }
       if (never) { m.mode = "ok"; CityBlast.Store.Buy(id, null, () => thanks++); check(id + " again after " + mode, state(), w); continue; }
       if (mode != "killed") { CityBlast.Store.Buy(id, null, null); check(id + " tap again while " + mode, m.open.Count.ToString(), "1"); }
       // the app is closed and opened again: the save comes from disk, the store hands the open transaction over
