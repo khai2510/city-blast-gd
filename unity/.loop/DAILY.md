@@ -664,3 +664,4 @@
 2026-12-21 14:25 | claude | U-83 | done | L30: T2 shove 8 → 20 hết mảnh Đ2 văng vào nhà xanh, Play solW 22/22 + P 10/10, headless 210/210; L28 5/5, L1–5 10/10; MCP cuối lượt ok
 2026-12-21 14:23 | claude | U-83 | done | unity: [U-83] handoff L30 + L28: report đo Unity, bench waves.cs đếm mảnh sát nhà 
 2026-12-21 15:13 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-1429.md), trả về cg-pre-20261221-134307-1192-6241
+2026-12-21 15:13 | relay | U-83 | blocked | FAIL 5 lần, chờ Khai review
