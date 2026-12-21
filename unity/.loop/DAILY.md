@@ -689,3 +689,4 @@
 2026-12-21 20:58 | claude |  | done | loop: handoff sửa FAIL U-122/U-121a/U-124/U-126, U-127b đo lại, U-149 phần 1
 2026-12-21 21:11 | gemini | cg-good-20261221-205901-27824-4966 | pass | chấm PASS (unity/.loop/reports/test-20261221-2101.md)
 2026-12-21 21:35 | gemini | U-38 | done | unity: [U-150][U-105][U-38] art: GPU-instanced decor SetPass < 100, uxtour & Unity verific
+2026-12-21 21:44 | claude | U-150 U-105 U-38 | done | chấm 5f729ed3 PASS: rương kín, rò 0, SetPass lúc xếp L19/L20 69/70 (đỉnh L19 100); MCP cuối lượt ok
