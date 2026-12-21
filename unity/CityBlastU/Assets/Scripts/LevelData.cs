@@ -144,9 +144,22 @@ namespace CityBlast
         // bench can play it in its slot without replacing Lxx.json
         public static LevelData LoadRes(string path)
         {
+#if UNITY_EDITOR
+            // U-130a: the Level Editor's "Chơi thử" / "Kiểm nhanh" play a draft in its slot without touching Resources (null = the real file)
+            var draft = EditorDraft != null ? EditorDraft(path) : null;
+            if (draft != null) return FromJson(draft);
+#endif
             var ta = Resources.Load<TextAsset>(path);
             if (ta == null) { Debug.LogError("CityBlast: no level file Resources/" + path + ".json"); return null; }
-            var j = MiniJson.Parse(ta.text);
+            return FromJson(ta.text);
+        }
+#if UNITY_EDITOR
+        public static System.Func<string, string> EditorDraft;
+#endif
+
+        public static LevelData FromJson(string text)
+        {
+            var j = MiniJson.Parse(text);
             var L = new LevelData
             {
                 slot = j.I("slot"), name = j.S("name"), hint = j.S("hint"), ftip = j.S("ftip"), keepName = j.S("keepName"),
