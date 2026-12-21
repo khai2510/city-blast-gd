@@ -4,12 +4,20 @@
 // textures import as tileable Repeat textures with mipmaps and anisotropic filtering.
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEngine;
 
 namespace CityBlast.EditorTools
 {
     public class CityBlastAssetPipeline : AssetPostprocessor
     {
+        public const string AppIconAssetPath = "Assets/AppIcon/CityBlastAppIcon.png";
+
+        static bool IsAppIcon(string assetPath)
+        {
+            return string.Equals(assetPath, AppIconAssetPath, System.StringComparison.OrdinalIgnoreCase);
+        }
+
         static bool Is3DTexture(string assetPath)
         {
             var file = Path.GetFileName(assetPath);
@@ -95,7 +103,21 @@ namespace CityBlast.EditorTools
         void OnPreprocessTexture()
         {
             var imp = (TextureImporter)assetImporter;
-            if (Is3DTexture(assetPath))
+            if (IsAppIcon(assetPath))
+            {
+                imp.textureType = TextureImporterType.Default;
+                imp.npotScale = TextureImporterNPOTScale.None;
+                imp.mipmapEnabled = false;
+                imp.sRGBTexture = true;
+                imp.alphaSource = TextureImporterAlphaSource.None;
+                imp.alphaIsTransparency = false;
+                imp.wrapMode = TextureWrapMode.Clamp;
+                imp.filterMode = FilterMode.Bilinear;
+                imp.maxTextureSize = 1024;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                imp.ignoreMipmapLimit = true;
+            }
+            else if (Is3DTexture(assetPath))
             {
                 imp.textureType = TextureImporterType.Default;
                 imp.npotScale = TextureImporterNPOTScale.None;
@@ -160,6 +182,40 @@ namespace CityBlast.EditorTools
             }
             AssetDatabase.Refresh();
             Debug.Log($"[CityBlastAssetPipeline] Reimported {count} assets with consistent Unity Sprite/3D settings.");
+        }
+
+        [MenuItem("CityBlast/U-140 Apply App Icon (iOS & Android)")]
+        public static void ApplyAppIcon()
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIconAssetPath);
+            if (icon == null)
+            {
+                Debug.LogError("[CityBlastAssetPipeline] Missing AppIcon asset at " + AppIconAssetPath);
+                return;
+            }
+            AssetDatabase.ImportAsset(AppIconAssetPath, ImportAssetOptions.ForceUpdate);
+
+            // Default icon slot (used as fallback across all platforms)
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+
+            // Assign across iOS icon slots
+            void FillPlatformIcons(NamedBuildTarget target, IconKind kind)
+            {
+                int[] sizes = PlayerSettings.GetIconSizes(target, kind);
+                if (sizes == null || sizes.Length == 0) return;
+                var arr = new Texture2D[sizes.Length];
+                for (int i = 0; i < arr.Length; i++) arr[i] = icon;
+                PlayerSettings.SetIcons(target, arr, kind);
+            }
+            FillPlatformIcons(NamedBuildTarget.iOS, IconKind.Application);
+            FillPlatformIcons(NamedBuildTarget.iOS, IconKind.Settings);
+            FillPlatformIcons(NamedBuildTarget.iOS, IconKind.Notification);
+            FillPlatformIcons(NamedBuildTarget.iOS, IconKind.Spotlight);
+            FillPlatformIcons(NamedBuildTarget.iOS, IconKind.Store);
+            FillPlatformIcons(NamedBuildTarget.Android, IconKind.Any);
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[CityBlastAssetPipeline] U-140 AppIcon applied ({icon.width}x{icon.height}) to Default, iOS, and Android PlayerSettings.");
         }
     }
 }
