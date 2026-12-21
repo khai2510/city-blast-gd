@@ -98,6 +98,14 @@ namespace CityBlast
             stock = L.tnt;   // U-82: no Starting TNT upgrade
             wave = 1; phase = Phase.Build; buildT = 0;
             Services.Haptics.Reset();   // U-109: web hg("level") -> Haptics.reset()
+            // U-133: check streak BEFORE building HUD (closing app on Lose breaks it here)
+            int prevStreak = Streak.Shown(Save.D.shop.streak);
+            Streak.Begin(ref Save.D.shop.streak, idx + 1, idx >= Save.D.level);
+            if (prevStreak > 0 && Streak.Shown(Save.D.shop.streak) == 0)
+            {
+                Save.Write();
+                if (Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", prevStreak } });
+            }
             HudUp();
             // U-61b: the Hard / Boss banner on every start of such a level (web startLevel), the protected-building chip by
             // the meter on Hard / Boss levels with something to protect (web Q8), the per-building damage tags
@@ -129,6 +137,7 @@ namespace CityBlast
             RefreshChips();
             Hud.I.Tip(levelIdx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
             Hud.I.KeepRules(sim.keepCount > 0);   // U-135: show blue shield beside % bar on EVERY level with blue buildings
+            Hud.I.StreakChip(Streak.Shown(Save.D.shop.streak));   // U-133
         }
 
         // U-23b: the card was claimed (c) but the first use is not done (f): the forced use waits for the plan phase
@@ -758,6 +767,7 @@ namespace CityBlast
             if (phase != Phase.Plan) return;
             var wv = charges.FindAll(c => !c.fired);
             if (wv.Count == 0) { UI.Toast("Tap a building"); Services.Haptics.Play("invalid"); return; }   // U-109: web snd("ui_tap", gain .4) -> invalid
+            if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
             if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; }
             if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; }
             EndTutor();
@@ -1056,6 +1066,16 @@ namespace CityBlast
             int piggyAfter = Screens.SyncPiggyBank();
             int piggyAdd = OfferTiming.PiggyLine(levelIdx + 1, firstWin, piggyBefore, piggyAfter);
             if (chestTo >= Economy.ChestEvery) { Save.D.coins += Economy.ChestCoins; Economy.TrackCoins(Economy.ChestCoins, "level_chest", levelIdx + 1); }
+            // U-133: first-try win streak 3 / 5 / 7 (saved in the same Save.Write() as level win)
+            var stGift = Streak.Win(ref Save.D.shop.streak, levelIdx + 1, firstWin, GameClock.Day);
+            if (stGift.Any)
+            {
+                Save.D.coins += stGift.coins;
+                Economy.TrackCoins(stGift.coins, "streak_chest", levelIdx + 1);
+                if (Services.Analytics != null) Services.Analytics.Event("streak_chest", new Dictionary<string, object> { { "step", stGift.step }, { "coins", stGift.coins } });
+            }
+            if (firstWin && Streak.Shown(Save.D.shop.streak) > 0 && Services.Analytics != null)
+                Services.Analytics.Event("streak_win", new Dictionary<string, object> { { "n", Save.D.shop.streak.count } });
             int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
             Save.Write();
             AudioMan.I.Sting("win");
@@ -1064,7 +1084,7 @@ namespace CityBlast
             int nextIdx = levelIdx + 1;
             clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, chestFrom, chestTo,
                 () => App.I.PlayLevel(nextIdx),
-                () => App.I.GoHome(0, false), piggyAdd);
+                () => App.I.GoHome(0, false), piggyAdd, stGift.step, stGift.coins);
         }
 
         void Lose(string reason)
@@ -1078,7 +1098,20 @@ namespace CityBlast
             bool beaten = levelIdx < Save.D.level;
             int idx = levelIdx;
             string[] rescuePacks = OfferTiming.Rescue(idx + 1, reason != null, placeable, Store.CanSell, Boosters.Unlocked("wreck"));
-            lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0, true), () => App.I.PlayLevel(idx, true, false, true), null, null, rescuePacks);
+            string streakLine = Streak.LoseLine(Save.D.shop.streak, idx + 1, !beaten);
+            System.Action onGiveUp = () =>
+            {
+                int prev = Streak.Shown(Save.D.shop.streak);
+                Streak.GiveUp(ref Save.D.shop.streak, idx + 1, !beaten);
+                Save.Write();
+                if (prev > 0 && Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", prev } });
+            };
+            lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue,
+                () => { onGiveUp(); App.I.PlayLevel(idx, true); },
+                () => { onGiveUp(); App.I.PlayLevel(idx + 1); },
+                () => { onGiveUp(); App.I.GoHome(0, true); },
+                () => { onGiveUp(); App.I.PlayLevel(idx, true, false, true); },
+                onGiveUp, streakLine, rescuePacks);
         }
 
         // U-129a / U-142: a purchase arrived (approved late) while a level is open — redraw HUD and open LoseCard
@@ -1264,6 +1297,7 @@ namespace CityBlast
 
         IEnumerator Ball(Vector3 hit, float s)
         {
+            if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             var camF = cam.transform.forward; camF.y = 0; camF.Normalize();
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * 1.925f;
@@ -1294,6 +1328,7 @@ namespace CityBlast
 
         IEnumerator Sky(Member m, float s)
         {
+            if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             float roof = 0; foreach (var b in sim.blocks) if (!b.dead && !b.anchor && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f) roof = Mathf.Max(roof, b.P.y + b.half.y);
             var top = new Vector3(m.P.x, roof, m.P.z);

@@ -31,11 +31,11 @@ namespace CityBlast
         RectTransform ffR;            // U-61a: web #ff (fast-forward badge)
         // U-61b: web #hardBan (Hard / Boss banner at the level start), #feelRules .k (the protected-building chip by the
         // meter on Hard / Boss levels), .shield (a damage % tag over each hit protected building), #bRet (the Ball reticle)
-        RectTransform banR, keepR, retR, retBadgeR, tagLayer;
+        RectTransform banR, keepR, retR, retBadgeR, tagLayer, streakChipR;
         CanvasGroup banCg;
         Coroutine banCo;
         UnityEngine.UI.Image keepBg, keepRing, keepIc, retRing;
-        UnityEngine.UI.Text keepN, retN;
+        UnityEngine.UI.Text keepN, retN, streakChipT;
         readonly List<UnityEngine.UI.Image> retLines = new List<UnityEngine.UI.Image>();
         readonly List<RectTransform> keepTags = new List<RectTransform>();
         readonly List<UnityEngine.UI.Text> keepTagN = new List<UnityEngine.UI.Text>();
@@ -183,6 +183,16 @@ namespace CityBlast
             mpSh.effectColor = new Color(0.04f, 0.08f, 0.22f, 0.85f); mpSh.effectDistance = new Vector2(0, -1.5f);
             UI.Stretch(meterPct.rectTransform);
             meter.gameObject.SetActive(true);
+
+            // U-133: compact win-streak chip on HUD (left of the % bar, hidden when streak < 2)
+            var scBg = UI.Img("streakChip", band, "ui-pill-hud-hard");
+            scBg.raycastTarget = false;
+            streakChipR = scBg.rectTransform;
+            UI.Place(streakChipR, new Vector2(0, 1), new Vector2(14, -79), new Vector2(56, 24), new Vector2(0, 0.5f));
+            streakChipT = UI.Txt("t", streakChipR, "", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 2.0f);
+            streakChipT.font = UI.bodyBold;
+            UI.Stretch(streakChipT.rectTransform, 4f, 1f, 4f, 1f);
+            streakChipR.gameObject.SetActive(false);
 
             // Compact lesson tip pill cleanly below 85% tag (y=-123 gives 8 CSS px gap below 85% bottom y=-115 — U-77a)
             var bub = UI.Img("tip", band, "ui-tip-warm");
@@ -679,6 +689,13 @@ namespace CityBlast
             yield return UI.Tween(1.2f, x => { if (g != null) g.alpha = x < 0.8f ? 1f : 1f - (x - 0.8f) / 0.2f; });
             if (r != null) r.gameObject.SetActive(false);
             if (r == banR) banCo = null;
+        }
+
+        public void StreakChip(int n)
+        {
+            if (streakChipR == null || streakChipT == null) return;
+            streakChipR.gameObject.SetActive(n > 0);
+            if (n > 0) streakChipT.text = "x" + n;
         }
 
         public void KeepRules(bool on)

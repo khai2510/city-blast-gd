@@ -105,3 +105,17 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
   2. Thua rồi về Home: không gói nào tự mở; bản không có `Store.CanSell`: không mở gói, không chạy đồng hồ.
   3. Màn thua L9+ có 2 trang gói lật qua lại (`rescue_pack` $3.99 / `rescue_mega` $5.99); màn OOPS không hiện gói cứu.
   4. Chạy `IapCatalogExporter.ExportAndValidate()` và `iap.cs` → 0 lỗi.
+
+## [U-133] Nối chuỗi thắng 3/5/7 (`Streak.cs`) + quà ngày 7 bậc (`DailyGift7.cs`)
+- `Game.cs`:
+  - `Begin`: gọi `Streak.Begin` trước `HudUp()`, bắn `streak_end` nếu chuỗi cũ vừa đứt (kể cả khi tắt app ở thẻ thua).
+  - `Blast`, `Ball`, `Sky`: gọi `Streak.Used` + `Save.Write()` ngay ở lần nổ / dùng booster đầu tiên.
+  - `Win`: gọi `Streak.Win` cộng xu rương chuỗi 3/5/7 (40/60/100 xu) trong cùng `Save.Write()` với xu thắng màn, truyền `streakChestStep/Coins` lên `Overlays.Cleared`, bắn `streak_win` / `streak_chest`.
+  - `Lose`: truyền `Streak.LoseLine` (`"Continue to keep your N-win streak!"`) lên Bước 1 và gọi `Streak.GiveUp` + `Save.Write()` + `streak_end` khi từ chối (✕ / Try Again / Home), KHÔNG gọi khi cứu màn.
+- `Hud.cs` (`StreakChip`): chip chuỗi `xN` trên HUD khi `Streak.Shown >= 2`.
+- `Screens.cs`:
+  - Chip `WIN STREAK N · CHEST AT M` trên nút Play ở Home.
+  - Đổi toàn bộ kiểm tra quà ngày (`dailyRedDot`, Shop card, `OnDailyTap`) sang `DailyGift7` + `GameClock.Day` (bỏ `DateTime.Now`), dựng thẻ quà 7 bậc (`40/50/60/70/80/100` xu + Ngày 7 tặng 1 booster ít nhất hoặc 300 xu), cộng quà và lưu `gift` trong 1 lần `Save.Write()`, bắn `gift_claim`.
+- **Cần kiểm trong Unity / thiết bị thật:**
+  1. Thử chuỗi thắng 3/5/7 từ L6+: L1–5 không hiện; thắng liên tiếp L6–L12 mở đủ 3 rương 40/60/100 xu; tắt app ở thẻ thua rồi vào lại → chuỗi về 0; cứu bằng xu/RV rồi thắng → chuỗi tăng 1.
+  2. Quà ngày 7 bậc: nhận đủ 7 ngày không cộng 2 lần trong cùng ngày; **thử chỉnh giờ máy tới +1 ngày trên iPhone thật** → đồng hồ chống chỉnh giờ vẫn giữ trạng thái đã nhận.

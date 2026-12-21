@@ -179,14 +179,14 @@ namespace CityBlast
         }
 
         // ---------------------------------------------------------------- U-102 Step (1)/(3): 2-Phase Win Celebration (CLEARED! Stamp -> Reward Card + Coin Fly, ZERO 3-Star, ZERO Duplicate Coins!)
-        public static RectTransform Cleared(int levelN, float pct, int baseCoins, int chestFrom, int chestTo, Action onNext, Action onHome, int piggyAdd = 0)
+        public static RectTransform Cleared(int levelN, float pct, int baseCoins, int chestFrom, int chestTo, Action onNext, Action onHome, int piggyAdd = 0, int streakChestStep = 0, int streakChestCoins = 0)
         {
             int totalCoins = baseCoins;   // U-82: no TNT BONUS; CLAIM x2 doubles the win pay only (not the chest)
             // U-125b: chestFrom -> chestTo = chest level before and after this win; equal = an old level replayed, nothing added
             bool chestOpen = chestTo >= Economy.ChestEvery, chestReplay = chestTo == chestFrom;
             int chestPay = chestOpen ? Economy.ChestCoins : 0;
             int finalWallet = Save.D.coins;
-            int startWallet = Mathf.Max(0, finalWallet - totalCoins - chestPay);
+            int startWallet = Mathf.Max(0, finalWallet - totalCoins - chestPay - streakChestCoins);
 
             var li = App.I != null ? App.I.Info(levelN - 1) : null;
             bool isBoss = li != null && li.boss;
@@ -383,6 +383,14 @@ namespace CityBlast
                 pgRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f;
                 var pgT = UI.Txt("t", pgRow.transform, "PIGGY BANK  +" + piggyAdd + " COINS", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
                 pgT.font = UI.bodyBold; UI.Stretch(pgT.rectTransform, 8f, 1f, 8f, 1f);
+            }
+            // U-133: Win Streak Chest (3 / 5 / 7) opened on this first-try win
+            if (streakChestStep > 0 && streakChestCoins > 0)
+            {
+                var scRow = UI.Img("streakChest", card.transform, "ui-pill-hud-hard");
+                scRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+                var scT = UI.Txt("t", scRow.transform, streakChestStep + "-WIN STREAK CHEST  +" + streakChestCoins + " COINS!", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 2.0f);
+                scT.font = UI.bodyBold; UI.Stretch(scT.rectTransform, 8f, 1f, 8f, 1f);
             }
 
             // U-96e: Next Unlock anticipation pill (only when an unlock is <= 3 levels away)

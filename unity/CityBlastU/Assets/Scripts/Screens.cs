@@ -21,7 +21,7 @@ namespace CityBlast
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { I = null; }
 
-        RectTransform home, map, settings, shop, iapModal, offerModal;
+        RectTransform home, map, settings, shop, iapModal, offerModal, dailyModal;
         UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipTimerTxt;
         UnityEngine.UI.Image playImg, dailyRedDot;
         GameObject offerChipGo;
@@ -711,6 +711,15 @@ namespace CityBlast
             var playRewOl = playRewTxt.GetComponent<CartoonOutline>();
             playRewPill.gameObject.SetActive(false);
 
+            // U-133: compact Win Streak chip under the PLAY button (hidden when Streak.Shown == 0)
+            var playStreakPill = UI.Img("playStreakPill", playWrap, "ui-pill-hud-dark");
+            playStreakPill.raycastTarget = false;
+            UI.Place(playStreakPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -6f), new Vector2(216, 22), new Vector2(0.5f, 1f));
+            var playStreakTxt = UI.Txt("t", playStreakPill.transform, "", 11, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.Ink, 2.0f);
+            playStreakTxt.font = UI.bodyBold;
+            UI.Stretch(playStreakTxt.rectTransform, 6f, 1f, 6f, 1f);
+            playStreakPill.gameObject.SetActive(false);
+
             // Flat edge-to-edge 3-tab bottom navigation dock (SHOP · HOME · MAP — ZERO Upgrades tab!)
             TabBar(home, 1);
 
@@ -721,7 +730,16 @@ namespace CityBlast
                 int area = (Save.D.level / 10) + 1;
                 int inArea = (Save.D.level % 10) + 1;
                 if (areaText != null) areaText.text = "AREA " + area + "  ·  " + inArea + "/10";
-                if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(Save.D.shop.foDay != DateTime.Now.ToString("yyyy-MM-dd"));
+                GameClock.Read();
+                if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day));
+                if (playStreakPill != null && playStreakTxt != null)
+                {
+                    int stShown = Streak.Shown(Save.D.shop.streak);
+                    int stNext = Streak.NextChest(Save.D.shop.streak);
+                    playStreakPill.gameObject.SetActive(stShown > 0);
+                    if (stShown > 0)
+                        playStreakTxt.text = stNext > 0 ? ("WIN STREAK " + stShown + " · CHEST AT " + stNext) : ("WIN STREAK " + stShown);
+                }
                 if (noAdsGo != null) noAdsGo.SetActive(Save.D.level >= MockAds.InterstitialFromLevel - 1 && !Save.D.shop.noAds);
                 if (offerChipGo != null)
                 {
@@ -830,16 +848,112 @@ namespace CityBlast
             UI.Toast("Level Chest: " + prog + "/" + Economy.ChestEvery + " levels cleared (+" + Economy.ChestCoins + " coins at " + Economy.ChestEvery + "/" + Economy.ChestEvery + "!)");
         }
 
+        static string PickDailyBooster()
+        {
+            var list = new List<KeyValuePair<string, int>>();
+            foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) list.Add(new KeyValuePair<string, int>(b.key, Boosters.Stock(b.key)));
+            return DailyGift7.PickBooster(list);
+        }
+
+        static string DailyRewardLabel(Gift g)
+        {
+            if (g.booster != null) { var b = Boosters.Get(g.booster); return "+" + g.boosterN + " " + (b != null ? b.shortName : g.booster); }
+            return "+" + g.coins + " Coins";
+        }
+
         void OnDailyTap()
         {
-            string today = DateTime.Now.ToString("yyyy-MM-dd");
-            if (Save.D.shop.foDay == today) { UI.Toast("Daily gift claimed! Come back tomorrow."); return; }
-            Save.D.shop.foDay = today;
-            Save.D.coins += Economy.DailyCoins;
-            Save.Write();
-            AudioMan.I.Sfx("coin", 0.8f);
-            Refresh();
-            UI.Toast("Daily Gift: +" + Economy.DailyCoins + " Coins!");
+            GameClock.Read();
+            if (dailyModal != null) { dailyModal.name = "_oldDaily"; dailyModal.gameObject.SetActive(false); Destroy(dailyModal.gameObject); dailyModal = null; }
+            string day7Bst = PickDailyBooster();
+            int nextStep = DailyGift7.NextStep(Save.D.shop.gift);
+            bool canClaim = DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day);
+
+            dailyModal = UI.Full("dailyModal", UI.root);
+            dailyModal.SetAsLastSibling();
+            UI.Blocker(dailyModal, new Color(0.05f, 0.08f, 0.18f, 0.72f));
+            var col = UI.SafeColumn("col", dailyModal, UI.MaxContentWidth);
+
+            var panel = UI.Img("panel", col, "ui-panel-clean");
+            UI.Place(panel.rectTransform, new Vector2(0.5f, 0.50f), Vector2.zero, new Vector2(336, 390));
+            var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(18, 18, 52, 18);
+            vlg.spacing = 8f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+            var csf = panel.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var rib = Ribbon(panel.transform, "DAILY GIFT", Vector2.zero, 236f, 66f);
+            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
+            rib.pivot = new Vector2(0.5f, 0.5f);
+            rib.anchoredPosition = new Vector2(0, 4f);
+
+            var closeX = UI.Img("close", panel.transform, "ui-btn-close-red");
+            closeX.type = UnityEngine.UI.Image.Type.Simple; closeX.preserveAspect = true;
+            closeX.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(closeX.rectTransform, new Vector2(1f, 1f), new Vector2(8f, 8f), new Vector2(38f, 38f), new Vector2(1f, 1f));
+            var closeBtn = closeX.gameObject.AddComponent<UnityEngine.UI.Button>();
+            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.5f); if (dailyModal != null) { Destroy(dailyModal.gameObject); dailyModal = null; } });
+            var cIc = UI.Img("x", closeX.transform, "ui-ic-white-x"); cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
+            UI.Stretch(cIc.rectTransform, 9f, 9f, 9f, 9f);
+
+            // Days 1-6 (2 rows x 3 cells) + Day 7 full-width featured cell
+            for (int row = 0; row < 2; row++)
+            {
+                var rNode = UI.Node("row" + row, panel.transform);
+                rNode.gameObject.AddComponent<LayoutElement>().preferredHeight = 68f;
+                var hlg = rNode.gameObject.AddComponent<HorizontalLayoutGroup>();
+                hlg.spacing = 8f; hlg.childControlWidth = true; hlg.childControlHeight = true;
+                hlg.childForceExpandWidth = true; hlg.childForceExpandHeight = true;
+                for (int c = 0; c < 3; c++)
+                {
+                    int step = row * 3 + c + 1;
+                    var g = DailyGift7.Preview(step, day7Bst);
+                    bool past = step < nextStep;
+                    bool cur = step == nextStep;
+                    var cell = UI.Img("d" + step, rNode, cur && canClaim ? "ui-card-shop-gold" : "ui-pill-ice");
+                    var cv = cell.gameObject.AddComponent<VerticalLayoutGroup>();
+                    cv.padding = new RectOffset(4, 4, 6, 6); cv.spacing = 2f; cv.childAlignment = TextAnchor.MiddleCenter;
+                    cv.childControlWidth = true; cv.childControlHeight = true; cv.childForceExpandWidth = true; cv.childForceExpandHeight = false;
+                    var dLbl = UI.Txt("d", cell.transform, "DAY " + step, 11, cur ? C.Hex("#9B4B04") : C.Body, true, TextAnchor.MiddleCenter);
+                    dLbl.font = UI.bodyBold; dLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                    var vLbl = UI.Txt("v", cell.transform, past ? "DONE" : ("+" + g.coins), 15, past ? C.Hex("#135E24") : C.Ink, true, TextAnchor.MiddleCenter);
+                    vLbl.font = UI.bodyBold; vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
+                }
+            }
+            {
+                var g7 = DailyGift7.Preview(7, day7Bst);
+                bool cur7 = nextStep == 7;
+                var c7 = UI.Img("d7", panel.transform, cur7 && canClaim ? "ui-card-shop-gold" : "ui-tip-warm");
+                c7.gameObject.AddComponent<LayoutElement>().preferredHeight = 50f;
+                var t7 = UI.Txt("t", c7.transform, "DAY 7 BONUS · " + DailyRewardLabel(g7), 15, C.Ink, true, TextAnchor.MiddleCenter);
+                t7.font = UI.bodyBold; UI.Stretch(t7.rectTransform, 10f, 4f, 10f, 4f);
+            }
+
+            var claimBtn = UI.Btn("claimDaily", panel.transform, canClaim ? "ui-btn-green-rect" : "ui-btn-red-dim", canClaim ? "CLAIM DAY " + nextStep : "COME BACK TOMORROW", 18, () =>
+            {
+                GameClock.Read();
+                var got = DailyGift7.Claim(ref Save.D.shop.gift, GameClock.Day, PickDailyBooster());
+                if (!got.Any) { UI.Toast("Daily gift claimed! Come back tomorrow."); return; }
+                // Reward + gift state written in ONE Save.Write()
+                if (got.coins > 0) Save.D.coins += got.coins;
+                if (got.booster != null && got.boosterN > 0) SaveData.Set(Save.D.bst, got.booster, Boosters.Stock(got.booster) + got.boosterN);
+                Save.Write();
+                if (got.coins > 0) Economy.TrackCoins(got.coins, "daily_gift");
+                if (Services.Analytics != null) Services.Analytics.Event("gift_claim", new Dictionary<string, object> { { "step", got.step }, { "coins", got.coins }, { "booster", got.booster ?? "" } });
+                AudioMan.I.Sfx("coin", 0.8f); Services.Haptics.Play("upgrade");
+                if (dailyModal != null) { Destroy(dailyModal.gameObject); dailyModal = null; }
+                Refresh();
+                if (shop != null && shop.gameObject.activeSelf) ShowShop();
+                UI.Toast("Day " + got.step + " Gift: " + DailyRewardLabel(got) + "!");
+            }, Color.white, canClaim ? C.Hex("#135E24") : C.Hex("#242E40"));
+            claimBtn.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
+            if (claimBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text cbt) { cbt.font = UI.bodyBold; UI.Stretch(cbt.rectTransform, 8f, 8f, 8f, 4f); }
         }
 
         // Compact sleek edge-to-edge dark-navy dock (~88px w/ iOS Home Indicator safe clearance!)
@@ -1338,10 +1452,13 @@ namespace CityBlast
             var dVlg = dInfo.gameObject.AddComponent<VerticalLayoutGroup>();
             dVlg.spacing = 4f; dVlg.childAlignment = TextAnchor.MiddleLeft;
             dVlg.childControlWidth = true; dVlg.childControlHeight = true; dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
-            var dtx = UI.Txt("tx", dInfo, "DAILY FREE GIFT", 16, C.Ink, true, TextAnchor.MiddleLeft); dtx.font = UI.bodyBold; dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
-            var dsub = UI.Txt("sub", dInfo, "+" + Economy.DailyCoins + " Coins every day", 13, C.Hex("#A85504"), true, TextAnchor.MiddleLeft); dsub.font = UI.bodyBold; dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
-            bool claimed = Save.D.shop.foDay == DateTime.Now.ToString("yyyy-MM-dd");
-            var dbt = UI.Btn("claim", din, claimed ? "ui-btn-red-dim" : "ui-btn-green-rect", null, 0, () => { OnDailyTap(); ShowShop(); });
+            GameClock.Read();
+            int nextDailyStep = DailyGift7.NextStep(Save.D.shop.gift);
+            var dailyPreview = DailyGift7.Preview(nextDailyStep, PickDailyBooster());
+            var dtx = UI.Txt("tx", dInfo, "DAILY GIFT · DAY " + nextDailyStep + "/7", 16, C.Ink, true, TextAnchor.MiddleLeft); dtx.font = UI.bodyBold; dtx.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
+            var dsub = UI.Txt("sub", dInfo, DailyRewardLabel(dailyPreview) + " today!", 13, C.Hex("#A85504"), true, TextAnchor.MiddleLeft); dsub.font = UI.bodyBold; dsub.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+            bool claimed = !DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day);
+            var dbt = UI.Btn("claim", din, claimed ? "ui-btn-red-dim" : "ui-btn-green-rect", null, 0, () => { OnDailyTap(); });
             UI.Place((RectTransform)dbt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 48), new Vector2(1, 0.5f));
             var dbtTxt = UI.Txt("t", dbt.transform, claimed ? "CLAIMED" : "FREE", 18, Color.white, true, TextAnchor.MiddleCenter, claimed ? C.Hex("#242E40") : C.Hex("#135E24"), 2.4f);
             dbtTxt.font = UI.bodyBold; UI.Stretch(dbtTxt.rectTransform, 6f, 7f, 6f, 4f);
