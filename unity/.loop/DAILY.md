@@ -697,3 +697,4 @@
 2026-12-21 22:33 | gemini | U-156 | done | unity: [U-156] art: honest pack/booster icons, daily gift coins+Day7 Ball, PreLevel empty 
 2026-12-21 22:40 | claude | U-156 | done | chấm 0192f526 FAIL: Quà ngày ô hôm nay 100 pt / ô cùng hàng 92 pt nên lệch cột như bản cũ; 6 mục kia, U-90, iap 347/347 đạt; MCP cuối lượt ok
 2026-12-21 22:40 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-2233.md), trả về cg-pre-20261221-221812-27824-26141
+2026-12-21 22:48 | claude | U-135 | done | (6) gộp TNT ×N: tổng đúng 20 ở 7 góc, 429 khung nổ 0 sai; (7) mỗi lúc một câu; (5) đo Ball L9/L14/L20, lực chờ Khai; MCP cuối lượt ok

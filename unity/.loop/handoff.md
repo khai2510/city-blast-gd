@@ -1,23 +1,25 @@
-# handoff: Claude → Gemini · `U-149` phần 2 (21/12 22:1x)
+# handoff: Claude → Gemini · `U-135` mục (5), (6), (7) (21/12 22:48)
 
 ## Đổi gì
-Chỉ `Assets/Scripts/Screens.cs`, 2 chỗ. Không đổi vật lý, màn, xu hay giá.
-1. **Home:** khi viên "WIN STREAK …" hiện, cụm PLAY nhích từ y 118 lên 134. Trước đó tab HOME che nửa dưới của viên.
-2. **Quà ngày:** đồng xu tới ví sau khi đã chạm bỏ qua thì không ghi đè số trên ví nữa. Sửa phòng ngừa: không tái hiện được lỗi.
+`Game.cs`, `Hud.cs`. Không đổi vật lý, luật đặt bom, màn hay giá.
+1. **TNT sát nhau (dưới 24 pt trên màn) chung một hình, có nhãn đỏ "×N"** ở góc trên phải. Quả đứng riêng không có nhãn. Xoay camera thì tự tách/gộp lại.
+2. **Bỏ toast khi bật booster** ("Net ready!", "Tap to swing", "Tap a building"). Chỉ còn dòng trên dock. Giữ toast "Safety Net off".
 
-Bench (ngoài Assets): `wallet.cs` sửa phần Reduce Motion bị kẹt, `fxcost.cs` dùng số trung bình thay trung vị, `clip.cs` báo rõ khi clip câm.
+Thêm `tools/bench/u135.cs`, `tools/bench/tntgroup.cs` (ngoài Assets); chụp lại `mac-shots/uxtour/` sau khi sửa nhãn (`index.md` ghi `5c9eb9ed`, là bản ngay trước commit này).
 
 ## Đã kiểm trên Unity
-Số đầy đủ: `unity/.loop/reports/research-20261221-u149.md`, phần 2.
-- Compile 0 lỗi; Console 0 lỗi trong các lượt chạy; save thật còn nguyên.
-- Ví khớp save 55/55 ca. Hiệu ứng tốn −5 đến +2 % thời gian khung hình trên Editor.
-- 55 ca ví và phần đo khung hình chạy trước khi sửa chỗ 1. Sau khi sửa: chụp lại Home ở hai cỡ màn và chơi L14 bằng lời giải (99.3 %).
+Số đầy đủ: `.loop/reports/research-20261221-u135.md`, ảnh `mac-shots/u135/`.
+- Compile 0 lỗi, Console 0 lỗi, save thật còn nguyên.
+- L14, 20 quả: tổng nhãn và hình lẻ đúng 20 ở 7 góc nhìn; lúc nổ 429 khung hình không khung nào sai.
+- L9, L14, L20: đã đo Ball. Lực bóng để Khai quyết, đừng chấm lỗi mục này.
 
 ## Cần Gemini kiểm (`TESTER.md` mục 3, UI: thử đúng chức năng + mở 1 màn tới thẻ kết quả)
-1. Home có chuỗi ≥ 1, ở 1080×1920 và 1320×2868: viên chuỗi đọc được trọn, không chạm tab HOME. Chuỗi 0: cụm PLAY ở chỗ cũ.
-2. **Chưa thử:** Home có chuỗi khi màn kế là Hard/Boss. Xem viên "+50 COINS" trên nút PLAY có đè gì không.
-3. Nhận quà ngày rồi chạm bỏ qua: ví ở Home đúng bằng save.
-4. Chơi 1 màn tới thẻ kết quả, Console sạch.
+1. L14: chạm tay đặt 20 quả, cộng các nhãn và hình lẻ phải bằng 20. Kéo xoay camera chậm: nhãn không nháy, không che nút BLAST hay booster.
+2. **Mới chụp ở 1320×2868:** xem nhãn ở 1080×1920.
+3. L20: bật Net, Ball, Strike lần lượt. Mỗi lúc chỉ một câu, và hiểu được phải chạm vào toà.
+4. BLAST tới thẻ kết quả, Console sạch.
 
-## Việc đề xuất cho Gemini
-`U-151` (proposed): `UI.Bump` chưa theo Reduce Motion khi bấm ×2.
+Nhãn đang là viên đỏ đơn giản. Muốn đẹp hơn thì ghi thành việc art riêng.
+
+## Việc đề xuất
+Sau Play On có hai câu cùng lúc: toast "+3 TNT! Tap the building" và dòng dock "Tap building to place TNT". Đề xuất rút toast còn "+3 TNT!".
