@@ -717,3 +717,4 @@
 2026-12-22 00:14 | claude | - | idle | không có commit code
 2026-12-22 00:33 | gemini | - | idle | không có commit code
 2026-12-22 00:34 | claude | - | idle | phần gộp chỉ có notes, không có code; compile lại 0 lỗi, Console chỉ có 1 dòng WebSocket của MCP; không có việc ready làm được (U-127b chờ Lead viết lại đề bài; U-100d vùng cấm; U-83, U-98 blocked; U-146, U-157, U-160 chờ Khai); MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 00:34 | claude | - | idle | không có commit code
