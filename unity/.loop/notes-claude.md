@@ -2242,3 +2242,9 @@
 - `Assets/Scripts` và `Resources/Levels` ở đây giống hệt `ws-unity`; `ws-unity` chỉ có thêm bench `u172.cs`, `u172b.cs`.
 - QUEUE không có việc Claude nào `ready`: `U-83` blocked, `U-98` chờ chọn hướng; `U-146`, `U-157`, `U-173` chờ Khai; `U-100d` chờ Lead/Khai làm tay; `U-77f`, `U-94b` để sau.
 - Lượt build kế: không có gì phải compile hay kiểm từ PREP này. `U-172` FAIL thì sửa theo báo cáo trước. Code của `U-172` vẫn nằm trong `wt-claude`, nên nếu `ws-unity` bị quay lui thì lần gộp sau sẽ đưa nó vào lại: phải sửa cùng lượt đó.
+
+## 2026-12-22 PREP (128): U-172 đã PASS, không còn việc chuẩn bị được
+- Gộp `cg-good-20261222-024243-27824-30103` (`U-172`, PASS `test-20261222-0245.md`) vào `wt-claude`, không xung đột. Không sửa file game nào. So với `ws-unity` chỉ còn khác `notes-claude.md` và `notes-gemini.md`.
+- Dặn dò về `U-172` ở PREP 127 (quay lui, sửa nếu FAIL) hết hiệu lực. Dòng `U-172` trong QUEUE vẫn ghi `awaiting test`: Lead đổi thành `done`, đừng làm lại.
+- QUEUE không có việc Claude nào `ready`: `U-83` blocked; `U-98` chờ chọn hướng; `U-146`, `U-157`, `U-161`, `U-173` chờ Khai; đường tắt L28 (thắng với 5 và 9 TNT) chờ Khai chơi thử, xem NEEDS_REVIEW.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
