@@ -647,3 +647,9 @@
 2026-12-21 04:04 | gemini | U-43 | done | unity: [U-43] art: L29 Car Park Tower skin (25/25) + U-45 blind playtest + handoff
 2026-12-21 04:2x | claude | test 82e912f9 | pass | U-43 skin L29: compile sạch, L1–5 P+B 5/5 Đ1 (94.6–100), khung khớp mốc, L29 ×2 96.55 Đ1; MCP cuối lượt ok (unity/.loop/reports/test-20261221-0404.md)
 2026-12-21 04:08 | claude | cg-good-20261221-040430-1192-27267 | pass | chấm PASS (unity/.loop/reports/test-20261221-0404.md)
+2026-12-21 04:25 | claude |  | done | loop: claude chấm PASS, tag cg-good-20261221-040430-1192-27267
+2026-12-21 05:02 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-21 05:39 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-21 08:37 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-21 09:43 | gemini | - | note | 2 file chưa commit, cất vào run/leftovers/20261221-083817-1192-21479-gemini
+2026-12-21 09:43 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-0912.md), trả về cg-pre-20261221-040902-1192-107
