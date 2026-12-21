@@ -2074,3 +2074,31 @@
 ### Còn lại, chưa làm
 - U-134 (bộ chụp UX), U-129a (monetization), U-125b, U-130a, U-127b. Dừng ở đây để lô chưa đo không quá lớn; PREP sau làm U-134 rồi U-129a.
 - U-100d là `ProjectSettings/`, ngoài vùng PREP.
+
+## 2026-12-21 17:5x PREP (117): U-129a, U-134 — CHƯA chạy trên Unity; ĐỌC SAU mục PREP (116)
+- Đã gộp `cg-good-20261221-171225-1192-16262` (U-83b PASS), không xung đột. Lô chờ kiểm giờ có 7 việc: 5 việc ở mục (116) + 2 việc dưới. Mỗi việc một commit, hỏng thì revert riêng.
+- Biên dịch ngoài Unity (csc của Unity, nguồn wt): game 0 lỗi 0 cảnh báo (cả bản có và không có define `UNITY_EDITOR`); Editor 0 lỗi; `iap.cs`, `uxtour.cs` ở C# 6: 0 lỗi. Chưa số nào dưới đây là số đo.
+- `Store.cs` là file mới (cùng `Volley.cs`): refresh để Unity sinh `.meta` rồi commit `.meta`.
+
+### U-129a: mua hàng và nhận thưởng (`Store.cs` mới, `Services.cs`, `Economy.cs`, `Screens.cs`, `Overlays.cs`, `App.cs`, `Game.cs`)
+- **Lỗi gốc:** quà nằm trong hàm của nút bấm. App đóng, hoặc phụ huynh duyệt sau, là trả tiền mà không có quà. Giờ mọi giao dịch đã trả tiền đi qua `Store.Deliver(sku, mã giao dịch)`: quà tính theo mã sản phẩm, lưu quà và mã giao dịch trong một lần ghi, mã đã có thì không cộng nữa.
+- `IIAP` đổi hợp đồng: `Deliver`, `BuyResult` (Ok / Cancel / Fail / Pending), `Restore(ok, owned)`. U-129b viết Unity IAP theo hợp đồng này: chỉ báo xong giao dịch với store khi `Deliver` trả về true.
+- Không có quảng cáo thưởng sẵn sàng → ẩn nút ×2, không cho xu. **L1–4 trước đây luôn ×2 miễn phí, giờ mất hẳn** (quảng cáo thưởng mở từ L5). Người chơi mới ít hơn tối đa 20 xu/màn. Ghi vào handoff để Khai biết.
+- Booster chưa mở: "UNLOCKS AT LV.N", nút xám "LV.N", không bán (trước mua là mở khoá sớm). Demolition / Mega cũng khoá khi chưa có booster nào.
+- Giá: store có giá thì dùng giá store, chữ dài tự co. `$x.xx` chỉ hiện ở Editor và bản development. **Bản TestFlight chưa có SDK sẽ hiện "—" ở mọi nút giá, và thẻ thua thiếu xu không còn gói $4.99** (bấm vào cũng chỉ báo Store unavailable). Khai muốn thấy đủ luồng trên máy thì cần `CB_TEST_STORE` của U-129b.
+- Rescue Pack đến muộn (thẻ thua đã đóng): 3 TNT đổi thành 900 xu, đúng giá một lần cứu. Đây là lựa chọn của Claude, không có trong phiếu → ghi NEEDS_REVIEW.
+- Quảng cáo SDK trả lời 2 lần: chỉ tính lần đầu. Interstitial: đọc lại code, chỉ gọi từ thẻ thắng và dừng khi có Remove Ads; không phải sửa.
+- Kiểm: Play, đứng ở Home, chạy `bench/iap.cs` → phải trả `OK`. Bảng: 12 món × 7 kiểu kết thúc (xong, trả lời 2 lần, huỷ, lỗi, chờ duyệt, giao muộn, app chết), restore, bản không SDK, Shop ở L4 và L11. FAIL thì xem `/tmp/cbm/iap.txt`.
+- Kiểm tay: Shop ở L4 / L11 / L20 (nút khoá, giá không tràn); thẻ thua thiếu xu mua gói rồi chơi tiếp được, ví cộng đúng 1 500; mua 1 000 xu trên thẻ thua thì nút cứu đổi sang trả xu; thắng L3 (không ×2, NEXT ở giữa) và L6 (×2 giả lập +20 đúng 1 lần); L1–5 P+B như cũ.
+- Xem bằng mắt: giá "1.234.000 ₫" có hiện được ký tự ₫ với font Barlow không (`Services.IAP = new MockIAP()` rồi mở Shop).
+- Chưa làm, thuộc việc khác: `IapCatalogExporter` vẫn chép tay số của `Economy.cs` (U-129b); quà ngày ăn gian được bằng đổi giờ máy (U-133).
+
+### U-134: `bench/uxtour.cs`, 25 ảnh
+- Chạy ở **Edit mode** (tự vào và thoát Play). Chờ `DONE` ở `/tmp/cbm/uxtour.txt`. Ra `unity/mac-shots/uxtour/*.jpg` 660×1434 + `index.md`.
+- Tự đổi Game view 1320×2868, quality 2, save tạm; xong trả lại hết. Nếu Unity chết giữa chừng, save thật nằm ở `/tmp/cbm/uxtour-save.txt` và script không chịu chạy lại cho tới khi khôi phục.
+- Thẻ thua, chơi tiếp và OOPS được gọi thẳng với % đặt tay (sau một vụ nổ thật); thẻ thắng L5 là thắng thật. Vùng an toàn chỉ áp cho cột UI, chưa áp cho khung hình 3D.
+- Kiểm: đủ 25 ảnh, 0 lỗi Console, `save same True`, ≤ 90 s, `git status` không dính `ProjectSettings/`. Nhìn từng ảnh xem có đúng tên màn hình không; ảnh 18 và 19 có thể phải chỉnh giây (0.62 / 0.85).
+- Luật "người chấm chạy lại nếu bộ ảnh cũ quá 3 giờ" phải nằm trong `prompt-*.md`, ngoài vùng của Claude → nhắc Lead ở NEEDS_REVIEW.
+
+### Còn lại, chưa làm
+- U-125b, U-135, U-130a, U-127b, U-129b. Dừng ở đây: 7 việc chưa đo đã là nhiều cho một lượt build 50 phút. Nếu không kịp, thứ tự kiểm: U-127a, U-122, U-124 + U-126, U-121a, U-129a, U-134.
