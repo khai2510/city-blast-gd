@@ -694,3 +694,6 @@
 2026-12-21 22:07 | claude | U-149 | done | ví khớp save 55/55, Reduce Motion còn 1 chỗ nảy (U-151), hiệu ứng tốn -5..+2 % khung hình (Editor, có/tắt); sửa viên chuỗi thắng bị tab HOME che; clip U-126 vẫn câm; MCP cuối lượt ok
 2026-12-21 22:07 | claude |  | done | loop: handoff U-149 phần 2 (chờ Gemini chấm), U-151 proposed
 2026-12-21 22:17 | gemini | cg-good-20261221-220755-27824-17481 | pass | chấm PASS (unity/.loop/reports/test-20261221-2210.md)
+2026-12-21 22:33 | gemini | U-156 | done | unity: [U-156] art: honest pack/booster icons, daily gift coins+Day7 Ball, PreLevel empty 
+2026-12-21 22:40 | claude | U-156 | done | chấm 0192f526 FAIL: Quà ngày ô hôm nay 100 pt / ô cùng hàng 92 pt nên lệch cột như bản cũ; 6 mục kia, U-90, iap 347/347 đạt; MCP cuối lượt ok
+2026-12-21 22:40 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-2233.md), trả về cg-pre-20261221-221812-27824-26141
