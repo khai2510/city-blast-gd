@@ -39,6 +39,8 @@ namespace CityBlast
         readonly List<UnityEngine.UI.Image> retLines = new List<UnityEngine.UI.Image>();
         readonly List<RectTransform> keepTags = new List<RectTransform>();
         readonly List<UnityEngine.UI.Text> keepTagN = new List<UnityEngine.UI.Text>();
+        readonly List<UnityEngine.UI.Image> keepTagBg = new List<UnityEngine.UI.Image>();
+        readonly List<UnityEngine.UI.Image> keepTagIc = new List<UnityEngine.UI.Image>();
         Color keepRingCol;
         string keepTxt;
         bool keepBadNow, retBadNow;
@@ -64,6 +66,7 @@ namespace CityBlast
 
         public float TopInsetCss { get { return 102f + UI.TopSafeCss; } }
         public float BotInsetCss { get { return 94f + UI.BotSafeCss; } }
+        public bool Visible { get { return root != null && root.gameObject.activeInHierarchy && (cg == null || cg.alpha > 0.5f); } }
 
         public void Build(LevelData L, int levelIdx)
         {
@@ -547,7 +550,7 @@ namespace CityBlast
         // ------------------------------------------------------------------ U-61b (logic + a plain look; Gemini owns the look)
         void BuildU61b(RectTransform band, bool isHard, bool isBoss)
         {
-            keepTags.Clear(); keepTagN.Clear(); retLines.Clear();
+            keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagIc.Clear(); retLines.Clear();
             keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
 
@@ -715,8 +718,12 @@ namespace CityBlast
                 var t = UI.Txt("n", r, "", 16, Color.white, false, TextAnchor.MiddleCenter);
                 t.font = UI.bodyBold;
                 UI.Stretch(t.rectTransform, 4f, 0f, 4f, 0f);
+                var ic = UI.Img("ic", r, "ui-ic-white-shield", Color.white);
+                ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
+                UI.Stretch(ic.rectTransform, 6f, 6f, 6f, 6f);
+                ic.enabled = false;
                 r.gameObject.SetActive(false);
-                keepTags.Add(r); keepTagN.Add(t);
+                keepTags.Add(r); keepTagN.Add(t); keepTagBg.Add(bg); keepTagIc.Add(ic);
             }
             var tag = keepTags[i];
             if (tag == null) return;
@@ -725,8 +732,17 @@ namespace CityBlast
             Vector2 p;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(tagLayer, screen, null, out p);
             tag.anchoredPosition = p;
-            string s = pct + "%";
-            if (keepTagN[i] != null && keepTagN[i].text != s) keepTagN[i].text = s;
+            // U-135: pct <= 0 renders the 1.5 s start-of-level blue shield over the roof; pct > 0 renders the orange damage % pill
+            bool intro = pct <= 0;
+            if (keepTagBg[i] != null) keepTagBg[i].color = intro ? C.Hex("#2F7DF6") : C.Orange;
+            tag.sizeDelta = intro ? new Vector2(30f, 30f) : new Vector2(48f, 24f);
+            if (keepTagIc[i] != null) keepTagIc[i].enabled = intro;
+            if (keepTagN[i] != null)
+            {
+                keepTagN[i].enabled = !intro;
+                string s = pct + "%";
+                if (!intro && keepTagN[i].text != s) keepTagN[i].text = s;
+            }
         }
 
         // the Ball reticle at a screen point; bad = a refused tap (red); n = swings left

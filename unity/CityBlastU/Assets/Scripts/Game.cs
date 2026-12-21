@@ -72,6 +72,7 @@ namespace CityBlast
         // U-61b: protected buildings (web buildShields groups) for the damage tags; the Ball reticle (web #bRet)
         class KeepGroup { public readonly List<Member> list = new List<Member>(); public Vector3 home; public int pct; }
         readonly List<KeepGroup> keepGroups = new List<KeepGroup>();
+        float keepIntroT;   // U-135: small shield above each blue building roof for 1.5 s on level start
         Vector3? retW; Vector2? retAt; bool retBad, retShown, swinging; int hudFrame;
 
         // hold (U-94a): the level stands there but does not start (no input, no plan phase, no pause) until IntroDone(): the
@@ -126,7 +127,7 @@ namespace CityBlast
             Hud.I.ShowBlast(true, false);   // U-77b (Khai 18/12): BLAST from L1
             foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), false);
             Hud.I.Tip(levelIdx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
-            Hud.I.KeepRules(sim.keepCount > 0 && (L.hard || L.boss));
+            Hud.I.KeepRules(sim.keepCount > 0);   // U-135: show blue shield beside % bar on EVERY level with blue buildings
         }
 
         // U-23b: the card was claimed (c) but the first use is not done (f): the forced use waits for the plan phase
@@ -296,7 +297,9 @@ namespace CityBlast
             if (sim.keepCount == 0 || cam == null || Hud.I == null) return;
             bool txt = (hudFrame++ % 6) == 0;
             if (txt) Hud.I.KeepLive(sim.Collateral(), L.keepMax);
+            if (keepIntroT > 0f && phase != Phase.Build) keepIntroT = Mathf.Max(0f, keepIntroT - Time.unscaledDeltaTime);
             bool vis = phase != Phase.Build;
+            bool introShield = keepIntroT > 0f && vis;
             for (int i = 0; i < keepGroups.Count; i++)
             {
                 var g = keepGroups[i];
@@ -306,7 +309,7 @@ namespace CityBlast
                     foreach (var o in g.list) if (o.dead || Vector3.Distance(o.P, o.spawn) > 0.9f) h++;
                     g.pct = Mathf.RoundToInt(100f * h / Mathf.Max(1, g.list.Count));
                 }
-                bool on = vis && g.pct > 0;
+                bool on = vis && (g.pct > 0 || introShield);
                 Vector2 sp = Vector2.zero;
                 if (on)
                 {
@@ -365,6 +368,7 @@ namespace CityBlast
         void EnterPlan()
         {
             phase = Phase.Plan;
+            if (keepGroups.Count > 0) keepIntroT = 1.5f;   // U-135: small shield over blue building roofs for 1.5 s
             if (lesson1) { tutor = Tutor.Make("Tap to place TNT!", true); lessonStep = 0; var h = PlanHost(0); tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(h.P) : null; }
             if (lesson2)
             {
@@ -1056,7 +1060,7 @@ namespace CityBlast
             bool canRescue = !rescued && reason == null && L.target - pct <= 0.15f && placeable;
             bool beaten = levelIdx < Save.D.level;
             int idx = levelIdx;
-            lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0));
+            lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0), () => App.I.PlayLevel(idx, true, false, true));
         }
 
         // U-129a / U-142: a purchase arrived (approved late) while a level is open — redraw HUD and open LoseCard
@@ -1169,6 +1173,15 @@ namespace CityBlast
             int c;
             if (paid.TryGetValue(k, out c) && c > 0) { paid[k] = c - 1; return; }
             Boosters.Add(k, -1);
+        }
+
+        // U-135: arm Safety Net from OOPS retry toggle without spending stock yet (NetUp spends 1 at BLAST)
+        public void ArmNet()
+        {
+            if (sim == null || sim.keepCount == 0 || !Boosters.Unlocked("net") || Boosters.Stock("net") <= 0 || netOn) return;
+            netOn = true;
+            if (Hud.I != null) Hud.I.ChipState("net", Have("net"), true);
+            UI.Toast("Safety Net armed · goes up on BLAST");
         }
 
         // U-23a (web prelevel.js O3): each booster picked before a Hard / Boss level spends 1 use now, then is armed as from

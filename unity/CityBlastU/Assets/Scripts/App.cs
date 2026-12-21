@@ -118,14 +118,14 @@ namespace CityBlast
 
         // ---------------------------------------------------------------- flow
         // noPick (U-23a): Pause > Restart and the bench keys start the level straight, as web startLevel (no booster pick)
-        public void PlayLevel(int idx, bool retry = false, bool noPick = false)
+        public void PlayLevel(int idx, bool retry = false, bool noPick = false, bool armNet = false)
         {
             if (busy) return;
             if (idx >= levels.Count) { GoHome(0); Screens.I.ShowMap(); UI.Toast("More levels soon"); return; } // toast last: ShowMap adds the map as the root's last child
-            StartCoroutine(PlayRun(idx, retry, noPick));
+            StartCoroutine(PlayRun(idx, retry, noPick, armNet));
         }
 
-        IEnumerator PlayRun(int idx, bool retry, bool noPick)
+        IEnumerator PlayRun(int idx, bool retry, bool noPick, bool armNet = false)
         {
             busy = true;
             var li = levels[idx];
@@ -165,6 +165,7 @@ namespace CityBlast
                 if (game != null) game.IntroDone(unlocked);
             }
             if (picks != null && picks.Count > 0) game.PrePaid(picks);
+            if (armNet && game != null) game.ArmNet();   // U-135: OOPS "Use Safety Net" toggle arms Net, deducted on BLAST
             busy = false;
         }
 

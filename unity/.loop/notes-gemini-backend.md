@@ -48,3 +48,18 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
 - **Cần kiểm trong Unity:**
   1. Thắng mới L1–L11 → xác nhận thanh rương chạy từ `from` đến `to`, cộng `+100` đúng 1 lần ở L5 và L10, về Home ngay sau L5/L10 hiện `0/5`.
   2. Chơi lại L3 khi đang ở L7 → thẻ ghi `"New levels fill the chest"` và `2 / 5`, không cộng `+100`.
+
+## [U-135] Khiên nhà xanh mọi màn + ô Use Safety Net ở OOPS + toast lên trên
+- `Game.cs` (`HudUp`, `EnterPlan`, `KeepHud`, `ArmNet`):
+  - `Hud.I.KeepRules(sim.keepCount > 0)` — bật khiên bảo vệ cạnh thanh % trên MỌI màn có nhà xanh (kể cả màn thường như L15, L19, không chỉ Hard/Boss).
+  - Vào `Plan` khi có nhà xanh đặt `keepIntroT = 1.5f` để hiện khiên xanh nhỏ trên nóc mỗi nhà xanh trong 1.5 s đầu (`Hud.KeepTag` hỗ trợ `pct <= 0` làm khiên xanh, `pct > 0` làm pill % cam như cũ).
+  - Thêm `ArmNet()` bật `netOn = true` từ OOPS retry mà chưa trừ kho; kho chỉ trừ 1 khi bấm BLAST (`NetUp`).
+- `App.cs` (`PlayLevel`, `PlayRun`): thêm tham số mặc định `bool armNet = false`, gọi `game.ArmNet()` sau `PrePaid`.
+- `Overlays.cs` (`Lose`):
+  - Khi OOPS trước Lv.19: gợi ý đổi thành `"Tip the tower away from the blue building."`.
+  - Khi OOPS từ Lv.19+ và đang có Safety Net (`Stock("net") > 0`): hiện ô bật/tắt `"Use Safety Net (N)"` (mặc định bật; ẩn nếu hết kho), TRY AGAIN mở lại màn với lưới đã bật.
+- `UIKit.cs` (`ApplyToastPos`) + `Hud.cs` (`Visible`): khi HUD đang chơi hiển thị, toast đặt ở trên cùng ngay dưới thanh % (`-(Hud.I.TopInsetCss + 6)`), không che chân toà hay TNT.
+- **Cần kiểm trong Unity:**
+  1. Vào L15, L19, L20, L30 thấy khiên cạnh thanh % + khiên nhỏ trên nóc nhà xanh 1.5 s; vào L14 không có khiên.
+  2. Thua OOPS ở L15 thấy gợi ý `"Tip the tower away from the blue building."`; thua OOPS ở L19 (khi có Net) thấy ô `"Use Safety Net"`, bấm TRY AGAIN lưới bật sẵn, kho chỉ trừ đúng 1 lúc bấm BLAST.
+  3. Chụp toast trong gameplay ở L2, L14, L19 xác nhận nằm dưới thanh %, không che chân toà/TNT.

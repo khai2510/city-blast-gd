@@ -575,7 +575,7 @@ namespace CityBlast
         // ---------------------------------------------------------------- U-102 Steps (1)/(2)/(3): Lose / OOPS! / Live Fail Offer + Booster Strip
         public class LoseCard { public RectTransform r; public UnityEngine.UI.Button rescue; public Action refresh; }
 
-        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome)
+        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null)
         {
             var lc = new LoseCard();
             bool isOops = !string.IsNullOrEmpty(reason) && reason.IndexOf("OOPS", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -762,8 +762,10 @@ namespace CityBlast
                 }
             }
 
+            // U-135: OOPS before Lv.19 (before Safety Net unlocks) gives actionable tilt advice instead of generic/missing ftip
+            string shownTip = (isOops && levelN < 19) ? "Tip the tower away from the blue building." : ftip;
             // Warm coaching tip callout with lightbulb icon — multi-line wrap with dynamic height (U-77a)
-            if (!string.IsNullOrEmpty(ftip))
+            if (!string.IsNullOrEmpty(shownTip))
             {
                 var tipBox = UI.Img("tipBox", card.transform, "ui-tip-warm");
                 var tipBoxLe = tipBox.gameObject.AddComponent<LayoutElement>();
@@ -780,7 +782,7 @@ namespace CityBlast
                 bulb.type = UnityEngine.UI.Image.Type.Simple; bulb.preserveAspect = true; bulb.raycastTarget = false;
                 var bulbLe = bulb.gameObject.AddComponent<LayoutElement>();
                 bulbLe.minWidth = 17f; bulbLe.preferredWidth = 17f; bulbLe.minHeight = 17f; bulbLe.preferredHeight = 17f; bulbLe.flexibleWidth = 0f;
-                var tip = UI.Txt("tip", tipBox.transform, ftip, 13, C.Hex("#5E3808"), true, TextAnchor.MiddleLeft);
+                var tip = UI.Txt("tip", tipBox.transform, shownTip, 13, C.Hex("#5E3808"), true, TextAnchor.MiddleLeft);
                 tip.font = UI.bodyBold;
                 tip.horizontalOverflow = HorizontalWrapMode.Wrap;
                 tip.verticalOverflow = VerticalWrapMode.Overflow;
@@ -984,9 +986,44 @@ namespace CityBlast
                 renderBstStrip();
             }
 
+            // U-135: OOPS from Lv.19+ offers an interactive "Use Safety Net" toggle when the player owns Net (hidden when 0)
+            bool showOopsNetToggle = isOops && levelN >= 19 && Boosters.Unlocked("net") && Boosters.Stock("net") > 0;
+            bool useSafetyNetOnRetry = showOopsNetToggle;
+            if (showOopsNetToggle)
+            {
+                var netRowBg = UI.Img("oopsNetRow", card.transform, "ui-pill-ice");
+                netRowBg.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
+                var netBtn = netRowBg.gameObject.AddComponent<UnityEngine.UI.Button>();
+                netBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+                var nrIn = UI.Node("in", netRowBg.transform); UI.Stretch(nrIn, 12f, 4f, 12f, 4f);
+                var nrHlg = nrIn.gameObject.AddComponent<HorizontalLayoutGroup>();
+                nrHlg.spacing = 8f; nrHlg.childAlignment = TextAnchor.MiddleCenter;
+                nrHlg.childControlWidth = false; nrHlg.childControlHeight = false;
+                nrHlg.childForceExpandWidth = false; nrHlg.childForceExpandHeight = false;
+                var chkBg = UI.Img("chk", nrIn, "ui-btn-green-rect"); chkBg.raycastTarget = false;
+                chkBg.rectTransform.sizeDelta = new Vector2(24f, 24f);
+                var chkTxt = UI.Txt("t", chkBg.transform, "✓", 15, Color.white, true, TextAnchor.MiddleCenter); chkTxt.font = UI.bodyBold; UI.Stretch(chkTxt.rectTransform);
+                var netIc = UI.Img("ic", nrIn, "ic-net"); netIc.type = UnityEngine.UI.Image.Type.Simple; netIc.preserveAspect = true; netIc.raycastTarget = false;
+                netIc.rectTransform.sizeDelta = new Vector2(24f, 24f);
+                var netLbl = UI.Txt("lbl", nrIn, "Use Safety Net (" + Boosters.Stock("net") + ")", 14, C.Ink, true, TextAnchor.MiddleLeft);
+                netLbl.font = UI.bodyBold; netLbl.rectTransform.sizeDelta = new Vector2(170f, 26f);
+                Action syncNet = () =>
+                {
+                    chkBg.sprite = UI.S(useSafetyNetOnRetry ? "ui-btn-green-rect" : "ui-pill-dark-trans");
+                    chkTxt.text = useSafetyNetOnRetry ? "✓" : "";
+                    netLbl.color = useSafetyNetOnRetry ? C.Hex("#135E24") : C.Body;
+                };
+                syncNet();
+                netBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.5f); useSafetyNetOnRetry = !useSafetyNetOnRetry; syncNet(); });
+            }
+
             var retryWrap = UI.Node("retryWrap", card.transform);
             retryWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 60f;
-            var retry = UI.Btn("retry", retryWrap, "ui-btn-green-rect", "TRY AGAIN", 24, onRetry, Color.white, C.Hex("#135E24"));
+            var retry = UI.Btn("retry", retryWrap, "ui-btn-green-rect", "TRY AGAIN", 24, () =>
+            {
+                if (useSafetyNetOnRetry && onRetryNet != null) onRetryNet.Invoke();
+                else onRetry?.Invoke();
+            }, Color.white, C.Hex("#135E24"));
             var retryT = retry.GetComponentInChildren<UnityEngine.UI.Text>();
             if (retryT != null) { retryT.font = UI.bodyBold; UI.Stretch(retryT.rectTransform, 10f, 9f, 10f, 4f); }
             UI.Place((RectTransform)retry.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(264, 58));
