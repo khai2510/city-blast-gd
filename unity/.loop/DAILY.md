@@ -743,3 +743,4 @@
 2026-12-22 05:07 | claude | cg-good-20261222-045704-27824-13902 | pass | chấm PASS (unity/.loop/reports/test-20261222-0457.md)
 2026-12-22 05:08 | claude | - | idle | MERGED=1 chỉ là notes PREP 129 (không code); QUEUE không có việc ready của Claude (U-182, U-146, U-157, U-173 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm); lỗi % kẹt L10 chờ Lead mở mã U; compile lại 0 lỗi, Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-22 05:08 | claude | - | idle | không có commit code
+2026-12-22 05:50 | gemini | - | idle | không có commit code
