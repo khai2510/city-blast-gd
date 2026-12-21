@@ -79,3 +79,14 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
   1. Chạy `unity/tools/bench/iap.cs` → toàn bộ test đạt, save hoàn trả nguyên vẹn.
   2. Chạy `IapCatalogExporter.ExportAndValidate()` → xuất file vào `unity/.loop/run/store-iap/`, 0 lỗi.
   3. Kiểm build iOS/Android KHÔNG có `CB_TEST_STORE`: `Store.Sandbox == false`, ẩn nút ×2/RV, bấm mua không mở hộp giả; bật `CB_TEST_STORE`: hiện nhãn `TEST STORE` rõ ràng và đi hết luồng mua/RV.
+
+## [U-117c] Luồng thua hai bước (Continue? → Try Again)
+- `Overlays.cs` (`Lose`):
+  - Bước 1 (`"CONTINUE?"`, hiện khi hết TNT và có ít nhất 1 cách chơi tiếp: đủ 900 xu, hoặc có RV, hoặc `Store.CanSell`): chỉ 1 lời mời làm nút xanh chính (`Play On 900` hoặc `FREE +3 TNT`), nút ✕ đỏ góc trên phải để từ chối; gói IAP tách thành `offerBanner` riêng có minh hoạ bên dưới khung, hiển thị giá địa phương `Store.Price(...)` (và hỗ trợ lật trang cho U-132). **TRY AGAIN ẩn ở bước 1.**
+  - Bước 2 (hiện sau khi bấm ✕ từ chối, hoặc vào thẳng khi OOPS / không cứu được): hiện gợi ý, ô `"Use Safety Net"` (OOPS Lv.19+), thanh booster, nút xanh **"TRY AGAIN"** và `"Skip for Now"`.
+  - `HoldToSee` ẩn đồng thời cả thẻ lẫn `offerBanner` bên dưới; `lc.refresh` vẫn cập nhật xu và vẽ lại Bước 1 khi giao dịch về muộn.
+- **Cần kiểm trong Unity:**
+  1. Thua hết TNT (có ≥ 900 xu, hoặc có RV / Mock store) → thấy Bước 1 `"CONTINUE?"`, 1 nút chính, banner IAP riêng phía dưới, KHÔNG có nút TRY AGAIN.
+  2. Bấm ✕ → chuyển sang Bước 2 có gợi ý + booster + TRY AGAIN, ẩn banner IAP.
+  3. Giữ `HOLD TO SEE` ở cả Bước 1 và Bước 2 → ẩn sạch thẻ và banner, thả ra hiện lại.
+  4. Chạy `iap.cs` kiểm no-SDK 700 xu (vào thẳng Bước 2) và 900 xu (vào Bước 1 `Play On 900`).
