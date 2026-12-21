@@ -97,9 +97,9 @@ namespace CityBlast.Bench
         public static string Start(string levels, int casualRuns, int expertRuns, bool withGates, int randomPlans, int halfPlans, int pairCap, string buildTag, int blindRuns)
         {
             if (!EditorApplication.isPlaying || App.I == null) return "enter Play mode first (App.I is null)";
-            int vT = tntOverride, vR = rotFrom; float vH = hpMul, vB = bondMul;   // Stop() resets the variant: keep the one set for this run
+            int vT = tntOverride, vR = rotFrom; float vH = hpMul, vB = bondMul; string vL = levelRes; int vS = levelResSlot;   // Stop() resets the variant: keep the one set for this run
             Stop();
-            tntOverride = vT; hpMul = vH; bondMul = vB; rotFrom = vR;
+            tntOverride = vT; hpMul = vH; bondMul = vB; rotFrom = vR; levelRes = vL; levelResSlot = vS;   // U-127b: the trial file was lost here (the 20/12 "L14v2" run played the old L14: stock 26, not 20)
             nCasual = casualRuns; nExpert = expertRuns; gates = withGates; nRandom = randomPlans; nHalf = halfPlans; maxPairs = pairCap; nBlind = Mathf.Max(0, blindRuns);
             build = string.IsNullOrEmpty(buildTag) ? GitHead() : buildTag;
             int n = App.I.levels.Count;
