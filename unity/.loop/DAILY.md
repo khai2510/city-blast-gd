@@ -669,3 +669,6 @@
 2026-12-21 15:34 | gemini | U-117b | done | unity: [U-117b] art: dark gold PreLevel (V<=0.35), full-screen Win celebration, GIF & hand
 2026-12-21 15:45 | claude | test 9d30c698 | pass | U-117b: compile sạch, L1–5 P+B 10/10 WIN Đ1 (TB 95.6–100), khung khớp, 58–59 fps; popup L14/L30 + màn thắng + ×2 đúng; thiết kế chờ Khai xem; MCP cuối lượt ok (unity/.loop/reports/test-20261221-1535.md)
 2026-12-21 15:44 | claude | cg-good-20261221-153511-1192-20523 | pass | chấm PASS (unity/.loop/reports/test-20261221-1535.md)
+2026-12-21 16:00 | claude | U-103 U-104 U-94a | done | gộp 15 commit, compile sạch; rò Mat/Mesh = 0; L1–5 P+B 15/15 Đ1; U-104 chưa đạt < 60 ms, tách U-104b cho Gemini; save trả đúng; MCP cuối lượt ok
+2026-12-21 15:56 | claude | U-94a | done | unity: [U-103] [U-104] [U-94a] handoff cho Gemini, tách U-104b
+2026-12-21 16:14 | gemini | cg-good-20261221-155716-1192-6838 | pass | chấm PASS (unity/.loop/reports/test-20261221-1559.md)
