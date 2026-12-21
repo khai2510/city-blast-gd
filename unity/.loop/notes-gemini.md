@@ -1,3 +1,25 @@
+# notes-gemini — cập nhật PREP 2026-12-21 16:48 (`wt-gemini`, đồng bộ `cg-good-20261221-155716-1192-6838` & chuẩn bị sẵn `U-104b` tối ưu `CameraRig.Fit`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm file đang chờ chấm `9ff89fe0`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-155716-1192-6838`** (`439c67dd`, gồm `U-103` + `U-104` + `U-94a` PASS `test-20261221-1559.md` và `unity/tools/bench/{camfit.cs,load.cs}`) vào `wt-gemini`. KHÔNG merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: 9ff89fe0` (Claude đang chấm `U-117e`/`U-117f`/`U-115b`).
+- Chỉ chuẩn bị gọn đúng **`1` mã `U-104b`** trên duy nhất 1 file **`Assets/Scripts/CameraRig.cs`** (`0` xung đột với `9ff89fe0`, `0` xung đột với `U-83b` của Claude, `0` `.meta` mới) để lượt `GO ROLE=build` kế tiếp có đủ chỗ cho cả `U-104b` (~2 phút kiểm) + **`U-45` chơi mù L28/L30** + **`U-43` skin L28/L30** = đúng trần `3/3` mã U!
+- Giữ sạch 100 % chuẩn mù `U-45` L28/L30 (không đọc `L28.json`/`L30.json`/spec `U28`/`U30`); chưa sửa `CityBackdrop.cs` (`U-105`) hay `CityBlastAssetPipeline.cs` (`U-90`) / xoá PNG (`U-38`) để dành gọn 1 lượt tối ưu mobile riêng sau L28/L30 và sau khi `9ff89fe0` PASS.
+
+## 2. Đã chuẩn bị trong `wt-gemini` cho **`U-104b` (`CameraRig.Fit` xoay góc hộp 1 lần trước chia đôi)**
+- **`unity/CityBlastU/Assets/Scripts/CameraRig.cs`:**
+  1. Thay vòng gọi `Fits(...)` lặp phép nhân quaternion `24` lần trong `Fit(Vector3 piv, float yw, float pt, float hFrac)` bằng tiền xoay `8` góc của mọi `Bounds` đúng **1 lần / `Fit`** trên 3 mảng tái sử dụng `fitFx`/`fitFy`/`fitFz` (không cấp phát mỗi lượt sau lần đầu), rồi chạy đúng 24 vòng chia đôi trên `z = fitFz[j] + D` khớp tuyệt đối mẫu `unity/tools/bench/camfit.cs` (L8 `67.3 → 4.4 ms`, L10 `74.5 → 5.0 ms`, lệch `D ≤ 0.00009 m`); bỏ hàm private `Fits(...)` không còn người gọi (đã grep toàn `Assets/` + `unity/tools/`).
+  2. Tái sử dụng `readonly List<Renderer> tmpRends = new List<Renderer>(16)` trong `Frame()` (`m.go.GetComponentsInChildren<Renderer>(false, tmpRends)`) thay vì cấp phát `Renderer[]` trên từng khối mỗi lần nạp màn; giữ nguyên 100 % chữ ký public của `CameraRig` và phép tính `Bounds`.
+- **Rà soát tươi `U-38` (chỉ đọc, để dành lượt tối ưu mobile kế sau L28/L30):** quét khớp token chính xác trên `439c67dd` cho thấy đúng **`53` PNG thừa** trong `Assets/Resources/{UI,Home}/` (`4.05 MB` đĩa: `50` tệp 0 hit toàn dự án + `3` tệp chỉ Editor `UI/ic-check-medal.png`, `UI/ic-tasks.png`, `UI/ui-btn-back-blue.png`; lưu ý `UI/ic-tnt.png` ĐANG dùng ở runtime từ `U-92`/`Hud.cs` nên KHÔNG xoá).
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (khi `relay.sh` gộp `U-104b`)
+1. **Compile sạch (`0` lỗi / `0` cảnh báo, `0` `.meta` mới):** `refresh_unity` → kiểm Console sạch.
+2. **Đo `U-104b` bằng `unity/tools/bench/load.cs` (so mốc `test-20261221-1559.md` §3):**
+   - Mốc trước (`439c67dd`, `clone` median): L5 `137.3 ms`, L8 `171.0 ms`, L10 `168.2 ms`, L20 `115.9 ms`, L30 `138.2 ms`.
+   - Điều kiện đạt `U-104b`: **`PlayLevel` giảm `≥ 45 ms` ở L5 và L10**; đo thêm khung hình Plan **`L1–L36`** (`1080×1920`) kiểm độ lệch **`≤ 0.001`** và 36/36 lọt `x 0.05–0.95, y 0.10–0.90`; lưu ý sao lưu & khôi phục Save gốc sau `load.cs`.
+3. **Gắn vào lượt cùng `U-45` + `U-43` L28/L30 (nếu `U-83b` đã PASS):** ưu tiên chơi mù `U-45` L28/L30 TRƯỚC khi mở JSON/spec → skin `U-43` → cập nhật `QUEUE.md` (`U-104b` → `awaiting test`), `handoff.md`, báo cáo ngắn → commit + `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 15:55 (`wt-gemini`, đồng bộ sạch `cg-good-20261221-153511-1192-20523` & sửa kiểm toán 3D `IconV5bStudio.cs` cho `U-115b`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` xung đột với `ws-unity`)

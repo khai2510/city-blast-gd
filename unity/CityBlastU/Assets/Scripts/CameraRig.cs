@@ -42,6 +42,8 @@ namespace CityBlast
         float cssK { get { return Mathf.Max(0.5f, ViewH / 852f); } }   // web layouts are in CSS px of a 393 x 852 phone
 
         readonly List<Bounds> boxes = new List<Bounds>();
+        readonly List<Renderer> tmpRends = new List<Renderer>(16);
+        float[] fitFx = new float[0], fitFy = new float[0], fitFz = new float[0];
 
         public void Setup(Camera c) { cam = c; cam.fieldOfView = FOV; cam.farClipPlane = 600f; }
 
@@ -57,9 +59,10 @@ namespace CityBlast
                 var bb = new Bounds(m.spawn, m.half * 2f);
                 if (m.go != null)
                 {
-                    var rends = m.go.GetComponentsInChildren<Renderer>();
-                    for (int r = 0; r < rends.Length; r++)
-                        if (rends[r] != null && rends[r].enabled) bb.Encapsulate(rends[r].bounds);
+                    tmpRends.Clear();
+                    m.go.GetComponentsInChildren<Renderer>(false, tmpRends);
+                    for (int r = 0; r < tmpRends.Count; r++)
+                        if (tmpRends[r] != null && tmpRends[r].enabled) bb.Encapsulate(tmpRends[r].bounds);
                 }
                 boxes.Add(bb);
                 if (!has) { all = bb; has = true; } else all.Encapsulate(bb);
@@ -114,6 +117,7 @@ namespace CityBlast
         }
 
         // the distance at which the lot fits the play area from this yaw / pitch (lens shift centres it; strict 5-95% x, 10-90% y viewport bounds)
+        // U-104b: rotate every box corner once per Fit (rotation is independent of D: q = inv * (corner - target) + (0, 0, D)), then bisect on z + D.
         float Fit(Vector3 piv, float yw, float pt, float hFrac)
         {
             float VH = ViewH, VW = ViewW, f = (VH / 2f) / Mathf.Tan(FOV * Mathf.Deg2Rad / 2f);
@@ -122,34 +126,54 @@ namespace CityBlast
             float halfW = Mathf.Min(VW * 0.435f, VW * 0.5f - 16f * cssK);
             float minSy = (0.12f - 0.5f) * VH - playMid;
             float maxSy = (0.88f - 0.5f) * VH - playMid;
+            float maxH = playH * hFrac;
+
+            var inv = Quaternion.Inverse(Quaternion.Euler(pt * Mathf.Rad2Deg, yw * Mathf.Rad2Deg, 0));
+            var tg = new Vector3(piv.x, focusY, piv.z);
+            Vector3 ax = inv * Vector3.right, ay = inv * Vector3.up, az = inv * Vector3.forward;
+
+            int boxCount = boxes.Count;
+            int n = boxCount * 8;
+            if (fitFx.Length < n)
+            {
+                fitFx = new float[n];
+                fitFy = new float[n];
+                fitFz = new float[n];
+            }
+            int k = 0;
+            for (int i = 0; i < boxCount; i++)
+            {
+                var b = boxes[i];
+                Vector3 mn = b.min - tg, mx = b.max - tg;
+                for (int c = 0; c < 8; c++, k++)
+                {
+                    float px = (c & 1) != 0 ? mx.x : mn.x;
+                    float py = (c & 2) != 0 ? mx.y : mn.y;
+                    float pz = (c & 4) != 0 ? mx.z : mn.z;
+                    fitFx[k] = f * (ax.x * px + ay.x * py + az.x * pz);
+                    fitFy[k] = f * (ax.y * px + ay.y * py + az.y * pz);
+                    fitFz[k] = ax.z * px + ay.z * py + az.z * pz;
+                }
+            }
+
             float lo = 4f, hi = 800f;
             for (int it = 0; it < 24; it++)
             {
                 float D = (lo + hi) / 2f;
-                if (Fits(piv, yw, pt, D, f, halfW, minSy, maxSy, playH * hFrac)) hi = D; else lo = D;
+                float ymin = 1e9f, ymax = -1e9f;
+                bool ok = true;
+                for (int j = 0; j < n; j++)
+                {
+                    float z = fitFz[j] + D;
+                    if (z < 0.5f) { ok = false; break; }
+                    float sx = fitFx[j] / z, sy = fitFy[j] / z;
+                    if (sx > halfW || sx < -halfW || sy < minSy || sy > maxSy) { ok = false; break; }
+                    if (sy < ymin) ymin = sy;
+                    if (sy > ymax) ymax = sy;
+                }
+                if (ok && ymax - ymin <= maxH) hi = D; else lo = D;
             }
             return hi;
-        }
-
-        bool Fits(Vector3 piv, float yw, float pt, float D, float f, float halfW, float minSy, float maxSy, float maxH)
-        {
-            var rot = Quaternion.Euler(pt * Mathf.Rad2Deg, yw * Mathf.Rad2Deg, 0);
-            var target = new Vector3(piv.x, focusY, piv.z);
-            var pos = target + rot * new Vector3(0, 0, -D);
-            var inv = Quaternion.Inverse(rot);
-            float ymin = 1e9f, ymax = -1e9f;
-            foreach (var b in boxes)
-                for (int c = 0; c < 8; c++)
-                {
-                    var p = new Vector3((c & 1) != 0 ? b.max.x : b.min.x, (c & 2) != 0 ? b.max.y : b.min.y, (c & 4) != 0 ? b.max.z : b.min.z);
-                    var q = inv * (p - pos);
-                    if (q.z < 0.5f) return false;
-                    float sx = f * q.x / q.z, sy = f * q.y / q.z;
-                    if (Mathf.Abs(sx) > halfW) return false;
-                    if (sy < minSy || sy > maxSy) return false;
-                    ymin = Mathf.Min(ymin, sy); ymax = Mathf.Max(ymax, sy);
-                }
-            return ymax - ymin <= maxH;
         }
 
         // never inside a building: march out from the lot centre along the view ray; the last blocked distance + 1 m (min 8)
