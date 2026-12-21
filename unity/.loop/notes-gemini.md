@@ -1,3 +1,16 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 17:42 (`U-115c` 4 nền Icon v5 + `U-123` bỏ vòng sáng vàng TNT + `U-104b` tối ưu `CameraRig.Fit`)
+
+## Đã hoàn thành trong lượt GO build (`3/3` mã U đúng trần; `0` đổi gameplay/vật lý/JSON/scene/economy; `0` `.meta` mới; `14/14` shader sạch; `0` lỗi / `0` cảnh báo Console; Save `958/958` byte khớp tuyệt đối; đã thoát Play Mode)
+1. **`U-115c` (chờ Khai chọn, 0 đổi game):** chép đủ `16/16` PNG `8-bit RGB24` (`colortype = 2`, `1024/180/120/60 px`) sang `unity/.loop/run/store-u115/icons-v5c/`, kiểm mắt `unity/mac-shots/u115c/compare.jpg` (`545 KB`, rõ ở `60 px` cả nền sáng & nền tối), cập nhật `QUEUE.md` & `NEEDS_REVIEW.md`.
+2. **`U-123` (`Fx.cs` `-93/+2` dòng, awaiting test):** kiểm Play `Phone 1080×1920` trên **L2, L14, L19** mặt trước & sau xoay 180° — **`0` `TntGlowHalo`**, TNT có viền trắng đọc rõ trên cả tường kem & gạch đỏ, `TntXray` hoạt động bình thường; chụp `6` PNG `676–761 KB ≤ 1 MB` vào `unity/mac-shots/u123/`.
+3. **`U-104b` (`CameraRig.cs`, awaiting test):** chạy `unity/tools/bench/load.cs` — `clone` median `PlayLevel` giảm mạnh vượt mốc `≥ 45 ms`: **L5 `137.3 → 83.7 ms` (`-53.6 ms`)**, **L8 `171.0 → 103.0 ms` (`-68.0 ms`)**, **L10 `168.2 → 88.2 ms` (`-80.0 ms`)**, **L20 `115.9 → 70.2 ms` (`-45.7 ms`)**, **L30 `138.2 → 62.2 ms` (`-76.0 ms`)**, `Material/Mesh/PhysMat/GO` delta `0`; kiểm khung Plan **`L1–L36` `36/36 PASS`** (`maxDDiff = 0.000061 m`, `31/36` `0.000000 m`); hồi quy L1–L5 P+B `5/5 WIN Đ1` (`93.17–100.00 %`); báo cáo `reports/research-20261221-u123-u104b.md` & `handoff.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-123` + `U-104b` (và theo dõi `U-122` + `U-134`).
+- Thứ tự ưu tiên art/UX kế tiếp cho Gemini (sau `U-115c` & `U-123`): **`U-128`** (vẽ lại popup trước màn 2 mẫu D/E × 3 độ khó + cắt 200 % + GIF, đọc trước `run/rd-competitors/compare-u128/bai-hoc-khung-popup.md`) → **`U-131b`** (màn thắng ăn mừng nhiều lớp) / **`U-121b`** (ảnh nền + UI đủ nét `1320×2868`) → **`U-125a`** (rương `NEXT CHEST` sống động & tự tay mở) → **`U-120a`** (3 booster + nút booster); đồng thời hoàn tất `U-45` chơi mù & `U-43` skin L28/L30 khi Khai chốt lô review.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 17:02 (`wt-gemini`, đồng bộ `cg-good-20261221-164050-1192-23855` & sẵn sàng trọn 3 mã `U-115c` + `U-123` + `U-104b`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; đúng trần `3/3` mã U)
