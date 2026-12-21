@@ -314,6 +314,7 @@ namespace CityBlast
             var b = im.gameObject.AddComponent<UnityEngine.UI.Button>();
             b.targetGraphic = im;
             b.navigation = new Navigation { mode = Navigation.Mode.None };
+            b.gameObject.AddComponent<UIPressSpring>();
             var cb = b.colors;
             cb.pressedColor = new Color(0.86f, 0.86f, 0.86f);
             cb.disabledColor = new Color(0.7f, 0.7f, 0.7f, 0.65f);
@@ -658,6 +659,7 @@ namespace CityBlast
         Coroutine co;
         void AnimateTo(float target, float dur)
         {
+            if (GetComponent<UIBreathe>() != null || GetComponent<WinNextBreathe>() != null || gameObject.name == "blast") return;
             if (Save.D != null && Save.D.rm) { transform.localScale = Vector3.one; return; }
             if (co != null) UI.Stop(co);
             float start = transform.localScale.x;

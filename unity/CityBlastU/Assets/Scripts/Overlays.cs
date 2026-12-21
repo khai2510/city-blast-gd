@@ -1217,6 +1217,7 @@ namespace CityBlast
                         });
                     });
                     UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, yTop), new Vector2(width, 54f), new Vector2(0.5f, 1f));
+                    UISheenSweep.Attach(rvBtn.transform, 5f, 38f, 170f);
                     var rvRow = UI.Node("row", rvBtn.transform); UI.Stretch(rvRow, 12f, 5f, 12f, 3f);
                     var rvH = rvRow.gameObject.AddComponent<HorizontalLayoutGroup>();
                     rvH.spacing = 7f; rvH.childAlignment = TextAnchor.MiddleCenter;
@@ -1245,6 +1246,7 @@ namespace CityBlast
                         onRescue?.Invoke();
                     });
                     UI.Place((RectTransform)rb.transform, new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(268, 56), new Vector2(0.5f, 1f));
+                    UISheenSweep.Attach(rb.transform, 5f, 38f, 170f);
 
                     var leftG = UI.Node("left", rb.transform);
                     UI.Place(leftG, new Vector2(0, 0.5f), new Vector2(16, 2), new Vector2(146, 36), new Vector2(0, 0.5f));
@@ -1305,6 +1307,7 @@ namespace CityBlast
                     var aHero = UI.Img("hero", artTile.transform, "offer-rescue-hero");
                     aHero.type = UnityEngine.UI.Image.Type.Simple; aHero.preserveAspect = true; aHero.raycastTarget = false;
                     UI.Place(aHero.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(82f, 82f));
+                    var aFloat = aHero.gameObject.AddComponent<UIIdleFloat>(); aFloat.amplitude = 2.4f; aFloat.period = 2.8f;
 
                     var info = UI.Node("info", bIn); UI.Stretch(info, 92f, 2f, 88f, 2f);
                     var iVlg = info.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -1481,6 +1484,7 @@ namespace CityBlast
             var retryT = retry.GetComponentInChildren<UnityEngine.UI.Text>();
             if (retryT != null) { retryT.font = UI.bodyBold; UI.Stretch(retryT.rectTransform, 10f, 9f, 10f, 4f); }
             UI.Place((RectTransform)retry.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(264, 58));
+            UISheenSweep.Attach(retry.transform, 5f, 38f, 170f);
 
             if (replayBeaten)
             {
@@ -1512,7 +1516,10 @@ namespace CityBlast
                 ? "Blue Building hit · protect blue!"
                 : Mathf.FloorToInt(pct * 100) + "% · need " + Mathf.RoundToInt(Config.PASS * 100) + "%";
 
-            UI.Run(UI.Tween(0.28f, x => { if (loseStage == null) return; loseStage.localScale = Vector3.one * UI.PopIn(x); }));
+            // U-131c batch 3: elastic OutBack pop-in using shared Motion.PopIn (instant under Reduce Motion)
+            if (!Save.D.rm)
+                UI.Run(UI.Tween(Motion.PopIn, x => { if (loseStage != null) loseStage.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, Motion.OutBack(x)); }));
+            else if (loseStage != null) loseStage.localScale = Vector3.one;
             AudioMan.I.Sting("lose"); Services.Haptics.Play(isOops ? "lose_rule" : "lose");   // U-109: web result (collateral -> lose_rule)
             return lc;
         }
@@ -1617,6 +1624,8 @@ namespace CityBlast
             var r = UI.Full("newcard", UI.root); r.SetAsLastSibling();
             UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.56f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
+            // U-131c batch 3: celebratory side-edge confetti behind Unlock card
+            var unlockBackFx = UI.Full("unlockBackFx", col);
 
             var card = UI.Img("panel", col, "ui-panel-clean");
             UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(332, 340));
@@ -1689,6 +1698,8 @@ namespace CityBlast
             var r = UI.Full("unlock", UI.root); r.SetAsLastSibling();
             UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.56f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
+            // U-131c batch 3: celebratory side-edge confetti behind Unlock card
+            var unlockBackFx = UI.Full("unlockBackFx", col);
 
             var card = UI.Img("panel", col, "ui-panel-clean");
             UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(332, 410));
@@ -1722,6 +1733,7 @@ namespace CityBlast
             var art = UI.Img("art", artWrap, "Cards/" + b.art);
             art.type = UnityEngine.UI.Image.Type.Simple; art.preserveAspect = true; art.raycastTarget = false;
             UI.Place(art.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(138, 138));
+            var artFloat = art.gameObject.AddComponent<UIIdleFloat>(); artFloat.amplitude = 3.5f; artFloat.period = 2.6f;
 
             var un = UI.Txt("u", card.transform, "UNLOCKED!", 30, C.Hex("#FFD12E"), true, TextAnchor.MiddleCenter, C.Hex("#6E3A00"), 3.4f);
             un.font = UI.bodyBold;
@@ -1738,8 +1750,10 @@ namespace CityBlast
             var ok = UI.Btn("claim", okWrap, "ui-btn-green-rect", "CLAIM ×" + Boosters.INTRO_FREE, 24, () => done = true, Color.white, C.Hex("#114D16"));
             if (ok.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text okT) { okT.font = UI.bodyBold; UI.Stretch(okT.rectTransform, 10f, 9f, 10f, 4f); }
             UI.Place((RectTransform)ok.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 58));
+            UISheenSweep.Attach(ok.transform, 5f, 38f, 160f);
 
             AudioMan.I.Sting("unlock"); Services.Haptics.Play("unlock_card");
+            if (!Save.D.rm) SpawnLayeredConfetti(unlockBackFx, 28, Confetti);
             // U-131c batch 1: elastic bounce-in using shared Motion.PopIn (0.28 s) & Motion.OutBack
             if (!Save.D.rm)
                 yield return UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.80f, 1.0f, Motion.OutBack(x)); });
@@ -1758,6 +1772,8 @@ namespace CityBlast
             var r = UI.Full("getmore", UI.root); r.SetAsLastSibling();
             UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.56f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
+            // U-131c batch 3: celebratory side-edge confetti behind Unlock card
+            var unlockBackFx = UI.Full("unlockBackFx", col);
 
             var card = UI.Img("panel", col, "ui-panel-clean");
             UI.Place(card.rectTransform, new Vector2(0.5f, 0.52f), Vector2.zero, new Vector2(322, 340));
@@ -1970,7 +1986,6 @@ namespace CityBlast
             playWrap.gameObject.AddComponent<UIBreathe>();
             var play = UI.Btn("play", playWrap, "ui-btn-play-green", "PLAY", 34, () => { teachOff(); Motion.FlashTransition(); done = true; },
                 Color.white, C.BtnOl);
-            play.gameObject.AddComponent<UIPressSpring>();
             UISheenSweep.Attach(play.transform, 6f, 40f, 180f);
             if (play.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text playT)
             {
