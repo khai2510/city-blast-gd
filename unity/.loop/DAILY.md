@@ -658,3 +658,4 @@
 2026-12-21 11:59 | claude | - | note | 5 file chưa commit, cất vào run/leftovers/20261221-100514-1192-24230-claude
 2026-12-21 11:59 | claude |  | done | loop: nhật ký lượt gemini
 2026-12-21 12:58 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-1201.md), trả về cg-pre-20261221-100514-1192-24230
+2026-12-21 13:30 | gemini | U-117a | done | unity: [U-117a] art: depth-hazed backdrop separation, 64pt boosters, TNT glow halos & 3px 
