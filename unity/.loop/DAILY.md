@@ -711,3 +711,4 @@
 2026-12-21 23:52 | claude | - | idle | phần gộp chỉ có notes, không có code; compile lại 0 lỗi; không có việc ready làm được (U-127b chờ Lead viết lại đề bài; U-117, U-118, U-146, U-157, U-160 chờ Khai duyệt); MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-21 23:52 | claude | - | idle | không có commit code
 2026-12-22 00:07 | gemini | U-43 | done | unity: [U-43] art: L28 Tank Farm & L30 Lift Bridge architectural skins (30/30 complete)
+2026-12-22 00:13 | claude | test 47926067 | done | PASS U-43 L28 + L30: khung, 156/122 ô kính, SetPass đỉnh 89/93, Console 0 lỗi; ghi chú gạch đỏ gần trùng thùng đỏ (chung cả L25); MCP cuối lượt ok (chỉ CityBlastU)
