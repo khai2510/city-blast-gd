@@ -1026,7 +1026,7 @@ namespace CityBlast
             // U-92 (web inStepDue): a TNT blast that was not enough, TNT left -> "Blast again!" (its pill replaces the toast)
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
             momWait = 0;
-            if (stepDef == null) UI.Toast("Hit what still stands.");
+            if (stepDef == null && charges.Exists(c => c.fired)) UI.Toast("Hit what still stands.");
         }
 
         void HideOrphanCharges()
@@ -1186,7 +1186,7 @@ namespace CityBlast
             if (key == "net")
             {
                 netOn = !netOn;
-                UI.Toast(netOn ? "Safety Net up on BLAST · catches rubble, not buildings" : "Safety Net off");
+                UI.Toast(netOn ? "Net ready!" : "Safety Net off");
                 RefreshChips(); return;
             }
             Services.Haptics.Play("booster_arm");   // U-109: web selectBooster hg("play", "booster_arm")
@@ -1256,7 +1256,7 @@ namespace CityBlast
             if (sim == null || sim.keepCount == 0 || !Boosters.Unlocked("net") || Boosters.Stock("net") <= 0 || netOn) return;
             netOn = true;
             RefreshChips();
-            UI.Toast("Safety Net armed · goes up on BLAST");
+            UI.Toast("Net ready!");
         }
 
         // U-23a (web prelevel.js O3): each booster picked before a Hard / Boss level spends 1 use now, then is armed as from
