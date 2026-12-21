@@ -804,8 +804,17 @@ namespace CityBlast
                 }
             }
 
-            // U-117c: Step 1 ("Continue?") vs Step 2 ("Try Again") containers
-            bool hasInitialStep1 = !isOops && canRescue && (Save.D.coins >= Economy.RescueCost || (levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable()) || (Store.CanSell && (rescuePackIds == null || rescuePackIds.Length > 0)));
+            // U-117c / U-147.3: Step 1 ("Continue?") vs Step 2 ("Try Again") containers
+            string[] activeOfferIds = rescuePackIds != null ? rescuePackIds : new[] { Iap.FailOffer.id };
+            int rescueSeq0 = Store.RescueDeliverySeq;
+            Func<bool> rescueOfferHidden = () =>
+            {
+                if (Store.RescueDeliverySeq != rescueSeq0) return true;
+                if (Store.IsWaiting(Iap.FailOffer.id)) return true;
+                for (int i = 0; i < activeOfferIds.Length; i++) if (Store.IsWaiting(activeOfferIds[i])) return true;
+                return false;
+            };
+            bool hasInitialStep1 = !isOops && canRescue && (Save.D.coins >= Economy.RescueCost || (levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable()) || (Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden()));
             bool inStep2 = !hasInitialStep1;
 
             // Optional U-133 streak keep reminder (shown in Step 1 only while continue is available)
@@ -839,7 +848,6 @@ namespace CityBlast
             s2Vlg.childForceExpandHeight = false;
 
             bool rvRescueBusy = false;
-            string[] activeOfferIds = rescuePackIds != null ? rescuePackIds : new[] { Iap.FailOffer.id };
 
             Action syncStepUi = null;
             refreshRescueSlot = () =>
@@ -851,7 +859,7 @@ namespace CityBlast
                 bool afford = Save.D.coins >= Economy.RescueCost;
                 int addTnt = Economy.RescueTnt(levelN);
                 bool showFreeRv = levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable();
-                bool showOffer = Store.CanSell && activeOfferIds.Length > 0;
+                bool showOffer = Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden();
                 bool canShowStep1 = !inStep2 && !isOops && canRescue && (afford || showFreeRv || showOffer);
                 if (!canShowStep1) inStep2 = true;
 

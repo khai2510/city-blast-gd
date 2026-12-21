@@ -16,9 +16,10 @@ namespace CityBlast
 
         static Order cur; static float curT, restoreT = -999f;
         public static bool asRelease;   // bench: behave like a release build (no sandbox purchase, no sandbox ad)
+        public static int RescueDeliverySeq { get; private set; }   // U-147.3: incremented whenever a rescue pack (d.tnt > 0) is delivered
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { cur = null; curT = 0f; restoreT = -999f; asRelease = false; }
+        static void ResetStatics() { cur = null; curT = 0f; restoreT = -999f; asRelease = false; RescueDeliverySeq = 0; }
 
         // U-129b: CB_TEST_STORE (OFF by default) enables fake purchases/ads in internal TestFlight builds with an explicit TEST badge.
         // Any non-Editor build WITHOUT CB_TEST_STORE has Sandbox == false and NEVER grants fake rewards (even in Debug builds).
@@ -121,6 +122,7 @@ namespace CityBlast
             bool had = IsWaiting(d.id);
             ClearWaitingNoSave(d.id);
             if (had) Save.Write();
+            if (had && App.I != null) App.I.WalletChanged();
             Services.Log("iap_reject:" + sku + ":" + (reason ?? ""));
             Track("iap_fail", sku, d, false);
             if (had) UI.Toast("Purchase was declined or expired.");
@@ -168,6 +170,7 @@ namespace CityBlast
                     }
                     // Pending (a parent has to approve, a slow payment), or paid but not handed over yet: nothing is given now
                     MarkWaiting(id);
+                    if (App.I != null) App.I.WalletChanged();
                     Track("iap_pending", sku, d, false);
                     UI.Toast(res == BuyResult.Pending ? "Waiting for approval. It arrives by itself." : "Payment received. Your items are on the way.");
                 });
@@ -199,6 +202,7 @@ namespace CityBlast
             Track("iap_purchase", sku, d, mock);
             bool here = cur != null && cur.id == d.id;
             if (here) cur.delivered = true;
+            if (d.tnt > 0) RescueDeliverySeq++;
             if (Screens.I != null) Screens.I.WalletChanged();
             if (App.I != null) App.I.WalletChanged();
             if (!here) UI.Toast(d.name + " delivered!");   // approved later, or paid in the last session
