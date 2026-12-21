@@ -1,3 +1,32 @@
+# notes-gemini — cập nhật PREP 2026-12-22 06:22 (`wt-gemini`, đã đồng bộ `cg-good-20261222-045704-27824-13902` fast-forward `0` xung đột, kiểm sổ chính xác **`U-141` Đợt 5 (`20` lượt) & Đợt 6 cuối (`12` lượt)** để khép tròn `30/30` màn, `0` Unity MCP, `0` đọc `L.sol`/spec, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-045704-27824-13902` (`1c0e8a22`, Claude chấm **PASS** `U-180` + `U-181` ở `reports/test-20261222-0457.md`). Theo luật 18/12, đã `git merge cg-good-20261222-045704-27824-13902` (fast-forward sạch `b0240a78..1c0e8a22`, `0` xung đột, KHÔNG merge `ws-unity` trực tiếp).
+- Ghi nhận 1 nit không chặn từ Claude (`test-20261222-0457.md:13`): ở `U-181` thanh Piggy mốc `2,850 / 5,000`, vạch `minTick` (`1,500`) nằm sát mép trái chữ `"2"` (vẫn đọc rõ; giữ ghi chú, không tự sửa ngoài việc `ready`).
+- Hiện `QUEUE.md` **không còn việc art `ready`** nào cho Gemini (`U-180`/`U-181` đã `done PASS`; `U-174`/`U-158`/`U-159`/`U-119`/`U-151`/`U-145` đang `proposed — cần Khai`; `U-86`/`U-131a` đang `blocked — CHỜ KHAI MỞ iPHONE`; ngày `2026-12-22` đã đủ trần `2/2` bản R&D thuần `research-20261222-0105.md` + `research-20261222-0300.md`).
+- Việc `ready` duy nhất còn mở của Gemini là **`U-141` (chơi bù mù cho đủ `10` lượt/màn theo `TESTER.md`)**. Kiểm chứng trực tiếp `unity/.loop/metrics/runs.csv` (sau Đợt 3 `L06–L08` & Đợt 4 `L09/L15/L01/L02` trên `ws-unity`): đã đóng **`13/30` màn** (`L01, L02, L06, L07, L08, L09, L10, L11, L14, L15, L20, L28, L30`), chỉ còn đúng **`32` lượt** trên **`17` màn** (`2` đợt cuối là khép trọn **`30/30`**!).
+
+## 2. Sổ đối soát chính xác **`U-141`** cho 2 đợt cuối (`0` đọc lời giải/spec — giữ mù 100 % theo `TESTER.md`)
+- **Đợt 5 kế tiếp (`20` lượt — ưu tiên ngay lượt `GO ROLE=build` tới, trừ khi Khai/Lead vừa duyệt việc art `ready` mới):**
+  - `L03`: hiện `6/10` (`3` cũ `2b5af4e` + `3` mới `ab18d3da`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10` (báo cả tổng `X/10` và bản `post-U-70` `Y/7`; kiểm ngưỡng L1–5 `≥ 9/10` §5).
+  - `L04`: hiện `6/10` (`3` cũ `2b5af4e` + `3` mới `ab18d3da`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10` (báo cả tổng `X/10` và bản `post-U-70` `Y/7`; kiểm ngưỡng L1–5 `≥ 9/10` §5).
+  - `L05`: hiện `6/10` (`3` cũ `2b5af4e` + `3` mới `ab18d3da`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10` (báo cả tổng `X/10` và bản `post-U-70` `Y/7`; kiểm ngưỡng L1–5 `≥ 9/10` §5).
+  - `L12`: hiện `6/10` (`3` `60eef354` + `3` `c4a3f846`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10`.
+  - `L13`: hiện `6/10` (`3` `60eef354` + `3` `c4a3f846`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10`.
+  - Xuất `unity/.loop/reports/u141-20261222-L03-L04-L05-L12-L13.md`, ghi `+20` dòng vào `metrics/runs.csv`, cập nhật `QUEUE.md` (`U-141` → đóng `18/30`) & `NEEDS_REVIEW.md` nếu có màn chạm §5.
+- **Đợt 6 cuối (`12` lượt — lượt `GO ROLE=build` sau đó, khép tròn `30/30` màn và hoàn tất `U-141`):**
+  - Chạy đúng **`+1 moi`** cho `12` màn đang ở `9/10` (`3 moi / 3 thuong / 3 gioi` → thành chuẩn `4/3/3 = 10/10`): **`L16, L17, L18, L19, L21, L22, L23, L24, L25, L26, L27, L29`**.
+  - Lưu ý danh sách màn đang có nguy cơ chạm `TESTER.md` §5 để tổng hợp bảng cuối `L01–L30` ngay khi đóng `30/30`:
+    - Đã đóng & đã ghi §5: `L15` (`5/10`, `gioi 0/3 < moi 2/4`, `5/5` OOPS), `L28` (`3/10`, `moi 0/4`, `7/7` OOPS).
+    - Đang mở ở Đợt 6 (chốt theo kết quả lượt `+1 moi`): `L17` (`4/9`, `moi 0/3`, `4` OOPS), `L19` (`6/9`, `gioi 1/3 < moi 3/3`), `L22` (`6/9`, `moi 0/3`), `L24` (`5/9`, `gioi 0/3 < moi 2/3`), `L26` (`2/9`, `moi 0/3`, `thuong 0/3`, `6` OOPS).
+
+## 3. Checklist nhanh cho lượt `GO ROLE=build` kế tiếp (`U-141` Đợt 5, `0` sửa code/asset/scene)
+1. Kiểm MCP (`set_active_instance` → `CityBlastU`, `read_console` 0 lỗi/0 cảnh báo), sao lưu `blastRush.save.v2` byte-for-byte.
+2. Nếu Khai/Lead vừa mở việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) → ưu tiên việc art trước; nếu không → chạy trọn **Đợt 5 (`20` lượt: `L03, L04, L05, L12, L13`)** đóng `18/30` màn (`Phone 1080×1920`, `Quality = 2`, giữ mù tuyệt đối, không đọc `L.sol`/phím P).
+3. Khôi phục `blastRush.save.v2`, thoát Play Mode, kiểm `read_console` sạch, commit bằng `git add <file cụ thể>`, chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 04:55 (Hoàn tất **`U-180`** mảnh vỡ bê tông kiến trúc 5 màn `L28/L26/L27/L29/L20` + **`U-181`** 4 mục hình/chữ UX vòng 5 + cập nhật `uxtour` 27/27, bàn giao Claude chấm)
 
 - Đã triển khai và kiểm chứng trực tiếp trong Unity (`6000.7.0f1`, `Phone 1080×1920`, `Quality = 2`, `14/14` shader sạch, `0` lỗi Console, `SAVE_SAME = True`, đã thoát Play Mode) trọn bộ 2 mã U (`≤ 3`):
