@@ -2206,3 +2206,33 @@
 - `wt-claude` đi thẳng tới `cg-good-20261222-000743-27824-20106` (art L28, L30 của Gemini), không xung đột. Không sửa file game nào.
 - QUEUE không có việc Claude nào làm được: `U-127b` ghi `ready` nhưng chờ Lead viết lại đề bài; `U-100d` chờ Lead/Khai làm tay; `U-83`, `U-98` blocked; `U-146`, `U-157` và `U-160` (mới, 21/12 23:47) chờ Khai duyệt.
 - Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
+
+## 2026-12-22 02:xx PREP (125): U-172 mẹo khi thua đúng lý do — code xong, CHƯA compile, CHƯA chạy trên Unity
+- Tag tốt mới nhất đã có sẵn trong nhánh. `37f33f6e` (`U-127b`) đang chờ chấm nên KHÔNG gộp. Hai bên cùng sửa `levels.js` nhưng khác dòng.
+- **(1) `Overlays.cs` ~1585:** thua vì hỏng nhà xanh (OOPS) ở MỌI màn hiện "Tip the tower away from the blue building."; trước chỉ dưới L19. Thua thiếu % vẫn hiện `ftip`.
+- **(2)** Chữ "clinic" chỉ có ở `ftip` L26, đã bỏ. Tên trong `keepName` không hiện cho người chơi nên giữ nguyên.
+- **(3) `ftip` L19–L30:** đối chiếu với ảnh góc mở màn (L24, L25 chưa mở ảnh, chỉ so với lời giải) và lời giải trong `levels.js`. Sửa cả JSON lẫn `levels.js`, chỉ đổi câu chữ, không xuất lại màn:
+
+| Màn | Cũ | Mới | Vì sao |
+|---|---|---|---|
+| L19 | Rubble flies. Raise the Safety Net before you BLAST. | Tip the tall tower along the red houses. | câu cũ là mẹo nhà xanh, sai khi thua thiếu % |
+| L20 | Drop both spires back onto the nave. Turn the view. | Turn the view. Drop both towers back onto the red hall. | "nave" khó hiểu |
+| L22 | Two jobs. Keep TNT for the ferry hall. | Two jobs. Save TNT for the red building on legs. | không nhận ra nhà phà |
+| L26 | Drop the tower on the sheds, not the blue clinic. | Drop the tower onto the containers. | thứ nhìn thấy là container |
+| L28 | Open the pump house first. Then light the drums inside. | Turn the view. Blast the red drums under the tall tower. | nhà bơm bị bồn che ở góc mở màn; "tall" để khỏi nhầm tháp nước cạnh nhà xanh |
+| L30 | Two towers, two ways down. Turn the view for the far one. | Blast the red drums. Then hit the stone tower from behind. | câu cũ chỉ sai toà: toà phải xoay là toà đế đá GẦN camera |
+
+- Giữ nguyên L21, L23, L24, L25, L27, L29. Câu dài nhất 58 ký tự. Câu cũ còn trong `levels-gd/U*/1-GD-SPEC.md`, chưa sửa.
+
+### Kiểm ở lượt build (chỉ đổi chữ, không cần chơi lại 10 lượt)
+1. `refresh_unity` (force), compile, Console 0 lỗi; khởi động lại Play vì JSON màn được nạp một lần.
+2. Thẻ OOPS ở L19, L26, L30: hiện mẹo nhà xanh. L19 trở lên có thêm dòng bật lưới: xem không đè nhau.
+3. Thẻ thua thiếu % ở L19, L20, L22, L26, L28, L30: hiện câu mới, gọn 2 dòng.
+4. L28: đi đúng theo câu mới (xoay, đặt TNT cạnh thùng đỏ dưới toà cao mà KHÔNG phá nhà bơm trước) 1 lượt. Không ăn thì đổi câu; ghi kết quả.
+5. Chép bảng trên vào báo cáo; QUEUE `U-172` → awaiting test.
+- Việc khác: `U-173` và các việc proposed chờ Khai; `U-100d` ngoài vùng.
+
+## 2026-12-22 PREP (126): gộp tag tốt mới, U-172 đã sẵn sàng cho lượt build
+- Gộp `cg-good-20261222-015235-27824-11891` (`U-127b` L14 v3, PASS) vào `wt-claude`, không xung đột. Không sửa thêm file game nào.
+- Rà lại `U-172` sau khi gộp: khác tag chỉ ở `Overlays.cs`, 6 JSON màn (L19/20/22/26/28/30), `levels.js` và notes; `node --check` sạch; `ftip` L14–L30 trong JSON khớp bộ dựng màn. CHƯA compile, CHƯA chạy trên Unity.
+- Lượt build kế: làm đúng mục "Kiểm ở lượt build" của PREP 125 ở trên. Sau đó QUEUE không còn việc Claude nào `ready`; `U-146`, `U-157`, `U-173` chờ Khai, `U-100d` chờ Lead/Khai làm tay.
