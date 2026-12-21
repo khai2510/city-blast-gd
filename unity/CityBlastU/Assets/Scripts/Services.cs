@@ -249,8 +249,8 @@ namespace CityBlast
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Now = 0; Day = 0; }
 #if UNITY_IOS && !UNITY_EDITOR
-        [DllImport("__Internal")] static extern ulong clock_gettime_nsec_np(int id);   // 4 = CLOCK_MONOTONIC_RAW, counts sleep
-        static long Boot() { return (long)(clock_gettime_nsec_np(4) / 1000000000UL); }
+        [DllImport("__Internal")] static extern long CBBootSeconds();   // Assets/Plugins/iOS/CBClock.mm (CLOCK_MONOTONIC_RAW)
+        static long Boot() { return CBBootSeconds(); }
 #elif UNITY_ANDROID && !UNITY_EDITOR
         static long Boot() { using (var c = new AndroidJavaClass("android.os.SystemClock")) return c.CallStatic<long>("elapsedRealtime") / 1000; }
 #else
