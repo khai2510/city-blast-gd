@@ -1,3 +1,35 @@
+# notes-gemini — cập nhật PREP 2026-12-21 23:42 (`wt-gemini`, đồng bộ `cg-good-20261221-232949-27824-29176` & chuẩn bị trọn **`U-43` skin `L28 Tank Farm` + `L30 Lift Bridge`** hoàn thiện 30/30 màn L1–L30, Roslyn `TYPECHECK OK`, `0` chạm `QUEUE.md`/`handoff.md`/`uxtour/`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`STATE.md`/`NEEDS_REVIEW.md`/`Packages/`/`ProjectSettings/`/`uxtour/`)
+- Đã fast-forward sạch nhánh `wt-gemini` lên `last_good_tag` **`cg-good-20261221-232949-27824-29176`** (`e06f564e`, sau khi Claude chấm PASS `U-156` + `U-90` ở `test-20261221-2329.md`, `STATE.md` có `commit_awaiting_verdict: none`).
+- Theo chỉ định trong `QUEUE.md` `U-83b` (đã PASS `cg-good-20261221-171225-1192-16262`: *"Sau PASS: Gemini làm skin (U-43) + chơi mù (U-45) L28, L30"*) và quy tắc gộp skin tối đa 2 màn/lượt: `L28` và `L30` là **2 màn cuối cùng còn lại trong L1–L30** chưa được skin `U-43` (toàn bộ `L1–L27` & `L29` đã đạt `24–25/25` PASS).
+- Đã triển khai sạch toàn bộ skin kiến trúc `U-43` cho **L28 (`Tank Farm`)** & **L30 (`Lift Bridge`)** chỉ trong **`Assets/Scripts/CityBackdrop.cs`** (`+293/-2` dòng, `0` đổi vật lý/collider/JSON/gameplay/camera/economy, `0` `.meta` mới, `0` đụng `tank` đỏ & `keep` xanh; `Fx.cs` `Classify` vốn đã khớp 100 % chất liệu Concrete/Rc/Brick/Stone/Tank).
+- Kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` bằng Unity Roslyn `csc.dll` (`6000.7.0f1`): **`TYPECHECK OK`** (`0` lỗi, `0` warning mới).
+
+## 2. Chi tiết skin đã chuẩn bị (`Assets/Scripts/CityBackdrop.cs`, bám đúng `U28/2-ART.md` & `U30/2-ART.md`)
+1. **`L28 Tank Farm` (`isTankFarm`, mở ngưỡng `slot <= 30`):**
+   - **Tháp xử lý `P` (`g7uPtCore` + cột `concrete` + sàn `a1mdC`):** thân bê tông công nghiệp `#C7C9CC` (`tx-concrete`) + gờ sáng `#DCDEE2`; tách riêng `144` ô kính đứng `#385068` (`WindowGlass` `largeCurtain`) khỏi `12` sàn lưới thao tác ngang & `12` ống đứng thép gunmetal `#475569` (`tx-steel`); tay vịn vàng an toàn `#F5B82E`; 4 cột trệt `#94A3B8` tách bật khỏi thân tháp; trống ngưng đỉnh thép mạ `#CBD5E1`.
+   - **2 bồn trụ mái vòm `T1/T2` (`g7uTkCoreL`/`g7uTkCore`):** vỏ sơn trắng-xám `#E8EDF2` (`tx-concrete`), đai nối kim loại `#C2CCD6` (`tx-steel`), bậc thang xoắn & van đỉnh thép `#475569`, cọc tay vịn `#F5B82E`.
+   - **Nhà bơm gạch `W` & Tháp nước `WT` (`bk`/`bkw`/`a1mdB`):** gạch công nghiệp `#BA4F37`/`#C4593F` (`tx-brick`) + viền sẫm `#7C2D12`, `12` ô kính thép `#34516A` (`WindowGlass`, `FixWallArchDiscs` tự dựng vòm), giá & chóp nón đỉnh `WT` thép `#475569`, thùng nước đỉnh gỗ/gỉ `#A45A3F` (`tx-wood`). Giữ nguyên 100 % 8 thùng đỏ `tank` & nhà xanh `keep`.
+   - Tổng kính nâng `WindowGlass` dự kiến L28: **`156` ô** (`0` nhầm sàn/ống).
+2. **`L30 Lift Bridge` (`isLiftBridge`, Boss chốt L30):**
+   - **2 tháp nâng đôi `T1/T2` (`g7uPtCore`, `concrete`, `g7uLbStone`):** thân bê tông cảng `#CBD5E1` + buồng máy/gân góc `#98A7B8` + gờ `#E5ECF2`; mái dốc đỏ thẫm biểu tượng `#991B1B`/`#7F1D1D`; bánh xe đối trọng tròn & khung thép đúc `#475569` + lõi bánh `#94A3B8` + trục đồng vàng `#EAB308`; `80` ô kính đứng thân tháp `#34516A` + `4` dải kính buồng máy `#2E475C` (`WindowGlass`); 21 khối giáp đá chân `T2` (`g7uLbStone`) đổi từ màu be thô sang đá hộc cảng `#A8A29E` + mạch `#78716C` (`tx-stone`); 10 cột trệt `#94A3B8`.
+   - **Nhịp cầu treo `S` (`g7uLbDeck` + dầm đỉnh `g7uLbStone`):** mặt đường nhựa đậm `#4B5563` + vạch kẻ trắng `#F8FAFC` + dầm bê tông `#B8C4D0` + dầm biên thép `#7A8B9E` + lan can `#D4DDE6`; dầm nối đỉnh đổi sang bê tông cầu `#98A7B8`.
+   - **Kho bến bê tông `Q` (`g7uPtCore`):** bê tông mát `#BAC4CE` + viền `#DCE4EC` + `24` ô kính kho `#3E5970` (`WindowGlass` `largeCurtain`).
+   - **Xưởng cảng gạch `Y` (`g7uGwPier`/`g7uGwWall`/`a1mdB`):** gạch `#BA4F37`/`#C45B41` (`tx-brick`), cửa cuốn thép `#4E5A68`, `12` ô kính `#34516A` + `2` mái kính lấy sáng `#4A82A6` (`WindowGlass`), mái dốc đá phiến sẫm `#5E5450`/`#4E4643`. Giữ nguyên 100 % 4 thùng đỏ `tank` & nhà điều hành xanh `keep`.
+   - Tổng kính nâng `WindowGlass` dự kiến L30: **`122` ô** (`0` nhầm bánh xe/khung/mặt cầu).
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (~15 phút)
+1. **Trong 10 phút đầu:** `refresh_unity` → kiểm Console `0` lỗi / `0` cảnh báo mới, `14/14` shader sạch, `0` `.meta` mới phát sinh.
+2. **Kiểm hình ảnh, hiệu năng & khung hình `L28` + `L30` (`Phone 1080×1920`, theo `TESTER.md` mục 3 loại Art: đi qua 1 lần mỗi màn, 0 chơi lại màn không đụng):**
+   - Mở **L28 (`Tank Farm`)** & **L30 (`Lift Bridge`)**: kiểm khung Plan (`x 0.05–0.95, y 0.10–0.90`), `LastWindowPaneCount` (`L28 ≈ 156`, `L30 ≈ 122`, `0` ô nhầm), `SetPass < 100` (nhờ `ConsolidateLevelMaterials` `U-105`), `Camera.Render` Plan/Mid, và chụp ảnh trước/sau + các góc xoay (`q0`, `q1`, mặt sau, giữa sập) vào `unity/mac-shots/u43-L28-L30/` (PNG/JPG `≤ 1 MB`).
+   - Chấm bảng Art `U-51` / `U-59` (`25` điểm) cho L28 & L30, ghi `unity/.loop/metrics/feedback.csv`, báo cáo `unity/.loop/reports/research-<YYYYMMDD>-u43-L28-L30.md`.
+   - **Lưu ý bảo toàn chơi mù `U-141`:** lượt test kế tiếp sẽ chơi mù `L28` & `L30` theo `TESTER.md` (10 lượt/màn, không đọc lời giải), nên trong lượt build art này chỉ cần đặt thử 1 lượt đơn giản để quay khung nổ/sập kiểm mảnh vỡ & hiệu năng rồi khôi phục Save gốc byte-for-byte.
+3. **Nếu còn thời gian (hoặc để lượt kế):** mở `U-77-L26-30` (UX/UI lô 6) hoặc chạy **R&D #2/2** theo số liệu tĩnh bên dưới (lưu ý R&D không được sửa code chung lượt với commit code art).
+4. Cập nhật `QUEUE.md` (`U-43` → `awaiting test L28 & L30`, hoàn thiện 30/30), ghi `handoff.md`, commit bằng `git add <file cụ thể>` rồi chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-21 23:12 (`U-156` sửa FAIL `test-20261221-2233.md` + `U-90` + lỗ quai rương đã kiểm trọn trên Unity & bàn giao)
 
 - Đã hoàn tất kiểm trên Unity (`6000.7.0f1`, `0` lỗi Console, `0` `.meta` mới, Save khớp byte-for-byte, đã thoát Play Mode):
