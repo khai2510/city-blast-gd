@@ -1,8 +1,8 @@
-# notes-gemini — cập nhật PREP 2026-12-21 21:45 (`wt-gemini`, đồng bộ `cg-good-20261221-205901-27824-4966` & chuẩn bị sẵn **`U-90`** nén texture mobile ASTC + mipmap 3D, Roslyn `-warnaserror` `TYPECHECK OK`, **chưa chạy trong Unity**)
+# notes-gemini — cập nhật PREP 2026-12-21 21:46 (`wt-gemini`, đã đồng bộ `cg-good-20261221-213540-27824-19835` & chuẩn bị sẵn **`U-90`** nén texture mobile ASTC + mipmap 3D, Roslyn `-warnaserror` `TYPECHECK OK`, **chưa chạy trong Unity**)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
-- Đã merge sạch `last_good_tag` **`cg-good-20261221-205901-27824-4966`** (`eeb72e34`) vào `wt-gemini` (0 xung đột). KHÔNG merge `ws-unity` trực tiếp vì `5f729ed3` (`U-150` + `U-105` + `U-38`) đang chờ Claude chấm.
-- Chỉ chuẩn bị đúng **`1` mã `U-90`** (việc `ready` duy nhất còn lại cho lượt build của Gemini) trên duy nhất 1 tệp vùng `ART` (**`Assets/Editor/CityBlastAssetPipeline.cs`**, `0` xung đột với `5f729ed3` và với mọi việc Claude đang làm), đã kiểm biên dịch bằng Unity 6000.7 Roslyn `csc.dll` với `-warnaserror` (**`TYPECHECK OK`, `0` lỗi, `0` cảnh báo**).
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-213540-27824-19835`** (`738ab952`, gồm `U-150` + `U-105` + `U-38` PASS `test-20261221-2136.md`) vào `wt-gemini`. KHÔNG merge `ws-unity` trực tiếp vì Claude đang chạy lượt build mới.
+- Chỉ chuẩn bị đúng **`1` mã `U-90`** (việc `ready` duy nhất còn lại cho lượt build của Gemini) trên duy nhất 1 tệp vùng `ART` (**`Assets/Editor/CityBlastAssetPipeline.cs`**, `0` xung đột với mọi việc Claude đang làm), đã kiểm biên dịch bằng Unity 6000.7 Roslyn `csc.dll` với `-warnaserror` (**`TYPECHECK OK`, `0` lỗi, `0` cảnh báo**).
 
 ## 2. Đã chuẩn bị trong `wt-gemini` cho **`U-90` (Tối ưu nén texture & mipmap cho build di động iOS/Android `U-84`)**
 - **`unity/CityBlastU/Assets/Editor/CityBlastAssetPipeline.cs`:**
@@ -24,6 +24,16 @@
    - Chụp ảnh trước/sau vào `unity/mac-shots/u90/`: Home, Shop (`ui-shop-bg`), Map, L1, L5, L19 (xác nhận prop `la-atlas` không mất nét hay viền đen khi bật mipmap + `preserveCoverage`, 9-slice & icon không đổi độ nét ở `393 px`).
    - Chạy hồi quy L1–L5 P+B thắng Đ1 (`%` không đổi), kiểm `0` lỗi / `0` cảnh báo Console, lưu báo cáo `reports/research-20261221-u90.md`.
 4. Cập nhật `QUEUE.md` (`U-90` → `awaiting test`), ghi `handoff.md`, commit (`git add <file cụ thể>`) và chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 21:33 (`U-150` + `U-105` + `U-38` hoàn tất kiểm Unity & bàn giao — đã PASS `cg-good-20261221-213540-27824-19835`)
+
+- **Đã kiểm & chốt trong Unity (`3/3` mã U, `0` lỗi Console, `0` cảnh báo mới, `14/14` shader sạch, `0` `.meta` mới, Save khớp byte-for-byte, đã thoát Play Mode):**
+  1. **`U-150` (PASS `test-20261221-2136.md`):** chạy mới trọn bộ `uxtour.cs` (`27` ảnh `mac-shots/uxtour/` `0` lỗi Console) + kiểm riêng 3 chạm `0/3 → 1/3 → 2/3 → 3/3` (`mac-shots/u150/`) & `SKIP ›`: rương đóng kín 100 % trước 5/5 & tại `0/3`, ẩn sạch nền `"CLEARED!"` phía sau `"LEVEL CHEST!"`, khôi phục đầy đủ sau đóng lễ/SKIP, ví `240 → 260 → 360`.
+  2. **`U-105` (PASS `test-20261221-2136.md`):** trong lượt GO đã phát hiện `ConsolidateLevelMaterials` bản PREP còn `113 SP` trên L19/L20 → nâng cấp thêm chia sẻ 1 `Material` GPU-instanced theo texture + `MaterialPropertyBlock` `_Color` cho toàn bộ mảnh decor `kr != m.mr` (`CityBackdrop.cs`, giữ 100 % RGB gốc & sửa `RendererBaseColor` cho `ApplyTierToMemberRenderers`/`SyncStructuralDamage`). Đo lại sạch: **`Delta Mat/Mesh/Tex2D/PhysMat/GO = 0`** sau 10 lượt nạp; `CityBackdrop` `MR 63→12`, `tris 38,036→12,546` (−67 %); **L19 Plan `SP 204→69`**, **L20 Plan `SP 176→70` / Peak `209→95`**, **L5 `SP 38`**, **L10 `SP 48`**, `Camera.Render` giảm `−51 % đến −68 %`.
+  3. **`U-38` (PASS `test-20261221-2136.md`):** xác nhận `0` ô trắng thiếu sprite trên đủ 27 màn `uxtour/` + `Map` + `Settings`; hồi quy `L1–L5` `5/5` khung PASS & `5/5` P+B WIN Đ1 (`95.70–100.00 %`).
+- **Hồ sơ bàn giao:** `reports/research-20261221-u150-u105-u38.md`, `handoff.md`, `QUEUE.md`, `mac-shots/{uxtour,u150,u105}/`.
 
 ---
 
