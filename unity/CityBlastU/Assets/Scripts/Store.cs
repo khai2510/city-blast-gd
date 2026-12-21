@@ -49,7 +49,7 @@ namespace CityBlast
         public static bool CanSell { get { return Live || Sandbox; } }
 
         // App start, after Save.Load: purchases left open by the last session may arrive from now on
-        public static void Init() { BindProvider(Services.IAP); }
+        public static void Init() { PruneWaiting(true); BindProvider(Services.IAP); }
         internal static void BindProvider(IIAP p)
         {
             if (p == null) return;
@@ -57,21 +57,62 @@ namespace CityBlast
             p.Reject = OnReject;
         }
 
-        static bool IsWaiting(string id)
+        public const long WaitingExpirySec = 24L * 3600L;   // U-147.2: auto-clear stale pending locks after 24 h (late delivery still grants once via txn)
+        static long NowSec() { return DateTimeOffset.UtcNow.ToUnixTimeSeconds(); }
+
+        static void PruneWaiting(bool writeIfChanged)
         {
-            var w = Save.D != null && Save.D.shop != null ? Save.D.shop.waiting : null;
-            return w != null && w.Contains(id);
+            if (Save.D == null || Save.D.shop == null) return;
+            var S = Save.D.shop;
+            if (S.waitingAt == null) S.waitingAt = new List<PendingWait>();
+            long now = NowSec();
+            bool dirty = false;
+            // Migrate old saves that only had List<string> waiting (no timestamp)
+            if (S.waiting != null && S.waiting.Count > 0)
+            {
+                foreach (var oldId in S.waiting)
+                {
+                    if (string.IsNullOrEmpty(oldId)) continue;
+                    if (!S.waitingAt.Exists(e => e != null && e.id == oldId))
+                        S.waitingAt.Add(new PendingWait { id = oldId, t = now });
+                }
+                S.waiting.Clear();
+                dirty = true;
+            }
+            for (int i = S.waitingAt.Count - 1; i >= 0; i--)
+            {
+                var e = S.waitingAt[i];
+                if (e == null || string.IsNullOrEmpty(e.id)) { S.waitingAt.RemoveAt(i); dirty = true; continue; }
+                if (e.t <= 0 || e.t > now + 3600L) { e.t = now; dirty = true; continue; }
+                if (now - e.t >= WaitingExpirySec) { S.waitingAt.RemoveAt(i); dirty = true; }
+            }
+            if (dirty && writeIfChanged) Save.Write();
+        }
+
+        public static bool IsWaiting(string id)
+        {
+            if (string.IsNullOrEmpty(id) || Save.D == null || Save.D.shop == null) return false;
+            PruneWaiting(true);
+            var w = Save.D.shop.waitingAt;
+            return w != null && w.Exists(e => e != null && e.id == id);
         }
         static void MarkWaiting(string id)
         {
-            if (Save.D == null || Save.D.shop == null) return;
-            if (Save.D.shop.waiting == null) Save.D.shop.waiting = new List<string>();
-            if (!Save.D.shop.waiting.Contains(id)) { Save.D.shop.waiting.Add(id); Save.Write(); }
+            if (string.IsNullOrEmpty(id) || Save.D == null || Save.D.shop == null) return;
+            PruneWaiting(false);
+            var w = Save.D.shop.waitingAt;
+            long now = NowSec();
+            var curItem = w.Find(e => e != null && e.id == id);
+            if (curItem != null) curItem.t = now;
+            else w.Add(new PendingWait { id = id, t = now });
+            Save.Write();
         }
         static void ClearWaitingNoSave(string id)
         {
-            var w = Save.D != null && Save.D.shop != null ? Save.D.shop.waiting : null;
-            if (w != null) w.Remove(id);
+            if (string.IsNullOrEmpty(id) || Save.D == null || Save.D.shop == null) return;
+            var S = Save.D.shop;
+            if (S.waiting != null) S.waiting.Remove(id);
+            if (S.waitingAt != null) S.waitingAt.RemoveAll(e => e == null || e.id == id);
         }
         static void OnReject(string sku, string reason)
         {

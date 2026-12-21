@@ -7,6 +7,7 @@ using UnityEngine;
 namespace CityBlast
 {
     [Serializable] public class KV { public string k; public int v; }
+    [Serializable] public class PendingWait { public string id; public long t; }   // U-147.2: waiting IAP entry with UTC timestamp (24h expiry)
     [Serializable] public class IntroMark { public string id; public int c, f; }
     [Serializable] public class Upg { public int power, charge, magnet, slowmo, pocket; }
     [Serializable] public class AdsState { public int lastLv = -99; public float lastT; public string day = ""; public int nDay, autoDay; }
@@ -14,7 +15,8 @@ namespace CityBlast
     {
         public bool noAds, noAdsNew, starter, starterNew; public long starterT; public int sess;
         public List<string> txn = new List<string>(); public List<int> pk = new List<int>();
-        public List<string> waiting = new List<string>();   // U-129b / U-142: pending/late product ids persisted across restarts
+        public List<string> waiting = new List<string>();   // legacy U-129b waiting ids (migrated into waitingAt on read)
+        public List<PendingWait> waitingAt = new List<PendingWait>();   // U-147.2: pending/late product ids with timestamp (24h expiry)
         public AdsState ads = new AdsState(); public string foDay = ""; public int foN;
         public ClockState clock; public DailyState gift; public StreakState streak; public OfferState offer;   // U-132 / U-133
     }
