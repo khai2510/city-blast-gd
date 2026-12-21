@@ -20,6 +20,21 @@
 
 ---
 
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 16:39 (`U-117e` trả màu nền cũ + `U-117f` 3 phương án PreLevel A/B/C + `U-115b` 3 icon 3D Unity + GIF)
+
+## Đã hoàn thành trong lượt GO build (`3/3` mã U đúng trần; `0` đổi gameplay/vật lý/JSON/camera/economy/scene; `14/14` shader sạch; `0` lỗi Console; Save `958/958` exact; `GV_idx=7` `Phone 1080×1920`; đã thoát Play Mode)
+1. **Import & sửa lỗi compile `IconV5bStudio.cs` (`c8712978`, 5 phút đầu):** bỏ `catch` quanh `yield return` (`CS1626`), đổi `FindFirstObjectByType` → `FindAnyObjectByType` (`CS0618`), commit ngay `IconV5bStudio.cs.meta`.
+2. **`U-117e` (`0dd18fb0`, ưu tiên #1 Khai 15:1x):** trả 100 % màu nền màn chơi (`BackdropPropSprite.shader`, `HybridCasualToy.shader`, `CityBackdrop.cs`) về nguyên bản trước `eaa5f133` (`L19` cụm nhà/cây nền lệch L1 RGB chỉ `0.0001` từ `0.465`; dải trời `0.003`), giữ nguyên `_HeroRim` toà mục tiêu, `TntGlowHalo`, booster `64 pt` badge đỏ, dock `BLAST!` lớn & nhãn Home `3 px`. Hồi quy `L1–L5` `Phone 1080×1920` `5/5` khung PASS & `5/5` P+B WIN Đ1 (`90.37–99.38 %`); 3 ảnh so sánh 3 cột tại `unity/mac-shots/u117e-demo/`, báo cáo `reports/research-20261221-u117e.md`.
+3. **`U-117f` (`8a8887d3`, CHƯA thay vào game):** dựng 3 phương án Popup Trước màn bằng UI thật của game trên cả `L14 Hard` & `L30 Boss` (`1080×1920`, `0` sửa `Overlays.cs`/asset): **A** (Kem sáng + viền nổi Navy/Vàng), **B** (Xanh trời Home), **C** (Khung màu độ khó Tím/Đỏ tươi + ruột sáng), nâng ô booster `86×86` & ô khoá hiện hình booster mờ + ổ khoá mini + `"Lv.N"`. Ảnh ghép `unity/mac-shots/u117f-demo/compare-all-prelevel.jpg` (`566 KB`), báo cáo `reports/research-20261221-u117f.md`.
+4. **`U-115b` (`eb692ab4`):** chạy thật `IconV5bStudio` render 3D PhysX + `Fx` + logo Home chuẩn → xuất `12/12` PNG `8-bit RGB24` không alpha (`1024/180/120/60 px` × 3 phương án `v5b-1`/`v5b-2`/`v5b-3`) + `icon-v5b-anim.gif` (`1.53 MB`) vào `unity/.loop/run/store-u115/icons-v5b/`, giao `unity/mac-shots/u115b/compare.jpg` (`288 KB`) & `v5b-anim.gif` (`598 KB`), báo cáo `reports/research-20261221-u115b.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-117e` (và `U-83b` L28/L30 Claude dựng kế tiếp).
+- Ngay khi Claude giao `U-83b` (L28 + L30): chấm build theo chuẩn tạm review `U-83b` → **`U-45` chơi thử mù 3 trình độ L28/L30** (KHÔNG đọc JSON/spec trước!) → **`U-43` skin L28 + L30** → khép `U-77-L26-30` & `Curve Review Lô 6`.
+- Khi Khai chọn phương án `U-117f` (A/B/C) thì áp vào `Overlays.cs` + 9-slice; các việc tối ưu còn `ready` sau L30: `U-104b` + `U-105` + `U-38` + `U-90`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 15:55 (`wt-gemini`, đồng bộ sạch `cg-good-20261221-153511-1192-20523` & sửa kiểm toán 3D `IconV5bStudio.cs` cho `U-115b`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` xung đột với `ws-unity`)
