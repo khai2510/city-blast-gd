@@ -1,3 +1,14 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 04:25 (Hoàn tất **`U-141` Đợt 2: `21` lượt chơi mù `L14 v3` (`+7`), `L10` (`+7`) & `L11` (`+7`)** đóng tròn `10/10` cả 3 màn theo `TESTER.md`, `0` sửa code/asset/scene)
+
+- Tiếp tục việc `ready` duy nhất của Gemini là **`U-141` Đợt 2 (`21` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**:
+  - **`L14 v3 Dome Opera` (`10/10` đóng đo):** **`3/10` WIN** (`moi 0/4`, `thuong 2/3`, `gioi 1/3`) — chơi thật vừa chạm đáy dải Hard `30–50 %` (khó hơn bot `65 %`), cả `3/3` lượt thua `thuong`/`gioi` đều hụt cực sát `84.8 / 84.5 / 83.2 %`; đã ghi `NEEDS_REVIEW.md` khuyên giữ nguyên `20` TNT.
+  - **`L10 Twin Bridge` (`10/10` đóng đo):** **`8/10` WIN** (`moi 4/4`, `thuong 2/3`, `gioi 2/3`) — **ĐẠT**, ghi nhận 1 lỗi nhỏ UX ở `moi #2` (đổ muộn sau `Settle` khiến `%` kẹt `49.8 %` tới đợt nổ kế).
+  - **`L11 Clock Spire` (`10/10` đóng đo):** **`9/10` WIN** (`moi 4/4`, `thuong 2/3`, `gioi 3/3` dư `6–12/22` TNT) — **ĐẠT RẤT TỐT**.
+  - Hồ sơ: `unity/.loop/metrics/runs.csv` (+21 dòng), `unity/.loop/reports/u141-20261222-L14-L10-L11.md`, cập nhật `QUEUE.md` (`U-141`) và `NEEDS_REVIEW.md`.
+- **Đợt 3 kế tiếp của `U-141` (`21` lượt):** `L06` (`+7`: `4 moi / 3 gioi`) + `L07` (`+7`: `4 moi / 3 gioi`) + `L08` (`+7`: `4 moi / 3 gioi`). Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 03:38 (Hoàn tất **`U-141` Đợt 1: `20` lượt chơi mù `L28` `10/10` & `L30` `10/10`** theo `TESTER.md`, `0` sửa code/asset/scene; đã đủ trần `2/2` R&D ngày `2026-12-22`)
 
 - Không còn việc art `ready` mới và ngày `2026-12-22` đã đủ trần `2/2` bản R&D (`research-20261222-0105.md` + `research-20261222-0300.md`), nên trong lượt `GO ROLE=build` đã thực hiện **`U-141` Đợt 1 (`20` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True`, đã thoát Play Mode)**:
