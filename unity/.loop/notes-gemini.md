@@ -1,3 +1,42 @@
+# notes-gemini — cập nhật Solo ART Phiên 3 (2026-12-21 20:05, `wt-gemini` — xong đủ 6/6 mục của `art.md`, mọi commit C# đều `TYPECHECK OK`, **chưa kiểm trong Unity**)
+
+## Tóm tắt đã hoàn thành trong Phiên 3 (`0` Unity MCP, `0` đổi giá/xu/luật/logic, `0` đụng `Game.cs`/`Packages/`/`ProjectSettings/`, chưa đưa bố cục OOPS A/B vào game)
+1. **`U-131b` sửa màn thắng `Overlays.Cleared` (commit `584f312e`, `TYPECHECK OK`):**
+   - (a) Đo `preferredWidth` từng chữ + `spacing = 1.5f` kéo sát chữ `"CLEARED!"` thành 1 từ liền mạch (giữ nhịp đập từng chữ); hạ biên độ phóng đầu từ `2.35×` xuống `1.42×` (và `1.28×` cho dấu `!`) để `!` không bị to gấp đôi ở nhịp giữa.
+   - (b) Gom `coinStage` và `card` (`NEXT CHEST`) vào chung `bodyStack` (`VerticalLayoutGroup`, co gọn tự động khi `UI.Size.y < 740f`) để pill khen, đống xu, số `+N` và thẻ rương không bao giờ đè nhau ở cả màn thấp `667 pt` lẫn cao `956 pt`.
+   - (c) Bỏ hẳn 3 mặt công nhân tròn (`SpawnCrewToss`) lơ lửng trên cỏ và 2 cần cẩu mờ ở rìa.
+   - (d) Chuyển toàn bộ confetti đợt 1 + đợt 2 và pháo hoa về `backFxLayer` (nằm SAU tiêu đề, pill khen và đống xu) và bắn từ 2 mép trái/phải màn hình.
+2. **`U-125a` đưa rương thép 4 lớp vào game (commit `f8e51332`, `TYPECHECK OK`):**
+   - Thêm `SteelChestView` trong `UIKit.cs` ghép đúng 4 lớp `chest-steel-{glow,body,coins,lid}` (đóng / hé 4/5 rung nhẹ + phát sáng / 3 nấc chạm / bung mở; tôn trọng Reduce Motion).
+   - Gắn lên thẻ `NEXT CHEST` màn thắng (có ngôi sao bay từ xu vào mốc mới, chạm mốc `5/5` chạy cảnh mở rương giữa màn: nền tối, 3 lần chạm, tự mở sau `4 s`, nút `SKIP ›`, xu bay về ví — **chỉ diễn hình, không cộng `Save.D.coins` lần 2**).
+   - Gắn lên nút `CHEST` bên trái Home (rung nhẹ khi 4/5) và đổi `OnChestTap()` từ toast sang popup `LEVEL CHEST` kiểu v2 (rương 4 lớp, 5 mốc sao, `REWARD: +100 COINS`, nút `PLAY LEVEL N`).
+3. **`U-144` sửa Shop + Get More + thêm hình sản phẩm lớn kiểu A U-120b (commit `19c7cb2c`, `TYPECHECK OK`):**
+   - Thẻ Starter cao `132 px` + dòng mô tả 2 dòng có khoảng hở `≥ 9 px` trước pill `ENDS`.
+   - Ruy băng `SHOP` thu gọn `148×60` dịch trái `x = -46`, tách thoáng hoàn toàn khỏi ví xu.
+   - Thêm dải mờ `fadeTop`/`fadeBot` ở 2 mép cuộn Shop.
+   - Định dạng dấu phẩy `"N0"` cho `"1,450"` (Booster Bundle), giá booster, Rescue, GetMore, Piggy Bank.
+   - Piggy Bank ghi rõ `"Break it: get 2,850 coins"` (số thật khi đủ mở), nhãn `"FULL!"` chỉ khi `≥ 5,000`.
+   - Sinh `Assets/Resources/UI/ui-ic-no-ads.png` (+ `.meta`) biểu tượng màn hình video gạch chéo cho Remove Ads ở Shop và nút `NO ADS` Home (giữ khiên riêng cho nhà xanh).
+   - `Overlays.GetMore` thêm dòng công dụng (`b.line`) ngay dưới hình booster.
+   - Sinh `offer-starter-hero.png` (+ `.meta`) cho popup Starter Pack (`ShowOfferModal`) & thẻ Starter trong Shop, và `offer-rescue-hero.png` (+ `.meta`) cho banner Rescue Pack ở màn thua (`Overlays.Lose`, cao `112 px`).
+4. **`U-136(8)` trạng thái booster trước màn (commit `90b75515`, `TYPECHECK OK`):**
+   - Ô chưa chọn (đang có hàng) hiện thêm badge dấu `"+"` xanh lá ở góc dưới phải (bấm vào đổi thành dấu tick xanh + vòng vàng); ô khoá hiện hình booster mờ (`alpha 0.44`) kèm ổ khoá nhỏ `ic-lock` ở góc trên phải.
+5. **Xoá chấm xanh đậm lạ trên nền Shop `ui-shop-bg.png` (commit `d7175869`):**
+   - Xoá mượt chấm tròn `(279.5, 179.5, r=19.5 px)` góc trên trái `Assets/Resources/UI/ui-shop-bg.png` (`1320×2868`) theo đúng hướng sọc chéo (đã kiểm crop 600×600 sạch 100 %).
+6. **`U-131c` đợt 2 & đợt 3 (commits `15fd8bf5`, `62d352c2`, `TYPECHECK OK`):**
+   - **Đợt 2 (`Hud.cs` + `TntXray.shader`):** đập số TNT + nảy icon + chớp vàng khi đặt/gỡ bom; nút `BLAST!` bật sáng + tia quét `UISheenSweep` khi sẵn sàng; hào quang bung khi bấm/dùng booster + nảy badge kho; vạch `85 %` bật sáng + 6 sao nổ khi thanh % vượt mục tiêu; thêm biến toàn cục `_TntXraySuppress` trong `TntXray.shader` để `Hud.cs` ẩn sạch bóng xuyên khối TNT ngay khi bấm BLAST (không sửa `Game.cs`).
+   - **Đợt 3 (`UIKit.cs`, `Overlays.cs`, `Screens.cs`):** gắn `UIPressSpring` toàn cục trong `UI.Btn` (tự tránh xung đột scale với nút đang thở); pop-in `Motion.OutBack` + sheen + bob trên Lose / Offer / Daily / UnlockCard (+ confetti 2 mép sau `UnlockCard`); thay toast quà ngày che nút `LEVEL` bằng cảnh nhận quà `DailyGiftCeremonyRoutine` (`≤ 1.2 s`, chạm bỏ qua ngay, hộp bật giữa màn, `+N` to, xu bay về ví, chỉ diễn hình không cộng trùng, tôn trọng Reduce Motion).
+
+## Cần kiểm trong Unity (toàn bộ Phiên 3 đều **chưa kiểm trong Unity**)
+1. `refresh_unity` → kiểm Console `0` lỗi / `0` cảnh báo, xác nhận 3 sprite mới (`ui-ic-no-ads`, `offer-starter-hero`, `offer-rescue-hero`) và `ui-shop-bg` hiển thị nét không viền hồng/chấm xanh.
+2. **Màn thắng (`U-131b` + `U-125a`):** thắng ở màn thường (667 pt & 956 pt), L5 (`4/5 → 5/5`), và màn Hard/Boss → kiểm chữ `CLEARED!` sát liền & `!` không quá khổ; `+20` tách hẳn phía trên `NEXT CHEST`; không còn mặt tròn công nhân hay cần cẩu mờ; confetti nổ 2 mép phía sau chữ/pill/xu; sao bay vào mốc mới; ở `5/5` kiểm cảnh mở rương 3 lần chạm / tự mở 4 s / SKIP / Reduce Motion và xác nhận ví chỉ cộng `+100` đúng 1 lần.
+3. **Home (`U-125a` + `U-131c` đợt 3):** kiểm nút `CHEST` dùng rương thép 4 lớp (rung nhẹ ở 4/5), bấm mở popup v2 `LEVEL CHEST` và bấm `PLAY LEVEL N`; nhận Daily Gift kiểm cảnh nhận quà `≤ 1.2 s` bay xu về ví (không còn toast che nút `LEVEL`, chạm bỏ qua ngay, cộng đúng 1 lần).
+4. **PreLevel (`U-136(8)`):** mở L14 Hard → kiểm Ball chưa chọn có dấu `"+"` xanh ở góc dưới phải, chọn vào đổi sang vòng vàng + tick xanh; Net & Strike khoá hiện hình món mờ + ổ khoá nhỏ.
+5. **Shop & Offers (`U-144`):** kiểm nền Shop hết chấm xanh góc trên trái; ruy băng `SHOP` không chạm ví; Starter có khoảng hở `≥ 9 px` trên `ENDS`; mép cuộn mờ dần; Booster Bundle hiện `"1,450"`; Piggy ghi `"Break it: get 2,850 coins"` & `"FULL!"` chỉ ở 5,000; Remove Ads hiện màn hình video gạch chéo; popup Starter Pack & banner Rescue Pack màn thua hiện hình minh hoạ lớn rõ nét; popup Get More có 1 dòng công dụng dưới hình.
+6. **Gameplay (`U-131c` đợt 2):** vào L14 đặt TNT (nảy số + icon), bật BLAST (ẩn sạch bóng đỏ `TntXray` trên khói bụi lúc nổ), qua 85 % (vạch 85 % nổ sáng + sao), bấm booster (hào quang + nảy badge); kiểm `Reduce Motion` tĩnh gọn, `fps ≥ 55`, hồi quy L1–L5 không đổi.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-21 17:42 (`U-115c` 4 nền Icon v5 + `U-123` bỏ vòng sáng vàng TNT + `U-104b` tối ưu `CameraRig.Fit`)
 
 ## Đã hoàn thành trong lượt GO build (`3/3` mã U đúng trần; `0` đổi gameplay/vật lý/JSON/scene/economy; `0` `.meta` mới; `14/14` shader sạch; `0` lỗi / `0` cảnh báo Console; Save `958/958` byte khớp tuyệt đối; đã thoát Play Mode)
