@@ -61,6 +61,9 @@ namespace CityBlast.LevelEd
 
         // a quarter turn about axis ax (1 = upright) round the selection's centre. Links are computed on upright boxes (as the exporter
         // does), so a turned block stays an axis-aligned box: its sizes swap and its decor turns with it. Returns null or the reason.
+        // a round piece standing straight looks the same turned; the game stands arch discs up against the wall only while their q is untouched (CityBackdrop.FixWallArchDiscs)
+        static bool Upright(EdDecor k) { return (k.g == "cyl" || k.g == "icyl") && Math.Abs(k.s[0] - k.s[2]) < 1e-4 && Math.Abs(k.q[3]) > 0.99999; }
+
         public static string Rotate90(LevelDoc d, ICollection<int> sel, int ax)
         {
             var bs = d.blocks.Where(b => sel.Contains(b.uid)).ToList(); if (bs.Count == 0) return "Chưa chọn khối nào";
@@ -72,7 +75,7 @@ namespace CityBlast.LevelEd
             {
                 b.spawn = rot(b.spawn); b.p = rot(b.p); b.h = RotV(b.h, ax).Select(Math.Abs).ToArray();
                 b.q = RQ(MulQ(MulQ(Q, b.q), Qi));   // the file's q is the settled pose, a hair off upright
-                if (b.kd != null) b.kd = b.kd.Select(k => new EdDecor { g = k.g, color = k.color, s = k.s, o = RotV(k.o, ax).Select(R4).ToArray(), q = RQ(MulQ(Q, k.q)) }).ToList();
+                if (b.kd != null) b.kd = b.kd.Select(k => new EdDecor { g = k.g, color = k.color, s = k.s, o = RotV(k.o, ax).Select(R4).ToArray(), q = ax == 1 && Upright(k) ? k.q : RQ(MulQ(Q, k.q)) }).ToList();
             }
             for (int i = 0; i < d.plan.Count; i++) if (sel.Contains(d.plan[i].uid)) { var e = d.plan[i]; e.p = rot(e.p); d.plan[i] = e; }
             if (ax != 1) { double[] l2, h2; Bounds(bs, out l2, out h2); Move(d, sel, 0, lo[1] - l2[1], 0); }   // laid down: back onto the same floor

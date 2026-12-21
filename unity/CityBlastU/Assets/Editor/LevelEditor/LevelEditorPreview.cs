@@ -18,6 +18,8 @@ namespace CityBlast.LevelEd
         readonly List<KeyValuePair<Renderer, MaterialPropertyBlock>> tinted = new List<KeyValuePair<Renderer, MaterialPropertyBlock>>();
         public bool gameLook; public string why = "";
         public bool Alive { get { return host != null; } }
+        // Unity throws away materials made in code when it loads the scene again after Play, but keeps our hidden objects: everything would be pink
+        public bool Broken { get { return host != null && (lawn == null || sand == null); } }
 
         public static Vector3 U(double[] v) { return new Vector3((float)v[0], (float)v[1], -(float)v[2]); }   // file -> Unity
         public static double[] File(Vector3 v) { return new double[] { v.x, v.y, -v.z }; }
@@ -43,12 +45,13 @@ namespace CityBlast.LevelEd
                 foreach (var v in c.Values) { var o = v as UnityEngine.Object; if (o != null) UnityEngine.Object.DestroyImmediate(o); }
                 c.Clear();
             }
+            var root = typeof(Sim).GetField("root", F); if (root != null) { var r = root.GetValue(sim) as GameObject; root.SetValue(sim, null); if (r != null) UnityEngine.Object.DestroyImmediate(r); }   // else Sim.OnDestroy uses Destroy, an error outside Play
             UnityEngine.Object.DestroyImmediate(sim.gameObject); sim = null;
         }
 
         public void Rebuild(LevelDoc d)
         {
-            tinted.Clear(); go.Clear();
+            if (Broken) Clear(); tinted.Clear(); go.Clear();
             var L = LevelData.FromJson(d.Save(false, null));   // exactly what the game would load
             if (host == null) { Sweep(); host = new GameObject(RootName); MakeWorld(); }
             FreeSim(); if (level != null) UnityEngine.Object.DestroyImmediate(level);

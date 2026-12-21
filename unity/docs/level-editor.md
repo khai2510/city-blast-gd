@@ -1,7 +1,9 @@
 # City Blast Level Editor
 
 Công cụ sửa màn ngay trong Unity, không cần biết code. Mở bằng menu **City Blast > Level Editor**.
-(Ảnh minh hoạ chưa có, sẽ chụp khi mở tool trong Unity.)
+Cửa sổ **Scene** (bên trái) để nhìn và kéo, cửa sổ **Level Editor** (bên phải) để chọn và bấm.
+
+![Tab Toà nhà](img/ed-1-toa-nha.jpg)
 
 ## Làm nhanh trong 5 bước
 
@@ -11,7 +13,7 @@ Công cụ sửa màn ngay trong Unity, không cần biết code. Mở bằng me
 4. Tab **Chơi thử & Lưu**: bấm **Chơi thử**, rồi **Kiểm nhanh**.
 5. Ưng thì bấm **Dùng bản này**. Trước lúc đó game vẫn dùng màn cũ.
 
-Dấu trong danh sách: `● nháp` là có bản đang sửa dở, `✎` là màn đang dùng đã được sửa tay, `(mới)` là chưa vào game.
+Dấu trong danh sách: `●` là có bản đang sửa dở, `✎` là màn đang dùng đã được sửa tay, `(mới)` là chưa vào game.
 
 ## Chuột và phím trong Scene
 
@@ -35,13 +37,19 @@ Bước lưới và **Hít mặt khối** chỉnh ở thanh trên cùng.
 - **Nhà cần bảo vệ**: nhà xanh, làm hỏng là thua.
 - **Lưu mẫu**: cất toà đang chọn để dùng lại. Sau đó **Thả vào màn này** hoặc **Màn mới từ mẫu**.
 
+Có sẵn 11 mẫu lấy từ các màn hiện có. Kéo toà ra ngoài thì bãi cát tự nới theo.
+
 ## Tab Khối
+
+![Tab Khối](img/ed-2-khoi.jpg)
 
 - Bấm một loại khối rồi bấm vào chỗ đặt trong Scene, hoặc kéo thả. Giữ Shift để đặt liên tiếp.
 - Đặt lên một toà thì khối thuộc toà đó. Đặt xuống đất trống thì thành toà mới; cần đặt **Nền móng** trước, không thì khối bị báo lơ lửng.
 - Chọn một khối để sửa vị trí, cỡ, vật liệu, màu, trang trí. Khối lượng và liên kết tự tính lại.
 
 ## Tab Màn
+
+![Tab Màn](img/ed-3-man.jpg)
 
 - Số TNT, điểm để thắng, số đợt nổ, bậc khó (chỉ là nhãn), góc nhìn mở màn.
 - **Dễ hơn / Khó hơn**: mỗi lần bấm đổi một thứ nhìn thấy được và ghi rõ đã đổi gì. Không tăng độ bền ngầm.
@@ -50,8 +58,10 @@ Bước lưới và **Hít mặt khối** chỉnh ở thanh trên cùng.
 
 ## Tab Chơi thử & Lưu
 
+![Tab Chơi thử & Lưu](img/ed-4-choi-thu.jpg)
+
 - **Chơi thử**: chơi bản nháp trong game thật. Bấm nút Play lần nữa để về. Tiền và tiến độ được trả lại như cũ.
-- **Kiểm nhanh**: để yên 8 giây xem có tự đổ không, xem có nằm trong bãi cát không, rồi cho 3 kiểu bot chơi mỗi kiểu 3 lượt và báo % thắng. Chỉ có 9 lượt nên con số này để tham khảo.
+- **Kiểm nhanh** (dưới 1 phút): để yên 8 giây xem có tự đổ không, xem có nằm trong bãi cát không, rồi cho 3 kiểu bot chơi mỗi kiểu 3 lượt và báo % thắng. Chỉ có 9 lượt nên con số này để tham khảo.
 - **Xem khung điện thoại**: hình lúc mở màn trên iPhone.
 - **Dùng bản này**: đưa vào game. Bản cũ được sao lưu.
 - **Bản cũ của màn này**: bấm **Quay lại bản này** để lấy lại.

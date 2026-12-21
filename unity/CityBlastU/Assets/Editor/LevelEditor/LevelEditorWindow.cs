@@ -25,7 +25,13 @@ namespace CityBlast.LevelEd
         GUIStyle wrap;
 
         [MenuItem("City Blast/Level Editor")]
-        public static void Open() { var w = GetWindow<LevelEditorWindow>("Level Editor"); w.minSize = new Vector2(560, 480); w.Show(); }
+        public static void Open()
+        {
+            bool had = HasOpenInstances<LevelEditorWindow>(); var w = GetWindow<LevelEditorWindow>("Level Editor"); w.minSize = new Vector2(560, 480); w.Show(); if (had) return;
+            // first opening: the Scene on the left, this window beside it. Windows the user has docked stay where they are.
+            var sv = SceneView.lastActiveSceneView; if (sv == null) sv = GetWindow<SceneView>(); float k = EditorGUIUtility.pixelsPerPoint, W = Screen.currentResolution.width / k, H = Screen.currentResolution.height / k; if (W < 1000 || H < 600) return;
+            float side = Mathf.Clamp(W * 0.36f, 560, 700); if (!sv.docked) { sv.position = new Rect(8, 40, W - side - 24, H - 150); sv.Focus(); } if (!w.docked) w.position = new Rect(W - side - 8, 40, side, H - 150); w.Focus();
+        }
 
         void OnEnable()
         {
@@ -41,11 +47,13 @@ namespace CityBlast.LevelEd
             view.Clear(); if (state != null) { Undo.ClearUndo(state); DestroyImmediate(state); } if (phone != null) DestroyImmediate(phone);
         }
 
-        void OnPlay(PlayModeStateChange c) { if (c == PlayModeStateChange.ExitingEditMode) view.Clear(); if (c == PlayModeStateChange.EnteredEditMode) viewDirty = true; Repaint(); }
+        void OnPlay(PlayModeStateChange c) { if (c == PlayModeStateChange.ExitingEditMode) view.Clear(); if (c == PlayModeStateChange.EnteredEditMode) { viewDirty = true; if (LevelEditorPlay.JustRan) EditorApplication.delayCall += Front; } Repaint(); }
+        void Front() { LevelEditorPlay.JustRan = false; if (this == null) return; var sv = SceneView.lastActiveSceneView; if (sv != null) sv.Focus(); Focus(); }   // the Game window came to the front for the test
         void OnInspectorUpdate() { if (LevelEditorPlay.Mode != "") Repaint(); }
         void Update()
         {
-            if (!viewDirty || doc == null || EditorApplication.isPlayingOrWillChangePlaymode) return; viewDirty = false;
+            if (doc == null || EditorApplication.isPlayingOrWillChangePlaymode) return; if (view.Broken) { view.Clear(); viewDirty = true; }
+            if (!viewDirty) return; viewDirty = false;
             try { view.Rebuild(doc); TintIssues(); } catch (Exception e) { Debug.LogException(e); Say("Không dựng được hình: " + e.Message, true); }
             SceneView.RepaintAll(); Repaint();
         }
@@ -86,6 +94,7 @@ namespace CityBlast.LevelEd
 
         void Commit(LevelDoc d, string what)
         {
+            if (EdOps.PadOk(doc) && !EdOps.PadOk(d)) { EdOps.FitPad(d); what += ", bãi cát nới theo"; }
             Undo.IncrementCurrentGroup(); Undo.RegisterCompleteObjectUndo(state, what); state.rev = ++counter; snaps[counter] = d; doc = d; if (snaps.Count > 300) snaps.Remove(snaps.Keys.Min());
             int before = issues.Count; Refresh(); Changed(); SaveDraft(); log.Add(what); if (log.Count > 30) log.RemoveAt(0);
             if (issues.Count > before) Say(what + ". Có " + issues.Count + " chỗ sai (tô đỏ): " + issues[0].text, true); else Say(what + ".");
@@ -134,7 +143,7 @@ namespace CityBlast.LevelEd
             foreach (var r in rows)
             {
                 var c = GUI.backgroundColor; if (doc != null && r.slot == doc.Slot) GUI.backgroundColor = new Color(0.45f, 0.75f, 1f);
-                var t = "L" + r.slot + "  " + r.name + (r.draft ? "  ● nháp" : "") + (r.hand ? "  ✎" : "") + (r.game ? "" : "  (mới)");
+                var t = "L" + r.slot + "  " + r.name + (r.draft ? "  ●" : "") + (r.hand ? "  ✎" : "") + (r.game ? "" : "  (mới)");
                 using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode)) if (GUILayout.Button(t, EditorStyles.miniButton)) { GUI.backgroundColor = c; OpenLevel(r.slot); GUIUtility.ExitGUI(); }
                 GUI.backgroundColor = c;
             }
@@ -301,7 +310,7 @@ namespace CityBlast.LevelEd
             using (new EditorGUI.DisabledScope(doc.blocks.All(b => b.anchor || b.keep || b.prop))) using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button("▶ Chơi thử", GUILayout.Height(32))) { LevelEditorPlay.Start(doc, false, host); GUIUtility.ExitGUI(); }
-                if (GUILayout.Button("Kiểm nhanh (vài phút)", GUILayout.Height(32))) { LevelEditorPlay.Start(doc, true, host); GUIUtility.ExitGUI(); }
+                if (GUILayout.Button("Kiểm nhanh (dưới 1 phút)", GUILayout.Height(32))) { LevelEditorPlay.Start(doc, true, host); GUIUtility.ExitGUI(); }
                 if (GUILayout.Button("Xem khung điện thoại", GUILayout.Height(32))) TakePhone();
             }
             var res = LevelEditorPlay.Result(doc.Slot); if (res != "") { EditorGUILayout.HelpBox("Kết quả Kiểm nhanh gần nhất:\n" + res, MessageType.Info); if (phone == null && !ReferenceEquals(phoneTried, doc) && Event.current.type == EventType.Repaint && view.Alive) { phoneTried = doc; EditorApplication.delayCall += TakePhone; } }

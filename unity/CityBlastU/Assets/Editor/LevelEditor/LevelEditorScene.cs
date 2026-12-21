@@ -30,12 +30,17 @@ namespace CityBlast.LevelEd
             Handles.zTest = UnityEngine.Rendering.CompareFunction.Always; Handles.color = new Color(1f, 0.85f, 0.1f);
             if (wholeBuilding && sel.Count > 0)
                 foreach (var g in doc.blocks.Where(b => sel.Contains(b.uid)).GroupBy(b => buildings[b.uid])) { double[] lo, hi; EdOps.Bounds(g, out lo, out hi); Box(lo, hi, by); }
-            else foreach (var b in doc.blocks) if (sel.Contains(b.uid)) Handles.DrawWireCube(U(b.spawn) + by, new Vector3((float)b.h[0], (float)b.h[1], (float)b.h[2]) * 2);
+            else foreach (var b in doc.blocks) if (sel.Contains(b.uid)) Wire(U(b.spawn) + by, new Vector3((float)b.h[0], (float)b.h[1], (float)b.h[2]) * 2);
             Handles.color = new Color(1f, 0.15f, 0.1f); var at = doc.Map();
-            foreach (var i in issues.Take(60)) foreach (var u in new[] { i.a, i.b }) { EdBlock b; if (u >= 0 && at.TryGetValue(u, out b)) Handles.DrawWireCube(U(b.spawn) + (sel.Contains(u) ? by : Vector3.zero), new Vector3((float)b.h[0], (float)b.h[1], (float)b.h[2]) * 2.02f); }
+            foreach (var i in issues.Take(60)) foreach (var u in new[] { i.a, i.b }) { EdBlock b; if (u >= 0 && at.TryGetValue(u, out b)) Wire(U(b.spawn) + (sel.Contains(u) ? by : Vector3.zero), new Vector3((float)b.h[0], (float)b.h[1], (float)b.h[2]) * 2.02f); }
             if (boxing) { Handles.BeginGUI(); GUI.Box(Rct(down, Event.current.mousePosition), GUIContent.none, "SelectionRect"); Handles.EndGUI(); }
         }
-        static void Box(double[] lo, double[] hi, Vector3 by) { Handles.DrawWireCube(U(new[] { (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2 }) + by, new Vector3((float)(hi[0] - lo[0]), (float)(hi[1] - lo[1]), (float)(hi[2] - lo[2]))); }
+        static void Box(double[] lo, double[] hi, Vector3 by) { Wire(U(new[] { (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2 }) + by, new Vector3((float)(hi[0] - lo[0]), (float)(hi[1] - lo[1]), (float)(hi[2] - lo[2]))); }
+        static void Wire(Vector3 c, Vector3 size)   // DrawWireCube is one pixel wide: lost on a brick wall
+        {
+            var h = size / 2; for (int a = 0; a < 3; a++) for (int i = 0; i < 4; i++)
+                { var p = h; int b = (a + 1) % 3, d = (a + 2) % 3; if ((i & 1) != 0) p[b] = -p[b]; if ((i & 2) != 0) p[d] = -p[d]; var q = p; q[a] = -q[a]; Handles.DrawLine(c + p, c + q, 3f); }
+        }
         static Rect Rct(Vector2 a, Vector2 b) { return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y)); }
 
         EdBlock Pick(Vector2 m, out Vector3 at, out int ax, out int sign)
@@ -101,7 +106,7 @@ namespace CityBlast.LevelEd
         {
             Vector3 at; int ax, sg; var host = Pick(e.mousePosition, out at, out ax, out sg); if (at.x > 9000) return; var c = EdOps.PlaceOn(doc, it.h, LevelEditorPreview.File(at), host, ax, sg, Grid);
             if (it.anchor) { host = null; c[1] = -it.h[1]; }   // a foundation lies just under the ground, as in every level
-            if (e.type == EventType.Repaint) { Handles.zTest = UnityEngine.Rendering.CompareFunction.Always; Handles.color = new Color(0.3f, 1f, 0.4f); Handles.DrawWireCube(U(c), new Vector3((float)it.h[0], (float)it.h[1], (float)it.h[2]) * 2); }
+            if (e.type == EventType.Repaint) { Handles.zTest = UnityEngine.Rendering.CompareFunction.Always; Handles.color = new Color(0.3f, 1f, 0.4f); Wire(U(c), new Vector3((float)it.h[0], (float)it.h[1], (float)it.h[2]) * 2); }
             if (e.type == EventType.MouseMove) SceneView.RepaintAll();
             if (e.type == EventType.MouseDown && e.button == 0 && !e.alt) { Put(it, c, host); if (!e.shift) placing = null; GUIUtility.hotControl = id; e.Use(); }
             if (e.type == EventType.MouseUp && GUIUtility.hotControl == id) { GUIUtility.hotControl = 0; e.Use(); }

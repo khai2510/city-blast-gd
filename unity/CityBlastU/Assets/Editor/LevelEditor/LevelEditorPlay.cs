@@ -18,11 +18,12 @@ namespace CityBlast.LevelEd
         static string SaveBackup { get { return Path.Combine(Home, "run", "save-backup.txt"); } }
         static bool started; static double t0, tShow; static string err;
         public static string Mode { get { return SessionState.GetString(kMode, ""); } }
-        public static string Progress = "";
-        public static string Result(int slot) { return SessionState.GetInt(kFor, -1) == slot ? SessionState.GetString(kResult, "") : ""; }
+        public static string Progress = ""; public static bool JustRan;
+        public static string Result(int slot) { return SessionState.GetString(kResult + slot, ""); }
+        static string Key { get { return kResult + SessionState.GetInt(kFor, -1); } }   // one result per level
 
         public const string OLD = "(Màn đã sửa sau lần kiểm này)";
-        public static void Stale(int slot) { var r = Result(slot); if (r != "" && !r.StartsWith(OLD)) SessionState.SetString(kResult, OLD + "\n" + r); }
+        public static void Stale(int slot) { var r = Result(slot); if (r != "" && !r.StartsWith(OLD)) SessionState.SetString(kResult + slot, OLD + "\n" + r); }
 
         static LevelEditorPlay()
         {
@@ -42,8 +43,8 @@ namespace CityBlast.LevelEd
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             Directory.CreateDirectory(Path.GetDirectoryName(RunFile)); File.WriteAllText(RunFile, d.Save(false, null));
             RestoreSave(); File.WriteAllText(SaveBackup, PlayerPrefs.GetString(Save.Key, ""));
-            SessionState.SetString(kMode, check ? "check" : "play"); SessionState.SetInt(kSlot, playSlot); SessionState.SetInt(kFor, d.Slot); if (check) SessionState.SetString(kResult, "");
-            started = false; t0 = double.MaxValue; Progress = "Đang vào Play…"; Hook(); EditorApplication.EnterPlaymode();
+            SessionState.SetString(kMode, check ? "check" : "play"); SessionState.SetInt(kSlot, playSlot); SessionState.SetInt(kFor, d.Slot); if (check) SessionState.SetString(Key, "");
+            JustRan = true; started = false; t0 = double.MaxValue; Progress = "Đang vào Play…"; Hook(); EditorApplication.EnterPlaymode();
         }
 
         static void RestoreSave()
@@ -58,7 +59,7 @@ namespace CityBlast.LevelEd
             if (c == PlayModeStateChange.EnteredPlayMode) { started = false; t0 = EditorApplication.timeSinceStartup; }
             if (c == PlayModeStateChange.EnteredEditMode)
             {
-                if (Mode == "check" && SessionState.GetString(kResult, "") == "") SessionState.SetString(kResult, "Kiểm nhanh bị dừng giữa chừng, chưa có kết quả.");
+                if (Mode == "check" && SessionState.GetString(Key, "") == "") SessionState.SetString(Key, "Kiểm nhanh bị dừng giữa chừng, chưa có kết quả.");
                 SessionState.SetString(kMode, ""); LevelData.EditorDraft = null; CityBlast.Bench.BotBench.outDir = null; Progress = ""; RestoreSave();
             }
         }
@@ -83,7 +84,7 @@ namespace CityBlast.LevelEd
             Progress = "Đang kiểm: " + Regex.Match(s, "· ([^·\n]*) · done").Groups[1].Value;
         }
 
-        static void Finish(string r) { SessionState.SetString(kResult, r); Progress = ""; EditorApplication.isPaused = false; EditorApplication.ExitPlaymode(); }
+        static void Finish(string r) { SessionState.SetString(Key, r); Progress = ""; EditorApplication.isPaused = false; EditorApplication.ExitPlaymode(); }
 
         // BotBench's summary in plain Vietnamese
         static string Read(string s)
