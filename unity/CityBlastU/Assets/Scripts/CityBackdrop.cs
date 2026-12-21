@@ -118,14 +118,9 @@ namespace CityBlast
             if (skyTex != null) matSkyBand.mainTexture = skyTex;
             if (skySh != null)
             {
-                // U-117a: Rich sunlit coastal sky gradient + smooth azure aerial haze so far skyline recedes cleanly behind hero buildings
                 matSkyBand.SetFloat("_RepeatX", 6f);
-                matSkyBand.SetFloat("_HazeAmt", 0.58f);
-                matSkyBand.SetColor("_SkyTop", new Color32(0x14, 0x7A, 0xF5, 255));
-                matSkyBand.SetColor("_SkyMid", new Color32(0x38, 0xA8, 0xFF, 255));
-                matSkyBand.SetColor("_SkyHor", new Color32(0x4E, 0xB4, 0xFF, 255));
-                matSkyBand.SetColor("_GroundMist", new Color32(0x42, 0xBA, 0xDC, 255));
-                matSkyBand.SetColor("_Tint", new Color(0.56f, 0.84f, 1.00f, 1f));
+                matSkyBand.SetFloat("_HazeAmt", 0.24f);
+                matSkyBand.SetColor("_GroundMist", new Color32(0xAE, 0xD6, 0xC4, 255));
             }
             var horSh = Shader.Find("CityBlast/HorizonMeadow");
             if (horSh == null) horSh = Resources.Load<Shader>("Shaders/HorizonMeadow");
@@ -140,7 +135,6 @@ namespace CityBlast
                 ? new Material(padSh)
                 : MakeMat(new Color32(0xF0, 0xD2, 0x98, 255), "UI/tx-dirt", new Vector2(4f, 4f));
             if (sandTex != null) matSandPad.mainTexture = sandTex;
-            if (matSandPad.HasProperty("_Color")) matSandPad.SetColor("_Color", new Color(1.00f, 0.87f, 0.62f, 1f));
 
             // 3) Two-lane asphalt road + concrete sidewalk
             var roadTex = Resources.Load<Texture2D>("UI/tx-road");
@@ -171,24 +165,23 @@ namespace CityBlast
             matDarkPants = MakeMat(new Color32(0x2E, 0x3A, 0x52, 255), null, Vector2.one);
             matHelmetYel = MakeMat(new Color32(0xFF, 0xC6, 0x24, 255), null, Vector2.one);
             matHelmetWht = MakeMat(new Color32(0xF4, 0xF7, 0xFB, 255), null, Vector2.one);
-            matHouseTrim = MakeBackdropMat(new Color32(0xBC, 0xDC, 0xF2, 255), 26f, 118f, 0.64f, 0.32f);
-            matHousePlinth = MakeBackdropMat(new Color32(0x9E, 0xC4, 0xDC, 255), 26f, 118f, 0.64f, 0.32f);
-            matHouseDoor = MakeBackdropMat(new Color32(0x72, 0x82, 0x92, 255), 26f, 118f, 0.64f, 0.38f);
+            matHouseTrim = MakeMat(new Color32(0xF6, 0xF2, 0xE8, 255), null, Vector2.one);
+            matHousePlinth = MakeMat(new Color32(0xD2, 0xCB, 0xBE, 255), null, Vector2.one);
+            matHouseDoor = MakeMat(new Color32(0x88, 0x56, 0x34, 255), null, Vector2.one);
             var winSh = Shader.Find("CityBlast/WindowGlass");
             if (winSh == null) winSh = Resources.Load<Shader>("Shaders/WindowGlass");
             windowGlassShader = winSh;
             if (winSh != null)
             {
-                // U-117a: Soft misty sky-blue backdrop windows so background grids dissolve into atmospheric depth
-                matHouseWin = new Material(winSh) { color = new Color32(0x72, 0xAE, 0xD4, 255), enableInstancing = true };
+                matHouseWin = new Material(winSh) { color = new Color32(0x4A, 0x7A, 0x9C, 255), enableInstancing = true };
                 matHouseWin.SetFloat("_UseUV", 1f);
-                matHouseWin.SetFloat("_SheenStrength", 0.22f);
-                matHouseWin.SetFloat("_FresnelStrength", 0.20f);
-                matHouseWin.SetFloat("_SpecStrength", 0.16f);
+                matHouseWin.SetFloat("_SheenStrength", 0.56f);
+                matHouseWin.SetFloat("_FresnelStrength", 0.42f);
+                matHouseWin.SetFloat("_SpecStrength", 0.52f);
             }
             else
             {
-                matHouseWin = MakeBackdropMat(new Color32(0x72, 0xAE, 0xD4, 255), 26f, 118f, 0.64f, 0.32f);
+                matHouseWin = MakeMat(new Color32(0x5A, 0x86, 0xA8, 255), null, Vector2.one);
             }
 
             // 6) Safety Net booster 3D fence materials (web netMat #FF8A3D + postMat #2B2140, purely visual, zero colliders)
@@ -204,40 +197,37 @@ namespace CityBlast
             jacketMats.Add(MakeMat(new Color32(0x46, 0xB8, 0x6A, 255), null, Vector2.one)); // emerald vest
             jacketMats.Add(MakeMat(new Color32(0xFF, 0xB8, 0x2E, 255), null, Vector2.one)); // hi-vis amber
 
-            // U-117a: Cool sunlit atmospheric sky-hazed neighborhood (~32% desaturated + aerial blue depth haze) so warm hero buildings pop cleanly
-            houseWallMats.Add(MakeBackdropMat(new Color32(0x9E, 0xCE, 0xF0, 255), 24f, 110f, 0.70f, 0.32f)); // soft sky mist
-            houseWallMats.Add(MakeBackdropMat(new Color32(0xA8, 0xD2, 0xEC, 255), 24f, 110f, 0.70f, 0.32f)); // cool cream-sky mist
-            houseWallMats.Add(MakeBackdropMat(new Color32(0x90, 0xCA, 0xF0, 255), 24f, 110f, 0.70f, 0.32f)); // coastal sky plaster
-            houseWallMats.Add(MakeBackdropMat(new Color32(0x96, 0xD4, 0xD8, 255), 24f, 110f, 0.70f, 0.32f)); // misty aqua-sage
-            houseWallMats.Add(MakeBackdropMat(new Color32(0xA4, 0xD0, 0xEA, 255), 24f, 110f, 0.70f, 0.32f)); // airy pastel mist
+            // Clean sunlit hybrid-casual neighborhood tones (U-36b / U-117e: pre-U-117a backdrop palette restored)
+            houseWallMats.Add(MakeMat(new Color32(0xF5, 0xEC, 0xDC, 255), null, Vector2.one)); // warm cream
+            houseWallMats.Add(MakeMat(new Color32(0xF2, 0xDA, 0xC4, 255), null, Vector2.one)); // sunlit apricot
+            houseWallMats.Add(MakeMat(new Color32(0xDE, 0xE9, 0xF2, 255), null, Vector2.one)); // airy pastel sky
+            houseWallMats.Add(MakeMat(new Color32(0xE2, 0xEC, 0xDC, 255), null, Vector2.one)); // fresh sage plaster
+            houseWallMats.Add(MakeMat(new Color32(0xF6, 0xEA, 0xC8, 255), null, Vector2.one)); // warm butter stucco
 
-            houseRoofMats.Add(MakeBackdropMat(new Color32(0x7C, 0x86, 0xA8, 255), 24f, 110f, 0.72f, 0.36f)); // muted mauve-slate
-            houseRoofMats.Add(MakeBackdropMat(new Color32(0x4E, 0x8C, 0xC2, 255), 24f, 110f, 0.72f, 0.32f)); // soft coastal slate
-            houseRoofMats.Add(MakeBackdropMat(new Color32(0x52, 0xA2, 0xA8, 255), 24f, 110f, 0.72f, 0.34f)); // misty teal roof
-            houseRoofMats.Add(MakeBackdropMat(new Color32(0x6C, 0x8E, 0xB2, 255), 24f, 110f, 0.72f, 0.36f)); // soft blue-grey tile
+            houseRoofMats.Add(MakeMat(new Color32(0xC8, 0x62, 0x48, 255), null, Vector2.one)); // sunlit terracotta
+            houseRoofMats.Add(MakeMat(new Color32(0x5A, 0x74, 0x90, 255), null, Vector2.one)); // crisp slate blue
+            houseRoofMats.Add(MakeMat(new Color32(0x5E, 0x94, 0x72, 255), null, Vector2.one)); // coastal sage roof
+            houseRoofMats.Add(MakeMat(new Color32(0xA8, 0x74, 0x4A, 255), null, Vector2.one)); // warm cedar tile
 
-            houseAwningMats.Add(MakeBackdropMat(new Color32(0x88, 0x84, 0xA0, 255), 24f, 110f, 0.70f, 0.36f)); // muted coral-mist awning
-            houseAwningMats.Add(MakeBackdropMat(new Color32(0x4E, 0x9C, 0xC8, 255), 24f, 110f, 0.70f, 0.32f)); // soft sky-teal awning
-            houseAwningMats.Add(MakeBackdropMat(new Color32(0x88, 0xA0, 0xB4, 255), 24f, 110f, 0.70f, 0.36f)); // muted mist awning
+            houseAwningMats.Add(MakeMat(new Color32(0xD6, 0x5A, 0x48, 255), null, Vector2.one)); // coral cafe awning
+            houseAwningMats.Add(MakeMat(new Color32(0x4C, 0x92, 0xB2, 255), null, Vector2.one)); // sky-teal awning
+            houseAwningMats.Add(MakeMat(new Color32(0xE2, 0xA4, 0x3C, 255), null, Vector2.one)); // sunlit amber awning
 
-            // Deep atmospheric far-midground town tones receding seamlessly into coastal cerulean mist
-            farHouseWallMats.Add(MakeBackdropMat(new Color32(0x7A, 0xC0, 0xF2, 255), 18f, 102f, 0.82f, 0.36f)); // cerulean mist
-            farHouseWallMats.Add(MakeBackdropMat(new Color32(0x6E, 0xBA, 0xF5, 255), 18f, 102f, 0.82f, 0.36f)); // sunlit sky mist
-            farHouseWallMats.Add(MakeBackdropMat(new Color32(0x82, 0xC2, 0xEE, 255), 18f, 102f, 0.82f, 0.36f)); // soft horizon mist
-            farHouseRoofMats.Add(MakeBackdropMat(new Color32(0x5C, 0xA0, 0xD6, 255), 18f, 102f, 0.82f, 0.38f)); // misty blue roof
-            farHouseRoofMats.Add(MakeBackdropMat(new Color32(0x4E, 0x98, 0xD4, 255), 18f, 102f, 0.82f, 0.36f)); // hazy azure roof
-            farHouseRoofMats.Add(MakeBackdropMat(new Color32(0x56, 0xA6, 0xCA, 255), 18f, 102f, 0.82f, 0.36f)); // hazy aqua roof
+            // Softly sky-lifted far-midground town tones so distant blocks recede smoothly into skyline
+            farHouseWallMats.Add(MakeMat(new Color32(0xE4, 0xE6, 0xE0, 255), null, Vector2.one)); // sunlit mist cream
+            farHouseWallMats.Add(MakeMat(new Color32(0xD8, 0xE3, 0xEC, 255), null, Vector2.one)); // airy sky stucco
+            farHouseWallMats.Add(MakeMat(new Color32(0xE6, 0xDF, 0xD6, 255), null, Vector2.one)); // soft peach mist
+            farHouseRoofMats.Add(MakeMat(new Color32(0xAE, 0x7E, 0x72, 255), null, Vector2.one)); // soft terracotta
+            farHouseRoofMats.Add(MakeMat(new Color32(0x74, 0x8E, 0xA6, 255), null, Vector2.one)); // soft slate
+            farHouseRoofMats.Add(MakeMat(new Color32(0x76, 0x9E, 0x84, 255), null, Vector2.one)); // soft sage
 
-            // Refresh Lawn tiling & vibrant sunlit park green tint (framing the warm sandy lot cleanly)
+            // Refresh Lawn tiling slightly so wildflowers look lush and crisp at phone scale
             var lawnTr = transform.Find("Lawn");
             if (lawnTr != null)
             {
                 var mr = lawnTr.GetComponent<MeshRenderer>();
                 if (mr != null && mr.sharedMaterial != null)
-                {
                     mr.sharedMaterial.mainTextureScale = new Vector2(145f, 145f);
-                    mr.sharedMaterial.color = new Color32(0xE8, 0xFF, 0xDC, 255);
-                }
             }
 
             root = new GameObject("CityBackdrop");
@@ -1502,10 +1492,10 @@ namespace CityBlast
             float[] rs = { innerR, Mathf.Lerp(innerR, outerR, 0.24f), Mathf.Lerp(innerR, outerR, 0.58f), outerR };
             Color[] cs =
             {
-                new Color(0.36f, 0.78f, 0.34f, 0.00f),
-                new Color(0.38f, 0.78f, 0.56f, 0.62f),
-                new Color(0.36f, 0.76f, 0.84f, 0.90f),
-                new Color(0.38f, 0.76f, 0.98f, 0.99f),
+                new Color(0.51f, 0.74f, 0.44f, 0.00f),
+                new Color(0.55f, 0.77f, 0.50f, 0.52f),
+                new Color(0.62f, 0.80f, 0.64f, 0.86f),
+                new Color(0.69f, 0.84f, 0.77f, 0.98f),
             };
             int rings = rs.Length;
             var verts = new Vector3[rings * (segs + 1)];
@@ -4201,21 +4191,13 @@ namespace CityBlast
         Material MakeMat(Color c, string texPath, Vector2 tiling)
         {
             var m = new Material(matBase) { color = c, enableInstancing = true };
+            // U-117e: Keep backdrop materials on exact pre-U-117a shading (exclude hero-only rim/chroma boost, zero depth haze/desat)
+            if (m.HasProperty("_BackdropMode")) m.SetFloat("_BackdropMode", 1f);
             if (!string.IsNullOrEmpty(texPath))
             {
                 var tx = Resources.Load<Texture2D>(texPath);
                 if (tx != null) { m.mainTexture = tx; m.mainTextureScale = tiling; }
             }
-            return m;
-        }
-
-        // U-117a: Background neighborhood material with ~30% desaturation + smooth aerial depth haze (0 effect on hero buildings!)
-        Material MakeBackdropMat(Color c, float hazeStart, float hazeEnd, float hazeMax, float desat)
-        {
-            var m = MakeMat(c, null, Vector2.one);
-            if (m.HasProperty("_BackdropMode")) m.SetFloat("_BackdropMode", 1f);
-            if (m.HasProperty("_DepthHazeColor")) m.SetColor("_DepthHazeColor", new Color(0.28f, 0.71f, 1.00f, 1f));
-            if (m.HasProperty("_DepthHazeParams")) m.SetVector("_DepthHazeParams", new Vector4(hazeStart, hazeEnd, hazeMax, desat));
             return m;
         }
 
