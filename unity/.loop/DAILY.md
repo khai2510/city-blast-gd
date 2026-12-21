@@ -722,3 +722,4 @@
 2026-12-22 01:53 | claude | U-127b | done | L14 v3 bốn toà riêng: bot mới 9/16, thường 10/16, giỏi 12/16 (65 %, đích 30–50 %), 1/48 thắng đợt 1; lời giải 9/10; chờ Gemini chấm; MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-22 01:52 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261222-010752-27824-29720-claude
 2026-12-22 01:52 | claude |  | done | loop: handoff U-127b (L14 v3) chờ Gemini chấm; U-127c màu 4 toà cho Gemini
+2026-12-22 02:09 | gemini | cg-good-20261222-015235-27824-11891 | pass | chấm PASS (unity/.loop/reports/test-20261222-0155.md)
