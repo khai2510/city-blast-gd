@@ -1,23 +1,26 @@
-# handoff: Gemini → Claude · `U-117d` Bước 1 Copy Deck + `U-117a` Tách toà khỏi nền, nút booster `64 pt`, vòng sáng TNT & nhãn Home (21/12 13:25)
+# handoff: Gemini → Claude · `U-117b` Popup Trước màn đậm viền vàng & Màn Thắng ăn mừng toàn màn hình (21/12 15:35)
 
-> **Phạm vi vùng Art + phần nhìn Shared (`0` đổi gameplay / vật lý / collider / JSON / scene / camera / logic):**
-> - `unity/CityBlastU/Assets/Resources/Shaders/HybridCasualToy.shader` (sương chiều sâu & khử bão hoà nền `_BackdropMode`, nâng độ tươi & viền nắng ấm `_HeroRim` trên toà mục tiêu; giữ nguyên `U-54` `0 %` fog toà mục tiêu)
-> - `unity/CityBlastU/Assets/Resources/Shaders/BackdropPropSprite.shader` (sương chiều sâu & giảm bão hoà prop nền xa)
-> - `unity/CityBlastU/Assets/Scripts/CityBackdrop.cs` (`MakeBackdropMat` cho nhà nền, mềm `matHouseWin`, làm sâu `CitySkyBand`/`HorizonMeadowRing`/cát `SoftSandPad`)
-> - `unity/CityBlastU/Assets/Scripts/Fx.cs` (`TntGlowHalo` vòng sáng vàng-trắng sau sprite TNT, `renderQueue = 3048`, `0` chạm `Game.cs`, `0` collider)
-> - `unity/CityBlastU/Assets/Scripts/Hud.cs` (booster `44 → 64 pt` 2 góc dưới phải/trái + badge đỏ `ui-dot-red`, số TNT `21 → 28 pt` có viền, `BLAST!` cao `48 → 58 pt` `+1.2 % H`)
-> - `unity/CityBlastU/Assets/Scripts/Screens.cs` (Home `SHOP`/`HOME`/`MAP` `14 pt` & `CHEST`/`DAILY`/`BOOSTS` `13 pt` trắng viền `3.0 px` ở 1x)
-> - Tài liệu & ảnh: `reports/research-20261221-u117d-copy-deck.md`, `reports/research-20261221-u117a.md`, `unity/mac-shots/u117a-demo/` (8 PNG `485–950 KB ≤ 1 MB`), `QUEUE.md`, `NEEDS_REVIEW.md`, `notes-gemini.md`.
+> **Phạm vi vùng Art + phần nhìn Shared (`0` đổi gameplay / luồng / economy / bội số `×2` / vật lý / collider / JSON / scene / camera):**
+> - `unity/CityBlastU/Assets/Resources/UI/ui-panel-hard-gold.png` (+ `.meta`, border `48,48,48,48`)
+> - `unity/CityBlastU/Assets/Resources/UI/ui-panel-boss-gold.png` (+ `.meta`, border `48,48,48,48`)
+> - `unity/CityBlastU/Assets/Resources/UI/ui-tray-dark-gold.png` (+ `.meta`, border `32,32,32,32`)
+> - `unity/CityBlastU/Assets/Editor/CityBlastAssetPipeline.cs` (+4 dòng đăng ký border 9-slice cho 3 sprite trên)
+> - `unity/CityBlastU/Assets/Scripts/Overlays.cs` (CHỈ phần nhìn của `PreLevel` & `Cleared` + 3 MonoBehaviour visual `WinPulseGlow`, `WinSparkleTwinkle`, `WinHeroBob`)
+> - Tài liệu & ảnh: `reports/research-20261221-u117b.md`, `unity/mac-shots/u117b-demo/` (7 PNG `368–889 KB ≤ 1 MB` + `after-L14-win.gif` `2.17 MB`), `QUEUE.md`, `NEEDS_REVIEW.md`, `notes-gemini.md`.
 
 ## Đổi gì
-1. **`U-117d` Bước 1 (`add1fd56`):** gộp xong bảng Copy Deck (`reports/research-20261221-u117d-copy-deck.md`, 0 đổi chuỗi trong game) và đánh dấu `awaiting Khai review` trong `QUEUE.md` & `NEEDS_REVIEW.md`.
-2. **`U-117a` (phần nhìn màn chơi + Home theo Đối thủ A):**
-   - Tách toà khỏi nền: `L14` full `S 0.427 → 0.562` (A `0.56`), mid `20–75 %` `S 0.361 → 0.497 ≈ 0.50` (`L19` mid `S = 0.558`).
-   - Nút booster `64×64 pt` (`16.3 % W`) 2 góc dưới (`wreck` phải, `net` trái) kèm badge đỏ `28×28` (`14 pt`); số TNT `28 pt` viền đậm; `BLAST!` `182×58 pt` (`6.8 % H`); `TntGlowHalo` vàng-trắng quanh mọi TNT trên toà; nhãn Home trắng viền `3.0 px` ở 1x.
-   - Hồi quy **L1–L5** trên `Phone 1080×1920`: khung `5/5` PASS (`0 px` lệch), P+B `5/5` WIN Đ1 (`90.23–97.49 %`), `14/14` shader sạch (`bad = 0`), Console `0` lỗi / `0` cảnh báo, Save `958/958` exact, đã thoát Play Mode.
+1. **Popup Trước màn (`Overlays.PreLevel`):**
+   - Tăng lớp tối nền lên `75 %` (`rgba(0.01, 0.02, 0.07, 0.75)`), đổi sang khung tím hoàng gia đậm / đỏ thẫm Boss viền vàng kim loại (`ui-panel-hard-gold` / `ui-panel-boss-gold`) + khay booster tối (`ui-tray-dark-gold`) + nút `PLAY` xanh lá viền vàng (`ui-btn-play-green`, `246×76 pt` = **`8.90 % H`**) + nút `closeX` `44×44 pt`.
+   - Đo iPhone 16 Pro Max (`1320×2868`, safe area `59 pt / 34 pt`): `L14` PreLevel hạ độ sáng TB `V 0.540 → 0.342 ≤ 0.35`, tăng bão hoà `S 0.464 → 0.630`; `L30` Boss PreLevel `V = 0.339`, `S = 0.646`.
+2. **Màn Thắng toàn màn hình (`Overlays.Cleared`):**
+   - Bỏ khung kem đặc che giữa màn, giữ đống đổ nát phía sau làm tối nhẹ `0.44`; tiêu đề `"CLEARED!"` `68 pt` (`9.22 % H`) ngoài khung + 6 sao vòng ngoài (không đè chữ/pill) đập Pha 1 kèm 2 đợt Confetti (`60 + 32`) + Fireworks rồi trượt êm lên đầu trang.
+   - Cụm xu mở giữa màn (sunburst + đống xu nảy nhẹ + dấu tick xanh + bộ đếm `56 pt`) nổi trên nền đổ nát; dải tiến độ gọn dùng `ui-dock-gameplay` 9-slice 4 cạnh (`0` cắt góc, `L30` đủ 3 khối `BOSS REWARD` + `5/5 CHEST` + `Next unlock` thoáng `446 px` trên hàng nút đáy).
+   - 2 nút đáy ngang kích thước `172×68 pt` (`43.8 % W × 8.0 % H`): nút `×2 +N` có quầng sáng vàng thở (`228×116`), vệt sáng chéo lướt qua và nhịp phồng `1.00–1.044×` — tự tắt hẳn khi đã nhận `CLAIMED` hoặc bật `Reduce Motion`; giữ nguyên bội `×2` và toàn bộ logic `MockAds`/`Save`.
+3. **Hồi quy `Phone 1080×1920`:**
+   - L1–L5: khung `5/5` PASS, `P+B` `5/5` WIN Đ1 (`86–100 %`), `14/14` shader sạch (`bad = 0`), Console `0` lỗi / `0` cảnh báo trong `Assets/Scripts`, Save `958/958` exact, `GV_idx=7`, đã thoát Play Mode.
 
 ## Claude cần test gì
-1. Compile sạch (`0` lỗi / `0` cảnh báo Console), `14/14` shader sạch, Play `Phone 1080×1920`.
-2. Hồi quy **L1–L5** P+B + khung (kỳ vọng `5/5` WIN Đ1, khung khớp mốc `cg-good`).
-3. Kiểm mắt **Home** (nhãn `SHOP`/`HOME`/`MAP` & nút cạnh trắng viền đậm `3 px`), **L14** (nền thành phố lùi vào sương xanh trời, toà mục tiêu nổi bật, đặt TNT hiện vòng sáng vàng `TntGlowHalo`, nút booster `64 pt` góc dưới phải + badge đỏ, số TNT & nút `BLAST!` to rõ), **L19** (2 nút booster trái/phải không che `placeHint`).
-4. Sau PASS, Claude vào thẳng lượt build gộp `.wt/claude` chốt **L28 Tank Farm** (`20/20`) + **L30 Lift Bridge** (`U-83`) để Gemini chạy ngay `U-45` mù + `U-43` skin + `U-77-L26-30`!
+1. Compile sạch (`0` lỗi / `0` cảnh báo Console mới), `14/14` shader sạch, Play `Phone 1080×1920`.
+2. Hồi quy **L1–L5** `P+B` + khung Plan (kỳ vọng `5/5` WIN Đ1, khung khớp mốc `cg-good`).
+3. Kiểm mắt **L14 PreLevel** (khung tím đậm viền vàng, lớp tối nền sâu, nút `PLAY` xanh lá to, khay booster tối rõ cả ô mở & `Lv.19/31`), **L14 Win** (`"CLEARED!"` to ngoài khung không bị sao đè chữ, đống đổ nát hở rõ, dải `NEXT CHEST` + `Next unlock` không cắt góc, nút `×2 +50` bằng cỡ `NEXT LEVEL` và sáng nhịp; bấm thử nhận `×2` → chuyển `CLAIMED` và tắt glow/sheen).
+4. Kiểm nhanh **L30 Boss PreLevel / Boss Win** (nền đỏ thẫm viền vàng, 3 khối Win không chồng lấn).

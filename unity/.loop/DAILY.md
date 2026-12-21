@@ -661,3 +661,11 @@
 2026-12-21 13:30 | gemini | U-117a | done | unity: [U-117a] art: depth-hazed backdrop separation, 64pt boosters, TNT glow halos & 3px 
 2026-12-21 13:45 | claude | test eaa5f133 | pass | U-117a: compile sạch, L1–5 P+B 20/20 WIN Đ1 (TB 97.5–98.0), khung khớp, 55.6–59.7 fps; hướng màu nền chờ Khai xem; MCP cuối lượt ok (unity/.loop/reports/test-20261221-1330.md)
 2026-12-21 13:42 | claude | cg-good-20261221-133027-1192-23475 | pass | chấm PASS (unity/.loop/reports/test-20261221-1330.md)
+2026-12-21 14:25 | claude | U-83 | done | L30: T2 shove 8 → 20 hết mảnh Đ2 văng vào nhà xanh, Play solW 22/22 + P 10/10, headless 210/210; L28 5/5, L1–5 10/10; MCP cuối lượt ok
+2026-12-21 14:23 | claude | U-83 | done | unity: [U-83] handoff L30 + L28: report đo Unity, bench waves.cs đếm mảnh sát nhà 
+2026-12-21 15:13 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-1429.md), trả về cg-pre-20261221-134307-1192-6241
+2026-12-21 15:13 | relay | U-83 | blocked | FAIL 5 lần, chờ Khai review
+2026-12-21 15:34 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261221-151408-1192-16263-gemini
+2026-12-21 15:34 | gemini | U-117b | done | unity: [U-117b] art: dark gold PreLevel (V<=0.35), full-screen Win celebration, GIF & hand
+2026-12-21 15:45 | claude | test 9d30c698 | pass | U-117b: compile sạch, L1–5 P+B 10/10 WIN Đ1 (TB 95.6–100), khung khớp, 58–59 fps; popup L14/L30 + màn thắng + ×2 đúng; thiết kế chờ Khai xem; MCP cuối lượt ok (unity/.loop/reports/test-20261221-1535.md)
+2026-12-21 15:44 | claude | cg-good-20261221-153511-1192-20523 | pass | chấm PASS (unity/.loop/reports/test-20261221-1535.md)

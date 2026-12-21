@@ -34,10 +34,14 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt == "ui-panel-clean")
                 return new Vector4(44, 44, 44, 44);
 
+            if (fileNameNoExt == "ui-panel-hard-gold" || fileNameNoExt == "ui-panel-boss-gold")
+                return new Vector4(48, 48, 48, 48);
+
             if (fileNameNoExt == "ui-card-shop" || fileNameNoExt == "ui-card-shop-gold")
                 return new Vector4(36, 36, 36, 36);
 
             if (fileNameNoExt == "ui-sq-blue" || fileNameNoExt == "ui-btn-sq-navy" || fileNameNoExt == "ui-pill-ice"
+                || fileNameNoExt == "ui-tray-dark-gold"
                 || fileNameNoExt == "ui-tile-gold" || fileNameNoExt == "ui-tip-warm" || fileNameNoExt == "ui-dock-gameplay"
                 || fileNameNoExt == "ui-btn-green-rect" || fileNameNoExt == "ui-btn-gold-rect" || fileNameNoExt == "ui-btn-red-rect"
                 || fileNameNoExt == "ui-btn-red-dim" || fileNameNoExt == "ui-btn-plus" || fileNameNoExt == "ui-btn-danger-outline"
