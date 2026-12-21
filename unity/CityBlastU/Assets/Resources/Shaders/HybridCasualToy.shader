@@ -20,8 +20,6 @@ Shader "CityBlast/HybridCasualToy"
         _Crack ("Structural Crack Overlay", Range(0, 1)) = 0.0
         _StructTier ("Structural Durability Tier (0=Norm,1=Pier,2=Layer7,3=Hit7)", Range(0, 3)) = 0.0
         _BackdropMode ("Backdrop Mode (0=Hero, 1=Backdrop)", Range(0, 1)) = 0.0
-        _DepthHazeColor ("Backdrop Depth Haze Color", Color) = (0.28, 0.71, 1.00, 1)
-        _DepthHazeParams ("Backdrop Haze (Start, End, MaxAmt, Desat)", Vector) = (22.0, 108.0, 0.74, 0.34)
         _HeroRim ("Hero Sun Rim (Strength, Power, ChromaBoost, 0)", Vector) = (0.30, 2.4, 0.58, 0.0)
     }
 
@@ -63,8 +61,6 @@ Shader "CityBlast/HybridCasualToy"
             half _GradHeight;
             half _TexDesat;
             half _BackdropMode;
-            fixed4 _DepthHazeColor;
-            float4 _DepthHazeParams;
             float4 _HeroRim;
 
             UNITY_INSTANCING_BUFFER_START(Props)
@@ -166,14 +162,11 @@ Shader "CityBlast/HybridCasualToy"
                 float isBarrel = max(isBarrelIntact, isBarrelDmg);
                 float specialDmgDark = lerp(1.0, 0.78, max(isKeepDmg, isBarrelDmg));
 
-                // U-117a: Hybrid-casual vibrance lift on target blocks vs ~30% desaturation on background city so hero buildings pop at 393 px
+                // U-117a/U-117e: Hybrid-casual vibrance lift on hero target blocks; backdrop keeps exact pre-U-117a 1.09x vibrance (0 desat / 0 lift / 0 haze)
                 float luma = dot(albedo, fixed3(0.299, 0.587, 0.114));
                 float isHero = (1.0 - _BackdropMode) * blockMask;
-                float satBoost = 1.0 + (0.09 + _HeroRim.z) * isHero * (1.0 - isBarrel);
-                float satFactor = lerp(satBoost, 1.0 - _DepthHazeParams.w, _BackdropMode);
-                albedo = saturate(lerp(fixed3(luma, luma, luma), albedo, satFactor));
-                // Gently lift dark shadow contrast on distant backdrop houses so roofs/doors never compete with hero silhouettes
-                albedo = lerp(albedo, lerp(albedo, fixed3(0.68, 0.84, 0.96), 0.22), _BackdropMode);
+                float satBoost = 1.0 + (0.09 * blockMask + _HeroRim.z * isHero) * (1.0 - isBarrel);
+                albedo = saturate(lerp(fixed3(luma, luma, luma), albedo, satBoost));
 
                 // --- Special readability pass 1: Explosive Red Fuel Barrel (tank) ---
                 if (isBarrel > 0.5)
@@ -398,14 +391,6 @@ Shader "CityBlast/HybridCasualToy"
                 fixed3 heroRimCol = fixed3(1.00, 0.95, 0.80) * heroRimK;
 
                 fixed3 col = albedo * lightTerm * grad + _LightColor0.rgb * satin + _RimColor.rgb * keepFresnel + heroRimCol + albedo * keepGlow;
-
-                // U-117a: Smooth aerial depth haze ONLY on background city (_BackdropMode > 0.5), preserving U-54 0.0% fog on target buildings!
-                if (_BackdropMode > 0.5)
-                {
-                    float camDist = length(_WorldSpaceCameraPos - i.worldPos);
-                    float hazeT = smoothstep(_DepthHazeParams.x, _DepthHazeParams.y, camDist) * _DepthHazeParams.z;
-                    col = lerp(col, _DepthHazeColor.rgb, saturate(hazeT));
-                }
 
                 UNITY_APPLY_FOG(i.fogCoord, col);
                 return fixed4(col, 1.0);

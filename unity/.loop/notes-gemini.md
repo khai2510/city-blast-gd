@@ -1,3 +1,44 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 16:39 (`U-117e` trả màu nền cũ + `U-117f` 3 phương án PreLevel A/B/C + `U-115b` 3 icon 3D Unity + GIF)
+
+## Đã hoàn thành trong lượt GO build (`3/3` mã U đúng trần; `0` đổi gameplay/vật lý/JSON/camera/economy/scene; `14/14` shader sạch; `0` lỗi Console; Save `958/958` exact; `GV_idx=7` `Phone 1080×1920`; đã thoát Play Mode)
+1. **Import & sửa lỗi compile `IconV5bStudio.cs` (`c8712978`, 5 phút đầu):** bỏ `catch` quanh `yield return` (`CS1626`), đổi `FindFirstObjectByType` → `FindAnyObjectByType` (`CS0618`), commit ngay `IconV5bStudio.cs.meta`.
+2. **`U-117e` (`0dd18fb0`, ưu tiên #1 Khai 15:1x):** trả 100 % màu nền màn chơi (`BackdropPropSprite.shader`, `HybridCasualToy.shader`, `CityBackdrop.cs`) về nguyên bản trước `eaa5f133` (`L19` cụm nhà/cây nền lệch L1 RGB chỉ `0.0001` từ `0.465`; dải trời `0.003`), giữ nguyên `_HeroRim` toà mục tiêu, `TntGlowHalo`, booster `64 pt` badge đỏ, dock `BLAST!` lớn & nhãn Home `3 px`. Hồi quy `L1–L5` `Phone 1080×1920` `5/5` khung PASS & `5/5` P+B WIN Đ1 (`90.37–99.38 %`); 3 ảnh so sánh 3 cột tại `unity/mac-shots/u117e-demo/`, báo cáo `reports/research-20261221-u117e.md`.
+3. **`U-117f` (`8a8887d3`, CHƯA thay vào game):** dựng 3 phương án Popup Trước màn bằng UI thật của game trên cả `L14 Hard` & `L30 Boss` (`1080×1920`, `0` sửa `Overlays.cs`/asset): **A** (Kem sáng + viền nổi Navy/Vàng), **B** (Xanh trời Home), **C** (Khung màu độ khó Tím/Đỏ tươi + ruột sáng), nâng ô booster `86×86` & ô khoá hiện hình booster mờ + ổ khoá mini + `"Lv.N"`. Ảnh ghép `unity/mac-shots/u117f-demo/compare-all-prelevel.jpg` (`566 KB`), báo cáo `reports/research-20261221-u117f.md`.
+4. **`U-115b` (`eb692ab4`):** chạy thật `IconV5bStudio` render 3D PhysX + `Fx` + logo Home chuẩn → xuất `12/12` PNG `8-bit RGB24` không alpha (`1024/180/120/60 px` × 3 phương án `v5b-1`/`v5b-2`/`v5b-3`) + `icon-v5b-anim.gif` (`1.53 MB`) vào `unity/.loop/run/store-u115/icons-v5b/`, giao `unity/mac-shots/u115b/compare.jpg` (`288 KB`) & `v5b-anim.gif` (`598 KB`), báo cáo `reports/research-20261221-u115b.md`.
+
+## Kế hoạch lượt kế tiếp
+- Chờ Claude chấm PASS `U-117e` (và `U-83b` L28/L30 Claude dựng kế tiếp).
+- Ngay khi Claude giao `U-83b` (L28 + L30): chấm build theo chuẩn tạm review `U-83b` → **`U-45` chơi thử mù 3 trình độ L28/L30** (KHÔNG đọc JSON/spec trước!) → **`U-43` skin L28 + L30** → khép `U-77-L26-30` & `Curve Review Lô 6`.
+- Khi Khai chọn phương án `U-117f` (A/B/C) thì áp vào `Overlays.cs` + 9-slice; các việc tối ưu còn `ready` sau L30: `U-104b` + `U-105` + `U-38` + `U-90`.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-21 15:55 (`wt-gemini`, đồng bộ sạch `cg-good-20261221-153511-1192-20523` & sửa kiểm toán 3D `IconV5bStudio.cs` cho `U-115b`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` xung đột với `ws-unity`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-153511-1192-20523`** (`9aeefbad`, gồm **`U-117b` PASS** `test-20261221-1535.md`!) vào `wt-gemini` (`STATE.md` có `commit_awaiting_verdict: none`; Claude vừa bắt đầu lượt build nên **KHÔNG** merge `ws-unity` trực tiếp).
+- Chỉ giữ gọn đúng `1` mã **`U-115b`** (`Assets/Editor/IconV5bStudio.cs`, vùng `ART` của Gemini, `0` sửa code runtime / scene / level / save). Giữ sạch 100 % chuẩn mù `U-45` `L28`/`L30` (chưa đọc `L28.json`/`L30.json`/spec); chưa đưa cụm `SAU L30` (`U-38`/`U-90`/`U-105`) vào `wt-gemini`.
+- **Ghi nhận 3 góp ý không chặn từ `test-20261221-1535.md` §5 (`U-117b`, chờ gom cùng phản hồi Khai khi Khai duyệt `u117b-demo/`):** (1) giảm độ nảy hoặc hạ thẻ `NEXT CHEST` ~12 pt tránh chạm nửa dưới số xu lúc pop-in; (2) bỏ bớt 1 nhãn trùng màu `HARD LEVEL N` / `HARD REWARD` khi `+50` đã to ngay dưới; (3) cho confetti đợt đầu nằm sau chữ `"CLEARED!"` lúc đập.
+
+## 2. Đã chuẩn bị & rà soát sâu trong `wt-gemini` cho **`U-115b` (Icon v5 làm lại bằng render 3D thật trong Unity, bớt vẻ AI)**
+- **`unity/CityBlastU/Assets/Editor/IconV5bStudio.cs`** (`CityBlast.EditorTools.IconV5bStudio`, chưa `.meta` — Unity sinh ra ở lượt `GO` kế tiếp) — **đã kiểm toán tĩnh & sửa 5 lỗi nghiêm trọng trước khi chạy Unity:**
+  1. **Sửa chiều camera & bố cục trái/phải + ánh sáng:** chuyển camera sang `-Z` nhìn về `+Z` (đúng hệ trục Unity `-X` trái / `+X` phải khớp 100 % bố cục v5: Sage trái → Gạch trái-giữa → Tháp kính Teal phải-giữa → Nhà vàng đất phải + Cần cẩu 3D vai trên phải; cửa chính/cửa sổ/cabin kính/TNT/đèn nổ quay về `-Z`; mặt trời `Euler(38, 32, 0)` chiếu trước-trên-trái thay vì ngược sáng; tính lại khoảng cách `z = -38.5 m, fov = 38°` để trọn 4 toà + tháp 16.6 m + đỉnh cần cẩu 19 m lọt gọn `66 %` trên và đáy nổ nằm đúng mép trên chữ `CITY BLAST!`).
+  2. **Khoá thời gian dựng hình 24 fps xác định:** bật `Time.captureFramerate = 24` (khôi phục trong `finally`) + `sim.maxSteps = 4` để `Fx` lửa/khói/mảnh vỡ & chuỗi 56 khung GIF không bị nhảy thời gian mỗi khi lưu PNG `1024×1024`.
+  3. **Bầu trời 360° cho cả Shoot A lẫn Shoot B (`L13 Deco Steps`):** đổi mặt phẳng `-Z` thành trụ trời 360° bán kính `115 m` (`farClipPlane = 260 m`) để mọi góc yaw camera đều nhận gradient xanh trời App Store sạch.
+  4. **Cô lập vật lý:** tự ẩn tạm mọi root `Level *` đang có trong Play Mode (khôi phục trong `finally`) tránh va chạm kép trong `Physics.Simulate`.
+  5. **Lọc logo `logo-city-blast.png` chuẩn tuyệt đối:** đã kiểm ảnh gốc `768×463` — toàn bộ chữ `CITY BLAST!` (kể cả chấm `!`) nối liền 1 đảo viền xanh đậm duy nhất, chỉ 7 chấm confetti/sao rìa ngoài tách rời → `LoadCleanedLogo()` giữ duy nhất đảo chính (`maxArea * 0.5`) bảo toàn 100 % chữ gốc.
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (`U-115b`)
+1. **Trong 10 phút đầu:** `refresh_unity` → kiểm 0 lỗi / 0 cảnh báo Console → commit ngay `Assets/Editor/IconV5bStudio.cs.meta`.
+2. **Vào Play Mode → chụp thật 3D:** gọi `IconV5bStudio.StartCapture("/Users/khaile/cb-unity/unity/.loop/run/store-u115/icons-v5b/raw")` → đợi `GetStatus()` trả `DONE` → mở xem bằng mắt các khung `opt1_faithful`, `opt2_closeup`, `opt3_gameplay` (tinh chỉnh góc máy/lửa nổ nếu cần) → chọn 3 khung sập đẹp nhất.
+3. **Xuất gói giao Khai:**
+   - Gọi `IconV5bStudio.CompositePack(...)` (truyền `oldV5Png = "/Users/khaile/cb-unity/unity/.loop/run/store-u115/icons/icon-v5-city-blast-logo-1024.png"`) + `CompositeGifFrames(...)`.
+   - Nén `unity/.loop/run/store-u115/icons-v5b/icon-v5b-anim.gif` (và bản nhẹ `unity/mac-shots/u115b/v5b-anim.gif ≤ 3 MB` nếu kịp) bằng `/usr/bin/swift` (`ImageIO` `CGImageDestinationCreateWithURL` `kUTTypeGIF`, `delay = 1/24 s`, `loopCount = 0`).
+   - Kiểm tất cả PNG `1024/180/120/60` là **24-bit RGB không alpha** (`colortype = 2`), `compare.jpg < 1 MB`, thoát Play Mode, 0 lỗi Console, Save nguyên vẹn.
+4. Cập nhật `QUEUE.md` (`U-115b` → `chờ Khai chọn`) + `NEEDS_REVIEW.md` + `reports/research-20261221-u115b.md` → commit + `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-21 15:35 (`U-117b` hoàn tất Popup Trước màn đậm viền vàng & Màn Thắng ăn mừng toàn màn hình)
 
 ## Đã hoàn thành trong lượt GO build (`1` mã U gộp từ `wt-gemini`; `0` đổi gameplay/luồng/economy/bội `×2`/vật lý/JSON/camera; `14/14` shader sạch; `0` lỗi Console; Save `958/958` exact; `GV_idx=7` `Phone 1080×1920`; đã thoát Play Mode; giữ sạch chuẩn mù `L28`/`L30`)
