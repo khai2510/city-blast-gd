@@ -2195,3 +2195,9 @@
 6. Mục (5) của phiếu vẫn CHƯA làm, cần Unity: % phá sau 1 quả Ball (2 lần vung) ở L9, L14, L20, mỗi màn 1 lượt, ghi báo cáo; không đổi lực.
 7. Cập nhật QUEUE U-135 → awaiting test.
 - Việc khác của Claude không đổi so với PREP 121 (`U-127b` chờ Lead, `U-100d` ngoài vùng, `U-109`/`U-110` đã xong). `U-146`, `U-157`, `U-98` chờ Khai.
+
+## 2026-12-21 PREP (123): gộp tag tốt mới, không còn việc chuẩn bị được
+- `wt-claude` đi thẳng tới `cg-good-20261221-232949-27824-29176`, không xung đột; không còn commit code riêng chờ gộp. U-135 (6), (7) đã nằm trong tag.
+- Rà lại diff `47969d6a` (chỉ đọc mã): không thấy lỗi. `charges` không bị gỡ lẻ trong màn nên nhãn ×N không bị bỏ sót khi danh sách đổi.
+- Không có việc `ready` làm được: `U-127b` chờ Lead viết lại đề bài; `U-100d` chỉ sửa `ProjectSettings/`, chờ Lead/Khai làm tay; `U-83` blocked; `U-98`, `U-146`, `U-157` và lực Wrecking Ball chờ Khai (`NEEDS_REVIEW.md`).
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
