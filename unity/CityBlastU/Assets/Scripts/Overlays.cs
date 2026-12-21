@@ -408,6 +408,9 @@ namespace CityBlast
                 UI.Stretch(nStar.rectTransform, 4f, 4f, 4f, 4f);
                 notchImgs[ni] = ntBg;
             }
+            // U-125a: 4-layer painted steel & brass construction chest on Win strip
+            var chestView = SteelChestView.Create(chestWrap, 56f);
+            UI.Place(chestView.root, new Vector2(1, 0.5f), new Vector2(-2, -1), new Vector2(56, 56), new Vector2(1, 0.5f));
             // U-125b: false = the level before this win, true = after it (count, notches, title change together; a replayed level changes nothing)
             Action<bool> setChest = after =>
             {
@@ -421,6 +424,7 @@ namespace CityBlast
                     var st = notchImgs[i].transform.GetChild(0).GetComponent<UnityEngine.UI.Image>();
                     if (st != null) st.color = i < n ? Color.white : new Color(0.45f, 0.56f, 0.78f, 0.45f);
                 }
+                if (chestView != null) chestView.SetState(n, Economy.ChestEvery, openBurst: after && chestOpen && (Save.D.rm || skipAnim));
                 if (!after || chestReplay) return;
                 if (chestOpen) cLblLeft.text = "+" + Economy.ChestCoins + " CHEST UNLOCKED!";
                 else if (n == Economy.ChestEvery - 1) cLblLeft.text = "1 MORE TO OPEN!";
@@ -428,9 +432,6 @@ namespace CityBlast
                 cLblLeft.color = C.Hex("#FFD84D");
             };
             setChest(Save.D.rm);
-            var chestIc = UI.Img("chest", chestWrap, "ic-chest");
-            chestIc.type = UnityEngine.UI.Image.Type.Simple; chestIc.preserveAspect = true; chestIc.raycastTarget = false;
-            UI.Place(chestIc.rectTransform, new Vector2(1, 0.5f), new Vector2(-2, -2), new Vector2(54, 54), new Vector2(1, 0.5f));
 
             // U-132: Piggy Bank "+N" line on new level wins from L9 until full
             if (piggyAdd > 0)
@@ -565,7 +566,7 @@ namespace CityBlast
                 r, dim, targetDimA, backFxLayer, heroHeader, headerCg, letterRts, tierScale, headerSlamY, headerRestY,
                 p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, claimWrap, (RectTransform)nextBtn.transform,
                 cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet,
-                chestOpen, chestPay, chestIc.rectTransform, chestReplay || chestTo < 1 ? null : notchImgs[chestTo - 1].rectTransform, setChest,
+                chestOpen, chestPay, chestView, chestReplay || chestTo < 1 ? null : notchImgs[chestTo - 1].rectTransform, setChest,
                 isHard, isBoss, () => skipAnim));
             return r;
         }
@@ -637,7 +638,7 @@ namespace CityBlast
             RectTransform claimWrapRt, RectTransform nextBtnRt,
             UnityEngine.UI.Text cn, Func<int> getDisplayedTotal, int totalCoins,
             RectTransform walletRt, Action<int> addShownWallet,
-            bool chestOpen, int chestPay, RectTransform chestRt,
+            bool chestOpen, int chestPay, SteelChestView chestView,
             RectTransform newNotch, Action<bool> setChest,
             bool isHard, bool isBoss, Func<bool> isSkip)
         {
@@ -738,23 +739,178 @@ namespace CityBlast
 
             FlyCoinsDelta(r, coinHeroRt, walletRt, totalCoins, addShownWallet, isBoss ? 12 : isHard ? 10 : 8, 0.16f);
 
-            // U-125a / U-131b: Light up newly earned chest notch with star flash + chest jostle!
-            yield return new WaitForSecondsRealtime(0.42f);
+            // U-125a: Star flies from coin reward into the newly earned chest notch -> notch lights up & steel chest jostles!
+            yield return new WaitForSecondsRealtime(0.28f);
+            if (r == null) yield break;
+            if (newNotch != null && coinHeroRt != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                var star = UI.Img("flyChestStar", r, "ic-star");
+                star.type = UnityEngine.UI.Image.Type.Simple; star.preserveAspect = true; star.raycastTarget = false;
+                star.rectTransform.sizeDelta = new Vector2(26f, 26f);
+                var w0 = coinHeroRt.TransformPoint(coinHeroRt.rect.center);
+                var w1 = newNotch.TransformPoint(newNotch.rect.center);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(r, RectTransformUtility.WorldToScreenPoint(null, w0), null, out var sp0);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(r, RectTransformUtility.WorldToScreenPoint(null, w1), null, out var sp1);
+                var smid = (sp0 + sp1) * 0.5f + new Vector2(-36f, 34f);
+                yield return UI.Tween(0.28f, x =>
+                {
+                    if (star == null) return;
+                    float u = 1f - x;
+                    star.rectTransform.anchoredPosition = u * u * sp0 + 2f * u * x * smid + x * x * sp1;
+                    star.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.25f, 0.85f, x);
+                    star.rectTransform.localEulerAngles = new Vector3(0f, 0f, x * 240f);
+                });
+                if (star != null) UnityEngine.Object.Destroy(star.gameObject);
+            }
             if (r == null) yield break;
             if (setChest != null) setChest(true);
             if (newNotch != null)
             {
-                UI.Bump(newNotch, 1.28f, 0.22f);
-                if (chestRt != null) UI.Bump(chestRt, chestOpen ? 1.24f : 1.15f, 0.24f);
+                UI.Bump(newNotch, 1.32f, 0.22f);
+                if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.75f);
+                if (chestView != null)
+                {
+                    UI.Bump(chestView.root, chestOpen ? 1.24f : 1.16f, 0.24f);
+                    chestView.Shake(chestOpen ? 10f : 6f, 0.28f);
+                }
             }
 
+            // U-125a: 5/5 Interactive Chest Open Ceremony (visual-only; coins are ALREADY in Save.D.coins!)
             if (chestOpen && chestPay > 0)
             {
-                yield return new WaitForSecondsRealtime(0.32f);
+                yield return new WaitForSecondsRealtime(0.26f);
                 if (r == null) yield break;
-                if (chestRt != null) UI.Bump(chestRt, 1.32f, 0.28f);
-                if (AudioMan.I != null) AudioMan.I.Sfx("coin", 0.9f);
-                FlyCoinsDelta(r, chestRt, walletRt, chestPay, addShownWallet, 8, 0.05f);
+                yield return ChestOpenCeremonyRoutine(r, chestView, chestPay, walletRt, addShownWallet);
+            }
+        }
+
+        // U-125a: 5/5 interactive chest ceremony — chest to center, dark scrim, 3 taps (auto-opens after 4 s, skippable), coins fly to wallet (VISUAL ONLY, never mutates Save.D.coins!)
+        static IEnumerator ChestOpenCeremonyRoutine(RectTransform winRoot, SteelChestView cardChest, int chestPay, RectTransform walletRt, Action<int> addShownWallet)
+        {
+            if (winRoot == null) yield break;
+            if (Save.D.rm)
+            {
+                if (cardChest != null) cardChest.SetState(Economy.ChestEvery, Economy.ChestEvery, openBurst: true);
+                addShownWallet?.Invoke(chestPay);
+                yield break;
+            }
+
+            var modal = UI.Full("chestOpenCeremony", winRoot);
+            modal.SetAsLastSibling();
+            var scrim = UI.Blocker(modal, new Color(0.03f, 0.06f, 0.16f, 0f));
+            var col = UI.SafeColumn("col", modal, UI.MaxContentWidth);
+
+            var titleTxt = UI.Txt("title", col, "LEVEL CHEST!", 42, C.Hex("#FFE44D"), true, TextAnchor.MiddleCenter, C.Hex("#1A1038"), 6f);
+            if (titleTxt.GetComponent<CartoonOutline>() is CartoonOutline tOl) { tOl.thickness = 3.2f; tOl.shadowDrop = 2.4f; }
+            UI.Place(titleTxt.rectTransform, new Vector2(0.5f, 0.78f), Vector2.zero, new Vector2(320, 56));
+
+            var hero = SteelChestView.Create(col, 196f);
+            UI.Place(hero.root, new Vector2(0.5f, 0.54f), Vector2.zero, new Vector2(196f, 196f));
+            hero.SetState(Economy.ChestEvery, Economy.ChestEvery, openBurst: false, tapStage: 0);
+            hero.root.localScale = Vector3.zero;
+
+            var rewardTxt = UI.Txt("rew", col, "+" + chestPay + " COINS!", 44, C.Hex("#FFE042"), true, TextAnchor.MiddleCenter, C.Hex("#5E2D00"), 5.5f);
+            rewardTxt.font = UI.bodyBold;
+            if (rewardTxt.GetComponent<CartoonOutline>() is CartoonOutline rOl) { rOl.thickness = 3.2f; rOl.shadowDrop = 2.4f; }
+            UI.Place(rewardTxt.rectTransform, new Vector2(0.5f, 0.32f), Vector2.zero, new Vector2(300, 56));
+            rewardTxt.gameObject.SetActive(false);
+
+            var promptPill = UI.Img("promptPill", col, "ui-pill-hud-dark");
+            promptPill.raycastTarget = false;
+            UI.Place(promptPill.rectTransform, new Vector2(0.5f, 0.30f), Vector2.zero, new Vector2(236f, 38f));
+            var promptTxt = UI.Txt("t", promptPill.transform, "TAP TO OPEN!  (0 / 3)", 16, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
+            promptTxt.font = UI.bodyBold; UI.Stretch(promptTxt.rectTransform, 10f, 2f, 10f, 2f);
+
+            int taps = 0;
+            bool opened = false, skipAll = false, dismissAfterOpen = false;
+
+            // Tap anywhere on scrim to strike chest (or dismiss once opened)
+            var tapBtn = scrim.gameObject.AddComponent<UnityEngine.UI.Button>();
+            tapBtn.transition = Selectable.Transition.None;
+            tapBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            tapBtn.onClick.AddListener(() =>
+            {
+                if (!opened) taps++;
+                else dismissAfterOpen = true;
+            });
+
+            // Explicit Skip button in top-right so players can always skip immediately
+            var skipBtn = UI.Btn("skipChest", col, "ui-pill-dark-trans", "SKIP ›", 13, () => { skipAll = true; }, Color.white, Color.clear);
+            if (skipBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text skt) skt.font = UI.bodyBold;
+            UI.Place((RectTransform)skipBtn.transform, new Vector2(1f, 1f), new Vector2(-14f, -18f), new Vector2(74f, 32f), new Vector2(1f, 1f));
+
+            // Entrance pop
+            yield return UI.Tween(0.28f, x =>
+            {
+                if (scrim != null) scrim.color = new Color(0.03f, 0.06f, 0.16f, 0.80f * UI.OutCubic(x));
+                if (hero != null && hero.root != null) hero.root.localScale = Vector3.one * Motion.OutBack(x);
+            });
+
+            int lastHandledTap = 0;
+            float idleT = 0f;
+            while (modal != null && !skipAll && taps < 3 && idleT < 4.0f)
+            {
+                if (taps > lastHandledTap)
+                {
+                    lastHandledTap = taps;
+                    idleT = 0f;
+                    if (taps < 3)
+                    {
+                        hero.SetState(Economy.ChestEvery, Economy.ChestEvery, openBurst: false, tapStage: taps);
+                        hero.Shake(8f + taps * 4f, 0.24f);
+                        UI.Bump(hero.root, 1.14f + taps * 0.04f, 0.18f);
+                        if (promptTxt != null) promptTxt.text = "TAP TO OPEN!  (" + taps + " / 3)";
+                        if (AudioMan.I != null) AudioMan.I.Sfx("tap", 0.85f);
+                        Services.Haptics.Play(taps == 2 ? "upgrade" : "ui_tap");
+                    }
+                }
+                idleT += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (winRoot == null) yield break;
+
+            if (skipAll)
+            {
+                if (cardChest != null) cardChest.SetState(Economy.ChestEvery, Economy.ChestEvery, openBurst: true);
+                addShownWallet?.Invoke(chestPay);
+                if (modal != null) UnityEngine.Object.Destroy(modal.gameObject);
+                yield break;
+            }
+
+            // Burst open! (Tap 3/3 or 4 s auto-open)
+            opened = true;
+            if (hero != null)
+            {
+                hero.SetState(Economy.ChestEvery, Economy.ChestEvery, openBurst: true);
+                UI.Bump(hero.root, 1.24f, 0.26f);
+            }
+            if (cardChest != null) cardChest.SetState(Economy.ChestEvery, Economy.ChestEvery, openBurst: true);
+            if (promptPill != null) promptPill.gameObject.SetActive(false);
+            if (rewardTxt != null)
+            {
+                rewardTxt.gameObject.SetActive(true);
+                rewardTxt.rectTransform.localScale = Vector3.zero;
+                UI.Run(UI.Tween(0.26f, x => { if (rewardTxt != null) rewardTxt.rectTransform.localScale = Vector3.one * Motion.OutBack(x); }));
+            }
+            if (AudioMan.I != null) { AudioMan.I.Sfx("star", 0.9f); AudioMan.I.Sfx("coin", 0.95f); }
+            Services.Haptics.Play("win");
+            FlyCoinsDelta(winRoot, hero != null ? hero.root : null, walletRt, chestPay, addShownWallet, 10, 0.05f);
+
+            float waitDone = 0f;
+            while (modal != null && !dismissAfterOpen && waitDone < 1.15f)
+            {
+                waitDone += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (modal != null)
+            {
+                yield return UI.Tween(0.18f, x =>
+                {
+                    if (scrim != null) scrim.color = new Color(0.03f, 0.06f, 0.16f, 0.80f * (1f - x));
+                    if (col != null) col.localScale = Vector3.one * Mathf.Lerp(1f, 0.92f, x);
+                });
+                if (modal != null) UnityEngine.Object.Destroy(modal.gameObject);
             }
         }
 
