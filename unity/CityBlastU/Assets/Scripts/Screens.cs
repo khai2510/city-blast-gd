@@ -772,6 +772,7 @@ namespace CityBlast
                     int stShown = Streak.Shown(Save.D.shop.streak);
                     int stNext = Streak.NextChest(Save.D.shop.streak);
                     playStreakPill.gameObject.SetActive(stShown > 0);
+                    playWrap.anchoredPosition = new Vector2(0f, stShown > 0 ? 134f : 118f);   // U-149: the raised HOME tab (top at ~99) covered the lower half of the chip
                     if (stShown > 0)
                         playStreakTxt.text = stNext > 0 ? ("WIN STREAK " + stShown + " · CHEST AT " + stNext) : ("WIN STREAK " + stShown);
                 }
@@ -1226,7 +1227,7 @@ namespace CityBlast
                         var crt = cImg.rectTransform;
                         UI.Run(UI.Tween(0.36f, u =>
                         {
-                            if (crt == null) return;
+                            if (skip || crt == null) return;   // U-149: after a tap the wallet already shows the save; a coin landing in the same frame must not write its older number over it
                             float inv = 1f - u;
                             crt.anchoredPosition = inv * inv * start + 2f * inv * u * mid + u * u * p1;
                             crt.localScale = Vector3.one * Mathf.Lerp(1.05f, 0.68f, u);
