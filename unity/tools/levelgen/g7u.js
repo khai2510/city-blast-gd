@@ -510,7 +510,7 @@
     // U-83 (L12): P.open = an open ground storey (4 piers, no panels: a bell pavilion), P.bell = a bronze bell (decor) under its deck,
     // P.rc / P.rcD = roof colours, P.tw = wall colour (defaults = the old house)
     var sts = [];
-    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:P.nx || 2, nz:P.nz || 2, pw:0.9, mw:0.7, fl:f, split:P.split, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:P.tp || K4.brickD, td:P.tp || K4.brickD, tw:P.tw || K4.brick });
+    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:P.nx || 2, nz:P.nz || 2, pw:P.pw || 0.9, mw:0.7, fl:f, split:P.split, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:P.tp || K4.brickD, td:P.tp || K4.brickD, tw:P.tw || K4.brick });
       if(P.bell && f === 0 && st.decks.length){ var dk0 = st.decks[0];
         kd(dk0, "icyl", 0x5C3A22, 0, y + fh - 0.9, 0, 0.3, 1.0, 0.3); kd(dk0, "cone", 0x8C6A30, 0, y + fh - 2.2, 0, 2.0, 2.0, 2.0);
         kd(dk0, "icyl", 0xC49A3E, 0, y + fh - 3.25, 0, 2.2, 0.2, 2.2); }
@@ -1741,8 +1741,13 @@
     // brick columns (P.cs m each, material hp, no pierTnt), open arches between them (no wall panels hiding a pier). One TNT on a cluster
     // face kills the bricks within ~2.5 m (2 of 3 rows at cs 1.3); the back row stands: a thick pier visibly takes a second TNT.
     var cl = P.cl || 0, cs = P.cs || 1.3, inner = [], ca, cb2;
-    if(cl) [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(c){ for(ca = 0; ca < cl; ca++) for(cb2 = 0; cb2 < cl; cb2++){ if(!ca && !cb2) continue;
+    if(cl) (P.clo || [[1, 1], [1, -1], [-1, 1], [-1, -1]]).forEach(function(c, ci){ var nc = P.clc ? P.clc[ci] : cl;   // U-127b: P.clc = bricks per side of each corner cluster (visibly thick or thin)
+      for(ca = 0; ca < nc; ca++) for(cb2 = 0; cb2 < nc; cb2++){ if(!ca && !cb2) continue;
       inner.push([c[0]*(hx - (cs - 0.02)/2 - ca*cs), c[1]*(hz - (cs - 0.02)/2 - cb2*cs), cs - 0.02]); } });
+    // U-127b: P.xw = the x+ arch is bricked up solid, P.xw bricks deep, between the two x+ clusters (the strong side: you see a full wall)
+    if(cl && P.xw){ var nOf = function(sx, sz){ var o = P.clo || [[1, 1], [1, -1], [-1, 1], [-1, -1]]; for(var q = 0; q < 4; q++) if(o[q][0] === sx && o[q][1] === sz) return P.clc ? P.clc[q] : cl; };
+      var za = -(hz - nOf(1, -1)*cs), zb = hz - nOf(1, 1)*cs, nz2 = Math.floor((zb - za)/cs + 0.01), pz2 = (zb - za)/nz2;
+      for(ca = 0; ca < P.xw; ca++) for(cb2 = 0; cb2 < nz2; cb2++) inner.push([hx - (cs - 0.02)/2 - ca*cs, za + (cb2 + 0.5)*pz2, cs - 0.02]); }
     var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hz, nx:cl ? 2 : 3, nz:cl ? 2 : 3, pw:cl ? cs - 0.02 : (P.pw || 1.6), mw:P.mw || 1.4, fl:0, MT:api.mat("brick"), deck:"mdB",
       skin:cl ? "open" : "wall", mat:"brick", wall:"bkw", inner:inner, split:[2, 2], dk:0.5, tp:K14.pier, td:K14.pierD, tw:K14.cream });
     g.piers.forEach(function(p){ kd(p, "box", K14.whiteD, p.spawn.x, 0.5, p.spawn.z, 2*p.half[0] + (cl ? 0.04 : 0.3), 1.0, 2*p.half[2] + (cl ? 0.04 : 0.3));   // plinth

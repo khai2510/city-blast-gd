@@ -62,6 +62,10 @@ namespace CityBlast.Bench
         // same LevelData in App's cache so PlayLevel (opening camera) shows it. Stop() resets it.
         public static string levelRes = null; public static int levelResSlot = 0;
 
+        // U-127b: true = BlindRun also logs, per wave, what was tapped (building:height in m) and the standing ground columns of the hero
+        // per plan quarter (Unity x, z signs). Only the log text changes, never a tap.
+        public static bool detail = false;
+
         static GameObject simGo; static Sim sim;
         static GameObject camGo; static Camera cam;   // = view 0 (the opening camera)
         // U-93: the four quarter-turn views. 0 = opening, 1 = +90 deg, 2 = 180 deg, 3 = -90 deg (yaw about the look point).
@@ -744,6 +748,16 @@ namespace CityBlast.Bench
             return best;
         }
 
+        static string Detail(List<Mem> want)
+        {
+            string taps = string.Join(",", want.GroupBy(m => m.m.d.bid + ":" + Mathf.RoundToInt(m.m.spawn.y) + (m.m.spawn.y < 5f ? "(" + Mathf.RoundToInt(m.m.spawn.x) + " " + Mathf.RoundToInt(m.m.spawn.z) + ")" : "")).Select(g => g.Key + (g.Count() > 1 ? "x" + g.Count() : "")).ToArray());
+            var all = sim.blocks.Where(b => Tgt(b)).ToList(); if (all.Count == 0) return "";
+            string hero = all.OrderByDescending(b => b.spawn.y + b.half.y).First().d.bid;
+            var foot = all.Where(b => b.d.bid == hero && b.spawn.y - b.half.y < 0.5f).ToList();
+            System.Func<int, int, string> q = (sx, sz) => { var l = foot.Where(b => b.spawn.x * sx > 0 && b.spawn.z * sz > 0).ToList(); return l.Count(b => !b.dead && sim.Standing(b)) + "/" + l.Count; };
+            return "{" + taps + " | ++" + q(1, 1) + " +-" + q(1, -1) + " -+" + q(-1, 1) + " --" + q(-1, -1) + "}";
+        }
+
         static IEnumerator BlindRun(Lv lv, string prof, int seed, RunRes r)
         {
             rs = 7919L * (lv.idx + 1) + 104729L * seed + (prof == "moi" ? 3 : prof == "thuong" ? 4 : 5); rs %= 2147483647; for (int q = 0; q < 3; q++) Rnd();
@@ -815,7 +829,7 @@ namespace CityBlast.Bench
                 taps += placed;
                 if (placed == 0) { if (++stuck > 2) { code = "stuck"; break; } continue; }
                 var e = FireWave(w); while (e.MoveNext()) yield return null;
-                log.Add(placed + "v" + view + "=" + Mathf.RoundToInt(w.pct * 100));
+                log.Add(placed + "v" + view + "=" + Mathf.RoundToInt(w.pct * 100) + (detail ? Detail(want) : ""));
                 if (wi == 0) w1 = w.pct;
                 wi++;
                 // Game.WaveEnd
