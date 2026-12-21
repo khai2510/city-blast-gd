@@ -177,11 +177,7 @@ namespace CityBlast
         readonly MaterialPropertyBlock[] bucketMpbs = new MaterialPropertyBlock[ShapeCount];
 
         ParticleSystem core, fire, ring, groundRing, smoke, dust, sparks, embers, glints, scorch, motes;
-        Texture2D softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, emberTex, scorchTex, tntHaloTex;
-        Material tntHaloMat;
-        readonly List<GameObject> sceneRootBuf = new List<GameObject>(32);
-        readonly List<Transform> tntHalos = new List<Transform>(32);
-        static readonly Vector3 TntHaloBaseScale = new Vector3(1.96f, 1.66f, 1f);
+        Texture2D softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, emberTex, scorchTex;
         Light blastLight;
         float lightIntensity;
         int scorchN;
@@ -251,13 +247,6 @@ namespace CityBlast
             glintTex = MakeGlintTex(64);
             emberTex = MakeEmberTex(64);
             scorchTex = MakeScorchTex(128);
-            tntHaloTex = MakeTntHaloTex(128);
-            var haloSh = Shader.Find("Sprites/Default");
-            if (haloSh != null && tntHaloTex != null)
-            {
-                tntHaloMat = new Material(haloSh) { mainTexture = tntHaloTex, color = Color.white };
-                tntHaloMat.renderQueue = 3048; // sits cleanly behind TNT art (3050) & ghost (3049), over blast ring (3000)
-            }
 
             var fireMat = MakeCustomMat("CityBlast/BlastFireball", "BlastFireball", fireFlipTex, additiveFallback: false);
             var smokeMat = MakeCustomMat("CityBlast/BlastSmoke", "BlastSmoke", puffAtlasTex, additiveFallback: false);
@@ -603,20 +592,6 @@ namespace CityBlast
 
         void LateUpdate()
         {
-            // U-117a: Gently pulse bright golden target rings behind placed TNT markers (0 physics/collider impact)
-            if (tntHalos.Count > 0)
-            {
-                bool rm = Save.D != null && Save.D.rm;
-                float pulse = rm ? 1f : (1f + 0.08f * Mathf.Sin(Time.unscaledTime * 5.2f));
-                Vector3 sc = new Vector3(TntHaloBaseScale.x * pulse, TntHaloBaseScale.y * pulse, 1f);
-                for (int i = tntHalos.Count - 1; i >= 0; i--)
-                {
-                    var h = tntHalos[i];
-                    if (h == null) { tntHalos.RemoveAt(i); continue; }
-                    h.localScale = sc;
-                }
-            }
-
             if (debrisMat == null || activeDebrisCount == 0) return;
             for (int s = 0; s < ShapeCount; s++) bucketCounts[s] = 0;
 
@@ -1385,7 +1360,6 @@ namespace CityBlast
 
         public void PlaceRing(Vector3 pos, float radius)
         {
-            AttachTntMarkerHalos();
             Emit(ring, pos, Vector3.zero, radius * 1.15f, 0.34f, new Color(FireGold.r, FireGold.g, FireGold.b, 0.72f));
             Emit(groundRing, new Vector3(pos.x, Mathf.Max(0.06f, pos.y - 0.1f), pos.z), Vector3.zero, radius * 1.85f, 0.40f, new Color(FireOrange.r, FireOrange.g, FireOrange.b, 0.52f));
             for (int i = 0; i < N(6); i++)
@@ -1393,69 +1367,6 @@ namespace CityBlast
                 var d = Random.onUnitSphere; d.y = Mathf.Abs(d.y) + 0.3f;
                 Emit(sparks, pos, d.normalized * Random.Range(3f, 6.5f), Random.Range(0.12f, 0.2f), Random.Range(0.22f, 0.34f), FireGold);
             }
-        }
-
-        // U-117a: Attach purely visual glowing golden target ring behind each placed TNT marker so charges pop clearly at 393 px
-        void AttachTntMarkerHalos()
-        {
-            if (tntHaloMat == null) return;
-            sceneRootBuf.Clear();
-            // Game spawns TNT in the active scene (while Fx lives in DontDestroyOnLoad), so scan ActiveScene roots
-            var actScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
-            if (actScene.IsValid()) actScene.GetRootGameObjects(sceneRootBuf);
-            for (int i = 0; i < sceneRootBuf.Count; i++)
-            {
-                var go = sceneRootBuf[i];
-                if (go == null || !go.activeInHierarchy || go.name != "TNT") continue;
-                var art = go.transform.Find("art");
-                if (art == null || art.Find("TntGlowHalo") != null) continue;
-                var hq = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                hq.name = "TntGlowHalo";
-                DestroyImmediate(hq.GetComponent<Collider>());
-                var ht = hq.transform;
-                ht.SetParent(art, false);
-                // Pull -0.002 toward camera so building wall never clips halo; renderQueue 3048 < 3050 keeps TNT sprite cleanly on top
-                ht.localPosition = new Vector3(0f, 0f, -0.002f);
-                ht.localRotation = Quaternion.identity;
-                ht.localScale = TntHaloBaseScale;
-                var mr = hq.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = tntHaloMat;
-                mr.shadowCastingMode = ShadowCastingMode.Off;
-                mr.receiveShadows = false;
-                mr.lightProbeUsage = LightProbeUsage.Off;
-                mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
-                tntHalos.Add(ht);
-            }
-        }
-
-        static Texture2D MakeTntHaloTex(int n)
-        {
-            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            var px = new Color[n * n];
-            float half = (n - 1) * 0.5f;
-            for (int y = 0; y < n; y++)
-            {
-                for (int x = 0; x < n; x++)
-                {
-                    float dx = (x - half) / half;
-                    float dy = (y - half) / half;
-                    float r = Mathf.Sqrt(dx * dx + dy * dy);
-                    // Warm golden spotlight backing + crisp luminous target ring so placed TNT pops ~1.5x over dark brick & cream stone
-                    float coreGlow = Mathf.Pow(Mathf.Clamp01(1f - r / 0.90f), 1.6f) * 0.44f;
-                    float ringOuter = Mathf.Exp(-Mathf.Pow((r - 0.78f) / 0.105f, 2f)) * 0.94f;
-                    float ringHot = Mathf.Exp(-Mathf.Pow((r - 0.78f) / 0.048f, 2f)) * 1.00f;
-                    float edgeT = Mathf.Clamp01((r - 0.90f) / 0.09f);
-                    float edgeFade = 1f - edgeT * edgeT * (3f - 2f * edgeT);
-                    float a = Mathf.Clamp01(coreGlow + ringOuter) * edgeFade;
-                    Color col = Color.Lerp(new Color(1.00f, 0.50f, 0.08f, 1f), new Color(1.00f, 0.90f, 0.28f, 1f), Mathf.Clamp01(ringOuter * 0.90f));
-                    col = Color.Lerp(col, new Color(1.00f, 1.00f, 0.92f, 1f), Mathf.Clamp01(ringHot));
-                    col.a = a;
-                    px[y * n + x] = col;
-                }
-            }
-            t.SetPixels(px);
-            t.Apply(false, false);
-            return t;
         }
 
         public void Blast(Vector3 o, float R, int waveN, Color smokeTint)
@@ -1928,7 +1839,6 @@ namespace CityBlast
             breakWinN = 0;
             windowGlassWinN = 0;
             windowBlocks.Clear();
-            tntHalos.Clear();
             landPts.Clear();
             landThudT = -9f;
             lightIntensity = 0f;
@@ -1941,12 +1851,11 @@ namespace CityBlast
         void OnDestroy()
         {
             if (I == this) I = null;
-            foreach (var tex in new[] { softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, emberTex, scorchTex, tntHaloTex })
+            foreach (var tex in new[] { softTex, fireFlipTex, puffAtlasTex, ringTex, glintTex, emberTex, scorchTex })
                 if (tex != null) Destroy(tex);
             for (int s = 0; s < ShapeCount; s++)
                 if (debrisMeshes[s] != null) Destroy(debrisMeshes[s]);
             if (debrisMat != null) Destroy(debrisMat);
-            if (tntHaloMat != null) Destroy(tntHaloMat);
         }
     }
 }
