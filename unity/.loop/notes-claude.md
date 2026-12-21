@@ -2040,3 +2040,37 @@
 - U-103 đạt; U-94a đạt; U-104: clone nhanh hơn 1–4 ms decor, tổng vẫn 120–174 ms. Thủ phạm: `CameraRig.SolvePivotAndDist` (→ `U-104b`) và settle.
 - **Bẫy:** `Sim.subSteps` = 4, nên 1 `Step` = 4 lần `Simulate`. Settle 60 bước = 240 lần mô phỏng thật; đã thử bỏ vòng đọc vận tốc lúc settle: không nhanh hơn, đã trả lại.
 - **Bẫy bench:** `FindFirstObjectByType<Game>` ngay sau `PlayLevel` có thể trả Game cũ (Destroy cuối khung hình) → `load.cs` giờ đọc `App.game`.
+
+## 2026-12-21 17:xx PREP (116): U-127a, U-122, U-124 + U-126, U-121a — CHƯA chạy trên Unity; ĐỌC MỤC NÀY TRƯỚC
+- Đã gộp `cg-good-20261221-164050-1192-23855`. `c322be89` (U-83b) đang chờ chấm nên KHÔNG gộp ws-unity. QUEUE mới đọc bằng `git show ws-unity:unity/.loop/QUEUE.md`.
+- Biên dịch ngoài Unity (csc của Unity, nguồn wt): game 0 lỗi 0 cảnh báo; Editor 0 lỗi (10 cảnh báo UAL cũ ở `McpWatchdog`, `IconV5bStudio`); `play.cs`, `tapgrid.cs`, `waves.cs` ở C# 6: 0 lỗi. Mọi con số dưới đây là tính hoặc đọc code, chưa đo.
+- **Bốn commit độc lập.** Một việc hỏng thì revert riêng commit đó, đừng giữ cả lô. `Volley.cs` là file mới: refresh để Unity sinh `.meta` rồi commit `.meta`.
+
+### U-127a: L14 = bản v2
+- `L14.json` = nội dung `L14v2.json` (guid cũ giữ), xoá `L14v2.json` + `.meta`. `levels.js` slot 14 lấy `U14v2`; dữ liệu slot 14 mà `build.js` chèn vào trùng từng byte bản v2 cũ. Lùi lại: `VARIANT=L14v1`. `play.cs` có `14:S` (3 đợt 2 / 4 / 6 TNT).
+- Kiểm: Home → L14: 305 khối / 834 bond / 20 TNT. Lượt U-112 từng thấy kho 26 dù JSON 20: xem HUD ghi đúng 20 chưa. `14:F`, `14:S` ×10 (≥ 9 thắng), khung, chơi lại, thắng, thua; L13 và L15 nạp như cũ. Bot mù gần 0/10 và đường tắt góc 180° là lỗi đã biết (U-127b), không FAIL.
+
+### U-122: chạm theo hình đang vẽ (`Game.cs`)
+- `Tap` → `Aim`: (1) mesh vẽ gần camera nhất của mọi khối sống, nhà xanh và đế cũng che; (2) không có thì collider + `SitOnLook` như cũ; (3) hụt hoặc trúng đế → `SnapPick` 22 pt, cũng dò theo hình vẽ. Trúng nhà xanh vẫn "Protected!".
+- Chạm hụt trên toà: luôn có tiếng + rung nhẹ (cả khi đang có bài học, cả khi hết TNT); L2 thêm chữ "Tap the building" ở lần hụt thứ 2. Giữ > 0.5 s vẫn tính là chạm; chạm nhanh trượt tới 18 pt vẫn tính.
+- Bot và `PlacePlan` không đi qua đường này. Không đổi collider, HP.
+- Kiểm: `bench/tapgrid.cs` (chưa chạy lần nào), `/tmp/cbm/tap.txt` = `12 2` trước, đúng rồi mới `12 1 2 3 … 30`. In % mới / % cũ, lệch > 0.05 m, ms. Đích ≥ 99 %, ≤ 8 ms. Nếu ms cao: thủ phạm khả dĩ là `CollectSeen` (gom ~2000 renderer mỗi lần chạm) hoặc 32 tia của `SnapPick`.
+- Xem bằng mắt: tấm một mặt quay lưng với camera có chặn chạm không (phép thử của Game tính hai mặt; `tapgrid` dùng MeshCollider một mặt nên sẽ lộ ra). Chạm thật L2; kéo xoay và chụm hai ngón vẫn như cũ.
+
+### U-124 + U-126: `Volley.cs` (Game, BotBench, `waves.cs` dùng chung)
+- 1–3 quả giữ 0.2 s. Từ 4 quả: 0.12, 0.12, rồi ngắn dần. Từ quả đầu tới quả cuối, giờ game: bản A (mặc định) 12 quả 0.70 s, 20 quả 1.06 s, 30 quả 1.20 s; bản B 0.81 / 1.29 / 1.70 s; cũ 2.2 / 3.8 / 5.8 s. Ở 30 quả bản A khoảng cách còn 0.034 s, ngắn hơn 0.04 trong phiếu, vì trần 1.3 s.
+- Khối giữ bom mất → quả đó nổ ngay tại chỗ, cách nhau 0.05 s; nhiều quả cùng mất thì 1–2 quả mỗi bước vật lý. **Giới hạn đã biết:** hơn ~12 quả mất khối cùng lúc thì quả cuối chờ quá 0.1 s (20 quả ~0.17 s), vì trần 2 quả/bước.
+- TIMBER và slow 85 % chờ quả cuối. Loạt ≥ 4 quả: khựng hình, rung màn, tiếng, haptic mạnh nhất ở quả cuối; tối đa 5 tiếng nổ cùng lúc.
+- Booster phá mất khối đang giữ bom (pha Plan) → bom đó nổ ngay (`LostCharges`).
+- **Sửa kèm một lỗi, ghi vào handoff:** `WaveEnd` tính thua khi kho = 0 dù còn TNT đã gắn chưa nổ (đặt hết bom rồi dùng Ball/Strike là thua). Giờ còn bom trên toà thì chưa thua.
+- So trước/sau không cần đổi code: `CityBlast.Volley.plan = '0'` + `Volley.chain = false` (nhịp cũ), `'A'`, `'B'`.
+- Kiểm: L1–5 P+B ≥ 10 lượt mỗi bản, lệch ≤ 2 điểm; L6–30 lời giải 2 lượt/màn, 0 OOPS mới (L28 mốc 9/50, L30 0/13 theo U-83b); số lần nổ = số bom; giờ thật L2, L5, L14, L20, L28; fps ≥ 50. Thử bản A trước; A lệch thì B; cả hai lệch thì dừng, ghi số cho Khai. Không bù bằng HP/collider. Bot mù và `bots*.csv` cũ đo ở nhịp 0.2 s, không so thẳng với số mới.
+- Thử tay: đặt hết TNT rồi dùng Ball ở L9; Ball đánh trúng khối đang giữ bom; thoát màn giữa loạt nổ.
+
+### U-121a: chất lượng ảnh (`App.cs`)
+- MSAA 4x + `allowMSAA`, aniso ForceEnable, `lodBias` ≥ 1.5, đặt sau khi tạo camera nên mọi mức chất lượng như nhau. Đọc cấu hình: `resolutionScalingMode 0`, không RenderTexture, không SetResolution → render đúng độ phân giải máy.
+- Kiểm: `QualitySettings.SetQualityLevel(2)` TRƯỚC khi Play, đọc lại `antiAliasing == 4`; ảnh cắt 100 % trước/sau ở 1179×2556 và 1320×2868 → `mac-shots/u121a/`; fps không giảm quá 10 %. FPS máy thật chưa đo. Cuối lượt trả mức 5, xem `git status` không dính `ProjectSettings/`.
+
+### Còn lại, chưa làm
+- U-134 (bộ chụp UX), U-129a (monetization), U-125b, U-130a, U-127b. Dừng ở đây để lô chưa đo không quá lớn; PREP sau làm U-134 rồi U-129a.
+- U-100d là `ProjectSettings/`, ngoài vùng PREP.
