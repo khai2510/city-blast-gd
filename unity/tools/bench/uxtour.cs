@@ -53,6 +53,7 @@ S(null, () => CityBlast.App.I != null && CityBlast.Screens.I != null && CityBlas
 S(() => drop("offerModal"), null, 0.3f, "01-home", "Home, màn kế là L14 (Hard)");
 S(() => typeof(CityBlast.Screens).GetMethod("OnDailyTap", F).Invoke(CityBlast.Screens.I, null), null, 0.4f, "02-daily-gift", "Vừa bấm DAILY (+100)");
 S(() => { drop("dailyModal"); typeof(CityBlast.Screens).GetMethod("OnChestTap", F).Invoke(CityBlast.Screens.I, null); }, null, 0.4f, "03-chest", "Vừa bấm CHEST ở Home");
+S(() => drop("chestModal"), idle, 0.05f, null, null);
 S(() => { drop("dailyModal"); drop("offerModal"); }, null, 1.8f, null, null);   // the toast goes away
 S(() => CityBlast.App.I.PlayLevel(13), () => up("prelevel"), 0.8f, "04-before-hard", "Trước màn Hard L14, có Ball");
 S(() => click("prelevel", "closeX"), () => idle() && !up("prelevel"), 0f, null, null);
@@ -65,7 +66,8 @@ S(() => call("Blast", null), () => game().phase == CityBlast.Game.Phase.Boom, 0.
 S(() => { use(mk(4, 240, 0, "", null)); level(5); }, plan, 0.6f, null, null);
 S(() => { place(99, false); call("Blast", null); }, () => game().phase == CityBlast.Game.Phase.Done, 0.3f, "10-win-a", "Thắng L5 thật, thẻ vừa hiện");
 S(null, null, 0.8f, "11-win-b", "Thẻ thắng, đang chạy số (rương 5/5)");
-S(null, null, 2.2f, "12-win-c", "Thẻ thắng, đã yên");
+S(null, null, 2.2f, "12-win-c", "Rương 5/5, chờ chạm mở");
+S(null, null, 5.2f, "12b-win-d", "Rương tự mở, xu về ví, thẻ thắng đã yên");
 S(() => { drop("cleared"); use(mk(13, 1240, 2, "wreck", null)); level(14); }, plan, 0.6f, null, null);
 S(() => { place(3, false); call("Blast", null); }, null, 4.2f, null, null);
 S(() => lose(null, 0.42f, 1240), null, 1.1f, "13-lose", "Thua xa (thẻ gọi thẳng, 42 % đặt tay)");
@@ -122,7 +124,7 @@ cb = () => { try {
   EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate(); Application.runInBackground = true;
   if (CityBlast.UI.root != null) foreach (var c in CityBlast.UI.root.GetComponentsInChildren<CityBlast.SafeColumnFitter>()) { var r = (RectTransform)c.transform;
     if (r.anchorMax.y > 0.999f) { r.anchorMin = new Vector2(r.anchorMin.x, (float)BOT / H); r.anchorMax = new Vector2(r.anchorMax.x, 1f - (float)TOP / H); } }
-  if (step > 4) { drop("dailyModal"); drop("offerModal"); }
+  if (step > 5) { drop("dailyModal"); drop("offerModal"); }
   if (step < 0) { step = 0; t0 = now(); if (A[0] != null) A[0](); return; }
   if (tOk < 0) { if (C[step] == null || C[step]()) tOk = now(); else if (now() - t0 > 30) throw new Exception("step " + step + " (" + N[step] + ") never came up"); else return; }
   if (now() - tOk < T[step]) return;

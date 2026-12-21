@@ -1,6 +1,6 @@
 # Bộ chụp UX (`unity/tools/bench/uxtour.cs`)
 
-- Commit `d19c22f2`, chụp 2026-12-21 19:49, 1320×2868 (ảnh lưu 1/2), quality level 2 như iPhone, 0 lỗi Console, save trả lại đúng.
+- Commit `06df5bd8`, chụp 2026-12-21 20:06, 1320×2868 (ảnh lưu 1/2), quality level 2 như iPhone, 0 lỗi Console, save trả lại đúng.
 - Vùng an toàn iPhone (trên 62 pt, dưới 34 pt) chỉ áp cho cột UI. Khung hình 3D và toast chưa tính vùng này: đừng chấm lỗi khung từ bộ này.
 - Editor có mua hàng và quảng cáo GIẢ, nên thẻ thắng/thua có nút quảng cáo và giá `$`. Bản lên máy chưa có SDK thì các nút đó ẩn.
 - Mọi save trong bộ này là save tạm dựng tay.
@@ -19,7 +19,8 @@
 | 09-exploding.jpg | Đang nổ |
 | 10-win-a.jpg | Thắng L5 thật, thẻ vừa hiện |
 | 11-win-b.jpg | Thẻ thắng, đang chạy số (rương 5/5) |
-| 12-win-c.jpg | Thẻ thắng, đã yên |
+| 12-win-c.jpg | Rương 5/5, chờ chạm mở |
+| 12b-win-d.jpg | Rương tự mở, xu về ví, thẻ thắng đã yên |
 | 13-lose.jpg | Thua xa (thẻ gọi thẳng, 42 % đặt tay) |
 | 14-continue-coins.jpg | Mời chơi tiếp, đủ xu (78 % đặt tay) |
 | 15-continue-pack.jpg | Mời chơi tiếp, thiếu xu: gói bán (78 % đặt tay) |

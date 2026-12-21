@@ -592,6 +592,7 @@ namespace CityBlast
         public void HideAll()
         {
             shopShownOfferId = null;
+            if (chestModal != null) { chestModal.gameObject.SetActive(false); Destroy(chestModal.gameObject); chestModal = null; }   // never left open over the next screen
             foreach (var r in new[] { home, map, settings, shop })
                 if (r != null) r.gameObject.SetActive(false);
         }

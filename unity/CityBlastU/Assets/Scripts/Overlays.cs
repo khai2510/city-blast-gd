@@ -853,7 +853,7 @@ namespace CityBlast
             // Explicit Skip button in top-right so players can always skip immediately
             var skipBtn = UI.Btn("skipChest", col, "ui-pill-dark-trans", "SKIP ›", 13, () => { skipAll = true; }, Color.white, Color.clear);
             if (skipBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text skt) skt.font = UI.bodyBold;
-            UI.Place((RectTransform)skipBtn.transform, new Vector2(1f, 1f), new Vector2(-14f, -18f), new Vector2(74f, 32f), new Vector2(1f, 1f));
+            UI.Place((RectTransform)skipBtn.transform, new Vector2(1f, 1f), new Vector2(-14f, -66f), new Vector2(74f, 32f), new Vector2(1f, 1f));
 
             // Entrance pop
             yield return UI.Tween(0.28f, x =>
