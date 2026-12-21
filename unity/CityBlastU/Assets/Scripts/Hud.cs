@@ -905,8 +905,9 @@ namespace CityBlast
             {
                 var bg = UI.Img("tnt" + tntTags.Count, tagLayer, "ui-pill-cream", C.Hex("#D6261C"));
                 bg.raycastTarget = false;
-                UI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(32f, 21f));
-                var t = UI.Txt("n", bg.transform, "", 15, Color.white, false, TextAnchor.MiddleCenter);
+                UI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(27f, 18f));
+                bg.rectTransform.pivot = new Vector2(0.2f, 0.2f);   // out over the corner: centred on it, the pill hid the top half of the picture
+                var t = UI.Txt("n", bg.transform, "", 13, Color.white, false, TextAnchor.MiddleCenter);
                 t.font = UI.bodyBold; t.horizontalOverflow = HorizontalWrapMode.Overflow;
                 UI.Stretch(t.rectTransform);
                 bg.gameObject.SetActive(false);
