@@ -64,20 +64,21 @@ namespace CityBlast
         }
 
         // Self-contained monotonic coin-fly burst parented inside the modal root (cleans up cleanly if modal closes!)
-        static void FlyCoinsDelta(RectTransform overlayRoot, RectTransform fromRt, RectTransform toRt, int delta, Action<int> addShown, int count, float delay)
+        static void FlyCoinsDelta(RectTransform overlayRoot, RectTransform fromRt, RectTransform toRt, int delta, Action<int> addShown, int count, float delay, Action onComplete = null)
         {
-            if (overlayRoot == null || delta <= 0) return;
-            UI.Run(FlyCoinsRoutine(overlayRoot, fromRt, toRt, delta, addShown, count, delay));
+            if (overlayRoot == null || delta <= 0) { onComplete?.Invoke(); return; }
+            UI.Run(FlyCoinsRoutine(overlayRoot, fromRt, toRt, delta, addShown, count, delay, onComplete));
         }
 
-        static IEnumerator FlyCoinsRoutine(RectTransform overlayRoot, RectTransform fromRt, RectTransform toRt, int delta, Action<int> addShown, int count, float delay)
+        static IEnumerator FlyCoinsRoutine(RectTransform overlayRoot, RectTransform fromRt, RectTransform toRt, int delta, Action<int> addShown, int count, float delay, Action onComplete = null)
         {
             if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
-            if (overlayRoot == null) yield break;
+            if (overlayRoot == null) { onComplete?.Invoke(); yield break; }
             if (Save.D.rm || fromRt == null || toRt == null || count <= 0)
             {
                 addShown?.Invoke(delta);
                 if (toRt != null) UI.Bump(toRt, 1.12f, 0.16f);
+                onComplete?.Invoke();
                 yield break;
             }
             Canvas.ForceUpdateCanvases();
@@ -89,7 +90,7 @@ namespace CityBlast
             int paid = 0;
             for (int i = 0; i < count; i++)
             {
-                if (overlayRoot == null) yield break;
+                if (overlayRoot == null) { onComplete?.Invoke(); yield break; }
                 var coin = UI.Img("flyCoin" + i, overlayRoot, "ic-coin-gold");
                 coin.type = UnityEngine.UI.Image.Type.Simple; coin.preserveAspect = true; coin.raycastTarget = false;
                 coin.rectTransform.sizeDelta = new Vector2(28f, 28f);
@@ -105,7 +106,8 @@ namespace CityBlast
                     if (step > 0) addShown?.Invoke(step);
                     if (toRt != null) UI.Bump(toRt, 1.12f, 0.14f);
                     if (AudioMan.I != null) AudioMan.I.Sfx("coin", landed == count ? 0.85f : 0.48f);
-                    if (landed >= count) Services.Haptics.Play("coin_last"); else if (landed % 2 == 1 && landed < count - 1) Services.Haptics.Play("coin_tick");   // U-109: web glue coin
+                    if (landed >= count) { Services.Haptics.Play("coin_last"); onComplete?.Invoke(); }
+                    else if (landed % 2 == 1 && landed < count - 1) Services.Haptics.Play("coin_tick");   // U-109: web glue coin
                 }));
                 yield return new WaitForSecondsRealtime(0.055f);
             }
@@ -548,10 +550,8 @@ namespace CityBlast
             claimImg = claimBtn.targetGraphic as UnityEngine.UI.Image;
             UI.Stretch((RectTransform)claimBtn.transform);
 
-            // Glossy diagonal sheen sweeping across the rewarded button
-            var sheenClip = UI.Node("sheenClip", claimBtn.transform);
-            UI.Stretch(sheenClip, 5f, 5f, 5f, 5f);
-            sheenClip.gameObject.AddComponent<RectMask2D>();
+            // Glossy diagonal sheen sweeping across the rewarded button (rounded-shape stencil mask, U-171(6))
+            var sheenClip = UISheenSweep.CreateShapeClip(claimBtn.transform, 5f, out _, out _);
             var sheenBar = UI.Rect("sheen", sheenClip, new Color(1f, 0.99f, 0.86f, 0.36f));
             sheenBar.raycastTarget = false;
             UI.Place(sheenBar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-140f, 0f), new Vector2(36f, 120f));
@@ -830,7 +830,8 @@ namespace CityBlast
                 cn.text = "+" + Mathf.RoundToInt(target * UI.OutCubic(x));
             }));
 
-            FlyCoinsDelta(r, coinHeroRt, walletRt, totalCoins, addShownWallet, isBoss ? 12 : isHard ? 10 : 8, 0.16f);
+            bool levelCoinsDone = totalCoins <= 0;
+            FlyCoinsDelta(r, coinHeroRt, walletRt, totalCoins, addShownWallet, isBoss ? 12 : isHard ? 10 : 8, 0.16f, () => { levelCoinsDone = true; });
 
             // U-125a: Star flies from coin reward into the newly earned chest notch -> notch lights up & steel chest jostles!
             yield return new WaitForSecondsRealtime(0.28f);
@@ -869,10 +870,17 @@ namespace CityBlast
                 }
             }
 
-            // U-125a / U-150: 5/5 Interactive Chest Open Ceremony (visual-only; coins are ALREADY in Save.D.coins!)
+            // U-125a / U-150 / U-171(4): 5/5 Interactive Chest Open Ceremony (visual-only; coins are ALREADY in Save.D.coins!)
             if (chestOpen && chestPay > 0)
             {
-                yield return new WaitForSecondsRealtime(0.26f);
+                // U-171(4): wait until all level reward coins finish landing in the wallet before opening the chest ceremony
+                float waitCoins = 0f;
+                while (r != null && !levelCoinsDone && waitCoins < 2.0f)
+                {
+                    waitCoins += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+                yield return new WaitForSecondsRealtime(0.18f);
                 if (r == null) yield break;
                 yield return ChestOpenCeremonyRoutine(r, chestView, chestPay, walletRt, addShownWallet, setWinBackdropVisible);
             }
@@ -902,6 +910,25 @@ namespace CityBlast
             modal.SetAsLastSibling();
             var scrim = UI.Blocker(modal, new Color(0.03f, 0.06f, 0.16f, 0f));
             var col = UI.SafeColumn("col", modal, UI.MaxContentWidth);
+
+            // U-171(4): Lift wallet coin pill above the dark scrim at its exact top-right slot so the balance stays crisp & readable
+            Transform origWalletParent = walletRt != null ? walletRt.parent : null;
+            int origWalletSibling = walletRt != null ? walletRt.GetSiblingIndex() : 0;
+            bool walletRestored = false;
+            Action restoreWallet = () =>
+            {
+                if (walletRestored || walletRt == null || origWalletParent == null) return;
+                walletRestored = true;
+                walletRt.SetParent(origWalletParent, false);
+                walletRt.SetSiblingIndex(origWalletSibling);
+            };
+            if (walletRt != null)
+            {
+                var walletTop = UI.Node("walletTop", col);
+                walletTop.anchorMin = new Vector2(0, 1); walletTop.anchorMax = new Vector2(1, 1); walletTop.pivot = new Vector2(0.5f, 1);
+                walletTop.anchoredPosition = new Vector2(0, -14); walletTop.sizeDelta = new Vector2(0, 48);
+                walletRt.SetParent(walletTop, false);
+            }
 
             var titleTxt = UI.Txt("title", col, "LEVEL CHEST!", 42, C.Hex("#FFE44D"), true, TextAnchor.MiddleCenter, C.Hex("#1A1038"), 6f);
             if (titleTxt.GetComponent<CartoonOutline>() is CartoonOutline tOl) { tOl.thickness = 3.2f; tOl.shadowDrop = 2.4f; }
@@ -937,10 +964,16 @@ namespace CityBlast
                 else dismissAfterOpen = true;
             });
 
-            // Explicit Skip button in top-right so players can always skip immediately
-            var skipBtn = UI.Btn("skipChest", col, "ui-pill-dark-trans", "SKIP ›", 13, () => { skipAll = true; }, Color.white, Color.clear);
-            if (skipBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text skt) skt.font = UI.bodyBold;
-            UI.Place((RectTransform)skipBtn.transform, new Vector2(1f, 1f), new Vector2(-14f, -66f), new Vector2(74f, 32f), new Vector2(1f, 1f));
+            // Explicit Skip button in top-right with >= 44 pt HIG touch target (U-171(4))
+            var skipBtn = UI.Btn("skipChest", col, null, null, 0, () => { skipAll = true; });
+            if (skipBtn.targetGraphic is UnityEngine.UI.Image skHit) skHit.color = new Color(0f, 0f, 0f, 0f);
+            UI.Place((RectTransform)skipBtn.transform, new Vector2(1f, 1f), new Vector2(-10f, -64f), new Vector2(88f, 44f), new Vector2(1f, 1f));
+            var skipPill = UI.Img("pill", skipBtn.transform, "ui-pill-dark-trans");
+            skipPill.raycastTarget = false;
+            UI.Place(skipPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80f, 32f));
+            var skt = UI.Txt("t", skipPill.transform, "SKIP ›", 13, Color.white, true, TextAnchor.MiddleCenter);
+            skt.font = UI.bodyBold;
+            UI.Stretch(skt.rectTransform, 6f, 2f, 6f, 2f);
 
             // Entrance pop
             yield return UI.Tween(0.28f, x =>
@@ -970,12 +1003,13 @@ namespace CityBlast
                 idleT += Time.unscaledDeltaTime;
                 yield return null;
             }
-            if (winRoot == null) yield break;
+            if (winRoot == null) { restoreWallet(); yield break; }
 
             if (skipAll)
             {
                 if (cardChest != null) cardChest.SetState(Economy.ChestEvery, Economy.ChestEvery, openBurst: true);
                 addShownWallet?.Invoke(chestPay);
+                restoreWallet();
                 setWinBackdropVisible?.Invoke(true);
                 if (modal != null) UnityEngine.Object.Destroy(modal.gameObject);
                 yield break;
@@ -1006,6 +1040,7 @@ namespace CityBlast
                 waitDone += Time.unscaledDeltaTime;
                 yield return null;
             }
+            restoreWallet();
             setWinBackdropVisible?.Invoke(true);
             if (modal != null)
             {
@@ -1024,6 +1059,25 @@ namespace CityBlast
             bool done = false;
             Cleared(levelN, pct, coins, (levelN - 1) % Economy.ChestEvery, (levelN - 1) % Economy.ChestEvery + 1, () => done = true, () => done = true);
             while (!done) yield return null;
+        }
+
+        // U-171(1): Pick the OOPS blue-building illustration matching the level's actual keep building (school clock tower vs 3-story hospital)
+        static string KeepSpriteForLevel(int levelN)
+        {
+            string kn = null;
+            if (App.I != null)
+            {
+                var g = App.I.GetComponentInChildren<Game>();
+                if (g != null && g.L != null && g.L.slot == levelN) kn = g.L.keepName;
+            }
+            if (string.IsNullOrEmpty(kn))
+            {
+                var ld = LevelData.Load(levelN);
+                if (ld != null) kn = ld.keepName;
+            }
+            if (!string.IsNullOrEmpty(kn) && kn.IndexOf("school", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "card-keep-school";
+            return "card-keep-hospital";
         }
 
         // ---------------------------------------------------------------- U-102 Steps (1)/(2)/(3): Lose / OOPS! / Live Fail Offer + Booster Strip
@@ -1183,12 +1237,12 @@ namespace CityBlast
 
             if (isOops)
             {
-                // U-96c #1: Distinct OOPS! Blue Building Warning Hero (instant <1s read, replaces confusing >=85% bar!)
+                // U-96c #1 / U-171(1): Distinct OOPS! Blue Building Warning Hero matching keepName (school clock tower vs 3-story hospital)
                 var oopsHero = UI.Node("oopsHero", card.transform);
-                oopsHero.gameObject.AddComponent<LayoutElement>().preferredHeight = 96f;
-                var keepArt = UI.Img("keepArt", oopsHero, "card-keep");
+                oopsHero.gameObject.AddComponent<LayoutElement>().preferredHeight = 98f;
+                var keepArt = UI.Img("keepArt", oopsHero, KeepSpriteForLevel(levelN));
                 keepArt.type = UnityEngine.UI.Image.Type.Simple; keepArt.preserveAspect = true; keepArt.raycastTarget = false;
-                UI.Place(keepArt.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(88, 88));
+                UI.Place(keepArt.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(92, 92));
                 var xBadge = UI.Img("xBadge", keepArt.transform, "ui-btn-close-red");
                 xBadge.type = UnityEngine.UI.Image.Type.Simple; xBadge.preserveAspect = true; xBadge.raycastTarget = false;
                 UI.Place(xBadge.rectTransform, new Vector2(1f, 0f), new Vector2(6, -2), new Vector2(34, 34), new Vector2(1f, 0f));

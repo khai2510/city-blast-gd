@@ -21,7 +21,8 @@ namespace CityBlast
 
         public RectTransform root;
         RectTransform col;
-        UnityEngine.UI.Text tntN, meterPct, coinN, tipT, captionT, targetTxt, placeHintT;
+        UnityEngine.UI.Text tntN, meterPct, coinN, tipT, captionT, boostCaptionT, targetTxt, placeHintT;
+        Coroutine boostCaptionCo;
         RectTransform tntCard, tntIconR, meter, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
         UISheenSweep blastSheen;
         static readonly int PropTntXraySuppress = Shader.PropertyToID("_TntXraySuppress");
@@ -197,14 +198,24 @@ namespace CityBlast
             UI.Stretch(meterPct.rectTransform);
             meter.gameObject.SetActive(true);
 
-            // U-133: compact win-streak chip on HUD (left of the % bar, hidden when streak < 2)
-            var scBg = UI.Img("streakChip", band, "ui-pill-hud-hard");
+            // U-133 / U-171(2): compact orange win-streak chip on HUD (flame icon + count, no "x" prefix; hidden when streak < 2)
+            var scBg = UI.Img("streakChip", band, "ui-pill-hud-boss");
             scBg.raycastTarget = false;
             streakChipR = scBg.rectTransform;
-            UI.Place(streakChipR, new Vector2(0, 1), new Vector2(14, -79), new Vector2(56, 24), new Vector2(0, 0.5f));
-            streakChipT = UI.Txt("t", streakChipR, "", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 2.0f);
+            UI.Place(streakChipR, new Vector2(0, 1), new Vector2(14, -79), new Vector2(56, 26), new Vector2(0, 0.5f));
+            UI.FitSlice(scBg);
+            var scRow = UI.Node("row", streakChipR); UI.Stretch(scRow, 5f, 1f, 6f, 1f);
+            var scHlg = scRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            scHlg.spacing = 3f; scHlg.childAlignment = TextAnchor.MiddleCenter;
+            scHlg.childControlWidth = true; scHlg.childControlHeight = false;
+            scHlg.childForceExpandWidth = false; scHlg.childForceExpandHeight = false;
+            var scIc = UI.Img("ic", scRow, "ic-flame");
+            scIc.type = UnityEngine.UI.Image.Type.Simple; scIc.preserveAspect = true; scIc.raycastTarget = false;
+            var scIcLe = scIc.gameObject.AddComponent<LayoutElement>(); scIcLe.preferredWidth = 16f; scIcLe.preferredHeight = 19f;
+            streakChipT = UI.Txt("t", scRow, "", 14, Color.white, true, TextAnchor.MiddleCenter, C.BossOl, 2.2f);
             streakChipT.font = UI.bodyBold;
-            UI.Stretch(streakChipT.rectTransform, 4f, 1f, 4f, 1f);
+            streakChipT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            streakChipT.rectTransform.sizeDelta = new Vector2(18, 22);
             streakChipR.gameObject.SetActive(false);
 
             // Compact lesson tip pill cleanly below 85% tag (y=-123 gives 8 CSS px gap below 85% bottom y=-115 — U-77a)
@@ -318,7 +329,15 @@ namespace CityBlast
             BuildU61b(band, isHard, isBoss);
 
             captionT = UI.Txt("caption", col, "", 66, C.Timber, true, TextAnchor.MiddleCenter, C.Ink, 7.5f);
+            captionT.raycastTarget = false;
             UI.Place(captionT.rectTransform, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(368, 92));
+
+            // U-171(3): Booster impact callout (CLANG!/SMASH!/STRIKE!) in sky strip under 85% tag, ~40% smaller than TIMBER!
+            boostCaptionT = UI.Txt("boostCaption", band, "", 40, C.Timber, true, TextAnchor.MiddleCenter, C.Ink, 4.5f);
+            boostCaptionT.raycastTarget = false;
+            boostCaptionT.horizontalOverflow = HorizontalWrapMode.Overflow;
+            boostCaptionT.verticalOverflow = VerticalWrapMode.Overflow;
+            UI.Place(boostCaptionT.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -124f), new Vector2(280f, 50f), new Vector2(0.5f, 1f));
         }
 
         // U-105: Static cached vignette Texture2D + Sprite (0 native texture leaks across level loads)
@@ -828,7 +847,7 @@ namespace CityBlast
         {
             if (streakChipR == null || streakChipT == null) return;
             streakChipR.gameObject.SetActive(n > 0);
-            if (n > 0) streakChipT.text = "x" + n;
+            if (n > 0) streakChipT.text = n.ToString();
         }
 
         public void KeepRules(bool on)
@@ -990,7 +1009,43 @@ namespace CityBlast
         public void Flash(float a) { flashV = Mathf.Max(flashV, Mathf.Min(Save.D.rm ? 0.10f : 0.22f, a)); }
         public void Vignette(bool on) { vignetteTarget = on ? new Color(0.05f, 0.03f, 0.1f, 0.50f) : baseVignette; }
 
-        public void Caption(string s) { if (captionT != null) UI.Run(CaptionRun(s)); }
+        static bool IsBoosterCaption(string s)
+        {
+            return s == "CLANG!" || s == "SMASH!" || s == "STRIKE!";
+        }
+
+        public void Caption(string s)
+        {
+            if (IsBoosterCaption(s))
+            {
+                if (boostCaptionT == null) return;
+                if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }
+                boostCaptionCo = UI.Run(BoostCaptionRun(s));
+                return;
+            }
+            if (captionT != null) UI.Run(CaptionRun(s));
+        }
+
+        // U-171(3): wait 0.15 s after booster hit so the impact point stays clear, then show for 0.60 s in the sky band under 85%
+        IEnumerator BoostCaptionRun(string s)
+        {
+            var ct = boostCaptionT;
+            if (ct == null) yield break;
+            ct.text = "";
+            yield return new WaitForSecondsRealtime(0.15f);
+            if (ct == null) yield break;
+            ct.text = s; ct.color = C.Timber;
+            yield return UI.Tween(0.60f, x =>
+            {
+                if (ct == null) return;
+                float p = UI.PopIn(Mathf.Min(1f, x / 0.22f));
+                ct.transform.localScale = Vector3.one * p;
+                ct.transform.localRotation = Quaternion.Euler(0, 0, Save.D.rm ? 0f : -2.2f * (1f - x));
+                ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, x < 0.72f ? 1f : 1f - (x - 0.72f) / 0.28f);
+            });
+            if (ct != null) { ct.text = ""; ct.transform.localScale = Vector3.one; ct.transform.localRotation = Quaternion.identity; }
+            boostCaptionCo = null;
+        }
         IEnumerator CaptionRun(string s)
         {
             var ct = captionT;
@@ -1087,6 +1142,7 @@ namespace CityBlast
         public void Hide(bool h) { if (cg != null) { cg.alpha = h ? 0 : 1; cg.blocksRaycasts = !h; } }
         public void ClearFx()
         {
+            if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }
             for (int i = 0; i < fxCoros.Count; i++) UI.Stop(fxCoros[i]);
             fxCoros.Clear();
             for (int i = 0; i < fxLayers.Count; i++)

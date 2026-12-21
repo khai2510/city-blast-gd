@@ -675,32 +675,78 @@ namespace CityBlast
         public void OnPointerExit(PointerEventData e) { AnimateTo(1.0f, Motion.PressUp); }
     }
 
-    // U-131c: Glossy diagonal sheen sweep across CTA buttons every 3.0 s (disabled under Reduce Motion)
+    // U-131c / U-171(6): Glossy diagonal sheen sweep across CTA buttons every 3.0 s, clipped to the button's rounded/pill silhouette (disabled under Reduce Motion)
     public class UISheenSweep : MonoBehaviour
     {
         public RectTransform bar;
         public UnityEngine.UI.Image img;
+        public UnityEngine.UI.Image srcImg;
+        public UnityEngine.UI.Image maskImg;
         public float travel = 190f;
         public float interval = Motion.SheenInterval;
         public float duration = Motion.SheenDuration;
 
-        public static UISheenSweep Attach(Transform btnTransform, float inset = 6f, float width = 44f, float travel = 190f)
+        public static RectTransform CreateShapeClip(Transform btnTransform, float inset, out UnityEngine.UI.Image maskImage, out UnityEngine.UI.Image sourceImage)
         {
             var clip = UI.Node("sheenClip", btnTransform);
+            clip.SetAsFirstSibling();
             UI.Stretch(clip, inset, inset, inset, inset);
-            clip.gameObject.AddComponent<RectMask2D>();
+            sourceImage = btnTransform != null ? btnTransform.GetComponent<UnityEngine.UI.Image>() : null;
+            if (sourceImage != null && sourceImage.sprite != null)
+            {
+                maskImage = clip.gameObject.AddComponent<UnityEngine.UI.Image>();
+                maskImage.raycastTarget = false;
+                SyncMaskFromSource(sourceImage, maskImage);
+                var mask = clip.gameObject.AddComponent<Mask>();
+                mask.showMaskGraphic = false;
+            }
+            else
+            {
+                maskImage = null;
+                clip.gameObject.AddComponent<RectMask2D>();
+            }
+            return clip;
+        }
+
+        static void SyncMaskFromSource(UnityEngine.UI.Image src, UnityEngine.UI.Image dst)
+        {
+            if (src == null || dst == null) return;
+            dst.sprite = src.sprite;
+            dst.type = src.type;
+            dst.preserveAspect = src.preserveAspect;
+            dst.pixelsPerUnitMultiplier = src.pixelsPerUnitMultiplier;
+            bool needPill = src.sprite != null && src.sprite.border != Vector4.zero
+                && src.sprite.border.y <= 0.1f && src.sprite.border.w <= 0.1f;
+            var fitter = dst.GetComponent<SlicedPillFitter>();
+            if (needPill)
+            {
+                if (fitter == null) fitter = dst.gameObject.AddComponent<SlicedPillFitter>();
+                fitter.Refresh();
+            }
+            else if (fitter != null)
+            {
+                Destroy(fitter);
+                dst.pixelsPerUnitMultiplier = src.pixelsPerUnitMultiplier;
+            }
+        }
+
+        public static UISheenSweep Attach(Transform btnTransform, float inset = 6f, float width = 44f, float travel = 190f)
+        {
+            var clip = CreateShapeClip(btnTransform, inset, out var mImg, out var sImg);
             var bar = UI.Rect("sheen", clip, new Color(1f, 0.99f, 0.88f, 0f));
             bar.raycastTarget = false;
             UI.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-travel, 0f), new Vector2(width, 140f));
             bar.rectTransform.localEulerAngles = new Vector3(0f, 0f, -22f);
             var sw = clip.gameObject.AddComponent<UISheenSweep>();
-            sw.bar = bar.rectTransform; sw.img = bar; sw.travel = travel;
+            sw.bar = bar.rectTransform; sw.img = bar; sw.srcImg = sImg; sw.maskImg = mImg; sw.travel = travel;
             return sw;
         }
 
         void Update()
         {
             if (bar == null || img == null) return;
+            if (srcImg != null && maskImg != null && maskImg.sprite != srcImg.sprite)
+                SyncMaskFromSource(srcImg, maskImg);
             if (Save.D != null && Save.D.rm) { img.color = new Color(1f, 0.99f, 0.88f, 0f); return; }
             float cyc = Mathf.Repeat(Time.unscaledTime, Mathf.Max(0.8f, interval));
             if (cyc < duration)
