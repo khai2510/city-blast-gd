@@ -45,6 +45,9 @@ namespace CityBlast
         UnityEngine.UI.Text keepN, retN, streakChipT;
         readonly List<UnityEngine.UI.Image> retLines = new List<UnityEngine.UI.Image>();
         readonly List<RectTransform> keepTags = new List<RectTransform>();
+        readonly List<RectTransform> tntTags = new List<RectTransform>();   // U-135(6)
+        readonly List<UnityEngine.UI.Text> tntTagT = new List<UnityEngine.UI.Text>();
+        readonly List<int> tntTagN = new List<int>();
         readonly List<UnityEngine.UI.Text> keepTagN = new List<UnityEngine.UI.Text>();
         readonly List<UnityEngine.UI.Image> keepTagBg = new List<UnityEngine.UI.Image>();
         readonly List<UnityEngine.UI.Image> keepTagIc = new List<UnityEngine.UI.Image>();
@@ -691,6 +694,7 @@ namespace CityBlast
         // ------------------------------------------------------------------ U-61b (logic + a plain look; Gemini owns the look)
         void BuildU61b(RectTransform band, bool isHard, bool isBoss)
         {
+            tntTags.Clear(); tntTagT.Clear(); tntTagN.Clear();
             keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagIc.Clear(); retLines.Clear();
             keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
@@ -891,6 +895,35 @@ namespace CityBlast
                 string s = pct + "%";
                 if (!intro && keepTagN[i].text != s) keepTagN[i].text = s;
             }
+        }
+
+        // U-135(6): "xN" by the picture that stands for N TNT (plain look: a red pill; Gemini owns the look)
+        public void TntCount(int i, bool on, Vector2 screen, int n)
+        {
+            if (tagLayer == null || i < 0 || (!on && i >= tntTags.Count)) return;
+            while (tntTags.Count <= i)
+            {
+                var bg = UI.Img("tnt" + tntTags.Count, tagLayer, "ui-pill-cream", C.Hex("#D6261C"));
+                bg.raycastTarget = false;
+                UI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(32f, 21f));
+                var t = UI.Txt("n", bg.transform, "", 15, Color.white, false, TextAnchor.MiddleCenter);
+                t.font = UI.bodyBold; t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                UI.Stretch(t.rectTransform);
+                bg.gameObject.SetActive(false);
+                tntTags.Add(bg.rectTransform); tntTagT.Add(t); tntTagN.Add(0);
+            }
+            var tag = tntTags[i];
+            if (tag == null) return;
+            if (tag.gameObject.activeSelf != on) tag.gameObject.SetActive(on);
+            if (!on) { tntTagN[i] = 0; return; }
+            Vector2 p;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(tagLayer, screen, null, out p);
+            tag.anchoredPosition = p;
+            if (tntTagN[i] == n) return;
+            // one more on the pile: its own picture is not seen, so the count answers the tap
+            if (n > tntTagN[i] && !Save.D.rm) UI.Bump(tag, 1.25f, 0.18f);
+            tntTagN[i] = n;
+            tntTagT[i].text = "×" + n;
         }
 
         // the Ball reticle at a screen point; bad = a refused tap (red); n = swings left

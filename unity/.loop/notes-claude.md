@@ -2176,3 +2176,22 @@
 
 ### Lượt build kế
 1. `ac387412` FAIL thì sửa trước (chỉ 2 chỗ trong `Screens.cs`: cụm PLAY khi có chuỗi, `skip ||` ở quà ngày). 2. PASS mà QUEUE chưa đổi thì không có việc build; chờ Lead chốt `U-127b` hoặc Khai chọn `U-98`, `U-146`.
+
+## 2026-12-21 22:xx PREP (122): U-135 mục (6), (7) — code xong, CHƯA chạy trên Unity
+- Đã gộp `cg-good-20261221-220755-27824-17481` (`ac387412` PASS), không xung đột. Đề bài (6), (7) lấy từ QUEUE của `ws-unity` (`087c66c8`, chưa có trong tag); QUEUE ở wt chưa có, không sửa ở đây để khỏi xung đột.
+- Biên dịch ngoài Unity (csc của Unity, nguồn wt): game 0 lỗi, 1 cảnh báo có sẵn (`Overlays.cs` `syncStepUi`); `bench/tntgroup.cs` ở C# 6: 0 lỗi. Chưa có số đo hay ảnh nào.
+- **(6) `Game.GroupTnt` + `Hud.TntCount`:** TNT cách nhau dưới 24 pt trên màn (điểm đặt, đo mỗi khung hình) chung một hình, nhãn "×N" góc trên phải. Hình được giữ là quả gần camera nhất. Xoay camera thì tự tách/gộp lại; đã gộp thì quá 28 pt mới tách, để khỏi nháy. Quả đứng riêng KHÔNG có nhãn (tính là 1). Hình bị gộp không toé lửa.
+  - Chỉ là phần nhìn: kho, điểm nổ, vòng nét đứt dưới đất, nhịp nổ không đổi. Trong loạt nổ, số trên nhãn giảm dần theo quả đã nổ.
+  - Nhãn là viên đỏ đơn giản; Gemini chỉnh phần nhìn nếu cần.
+- **(7) một câu mỗi lúc:** bỏ toast "Net ready!" (nút Net và `ArmNet` ở TRY AGAIN), bỏ luôn "Tap to swing" / "Tap a building" khi bật Ball / Strike (nút và booster chọn trước màn). Dòng trên dock đã nói cùng ý ("Tap building to swing!" / "to strike!") và mất ngay khi chạm toà; Ball còn 1 lượt vung thì dòng đó hiện lại.
+  - Khác câu chữ phiếu: phiếu ghi "xoá ngay" toast, ở đây toast không còn hiện, vì để lại thì lúc vừa bật vẫn có hai câu. Giữ toast "Safety Net off" khi tắt lưới.
+
+### Kiểm ở lượt build (theo `TESTER.md`, không đụng kết cấu)
+1. Compile, Console 0 lỗi.
+2. `bench/uxtour.cs`, xem ảnh 07, 08, 17, 18, 19: ảnh 08 thấy nhãn ×N rõ; 17 chỉ có dòng "Net armed — place TNT!"; 19 không còn "Tap a building".
+3. L14 đặt 20 quả rồi chạy `bench/tntgroup.cs` (chỉ đọc): cần `sum 20 OK` và `closest pair … OK`. Xoay camera ~90° chạy lại.
+4. Đặt chồng 3 quả một chỗ: nhãn ×3, nảy khi thêm quả (Reduce Motion: không nảy). BLAST: số giảm dần, nổ hết không còn nhãn sót. Bị thua rồi cứu: nhãn đúng với quả còn lại. Nhãn không đè nút BLAST / booster.
+5. Ball: bật → 1 dòng ở dock; vung lần 1 → dòng ẩn lúc vung rồi hiện lại; lần 2 → mất hẳn. L9 (bài ép dùng Ball) vẫn hiểu phải chạm toà khi không còn toast.
+6. Mục (5) của phiếu vẫn CHƯA làm, cần Unity: % phá sau 1 quả Ball (2 lần vung) ở L9, L14, L20, mỗi màn 1 lượt, ghi báo cáo; không đổi lực.
+7. Cập nhật QUEUE U-135 → awaiting test.
+- Việc khác của Claude không đổi so với PREP 121 (`U-127b` chờ Lead, `U-100d` ngoài vùng, `U-109`/`U-110` đã xong). `U-146`, `U-157`, `U-98` chờ Khai.
