@@ -103,6 +103,7 @@ namespace CityBlast
         readonly Dictionary<string, Material> glassMatCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Texture2D> skinTexCache = new Dictionary<string, Texture2D>();
         readonly Dictionary<BlockData, Material> blockMatByData = new Dictionary<BlockData, Material>();
+        readonly Dictionary<MeshRenderer, Color> instancedDecorColor = new Dictionary<MeshRenderer, Color>();
         readonly Dictionary<Material, Material> fragMatCache = new Dictionary<Material, Material>();
         readonly List<MeshRenderer> tmpSkinRends = new List<MeshRenderer>(16);
         readonly Dictionary<Member, float> layer7CrackApplied = new Dictionary<Member, float>();
@@ -253,6 +254,7 @@ namespace CityBlast
             LastTier3Count = 0;
             ClearSafetyNetMeshes();
             blockMatByData.Clear();
+            instancedDecorColor.Clear();
             memberStructTier.Clear();
             pendingSimSync = true;
             BuildScene();
@@ -654,7 +656,7 @@ namespace CityBlast
             }
         }
 
-        static bool IsStructuralTierRenderer(Member m, MeshRenderer kr, float tier)
+        bool IsStructuralTierRenderer(Member m, MeshRenderer kr, float tier)
         {
             if (kr == null || kr.sharedMaterial == null) return false;
             if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") return false;
@@ -665,11 +667,17 @@ namespace CityBlast
             {
                 // Tier 1 also applies to large outer masonry cladding panels on heavy piers (e.g. L08/L14), skipping small trim & dark doors
                 if (ls.y < 1.2f || Mathf.Max(ls.x, ls.z) < 0.45f) return false;
-                Color c = kr.sharedMaterial.color;
+                Color c = RendererBaseColor(kr);
                 float lum = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
                 return lum >= 0.26f && lum <= 0.86f;
             }
             return ls.y >= 1.5f && Mathf.Max(ls.x, ls.z) >= 0.45f;
+        }
+
+        Color RendererBaseColor(MeshRenderer kr)
+        {
+            if (kr != null && instancedDecorColor.TryGetValue(kr, out var c)) return c;
+            return kr != null && kr.sharedMaterial != null ? kr.sharedMaterial.color : Color.white;
         }
 
         void ApplyTierToMemberRenderers(Member m, float tier)
@@ -683,7 +691,7 @@ namespace CityBlast
                 if (tier <= 0.5f && !kr.HasPropertyBlock()) continue;
                 kr.GetPropertyBlock(crackMpb);
                 if (!kr.HasPropertyBlock() && kr.sharedMaterial != null)
-                    crackMpb.SetColor("_Color", kr.sharedMaterial.color);
+                    crackMpb.SetColor("_Color", RendererBaseColor(kr));
                 crackMpb.SetFloat("_StructTier", tier);
                 kr.SetPropertyBlock(crackMpb);
             }
@@ -711,7 +719,7 @@ namespace CityBlast
                             if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") continue;
                             if (!kr.HasPropertyBlock()) continue;
                             kr.GetPropertyBlock(crackMpb);
-                            crackMpb.SetColor("_Color", kr.sharedMaterial.color);
+                            crackMpb.SetColor("_Color", RendererBaseColor(kr));
                             crackMpb.SetFloat("_Crack", 0f);
                             crackMpb.SetFloat("_StructTier", IsStructuralTierRenderer(m, kr, ownTier) ? ownTier : 0f);
                             kr.SetPropertyBlock(crackMpb);
@@ -756,7 +764,7 @@ namespace CityBlast
                     if (kr == null || kr.sharedMaterial == null) continue;
                     if (kr.sharedMaterial.shader != null && kr.sharedMaterial.shader.name == "CityBlast/WindowGlass") continue;
                     kr.GetPropertyBlock(crackMpb);
-                    Color baseCol = kr.sharedMaterial.color;
+                    Color baseCol = RendererBaseColor(kr);
                     crackMpb.SetColor("_Color", Color.Lerp(baseCol, new Color(0.28f, 0.24f, 0.22f, 1f), charScale * visCrack));
                     crackMpb.SetFloat("_Crack", visCrack);
                     crackMpb.SetFloat("_StructTier", IsStructuralTierRenderer(m, kr, ownTier) ? ownTier : 0f);
@@ -793,6 +801,7 @@ namespace CityBlast
                 if (kv.Value != null) Destroy(kv.Value);
             fragMatCache.Clear();
             blockMatByData.Clear();
+            instancedDecorColor.Clear();
             activeSim = null;
             lastSimTail = null;
             skinTexCache.Clear();
@@ -1601,6 +1610,7 @@ namespace CityBlast
         {
             activeSim = sim;
             blockMatByData.Clear();
+            instancedDecorColor.Clear();
             layer7CrackApplied.Clear();
             if (sim == null || sim.L == null || sim.blocks == null) return;
             int slot = sim.L.slot;
@@ -3890,11 +3900,14 @@ namespace CityBlast
             ConsolidateLevelMaterials(sim);
         }
 
-        // U-105: Merge HybridCasualToy materials whose RGB & surface parameters fall into the same perceptual bucket (<= 6/255 channel diff)
-        // Strictly excludes WindowGlass, keep blue buildings, explosive red barrels, and glass blocks so special shaders & visuals stay exact.
+        // U-105: Reduce SetPass/DrawCalls on complex buildings (L19/L20 < 100 SP):
+        // - Decor renderers (kr != m.mr): share 1 GPU-instanced Material per (texture, surface params) and pass exact original RGB via MaterialPropertyBlock (_Color) -> 0% color loss.
+        // - Main block renderers (kr == m.mr): merge perceptual buckets (<= 6/255 diff) while keeping sharedMaterial.color intact for Sim.cs damage tint & frag sync.
+        // Strictly excludes WindowGlass, keep blue buildings, explosive red barrels, and glass blocks.
         void ConsolidateLevelMaterials(Sim sim)
         {
             if (sim == null || sim.blocks == null) return;
+            if (crackMpb == null) crackMpb = new MaterialPropertyBlock();
             for (int i = 0; i < sim.blocks.Count; i++)
             {
                 var m = sim.blocks[i];
@@ -3909,19 +3922,37 @@ namespace CityBlast
                     var mat = kr.sharedMaterial;
                     if (mat == null || mat.shader == null || mat.shader.name != "CityBlast/HybridCasualToy") continue;
 
-                    Color c = mat.color;
-                    // Never quantize special keep/barrel color keys recognized by HybridCasualToy.shader
+                    Color c = RendererBaseColor(kr);
+                    // Never quantize or re-pool special keep/barrel color keys recognized by HybridCasualToy.shader
                     if ((Mathf.Abs(c.r - 0.694f) + Mathf.Abs(c.g - 0.830f) + Mathf.Abs(c.b - 1.000f) < 0.08f) ||
                         (Mathf.Abs(c.r - 1.000f) + Mathf.Abs(c.g - 0.739f) + Mathf.Abs(c.b - 0.724f) < 0.08f))
                         continue;
 
-                    int qr = Mathf.Clamp(Mathf.RoundToInt(c.r * 255f / 12f) * 12, 0, 255);
-                    int qg = Mathf.Clamp(Mathf.RoundToInt(c.g * 255f / 12f) * 12, 0, 255);
-                    int qb = Mathf.Clamp(Mathf.RoundToInt(c.b * 255f / 12f) * 12, 0, 255);
                     int qDesat = mat.HasProperty("_TexDesat") ? Mathf.RoundToInt(mat.GetFloat("_TexDesat") * 10f) : 0;
                     int qHemi  = mat.HasProperty("_HemiStrength") ? Mathf.RoundToInt(mat.GetFloat("_HemiStrength") * 20f) : 13;
                     int qSpec  = mat.HasProperty("_SpecStrength") ? Mathf.RoundToInt(mat.GetFloat("_SpecStrength") * 20f) : 2;
                     string texId = mat.mainTexture != null ? mat.mainTexture.name : "plain";
+
+                    if (kr != m.mr)
+                    {
+                        // Decor renderer: 1 shared instanced material per texture/surface preset, exact RGB in MaterialPropertyBlock
+                        string dKey = "d_" + texId + "_" + qDesat + "_" + qHemi + "_" + qSpec;
+                        if (!consolidatedMatCache.TryGetValue(dKey, out var dPooled) || dPooled == null)
+                        {
+                            dPooled = new Material(mat) { color = Color.white, enableInstancing = true };
+                            consolidatedMatCache[dKey] = dPooled;
+                        }
+                        instancedDecorColor[kr] = c;
+                        kr.sharedMaterial = dPooled;
+                        kr.GetPropertyBlock(crackMpb);
+                        crackMpb.SetColor("_Color", c);
+                        kr.SetPropertyBlock(crackMpb);
+                        continue;
+                    }
+
+                    int qr = Mathf.Clamp(Mathf.RoundToInt(c.r * 255f / 12f) * 12, 0, 255);
+                    int qg = Mathf.Clamp(Mathf.RoundToInt(c.g * 255f / 12f) * 12, 0, 255);
+                    int qb = Mathf.Clamp(Mathf.RoundToInt(c.b * 255f / 12f) * 12, 0, 255);
                     string key = texId + "_" + qr + "_" + qg + "_" + qb + "_" + qDesat + "_" + qHemi + "_" + qSpec;
 
                     if (!consolidatedMatCache.TryGetValue(key, out var pooled) || pooled == null)
@@ -3930,7 +3961,7 @@ namespace CityBlast
                         consolidatedMatCache[key] = pooled;
                     }
                     kr.sharedMaterial = pooled;
-                    if (kr == m.mr && m.d != null)
+                    if (m.d != null)
                         blockMatByData[m.d] = pooled;
                 }
             }

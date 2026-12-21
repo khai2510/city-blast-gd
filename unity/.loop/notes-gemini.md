@@ -1,3 +1,13 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-21 21:33 (`U-150` + `U-105` + `U-38` hoàn tất kiểm Unity & bàn giao)
+
+- **Đã kiểm & chốt trong Unity (`3/3` mã U, `0` lỗi Console, `0` cảnh báo mới, `14/14` shader sạch, `0` `.meta` mới, Save khớp byte-for-byte, đã thoát Play Mode):**
+  1. **`U-150` (`awaiting test`):** chạy mới trọn bộ `uxtour.cs` (`27` ảnh `mac-shots/uxtour/` `0` lỗi Console) + kiểm riêng 3 chạm `0/3 → 1/3 → 2/3 → 3/3` (`mac-shots/u150/`) & `SKIP ›`: rương đóng kín 100 % trước 5/5 & tại `0/3`, ẩn sạch nền `"CLEARED!"` phía sau `"LEVEL CHEST!"`, khôi phục đầy đủ sau đóng lễ/SKIP, ví `240 → 260 → 360`.
+  2. **`U-105` (`awaiting test`):** trong lượt GO đã phát hiện `ConsolidateLevelMaterials` bản PREP còn `113 SP` trên L19/L20 → nâng cấp thêm chia sẻ 1 `Material` GPU-instanced theo texture + `MaterialPropertyBlock` `_Color` cho toàn bộ mảnh decor `kr != m.mr` (`CityBackdrop.cs`, giữ 100 % RGB gốc & sửa `RendererBaseColor` cho `ApplyTierToMemberRenderers`/`SyncStructuralDamage`). Đo lại sạch: **`Delta Mat/Mesh/Tex2D/PhysMat/GO = 0`** sau 10 lượt nạp; `CityBackdrop` `MR 63→12`, `tris 38,036→12,546` (−67 %); **L19 Plan `SP 204→69`**, **L20 Plan `SP 176→70` / Peak `209→95`**, **L5 `SP 38`**, **L10 `SP 48`**, `Camera.Render` giảm `−51 % đến −68 %`.
+  3. **`U-38` (`awaiting test`):** xác nhận `0` ô trắng thiếu sprite trên đủ 27 màn `uxtour/` + `Map` + `Settings`; hồi quy `L1–L5` `5/5` khung PASS & `5/5` P+B WIN Đ1 (`95.70–100.00 %`).
+- **Hồ sơ bàn giao:** `reports/research-20261221-u150-u105-u38.md`, `handoff.md`, `QUEUE.md`, `mac-shots/{uxtour,u150,u105}/`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 20:43 (`wt-gemini`, đúng trần `3/3` mã U: `U-150` + `U-105` + `U-38`, Roslyn `TYPECHECK OK`, `0` `.meta` mới, **chưa kiểm trong Unity**)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
