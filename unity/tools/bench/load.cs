@@ -7,6 +7,8 @@ string o = "/tmp/cbm/load.txt"; System.IO.Directory.CreateDirectory("/tmp/cbm");
 int[] lv = { 4, 7, 9, 19, 29 }; const int REP = 7;   // level indices (slot - 1)
 int step = 0, wait = 0, lastFrame = -1; int[] n0 = null; var ms = new List<float[]>();
 EditorApplication.CallbackFunction cb = null;
+// not FindFirstObjectByType: the old level's Game is still there until the end of the frame
+var gf = typeof(CityBlast.App).GetField("game", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 System.Func<int[]> count = () => new[] { Resources.FindObjectsOfTypeAll<Material>().Length, Resources.FindObjectsOfTypeAll<Mesh>().Length,
   Resources.FindObjectsOfTypeAll<Texture2D>().Length, Resources.FindObjectsOfTypeAll<PhysicsMaterial>().Length, Resources.FindObjectsOfTypeAll<GameObject>().Length };
 System.Func<int, float> play = idx => { var w = System.Diagnostics.Stopwatch.StartNew(); CityBlast.App.I.PlayLevel(idx, true, true); return (float)w.Elapsed.TotalMilliseconds; };
@@ -17,7 +19,7 @@ cb = () => { try {
   if (wait-- > 0) return; wait = 6;   // let Destroy() and the backdrop's skin pass of the last level finish
   if (step < T1) {
     int li = step / (REP * 2), k = step % (REP * 2); bool on = k % 2 == 1; CityBlast.Sim.cloneDecor = on;
-    float all = play(lv[li]); var s = UnityEngine.Object.FindFirstObjectByType<CityBlast.Game>().sim;
+    float all = play(lv[li]); var s = ((CityBlast.Game)gf.GetValue(CityBlast.App.I)).sim;
     if (k == 0) ms.Clear(); ms.Add(new[] { on ? 1f : 0f, all, s.msBodies, s.msDecor, s.msBonds, s.msSettle });
     if (k == REP * 2 - 1) for (int c = 0; c < 2; c++) {
       string line = "L" + (lv[li] + 1) + (c == 1 ? " clone" : " old  ") + " median ms:"; string[] nm = { "", "PlayLevel", "bodies", "decor", "bonds", "settle" };
