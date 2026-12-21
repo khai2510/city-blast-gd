@@ -3,6 +3,7 @@
 // "-" keeps the level's own shove. A changed file starts a new batch. Results: /tmp/cbm/waves.txt, last line DONE (or ERR ...).
 // Each run: the level's sample plan, wave by wave (0.2 s between TNT, as Game.Blast), placement jittered +-0.3 m, own Sim, no save write.
 // A wave ends like Game.WaveDone (calm 0.5 s, or > 4 s with < 3 moving, or 10 s), without the TIMBER shortcut: real Play stays the verdict.
+Application.runInBackground = true; int lastFrame = -1;
 string o = "/tmp/cbm/waves.txt", vf = "/tmp/cbm/var.txt"; System.IO.File.WriteAllText(o, "");
 EditorApplication.CallbackFunction cb = null; CityBlast.Sim sim = null; var rnd = new System.Random(11);
 string txt = System.IO.File.ReadAllText(vf); var lines = new List<string>(txt.Split(new[]{'\n'}, System.StringSplitOptions.RemoveEmptyEntries));
@@ -16,6 +17,8 @@ cb = () => { try {
     if (EditorApplication.timeSinceStartup - tPoll > 1) { tPoll = EditorApplication.timeSinceStartup; var t = System.IO.File.ReadAllText(vf);
       if (t != txt && t.EndsWith("\n")) { txt = t; lines = new List<string>(t.Split(new[]{'\n'}, System.StringSplitOptions.RemoveEmptyEntries)); vi = 0; run = 0; dn = false; System.IO.File.WriteAllText(o, ""); } }
     return; }
+  // one run per player frame: Destroy() of the last run's bodies waits for the player loop, which can stand still in the background
+  EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate(); if (Time.frameCount == lastFrame) return; lastFrame = Time.frameCount;
   if (sim == null) sim = new GameObject("ProbeSim").AddComponent<CityBlast.Sim>();
   var a = lines[vi].Split(' '); int lv = int.Parse(a[0]), N = int.Parse(a[3]);
   if (run == 0) { win = oops = lose = w1win = 0; sum = 0; min = 999; kMax = 0; bad = ""; w1Down.Clear(); }

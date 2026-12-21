@@ -1957,3 +1957,23 @@
 5. L30 bài sai trên Unity: `30:Z9 30:Z15 30:X9 30:X15 30:R30` → không thắng. Nhìn khe 1 m ở nhịp S (`/tmp/cbm/f30-*.png`): decor phải che kín.
 6. Hồi quy L1–L5 P+B; khôi phục save; **commit L30 ngay khi đạt, trước khi đo L28** (mạng rớt là mất cả lượt).
 - U-83 đang FAIL 3/5: nếu `e05cfe0f` FAIL nữa là 4/5 → chỉ giao khi mục 4 đủ số. U-94a / U-103 / U-104 vẫn chờ L30 PASS; U-100d ngoài vùng PREP.
+
+## 2026-12-21 13:xx PREP (111): U-83 sau FAIL `test-20261221-1201` (`e05cfe0f`) — bản sửa L30 đã có sẵn, L28 CHỐT; kế hoạch dưới đây thay kế hoạch của (110)
+- STATE repo chính: `commit_awaiting_verdict: none`, tag tốt vẫn `cg-good-20261221-040430-1192-27267` (đã có trong wt) → không cần gộp. `git merge-tree ws-unity HEAD`: không xung đột.
+- **L30:** FAIL chấm đúng bản (109), chưa có `cd090aec`. Hai lỗi Gemini đo trùng với hai lỗi `cd090aec` nhắm sửa: T2 đổ ở Đ1 (2/20) → khe S 1 m + gờ đá; mảnh T1 trúng B ở Đ1 (6/20 chạm, 4/20 OOPS) → T1 shove 20 (mảnh vào vùng B 45 → 1 / 100 lượt headless). Không theo gợi ý ốp `z-` (đo rồi: vẫn 14/100) và hạ T1 shove 6 → 3.5 (chưa đo 3.5, nhưng số đo 6 → 20 cho thấy càng cao càng ít mảnh). Chưa thử riêng việc bỏ `shoveAll` ở T1.
+- **L28: Gemini đo 20/20 thắng, 0 OOPS, TB 94.5 với P shove 6 → GIỮ NGUYÊN `L28.json`; bỏ phần L28 ở mục 2 và cả mục 3 của (110).**
+- **Bench:** `play.cs` và `waves.cs` (cả bản sửa dưới đây) biên dịch ngoài Unity bằng csc đi kèm Unity, C# 6: 0 lỗi, 1 cảnh báo CS0618. Sửa `waves.cs`: mỗi khung hình 1 lượt + ép player loop chạy, vì `Destroy` khối của lượt cũ chờ player loop (nghi là lý do Unity treo ở mẻ lớn 10:16, chưa chứng minh). `waves.cs` vẫn CHƯA chạy lần nào.
+- **Dự phòng vị trí B của L30** (chỉ đo web, KHÔNG áp vào `levels.js`; web không thấy mảnh văng của Unity nên không chứng minh hết OOPS). Mỗi vị trí 20 lượt spread:
+  | B (x, z) | check | far | plan | spread TB / min |
+  |---|---|---|---|---|
+  | (9.3, 13.3) đang dùng | đạt | 20.3 | 92.2 | 93.5 / 88.4 |
+  | **(6.5, 15.0)** thử trước | đạt | 20.1 | 92.2 | 93.1 / 88.5 |
+  | (4.5, 15.8) thử sau (gần ốp đá z+ của T2 hơn) | đạt | 19.8 | 95.9 | 93.9 / 88.5 |
+  | (7.5, 15.0) | **FAIL** | 20.6 | 92.9 | 93.1 / 88.6 |
+### Kế hoạch kiểm (lượt build)
+1. Sao lưu save; `mkdir -p /tmp/cbm`; `refresh_unity(force)`, 0 lỗi, restart Play. L30: 161 khối / 287 bond, T1 shove 20.
+2. `waves.cs`: `30 T1 - 20` trước (khớp Play thật mới tin), rồi thêm mẻ nhỏ tới đủ 100. Có > 1/100 OOPS hoặc T2 đổ sau Đ1 → thử B (6.5, 15.0): sửa `keeps` của U30 → build → check → xuất → chép `L30.json`, đo lại khung Plan.
+3. Play thật L30: `30:F`, `30:S` ≥ 20, `30:P` ≥ 10: 100 % thắng, TB ≥ 90, k ≤ 5, T2 đứng sau Đ1 ≥ 19/20. Lượt driver hết giờ KHÔNG tính, đo bù. Khung Plan; bài sai `30:Z9 30:Z15 30:X9 30:X15 30:R30` → không thắng; nhìn khe 1 m ở nhịp S.
+4. L28: hồi quy ngắn `28:S` ≥ 5. L1–L5 P+B. Khôi phục save.
+5. **Commit L30 ngay khi mục 3 đủ số; chưa đủ thì KHÔNG giao:** U-83 đang 4/5 FAIL (`run/fails.tsv`), thêm một FAIL là khoá chờ Khai.
+- U-94a / U-103 / U-104 vẫn chờ L30 PASS; U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc chuẩn bị được.
