@@ -891,6 +891,7 @@ namespace CityBlast
         };
 
         readonly List<UIVertex> verts = new List<UIVertex>(256);
+        readonly List<UIVertex> outVerts = new List<UIVertex>(2560);
 
         public override void ModifyMesh(VertexHelper vh)
         {
@@ -902,7 +903,8 @@ namespace CityBlast
 
             int copies = Dirs.Length + (shadowDrop > 0.1f ? 1 : 0);
             int total = baseCount * (copies + 1);
-            var outVerts = new List<UIVertex>(total);
+            outVerts.Clear();
+            if (outVerts.Capacity < total) outVerts.Capacity = total;
 
             Color32 col32 = outlineColor;
             if (shadowDrop > 0.1f)

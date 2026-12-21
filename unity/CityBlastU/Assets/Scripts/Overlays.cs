@@ -246,8 +246,7 @@ namespace CityBlast
             lvTxt.font = UI.bodyBold;
             UI.Stretch(lvTxt.rectTransform, 8f, 1f, 8f, 1f);
 
-            // U-131b: Tight per-letter "CLEARED!" slam container using measured glyph widths so letters read as one word
-            string clearWord = "CLEARED!";
+            // U-131b / U-105: Tight per-letter "CLEARED!" slam container using static glyph strings & measured widths (0 Substring allocs)
             int letterFontSz = isBoss ? 72 : isHard ? 68 : 64;
             var lettersRow = UI.Node("sTxt", heroHeader);
             UI.Place(lettersRow, new Vector2(0.5f, 0f), new Vector2(0, 4f), new Vector2(364, 84), new Vector2(0.5f, 0f));
@@ -255,11 +254,11 @@ namespace CityBlast
             lHlg.spacing = 1.5f; lHlg.childAlignment = TextAnchor.MiddleCenter;
             lHlg.childControlWidth = false; lHlg.childControlHeight = false;
             lHlg.childForceExpandWidth = false; lHlg.childForceExpandHeight = false;
-            var letterRts = new RectTransform[clearWord.Length];
+            var letterRts = new RectTransform[ClearLetters.Length];
             Color titleCol = isBoss ? C.Hex("#FFE85C") : isHard ? C.Hex("#FFE44D") : C.Hex("#FFE042");
-            for (int ci = 0; ci < clearWord.Length; ci++)
+            for (int ci = 0; ci < ClearLetters.Length; ci++)
             {
-                string ch = clearWord.Substring(ci, 1);
+                string ch = ClearLetters[ci];
                 var lt = UI.Txt("ch" + ci, lettersRow, ch, letterFontSz, titleCol, true, TextAnchor.MiddleCenter, C.Hex("#1A1038"), 7.2f);
                 lt.horizontalOverflow = HorizontalWrapMode.Overflow;
                 lt.verticalOverflow = VerticalWrapMode.Overflow;
@@ -275,13 +274,11 @@ namespace CityBlast
             // Twinkling celebration sparkles around the out-of-frame hero title
             var deco = UI.Node("celebrationDeco", heroHeader);
             UI.Stretch(deco);
-            Vector2[] starPos = { new Vector2(-150, 22), new Vector2(-114, 48), new Vector2(114, 48), new Vector2(150, 22), new Vector2(-168, -18), new Vector2(168, -18) };
-            float[] starSz = { 26f, 20f, 20f, 26f, 18f, 18f };
-            for (int i = 0; i < starPos.Length; i++)
+            for (int i = 0; i < WinStarPos.Length; i++)
             {
                 var sp = UI.Img("sp" + i, deco, "fx-sparkle-4pt");
                 sp.type = UnityEngine.UI.Image.Type.Simple; sp.preserveAspect = true; sp.raycastTarget = false;
-                UI.Place(sp.rectTransform, new Vector2(0.5f, 0.5f), starPos[i], new Vector2(starSz[i], starSz[i]));
+                UI.Place(sp.rectTransform, new Vector2(0.5f, 0.5f), WinStarPos[i], new Vector2(WinStarSz[i], WinStarSz[i]));
                 var tw = sp.gameObject.AddComponent<WinSparkleTwinkle>();
                 tw.phase = i * 0.92f;
             }
@@ -587,63 +584,112 @@ namespace CityBlast
             return r;
         }
 
-        // U-131b(d): Side-edge confetti launcher parented inside backFxLayer so ribbons frame the win & NEVER cover praise pill/coins!
+        static readonly string[] ClearLetters = { "C", "L", "E", "A", "R", "E", "D", "!" };
+        static readonly Vector2[] WinStarPos = { new Vector2(-150, 22), new Vector2(-114, 48), new Vector2(114, 48), new Vector2(150, 22), new Vector2(-168, -18), new Vector2(168, -18) };
+        static readonly float[] WinStarSz = { 26f, 20f, 20f, 26f, 18f, 18f };
+        static readonly Vector2[] FwCorners = { new Vector2(0.16f, 0.82f), new Vector2(0.84f, 0.82f), new Vector2(0.24f, 0.89f), new Vector2(0.76f, 0.89f) };
+
+        // U-105: Zero-coroutine / zero-closure particle driver for Win confetti & sky fireworks (eliminates ~158 per-particle coroutines & delegates!)
+        sealed class WinBackFxRunner : MonoBehaviour
+        {
+            struct Particle
+            {
+                public RectTransform rt;
+                public UnityEngine.UI.Image img;
+                public Vector2 vel;
+                public Color col;
+                public float delay, age, dur, grav, spin, fadeStart, baseAlpha;
+                public bool shrink;
+            }
+
+            readonly List<Particle> items = new List<Particle>(128);
+
+            public static WinBackFxRunner Get(RectTransform layer)
+            {
+                var r = layer.GetComponent<WinBackFxRunner>();
+                return r != null ? r : layer.gameObject.AddComponent<WinBackFxRunner>();
+            }
+
+            public void Add(RectTransform rt, UnityEngine.UI.Image img, Vector2 vel, Color col, float delay, float dur, float grav, float spin, float fadeStart, float baseAlpha, bool shrink)
+            {
+                if (delay > 0f && rt != null) rt.gameObject.SetActive(false);
+                items.Add(new Particle
+                {
+                    rt = rt, img = img, vel = vel, col = col,
+                    delay = delay, age = 0f, dur = dur, grav = grav, spin = spin,
+                    fadeStart = fadeStart, baseAlpha = baseAlpha, shrink = shrink
+                });
+            }
+
+            void Update()
+            {
+                float dt = Time.unscaledDeltaTime;
+                for (int i = items.Count - 1; i >= 0; i--)
+                {
+                    var p = items[i];
+                    if (p.rt == null || p.img == null) { items.RemoveAt(i); continue; }
+                    if (p.delay > 0f)
+                    {
+                        p.delay -= dt;
+                        if (p.delay <= 0f) p.rt.gameObject.SetActive(true);
+                        items[i] = p;
+                        continue;
+                    }
+                    p.age += dt;
+                    float x = p.age / p.dur;
+                    if (x >= 1f)
+                    {
+                        UnityEngine.Object.Destroy(p.rt.gameObject);
+                        items.RemoveAt(i);
+                        continue;
+                    }
+                    p.rt.anchoredPosition = p.vel * x + new Vector2(0f, p.grav * x * x);
+                    if (p.spin != 0f) p.rt.localRotation = Quaternion.Euler(0f, 0f, p.spin * x);
+                    if (p.shrink) p.rt.localScale = Vector3.one * (1f - x * 0.55f);
+                    float a = p.fadeStart > 0f
+                        ? (1f - Mathf.Max(0f, x - p.fadeStart) / (1f - p.fadeStart)) * p.baseAlpha
+                        : (1f - x) * p.baseAlpha;
+                    p.img.color = new Color(p.col.r, p.col.g, p.col.b, a);
+                    items[i] = p;
+                }
+            }
+        }
+
+        // U-131b(d) / U-105: Side-edge confetti launcher parented inside backFxLayer (driven by single WinBackFxRunner, 0 per-particle coroutines)
         static void SpawnLayeredConfetti(RectTransform layer, int n, Color[] pal)
         {
             if (layer == null || Save.D.rm) return;
+            var runner = WinBackFxRunner.Get(layer);
             for (int i = 0; i < n; i++)
             {
                 bool left = (i % 2 == 0);
-                var p = UI.Rect("wc" + i, layer, pal[UnityEngine.Random.Range(0, pal.Length)]); p.raycastTarget = false;
+                Color col = pal[UnityEngine.Random.Range(0, pal.Length)];
+                var p = UI.Rect("wc", layer, col); p.raycastTarget = false;
                 float startY = UnityEngine.Random.Range(0.58f, 0.86f);
                 UI.Place(p.rectTransform, new Vector2(left ? 0.02f : 0.98f, startY), Vector2.zero, new Vector2(UnityEngine.Random.Range(7f, 12f), UnityEngine.Random.Range(12f, 18f)));
                 float vx = (left ? 1f : -1f) * UnityEngine.Random.Range(65f, 220f);
                 float vy = UnityEngine.Random.Range(120f, 290f);
                 float spin = UnityEngine.Random.Range(-640f, 640f);
-                var v = new Vector2(vx, vy);
-                var rt = p.rectTransform;
-                UI.Run(UI.Tween(1.45f, x =>
-                {
-                    if (rt == null || p == null) return;
-                    rt.anchoredPosition = v * x + new Vector2(0f, -380f * x * x);
-                    rt.localRotation = Quaternion.Euler(0f, 0f, spin * x);
-                    p.color = new Color(p.color.r, p.color.g, p.color.b, 1f - Mathf.Max(0f, x - 0.68f) / 0.32f);
-                }));
-                UnityEngine.Object.Destroy(p.gameObject, 1.55f);
+                runner.Add(p.rectTransform, p, new Vector2(vx, vy), col, 0f, 1.45f, -380f, spin, 0.68f, 1f, false);
             }
         }
 
         static void SpawnBackFireworks(RectTransform layer, int bursts)
         {
             if (layer == null || Save.D.rm) return;
-            UI.Run(BackFireworksRun(layer, bursts));
-        }
-
-        static IEnumerator BackFireworksRun(RectTransform layer, int bursts)
-        {
-            Vector2[] corners = { new Vector2(0.16f, 0.82f), new Vector2(0.84f, 0.82f), new Vector2(0.24f, 0.89f), new Vector2(0.76f, 0.89f) };
+            var runner = WinBackFxRunner.Get(layer);
             for (int b = 0; b < bursts; b++)
             {
-                if (layer == null) yield break;
-                var at = corners[b % corners.Length] + new Vector2(UnityEngine.Random.Range(-0.05f, 0.05f), UnityEngine.Random.Range(-0.04f, 0.04f));
+                var at = FwCorners[b % FwCorners.Length] + new Vector2(UnityEngine.Random.Range(-0.05f, 0.05f), UnityEngine.Random.Range(-0.04f, 0.04f));
                 Color col = Confetti[UnityEngine.Random.Range(0, Confetti.Length)];
+                float delay = b * 0.16f;
                 for (int k = 0; k < 10; k++)
                 {
                     var p = UI.Rect("bfw", layer, col); p.raycastTarget = false;
                     UI.Place(p.rectTransform, at, Vector2.zero, new Vector2(6f, 6f));
                     float a = k / 10f * Mathf.PI * 2f + UnityEngine.Random.Range(-0.18f, 0.18f), sp = UnityEngine.Random.Range(42f, 92f);
-                    var v = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp;
-                    var rt = p.rectTransform;
-                    UI.Run(UI.Tween(0.72f, x =>
-                    {
-                        if (rt == null || p == null) return;
-                        rt.anchoredPosition = v * x + new Vector2(0f, -95f * x * x);
-                        rt.localScale = Vector3.one * (1f - x * 0.55f);
-                        p.color = new Color(col.r, col.g, col.b, (1f - x) * 0.88f);
-                    }));
-                    UnityEngine.Object.Destroy(p.gameObject, 0.78f);
+                    runner.Add(p.rectTransform, p, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, col, delay, 0.72f, -95f, 0f, 0f, 0.88f, true);
                 }
-                yield return new WaitForSecondsRealtime(0.16f);
             }
         }
 

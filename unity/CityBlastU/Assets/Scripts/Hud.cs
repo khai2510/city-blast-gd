@@ -29,6 +29,8 @@ namespace CityBlast
         readonly Dictionary<string, int> chipPrevStock = new Dictionary<string, int>();
         readonly List<GameObject> fxLayers = new List<GameObject>();
         readonly List<Coroutine> fxCoros = new List<Coroutine>();
+        static Texture2D cachedVigTex;
+        static Sprite cachedVigSprite;
         UnityEngine.UI.Image meterFillImg, notchImg, flash, vignette, blastImg, blastGlowImg;
         RectTransform blastGlowR;
         UnityEngine.UI.Text countT;   // U-61a / U-136: web #count (3-2-1)
@@ -116,7 +118,7 @@ namespace CityBlast
             vignette = UI.Img("vignette", root, null, baseVignette);
             UI.Stretch(vignette.rectTransform);
             vignette.raycastTarget = false;
-            vignette.sprite = Sprite.Create(VigTex(), new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
+            vignette.sprite = VigSprite();
 
             col = UI.SafeColumn("col", root, 520f);
 
@@ -316,9 +318,21 @@ namespace CityBlast
             UI.Place(captionT.rectTransform, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(368, 92));
         }
 
+        // U-105: Static cached vignette Texture2D + Sprite (0 native texture leaks across level loads)
+        static Sprite VigSprite()
+        {
+            if (cachedVigSprite != null && cachedVigTex != null) return cachedVigSprite;
+            cachedVigTex = VigTex();
+            cachedVigTex.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            cachedVigSprite = Sprite.Create(cachedVigTex, new Rect(0, 0, 64, 64), new Vector2(0.5f, 0.5f));
+            cachedVigSprite.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            return cachedVigSprite;
+        }
+
         static Texture2D VigTex()
         {
-            var t = new Texture2D(64, 64);
+            if (cachedVigTex != null) return cachedVigTex;
+            var t = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             var px = new Color[64 * 64];
             for (int y = 0; y < 64; y++)
                 for (int x = 0; x < 64; x++)
@@ -326,7 +340,7 @@ namespace CityBlast
                     float d = new Vector2(x - 31.5f, y - 31.5f).magnitude / 45f;
                     px[y * 64 + x] = new Color(1, 1, 1, Mathf.Clamp01((d - 0.45f) / 0.55f));
                 }
-            t.SetPixels(px); t.Apply(); return t;
+            t.SetPixels(px); t.Apply(false, true); return t;
         }
 
         void Chip(RectTransform parent, string key, Vector2 anchor, Vector2 pos, float bs)
