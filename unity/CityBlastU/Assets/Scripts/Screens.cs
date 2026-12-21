@@ -19,7 +19,7 @@ namespace CityBlast
     {
         public static Screens I;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { I = null; }
+        static void ResetStatics() { I = null; shopEdgeFadeTopSpr = null; shopEdgeFadeBotSpr = null; }
 
         RectTransform home, map, settings, shop, iapModal, offerModal, dailyModal, chestModal;
         SteelChestView homeChestView;
@@ -158,6 +158,18 @@ namespace CityBlast
             var cIc = UI.Img("x", closeX.transform, "ui-ic-white-x");
             cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
             UI.Stretch(cIc.rectTransform, 10f, 10f, 10f, 10f);
+
+            // U-144 / U-120b Style A: Large illustrated hero art inside Starter / Timed / Piggy offer modal
+            var heroWrap = UI.Node("offerHero", panel.transform);
+            heroWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f;
+            var rays = UI.Img("rays", heroWrap, "fx-sunburst-rays", new Color(1f, 0.90f, 0.44f, 0.90f));
+            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
+            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210f, 210f));
+            rays.gameObject.AddComponent<SlowSpin>();
+            string heroSpr = d.id == Iap.Piggy.id ? "ic-coin-stack" : "offer-starter-hero";
+            var heroArt = UI.Img("heroArt", heroWrap, heroSpr);
+            heroArt.type = UnityEngine.UI.Image.Type.Simple; heroArt.preserveAspect = true; heroArt.raycastTarget = false;
+            UI.Place(heroArt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(138f, 134f));
 
             int open = 0; foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) open++;
             string summary = d.id == Iap.Piggy.id
@@ -670,7 +682,7 @@ namespace CityBlast
             }, out _);
             offerChipTimerTxt = offerChipGo.GetComponentInChildren<UnityEngine.UI.Text>();
             offerChipGo.SetActive(false);
-            var noAdsGo = HomeSideSquare(col, "NO ADS", "ui-ic-white-shield", new Vector2(0, 0.48f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: () =>
+            var noAdsGo = HomeSideSquare(col, "NO ADS", "ui-ic-no-ads", new Vector2(0, 0.48f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: () =>
             {
                 RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all interstitial ads forever.\nRewarded bonuses stay free!");
             }, out _);
@@ -1552,12 +1564,16 @@ namespace CityBlast
             var top = UI.Node("top", col);
             top.anchorMin = new Vector2(0, 1); top.anchorMax = new Vector2(1, 1); top.pivot = new Vector2(0.5f, 1);
             top.anchoredPosition = new Vector2(0, -26); top.sizeDelta = new Vector2(0, 70);
-            Ribbon(top, "SHOP", new Vector2(0, 2), 166f, 64f);
+            // U-144(2): Shift & slim SHOP ribbon left so its tail never touches the wallet coin pill
+            Ribbon(top, "SHOP", new Vector2(-46f, 2f), 148f, 60f);
             shopCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-12, 0), out _, showPlus: false, onPlus: null);
 
             var listHost = UI.Node("listHost", col);
             UI.Stretch(listHost, 0, 96, 0, 102);
-            UI.ScrollList("scroll", listHost, out var content, 12f, new RectOffset(14, 14, 8, 22));
+            UI.ScrollList("scroll", listHost, out var content, 12f, new RectOffset(14, 14, 12, 26));
+            // U-144(3): Soft top & bottom scroll edge fades so scrolling cards fade smoothly instead of hard-clipping labels
+            AddScrollEdgeFade(listHost, topEdge: true, 16f, C.Hex("#6AC5FA"));
+            AddScrollEdgeFade(listHost, topEdge: false, 24f, C.Hex("#CEE9FF"));
 
             // -------- SECTION 1: DAILY & SPECIAL OFFERS --------
             ShopSectionHeader(content, "SPECIAL OFFERS");
@@ -1601,22 +1617,23 @@ namespace CityBlast
                     shopOfferSecs = shopOffer.secsLeft; shopOfferRefT = Time.realtimeSinceStartup;
                     string stSummary = od.coins.ToString("N0") + " Coins" + (od.boosterEach > 0 && unlockedBoosterCount > 0 ? " + " + od.boosterEach + "× each unlocked Booster" : "");
                     var stCard = UI.Img("iap_" + od.id, content, "ui-card-shop-gold");
-                    stCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 112f;
+                    // U-144(1): Taller Starter card + explicit 2-line description height so ENDS timer pill has >= 9 px clean clearance
+                    stCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 132f;
                     var stIn = UI.Node("inner", stCard.transform); UI.Stretch(stIn, 14f, 12f, 14f, 12f);
 
                     var stTile = UI.Img("tile", stIn, "ui-tile-gold");
-                    UI.Place(stTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(68, 68), new Vector2(0, 0.5f));
-                    var stIc1 = UI.Img("c", stTile.transform, "ic-coin-stack"); stIc1.type = UnityEngine.UI.Image.Type.Simple; stIc1.preserveAspect = true; stIc1.raycastTarget = false;
-                    UI.Place(stIc1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-8, -6), new Vector2(44, 44));
-                    var stIc2 = UI.Img("b", stTile.transform, "ic-ball"); stIc2.type = UnityEngine.UI.Image.Type.Simple; stIc2.preserveAspect = true; stIc2.raycastTarget = false;
-                    UI.Place(stIc2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, 12), new Vector2(32, 32));
+                    UI.Place(stTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(74, 74), new Vector2(0, 0.5f));
+                    var stHero = UI.Img("hero", stTile.transform, "offer-starter-hero"); stHero.type = UnityEngine.UI.Image.Type.Simple; stHero.preserveAspect = true; stHero.raycastTarget = false;
+                    UI.Stretch(stHero.rectTransform, 3f, 3f, 3f, 3f);
 
-                    var stInfo = UI.Node("info", stIn); UI.Stretch(stInfo, 78f, 4f, 112f, 4f);
+                    var stInfo = UI.Node("info", stIn); UI.Stretch(stInfo, 84f, 2f, 112f, 2f);
                     var stV = stInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-                    stV.spacing = 3f; stV.childAlignment = TextAnchor.MiddleLeft;
+                    stV.spacing = 4f; stV.childAlignment = TextAnchor.MiddleLeft;
                     stV.childControlWidth = true; stV.childControlHeight = true; stV.childForceExpandWidth = true; stV.childForceExpandHeight = false;
                     var stTitle = UI.Txt("nm", stInfo, od.name.ToUpperInvariant(), 16, C.Ink, true, TextAnchor.MiddleLeft); stTitle.font = UI.bodyBold; stTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                    var stDesc = UI.Txt("ln", stInfo, stSummary, 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); stDesc.font = UI.bodyBold; stDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                    var stDesc = UI.Txt("ln", stInfo, stSummary, 12, C.Hex("#7D4204"), true, TextAnchor.UpperLeft); stDesc.font = UI.bodyBold; stDesc.lineSpacing = 1.05f;
+                    stDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                    var stGap = UI.Node("gap", stInfo); stGap.gameObject.AddComponent<LayoutElement>().preferredHeight = 6f;
                     var stTimerPill = UI.Img("timerPill", stInfo, "ui-pill-dark-trans");
                     var stTpLe = stTimerPill.gameObject.AddComponent<LayoutElement>(); stTpLe.preferredHeight = 20f; stTpLe.preferredWidth = 112f;
                     starterTimerTxt = UI.Txt("tm", stTimerPill.transform, "ENDS " + FormatCountdown(shopOfferSecs), 11, C.Gold, true, TextAnchor.MiddleCenter);
@@ -1636,8 +1653,9 @@ namespace CityBlast
 
                 var naTile = UI.Img("tile", naIn, "ui-sq-blue");
                 UI.Place(naTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
-                var naIc = UI.Img("ic", naTile.transform, "ui-ic-white-shield"); naIc.type = UnityEngine.UI.Image.Type.Simple; naIc.preserveAspect = true; naIc.raycastTarget = false;
-                UI.Stretch(naIc.rectTransform, 14f, 14f, 14f, 14f);
+                // U-144(6): Remove Ads uses crossed-out video screen icon (shield is reserved exclusively for protected blue buildings)
+                var naIc = UI.Img("ic", naTile.transform, "ui-ic-no-ads"); naIc.type = UnityEngine.UI.Image.Type.Simple; naIc.preserveAspect = true; naIc.raycastTarget = false;
+                UI.Stretch(naIc.rectTransform, 10f, 10f, 10f, 10f);
 
                 var naInfo = UI.Node("info", naIn); UI.Stretch(naInfo, 76f, 8f, 112f, 8f);
                 var naV = naInfo.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -1677,7 +1695,9 @@ namespace CityBlast
                 pgV.spacing = 4f; pgV.childAlignment = TextAnchor.MiddleLeft;
                 pgV.childControlWidth = true; pgV.childControlHeight = true; pgV.childForceExpandWidth = true; pgV.childForceExpandHeight = false;
                 var pgTitle = UI.Txt("nm", pgInfo, "PIGGY BANK", 16, C.Ink, true, TextAnchor.MiddleLeft); pgTitle.font = UI.bodyBold; pgTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                var pgSub = UI.Txt("sub", pgInfo, piggy.ToString("N0") + " / " + PiggyCap.ToString("N0") + " Coins saved", 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); pgSub.font = UI.bodyBold; pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                // U-144(5): State exact coins received on break ("Break it: get 2,850 coins"); FULL! only at 5,000
+                string pgLine = canBreak ? ("Break it: get " + piggy.ToString("N0") + " coins") : (piggy.ToString("N0") + " / " + PiggyCap.ToString("N0") + " Coins saved");
+                var pgSub = UI.Txt("sub", pgInfo, pgLine, 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); pgSub.font = UI.bodyBold; pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
                 var pgBarWrap = UI.Node("barWrap", pgInfo);
                 pgBarWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
@@ -1693,7 +1713,7 @@ namespace CityBlast
                 }
                 else
                 {
-                    var lockBtn = UI.Btn("piggyWait", pgIn, "ui-btn-red-dim", null, 0, () => UI.Toast("Clear levels to fill Piggy Bank (" + piggy + "/" + PiggyMin + " to break)"));
+                    var lockBtn = UI.Btn("piggyWait", pgIn, "ui-btn-red-dim", null, 0, () => UI.Toast("Clear levels to fill Piggy Bank (" + piggy.ToString("N0") + "/" + PiggyMin.ToString("N0") + " to break)"));
                     UI.Place((RectTransform)lockBtn.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 48), new Vector2(1, 0.5f));
                     var lt = UI.Txt("t", lockBtn.transform, PiggyMin.ToString("N0") + " MIN", 14, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#242E40"), 2.0f);
                     lt.font = UI.bodyBold; UI.Stretch(lt.rectTransform, 6f, 6f, 6f, 4f);
@@ -1748,8 +1768,9 @@ namespace CityBlast
             bbl.childControlWidth = true; bbl.childControlHeight = false; bbl.childForceExpandWidth = false; bbl.childForceExpandHeight = false;
             var bci = UI.Img("ci", bbh, "ic-coin-gold"); bci.type = UnityEngine.UI.Image.Type.Simple; bci.preserveAspect = true; bci.raycastTarget = false;
             var bciLe = bci.gameObject.AddComponent<LayoutElement>(); bciLe.preferredWidth = 22f; bciLe.preferredHeight = 22f;
-            var bct = UI.Txt("ct", bbh, bunCost.ToString(), 19, Color.white, true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#7D3B03") : C.Hex("#242E40"), 2.2f); bct.font = UI.bodyBold;
-            bct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bct.rectTransform.sizeDelta = new Vector2(44, 28);
+            var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), 19, Color.white, true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#7D3B03") : C.Hex("#242E40"), 2.2f); bct.font = UI.bodyBold;
+            bct.resizeTextForBestFit = true; bct.resizeTextMinSize = 13; bct.resizeTextMaxSize = 19;
+            bct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bct.rectTransform.sizeDelta = new Vector2(54, 28);
 
             // -------- SECTION 3: BOOSTERS (Coins) --------
             ShopSectionHeader(content, "BOOSTERS");
@@ -1814,8 +1835,9 @@ namespace CityBlast
                 hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
                 var ci = UI.Img("ci", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
                 var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 22f; ciLe.preferredHeight = 22f;
-                var ct = UI.Txt("ct", bh, def.packCost.ToString(), 19, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#135E24") : C.Hex("#242E40"), 2.2f); ct.font = UI.bodyBold;
-                ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(44, 28);
+                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), 19, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#135E24") : C.Hex("#242E40"), 2.2f); ct.font = UI.bodyBold;
+                ct.resizeTextForBestFit = true; ct.resizeTextMinSize = 13; ct.resizeTextMaxSize = 19;
+                ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(54, 28);
             }
 
             // -------- SECTION 4: COIN PACKS (2x3 Hybrid-Casual Grid matching Economy.Iap.Coins) --------
@@ -1878,6 +1900,42 @@ namespace CityBlast
             var fnLe = footNote.gameObject.AddComponent<LayoutElement>(); fnLe.preferredWidth = 320f; fnLe.preferredHeight = 20f;
 
             TabBar(shop, 0);
+        }
+
+        static Sprite shopEdgeFadeTopSpr, shopEdgeFadeBotSpr;
+
+        static Sprite GetEdgeFadeSprite(bool topOpaque)
+        {
+            if (topOpaque && shopEdgeFadeTopSpr != null) return shopEdgeFadeTopSpr;
+            if (!topOpaque && shopEdgeFadeBotSpr != null) return shopEdgeFadeBotSpr;
+            const int H = 32;
+            var tex = new Texture2D(2, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color[2 * H];
+            for (int y = 0; y < H; y++)
+            {
+                float v = y / (float)(H - 1); // 0=bottom, 1=top
+                float a = topOpaque ? (v * v) : ((1f - v) * (1f - v));
+                var c = new Color(1f, 1f, 1f, a);
+                px[y * 2] = c; px[y * 2 + 1] = c;
+            }
+            tex.SetPixels(px); tex.Apply(false, true);
+            var spr = Sprite.Create(tex, new Rect(0, 0, 2, H), new Vector2(0.5f, 0.5f));
+            if (topOpaque) shopEdgeFadeTopSpr = spr; else shopEdgeFadeBotSpr = spr;
+            return spr;
+        }
+
+        static void AddScrollEdgeFade(RectTransform host, bool topEdge, float height, Color col)
+        {
+            var fade = UI.Img(topEdge ? "fadeTop" : "fadeBot", host, null, col);
+            fade.sprite = GetEdgeFadeSprite(topEdge);
+            fade.type = UnityEngine.UI.Image.Type.Simple;
+            fade.raycastTarget = false;
+            var rt = fade.rectTransform;
+            rt.anchorMin = new Vector2(0f, topEdge ? 1f : 0f);
+            rt.anchorMax = new Vector2(1f, topEdge ? 1f : 0f);
+            rt.pivot = new Vector2(0.5f, topEdge ? 1f : 0f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(0f, height);
         }
 
         void ShopSectionHeader(Transform parent, string label)

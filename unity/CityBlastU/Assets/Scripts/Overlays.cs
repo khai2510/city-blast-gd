@@ -1155,10 +1155,10 @@ namespace CityBlast
             var rbWrapLe = rbWrap.gameObject.AddComponent<LayoutElement>();
             rbWrapLe.preferredHeight = 76f;
 
-            // Separate IAP Special Offer Banner BELOW the card in Step 1 (U-117c + U-132 paged packs ready)
+            // Separate IAP Special Offer Banner BELOW the card in Step 1 (U-117c + U-132 paged packs + U-120b Style A hero art)
             var offerBanner = UI.Img("offerBanner", loseStage, "ui-card-shop-gold");
             var offerBannerLe = offerBanner.gameObject.AddComponent<LayoutElement>();
-            offerBannerLe.preferredHeight = 96f;
+            offerBannerLe.preferredHeight = 112f;
             int offerPage = 0;
 
             // Step 2 container inside card: Tip + OOPS Net toggle + Booster strip + TRY AGAIN + Skip
@@ -1265,7 +1265,7 @@ namespace CityBlast
                     phl.childControlWidth = true; phl.childControlHeight = false; phl.childForceExpandWidth = false; phl.childForceExpandHeight = false;
                     var ci = UI.Img("c", ph2, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
                     var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 22f; ciLe.preferredHeight = 22f;
-                    var t2 = UI.Txt("t2", ph2, Economy.RescueCost.ToString(), 18, Color.white, true, TextAnchor.MiddleCenter); t2.font = UI.bodyBold;
+                    var t2 = UI.Txt("t2", ph2, Economy.RescueCost.ToString("N0"), 18, Color.white, true, TextAnchor.MiddleCenter); t2.font = UI.bodyBold;
                     t2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; t2.rectTransform.sizeDelta = new Vector2(40, 28);
                     lc.rescue = rb;
                 }
@@ -1295,15 +1295,18 @@ namespace CityBlast
                     Economy.TrackOfferView(fo.id, "lose", levelN);
                     if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", fo.id }, { "trigger", "lose" }, { "level", levelN }, { "pct", pct } });
 
-                    var bIn = UI.Node("bIn", offerBanner.transform); UI.Stretch(bIn, 12f, 10f, 12f, 10f);
+                    var bIn = UI.Node("bIn", offerBanner.transform); UI.Stretch(bIn, 10f, 8f, 10f, 8f);
+                    // U-144 / U-120b Style A: Large vivid TNT+Coins+Ball rescue pack hero illustration
                     var artTile = UI.Img("art", bIn, "ui-tile-gold"); artTile.raycastTarget = false;
-                    UI.Place(artTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(62, 62), new Vector2(0, 0.5f));
-                    var aTnt = UI.Img("tnt", artTile.transform, "ic-tnt"); aTnt.type = UnityEngine.UI.Image.Type.Simple; aTnt.preserveAspect = true; aTnt.raycastTarget = false;
-                    UI.Place(aTnt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-10, -4), new Vector2(36, 36));
-                    var aSub = UI.Img("sub", artTile.transform, fo.coins > 0 ? "ic-coin-stack" : "ic-ball"); aSub.type = UnityEngine.UI.Image.Type.Simple; aSub.preserveAspect = true; aSub.raycastTarget = false;
-                    UI.Place(aSub.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(12, 10), new Vector2(30, 30));
+                    UI.Place(artTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(84, 84), new Vector2(0, 0.5f));
+                    var aGlow = UI.Img("gl", artTile.transform, "fx-sunburst-rays", new Color(1f, 0.90f, 0.44f, 0.65f));
+                    aGlow.type = UnityEngine.UI.Image.Type.Simple; aGlow.preserveAspect = true; aGlow.raycastTarget = false;
+                    UI.Place(aGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(106f, 106f));
+                    var aHero = UI.Img("hero", artTile.transform, "offer-rescue-hero");
+                    aHero.type = UnityEngine.UI.Image.Type.Simple; aHero.preserveAspect = true; aHero.raycastTarget = false;
+                    UI.Place(aHero.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(82f, 82f));
 
-                    var info = UI.Node("info", bIn); UI.Stretch(info, 70f, 2f, 92f, 2f);
+                    var info = UI.Node("info", bIn); UI.Stretch(info, 92f, 2f, 88f, 2f);
                     var iVlg = info.gameObject.AddComponent<VerticalLayoutGroup>();
                     iVlg.spacing = 2f; iVlg.childAlignment = TextAnchor.MiddleLeft;
                     iVlg.childControlWidth = true; iVlg.childControlHeight = true;
@@ -1804,6 +1807,17 @@ namespace CityBlast
             x3.font = UI.bodyBold;
             UI.Place(x3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(56, 0), new Vector2(80, 50));
 
+            // U-144(7): 1-line booster utility description directly below the icon in Get More popup
+            if (!string.IsNullOrEmpty(b.line))
+            {
+                var descPill = UI.Img("descPill", card.transform, "ui-pill-ice");
+                descPill.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                var descT = UI.Txt("t", descPill.transform, b.line, 13, C.Ink, true, TextAnchor.MiddleCenter);
+                descT.font = UI.bodyBold;
+                descT.resizeTextForBestFit = true; descT.resizeTextMinSize = 11; descT.resizeTextMaxSize = 13;
+                UI.Stretch(descT.rectTransform, 10f, 2f, 10f, 2f);
+            }
+
             bool afford = Save.D.coins >= b.packCost;
             var buyWrap = UI.Node("buyWrap", card.transform);
             buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 62f;
@@ -1822,7 +1836,7 @@ namespace CityBlast
             hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
             var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
             var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 28f; ciLe.preferredHeight = 28f;
-            var ct = UI.Txt("cost", bh, b.packCost.ToString(), 24, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Body, 2.8f);
+            var ct = UI.Txt("cost", bh, b.packCost.ToString("N0"), 24, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Body, 2.8f);
             ct.font = UI.bodyBold;
             ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(72, 34);
             buy.interactable = afford;
