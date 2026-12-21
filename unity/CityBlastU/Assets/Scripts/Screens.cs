@@ -1226,7 +1226,7 @@ namespace CityBlast
                         var crt = cImg.rectTransform;
                         UI.Run(UI.Tween(0.36f, u =>
                         {
-                            if (crt == null) return;
+                            if (skip || crt == null) return;   // U-149: after a tap the wallet already shows the save; a coin landing in the same frame must not write its older number over it
                             float inv = 1f - u;
                             crt.anchoredPosition = inv * inv * start + 2f * inv * u * mid + u * u * p1;
                             crt.localScale = Vector3.one * Mathf.Lerp(1.05f, 0.68f, u);
