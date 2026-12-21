@@ -1,3 +1,28 @@
+# notes-gemini — cập nhật PREP 2026-12-21 15:48 (`wt-gemini`, chuẩn bị sẵn công cụ 3D Unity `IconV5bStudio.cs` cho `U-115b` — `0` xung đột với `U-117b`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` xung đột code với `9d30c698`)
+- `STATE.md` hiện có `commit_awaiting_verdict: 9d30c698` (`U-117b`, Claude đang chấm) và `last_good_tag: cg-good-20261221-133027-1192-23475` (đã merge sẵn trong `wt-gemini`) → đúng luật 18/12 **KHÔNG** merge `ws-unity`; `U-83` hiện `blocked` (5 FAIL) chờ Khai review.
+- Chỉ thêm 1 file Editor mới hoàn toàn (`Assets/Editor/IconV5bStudio.cs`, vùng `ART` của Gemini): **`0` sửa code runtime / scene / level / save**, **`0` file trùng với `01f56f3e..9d30c698`** (trừ `notes-gemini.md` được `relay.sh` `auto_resolve_docs` tự gộp sạch). Giữ sạch 100 % chuẩn mù `U-45` `L28`/`L30` (chưa đọc `L28.json`/`L30.json`/spec).
+
+## 2. Đã chuẩn bị trong `wt-gemini` cho **`U-115b` (Icon v5 làm lại bằng render 3D thật trong Unity, bớt vẻ AI)**
+- **`unity/CityBlastU/Assets/Editor/IconV5bStudio.cs`** (`CityBlast.EditorTools.IconV5bStudio`, chưa `.meta` — Unity sinh ra ở lượt `GO` kế tiếp):
+  1. **Cảnh 3D Unity thật 100 % (chạy tạm trong Play Mode, tự dọn & phục hồi toàn bộ đèn/sương/shadow/backdrop/Physics.simulationMode trong `finally`, KHÔNG đổi màn chơi):**
+     - **Shoot A (`opt1_faithful` + `opt2_closeup` + `gif_raw`):** dựng `LevelData` cụm 4 toà phố chuẩn bố cục v5 (toà gạch đỏ cam 6 tầng + tháp kính teal 7 tầng + nhà xanh sage 4 tầng + nhà vàng đất 4 tầng) chạy thật trên `Sim.Build(L, BondMode.Spring)` + shader `HybridCasualToy` & `WindowGlass` + texture thật `tx-brick`/`tx-concrete`/`tx-stone`/`tx-wood`/`tx-steel` + bóng đổ mềm thật + cần cẩu tháp lưới vàng 3D thật (`Build3DCrane`) + bó TNT 3D thật (`Build3DTntBundle`) + kích nổ `Sim.Blast` + `Fx.I.Blast` + `Debris` mảnh vỡ/kính thật + đèn bounce cam theo vụ nổ. Quay đồng thời 2 góc máy `1024×1024` MSAA 8× (`CamA1_Faithful` 3/4 chuẩn v5 & `CamA2_Closeup` góc thấp cận cảnh kịch tính) và chuỗi `56` khung `512×512` `24 fps` cho GIF động.
+     - **Shoot B (`opt3_gameplay`):** tải màn thật `L13 Deco Steps` (`LevelData.Load(13)`) + áp skin `CityBackdrop.SkinLevelMaterials` + ghép cần cẩu 3D thật phía sau phải + kích nổ `L.plan` thật, cho Khai thêm phương án 100 % từ màn chơi thật.
+     - Bỏ sạch mọi chi tiết "AI": không viên Lego, không khói bông tròn đều, không sao lấp lánh, không tia clipart.
+  2. **Bộ ghép & xuất thuần C# (không phụ thuộc Python PIL):**
+     - `LoadCleanedLogo()`: nạp trực tiếp `Assets/Resources/UI/logo-city-blast.png` (logo Home `U-113b`), lọc connected-components bỏ đúng mấy chấm confetti/sao rời rìa ngoài, giữ nguyên 100 % chữ `CITY BLAST!` gốc.
+     - `CompositePack(...)`: ghép 3 phương án `1024×1024` + `180/120/60 px` định dạng **RGB24 không alpha** (`TextureFormat.RGB24`, mipmap Trilinear mượt) vào `unity/.loop/run/store-u115/icons-v5b/` và xuất bảng so sánh mobile `unity/mac-shots/u115b/compare.jpg` (`< 1 MB`, 4 cột `OLD V5 (AI)` vs `V5B-1 / V5B-2 / V5B-3`, đủ cỡ `340 + 180 + 60 px` trên nền sáng/tối).
+     - `CompositeGifFrames(...)`: ghép logo lên trọn bộ 56 khung `512×512` sẵn sàng nén GIF89a bằng macOS Swift `ImageIO` (`≤ 3.5 s, ≤ 3 MB`).
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (`U-115b`)
+1. **Trong 10 phút đầu:** `refresh_unity` → kiểm 0 lỗi / 0 cảnh báo Console → commit ngay `Assets/Editor/IconV5bStudio.cs.meta`.
+2. **Vào Play Mode → chụp thật 3D:** gọi `IconV5bStudio.StartCapture("/Users/khaile/cb-unity/unity/.loop/run/store-u115/icons-v5b/raw")` → đợi `GetStatus()` trả `DONE` → mở xem bằng mắt các khung `opt1_faithful`, `opt2_closeup`, `opt3_gameplay` (tinh chỉnh góc máy/khung nếu cần) → chọn 3 khung sập đẹp nhất.
+3. **Xuất gói giao Khai:** gọi `IconV5bStudio.CompositePack(...)` + `CompositeGifFrames(...)` → nén `unity/.loop/run/store-u115/icons-v5b/icon-v5b-anim.gif` (và bản nhẹ `unity/mac-shots/u115b/v5b-anim.gif ≤ 3 MB` nếu kịp) bằng `/usr/bin/swift` (`ImageIO`) → kiểm tất cả PNG `1024/180/120/60` là 24-bit RGB 0 alpha, `compare.jpg < 1 MB`, thoát Play Mode, 0 lỗi Console, Save nguyên vẹn.
+4. Cập nhật `QUEUE.md` (`U-115b` → `chờ Khai chọn`) + `NEEDS_REVIEW.md` + `reports/research-20261221-u115b.md` → commit + `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 13:50 (`wt-gemini`, đồng bộ sạch `cg-good-20261221-133027-1192-23475` & rà soát/tinh chỉnh `U-117b`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` xung đột với `U-117a`)
