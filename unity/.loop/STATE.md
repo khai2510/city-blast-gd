@@ -6,4 +6,4 @@
 - consecutive_fails: 0   
 - reset_to: none   # Khai ghi tag cg-good-* để quay ws-unity về đó
 - awaiting_author: claude   
-- awaiting_pre: cg-pre-20261221-175433-1192-3323   
+- awaiting_pre: cg-pre-gop-20261221
