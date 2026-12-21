@@ -17,7 +17,7 @@ namespace CityBlast
     {
         public enum Phase { Build, Plan, Count, Boom, Settle, Done, Booster }
 
-        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public Transform art, tip; }
+        class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public float fallV; public Transform art, tip; }
 
         // U-61c: the TNT is the web's Figma picture (FD_IMG "tnt", Resources/Charges/tnt.png made by unity/tools/u61c_tnt.py with
         // main/look.js's white rim baked in) on a camera-facing quad, sized like web fdChargeModel: area = 1.5 x the front box of
@@ -47,12 +47,13 @@ namespace CityBlast
         float fuseTickT;
         RectTransform pauseR, clearR;
         Overlays.LoseCard lose;
+        public bool LoseOpen { get { return lose != null && lose.r != null; } }
         int coinsShown; float lastCoinT;
         // pointer
-        Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching;
+        Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;
         float lastTapT = -9f; Vector2 lastTapPos;
         // tutorial
-        Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lessonOnBlast;
+        Tutor tutor; int lessonStep; float idleT, lessonT; bool lesson1, lesson2, lesson2WaitSwipe, lessonOnBlast;
         // U-23b (web intro.js 3): forced first use of a booster on its unlock level, after the Unlocked card
         string forceKey; float forceT; bool forcing; public int forceBlocked;
         // U-92: moment lessons (web intro.js inSwipe / inStep): "Swipe to turn" on plan, "Blast again!" after a wave that was not enough
@@ -62,6 +63,9 @@ namespace CityBlast
         string armed;   // "wreck" | "sky" waiting for a tap
         bool netOn;     // Safety Net armed for the next BLAST (U-23a: its own flag, so a picked Ball and Net can both be armed)
         int ballSwings;
+        bool rvBoosterUsed;   // U-132 / U-147.7: at most one rewarded booster per try across all boosters (chip + GetMore)
+        public bool RvBoosterUsed { get { return rvBoosterUsed; } }
+        public void MarkRvBoosterUsed() { rvBoosterUsed = true; RefreshChips(); }
         // U-23a: boosters paid at the level start from the Hard / Boss pick (web PRE.paid): the booster's own use takes this
         // credit instead of a second use; a new attempt starts without it (an unused pick is spent, as on web)
         readonly Dictionary<string, int> paid = new Dictionary<string, int>();
@@ -72,6 +76,7 @@ namespace CityBlast
         // U-61b: protected buildings (web buildShields groups) for the damage tags; the Ball reticle (web #bRet)
         class KeepGroup { public readonly List<Member> list = new List<Member>(); public Vector3 home; public int pct; }
         readonly List<KeepGroup> keepGroups = new List<KeepGroup>();
+        float keepIntroT;   // U-135: small shield above each blue building roof for 1.5 s on level start
         Vector3? retW; Vector2? retAt; bool retBad, retShown, swinging; int hudFrame;
 
         // hold (U-94a): the level stands there but does not start (no input, no plan phase, no pause) until IntroDone(): the
@@ -96,6 +101,14 @@ namespace CityBlast
             stock = L.tnt;   // U-82: no Starting TNT upgrade
             wave = 1; phase = Phase.Build; buildT = 0;
             Services.Haptics.Reset();   // U-109: web hg("level") -> Haptics.reset()
+            // U-133: check streak BEFORE building HUD (closing app on Lose breaks it here)
+            int prevStreak = Streak.Shown(Save.D.shop.streak);
+            Streak.Begin(ref Save.D.shop.streak, idx + 1, idx >= Save.D.level);
+            if (prevStreak > 0 && Streak.Shown(Save.D.shop.streak) == 0)
+            {
+                Save.Write();
+                if (Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", prevStreak } });
+            }
             HudUp();
             // U-61b: the Hard / Boss banner on every start of such a level (web startLevel), the protected-building chip by
             // the meter on Hard / Boss levels with something to protect (web Q8), the per-building damage tags
@@ -111,7 +124,8 @@ namespace CityBlast
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
-            forceT = 0; forcing = false; forceBlocked = 0; missN = 0;
+            lesson2WaitSwipe = false;
+            forceT = 0; forcing = false; forceBlocked = 0; missN = 0; rvBoosterUsed = false;
             FindForced();
             swipeDef = Intros.MomentDue(idx + 1, L.hard || L.boss, "swipe"); stepDef = null; momDef = null; momWait = 0; turnCheckT = -1f;
             Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
@@ -123,9 +137,10 @@ namespace CityBlast
             Hud.I.onBlast = Blast; Hud.I.onPause = Pause; Hud.I.onChip = Chip;
             Hud.I.SetTnt(stock); Hud.I.Meter(0, false); Hud.I.Coins(Save.D.coins, false);
             Hud.I.ShowBlast(true, false);   // U-77b (Khai 18/12): BLAST from L1
-            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), false);
+            RefreshChips();
             Hud.I.Tip(levelIdx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
-            Hud.I.KeepRules(sim.keepCount > 0 && (L.hard || L.boss));
+            Hud.I.KeepRules(sim.keepCount > 0);   // U-135: show blue shield beside % bar on EVERY level with blue buildings
+            Hud.I.StreakChip(Streak.Shown(Save.D.shop.streak));   // U-133
         }
 
         // U-23b: the card was claimed (c) but the first use is not done (f): the forced use waits for the plan phase
@@ -222,6 +237,16 @@ namespace CityBlast
                     FitArt(c);
                     if (emitLiveSpark && Fx.I != null) Fx.I.Fuse(FuseAt(c));
                 }   // bombs ride their block and sparkle while live
+                else if (!c.fired && c.host.go == null && c.go != null && phase == Phase.Done)
+                {   // U-142: orphan bomb in Done is hidden (never explodes, intact bombs stay for Rescue)
+                    c.go.SetActive(false); if (c.ringGo != null) c.ringGo.SetActive(false);
+                }
+                else if (!c.fired && c.host.go == null && c.go != null && Volleying)
+                {   // U-124: its block is gone: the picture drops until its turn. c.world (the blast point) stays, as before
+                    float dt = Time.deltaTime; c.fallV += 9.8f * dt; var fp = c.go.transform.position;
+                    c.go.transform.position = new Vector3(fp.x, Mathf.Max(Mathf.Min(fp.y, 0.4f), fp.y - c.fallV * dt), fp.z);
+                    FitArt(c);
+                }
             if (phase == Phase.Boom || phase == Phase.Settle || phase == Phase.Booster)
             {
                 pct = sim.Score(); coll = sim.Collateral();
@@ -285,7 +310,9 @@ namespace CityBlast
             if (sim.keepCount == 0 || cam == null || Hud.I == null) return;
             bool txt = (hudFrame++ % 6) == 0;
             if (txt) Hud.I.KeepLive(sim.Collateral(), L.keepMax);
+            if (keepIntroT > 0f && phase != Phase.Build) keepIntroT = Mathf.Max(0f, keepIntroT - Time.unscaledDeltaTime);
             bool vis = phase != Phase.Build;
+            bool introShield = keepIntroT > 0f && vis;
             for (int i = 0; i < keepGroups.Count; i++)
             {
                 var g = keepGroups[i];
@@ -295,7 +322,7 @@ namespace CityBlast
                     foreach (var o in g.list) if (o.dead || Vector3.Distance(o.P, o.spawn) > 0.9f) h++;
                     g.pct = Mathf.RoundToInt(100f * h / Mathf.Max(1, g.list.Count));
                 }
-                bool on = vis && g.pct > 0;
+                bool on = vis && (g.pct > 0 || introShield);
                 Vector2 sp = Vector2.zero;
                 if (on)
                 {
@@ -354,8 +381,27 @@ namespace CityBlast
         void EnterPlan()
         {
             phase = Phase.Plan;
+            if (keepGroups.Count > 0) keepIntroT = 1.5f;   // U-135: small shield over blue building roofs for 1.5 s
             if (lesson1) { tutor = Tutor.Make("Tap to place TNT!", true); lessonStep = 0; var h = PlanHost(0); tutor.target = () => h != null && !h.dead ? (Vector2?)ScreenOf(h.P) : null; }
-            if (lesson2) { Hud.I.PopBlast(); tutor = Tutor.Make("", false); lessonStep = 0; var a = PlanHost(0); tutor.target = () => a != null && !a.dead ? (Vector2?)ScreenOf(a.P) : null; }
+            if (lesson2)
+            {
+                Hud.I.PopBlast();
+                if (swipeDef != null && !Save.D.IntroDone(swipeDef.id))
+                {   // U-138: teach swipe to turn first on L2, then start the L2 TNT placement hand
+                    var d = swipeDef; swipeDef = null;
+                    lesson2WaitSwipe = true;
+                    ShowMoment(d);
+                }
+                else StartLesson2Tutor();
+            }
+        }
+
+        void StartLesson2Tutor()
+        {
+            lesson2WaitSwipe = false;
+            if (!lesson2 || tutor != null || phase != Phase.Plan) return;
+            tutor = Tutor.Make("", false); lessonStep = 0;
+            var a = PlanHost(0); tutor.target = () => a != null && !a.dead ? (Vector2?)ScreenOf(a.P) : null;
         }
 
         Member PlanHost(int k) { return k < L.plan.Count && L.plan[k].Key >= 0 && L.plan[k].Key < sim.blocks.Count ? sim.blocks[L.plan[k].Key] : null; }
@@ -448,6 +494,7 @@ namespace CityBlast
             if (save && momDef != null) Intros.MomentDone(momDef.id);
             if (moment != null) moment.Out();
             moment = null; momDef = null;
+            if (lesson2WaitSwipe) StartLesson2Tutor();
         }
 
         Vector2? TntTop()
@@ -472,7 +519,8 @@ namespace CityBlast
                 momT += udt;
                 if (momDef.mode == "swipe")
                 {
-                    if (phase != Phase.Plan || momT > 12f) EndMoment(false);
+                    float maxT = levelIdx == 1 ? 6f : 10f;   // U-138: L2 moves on after 6 s (unsaved -> reminds at L3)
+                    if (phase != Phase.Plan || momT > maxT) EndMoment(false);
                     return;
                 }
                 if (phase != Phase.Plan || momT > 10f) { EndMoment(true); return; }
@@ -722,6 +770,7 @@ namespace CityBlast
             if (phase != Phase.Plan) return;
             var wv = charges.FindAll(c => !c.fired);
             if (wv.Count == 0) { UI.Toast("Tap a building"); Services.Haptics.Play("invalid"); return; }   // U-109: web snd("ui_tap", gain .4) -> invalid
+            if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
             if (lesson1) { Save.D.Intro("t2l1").f = 1; Save.Write(); lesson1 = false; }
             if (lesson2) { Save.D.Intro("t2l2").f = 1; Save.Write(); lesson2 = false; }
             EndTutor();
@@ -977,63 +1026,119 @@ namespace CityBlast
             // U-92 (web inStepDue): a TNT blast that was not enough, TNT left -> "Blast again!" (its pill replaces the toast)
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
             momWait = 0;
-            if (stepDef == null) UI.Toast("Hit what still stands.");
+            if (stepDef == null && charges.Exists(c => c.fired)) UI.Toast("Hit what still stands.");
+        }
+
+        void HideOrphanCharges()
+        {
+            foreach (var c in charges)
+                if (!c.fired && c.host.go == null)
+                {
+                    if (c.go != null) c.go.SetActive(false);
+                    if (c.ringGo != null) c.ringGo.SetActive(false);
+                }
+        }
+
+        void RefreshChips()
+        {
+            if (Hud.I == null) return;
+            foreach (var b in Boosters.All)
+            {
+                int have = Have(b.key);
+                bool rv = OfferTiming.RvBooster(levelIdx + 1, Boosters.Unlocked(b.key), have, MockAds.RewardedAvailable(), rvBoosterUsed);
+                Hud.I.ChipState(b.key, have, armed == b.key || (b.key == "net" && netOn), rv);
+            }
         }
 
         void Win()
         {
             phase = Phase.Done;
+            HideOrphanCharges();
+            GameClock.Read();
             App.I.NoteResult(levelIdx, true);   // U-23a
             int basePay = Economy.WinCoins(App.I.Info(levelIdx));
             Save.D.coins += basePay;   // U-82: no coins for leftover TNT
+            Economy.TrackCoins(basePay, "level_win", levelIdx + 1);
             // U-15 (Khai 17/12): the level chest only counts the FIRST win of a new level (idx == save level before
-            // this win). Replaying an old level: no chest progress, no +100; the card shows the current progress
-            // unchanged (same formula as the Home chest toast, Screens.OnChestTap).
+            // this win). Replaying an old level: no chest progress, no +100; the card says so and shows the current level.
+            // U-125b: the card gets the level before and after, and shows the opened chest itself (no toast).
             bool firstWin = levelIdx >= Save.D.level;
+            int piggyBefore = Save.D.shop.pk != null && Save.D.shop.pk.Count > 0 ? Save.D.shop.pk[0] : 0;
+            int chestFrom, chestTo; Economy.ChestStep(Save.D.level, levelIdx, out chestFrom, out chestTo);
             Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
-            int chestProg;
-            if (firstWin)
+            int piggyAfter = Screens.SyncPiggyBank(false);   // U-147.10: Game.Win writes once below
+            int piggyAdd = OfferTiming.PiggyLine(levelIdx + 1, firstWin, piggyBefore, piggyAfter);
+            if (chestTo >= Economy.ChestEvery) { Save.D.coins += Economy.ChestCoins; Economy.TrackCoins(Economy.ChestCoins, "level_chest", levelIdx + 1); }
+            // U-133: first-try win streak 3 / 5 / 7 (saved in the same Save.Write() as level win)
+            var stGift = Streak.Win(ref Save.D.shop.streak, levelIdx + 1, firstWin, GameClock.Day);
+            if (stGift.Any)
             {
-                chestProg = ((Save.D.level - 1) % 5) + 1;
-                if (chestProg == 5) { Save.D.coins += Economy.ChestCoins; UI.Toast("Level Chest Unlocked: +" + Economy.ChestCoins + " Bonus Coins!"); }
+                Save.D.coins += stGift.coins;
+                Economy.TrackCoins(stGift.coins, "streak_chest", levelIdx + 1);
+                if (Services.Analytics != null) Services.Analytics.Event("streak_chest", new Dictionary<string, object> { { "step", stGift.step }, { "coins", stGift.coins } });
             }
-            else chestProg = Save.D.level % 5;
+            if (firstWin && Streak.Shown(Save.D.shop.streak) > 0 && Services.Analytics != null)
+                Services.Analytics.Event("streak_win", new Dictionary<string, object> { { "n", Save.D.shop.streak.count } });
             int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
             Save.Write();
             AudioMan.I.Sting("win");
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
             Hud.I.Coins(Save.D.coins, true);
             int nextIdx = levelIdx + 1;
-            clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, chestProg,
+            clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, chestFrom, chestTo,
                 () => App.I.PlayLevel(nextIdx),
-                () => App.I.GoHome(0));
+                () => App.I.GoHome(0, false), piggyAdd, stGift.step, stGift.coins);
         }
 
         void Lose(string reason)
         {
             phase = Phase.Done;
+            HideOrphanCharges();
             App.I.NoteResult(levelIdx, false);   // U-23a
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "lose" }, { "pct", pct }, { "waves", wave } });
             bool placeable = sim.blocks.Exists(b => !b.dead && !b.anchor && !b.keep && b.rb != null);
-            bool canRescue = !rescued && reason == null && L.target - pct <= 0.15f && placeable;
+            bool canRescue = !rescued && reason == null && placeable;   // U-132: rescue offered every time TNT runs out (no 15% cap)
             bool beaten = levelIdx < Save.D.level;
             int idx = levelIdx;
-            lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0));
+            string[] rescuePacks = OfferTiming.Rescue(idx + 1, reason != null, placeable, Store.CanSell, Boosters.Unlocked("wreck"));
+            string streakLine = Streak.LoseLine(Save.D.shop.streak, idx + 1, !beaten);
+            System.Action onGiveUp = () =>
+            {
+                int prev = Streak.Shown(Save.D.shop.streak);
+                Streak.GiveUp(ref Save.D.shop.streak, idx + 1, !beaten);
+                Save.Write();
+                if (prev > 0 && Services.Analytics != null) Services.Analytics.Event("streak_end", new Dictionary<string, object> { { "n", prev } });
+            };
+            lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue,
+                () => { onGiveUp(); App.I.PlayLevel(idx, true); },
+                () => { onGiveUp(); App.I.PlayLevel(idx + 1); },
+                () => { onGiveUp(); App.I.GoHome(0, true); },
+                () => { onGiveUp(); App.I.PlayLevel(idx, true, false, true); },
+                onGiveUp, streakLine, rescuePacks, RescueAd);
         }
 
-        // U-129a: a purchase arrived (approved late) while a level is open
+        // U-129a / U-142: a purchase arrived (approved late) while a level is open — redraw HUD and open LoseCard
         public void WalletChanged()
         {
             if (sim == null || Hud.I == null || Hud.I.root == null) return;
             Hud.I.Coins(Save.D.coins, true);
-            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Have(b.key), armed == b.key || (b.key == "net" && netOn));
+            RefreshChips();
+            if (lose != null && lose.r != null && lose.refresh != null) lose.refresh();
         }
 
-        void Rescue()
+        void Rescue() { DoRescue(false); }
+        void RescueAd() { DoRescue(true); }   // U-147.11: free rewarded rescue does not debit/log coin_delta -900
+
+        void DoRescue(bool viaAd)
         {
             if (phase != Phase.Done || lose == null) return;   // U-129a: one rescue per Lose card, whoever calls
-            if (Save.D.coins < Economy.RescueCost) return;
-            Save.D.coins -= Economy.RescueCost; Save.Write();
+            if (!viaAd)
+            {
+                if (Save.D.coins < Economy.RescueCost) return;
+                Save.D.coins -= Economy.RescueCost; Save.Write();
+                Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
+            }
+            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "wave", wave }, { "pct", pct }, { "via", viaAd ? "ad" : "coins" } });
             int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2
             rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
@@ -1049,7 +1154,7 @@ namespace CityBlast
             paused = true; Time.timeScale = 0f;
             if (retShown) { Hud.I.Reticle(false, Vector2.zero, false, 0); retShown = false; }   // U-61b: web body.paused #bRet
             int idx = levelIdx;
-            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true, true); }, () => { Resume(); App.I.GoHome(0); });
+            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true, true); }, () => { Resume(); App.I.GoHome(0, true); });
         }
         void Resume() { paused = false; if (pauseR != null) Destroy(pauseR.gameObject); pauseR = null; }
 
@@ -1059,20 +1164,34 @@ namespace CityBlast
             var def = Boosters.Get(key);
             if (!Boosters.Unlocked(key)) { Hud.I.Wiggle(key); UI.Toast("Unlocks at Level " + def.unlockAt); return; }
             if (phase != Phase.Plan) return;
-            if (Have(key) <= 0) { Overlays.GetMore(def, () => Hud.I.ChipState(key, Boosters.Stock(key), false)); return; }
+            if (Have(key) <= 0)
+            {
+                if (OfferTiming.RvBooster(levelIdx + 1, Boosters.Unlocked(key), Have(key), MockAds.RewardedAvailable(), rvBoosterUsed))
+                {
+                    MockAds.ShowRewarded("booster_chip", "+" + OfferConfig.RvBoosterN + " " + def.name, ok =>
+                    {
+                        if (!ok) { UI.Toast("Watch full ad for +" + OfferConfig.RvBoosterN + " " + def.name); return; }
+                        Boosters.Add(key, OfferConfig.RvBoosterN);
+                        MarkRvBoosterUsed();
+                        UI.Toast("+" + OfferConfig.RvBoosterN + " " + def.name + "!");
+                    });
+                    return;
+                }
+                Overlays.GetMore(def, () => RefreshChips());
+                return;
+            }
             // U-77h: mark the intro as used before the Net branch returns (it skipped the mark); badges show Have()
             // (stock + the credit paid at the level start), not the bare stock that reads "+" once PrePaid takes the last use
             var mark = Save.D.Intro(key); if (mark.f == 0) { mark.f = 1; Save.Write(); }
             if (key == "net")
             {
                 netOn = !netOn;
-                UI.Toast(netOn ? "Safety Net up on BLAST · catches rubble, not buildings" : "Safety Net off");
-                Hud.I.ChipState(key, Have(key), netOn); return;
+                UI.Toast(netOn ? "Net ready!" : "Safety Net off");
+                RefreshChips(); return;
             }
             Services.Haptics.Play("booster_arm");   // U-109: web selectBooster hg("play", "booster_arm")
-            if (armed != null && armed != key) Hud.I.ChipState(armed, Have(armed), false);
             armed = armed == key ? null : key;
-            Hud.I.ChipState(key, Have(key), armed == key);
+            RefreshChips();
             if (armed == "wreck") { ballSwings = 2; UI.Toast("Tap to swing"); }
             if (armed == "sky") UI.Toast("Tap a building");
         }
@@ -1080,8 +1199,8 @@ namespace CityBlast
         void NetUp()
         {
             netOn = false;
-            if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); Hud.I.ChipState("net", Boosters.Stock("net"), false); return; }
-            Spend("net"); Hud.I.ChipState("net", Boosters.Stock("net"), false);
+            if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); RefreshChips(); return; }
+            Spend("net"); RefreshChips();
             // a fence in front of each protected building, 2.4 m tall, 0.3 m thick (catches rubble, not buildings).
             // U-83 L19: one fence per building on the face that looks at the pad (was one per member: the far members' fences
             // stood inside the building at ground level and shoved its bottom storey)
@@ -1131,6 +1250,15 @@ namespace CityBlast
             Boosters.Add(k, -1);
         }
 
+        // U-135: arm Safety Net from OOPS retry toggle without spending stock yet (NetUp spends 1 at BLAST)
+        public void ArmNet()
+        {
+            if (sim == null || sim.keepCount == 0 || !Boosters.Unlocked("net") || Boosters.Stock("net") <= 0 || netOn) return;
+            netOn = true;
+            RefreshChips();
+            UI.Toast("Net ready!");
+        }
+
         // U-23a (web prelevel.js O3): each booster picked before a Hard / Boss level spends 1 use now, then is armed as from
         // the tray: Ball = aim (its 2 swings), Net = up on the next BLAST (not spent on a level with nothing to protect),
         // Sky Strike = waits for a building tap (not armed when the Ball takes the tap: its chip keeps the paid use).
@@ -1148,7 +1276,7 @@ namespace CityBlast
                 else if (k == "net") netOn = true;
             }
             if (!wreck && paid.ContainsKey("sky")) armed = "sky";
-            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Have(b.key), armed == b.key || (b.key == "net" && netOn));   // U-77h
+            RefreshChips();   // U-77h / U-147.7
             if (armed == "wreck") UI.Toast("Tap to swing");
             else if (armed == "sky") UI.Toast("Tap a building");
             Services.Analytics.Event("prelevel_pick", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "picks", string.Join("+", picks.ToArray()) } });
@@ -1163,11 +1291,12 @@ namespace CityBlast
                 if (ballSwings == 2) Spend("wreck");
                 ballSwings--;
                 StartCoroutine(Ball(point, s));
-                if (ballSwings <= 0) { armed = null; Hud.I.ChipState("wreck", Boosters.Stock("wreck"), false); }
+                if (ballSwings <= 0) armed = null;
+                RefreshChips();
             }
             else if (armed == "sky")
             {
-                Spend("sky"); armed = null; Hud.I.ChipState("sky", Boosters.Stock("sky"), false);
+                Spend("sky"); armed = null; RefreshChips();
                 StartCoroutine(Sky(m, s));
             }
         }
@@ -1176,6 +1305,7 @@ namespace CityBlast
 
         IEnumerator Ball(Vector3 hit, float s)
         {
+            if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             var camF = cam.transform.forward; camF.y = 0; camF.Normalize();
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * 1.925f;
@@ -1206,7 +1336,8 @@ namespace CityBlast
 
         IEnumerator Sky(Member m, float s)
         {
-            phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT;
+            if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
+            phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             float roof = 0; foreach (var b in sim.blocks) if (!b.dead && !b.anchor && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f) roof = Mathf.Max(roof, b.P.y + b.half.y);
             var top = new Vector3(m.P.x, roof, m.P.z);
             var bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule); DestroyImmediate(bomb.GetComponent<Collider>()); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
@@ -1224,7 +1355,7 @@ namespace CityBlast
             Fx.I.Blast(top, 4.4f, 1, C.Hex("#E8CFA6")); rig.Boom(1f, 1); Hud.I.Flash(0.35f);
             Hud.I.Caption("STRIKE!"); AudioMan.I.Sfx("boom"); Services.Haptics.Play("sky_impact");   // U-109
             sim.WakeTarget(); lastBlastT = sim.gameT;
-            stableT = 0; dudChecked = true;
+            stableT = 0; dudChecked = true; swinging = false;
         }
 
         // ------------------------------------------------------------------ input
@@ -1251,17 +1382,22 @@ namespace CityBlast
                 var es = UnityEngine.EventSystems.EventSystem.current;
                 if (es != null && es.IsPointerOverGameObject(p.id < 0 ? -1 : p.id)) { downId = int.MinValue; return; }
                 if (rig.Opening) { rig.TouchDuringOpening(); downId = int.MinValue; return; }
-                downId = p.id; downPos = p.pos; downT = Time.unscaledTime; dragging = false; idleT = 0; rig.DragBegin(p.pos); turnYaw0 = CamYaw(); return;
+                downId = p.id; downPos = p.pos; downT = Time.unscaledTime; downPhase = phase; dragging = false; idleT = 0; rig.DragBegin(p.pos); turnYaw0 = CamYaw(); return;
             }
             if (p.id != downId) return;
             // U-122: a quick tap that slips up to 18 pt is still a tap (it was a drag of 10-18 pt that turned nothing and placed nothing)
             float slip = Vector2.Distance(p.pos, downPos) / UI.Scale;
             if (!dragging && slip > (Time.unscaledTime - downT < 0.2f ? 18f : 10f)) dragging = true;
-            if (dragging && !p.ended && !lesson1) rig.DragMove(p.pos);
+            if (dragging && !p.ended && !lesson1)
+            {
+                rig.DragMove(p.pos);
+                if (phase == Phase.Plan && moment != null && momDef != null && momDef.mode == "swipe" && Mathf.Abs(Mathf.DeltaAngle(turnYaw0, CamYaw())) > 25f)
+                    Turned();
+            }
             if (p.ended)
             {
                 if (dragging) { rig.DragEnd(p.pos); if (phase == Phase.Plan && !lesson1) turnCheckT = 0f; }   // U-92: did this drag turn the view?
-                else Tap(slip > 10f ? downPos : p.pos);   // U-122: a slow press counts too (over 0.5 s it was dropped without a word)
+                else if (downPhase == Phase.Plan) Tap(slip > 10f ? downPos : p.pos);   // U-122 / U-142: only Tap if pointer began in Plan
                 downId = int.MinValue; dragging = false;
             }
         }
@@ -1329,7 +1465,7 @@ namespace CityBlast
         // tools/bench/tapgrid.cs calls this one by reflection.
         bool Aim(Vector2 screen, out Member m, out Vector3 point, out Vector3 normal, out bool touched)
         {
-            CollectSeen();
+            CollectSeen(screen);
             touched = SeenAt(screen, out m, out point, out normal);
             if (m != null && !m.anchor && !m.dead) return true;   // protected ones too: Place says "Protected!"
             m = null;
@@ -1355,19 +1491,51 @@ namespace CityBlast
         readonly List<Member> seenOwn = new List<Member>();
         readonly List<Bounds> seenB = new List<Bounds>();
 
-        // every drawn mesh of every live member, with its world box (once per tap: the building does not move during one)
-        void CollectSeen()
+        // U-142: screen-space bounding-box filter (pad covers 22 pt SnapPick rings) so SnapPick misses stay well under 8 ms
+        bool BoxNearScreen(Bounds b, Vector2 screen, float padPx)
+        {
+            Vector3 mn = b.min, mx = b.max;
+            float sx0 = float.MaxValue, sx1 = float.MinValue, sy0 = float.MaxValue, sy1 = float.MinValue;
+            for (int c = 0; c < 8; c++)
+            {
+                var p = cam.WorldToScreenPoint(new Vector3((c & 1) != 0 ? mx.x : mn.x, (c & 2) != 0 ? mx.y : mn.y, (c & 4) != 0 ? mx.z : mn.z));
+                if (p.z <= 0.01f) return true;
+                if (p.x < sx0) sx0 = p.x; if (p.x > sx1) sx1 = p.x;
+                if (p.y < sy0) sy0 = p.y; if (p.y > sy1) sy1 = p.y;
+            }
+            return sx1 >= screen.x - padPx && sx0 <= screen.x + padPx && sy1 >= screen.y - padPx && sy0 <= screen.y + padPx;
+        }
+
+        // every drawn mesh of every live member + dead rubble + frags (occluders with owner null, U-142), filtered by screen box
+        void CollectSeen(Vector2 screen)
         {
             seenMf.Clear(); seenOwn.Clear(); seenB.Clear();
+            float padPx = 22f * UI.Scale + 4f;
             foreach (var q in sim.blocks)
             {
-                if (q.dead || q.go == null) continue;
+                if (q.go == null || (q.dead && !q.rubble)) continue;
+                var own = q.dead ? null : q;
                 q.go.GetComponentsInChildren(false, lookTmp);
                 foreach (var mf in lookTmp)
                 {
                     var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
                     if (mesh == null || !mesh.isReadable || mr == null || !mr.enabled) continue;
-                    seenMf.Add(mf); seenOwn.Add(q); seenB.Add(mr.bounds);
+                    var b = mr.bounds;
+                    if (!BoxNearScreen(b, screen, padPx)) continue;
+                    seenMf.Add(mf); seenOwn.Add(own); seenB.Add(b);
+                }
+            }
+            foreach (var f in sim.frags)
+            {
+                if (f.go == null) continue;
+                f.go.GetComponentsInChildren(false, lookTmp);
+                foreach (var mf in lookTmp)
+                {
+                    var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                    if (mesh == null || !mesh.isReadable || mr == null || !mr.enabled) continue;
+                    var b = mr.bounds;
+                    if (!BoxNearScreen(b, screen, padPx)) continue;
+                    seenMf.Add(mf); seenOwn.Add(null); seenB.Add(b);
                 }
             }
         }
@@ -1514,7 +1682,7 @@ namespace CityBlast
             return any;
         }
 
-        // nearest hit of the world ray on the meshes in lookMf (two-sided), within maxD; n = the face normal, facing the ray;
+        // nearest hit of the world ray on the meshes in lookMf (drawn faces only), within maxD; n = the face normal, facing the ray;
         // bestI = index in lookMf / lookOwn of the mesh hit
         bool LookHit(Ray wr, float maxD, out float best, out Vector3 bestN, out int bestI)
         {
@@ -1529,7 +1697,8 @@ namespace CityBlast
             return hit;
         }
 
-        // one mesh against the world ray (two-sided): true = a face nearer than `best`, which then becomes the new best / bestN
+        // one mesh against the world ray, front faces only like the toy shader (U-122: the 'prism' roofs of L22 / L25 / L30 are wound
+        // inside out, their outer faces are not drawn and a TNT put there hung up to 2.4 m before the roof): true = a face nearer than `best`, which then becomes the new best / bestN
         bool RayMesh(MeshFilter mf, Ray wr, ref float best, ref Vector3 bestN)
         {
             var mesh = mf.sharedMesh; bool hit = false;
@@ -1543,7 +1712,7 @@ namespace CityBlast
             {
                 Vector3 a = v[tri[k]], e1 = v[tri[k + 1]] - a, e2 = v[tri[k + 2]] - a;
                 var pv = Vector3.Cross(dir, e2); float det = Vector3.Dot(e1, pv);
-                if (Mathf.Abs(det) < 1e-9f) continue;
+                if (det < 1e-9f) continue;   // edge-on, or turned away from the ray: the GPU culls it (Cull Back), nobody sees it
                 float inv = 1f / det; var tv = o - a;
                 float u = Vector3.Dot(tv, pv) * inv; if (u < 0f || u > 1f) continue;
                 var qv = Vector3.Cross(tv, e1);
@@ -1564,7 +1733,7 @@ namespace CityBlast
         void PlacePlan()
         {
             if (phase != Phase.Plan || wave != 1 || charges.Count > 0) return;
-            EndTutor(); lesson1 = lesson2 = false; forceKey = null;   // bench: no forced booster use (web: never in the harness)
+            EndTutor(); lesson1 = lesson2 = lesson2WaitSwipe = false; if (moment != null) EndMoment(false); forceKey = null;   // bench: no forced booster use (web: never in the harness)
             stock = Mathf.Max(stock, L.plan.Count);
             foreach (var kv in L.plan)
             {

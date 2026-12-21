@@ -22,23 +22,30 @@ namespace CityBlast
         public RectTransform root;
         RectTransform col;
         UnityEngine.UI.Text tntN, meterPct, coinN, tipT, captionT, targetTxt, placeHintT;
-        RectTransform tntCard, meter, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
+        RectTransform tntCard, tntIconR, meter, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
+        UISheenSweep blastSheen;
+        static readonly int PropTntXraySuppress = Shader.PropertyToID("_TntXraySuppress");
+        bool xraySuppressed;
+        readonly Dictionary<string, int> chipPrevStock = new Dictionary<string, int>();
         readonly List<GameObject> fxLayers = new List<GameObject>();
         readonly List<Coroutine> fxCoros = new List<Coroutine>();
         UnityEngine.UI.Image meterFillImg, notchImg, flash, vignette, blastImg, blastGlowImg;
         RectTransform blastGlowR;
-        UnityEngine.UI.Text countT;   // U-61a: web #count (3-2-1)
+        UnityEngine.UI.Text countT;   // U-61a / U-136: web #count (3-2-1)
+        public int LastTntLeft { get; private set; }   // U-136(5): read-only remaining TNT for Win praise pill
         RectTransform ffR;            // U-61a: web #ff (fast-forward badge)
         // U-61b: web #hardBan (Hard / Boss banner at the level start), #feelRules .k (the protected-building chip by the
         // meter on Hard / Boss levels), .shield (a damage % tag over each hit protected building), #bRet (the Ball reticle)
-        RectTransform banR, keepR, retR, retBadgeR, tagLayer;
+        RectTransform banR, keepR, retR, retBadgeR, tagLayer, streakChipR;
         CanvasGroup banCg;
         Coroutine banCo;
         UnityEngine.UI.Image keepBg, keepRing, keepIc, retRing;
-        UnityEngine.UI.Text keepN, retN;
+        UnityEngine.UI.Text keepN, retN, streakChipT;
         readonly List<UnityEngine.UI.Image> retLines = new List<UnityEngine.UI.Image>();
         readonly List<RectTransform> keepTags = new List<RectTransform>();
         readonly List<UnityEngine.UI.Text> keepTagN = new List<UnityEngine.UI.Text>();
+        readonly List<UnityEngine.UI.Image> keepTagBg = new List<UnityEngine.UI.Image>();
+        readonly List<UnityEngine.UI.Image> keepTagIc = new List<UnityEngine.UI.Image>();
         Color keepRingCol;
         string keepTxt;
         bool keepBadNow, retBadNow;
@@ -64,6 +71,7 @@ namespace CityBlast
 
         public float TopInsetCss { get { return 102f + UI.TopSafeCss; } }
         public float BotInsetCss { get { return 94f + UI.BotSafeCss; } }
+        public bool Visible { get { return root != null && root.gameObject.activeInHierarchy && (cg == null || cg.alpha > 0.5f); } }
 
         public void Build(LevelData L, int levelIdx)
         {
@@ -75,6 +83,9 @@ namespace CityBlast
             chipFrame.Clear();
             chipGlow.Clear();
             chipLive.Clear();
+            chipPrevStock.Clear();
+            xraySuppressed = false;
+            Shader.SetGlobalFloat(PropTntXraySuppress, 0f);
             meterTargetPct = 0f;
             meterShownPct = 0f;
             meterWasPast = false;
@@ -181,6 +192,16 @@ namespace CityBlast
             UI.Stretch(meterPct.rectTransform);
             meter.gameObject.SetActive(true);
 
+            // U-133: compact win-streak chip on HUD (left of the % bar, hidden when streak < 2)
+            var scBg = UI.Img("streakChip", band, "ui-pill-hud-hard");
+            scBg.raycastTarget = false;
+            streakChipR = scBg.rectTransform;
+            UI.Place(streakChipR, new Vector2(0, 1), new Vector2(14, -79), new Vector2(56, 24), new Vector2(0, 0.5f));
+            streakChipT = UI.Txt("t", streakChipR, "", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 2.0f);
+            streakChipT.font = UI.bodyBold;
+            UI.Stretch(streakChipT.rectTransform, 4f, 1f, 4f, 1f);
+            streakChipR.gameObject.SetActive(false);
+
             // Compact lesson tip pill cleanly below 85% tag (y=-123 gives 8 CSS px gap below 85% bottom y=-115 — U-77a)
             var bub = UI.Img("tip", band, "ui-tip-warm");
             bub.raycastTarget = false;
@@ -220,7 +241,8 @@ namespace CityBlast
             UI.Place(tntCard, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(100f, 58f), new Vector2(0, 0.5f));
             var tIc = UI.Img("ic", tntCard, "ic-tnt");
             tIc.type = UnityEngine.UI.Image.Type.Simple; tIc.preserveAspect = true; tIc.raycastTarget = false;
-            UI.Place(tIc.rectTransform, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(36f, 36f), new Vector2(0, 0.5f));
+            tntIconR = tIc.rectTransform;
+            UI.Place(tntIconR, new Vector2(0, 0.5f), new Vector2(6f, 0), new Vector2(36f, 36f), new Vector2(0, 0.5f));
             tntN = UI.Txt("n", tntCard, "0", 28, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.8f);
             tntN.font = UI.bodyBold;
             tntN.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -234,7 +256,9 @@ namespace CityBlast
             UI.Place(blastGlowR, new Vector2(1, 0.5f), new Vector2(4f, 0), new Vector2(206f, 84f), new Vector2(1, 0.5f));
             blastGlowR.gameObject.SetActive(false);
 
-            blastBtn = UI.Btn("blast", dock.transform, "ui-btn-red-rect", "BLAST!", 26, () => onBlast?.Invoke(), Color.white, C.Hex("#6B0E0A"));
+            blastBtn = UI.Btn("blast", dock.transform, "ui-btn-red-rect", "BLAST!", 26, () => { SetXraySuppress(true); onBlast?.Invoke(); }, Color.white, C.Hex("#6B0E0A"));
+            blastSheen = UISheenSweep.Attach(blastBtn.transform, 5f, 36f, 130f);
+            if (blastSheen != null) blastSheen.gameObject.SetActive(false);
             var bLbl = blastBtn.GetComponentInChildren<UnityEngine.UI.Text>();
             if (bLbl != null) { bLbl.font = UI.bodyBold; UI.Stretch(bLbl.rectTransform, 8f, 8f, 8f, 5f); }
             blastR = (RectTransform)blastBtn.transform;
@@ -279,11 +303,12 @@ namespace CityBlast
             ffR.gameObject.SetActive(false);
 
             // U-61a / U-77c (web #count): bold 3-2-1 digit under the pause button with strong ink outline & 3->2->1 warm tint
-            countT = UI.Txt("count", band, "", 52, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 5.5f);
+            // U-136(4): Big upper-center 3-2-1 countdown so it reads unmistakably over the building
+            countT = UI.Txt("count", band, "", 76, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 7.5f);
             countT.font = UI.bodyBold;
             countT.raycastTarget = false;
             countT.horizontalOverflow = HorizontalWrapMode.Overflow; countT.verticalOverflow = VerticalWrapMode.Overflow;
-            UI.Place(countT.rectTransform, new Vector2(0, 1), new Vector2(36f, -66f), new Vector2(61f, 58f), new Vector2(0.5f, 1));
+            UI.Place(countT.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -112f), new Vector2(120f, 84f), new Vector2(0.5f, 1f));
 
             BuildU61b(band, isHard, isBoss);
 
@@ -344,22 +369,36 @@ namespace CityBlast
             chipBadgeBg[key] = badge;
             chipFrame[key] = frame;
             chipGlow[key] = glow;
+            chipPrevStock[key] = stock;
         }
 
-        public void ChipState(string key, int n, bool live)
+        public void ChipState(string key, int n, bool live, bool showRv = false)
         {
             if (!chipBadge.TryGetValue(key, out var t) || !Boosters.Unlocked(key)) return;
-            t.text = n > 0 ? n.ToString() : "+";
+            bool wasLive = chipLive.Contains(key);
+            int prevN = chipPrevStock.TryGetValue(key, out var pn) ? pn : n;
+            chipPrevStock[key] = n;
+            t.text = n > 0 ? n.ToString() : (showRv ? "▶+1" : "+");
+            t.resizeTextForBestFit = n <= 0 && showRv;
+            if (n <= 0 && showRv) { t.resizeTextMinSize = 8; t.resizeTextMaxSize = 11; }
             var bOl = t.GetComponent<CartoonOutline>();
             if (bOl != null) bOl.outlineColor = n > 0 ? C.Hex("#5A0A0A") : C.BtnOl;
             if (chipBadgeBg.TryGetValue(key, out var bg) && bg != null)
+            {
                 bg.sprite = UI.S(n > 0 ? "ui-dot-red" : "ui-badge-stock-green");
+                if (n != prevN && !Save.D.rm) UI.Bump(bg.rectTransform, 1.32f, 0.20f);
+            }
             if (live) chipLive.Add(key); else chipLive.Remove(key);
             if (chipFrame.TryGetValue(key, out var frame) && frame != null)
             {
                 frame.sprite = UI.S(live ? "ui-btn-gold-rect" : "ui-sq-blue");
                 frame.color = Color.white;
                 if (!live) frame.rectTransform.localScale = Vector3.one;
+                if (!Save.D.rm && ((!wasLive && live) || (n < prevN)))
+                {
+                    UI.Bump(frame.rectTransform, 1.20f, 0.20f);
+                    SpawnChipBurst(frame.rectTransform);
+                }
             }
             if (chipGlow.TryGetValue(key, out var glow) && glow != null)
             {
@@ -417,15 +456,39 @@ namespace CityBlast
         int lastTnt = -1;
         public void SetTnt(int n)
         {
+            LastTntLeft = Mathf.Max(0, n);
             if (tntN == null) return;
             tntN.text = n.ToString();
-            if (lastTnt >= 0 && n != lastTnt) UI.Bump(tntCard, 1.16f);
+            if (lastTnt >= 0 && n != lastTnt)
+            {
+                // U-131c batch 2: snappy TNT counter punch + icon bounce + brief gold highlight when placing/removing bombs
+                UI.Bump(tntCard, 1.12f, 0.16f);
+                if (!Save.D.rm)
+                {
+                    var nRt = tntN.rectTransform;
+                    var iRt = tntIconR;
+                    var ntRef = tntN;
+                    Color flashCol = n < lastTnt ? C.Hex("#FFE259") : C.Hex("#7DFF8E");
+                    UI.Run(UI.Tween(0.20f, x =>
+                    {
+                        float p = Mathf.Sin(x * Mathf.PI);
+                        if (nRt != null) nRt.localScale = Vector3.one * (1f + 0.30f * p);
+                        if (ntRef != null) ntRef.color = Color.Lerp(Color.white, flashCol, p);
+                        if (iRt != null)
+                        {
+                            iRt.localScale = Vector3.one * (1f + 0.22f * p);
+                            iRt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(x * Mathf.PI * 2f) * 10f * (1f - x));
+                        }
+                    }));
+                }
+            }
             lastTnt = n;
         }
 
         public void ShowBlast(bool visible, bool armed)
         {
             if (blastR == null) return;
+            bool wasArmed = blastArmedVisual;
             blastR.gameObject.SetActive(visible);
             blastVisibleVisual = visible;
             blastArmedVisual = visible && armed;
@@ -435,6 +498,8 @@ namespace CityBlast
                 if (blastImg != null) blastImg.color = Color.white;
             }
             if (blastGlowR != null) blastGlowR.gameObject.SetActive(blastArmedVisual && !Save.D.rm);
+            if (blastSheen != null) blastSheen.gameObject.SetActive(blastArmedVisual && !Save.D.rm);
+            if (blastArmedVisual && !wasArmed && !Save.D.rm && !blastPopActive) UI.Bump(blastR, 1.12f, 0.20f);
             if (dockR != null) dockR.sizeDelta = new Vector2(visible ? 298f : 112f, 70f);
             blastBtn.interactable = armed;
             RefreshPlaceHint();
@@ -505,7 +570,72 @@ namespace CityBlast
             bool past = pct >= targetPct;
             meterFillImg.color = past ? C.Hex("#3AE868") : Color.Lerp(C.Hex("#FF6A1A"), C.Hex("#FFC82E"), Mathf.Clamp01(pct / Mathf.Max(0.1f, targetPct)));
             meterPct.text = Mathf.FloorToInt(pct * 100) + "%";
-            if (past && !meterWasPast) { meterWasPast = true; UI.Bump(meter, 1.14f, 0.22f); }
+            if (past && !meterWasPast)
+            {
+                meterWasPast = true;
+                UI.Bump(meter, 1.14f, 0.22f);
+                // U-131c batch 2: bright glow & sparkle pop on the 85% target notch the moment destruction passes target!
+                if (!Save.D.rm && notch != null) SpawnNotchBurst();
+            }
+        }
+
+        void SetXraySuppress(bool on)
+        {
+            if (xraySuppressed == on) return;
+            xraySuppressed = on;
+            Shader.SetGlobalFloat(PropTntXraySuppress, on ? 1f : 0f);
+        }
+
+        void SpawnNotchBurst()
+        {
+            if (notch == null) return;
+            UI.Bump(notch, 1.48f, 0.28f);
+            var halo = UI.Img("notchGlow", notch, "ui-glow-red-soft", new Color(0.45f, 1f, 0.62f, 0.95f));
+            halo.type = UnityEngine.UI.Image.Type.Simple; halo.raycastTarget = false;
+            UI.Place(halo.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(44f, 44f));
+            UI.Run(UI.Tween(0.42f, x =>
+            {
+                if (halo == null) return;
+                float e = UI.OutCubic(x);
+                halo.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.6f, 2.2f, e);
+                halo.color = new Color(0.45f, 1f, 0.62f, (1f - e) * 0.92f);
+            }));
+            Destroy(halo.gameObject, 0.46f);
+            for (int i = 0; i < 6; i++)
+            {
+                var sp = UI.Img("nsp" + i, notch, "fx-sparkle-4pt", i % 2 == 0 ? C.Hex("#FFF38A") : C.Hex("#6BFF8A"));
+                sp.type = UnityEngine.UI.Image.Type.Simple; sp.preserveAspect = true; sp.raycastTarget = false;
+                UI.Place(sp.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(14f, 14f));
+                float ang = i * (Mathf.PI * 2f / 6f) + 0.35f;
+                var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * UnityEngine.Random.Range(24f, 38f);
+                var rt = sp.rectTransform;
+                UI.Run(UI.Tween(0.45f, x =>
+                {
+                    if (rt == null || sp == null) return;
+                    float e = UI.OutCubic(x);
+                    rt.anchoredPosition = dir * e;
+                    rt.localScale = Vector3.one * Mathf.Sin(x * Mathf.PI);
+                    rt.localEulerAngles = new Vector3(0f, 0f, x * 120f);
+                    sp.color = new Color(sp.color.r, sp.color.g, sp.color.b, 1f - x);
+                }));
+                Destroy(sp.gameObject, 0.48f);
+            }
+        }
+
+        void SpawnChipBurst(RectTransform target)
+        {
+            if (target == null) return;
+            var burst = UI.Img("chipBurst", target, "ui-glow-red-soft", new Color(1f, 0.92f, 0.46f, 0.85f));
+            burst.type = UnityEngine.UI.Image.Type.Simple; burst.raycastTarget = false;
+            UI.Place(burst.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(72f, 72f));
+            UI.Run(UI.Tween(0.28f, x =>
+            {
+                if (burst == null) return;
+                float e = UI.OutCubic(x);
+                burst.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.75f, 1.75f, e);
+                burst.color = new Color(1f, 0.92f, 0.46f, (1f - e) * 0.85f);
+            }));
+            Destroy(burst.gameObject, 0.32f);
         }
 
         public void Coins(int n, bool show)
@@ -547,7 +677,7 @@ namespace CityBlast
         // ------------------------------------------------------------------ U-61b (logic + a plain look; Gemini owns the look)
         void BuildU61b(RectTransform band, bool isHard, bool isBoss)
         {
-            keepTags.Clear(); keepTagN.Clear(); retLines.Clear();
+            keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagIc.Clear(); retLines.Clear();
             keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
 
@@ -596,7 +726,7 @@ namespace CityBlast
             brH.childForceExpandWidth = false; brH.childForceExpandHeight = false;
             var brIc = UI.Img("ic", brRow, "ic-coin-gold"); brIc.type = UnityEngine.UI.Image.Type.Simple; brIc.preserveAspect = true; brIc.raycastTarget = false;
             var brIcLe = brIc.gameObject.AddComponent<LayoutElement>(); brIcLe.preferredWidth = 16f; brIcLe.preferredHeight = 16f;
-            var brT = UI.Txt("t", brRow, (isBoss ? "+100" : "+50") + " COINS", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
+            var brT = UI.Txt("t", brRow, "+" + (isBoss ? Economy.WinCoinsBoss : Economy.WinCoinsHard) + " COINS", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
             brT.font = UI.bodyBold;
             brT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             brT.rectTransform.sizeDelta = new Vector2(96f, 20f);
@@ -676,6 +806,13 @@ namespace CityBlast
             if (r == banR) banCo = null;
         }
 
+        public void StreakChip(int n)
+        {
+            if (streakChipR == null || streakChipT == null) return;
+            streakChipR.gameObject.SetActive(n > 0);
+            if (n > 0) streakChipT.text = "x" + n;
+        }
+
         public void KeepRules(bool on)
         {
             if (keepR == null) return;
@@ -715,8 +852,12 @@ namespace CityBlast
                 var t = UI.Txt("n", r, "", 16, Color.white, false, TextAnchor.MiddleCenter);
                 t.font = UI.bodyBold;
                 UI.Stretch(t.rectTransform, 4f, 0f, 4f, 0f);
+                var ic = UI.Img("ic", r, "ui-ic-white-shield", Color.white);
+                ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
+                UI.Stretch(ic.rectTransform, 6f, 6f, 6f, 6f);
+                ic.enabled = false;
                 r.gameObject.SetActive(false);
-                keepTags.Add(r); keepTagN.Add(t);
+                keepTags.Add(r); keepTagN.Add(t); keepTagBg.Add(bg); keepTagIc.Add(ic);
             }
             var tag = keepTags[i];
             if (tag == null) return;
@@ -725,8 +866,17 @@ namespace CityBlast
             Vector2 p;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(tagLayer, screen, null, out p);
             tag.anchoredPosition = p;
-            string s = pct + "%";
-            if (keepTagN[i] != null && keepTagN[i].text != s) keepTagN[i].text = s;
+            // U-135: pct <= 0 renders the 1.5 s start-of-level blue shield over the roof; pct > 0 renders the orange damage % pill
+            bool intro = pct <= 0;
+            if (keepTagBg[i] != null) keepTagBg[i].color = intro ? C.Hex("#2F7DF6") : C.Orange;
+            tag.sizeDelta = intro ? new Vector2(30f, 30f) : new Vector2(48f, 24f);
+            if (keepTagIc[i] != null) keepTagIc[i].enabled = intro;
+            if (keepTagN[i] != null)
+            {
+                keepTagN[i].enabled = !intro;
+                string s = pct + "%";
+                if (!intro && keepTagN[i].text != s) keepTagN[i].text = s;
+            }
         }
 
         // the Ball reticle at a screen point; bad = a refused tap (red); n = swings left
@@ -859,10 +1009,11 @@ namespace CityBlast
             {
                 blastGlowR.gameObject.SetActive(false);
             }
-            // U-77e / U-77c: keep bottom hint synced to Game.phase (hidden during Count/Boom/Settle/Booster) and armed booster
+            // U-77e / U-77c / U-131c(2): keep bottom hint synced to Game.phase AND hide TNT X-ray silhouettes during BLAST/collapse!
             if (root != null)
             {
                 if (activeGame == null) { var gs = GetComponentsInChildren<Game>(); if (gs.Length > 0) activeGame = gs[gs.Length - 1]; }
+                SetXraySuppress(activeGame != null && activeGame.phase != Game.Phase.Plan);
                 RefreshPlaceHint();
             }
             // U-77c: clear armed booster visual pulse (static gold highlight under Reduce Motion)
@@ -894,7 +1045,7 @@ namespace CityBlast
                 if (fxLayers[i] != null) Destroy(fxLayers[i]);
             fxLayers.Clear();
         }
-        public void Teardown() { ClearFx(); activeGame = null; chipLive.Clear(); if (root != null) Destroy(root.gameObject); root = null; }
+        public void Teardown() { SetXraySuppress(false); ClearFx(); activeGame = null; chipLive.Clear(); if (root != null) Destroy(root.gameObject); root = null; }
 
         public void Confetti(int n, Color[] pal)
         {

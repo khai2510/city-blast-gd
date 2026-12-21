@@ -86,8 +86,27 @@ namespace CityBlast
                 levels.Add(new LevelInfo { slot = slot, name = L.name, hard = L.hard, boss = L.boss });
             }
             Intros.QuietGrants(Save.D.level + 1);
+            GameClock.Read();   // U-132 / U-133: guarded monotonic clock
             ApplyReduceMotion();
             Store.Init();   // U-129a: after Save.Load and QuietGrants: a purchase the last session left open may arrive from here on
+#if UNITY_PURCHASING
+            if (Services.IAP is StubIAP)
+            {
+                var u = new UnityIapProvider();
+                Services.IAP = u;   // auto-binds Store.Deliver & Store.Reject
+                u.Initialize();
+            }
+#endif
+        }
+
+        void OnApplicationPause(bool pause)
+        {
+            if (!pause && Save.D != null)
+            {
+                GameClock.Read();
+                Save.Write();
+                if (Screens.I != null) Screens.I.OnAppResume();
+            }
         }
 
         GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
@@ -103,9 +122,11 @@ namespace CityBlast
         {
             Screens.I.ShowHome();
             yield return Screens.I.Studio();
+            Screens.I.CheckHomeOffer(false);   // U-132 / U-133: at most one auto-open card per Home arrival
         }
 
         public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a
+        public bool LoseCardOpen { get { return game != null && game.LoseOpen; } }   // U-147.8
 
         public LevelInfo Info(int idx) { return idx >= 0 && idx < levels.Count ? levels[idx] : null; }
 
@@ -118,14 +139,14 @@ namespace CityBlast
 
         // ---------------------------------------------------------------- flow
         // noPick (U-23a): Pause > Restart and the bench keys start the level straight, as web startLevel (no booster pick)
-        public void PlayLevel(int idx, bool retry = false, bool noPick = false)
+        public void PlayLevel(int idx, bool retry = false, bool noPick = false, bool armNet = false)
         {
             if (busy) return;
-            if (idx >= levels.Count) { GoHome(0); Screens.I.ShowMap(); UI.Toast("More levels soon"); return; } // toast last: ShowMap adds the map as the root's last child
-            StartCoroutine(PlayRun(idx, retry, noPick));
+            if (idx >= levels.Count) { GoHome(0, false, true); Screens.I.ShowMap(); UI.Toast("More levels soon"); return; } // toast last: ShowMap adds the map as the root's last child
+            StartCoroutine(PlayRun(idx, retry, noPick, armNet));
         }
 
-        IEnumerator PlayRun(int idx, bool retry, bool noPick)
+        IEnumerator PlayRun(int idx, bool retry, bool noPick, bool armNet = false)
         {
             busy = true;
             var li = levels[idx];
@@ -165,6 +186,7 @@ namespace CityBlast
                 if (game != null) game.IntroDone(unlocked);
             }
             if (picks != null && picks.Count > 0) game.PrePaid(picks);
+            if (armNet && game != null) game.ArmNet();   // U-135: OOPS "Use Safety Net" toggle arms Net, deducted on BLAST
             busy = false;
         }
 
@@ -178,11 +200,12 @@ namespace CityBlast
             Time.timeScale = 1f;
         }
 
-        public void GoHome(int pay)
+        public void GoHome(int pay, bool afterLoss = false, bool skipOffer = false)
         {
             EndLevel();
             Screens.I.ShowHome();
             if (pay > 0) StartCoroutine(PayFly(pay));
+            if (!skipOffer) Screens.I.CheckHomeOffer(afterLoss);
         }
 
         // on Home: "+N" at (50 %, 45 %), up to 10 coins fly to the pill (400 ms each, 60 ms apart), the counter counts up

@@ -225,7 +225,7 @@ namespace CityBlast
             if (fitter != null) { fitter.Refresh(); return; }
             float h = im.rectTransform.rect.height;
             if (h < 1f) h = im.rectTransform.sizeDelta.y;
-            if (h > 1f) im.pixelsPerUnitMultiplier = im.sprite.rect.height / h;
+            if (h > 1f) im.pixelsPerUnitMultiplier = im.sprite.rect.height / h * 100f / im.sprite.pixelsPerUnit;   // U-121b: 2x sprites are 200 ppu
         }
 
         // Framed 9-sliced panel that returns an inner content RectTransform padded safely inside the thick frame bezel
@@ -314,6 +314,7 @@ namespace CityBlast
             var b = im.gameObject.AddComponent<UnityEngine.UI.Button>();
             b.targetGraphic = im;
             b.navigation = new Navigation { mode = Navigation.Mode.None };
+            b.gameObject.AddComponent<UIPressSpring>();
             var cb = b.colors;
             cb.pressedColor = new Color(0.86f, 0.86f, 0.86f);
             cb.disabledColor = new Color(0.7f, 0.7f, 0.7f, 0.65f);
@@ -393,6 +394,13 @@ namespace CityBlast
                 rt.pivot = new Vector2(0.5f, 1f);
                 // Sit cleanly below the Win top bar (Home + Coin wallet at y = -18..-66) and above the Win card ribbon
                 rt.anchoredPosition = new Vector2(0f, -(TopSafeCss + 74f));
+            }
+            else if (Hud.I != null && Hud.I.Visible)
+            {
+                // U-135: during gameplay place toasts right below the % bar (never over the building base or TNT)
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+                rt.pivot = new Vector2(0.5f, 1f);
+                rt.anchoredPosition = new Vector2(0f, -(Hud.I.TopInsetCss + 6f));
             }
             else
             {
@@ -511,7 +519,7 @@ namespace CityBlast
             if (h < 1f) return;
             lastH = h;
             lastSpr = im.sprite;
-            im.pixelsPerUnitMultiplier = im.sprite.rect.height / h;
+            im.pixelsPerUnitMultiplier = im.sprite.rect.height / h * 100f / im.sprite.pixelsPerUnit;   // U-121b: 2x sprites are 200 ppu
         }
     }
 
@@ -564,6 +572,281 @@ namespace CityBlast
             r.anchorMax = new Vector2(xMax, yMax);
             r.offsetMin = Vector2.zero;
             r.offsetMax = Vector2.zero;
+        }
+    }
+
+    // U-131c: Shared motion rhythm & timing tokens across the whole game (durations, bounce, breathing, sheen; all <= 0.30 s interaction budget)
+    public static class Motion
+    {
+        public const float PressDown = 0.09f;
+        public const float PressUp = 0.14f;
+        public const float PopIn = 0.28f;
+        public const float Transition = 0.26f;
+        public const float BreathePeriod = 1.60f;
+        public const float BreatheAmp = 0.036f;
+        public const float SheenInterval = 3.00f;
+        public const float SheenDuration = 0.58f;
+
+        public static float OutBack(float x)
+        {
+            const float c1 = 1.70158f;
+            const float c3 = c1 + 1f;
+            float u = Mathf.Clamp01(x) - 1f;
+            return 1f + c3 * u * u * u + c1 * u * u;
+        }
+
+        // U-131c: Non-blocking <= 0.26 s soft navy veil flash when transitioning Home -> Level (0 ms input delay!)
+        public static void FlashTransition()
+        {
+            if (UI.root == null || (Save.D != null && Save.D.rm)) return;
+            var veil = UI.Rect("sceneTransition", UI.root, new Color(0.05f, 0.10f, 0.24f, 0f));
+            veil.raycastTarget = false;
+            veil.rectTransform.SetAsLastSibling();
+            UI.Stretch(veil.rectTransform);
+            UI.Run(RunFlashTransition(veil));
+        }
+
+        static IEnumerator RunFlashTransition(UnityEngine.UI.Image veil)
+        {
+            yield return UI.Tween(Transition * 0.42f, x =>
+            {
+                if (veil != null) veil.color = new Color(0.05f, 0.10f, 0.24f, Mathf.Lerp(0f, 0.72f, UI.OutCubic(x)));
+            });
+            yield return UI.Tween(Transition * 0.58f, x =>
+            {
+                if (veil != null) veil.color = new Color(0.05f, 0.10f, 0.24f, Mathf.Lerp(0.72f, 0f, UI.OutCubic(x)));
+            });
+            if (veil != null) UnityEngine.Object.Destroy(veil.gameObject);
+        }
+    }
+
+    // U-131c: Reusable gentle CTA breathing component (disabled automatically under Reduce Motion)
+    public class UIBreathe : MonoBehaviour
+    {
+        public float amplitude = Motion.BreatheAmp;
+        public float period = Motion.BreathePeriod;
+        public float phase = 0f;
+        void Update()
+        {
+            if (Save.D != null && Save.D.rm) { transform.localScale = Vector3.one; return; }
+            float w = 0.5f - 0.5f * Mathf.Cos((Time.unscaledTime / Mathf.Max(0.2f, period)) * Mathf.PI * 2f + phase);
+            float s = 1f + amplitude * w;
+            transform.localScale = new Vector3(s, s, 1f);
+        }
+    }
+
+    // U-131c: Subtle vertical bob for logos, floating badges & diorama elements
+    public class UIIdleFloat : MonoBehaviour
+    {
+        public float amplitude = 3.5f;
+        public float period = 3.2f;
+        public float phase = 0f;
+        Vector2 p0; bool init;
+        void Update()
+        {
+            var rt = transform as RectTransform;
+            if (rt == null) return;
+            if (!init) { p0 = rt.anchoredPosition; init = true; }
+            if (Save.D != null && Save.D.rm) { rt.anchoredPosition = p0; return; }
+            float dy = Mathf.Sin((Time.unscaledTime / Mathf.Max(0.2f, period)) * Mathf.PI * 2f + phase) * amplitude;
+            rt.anchoredPosition = p0 + new Vector2(0f, dy);
+        }
+    }
+
+    // U-131c: Tactile press-down / spring-back feedback for hero buttons (<= 0.14 s, respects Reduce Motion)
+    public class UIPressSpring : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        Coroutine co;
+        void AnimateTo(float target, float dur)
+        {
+            if (GetComponent<UIBreathe>() != null || GetComponent<WinNextBreathe>() != null || gameObject.name == "blast") return;
+            if (Save.D != null && Save.D.rm) { transform.localScale = Vector3.one; return; }
+            if (co != null) UI.Stop(co);
+            float start = transform.localScale.x;
+            co = UI.Run(UI.Tween(dur, x =>
+            {
+                if (this == null) return;
+                float s = Mathf.Lerp(start, target, target >= 1f ? Motion.OutBack(x) : UI.OutCubic(x));
+                transform.localScale = new Vector3(s, s, 1f);
+            }));
+        }
+        public void OnPointerDown(PointerEventData e) { AnimateTo(0.94f, Motion.PressDown); }
+        public void OnPointerUp(PointerEventData e) { AnimateTo(1.0f, Motion.PressUp); }
+        public void OnPointerExit(PointerEventData e) { AnimateTo(1.0f, Motion.PressUp); }
+    }
+
+    // U-131c: Glossy diagonal sheen sweep across CTA buttons every 3.0 s (disabled under Reduce Motion)
+    public class UISheenSweep : MonoBehaviour
+    {
+        public RectTransform bar;
+        public UnityEngine.UI.Image img;
+        public float travel = 190f;
+        public float interval = Motion.SheenInterval;
+        public float duration = Motion.SheenDuration;
+
+        public static UISheenSweep Attach(Transform btnTransform, float inset = 6f, float width = 44f, float travel = 190f)
+        {
+            var clip = UI.Node("sheenClip", btnTransform);
+            UI.Stretch(clip, inset, inset, inset, inset);
+            clip.gameObject.AddComponent<RectMask2D>();
+            var bar = UI.Rect("sheen", clip, new Color(1f, 0.99f, 0.88f, 0f));
+            bar.raycastTarget = false;
+            UI.Place(bar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-travel, 0f), new Vector2(width, 140f));
+            bar.rectTransform.localEulerAngles = new Vector3(0f, 0f, -22f);
+            var sw = clip.gameObject.AddComponent<UISheenSweep>();
+            sw.bar = bar.rectTransform; sw.img = bar; sw.travel = travel;
+            return sw;
+        }
+
+        void Update()
+        {
+            if (bar == null || img == null) return;
+            if (Save.D != null && Save.D.rm) { img.color = new Color(1f, 0.99f, 0.88f, 0f); return; }
+            float cyc = Mathf.Repeat(Time.unscaledTime, Mathf.Max(0.8f, interval));
+            if (cyc < duration)
+            {
+                float u = cyc / duration;
+                bar.anchoredPosition = new Vector2(Mathf.Lerp(-travel, travel, UI.OutCubic(u)), 0f);
+                img.color = new Color(1f, 0.99f, 0.88f, 0.34f * Mathf.Sin(u * Mathf.PI));
+            }
+            else
+            {
+                img.color = new Color(1f, 0.99f, 0.88f, 0f);
+            }
+        }
+    }
+
+    // U-125a: 4-layer painted steel & brass construction chest (glow + body + coins + animated lid; respects Reduce Motion)
+    public class SteelChestView : MonoBehaviour
+    {
+        public RectTransform root, glowRt, bodyRt, coinsRt, lidRt;
+        public UnityEngine.UI.Image glowImg, bodyImg, coinsImg, lidImg;
+        public float baseSize = 64f;
+        float rattleAmp, rattleSpeed, shakeT, shakeDur, shakeAmp;
+        bool spinGlow;
+        Vector2 lidRestPos;
+        float lidRestRot;
+
+        public static SteelChestView Create(Transform parent, float size)
+        {
+            var r = UI.Node("steelChest", parent);
+            r.sizeDelta = new Vector2(size, size);
+            var v = r.gameObject.AddComponent<SteelChestView>();
+            v.root = r;
+            v.baseSize = size;
+
+            v.glowImg = UI.Img("glow", r, "chest-steel-glow", new Color(1f, 0.94f, 0.62f, 0f));
+            v.glowImg.type = UnityEngine.UI.Image.Type.Simple; v.glowImg.preserveAspect = true; v.glowImg.raycastTarget = false;
+            v.glowRt = v.glowImg.rectTransform;
+            UI.Place(v.glowRt, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 1.65f, size * 1.65f));
+
+            v.bodyImg = UI.Img("body", r, "chest-steel-body");
+            v.bodyImg.type = UnityEngine.UI.Image.Type.Simple; v.bodyImg.preserveAspect = true; v.bodyImg.raycastTarget = false;
+            v.bodyRt = v.bodyImg.rectTransform;
+            UI.Place(v.bodyRt, new Vector2(0.5f, 0.5f), new Vector2(0f, -0.16f * size), new Vector2(size * 0.90f, size * 0.90f));
+
+            v.coinsImg = UI.Img("coins", r, "chest-steel-coins", new Color(1f, 1f, 1f, 0f));
+            v.coinsImg.type = UnityEngine.UI.Image.Type.Simple; v.coinsImg.preserveAspect = true; v.coinsImg.raycastTarget = false;
+            v.coinsRt = v.coinsImg.rectTransform;
+            UI.Place(v.coinsRt, new Vector2(0.5f, 0.5f), new Vector2(0f, -0.02f * size), new Vector2(size * 0.78f, size * 0.78f));
+
+            v.lidImg = UI.Img("lid", r, "chest-steel-lid");
+            v.lidImg.type = UnityEngine.UI.Image.Type.Simple; v.lidImg.preserveAspect = true; v.lidImg.raycastTarget = false;
+            v.lidRt = v.lidImg.rectTransform;
+            v.lidRestPos = new Vector2(0f, 0.11f * size);
+            UI.Place(v.lidRt, new Vector2(0.5f, 0.5f), v.lidRestPos, new Vector2(size * 0.90f, size * 0.90f));
+            return v;
+        }
+
+        public void SetState(int progress, int max, bool openBurst = false, int tapStage = 0)
+        {
+            float s = baseSize;
+            float glowA = 0f, coinsA = 0f, coinsY = -0.04f * s, coinsSc = 0.84f;
+            lidRestPos = new Vector2(0f, 0.11f * s);
+            lidRestRot = 0f;
+            rattleAmp = 0f; rattleSpeed = 0f; spinGlow = false;
+
+            if (openBurst)
+            {
+                glowA = 0.98f; spinGlow = true;
+                coinsA = 1f; coinsY = 0.09f * s; coinsSc = 1.02f;
+                lidRestPos = new Vector2(0.08f * s, 0.32f * s);
+                lidRestRot = -30f;
+            }
+            else if (progress >= max)
+            {
+                glowA = tapStage >= 2 ? 0.98f : tapStage == 1 ? 0.88f : 0.78f;
+                spinGlow = true;
+                coinsA = tapStage >= 1 ? 0.96f : 0.88f;
+                coinsY = (tapStage >= 2 ? 0.03f : tapStage == 1 ? 0.0f : -0.03f) * s;
+                coinsSc = tapStage >= 2 ? 0.94f : 0.86f;
+                lidRestPos = new Vector2(tapStage * 0.02f * s, (0.20f + tapStage * 0.045f) * s);
+                lidRestRot = -6f - tapStage * 7f;
+                rattleAmp = 3.2f + tapStage * 2.4f;
+                rattleSpeed = 14f + tapStage * 5f;
+            }
+            else if (progress >= max - 1)
+            {
+                glowA = 0.68f; spinGlow = true;
+                coinsA = 0.82f; coinsY = -0.05f * s; coinsSc = 0.80f;
+                lidRestPos = new Vector2(0f, 0.185f * s);
+                lidRestRot = -4.5f;
+                rattleAmp = 2.4f; rattleSpeed = 10f;
+            }
+            else if (progress >= 3)
+            {
+                glowA = 0.24f;
+                lidRestPos = new Vector2(0f, 0.125f * s);
+                lidRestRot = -1.5f;
+            }
+            else if (progress >= 2)
+            {
+                glowA = 0.12f;
+            }
+
+            if (glowImg != null) glowImg.color = new Color(1f, 0.94f, 0.62f, glowA);
+            if (coinsImg != null) coinsImg.color = new Color(1f, 1f, 1f, coinsA);
+            if (coinsRt != null) { coinsRt.anchoredPosition = new Vector2(0f, coinsY); coinsRt.localScale = Vector3.one * coinsSc; }
+            if (lidRt != null) { lidRt.anchoredPosition = lidRestPos; lidRt.localEulerAngles = new Vector3(0f, 0f, lidRestRot); }
+        }
+
+        public void Shake(float amp = 9f, float dur = 0.28f)
+        {
+            if (Save.D != null && Save.D.rm) return;
+            shakeAmp = amp; shakeDur = Mathf.Max(0.08f, dur); shakeT = shakeDur;
+        }
+
+        void Update()
+        {
+            bool rm = Save.D != null && Save.D.rm;
+            if (rm)
+            {
+                if (root != null) root.localEulerAngles = Vector3.zero;
+                if (lidRt != null) { lidRt.anchoredPosition = lidRestPos; lidRt.localEulerAngles = new Vector3(0f, 0f, lidRestRot); }
+                return;
+            }
+            float t = Time.unscaledTime;
+            if (spinGlow && glowRt != null) glowRt.Rotate(0f, 0f, -20f * Time.unscaledDeltaTime);
+
+            float zRot = 0f;
+            if (shakeT > 0f)
+            {
+                shakeT = Mathf.Max(0f, shakeT - Time.unscaledDeltaTime);
+                float u = shakeT / shakeDur;
+                zRot = Mathf.Sin(u * Mathf.PI * 6f) * shakeAmp * u;
+            }
+            else if (rattleAmp > 0.05f)
+            {
+                float cyc = Mathf.Repeat(t, 1.55f);
+                if (cyc < 0.48f)
+                    zRot = Mathf.Sin(cyc * rattleSpeed * Mathf.PI) * rattleAmp * Mathf.Sin(cyc / 0.48f * Mathf.PI);
+            }
+            if (root != null) root.localEulerAngles = new Vector3(0f, 0f, zRot);
+            if (lidRt != null && rattleAmp > 0.05f)
+            {
+                float bob = 0.015f * baseSize * Mathf.Abs(Mathf.Sin(t * 5.2f));
+                lidRt.anchoredPosition = lidRestPos + new Vector2(0f, bob);
+            }
         }
     }
 

@@ -50,6 +50,7 @@ Shader "CityBlast/TntXray"
             half _DetailMix;
             half _PulseAmp;
             half _PulseSpeed;
+            half _TntXraySuppress;
 
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(half, _XrayStrength)
@@ -96,7 +97,7 @@ Shader "CityBlast/TntXray"
                 float2 duvY = ddy(i.uv);
                 fixed4 tex = tex2D(_MainTex, i.uv, duvX, duvY);
 
-                half xrayOn = UNITY_ACCESS_INSTANCED_PROP(Props, _XrayStrength);
+                half xrayOn = UNITY_ACCESS_INSTANCED_PROP(Props, _XrayStrength) * saturate(1.0h - _TntXraySuppress);
                 clip(xrayOn - 0.001h);
                 clip(tex.a - 0.04h);
 

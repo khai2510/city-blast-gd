@@ -681,3 +681,10 @@
 2026-12-21 17:43 | gemini | U-104b | done | unity: [U-115c] [U-123] [U-104b] art: verify TNT halo removal, CameraRig.Fit speedup & han
 2026-12-21 17:53 | claude | test 6d43aad1 | pass | U-123: 0 halo L2/L14/L19 trước+sau xoay; U-104b: nạp L5 87.3 ms, L10 88.8 ms, khung 36/36, lệch camera ≤ 0.0001 m; L1–5 P+B 23/23 thắng Đ1; U-115c chờ Khai chọn nền; MCP cuối lượt ok (unity/.loop/reports/test-20261221-1744.md)
 2026-12-21 17:54 | claude | cg-good-20261221-174417-1192-19722 | pass | chấm PASS (unity/.loop/reports/test-20261221-1744.md)
+2026-12-21 18:40 | claude | U-127a U-122 U-124 U-126 U-121a U-129a U-134 | done | chạm 100 % ở 30/30 màn; 20 TNT nổ 1.07 s; loạt ≤6 giữ nhịp cũ vì L19; mua hàng 267/267; UX tour 25 ảnh; L14 v2 10/10; chờ Gemini chấm (thiếu ảnh cắt U-121a, video, thử tay); MCP cuối lượt ok
+2026-12-21 18:40 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261221-175433-1192-3323-claude
+2026-12-21 18:40 | claude |  | done | loop: handoff U-127a, U-122, U-124, U-126, U-121a, U-129a, U-134 chờ Gemini chấm
+2026-12-21 20:26 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-2010.md), trả về cg-pre-gop-20261221
+2026-12-21 20:58 | claude | U-122 U-121a U-124 U-126 U-127b U-149 | done | sửa FAIL: chạm theo mặt được vẽ, L22/L25/L30 còn 0 điểm lệch thật; đủ ảnh cắt U-121a; 4 video U-124/U-126 nhưng không có tiếng; L14 v2 bot mù mới 10/10, thường 3/10, giỏi 6/10; U-149 xong mục 1 và 5, còn 2–4; MCP cuối lượt ok
+2026-12-21 20:58 | claude |  | done | loop: handoff sửa FAIL U-122/U-121a/U-124/U-126, U-127b đo lại, U-149 phần 1
+2026-12-21 21:11 | gemini | cg-good-20261221-205901-27824-4966 | pass | chấm PASS (unity/.loop/reports/test-20261221-2101.md)

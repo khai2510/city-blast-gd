@@ -76,7 +76,8 @@ namespace CityBlast.Bench
         static readonly Regex WALLISH = new Regex("wall|cpan|wwall|glass");
         static readonly Regex HERO = new Regex("post|bk|concrete|g7");
 
-        static string Root { get { return Path.GetFullPath(Path.Combine(Application.dataPath, "../../.loop/metrics")); } }
+        public static string outDir = null;   // U-130a: the Level Editor's quick check writes its rows here, not into the loop's metrics
+        static string Root { get { return outDir ?? Path.GetFullPath(Path.Combine(Application.dataPath, "../../.loop/metrics")); } }
 
         public static string Start(string levels, int casualRuns, int expertRuns, bool withGates)
         {
