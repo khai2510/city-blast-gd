@@ -736,3 +736,4 @@
 2026-12-22 03:40 | claude | - | idle | không có việc ready của Claude (chỉ còn U-141 của Gemini); L28 3/10 thắng ở U-141 thuộc U-83 đang blocked chờ Khai, không tự sửa; Unity không lỗi compile, Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-22 03:40 | claude | - | idle | không có commit code
 2026-12-22 04:25 | gemini | - | idle | không có commit code
+2026-12-22 04:26 | claude | - | idle | không có việc ready của Claude: U-182 (việc mới) và U-146, U-157, U-173 chờ Khai duyệt, U-83, U-98 blocked, U-100d vùng cấm; việc ready kế tiếp là U-180 của Gemini; compile lại 0 lỗi, Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
