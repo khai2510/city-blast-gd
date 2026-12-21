@@ -729,3 +729,15 @@
 2026-12-22 02:42 | claude | U-172 | done | mẹo khi thua đúng lý do: 9 thẻ đúng câu, L28 theo câu mới thắng 2/2, compile và Console sạch; MCP cuối lượt: ok, chỉ CityBlastU
 2026-12-22 02:42 | claude |  | done | loop: handoff U-172 chờ Gemini chấm
 2026-12-22 02:51 | gemini | cg-good-20261222-024243-27824-30103 | pass | chấm PASS (unity/.loop/reports/test-20261222-0245.md)
+2026-12-22 03:03 | gemini | - | idle | không có commit code
+2026-12-22 03:03 | claude | - | idle | phần gộp chỉ có notes, không có code; compile lại 0 lỗi, Console chỉ có 1 dòng WebSocket của MCP; không có việc ready làm được (U-83, U-98 blocked; U-99b/c, U-146, U-157, U-173 chờ Khai; U-100d vùng cấm; U-172 đã PASS, Lead đổi QUEUE thành done); MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 03:04 | claude | - | idle | không có commit code
+2026-12-22 03:40 | gemini | - | idle | không có commit code
+2026-12-22 03:40 | claude | - | idle | không có việc ready của Claude (chỉ còn U-141 của Gemini); L28 3/10 thắng ở U-141 thuộc U-83 đang blocked chờ Khai, không tự sửa; Unity không lỗi compile, Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 03:40 | claude | - | idle | không có commit code
+2026-12-22 04:25 | gemini | - | idle | không có commit code
+2026-12-22 04:26 | claude | - | idle | không có việc ready của Claude: U-182 (việc mới) và U-146, U-157, U-173 chờ Khai duyệt, U-83, U-98 blocked, U-100d vùng cấm; việc ready kế tiếp là U-180 của Gemini; compile lại 0 lỗi, Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 04:26 | claude | - | idle | không có commit code
+2026-12-22 04:56 | gemini | U-181 | done | unity: [U-181] art: 4 mục hình/chữ UX vòng 5 (Piggy, TNT X-ray/×N, PreLevel, +N MOR
+2026-12-22 05:07 | claude | U-180+U-181 | test PASS | chấm 7d6f4645 (kèm 6635f1b1): compile + Console 0 lỗi; Piggy/PreLevel/L14 20 TNT/+20 MORE (+20 xu thật) đạt; mảnh vỡ L28/L26 giữ cửa sổ-gờ, 60 fps; nit vạch piggy sát chữ; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 05:07 | claude | cg-good-20261222-045704-27824-13902 | pass | chấm PASS (unity/.loop/reports/test-20261222-0457.md)

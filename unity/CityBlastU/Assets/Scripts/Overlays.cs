@@ -557,15 +557,16 @@ namespace CityBlast
             UI.Place(sheenBar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-140f, 0f), new Vector2(36f, 120f));
             sheenBar.rectTransform.localEulerAngles = new Vector3(0f, 0f, -22f);
 
-            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 10f, 8f, 10f, 4f);
+            var c2h = UI.Node("h", claimBtn.transform); UI.Stretch(c2h, 8f, 8f, 8f, 4f);
             var c2l = c2h.gameObject.AddComponent<HorizontalLayoutGroup>();
-            c2l.spacing = 6f; c2l.childAlignment = TextAnchor.MiddleCenter;
+            c2l.spacing = 5f; c2l.childAlignment = TextAnchor.MiddleCenter;
             c2l.childControlWidth = true; c2l.childControlHeight = false; c2l.childForceExpandWidth = false; c2l.childForceExpandHeight = false;
             var c2Ic = UI.Img("ic", c2h, useRvFor2x ? "ui-ic-white-play" : "ic-coin-gold"); c2Ic.type = UnityEngine.UI.Image.Type.Simple; c2Ic.preserveAspect = true; c2Ic.raycastTarget = false;
-            var c2IcLe = c2Ic.gameObject.AddComponent<LayoutElement>(); c2IcLe.preferredWidth = useRvFor2x ? 22f : 26f; c2IcLe.preferredHeight = useRvFor2x ? 22f : 26f;
-            c2t = UI.Txt("t", c2h, "×2 +" + totalCoins, 21, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 3.2f); c2t.font = UI.bodyBold;
-            c2t.resizeTextForBestFit = true; c2t.resizeTextMinSize = 15; c2t.resizeTextMaxSize = 21;
-            c2t.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; c2t.rectTransform.sizeDelta = new Vector2(96, 34);
+            var c2IcLe = c2Ic.gameObject.AddComponent<LayoutElement>(); c2IcLe.preferredWidth = useRvFor2x ? 20f : 24f; c2IcLe.preferredHeight = useRvFor2x ? 20f : 24f;
+            // U-181(4): State exact extra coins granted ("+20 MORE") instead of ambiguous "x2 +20"; reward amount unchanged
+            c2t = UI.Txt("t", c2h, "+" + totalCoins + " MORE", 20, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 3.0f); c2t.font = UI.bodyBold;
+            c2t.resizeTextForBestFit = true; c2t.resizeTextMinSize = 14; c2t.resizeTextMaxSize = 20;
+            c2t.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; c2t.rectTransform.sizeDelta = new Vector2(118, 34);
 
             var pulse = claimWrap.gameObject.AddComponent<WinPulseGlow>();
             pulse.btn = claimBtn; pulse.glow = claimGlow; pulse.sheen = sheenBar.rectTransform; pulse.sheenImg = sheenBar;
@@ -2253,11 +2254,11 @@ namespace CityBlast
 
             var tray = UI.Img("tray", card.transform, "ui-tray-dark-gold", boss ? new Color(1f, 0.86f, 0.80f, 1f) : Color.white);
             tray.raycastTarget = false;
-            UI.Place(tray.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -110f), new Vector2(304, 122), new Vector2(0.5f, 1f));
+            UI.Place(tray.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -108f), new Vector2(304, 132), new Vector2(0.5f, 1f));
 
             // Create chunky ~9% screen-height glossy green PLAY button before tiles row so tutorial hand renders above PLAY
             var playWrap = UI.Node("playWrap", card.transform);
-            UI.Place(playWrap, new Vector2(0.5f, 0f), new Vector2(0, 22f), new Vector2(246, 76), new Vector2(0.5f, 0f));
+            UI.Place(playWrap, new Vector2(0.5f, 0f), new Vector2(0, 18f), new Vector2(246, 76), new Vector2(0.5f, 0f));
             playWrap.gameObject.AddComponent<UIBreathe>();
             var play = UI.Btn("play", playWrap, "ui-btn-play-green", "PLAY", 34, () => { teachOff(); Motion.FlashTransition(); done = true; },
                 Color.white, C.BtnOl);
@@ -2271,7 +2272,7 @@ namespace CityBlast
             UI.Stretch((RectTransform)play.transform);
 
             var row = UI.Node("tiles", card.transform);
-            UI.Place(row, new Vector2(0.5f, 1f), new Vector2(0, -110f), new Vector2(304, 122), new Vector2(0.5f, 1f));
+            UI.Place(row, new Vector2(0.5f, 1f), new Vector2(0, -108f), new Vector2(304, 132), new Vector2(0.5f, 1f));
 
             Action render = null;
             render = () =>
@@ -2279,9 +2280,7 @@ namespace CityBlast
                 if (row == null) return;
                 for (int i = row.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(row.GetChild(i).gameObject);
                 var all = Boosters.All;
-                bool anyLocked = false;
-                for (int i = 0; i < all.Length; i++) if (!Boosters.Unlocked(all[i].key)) { anyLocked = true; break; }
-                float tileY = anyLocked ? -50f : -60f;
+                float tileY = -48f;
                 for (int i = 0; i < all.Length; i++)
                 {
                     var b = all[i]; string k = b.key;
@@ -2319,34 +2318,47 @@ namespace CityBlast
                         UI.Stretch(lv.rectTransform, 4f, 1f, 4f, 1f);
                         continue;
                     }
-                    // U-156(3): Selected uses green check + gold ring; unselected with stock uses empty circle ring (green "+" is exclusively for buy-more when stock == 0)
+                    // U-181(3): Unselected drops ambiguous empty ring & shows "TAP TO USE" under name; selected wraps entire tile in green border + large green checkmark
                     if (sel)
                     {
                         if (bg != null) bg.color = new Color(1f, 1f, 1f, 0f);
-                        var selBg = UI.Img("selBg", tile.transform, "ui-node-boss-cur");
-                        selBg.type = UnityEngine.UI.Image.Type.Simple; selBg.preserveAspect = true; selBg.raycastTarget = false;
-                        selBg.transform.SetAsFirstSibling();
-                        UI.Place(selBg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100, 100));
-                        tile.transform.localScale = Vector3.one * 1.07f;
+                        var selGlow = UI.Img("selGlow", tile.transform, "ui-glow-red-soft", new Color(0.22f, 0.94f, 0.44f, 0.72f));
+                        selGlow.type = UnityEngine.UI.Image.Type.Simple; selGlow.preserveAspect = true; selGlow.raycastTarget = false;
+                        selGlow.transform.SetAsFirstSibling();
+                        UI.Place(selGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(114, 114));
+
+                        var selRing = UI.Img("selBg", tile.transform, "ui-badge-stock-green");
+                        selRing.type = UnityEngine.UI.Image.Type.Simple; selRing.preserveAspect = true; selRing.raycastTarget = false;
+                        selRing.transform.SetSiblingIndex(1);
+                        UI.Place(selRing.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(92, 92));
+
+                        var selInner = UI.Img("selInner", tile.transform, "btn-round");
+                        selInner.type = UnityEngine.UI.Image.Type.Simple; selInner.preserveAspect = true; selInner.raycastTarget = false;
+                        selInner.transform.SetSiblingIndex(2);
+                        UI.Place(selInner.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(74, 74));
+
+                        tile.transform.localScale = Vector3.one * 1.04f;
                         var chk = UI.Img("selCheck", tile.transform, "ui-badge-check-green");
                         chk.type = UnityEngine.UI.Image.Type.Simple; chk.preserveAspect = true; chk.raycastTarget = false;
-                        UI.Place(chk.rectTransform, new Vector2(1f, 0f), new Vector2(6f, -2f), new Vector2(28f, 28f), new Vector2(1f, 0f));
+                        UI.Place(chk.rectTransform, new Vector2(1f, 0f), new Vector2(9f, -5f), new Vector2(36f, 36f), new Vector2(1f, 0f));
                     }
                     else
                     {
                         if (bg != null) bg.color = Color.white;
                         tile.transform.localScale = Vector3.one;
-                        if (n > 0)
-                        {
-                            var emptyRing = UI.Img("selEmpty", tile.transform, "ui-badge-ring-empty");
-                            emptyRing.type = UnityEngine.UI.Image.Type.Simple; emptyRing.preserveAspect = true; emptyRing.raycastTarget = false;
-                            UI.Place(emptyRing.rectTransform, new Vector2(1f, 0f), new Vector2(6f, -2f), new Vector2(26f, 26f), new Vector2(1f, 0f));
-                        }
                     }
 
-                    var nmLbl = UI.Txt("nm", tile.transform, shortNm, 12, sel ? C.Hex("#FFE85C") : Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.2f);
+                    var nmLbl = UI.Txt("nm", tile.transform, shortNm, 12, sel ? C.Hex("#7BFF96") : Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.2f);
                     nmLbl.font = UI.bodyBold;
-                    UI.Place(nmLbl.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(76, 18), new Vector2(0.5f, 1f));
+                    UI.Place(nmLbl.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -3f), new Vector2(82, 16), new Vector2(0.5f, 1f));
+
+                    if (!sel && n > 0)
+                    {
+                        var tapHint = UI.Txt("tapHint", tile.transform, "TAP TO USE", 10, C.Hex("#FFE85C"), true, TextAnchor.MiddleCenter, C.Ink, 1.8f);
+                        tapHint.font = UI.bodyBold; tapHint.raycastTarget = false;
+                        tapHint.resizeTextForBestFit = true; tapHint.resizeTextMinSize = 8; tapHint.resizeTextMaxSize = 10;
+                        UI.Place(tapHint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -19f), new Vector2(88, 15), new Vector2(0.5f, 1f));
+                    }
 
                     var badge = UI.Img("n", tile.transform, n > 0 ? "ui-badge-stock-navy" : "ui-badge-stock-green");
                     badge.type = UnityEngine.UI.Image.Type.Simple; badge.preserveAspect = true; badge.raycastTarget = false;

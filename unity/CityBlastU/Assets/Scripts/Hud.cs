@@ -47,6 +47,7 @@ namespace CityBlast
         readonly List<UnityEngine.UI.Image> retLines = new List<UnityEngine.UI.Image>();
         readonly List<RectTransform> keepTags = new List<RectTransform>();
         readonly List<RectTransform> tntTags = new List<RectTransform>();   // U-135(6)
+        readonly List<UnityEngine.UI.Image> tntTagBg = new List<UnityEngine.UI.Image>();   // U-181(2)
         readonly List<UnityEngine.UI.Text> tntTagT = new List<UnityEngine.UI.Text>();
         readonly List<int> tntTagN = new List<int>();
         readonly List<UnityEngine.UI.Text> keepTagN = new List<UnityEngine.UI.Text>();
@@ -713,7 +714,7 @@ namespace CityBlast
         // ------------------------------------------------------------------ U-61b (logic + a plain look; Gemini owns the look)
         void BuildU61b(RectTransform band, bool isHard, bool isBoss)
         {
-            tntTags.Clear(); tntTagT.Clear(); tntTagN.Clear();
+            tntTags.Clear(); tntTagBg.Clear(); tntTagT.Clear(); tntTagN.Clear();
             keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagIc.Clear(); retLines.Clear();
             keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
@@ -916,21 +917,24 @@ namespace CityBlast
             }
         }
 
-        // U-135(6): "xN" by the picture that stands for N TNT (plain look: a red pill; Gemini owns the look)
+        // U-135(6) / U-181(2): "xN" by the picture that stands for N TNT — red when any TNT in cluster is visible, grey when fully occluded
+        static readonly Color TntTagVisibleCol = C.Hex("#D6261C");
+        static readonly Color TntTagOccludedCol = C.Hex("#64748B");
+
         public void TntCount(int i, bool on, Vector2 screen, int n)
         {
             if (tagLayer == null || i < 0 || (!on && i >= tntTags.Count)) return;
             while (tntTags.Count <= i)
             {
-                var bg = UI.Img("tnt" + tntTags.Count, tagLayer, "ui-pill-cream", C.Hex("#D6261C"));
+                var bg = UI.Img("tnt" + tntTags.Count, tagLayer, "ui-pill-cream", TntTagVisibleCol);
                 bg.raycastTarget = false;
-                UI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(27f, 18f));
+                UI.Place(bg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(28f, 19f));
                 bg.rectTransform.pivot = new Vector2(0.2f, 0.2f);   // out over the corner: centred on it, the pill hid the top half of the picture
-                var t = UI.Txt("n", bg.transform, "", 13, Color.white, false, TextAnchor.MiddleCenter);
+                var t = UI.Txt("n", bg.transform, "", 13, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#1A2233"), 1.6f);
                 t.font = UI.bodyBold; t.horizontalOverflow = HorizontalWrapMode.Overflow;
                 UI.Stretch(t.rectTransform);
                 bg.gameObject.SetActive(false);
-                tntTags.Add(bg.rectTransform); tntTagT.Add(t); tntTagN.Add(0);
+                tntTags.Add(bg.rectTransform); tntTagBg.Add(bg); tntTagT.Add(t); tntTagN.Add(0);
             }
             var tag = tntTags[i];
             if (tag == null) return;
@@ -939,11 +943,71 @@ namespace CityBlast
             Vector2 p;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(tagLayer, screen, null, out p);
             tag.anchoredPosition = p;
+            if (tntTagBg[i] != null)
+            {
+                bool occ = IsTntClusterFullyOccluded(screen);
+                var wantCol = occ ? TntTagOccludedCol : TntTagVisibleCol;
+                if (tntTagBg[i].color != wantCol) tntTagBg[i].color = wantCol;
+            }
             if (tntTagN[i] == n) return;
             // one more on the pile: its own picture is not seen, so the count answers the tap
             if (n > tntTagN[i] && !Save.D.rm) UI.Bump(tag, 1.25f, 0.18f);
             tntTagN[i] = n;
             tntTagT[i].text = "×" + n;
+        }
+
+        // U-181(2): True iff every live TNT in the screen cluster at tagScreen is occluded behind building colliders
+        static bool IsTntClusterFullyOccluded(Vector2 tagScreen)
+        {
+            var cam = Camera.main;
+            if (cam == null) return false;
+            var roots = Fx.LiveTntRoots;
+            if (roots.Count == 0 && Fx.I != null) Fx.I.SyncTntXrayGhosts();
+            if (roots.Count == 0) return false;
+
+            Transform leadRoot = null;
+            Transform leadArt = null;
+            float bestD = 12f * Mathf.Max(1f, UI.Scale);
+            for (int r = 0; r < roots.Count; r++)
+            {
+                var tr = roots[r];
+                if (tr == null || !tr.gameObject.activeInHierarchy) continue;
+                var art = tr.Find("art");
+                if (art == null || !art.gameObject.activeSelf) continue;
+                Vector3 corner = cam.WorldToScreenPoint(art.TransformPoint(0.42f, 0.34f, 0f));
+                if (corner.z <= 0f) continue;
+                float d = Vector2.Distance(new Vector2(corner.x, corner.y), tagScreen);
+                if (d < bestD) { bestD = d; leadRoot = tr; leadArt = art; }
+            }
+            if (leadRoot == null || leadArt == null) return false;
+
+            Vector3 camPos = cam.transform.position;
+            Vector3 leadScr = cam.WorldToScreenPoint(leadRoot.position);
+            Vector2 lead2 = new Vector2(leadScr.x, leadScr.y);
+            float clusterR = 28f * UI.Scale;
+
+            // Check lead + every cluster member within 28 pt; if ANY is unoccluded, cluster stays red
+            bool checkedAny = false;
+            for (int r = 0; r < roots.Count; r++)
+            {
+                var tr = roots[r];
+                if (tr == null || !tr.gameObject.activeInHierarchy) continue;
+                bool isLead = tr == leadRoot;
+                if (!isLead)
+                {
+                    Vector3 s = cam.WorldToScreenPoint(tr.position);
+                    if (s.z <= 0f || Vector2.Distance(new Vector2(s.x, s.y), lead2) > clusterR) continue;
+                }
+                checkedAny = true;
+                Vector3 testPt = isLead ? leadArt.position : tr.position;
+                Vector3 delta = testPt - camPos;
+                float dist = delta.magnitude;
+                float margin = isLead ? 0.12f : 0.36f;
+                if (dist <= margin + 0.05f) return false;
+                if (!Physics.Raycast(camPos, delta / dist, dist - margin))
+                    return false; // At least one TNT in this cluster is visible
+            }
+            return checkedAny;
         }
 
         // the Ball reticle at a screen point; bad = a refused tap (red); n = swings left

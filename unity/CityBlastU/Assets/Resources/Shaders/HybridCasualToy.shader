@@ -22,6 +22,11 @@ Shader "CityBlast/HybridCasualToy"
         _BackdropMode ("Backdrop Mode (0=Hero, 1=Backdrop)", Range(0, 1)) = 0.0
         _UseVertColor ("Use Vertex Color (0=Off, 1=On)", Range(0, 1)) = 0.0
         _HeroRim ("Hero Sun Rim (Strength, Power, ChromaBoost, 0)", Vector) = (0.30, 2.4, 0.58, 0.0)
+        _FragFacade ("Frag Facade (Style, WinScale, LedgeScale, Accent)", Vector) = (0, 1.0, 1.0, 0.0)
+        _FragWinCol ("Frag Window Glass Color", Color) = (0.22, 0.34, 0.44, 1)
+        _FragLedgeCol ("Frag Ledge/Trim Color", Color) = (0.88, 0.90, 0.92, 1)
+        _FragAccentCol ("Frag Accent Color", Color) = (0.28, 0.33, 0.41, 1)
+        _FragFace ("Frag Exterior Face Bitmask", Float) = 5.0
     }
 
     SubShader
@@ -64,11 +69,16 @@ Shader "CityBlast/HybridCasualToy"
             half _BackdropMode;
             half _UseVertColor;
             float4 _HeroRim;
+            float4 _FragFacade;
+            fixed4 _FragWinCol;
+            fixed4 _FragLedgeCol;
+            fixed4 _FragAccentCol;
 
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(fixed4, _Color)
                 UNITY_DEFINE_INSTANCED_PROP(half, _Crack)
                 UNITY_DEFINE_INSTANCED_PROP(half, _StructTier)
+                UNITY_DEFINE_INSTANCED_PROP(half, _FragFace)
             UNITY_INSTANCING_BUFFER_END(Props)
 
             struct appdata
@@ -371,6 +381,250 @@ Shader "CityBlast/HybridCasualToy"
                     albedo = lerp(albedo, fixed3(0.09, 0.08, 0.07), saturate(lineCore * lerp(0.68, 0.94, boldK) + edgeNotch * lerp(0.22, 0.38, boldK)));
                 }
 
+                // U-180: Architectural concrete/stone fragment facades (1-2 exterior wall faces w/ windows & floor ledges on chunks >= 1.2 m; remaining broken faces ~20% darker rough concrete; 0 cost when _FragFacade.x == 0)
+                float fragSpecMul = 1.0;
+                if (_FragFacade.x > 0.5 && blockMask > 0.5 && isKeep < 0.5 && isBarrel < 0.5)
+                {
+                    float maxEdge = 2.0 * max(H.x, max(H.y, H.z));
+                    float bigEnough = step(1.2, maxEdge);
+                    float fMask = floor(UNITY_ACCESS_INSTANCED_PROP(Props, _FragFace) + 0.5);
+                    float bPX = fmod(fMask, 2.0);
+                    float bNX = fmod(floor(fMask * 0.5), 2.0);
+                    float bPZ = fmod(floor(fMask * 0.25), 2.0);
+                    float bNZ = fmod(floor(fMask * 0.125), 2.0);
+                    float onExtFace = saturate(
+                        step(0.5, i.localN.x) * bPX +
+                        step(0.5, -i.localN.x) * bNX +
+                        step(0.5, i.localN.z) * bPZ +
+                        step(0.5, -i.localN.z) * bNZ
+                    ) * side * isBoxFace * bigEnough;
+
+                    // Rough broken concrete base (~20% darker + organic non-striped 3D aggregate mottling & edge spall)
+                    float fg1 = sin(q.x * 5.7 + q.y * 8.3 - q.z * 4.1) * cos(q.x * 3.1 - q.y * 4.7 + q.z * 7.9);
+                    float fg2 = sin(q.x * 14.3 - q.y * 9.7 + q.z * 11.9) * cos(q.y * 13.1 + q.z * 8.9 - q.x * 6.3);
+                    float fMottle = (fg1 * 0.65 + fg2 * 0.35) * 0.11 * edgeFade;
+                    float fPit = smoothstep(0.45, 0.85, abs(fg1 + fg2 * 0.6)) * 0.08 * edgeFade;
+                    fixed3 roughBroken = albedo * fixed3(0.78, 0.77, 0.75) * (1.0 + fMottle - fPit);
+
+                    if (onExtFace > 0.5)
+                    {
+                        float onX = step(0.5, an.x);
+                        float u = lerp(q.x, q.z, onX);
+                        float vm = q.y;
+                        float hu = lerp(H.x, H.z, onX);
+                        float hv = H.y;
+                        float edgeU = max(0.0, hu - abs(u));
+                        float edgeV = max(0.0, hv - abs(vm));
+                        float aa = max(0.016, mpp * 1.25);
+
+                        // Subtle jagged concrete break lip around the outer perimeter of the wall chunk
+                        float chipJ = sin(u * 6.1 + vm * 4.9) * 0.045 + cos(u * 11.4 - vm * 7.8) * 0.025;
+                        float chipLip = (1.0 - smoothstep(0.045 + chipJ, 0.135 + chipJ, min(edgeU, edgeV))) * edgeFade;
+                        float innerU = smoothstep(0.10, 0.22, edgeU);
+                        float innerV = smoothstep(0.08, 0.18, edgeV);
+                        float innerSafe = innerU * innerV;
+
+                        fixed3 wallCol = albedo;
+                        fixed3 ledgeCol = _FragLedgeCol.rgb;
+                        fixed3 winBase = _FragWinCol.rgb;
+                        fixed3 accCol = _FragAccentCol.rgb;
+                        float fStyle = _FragFacade.x;
+                        float glassMask = 0.0;
+
+                        if (fStyle < 1.5)
+                        {
+                            // Style 1: Vertical Grid Window Tower (L28 P, L26 H, L27 X/A)
+                            float fy = max(1.0, 2.05 * _FragFacade.z);
+                            float fx = max(0.6, 1.18 * _FragFacade.y);
+                            float py = frac((vm + hv) / fy + 0.18);
+                            float px = frac((u + hu) / fx + 0.25);
+                            float aaY = aa / fy;
+                            float aaX = aa / fx;
+
+                            // Raised bright precast floor ledge + drop shadow underneath
+                            float ledgeBand = (1.0 - smoothstep(0.20 - aaY, 0.20 + aaY, py));
+                            float ledgeHi = smoothstep(0.14 - aaY, 0.17 + aaY, py) * ledgeBand;
+                            float ledgeSh = smoothstep(0.87 - aaY, 0.94 + aaY, py);
+
+                            // Panoramic cab variant (_FragFacade.w > 1.5, L26 top cab)
+                            float isCab = step(1.5, _FragFacade.w);
+                            float wx0 = lerp(0.18, 0.07, isCab);
+                            float wx1 = lerp(0.82, 0.93, isCab);
+                            float wy0 = lerp(0.28, 0.23, isCab);
+                            float wy1 = lerp(0.86, 0.89, isCab);
+
+                            float inWinX = smoothstep(wx0 - aaX, wx0 + aaX, px) * (1.0 - smoothstep(wx1 - aaX, wx1 + aaX, px));
+                            float inWinY = smoothstep(wy0 - aaY, wy0 + aaY, py) * (1.0 - smoothstep(wy1 - aaY, wy1 + aaY, py));
+                            float winPane = inWinX * inWinY * innerSafe * edgeFade;
+
+                            float inFrmX = smoothstep(wx0 - 0.055 - aaX, wx0 - 0.055 + aaX, px) * (1.0 - smoothstep(wx1 + 0.055 - aaX, wx1 + 0.055 + aaX, px));
+                            float inFrmY = smoothstep(wy0 - 0.045 - aaY, wy0 - 0.045 + aaY, py) * (1.0 - smoothstep(wy1 + 0.045 - aaY, wy1 + 0.045 + aaY, py));
+                            float winFrame = saturate(inFrmX * inFrmY * innerSafe * edgeFade - winPane);
+
+                            // Reflective architectural window glass gradient + soft upper-sky reflection band (matches WindowGlass.shader)
+                            float wU = saturate((px - wx0) / max(0.05, wx1 - wx0));
+                            float wV = saturate((py - wy0) / max(0.05, wy1 - wy0));
+                            float diag1 = smoothstep(0.56, 0.74, wU * 0.62 + wV * 0.72) * (1.0 - smoothstep(0.80, 0.96, wU * 0.62 + wV * 0.72));
+                            fixed3 glassCol = lerp(winBase * 0.74, winBase * 1.18, wV);
+                            glassCol = lerp(glassCol, fixed3(0.68, 0.86, 0.98), saturate(diag1 * 0.34 + wV * 0.14));
+
+                            wallCol = lerp(wallCol, wallCol * 0.68, ledgeSh * edgeFade);
+                            wallCol = lerp(wallCol, ledgeCol, ledgeBand * 0.88 * edgeFade);
+                            wallCol = min(wallCol * (1.0 + 0.14 * ledgeHi * edgeFade), fixed3(1.0, 1.0, 1.0));
+                            wallCol = lerp(wallCol, wallCol * 0.52, winFrame * 0.88);
+                            wallCol = lerp(wallCol, glassCol, winPane);
+                            glassMask = winPane;
+
+                            // L28 industrial accent (_FragFacade.w in 0.5..1.5): gunmetal standpipe + safety-yellow handrail bar
+                            if (_FragFacade.w > 0.5 && _FragFacade.w < 1.5)
+                            {
+                                float pipePos = -hu * 0.46;
+                                float pipeBand = (1.0 - smoothstep(0.11, 0.15 + aa, abs(u - pipePos))) * innerU * edgeFade;
+                                float pipeHi = (1.0 - smoothstep(0.02, 0.06 + aa, abs(u - (pipePos + 0.04)))) * pipeBand;
+                                float railBar = smoothstep(0.20 - aaY, 0.21 + aaY, py) * (1.0 - smoothstep(0.265 - aaY, 0.28 + aaY, py)) * innerU * edgeFade;
+                                wallCol = lerp(wallCol, fixed3(0.96, 0.72, 0.18), railBar * 0.90);
+                                wallCol = lerp(wallCol, accCol, pipeBand * 0.92);
+                                wallCol = min(wallCol * (1.0 + 0.22 * pipeHi), fixed3(1.0, 1.0, 1.0));
+                                glassMask *= (1.0 - pipeBand);
+                            }
+                            else if (isCab > 0.5)
+                            {
+                                float collar = (1.0 - smoothstep(0.16 - aaY, 0.19 + aaY, py)) * edgeFade;
+                                wallCol = lerp(wallCol, accCol, collar * 0.92);
+                            }
+                        }
+                        else if (fStyle < 2.5)
+                        {
+                            // Style 2: 70s Continuous Horizontal Ribbon Windows (L29 O)
+                            float fy = max(1.0, 1.90 * _FragFacade.z);
+                            float fx = max(0.7, 1.28 * _FragFacade.y);
+                            float py = frac((vm + hv) / fy + 0.22);
+                            float px = frac((u + hu) / fx + 0.20);
+                            float aaY = aa / fy;
+                            float aaX = aa / fx;
+
+                            float spandrel = (1.0 - smoothstep(0.43 - aaY, 0.43 + aaY, py));
+                            float spanHi = smoothstep(0.36 - aaY, 0.40 + aaY, py) * spandrel;
+                            float spanSh = smoothstep(0.91 - aaY, 0.96 + aaY, py);
+                            float inRibbon = smoothstep(0.46 - aaY, 0.46 + aaY, py) * (1.0 - smoothstep(0.93 - aaY, 0.93 + aaY, py)) * innerSafe * edgeFade;
+                            float mullion = (1.0 - smoothstep(0.055 - aaX, 0.055 + aaX, min(px, 1.0 - px))) * inRibbon;
+                            float ribGlass = saturate(inRibbon - mullion);
+
+                            float wV = saturate((py - 0.46) / 0.47);
+                            float diag = smoothstep(0.50, 0.68, px * 0.50 + wV * 0.75) * (1.0 - smoothstep(0.74, 0.92, px * 0.50 + wV * 0.75));
+                            fixed3 glassCol = lerp(winBase * 0.74, winBase * 1.20, wV);
+                            glassCol = lerp(glassCol, fixed3(0.66, 0.86, 0.98), saturate(diag * 0.34 + wV * 0.14));
+
+                            wallCol = lerp(wallCol, ledgeCol, spandrel * 0.90 * edgeFade);
+                            wallCol = min(wallCol * (1.0 + 0.12 * spanHi * edgeFade), fixed3(1.0, 1.0, 1.0));
+                            wallCol = lerp(wallCol, wallCol * 0.66, spanSh * edgeFade);
+                            wallCol = lerp(wallCol, accCol * 0.75, mullion * 0.90);
+                            wallCol = lerp(wallCol, glassCol, ribGlass);
+                            glassMask = ribGlass;
+                        }
+                        else if (fStyle < 3.5)
+                        {
+                            // Style 3: Bolted Industrial Fuel Tank Shell (L28 T1/T2)
+                            float fy = max(1.0, 1.85 * _FragFacade.z);
+                            float fx = max(0.35, 0.52 * _FragFacade.y);
+                            float py = frac((vm + hv) / fy + 0.35);
+                            float px = frac((u + hu) / fx);
+                            float aaY = aa / fy;
+
+                            wallCol = lerp(wallCol, ledgeCol, 0.65);
+                            float seamBand = (1.0 - smoothstep(0.11 - aaY, 0.13 + aaY, abs(py - 0.50))) * edgeFade;
+                            float seamCore = (1.0 - smoothstep(0.032 - aaY, 0.045 + aaY, abs(py - 0.50))) * edgeFade;
+                            float rivetD = length(float2((px - 0.5) * fx, (py - 0.50) * fy));
+                            float rivet = (1.0 - smoothstep(0.045, 0.075 + aa, rivetD)) * seamBand;
+                            wallCol = lerp(wallCol, accCol, seamBand * 0.78);
+                            wallCol = lerp(wallCol, accCol * 0.48, seamCore * 0.85);
+                            wallCol = lerp(wallCol, fixed3(0.86, 0.90, 0.95), rivet * 0.85);
+                            if (_FragFacade.w > 0.5)
+                            {
+                                float stairBand = (1.0 - smoothstep(0.09, 0.13 + aa, abs(u - hu * 0.42))) * innerU * edgeFade;
+                                float yelTick = (1.0 - smoothstep(0.05, 0.08 + aa, abs(u - (hu * 0.42 - 0.14)))) * seamBand * innerU;
+                                wallCol = lerp(wallCol, accCol * 0.72, stairBand * 0.88);
+                                wallCol = lerp(wallCol, fixed3(0.96, 0.72, 0.18), yelTick * 0.92);
+                            }
+                            glassMask = seamBand * 0.55;
+                        }
+                        else if (fStyle < 4.5)
+                        {
+                            // Style 4: Cantilevered Concrete Slit Crown (L27 g7uXcCrown)
+                            float fx = max(0.55, 0.88 * _FragFacade.y);
+                            float px = frac((u + hu) / fx + 0.25);
+                            float aaX = aa / fx;
+                            float topCornice = (1.0 - smoothstep(0.32, 0.42 + aa, max(0.0, hv - vm))) * edgeFade;
+                            float botSoffit = (1.0 - smoothstep(0.24, 0.34 + aa, max(0.0, hv + vm))) * edgeFade;
+                            float inSlit = smoothstep(0.26 - aaX, 0.26 + aaX, px) * (1.0 - smoothstep(0.74 - aaX, 0.74 + aaX, px))
+                                * smoothstep(0.38, 0.48, edgeV) * innerU * edgeFade;
+                            float wV = saturate((vm + hv) / max(0.5, 2.0 * hv));
+                            fixed3 slitCol = lerp(winBase * 0.72, winBase * 1.22, wV);
+                            slitCol = lerp(slitCol, fixed3(0.62, 0.80, 0.94), smoothstep(0.55, 0.82, px) * 0.38);
+
+                            wallCol = lerp(wallCol, slitCol, inSlit);
+                            wallCol = lerp(wallCol, ledgeCol, topCornice * 0.92);
+                            wallCol = lerp(wallCol, accCol, botSoffit * 0.88);
+                            glassMask = inSlit;
+                        }
+                        else if (fStyle < 5.5)
+                        {
+                            // Style 5: Gothic Limestone Lancet Windows & Cornice (L20 W1/W2)
+                            float fy = max(1.2, 2.65 * _FragFacade.z);
+                            float fx = max(0.75, 1.38 * _FragFacade.y);
+                            float py = frac((vm + hv) / fy + 0.16);
+                            float px = frac((u + hu) / fx + 0.25);
+                            float aaY = aa / fy;
+                            float aaX = aa / fx;
+
+                            float cornice = (1.0 - smoothstep(0.16 - aaY, 0.16 + aaY, py)) * edgeFade;
+                            float cornSh = smoothstep(0.88 - aaY, 0.95 + aaY, py) * edgeFade;
+                            float inWinX = smoothstep(0.29 - aaX, 0.29 + aaX, px) * (1.0 - smoothstep(0.71 - aaX, 0.71 + aaX, px));
+                            float inWinY = smoothstep(0.22 - aaY, 0.22 + aaY, py) * (1.0 - smoothstep(0.84 - aaY, 0.84 + aaY, py));
+                            float lancet = inWinX * inWinY * innerSafe * edgeFade;
+                            float surround = saturate(
+                                smoothstep(0.22 - aaX, 0.22 + aaX, px) * (1.0 - smoothstep(0.78 - aaX, 0.78 + aaX, px)) *
+                                smoothstep(0.18 - aaY, 0.18 + aaY, py) * (1.0 - smoothstep(0.88 - aaY, 0.88 + aaY, py)) * innerSafe * edgeFade - lancet);
+
+                            float wV = saturate((py - 0.22) / 0.62);
+                            float diag = smoothstep(0.52, 0.70, px * 0.55 + wV * 0.72) * (1.0 - smoothstep(0.76, 0.92, px * 0.55 + wV * 0.72));
+                            fixed3 glassCol = lerp(winBase * 0.76, winBase * 1.20, wV);
+                            glassCol = lerp(glassCol, fixed3(0.70, 0.88, 0.98), saturate(diag * 0.34 + wV * 0.14));
+                            if (_FragFacade.w > 0.5)
+                            {
+                                // Belfry louver slats (g7uCsHead)
+                                float slat = step(0.45, frac(py * 10.0));
+                                glassCol = lerp(accCol * 0.65, accCol * 1.10, slat);
+                            }
+
+                            wallCol = lerp(wallCol, wallCol * 0.74, cornSh);
+                            wallCol = lerp(wallCol, ledgeCol, cornice * 0.90);
+                            wallCol = lerp(wallCol, wallCol * 0.72, surround * 0.82);
+                            wallCol = lerp(wallCol, glassCol, lancet);
+                            glassMask = lancet * step(_FragFacade.w, 0.5);
+                        }
+                        else
+                        {
+                            // Style 6: Precast Structural Concrete Slab / Pier Edge Trim
+                            float fy = max(0.8, 1.80 * _FragFacade.z);
+                            float py = frac((vm + hv) / fy + 0.12);
+                            float aaY = aa / fy;
+                            float trimBand = (1.0 - smoothstep(0.18 - aaY, 0.18 + aaY, py)) * edgeFade;
+                            float groove = smoothstep(0.88 - aaY, 0.95 + aaY, py) * edgeFade;
+                            wallCol = lerp(wallCol, ledgeCol, trimBand * 0.78);
+                            wallCol = lerp(wallCol, wallCol * 0.74, groove);
+                        }
+
+                        albedo = lerp(wallCol, roughBroken, chipLip * 0.88);
+                        fragSpecMul = lerp(0.85, 2.50, glassMask);
+                    }
+                    else
+                    {
+                        albedo = roughBroken;
+                        fragSpecMul = 0.25;
+                    }
+                }
+
                 // Sunlit hybrid-casual lighting: clean 3-tone value separation on blocks, balanced ground exposure
                 float rawNdotL = dot(n, l);
                 float wrapK = 0.15 * blockMask * side;
@@ -391,7 +645,7 @@ Shader "CityBlast/HybridCasualToy"
                 // Crisp satin key sheen (stronger metallic gleam on red fuel barrel, layer7 iron bands & hit7 armor plates)
                 float3 halfVec = normalize(l + v);
                 float specPow = lerp(48.0, 28.0, isBarrel);
-                float specAmp = _SpecStrength * lerp(tierSpecMul, 2.6, isBarrel);
+                float specAmp = _SpecStrength * lerp(tierSpecMul * fragSpecMul, 2.6, isBarrel);
                 float satin = pow(saturate(dot(n, halfVec)), specPow) * specAmp * shadow * saturate(ndotl * 2.0) * blockMask;
 
                 // Protected blue building crisp Fresnel shield rim (STYLE-GUIDE §5) + U-117a warm sunlit rim on hero buildings
