@@ -65,7 +65,7 @@ try {
   CityBlast.Store.Restore(); check("no SDK restore", state(), none);
   bool paid = false; CityBlast.MockAds.ShowRewarded("bench", "", x => paid = x); check("no SDK rewarded ad", paid.ToString(), "False");
   Func<RectTransform, string, int> live = (r, n) => { int k = 0; foreach (var b in r.GetComponentsInChildren<UnityEngine.UI.Button>(true)) if (b.name == n && b.gameObject.activeInHierarchy) k++; return k; };
-  foreach (int lv in new[] { 1, 4, 5, 12, 20 }) { var r = CityBlast.Overlays.Cleared(lv, 0.95f, 20, 1, null, null);
+  foreach (int lv in new[] { 1, 4, 5, 12, 20 }) { var r = CityBlast.Overlays.Cleared(lv, 0.95f, 20, 0, 1, null, null);
     foreach (var b in r.GetComponentsInChildren<UnityEngine.UI.Button>(true)) if (b.name == "claim2x") b.onClick.Invoke();   // even a tap on the hidden button gives nothing
     check("no SDK win card L" + lv, "x2 " + live(r, "claim2x") + " next " + live(r, "next") + " " + state(), "x2 0 next 1 " + none); UnityEngine.Object.DestroyImmediate(r.gameObject); }
   { var lc = CityBlast.Overlays.Lose(12, 0.78f, null, null, true, false, () => { }, null, null, null); check("no SDK lose card, 700 coins", "ad " + live(lc.r, "rescueRv") + " rescue " + live(lc.r, "rescue"), "ad 0 rescue 0"); UnityEngine.Object.DestroyImmediate(lc.r.gameObject);

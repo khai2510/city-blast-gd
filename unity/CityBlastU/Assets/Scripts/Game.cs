@@ -993,24 +993,18 @@ namespace CityBlast
             int basePay = Economy.WinCoins(App.I.Info(levelIdx));
             Save.D.coins += basePay;   // U-82: no coins for leftover TNT
             // U-15 (Khai 17/12): the level chest only counts the FIRST win of a new level (idx == save level before
-            // this win). Replaying an old level: no chest progress, no +100; the card shows the current progress
-            // unchanged (same formula as the Home chest toast, Screens.OnChestTap).
-            bool firstWin = levelIdx >= Save.D.level;
+            // this win). Replaying an old level: no chest progress, no +100; the card says so and shows the current level.
+            // U-125b: the card gets the level before and after, and shows the opened chest itself (no toast).
+            int chestFrom, chestTo; Economy.ChestStep(Save.D.level, levelIdx, out chestFrom, out chestTo);
             Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
-            int chestProg;
-            if (firstWin)
-            {
-                chestProg = ((Save.D.level - 1) % 5) + 1;
-                if (chestProg == 5) { Save.D.coins += Economy.ChestCoins; UI.Toast("Level Chest Unlocked: +" + Economy.ChestCoins + " Bonus Coins!"); }
-            }
-            else chestProg = Save.D.level % 5;
+            if (chestTo >= Economy.ChestEvery) Save.D.coins += Economy.ChestCoins;
             int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
             Save.Write();
             AudioMan.I.Sting("win");
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "win" }, { "pct", pct }, { "waves", wave } });
             Hud.I.Coins(Save.D.coins, true);
             int nextIdx = levelIdx + 1;
-            clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, chestProg,
+            clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, chestFrom, chestTo,
                 () => App.I.PlayLevel(nextIdx),
                 () => App.I.GoHome(0));
         }
