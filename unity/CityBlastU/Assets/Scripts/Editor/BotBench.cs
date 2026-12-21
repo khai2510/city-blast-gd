@@ -58,7 +58,7 @@ namespace CityBlast.Bench
         static int levelsDone;
         static readonly StringBuilder summary = new StringBuilder();
         public static int tntOverride = 0; public static float hpMul = 1f, bondMul = 1f;   // U-70 variants
-        // U-112: bench a trial level file in its slot (e.g. levelRes = "Levels/L14v2", levelResSlot = 14); the caller also puts the
+        // U-112: bench a trial level file in its slot (e.g. levelRes = "Levels/L14b", levelResSlot = 14); the caller also puts the
         // same LevelData in App's cache so PlayLevel (opening camera) shows it. Stop() resets it.
         public static string levelRes = null; public static int levelResSlot = 0;
 

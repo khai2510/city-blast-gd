@@ -12,7 +12,7 @@ const [IN, OUT, SL] = process.argv.slice(2);
 if(!IN || !OUT){ console.error('usage: build.js <built game.html> <out.html> [slots csv]'); process.exit(2); }
 const DEFS = Object.assign({}, require('./levels.js'));
 // U-112: VARIANT=<name> puts a trial variant (levels-v2.js) in its slot instead of the real level (export it with EXPORT_OUT, not over Lxx.json)
-if(process.env.VARIANT){ const V = require('./levels-v2.js')[process.env.VARIANT]; if(!V){ console.error('build.js: no variant ' + process.env.VARIANT + ' in levels-v2.js'); process.exit(2); } Object.assign(DEFS, V); }
+if(process.env.VARIANT){ const V = require('./levels-v2.js').VARIANTS[process.env.VARIANT]; if(!V){ console.error('build.js: no variant ' + process.env.VARIANT + ' in levels-v2.js VARIANTS'); process.exit(2); } Object.assign(DEFS, V); }
 const slots = SL ? SL.split(',').map(Number) : Object.keys(DEFS).map(Number);
 slots.forEach(s => { if(!DEFS[s]) { console.error('build.js: no level for slot ' + s + ' in levels.js'); process.exit(2); } });
 let html = fs.readFileSync(IN, 'utf8');
