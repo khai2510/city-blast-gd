@@ -654,3 +654,4 @@
 2026-12-21 09:43 | gemini | - | note | 2 file chưa commit, cất vào run/leftovers/20261221-083817-1192-21479-gemini
 2026-12-21 09:43 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-0912.md), trả về cg-pre-20261221-040902-1192-107
 2026-12-21 10:05 | gemini | U-118 | done | Hoàn tất quay cận cảnh vỡ 9/9 Fx.MatClass (Timber L01 mốc, Concrete L29, Brick L08, Stone L20, Steel L36, Rc L24, RoofTile L03, Glass L32, Tank L25) ở 30 fps (~3.2 s, camera đứng yên, 0 sửa code/Fx, 0 lỗi Console, save 937 exact): 9 GIF (1.76–3.80 MB <= 4 MB, 440–540 px) + 9 ảnh 4 khung +0.1/+0.4/+1.0/+2.5 s + all-materials.jpg (700 KB) + README.md tại unity/mac-shots/u118-materials/; chờ Khai xem.
+2026-12-21 10:04 | gemini | - | idle | không có commit code
