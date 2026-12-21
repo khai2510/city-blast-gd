@@ -179,10 +179,11 @@ namespace CityBlast
         }
 
         // ---------------------------------------------------------------- U-102 Step (1)/(3): 2-Phase Win Celebration (CLEARED! Stamp -> Reward Card + Coin Fly, ZERO 3-Star, ZERO Duplicate Coins!)
-        public static RectTransform Cleared(int levelN, float pct, int baseCoins, int chestProg, Action onNext, Action onHome)
+        public static RectTransform Cleared(int levelN, float pct, int baseCoins, int chestFrom, int chestTo, Action onNext, Action onHome)
         {
             int totalCoins = baseCoins;   // U-82: no TNT BONUS; CLAIM x2 doubles the win pay only (not the chest)
-            bool chestOpen = chestProg >= 5;
+            // U-125b: chestFrom -> chestTo = chest level before and after this win; equal = an old level replayed, nothing added
+            bool chestOpen = chestTo >= Economy.ChestEvery, chestReplay = chestTo == chestFrom;
             int chestPay = chestOpen ? Economy.ChestCoins : 0;
             int finalWallet = Save.D.coins;
             int startWallet = Mathf.Max(0, finalWallet - totalCoins - chestPay);
@@ -345,19 +346,32 @@ namespace CityBlast
             // Chest Progress Meter + 5/5 burst feedback (U-96b)
             var chestWrap = UI.Node("chestWrap", card.transform);
             chestWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 54f;
-            var cLblLeft = UI.Txt("cl", chestWrap, chestOpen ? "+100 CHEST UNLOCKED!" : "NEXT CHEST", 13, chestOpen ? C.Hex("#FFD84D") : C.Hex("#D8E8FF"), true, TextAnchor.MiddleLeft, C.Ink, 2.0f);
+            var cLblLeft = UI.Txt("cl", chestWrap, chestReplay ? "New levels fill the chest" : "NEXT CHEST", 13, C.Hex("#D8E8FF"), true, TextAnchor.MiddleLeft, C.Ink, 2.0f);
             cLblLeft.font = UI.bodyBold;
-            UI.Place(cLblLeft.rectTransform, new Vector2(0, 1), new Vector2(4, -1), new Vector2(182, 18), new Vector2(0, 1));
-            var cLblRight = UI.Txt("cr", chestWrap, chestProg + " / 5", 14, Color.white, true, TextAnchor.MiddleRight, C.Ink, 2.0f); cLblRight.font = UI.bodyBold;
+            UI.Place(cLblLeft.rectTransform, new Vector2(0, 1), new Vector2(4, -1), new Vector2(194, 18), new Vector2(0, 1));
+            cLblLeft.resizeTextForBestFit = true; cLblLeft.resizeTextMinSize = 10; cLblLeft.resizeTextMaxSize = 13;
+            var cLblRight = UI.Txt("cr", chestWrap, "", 14, Color.white, true, TextAnchor.MiddleRight, C.Ink, 2.0f); cLblRight.font = UI.bodyBold;
             UI.Place(cLblRight.rectTransform, new Vector2(1, 1), new Vector2(-60, -1), new Vector2(60, 18), new Vector2(1, 1));
             var trk = UI.Img("track", chestWrap, "ui-bar-track-dark");
             UI.Place(trk.rectTransform, new Vector2(0, 0), new Vector2(2, 6), new Vector2(236, 22), new Vector2(0, 0));
-            var fl = UI.Img("fill", trk.transform, "ui-bar-fill-white", chestOpen ? C.Hex("#FFD12E") : C.Hex("#26E09B"));
+            var fl = UI.Img("fill", trk.transform, "ui-bar-fill-white", C.Hex("#26E09B"));
             var fr = fl.rectTransform;
             fr.anchorMin = new Vector2(0, 0);
-            fr.anchorMax = new Vector2(Mathf.Clamp01(chestProg / 5f), 1);
             fr.offsetMin = new Vector2(4, 4);
             fr.offsetMax = new Vector2(-3, -4);
+            // k 0..1 = the bar runs from the old level to the new one; the count (and the open chest's label) changes when it arrives
+            Action<float> setChest = k =>
+            {
+                if (fr == null || cLblRight == null || cLblLeft == null) return;
+                float v = Mathf.Lerp(chestFrom, chestTo, k);
+                fl.enabled = v > 0.01f;
+                fr.anchorMax = new Vector2(Mathf.Clamp01(v / Economy.ChestEvery), 1);
+                cLblRight.text = (k >= 1f ? chestTo : chestFrom) + " / " + Economy.ChestEvery;
+                if (k < 1f || !chestOpen) return;
+                cLblLeft.text = "+" + Economy.ChestCoins + " CHEST UNLOCKED!"; cLblLeft.color = C.Hex("#FFD84D");
+                fl.color = C.Hex("#FFD12E");
+            };
+            setChest(Save.D.rm ? 1f : 0f);
             var chestIc = UI.Img("chest", chestWrap, "ic-chest");
             chestIc.type = UnityEngine.UI.Image.Type.Simple; chestIc.preserveAspect = true; chestIc.raycastTarget = false;
             UI.Place(chestIc.rectTransform, new Vector2(1, 0.5f), new Vector2(-2, -2), new Vector2(52, 52), new Vector2(1, 0.5f));
@@ -467,7 +481,7 @@ namespace CityBlast
             if (Hud.I != null) { Hud.I.Confetti(60, Confetti); Hud.I.Fireworks(); }
             AudioMan.I.Sfx("star"); Services.Haptics.Play("win");
 
-            UI.Run(WinSequenceRoutine(r, dim, targetDimA, heroHeader, headerCg, HeaderSlamY, HeaderRestY, p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet, chestOpen, chestPay, chestIc.rectTransform));
+            UI.Run(WinSequenceRoutine(r, dim, targetDimA, heroHeader, headerCg, HeaderSlamY, HeaderRestY, p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet, chestOpen, chestPay, chestIc.rectTransform, chestReplay ? null : setChest));
             return r;
         }
 
@@ -476,7 +490,7 @@ namespace CityBlast
             RectTransform headerRt, CanvasGroup headerCg, float slamY, float restY, CanvasGroup p2Cg,
             RectTransform coinStageRt, RectTransform cardRt, RectTransform coinHeroRt, UnityEngine.UI.Text cn, Func<int> getDisplayedTotal, int totalCoins,
             RectTransform walletRt, Action<int> addShownWallet,
-            bool chestOpen, int chestPay, RectTransform chestRt)
+            bool chestOpen, int chestPay, RectTransform chestRt, Action<float> setChest)
         {
             // Phase 1: Giant out-of-frame "CLEARED!" slam -> elastic bounce -> smooth glide to top hero position (skipped when Reduce Motion is on)
             if (headerRt != null && headerCg != null && !Save.D.rm)
@@ -530,9 +544,12 @@ namespace CityBlast
 
             FlyCoinsDelta(r, coinHeroRt, walletRt, totalCoins, addShownWallet, 8, 0.22f);
 
+            // U-125b: the card is in (0.32 s), then the bar runs to its new level; NEXT LEVEL works the whole time
+            if (setChest != null && !Save.D.rm) UI.Run(ChestFill(setChest));
+
             if (chestOpen && chestPay > 0)
             {
-                yield return new WaitForSecondsRealtime(0.68f);
+                yield return new WaitForSecondsRealtime(Save.D.rm ? 0.68f : 0.80f);
                 if (r == null) yield break;
                 if (chestRt != null) UI.Bump(chestRt, 1.26f, 0.28f);
                 if (AudioMan.I != null) AudioMan.I.Sfx("coin", 0.9f);
@@ -540,11 +557,17 @@ namespace CityBlast
             }
         }
 
+        static IEnumerator ChestFill(Action<float> setChest)
+        {
+            yield return new WaitForSecondsRealtime(0.34f);
+            yield return UI.Tween(0.40f, x => setChest(x >= 1f ? 1f : Mathf.Min(UI.OutCubic(x), 0.999f)));
+        }
+
         // Compatibility stub if Stamp is ever referenced directly
         public static IEnumerator Stamp(int levelN, float pct, int coins)
         {
             bool done = false;
-            Cleared(levelN, pct, coins, Mathf.Max(1, levelN % 5), () => done = true, () => done = true);
+            Cleared(levelN, pct, coins, (levelN - 1) % Economy.ChestEvery, (levelN - 1) % Economy.ChestEvery + 1, () => done = true, () => done = true);
             while (!done) yield return null;
         }
 
