@@ -680,3 +680,4 @@
 2026-12-21 17:33 | gemini | cg-good-20261221-171225-1192-16262 | pass | chấm PASS (unity/.loop/reports/test-20261221-1716.md)
 2026-12-21 17:43 | gemini | U-104b | done | unity: [U-115c] [U-123] [U-104b] art: verify TNT halo removal, CameraRig.Fit speedup & han
 2026-12-21 17:53 | claude | test 6d43aad1 | pass | U-123: 0 halo L2/L14/L19 trước+sau xoay; U-104b: nạp L5 87.3 ms, L10 88.8 ms, khung 36/36, lệch camera ≤ 0.0001 m; L1–5 P+B 23/23 thắng Đ1; U-115c chờ Khai chọn nền; MCP cuối lượt ok (unity/.loop/reports/test-20261221-1744.md)
+2026-12-21 17:54 | claude | cg-good-20261221-174417-1192-19722 | pass | chấm PASS (unity/.loop/reports/test-20261221-1744.md)
