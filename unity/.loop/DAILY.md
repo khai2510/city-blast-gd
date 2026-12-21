@@ -687,3 +687,4 @@
 2026-12-21 20:26 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-2010.md), trả về cg-pre-gop-20261221
 2026-12-21 20:58 | claude | U-122 U-121a U-124 U-126 U-127b U-149 | done | sửa FAIL: chạm theo mặt được vẽ, L22/L25/L30 còn 0 điểm lệch thật; đủ ảnh cắt U-121a; 4 video U-124/U-126 nhưng không có tiếng; L14 v2 bot mù mới 10/10, thường 3/10, giỏi 6/10; U-149 xong mục 1 và 5, còn 2–4; MCP cuối lượt ok
 2026-12-21 20:58 | claude |  | done | loop: handoff sửa FAIL U-122/U-121a/U-124/U-126, U-127b đo lại, U-149 phần 1
+2026-12-21 21:11 | gemini | cg-good-20261221-205901-27824-4966 | pass | chấm PASS (unity/.loop/reports/test-20261221-2101.md)
