@@ -3,6 +3,8 @@
 // when the player taps to skip, leaves early or has Reduce Motion on. Amounts are typed by hand here, not read from Economy.cs.
 // Part 2, calm: which UI objects still move with Reduce Motion on (rm1); rm0 is the control, it must find some. MOVE lines are for reading, not a FAIL.
 // The win itself is Game.Win() called in the Plan phase with 95 %: everything after the explosion is the real code, the explosion is not played.
+// "taps not by the EventSystem": home<-nothing / skipChest<-nothing come from this file, not the game: in EditorApplication.update Screen is the editor window, so the ray misses
+// what lies above it (checked 21/12: inside a player frame the same point hits home). claimDaily<-bg: tapped in the frame the card is made, before layout.
 // Result /tmp/cbm/wallet.txt, last line DONE or ERR; pictures of the rm1 screens /tmp/cbm/wallet-*.png. The save is put back byte for byte (also in wallet-save.txt).
 if (!EditorApplication.isPlaying || CityBlast.App.I == null || CityBlast.UI.root == null) return "needs Play mode";
 string KEY = CityBlast.Save.Key, log = "/tmp/cbm/wallet.txt", bak = "/tmp/cbm/wallet-save.txt";
@@ -123,7 +125,7 @@ cb = () => { try {
     if (on("dailyGiftCeremony") != null) note += " the gift never closed";
     var w = a == "shop" ? txt(on("shop"), "coinPill", "n") : homeN(); if (w == null) note += " no wallet"; else if (num(w.text) != CityBlast.Save.D.coins) note += " wallet shows " + w.text;
     done(""); return; }
-  if (q == 'c') {   // every RectTransform against itself one frame earlier, in its parent's space (a child of a moving parent is not counted)
+  if (q == 'c' && st0 == 2) {   // every RectTransform against itself one frame earlier, in its parent's space (a child of a moving parent is not counted)
     frames++; if (frames < 4) return;
     if (name[k] == "win-x2" && !acted && t > (rm[k] ? 0.6f : 1.6f)) { acted = true; tap(btn(on("cleared"), "claim2x"), null); }
     if (acted && !ad) { var c = btn(on("mockAdModal"), "completeAd"); if (c != null) { ad = true; c.onClick.Invoke(); } }

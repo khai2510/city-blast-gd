@@ -1,6 +1,6 @@
 // U-124 / U-126 clips: the BODY of an MCP execute_code call (Play mode). Not in Assets, Unity never compiles it.
 // Jobs: /tmp/cbm/clip.txt, one per line "<level> <volley plan A|B|0> <chain 1|0> <out.mp4>". The level's own plan, all in ONE BLAST. 540x960, 60 fps, 12 s.
-// Sound: on 21/12 every track was silent (0.064 s of zeros). Mute Audio is now lifted at least 4 s before the recording instead of in the same frame; NOT yet shown to help.
+// Sound: on 21/12 every track was silent (0.064 s of zeros). Mute Audio is now lifted at least 4 s before the recording instead of in the same frame; Tried 21/12 22:06 on L14, Unity in front: STILL SILENT (0 samples).
 // A first line "front" also brings Unity to the front (it takes the keyboard focus): try without it first. Read "samples" in the result: want about 12 s of them and a peak above 0, else the line says NO SOUND.
 // The 3D view only (no HUD: the camera is rendered into a texture). Time runs on Time.captureFramerate, so the clip is smooth whatever the Mac does;
 // it says nothing about fps. Result: /tmp/cbm/clip-out.txt, last line DONE or ERR. Volley is put back to 'A' / chain on at the end.
