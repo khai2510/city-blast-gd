@@ -21,7 +21,22 @@ namespace CityBlast.EditorTools
         static bool Is3DTexture(string assetPath)
         {
             var file = Path.GetFileName(assetPath);
-            return assetPath.StartsWith("Assets/Resources/UI/") && file.StartsWith("tx-");
+            if (!assetPath.StartsWith("Assets/Resources/UI/")) return false;
+            return file.StartsWith("tx-") || file == "la-sand.png" || file == "la-skyline.png";
+        }
+
+        static bool Is2xHdChrome(string fileNameNoExt, int w)
+        {
+            if (fileNameNoExt == "ui-panel-clean" || fileNameNoExt == "ui-card-shop" || fileNameNoExt == "ui-card-shop-gold" || fileNameNoExt == "ui-dock-gameplay")
+                return w >= 512;
+            if (fileNameNoExt == "ui-sq-blue") return w >= 320;
+            if (fileNameNoExt == "ui-btn-sq-navy") return w >= 288;
+            if (fileNameNoExt == "ui-btn-green-rect") return w >= 720;
+            if (fileNameNoExt == "ui-btn-gold-rect" || fileNameNoExt == "ui-btn-red-rect") return w >= 640;
+            if (fileNameNoExt == "ui-pill-area" || fileNameNoExt == "ui-pill-cream") return w >= 560;
+            if (fileNameNoExt == "ui-bar-track-dark") return w >= 640;
+            if (fileNameNoExt == "ui-bar-fill-white") return w >= 480;
+            return false;
         }
 
         static bool IsUISprite(string assetPath)
@@ -39,14 +54,15 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt == "panel" || fileNameNoExt.StartsWith("panel-"))
                 return new Vector4(72, 72, 72, 72);
 
+            float m = Is2xHdChrome(fileNameNoExt, w) ? 2f : 1f;
             if (fileNameNoExt == "ui-panel-clean")
-                return new Vector4(44, 44, 44, 44);
+                return new Vector4(44 * m, 44 * m, 44 * m, 44 * m);
 
             if (fileNameNoExt == "ui-panel-hard-gold" || fileNameNoExt == "ui-panel-boss-gold")
-                return new Vector4(48, 48, 48, 48);
+                return new Vector4(48 * m, 48 * m, 48 * m, 48 * m);
 
             if (fileNameNoExt == "ui-card-shop" || fileNameNoExt == "ui-card-shop-gold")
-                return new Vector4(36, 36, 36, 36);
+                return new Vector4(36 * m, 36 * m, 36 * m, 36 * m);
 
             if (fileNameNoExt == "ui-sq-blue" || fileNameNoExt == "ui-btn-sq-navy" || fileNameNoExt == "ui-pill-ice"
                 || fileNameNoExt == "ui-tray-dark-gold"
@@ -54,7 +70,7 @@ namespace CityBlast.EditorTools
                 || fileNameNoExt == "ui-btn-green-rect" || fileNameNoExt == "ui-btn-gold-rect" || fileNameNoExt == "ui-btn-red-rect"
                 || fileNameNoExt == "ui-btn-red-dim" || fileNameNoExt == "ui-btn-plus" || fileNameNoExt == "ui-btn-danger-outline"
                 || fileNameNoExt == "ui-badge-value-red" || fileNameNoExt == "ui-pill-price-amber")
-                return new Vector4(32, 32, 32, 32);
+                return new Vector4(32 * m, 32 * m, 32 * m, 32 * m);
 
             if (fileNameNoExt == "ui-tabbar-flat")
                 return new Vector4(4, 0, 4, 16);
@@ -119,32 +135,36 @@ namespace CityBlast.EditorTools
             }
             else if (Is3DTexture(assetPath))
             {
+                bool isSkyline = Path.GetFileName(assetPath) == "la-skyline.png";
                 imp.textureType = TextureImporterType.Default;
                 imp.npotScale = TextureImporterNPOTScale.None;
                 imp.mipmapEnabled = true;
                 imp.sRGBTexture = true;
+                imp.alphaIsTransparency = isSkyline;
                 imp.wrapMode = TextureWrapMode.Repeat;
                 imp.filterMode = FilterMode.Trilinear;
                 imp.anisoLevel = 4;
-                imp.maxTextureSize = 1024;
-                imp.textureCompression = TextureImporterCompression.CompressedHQ;
+                imp.maxTextureSize = isSkyline ? 4096 : 1024;
+                imp.textureCompression = isSkyline ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
+                imp.compressionQuality = 100;
             }
             else if (IsUISprite(assetPath))
             {
+                imp.GetSourceTextureWidthAndHeight(out int w, out int h);
+                var name = Path.GetFileNameWithoutExtension(assetPath);
+                bool hd2x = Is2xHdChrome(name, w);
                 imp.textureType = TextureImporterType.Sprite;
                 imp.spriteImportMode = SpriteImportMode.Single;
-                imp.spritePixelsPerUnit = 100f;
+                imp.spritePixelsPerUnit = hd2x ? 200f : 100f;
                 imp.npotScale = TextureImporterNPOTScale.None;
                 imp.mipmapEnabled = false;
                 imp.sRGBTexture = true;
                 imp.alphaIsTransparency = true;
                 imp.wrapMode = TextureWrapMode.Clamp;
                 imp.filterMode = FilterMode.Bilinear;
-                imp.maxTextureSize = 2048;
+                imp.maxTextureSize = Mathf.Max(w, h) > 2048 ? 4096 : 2048;
                 imp.textureCompression = TextureImporterCompression.Uncompressed;
 
-                imp.GetSourceTextureWidthAndHeight(out int w, out int h);
-                var name = Path.GetFileNameWithoutExtension(assetPath);
                 var border = GetSpriteBorder(name, w, h);
                 imp.spriteBorder = border;
 
