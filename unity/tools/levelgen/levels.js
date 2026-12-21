@@ -1004,13 +1004,16 @@ const U29 = {
 // off T1's fall axis), T1 shove 6 / T2 shove 8 + shoveAll (Unity only), pierTnt 2.7 (still 3 TNT; at 3 the web left T2 up in 1/20-7/20),
 // Y (9.4, -9), Q 4.5 x 6 x 19 m at (-13.75, 4.6) (T2-Q gap 2.5 m: at 1.95 T2 stayed up 7/20), stone 3.0 m (at 2.6 with Q 15 m, 4 + 26 TNT
 // from the front won 86 % with no turn). Web: plan 25.3 -> 99.4; front-only plans <= 35 %, or 26 TNT on z+ 82.6 % with B crushed (OOPS).
+// 21/12 build turn (Unity, 100 headless wave-1 runs per value): S sat flush between the towers and rammed T2 off its columns in the step
+// it shattered (T2 down in wave 1 9-14/100): S gap 1.0 m at the T2 end, corbel 2.0 m -> 0/100. T1 shove 6 let its core burst sideways
+// (debris in B's box 45/100), 12 -> 12, 16 -> 5, 20 -> 1. Stone on T2's z- face did not help (14/100), dropped.
 const U30w1 = [['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1], ['tnt', 'T1:x+', 0, 1]];
 const U30w2 = [['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2]];
 const U30 = {
   name: 'Lift Bridge', bp: 'U30', slot: 30, tier: 'B', boss: true, f: 9, kind: 'scene', hero: 'T1,T2,Y,Q', heroId: 'U-U30', teaches: '',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
   wslv: 1,   // the web has an old level named "Lift Bridge" (main/wslv.js tunes it by name): skip that tune, as L22 / L25 / L26
-  base: { T1: { preset: 'stiff-tip', reach: 1.1, shove: 6, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.1, shove: 8, shoveAll: 1, pierTnt: 2.7 },
+  base: { T1: { preset: 'stiff-tip', reach: 1.1, shove: 20, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.1, shove: 8, shoveAll: 1, pierTnt: 2.7 },
     Y: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, Q: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
@@ -1021,7 +1024,7 @@ const U30 = {
       drums: [[5.0, 3.85], [5.0, 2.15], [5.0, -2.15], [5.0, -3.85]], dd: 1.6, dh: 2.4 },
     { id: 'T2', kind: 'g7uPilotis', x: -5, z: 5.5, hx: 4.0, hz: 4.0, gh: 9.0, hs: 56.0, ns: 5, gx: 2, gz: 3, pw: 2.0, lift: 1, bg0: 366,
       clad: ['x+', 'z+'], ct: 3.0 },
-    { id: 'S', kind: 'g7uLiftSpan', x: -4.5, z: -1.25, L: 5.5, w: 6.0, y: 14.0, t: 1.2, bgA: 361, bgB: 366 },
+    { id: 'S', kind: 'g7uLiftSpan', x: -4.5, z: -1.25, L: 5.5, w: 6.0, y: 14.0, t: 1.2, gap: 1.0, cl: 2.0, bgA: 361, bgB: 366 },
     { id: 'Y', kind: 'g7uBrickHouse', brittle: 1, x: 9.4, z: -9.0, hx: 3.0, hz: 3.0, fh: 4.5, ns: 3, saw: 2, sawH: 2.5, bg: 376, tw: 0xBA4F37 },
     { id: 'Q', kind: 'g7uPilotis', x: -13.75, z: 4.6, hx: 2.25, hz: 3.0, gh: 4.5, hs: 19.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 377 }
   ],

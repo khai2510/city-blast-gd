@@ -2029,7 +2029,9 @@
   MEMBERS.g7uLbDeck = Object.assign({}, MEMBERS.g7uPtCore, { density:conD*SPAN_D, hide:true, shatter:3.5 }); MATS.g7uLbDeck = MATS.g7uPtCore;
   V5_PARTS.g7uLiftSpan = function(P){
     var K = K30, L = P.L || 5.5, w = P.w || 6.0, y = P.y || 14.0, t = P.t || 1.2, cl = P.cl || 1.0, ch = P.chc || 0.8, n0 = blocks.length, i;
-    var dk = mem("g7uLbDeck", 0, y, 0, w - 0.02, t, L, 2, null, null, K.deck); dk.weak = true;
+    // P.gap: a movement joint at the T2 end (the body is P.gap short of T2's face, the decor still spans it): flush, the deck was a wedge
+    // between the towers and rammed T2 off its columns when T1's core burst (Unity 21/12: T2 down in wave 1 in ~10-15 % of the runs)
+    var gap = P.gap || 0, dk = mem("g7uLbDeck", 0, y, -gap/2, w - 0.02, t, L - gap, 2, null, null, K.deck); dk.weak = true;
     kd(dk, "box", K.deck, 0, y, 0, w, t, L);
     kd(dk, "box", K.road, 0, y + t/2 + 0.03, 0, w - 1.4, 0.06, L);                                                                     // road
     for(i = 0; i < 3; i++) kd(dk, "box", 0xF8FAFC, 0, y + t/2 + 0.07, -L/2 + (i + 0.5)*L/3, 0.15, 0.02, L/6);                        // centre dashes
