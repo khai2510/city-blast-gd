@@ -86,8 +86,14 @@ namespace CityBlast
                 levels.Add(new LevelInfo { slot = slot, name = L.name, hard = L.hard, boss = L.boss });
             }
             Intros.QuietGrants(Save.D.level + 1);
+            GameClock.Read();   // U-132 / U-133: guarded monotonic clock
             ApplyReduceMotion();
             Store.Init();   // U-129a: after Save.Load and QuietGrants: a purchase the last session left open may arrive from here on
+        }
+
+        void OnApplicationPause(bool pause)
+        {
+            if (!pause && Save.D != null) { GameClock.Read(); Save.Write(); }
         }
 
         GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
@@ -103,6 +109,7 @@ namespace CityBlast
         {
             Screens.I.ShowHome();
             yield return Screens.I.Studio();
+            Screens.I.CheckHomeOffer(false);   // U-132 / U-133: at most one auto-open card per Home arrival
         }
 
         public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a
@@ -121,7 +128,7 @@ namespace CityBlast
         public void PlayLevel(int idx, bool retry = false, bool noPick = false, bool armNet = false)
         {
             if (busy) return;
-            if (idx >= levels.Count) { GoHome(0); Screens.I.ShowMap(); UI.Toast("More levels soon"); return; } // toast last: ShowMap adds the map as the root's last child
+            if (idx >= levels.Count) { GoHome(0, false, true); Screens.I.ShowMap(); UI.Toast("More levels soon"); return; } // toast last: ShowMap adds the map as the root's last child
             StartCoroutine(PlayRun(idx, retry, noPick, armNet));
         }
 
@@ -179,11 +186,12 @@ namespace CityBlast
             Time.timeScale = 1f;
         }
 
-        public void GoHome(int pay)
+        public void GoHome(int pay, bool afterLoss = false, bool skipOffer = false)
         {
             EndLevel();
             Screens.I.ShowHome();
             if (pay > 0) StartCoroutine(PayFly(pay));
+            if (!skipOffer) Screens.I.CheckHomeOffer(afterLoss);
         }
 
         // on Home: "+N" at (50 %, 45 %), up to 10 coins fly to the pill (400 ms each, 60 ms apart), the counter counts up

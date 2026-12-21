@@ -170,6 +170,7 @@ namespace CityBlast
             var S = Save.D.shop;
             if (d.noAds) S.noAds = true;
             if (d.id == Iap.Starter.id) S.starter = true;
+            OfferTiming.Bought(ref S.offer, d.id);   // U-132: closes timed offer even if approved late
             int coins = d.coins;
             if (d.id == Iap.Piggy.id)
             {   // what is saved up at the moment of delivery; never under the minimum the pack is sold for

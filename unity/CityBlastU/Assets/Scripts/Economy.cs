@@ -94,10 +94,15 @@ namespace CityBlast
             new IapDef { id = "coins_5", name = "Super Coin Pack",  usd = 49.99f, coins = 40000 },
             new IapDef { id = "coins_6", name = "Mega Coin Pack",   usd = 99.99f, coins = 100000 },
         };
-        // Starter: from L10, 48 h; 1,500 coins + 2 of each unlocked booster
+        // Starter: from L10 (after L9), 48 h; 1,500 coins + 2 of each unlocked booster
         public static readonly IapDef Starter = new IapDef { id = "starter", name = "Starter Pack", usd = 2.99f, coins = 1500, boosterEach = 2, fromLevel = 10, hours = 48 };
-        // Fail Offer: +3 TNT now + 1,500 coins + 1 Wrecking Ball
+        // Legacy Fail Offer kept in All so any pending old transaction still delivers
         public static readonly IapDef FailOffer = new IapDef { id = "fail_offer", name = "Rescue Pack", usd = 4.99f, coins = 1500, tnt = 3, ball = 1 };
+        // U-132: Lose 2-page rescue offers + Post-Boss Progress Offers (48 h each, once per lifetime)
+        public static readonly IapDef RescuePack = new IapDef { id = "rescue_pack", name = "Rescue Pack", usd = 3.99f, coins = 1000, tnt = 3, ball = 1 };
+        public static readonly IapDef RescueMega = new IapDef { id = "rescue_mega", name = "Rescue Mega", usd = 5.99f, coins = 0, tnt = 3, boosterEach = 2 };
+        public static readonly IapDef Progress1 = new IapDef { id = "progress_1", name = "Builder Offer", usd = 1.99f, coins = 1200, boosterEach = 1, fromLevel = 21, hours = 48 };
+        public static readonly IapDef Progress2 = new IapDef { id = "progress_2", name = "Master Offer", usd = 2.99f, coins = 1800, boosterEach = 2, fromLevel = 31, hours = 48 };
         public static readonly IapDef NoAds = new IapDef { id = "no_ads", name = "Remove Ads", usd = 7.99f, noAds = true };
         // U-129a: moved here from the Shop screen, numbers unchanged. Piggy: pays what is saved (Screens.SyncPiggyBank)
         public static readonly IapDef Piggy = new IapDef { id = "piggy_bank", name = "Piggy Bank", usd = 1.99f };
@@ -105,7 +110,7 @@ namespace CityBlast
         public static readonly IapDef BundleSmall = new IapDef { id = "bundle_small", name = "Demolition Pack", usd = 4.99f, coins = 2500, boosterEach = 2 };
         public static readonly IapDef BundleMega = new IapDef { id = "bundle_mega", name = "Mega Pack", usd = 7.99f, coins = 4500, boosterEach = 3 };
 
-        public static readonly List<IapDef> All = new List<IapDef>(Coins) { Starter, FailOffer, NoAds, Piggy, BundleSmall, BundleMega };
+        public static readonly List<IapDef> All = new List<IapDef>(Coins) { Starter, FailOffer, RescuePack, RescueMega, Progress1, Progress2, NoAds, Piggy, BundleSmall, BundleMega };
         public static IapDef Get(string id) { return All.Find(d => d.id == id); }
     }
 

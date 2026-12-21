@@ -90,3 +90,18 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
   2. Bấm ✕ → chuyển sang Bước 2 có gợi ý + booster + TRY AGAIN, ẩn banner IAP.
   3. Giữ `HOLD TO SEE` ở cả Bước 1 và Bước 2 → ẩn sạch thẻ và banner, thả ra hiện lại.
   4. Chạy `iap.cs` kiểm no-SDK 700 xu (vào thẳng Bước 2) và 900 xu (vào Bước 1 `Play On 900`).
+
+## [U-132] Nối OfferTiming + GameClock + 4 SKU mới theo `unity/docs/offers-wiring.md`
+- `Save.cs`: thêm `clock`, `gift`, `streak`, `offer` vào `ShopState` (giữ nguyên khi Restart from Level 1; save cũ thiếu trường vẫn đọc về 0 và tự `Migrate` từ `starter/starterT/foDay`).
+- `Services.cs`: thêm `GameClock` dùng `GuardedClock` (iOS `clock_gettime_nsec_np(4)`, Android `elapsedRealtime`, Editor fallback `0`).
+- `Economy.cs`, `Screens.StoreSku`, `IapCatalogExporter.cs`, `Store.cs`, `iap.cs`: thêm 4 SKU consumable `rescue_pack` ($3.99), `rescue_mega` ($5.99), `progress_1` ($1.99), `progress_2` ($2.99); giữ `fail_offer` trong `Iap.All` cho giao dịch cũ còn treo; gọi `OfferTiming.Bought` trong `Store.Grant`.
+- `App.cs` + `Screens.cs`: gọi `GameClock.Read()` lúc khởi động & `OnApplicationPause(false)`; `CheckHomeOffer(afterLoss)` gọi `OfferTiming.OnHome` đúng 1 lần mỗi lượt về Home (sau thắng/mở app = `false`, từ Lose/Pause = `true`, mở Map hết màn bỏ qua); chip đếm giờ trên Home dùng `OfferTiming.Live`; Shop dùng `OfferTiming.Open` thay `EnsureStarterDeadline`; analytics đủ `offer_show`, `offer_open`, `offer_close`.
+- `Game.cs` + `Hud.cs` + `Overlays.cs`:
+  - Màn thua bỏ giới hạn thiếu ≤ 15 %, gọi `OfferTiming.Rescue` hiển thị 2 trang gói `rescue_pack` / `rescue_mega` ở banner bước 1.
+  - Màn thắng hiện dòng `PIGGY BANK +N COINS` theo `OfferTiming.PiggyLine`.
+  - Chip booster hết kho hiện nhãn `"▶+1"` theo `OfferTiming.RvBooster` (tối đa 1 lần/lượt chơi chung mọi booster).
+- **Cần kiểm trong Unity:**
+  1. Thắng L9 → về Home: Starter tự mở đúng 1 lần; tắt mở lại app: chip còn chạy giờ, thẻ không tự mở lại.
+  2. Thua rồi về Home: không gói nào tự mở; bản không có `Store.CanSell`: không mở gói, không chạy đồng hồ.
+  3. Màn thua L9+ có 2 trang gói lật qua lại (`rescue_pack` $3.99 / `rescue_mega` $5.99); màn OOPS không hiện gói cứu.
+  4. Chạy `IapCatalogExporter.ExportAndValidate()` và `iap.cs` → 0 lỗi.

@@ -179,7 +179,7 @@ namespace CityBlast
         }
 
         // ---------------------------------------------------------------- U-102 Step (1)/(3): 2-Phase Win Celebration (CLEARED! Stamp -> Reward Card + Coin Fly, ZERO 3-Star, ZERO Duplicate Coins!)
-        public static RectTransform Cleared(int levelN, float pct, int baseCoins, int chestFrom, int chestTo, Action onNext, Action onHome)
+        public static RectTransform Cleared(int levelN, float pct, int baseCoins, int chestFrom, int chestTo, Action onNext, Action onHome, int piggyAdd = 0)
         {
             int totalCoins = baseCoins;   // U-82: no TNT BONUS; CLAIM x2 doubles the win pay only (not the chest)
             // U-125b: chestFrom -> chestTo = chest level before and after this win; equal = an old level replayed, nothing added
@@ -375,6 +375,15 @@ namespace CityBlast
             var chestIc = UI.Img("chest", chestWrap, "ic-chest");
             chestIc.type = UnityEngine.UI.Image.Type.Simple; chestIc.preserveAspect = true; chestIc.raycastTarget = false;
             UI.Place(chestIc.rectTransform, new Vector2(1, 0.5f), new Vector2(-2, -2), new Vector2(52, 52), new Vector2(1, 0.5f));
+
+            // U-132: Piggy Bank "+N" line on new level wins from L9 until full
+            if (piggyAdd > 0)
+            {
+                var pgRow = UI.Img("piggyAdd", card.transform, "ui-pill-dark-trans");
+                pgRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f;
+                var pgT = UI.Txt("t", pgRow.transform, "PIGGY BANK  +" + piggyAdd + " COINS", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter);
+                pgT.font = UI.bodyBold; UI.Stretch(pgT.rectTransform, 8f, 1f, 8f, 1f);
+            }
 
             // U-96e: Next Unlock anticipation pill (only when an unlock is <= 3 levels away)
             if (TryNextUnlock(levelN, out string nextLbl, out string nextIc))

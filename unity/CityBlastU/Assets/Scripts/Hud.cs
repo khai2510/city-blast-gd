@@ -349,10 +349,12 @@ namespace CityBlast
             chipGlow[key] = glow;
         }
 
-        public void ChipState(string key, int n, bool live)
+        public void ChipState(string key, int n, bool live, bool showRv = false)
         {
             if (!chipBadge.TryGetValue(key, out var t) || !Boosters.Unlocked(key)) return;
-            t.text = n > 0 ? n.ToString() : "+";
+            t.text = n > 0 ? n.ToString() : (showRv ? "▶+1" : "+");
+            t.resizeTextForBestFit = n <= 0 && showRv;
+            if (n <= 0 && showRv) { t.resizeTextMinSize = 8; t.resizeTextMaxSize = 11; }
             var bOl = t.GetComponent<CartoonOutline>();
             if (bOl != null) bOl.outlineColor = n > 0 ? C.Hex("#5A0A0A") : C.BtnOl;
             if (chipBadgeBg.TryGetValue(key, out var bg) && bg != null)

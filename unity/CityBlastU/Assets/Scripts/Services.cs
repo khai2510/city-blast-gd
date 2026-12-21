@@ -3,6 +3,7 @@
 // purchase / restore, and the web's local event names.
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 namespace CityBlast
@@ -236,6 +237,29 @@ namespace CityBlast
             if (!Debug.isDebugBuild) return;
             var s = name; if (p != null) foreach (var kv in p) s += " " + kv.Key + "=" + kv.Value;
             Debug.Log("[analytics] " + s);
+        }
+    }
+
+    // U-132 / U-133: single monotonic-guarded clock for offers, daily gift, and streak chests (unity/docs/offers-wiring.md §4)
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+    public static class GameClock
+    {
+        public static long Now { get; private set; }
+        public static int Day { get; private set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Now = 0; Day = 0; }
+#if UNITY_IOS && !UNITY_EDITOR
+        [DllImport("__Internal")] static extern ulong clock_gettime_nsec_np(int id);   // 4 = CLOCK_MONOTONIC_RAW, counts sleep
+        static long Boot() { return (long)(clock_gettime_nsec_np(4) / 1000000000UL); }
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        static long Boot() { using (var c = new AndroidJavaClass("android.os.SystemClock")) return c.CallStatic<long>("elapsedRealtime") / 1000; }
+#else
+        static long Boot() { return 0; }
+#endif
+        public static void Read()
+        {
+            Now = GuardedClock.Read(ref Save.D.shop.clock, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), Boot());
+            Day = GuardedClock.Day(Now, (int)TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow).TotalSeconds);
         }
     }
 

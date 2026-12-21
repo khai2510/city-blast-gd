@@ -62,6 +62,7 @@ namespace CityBlast
         string armed;   // "wreck" | "sky" waiting for a tap
         bool netOn;     // Safety Net armed for the next BLAST (U-23a: its own flag, so a picked Ball and Net can both be armed)
         int ballSwings;
+        bool rvBoosterUsed;   // U-132: at most one "▶ +1" rewarded booster per try across all boosters
         // U-23a: boosters paid at the level start from the Hard / Boss pick (web PRE.paid): the booster's own use takes this
         // credit instead of a second use; a new attempt starts without it (an unused pick is spent, as on web)
         readonly Dictionary<string, int> paid = new Dictionary<string, int>();
@@ -113,7 +114,7 @@ namespace CityBlast
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
             lesson2WaitSwipe = false;
-            forceT = 0; forcing = false; forceBlocked = 0; missN = 0;
+            forceT = 0; forcing = false; forceBlocked = 0; missN = 0; rvBoosterUsed = false;
             FindForced();
             swipeDef = Intros.MomentDue(idx + 1, L.hard || L.boss, "swipe"); stepDef = null; momDef = null; momWait = 0; turnCheckT = -1f;
             Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
@@ -125,7 +126,7 @@ namespace CityBlast
             Hud.I.onBlast = Blast; Hud.I.onPause = Pause; Hud.I.onChip = Chip;
             Hud.I.SetTnt(stock); Hud.I.Meter(0, false); Hud.I.Coins(Save.D.coins, false);
             Hud.I.ShowBlast(true, false);   // U-77b (Khai 18/12): BLAST from L1
-            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), false);
+            RefreshChips();
             Hud.I.Tip(levelIdx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
             Hud.I.KeepRules(sim.keepCount > 0);   // U-135: show blue shield beside % bar on EVERY level with blue buildings
         }
@@ -1025,10 +1026,22 @@ namespace CityBlast
                 }
         }
 
+        void RefreshChips()
+        {
+            if (Hud.I == null) return;
+            foreach (var b in Boosters.All)
+            {
+                int have = Have(b.key);
+                bool rv = OfferTiming.RvBooster(levelIdx + 1, Boosters.Unlocked(b.key), have, MockAds.RewardedAvailable(), rvBoosterUsed);
+                Hud.I.ChipState(b.key, have, armed == b.key || (b.key == "net" && netOn), rv);
+            }
+        }
+
         void Win()
         {
             phase = Phase.Done;
             HideOrphanCharges();
+            GameClock.Read();
             App.I.NoteResult(levelIdx, true);   // U-23a
             int basePay = Economy.WinCoins(App.I.Info(levelIdx));
             Save.D.coins += basePay;   // U-82: no coins for leftover TNT
@@ -1036,8 +1049,12 @@ namespace CityBlast
             // U-15 (Khai 17/12): the level chest only counts the FIRST win of a new level (idx == save level before
             // this win). Replaying an old level: no chest progress, no +100; the card says so and shows the current level.
             // U-125b: the card gets the level before and after, and shows the opened chest itself (no toast).
+            bool firstWin = levelIdx >= Save.D.level;
+            int piggyBefore = Save.D.shop.pk != null && Save.D.shop.pk.Count > 0 ? Save.D.shop.pk[0] : 0;
             int chestFrom, chestTo; Economy.ChestStep(Save.D.level, levelIdx, out chestFrom, out chestTo);
             Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
+            int piggyAfter = Screens.SyncPiggyBank();
+            int piggyAdd = OfferTiming.PiggyLine(levelIdx + 1, firstWin, piggyBefore, piggyAfter);
             if (chestTo >= Economy.ChestEvery) { Save.D.coins += Economy.ChestCoins; Economy.TrackCoins(Economy.ChestCoins, "level_chest", levelIdx + 1); }
             int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
             Save.Write();
@@ -1047,7 +1064,7 @@ namespace CityBlast
             int nextIdx = levelIdx + 1;
             clearR = Overlays.Cleared(levelIdx + 1, pct, basePay, chestFrom, chestTo,
                 () => App.I.PlayLevel(nextIdx),
-                () => App.I.GoHome(0));
+                () => App.I.GoHome(0, false), piggyAdd);
         }
 
         void Lose(string reason)
@@ -1057,10 +1074,11 @@ namespace CityBlast
             App.I.NoteResult(levelIdx, false);   // U-23a
             Services.Analytics.Event("level_end", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "res", "lose" }, { "pct", pct }, { "waves", wave } });
             bool placeable = sim.blocks.Exists(b => !b.dead && !b.anchor && !b.keep && b.rb != null);
-            bool canRescue = !rescued && reason == null && L.target - pct <= 0.15f && placeable;
+            bool canRescue = !rescued && reason == null && placeable;   // U-132: rescue offered every time TNT runs out (no 15% cap)
             bool beaten = levelIdx < Save.D.level;
             int idx = levelIdx;
-            lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0), () => App.I.PlayLevel(idx, true, false, true));
+            string[] rescuePacks = OfferTiming.Rescue(idx + 1, reason != null, placeable, Store.CanSell, Boosters.Unlocked("wreck"));
+            lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0, true), () => App.I.PlayLevel(idx, true, false, true), null, null, rescuePacks);
         }
 
         // U-129a / U-142: a purchase arrived (approved late) while a level is open — redraw HUD and open LoseCard
@@ -1068,7 +1086,7 @@ namespace CityBlast
         {
             if (sim == null || Hud.I == null || Hud.I.root == null) return;
             Hud.I.Coins(Save.D.coins, true);
-            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Have(b.key), armed == b.key || (b.key == "net" && netOn));
+            RefreshChips();
             if (lose != null && lose.r != null && lose.refresh != null) lose.refresh();
         }
 
@@ -1094,7 +1112,7 @@ namespace CityBlast
             paused = true; Time.timeScale = 0f;
             if (retShown) { Hud.I.Reticle(false, Vector2.zero, false, 0); retShown = false; }   // U-61b: web body.paused #bRet
             int idx = levelIdx;
-            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true, true); }, () => { Resume(); App.I.GoHome(0); });
+            pauseR = Overlays.Pause(Resume, () => { Resume(); App.I.PlayLevel(idx, true, true); }, () => { Resume(); App.I.GoHome(0, true); });
         }
         void Resume() { paused = false; if (pauseR != null) Destroy(pauseR.gameObject); pauseR = null; }
 
@@ -1104,7 +1122,23 @@ namespace CityBlast
             var def = Boosters.Get(key);
             if (!Boosters.Unlocked(key)) { Hud.I.Wiggle(key); UI.Toast("Unlocks at Level " + def.unlockAt); return; }
             if (phase != Phase.Plan) return;
-            if (Have(key) <= 0) { Overlays.GetMore(def, () => Hud.I.ChipState(key, Boosters.Stock(key), false)); return; }
+            if (Have(key) <= 0)
+            {
+                if (OfferTiming.RvBooster(levelIdx + 1, Boosters.Unlocked(key), Have(key), MockAds.RewardedAvailable(), rvBoosterUsed))
+                {
+                    MockAds.ShowRewarded("booster_chip", "+" + OfferConfig.RvBoosterN + " " + def.name, ok =>
+                    {
+                        if (!ok) { UI.Toast("Watch full ad for +" + OfferConfig.RvBoosterN + " " + def.name); return; }
+                        rvBoosterUsed = true;
+                        Boosters.Add(key, OfferConfig.RvBoosterN);
+                        RefreshChips();
+                        UI.Toast("+" + OfferConfig.RvBoosterN + " " + def.name + "!");
+                    });
+                    return;
+                }
+                Overlays.GetMore(def, () => RefreshChips());
+                return;
+            }
             // U-77h: mark the intro as used before the Net branch returns (it skipped the mark); badges show Have()
             // (stock + the credit paid at the level start), not the bare stock that reads "+" once PrePaid takes the last use
             var mark = Save.D.Intro(key); if (mark.f == 0) { mark.f = 1; Save.Write(); }

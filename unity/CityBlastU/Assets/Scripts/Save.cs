@@ -16,6 +16,7 @@ namespace CityBlast
         public List<string> txn = new List<string>(); public List<int> pk = new List<int>();
         public List<string> waiting = new List<string>();   // U-129b / U-142: pending/late product ids persisted across restarts
         public AdsState ads = new AdsState(); public string foDay = ""; public int foN;
+        public ClockState clock; public DailyState gift; public StreakState streak; public OfferState offer;   // U-132 / U-133
     }
 
     [Serializable]
@@ -60,6 +61,8 @@ namespace CityBlast
             if (d != null && !s.Contains("\"tutv\"")) D.tutv = 0;   // saves from before tutv existed relearn the lessons
             if (D.cv != 6) { D.best.Clear(); D.bp.Clear(); D.cv = 6; }
             if (D.tutv < TUT_V) { D.intro.RemoveAll(m => m.id == "t2l1" || m.id == "t2l2" || m.id == "blast"); D.tutv = TUT_V; }
+            OfferTiming.Migrate(ref D.shop.offer, D.shop.starter, D.shop.starterT);
+            DailyGift7.Migrate(ref D.shop.gift, D.shop.foDay);
             D.shop.sess++;
             Write();
         }
@@ -70,6 +73,7 @@ namespace CityBlast
         public static void Restart()
         {
             var keep = D.shop; bool mute = D.mute, music = D.music, vib = D.vib, rm = D.rm;
+            Streak.Restart(ref keep.streak);
             D = new SaveData { shop = keep, mute = mute, music = music, vib = vib, rm = rm };
             Write();
         }

@@ -21,9 +21,13 @@ namespace CityBlast
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { I = null; }
 
-        RectTransform home, map, settings, shop, iapModal;
-        UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt;
+        RectTransform home, map, settings, shop, iapModal, offerModal;
+        UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipTimerTxt;
         UnityEngine.UI.Image playImg, dailyRedDot;
+        GameObject offerChipGo;
+        string liveOfferId;
+        long liveOfferSecs, shopOfferSecs;
+        float liveOfferRefT, shopOfferRefT;
         readonly List<Action> refreshers = new List<Action>();
 
         // U-102 Step (5): Standard Unity IAP / App Store / Google Play SKU mapping (Bundle ID: hitmaker.puzzlecity.cityblast)
@@ -38,6 +42,10 @@ namespace CityBlast
                 case "starter":      return IapBundlePrefix + "starter";
                 case "piggy_bank":   return IapBundlePrefix + "piggybank";
                 case "fail_offer":   return IapBundlePrefix + "failoffer";
+                case "rescue_pack":  return IapBundlePrefix + "rescue.pack";
+                case "rescue_mega":  return IapBundlePrefix + "rescue.mega";
+                case "progress_1":   return IapBundlePrefix + "progress.1";
+                case "progress_2":   return IapBundlePrefix + "progress.2";
                 case "bundle_small": return IapBundlePrefix + "bundle.small";
                 case "bundle_mega":  return IapBundlePrefix + "bundle.mega";
                 case "coins_1":      return IapBundlePrefix + "coins.1000";
@@ -71,16 +79,109 @@ namespace CityBlast
             return Mathf.Clamp(pk[0], 0, PiggyCap);
         }
 
-        static long EnsureStarterDeadline()
+        // U-132 / U-133: single OfferCtx builder reading GameClock (no raw DateTime.Now)
+        internal static OfferCtx OfferNow(bool afterLoss)
         {
-            if (Save.D.shop.starter || Save.D.level < Iap.Starter.fromLevel - 1) return 0;
-            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (Save.D.shop.starterT <= 0)
+            GameClock.Read();
+            int open = 0; foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) open++;
+            return new OfferCtx
             {
-                Save.D.shop.starterT = now + Iap.Starter.hours * 3600L;
-                Save.Write();
+                beaten = Save.D.level, now = GameClock.Now, day = GameClock.Day,
+                canSell = Store.CanSell, boostersOpen = open,
+                piggy = SyncPiggyBank(), piggyCap = PiggyCap,
+                giftReady = DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day),
+                afterLoss = afterLoss
+            };
+        }
+
+        public void CheckHomeOffer(bool afterLoss)
+        {
+            var ctx = OfferNow(afterLoss);
+            var pick = OfferTiming.OnHome(ref Save.D.shop.offer, ctx);
+            Save.Write();
+            Refresh();
+            if (pick.kind == OfferKind.Timed || pick.kind == OfferKind.Piggy)
+            {
+                ShowOfferModal(pick, "home");
             }
-            return Mathf.Max(0, (int)(Save.D.shop.starterT - now));
+            else if (pick.kind == OfferKind.DailyGift)
+            {
+                if (Services.Analytics != null) Services.Analytics.Event("gift_show", new Dictionary<string, object> { { "step", DailyGift7.NextStep(Save.D.shop.gift) } });
+                OnDailyTap();
+            }
+        }
+
+        void ShowOfferModal(OfferPick pick, string trigger)
+        {
+            var d = Iap.Get(pick.id);
+            if (d == null) return;
+            if (offerModal != null) { offerModal.name = "_oldOffer"; offerModal.gameObject.SetActive(false); Destroy(offerModal.gameObject); offerModal = null; }
+            if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", d.id }, { "trigger", trigger }, { "level", Save.D.level + 1 }, { "secs_left", pick.secsLeft } });
+            Economy.TrackOfferView(d.id, trigger, Save.D.level + 1);
+
+            offerModal = UI.Full("offerModal", UI.root);
+            offerModal.SetAsLastSibling();
+            UI.Blocker(offerModal, new Color(0.05f, 0.08f, 0.18f, 0.72f));
+            var col = UI.SafeColumn("col", offerModal, UI.MaxContentWidth);
+
+            var panel = UI.Img("panel", col, "ui-panel-clean");
+            UI.Place(panel.rectTransform, new Vector2(0.5f, 0.50f), Vector2.zero, new Vector2(332, 300));
+            var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(22, 22, 54, 22);
+            vlg.spacing = 10f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+            var csf = panel.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var rib = Ribbon(panel.transform, d.name.ToUpperInvariant(), Vector2.zero, 256f, 68f);
+            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
+            rib.pivot = new Vector2(0.5f, 0.5f);
+            rib.anchoredPosition = new Vector2(0, 4f);
+
+            var closeX = UI.Img("close", panel.transform, "ui-btn-close-red");
+            closeX.type = UnityEngine.UI.Image.Type.Simple; closeX.preserveAspect = true;
+            closeX.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(closeX.rectTransform, new Vector2(1f, 1f), new Vector2(8f, 8f), new Vector2(40f, 40f), new Vector2(1f, 1f));
+            var closeBtn = closeX.gameObject.AddComponent<UnityEngine.UI.Button>();
+            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.onClick.AddListener(() =>
+            {
+                AudioMan.I.Sfx("tap", 0.5f);
+                if (Services.Analytics != null) Services.Analytics.Event("offer_close", new Dictionary<string, object> { { "id", d.id }, { "trigger", trigger } });
+                if (offerModal != null) { Destroy(offerModal.gameObject); offerModal = null; }
+            });
+            var cIc = UI.Img("x", closeX.transform, "ui-ic-white-x");
+            cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
+            UI.Stretch(cIc.rectTransform, 10f, 10f, 10f, 10f);
+
+            int open = 0; foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) open++;
+            string summary = d.id == Iap.Piggy.id
+                ? "Break your full Piggy Bank for +" + SyncPiggyBank().ToString("N0") + " Coins!"
+                : (d.coins.ToString("N0") + " Coins" + (d.boosterEach > 0 && open > 0 ? " + " + d.boosterEach + "× each unlocked Booster" : ""));
+
+            var box = UI.Img("box", panel.transform, "ui-tip-warm");
+            box.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
+            var bt = UI.Txt("t", box.transform, summary, 14, C.Hex("#5E3808"), true, TextAnchor.MiddleCenter);
+            bt.font = UI.bodyBold; bt.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UI.Stretch(bt.rectTransform, 12f, 6f, 12f, 6f);
+
+            if (pick.kind == OfferKind.Timed && pick.secsLeft > 0)
+            {
+                var tm = UI.Txt("tm", panel.transform, "LIMITED TIME · " + FormatCountdown(pick.secsLeft), 13, C.Hex("#B53B08"), true, TextAnchor.MiddleCenter);
+                tm.font = UI.bodyBold; tm.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
+            }
+
+            var buy = UI.Btn("buyOffer", panel.transform, "ui-btn-green-rect", Store.Price(d.id), 20, () =>
+            {
+                if (offerModal != null) { Destroy(offerModal.gameObject); offerModal = null; }
+                RequestIapPurchase(d.id, d.name, summary);
+            }, Color.white, C.Hex("#135E24"));
+            buy.gameObject.AddComponent<LayoutElement>().preferredHeight = 54f;
+            if (buy.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text buyT) { buyT.font = UI.bodyBold; UI.Stretch(buyT.rectTransform, 8f, 8f, 8f, 4f); FitPrice(buyT); }
         }
 
         static string FormatCountdown(long secs)
@@ -553,6 +654,15 @@ namespace CityBlast
 
             // ---------------- SIDE RAIL BUTTONS (Removed duplicate TASKS / fake permanent red dot! Dynamic dot ONLY on unclaimed DAILY!) ----------------
             HomeSideSquare(col, "CHEST", "ic-chest", new Vector2(0, 0.60f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: OnChestTap, out _);
+            offerChipGo = HomeSideSquare(col, "OFFER", "ic-coin-stack", new Vector2(0, 0.36f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: true, onClick: () =>
+            {
+                var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
+                if (live.kind != OfferKind.Timed) { Refresh(); return; }
+                if (Services.Analytics != null) Services.Analytics.Event("offer_open", new Dictionary<string, object> { { "id", live.id }, { "from", "chip" } });
+                ShowOfferModal(live, "chip");
+            }, out _);
+            offerChipTimerTxt = offerChipGo.GetComponentInChildren<UnityEngine.UI.Text>();
+            offerChipGo.SetActive(false);
             var noAdsGo = HomeSideSquare(col, "NO ADS", "ui-ic-white-shield", new Vector2(0, 0.48f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: () =>
             {
                 RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all interstitial ads forever.\nRewarded bonuses stay free!");
@@ -613,6 +723,16 @@ namespace CityBlast
                 if (areaText != null) areaText.text = "AREA " + area + "  ·  " + inArea + "/10";
                 if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(Save.D.shop.foDay != DateTime.Now.ToString("yyyy-MM-dd"));
                 if (noAdsGo != null) noAdsGo.SetActive(Save.D.level >= MockAds.InterstitialFromLevel - 1 && !Save.D.shop.noAds);
+                if (offerChipGo != null)
+                {
+                    var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
+                    bool showChip = live.kind == OfferKind.Timed && live.secsLeft > 0;
+                    offerChipGo.SetActive(showChip);
+                    liveOfferId = showChip ? live.id : null;
+                    liveOfferSecs = showChip ? live.secsLeft : 0;
+                    liveOfferRefT = Time.realtimeSinceStartup;
+                    if (showChip && offerChipTimerTxt != null) offerChipTimerTxt.text = FormatCountdown(liveOfferSecs);
+                }
                 var li = App.I.Info(Save.D.level);
                 bool isBoss = li != null && li.boss;
                 bool isHard = li != null && li.hard && !isBoss;
@@ -1230,35 +1350,42 @@ namespace CityBlast
             foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) unlockedBoosterCount++;
             if (Services.Analytics != null) Services.Analytics.Event("shop_view", new Dictionary<string, object> { { "level", Save.D.level + 1 }, { "coins", Save.D.coins }, { "boosters_open", unlockedBoosterCount } });
 
-            // 1b) STARTER PACK ($2.99, Lv.10+, 48h real timer, one-time)
-            long starterRem = EnsureStarterDeadline();
-            if (!Save.D.shop.starter && Save.D.level >= Iap.Starter.fromLevel - 1 && starterRem > 0)
+            // 1b) ACTIVE TIMED OFFER (U-132: Starter after L9, Builder Offer after L20, Master Offer after L30 — 48 h real timer)
+            var shopOffer = OfferTiming.Open(ref Save.D.shop.offer, OfferNow(false));
+            Save.Write();
+            if (shopOffer.kind == OfferKind.Timed && shopOffer.secsLeft > 0)
             {
-                string stSummary = Iap.Starter.coins.ToString("N0") + " Coins" + (unlockedBoosterCount > 0 ? " + " + Iap.Starter.boosterEach + "× each unlocked Booster" : "");
-                var stCard = UI.Img("iap_starter", content, "ui-card-shop-gold");
-                stCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 112f;
-                var stIn = UI.Node("inner", stCard.transform); UI.Stretch(stIn, 14f, 12f, 14f, 12f);
+                var od = Iap.Get(shopOffer.id);
+                if (od != null)
+                {
+                    if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", od.id }, { "trigger", "shop" }, { "level", Save.D.level + 1 }, { "secs_left", shopOffer.secsLeft } });
+                    shopOfferSecs = shopOffer.secsLeft; shopOfferRefT = Time.realtimeSinceStartup;
+                    string stSummary = od.coins.ToString("N0") + " Coins" + (od.boosterEach > 0 && unlockedBoosterCount > 0 ? " + " + od.boosterEach + "× each unlocked Booster" : "");
+                    var stCard = UI.Img("iap_" + od.id, content, "ui-card-shop-gold");
+                    stCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 112f;
+                    var stIn = UI.Node("inner", stCard.transform); UI.Stretch(stIn, 14f, 12f, 14f, 12f);
 
-                var stTile = UI.Img("tile", stIn, "ui-tile-gold");
-                UI.Place(stTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(68, 68), new Vector2(0, 0.5f));
-                var stIc1 = UI.Img("c", stTile.transform, "ic-coin-stack"); stIc1.type = UnityEngine.UI.Image.Type.Simple; stIc1.preserveAspect = true; stIc1.raycastTarget = false;
-                UI.Place(stIc1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-8, -6), new Vector2(44, 44));
-                var stIc2 = UI.Img("b", stTile.transform, "ic-ball"); stIc2.type = UnityEngine.UI.Image.Type.Simple; stIc2.preserveAspect = true; stIc2.raycastTarget = false;
-                UI.Place(stIc2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, 12), new Vector2(32, 32));
+                    var stTile = UI.Img("tile", stIn, "ui-tile-gold");
+                    UI.Place(stTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(68, 68), new Vector2(0, 0.5f));
+                    var stIc1 = UI.Img("c", stTile.transform, "ic-coin-stack"); stIc1.type = UnityEngine.UI.Image.Type.Simple; stIc1.preserveAspect = true; stIc1.raycastTarget = false;
+                    UI.Place(stIc1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-8, -6), new Vector2(44, 44));
+                    var stIc2 = UI.Img("b", stTile.transform, "ic-ball"); stIc2.type = UnityEngine.UI.Image.Type.Simple; stIc2.preserveAspect = true; stIc2.raycastTarget = false;
+                    UI.Place(stIc2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(14, 12), new Vector2(32, 32));
 
-                var stInfo = UI.Node("info", stIn); UI.Stretch(stInfo, 78f, 4f, 112f, 4f);
-                var stV = stInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-                stV.spacing = 3f; stV.childAlignment = TextAnchor.MiddleLeft;
-                stV.childControlWidth = true; stV.childControlHeight = true; stV.childForceExpandWidth = true; stV.childForceExpandHeight = false;
-                var stTitle = UI.Txt("nm", stInfo, "STARTER PACK", 16, C.Ink, true, TextAnchor.MiddleLeft); stTitle.font = UI.bodyBold; stTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                var stDesc = UI.Txt("ln", stInfo, stSummary, 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); stDesc.font = UI.bodyBold; stDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
-                var stTimerPill = UI.Img("timerPill", stInfo, "ui-pill-dark-trans");
-                var stTpLe = stTimerPill.gameObject.AddComponent<LayoutElement>(); stTpLe.preferredHeight = 20f; stTpLe.preferredWidth = 112f;
-                starterTimerTxt = UI.Txt("tm", stTimerPill.transform, "ENDS " + FormatCountdown(starterRem), 11, C.Gold, true, TextAnchor.MiddleCenter);
-                starterTimerTxt.font = UI.bodyBold; UI.Stretch(starterTimerTxt.rectTransform, 6f, 1f, 6f, 1f);
+                    var stInfo = UI.Node("info", stIn); UI.Stretch(stInfo, 78f, 4f, 112f, 4f);
+                    var stV = stInfo.gameObject.AddComponent<VerticalLayoutGroup>();
+                    stV.spacing = 3f; stV.childAlignment = TextAnchor.MiddleLeft;
+                    stV.childControlWidth = true; stV.childControlHeight = true; stV.childForceExpandWidth = true; stV.childForceExpandHeight = false;
+                    var stTitle = UI.Txt("nm", stInfo, od.name.ToUpperInvariant(), 16, C.Ink, true, TextAnchor.MiddleLeft); stTitle.font = UI.bodyBold; stTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
+                    var stDesc = UI.Txt("ln", stInfo, stSummary, 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); stDesc.font = UI.bodyBold; stDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                    var stTimerPill = UI.Img("timerPill", stInfo, "ui-pill-dark-trans");
+                    var stTpLe = stTimerPill.gameObject.AddComponent<LayoutElement>(); stTpLe.preferredHeight = 20f; stTpLe.preferredWidth = 112f;
+                    starterTimerTxt = UI.Txt("tm", stTimerPill.transform, "ENDS " + FormatCountdown(shopOfferSecs), 11, C.Gold, true, TextAnchor.MiddleCenter);
+                    starterTimerTxt.font = UI.bodyBold; UI.Stretch(starterTimerTxt.rectTransform, 6f, 1f, 6f, 1f);
 
-                ShopBadge(stCard.transform, "LIMITED 48H");
-                ShopPriceButton(stIn, "buyStarter", Store.Price(Iap.Starter.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(Iap.Starter.id, "Starter Pack", stSummary));
+                    ShopBadge(stCard.transform, "LIMITED 48H");
+                    ShopPriceButton(stIn, "buy_" + od.id, Store.Price(od.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(od.id, od.name, stSummary));
+                }
             }
 
             // 1c) REMOVE ADS ($7.99 Non-Consumable)
@@ -1659,10 +1786,15 @@ namespace CityBlast
         {
             if (shopCoins != null && shop != null && shop.gameObject.activeSelf) shopCoins.text = Save.D.coins.ToString("N0");
             if (mapCoins != null && map != null && map.gameObject.activeSelf) mapCoins.text = Save.D.coins.ToString("N0");
-            if (starterTimerTxt != null && shop != null && shop.gameObject.activeSelf && Save.D.shop.starterT > 0)
+            if (starterTimerTxt != null && shop != null && shop.gameObject.activeSelf && shopOfferSecs > 0)
             {
-                long rem = Save.D.shop.starterT - DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                long rem = shopOfferSecs - (long)(Time.realtimeSinceStartup - shopOfferRefT);
                 starterTimerTxt.text = rem > 0 ? ("ENDS " + FormatCountdown(rem)) : "ENDED";
+            }
+            if (offerChipTimerTxt != null && offerChipGo != null && offerChipGo.activeSelf && liveOfferSecs > 0)
+            {
+                long rem = liveOfferSecs - (long)(Time.realtimeSinceStartup - liveOfferRefT);
+                offerChipTimerTxt.text = rem > 0 ? FormatCountdown(rem) : "ENDED";
             }
         }
     }
