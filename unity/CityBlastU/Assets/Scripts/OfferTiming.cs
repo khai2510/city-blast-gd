@@ -19,12 +19,12 @@ namespace CityBlast
         // each one once in a player's life, in this order; the next waits until the one before is bought or has ended
         public static readonly TimedOfferDef[] Timed =
         {
-            new TimedOfferDef { id = "starter",    afterLevel = 9,  hours = Economy.StarterHours },
-            new TimedOfferDef { id = "progress_1", afterLevel = 20, hours = Economy.ProgressHours },
-            new TimedOfferDef { id = "progress_2", afterLevel = 30, hours = Economy.ProgressHours },
+            new TimedOfferDef { id = Iap.Starter.id,   afterLevel = Iap.Starter.fromLevel - 1,   hours = Iap.Starter.hours },
+            new TimedOfferDef { id = Iap.Progress1.id, afterLevel = Iap.Progress1.fromLevel - 1, hours = Iap.Progress1.hours },
+            new TimedOfferDef { id = Iap.Progress2.id, afterLevel = Iap.Progress2.fromLevel - 1, hours = Iap.Progress2.hours },
         };
-        public const string Piggy = "piggy_bank";
-        public static readonly string[] RescuePages = { "rescue_pack", "rescue_mega" };   // Lose card, page 1 and 2
+        public static readonly string Piggy = Iap.Piggy.id;
+        public static readonly string[] RescuePages = { Iap.RescuePack.id, Iap.RescueMega.id };   // Lose card, page 1 and 2
     }
 
     // ends = 0: never started. popped = its card has opened by itself. done = bought or ended, for good

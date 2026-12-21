@@ -165,7 +165,11 @@ namespace CityBlast
             hl.childControlWidth = true; hl.childControlHeight = true;
             hl.childForceExpandWidth = true; hl.childForceExpandHeight = true;
 
-            var cancelBtn = UI.Btn("cancel", row, "ui-pill-ice", "CANCEL", 16, () => UnityEngine.Object.Destroy(m.gameObject), C.Ink, Color.clear);
+            var cancelBtn = UI.Btn("cancel", row, "ui-pill-ice", "CANCEL", 16, () =>
+            {
+                if (Services.Analytics != null) Services.Analytics.Event("iap_cancel", new Dictionary<string, object> { { "sku", sku }, { "id", internalId }, { "usd", usd }, { "mock", true }, { "level", Save.D.level + 1 }, { "coins", Save.D.coins } });
+                UnityEngine.Object.Destroy(m.gameObject);
+            }, C.Ink, Color.clear);
             if (cancelBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text ct) ct.font = UI.bodyBold;
 
             var buyBtn = UI.Btn("simBuy", row, "ui-btn-green-rect", "SIMULATE BUY", 16, () =>
@@ -445,9 +449,11 @@ namespace CityBlast
                 pgT.font = UI.bodyBold; UI.Stretch(pgT.rectTransform, 8f, 1f, 8f, 1f);
             }
             // U-133: Win Streak Chest (3 / 5 / 7) opened on this first-try win
+            RectTransform streakChestRt = null;
             if (streakChestStep > 0 && streakChestCoins > 0)
             {
                 var scRow = UI.Img("streakChest", card.transform, "ui-pill-hud-hard");
+                streakChestRt = scRow.rectTransform;
                 scRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
                 var scT = UI.Txt("t", scRow.transform, streakChestStep + "-WIN STREAK CHEST  +" + streakChestCoins + " COINS!", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 2.0f);
                 scT.font = UI.bodyBold; UI.Stretch(scT.rectTransform, 8f, 1f, 8f, 1f);
@@ -571,7 +577,7 @@ namespace CityBlast
                 p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, claimWrap, (RectTransform)nextBtn.transform,
                 cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet,
                 chestOpen, chestPay, chestIc.rectTransform, chestReplay || chestTo < 1 ? null : notchImgs[chestTo - 1].rectTransform, setChest,
-                craneL.rectTransform, craneR.rectTransform, isHard, isBoss, () => skipAnim));
+                craneL.rectTransform, craneR.rectTransform, isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt));
             return r;
         }
 
@@ -639,7 +645,8 @@ namespace CityBlast
             RectTransform walletRt, Action<int> addShownWallet,
             bool chestOpen, int chestPay, RectTransform chestRt,
             RectTransform newNotch, Action<bool> setChest,
-            RectTransform craneL, RectTransform craneR, bool isHard, bool isBoss, Func<bool> isSkip)
+            RectTransform craneL, RectTransform craneR, bool isHard, bool isBoss, Func<bool> isSkip,
+            int streakChestCoins = 0, RectTransform streakChestRt = null)
         {
             // Phase 1 (<= 0.78 s, skippable on tap): Per-letter "CLEARED!" slam + squash/stretch -> glide up!
             if (headerRt != null && headerCg != null && !Save.D.rm && (isSkip == null || !isSkip()))
@@ -719,7 +726,7 @@ namespace CityBlast
                 if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one;
                 if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one;
                 if (cn != null) cn.text = "+" + (getDisplayedTotal != null ? getDisplayedTotal() : totalCoins);
-                addShownWallet?.Invoke(totalCoins + chestPay);
+                addShownWallet?.Invoke(totalCoins + chestPay + streakChestCoins);
                 if (setChest != null) setChest(true);
                 yield break;
             }
@@ -759,6 +766,14 @@ namespace CityBlast
                 if (AudioMan.I != null) AudioMan.I.Sfx("coin", 0.9f);
                 FlyCoinsDelta(r, chestRt, walletRt, chestPay, addShownWallet, 8, 0.05f);
             }
+            if (streakChestCoins > 0)
+            {
+                yield return new WaitForSecondsRealtime(chestOpen && chestPay > 0 ? 0.36f : (Save.D.rm ? 0.40f : 0.68f));
+                if (r == null) yield break;
+                if (streakChestRt != null) UI.Bump(streakChestRt, 1.18f, 0.24f);
+                if (AudioMan.I != null) AudioMan.I.Sfx("coin", 0.9f);
+                FlyCoinsDelta(r, streakChestRt ?? cardRt, walletRt, streakChestCoins, addShownWallet, 6, 0.04f);
+            }
         }
 
         // Compatibility stub if Stamp is ever referenced directly
@@ -772,7 +787,7 @@ namespace CityBlast
         // ---------------------------------------------------------------- U-102 Steps (1)/(2)/(3): Lose / OOPS! / Live Fail Offer + Booster Strip
         public class LoseCard { public RectTransform r; public UnityEngine.UI.Button rescue; public Action refresh; }
 
-        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null)
+        public static LoseCard Lose(int levelN, float pct, string reason, string ftip, bool canRescue, bool replayBeaten, Action onRescue, Action onRetry, Action onSkip, Action onHome, Action onRetryNet = null, Action onDecline = null, string streakLine = null, string[] rescuePackIds = null, Action onRescueAd = null)
         {
             var lc = new LoseCard();
             bool isOops = !string.IsNullOrEmpty(reason) && reason.IndexOf("OOPS", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -810,9 +825,18 @@ namespace CityBlast
             };
             Action refreshRescueSlot = null;
             Action renderBstStrip = null;
+            bool inStep2 = false, step2PlayOn = false;
+            int lastWalletCoins = Save.D.coins;
+            Action noteWalletChange = () =>
+            {
+                if (Save.D.coins == lastWalletCoins) return;
+                lastWalletCoins = Save.D.coins;
+                if (inStep2 && !isOops && canRescue && Save.D.coins >= Economy.RescueCost) step2PlayOn = true;
+            };
             lc.refresh = () =>
             {
                 if (r == null) return;
+                noteWalletChange();
                 loseShownCoins = Save.D.coins;
                 if (loseCoinTxt != null) loseCoinTxt.text = loseShownCoins.ToString("N0");
                 refreshRescueSlot?.Invoke();
@@ -820,10 +844,12 @@ namespace CityBlast
             };
             Action openQuickCoins = () =>
             {
-                var p = Iap.Coins[0];   // Mini Coin Pack $1.99 = 1,000 coins (covers 900-coin Rescue!)
-                BuyInline(r, p.id, p.name, "+" + p.coins.ToString("N0") + " Coins (enough for +" + Economy.RescueTnt(levelN) + " TNT Rescue!)", () =>
+                var p = Iap.Coins[0];   // Mini Coin Pack $1.99 = 1,000 coins
+                string quickDesc = "+" + p.coins.ToString("N0") + " Coins" + (!isOops && canRescue ? " (enough for +" + Economy.RescueTnt(levelN) + " TNT Rescue!)" : "");
+                BuyInline(r, p.id, p.name, quickDesc, () =>
                 {
                     if (r == null) return;   // the card is gone: the coins are in the wallet
+                    noteWalletChange();
                     UI.Toast("+" + p.coins.ToString("N0") + " Coins added");
                     FlyCoinsDelta(r, loseCardRt ?? top, loseCoinRt, p.coins, addLoseCoins, 6, 0.02f);
                     refreshRescueSlot?.Invoke();
@@ -984,9 +1010,18 @@ namespace CityBlast
                 }
             }
 
-            // U-117c: Step 1 ("Continue?") vs Step 2 ("Try Again") containers
-            bool hasInitialStep1 = !isOops && canRescue && (Save.D.coins >= Economy.RescueCost || (levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable()) || (Store.CanSell && (rescuePackIds == null || rescuePackIds.Length > 0)));
-            bool inStep2 = !hasInitialStep1;
+            // U-117c / U-147.3: Step 1 ("Continue?") vs Step 2 ("Try Again") containers
+            string[] activeOfferIds = rescuePackIds != null ? rescuePackIds : new[] { Iap.FailOffer.id };
+            int rescueSeq0 = Store.RescueDeliverySeq;
+            Func<bool> rescueOfferHidden = () =>
+            {
+                if (Store.RescueDeliverySeq != rescueSeq0) return true;
+                if (Store.IsWaiting(Iap.FailOffer.id)) return true;
+                for (int i = 0; i < activeOfferIds.Length; i++) if (Store.IsWaiting(activeOfferIds[i])) return true;
+                return false;
+            };
+            bool hasInitialStep1 = !isOops && canRescue && (Save.D.coins >= Economy.RescueCost || (levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable()) || (Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden()));
+            inStep2 = !hasInitialStep1;
 
             // Optional U-133 streak keep reminder (shown in Step 1 only while continue is available)
             UnityEngine.UI.Text streakTxt = null;
@@ -1019,7 +1054,7 @@ namespace CityBlast
             s2Vlg.childForceExpandHeight = false;
 
             bool rvRescueBusy = false;
-            string[] activeOfferIds = rescuePackIds != null ? rescuePackIds : new[] { Iap.FailOffer.id };
+            var shownOfferIds = new HashSet<string>();   // U-147.11: fire offer_show at most once per viewed offer per card open
 
             Action syncStepUi = null;
             refreshRescueSlot = () =>
@@ -1031,18 +1066,19 @@ namespace CityBlast
                 bool afford = Save.D.coins >= Economy.RescueCost;
                 int addTnt = Economy.RescueTnt(levelN);
                 bool showFreeRv = levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable();
-                bool showOffer = Store.CanSell && activeOfferIds.Length > 0;
+                bool showOffer = Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden();
                 bool canShowStep1 = !inStep2 && !isOops && canRescue && (afford || showFreeRv || showOffer);
                 if (!canShowStep1) inStep2 = true;
+                bool showStep2PlayOn = inStep2 && step2PlayOn && !isOops && canRescue && afford;
 
-                rbWrap.gameObject.SetActive(!inStep2);
+                rbWrap.gameObject.SetActive(!inStep2 || showStep2PlayOn);
                 offerBanner.gameObject.SetActive(!inStep2 && showOffer);
                 if (streakTxt != null) streakTxt.gameObject.SetActive(!inStep2);
                 closeXBg.gameObject.SetActive(!inStep2);
                 step2Group.gameObject.SetActive(inStep2);
                 ribTxt.text = inStep2 ? step2Title : "CONTINUE?";
 
-                if (inStep2) { lc.rescue = null; return; }
+                if (inStep2 && !showStep2PlayOn) { lc.rescue = null; return; }
 
                 Action<float, float, string, Color> buildFreeRvBtn = (yTop, width, spriteName, olCol) =>
                 {
@@ -1055,12 +1091,18 @@ namespace CityBlast
                             rvRescueBusy = false;
                             if (r == null) return;
                             if (!ok) { UI.Toast("Watch full ad for +" + addTnt + " Free TNT"); return; }
-                            if (onRescue == null) return;
-                            // Game.Rescue() deducts Economy.RescueCost; credit exact RescueCost so net coin delta = 0!
-                            Save.D.coins += Economy.RescueCost;
-                            Save.Write();
-                            if (Hud.I != null) Hud.I.Hide(false);
-                            onRescue.Invoke();
+                            if (onRescueAd != null)
+                            {
+                                if (Hud.I != null) Hud.I.Hide(false);
+                                onRescueAd.Invoke();
+                            }
+                            else if (onRescue != null)
+                            {
+                                Save.D.coins += Economy.RescueCost;
+                                Save.Write();
+                                if (Hud.I != null) Hud.I.Hide(false);
+                                onRescue.Invoke();
+                            }
                         });
                     });
                     UI.Place((RectTransform)rvBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, yTop), new Vector2(width, 54f), new Vector2(0.5f, 1f));
@@ -1129,7 +1171,7 @@ namespace CityBlast
                 }
 
                 // Separate illustrated Special Offer IAP Banner below the card (U-117c; supports 1 or 2 paged offers for U-132)
-                if (showOffer)
+                if (showOffer && !inStep2)
                 {
                     offerPage = Mathf.Clamp(offerPage, 0, activeOfferIds.Length - 1);
                     var fo = Iap.Get(activeOfferIds[offerPage]) ?? Iap.FailOffer;
@@ -1139,8 +1181,11 @@ namespace CityBlast
                         + (fo.ball > 0 && ballOk ? " + " + fo.ball + " Ball" : "")
                         + (fo.boosterEach > 0 ? " + " + fo.boosterEach + "× Boosters" : "");
                     string priceStr = Store.Price(fo.id);
-                    Economy.TrackOfferView(fo.id, "lose", levelN);
-                    if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", fo.id }, { "trigger", "lose" }, { "level", levelN }, { "pct", pct } });
+                    if (shownOfferIds.Add(fo.id))
+                    {
+                        Economy.TrackOfferView(fo.id, "lose", levelN);
+                        if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", fo.id }, { "trigger", "lose" }, { "level", levelN }, { "pct", pct } });
+                    }
 
                     var bIn = UI.Node("bIn", offerBanner.transform); UI.Stretch(bIn, 12f, 10f, 12f, 10f);
                     var artTile = UI.Img("art", bIn, "ui-tile-gold"); artTile.raycastTarget = false;
@@ -1199,6 +1244,8 @@ namespace CityBlast
             {
                 AudioMan.I.Sfx("tap", 0.6f);
                 inStep2 = true;
+                step2PlayOn = false;
+                lastWalletCoins = Save.D.coins;
                 onDecline?.Invoke();
                 refreshRescueSlot?.Invoke();
             });
@@ -1657,7 +1704,8 @@ namespace CityBlast
             var buy = UI.Btn("buy", buyWrap, afford ? "ui-btn-green-rect" : "ui-btn-red-dim", null, 0, () =>
             {
                 if (Save.D.coins < b.packCost) return;
-                Save.D.coins -= b.packCost; Boosters.Add(b.key, b.packN); Save.Write();
+                Save.D.coins -= b.packCost; Boosters.Add(b.key, b.packN);
+                Economy.TrackCoins(-b.packCost, "getmore_" + b.key);
                 UI.Toast("+" + b.packN + " " + b.name); UnityEngine.Object.Destroy(r.gameObject); bought?.Invoke();
             });
             UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(226, 58));
@@ -1771,7 +1819,7 @@ namespace CityBlast
             UI.Stretch(closeIc.rectTransform, 11f, 11f, 11f, 11f);
 
             // U-96e / U-102 Step (3): Prominent Hard / Boss reward badge (+50 / +100 Coins) directly below ribbon!
-            int rewardCoins = boss ? 100 : 50;
+            int rewardCoins = boss ? Economy.WinCoinsBoss : Economy.WinCoinsHard;
             var rewPill = UI.Img("rewardBadge", card.transform, boss ? "ui-pill-hud-boss" : "ui-pill-hud-hard");
             rewPill.raycastTarget = false;
             UI.Place(rewPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -46f), new Vector2(184, 28), new Vector2(0.5f, 1f));
@@ -2316,12 +2364,12 @@ namespace CityBlast
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class MockAds
     {
-        public const int RewardedFromLevel = 5;
-        public const int InterstitialFromLevel = 15;
-        public const float SessionGraceSec = 120f;
-        public const float InterstitialCooldownSec = 90f;
-        public const float PostRewardedCooldownSec = 60f;
-        public const int WinsBetweenInterstitials = 2;
+        public const int RewardedFromLevel = Economy.RvFromLevel;
+        public const int InterstitialFromLevel = Economy.InterstitialFromLevel;
+        public const float SessionGraceSec = Economy.AdSessionGraceSec;
+        public const float InterstitialCooldownSec = Economy.AdInterstitialCooldownSec;
+        public const float PostRewardedCooldownSec = Economy.AdPostRewardedCooldownSec;
+        public const int WinsBetweenInterstitials = Economy.AdWinsBetweenInterstitials;
 
         static float sessionStart = -1f;
         static float lastIntTime = -999f;
@@ -2393,7 +2441,8 @@ namespace CityBlast
         {
             if (string.IsNullOrEmpty(boosterKey) || !RewardedAvailable()) return false;
             SyncCurrentRun();
-            return !freeBoosterUsed.Contains(boosterKey);
+            if (lastGameRef != null) return !lastGameRef.RvBoosterUsed;   // U-147.7: shared per-try cap (max 1 booster RV per try)
+            return freeBoosterUsed.Count == 0;
         }
 
         public static void MarkFreeBoosterClaimed(string boosterKey)
@@ -2401,6 +2450,7 @@ namespace CityBlast
             if (string.IsNullOrEmpty(boosterKey)) return;
             SyncCurrentRun();
             freeBoosterUsed.Add(boosterKey);
+            if (lastGameRef != null) lastGameRef.MarkRvBoosterUsed();
         }
 
         public static void ShowRewarded(string placement, string rewardDesc, Action<bool> done)

@@ -128,3 +128,115 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
 1. `monetization.md`: đối chiếu từng gói bán với Đối thủ A, bảng xu kiếm/tiêu L1–L30 (tính trực tiếp từ `L01–L30.json`), vị trí/tần suất IAA, kế hoạch test & ngưỡng đổi giá.
 2. `app-store-connect.md`: bảng 15 SKU chính (+ 1 SKU legacy) kèm Product ID, loại, giá USD/Apple Tier, mô tả EN, ảnh Review cần nộp, và hướng dẫn từng bước trên App Store Connect & Google Play Console.
 3. `luong-choi-doi-thu.md`: phân tích 7 luồng chơi của Đối thủ A (chuyển động, nhịp thời gian, chỗ học/chỗ tránh, danh sách animation ưu tiên cho City Blast).
+
+
+---
+
+# Phiên 2 — Sửa 14 lỗi rà độc lập ([U-147.1]..[U-147.14], chưa kiểm trong Unity)
+
+Tất cả 14 commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK` sau từng mục, **chưa kiểm trong Unity**.
+
+## [U-147.1] Đồng hồ khởi động iOS `CBBootSeconds()` tránh xung đột header Apple
+- Tạo `Assets/Plugins/iOS/CBClock.mm` (kèm `CBClock.mm.meta` đặt trong thư mục chỉ iOS theo mẫu `CBHaptics.mm`) xuất `extern "C" int64_t CBBootSeconds(void)` gọi `clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW) / 1000000000ULL`.
+- `Services.cs` (`GameClock.Boot`): đổi từ `[DllImport("__Internal")] clock_gettime_nsec_np(int)` sang `[DllImport("__Internal")] static extern long CBBootSeconds()`.
+- Cập nhật mẫu code và ghi chú trong `unity/docs/offers-wiring.md` §4.
+- **Cần kiểm trong Unity / Xcode:**
+  1. Kiểm Inspector của `Assets/Plugins/iOS/CBClock.mm` chỉ tick iOS (khớp `CBHaptics.mm`).
+  2. Build Xcode iOS (IL2CPP) không báo lỗi trùng khai báo `clock_gettime_nsec_np`; kiểm `GameClock.Now` tăng đúng khi đổi giờ máy trên iPhone thật.
+
+## [U-147.2] `Store.waiting` có thời điểm và tự hết hạn sau 24 h
+- `Save.cs`: thêm `[Serializable] public class PendingWait { public string id; public long t; }` và `ShopState.waitingAt` (giữ `waiting` cũ để migrate save cũ không mất dữ liệu).
+- `Store.cs`: thêm `WaitingExpirySec = 24 * 3600`, `PruneWaiting()` tự migrate `waiting` cũ sang `waitingAt` với thời điểm hiện tại, xoá các mục quá 24 h (hoặc kẹp nếu đồng hồ bị đẩy tới trước > 1 h). `Deliver` vẫn kiểm trùng qua `S.txn` (`#txn`), nên giao dịch về muộn sau 24 h vẫn trao đúng 1 lần.
+- **Cần kiểm trong Unity:**
+  1. Chạy `unity/tools/bench/iap.cs` → toàn bộ test đạt.
+  2. Thử save cũ chỉ có `shop.waiting: ["coins_1"]` (thiếu `waitingAt`) → load bình thường và được migrate.
+  3. Đặt `waitingAt[0].t = now - 90000` (25 h trước) → `Store.IsWaiting` trả `false`, cho mua lại; gọi `MockIAP.Flush()` giao muộn vẫn cộng quà đúng 1 lần.
+
+## [U-147.3] Thẻ thua ẩn banner gói cứu khi đang chờ duyệt hoặc vừa giao trong thẻ này
+- `Store.cs`: thêm `RescueDeliverySeq` (tăng mỗi khi giao gói có `d.tnt > 0`), gọi `App.I.WalletChanged()` khi `MarkWaiting` và khi `OnReject` xoá chờ.
+- `Overlays.cs` (`Lose`): lưu `rescueSeq0 = Store.RescueDeliverySeq` lúc mở thẻ; `rescueOfferHidden()` ẩn `offerBanner` nếu có bất kỳ gói cứu nào đang `Store.IsWaiting(...)` hoặc `Store.RescueDeliverySeq != rescueSeq0`.
+- **Cần kiểm trong Unity:**
+  1. Mở thẻ thua, mua `rescue_pack` ở chế độ `pending` → banner gói cứu lập tức ẩn (và nếu không đủ xu/RV thì chuyển sang bước 2).
+  2. Khi thẻ thua đang mở, gọi `MockIAP.Flush()` để giao muộn gói cứu → thẻ hiện nút `Play On 900`, banner gói cứu vẫn ẩn.
+
+## [U-147.4] Thẻ thua bước 2 hiện lại `Play On` khi ví đổi đủ 900 xu; sửa dòng mô tả mua xu nhanh
+- `Overlays.cs` (`Lose`):
+  - Theo dõi `lastWalletCoins` và `step2PlayOn`: nếu đang ở bước 2 mà số xu thay đổi (`lc.refresh()` hoặc sau khi mua gói xu nhanh) và `!isOops && canRescue && Save.D.coins >= 900` thì hiện lại `rbWrap` với nút xanh `Play On 900` (giữ nguyên ẩn nếu người chơi tự bấm ✕ từ bước 1 mà ví chưa đổi).
+  - Trong `openQuickCoins`: chỉ nối chuỗi `"(enough for +N TNT Rescue!)"` khi `!isOops && canRescue`; khi OOPS hoặc đã cứu 1 lần chỉ ghi `"+1,000 Coins"`.
+- **Cần kiểm trong Unity:**
+  1. Thua hết TNT với 700 xu (vào thẳng bước 2 hoặc bấm ✕) → bấm dấu `+` trên thanh xu mua Mini Coin Pack → thấy nút `Play On 900` hiện lại và bấm cứu được.
+  2. Thua OOPS (hoặc thua lần 2 sau khi đã cứu 1 lần) → bấm `+` trên thanh xu → hộp mua chỉ ghi `"+1,000 Coins"`, không ghi `"enough for +3 TNT Rescue!"`.
+
+## [U-147.5] `RewardedOnce` chờ 1.5 s thời gian thật khi đóng quảng cáo trước thưởng
+- `Services.cs` (`RewardedOnce`): thêm `GraceSec = 1.5f`. Khi `OnClosed()` tới trước `OnRewarded()`, chạy coroutine `WaitForSecondsRealtime(1.5f)` qua `UI.Run`; nếu `OnRewarded()` tới trong lúc chờ thì huỷ chờ và trả `true` ngay lập tức; quá 1.5 s mà chưa có thưởng mới trả `false`; cờ `sent` đảm bảo không bao giờ gọi `done` lần 2.
+- **Cần kiểm trong Unity:**
+  1. Gọi `OnClosed()` rồi gọi `OnRewarded()` sau 0.5 s (kể cả khi `Time.timeScale = 0`) → callback nhận `true` đúng 1 lần.
+  2. Gọi `OnClosed()` không gọi `OnRewarded()` → sau ~1.5 s thời gian thật callback nhận `false` đúng 1 lần; gọi `OnRewarded()` muộn ở giây thứ 2 không gọi lại callback.
+
+## [U-147.6] Lớp `UnityIapProvider` hoàn chỉnh cho Unity IAP 4.x (`UNITY_PURCHASING`)
+- **Giả định phiên bản Unity IAP:** **Unity IAP 4.x (`com.unity.purchasing` 4.9.x – 4.12.x)** — sử dụng `IDetailedStoreListener`, `StandardPurchasingModule`, `ConfigurationBuilder`, `IAppleExtensions.RegisterPurchaseDeferredListener`, `IGooglePlayConfiguration.SetDeferredPurchaseListener`, `IGooglePlayStoreExtensions.IsPurchasedProductDeferred(Product)` và `RestoreTransactions(Action<bool, string>)`. (Nếu sau này nâng lên Unity IAP 5.x dùng `StoreController` async thì cần đổi adapter theo API v5.) Không sửa `Packages/manifest.json`.
+- `App.cs` (`Awake`): dưới `#if UNITY_PURCHASING`, khi `Services.IAP is StubIAP` thì khởi tạo `new UnityIapProvider()`, gán `Services.IAP` (tự nối `Deliver`/`Reject`) và gọi `Initialize()`.
+- `Services.cs` (`UnityIapProvider`):
+  - Retry khởi tạo khi lỗi theo giãn cách `5 / 15 / 30 / 60 / 120 s` (`WaitForSecondsRealtime`), tránh chồng coroutine.
+  - Khi `OnInitialized` (tức `Ready == true`), gọi `Screens.I.WalletChanged()` và `App.I.WalletChanged()` để cập nhật ngay giá và thẻ Shop/Home/Lose.
+  - Android: đăng ký `IGooglePlayConfiguration.SetDeferredPurchaseListener` và kiểm `IGooglePlayStoreExtensions.IsPurchasedProductDeferred(prod)` trong `ProcessPurchase` → trả `Pending`, tuyệt đối không gọi `deliver` trước khi thanh toán hoàn tất.
+  - `OnPurchaseFailed`: chỉ log chi tiết thô SDK vào `Services.Log`, truyền thông báo thân thiện qua `PlayerFailMessage(reason)` (hoặc `null` để dùng câu mặc định của `Store.cs`), không bao giờ hiện chuỗi lỗi thô của SDK lên toast.
+- **Cần kiểm trong Unity (bản có cài `com.unity.purchasing` 4.12.x + define `UNITY_PURCHASING`):**
+  1. Khởi động lúc tắt mạng → xác nhận log retry sau 5 s, 15 s…; bật mạng lại → `OnInitialized` chạy, Shop/Home tự hiện giá địa phương.
+  2. Android test thẻ chậm (Slow test card, approves after a few minutes) → `ProcessPurchase` deferred không cộng xu/booster trước khi Google Play chốt thanh toán; sau khi chốt mới cộng đúng 1 lần.
+  3. Test giao dịch fail → toast không chứa thông báo thô của SDK.
+
+## [U-147.7] Đồng bộ nhãn chip `"▶+1"` và dùng chung cờ `rvBoosterUsed` với `GetMore`
+- `Game.cs`: thay toàn bộ các lời gọi `Hud.I.ChipState(...)` lẻ (Net toggle, arm/disarm, `NetUp`, `ArmNet`, `PrePaid`, `UseBoosterAt` Ball/Sky) bằng `RefreshChips()`; thêm `RvBoosterUsed` và `MarkRvBoosterUsed()`.
+- `Overlays.cs` (`MockAds.CanClaimFreeBooster` / `MarkFreeBoosterClaimed`): khi đang trong lượt chơi (`lastGameRef != null`), đọc và cập nhật chung `lastGameRef.RvBoosterUsed` (tối đa 1 quảng cáo booster mỗi lượt chơi chung cả chip lẫn `GetMore`).
+- **Cần kiểm trong Unity:**
+  1. Ở L9+ có 1 Ball: dùng xong 2 cú vung → chip Ball chuyển sang `"▶+1"`.
+  2. Xem RV từ chip `"▶+1"` → các chip booster 0 khác đổi thành `"+"`; bấm mở `GetMore` của booster khác → hiện `"Free +1 used this level"`, không hiện nút `"+1 FREE"`.
+  3. Ngược lại, xem `"+1 FREE"` trong `GetMore` (từ HUD hoặc thẻ thua bước 2) → mọi chip 0 trên HUD mất `"▶+1"`, không thể xem thêm RV booster nào nữa trong cùng lượt.
+
+## [U-147.8] Toast `"Rescue Pack added to your wallet"` khi rời thẻ thua mà gói cứu về
+- `Game.cs` (`LoseOpen`), `App.cs` (`LoseCardOpen`), `Store.cs` (`Deliver`): khi giao gói có `d.tnt > 0` mà thẻ thua đã đóng (`!App.I.LoseCardOpen`), hiện toast `"Rescue Pack added to your wallet"`.
+- **Cần kiểm trong Unity:**
+  1. Mở thẻ thua, mua `rescue_pack` ở chế độ `pending`, bấm Home rời thẻ thua, rồi gọi `MockIAP.Flush()` → thấy toast `"Rescue Pack added to your wallet"` và số xu đã cộng đủ `1000 + 900`.
+
+## [U-147.9] Thẻ thắng hiển thị đủ xu rương chuỗi thắng (40/60/100)
+- `Overlays.cs` (`Cleared` & `WinSequenceRoutine`): lưu `streakChestRt` của dòng rương chuỗi thắng và bay `streakChestCoins` lên `walletRt` (cộng `addShownWallet`), giúp số ví hiển thị khớp `Save.D.coins` (cả khi bật lẫn tắt Reduce Motion).
+- **Cần kiểm trong Unity:**
+  1. Thắng liền L6→L8 (mở rương chuỗi 3: +40 xu), L10 (mở cả rương 5 màn +100 và rương chuỗi 5 +60) → kiểm số ví trên thẻ thắng nhảy khớp đúng `Save.D.coins` sau khi xu bay xong.
+
+## [U-147.10] `Game.Win` chỉ gọi `Save.Write()` đúng 1 lần
+- `Screens.cs`: thêm tham số mặc định `SyncPiggyBank(bool write = true)`.
+- `Game.cs` (`Win`) và `Store.cs` (`Grant`): gọi `Screens.SyncPiggyBank(false)` để toàn bộ thay đổi thắng màn (level, xu, rương, heo đất, chuỗi thắng, điểm cao) lưu trong 1 lần `Save.Write()` duy nhất.
+- **Cần kiểm trong Unity:**
+  1. Đặt breakpoint/log ở `Save.Write()` khi thắng 1 màn mới → xác nhận chỉ ghi 1 lần duy nhất trong `Game.Win`.
+
+## [U-147.11] Sửa 4 lỗi analytics
+- `Game.cs` (`RescueAd` / `DoRescue(bool viaAd)`) + `Overlays.cs` (`Lose` thêm tham số tuỳ chọn `onRescueAd`): cứu bằng quảng cáo không cộng/trừ 900 xu giả và không bắn `coin_delta -900` (chỉ bắn `level_continue` kèm `via="ad"`).
+- `Store.cs` (`Grant` trả tổng xu cộng, `Deliver` gọi `Economy.TrackCoins(coinsAdded, "iap_" + d.id)`) + `Overlays.cs` (`GetMore` gọi `Economy.TrackCoins(-b.packCost, "getmore_" + b.key)`).
+- `Overlays.cs` (`Lose` dùng `HashSet<string> shownOfferIds`) + `Screens.cs` (`ShowShop` dùng `shopShownOfferId` & `shopWasOpen`): `offer_show` chỉ bắn 1 lần mỗi lần mở thẻ (và mỗi trang được xem ở thẻ thua), không bắn lặp khi `refresh` hoặc redraw Shop.
+- `Overlays.cs` (`ShowInlineMockIap`): nút `CANCEL` bắn `iap_cancel`.
+- **Cần kiểm trong Unity (Console bật Debug):**
+  1. Cứu bằng RV ở thẻ thua → Console có `level_continue ... via=ad`, KHÔNG có `coin_delta delta=-900`.
+  2. Mua gói xu / mua booster trong `GetMore` → Console có `coin_delta` tương ứng.
+  3. Mở thẻ thua, kích `WalletChanged` / mở `GetMore` rồi đóng → `offer_show` cho `rescue_pack` chỉ hiện 1 lần; lật sang trang 2 mới bắn 1 lần cho `rescue_mega`.
+  4. Bấm mua gói cứu hoặc `+` xu ở thẻ thua rồi bấm `CANCEL` → Console có `iap_cancel`.
+
+## [U-147.12] Trở lại từ nền làm mới chip/chấm đỏ; đồng hồ thẻ gói chạy
+- `App.cs` (`OnApplicationPause(false)`): sau `GameClock.Read(); Save.Write();` gọi `Screens.I.OnAppResume()`.
+- `Screens.cs`: lưu `offerModalTimerTxt` / `offerModalId` / `offerModalSecs` / `offerModalRefT` trong `ShowOfferModal`, cập nhật đếm ngược mỗi khung hình trong `LateUpdate()` (ẩn chip khi chạm 0), và làm mới `Refresh()` + Shop + thẻ gói đang mở trong `OnAppResume()`.
+- **Cần kiểm trong Unity / thiết bị:**
+  1. Mở thẻ gói Starter/Progress trên Home → quan sát đồng hồ `LIMITED TIME · HH:MM:SS` đếm ngược từng giây.
+  2. Đưa app xuống nền qua ngày mới hoặc qua hạn gói rồi mở lại → chấm đỏ quà ngày tự bật / chip đếm giờ tự cập nhật hoặc ẩn khi hết giờ.
+
+## [U-147.13] U-135(4): câu bật Net `"Net ready!"` và không báo `"Hit what still stands."` khi chưa nổ TNT
+- `Game.cs`: bật Net (`Chip("net")` và `ArmNet`) toast đúng `"Net ready!"`; `WaveEnd` chỉ toast `"Hit what still stands."` khi `stepDef == null && charges.Exists(c => c.fired)`.
+- **Cần kiểm trong Unity:**
+  1. Bật Net từ chip hoặc từ OOPS TRY AGAIN → toast ghi `"Net ready!"`.
+  2. Vào màn có Wrecking Ball, dùng Ball trước khi nổ quả TNT nào (chưa đủ 85 %) → hết sóng không hiện `"Hit what still stands."`.
+
+## [U-147.14] U-137: một bảng cấu hình duy nhất trong `Economy.cs`
+- `Economy.cs`: xoá các hằng số không ai đọc (`Config.IAP_READY`, `Config.ADS_READY`, `Economy.DailyCoins`, `Economy.BundleCost`); gom mốc quảng cáo và nhịp quảng cáo của `MockAds` (`RvFromLevel = 5`, `InterstitialFromLevel = 15`, `AdSessionGraceSec`, `AdInterstitialCooldownSec`, `AdPostRewardedCooldownSec`, `AdWinsBetweenInterstitials`) cùng mốc level/giờ của gói đếm giờ (`StarterAfterLevel = 9`, `Progress1AfterLevel = 20`, `Progress2AfterLevel = 30`, `TimedOfferHours = 48`) vào `Economy.cs`.
+- `OfferTiming.cs`, `Overlays.cs` (`MockAds`, `PreLevel`), `Screens.cs` (bỏ bản sao `PiggyPerLevel/Min/Cap`, badge `"LIMITED " + od.hours + "H"`), `Store.cs`, `Hud.cs` đều đọc trực tiếp từ `Economy` và `Iap`.
+- **Cần kiểm trong Unity:**
+  1. Đổi thử `Economy.TimedOfferHours` hoặc `Economy.RvFromLevel` → toàn bộ Shop, `OfferTiming`, `MockAds` tự đổi theo mà không cần sửa file thứ hai.
+  2. Chạy `IapCatalogExporter.ExportAndValidate()` và `iap.cs` → 0 lỗi.

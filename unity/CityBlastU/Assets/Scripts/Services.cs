@@ -2,6 +2,7 @@
 // Khai decides later). The facades follow the web's (src/main/shop.js): rewardedReady / showRewarded / showInterstitial,
 // purchase / restore, and the web's local event names.
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
@@ -61,36 +62,74 @@ namespace CityBlast
         public void Restore(Action<bool, List<string>> done) { Services.Log("restore (stub)"); done?.Invoke(false, null); }
     }
 
-    // U-129b / U-142: merges SDK "earned reward" + "ad closed" events into a single guaranteed-once done(bool rewarded) callback.
+    // U-129b / U-142 / U-147.5: merges SDK "earned reward" + "ad closed" events into a single guaranteed-once done(bool rewarded) callback.
     // Real ad SDK adapters (LevelPlay / MAX / AdMob) create one per ShowRewarded call so rewards never double-fire or fire before close.
+    // If OnClosed arrives before OnRewarded, waits GraceSec (1.5 s real time) for a late reward before emitting false.
     public sealed class RewardedOnce
     {
+        public const float GraceSec = 1.5f;
         Action<bool> done;
         bool rewarded, closed, sent;
+        Coroutine graceCo;
+
         public RewardedOnce(Action<bool> done) { this.done = done; }
-        public void OnRewarded() { rewarded = true; }
-        public void OnClosed() { closed = true; Flush(); }
-        public void OnFailed() { rewarded = false; closed = true; Flush(); }
-        void Flush()
+
+        public void OnRewarded()
         {
-            if (sent || !closed) return;
+            if (sent) return;
+            rewarded = true;
+            if (closed) Emit(true);
+        }
+
+        public void OnClosed()
+        {
+            if (sent || closed) return;
+            closed = true;
+            if (rewarded) { Emit(true); return; }
+            graceCo = UI.Run(WaitGrace());
+            if (graceCo == null) Emit(false);
+        }
+
+        public void OnFailed()
+        {
+            if (sent) return;
+            rewarded = false;
+            closed = true;
+            Emit(false);
+        }
+
+        IEnumerator WaitGrace()
+        {
+            yield return new WaitForSecondsRealtime(GraceSec);
+            graceCo = null;
+            Emit(rewarded);
+        }
+
+        void Emit(bool ok)
+        {
+            if (sent) return;
             sent = true;
+            if (graceCo != null) { UI.Stop(graceCo); graceCo = null; }
             var cb = done; done = null;
-            cb?.Invoke(rewarded);
+            cb?.Invoke(ok);
         }
     }
 
 #if UNITY_PURCHASING
-    // U-129b: ready-to-wire Unity IAP adapter (compiled only when com.unity.purchasing is added in a release build copy).
+    // U-129b / U-147.6: ready-to-wire Unity IAP 4.x adapter (com.unity.purchasing 4.9–4.12.x; compiled only when UNITY_PURCHASING is defined).
     // No keys or store secrets live in repo; product IDs come directly from Economy.Iap + Screens.StoreSku.
     public class UnityIapProvider : IIAP, UnityEngine.Purchasing.IDetailedStoreListener
     {
+        static readonly float[] RetryDelays = { 5f, 15f, 30f, 60f, 120f };
         UnityEngine.Purchasing.IStoreController ctrl;
         UnityEngine.Purchasing.IExtensionProvider ext;
         Func<string, string, bool> deliver;
         Action<string, string> reject;
         string activeSku;
         Action<BuyResult, string> activeDone;
+        bool initializing;
+        int retryAttempt;
+        Coroutine retryCo;
 
         public bool Ready { get { return ctrl != null; } }
         public Func<string, string, bool> Deliver { set { deliver = value; } }
@@ -98,10 +137,34 @@ namespace CityBlast
 
         public void Initialize()
         {
+            if (ctrl != null || initializing) return;
+            initializing = true;
+            if (retryCo != null) { UI.Stop(retryCo); retryCo = null; }
             var b = UnityEngine.Purchasing.ConfigurationBuilder.Instance(UnityEngine.Purchasing.StandardPurchasingModule.Instance());
             foreach (var d in Iap.All)
                 b.AddProduct(Screens.StoreSku(d.id), d.noAds ? UnityEngine.Purchasing.ProductType.NonConsumable : UnityEngine.Purchasing.ProductType.Consumable);
+#if UNITY_ANDROID
+            b.Configure<UnityEngine.Purchasing.IGooglePlayConfiguration>().SetDeferredPurchaseListener(p =>
+            {
+                if (p != null && p.definition.id == activeSku) CompleteCheckout(BuyResult.Pending, null);
+            });
+#endif
             UnityEngine.Purchasing.UnityPurchasing.Initialize(this, b);
+        }
+
+        void ScheduleRetry()
+        {
+            if (ctrl != null || initializing || retryCo != null) return;
+            float delay = RetryDelays[Mathf.Min(retryAttempt, RetryDelays.Length - 1)];
+            retryAttempt++;
+            retryCo = UI.Run(RetryAfter(delay));
+        }
+
+        IEnumerator RetryAfter(float delay)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+            retryCo = null;
+            if (ctrl == null) Initialize();
         }
 
         public string PriceLabel(string productId)
@@ -113,7 +176,7 @@ namespace CityBlast
 
         public void Purchase(string productId, Action<BuyResult, string> done)
         {
-            if (ctrl == null) { done?.Invoke(BuyResult.Fail, "Store not ready."); return; }
+            if (ctrl == null) { Initialize(); done?.Invoke(BuyResult.Fail, "Store not ready. Please try again later."); return; }
             activeSku = productId; activeDone = done;
             ctrl.InitiatePurchase(productId);
         }
@@ -140,6 +203,9 @@ namespace CityBlast
 
         public void OnInitialized(UnityEngine.Purchasing.IStoreController c, UnityEngine.Purchasing.IExtensionProvider e)
         {
+            initializing = false;
+            retryAttempt = 0;
+            if (retryCo != null) { UI.Stop(retryCo); retryCo = null; }
             ctrl = c; ext = e;
             Services.Log("unity_iap_ready:" + (c != null ? c.products.all.Length : 0));
 #if UNITY_IOS || UNITY_TVOS || UNITY_STANDALONE_OSX
@@ -148,15 +214,40 @@ namespace CityBlast
                 if (p != null && p.definition.id == activeSku) CompleteCheckout(BuyResult.Pending, null);
             });
 #endif
+            if (Screens.I != null) Screens.I.WalletChanged();
+            if (App.I != null) App.I.WalletChanged();
         }
 
-        public void OnInitializeFailed(UnityEngine.Purchasing.InitializationFailureReason error) { Services.Log("unity_iap_init_fail:" + error); }
-        public void OnInitializeFailed(UnityEngine.Purchasing.InitializationFailureReason error, string message) { Services.Log("unity_iap_init_fail:" + error + ":" + message); }
+        public void OnInitializeFailed(UnityEngine.Purchasing.InitializationFailureReason error)
+        {
+            initializing = false;
+            Services.Log("unity_iap_init_fail:" + error);
+            ScheduleRetry();
+        }
+        public void OnInitializeFailed(UnityEngine.Purchasing.InitializationFailureReason error, string message)
+        {
+            initializing = false;
+            Services.Log("unity_iap_init_fail:" + error + ":" + message);
+            ScheduleRetry();
+        }
 
         public UnityEngine.Purchasing.PurchaseProcessingResult ProcessPurchase(UnityEngine.Purchasing.PurchaseEventArgs args)
         {
-            string sku = args.purchasedProduct != null ? args.purchasedProduct.definition.id : "";
-            string txn = args.purchasedProduct != null ? args.purchasedProduct.transactionID : "";
+            var prod = args != null ? args.purchasedProduct : null;
+            string sku = prod != null ? prod.definition.id : "";
+            string txn = prod != null ? prod.transactionID : "";
+#if UNITY_ANDROID
+            if (prod != null && ext != null)
+            {
+                var gp = ext.GetExtension<UnityEngine.Purchasing.IGooglePlayStoreExtensions>();
+                if (gp != null && gp.IsPurchasedProductDeferred(prod))
+                {
+                    Services.Log("unity_iap_deferred:" + sku);
+                    if (sku == activeSku) CompleteCheckout(BuyResult.Pending, null);
+                    return UnityEngine.Purchasing.PurchaseProcessingResult.Pending;
+                }
+            }
+#endif
             bool ok = deliver != null && deliver(sku, txn);
             if (sku == activeSku) CompleteCheckout(BuyResult.Ok, null);
             return ok ? UnityEngine.Purchasing.PurchaseProcessingResult.Complete : UnityEngine.Purchasing.PurchaseProcessingResult.Pending;
@@ -171,10 +262,26 @@ namespace CityBlast
         {
             string sku = product != null ? product.definition.id : (desc != null ? desc.productId : "");
             var r = desc != null ? desc.reason : UnityEngine.Purchasing.PurchaseFailureReason.Unknown;
+            Services.Log("unity_iap_fail:" + sku + ":" + r + (desc != null && !string.IsNullOrEmpty(desc.message) ? ":" + desc.message : ""));
             if (sku == activeSku)
-                CompleteCheckout(r == UnityEngine.Purchasing.PurchaseFailureReason.UserCancelled ? BuyResult.Cancel : BuyResult.Fail, desc != null ? desc.message : null);
+                CompleteCheckout(r == UnityEngine.Purchasing.PurchaseFailureReason.UserCancelled ? BuyResult.Cancel : BuyResult.Fail, PlayerFailMessage(r));
             else if (!string.IsNullOrEmpty(sku))
                 reject?.Invoke(sku, r.ToString());
+        }
+
+        static string PlayerFailMessage(UnityEngine.Purchasing.PurchaseFailureReason r)
+        {
+            switch (r)
+            {
+                case UnityEngine.Purchasing.PurchaseFailureReason.PurchasingUnavailable:
+                    return "Purchases are disabled on this device.";
+                case UnityEngine.Purchasing.PurchaseFailureReason.ProductUnavailable:
+                    return "This item is currently unavailable.";
+                case UnityEngine.Purchasing.PurchaseFailureReason.PaymentDeclined:
+                    return "Payment was declined. You weren't charged.";
+                default:
+                    return null;
+            }
         }
 
         void CompleteCheckout(BuyResult res, string msg)
@@ -249,8 +356,8 @@ namespace CityBlast
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Now = 0; Day = 0; }
 #if UNITY_IOS && !UNITY_EDITOR
-        [DllImport("__Internal")] static extern ulong clock_gettime_nsec_np(int id);   // 4 = CLOCK_MONOTONIC_RAW, counts sleep
-        static long Boot() { return (long)(clock_gettime_nsec_np(4) / 1000000000UL); }
+        [DllImport("__Internal")] static extern long CBBootSeconds();   // Assets/Plugins/iOS/CBClock.mm (CLOCK_MONOTONIC_RAW)
+        static long Boot() { return CBBootSeconds(); }
 #elif UNITY_ANDROID && !UNITY_EDITOR
         static long Boot() { using (var c = new AndroidJavaClass("android.os.SystemClock")) return c.CallStatic<long>("elapsedRealtime") / 1000; }
 #else

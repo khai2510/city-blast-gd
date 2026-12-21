@@ -60,8 +60,8 @@ public static class GameClock
     public static long Now { get; private set; }
     public static int Day { get; private set; }
 #if UNITY_IOS && !UNITY_EDITOR
-    [DllImport("__Internal")] static extern ulong clock_gettime_nsec_np(int id);   // 4 = CLOCK_MONOTONIC_RAW, counts sleep
-    static long Boot() { return (long)(clock_gettime_nsec_np(4) / 1000000000UL); }
+    [DllImport("__Internal")] static extern long CBBootSeconds();   // Assets/Plugins/iOS/CBClock.mm (CLOCK_MONOTONIC_RAW)
+    static long Boot() { return CBBootSeconds(); }
 #elif UNITY_ANDROID && !UNITY_EDITOR
     static long Boot() { using (var c = new AndroidJavaClass("android.os.SystemClock")) return c.CallStatic<long>("elapsedRealtime") / 1000; }
 #else
@@ -77,7 +77,7 @@ public static class GameClock
 
 Gọi `GameClock.Read()`: sau `Save.Load`; khi app trở lại (`OnApplicationPause(false)`, rồi `Save.Write()`); đầu `ShowHome`, `ShowShop`,
 `Game.Win`; ngay trước khi nhận quà. Đồng hồ đếm ngược chạy từng giây thì trừ dần `secsLeft` bằng `Time.realtimeSinceStartup`.
-Không đọc `DateTime.Now` cho quà hoặc gói ở chỗ khác. `clock_gettime_nsec_np(4)` mới chạy thử trên macOS; **cần thử trên iPhone và Android thật**.
+Không đọc `DateTime.Now` cho quà hoặc gói ở chỗ khác. `CBBootSeconds()` (trong `Assets/Plugins/iOS/CBClock.mm`, gọi `clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)`) tránh xung đột kiểu `clockid_t` với header Apple khi build IL2CPP iOS; **cần thử trên iPhone và Android thật**.
 
 Chặn được: chỉnh giờ tới hoặc lùi khi máy vẫn bật. Không chặn hết: chỉnh giờ tới **rồi khởi động lại máy** được thêm 1 quà mỗi lần
 (trả giờ về thì bị khoá lại bấy nhiêu ngày, tối đa 7); đổi múi giờ mượn trước được 1 ngày. Chặn hẳn cần giờ từ server.

@@ -89,11 +89,24 @@ namespace CityBlast
             GameClock.Read();   // U-132 / U-133: guarded monotonic clock
             ApplyReduceMotion();
             Store.Init();   // U-129a: after Save.Load and QuietGrants: a purchase the last session left open may arrive from here on
+#if UNITY_PURCHASING
+            if (Services.IAP is StubIAP)
+            {
+                var u = new UnityIapProvider();
+                Services.IAP = u;   // auto-binds Store.Deliver & Store.Reject
+                u.Initialize();
+            }
+#endif
         }
 
         void OnApplicationPause(bool pause)
         {
-            if (!pause && Save.D != null) { GameClock.Read(); Save.Write(); }
+            if (!pause && Save.D != null)
+            {
+                GameClock.Read();
+                Save.Write();
+                if (Screens.I != null) Screens.I.OnAppResume();
+            }
         }
 
         GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
@@ -113,6 +126,7 @@ namespace CityBlast
         }
 
         public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a
+        public bool LoseCardOpen { get { return game != null && game.LoseOpen; } }   // U-147.8
 
         public LevelInfo Info(int idx) { return idx >= 0 && idx < levels.Count ? levels[idx] : null; }
 
