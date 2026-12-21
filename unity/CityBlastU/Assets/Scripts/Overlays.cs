@@ -260,8 +260,8 @@ namespace CityBlast
             // Twinkling celebration sparkles around the out-of-frame hero title
             var deco = UI.Node("celebrationDeco", heroHeader);
             UI.Stretch(deco);
-            Vector2[] starPos = { new Vector2(-138, 12), new Vector2(-72, 34), new Vector2(0, 42), new Vector2(74, 34), new Vector2(142, 10), new Vector2(-162, -18), new Vector2(162, -16) };
-            float[] starSz = { 26f, 20f, 24f, 22f, 26f, 18f, 18f };
+            Vector2[] starPos = { new Vector2(-150, 22), new Vector2(-114, 48), new Vector2(114, 48), new Vector2(150, 22), new Vector2(-168, -18), new Vector2(168, -18) };
+            float[] starSz = { 26f, 20f, 20f, 26f, 18f, 18f };
             for (int i = 0; i < starPos.Length; i++)
             {
                 var sp = UI.Img("sp" + i, deco, "fx-sparkle-4pt");
@@ -413,9 +413,9 @@ namespace CityBlast
 
             var claimWrap = UI.Node("claimWrap", footRow);
             claimWrap.sizeDelta = new Vector2(172, 68);
-            var claimGlow = UI.Img("claimGlow", claimWrap, "ui-glow-red-soft", new Color(1f, 0.96f, 0.72f, 0.78f));
+            var claimGlow = UI.Img("claimGlow", claimWrap, "ui-glow-red-soft", new Color(1f, 0.96f, 0.72f, 0.86f));
             claimGlow.type = UnityEngine.UI.Image.Type.Simple; claimGlow.raycastTarget = false;
-            UI.Place(claimGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210, 102));
+            UI.Place(claimGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(228, 116));
 
             UnityEngine.UI.Button claimBtn = null; UnityEngine.UI.Text c2t = null; UnityEngine.UI.Image claimImg = null;
             Action grant2x = () =>
@@ -1395,9 +1395,9 @@ namespace CityBlast
                 if (Boosters.Unlocked(b.key) && Boosters.Stock(b.key) > 0 && Save.D.Intro("pre_" + b.key).f == 0) { teach = b.key; break; }
             Action teachOff = () => { if (teach != null) { Save.D.Intro("pre_" + teach).f = 1; Save.Write(); teach = null; } };
 
-            // U-117b: Deep 74% dark scrim (brings overall image brightness V <= 0.35), rich dark gold-rimmed popup, chunky ~9% green PLAY button!
+            // U-117b: Deep 75% dark scrim (brings overall image brightness V <= 0.35), rich dark gold-rimmed popup, chunky ~9% green PLAY button!
             var r = UI.Full("prelevel", UI.root); r.SetAsLastSibling();
-            UI.Blocker(r, new Color(0.02f, 0.04f, 0.10f, 0.74f));
+            UI.Blocker(r, new Color(0.01f, 0.02f, 0.07f, 0.75f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
             var card = UI.Img("panel", col, boss ? "ui-panel-boss-gold" : "ui-panel-hard-gold");
             UI.Place(card.rectTransform, new Vector2(0.5f, 0.51f), Vector2.zero, new Vector2(338, 360));
@@ -1587,7 +1587,7 @@ namespace CityBlast
             if (Save.D != null && Save.D.rm)
             {
                 transform.localScale = Vector3.one;
-                if (glow != null) glow.color = new Color(1f, 0.96f, 0.72f, 0.68f);
+                if (glow != null) glow.color = new Color(1f, 0.96f, 0.72f, 0.78f);
                 if (sheen != null && sheen.gameObject.activeSelf) sheen.gameObject.SetActive(false);
                 return;
             }
@@ -1596,7 +1596,7 @@ namespace CityBlast
             transform.localScale = new Vector3(s, s, 1f);
             if (glow != null)
             {
-                float a = 0.48f + 0.44f * (0.5f + 0.5f * Mathf.Sin(t * 4.4f));
+                float a = 0.60f + 0.36f * (0.5f + 0.5f * Mathf.Sin(t * 4.4f));
                 glow.color = new Color(1f, 0.96f, 0.72f, a);
             }
             if (sheen != null)
