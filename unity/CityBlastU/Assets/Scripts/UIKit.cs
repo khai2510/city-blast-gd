@@ -225,7 +225,7 @@ namespace CityBlast
             if (fitter != null) { fitter.Refresh(); return; }
             float h = im.rectTransform.rect.height;
             if (h < 1f) h = im.rectTransform.sizeDelta.y;
-            if (h > 1f) im.pixelsPerUnitMultiplier = im.sprite.rect.height / h;
+            if (h > 1f) im.pixelsPerUnitMultiplier = im.sprite.rect.height / h * 100f / im.sprite.pixelsPerUnit;   // U-121b: 2x sprites are 200 ppu
         }
 
         // Framed 9-sliced panel that returns an inner content RectTransform padded safely inside the thick frame bezel
@@ -518,7 +518,7 @@ namespace CityBlast
             if (h < 1f) return;
             lastH = h;
             lastSpr = im.sprite;
-            im.pixelsPerUnitMultiplier = im.sprite.rect.height / h;
+            im.pixelsPerUnitMultiplier = im.sprite.rect.height / h * 100f / im.sprite.pixelsPerUnit;   // U-121b: 2x sprites are 200 ppu
         }
     }
 
