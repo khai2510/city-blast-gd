@@ -131,7 +131,7 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rib = Screens.Ribbon(panel.transform, "SANDBOX IAP", Vector2.zero, 250f, 70f);
+            var rib = Screens.Ribbon(panel.transform, Store.TestStore ? "TEST STORE · IAP" : "TEST · SANDBOX IAP", Vector2.zero, 266f, 70f);
             rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
             rib.pivot = new Vector2(0.5f, 0.5f);
@@ -2084,10 +2084,12 @@ namespace CityBlast
                         lastRvTime = Time.realtimeSinceStartup;
                         Services.Log("rv_complete:" + placement);
                         Services.Analytics.Event("ad_rv_complete", new Dictionary<string, object> { { "placement", placement }, { "mock", false } });
+                        Services.Analytics.Event("ad_rv_reward", new Dictionary<string, object> { { "placement", placement }, { "mock", false } });
                     }
                     else
                     {
                         Services.Log("rv_cancel:" + placement);
+                        Services.Analytics.Event("ad_rv_cancel", new Dictionary<string, object> { { "placement", placement }, { "mock", false } });
                     }
                     done?.Invoke(ok);
                 });
@@ -2118,7 +2120,7 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rib = Screens.Ribbon(panel.transform, "SANDBOX AD", Vector2.zero, 240f, 68f);
+            var rib = Screens.Ribbon(panel.transform, Store.TestStore ? "TEST STORE · AD" : "TEST · SANDBOX AD", Vector2.zero, 260f, 68f);
             rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
             rib.pivot = new Vector2(0.5f, 0.5f);
@@ -2168,7 +2170,7 @@ namespace CityBlast
             var skipBtn = UI.Btn("skipAd", row, "ui-pill-ice", "SKIP", 16, () =>
             {
                 Services.Log("rv_mock_skip:" + placement);
-                Services.Analytics.Event("ad_rv_skip", new Dictionary<string, object> { { "placement", placement }, { "mock", true } });
+                Services.Analytics.Event("ad_rv_cancel", new Dictionary<string, object> { { "placement", placement }, { "mock", true } });
                 UnityEngine.Object.Destroy(m.gameObject);
                 done?.Invoke(false);
             }, C.Ink, Color.clear);
@@ -2179,6 +2181,7 @@ namespace CityBlast
                 lastRvTime = Time.realtimeSinceStartup;
                 Services.Log("rv_mock_ok:" + placement);
                 Services.Analytics.Event("ad_rv_complete", new Dictionary<string, object> { { "placement", placement }, { "mock", true } });
+                Services.Analytics.Event("ad_rv_reward", new Dictionary<string, object> { { "placement", placement }, { "mock", true } });
                 UnityEngine.Object.Destroy(m.gameObject);
                 done?.Invoke(true);
             }, Color.white, C.Hex("#135E24"));
@@ -2273,7 +2276,7 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rib = Screens.Ribbon(panel.transform, "SANDBOX AD", Vector2.zero, 240f, 68f);
+            var rib = Screens.Ribbon(panel.transform, Store.TestStore ? "TEST STORE · AD" : "TEST · SANDBOX AD", Vector2.zero, 260f, 68f);
             rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
             rib.pivot = new Vector2(0.5f, 0.5f);

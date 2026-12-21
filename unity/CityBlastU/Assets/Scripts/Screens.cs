@@ -1607,7 +1607,7 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rib = Ribbon(panel.transform, "SANDBOX IAP", Vector2.zero, 236f, 66f);
+            var rib = Ribbon(panel.transform, Store.TestStore ? "TEST STORE · IAP" : "TEST · SANDBOX IAP", Vector2.zero, 256f, 66f);
             rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
             rib.pivot = new Vector2(0.5f, 0.5f);
@@ -1637,7 +1637,7 @@ namespace CityBlast
             rh.spacing = 10f; rh.childControlWidth = true; rh.childControlHeight = true;
             rh.childForceExpandWidth = true; rh.childForceExpandHeight = true;
 
-            var cancel = UI.Btn("cancel", row, "ui-pill-ice", "CANCEL", 16, () => { if (iapModal != null) { iapModal.name = "_oldIap"; iapModal.gameObject.SetActive(false); Destroy(iapModal.gameObject); iapModal = null; } }, C.Ink, Color.clear);
+            var cancel = UI.Btn("cancel", row, "ui-pill-ice", "CANCEL", 16, () => { Services.Analytics.Event("iap_cancel", new Dictionary<string, object> { { "sku", sku }, { "usd", usd }, { "mock", true } }); if (iapModal != null) { iapModal.name = "_oldIap"; iapModal.gameObject.SetActive(false); Destroy(iapModal.gameObject); iapModal = null; } }, C.Ink, Color.clear);
             if (cancel.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text ct) ct.font = UI.bodyBold;
 
             var ok = UI.Btn("confirm", row, "ui-btn-green-rect", "SIMULATE BUY", 16, () =>

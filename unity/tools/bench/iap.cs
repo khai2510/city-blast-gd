@@ -23,7 +23,7 @@ try {
     { "coins_1", "c1700 b110 open110 pig2000" }, { "coins_2", "c3500 b110 open110 pig2000" }, { "coins_3", "c6900 b110 open110 pig2000" },
     { "coins_4", "c14700 b110 open110 pig2000" }, { "coins_5", "c40700 b110 open110 pig2000" }, { "coins_6", "c100700 b110 open110 pig2000" },
     { "starter", "c2200 b330 open110 starter pig2000" }, { "fail_offer", "c3100 b210 open110 pig2000" }, { "no_ads", "c700 b110 open110 noads pig2000" },
-    { "piggy_bank", "c2700 b110 open110 pig0" }, { "bundle_small", "c1900 b330 open110 pig2000" }, { "bundle_mega", "c3200 b440 open110 pig2000" } };
+    { "piggy_bank", "c2700 b110 open110 pig0" }, { "bundle_small", "c3200 b330 open110 pig2000" }, { "bundle_mega", "c5200 b440 open110 pig2000" } };
   string none = "c700 b110 open110 pig2000";
   if (CityBlast.Iap.All.Count != want.Count) { bad++; outp.Append("FAIL products " + CityBlast.Iap.All.Count + "\n"); }
   foreach (var p in CityBlast.Iap.All) {
@@ -47,7 +47,7 @@ try {
   { var m = new CityBlast.MockIAP(); CityBlast.Services.IAP = m; relaunch(); fresh(19, true, true); CityBlast.Store.Buy("coins_1", null, null); CityBlast.Store.Buy("coins_1", null, null); check("coins_1 bought twice", state(), "c2700 b110 open110 pig2000"); }
   // packs never open a booster: nothing opened / only the Ball opened
   foreach (var id in new[] { "bundle_small", "bundle_mega", "starter", "fail_offer" }) {
-    int each = id == "bundle_mega" ? 3 : id == "fail_offer" ? 0 : 2, ball = id == "fail_offer" ? 1 : each, c = id == "bundle_small" ? 1900 : id == "bundle_mega" ? 3200 : id == "starter" ? 2200 : 3100;
+    int each = id == "bundle_mega" ? 3 : id == "fail_offer" ? 0 : 2, ball = id == "fail_offer" ? 1 : each, c = id == "bundle_small" ? 3200 : id == "bundle_mega" ? 5200 : id == "starter" ? 2200 : 3100;
     CityBlast.Services.IAP = new CityBlast.MockIAP(); relaunch(); fresh(10, true, false); CityBlast.Store.Buy(id, null, null);
     check(id + " with only the Ball", state(), "c" + c + " b" + (1 + ball) + "00 open100" + (id == "starter" ? " starter" : "") + " pig2000");
     CityBlast.Services.IAP = new CityBlast.MockIAP(); relaunch(); fresh(3, false, false); CityBlast.Store.Buy(id, null, null);

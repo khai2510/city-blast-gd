@@ -144,8 +144,8 @@ namespace CityBlast.EditorTools
             if (bm.Coins != CityBlast.Iap.BundleMega.coins || bm.BoosterEach != CityBlast.Iap.BundleMega.boosterEach || Mathf.Abs(bm.Usd - CityBlast.Iap.BundleMega.usd) > 0.01f)
                 errors.Add("Economy.Iap mismatch for bundle_mega");
 
-            // Export into unity/.loop/run/iap-export/ (ignored build artifact ready for Khai's store console)
-            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", ".loop", "run", "iap-export"));
+            // Export into unity/.loop/run/store-iap/ (U-129b: ready for App Store Connect & Google Play Console)
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", ".loop", "run", "store-iap"));
             Directory.CreateDirectory(outDir);
 
             // 1) Unity IAP standard IAPProductCatalog.json

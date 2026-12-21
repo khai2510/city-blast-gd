@@ -1078,6 +1078,7 @@ namespace CityBlast
             if (Save.D.coins < Economy.RescueCost) return;
             Save.D.coins -= Economy.RescueCost; Save.Write();
             Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
+            Services.Analytics.Event("level_continue", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "wave", wave }, { "pct", pct } });
             int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2
             rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);

@@ -63,3 +63,19 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
   1. Vào L15, L19, L20, L30 thấy khiên cạnh thanh % + khiên nhỏ trên nóc nhà xanh 1.5 s; vào L14 không có khiên.
   2. Thua OOPS ở L15 thấy gợi ý `"Tip the tower away from the blue building."`; thua OOPS ở L19 (khi có Net) thấy ô `"Use Safety Net"`, bấm TRY AGAIN lưới bật sẵn, kho chỉ trừ đúng 1 lúc bấm BLAST.
   3. Chụp toast trong gameplay ở L2, L14, L19 xác nhận nằm dưới thanh %, không che chân toà/TNT.
+
+## [U-129b] Lớp IAP/quảng cáo sẵn sàng cắm SDK thật + `CB_TEST_STORE`
+- `Services.cs`:
+  - `IIAP`: thêm `Action<string, string> Reject { set; }` (từ chối / hết hạn giao dịch pending); `Services.IAP` đổi sang property tự động nối `Store.BindProvider` kể cả khi gán muộn sau `App.Awake`.
+  - Thêm `RewardedOnce` gộp 2 callback SDK (`OnRewarded` + `OnClosed`) thành đúng 1 lần gọi `done(bool rewarded)`.
+  - Thêm `UnityIapProvider : IIAP, IDetailedStoreListener` bọc sau `#if UNITY_PURCHASING` (đăng ký toàn bộ `Iap.All`, định tuyến `ProcessPurchase` qua `Deliver`, xử lý `OnPurchaseDeferred` → `Pending`, `RestoreTransactions` iOS/Android, không sửa `Packages/manifest.json`).
+  - `MockIAP` (Editor): thêm `Reject` và `Expire(sku, reason)`.
+- `Save.cs` & `Store.cs`:
+  - Lưu `Save.D.shop.waiting` vào save (save cũ thiếu trường vẫn đọc bình thường); `Deliver` xoá `waiting` và ghi thưởng + `txn` trong 1 lần `Save.Write()`; `OnReject` xoá `waiting` và báo toast.
+  - Thêm `Store.TestStore` (`#if CB_TEST_STORE`) và thu hẹp `Store.Sandbox` chỉ còn `#if UNITY_EDITOR || CB_TEST_STORE`: build ngoài Editor KHÔNG có define `CB_TEST_STORE` tuyệt đối không bật hộp mua giả hay cấp quà/quảng cáo giả (kể cả Development Build).
+- `Overlays.cs` / `Screens.cs` / `Game.cs`: nhãn `"TEST STORE · IAP"` / `"TEST STORE · AD"` rõ ràng trên hộp giả lập; đủ analytics `shop_view`, `iap_tap`, `iap_purchase`, `iap_cancel`, `iap_fail`, `iap_pending`, `ad_rv_tap`, `ad_rv_complete`, `ad_rv_reward`, `ad_rv_cancel`, `level_end`, `level_continue`.
+- `IapCatalogExporter.cs`: đổi đích xuất sang `unity/.loop/run/store-iap/`; cập nhật `iap.cs` theo mức xu mới của U-137.
+- **Cần kiểm trong Unity:**
+  1. Chạy `unity/tools/bench/iap.cs` → toàn bộ test đạt, save hoàn trả nguyên vẹn.
+  2. Chạy `IapCatalogExporter.ExportAndValidate()` → xuất file vào `unity/.loop/run/store-iap/`, 0 lỗi.
+  3. Kiểm build iOS/Android KHÔNG có `CB_TEST_STORE`: `Store.Sandbox == false`, ẩn nút ×2/RV, bấm mua không mở hộp giả; bật `CB_TEST_STORE`: hiện nhãn `TEST STORE` rõ ràng và đi hết luồng mua/RV.

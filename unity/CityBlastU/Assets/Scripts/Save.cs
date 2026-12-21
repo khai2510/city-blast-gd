@@ -14,6 +14,7 @@ namespace CityBlast
     {
         public bool noAds, noAdsNew, starter, starterNew; public long starterT; public int sess;
         public List<string> txn = new List<string>(); public List<int> pk = new List<int>();
+        public List<string> waiting = new List<string>();   // U-129b / U-142: pending/late product ids persisted across restarts
         public AdsState ads = new AdsState(); public string foDay = ""; public int foN;
     }
 
