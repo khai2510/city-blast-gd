@@ -1682,7 +1682,7 @@ namespace CityBlast
             return any;
         }
 
-        // nearest hit of the world ray on the meshes in lookMf (two-sided), within maxD; n = the face normal, facing the ray;
+        // nearest hit of the world ray on the meshes in lookMf (drawn faces only), within maxD; n = the face normal, facing the ray;
         // bestI = index in lookMf / lookOwn of the mesh hit
         bool LookHit(Ray wr, float maxD, out float best, out Vector3 bestN, out int bestI)
         {
@@ -1697,7 +1697,8 @@ namespace CityBlast
             return hit;
         }
 
-        // one mesh against the world ray (two-sided): true = a face nearer than `best`, which then becomes the new best / bestN
+        // one mesh against the world ray, front faces only like the toy shader (U-122: the 'prism' roofs of L22 / L25 / L30 are wound
+        // inside out, their outer faces are not drawn and a TNT put there hung up to 2.4 m before the roof): true = a face nearer than `best`, which then becomes the new best / bestN
         bool RayMesh(MeshFilter mf, Ray wr, ref float best, ref Vector3 bestN)
         {
             var mesh = mf.sharedMesh; bool hit = false;
@@ -1711,7 +1712,7 @@ namespace CityBlast
             {
                 Vector3 a = v[tri[k]], e1 = v[tri[k + 1]] - a, e2 = v[tri[k + 2]] - a;
                 var pv = Vector3.Cross(dir, e2); float det = Vector3.Dot(e1, pv);
-                if (Mathf.Abs(det) < 1e-9f) continue;
+                if (det < 1e-9f) continue;   // edge-on, or turned away from the ray: the GPU culls it (Cull Back), nobody sees it
                 float inv = 1f / det; var tv = o - a;
                 float u = Vector3.Dot(tv, pv) * inv; if (u < 0f || u > 1f) continue;
                 var qv = Vector3.Cross(tv, e1);
