@@ -130,13 +130,9 @@ namespace CityBlast
             }
             EndLevel();
             Screens.I.HideAll();
-            // intro cards for this level show on Play, before the level is built (web INTROFIRST)
-            if (!retry)
-                foreach (var d in Intros.Due(idx + 1, li.hard || li.boss))
-                {
-                    if (d.how == "unlock") yield return Overlays.UnlockCard(Boosters.Get(d.id));
-                    else { yield return Overlays.NewCard(d.title, d.line); var m = Save.D.Intro(d.id); m.c = 1; if (d.mode == "noForce") m.f = 1; Save.Write(); }
-                }
+            // U-94a (Khai 19/12): the level is built first and seen for 0.6 s, then its intro cards come up over it (web INTROFIRST
+            // showed them before the build). Never on Hard / Boss levels (Intros.Due), so never together with picks.
+            var cards = retry ? new List<IntroDef>() : Intros.Due(idx + 1, li.hard || li.boss);
             var L = data[idx];
             if (cityBackdrop != null) cityBackdrop.RebuildForPad(L.padX, L.padZ, L.padR);
             if (padGo != null)
@@ -146,7 +142,19 @@ namespace CityBlast
             }
             var g = new GameObject("Level " + (idx + 1)); g.transform.SetParent(transform);
             game = g.AddComponent<Game>();
-            game.Begin(idx, L, rig, retry);
+            game.Begin(idx, L, rig, retry, cards.Count > 0);
+            if (cards.Count > 0)
+            {
+                bool unlocked = false;
+                yield return null;   // the build frame is long: the 0.6 s starts when the building is on screen
+                yield return new WaitForSecondsRealtime(0.6f);
+                foreach (var d in cards)
+                {
+                    if (d.how == "unlock") { yield return Overlays.UnlockCard(Boosters.Get(d.id)); unlocked = true; }
+                    else { yield return Overlays.NewCard(d.title, d.line); var m = Save.D.Intro(d.id); m.c = 1; if (d.mode == "noForce") m.f = 1; Save.Write(); }
+                }
+                if (game != null) game.IntroDone(unlocked);
+            }
             if (picks != null && picks.Count > 0) game.PrePaid(picks);
             busy = false;
         }

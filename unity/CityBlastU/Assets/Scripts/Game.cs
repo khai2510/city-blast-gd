@@ -74,8 +74,11 @@ namespace CityBlast
         readonly List<KeepGroup> keepGroups = new List<KeepGroup>();
         Vector3? retW; Vector2? retAt; bool retBad, retShown, swinging; int hudFrame;
 
-        public void Begin(int idx, LevelData level, CameraRig r, bool retry)
+        // hold (U-94a): the level stands there but does not start (no input, no plan phase, no pause) until IntroDone(): the
+        // Unlocked / "New:" cards of this level come up over it
+        public void Begin(int idx, LevelData level, CameraRig r, bool retry, bool hold = false)
         {
+            introHold = hold;
             levelIdx = idx; L = level; rig = r; cam = r.cam;
             showDebug = false;   // press F1 to toggle debug overlay
             sim = gameObject.AddComponent<Sim>();
@@ -93,16 +96,10 @@ namespace CityBlast
             stock = L.tnt;   // U-82: no Starting TNT upgrade
             wave = 1; phase = Phase.Build; buildT = 0;
             Services.Haptics.Reset();   // U-109: web hg("level") -> Haptics.reset()
-            Hud.I.Build(L, idx);
-            Hud.I.onBlast = Blast; Hud.I.onPause = Pause; Hud.I.onChip = Chip;
-            Hud.I.SetTnt(stock); Hud.I.Meter(0, false); Hud.I.Coins(Save.D.coins, false);
-            Hud.I.ShowBlast(true, false);   // U-77b (Khai 18/12): BLAST from L1
-            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), false);
-            Hud.I.Tip(idx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
+            HudUp();
             // U-61b: the Hard / Boss banner on every start of such a level (web startLevel), the protected-building chip by
             // the meter on Hard / Boss levels with something to protect (web Q8), the per-building damage tags
             if (L.hard || L.boss) { Hud.I.HardBanner(true); Services.Haptics.Play("hard_intro"); }   // U-109: web hg("play", "hard_intro")
-            Hud.I.KeepRules(sim.keepCount > 0 && (L.hard || L.boss));
             BuildKeepGroups();
             retW = null; retAt = null; retBad = false; retShown = false; swinging = false; hudFrame = 0;
             rig.reduceMotion = Save.D.rm;
@@ -114,16 +111,43 @@ namespace CityBlast
             if (L.hard || L.boss) AudioMan.I.Sting("hard");
             lesson1 = idx == 0 && Save.D.Intro("t2l1").f == 0;
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
-            // U-23b: the card was claimed (c) but the first use is not done (f): the forced use waits for the plan phase
-            forceKey = null; forceT = 0; forcing = false; forceBlocked = 0;
+            forceT = 0; forcing = false; forceBlocked = 0; missN = 0;
+            FindForced();
+            swipeDef = Intros.MomentDue(idx + 1, L.hard || L.boss, "swipe"); stepDef = null; momDef = null; momWait = 0; turnCheckT = -1f;
+            Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
+        }
+
+        void HudUp()
+        {
+            Hud.I.Build(L, levelIdx);
+            Hud.I.onBlast = Blast; Hud.I.onPause = Pause; Hud.I.onChip = Chip;
+            Hud.I.SetTnt(stock); Hud.I.Meter(0, false); Hud.I.Coins(Save.D.coins, false);
+            Hud.I.ShowBlast(true, false);   // U-77b (Khai 18/12): BLAST from L1
+            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Boosters.Stock(b.key), false);
+            Hud.I.Tip(levelIdx <= 1 && !string.IsNullOrEmpty(L.ftip) ? L.ftip : null);
+            Hud.I.KeepRules(sim.keepCount > 0 && (L.hard || L.boss));
+        }
+
+        // U-23b: the card was claimed (c) but the first use is not done (f): the forced use waits for the plan phase
+        void FindForced()
+        {
+            forceKey = null;
             foreach (var b in Boosters.All)
             {
-                if (b.unlockAt != idx + 1 || !Boosters.Unlocked(b.key)) continue;
+                if (b.unlockAt != levelIdx + 1 || !Boosters.Unlocked(b.key)) continue;
                 var mk = Save.D.Intro(b.key);
                 if (mk.c != 0 && mk.f == 0) { forceKey = b.key; break; }
             }
-            swipeDef = Intros.MomentDue(idx + 1, L.hard || L.boss, "swipe"); stepDef = null; momDef = null; momWait = 0; turnCheckT = -1f;
-            Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
+        }
+
+        // U-94a: the cards are closed. A booster claimed just now has no chip yet (Hud.Build leaves out the locked ones) and the
+        // forced first use points at that chip, so the HUD is built again.
+        bool introHold;
+        public void IntroDone(bool unlocked)
+        {
+            if (!introHold) return;
+            introHold = false;
+            if (unlocked) { HudUp(); FindForced(); }
         }
 
         void LateUpdate()
@@ -165,7 +189,7 @@ namespace CityBlast
             fpsAcc += udt; fpsN++; fpsT += udt; if (fpsT >= 0.5f) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; fpsT = 0; }
             if (Pointer.Key("f1")) showDebug = !showDebug;
             if (rig != null && Hud.I != null) { rig.topInsetPx = Hud.I.TopInsetCss * UI.Scale; rig.botInsetPx = Hud.I.BotInsetCss * UI.Scale; }
-            if (paused) return;
+            if (paused || introHold) return;
             if (phase == Phase.Build) { buildT += udt; if (!rig.Opening || buildT > 2.5f) EnterPlan(); }
             // time: hit-stop, slow-mo (TIMBER / PASS crossing), fast-forward after the stamp
             float ts = 1f;
@@ -976,7 +1000,7 @@ namespace CityBlast
         // ------------------------------------------------------------------ pause
         void Pause()
         {
-            if (paused || phase == Phase.Done) return;
+            if (paused || introHold || phase == Phase.Done) return;
             paused = true; Time.timeScale = 0f;
             if (retShown) { Hud.I.Reticle(false, Vector2.zero, false, 0); retShown = false; }   // U-61b: web body.paused #bRet
             int idx = levelIdx;
@@ -1223,12 +1247,24 @@ namespace CityBlast
             // U-77b: in the L1 lesson a slow re-tap on a placed TNT (the double tap missed the window) never stacks a second
             // TNT on it; it only starts a new double tap
             if (lesson1 && onCharge && charges.Exists(c => !c.fired)) return;
-            if (m == null) { if (dbl) rig.ResetFraming(); return; }
-            if (!SitOnLook(ref m, ref point, ref normal)) return;   // U-110: a tap on empty air beside a hidden core places nothing
+            if (m == null) { if (dbl) { missN = 0; rig.ResetFraming(); } else Missed(); return; }
+            if (!SitOnLook(ref m, ref point, ref normal)) { Missed(); return; }   // U-110: a tap on empty air beside a hidden core places nothing
             Place(m, point, normal);
         }
 
         // the game's own pick: the first collider under the finger, when it belongs to a member (protected and anchors included)
+        // U-94a: the second tap on empty ground within 4 s says what to do. Not in a lesson (it has its own words), not with no TNT
+        // left, not for a double tap (that one resets the view).
+        int missN; float missT;
+        void Missed()
+        {
+            if (tutor != null || stock <= 0) { missN = 0; return; }
+            float now = Time.unscaledTime;
+            if (missN == 0 || now - missT > 4f) { missN = 1; missT = now; return; }
+            missN = 0;
+            AudioMan.I.Sfx("tap", 0.4f); UI.Toast("Tap the building");
+        }
+
         bool PickAt(Vector2 screen, out Member m, out Vector3 point, out Vector3 normal)
         {
             m = null; point = Vector3.zero; normal = Vector3.up;
