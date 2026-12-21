@@ -62,7 +62,9 @@ namespace CityBlast
         string armed;   // "wreck" | "sky" waiting for a tap
         bool netOn;     // Safety Net armed for the next BLAST (U-23a: its own flag, so a picked Ball and Net can both be armed)
         int ballSwings;
-        bool rvBoosterUsed;   // U-132: at most one "▶ +1" rewarded booster per try across all boosters
+        bool rvBoosterUsed;   // U-132 / U-147.7: at most one rewarded booster per try across all boosters (chip + GetMore)
+        public bool RvBoosterUsed { get { return rvBoosterUsed; } }
+        public void MarkRvBoosterUsed() { rvBoosterUsed = true; RefreshChips(); }
         // U-23a: boosters paid at the level start from the Hard / Boss pick (web PRE.paid): the booster's own use takes this
         // credit instead of a second use; a new attempt starts without it (an unused pick is spent, as on web)
         readonly Dictionary<string, int> paid = new Dictionary<string, int>();
@@ -1162,9 +1164,8 @@ namespace CityBlast
                     MockAds.ShowRewarded("booster_chip", "+" + OfferConfig.RvBoosterN + " " + def.name, ok =>
                     {
                         if (!ok) { UI.Toast("Watch full ad for +" + OfferConfig.RvBoosterN + " " + def.name); return; }
-                        rvBoosterUsed = true;
                         Boosters.Add(key, OfferConfig.RvBoosterN);
-                        RefreshChips();
+                        MarkRvBoosterUsed();
                         UI.Toast("+" + OfferConfig.RvBoosterN + " " + def.name + "!");
                     });
                     return;
@@ -1179,12 +1180,11 @@ namespace CityBlast
             {
                 netOn = !netOn;
                 UI.Toast(netOn ? "Safety Net up on BLAST · catches rubble, not buildings" : "Safety Net off");
-                Hud.I.ChipState(key, Have(key), netOn); return;
+                RefreshChips(); return;
             }
             Services.Haptics.Play("booster_arm");   // U-109: web selectBooster hg("play", "booster_arm")
-            if (armed != null && armed != key) Hud.I.ChipState(armed, Have(armed), false);
             armed = armed == key ? null : key;
-            Hud.I.ChipState(key, Have(key), armed == key);
+            RefreshChips();
             if (armed == "wreck") { ballSwings = 2; UI.Toast("Tap to swing"); }
             if (armed == "sky") UI.Toast("Tap a building");
         }
@@ -1192,8 +1192,8 @@ namespace CityBlast
         void NetUp()
         {
             netOn = false;
-            if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); Hud.I.ChipState("net", Boosters.Stock("net"), false); return; }
-            Spend("net"); Hud.I.ChipState("net", Boosters.Stock("net"), false);
+            if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); RefreshChips(); return; }
+            Spend("net"); RefreshChips();
             // a fence in front of each protected building, 2.4 m tall, 0.3 m thick (catches rubble, not buildings).
             // U-83 L19: one fence per building on the face that looks at the pad (was one per member: the far members' fences
             // stood inside the building at ground level and shoved its bottom storey)
@@ -1248,7 +1248,7 @@ namespace CityBlast
         {
             if (sim == null || sim.keepCount == 0 || !Boosters.Unlocked("net") || Boosters.Stock("net") <= 0 || netOn) return;
             netOn = true;
-            if (Hud.I != null) Hud.I.ChipState("net", Have("net"), true);
+            RefreshChips();
             UI.Toast("Safety Net armed · goes up on BLAST");
         }
 
@@ -1269,7 +1269,7 @@ namespace CityBlast
                 else if (k == "net") netOn = true;
             }
             if (!wreck && paid.ContainsKey("sky")) armed = "sky";
-            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Have(b.key), armed == b.key || (b.key == "net" && netOn));   // U-77h
+            RefreshChips();   // U-77h / U-147.7
             if (armed == "wreck") UI.Toast("Tap to swing");
             else if (armed == "sky") UI.Toast("Tap a building");
             Services.Analytics.Event("prelevel_pick", new Dictionary<string, object> { { "level", levelIdx + 1 }, { "picks", string.Join("+", picks.ToArray()) } });
@@ -1284,11 +1284,12 @@ namespace CityBlast
                 if (ballSwings == 2) Spend("wreck");
                 ballSwings--;
                 StartCoroutine(Ball(point, s));
-                if (ballSwings <= 0) { armed = null; Hud.I.ChipState("wreck", Boosters.Stock("wreck"), false); }
+                if (ballSwings <= 0) armed = null;
+                RefreshChips();
             }
             else if (armed == "sky")
             {
-                Spend("sky"); armed = null; Hud.I.ChipState("sky", Boosters.Stock("sky"), false);
+                Spend("sky"); armed = null; RefreshChips();
                 StartCoroutine(Sky(m, s));
             }
         }

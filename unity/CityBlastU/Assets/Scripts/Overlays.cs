@@ -2198,7 +2198,8 @@ namespace CityBlast
         {
             if (string.IsNullOrEmpty(boosterKey) || !RewardedAvailable()) return false;
             SyncCurrentRun();
-            return !freeBoosterUsed.Contains(boosterKey);
+            if (lastGameRef != null) return !lastGameRef.RvBoosterUsed;   // U-147.7: shared per-try cap (max 1 booster RV per try)
+            return freeBoosterUsed.Count == 0;
         }
 
         public static void MarkFreeBoosterClaimed(string boosterKey)
@@ -2206,6 +2207,7 @@ namespace CityBlast
             if (string.IsNullOrEmpty(boosterKey)) return;
             SyncCurrentRun();
             freeBoosterUsed.Add(boosterKey);
+            if (lastGameRef != null) lastGameRef.MarkRvBoosterUsed();
         }
 
         public static void ShowRewarded(string placement, string rewardDesc, Action<bool> done)
