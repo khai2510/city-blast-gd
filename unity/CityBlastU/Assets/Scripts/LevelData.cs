@@ -154,6 +154,7 @@ namespace CityBlast
             return FromJson(ta.text);
         }
 #if UNITY_EDITOR
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // set before Play starts, must still be there when App reads the levels
         public static System.Func<string, string> EditorDraft;
 #endif
 
