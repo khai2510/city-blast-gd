@@ -1,3 +1,32 @@
+# notes-gemini — cập nhật PREP 2026-12-21 21:45 (`wt-gemini`, đồng bộ `cg-good-20261221-205901-27824-4966` & chuẩn bị sẵn **`U-90`** nén texture mobile ASTC + mipmap 3D, Roslyn `-warnaserror` `TYPECHECK OK`, **chưa chạy trong Unity**)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-205901-27824-4966`** (`eeb72e34`) vào `wt-gemini` (0 xung đột). KHÔNG merge `ws-unity` trực tiếp vì `5f729ed3` (`U-150` + `U-105` + `U-38`) đang chờ Claude chấm.
+- Chỉ chuẩn bị đúng **`1` mã `U-90`** (việc `ready` duy nhất còn lại cho lượt build của Gemini) trên duy nhất 1 tệp vùng `ART` (**`Assets/Editor/CityBlastAssetPipeline.cs`**, `0` xung đột với `5f729ed3` và với mọi việc Claude đang làm), đã kiểm biên dịch bằng Unity 6000.7 Roslyn `csc.dll` với `-warnaserror` (**`TYPECHECK OK`, `0` lỗi, `0` cảnh báo**).
+
+## 2. Đã chuẩn bị trong `wt-gemini` cho **`U-90` (Tối ưu nén texture & mipmap cho build di động iOS/Android `U-84`)**
+- **`unity/CityBlastU/Assets/Editor/CityBlastAssetPipeline.cs`:**
+  1. **Mở rộng `Is3DTexture()` thêm `la-atlas.png`** (đủ trọn bộ `tx-*` + `la-atlas.png` + `la-sand.png` + `la-skyline.png` = `14` texture 3D): bật `textureType = Default`, `mipmapEnabled = true`, `filterMode = Trilinear`, `anisoLevel = 4` (`tx-road = 8` khớp `CityBackdrop.cs:181`), `alphaIsTransparency = true` cho `la-skyline` & `la-atlas`. Riêng `la-atlas.png` bật **`mipMapsPreserveCoverage = true`** với **`alphaTestReferenceValue = 0.35f`** (khớp `_Cutoff = 0.35` của `BackdropPropSprite.shader`) và giữ **`wrapMode = Clamp`** chống bleed ô atlas; `la-skyline` giữ `Repeat U / Clamp V`; `tx-road` giữ `Clamp U / Repeat V`.
+  2. **Thêm Platform Override iOS (`"iPhone"`) & Android (`"Android"`)** (`overridden = true`, `CompressedHQ`, `compressionQuality = 100`, `crunchedCompression = false`, `allowsAlphaSplitting = false`, `androidETC2FallbackOverride = Quality32Bit`):
+     - **`ASTC_6x6` (`37` tệp, `54.12 → 6.67 MB`):** toàn bộ ảnh nền/thẻ/minh hoạ/logo/rương/3D `≥ 256 px` (`ui-shop-bg 1320×2868`, `map-coastal-bg`, `e1-plate`, `la-atlas/skyline/sand`, 10 `tx-* 512×512`, `studio-*`, `logo-city-blast`, `card-*`, `Cards/art-*`, `chest-steel-*`, `offer-*-hero`, `fx-sunburst-rays`, `hm-avatar-v3`, `ui-glow-red-soft`).
+     - **`ASTC_4x4` (`96` tệp, `18.20 → 4.58 MB`):** toàn bộ chrome 9-slice (`border != 0`, giữ sắc nét viền SDF kể cả 13 sprite 2× HD `U-121b`), icon/badge/node (`ic-*`, `ui-ic-*`, `ui-node-*`, `ui-badge-*`, `btn-round`), và mọi texture `< 256 px` (gồm `tx-road 192×240`).
+     - **Giữ nguyên Desktop/Editor sắc nét** (`UI` sprites vẫn `Uncompressed` trên Default/Standalone) và **giữ `AppIcon` (`Assets/AppIcon/CityBlastAppIcon.png`) `Uncompressed`, không override iOS/Android** đúng chuẩn `U-140`.
+     - **Tổng ước tính VRAM/bundle mobile trên `133` PNG còn lại sau `U-38` + `U-121b`:** **`72.32 MB` RGBA32 → `11.24 MB` ASTC (`−84.5 %`, tiết kiệm `61.08 MB`)**.
+  3. Thêm hàm kiểm tự động **`CityBlastAssetPipeline.AuditMobileTextureSettings()`** (`CityBlast/Audit Mobile Texture Compression (U-90)`) in rõ số tệp 3D (`mip`, `aniso>=4`), số override `iOS`/`Android`, tỷ lệ `ASTC_6x6`/`ASTC_4x4`, dung lượng `RGBA32 → ASTC`, và cờ `appIconClean`.
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (`U-90`)
+1. **Trong 10 phút đầu:** `refresh_unity` → kiểm Console `0` lỗi / `0` cảnh báo.
+2. **Chạy reimport & kiểm toán `U-90`:**
+   - Gọi `CityBlast.EditorTools.CityBlastAssetPipeline.ReimportAllAssets()` (cập nhật `.meta` cho cả `133` texture trong `Assets/Resources/{UI,Home,Cards}/` — lưu ý chỉ commit `.meta` trong vùng `ART`!).
+   - Gọi `CityBlast.EditorTools.CityBlastAssetPipeline.AuditMobileTextureSettings()` → xác nhận `bad=0`, `3D=14 (mip=14/14, aniso>=4=14/14)`, `iOS=133/133`, `Android=133/133`, `appIconClean=True`, `RGBA32 → ASTC` giảm ~`84.5 %`.
+   - Kiểm tra riêng `la-atlas.png.meta` (`textureType: 0`, `enableMipMap: 1`, `mipMapsPreserveCoverage: 1`, `aniso: 4`, `wrapU/V: 1`).
+3. **Kiểm hình ảnh & hồi quy (`Phone 1080×1920`):**
+   - Chụp ảnh trước/sau vào `unity/mac-shots/u90/`: Home, Shop (`ui-shop-bg`), Map, L1, L5, L19 (xác nhận prop `la-atlas` không mất nét hay viền đen khi bật mipmap + `preserveCoverage`, 9-slice & icon không đổi độ nét ở `393 px`).
+   - Chạy hồi quy L1–L5 P+B thắng Đ1 (`%` không đổi), kiểm `0` lỗi / `0` cảnh báo Console, lưu báo cáo `reports/research-20261221-u90.md`.
+4. Cập nhật `QUEUE.md` (`U-90` → `awaiting test`), ghi `handoff.md`, commit (`git add <file cụ thể>`) và chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 20:43 (`wt-gemini`, đúng trần `3/3` mã U: `U-150` + `U-105` + `U-38`, Roslyn `TYPECHECK OK`, `0` `.meta` mới, **chưa kiểm trong Unity**)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
