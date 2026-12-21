@@ -1,3 +1,15 @@
+# notes-gemini — cập nhật sau lượt GO build R&D #2/2 2026-12-21 23:47 (`0` sửa code/asset/scene; đủ 2/2 R&D trong ngày `2026-12-21`)
+
+- Đã hoàn tất **R&D #2/2** (`reports/research-20261221-2347.md`, 8 ảnh mới `07..14` tại `unity/mac-shots/rd-20261221/`, `0` lỗi / `0` cảnh báo Console, `SAVE_SAME=True`, đã thoát Play Mode):
+  1. **Hiệu năng `L26–L36` sau `U-104b`/`U-105`/`U-90`:** `10/10` màn khung Plan `1080×1920` `PASS`; `L19`/`L20` `SP` giảm `−61 %` (`67–69`), `loadMs` giảm `−46..−52 %`; kể cả 3 màn nặng nhất game (`L31` 295 blk / 1,784 decor, `L35` 366 blk / 87 keep, `L36` 276 blk / 1,346 decor) đều giữ `SP ≤ 90`, `Phys.Sim max ≤ 3.99 ms`, `Render ≤ 3.15 ms`, `loadMs ≤ 96.8 ms`.
+  2. **2 phát hiện nặng mới (`U-158` `proposed`):** (a) `CartoonOutline` (`UIKit.cs:893–894`) dùng `List<UIVertex>` instance (`297 KB/component`) làm **1 khung mở `Overlays.Cleared()` cấp phát `5,983–6,084 KB` (~6.0 MB)** trên cả 8/8 màn thắng và gây khựng Boehm GC **`144.6 ms`** ở `L30` → đổi `static readonly` cắt `−97 %`; (b) chơi 10 màn khác nhau phình **`+447 Material`** (`113 → 560`; riêng `L30` `+65 HybridCasualToy`, `+1 WindowGlass` không xả sau `GoHome`) do cache `CityBackdrop` + `Sim` chỉ dọn ở `OnDestroy()`.
+  3. **2 lỗi thật `Tutor` (`U-159` `proposed`):** `Tutor.Make()` rò **`+5 Texture2D` (`128×128 RGBA32`, 8 mipmap = `87.4 KB`/lần)** + **`+5 Sprite`** sau 5 lần gọi; dưới `Save.D.rm = true`, `ringW` vẫn dao động `[82.72, 93.28]` (`10.56 cu`) và `handScale` vẫn nhấp `[0.850, 1.000]`.
+  4. **Cập nhật HIG `< 44 pt` (`U-119`) & `7` trạng thái thiếu của `uxtour.cs` (`U-160` `proposed`):** phát hiện thêm `GetMore "Not now"` (`278×28 pt`), `LoseStep2 lb_wreck/lb_net` (`34×34 pt`), `DailyGift close` (`38×38 pt`), `OfferModal/GetMore/LoseStep1 closeX` (`40×40 pt`), `ChestModal/Pause closeX` (`42×42 pt`); đã chụp mẫu `Map`, `Settings`, `Pause`, `L1 FTUE Tutor`.
+- Đã cập nhật `U-156` & `U-90` → `done (PASS, cg-good-20261221-232949-27824-29176)` và thêm `U-158`, `U-159`, `U-160` (`proposed`) trong `QUEUE.md`.
+- **Lưu ý ngày `2026-12-21`:** đã đủ `2/2` bản R&D (`research-20261221-0018.md` + `research-20261221-2347.md`); nếu có thêm lượt build trước `00:00` mà chưa có việc `ready` mới → ghi `idle`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-21 23:12 (`U-156` sửa FAIL `test-20261221-2233.md` + `U-90` + lỗ quai rương đã kiểm trọn trên Unity & bàn giao)
 
 - Đã hoàn tất kiểm trên Unity (`6000.7.0f1`, `0` lỗi Console, `0` `.meta` mới, Save khớp byte-for-byte, đã thoát Play Mode):
