@@ -347,8 +347,8 @@ namespace CityBlast
             if (cn.GetComponent<CartoonOutline>() is CartoonOutline cnOl) { cnOl.thickness = 3.2f; cnOl.shadowDrop = 2.6f; }
             cn.gameObject.AddComponent<LayoutElement>().preferredHeight = 58f;
 
-            // Compact translucent navy progress strip (keeps smoking rubble open on sides & below!)
-            var card = UI.Img("card", p2, "ui-pill-dark-trans", new Color(1f, 1f, 1f, 0.92f));
+            // Compact translucent navy rounded-rect progress strip (4-sided 9-slice avoids capsule corner clip on L28-30)
+            var card = UI.Img("card", p2, "ui-dock-gameplay", new Color(0.84f, 0.90f, 1f, 0.86f));
             UI.Place(card.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -(isHard || isBoss ? 426f : 398f)), new Vector2(336, 92), new Vector2(0.5f, 1f));
 
             var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -413,7 +413,7 @@ namespace CityBlast
 
             var claimWrap = UI.Node("claimWrap", footRow);
             claimWrap.sizeDelta = new Vector2(172, 68);
-            var claimGlow = UI.Img("claimGlow", claimWrap, "ui-glow-red-soft", new Color(1f, 0.84f, 0.24f, 0.72f));
+            var claimGlow = UI.Img("claimGlow", claimWrap, "ui-glow-red-soft", new Color(1f, 0.96f, 0.72f, 0.78f));
             claimGlow.type = UnityEngine.UI.Image.Type.Simple; claimGlow.raycastTarget = false;
             UI.Place(claimGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210, 102));
 
@@ -1587,7 +1587,7 @@ namespace CityBlast
             if (Save.D != null && Save.D.rm)
             {
                 transform.localScale = Vector3.one;
-                if (glow != null) glow.color = new Color(1f, 0.84f, 0.24f, 0.62f);
+                if (glow != null) glow.color = new Color(1f, 0.96f, 0.72f, 0.68f);
                 if (sheen != null && sheen.gameObject.activeSelf) sheen.gameObject.SetActive(false);
                 return;
             }
@@ -1596,8 +1596,8 @@ namespace CityBlast
             transform.localScale = new Vector3(s, s, 1f);
             if (glow != null)
             {
-                float a = 0.44f + 0.42f * (0.5f + 0.5f * Mathf.Sin(t * 4.4f));
-                glow.color = new Color(1f, 0.84f, 0.24f, a);
+                float a = 0.48f + 0.44f * (0.5f + 0.5f * Mathf.Sin(t * 4.4f));
+                glow.color = new Color(1f, 0.96f, 0.72f, a);
             }
             if (sheen != null)
             {
