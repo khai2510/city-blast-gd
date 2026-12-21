@@ -630,9 +630,18 @@ namespace CityBlast
             };
             Action refreshRescueSlot = null;
             Action renderBstStrip = null;
+            bool inStep2 = false, step2PlayOn = false;
+            int lastWalletCoins = Save.D.coins;
+            Action noteWalletChange = () =>
+            {
+                if (Save.D.coins == lastWalletCoins) return;
+                lastWalletCoins = Save.D.coins;
+                if (inStep2 && !isOops && canRescue && Save.D.coins >= Economy.RescueCost) step2PlayOn = true;
+            };
             lc.refresh = () =>
             {
                 if (r == null) return;
+                noteWalletChange();
                 loseShownCoins = Save.D.coins;
                 if (loseCoinTxt != null) loseCoinTxt.text = loseShownCoins.ToString("N0");
                 refreshRescueSlot?.Invoke();
@@ -640,10 +649,12 @@ namespace CityBlast
             };
             Action openQuickCoins = () =>
             {
-                var p = Iap.Coins[0];   // Mini Coin Pack $1.99 = 1,000 coins (covers 900-coin Rescue!)
-                BuyInline(r, p.id, p.name, "+" + p.coins.ToString("N0") + " Coins (enough for +" + Economy.RescueTnt(levelN) + " TNT Rescue!)", () =>
+                var p = Iap.Coins[0];   // Mini Coin Pack $1.99 = 1,000 coins
+                string quickDesc = "+" + p.coins.ToString("N0") + " Coins" + (!isOops && canRescue ? " (enough for +" + Economy.RescueTnt(levelN) + " TNT Rescue!)" : "");
+                BuyInline(r, p.id, p.name, quickDesc, () =>
                 {
                     if (r == null) return;   // the card is gone: the coins are in the wallet
+                    noteWalletChange();
                     UI.Toast("+" + p.coins.ToString("N0") + " Coins added");
                     FlyCoinsDelta(r, loseCardRt ?? top, loseCoinRt, p.coins, addLoseCoins, 6, 0.02f);
                     refreshRescueSlot?.Invoke();
@@ -815,7 +826,7 @@ namespace CityBlast
                 return false;
             };
             bool hasInitialStep1 = !isOops && canRescue && (Save.D.coins >= Economy.RescueCost || (levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable()) || (Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden()));
-            bool inStep2 = !hasInitialStep1;
+            inStep2 = !hasInitialStep1;
 
             // Optional U-133 streak keep reminder (shown in Step 1 only while continue is available)
             UnityEngine.UI.Text streakTxt = null;
@@ -862,15 +873,16 @@ namespace CityBlast
                 bool showOffer = Store.CanSell && activeOfferIds.Length > 0 && !rescueOfferHidden();
                 bool canShowStep1 = !inStep2 && !isOops && canRescue && (afford || showFreeRv || showOffer);
                 if (!canShowStep1) inStep2 = true;
+                bool showStep2PlayOn = inStep2 && step2PlayOn && !isOops && canRescue && afford;
 
-                rbWrap.gameObject.SetActive(!inStep2);
+                rbWrap.gameObject.SetActive(!inStep2 || showStep2PlayOn);
                 offerBanner.gameObject.SetActive(!inStep2 && showOffer);
                 if (streakTxt != null) streakTxt.gameObject.SetActive(!inStep2);
                 closeXBg.gameObject.SetActive(!inStep2);
                 step2Group.gameObject.SetActive(inStep2);
                 ribTxt.text = inStep2 ? step2Title : "CONTINUE?";
 
-                if (inStep2) { lc.rescue = null; return; }
+                if (inStep2 && !showStep2PlayOn) { lc.rescue = null; return; }
 
                 Action<float, float, string, Color> buildFreeRvBtn = (yTop, width, spriteName, olCol) =>
                 {
@@ -957,7 +969,7 @@ namespace CityBlast
                 }
 
                 // Separate illustrated Special Offer IAP Banner below the card (U-117c; supports 1 or 2 paged offers for U-132)
-                if (showOffer)
+                if (showOffer && !inStep2)
                 {
                     offerPage = Mathf.Clamp(offerPage, 0, activeOfferIds.Length - 1);
                     var fo = Iap.Get(activeOfferIds[offerPage]) ?? Iap.FailOffer;
@@ -1027,6 +1039,8 @@ namespace CityBlast
             {
                 AudioMan.I.Sfx("tap", 0.6f);
                 inStep2 = true;
+                step2PlayOn = false;
+                lastWalletCoins = Save.D.coins;
                 onDecline?.Invoke();
                 refreshRescueSlot?.Invoke();
             });
