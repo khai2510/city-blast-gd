@@ -162,7 +162,7 @@ namespace CityBlast
 
         static void Track(string ev, string sku, IapDef d, bool mock)
         {
-            if (Services.Analytics != null) Services.Analytics.Event(ev, new Dictionary<string, object> { { "sku", sku }, { "usd", d.usd }, { "mock", mock } });
+            if (Services.Analytics != null) Services.Analytics.Event(ev, new Dictionary<string, object> { { "sku", sku }, { "id", d.id }, { "usd", d.usd }, { "mock", mock }, { "level", Save.D.level + 1 }, { "coins", Save.D.coins } });
         }
     }
 }

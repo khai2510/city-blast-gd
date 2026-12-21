@@ -59,13 +59,13 @@ namespace CityBlast.EditorTools
                 },
                 new SkuSpec {
                     InternalId = "bundle_small", StoreSku = BundleId + ".bundle.small", UnityProductType = 0,
-                    Title = "Demolition Pack", Description = "1,200 Coins + 2 of each unlocked Booster.",
-                    Usd = 4.99f, ApplePriceTier = 5, Coins = 1200, BoosterEach = 2, Notes = "Soft IAP bundle (<= $7.99 Top-10 tier)"
+                    Title = "Demolition Pack", Description = "2,500 Coins + 2 of each unlocked Booster.",
+                    Usd = 4.99f, ApplePriceTier = 5, Coins = 2500, BoosterEach = 2, Notes = "Soft IAP bundle (<= $7.99 Top-10 tier; U-137)"
                 },
                 new SkuSpec {
                     InternalId = "bundle_mega", StoreSku = BundleId + ".bundle.mega", UnityProductType = 0,
-                    Title = "Mega Demolition Pack", Description = "2,500 Coins + 3 of each unlocked Booster.",
-                    Usd = 7.99f, ApplePriceTier = 8, Coins = 2500, BoosterEach = 3, Notes = "Soft IAP bundle (<= $7.99 Top-10 tier)"
+                    Title = "Mega Demolition Pack", Description = "4,500 Coins + 3 of each unlocked Booster.",
+                    Usd = 7.99f, ApplePriceTier = 8, Coins = 4500, BoosterEach = 3, Notes = "Soft IAP bundle (<= $7.99 Top-10 tier; U-137)"
                 },
                 new SkuSpec {
                     InternalId = "coins_1", StoreSku = BundleId + ".coins.1000", UnityProductType = 0,
@@ -137,6 +137,12 @@ namespace CityBlast.EditorTools
             var na = list.Find(x => x.InternalId == CityBlast.Iap.NoAds.id);
             if (!na.NoAds || Mathf.Abs(na.Usd - CityBlast.Iap.NoAds.usd) > 0.01f)
                 errors.Add("Economy.Iap mismatch for no_ads");
+            var bs = list.Find(x => x.InternalId == CityBlast.Iap.BundleSmall.id);
+            if (bs.Coins != CityBlast.Iap.BundleSmall.coins || bs.BoosterEach != CityBlast.Iap.BundleSmall.boosterEach || Mathf.Abs(bs.Usd - CityBlast.Iap.BundleSmall.usd) > 0.01f)
+                errors.Add("Economy.Iap mismatch for bundle_small");
+            var bm = list.Find(x => x.InternalId == CityBlast.Iap.BundleMega.id);
+            if (bm.Coins != CityBlast.Iap.BundleMega.coins || bm.BoosterEach != CityBlast.Iap.BundleMega.boosterEach || Mathf.Abs(bm.Usd - CityBlast.Iap.BundleMega.usd) > 0.01f)
+                errors.Add("Economy.Iap mismatch for bundle_mega");
 
             // Export into unity/.loop/run/iap-export/ (ignored build artifact ready for Khai's store console)
             string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", ".loop", "run", "iap-export"));

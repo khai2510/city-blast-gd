@@ -12,16 +12,16 @@ namespace CityBlast
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]   // U-18: UAL0010/0013
     public static class OfferConfig
     {
-        public const int FromLevel = 9;            // first level with any offer (the first booster opens here too)
-        public const int GiftOpensFromLevel = 6;   // the daily gift opens by itself from here; its button works from the start
-        public const int GapSec = 3600;            // between two packs that open by themselves
-        public const int RvBoosterN = 1;           // "▶ +1"
+        public const int FromLevel = Economy.OfferFromLevel;            // first level with any offer (the first booster opens here too)
+        public const int GiftOpensFromLevel = Economy.GiftOpensFromLevel;   // the daily gift opens by itself from here; its button works from the start
+        public const int GapSec = Economy.OfferGapSec;            // between two packs that open by themselves
+        public const int RvBoosterN = Economy.RvBoosterN;           // "▶ +1"
         // each one once in a player's life, in this order; the next waits until the one before is bought or has ended
         public static readonly TimedOfferDef[] Timed =
         {
-            new TimedOfferDef { id = "starter",    afterLevel = 9,  hours = 48 },
-            new TimedOfferDef { id = "progress_1", afterLevel = 20, hours = 48 },
-            new TimedOfferDef { id = "progress_2", afterLevel = 30, hours = 48 },
+            new TimedOfferDef { id = "starter",    afterLevel = 9,  hours = Economy.StarterHours },
+            new TimedOfferDef { id = "progress_1", afterLevel = 20, hours = Economy.ProgressHours },
+            new TimedOfferDef { id = "progress_2", afterLevel = 30, hours = Economy.ProgressHours },
         };
         public const string Piggy = "piggy_bank";
         public static readonly string[] RescuePages = { "rescue_pack", "rescue_mega" };   // Lose card, page 1 and 2

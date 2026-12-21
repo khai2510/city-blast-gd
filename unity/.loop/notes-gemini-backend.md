@@ -26,3 +26,15 @@ Tất cả commit bên dưới đã chạy `typecheck.sh` đạt `TYPECHECK OK`,
   2. Save mới vào L2 không xoay 6 s → tự qua bài đặt bom; qua L3 thấy nhắc lại 1 lần.
   3. Mở L16–19 với save chưa xoay → không hiện "Swipe to turn".
   4. Kiểm lời giải L1–2 vẫn thắng.
+
+## [U-137] Giá Booster Bundle theo số booster đã mở + bảng cấu hình duy nhất trong Economy.cs
+- `Economy.cs`:
+  - Thêm `BundleCosts = { 0, 500, 950, 1450 }` và `BundlePrice(unlockedCount)` (500 / 950 / 1 450 xu cho 1 / 2 / 3 booster đã mở).
+  - Nâng `BundleSmall` ($4.99 Demolition Pack) từ 1 200 lên 2 500 xu; `BundleMega` ($7.99 Mega Pack) từ 2 500 lên 4 500 xu.
+  - Gom toàn bộ hằng số kiếm/tiêu xu, heo đất (`PiggyPerLevel/Min/Cap`), cứu màn, nhịp chào gói (`OfferFromLevel`, `GiftOpensFromLevel`, `OfferGapSec`, `RvFromLevel`, `StarterHours`, `ProgressHours`) về một bảng duy nhất trong `Economy.cs` (`OfferTiming.cs` và `Screens.cs` đọc lại từ đây).
+  - Thêm `Economy.TrackCoins(delta, source, level)` và `Economy.TrackOfferView(id, placement, level)`; gắn vào `Game.cs` (thắng màn, rương, cứu màn), `Screens.cs` (`shop_view`, mua booster/bundle), `Store.cs` (thêm `id`, `level`, `coins` vào các sự kiện IAP).
+- `IapCatalogExporter.cs`: cập nhật 2 500 / 4 500 xu và thêm đối chiếu `bundle_small`/`bundle_mega`.
+- **Cần kiểm trong Unity:**
+  1. Mở Shop với 1 / 2 / 3 booster đã mở → Booster Bundle hiện đúng 500 / 950 / 1 450 xu và trừ đúng khi mua.
+  2. Kiểm Demolition Pack hiện `2,500 Coins` ($4.99), Mega Pack hiện `4,500 Coins` ($7.99).
+  3. Chạy `IapCatalogExporter.ExportAndValidate()` → 0 lỗi.

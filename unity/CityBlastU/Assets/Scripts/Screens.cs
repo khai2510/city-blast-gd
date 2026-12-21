@@ -28,7 +28,7 @@ namespace CityBlast
 
         // U-102 Step (5): Standard Unity IAP / App Store / Google Play SKU mapping (Bundle ID: hitmaker.puzzlecity.cityblast)
         public const string IapBundlePrefix = "hitmaker.puzzlecity.cityblast.";
-        internal const int PiggyPerLevel = 150, PiggyMin = 1500, PiggyCap = 5000;
+        internal const int PiggyPerLevel = Economy.PiggyPerLevel, PiggyMin = Economy.PiggyMin, PiggyCap = Economy.PiggyCap;
 
         public static string StoreSku(string internalId)
         {
@@ -1228,6 +1228,7 @@ namespace CityBlast
 
             int unlockedBoosterCount = 0;
             foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) unlockedBoosterCount++;
+            if (Services.Analytics != null) Services.Analytics.Event("shop_view", new Dictionary<string, object> { { "level", Save.D.level + 1 }, { "coins", Save.D.coins }, { "boosters_open", unlockedBoosterCount } });
 
             // 1b) STARTER PACK ($2.99, Lv.10+, 48h real timer, one-time)
             long starterRem = EnsureStarterDeadline();
@@ -1361,7 +1362,7 @@ namespace CityBlast
             var bDesc = UI.Txt("ln", bInfo, unlockedBoosterCount > 0 ? "+" + Economy.BundleN + " of every unlocked Booster!" : "Unlocks at Level " + Boosters.All[0].unlockAt, 13, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); bDesc.font = UI.bodyBold; bDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
 
             ShopBadge(bunCard.transform, "COIN DEAL");
-            int bunCost = Economy.BundleCost;
+            int bunCost = Economy.BundlePrice(Mathf.Max(1, unlockedBoosterCount));   // U-137: 500 / 950 / 1,450 by 1 / 2 / 3 unlocked boosters
             bool affordBun = unlockedBoosterCount > 0 && Save.D.coins >= bunCost;
             var bbt = UI.Btn("buyBun", bin, affordBun ? "ui-btn-gold-rect" : "ui-btn-red-dim", null, 0, () =>
             {
@@ -1369,6 +1370,7 @@ namespace CityBlast
                 if (Save.D.coins < bunCost) { UI.Toast("Not enough coins"); return; }
                 Save.D.coins -= bunCost;
                 foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, Economy.BundleN);
+                Economy.TrackCoins(-bunCost, "booster_bundle");
                 AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: +" + Economy.BundleN + " of every unlocked Booster!");
                 ShowShop();
             });
@@ -1433,6 +1435,7 @@ namespace CityBlast
                     if (Save.D.coins < def.packCost) { UI.Toast("Not enough coins"); return; }
                     Save.D.coins -= def.packCost;
                     Boosters.Add(def.key, def.packN);
+                    Economy.TrackCoins(-def.packCost, "booster_" + def.key);
                     AudioMan.I.Sfx("upgrade"); Services.Haptics.Play("upgrade");
                     UI.Toast("+" + def.packN + " " + def.name + "!");
                     ShowShop();

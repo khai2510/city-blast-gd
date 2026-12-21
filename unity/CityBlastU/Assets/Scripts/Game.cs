@@ -1028,12 +1028,13 @@ namespace CityBlast
             App.I.NoteResult(levelIdx, true);   // U-23a
             int basePay = Economy.WinCoins(App.I.Info(levelIdx));
             Save.D.coins += basePay;   // U-82: no coins for leftover TNT
+            Economy.TrackCoins(basePay, "level_win", levelIdx + 1);
             // U-15 (Khai 17/12): the level chest only counts the FIRST win of a new level (idx == save level before
             // this win). Replaying an old level: no chest progress, no +100; the card says so and shows the current level.
             // U-125b: the card gets the level before and after, and shows the opened chest itself (no toast).
             int chestFrom, chestTo; Economy.ChestStep(Save.D.level, levelIdx, out chestFrom, out chestTo);
             Save.D.level = Mathf.Max(Save.D.level, levelIdx + 1);
-            if (chestTo >= Economy.ChestEvery) Save.D.coins += Economy.ChestCoins;
+            if (chestTo >= Economy.ChestEvery) { Save.D.coins += Economy.ChestCoins; Economy.TrackCoins(Economy.ChestCoins, "level_chest", levelIdx + 1); }
             int best = SaveData.Get(Save.D.bp, levelIdx.ToString()); SaveData.Set(Save.D.bp, levelIdx.ToString(), Mathf.Max(best, Mathf.RoundToInt(pct * 1000)));
             Save.Write();
             AudioMan.I.Sting("win");
@@ -1072,6 +1073,7 @@ namespace CityBlast
             if (phase != Phase.Done || lose == null) return;   // U-129a: one rescue per Lose card, whoever calls
             if (Save.D.coins < Economy.RescueCost) return;
             Save.D.coins -= Economy.RescueCost; Save.Write();
+            Economy.TrackCoins(-Economy.RescueCost, "rescue", levelIdx + 1);
             int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2
             rescued = true; stock += add; Hud.I.SetTnt(stock); Hud.I.Coins(Save.D.coins, true);
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
