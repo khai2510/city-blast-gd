@@ -23,15 +23,6 @@ namespace CityBlast
         // a win pays 20 / Hard 50 / Boss 100; a loss pays 0. No coins for leftover TNT (Khai: competitors don't pay for it).
         public static int WinCoins(LevelInfo li) { return li.boss ? 100 : li.hard ? 50 : 20; }
         public const int ChestCoins = 100;   // level chest, every 5 new levels (not doubled by CLAIM x2)
-        public const int ChestEvery = 5;
-        // U-125b: chest level before and after a win. beaten = levels beaten BEFORE this win. First win of a new level: one step,
-        // ChestEvery = the chest opens (Home then shows 0). Replay: no step (U-15), from == to.
-        public static void ChestStep(int beaten, int levelIdx, out int from, out int to)
-        {
-            bool first = levelIdx >= beaten;
-            from = (first ? levelIdx : beaten) % ChestEvery;
-            to = first ? from + 1 : from;
-        }
         public const int DailyCoins = 100;   // daily free gift
 
         // rescue (Lose card, once per try): 900 coins, +3 TNT from L3 (buildings on the ground, 15+ TNT), +1 TNT at L1-2
