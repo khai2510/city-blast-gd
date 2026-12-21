@@ -20,6 +20,7 @@ Shader "CityBlast/HybridCasualToy"
         _Crack ("Structural Crack Overlay", Range(0, 1)) = 0.0
         _StructTier ("Structural Durability Tier (0=Norm,1=Pier,2=Layer7,3=Hit7)", Range(0, 3)) = 0.0
         _BackdropMode ("Backdrop Mode (0=Hero, 1=Backdrop)", Range(0, 1)) = 0.0
+        _UseVertColor ("Use Vertex Color (0=Off, 1=On)", Range(0, 1)) = 0.0
         _HeroRim ("Hero Sun Rim (Strength, Power, ChromaBoost, 0)", Vector) = (0.30, 2.4, 0.58, 0.0)
     }
 
@@ -61,6 +62,7 @@ Shader "CityBlast/HybridCasualToy"
             half _GradHeight;
             half _TexDesat;
             half _BackdropMode;
+            half _UseVertColor;
             float4 _HeroRim;
 
             UNITY_INSTANCING_BUFFER_START(Props)
@@ -74,6 +76,7 @@ Shader "CityBlast/HybridCasualToy"
                 float4 vertex : POSITION;
                 float3 normal : NORMAL;
                 float2 uv : TEXCOORD0;
+                fixed4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -88,6 +91,7 @@ Shader "CityBlast/HybridCasualToy"
                 float3 localQ : TEXCOORD5;
                 float3 localH : TEXCOORD6;
                 float3 localN : TEXCOORD7;
+                fixed4 vertCol : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -110,6 +114,7 @@ Shader "CityBlast/HybridCasualToy"
                 o.localQ = v.vertex.xyz * sc;
                 o.localH = 0.5 * sc;
                 o.localN = v.normal;
+                o.vertCol = v.color;
 
                 TRANSFER_SHADOW(o);
                 UNITY_TRANSFER_FOG(o, o.pos);
@@ -124,7 +129,12 @@ Shader "CityBlast/HybridCasualToy"
                 float rawTexLum = dot(tex.rgb, fixed3(0.299, 0.587, 0.114));
                 float normGrain = saturate((rawTexLum - 0.30) * 1.05 + 0.58);
                 fixed3 texCol = lerp(tex.rgb, fixed3(normGrain, normGrain, normGrain), _TexDesat);
-                fixed3 albedo = texCol * instCol.rgb;
+                #ifdef UNITY_COLORSPACE_GAMMA
+                    fixed3 vRgb = i.vertCol.rgb;
+                #else
+                    fixed3 vRgb = GammaToLinearSpace(i.vertCol.rgb);
+                #endif
+                fixed3 albedo = texCol * instCol.rgb * lerp(fixed3(1.0, 1.0, 1.0), vRgb, _UseVertColor);
 
                 float3 n = normalize(i.worldNormal);
                 float3 l = normalize(_WorldSpaceLightPos0.xyz);
