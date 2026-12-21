@@ -14,12 +14,18 @@ namespace CityBlast
         void ShowInterstitial(string placement, int levelIdx);
     }
 
+    public enum BuyResult { Ok, Cancel, Fail, Pending }
+
+    // U-129a. Contract for a real provider: every PAID transaction goes through Deliver(productId, transactionId) first, at once,
+    // when it is approved later, or again at the next launch while it is unfinished; only when Deliver returns true is the
+    // transaction finished with the store. done() then only says how the checkout ended. Store.cs is the only caller.
     public interface IIAP
     {
         bool Ready { get; }
-        string PriceLabel(string productId);                              // from the store, in the player's currency
-        void Purchase(string productId, Action<bool, string> done);       // ok, error ("cancel" | message)
-        void Restore(Action<List<string>> done);
+        string PriceLabel(string productId);                              // from the store, in the player's currency; null = unknown
+        Func<string, string, bool> Deliver { set; }
+        void Purchase(string productId, Action<BuyResult, string> done);  // the message is for the player (Fail only), may be null
+        void Restore(Action<bool, List<string>> done);                    // reached the store?, owned non-consumables
     }
 
     public interface IAnalytics { void Event(string name, Dictionary<string, object> p = null); }
@@ -45,10 +51,49 @@ namespace CityBlast
     public class StubIAP : IIAP
     {
         public bool Ready { get { return false; } }
-        public string PriceLabel(string productId) { return "—"; }
-        public void Purchase(string productId, Action<bool, string> done) { Services.Log("iap_start:" + productId + " (stub)"); done?.Invoke(false, "Purchase didn't go through. You weren't charged."); }
-        public void Restore(Action<List<string>> done) { Services.Log("restore (stub)"); done?.Invoke(new List<string>()); }
+        public string PriceLabel(string productId) { return null; }
+        public Func<string, string, bool> Deliver { set { } }
+        public void Purchase(string productId, Action<BuyResult, string> done) { Services.Log("iap_start:" + productId + " (stub)"); done?.Invoke(BuyResult.Fail, null); }
+        public void Restore(Action<bool, List<string>> done) { Services.Log("restore (stub)"); done?.Invoke(false, null); }
     }
+
+#if UNITY_EDITOR
+    // U-129a: a store that misbehaves on demand (tools/bench/iap.cs). Editor only.
+    public class MockIAP : IIAP
+    {
+        // ok | cancel | fail | pending (approved at Flush) | twice (the same transaction handed over twice, two answers) |
+        // killed (paid, then the app dies: no hand-over, no answer; Flush = the next launch) | late (answer Ok first, goods at Flush)
+        public string mode = "ok";
+        public bool online = true, restoreOk = true;
+        public readonly List<KeyValuePair<string, string>> open = new List<KeyValuePair<string, string>>();   // paid, not finished
+        public readonly List<string> owned = new List<string>();
+        Func<string, string, bool> deliver; int n;
+        public Func<string, string, bool> Deliver { set { deliver = value; } }
+        public bool Ready { get { return online; } }
+        public string PriceLabel(string productId) { return "1.234.000 ₫"; }
+
+        public void Purchase(string productId, Action<BuyResult, string> done)
+        {
+            if (mode == "cancel") { done(BuyResult.Cancel, null); return; }
+            if (mode == "fail") { done(BuyResult.Fail, null); return; }
+            open.Add(new KeyValuePair<string, string>(productId, "T" + (++n) + "-" + GetHashCode()));
+            if (mode == "killed") return;
+            if (mode == "pending") { done(BuyResult.Pending, null); return; }
+            if (mode == "late") { done(BuyResult.Ok, null); return; }
+            var t = open[open.Count - 1];
+            Flush();
+            if (mode == "twice") { if (deliver != null) deliver(t.Key, t.Value); done(BuyResult.Ok, null); }
+            done(BuyResult.Ok, null);
+        }
+
+        public void Flush()
+        {
+            foreach (var t in open.ToArray()) if (deliver != null && deliver(t.Key, t.Value)) open.Remove(t);
+        }
+
+        public void Restore(Action<bool, List<string>> done) { done(restoreOk, owned); }
+    }
+#endif
 
     public class LogAnalytics : IAnalytics
     {

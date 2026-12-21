@@ -1021,8 +1021,17 @@ namespace CityBlast
             lose = Overlays.Lose(idx + 1, pct, reason, L.ftip, canRescue, beaten, Rescue, () => App.I.PlayLevel(idx, true), () => App.I.PlayLevel(idx + 1), () => App.I.GoHome(0));
         }
 
+        // U-129a: a purchase arrived (approved late) while a level is open
+        public void WalletChanged()
+        {
+            if (sim == null || Hud.I == null || Hud.I.root == null) return;
+            Hud.I.Coins(Save.D.coins, true);
+            foreach (var b in Boosters.All) Hud.I.ChipState(b.key, Have(b.key), armed == b.key || (b.key == "net" && netOn));
+        }
+
         void Rescue()
         {
+            if (phase != Phase.Done || lose == null) return;   // U-129a: one rescue per Lose card, whoever calls
             if (Save.D.coins < Economy.RescueCost) return;
             Save.D.coins -= Economy.RescueCost; Save.Write();
             int add = Economy.RescueTnt(levelIdx + 1);   // U-82: +3 TNT from L3, +1 at L1-2

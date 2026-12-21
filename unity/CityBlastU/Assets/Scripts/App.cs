@@ -87,6 +87,7 @@ namespace CityBlast
             }
             Intros.QuietGrants(Save.D.level + 1);
             ApplyReduceMotion();
+            Store.Init();   // U-129a: after Save.Load and QuietGrants: a purchase the last session left open may arrive from here on
         }
 
         GameObject Prim(PrimitiveType t, string name, Vector3 pos, Vector3 scale, Material m)
@@ -103,6 +104,8 @@ namespace CityBlast
             Screens.I.ShowHome();
             yield return Screens.I.Studio();
         }
+
+        public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a
 
         public LevelInfo Info(int idx) { return idx >= 0 && idx < levels.Count ? levels[idx] : null; }
 

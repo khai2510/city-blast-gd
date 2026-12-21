@@ -28,11 +28,7 @@ namespace CityBlast
 
         // U-102 Step (5): Standard Unity IAP / App Store / Google Play SKU mapping (Bundle ID: hitmaker.puzzlecity.cityblast)
         public const string IapBundlePrefix = "hitmaker.puzzlecity.cityblast.";
-        const int PiggyPerLevel = 150, PiggyMin = 1500, PiggyCap = 5000;
-
-        // Safety guard (Claude review 19/12): Sandbox Mock IAP is allowed in Editor & Development Builds only;
-        // release builds fall back cleanly to "Store unavailable" when Services.IAP is not ready.
-        public static bool AllowMockIap { get { return Application.isEditor || Debug.isDebugBuild; } }
+        internal const int PiggyPerLevel = 150, PiggyMin = 1500, PiggyCap = 5000;
 
         public static string StoreSku(string internalId)
         {
@@ -54,17 +50,7 @@ namespace CityBlast
             }
         }
 
-        static string IapPriceText(string sku, float fallbackUsd)
-        {
-            if (Services.IAP != null && Services.IAP.Ready)
-            {
-                string live = Services.IAP.PriceLabel(sku);
-                if (!string.IsNullOrEmpty(live) && live != "—") return live;
-            }
-            return "$" + fallbackUsd.ToString("0.00", CultureInfo.InvariantCulture);
-        }
-
-        static int SyncPiggyBank()
+        internal static int SyncPiggyBank()
         {
             var pk = Save.D.shop.pk;
             if (pk == null) { pk = new List<int>(); Save.D.shop.pk = pk; }
@@ -569,12 +555,7 @@ namespace CityBlast
             HomeSideSquare(col, "CHEST", "ic-chest", new Vector2(0, 0.60f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: OnChestTap, out _);
             var noAdsGo = HomeSideSquare(col, "NO ADS", "ui-ic-white-shield", new Vector2(0, 0.48f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: () =>
             {
-                var na = Iap.NoAds;
-                RequestIapPurchase(na.id, StoreSku(na.id), "Remove Ads", na.usd, "Removes all interstitial ads forever.\nRewarded bonuses stay free!", () =>
-                {
-                    Save.D.shop.noAds = true; Save.Write(); Refresh();
-                    UI.Toast("Remove Ads activated!");
-                });
+                RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all interstitial ads forever.\nRewarded bonuses stay free!");
             }, out _);
             noAdsGo.SetActive(false);
             HomeSideSquare(col, "DAILY", "ic-daily", new Vector2(1, 0.60f), new Vector2(-14, 0), new Vector2(1, 0.5f), showRedDot: true, onClick: OnDailyTap, out dailyRedDot);
@@ -1252,7 +1233,6 @@ namespace CityBlast
             long starterRem = EnsureStarterDeadline();
             if (!Save.D.shop.starter && Save.D.level >= Iap.Starter.fromLevel - 1 && starterRem > 0)
             {
-                string stSku = StoreSku(Iap.Starter.id);
                 string stSummary = Iap.Starter.coins.ToString("N0") + " Coins" + (unlockedBoosterCount > 0 ? " + " + Iap.Starter.boosterEach + "× each unlocked Booster" : "");
                 var stCard = UI.Img("iap_starter", content, "ui-card-shop-gold");
                 stCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 112f;
@@ -1277,21 +1257,11 @@ namespace CityBlast
                 starterTimerTxt.font = UI.bodyBold; UI.Stretch(starterTimerTxt.rectTransform, 6f, 1f, 6f, 1f);
 
                 ShopBadge(stCard.transform, "LIMITED 48H");
-                ShopPriceButton(stIn, "buyStarter", IapPriceText(stSku, Iap.Starter.usd), "ui-btn-green-rect", C.Hex("#135E24"), () =>
-                {
-                    RequestIapPurchase(Iap.Starter.id, stSku, "Starter Pack", Iap.Starter.usd, stSummary, () =>
-                    {
-                        Save.D.shop.starter = true;
-                        Save.D.coins += Iap.Starter.coins;
-                        foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, Iap.Starter.boosterEach);
-                        Save.Write();
-                    });
-                });
+                ShopPriceButton(stIn, "buyStarter", Store.Price(Iap.Starter.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(Iap.Starter.id, "Starter Pack", stSummary));
             }
 
             // 1c) REMOVE ADS ($7.99 Non-Consumable)
             {
-                string naSku = StoreSku(Iap.NoAds.id);
                 bool ownedNoAds = Save.D.shop.noAds;
                 var naCard = UI.Img("iap_noads", content, "ui-card-shop");
                 naCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 96f;
@@ -1317,14 +1287,7 @@ namespace CityBlast
                 }
                 else
                 {
-                    ShopPriceButton(naIn, "buyNoAds", IapPriceText(naSku, Iap.NoAds.usd), "ui-btn-green-rect", C.Hex("#135E24"), () =>
-                    {
-                        RequestIapPurchase(Iap.NoAds.id, naSku, "Remove Ads", Iap.NoAds.usd, "Removes all automatic interstitial ads forever (Non-Consumable).", () =>
-                        {
-                            Save.D.shop.noAds = true;
-                            Save.Write();
-                        });
-                    });
+                    ShopPriceButton(naIn, "buyNoAds", Store.Price(Iap.NoAds.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(Iap.NoAds.id, "Remove Ads", "Removes all automatic interstitial ads forever (Non-Consumable)."));
                 }
             }
 
@@ -1332,7 +1295,6 @@ namespace CityBlast
             {
                 int piggy = SyncPiggyBank();
                 bool canBreak = piggy >= PiggyMin;
-                string pgSku = StoreSku("piggy_bank");
                 var pgCard = UI.Img("iap_piggy", content, "ui-card-shop-gold");
                 pgCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 104f;
                 var pgIn = UI.Node("inner", pgCard.transform); UI.Stretch(pgIn, 14f, 12f, 14f, 12f);
@@ -1359,16 +1321,7 @@ namespace CityBlast
                 if (canBreak)
                 {
                     ShopBadge(pgCard.transform, piggy >= PiggyCap ? "FULL!" : "READY");
-                    ShopPriceButton(pgIn, "buyPiggy", IapPriceText(pgSku, 1.99f), "ui-btn-green-rect", C.Hex("#135E24"), () =>
-                    {
-                        int payout = SyncPiggyBank();
-                        RequestIapPurchase("piggy_bank", pgSku, "Piggy Bank", 1.99f, "Break bank for +" + payout.ToString("N0") + " saved Coins!", () =>
-                        {
-                            Save.D.coins += payout;
-                            if (Save.D.shop.pk != null && Save.D.shop.pk.Count > 0) Save.D.shop.pk[0] = 0;
-                            Save.Write();
-                        });
-                    });
+                    ShopPriceButton(pgIn, "buyPiggy", Store.Price(Iap.Piggy.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(Iap.Piggy.id, "Piggy Bank", "Break bank for +" + SyncPiggyBank().ToString("N0") + " saved Coins!"));
                 }
                 else
                 {
@@ -1383,9 +1336,9 @@ namespace CityBlast
             ShopSectionHeader(content, "BUNDLES");
 
             // 2a) Soft IAP Demolition Pack ($4.99)
-            BuildIapBundleRow(content, "bundle_small", "DEMOLITION PACK", 4.99f, 1200, 2, unlockedBoosterCount, "POPULAR");
+            BuildIapBundleRow(content, Iap.BundleSmall, "DEMOLITION PACK", unlockedBoosterCount, "POPULAR");
             // 2b) Soft IAP Mega Demolition Pack ($7.99)
-            BuildIapBundleRow(content, "bundle_mega", "MEGA PACK", 7.99f, 2500, 3, unlockedBoosterCount, "BEST VALUE");
+            BuildIapBundleRow(content, Iap.BundleMega, "MEGA PACK", unlockedBoosterCount, "BEST VALUE");
 
             // 2c) Existing Coin Booster Bundle (1,450 Coins — U-82 preserved 100%)
             var bunCard = UI.Img("bundleDeal", content, "ui-card-shop-gold");
@@ -1466,18 +1419,19 @@ namespace CityBlast
 
                 var ownPill = UI.Img("ownPill", info, "ui-pill-ice");
                 var opLe = ownPill.gameObject.AddComponent<LayoutElement>(); opLe.preferredHeight = 22f; opLe.preferredWidth = isUnlocked ? 88f : 124f;
-                var st = UI.Txt("st", ownPill.transform, isUnlocked ? ("OWNED: " + Boosters.Stock(def.key)) : ("UNLOCKS LV." + def.unlockAt), 11, isUnlocked ? C.Hex("#133D7A") : C.Hex("#6B7280"), true, TextAnchor.MiddleCenter);
+                var st = UI.Txt("st", ownPill.transform, isUnlocked ? ("OWNED: " + Boosters.Stock(def.key)) : ("UNLOCKS AT LV." + def.unlockAt), 11, isUnlocked ? C.Hex("#133D7A") : C.Hex("#6B7280"), true, TextAnchor.MiddleCenter);
                 st.font = UI.bodyBold; UI.Stretch(st.rectTransform, 6f, 1f, 6f, 1f);
 
                 var right = UI.Node("right", inner);
                 right.anchorMin = new Vector2(1, 0); right.anchorMax = new Vector2(1, 1); right.pivot = new Vector2(1, 0.5f); right.sizeDelta = new Vector2(106f, 0f);
+
+                if (!isUnlocked) { ShopLockButton(right, def.unlockAt); continue; }   // U-129a: not sold before its level (buying one used to open it early)
 
                 bool afford = Save.D.coins >= def.packCost;
                 var bt = UI.Btn("buy", right, afford ? "ui-btn-green-rect" : "ui-btn-red-dim", null, 0, () =>
                 {
                     if (Save.D.coins < def.packCost) { UI.Toast("Not enough coins"); return; }
                     Save.D.coins -= def.packCost;
-                    SaveData.Set(Save.D.bseen, def.key, 1);
                     Boosters.Add(def.key, def.packN);
                     AudioMan.I.Sfx("upgrade"); Services.Haptics.Play("upgrade");
                     UI.Toast("+" + def.packN + " " + def.name + "!");
@@ -1510,7 +1464,6 @@ namespace CityBlast
                 {
                     int idx = rowIdx + colIdx;
                     var def = Iap.Coins[idx];
-                    string sku = StoreSku(def.id);
                     bool highlight = idx == 2 || idx == 5;
                     var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
 
@@ -1529,17 +1482,10 @@ namespace CityBlast
                     amt.font = UI.bodyBold; amt.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
 
                     var btnWrap = UI.Node("bw", cv); btnWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
-                    var buyBtn = UI.Btn("buy", btnWrap, highlight ? "ui-btn-gold-rect" : "ui-btn-green-rect", null, 0, () =>
-                    {
-                        RequestIapPurchase(def.id, sku, def.name, def.usd, "+" + def.coins.ToString("N0") + " Coins", () =>
-                        {
-                            Save.D.coins += def.coins;
-                            Save.Write();
-                        });
-                    });
+                    var buyBtn = UI.Btn("buy", btnWrap, highlight ? "ui-btn-gold-rect" : "ui-btn-green-rect", null, 0, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
                     UI.Place((RectTransform)buyBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(126, 40));
-                    var pt = UI.Txt("t", buyBtn.transform, IapPriceText(sku, def.usd), 17, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
-                    pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f);
+                    var pt = UI.Txt("t", buyBtn.transform, Store.Price(def.id), 17, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
+                    pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f); FitPrice(pt);
 
                     if (idx == 2) ShopBadge(card.transform, "POPULAR");
                     else if (idx == 5) ShopBadge(card.transform, "BEST VALUE");
@@ -1553,12 +1499,11 @@ namespace CityBlast
             fv.spacing = 6f; fv.childAlignment = TextAnchor.UpperCenter;
             fv.childControlWidth = true; fv.childControlHeight = true; fv.childForceExpandWidth = false; fv.childForceExpandHeight = false;
 
-            var restBtn = UI.Btn("restoreBtn", footWrap, "ui-pill-ice", "RESTORE PURCHASES", 13, OnRestorePurchases, C.Ink, Color.clear);
+            var restBtn = UI.Btn("restoreBtn", footWrap, "ui-pill-ice", "RESTORE PURCHASES", 13, () => { AudioMan.I.Sfx("tap", 0.6f); Store.Restore(); }, C.Ink, Color.clear);
             if (restBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rbt) rbt.font = UI.bodyBold;
             var rLe = restBtn.gameObject.AddComponent<LayoutElement>(); rLe.preferredWidth = 210f; rLe.preferredHeight = 36f;
 
-            bool liveIap = Services.IAP != null && Services.IAP.Ready;
-            var footNote = UI.Txt("footNote", footWrap, liveIap ? "Store connected · Secure purchase" : "Sandbox Mock IAP · No real charge", 12, new Color(1f, 1f, 1f, 0.90f), true, TextAnchor.MiddleCenter);
+            var footNote = UI.Txt("footNote", footWrap, Store.Live ? "Store connected · Secure purchase" : Store.Sandbox ? "Sandbox Mock IAP · No real charge" : "Store not connected", 12, new Color(1f, 1f, 1f, 0.90f), true, TextAnchor.MiddleCenter);
             footNote.font = UI.bodyBold;
             var fnLe = footNote.gameObject.AddComponent<LayoutElement>(); fnLe.preferredWidth = 320f; fnLe.preferredHeight = 20f;
 
@@ -1586,13 +1531,25 @@ namespace CityBlast
             var bt = UI.Btn(name, parent, sprite, null, 0, onClick);
             UI.Place((RectTransform)bt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 48), new Vector2(1, 0.5f));
             var t = UI.Txt("t", bt.transform, price, 18, Color.white, true, TextAnchor.MiddleCenter, ol, 2.4f);
+            t.font = UI.bodyBold; UI.Stretch(t.rectTransform, 6f, 7f, 6f, 4f); FitPrice(t);
+        }
+
+        // U-129a: store prices come in any currency ("1.234.000 ₫"): shrink instead of cutting
+        internal static void FitPrice(UnityEngine.UI.Text t) { t.resizeTextForBestFit = true; t.resizeTextMinSize = 9; t.resizeTextMaxSize = t.fontSize; }
+
+        // U-129a: in the place of the price for what cannot be bought yet
+        static void ShopLockButton(Transform parent, int unlockAt)
+        {
+            var bt = UI.Btn("locked", parent, "ui-btn-red-dim", null, 0, () => UI.Toast("Unlocks at Level " + unlockAt));
+            UI.Place((RectTransform)bt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 48), new Vector2(1, 0.5f));
+            var t = UI.Txt("t", bt.transform, "LV." + unlockAt, 18, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#242E40"), 2.2f);
             t.font = UI.bodyBold; UI.Stretch(t.rectTransform, 6f, 7f, 6f, 4f);
         }
 
-        void BuildIapBundleRow(Transform content, string internalId, string title, float usd, int coins, int boosterEach, int unlockedCount, string badge)
+        void BuildIapBundleRow(Transform content, IapDef d, string title, int unlockedCount, string badge)
         {
-            string sku = StoreSku(internalId);
-            string summary = coins.ToString("N0") + " Coins" + (unlockedCount > 0 ? " + " + boosterEach + "× unlocked Boosters" : "");
+            string internalId = d.id;
+            string summary = d.coins.ToString("N0") + " Coins + " + d.boosterEach + "× unlocked Boosters";
             var card = UI.Img("iap_" + internalId, content, "ui-card-shop");
             card.gameObject.AddComponent<LayoutElement>().preferredHeight = 102f;
             var cin = UI.Node("inner", card.transform); UI.Stretch(cin, 14f, 12f, 14f, 12f);
@@ -1612,43 +1569,22 @@ namespace CityBlast
             var ln = UI.Txt("ln", info, summary, 12, C.Body, true, TextAnchor.MiddleLeft); ln.font = UI.bodyBold; ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
             if (!string.IsNullOrEmpty(badge)) ShopBadge(card.transform, badge);
-            ShopPriceButton(cin, "buy_" + internalId, IapPriceText(sku, usd), "ui-btn-green-rect", C.Hex("#135E24"), () =>
+            if (unlockedCount == 0) { ShopLockButton(cin, Boosters.All[0].unlockAt); return; }   // U-129a: a booster pack with no booster in it is not sold
+            ShopPriceButton(cin, "buy_" + internalId, Store.Price(internalId), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(internalId, title, summary));
+        }
+
+        // U-129a: the reward is Store's business (Store.Grant); this screen only says thanks
+        void RequestIapPurchase(string internalId, string title, string summary)
+        {
+            AudioMan.I.Sfx("tap", 0.6f);
+            Store.Buy(internalId, confirm => ShowMockIapConfirm(StoreSku(internalId), title, Iap.Get(internalId).usd, summary, confirm), () =>
             {
-                RequestIapPurchase(internalId, sku, title, usd, summary, () =>
-                {
-                    Save.D.coins += coins;
-                    foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, boosterEach);
-                    Save.Write();
-                });
+                AudioMan.I.Sfx("coin", 0.9f); Services.Haptics.Play("upgrade");
+                UI.Toast((Store.Live ? "" : "[Mock] ") + title + " unlocked!");
             });
         }
 
-        void RequestIapPurchase(string internalId, string sku, string title, float usd, string summary, Action grantReward)
-        {
-            AudioMan.I.Sfx("tap", 0.6f);
-            Services.Analytics.Event("iap_tap", new Dictionary<string, object> { { "sku", sku }, { "usd", usd } });
-            if (Services.IAP != null && Services.IAP.Ready)
-            {
-                Services.IAP.Purchase(sku, (ok, err) =>
-                {
-                    if (!ok)
-                    {
-                        if (err != "cancel") UI.Toast(string.IsNullOrEmpty(err) ? "Purchase failed." : err);
-                        return;
-                    }
-                    CompleteIapGrant(sku, title, usd, grantReward, false);
-                });
-                return;
-            }
-            if (!AllowMockIap)
-            {
-                UI.Toast("Store unavailable — please try again later.");
-                return;
-            }
-            ShowMockIapConfirm(sku, title, usd, summary, grantReward);
-        }
-
-        void ShowMockIapConfirm(string sku, string title, float usd, string summary, Action grantReward)
+        void ShowMockIapConfirm(string sku, string title, float usd, string summary, Action confirm)
         {
             if (iapModal != null) { iapModal.name = "_oldIap"; iapModal.gameObject.SetActive(false); Destroy(iapModal.gameObject); }
             iapModal = UI.Full("iapMockModal", UI.root);
@@ -1704,48 +1640,16 @@ namespace CityBlast
             var ok = UI.Btn("confirm", row, "ui-btn-green-rect", "SIMULATE BUY", 16, () =>
             {
                 if (iapModal != null) { iapModal.name = "_oldIap"; iapModal.gameObject.SetActive(false); Destroy(iapModal.gameObject); iapModal = null; }
-                CompleteIapGrant(sku, title, usd, grantReward, true);
+                confirm();
             }, Color.white, C.Hex("#135E24"));
             if (ok.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text okt) { okt.font = UI.bodyBold; UI.Stretch(okt.rectTransform, 6f, 7f, 6f, 4f); }
         }
 
-        void CompleteIapGrant(string sku, string title, float usd, Action grantReward, bool isMock)
+        // U-129a: a purchase or a restore changed the save: redraw what shows it
+        public void WalletChanged()
         {
-            grantReward?.Invoke();
-            if (Save.D.shop.txn == null) Save.D.shop.txn = new List<string>();
-            Save.D.shop.txn.Add((isMock ? "mock:" : "live:") + sku + ":" + DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-            Save.Write();
-            Services.Log((isMock ? "iap_mock_ok:" : "iap_ok:") + sku);
-            Services.Analytics.Event("iap_purchase", new Dictionary<string, object> { { "sku", sku }, { "usd", usd }, { "mock", isMock } });
-            AudioMan.I.Sfx("coin", 0.9f); Services.Haptics.Play("upgrade");
-            UI.Toast((isMock ? "[Mock] " : "") + title + " unlocked!");
             Refresh();
             if (shop != null && shop.gameObject.activeSelf) ShowShop();
-        }
-
-        void OnRestorePurchases()
-        {
-            AudioMan.I.Sfx("tap", 0.6f);
-            if (Services.IAP != null && Services.IAP.Ready)
-            {
-                Services.IAP.Restore(ids =>
-                {
-                    bool restoredNoAds = ids != null && ids.Contains(StoreSku(Iap.NoAds.id));
-                    if (restoredNoAds) { Save.D.shop.noAds = true; Save.Write(); }
-                    UI.Toast(restoredNoAds ? "Purchases restored (No Ads active)!" : "No prior purchases found.");
-                    if (shop != null && shop.gameObject.activeSelf) ShowShop();
-                });
-                return;
-            }
-            if (!AllowMockIap)
-            {
-                UI.Toast("Store unavailable — please try again later.");
-                return;
-            }
-            Services.Log("restore_mock");
-            bool hasNoAds = Save.D.shop.noAds || (Save.D.shop.txn != null && Save.D.shop.txn.Exists(t => t.Contains(".noads:")));
-            if (hasNoAds) { Save.D.shop.noAds = true; Save.Write(); UI.Toast("[Mock] Purchases restored: Remove Ads active!"); ShowShop(); }
-            else UI.Toast("[Mock] No non-consumable purchases to restore.");
         }
 
         void LateUpdate()
