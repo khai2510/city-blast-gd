@@ -661,3 +661,6 @@
 2026-12-21 13:30 | gemini | U-117a | done | unity: [U-117a] art: depth-hazed backdrop separation, 64pt boosters, TNT glow halos & 3px 
 2026-12-21 13:45 | claude | test eaa5f133 | pass | U-117a: compile sạch, L1–5 P+B 20/20 WIN Đ1 (TB 97.5–98.0), khung khớp, 55.6–59.7 fps; hướng màu nền chờ Khai xem; MCP cuối lượt ok (unity/.loop/reports/test-20261221-1330.md)
 2026-12-21 13:42 | claude | cg-good-20261221-133027-1192-23475 | pass | chấm PASS (unity/.loop/reports/test-20261221-1330.md)
+2026-12-21 14:25 | claude | U-83 | done | L30: T2 shove 8 → 20 hết mảnh Đ2 văng vào nhà xanh, Play solW 22/22 + P 10/10, headless 210/210; L28 5/5, L1–5 10/10; MCP cuối lượt ok
+2026-12-21 14:23 | claude | U-83 | done | unity: [U-83] handoff L30 + L28: report đo Unity, bench waves.cs đếm mảnh sát nhà 
+2026-12-21 15:13 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261221-1429.md), trả về cg-pre-20261221-134307-1192-6241
