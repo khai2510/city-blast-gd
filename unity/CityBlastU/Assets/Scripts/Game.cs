@@ -35,7 +35,7 @@ namespace CityBlast
         Camera cam;
         public Phase phase;
         public static BondMode bondMode = BondMode.Spring;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; }   // bench: J switches Spring <-> Rigid joints (reloads the level)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { bondMode = BondMode.Spring; chargeMat = tntMat = tntGhostMat = radiusRingMat = null; }   // bench: J switches Spring <-> Rigid joints (reloads the level)
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
         bool keepWarned;   // U-109
@@ -43,7 +43,7 @@ namespace CityBlast
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
         readonly Dictionary<Member, Vector3> waveStart = new Dictionary<Member, Vector3>();
-        Material chargeMat, tntMat, tntGhostMat, radiusRingMat;
+        static Material chargeMat, tntMat, tntGhostMat, radiusRingMat;   // U-103: made once, shared by every level (they never change)
         float fuseTickT;
         RectTransform pauseR, clearR;
         Overlays.LoseCard lose;
@@ -85,14 +85,11 @@ namespace CityBlast
             sim.onFuel = OnFuel;   // U-107: a fuel barrel cooked off
             sim.Build(L, bondMode);
             byGo.Clear(); foreach (var m in sim.blocks) if (m.go != null) byGo[m.go] = m;
-            var toySh = Shader.Find("CityBlast/HybridCasualToy");
-            var baseMat = toySh != null ? new Material(toySh) { enableInstancing = true } : Resources.Load<Material>("Toy");
-            if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
-            chargeMat = new Material(baseMat) { color = C.Hex("#E83B28") };
-            tntMat = MakeTntMat();
-            tntGhostMat = MakeTntGhostMat();   // U-110
+            if (chargeMat == null) chargeMat = MakeChargeMat();   // U-103: only the first level makes these four
+            if (tntMat == null) tntMat = MakeTntMat();
+            if (tntGhostMat == null) tntGhostMat = MakeTntGhostMat();   // U-110
             if (!preCullOn) { Camera.onPreCull += PreCull; preCullOn = true; }   // U-61c
-            radiusRingMat = MakeDashedRingMat();
+            if (radiusRingMat == null) radiusRingMat = MakeDashedRingMat();
             stock = L.tnt;   // U-82: no Starting TNT upgrade
             wave = 1; phase = Phase.Build; buildT = 0;
             Services.Haptics.Reset();   // U-109: web hg("level") -> Haptics.reset()
@@ -154,6 +151,8 @@ namespace CityBlast
             if (lose != null && lose.r != null) Destroy(lose.r.gameObject);
             if (sim != null) sim.Clear();
             if (debris != null) debris.Clear();
+            foreach (var m in ballMats) if (m != null) Destroy(m);   // U-103
+            ballMats.Clear();
             Time.timeScale = 1f;
             if (AudioMan.I != null) AudioMan.I.SlowMo(1f);   // never leave the menus muffled after a level quit in slow-mo
         }
@@ -553,6 +552,15 @@ namespace CityBlast
             return true;
         }
 
+        static Material MakeChargeMat()
+        {
+            var red = C.Hex("#E83B28");
+            var sh = Shader.Find("CityBlast/HybridCasualToy");
+            if (sh != null) return new Material(sh) { enableInstancing = true, color = red };
+            var toy = Resources.Load<Material>("Toy");
+            return toy != null ? new Material(toy) { color = red } : new Material(Shader.Find("Standard")) { color = red };
+        }
+
         static Material MakeDashedRingMat()
         {
             const int n = 128;
@@ -608,7 +616,7 @@ namespace CityBlast
         // always sees the bombs placed. No raycast needed. UI/Default reads unity_GUIZTestMode (8 = Always); the HUD is a
         // screen-space overlay canvas, drawn after the camera, so the ghost never covers it. Placeholder look: Gemini's U-111
         // swaps this material (shader / colour), the logic stays here.
-        Material MakeTntGhostMat()
+        static Material MakeTntGhostMat()
         {
             var sh = Shader.Find("UI/Default");
             if (sh == null || tntMat == null || tntMat.mainTexture == null) return null;   // no ghost rather than a ghost that hides the real picture
@@ -1095,18 +1103,22 @@ namespace CityBlast
             }
         }
 
+        readonly List<Material> ballMats = new List<Material>();   // U-103: of a swing still running (OnDestroy frees them)
+
         IEnumerator Ball(Vector3 hit, float s)
         {
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             var camF = cam.transform.forward; camF.y = 0; camF.Normalize();
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * 1.925f;
-            ball.GetComponent<MeshRenderer>().sharedMaterial = new Material(chargeMat) { color = C.Hex("#3A3D45") };
+            // U-103: child of the level, so leaving the level in mid-swing takes the ball with it; its two materials go in OnDestroy
+            ball.transform.SetParent(transform, true);
+            var ballMat = new Material(chargeMat) { color = C.Hex("#3A3D45") }; ballMats.Add(ballMat); ball.GetComponent<MeshRenderer>().sharedMaterial = ballMat;
             var pivot = hit + Vector3.up * 13f; var axis = Vector3.Cross(Vector3.up, camF);
             // U-77d: the chain from the pivot to the ball (a dark line, redrawn every frame of the swing)
             var chainGo = new GameObject("BallChain"); chainGo.transform.SetParent(transform, false); var chain = chainGo.AddComponent<LineRenderer>();
             chain.positionCount = 2; chain.useWorldSpace = true; chain.startWidth = chain.endWidth = 0.16f;
             chain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; chain.receiveShadows = false;
-            var chainMat = new Material(Shader.Find("Sprites/Default")); chain.sharedMaterial = chainMat; chain.startColor = chain.endColor = C.Hex("#2A2C31");
+            var chainMat = new Material(Shader.Find("Sprites/Default")); ballMats.Add(chainMat); chain.sharedMaterial = chainMat; chain.startColor = chain.endColor = C.Hex("#2A2C31");
             System.Action drawChain = () => { if (chain != null && ball != null) { chain.SetPosition(0, pivot); chain.SetPosition(1, ball.transform.position); } };
             Services.Haptics.Play("ball_swing");   // U-109
             yield return UI.Tween(0.55f, x => { float a = Mathf.Lerp(0.75f, 0f, x * x); ball.transform.position = pivot + Quaternion.AngleAxis(-a * Mathf.Rad2Deg, axis) * Vector3.down * 13f; drawChain(); });
@@ -1119,7 +1131,7 @@ namespace CityBlast
             if (Fx.I != null) { Fx.I.Chips(hit, C.Hex("#E8CFA6"), 1.6f); Fx.I.SettleCloud(hit, 2.5f); }   // U-77d: chips + dust at the hit
             var p0 = ball.transform.position;
             yield return UI.Tween(1.2f, x => { ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f - camF * 6f, x); drawChain(); });
-            Destroy(ball); Destroy(chainGo); Destroy(chainMat); swinging = false;
+            Destroy(ball); Destroy(chainGo); Destroy(ballMat); Destroy(chainMat); ballMats.Remove(ballMat); ballMats.Remove(chainMat); swinging = false;
             stableT = 0; dudChecked = true;
         }
 
@@ -1129,6 +1141,7 @@ namespace CityBlast
             float roof = 0; foreach (var b in sim.blocks) if (!b.dead && !b.anchor && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f) roof = Mathf.Max(roof, b.P.y + b.half.y);
             var top = new Vector3(m.P.x, roof, m.P.z);
             var bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule); DestroyImmediate(bomb.GetComponent<Collider>()); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
+            bomb.transform.SetParent(transform, true);   // U-103: goes with the level
             bomb.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
             bomb.transform.position = top + Vector3.up * 28f;
             Services.Haptics.Play("sky_marker");   // U-109: web skyStrike marker

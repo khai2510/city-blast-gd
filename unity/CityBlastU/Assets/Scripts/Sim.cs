@@ -111,14 +111,20 @@ namespace CityBlast
         public float firstBoomT = -1f, peakU;
 
         GameObject root;
-        Mesh cube;
-        Material baseMat;
-        readonly Dictionary<string, Material> matCache = new Dictionary<string, Material>();
+        // U-103: every level gets a new Sim, so what a Sim makes must either be shared or be destroyed with it.
+        // Shared for the whole session: materials (their number is capped by the colours in the level files, ~400 for L1-36) and
+        // the unit cylinder. They must stay the SAME objects from level to level: CityBackdrop.fragMatCache is keyed by them, a
+        // fresh set per level would grow that cache forever. Never change one in place (per-block looks: MaterialPropertyBlock).
+        // Per Sim, destroyed in OnDestroy: box meshes, decor meshes, physics materials (friction / bounce are per level).
+        // The statics outlive a play session (no domain reload) while their objects do not, hence the != null on every hit.
+        static Mesh cube;
+        static Material baseMat;
+        static readonly Dictionary<string, Material> matCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
         readonly Dictionary<Vector3Int, Mesh> boxMeshCache = new Dictionary<Vector3Int, Mesh>();
         readonly Dictionary<string, PhysicsMaterial> pmCache = new Dictionary<string, PhysicsMaterial>();
         readonly Dictionary<string, Mesh> kdMeshes = new Dictionary<string, Mesh>();   // U-32 decor shapes of the current level
-        Mesh cylMesh;
+        static Mesh cylMesh;
         float acc;
         Collider groundCol;
         System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
@@ -127,8 +133,7 @@ namespace CityBlast
         public void Build(LevelData level, BondMode bm)
         {
             Clear();
-            foreach (var km in kdMeshes.Values) if (km != null) Destroy(km);   // U-32: decor shapes are per level
-            kdMeshes.Clear();
+            FreeKdMeshes();   // U-32: decor shapes are per level (a bench reuses one Sim for many levels)
             L = level; mode = bm;
             Physics.simulationMode = SimulationMode.Script;
             Physics.gravity = new Vector3(0, -L.gravity, 0);
@@ -179,7 +184,21 @@ namespace CityBlast
             gameT = 0; live = true; acc = 0; calmSteps = 0; peakU = 0;
         }
 
-        void OnDestroy() { Clear(); }
+        void OnDestroy()
+        {
+            Clear();
+            FreeKdMeshes();
+            foreach (var bm in boxMeshCache.Values) if (bm != null) Destroy(bm);   // U-103
+            boxMeshCache.Clear();
+            foreach (var pm in pmCache.Values) if (pm != null) Destroy(pm);
+            pmCache.Clear();
+        }
+
+        void FreeKdMeshes()
+        {
+            foreach (var km in kdMeshes.Values) if (km != null) Destroy(km);
+            kdMeshes.Clear();
+        }
 
         public void Clear()
         {
@@ -253,7 +272,7 @@ namespace CityBlast
         {
             string tk = TexKeyFor(def, anchor, half);
             string cacheKey = tk + "_" + ColorUtility.ToHtmlStringRGBA(c) + (keep ? "_k" : "");
-            if (matCache.TryGetValue(cacheKey, out var m)) return m;
+            if (matCache.TryGetValue(cacheKey, out var m) && m != null) return m;
             var tex = Tex(tk);
             // Keep matte-plastic textures crisp & vivid (do not wash out terracotta brick or window mullions)
             float tintMix = keep ? 0.68f : (tk == "tx-target-win" ? 0.16f : 0.34f);
@@ -393,7 +412,7 @@ namespace CityBlast
         {
             string key = "kd_" + ColorUtility.ToHtmlStringRGBA(c) + (gd.basic ? "_u" : "");
             Material m;
-            if (matCache.TryGetValue(key, out m)) return m;
+            if (matCache.TryGetValue(key, out m) && m != null) return m;
             var ush = gd.basic ? Shader.Find("Unlit/Color") : null;
             m = ush != null ? new Material(ush) : new Material(baseMat);
             if (ush == null && m.HasProperty("_MainTex")) m.mainTexture = null;
