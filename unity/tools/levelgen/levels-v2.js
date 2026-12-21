@@ -1,6 +1,6 @@
 // U-112 (Khai 20/12 15:2x): trial variants of a level. build.js takes them with VARIANT=<name>: the slot keeps its number in the web game,
 // so check.js / spread.js / export-levels.js run on it as usual (export with EXPORT_OUT, not over Lxx.json).
-// U-127a (Khai 21/12, "tạm ok" = into the game): U14v2 below IS slot 14 now (levels.js takes it from here, exported as L14.json).
+// U-127b (22/12): slot 14 = U14v3 below (four houses, thin piers at the back). U14v2 (U-127a, 21/12) is the way back: VARIANT=L14v2.
 // Way back to the old dome: VARIANT=L14v1 (U14 in levels.js), or L14.json from git before U-127a.
 'use strict';
 
@@ -44,5 +44,33 @@ const U14v2 = {
   u42: { legs: ['V'], wrong: ['N', 'E', 'S', 'W'], other: true, multi: { w1min: 0, w1max: 30, extra: [['tnt', 'N:z+', 0, 0], ['tnt', 'N:z+', 0, 2], ['tnt', 'N:z+', 0, 4], ['tnt', 'E:x+', 0, 0], ['tnt', 'E:x+', 0, 2], ['tnt', 'E:x+', 0, 4]] }, occInfo: 'L14v2: every V cluster hidden behind the row on its face (by design)' }
 };
 
+// U-127b (Lead 22/12): v3 = the same opera house V, but FOUR separate houses round it (own shape and colour) instead of the pinwheel rows.
+// The opening camera looks at the (+x, +z) corner. K (near corner), N (left) and E (right) are the thick, tall ones (two storeys, a grid of
+// 4 x 4 piers, preset none = they stand until really cut) and hide V's piers from there. Turn the camera a quarter or a half: nothing covers
+// the x- side of V, where the rear cluster is only 2 x 2 bricks and the left one 3 x 3 (the near one is 4 x 4): thin = weak, and you see it.
+// W behind is one low storey. Spreading TNT on the front costs nearly the whole stock; 8-9 TNT on the bare side drop the dome in 1-3 waves.
+// No hidden hp. gh 7 / fh 5.5: V's bricks and the houses' piers read as one ground row. Measured: reports/research-20261222-u127b.md.
+const HZ = (id, x, z, hx, hz, nx, nz, ns, pw, bg, o) => Object.assign({ id, kind: 'g7uBrickHouse', x, z, hx, hz, nx, nz, fh: 5.5, ns, pw, bg }, o);
+// V:x- floor 0, z descending: [0..2] = the left cluster (-x, +z), [3..4] = the thin rear cluster (-x, -z)
+const X1 = [['tnt', 'V:x-', 0, 0], ['tnt', 'V:x-', 0, 1], ['tnt', 'V:x-', 0, 2], ['tnt', 'V:x-', 0, 3], ['tnt', 'V:x-', 0, 4], ['tnt', 'V:z-', 0, 0], ['tnt', 'V:z-', 0, 2], ['tnt', 'W:x+', 0, 1]];
+const X2 = [['tnt', 'N:z+', 0, 0], ['tnt', 'N:z+', 0, 2], ['tnt', 'N:z-', 0, 1], ['tnt', 'N:z-', 0, 3], ['tnt', 'E:x+', 0, 0], ['tnt', 'E:x+', 0, 2], ['tnt', 'E:x-', 0, 1], ['tnt', 'E:x-', 0, 3], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 2], ['tnt', 'K:x-', 0, 1], ['tnt', 'K:x-', 0, 3]];
+const U14v3 = Object.assign({}, U14v2, {
+  hero: 'V,K,N,E,W',
+  base: { V: { preset: 'none' }, K: { preset: 'none' }, N: { preset: 'none' }, E: { preset: 'none' }, '*': { preset: 'weak-tip', shove: 1.5 } },
+  pattern: 'ground, brick, many bombs, hard: an opera house, a copper dome on four corner piers of plain brick, two thin ones at the back; three thick houses hide the piers from the front, one long low house stands behind: turn, find the bare thin piers, stack TNT there',
+  parts: [
+    { id: 'V', kind: 'g7uDomeOpera', x: 0, z: 0, hx: 6.5, hz: 6.5, gh: 7, cl: 3, cs: 1.3, clo: [[-1, -1], [-1, 1], [1, -1], [1, 1]], clc: [2, 3, 3, 4], chp: 1, dkK: 1, bg0: 191 },
+    HZ('K', 9.8, 9.8, 2.9, 2.9, 4, 4, 2, 1.0, 193, { flat: 1, tw: 0x3F7396, tp: 0x2F5876 }),
+    HZ('N', -2.0, 10.8, 4.3, 2.7, 4, 4, 2, 1.0, 194, { tw: 0xB84E38, tp: 0x9A3F2D, rc: 0x4A586A, rcD: 0x3A4656, rh: 1.2 }),
+    HZ('E', 10.8, -2.0, 2.7, 4.3, 4, 4, 2, 1.0, 195, { tw: 0x5E8F6A, tp: 0x4A7355, rc: 0x7A4A32, rcD: 0x653C28, rh: 1.2, awn: 0xC63E30 }),
+    HZ('W', -3.4, -12.2, 6.0, 4.2, 6, 4, 1, 1.3, 196, { flat: 1, tw: 0xF0DDB0, tp: 0xD8BE88 })
+  ],
+  charges: { tnt: 20 }, tntStart: 20,
+  pad: { dx: 0, dz: 0, r: 19 },
+  ftip: 'Turn the camera. Some piers are thinner.',
+  sol: X2.concat(X1), solW: [X2, X1],   // clear the three front houses (12), then the bare side of V and the right cluster (8)
+  u42: { legs: ['V'], wrong: ['K', 'N', 'E', 'W'], other: true, multi: { w1min: 5, w1max: 50, extra: [] }, occInfo: 'L14v3: V clusters hidden from the opening view, bare from the x- side (by design)' }
+});
+
 // VARIANTS: name -> { slot: level }; levels.js adds L14v1 (build.js loads levels.js first)
-module.exports = { U14v2, VARIANTS: {} };
+module.exports = { U14v2, U14v3, VARIANTS: { L14v2: { 14: U14v2 } } };
