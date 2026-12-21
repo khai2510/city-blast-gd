@@ -385,9 +385,11 @@ namespace CityBlast
                 pgT.font = UI.bodyBold; UI.Stretch(pgT.rectTransform, 8f, 1f, 8f, 1f);
             }
             // U-133: Win Streak Chest (3 / 5 / 7) opened on this first-try win
+            RectTransform streakChestRt = null;
             if (streakChestStep > 0 && streakChestCoins > 0)
             {
                 var scRow = UI.Img("streakChest", card.transform, "ui-pill-hud-hard");
+                streakChestRt = scRow.rectTransform;
                 scRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
                 var scT = UI.Txt("t", scRow.transform, streakChestStep + "-WIN STREAK CHEST  +" + streakChestCoins + " COINS!", 12, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, C.HardOl, 2.0f);
                 scT.font = UI.bodyBold; UI.Stretch(scT.rectTransform, 8f, 1f, 8f, 1f);
@@ -499,7 +501,7 @@ namespace CityBlast
             if (Hud.I != null) { Hud.I.Confetti(60, Confetti); Hud.I.Fireworks(); }
             AudioMan.I.Sfx("star"); Services.Haptics.Play("win");
 
-            UI.Run(WinSequenceRoutine(r, dim, targetDimA, heroHeader, headerCg, HeaderSlamY, HeaderRestY, p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet, chestOpen, chestPay, chestIc.rectTransform, chestReplay ? null : setChest));
+            UI.Run(WinSequenceRoutine(r, dim, targetDimA, heroHeader, headerCg, HeaderSlamY, HeaderRestY, p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet, chestOpen, chestPay, chestIc.rectTransform, chestReplay ? null : setChest, streakChestCoins, streakChestRt));
             return r;
         }
 
@@ -508,7 +510,8 @@ namespace CityBlast
             RectTransform headerRt, CanvasGroup headerCg, float slamY, float restY, CanvasGroup p2Cg,
             RectTransform coinStageRt, RectTransform cardRt, RectTransform coinHeroRt, UnityEngine.UI.Text cn, Func<int> getDisplayedTotal, int totalCoins,
             RectTransform walletRt, Action<int> addShownWallet,
-            bool chestOpen, int chestPay, RectTransform chestRt, Action<float> setChest)
+            bool chestOpen, int chestPay, RectTransform chestRt, Action<float> setChest,
+            int streakChestCoins = 0, RectTransform streakChestRt = null)
         {
             // Phase 1: Giant out-of-frame "CLEARED!" slam -> elastic bounce -> smooth glide to top hero position (skipped when Reduce Motion is on)
             if (headerRt != null && headerCg != null && !Save.D.rm)
@@ -572,6 +575,14 @@ namespace CityBlast
                 if (chestRt != null) UI.Bump(chestRt, 1.26f, 0.28f);
                 if (AudioMan.I != null) AudioMan.I.Sfx("coin", 0.9f);
                 FlyCoinsDelta(r, chestRt, walletRt, chestPay, addShownWallet, 6, 0.06f);
+            }
+            if (streakChestCoins > 0)
+            {
+                yield return new WaitForSecondsRealtime(chestOpen && chestPay > 0 ? 0.36f : (Save.D.rm ? 0.40f : 0.68f));
+                if (r == null) yield break;
+                if (streakChestRt != null) UI.Bump(streakChestRt, 1.18f, 0.24f);
+                if (AudioMan.I != null) AudioMan.I.Sfx("coin", 0.9f);
+                FlyCoinsDelta(r, streakChestRt ?? cardRt, walletRt, streakChestCoins, addShownWallet, 6, 0.04f);
             }
         }
 
