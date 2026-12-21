@@ -2005,6 +2005,28 @@
 8. Khôi phục save. Giao từng mã riêng trong handoff để một mã FAIL không kéo mã khác.
 - QUEUE cần Lead dọn: U-109, U-110 vẫn ghi `ready` dù đã nằm trong tag tốt. U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc ready chuẩn bị được.
 
+## 2026-12-21 16:2x PREP (115): gộp `cg-good-20261221-155716-1192-6838`, sửa `play.cs` — ĐỌC TRƯỚC, rồi làm theo kế hoạch kiểm ở (114)
+- U-103 / U-104 / U-94a đã PASS (`test-20261221-1559`). So với tag, wt chỉ còn U-83b: `L28.json`, `L30.json`, `levelgen/{g7u.js,levels.js}` (vẫn đúng từng byte bản `2884dea0`), `bench/{play.cs,waves.cs}` và notes.
+- **`play.cs` khác `2884dea0` 2 dòng:** lấy Game qua `App.game` (như `load.cs`) thay `FindFirstObjectByType`. Lý do: chạy lặp cùng một màn (`28:S` ×10), nhánh `Done` không có độ trễ nên có thể đọc trúng Game cũ chưa huỷ và ghi kết quả lượt trước thêm lần nữa. Đọc code thấy có thể xảy ra; CHƯA chứng minh nó đã xảy ra ở các mẻ cũ, nên số OOPS cũ (L30 ~1/20, L28 ~1/26) chỉ là mốc gần đúng. `waves.cs` không dính (chỉ hỏi có Game hay không).
+- Biên dịch ngoài Unity (csc của Unity, nguồn wt sau gộp): game 0 lỗi 0 cảnh báo; `play.cs`, `waves.cs`, `load.cs` ở C# 6: 0 lỗi, `waves.cs` còn 1 cảnh báo CS0618 cũ. CHƯA chạy trên Unity.
+- Bổ sung cho kế hoạch (114): ở `/tmp/cbm/out.txt`, hai dòng liền nhau giống hệt mọi số lẻ = nghi ghi trùng → bỏ dòng đó, đo bù. Câu "không lấy `b1331de9`" ở (114) hết hiệu lực.
+- QUEUE cần Lead dọn: U-109, U-110 đã ở trong tag tốt mà vẫn ghi `ready`; U-103, U-104, U-94a đã PASS mà vẫn ghi `awaiting test`. U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc ready chuẩn bị được.
+
+## 2026-12-21 16:xx PREP (114): U-83b đưa L28 + L30 của `2884dea0` trở lại (`3d290701`) — CHƯA chạy trên Unity với code mới; ĐỌC TRƯỚC (113)
+- Khai 21/12 15:4x mở riêng U-83b để review; `U-83` vẫn khoá, KHÔNG chỉnh hình học hay lực đẩy.
+- Sáu file lấy đúng từng byte từ `2884dea0`: `L28.json`, `L30.json`, `levelgen/{g7u.js,levels.js}`, `bench/{play.cs,waves.cs}`. Từ đó tới nay chỉ commit revert `d5bb926b` chạm vào chúng nên không đè gì mới. Bản này ĐÃ có T2 `shove 20` (`b07c29fb`); câu "git revert commit revert" ở (113) hết hiệu lực, đừng làm.
+- Đã gộp `cg-good-20261221-153511-1192-20523`, không lấy `b1331de9` (đang chờ chấm).
+- Biên dịch ngoài Unity (csc của Unity): game 0 lỗi 0 cảnh báo; `play.cs`, `waves.cs` 0 lỗi, mỗi file 1 cảnh báo CS0618 cũ. Không chạy lại web check (dữ liệu không đổi so với lần đã đo).
+- **Khác lúc đo `2884dea0`:** `Sim.cs` có thêm U-103/U-104 (material chung, clone decor). Đọc diff: không đổi khối, bond, lực, settle. Vẫn phải nhìn decor L28/L30 trên Unity.
+### Kế hoạch kiểm (lượt build, làm ĐẦU; sao lưu save trước)
+1. `refresh_unity(force)`, 0 lỗi; vào Play lại (JSON cache). Xác nhận nạp đúng: L28 105 khối / 171 bond / 28 TNT / plan 11; L30 161 / 287 / 30 / plan 10.
+2. `play.cs`, `/tmp/cbm/jobs.txt`: `28:F 30:F` (đứng yên 10 s: đủ bond, 0 thùng nổ, 0 điểm; dòng này in luôn khung Plan). Mốc khung cũ: L28 x 0.188–0.795 y 0.179–0.875; L30 x 0.197–0.812 y 0.145–0.878.
+3. Lời giải: `28:S` ×10, `30:S` ×10, `30:P` ×3. **OOPS hiếm đã biết không phải FAIL, chỉ ghi số**: L30 khoảng 1/20 (Đ2, đá ốp T2 văng), L28 khoảng 1/26 (thùng bẫy WT). Cao hơn hẳn mức đó → nghi U-104, đo lại với `Sim.cloneDecor = false` trước khi giao.
+4. Chụp L28, L30: plan, giữa sập, kết quả. Không khối hồng, không mất decor.
+5. L1–5 P+B + khung; Console sạch; khôi phục save.
+6. Report ghi tỉ lệ thắng / OOPS từng màn; handoff chép lại "Chuẩn chấm riêng" của U-83b trong QUEUE để Gemini không chấm theo cổng 100 %. Sau PASS: Gemini làm U-43 skin + U-45 chơi mù L28, L30.
+- Hết việc ready chuẩn bị được: U-109, U-110 đã ở trong tag tốt (QUEUE cần Lead dọn), U-100d là `ProjectSettings/` ngoài vùng PREP.
+
 ## 2026-12-21 15:xx PREP (113): U-83 bị khoá (FAIL 5 lần) → đã revert khỏi wt; đọc mục này TRƯỚC (112)
 - `test-20261221-1429` FAIL `2884dea0`: L30 1/20 OOPS ở Đ2 (đá ốp T2 #71/#75 văng qua khe 3.62 m trúng B), L28 1/6 OOPS ở Đ2 (2 thùng bẫy WT bị châm). QUEUE: U-83 "blocked — cần Khai review". KHÔNG làm tiếp tới khi Khai gỡ.
 - **Sửa câu sai ở (112)** ("không phải revert gì"): relay đưa ws-unity về trước lần gộp, nên các commit U-83 của wt lại thành chưa gộp. Đã revert `7e2185bc 32ca68c7 70d8e154 cd090aec 9802b82c 6926e0ba` trong 1 commit; notes giữ nguyên. `Levels/`, `tools/levelgen/` khớp tag `cg-good-20261221-133027-1192-23475`; L28/L30 là bản của tag.
