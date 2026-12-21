@@ -1339,7 +1339,8 @@ namespace CityBlast
 
                 var pgTile = UI.Img("tile", pgIn, "ui-tile-gold");
                 UI.Place(pgTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
-                var pgIc = UI.Img("ic", pgTile.transform, "ic-chest"); pgIc.type = UnityEngine.UI.Image.Type.Simple; pgIc.preserveAspect = true; pgIc.raycastTarget = false;
+                // U-136(6): Piggy Bank uses coin-stack art instead of repeating the Level Chest icon
+                var pgIc = UI.Img("ic", pgTile.transform, "ic-coin-stack"); pgIc.type = UnityEngine.UI.Image.Type.Simple; pgIc.preserveAspect = true; pgIc.raycastTarget = false;
                 UI.Stretch(pgIc.rectTransform, 6f, 6f, 6f, 6f);
 
                 var pgInfo = UI.Node("info", pgIn); UI.Stretch(pgInfo, 76f, 6f, 112f, 6f);
@@ -1382,10 +1383,10 @@ namespace CityBlast
             // -------- SECTION 2: BUNDLES (Soft IAP + Coin Bundle) --------
             ShopSectionHeader(content, "BUNDLES");
 
-            // 2a) Soft IAP Demolition Pack ($4.99)
-            BuildIapBundleRow(content, "bundle_small", "DEMOLITION PACK", 4.99f, 1200, 2, unlockedBoosterCount, "POPULAR");
+            // 2a) Soft IAP Demolition Pack ($4.99) — U-136(6): drop misleading POPULAR/BEST VALUE labels on bundles
+            BuildIapBundleRow(content, "bundle_small", "DEMOLITION PACK", 4.99f, 1200, 2, unlockedBoosterCount, null);
             // 2b) Soft IAP Mega Demolition Pack ($7.99)
-            BuildIapBundleRow(content, "bundle_mega", "MEGA PACK", 7.99f, 2500, 3, unlockedBoosterCount, "BEST VALUE");
+            BuildIapBundleRow(content, "bundle_mega", "MEGA PACK", 7.99f, 2500, 3, unlockedBoosterCount, null);
 
             // 2c) Existing Coin Booster Bundle (1,450 Coins — U-82 preserved 100%)
             var bunCard = UI.Img("bundleDeal", content, "ui-card-shop-gold");

@@ -353,15 +353,17 @@ namespace CityBlast
             csCsf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csCsf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            // U-96e: Explicit Hard / Boss reward multiplier pill above the coin stack
-            if (isHard || isBoss)
+            // U-136(5): Replace duplicate coin-reward pill with performance praise ("97% DOWN · 12 TNT LEFT", praise-only, 0 extra coins)
             {
+                int pctInt = Mathf.Clamp(Mathf.RoundToInt(pct * 100f), 0, 100);
+                int tntLeft = Hud.I != null ? Hud.I.LastTntLeft : 0;
+                string praiseStr = tntLeft > 0 ? (pctInt + "% DOWN · " + tntLeft + " TNT LEFT") : (pctInt + "% DOWN!");
                 var tierWrap = UI.Node("tierWrap", coinStage);
                 tierWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
-                var tierPill = UI.Img("tierPill", tierWrap, isBoss ? "ui-pill-hud-boss" : "ui-pill-hud-hard");
+                var tierPill = UI.Img("tierPill", tierWrap, isBoss ? "ui-pill-hud-boss" : isHard ? "ui-pill-hud-hard" : "ui-pill-hud-dark");
                 tierPill.raycastTarget = false;
-                UI.Place(tierPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(194, 26));
-                var tierTxt = UI.Txt("t", tierPill.transform, isBoss ? "BOSS REWARD · +" + baseCoins : "HARD REWARD · +" + baseCoins, 12, Color.white, true, TextAnchor.MiddleCenter, isBoss ? C.BossOl : C.HardOl, 2.2f);
+                UI.Place(tierPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(224, 26));
+                var tierTxt = UI.Txt("t", tierPill.transform, praiseStr, 12, Color.white, true, TextAnchor.MiddleCenter, isBoss ? C.BossOl : isHard ? C.HardOl : C.Ink, 2.2f);
                 tierTxt.font = UI.bodyBold;
                 UI.Stretch(tierTxt.rectTransform, 8f, 1f, 8f, 1f);
             }
@@ -1289,6 +1291,10 @@ namespace CityBlast
             if (k.Contains("blue") || k.Contains("keep")) return "card-keep";
             if (k.Contains("steel")) return "card-steel";
             if (k.Contains("barrel")) return "card-barrels";
+            // U-136(7): Unlock cards share the exact same icon as booster buttons
+            if (k.Contains("wreck") || k.Contains("ball")) return "ic-ball";
+            if (k.Contains("net") || k.Contains("safety")) return "ic-net";
+            if (k.Contains("sky") || k.Contains("strike")) return "ic-sky";
             return "ic-boosts";
         }
 
@@ -1680,6 +1686,8 @@ namespace CityBlast
                     }, bgSp);
                     UI.Place((RectTransform)tile.transform, new Vector2(0.5f, 1f), new Vector2((i - 1) * 96f, tileY), new Vector2(80, 80), new Vector2(0.5f, 0.5f));
                     var bg = tile.targetGraphic as UnityEngine.UI.Image;
+                    // U-136(7): Short booster name under every PreLevel tile (Ball / Net / Strike)
+                    string shortNm = k == "wreck" ? "Ball" : k == "net" ? "Net" : k == "sky" ? "Strike" : k;
                     if (lck)
                     {
                         if (bg != null) bg.color = new Color(0.92f, 0.94f, 0.98f, 0.95f);
@@ -1687,22 +1695,35 @@ namespace CityBlast
                         if (ic != null) ic.color = new Color(0.95f, 0.96f, 0.99f, 0.92f);
                         var lvPill = UI.Img("lvPill", tile.transform, "ui-pill-node-label");
                         lvPill.raycastTarget = false;
-                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(66, 22), new Vector2(0.5f, 1f));
+                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(78, 22), new Vector2(0.5f, 1f));
                         UI.FitSlice(lvPill);
-                        var lv = UI.Txt("lv", lvPill.transform, "Lv." + b.unlockAt, 13, C.Hex("#3A4A68"), true, TextAnchor.MiddleCenter);
+                        var lv = UI.Txt("lv", lvPill.transform, shortNm + " · Lv." + b.unlockAt, 11, C.Hex("#3A4A68"), true, TextAnchor.MiddleCenter);
                         lv.font = UI.bodyBold;
                         UI.Stretch(lv.rectTransform, 4f, 1f, 4f, 1f);
                         continue;
                     }
+                    // U-136(8): Unmistakable selected state (gold glow ring + scale 1.07x + emerald check badge)
                     if (sel)
                     {
                         if (bg != null) bg.color = new Color(1f, 1f, 1f, 0f);
                         var selBg = UI.Img("selBg", tile.transform, "ui-node-boss-cur");
                         selBg.type = UnityEngine.UI.Image.Type.Simple; selBg.preserveAspect = true; selBg.raycastTarget = false;
                         selBg.transform.SetAsFirstSibling();
-                        UI.Place(selBg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(98, 98));
+                        UI.Place(selBg.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100, 100));
+                        tile.transform.localScale = Vector3.one * 1.07f;
+                        var chk = UI.Img("selCheck", tile.transform, "ui-badge-check-green");
+                        chk.type = UnityEngine.UI.Image.Type.Simple; chk.preserveAspect = true; chk.raycastTarget = false;
+                        UI.Place(chk.rectTransform, new Vector2(1f, 0f), new Vector2(6f, -2f), new Vector2(28f, 28f), new Vector2(1f, 0f));
                     }
-                    else if (bg != null) bg.color = Color.white;
+                    else
+                    {
+                        if (bg != null) bg.color = Color.white;
+                        tile.transform.localScale = Vector3.one;
+                    }
+
+                    var nmLbl = UI.Txt("nm", tile.transform, shortNm, 12, sel ? C.Hex("#FFE85C") : Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.2f);
+                    nmLbl.font = UI.bodyBold;
+                    UI.Place(nmLbl.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(76, 18), new Vector2(0.5f, 1f));
 
                     var badge = UI.Img("n", tile.transform, n > 0 ? "ui-badge-stock-navy" : "ui-badge-stock-green");
                     badge.type = UnityEngine.UI.Image.Type.Simple; badge.preserveAspect = true; badge.raycastTarget = false;
