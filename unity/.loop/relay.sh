@@ -429,7 +429,14 @@ gate_verdict(){
       save="$RUN/save-$stamp"; mkdir -p "$save"
       git diff --name-only "$pre" HEAD -- unity/.loop/reports/ unity/mac-shots/ unity/.loop/notes-$who.md | while read -r f; do
         mkdir -p "$save/$(dirname "$f")"; cp "$f" "$save/$f"; done
+      # Supervisor 21/12: giữ cả dòng số đo mới của lượt test (trước đây FAIL làm mất lượt chơi thử)
+      local madd="$RUN/metrics-add-$stamp"; mkdir -p "$madd"
+      git diff --name-only --diff-filter=M "$pre" HEAD -- unity/.loop/metrics/ | grep '\.csv$' | while read -r f; do
+        git diff -U0 "$pre" HEAD -- "$f" | sed 1,4d | grep '^+' | cut -c2- > "$madd/$(basename "$f")"; done
       reset_keep_docs "$bpre"; restore_predirty
+      for f in "$madd"/*.csv; do
+        [ -s "$f" ] && [ -f "unity/.loop/metrics/$(basename "$f")" ] || continue
+        cat "$f" >> "unity/.loop/metrics/$(basename "$f")"; git add "unity/.loop/metrics/$(basename "$f")"; done
       (cd "$save" && find . -type f) | while read -r f; do mkdir -p "$(dirname "$f")"; cp "$save/$f" "$f"; git add "$f"; done
       st_set commit_awaiting_verdict none; st_set awaiting_author none; st_set awaiting_pre none
       st_set last_verdict FAIL

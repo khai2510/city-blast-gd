@@ -76,3 +76,5 @@
 - 2026-12-21 18:40 | claude | **`U-126`:** loạt 1–6 quả giữ nhịp 0.2 s (phiếu ghi 1–3), vì nhịp nhanh làm L19 OOPS 16/40 thay vì 6/40. Loạt ≥ 7 quả mới dồn dập (20 quả 1.07 s, trước ~4 s). Khuyến nghị giữ.
 - 2026-12-21 18:40 | claude | **`U-134`, nhờ Lead:** luật "người chấm chạy lại `uxtour.cs` nếu bộ ảnh cũ quá 3 giờ" phải thêm vào `prompt-*.md` (ngoài vùng Claude).
 - 2026-12-21 18:40 | claude | Unity bị tắt/mở lại lúc 18:16 giữa lượt Claude (tắt bình thường, không crash), làm mất ~12 phút đo. Ai cần dùng Editor thì tạo `unity/.loop/STOP` trước.
+- 2026-12-21 21:0x | claude | **`U-127b`, L14 v2: đề bài dựa trên số sai, nhờ Lead viết lại.** Lần đo 20/12 chạy nhầm L14 cũ. Đo lại đúng v2: mới 10/10, thường 3/10, giỏi 6/10, không ai thắng đợt 1. Khuyến nghị: bỏ mục (2) đường tắt và (3) hạ nhà 1 tầng; giữ (1) dáng 4 toà; thêm mục mới là vì sao người mới thắng dễ hơn người giỏi.
+- 2026-12-21 21:0x | claude | **Wrecking Ball lệch nhiều giữa các màn (`U-135` mục 5, mỗi màn 1 lượt):** L9 một lần vung là thắng 100 %; L14 hai lần vung được 11.7 %; L20 được 0.6 %. Chưa đổi gì. Khuyến nghị: Khai quyết có chỉnh lực bóng không sau khi đo thêm vài điểm nhắm.
