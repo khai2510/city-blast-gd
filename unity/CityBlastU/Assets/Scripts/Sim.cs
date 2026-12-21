@@ -111,14 +111,28 @@ namespace CityBlast
         public float firstBoomT = -1f, peakU;
 
         GameObject root;
-        Mesh cube;
-        Material baseMat;
-        readonly Dictionary<string, Material> matCache = new Dictionary<string, Material>();
+        // U-103: every level gets a new Sim, so what a Sim makes must either be shared or be destroyed with it.
+        // Shared for the whole session: materials (their number is capped by the colours in the level files, ~400 for L1-36) and
+        // the unit cylinder. They must stay the SAME objects from level to level: CityBackdrop.fragMatCache is keyed by them, a
+        // fresh set per level would grow that cache forever. Never change one in place (per-block looks: MaterialPropertyBlock).
+        // Per Sim, destroyed in OnDestroy: box meshes, decor meshes, physics materials (friction / bounce are per level).
+        // The statics outlive a play session (no domain reload) while their objects do not, hence the != null on every hit.
+        static Mesh cube;
+        static Material baseMat;
+        static readonly Dictionary<string, Material> matCache = new Dictionary<string, Material>();
         readonly Dictionary<string, Texture2D> texCache = new Dictionary<string, Texture2D>();
         readonly Dictionary<Vector3Int, Mesh> boxMeshCache = new Dictionary<Vector3Int, Mesh>();
         readonly Dictionary<string, PhysicsMaterial> pmCache = new Dictionary<string, PhysicsMaterial>();
         readonly Dictionary<string, Mesh> kdMeshes = new Dictionary<string, Mesh>();   // U-32 decor shapes of the current level
-        Mesh cylMesh;
+        static Mesh cylMesh;
+        // U-104: decor pieces (300-1800 per level) are the bulk of a level load. The first piece of a shape is built with
+        // AddComponent, the others are clones of it (one native call instead of a GameObject + two components).
+        class KdProto { public MeshRenderer r; public string name; }
+        readonly Dictionary<string, KdProto> kdProto = new Dictionary<string, KdProto>();   // this Build only
+        static readonly Dictionary<long, Material> kdMatCache = new Dictionary<long, Material>();   // U-103: shared, as matCache
+        public static bool cloneDecor = true;   // false = the old way (A/B over MCP, unity/tools/bench/load.cs)
+        public float msBodies, msDecor, msBonds, msSettle;   // last Build, ms; msDecor is part of msBodies
+        readonly System.Diagnostics.Stopwatch swDecor = new System.Diagnostics.Stopwatch();
         float acc;
         Collider groundCol;
         System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
@@ -127,8 +141,7 @@ namespace CityBlast
         public void Build(LevelData level, BondMode bm)
         {
             Clear();
-            foreach (var km in kdMeshes.Values) if (km != null) Destroy(km);   // U-32: decor shapes are per level
-            kdMeshes.Clear();
+            FreeKdMeshes();   // U-32: decor shapes are per level (a bench reuses one Sim for many levels)
             L = level; mode = bm;
             Physics.simulationMode = SimulationMode.Script;
             Physics.gravity = new Vector3(0, -L.gravity, 0);
@@ -151,6 +164,7 @@ namespace CityBlast
             gc.sharedMaterial = PM("ground", 0.8f, 0.05f); groundCol = gc;
 
             structuralMass = 0; buildingH = 0; keepCount = 0; targetCount = 0;
+            var swB = System.Diagnostics.Stopwatch.StartNew(); swDecor.Reset();
             foreach (var bd in L.blocks)
             {
                 var def = L.mats[bd.key];
@@ -162,7 +176,10 @@ namespace CityBlast
                 else if (!m.anchor && !m.prop) { structuralMass += m.mass; buildingH = Mathf.Max(buildingH, bd.spawn.y + bd.h.y); targetCount++; }
                 if (IsColumn(m) && (def.bond == "concrete" || def.bond == "masonry")) m.go.AddComponent<CrushSensor>().Init(this, m, groundCol);
             }
+            kdProto.Clear();   // never clone a piece the game has re-skinned since
+            msBodies = (float)swB.Elapsed.TotalMilliseconds; msDecor = (float)swDecor.Elapsed.TotalMilliseconds; swB.Restart();
             foreach (var ld in L.links) MakeBond(blocks[ld.a], blocks[ld.b], ld);
+            msBonds = (float)swB.Elapsed.TotalMilliseconds;
             foreach (var gd in L.groups)
             {
                 var G = new Group { d = gd };
@@ -172,14 +189,29 @@ namespace CityBlast
                 groups.Add(G);
             }
             // pre-settle (the web prebuilds and settles in the background): 1 s, no damage, no bond checks, then everything sleeps
-            live = false;
+            live = false; swB.Restart();
             for (int s = 0; s < 60; s++) Step();
+            msSettle = (float)swB.Elapsed.TotalMilliseconds;
             foreach (var m in blocks) if (m.rb != null && !m.anchor) { m.rb.linearVelocity = Vector3.zero; m.rb.angularVelocity = Vector3.zero; m.rb.Sleep(); }
             foreach (var b in links) { b.peak = 0; b.over = 0; }
             gameT = 0; live = true; acc = 0; calmSteps = 0; peakU = 0;
         }
 
-        void OnDestroy() { Clear(); }
+        void OnDestroy()
+        {
+            Clear();
+            FreeKdMeshes();
+            foreach (var bm in boxMeshCache.Values) if (bm != null) Destroy(bm);   // U-103
+            boxMeshCache.Clear();
+            foreach (var pm in pmCache.Values) if (pm != null) Destroy(pm);
+            pmCache.Clear();
+        }
+
+        void FreeKdMeshes()
+        {
+            foreach (var km in kdMeshes.Values) if (km != null) Destroy(km);
+            kdMeshes.Clear(); kdProto.Clear();
+        }
 
         public void Clear()
         {
@@ -253,7 +285,7 @@ namespace CityBlast
         {
             string tk = TexKeyFor(def, anchor, half);
             string cacheKey = tk + "_" + ColorUtility.ToHtmlStringRGBA(c) + (keep ? "_k" : "");
-            if (matCache.TryGetValue(cacheKey, out var m)) return m;
+            if (matCache.TryGetValue(cacheKey, out var m) && m != null) return m;
             var tex = Tex(tk);
             // Keep matte-plastic textures crisp & vivid (do not wash out terracotta brick or window mullions)
             float tintMix = keep ? 0.68f : (tk == "tx-target-win" ? 0.16f : 0.34f);
@@ -304,7 +336,7 @@ namespace CityBlast
             {
                 if (m.d.cyl) vis.GetComponent<MeshFilter>().sharedMesh = CylMesh();   // web tank: cylinder on y, radius h.x, height 2 h.y
                 if (def.hide) mr.enabled = false;   // the web draws only this member's decor
-                if (m.d.kd != null) AddDecor(m.d.kd, go.transform);
+                if (m.d.kd != null) { swDecor.Start(); AddDecor(m.d.kd, go.transform); swDecor.Stop(); }
             }
             var bc = go.AddComponent<BoxCollider>(); bc.size = h * 2f;   // the web's fuel tank is a cylinder: none in slots 1/2/7, a box here
             bc.sharedMaterial = PM(def.key, def.fric, def.rest);
@@ -321,6 +353,9 @@ namespace CityBlast
         // Each piece is a child of its member: world = member pose x (o, q, s), as the web. A member that dies is destroyed
         // (RemoveBody) and its decor goes with it; a rubble member keeps its body and its decor (web: hidden when dead && !rubble).
         // Fragments carry no decor (web: same). No collider: physics is unchanged.
+        // U-104: the pieces stay separate objects, NOT one merged mesh per member. They already draw as 13-68 GPU-instanced
+        // groups per level (L5 28, L10 19); merging by member and colour would make 101-801 unique meshes that cannot instance
+        // (L5 453, L10 694). CityBackdrop also skins, turns and glazes them one by one, by name ("kd box"), colour and size.
         void AddDecor(List<KdPiece> kd, Transform host)
         {
             foreach (var p in kd)
@@ -328,12 +363,23 @@ namespace CityBlast
                 if (p.s.x == 0f || p.s.y == 0f || p.s.z == 0f) continue;   // staged damage decor (web m14 cracks) starts at size 0: not ported
                 KdGeo gd; var mesh = KdMesh(p.g, out gd); if (mesh == null) continue;
                 if (gd.transparent && gd.opacity < 1f) continue;   // see-through glass glare (L20/23/31/32): needs a transparent material (art, U-33)
-                var k = new GameObject("kd " + p.g);
-                k.transform.SetParent(host, false);
-                k.transform.localPosition = p.o; k.transform.localRotation = p.q; k.transform.localScale = p.s;
-                k.AddComponent<MeshFilter>().sharedMesh = mesh;
-                var r = k.AddComponent<MeshRenderer>(); r.sharedMaterial = KdMat(p.c, gd);
-                r.shadowCastingMode = gd.shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                KdProto pr; MeshRenderer r; Transform t;
+                if (cloneDecor && kdProto.TryGetValue(p.g, out pr))
+                {
+                    r = Instantiate(pr.r, host, false); r.gameObject.name = pr.name;   // same mesh, shadow flag, name; no "(Clone)"
+                    t = r.transform;
+                }
+                else
+                {
+                    var k = new GameObject("kd " + p.g);
+                    t = k.transform; t.SetParent(host, false);
+                    k.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    r = k.AddComponent<MeshRenderer>();
+                    r.shadowCastingMode = gd.shadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+                    kdProto[p.g] = new KdProto { r = r, name = k.name };
+                }
+                t.SetLocalPositionAndRotation(p.o, p.q); t.localScale = p.s;
+                r.sharedMaterial = KdMat(p.c, gd);
             }
         }
 
@@ -391,14 +437,15 @@ namespace CityBlast
         // skipped in AddDecor (only "glare" at export time).
         Material KdMat(Color c, KdGeo gd)
         {
-            string key = "kd_" + ColorUtility.ToHtmlStringRGBA(c) + (gd.basic ? "_u" : "");
+            Color32 c8 = c;   // U-104: a number, not a string, as the key: this runs once per decor piece
+            long key = ((long)c8.r << 25) | ((long)c8.g << 17) | ((long)c8.b << 9) | ((long)c8.a << 1) | (gd.basic ? 1L : 0L);
             Material m;
-            if (matCache.TryGetValue(key, out m)) return m;
+            if (kdMatCache.TryGetValue(key, out m) && m != null) return m;
             var ush = gd.basic ? Shader.Find("Unlit/Color") : null;
             m = ush != null ? new Material(ush) : new Material(baseMat);
             if (ush == null && m.HasProperty("_MainTex")) m.mainTexture = null;
             m.color = c; m.enableInstancing = true;
-            matCache[key] = m;
+            kdMatCache[key] = m;
             return m;
         }
 

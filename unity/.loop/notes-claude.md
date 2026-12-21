@@ -1894,3 +1894,122 @@
 - **Kiểm lượt build (Unity):** (1) refresh force + restart Play (L29.json mới thay "Car Park" web cũ); (2) đứng yên 8 s 0 bond — sàn mỏng C 0.4 m trên cột 0.8 m có võng/gãy không; (3) khung Plan Phone 1080×1920: O 60 m + C + dốc (decor, x tới ≈ 17.7) + V trong x 0.05–0.95, y 0.10–0.90 (tràn → dời cụm x −1); (4) P+B ≥ 10 lời giải (`O:x+` [0],[0],[1],[1]): 10/10 thắng, TB ≥ 90, ≥ 7/10 thắng đợt 1; cổng 7 phê: ≥ 5/6 tầng C sập trong ≤ 3 s sau va chạm; (5) nếu Unity TB < 90 vì đống lõi O → thử `ns 9 → 12` hoặc O shove 6 + shoveAll (như L26); (6) nhìn: dải cửa ngang, xe màu, dốc xoắn đọc được ở 393 px; (7) Console 0 lỗi, L1–L5 hồi quy không đổi (chỉ JSON L29).
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u29.html 29`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js} /tmp/game-u29.html 29 [20]`; `EXPORT_OUT=/tmp/exp29 … unity/tools/export-levels.js /tmp/game-u29.html 29` → chép `Levels/L29.json`.
 - PREP sau: L30 Lift Bridge (Boss) chưa làm. Cần trước: (a) nhịp S + dầm đỉnh nối 2 toà T1–T2 — g7u hiện dựng từng part riêng, chưa có bond giữa 2 part → hoặc làm S thành decor/member tự đứng trên 2 trụ riêng, hoặc gộp T1+S+T2 thành 1 part; (b) ốp đá chân T2 mặt +z/+x là khối thật (chắn TNT); (c) 4 thùng chân x+ T1 dùng `drums(P)` sẵn có (như L28).
+
+## 2026-12-21 03:xx PREP (107): U-83 L30 Lift Bridge (Boss) dựng (`7e2185bc`) — web đạt, chưa compile/đo Unity
+- Git không sạch lúc vào (phiên PREP trước để dở L30 trong `g7u.js` + `levels.js`) → không merge tag; rà lại, chỉnh, xuất, commit. STATE `commit_awaiting_verdict: none`, tag `cg-good-20261221-015152-1192-22220` đã có trong wt.
+- g7u.js: `g7uPilotis P.lift` (bảng `K30`, `liftF` mặt bê tông trơn + 2 khe cửa/mặt + trụ góc; `liftCrown` buồng máy mái dốc đỏ sẫm, 2 bánh đối trọng tròn, cột đèn; `liftGirder` dầm đỉnh = decor gắn T1 (member sẽ buộc T2 theo T1); `liftClad` ốp đá chân = member `g7uLbStone` (density 0.35 × đá, `ns` để selector "T2:x+" bỏ qua), nhóm bond riêng `bg0 + 5`, chỉ bond nhau + đất); mới `V5_PARTS.g7uLiftSpan` (sàn S = member `g7uLbDeck` nhóm T1 (bond yếu mặt z+ T1) + gờ đá đỡ đầu kia nhóm T2: sàn chỉ GÁC lên gờ → T1 đổ kéo S rơi, không kéo T2). Mặc định cũ không đổi: **xuất lại L21, L24, L26–L29 giống byte**.
+- Màn (`U30`): T1 (−5, −8) 8 × 8, 2 × 2 cột 9 m pierTnt 3, lõi tới 56 m (+ buồng máy ≈ 62), 4 thùng (2 cặp sát 2 cột x+); T2 (−3, 5.5) 8 × 8, 2 × 3 cột pierTnt 3, **ốp đá x+ / z+ dày `ct 2.6`**; S (−4, −1.25) 6 × 5.5 m ở 14 m; Y xưởng gạch (9.5, −9.5) 6 × 6 3 tầng; Q kho bê tông (−12, 5.5) 5 × 8 15 m; B keep6 (0, 15.5). 161 khối, 293 bond, 639 decor, far 20.1 / farT 17.7, pad r 20. 30 TNT.
+- **Lệch phiếu (Lead cần biết):** (1) vị trí: T1/T2 khe 5.5 m (§8 cho 5), Y 6 × 6 lùi về −z (phiếu Y che cột x+ + thùng T1 ở góc mở), Q 5 × 8, B (0, 15.5); góc phiếu 18.6/19.0 m > 17.7; (2) dầm đỉnh decor; (3) **ốp đá 2.6 m** (phiếu "dày"): ct 1.5 → chỉ 9 TNT lên đá x+ là T2 đổ +x, thắng 85.1 % ở đợt 2 với 13 TNT, không cần xoay (phá bài học); ct 2.2 → 1 lượt lời giải OOPS k 7.4 ngay đợt 1; ct 2.6 → x+ 9/12/15 TNT: T2 chỉ hạ 10 %; (4) lời giải **10 / 30 TNT** (phiếu 26–28): mảnh còn lại tự sập, không cần đợt dọn — cổng 8 (TNT dùng khi thắng 85–100 %) sẽ lệch như L26–L29; nếu Lead muốn ép dùng bom thì siết bằng kết cấu (Q chắc hơn / pierTnt T2 x− 3 → 4), không bớt bom.
+- Web (`check.js` 0 fail): đứng yên 0 bond (drift 0.004); `solW` đợt 1 `T1:x+` [0][0][1][1] (TNT cạnh thùng, 4/4 thùng nổ) → 24.7 % (T1 100, S 100, Y 92, T2 0 — cổng 3 đạt), đợt 2 `T2:x−` [1]×3 + [2]×3 → **97.7 %** (T2 100, Q 100, k 0); spread 20 TB **97.2** min **92.0** (20/20). Bài sai (probe `/tmp/cbprobe30/q8.js q9.js`): z+ đá 9/12/15 → T2 ≤ 9 %, k 3.7; x+ đá 26 → 30.7 %; x+ đá thấp 26 → T2 đổ, **k 18.5 OOPS**; 13 x+ + 13 z+ → k 7.4 OOPS; 4 + Q 6 + đá 20 → 31.5 %. Exporter (10 TNT 1 đợt) 94.6 %.
+- **Kiểm lượt build (Unity):** (1) refresh force + restart Play (L30.json mới thay "Lift Bridge" web cũ 6 TNT); (2) **đứng yên 8 s**: 0 bond, 0 thùng tự nổ (thùng sát cột), **S không rơi** (sàn gác trên gờ đá — nếu trượt: gờ `cl 1.0 → 1.5`), ốp đá không đổ; (3) **khung Plan Phone 1080×1920**: T1 + T2 62 m + S + Y + Q + B + thùng trong x 0.05–0.95, y 0.10–0.90 (far 20.1: dễ tràn; tràn → kéo Y/Q vào 1 m, rồi hạ `hs 56 → 52`); (4) P+B ≥ 10 `solW` có xoay (z Unity = −z JSON khi tự đặt; đợt 2 đặt ở mặt x− T2, cột giữa [1] và cột z− [2] — [0] gần B): 10/10 thắng, TB ≥ 90, B ≤ 2 %; (5) cổng 3: sau đợt 1 T2 còn đứng ≥ 9/10 (S rơi không kéo T2); (6) cổng 4: TNT đá z+ T2 ≥ 5 lượt → OOPS hoặc < 80 %; đá x+ 9–15 TNT → T2 không đổ (đá Unity có chắn như web không? nếu không: `CLAD_D 0.35 → 0.6` hoặc `ct 3`); (7) rải 30 TNT 1 đợt từ q0: không thắng; (8) bot mù 3 trình độ ≥ 10 (Boss: thường 25–35 % thắng lần đầu; > 35 % → pierTnt cột x− T2 3 → 4; < 25 % → B z 15.5 → 16.5); (9) phê: chuỗi 4 thùng, T1 ngả +x đè Y, S rơi, T2 đổ −x đè Q; (10) perf 161 khối / 639 decor; Console 0 lỗi; hồi quy L1–L5 (chỉ đổi JSON L30).
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u30.html 30`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js} /tmp/game-u30.html 30 [20]`; `EXPORT_OUT=/tmp/exp30f … unity/tools/export-levels.js /tmp/game-u30.html 30` → chép `Levels/L30.json`.
+- Lô L26–L30 (U-83) đã dựng đủ trên web; tất cả chờ đo Unity theo thứ tự L26 → L30.
+
+## 2026-12-21 04:xx PREP (108): hết việc chuẩn bị được — dừng
+- STATE `commit_awaiting_verdict: none`; `git merge cg-good-20261221-015152-1192-22220` → Already up to date. wt còn 13 commit L26–L30 (U-83) chưa vào ws-unity, chờ lượt build đo Unity.
+- QUEUE việc Claude `ready`: U-109, U-110 đã có trong tag tốt (`6c341e23`, `468c1ea6`, `d213dbc4`) — bảng chỉ chưa đổi trạng thái (chờ Khai thử TestFlight). U-94a / U-103 / U-104 ghi "SAU L30": L30 mới đạt trên web, chưa đo Unity → chưa làm (không chồng sửa `Sim.cs` lên 5 màn chưa đo). U-100d chỉ `ProjectSettings/` (ngoài vùng PREP).
+- Lượt build: đo L26 → L30 theo kế hoạch PREP (104)–(107). L30 PASS thì PREP sau làm U-103 → U-104.
+
+## 2026-12-21 09:5x PREP (109): U-83 sửa L30 (FAIL `test-20261221-0912`) + L28 (OOPS 9/20) — web đạt, CHƯA đo Unity
+- STATE `commit_awaiting_verdict: none`; đã gộp tag `cg-good-20261221-040430-1192-27267` (không xung đột). Chỉ đổi dữ liệu (`levels.js`, `L28.json`, `L30.json`); 0 C#, `g7u.js` không đổi, xuất lại L26 giống byte.
+- **L30 (`32ca68c7`)** — nguyên nhân (đọc số đo + hình học, chưa thấy tận mắt trong Unity): mặt ốp đá z+ của T2 chỉ cách B 1.4 m; T1/T2 còn `shove 3`, không `shoveAll` (lỗi "lõi vụn tại chỗ" như L26/L28). Đổi:
+  | | Cũ | Mới (web) |
+  |---|---|---|
+  | T1 / T2 | (−5, −8) / (−3, 5.5) | (−4, −8) / (−5, 5.5): lệch ngang, ở q0 lộ nhịp S + dầm đỉnh (góp ý Gemini §4.1) |
+  | shove | 3 / 3 | 6 / 8 + `shoveAll` (chỉ Unity) |
+  | pierTnt T1, T2 | 3 | 2.7 (vẫn 3 TNT/cột) |
+  | B | (0, 15.5) | (9.3, 13.3): sau lưng hướng đổ −x của T2, ~21 m khỏi trục đổ T1 |
+  | Y / Q | (9.5, −9.5) / (−12, 5.5) 5×8×15 | (9.4, −9) / (−13.75, 4.6) 4.5×6×**19** (khe T2–Q phải ≥ 2.5 m: 1.95 → T2 đứng 7/20) |
+  | ốp đá | 2.6 | **3.0** |
+  | pad | (−1, 2) | (−0.15, 0.1) r 20 |
+  Web `check.js` 0 fail, far 20.3 / farT 17.7; `solW` 25.3 → 99.4; spread 30 TB 96.1 min 92.2; AMP 0.5 × 20 TB 95.7 min 92.3; B 0 %. Không xoay camera: 4 TNT T1 + 26 x+ ≤ 33 %, 4 + 26 z+ → 82.6 % và B 85 % (OOPS). Đánh T2 trước rồi T1: 99.8 % (thứ tự nào cũng được).
+- **L28** — B (−8, 15) → (−11.5, 15.5), WT (−1, 14.5) → (−4.5, 15), pad (−1.7, 3.2): ra khỏi luồng mảnh ±z của P (cách đã đạt ở L26). Web 0 fail, spread 20 TB 90.7 min 86.5 (trước 91.4 / 89), bẫy WT như cũ (2/6). Đã thử lõi P `shatter 7`: đống cao, TB 88–89 → bỏ.
+- **Rủi ro:** web không có `shoveAll` và không tái hiện mảnh văng của Unity (web B 0 % cả ở bản đã FAIL) → web đạt KHÔNG chứng minh hết OOPS; phải đo Unity.
+### Kế hoạch kiểm (lượt build, L30 trước)
+1. `refresh_unity(force)` + restart Play (App nhớ JSON); compile 0 lỗi.
+2. **L30**: đứng yên ≥ 10 s 0 bond (287), S không rơi; khung Plan x 0.05–0.95, y 0.10–0.90 (B gần camera hơn → xem mép dưới; Q cao 19).
+3. L30 `solW` ≥ 20 lượt: 100 % thắng, TB ≥ 90, B ≤ 5 %; T2 đứng sau Đ1 ≥ 19/20; P+B (10 TNT 1 đợt) ≥ 10. Ghi hướng mảnh trúng B nếu còn OOPS.
+   Nếu Đ1 vẫn kéo sập T2: `clad` thêm `'z-'` (chắn mảnh T1; thử web ở bản ct 2.6: 0 fail, TB 95.5 min 89.2). Nếu T2 văng vào B: T2 shove 8 → 10, hoặc bỏ `shoveAll` ở T1 để so.
+4. L30 cổng sai: đá z+ / x+ 9–15 TNT T2 không đổ; rải 30 từ q0 không thắng (2 lượt trở lên).
+5. **L28** `solW` ≥ 20 lượt (Gemini yêu cầu ≥ 20): thắng 20/20, 0 OOPS, fuel = 6 (WT không bị châm); khung Plan. Còn OOPS → phương án hai B (−13.5, 14), WT (−6.5, 13.5), pad (−2, 3) (web 91.1 / min 86.5). Bẫy WT ≥ 5 lượt.
+6. Hồi quy L1–L5 P+B; sao lưu/khôi phục save.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u30.html 30` → `check.js` / `spread.js` → `EXPORT_OUT=/tmp/exp30g node unity/tools/export-levels.js /tmp/game-u30.html 30` (cần `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`).
+- Thứ tự với bên kia: Khai đặt U-118 (Gemini quay cảnh vỡ) lên trước L28/L30. U-94a / U-103 / U-104 vẫn chờ L30 PASS. Gemini chưa skin L28/L30 tới khi chốt; khi skin L30 lưu ý vị trí tháp đã đổi.
+
+## 2026-12-21 12:1x PREP (110): U-83 L30 lấy lại bản sửa đã đo Unity lượt 10:05 + bench headless nhiều đợt cho L28
+- STATE lúc vào: `commit_awaiting_verdict: e05cfe0f` (của Claude) → KHÔNG merge. **`e05cfe0f` chưa có bản sửa L30 dưới đây** (lượt build 10:05–11:59 mất mạng, chưa commit; 5 file dở ở `run/leftovers/20261221-100514-1192-24230-claude`). Nếu Gemini chấm FAIL L30 vì OOPS / T2 đổ ở Đ1 thì lỗi đó đã được sửa ở commit dưới.
+- **L30 (`cd090aec`)**, lấy từ leftovers, dựng + xuất lại trong wt giống từng byte; L28, L29 xuất lại cũng giống byte. Nguyên nhân đo trên Unity:
+  | Lỗi | Nguyên nhân | Sửa | Số (100 lượt headless Đ1 mỗi mức) |
+  |---|---|---|---|
+  | T2 đổ theo ở Đ1 | nhịp S khít giữa 2 tháp, húc T2 khỏi cột đúng lúc S vỡ | S `gap 1.0` (đầu T2, decor vẫn phủ kín) + gờ đá `cl 2.0` | 9–14 → **0** |
+  | mảnh vào vùng B | T1 `shove 6` để lõi bung ngang | T1 `shove 20` | 45 → 12 (shove 12) → 5 (16) → **1** (20) |
+  Ốp đá thêm mặt `z-` của T2: không giúp (14/100) → bỏ.
+- **Play thật của đúng bản này (1080×1920):** đứng yên 10 s 287/287 bond, 0 thùng; khung x 0.197–0.812, y 0.145–0.878; `solW` **9 thắng (96.7–100 %, k ≤ 3.7) + 1 lượt driver hết giờ 120 s khi còn đang sập (20.3 %, k 0): không tính được**, phải đo bù; P+B 5/5 thắng (99.9–100, k 0; lượt cuối cũng hết giờ nhưng đã đủ điểm). T2 đứng sau Đ1 9/9 lượt xong.
+- **Web:** check 0 fail; plan 24.8 → 92.2; spread 20 TB 93.5 min 88.4. Đánh T2 từ mặt trước, không xoay (đá z+ 9/14/20/26, đá x+ 9, viên góc 9/20, trộn 26; vài bài thêm Q 6): T2 chỉ hạ 6–12 %, tổng ≤ 34 %.
+- **Sửa số cũ:** probe `z+` của PREP (109) lọc sai với đá 3 m (chọn đá x+, gắn TNT vào khe giữa hai viên, người chơi không chạm được) → số "4 + 26 z+ → 82.6 %, B 85 % OOPS" ở (109) và trong chú thích `levels.js` KHÔNG dùng. Spec cổng 4 vẫn đạt theo vế "< 80 %", không phải nhờ OOPS (B đã dời xa).
+- **Bench mới `unity/tools/bench/`** (dán thân file vào `execute_code`, ngoài Assets): `play.cs` = driver Play thật đã chạy hôm nay; `waves.cs` = headless đủ các đợt, đếm WIN/OOPS/LOSE + toà nào đổ sau Đ1. **`waves.cs` CHƯA compile / chưa chạy lần nào** — chạy thử `30 T1 - 20` trước, phải khớp Play thật rồi mới tin.
+- **L28:** dữ liệu không đổi so với (109). Nghi cùng lỗi lõi bung ngang như T1 của L30 (P đang `shove 6`). Web đã lọc trước P shove 12 / 16 / 20: check 0 fail, spread 20 TB 91.4 / 91.8 / 91.2, min 89.7 / 88.1 / 87.9 → mức nào cũng dùng được phía web; web không thấy mảnh văng nên phải chọn bằng Unity.
+### Kế hoạch kiểm (lượt build)
+1. `mkdir -p /tmp/cbm`; sao lưu save; `refresh_unity(force)`, 0 lỗi, restart Play. L30.json phải có 161 khối / 287 bond, T1 shove 20.
+2. `waves.cs`, `/tmp/cbm/var.txt`: `30 T1 - 100`, rồi `28 P 6 100`, `28 P 12 100`, `28 P 16 100`, `28 P 20 100`. Mẻ nhỏ (Unity từng treo ở mẻ lớn lúc 10:16).
+3. L28: chọn shove ít OOPS nhất; khác 6 → sửa `levels.js` (U28 `base.P.shove`), build → check → xuất → chép `L28.json`. Mọi mức còn > 2/100 OOPS → phương án B ở (109) mục 5.
+4. Play thật (`play.cs`): L30 `30:S` ≥ 20 + `30:P` ≥ 10; L28 `28:F`, `28:S` ≥ 20, bẫy WT ≥ 5. Cổng: 100 % thắng, TB ≥ 90, k ≤ 5.
+5. L30 bài sai trên Unity: `30:Z9 30:Z15 30:X9 30:X15 30:R30` → không thắng. Nhìn khe 1 m ở nhịp S (`/tmp/cbm/f30-*.png`): decor phải che kín.
+6. Hồi quy L1–L5 P+B; khôi phục save; **commit L30 ngay khi đạt, trước khi đo L28** (mạng rớt là mất cả lượt).
+- U-83 đang FAIL 3/5: nếu `e05cfe0f` FAIL nữa là 4/5 → chỉ giao khi mục 4 đủ số. U-94a / U-103 / U-104 vẫn chờ L30 PASS; U-100d ngoài vùng PREP.
+
+## 2026-12-21 13:xx PREP (111): U-83 sau FAIL `test-20261221-1201` (`e05cfe0f`) — bản sửa L30 đã có sẵn, L28 CHỐT; kế hoạch dưới đây thay kế hoạch của (110)
+- STATE repo chính: `commit_awaiting_verdict: none`, tag tốt vẫn `cg-good-20261221-040430-1192-27267` (đã có trong wt) → không cần gộp. `git merge-tree ws-unity HEAD`: không xung đột.
+- **L30:** FAIL chấm đúng bản (109), chưa có `cd090aec`. Hai lỗi Gemini đo trùng với hai lỗi `cd090aec` nhắm sửa: T2 đổ ở Đ1 (2/20) → khe S 1 m + gờ đá; mảnh T1 trúng B ở Đ1 (6/20 chạm, 4/20 OOPS) → T1 shove 20 (mảnh vào vùng B 45 → 1 / 100 lượt headless). Không theo gợi ý ốp `z-` (đo rồi: vẫn 14/100) và hạ T1 shove 6 → 3.5 (chưa đo 3.5, nhưng số đo 6 → 20 cho thấy càng cao càng ít mảnh). Chưa thử riêng việc bỏ `shoveAll` ở T1.
+- **L28: Gemini đo 20/20 thắng, 0 OOPS, TB 94.5 với P shove 6 → GIỮ NGUYÊN `L28.json`; bỏ phần L28 ở mục 2 và cả mục 3 của (110).**
+- **Bench:** `play.cs` và `waves.cs` (cả bản sửa dưới đây) biên dịch ngoài Unity bằng csc đi kèm Unity, C# 6: 0 lỗi, 1 cảnh báo CS0618. Sửa `waves.cs`: mỗi khung hình 1 lượt + ép player loop chạy, vì `Destroy` khối của lượt cũ chờ player loop (nghi là lý do Unity treo ở mẻ lớn 10:16, chưa chứng minh). `waves.cs` vẫn CHƯA chạy lần nào.
+- **Dự phòng vị trí B của L30** (chỉ đo web, KHÔNG áp vào `levels.js`; web không thấy mảnh văng của Unity nên không chứng minh hết OOPS). Mỗi vị trí 20 lượt spread:
+  | B (x, z) | check | far | plan | spread TB / min |
+  |---|---|---|---|---|
+  | (9.3, 13.3) đang dùng | đạt | 20.3 | 92.2 | 93.5 / 88.4 |
+  | **(6.5, 15.0)** thử trước | đạt | 20.1 | 92.2 | 93.1 / 88.5 |
+  | (4.5, 15.8) thử sau (gần ốp đá z+ của T2 hơn) | đạt | 19.8 | 95.9 | 93.9 / 88.5 |
+  | (7.5, 15.0) | **FAIL** | 20.6 | 92.9 | 93.1 / 88.6 |
+### Kế hoạch kiểm (lượt build)
+1. Sao lưu save; `mkdir -p /tmp/cbm`; `refresh_unity(force)`, 0 lỗi, restart Play. L30: 161 khối / 287 bond, T1 shove 20.
+2. `waves.cs`: `30 T1 - 20` trước (khớp Play thật mới tin), rồi thêm mẻ nhỏ tới đủ 100. Có > 1/100 OOPS hoặc T2 đổ sau Đ1 → thử B (6.5, 15.0): sửa `keeps` của U30 → build → check → xuất → chép `L30.json`, đo lại khung Plan.
+3. Play thật L30: `30:F`, `30:S` ≥ 20, `30:P` ≥ 10: 100 % thắng, TB ≥ 90, k ≤ 5, T2 đứng sau Đ1 ≥ 19/20. Lượt driver hết giờ KHÔNG tính, đo bù. Khung Plan; bài sai `30:Z9 30:Z15 30:X9 30:X15 30:R30` → không thắng; nhìn khe 1 m ở nhịp S.
+4. L28: hồi quy ngắn `28:S` ≥ 5. L1–L5 P+B. Khôi phục save.
+5. **Commit L30 ngay khi mục 3 đủ số; chưa đủ thì KHÔNG giao:** U-83 đang 4/5 FAIL (`run/fails.tsv`), thêm một FAIL là khoá chờ Khai.
+- U-94a / U-103 / U-104 vẫn chờ L30 PASS; U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc chuẩn bị được.
+
+## 2026-12-21 14:29 PREP (112): U-103 rò GPU, U-104 nạp màn, U-94a phần còn thiếu — code xong, CHƯA chạy trên Unity
+- STATE: `commit_awaiting_verdict: 2884dea0` (U-83 L30 + L28 của Claude). Chỉ merge tag tốt `cg-good-20261221-133027-1192-23475` vào wt, không lấy `2884dea0`. L26–30 không còn gì để dựng nên làm các việc "SAU L30".
+- **Biên dịch ngoài Unity** (csc + `Assembly-CSharp.rsp` của Unity, nguồn wt): game 0 lỗi 0 cảnh báo; `bench/load.cs` (C# 6) 0 lỗi, 1 cảnh báo CS0618.
+- **Nếu `2884dea0` FAIL:** U-83 thành 5/5, bị khoá chờ Khai. wt không có commit U-83 nào chưa vào ws-unity nên không phải revert gì; ba việc dưới đây không phụ thuộc L30.
+### U-103 (`6c2d0612`, `Sim.cs` + `Game.cs`)
+- Material của Sim, mesh trụ, 4 material của Game (TNT, bóng TNT, vòng nổ + texture 128, đỏ): tạo 1 lần, dùng chung cả phiên. Mesh hộp, mesh decor, PhysicsMaterial: huỷ trong `Sim.OnDestroy`.
+- Material KHÔNG huỷ theo màn vì `CityBackdrop.fragMatCache` (sống cả phiên) lấy chính chúng làm khoá: huỷ rồi tạo lại thì cache đó phình thêm mỗi màn. Trần: 326 màu decor + 68 cặp (loại, màu) khối cho cả L1–36.
+- Kèm theo: rời màn giữa cú vung Ball / Sky thì quả bóng / bom nằm lại trong cảnh (object không có cha) → giờ là con của màn.
+- Chưa đụng: `Hud.VigTex` (U-105, Gemini).
+### U-104 (`75f34767`, `Sim.cs`): KHÔNG gộp mesh như QUEUE ghi
+- Đếm từ JSON: decor đang vẽ theo nhóm instancing (hình, màu): L5 **28**, L10 **19**, L20 34. Gộp theo (khối, màu) thành mesh riêng: L5 **453**, L10 **694**, L20 391, không instancing được → draw call tăng. `CityBackdrop` còn đổi skin / kính / vết nứt từng mảnh theo tên `kd box`, màu, kích thước.
+- Đã làm: mảnh đầu của mỗi hình tạo như cũ, các mảnh sau `Instantiate` từ nó; khoá material là số thay chuỗi. Cây object, tên, thứ tự, vật liệu giữ như cũ. Tắt để so: `Sim.cloneDecor = false`.
+- `Sim.msBodies / msDecor / msBonds / msSettle`: ms từng chặng của lần Build cuối. Report 20/12 suy ra decor chiếm ~79–85 % bằng phép trừ, chưa đo riêng. **Chưa biết có đạt < 60 ms không.**
+### U-94a (`App.cs`, `Game.cs`)
+- Đã có từ trước: Hold to See, phụ đề "Boosters unlock at Lv.9", xu đếm tăng (thắng, rương, thua, Home). Không sửa.
+- Mới: (a) chạm hụt khi đặt TNT, lần 2 trong 4 s → "Tap the building" (không hiện trong bài học, khi hết TNT, khi double-tap). (b) Dựng màn trước, 0.6 s sau mới hiện thẻ Unlock/New (đổi thứ tự INTROFIRST của web, theo Khai 19/12); lúc chờ khoá chạm và Pause; nhận booster xong dựng lại HUD vì `Hud.Build` bỏ chip còn khoá.
+### Kế hoạch kiểm (lượt build; sao lưu save trước)
+1. `refresh_unity(force)`, 0 lỗi; restart Play.
+2. `bench/load.cs` → `/tmp/cbm/load.txt`: Material / Mesh / Texture2D / PhysicsMaterial / GameObject **delta 0** sau 10 lượt nạp; bảng ms cũ / clone L5, L8, L10, L20, L30. Texture2D còn tăng ~1 mỗi lượt → đó là `Hud.VigTex`.
+3. PlayLevel vẫn > 60 ms: xem chặng lớn nhất (bonds? settle? hay phần ngoài Sim: HUD, nền) rồi mới sửa tiếp. Clone không nhanh hơn thì bỏ, báo Lead sửa mục tiêu U-104.
+4. Hình: L5, L10, L20 chụp cùng góc với `cloneDecor` true / false → giống nhau; kính, skin, vết nứt còn đủ. Đổi màn 5 lần: không khối hồng / mất mesh; Home → Play lại; restart Play (không domain reload) → không hồng.
+5. L1–5 P+B thắng Đ1; đứng yên 10 s L5, L10 (vật lý không đổi).
+6. Ball L9: vung bình thường; rời màn giữa cú vung → không còn bóng trong cảnh.
+7. U-94a với save thử: L4 (New: Brick), L9 và L19 (Unlock): thấy toà ~0.6 s → thẻ → đóng → chip mới có số 2 → bước ép bấm chạy; Pause / chạm trong 0.6 s không có tác dụng; chơi lại không hiện thẻ. Chạm nền trống 2 lần chậm → báo chữ; double-tap nền → chỉ reset góc nhìn.
+8. Khôi phục save. Giao từng mã riêng trong handoff để một mã FAIL không kéo mã khác.
+- QUEUE cần Lead dọn: U-109, U-110 vẫn ghi `ready` dù đã nằm trong tag tốt. U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc ready chuẩn bị được.
+
+## 2026-12-21 15:xx PREP (113): U-83 bị khoá (FAIL 5 lần) → đã revert khỏi wt; đọc mục này TRƯỚC (112)
+- `test-20261221-1429` FAIL `2884dea0`: L30 1/20 OOPS ở Đ2 (đá ốp T2 #71/#75 văng qua khe 3.62 m trúng B), L28 1/6 OOPS ở Đ2 (2 thùng bẫy WT bị châm). QUEUE: U-83 "blocked — cần Khai review". KHÔNG làm tiếp tới khi Khai gỡ.
+- **Sửa câu sai ở (112)** ("không phải revert gì"): relay đưa ws-unity về trước lần gộp, nên các commit U-83 của wt lại thành chưa gộp. Đã revert `7e2185bc 32ca68c7 70d8e154 cd090aec 9802b82c 6926e0ba` trong 1 commit; notes giữ nguyên. `Levels/`, `tools/levelgen/` khớp tag `cg-good-20261221-133027-1192-23475`; L28/L30 là bản của tag.
+- **Khi Khai gỡ khoá:** `git revert` chính commit revert này để lấy lại L28/L30 + `play.cs`, `waves.cs`. Bản bị chấm còn có `T2 shove 20` của lượt build (`b07c29fb`), KHÔNG có trong wt. Gợi ý của Gemini, chưa đo: L30 dời B thêm +2..3 m về +x (hoặc ra khỏi dải z của đá ốp); L28 tách 2 thùng bẫy WT ra xa hơn.
+### Lượt build kế: chỉ còn U-103 → U-104 → U-94a
+- Kiểm theo mục "Kế hoạch kiểm" ở (112), đổi: `play.cs` không còn → L1–5 P+B dùng BENCH sẵn có; số `load.cs` ở L30 là của L30 trong tag, chỉ để so cũ / clone.
+- Hàng đợi ghi ba việc này "SAU L30"; L30 đang khoá, theo luật "làm việc ready kế tiếp" thì làm được. Lead không đồng ý thì ghi lại QUEUE.
+- Chưa có gì trong ba việc này chạy trên Unity. U-109, U-110 đã ở trong tag tốt (QUEUE cần dọn); U-100d là `ProjectSettings/`, ngoài vùng PREP. Hết việc chuẩn bị được.
