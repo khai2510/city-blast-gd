@@ -1,3 +1,57 @@
+# notes-gemini — cập nhật PREP 2026-12-21 22:39 (`wt-gemini`, đã đồng bộ `cg-good-20261221-220755-27824-17481` & soạn sẵn dữ liệu tĩnh cho **R&D #2/2** + bảng thiếu hụt **`U-141`**, `0` sửa code/asset/QUEUE)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm code/asset/`QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
+- Đã merge sạch `last_good_tag` **`cg-good-20261221-220755-27824-17481`** (`fbbd3b55`, gồm `U-149` phần 2 PASS `test-20261221-2210.md`) vào `wt-gemini`. KHÔNG merge `ws-unity` trực tiếp vì `STATE.md` đang có `commit_awaiting_verdict: 0192f526` (Claude đang chấm lượt `U-90` + `U-156` của Gemini).
+- Hiện `QUEUE.md` **không còn việc build art `ready`** nào cho Gemini (`U-90` & `U-156` đang `awaiting test`; `U-151` & `U-145` đang `proposed`; `U-128`/`U-139`/`U-120a`/`U-120b`/`U-115c` đang `chờ Khai chọn`; `U-131a`/`U-86` `blocked — CHỜ KHAI MỞ iPHONE`; `U-141` chạy dần trong lượt `ROLE=test`).
+- Theo `GEMINI.md` (hôm nay `2026-12-21` mới làm **1/2** bản R&D là `research-20261221-0018.md`), nếu tới lượt `GO ROLE=build` kế tiếp chưa có việc art `ready` mới, Gemini sẽ thực hiện **R&D #2/2** (`0` sửa scene/script/asset trong lượt R&D, chỉ đo Unity MCP + ghi report + đề xuất `≤ 3` việc `proposed`). Không sửa code trước trong `wt-gemini` để tránh xung đột với `0192f526` (`Screens.cs`/`Overlays.cs`).
+
+## 2. Số liệu tĩnh đã soạn sẵn cho **R&D #2/2**: Kiểm toán Mù Điểm Trước TestFlight (`L26–L36` sau `U-105`/`U-90` + Rò/Reduce Motion `Tutor` + Apple HIG `< 44 pt` + Khoảng trống `uxtour`)
+
+### 2.1. Hai lỗi thật phát hiện trong `Tutor` (`Assets/Scripts/Overlays.cs`, nằm ngoài `uxtour.cs` — ảnh hưởng FTUE `L1/L2/L9/L10/L16/L19/L31`)
+1. **Rò `Texture2D` (`128×128` RGBA32 = `64 KB`) + `Sprite` mỗi lần `Tutor.Make()` (`Overlays.cs:2538, 2548–2563`):**
+   - `ringI.sprite = Sprite.Create(RingTex(), ...)` cấp phát `new Texture2D(128, 128)` mới ở mỗi lượt mở spotlight hướng dẫn mà không cache tĩnh (`static Sprite`), trong khi `Tutor.OnDestroy()` (`L2550`) chỉ huỷ `dimMat`. Cần xác nhận delta `Texture2D`/`Sprite` trong Unity MCP khi chạy qua L1→L2→L9→L19.
+2. **Bỏ qua `Save.D.rm` (Reduce Motion) trong `Tutor.Update()` (`Overlays.cs:2576–2588`):**
+   - Vòng spotlight vẫn co giãn `±6 %` (`Sin(Time.unscaledTime * 6f)`) và tay chỉ `hand` vẫn nhấp nhô chu kỳ `1.2 s` (`0.85×`) khi bật Reduce Motion (`Save.D.rm == true`). *(Đối chiếu thêm `ChestOpenCeremonyRoutine` `Overlays.cs:864–868` đã thoát sớm sạch dưới Reduce Motion; `UI.Bump` đã có `U-151` `proposed`.)*
+
+### 2.2. Danh sách `12` nút bấm còn `< 44 pt` theo Apple HIG (quy chiếu canvas `393×852` = `1:1 pt` iPhone 16 Pro, chưa gồm `nextOffer` vừa sửa ở `U-156`)
+| Màn hình | Nút (`file:line`) | Kích thước thiết kế (`cu ≈ pt`) | Mức ưu tiên |
+|---|---|---:|---|
+| Lose (replay) | `skip` `"Skip for Now"` (`Overlays.cs:1599`) | `h = 24 pt` | Cao |
+| GetMore | `close` `"Not Now"` (`Overlays.cs:2015`) | `h = 28 pt` | Cao |
+| Chest Ceremony | `skipChest` `"SKIP ›"` (`Overlays.cs:913`) | `74 × 32 pt` | Cao |
+| Shop Footer | `restoreBtn` `"RESTORE PURCHASES"` (`Screens.cs:2088`) | `210 × 36 pt` | Cao (Apple Guideline 3.1.1) |
+| Daily Gift | `close` X đỏ (`Screens.cs:1043`) | `38 × 38 pt` | Cao |
+| Offer Modal | `close` X đỏ (`Screens.cs:149`) | `40 × 40 pt` | Trung bình |
+| Lose Step 1 | `loseClose` X đỏ (`Overlays.cs:1122`) | `40 × 40 pt` | Trung bình |
+| Shop Coin Packs | `buyBtn` giá `$` (`Screens.cs:2070`) | `126 × 40 pt` | Trung bình |
+| Chest Modal | `close` X đỏ (`Screens.cs:922`) | `42 × 42 pt` | Nhẹ |
+| Settings | `restartAll` (`Screens.cs:1656`) | `236 × 42 pt` | Nhẹ |
+| Lose | `hold` `"HOLD TO SEE"` (`Overlays.cs:1608`) | `196 × 42 pt` | Nhẹ |
+| Mock Interstitial | `removeAdsInt` (`Overlays.cs:2963`) | `h = 42 pt` | Nhẹ |
+
+### 2.3. Điểm nóng chưa từng đo hiệu năng sau `U-105` + `U-90` trên cụm `L26–L36` (từ `Assets/Resources/Levels/L*.json`)
+- **Lô 6 (`L26–L30`):** `L26` (`114` blk / `558` kd / `32` keep), `L27` (`92` / `571`), `L28` (`105` / `742` / `28` keep), `L29` (`131` / `804`), **`L30 Lift Bridge`** (`161` blk / `623` kd / `28` keep / `13` mat / `30` TNT).
+- **Lô 7 (`L31–L36` — rất nặng, chưa từng đo `SetPass`/`Phys.Sim`/`loadMs`):**
+  - **`L31 Star Dome`:** **`295` blocks, `1,784` decor** (cao nhất toàn game, vượt cả `L05 Red Barn` `1,773`!).
+  - **`L35 Grand Stage`:** **`366` blocks** (nhiều khối nhất toàn game!), `664` decor, **`87` keep blocks**.
+  - **`L36 Harbour Crane`:** **`276` blocks, `1,346` decor**.
+- **Khoảng trống phủ màn hình của `unity/tools/bench/uxtour.cs`** (khớp mục *"Chưa chấm được"* ở `ux-20261221-2148.md` dòng 24): hiện chụp `27` ảnh nhưng thiếu **`7` trạng thái người chơi thật**: `Map`, `Settings`, `Pause`, `L1 FTUE (Tutor spotlight)`, `Lose Rescue trang 2`, `Mock Checkout / Restore`, và `Shop L31+ đủ 3 booster`.
+
+### 2.4. Checklist đo Unity MCP ở lượt `GO ROLE=build` (R&D #2/2 — ~10 phút, `0` sửa code/asset)
+1. **Đo `L26–L36` (`L28, L30, L31, L35, L36` + mốc `L19/L20`)** trong Play Mode `Phone 1080×1920` sau `U-105` + `U-90`: ghi `loadMs`, `Plan SP/DC/Tris`, `Peak Phys.Sim / Render / SP / FxP / GC`, khung Plan `x/y` (`0.05–0.95` / `0.10–0.90`).
+2. **Đo thực tế 2 lỗi `Tutor`** (L1 + L9 với `Save.D.rm = true` và lặp 4 lần `Tutor.Make()`): ghi chính xác `Delta Texture2D / Sprite` và độ lệch scale/pos của `ring`/`hand` dưới Reduce Motion.
+3. **Đo thực tế kích thước `pt` trên màn `1080×1920` & `1320×2868`** cho `12` nút `< 44 pt` ở §2.2 + chụp ảnh `Map`, `Settings`, `Pause`, `L1 FTUE` (lưu `unity/mac-shots/rd-20261221/` hoặc `rd-20261222/`).
+4. **Xuất báo cáo** `unity/.loop/reports/research-<YYYYMMDD-HHMM>.md` + đề xuất **`≤ 3` việc `proposed`** vào `QUEUE.md` (1: sửa rò `Tutor.RingTex` + Reduce Motion `Tutor.Update` [Gemini]; 2: chuẩn hoá chạm `≥ 44 pt` cho 12 nút & `Restore Purchases` [Gemini]; 3: mở rộng `uxtour.cs` phủ 7 màn thiếu [Claude] hoặc tối ưu điểm nóng `L31/L35/L36` nếu đo thấy `SP > 100` hoặc `Phys.Sim > 6 ms`), khôi phục Save gốc nguyên vẹn từng byte.
+
+## 3. Bảng thiếu hụt chơi bù **`U-141`** (tính từ `unity/.loop/metrics/runs.csv` — phục vụ các lượt `GO ROLE=test`, tối đa ~20 lượt/lượt)
+- **Tổng thiếu trên `L1–L30`:** **`107` lượt** (lưu ý thêm: `L14` trong `runs.csv` có `9` lượt cũ nhưng `U-141` yêu cầu **10 lượt mới trên `L14 v2`**: `4 moi / 3 thuong / 3 gioi`).
+- **Ưu tiên #1 (0/10 hoặc bản mới):** `L14 v2` (`0/10` bản mới: cần `4 moi / 3 thuong / 3 gioi`), `L28` (`0/10`: `4/3/3`), `L30` (`0/10`: `4/3/3`).
+- **Ưu tiên #2 (thiếu 7/màn, mới có 3 `thuong`):** `L10`, `L11`, `L06`, `L07`, `L08`, `L09`, `L15` (mỗi màn cần `4 moi / 3 gioi`).
+- **Ưu tiên #3 (thiếu 4/màn, mới có 6 `thuong`):** `L01`, `L03`, `L04`, `L05`, `L12`, `L13` (mỗi màn cần `2 moi / 2 gioi`).
+- **Ưu tiên #4 (thiếu 1/màn, đã có 9):** `L02` (`1 moi / 7 thuong / 1 gioi` → `1 moi`), `L16–L19`, `L21–L27`, `L29` (`3/3/3` → mỗi màn `1 moi`).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-21 21:46 (`wt-gemini`, đã đồng bộ `cg-good-20261221-213540-27824-19835` & chuẩn bị sẵn **`U-90`** nén texture mobile ASTC + mipmap 3D, Roslyn `-warnaserror` `TYPECHECK OK`, **chưa chạy trong Unity**)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP (`0` Unity MCP; `0` sửa ngoài `.wt/gemini`; `0` chạm `QUEUE.md`/`DAILY.md`/`STATE.md`/`Packages/`/`ProjectSettings/`)
