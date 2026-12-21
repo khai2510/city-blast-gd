@@ -772,6 +772,7 @@ namespace CityBlast
                     int stShown = Streak.Shown(Save.D.shop.streak);
                     int stNext = Streak.NextChest(Save.D.shop.streak);
                     playStreakPill.gameObject.SetActive(stShown > 0);
+                    playWrap.anchoredPosition = new Vector2(0f, stShown > 0 ? 134f : 118f);   // U-149: the raised HOME tab (top at ~99) covered the lower half of the chip
                     if (stShown > 0)
                         playStreakTxt.text = stNext > 0 ? ("WIN STREAK " + stShown + " · CHEST AT " + stNext) : ("WIN STREAK " + stShown);
                 }

@@ -4,6 +4,7 @@
 // "off" = the effect components below disabled (by name) + the win confetti layer hidden. That is the price of those effects, NOT the build before them: for
 // a true before / after run this same file on both builds (it only uses names both have) and compare the "on" columns.
 // "blast" has no off: it is the whole explosion of the level's own plan, for the absolute number. Editor numbers, not iPhone numbers.
+// Mean, not median: with the cap off the frames bunch up waiting for the GPU (median 2 ms, p95 13 ms on Home), so a median jumps between the two groups (21/12).
 // Result /tmp/cbm/fxcost.txt, last line DONE or ERR. The save is put back byte for byte (also in fxcost-save.txt).
 if (!EditorApplication.isPlaying || CityBlast.App.I == null || CityBlast.UI.root == null) return "needs Play mode";
 string KEY = CityBlast.Save.Key, log = "/tmp/cbm/fxcost.txt", bak = "/tmp/cbm/fxcost-save.txt";
@@ -61,12 +62,12 @@ cb = () => { try {
   FrameTimingManager.CaptureFrameTimings();
   if (now - t0 > 0.25f) { ft.Add(Time.unscaledDeltaTime * 1000f); if (FrameTimingManager.GetLatestTimings(1, tm) > 0 && tm[0].gpuFrameTime > 0) gpu.Add((float)tm[0].gpuFrameTime); }
   if (now - t0 < len[s0]) return;
-  (quiet ? off : on).Add(pick(ft, 0.5f)); (quiet ? off95 : on95).Add(pick(ft, 0.95f)); if (gpu.Count > 0) (quiet ? gOff : gOn).Add(pick(gpu, 0.5f));
+  (quiet ? off : on).Add(ft.Average()); (quiet ? off95 : on95).Add(pick(ft, 0.95f)); if (gpu.Count > 0) (quiet ? gOff : gOn).Add(pick(gpu, 0.5f));
   if (quiet && found == 0) throw new Exception("nothing to switch off on " + scr[s0]);
   stage = 0; turn++;
   if (turn < (blast ? 3 : 6)) return;
   float a = pick(on, 0.5f), b = pick(off, 0.5f);
-  say(scr[s0] + " | on median ms " + all(on) + " p95 " + all(on95) + (gOn.Count > 0 ? " gpu " + all(gOn) : " gpu n/a") + (blast ? "" : " | off median ms " + all(off) + " p95 " + all(off95) + (gOff.Count > 0 ? " gpu " + all(gOff) : "") + " | effects cost " + (a - b).ToString("0.00") + " ms = " + (b > 0 ? (100f * (a - b) / b).ToString("0") : "?") + " %"));
+  say(scr[s0] + " | on mean ms " + all(on) + " p95 " + all(on95) + (gOn.Count > 0 ? " gpu " + all(gOn) : " gpu n/a") + (blast ? "" : " | off mean ms " + all(off) + " p95 " + all(off95) + (gOff.Count > 0 ? " gpu " + all(gOff) : "") + " | effects cost " + (a - b).ToString("0.00") + " ms = " + (b > 0 ? (100f * (a - b) / b).ToString("0") : "?") + " %"));
   on.Clear(); off.Clear(); on95.Clear(); off95.Clear(); gOn.Clear(); gOff.Clear(); turn = 0; s0++;
 } catch (Exception e) { finish("" + (e.InnerException ?? e)); } };
 System.IO.File.WriteAllText(bak, orig); Application.runInBackground = true; Application.logMessageReceived += onLog;
