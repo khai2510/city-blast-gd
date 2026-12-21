@@ -222,7 +222,7 @@ namespace CityBlast
             int coins = d.coins;
             if (d.id == Iap.Piggy.id)
             {   // what is saved up at the moment of delivery; never under the minimum the pack is sold for
-                coins = Mathf.Max(Screens.PiggyMin, Screens.SyncPiggyBank(false));
+                coins = Mathf.Max(Economy.PiggyMin, Screens.SyncPiggyBank(false));
                 S.pk[0] = 0;
             }
             // the TNT of a rescue pack goes in as the price of a rescue: the open Lose card spends it at once (Game.Rescue); a pack

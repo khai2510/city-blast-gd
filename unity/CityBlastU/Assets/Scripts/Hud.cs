@@ -611,7 +611,7 @@ namespace CityBlast
             brH.childForceExpandWidth = false; brH.childForceExpandHeight = false;
             var brIc = UI.Img("ic", brRow, "ic-coin-gold"); brIc.type = UnityEngine.UI.Image.Type.Simple; brIc.preserveAspect = true; brIc.raycastTarget = false;
             var brIcLe = brIc.gameObject.AddComponent<LayoutElement>(); brIcLe.preferredWidth = 16f; brIcLe.preferredHeight = 16f;
-            var brT = UI.Txt("t", brRow, (isBoss ? "+100" : "+50") + " COINS", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
+            var brT = UI.Txt("t", brRow, "+" + (isBoss ? Economy.WinCoinsBoss : Economy.WinCoinsHard) + " COINS", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
             brT.font = UI.bodyBold;
             brT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             brT.rectTransform.sizeDelta = new Vector2(96f, 20f);

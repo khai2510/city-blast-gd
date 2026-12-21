@@ -1629,7 +1629,7 @@ namespace CityBlast
             UI.Stretch(closeIc.rectTransform, 11f, 11f, 11f, 11f);
 
             // U-96e / U-102 Step (3): Prominent Hard / Boss reward badge (+50 / +100 Coins) directly below ribbon!
-            int rewardCoins = boss ? 100 : 50;
+            int rewardCoins = boss ? Economy.WinCoinsBoss : Economy.WinCoinsHard;
             var rewPill = UI.Img("rewardBadge", card.transform, boss ? "ui-pill-hud-boss" : "ui-pill-hud-hard");
             rewPill.raycastTarget = false;
             UI.Place(rewPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -46f), new Vector2(184, 28), new Vector2(0.5f, 1f));
@@ -2147,12 +2147,12 @@ namespace CityBlast
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class MockAds
     {
-        public const int RewardedFromLevel = 5;
-        public const int InterstitialFromLevel = 15;
-        public const float SessionGraceSec = 120f;
-        public const float InterstitialCooldownSec = 90f;
-        public const float PostRewardedCooldownSec = 60f;
-        public const int WinsBetweenInterstitials = 2;
+        public const int RewardedFromLevel = Economy.RvFromLevel;
+        public const int InterstitialFromLevel = Economy.InterstitialFromLevel;
+        public const float SessionGraceSec = Economy.AdSessionGraceSec;
+        public const float InterstitialCooldownSec = Economy.AdInterstitialCooldownSec;
+        public const float PostRewardedCooldownSec = Economy.AdPostRewardedCooldownSec;
+        public const int WinsBetweenInterstitials = Economy.AdWinsBetweenInterstitials;
 
         static float sessionStart = -1f;
         static float lastIntTime = -999f;

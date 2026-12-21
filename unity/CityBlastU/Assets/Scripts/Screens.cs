@@ -32,7 +32,6 @@ namespace CityBlast
 
         // U-102 Step (5): Standard Unity IAP / App Store / Google Play SKU mapping (Bundle ID: hitmaker.puzzlecity.cityblast)
         public const string IapBundlePrefix = "hitmaker.puzzlecity.cityblast.";
-        internal const int PiggyPerLevel = Economy.PiggyPerLevel, PiggyMin = Economy.PiggyMin, PiggyCap = Economy.PiggyCap;
 
         public static string StoreSku(string internalId)
         {
@@ -67,7 +66,7 @@ namespace CityBlast
             if (curLv > pk[1])
             {
                 int delta = curLv - pk[1];
-                pk[0] = Mathf.Min(PiggyCap, pk[0] + delta * PiggyPerLevel);
+                pk[0] = Mathf.Min(Economy.PiggyCap, pk[0] + delta * Economy.PiggyPerLevel);
                 pk[1] = curLv;
                 if (write) Save.Write();
             }
@@ -76,7 +75,7 @@ namespace CityBlast
                 pk[1] = curLv;
                 if (write) Save.Write();
             }
-            return Mathf.Clamp(pk[0], 0, PiggyCap);
+            return Mathf.Clamp(pk[0], 0, Economy.PiggyCap);
         }
 
         // U-132 / U-133: single OfferCtx builder reading GameClock (no raw DateTime.Now)
@@ -88,7 +87,7 @@ namespace CityBlast
             {
                 beaten = Save.D.level, now = GameClock.Now, day = GameClock.Day,
                 canSell = Store.CanSell, boostersOpen = open,
-                piggy = SyncPiggyBank(), piggyCap = PiggyCap,
+                piggy = SyncPiggyBank(), piggyCap = Economy.PiggyCap,
                 giftReady = DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day),
                 afterLoss = afterLoss
             };
@@ -1515,7 +1514,7 @@ namespace CityBlast
                     starterTimerTxt = UI.Txt("tm", stTimerPill.transform, "ENDS " + FormatCountdown(shopOfferSecs), 11, C.Gold, true, TextAnchor.MiddleCenter);
                     starterTimerTxt.font = UI.bodyBold; UI.Stretch(starterTimerTxt.rectTransform, 6f, 1f, 6f, 1f);
 
-                    ShopBadge(stCard.transform, "LIMITED 48H");
+                    ShopBadge(stCard.transform, "LIMITED " + od.hours + "H");
                     ShopPriceButton(stIn, "buy_" + od.id, Store.Price(od.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(od.id, od.name, stSummary));
                 }
             }
@@ -1554,7 +1553,7 @@ namespace CityBlast
             // 1d) PIGGY BANK ($1.99 — passive coin savings from cleared levels, no fake discount)
             {
                 int piggy = SyncPiggyBank();
-                bool canBreak = piggy >= PiggyMin;
+                bool canBreak = piggy >= Economy.PiggyMin;
                 var pgCard = UI.Img("iap_piggy", content, "ui-card-shop-gold");
                 pgCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 104f;
                 var pgIn = UI.Node("inner", pgCard.transform); UI.Stretch(pgIn, 14f, 12f, 14f, 12f);
@@ -1569,25 +1568,25 @@ namespace CityBlast
                 pgV.spacing = 4f; pgV.childAlignment = TextAnchor.MiddleLeft;
                 pgV.childControlWidth = true; pgV.childControlHeight = true; pgV.childForceExpandWidth = true; pgV.childForceExpandHeight = false;
                 var pgTitle = UI.Txt("nm", pgInfo, "PIGGY BANK", 16, C.Ink, true, TextAnchor.MiddleLeft); pgTitle.font = UI.bodyBold; pgTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                var pgSub = UI.Txt("sub", pgInfo, piggy.ToString("N0") + " / " + PiggyCap.ToString("N0") + " Coins saved", 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); pgSub.font = UI.bodyBold; pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                var pgSub = UI.Txt("sub", pgInfo, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0") + " Coins saved", 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); pgSub.font = UI.bodyBold; pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
                 var pgBarWrap = UI.Node("barWrap", pgInfo);
                 pgBarWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
                 var pgTrk = UI.Img("trk", pgBarWrap, "ui-bar-track-dark"); UI.Stretch(pgTrk.rectTransform);
                 var pgFill = UI.Img("fl", pgTrk.transform, "ui-bar-fill-white", canBreak ? C.Hex("#26E09B") : C.Gold);
-                var pgFr = pgFill.rectTransform; pgFr.anchorMin = Vector2.zero; pgFr.anchorMax = new Vector2(Mathf.Clamp01((float)piggy / PiggyCap), 1f);
+                var pgFr = pgFill.rectTransform; pgFr.anchorMin = Vector2.zero; pgFr.anchorMax = new Vector2(Mathf.Clamp01((float)piggy / Economy.PiggyCap), 1f);
                 pgFr.offsetMin = new Vector2(3, 3); pgFr.offsetMax = new Vector2(-3, -3);
 
                 if (canBreak)
                 {
-                    ShopBadge(pgCard.transform, piggy >= PiggyCap ? "FULL!" : "READY");
+                    ShopBadge(pgCard.transform, piggy >= Economy.PiggyCap ? "FULL!" : "READY");
                     ShopPriceButton(pgIn, "buyPiggy", Store.Price(Iap.Piggy.id), "ui-btn-green-rect", C.Hex("#135E24"), () => RequestIapPurchase(Iap.Piggy.id, "Piggy Bank", "Break bank for +" + SyncPiggyBank().ToString("N0") + " saved Coins!"));
                 }
                 else
                 {
-                    var lockBtn = UI.Btn("piggyWait", pgIn, "ui-btn-red-dim", null, 0, () => UI.Toast("Clear levels to fill Piggy Bank (" + piggy + "/" + PiggyMin + " to break)"));
+                    var lockBtn = UI.Btn("piggyWait", pgIn, "ui-btn-red-dim", null, 0, () => UI.Toast("Clear levels to fill Piggy Bank (" + piggy + "/" + Economy.PiggyMin + " to break)"));
                     UI.Place((RectTransform)lockBtn.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 48), new Vector2(1, 0.5f));
-                    var lt = UI.Txt("t", lockBtn.transform, PiggyMin.ToString("N0") + " MIN", 14, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#242E40"), 2.0f);
+                    var lt = UI.Txt("t", lockBtn.transform, Economy.PiggyMin.ToString("N0") + " MIN", 14, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#242E40"), 2.0f);
                     lt.font = UI.bodyBold; UI.Stretch(lt.rectTransform, 6f, 6f, 6f, 4f);
                 }
             }

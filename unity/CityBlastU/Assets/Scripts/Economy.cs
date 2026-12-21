@@ -7,8 +7,6 @@ namespace CityBlast
 {
     public static class Config
     {
-        public static readonly bool IAP_READY = false;   // web: hidden in the store build (Shop, No Ads, Restore, Fail Offer, coin "+")
-        public static readonly bool ADS_READY = false;   // web: rewarded / interstitial off
         public const float PASS = 0.85f;
     }
 
@@ -36,7 +34,6 @@ namespace CityBlast
             from = (first ? levelIdx : beaten) % ChestEvery;
             to = first ? from + 1 : from;
         }
-        public const int DailyCoins = 100;   // daily free gift (replaced by 7-day ladder in U-133)
 
         // Piggy Bank passive savings (+150 per new level cleared, breakable 1,500..5,000)
         public const int PiggyPerLevel = 150, PiggyMin = 1500, PiggyCap = 5000;
@@ -47,18 +44,25 @@ namespace CityBlast
 
         // U-137: Booster Bundle (+2 of each unlocked booster) scales with 1 / 2 / 3 unlocked boosters so it always beats single packs
         // (1 booster: 2 Ball = 500 vs ~600 retail; 2 boosters: 950 vs ~1,100; 3 boosters: 1,450 vs ~1,700)
-        public const int BundleCost = 1450, BundleN = 2;
+        public const int BundleN = 2;
         public static readonly int[] BundleCosts = { 0, 500, 950, 1450 };
         public static int BundlePrice(int unlockedCount) { return BundleCosts[Mathf.Clamp(unlockedCount, 0, BundleCosts.Length - 1)]; }
 
-        // Offer cadence & ad gates (read by OfferConfig & MockAds)
+        // Offer cadence & ad gates (single source of truth read by OfferConfig, Iap & MockAds)
         public const int OfferFromLevel = 9;
         public const int GiftOpensFromLevel = 6;
         public const int OfferGapSec = 3600;
         public const int RvBoosterN = 1;
         public const int RvFromLevel = 5;
-        public const int StarterHours = 48;
-        public const int ProgressHours = 48;
+        public const int InterstitialFromLevel = 15;
+        public const float AdSessionGraceSec = 120f;
+        public const float AdInterstitialCooldownSec = 90f;
+        public const float AdPostRewardedCooldownSec = 60f;
+        public const int AdWinsBetweenInterstitials = 2;
+        public const int StarterAfterLevel = 9;
+        public const int Progress1AfterLevel = 20;
+        public const int Progress2AfterLevel = 30;
+        public const int TimedOfferHours = 48;
 
         // U-137: economy & offer funnel analytics helpers (view/buy rate per pack, coin earn/spend per level)
         public static void TrackCoins(int delta, string source, int level = 0)
@@ -94,15 +98,15 @@ namespace CityBlast
             new IapDef { id = "coins_5", name = "Super Coin Pack",  usd = 49.99f, coins = 40000 },
             new IapDef { id = "coins_6", name = "Mega Coin Pack",   usd = 99.99f, coins = 100000 },
         };
-        // Starter: from L10 (after L9), 48 h; 1,500 coins + 2 of each unlocked booster
-        public static readonly IapDef Starter = new IapDef { id = "starter", name = "Starter Pack", usd = 2.99f, coins = 1500, boosterEach = 2, fromLevel = 10, hours = 48 };
+        // Starter: after L9 (from L10), 48 h; 1,500 coins + 2 of each unlocked booster
+        public static readonly IapDef Starter = new IapDef { id = "starter", name = "Starter Pack", usd = 2.99f, coins = 1500, boosterEach = 2, fromLevel = Economy.StarterAfterLevel + 1, hours = Economy.TimedOfferHours };
         // Legacy Fail Offer kept in All so any pending old transaction still delivers
         public static readonly IapDef FailOffer = new IapDef { id = "fail_offer", name = "Rescue Pack", usd = 4.99f, coins = 1500, tnt = 3, ball = 1 };
         // U-132: Lose 2-page rescue offers + Post-Boss Progress Offers (48 h each, once per lifetime)
         public static readonly IapDef RescuePack = new IapDef { id = "rescue_pack", name = "Rescue Pack", usd = 3.99f, coins = 1000, tnt = 3, ball = 1 };
         public static readonly IapDef RescueMega = new IapDef { id = "rescue_mega", name = "Rescue Mega", usd = 5.99f, coins = 0, tnt = 3, boosterEach = 2 };
-        public static readonly IapDef Progress1 = new IapDef { id = "progress_1", name = "Builder Offer", usd = 1.99f, coins = 1200, boosterEach = 1, fromLevel = 21, hours = 48 };
-        public static readonly IapDef Progress2 = new IapDef { id = "progress_2", name = "Master Offer", usd = 2.99f, coins = 1800, boosterEach = 2, fromLevel = 31, hours = 48 };
+        public static readonly IapDef Progress1 = new IapDef { id = "progress_1", name = "Builder Offer", usd = 1.99f, coins = 1200, boosterEach = 1, fromLevel = Economy.Progress1AfterLevel + 1, hours = Economy.TimedOfferHours };
+        public static readonly IapDef Progress2 = new IapDef { id = "progress_2", name = "Master Offer", usd = 2.99f, coins = 1800, boosterEach = 2, fromLevel = Economy.Progress2AfterLevel + 1, hours = Economy.TimedOfferHours };
         public static readonly IapDef NoAds = new IapDef { id = "no_ads", name = "Remove Ads", usd = 7.99f, noAds = true };
         // U-129a: moved here from the Shop screen, numbers unchanged. Piggy: pays what is saved (Screens.SyncPiggyBank)
         public static readonly IapDef Piggy = new IapDef { id = "piggy_bank", name = "Piggy Bank", usd = 1.99f };
