@@ -8,6 +8,41 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-23 04:00 (`wt-gemini`, đã gộp `cg-good-20261223-033010-27824-21039` `5e36e650` 0 xung đột, chuẩn bị trọn **`3/3` mã U = trần 3**: **`U-200`** hồ sơ bản vẽ kiến trúc P2 `U39 Block Party` `gate0.py all = 33/33 ĐẠT` + **`U-204`** gắn `Hud.FlyCoin` (`trackHudFx`) vào `Hud.root` hết xu lẻ đè chữ `CLEARED!` lúc `0.3 s` + **`U-43`** skin gộp 2 màn đã chốt gameplay `L38 Braced Tower` & `L39 Block Party` trong `CityBackdrop.cs` kèm `U-180` `FragFacadeSpec` `L38`; Roslyn `SCRIPTS TYPECHECK OK (25 files)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `Overlays.cs`/`Screens.cs`/`QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md` → `0` xung đột với `a7a87218`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: a7a87218` (Claude đang chấm lượt build `U-139`/`U-196`/`U-199` của Gemini), `last_good_tag: cg-good-20261223-033010-27824-21039` (`5e36e650`, Claude `U-216` S v4 + `U-200` `L39.json` + `U39/1-GD-SPEC.md` đã PASS). Đã `git merge cg-good-20261223-033010-27824-21039` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp).
+- Cố ý **không chạm** `Overlays.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md`, `DAILY.md` hay bất kỳ tệp nào của `a7a87218` → gộp sạch vào `ws-unity` sau khi `a7a87218` PASS.
+- **Ghi chú điều tra UX vòng 11 (`run/uxtester/ux-20261223-0400.md` #3 — `"Saved in Piggy Bank +5000"` ở `cd466982/08`):** đã truy nguồn trong code — `Screens.SyncPiggyBank()` (`Screens.cs:71–75`) tự cộng dồn `delta = curLv - pk[1]` khi save thử/save cũ có `Save.D.level = 36` và `pk = [0, 0]`, làm 1 trận thắng L37 nhảy `0 → 5000` rồi `OfferTiming.PiggyLine()` trả `+5000`. Do `SyncPiggyBank` sửa `Save.D.shop.pk` là logic/save (vùng Claude), KHÔNG tự sửa trong PREP; ở lượt build tới chỉ kiểm chứng & ghi đề xuất `proposed` cho Claude (khởi tạo `pk[1] = curLv` hoặc kẹp hiển thị 1 màn `≤ PiggyPerLevel` khi `pk[1] == 0`), kèm format `ToString("N0")` trong `Overlays.cs:594` nếu Lead mở.
+
+## 2. Chi tiết 3 việc đã chuẩn bị trong `wt-gemini` (`3/3` mã U)
+1. **`U-200` — Hồ sơ bản vẽ kiến trúc P2 cho `U39 Block Party` (`unity/levels-gd/U39/`):**
+   - Đủ 6 PNG (`155–852 KB ≤ 1 MB`) + `2-ART.md` (đủ mục `## Phương án chọn`, bảng chấm P2 `20/20`, bảng 9 toà & bảng màu PA1, chấm `U-59` RULES §4, `0` tên thật/logo/đối thủ):
+     - `block-party-concept.png` (`852 KB`): phối cảnh diorama 3/4 khu phố chợ cuối tuần lưới `3×3` bước cao `5 → 4 → 3` tầng, 9 sắc gạch di sản ấm, mái hiên sọc & tầng trệt cửa hàng đặc (`U-211`).
+     - `block-party-elevation-opt1.png` (`-elevation.png`, PA1 **CHỌN `20/20`**), `-opt2.png` (PA2 gạch đỏ công nghiệp `16/20`), `-opt3.png` (PA3 gạch sơn pastel `15/20`) tỷ lệ chuẩn `1 m = 15.0 px` (dãy A `25/20/16 m`, dãy B/C `23/18.4/15 m`).
+     - `block-party-plan.png` (`1 m = 14.0 px`): lưới `3×3`, Pad `(0,0) r = 19 m`, `far = 17.3 m`, lời giải `1+1+1 TNT` mặt `+x` `A1/B1/C1` kéo 3 hàng domino `+x`.
+   - `python3 unity/tools/gate0.py all` đạt **`33/33 màn đạt`** (`0` cảnh báo `> 1 MB`); đã kiểm mắt trực tiếp cả 5 ảnh (`0` chồng chữ, `0` lỗi dấu tiếng Việt).
+2. **`U-204` (`Assets/Scripts/Hud.cs:1447` — sửa ghi chú §3 `test-20261223-0305.md`):**
+   - Gắn các đồng xu bay lên `Hud.coinPill` (`trackHudFx`) vào `Hud.root` (`SetAsLastSibling()`) thay vì `UI.root`, và tính toạ độ cục bộ theo `parentRt` để khi `Hud.Hide(true)` đóng HUD lúc mở `CLEARED!` / `OOPS!`, mọi đồng xu đang bay giữa pha sập ẩn theo sạch, hết đồng xu lẻ nằm đè lên chữ `"D"` trong `CLEARED!` ở khung `0.3 s` (`02-L37-win-0.3.jpg`).
+3. **`U-43` — Skin gộp 2 màn đã chốt gameplay `L38 Braced Tower` & `L39 Block Party` (`Assets/Scripts/CityBackdrop.cs`, đúng trần tối đa 2 màn/lượt, 0 đổi JSON/vật lý/collider):**
+   - **`L38 Braced Tower` (`isBracedTower`, khớp 100 % `U38/2-ART.md` PA1):**
+     - Tháp `T`: khung giằng chữ X & cột góc thép xám-than lì `#475569` / `#334155` (`tx-steel`) + mặt kính xanh biển sẫm `#2E475C` / `#263B4F` (`WindowGlass` `largeCurtain`) + ăng-ten đỏ `#EF4444` + **trụ bê tông mục tiêu `+x` cốp pha sáng `#EDE8DC`** tương phản mạnh; `H` khối giao dịch đá vôi kem `#DFD3BF` + viền đồng `#9A7B56` + cửa băng `#2E475C`; `K` khách sạn tường đất nung dịu `#C78363` (`desat 0.85`) + ban công kem `#F1E9DC` + lan can/giàn mái nâu đồng `#4A3F38` + kính `#34516A`.
+     - Bổ sung `U-180` `FragFacadeSpec` (`L38_T`, `L38_H`, `L38_K`, `L38_C`) để mảnh vỡ lớn `L38` giữ đúng mặt tường/kính kiến trúc khi đổ.
+   - **`L39 Block Party` (`isBlockParty`, khớp 100 % `U39/2-ART.md` PA1):**
+     - Phân tách cả 9 khối `A1..A3`, `B1..B3`, `C1..C3` thành 9 sắc gạch di sản ấm (`#C66142`, `#D69C45`, `#7B9A74`, `#CD6D60`, `#5E899E`, `#D4AE74`, `#B85A3F`, `#946374`, `#DEC58A`, `desat 0.80–0.88`, không cắt kênh Blue), đá góc/viền cửa kem `#F1EBDF`, kính vòm `#34516A` (`WindowGlass`), và mái hiên sọc tươi (`#2A9D9B`, `#D86E4E`, `#E2B136`, `#C94E47`, `#FBF7EE`).
+- **Biên dịch offline:** Unity `6000.7.0f1` Roslyn `csc.dll` (`-nostdlib+`, `318` refs) → **`SCRIPTS TYPECHECK OK (25 files)`** (`0` lỗi, `0` warning). `0` `.meta` mới.
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Sao lưu `blastRush.save.v2` byte-for-byte. Chạy `python3 unity/tools/gate0.py all` xác nhận **`33/33 ĐẠT`** trên `ws-unity`.
+2. **Kiểm chứng `U-43` (`L38` & `L39`) trong Unity (`Quality = 2`, `1080×1920` & `1320×2868`):**
+   - Chụp Plan + Mid-collapse + Result cho `L38 Braced Tower` và `L39 Block Party`: kiểm mắt độ tương phản trụ bê tông sáng vs khung thép X tối `L38`, độ tách biệt 9 màu gạch + mái hiên sọc + `WindowGlass` `L39`, đo `SetPass` / `Camera.Render ms` / `LastWindowPaneCount`, kiểm khung `U-89` 2/2 PASS, chấm `U-59` ≥ 24/25 mỗi màn, xác nhận 0 đổi vật lý (`L38` & `L39` lời giải vẫn thắng Đ1).
+3. **Kiểm chứng `U-204` (`Hud.FlyCoin`) trong Unity:**
+   - Thắng `L37` & `L39`: chụp khung `0.2–0.4 s` pha `CLEARED!` xác nhận **0 đồng xu lẻ đè chữ `CLEARED!`**, ví cộng đúng, `fxLayers = 0` khi thoát.
+4. **Bàn giao:** cập nhật `QUEUE.md` (`U-200`, `U-204`, `U-43` L38+L39; kèm ghi nhận `proposed` cho `Screens.SyncPiggyBank` backfill `+5000`), ghi report ngắn + ảnh `≤ 1 MB`, cập nhật `handoff.md`, khôi phục save gốc, thoát Play Mode, commit & `relay.sh gemini-done`.
+- **Việc kế tiếp cho đợt PREP sau:** (1) `U-43` skin `L37 Office Row` (theo `U37/2-ART.md` PA1) + `L40` khi Claude dựng xong; (2) hồ sơ bản vẽ `U40`/`U41` khi có `1-GD-SPEC.md` đạt `cg-good`.
+
+---
+
 # notes-gemini — PREP 2026-12-23 03:20 (`wt-gemini`, đã fast-forward `cg-good-20261223-030537-27824-25701` `f5a850a8`, đủ trần **`3/3` mã U**: **`U-199`** Bước 1 mockup `c4facca4` + **`U-139`** canh giữa tiêu đề `"OOPS!"` trên dải đỏ + **`U-196`** đồng nhất nút thiếu xu Shop & `GetMore` kiểu xanh-thép dịu; giữ đúng trần 3 bằng cách để `U-204` `Hud.FlyCoin` sang đợt PREP sau; Roslyn `SCRIPTS TYPECHECK OK (25 files)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
