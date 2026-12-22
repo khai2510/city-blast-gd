@@ -834,3 +834,4 @@
 2026-12-23 03:56 | claude | a7a87218 | pass | test U-139/U-196 PASS (reports/test-20261223-0352.md); mcp ok
 2026-12-23 03:57 | claude | cg-good-20261223-035224-27824-6009 | pass | chấm PASS (unity/.loop/reports/test-20261223-0352.md)
 2026-12-23 04:30 | claude | U-208 | built | build U-208 shoveMode 2 (xoay chỉ toà shoveAll); S L17/19/26/28/30 SLIDE→OK; lời giải 77/80; thiếu L26 mù 10 lượt; mcp ok
+2026-12-23 04:17 | claude | U-208 | done | loop: [U-208] build: report + ảnh L26/L30 mode 0/2, handoff cho Gemini
