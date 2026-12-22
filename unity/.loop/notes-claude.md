@@ -2636,3 +2636,19 @@
 6. `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff cho Gemini: L12 H/B nay kiểu chùa (decor), nhờ rà skin: tường H/B trát kem thay gạch, mái decor đỏ đồng bộ chùa giữa (nhánh `g7uShin` của L12 trong CityBackdrop nay không còn khớp vì khối mái ẩn).
 - Lượt PREP sau: U-207 (L14 Dome Opera) hoặc U-200 tiếp (L41 WIP).
+
+## 2026-12-23 PREP (157): U-207 L14 Dome Opera v4 (Khai 22/12 22h, ngoại lệ khoá L1–36)
+- Đầu lượt: STATE `commit_awaiting_verdict: cb0e5b3d` (build U-188/U-206 của Claude) → KHÔNG gộp ws-unity; gộp `last_good_tag` `cg-good-20261223-050654-27824-4960` (xung đột QUEUE: U-188 giữ bản wt, U-204 lấy bản tag) → `598fc334`.
+- U-188, U-206 đã build chờ chấm; chọn U-207 (QUEUE: sau U-206).
+- **Đổi (`47c17bd8`):** `levels-v2.js` thêm `U14v4` (slot 14 trong `levels.js` trỏ về v4; quay lại: `VARIANT=L14v3`). (1) V +1 đoạn thân 5.5 m: `nb 3, bh 23.5, dy 35.5` (trống + vòm giữ nguyên, chỉ nâng); đỉnh lõi 40.3 → 45.8 m, đèn lồng ~52 m. Cụm trụ giữ v3 (gần 4×4, hai bên 3×3, sau 2×2). (2) 4 nhà thành **2 dãy phố đối xứng qua đường chéo camera mở màn**: dãy z+ = N (2.4, 11) + W (−6.4, 11), dãy x+ = E (11, 2.4) + K (11, −6.4); mỗi nhà 6.8 × 5.4 m, 2 tầng 5.5 m, lưới 4×3 trụ; cặp trong N/E mái dốc (giữ màu đỏ / xanh lá + mái hiên), cặp ngoài W/K mái bằng (kem / xanh dương). Góc trước (+x,+z) bỏ nhà K cũ → sân trống, thấy một phần cụm gần dày; cụm hai bên khuất nửa sau dãy phố; mặt sau V vẫn hở (bài học xoay tìm trụ mỏng như v3). Cả 4 nhà `preset none` (W cũ `weak-tip`). Id K/N/E/W và màu giữ nên nhánh `isDomeOpera` trong CityBackdrop.cs vẫn khớp theo bid.
+- Web (Rapier): đứng yên 0 / 0 khối / drift 0.023; lời giải 2 đợt `[S2 12 TNT dọn 4 nhà, S1 8 TNT mặt sau V]` 18.6 → 85.7, spread 10 lượt TB 85.8 min 84.6 (v3 cùng đo: TB 83.3 min 81.3); 1 TNT 0.8 %; sai cách 12.3 %; pad far 17.1 / farT 16.8 (v3 18.9 > 17.7, đang trượt cổng pad); 340 khối, 887 bond; occ45 web 14/38 trụ thấy được từ góc mở (v3 0/38). Bot mù web 6 lượt/vai: moi 6/6 (17.2 TNT), thuong 0/6, gioi 0/6 — v3 cùng đo 5/6, 0/6, 0/6 (web không khớp Unity: v3 Unity người thật 3/10, moi 0/4; chỉ dùng để so hai bản). m6gate exit 0. Exporter tái tạo L14.json cũ đúng byte trước khi đổi (đã cmp).
+- **Lưu ý Khai:** L14 trong khoá L1–36 (Khai sửa ở cb-khai) → khi chép JSON về, L14.json đè nhau; báo trong handoff/NEEDS_REVIEW.
+### Kế hoạch kiểm (lượt build)
+1. refresh_unity(force) + restart Play (cache JSON). Console 0 lỗi. Không đổi C#.
+2. Ảnh L14 trước/sau góc Plan mở màn (Phone 1080×1920 + quality iPhone 1320×2868); "trước" = `uxtour/06-level-start.jpg`. Khung: mọi khối tính điểm trong x 0.05–0.95, y 0.10–0.90 (tháp cao hơn ~5.5 m — đo đỉnh vòm + đèn lồng; ra ngoài → ghi số, CameraRig tự lấy khung, không sửa JSON). Xem: 4 nhà đều nhìn thấy, không nhà nào che hết chân tháp.
+3. Đứng yên 10 s: 0 khối chết/rơi (thân V nặng thêm 1 đoạn lõi trên cụm 2×2; nếu cụm sau nứt/lún trên PhysX → tăng `clc` cụm sau 2 → 3 là đổi độ khó, ghi trước khi làm; hoặc hạ `CORE_DO`? KHÔNG — dùng chung; thử `bh 22` trước).
+4. Lời giải (plan) 3 lượt: kỳ vọng sát 85 như web; nếu < 85 cả 3 lượt thì ghi số, không nới (màn Hard, lời giải tay của tester mới là thước).
+5. **Chơi mù 10 lượt 3 vai (TESTER.md, sửa kết cấu/độ khó → đủ 10):** dải Hard 30–50 % (v3 đang 3/10). Lệch dễ (≥ 6/10) → đòn bẩy theo thứ tự: `tntStart/charges` 20 → 18; hoặc cụm gần 4×4 → 5×5 (clc). Lệch khó (≤ 2/10) → W/K về `weak-tip`. Mỗi lần một đòn bẩy, 3 lượt.
+6. `python3 -I unity/tools/m6gate.py` exit 0.
+- Handoff cho Gemini: L14 đổi bố cục (4 nhà 2 dãy đối xứng, V cao hơn 1 đoạn thân); id/màu giữ, nhờ rà skin thân V đoạn mới (pilaster/cửa sổ tự sinh) và mái N/E.
+- Lượt PREP sau: U-209 (L27 chóp vương miện) hoặc U-212 (L30 thêm toà bên) / U-200 tiếp (L41 WIP).
