@@ -31,6 +31,71 @@
   - **`L08 Star Fort` (`10/10` đóng đo):** **`9/10` WIN** (`moi 3/4`, `thuong 3/3`, `gioi 3/3`; `gioi` dư `6–14/22` TNT, `0` lỗi) — **ĐẠT sạch `TESTER.md` §5**; đã ghi `NEEDS_REVIEW.md` bổ sung cho `U-98` rằng chơi thật thắng `9/10` (trái hẳn bot mù `0/10`), không cần hạ HP `L08`.
   - Hồ sơ: `unity/.loop/metrics/runs.csv` (+21 dòng), `unity/.loop/reports/u141-20261222-L06-L07-L08.md`, cập nhật `QUEUE.md` (`U-180`, `U-181`, `U-141`) và `NEEDS_REVIEW.md`.
 - **Đợt 4 kế tiếp của `U-141` (`~19–21` lượt):** `L09` (`+7`: `4 moi / 3 gioi`) + `L15` (`+7`: `4 moi / 3 gioi`) + `L01` (`+4`: `2 moi / 2 gioi`) + `L02` (`+1`). Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+# notes-gemini — cập nhật PREP 2026-12-22 08:10 (`wt-gemini`, đã chuẩn bị trọn bộ **`U-183`** UX vòng 6: dấu nhận diện nhà xanh suốt pha đặt TNT + sửa toast không đè thanh %, Roslyn `TYPECHECK OK`, `0` Unity MCP, `0` chạm `Game.cs`/`Sim.cs`/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-045704-27824-13902` (`1c0e8a22`, đã có sẵn trong `wt-gemini`; theo luật 18/12 KHÔNG merge `ws-unity` trực tiếp). Kiểm tra chỉ đọc cho thấy `ws-unity` không có thay đổi nào trong `unity/CityBlastU/Assets/` kể từ `1c0e8a22` (merge sạch `0` xung đột code/asset).
+- Lead vừa mở **`U-183` (`ready`, Gemini — UX vòng 6 `ff11718c`, báo cáo `run/uxtester/ux-20261222-0700.md`)**: *"Nhà xanh phải nhận ra được suốt lúc đặt TNT; toast không đè thanh %."* (1 mã U ≤ trần 3).
+- Đã chuẩn bị trọn bộ `2/2` mục **`U-183`** chỉ trong 3 file vùng art/visual (`CityBackdrop.cs`, `Hud.cs`, `UIKit.cs`), `0` đổi `Game.cs`/`Sim.cs`/collider/vật lý/luật OOPS/vị trí nhà/`TopInsetCss` (giữ nguyên khung 3D), `0` `.meta` mới.
+- Đã kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` bằng Unity 6 Roslyn `csc.dll` (`6000.7.0f1`): **`TYPECHECK OK`** (`0` lỗi, `0` warning mới).
+
+## 2. Chi tiết đã chuẩn bị cho **`U-183`** trong `wt-gemini`
+1. **`U-183(1)` — Nhà xanh nhận ra ngay suốt pha đặt TNT (`CityBackdrop.cs` + `Hud.cs`):**
+   - **Vòng sáng xanh dưới chân + màn sáng mảnh quanh đế nhà xanh (`CityBackdrop.cs`):**
+     - Gom nhóm `keep && !anchor` (cùng thuật toán union-find slack `0.5 m` như `Game.BuildKeepGroups`, hỗ trợ cả màn 1 nhà `L15/L17/L19/L20/L26/L28/L30` và 2 nhà `L33/L35`) và gộp toàn bộ thành **1 Mesh duy nhất, 1 GameObject `KeepZoneHalo`, 1 Material `Sprites/Default` (`renderQueue = 2990`), 0 Collider, 1 Draw Call** (`0` tác động FPS; giải phóng sạch ở `RebuildForPad` & `OnDestroy`).
+     - Băng phẳng ở `y = 0.06 m` (sạch trên cát/`kbase` `y = 0.00`, dưới vòng TNT `y = 0.08 m`) viền bo góc đều theo đúng kích thước đế từng nhà, lõi sáng xanh-lơ `#B4F0FF` kẹp viền xanh `#1672F8`/`#2496FF` và mờ mềm ra `+0.95 m` (cách xa mọi toà mục tiêu kể cả màn khít nhất `L33` `1.44 m`, `L35` `1.68 m`, `L28` `2.39 m`), kèm màn sáng đứng mỏng `y = 0.06 → 0.88 m` giúp đọc rõ ở góc nhìn nghiêng `20°`.
+     - Chỉ bật khi `Game.phase == Game.Phase.Plan && sim.keepCount > 0`; tự ẩn ngay lập tức khi bấm `BLAST` (`Count`/`Boom`/`Settle`/`Booster`/`Done`) hoặc về Home; nhịp thở alpha dịu `0.84..1.00` (tĩnh `0.92` dưới `Save.D.rm`).
+     - Bổ sung chẩn đoán read-only `LastKeepZoneCount`, `KeepZoneVisible` và `FillKeepRoofWorlds(sim, list)` (0 cấp phát GC).
+   - **Khiên nhỏ trên nóc suốt pha đặt TNT (`Hud.cs`):**
+     - Nâng cấp `KeepTag` (`pct <= 0`) thành huy hiệu tròn gọn **`28×28 pt`** viền trắng sắc nét (`2.5 pt`) + nền xanh `#1E78FF` + icon khiên trắng + bóng đổ nhẹ (nổi rõ cả trên nền trời/nhà trắng-xanh ở `393 px`, `raycastTarget = false`, không che TNT); giữ nguyên pill cam `"N%"` khi bị hư hại (`pct > 0`).
+     - Thêm `Hud.LateUpdate()` (chạy sau `Game.KeepHud`): trong suốt `Phase.Plan`, giữ khiên nhỏ theo đỉnh nóc từng nhà xanh (nhấp nhô nhẹ `±1.6 pt`, tắt dưới `Save.D.rm`, không đè pill cam `pct > 0` ở đợt 2); hễ rời `Phase.Plan` (`BLAST`/`Count`/`Boom`/`Settle`/`Booster`/`Build`/`Done`), ẩn ngay lập tức mọi khiên chưa hư hại (`pct <= 0`).
+2. **`U-183(2)` — Toast lúc chơi đặt gọn dưới nhãn `85%`, không đè thanh `%` (`Hud.cs` + `UIKit.cs`):**
+   - Phát hiện gốc rễ kép của ảnh `uxtour/18-ball.jpg`: (a) `Hud.TopInsetCss + 6 = 108` vốn nằm cao hơn đáy nhãn `85%` (`y = -115` trong `col`); (b) `UI.TopSafeCss` không đọc lại `col.anchorMax.y` khi `SafeColumnFitter` dịch cột an toàn trên iPhone/`uxtour`, khiến toast rơi đè thẳng lên thanh `0%`.
+   - Giữ nguyên `Hud.TopInsetCss` (0 đổi khung hình 3D `CameraRig.cs`/`Game.cs`) và thêm **`Hud.ToastTopCss`** đọc trực tiếp `Mathf.Max(UI.TopSafeCss, (1f - col.anchorMax.y) * UI.root.rect.height) + 122f` (dưới đáy nhãn `85%` `-115f` đúng `7 pt`, khớp dải trời `tip -123` / `boostCaptionT -124`).
+   - `UI.ApplyToastPos()` dùng `-Hud.I.ToastTopCss` khi `Hud.I.Visible`, và `ToastRun` đồng bộ lại vị trí mỗi khung (0 GC) để không bao giờ trượt lên thanh `%`.
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (~15–20 phút)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` cảnh báo, `0` `.meta` mới cần commit), sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm & chụp đủ ảnh **`U-183`** vào `unity/mac-shots/u183/` (`Phone 1080×1920`, `Quality = 2`, kiểm đọc ở `393 px`):**
+   - **(1) Pha đặt TNT (`Plan`, sau `> 2.0 s` để chắc chắn vượt quá mốc `keepIntroT = 1.5 s`) trên đủ 5 màn `L15, L19, L20, L26, L28`:**
+     - Chụp ảnh sau `2.5 s` đặt vài quả TNT cạnh nhà xanh → xác nhận nhìn 1 cái chỉ ra ngay nhà xanh mà không cần đọc chữ (vòng sáng xanh dưới chân + khiên trắng-xanh trên nóc), dấu không che TNT, `KeepZoneVisible == True`, `LastKeepZoneCount == 1`.
+     - Chụp pha `BLAST`/`Boom` (`L20` hoặc `L26`) → xác nhận cả vòng sáng chân (`KeepZoneVisible == False`) lẫn khiên nóc biến mất ngay khi nổ/sập; kiểm thêm trường hợp OOPS (`pct > 0`) xác nhận pill cam `"N%"` vẫn hiện đúng.
+     - Kiểm nhanh `L33` (2 nhà xanh, `min_gap = 1.44 m`) xác nhận `LastKeepZoneCount == 2`, vòng không chạm toà mục tiêu; kiểm `Save.D.rm = true` xác nhận đứng yên không nhấp nháy.
+   - **(2) Toast lúc chơi (`L20` `"Safety Net off"` + `"Protected! Hands off."`):**
+     - Chụp ở `1080×1920` (và chạy lại `unity/tools/bench/uxtour.cs` để kiểm trực tiếp `18-ball.jpg` ở `1320×2868` có safe area `62 pt`) → đo toạ độ màn hình xác nhận mép trên toast nằm hoàn toàn **dưới** đáy thanh `%` và đáy nhãn `85%` (`overlapMeter == False`, `overlap85 == False`).
+   - **(3) Hiệu năng & hồi quy:**
+     - Đo `SP`, `DC`, `Render ms`, FPS lúc Plan & lúc sập ở `L20`/`L26`/`L28` xác nhận FPS không giảm (`+1 DC` lúc Plan, `+0 DC` lúc sập); kiểm L1–L5 P+B `5/5 WIN Đ1` + khung 5 màn `L15/L19/L20/L26/L28` vẫn `PASS`.
+3. Khôi phục `blastRush.save.v2` byte-for-byte, thoát Play Mode, ghi report `unity/.loop/reports/research-20261222-u183.md`, cập nhật `QUEUE.md` (`U-183` → `awaiting test`) & `handoff.md`, commit `unity: [U-183] art: ...`, rồi chạy `bash unity/.loop/relay.sh gemini-done`.
+   - *(Lưu ý: `U-141` Đợt 5 đã xong trên `ws-unity` ở `a4f90589`; chỉ còn Đợt 6 cuối `12` lượt sau khi Claude chấm xong `U-183`.)*
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-22 06:22 (`wt-gemini`, đã đồng bộ `cg-good-20261222-045704-27824-13902` fast-forward `0` xung đột, kiểm sổ chính xác **`U-141` Đợt 5 (`20` lượt) & Đợt 6 cuối (`12` lượt)** để khép tròn `30/30` màn, `0` Unity MCP, `0` đọc `L.sol`/spec, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-045704-27824-13902` (`1c0e8a22`, Claude chấm **PASS** `U-180` + `U-181` ở `reports/test-20261222-0457.md`). Theo luật 18/12, đã `git merge cg-good-20261222-045704-27824-13902` (fast-forward sạch `b0240a78..1c0e8a22`, `0` xung đột, KHÔNG merge `ws-unity` trực tiếp).
+- Ghi nhận 1 nit không chặn từ Claude (`test-20261222-0457.md:13`): ở `U-181` thanh Piggy mốc `2,850 / 5,000`, vạch `minTick` (`1,500`) nằm sát mép trái chữ `"2"` (vẫn đọc rõ; giữ ghi chú, không tự sửa ngoài việc `ready`).
+- Hiện `QUEUE.md` **không còn việc art `ready`** nào cho Gemini (`U-180`/`U-181` đã `done PASS`; `U-174`/`U-158`/`U-159`/`U-119`/`U-151`/`U-145` đang `proposed — cần Khai`; `U-86`/`U-131a` đang `blocked — CHỜ KHAI MỞ iPHONE`; ngày `2026-12-22` đã đủ trần `2/2` bản R&D thuần `research-20261222-0105.md` + `research-20261222-0300.md`).
+- Việc `ready` duy nhất còn mở của Gemini là **`U-141` (chơi bù mù cho đủ `10` lượt/màn theo `TESTER.md`)**. Kiểm chứng trực tiếp `unity/.loop/metrics/runs.csv` (sau Đợt 3 `L06–L08` & Đợt 4 `L09/L15/L01/L02` trên `ws-unity`): đã đóng **`13/30` màn** (`L01, L02, L06, L07, L08, L09, L10, L11, L14, L15, L20, L28, L30`), chỉ còn đúng **`32` lượt** trên **`17` màn** (`2` đợt cuối là khép trọn **`30/30`**!).
+
+## 2. Sổ đối soát chính xác **`U-141`** cho 2 đợt cuối (`0` đọc lời giải/spec — giữ mù 100 % theo `TESTER.md`)
+- **Đợt 5 kế tiếp (`20` lượt — ưu tiên ngay lượt `GO ROLE=build` tới, trừ khi Khai/Lead vừa duyệt việc art `ready` mới):**
+  - `L03`: hiện `6/10` (`3` cũ `2b5af4e` + `3` mới `ab18d3da`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10` (báo cả tổng `X/10` và bản `post-U-70` `Y/7`; kiểm ngưỡng L1–5 `≥ 9/10` §5).
+  - `L04`: hiện `6/10` (`3` cũ `2b5af4e` + `3` mới `ab18d3da`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10` (báo cả tổng `X/10` và bản `post-U-70` `Y/7`; kiểm ngưỡng L1–5 `≥ 9/10` §5).
+  - `L05`: hiện `6/10` (`3` cũ `2b5af4e` + `3` mới `ab18d3da`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10` (báo cả tổng `X/10` và bản `post-U-70` `Y/7`; kiểm ngưỡng L1–5 `≥ 9/10` §5).
+  - `L12`: hiện `6/10` (`3` `60eef354` + `3` `c4a3f846`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10`.
+  - `L13`: hiện `6/10` (`3` `60eef354` + `3` `c4a3f846`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10`.
+  - Xuất `unity/.loop/reports/u141-20261222-L03-L04-L05-L12-L13.md`, ghi `+20` dòng vào `metrics/runs.csv`, cập nhật `QUEUE.md` (`U-141` → đóng `18/30`) & `NEEDS_REVIEW.md` nếu có màn chạm §5.
+- **Đợt 6 cuối (`12` lượt — lượt `GO ROLE=build` sau đó, khép tròn `30/30` màn và hoàn tất `U-141`):**
+  - Chạy đúng **`+1 moi`** cho `12` màn đang ở `9/10` (`3 moi / 3 thuong / 3 gioi` → thành chuẩn `4/3/3 = 10/10`): **`L16, L17, L18, L19, L21, L22, L23, L24, L25, L26, L27, L29`**.
+  - Lưu ý danh sách màn đang có nguy cơ chạm `TESTER.md` §5 để tổng hợp bảng cuối `L01–L30` ngay khi đóng `30/30`:
+    - Đã đóng & đã ghi §5: `L15` (`5/10`, `gioi 0/3 < moi 2/4`, `5/5` OOPS), `L28` (`3/10`, `moi 0/4`, `7/7` OOPS).
+    - Đang mở ở Đợt 6 (chốt theo kết quả lượt `+1 moi`): `L17` (`4/9`, `moi 0/3`, `4` OOPS), `L19` (`6/9`, `gioi 1/3 < moi 3/3`), `L22` (`6/9`, `moi 0/3`), `L24` (`5/9`, `gioi 0/3 < moi 2/3`), `L26` (`2/9`, `moi 0/3`, `thuong 0/3`, `6` OOPS).
+
+## 3. Checklist nhanh cho lượt `GO ROLE=build` kế tiếp (`U-141` Đợt 5, `0` sửa code/asset/scene)
+1. Kiểm MCP (`set_active_instance` → `CityBlastU`, `read_console` 0 lỗi/0 cảnh báo), sao lưu `blastRush.save.v2` byte-for-byte.
+2. Nếu Khai/Lead vừa mở việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) → ưu tiên việc art trước; nếu không → chạy trọn **Đợt 5 (`20` lượt: `L03, L04, L05, L12, L13`)** đóng `18/30` màn (`Phone 1080×1920`, `Quality = 2`, giữ mù tuyệt đối, không đọc `L.sol`/phím P).
+3. Khôi phục `blastRush.save.v2`, thoát Play Mode, kiểm `read_console` sạch, commit bằng `git add <file cụ thể>`, chạy `bash unity/.loop/relay.sh gemini-done`.
 
 ---
 
