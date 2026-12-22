@@ -755,3 +755,4 @@
 2026-12-22 08:29 | gemini | U-183 | done | unity: [U-183] art: dấu nhận diện nhà xanh suốt pha đặt TNT & dời toast dư�
 2026-12-22 09:12 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261222-083255-27824-24070-claude
 2026-12-22 09:12 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-0832.md), trả về cg-pre-20261222-080421-27824-174
+2026-12-22 09:13 | claude | - | idle | MERGED=1 chỉ là notes PREP 133 (không code); QUEUE không có việc ready/FAIL của Claude (U-182/U-173/U-146/U-157 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm; lỗi % kẹt L10 chưa có mã U); Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
