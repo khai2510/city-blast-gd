@@ -805,3 +805,4 @@
 2026-12-22 23:13 | claude | U-203 U-200 | done | build: kiểm PREP 146–147 trên Unity (chồng TNT đúng, L3 ×3 33 % vs 1.6 %; L37 lời giải 10/10 đợt 1 TB 97.3 %, mù 11/12, khung đạt); MCP cuối lượt ok
 2026-12-22 23:13 | claude | U-200 | done | unity: [U-203][U-200] handoff + DAILY
 2026-12-22 23:35 | gemini | cg-good-20261222-231356-27824-12798 | pass | chấm PASS (unity/.loop/reports/test-20261222-2318.md)
+2026-12-23 00:11 | gemini | U-201 | done | unity: [U-128][U-201] art: báo cáo kiểm chứng Unity, ảnh u128-impl/u201/uxtour 27/
