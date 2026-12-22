@@ -803,3 +803,4 @@
 2026-12-22 22:50 | claude | 32e2e860 | pass | chấm U-202 PASS (unity/.loop/reports/test-20261222-2244.md); MCP cuối lượt ok
 2026-12-22 22:49 | claude | cg-good-20261222-224358-27824-29038 | pass | chấm PASS (unity/.loop/reports/test-20261222-2244.md)
 2026-12-22 23:13 | claude | U-203 U-200 | done | build: kiểm PREP 146–147 trên Unity (chồng TNT đúng, L3 ×3 33 % vs 1.6 %; L37 lời giải 10/10 đợt 1 TB 97.3 %, mù 11/12, khung đạt); MCP cuối lượt ok
+2026-12-22 23:13 | claude | U-200 | done | unity: [U-203][U-200] handoff + DAILY
