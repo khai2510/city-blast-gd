@@ -167,3 +167,4 @@ Ngay,Level,Ten,Build,BacSpec,BacDo,ThangLanDau,TNTDung,PctTungLuot,Cong1,Cong2,C
 2026-12-22 17:38,28,"Tank Farm",u185-on3,H,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""
 2026-12-22 17:38,30,"Lift Bridge",u185-on3,SH,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""
 2026-12-22 17:39,15,"Fire Hall",u185-on3b,N,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""
+2026-12-22 20:41,8,"Star Fort",u98-stone-d09fe2db,H,<SH,0,-1,"5 6 5 4 4 4 5 11 4 5","PASS 0.0% dead 0","","","","FAIL 0/10=0% band 30-50","FAIL no win","PASS","","0/3 LOSE TNT:7=2 7=3 7=4 1=4 LOSE TNT:7=2 6=3 7=3 2=4 LOSE TNT:7=2 7=3 7=4 1=4","",""
