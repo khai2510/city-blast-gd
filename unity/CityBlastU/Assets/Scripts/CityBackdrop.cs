@@ -121,6 +121,12 @@ namespace CityBlast
         readonly List<GameObject> dynamicPieces = new List<GameObject>();
         readonly List<Mesh> ownedMeshes = new List<Mesh>();
         readonly List<Mesh> ownedNetMeshes = new List<Mesh>();
+        // U-192: Per-level procedural roof meshes, gravel texture & shared-decor visibility sync (0 colliders, freed on level change / OnDestroy)
+        readonly List<Mesh> ownedLevelMeshes = new List<Mesh>();
+        struct SyncedDecorVis { public MeshRenderer host; public GameObject detail; }
+        readonly List<SyncedDecorVis> syncedDecorVis = new List<SyncedDecorVis>();
+        Texture2D roofGravelTex;
+        Material matL33RoofDeck, matL33RoofTrim, matL33RoofCap, matL33RoofDark, matL33RoofUnit, matL33RoofGlass, matL33PodiumLight, matL33PodiumDark;
         // U-183(1): purely visual protected-building ground halo & roof anchors (active only during Plan phase, 0 colliders, 1 draw call)
         class KeepZoneGroup
         {
@@ -281,6 +287,7 @@ namespace CityBlast
             LastTier3Count = 0;
             ClearSafetyNetMeshes();
             ClearKeepZoneVisuals();
+            ClearLevelRoofVisuals();
             blockMatByData.Clear();
             blockFragSpec.Clear();
             instancedDecorColor.Clear();
@@ -367,6 +374,7 @@ namespace CityBlast
                 SyncStructuralDamage(activeSim);
                 SyncSafetyNetVisuals(activeSim);
                 SyncKeepZoneVisuals();
+                SyncLevelDecorVisibility();
             }
             else if (keepZoneGo != null && keepZoneGo.activeSelf)
             {
@@ -1049,6 +1057,8 @@ namespace CityBlast
             ClearDynamic();
             ClearSafetyNetMeshes();
             ClearKeepZoneVisuals();
+            ClearLevelRoofVisuals();
+            if (roofGravelTex != null) { Destroy(roofGravelTex); roofGravelTex = null; }
             foreach (var kv in skinMatCache)
                 if (kv.Value != null) Destroy(kv.Value);
             skinMatCache.Clear();
@@ -2083,6 +2093,7 @@ namespace CityBlast
         // U-43 / U-75: Architectural material & color polish for L1-18 + parent material map for seamless fragment matching (L1-36)
         void SkinLevelMaterials(Sim sim)
         {
+            ClearLevelRoofVisuals();
             activeSim = sim;
             blockMatByData.Clear();
             blockFragSpec.Clear();
@@ -2117,6 +2128,8 @@ namespace CityBlast
             bool isTankFarm = slot == 28 && lvlName.IndexOf("Tank", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isCarParkTower = slot == 29 && lvlName.IndexOf("Car Park", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isLiftBridge = slot == 30 && lvlName.IndexOf("Lift", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isShellHall33 = slot == 33 && lvlName.IndexOf("Shell", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            if (isShellHall33) PrepareL33RoofMaterials();
 
             for (int i = 0; i < sim.blocks.Count; i++)
             {
@@ -4725,6 +4738,10 @@ namespace CityBlast
                             }
                         }
                     }
+                    else if (isShellHall33) // U-192: L33 Shell Hall textured concrete/gravel roof deck, parapet trim & rooftop HVAC/duct props (0 colliders)
+                    {
+                        SkinShellHall33Block(m, k, ref skin);
+                    }
 
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
@@ -5348,6 +5365,306 @@ namespace CityBlast
             mr.receiveShadows = recvShadow;
             dynamicPieces.Add(g);
             return g;
+        }
+
+        // ------------------------------------------------------------------ U-192: L33 Shell Hall roof detail (visual-only, 0 colliders)
+        void ClearLevelRoofVisuals()
+        {
+            syncedDecorVis.Clear();
+            for (int i = 0; i < ownedLevelMeshes.Count; i++)
+                if (ownedLevelMeshes[i] != null) Destroy(ownedLevelMeshes[i]);
+            ownedLevelMeshes.Clear();
+        }
+
+        void SyncLevelDecorVisibility()
+        {
+            for (int i = 0; i < syncedDecorVis.Count; i++)
+            {
+                var item = syncedDecorVis[i];
+                if (item.detail == null) continue;
+                bool on = item.host != null && item.host.enabled;
+                if (item.detail.activeSelf != on) item.detail.SetActive(on);
+            }
+        }
+
+        Texture2D GetRoofGravelTex()
+        {
+            if (roofGravelTex != null) return roofGravelTex;
+            const int S = 256;
+            var t = new Texture2D(S, S, TextureFormat.RGBA32, true)
+            {
+                name = "proc-roof-gravel",
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Bilinear,
+                anisoLevel = 4
+            };
+            var px = new Color[S * S];
+            uint Hash(int x, int y, uint seed)
+            {
+                uint h = (uint)((x & 255) * 374761393 + (y & 255) * 668265263) ^ seed;
+                h = (h ^ (h >> 13)) * 1274126177u;
+                return h ^ (h >> 16);
+            }
+            float Noise(int x, int y, int step, uint seed)
+            {
+                int gx = (x / step) * step, gy = (y / step) * step;
+                int nx = (gx + step) & 255, ny = (gy + step) & 255;
+                float fx = (x - gx) / (float)step, fy = (y - gy) / (float)step;
+                fx = fx * fx * (3f - 2f * fx); fy = fy * fy * (3f - 2f * fy);
+                float a = (Hash(gx, gy, seed) & 1023) / 1023f;
+                float b = (Hash(nx, gy, seed) & 1023) / 1023f;
+                float c = (Hash(gx, ny, seed) & 1023) / 1023f;
+                float d = (Hash(nx, ny, seed) & 1023) / 1023f;
+                return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
+            }
+            for (int y = 0; y < S; y++)
+            {
+                for (int x = 0; x < S; x++)
+                {
+                    // Multi-scale concrete mottling + fine gravel aggregate + architectural expansion joints (2x2 tiles)
+                    float macro = Noise(x, y, 32, 0x9E3779B9u);
+                    float med   = Noise(x, y, 8,  0x85EBCA6Bu);
+                    float fine  = (Hash(x, y, 0xC2B2AE35u) & 255) / 255f;
+                    float speck = (Hash(x >> 1, y >> 1, 0x27D4EB2Fu) & 255) / 255f;
+                    float v = 0.78f + (macro - 0.5f) * 0.16f + (med - 0.5f) * 0.14f + (fine - 0.5f) * 0.12f;
+                    if (speck > 0.86f) v += 0.08f;
+                    else if (speck < 0.13f) v -= 0.10f;
+
+                    int mx = x & 127, my = y & 127;
+                    if (mx <= 1 || my <= 1) v -= 0.22f;        // recessed expansion joint seam
+                    else if (mx == 2 || my == 2) v += 0.07f;   // subtle bevel highlight
+
+                    v = Mathf.Clamp(v, 0.38f, 0.98f);
+                    // Tiny warm-cool mineral variation so the roof reads as real weathered concrete/gravel
+                    px[y * S + x] = new Color(v * 0.99f, v * 0.985f, v * 0.97f, 1f);
+                }
+            }
+            t.SetPixels(px);
+            t.Apply(true, false);
+            roofGravelTex = t;
+            return roofGravelTex;
+        }
+
+        void PrepareL33RoofMaterials()
+        {
+            if (matBase == null) return;
+            var rTex = GetRoofGravelTex();
+            if (!skinTexCache.ContainsKey("proc-roof-gravel")) skinTexCache["proc-roof-gravel"] = rTex;
+            matL33RoofDeck    = GetSkinMat("proc-roof-gravel", Hex32(0x7E, 0x87, 0x91), 0.00f, 0.48f, 0.03f);
+            matL33RoofTrim    = GetSkinMat("tx-concrete",      Hex32(0x52, 0x5C, 0x68), 0.86f, 0.46f, 0.05f);
+            matL33RoofCap     = GetSkinMat("tx-concrete",      Hex32(0x6B, 0x75, 0x82), 0.86f, 0.48f, 0.06f);
+            matL33RoofDark    = GetSkinMat(null,               Hex32(0x2F, 0x38, 0x44), 0.00f, 0.40f, 0.08f);
+            matL33RoofUnit    = GetSkinMat("tx-steel",         Hex32(0x8E, 0x9A, 0xA6), 0.85f, 0.50f, 0.16f);
+            matL33RoofGlass   = GetSkinMat(null,               Hex32(0x3B, 0x62, 0x7D), 0.00f, 0.54f, 0.28f);
+            matL33PodiumLight = GetSkinMat("tx-stone",         Hex32(0xDB, 0xCE, 0xAE), 0.78f, 0.50f, 0.04f);
+            matL33PodiumDark  = GetSkinMat("tx-stone",         Hex32(0xC5, 0xB4, 0x90), 0.78f, 0.50f, 0.04f);
+        }
+
+        Mesh BuildWorldUVBoxMesh(Vector3 worldSize, float tile = 2.6f)
+        {
+            var src = cubeMesh != null ? cubeMesh : GrabMesh(PrimitiveType.Cube);
+            var m = Instantiate(src);
+            m.name = "U192_WorldUVBox";
+            var verts = m.vertices;
+            var norms = m.normals;
+            var uvs = new Vector2[verts.Length];
+            float sx = Mathf.Max(0.1f, worldSize.x), sy = Mathf.Max(0.1f, worldSize.y), sz = Mathf.Max(0.1f, worldSize.z);
+            float invT = 1f / Mathf.Max(0.25f, tile);
+            for (int i = 0; i < verts.Length; i++)
+            {
+                var v = verts[i];
+                var n = norms[i];
+                float vx = (v.x + 0.5f) * sx, vy = (v.y + 0.5f) * sy, vz = (v.z + 0.5f) * sz;
+                if (Mathf.Abs(n.y) > 0.5f) uvs[i] = new Vector2(vx * invT, vz * invT);
+                else if (Mathf.Abs(n.x) > 0.5f) uvs[i] = new Vector2(vz * invT, vy * invT);
+                else uvs[i] = new Vector2(vx * invT, vy * invT);
+            }
+            m.uv = uvs;
+            ownedLevelMeshes.Add(m);
+            return m;
+        }
+
+        GameObject AddRoofBox(Transform parent, string name, Vector3 pos, Vector3 scale, Material mat, bool castShadow = true)
+        {
+            var g = new GameObject(name);
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = pos;
+            g.transform.localScale = scale;
+            g.AddComponent<MeshFilter>().sharedMesh = cubeMesh;
+            var mr = g.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = castShadow ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = true;
+            return g;
+        }
+
+        void SkinShellHall33Block(Member m, string k, ref Material skin)
+        {
+            if (m == null || m.go == null) return;
+            if (k == "tdeck")
+            {
+                // Textured weathered concrete/gravel on every tdeck slab so broken floor/deck pieces never look flat white
+                skin = matL33RoofDeck;
+                tmpSkinRends.Clear();
+                m.go.GetComponentsInChildren(true, tmpSkinRends);
+                for (int r = 0; r < tmpSkinRends.Count; r++)
+                {
+                    var kr = tmpSkinRends[r];
+                    if (kr == null || kr == m.mr || !kr.gameObject.name.StartsWith("kd box")) continue;
+                    var lp = kr.transform.localPosition;
+                    var ls = kr.transform.localScale;
+                    var mf = kr.GetComponent<MeshFilter>();
+                    if (lp.y > 4.0f && ls.x >= 10f && ls.z >= 8f)
+                    {
+                        // Huge L33 roof canopy (18.4 x 0.4 x 12.8 m): world-UV gravel concrete + parapet trim + rooftop HVAC/ducts
+                        if (mf != null) mf.sharedMesh = BuildWorldUVBoxMesh(ls, 2.8f);
+                        kr.sharedMaterial = matL33RoofDeck;
+                        BuildL33RoofCanopyProps(m.go.transform, kr, lp, ls);
+                    }
+                    else if (ls.x >= 10f && ls.z >= 8f)
+                    {
+                        // Podium floor decks (22.6 x 16.6 & 21.6 x 15.6 m): warm architectural stone texture
+                        if (mf != null) mf.sharedMesh = BuildWorldUVBoxMesh(ls, 3.2f);
+                        kr.sharedMaterial = lp.y < 0.2f ? matL33PodiumDark : matL33PodiumLight;
+                    }
+                }
+            }
+            else if (k == "slab")
+            {
+                // Individual falling roof slab chunks (8 pieces, 4.6 x 0.36 x 6.07 m): same gravel concrete + edge coping + compact vents
+                skin = matL33RoofDeck;
+                tmpSkinRends.Clear();
+                m.go.GetComponentsInChildren(true, tmpSkinRends);
+                for (int r = 0; r < tmpSkinRends.Count; r++)
+                {
+                    var kr = tmpSkinRends[r];
+                    if (kr == null || kr == m.mr) continue;
+                    if (kr.gameObject.name.StartsWith("kd box"))
+                    {
+                        var lp = kr.transform.localPosition;
+                        var ls = kr.transform.localScale;
+                        var mf = kr.GetComponent<MeshFilter>();
+                        if (mf != null) mf.sharedMesh = BuildWorldUVBoxMesh(ls, 2.5f);
+                        kr.sharedMaterial = matL33RoofDeck;
+                        BuildL33SlabProps(m, lp, ls);
+                    }
+                    else if (kr.gameObject.name.StartsWith("kd prism"))
+                    {
+                        // Slightly warm-tone the 4 iconic white shell sails so they never clip pure white under midday sun
+                        kr.sharedMaterial = GetSkinMat(null, Hex32(0xDC, 0xD5, 0xC8), 0f, 0.50f, 0.05f);
+                    }
+                }
+            }
+        }
+
+        void BuildL33RoofCanopyProps(Transform host, MeshRenderer canopyMr, Vector3 localPos, Vector3 size)
+        {
+            if (host.Find("u192_roof_detail") != null) return;
+            var rootGo = new GameObject("u192_roof_detail");
+            var rt = rootGo.transform;
+            rt.SetParent(host, false);
+            rt.localPosition = localPos;
+
+            float hx = size.x * 0.5f, hy = size.y * 0.5f, hz = size.z * 0.5f;
+            float pW = 0.44f, pH = 0.22f;
+            float topY = hy;
+
+            // 1) Perimeter parapet coping walls + beveled stone top cap (N/S span x in [-9.2, +4.2] & E at x=+8.98 so 0 clipping with lowest tilted shell sail at x=+7.84, y=10.93)
+            float nsLen = hx + 4.2f;
+            float nsMidX = (-hx + 4.2f) * 0.5f;
+            AddRoofBox(rt, "parapet_n", new Vector3(nsMidX, topY + pH * 0.5f,  hz - pW * 0.5f), new Vector3(nsLen, pH, pW), matL33RoofTrim);
+            AddRoofBox(rt, "parapet_s", new Vector3(nsMidX, topY + pH * 0.5f, -hz + pW * 0.5f), new Vector3(nsLen, pH, pW), matL33RoofTrim);
+            AddRoofBox(rt, "parapet_e", new Vector3( hx - pW * 0.5f, topY + pH * 0.5f, 0f), new Vector3(pW, pH, size.z), matL33RoofTrim);
+            AddRoofBox(rt, "parapet_w", new Vector3(-hx + pW * 0.5f, topY + pH * 0.5f, 0f), new Vector3(pW, pH, size.z - pW * 2f), matL33RoofTrim);
+
+            float capY = topY + pH + 0.035f, capW = pW + 0.08f;
+            AddRoofBox(rt, "cap_n", new Vector3(nsMidX, capY,  hz - pW * 0.5f), new Vector3(nsLen + 0.08f, 0.07f, capW), matL33RoofCap, false);
+            AddRoofBox(rt, "cap_s", new Vector3(nsMidX, capY, -hz + pW * 0.5f), new Vector3(nsLen + 0.08f, 0.07f, capW), matL33RoofCap, false);
+            AddRoofBox(rt, "cap_e", new Vector3( hx - pW * 0.5f, capY, 0f), new Vector3(capW, 0.07f, size.z + 0.08f), matL33RoofCap, false);
+            AddRoofBox(rt, "cap_w", new Vector3(-hx + pW * 0.5f, capY, 0f), new Vector3(capW, 0.07f, size.z - pW * 2f + 0.08f), matL33RoofCap, false);
+
+            // Subtle side drip fascia band along the outer slab thickness so edge silhouette reads sharply
+            AddRoofBox(rt, "fascia_n", new Vector3(0f, -hy + 0.06f,  hz + 0.03f), new Vector3(size.x + 0.08f, 0.12f, 0.06f), matL33RoofTrim, false);
+            AddRoofBox(rt, "fascia_s", new Vector3(0f, -hy + 0.06f, -hz - 0.03f), new Vector3(size.x + 0.08f, 0.12f, 0.06f), matL33RoofTrim, false);
+            AddRoofBox(rt, "fascia_e", new Vector3( hx + 0.03f, -hy + 0.06f, 0f), new Vector3(0.06f, 0.12f, size.z + 0.08f), matL33RoofTrim, false);
+            AddRoofBox(rt, "fascia_w", new Vector3(-hx - 0.03f, -hy + 0.06f, 0f), new Vector3(0.06f, 0.12f, size.z + 0.08f), matL33RoofTrim, false);
+
+            // 2) Architectural concrete expansion joint strips across the roof deck
+            float seamY = topY + 0.015f;
+            AddRoofBox(rt, "seam_x0", new Vector3(-hx * 0.34f, seamY, 0f), new Vector3(0.10f, 0.03f, size.z - pW * 2.2f), matL33RoofDark, false);
+            AddRoofBox(rt, "seam_x1", new Vector3( hx * 0.34f, seamY, 0f), new Vector3(0.10f, 0.03f, size.z - pW * 2.2f), matL33RoofDark, false);
+            AddRoofBox(rt, "seam_z0", new Vector3(0f, seamY, 0f), new Vector3(size.x - pW * 2.2f, 0.03f, 0.10f), matL33RoofDark, false);
+
+            // 3) Rooftop HVAC / AC condenser units (2 dual-fan chillers on the open west half x in [-7.8, -5.4] where shell sail clears +2.4 m above roof)
+            void EmitAcUnit(string tag, Vector3 basePos, float w, float h, float d)
+            {
+                AddRoofBox(rt, tag + "_curb", basePos + new Vector3(0f, 0.08f, 0f), new Vector3(w + 0.22f, 0.16f, d + 0.22f), matL33RoofTrim);
+                AddRoofBox(rt, tag + "_body", basePos + new Vector3(0f, 0.16f + h * 0.5f, 0f), new Vector3(w, h, d), matL33RoofUnit);
+                AddRoofBox(rt, tag + "_cap",  basePos + new Vector3(0f, 0.16f + h + 0.04f, 0f), new Vector3(w + 0.08f, 0.08f, d + 0.08f), matL33RoofCap, false);
+                float fanY = basePos.y + 0.16f + h + 0.085f;
+                float fw = Mathf.Min(w * 0.38f, d * 0.68f);
+                AddRoofBox(rt, tag + "_fanL", new Vector3(basePos.x - w * 0.23f, fanY, basePos.z), new Vector3(fw, 0.04f, fw), matL33RoofDark, false);
+                AddRoofBox(rt, tag + "_fanR", new Vector3(basePos.x + w * 0.23f, fanY, basePos.z), new Vector3(fw, 0.04f, fw), matL33RoofDark, false);
+                AddRoofBox(rt, tag + "_lvr",  basePos + new Vector3(0f, 0.16f + h * 0.48f, d * 0.5f + 0.02f), new Vector3(w * 0.78f, h * 0.56f, 0.04f), matL33RoofDark, false);
+            }
+
+            EmitAcUnit("ac1", new Vector3(-hx + 2.4f, topY,  hz - 2.1f), 2.3f, 0.68f, 1.45f);
+            EmitAcUnit("ac2", new Vector3(-hx + 2.6f, topY, -hz + 2.1f), 2.1f, 0.64f, 1.38f);
+
+            // 4) Galvanized rooftop ventilation duct run + brackets + riser elbows (x in [-5.4, +0.8], >= 0.45 m below shell sail)
+            float ductZ = -hz + 1.20f;
+            AddRoofBox(rt, "duct_main", new Vector3(-2.3f, topY + 0.32f, ductZ), new Vector3(6.2f, 0.30f, 0.36f), matL33RoofUnit);
+            AddRoofBox(rt, "duct_elbowL", new Vector3(-5.3f, topY + 0.18f, ductZ), new Vector3(0.40f, 0.36f, 0.40f), matL33RoofTrim);
+            AddRoofBox(rt, "duct_elbowR", new Vector3( 0.7f, topY + 0.18f, ductZ), new Vector3(0.40f, 0.36f, 0.40f), matL33RoofTrim);
+            for (int bi = 0; bi < 3; bi++)
+                AddRoofBox(rt, "duct_brk" + bi, new Vector3(-4.1f + bi * 1.9f, topY + 0.09f, ductZ), new Vector3(0.14f, 0.18f, 0.50f), matL33RoofDark, false);
+
+            // Secondary pipe run along front service lane (x in [-4.8, +1.2], >= 0.55 m below shell sail)
+            AddRoofBox(rt, "pipe_front", new Vector3(-1.8f, topY + 0.20f, hz - 1.15f), new Vector3(6.0f, 0.22f, 0.22f), matL33RoofUnit, false);
+            AddRoofBox(rt, "pipe_end",   new Vector3( 1.2f, topY + 0.13f, hz - 1.15f), new Vector3(0.30f, 0.26f, 0.30f), matL33RoofTrim, false);
+
+            // 5) Service roof hatch / skylight (x = -2.2, >= 1.25 m below shell sail) & compact exhaust vent stack
+            Vector3 hatchPos = new Vector3(-2.2f, topY, hz - 2.3f);
+            AddRoofBox(rt, "hatch_curb",  hatchPos + new Vector3(0f, 0.14f, 0f), new Vector3(1.85f, 0.28f, 1.35f), matL33RoofTrim);
+            AddRoofBox(rt, "hatch_glass", hatchPos + new Vector3(0f, 0.29f, 0f), new Vector3(1.52f, 0.05f, 1.02f), matL33RoofGlass, false);
+            AddRoofBox(rt, "vent_nw", new Vector3(-hx + 1.5f, topY + 0.26f, 0.2f), new Vector3(0.54f, 0.52f, 0.54f), matL33RoofUnit);
+            AddRoofBox(rt, "vent_nw_cap", new Vector3(-hx + 1.5f, topY + 0.55f, 0.2f), new Vector3(0.68f, 0.08f, 0.68f), matL33RoofDark, false);
+
+            // Sync with U-194 Sim.CheckSharedDecor (when Sim disables canopyMr, hide detail root on the same frame -> 0 floating props)
+            syncedDecorVis.Add(new SyncedDecorVis { host = canopyMr, detail = rootGo });
+        }
+
+        void BuildL33SlabProps(Member m, Vector3 localPos, Vector3 size)
+        {
+            if (m == null || m.go == null || m.go.transform.Find("u192_slab_trim") != null) return;
+            var trimGo = new GameObject("u192_slab_trim");
+            var tt = trimGo.transform;
+            tt.SetParent(m.go.transform, false);
+            tt.localPosition = localPos;
+
+            float hx = size.x * 0.5f, hy = size.y * 0.5f, hz = size.z * 0.5f;
+            float rH = 0.14f, rW = 0.28f;
+            // Perimeter edge coping on whichever sides face outward so falling roof chunks clearly show framed roof edges
+            if (m.spawn.x < -4.0f)
+                AddRoofBox(tt, "edge_w", new Vector3(-hx + rW * 0.5f, hy + rH * 0.5f, 0f), new Vector3(rW, rH, size.z), matL33RoofTrim, false);
+            else if (m.spawn.x > 4.0f)
+                AddRoofBox(tt, "edge_e", new Vector3( hx - rW * 0.5f, hy + rH * 0.5f, 0f), new Vector3(rW, rH, size.z), matL33RoofTrim, false);
+            if (m.spawn.z < 0f)
+                AddRoofBox(tt, "edge_s", new Vector3(0f, hy + rH * 0.5f, -hz + rW * 0.5f), new Vector3(size.x, rH, rW), matL33RoofTrim, false);
+            else
+                AddRoofBox(tt, "edge_n", new Vector3(0f, hy + rH * 0.5f,  hz - rW * 0.5f), new Vector3(size.x, rH, rW), matL33RoofTrim, false);
+
+            // Expansion joint groove across each slab piece
+            AddRoofBox(tt, "seam", new Vector3(0f, hy + 0.015f, 0f), new Vector3(size.x - 0.4f, 0.03f, 0.08f), matL33RoofDark, false);
+
+            // Compact low-profile mechanical roof curb/vent on outer slabs (tucked cleanly under canopy while intact, tumbles with roof when broken)
+            if (Mathf.Abs(m.spawn.x) > 4.0f)
+            {
+                float vx = m.spawn.x < 0f ? -0.55f : 0.55f;
+                float vz = m.spawn.z < 0f ? -0.90f : 0.90f;
+                AddRoofBox(tt, "vent_box", new Vector3(vx, hy + 0.15f, vz), new Vector3(1.15f, 0.30f, 0.85f), matL33RoofUnit, false);
+                AddRoofBox(tt, "vent_top", new Vector3(vx, hy + 0.31f, vz), new Vector3(0.82f, 0.03f, 0.56f), matL33RoofDark, false);
+            }
         }
     }
 }
