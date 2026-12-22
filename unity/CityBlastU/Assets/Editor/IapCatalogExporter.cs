@@ -64,8 +64,8 @@ namespace CityBlast.EditorTools
                 },
                 new SkuSpec {
                     InternalId = "rescue_mega", StoreSku = BundleId + ".rescue.mega", UnityProductType = 0,
-                    Title = "Rescue Mega", Description = "Continue right now with +3 TNT for this level and 2 of each unlocked Booster.",
-                    Usd = 5.99f, ApplePriceTier = 6, Coins = 0, Tnt = 3, BoosterEach = 2, Notes = "U-132 Lose page 2 rescue pack"
+                    Title = "Rescue Mega", Description = "Continue right now with +3 TNT for this level, 1,500 Coins, and 2 of each unlocked Booster.",
+                    Usd = 5.99f, ApplePriceTier = 6, Coins = 1500, Tnt = 3, BoosterEach = 2, Notes = "U-132 Lose page 2 rescue pack; U-173 +1,500 Coins"
                 },
                 new SkuSpec {
                     InternalId = "progress_1", StoreSku = BundleId + ".progress.1", UnityProductType = 0,

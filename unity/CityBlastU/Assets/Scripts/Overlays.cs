@@ -1586,10 +1586,8 @@ namespace CityBlast
                     offerPage = Mathf.Clamp(offerPage, 0, activeOfferIds.Length - 1);
                     var fo = Iap.Get(activeOfferIds[offerPage]) ?? Iap.FailOffer;
                     bool ballOk = Boosters.Unlocked("wreck");
-                    string rewSummary = "+" + addTnt + " TNT for this level!"
-                        + (fo.coins > 0 ? " + " + fo.coins.ToString("N0") + " Coins" : "")
-                        + (fo.ball > 0 && ballOk ? " + " + fo.ball + " Ball" : "")
-                        + (fo.boosterEach > 0 ? " + " + fo.boosterEach + "× Boosters" : "");
+                    string foItems = Iap.ItemsLine(fo, 40);   // U-173(1): name each item ("+1,500 Coins + 2 Ball + 2 Net"); longer than 3 boosters: "+2 each Booster"
+                    string rewSummary = "+" + addTnt + " TNT for this level!" + (foItems.Length > 0 ? " " + foItems : "");
                     string priceStr = Store.Price(fo.id);
                     if (shownOfferIds.Add(fo.id))
                     {
@@ -1598,7 +1596,7 @@ namespace CityBlast
                     }
 
                     var bIn = UI.Node("bIn", offerBanner.transform); UI.Stretch(bIn, 10f, 8f, 10f, 8f);
-                    // U-144 / U-156(1): Draw only the items this rescue pack actually grants (RescuePack: TNT+Coins+Ball; RescueMega: TNT + unlocked boosters, NO coins)
+                    // U-144 / U-156(1): Draw only the items this rescue pack actually grants (RescuePack: TNT+Coins+Ball; RescueMega since U-173: TNT + Coins + unlocked boosters, drawn as TNT + coins)
                     var artTile = UI.Img("art", bIn, "ui-tile-gold"); artTile.raycastTarget = false;
                     UI.Place(artTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(84, 84), new Vector2(0, 0.5f));
                     var aGlow = UI.Img("gl", artTile.transform, "fx-sunburst-rays", new Color(1f, 0.90f, 0.44f, 0.65f));
@@ -1671,12 +1669,14 @@ namespace CityBlast
                     var foHead = UI.Txt("h", info, fo.name + " · +" + addTnt + " TNT", 14, C.Ink, true, TextAnchor.MiddleLeft);
                     foHead.font = UI.bodyBold; foHead.resizeTextForBestFit = true; foHead.resizeTextMinSize = 11; foHead.resizeTextMaxSize = 14;
                     foHead.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                    string subLine = (fo.coins > 0 ? "+" + fo.coins.ToString("N0") + " Coins" : "")
-                        + (fo.ball > 0 && ballOk ? (fo.coins > 0 ? " + " : "+") + fo.ball + " Ball" : "")
-                        + (fo.boosterEach > 0 ? (fo.coins > 0 ? " + " : "+") + fo.boosterEach + "× Boosters" : "");
+                    // coins and boosters on two lines of their own, so the wrap never splits an item ("+ 2 / Net")
+                    string subLine = foItems; int coinsEnd = foItems.IndexOf(" Coins + ");
+                    if (coinsEnd > 0) subLine = foItems.Substring(0, coinsEnd + 6) + "\n+" + foItems.Substring(coinsEnd + 9);
+                    bool twoLines = subLine.IndexOf('\n') >= 0;
                     var foSub = UI.Txt("s", info, string.IsNullOrEmpty(subLine) ? "For this level!" : subLine, 12, C.Hex("#9B4B04"), true, TextAnchor.MiddleLeft);
                     foSub.font = UI.bodyBold; foSub.resizeTextForBestFit = true; foSub.resizeTextMinSize = 10; foSub.resizeTextMaxSize = 12;
-                    foSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                    if (twoLines) foSub.lineSpacing = 0.9f;
+                    foSub.gameObject.AddComponent<LayoutElement>().preferredHeight = twoLines ? 30f : 16f;
                     var foScope = UI.Txt("sc", info, "Keep playing this level!", 11, C.Hex("#4A5D82"), true, TextAnchor.MiddleLeft);
                     foScope.font = UI.bodyBold; foScope.gameObject.AddComponent<LayoutElement>().preferredHeight = 14f;
 

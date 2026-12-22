@@ -361,18 +361,61 @@ namespace CityBlast
             retShown = true;
         }
 
+        // U-161: the default reticle sits on the main building (the tallest one; a near tie goes to the one with more parts the
+        // Ball can break), at 0.4 of its height on the face toward the camera, on a part the Ball breaks (not steel) that the
+        // camera actually sees there. Before, it took the front of the whole level's box at 0.3 H, which on L14 is the steel
+        // deck of a low wing (4.7 % for two swings against 56 % on the dome).
         Vector3 RetDefault()
         {
-            var c = Vector3.zero; int n = 0;
-            foreach (var b in sim.blocks) if (!b.keep && !b.anchor && !b.prop && !b.dead && b.rb != null) { c += b.P; n++; }
-            if (n == 0) return new Vector3(L.padX, 1.4f, L.padZ);
-            c /= n;
             var f = cam.transform.forward; f.y = 0f;
             if (f.sqrMagnitude < 1e-4f) f = Vector3.forward;
             f.Normalize();
-            float front = 0f;   // how far the nearest target part stands in front of the centre, toward the camera
-            foreach (var b in sim.blocks) if (!b.keep && !b.anchor && !b.prop && !b.dead && b.rb != null) front = Mathf.Max(front, Vector3.Dot(c - b.P, f));
-            return new Vector3(c.x, Mathf.Max(1.4f, sim.buildingH * 0.3f), c.z) - f * front;
+            var tops = new Dictionary<string, float>(); var brk = new Dictionary<string, int>();
+            foreach (var b in sim.blocks)
+            {
+                if (!RetPart(b)) continue;
+                string id = b.d != null && b.d.bid != null ? b.d.bid : "";
+                float t = b.P.y + b.half.y, t0;
+                tops[id] = tops.TryGetValue(id, out t0) ? Mathf.Max(t0, t) : t;
+                int n0; brk.TryGetValue(id, out n0); brk[id] = n0 + (Sim.Breakable(b) ? 1 : 0);
+            }
+            if (tops.Count == 0) return new Vector3(L.padX, 1.4f, L.padZ);
+            string main = null; float mTop = 0f; int mBrk = 0;
+            foreach (var kv in tops)
+            {
+                int nb = brk[kv.Key];
+                bool better = main == null || kv.Value > mTop + 1f || (kv.Value > mTop - 1f && nb > mBrk);
+                if (better) { main = kv.Key; mTop = kv.Value; mBrk = nb; }
+            }
+            var c = Vector3.zero; int n = 0;
+            foreach (var b in sim.blocks) if (RetPart(b) && RetBid(b) == main) { c += b.P; n++; }
+            c /= n;
+            float front = 0f;   // how far the nearest part of the main building stands in front of its centre, toward the camera
+            foreach (var b in sim.blocks) if (RetPart(b) && RetBid(b) == main) front = Mathf.Max(front, Vector3.Dot(c - b.P, f));
+            var aim = new Vector3(c.x, Mathf.Max(1.4f, mTop * 0.4f), c.z) - f * front;
+            // breakable parts of the main building, nearest the aim point first; the first one the camera sees at its front face wins
+            var cand = new List<Member>();
+            foreach (var b in sim.blocks) if (RetPart(b) && RetBid(b) == main && Sim.Breakable(b)) cand.Add(b);
+            cand.Sort((x, y) => (x.P - aim).sqrMagnitude.CompareTo((y.P - aim).sqrMagnitude));
+            for (int i = 0; i < cand.Count && i < 16; i++)
+            {
+                var b = cand[i];
+                var p = b.P - f * (RetDepth(b, f) * 0.9f);
+                var sp = cam.WorldToScreenPoint(p);
+                if (sp.z <= 0f) continue;
+                Member m; Vector3 pt, nm;
+                if (PickAt(new Vector2(sp.x, sp.y), out m, out pt, out nm) && m != null && !m.keep && !m.anchor && Sim.Breakable(m) && RetBid(m) == main) return pt;
+            }
+            return aim;
+        }
+
+        static bool RetPart(Member b) { return !b.keep && !b.anchor && !b.prop && !b.dead && b.rb != null; }
+        static string RetBid(Member b) { return b.d != null && b.d.bid != null ? b.d.bid : ""; }
+        // half the depth of a part's box along f (its camera-facing face is this far in front of its centre)
+        static float RetDepth(Member b, Vector3 f)
+        {
+            var q = b.Q;
+            return Mathf.Abs(Vector3.Dot(q * Vector3.right, f)) * b.half.x + Mathf.Abs(Vector3.Dot(q * Vector3.up, f)) * b.half.y + Mathf.Abs(Vector3.Dot(q * Vector3.forward, f)) * b.half.z;
         }
 
         // U-189: BLAST clears the toast on screen (UIKit's own pill, a direct child of UI.root named "toast"; UIKit is art's file,
@@ -1427,8 +1470,10 @@ namespace CityBlast
             Services.Haptics.Play("ball_swing");   // U-109
             yield return UI.Tween(0.55f, x => { float a = Mathf.Lerp(0.75f, 0f, x * x); ball.transform.position = pivot + Quaternion.AngleAxis(-a * Mathf.Rad2Deg, axis) * Vector3.down * 13f; drawChain(); });
             bool clang; var a0 = hit - camF * 1.6f;
-            sim.CapsuleHit(a0, hit + camF * 4f * s, 360f, 1.3f, 3.5f, 1.3f, 60, 14000f, out clang);
-            sim.Loosen(hit, 7.5f, 0.55f); sim.Drive(a0, camF, 9000f, 4.4f); sim.Drive(hit, Vector3.up * 0.2f + camF, 1600f, 7.5f);
+            // U-161 PA1 (Khai 22/12): the first swing already breaks a pocket (dmg 600 > the 560 hp cores) but a small one
+            // (R 3.5 -> 2.6, at most 14 kills); the shove halves (9000 -> 4500), so a swing that breaks nothing no longer tips a tower
+            sim.CapsuleHit(a0, hit + camF * 4f * s, 600f, 1.3f, 2.6f, 1.3f, 14, 14000f, out clang);
+            sim.Loosen(hit, 7.5f, 0.55f); sim.Drive(a0, camF, 4500f, 4.4f); sim.Drive(hit, Vector3.up * 0.2f + camF, 1600f, 7.5f);
             sim.WakeTarget(); lastBlastT = sim.gameT; hitStop = 0.12f; slowPassLeft = Mathf.Max(slowPassLeft, 0.32f);
             Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx(clang ? "clang" : "boom", 0.8f); rig.Boom(0.8f, 1);
             Services.Haptics.Play(clang ? "ball_impact_steel" : "ball_impact");   // U-109

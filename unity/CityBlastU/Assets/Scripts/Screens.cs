@@ -106,13 +106,58 @@ namespace CityBlast
             Refresh();
             if (pick.kind == OfferKind.Timed || pick.kind == OfferKind.Piggy)
             {
-                ShowOfferModal(pick, "home");
+                // U-173(2): a pack that opens right after an area's Boss (L10/L20/L30 beaten) waits behind 1.2 s of "AREA N COMPLETE!"
+                int beaten = Save.D.level;
+                if (pick.kind == OfferKind.Timed && !afterLoss && beaten > 0 && beaten % 10 == 0)
+                    StartCoroutine(AreaCompleteThenOffer(beaten / 10, pick));
+                else
+                    ShowOfferModal(pick, "home");
             }
             else if (pick.kind == OfferKind.DailyGift)
             {
                 if (Services.Analytics != null) Services.Analytics.Event("gift_show", new Dictionary<string, object> { { "step", DailyGift7.NextStep(Save.D.shop.gift) } });
                 OnDailyTap();
             }
+        }
+
+        public const float AreaCompleteSecs = 1.2f;
+        RectTransform areaDone;
+
+        // U-173(2): full-screen "AREA N COMPLETE!" for AreaCompleteSecs (a tap ends it), then the pack
+        IEnumerator AreaCompleteThenOffer(int area, OfferPick pick)
+        {
+            if (areaDone != null) { Destroy(areaDone.gameObject); areaDone = null; }
+            var ov = UI.Full("areaComplete", UI.root);
+            ov.SetAsLastSibling();
+            areaDone = ov;
+            bool skip = false;
+            var bl = UI.Blocker(ov, new Color(0.05f, 0.08f, 0.18f, 0.55f));
+            var bb = bl.gameObject.AddComponent<UnityEngine.UI.Button>();
+            bb.transition = UnityEngine.UI.Selectable.Transition.None;
+            bb.navigation = new Navigation { mode = Navigation.Mode.None };
+            bb.onClick.AddListener(() => { skip = true; });
+            var col = UI.SafeColumn("col", ov, UI.MaxContentWidth);
+            var head = UI.Txt("h", col, "AREA " + area + " COMPLETE!", 40, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 5f);
+            head.raycastTarget = false;
+            UI.Place(head.rectTransform, new Vector2(0.5f, 0.55f), Vector2.zero, new Vector2(360f, 120f));
+            var sub = UI.Txt("s", col, "Area " + (area + 1) + " is open", 18, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 3f);
+            sub.raycastTarget = false;
+            UI.Place(sub.rectTransform, new Vector2(0.5f, 0.55f), new Vector2(0f, -70f), new Vector2(360f, 40f));
+            if (Services.Haptics != null) Services.Haptics.Play("ui_tap");
+
+            float t = 0f;
+            while (t < AreaCompleteSecs && !skip && ov != null)
+            {
+                float k = Mathf.Clamp01(t / 0.25f);   // pop in: 0.6 -> 1.08 -> 1.0
+                float s = k < 1f ? Mathf.Lerp(0.6f, 1.08f, k) : Mathf.Lerp(1.08f, 1f, Mathf.Clamp01((t - 0.25f) / 0.15f));
+                head.rectTransform.localScale = new Vector3(s, s, 1f);
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (ov != null) Destroy(ov.gameObject);
+            if (areaDone == ov) areaDone = null;
+            if (ov == null) yield break;   // Home was torn down meanwhile: the pack waits for the chip / Shop
+            ShowOfferModal(pick, "home");
         }
 
         void ShowOfferModal(OfferPick pick, string trigger)

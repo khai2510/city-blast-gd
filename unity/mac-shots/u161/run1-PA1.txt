@@ -1,0 +1,50 @@
+L9-def1 start 0.0 target 85 | reticle 0.48,0.46 on W/g7uWgCore y18.6
+  swing1 100.0 Done
+  swing2 100.0 Done keep 0.0 stock 1
+L9-def2 start 0.0 target 85 | reticle 0.48,0.46 on W/g7uWgCore y18.6
+  swing1 1.6 Plan
+  swing2 at 0.48,0.41 on W/g7uWgCore y13.6
+  swing2 100.0 Done keep 0.0 stock 1
+L9-def3 start 0.0 target 85 | reticle 0.48,0.46 on W/g7uWgCore y18.6
+  swing1 99.3 Done
+  swing2 99.3 Done keep 0.0 stock 1
+L14-def1 start 0.0 target 85 | reticle 0.44,0.40 on V/g7uDoCore y15.3
+  swing1 3.2 Plan
+  swing2 at 0.44,0.47 on V/g7uDoCore y21.1
+  swing2 5.2 Plan keep 0.0 stock 1
+L14-def2 start 0.0 target 85 | reticle 0.44,0.40 on V/g7uDoCore y15.3
+  swing1 3.2 Plan
+  swing2 at 0.44,0.47 on V/g7uDoCore y21.1
+  swing2 5.2 Plan keep 0.0 stock 1
+L14-def3 start 0.0 target 85 | reticle 0.44,0.40 on V/g7uDoCore y15.3
+  swing1 3.2 Plan
+  swing2 at 0.44,0.47 on V/g7uDoCore y21.1
+  swing2 5.2 Plan keep 0.0 stock 1
+L20-def1 start 0.0 target 85 | reticle 0.38,0.43 on W1/g7uCsCore y15.8
+  swing1 1.3 Plan
+  swing2 at 0.55,0.40 on W2/g7uCsCore y15.8
+  swing2 2.5 Plan keep 0.0 stock 1
+L20-def2 start 0.0 target 85 | reticle 0.38,0.43 on W1/g7uCsCore y15.8
+  swing1 1.3 Plan
+  swing2 at 0.55,0.40 on W2/g7uCsCore y15.8
+  swing2 2.5 Plan keep 0.0 stock 1
+L20-def3 start 0.0 target 85 | reticle 0.38,0.43 on W1/g7uCsCore y15.8
+  swing1 1.3 Plan
+  swing2 at 0.55,0.40 on W2/g7uCsCore y15.8
+  swing2 2.5 Plan keep 0.0 stock 1
+L20-split1 start 0.0 target 85 | reticle 0.38,0.43 on W1/g7uCsCore y15.8
+  swing1 1.3 Plan
+  swing2 at 0.44,0.40 on W2/g7uCsCore y14.0
+  swing2 2.2 Plan keep 0.0 stock 1
+L20-split2 start 0.0 target 85 | reticle 0.38,0.43 on W1/g7uCsCore y15.8
+  swing1 1.3 Plan
+  swing2 at 0.44,0.40 on W2/g7uCsCore y14.0
+  swing2 2.2 Plan keep 0.0 stock 1
+L20-split3 start 0.0 target 85 | reticle 0.38,0.43 on W1/g7uCsCore y15.8
+  swing1 1.3 Plan
+  swing2 at 0.44,0.40 on W2/g7uCsCore y14.0
+  swing2 2.2 Plan keep 0.0 stock 1
+save same True, console errors 0
+a-:6.3 b-:18.1 a-:51.4 b-:66.8 a-:104.7 b-:115.0 b-:150.9
+180 s
+DONE
