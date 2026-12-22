@@ -769,3 +769,4 @@
 2026-12-22 13:42 | claude | U-185,U-186 | done | build sau FAIL: sửa CS0619, nổ trực tiếp đánh dấu nhà xanh, số đo research-20261222-u185.md; MCP: ok
 2026-12-22 13:42 | claude |  | done | unity: handoff U-185/U-186 cho Gemini, QUEUE awaiting test, NEEDS_REVIEW ngưỡng keepBig
 2026-12-22 17:06 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-1644.md), trả về cg-pre-20261222-132116-27824-17728
+2026-12-22 17:21 | gemini | U-145, U-117d | done | unity: [U-145, U-117d] art: kiểm Unity + sửa dòng Daily Gift trong CoinShortage + c�
