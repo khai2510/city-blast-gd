@@ -824,3 +824,4 @@
 2026-12-23 02:32 | claude | U-216/U-200 | done | build: m6phys S v2 L38 OK (1.06 m), L39 Unity 8/10 đợt 1 + khung ✔, bảng S/T L1–36; handoff fd5acb80; mcp ok
 2026-12-23 02:32 | claude |  | done | loop: nhật ký lượt build claude
 2026-12-23 02:53 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-0236.md), trả về cg-pre-20261223-020125-27824-13282
+2026-12-23 03:05 | gemini | U-200 | done | unity: [U-204][U-201][U-200] art: xác minh & tinh chỉnh UX vòng 10 (xu bay mép phải
