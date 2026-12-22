@@ -916,7 +916,7 @@ const U27 = {
   sf: [],
   pattern: 'ground, concrete and glass, normal: a 64 m concrete exchange tower on bare columns with a heavy crown overhanging one side, a wide low glass hall under the overhang, a concrete annex behind; blast the legs under the heavy side and it folds along the hall',
   parts: [
-    { id: 'X', kind: 'g7uPilotis', x: -9, z: -1, hx: 4.5, hz: 5.0, gh: 8.0, hs: 54.0, ns: 5, gx: 2, gz: 3, pw: 2.0, xch: 1, ov: 5.0, ch: 10.0, bg0: 331 },
+    { id: 'X', kind: 'g7uPilotis', x: -9, z: -1, hx: 4.5, hz: 5.0, gh: 8.0, hs: 54.0, ns: 5, gx: 2, gz: 3, pw: 2.0, xch: 1, ov: 5.0, ch: 10.0, brk: 4, bg0: 331 },
     { id: 'G', kind: 'g7uBrickHouse', x: 5, z: -3.5, hx: 7.0, hz: 4.5, fh: 6.0, ns: 2, nx: 4, nz: 2, flat: 1, brittle: 1, glz: 1, bg: 336, tw: 0x7DD3FC, tp: 0xCBD5E1, pc: 0xCBD5E1 },
     { id: 'A', kind: 'g7uPilotis', x: 10, z: 7, hx: 3.0, hz: 3.0, gh: 4.5, hs: 22.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 337 }
   ],

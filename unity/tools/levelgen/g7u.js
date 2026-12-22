@@ -1609,16 +1609,41 @@
     var cr = mem("g7uXcCrown", cx, y + ch/2, 0, wx - 0.02, ch - 0.02, sz - 0.02, fl, null, null, K.crown);
     cr.hp = cr.hp0 = cr.hp*(P.chp || 8);
     kd(cr, "box", K.crown, cx, y + ch/2 + 0.4, 0, wx, ch - 0.8, sz);                                                                    // the solid block
-    kd(cr, "box", K.crownD, cx, y + 0.4, 0, wx + 0.3, 0.8, sz + 0.3);                                                                    // dark base band (reads the overhang)
-    kd(cr, "box", K.lite, cx, y + ch - 0.25, 0, wx + 0.4, 0.5, sz + 0.4);                                                                // coping
+    if(!P.brk){ kd(cr, "box", K.crownD, cx, y + 0.4, 0, wx + 0.3, 0.8, sz + 0.3);                                                        // dark base band (reads the overhang)
+      kd(cr, "box", K.lite, cx, y + ch - 0.25, 0, wx + 0.4, 0.5, sz + 0.4); }                                                            // coping
+    else xchBrackets(cr, y, sx, sz, ov, ch, cx, wx, P.brk);
     // tall window slits on every face (decor), ~1.5 m apart
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], L = X ? sz : wx, e = X ? (f[0] > 0 ? cx + wx/2 : cx - wx/2) : f[1]*sz/2, n = Math.max(3, Math.round(L/1.5));
       for(var m = 0; m < n; m++){ var u = -L/2 + (m + 0.5)*L/n;
         kd(cr, "ibox", K.slit, X ? e + f[0]*0.04 : cx + u, y + ch/2 + 0.3, X ? u : e + f[1]*0.04, X ? 0.08 : 0.42, ch - 3.0, X ? 0.42 : 0.08); } });
+    if(P.brk) return cr;                                                                                                                 // U-209: the stepped top replaces the plant box + mast
     kd(cr, "box", K.colT, cx - 2.0, y + ch + 0.6, -1.5, 3.2, 1.2, 3.0);                                                                  // plant box
     kd(cr, "icyl", K.crownD, cx + 2.5, y + ch + 1.5, 1.5, 0.25, 3.0, 0.25);                                                              // mast
     kd(cr, "sph", 0xEF4444, cx + 2.5, y + ch + 3.1, 1.5, 0.3, 0.3, 0.3);                                                                 // warning light
     return cr; }
+  // U-209 (Khai 22/12: the crown read as a lid dropped on the shaft, overhanging for no reason). Decor only on the crown member (its box,
+  // mass and hp are unchanged, so the lesson and the difficulty stay): (1) the base band and coping sit flush with the shaft on x- / z+ /
+  // z- (no lip all round), the dark band only under the +x overhang (its soffit); (2) visible concrete brackets carry the overhang:
+  // P.brk diagonal struts from the shaft's x+ face (below the crown) out to the overhang's tip, each under an outrigger beam; (3) the
+  // top steps in over the shaft axis (two setback tiers + a short mast), so the crown reads as the tower's head, heavy on one side.
+  function xchBrackets(cr, y, sx, sz, ov, ch, cx, wx, nb){ var K = K27, e = sx/2 + 0.64, tip = sx/2 + ov - 0.35, dh = Math.min(5.5, 0.9*ov);
+    kd(cr, "box", K.crown, cx, y + 0.4, 0, wx, 0.8, sz);                                                                                   // base band, flush
+    kd(cr, "box", K.crownD, sx/2 + ov/2 + 0.32, y + 0.04, 0, ov - 0.64, 0.08, sz - 0.1);                                                   // soffit (shadow) under the overhang
+    kd(cr, "box", K.lite, cx, y + ch - 0.2, 0, wx + 0.12, 0.4, sz + 0.12);                                                                // coping, near flush
+    var L = Math.hypot(tip - e, dh), ang = Math.atan2(dh, tip - e);
+    for(var i = 0; i < nb; i++){ var z = -sz/2 + (i + 0.5)*sz/nb;
+      kd(cr, "box", K.crown, (e + tip)/2 + 0.1, y - 0.3, z, tip - e + 0.2, 0.6, 0.6);                                                       // outrigger beam under the crown
+      kq(cr, "box", K.crown, (e + tip)/2, y - dh/2 - 0.2, z, L + 0.3, 0.6, 0.55, 0, 0, ang);                                                // the strut, foot on the shaft face
+      kd(cr, "box", K.crownD, e + 0.15, y - dh - 0.2, z, 0.3, 1.0, 0.9); }                                                                  // foot plate on the shaft
+    var t1 = Math.min(sx, sz) - 1.2, t2 = t1 - 2.6;                                                                                          // the stepped head, centred on the shaft axis
+    kd(cr, "box", K.crown, 0, y + ch + 0.9, 0, t1, 1.8, t1 + Math.abs(sz - sx));
+    kd(cr, "box", K.lite, 0, y + ch + 1.85, 0, t1 + 0.2, 0.3, t1 + Math.abs(sz - sx) + 0.2);
+    kd(cr, "box", K.crown, 0, y + ch + 2.6, 0, t2, 1.4, t2 + Math.abs(sz - sx));
+    kd(cr, "box", K.lite, 0, y + ch + 3.4, 0, t2 + 0.2, 0.25, t2 + Math.abs(sz - sx) + 0.2);
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){                                                                              // four corner pinnacles on the first tier
+      kd(cr, "box", K.lite, q[0]*(t1/2 - 0.35), y + ch + 2.35, q[1]*((t1 + Math.abs(sz - sx))/2 - 0.35), 0.5, 0.7, 0.5); });
+    kd(cr, "icyl", K.crownD, 0, y + ch + 3.85, 0, 0.22, 0.7, 0.22);                                                                        // short mast
+    kd(cr, "sph", 0xEF4444, 0, y + ch + 4.3, 0, 0.3, 0.3, 0.3); }                                                                         // warning light
   // glass hall walls (g7uBrickHouse P.glz): each wall member wears a sky-blue pane, white mullions every ~1.5 m and a sill (decor);
   // the piers wear a plain concrete casing (P.tp) instead of the stone quoins
   function glzF(st, P){ var K = K27;
