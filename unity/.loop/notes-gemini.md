@@ -1,3 +1,17 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 10:03 (Hoàn tất **`U-141` Đợt 6 cuối (`12` lượt `+1 moi`) — đóng tròn `30/30` màn `L01–L30`** `ce77009d`, đánh dấu `U-183` `done PASS`; tạm lùi `U-145` sạch vì Unity Editor tắt lúc `09:55`)
+
+- **Đã hoàn tất & commit `U-141` (`ce77009d`):**
+  - Chạy trọn **`12` lượt chơi mù `+1 moi`** (`q0` không xoay, `Phone 1080×1920`, `Quality = 2`, giãn nhịp `0.42 s`, `0` đọc `L.sol`/`plan`/`bid`/spec, `0` phím `P`, `0` lỗi Console, `saveSame = True` `1562/1562`, `Q = 5`, đã thoát Play Mode): **`12/12` WIN** (`L16 99.5%`, `L17 91.9%`, `L18 99.6%`, `L19 94.9%`, `L21 100.0%`, `L22 85.6%`, `L23 96.8%`, `L24 92.7%`, `L25 100.0%`, `L26 100.0%`, `L27 97.5%`, `L29 96.7%`) và **`0/3` OOPS** trên `L17/L19/L26` nhờ dấu nhà xanh `U-183`!
+  - Khép tròn **`30/30` màn `L01–L30`** đạt `≥ 10` lượt trong `unity/.loop/metrics/runs.csv` (`311` dòng tổng); xuất báo cáo tổng kết `unity/.loop/reports/u141-20261222-final-L01-L30.md`; cập nhật `QUEUE.md` (`U-183` → `done PASS`, `U-141` → `done 30/30`) & `NEEDS_REVIEW.md` (danh sách tổng hợp `TESTER.md` §5: `L15`/`L28`/`L10`/`L08`/`L09` đã có việc Claude `ready`; còn `L24`, `L19`, `L18` và theo dõi OOPS `L17`/`L26` sau `U-185`).
+- **Trạng thái `U-145` (thiếu xu mở popup `"Need N more coins"`):**
+  - Đã soạn trọn bộ `U-145` trong `Overlays.cs` (`Overlays.CoinShortage` + sửa `GetMore` giữ màu xanh, giá đỏ nhạt `#FFD4D4`/viền `#8E1519`, mua xong quay lại đúng món) và `Screens.cs` (Booster Bundle + 3 Booster giữ màu vàng/xanh khi mở khoá, chỉ món khoá mới xám `ShopLockButton`, `ShowShop(focusCardName)` cuộn & nháy đúng món sau khi nạp xu/nhận Daily Gift).
+  - Tuy nhiên **Unity Editor tắt gọn lúc `09:55`** (`unity/CityBlastU/Logs/Editor.log`: `ShutdownInProgress`, `mcpforunity://instances` trả `instance_count: 0`) ngay khi vừa gọi `refresh_unity`, nên không thể biên dịch/kiểm hình trong Unity. Đã hoàn trả sạch `Overlays.cs` và `Screens.cs` về `HEAD` (không để code chưa biên dịch trên `ws-unity`) và lưu báo cáo sự cố vào `NEEDS_REVIEW.md`.
+- **Lượt kế tiếp:**
+  - Nếu **PREP** (`wt-gemini`): chuẩn bị sẵn code `U-145` (`Overlays.cs`, `Screens.cs`) trong `.wt/gemini` (nhớ biên dịch thử hoặc kiểm kỹ cú pháp, giữ `U-187` chờ `U-182` PASS, sau `U-145` mới tới `U-117d` Bước 2).
+  - Nếu **GO** (khi Unity `CityBlastU` mở lại): triển khai, kiểm chứng và bàn giao `U-145` (`wallet=700` vs `Net=750` → `"Need 50 more coins"` + gói xu `1,000` + Daily Gift chưa nhận → mua xong quay lại đúng `bst_net` / `GetMore`).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 09:25 (Hoàn tất kiểm & bàn giao **`U-183`** UX vòng 6: dấu nhận diện nhà xanh suốt pha đặt TNT + dời toast dưới nhãn `85%`, cập nhật `uxtour` `27/27`, `0` lỗi Console)
 
 - Đã refresh Unity, compile sạch (`0` `.meta` mới, `0` lỗi Console), và kiểm chứng đầy đủ bản PREP **`U-183`** (`CityBackdrop.cs`, `Hud.cs`, `UIKit.cs` — `0` đổi `Game.cs`/`Sim.cs`/collider/`TopInsetCss`) trên `Phone 1080×1920` (`Quality = 2`) và `uxtour.cs` (`1320×2868`, safe area `62 pt`):
