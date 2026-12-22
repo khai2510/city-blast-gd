@@ -12,6 +12,7 @@ Shader "CityBlast/TntXray"
         _PulseSpeed ("Breath Pulse Speed", Range(0.0, 8.0)) = 3.0
         _XrayStrength ("X-Ray Strength (0=Off, 1=On)", Range(0.0, 1.0)) = 1.0
         _VisibleStrength ("Visible Pass Strength (0=X-Ray Only, 1=Normal)", Range(0.0, 1.0)) = 1.0
+        _IgnoreSuppress ("Ignore Global Suppress (0=No, 1=Yes)", Range(0.0, 1.0)) = 0.0
     }
 
     SubShader
@@ -51,6 +52,7 @@ Shader "CityBlast/TntXray"
             half _PulseAmp;
             half _PulseSpeed;
             half _TntXraySuppress;
+            half _IgnoreSuppress;
 
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(half, _XrayStrength)
@@ -97,7 +99,7 @@ Shader "CityBlast/TntXray"
                 float2 duvY = ddy(i.uv);
                 fixed4 tex = tex2D(_MainTex, i.uv, duvX, duvY);
 
-                half xrayOn = UNITY_ACCESS_INSTANCED_PROP(Props, _XrayStrength) * saturate(1.0h - _TntXraySuppress);
+                half xrayOn = UNITY_ACCESS_INSTANCED_PROP(Props, _XrayStrength) * saturate(1.0h - _TntXraySuppress * (1.0h - _IgnoreSuppress));
                 clip(xrayOn - 0.001h);
                 clip(tex.a - 0.04h);
 
@@ -130,7 +132,8 @@ Shader "CityBlast/TntXray"
                 // U-181(2): Keep interior fill soft translucent red (~48% alpha) while thin white rim outline pops crisply over brick & windows
                 fixed3 fillRgb = saturate(_XrayColor.rgb * shade);
                 fixed3 rgb = lerp(fillRgb, _XrayRimColor.rgb, rim);
-                half fillA = min((half)_XrayColor.a * pulse, 0.56h);
+                half maxFill = lerp(0.56h, 0.86h, _IgnoreSuppress);
+                half fillA = min((half)_XrayColor.a * pulse, maxFill);
                 half rimA = min((half)_XrayRimColor.a, 0.94h);
                 half alpha = lerp(fillA, rimA, rim) * (half)tex.a * (half)i.color.a * xrayOn;
                 alpha = saturate(alpha);
