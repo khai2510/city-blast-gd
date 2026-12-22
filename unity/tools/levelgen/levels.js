@@ -327,22 +327,18 @@ const U9 = {
   base: { W: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
-  pattern: 'ground, brick, many bombs, rest: a tall brick wedge on a corner plot, the nose to the camera, a heavy crown with a dome; U-188: twin halves with a see-through slot, centred on the podium; four TNT on a mid pier of one face and it falls on the house on that side',
+  pattern: 'ground, brick, many bombs, rest: a tall brick wedge on a corner plot, the nose to the camera, a heavy crown with a dome; four TNT on a mid pier of one face and it falls on the house on that side',
   parts: [
-    // U-188 (Khai 22/12): twin = the other half (the same wedge turned 180 deg), a 2.2 m see-through slot between the two backs (g7u.js U9);
-    // the scene moved (+2, +2) so the back half stays inside the 17.7 m target circle; podium piers 1.0 -> 1.2 m (web wrong lesson 92.6 -> 11.6 %)
-    { id: 'W', kind: 'g7uWedge', x: 0, z: 4, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141, twin: 2.2, bgB: 145, pw: 1.2 },
-    { id: 'A', kind: 'g7uBrickHouse', x: 8.5, z: -1.5, hx: 3.5, hz: 3.5, fh: 5.5, ns: 2, bg: 143, awn: 0x2F5E8E },
-    { id: 'B', kind: 'g7uBrickHouse', x: -5.5, z: 11, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }
+    { id: 'W', kind: 'g7uWedge', x: -2, z: 2, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141 },
+    { id: 'A', kind: 'g7uBrickHouse', x: 6.5, z: -3.5, hx: 3.5, hz: 3.5, fh: 5.5, ns: 2, bg: 143, awn: 0x2F5E8E },
+    { id: 'B', kind: 'g7uBrickHouse', x: -7.5, z: 9, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }
   ],
   charges: { tnt: 20 }, tntStart: 20,
   tip: '', dud: 'Not yet. Drop the tower on a house!',
   ftip: 'Swing the Ball at the heavy top.',
   // W:x+ floor 0 = the x+ face piers, z descending: [0] nose, [1] mid, [2] back; B:z+ = its front piers, x ascending: [1] right corner
   sol: [['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1],
-    ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1],
-    // U-188 twin: the wider tower lands short of A's far half (web A 71 % down, plan 87 %): 2 TNT on A's front mid pier -> 93.4 %
-    ['tnt', 'A:z+', 0, 1], ['tnt', 'A:z+', 0, 1]],
+    ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1]],
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['W', 'B'], wrong: ['W', 'A', 'B'], other: true, occInfo: 'L9: only the wedge back corner pier / the houses\' back piers can be blocked; the sol piers (W x+ mid, B z+ right corner) show' }
 };
