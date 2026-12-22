@@ -1,6 +1,6 @@
 // U-112 (Khai 20/12 15:2x): trial variants of a level. build.js takes them with VARIANT=<name>: the slot keeps its number in the web game,
 // so check.js / spread.js / export-levels.js run on it as usual (export with EXPORT_OUT, not over Lxx.json).
-// U-207 (23/12): slot 14 = U14v4 below (V one storey taller, two mirrored streets). Way back to v3: VARIANT=L14v3. U-127b (22/12): U14v3 (four houses, thin piers at the back). U14v2 (U-127a, 21/12): VARIANT=L14v2.
+// U-127b (22/12): slot 14 = U14v3 below (four houses, thin piers at the back). U14v2 (U-127a, 21/12) is the way back: VARIANT=L14v2.
 // Way back to the old dome: VARIANT=L14v1 (U14 in levels.js), or L14.json from git before U-127a.
 'use strict';
 
@@ -72,29 +72,5 @@ const U14v3 = Object.assign({}, U14v2, {
   u42: { legs: ['V'], wrong: ['K', 'N', 'E', 'W'], other: true, multi: { w1min: 5, w1max: 50, extra: [] }, occInfo: 'L14v3: V clusters hidden from the opening view, bare from the x- side (by design)' }
 });
 
-// U-207 (Khai 22/12 22h, TestFlight 103): v4 = v3's opera house one body storey taller (nb 3: the drum and dome ride 5.5 m higher, to
-// ~52 m) and the four houses in an ordered layout instead of three in front + one odd one behind. Two streets along V's two front faces
-// (z+ and x+), two houses each, mirrored across the opening camera's diagonal: the inner pair N / E (pitched roofs) flank the front
-// corner, the outer pair W / K (flat roofs) run on toward V's side corners. The front corner is an open plaza: the thick near cluster
-// (4 x 4) shows between N and E; the side clusters sit half behind the streets; the back of V stays bare (the thin 2 x 2 cluster, as v3).
-// Every house shows from the opening corner. Lesson unchanged (not told): the piers you see first are the thick ones; turn, find the thin.
-const S1 = [['tnt', 'V:x-', 0, 0], ['tnt', 'V:x-', 0, 1], ['tnt', 'V:x-', 0, 2], ['tnt', 'V:x-', 0, 3], ['tnt', 'V:x-', 0, 4], ['tnt', 'V:z-', 0, 0], ['tnt', 'V:z-', 0, 1], ['tnt', 'V:z-', 0, 2]];
-const S2 = [['tnt', 'N:z+', 0, 0], ['tnt', 'N:z+', 0, 2], ['tnt', 'N:z-', 0, 1], ['tnt', 'E:x+', 0, 0], ['tnt', 'E:x+', 0, 2], ['tnt', 'E:x-', 0, 1],
-  ['tnt', 'W:z+', 0, 1], ['tnt', 'W:z+', 0, 3], ['tnt', 'W:z-', 0, 2], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 3], ['tnt', 'K:x-', 0, 2]];
-const RP = { rc: 0x4A586A, rcD: 0x3A4656, rh: 1.2 };
-const U14v4 = Object.assign({}, U14v3, {
-  pattern: 'ground, brick, many bombs, hard: an opera house, a copper dome on four corner piers of plain brick, a thin one at the back; two streets of two houses each run along its two front faces, mirrored, an open plaza at the front corner: the piers you see first are the thick ones; turn, find the bare thin piers, stack TNT there',
-  base: { V: { preset: 'none' }, K: { preset: 'none' }, N: { preset: 'none' }, E: { preset: 'none' }, W: { preset: 'none' }, '*': { preset: 'weak-tip', shove: 1.5 } },
-  parts: [
-    Object.assign({}, U14v3.parts[0], { nb: 3, bh: 23.5, dy: 35.5 }),   // v3: nb 2, bh 18, dy 30 (sections of (bh - gh)/nb = 5.5 m)
-    HZ('N', 2.4, 11.0, 3.4, 2.7, 4, 3, 2, 1.0, 194, Object.assign({ tw: 0xB84E38, tp: 0x9A3F2D }, RP)),
-    HZ('E', 11.0, 2.4, 2.7, 3.4, 3, 4, 2, 1.0, 195, Object.assign({ tw: 0x5E8F6A, tp: 0x4A7355, awn: 0xC63E30 }, RP, { rc: 0x7A4A32, rcD: 0x653C28 })),
-    HZ('W', -6.4, 11.0, 3.4, 2.7, 4, 3, 2, 1.0, 196, { flat: 1, tw: 0xF0DDB0, tp: 0xD8BE88 }),
-    HZ('K', 11.0, -6.4, 2.7, 3.4, 3, 4, 2, 1.0, 193, { flat: 1, tw: 0x3F7396, tp: 0x2F5876 })
-  ],
-  sol: S2.concat(S1), solW: [S2, S1],   // clear the four houses (12), then the bare back of V (8)
-  u42: { legs: ['V'], wrong: ['K', 'N', 'E', 'W'], other: true, multi: { w1min: 5, w1max: 50, extra: [] }, occInfo: 'L14v4: V side clusters half behind the two streets, the rear cluster behind V from the opening view (by design)' }
-});
-
 // VARIANTS: name -> { slot: level }; levels.js adds L14v1 (build.js loads levels.js first)
-module.exports = { U14v2, U14v3, U14v4, VARIANTS: { L14v2: { 14: U14v2 }, L14v3: { 14: U14v3 }, L14v4: { 14: U14v4 } } };
+module.exports = { U14v2, U14v3, VARIANTS: { L14v2: { 14: U14v2 } } };
