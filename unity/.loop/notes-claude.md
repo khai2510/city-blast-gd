@@ -2537,3 +2537,19 @@
 6. Chơi mù 10 lượt 3 vai (TESTER.md): đích Khó 3–5/10. Nếu vẫn ≥ 9/10 (moi nhỏ giọt): ghi số, KHÔNG bớt bom; hướng tiếp: K pierTnt 2 → 3 (phiếu §8).
 7. `python3 -I unity/tools/m6gate.py` → L38 không cột trần.
 - Lượt PREP sau: L39 Block Party (build web, check/spread, xuất JSON, phiếu U39), rồi U-217.
+
+## 2026-12-23 PREP (151): U-200 L39 Block Party (web + JSON) + L37 tầng trệt có tường (U-211)
+- **Không gộp gì:** STATE `commit_awaiting_verdict: 81671acf` (L38 v3 + U-216) và `last_good_tag` (`cg-good-20261223-002712…`) đã có trong wt. Phần còn mở của L38 (a) chồng ở mặt thép xô tháp, (b) S trượt 6.2 m **chưa làm**: cùng dòng `U38` mà 81671acf sửa (K pierTnt 3, ftnt 14) → làm sau khi 81671acf có kết quả chấm, trên bản v3.
+- **Đổi (`b85f81d7`):**
+  1. L37: `gwall` (tường/kính TRANG TRÍ trên cột, vật lý không đổi) cho T (`shop z+, x+`) và O1–O3 (`shop z+`); ftip → "Tip the tower into the row." (6 từ). Web lời giải vẫn 88.2, đứng yên 0. `L37.json` xuất lại (meta giữ). m6gate: L37 hết cột trần.
+  2. L39: hoàn chỉnh WIP (hx 2.6 hz 2.9, C1 5 tầng, lời giải 1 TNT/dãy, đợt 2 dọn gốc), ftip "Topple the tallest block first." (5). `L39.json` **mới, chưa có .meta** (414 khối, 920 bond, 1441 decor). Phiếu `levels-gd/U39/1-GD-SPEC.md`, README dòng 37/39.
+- Web L39: đứng yên 0; lời giải 3 TNT 92.8 % đợt 1; spread 20 TB 90.1 min 85.2; wrong 11.7; **bot mù web moi 4/4, thuong 1/4, gioi 0/4** (dồn 3–4 quả/trụ vào dãy C phía camera, toà đổ ra phố trống +z). brittle 1 tệ hơn → giữ 0. m6gate exit 0, L37–39 sạch.
+- Chưa làm (c) L37 "1 TNT ở 5/6 cao thắng 92.7 %": là vật lý Unity (U-210 đang hoãn), web không đo được; chỉ ghi lại.
+### Kế hoạch kiểm (lượt build)
+1. refresh_unity(force) → sinh `L39.json.meta`, nhớ `git add`; restart Play (level cache). Map có nút L39 sau L38; Console sạch.
+2. L37: Plan ảnh tầng trệt T/O1–O3 là tường + kính (không còn 4 chân); lời giải 6 TNT T:x+ vẫn thắng (đổi decor thôi, 1–2 lượt đủ).
+3. L39: đứng yên 10 s 0 bond gãy; lời giải 3 TNT (A1/B1/C1 x+ trụ giữa) ≥ 9/10 đợt 1; khung Plan Phone 1080×1920 9 toà trong x 0.05–0.95, y 0.10–0.90 (far 17.3) — ghi số.
+4. L39 chơi mù 10 lượt 3 vai (TESTER.md), đích Nghỉ ≥ 8/10 thắng lần đầu. Nếu < 8/10 (như bot web): sửa theo phiếu §8 — (a) dãy A cao nhất, C thấp nhất để đổ +z cũng dây chuyền; (b) khe phố 9.5 → 8.5; không bớt bom. Sửa kết cấu thì 3 lượt.
+5. `python3 -I unity/tools/m6gate.py` exit 0; m6phys `39:S` (toà mới): không SLIDE/WRONGSIDE.
+6. Báo Gemini: L39 cần 3 PA art (phiếu §3) + `2-ART.md`.
+- Lượt PREP sau: L38 (a)(b) trên bản v3 (khi 81671acf có kết quả), rồi L40 (cần U-99c thử trước).
