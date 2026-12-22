@@ -24,7 +24,7 @@ namespace CityBlast
         public const int WinCoinsNormal = 20, WinCoinsHard = 50, WinCoinsBoss = 100;
         public static int WinCoins(LevelInfo li) { return li.boss ? WinCoinsBoss : li.hard ? WinCoinsHard : WinCoinsNormal; }
 
-        public const int ChestCoins = 100;   // level chest, every 5 new levels (not doubled by CLAIM x2)
+        public const int ChestCoins = 100;   // level chest, every 5 new levels (U-146: the 2x ad doubles it too on the win it opens)
         public const int ChestEvery = 5;
         // U-125b: chest level before and after a win. beaten = levels beaten BEFORE this win. First win of a new level: one step,
         // ChestEvery = the chest opens (Home then shows 0). Replay: no step (U-15), from == to.
@@ -109,7 +109,7 @@ namespace CityBlast
         public static readonly IapDef Progress2 = new IapDef { id = "progress_2", name = "Master Offer", usd = 2.99f, coins = 1800, boosterEach = 2, fromLevel = Economy.Progress2AfterLevel + 1, hours = Economy.TimedOfferHours };
         public static readonly IapDef NoAds = new IapDef { id = "no_ads", name = "Remove Ads", usd = 7.99f, noAds = true };
         // U-129a: moved here from the Shop screen, numbers unchanged. Piggy: pays what is saved (Screens.SyncPiggyBank)
-        public static readonly IapDef Piggy = new IapDef { id = "piggy_bank", name = "Piggy Bank", usd = 1.99f };
+        public static readonly IapDef Piggy = new IapDef { id = "piggy_bank", name = "Piggy Bank", usd = 2.99f };   // U-146(3) Khai 22/12: $1.99 gave 1,500+ coins, the $1.99 coin pack 1,000
         // U-137: Demolition $4.99 boosted 1,200 -> 2,500 coins; Mega $7.99 boosted 2,500 -> 4,500 coins so bundles beat raw coin packs
         public static readonly IapDef BundleSmall = new IapDef { id = "bundle_small", name = "Demolition Pack", usd = 4.99f, coins = 2500, boosterEach = 2 };
         public static readonly IapDef BundleMega = new IapDef { id = "bundle_mega", name = "Mega Pack", usd = 7.99f, coins = 4500, boosterEach = 3 };

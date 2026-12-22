@@ -1044,7 +1044,12 @@ namespace CityBlast
 
         static string DailyRewardLabel(Gift g)
         {
-            if (g.booster != null) { var b = Boosters.Get(g.booster); return "+" + g.boosterN + " " + (b != null ? b.shortName : g.booster); }
+            if (g.booster != null)
+            {
+                var b = Boosters.Get(g.booster);
+                string bs = "+" + g.boosterN + " " + (b != null ? b.shortName : g.booster);
+                return g.coins > 0 ? "+" + g.coins + " Coins " + bs : bs;   // U-146(4): day 3 pays both
+            }
             return "+" + g.coins + " Coins";
         }
 
@@ -1135,8 +1140,11 @@ namespace CityBlast
                         UI.Place(chk.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(12f, -6f), new Vector2(18f, 18f));
                     }
 
-                    var vLbl = UI.Txt("v", contentHost, past ? "Done" : ("+" + g.coins), 15, past ? C.Hex("#135E24") : C.Ink, true, TextAnchor.MiddleCenter);
+                    string vStr = "+" + g.coins;
+                    if (g.booster != null) { var vb = Boosters.Get(g.booster); vStr += " +" + g.boosterN + " " + (vb != null ? vb.shortName : g.booster); }   // U-146(4) day 3
+                    var vLbl = UI.Txt("v", contentHost, past ? "Done" : vStr, 15, past ? C.Hex("#135E24") : C.Ink, true, TextAnchor.MiddleCenter);
                     vLbl.font = UI.bodyBold; vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
+                    vLbl.resizeTextForBestFit = true; vLbl.resizeTextMinSize = 10; vLbl.resizeTextMaxSize = 15;
                 }
             }
             {
@@ -1962,7 +1970,7 @@ namespace CityBlast
                 }
             }
 
-            // 1d) PIGGY BANK ($1.99 — passive coin savings from cleared levels, no fake discount)
+            // 1d) PIGGY BANK ($2.99, U-146 — passive coin savings from cleared levels, no fake discount)
             {
                 int piggy = SyncPiggyBank();
                 bool canBreak = piggy >= Economy.PiggyMin;

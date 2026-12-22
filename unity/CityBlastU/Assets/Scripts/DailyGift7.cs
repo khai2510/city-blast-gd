@@ -9,9 +9,11 @@ namespace CityBlast
     // every number of this file; may move into Economy.cs as it is
     public static class DailyGiftConfig
     {
-        // coins of day 1..7; day 7 pays a booster instead. 400 + a booster of about 300 = 700 a week, what 7 x 100 paid before
-        public static readonly int[] Coins = { 40, 50, 60, 70, 80, 100, 0 };
+        // coins of day 1..7; day 7 pays a booster instead. U-146(4) (Khai 22/12): day 1 100 (was 40: days 1-6 paid 400, under half
+        // one Play On of 900) and day 3 adds 1 booster to its coins: 460 + two boosters of about 300 a week
+        public static readonly int[] Coins = { 100, 50, 60, 70, 80, 100, 0 };
         public const int LastDayBoosterN = 1;
+        public const int MidBoosterDay = 3, MidBoosterN = 1;   // day 3: coins AND a booster (none unlocked yet: coins only)
         public const int NoBoosterCoins = 300;   // day 7 before any booster is unlocked
         public const int MaxLockDays = 7;        // a clock that was years ahead when a gift was claimed never locks gifts for longer
         public const int ClockTolSec = 60;       // wall clock and boot clock may drift this much between two readings
@@ -90,6 +92,7 @@ namespace CityBlast
         public static Gift Preview(int step, string booster)
         {
             var g = new Gift { step = step, coins = DailyGiftConfig.Coins[step - 1] };
+            if (step == DailyGiftConfig.MidBoosterDay && booster != null) { g.booster = booster; g.boosterN = DailyGiftConfig.MidBoosterN; }
             if (step < DailyGiftConfig.Coins.Length) return g;
             if (booster == null) g.coins += DailyGiftConfig.NoBoosterCoins;
             else { g.booster = booster; g.boosterN = DailyGiftConfig.LastDayBoosterN; }

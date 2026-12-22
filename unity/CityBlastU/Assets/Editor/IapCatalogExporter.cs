@@ -50,7 +50,7 @@ namespace CityBlast.EditorTools
                 new SkuSpec {
                     InternalId = "piggy_bank", StoreSku = BundleId + ".piggybank", UnityProductType = 0,
                     Title = "Piggy Bank", Description = "Break your full Piggy Bank to claim 1,500 to 5,000 saved Coins.",
-                    Usd = 1.99f, ApplePriceTier = 2, Coins = 5000, Notes = "Passive accumulation +150 coins per new level cleared; cap 5,000"
+                    Usd = 2.99f, ApplePriceTier = 3, Coins = 5000, Notes = "Passive accumulation +150 coins per new level cleared; cap 5,000"
                 },
                 new SkuSpec {
                     InternalId = "fail_offer", StoreSku = BundleId + ".failoffer", UnityProductType = 0,
