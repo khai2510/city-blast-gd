@@ -1054,6 +1054,8 @@ const U30 = {
 // on T's axis O1 hid T's x+ z- column at the opening 45° view (occ45 web 2/4; -5.5 still 3/4 with the perspective eye).
 // Web: stand 0 bonds; plan 88.2 (T 100, O 83/89/87); spread 20 avg 92.9 min 88.2; 2-5 TNT on T:x+ <= 1.1 %; 12 on the row first 19.7
 // then the plan 95.6. pierTnt 2 won with 4 TNT (93 %): too easy right after the L36 rest.
+// PREP 151 (23/12, U-211 / m6gate: T + O1-O3 were on bare columns): P.gwall decor walls on every ground storey (T shop glass z+ / x+,
+// O shop z+), physics unchanged; ftip cut to <= 6 words. Open: Unity m6phys 37:T, one TNT at 5/6 height wins 92.7 % (U-210 parked).
 const U37w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
 const U37 = {
   name: 'Office Row', bp: 'U37', slot: 37, tier: 'N', f: 9, kind: 'scene', hero: 'T,O1,O2,O3', heroId: 'U-U37', teaches: '',
@@ -1064,14 +1066,14 @@ const U37 = {
   sf: [],
   pattern: 'ground, concrete, normal: a 64 m concrete office tower with a deep fin grid at the end of a row of three slim office slabs, each lower than the last; two TNT on each column facing the row and the tower knocks the slabs down one after another',
   parts: [
-    { id: 'T', kind: 'g7uPilotis', x: -10.5, z: 3.5, hx: 4.5, hz: 4.5, gh: 8.0, hs: 64.0, ns: 8, gx: 2, gz: 2, pw: 2.0, bg0: 381 },
-    { id: 'O1', kind: 'g7uPilotis', x: -1.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 30.0, ns: 4, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 386 },
-    { id: 'O2', kind: 'g7uPilotis', x: 6.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 391 },
-    { id: 'O3', kind: 'g7uPilotis', x: 13.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 22.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 396 }
+    { id: 'T', kind: 'g7uPilotis', x: -10.5, z: 3.5, hx: 4.5, hz: 4.5, gh: 8.0, hs: 64.0, ns: 8, gx: 2, gz: 2, pw: 2.0, gwall: { shop: ['z+', 'x+'] }, bg0: 381 },
+    { id: 'O1', kind: 'g7uPilotis', x: -1.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 30.0, ns: 4, gx: 2, gz: 2, pw: 1.2, office: 1, gwall: { shop: ['z+'] }, bg0: 386 },
+    { id: 'O2', kind: 'g7uPilotis', x: 6.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, gwall: { shop: ['z+'] }, bg0: 391 },
+    { id: 'O3', kind: 'g7uPilotis', x: 13.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 22.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, gwall: { shop: ['z+'] }, bg0: 396 }
   ],
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Knock the tower into the row!',
-  ftip: 'Tip the tall tower into the row. Let them fall in turn.',
+  ftip: 'Tip the tower into the row.',
   sol: U37w1, solW: [U37w1],
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], other: true, occInfo: 'L37: the x- columns of T hide behind its x+ row (by design: the lesson pair x+ shows)' }
@@ -1109,12 +1111,14 @@ const U38 = {
 // U-200 L39 Block Party (spec unity/levels-gd/U39; REST after the L38 hard; no lesson, "phá đã tay": many buildings, chains; 26 TNT;
 // no blue building, no drums, nothing new). Nine brick apartment blocks 15-25 m on a 3 x 3 city block (two streets each way), every one
 // ON THE GROUND (walled brick ground storey with shop fronts: Khai 22/12 "no four-leg stilts"), flat roofs, brittle brick (many pieces).
-// Each row of three steps down along +x: two TNT on the x+ piers of a row's tall end block and it falls +x onto the next, that one onto
+// Each row of three steps down along +x: one TNT on the x+ piers of a row's tall end block and it falls +x onto the next, that one onto
 // the last (domino). Rows A (z -9), B (0), C (+9); in a row [1] x -9, [2] x 0, [3] x +9. X:x+ floor 0 = the x+ pier row, z descending.
+// Web (PREP 151): stand 0; plan 3 TNT 92.8 (wave 1); spread 20 avg 90.1 min 85.2; wrong 8 on walls 11.7; blind moi 4/4, thuong 1/4,
+// gioi 0/4 (they pile 3-4 per pier on the front row, which falls +z into the empty street); brittle 1 was worse.
 const U39r = (id) => [['tnt', id + ':x+', 0, 1]];
 const U39w1 = U39r('A1').concat(U39r('B1'), U39r('C1'));
-const U39w2 = [].concat(...['A2', 'A3', 'B2', 'B3', 'C2', 'C3'].map(U39r));
-const U39h = (id, x, z, ns, fh, tw, awn, bg, extra) => Object.assign({ id: id, kind: 'g7uBrickHouse', x: x, z: z, hx: 3.0, hz: 3.2, fh: fh, ns: ns, gn: 3, flat: 1, brittle: 0,
+const U39w2 = ['A3', 'B3', 'C3', 'A2', 'B2', 'C2'].map(id => ['tnt', id + ':x+', 0, 0]);   // wave 2 mops up a standing stump (x+ pier [0]; skipped when gone)
+const U39h = (id, x, z, ns, fh, tw, awn, bg, extra) => Object.assign({ id: id, kind: 'g7uBrickHouse', x: x, z: z, hx: 2.6, hz: 2.9, fh: fh, ns: ns, gn: 3, flat: 1, brittle: 0,
   bg: bg, tw: tw, pc: 0xE6DEC8, awn: awn }, extra || {});
 const U39 = {
   name: 'Block Party', bp: 'U39', slot: 39, tier: 'R', f: 9, kind: 'scene', hero: 'A1,A2,A3,B1,B2,B3,C1,C2,C3', heroId: 'U-U39', teaches: '',
@@ -1125,14 +1129,14 @@ const U39 = {
   parts: [
     U39h('A1', -9.5, -9, 5, 5.0, 0xB85A40, 0x2C8B8A, 421), U39h('A2', 0, -9, 4, 5.0, 0xD8C9A8, 0xC8684A, 422), U39h('A3', 9.5, -9, 4, 4.0, 0x9E4A35, 0xE5B234, 423),
     U39h('B1', -9.5, 0, 5, 4.6, 0xCDBB98, 0xBA342C, 424), U39h('B2', 0, 0, 4, 4.6, 0xB85A40, 0x2C8B8A, 425), U39h('B3', 9.5, 0, 3, 5.0, 0xA7A39A, 0xC8684A, 426),
-    U39h('C1', -9.5, 9, 4, 5.0, 0x9E4A35, 0xE5B234, 427), U39h('C2', 0, 9, 4, 4.6, 0xD8C9A8, 0x2C8B8A, 428), U39h('C3', 9.5, 9, 3, 5.0, 0xB85A40, 0xBA342C, 429)
+    U39h('C1', -9.5, 9, 5, 4.6, 0x9E4A35, 0xE5B234, 427), U39h('C2', 0, 9, 4, 4.6, 0xD8C9A8, 0x2C8B8A, 428), U39h('C3', 9.5, 9, 3, 5.0, 0xB85A40, 0xBA342C, 429)
   ],
   charges: { tnt: 26 }, tntStart: 26,
   tip: '', dud: 'Knock them into each other!',
-  ftip: 'Tip the tall end of a row.',
-  sol: U39w1.concat(U39w2), solW: [U39w1, U39w2],
+  ftip: 'Topple the tallest block first.',
+  sol: U39w1, solW: [U39w1, U39w2],
   pad: { dx: 0, dz: 0, r: 19 },
-  u42: { legs: ['A1', 'B1', 'C1'], other: true, multi: { w1min: 25, w1max: 100 }, occInfo: 'L39 rest: the rows hide each other at some angles (turn the view)' }
+  u42: { legs: ['A1', 'B1', 'C1'], other: true, occInfo: 'L39 rest: the rows hide each other at some angles (turn the view)' }
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
