@@ -849,3 +849,4 @@
 2026-12-23 06:13 | claude | U-206/U-207 | done | loop: [U-206/U-207] build: handoff cho Gemini, notes U-188, DAILY
 2026-12-23 06:29 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-0615.md), trả về cg-pre-20261223-060603-27824-23607
 2026-12-23 06:44 | gemini | - | idle | không có commit code
+2026-12-23 07:05 | claude | U-206/U-209 | done | build: L12 + L27 lên chấm (plan WIN, khung PASS); U-188 + U-207 gỡ (revert), về PREP; MCP cuối lượt ok (CityBlastU, 1 instance)
