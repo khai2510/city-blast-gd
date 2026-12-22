@@ -968,7 +968,11 @@
     var n0 = blocks.length, n = P.n || 4, Lg = P.L || 11.6, cw = Lg/n, gh = P.gh || 6.0, ns = P.ns || 6, sh = P.sh || 5.0, hs = P.hs || 2, hh = P.hh || 4.5;
     var chp = P.chp || 8, pw = P.pw || 1.0, MT = api.mat("brick"), bg0 = P.bg0 || 141, i, j, k, f, cells = [];
     var tw = P.twin || 0, Lp = tw ? Lg + tw/Math.SQRT2 : Lg;
-    Object.keys(WG0).forEach(function(k2){ MEMBERS[k2].density = WG0[k2]*(tw ? TWIN_WG : 1); });
+    Object.keys(WG0).forEach(function(k2){ MEMBERS[k2].density = WG0[k2]*(tw ? (P.wg || TWIN_WG) : 1); });   // P.wg: per-level override (U-188 build: PhysX crush)
+    // P.chpH (U-188 after FAIL test-20261223-0542): the crown cells' hp multiplier (default chp). At chp 8 a crown cell has 560 hp and the
+    // Ball's swing (Game.Ball: CapsuleHit dmg 600, full within 1.3 m of its line, falling off to 0 at 2.6 m) only killed the 1-4 cells right
+    // on its line (Unity: 1 swing 1.4 %); at chpH 4 (280 hp) it kills every crown cell within ~2 m of the line (600 f >= 280: f >= 0.47)
+    var chpH = P.chpH || chp;
     for(i = 0; i < n; i++) for(j = 0; j < n; j++) if(i + j <= n - 1){
       if(tw && i + j === n - 1) cells.push([-i*cw - cw/4, -j*cw - cw/4, i, j, 1]);   // twin: the diagonal cell's inner quarter
       else cells.push([-(i + 0.5)*cw, -(j + 0.5)*cw, i, j, 0]); }
@@ -996,7 +1000,7 @@
       var y = gh, nS = blocks.length;
       function section(y0, h, key, fl, col){ var cs = []; cells.forEach(function(c){ var e = c[4] ? cw/2 : cw;
         var q = mem(key, R(c[0]), y0 + h/2, R(c[1]), e - 0.02, h - 0.02, e - 0.02, fl, c[2], c[3], col);
-        q.hp = q.hp0 = q.hp*chp; cs.push(q); }); return cs; }
+        q.hp = q.hp0 = q.hp*(key === "g7uWgHead" ? chpH : chp); cs.push(q); }); return cs; }
       // the skin of one section (decor on the column under each piece): the two faces cell by cell, the hypotenuse as slanted slabs, the round nose
       // (kq yaw +PI/4 turns a box's long x axis onto the hypotenuse direction (1, 0, -1): the line x + z = -L, from (0, -L) to (-L, 0))
       function skin(cs, y0, h, rows, crown){ var wall = crown ? K9.cream : K9.brick;

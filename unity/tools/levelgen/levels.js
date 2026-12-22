@@ -324,16 +324,21 @@ const U8 = {
 const U9 = {
   name: 'Wedge Tower', bp: 'U9', slot: 9, tier: 'R', f: 9, kind: 'scene', hero: 'W,A,B', heroId: 'U-U9', teaches: 'ball',
   target: 0.85, yaw: 0, d: 1,
-  base: { W: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+  // U-188 after FAIL test-20261223-0542 (m6phys 9:S:W SLIDE / WRONGSIDE 3/3, 'W flat share 0.11 v 2.5'): W shoveAll (Unity only, as
+  // L17/L19/L20/L26/L30): the tip kick is handed to the whole tower as a spin about the far pier line (Sim.Shove, shoveMode 2) instead of
+  // pushing the podium decks (11 % of the body) out from under it. The web never reads shoveAll.
+  base: { W: { preset: 'stiff-tip', n: 1, shove: 2.5, shoveAll: 1, pierTnt: 4 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
   pattern: 'ground, brick, many bombs, rest: a tall brick wedge on a corner plot, the nose to the camera, a heavy crown with a dome; U-188: twin halves with a see-through slot, centred on the podium; four TNT on a mid pier of one face and it falls on the house on that side',
   parts: [
     // U-188 (Khai 22/12): twin = the other half (the same wedge turned 180 deg), a 2.2 m see-through slot between the two backs (g7u.js U9);
     // the scene moved (+2, +2) so the back half stays inside the 17.7 m target circle; podium piers 1.0 -> 1.2 m (web wrong lesson 92.6 -> 11.6 %)
-    { id: 'W', kind: 'g7uWedge', x: 0, z: 4, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141, twin: 2.2, bgB: 145, pw: 1.2 },
+    { id: 'W', kind: 'g7uWedge', x: 0, z: 4, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141, twin: 2.2, bgB: 145, pw: 1.2, wg: 0.35, chpH: 4 },
+    // wg 0.35 (U-188 build, 25330f09): the shafts lighter (pier load 1.43e6 -> 1.0e6 N, a third of PhysX crushN): 1 TNT / houses-only no
+    // longer crushed a pier. chpH 4 (after FAIL 0542): crown cells 560 -> 280 hp so one Ball swing breaks a pocket of the crown (it was 1.4 %)
     { id: 'A', kind: 'g7uBrickHouse', x: 8.5, z: -1.5, hx: 3.5, hz: 3.5, fh: 5.5, ns: 2, bg: 143, awn: 0x2F5E8E },
-    { id: 'B', kind: 'g7uBrickHouse', x: -5.5, z: 11, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }
+    { id: 'B', kind: 'g7uBrickHouse', x: -5.5, z: 12.2, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }   // z 11 -> 12.2 (U-188 build: B's rubble crushed the z+ mid pier, houses-only won 5/8)
   ],
   charges: { tnt: 20 }, tntStart: 20,
   tip: '', dud: 'Not yet. Drop the tower on a house!',
