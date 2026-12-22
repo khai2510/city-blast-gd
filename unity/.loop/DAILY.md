@@ -770,3 +770,4 @@
 2026-12-22 13:42 | claude |  | done | unity: handoff U-185/U-186 cho Gemini, QUEUE awaiting test, NEEDS_REVIEW ngưỡng keepBig
 2026-12-22 17:06 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-1644.md), trả về cg-pre-20261222-132116-27824-17728
 2026-12-22 17:21 | gemini | U-145, U-117d | done | unity: [U-145, U-117d] art: kiểm Unity + sửa dòng Daily Gift trong CoinShortage + c�
+2026-12-22 17:27 | claude | 992e8b17 | test PASS | U-145 + U-117d art: iap OK 347, luồng thiếu xu Shop/GetMore đúng, CLEARED! mượt; mcp cuối lượt ok
