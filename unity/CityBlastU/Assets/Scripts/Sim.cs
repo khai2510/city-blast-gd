@@ -105,11 +105,13 @@ namespace CityBlast
         public static float landShatterDrop = 2f;   // ... or a panel that has dropped this far and slams onto the pile (roofs resting on rubble above 2 m)
         public int landShatters;                  // U-78 diagnostics: panels broken by landShatter since Build
         // U-185 (Khai 22/12): small rubble does not count for OOPS. A protected building's damage counts only once a big body
-        // (longest side >= keepBigEdge, not a protected piece) has hit it at >= keepHitVel m/s relative speed, or a protected
+        // (longest side >= keepBigEdge, a fragment also >= keepFragMass kg, not a protected piece) has hit it at >= keepHitVel m/s relative speed, or a protected
         // building that was already hit by a big one. Before that, pieces knocked down / moved by small rubble are not "hurt".
         // keepSmallRubble = false: every hurt piece counts (before U-185).
         public static bool keepSmallRubble = true;
         public static float keepBigEdge = 1.2f, keepHitVel = 0.3f;
+        public static float keepBlastF = 0.05f;    // a charge whose push falloff on a protected piece is above this marks its building
+        public static float keepFragMass = 1200f;   // U-185 build 22/12: L15 fragments 200-1500 kg (median 480), whole members >= 3770 kg
         bool[] keepHit = new bool[0];
         readonly Dictionary<Rigidbody, Member> byRb = new Dictionary<Rigidbody, Member>();   // rigidbody -> member / fragment
         public int fragCap = 4;          // U-78: max physics fragments per broken member (4 = web; 8 = finer pieces, A/B against Debris chips)
@@ -923,6 +925,12 @@ namespace CityBlast
             if (u.sqrMagnitude < 1e-8f) u = Vector3.up;
             u.Normalize();
             float f = (1 - d / R) * (1 - d / R);
+            // U-185 (FAIL 16:44): a charge in range pushes the protected building itself: that is a direct hit, it counts
+            if (o.keep && live && f > keepBlastF && o.kg >= 0 && o.kg < keepHit.Length && !keepHit[o.kg])
+            {
+                keepHit[o.kg] = true;
+                if (keepHitLog.Count < 200) keepHitLog.Add("t" + F(gameT, "0.00") + " kg" + o.kg + " by blast d " + F(d, "0.00") + " f " + F(f, "0.00"));
+            }
             var ul = Quaternion.Inverse(o.Q) * u;
             float area = 4f * (o.half.y * o.half.z * Mathf.Abs(ul.x) + o.half.x * o.half.z * Mathf.Abs(ul.y) + o.half.x * o.half.y * Mathf.Abs(ul.z));
             o.rb.AddForceAtPosition(u * (I0 * f * area), cp, ForceMode.Impulse);
@@ -1089,8 +1097,16 @@ namespace CityBlast
             if (!byRb.TryGetValue(orb, out o) || o.anchor) return;
             if (c.relativeVelocity.sqrMagnitude < keepHitVel * keepHitVel) return;
             if (o.keep) { if (o.kg >= 0 && o.kg != m.kg && o.kg < keepHit.Length && keepHit[o.kg]) keepHit[m.kg] = true; return; }   // pushed by a building that was hit
-            if (2f * Mathf.Max(o.half.x, Mathf.Max(o.half.y, o.half.z)) >= keepBigEdge) keepHit[m.kg] = true;
+            // a fragment (Fragment(): <= 4 pieces, so even a wall's pieces are 1.5-3.6 m long) is rubble unless it is heavy
+            if (o.frag && o.mass < keepFragMass) return;
+            if (2f * Mathf.Max(o.half.x, Mathf.Max(o.half.y, o.half.z)) >= keepBigEdge)
+            {
+                keepHit[m.kg] = true;
+                if (keepHitLog.Count < 200) keepHitLog.Add("t" + F(gameT, "0.00") + " kg" + m.kg + " by " + (o.d != null ? o.d.bid + "/" + o.d.key : "?") + (o.frag ? " frag" : "") + (o.prop ? " prop" : "")
+                    + " edge " + F(2f * Mathf.Max(o.half.x, Mathf.Max(o.half.y, o.half.z)), "0.00") + " kg " + F(o.mass, "0") + " v " + F(c.relativeVelocity.magnitude, "0.00"));
+            }
         }
+        public static readonly List<string> keepHitLog = new List<string>();   // U-185 diagnostics: what marked a protected building (cleared by hand)
 
         public int MovingCount()
         {
