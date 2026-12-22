@@ -2396,3 +2396,18 @@
   → Trên web nêm **không** mong manh. Báo cáo người chơi (1 TNT chân mũi → 100 %, chỉ nổ 2 nhà → 99.8 %) là chuyện **vật lý Unity**: lượt build cần dò trên Unity trước khi sửa màn
   (đứng yên lâu hơn 8 s có tự nghiêng không? 1 TNT mũi: trụ nào chết, có phải luật tip `n 1` của nhóm W bắn do trụ chết vì va chạm/crush chứ không phải TNT? bond thân/vương miện có gãy dây chuyền?).
   Dò ra nguyên nhân rồi mới chọn: tăng hp trụ mũi (thẻ `hpK` như U-98) hay sửa luật/kết cấu.
+
+## 2026-12-22 PREP (143, tiếp): U-146 bốn chỗ giá (code xong, chưa compile)
+- U-188 cần Unity (xem trên) nên làm tiếp U-146 (Khai duyệt (1)–(4), Piggy $2.99). Phần "UX vòng 7" (rương 2 dòng lặp, rương thêm booster) còn proposed → không làm.
+- **Đổi (`1b2a037d`):**
+  1. `Overlays.Lose` bước 1: có quảng cáo (`levelN >= RewardedFromLevel && RewardedAvailable`) → **FREE +N TNT** là nút xanh chính (y −24); đủ xu thì thêm nút phụ vàng nhỏ **"Play On 🪙900"** 220×40 ở y −86 (`rbWrap` 128 cao), `lc.rescue` = nút phụ. Không có quảng cáo → Play On xanh chính như cũ. Bước 2 (Play On sau TRY AGAIN) không đổi.
+  2. `Overlays.Cleared`: `x2Pay = totalCoins + chestPay` — nút 2x nhãn "+120 More" khi rương mở ở lượt thắng này, cộng/track/bay xu `x2Pay`; số lớn `cn` vẫn là xu thắng ×2.
+  3. `Iap.Piggy.usd` 1.99 → **2.99**; `IapCatalogExporter` Piggy Usd 2.99, ApplePriceTier 3 (cần xuất lại catalog/ASC khi lên store).
+  4. `DailyGiftConfig.Coins[0]` 40 → **100**; `MidBoosterDay 3`: ngày 3 trả 60 xu **và** 1 booster (`PickDailyBooster`, chưa mở booster nào → chỉ xu). Ô ngày 3 ghi "+60 +1 Ball" (best fit 10–15); `DailyRewardLabel` ra "+60 Coins +1 Ball". Claim cũ đã cộng cả xu lẫn booster nên không đổi.
+### Kế hoạch kiểm U-146 (lượt build)
+1. Compile 0 lỗi (C# 6: không dùng gì mới).
+2. Thua ở level ≥ `RewardedFromLevel`, xu ≥ 900: thấy FREE +3 TNT xanh trên, "Play On 900" vàng nhỏ dưới, không chồng banner Special Offer; bấm từng nút đều chơi tiếp đúng (+TNT, trừ 900 chỉ ở nút phụ). Xu < 900: chỉ FREE. Tắt quảng cáo (mock không sẵn) + xu ≥ 900: Play On xanh chính như cũ.
+3. Thắng level mở rương (L5, L10…) lần đầu: nút 2x ghi "+120 More" (Normal), xem xong ví +120, toast "+120 Bonus Coins!". Level không mở rương: "+20 More" như cũ.
+4. Shop: Piggy hiện $2.99 (Sandbox).
+5. Quà ngày: save mới → ô ngày 1 "+100", ngày 3 "+60 +1 Ball" khi đã mở Ball (L9+), claim ngày 3 cộng 60 xu + 1 Ball.
+- **Nhắn Gemini (handoff, phần nhìn):** nút phụ Play On (sprite/cỡ), icon ô ngày 3 (đang là xu, nên ghép xu + booster), popup nhận quà ngày 3 (số lớn chỉ "+60", nên thêm dòng "+1 Ball").
