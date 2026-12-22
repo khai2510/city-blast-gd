@@ -2193,8 +2193,8 @@ namespace CityBlast
             else
             {
                 bool affordBun = Save.D.coins >= bunCost;
-                // U-145 / U-196(2): Keep price pure white (colorblind-safe); softly dim button & show clear "Need N" below when short
-                var bbt = UI.Btn("buyBun", bin, "ui-btn-gold-rect", null, 0, () =>
+                // U-145 / U-196(2) (UX v9): Unified muted slate-blue coin button + pure white price + "Need N" pill when short (distinct from green affordable & grey locked)
+                var bbt = UI.Btn("buyBun", bin, affordBun ? "ui-btn-gold-rect" : "ui-btn-teal-rect", null, 0, () =>
                 {
                     if (Save.D.coins < bunCost)
                     {
@@ -2210,24 +2210,23 @@ namespace CityBlast
                 });
                 UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), affordBun ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, affordBun ? 50 : 42), new Vector2(1, 0.5f));
                 if (!affordBun && bbt.targetGraphic is UnityEngine.UI.Image bbtBg)
-                    bbtBg.color = new Color(0.80f, 0.80f, 0.83f, 1f);
+                    bbtBg.color = new Color(0.58f, 0.60f, 0.82f, 1f);
                 var bbh = UI.Node("c", bbt.transform); UI.Stretch(bbh, 8f, affordBun ? 8f : 6f, 8f, 4f);
                 var bbl = bbh.gameObject.AddComponent<HorizontalLayoutGroup>();
                 bbl.spacing = 5f; bbl.childAlignment = TextAnchor.MiddleCenter;
                 bbl.childControlWidth = true; bbl.childControlHeight = false; bbl.childForceExpandWidth = false; bbl.childForceExpandHeight = false;
                 var bci = UI.Img("ci", bbh, "ic-coin-gold"); bci.type = UnityEngine.UI.Image.Type.Simple; bci.preserveAspect = true; bci.raycastTarget = false;
                 var bciLe = bci.gameObject.AddComponent<LayoutElement>(); bciLe.preferredWidth = affordBun ? 22f : 20f; bciLe.preferredHeight = affordBun ? 22f : 20f;
-                var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), affordBun ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#7D3B03") : C.Hex("#473524"), 2.2f); bct.font = UI.bodyBold;
+                var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), affordBun ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#7D3B03") : C.Hex("#1E3148"), 2.2f); bct.font = UI.bodyBold;
                 bct.resizeTextForBestFit = true; bct.resizeTextMinSize = 13; bct.resizeTextMaxSize = affordBun ? 19 : 18;
                 bct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bct.rectTransform.sizeDelta = new Vector2(54, 26);
                 if (!affordBun)
                 {
                     int needBun = Mathf.Max(1, bunCost - Save.D.coins);
-                    var needPill = UI.Img("needPill", bin, "ui-pill-cream");
+                    var needPill = UI.Img("needPill", bin, "ui-pill-ice");
                     needPill.raycastTarget = false;
-                    needPill.color = new Color(0.96f, 0.90f, 0.78f, 1f);
                     UI.Place(needPill.rectTransform, new Vector2(1, 0.5f), new Vector2(0f, -24f), new Vector2(104f, 18f), new Vector2(1, 0.5f));
-                    var nt = UI.Txt("t", needPill.transform, "Need " + needBun.ToString("N0"), 11, C.Hex("#6B3706"), true, TextAnchor.MiddleCenter);
+                    var nt = UI.Txt("t", needPill.transform, "Need " + needBun.ToString("N0"), 11, C.Hex("#2F466B"), true, TextAnchor.MiddleCenter);
                     nt.font = UI.bodyBold; nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 9; nt.resizeTextMaxSize = 11;
                     UI.Stretch(nt.rectTransform, 4f, 1f, 4f, 1f);
                 }
@@ -2280,8 +2279,8 @@ namespace CityBlast
                 if (!isUnlocked) { ShopLockButton(right, def.unlockAt); continue; }   // U-129a: not sold before its level (buying one used to open it early)
 
                 bool afford = Save.D.coins >= def.packCost;
-                // U-145 / U-196(2): Keep price pure white (colorblind-safe); softly dim button & show clear "Need N" below when short
-                var bt = UI.Btn("buy", right, "ui-btn-green-rect", null, 0, () =>
+                // U-145 / U-196(2) (UX v9): Unified muted slate-blue coin button + pure white price + "Need N" pill when short (matches Booster Bundle & GetMore)
+                var bt = UI.Btn("buy", right, afford ? "ui-btn-green-rect" : "ui-btn-teal-rect", null, 0, () =>
                 {
                     if (Save.D.coins < def.packCost)
                     {
@@ -2298,14 +2297,14 @@ namespace CityBlast
                 });
                 UI.Place((RectTransform)bt.transform, new Vector2(0.5f, 0.5f), afford ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, afford ? 50 : 42));
                 if (!afford && bt.targetGraphic is UnityEngine.UI.Image btBg)
-                    btBg.color = new Color(0.76f, 0.80f, 0.85f, 1f);
+                    btBg.color = new Color(0.58f, 0.60f, 0.82f, 1f);
                 var bh = UI.Node("c", bt.transform); UI.Stretch(bh, 8f, afford ? 8f : 6f, 8f, 4f);
                 var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
                 hlg.spacing = 5f; hlg.childAlignment = TextAnchor.MiddleCenter;
                 hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
                 var ci = UI.Img("ci", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
                 var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = afford ? 22f : 20f; ciLe.preferredHeight = afford ? 22f : 20f;
-                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), afford ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#135E24") : C.Hex("#2B3B52"), 2.2f); ct.font = UI.bodyBold;
+                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), afford ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#135E24") : C.Hex("#1E3148"), 2.2f); ct.font = UI.bodyBold;
                 ct.resizeTextForBestFit = true; ct.resizeTextMinSize = 13; ct.resizeTextMaxSize = afford ? 19 : 18;
                 ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(54, 26);
                 if (!afford)
