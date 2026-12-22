@@ -2281,3 +2281,8 @@
 - `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261222-045704-27824-13902` (`Already up to date`).
 - QUEUE ở `ws-unity` (`f87e60d4`): không có dòng Claude nào `ready` hay FAIL. `U-182` vẫn `proposed` chờ Khai; `U-183` mới là của Gemini. Lỗi `%` kẹt ở L10 (PREP 129) vẫn chưa có mã U. Không sửa file game nào.
 - Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
+
+## 2026-12-22 PREP (134): không có việc `ready`
+- `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261222-045704-27824-13902` (đã gộp ở PREP 131).
+- QUEUE ở `ws-unity` (`0143e4ef`): không có dòng Claude nào `ready` hay FAIL. Lỗi `%` kẹt ở L10 (PREP 129) vẫn chưa có mã U. Không sửa file game nào.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
