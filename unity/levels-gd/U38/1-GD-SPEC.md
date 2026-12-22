@@ -80,3 +80,14 @@ Lần thử trước khi chốt: x− = 2 cột thép + 1 tấm thép → 3 TNT 
 - Bot mù web: `moi` 0/4 (rải đều, không dồn) — đúng bài học nhưng có thể quá khó cho người mới; Unity + tester quyết. Quá khó → trụ 4 → 3 quả (`ptnt`), quá dễ → 5.
 - Unity: chồng ×4 = 1 vụ `Sim.Blast(…, 4)` dmg ×4 (≥ 3.6 per cần) → gãy; ×3 dmg ×3 < 3.6 → không gãy (đúng ý). Khung thép hp 8 TNT: chồng trần 6 → **một** chồng không gãy nổi khung, hai chồng ×4 thì gãy.
 - `Sim.MatK` (booster) coi thép = 0: Ball/Strike không phá khung thép — hợp bài.
+
+## 9. Bản v2 (PREP 150, 23/12) — sau lượt build 00:30 "quá dễ" (mù Unity 11/12, T đổ +x quét cả H lẫn K)
+| Đổi | Cũ → mới | Lý do |
+|---|---|---|
+| K | (6, −11) → (5, −12) sau khi dời cả cảnh; khe K–dải đổ của T **6 → 11.5 m** | T đổ +x không còn với tới K: K phải có bom riêng |
+| Cả cảnh | dời (+2, +4.5): T (−7, 7.5), H (7.5, 7.5), K (5, −12); pad (0, 0) r 18 | mọi khối tính điểm ≤ 17.7 m tính từ gốc (`check.js` farT 17.3) |
+| Khung thép | `ftnt` 8 → **11** | Unity: 8 TNT ở khung làm T ngả +x và thắng 2/3 |
+| Tầng trệt H / K | 4 cột trần → **tường + mặt kính cửa hàng** (`P.gwall`, trang trí trên cột như L5/L24; H kính z+ và x+, K kính z+) | U-211 (Khai 22/12); m6gate: H/K không còn là cột trần |
+| ftip / dud | → "Steel holds. Pile TNT on concrete." / "Steel holds. Find what breaks!" | ≤ 6 từ (U-213/U-216) |
+
+Số web v2 (`/tmp/game-u38e.html`): đứng yên 0 bond, trôi 0.007 m; lời giải **98.2 %** (T 100, H 91, K 94); spread 20 TB 98.0 min 86.8; trụ ×3 = 0, ×4 = **72.1** (T + H, K đứng → thua đợt 1); thép 4/6/8/10 = 0, 11 = 61.7 (đổ −x); rải 2 ở mỗi mặt T = 0; K:z+ 2 + 2 = 15.2 (K ngã lên H); trụ rồi K = 72.1 → 99.4. Bot mù web 4/vai: moi 0/4, thuong 4/4 (26 TNT, không thắng đợt 1), gioi 4/4 (22 TNT, đợt 1: 0). m6gate L38: không cột trần, 0 khối rời/treo, lệch 0.62, chữ ok.

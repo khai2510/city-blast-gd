@@ -507,10 +507,11 @@
   V5_PARTS.g7uBrickHouse = function(P){
     var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0, fh = P.fh || 5.0, ns = P.ns || 2;
     addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    // U-200 (L39): P.gn = piers per side on the ground storey only (3: a mid pier on every face, so a TNT on a wall's middle hits a pier)
     // U-83 (L12): P.open = an open ground storey (4 piers, no panels: a bell pavilion), P.bell = a bronze bell (decor) under its deck,
     // P.rc / P.rcD = roof colours, P.tw = wall colour (defaults = the old house)
     var sts = [];
-    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:P.nx || 2, nz:P.nz || 2, pw:P.pw || 0.9, mw:0.7, fl:f, split:P.split, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:P.tp || K4.brickD, td:P.tp || K4.brickD, tw:P.tw || K4.brick });
+    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:(f === 0 && P.gn) || P.nx || 2, nz:(f === 0 && P.gn) || P.nz || 2, pw:P.pw || 0.9, mw:0.7, fl:f, split:P.split, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:P.tp || K4.brickD, td:P.tp || K4.brickD, tw:P.tw || K4.brick });
       if(P.bell && f === 0 && st.decks.length){ var dk0 = st.decks[0];
         kd(dk0, "icyl", 0x5C3A22, 0, y + fh - 0.9, 0, 0.3, 1.0, 0.3); kd(dk0, "cone", 0x8C6A30, 0, y + fh - 2.2, 0, 2.0, 2.0, 2.0);
         kd(dk0, "icyl", 0xC49A3E, 0, y + fh - 3.25, 0, 2.2, 0.2, 2.2); }
@@ -1221,6 +1222,7 @@
     if(P.curt) curtLobby(g, sx, sz, gh);
     if(P.civic) civicGround(g, sx, sz, gh, P);   // U-83 L24: walled z+ / z- / x+ ground faces (decor), the dark recessed lobby behind the bare x- row, the stone steps S
     if(P.office) officeLobby(g, sx, sz, gh);
+    if(P.gwall) groundWall(g, KP, gh, P.gwall);   // U-200 / U-211: walled ground storey (decor on the columns)
     var y = gh, secs = [];
     for(k = 0; k < ns; k++){ var cs = [];
       for(var i = 0; i < nxc; i++) for(var j = 0; j < nzc; j++){ var q = mem("g7uPtCore", (i - (nxc - 1)/2)*cx, y + sh/2, (j - (nzc - 1)/2)*cz, cx - 0.02, sh - 0.02, cz - 0.02, 1 + k, null, null, KP.body);
@@ -1413,6 +1415,28 @@
   function officeLobby(g, sx, sz, gh){ var d = H.near(g.decks, 0, 0), hh = gh - 1.05;
     kd(d, "box", K24o.lobby, 0, hh/2, 0, sx - 2.4, hh, sz - 2.4); kd(d, "box", K24o.lite, 0, hh - 0.05, 0, sx - 2.2, 0.15, sz - 2.2);
     g.piers.forEach(function(p){ kd(p, "box", K24o.colD, p.spawn.x, 0.25, p.spawn.z, 2*p.half[0] + 0.2, 0.5, 2*p.half[2] + 0.2); }); }
+  // U-200 / U-211 (Khai 22/12: no four-leg stilts from L7): P.gwall closes the ground storey of a g7uPilotis building with DECOR walls
+  // between its columns (as L5's skinOpen / L24's civicGround: each half panel rides on its column, so the physics is the column grid's,
+  // a blast on a wall still hits the column behind it). Faces in P.gwall.shop (default ["z+"]) are glass shop fronts (a dark pane, mullions,
+  // a knee band), the others plain concrete walls with a plinth and a reveal under the deck.
+  function groundWall(g, KP, gh, o){
+    var hh = gh - 1.05, shop = (o && o.shop) || ["z+"], P = g.piers, e2 = 0.05;
+    var xs = P.map(function(p){ return p.spawn.x; }), zs = P.map(function(p){ return p.spawn.z; });
+    [["z+", Math.max.apply(null, zs), 1], ["z-", Math.min.apply(null, zs), -1], ["x+", Math.max.apply(null, xs), 1], ["x-", Math.min.apply(null, xs), -1]].forEach(function(f){
+      var ax = f[0].charAt(0) === "z", line = P.filter(function(p){ return Math.abs((ax ? p.spawn.z : p.spawn.x) - f[1]) < 0.01; })
+        .sort(function(a, b){ return ax ? a.spawn.x - b.spawn.x : a.spawn.z - b.spawn.z; }), gl = shop.indexOf(f[0]) >= 0;
+      for(var i = 0; i + 1 < line.length; i++){ var a = line[i], b = line[i + 1], ha = ax ? a.half[2] : a.half[0];
+        var u0 = ax ? a.spawn.x + a.half[0] : a.spawn.z + a.half[2], u1 = ax ? b.spawn.x - b.half[0] : b.spawn.z - b.half[2], um = (u0 + u1)/2;
+        var w = f[1] + f[2]*(ha - 0.2);
+        [[a, u0, um], [b, um, u1]].forEach(function(q){ var c = (q[1] + q[2])/2, L = q[2] - q[1] - 0.02, h = q[0];
+          var B = function(col, wo, y, hy, t){ kd(h, "box", col, ax ? c : w + f[2]*wo, y, ax ? w + f[2]*wo : c, ax ? L : t, hy, ax ? t : L); };
+          if(gl){ B(KP.colD, 0, 0.35, 0.7, 0.4);                                                                   // knee band
+            B(KP.glass, 0.1, (0.7 + hh)/2, hh - 0.7, 0.08);                                                       // the shop pane
+            var n = Math.max(2, Math.round(L/1.3));
+            for(var m = 1; m < n; m++){ var u = q[1] + m*L/n; kd(h, "ibox", KP.colT, ax ? u : w + f[2]*0.16, (0.7 + hh)/2, ax ? w + f[2]*0.16 : u, ax ? 0.08 : 0.06, hh - 0.7, ax ? 0.06 : 0.08); }
+            B(KP.colT, 0.12, hh - 0.25, 0.5, 0.2); }                                                               // the fascia over the pane
+          else { B(KP.colT, 0, hh/2, hh, 0.4); B(KP.colD, 0.21 + e2, hh - 0.4, 0.3, 0.06); B(KP.colD, 0.21 + e2, 0.35, 0.7, 0.06); } }); } });
+  }
   // the cornice: a thick dark band round the roof (hc high, 0.8 m out), a roof slab, a plant box and two vents (decor on the top core)
   function civicCrown(rf, y, sx, sz, hc, K){ var top = H.near(rf, 0, 0);
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], h = H.near(rf, f[0]*sx/2, f[1]*sz/2);

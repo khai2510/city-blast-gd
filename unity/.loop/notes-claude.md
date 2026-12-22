@@ -2508,3 +2508,82 @@
 - **Quá dễ:** mù 11/12 (moi 4/4 với 11 TNT nhỏ giọt), hp×1.3 vẫn 12/12. Chồng ×4 ở trụ thắng đợt 1 (web 72 %); 8 TNT thép: T ngả **+x** (web −x) và thắng 2/3.
 - H/K tầng trệt 4 cột trần (trái U-211). Không sửa trong lượt (cần dựng lại web). Kế hoạch PREP sau: xem `reports/build-20261223-u200-L38.md` §"Không sửa".
 - Bench: `play.cs` + mode `C<n>` (TNT chồng ở plan[0] trên block 2) / `K<n>` (mặt x− block 1) — chỉ chạy tạm ở /tmp, chưa đưa vào tools/bench.
+
+## 2026-12-23 PREP (149): U-216 cổng M6 (offline xong; phần vật lý cần Unity) + L39 WIP
+- Gộp `cg-good-20261223-001214-27824-1312` (không gộp ws-unity: `a552d4b1` U-200/L38 đang chờ chấm). Việc ready: U-216 ("làm ngay sau U-203, trước U-200 tiếp"); U-188/206–209/212 bỏ qua (L1–36, Khai đang sửa ở cb-khai).
+- **Đổi (`47e49997`):**
+  1. `unity/tools/m6gate.py` (mới, Python, không cần Unity): mỗi `Resources/Levels/L*.json` → (a) **cột trần**: tầng chạm đất ≤ 8 khối và < 30 % chu vi có tường ở tầng trệt (tấm mỏng khối hoặc decor box/ibox); luật U-211 cửa sổ 5 màn từ L7 ≤ 1 màn toà chính như vậy; (b) khối **rời** (không gì đỡ, không bond) / **treo** (có bond); (c) **lệch** bố cục (trọng tâm toà phụ so với toà chính / bán kính cảnh, ⚠ > 0.7); (d) **chữ**: mọi `UI.Toast(...)` + hint/ftip > 6 từ. Exit 1 khi màn ≥ 37 vi phạm (cột trần / khối rời). `--md` ghi bảng.
+  2. `unity/tools/bench/m6phys.cs` (MCP execute_code, giống `hang.cs`): job `lv:S[:bid]` — ở Plan cho mọi khối tầng trệt phía +x (40 % ngoài) của toà nặng nhất `FailMember("blast")`, xem 8 s: `SLIDE` (dịch > 1.5 m trước khi nghiêng 10°) / `WRONGSIDE` (đổ về −x) / `OK`; job `lv:T[:bid][:n]` — n TNT mặt +x khối gần 5/6 cao, BLAST, `lowKeep` % khối lượng 2/3 dưới còn đứng.
+  3. `TESTER.md` §7: tester chạy m6gate mỗi lượt đụng level/chữ; m6phys khi đổi Sim.cs hoặc toà mới.
+- **Hiện trạng (m6gate, chưa sửa màn):** toà chính trên cột trần: L1, L21, L22, L23, L25, L26, L27, L28, L29, L32, L37 (T + O1–O3) → từ L21 tới L29 vi phạm liên tục (đưa vào phần rà L7–36 của U-211). Khối rời: 0 ở mọi màn. Toast > 6 từ: 2 (`Screens.cs:2208` bundle, `Store.cs:257`); ftip > 6 từ: gần hết L1–38 (chờ U-213). L38 T (khung thép + trụ) độ phủ 41 % → không tính cột trần.
+- **L39 WIP (`4b54be53`)**: slot 39 `levels.js` + `g7uBrickHouse P.gn` (từ PREP trước, chưa commit). Chưa build web / check / xuất JSON / phiếu U39. ftip/dud rút ≤ 6 từ.
+### Kế hoạch kiểm U-216 (lượt build)
+1. Không đổi code game → không cần compile lại vì U-216; chạy `python3 -I unity/tools/m6gate.py --md unity/.loop/reports/<report>-m6gate.md`, so bảng với ghi chú trên.
+2. Unity Play, backup save, ghi `/tmp/cbm/m6phys-jobs.txt` = `5:S 21:S 29:S 37:S 38:S 14:T 21:T 28:T 37:T\n`, chạy `m6phys.cs`, đợi DONE. Kỳ vọng: S ở toà 4 chân (L21/L29/L37) nghiêng/đổ về +x, không SLIDE; nếu `NOSIDE` → nới 0.6 hx; nếu SLIDE nhiều ở toà cột trần → ghi U-216 kết quả + đề xuất (không sửa Sim).
+3. Bảng S/T 36 màn cho QUEUE "chạy trên L1–36 ra bảng hiện trạng": chạy `1:S … 36:S` (≈ 12 s/màn) và `1:T … 36:T`; ghi vào report, không sửa màn.
+4. Nếu Unity build lỗi vì `m6phys.cs`: không thể (ngoài Assets).
+- Lượt PREP sau: L39 (build web, check/spread, xuất JSON, phiếu), rồi U-217.
+
+## 2026-12-23 PREP (150): U-200 L38 Braced Tower v2 (web dựng lại + JSON xuất, chưa vào Unity)
+- Gộp `cg-good-20261223-002712-27824-17476` (STATE `commit_awaiting_verdict: none`; xung đột chỉ ở notes này, giữ cả hai phần). Việc chọn: U-200 (QUEUE: "PREP sau dựng lại L38 … trước khi làm L39"); U-216 phần offline đã xong ở PREP 149.
+- **Đổi (`fcd6bb09`):** `g7u.js` thêm `groundWall` + cờ `P.gwall` cho `g7uPilotis` (tường/kính cửa hàng TRANG TRÍ trên cột, vật lý không đổi); `levels.js` U38: K khe 6 → 11.5 m khỏi dải đổ của T, cả cảnh dời (+2, +4.5) (T (−7, 7.5), H (7.5, 7.5), K (5, −12), pad r 18), `ftnt` 8 → 11, H/K `gwall`, ftip/dud ≤ 6 từ; `L38.json` xuất lại (76 khối, 140 bond, 817 decor; meta giữ nguyên guid). Phiếu `levels-gd/U38/1-GD-SPEC.md` §9.
+- Web: đứng yên 0; lời giải 98.2; spread 20 TB 98.0 min 86.8; trụ ×4 = 72.1 (K đứng → không thắng đợt 1); thép 10 = 0, 11 = 61.7 (−x); mù web moi 0/4, thuong 4/4 (26 TNT), gioi 4/4 (22). m6gate L38 sạch.
+### Kế hoạch kiểm U-200/L38 v2 (lượt build)
+1. refresh_unity(force) + restart Play (level cache). Console sạch. L38 mở được.
+2. Đứng yên 10 s: 0 bond gãy (K/H tường chỉ là decor: không đổi vật lý).
+3. Lời giải (4 trụ + 2 + 2 K:x+) ≥ 10 lượt: ≥ 9/10 thắng, TB ≥ 88. `play.cs` mode `C4` (chồng ×4 ở trụ, không K): **không được thắng đợt 1** — T + H ~72 %, K phải còn đứng (bản cũ K bị quét). Nếu K vẫn đổ do mảnh văng → ghi khoảng cách, đề xuất K z thêm −2 (farT sẽ vượt 17.7 → phải thu T hs).
+4. `K8` (8 TNT khung thép): T không đổ (ftnt 11). `K11`: T đổ −x, không thắng.
+5. Khung Plan Phone 1080×1920: cảnh đã dời (+2, +4.5) web = Unity (+2, −4.5); ghi x/y min–max, ngưỡng 0.05–0.95 / 0.10–0.90. Ảnh Plan: tầng trệt H/K phải đọc là tường + kính, không còn 4 chân.
+6. Chơi mù 10 lượt 3 vai (TESTER.md): đích Khó 3–5/10. Nếu vẫn ≥ 9/10 (moi nhỏ giọt): ghi số, KHÔNG bớt bom; hướng tiếp: K pierTnt 2 → 3 (phiếu §8).
+7. `python3 -I unity/tools/m6gate.py` → L38 không cột trần.
+- Lượt PREP sau: L39 Block Party (build web, check/spread, xuất JSON, phiếu U39), rồi U-217.
+
+## 2026-12-23 PREP (151): U-200 L39 Block Party (web + JSON) + L37 tầng trệt có tường (U-211)
+- **Không gộp gì:** STATE `commit_awaiting_verdict: 81671acf` (L38 v3 + U-216) và `last_good_tag` (`cg-good-20261223-002712…`) đã có trong wt. Phần còn mở của L38 (a) chồng ở mặt thép xô tháp, (b) S trượt 6.2 m **chưa làm**: cùng dòng `U38` mà 81671acf sửa (K pierTnt 3, ftnt 14) → làm sau khi 81671acf có kết quả chấm, trên bản v3.
+- **Đổi (`b85f81d7`):**
+  1. L37: `gwall` (tường/kính TRANG TRÍ trên cột, vật lý không đổi) cho T (`shop z+, x+`) và O1–O3 (`shop z+`); ftip → "Tip the tower into the row." (6 từ). Web lời giải vẫn 88.2, đứng yên 0. `L37.json` xuất lại (meta giữ). m6gate: L37 hết cột trần.
+  2. L39: hoàn chỉnh WIP (hx 2.6 hz 2.9, C1 5 tầng, lời giải 1 TNT/dãy, đợt 2 dọn gốc), ftip "Topple the tallest block first." (5). `L39.json` **mới, chưa có .meta** (414 khối, 920 bond, 1441 decor). Phiếu `levels-gd/U39/1-GD-SPEC.md`, README dòng 37/39.
+- Web L39: đứng yên 0; lời giải 3 TNT 92.8 % đợt 1; spread 20 TB 90.1 min 85.2; wrong 11.7; **bot mù web moi 4/4, thuong 1/4, gioi 0/4** (dồn 3–4 quả/trụ vào dãy C phía camera, toà đổ ra phố trống +z). brittle 1 tệ hơn → giữ 0. m6gate exit 0, L37–39 sạch.
+- Chưa làm (c) L37 "1 TNT ở 5/6 cao thắng 92.7 %": là vật lý Unity (U-210 đang hoãn), web không đo được; chỉ ghi lại.
+### Kế hoạch kiểm (lượt build)
+1. refresh_unity(force) → sinh `L39.json.meta`, nhớ `git add`; restart Play (level cache). Map có nút L39 sau L38; Console sạch.
+2. L37: Plan ảnh tầng trệt T/O1–O3 là tường + kính (không còn 4 chân); lời giải 6 TNT T:x+ vẫn thắng (đổi decor thôi, 1–2 lượt đủ).
+3. L39: đứng yên 10 s 0 bond gãy; lời giải 3 TNT (A1/B1/C1 x+ trụ giữa) ≥ 9/10 đợt 1; khung Plan Phone 1080×1920 9 toà trong x 0.05–0.95, y 0.10–0.90 (far 17.3) — ghi số.
+4. L39 chơi mù 10 lượt 3 vai (TESTER.md), đích Nghỉ ≥ 8/10 thắng lần đầu. Nếu < 8/10 (như bot web): sửa theo phiếu §8 — (a) dãy A cao nhất, C thấp nhất để đổ +z cũng dây chuyền; (b) khe phố 9.5 → 8.5; không bớt bom. Sửa kết cấu thì 3 lượt.
+5. `python3 -I unity/tools/m6gate.py` exit 0; m6phys `39:S` (toà mới): không SLIDE/WRONGSIDE.
+6. Báo Gemini: L39 cần 3 PA art (phiếu §3) + `2-ART.md`.
+- Lượt PREP sau: L38 (a)(b) trên bản v3 (khi 81671acf có kết quả), rồi L40 (cần U-99c thử trước).
+
+## 2026-12-23 PREP (152): sửa FAIL `test-20261223-0125` (81671acf: L38 v3 + U-216, chặn vì `38:S SLIDE`)
+- Không gộp gì: STATE `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261223-002712…` đã có trong wt. ws-unity bị trả về `cg-pre-20261223-010150` → mất lô build (86414b32 gộp PREP 149–150, 802ae727 L38 v3, 0ef4e7d4 report). wt vẫn giữ PREP 149–151; lượt này lấy lại phần v3.
+- **Đổi:**
+  1. `749157e6` [U-200]: `levels.js` U38 v3 (K pierTnt 3, ftnt 14, lời giải 4 + 3 + 3), `L38.json` xuất lại (cmp = byte của `802ae727`), metrics, `mac-shots/u200-L38v3/plan.jpg`, report build 01:05 + bảng m6gate.
+  2. `15d8c52e` [U-216]: **`m6phys.cs` S v2.** Gốc FAIL là thước đo sai: luật cũ "tâm thân trên dịch > 1.5 m trước khi nghiêng 10°" — toà cao đổ CỨNG quanh mép chân thì tâm đã dịch hc·sin10° + hx(1−cos10°): L38 T **5.11 m**, L37 4.93, L21 4.51, L29 4.32, L5 2.49 (tính từ JSON). Gemini đo L38 2.72 m < 5.11 → số đó không chứng minh trượt; L21/L29 "OK" cũ chỉ vì toà vụn ra (góc từng khối lên nhanh). Nay: **chân** = khối thân trên có đáy trong max(1.5, 10 % chiều cao thân trên) từ đỉnh tầng trệt (L38: sàn + đốt 1, 5 khối, hf 3.7 m); slide = dịch ngang tâm chân − hf·sin(t) − hxF(1−cos t) (t = góc chân). SLIDE khi slide > 1.5 m lúc thân trên tới 10° (hoặc không tới 10° mà slideMax > 1.5). In thêm `footSlideAt10 footSlideMax foot hf comAt10 rigidAt10`. Bỏ `QueuePlayerLoopUpdate` (Gemini: gây lỗi "PlayerLoop gọi lồng"; chỉ `runInBackground` là chạy). TESTER §7 ghi cách đọc mới.
+- L39 ftip đã là "Topple the tallest block first." (5 từ) từ PREP 151 (góp ý §5.4 của report đã xong). ftip L37/L38/L39 = 6/6/5 từ. m6gate exit 0.
+### Kế hoạch kiểm (lượt build) — làm theo thứ tự
+1. refresh_unity(force) → `L39.json.meta` (git add); restart Play (level cache). Console sạch. Map: L38, L39 mở được.
+2. **m6phys v2** (backup save trước): jobs `5:S 21:S 29:S 37:S 38:S 39:S`. Kỳ vọng L38: `rigidAt10` ≈ 5.1, `comAt10` cỡ 2.7–6, `footSlideAt10` < 1.5 → OK(tipped). Console phải 0 lỗi (không còn PlayerLoop). Ghi bảng cũ/mới vào report.
+   - **Nếu L38 `footSlideAt10` > 1.5 (chân trượt thật khỏi đầu khung thép):** sửa kết cấu trong lượt: `g7uBraced` thêm `P.np` = 2 trụ bê tông ở hai góc x+ (z ±(hz − pw/2)), mỗi trụ hp theo `ptnt`; lời giải đổi 2 + 2 trụ; xuất lại L38, chạy lại 38:S + lời giải 3 lượt (luật 10–3–1).
+   - Nếu L5/L37 SLIDE theo đo mới: chỉ ghi (L5 khoá, L37 sửa ở PREP sau cùng lỗ "1 TNT đỉnh").
+3. L38 v3 (đã đo ở build 01:05, không đổi vật lý ngoài v3): chỉ 1 lượt lời giải 4 + 3 + 3 xác nhận còn thắng đợt 1; khung Plan như cũ.
+4. L37 (tường trang trí tầng trệt, PREP 151): ảnh Plan + 1–2 lượt lời giải. L39: theo kế hoạch PREP 151 (đứng yên, lời giải ≥ 9/10, khung, mù 10 lượt 3 vai đích ≥ 8/10).
+5. Bảng S/T L1–36 (xong-khi của U-216): `1:S … 36:S`, `1:T … 36:T` → report, không sửa màn.
+6. `python3 -I unity/tools/m6gate.py --md …` exit 0.
+- Handoff cho Gemini phải nói rõ: thước đo S đã đổi (lý do + số rigidAt10) để bên chấm không đọc theo luật cũ.
+- Lượt PREP sau: L38 (a) chồng TNT xô tháp ở mặt thép (đề xuất thép sang mặt z), L37 lỗ "1 TNT ở 5/6 cao", rồi L40.
+
+## 2026-12-23 PREP (153): sửa FAIL `test-20261223-0236` (lô 1434f876: chặn chỉ vì `39:S WRONGSIDE`)
+- Không gộp gì: STATE `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261223-015648…` đã có trong wt (a2e62f61). Lô FAIL (PREP 149–152: U-216, L37 tường trệt, L38 v3, L39) vẫn nằm trong wt, build sau gộp lại.
+- WIP chưa commit tìm thấy đầu lượt (levels.js 02:53, PREP trước bị ngắt): L41 Harbour Hall → commit `5d594b81` (WIP, chỉ levels.js, `T` đang là `g7uClockSpire` dù chú thích ghi g7uBrickHouse — xem lại khi làm L41); **bỏ** hunk U16 `T.pierTnt 2 → 3` (L1–36 đang khoá chờ Khai, không rõ lý do) — nếu cần: dòng `base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }` ở U16.
+- **Gốc FAIL (đọc report §2b + ảnh 09/10):** 4 toà WRONGSIDE (A1, B1, A2, B2) đều có toà kề cách 4.3 m phía +x; C1 cùng dãy kiểu mà OK. Ảnh B1 1.5 s: đỉnh ngả +x tựa vào B2, B2 không đổ; sau đó chân thân trên văng −x như cái thang dựa tường → tâm khối lượng cuối −2.1…−2.8 m dù toà đã đổ về +x. A1 5 lần cho dx +9.5 / +3.0 / −2.1 / −0.2 / +0.7: hỗn loạn do va chạm, không phải toà tự đổ ngược. Đo ở 8 s có hàng xóm = đo va chạm.
+- **Đổi (`06f45d8e`) `m6phys.cs` S v3:** job `S` gỡ mọi khối của toà khác (không phải anchor) khỏi thế giới trước khi cắt chân (`dead`, `BreakLink`, `Sim.RemoveBody` qua reflection — không mảnh vụn, không onFail), dòng đầu in `othersRemoved`. WRONGSIDE = `dx` cuối < −0.5 **hoặc** `lean10` < 0 (trục đứng thân trên, trung bình theo khối lượng, ngả −x lúc tới 10°) — chặt hơn v2. Job `Sn` = v2 giữ hàng xóm, in `ref-…`, không FAIL. In thêm `topDx` (nửa trên) / `footDx` (chân): cái thang = `topDx` > 0, `footDx` < 0. TESTER §7 ghi cách đọc.
+- L39 levels/JSON KHÔNG đổi.
+### Kế hoạch kiểm (lượt build)
+1. Compile/Console sạch (m6phys ngoài Assets). refresh_unity(force) + restart Play.
+2. Backup save. Jobs: `39:S 39:S 39:S 39:S:A2 39:S:A3 39:S:B1 39:S:B2 39:S:B3 39:S:C1 39:S:C2 39:S:C3 39:Sn:B1 39:Sn:A2 38:S 37:S` (S lặp A1 3 lần vì lần trước dao động). Kỳ vọng: S toàn `OK(tipped)`, `othersRemoved` > 0, `lean10` > 0; `Sn:B1` ra `topDx` > 0 & `footDx` < 0 (xác nhận cái thang). Console 0 lỗi (RemoveBody qua reflection).
+   - **Nếu `S` một mình vẫn WRONGSIDE ở L39** (toà tự đổ ngược): đó là kết cấu thật → sửa L39 trong lượt: `gn` 3 → 4 hoặc hx 2.6 → 2.3 (toà mảnh hơn ngả rõ hơn), xuất lại L39.json, chạy lại 39:S + lời giải 3 lượt (luật 10–3–1). Không bớt bom.
+   - Nếu `ref-` của Sn cho thấy toà tựa vào hàng xóm mà không đổ (B1→B2): chỉ ghi; màn Nghỉ đã 10/10 mù.
+3. L37, L38 v3, L39 phần còn lại đã ĐẠT ở `test-20261223-0236`, không đổi → không chạy lại (TESTER: không chạy lại thứ không đụng tới); chỉ 37:S/38:S với v3 để chắc thước đo mới không làm hỏng toà đã OK.
+4. `python3 -I unity/tools/m6gate.py` exit 0. Bảng S/T L1–36 (xong-khi U-216) nếu còn thời gian.
+- Handoff cho Gemini: nói rõ S v3 chạy toà một mình + lý do (cái thang) + WRONGSIDE chặt hơn (lean10), để bên chấm không đọc theo v2.
+- Lượt PREP sau: L38 (a) chồng TNT mặt thép, L37 lỗ "1 TNT 5/6 cao", L40 (cần U-99c), L41 tiếp WIP.

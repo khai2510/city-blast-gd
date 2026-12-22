@@ -30,9 +30,9 @@ Chiều cao: chặng gạch ≥ 45 m cho toà chính (RULES §4); khung Plan 108
 Khu 4 tiếp L31–36 (N N R N H R) → Boss L40; khu 5 mở L41. Sau Khó/Boss là Nghỉ; không hai Khó liền nhau; hai màn kề không cùng bài (RULES 4.1c).
 | Slot | Mã | Tên (tạm) | Bậc | Bài học / catalog U-99 | Ý chính | TNT kho | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| 37 | U37 | Office Row | N | L2 quét · #08 nhẹ + #01 | tháp 64 m đổ dọc dãy 3 toà văn phòng thấp dần (domino); cột bê tông cần 3 quả | 24 | **dựng web + JSON (PREP 147)**, chờ Unity + art |
+| 37 | U37 | Office Row | N | L2 quét · #08 nhẹ + #01 | tháp 64 m đổ dọc dãy 3 toà văn phòng thấp dần (domino); cột bê tông cần 3 quả | 24 | **dựng web + JSON (PREP 147)**; tầng trệt có tường (U-211, PREP 151); chờ art |
 | 38 | U38 | Braced Tower | H | L6 dồn bom · #10 khung giằng thép + #01 | tháp kính 66 m: x− đứng trên 1 khối thép giằng X (8 TNT), x+ trên **1 trụ bê tông** (4 TNT = 1 chồng ×4, U-203) → đổ úp lên H; K riêng phía z− | 26 | **dựng web + JSON (PREP 148)**, chờ Unity + art |
-| 39 | U39 | Block Party | R | không (phá đã tay) | 9–12 toà 15–25 m một khu phố, đổ chùm | 26 | phiếu |
+| 39 | U39 | Block Party | R | không (phá đã tay) | 9 toà gạch 15–25 m lưới 3 × 3, mỗi dãy thấp dần theo +x (domino) | 26 | **dựng web + JSON (PREP 151)**, chờ Unity + art |
 | 40 | U40 | Twin Stage | B | L4 phá trên · #13 sàn chuyển tầng (U-99c) + #05 nhà xanh | toà 2 chặng: đánh sàn chuyển giữa thân, phần trên rơi đè phần dưới; nhà xanh chắn hướng đổ dễ | 32 | phiếu (cần U-99c thử trước) |
 | 41 | U41 | Harbour Hall | R | không | sau Boss: một cú đổ lớn lên hội trường thấp | 24 | phiếu |
 | 42 | U42 | Back Court | N | L1 ngắm hướng · #04 mặt khuất + #03 | mặt cứng hướng camera, cột trần mặt sau, xoay camera | 26 | phiếu |

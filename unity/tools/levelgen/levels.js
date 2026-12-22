@@ -1054,6 +1054,8 @@ const U30 = {
 // on T's axis O1 hid T's x+ z- column at the opening 45° view (occ45 web 2/4; -5.5 still 3/4 with the perspective eye).
 // Web: stand 0 bonds; plan 88.2 (T 100, O 83/89/87); spread 20 avg 92.9 min 88.2; 2-5 TNT on T:x+ <= 1.1 %; 12 on the row first 19.7
 // then the plan 95.6. pierTnt 2 won with 4 TNT (93 %): too easy right after the L36 rest.
+// PREP 151 (23/12, U-211 / m6gate: T + O1-O3 were on bare columns): P.gwall decor walls on every ground storey (T shop glass z+ / x+,
+// O shop z+), physics unchanged; ftip cut to <= 6 words. Open: Unity m6phys 37:T, one TNT at 5/6 height wins 92.7 % (U-210 parked).
 const U37w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
 const U37 = {
   name: 'Office Row', bp: 'U37', slot: 37, tier: 'N', f: 9, kind: 'scene', hero: 'T,O1,O2,O3', heroId: 'U-U37', teaches: '',
@@ -1064,14 +1066,14 @@ const U37 = {
   sf: [],
   pattern: 'ground, concrete, normal: a 64 m concrete office tower with a deep fin grid at the end of a row of three slim office slabs, each lower than the last; two TNT on each column facing the row and the tower knocks the slabs down one after another',
   parts: [
-    { id: 'T', kind: 'g7uPilotis', x: -10.5, z: 3.5, hx: 4.5, hz: 4.5, gh: 8.0, hs: 64.0, ns: 8, gx: 2, gz: 2, pw: 2.0, bg0: 381 },
-    { id: 'O1', kind: 'g7uPilotis', x: -1.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 30.0, ns: 4, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 386 },
-    { id: 'O2', kind: 'g7uPilotis', x: 6.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 391 },
-    { id: 'O3', kind: 'g7uPilotis', x: 13.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 22.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 396 }
+    { id: 'T', kind: 'g7uPilotis', x: -10.5, z: 3.5, hx: 4.5, hz: 4.5, gh: 8.0, hs: 64.0, ns: 8, gx: 2, gz: 2, pw: 2.0, gwall: { shop: ['z+', 'x+'] }, bg0: 381 },
+    { id: 'O1', kind: 'g7uPilotis', x: -1.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 30.0, ns: 4, gx: 2, gz: 2, pw: 1.2, office: 1, gwall: { shop: ['z+'] }, bg0: 386 },
+    { id: 'O2', kind: 'g7uPilotis', x: 6.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, gwall: { shop: ['z+'] }, bg0: 391 },
+    { id: 'O3', kind: 'g7uPilotis', x: 13.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 22.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, gwall: { shop: ['z+'] }, bg0: 396 }
   ],
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Knock the tower into the row!',
-  ftip: 'Tip the tall tower into the row. Let them fall in turn.',
+  ftip: 'Tip the tower into the row.',
   sol: U37w1, solW: [U37w1],
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], other: true, occInfo: 'L37: the x- columns of T hide behind its x+ row (by design: the lesson pair x+ shows)' }
@@ -1081,25 +1083,89 @@ const U37 = {
 // x- side stands on a steel braced frame (steel never breaks: TNT clangs) and whose x+ side stands on ONE thick concrete pier: a pile of
 // TNT on that pier (U-203: one stack) drops it +x onto the low exchange block H (g7uPilotis P.band) on its axis. The hotel K (g7uPilotis
 // P.bal) stands apart on -z: it needs its own TNT (it keeps T's fall from being the whole win). Physics only on T (no base rule).
-const U38w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1]];
+// v2 (PREP 150, 23/12, after Unity build 00:30 "too easy": blind 11/12, T fell +x over H AND K): K moved 11.5 m off T's fall band
+// (gap was 6 m), the scene shifted (+2, +4.5) so every target is <= 17.7 m from the origin; steel frame ftnt 8 -> 11 (Unity: 8 TNT
+// tipped T +x); H / K ground storeys walled (P.gwall decor: shop glass on z+, H also x+; U-211 no four bare legs). Web: stand 0;
+// plan 98.2; spread 20 avg 98.0 min 86.8; pier x4 72.1 (T+H, K stands); steel 10 = 0, 11 = 61.7 (-x); K:z+ x4 15.2; blind moi 0/4,
+// thuong 4/4 (26 TNT), gioi 4/4 (22, none in wave 1).
+// v3 (build 23/12 01:1x, Unity): K pierTnt 2 -> 3 (plan 4 pier + 3 + 3 K:x+, 10/26 TNT), ftnt 11 -> 14. Unity: stand 0; plan 10/10 wave 1
+// avg 96.9; pier x4 2/3 lose (K stands); steel 8/11/14 still tips T +x (stack shove, not the steel breaking) and wins 1-in-2; blind 12/12
+// (none in wave 1). Web plan 98.9.
+const U38w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1]];
 const U38 = {
   name: 'Braced Tower', bp: 'U38', slot: 38, tier: 'H', f: 9, kind: 'scene', hero: 'T,H,K', heroId: 'U-U38', teaches: '', hard: true,
   target: 0.85, yaw: 0, d: 1,
-  base: { T: 'none', H: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 }, K: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
+  base: { T: 'none', H: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 }, K: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
   pattern: 'ground, concrete + steel, hard: a 66 m glass office tower braced with steel on three sides stands on a steel frame at the back and one thick concrete pier at the front; a pile of TNT on the pier drops it onto the low exchange block in front; the hotel apart needs its own TNT',
   parts: [
-    { id: 'T', kind: 'g7uBraced', x: -9.0, z: 3.0, hx: 5.0, hz: 5.0, gh: 8.0, hs: 66.0, ns: 8, pw: 2.6, ptnt: 4, ftnt: 8, bg0: 401 },
-    { id: 'H', kind: 'g7uPilotis', x: 5.5, z: 3.0, hx: 4.0, hz: 4.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, bg0: 406 },
-    { id: 'K', kind: 'g7uPilotis', x: 6.0, z: -11.0, hx: 3.5, hz: 3.0, gh: 5.0, hs: 32.0, ns: 4, gx: 2, gz: 2, pw: 1.2, bal: 1, bg0: 411 }
+    { id: 'T', kind: 'g7uBraced', x: -7.0, z: 7.5, hx: 5.0, hz: 5.0, gh: 8.0, hs: 66.0, ns: 8, pw: 2.6, ptnt: 4, ftnt: 14, bg0: 401 },
+    { id: 'H', kind: 'g7uPilotis', x: 7.5, z: 7.5, hx: 4.0, hz: 4.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, gwall: { shop: ['z+', 'x+'] }, bg0: 406 },
+    { id: 'K', kind: 'g7uPilotis', x: 5.0, z: -12.0, hx: 3.5, hz: 3.0, gh: 5.0, hs: 32.0, ns: 4, gx: 2, gz: 2, pw: 1.2, bal: 1, gwall: { shop: ['z+'] }, bg0: 411 }
   ],
   charges: { tnt: 26 }, tntStart: 26,
-  tip: '', dud: 'Not yet. The steel holds. Find what does not!',
-  ftip: 'Steel holds. Pile your TNT on the concrete.',
+  tip: '', dud: 'Steel holds. Find what breaks!',
+  ftip: 'Steel holds. Pile TNT on concrete.',
   sol: U38w1, solW: [U38w1],
-  pad: { dx: 0, dz: 0, r: 19 },
+  pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['T'], other: true, occInfo: 'L38: T has one concrete pier (x+); its x- frame is steel' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38 };
+// U-200 L39 Block Party (spec unity/levels-gd/U39; REST after the L38 hard; no lesson, "phá đã tay": many buildings, chains; 26 TNT;
+// no blue building, no drums, nothing new). Nine brick apartment blocks 15-25 m on a 3 x 3 city block (two streets each way), every one
+// ON THE GROUND (walled brick ground storey with shop fronts: Khai 22/12 "no four-leg stilts"), flat roofs, brittle brick (many pieces).
+// Each row of three steps down along +x: one TNT on the x+ piers of a row's tall end block and it falls +x onto the next, that one onto
+// the last (domino). Rows A (z -9), B (0), C (+9); in a row [1] x -9, [2] x 0, [3] x +9. X:x+ floor 0 = the x+ pier row, z descending.
+// Web (PREP 151): stand 0; plan 3 TNT 92.8 (wave 1); spread 20 avg 90.1 min 85.2; wrong 8 on walls 11.7; blind moi 4/4, thuong 1/4,
+// gioi 0/4 (they pile 3-4 per pier on the front row, which falls +z into the empty street); brittle 1 was worse.
+const U39r = (id) => [['tnt', id + ':x+', 0, 1]];
+const U39w1 = U39r('A1').concat(U39r('B1'), U39r('C1'));
+const U39w2 = ['A3', 'B3', 'C3', 'A2', 'B2', 'C2'].map(id => ['tnt', id + ':x+', 0, 0]);   // wave 2 mops up a standing stump (x+ pier [0]; skipped when gone)
+const U39h = (id, x, z, ns, fh, tw, awn, bg, extra) => Object.assign({ id: id, kind: 'g7uBrickHouse', x: x, z: z, hx: 2.6, hz: 2.9, fh: fh, ns: ns, gn: 3, flat: 1, brittle: 0,
+  bg: bg, tw: tw, pc: 0xE6DEC8, awn: awn }, extra || {});
+const U39 = {
+  name: 'Block Party', bp: 'U39', slot: 39, tier: 'R', f: 9, kind: 'scene', hero: 'A1,A2,A3,B1,B2,B3,C1,C2,C3', heroId: 'U-U39', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, brick, rest: nine brick apartment blocks of a city block, two streets each way, every row stepping down; two TNT on the tall end of a row and the row falls block onto block',
+  parts: [
+    U39h('A1', -9.5, -9, 5, 5.0, 0xB85A40, 0x2C8B8A, 421), U39h('A2', 0, -9, 4, 5.0, 0xD8C9A8, 0xC8684A, 422), U39h('A3', 9.5, -9, 4, 4.0, 0x9E4A35, 0xE5B234, 423),
+    U39h('B1', -9.5, 0, 5, 4.6, 0xCDBB98, 0xBA342C, 424), U39h('B2', 0, 0, 4, 4.6, 0xB85A40, 0x2C8B8A, 425), U39h('B3', 9.5, 0, 3, 5.0, 0xA7A39A, 0xC8684A, 426),
+    U39h('C1', -9.5, 9, 5, 4.6, 0x9E4A35, 0xE5B234, 427), U39h('C2', 0, 9, 4, 4.6, 0xD8C9A8, 0x2C8B8A, 428), U39h('C3', 9.5, 9, 3, 5.0, 0xB85A40, 0xBA342C, 429)
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Knock them into each other!',
+  ftip: 'Topple the tallest block first.',
+  sol: U39w1, solW: [U39w1, U39w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['A1', 'B1', 'C1'], other: true, occInfo: 'L39 rest: the rows hide each other at some angles (turn the view)' }
+};
+// U-200 L41 Harbour Hall (spec unity/levels-gd/U41; REST after the L40 boss; no lesson: "one big fall onto a low hall"; 24 TNT; no blue
+// building, no drums, nothing new). A 45 m brick harbour warehouse tower T (g7uBrickHouse, 9 storeys, walled ground storey with a mid
+// pier on every face, flat roof) at the x- end of a long low arcaded brick harbour hall H (g7uMarket, 2 storeys, arches along z+): TNT
+// on T's x+ ground piers tips it +x along the hall's length and it crushes the hall. Two brick sheds S1 / S2 (z+- of the hall) need their
+// own TNT (wave 2 mop-up). T:x+ floor 0 = the x+ pier row, z descending: [1] = the mid pier.
+const U41w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U41w2 = [['tnt', 'S1:x+', 0, 1], ['tnt', 'S2:x+', 0, 1], ['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:x-', 0, 0], ['tnt', 'H:x-', 0, 1]];   // H: skipped when gone
+const U41 = {
+  name: 'Harbour Hall', bp: 'U41', slot: 41, tier: 'R', f: 9, kind: 'scene', hero: 'T,H,S1,S2', heroId: 'U-U41', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, brick, rest: a tall brick harbour warehouse tower at the end of a long low arcaded harbour hall; two TNT on the tower\'s piers facing the hall and it falls the length of the hall and crushes it; two small sheds by the hall need their own TNT',
+  parts: [
+    { id: 'T', kind: 'g7uClockSpire', x: -12.0, z: 0, hx: 4.0, hz: 4.5, cols: 4, hs: 33, hh: 5, rh: 7, mansard: 1, bg0: 431 },
+    { id: 'H', kind: 'g7uBrickHouse', x: 3.0, z: -2.5, hx: 8.0, hz: 4.0, fh: 7.5, ns: 2, nx: 4, gn: 4, flat: 1, pc: 0xE6DEC8, brittle: 1, bg: 433, tw: 0xB85A40, awn: 0x2C6E8B, rc: 0x4A586A, rcD: 0x3A4656 },
+    { id: 'S1', kind: 'g7uBrickHouse', x: -4.0, z: -12.5, hx: 3.2, hz: 2.4, fh: 5.0, ns: 3, gn: 3, flat: 1, brittle: 0, bg: 434, tw: 0x9E4A35, pc: 0xE6DEC8, awn: 0xE5B234 },
+    { id: 'S2', kind: 'g7uBrickHouse', x: 6.0, z: -12.5, hx: 3.2, hz: 2.4, fh: 5.0, ns: 3, gn: 3, flat: 1, brittle: 0, bg: 435, tw: 0xCDBB98, pc: 0xE6DEC8, awn: 0xBA342C }
+  ],
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Drop the tower on the hall!',
+  ftip: 'Tip the tower onto the hall.',
+  sol: U41w1, solW: [U41w1, U41w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['T'], other: true, multi: { w1min: 45, w1max: 100 }, occInfo: 'L41 rest: T x- piers hide behind its x+ row' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 41: U41 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
