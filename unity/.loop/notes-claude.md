@@ -2464,3 +2464,22 @@
 4. L1–L5 chơi mù nhanh 3 lượt/màn (luật QUEUE U-203) — thắng như cũ; L1 bài dạy (`lesson1` không cho chồng) không đổi.
 5. BotBench nhanh 1 màn có bot `gioi` chồng 4 quả/chân (vd L8 hoặc L14) để thấy độ khó lệch bao nhiêu so với `metrics/` cũ; lệch lớn → ghi NEEDS_REVIEW (không sửa JSON L01–L36, Khai đang khoá).
 6. uxtour 27/27 không đụng (không kiểm 24 pt).
+
+## 2026-12-22 PREP (147): U-200 L37 Office Row (web dựng + JSON xuất, chưa vào Unity)
+- Gộp `cg-good-20261222-221540-27824-14644` (STATE: commit_awaiting_verdict none); xung đột chỉ ở notes-claude.md (giữ cả hai đoạn). U-203 đã code ở PREP 146 (chờ lượt build). Việc ready kế: U-200.
+- **Đổi:**
+  1. `unity/levels-gd/README.md`: bảng nhịp L37–45 (N H R B R N N H R, bài học/catalog U-99 từng màn, TNT kho) — đề xuất, Lead/Khai xem.
+  2. `unity/levels-gd/U37/1-GD-SPEC.md`: phiếu L37 (bài L2 quét/domino; #08 nhẹ + #01 cột bê tông 3 quả). **Chưa có 2-ART.md** (P2/P3 cổng 0): dựng trước phần gameplay để lượt build đo được; Gemini vẽ 3 PA rồi builder đổi trang trí.
+  3. `unity/tools/levelgen/levels.js` U37 (slot 37): tháp T 64 m (`g7uPilotis` K21, 2×2 cột, pierTnt 3) + dãy O1–O3 (`P.office`, 30/26/22 m, pierTnt 2) lệch z −6.5 m. 24 TNT, 3 đợt, lời giải 3+3 ở T:x+.
+  4. `Resources/Levels/L37.json` (xuất bằng `export-levels.js`, 96 khối, 176 bond, 1026 decor). **Chưa có `.meta`** — Unity tạo khi refresh; nhớ `git add` file meta ở lượt build. `LevelData.Slots` tự thấy L37 (không đổi code); hết L37 → "More levels soon" như cũ.
+- Web: đứng yên 0 bond; lời giải 88.2 % đợt 1; spread 20 TB 92.9 min 88.2; 2–5 TNT ở T:x+ ≤ 1.1 %; 12 TNT dãy trước 19.7 → lời giải 95.6; occ45 web 4/4; far 18.4 / farT 17.4.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u37.html 37`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js} /tmp/game-u37.html 37 [20]`; probe `/tmp/cbprobe37/q1.js` qua `/tmp/cbprobe25/probe.js`; `EXPORT_OUT=/tmp/exp37 … export-levels.js /tmp/game-u37.html 37`.
+### Kế hoạch kiểm U-200/L37 (lượt build, sau U-203 vì chồng TNT đổi sức nổ)
+1. refresh_unity(force) → `L37.json.meta` sinh ra; restart Play (level cache). Map/Home có nút L37 sau L36; Console sạch.
+2. Đứng yên 8 s: 0 bond gãy.
+3. Lời giải 3 + 3 ở hai cột x+ của T (Unity: mỗi cột 1 chồng ×3 theo U-203) ≥ 10 lượt: ≥ 9/10 thắng, TB ≥ 88 %; ghi O1/O2/O3 % đổ. Nếu **một** chồng ×3 gãy cả hai cột (R 1.45×, cột tâm–tâm 7 m) → ghi lại, không sửa trong lượt (bài vẫn ổn cho Thường).
+4. 2 + 2 ở T:x+ → T không đổ (bê tông cần 3). Mặt z+ 3 + 3 → T đổ ra bãi trống, dãy còn (đợt 2 thắng được).
+5. Khung Plan Phone 1080×1920: T 64 m + O3 (x 13 web, mép 15.5) trong x 0.05–0.95, y 0.10–0.90 — ghi số. Tràn → hạ T 64 → 60 m trước, không đổi bố cục.
+6. Chơi mù 10 lượt 3 vai (TESTER.md): đích 8–9/10 thắng lần đầu (Thường). Quá dễ (10/10 đợt 1 bằng ≤ 6 TNT) → O pierTnt 2 → 3; quá khó → T pierTnt 3 → 2.7.
+7. Báo Gemini: L37 cần 3 PA art (spec §3) + `2-ART.md`; trang trí T/O đang dùng lại mặt L21/L24.
+- Lượt PREP sau: L38 (phiếu + dựng) theo bảng README; L40 cần U-99c (sàn chuyển tầng) thử trước.
