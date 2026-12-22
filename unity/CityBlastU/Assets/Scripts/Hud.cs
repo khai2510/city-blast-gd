@@ -52,7 +52,11 @@ namespace CityBlast
         readonly List<int> tntTagN = new List<int>();
         readonly List<UnityEngine.UI.Text> keepTagN = new List<UnityEngine.UI.Text>();
         readonly List<UnityEngine.UI.Image> keepTagBg = new List<UnityEngine.UI.Image>();
+        readonly List<UnityEngine.UI.Image> keepTagCore = new List<UnityEngine.UI.Image>();   // U-183(1)
         readonly List<UnityEngine.UI.Image> keepTagIc = new List<UnityEngine.UI.Image>();
+        readonly List<int> keepTagPct = new List<int>();   // U-183(1)
+        readonly List<Vector3> keepRoofWorlds = new List<Vector3>(4);   // U-183(1)
+        CityBackdrop cityBackdrop;
         Color keepRingCol;
         string keepTxt;
         bool keepBadNow, retBadNow;
@@ -78,6 +82,18 @@ namespace CityBlast
 
         public float TopInsetCss { get { return 102f + UI.TopSafeCss; } }
         public float BotInsetCss { get { return 94f + UI.BotSafeCss; } }
+        // U-183(2): exact y offset (in UI.root logical units from top) cleanly below the 85% target pill (bottom y=-115 inside col),
+        // reading col.anchorMax.y directly so it stays aligned under both real Screen.safeArea and SafeColumnFitter overrides.
+        public float ToastTopCss
+        {
+            get
+            {
+                float colTop = UI.TopSafeCss;
+                if (col != null && UI.root != null && UI.root.rect.height > 1f)
+                    colTop = Mathf.Max(colTop, (1f - col.anchorMax.y) * UI.root.rect.height);
+                return colTop + 122f;
+            }
+        }
         public bool Visible { get { return root != null && root.gameObject.activeInHierarchy && (cg == null || cg.alpha > 0.5f); } }
 
         public void Build(LevelData L, int levelIdx)
@@ -157,7 +173,7 @@ namespace CityBlast
             UI.Stretch(coinN.rectTransform, 32f, 2f, 10f, 2f);
 
             string lvSpr = isBoss ? "ui-pill-hud-boss" : isHard ? "ui-pill-hud-hard" : "ui-pill-hud-dark";
-            string lvText = isBoss ? "BOSS · LV " + (levelIdx + 1) : isHard ? "HARD · LV " + (levelIdx + 1) : "LEVEL " + (levelIdx + 1);
+            string lvText = isBoss ? "Boss · Lv." + (levelIdx + 1) : isHard ? "Hard · Lv." + (levelIdx + 1) : "Level " + (levelIdx + 1);
             float lvW = (isBoss || isHard) ? 122f : 104f;
             var lvBg = UI.Img("lvTagBg", band, lvSpr);
             UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(lvW, 28), new Vector2(0.5f, 0.5f));
@@ -247,7 +263,7 @@ namespace CityBlast
             hintPill.raycastTarget = false;
             placeHintR = hintPill.rectTransform;
             UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0, 90f), new Vector2(194f, 24f), new Vector2(0.5f, 0));
-            var hintTxt = UI.Txt("t", placeHintR, "Tap building to place TNT", 12, Color.white, true, TextAnchor.MiddleCenter);
+            var hintTxt = UI.Txt("t", placeHintR, "Tap to place TNT", 12, Color.white, true, TextAnchor.MiddleCenter);
             hintTxt.font = UI.bodyBold; UI.Stretch(hintTxt.rectTransform, 10f, 1f, 10f, 1f);
             placeHintT = hintTxt;
 
@@ -459,22 +475,22 @@ namespace CityBlast
             bool show;
             if (chipLive.Contains("wreck"))
             {
-                show = true; txt = "Tap building to swing!"; colTxt = C.Hex("#FFE47A");
+                show = true; txt = "Tap to Swing"; colTxt = C.Hex("#FFE47A");
             }
             else if (chipLive.Contains("sky"))
             {
-                show = true; txt = "Tap building to strike!"; colTxt = C.Hex("#FFE47A");
+                show = true; txt = "Tap to Strike"; colTxt = C.Hex("#FFE47A");
             }
             else if (chipLive.Contains("net"))
             {
                 show = true;
-                txt = blastArmedVisual ? "Net armed — tap BLAST!" : "Net armed — place TNT!";
+                txt = blastArmedVisual ? "Net Ready — Tap BLAST!" : "Net Ready — Place TNT";
                 colTxt = C.Hex("#FFE47A");
             }
             else
             {
                 show = blastVisibleVisual && !blastArmedVisual;
-                txt = "Tap building to place TNT"; colTxt = Color.white;
+                txt = "Tap to place TNT"; colTxt = Color.white;
             }
             if (placeHintR.gameObject.activeSelf != show) placeHintR.gameObject.SetActive(show);
             if (show)
@@ -715,7 +731,7 @@ namespace CityBlast
         void BuildU61b(RectTransform band, bool isHard, bool isBoss)
         {
             tntTags.Clear(); tntTagBg.Clear(); tntTagT.Clear(); tntTagN.Clear();
-            keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagIc.Clear(); retLines.Clear();
+            keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagCore.Clear(); keepTagIc.Clear(); keepTagPct.Clear(); retLines.Clear();
             keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
 
@@ -764,7 +780,7 @@ namespace CityBlast
             brH.childForceExpandWidth = false; brH.childForceExpandHeight = false;
             var brIc = UI.Img("ic", brRow, "ic-coin-gold"); brIc.type = UnityEngine.UI.Image.Type.Simple; brIc.preserveAspect = true; brIc.raycastTarget = false;
             var brIcLe = brIc.gameObject.AddComponent<LayoutElement>(); brIcLe.preferredWidth = 16f; brIcLe.preferredHeight = 16f;
-            var brT = UI.Txt("t", brRow, "+" + (isBoss ? Economy.WinCoinsBoss : Economy.WinCoinsHard) + " COINS", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
+            var brT = UI.Txt("t", brRow, "+" + (isBoss ? Economy.WinCoinsBoss : Economy.WinCoinsHard) + " Coins", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
             brT.font = UI.bodyBold;
             brT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             brT.rectTransform.sizeDelta = new Vector2(96f, 20f);
@@ -877,7 +893,8 @@ namespace CityBlast
             keepN.color = bad ? red : C.Ink;
         }
 
-        // web .shield under ui2: an orange "N%" pill over protected building i, only once it is hit (screen = its anchor)
+        // web .shield under ui2: an orange "N%" pill over protected building i once hit; during Plan (pct <= 0) shows a compact
+        // white-rimmed blue shield badge over the roof (U-135 / U-183(1))
         public void KeepTag(int i, bool on, Vector2 screen, int pct)
         {
             if (tagLayer == null || i < 0) return;
@@ -885,18 +902,26 @@ namespace CityBlast
             {
                 var bg = UI.Img("keep" + keepTags.Count, tagLayer, "ui-pill-cream", C.Orange);
                 bg.raycastTarget = false;
+                var sh = bg.gameObject.AddComponent<Shadow>();
+                sh.effectColor = new Color(0.04f, 0.10f, 0.28f, 0.45f);
+                sh.effectDistance = new Vector2(0f, -2f);
                 var r = bg.rectTransform;
                 UI.Place(r, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(48f, 24f));
+                var core = UI.Img("core", r, "ui-pill-cream", C.Hex("#1E78FF"));
+                core.raycastTarget = false;
+                UI.Stretch(core.rectTransform, 2.5f, 2.5f, 2.5f, 2.5f);
+                core.enabled = false;
                 var t = UI.Txt("n", r, "", 16, Color.white, false, TextAnchor.MiddleCenter);
                 t.font = UI.bodyBold;
                 UI.Stretch(t.rectTransform, 4f, 0f, 4f, 0f);
-                var ic = UI.Img("ic", r, "ui-ic-white-shield", Color.white);
+                var ic = UI.Img("ic", core.transform, "ui-ic-white-shield", Color.white);
                 ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
-                UI.Stretch(ic.rectTransform, 6f, 6f, 6f, 6f);
+                UI.Stretch(ic.rectTransform, 4.5f, 4.5f, 4.5f, 4.5f);
                 ic.enabled = false;
                 r.gameObject.SetActive(false);
-                keepTags.Add(r); keepTagN.Add(t); keepTagBg.Add(bg); keepTagIc.Add(ic);
+                keepTags.Add(r); keepTagN.Add(t); keepTagBg.Add(bg); keepTagCore.Add(core); keepTagIc.Add(ic); keepTagPct.Add(0);
             }
+            keepTagPct[i] = pct;
             var tag = keepTags[i];
             if (tag == null) return;
             if (tag.gameObject.activeSelf != on) tag.gameObject.SetActive(on);
@@ -904,10 +929,11 @@ namespace CityBlast
             Vector2 p;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(tagLayer, screen, null, out p);
             tag.anchoredPosition = p;
-            // U-135: pct <= 0 renders the 1.5 s start-of-level blue shield over the roof; pct > 0 renders the orange damage % pill
+            // U-135 / U-183(1): pct <= 0 renders the compact white-rimmed blue shield over the roof during Plan; pct > 0 renders the orange damage % pill
             bool intro = pct <= 0;
-            if (keepTagBg[i] != null) keepTagBg[i].color = intro ? C.Hex("#2F7DF6") : C.Orange;
-            tag.sizeDelta = intro ? new Vector2(30f, 30f) : new Vector2(48f, 24f);
+            if (keepTagBg[i] != null) keepTagBg[i].color = intro ? Color.white : C.Orange;
+            if (keepTagCore[i] != null) keepTagCore[i].enabled = intro;
+            tag.sizeDelta = intro ? new Vector2(28f, 28f) : new Vector2(48f, 24f);
             if (keepTagIc[i] != null) keepTagIc[i].enabled = intro;
             if (keepTagN[i] != null)
             {
@@ -1201,6 +1227,53 @@ namespace CityBlast
             // U-77c: subtle 3x fast-forward pulse (off under Reduce Motion)
             if (ffR != null && ffR.gameObject.activeSelf)
                 ffR.localScale = Save.D.rm ? Vector3.one : Vector3.one * (1f + 0.03f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6.4f)));
+        }
+
+        // U-183(1): keep the compact roof shield visible throughout Plan phase (hiding cleanly on BLAST / collapse / Build)
+        // Runs after Game.Update -> Game.KeepHud so orange damage % pills (pct > 0) are always preserved untouched.
+        void LateUpdate()
+        {
+            if (root == null || tagLayer == null || activeGame == null || activeGame.sim == null) return;
+            if (activeGame.sim.keepCount == 0) return;
+
+            bool inPlan = activeGame.phase == Game.Phase.Plan && Visible;
+            if (inPlan)
+            {
+                if (cityBackdrop == null) cityBackdrop = GetComponent<CityBackdrop>();
+                var cam = Camera.main;
+                if (cityBackdrop != null && cam != null)
+                {
+                    cityBackdrop.FillKeepRoofWorlds(activeGame.sim, keepRoofWorlds);
+                    bool rm = Save.D != null && Save.D.rm;
+                    for (int i = 0; i < keepRoofWorlds.Count; i++)
+                    {
+                        if (i < keepTagPct.Count && keepTagPct[i] > 0) continue;   // preserve live damage % pill
+                        var s = cam.WorldToScreenPoint(keepRoofWorlds[i]);
+                        if (s.z > 0f)
+                        {
+                            KeepTag(i, true, new Vector2(s.x, s.y), 0);
+                            if (!rm && i < keepTags.Count && keepTags[i] != null)
+                            {
+                                float bob = 1.6f * Mathf.Sin(Time.unscaledTime * 2.8f + i * 0.9f);
+                                keepTags[i].anchoredPosition += new Vector2(0f, bob);
+                            }
+                        }
+                        else if (i < keepTags.Count && keepTags[i] != null && keepTags[i].gameObject.activeSelf)
+                        {
+                            keepTags[i].gameObject.SetActive(false);
+                        }
+                    }
+                }
+            }
+            else
+            {
+                // Hide undamaged blue roof shields immediately on BLAST, collapse, booster swing, Build, or Done
+                for (int i = 0; i < keepTags.Count; i++)
+                {
+                    if (i < keepTagPct.Count && keepTagPct[i] <= 0 && keepTags[i] != null && keepTags[i].gameObject.activeSelf)
+                        keepTags[i].gameObject.SetActive(false);
+                }
+            }
         }
 
         public void Hide(bool h) { if (cg != null) { cg.alpha = h ? 0 : 1; cg.blocksRaycasts = !h; } }

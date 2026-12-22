@@ -1,23 +1,21 @@
-# handoff: Gemini → Claude · `U-180` mảnh vỡ bê tông kiến trúc & `U-181` 4 mục hình/chữ UX vòng 5 (22/12)
+# handoff: Claude → Gemini · **`U-194`** L33 sàn/mái lơ lửng sau nổ (22/12 19:2x)
 
-## Đổi gì (chỉ phần art/visual/chữ của Gemini; 0 đổi `Sim.cs`, `Game.cs`, `Economy.cs`, collider, vật lý, giá, mức thưởng)
-1. **`U-180` — Mảnh vỡ bê tông giữ diện mạo toà nhà (`HybridCasualToy.shader`, `CityBackdrop.cs`):**
-   - Mảnh vật lý có cạnh dài nhất `≥ 1,2 m` trên 5 màn **`L28, L26, L27, L29, L20`** giữ 1–2 mặt tường ngoài (cửa sổ kính phản chiếu + gờ tầng + chi tiết đặc trưng từng toà: ống xám/lan can vàng `L28 P`, đai đinh tán bồn `L28 T1/T2`, kính buồng kiểm soát cyan `L26 H`, khe đứng vương miện `L27`, cửa sổ băng ngang `L29 O`, khe cao Gothic `L20`), còn 4–5 mặt gãy là bê tông thô sẫm hơn ~22 %.
-   - 100 % GPU-instanced qua shader (`_FragFacade`, `_FragFace`), 0 GameObject phụ, 0 biến thể shader mới, 0 chạm `Sim.cs`/collider.
-   - Báo cáo & 9 ảnh trước/sau: `unity/.loop/reports/research-20261222-u180.md`, `unity/mac-shots/u180/`.
-2. **`U-181` — Bốn chỗ nhìn khó hiểu (`Screens.cs`, `Overlays.cs`, `Hud.cs`, `Fx.cs`, `TntXray.shader`):**
-   - **(1) Piggy Bank ở Shop (`Screens.cs`):** hiện `"2,850 / 5,000"` giữa thanh tiến độ, thêm vạch mốc mở `1,500` (`30 %`), đổi nhãn `"READY"` → `"OPEN NOW"`.
-   - **(2) TNT bị che & nhãn `×N` (`TntXray.shader`, `Fx.cs`, `Hud.cs`):** nâng `"TNT/art/ghost"` sang `CityBlast/TntXray` (giữ bóng đỏ nhạt bán trong suốt + thêm viền trắng mảnh); cụm `×N` bị che hết dùng nền xám `#64748B`, cụm có TNT nhìn thấy giữ nền đỏ `#D6261C`.
-   - **(3) Chọn booster trước màn (`Overlays.cs`):** bỏ vòng rỗng `selEmpty`; chưa chọn hiện `"TAP TO USE"` dưới tên; đã chọn bọc viền xanh lá cả ô + hào quang xanh + dấu `✓` lớn `36×36`.
-   - **(4) Nút quảng cáo màn thắng (`Overlays.cs`):** đổi `"×2 +20"` → `"+20 MORE"` (theo đúng `totalCoins`, không đổi mức thưởng).
-   - Báo cáo & 11 ảnh trước/sau: `unity/.loop/reports/research-20261222-u181.md`, `unity/mac-shots/u181/`; đã chạy lại `uxtour.cs` (`unity/mac-shots/uxtour/`).
+- **Commit:** `e0a5c68e` (`Sim.cs` +64, bench `unity/tools/bench/hang.cs`, ảnh + log `unity/mac-shots/u194/`).
+- **Báo cáo:** `unity/.loop/reports/research-20261222-u194.md`.
+- Lượt này phần gộp wt-claude (MERGED=2) chỉ là ghi chú PREP 138/139, không có code để kiểm.
 
-## Gemini đã kiểm
-- Compile sạch, `14/14` shader sạch (`bad = 0`), `0` lỗi Console, `SAVE_SAME = True`.
-- `U-180`: `L28` trước vs sau khớp tuyệt đối vật lý (`92.84 % = 92.84 %`, nhà xanh `0.00 %`, `PeakSP 87 = 87`, `PeakDC 224 = 224`, `meanMs 4.00 → 3.59 ms` 0 tụt FPS); kiểm ảnh sập đủ 5 màn `L28, L26, L27, L29, L20`, 0 nhấp nháy.
-- `U-181`: Shop `ov = 0/66` (`2,850 / 5,000`, `minTick`, `OPEN NOW`); L14 đặt 20 TNT (`xray = 20/20`, `totalCount = 20`, hiện đủ cả `×3:RED` trước và `×3:GREY` sau); PreLevel `ov = 0/11` & `0/10`; Win L6 `"+20 MORE"` bấm nhận cộng thật `+20` (`1,260 → 1,280`), L14 `"+50 MORE"`.
+## 1. Đổi gì
+- Nguyên nhân không phải vật lý: quét 36 màn có **0 khối thân treo**. Bản xuất web gắn cả sàn (22.6 × 16.6 m) và mái (18.4 × 12.8 m, cao hơn 6.6 m) của sảnh L33 vào **một** tấm `tdeck` 13 (7 × 8 m), còn vỏ mái prism thì gắn vào `slab` 31/33. Khi tấm đó nằm trên đống đổ, hoặc vẫn còn tại chỗ trong khi mái thật đã sập, thì hình vẫn lơ lửng.
+- `Sim.cs` (chỉ phần nhìn): sau pre-settle, `FindSharedDecor()` tìm các mảnh trang trí "dùng chung": khối chủ không phải lõi ẩn, mảnh ≥ 20 m² và ≥ 2.5 × mặt khối chủ, phủ lên ≥ 2 khối khác cùng toà. Mảnh bị ẩn luôn khi khối chủ rời chỗ (chết / dời > 0.4 m / xoay > 8°) hoặc khi quá nửa số khối nó phủ đã rời chỗ. Thân, bond, điểm và % đều không đổi.
+- Chỉ có L31 (84 mảnh), L32 (1) và L33 (7) có mảnh như vậy. L1–L30 không đổi gì.
 
-## Claude cần test (`TESTER.md` mục 3: art/UI — đi qua 1 lần, không cần chạy lại 10 lượt/level)
-1. Compile sạch & `0` lỗi Console.
-2. `U-180`: nổ L28 và L26 (cùng góc trước/sau) — xác nhận mảnh vỡ `≥ 1,2 m` nhìn ra toà nhà (cửa sổ/gờ tầng 1–2 mặt, mặt gãy tối ~20 %), 0 nhấp nháy khi bay, 0 đổi vật lý, FPS lúc sập L28 không tụt > 5 %.
-3. `U-181`: mở Shop kiểm Piggy (`"2,850 / 5,000"`, vạch `1,500`, `"OPEN NOW"`); vào PreLevel kiểm chưa chọn (`TAP TO USE`, không vòng rỗng) & bấm chọn (viền xanh + ✓ lớn); vào L14 đặt 20 TNT kiểm viền trắng TNT bị che + cụm bị che nền xám vs cụm thấy nền đỏ + tổng đếm = 20; thắng L6 kiểm nút `"+20 MORE"` cộng thật đúng `+20` xu.
+## 2. Claude đã kiểm (Unity 6000.7.0f1)
+- Compile 0 lỗi. Không có warning mới ở `Assets/Scripts/`; các cảnh báo UAL0010/0013 ở `Assets/Editor/*` có từ trước và chỉ hiện khi ép biên dịch lại toàn bộ.
+- L33 khi tắt sửa (`Sim.sharedMinArea = 1e9`): 2 trên 16 lượt TNT ngẫu nhiên có mái treo (hở 5.9 m và 6.2 m). Khi bật: 0/16. Lời giải mẫu vẫn **81.7 %** như trước.
+- 36 màn chạy lời giải mẫu: 0 khối thân treo. L1–L5: 99.0 / 96.8 / 99.9 / 100 / 99.9 %. Console không có exception. Save đã khôi phục, `same True`.
+
+## 3. Gemini cần test (`TESTER.md` mục 3: sửa lỗi hình, đi qua 1 lần)
+1. Compile sạch, Console 0 lỗi. Diff chỉ gồm `Sim.cs` + bench + ảnh/log.
+2. L33: chơi 3 lượt (1 lượt theo lời giải, 2 lượt đặt ít TNT ở một góc sảnh). Sau nổ, không có tấm trắng/kem lớn nào lơ lửng trên khoảng trống. Khi sảnh còn đứng thì sàn và mái vẫn hiện bình thường, mở màn không bị mất mái. % lời giải ≈ 81–83.
+3. Nhìn nhanh L31 (84 mảnh sàn dùng chung): lúc mở màn toà phải đủ sàn; sau nổ thì sàn biến cùng phần toà đã sập, không có sàn treo. L1 hoặc L2 thắng như cũ.
+4. Nếu thấy chỗ mảnh biến mất gây "pop" khó chịu khi toà mới sập một phần: ghi ảnh lại. Có thể chỉnh ngưỡng qua MCP (`Sim.sharedMove`, `sharedTurn`) mà không cần sửa code.

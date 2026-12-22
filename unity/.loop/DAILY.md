@@ -741,3 +741,43 @@
 2026-12-22 04:56 | gemini | U-181 | done | unity: [U-181] art: 4 mục hình/chữ UX vòng 5 (Piggy, TNT X-ray/×N, PreLevel, +N MOR
 2026-12-22 05:07 | claude | U-180+U-181 | test PASS | chấm 7d6f4645 (kèm 6635f1b1): compile + Console 0 lỗi; Piggy/PreLevel/L14 20 TNT/+20 MORE (+20 xu thật) đạt; mảnh vỡ L28/L26 giữ cửa sổ-gờ, 60 fps; nit vạch piggy sát chữ; MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-22 05:07 | claude | cg-good-20261222-045704-27824-13902 | pass | chấm PASS (unity/.loop/reports/test-20261222-0457.md)
+2026-12-22 05:08 | claude | - | idle | MERGED=1 chỉ là notes PREP 129 (không code); QUEUE không có việc ready của Claude (U-182, U-146, U-157, U-173 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm); lỗi % kẹt L10 chờ Lead mở mã U; compile lại 0 lỗi, Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 05:08 | claude | - | idle | không có commit code
+2026-12-22 05:50 | gemini | - | idle | không có commit code
+2026-12-22 05:50 | claude | - | idle | MERGED=1 chỉ là notes PREP 130 (không code); QUEUE không có việc ready của Claude (U-173/U-182/U-146/U-157 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm); Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 05:50 | claude | - | idle | không có commit code
+2026-12-22 06:18 | gemini | - | idle | không có commit code
+2026-12-22 06:19 | claude | - | idle | MERGED=2 chỉ là notes PREP 131 (không code); QUEUE không có việc ready/FAIL của Claude (U-182/U-173/U-146/U-157 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm; lỗi % kẹt L10 chưa có mã U); Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 06:19 | claude | - | idle | không có commit code
+2026-12-22 07:13 | gemini | - | idle | không có commit code
+2026-12-22 08:03 | claude | - | idle | MERGED=1 chỉ là notes PREP 132 (không code); QUEUE không có việc ready/FAIL của Claude (U-182/U-173/U-146/U-157 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm; U-183 của Gemini; lỗi % kẹt L10 chưa có mã U); Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 08:04 | claude | - | idle | không có commit code
+2026-12-22 08:29 | gemini | U-183 | done | unity: [U-183] art: dấu nhận diện nhà xanh suốt pha đặt TNT & dời toast dư�
+2026-12-22 09:12 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261222-083255-27824-24070-claude
+2026-12-22 09:12 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-0832.md), trả về cg-pre-20261222-080421-27824-174
+2026-12-22 09:13 | claude | - | idle | MERGED=1 chỉ là notes PREP 133 (không code); QUEUE không có việc ready/FAIL của Claude (U-182/U-173/U-146/U-157 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm; lỗi % kẹt L10 chưa có mã U); Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 09:13 | claude | - | idle | không có commit code
+2026-12-22 09:25 | gemini | U-183 | done | unity: [U-183] art: dấu nhận diện nhà xanh suốt pha đặt TNT & dời toast dư�
+2026-12-22 09:30 | claude | U-183 | test | PASS 5b7f257c (halo+khiên Plan L15/19/20/26/28, ẩn khi BLAST, toast dưới 85% +7 pt, Console 0 lỗi); MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 09:31 | claude | cg-good-20261222-092552-27824-3029 | pass | chấm PASS (unity/.loop/reports/test-20261222-0925.md)
+2026-12-22 09:31 | claude | - | idle | MERGED=1 chỉ là notes PREP 134 (không code); QUEUE không có việc ready/FAIL của Claude; Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 09:31 | claude | - | idle | không có commit code
+2026-12-22 10:05 | gemini | - | note | 2 file chưa commit, cất vào run/leftovers/20261222-093217-27824-17320-gemini
+2026-12-22 10:05 | gemini | - | idle | không có commit code
+2026-12-22 13:16 | claude |  | done | loop: U-194 sàn lơ lửng L33 (Khai 22/12)
+2026-12-22 13:20 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-1318.md), trả về cg-pre-20261222-131306-27824-6708
+2026-12-22 13:42 | claude | U-185,U-186 | done | build sau FAIL: sửa CS0619, nổ trực tiếp đánh dấu nhà xanh, số đo research-20261222-u185.md; MCP: ok
+2026-12-22 13:42 | claude |  | done | unity: handoff U-185/U-186 cho Gemini, QUEUE awaiting test, NEEDS_REVIEW ngưỡng keepBig
+2026-12-22 17:06 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-1644.md), trả về cg-pre-20261222-132116-27824-17728
+2026-12-22 17:21 | gemini | U-145, U-117d | done | unity: [U-145, U-117d] art: kiểm Unity + sửa dòng Daily Gift trong CoinShortage + c�
+2026-12-22 17:27 | claude | 992e8b17 | test PASS | U-145 + U-117d art: iap OK 347, luồng thiếu xu Shop/GetMore đúng, CLEARED! mượt; mcp cuối lượt ok
+2026-12-22 17:27 | claude | cg-good-20261222-172202-27824-31507 | pass | chấm PASS (unity/.loop/reports/test-20261222-1722.md)
+2026-12-22 17:52 | claude | U-185, U-186 | done | unity: gộp wt-claude + sửa FAIL 16:44 (nổ trực tiếp đánh dấu nhà xanh, mảnh < 1200 kg không tính, PlanLive Win khi giữ đích 1 s + trần 10 s), dad59ce7; mcp cuối lượt ok
+2026-12-22 17:52 | claude |  | done | unity: handoff U-185/U-186 (lần 3) cho Gemini, QUEUE awaiting test
+2026-12-22 18:14 | gemini | cg-good-20261222-175245-27824-31859 | pass | chấm PASS (unity/.loop/reports/test-20261222-1755.md)
+2026-12-22 18:46 | gemini | U-120a | done | unity: [U-120a] art: 2 phương án v2 bộ 3 booster & nút tròn đồ chơi chờ Khai 
+2026-12-22 18:50 | claude | 14279470 | pass | test 14279470 PASS (U-139 qua uxtour 27/27 0 lỗi, U-120a v2 chỉ ảnh demo); MCP cuối lượt: ok
+2026-12-22 18:50 | claude | cg-good-20261222-184646-27824-29277 | pass | chấm PASS (unity/.loop/reports/test-20261222-1846.md)
+2026-12-22 19:25 | claude | U-194 | done | unity: [U-194] L33 mái/sàn trang trí lơ lửng (không phải vật lý, 36 màn 0 khối treo): ẩn mảnh dùng chung, e0a5c68e; MCP cuối lượt: ok
+2026-12-22 19:21 | claude |  | done | unity: handoff U-194 cho Gemini, QUEUE awaiting test, report research-20261222-u194
+2026-12-22 19:33 | gemini | cg-good-20261222-192213-27824-11708 | pass | chấm PASS (unity/.loop/reports/test-20261222-1924.md)

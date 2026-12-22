@@ -40,7 +40,7 @@ namespace CityBlast
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
         bool keepWarned;   // U-109
-        bool planLive; float planLiveT0, loseWaitT = -1f;   // U-186: a wave ended while things may still be coming down
+        bool planLive; float planLiveT0, planTgtT = -1f, loseWaitT = -1f;   // U-186: a wave ended while things may still be coming down
         bool dudChecked, timberDone, timberDue, groanDone, stamped, rescued, paused, passCrossed, ffOn;
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
@@ -1082,7 +1082,7 @@ namespace CityBlast
                 if (sim.gameT - loseWaitT < 3f) return;
             }
             if (coll > L.keepMax || outOf) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
-            planLive = true; planLiveT0 = sim.gameT;   // U-186: keep scoring in Plan until the world is calm
+            planLive = true; planLiveT0 = sim.gameT; planTgtT = -1f;   // U-186: keep scoring all through Plan
             wave++; phase = Phase.Plan; rig.collapseMode = false;
             Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
             AudioMan.I.Sfx("dust", 0.6f); Services.Haptics.Play("wave_ready");   // U-109: web hg("play", "wave_ready")
@@ -1093,20 +1093,25 @@ namespace CityBlast
             if (stepDef == null && charges.Exists(c => c.fired)) UI.Toast("Hit what still stands.");
         }
 
-        // U-186 (Khai 22/12): a building that comes down after the wave ended (back in Plan) still counts: the meter runs on,
-        // a late fall onto a protected building over the allowance is OOPS at once, and once the world is calm (0.5 s, or
-        // 3 s with fewer than 3 fast bodies, as WaveDone) reaching the target wins without another wave.
+        // U-186 (Khai 22/12): a building that comes down after the wave ended (back in Plan) still counts: the meter runs on
+        // for the whole Plan (a slow lean can come down late), a late fall onto a protected building over the allowance is
+        // OOPS at once, and reaching the target wins without another wave once it has held 1 s or the world is calm
+        // (0.5 s calm, 3 s with fewer than 3 fast bodies, or 10 s: the caps of WaveDone). Gemini FAIL 16:44: L10 at 89 % in
+        // Plan for 8 s without a win.
         void PlanLive()
         {
             pct = sim.Score(); coll = sim.Collateral();
             Hud.I.Meter(pct, true);
             rig.standingH = sim.StandingH();
             if (coll > L.keepMax) { planLive = false; Lose("OOPS!"); return; }
-            bool calm = sim.calmSteps * L.dt >= 0.5f || (sim.gameT - planLiveT0 > 3f && sim.MovingCount() < 3);
-            if (!calm) return;
-            if (pct >= L.target && tutor != null) return;   // a lesson card is up: judge when it is gone
+            if (pct < L.target) { planTgtT = -1f; return; }
+            if (planTgtT < 0) planTgtT = sim.gameT;
+            float tl = sim.gameT - planLiveT0;
+            bool calm = sim.calmSteps * L.dt >= 0.5f || (tl > 3f && sim.MovingCount() < 3) || tl > 10f;
+            if (!calm && sim.gameT - planTgtT < 1f) return;
+            if (tutor != null) return;   // a lesson card is up: judge when it is gone
             planLive = false;
-            if (pct >= L.target) Win();
+            Win();
         }
 
         void HideOrphanCharges()

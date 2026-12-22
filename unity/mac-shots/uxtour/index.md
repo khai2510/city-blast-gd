@@ -1,6 +1,6 @@
 # Bộ chụp UX (`unity/tools/bench/uxtour.cs`)
 
-- Commit `6635f1b1`, chụp 2026-12-22 04:54, 1320×2868 (ảnh lưu 1/2), quality level 2 như iPhone, 0 lỗi Console, save trả lại đúng.
+- Commit `5a3c8ff4`, chụp 2026-12-22 18:49, 1320×2868 (ảnh lưu 1/2), quality level 2 như iPhone, 0 lỗi Console, save trả lại đúng.
 - Vùng an toàn iPhone (trên 62 pt, dưới 34 pt) chỉ áp cho cột UI. Khung hình 3D và toast chưa tính vùng này: đừng chấm lỗi khung từ bộ này.
 - Editor có mua hàng và quảng cáo GIẢ, nên thẻ thắng/thua có nút quảng cáo và giá `$`. Bản lên máy chưa có SDK thì các nút đó ẩn.
 - Mọi save trong bộ này là save tạm dựng tay.

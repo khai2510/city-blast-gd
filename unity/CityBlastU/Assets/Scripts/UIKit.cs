@@ -397,10 +397,10 @@ namespace CityBlast
             }
             else if (Hud.I != null && Hud.I.Visible)
             {
-                // U-135: during gameplay place toasts right below the % bar (never over the building base or TNT)
+                // U-135 / U-183(2): during gameplay place toasts cleanly below the 85% target tag (never overlapping the % bar or 85% pill)
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
                 rt.pivot = new Vector2(0.5f, 1f);
-                rt.anchoredPosition = new Vector2(0f, -(Hud.I.TopInsetCss + 6f));
+                rt.anchoredPosition = new Vector2(0f, -Hud.I.ToastTopCss);
             }
             else
             {
@@ -460,8 +460,8 @@ namespace CityBlast
             if (cg == null) yield break;
             cg.alpha = 1;
             float t = 0;
-            while (t < 1.6f) { if (cg == null) yield break; t += Time.unscaledDeltaTime; yield return null; }
-            yield return Tween(0.3f, x => { if (cg != null) cg.alpha = 1 - x; });
+            while (t < 1.6f) { if (cg == null) yield break; ApplyToastPos(); t += Time.unscaledDeltaTime; yield return null; }
+            yield return Tween(0.3f, x => { if (cg != null) { ApplyToastPos(); cg.alpha = 1 - x; } });
             if (cg != null) cg.gameObject.SetActive(false);
         }
 
@@ -921,7 +921,7 @@ namespace CityBlast
         }
     }
 
-    // Smooth 8-angle circular outline + subtle vertical drop shadow for legacy Text (eliminates blocky 2-Outline artifacts)
+    // Smooth 8/16-angle circular outline + grounded drop shadow for legacy Text (eliminates blocky/stair-step outline artifacts)
     public class CartoonOutline : BaseMeshEffect
     {
         public Color outlineColor = new Color(0.055f, 0.141f, 0.4f, 1f);
@@ -936,6 +936,19 @@ namespace CityBlast
             new Vector2( 0.707f, -0.707f), new Vector2(-0.707f, -0.707f),
         };
 
+        // U-117d UX round 7: 16-direction circular ring for thick hero titles (CLEARED!, Level Chest!) -> zero stair-stepping
+        static readonly Vector2[] Dirs16 =
+        {
+            new Vector2( 1.000f,  0.000f), new Vector2( 0.924f,  0.383f),
+            new Vector2( 0.707f,  0.707f), new Vector2( 0.383f,  0.924f),
+            new Vector2( 0.000f,  1.000f), new Vector2(-0.383f,  0.924f),
+            new Vector2(-0.707f,  0.707f), new Vector2(-0.924f,  0.383f),
+            new Vector2(-1.000f,  0.000f), new Vector2(-0.924f, -0.383f),
+            new Vector2(-0.707f, -0.707f), new Vector2(-0.383f, -0.924f),
+            new Vector2( 0.000f, -1.000f), new Vector2( 0.383f, -0.924f),
+            new Vector2( 0.707f, -0.707f), new Vector2( 0.924f, -0.383f),
+        };
+
         readonly List<UIVertex> verts = new List<UIVertex>(256);
         readonly List<UIVertex> outVerts = new List<UIVertex>(2560);
 
@@ -947,20 +960,28 @@ namespace CityBlast
             int baseCount = verts.Count;
             if (baseCount == 0) return;
 
-            int copies = Dirs.Length + (shadowDrop > 0.1f ? 1 : 0);
-            int total = baseCount * (copies + 1);
+            var dirs = thickness > 2.2f ? Dirs16 : Dirs;
+            int shSteps = shadowDrop > 0.1f ? (thickness > 2.2f ? 2 : 1) : 0;
+            int total = baseCount * (dirs.Length + shSteps + 1);
             outVerts.Clear();
             if (outVerts.Capacity < total) outVerts.Capacity = total;
 
             Color32 col32 = outlineColor;
-            if (shadowDrop > 0.1f)
+            if (shSteps == 2)
+            {
+                Color32 shFar = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.55f));
+                Color32 shMid = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.85f));
+                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop, shFar);
+                AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop * 0.5f, shMid);
+            }
+            else if (shSteps == 1)
             {
                 Color32 sh = new Color32(col32.r, col32.g, col32.b, (byte)(col32.a * 0.65f));
                 AppendOffset(outVerts, baseCount, 0f, -thickness - shadowDrop, sh);
             }
-            for (int d = 0; d < Dirs.Length; d++)
+            for (int d = 0; d < dirs.Length; d++)
             {
-                AppendOffset(outVerts, baseCount, Dirs[d].x * thickness, Dirs[d].y * thickness, col32);
+                AppendOffset(outVerts, baseCount, dirs[d].x * thickness, dirs[d].y * thickness, col32);
             }
             // Original text on top
             for (int i = 0; i < baseCount; i++) outVerts.Add(verts[i]);

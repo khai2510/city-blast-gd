@@ -55,7 +55,7 @@ namespace CityBlast
         Texture2D blobTex;
         Material matBase, matSkyBand, matHorizonMeadow, matSandPad, matRoad, matSidewalk, matAtlas, matBlob;
         Material matBackdropVC, matHouseWin;
-        Material matNetMesh, matNetPost, matNetCap, matNetBar;
+        Material matNetMesh, matNetPost, matNetCap, matNetBar, matKeepZone;
         Texture2D netMeshTex;
         Shader windowGlassShader;
         // U-105: Exact pre-U-117a neighborhood & spectator RGB palettes baked into vertex colors (1 shared Material instead of 31!)
@@ -121,6 +121,18 @@ namespace CityBlast
         readonly List<GameObject> dynamicPieces = new List<GameObject>();
         readonly List<Mesh> ownedMeshes = new List<Mesh>();
         readonly List<Mesh> ownedNetMeshes = new List<Mesh>();
+        // U-183(1): purely visual protected-building ground halo & roof anchors (active only during Plan phase, 0 colliders, 1 draw call)
+        class KeepZoneGroup
+        {
+            public readonly List<Member> members = new List<Member>();
+            public Vector3 homeRoof;
+            public float cx, cz, hx, hz;
+        }
+        readonly List<KeepZoneGroup> keepZones = new List<KeepZoneGroup>();
+        GameObject keepZoneGo;
+        Mesh keepZoneMesh;
+        Sim keepZoneBuiltForSim;
+        Game activeGame;
 
         Sim activeSim;
         Transform lastSimTail;
@@ -141,6 +153,8 @@ namespace CityBlast
         public int LastWindowPaneCount { get; private set; }
         public int LastWindowBlockCount { get; private set; }
         public int LastSafetyNetCount { get; private set; }
+        public int LastKeepZoneCount { get; private set; }
+        public bool KeepZoneVisible { get { return keepZoneGo != null && keepZoneGo.activeSelf; } }
         public int LastTier1Count { get; private set; }
         public int LastTier2Count { get; private set; }
         public int LastTier3Count { get; private set; }
@@ -231,6 +245,7 @@ namespace CityBlast
             matNetBar = MakeMat(new Color32(0xFF, 0x7A, 0x28, 255), null, Vector2.one);
             netMeshTex = BuildSafetyNetTex();
             matNetMesh = new Material(Shader.Find("Sprites/Default")) { mainTexture = netMeshTex, color = Color.white, renderQueue = 3020 };
+            matKeepZone = new Material(Shader.Find("Sprites/Default")) { mainTexture = Texture2D.whiteTexture, color = Color.white, renderQueue = 2990 };
 
             // Refresh Lawn tiling slightly so wildflowers look lush and crisp at phone scale
             var lawnTr = transform.Find("Lawn");
@@ -255,13 +270,16 @@ namespace CityBlast
             curYaw = -Mathf.PI * 0.25f;   // matches U-12a opening camera yaw when L.yawDeg == 0
             curSeed = Mathf.Abs(Mathf.RoundToInt(padX * 17f + padZ * 31f + padR * 13f)) + 7;
             activeSim = null;
+            activeGame = null;
             lastSimTail = null;
             lastSimChildCount = -1;
             LastSafetyNetCount = 0;
+            LastKeepZoneCount = 0;
             LastTier1Count = 0;
             LastTier2Count = 0;
             LastTier3Count = 0;
             ClearSafetyNetMeshes();
+            ClearKeepZoneVisuals();
             blockMatByData.Clear();
             blockFragSpec.Clear();
             instancedDecorColor.Clear();
@@ -317,6 +335,8 @@ namespace CityBlast
                     SkinLevelMaterials(sim);
                     // U-99a: standardized 3-tier structural durability cues (heavy piers, layer7 2-wave shell, hit7 crush-only armor)
                     ApplyStructuralTierCues(sim);
+                    // U-183(1): build protected-building ground halo & roof anchor cache (zero colliders, 1 draw call)
+                    BuildKeepZoneVisuals(sim);
                 }
             }
 
@@ -345,6 +365,11 @@ namespace CityBlast
             {
                 SyncStructuralDamage(activeSim);
                 SyncSafetyNetVisuals(activeSim);
+                SyncKeepZoneVisuals();
+            }
+            else if (keepZoneGo != null && keepZoneGo.activeSelf)
+            {
+                keepZoneGo.SetActive(false);
             }
         }
 
@@ -598,6 +623,225 @@ namespace CityBlast
             ownedNetMeshes.Clear();
         }
 
+        // U-183(1): Protected-building ground perimeter halo + roof anchor helper (purely visual, 0 colliders, 1 draw call)
+        void ClearKeepZoneVisuals()
+        {
+            keepZones.Clear();
+            keepZoneBuiltForSim = null;
+            LastKeepZoneCount = 0;
+            if (keepZoneGo != null) { Destroy(keepZoneGo); keepZoneGo = null; }
+            if (keepZoneMesh != null) { Destroy(keepZoneMesh); keepZoneMesh = null; }
+        }
+
+        static int KeepRoot(int[] p, int i) { while (p[i] != i) { p[i] = p[p[i]]; i = p[i]; } return i; }
+
+        void BuildKeepZoneVisuals(Sim sim)
+        {
+            ClearKeepZoneVisuals();
+            if (sim == null || sim.blocks == null || sim.keepCount == 0 || matKeepZone == null) return;
+            keepZoneBuiltForSim = sim;
+            activeGame = sim.GetComponent<Game>();
+
+            var ks = new List<Member>();
+            for (int i = 0; i < sim.blocks.Count; i++)
+            {
+                var m = sim.blocks[i];
+                if (m != null && m.keep && !m.anchor) ks.Add(m);
+            }
+            if (ks.Count == 0) return;
+
+            var p = new int[ks.Count];
+            for (int i = 0; i < p.Length; i++) p[i] = i;
+            for (int i = 0; i < ks.Count; i++)
+                for (int j = i + 1; j < ks.Count; j++)
+                {
+                    var a = ks[i]; var b = ks[j];
+                    float ra = Mathf.Max(a.half.x, a.half.z), rb = Mathf.Max(b.half.x, b.half.z);
+                    if (Mathf.Abs(a.spawn.x - b.spawn.x) > ra + rb + 0.5f || Mathf.Abs(a.spawn.z - b.spawn.z) > ra + rb + 0.5f) continue;
+                    int fa = KeepRoot(p, i), fb = KeepRoot(p, j);
+                    if (fa != fb) p[fb] = fa;
+                }
+
+            var by = new Dictionary<int, KeepZoneGroup>();
+            for (int i = 0; i < ks.Count; i++)
+            {
+                int r = KeepRoot(p, i);
+                if (!by.TryGetValue(r, out var g)) { g = new KeepZoneGroup(); by[r] = g; keepZones.Add(g); }
+                g.members.Add(ks[i]);
+            }
+
+            var verts = new List<Vector3>(keepZones.Count * 168);
+            var cols = new List<Color32>(keepZones.Count * 168);
+            var uvs = new List<Vector2>(keepZones.Count * 168);
+            var tris = new List<int>(keepZones.Count * 720);
+
+            for (int gi = 0; gi < keepZones.Count; gi++)
+            {
+                var g = keepZones[gi];
+                float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue, topY = 0f;
+                Vector3 cSum = Vector3.zero;
+                for (int k = 0; k < g.members.Count; k++)
+                {
+                    var o = g.members[k];
+                    cSum += o.spawn;
+                    minX = Mathf.Min(minX, o.spawn.x - o.half.x);
+                    maxX = Mathf.Max(maxX, o.spawn.x + o.half.x);
+                    minZ = Mathf.Min(minZ, o.spawn.z - o.half.z);
+                    maxZ = Mathf.Max(maxZ, o.spawn.z + o.half.z);
+                    topY = Mathf.Max(topY, o.spawn.y + o.half.y);
+                }
+                cSum /= g.members.Count;
+                g.cx = 0.5f * (minX + maxX);
+                g.cz = 0.5f * (minZ + maxZ);
+                g.hx = Mathf.Max(0.5f, 0.5f * (maxX - minX));
+                g.hz = Mathf.Max(0.5f, 0.5f * (maxZ - minZ));
+                g.homeRoof = new Vector3(cSum.x, topY + 1.05f, cSum.z);
+
+                AppendKeepZoneHalo(verts, cols, uvs, tris, g.cx, g.cz, g.hx, g.hz);
+            }
+
+            if (verts.Count == 0) return;
+            keepZoneMesh = new Mesh { name = "KeepZoneHaloMesh" };
+            keepZoneMesh.SetVertices(verts);
+            keepZoneMesh.SetColors(cols);
+            keepZoneMesh.SetUVs(0, uvs);
+            keepZoneMesh.SetTriangles(tris, 0);
+            keepZoneMesh.RecalculateBounds();
+
+            keepZoneGo = new GameObject("KeepZoneHalo");
+            keepZoneGo.transform.SetParent(transform, false);
+            keepZoneGo.AddComponent<MeshFilter>().sharedMesh = keepZoneMesh;
+            var mr = keepZoneGo.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = matKeepZone;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            keepZoneGo.SetActive(false);
+            LastKeepZoneCount = keepZones.Count;
+        }
+
+        static void AppendKeepZoneHalo(List<Vector3> verts, List<Color32> cols, List<Vector2> uvs, List<int> tris,
+            float cx, float cz, float hx, float hz)
+        {
+            const int ARC_SEG = 5;
+            const int N = 4 * (ARC_SEG + 1); // 24 smooth perimeter samples
+            float ci = Mathf.Min(0.35f, Mathf.Min(hx, hz) * 0.45f);
+            float ix = hx - ci, iz = hz - ci;
+
+            // Concentric flat ground glow bands (y = 0.06 m: cleanly above sand/kbase y=0, below TNT rings y=0.08 m; outer edge +0.95 m clears even L33's 1.44 m gap)
+            float[] offs = { -0.05f, 0.28f, 0.44f, 0.60f, 0.95f };
+            Color32[] bandCols =
+            {
+                new Color32(0x20, 0x88, 0xFF, 0x36),   // subtle inner pad tint hugging building base
+                new Color32(0x16, 0x72, 0xF8, 0xEB),   // crisp sapphire inner ring edge
+                new Color32(0xB4, 0xF0, 0xFF, 0xFA),   // bright luminous cyan-white core line (pops at 393 px)
+                new Color32(0x24, 0x96, 0xFF, 0xD2),   // vivid electric-blue outer rim
+                new Color32(0x24, 0x96, 0xFF, 0x00),   // soft outer feather to transparent
+            };
+
+            int baseStart = verts.Count;
+            const float Y0 = 0.06f;
+            for (int r = 0; r < offs.Length; r++)
+            {
+                float rad = ci + offs[r];
+                Color32 c = bandCols[r];
+                for (int q = 0; q < 4; q++)
+                {
+                    float sx = (q == 0 || q == 3) ? 1f : -1f;
+                    float sz = (q == 0 || q == 1) ? 1f : -1f;
+                    float a0 = q * Mathf.PI * 0.5f;
+                    for (int s = 0; s <= ARC_SEG; s++)
+                    {
+                        float a = a0 + (s / (float)ARC_SEG) * Mathf.PI * 0.5f;
+                        float px = cx + sx * ix + Mathf.Cos(a) * rad;
+                        float pz = cz + sz * iz + Mathf.Sin(a) * rad;
+                        verts.Add(new Vector3(px, Y0, pz));
+                        cols.Add(c);
+                        uvs.Add(new Vector2(0.5f, 0.5f));
+                    }
+                }
+            }
+            for (int r = 0; r < offs.Length - 1; r++)
+            {
+                int r0 = baseStart + r * N;
+                int r1 = baseStart + (r + 1) * N;
+                for (int k = 0; k < N; k++)
+                {
+                    int kn = (k + 1) % N;
+                    tris.Add(r0 + k); tris.Add(r1 + k); tris.Add(r1 + kn);
+                    tris.Add(r0 + k); tris.Add(r1 + kn); tris.Add(r0 + kn);
+                }
+            }
+
+            // Subtle upward holographic light-curtain (y = 0.06 -> 0.88 m at core perimeter +0.44 m) so the zone reads cleanly at low camera pitch
+            int skirtStart = verts.Count;
+            float skirtRad = ci + 0.44f;
+            Color32 skBot = new Color32(0x4A, 0xBA, 0xFF, 0x6B);
+            Color32 skTop = new Color32(0x78, 0xD4, 0xFF, 0x00);
+            for (int row = 0; row < 2; row++)
+            {
+                float y = row == 0 ? Y0 : 0.88f;
+                Color32 c = row == 0 ? skBot : skTop;
+                for (int q = 0; q < 4; q++)
+                {
+                    float sx = (q == 0 || q == 3) ? 1f : -1f;
+                    float sz = (q == 0 || q == 1) ? 1f : -1f;
+                    float a0 = q * Mathf.PI * 0.5f;
+                    for (int s = 0; s <= ARC_SEG; s++)
+                    {
+                        float a = a0 + (s / (float)ARC_SEG) * Mathf.PI * 0.5f;
+                        float px = cx + sx * ix + Mathf.Cos(a) * skirtRad;
+                        float pz = cz + sz * iz + Mathf.Sin(a) * skirtRad;
+                        verts.Add(new Vector3(px, y, pz));
+                        cols.Add(c);
+                        uvs.Add(new Vector2(0.5f, 0.5f));
+                    }
+                }
+            }
+            int sb = skirtStart, st = skirtStart + N;
+            for (int k = 0; k < N; k++)
+            {
+                int kn = (k + 1) % N;
+                tris.Add(sb + k); tris.Add(st + k); tris.Add(st + kn);
+                tris.Add(sb + k); tris.Add(st + kn); tris.Add(sb + kn);
+            }
+        }
+
+        void SyncKeepZoneVisuals()
+        {
+            if (keepZoneGo == null || matKeepZone == null) return;
+            if (activeGame == null && activeSim != null) activeGame = activeSim.GetComponent<Game>();
+            bool show = activeGame != null && activeGame.phase == Game.Phase.Plan && activeSim != null && activeSim.keepCount > 0;
+            if (keepZoneGo.activeSelf != show) keepZoneGo.SetActive(show);
+            if (!show) return;
+            bool rm = Save.D != null && Save.D.rm;
+            float a = rm ? 0.92f : (0.84f + 0.16f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.0f)));
+            matKeepZone.color = new Color(1f, 1f, 1f, a);
+        }
+
+        public void FillKeepRoofWorlds(Sim sim, List<Vector3> outPositions)
+        {
+            outPositions.Clear();
+            if (sim == null || sim.keepCount == 0) return;
+            if (keepZoneBuiltForSim != sim) BuildKeepZoneVisuals(sim);
+            for (int i = 0; i < keepZones.Count; i++)
+            {
+                var g = keepZones[i];
+                Vector3 c = Vector3.zero; float top = 0f; int n = 0;
+                for (int k = 0; k < g.members.Count; k++)
+                {
+                    var o = g.members[k];
+                    if (o != null && !o.dead && o.go != null)
+                    {
+                        var q = o.P;
+                        c += q;
+                        top = Mathf.Max(top, q.y + o.half.y);
+                        n++;
+                    }
+                }
+                outPositions.Add(n > 0 ? new Vector3(c.x / n, top + 1.05f, c.z / n) : g.homeRoof);
+            }
+        }
+
         // U-99a: Classify structural blocks into 3 visual durability tiers (100% GPU-instanced _StructTier MPB, 0 new Materials/GOs, 0 collider changes)
         public void ApplyStructuralTierCues(Sim sim)
         {
@@ -803,6 +1047,7 @@ namespace CityBlast
         {
             ClearDynamic();
             ClearSafetyNetMeshes();
+            ClearKeepZoneVisuals();
             foreach (var kv in skinMatCache)
                 if (kv.Value != null) Destroy(kv.Value);
             skinMatCache.Clear();
@@ -839,6 +1084,7 @@ namespace CityBlast
             if (matNetPost != null) { Destroy(matNetPost); matNetPost = null; }
             if (matNetCap != null) { Destroy(matNetCap); matNetCap = null; }
             if (matNetBar != null) { Destroy(matNetBar); matNetBar = null; }
+            if (matKeepZone != null) { Destroy(matKeepZone); matKeepZone = null; }
             if (netMeshTex != null) { Destroy(netMeshTex); netMeshTex = null; }
         }
 

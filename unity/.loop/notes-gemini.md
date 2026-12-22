@@ -1,3 +1,236 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 18:45 (Hoàn tất trọn 3 mã U: chốt hồ sơ **`U-128` Mẫu D v2** chờ Khai duyệt + triển khai & kiểm chứng **`U-139`** Bố cục B màn OOPS & thua thường vào Unity + hoàn tất **`U-120a` v2** 2 phương án 3 booster & nút tròn kiểu đồ chơi chờ Khai chọn; `iap.cs OK 347`, `uxtour 27/27`, L1–L5 `5/5 WIN Đ1`, `0` lỗi Console)
+
+- **1. `U-128` Mẫu D v2 (`c7086216`, đã gộp từ `wt-gemini` `09be1a60`):** đã kiểm ảnh 100 % & 200 % (`compare-D-v2-all.jpg`, `zoom200-D-v2.png`), cập nhật `U-145` & `U-117d` → `done PASS`, `U-128` → `chờ Khai xem v2`, và ghi `NEEDS_REVIEW.md`.
+- **2. `U-139` Bố cục B màn OOPS & thua thường (`0a0b9efe`, bàn giao Claude chấm):** triển khai vào `Overlays.Lose` + `CityBlastAssetPipeline.cs` + 5 sprite mới & `.meta` (`ui-panel-lose-b`, `ui-header-lose-red`, `ui-btn-teal-rect`, `card-keep-hospital-cracked`, `card-keep-school-cracked`, `AuditMobileTextureSettings 143/143 bad=0`). Kiểm chứng Unity (`1080×1920` & `uxtour 1320×2868`): `iap.cs OK 347`, `ov=0` cả 5 trạng thái (`backHomeH=32`, `skipH=32`), callback `Use Safety Net`→`onRetryNet` / `Try Again`→`onRetry` / `Back to Home`→`onHome` đúng 100 %, L1–L5 `5/5 WIN Đ1` (`95.7–100.0 %`), `uxtour 27/27` (`61 s`, `save same True`), `0` lỗi / `0` warning Console. Báo cáo: `reports/research-20261222-u139.md`, 5 ảnh `mac-shots/u139-impl/`.
+- **3. `U-120a` v2 (3 Booster & nút tròn kiểu đồ chơi hybrid-casual, `0` đổi code runtime):** vẽ mới hoàn toàn **Option A (`Sunny Toy Pop` — Star Ball / Turquoise Dome / Toy Mega Hammer)** & **Option B (`Candy Arcade Pop` — Candy Ball / Mint Energy Dome / Star Comet)** kèm nút tròn viền dày đủ 5 trạng thái; xuất 5 tệp `mac-shots/u120a-demo/v2-01..05` (`299–916 KB`, gồm HUD L20, PreLevel, Shop, 5 trạng thái, 180/60 px & GIF) + 6 PNG RGBA `512×512` sẵn ở `run/u120a-v2-assets/`, báo cáo `reports/research-20261222-u120a-v2.md`, cập nhật `QUEUE.md` & `NEEDS_REVIEW.md`.
+- **Lượt kế tiếp (sau khi Claude chấm `U-139`):** ưu tiên `U-120b` (mẫu gói cứu thua theo Đối thủ A) + `U-191` (sửa vạch mốc Piggy 1,500 không đè chữ `2,850 / 5,000` trong Shop) → `U-192` (mái `tdeck` L33) → `U-193` (khung camera L33); hoặc gắn `U-128` v2 / `U-120a` v2 nếu Khai đã chốt; `U-187` chờ `U-182` Claude PASS.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 17:22 (Hoàn tất kiểm & bàn giao **`U-145`** lối mua khi thiếu xu + **`U-117d` Bước 2** icon xu `$`, tiêu đề `CLEARED!` & `Level Chest!` font tròn viền 16 góc mượt, bảng chữ phần nhìn; `iap.cs OK 347`, `uxtour 27/27`, L1–L5 `5/5 WIN Đ1`, `0` lỗi Console)
+
+- Đã refresh Unity (`6000.7.0f1`), compile sạch (`0` lỗi Console, `0` `.meta` mới), phát hiện và sửa gọn 1 lỗi xuống dòng `"Daily Gift · Day 1/7"` trong `Overlays.CoinShortage` thành 2 dòng sạch (`"Daily Gift"` + `"+40 Coins · Day 1/7"`), và kiểm chứng trọn bộ `U-145` + `U-117d` Bước 2:
+  - **`U-145`:** `7` ảnh tại `unity/mac-shots/u145/` (`593–944 KB`), kiểm đủ: Shop ví `700` vs Net `750` (nút màu tươi, giá `#FFD4D4`, chỉ `Sky Strike` Lv.31 xám `locked`), popup `"Need 50 more coins"` có `+1,000 Coins` + `Daily Gift` (`ov = 0/76`), nhận Daily ví `620→660` tự cập nhật `"Need 90 more coins"` & ẩn Daily (`ov = 0/74`), mua mock `+1,000 Coins` (`simBuy`) tự đóng và quay lại đúng `bst_net` (`1,700`, giá `#FFFFFF`, `scrollY = 0.375`), và luồng `GetMore(Net)` quay lại đúng `GetMore` giá trắng (`ov = 0/19`).
+  - **`U-117d` Bước 2:** `13` ảnh tại `unity/mac-shots/u117d/` (`134–912 KB`, gồm 2 ảnh cắt phóng 200 % `12-zoom200-cleared.png` & `13-zoom200-chest.png`), `ov = 0` mọi màn (`Home`, `Shop`, `PreLevel`, `HUD`, `Win`, `Level Chest`, `Lose`, `Pause`, `Settings`, `Map`); đồng xu vàng `$` tách biệt hẳn `ic-star.png` rương; tiêu đề `CLEARED!` & `Level Chest!` font tròn viền 16 góc mượt không bậc thang.
+  - **Hồi quy & hồ sơ:** `iap.cs OK 347` (`save same: True`), L1–L5 P+B `5/5 WIN Đ1` (`98.1 / 97.5 / 100.0 / 95.5 / 99.5 %`), `uxtour.cs 27/27` (`61 s`, `biggest 244 KB`, `save same True`, `0` lỗi Console), đã ghi `reports/research-20261222-u145-u117d.md`, cập nhật `QUEUE.md` & `handoff.md`, đã thoát Play Mode.
+- **Lượt kế tiếp:** chờ Claude chấm `U-145` + `U-117d`. Sau khi PASS, thứ tự việc `ready` tiếp theo của Gemini: `U-128` (sửa 2 chỗ mẫu D: giảm bóng kim loại sang đồ chơi mềm & nới dải Hard/Boss + thẻ BONUS, gửi ảnh Normal/Hard/Boss) → `U-120a` (vẽ lại 3 booster + nút theo phong cách đồ chơi Đối thủ A, gửi 2 PA); `U-187` chờ `U-182` Claude PASS.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 10:03 (Hoàn tất **`U-141` Đợt 6 cuối (`12` lượt `+1 moi`) — đóng tròn `30/30` màn `L01–L30`** `ce77009d`, đánh dấu `U-183` `done PASS`; tạm lùi `U-145` sạch vì Unity Editor tắt lúc `09:55`)
+
+- **Đã hoàn tất & commit `U-141` (`ce77009d`):**
+  - Chạy trọn **`12` lượt chơi mù `+1 moi`** (`q0` không xoay, `Phone 1080×1920`, `Quality = 2`, giãn nhịp `0.42 s`, `0` đọc `L.sol`/`plan`/`bid`/spec, `0` phím `P`, `0` lỗi Console, `saveSame = True` `1562/1562`, `Q = 5`, đã thoát Play Mode): **`12/12` WIN** (`L16 99.5%`, `L17 91.9%`, `L18 99.6%`, `L19 94.9%`, `L21 100.0%`, `L22 85.6%`, `L23 96.8%`, `L24 92.7%`, `L25 100.0%`, `L26 100.0%`, `L27 97.5%`, `L29 96.7%`) và **`0/3` OOPS** trên `L17/L19/L26` nhờ dấu nhà xanh `U-183`!
+  - Khép tròn **`30/30` màn `L01–L30`** đạt `≥ 10` lượt trong `unity/.loop/metrics/runs.csv` (`311` dòng tổng); xuất báo cáo tổng kết `unity/.loop/reports/u141-20261222-final-L01-L30.md`; cập nhật `QUEUE.md` (`U-183` → `done PASS`, `U-141` → `done 30/30`) & `NEEDS_REVIEW.md` (danh sách tổng hợp `TESTER.md` §5: `L15`/`L28`/`L10`/`L08`/`L09` đã có việc Claude `ready`; còn `L24`, `L19`, `L18` và theo dõi OOPS `L17`/`L26` sau `U-185`).
+- **Trạng thái `U-145` (thiếu xu mở popup `"Need N more coins"`):**
+  - Đã soạn trọn bộ `U-145` trong `Overlays.cs` (`Overlays.CoinShortage` + sửa `GetMore` giữ màu xanh, giá đỏ nhạt `#FFD4D4`/viền `#8E1519`, mua xong quay lại đúng món) và `Screens.cs` (Booster Bundle + 3 Booster giữ màu vàng/xanh khi mở khoá, chỉ món khoá mới xám `ShopLockButton`, `ShowShop(focusCardName)` cuộn & nháy đúng món sau khi nạp xu/nhận Daily Gift).
+  - Tuy nhiên **Unity Editor tắt gọn lúc `09:55`** (`unity/CityBlastU/Logs/Editor.log`: `ShutdownInProgress`, `mcpforunity://instances` trả `instance_count: 0`) ngay khi vừa gọi `refresh_unity`, nên không thể biên dịch/kiểm hình trong Unity. Đã hoàn trả sạch `Overlays.cs` và `Screens.cs` về `HEAD` (không để code chưa biên dịch trên `ws-unity`) và lưu báo cáo sự cố vào `NEEDS_REVIEW.md`.
+- **Lượt kế tiếp:**
+  - Nếu **PREP** (`wt-gemini`): chuẩn bị sẵn code `U-145` (`Overlays.cs`, `Screens.cs`) trong `.wt/gemini` (nhớ biên dịch thử hoặc kiểm kỹ cú pháp, giữ `U-187` chờ `U-182` PASS, sau `U-145` mới tới `U-117d` Bước 2).
+  - Nếu **GO** (khi Unity `CityBlastU` mở lại): triển khai, kiểm chứng và bàn giao `U-145` (`wallet=700` vs `Net=750` → `"Need 50 more coins"` + gói xu `1,000` + Daily Gift chưa nhận → mua xong quay lại đúng `bst_net` / `GetMore`).
+# notes-gemini — cập nhật PREP 2026-12-22 17:32 (`wt-gemini`, chuẩn bị trọn bộ ảnh duyệt **`U-128` Mẫu D v2** theo 2 góp ý của Khai 22/12 — bóng đồ chơi mềm + rộng thoáng dải Hard/Boss & thẻ BONUS `$`, `0` Unity MCP, `0` chạm code runtime/`QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: 992e8b17` (`U-145` + `U-117d` Bước 2 của Gemini, Claude đang chấm `1aa656f4`), `last_good_tag: cg-good-20261222-092552-27824-3029` (đã có sẵn trong `wt-gemini` từ `df56dc20`). Theo luật 18/12: **KHÔNG merge `ws-unity`** khi đang có commit chờ chấm.
+- Việc `ready` kế tiếp đúng thứ tự Khai duyệt sau `U-117d` là **`U-128` Mẫu D v2** (*"Gửi ảnh Normal/Hard/Boss trước khi thay hẳn"*): chỉ thêm ảnh mới vào `unity/mac-shots/u128-demo/` + báo cáo `unity/.loop/reports/research-20261222-u128-v2.md` (**`0` đổi file `.cs`/asset/scene** → **`0` nguy cơ xung đột merge** với `992e8b17` và vẫn bảo toàn trần `≤ 3` mã U ngay cả khi `992e8b17` cần sửa).
+
+## 2. Chi tiết đã chuẩn bị cho **`U-128` Mẫu D v2** trong `wt-gemini`
+- **Sửa 2 mục Khai góp ý 22/12 (`reports/research-20261222-u128-v2.md`):**
+  1. **Bỏ hẳn bóng sắt/kim loại → bóng mềm kiểu đồ chơi thống nhất:** thay ống kim loại đa vạch bằng viền men vàng ấm mềm (`#FFF099 → #FFD24C → #F8A825 → #E58416`) đồng nhất trên cả 5 chi tiết (khung, thanh tiêu đề, nút `Play`, nút `X`, thẻ `BONUS`), đổi ghim thép thành khoen vàng ấm đồ chơi, thanh tiêu đề chuyển bóng gối mềm, chữ `Level 12/14/30` canh giữa dọc chuẩn xác.
+  2. **Mở rộng dải `Hard Level!` / `Boss Level!` & thẻ treo `BONUS`:** tăng vùng đệm trên khay booster từ `~62 px → 174 px` với pill lõm phồng `594×102 px` (`+36 px` đệm trên/dưới), mở rộng thẻ `BONUS` lên `256×304 px`, thay đồng xu sao cũ bằng đồng xu vàng `$` thật (`ic-coin-gold.png`, `94×94 px`), số `+50` / `+100` thoáng rộng hai bên & đáy (`≥ 28 px`), đồng bộ bố cục booster `U-181` (`Tap to Use`, viền xanh chọn) & nền Home mới sau `U-117d`.
+- **7 tệp kiểm chứng trong `unity/mac-shots/u128-demo/` (toàn bộ `206–787 KB < 1 MB`, `0` ảnh/tên đối thủ, đã kiểm bằng mắt đủ 100 % & 200 % pixel thật):**
+  - `compare-D-v2-all.jpg`, `compare-D-v1-vs-v2.jpg`, `style-D-v2-{normal,hard,boss}.jpg`, `zoom200-D-v2.png`, `anim-style-D-v2-hard.gif`.
+- **PNG gốc `1320×2868` & linh kiện tách nền sẵn sàng gắn Unity** lưu tại thư mục gitignore `unity/.loop/run/u128-assets/`.
+
+## 3. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. Kiểm `STATE.md`/`QUEUE.md`: nếu `992e8b17` đã PASS, đánh dấu `U-145` & `U-117d` → `done`, cập nhật **`U-128`** → `chờ Khai xem v2` và ghi 1 dòng gọn vào `NEEDS_REVIEW.md` trỏ tới `unity/mac-shots/u128-demo/compare-D-v2-all.jpg`, `compare-D-v1-vs-v2.jpg`, `zoom200-D-v2.png`, `anim-style-D-v2-hard.gif` (kèm báo cáo `reports/research-20261222-u128-v2.md`).
+2. Làm tiếp việc `ready` kế tiếp trong hàng đợi Gemini: **`U-120a`** (vẽ lại 3 booster + nút tròn playful kiểu đồ chơi, bỏ hình quân sự — 2 phương án cho Khai chọn) và/hoặc **`U-139`** (triển khai bố cục B màn OOPS/thua mà Khai đã chọn 22/12).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-22 13:35 (`wt-gemini`, đã đồng bộ `cg-good-20261222-092552-27824-3029`, chuẩn bị xong 2 mã U `≤ 3`: **`U-145`** + **`U-117d` Bước 2**, Roslyn `TYPECHECK OK`, `0` Unity MCP, `0` chạm `QUEUE.md`/`handoff.md`/gameplay)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-092552-27824-3029` (`ea1d2fa7`). Theo luật 18/12, đã `git merge cg-good-20261222-092552-27824-3029` (`df56dc20`, `0` xung đột code/asset; chỉ lấy bản `cg-good` cho `notes-gemini.md`), **KHÔNG merge `ws-unity` trực tiếp**.
+- Thứ tự hàng đợi Gemini `ready`: `U-187` đang chờ `U-182` của Claude PASS → làm 2 việc kế tiếp theo đúng thứ tự Khai duyệt 22/12: **`U-145`** (`0dd5f4c6`) và **`U-117d` Bước 2** (`693ad758`), dừng ở `2 ≤ 3` mã U chờ gộp.
+- Chỉ chạm đúng vùng art & phần nhìn file chung (`ic-coin-gold.png`, `ic-coin.png`, `UIKit.cs`, `Hud.cs`, `Screens.cs`, `Overlays.cs`), `0` `.meta` mới, `0` đổi `Economy.cs`/`Game.cs`/`App.cs`/`Save.cs`/tên nút `iap.cs`/`uxtour.cs`.
+- Biên dịch thử toàn bộ `Assets/Scripts/*.cs` bằng Unity 6 Roslyn `csc.dll` (`6000.7.0f1`): **`TYPECHECK OK`** (`0` lỗi, `0` warning mới).
+
+## 2. Chi tiết đã chuẩn bị trong `wt-gemini`
+1. **`U-145` (`0dd5f4c6`, `Screens.cs` + `Overlays.cs`) — Thiếu xu thì có lối mua, không còn ngõ cụt:**
+   - **Chỉ món chưa mở khoá mới xám (`ShopLockButton`, nút `locked`):** Shop `Booster Bundle` (`bundleDeal` khi `unlockedBoosterCount == 0` chuyển sang `ShopLockButton`) và 3 Booster (`bst_wreck`/`bst_net`/`bst_sky` khi `!isUnlocked`) giữ nút xám `Lv.N`; khi đã mở khoá mà thiếu xu, giữ nút màu vàng/xanh tươi (`ui-btn-gold-rect`/`ui-btn-green-rect`) với giá đỏ nhạt `#FFD4D4` viền `#8E1519` (kể cả `Overlays.GetMore` mở nút `buy.interactable = true` + giữ xanh!).
+   - **`Overlays.CoinShortage(cost, itemName, onReturn)`:** tính đúng `shortfall = cost - Save.D.coins` (`"Need 50 more coins"` khi ví `700` vs Net `750`), chọn tự động **gói xu nhỏ nhất trong `Iap.Coins` đủ bù** (`coins_1` `1,000` cho `50`, `coins_2` `2,800` cho `1,250`...) qua `BuyInline(...)`, và hiện thêm thẻ **`Daily Gift`** (`"Free"`, dùng `Screens.ClaimDailyGiftNow()` ghi 1 lần `Save.Write`) khi quà ngày hôm nay còn chưa nhận và có xu.
+   - **Quay lại đúng món sau khi nạp xu / nhận quà:** `Screens.ShowShop(string focusCardName)` tự cuộn `ScrollRect` và `UI.Bump` đúng thẻ (`bst_net`, `bundleDeal`...); từ `GetMore` tự mở lại đúng `GetMore(b, bought)` với ví mới (giá chuyển trắng sẵn sàng mua). Nếu nhận quà ngày mà vẫn thiếu xu, tự cập nhật lại `CoinShortage` với số thiếu mới (và ẩn thẻ quà ngày đã nhận).
+2. **`U-117d` Bước 2 (`693ad758`, `ic-coin-gold.png`, `ic-coin.png`, `UIKit.cs`, `Screens.cs`, `Overlays.cs`, `Hud.cs`):**
+   - **Đổi icon xu từ ngôi sao sang đồng xu (`256×256` RGBA PNG, giữ nguyên `.meta` GUID):** vẽ lại `ic-coin-gold.png` và `ic-coin.png` bằng CoreGraphics vector supersampled (`512→256`) thành đồng xu vàng bóng dập nổi `$`, viền navy `#132656` và ánh 4 cánh đồng bộ `ic-coin-stack.png` & đồng xu `$` trên mái gian hàng Shop (`0` ngôi sao). `ic-star.png` giữ riêng cho 5 mốc rương `Next Chest` (khớp khoá sao trên rương thép).
+   - **UX vòng 7 — tiêu đề `CLEARED!` & `Level Chest!` font tròn, viền dày mượt:** nâng cấp `CartoonOutline` (`UIKit.cs`) lên vòng **16 góc tròn** (`Dirs16`) + bóng đổ 2 tầng liền khối khi `thickness > 2.2f` (hết bậc thang 8 góc & hết bóng lệch); đổi cả 8 chữ cái `CLEARED!` (`Overlays.cs`, `fontSize 48/51/54`, `thickness 4.2`) lẫn `"Level Chest!"` (`fontSize 40`, `thickness 3.8`) sang `UI.bodyBold` (cùng font tròn của nút).
+   - **Thay bảng chữ phần nhìn (Title Case + thuật ngữ thống nhất):** Home (`Area a · i/10`, `Chest`/`No Ads`/`Daily`/`Boosters`, `Level N`, `Play`/`Hard`/`Boss`, `+N Coins`, tab `Shop`/`Home`/`Map`), Map (`City Map`, `Hard`/`Boss`, `Level N`), Settings (`Settings`, `Confirm Boosters`, `Reduce Motion`, `Done`, `Reset Progress`, `Reset All Progress?`), Daily & Chest modals, Shop (headers, `Free`/`Claimed`, `Limited 48h`, `Ends`, `Remove Ads`, `Piggy Bank`, `Open Now`/`Full!`, `Min 1,500`, `Demolition Pack`/`Mega Pack`/`Booster Bundle`, `Popular`/`Best Value`, `Restore Purchases`, `Lv.N`), PreLevel (`Hard/Boss Level N`, `Reward +N Coins`, `Select Boosters:`, `Play`, `Tap to Use`), Win (`+N More` giữ nguyên số xu thật `U-181(4)`, `Next Level`, `Next Chest`, `Chest Ready! +100`, `1 more to open!`, `Next: X at Lv.N`), Lose (giữ `"OOPS!"` theo Khai `U-139`, `"Continue?"`/`"So Close!"`, `"Keep the Blue Building standing!"`, `"Add +N TNT for this level!"`, `"Free +N TNT"`, `"Try Again"`, `"Skip"`, `"Hold to See"`), Pause (`Paused`/`Restart`/`Home`/`Resume`), New/Unlock/GetMore (`New: X`, `"Keep it standing!"`, `"Extra tough!"`, `Got It`, `New Booster!`, `Claim ×2`, `Free +1`, `Used for this level`, `Not Now`), Moment pill (`Blast Again!`/`Swipe to Turn`), HUD (`Level N`/`Hard · Lv.N`/`Boss · Lv.N`, `Tap to place TNT`/`Tap to Swing`/`Tap to Strike`/`Net Ready — Tap BLAST!`, giữ `BLAST!`/`BLAST`/`3×`). *(Chuỗi nằm trong `Game.cs`/`Economy.cs`/`App.cs` & 30 câu thẻ vào màn thuộc phần Claude nối riêng theo bảng `U-117d`.)*
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (~20–25 phút)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` cảnh báo, `0` `.meta` mới), kiểm `AuditMobileTextureSettings()`, sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm & chụp ảnh `U-145` (`unity/mac-shots/u145/`):**
+   - Ví `700` vs Net `750` (và Bundle `950`/`1,450`) trong Shop: nút vẫn có màu, giá đỏ nhạt, món khoá (`Sky Strike` Lv.31) xám riêng biệt; bấm Net → popup `"Need 50 more coins"`, hiện gói `1,000 Coins` + `Daily Gift` chưa nhận; thử nhận `Daily Gift` (`+40` → ví `740`, cập nhật `"Need 10 more coins"`, ẩn Daily); thử mua `1,000 Coins` (mock) → ví `1,740`, tự đóng và cuộn/nảy đúng thẻ `bst_net` (giá trắng).
+   - Kiểm tương tự từ `Overlays.GetMore` (từ HUD `+` / PreLevel `+`): nút xanh bấm được, giá đỏ nhạt → `CoinShortage` → mua xong quay lại đúng `GetMore` với giá trắng.
+3. **Kiểm & chụp ảnh `U-117d` (`unity/mac-shots/u117d/`):**
+   - Home, Shop, HUD, Win (`11-win-b`), Level Chest (`12-win-c`), Lose, PreLevel, Settings, Pause ở `Phone 1080×1920` (và kiểm cắt 200 % chữ `CLEARED!` & `Level Chest!` không còn hẹp hay bậc thang; đồng xu vàng `$` tách biệt hẳn ngôi sao rương `Next Chest`; `ov=0` không tràn chữ ở `393 px`).
+4. **Hồi quy & chốt:** chạy `iap.cs` (`OK`), chạy lại `uxtour.cs` (`27/27`, ảnh mới cho tester UX/UI), kiểm L1–L5 P+B `5/5 WIN Đ1`, khôi phục `blastRush.save.v2`, thoát Play Mode, ghi report `research-20261222-u145-u117d.md`, cập nhật `QUEUE.md` (`U-145`, `U-117d` → `awaiting test`) & `handoff.md`, commit và chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 09:25 (Hoàn tất kiểm & bàn giao **`U-183`** UX vòng 6: dấu nhận diện nhà xanh suốt pha đặt TNT + dời toast dưới nhãn `85%`, cập nhật `uxtour` `27/27`, `0` lỗi Console)
+
+- Đã refresh Unity, compile sạch (`0` `.meta` mới, `0` lỗi Console), và kiểm chứng đầy đủ bản PREP **`U-183`** (`CityBackdrop.cs`, `Hud.cs`, `UIKit.cs` — `0` đổi `Game.cs`/`Sim.cs`/collider/`TopInsetCss`) trên `Phone 1080×1920` (`Quality = 2`) và `uxtour.cs` (`1320×2868`, safe area `62 pt`):
+  - **`U-183(1)` Nhà xanh suốt pha đặt TNT:** chụp đủ 6 màn (`L15, L19, L20, L26, L28, L33`) sau `> 2.3 s` (`keepIntroT = 0.00 s`) → vòng sáng xanh dưới chân (`KeepZoneHalo`, 1 Mesh / +1 DC) + khiên tròn trắng-xanh `28×28 pt` trên nóc đọc rõ ngay lập tức, khung `6/6 PASS`, không che TNT; `L20`/`L26` vào `Boom` và `GoHome` ẩn sạch (`haloVis = False`, `shields = 0`); `L15` OOPS (`11.1%`) giữ nguyên pill cam `11%`; `L20` `Save.D.rm = true` tĩnh tuyệt đối (`dA = 0, dY = 0`).
+  - **`U-183(2)` Toast không đè thanh `%`:** `L20` `"Safety Net off"` & `L26` `"Protected! Hands off."` đều nằm dưới đáy `85%` **`+15.8 px`** (`ovMeter = False, ov85 = False`), xác nhận trực quan trên `mac-shots/uxtour/18-ball.jpg` dưới safe area iPhone `62 pt`.
+  - **Hồi quy & hồ sơ:** L1–L5 P+B `5/5 WIN Đ1` (`99.1 / 98.9 / 100.0 / 95.7 / 99.4 %`), `uxtour.cs` `27/27` (`62 s`, `biggest 244 KB`, `saveSame = True`, `0` lỗi Console), báo cáo `reports/research-20261222-u183.md`, `11` PNG `mac-shots/u183/`, đã cập nhật `QUEUE.md` (`U-183` → `awaiting test`) & `handoff.md`.
+- **Lượt kế tiếp:** chờ Claude chấm `U-183`. Sau khi `U-183` PASS, lượt build tiếp theo chạy **`U-141` Đợt 6 cuối (`12` lượt)**: `+1 moi` cho `L16–L19, L21–L27, L29` để khép tròn `30/30` màn (hoặc việc art `ready` mới nếu Khai/Lead vừa mở).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 07:12 (Hoàn tất **`U-141` Đợt 5: `20` lượt chơi mù `L03` (`+4`), `L04` (`+4`), `L05` (`+4`), `L12` (`+4`) & `L13` (`+4`)** đóng tròn `10/10` cả 5 màn — hoàn tất trọn bộ `L01–L15`, tổng **`18/30`** màn, `0` sửa code/asset/scene)
+
+- Tiếp tục việc `ready` duy nhất của Gemini trong `QUEUE.md` là **`U-141` Đợt 5 (`20` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**:
+  - **`L03 Clock House` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `89.9–99.9 %`, TNT TB `12.0/18`) — **ĐẠT RẤT TỐT**.
+  - **`L04 Pile Light` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `92.0–95.7 %`, TNT TB `16.0/18`, dạy rõ cột gạch dày cần `2` TNT/cột) — **ĐẠT RẤT TỐT**.
+  - **`L05 Red Barn` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `97.9–100.0 %`, `moi #2` thắng 2 đợt dư `8/22` TNT) — **ĐẠT RẤT TỐT**.
+  - **`L12 Tiered Pagoda` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `94.0–100.0 %`; `gioi #1` thắng Đ1 **`100.0 %`** chỉ **`6/24`** TNT) — **ĐẠT RẤT TỐT**.
+  - **`L13 Deco Steps` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `91.6–100.0 %`; `gioi #1` domino `A→B→C` Đ1 **`91.6 %`** chỉ **`4/24`** TNT) — **ĐẠT RẤT TỐT**.
+  - Hồ sơ: `unity/.loop/metrics/runs.csv` (+20 dòng), `unity/.loop/reports/u141-20261222-L03-L04-L05-L12-L13.md`, cập nhật `QUEUE.md` (`U-141`). Không màn nào chạm mục 5 `TESTER.md`.
+- **Đợt 6 cuối của `U-141` (`12` lượt — khép tròn `30/30` màn!):** `+1 moi` cho `L16, L17, L18, L19, L21, L22, L23, L24, L25, L26, L27, L29` (xong Đợt 6 là đóng `U-141` → `done` và lập danh sách tổng hợp toàn bộ màn chạm mục 5 trên `L01–L30`!). Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 06:16 (Hoàn tất **`U-141` Đợt 4: `19` lượt chơi mù `L09` (`+7`), `L15` (`+7`), `L01` (`+4`) & `L02` (`+1`)** đóng tròn `10/10` cả 4 màn — tổng **`13/30`** màn, `0` sửa code/asset/scene)
+
+- Tiếp tục việc `ready` duy nhất của Gemini trong `QUEUE.md` là **`U-141` Đợt 4 (`19` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**:
+  - **`L09 Wedge Tower` (`10/10` đóng đo):** **`10/10` WIN Đ1** (`moi 4/4`, `thuong 3/3`, `gioi 3/3`) — ĐẠT sạch §5, ghi `NEEDS_REVIEW.md` cảnh báo kết cấu quá mong manh (`1/20` TNT vào chân nêm đã `100.0 %` Đ1; không đụng tháp chính chỉ đánh 2 nhà phụ vẫn `99.8 %`).
+  - **`L15 Fire Hall` (`10/10` đóng đo):** **`5/10` WIN** (`moi 2/4`, `thuong 3/3`, **`gioi 0/3`**), **`5/5` thua đều OOPS** (`5.6 %–66.7 %`, gồm `gioi #2/#3` đánh ngược hướng nhà xanh + `84.3–100.0 %` vẫn thua OOPS oan ở `5.6 %`) — **CHẠM MỤC 5 `TESTER.md`**, đã ghi rõ vào `NEEDS_REVIEW.md` (khớp `U-77f` đang tạm gác).
+  - **`L01 Pillar Stage` (`10/10` đóng đo):** **`9/10` tổng** (`6/7` bản mới `Pillar Stage`: `moi 1/2`, `thuong 3/3`, `gioi 2/2`) — ĐẠT.
+  - **`L02 Spire Belfry` (`10/10` đóng đo):** **`9/10` tổng** (`6/7` bản mới `Spire Belfry`, lượt `moi #2` WIN `99.9 %` 2 đợt) — ĐẠT.
+  - Hồ sơ: `unity/.loop/metrics/runs.csv` (+19 dòng), `unity/.loop/reports/u141-20261222-L09-L15-L01-L02.md`, cập nhật `QUEUE.md` (`U-141`) và `NEEDS_REVIEW.md`.
+- **Đợt 5 kế tiếp của `U-141` (`20` lượt):** `L03` (`+4`: `2 moi / 2 gioi`) + `L04` (`+4`: `2 moi / 2 gioi`) + `L05` (`+4`: `2 moi / 2 gioi`) + `L12` (`+4`: `2 moi / 2 gioi`) + `L13` (`+4`: `2 moi / 2 gioi`); sau đó **Đợt 6 cuối (`12` lượt)**: `+1 moi` cho `L16–L19, L21–L27, L29` để khép tròn `30/30` màn! Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 05:47 (Hoàn tất **`U-141` Đợt 3: `21` lượt chơi mù `L06` (`+7`), `L07` (`+7`) & `L08` (`+7`)** đóng tròn `10/10` cả 3 màn theo `TESTER.md`, `0` sửa code/asset/scene)
+
+- Tiếp tục việc `ready` duy nhất của Gemini trong `QUEUE.md` là **`U-141` Đợt 3 (`21` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**; đồng thời cập nhật trạng thái `U-180` & `U-181` → `done (PASS, cg-good-20261222-045704-27824-13902)`:
+  - **`L06 Leaning Bell` (`10/10` đóng đo):** **`9/10` WIN** (`moi 3/4`, `thuong 3/3`, `gioi 3/3`; `gioi #3` Đ1 `6/20` TNT) — **ĐẠT RẤT TỐT**.
+  - **`L07 Mill Chimneys` (`10/10` đóng đo):** **`9/10` WIN** (`moi 3/4`, `thuong 3/3`, `gioi 3/3`; `gioi` dư `8–14/24` TNT) — **ĐẠT RẤT TỐT**.
+  - **`L08 Star Fort` (`10/10` đóng đo):** **`9/10` WIN** (`moi 3/4`, `thuong 3/3`, `gioi 3/3`; `gioi` dư `6–14/22` TNT, `0` lỗi) — **ĐẠT sạch `TESTER.md` §5**; đã ghi `NEEDS_REVIEW.md` bổ sung cho `U-98` rằng chơi thật thắng `9/10` (trái hẳn bot mù `0/10`), không cần hạ HP `L08`.
+  - Hồ sơ: `unity/.loop/metrics/runs.csv` (+21 dòng), `unity/.loop/reports/u141-20261222-L06-L07-L08.md`, cập nhật `QUEUE.md` (`U-180`, `U-181`, `U-141`) và `NEEDS_REVIEW.md`.
+- **Đợt 4 kế tiếp của `U-141` (`~19–21` lượt):** `L09` (`+7`: `4 moi / 3 gioi`) + `L15` (`+7`: `4 moi / 3 gioi`) + `L01` (`+4`: `2 moi / 2 gioi`) + `L02` (`+1`). Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+# notes-gemini — cập nhật PREP 2026-12-22 09:30 (`wt-gemini`, khóa sổ chính xác **`U-141` Đợt 6 cuối (`12` lượt `+1 moi`)** để khép trọn `30/30` màn `L01–L30`, chờ Claude chấm `U-183` `5b7f257c`, `0` Unity MCP, `0` merge `ws-unity`, `0` đọc `L.sol`/spec, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: 5b7f257c` (`U-183` vừa build xong `09:25`, Claude đang chấm `fd0b9403`), `last_good_tag: cg-good-20261222-045704-27824-13902` (`1c0e8a22`, đã có sẵn trong `wt-gemini`). Theo luật 18/12: **KHÔNG merge `ws-unity`** khi `commit_awaiting_verdict != none`.
+- Ghi nhận lịch sử `U-183`: lần chấm trước `test-20261222-0832.md` dừng ở `(đang chấm)` nên tự FAIL (`fails.tsv`: `U-183 = 1 < 5`), nên **giữ nguyên `cb1cda49`** trong `wt-gemini` (đã là tổ tiên của `5b7f257c`).
+- Hàng đợi `QUEUE.md` hiện **không còn việc art `ready`** nào khác (`U-183` đang `awaiting test`; `U-174`, `U-158`, `U-159`, `U-119`, `U-151`, `U-145` đang `proposed — cần Khai`; `U-86`/`U-131a` đang `blocked — CHỜ KHAI MỞ iPHONE`); ngày `2026-12-22` đã đủ trần **`2/2` bản R&D** (`research-20261222-0105.md` + `research-20261222-0300.md`).
+- Việc `ready` duy nhất còn mở của Gemini là **`U-141` Đợt 6 cuối (`12` lượt chơi mù)** — khép tròn **`30/30` màn `L01–L30`**!
+
+## 2. Sổ đối soát `metrics/runs.csv` xác minh sau Đợt 5 (`18/30` đã đóng, đúng `12` lượt nữa là xong `U-141`)
+- **Đã đóng `18/30` màn (`≥ 10` lượt, KHÔNG chơi lại theo `TESTER.md` §2/§4):**
+  - `L01` `9/10` (`m 1/2, t 6/6, g 2/2`, `0` OOPS) · `L02` `9/10` (`m 2/2, t 7/7, g 0/1`, `0` OOPS) · `L03` `10/10` (`m 2/2, t 6/6, g 2/2`) · `L04` `10/10` (`m 2/2, t 6/6, g 2/2`) · `L05` `10/10` (`m 2/2, t 6/6, g 2/2`) — **L1–L5 đạt `9–10/10` (`≥ 9/10` §5)**.
+  - `L06` `9/10` (`m 3/4, t 3/3, g 3/3`) · `L07` `9/10` (`m 3/4, t 3/3, g 3/3`) · `L08` `9/10` (`m 3/4, t 3/3, g 3/3`) · `L09` `10/10` (`m 4/4, t 3/3, g 3/3`) · `L10` `8/10` (`m 4/4, t 2/3, g 2/3`, ghi chú UX kẹt `%` ở `moi #2`).
+  - `L11` `9/10` (`m 4/4, t 2/3, g 3/3`) · `L12` `10/10` (`m 2/2, t 6/6, g 2/2`) · `L13` `10/10` (`m 2/2, t 6/6, g 2/2`).
+  - `L14` `v3` (`37f33f6e`/`afc73d0c`): `3/10` (`m 0/4, t 2/3, g 1/3`, tổng lịch sử `8/19`, Hard — đã ghi `NEEDS_REVIEW.md`).
+  - `L15` `5/10` (`m 2/4, t 3/3, g 0/3`, `7` OOPS — **CHẠM §5: `gioi 0/3 < moi 2/4`**, đã ghi `NEEDS_REVIEW.md`).
+  - `L20` `8/12` (`m 2/4, t 2/4, g 4/4`, `3` OOPS, Boss — ĐẠT).
+  - `L28` `3/10` (`m 0/4, t 2/3, g 1/3`, `8` OOPS — **CHẠM §5: `gioi < thuong` & OOPS dội ngược**, đã ghi `NEEDS_REVIEW.md`).
+  - `L30` `6/10` (`m 2/4, t 1/3, g 3/3`, `4` OOPS, Boss — ĐẠT).
+- **Còn đúng `12/30` màn cho Đợt 6 cuối (mỗi màn đang ở đúng `9/10 = 3 moi / 3 thuong / 3 gioi` → chạy đúng `+1 moi` mỗi màn để chốt chuẩn `4/3/3 = 10/10`, tuyệt đối giữ mù 100 % không đọc `L.sol`/spec):**
+  1. `L16` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`) → `+1 moi`
+  2. `L17` (hiện `4/9`: `m 0/3, t 2/3, g 2/3`, `5` OOPS — *theo dõi §5 nếu `moi` về `0/4`*) → `+1 moi`
+  3. `L18` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`, Hard) → `+1 moi`
+  4. `L19` (hiện `6/9`: `m 3/3, t 2/3, g 1/3`, `1` OOPS — *theo dõi §5: `gioi 1/3 < moi`*) → `+1 moi`
+  5. `L21` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`) → `+1 moi`
+  6. `L22` (hiện `6/9`: `m 0/3, t 3/3, g 3/3` — *theo dõi §5 nếu `moi` về `0/4`*) → `+1 moi`
+  7. `L23` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`) → `+1 moi`
+  8. `L24` (hiện `5/9`: `m 2/3, t 3/3, g 0/3`, Hard — *chắc chắn chạm §5: `gioi 0/3 < moi`*) → `+1 moi`
+  9. `L25` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`) → `+1 moi`
+  10. `L26` (hiện `2/9`: `m 0/3, t 0/3, g 2/3`, `6` OOPS — *theo dõi §5 nếu `moi` về `0/4` & OOPS*) → `+1 moi`
+  11. `L27` (hiện `7/9`: `m 1/3, t 3/3, g 3/3`) → `+1 moi`
+  12. `L29` (hiện `8/9`: `m 2/3, t 3/3, g 3/3`) → `+1 moi`
+
+## 3. Kế hoạch xử lý ở lượt `GO` kế tiếp
+1. **Nếu Claude chấm `5b7f257c` (`U-183`) FAIL:** đọc kỹ báo cáo test của Claude, sửa đúng nguyên nhân trong vùng art (`CityBackdrop.cs`/`Hud.cs`/`UIKit.cs`), kiểm chứng lại trong Unity & nộp lại.
+2. **Nếu Claude chấm `5b7f257c` (`U-183`) PASS:**
+   - Nếu Khai/Lead vừa duyệt việc art `ready` mới → làm việc art trước.
+   - Nếu không → chạy trọn **`U-141` Đợt 6 cuối (`12` lượt `+1 moi`: `L16–L19, L21–L27, L29`)** trên Unity (`Phone 1080×1920`, `Quality = 2`, giữ mù tuyệt đối, sao lưu/khôi phục `blastRush.save.v2`, `0` sửa code/asset/scene):
+     - Ghi `+12` dòng vào `unity/.loop/metrics/runs.csv`.
+     - Xuất báo cáo tổng kết trọn bộ `30/30` màn `unity/.loop/reports/u141-20261222-final-L01-L30.md` (bảng thắng theo từng vai `moi / thuong / gioi` cả `30` màn + danh sách đầy đủ màn chạm `TESTER.md` §5: dự kiến `L15, L17?, L19, L22?, L24, L26?, L28`).
+     - Cập nhật `QUEUE.md` (`U-141` → `done 30/30`) & `NEEDS_REVIEW.md`, thoát Play Mode, commit `git add <file cụ thể>`, chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-22 08:10 (`wt-gemini`, đã chuẩn bị trọn bộ **`U-183`** UX vòng 6: dấu nhận diện nhà xanh suốt pha đặt TNT + sửa toast không đè thanh %, Roslyn `TYPECHECK OK`, `0` Unity MCP, `0` chạm `Game.cs`/`Sim.cs`/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-045704-27824-13902` (`1c0e8a22`, đã có sẵn trong `wt-gemini`; theo luật 18/12 KHÔNG merge `ws-unity` trực tiếp). Kiểm tra chỉ đọc cho thấy `ws-unity` không có thay đổi nào trong `unity/CityBlastU/Assets/` kể từ `1c0e8a22` (merge sạch `0` xung đột code/asset).
+- Lead vừa mở **`U-183` (`ready`, Gemini — UX vòng 6 `ff11718c`, báo cáo `run/uxtester/ux-20261222-0700.md`)**: *"Nhà xanh phải nhận ra được suốt lúc đặt TNT; toast không đè thanh %."* (1 mã U ≤ trần 3).
+- Đã chuẩn bị trọn bộ `2/2` mục **`U-183`** chỉ trong 3 file vùng art/visual (`CityBackdrop.cs`, `Hud.cs`, `UIKit.cs`), `0` đổi `Game.cs`/`Sim.cs`/collider/vật lý/luật OOPS/vị trí nhà/`TopInsetCss` (giữ nguyên khung 3D), `0` `.meta` mới.
+- Đã kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` bằng Unity 6 Roslyn `csc.dll` (`6000.7.0f1`): **`TYPECHECK OK`** (`0` lỗi, `0` warning mới).
+
+## 2. Chi tiết đã chuẩn bị cho **`U-183`** trong `wt-gemini`
+1. **`U-183(1)` — Nhà xanh nhận ra ngay suốt pha đặt TNT (`CityBackdrop.cs` + `Hud.cs`):**
+   - **Vòng sáng xanh dưới chân + màn sáng mảnh quanh đế nhà xanh (`CityBackdrop.cs`):**
+     - Gom nhóm `keep && !anchor` (cùng thuật toán union-find slack `0.5 m` như `Game.BuildKeepGroups`, hỗ trợ cả màn 1 nhà `L15/L17/L19/L20/L26/L28/L30` và 2 nhà `L33/L35`) và gộp toàn bộ thành **1 Mesh duy nhất, 1 GameObject `KeepZoneHalo`, 1 Material `Sprites/Default` (`renderQueue = 2990`), 0 Collider, 1 Draw Call** (`0` tác động FPS; giải phóng sạch ở `RebuildForPad` & `OnDestroy`).
+     - Băng phẳng ở `y = 0.06 m` (sạch trên cát/`kbase` `y = 0.00`, dưới vòng TNT `y = 0.08 m`) viền bo góc đều theo đúng kích thước đế từng nhà, lõi sáng xanh-lơ `#B4F0FF` kẹp viền xanh `#1672F8`/`#2496FF` và mờ mềm ra `+0.95 m` (cách xa mọi toà mục tiêu kể cả màn khít nhất `L33` `1.44 m`, `L35` `1.68 m`, `L28` `2.39 m`), kèm màn sáng đứng mỏng `y = 0.06 → 0.88 m` giúp đọc rõ ở góc nhìn nghiêng `20°`.
+     - Chỉ bật khi `Game.phase == Game.Phase.Plan && sim.keepCount > 0`; tự ẩn ngay lập tức khi bấm `BLAST` (`Count`/`Boom`/`Settle`/`Booster`/`Done`) hoặc về Home; nhịp thở alpha dịu `0.84..1.00` (tĩnh `0.92` dưới `Save.D.rm`).
+     - Bổ sung chẩn đoán read-only `LastKeepZoneCount`, `KeepZoneVisible` và `FillKeepRoofWorlds(sim, list)` (0 cấp phát GC).
+   - **Khiên nhỏ trên nóc suốt pha đặt TNT (`Hud.cs`):**
+     - Nâng cấp `KeepTag` (`pct <= 0`) thành huy hiệu tròn gọn **`28×28 pt`** viền trắng sắc nét (`2.5 pt`) + nền xanh `#1E78FF` + icon khiên trắng + bóng đổ nhẹ (nổi rõ cả trên nền trời/nhà trắng-xanh ở `393 px`, `raycastTarget = false`, không che TNT); giữ nguyên pill cam `"N%"` khi bị hư hại (`pct > 0`).
+     - Thêm `Hud.LateUpdate()` (chạy sau `Game.KeepHud`): trong suốt `Phase.Plan`, giữ khiên nhỏ theo đỉnh nóc từng nhà xanh (nhấp nhô nhẹ `±1.6 pt`, tắt dưới `Save.D.rm`, không đè pill cam `pct > 0` ở đợt 2); hễ rời `Phase.Plan` (`BLAST`/`Count`/`Boom`/`Settle`/`Booster`/`Build`/`Done`), ẩn ngay lập tức mọi khiên chưa hư hại (`pct <= 0`).
+2. **`U-183(2)` — Toast lúc chơi đặt gọn dưới nhãn `85%`, không đè thanh `%` (`Hud.cs` + `UIKit.cs`):**
+   - Phát hiện gốc rễ kép của ảnh `uxtour/18-ball.jpg`: (a) `Hud.TopInsetCss + 6 = 108` vốn nằm cao hơn đáy nhãn `85%` (`y = -115` trong `col`); (b) `UI.TopSafeCss` không đọc lại `col.anchorMax.y` khi `SafeColumnFitter` dịch cột an toàn trên iPhone/`uxtour`, khiến toast rơi đè thẳng lên thanh `0%`.
+   - Giữ nguyên `Hud.TopInsetCss` (0 đổi khung hình 3D `CameraRig.cs`/`Game.cs`) và thêm **`Hud.ToastTopCss`** đọc trực tiếp `Mathf.Max(UI.TopSafeCss, (1f - col.anchorMax.y) * UI.root.rect.height) + 122f` (dưới đáy nhãn `85%` `-115f` đúng `7 pt`, khớp dải trời `tip -123` / `boostCaptionT -124`).
+   - `UI.ApplyToastPos()` dùng `-Hud.I.ToastTopCss` khi `Hud.I.Visible`, và `ToastRun` đồng bộ lại vị trí mỗi khung (0 GC) để không bao giờ trượt lên thanh `%`.
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (~15–20 phút)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` cảnh báo, `0` `.meta` mới cần commit), sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm & chụp đủ ảnh **`U-183`** vào `unity/mac-shots/u183/` (`Phone 1080×1920`, `Quality = 2`, kiểm đọc ở `393 px`):**
+   - **(1) Pha đặt TNT (`Plan`, sau `> 2.0 s` để chắc chắn vượt quá mốc `keepIntroT = 1.5 s`) trên đủ 5 màn `L15, L19, L20, L26, L28`:**
+     - Chụp ảnh sau `2.5 s` đặt vài quả TNT cạnh nhà xanh → xác nhận nhìn 1 cái chỉ ra ngay nhà xanh mà không cần đọc chữ (vòng sáng xanh dưới chân + khiên trắng-xanh trên nóc), dấu không che TNT, `KeepZoneVisible == True`, `LastKeepZoneCount == 1`.
+     - Chụp pha `BLAST`/`Boom` (`L20` hoặc `L26`) → xác nhận cả vòng sáng chân (`KeepZoneVisible == False`) lẫn khiên nóc biến mất ngay khi nổ/sập; kiểm thêm trường hợp OOPS (`pct > 0`) xác nhận pill cam `"N%"` vẫn hiện đúng.
+     - Kiểm nhanh `L33` (2 nhà xanh, `min_gap = 1.44 m`) xác nhận `LastKeepZoneCount == 2`, vòng không chạm toà mục tiêu; kiểm `Save.D.rm = true` xác nhận đứng yên không nhấp nháy.
+   - **(2) Toast lúc chơi (`L20` `"Safety Net off"` + `"Protected! Hands off."`):**
+     - Chụp ở `1080×1920` (và chạy lại `unity/tools/bench/uxtour.cs` để kiểm trực tiếp `18-ball.jpg` ở `1320×2868` có safe area `62 pt`) → đo toạ độ màn hình xác nhận mép trên toast nằm hoàn toàn **dưới** đáy thanh `%` và đáy nhãn `85%` (`overlapMeter == False`, `overlap85 == False`).
+   - **(3) Hiệu năng & hồi quy:**
+     - Đo `SP`, `DC`, `Render ms`, FPS lúc Plan & lúc sập ở `L20`/`L26`/`L28` xác nhận FPS không giảm (`+1 DC` lúc Plan, `+0 DC` lúc sập); kiểm L1–L5 P+B `5/5 WIN Đ1` + khung 5 màn `L15/L19/L20/L26/L28` vẫn `PASS`.
+3. Khôi phục `blastRush.save.v2` byte-for-byte, thoát Play Mode, ghi report `unity/.loop/reports/research-20261222-u183.md`, cập nhật `QUEUE.md` (`U-183` → `awaiting test`) & `handoff.md`, commit `unity: [U-183] art: ...`, rồi chạy `bash unity/.loop/relay.sh gemini-done`.
+   - *(Lưu ý: `U-141` Đợt 5 đã xong trên `ws-unity` ở `a4f90589`; chỉ còn Đợt 6 cuối `12` lượt sau khi Claude chấm xong `U-183`.)*
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-22 06:22 (`wt-gemini`, đã đồng bộ `cg-good-20261222-045704-27824-13902` fast-forward `0` xung đột, kiểm sổ chính xác **`U-141` Đợt 5 (`20` lượt) & Đợt 6 cuối (`12` lượt)** để khép tròn `30/30` màn, `0` Unity MCP, `0` đọc `L.sol`/spec, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-045704-27824-13902` (`1c0e8a22`, Claude chấm **PASS** `U-180` + `U-181` ở `reports/test-20261222-0457.md`). Theo luật 18/12, đã `git merge cg-good-20261222-045704-27824-13902` (fast-forward sạch `b0240a78..1c0e8a22`, `0` xung đột, KHÔNG merge `ws-unity` trực tiếp).
+- Ghi nhận 1 nit không chặn từ Claude (`test-20261222-0457.md:13`): ở `U-181` thanh Piggy mốc `2,850 / 5,000`, vạch `minTick` (`1,500`) nằm sát mép trái chữ `"2"` (vẫn đọc rõ; giữ ghi chú, không tự sửa ngoài việc `ready`).
+- Hiện `QUEUE.md` **không còn việc art `ready`** nào cho Gemini (`U-180`/`U-181` đã `done PASS`; `U-174`/`U-158`/`U-159`/`U-119`/`U-151`/`U-145` đang `proposed — cần Khai`; `U-86`/`U-131a` đang `blocked — CHỜ KHAI MỞ iPHONE`; ngày `2026-12-22` đã đủ trần `2/2` bản R&D thuần `research-20261222-0105.md` + `research-20261222-0300.md`).
+- Việc `ready` duy nhất còn mở của Gemini là **`U-141` (chơi bù mù cho đủ `10` lượt/màn theo `TESTER.md`)**. Kiểm chứng trực tiếp `unity/.loop/metrics/runs.csv` (sau Đợt 3 `L06–L08` & Đợt 4 `L09/L15/L01/L02` trên `ws-unity`): đã đóng **`13/30` màn** (`L01, L02, L06, L07, L08, L09, L10, L11, L14, L15, L20, L28, L30`), chỉ còn đúng **`32` lượt** trên **`17` màn** (`2` đợt cuối là khép trọn **`30/30`**!).
+
+## 2. Sổ đối soát chính xác **`U-141`** cho 2 đợt cuối (`0` đọc lời giải/spec — giữ mù 100 % theo `TESTER.md`)
+- **Đợt 5 kế tiếp (`20` lượt — ưu tiên ngay lượt `GO ROLE=build` tới, trừ khi Khai/Lead vừa duyệt việc art `ready` mới):**
+  - `L03`: hiện `6/10` (`3` cũ `2b5af4e` + `3` mới `ab18d3da`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10` (báo cả tổng `X/10` và bản `post-U-70` `Y/7`; kiểm ngưỡng L1–5 `≥ 9/10` §5).
+  - `L04`: hiện `6/10` (`3` cũ `2b5af4e` + `3` mới `ab18d3da`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10` (báo cả tổng `X/10` và bản `post-U-70` `Y/7`; kiểm ngưỡng L1–5 `≥ 9/10` §5).
+  - `L05`: hiện `6/10` (`3` cũ `2b5af4e` + `3` mới `ab18d3da`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10` (báo cả tổng `X/10` và bản `post-U-70` `Y/7`; kiểm ngưỡng L1–5 `≥ 9/10` §5).
+  - `L12`: hiện `6/10` (`3` `60eef354` + `3` `c4a3f846`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10`.
+  - `L13`: hiện `6/10` (`3` `60eef354` + `3` `c4a3f846`, đều `thuong` `6/6`) → chạy bù **`+4` (`2 moi`, `2 gioi`)** → đóng `10/10`.
+  - Xuất `unity/.loop/reports/u141-20261222-L03-L04-L05-L12-L13.md`, ghi `+20` dòng vào `metrics/runs.csv`, cập nhật `QUEUE.md` (`U-141` → đóng `18/30`) & `NEEDS_REVIEW.md` nếu có màn chạm §5.
+- **Đợt 6 cuối (`12` lượt — lượt `GO ROLE=build` sau đó, khép tròn `30/30` màn và hoàn tất `U-141`):**
+  - Chạy đúng **`+1 moi`** cho `12` màn đang ở `9/10` (`3 moi / 3 thuong / 3 gioi` → thành chuẩn `4/3/3 = 10/10`): **`L16, L17, L18, L19, L21, L22, L23, L24, L25, L26, L27, L29`**.
+  - Lưu ý danh sách màn đang có nguy cơ chạm `TESTER.md` §5 để tổng hợp bảng cuối `L01–L30` ngay khi đóng `30/30`:
+    - Đã đóng & đã ghi §5: `L15` (`5/10`, `gioi 0/3 < moi 2/4`, `5/5` OOPS), `L28` (`3/10`, `moi 0/4`, `7/7` OOPS).
+    - Đang mở ở Đợt 6 (chốt theo kết quả lượt `+1 moi`): `L17` (`4/9`, `moi 0/3`, `4` OOPS), `L19` (`6/9`, `gioi 1/3 < moi 3/3`), `L22` (`6/9`, `moi 0/3`), `L24` (`5/9`, `gioi 0/3 < moi 2/3`), `L26` (`2/9`, `moi 0/3`, `thuong 0/3`, `6` OOPS).
+
+## 3. Checklist nhanh cho lượt `GO ROLE=build` kế tiếp (`U-141` Đợt 5, `0` sửa code/asset/scene)
+1. Kiểm MCP (`set_active_instance` → `CityBlastU`, `read_console` 0 lỗi/0 cảnh báo), sao lưu `blastRush.save.v2` byte-for-byte.
+2. Nếu Khai/Lead vừa mở việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) → ưu tiên việc art trước; nếu không → chạy trọn **Đợt 5 (`20` lượt: `L03, L04, L05, L12, L13`)** đóng `18/30` màn (`Phone 1080×1920`, `Quality = 2`, giữ mù tuyệt đối, không đọc `L.sol`/phím P).
+3. Khôi phục `blastRush.save.v2`, thoát Play Mode, kiểm `read_console` sạch, commit bằng `git add <file cụ thể>`, chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 04:55 (Hoàn tất **`U-180`** mảnh vỡ bê tông kiến trúc 5 màn `L28/L26/L27/L29/L20` + **`U-181`** 4 mục hình/chữ UX vòng 5 + cập nhật `uxtour` 27/27, bàn giao Claude chấm)
 
 - Đã triển khai và kiểm chứng trực tiếp trong Unity (`6000.7.0f1`, `Phone 1080×1920`, `Quality = 2`, `14/14` shader sạch, `0` lỗi Console, `SAVE_SAME = True`, đã thoát Play Mode) trọn bộ 2 mã U (`≤ 3`):

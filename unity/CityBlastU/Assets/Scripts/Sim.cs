@@ -36,6 +36,7 @@ namespace CityBlast
         public Vector3 vPrev;
         public Group baseG;
         public bool landed;
+        public Vector3 refP; public Quaternion refQ = Quaternion.identity;   // U-194: pose after the pre-settle (shared decor)
         public int kg = -1;   // U-185: protected-building group (keep members whose footprints touch), -1 = not protected
         public float l7max = -1f, l7d; public int l7w = -1;   // U-19 layer7: full hp, damage taken this BLAST, the BLAST it was taken in
         public Vector3 P { get { return rb != null ? rb.position : (go != null ? go.transform.position : spawn); } }
@@ -105,13 +106,15 @@ namespace CityBlast
         public static float landShatterDrop = 2f;   // ... or a panel that has dropped this far and slams onto the pile (roofs resting on rubble above 2 m)
         public int landShatters;                  // U-78 diagnostics: panels broken by landShatter since Build
         // U-185 (Khai 22/12): small rubble does not count for OOPS. A protected building's damage counts only once a big body
-        // (longest side >= keepBigEdge, not a protected piece) has hit it at >= keepHitVel m/s relative speed, or a protected
+        // (longest side >= keepBigEdge, a fragment also >= keepFragMass kg, not a protected piece) has hit it at >= keepHitVel m/s relative speed, or a protected
         // building that was already hit by a big one. Before that, pieces knocked down / moved by small rubble are not "hurt".
         // keepSmallRubble = false: every hurt piece counts (before U-185).
         public static bool keepSmallRubble = true;
         public static float keepBigEdge = 1.2f, keepHitVel = 0.3f;
+        public static float keepBlastF = 0.05f;    // a charge whose push falloff on a protected piece is above this marks its building
+        public static float keepFragMass = 1200f;   // U-185 build 22/12: L15 fragments 200-1500 kg (median 480), whole members >= 3770 kg
         bool[] keepHit = new bool[0];
-        readonly Dictionary<int, Member> byRb = new Dictionary<int, Member>();   // rigidbody instance id -> member / fragment
+        readonly Dictionary<Rigidbody, Member> byRb = new Dictionary<Rigidbody, Member>();   // rigidbody -> member / fragment
         public int fragCap = 4;          // U-78: max physics fragments per broken member (4 = web; 8 = finer pieces, A/B against Debris chips)
         public float SubDt { get { return (L != null ? L.dt : 1f / 60f) / Mathf.Max(1, subSteps); } }
         // U-31 diagnostics: bond failures by reason, member failures by cause, since Build and within 1 s of the first blast
@@ -205,6 +208,66 @@ namespace CityBlast
             foreach (var m in blocks) if (m.rb != null && !m.anchor) { m.rb.linearVelocity = Vector3.zero; m.rb.angularVelocity = Vector3.zero; m.rb.Sleep(); }
             foreach (var b in links) { b.peak = 0; b.over = 0; }
             gameT = 0; live = true; acc = 0; calmSteps = 0; peakU = 0;
+            FindSharedDecor();
+        }
+
+        // ------------------------------------------------------------------ U-194 shared decor
+        // The export hangs a whole floor or roof of a building on ONE of its members (L33: tdeck 13, 7 x 8 m, draws the hall's
+        // 22.6 x 16.6 m floor plates and its 18.4 x 12.8 m roof 6.6 m above itself; slab 31 draws the shell roof). The web does the
+        // same: the piece follows its host, so a host that lands on rubble carries a roof that floats over nothing (Khai 22/12, L33
+        // 81 %). Such a piece covers other members of its building; it is hidden for good once its host, or half of the members it
+        // covers, has left its place (dead, moved > 0.4 m or turned > 8 deg from the pose after the pre-settle). Visual only: bodies,
+        // bonds and score do not change. Hosts whose own box is hidden (web cores that draw a whole tower) are not touched.
+        class SharedDecor { public Member host; public MeshRenderer r; public List<Member> under; public bool hidden; }
+        readonly List<SharedDecor> sharedDecor = new List<SharedDecor>();
+        public static float sharedMinArea = 20f, sharedHostRatio = 2.5f, sharedMove = 0.4f, sharedTurn = 8f;
+        public int sharedDecorCount, sharedDecorHidden;   // bench / probe
+        int sharedTick;
+
+        void FindSharedDecor()
+        {
+            sharedDecor.Clear(); sharedDecorHidden = 0;
+            foreach (var m in blocks)
+            {
+                m.refP = m.P; m.refQ = m.Q;
+                if (m.anchor || m.d == null || m.d.kd == null || m.def.hide || m.go == null) continue;
+                float hostArea = 4f * m.half.x * m.half.z;
+                foreach (var r in m.go.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (!r.gameObject.name.StartsWith("kd ")) continue;
+                    var b = r.bounds; float area = b.size.x * b.size.z;
+                    if (area < sharedMinArea || area < sharedHostRatio * hostArea) continue;
+                    List<Member> under = null;
+                    foreach (var o in blocks)
+                    {
+                        if (o == m || o.anchor || o.d == null || o.d.bid != m.d.bid) continue;
+                        var s = o.spawn;
+                        if (s.x < b.min.x || s.x > b.max.x || s.z < b.min.z || s.z > b.max.z || s.y < b.min.y - 3f || s.y > b.max.y + 0.5f) continue;
+                        (under ?? (under = new List<Member>())).Add(o);
+                    }
+                    if (under != null && under.Count >= 2) sharedDecor.Add(new SharedDecor { host = m, r = r, under = under });
+                }
+            }
+            sharedDecorCount = sharedDecor.Count;
+        }
+
+        bool LeftPlace(Member o)
+        {
+            if (o.dead || o.rb == null) return true;
+            return (o.P - o.refP).sqrMagnitude > sharedMove * sharedMove || Quaternion.Angle(o.Q, o.refQ) > sharedTurn;
+        }
+
+        void CheckSharedDecor()
+        {
+            foreach (var s in sharedDecor)
+            {
+                if (s.hidden) continue;
+                bool gone = s.r == null || LeftPlace(s.host);
+                if (!gone) { int n = 0; foreach (var o in s.under) if (LeftPlace(o)) n++; gone = n * 2 > s.under.Count; }
+                if (!gone) continue;
+                s.hidden = true; sharedDecorHidden++;
+                if (s.r != null) s.r.enabled = false;
+            }
         }
 
         void OnDestroy()
@@ -227,7 +290,7 @@ namespace CityBlast
         {
             if (root != null) { root.SetActive(false); Destroy(root); }   // inactive now: out of the physics scene this frame
             blocks.Clear(); frags.Clear(); links.Clear(); groups.Clear(); timers.Clear(); crushQueue.Clear(); firedAt.Clear();
-            byRb.Clear(); keepHit = new bool[0];
+            byRb.Clear(); keepHit = new bool[0]; sharedDecor.Clear(); sharedDecorCount = sharedDecorHidden = 0;   // U-194
             bondBreaks.Clear(); bondBreaks1s.Clear(); memberFails.Clear(); memberFails1s.Clear(); firstBoomT = -1f; peakU = 0;
             fuelQueue = 0; fuelBooms = 0;   // U-107 (web: fuelQueue = 0 at level start)
         }
@@ -358,7 +421,7 @@ namespace CityBlast
             rb.interpolation = RigidbodyInterpolation.None;   // Simulate() writes transforms directly
             if (!fixedBody && Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 2f < 0.3f) rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             m.go = go; m.rb = rb;
-            byRb[rb.GetInstanceID()] = m;   // U-185
+            byRb[rb] = m;   // U-185
         }
 
         // ------------------------------------------------------------------ U-32 decor (web l6KdAdd / l6KdWrite)
@@ -565,6 +628,7 @@ namespace CityBlast
             calmSteps = maxSpeed < CalmSpeed ? Mathf.Min(calmSteps + 1, 1000000) : 0;   // web stableT counts whole steps
             CheckBonds();
             foreach (var c in crushQueue) if (!c.dead) FailMember(c, "crush");
+            if (sharedDecor.Count > 0 && (++sharedTick % 6) == 0) CheckSharedDecor();   // U-194, 10 times a second is enough
             // timers (game time)
             for (int i = 0; i < timers.Count; i++)
                 if (timers[i].Key <= gameT) { var a = timers[i].Value; timers.RemoveAt(i); i--; a(); }
@@ -923,6 +987,12 @@ namespace CityBlast
             if (u.sqrMagnitude < 1e-8f) u = Vector3.up;
             u.Normalize();
             float f = (1 - d / R) * (1 - d / R);
+            // U-185 (FAIL 16:44): a charge in range pushes the protected building itself: that is a direct hit, it counts
+            if (o.keep && live && f > keepBlastF && o.kg >= 0 && o.kg < keepHit.Length && !keepHit[o.kg])
+            {
+                keepHit[o.kg] = true;
+                if (keepHitLog.Count < 200) keepHitLog.Add("t" + F(gameT, "0.00") + " kg" + o.kg + " by blast d " + F(d, "0.00") + " f " + F(f, "0.00"));
+            }
             var ul = Quaternion.Inverse(o.Q) * u;
             float area = 4f * (o.half.y * o.half.z * Mathf.Abs(ul.x) + o.half.x * o.half.z * Mathf.Abs(ul.y) + o.half.x * o.half.y * Mathf.Abs(ul.z));
             o.rb.AddForceAtPosition(u * (I0 * f * area), cp, ForceMode.Impulse);
@@ -1086,11 +1156,19 @@ namespace CityBlast
             var orb = c.rigidbody;
             if (orb == null) return;   // ground, the Net fence, anything without a body
             Member o;
-            if (!byRb.TryGetValue(orb.GetInstanceID(), out o) || o.anchor) return;
+            if (!byRb.TryGetValue(orb, out o) || o.anchor) return;
             if (c.relativeVelocity.sqrMagnitude < keepHitVel * keepHitVel) return;
             if (o.keep) { if (o.kg >= 0 && o.kg != m.kg && o.kg < keepHit.Length && keepHit[o.kg]) keepHit[m.kg] = true; return; }   // pushed by a building that was hit
-            if (2f * Mathf.Max(o.half.x, Mathf.Max(o.half.y, o.half.z)) >= keepBigEdge) keepHit[m.kg] = true;
+            // a fragment (Fragment(): <= 4 pieces, so even a wall's pieces are 1.5-3.6 m long) is rubble unless it is heavy
+            if (o.frag && o.mass < keepFragMass) return;
+            if (2f * Mathf.Max(o.half.x, Mathf.Max(o.half.y, o.half.z)) >= keepBigEdge)
+            {
+                keepHit[m.kg] = true;
+                if (keepHitLog.Count < 200) keepHitLog.Add("t" + F(gameT, "0.00") + " kg" + m.kg + " by " + (o.d != null ? o.d.bid + "/" + o.d.key : "?") + (o.frag ? " frag" : "") + (o.prop ? " prop" : "")
+                    + " edge " + F(2f * Mathf.Max(o.half.x, Mathf.Max(o.half.y, o.half.z)), "0.00") + " kg " + F(o.mass, "0") + " v " + F(c.relativeVelocity.magnitude, "0.00"));
+            }
         }
+        public static readonly List<string> keepHitLog = new List<string>();   // U-185 diagnostics: what marked a protected building (cleared by hand)
 
         public int MovingCount()
         {
