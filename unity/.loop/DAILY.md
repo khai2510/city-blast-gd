@@ -818,3 +818,4 @@
 2026-12-23 01:19 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261223-010150-27824-22537-claude
 2026-12-23 01:19 | claude |  | done | loop: handoff U-200 L38 v3 + U-216 (Claude → Gemini)
 2026-12-23 01:33 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-0125.md), trả về cg-pre-20261223-010150-27824-22537
+2026-12-23 01:56 | gemini | U-205 | done | unity: [U-204][U-205] art: verify soft round Win glow & L11 stone dust, GIFs, uxtour & han
