@@ -1,3 +1,94 @@
+# notes-gemini — cập nhật PREP 2026-12-23 01:08 (`wt-gemini`, trên `cg-good-20261223-002712-27824-17476`, **SỬA TRỌN LỖI FAIL `test-20261223-0056.md`** cho gói **`3/3` mã U (`U-204` + `U-205` + `U-213`)**: thêm `ui-glow-round-soft.png` `256×256` tròn mượt `edge_max=0` + `CityBlastAssetPipeline.cs` `ASTC_4x4`, đổi toàn bộ 4 điểm `Overlays.cs` khỏi `ui-glow-red-soft`/`UI.Rect`, sửa bụi gạch đỏ L11 sang bụi đá `MatClass.Stone` trong `Fx.cs`; Roslyn `SCRIPTS TYPECHECK OK` & `EDITOR TYPECHECK OK` `0` lỗi/`0` warning, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 0. Sửa lỗi FAIL từ `test-20261223-0056.md` (`b4e7dd65` bị revert về `cg-good-20261223-002712-27824-17476`)
+- **Nguyên nhân FAIL (`U-204`):** `ui-glow-red-soft` là quầng nút viên thuốc `256×128` (alpha phẳng 219 gần hết bề ngang), nên kéo vào lõi pháo hoa (`bfwG`), quầng xu (`coinHalo`), quầng sao (`stGlow`) tạo thành khối vuông/chữ nhật có cạnh thẳng; còn `WinTitleSheen` dùng `UI.Rect` cạnh cứng. Ngoài ra, Claude ghi chú L11 sau sập còn cụm bụi tròn màu đỏ hồng (do `Fx.Classify(Member m)` vẫn phân loại `g7uCsCore`/`bk` của L11 là `MatClass.Brick` dù `CityBackdrop.cs` đã đổi L11 sang đá xám-xanh & kem).
+- **Đã sửa sạch trong `wt-gemini`:**
+  1. **`Assets/Resources/UI/ui-glow-round-soft.png` (`256×256`, `16 KB`, RGB trắng `255,255,255`):** hàm giảm bán kính tròn mượt `alpha = (1 - (r/0.94)^2)^2.3`, **alpha = `0` tuyệt đối từ `r ≥ 0.94` (`edge_max = 0`)** → không bao giờ xuất hiện cạnh hộp ở bất kỳ kích thước nào. Đã thêm `"ui-glow-round-soft"` vào `ShouldUseAstc4x4ForUI` trong `Assets/Editor/CityBlastAssetPipeline.cs`.
+  2. **`Assets/Scripts/Overlays.cs` (`U-204`, 4 điểm Win screen):**
+     - `SpawnOneFireworkBurst` (`bfwG`): đổi sang `"ui-glow-round-soft"` (`preserveAspect = true`, `gSz = 86–118`, `alpha = 0.72`) → lõi pháo hoa tròn sáng mềm, hết hẳn khối vuông.
+     - `WinCoinAura.Build` (`coinHalo`): đổi sang `"ui-glow-round-soft"` (`hSz × 0.88`, `alpha = 0.48–0.72` / `rm = 0.56`) → quầng vàng tròn mềm sau đống xu, hết hẳn cạnh đứng.
+     - `stGlow` (sau 3 ngôi sao `celebStars`): đổi sang `"ui-glow-round-soft"` (`preserveAspect = true`, `2.15×`, `alpha = 0.58`) → quầng sao tròn mềm.
+     - `WinTitleSheen`: đổi `UI.Rect` sang `"ui-glow-round-soft"` (`82×156`, xoay `-20°`, trong `RectMask2D`) → vệt sáng chéo mượt 2 mép.
+  3. **`Assets/Scripts/Fx.cs` (`U-205` bụi L11):** thêm nhánh `slot == 11 && Clock` (`g7uCsCore`/`bk`/`bkw`/`a1mdB`) → `MatClass.Stone` trong `Classify(Member m)` (giống L18/L20) để bụi/mảnh L11 dùng tông bụi đá kem đồng bộ bảng màu mới, hết cụm bụi đỏ hồng.
+- **Kiểm tra trước gộp:** Roslyn Unity `6000.7.0f1` `csc.dll` biên dịch trọn `Assets/Scripts/*.cs` (`SCRIPTS TYPECHECK OK`) và `Assets/Editor/CityBlastAssetPipeline.cs` (`EDITOR TYPECHECK OK`), **`0` lỗi, `0` warning**. Đã kiểm mắt trực tiếp PNG & bản phối nền tối: tròn mượt hoàn toàn, `0` cạnh hộp.
+- **Checklist bổ sung cho lượt `GO ROLE=build` kế tiếp (QUAN TRỌNG):**
+  1. **Trong 10 phút đầu:** `refresh_unity` → kiểm `AuditMobileTextureSettings` xác nhận `ui-glow-round-soft.png` import chuẩn `Sprite (2D and UI)` + `ASTC_4x4` (`bad = 0`) → **commit ngay `ui-glow-round-soft.png.meta`!**
+  2. **Chụp kiểm chứng đích danh các khung Claude báo FAIL (`test-20261223-0056.md`):** (a) `L04` Win (`02`/`04`/`07` `rm=true`): xác nhận quầng sau xu & sao tròn mềm, **0 cạnh đứng/hộp**; (b) `L14` Win (`05` lúc `0.3 s`) & `L11` Win (`12`): xác nhận lõi pháo hoa tròn mềm, **0 khối vuông**; (c) `L11` sập & kết quả (`11`/`12`): xác nhận bụi đống đổ nát là **bụi đá kem/xám, 0 cụm đỏ hồng**!
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-23 01:12 (`wt-gemini`, đã đồng bộ `cg-good-20261223-002712-27824-17476` `6f555b13`, chuẩn bị trọn **`3/3` mã U `ready` ≤ trần 3**: **`U-214`** nhạc nền *The Blueprint Plot* lặp liền mạch `-20.0/-22.5 LUFS` + backup cũ + 2 demo 20 s + **`U-215`** bộ 9 SFX Khai chọn chuẩn hoá `≤ -1.0 dBTP` + 2 phương án A/B Wrecking Ball mới + 2 clip nghe thử L3 & nhà xanh + đặc tả nối Claude + **`U-219`** trọn bộ chuẩn bị Soft Launch M6 gồm checklist, ATT/Privacy/Age Rating, ASO copy, kịch bản video 24 s & 6 ảnh Store `1320×2868` RGB24 dùng 100 % ảnh game thật; `0` chạm code `.cs`/`QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md` → `0` xung đột với `b4e7dd65`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: b4e7dd65` (Claude đang chấm lượt build `U-204`/`U-205`/`U-213` của Gemini), `last_good_tag: cg-good-20261223-002712-27824-17476` (`6f555b13`). Đã `git merge cg-good-20261223-002712-27824-17476` vào `wt-gemini` (gỡ gọn 1 xung đột `notes-gemini.md`; KHÔNG merge `ws-unity` trực tiếp).
+- Cố ý **không đụng** `Overlays.cs`, `CityBackdrop.cs`, `Fx.cs`, `Hud.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md` để đảm bảo gộp sạch `0` xung đột dù `b4e7dd65` PASS hay FAIL.
+- Lưu ý vùng file `relay.sh:61`: `Assets/Resources/Audio/`, `AudioMan.cs`, `Game.cs` nằm ngoài vùng ghi của Gemini (giống tiền lệ `U-85c`), nên toàn bộ WAV/demo đã xử lý xong đặt trong `run/audio-u214-u215/` kèm đặc tả nối 1-lượt cho Claude; `0` tệp vi phạm vùng file.
+
+## 2. Chi tiết 3 việc đã chuẩn bị trong `wt-gemini` (`3/3` mã U `ready`)
+1. **`U-214` — Nhạc nền mới *The Blueprint Plot* (`reports/research-20261223-u214-u215.md` §1, `run/audio-u214-u215/u214/`):**
+   - Backup `menu.mp3` & `play.mp3` cũ tại `backup-old/`.
+   - Xử lý lặp liền mạch đúng 60 ô nhịp (`165.0480 s`, cắt đệm MP3 đầu `0.0198 s`, gập đuôi vang `1.60 s`, bước nhảy mối nối `0.000000`): **`menu.wav`** (`-20.00 LUFS`, `-3.88 dBTP`) và **`play.wav`** (`-22.50 LUFS`, `-6.38 dBTP`, nhỏ hơn menu `2.5 dB` cho thoáng tiếng nổ). Khuyến nghị Claude chỉ cần 1 tệp `menu.wav` + hệ số `0.75f` cho `"play"` trong `AudioMan.cs` để tiết kiệm 14.6 MB git.
+   - Bản nghe thử cho Khai: `demo-menu-20s.m4a` (có mối nối lặp tại `t = 10 s`) và `demo-play-20s.m4a` (có duck `0.25×` + chuỗi TNT + Timber + Win).
+2. **`U-215` — Bộ 9 SFX Khai chọn + 2 phương án A/B Wrecking Ball (`reports/research-20261223-u214-u215.md` §2–3, `run/audio-u214-u215/u215/`):**
+   - Chuẩn hoá đủ 9 clip Khai chọn (`sfx-ready/sx_*.wav`, 44.1 kHz 16-bit Mono, tổng `798.6 KB`, `TP ≤ -1.17 dBTP`, `0` clipping): `sx_brick`, `sx_brick_break`, `sx_rc_break`, `sx_wood_knock`, `sx_boom_follow` (`1.77 s`), `sx_stack_boom`, `sx_pass_cleared`, `sx_combo_chime`, `sx_oops_bell`.
+   - Tổng hợp mới 2 mẫu A/B Wrecking Ball sắt rèn nặng (`ball-ab/`): **PA-A** (`ball_impact_a.m4a`, `-18.83 LUFS`, `-1.06 dBTP` — trầm lì + vỡ gạch/bê tông) vs **PA-B** (`ball_impact_b.m4a`, `-18.52 LUFS`, `-1.01 dBTP` — giật xích + ngân thép đúc rõ trên loa điện thoại) + `demo-ball-A-then-B.m4a`.
+   - 2 bản nghe thử theo đúng yêu cầu (`demos/`): `demo-L03-collapse.m4a` (`12 s`) và `demo-keep-oops.m4a` (`10.5 s`), kèm bảng ánh xạ cũ → mới (gồm bỏ `beep`/`crane`/`pigeon`, bỏ `steel_clang` & mảnh chạm nhà xanh, giữ nguyên các âm Khai giữ).
+3. **`U-219` — Bộ chuẩn bị Soft Launch M6 (`reports/research-20261223-u219-softlaunch.md`, `run/store-m6/`, `unity/mac-shots/u219-store/01-store-strip-6x.jpg`):**
+   - Đủ 4 tài liệu nháp trong `run/store-m6/`: `00-softlaunch-checklist.md` (iOS + Android + 9 mục chỉ Khai làm), `01-att-and-privacy-policy.md` (tiền-ATT + `Info.plist` + Privacy Policy tiếng Anh sẵn đăng + Nutrition Labels + Age Rating `9+`), `02-store-copy.md` (ASO Name/Subtitle/Promo/Keywords/Description ngắn), `03-video-preview-storyboard.md` (24 s dọc 6 nhịp khớp `U-214`/`U-215`).
+   - Đủ **6 ảnh dọc `1320×2868` 8-bit RGB24 không alpha** (`run/store-m6/screenshots/01..06-*.png`) dùng 100 % ảnh Unity thật mới nhất, đã kiểm mắt sạch 100 % không đè HUD/nút trên bản xem nhanh công khai `unity/mac-shots/u219-store/01-store-strip-6x.jpg` (`456 KB < 1 MB`, `0` tên/ảnh đối thủ).
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `read_console` (0 lỗi), chép 2 thư mục gitignored từ `.wt/gemini/unity/.loop/run/` sang `/Users/khaile/cb-unity/unity/.loop/run/`:
+   - `audio-u214-u215/` (cho Khai nghe `u214/demo-*.m4a`, `u215/demos/*.m4a`, `u215/ball-ab/demo-ball-A-then-B.m4a` và cho Claude chép `u214/menu.wav` + `u215/sfx-ready/sx_*.wav` vào `Assets/Resources/Audio/`).
+   - `store-m6/` (trọn bộ checklist, ATT/privacy, store copy, storyboard & 6 PNG `1320×2868`).
+2. **Cập nhật hồ sơ bàn giao (`QUEUE.md`, `NEEDS_REVIEW.md`, `handoff.md`):**
+   - `U-214` & `U-215` → `chờ Claude nối Resources/Audio + AudioMan/Game (theo reports/research-20261223-u214-u215.md) & chờ Khai nghe demo + chọn Ball A/B` (vì `relay.sh:61` khoá `Resources/Audio/` và `AudioMan.cs`/`Game.cs` ngoài quyền Gemini).
+   - `U-219` → `done (phần chuẩn bị trong run/store-m6/, phần tài khoản/App Store Connect ghi NEEDS_REVIEW cho Khai)`.
+   - Ghi các mục Khai cần làm/nghe vào `NEEDS_REVIEW.md`: (a) nghe demo `U-214`/`U-215` & chọn Wrecking Ball **PA-A** hay **PA-B**; (b) danh sách 5 việc tài khoản/App Store Connect của `U-219` + xem bộ 6 ảnh Store `mac-shots/u219-store/01-store-strip-6x.jpg`.
+   - Nếu trong lượt `GO` có bổ sung từ **UX vòng 10** (`U-204` nút Next L37 co nhỏ & xu bay che dòng số L38; `U-201` số `"+N %"` bay lên thanh), xử lý nốt phần art (chỉ khi `b4e7dd65` đã PASS và còn dung lượng ≤ 3 mã U).
+
+---
+
+# notes-gemini — cập nhật PREP 2026-12-23 00:35 (`wt-gemini`, đã đồng bộ `cg-good-20261222-231356-27824-12798` `36c79575`, chuẩn bị trọn **`3/3` mã U `ready` ≤ trần 3**: **`U-204`** màn thắng & xu đa lớp không trùng hiệu ứng xoay trong `Overlays.cs` + **`U-205`** đổi bảng màu `L11 Clock Spire` đá xám-xanh/kem & mái đồng xanh lá trong `CityBackdrop.cs` + rà bảng màu `L6–L13` + **`U-213`** Bước 1–2 rà soát chữ toàn game theo Đối thủ A & mockup trước/sau; Roslyn `SCRIPTS TYPECHECK OK` `0` lỗi/`0` warning, `0` chạm `Fx.cs`/`UIKit.cs`/`Hud.cs`/`QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md` → `0` xung đột với `2f6b0c24`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: 2f6b0c24` (Claude đang chấm lượt build `U-128` + `U-201` của Gemini), `last_good_tag: cg-good-20261222-231356-27824-12798` (`36c79575`). Đã `git merge cg-good-20261222-231356-27824-12798` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp).
+- Cố ý **không đụng** `Fx.cs`, `UIKit.cs`, `Hud.cs`, `TntXray.shader`, `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md` để đảm bảo gộp sạch `0` xung đột khi `2f6b0c24` PASS.
+- Kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` bằng Unity `6000.7.0f1` Roslyn `csc.dll`: **`SCRIPTS TYPECHECK OK`** (`0` lỗi, `0` warning). `0` tệp `.meta` mới cần sinh trong `Assets/`.
+
+## 2. Chi tiết 3 việc đã chuẩn bị trong `wt-gemini` (`3/3` mã U)
+1. **`U-204` — Màn thắng & xu đa lớp (`Overlays.cs` ONLY, 0 đổi logic/economy/tên node):**
+   - **Chẩn đoán vì sao Khai chỉ thấy 1 kiểu hạt xoay trên TestFlight 103 (`Save.D.rm` mặc định = `false`, không phải do tắt RM):**
+     1. **Trùng nguyên hiệu ứng:** cả `stampRays` (`Overlays.cs:261`) sau `CLEARED!` lẫn `rays` (`Overlays.cs:379`) sau đống xu đều gắn y hệt `"fx-sunburst-rays"` + `SlowSpin`.
+     2. **Confetti rơi hụt & chết sau 2.15 s:** `SpawnLayeredConfetti` cũ có `vy = 120..290`, `grav = -380`, `dur = 1.45 s` nên tổng rơi xuống chỉ `90–260 pt` (kẹt sau dải `CLEARED!`) rồi biến mất sạch trước khi người chơi nhìn Phase 2.
+     3. **Pháo hoa quá bé (`6×6 pt`, `0.72 s`) & tắt ngay trong Phase 1** khi màn mới mờ vào (`dim 0.16→0.44`).
+     4. **Xu bay thẳng ngay từ `0.16 s`** khi đống xu còn đang scale từ `0`, chưa nảy tản thành đống rồi mới bay cong về ví; và `WinPulseGlow.Update()` ghi đè `localScale` ngay khung 1 làm mất nhịp vào lần lượt của nút `×2`.
+   - **Sửa trọn bộ trong `Overlays.cs`:**
+     - **Chữ `CLEARED!`:** giữ vầng tia xoay riêng cho tiêu đề + dập từng chữ co giãn + thêm vệt sáng lấp lánh chạy chéo qua chữ (`WinTitleSheen`, chu kỳ `2.65 s`, có `RectMask2D`).
+     - **Sao nảy theo kết quả (`celebStars`):** 1–3 ngôi sao vàng nảy lần lượt (`0.095 s`/sao, elastic overshoot `1.38×` + loé tia `fx-sparkle-4pt`) theo độ phá & TNT dư (thuần hiệu ứng ăn mừng, không đổi luật/save).
+     - **Bỏ hẳn vầng xoay trùng dưới đống xu → thay bằng `WinCoinAura`:** vầng sáng vàng ấm thở mềm (không xoay) + 2 tia lấp lánh chéo `0°/45°` nhịp ngược pha + `8` hạt lấp lánh `fx-sparkle-4pt` bay nổi liên tục quanh đống xu.
+     - **Xu nảy thành đống rồi bay cong về ví (`FlyCoinsRoutine`/`FlyOneCoin`):** xu bắn vồng ra thành đống tản đều quanh tâm (`0.24 s`, có độ nảy phụ) → dừng nhẹ `0.06 s` → bay cong Bezier từng đồng về ví (`0.42 s`, lật ánh kim 3D) → ví nảy `1.16×` + `3` tia loé vàng trên ví + số ví & số `+N` nhảy nảy!
+     - **Confetti & Pháo hoa thật, liên tục (`WinBackFxRunner`, 0 coroutine, trần `≤ 96` hạt cho 60 FPS):** dải confetti to (`9–15 × 16–25 pt`) xoay lật 3D rơi suốt chiều cao màn + mưa confetti nhẹ liên tục từ mép trên; pháo hoa gồm quầng loé lõi + `14` tia kim sáng dài hướng tâm + `4` sao lấp lánh nổ xen kẽ hai bên trời (`1.05–1.50 s`/quả) suốt lúc mở màn thắng.
+     - **Nút `×2` và `Next Level`:** vào lần lượt (chặn `WinPulseGlow` đợi pop-in xong) + 4 sao nhỏ lấp lánh quanh nút `×2` + nhịp thở `WinNextBreathe`; giữ `Next Level` bấm được `≤ 0.85 s`, chạm nền bỏ qua Phase 1, tuân thủ 100 % `Save.D.rm`.
+2. **`U-205` — Đổi màu `L11 Clock Spire` khác hẳn `L10` (`CityBackdrop.cs` ONLY, 0 đổi JSON/vật lý) & Rà bảng màu `L6–L13`:**
+   - **L11 Clock Spire (không còn bất kỳ mảng gạch đỏ nào):**
+     - Tháp đồng hồ `C` (`g7uCsCore`, `bk`, `g7uCsHead`): thân **đá xám xanh cổ điển (`#6E879E`/`#6A839A`)** + trụ góc & tầng đồng hồ **đá vôi kem sáng (`#F2EBD8`/`#ECE3CE`)** + cửa kính xanh lam sẫm (`#355573`) + **mái chóp & 4 chóp góc đồng oxy hoá xanh lá (`#46A486`/`#34856B`)** + viền đồng hồ vàng kim (`#D8A838`) & kim xanh đêm (`#253248`).
+     - 3 nhà phụ phía trước: `P` **vàng mù tạt (`#D8A84E`, `desat 0.90` giữ vân gạch)** mái hiên đỏ rượu, `Q` **xanh rêu dịu (`#7A9E76`, `desat 0.92`)** mái hiên vàng mù tạt + ống khói đá kem (`#CFC6B4`), `R` **vàng cát ấm (`#D4B882`, `desat 0.90`)** mái hiên xanh lam; cả 3 mái ngói `g7uShin` đổi sang **xanh đá phiến (`#476275`/`#587A8E`/`#395264`)**.
+   - **Rà bảng màu `L6–L13`:** phát hiện chuỗi **6 màn gạch đỏ-cam liên tiếp (`L06 → L11`)**, nặng nhất là bộ 3 `L09 Wedge Tower → L10 Twin Bridge → L11 Clock Spire`. Sau khi đổi `L11` sang đá xám-xanh/đồng xanh lá, cụm `L09–L10–L11–L12` tách biệt rõ; sẽ đề xuất thêm (trong report) đổi 1 màn giữa cụm `L06–L09` (ví dụ `L08 Star Fort` sang đá pháo đài xám-kem hoặc `L06 Leaning Bell` sang đá vôi kem kiểu tháp nghiêng Ý) để không còn 3 màn gạch đỏ liền nhau.
+3. **`U-213` — Nghiên cứu cắt chữ theo Đối thủ A (Bước 1 & 2, 0 đổi code, chờ Khai duyệt):**
+   - Trong `.wt/gemini/unity/.loop/run/rd-competitors/text-audit/` (gitignore): `competitor-A-text-inventory.md` (10 thời điểm từ bộ ảnh Đối thủ A), `cityblast-text-audit-and-cuts.md` (đối chiếu đủ `Hud`/`Overlays`/`Screens`/`Game`/`Economy` + 37 câu `ftip`), và `mockup-vs-competitorA.jpg` (`293 KB`).
+   - Công khai ẩn danh (0 tên/ảnh đối thủ): `unity/.loop/reports/research-20261223-u213-text-audit.md` + 2 ảnh mockup `unity/mac-shots/u213-demo/01-before-after-hud-continue.jpg` (`383 KB`) và `02-before-after-oops-shop.jpg` (`307 KB`), đã kiểm mắt sạch dấu tiếng Việt & không cắt chữ.
+
+## 3. Checklist kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Chép thư mục `.wt/gemini/unity/.loop/run/rd-competitors/text-audit/` sang `/Users/khaile/cb-unity/unity/.loop/run/rd-competitors/text-audit/`. Sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng `U-204` (`Quality = 2` Medium iPhone `1320×2868`):**
+   - Chạy Win ở màn thường (`L05`), Hard (`L14`), Boss (`L20`), quay chuỗi khung & xuất GIF vào `unity/mac-shots/u204/` (và bản đặt cạnh Đối thủ A vào `unity/.loop/run/u204-compare/`): kiểm `CLEARED!` + sheen chạy qua chữ, 1–3 sao nảy, đống xu nảy ra rồi bay cong về ví + ví nảy/số nhảy, vầng sáng sau xu khác hẳn sau chữ, confetti + pháo hoa liên tục rõ nét sau `t = 3 s`, `NEXT` bấm được `≤ 1.2 s`, chạm bỏ qua hoạt động, `Save.D.rm = true` tĩnh sạch, FPS `≥ 55`, `0` rò vật thể khi đóng Win.
+3. **Kiểm chứng `U-205` (`Quality = 2`, `1080×1920` & `1320×2868`):**
+   - Chụp `L09`, `L10`, `L11` cạnh nhau (`unity/mac-shots/u205/`): xác nhận `L11` tách biệt rõ khi lướt nhanh, không mảnh gạch đỏ sót, khung `U-89` PASS; chạy `3` lượt chơi mù `L11` (theo `TESTER.md`) xác nhận không đổi kết quả vật lý; viết đề xuất ngắn cho cụm `L06–L09`.
+4. **Hồi quy & bàn giao:** `iap.cs OK`, L1–L5 P+B `5/5 WIN Đ1`, `uxtour.cs 27/27`, khôi phục `blastRush.save.v2`, thoát Play Mode; ghi report `reports/research-20261223-u204-u205.md`, cập nhật `QUEUE.md` (`U-204` & `U-205` → `awaiting test`, `U-213` → `chờ Khai duyệt bảng cắt chữ & mockup`), ghi `NEEDS_REVIEW.md` cho `U-213` & `U-204` GIF, cập nhật `handoff.md`, commit & `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-23 00:08 (Hoàn tất kiểm chứng, nâng cấp & bàn giao trọn **`2/2` mã U** đã gộp từ `wt-gemini`: **`U-128`** Popup Trước màn Mẫu D v2 + **`U-201`** hiệu ứng vệt vung/rơi & chạm rõ cho Wrecking Ball và Sky Strike; `12/12` PNG `ASTC_4x4`, `15/15` shader sạch, `iap.cs OK 347`, L1–L5 `5/5 WIN Đ1`, `uxtour 27/27`, `0` lỗi Console)
 
 - **`U-128` (`2e0e6a2a` + `f4e3b149`, bàn giao Claude chấm):** đã refresh Unity (`force`), reimport trọn `12/12` sprite `ui-pre-*.png` đạt `ASTC_4x4` (`bad = 0`) và commit ngay 12 `.meta` (`f4e3b149`). Kiểm chứng Play Mode `Quality = 2` trên `L14` (Hard) & `L20`/`L30` (Boss) ở cả `1080×1920` và `1320×2868` (`62/34 pt`): `ov = 0`, `rewardBadge` `0` đè `t-wreck`/`diffPill`, `lvPill` `"Safety Net · Lv.19"` & `"Strike · Lv.31"` 1 dòng sạch, `PreBonusTagSway` lắc `Δ = 2.06°` (`rm=false`) và tĩnh `Δ = 0.00°` (`rm=true`), callback `t-wreck`/`t-net`/`closeX`/`play` hoạt động 100 %; `6` PNG (`457–693 KB`) tại `unity/mac-shots/u128-impl/` + `uxtour/04-before-hard.jpg`, `05-before-boss.jpg`.
