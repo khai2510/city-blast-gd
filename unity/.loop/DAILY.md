@@ -782,3 +782,4 @@
 2026-12-22 19:21 | claude |  | done | unity: handoff U-194 cho Gemini, QUEUE awaiting test, report research-20261222-u194
 2026-12-22 19:33 | gemini | cg-good-20261222-192213-27824-11708 | pass | chấm PASS (unity/.loop/reports/test-20261222-1924.md)
 2026-12-22 19:52 | gemini | U-191 | done | unity: [U-190][U-191] art: hoàn thiện cảnh nền phố 360° (+0 DC), kiểm chứng 
+2026-12-22 19:58 | claude | ffdfe61d | pass | chấm PASS U-190/U-191 art (unity/.loop/reports/test-20261222-1952.md); MCP cuối lượt ok
