@@ -1076,5 +1076,30 @@ const U37 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], other: true, occInfo: 'L37: the x- columns of T hide behind its x+ row (by design: the lesson pair x+ shows)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37 };
+// U-200 L38 Braced Tower (spec unity/levels-gd/U38; HARD after the L37 normal; lesson L6 "pile the bombs on the hard spot", catalog U-99
+// #10 steel braced frame + #01 a hard pier; 26 TNT; no blue building, no drums, nothing new). A 66 m glass office tower T (g7uBraced) whose
+// x- side stands on a steel braced frame (steel never breaks: TNT clangs) and whose x+ side stands on ONE thick concrete pier: a pile of
+// TNT on that pier (U-203: one stack) drops it +x onto the low exchange block H (g7uPilotis P.band) on its axis. The hotel K (g7uPilotis
+// P.bal) stands apart on -z: it needs its own TNT (it keeps T's fall from being the whole win). Physics only on T (no base rule).
+const U38w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1]];
+const U38 = {
+  name: 'Braced Tower', bp: 'U38', slot: 38, tier: 'H', f: 9, kind: 'scene', hero: 'T,H,K', heroId: 'U-U38', teaches: '', hard: true,
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: 'none', H: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 }, K: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete + steel, hard: a 66 m glass office tower braced with steel on three sides stands on a steel frame at the back and one thick concrete pier at the front; a pile of TNT on the pier drops it onto the low exchange block in front; the hotel apart needs its own TNT',
+  parts: [
+    { id: 'T', kind: 'g7uBraced', x: -9.0, z: 3.0, hx: 5.0, hz: 5.0, gh: 8.0, hs: 66.0, ns: 8, pw: 2.6, ptnt: 4, ftnt: 8, bg0: 401 },
+    { id: 'H', kind: 'g7uPilotis', x: 5.5, z: 3.0, hx: 4.0, hz: 4.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, bg0: 406 },
+    { id: 'K', kind: 'g7uPilotis', x: 6.0, z: -11.0, hx: 3.5, hz: 3.0, gh: 5.0, hs: 32.0, ns: 4, gx: 2, gz: 2, pw: 1.2, bal: 1, bg0: 411 }
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Not yet. The steel holds. Find what does not!',
+  ftip: 'Steel holds. Pile your TNT on the concrete.',
+  sol: U38w1, solW: [U38w1],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['T'], other: true, occInfo: 'L38: T has one concrete pier (x+); its x- frame is steel' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
