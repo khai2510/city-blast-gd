@@ -2316,3 +2316,7 @@
 ## 2026-12-22 PREP (136): không có việc ready
 - STATE: commit_awaiting_verdict none, last_good cg-good-20261222-045704-27824-13902 → merge: Already up to date.
 - QUEUE: không có việc claude ở trạng thái `ready` (còn lại awaiting test / proposed / chờ Khai / blocked / parked). U-185, U-186 code xong ở PREP 135, chờ lượt build compile + kiểm theo kế hoạch trên.
+
+## 2026-12-22 PREP (137): không có việc ready
+- STATE: commit_awaiting_verdict none, last_good cg-good-20261222-045704-27824-13902 → merge: Already up to date.
+- QUEUE: vẫn không có việc claude `ready`. Handoff mới của Gemini (U-180 mảnh vỡ bê tông, U-181 4 mục UX) chờ Claude test ở lượt build (TESTER.md mục 3, đi 1 lần) cùng kế hoạch kiểm U-185/U-186 ở trên.
