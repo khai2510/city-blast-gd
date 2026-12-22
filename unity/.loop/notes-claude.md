@@ -2571,3 +2571,19 @@
 6. `python3 -I unity/tools/m6gate.py --md …` exit 0.
 - Handoff cho Gemini phải nói rõ: thước đo S đã đổi (lý do + số rigidAt10) để bên chấm không đọc theo luật cũ.
 - Lượt PREP sau: L38 (a) chồng TNT xô tháp ở mặt thép (đề xuất thép sang mặt z), L37 lỗ "1 TNT ở 5/6 cao", rồi L40.
+
+## 2026-12-23 PREP (153): sửa FAIL `test-20261223-0236` (lô 1434f876: chặn chỉ vì `39:S WRONGSIDE`)
+- Không gộp gì: STATE `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261223-015648…` đã có trong wt (a2e62f61). Lô FAIL (PREP 149–152: U-216, L37 tường trệt, L38 v3, L39) vẫn nằm trong wt, build sau gộp lại.
+- WIP chưa commit tìm thấy đầu lượt (levels.js 02:53, PREP trước bị ngắt): L41 Harbour Hall → commit `5d594b81` (WIP, chỉ levels.js, `T` đang là `g7uClockSpire` dù chú thích ghi g7uBrickHouse — xem lại khi làm L41); **bỏ** hunk U16 `T.pierTnt 2 → 3` (L1–36 đang khoá chờ Khai, không rõ lý do) — nếu cần: dòng `base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 3 }` ở U16.
+- **Gốc FAIL (đọc report §2b + ảnh 09/10):** 4 toà WRONGSIDE (A1, B1, A2, B2) đều có toà kề cách 4.3 m phía +x; C1 cùng dãy kiểu mà OK. Ảnh B1 1.5 s: đỉnh ngả +x tựa vào B2, B2 không đổ; sau đó chân thân trên văng −x như cái thang dựa tường → tâm khối lượng cuối −2.1…−2.8 m dù toà đã đổ về +x. A1 5 lần cho dx +9.5 / +3.0 / −2.1 / −0.2 / +0.7: hỗn loạn do va chạm, không phải toà tự đổ ngược. Đo ở 8 s có hàng xóm = đo va chạm.
+- **Đổi (`06f45d8e`) `m6phys.cs` S v3:** job `S` gỡ mọi khối của toà khác (không phải anchor) khỏi thế giới trước khi cắt chân (`dead`, `BreakLink`, `Sim.RemoveBody` qua reflection — không mảnh vụn, không onFail), dòng đầu in `othersRemoved`. WRONGSIDE = `dx` cuối < −0.5 **hoặc** `lean10` < 0 (trục đứng thân trên, trung bình theo khối lượng, ngả −x lúc tới 10°) — chặt hơn v2. Job `Sn` = v2 giữ hàng xóm, in `ref-…`, không FAIL. In thêm `topDx` (nửa trên) / `footDx` (chân): cái thang = `topDx` > 0, `footDx` < 0. TESTER §7 ghi cách đọc.
+- L39 levels/JSON KHÔNG đổi.
+### Kế hoạch kiểm (lượt build)
+1. Compile/Console sạch (m6phys ngoài Assets). refresh_unity(force) + restart Play.
+2. Backup save. Jobs: `39:S 39:S 39:S 39:S:A2 39:S:A3 39:S:B1 39:S:B2 39:S:B3 39:S:C1 39:S:C2 39:S:C3 39:Sn:B1 39:Sn:A2 38:S 37:S` (S lặp A1 3 lần vì lần trước dao động). Kỳ vọng: S toàn `OK(tipped)`, `othersRemoved` > 0, `lean10` > 0; `Sn:B1` ra `topDx` > 0 & `footDx` < 0 (xác nhận cái thang). Console 0 lỗi (RemoveBody qua reflection).
+   - **Nếu `S` một mình vẫn WRONGSIDE ở L39** (toà tự đổ ngược): đó là kết cấu thật → sửa L39 trong lượt: `gn` 3 → 4 hoặc hx 2.6 → 2.3 (toà mảnh hơn ngả rõ hơn), xuất lại L39.json, chạy lại 39:S + lời giải 3 lượt (luật 10–3–1). Không bớt bom.
+   - Nếu `ref-` của Sn cho thấy toà tựa vào hàng xóm mà không đổ (B1→B2): chỉ ghi; màn Nghỉ đã 10/10 mù.
+3. L37, L38 v3, L39 phần còn lại đã ĐẠT ở `test-20261223-0236`, không đổi → không chạy lại (TESTER: không chạy lại thứ không đụng tới); chỉ 37:S/38:S với v3 để chắc thước đo mới không làm hỏng toà đã OK.
+4. `python3 -I unity/tools/m6gate.py` exit 0. Bảng S/T L1–36 (xong-khi U-216) nếu còn thời gian.
+- Handoff cho Gemini: nói rõ S v3 chạy toà một mình + lý do (cái thang) + WRONGSIDE chặt hơn (lean10), để bên chấm không đọc theo v2.
+- Lượt PREP sau: L38 (a) chồng TNT mặt thép, L37 lỗ "1 TNT 5/6 cao", L40 (cần U-99c), L41 tiếp WIP.
