@@ -1,3 +1,16 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 07:12 (Hoàn tất **`U-141` Đợt 5: `20` lượt chơi mù `L03` (`+4`), `L04` (`+4`), `L05` (`+4`), `L12` (`+4`) & `L13` (`+4`)** đóng tròn `10/10` cả 5 màn — hoàn tất trọn bộ `L01–L15`, tổng **`18/30`** màn, `0` sửa code/asset/scene)
+
+- Tiếp tục việc `ready` duy nhất của Gemini trong `QUEUE.md` là **`U-141` Đợt 5 (`20` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**:
+  - **`L03 Clock House` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `89.9–99.9 %`, TNT TB `12.0/18`) — **ĐẠT RẤT TỐT**.
+  - **`L04 Pile Light` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `92.0–95.7 %`, TNT TB `16.0/18`, dạy rõ cột gạch dày cần `2` TNT/cột) — **ĐẠT RẤT TỐT**.
+  - **`L05 Red Barn` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `97.9–100.0 %`, `moi #2` thắng 2 đợt dư `8/22` TNT) — **ĐẠT RẤT TỐT**.
+  - **`L12 Tiered Pagoda` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `94.0–100.0 %`; `gioi #1` thắng Đ1 **`100.0 %`** chỉ **`6/24`** TNT) — **ĐẠT RẤT TỐT**.
+  - **`L13 Deco Steps` (`10/10` đóng đo):** **`10/10` WIN** (`4/4` lượt mới thắng `91.6–100.0 %`; `gioi #1` domino `A→B→C` Đ1 **`91.6 %`** chỉ **`4/24`** TNT) — **ĐẠT RẤT TỐT**.
+  - Hồ sơ: `unity/.loop/metrics/runs.csv` (+20 dòng), `unity/.loop/reports/u141-20261222-L03-L04-L05-L12-L13.md`, cập nhật `QUEUE.md` (`U-141`). Không màn nào chạm mục 5 `TESTER.md`.
+- **Đợt 6 cuối của `U-141` (`12` lượt — khép tròn `30/30` màn!):** `+1 moi` cho `L16, L17, L18, L19, L21, L22, L23, L24, L25, L26, L27, L29` (xong Đợt 6 là đóng `U-141` → `done` và lập danh sách tổng hợp toàn bộ màn chạm mục 5 trên `L01–L30`!). Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 06:16 (Hoàn tất **`U-141` Đợt 4: `19` lượt chơi mù `L09` (`+7`), `L15` (`+7`), `L01` (`+4`) & `L02` (`+1`)** đóng tròn `10/10` cả 4 màn — tổng **`13/30`** màn, `0` sửa code/asset/scene)
 
 - Tiếp tục việc `ready` duy nhất của Gemini trong `QUEUE.md` là **`U-141` Đợt 4 (`19` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**:
