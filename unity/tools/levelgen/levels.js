@@ -1081,6 +1081,11 @@ const U37 = {
 // x- side stands on a steel braced frame (steel never breaks: TNT clangs) and whose x+ side stands on ONE thick concrete pier: a pile of
 // TNT on that pier (U-203: one stack) drops it +x onto the low exchange block H (g7uPilotis P.band) on its axis. The hotel K (g7uPilotis
 // P.bal) stands apart on -z: it needs its own TNT (it keeps T's fall from being the whole win). Physics only on T (no base rule).
+// v2 (PREP 150, 23/12, after Unity build 00:30 "too easy": blind 11/12, T fell +x over H AND K): K moved 11.5 m off T's fall band
+// (gap was 6 m), the scene shifted (+2, +4.5) so every target is <= 17.7 m from the origin; steel frame ftnt 8 -> 11 (Unity: 8 TNT
+// tipped T +x); H / K ground storeys walled (P.gwall decor: shop glass on z+, H also x+; U-211 no four bare legs). Web: stand 0;
+// plan 98.2; spread 20 avg 98.0 min 86.8; pier x4 72.1 (T+H, K stands); steel 10 = 0, 11 = 61.7 (-x); K:z+ x4 15.2; blind moi 0/4,
+// thuong 4/4 (26 TNT), gioi 4/4 (22, none in wave 1).
 const U38w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1]];
 const U38 = {
   name: 'Braced Tower', bp: 'U38', slot: 38, tier: 'H', f: 9, kind: 'scene', hero: 'T,H,K', heroId: 'U-U38', teaches: '', hard: true,
@@ -1090,15 +1095,15 @@ const U38 = {
   sf: [],
   pattern: 'ground, concrete + steel, hard: a 66 m glass office tower braced with steel on three sides stands on a steel frame at the back and one thick concrete pier at the front; a pile of TNT on the pier drops it onto the low exchange block in front; the hotel apart needs its own TNT',
   parts: [
-    { id: 'T', kind: 'g7uBraced', x: -9.0, z: 3.0, hx: 5.0, hz: 5.0, gh: 8.0, hs: 66.0, ns: 8, pw: 2.6, ptnt: 4, ftnt: 8, bg0: 401 },
-    { id: 'H', kind: 'g7uPilotis', x: 5.5, z: 3.0, hx: 4.0, hz: 4.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, bg0: 406 },
-    { id: 'K', kind: 'g7uPilotis', x: 6.0, z: -11.0, hx: 3.5, hz: 3.0, gh: 5.0, hs: 32.0, ns: 4, gx: 2, gz: 2, pw: 1.2, bal: 1, bg0: 411 }
+    { id: 'T', kind: 'g7uBraced', x: -7.0, z: 7.5, hx: 5.0, hz: 5.0, gh: 8.0, hs: 66.0, ns: 8, pw: 2.6, ptnt: 4, ftnt: 11, bg0: 401 },
+    { id: 'H', kind: 'g7uPilotis', x: 7.5, z: 7.5, hx: 4.0, hz: 4.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, gwall: { shop: ['z+', 'x+'] }, bg0: 406 },
+    { id: 'K', kind: 'g7uPilotis', x: 5.0, z: -12.0, hx: 3.5, hz: 3.0, gh: 5.0, hs: 32.0, ns: 4, gx: 2, gz: 2, pw: 1.2, bal: 1, gwall: { shop: ['z+'] }, bg0: 411 }
   ],
   charges: { tnt: 26 }, tntStart: 26,
-  tip: '', dud: 'Not yet. The steel holds. Find what does not!',
-  ftip: 'Steel holds. Pile your TNT on the concrete.',
+  tip: '', dud: 'Steel holds. Find what breaks!',
+  ftip: 'Steel holds. Pile TNT on concrete.',
   sol: U38w1, solW: [U38w1],
-  pad: { dx: 0, dz: 0, r: 19 },
+  pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['T'], other: true, occInfo: 'L38: T has one concrete pier (x+); its x- frame is steel' }
 };
 // U-200 L39 Block Party (spec unity/levels-gd/U39; REST after the L38 hard; no lesson, "phá đã tay": many buildings, chains; 26 TNT;
