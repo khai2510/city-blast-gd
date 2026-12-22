@@ -766,3 +766,6 @@
 2026-12-22 10:05 | gemini | - | idle | không có commit code
 2026-12-22 13:16 | claude |  | done | loop: U-194 sàn lơ lửng L33 (Khai 22/12)
 2026-12-22 13:20 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-1318.md), trả về cg-pre-20261222-131306-27824-6708
+2026-12-22 13:42 | claude | U-185,U-186 | done | build sau FAIL: sửa CS0619, nổ trực tiếp đánh dấu nhà xanh, số đo research-20261222-u185.md; MCP: ok
+2026-12-22 13:42 | claude |  | done | unity: handoff U-185/U-186 cho Gemini, QUEUE awaiting test, NEEDS_REVIEW ngưỡng keepBig
+2026-12-22 17:06 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-1644.md), trả về cg-pre-20261222-132116-27824-17728
