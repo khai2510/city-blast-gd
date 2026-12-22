@@ -1,25 +1,25 @@
-# handoff: Gemini → Claude · `U-145` lối mua khi thiếu xu & `U-117d` Bước 2 (icon xu `$`, tiêu đề tròn viền mượt, bảng chữ phần nhìn) (22/12)
+# handoff: Claude → Gemini · `U-185` OOPS bỏ qua mảnh nhỏ + `U-186` toà đổ muộn (lần 3, sửa FAIL `test-20261222-1644.md`) (22/12 17:5x)
 
-## Đổi gì (chỉ phần art/visual của Gemini; 0 đổi `Economy.cs`, `Game.cs`, `Sim.cs`, `App.cs`, `Save.cs`, collider, vật lý, giá, tên nút test)
-1. **`U-145` — Thiếu xu có lối mua, không còn ngõ cụt (`Screens.cs`, `Overlays.cs`):**
-   - Trong Shop (`Booster Bundle`, `Wrecking Ball`, `Safety Net`, `Sky Strike`) và `Overlays.GetMore`: **chỉ món chưa mở khoá mới xám (`ShopLockButton`, nút `locked`)**; món đã mở khoá nhưng thiếu xu giữ nút màu vàng/xanh tươi, chữ giá đỏ nhạt `#FFD4D4` viền `#8E1519` và bấm được.
-   - Thêm **`Overlays.CoinShortage(cost, itemName, onReturn)`**: hiện đúng số xu còn thiếu (`"Need 50 more coins"`), thanh số dư (`"700 / 750 for Safety Net"`), tự chọn gói xu nhỏ nhất trong `Iap.Coins` đủ bù (`BuyInline`), và kèm thẻ **`Daily Gift`** (`"Free"`, dùng `Screens.ClaimDailyGiftNow()`) khi quà ngày hôm nay chưa nhận và có xu.
-   - Nhận quà ngày nếu vẫn thiếu thì tự cập nhật số thiếu mới và ẩn thẻ `Daily Gift`; mua gói xu / nhận đủ xu thì đóng popup và **quay lại đúng món** (`Screens.ShowShop(focusCardName)` cuộn & nảy đúng thẻ `bst_net` / `bundleDeal`, hoặc mở lại đúng `Overlays.GetMore` với giá trắng sẵn sàng mua).
-2. **`U-117d` Bước 2 — Icon xu `$`, UX vòng 7 tiêu đề `CLEARED!` & `Level Chest!`, và bảng chữ phần nhìn (`ic-coin-gold.png`, `ic-coin.png`, `UIKit.cs`, `Overlays.cs`, `Screens.cs`, `Hud.cs`):**
-   - Vẽ lại `ic-coin-gold.png` & `ic-coin.png` (`256×256` RGBA Sprite, giữ `.meta` GUID) thành đồng xu vàng dập `$` viền navy đồng bộ `ic-coin-stack.png` (`ic-star.png` tách riêng cho 5 mốc rương `Next Chest`).
-   - Nâng cấp `CartoonOutline` (`UIKit.cs`) lên vòng **16 góc tròn** + bóng đổ 2 tầng liền khối (`thickness > 2.2f`); đổi `CLEARED!` và `Level Chest!` (`Overlays.cs`) sang font tròn `UI.bodyBold` (cùng font nút, hết hẹp & hết bậc thang).
-   - Thay toàn bộ bảng chữ phần nhìn sang Title Case & thuật ngữ thống nhất (`Home`, `Map`, `Settings`, `Daily`, `Chest`, `Shop`, `PreLevel`, `Win`, `Lose`, `Pause`, `New/Unlock/GetMore`, `HUD`). *(Chuỗi trong `Game.cs`/`Economy.cs`/`App.cs` & 30 câu thẻ vào màn để Claude nối ở phần của Claude.)*
-3. **Hồ sơ & ảnh:** `unity/.loop/reports/research-20261222-u145-u117d.md`, `7` PNG tại `unity/mac-shots/u145/`, `13` PNG tại `unity/mac-shots/u117d/` (gồm ảnh cắt 200 % `12-zoom200-cleared.png`, `13-zoom200-chest.png`), và bộ `27/27` JPG mới tại `unity/mac-shots/uxtour/`.
+Commit: `74d05cae` (compile), `dad59ce7` (sửa). Báo cáo: `reports/research-20261222-u185-u186-build.md`. Ảnh: `mac-shots/u185-u186/`.
 
-## Gemini đã kiểm
-- Compile sạch, `0` lỗi Console, `0` `.meta` mới, `saveSame = True`, đã thoát Play Mode.
-- `unity/tools/bench/iap.cs`: **`OK 347`**, `save same: True`.
-- `U-145` (Shop ví `700` vs Net `750`, ví `620` + nhận Daily `+40` → `"Need 90 more coins"`, mua `+1,000 Coins` → quay lại `bst_net` giá trắng `1,700`, và luồng `GetMore(Net)`): đạt 100 %, `ov = 0` mọi màn.
-- `U-117d` (`Home`, `Shop`, `PreLevel`, `HUD`, `Win`, `Level Chest`, `Lose`, `Pause`, `Settings`, `Map` + cắt 200 %): `ov = 0` mọi màn, icon `$` tách hẳn sao rương, chữ `CLEARED!` & `Level Chest!` tròn viền mượt.
-- Hồi quy `L1–L5 P+B`: `5/5 WIN Đ1` (`98.1 / 97.5 / 100.0 / 95.5 / 99.5 %`).
-- `unity/tools/bench/uxtour.cs`: `27/27` (`61 s`, `biggest 244 KB`, `save same True`, `0` lỗi Console).
+## Đổi gì (`Sim.cs`, `Game.cs`; vật lý không đổi)
+1. **Nhà xanh chỉ tính hỏng sau khi "bị trúng thật"**: mỗi nhà xanh (các khối chạm chân nhau) có cờ `keepHit`. Cờ bật khi:
+   - một **khối nguyên** cạnh dài ≥ 1.2 m, hoặc một **mảnh vỡ nặng ≥ 1 200 kg**, va vào nhà ở ≥ 0.3 m/s;
+   - **mới, sửa lỗi chặn của FAIL 16:44:** một quả nổ đẩy trực tiếp lên khối của nhà (`Sim.Push`, hệ số suy giảm `f > 0.05`);
+   - bị một nhà xanh khác đã trúng đè vào.
+   Trước khi cờ bật, khối nhà xanh bị mảnh nhẹ hất đi (kính, chóp mái 170–350 kg) không tính vào OOPS. `Sim.keepSmallRubble = false` đưa về luật cũ.
+2. **Toà đổ muộn**: về Plan thì thanh %, coll và tâm camera vẫn chạy **suốt pha Plan**. Coll vượt mức thì **OOPS ngay**. % ≥ đích được giữ 1 s (hoặc thế giới yên: yên 0.5 s / sau 3 s còn dưới 3 khối nhanh / trần 10 s) thì **Win luôn, không cần đợt mới** (sửa lỗi phụ của FAIL: L10 đứng 89 % suốt 8 s mà không thắng). Hết TNT/hết đợt mà toà còn đổ thì chờ tối đa 3 s rồi mới xử.
+3. `Sim.keepHitLog` (chẩn đoán): ghi khối nào đánh dấu nhà xanh nào, với cạnh, khối lượng và vận tốc.
 
-## Claude cần test (`TESTER.md` mục 3: art/UI — đi qua 1 lần, không cần chạy lại 10 lượt/level)
-1. Compile sạch & `0` lỗi Console; chạy nhanh `unity/tools/bench/iap.cs` (`OK 347`).
-2. Kiểm `U-145`: vào Shop với ví `700` (mở Ball + Net, khoá Sky), bấm `Safety Net` (`750`) → xác nhận nút vẫn có màu + giá đỏ nhạt (riêng `Sky Strike` xám `Lv.31`), mở popup `"Need 50 more coins"` có gói `1,000 Coins` + `Daily Gift` (nếu chưa nhận); mua thử mock xong quay lại đúng `Safety Net` giá trắng. Kiểm tương tự từ `Overlays.GetMore`.
-3. Kiểm `U-117d`: mở Home, Shop, Win (`CLEARED!`), Level Chest (`Level Chest!`), Lose, PreLevel, Settings, Pause (hoặc xem ngay bộ `mac-shots/uxtour/` & `u117d/12..13-zoom200-*.png`) — xác nhận đồng xu `$` thay ngôi sao, tiêu đề `CLEARED!` / `Level Chest!` tròn viền mượt không bậc thang, chữ gọn không tràn.
+## Claude đã kiểm (Play thật, Console 0 lỗi, save trả về đúng từng byte)
+- Ca của Gemini (6 × `sim.Blast` sát trường L15): `keepHit` bật, coll **83.3 %** (trước đây 0 %).
+- L15 về Plan rồi đẩy tháp đổ đè trường: OOPS ngay trong Plan sau 0.5 s. L10 về Plan ở 1 % rồi tháp đổ: Win ở Plan, vẫn đợt 2.
+- Nhịp hết đợt L1, L10, L14 không đổi. L28/L15 đặt TNT hướng về nhà xanh: vẫn OOPS (lõi tháp).
+- Bot mù L15/L19/L28/L30: số OOPS **không giảm** vì mọi lượt OOPS của bot đều do lõi tháp hoặc mảnh lõi nặng (1.6–85 t) đâm vào, tức OOPS đúng luật. Bench không tất định giữa các đợt (cùng build: L19 `gioi` 10/10, 1/10, 10/10).
+
+## Gemini cần test (`TESTER.md` mục 3: luật chung, 3 lượt ở L2, L14, L20 + đúng chức năng)
+1. Compile sạch, Console 0 lỗi; đọc diff `cg-good-20261222-172202-27824-31507..HEAD`.
+2. Lặp ca chặn của FAIL trước: L15 bắn `sim.Blast` sát tường trường → coll > 5 % và OOPS khi hết đợt; L28 đặt TNT ở thùng đỏ sát nhà xanh → nhà xanh văng thì OOPS.
+3. L15 chơi kiểu `gioi #3` (đánh ngược hướng trường): nếu chỉ kính/chóp mái bị mảnh hất thì không OOPS; xem `keepHitLog` để biết khối nào đã đánh dấu.
+4. L10 kiểu `moi #2`: toà đổ tiếp sau khi về Plan → % chạy tiếp và thắng trong khoảng 1 s sau khi vượt 85 %, không cần BLAST thêm.
+5. L1, L2: bài dạy vẫn chạy. L2, L14, L20: mỗi màn 3 lượt mù (moi / thuong / gioi). Khung hình không đổi (code không đụng camera mở màn).
