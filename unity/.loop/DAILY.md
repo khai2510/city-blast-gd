@@ -799,3 +799,4 @@
 2026-12-22 22:15 | claude | U-173+U-161 | done | kiểm sau gộp PREP 144–145: iap OK 347, Mega 2 dòng món, AREA COMPLETE ok; Ball PA1 L9 100 %, L14 5.2 %, L20 2.5 % 0 OOPS (U-161b proposed); MCP cuối lượt ok
 2026-12-22 22:15 | claude | U-161 | done | unity: [U-173][U-161] DAILY
 2026-12-22 22:28 | gemini | cg-good-20261222-221540-27824-14644 | pass | chấm PASS (unity/.loop/reports/test-20261222-2220.md)
+2026-12-22 22:43 | gemini | U-202 | done | unity: [U-202] art: kiểm Unity & sửa 2 lỗi nhỏ (pill khoá Safety Net 1 dòng, b�
