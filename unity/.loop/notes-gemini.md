@@ -7,24 +7,31 @@
 
 ---
 
-# notes-gemini — cập nhật PREP 2026-12-22 19:01 (`wt-gemini`, đã chuẩn bị trọn bộ **`U-191`** sửa thanh Piggy Bank Shop + **`U-120b` v3** mẫu 2 gói cứu thua dưới `Continue?`, `2 ≤ 3` mã U, `0` Unity MCP, `0` xung đột với `14279470`, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`)
+# notes-gemini — cập nhật PREP 2026-12-22 19:08 (`wt-gemini`, đã đồng bộ `cg-good-20261222-184646-27824-29277` và chuẩn bị trọn bộ **`3/3` mã U ≤ trần 3**: **`U-191`** Piggy Bank + **`U-120b` v3** mẫu 2 gói cứu thua + **`U-190`** cảnh nền phố 360° quanh lô; Roslyn `TYPECHECK OK` 25/25 file `0` lỗi, `0` Unity MCP, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md` — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
-- `STATE.md`: `commit_awaiting_verdict: 14279470` (`U-128` + `U-139` + `U-120a` của Gemini, Claude đang chấm `5a3c8ff4`), `last_good_tag: cg-good-20261222-175245-27824-31859` (`deafd511`). Theo luật 18/12: **KHÔNG merge `ws-unity`** khi đang có commit chờ chấm; `d10977ea` đã là tổ tiên của `ws-unity` nên `ws-unity..wt-gemini` sạch trước khi chuẩn bị.
-- Đã kiểm `git diff d10977ea..ws-unity -- unity/CityBlastU/Assets/Scripts/Screens.cs` trống hoàn toàn (`0` dòng lệch) nên **`U-191`** (`Screens.cs`) và **`U-120b` v3** (chỉ thêm tệp mới vào `unity/mac-shots/u120b-demo/` + `unity/.loop/reports/research-20261222-u120b-rescue.md`) đảm bảo **`0` xung đột merge** dù `14279470` PASS hay FAIL.
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-184646-27824-29277` (`d349d8b8`, `U-128` + `U-139` + `U-120a` đã PASS). Đã `git merge cg-good-20261222-184646-27824-29277` (`1acf0408`, `0` xung đột, KHÔNG merge `ws-unity` trực tiếp).
+- Đủ trọn **3/3 mã U** (`U-191`, `U-120b`, `U-190`) — dừng PREP theo luật `≤ 3` mã U / lượt build.
+- Kiểm biên dịch toàn bộ `25` tệp `Assets/Scripts/*.cs` bằng Unity `6000.7.0f1` Roslyn `csc.dll`: **`TYPECHECK OK`** (`EXIT: 0`, `0` lỗi, `0` warning).
 
-## 2. Chi tiết 2 việc đã chuẩn bị trong `wt-gemini` (`2 ≤ 3` mã U)
+## 2. Chi tiết 3 việc đã chuẩn bị trong `wt-gemini` (`3/3` mã U)
 1. **`U-191` (`c6097832`, `Screens.cs` phần nhìn — UX vòng 7):**
    - Trong thẻ **Piggy Bank** của Shop (`pgCard` `104→110 pt`), đưa chữ **`"2,850 / 5,000"`** (`pgBarTxt`, `11 pt` `UI.bodyBold` `C.Ink`) lên **hàng phía trên thanh tiến độ** (`anchor y 0.50..1.00`), đặt thanh tiến độ `pgTrk` xuống nửa dưới (`anchor y 0.00..0.46`, ~`13.8 pt`) với vạch mốc `1,500` (`minTick`) nằm gọn trong thanh → vạch `1,500` không bao giờ cắt ngang chữ số ở bất kỳ mốc xu nào (`0`, `1,500`, `2,850`, `5,000`). Không đổi giá, điều kiện mở, logic `SyncPiggyBank`, hay tên node `iap_piggy`/`buyPiggy`.
-2. **`U-120b` v3 (phần gói cứu thua dưới `Continue?`, CHƯA thay vào game — Khai 22/12 10:2x + UX vòng 7):**
+2. **`U-120b` v3 (`506b04c6`, phần gói cứu thua dưới `Continue?`, CHƯA thay vào game — Khai 22/12 10:2x + UX vòng 7):**
    - Vẽ mới 3 tài nguyên 3D đồ chơi tách nền sạch (`unity/.loop/run/u120b-v3-assets/`, gitignore): `hero-rescue-pack.png` (`768×768`, TNT + núi xu `$` 0 sao + Ball đồ chơi), `hero-rescue-mega.png` (`768×768`, thùng đồ nghề vàng-xanh tràn TNT + Ball + vòm pha lê Safety Net), `ic-coin-pile-dollar.png` (`512×512`).
    - Dựng 2 phương án **Option A ("Vibrant Toy Pop")** và **Option B ("Warm Cream Showcase")** đủ cả 2 trang **`Rescue Pack $3.99`** & **`Rescue Mega $5.99`** đúng 100 % món/giá trong `Economy.cs`, áp đủ góp ý Khai + UX vòng 7: nền tối `66 %`, nhãn `Win: [$] 50`, viền men vàng đồ chơi mềm (`0` chrome), nút giá vàng cam bóng có ánh chạy tách biệt với `Play On` xanh lá, chấm trang `● ○ ›` gọn góc trên phải.
-   - Đã tự kiểm bằng mắt đủ 5 tệp bàn giao tại `unity/mac-shots/u120b-demo/` (`501–709 KB < 1 MB`, `0` tên/ảnh đối thủ): `v3-01-compare-old-A-B-pack.jpg`, `v3-02-compare-A-B-mega.jpg`, `v3-03-cards-closeup-A-B.jpg`, `v3-04-zoom200-polish.png`, `v3-05-anim-rescue-swipe.gif`, kèm báo cáo `unity/.loop/reports/research-20261222-u120b-rescue.md`.
+   - Đủ 5 tệp bàn giao tại `unity/mac-shots/u120b-demo/` (`501–709 KB < 1 MB`, `0` tên/ảnh đối thủ): `v3-01-compare-old-A-B-pack.jpg`, `v3-02-compare-A-B-mega.jpg`, `v3-03-cards-closeup-A-B.jpg`, `v3-04-zoom200-polish.png`, `v3-05-anim-rescue-swipe.gif`, kèm báo cáo `unity/.loop/reports/research-20261222-u120b-rescue.md`.
+3. **`U-190` (`CityBackdrop.cs` phần nhìn — UX vòng 7, cảnh nền phố đủ 360° quanh lô):**
+   - Mở rộng mạng đường nhựa 2 làn (`BuildRoadNetworkMesh`: 4 đại lộ giao cắt khít không z-fighting gộp thành **1 Mesh `BackRoad`** giữ nguyên `vRoad = curLotR + 6.8` ở `+fwd` và đặt `vRoadSide = max(curLotR + 12.5, 27.0)` ở `±right`/`-fwd` để đáy cỏ mở màn `q0` dưới nút `BLAST!` sạch nguyên như cũ) + vỉa hè 4 phía gộp thành **1 Mesh `SidewalkNetwork`** (**giảm `-1` Draw Call** so với 2 box cũ!).
+   - Rải hàng rào gỗ, đèn đường, xe taxi/van, cây xanh gần/trung/xa cho đủ 3 hướng phụ (`+right`, `-fwd`, `-right`) bằng chính `EmitProp` vào **`AtlasProps` + `AtlasPropShadows` (`+0` DC)**, lọc `IsOnRoadCorridor` không đè mặt đường.
+   - Xây tiếp khu phố low-poly đủ 6 kiểu kiến trúc + cửa sổ kính phản chiếu cho 3 hướng phụ trong `BuildNeighborhoodBatches`, phân hoạch góc phần tư `|su| <= sv * 0.94` không chồng chéo và giữ hành lang công viên trung tâm trên `Row 1–2` (`|su| ≥ max(17, lotR*0.85)`) để camera orbit ở mọi góc không bị che; gộp toàn bộ vào **`CityTownFarBatch` + `CityWinBatch` (`+0` DC, `0` shadow caster)**, thêm thuộc tính chẩn đoán `BackdropHouseCount`.
 
 ## 3. Checklist kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
 1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` cảnh báo, `0` `.meta` mới cần commit), sao lưu `blastRush.save.v2` byte-for-byte.
-2. **Kiểm chứng **`U-191`** trong Unity (`Phone 1080×1920`, đọc ở `393 px`):** mở Shop với `piggy = 2,850` (và kiểm thêm `piggy = 900 < 1,500` & `piggy = 5,000`), chụp `unity/mac-shots/u191/after-shop-piggy.png` (so cạnh `uxtour/20-shop-top.jpg`), xác nhận `"2,850 / 5,000"` nằm hẳn trên thanh, vạch `1,500` không cắt chữ, `ov = 0`, `iap.cs OK`, chạy lại `uxtour.cs` nếu > 3 giờ, L1–L5 P+B `5/5 WIN Đ1`.
-3. **Cập nhật sổ & bàn giao:** đánh dấu `U-191` → `awaiting test` (ghi `handoff.md` cho Claude chấm), đánh dấu `U-120b` → `chờ Khai chọn v3 A hay B` + ghi 1 dòng vào `NEEDS_REVIEW.md` trỏ tới 5 tệp `v3-*` & `reports/research-20261222-u120b-rescue.md`. Nếu còn đủ thời gian trong lượt (`≤ 3` mã U), làm tiếp **`U-190`** (cảnh nền phố đủ 360°) hoặc **`U-192`** (vật liệu mái `tdeck` L33).
+2. **Kiểm chứng **`U-191`** trong Unity (`Phone 1080×1920`, đọc ở `393 px`):** mở Shop với `piggy = 2,850` (và kiểm thêm `900` & `5,000`), chụp `unity/mac-shots/u191/after-shop-piggy.png`, xác nhận `"2,850 / 5,000"` nằm hẳn trên thanh, vạch `1,500` không cắt chữ, `ov = 0`, `iap.cs OK`.
+3. **Kiểm chứng **`U-190`** trong Unity (`Phone 1080×1920`, `Quality = 2`):**
+   - Chụp **`L14`** ở đủ **4 hướng xoay (`q0 / 90° / 180° / 270°`) + lúc nổ** và **`L05` màn thắng** vào `unity/mac-shots/u190/`: xác nhận (a) `q0` không đổi, đáy cỏ thoáng sạch, khung `U-89` PASS; (b) mọi hướng xoay 90°/180°/270° đều thấy rõ đường nhựa + vỉa hè + cây + phố 360° phía sau, `0` nhà đè đường hay chắn giữa camera và toà mục tiêu; (c) đo `SP`, `DC`, `Render ms`, `BackdropHouseCount` xác nhận hiệu năng không tụt (`DC` không tăng).
+4. **Hồi quy & bàn giao:** L1–L5 P+B `5/5 WIN Đ1`, chạy lại `uxtour.cs` nếu `index.md` cũ > 3 giờ, khôi phục `blastRush.save.v2`, thoát Play Mode; ghi report `reports/research-20261222-u190-u191.md`, cập nhật `QUEUE.md` (`U-191` & `U-190` → `awaiting test`, `U-120b` → `chờ Khai chọn v3 A hay B`), `NEEDS_REVIEW.md` (trỏ `U-120b` v3) & `handoff.md` (cho Claude chấm `U-191` + `U-190`), commit & `relay.sh gemini-done`.
 
 ---
 
