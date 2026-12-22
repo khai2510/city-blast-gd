@@ -360,7 +360,7 @@ namespace CityBlast
 
             // U-136(5): Replace duplicate coin-reward pill with performance praise ("97% DOWN · 12 TNT LEFT", praise-only, 0 extra coins)
             {
-                int pctInt = Mathf.Clamp(Mathf.RoundToInt(pct * 100f), 0, 100);
+                int pctInt = UI.PctInt(pct);
                 int tntLeft = Hud.I != null ? Hud.I.LastTntLeft : 0;
                 string praiseStr = tntLeft > 0 ? (pctInt + "% Down · " + tntLeft + " TNT Left") : (pctInt + "% Down!");
                 var tierWrap = UI.Node("tierWrap", coinStage);
@@ -1345,7 +1345,7 @@ namespace CityBlast
                 var passLbl = UI.Txt("passLbl", passTag.transform, Mathf.RoundToInt(Config.PASS * 100) + "%", 11, C.Hex("#5BFF7A"), true, TextAnchor.MiddleCenter);
                 passLbl.font = UI.bodyBold;
                 UI.Stretch(passLbl.rectTransform, 2f, 1f, 2f, 1f);
-                int targetInt = Mathf.FloorToInt(pct * 100);
+                int targetInt = UI.PctInt(pct);
                 var pctInBar = UI.Txt("pctIn", track.transform, (Save.D.rm ? targetInt : 0) + "%", 16, Color.white, true, TextAnchor.MiddleCenter);
                 pctInBar.font = UI.bodyBold;
                 var pibSh = pctInBar.gameObject.AddComponent<Shadow>(); pibSh.effectColor = new Color(0.04f, 0.08f, 0.22f, 0.85f); pibSh.effectDistance = new Vector2(0, -1.5f);
@@ -1359,7 +1359,8 @@ namespace CityBlast
                         if (fr == null || pctInBar == null) return;
                         float cur = endPct * UI.OutCubic(x);
                         fr.anchorMax = new Vector2(cur, 1f);
-                        pctInBar.text = Mathf.FloorToInt(cur * 100f) + "%";
+                        int shown = x >= 0.999f ? targetInt : Mathf.Min(targetInt, UI.PctInt(cur));
+                        pctInBar.text = shown + "%";
                     }));
                 }
 
@@ -1847,7 +1848,7 @@ namespace CityBlast
             hs.label = ht;
             hs.held = isOops
                 ? "Keep Blue Building safe!"
-                : Mathf.FloorToInt(pct * 100) + "% · Goal " + Mathf.RoundToInt(Config.PASS * 100) + "%";
+                : UI.PctInt(pct) + "% · Goal " + Mathf.RoundToInt(Config.PASS * 100) + "%";
 
             // U-131c batch 3: elastic OutBack pop-in using shared Motion.PopIn (instant under Reduce Motion)
             if (!Save.D.rm)
@@ -2563,8 +2564,8 @@ namespace CityBlast
                     }, bgSp);
                     UI.Place((RectTransform)tile.transform, new Vector2(0.5f, 1f), new Vector2((i - 1) * 96f, tileY), new Vector2(80, 80), new Vector2(0.5f, 0.5f));
                     var bg = tile.targetGraphic as UnityEngine.UI.Image;
-                    // U-136(7): Short booster name under every PreLevel tile (Ball / Net / Strike)
-                    string shortNm = k == "wreck" ? "Ball" : k == "net" ? "Net" : k == "sky" ? "Strike" : k;
+                    // U-136(7) / U-202: Consistent booster label under every PreLevel tile (Ball / Safety Net / Strike)
+                    string shortNm = k == "wreck" ? "Ball" : k == "net" ? "Safety Net" : k == "sky" ? "Strike" : k;
                     if (lck)
                     {
                         if (bg != null) bg.color = new Color(0.84f, 0.87f, 0.94f, 0.92f);
@@ -2575,10 +2576,12 @@ namespace CityBlast
                         UI.Place(miniLock.rectTransform, new Vector2(1f, 1f), new Vector2(4f, 4f), new Vector2(28f, 28f), new Vector2(1f, 1f));
                         var lvPill = UI.Img("lvPill", tile.transform, "ui-pill-node-label");
                         lvPill.raycastTarget = false;
-                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(78, 22), new Vector2(0.5f, 1f));
+                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(92, 22), new Vector2(0.5f, 1f));
                         UI.FitSlice(lvPill);
-                        var lv = UI.Txt("lv", lvPill.transform, shortNm + " · Lv." + b.unlockAt, 11, C.Hex("#3A4A68"), true, TextAnchor.MiddleCenter);
+                        var lv = UI.Txt("lv", lvPill.transform, shortNm.Replace(" ", "\u00A0") + "\u00A0·\u00A0Lv." + b.unlockAt, 11, C.Hex("#3A4A68"), true, TextAnchor.MiddleCenter);
                         lv.font = UI.bodyBold;
+                        lv.resizeTextForBestFit = true; lv.resizeTextMinSize = 7; lv.resizeTextMaxSize = 11;
+                        lv.verticalOverflow = VerticalWrapMode.Truncate;
                         UI.Stretch(lv.rectTransform, 4f, 1f, 4f, 1f);
                         continue;
                     }
@@ -2614,7 +2617,8 @@ namespace CityBlast
 
                     var nmLbl = UI.Txt("nm", tile.transform, shortNm, 12, sel ? C.Hex("#7BFF96") : Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.2f);
                     nmLbl.font = UI.bodyBold;
-                    UI.Place(nmLbl.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -3f), new Vector2(82, 16), new Vector2(0.5f, 1f));
+                    nmLbl.resizeTextForBestFit = true; nmLbl.resizeTextMinSize = 10; nmLbl.resizeTextMaxSize = 12;
+                    UI.Place(nmLbl.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -3f), new Vector2(88, 16), new Vector2(0.5f, 1f));
 
                     if (!sel && n > 0)
                     {

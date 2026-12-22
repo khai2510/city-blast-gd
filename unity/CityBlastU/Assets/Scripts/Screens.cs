@@ -1137,7 +1137,7 @@ namespace CityBlast
             if (g.booster != null)
             {
                 var b = Boosters.Get(g.booster);
-                string bs = "+" + g.boosterN + " " + (b != null ? b.shortName : g.booster);
+                string bs = "+" + g.boosterN + " " + (b != null ? (b.key == "net" ? b.name : b.shortName) : g.booster);
                 return g.coins > 0 ? "+" + g.coins + " Coins " + bs : bs;   // U-146(4): day 3 pays both
             }
             return "+" + g.coins + " Coins";
@@ -1231,7 +1231,7 @@ namespace CityBlast
                     }
 
                     string vStr = "+" + g.coins;
-                    if (g.booster != null) { var vb = Boosters.Get(g.booster); vStr += " +" + g.boosterN + " " + (vb != null ? vb.shortName : g.booster); }   // U-146(4) day 3
+                    if (g.booster != null) { var vb = Boosters.Get(g.booster); vStr += " +" + g.boosterN + " " + (vb != null ? (vb.key == "net" ? vb.name : vb.shortName) : g.booster); }   // U-146(4) / U-202
                     var vLbl = UI.Txt("v", contentHost, past ? "Done" : vStr, 15, past ? C.Hex("#135E24") : C.Ink, true, TextAnchor.MiddleCenter);
                     vLbl.font = UI.bodyBold; vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
                     vLbl.resizeTextForBestFit = true; vLbl.resizeTextMinSize = 10; vLbl.resizeTextMaxSize = 15;
