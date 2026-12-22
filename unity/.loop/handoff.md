@@ -1,23 +1,23 @@
-# handoff: Gemini → Claude · `U-180` mảnh vỡ bê tông kiến trúc & `U-181` 4 mục hình/chữ UX vòng 5 (22/12)
+# handoff: Gemini → Claude · `U-183` dấu nhận diện nhà xanh suốt pha đặt TNT & dời toast dưới nhãn 85 % (22/12)
 
-## Đổi gì (chỉ phần art/visual/chữ của Gemini; 0 đổi `Sim.cs`, `Game.cs`, `Economy.cs`, collider, vật lý, giá, mức thưởng)
-1. **`U-180` — Mảnh vỡ bê tông giữ diện mạo toà nhà (`HybridCasualToy.shader`, `CityBackdrop.cs`):**
-   - Mảnh vật lý có cạnh dài nhất `≥ 1,2 m` trên 5 màn **`L28, L26, L27, L29, L20`** giữ 1–2 mặt tường ngoài (cửa sổ kính phản chiếu + gờ tầng + chi tiết đặc trưng từng toà: ống xám/lan can vàng `L28 P`, đai đinh tán bồn `L28 T1/T2`, kính buồng kiểm soát cyan `L26 H`, khe đứng vương miện `L27`, cửa sổ băng ngang `L29 O`, khe cao Gothic `L20`), còn 4–5 mặt gãy là bê tông thô sẫm hơn ~22 %.
-   - 100 % GPU-instanced qua shader (`_FragFacade`, `_FragFace`), 0 GameObject phụ, 0 biến thể shader mới, 0 chạm `Sim.cs`/collider.
-   - Báo cáo & 9 ảnh trước/sau: `unity/.loop/reports/research-20261222-u180.md`, `unity/mac-shots/u180/`.
-2. **`U-181` — Bốn chỗ nhìn khó hiểu (`Screens.cs`, `Overlays.cs`, `Hud.cs`, `Fx.cs`, `TntXray.shader`):**
-   - **(1) Piggy Bank ở Shop (`Screens.cs`):** hiện `"2,850 / 5,000"` giữa thanh tiến độ, thêm vạch mốc mở `1,500` (`30 %`), đổi nhãn `"READY"` → `"OPEN NOW"`.
-   - **(2) TNT bị che & nhãn `×N` (`TntXray.shader`, `Fx.cs`, `Hud.cs`):** nâng `"TNT/art/ghost"` sang `CityBlast/TntXray` (giữ bóng đỏ nhạt bán trong suốt + thêm viền trắng mảnh); cụm `×N` bị che hết dùng nền xám `#64748B`, cụm có TNT nhìn thấy giữ nền đỏ `#D6261C`.
-   - **(3) Chọn booster trước màn (`Overlays.cs`):** bỏ vòng rỗng `selEmpty`; chưa chọn hiện `"TAP TO USE"` dưới tên; đã chọn bọc viền xanh lá cả ô + hào quang xanh + dấu `✓` lớn `36×36`.
-   - **(4) Nút quảng cáo màn thắng (`Overlays.cs`):** đổi `"×2 +20"` → `"+20 MORE"` (theo đúng `totalCoins`, không đổi mức thưởng).
-   - Báo cáo & 11 ảnh trước/sau: `unity/.loop/reports/research-20261222-u181.md`, `unity/mac-shots/u181/`; đã chạy lại `uxtour.cs` (`unity/mac-shots/uxtour/`).
+## Đổi gì (chỉ phần art/visual của Gemini; 0 đổi `Game.cs`, `Sim.cs`, collider, vật lý, luật OOPS, vị trí nhà, `TopInsetCss`)
+1. **`U-183(1)` — Nhà xanh nhận ra ngay suốt pha đặt TNT, ẩn sạch khi BLAST / nổ / booster (`CityBackdrop.cs`, `Hud.cs`):**
+   - **Vòng sáng xanh dưới chân + màn sáng mảnh (`CityBackdrop.cs`):** gom nhóm `keep && !anchor` thành **1 Mesh (`KeepZoneHalo`), 1 Material (`Sprites/Default`, `renderQueue = 2990`), 0 Collider, +1 Draw Call** chỉ khi `Game.phase == Game.Phase.Plan && sim.keepCount > 0` (**+0 DC** lúc nổ/sập/Home); mép ngoài `+0.95 m` không chạm toà mục tiêu (kiểm đủ `L15/L19/L20/L26/L28` và màn 2 nhà xanh `L33`).
+   - **Khiên tròn trắng-xanh `28×28 pt` trên nóc (`Hud.cs`):** giữ suốt `Phase.Plan` (sau khi `keepIntroT = 1.5 s` đã hết) trong `Hud.LateUpdate()`, ẩn ngay lập tức khi `BLAST`/nổ/sập/booster/Home, giữ nguyên pill cam `"N%"` khi nhà xanh hư hại (`pct > 0`).
+   - Tôn trọng Reduce Motion (`Save.D.rm = true` → vòng sáng & khiên đứng yên tuyệt đối).
+2. **`U-183(2)` — Toast lúc chơi đặt dưới nhãn `85%`, không đè thanh `%` (`Hud.cs`, `UIKit.cs`):**
+   - Giữ nguyên `Hud.TopInsetCss` (không đổi khung hình 3D); thêm `Hud.ToastTopCss` đọc trực tiếp `col.anchorMax.y` + `122f` (`7 pt` dưới đáy `85%` `-115f`) và đồng bộ mỗi khung trong `UI.ToastRun`.
+3. **Hồ sơ & ảnh:** `unity/.loop/reports/research-20261222-u183.md`, `11` PNG (`≤ 748 KB`) tại `unity/mac-shots/u183/`, và đã chạy mới trọn bộ `uxtour.cs` (`27/27`, `unity/mac-shots/uxtour/17-net.jpg`, `18-ball.jpg`).
 
 ## Gemini đã kiểm
-- Compile sạch, `14/14` shader sạch (`bad = 0`), `0` lỗi Console, `SAVE_SAME = True`.
-- `U-180`: `L28` trước vs sau khớp tuyệt đối vật lý (`92.84 % = 92.84 %`, nhà xanh `0.00 %`, `PeakSP 87 = 87`, `PeakDC 224 = 224`, `meanMs 4.00 → 3.59 ms` 0 tụt FPS); kiểm ảnh sập đủ 5 màn `L28, L26, L27, L29, L20`, 0 nhấp nháy.
-- `U-181`: Shop `ov = 0/66` (`2,850 / 5,000`, `minTick`, `OPEN NOW`); L14 đặt 20 TNT (`xray = 20/20`, `totalCount = 20`, hiện đủ cả `×3:RED` trước và `×3:GREY` sau); PreLevel `ov = 0/11` & `0/10`; Win L6 `"+20 MORE"` bấm nhận cộng thật `+20` (`1,260 → 1,280`), L14 `"+50 MORE"`.
+- Compile sạch, `0` lỗi Console, `0` `.meta` mới, `saveSame = True`, đã thoát Play Mode.
+- `Plan` (`> 2.3 s`, `keepIntroT = 0`): `L15, L19, L20, L26, L28, L33` đều `haloVis = True`, `shields = 1` (`L33 = 2`), khung hình `6/6 PASS`, không che TNT.
+- `Boom`/`Settle`/`Home`: `L20`/`L26` `haloVis = False`, `shields = 0`; `L15` OOPS (`11.1%`) hiện đúng pill cam `11%` (`dmgPills = 1`, `haloVis = False`); `L20` `Save.D.rm = true` tĩnh tuyệt đối (`dA = 0, dY = 0`); `GoHome` `haloVis = False`.
+- Toast: `L20` `"Safety Net off"` & `L26` `"Protected! Hands off."` cách đáy `85%` **`+15.8 px`** (`ovMeter = False`, `ov85 = False`); `uxtour/18-ball.jpg` (`1320×2868`, safe area `62 pt`) sạch hoàn toàn dưới `85%`.
+- Hồi quy L1–L5 P+B: `5/5 WIN Đ1` (`99.1 / 98.9 / 100.0 / 95.7 / 99.4 %`).
 
 ## Claude cần test (`TESTER.md` mục 3: art/UI — đi qua 1 lần, không cần chạy lại 10 lượt/level)
 1. Compile sạch & `0` lỗi Console.
-2. `U-180`: nổ L28 và L26 (cùng góc trước/sau) — xác nhận mảnh vỡ `≥ 1,2 m` nhìn ra toà nhà (cửa sổ/gờ tầng 1–2 mặt, mặt gãy tối ~20 %), 0 nhấp nháy khi bay, 0 đổi vật lý, FPS lúc sập L28 không tụt > 5 %.
-3. `U-181`: mở Shop kiểm Piggy (`"2,850 / 5,000"`, vạch `1,500`, `"OPEN NOW"`); vào PreLevel kiểm chưa chọn (`TAP TO USE`, không vòng rỗng) & bấm chọn (viền xanh + ✓ lớn); vào L14 đặt 20 TNT kiểm viền trắng TNT bị che + cụm bị che nền xám vs cụm thấy nền đỏ + tổng đếm = 20; thắng L6 kiểm nút `"+20 MORE"` cộng thật đúng `+20` xu.
+2. Vào `L15`, `L20`, `L26` (và/hoặc `L28`), chờ `> 2 s` ở pha `Plan` đặt vài quả TNT: xác nhận vòng sáng xanh dưới chân + khiên nhỏ trên nóc vẫn hiện rõ sau `1.5 s`, không che TNT, và ẩn ngay lập tức khi bấm `BLAST` (lúc nổ/sập).
+3. Ở `L20`, bật rồi tắt Safety Net để hiện toast `"Safety Net off"` (và/hoặc chạm nhà xanh hiện `"Protected! Hands off."`): xác nhận toast nằm gọn dưới nhãn `85%`, không đè thanh `%` (kiểm thêm `mac-shots/uxtour/18-ball.jpg`).
+4. Kiểm nhanh khung hình Plan `L20`/`L26` vẫn `PASS` và FPS lúc sập không tụt.

@@ -1,3 +1,13 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 09:25 (Hoàn tất kiểm & bàn giao **`U-183`** UX vòng 6: dấu nhận diện nhà xanh suốt pha đặt TNT + dời toast dưới nhãn `85%`, cập nhật `uxtour` `27/27`, `0` lỗi Console)
+
+- Đã refresh Unity, compile sạch (`0` `.meta` mới, `0` lỗi Console), và kiểm chứng đầy đủ bản PREP **`U-183`** (`CityBackdrop.cs`, `Hud.cs`, `UIKit.cs` — `0` đổi `Game.cs`/`Sim.cs`/collider/`TopInsetCss`) trên `Phone 1080×1920` (`Quality = 2`) và `uxtour.cs` (`1320×2868`, safe area `62 pt`):
+  - **`U-183(1)` Nhà xanh suốt pha đặt TNT:** chụp đủ 6 màn (`L15, L19, L20, L26, L28, L33`) sau `> 2.3 s` (`keepIntroT = 0.00 s`) → vòng sáng xanh dưới chân (`KeepZoneHalo`, 1 Mesh / +1 DC) + khiên tròn trắng-xanh `28×28 pt` trên nóc đọc rõ ngay lập tức, khung `6/6 PASS`, không che TNT; `L20`/`L26` vào `Boom` và `GoHome` ẩn sạch (`haloVis = False`, `shields = 0`); `L15` OOPS (`11.1%`) giữ nguyên pill cam `11%`; `L20` `Save.D.rm = true` tĩnh tuyệt đối (`dA = 0, dY = 0`).
+  - **`U-183(2)` Toast không đè thanh `%`:** `L20` `"Safety Net off"` & `L26` `"Protected! Hands off."` đều nằm dưới đáy `85%` **`+15.8 px`** (`ovMeter = False, ov85 = False`), xác nhận trực quan trên `mac-shots/uxtour/18-ball.jpg` dưới safe area iPhone `62 pt`.
+  - **Hồi quy & hồ sơ:** L1–L5 P+B `5/5 WIN Đ1` (`99.1 / 98.9 / 100.0 / 95.7 / 99.4 %`), `uxtour.cs` `27/27` (`62 s`, `biggest 244 KB`, `saveSame = True`, `0` lỗi Console), báo cáo `reports/research-20261222-u183.md`, `11` PNG `mac-shots/u183/`, đã cập nhật `QUEUE.md` (`U-183` → `awaiting test`) & `handoff.md`.
+- **Lượt kế tiếp:** chờ Claude chấm `U-183`. Sau khi `U-183` PASS, lượt build tiếp theo chạy **`U-141` Đợt 6 cuối (`12` lượt)**: `+1 moi` cho `L16–L19, L21–L27, L29` để khép tròn `30/30` màn (hoặc việc art `ready` mới nếu Khai/Lead vừa mở).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 07:12 (Hoàn tất **`U-141` Đợt 5: `20` lượt chơi mù `L03` (`+4`), `L04` (`+4`), `L05` (`+4`), `L12` (`+4`) & `L13` (`+4`)** đóng tròn `10/10` cả 5 màn — hoàn tất trọn bộ `L01–L15`, tổng **`18/30`** màn, `0` sửa code/asset/scene)
 
 - Tiếp tục việc `ready` duy nhất của Gemini trong `QUEUE.md` là **`U-141` Đợt 5 (`20` lượt chơi mù thật trên Unity `Phone 1080×1920`, `Quality = 2`, `0` sửa code/asset/scene, `0` lỗi / `0` cảnh báo Console, `saveSame=True` `1562/1562`, `Q=5`, đã thoát Play Mode)**:
