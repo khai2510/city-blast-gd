@@ -26,6 +26,22 @@ Lead chép sang `city-blast/levels-gd/U1..U5/` khi duyệt (hoặc Khai đổi l
 Mọi toà trên đất; không bài học chân (U-76). Gạch có vai rõ ở cả 5 màn (insight 3). Không thùng đỏ / toà xanh / `hit7` / `drop7`.
 Chiều cao: chặng gạch ≥ 45 m cho toà chính (RULES §4); khung Plan 1080×1920 là cổng FAIL → đo trên Unity trước khi gửi chấm, tràn thì hạ chiều cao trước, không đổi bố cục.
 
+### L37–45 (U-200, nhịp đề xuất 22/12 PREP 147 — Lead/Khai xem; luật: trên đất, nhiều bom, khó bằng kết cấu, không HP ẩn, không nói trước bài học)
+Khu 4 tiếp L31–36 (N N R N H R) → Boss L40; khu 5 mở L41. Sau Khó/Boss là Nghỉ; không hai Khó liền nhau; hai màn kề không cùng bài (RULES 4.1c).
+| Slot | Mã | Tên (tạm) | Bậc | Bài học / catalog U-99 | Ý chính | TNT kho | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| 37 | U37 | Office Row | N | L2 quét · #08 nhẹ + #01 | tháp 64 m đổ dọc dãy 3 toà văn phòng thấp dần (domino); cột bê tông cần 3 quả | 24 | **dựng web + JSON (PREP 147)**, chờ Unity + art |
+| 38 | U38 | Braced Tower | H | L6 dồn bom · #10 khung giằng thép + #01 | tháp khung giằng chéo thép một phía: chỉ mặt không giằng đổ được, chồng ×3 (U-203) ở 1 chân | 26 | phiếu |
+| 39 | U39 | Block Party | R | không (phá đã tay) | 9–12 toà 15–25 m một khu phố, đổ chùm | 26 | phiếu |
+| 40 | U40 | Twin Stage | B | L4 phá trên · #13 sàn chuyển tầng (U-99c) + #05 nhà xanh | toà 2 chặng: đánh sàn chuyển giữa thân, phần trên rơi đè phần dưới; nhà xanh chắn hướng đổ dễ | 32 | phiếu (cần U-99c thử trước) |
+| 41 | U41 | Harbour Hall | R | không | sau Boss: một cú đổ lớn lên hội trường thấp | 24 | phiếu |
+| 42 | U42 | Back Court | N | L1 ngắm hướng · #04 mặt khuất + #03 | mặt cứng hướng camera, cột trần mặt sau, xoay camera | 26 | phiếu |
+| 43 | U43 | Fuel Yard | N | L5 thứ tự · #09 thùng đỏ lõi | thùng đỏ trong lõi; nổ đúng thứ tự thì toà đổ ra bãi trống | 26 | phiếu |
+| 44 | U44 | Glass Keep | H | L7 lái tránh · #05 + #02 `layer7` | nhà xanh ngay hướng đổ thuận; vỏ 2 lớp | 28 | phiếu |
+| 45 | U45 | Night Market | R | không (phá đã tay) | 9–12 toà thấp–vừa, chuỗi dây chuyền | 26 | phiếu |
+Mỗi màn: phiếu `U<n>/1-GD-SPEC.md` → Gemini 3 PA (`2-ART.md`) → builder `levels.js` → `check.js`/`spread.js` → `export-levels.js` → Unity (khung, chơi mù 10–3–1).
+Một màn một lúc (RULES §10). Tên tạm, không tên thật.
+
 Chung cho cả 5 màn (L1–5):
 - Pad tâm (0, 0), mọi góc toà ≤ 17.7 m; khe giữa toà ≥ 2.5 m; ≤ 450 khối / màn; toà cao nhất ≥ 30 m (chặng gỗ), toà khác ≥ 12 m (gạch ≥ 15 m).
 - Chân / cột cách nhau ≥ 5.5 m ở chỗ bài học cần "mỗi quả một chân" (tầm 1 TNT 3.8 m: < 5 m thì gãy theo cặp). U1 cố ý 4.6 m theo hàng (L1: 1 quả gãy 2 cột), 6.2 m giữa hai hàng.
