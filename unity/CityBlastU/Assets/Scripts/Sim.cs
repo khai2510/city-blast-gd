@@ -36,6 +36,7 @@ namespace CityBlast
         public Vector3 vPrev;
         public Group baseG;
         public bool landed;
+        public Vector3 refP; public Quaternion refQ = Quaternion.identity;   // U-194: pose after the pre-settle (shared decor)
         public int kg = -1;   // U-185: protected-building group (keep members whose footprints touch), -1 = not protected
         public float l7max = -1f, l7d; public int l7w = -1;   // U-19 layer7: full hp, damage taken this BLAST, the BLAST it was taken in
         public Vector3 P { get { return rb != null ? rb.position : (go != null ? go.transform.position : spawn); } }
@@ -207,6 +208,66 @@ namespace CityBlast
             foreach (var m in blocks) if (m.rb != null && !m.anchor) { m.rb.linearVelocity = Vector3.zero; m.rb.angularVelocity = Vector3.zero; m.rb.Sleep(); }
             foreach (var b in links) { b.peak = 0; b.over = 0; }
             gameT = 0; live = true; acc = 0; calmSteps = 0; peakU = 0;
+            FindSharedDecor();
+        }
+
+        // ------------------------------------------------------------------ U-194 shared decor
+        // The export hangs a whole floor or roof of a building on ONE of its members (L33: tdeck 13, 7 x 8 m, draws the hall's
+        // 22.6 x 16.6 m floor plates and its 18.4 x 12.8 m roof 6.6 m above itself; slab 31 draws the shell roof). The web does the
+        // same: the piece follows its host, so a host that lands on rubble carries a roof that floats over nothing (Khai 22/12, L33
+        // 81 %). Such a piece covers other members of its building; it is hidden for good once its host, or half of the members it
+        // covers, has left its place (dead, moved > 0.4 m or turned > 8 deg from the pose after the pre-settle). Visual only: bodies,
+        // bonds and score do not change. Hosts whose own box is hidden (web cores that draw a whole tower) are not touched.
+        class SharedDecor { public Member host; public MeshRenderer r; public List<Member> under; public bool hidden; }
+        readonly List<SharedDecor> sharedDecor = new List<SharedDecor>();
+        public static float sharedMinArea = 20f, sharedHostRatio = 2.5f, sharedMove = 0.4f, sharedTurn = 8f;
+        public int sharedDecorCount, sharedDecorHidden;   // bench / probe
+        int sharedTick;
+
+        void FindSharedDecor()
+        {
+            sharedDecor.Clear(); sharedDecorHidden = 0;
+            foreach (var m in blocks)
+            {
+                m.refP = m.P; m.refQ = m.Q;
+                if (m.anchor || m.d == null || m.d.kd == null || m.def.hide || m.go == null) continue;
+                float hostArea = 4f * m.half.x * m.half.z;
+                foreach (var r in m.go.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (!r.gameObject.name.StartsWith("kd ")) continue;
+                    var b = r.bounds; float area = b.size.x * b.size.z;
+                    if (area < sharedMinArea || area < sharedHostRatio * hostArea) continue;
+                    List<Member> under = null;
+                    foreach (var o in blocks)
+                    {
+                        if (o == m || o.anchor || o.d == null || o.d.bid != m.d.bid) continue;
+                        var s = o.spawn;
+                        if (s.x < b.min.x || s.x > b.max.x || s.z < b.min.z || s.z > b.max.z || s.y < b.min.y - 3f || s.y > b.max.y + 0.5f) continue;
+                        (under ?? (under = new List<Member>())).Add(o);
+                    }
+                    if (under != null && under.Count >= 2) sharedDecor.Add(new SharedDecor { host = m, r = r, under = under });
+                }
+            }
+            sharedDecorCount = sharedDecor.Count;
+        }
+
+        bool LeftPlace(Member o)
+        {
+            if (o.dead || o.rb == null) return true;
+            return (o.P - o.refP).sqrMagnitude > sharedMove * sharedMove || Quaternion.Angle(o.Q, o.refQ) > sharedTurn;
+        }
+
+        void CheckSharedDecor()
+        {
+            foreach (var s in sharedDecor)
+            {
+                if (s.hidden) continue;
+                bool gone = s.r == null || LeftPlace(s.host);
+                if (!gone) { int n = 0; foreach (var o in s.under) if (LeftPlace(o)) n++; gone = n * 2 > s.under.Count; }
+                if (!gone) continue;
+                s.hidden = true; sharedDecorHidden++;
+                if (s.r != null) s.r.enabled = false;
+            }
         }
 
         void OnDestroy()
@@ -229,7 +290,7 @@ namespace CityBlast
         {
             if (root != null) { root.SetActive(false); Destroy(root); }   // inactive now: out of the physics scene this frame
             blocks.Clear(); frags.Clear(); links.Clear(); groups.Clear(); timers.Clear(); crushQueue.Clear(); firedAt.Clear();
-            byRb.Clear(); keepHit = new bool[0];
+            byRb.Clear(); keepHit = new bool[0]; sharedDecor.Clear(); sharedDecorCount = sharedDecorHidden = 0;   // U-194
             bondBreaks.Clear(); bondBreaks1s.Clear(); memberFails.Clear(); memberFails1s.Clear(); firstBoomT = -1f; peakU = 0;
             fuelQueue = 0; fuelBooms = 0;   // U-107 (web: fuelQueue = 0 at level start)
         }
@@ -567,6 +628,7 @@ namespace CityBlast
             calmSteps = maxSpeed < CalmSpeed ? Mathf.Min(calmSteps + 1, 1000000) : 0;   // web stableT counts whole steps
             CheckBonds();
             foreach (var c in crushQueue) if (!c.dead) FailMember(c, "crush");
+            if (sharedDecor.Count > 0 && (++sharedTick % 6) == 0) CheckSharedDecor();   // U-194, 10 times a second is enough
             // timers (game time)
             for (int i = 0; i < timers.Count; i++)
                 if (timers[i].Key <= gameT) { var a = timers[i].Value; timers.RemoveAt(i); i--; a(); }

@@ -1,0 +1,74 @@
+area 20
+1 pre: shared 0/hid0 bodyHang 0 decorHang 0 p2
+1 post: score 99.0 shared 0/hid0 bodyHang 0 decorHang 0
+2 pre: shared 0/hid0 bodyHang 0 decorHang 0 p8
+2 post: score 96.8 shared 0/hid0 bodyHang 0 decorHang 0
+3 pre: shared 0/hid0 bodyHang 0 decorHang 0 p16
+3 post: score 99.9 shared 0/hid0 bodyHang 0 decorHang 0
+4 pre: shared 0/hid0 bodyHang 0 decorHang 0 p16
+4 post: score 100.0 shared 0/hid0 bodyHang 0 decorHang 0
+5 pre: shared 0/hid0 bodyHang 0 decorHang 0 p20
+5 post: score 99.9 shared 0/hid0 bodyHang 0 decorHang 8 D64g7roofL/kd prism@4.3gap4.3sz4x7 D64g7roofL/kd box@4.2gap4.2sz5x9 D64g7roofL/kd prism@4.7gap3.1sz4x7 D64g7roofL/kd box@4.6gap3.0sz5x9 D64g7roofL/kd box@4.1gap2.9sz2x2 D64g7roofL/kd box@5.8gap4.5sz3x3 D64g7roofL/kd box@6.6gap5.3sz2x2 D225wwall/kd box@1.4gap1.4sz5x2
+6 pre: shared 0/hid0 bodyHang 0 decorHang 0 p4
+6 post: score 71.6 shared 0/hid0 bodyHang 0 decorHang 7 D37g7uBkCore/kd ibox@0.9gap0.9sz3x3 D39g7uBkCore/kd icyl@0.9gap0.9sz2x4 D39g7uBkCore/kd ibox@1.4gap1.4sz2x3 D55g7uBkCore/kd icyl@1.3gap1.3sz4x1 D55g7uBkCore/kd box@2.1gap2.1sz7x1 D55g7uBkCore/kd icyl@2.9gap2.9sz4x1 D66g7uBkCore/kd icyl@3.1gap1.2sz3x4
+7 pre: shared 0/hid0 bodyHang 0 decorHang 0 p15
+7 post: score 100.0 shared 0/hid0 bodyHang 0 decorHang 2 D93g7uChCore/kd icyl@0.9gap0.9sz2x4 D93g7uChCore/kd ibox@1.1gap1.1sz4x2
+8 pre: shared 0/hid0 bodyHang 0 decorHang 0 p20
+8 post: score 94.4 shared 0/hid0 bodyHang 0 decorHang 0
+9 pre: shared 0/hid0 bodyHang 0 decorHang 0 p7
+9 post: score 98.9 shared 0/hid0 bodyHang 0 decorHang 0
+10 pre: shared 0/hid0 bodyHang 0 decorHang 0 p16
+10 post: score 89.8 shared 0/hid0 bodyHang 0 decorHang 2 D122g7uTwCore/kd box@5.8gap3.2sz1x6 D134g7uTwCore/kd box@5.8gap4.6sz1x6
+11 pre: shared 0/hid0 bodyHang 0 decorHang 0 p4
+11 post: score 90.8 shared 0/hid0 bodyHang 0 decorHang 2 D86g7uCsHead/kd rcone@1.5gap1.5sz3x2 D133g7uShin/kd box@10.6gap4.6sz2x2
+12 pre: shared 0/hid0 bodyHang 0 decorHang 0 p8
+12 post: score 99.8 shared 0/hid0 bodyHang 0 decorHang 0
+13 pre: shared 0/hid0 bodyHang 0 decorHang 0 p4
+13 post: score 99.5 shared 0/hid0 bodyHang 0 decorHang 0
+14 pre: shared 0/hid0 bodyHang 0 decorHang 0 p20
+14 post: score 83.0 shared 0/hid0 bodyHang 0 decorHang 7 D107g7uDoCore/kd box@5.5gap3.6sz2x3 D117g7uDoCore/kd box@1.1gap1.1sz6x1 D129g7uDoHead/kd box@2.4gap2.4sz2x4 D129g7uDoHead/kd box@6.3gap6.3sz6x5 D129g7uDoHead/kd box@4.0gap4.0sz3x3 D129g7uDoHead/kd box@6.3gap6.3sz6x4 D129g7uDoHead/kd box@4.0gap4.0sz4x2
+15 pre: shared 0/hid0 bodyHang 0 decorHang 0 p4
+15 post: score 90.6 shared 0/hid0 bodyHang 0 decorHang 0
+16 pre: shared 0/hid0 bodyHang 0 decorHang 0 p7
+16 post: score 100.0 shared 0/hid0 bodyHang 0 decorHang 2 D74g7uCsHead/kd rcone@6.0gap6.0sz3x2 D133g7uShin/kd box@7.4gap4.7sz2x2
+17 pre: shared 0/hid0 bodyHang 0 decorHang 0 p12
+17 post: score 97.8 shared 0/hid0 bodyHang 0 decorHang 4 D93g7uShin/kd cyl@2.7gap1.2sz3x3 D93g7uShin/kd cone@4.3gap2.8sz4x4 D93g7uShin/kd cyl@3.1gap1.2sz3x3 D93g7uShin/kd cone@4.7gap2.8sz4x4
+18 pre: shared 0/hid0 bodyHang 0 decorHang 0 p9
+18 post: score 13.5 shared 0/hid0 bodyHang 0 decorHang 0
+19 pre: shared 0/hid0 bodyHang 0 decorHang 0 p4
+19 post: score 99.6 shared 0/hid0 bodyHang 0 decorHang 0
+20 pre: shared 0/hid0 bodyHang 0 decorHang 0 p8
+20 post: score 100.0 shared 0/hid0 bodyHang 0 decorHang 2 D50g7uCsHead/kd cone@2.1gap2.1sz2x3 D52g7uCsHead/kd rcone@1.8gap1.8sz2x3
+21 pre: shared 0/hid0 bodyHang 0 decorHang 0 p4
+21 post: score 100.0 shared 0/hid0 bodyHang 0 decorHang 0
+22 pre: shared 0/hid0 bodyHang 0 decorHang 0 p10
+22 post: score 99.4 shared 0/hid0 bodyHang 0 decorHang 3 D42g7uPtCore/kd box@1.9gap1.9sz4x7 D42g7uPtCore/kd box@1.9gap1.9sz2x7 D42g7uPtCore/kd box@1.9gap1.9sz2x7
+23 pre: shared 0/hid0 bodyHang 0 decorHang 0 p10
+23 post: score 100.0 shared 0/hid0 bodyHang 0 decorHang 1 D33g7uPtCore/kd box@4.5gap4.5sz6x8
+24 pre: shared 0/hid0 bodyHang 0 decorHang 0 p18
+24 post: score 99.4 shared 0/hid0 bodyHang 0 decorHang 1 D118g7uPtCore/kd box@1.1gap1.1sz2x3
+25 pre: shared 0/hid0 bodyHang 0 decorHang 0 p5
+25 post: score 100.0 shared 0/hid0 bodyHang 0 decorHang 0
+26 pre: shared 0/hid0 bodyHang 0 decorHang 0 p8
+26 post: score 98.1 shared 0/hid0 bodyHang 0 decorHang 0
+27 pre: shared 0/hid0 bodyHang 0 decorHang 0 p8
+27 post: score 99.7 shared 0/hid0 bodyHang 0 decorHang 0
+28 pre: shared 0/hid0 bodyHang 0 decorHang 0 p11
+28 post: score 96.6 shared 0/hid0 bodyHang 0 decorHang 0
+29 pre: shared 0/hid0 bodyHang 0 decorHang 0 p4
+29 post: score 99.5 shared 0/hid0 bodyHang 0 decorHang 0
+30 pre: shared 0/hid0 bodyHang 0 decorHang 0 p10
+30 post: score 100.0 shared 0/hid0 bodyHang 0 decorHang 0
+31 pre: shared 84/hid0 bodyHang 0 decorHang 0 p14
+31 post: score 88.8 shared 84/hid84 bodyHang 0 decorHang 0
+32 pre: shared 1/hid0 bodyHang 0 decorHang 0 p5
+32 post: score 97.8 shared 1/hid1 bodyHang 0 decorHang 1 D105g7roofL/kd box@3.6gap2.2sz10x3
+33 pre: shared 7/hid0 bodyHang 0 decorHang 0 p3
+33 post: score 83.1 shared 7/hid7 bodyHang 0 decorHang 1 D87wfloor/kd box@2.2gap1.7sz4x1
+34 pre: shared 0/hid0 bodyHang 0 decorHang 0 p5
+34 post: score 96.9 shared 0/hid0 bodyHang 0 decorHang 0
+35 pre: shared 0/hid0 bodyHang 0 decorHang 0 p12
+35 post: score 42.6 shared 0/hid0 bodyHang 0 decorHang 0
+36 pre: shared 0/hid0 bodyHang 0 decorHang 0 p12
+36 post: score 94.5 shared 0/hid0 bodyHang 0 decorHang 5 D82g7roofL/kd box@3.5gap1.8sz2x6 D123g7roofL/kd box@4.0gap1.9sz1x7 D199g7roofL/kd ibox@3.2gap1.7sz7x1 D199g7roofL/kd ibox@3.0gap1.7sz7x1 D199g7roofL/kd box@3.5gap2.1sz7x2
+DONE
