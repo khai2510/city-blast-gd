@@ -1155,6 +1155,7 @@ namespace CityBlast
             ct.text = "";
             yield return new WaitForSecondsRealtime(0.02f);
             if (ct == null) yield break;
+            UI.HideToast();
             ct.text = s; ct.color = C.Timber;
             yield return UI.Tween(0.68f, x =>
             {
