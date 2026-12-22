@@ -1,0 +1,18 @@
+area 1E+09
+33:o1:R2 pre: shared 0/hid0 bodyHang 0 decorHang 0 p2
+33:o1:R2 post: score 44.4 shared 0/hid0 bodyHang 0 decorHang 0
+33:o2:R2 pre: shared 0/hid0 bodyHang 0 decorHang 0 p2
+33:o2:R2 post: score 8.6 shared 0/hid0 bodyHang 0 decorHang 0
+33:o3:R3 pre: shared 0/hid0 bodyHang 0 decorHang 0 p3
+33:o3:R3 post: score 5.3 shared 0/hid0 bodyHang 0 decorHang 0
+33:o4:R3 pre: shared 0/hid0 bodyHang 0 decorHang 0 p3
+33:o4:R3 post: score 5.6 shared 0/hid0 bodyHang 0 decorHang 0
+33:o5:R4 pre: shared 0/hid0 bodyHang 0 decorHang 0 p4
+33:o5:R4 post: score 3.6 shared 0/hid0 bodyHang 0 decorHang 0
+33:o6:R4 pre: shared 0/hid0 bodyHang 0 decorHang 0 p4
+33:o6:R4 post: score 72.2 shared 0/hid0 bodyHang 2 decorHang 0 B110kwin@3.7 B121kroofW@6.1
+33:o7:R2 pre: shared 0/hid0 bodyHang 0 decorHang 0 p2
+33:o7:R2 post: score 6.2 shared 0/hid0 bodyHang 0 decorHang 0
+33:o8:R3 pre: shared 0/hid0 bodyHang 0 decorHang 0 p3
+33:o8:R3 post: score 78.5 shared 0/hid0 bodyHang 0 decorHang 1 D13tdeck/kd box@6.6gap5.9sz19x14
+DONE

@@ -1,0 +1,18 @@
+area 20
+33:o1:R2 pre: shared 7/hid0 bodyHang 0 decorHang 0 p2
+33:o1:R2 post: score 70.8 shared 7/hid7 bodyHang 0 decorHang 0
+33:o2:R2 pre: shared 7/hid0 bodyHang 0 decorHang 0 p2
+33:o2:R2 post: score 8.6 shared 7/hid1 bodyHang 0 decorHang 0
+33:o3:R3 pre: shared 7/hid0 bodyHang 0 decorHang 0 p3
+33:o3:R3 post: score 5.3 shared 7/hid0 bodyHang 0 decorHang 0
+33:o4:R3 pre: shared 7/hid0 bodyHang 0 decorHang 0 p3
+33:o4:R3 post: score 5.4 shared 7/hid0 bodyHang 0 decorHang 1 D87wfloor/kd box@2.4gap1.6sz4x1
+33:o5:R4 pre: shared 7/hid0 bodyHang 0 decorHang 0 p4
+33:o5:R4 post: score 3.6 shared 7/hid0 bodyHang 0 decorHang 0
+33:o6:R4 pre: shared 7/hid0 bodyHang 0 decorHang 0 p4
+33:o6:R4 post: score 71.8 shared 7/hid7 bodyHang 0 decorHang 0
+33:o7:R2 pre: shared 7/hid0 bodyHang 0 decorHang 0 p2
+33:o7:R2 post: score 6.2 shared 7/hid0 bodyHang 0 decorHang 0
+33:o8:R3 pre: shared 7/hid0 bodyHang 0 decorHang 0 p3
+33:o8:R3 post: score 79.3 shared 7/hid7 bodyHang 0 decorHang 1 D87wfloor/kd box@2.2gap1.3sz4x2
+DONE
