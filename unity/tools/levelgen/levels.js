@@ -324,21 +324,30 @@ const U8 = {
 const U9 = {
   name: 'Wedge Tower', bp: 'U9', slot: 9, tier: 'R', f: 9, kind: 'scene', hero: 'W,A,B', heroId: 'U-U9', teaches: 'ball',
   target: 0.85, yaw: 0, d: 1,
-  base: { W: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+  // U-188 after FAIL test-20261223-0542 (m6phys 9:S:W SLIDE / WRONGSIDE 3/3, 'W flat share 0.11 v 2.5'): W shoveAll (Unity only, as
+  // L17/L19/L20/L26/L30): the tip kick is handed to the whole tower as a spin about the far pier line (Sim.Shove, shoveMode 2) instead of
+  // pushing the podium decks (11 % of the body) out from under it. The web never reads shoveAll.
+  base: { W: { preset: 'stiff-tip', n: 1, shove: 2.5, shoveAll: 1, pierTnt: 4 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
-  pattern: 'ground, brick, many bombs, rest: a tall brick wedge on a corner plot, the nose to the camera, a heavy crown with a dome; four TNT on a mid pier of one face and it falls on the house on that side',
+  pattern: 'ground, brick, many bombs, rest: a tall brick wedge on a corner plot, the nose to the camera, a heavy crown with a dome; U-188: twin halves with a see-through slot, centred on the podium; four TNT on a mid pier of one face and it falls on the house on that side',
   parts: [
-    { id: 'W', kind: 'g7uWedge', x: -2, z: 2, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141 },
-    { id: 'A', kind: 'g7uBrickHouse', x: 6.5, z: -3.5, hx: 3.5, hz: 3.5, fh: 5.5, ns: 2, bg: 143, awn: 0x2F5E8E },
-    { id: 'B', kind: 'g7uBrickHouse', x: -7.5, z: 9, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }
+    // U-188 (Khai 22/12): twin = the other half (the same wedge turned 180 deg), a 2.2 m see-through slot between the two backs (g7u.js U9);
+    // the scene moved (+2, +2) so the back half stays inside the 17.7 m target circle; podium piers 1.0 -> 1.2 m (web wrong lesson 92.6 -> 11.6 %)
+    { id: 'W', kind: 'g7uWedge', x: 0, z: 4, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141, twin: 2.2, bgB: 145, pw: 1.2, wg: 0.35, chpH: 4 },
+    // wg 0.35 (U-188 build, 25330f09): the shafts lighter (pier load 1.43e6 -> 1.0e6 N, a third of PhysX crushN): 1 TNT / houses-only no
+    // longer crushed a pier. chpH 4 (after FAIL 0542): crown cells 560 -> 280 hp so one Ball swing breaks a pocket of the crown (it was 1.4 %)
+    { id: 'A', kind: 'g7uBrickHouse', x: 8.5, z: -1.5, hx: 3.5, hz: 3.5, fh: 5.5, ns: 2, bg: 143, awn: 0x2F5E8E },
+    { id: 'B', kind: 'g7uBrickHouse', x: -5.5, z: 12.2, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }   // z 11 -> 12.2 (U-188 build: B's rubble crushed the z+ mid pier, houses-only won 5/8)
   ],
   charges: { tnt: 20 }, tntStart: 20,
   tip: '', dud: 'Not yet. Drop the tower on a house!',
   ftip: 'Swing the Ball at the heavy top.',
   // W:x+ floor 0 = the x+ face piers, z descending: [0] nose, [1] mid, [2] back; B:z+ = its front piers, x ascending: [1] right corner
   sol: [['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1],
-    ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1]],
+    ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1],
+    // U-188 twin: the wider tower lands short of A's far half (web A 71 % down, plan 87 %): 2 TNT on A's front mid pier -> 93.4 %
+    ['tnt', 'A:z+', 0, 1], ['tnt', 'A:z+', 0, 1]],
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['W', 'B'], wrong: ['W', 'A', 'B'], other: true, occInfo: 'L9: only the wedge back corner pier / the houses\' back piers can be blocked; the sol piers (W x+ mid, B z+ right corner) show' }
 };
@@ -408,7 +417,7 @@ const U11 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['C'], wrong: ['P', 'Q', 'R'], other: true, occInfo: 'L11: only the back x+ pier of the tower can sit behind house P; the lesson piers (front, mid) show' }
 };
-// U-83 L12 Tiered Pagoda (spec unity/levels-gd/U12, PA1; normal level, 24 TNT). A five-tier pagoda P with a heavy roof on every tier,
+// U-83 L12 Tiered Pagoda (spec unity/levels-gd/U12, PA1; normal level, 24 TNT). U-206 (Khai 22/12): H and B dressed as pagoda-style halls (pg: decor only, members unchanged). A five-tier pagoda P with a heavy roof on every tier,
 // a shrine hall H on its +x side and a bell pavilion B on its +z side: four TNT on the x+ mid pier drop it +x onto H, on the z+ mid pier
 // +z onto B; the other building takes its own TNT (wave 2 for a player). Layout moved from the spec table so that the x+ mid pier's
 // line of sight to the 45° camera clears H: P at z -5 (spec -7), H set back to z -6.5 (its z+ face -2 is 2.5 m behind the ray from the
@@ -424,8 +433,8 @@ const U12 = {
   pattern: 'ground, brick + timber, many bombs, normal: a five-tier pagoda with heavy curved roofs between a shrine hall and a bell pavilion; four TNT on the mid pier of one face and it falls that way onto the building on that side',
   parts: [
     { id: 'P', kind: 'g7uPagoda', x: -6, z: -5, hx: 4.5, hz: 5.0, bg0: 171 },
-    { id: 'H', kind: 'g7uBrickHouse', x: 8, z: -6.5, hx: 5.0, hz: 4.5, fh: 5.0, ns: 2, bg: 175, tw: 0xEAE2D0, rc: 0xA6342C, rcD: 0x7E2620 },
-    { id: 'B', kind: 'g7uBrickHouse', x: -6, z: 9, hx: 3.5, hz: 4.0, fh: 5.0, ns: 2, bg: 176, open: 1, bell: 1, rc: 0xA6342C, rcD: 0x7E2620 }
+    { id: 'H', kind: 'g7uBrickHouse', x: 8, z: -6.5, hx: 5.0, hz: 4.5, fh: 5.0, ns: 2, bg: 175, pg: 1, tw: 0xEAE2D0, rc: 0xA6342C, rcD: 0x7E2620 },
+    { id: 'B', kind: 'g7uBrickHouse', x: -6, z: 9, hx: 3.5, hz: 4.0, fh: 5.0, ns: 2, bg: 176, pg: 1, open: 1, bell: 1, tw: 0xEAE2D0, rc: 0xA6342C, rcD: 0x7E2620 }
   ],
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Pick a side and drop the tower!',
@@ -907,7 +916,7 @@ const U27 = {
   sf: [],
   pattern: 'ground, concrete and glass, normal: a 64 m concrete exchange tower on bare columns with a heavy crown overhanging one side, a wide low glass hall under the overhang, a concrete annex behind; blast the legs under the heavy side and it folds along the hall',
   parts: [
-    { id: 'X', kind: 'g7uPilotis', x: -9, z: -1, hx: 4.5, hz: 5.0, gh: 8.0, hs: 54.0, ns: 5, gx: 2, gz: 3, pw: 2.0, xch: 1, ov: 5.0, ch: 10.0, bg0: 331 },
+    { id: 'X', kind: 'g7uPilotis', x: -9, z: -1, hx: 4.5, hz: 5.0, gh: 8.0, hs: 54.0, ns: 5, gx: 2, gz: 3, pw: 2.0, xch: 1, ov: 5.0, ch: 10.0, brk: 4, bg0: 331 },
     { id: 'G', kind: 'g7uBrickHouse', x: 5, z: -3.5, hx: 7.0, hz: 4.5, fh: 6.0, ns: 2, nx: 4, nz: 2, flat: 1, brittle: 1, glz: 1, bg: 336, tw: 0x7DD3FC, tp: 0xCBD5E1, pc: 0xCBD5E1 },
     { id: 'A', kind: 'g7uPilotis', x: 10, z: 7, hx: 3.0, hz: 3.0, gh: 4.5, hs: 22.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 337 }
   ],
@@ -1165,5 +1174,5 @@ const U41 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], other: true, multi: { w1min: 45, w1max: 100 }, occInfo: 'L41 rest: T x- piers hide behind its x+ row' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 41: U41 };
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v4, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 41: U41 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
