@@ -2350,3 +2350,19 @@
 2. L20 và L26: chạm nhà xanh (toast "Protected! Hands off.") rồi bấm BLAST ngay → ảnh lúc số 3/2/1: không có toast, số đếm rõ. Lặp với double-tap.
 3. Sau đợt nổ: "Hit what still stands." / "Didn't budge" vẫn hiện bình thường; chạm nhà xanh ở Plan đợt 2 vẫn ra toast.
 4. Cùng lượt: compile + kiểm U-185, U-186 (kế hoạch PREP 135) nếu chưa chấm; sau đó U-184 (L28) theo QUEUE/TESTER.md.
+
+## 2026-12-22 PREP (142): U-182 Safety Net = vòm (code xong, chưa compile)
+- STATE (đọc ở `ws-unity`): commit_awaiting_verdict `7babe307` (U-189) → KHÔNG merge ws-unity; merge last_good `cg-good-20261222-195250-27824-17383` (sạch).
+- QUEUE: thứ tự Claude U-184 → U-182 → U-98 → U-188 … U-184 (L28) cần đo bot/chơi mù trên Unity → để lượt build. PREP này làm **U-182** (thuần code, hướng Khai chốt 22/12).
+- **Đổi (`537b5414`):**
+  - `Sim.SetKeepShield(bool)` + `Sim.KeepShield` (chỉ đọc, cho U-187 vẽ vòm). Bật: mọi member nhà xanh còn sống, không anchor → `isKinematic` (đứng yên tại chỗ; Continuous/ContinuousDynamic tạm đổi sang ContinuousSpeculative, trả lại khi tắt). Trong lúc bật: `Damage`, `FailMember` (crush/impact/shatter) bỏ qua nhà xanh; `Push` bỏ qua nhà xanh (không lực, không đánh dấu "trúng blast"); `KeepContact` không đánh dấu. → `KeepHurt` = false, không OOPS, % từng nhà 0.
+  - `Game.NetUp()`: `Spend` rồi `sim.SetKeepShield(true)`. Rào 2,4 m vẫn tạo object `"net"` (để `CityBackdrop` còn vẽ dấu hiệu tới khi U-187) nhưng `BoxCollider.enabled = false` → không chặn vật lý, không ăn tap.
+  - `Game.NetDown()` gọi đầu mỗi `Blast()` (trước `NetUp`): vòm của BLAST trước sống **tới BLAST sau** (gồm cả toà đổ muộn lúc Plan — U-186), rồi tắt + xoá object `"net"`. Level mới = Sim mới nên không rò.
+  - Ô OOPS tích sẵn giữ nguyên (Khai chưa đổi).
+### Kế hoạch kiểm U-182 (lượt build)
+1. Compile 0 lỗi; Console 0 warning về kinematic/collisionDetectionMode khi bật lưới.
+2. L19, L20, L28: bật lưới, đặt TNT sát / hạ toà thẳng vào nhà xanh → 0 OOPS, nhà xanh đứng nguyên (log `Sim.keepHitLog` không có dòng mới trong đợt đó); mảnh/toà dội ra như va tường.
+3. Cùng chỗ đặt, tắt lưới → OOPS như cũ.
+4. Đợt sau không bật lưới: nhà xanh hết đóng băng (rb.isKinematic false), mảnh tựa lên không gây OOPS oan (vận tốc thấp); object `"net"` biến mất.
+5. Bài dạy L19 (Net intro) vẫn chạy; OOPS → TRY AGAIN có tích → BLAST tiêu 1 lưới và bật vòm.
+6. Nhắn Gemini (handoff): U-187 đọc `sim.KeepShield` để hiện/tắt vòm; object `"net"` là dấu cũ, có thể bỏ khi có vòm.
