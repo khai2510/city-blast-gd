@@ -764,3 +764,5 @@
 2026-12-22 09:31 | claude | - | idle | không có commit code
 2026-12-22 10:05 | gemini | - | note | 2 file chưa commit, cất vào run/leftovers/20261222-093217-27824-17320-gemini
 2026-12-22 10:05 | gemini | - | idle | không có commit code
+2026-12-22 13:16 | claude |  | done | loop: U-194 sàn lơ lửng L33 (Khai 22/12)
+2026-12-22 13:20 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-1318.md), trả về cg-pre-20261222-131306-27824-6708
