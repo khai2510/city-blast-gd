@@ -2520,27 +2520,27 @@ namespace CityBlast
                 }
                 else if (isClockSpire && m.def.hide && k == "g7uCsCore")
                 {
-                    // L11 Clock Spire brick shaft (C, 6-34 m): terracotta brick core for shattered debris + rich architectural brick, slate-blue lancet windows & warm limestone corner buttresses
-                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xEB, 0xC4, 0xB0), 0.10f);
+                    // U-205 (Khai 22/12): L11 Clock Spire recolored to heritage slate-blue stone + cream limestone pilasters (clearly distinct from red-brick L9/L10, 0 physics change)
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x7B, 0x90, 0xA6), 0.94f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xC6, 0x60, 0x42), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x4A, 0x70, 0x8D), -1f, 0.14f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xEA, 0xE1, 0xCF), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0x6E, 0x87, 0x9E), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x35, 0x55, 0x73), -1f, 0.16f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xF2, 0xEB, 0xD8), -1f, 0.04f);
                     }
                 }
                 else if (isClockSpire && m.def.hide && k == "g7uCsHead")
                 {
-                    // L11 Clock Spire heavy clock room & spire (C, 34-46 m): ivory limestone core for shattered debris + matte slate spire/pinnacles, burnished gold clock bezels & high-contrast hands
-                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xEA, 0xE2, 0xD0), 0.90f);
+                    // U-205: L11 Clock Spire cream limestone clock room + oxidized verdigris green copper spire/pinnacles, bright gold clock bezels & deep navy hands
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xEB, 0xE3, 0xD0), 0.94f);
                     if (m.go != null)
                     {
-                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.06f, Hex32(0x4A, 0x58, 0x6A), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.06f, Hex32(0x3A, 0x46, 0x56), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xC8, 0x9B, 0x3C), -1f, 0.16f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.06f, Hex32(0x34, 0x3A, 0x46), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xE0, 0xD5, 0xBF), -1f, 0.04f);
-                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xED, 0xE5, 0xD4), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x9F, 0xAD), 0.06f, Hex32(0x46, 0xA4, 0x86), -1f, 0.08f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x8F, 0x9D), 0.06f, Hex32(0x34, 0x85, 0x6B), -1f, 0.08f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD8, 0xA8, 0x38), -1f, 0.18f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x65, 0x89), 0.06f, Hex32(0x25, 0x32, 0x48), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xEC, 0xE3, 0xCE), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xF5, 0xEF, 0xE0), -1f, 0.04f);
                     }
                 }
                 else if (isTieredPagoda && m.def.hide && k == "g7uPgCore")
@@ -3392,71 +3392,76 @@ namespace CityBlast
                             }
                         }
                     }
-                    else if (isClockSpire) // L11 Clock Spire (U-43, U-83): cohesive brick tower base (C), 3 stepped-tone brick townhouses (P/Q/R) with vivid striped awnings & warm terracotta tile roofs
+                    else if (isClockSpire) // U-205 (Khai 22/12): L11 Clock Spire slate-blue stone & cream limestone tower (C) with verdigris copper spire + mustard/sage/sandstone townhouses (P/Q/R) & slate-teal roofs (0 red brick, 0 physics change)
                     {
                         string bid = m.d != null ? (m.d.bid ?? "") : "";
                         if (k == "base")
                         {
-                            skin = GetSkinMat("tx-stone", Hex32(0xDC, 0xD3, 0xC1), 0.92f);
+                            skin = GetSkinMat("tx-stone", Hex32(0xDB, 0xD4, 0xC5), 0.94f);
                             if (m.go != null)
-                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xDF, 0xD5, 0xC0), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xE2, 0xDA, 0xC8), -1f, 0.04f);
                         }
                         else if (k == "a1mdB")
                         {
-                            skin = GetSkinMat("tx-stone", Hex32(0xE6, 0xDD, 0xCB), 0.92f);
+                            skin = GetSkinMat("tx-stone", Hex32(0xE9, 0xE2, 0xD2), 0.94f);
                             if (m.go != null)
-                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xEA, 0xE1, 0xCF), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xF2, 0xEB, 0xD8), -1f, 0.04f);
                         }
                         else if (k == "bk" || k == "bkw")
                         {
                             if (bid == "C")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xEA, 0xC2, 0xAE), 0.14f);
+                                skin = GetSkinMat("tx-stone", Hex32(0x78, 0x8E, 0xA4), 0.94f);
                                 if (m.go != null)
                                 {
-                                    // Supports both classic bkw walls and U-83 openSkin decor walls hosted on corner bk piers (0 color collisions)
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0xC6, 0x60, 0x42), -1f, 0.04f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x4A, 0x70, 0x8D), -1f, 0.14f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x5E, 0x46, 0x38), -1f, 0.05f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xDE, 0xD3, 0xBD), -1f, 0.04f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xEA, 0xE1, 0xCF), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xA2, 0x87), 0.06f, Hex32(0x6A, 0x83, 0x9A), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x94, 0xA0), 0.06f, Hex32(0x35, 0x55, 0x73), -1f, 0.16f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x93, 0x83, 0x7A), 0.06f, Hex32(0x58, 0x42, 0x32), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0xE4, 0xD7), 0.06f, Hex32(0xED, 0xE5, 0xD1), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xF2, 0xEB, 0xD8), -1f, 0.04f);
                                 }
                             }
                             else if (bid == "P")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xF6, 0xD8, 0xCA), 0.04f);
+                                // Mustard-amber townhouse masonry (high desat keeps brick relief texture without red-orange tint)
+                                skin = GetSkinMat("tx-brick", Hex32(0xD8, 0xA8, 0x4E), 0.90f);
                                 if (m.go != null && k == "bkw")
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x56, 0x84, 0xA2), -1f, 0.14f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0x82, 0x76), 0.06f, Hex32(0xD6, 0x42, 0x34), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3E, 0x6E, 0x8C), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE9, 0x82, 0x76), 0.06f, Hex32(0xB8, 0x3E, 0x4B), -1f, 0.05f);
                                 }
                             }
                             else if (bid == "Q")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xF8, 0xCF, 0xA8), 0.22f);
+                                // Sage-moss green townhouse masonry
+                                skin = GetSkinMat("tx-brick", Hex32(0x7A, 0x9E, 0x76), 0.92f);
                                 if (m.go != null && k == "bkw")
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x56, 0x84, 0xA2), -1f, 0.14f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0x77, 0xA3, 0xC5), 0.06f, Hex32(0x3D, 0x7C, 0xB2), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3E, 0x6E, 0x8C), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x77, 0xA3, 0xC5), 0.06f, Hex32(0xD6, 0x9E, 0x2E), -1f, 0.05f);
                                 }
                             }
                             else
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xCA, 0x86, 0x72), 0.22f);
+                                // Warm honey-sandstone townhouse masonry (R)
+                                skin = GetSkinMat("tx-brick", Hex32(0xD4, 0xB8, 0x82), 0.90f);
                                 if (m.go != null && k == "bkw")
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x56, 0x84, 0xA2), -1f, 0.14f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0x76, 0xBA, 0xA1), 0.06f, Hex32(0x3E, 0x99, 0x74), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x3E, 0x6E, 0x8C), -1f, 0.14f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x76, 0xBA, 0xA1), 0.06f, Hex32(0x39, 0x74, 0xB2), -1f, 0.05f);
                                 }
                             }
                         }
                         else if (k == "g7uShin")
                         {
-                            skin = GetSkinMat("tx-stone", Hex32(0xBA, 0x52, 0x34), 0.95f, 0.54f, 0.02f);
+                            // Cool slate-teal shingle roofs + pale limestone chimney on Q (replacing terracotta roofs & salmon chimney)
+                            skin = GetSkinMat("tx-stone", Hex32(0x47, 0x62, 0x75), 0.95f, 0.54f, 0.03f);
                             if (m.go != null)
                             {
-                                RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xB5, 0x91), 0.12f, Hex32(0xC8, 0x5B, 0x38), -1f, 0.03f);
-                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.12f, Hex32(0x8C, 0x3C, 0x24), -1f, 0.03f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xB5, 0x91), 0.12f, Hex32(0x58, 0x7A, 0x8E), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.12f, Hex32(0x39, 0x52, 0x64), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x88, 0x75), 0.08f, Hex32(0xCF, 0xC6, 0xB4), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0x7F, 0x83, 0x8B), 0.08f, Hex32(0x54, 0x62, 0x70), -1f, 0.04f);
                             }
                         }
                     }

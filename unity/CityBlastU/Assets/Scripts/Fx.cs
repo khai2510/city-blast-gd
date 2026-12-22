@@ -1625,6 +1625,10 @@ namespace CityBlast
                             || (simRef.L.slot == 20
                             && simRef.L.name.IndexOf("Minster", System.StringComparison.OrdinalIgnoreCase) >= 0)))
                             return MatClass.Stone;
+                        if (simRef.L.slot == 11
+                            && simRef.L.name.IndexOf("Clock", System.StringComparison.OrdinalIgnoreCase) >= 0
+                            && (dk == "g7uCsCore" || dk == "bk" || dk == "bkw" || dk == "a1mdB"))
+                            return MatClass.Stone;
                         if (((simRef.L.slot == 26
                             && simRef.L.name.IndexOf("Harbour", System.StringComparison.OrdinalIgnoreCase) >= 0)
                             || (simRef.L.slot == 27

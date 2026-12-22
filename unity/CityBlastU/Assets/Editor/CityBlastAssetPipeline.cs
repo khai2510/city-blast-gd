@@ -39,6 +39,7 @@ namespace CityBlast.EditorTools
                 || fileNameNoExt.StartsWith("ui-node-")
                 || fileNameNoExt.StartsWith("ui-badge-")
                 || fileNameNoExt.StartsWith("ui-pre-")
+                || fileNameNoExt == "ui-glow-round-soft"
                 || fileNameNoExt == "btn-round")
                 return true;
             return false;

@@ -63,7 +63,7 @@ namespace CityBlast
             return true;
         }
 
-        // Self-contained monotonic coin-fly burst parented inside the modal root (cleans up cleanly if modal closes!)
+        // U-204: Self-contained coin-fountain scatter + bounce into pile + curved flight to wallet (with wallet pop & sparkle hit!)
         static void FlyCoinsDelta(RectTransform overlayRoot, RectTransform fromRt, RectTransform toRt, int delta, Action<int> addShown, int count, float delay, Action onComplete = null)
         {
             if (overlayRoot == null || delta <= 0) { onComplete?.Invoke(); return; }
@@ -93,34 +93,103 @@ namespace CityBlast
                 if (overlayRoot == null) { onComplete?.Invoke(); yield break; }
                 var coin = UI.Img("flyCoin" + i, overlayRoot, "ic-coin-gold");
                 coin.type = UnityEngine.UI.Image.Type.Simple; coin.preserveAspect = true; coin.raycastTarget = false;
-                coin.rectTransform.sizeDelta = new Vector2(28f, 28f);
-                var jitter = new Vector2(UnityEngine.Random.Range(-22f, 22f), UnityEngine.Random.Range(-14f, 14f));
-                var start = p0 + jitter;
-                var mid = (start + p1) * 0.5f + new Vector2(UnityEngine.Random.Range(-56f, 56f), UnityEngine.Random.Range(42f, 88f));
-                UI.Run(FlyOneCoin(coin, start, mid, p1, () =>
+                coin.rectTransform.sizeDelta = new Vector2(30f, 30f);
+                coin.rectTransform.anchoredPosition = p0;
+                // Fan coins evenly across a lively bouncing pile around the reward stack before curving into wallet
+                float fan = count > 1 ? ((float)i / (count - 1) * 2f - 1f) : 0f;
+                var pilePos = p0 + new Vector2(
+                    fan * 52f + UnityEngine.Random.Range(-10f, 10f),
+                    UnityEngine.Random.Range(-18f, 18f) - Mathf.Abs(fan) * 10f);
+                float hopHeight = UnityEngine.Random.Range(34f, 62f);
+                float flyDelay = 0.06f + i * 0.048f;
+                var ctrl = (pilePos + p1) * 0.5f + new Vector2(
+                    (fan >= 0f ? 1f : -1f) * UnityEngine.Random.Range(36f, 78f),
+                    UnityEngine.Random.Range(48f, 96f));
+                UI.Run(FlyOneCoin(overlayRoot, coin, p0, pilePos, hopHeight, flyDelay, ctrl, p1, () =>
                 {
                     landed++;
                     int targetPaid = landed == count ? delta : Mathf.RoundToInt(delta * (float)landed / count);
                     int step = targetPaid - paid;
                     paid = targetPaid;
                     if (step > 0) addShown?.Invoke(step);
-                    if (toRt != null) UI.Bump(toRt, 1.12f, 0.14f);
-                    if (AudioMan.I != null) AudioMan.I.Sfx("coin", landed == count ? 0.85f : 0.48f);
+                    if (toRt != null)
+                    {
+                        UI.Bump(toRt, 1.16f, 0.13f);
+                        SpawnWalletHitSparkles(overlayRoot, p1);
+                    }
+                    if (AudioMan.I != null) AudioMan.I.Sfx("coin", landed == count ? 0.88f : 0.50f);
                     if (landed >= count) { Services.Haptics.Play("coin_last"); onComplete?.Invoke(); }
                     else if (landed % 2 == 1 && landed < count - 1) Services.Haptics.Play("coin_tick");   // U-109: web glue coin
                 }));
-                yield return new WaitForSecondsRealtime(0.055f);
+                yield return new WaitForSecondsRealtime(0.018f);
             }
         }
 
-        static IEnumerator FlyOneCoin(UnityEngine.UI.Image coin, Vector2 a, Vector2 b, Vector2 d, Action onHit)
+        static void SpawnWalletHitSparkles(RectTransform overlayRoot, Vector2 at)
         {
+            if (overlayRoot == null || Save.D.rm) return;
+            for (int k = 0; k < 3; k++)
+            {
+                var sp = UI.Img("wSp" + k, overlayRoot, "fx-sparkle-4pt", k == 0 ? Color.white : C.Hex("#FFE048"));
+                sp.type = UnityEngine.UI.Image.Type.Simple; sp.preserveAspect = true; sp.raycastTarget = false;
+                float sz = UnityEngine.Random.Range(12f, 20f);
+                sp.rectTransform.sizeDelta = new Vector2(sz, sz);
+                float ang = k * 2.094f + UnityEngine.Random.Range(-0.45f, 0.45f);
+                float dist = UnityEngine.Random.Range(18f, 34f);
+                Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * dist;
+                UI.Run(AnimateHitSparkle(sp, at, at + dir));
+            }
+        }
+
+        static IEnumerator AnimateHitSparkle(UnityEngine.UI.Image sp, Vector2 a, Vector2 b)
+        {
+            Color c0 = sp != null ? sp.color : Color.white;
+            yield return UI.Tween(0.24f, x =>
+            {
+                if (sp == null) return;
+                float e = UI.OutCubic(x);
+                sp.rectTransform.anchoredPosition = Vector2.Lerp(a, b, e);
+                float sc = x < 0.35f ? Mathf.Lerp(0.3f, 1.2f, x / 0.35f) : Mathf.Lerp(1.2f, 0f, (x - 0.35f) / 0.65f);
+                sp.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                sp.rectTransform.localEulerAngles = new Vector3(0f, 0f, x * 90f);
+                sp.color = new Color(c0.r, c0.g, c0.b, 1f - x * x);
+            });
+            if (sp != null) UnityEngine.Object.Destroy(sp.gameObject);
+        }
+
+        static IEnumerator FlyOneCoin(RectTransform overlayRoot, UnityEngine.UI.Image coin, Vector2 origin, Vector2 pilePos, float hopHeight, float holdBeforeFly, Vector2 ctrl, Vector2 dest, Action onHit)
+        {
+            // Phase 1: Pop out into a scattered bouncing pile around the coin stack
+            float spinDir = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+            yield return UI.Tween(0.24f, x =>
+            {
+                if (coin == null) return;
+                float e = UI.OutCubic(x);
+                Vector2 pos = Vector2.Lerp(origin, pilePos, e);
+                // Main arc + playful small secondary bounce on landing
+                float arc = x < 0.74f
+                    ? Mathf.Sin((x / 0.74f) * Mathf.PI) * hopHeight
+                    : Mathf.Sin(((x - 0.74f) / 0.26f) * Mathf.PI) * (hopHeight * 0.22f);
+                coin.rectTransform.anchoredPosition = pos + new Vector2(0f, arc);
+                float sc = x < 0.35f ? Mathf.Lerp(0.32f, 1.22f, x / 0.35f) : Mathf.Lerp(1.22f, 0.96f, (x - 0.35f) / 0.65f);
+                coin.transform.localScale = new Vector3(sc, sc, 1f);
+                coin.rectTransform.localEulerAngles = new Vector3(0f, 0f, spinDir * x * 140f);
+            });
+            if (coin == null) { onHit?.Invoke(); yield break; }
+            if (holdBeforeFly > 0f) yield return new WaitForSecondsRealtime(holdBeforeFly);
+            if (coin == null) { onHit?.Invoke(); yield break; }
+
+            // Phase 2: Graceful curved flight from the scattered pile into the top-right wallet
+            float flipPhase = UnityEngine.Random.Range(0f, 6.28f);
             yield return UI.Tween(0.42f, x =>
             {
                 if (coin == null) return;
                 float u = 1f - x;
-                coin.rectTransform.anchoredPosition = u * u * a + 2f * u * x * b + x * x * d;
-                coin.transform.localScale = Vector3.one * Mathf.Lerp(1.05f, 0.68f, x);
+                coin.rectTransform.anchoredPosition = u * u * pilePos + 2f * u * x * ctrl + x * x * dest;
+                float sc = Mathf.Lerp(1.04f, 0.70f, x);
+                float flipX = 0.55f + 0.45f * Mathf.Abs(Mathf.Cos(x * 9.5f + flipPhase));
+                coin.transform.localScale = new Vector3(sc * flipX, sc, 1f);
+                coin.rectTransform.localEulerAngles = new Vector3(0f, 0f, spinDir * (140f + x * 200f));
             });
             if (coin != null) UnityEngine.Object.Destroy(coin.gameObject);
             onHit?.Invoke();
@@ -297,6 +366,19 @@ namespace CityBlast
                 letterRts[ci] = lt.rectTransform;
             }
 
+            // U-204: Diagonal glossy golden sheen sweeping periodically across CLEARED! letters (clipped cleanly to lettersRow)
+            var titleSheenClip = UI.Node("titleSheenClip", heroHeader);
+            UI.Place(titleSheenClip, new Vector2(0.5f, 0f), new Vector2(0, 4f), new Vector2(356, 78), new Vector2(0.5f, 0f));
+            titleSheenClip.gameObject.AddComponent<RectMask2D>();
+            var titleSheenBar = UI.Img("sheen", titleSheenClip, "ui-glow-round-soft", new Color(1f, 0.99f, 0.84f, 0f));
+            titleSheenBar.type = UnityEngine.UI.Image.Type.Simple;
+            titleSheenBar.raycastTarget = false;
+            UI.Place(titleSheenBar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-240f, 0f), new Vector2(82f, 156f));
+            titleSheenBar.rectTransform.localEulerAngles = new Vector3(0f, 0f, -20f);
+            var titleSheen = titleSheenBar.gameObject.AddComponent<WinTitleSheen>();
+            titleSheen.bar = titleSheenBar.rectTransform;
+            titleSheen.img = titleSheenBar;
+
             // Twinkling celebration sparkles around the out-of-frame hero title
             var deco = UI.Node("celebrationDeco", heroHeader);
             UI.Stretch(deco);
@@ -358,29 +440,59 @@ namespace CityBlast
             csVlg.childControlWidth = true; csVlg.childControlHeight = true;
             csVlg.childForceExpandWidth = true; csVlg.childForceExpandHeight = false;
 
+            // U-204: Celebratory performance stars (visual feedback for destruction/efficiency, 0 progression/save gating)
+            int pctInt = UI.PctInt(pct);
+            int tntLeft = Hud.I != null ? Hud.I.LastTntLeft : 0;
+            int celebStars = (pct >= 0.97f || (pct >= 0.92f && tntLeft >= 4)) ? 3 : (pct >= 0.91f || tntLeft >= 2) ? 2 : 1;
+            var starRts = new RectTransform[3];
+            {
+                var starsRow = UI.Node("celebStars", coinStage);
+                starsRow.gameObject.AddComponent<LayoutElement>().preferredHeight = compactH ? 28f : 34f;
+                float starSpan = compactH ? 34f : 40f;
+                float[] sx = { -starSpan, 0f, starSpan };
+                float[] sy = { -3f, 4f, -3f };
+                float[] ssz = compactH ? new[] { 24f, 30f, 24f } : new[] { 28f, 36f, 28f };
+                float[] srot = { 12f, 0f, -12f };
+                for (int si = 0; si < 3; si++)
+                {
+                    bool earned = si < celebStars;
+                    var stSlot = UI.Node("star" + si, starsRow);
+                    UI.Place(stSlot, new Vector2(0.5f, 0.5f), new Vector2(sx[si], sy[si]), new Vector2(ssz[si], ssz[si]));
+                    stSlot.localEulerAngles = new Vector3(0f, 0f, srot[si]);
+                    if (earned)
+                    {
+                        var stGlow = UI.Img("glow", stSlot, "ui-glow-round-soft", new Color(1f, 0.86f, 0.28f, 0.58f));
+                        stGlow.type = UnityEngine.UI.Image.Type.Simple; stGlow.preserveAspect = true; stGlow.raycastTarget = false;
+                        UI.Place(stGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(ssz[si] * 2.15f, ssz[si] * 2.15f));
+                    }
+                    var stImg = UI.Img("ic", stSlot, "ic-star", earned ? C.Hex("#FFE44A") : new Color(0.28f, 0.36f, 0.56f, 0.42f));
+                    stImg.type = UnityEngine.UI.Image.Type.Simple; stImg.preserveAspect = true; stImg.raycastTarget = false;
+                    UI.Stretch(stImg.rectTransform);
+                    if (!Save.D.rm && earned) stSlot.localScale = Vector3.zero;
+                    starRts[si] = stSlot;
+                }
+            }
+
             // U-136(5): Replace duplicate coin-reward pill with performance praise ("97% DOWN · 12 TNT LEFT", praise-only, 0 extra coins)
             {
-                int pctInt = UI.PctInt(pct);
-                int tntLeft = Hud.I != null ? Hud.I.LastTntLeft : 0;
                 string praiseStr = tntLeft > 0 ? (pctInt + "% Down · " + tntLeft + " TNT Left") : (pctInt + "% Down!");
                 var tierWrap = UI.Node("tierWrap", coinStage);
-                tierWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+                tierWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 24f;
                 var tierPill = UI.Img("tierPill", tierWrap, isBoss ? "ui-pill-hud-boss" : isHard ? "ui-pill-hud-hard" : "ui-pill-hud-dark");
                 tierPill.raycastTarget = false;
-                UI.Place(tierPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(224, 26));
+                UI.Place(tierPill.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(224, 24));
                 var tierTxt = UI.Txt("t", tierPill.transform, praiseStr, 12, Color.white, true, TextAnchor.MiddleCenter, isBoss ? C.BossOl : isHard ? C.HardOl : C.Ink, 2.2f);
                 tierTxt.font = UI.bodyBold;
                 UI.Stretch(tierTxt.rectTransform, 8f, 1f, 8f, 1f);
             }
 
-            // Single Hero Focus (U-96a / U-117b): Radiant Sunburst + bouncing Gold Coin Stack + emerald check badge!
+            // U-204: Distinct Coin Glitter Shimmer Aura (NO duplicate spinning sunburst! Soft breathing golden glow + pulsing star-flares + rising glints)
             var heroWrap = UI.Node("heroWrap", coinStage);
-            heroWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = compactH ? 96f : 114f;
-            var rays = UI.Img("rays", heroWrap, "fx-sunburst-rays", new Color(1f, 0.90f, 0.42f, 0.88f));
-            rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
-            float heroRaySz = compactH ? 226f : 264f;
-            UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(heroRaySz, heroRaySz));
-            rays.gameObject.AddComponent<SlowSpin>();
+            heroWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = compactH ? 94f : 110f;
+            var coinAuraRoot = UI.Node("coinAura", heroWrap);
+            UI.Place(coinAuraRoot, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(240f, 160f));
+            var coinAura = coinAuraRoot.gameObject.AddComponent<WinCoinAura>();
+            coinAura.Build(compactH);
 
             var coinHero = UI.Img("coinHero", heroWrap, "ic-coin-stack");
             coinHero.type = UnityEngine.UI.Image.Type.Simple; coinHero.preserveAspect = true; coinHero.raycastTarget = false;
@@ -574,6 +686,20 @@ namespace CityBlast
             var pulse = claimWrap.gameObject.AddComponent<WinPulseGlow>();
             pulse.btn = claimBtn; pulse.glow = claimGlow; pulse.sheen = sheenBar.rectTransform; pulse.sheenImg = sheenBar;
 
+            // U-204: Delicate corner glitter sparkles framing the rewarded x2 button
+            if (useRvFor2x)
+            {
+                Vector2[] btnSpPos = { new Vector2(-84f, 28f), new Vector2(82f, 30f), new Vector2(-78f, -26f), new Vector2(80f, -28f) };
+                float[] btnSpSz = { 16f, 18f, 13f, 15f };
+                for (int bi = 0; bi < btnSpPos.Length; bi++)
+                {
+                    var bsp = UI.Img("bsp" + bi, claimWrap, "fx-sparkle-4pt", bi % 2 == 0 ? Color.white : C.Hex("#FFE258"));
+                    bsp.type = UnityEngine.UI.Image.Type.Simple; bsp.preserveAspect = true; bsp.raycastTarget = false;
+                    UI.Place(bsp.rectTransform, new Vector2(0.5f, 0.5f), btnSpPos[bi], new Vector2(btnSpSz[bi], btnSpSz[bi]));
+                    bsp.gameObject.AddComponent<WinSparkleTwinkle>().phase = bi * 1.45f;
+                }
+            }
+
             var nextBtn = UI.Btn("next", footRow, "ui-btn-green-rect", null, 0, () =>
             {
                 UnityEngine.Object.Destroy(r.gameObject);
@@ -591,11 +717,12 @@ namespace CityBlast
             var nCh = UI.Img("ch", nh, "ui-ic-white-chevron"); nCh.type = UnityEngine.UI.Image.Type.Simple; nCh.preserveAspect = true; nCh.raycastTarget = false;
             var nChLe = nCh.gameObject.AddComponent<LayoutElement>(); nChLe.preferredWidth = 18f; nChLe.preferredHeight = 20f;
 
-            // U-131b(d): Edge-launched confetti & sky fireworks spawn strictly BEHIND CLEARED!, praise pill, and coins!
+            // U-131b(d) / U-204: Full-screen fluttering confetti, streaking fireworks & continuous celebration behind CLEARED!
             if (!Save.D.rm)
             {
-                SpawnLayeredConfetti(backFxLayer, isBoss ? 52 : isHard ? 40 : 30, Confetti);
-                SpawnBackFireworks(backFxLayer, isBoss ? 7 : isHard ? 5 : 4);
+                SpawnLayeredConfetti(backFxLayer, isBoss ? 52 : isHard ? 42 : 34, Confetti);
+                SpawnBackFireworks(backFxLayer, isBoss ? 5 : isHard ? 4 : 3);
+                WinBackFxRunner.Get(backFxLayer).StartContinuous(backFxLayer, isHard, isBoss);
             }
             AudioMan.I.Sfx("star"); Services.Haptics.Play("win");
 
@@ -614,29 +741,38 @@ namespace CityBlast
                 p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, claimWrap, (RectTransform)nextBtn.transform,
                 cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet,
                 chestOpen, chestPay, chestView, chestReplay || chestTo < 1 ? null : notchImgs[chestTo - 1].rectTransform, setChest,
-                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible));
+                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, starRts, celebStars));
             return r;
         }
 
         static readonly string[] ClearLetters = { "C", "L", "E", "A", "R", "E", "D", "!" };
         static readonly Vector2[] WinStarPos = { new Vector2(-150, 22), new Vector2(-114, 48), new Vector2(114, 48), new Vector2(150, 22), new Vector2(-168, -18), new Vector2(168, -18) };
         static readonly float[] WinStarSz = { 26f, 20f, 20f, 26f, 18f, 18f };
-        static readonly Vector2[] FwCorners = { new Vector2(0.16f, 0.82f), new Vector2(0.84f, 0.82f), new Vector2(0.24f, 0.89f), new Vector2(0.76f, 0.89f) };
+        static readonly Vector2[] FwCorners = { new Vector2(0.16f, 0.80f), new Vector2(0.84f, 0.80f), new Vector2(0.15f, 0.56f), new Vector2(0.85f, 0.58f), new Vector2(0.24f, 0.88f), new Vector2(0.76f, 0.88f) };
 
-        // U-105: Zero-coroutine / zero-closure particle driver for Win confetti & sky fireworks (eliminates ~158 per-particle coroutines & delegates!)
+        // U-105 / U-204: Zero-coroutine particle driver for full-screen 3D-fluttering confetti, streaking sky fireworks, and continuous celebration (capped <= 96 live particles for 60 FPS on iPhone!)
         sealed class WinBackFxRunner : MonoBehaviour
         {
+            public enum PKind { Confetti, FwStreak, FwGlow, Sparkle }
+
             struct Particle
             {
+                public PKind kind;
                 public RectTransform rt;
                 public UnityEngine.UI.Image img;
                 public Vector2 vel;
                 public Color col;
                 public float delay, age, dur, grav, spin, fadeStart, baseAlpha;
+                public float flipSpeed, swayAmp, swayFreq, phase, baseAngle, baseW, baseH;
                 public bool shrink;
             }
 
+            const int MaxParticles = 96;
             readonly List<Particle> items = new List<Particle>(128);
+            RectTransform contLayer;
+            bool continuous;
+            float confettiTimer, fwTimer, fwInterval;
+            int fwSide;
 
             public static WinBackFxRunner Get(RectTransform layer)
             {
@@ -644,20 +780,55 @@ namespace CityBlast
                 return r != null ? r : layer.gameObject.AddComponent<WinBackFxRunner>();
             }
 
-            public void Add(RectTransform rt, UnityEngine.UI.Image img, Vector2 vel, Color col, float delay, float dur, float grav, float spin, float fadeStart, float baseAlpha, bool shrink)
+            public void StartContinuous(RectTransform layer, bool isHard, bool isBoss)
+            {
+                contLayer = layer;
+                continuous = !Save.D.rm;
+                confettiTimer = 0.55f;
+                fwInterval = isBoss ? 1.05f : isHard ? 1.25f : 1.50f;
+                fwTimer = 0.95f;
+            }
+
+            public bool HasRoom(int need = 1) { return items.Count + need <= MaxParticles; }
+
+            public void Add(RectTransform rt, UnityEngine.UI.Image img, Vector2 vel, Color col, float delay, float dur, float grav, float spin, float fadeStart, float baseAlpha, bool shrink,
+                PKind kind = PKind.Confetti, float flipSpeed = 0f, float swayAmp = 0f, float swayFreq = 0f, float baseAngle = 0f, float baseW = 0f, float baseH = 0f)
             {
                 if (delay > 0f && rt != null) rt.gameObject.SetActive(false);
                 items.Add(new Particle
                 {
-                    rt = rt, img = img, vel = vel, col = col,
+                    kind = kind, rt = rt, img = img, vel = vel, col = col,
                     delay = delay, age = 0f, dur = dur, grav = grav, spin = spin,
-                    fadeStart = fadeStart, baseAlpha = baseAlpha, shrink = shrink
+                    fadeStart = fadeStart, baseAlpha = baseAlpha, shrink = shrink,
+                    flipSpeed = flipSpeed, swayAmp = swayAmp, swayFreq = swayFreq,
+                    phase = UnityEngine.Random.Range(0f, 6.283f),
+                    baseAngle = baseAngle, baseW = baseW, baseH = baseH
                 });
             }
 
             void Update()
             {
-                float dt = Time.unscaledDeltaTime;
+                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+                if (continuous && !Save.D.rm && contLayer != null && gameObject.activeInHierarchy)
+                {
+                    confettiTimer -= dt;
+                    if (confettiTimer <= 0f)
+                    {
+                        confettiTimer = UnityEngine.Random.Range(0.18f, 0.28f);
+                        if (HasRoom(2)) SpawnAmbientConfettiPiece(this, contLayer);
+                    }
+                    fwTimer -= dt;
+                    if (fwTimer <= 0f)
+                    {
+                        fwTimer = fwInterval * UnityEngine.Random.Range(0.85f, 1.18f);
+                        if (HasRoom(20))
+                        {
+                            bool left = (fwSide++ % 2 == 0);
+                            var at = new Vector2(left ? UnityEngine.Random.Range(0.11f, 0.24f) : UnityEngine.Random.Range(0.76f, 0.89f), UnityEngine.Random.Range(0.48f, 0.84f));
+                            SpawnOneFireworkBurst(this, contLayer, at, 0f, 14);
+                        }
+                    }
+                }
                 for (int i = items.Count - 1; i >= 0; i--)
                 {
                     var p = items[i];
@@ -677,34 +848,123 @@ namespace CityBlast
                         items.RemoveAt(i);
                         continue;
                     }
-                    p.rt.anchoredPosition = p.vel * x + new Vector2(0f, p.grav * x * x);
-                    if (p.spin != 0f) p.rt.localRotation = Quaternion.Euler(0f, 0f, p.spin * x);
-                    if (p.shrink) p.rt.localScale = Vector3.one * (1f - x * 0.55f);
+                    if (p.kind == PKind.Confetti)
+                    {
+                        float sway = p.swayAmp > 0f ? Mathf.Sin(p.age * p.swayFreq + p.phase) * p.swayAmp * Mathf.Clamp01(x * 3f) : 0f;
+                        p.rt.anchoredPosition = p.vel * x + new Vector2(sway, p.grav * x * x);
+                        if (p.spin != 0f) p.rt.localRotation = Quaternion.Euler(0f, 0f, p.baseAngle + p.spin * x);
+                        float flip = p.flipSpeed > 0f ? (0.24f + 0.76f * Mathf.Abs(Mathf.Cos(p.age * p.flipSpeed + p.phase))) : 1f;
+                        p.rt.localScale = new Vector3(flip, 1f, 1f);
+                    }
+                    else if (p.kind == PKind.FwStreak)
+                    {
+                        float e = UI.OutCubic(x);
+                        p.rt.anchoredPosition = p.vel * e + new Vector2(0f, p.grav * x * x);
+                        p.rt.localRotation = Quaternion.Euler(0f, 0f, p.baseAngle);
+                        float lenK = x < 0.28f ? Mathf.Lerp(0.35f, 1.22f, x / 0.28f) : Mathf.Lerp(1.22f, 0.30f, (x - 0.28f) / 0.72f);
+                        float wK = Mathf.Lerp(1.05f, 0.40f, x);
+                        p.rt.localScale = new Vector3(wK, lenK, 1f);
+                    }
+                    else if (p.kind == PKind.FwGlow)
+                    {
+                        float sc = x < 0.25f ? Mathf.Lerp(0.25f, 1.15f, UI.OutCubic(x / 0.25f)) : Mathf.Lerp(1.15f, 1.45f, (x - 0.25f) / 0.75f);
+                        p.rt.localScale = new Vector3(sc, sc, 1f);
+                    }
+                    else
+                    {
+                        float e = UI.OutCubic(x);
+                        p.rt.anchoredPosition = p.vel * e + new Vector2(0f, p.grav * x * x);
+                        if (p.spin != 0f) p.rt.localRotation = Quaternion.Euler(0f, 0f, p.spin * x);
+                        float sc = x < 0.30f ? Mathf.Lerp(0.35f, 1.20f, x / 0.30f) : Mathf.Lerp(1.20f, 0.05f, (x - 0.30f) / 0.70f);
+                        p.rt.localScale = new Vector3(sc, sc, 1f);
+                    }
                     float a = p.fadeStart > 0f
                         ? (1f - Mathf.Max(0f, x - p.fadeStart) / (1f - p.fadeStart)) * p.baseAlpha
-                        : (1f - x) * p.baseAlpha;
-                    p.img.color = new Color(p.col.r, p.col.g, p.col.b, a);
+                        : (1f - x * x) * p.baseAlpha;
+                    p.img.color = new Color(p.col.r, p.col.g, p.col.b, Mathf.Clamp01(a));
                     items[i] = p;
                 }
             }
         }
 
-        // U-131b(d) / U-105: Side-edge confetti launcher parented inside backFxLayer (driven by single WinBackFxRunner, 0 per-particle coroutines)
+        static void SpawnAmbientConfettiPiece(WinBackFxRunner runner, RectTransform layer)
+        {
+            Color col = Confetti[UnityEngine.Random.Range(0, Confetti.Length)];
+            var p = UI.Rect("wcA", layer, col); p.raycastTarget = false;
+            float w = UnityEngine.Random.Range(9f, 14f), h = UnityEngine.Random.Range(15f, 23f);
+            UI.Place(p.rectTransform, new Vector2(UnityEngine.Random.Range(0.05f, 0.95f), 1.04f), Vector2.zero, new Vector2(w, h));
+            float vx = UnityEngine.Random.Range(-48f, 48f);
+            float vy = UnityEngine.Random.Range(-140f, -240f);
+            float dur = UnityEngine.Random.Range(3.2f, 4.4f);
+            runner.Add(p.rectTransform, p, new Vector2(vx, vy), col, 0f, dur, -780f,
+                UnityEngine.Random.Range(-420f, 420f), 0.76f, 0.96f, false,
+                WinBackFxRunner.PKind.Confetti, UnityEngine.Random.Range(5.5f, 10.5f), UnityEngine.Random.Range(16f, 34f), UnityEngine.Random.Range(2.4f, 4.2f),
+                UnityEngine.Random.Range(0f, 360f), w, h);
+        }
+
+        // U-131b(d) / U-204: Full-screen side-edge confetti streamers with 3D flutter & long cascade (strictly behind CLEARED! & cards)
         static void SpawnLayeredConfetti(RectTransform layer, int n, Color[] pal)
         {
             if (layer == null || Save.D.rm) return;
             var runner = WinBackFxRunner.Get(layer);
             for (int i = 0; i < n; i++)
             {
+                if (!runner.HasRoom(1)) break;
                 bool left = (i % 2 == 0);
                 Color col = pal[UnityEngine.Random.Range(0, pal.Length)];
                 var p = UI.Rect("wc", layer, col); p.raycastTarget = false;
-                float startY = UnityEngine.Random.Range(0.58f, 0.86f);
-                UI.Place(p.rectTransform, new Vector2(left ? 0.02f : 0.98f, startY), Vector2.zero, new Vector2(UnityEngine.Random.Range(7f, 12f), UnityEngine.Random.Range(12f, 18f)));
-                float vx = (left ? 1f : -1f) * UnityEngine.Random.Range(65f, 220f);
-                float vy = UnityEngine.Random.Range(120f, 290f);
-                float spin = UnityEngine.Random.Range(-640f, 640f);
-                runner.Add(p.rectTransform, p, new Vector2(vx, vy), col, 0f, 1.45f, -380f, spin, 0.68f, 1f, false);
+                float startY = UnityEngine.Random.Range(0.54f, 0.92f);
+                float w = UnityEngine.Random.Range(9f, 15f), h = UnityEngine.Random.Range(16f, 25f);
+                UI.Place(p.rectTransform, new Vector2(left ? 0.01f : 0.99f, startY), Vector2.zero, new Vector2(w, h));
+                float vx = (left ? 1f : -1f) * UnityEngine.Random.Range(100f, 320f);
+                float vy = UnityEngine.Random.Range(110f, 300f);
+                float dur = UnityEngine.Random.Range(2.4f, 3.3f);
+                float spin = UnityEngine.Random.Range(-720f, 720f);
+                runner.Add(p.rectTransform, p, new Vector2(vx, vy), col, UnityEngine.Random.Range(0f, 0.14f), dur, -920f, spin, 0.72f, 1f, false,
+                    WinBackFxRunner.PKind.Confetti, UnityEngine.Random.Range(6.5f, 12.5f), UnityEngine.Random.Range(12f, 28f), UnityEngine.Random.Range(2.8f, 4.6f),
+                    UnityEngine.Random.Range(0f, 360f), w, h);
+            }
+        }
+
+        static readonly Color[] FwPal = { C.Hex("#FFE44D"), C.Hex("#5CE1FF"), C.Hex("#FF75B5"), C.Hex("#7DFF82"), C.Hex("#FFA93A") };
+
+        static void SpawnOneFireworkBurst(WinBackFxRunner runner, RectTransform layer, Vector2 at, float delay, int rays)
+        {
+            if (runner == null || layer == null || !runner.HasRoom(rays + 5)) return;
+            Color col = FwPal[UnityEngine.Random.Range(0, FwPal.Length)];
+            // Bright circular radial bloom flash at burst core (uses true radial ui-glow-round-soft, zero box edges)
+            var glow = UI.Img("bfwG", layer, "ui-glow-round-soft", new Color(col.r, col.g, col.b, 0.72f));
+            glow.type = UnityEngine.UI.Image.Type.Simple; glow.preserveAspect = true; glow.raycastTarget = false;
+            float gSz = UnityEngine.Random.Range(86f, 118f);
+            UI.Place(glow.rectTransform, at, Vector2.zero, new Vector2(gSz, gSz));
+            runner.Add(glow.rectTransform, glow, Vector2.zero, col, delay, 0.56f, 0f, 0f, 0f, 0.72f, false, WinBackFxRunner.PKind.FwGlow);
+
+            // Elongated radiating light needles (clearly visible firework burst on 1320x2868!)
+            for (int k = 0; k < rays; k++)
+            {
+                float a = k / (float)rays * Mathf.PI * 2f + UnityEngine.Random.Range(-0.12f, 0.12f);
+                float sp = UnityEngine.Random.Range(82f, 154f);
+                bool bright = (k % 2 == 0);
+                Color sc = bright ? Color.Lerp(col, Color.white, 0.45f) : col;
+                var p = UI.Rect("bfw", layer, sc); p.raycastTarget = false;
+                float rw = bright ? 4.5f : 3.5f;
+                float rh = bright ? UnityEngine.Random.Range(26f, 40f) : UnityEngine.Random.Range(18f, 30f);
+                UI.Place(p.rectTransform, at, Vector2.zero, new Vector2(rw, rh));
+                float deg = a * Mathf.Rad2Deg - 90f;
+                runner.Add(p.rectTransform, p, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, sc, delay, 0.86f, -68f, 0f, 0.25f, 0.96f, false,
+                    WinBackFxRunner.PKind.FwStreak, 0f, 0f, 0f, deg, rw, rh);
+            }
+            // Twinkling sparkle tips around burst perimeter
+            for (int t = 0; t < 4; t++)
+            {
+                float a = (t + 0.5f) / 4f * Mathf.PI * 2f + UnityEngine.Random.Range(-0.3f, 0.3f);
+                float sp = UnityEngine.Random.Range(96f, 146f);
+                var spImg = UI.Img("bfwS", layer, "fx-sparkle-4pt", Color.white);
+                spImg.type = UnityEngine.UI.Image.Type.Simple; spImg.preserveAspect = true; spImg.raycastTarget = false;
+                float sz = UnityEngine.Random.Range(14f, 20f);
+                UI.Place(spImg.rectTransform, at, Vector2.zero, new Vector2(sz, sz));
+                runner.Add(spImg.rectTransform, spImg, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, Color.white, delay + 0.08f, 0.72f, -40f, 160f, 0.35f, 0.95f, false,
+                    WinBackFxRunner.PKind.Sparkle);
             }
         }
 
@@ -714,16 +974,8 @@ namespace CityBlast
             var runner = WinBackFxRunner.Get(layer);
             for (int b = 0; b < bursts; b++)
             {
-                var at = FwCorners[b % FwCorners.Length] + new Vector2(UnityEngine.Random.Range(-0.05f, 0.05f), UnityEngine.Random.Range(-0.04f, 0.04f));
-                Color col = Confetti[UnityEngine.Random.Range(0, Confetti.Length)];
-                float delay = b * 0.16f;
-                for (int k = 0; k < 10; k++)
-                {
-                    var p = UI.Rect("bfw", layer, col); p.raycastTarget = false;
-                    UI.Place(p.rectTransform, at, Vector2.zero, new Vector2(6f, 6f));
-                    float a = k / 10f * Mathf.PI * 2f + UnityEngine.Random.Range(-0.18f, 0.18f), sp = UnityEngine.Random.Range(42f, 92f);
-                    runner.Add(p.rectTransform, p, new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * sp, col, delay, 0.72f, -95f, 0f, 0f, 0.88f, true);
-                }
+                var at = FwCorners[b % FwCorners.Length] + new Vector2(UnityEngine.Random.Range(-0.04f, 0.04f), UnityEngine.Random.Range(-0.04f, 0.04f));
+                SpawnOneFireworkBurst(runner, layer, at, 0.08f + b * 0.24f, 14);
             }
         }
 
@@ -737,7 +989,8 @@ namespace CityBlast
             bool chestOpen, int chestPay, SteelChestView chestView,
             RectTransform newNotch, Action<bool> setChest,
             bool isHard, bool isBoss, Func<bool> isSkip,
-            int streakChestCoins = 0, RectTransform streakChestRt = null, Action<bool> setWinBackdropVisible = null)
+            int streakChestCoins = 0, RectTransform streakChestRt = null, Action<bool> setWinBackdropVisible = null,
+            RectTransform[] starRts = null, int celebStars = 0)
         {
             // Phase 1 (<= 0.78 s, skippable on tap): Tight per-letter "CLEARED!" slam (controlled overshoot, ! never 2x) -> glide up!
             if (headerRt != null && headerCg != null && !Save.D.rm && (isSkip == null || !isSkip()))
@@ -808,6 +1061,7 @@ namespace CityBlast
 
             if (Save.D.rm || (isSkip != null && isSkip()))
             {
+                if (starRts != null) for (int si = 0; si < starRts.Length; si++) if (starRts[si] != null) starRts[si].localScale = Vector3.one;
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.one;
                 if (cardRt != null) cardRt.localScale = Vector3.one;
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one;
@@ -819,23 +1073,29 @@ namespace CityBlast
                 yield break;
             }
 
-            UI.Run(UI.Tween(0.30f, x =>
+            UI.Run(UI.Tween(0.38f, x =>
             {
-                if (coinStageRt != null) coinStageRt.localScale = Vector3.one * UI.PopIn(x);
-                if (cardRt != null) cardRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.06f) / 0.94f));
-                if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.10f) / 0.90f));
-                if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.16f) / 0.84f));
-                if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.26f) / 0.74f));
+                if (coinStageRt != null) coinStageRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01(x / 0.65f));
+                if (cardRt != null) cardRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.08f) / 0.68f));
+                if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.12f) / 0.66f));
+                if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.26f) / 0.64f));
+                if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.42f) / 0.58f));
             }));
-            UI.Run(UI.Tween(0.58f, x =>
+            // U-204: Sequential bouncy entrance for earned celebration stars (with sparkle burst on each pop)
+            if (starRts != null && celebStars > 0)
             {
-                if (cn == null) return;
-                int target = getDisplayedTotal != null ? getDisplayedTotal() : totalCoins;
-                cn.text = "+" + Mathf.RoundToInt(target * UI.OutCubic(x));
-            }));
+                for (int si = 0; si < Mathf.Min(celebStars, starRts.Length); si++)
+                {
+                    var srt = starRts[si];
+                    if (srt == null) continue;
+                    float sDelay = 0.06f + si * 0.095f;
+                    UI.Run(PopWinStar(r, srt, sDelay));
+                }
+            }
+            UI.Run(CountUpWinCoins(cn, getDisplayedTotal, totalCoins));
 
             bool levelCoinsDone = totalCoins <= 0;
-            FlyCoinsDelta(r, coinHeroRt, walletRt, totalCoins, addShownWallet, isBoss ? 12 : isHard ? 10 : 8, 0.16f, () => { levelCoinsDone = true; });
+            FlyCoinsDelta(r, coinHeroRt, walletRt, totalCoins, addShownWallet, isBoss ? 12 : isHard ? 10 : 8, 0.24f, () => { levelCoinsDone = true; });
 
             // U-125a: Star flies from coin reward into the newly earned chest notch -> notch lights up & steel chest jostles!
             yield return new WaitForSecondsRealtime(0.28f);
@@ -895,6 +1155,43 @@ namespace CityBlast
                 if (streakChestRt != null) UI.Bump(streakChestRt, 1.18f, 0.24f);
                 if (AudioMan.I != null) AudioMan.I.Sfx("coin", 0.9f);
                 FlyCoinsDelta(r, streakChestRt ?? cardRt, walletRt, streakChestCoins, addShownWallet, 6, 0.04f);
+            }
+        }
+
+        static IEnumerator PopWinStar(RectTransform overlayRoot, RectTransform srt, float delay)
+        {
+            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            if (srt == null) yield break;
+            yield return UI.Tween(0.28f, x =>
+            {
+                if (srt == null) return;
+                float s = x < 0.52f
+                    ? Mathf.Lerp(0f, 1.38f, UI.OutCubic(x / 0.52f))
+                    : (x < 0.78f ? Mathf.Lerp(1.38f, 0.90f, (x - 0.52f) / 0.26f) : Mathf.Lerp(0.90f, 1.00f, (x - 0.78f) / 0.22f));
+                srt.localScale = new Vector3(s, s, 1f);
+            });
+            if (srt != null) srt.localScale = Vector3.one;
+            if (overlayRoot != null && srt != null && !Save.D.rm)
+            {
+                var wp = srt.TransformPoint(srt.rect.center);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(overlayRoot, RectTransformUtility.WorldToScreenPoint(null, wp), null, out var lp);
+                SpawnWalletHitSparkles(overlayRoot, lp);
+            }
+        }
+
+        static IEnumerator CountUpWinCoins(UnityEngine.UI.Text cn, Func<int> getDisplayedTotal, int totalCoins)
+        {
+            yield return UI.Tween(0.58f, x =>
+            {
+                if (cn == null) return;
+                int target = getDisplayedTotal != null ? getDisplayedTotal() : totalCoins;
+                cn.text = "+" + Mathf.RoundToInt(target * UI.OutCubic(x));
+            });
+            if (cn != null)
+            {
+                int target = getDisplayedTotal != null ? getDisplayedTotal() : totalCoins;
+                cn.text = "+" + target;
+                UI.Bump(cn.transform, 1.18f, 0.18f);
             }
         }
 
@@ -2731,6 +3028,7 @@ namespace CityBlast
                 if (sheen != null && sheen.gameObject.activeSelf) sheen.gameObject.SetActive(false);
                 return;
             }
+            if (transform.localScale.x < 0.92f) return;   // U-204: wait for staggered entrance pop before breathing
             float t = Time.unscaledTime;
             float s = 1.0f + 0.022f * (1f + Mathf.Sin(t * 4.4f));
             transform.localScale = new Vector3(s, s, 1f);
@@ -2787,6 +3085,122 @@ namespace CityBlast
             if (transform.localScale.x < 0.95f) return;
             float s = 1.0f + 0.025f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.8f + 1.2f));
             transform.localScale = new Vector3(s, s, 1f);
+        }
+    }
+
+    // U-204: Periodic glossy diagonal sheen sweeping across the CLEARED! title after letter slam
+    public class WinTitleSheen : MonoBehaviour
+    {
+        public RectTransform bar;
+        public UnityEngine.UI.Image img;
+        float elapsed;
+
+        void Update()
+        {
+            if (bar == null || img == null) return;
+            if (Save.D != null && Save.D.rm) { img.color = new Color(1f, 0.99f, 0.84f, 0f); return; }
+            elapsed += Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+            if (elapsed < 0.36f) { img.color = new Color(1f, 0.99f, 0.84f, 0f); return; }
+            float cycle = Mathf.Repeat(elapsed - 0.36f, 2.65f);
+            if (cycle < 0.58f)
+            {
+                float u = cycle / 0.58f;
+                bar.anchoredPosition = new Vector2(Mathf.Lerp(-220f, 220f, u), 0f);
+                img.color = new Color(1f, 0.99f, 0.86f, 0.44f * Mathf.Sin(u * Mathf.PI));
+            }
+            else img.color = new Color(1f, 0.99f, 0.86f, 0f);
+        }
+    }
+
+    // U-204: Distinct golden glitter & rising shimmer aura behind the Win coin stack (replaces duplicate spinning sunburst)
+    public class WinCoinAura : MonoBehaviour
+    {
+        UnityEngine.UI.Image halo;
+        UnityEngine.UI.Image flareA, flareB;
+        readonly RectTransform[] glints = new RectTransform[8];
+        readonly UnityEngine.UI.Image[] glintImgs = new UnityEngine.UI.Image[8];
+        readonly float[] baseX = { -66f, -44f, -20f, 18f, 46f, 68f, -54f, 54f };
+        readonly float[] baseY = { -16f, 12f, -24f, 18f, -12f, 10f, 28f, -26f };
+        readonly float[] phases = { 0.0f, 0.9f, 1.8f, 2.7f, 3.6f, 4.5f, 5.4f, 6.0f };
+        readonly float[] speeds = { 1.15f, 1.35f, 0.95f, 1.25f, 1.05f, 1.40f, 1.10f, 1.20f };
+
+        public void Build(bool compactH)
+        {
+            var rt = (RectTransform)transform;
+            halo = UI.Img("coinHalo", rt, "ui-glow-round-soft", new Color(1f, 0.84f, 0.28f, 0.62f));
+            halo.type = UnityEngine.UI.Image.Type.Simple; halo.raycastTarget = false;
+            float hSz = compactH ? 210f : 244f;
+            UI.Place(halo.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(hSz, hSz * 0.88f));
+
+            flareA = UI.Img("flareA", rt, "fx-sparkle-4pt", new Color(1f, 0.95f, 0.64f, 0.56f));
+            flareA.type = UnityEngine.UI.Image.Type.Simple; flareA.preserveAspect = true; flareA.raycastTarget = false;
+            float fSz = compactH ? 156f : 182f;
+            UI.Place(flareA.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(fSz, fSz));
+
+            flareB = UI.Img("flareB", rt, "fx-sparkle-4pt", new Color(1f, 0.86f, 0.36f, 0.42f));
+            flareB.type = UnityEngine.UI.Image.Type.Simple; flareB.preserveAspect = true; flareB.raycastTarget = false;
+            UI.Place(flareB.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(fSz * 0.84f, fSz * 0.84f));
+            flareB.rectTransform.localEulerAngles = new Vector3(0f, 0f, 45f);
+
+            for (int i = 0; i < glints.Length; i++)
+            {
+                var g = UI.Img("cg" + i, rt, "fx-sparkle-4pt", i % 2 == 0 ? Color.white : C.Hex("#FFE45C"));
+                g.type = UnityEngine.UI.Image.Type.Simple; g.preserveAspect = true; g.raycastTarget = false;
+                float sz = (i % 3 == 0) ? 20f : (i % 3 == 1) ? 15f : 12f;
+                UI.Place(g.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(baseX[i], baseY[i]), new Vector2(sz, sz));
+                glints[i] = g.rectTransform;
+                glintImgs[i] = g;
+            }
+        }
+
+        void Update()
+        {
+            if (Save.D != null && Save.D.rm)
+            {
+                if (halo != null) halo.color = new Color(1f, 0.84f, 0.28f, 0.56f);
+                if (flareA != null) { flareA.rectTransform.localScale = Vector3.one; flareA.color = new Color(1f, 0.95f, 0.64f, 0.44f); }
+                if (flareB != null) { flareB.rectTransform.localScale = Vector3.one; flareB.color = new Color(1f, 0.86f, 0.36f, 0.34f); }
+                for (int i = 0; i < glints.Length; i++)
+                {
+                    if (glints[i] != null) { glints[i].anchoredPosition = new Vector2(baseX[i], baseY[i]); glints[i].localScale = Vector3.one * 0.85f; }
+                    if (glintImgs[i] != null) glintImgs[i].color = new Color(1f, 0.96f, 0.72f, 0.72f);
+                }
+                return;
+            }
+            float t = Time.unscaledTime;
+            if (halo != null)
+            {
+                float w = 0.5f + 0.5f * Mathf.Sin(t * 2.8f);
+                float sc = Mathf.Lerp(0.94f, 1.10f, w);
+                halo.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                halo.color = new Color(1f, 0.85f, 0.30f, Mathf.Lerp(0.48f, 0.72f, w));
+            }
+            if (flareA != null)
+            {
+                float w = 0.5f + 0.5f * Mathf.Sin(t * 3.4f);
+                float sc = Mathf.Lerp(0.76f, 1.14f, w);
+                flareA.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                flareA.color = new Color(1f, 0.96f, 0.66f, Mathf.Lerp(0.24f, 0.64f, w));
+            }
+            if (flareB != null)
+            {
+                float w = 0.5f + 0.5f * Mathf.Sin(t * 3.4f + 2.2f);
+                float sc = Mathf.Lerp(0.72f, 1.12f, w);
+                flareB.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                flareB.color = new Color(1f, 0.86f, 0.38f, Mathf.Lerp(0.18f, 0.52f, w));
+            }
+            for (int i = 0; i < glints.Length; i++)
+            {
+                if (glints[i] == null || glintImgs[i] == null) continue;
+                float u = Mathf.Repeat(t * speeds[i] * 0.42f + phases[i] * 0.16f, 1f);
+                float driftX = Mathf.Sin(t * 2.2f + phases[i]) * 7f;
+                glints[i].anchoredPosition = new Vector2(baseX[i] + driftX, baseY[i] + u * 44f - 10f);
+                float s = Mathf.Sin(u * Mathf.PI);
+                glints[i].localScale = Vector3.one * (0.35f + 0.95f * s);
+                glints[i].localEulerAngles = new Vector3(0f, 0f, u * 45f);
+                Color c0 = i % 2 == 0 ? Color.white : C.Hex("#FFE45C");
+                glintImgs[i].color = new Color(c0.r, c0.g, c0.b, s * 0.96f);
+            }
         }
     }
 
