@@ -80,8 +80,26 @@ namespace CityBlast
 
         void Awake() { I = this; }
 
-        public float TopInsetCss { get { return 102f + UI.TopSafeCss; } }
-        public float BotInsetCss { get { return 94f + UI.BotSafeCss; } }
+        public float TopInsetCss
+        {
+            get
+            {
+                float colTop = UI.TopSafeCss;
+                if (col != null && UI.root != null && UI.root.rect.height > 1f)
+                    colTop = Mathf.Max(colTop, (1f - col.anchorMax.y) * UI.root.rect.height);
+                return 102f + colTop;
+            }
+        }
+        public float BotInsetCss
+        {
+            get
+            {
+                float colBot = UI.BotSafeCss;
+                if (col != null && UI.root != null && UI.root.rect.height > 1f)
+                    colBot = Mathf.Max(colBot, col.anchorMin.y * UI.root.rect.height);
+                return 94f + colBot;
+            }
+        }
         // U-183(2): exact y offset (in UI.root logical units from top) cleanly below the 85% target pill (bottom y=-115 inside col),
         // reading col.anchorMax.y directly so it stays aligned under both real Screen.safeArea and SafeColumnFitter overrides.
         public float ToastTopCss
