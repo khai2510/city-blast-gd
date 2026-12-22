@@ -95,16 +95,23 @@ namespace CityBlast
                 coin.type = UnityEngine.UI.Image.Type.Simple; coin.preserveAspect = true; coin.raycastTarget = false;
                 coin.rectTransform.sizeDelta = new Vector2(30f, 30f);
                 coin.rectTransform.anchoredPosition = p0;
-                // Fan coins evenly across a lively bouncing pile around the reward stack before curving into wallet
+                // U-204(b): Keep scatter bounce around the coin pile and arc along the right flank so coins never cover the "% Down" stat pill or CLEARED!
                 float fan = count > 1 ? ((float)i / (count - 1) * 2f - 1f) : 0f;
+                bool toTopRightWallet = p1.x > p0.x + 20f && p1.y > p0.y + 80f;
                 var pilePos = p0 + new Vector2(
-                    fan * 52f + UnityEngine.Random.Range(-10f, 10f),
-                    UnityEngine.Random.Range(-18f, 18f) - Mathf.Abs(fan) * 10f);
-                float hopHeight = UnityEngine.Random.Range(34f, 62f);
+                    fan * 48f + UnityEngine.Random.Range(-8f, 8f),
+                    toTopRightWallet
+                        ? UnityEngine.Random.Range(-28f, -4f) - Mathf.Abs(fan) * 8f
+                        : UnityEngine.Random.Range(-18f, 14f) - Mathf.Abs(fan) * 10f);
+                float hopHeight = toTopRightWallet ? UnityEngine.Random.Range(22f, 38f) : UnityEngine.Random.Range(32f, 56f);
                 float flyDelay = 0.06f + i * 0.048f;
-                var ctrl = (pilePos + p1) * 0.5f + new Vector2(
-                    (fan >= 0f ? 1f : -1f) * UnityEngine.Random.Range(36f, 78f),
-                    UnityEngine.Random.Range(48f, 96f));
+                var ctrl = toTopRightWallet
+                    ? new Vector2(
+                        Mathf.Max(pilePos.x, p1.x) + UnityEngine.Random.Range(14f, 64f),
+                        Mathf.Lerp(pilePos.y, p1.y, 0.36f) + UnityEngine.Random.Range(-22f, 22f))
+                    : (pilePos + p1) * 0.5f + new Vector2(
+                        (fan >= 0f ? 1f : -1f) * UnityEngine.Random.Range(36f, 78f),
+                        UnityEngine.Random.Range(48f, 96f));
                 UI.Run(FlyOneCoin(overlayRoot, coin, p0, pilePos, hopHeight, flyDelay, ctrl, p1, () =>
                 {
                     landed++;
@@ -629,6 +636,8 @@ namespace CityBlast
 
             var claimWrap = UI.Node("claimWrap", footRow);
             claimWrap.sizeDelta = new Vector2(172, 68);
+            var claimLe = claimWrap.gameObject.AddComponent<LayoutElement>();
+            claimLe.minWidth = claimLe.preferredWidth = 172f; claimLe.minHeight = claimLe.preferredHeight = 68f;
             claimWrap.gameObject.SetActive(useRvFor2x);   // U-129a: no rewarded ad ready = no x2 button (it used to pay for nothing); NEXT LEVEL centres itself
             var claimGlow = UI.Img("claimGlow", claimWrap, "ui-glow-red-soft", new Color(1f, 0.96f, 0.72f, 0.86f));
             claimGlow.type = UnityEngine.UI.Image.Type.Simple; claimGlow.raycastTarget = false;
@@ -706,6 +715,8 @@ namespace CityBlast
                 MockAds.TryShowPostWinInterstitial(levelN, "win_next", watchedRvThisWin, onNext);
             });
             ((RectTransform)nextBtn.transform).sizeDelta = new Vector2(172, 68);
+            var nextLe = nextBtn.gameObject.AddComponent<LayoutElement>();
+            nextLe.minWidth = nextLe.preferredWidth = 172f; nextLe.minHeight = nextLe.preferredHeight = 68f;
             nextBtn.gameObject.AddComponent<WinNextBreathe>();
             var nh = UI.Node("h", nextBtn.transform); UI.Stretch(nh, 10f, 9f, 10f, 4f);
             var nl = nh.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -1078,8 +1089,8 @@ namespace CityBlast
                 if (coinStageRt != null) coinStageRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01(x / 0.65f));
                 if (cardRt != null) cardRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.08f) / 0.68f));
                 if (coinHeroRt != null) coinHeroRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.12f) / 0.66f));
-                if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.26f) / 0.64f));
-                if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.42f) / 0.58f));
+                if (claimWrapRt != null) claimWrapRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.22f) / 0.62f));
+                if (nextBtnRt != null) nextBtnRt.localScale = Vector3.one * UI.PopIn(Mathf.Clamp01((x - 0.28f) / 0.62f));
             }));
             // U-204: Sequential bouncy entrance for earned celebration stars (with sparkle burst on each pop)
             if (starRts != null && celebStars > 0)

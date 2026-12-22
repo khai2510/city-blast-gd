@@ -71,7 +71,8 @@ namespace CityBlast
         readonly Dictionary<string, UnityEngine.UI.Image> chipGlow = new Dictionary<string, UnityEngine.UI.Image>();
         readonly HashSet<string> chipLive = new HashSet<string>();
         float flashV, targetPct = Config.PASS;
-        float meterTargetPct, meterShownPct, meterBumpT = -9f;
+        float meterTargetPct, meterShownPct, meterBumpT = -9f, boosterDeltaT = -9f;
+        int boosterDeltaRefPct;
         bool meterWasPast, blastVisibleVisual, blastArmedVisual, blastPopActive;
         Game activeGame;
         CanvasGroup cg;
@@ -130,6 +131,9 @@ namespace CityBlast
             Shader.SetGlobalFloat(PropTntXraySuppress, 0f);
             meterTargetPct = 0f;
             meterShownPct = 0f;
+            meterBumpT = -9f;
+            boosterDeltaT = -9f;
+            boosterDeltaRefPct = 0;
             meterWasPast = false;
             blastVisibleVisual = false;
             blastArmedVisual = false;
@@ -634,15 +638,71 @@ namespace CityBlast
             meter.gameObject.SetActive(true);
             float prevTarget = meterTargetPct;
             meterTargetPct = Mathf.Clamp01(pct);
-            bool boosterJump = activeGame != null && activeGame.phase == Game.Phase.Booster && (meterTargetPct - prevTarget) >= 0.005f;
+            int curInt = UI.PctInt(meterTargetPct);
+            bool inBooster = activeGame != null && activeGame.phase == Game.Phase.Booster;
+            if (!inBooster) boosterDeltaRefPct = curInt;
+            bool boosterJump = inBooster && (meterTargetPct - prevTarget) >= 0.005f;
             if (boosterJump || Mathf.Abs(meterTargetPct - meterShownPct) < 0.002f)
                 meterShownPct = meterTargetPct;
             ApplyMeterVisual(meterShownPct);
-            // U-201: instant tactile % readout pop when a booster strikes and shifts destruction %
-            if (boosterJump && !Save.D.rm && meterPct != null && Time.unscaledTime - meterBumpT >= 0.24f)
+            // U-201(b): instant tactile % readout pop + floating "+N%" rising into progress bar on booster strike
+            if (inBooster && meterPct != null)
             {
-                meterBumpT = Time.unscaledTime;
-                UI.Bump(meterPct.rectTransform, 1.24f, 0.22f);
+                if (boosterJump && !Save.D.rm && Time.unscaledTime - meterBumpT >= 0.24f)
+                {
+                    meterBumpT = Time.unscaledTime;
+                    UI.Bump(meterPct.rectTransform, 1.24f, 0.22f);
+                }
+                int gain = curInt - boosterDeltaRefPct;
+                if (gain >= 1 && Time.unscaledTime - boosterDeltaT >= 0.26f)
+                {
+                    boosterDeltaRefPct = curInt;
+                    boosterDeltaT = Time.unscaledTime;
+                    SpawnBoosterPctPop(gain);
+                }
+            }
+        }
+
+        // U-201(b): crisp "+N%" rising from just below the meter into the % readout on booster damage (0 leaks via fxLayers/fxCoros)
+        void SpawnBoosterPctPop(int gain)
+        {
+            if (meter == null || gain <= 0) return;
+            var pop = UI.Txt("boostPctPop", meter, "+" + gain + "%", 18, C.Hex("#FFF36B"), true, TextAnchor.MiddleCenter, C.Hex("#5E2200"), 2.8f);
+            pop.font = UI.bodyBold;
+            pop.raycastTarget = false;
+            var prt = pop.rectTransform;
+            UI.Place(prt, new Vector2(0.5f, 0.5f), new Vector2(0f, Save.D.rm ? -30f : -46f), new Vector2(96f, 28f));
+            fxLayers.Add(pop.gameObject);
+            var co = UI.Run(BoosterPctPopRun(pop, prt));
+            if (co != null) fxCoros.Add(co);
+        }
+
+        IEnumerator BoosterPctPopRun(UnityEngine.UI.Text pop, RectTransform prt)
+        {
+            if (pop == null || prt == null) yield break;
+            Color baseCol = pop.color;
+            if (Save.D.rm)
+            {
+                yield return new WaitForSecondsRealtime(0.45f);
+            }
+            else
+            {
+                yield return UI.Tween(0.56f, x =>
+                {
+                    if (pop == null || prt == null) return;
+                    float rise = UI.OutCubic(x);
+                    prt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-46f, 2f, rise));
+                    float sc = x < 0.22f ? Mathf.Lerp(0.70f, 1.18f, UI.OutCubic(x / 0.22f))
+                                         : Mathf.Lerp(1.18f, 0.92f, (x - 0.22f) / 0.78f);
+                    prt.localScale = Vector3.one * sc;
+                    float a = x < 0.68f ? 1f : Mathf.Clamp01(1f - (x - 0.68f) / 0.32f);
+                    pop.color = new Color(baseCol.r, baseCol.g, baseCol.b, a);
+                });
+            }
+            if (pop != null)
+            {
+                fxLayers.Remove(pop.gameObject);
+                Destroy(pop.gameObject);
             }
         }
 
@@ -674,7 +734,7 @@ namespace CityBlast
         {
             if (notch == null) return;
             UI.Bump(notch, 1.48f, 0.28f);
-            var halo = UI.Img("notchGlow", notch, "ui-glow-red-soft", new Color(0.45f, 1f, 0.62f, 0.95f));
+            var halo = UI.Img("notchGlow", notch, "ui-glow-round-soft", new Color(0.45f, 1f, 0.62f, 0.95f));
             halo.type = UnityEngine.UI.Image.Type.Simple; halo.raycastTarget = false;
             UI.Place(halo.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(44f, 44f));
             UI.Run(UI.Tween(0.42f, x =>
