@@ -902,57 +902,81 @@
   var CORE_WG = 0.15, bkD = MEMBERS.bk && MEMBERS.bk.density ? MEMBERS.bk.density : 1900;
   MEMBERS.g7uWgCore = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_WG, hide:true }); MATS.g7uWgCore = MATS.bk || MATS.concrete;
   MEMBERS.g7uWgHead = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { density:bkD*CORE_WG*2, hide:true }); MATS.g7uWgHead = MATS.bk || MATS.concrete;
+  // U-188 (Khai 22/12 22h, TestFlight 103: "only half a tower"): P.twin = g m builds the other half too, the same wedge turned 180 deg
+  // about the podium centre, its hypotenuse g m behind the first one's (a see-through slot between the two backs; the cornice and the
+  // back skin are thinner there). The podium grows to Lp = L + g/sqrt2 square so both noses sit on its corners (A at the camera, B at
+  // the back); both shafts are bonded to it (bg0), each crown is its own loose group (bg0 + 1, P.bgB). The diagonal core cells (half
+  // outside the hypotenuse in the single wedge) become a quarter-cell box in the cell's inner corner, so no hidden collider sits in
+  // the slot. The tower's centre of mass is now the podium centre (the single wedge
+  // sat forward of it: 1 TNT on the nose pier, or the houses' blasts, tipped it, U-141 L9).
+  // twin: both shafts keep the member keys g7uWgCore / g7uWgHead (Unity skins and debris key on those names: CityBackdrop.cs, Fx.cs) at
+  // TWIN_WG of the single wedge's density, set per build (only this builder uses them): 7 cell units a section (6 + 4 quarters) x 0.57 ~
+  // 4 = half the single wedge's 8, so the podium carries ~ the old load
+  var TWIN_WG = 0.57, WG0 = { g7uWgCore:MEMBERS.g7uWgCore.density, g7uWgHead:MEMBERS.g7uWgHead.density };
   V5_PARTS.g7uWedge = function(P){
     var n0 = blocks.length, n = P.n || 4, Lg = P.L || 11.6, cw = Lg/n, gh = P.gh || 6.0, ns = P.ns || 6, sh = P.sh || 5.0, hs = P.hs || 2, hh = P.hh || 4.5;
     var chp = P.chp || 8, pw = P.pw || 1.0, MT = api.mat("brick"), bg0 = P.bg0 || 141, i, j, k, f, cells = [];
-    for(i = 0; i < n; i++) for(j = 0; j < n; j++) if(i + j <= n - 1) cells.push([-(i + 0.5)*cw, -(j + 0.5)*cw, i, j]);
-    var base = addBlock(-Lg/2, -0.25, -Lg/2, Lg + 1.6, 0.5, Lg + 1.6, "base", {anchor:true}); kd(base, "box", K9.creamD, -Lg/2, 0.1, -Lg/2, Lg + 1.4, 0.2, Lg + 1.4);
+    var tw = P.twin || 0, Lp = tw ? Lg + tw/Math.SQRT2 : Lg;
+    Object.keys(WG0).forEach(function(k2){ MEMBERS[k2].density = WG0[k2]*(tw ? TWIN_WG : 1); });
+    for(i = 0; i < n; i++) for(j = 0; j < n; j++) if(i + j <= n - 1){
+      if(tw && i + j === n - 1) cells.push([-i*cw - cw/4, -j*cw - cw/4, i, j, 1]);   // twin: the diagonal cell's inner quarter
+      else cells.push([-(i + 0.5)*cw, -(j + 0.5)*cw, i, j, 0]); }
+    var base = addBlock(-Lp/2, -0.25, -Lp/2, Lp + 1.6, 0.5, Lp + 1.6, "base", {anchor:true}); kd(base, "box", K9.creamD, -Lp/2, 0.1, -Lp/2, Lp + 1.4, 0.2, Lp + 1.4);
     // the ground storey is a SQUARE podium (L x L, 3 x 3 brick piers, a hard deck per grid cell): its far pier row is a straight hinge, so
     // the tower falls along the axis. (A triangular ground storey tipped about its single far pier and swung diagonally: the top went
-    // back-right, the foot kicked forward onto the house in front.) The back half of its roof is a terrace with a parapet.
-    var g = H.boxSt({ y0:0, h:gh, hx:Lg/2, hz:Lg/2, cx:-Lg/2, cz:-Lg/2, nx:3, nz:3, pw:pw, mw:0.9, fl:0, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
+    // back-right, the foot kicked forward onto the house in front.) The back half of its roof is a terrace with a parapet (single wedge).
+    var g = H.boxSt({ y0:0, h:gh, hx:Lp/2, hz:Lp/2, cx:-Lp/2, cz:-Lp/2, nx:3, nz:3, pw:pw, mw:0.9, fl:0, MT:MT, deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
       split:[n, n], dk:0.5, tp:K9.cream, td:K9.creamD, tw:K9.cream });
     g.piers.forEach(function(p){ kd(p, "box", K9.creamD, p.spawn.x, 0.4, p.spawn.z, 2*p.half[0] + 0.4, 0.8, 2*p.half[2] + 0.4);
       for(var c = 0; c < 4; c++) kd(p, "ibox", K9.creamD, p.spawn.x, 1.4 + c*1.15, p.spawn.z, 2*p.half[0] + 0.12, 0.5, 2*p.half[2] + 0.12); });
     g.walls.forEach(function(w){ var L = 2*Math.max(w.half[0], w.half[2]), hgt = 2*w.half[1], front = w.a1face === "x+" || w.a1face === "z+";
-      if(front){ onF(w, "box", K9.creamD, 0, -hgt*0.05, L*0.78, hgt*0.62, 0.08); onF(w, "box", K9.glass, 0, -hgt*0.05, L*0.7, hgt*0.55, 0.1); }   // shop window
+      if(front || tw){ onF(w, "box", K9.creamD, 0, -hgt*0.05, L*0.78, hgt*0.62, 0.08); onF(w, "box", K9.glass, 0, -hgt*0.05, L*0.7, hgt*0.55, 0.1); }   // shop window
       onF(w, "box", K9.brickD, 0, hgt*0.38, L, 0.6, 0.12); });                                                                                    // fascia
     g.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4; var x = d.spawn.x, z = d.spawn.z, w = 2*d.half[0] + 0.03;
       kd(d, "box", K9.creamD, x, gh - 0.2, z, w, 0.4, w);
-      if(x + z < -Lg){ if(x < -Lg + cw) kd(d, "box", K9.cream, -Lg + 0.15, gh + 0.45, z, 0.3, 0.9, w); if(z < -Lg + cw) kd(d, "box", K9.cream, x, gh + 0.45, -Lg + 0.15, w, 0.9, 0.3); } });   // terrace parapet
-    // the shaft (bg0) and the crown (bg0 + 1): one hidden core column per cell and section
-    var y = gh, secs = [];
-    function section(y0, h, key, fl, col){ var cs = []; cells.forEach(function(c){ var q = mem(key, c[0], y0 + h/2, c[1], cw - 0.02, h - 0.02, cw - 0.02, fl, c[2], c[3], col);
-      q.hp = q.hp0 = q.hp*chp; cs.push(q); }); return cs; }
-    // the skin of one section (decor on the column under each piece): the two faces cell by cell, the hypotenuse as slanted slabs, the round nose
-    // (kq yaw +PI/4 turns a box's long x axis onto the hypotenuse direction (1, 0, -1): the line x + z = -L, from (0, -L) to (-L, 0))
-    var hyp = Math.PI/4, hl = cw*Math.SQRT2;
-    function skin(cs, y0, h, rows, crown){ var wall = crown ? K9.cream : K9.brick;
-      for(var t = 0; t < n; t++){ var u = -(t + 0.5)*cw, hX = H.near(cs, -cw/2, u), hZ = H.near(cs, u, -cw/2), hx = u, hz = -Lg - u, hH = H.near(cs, hx, hz);
-        kd(hX, "box", wall, 0.12, y0 + h/2, u, 0.24, h, cw + 0.01); kd(hZ, "box", wall, u, y0 + h/2, 0.12, cw + 0.01, h, 0.24);
-        kq(hH, "box", wall, hx - 0.08, y0 + h/2, hz - 0.08, hl + 0.05, h, 0.24, hyp);                                                     // the back (hypotenuse)
-        for(var r = 0; r < rows; r++){ var wy = y0 + (r + 0.55)*h/rows, lt = (t + r + Math.round(y0)) % 4 === 0, wh = crown ? h/rows*0.62 : h/rows*0.56;
-          kd(hX, "box", K9.cream, 0.26, wy, u, 0.06, wh + 0.3, cw*0.55 + 0.3); kd(hX, lt ? "lit" : "box", lt ? K9.lit : K9.glass, 0.3, wy, u, 0.06, wh, cw*0.55);
-          kd(hZ, "box", K9.cream, u, wy, 0.26, cw*0.55 + 0.3, wh + 0.3, 0.06); kd(hZ, lt ? "lit" : "box", lt ? K9.lit : K9.glass, u, wy, 0.3, cw*0.55, wh, 0.06);
-          if(crown){ kd(hX, "box", K9.cream, 0.28, wy + wh/2 + 0.35, u, 0.08, 0.4, cw*0.55 + 0.5); kd(hZ, "box", K9.cream, u, wy + wh/2 + 0.35, 0.28, cw*0.55 + 0.5, 0.4, 0.08); } }   // window heads
-        for(var b2 = 0; b2 < 2; b2++){ var by = y0 + (b2 ? h - 0.2 : 0.2);                                                                // cream string courses
-          kd(hX, "box", K9.cream, 0.2, by, u, 0.36, 0.4, cw + 0.02); kd(hZ, "box", K9.cream, u, by, 0.2, cw + 0.02, 0.4, 0.36); } }
-      kd(H.near(cs, -cw/2, -cw/2), "icyl", crown ? K9.cream : K9.creamD, -0.35, y0 + h/2, -0.35, 1.6, h, 1.6); }                          // the rounded nose
-    for(k = 0; k < ns; k++){ var cs = section(y, sh, "g7uWgCore", 1 + k, K9.brick); secs.push(cs); skin(cs, y, sh, 2, false); y += sh; }
-    bgSet(n0, bg0);
-    var n1 = blocks.length, crown = [];
-    for(k = 0; k < hs; k++){ var cc = section(y, hh, "g7uWgHead", 1 + ns + k, K9.cream); crown.push(cc); skin(cc, y, hh, 1, true); y += hh; }
-    // the cornice (overhangs the two faces and the back), a grey attic, the green dome over the nose, a flagpole
-    var top = crown[crown.length - 1], hT = function(x, z){ return H.near(top, x, z); };
-    kd(hT(-cw/2, -Lg/2), "box", K9.creamD, 0.45, y + 0.3, -Lg/2 + 0.2, 0.9, 0.6, Lg + 1.2); kd(hT(-Lg/2, -cw/2), "box", K9.creamD, -Lg/2 + 0.2, y + 0.3, 0.45, Lg + 1.2, 0.6, 0.9);
-    kq(hT(-Lg/2, -Lg/2), "box", K9.creamD, -Lg/2 - 0.3, y + 0.3, -Lg/2 - 0.3, Lg*Math.SQRT2 + 1.2, 0.6, 0.9, hyp);
-    for(var a = 1; a < n - 1; a++){ var u2 = -(a + 0.5)*cw; kd(hT(u2, -cw/2), "box", K9.roof, u2 + 0.3, y + 1.2, -cw/2 - 0.4, cw*0.9, 1.6, cw*0.8);
-      kd(hT(-cw/2, u2), "box", K9.roof, -cw/2 - 0.4, y + 1.2, u2 + 0.3, cw*0.8, 1.6, cw*0.9); }
-    var dn = hT(-cw/2, -cw/2);
-    kd(dn, "icyl", K9.cream, -1.1, y + 1.2, -1.1, 3.0, 1.8, 3.0); kd(dn, "sph", K9.dome, -1.1, y + 2.1, -1.1, 3.2, 3.2, 3.2); kd(dn, "icyl", K9.domeD, -1.1, y + 2.15, -1.1, 3.3, 0.25, 3.3);
-    kd(dn, "box", K9.domeD, -1.1, y + 4.0, -1.1, 0.12, 1.6, 0.12); kd(dn, "box", 0xC8372D, -0.45, y + 4.4, -1.1, 1.2, 0.7, 0.06);
-    bgSet(n1, bg0 + 1);
-    return { w:Lg + 2, d:Lg + 2 };
+      if(!tw && x + z < -Lg){ if(x < -Lg + cw) kd(d, "box", K9.cream, -Lg + 0.15, gh + 0.45, z, 0.3, 0.9, w); if(z < -Lg + cw) kd(d, "box", K9.cream, x, gh + 0.45, -Lg + 0.15, w, 0.9, 0.3); } });   // terrace parapet
+    // the shaft (bg0) and the crown (bg0 + 1): one hidden core column per cell and section. One half = half(m): m 0 = the wedge at the
+    // camera (nose at the origin), m 1 = the back one (every x, z through R: the point mirror about the podium centre; sizes and the
+    // PI/4 yaw of the back slabs stay the same under a 180 deg turn).
+    var hyp = Math.PI/4, hl = cw*Math.SQRT2, hb = tw ? 0.04 : 0.08, cb = tw ? 0.1 : 0.3, cd = tw ? 0.5 : 0.9;   // back skin / cornice: offset, depth
+    function half(m, bgC){
+      var R = function(v){ return m ? -Lp - v : v; }, nr = function(cs, x, z){ return H.near(cs, R(x), R(z)); };
+      var D = function(h, g2, c, x, y2, z, sx, sy, sz){ kd(h, g2, c, R(x), y2, R(z), sx, sy, sz); };
+      var y = gh, nS = blocks.length;
+      function section(y0, h, key, fl, col){ var cs = []; cells.forEach(function(c){ var e = c[4] ? cw/2 : cw;
+        var q = mem(key, R(c[0]), y0 + h/2, R(c[1]), e - 0.02, h - 0.02, e - 0.02, fl, c[2], c[3], col);
+        q.hp = q.hp0 = q.hp*chp; cs.push(q); }); return cs; }
+      // the skin of one section (decor on the column under each piece): the two faces cell by cell, the hypotenuse as slanted slabs, the round nose
+      // (kq yaw +PI/4 turns a box's long x axis onto the hypotenuse direction (1, 0, -1): the line x + z = -L, from (0, -L) to (-L, 0))
+      function skin(cs, y0, h, rows, crown){ var wall = crown ? K9.cream : K9.brick;
+        for(var t = 0; t < n; t++){ var u = -(t + 0.5)*cw, hX = nr(cs, -cw/2, u), hZ = nr(cs, u, -cw/2), hx = u, hz = -Lg - u, hH = nr(cs, hx, hz);
+          D(hX, "box", wall, 0.12, y0 + h/2, u, 0.24, h, cw + 0.01); D(hZ, "box", wall, u, y0 + h/2, 0.12, cw + 0.01, h, 0.24);
+          kq(hH, "box", wall, R(hx - hb), y0 + h/2, R(hz - hb), hl + 0.05, h, 0.24, hyp);                                               // the back (hypotenuse)
+          for(var r = 0; r < rows; r++){ var wy = y0 + (r + 0.55)*h/rows, lt = (t + r + Math.round(y0) + 2*m) % 4 === 0, wh = crown ? h/rows*0.62 : h/rows*0.56;
+            D(hX, "box", K9.cream, 0.26, wy, u, 0.06, wh + 0.3, cw*0.55 + 0.3); D(hX, lt ? "lit" : "box", lt ? K9.lit : K9.glass, 0.3, wy, u, 0.06, wh, cw*0.55);
+            D(hZ, "box", K9.cream, u, wy, 0.26, cw*0.55 + 0.3, wh + 0.3, 0.06); D(hZ, lt ? "lit" : "box", lt ? K9.lit : K9.glass, u, wy, 0.3, cw*0.55, wh, 0.06);
+            if(crown){ D(hX, "box", K9.cream, 0.28, wy + wh/2 + 0.35, u, 0.08, 0.4, cw*0.55 + 0.5); D(hZ, "box", K9.cream, u, wy + wh/2 + 0.35, 0.28, cw*0.55 + 0.5, 0.4, 0.08); } }   // window heads
+          for(var b2 = 0; b2 < 2; b2++){ var by = y0 + (b2 ? h - 0.2 : 0.2);                                                              // cream string courses
+            D(hX, "box", K9.cream, 0.2, by, u, 0.36, 0.4, cw + 0.02); D(hZ, "box", K9.cream, u, by, 0.2, cw + 0.02, 0.4, 0.36); } }
+        D(nr(cs, -cw/2, -cw/2), "icyl", crown ? K9.cream : K9.creamD, -0.35, y0 + h/2, -0.35, 1.6, h, 1.6); }                        // the rounded nose
+      for(k = 0; k < ns; k++){ var cs = section(y, sh, "g7uWgCore", 1 + k, K9.brick); skin(cs, y, sh, 2, false); y += sh; }
+      bgSet(m ? nS : n0, bg0);
+      var n1 = blocks.length, crown = [];
+      for(k = 0; k < hs; k++){ var cc = section(y, hh, "g7uWgHead", 1 + ns + k, K9.cream); crown.push(cc); skin(cc, y, hh, 1, true); y += hh; }
+      // the cornice (overhangs the two faces and the back), a grey attic, the green dome over the nose, a flagpole
+      var top = crown[crown.length - 1], hT = function(x, z){ return nr(top, x, z); };
+      D(hT(-cw/2, -Lg/2), "box", K9.creamD, 0.45, y + 0.3, -Lg/2 + 0.2, 0.9, 0.6, Lg + 1.2); D(hT(-Lg/2, -cw/2), "box", K9.creamD, -Lg/2 + 0.2, y + 0.3, 0.45, Lg + 1.2, 0.6, 0.9);
+      kq(hT(-Lg/2, -Lg/2), "box", K9.creamD, R(-Lg/2 - cb), y + 0.3, R(-Lg/2 - cb), Lg*Math.SQRT2 + 1.2, 0.6, cd, hyp);
+      for(var a = 1; a < n - 1; a++){ var u2 = -(a + 0.5)*cw; D(hT(u2, -cw/2), "box", K9.roof, u2 + 0.3, y + 1.2, -cw/2 - 0.4, cw*0.9, 1.6, cw*0.8);
+        D(hT(-cw/2, u2), "box", K9.roof, -cw/2 - 0.4, y + 1.2, u2 + 0.3, cw*0.8, 1.6, cw*0.9); }
+      var dn = hT(-cw/2, -cw/2);
+      D(dn, "icyl", K9.cream, -1.1, y + 1.2, -1.1, 3.0, 1.8, 3.0); D(dn, "sph", K9.dome, -1.1, y + 2.1, -1.1, 3.2, 3.2, 3.2); D(dn, "icyl", K9.domeD, -1.1, y + 2.15, -1.1, 3.3, 0.25, 3.3);
+      D(dn, "box", K9.domeD, -1.1, y + 4.0, -1.1, 0.12, 1.6, 0.12); D(dn, "box", 0xC8372D, -0.45, y + 4.4, -1.1, 1.2, 0.7, 0.06);
+      bgSet(n1, bgC);
+    }
+    half(0, bg0 + 1);
+    if(tw) half(1, P.bgB || bg0 + 4);
+    return { w:Lp + 2, d:Lp + 2 };
   };
 
   // ==================================================================================================================
