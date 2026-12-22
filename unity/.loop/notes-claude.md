@@ -2587,3 +2587,19 @@
 4. `python3 -I unity/tools/m6gate.py` exit 0. Bảng S/T L1–36 (xong-khi U-216) nếu còn thời gian.
 - Handoff cho Gemini: nói rõ S v3 chạy toà một mình + lý do (cái thang) + WRONGSIDE chặt hơn (lean10), để bên chấm không đọc theo v2.
 - Lượt PREP sau: L38 (a) chồng TNT mặt thép, L37 lỗ "1 TNT 5/6 cao", L40 (cần U-99c), L41 tiếp WIP.
+
+## 2026-12-23 PREP (154): U-208 L26/L30 toà trượt ngang khi mất trụ một bên (M0, ngoại lệ khoá L1–36)
+- Đầu lượt: WIP chưa commit (levels.js 03:41, PREP 154 lần trước bị ngắt) = L41: T đổi g7uClockSpire → g7uBrickHouse 8 tầng, bỏ S1/S2 → commit WIP. STATE `commit_awaiting_verdict: none` → gộp `cg-good-20261223-033010-27824-21039` (xung đột QUEUE dòng U-200: giữ bản wt, có thêm ghi chú art P2 + UX vòng 10).
+- Chọn U-208 (QUEUE: "sau U-203, trước U-188", U-188 "trước U-200"; U-203 đã build chờ chấm).
+- **Gốc:** `Sim.Go` (luật tip v15, như web) lúc 0.2 s cộng `+shove` m/s theo hướng đổ vào MỌI sàn (`decks`); với `shoveAll` (Unity-only, L17/L19/L20/L22/L26/L28/L30 …) decks = cả toà trên tầng trệt. Vận tốc đều cho cả khối = tịnh tiến thuần → toà trượt trên nền/trụ thay vì xoay. L26 H shove 8, L30 T1/T2 shove **20**. Khớp bảng S v4: SLIDE L1 L2 L16 L17 L19 L26 L28 (footSlideAt10 L26 6.8, L28 5.5, L19 7.1). Với decks-only (toà phụ shove 1.5), sàn bị kéo trượt khỏi toà → căng bond.
+- **Đổi (`Sim.cs`, hàm mới `Shove(G)`):** `shoveMode = 1` (static, chỉnh qua MCP): cùng động lượng ngang như cũ (Σ khối sàn × shove) nhưng trao dưới dạng **xoay cứng cả toà** (mọi khối cùng bid, trừ trụ, tâm ≥ đỉnh trụ − 0.5 m) quanh **bản lề = mép xa của tầng trệt (−dir) ở cao độ đỉnh trụ**: v += ω × (P − bản lề), angularVelocity += ω; ω = shove·Σm_sàn / Σ(m·h), trần `shoveWMax = 1` rad/s. Tính offline từ JSON: ω L26 H 0.35, L30 T 0.85, L19/L20 T 0.33, đa số toà phụ 0.15–0.4; L28 W 7.5 → trần 1. `shoveMode = 0` = hành vi cũ (A/B). `Sim.shoveLog` ghi lần xoay cuối "bid w hc n mDeck".
+- KHÔNG đổi JSON/levels.js. Đổi chung vật lý → ảnh hưởng mọi màn có luật tip (L1–L39).
+### Kế hoạch kiểm (lượt build) — theo thứ tự
+1. refresh_unity(force) + compile sạch (C# 6), Console 0 lỗi.
+2. **L26 trước/sau** (cùng cách đặt bom Khai mô tả: nhiều TNT vào 2 trụ cùng một bên của H): chạy `Sim.shoveMode=0` rồi `=1`, chụp 3–4 khung (0.5/1/2/4 s) hoặc GIF. Đạt: mode 1 toà gãy và đổ nghiêng về phía mất trụ, chân không trượt nguyên khối (đo dịch ngang tâm chân thân trên < 1.5 m lúc nghiêng 10°). Đọc `Sim.shoveLog`. **L30** T1/T2 như vậy.
+3. `m6phys` S v4 mode 1: `1:S 2:S 16:S 17:S 19:S 26:S 28:S 29:S 30:S 21:S 4:S 9:S 33:S` — so bảng `build-20261223-0330` §3b: kỳ vọng SLIDE giảm (L26/L28/L19/L16 hết SLIDE). Ghi bảng cũ/mới.
+4. Nếu toà đổ quá chậm/yếu ở mode 1 (đứng lại trên bản lề, % tụt): thử `shoveWMax` 1.5 hoặc nhân ω (đổi trong code thành knob `shoveRotK`), KHÔNG quay về tịnh tiến. Nếu đổ ngược/không đổ ở toà phụ decks-only: ghi bid + ω.
+5. Hồi quy (luật 10–3–1, sửa vật lý = sửa kết cấu → 3 lượt): L1–L5 bot/lời giải 3 lượt/màn còn thắng đợt 1 (phê); L26 chơi mù 10 lượt 3 vai (mục tiêu ≥ 7/10, đang 3/10); L30 + L4 L9 L21 L33 3 lượt mỗi màn; L37–L39 lời giải 1 lượt. Màn nào tụt rõ → ghi, đề xuất trong report (L1–36 không sửa JSON; chỉnh ω/shove chung trước).
+6. `python3 -I unity/tools/m6gate.py` exit 0.
+- Handoff cho Gemini: nói rõ đây là đổi vật lý chung (cú xô tip = xoay quanh bản lề, không tịnh tiến), A/B bằng `Sim.shoveMode`.
+- Lượt PREP sau: U-188 (L9 hai nửa), rồi U-200 tiếp (L41 WIP: sửa chú thích/pattern sau khi bỏ S1/S2, build web + JSON).
