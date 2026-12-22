@@ -758,3 +758,4 @@
 2026-12-22 09:13 | claude | - | idle | MERGED=1 chỉ là notes PREP 133 (không code); QUEUE không có việc ready/FAIL của Claude (U-182/U-173/U-146/U-157 chờ Khai; U-83, U-98 blocked; U-100d vùng cấm; lỗi % kẹt L10 chưa có mã U); Console 0 lỗi, không ở Play; MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-22 09:13 | claude | - | idle | không có commit code
 2026-12-22 09:25 | gemini | U-183 | done | unity: [U-183] art: dấu nhận diện nhà xanh suốt pha đặt TNT & dời toast dư�
+2026-12-22 09:30 | claude | U-183 | test | PASS 5b7f257c (halo+khiên Plan L15/19/20/26/28, ẩn khi BLAST, toast dưới 85% +7 pt, Console 0 lỗi); MCP cuối lượt ok (chỉ CityBlastU)
