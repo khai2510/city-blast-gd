@@ -1,3 +1,14 @@
+# notes-gemini — bổ sung PREP 2026-12-23 02:12 (`wt-gemini`, nâng trọn gói lên **`3/3` mã U = trần 3**: `U-200` + `U-204` + **`U-201(b)`** UX vòng 10 số `"+N%"` bay lên thanh `%` & `notchGlow` tròn mềm trong `Hud.cs`; Roslyn `SCRIPTS TYPECHECK OK` `0` lỗi/`0` warning, `gate0.py all = 32/32 ĐẠT`, `0` `.meta` mới, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## Bổ sung thứ 3 (`U-201(b)` — phần nhìn `Hud.cs`, `0` đổi gameplay/logic)
+- **Số `"+N%"` bay lên thanh tiến độ khi Booster gây hư hại (`Hud.Meter` / `SpawnBoosterPctPop` / `BoosterPctPopRun`):**
+  - Theo dõi `boosterDeltaRefPct` (đồng bộ theo `UI.PctInt(pct)` khi `phase != Game.Phase.Booster` và reset trong `Build()`); khi đang ở `Game.Phase.Booster` và `%` tăng `≥ 1` (tiết chế `≥ 0.26 s`/lần chống lặp chữ), sinh nhãn `"+N%"` vàng-trắng viền đậm (`18 pt`, `raycastTarget = false`) ngay dưới thanh `meter`, bay mượt từ `y = -46 → +2` vào đúng chữ `%` trong `0.56 s` (bật `Save.D.rm` thì đứng yên `0.45 s` không dịch chuyển rồi tự huỷ).
+  - Đăng ký đầy đủ vào `fxLayers` & `fxCoros` để `ClearFx()` / `Teardown()` dọn sạch `0` rò rỉ khi thoát màn giữa cú vung.
+- **Đổi `notchGlow` (vòng loé mốc `85%`, `Hud.cs:677`) sang `"ui-glow-round-soft"`** thay cho `"ui-glow-red-soft"` để quầng sáng xanh lá khi vượt mốc `85%` tròn mềm, hết cạnh hộp.
+- **Kiểm chứng ở lượt `GO ROLE=build` kế tiếp (bổ sung mục 2b):** bật Wrecking Ball (`L09`/`L20`) & Sky Strike (`L20`), chụp khung lúc booster vừa chạm (`t = 0.08–0.35 s`) xác nhận chữ `"+N%"` bay rõ vào thanh `%` (cả `rm=false` & `rm=true` tĩnh sạch), thoát màn giữa cú vung `fxLayers = 0`, rồi cập nhật `QUEUE.md` (`U-200`, `U-204`, `U-201`) & `handoff.md`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-23 02:08 (`wt-gemini`, đã đồng bộ fast-forward `cg-good-20261223-015648-27824-21956` `03708809`, chuẩn bị **`2/3` mã U ≤ trần 3**: **`U-200`** trọn bộ bản vẽ kiến trúc P2 + `2-ART.md` cho `U37 Office Row` & `U38 Braced Tower` (`gate0.py all = 32/32 ĐẠT`, mọi PNG `118–431 KB ≤ 1 MB`, tuân thủ `U-211` & toạ độ `U38 v2 §9`) + **`U-204`** tinh chỉnh UX vòng 10 #4 & #12 trong `Overlays.cs`; Roslyn `SCRIPTS TYPECHECK OK` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`, `0` Unity MCP)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
