@@ -231,10 +231,12 @@
     return st;
   }
   // a gable roof (members): slabs stacked to a ridge along z (alongZ) or x; the sloped shingle planes + eave trim are decor
-  function gable(y, w, d, h, n, alongZ, fl, col, colD, key){
+  // bare (U-206): members only, no shingle planes / eave / ridge decor (the caller draws its own roof on them)
+  function gable(y, w, d, h, n, alongZ, fl, col, colD, key, bare){
     var out = [], y0 = y, lw = alongZ ? w : d, ll = alongZ ? d : w, dh = h/n;
     for(var k = 0; k < n; k++){ var f = 1 - k/n, a = Math.max(0.8, lw*f), b = ll - 0.2*k;
       out.push(mem(key || "g7uShin", 0, y + dh/2, 0, alongZ ? a : b, dh, alongZ ? b : a, fl, null, null, colD)); y += dh; }
+    if(bare){ out.top = y; return out; }
     var sl = Math.atan2(h, lw/2), plen = Math.hypot(h, lw/2) + 0.5;
     [-1, 1].forEach(function(s){ var host = out[Math.min(1, n - 1)];
       if(alongZ) kq(host, "box", col, s*lw/4, y0 + h/2 + 0.12, 0, plen, 0.24, ll + 0.6, 0, 0, -s*sl);
@@ -504,6 +506,51 @@
   // U-83 L19 (warehouses, P.brittle): the same brick with shatter 3.5 (8): a crushed house breaks into many flying pieces (frags)
   MEMBERS.g7uGwPier = Object.assign({}, MEMBERS.bk || MEMBERS.wwall, { shatter:3.5 }); MATS.g7uGwPier = MATS.bk || MATS.concrete;
   MEMBERS.g7uGwWall = Object.assign({}, MEMBERS.bkw || MEMBERS.bk || MEMBERS.wwall, { shatter:3.5 }); MATS.g7uGwWall = MATS.bkw || MATS.bk || MATS.concrete;
+  // U-206 (Khai 22/12 22h, L12 Tiered Pagoda): P.pg = the house dressed as a small pagoda-style hall to match the pagoda P (same
+  // palette as K12): red lacquer posts over the piers, latticed timber doors / windows on the walls, a skirt roof + balcony rail
+  // between the storeys, and a two-tier curved tiled roof on top. DECOR ONLY: the members are the same as the plain house (same
+  // boxSt storeys, the same 4 gable slabs with the same size / density / floor), only the gable slabs are hidden (g7uShinPg = g7uShin
+  // + hide) so the stepped slabs do not show under the curved roof. Mass, bonds, hp, layout: unchanged (difficulty unchanged).
+  var KPG = { wall:0xEAE2D0, post:0x9A2E24, postD:0x6E1F1A, roof:0xA6342C, roofD:0x7E2620, wood:0x8C532B, woodD:0x5C3A22, shade:0x3A2A22,
+    stone:0xBDB5A6, gold:0xC49A3E };
+  MEMBERS.g7uShinPg = Object.assign({}, MEMBERS.g7uShin, { hide:true }); MATS.g7uShinPg = MATS.g7uShin;
+  // one storey of a P.pg house (st = its boxSt record, bottom at y, fh high); skirt = a skirt roof + rail on its top (not the top storey)
+  function pgStorey(st, f, y, fh, hx, hz, skirt){
+    st.piers.forEach(function(q){ var sx = 2*q.half[0], sz = 2*q.half[2];
+      kd(q, "box", KPG.post, q.spawn.x, y + fh/2, q.spawn.z, sx + 0.14, fh - 0.06, sz + 0.14);                                   // red lacquer post
+      if(f === 0) kd(q, "box", KPG.stone, q.spawn.x, 0.35, q.spawn.z, sx + 0.4, 0.7, sz + 0.4);                                  // stone plinth
+      kd(q, "box", KPG.woodD, q.spawn.x, y + fh - 0.7, q.spawn.z, sx + 0.3, 0.4, sz + 0.3); });                                  // bracket block
+    st.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), door = f === 0 && w.a1face === "z+";
+      var dw = Math.min(L*0.6, door ? 2.2 : 1.8), dh = hgt*(door ? 0.62 : 0.42), dv = door ? -hgt*0.17 : hgt*0.06;
+      onF(w, "box", KPG.woodD, 0, dv, dw + 0.3, dh + 0.3, 0.08);                                                                   // frame
+      onF(w, "box", door ? KPG.shade : KPG.wood, 0, dv, dw, dh, 0.1);
+      for(var b = -2; b <= 2; b++) onF(w, "ibox", KPG.woodD, b*dw*0.2, dv, 0.06, dh, 0.14);                                       // lattice
+      onF(w, "box", KPG.woodD, 0, dv, dw, 0.06, 0.14);
+      onF(w, "box", KPG.woodD, 0, hgt*0.42, L, 0.3, 0.12);                                                                        // head beam
+      onF(w, "box", KPG.stone, 0, -hgt*0.46, L, 0.24, 0.1); });                                                                   // sill
+    if(!skirt) return;
+    var hs = st.decks.length ? st.decks : st.piers;
+    roofC(hs, 0, 0, y + fh - 0.3, hx, hz, 0.9, 0.8, KPG.roof, KPG.roofD);                                                         // skirt roof
+    railRect(hs, 0, 0, y + fh + 0.5, hx + 0.3, hz + 0.3, 0.9, KPG.woodD);                                                         // balcony rail
+  }
+  // the roof of a P.pg house on its hidden gable slabs r (r[0] lowest, the top of the walls at y): a wide curved lower roof, a small
+  // plastered clerestory with red corner posts, a curved upper roof with a ridge, upturned ridge ends and gold finials
+  function pgRoof(r, y, hx, hz){
+    var n = r.length, r1 = r[Math.min(1, n - 1)], r2 = r[Math.min(2, n - 1)], rt = r[n - 1], lx = hx - 0.5, lz = hz*0.36, cx = hx - 0.5, cz = hz*0.7;
+    kd(r[0], "box", KPG.roofD, 0, y + 0.12, 0, 2*hx + 0.2, 0.24, 2*hz + 0.2);
+    roofC([r[0]], 0, 0, y, hx, hz, 1.2, 1.3, KPG.roof, KPG.roofD);                                                               // lower roof
+    kd(r1, "box", KPG.wall, 0, y + 2.0, 0, 2*cx, 2.0, 2*cz);                                                                     // clerestory
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(r1, "icyl", KPG.post, q[0]*cx, y + 2.0, q[1]*cz, 0.4, 2.0, 0.4); });
+    [1, -1].forEach(function(s){ kd(r1, "box", KPG.shade, 0, y + 2.0, s*(cz + 0.03), 2*cx - 1.6, 0.8, 0.06);
+      for(var b = -4; b <= 4; b++) kd(r1, "ibox", KPG.woodD, b*(cx - 0.8)/4.5, y + 2.0, s*(cz + 0.07), 0.08, 0.8, 0.05); });
+    kd(r2, "box", KPG.roofD, 0, y + 3.15, 0, 2*lx + 0.2, 0.3, 2*lz + 0.2);
+    roofC([r2], 0, 0, y + 3.0, lx, lz, 0.9, 1.1, KPG.roof, KPG.roofD);                                                            // upper roof
+    kd(rt, "box", KPG.roof, 0, y + 4.15, 0, 2*lx - 0.4, 0.5, 2*lz);                                                              // ridge
+    kd(rt, "box", KPG.roofD, 0, y + 4.45, 0, 2*lx - 0.2, 0.14, 0.5);
+    [1, -1].forEach(function(s){ bar(rt, KPG.roofD, s*(lx - 1.0), y + 4.3, 0, s*(lx - 0.1), y + 4.95, 0, 0.3);                    // upturned ends
+      kd(rt, "sph", KPG.gold, s*(lx - 0.1), y + 5.05, 0, 0.36, 0.36, 0.36); });
+    kd(rt, "icyl", KPG.gold, 0, y + 4.75, 0, 0.5, 0.3, 0.5); kd(rt, "sph", KPG.gold, 0, y + 5.1, 0, 0.5, 0.5, 0.5);
+  }
   V5_PARTS.g7uBrickHouse = function(P){
     var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0, fh = P.fh || 5.0, ns = P.ns || 2;
     addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
@@ -515,6 +562,7 @@
       if(P.bell && f === 0 && st.decks.length){ var dk0 = st.decks[0];
         kd(dk0, "icyl", 0x5C3A22, 0, y + fh - 0.9, 0, 0.3, 1.0, 0.3); kd(dk0, "cone", 0x8C6A30, 0, y + fh - 2.2, 0, 2.0, 2.0, 2.0);
         kd(dk0, "icyl", 0xC49A3E, 0, y + fh - 3.25, 0, 2.2, 0.2, 2.2); }
+      if(P.pg){ pgStorey(st, f, y, fh, hx, hz, f < ns - 1); sts.push(st); y += fh; continue; }   // U-206 L12: a pagoda-style hall (decor only)
       var nq = Math.max(4, Math.round(fh/1.25));
       if(P.glz){ glzF(st, P); sts.push(st); y += fh; continue; }   // U-83 L27: a glass hall (concrete frame, glass panes, decor)
       st.piers.forEach(function(q){ for(var c = 0; c < nq; c++) kd(q, "ibox", K4.stone, q.spawn.x, y + 0.6 + c*(fh - 0.2)/nq, q.spawn.z, 2*q.half[0] + 0.1, 0.5, 2*q.half[2] + 0.1); });   // stone quoins
@@ -543,6 +591,9 @@
       drums(P);
       if(P.cont) contStack(td, y, P);   // U-83 L26 (container warehouses K1 / K2): stacked containers instead of the plant boxes
       else if(!P.wtk){ kd(H.near(td, -hx*0.4, -hz*0.3), "box", 0x9CA3AF, -hx*0.4, y + 0.9, -hz*0.3, 2.2, 1.2, 1.6); kd(H.near(td, hx*0.35, -hz*0.4), "box", 0x9CA3AF, hx*0.35, y + 0.7, -hz*0.4, 1.4, 0.8, 1.4); }
+      if(P.bg) bgSet(n0, P.bg);
+      return { w:2*hx + 2, d:2*hz + 2 }; }
+    if(P.pg){ var rp = gable(y, 2*hx, 2*hz, P.rh || 5.0, 4, false, 2, KPG.roof, KPG.roofD, "g7uShinPg", true); pgRoof(rp, y, hx, hz);
       if(P.bg) bgSet(n0, P.bg);
       return { w:2*hx + 2, d:2*hz + 2 }; }
     var r = gable(y, 2*hx, 2*hz, P.rh || 5.0, 4, !!P.nave, 2, P.rc || K4.roof, P.rcD || K4.roofD);   // the members stop at the walls (pad corner <= 17.7 m); the shingle planes overhang as decor

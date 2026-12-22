@@ -412,7 +412,7 @@ const U11 = {
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['C'], wrong: ['P', 'Q', 'R'], other: true, occInfo: 'L11: only the back x+ pier of the tower can sit behind house P; the lesson piers (front, mid) show' }
 };
-// U-83 L12 Tiered Pagoda (spec unity/levels-gd/U12, PA1; normal level, 24 TNT). A five-tier pagoda P with a heavy roof on every tier,
+// U-83 L12 Tiered Pagoda (spec unity/levels-gd/U12, PA1; normal level, 24 TNT). U-206 (Khai 22/12): H and B dressed as pagoda-style halls (pg: decor only, members unchanged). A five-tier pagoda P with a heavy roof on every tier,
 // a shrine hall H on its +x side and a bell pavilion B on its +z side: four TNT on the x+ mid pier drop it +x onto H, on the z+ mid pier
 // +z onto B; the other building takes its own TNT (wave 2 for a player). Layout moved from the spec table so that the x+ mid pier's
 // line of sight to the 45° camera clears H: P at z -5 (spec -7), H set back to z -6.5 (its z+ face -2 is 2.5 m behind the ray from the
@@ -428,8 +428,8 @@ const U12 = {
   pattern: 'ground, brick + timber, many bombs, normal: a five-tier pagoda with heavy curved roofs between a shrine hall and a bell pavilion; four TNT on the mid pier of one face and it falls that way onto the building on that side',
   parts: [
     { id: 'P', kind: 'g7uPagoda', x: -6, z: -5, hx: 4.5, hz: 5.0, bg0: 171 },
-    { id: 'H', kind: 'g7uBrickHouse', x: 8, z: -6.5, hx: 5.0, hz: 4.5, fh: 5.0, ns: 2, bg: 175, tw: 0xEAE2D0, rc: 0xA6342C, rcD: 0x7E2620 },
-    { id: 'B', kind: 'g7uBrickHouse', x: -6, z: 9, hx: 3.5, hz: 4.0, fh: 5.0, ns: 2, bg: 176, open: 1, bell: 1, rc: 0xA6342C, rcD: 0x7E2620 }
+    { id: 'H', kind: 'g7uBrickHouse', x: 8, z: -6.5, hx: 5.0, hz: 4.5, fh: 5.0, ns: 2, bg: 175, pg: 1, tw: 0xEAE2D0, rc: 0xA6342C, rcD: 0x7E2620 },
+    { id: 'B', kind: 'g7uBrickHouse', x: -6, z: 9, hx: 3.5, hz: 4.0, fh: 5.0, ns: 2, bg: 176, pg: 1, open: 1, bell: 1, tw: 0xEAE2D0, rc: 0xA6342C, rcD: 0x7E2620 }
   ],
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Not yet. Pick a side and drop the tower!',
