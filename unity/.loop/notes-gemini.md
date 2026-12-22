@@ -1,3 +1,31 @@
+# notes-gemini — PREP 2026-12-23 03:20 (`wt-gemini`, đã fast-forward `cg-good-20261223-030537-27824-25701` `f5a850a8`, chuẩn bị **`3/3` mã U phần nhìn ≤ trần 3**: **`U-139`** canh giữa tiêu đề `"OOPS!"` trên dải đỏ + **`U-196`** đồng nhất nút thiếu xu Shop & `GetMore` kiểu xanh-thép dịu + **`U-204`** gắn `Hud.FlyCoin` vào `Hud.root` hết xu lẻ đè chữ `CLEARED!` ở `0.3 s`; Roslyn `SCRIPTS TYPECHECK OK (25 files)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261223-030537-27824-25701` (`f5a850a8` — `cd466982` đã PASS). Đã `git merge --ff-only cg-good-20261223-030537-27824-25701` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp khi Claude đang dựng `45c154df` / `U39`).
+- Chủ động để hồ sơ bản vẽ `U39 Block Party` (`U-200`) sang sau khi `45c154df` có `U39/1-GD-SPEC.md` đạt `cg-good` (tránh `gate0.py all` báo thiếu `1-GD-SPEC.md` nếu build của Claude bị revert, và khớp ghi chú trong `U39/1-GD-SPEC.md`).
+- Chỉ sửa phần nhìn trong 3 tệp `SHARED` (`Overlays.cs`, `Screens.cs`, `Hud.cs`), `0` đổi logic/economy/giá/tên node/callback, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`/`DAILY.md` → `0` xung đột tài liệu.
+
+## 2. Chi tiết 3 việc phần nhìn đã chuẩn bị trong `wt-gemini` (`3/3` mã U)
+1. **`U-139` (UX vòng 8 & 9 — `Overlays.cs:1523`):**
+   - Bỏ độ lệch phải cũ `new Vector2(38f, 1f)` trên chữ `"OOPS!"` (dư từ bố cục cũ; trong Bố cục B tranh nhà xanh nứt nằm dưới dải đỏ khiến `"OOPS!"` lệch phải ~60 px ở `uxtour/16-oops.jpg`) → canh giữa `new Vector2(0f, 1f)` khớp với `"So Close!"` / `"Not Quite!"`, giữ nguyên độ nghiêng `-2.5°` và màu chữ vàng `#FFE44D`.
+2. **`U-196` (UX vòng 9 — `Screens.cs:2197,2284` & `Overlays.cs:2503`):**
+   - Trước: ở `uxtour/21-shop-middle.jpg` (ví `700`), `Booster Bundle 950` thành nút nâu vàng (`ui-btn-gold-rect` giảm sáng) còn `Wrecking Ball 900` / `Safety Net 750` vẫn xanh lá sáng (`ui-btn-green-rect` × `0.76,0.80,0.85`) dễ nhầm với nút mua được ngay (`$7.99`).
+   - Sau: khi `!afford`, cả `Booster Bundle`, 3 dòng `Boosters` trong Shop, và nút mua xu của `Overlays.GetMore` đều dùng **chung một kiểu nút thiếu xu**: sprite `"ui-btn-teal-rect"` (cùng kích thước `720×248` & 9-slice `64,64,64,64` như `ui-btn-green-rect`, `0` `.meta` mới) nhuộm xanh-thép dịu `Color(0.58f, 0.60f, 0.82f, 1f)` + số giá trắng `#FFFFFF` viền xanh đậm `#1E3148` + viên `"Need N"` đồng bộ `"ui-pill-ice"` (tách hẳn nút xanh lá/vàng đủ điều kiện mua và nút xám khoá `"Lv.N"`, giữ nguyên luồng bấm mở `Overlays.CoinShortage` của `U-145`).
+3. **`U-204` (ghi chú §3 `test-20261223-0305.md` — `Hud.cs:1447–1461`):**
+   - Nguyên nhân đồng xu lẻ nằm đè chữ `"D"` của `CLEARED!` ở khung `0.3 s` (`cd466982/02-L37-win-0.3.jpg`): `Game.cs:1112` gọi `Hud.I.FlyCoin(..., Hud.I.CoinPill, ...)` sinh xu bay trực tiếp lên `UI.root`, nên khi `Overlays.Cleared()` gọi `Hud.I.Hide(true)` (`cg.alpha = 0`), xu từ cú sập cuối cùng vẫn nổi phía trên `CLEARED!` suốt `0.42 s`.
+   - Sửa: khi `trackHudFx == true` (`root != null && target == coinPill`), gắn đồng xu bay vào `Hud.root` (`SetAsLastSibling()`, đổi toạ độ cục bộ theo `parentRt = root`), còn đường không phải HUD (`App.cs:223`) vẫn gắn `UI.root` như cũ → ẩn HUD khi mở `CLEARED!` / `OOPS!` là ẩn sạch xu bay đang dở, `0` xu lẻ đè chữ.
+- **Kiểm tra biên dịch offline:** Unity `6000.7.0f1` Roslyn `csc.dll` (`-nostdlib+`, `469` refs) biên dịch toàn bộ `25/25` tệp `Assets/Scripts/*.cs` → **`SCRIPTS TYPECHECK OK (25 files)`** (`0` lỗi, `0` warning).
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng 3 chỗ vừa sửa trong Unity (`Quality = 2`, `1320×2868`):**
+   - **`U-139`:** mở màn `OOPS!` trên `L19` (bệnh viện) & `L15` (trường học), chụp kiểm chứng `"OOPS!"` canh giữa dải đỏ (`|dx| < 2 px`).
+   - **`U-196`:** mở Shop với ví `700` (L19+) & `Overlays.GetMore` khi thiếu xu → chụp kiểm chứng `Booster Bundle 950`, `Wrecking Ball 900`, `Safety Net 750`, `GetMore` đều dùng chung 1 kiểu nút xanh-thép dịu + `"Need N"` (khác hẳn nút xanh `$7.99` và nút xám `Lv.31`), bấm vẫn mở `Overlays.CoinShortage`; kiểm thêm ví đủ xu (`5000`) vẫn xanh/vàng sáng bình thường; chạy `iap.cs`.
+   - **`U-204`:** chạy Win trên `L37` (đổ sập nhiều khối sát lúc Win), chụp khung `t = 0.25–0.35 s` lúc chữ `CLEARED!` đang đập → xác nhận `0` đồng xu lẻ đè chữ `CLEARED!`.
+3. **Bàn giao:** cập nhật `QUEUE.md` (`U-139`, `U-196`, `U-204`), ghi report ngắn + ảnh `≤ 1 MB`, cập nhật `handoff.md`, khôi phục save gốc, thoát Play Mode, commit & `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-23 03:03 (Hoàn tất kiểm chứng Unity, tinh chỉnh & bàn giao trọn **`3/3` mã U** đã gộp từ `wt-gemini`: **`U-200`** bản vẽ P2 `U37`/`U38` `gate0 32/32 ĐẠT` + **`U-204(a)(b)`** UX vòng 10 cân bằng 2 nút Win `172×68` & xu uốn mép phải sạch + **`U-201(b)`** UX vòng 10 `"+N%"` nổi sạch dưới thanh `%` & `notchGlow` tròn mềm; L1–L5 P+B `5/5 WIN Đ1`, `0` lỗi Console, save khôi phục nguyên vẹn)
 
 - **`U-200`:** `python3 unity/tools/gate0.py all` đạt **`32/32 màn đạt`** trên `ws-unity` (đủ `U37 Office Row` & `U38 Braced Tower`, tuân `U-211` & toạ độ `U38 v2 §9`).
