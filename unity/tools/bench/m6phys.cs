@@ -26,6 +26,7 @@
 //   test T = "TNT in the top third": n TNT (default 1) on the +x face of the member of the tallest building nearest 5/6 of its height,
 //            BLAST, wait for the wave end (or 25 s) + 3 s. lowKeep = share of the mass of that building's members whose spawn centre is in
 //            its lower 2/3 that still stands (Sim.Standing). U-210 is parked: the number is reported only (no fail).
+//   Every S line ends with "shove [bid w hc n mDeck] mode M" (U-208: the last tip spin of Sim.Shove; [] = no shove fired).
 // <bid> = the building (default: the heaviest building, not keep / prop). Results /tmp/cbm/m6phys-out.txt, DONE at the end.
 // Back up the save first (blastRush.save.v2); close any open level when done. C# 6, no tuples.
 Application.runInBackground = true;
@@ -73,7 +74,7 @@ cb = () => {
   if (stage == 1) {
     if (g.phase != CityBlast.Game.Phase.Plan || now()-t0 < 2.5) { if (now()-t0 > 60) { System.IO.File.AppendAllText(outp, jobs[k]+" NOPLAN\n"); k++; stage = 0; } return; }
     if (mEnd != null) mEnd.Invoke(g, null);
-    bid = pickBid(g, want); upper.Clear(); lower.Clear(); foot.Clear(); lost = 0; tiltAt10 = -1; shiftAt10 = -1; maxTilt = 0; slideAt10 = -1; slideMax = 0; top.Clear(); lean10 = 0; removed = 0; lastP.Clear();
+    bid = pickBid(g, want); upper.Clear(); lower.Clear(); foot.Clear(); lost = 0; tiltAt10 = -1; shiftAt10 = -1; maxTilt = 0; slideAt10 = -1; slideMax = 0; top.Clear(); lean10 = 0; removed = 0; lastP.Clear(); CityBlast.Sim.shoveLog = "";
     var mine = new List<CityBlast.Member>(); foreach (var m in g.sim.blocks) if (live(m) && m.d.bid == bid) mine.Add(m);
     if (mine.Count == 0) { System.IO.File.AppendAllText(outp, jobs[k]+" NOBID " + bid + "\n"); k++; stage = 0; return; }
     float bot = 1e9f, xmin = 1e9f, xmax = -1e9f; H = 0;
@@ -127,7 +128,7 @@ cb = () => {
     if (test == "Sn") verdict = "ref-" + verdict;   // with neighbours: reference only (not a fail)
     System.IO.File.AppendAllText(outp, jobs[k] + " " + test + " " + verdict + " lean10 " + lean10.ToString("0.00") + " topDx " + topDx.ToString("0.00") + " footDx " + footDx.ToString("0.00") + " maxTilt " + maxTilt.ToString("0") + " t10 " + (tiltAt10 < 0 ? "-" : tiltAt10.ToString("0.00")) +
       " footSlideAt10 " + (slideAt10 < 0 ? "-" : slideAt10.ToString("0.00")) + " footSlideMax " + slideMax.ToString("0.00") + " foot " + foot.Count + " hf " + hf.ToString("0.0") +
-      " comAt10 " + (shiftAt10 < 0 ? "-" : shiftAt10.ToString("0.00")) + " rigidAt10 " + (Mathf.Abs(hc) * Mathf.Sin(10f * Mathf.Deg2Rad) + hxF * (1f - Mathf.Cos(10f * Mathf.Deg2Rad))).ToString("0.00") + " shift " + shift.ToString("0.00") + " dxAll " + dxAll.ToString("0.00") + " dead " + nDead + "/" + upper.Count + " dx " + sh.x.ToString("0.00") + " dz " + sh.z.ToString("0.00") + " drop " + drop.ToString("0.0") + "\n");
+      " comAt10 " + (shiftAt10 < 0 ? "-" : shiftAt10.ToString("0.00")) + " rigidAt10 " + (Mathf.Abs(hc) * Mathf.Sin(10f * Mathf.Deg2Rad) + hxF * (1f - Mathf.Cos(10f * Mathf.Deg2Rad))).ToString("0.00") + " shift " + shift.ToString("0.00") + " dxAll " + dxAll.ToString("0.00") + " dead " + nDead + "/" + upper.Count + " dx " + sh.x.ToString("0.00") + " dz " + sh.z.ToString("0.00") + " drop " + drop.ToString("0.0") + " shove [" + CityBlast.Sim.shoveLog + "] mode " + CityBlast.Sim.shoveMode + "\n");
     stage = 4; t0 = now(); return; }
   if (stage == 3) {   // test T: wave end + 3 s
     bool end = now()-t0 > 4 && (g.phase == CityBlast.Game.Phase.Plan || g.phase == CityBlast.Game.Phase.Done);
