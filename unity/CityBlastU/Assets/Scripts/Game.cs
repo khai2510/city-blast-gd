@@ -840,6 +840,7 @@ namespace CityBlast
             EndTutor();
             stepDef = null;   // U-92: a "Blast again!" not shown yet is dropped (the player found it alone)
             Hud.I.ShowBlast(true, false);
+            NetDown();   // U-182: last BLAST's dome lasts until this BLAST
             if (netOn) NetUp();
             StartCoroutine(Fire(wv));
         }
@@ -1296,6 +1297,9 @@ namespace CityBlast
             netOn = false;
             if (sim.keepCount == 0) { UI.Toast("Nothing to protect on this level"); RefreshChips(); return; }
             Spend("net"); RefreshChips();
+            sim.SetKeepShield(true);   // U-182 (Khai 22/12): the dome guards every protected building, rubble and falling buildings alike
+            // U-182: the 2.4 m fence no longer stands in the world (its collider is off); the "net" objects stay only as the
+            // marker CityBackdrop draws until the dome look (U-187) replaces it. Old notes on where it stands:
             // a fence in front of each protected building, 2.4 m tall, 0.3 m thick (catches rubble, not buildings).
             // U-83 L19: one fence per building on the face that looks at the pad (was one per member: the far members' fences
             // stood inside the building at ground level and shoved its bottom storey)
@@ -1332,8 +1336,17 @@ namespace CityBlast
                 if (zFace) { p = new Vector3(c.x, 1.2f, c.z + (dz >= 0 ? 1f : -1f) * (ex.z + GAP)); size = new Vector3(ex.x * 2f + 1f, 2.4f, 0.3f); }
                 else { p = new Vector3(c.x + (dx >= 0 ? 1f : -1f) * (ex.x + GAP), 1.2f, c.z); size = new Vector3(0.3f, 2.4f, ex.z * 2f + 1f); }
                 var f = new GameObject("net"); f.transform.SetParent(sim.transform); f.transform.position = p;
-                var bc = f.AddComponent<BoxCollider>(); bc.size = size;
+                var bc = f.AddComponent<BoxCollider>(); bc.size = size; bc.enabled = false;   // U-182: look only (no physics, no taps)
             }
+        }
+
+        // U-182: drop the dome (and its marker) raised by the last BLAST's Net
+        void NetDown()
+        {
+            if (sim == null || !sim.KeepShield) return;
+            sim.SetKeepShield(false);
+            var tr = sim.transform;
+            for (int i = tr.childCount - 1; i >= 0; i--) { var ch = tr.GetChild(i); if (ch.name == "net") Destroy(ch.gameObject); }
         }
 
         // U-23a: owned uses + the credit paid at the level start; a use takes the credit first

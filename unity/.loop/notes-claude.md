@@ -2350,3 +2350,68 @@
 2. L20 và L26: chạm nhà xanh (toast "Protected! Hands off.") rồi bấm BLAST ngay → ảnh lúc số 3/2/1: không có toast, số đếm rõ. Lặp với double-tap.
 3. Sau đợt nổ: "Hit what still stands." / "Didn't budge" vẫn hiện bình thường; chạm nhà xanh ở Plan đợt 2 vẫn ra toast.
 4. Cùng lượt: compile + kiểm U-185, U-186 (kế hoạch PREP 135) nếu chưa chấm; sau đó U-184 (L28) theo QUEUE/TESTER.md.
+
+## 2026-12-22 PREP (142): U-182 Safety Net = vòm (code xong, chưa compile)
+- STATE (đọc ở `ws-unity`): commit_awaiting_verdict `7babe307` (U-189) → KHÔNG merge ws-unity; merge last_good `cg-good-20261222-195250-27824-17383` (sạch).
+- QUEUE: thứ tự Claude U-184 → U-182 → U-98 → U-188 … U-184 (L28) cần đo bot/chơi mù trên Unity → để lượt build. PREP này làm **U-182** (thuần code, hướng Khai chốt 22/12).
+- **Đổi (`537b5414`):**
+  - `Sim.SetKeepShield(bool)` + `Sim.KeepShield` (chỉ đọc, cho U-187 vẽ vòm). Bật: mọi member nhà xanh còn sống, không anchor → `isKinematic` (đứng yên tại chỗ; Continuous/ContinuousDynamic tạm đổi sang ContinuousSpeculative, trả lại khi tắt). Trong lúc bật: `Damage`, `FailMember` (crush/impact/shatter) bỏ qua nhà xanh; `Push` bỏ qua nhà xanh (không lực, không đánh dấu "trúng blast"); `KeepContact` không đánh dấu. → `KeepHurt` = false, không OOPS, % từng nhà 0.
+  - `Game.NetUp()`: `Spend` rồi `sim.SetKeepShield(true)`. Rào 2,4 m vẫn tạo object `"net"` (để `CityBackdrop` còn vẽ dấu hiệu tới khi U-187) nhưng `BoxCollider.enabled = false` → không chặn vật lý, không ăn tap.
+  - `Game.NetDown()` gọi đầu mỗi `Blast()` (trước `NetUp`): vòm của BLAST trước sống **tới BLAST sau** (gồm cả toà đổ muộn lúc Plan — U-186), rồi tắt + xoá object `"net"`. Level mới = Sim mới nên không rò.
+  - Ô OOPS tích sẵn giữ nguyên (Khai chưa đổi).
+### Kế hoạch kiểm U-182 (lượt build)
+1. Compile 0 lỗi; Console 0 warning về kinematic/collisionDetectionMode khi bật lưới.
+2. L19, L20, L28: bật lưới, đặt TNT sát / hạ toà thẳng vào nhà xanh → 0 OOPS, nhà xanh đứng nguyên (log `Sim.keepHitLog` không có dòng mới trong đợt đó); mảnh/toà dội ra như va tường.
+3. Cùng chỗ đặt, tắt lưới → OOPS như cũ.
+4. Đợt sau không bật lưới: nhà xanh hết đóng băng (rb.isKinematic false), mảnh tựa lên không gây OOPS oan (vận tốc thấp); object `"net"` biến mất.
+5. Bài dạy L19 (Net intro) vẫn chạy; OOPS → TRY AGAIN có tích → BLAST tiêu 1 lưới và bật vòm.
+6. Nhắn Gemini (handoff): U-187 đọc `sim.KeepShield` để hiện/tắt vòm; object `"net"` là dấu cũ, có thể bỏ khi có vòm.
+
+## 2026-12-22 PREP (143): U-98 L8 siết bằng kết cấu (xuất JSON xong, chưa đo Unity)
+- STATE (`ws-unity`): commit_awaiting_verdict none → merge last_good `cg-good-20261222-200140-27824-24695` (sạch). U-182 (`537b5414`) vẫn trong wt chờ build.
+- QUEUE: U-184 cần đo Unity → để lượt build; U-182 xong ở PREP 142; làm **U-98** (Khai 22/12: "siết L8 bằng kết cấu, giữ số bom; thêm vài chỗ cứng hơn ở mặt trước và sau toà").
+- Chẩn đoán (`reports/u141-20261222-L06-L07-L08.md`): người mù thắng 9/10 vì dồn 6–10 TNT vào mặt hướng sân (z+) của tháp giữ T → T 45 m đổ kéo cả pháo đài. Bot mù web (`blind.js`) 0/10 như Unity → không dùng làm thước.
+- **Đổi (`46200f7f`):** `g7uFortTower` nhận `hard: { rows: 'z', k: 2 }`: hàng trụ trệt mặt trước (z+) và sau (z−) của T, cả góc (6/8 trụ) **ốp đá sáng cả chiều cao + 2 vạch** (nhìn thấy là cứng) và hp ×2 (798 → 1596 ≈ 8 TNT/trụ). Hai trụ giữa x+ / x− giữ gạch 4 TNT → lời giải `T:x+` giữa vẫn đổ T đè B. hp nhân ở `build.js` (thẻ `b.hpK`, sau luật đế `pierTnt`) nên vào JSON; Unity đọc `hp` từng khối, **không đổi C#**. Diff JSON: 6 khối T đổi hp + 18 mảnh trang trí (kd 441 → 459), số khối/bond/group không đổi. 22 TNT giữ nguyên.
+- Web 22/12 (probe, vật lý web — chỉ để so trước/sau):
+
+| Cách đặt | Trước | Sau |
+|---|---:|---:|
+| Lời giải 20 TNT | 90.4 % | 90.4 % |
+| 6 TNT góc/giữa mặt sân T + 2 D (giống `gioi #1`) | 45.7 / 46.6 % (T đổ) | 0.5 / 0.6 % |
+| 10 TNT rải mặt trước T + 2 C (`moi #2`) | 45.8 % | 0.6 % |
+| 3 giữa trước + 3 góc trước x+ (`gioi #3`) | 52 % | 0.6 % |
+| 4 / 5 TNT trụ giữa x+ | 49.5 / 51.2 % | như cũ |
+| 8 TNT một trụ mặt trước | 55.9 % | 44.9 % (vẫn đổ được) |
+  check.js: stand 0/0, plan 90.4, fails []. Đường "3 TNT mỗi tháp góc" (`moi #3`) không đụng (web không đổ tháp góc với 3 quả; Unity người thật đổ được).
+### Kế hoạch kiểm U-98 (lượt build, Unity)
+1. refresh_unity(force) + restart Play (JSON level cache). Compile 0 lỗi (không đổi C#).
+2. L8 đứng yên 8 s: 0 bond mất / 0 khối chết. Ảnh góc mở màn: trụ ốp đá ở mặt trước T nhìn rõ khác trụ gạch giữa x+; khung trong x 0.05–0.95, y 0.10–0.90.
+3. BotBench P (lời giải `L.sol`) ≥ 85 % đợt 1 (cũ 10/10, TB 97.5 %). Rồi `StartBlind("8", 10, "u98-stone")` ghi `bots-runs.csv`.
+4. TESTER.md: sửa kết cấu → **3 lượt chơi mù** (moi/thuong/gioi). Đích U-98: mù 30–50 % (≈1/3 trong 3 lượt OK), giỏi ≥ thường ≥ mới, không lỗi che/chạm.
+5. Nếu quá khó (0/3 và không ai tìm ra trụ gạch x+): hạ `k` 2 → 1.6 trong `levels.js` (T.hard.k), build lại theo lệnh notes cũ, xuất `L08.json`. Nếu vẫn dễ (3/3 thắng đợt 1): thêm `hard` cho mặt sân tháp góc C/D. Quá 2 thử không đạt → trả bản cũ (`git show 46200f7f^:…/L08.json`), ghi đề xuất.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u8h.html 8`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u8h.html 8`; `EXPORT_OUT=/tmp/exp8h … node unity/tools/export-levels.js /tmp/game-u8h.html 8`; probe kịch bản `/tmp/p143/sc.js` qua `/tmp/cbprobe25/probe.js`.
+
+### U-188 (L9) — chỉ dò web ở PREP 143, không sửa
+- Web (`/tmp/p143/sc9.js`): lời giải 94.2 %; 1 TNT mũi nêm (x+ / z+) 0.8 %, 2 TNT 0.8 %, 1–2 TNT trụ giữa 0.8 %, 4 TNT trụ giữa 72.6 %; chỉ 8 TNT vào 2 nhà 14.7 % (tháp W 0 % đổ). Trụ nêm 798 hp (≈ 4 TNT).
+  → Trên web nêm **không** mong manh. Báo cáo người chơi (1 TNT chân mũi → 100 %, chỉ nổ 2 nhà → 99.8 %) là chuyện **vật lý Unity**: lượt build cần dò trên Unity trước khi sửa màn
+  (đứng yên lâu hơn 8 s có tự nghiêng không? 1 TNT mũi: trụ nào chết, có phải luật tip `n 1` của nhóm W bắn do trụ chết vì va chạm/crush chứ không phải TNT? bond thân/vương miện có gãy dây chuyền?).
+  Dò ra nguyên nhân rồi mới chọn: tăng hp trụ mũi (thẻ `hpK` như U-98) hay sửa luật/kết cấu.
+
+## 2026-12-22 PREP (143, tiếp): U-146 bốn chỗ giá (code xong, chưa compile)
+- U-188 cần Unity (xem trên) nên làm tiếp U-146 (Khai duyệt (1)–(4), Piggy $2.99). Phần "UX vòng 7" (rương 2 dòng lặp, rương thêm booster) còn proposed → không làm.
+- **Đổi (`1b2a037d`):**
+  1. `Overlays.Lose` bước 1: có quảng cáo (`levelN >= RewardedFromLevel && RewardedAvailable`) → **FREE +N TNT** là nút xanh chính (y −24); đủ xu thì thêm nút phụ vàng nhỏ **"Play On 🪙900"** 220×40 ở y −86 (`rbWrap` 128 cao), `lc.rescue` = nút phụ. Không có quảng cáo → Play On xanh chính như cũ. Bước 2 (Play On sau TRY AGAIN) không đổi.
+  2. `Overlays.Cleared`: `x2Pay = totalCoins + chestPay` — nút 2x nhãn "+120 More" khi rương mở ở lượt thắng này, cộng/track/bay xu `x2Pay`; số lớn `cn` vẫn là xu thắng ×2.
+  3. `Iap.Piggy.usd` 1.99 → **2.99**; `IapCatalogExporter` Piggy Usd 2.99, ApplePriceTier 3 (cần xuất lại catalog/ASC khi lên store).
+  4. `DailyGiftConfig.Coins[0]` 40 → **100**; `MidBoosterDay 3`: ngày 3 trả 60 xu **và** 1 booster (`PickDailyBooster`, chưa mở booster nào → chỉ xu). Ô ngày 3 ghi "+60 +1 Ball" (best fit 10–15); `DailyRewardLabel` ra "+60 Coins +1 Ball". Claim cũ đã cộng cả xu lẫn booster nên không đổi.
+### Kế hoạch kiểm U-146 (lượt build)
+1. Compile 0 lỗi (C# 6: không dùng gì mới).
+2. Thua ở level ≥ `RewardedFromLevel`, xu ≥ 900: thấy FREE +3 TNT xanh trên, "Play On 900" vàng nhỏ dưới, không chồng banner Special Offer; bấm từng nút đều chơi tiếp đúng (+TNT, trừ 900 chỉ ở nút phụ). Xu < 900: chỉ FREE. Tắt quảng cáo (mock không sẵn) + xu ≥ 900: Play On xanh chính như cũ.
+3. Thắng level mở rương (L5, L10…) lần đầu: nút 2x ghi "+120 More" (Normal), xem xong ví +120, toast "+120 Bonus Coins!". Level không mở rương: "+20 More" như cũ.
+4. Shop: Piggy hiện $2.99 (Sandbox).
+5. Quà ngày: save mới → ô ngày 1 "+100", ngày 3 "+60 +1 Ball" khi đã mở Ball (L9+), claim ngày 3 cộng 60 xu + 1 Ball.
+- **Nhắn Gemini (handoff, phần nhìn):** nút phụ Play On (sprite/cỡ), icon ô ngày 3 (đang là xu, nên ghép xu + booster), popup nhận quà ngày 3 (số lớn chỉ "+60", nên thêm dòng "+1 Ball").
+
+## 2026-12-22 PREP (143, tiếp): U-157
+- **(2) xong (`Screens.cs` lưới gói xu):** bỏ `ShopBadge "Popular"` và viền/nút vàng ở gói idx 2 ($9.99); chỉ gói idx 5 giữ "Best Value" (đúng theo xu/$). Kiểm lượt build: compile, Shop → gói $9.99 thẻ thường, nút xanh, không nhãn.
+- **(1) chưa làm:** Khai duyệt nhưng mục này phải **đo trước** (bot thua ở 40 / 60 / 78 % + 3 TNT thì thắng bao nhiêu) rồi mới chọn (a) thêm TNT theo độ thiếu hay (b) thiếu > ~25 % thì TRY AGAIN là nút chính, ẩn gói tiền thật. Lượt build đo bằng BotBench, ghi report, rồi code theo số.

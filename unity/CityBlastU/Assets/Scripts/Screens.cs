@@ -1089,7 +1089,12 @@ namespace CityBlast
 
         static string DailyRewardLabel(Gift g)
         {
-            if (g.booster != null) { var b = Boosters.Get(g.booster); return "+" + g.boosterN + " " + (b != null ? b.shortName : g.booster); }
+            if (g.booster != null)
+            {
+                var b = Boosters.Get(g.booster);
+                string bs = "+" + g.boosterN + " " + (b != null ? b.shortName : g.booster);
+                return g.coins > 0 ? "+" + g.coins + " Coins " + bs : bs;   // U-146(4): day 3 pays both
+            }
             return "+" + g.coins + " Coins";
         }
 
@@ -1180,8 +1185,11 @@ namespace CityBlast
                         UI.Place(chk.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(12f, -6f), new Vector2(18f, 18f));
                     }
 
-                    var vLbl = UI.Txt("v", contentHost, past ? "Done" : ("+" + g.coins), 15, past ? C.Hex("#135E24") : C.Ink, true, TextAnchor.MiddleCenter);
+                    string vStr = "+" + g.coins;
+                    if (g.booster != null) { var vb = Boosters.Get(g.booster); vStr += " +" + g.boosterN + " " + (vb != null ? vb.shortName : g.booster); }   // U-146(4) day 3
+                    var vLbl = UI.Txt("v", contentHost, past ? "Done" : vStr, 15, past ? C.Hex("#135E24") : C.Ink, true, TextAnchor.MiddleCenter);
                     vLbl.font = UI.bodyBold; vLbl.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
+                    vLbl.resizeTextForBestFit = true; vLbl.resizeTextMinSize = 10; vLbl.resizeTextMaxSize = 15;
                 }
             }
             {
@@ -2007,7 +2015,7 @@ namespace CityBlast
                 }
             }
 
-            // 1d) PIGGY BANK ($1.99 — passive coin savings from cleared levels, no fake discount)
+            // 1d) PIGGY BANK ($2.99, U-146 — passive coin savings from cleared levels, no fake discount)
             {
                 int piggy = SyncPiggyBank();
                 bool canBreak = piggy >= Economy.PiggyMin;
@@ -2282,7 +2290,7 @@ namespace CityBlast
                 {
                     int idx = rowIdx + colIdx;
                     var def = Iap.Coins[idx];
-                    bool highlight = idx == 2 || idx == 5;
+                    bool highlight = idx == 5;   // U-157(2) (Khai 22/12): no "Popular" pack until real sales say so
                     var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
 
                     var cv = UI.Node("cv", card.transform); UI.Stretch(cv, 10f, 10f, 10f, 12f);
@@ -2305,8 +2313,7 @@ namespace CityBlast
                     var pt = UI.Txt("t", buyBtn.transform, Store.Price(def.id), 17, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
                     pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f); FitPrice(pt);
 
-                    if (idx == 2) ShopBadge(card.transform, "Popular");
-                    else if (idx == 5) ShopBadge(card.transform, "Best Value");
+                    if (idx == 5) ShopBadge(card.transform, "Best Value");
                 }
             }
 

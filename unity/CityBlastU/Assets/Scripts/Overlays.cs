@@ -208,10 +208,12 @@ namespace CityBlast
         // ---------------------------------------------------------------- U-102 Step (1)/(3): 2-Phase Win Celebration (CLEARED! Stamp -> Reward Card + Coin Fly, ZERO 3-Star, ZERO Duplicate Coins!)
         public static RectTransform Cleared(int levelN, float pct, int baseCoins, int chestFrom, int chestTo, Action onNext, Action onHome, int piggyAdd = 0, int streakChestStep = 0, int streakChestCoins = 0)
         {
-            int totalCoins = baseCoins;   // U-82: no TNT BONUS; CLAIM x2 doubles the win pay only (not the chest)
+            int totalCoins = baseCoins;   // U-82: no TNT BONUS
             // U-125b: chestFrom -> chestTo = chest level before and after this win; equal = an old level replayed, nothing added
             bool chestOpen = chestTo >= Economy.ChestEvery, chestReplay = chestTo == chestFrom;
             int chestPay = chestOpen ? Economy.ChestCoins : 0;
+            // U-146(2) (Khai 22/12): the 2x ad doubles the level chest too when it opens on this win (+20 next to +100 felt mean)
+            int x2Pay = totalCoins + chestPay;
             int finalWallet = Save.D.coins;
             int startWallet = Mathf.Max(0, finalWallet - totalCoins - chestPay - streakChestCoins);
 
@@ -525,25 +527,25 @@ namespace CityBlast
             {
                 if (claimed2x || r == null) return;
                 claimed2x = true;
-                Save.D.coins += totalCoins; Save.Write();
-                Economy.TrackCoins(totalCoins, "win_x2", levelN);
+                Save.D.coins += x2Pay; Save.Write();
+                Economy.TrackCoins(x2Pay, "win_x2", levelN);
                 AudioMan.I.Sfx("coin", 0.9f);
                 cn.text = "+" + (totalCoins * 2);
                 UI.Bump(cn.transform, 1.22f, 0.22f);
-                UI.Toast("+" + totalCoins + " Bonus Coins!");
+                UI.Toast("+" + x2Pay + " Bonus Coins!");
                 if (c2t != null) c2t.text = "Claimed";
                 if (claimImg != null) claimImg.sprite = UI.S("ui-btn-red-dim");
                 if (claimBtn != null) claimBtn.interactable = false;
-                FlyCoinsDelta(r, (RectTransform)claimBtn.transform, walletRt, totalCoins, addShownWallet, 8, 0.04f);
+                FlyCoinsDelta(r, (RectTransform)claimBtn.transform, walletRt, x2Pay, addShownWallet, 8, 0.04f);
             };
             claimBtn = UI.Btn("claim2x", claimWrap, "ui-btn-gold-rect", null, 0, () =>
             {
                 if (claimed2x || rvBusy || !useRvFor2x) return;
                 rvBusy = true;
-                MockAds.ShowRewarded("win_x2", "+" + totalCoins + " Extra Coins (2× Win Bonus)", ok =>
+                MockAds.ShowRewarded("win_x2", "+" + x2Pay + " Extra Coins (2× Win Bonus)", ok =>
                 {
                     rvBusy = false;
-                    if (!ok) { UI.Toast("Finish video for +" + totalCoins + " Coins"); return; }
+                    if (!ok) { UI.Toast("Finish video for +" + x2Pay + " Coins"); return; }
                     watchedRvThisWin = true;
                     grant2x();
                 });
@@ -565,7 +567,7 @@ namespace CityBlast
             var c2Ic = UI.Img("ic", c2h, useRvFor2x ? "ui-ic-white-play" : "ic-coin-gold"); c2Ic.type = UnityEngine.UI.Image.Type.Simple; c2Ic.preserveAspect = true; c2Ic.raycastTarget = false;
             var c2IcLe = c2Ic.gameObject.AddComponent<LayoutElement>(); c2IcLe.preferredWidth = useRvFor2x ? 20f : 24f; c2IcLe.preferredHeight = useRvFor2x ? 20f : 24f;
             // U-181(4) + U-117d: State exact extra coins granted in Title Case ("+20 More"); reward amount unchanged
-            c2t = UI.Txt("t", c2h, "+" + totalCoins + " More", 20, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 3.0f); c2t.font = UI.bodyBold;
+            c2t = UI.Txt("t", c2h, "+" + x2Pay + " More", 20, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7D3B02"), 3.0f); c2t.font = UI.bodyBold;
             c2t.resizeTextForBestFit = true; c2t.resizeTextMinSize = 14; c2t.resizeTextMaxSize = 20;
             c2t.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; c2t.rectTransform.sizeDelta = new Vector2(118, 34);
 
@@ -1501,7 +1503,37 @@ namespace CityBlast
                 prompt.font = UI.bodyBold;
                 UI.Place(prompt.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(280f, 20f), new Vector2(0.5f, 1f));
 
-                if (afford)
+                // U-146(1) (Khai 22/12): with a rewarded ad ready (Step 1), FREE +N TNT is the primary button and "Play On 900" a small
+                // secondary one under it (only when affordable); no ad -> Play On is the primary as before. Step 2's Play On stays coins only.
+                bool rvPrimary = showFreeRv && !inStep2;
+                if (rvPrimary)
+                {
+                    rbWrapLe.preferredHeight = afford ? 128f : 82f;
+                    buildFreeRvBtn(-24f, 288f, "ui-btn-green-rect", C.Hex("#135E24"));
+                    lc.rescue = null;
+                    if (afford)
+                    {
+                        var rb2 = UI.Btn("rescue", rbWrap, "ui-btn-gold-rect", null, 0, () =>
+                        {
+                            if (Hud.I != null) Hud.I.Hide(false);
+                            onRescue?.Invoke();
+                        });
+                        UI.Place((RectTransform)rb2.transform, new Vector2(0.5f, 1f), new Vector2(0f, -86f), new Vector2(220f, 40f), new Vector2(0.5f, 1f));
+                        var row2 = UI.Node("row", rb2.transform); UI.Stretch(row2, 10f, 3f, 10f, 3f);
+                        var h2 = row2.gameObject.AddComponent<HorizontalLayoutGroup>();
+                        h2.spacing = 6f; h2.childAlignment = TextAnchor.MiddleCenter;
+                        h2.childControlWidth = true; h2.childControlHeight = false;
+                        h2.childForceExpandWidth = false; h2.childForceExpandHeight = false;
+                        var s1 = UI.Txt("t1", row2, "Play On", 16, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7A4A06"), 2f); s1.font = UI.bodyBold;
+                        s1.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; s1.rectTransform.sizeDelta = new Vector2(70f, 26f);
+                        var c2 = UI.Img("c", row2, "ic-coin-gold"); c2.type = UnityEngine.UI.Image.Type.Simple; c2.preserveAspect = true; c2.raycastTarget = false;
+                        var c2Le = c2.gameObject.AddComponent<LayoutElement>(); c2Le.preferredWidth = 18f; c2Le.preferredHeight = 18f;
+                        var s2 = UI.Txt("t2", row2, Economy.RescueCost.ToString("N0"), 16, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#7A4A06"), 2f); s2.font = UI.bodyBold;
+                        s2.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; s2.rectTransform.sizeDelta = new Vector2(40f, 26f);
+                        lc.rescue = rb2;
+                    }
+                }
+                else if (afford)
                 {
                     rbWrapLe.preferredHeight = 82f;
                     var rb = UI.Btn("rescue", rbWrap, "ui-btn-green-rect", null, 0, () =>
