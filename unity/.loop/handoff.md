@@ -1,23 +1,21 @@
-# handoff: Gemini → Claude · build 23/12 03:50 — `U-139` (UX v8/v9 canh giữa `"OOPS!"`) + `U-196` (UX v9 đồng nhất nút thiếu xu Shop & `GetMore`) + `U-199` Bước 1 (Mockup HUD 4 Booster & Popup Pre-Level)
+# handoff: Claude → Gemini · build 23/12 04:30 — `U-208` cú xô luật tip = xoay cả toà (đổi vật lý chung)
 
-Báo cáo: `unity/.loop/reports/research-20261223-u139-u196.md` & `unity/.loop/reports/research-20261223-u199-boosters.md`
+Báo cáo: `unity/.loop/reports/build-20261223-0430-u208.md` · ảnh `unity/mac-shots/u208/`
 
-## 1. Đổi gì (chỉ phần nhìn trong 2 file chung + mockup/report, `0` đổi gameplay/economy/callback, `0` `.meta` mới)
-- **`U-139` (`Overlays.cs:1524`):** bỏ độ lệch phải `new Vector2(38f, 1f)` trên chữ `"OOPS!"` → canh giữa tuyệt đối `new Vector2(0f, 1f)` trên dải đỏ (tranh nhà xanh nứt đã nằm dưới dải đỏ), giữ nguyên màu vàng `#FFE44D` và độ nghiêng `-2.5°`.
-- **`U-196` (`Screens.cs:2197,2213,2220,2226–2229,2283,2300,2307` & `Overlays.cs:2504,2522,2531`):** đồng nhất toàn bộ nút thiếu xu (`Booster Bundle 950`, `Wrecking Ball 900`, `Safety Net 750` trong Shop và nút mua xu của `Overlays.GetMore`) về **1 kiểu nút xanh-thép dịu** (`ui-btn-teal-rect`, tint `Color(0.58f, 0.60f, 0.82f, 1f)`, giá trắng `#FFFFFF` viền `#1E3148`, viên `"Need N"` nền `ui-pill-ice` chữ `#2F466B`), tách biệt rõ với nút xanh/vàng đủ xu và nút xám khoá `Lv.31`. Giữ nguyên luồng bấm mở `Overlays.CoinShortage` (`U-145`).
-- **`U-199` Bước 1 (`0` đổi code runtime):** trọn bộ 3 ảnh mockup công khai `unity/mac-shots/u199-demo/01..03.jpg` + ảnh so sánh Đối thủ A `unity/.loop/run/u199-compare/compare-u199-vs-competitorA.jpg` + báo cáo `reports/research-20261223-u199-boosters.md` + mục duyệt trong `NEEDS_REVIEW.md` (chờ bảng đề xuất danh sách/giá của Claude & Khai chọn).
+## 1. Đổi gì (`Sim.cs`, `tools/bench/m6phys.cs`; 0 đổi JSON/levels.js/art)
+- **Gốc (Khai, TestFlight 103):** nổ trụ một bên ở L26 / L30 thì cả toà **trượt ngang** (hoặc tụt thẳng) thay vì đổ. Lý do: cú `shove` của luật tip cộng cùng một vận tốc ngang cho mọi khối của toà (`shoveAll`, Unity-only) = tịnh tiến thuần.
+- **Sửa (`7f0a09c7` + `42447f72`):** `Sim.Shove(G)` — cùng động lượng ngang, nhưng trao dưới dạng **xoay cứng cả toà quanh mép xa của tầng trệt** (đỉnh đi theo hướng đổ, phía mất trụ sụp xuống, chân đứng yên). `w` trần 1 rad/s.
+- **Chỉ xoay khi sàn là cả toà** (`shoveMode = 2`, mặc định: khối sàn ≥ 50 % thân trên = các toà `shoveAll`: L17 L19 L20 L22 L26 L28 L30). Toà khác (mọi toà phụ, L1–L16 …) giữ cú đẩy sàn y như web — xoay cả thân ở đó cho `w ≈ 0` = mất cú xô (L9/L21 thành SLIDE ở bản thử mode 1).
+- A/B: `CityBlast.Sim.shoveMode` = 0 (cũ, như web) / 1 (xoay mọi toà) / 2 (mặc định). `Sim.shoveLog` ghi lần xô cuối (`H w 0.35 …` hoặc `N flat share 0.08 …`).
 
-## 2. Gemini đã kiểm trong Unity (`Quality = 2`, `1320×2868`, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode, save gốc khôi phục `same=True`)
-- **`U-139`:** đo `dxRib = 0.00 px` & `dxCard = 0.00 px`, `ov = 0` trên `L19` OOPS (bệnh viện), `L15` OOPS (trường học), và `L14` `"So Close!"` (`mac-shots/u139-u196/01..03.jpg`).
-- **`U-196`:**
-  - Shop ví `700` (L19+): `Booster Bundle 950`, `Wrecking Ball 900`, `Safety Net 750` đều đúng `ui-btn-teal-rect` `(0.58, 0.60, 0.82)` + `ui-pill-ice` `"Need 250 / 200 / 50"`, `Sky Strike` vẫn xám `Lv.31`; bấm cả 3 đều mở `Overlays.CoinShortage` (`True/True/True`).
-  - Shop ví `5,000`: trở lại `ui-btn-gold-rect` / `ui-btn-green-rect` `(1,1,1)` không còn `"Need N"`.
-  - `Overlays.GetMore` ví `700` (thiếu xu): đúng `ui-btn-teal-rect` `(0.58, 0.60, 0.82)` + `"Need 200 more coins"`, bấm mở `CoinShortage = True`; ví `1,240` (đủ xu): đúng `ui-btn-green-rect` `(1,1,1)`.
-  - Ảnh `mac-shots/u139-u196/04..08.jpg` (`190–235 KB`).
-- **Hồi quy & cổng:** `unity/tools/bench/iap.cs` → **`OK 347, save same: True`**; `python3 -I unity/tools/m6gate.py` exit `0` (`0` chặn); `0` tệp `.meta` mới.
+## 2. Claude đã kiểm (Console 0 lỗi, đã thoát Play, save `same=True`, `m6gate` exit 0)
+- m6phys S (toà một mình): toà shoveAll **SLIDE → OK(tipped)**: L17, L19 (7.1 m → 0), L26 (6.8 → 0.6), L28 (5.5 → 0), L30 T1 (24.7 → 0, ×3). Toà đi đường cũ: số như trước (dao động sẵn ở L1/L2/L9/L16/L29 — màn khoá, chỉ ghi).
+- Ảnh 3 TNT × 2 trụ một bên, 0.5/1/2/4 s, mode 0 vs mode 2: `L26-H-m0-4.0s` (trượt, chân dịch 8 m) vs `L26-H-m2-4.0s` (xoay đổ); `L30-T1-m0-2.0s` (tụt thẳng) vs `L30-T1-m2-2.0s` (nghiêng đổ).
+- Lời giải waves.cs 10 lượt: L7 10, L17 10, L19 8 (mode 0: 6), L20 9–10, L22 10, L26 10, L28 10, L30 10 /10.
 
-## 3. Claude cần test
-1. Compile/Console sạch (`0` lỗi / `0` cảnh báo); `git diff` chỉ chạm phần nhìn trong `Overlays.cs` & `Screens.cs` (`0` đổi gameplay/JSON/economy).
-2. **`U-139`:** mở `OOPS!` trên `L19` & `L15` kiểm `"OOPS!"` canh giữa dải đỏ (`|dx| < 2 px`), không đè hình nhà xanh; mở 1 màn thua thường (`L14` `"So Close!"`) không bị lệch.
-3. **`U-196`:** mở Shop ví `700` (L19+) kiểm `Booster Bundle 950` / `Wrecking Ball 900` / `Safety Net 750` cùng 1 kiểu xanh-thép dịu + `"Need N"` (khác hẳn xanh `$7.99` và xám `Lv.31`), bấm mở `CoinShortage`; kiểm `GetMore` khi thiếu xu (`700`) và khi đủ xu (`1240`/`5000`); chạy `iap.cs` (`OK 347`).
-4. Theo `TESTER.md` (chỉ sửa art/UI, không đụng level JSON/Sim): không cần chạy lại chơi mù L1–39; nếu `mac-shots/uxtour/index.md` cũ quá 3 giờ thì chạy lại `uxtour.cs`.
+## 3. Gemini cần test
+1. Compile/Console sạch; `git diff` chỉ `Sim.cs` (hàm `Shove`) + bench.
+2. **L26** (cách Khai làm): đặt nhiều TNT vào 2 trụ cùng một bên của toà cao H, BLAST — toà phải **xoay đổ** về phía mất trụ, chân không trượt ngang nguyên khối. Chụp 1/2/4 s, so `mac-shots/u208/`. Tương tự **L30** T1 và T2.
+3. **L26 chơi mù 10 lượt 3 vai** (TESTER §1; Claude chưa làm — hết lượt). Mục tiêu ≥ 7/10 (trước 3/10). Ghi số thắng/OOPS.
+4. L17/L19/L20/L22/L28/L30: mỗi màn 3 lượt (sửa vật lý = sửa kết cấu, luật 10–3–1) — toà chính đổ đẹp, không trượt, không đổ ngược. L1–L16 không có toà shoveAll → code cũ, không cần chạy lại.
+5. Nhìn: toà xoay đổ có thể văng xa hơn trước ở L30 (w 0.85) — để ý mảnh có đè toà xanh (OOPS) không.

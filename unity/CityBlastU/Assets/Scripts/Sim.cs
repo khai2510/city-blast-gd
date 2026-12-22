@@ -864,7 +864,13 @@ namespace CityBlast
         // the whole building about its far pier line (the hinge that holds for `hold` s): v = w x (P - hinge), so the top moves
         // along the tip, the near side drops, the foot stays put and no bond is strained by the kick.
         // w = shove * sum(deck mass) / sum(mass * height above the pier tops), capped at shoveWMax rad/s.
-        public static int shoveMode = 1;            // 0 = the web's flat push (before U-208)
+        // Build 23/12 04:0x (A/B on m6phys S): the spin only pays off where the decks ARE the building (the Unity-only shoveAll:
+        // L17/L19/L26/L28/L30 lose their slide, L30 T1 foot 24.7 m -> 0). Where the decks are a few floor slabs of a big body (the
+        // web's own rule, shove 1.5 on side houses, L9 W / L21 P / L1 A), spreading their momentum over the whole body leaves w ~ 0.00:
+        // no kick at all, and L9 S went SLIDE 2/2, L21 1/3. So mode 2 (default) spins only when the live deck mass is at least
+        // shoveSpinShare of the falling body, and keeps the web's flat deck push otherwise.
+        public static int shoveMode = 2;            // 0 = the web's flat push (before U-208), 1 = always spin, 2 = spin for shoveAll bodies only
+        public static float shoveSpinShare = 0.5f;  // mode 2: deck mass / body mass at or above this -> spin
         public static float shoveWMax = 1f;         // rad/s; L1-39 need 0.1-0.85 (L28 W 7.5 uncapped: a 0.2 m high shed)
         public static string shoveLog = "";         // last spin, for the bench: "bid w hc nBody mDeck"
         void Shove(Group G)
@@ -890,6 +896,12 @@ namespace CityBlast
                 body.Add(m); mh += m.mass * Mathf.Max(h, 0f); M += m.mass;
             }
             if (body.Count == 0 || mDeck <= 0f) return;
+            if (shoveMode == 2 && mDeck < shoveSpinShare * M)
+            {
+                foreach (var d in G.decks) if (!d.dead && d.rb != null) d.rb.linearVelocity += d3 * sp.shove;
+                shoveLog = sp.bid + " flat share " + F(mDeck / M, "0.00") + " v " + F(sp.shove, "0.0");
+                return;
+            }
             float w = Mathf.Min(sp.shove * mDeck / Mathf.Max(mh, M * 1f), shoveWMax);   // M * 1 m: never divide by a flat slab's ~0 height
             var wv = Vector3.Cross(Vector3.up, d3) * w;   // (up x d) x up = d: the top moves along +dir; (up x d) x d = -up: the near side drops
             foreach (var m in body)
