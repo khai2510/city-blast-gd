@@ -1018,6 +1018,7 @@ namespace CityBlast
             if (bond == "masonry" || k.Contains("brick") || k == "bk") return 1.15f;
             return 1f;
         }
+        public static bool Breakable(Member b) { return MatK(b) > 0f; }   // U-161: the Ball reticle skips steel (it never breaks)
         static bool IsRC(Member b) { return b.def.bond == "core" || b.def.key == "core" || b.def.key == "rc" || b.def.key.StartsWith("hard7"); }
 
         // damage along a capsule a -> b (radius falloff f = 1 inside rc, 0 at R, exponent 0.9; vertical distance / ry)
