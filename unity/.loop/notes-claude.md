@@ -2328,3 +2328,25 @@
 ## 2026-12-22 PREP (139): không có việc ready
 - STATE: commit_awaiting_verdict none, last_good cg-good-20261222-045704-27824-13902 → merge: Already up to date.
 - QUEUE: vẫn không có việc claude `ready` (awaiting test / chờ Khai / parked / dropped / gộp; U-58 chờ Lead dán Sheet). Lượt build: compile + kiểm U-185, U-186 theo kế hoạch PREP 135, cùng test handoff U-180/U-181 của Gemini.
+
+## 2026-12-22 PREP (140): không có việc ready
+- STATE: commit_awaiting_verdict none, last_good cg-good-20261222-045704-27824-13902 → merge: Already up to date.
+- QUEUE: không có việc claude `ready`. Lượt build: compile + kiểm U-185, U-186 theo kế hoạch PREP 135, cùng test handoff U-180/U-181 của Gemini.
+
+## 2026-12-22 PREP (141): U-189 (code xong, chưa compile) — và lỗi lấy STATE
+- **Lỗi các PREP 136–140:** đọc `STATE.md` trong wt (cũ, tag 04:57) nên merge mãi "Already up to date" và tưởng không có việc. STATE thật ở `ws-unity`
+  (`git show ws-unity:unity/.loop/STATE.md`): commit_awaiting_verdict none, last_good `cg-good-20261222-192213-27824-11708` → đã merge sạch (không xung đột).
+  Từ nay PREP đọc STATE/QUEUE ở `ws-unity` (chỉ đọc), merge đúng tag ghi ở đó.
+- QUEUE (sau merge): Claude ready = U-184 (L28, sau U-186), U-189 (sau U-186), U-182, U-98, U-188. U-185/U-186 awaiting test (`dad59ce7`).
+  U-184 cần đo bot/chơi mù trên Unity → để lượt build. PREP này làm **U-189** (thuần code).
+- **U-189 đổi (`Game.cs`, `25f9190b`):** `HideToast()` (tìm con `"toast"` của `UI.root`, SetActive false) gọi ở đầu `Fire()` (vào Phase.Count) và ngay sau
+  vòng 3-2-1 trước `CountDigit(0)`. Không cần chặn toast mới trong Count/Boom ở Game: `Tap()` chỉ chạy ở Plan, `WaveDone()` ("Didn't budge") chỉ ở Settle/Booster.
+  Toast cũ là thủ phạm (sống 1,6 s + mờ 0,3 s > đếm 0,45 s). Coroutine mờ của UIKit chạy tiếp, chỉ tắt lại; `UI.Toast` sau đó hiện bình thường.
+- **Phần còn lại của U-189 (toast thu hẹp ~60 % rộng)** nằm trong `UIKit.cs` (vùng art, Gemini): rộng cố định 348 / maxW 316 → cần Lead tách thành việc
+  Gemini (vd "U-189b: pill co theo `preferredWidth` + 32, tối đa ~60 % `UI.Size.x`, tối thiểu ~160"). Claude không sửa UIKit.
+
+### Kế hoạch kiểm U-189 (lượt build)
+1. Compile 0 lỗi.
+2. L20 và L26: chạm nhà xanh (toast "Protected! Hands off.") rồi bấm BLAST ngay → ảnh lúc số 3/2/1: không có toast, số đếm rõ. Lặp với double-tap.
+3. Sau đợt nổ: "Hit what still stands." / "Didn't budge" vẫn hiện bình thường; chạm nhà xanh ở Plan đợt 2 vẫn ra toast.
+4. Cùng lượt: compile + kiểm U-185, U-186 (kế hoạch PREP 135) nếu chưa chấm; sau đó U-184 (L28) theo QUEUE/TESTER.md.
