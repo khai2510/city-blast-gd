@@ -2467,77 +2467,91 @@ namespace CityBlast
                 if (Boosters.Unlocked(b.key) && Boosters.Stock(b.key) > 0 && Save.D.Intro("pre_" + b.key).f == 0) { teach = b.key; break; }
             Action teachOff = () => { if (teach != null) { Save.D.Intro("pre_" + teach).f = 1; Save.Write(); teach = null; } };
 
-            // U-117b: Deep 75% dark scrim (brings overall image brightness V <= 0.35), rich dark gold-rimmed popup, chunky ~9% green PLAY button!
+            // U-128 Sample D v2 (Khai 22/12): sculpted arched frame with warm toy-gold trim, seamless curved header,
+            // hanging tilted BONUS tag with toy-gold hook, spacious difficulty pill with toy flame badges, deeply recessed tray,
+            // and 3-layer puffed toy Play button (visual-only; zero changes to booster logic, economy, callbacks, or node names)
             var r = UI.Full("prelevel", UI.root); r.SetAsLastSibling();
-            UI.Blocker(r, new Color(0.01f, 0.02f, 0.07f, 0.75f));
+            UI.Blocker(r, new Color(0.01f, 0.02f, 0.07f, 0.72f));
             var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
-            var card = UI.Img("panel", col, boss ? "ui-panel-boss-gold" : "ui-panel-hard-gold");
-            UI.Place(card.rectTransform, new Vector2(0.5f, 0.51f), Vector2.zero, new Vector2(338, 360));
+            var card = UI.Img("panel", col, boss ? "ui-pre-frame-boss" : "ui-pre-frame-hard");
+            card.type = UnityEngine.UI.Image.Type.Simple;
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.49f), Vector2.zero, new Vector2(346, 388));
 
-            var rib = Screens.Ribbon(card.transform, (boss ? "Boss Level " : "Hard Level ") + levelN, Vector2.zero, 326f, 80f, !boss);
-            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
-            rib.pivot = new Vector2(0.5f, 0.5f);
-            rib.anchoredPosition = new Vector2(0, 8f);
-            if (!boss)
-            {
-                var ribOl = rib.GetComponentInChildren<CartoonOutline>();
-                if (ribOl != null) ribOl.outlineColor = C.Hex("#3D1268");
-            }
-
-            var closeBg = UI.Img("closeX", card.transform, "ui-btn-close-red");
-            closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));
-            var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
-            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
-            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); teachOff(); closed = true; done = true; });
-            var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
-            closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
-            UI.Stretch(closeIc.rectTransform, 11f, 11f, 11f, 11f);
-
-            // U-96e / U-102 Step (3): Prominent Hard / Boss reward badge (+50 / +100 Coins) directly below ribbon!
-            int rewardCoins = boss ? Economy.WinCoinsBoss : Economy.WinCoinsHard;
-            var rewPill = UI.Img("rewardBadge", card.transform, boss ? "ui-pill-hud-boss" : "ui-pill-hud-hard");
-            rewPill.raycastTarget = false;
-            UI.Place(rewPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -46f), new Vector2(184, 28), new Vector2(0.5f, 1f));
-            var rewRow = UI.Node("row", rewPill.transform); UI.Stretch(rewRow, 8f, 1f, 8f, 1f);
-            var rewH = rewRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            rewH.spacing = 5f; rewH.childAlignment = TextAnchor.MiddleCenter;
-            rewH.childControlWidth = true; rewH.childControlHeight = false;
-            rewH.childForceExpandWidth = false; rewH.childForceExpandHeight = false;
-            var rewIc = UI.Img("ic", rewRow, "ic-coin-gold"); rewIc.type = UnityEngine.UI.Image.Type.Simple; rewIc.preserveAspect = true; rewIc.raycastTarget = false;
-            var rewIcLe = rewIc.gameObject.AddComponent<LayoutElement>(); rewIcLe.preferredWidth = 18f; rewIcLe.preferredHeight = 18f;
-            var rewTxt = UI.Txt("t", rewRow, "Reward +" + rewardCoins + " Coins", 13, Color.white, true, TextAnchor.MiddleCenter, boss ? C.BossOl : C.HardOl, 2.2f);
-            rewTxt.font = UI.bodyBold;
-            rewTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            rewTxt.rectTransform.sizeDelta = new Vector2(130, 20);
+            var tray = UI.Img("tray", card.transform, boss ? "ui-pre-tray-boss" : "ui-pre-tray-hard");
+            tray.type = UnityEngine.UI.Image.Type.Simple; tray.raycastTarget = false;
+            UI.Place(tray.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -88f), new Vector2(298, 174), new Vector2(0.5f, 1f));
 
             bool anyUnlockedPre = false;
             foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) { anyUnlockedPre = true; break; }
-            var sub = UI.Txt("sub", card.transform, anyUnlockedPre ? "Select Boosters:" : "Boosters unlock at Lv.9", 16, C.Hex("#FFF7DC"), true, TextAnchor.MiddleCenter, boss ? C.Hex("#360907") : C.Hex("#22073B"), 2.6f);
-            sub.font = UI.bodyBold;
-            UI.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -80f), new Vector2(290, 24), new Vector2(0.5f, 1f));
+            var sub = UI.Txt("sub", card.transform, anyUnlockedPre ? "Select Boosters:" : "Boosters unlock at Lv.9", 15, Color.white, true, TextAnchor.MiddleCenter, boss ? C.Hex("#4A0B06") : C.Hex("#26084D"), 2.4f);
+            sub.font = UI.bodyBold; sub.raycastTarget = false;
+            UI.Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -95f), new Vector2(280, 22), new Vector2(0.5f, 1f));
 
-            var tray = UI.Img("tray", card.transform, "ui-tray-dark-gold", boss ? new Color(1f, 0.86f, 0.80f, 1f) : Color.white);
-            tray.raycastTarget = false;
-            UI.Place(tray.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -108f), new Vector2(304, 132), new Vector2(0.5f, 1f));
+            // Spacious recessed Hard/Boss banner pill with stylized toy flame badges (clear of BONUS tag)
+            var diffPill = UI.Img("diffPill", card.transform, boss ? "ui-pre-diffpill-boss" : "ui-pre-diffpill-hard");
+            diffPill.type = UnityEngine.UI.Image.Type.Simple; diffPill.raycastTarget = false;
+            UI.Place(diffPill.rectTransform, new Vector2(0.5f, 1f), new Vector2(24f, -40f), new Vector2(204, 38), new Vector2(0.5f, 1f));
+            var diffTxt = UI.Txt("t", diffPill.transform, boss ? "Boss Level!" : "Hard Level!", 18, C.Hex("#FFD84D"), true, TextAnchor.MiddleCenter, boss ? C.Hex("#4A0B06") : C.Hex("#26084D"), 2.4f);
+            diffTxt.font = UI.bodyBold; diffTxt.raycastTarget = false;
+            diffTxt.resizeTextForBestFit = true; diffTxt.resizeTextMinSize = 13; diffTxt.resizeTextMaxSize = 18;
+            UI.Stretch(diffTxt.rectTransform, 32f, 2f, 32f, 2f);
 
-            // Create chunky ~9% screen-height glossy green PLAY button before tiles row so tutorial hand renders above PLAY
+            // Seamless curved header band wrapping wider than the sculpted frame (replaces fabric ribbon)
+            var header = UI.Img("headerBand", card.transform, boss ? "ui-pre-header-boss" : "ui-pre-header-hard");
+            header.type = UnityEngine.UI.Image.Type.Simple; header.raycastTarget = false;
+            UI.Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, 14f), new Vector2(364, 88), new Vector2(0.5f, 0.5f));
+            var titleTxt = UI.Txt("title", header.transform, "Level " + levelN, 32, Color.white, true, TextAnchor.MiddleCenter, boss ? C.Hex("#4A0D0A") : C.Hex("#2A0D4A"), 3.2f);
+            titleTxt.font = UI.bodyBold; titleTxt.raycastTarget = false;
+            titleTxt.resizeTextForBestFit = true; titleTxt.resizeTextMinSize = 22; titleTxt.resizeTextMaxSize = 32;
+            if (titleTxt.GetComponent<CartoonOutline>() is CartoonOutline tOl) tOl.shadowDrop = 2.6f;
+            UI.Stretch(titleTxt.rectTransform, 58f, 12f, 58f, 14f);
+
+            var closeBg = UI.Img("closeX", card.transform, "ui-pre-btn-close");
+            closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(16, 48), new Vector2(50, 50), new Vector2(1, 1));
+            var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
+            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); teachOff(); closed = true; done = true; });
+
+            // Tilted hanging BONUS tag on top-left shoulder with warm toy-gold hook & gentle inertial sway
+            int rewardCoins = boss ? Economy.WinCoinsBoss : Economy.WinCoinsHard;
+            var bonusTag = UI.Img("rewardBadge", card.transform, boss ? "ui-pre-bonus-tag-boss" : "ui-pre-bonus-tag-hard");
+            bonusTag.type = UnityEngine.UI.Image.Type.Simple; bonusTag.raycastTarget = false;
+            UI.Place(bonusTag.rectTransform, new Vector2(0f, 1f), new Vector2(34f, -22f), new Vector2(90, 106), new Vector2(0.5f, 0.85f));
+            bonusTag.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 7f);
+            if (!Save.D.rm) bonusTag.gameObject.AddComponent<PreBonusTagSway>();
+
+            var bonusLbl = UI.Txt("lbl", bonusTag.transform, "BONUS", 11, Color.white, true, TextAnchor.MiddleCenter, boss ? C.Hex("#4A0B06") : C.Hex("#26084D"), 2.0f);
+            bonusLbl.font = UI.bodyBold; bonusLbl.raycastTarget = false;
+            UI.Place(bonusLbl.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -28f), new Vector2(72, 16), new Vector2(0.5f, 1f));
+
+            var rewIc = UI.Img("ic", bonusTag.transform, "ic-coin-gold");
+            rewIc.type = UnityEngine.UI.Image.Type.Simple; rewIc.preserveAspect = true; rewIc.raycastTarget = false;
+            UI.Place(rewIc.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -45f), new Vector2(28, 28), new Vector2(0.5f, 1f));
+
+            var rewTxt = UI.Txt("t", bonusTag.transform, "+" + rewardCoins, 20, C.Hex("#FFE156"), true, TextAnchor.MiddleCenter, boss ? C.Hex("#4A0B06") : C.Hex("#26084D"), 2.4f);
+            rewTxt.font = UI.bodyBold; rewTxt.raycastTarget = false;
+            rewTxt.resizeTextForBestFit = true; rewTxt.resizeTextMinSize = 14; rewTxt.resizeTextMaxSize = 20;
+            UI.Place(rewTxt.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -73f), new Vector2(74, 24), new Vector2(0.5f, 1f));
+
+            // Create chunky 3-layer puffed toy Play button before tiles row so tutorial hand renders above PLAY
             var playWrap = UI.Node("playWrap", card.transform);
-            UI.Place(playWrap, new Vector2(0.5f, 0f), new Vector2(0, 18f), new Vector2(246, 76), new Vector2(0.5f, 0f));
+            UI.Place(playWrap, new Vector2(0.5f, 0f), new Vector2(0, 26f), new Vector2(232, 76), new Vector2(0.5f, 0f));
             playWrap.gameObject.AddComponent<UIBreathe>();
-            var play = UI.Btn("play", playWrap, "ui-btn-play-green", "Play", 34, () => { teachOff(); Motion.FlashTransition(); done = true; },
+            var play = UI.Btn("play", playWrap, "ui-pre-btn-play", "Play", 32, () => { teachOff(); Motion.FlashTransition(); done = true; },
                 Color.white, C.BtnOl);
+            if (play.targetGraphic is UnityEngine.UI.Image playImg) playImg.type = UnityEngine.UI.Image.Type.Simple;
             UISheenSweep.Attach(play.transform, 6f, 40f, 180f);
             if (play.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text playT)
             {
                 playT.font = UI.bodyBold;
                 if (playT.GetComponent<CartoonOutline>() is CartoonOutline pOl) { pOl.thickness = 3.2f; pOl.shadowDrop = 2.6f; }
-                UI.Stretch(playT.rectTransform, 10f, 8f, 10f, 4f);
+                UI.Stretch(playT.rectTransform, 14f, 10f, 14f, 6f);
             }
             UI.Stretch((RectTransform)play.transform);
 
             var row = UI.Node("tiles", card.transform);
-            UI.Place(row, new Vector2(0.5f, 1f), new Vector2(0, -108f), new Vector2(304, 132), new Vector2(0.5f, 1f));
+            UI.Place(row, new Vector2(0.5f, 1f), new Vector2(0, -118f), new Vector2(298, 140), new Vector2(0.5f, 1f));
 
             Action render = null;
             render = () =>
@@ -2545,7 +2559,7 @@ namespace CityBlast
                 if (row == null) return;
                 for (int i = row.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(row.GetChild(i).gameObject);
                 var all = Boosters.All;
-                float tileY = -48f;
+                float tileY = -44f;
                 for (int i = 0; i < all.Length; i++)
                 {
                     var b = all[i]; string k = b.key;
@@ -2667,6 +2681,22 @@ namespace CityBlast
             float k = Mathf.Repeat(Time.unscaledTime, 1.2f) / 1.2f;
             float y = k < 0.5f ? Mathf.Sin(k * 2f * Mathf.PI) * 10f : 0f;
             rt.anchoredPosition = p0 + new Vector2(0, y);
+        }
+    }
+
+    // U-128 Sample D v2: gentle inertial pendulum sway on the hanging BONUS tag (off when Reduce Motion is enabled)
+    public class PreBonusTagSway : MonoBehaviour
+    {
+        float t0 = -1f;
+        void Update()
+        {
+            if (Save.D != null && Save.D.rm) { transform.localRotation = Quaternion.Euler(0f, 0f, 7f); return; }
+            if (t0 < 0f) t0 = Time.unscaledTime;
+            float dt = Time.unscaledTime - t0;
+            // Initial damped entry swing + subtle steady breathing pendulum (±2.2 deg)
+            float entry = Mathf.Exp(-dt * 2.8f) * Mathf.Sin(dt * 9.5f) * 6.5f;
+            float idle = Mathf.Sin(dt * 2.2f) * 2.2f;
+            transform.localRotation = Quaternion.Euler(0f, 0f, 7f + entry + idle);
         }
     }
 
