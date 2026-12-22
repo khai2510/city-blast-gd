@@ -1520,7 +1520,8 @@ namespace CityBlast
 
             var ribTxt = UI.Txt("t", headerBand.transform, step2Title, isOops ? 36 : 30, isOops ? C.Hex("#FFE44D") : Color.white, true, TextAnchor.MiddleCenter, C.Hex("#590808"), isOops ? 3.8f : 3.4f);
             ribTxt.font = UI.bodyBold;
-            UI.Place(ribTxt.rectTransform, new Vector2(0.5f, 0.5f), isOops ? new Vector2(38f, 1f) : new Vector2(0f, 1f), new Vector2(230f, 52f));
+            // U-139 (UX v8/v9): Keep OOPS! centered on the red header band (illustration sits below the band)
+            UI.Place(ribTxt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(230f, 52f));
             if (isOops) ribTxt.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -2.5f);
 
             // Step 1 top-right X button (declines Continue -> reveals Step 2 Try Again)
@@ -2499,8 +2500,8 @@ namespace CityBlast
             bool afford = Save.D.coins >= b.packCost;
             var buyWrap = UI.Node("buyWrap", card.transform);
             buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = afford ? 62f : 78f;
-            // U-145 / U-196: Keep price crisp white (colorblind-safe); soften button & add clear "Need N more coins" line when short
-            var buy = UI.Btn("buy", buyWrap, "ui-btn-green-rect", null, 0, () =>
+            // U-145 / U-196 (UX v9): Keep price crisp white (colorblind-safe); use one unified muted slate-blue button + "Need N more coins" when short
+            var buy = UI.Btn("buy", buyWrap, afford ? "ui-btn-green-rect" : "ui-btn-teal-rect", null, 0, () =>
             {
                 if (Save.D.coins < b.packCost)
                 {
@@ -2518,7 +2519,7 @@ namespace CityBlast
             });
             UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), afford ? Vector2.zero : new Vector2(0f, 8f), new Vector2(226, 56));
             if (!afford && buy.targetGraphic is UnityEngine.UI.Image buyBg)
-                buyBg.color = new Color(0.76f, 0.80f, 0.85f, 1f);
+                buyBg.color = new Color(0.58f, 0.60f, 0.82f, 1f);
 
             var bh = UI.Node("content", buy.transform);
             UI.Stretch(bh, 12f, 8f, 12f, 4f);
@@ -2527,7 +2528,7 @@ namespace CityBlast
             hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
             var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
             var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 28f; ciLe.preferredHeight = 28f;
-            var ct = UI.Txt("cost", bh, b.packCost.ToString("N0"), 24, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Hex("#2B3B52"), 2.8f);
+            var ct = UI.Txt("cost", bh, b.packCost.ToString("N0"), 24, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Hex("#1E3148"), 2.8f);
             ct.font = UI.bodyBold;
             ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(72, 34);
             buy.interactable = true;
