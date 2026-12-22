@@ -378,6 +378,10 @@ namespace CityBlast
             if (t != null) Run(Tween(dur, x => { if (t != null) t.localScale = Vector3.one * (1f + (k - 1f) * Mathf.Sin(x * Mathf.PI)); }));
         }
 
+        // U-202: single consistent demolition % rounding across HUD, Win, Lose, and Continue cards
+        // Floor with tiny epsilon avoids IEEE-754 drift (e.g. 0.46f * 100f -> 45.999996f -> 45) while never rounding 84.9% up to 85%
+        public static int PctInt(float pct) { return Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(pct) * 100f + 1e-4f), 0, 100); }
+
         // toast (bottom-centre pill, or top sky while Win card is open — U-77c) — dedicated sortingOrder 20 so newly built screens/modals never cover it
         static UnityEngine.UI.Text toastT;
         static UnityEngine.UI.Image toastBg;
@@ -442,7 +446,9 @@ namespace CityBlast
             }
             bool wrap = toastT.preferredWidth > maxW;
             toastT.horizontalOverflow = wrap ? HorizontalWrapMode.Wrap : HorizontalWrapMode.Overflow;
-            toastBg.rectTransform.sizeDelta = new Vector2(348f, wrap ? 52f : 42f);
+            // U-202: fit pill width cleanly to message so short gameplay toasts sit compactly under the % bar without crowding HUD controls
+            float pillW = wrap ? 344f : Mathf.Clamp(toastT.preferredWidth + 44f, 164f, 344f);
+            toastBg.rectTransform.sizeDelta = new Vector2(pillW, wrap ? 50f : 38f);
             FitSlice(toastBg);
             ApplyToastPos();
             toastBg.gameObject.SetActive(true);

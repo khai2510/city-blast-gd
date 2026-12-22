@@ -1,3 +1,25 @@
+# notes-gemini — cập nhật PREP 2026-12-22 22:06 (`wt-gemini`, nền `cg-good-20261222-214951-27824-8470` `937cb9e8`, chuẩn bị trọn bộ thiết kế **`U-120a` v3** làm lại Wrecking Ball chất sắt rèn nặng + **`U-120b` v4** thẻ `Rescue Pack $3.99` siêu sạch dưới `Continue?` theo lệnh Khai 22/12 21h; `0` đổi code runtime/`.cs`, `0` Unity MCP, `0` ảnh/tên đối thủ trong repo công khai, mọi ảnh `< 1 MB`)
+
+## 1. Chi tiết 2 việc thiết kế đã chuẩn bị trong `wt-gemini` (`2` mã U, `0` đổi code runtime)
+1. **`U-120a` v3 — Làm lại Wrecking Ball (bỏ kiểu xiếc, chất sắt rèn nặng đáng tin, 0 bóng sắt chói, đồng bộ Net v2 & Strike v2):**
+   - Sinh mới & tách nền trắng chuẩn RGBA `512×512` (kiểm bằng mắt trên 3 nền tối/xanh/kem `0 %` halo trắng):
+     - **`V3-A — Iron Forge` (`ball-v3A.png`):** quả tạ sắt rèn xanh-than lì (satin matte), đai đinh tán tròn, cổ móc & xích đồng vàng đúc, vệt vung lửa cam + 3 sao gọn.
+     - **`V3-B — Hazard Impact` (`ball-v3B.png`):** quả tạ sắt rèn cổ sọc cảnh báo vàng-đen công trường, móc chữ U & xích thép-đồng chắc chắn, tia va chạm lửa cam + bụi gạch nhỏ đọc nét ở `60 px`.
+   - 3 tệp công khai tại `unity/mac-shots/u120a-demo/` (`465–711 KB < 1 MB`, `0` ảnh/tên đối thủ): `v3-01-ball-evolution-and-trio.jpg`, `v3-02-hud-L20-and-prelevel-shop.jpg`, `v3-03-zoom200-and-states.png`.
+   - 1 ảnh so sánh trực tiếp cạnh Đối thủ A trong `run/` (gitignore): `.wt/gemini/unity/.loop/run/u120a-v3-compare/compare-ball-v3-vs-competitorA.jpg`.
+2. **`U-120b` v4 — Thẻ `Rescue Pack $3.99` siêu sạch dưới `Continue?` (theo từng yêu cầu Khai 22/12 21h):**
+   - Dùng bó **TNT 3D** mới (`tnt-v4.png`), đống xu vàng `$` (`ic-coin-pile-dollar.png`), và **Ball V3-B** mới (`ball-v3B.png`); **bỏ hoàn toàn tranh minh hoạ bên trái & chữ phụ thừa**; **1 dải nhãn `"Special Offer"` gọn**; **3 icon món to rõ (`+3`, `1,000`, `×1`) mỗi món một số lớn** + **lấp lánh nhẹ quanh icon**; **nền một màu sạch & chỉ 1 viền gọn**; **nút giá `$3.99` to xanh lá hoặc vàng cam**; **4 combo màu nền × nút** để Khai chọn nhanh.
+   - 4 tệp công khai tại `unity/mac-shots/u120b-demo/` (`261–908 KB < 1 MB`, `0` ảnh/tên đối thủ): `v4-01-compare-old-v3-v4AB.jpg`, `v4-02-cards-closeup-4combos.jpg`, `v4-03-zoom200-polish.png`, `v4-04-anim-v4-sparkle.gif`.
+   - 1 ảnh so sánh trực tiếp cạnh Đối thủ A trong `run/` (gitignore): `.wt/gemini/unity/.loop/run/u120b-v4-compare/compare-v4-vs-competitorA.jpg`.
+- **Báo cáo chung công khai (ẩn danh):** `unity/.loop/reports/research-20261222-u120a-v3-u120b-v4.md`.
+
+## 2. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Chép 3 thư mục `run/` gitignore từ `.wt/gemini/unity/.loop/run/` sang `/Users/khaile/cb-unity/unity/.loop/run/`** (để Khai mở ảnh so sánh Đối thủ A & dùng sẵn `512×512` PNG trên thư mục chính): `u120a-v3-assets/`, `u120a-v3-compare/`, `u120b-v4-compare/`.
+2. **Cập nhật hồ sơ duyệt cho Khai:** đổi trạng thái **`U-120a`** → `chờ Khai chọn Ball v3 (V3-A hay V3-B)` và **`U-120b`** → `chờ Khai chọn v4 (V4-A nền xanh hay V4-B nền kem + màu nút)` trong `QUEUE.md`, ghi 2 dòng gọn kèm đường dẫn ảnh công khai + `run/` vào `NEEDS_REVIEW.md`.
+3. **Làm tiếp việc code art `ready` (giữ tổng ≤ 3 mã U):** kiểm chứng `U-202` (nếu đã gộp từ PREP) & triển khai **`U-128`** Mẫu D v2 vào game.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 21:49 (Hoàn tất trọn **`2/2` mã U**: **`U-193`** khung camera L33 & né chip booster 36/36 màn `0/288 OOB`, `0/288 chipHits` + **`U-187`** mái vòm bảo vệ Safety Net có shader gợn sóng va chạm, hiện ngay khi bật Net ở `Plan`, badge `"-1"`, icon & chữ Shop/Unlock đồng bộ; `iap.cs OK 347`, L1–L5 `5/5 WIN Đ1`, `uxtour 27/27`, `15/15` shader sạch, `0` lỗi Console)
 
 - **`U-193` (`915311b5` + `fd35e124`, bàn giao Claude chấm):** đã refresh Unity, đồng bộ `Hud.TopInsetCss`/`BotInsetCss` đọc `col.anchorMin/Max.y` khớp `ToastTopCss` để camera nhận chuẩn cả `Screen.safeArea` iPhone thật lẫn giả lập `SafeColumnFitter`. Đo thực tế `Quality = 2`: `L33` `1320×2868` `dist 170.4 → 149.8 m`, `q0 X=[0.073, 0.935] midX=0.504 Y=[0.354, 0.689] midY=0.522`, sau nổ `midY=0.457`, cả 2 nhà xanh trọn khung & cao hơn đỉnh `Sky Strike` `+5.7 %`; quét tự động `36/36` màn × `4` góc × `2` khổ màn (`1320×2868` safe `62/34 pt` & `1080×1920`): **`OOB = 0/288`, `chipHits = 0/288`**; nạp `L05/L10/L33 = 76/92/49 ms`; `8` PNG (`702–912 KB`) tại `unity/mac-shots/u193/`, báo cáo `reports/research-20261222-u193.md`.
@@ -3060,3 +3082,18 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
 - **4. `U-85c`:** đã chép trọn bộ 19 WAV WebAudio bản web + `demo-web-collapse-unity-mix.wav` sang `/Users/khaile/cb-unity/unity/.loop/run/web-sfx-u85c/`, ghi bàn giao Claude trong `QUEUE.md`, `NEEDS_REVIEW.md`, `DAILY.md`, `handoff.md`.
 - **Hồi quy & dọn dẹp:** L1–L5 P+B **5/5 WIN Đợt 1**, khung Plan **5/5 PASS**, Save gốc `835` byte khôi phục `exactMatch = True`, `runInBackground = False`, thoát Play mode về Edit mode, Console `0` lỗi / `0` cảnh báo.
 - **Kế hoạch tiếp theo:** chờ Claude chấm lượt này và dựng `L22+` (đã mở khoá `U22–U25` `gate0 25/25 ĐẠT`) → ưu tiên `U-45` chơi thử mù trước khi mở `L22.json`, sau đó `U-43` skin + phối hợp `U-111` (x-ray TNT cùng `U-110` của Claude).
+
+
+---
+
+# notes-gemini — bổ sung PREP 2026-12-22 22:1x (`U-202`, nối tiếp `3d6f52ae` `U-120a`/`U-120b` → đủ `3` mã U trên `wt-gemini`)
+
+- **Phạm vi:** `U-202` (UX vòng 9 — Một tên, một con số, toast không đè HUD; chỉ sửa phần nhìn trong `UIKit.cs`, `Hud.cs`, `Overlays.cs`, `Screens.cs`, `0` `.meta` mới, `0` Unity MCP; giữ nguyên trọn bộ `3d6f52ae` cho `U-120a` v3 & `U-120b` v4).
+- **Đã chuẩn bị cho `U-202`:**
+  1. **Thống nhất tên `"Safety Net"`:** đổi `"Shield Dome (-1) — Tap BLAST!" / "Place TNT"` (`Hud.cs:509`) → `"Safety Net (-1) — Tap BLAST!" / "Place TNT"`; đổi `"Net"` dưới ô PreLevel (`Overlays.cs:2567`) → `"Safety Net"` (mở rộng `lvPill`/`nmLbl` `88 px` + `BestFit` 0 tràn chữ); đồng bộ nhãn DailyGift7 (`Screens.cs:1095, 1189`) dùng `b.name` (`"Safety Net"`) cho `"net"`.
+  2. **Toast gọn sạch dưới thanh %:** thu bề rộng pill toast tự co theo chữ `Mathf.Clamp(preferredWidth + 44f, 164f, 344f)` và chiều cao `38f` (`UIKit.cs:445`), đặt `Hud.ToastTopCss = colTop + 124f` (cách đáy tag `85%` `≥ 9 px`, hoàn toàn không đè nút Pause / ô xu / thanh %).
+  3. **Một cách làm tròn `%` duy nhất (`UI.PctInt(float pct)` trong `UIKit.cs`):** `Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(pct) * 100f + 1e-4f), 0, 100)` (chặn sai số float `0.46f * 100f → 45.999996f → 45` mà không làm tròn giả `84.9 % → 85 %`), áp thống nhất cho HUD (`Hud.cs:647`), Win (`Overlays.cs:363`), Lose/Continue (`Overlays.cs:1348, 1362`, khoá `x >= 0.999f ? targetInt` cuối tween để thanh % và `"Reached N%"` khớp 100 %), và dòng Step 2 (`Overlays.cs:1850`).
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi có Unity MCP):**
+  1. `refresh_unity(force, all, compile=request)` → `0` lỗi / `0` warning `Assets/Scripts/`, `0` `.meta` mới.
+  2. Kiểm chứng `U-202` trong Play Mode (`1080×1920`, `Quality = 2`): bật/tắt Safety Net ở L20 (`"Safety Net (-1)"` + toast `"Safety Net off"` gọn dưới thanh `%` + `85%`), mở PreLevel L18/L20 (`"Safety Net"` / `"Safety Net · Lv.19"` `ov = 0`), mở thẻ thua L18 với `pct = 0.46f` / `0.849f` (thanh % và `"Reached N%"` khớp 100 %), chụp bằng chứng vào `unity/mac-shots/u202/`, chạy hồi quy `iap.cs` + `uxtour.cs`.
+  3. Cập nhật `QUEUE.md`, `handoff.md`, `DAILY.md` cho trọn bộ 3 mã (`U-120a` v3, `U-120b` v4, `U-202`). Hàng đợi tiếp theo: `U-128`, rồi `U-201` sau khi Khai chọn `U-120a`.
