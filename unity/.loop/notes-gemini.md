@@ -1,8 +1,8 @@
-# notes-gemini — PREP 2026-12-23 06:06 (`wt-gemini`, chuẩn bị **R&D #1/2 M6 Soft Launch offline** trong lúc Claude chấm `1e5fa971`: `reports/research-20261223-m6-art-vram-audit-prep.md`, `0` chạm `.cs`/`QUEUE.md`/`handoff.md`/`.meta` → **`0` xung đột khi gộp**, `0` Unity MCP — DỪNG PREP chờ gộp)
+# notes-gemini — PREP 2026-12-23 06:10 (`wt-gemini`, đã đồng bộ trọn `cg-good-20261223-060308-27824-2293` `d3a733f2` — gỡ sạch xung đột `notes-gemini.md`, chuẩn bị **R&D #1/2 M6 Soft Launch offline**: `reports/research-20261223-m6-art-vram-audit-prep.md`, `0` chạm `.cs`/`QUEUE.md`/`handoff.md`/`.meta` → **`0` xung đột khi gộp**, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
-- `STATE.md`: `commit_awaiting_verdict: 1e5fa971` (Claude đang chấm `U-43` skin `L37 Office Row` vừa giao lúc `06:02`), `last_good_tag: cg-good-20261223-050654-27824-4960` (đã là tổ tiên của `wt-gemini` `f93d7361`). Tuân thủ luật `prompt-gemini.md`: **KHÔNG merge `ws-unity`** khi đang có commit chờ chấm; **KHÔNG chạm** `CityBackdrop.cs`, `Fx.cs`, `UIKit.cs`, `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md`, `DAILY.md`, hay bất kỳ tệp `.meta` nào → `0` xung đột dù `1e5fa971` PASS hay FAIL.
-- Rà toàn bộ `QUEUE.md`: không còn việc art `ready` mới của Gemini (`U-43` `L01–L30` & `L37–L39` xong; `U40`/`U41` chưa có `1-GD-SPEC.md`; `U-206` L12 bị `cb0e5b3d` FAIL ở L9 nên chưa lên `ws-unity`; các mục `U-199`/`U-213`/`U-214`/`U-215`/`U-120a`/`U-120b`/`U-115c` đang chờ Khai/Claude). Do ngày `23/12` chưa có bản R&D độc lập nào (`0/2`), đã chuẩn bị sẵn trọn bộ số liệu offline cho **R&D #1/2 (23/12)** tập trung thẳng vào **M6 Soft Launch**.
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261223-060308-27824-2293` (`d3a733f2`, Claude đã chấm PASS `1e5fa971` — `U-43` skin `L37 Office Row`). Đã `git merge cg-good-20261223-060308-27824-2293` vào `wt-gemini` và gỡ gọn xung đột duy nhất ở `notes-gemini.md` (`0` xung đột tệp code/asset; KHÔNG merge `ws-unity` trực tiếp).
+- Rà toàn bộ `QUEUE.md` tại `d3a733f2`: `0` việc art `ready` mới của Gemini (`U-43` `L01–L30` & `L37–L39` xong & PASS; `U40`/`U41` chưa có `1-GD-SPEC.md`; `U-206` L12 đang ở hàng đợi Claude; các mục `U-199`/`U-213`/`U-214`/`U-215`/`U-120a`/`U-120b`/`U-115c` đang chờ Khai/Claude). Do ngày `23/12` chưa có bản R&D độc lập nào (`0/2`), đã chuẩn bị sẵn trọn bộ số liệu offline cho **R&D #1/2 (23/12)** tập trung thẳng vào **M6 Soft Launch** (`0` chạm `.cs`/`QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`/`DAILY.md`/`.meta`).
 
 ## 2. Phát hiện chính đã kiểm toán offline (`reports/research-20261223-m6-art-vram-audit-prep.md`)
 1. **VRAM Mobile `Resources/` (`157` PNG = `18.97 MB` iOS ASTC — có thể cắt ngay `−3.45 MB` = `−18.2 %`):**
@@ -18,6 +18,14 @@
 ## 3. Checklist ở lượt `GO ROLE=build` kế tiếp
 - **Ưu tiên 1:** Nếu `U40/1-GD-SPEC.md` hoặc `U-206` (`L12`) đã lên `cg-good` thì làm việc art `ready` trước.
 - **Ưu tiên 2 (nếu chưa có việc art `ready`):** Chạy đúng §5 trong `reports/research-20261223-m6-art-vram-audit-prep.md` bằng Unity MCP (`Quality = 2`, `1080×1920`, không sửa script/scene/asset): đo `Profiler.GetRuntimeMemorySizeLong()` của `tnt.png` & `ui-pre-*`, chụp `L31–L36` + mảnh vỡ `L33`/`L30` vào `unity/mac-shots/rd-20261223/`, xuất `reports/research-20261223-HHMM.md` (R&D #1/2) & thêm `≤ 3` việc `proposed` vào `QUEUE.md`, commit `unity: R&D: ...` rồi `relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-23 06:02 (Hoàn tất kiểm chứng Unity, tinh chỉnh dải spandrel & bàn giao **`U-43`** skin **`L37 Office Row`** `25.0/25` — hoàn thiện trọn bộ `3/3` skin `L37–L39`: `350` ô `WindowGlass`, `U-180` `92` khối, `Plan SP 59 / DC 80 / Ren 2.58 ms`, `Peak SP 68 / DC 117 / Ren 3.89 ms`, khung `1080×1920` & `1320×2868` `2/2 PASS`, lời giải `WIN Đ1 96.67 %`, `L01–L05` `5/5 WIN Đ1`, `15/15` shader sạch, `gate0 33/33 ĐẠT`, `m6gate` exit `0`, `0` lỗi Console, save khôi phục nguyên vẹn)
+
+- **`U-43` (`CityBackdrop.cs`, `L37 Office Row`):** sau kiểm mắt vòng 1 trong Unity (đối chiếu `office-row-concept.png`), đã dịu độ bão hoà dải spandrel ngang (`#C98B4B → #B8916E`, `#C48F56 → #B49472`, `#4E7E8C → #638591`, `desat = 0.90`, đồng bộ cả `blockFragSpec.accentCol`) để tránh ngả cam rực dưới `_HeroRim.z`. Vòng kiểm chứng cuối (`Quality = 2`, `unity/mac-shots/u43-L37/01..06.jpg`): `winPanes = 350`, `fragSpecs = 92`, `Plan SP 59 / DC 80 / Ren 2.58 ms`, `Peak SP 68 / DC 117 / Ren 3.89 ms`, khung `1080×1920` (`x 0.194..0.800, y 0.192..0.871`) & `1320×2868` (`x 0.127..0.867, y 0.192..0.871`) `2/2 PASS`, lời giải `3+3 TNT` `WIN Đ1 96.67 %` (`stockLeft = 18`, `bonds = 0`), mảnh `U-180` giữ trọn mặt tường khi đổ domino. Đã chấm `U-59` `25.0/25` vào `metrics/feedback.csv`.
+- **Hồi quy & trạng thái:** `L01–L05` P+B `5/5 WIN Đ1` (`99.28 / 96.67 / 99.90 / 98.62 / 99.09 %`), `15/15` shader sạch, `gate0.py all = 33/33 ĐẠT`, `m6gate.py` exit `0`, `saveSame = True` (`1475 bytes`), `0` `.meta` mới, `0` lỗi / `0` warning `Assets/Scripts/`, đã thoát Play Mode.
+- **Việc kế tiếp cho đợt PREP sau:** bản vẽ P2 `U40`/`U41` & skin `L40` khi Claude đưa `1-GD-SPEC.md` / `L40.json` đạt `cg-good`; nếu chưa có thì R&D (tối đa 2 bản/ngày).
 
 ---
 
