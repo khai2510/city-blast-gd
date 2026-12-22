@@ -3082,3 +3082,18 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
 - **4. `U-85c`:** đã chép trọn bộ 19 WAV WebAudio bản web + `demo-web-collapse-unity-mix.wav` sang `/Users/khaile/cb-unity/unity/.loop/run/web-sfx-u85c/`, ghi bàn giao Claude trong `QUEUE.md`, `NEEDS_REVIEW.md`, `DAILY.md`, `handoff.md`.
 - **Hồi quy & dọn dẹp:** L1–L5 P+B **5/5 WIN Đợt 1**, khung Plan **5/5 PASS**, Save gốc `835` byte khôi phục `exactMatch = True`, `runInBackground = False`, thoát Play mode về Edit mode, Console `0` lỗi / `0` cảnh báo.
 - **Kế hoạch tiếp theo:** chờ Claude chấm lượt này và dựng `L22+` (đã mở khoá `U22–U25` `gate0 25/25 ĐẠT`) → ưu tiên `U-45` chơi thử mù trước khi mở `L22.json`, sau đó `U-43` skin + phối hợp `U-111` (x-ray TNT cùng `U-110` của Claude).
+
+
+---
+
+# notes-gemini — bổ sung PREP 2026-12-22 22:1x (`U-202`, nối tiếp `3d6f52ae` `U-120a`/`U-120b` → đủ `3` mã U trên `wt-gemini`)
+
+- **Phạm vi:** `U-202` (UX vòng 9 — Một tên, một con số, toast không đè HUD; chỉ sửa phần nhìn trong `UIKit.cs`, `Hud.cs`, `Overlays.cs`, `Screens.cs`, `0` `.meta` mới, `0` Unity MCP; giữ nguyên trọn bộ `3d6f52ae` cho `U-120a` v3 & `U-120b` v4).
+- **Đã chuẩn bị cho `U-202`:**
+  1. **Thống nhất tên `"Safety Net"`:** đổi `"Shield Dome (-1) — Tap BLAST!" / "Place TNT"` (`Hud.cs:509`) → `"Safety Net (-1) — Tap BLAST!" / "Place TNT"`; đổi `"Net"` dưới ô PreLevel (`Overlays.cs:2567`) → `"Safety Net"` (mở rộng `lvPill`/`nmLbl` `88 px` + `BestFit` 0 tràn chữ); đồng bộ nhãn DailyGift7 (`Screens.cs:1095, 1189`) dùng `b.name` (`"Safety Net"`) cho `"net"`.
+  2. **Toast gọn sạch dưới thanh %:** thu bề rộng pill toast tự co theo chữ `Mathf.Clamp(preferredWidth + 44f, 164f, 344f)` và chiều cao `38f` (`UIKit.cs:445`), đặt `Hud.ToastTopCss = colTop + 124f` (cách đáy tag `85%` `≥ 9 px`, hoàn toàn không đè nút Pause / ô xu / thanh %).
+  3. **Một cách làm tròn `%` duy nhất (`UI.PctInt(float pct)` trong `UIKit.cs`):** `Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(pct) * 100f + 1e-4f), 0, 100)` (chặn sai số float `0.46f * 100f → 45.999996f → 45` mà không làm tròn giả `84.9 % → 85 %`), áp thống nhất cho HUD (`Hud.cs:647`), Win (`Overlays.cs:363`), Lose/Continue (`Overlays.cs:1348, 1362`, khoá `x >= 0.999f ? targetInt` cuối tween để thanh % và `"Reached N%"` khớp 100 %), và dòng Step 2 (`Overlays.cs:1850`).
+- **Kế hoạch lượt `GO ROLE=build` kế tiếp (khi có Unity MCP):**
+  1. `refresh_unity(force, all, compile=request)` → `0` lỗi / `0` warning `Assets/Scripts/`, `0` `.meta` mới.
+  2. Kiểm chứng `U-202` trong Play Mode (`1080×1920`, `Quality = 2`): bật/tắt Safety Net ở L20 (`"Safety Net (-1)"` + toast `"Safety Net off"` gọn dưới thanh `%` + `85%`), mở PreLevel L18/L20 (`"Safety Net"` / `"Safety Net · Lv.19"` `ov = 0`), mở thẻ thua L18 với `pct = 0.46f` / `0.849f` (thanh % và `"Reached N%"` khớp 100 %), chụp bằng chứng vào `unity/mac-shots/u202/`, chạy hồi quy `iap.cs` + `uxtour.cs`.
+  3. Cập nhật `QUEUE.md`, `handoff.md`, `DAILY.md` cho trọn bộ 3 mã (`U-120a` v3, `U-120b` v4, `U-202`). Hàng đợi tiếp theo: `U-128`, rồi `U-201` sau khi Khai chọn `U-120a`.

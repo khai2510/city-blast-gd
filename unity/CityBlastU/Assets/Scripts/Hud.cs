@@ -109,7 +109,7 @@ namespace CityBlast
                 float colTop = UI.TopSafeCss;
                 if (col != null && UI.root != null && UI.root.rect.height > 1f)
                     colTop = Mathf.Max(colTop, (1f - col.anchorMax.y) * UI.root.rect.height);
-                return colTop + 122f;
+                return colTop + 124f;
             }
         }
         public bool Visible { get { return root != null && root.gameObject.activeInHierarchy && (cg == null || cg.alpha > 0.5f); } }
@@ -506,7 +506,7 @@ namespace CityBlast
             else if (chipLive.Contains("net"))
             {
                 show = true;
-                txt = blastArmedVisual ? "Shield Dome (-1) — Tap BLAST!" : "Shield Dome (-1) — Place TNT";
+                txt = blastArmedVisual ? "Safety Net (-1) — Tap BLAST!" : "Safety Net (-1) — Place TNT";
                 colTxt = C.Hex("#8EF6FF");
             }
             else
@@ -644,7 +644,7 @@ namespace CityBlast
             meterFill.sizeDelta = new Vector2(Mathf.Max(0, w * Mathf.Clamp01(pct)), meterFill.sizeDelta.y);
             bool past = pct >= targetPct;
             meterFillImg.color = past ? C.Hex("#3AE868") : Color.Lerp(C.Hex("#FF6A1A"), C.Hex("#FFC82E"), Mathf.Clamp01(pct / Mathf.Max(0.1f, targetPct)));
-            meterPct.text = Mathf.FloorToInt(pct * 100) + "%";
+            meterPct.text = UI.PctInt(pct) + "%";
             if (past && !meterWasPast)
             {
                 meterWasPast = true;
