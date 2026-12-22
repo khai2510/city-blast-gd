@@ -2646,7 +2646,7 @@
 ### Kế hoạch kiểm (lượt build)
 1. refresh_unity(force) + restart Play (cache JSON). Console 0 lỗi. Không đổi C#.
 2. Ảnh L14 trước/sau góc Plan mở màn (Phone 1080×1920 + quality iPhone 1320×2868); "trước" = `uxtour/06-level-start.jpg`. Khung: mọi khối tính điểm trong x 0.05–0.95, y 0.10–0.90 (tháp cao hơn ~5.5 m — đo đỉnh vòm + đèn lồng; ra ngoài → ghi số, CameraRig tự lấy khung, không sửa JSON). Xem: 4 nhà đều nhìn thấy, không nhà nào che hết chân tháp.
-3. Đứng yên 10 s: 0 khối chết/rơi (thân V nặng thêm 1 đoạn lõi trên cụm 2×2; nếu cụm sau nứt/lún trên PhysX → tăng `clc` cụm sau 2 → 3 là đổi độ khó, ghi trước khi làm; hoặc hạ `CORE_DO`? KHÔNG — dùng chung; thử `bh 22` trước).
+3. Đứng yên 10 s: 0 khối chết/rơi (thân V nặng thêm 1 đoạn lõi trên cụm 2×2; nếu cụm sau nứt/lún trên PhysX → thử `bh 22` trước (đoạn thân thấp hơn, nhẹ hơn); không đổi `CORE_DO` (dùng chung); tăng `clc` cụm sau 2 → 3 là đổi độ khó, ghi trước khi làm).
 4. Lời giải (plan) 3 lượt: kỳ vọng sát 85 như web; nếu < 85 cả 3 lượt thì ghi số, không nới (màn Hard, lời giải tay của tester mới là thước).
 5. **Chơi mù 10 lượt 3 vai (TESTER.md, sửa kết cấu/độ khó → đủ 10):** dải Hard 30–50 % (v3 đang 3/10). Lệch dễ (≥ 6/10) → đòn bẩy theo thứ tự: `tntStart/charges` 20 → 18; hoặc cụm gần 4×4 → 5×5 (clc). Lệch khó (≤ 2/10) → W/K về `weak-tip`. Mỗi lần một đòn bẩy, 3 lượt.
 6. `python3 -I unity/tools/m6gate.py` exit 0.
