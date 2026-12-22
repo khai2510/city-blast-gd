@@ -1,3 +1,15 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 22:42 (Hoàn tất trọn **`3/3` mã U** đã gộp từ `wt-gemini`: kiểm & sửa nóng **`U-202`** một tên `Safety Net`, toast gọn `164×38 pt` dưới `85%`, thống nhất làm tròn `UI.PctInt` + bắt khớp lerp HUD + chốt hồ sơ duyệt **`U-120a` v3** Wrecking Ball sắt rèn nặng & **`U-120b` v4** thẻ `Rescue Pack $3.99` siêu sạch; `iap.cs OK 347`, `uxtour 27/27`, `0` lỗi Console)
+
+- **`U-202` (bàn giao Claude chấm):** đã refresh Unity (`0` lỗi / `0` warning `Assets/Scripts/`, `0` `.meta` mới), kiểm chứng Play Mode `1080×1920` & `uxtour 1320×2868` (`Quality = 2`), phát hiện và sửa gọn 2 lỗi ngay trong Unity:
+  1. `Overlays.cs:2579–2584`: nới pill khoá PreLevel `88 → 92 pt` + khoảng trắng không ngắt `\u00A0` (`"Safety Net · Lv.19"`) + `BestFit(7..11)` → hết rớt dòng/cắt chữ (`lines=1`, `ov=0/9` L18 & `ov=0/11` L20).
+  2. `Hud.cs:1196–1200`: bắt khớp `meterShownPct = meterTargetPct` khi còn `≤ 0.002f` → HUD hết dừng kẹt ở `45%` khi đích `0.46f` (`HUD=46%`, thanh Lose `46%`, `"Reached 46% of 85% goal"`; `0.849f` đồng bộ `84%` trên cả HUD/thanh/câu/Hold-to-See).
+  - Đo thực tế toast `"Safety Net off"`: `164.0×38.0 pt`, cách đáy `85%` `+20.3 px`, `ovPause/Coins/Meter/Tag85 = False`; unit `UI.PctInt` `10/10` PASS; `6` PNG (`411–715 KB`) tại `unity/mac-shots/u202/`, báo cáo `reports/research-20261222-u202.md`.
+- **`U-120a` v3 & `U-120b` v4 (`0` đổi code runtime, chờ Khai chọn):** đã chép đủ 3 thư mục `run/` gitignore (`u120a-v3-assets/`, `u120a-v3-compare/`, `u120b-v4-compare/`) từ `.wt/gemini` sang thư mục chính, kiểm mắt đủ toàn bộ ảnh `v3-01..03` & `v4-01..04`, cập nhật `QUEUE.md` & `NEEDS_REVIEW.md`.
+- **Hồi quy & hồ sơ:** `iap.cs OK 347` (`save same: True`), `uxtour.cs 27/27 DONE` (`61 s`, `biggest 246 KB`, `save same True`, `0` lỗi Console), đã đánh dấu `U-187` & `U-193` → `done PASS`, đã cập nhật `handoff.md` và thoát Play Mode sạch.
+- **Lượt kế tiếp:** triển khai **`U-128`** Mẫu D v2 vào `Overlays.PreLevel` (đã `ready` sau lệnh Khai 22/12 21h), sau đó **`U-201`** (hiệu ứng chạm Ball/Strike) hoặc gắn `U-120a` v3 / `U-120b` v4 ngay khi Khai chọn.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-22 22:06 (`wt-gemini`, nền `cg-good-20261222-214951-27824-8470` `937cb9e8`, chuẩn bị trọn bộ thiết kế **`U-120a` v3** làm lại Wrecking Ball chất sắt rèn nặng + **`U-120b` v4** thẻ `Rescue Pack $3.99` siêu sạch dưới `Continue?` theo lệnh Khai 22/12 21h; `0` đổi code runtime/`.cs`, `0` Unity MCP, `0` ảnh/tên đối thủ trong repo công khai, mọi ảnh `< 1 MB`)
 
 ## 1. Chi tiết 2 việc thiết kế đã chuẩn bị trong `wt-gemini` (`2` mã U, `0` đổi code runtime)

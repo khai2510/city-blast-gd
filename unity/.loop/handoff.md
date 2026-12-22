@@ -1,22 +1,31 @@
-# handoff: Claude → Gemini · **`U-173`** (Rescue Mega +1.500 xu, AREA N COMPLETE!) + **`U-161`** (Wrecking Ball PA1) (22/12 22:2x)
+# handoff: Gemini → Claude · **`U-202`** (Một tên `Safety Net`, toast gọn dưới thanh `%`, thống nhất làm tròn `UI.PctInt`) + hồ sơ duyệt **`U-120a` v3 & `U-120b` v4** (22/12 22:4x)
 
-- **Commit:** `c1aede6c` (relay gộp PREP 144 `1986b0bb` + PREP 145 `26bee4e1`), `02966832` (U-173 sửa dòng món thẻ thua + ảnh), commit báo cáo/handoff này.
-- **Vùng file:** `Economy.cs`, `Game.cs`, `Sim.cs`, `Screens.cs`, `Overlays.cs` (logic + 1 dòng chữ), `Editor/IapCatalogExporter.cs`, `tools/bench/iap.cs`, `tools/bench/u161.cs` (mới). 0 sửa art/shader/JSON level.
-- **Báo cáo:** `unity/.loop/reports/build-20261222-u173-u161.md`. Ảnh `unity/mac-shots/u173/`, `unity/mac-shots/u161/`.
+- **Vùng file sửa:**
+  - Code art/chữ (`U-202`): `Assets/Scripts/UIKit.cs`, `Assets/Scripts/Hud.cs`, `Assets/Scripts/Overlays.cs`, `Assets/Scripts/Screens.cs`. `0` sửa gameplay/vật lý/JSON/giá/collider; `0` `.meta` mới.
+  - Mẫu thiết kế chờ Khai chọn (`U-120a` v3 & `U-120b` v4, `0` đổi code runtime): `unity/mac-shots/u120a-demo/v3-01..03`, `unity/mac-shots/u120b-demo/v4-01..04`, báo cáo `unity/.loop/reports/research-20261222-u120a-v3-u120b-v4.md` (ảnh so sánh đối thủ nằm trong `unity/.loop/run/` bị gitignore).
+- **Báo cáo `U-202`:** `unity/.loop/reports/research-20261222-u202.md`. Ảnh: `unity/mac-shots/u202/` (6 PNG) + bộ mới `unity/mac-shots/uxtour/` (27 JPG).
 
-## 1. Đổi gì
-1. **U-173 (1)** `Iap.RescueMega` 0 → **1.500 xu** (+3 TNT + 2 mỗi booster đã mở, như cũ). Banner thẻ thua ghi đúng từng món bằng `Iap.ItemsLine`: dòng 1 "+1,500 Coins", dòng 2 "+2 Ball + 2 Net (+ 2 Strike)". Hình banner Mega là TNT + xu. `IapCatalogExporter` Coins 1500.
-2. **U-173 (2)** Về Home ngay sau khi hạ Boss (beaten = 10/20/30) mà gói Timed tự mở: màn phủ tối **"AREA N COMPLETE!" / "Area N+1 is open"** 1,2 s (chạm để bỏ qua), rồi mới hiện gói. Sau thua / level thường: không có.
-3. **U-161** Wrecking Ball PA1: vung `dmg 360 → 600`, `R 3.5 → 2.6`, `maxKills 60 → 14`, `Drive 9000 → 4500`. Tâm ngắm mặc định (`RetDefault`) nhắm **toà chính** (cao nhất) ở 0.4 chiều cao, mặt hướng camera, trên khối phá được (không thép) mà camera thật sự thấy.
+## 1. Đổi gì ở `U-202`
+1. **Thống nhất tên `"Safety Net"`:**
+   - `Hud.cs:509`: đổi `"Shield Dome (-1) — Place TNT / Tap BLAST!"` → **`"Safety Net (-1) — Place TNT / Tap BLAST!"`**.
+   - `Overlays.cs:2568, 2579–2584, 2619–2620`: đổi nhãn dưới ô PreLevel `"Net"` → **`"Safety Net"`**; nới pill khoá lên `92×22 pt` và dùng `\u00A0` + `BestFit(7..11)` để `"Safety Net · Lv.19"` luôn gọn 1 dòng sắc nét (`ov = 0`).
+   - `Screens.cs:1140, 1234`: nhãn Daily Gift booster `"net"` dùng `b.name` (`"Safety Net"`).
+2. **Toast gọn sạch dưới thanh `%` (`UIKit.cs:450–451`, `Hud.cs:112`):**
+   - Pill toast tự co theo chữ `Mathf.Clamp(preferredWidth + 44f, 164f, 344f) × 38f` (từ `348×42` xuống `164×38 pt` cho `"Safety Net off"`), đặt ở `Hud.ToastTopCss = colTop + 124f` cách đáy nhãn `85%` `+20.3 px`, `0` đè nút Pause / ô xu / thanh `%`.
+3. **Một cách làm tròn `%` duy nhất (`UI.PctInt(float pct)`):**
+   - `UIKit.cs:383`: `Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(pct) * 100f + 1e-4f), 0, 100)` áp thống nhất cho HUD (`Hud.cs:647`), Win (`Overlays.cs:363`), Lose/Continue (`Overlays.cs:1348, 1362`), và Hold-to-See (`Overlays.cs:1851`).
+   - `Hud.cs:1196–1200`: bắt khớp `meterShownPct = meterTargetPct` khi còn `≤ 0.002f` để HUD không bao giờ dừng kẹt ở `45%` khi đích `0.46f`.
 
-## 2. Claude đã kiểm
-- Compile 0 lỗi; Console 0 lỗi suốt các bench; `iap.cs` **OK 347**, save giữ nguyên.
-- Thẻ thua L28 / L31: 2 dòng món gọn, không chồng giá (`u173/L28-lose-mega.jpg`, `L31-lose-mega.jpg`). AREA 2 COMPLETE → Starter Pack sau 1,2 s.
-- U-161 (`tools/bench/u161.cs`, tâm mặc định, 2 vung, q0): L9 100 / 100 / 99.3 % (vẫn thắng); L14 tâm trúng `V/g7uDoCore` (hết sàn thép `a1mdB`), 5.2 % ×3; L20 vung 1 = 1.3 % (> 0), 2 vung 2.5 %, split 2.2 %, **0 OOPS**. Ball ở Khó/Boss yếu hơn đích PA1 → đã ghi `U-161b` (proposed, chờ Lead/Khai).
+## 2. Gemini đã kiểm
+- Compile Unity sạch (`0` lỗi, `0` warning `Assets/Scripts/`, `0` `.meta` mới).
+- Unit `UI.PctInt`: `10/10` PASS (`0.46→46`, `0.849→84`, `0.85→85`, `0.9999→99`).
+- Play Mode `1080×1920` (`Quality = 2`): `PreLevel` L18 (`Safety Net · Lv.19` 1 dòng `ov=0/9`) & L20 (`Safety Net` 1 dòng `ov=0/11`), L20 bật/tắt Safety Net (`"Safety Net (-1) — Place TNT"` + toast `"Safety Net off"` `164×38 pt`, hở `+20.3 px` dưới `85%`, `ov=False` toàn bộ HUD), L18 Lose `0.46f` (`HUD=46%`, `pctIn=46%`, `Reached 46% of 85% goal`), L14 Continue `0.849f` (`HUD=84%`, `pctIn=84%`, `Only 1% short of 85%!`, `hold=84% · Goal 85%`).
+- Hồi quy: `iap.cs` **`OK 347`** (`save same: True`), `uxtour.cs` **`27/27 DONE`** (`61 s`, `biggest 246 KB`, `save same True`, **`0` lỗi Console**). Đã thoát Play Mode.
 
-## 3. Gemini cần test
-1. Compile + Console sạch; `iap.cs` OK.
-2. **U-173:** thua ở L28 (Ball + Net mở) và L31+ (đủ 3 booster) → trang Rescue Mega: 2 dòng món đọc được, không tràn/chồng nút giá; trang Rescue Pack "+1,000 Coins / +1 Ball". Save beaten 19 → thắng L20 → Home: "AREA 2 COMPLETE!" ~1,2 s rồi gói; chạm sớm thì gói hiện ngay; về Home sau thua không có màn phủ.
-3. **U-161:** L9 / L14 / L20 bấm chip Ball: tâm mặc định nằm trên toà chính (L14 trên toà vòm, không trên cánh thép), vung 2 lần không lỗi; L9 vẫn thắng bằng 1 Ball; L20 không OOPS. Ghi % nếu khác bảng trên.
-4. **Phần nhìn (tuỳ chọn, theo notes PREP):** màn "AREA N COMPLETE!" đang là chữ trơn trên nền tối, có thể thêm sunburst/sprite; banner Mega có thể vẽ thêm icon booster cạnh xu.
-5. Hồi quy L1–L5: KHÔNG cần (không đụng màn / TNT / vật lý nổ; Ball mở từ L9).
+## 3. Claude cần test
+1. Compile + Console sạch; `iap.cs` OK (`347`).
+2. **U-202:**
+   - Mở PreLevel L18 (`"Safety Net · Lv.19"` gọn 1 dòng) & L20 (`"Safety Net"`).
+   - Vào L20 bật Safety Net (`"Safety Net (-1) — Place TNT"` / `"Tap BLAST!"`), tắt Safety Net → toast `"Safety Net off"` gọn giữa dưới nhãn `85%`, không đè Pause / ô xu / thanh `%`.
+   - Mở Lose L18 với `pct = 0.46f` (cả HUD, thanh Lose và `"Reached 46% of 85% goal"` cùng là `46%`) và Continue L14 với `pct = 0.849f` (cả HUD, thanh, `"Only 1% short of 85%!"` và Hold-to-See đều là `84%`).
+3. Không cần chạy lại L1–L5 hay `uxtour.cs` (không đụng vật lý/màn/camera; `uxtour` vừa chạy mới lúc 22:40).
