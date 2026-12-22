@@ -1,3 +1,22 @@
+# notes-gemini — cập nhật PREP 2026-12-23 01:08 (`wt-gemini`, trên `cg-good-20261223-002712-27824-17476`, **SỬA TRỌN LỖI FAIL `test-20261223-0056.md`** cho gói **`3/3` mã U (`U-204` + `U-205` + `U-213`)**: thêm `ui-glow-round-soft.png` `256×256` tròn mượt `edge_max=0` + `CityBlastAssetPipeline.cs` `ASTC_4x4`, đổi toàn bộ 4 điểm `Overlays.cs` khỏi `ui-glow-red-soft`/`UI.Rect`, sửa bụi gạch đỏ L11 sang bụi đá `MatClass.Stone` trong `Fx.cs`; Roslyn `SCRIPTS TYPECHECK OK` & `EDITOR TYPECHECK OK` `0` lỗi/`0` warning, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 0. Sửa lỗi FAIL từ `test-20261223-0056.md` (`b4e7dd65` bị revert về `cg-good-20261223-002712-27824-17476`)
+- **Nguyên nhân FAIL (`U-204`):** `ui-glow-red-soft` là quầng nút viên thuốc `256×128` (alpha phẳng 219 gần hết bề ngang), nên kéo vào lõi pháo hoa (`bfwG`), quầng xu (`coinHalo`), quầng sao (`stGlow`) tạo thành khối vuông/chữ nhật có cạnh thẳng; còn `WinTitleSheen` dùng `UI.Rect` cạnh cứng. Ngoài ra, Claude ghi chú L11 sau sập còn cụm bụi tròn màu đỏ hồng (do `Fx.Classify(Member m)` vẫn phân loại `g7uCsCore`/`bk` của L11 là `MatClass.Brick` dù `CityBackdrop.cs` đã đổi L11 sang đá xám-xanh & kem).
+- **Đã sửa sạch trong `wt-gemini`:**
+  1. **`Assets/Resources/UI/ui-glow-round-soft.png` (`256×256`, `16 KB`, RGB trắng `255,255,255`):** hàm giảm bán kính tròn mượt `alpha = (1 - (r/0.94)^2)^2.3`, **alpha = `0` tuyệt đối từ `r ≥ 0.94` (`edge_max = 0`)** → không bao giờ xuất hiện cạnh hộp ở bất kỳ kích thước nào. Đã thêm `"ui-glow-round-soft"` vào `ShouldUseAstc4x4ForUI` trong `Assets/Editor/CityBlastAssetPipeline.cs`.
+  2. **`Assets/Scripts/Overlays.cs` (`U-204`, 4 điểm Win screen):**
+     - `SpawnOneFireworkBurst` (`bfwG`): đổi sang `"ui-glow-round-soft"` (`preserveAspect = true`, `gSz = 86–118`, `alpha = 0.72`) → lõi pháo hoa tròn sáng mềm, hết hẳn khối vuông.
+     - `WinCoinAura.Build` (`coinHalo`): đổi sang `"ui-glow-round-soft"` (`hSz × 0.88`, `alpha = 0.48–0.72` / `rm = 0.56`) → quầng vàng tròn mềm sau đống xu, hết hẳn cạnh đứng.
+     - `stGlow` (sau 3 ngôi sao `celebStars`): đổi sang `"ui-glow-round-soft"` (`preserveAspect = true`, `2.15×`, `alpha = 0.58`) → quầng sao tròn mềm.
+     - `WinTitleSheen`: đổi `UI.Rect` sang `"ui-glow-round-soft"` (`82×156`, xoay `-20°`, trong `RectMask2D`) → vệt sáng chéo mượt 2 mép.
+  3. **`Assets/Scripts/Fx.cs` (`U-205` bụi L11):** thêm nhánh `slot == 11 && Clock` (`g7uCsCore`/`bk`/`bkw`/`a1mdB`) → `MatClass.Stone` trong `Classify(Member m)` (giống L18/L20) để bụi/mảnh L11 dùng tông bụi đá kem đồng bộ bảng màu mới, hết cụm bụi đỏ hồng.
+- **Kiểm tra trước gộp:** Roslyn Unity `6000.7.0f1` `csc.dll` biên dịch trọn `Assets/Scripts/*.cs` (`SCRIPTS TYPECHECK OK`) và `Assets/Editor/CityBlastAssetPipeline.cs` (`EDITOR TYPECHECK OK`), **`0` lỗi, `0` warning**. Đã kiểm mắt trực tiếp PNG & bản phối nền tối: tròn mượt hoàn toàn, `0` cạnh hộp.
+- **Checklist bổ sung cho lượt `GO ROLE=build` kế tiếp (QUAN TRỌNG):**
+  1. **Trong 10 phút đầu:** `refresh_unity` → kiểm `AuditMobileTextureSettings` xác nhận `ui-glow-round-soft.png` import chuẩn `Sprite (2D and UI)` + `ASTC_4x4` (`bad = 0`) → **commit ngay `ui-glow-round-soft.png.meta`!**
+  2. **Chụp kiểm chứng đích danh các khung Claude báo FAIL (`test-20261223-0056.md`):** (a) `L04` Win (`02`/`04`/`07` `rm=true`): xác nhận quầng sau xu & sao tròn mềm, **0 cạnh đứng/hộp**; (b) `L14` Win (`05` lúc `0.3 s`) & `L11` Win (`12`): xác nhận lõi pháo hoa tròn mềm, **0 khối vuông**; (c) `L11` sập & kết quả (`11`/`12`): xác nhận bụi đống đổ nát là **bụi đá kem/xám, 0 cụm đỏ hồng**!
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-23 00:35 (`wt-gemini`, đã đồng bộ `cg-good-20261222-231356-27824-12798` `36c79575`, chuẩn bị trọn **`3/3` mã U `ready` ≤ trần 3**: **`U-204`** màn thắng & xu đa lớp không trùng hiệu ứng xoay trong `Overlays.cs` + **`U-205`** đổi bảng màu `L11 Clock Spire` đá xám-xanh/kem & mái đồng xanh lá trong `CityBackdrop.cs` + rà bảng màu `L6–L13` + **`U-213`** Bước 1–2 rà soát chữ toàn game theo Đối thủ A & mockup trước/sau; Roslyn `SCRIPTS TYPECHECK OK` `0` lỗi/`0` warning, `0` chạm `Fx.cs`/`UIKit.cs`/`Hud.cs`/`QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md` → `0` xung đột với `2f6b0c24`, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP

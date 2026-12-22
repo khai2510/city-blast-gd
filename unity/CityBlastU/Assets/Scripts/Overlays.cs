@@ -370,9 +370,10 @@ namespace CityBlast
             var titleSheenClip = UI.Node("titleSheenClip", heroHeader);
             UI.Place(titleSheenClip, new Vector2(0.5f, 0f), new Vector2(0, 4f), new Vector2(356, 78), new Vector2(0.5f, 0f));
             titleSheenClip.gameObject.AddComponent<RectMask2D>();
-            var titleSheenBar = UI.Rect("sheen", titleSheenClip, new Color(1f, 0.99f, 0.84f, 0f));
+            var titleSheenBar = UI.Img("sheen", titleSheenClip, "ui-glow-round-soft", new Color(1f, 0.99f, 0.84f, 0f));
+            titleSheenBar.type = UnityEngine.UI.Image.Type.Simple;
             titleSheenBar.raycastTarget = false;
-            UI.Place(titleSheenBar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-240f, 0f), new Vector2(46f, 128f));
+            UI.Place(titleSheenBar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-240f, 0f), new Vector2(82f, 156f));
             titleSheenBar.rectTransform.localEulerAngles = new Vector3(0f, 0f, -20f);
             var titleSheen = titleSheenBar.gameObject.AddComponent<WinTitleSheen>();
             titleSheen.bar = titleSheenBar.rectTransform;
@@ -460,9 +461,9 @@ namespace CityBlast
                     stSlot.localEulerAngles = new Vector3(0f, 0f, srot[si]);
                     if (earned)
                     {
-                        var stGlow = UI.Img("glow", stSlot, "ui-glow-red-soft", new Color(1f, 0.86f, 0.28f, 0.55f));
-                        stGlow.type = UnityEngine.UI.Image.Type.Simple; stGlow.raycastTarget = false;
-                        UI.Place(stGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(ssz[si] * 1.9f, ssz[si] * 1.9f));
+                        var stGlow = UI.Img("glow", stSlot, "ui-glow-round-soft", new Color(1f, 0.86f, 0.28f, 0.58f));
+                        stGlow.type = UnityEngine.UI.Image.Type.Simple; stGlow.preserveAspect = true; stGlow.raycastTarget = false;
+                        UI.Place(stGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(ssz[si] * 2.15f, ssz[si] * 2.15f));
                     }
                     var stImg = UI.Img("ic", stSlot, "ic-star", earned ? C.Hex("#FFE44A") : new Color(0.28f, 0.36f, 0.56f, 0.42f));
                     stImg.type = UnityEngine.UI.Image.Type.Simple; stImg.preserveAspect = true; stImg.raycastTarget = false;
@@ -931,12 +932,12 @@ namespace CityBlast
         {
             if (runner == null || layer == null || !runner.HasRoom(rays + 5)) return;
             Color col = FwPal[UnityEngine.Random.Range(0, FwPal.Length)];
-            // Bright soft bloom flash at burst core
-            var glow = UI.Img("bfwG", layer, "ui-glow-red-soft", new Color(col.r, col.g, col.b, 0.85f));
-            glow.type = UnityEngine.UI.Image.Type.Simple; glow.raycastTarget = false;
-            float gSz = UnityEngine.Random.Range(96f, 134f);
+            // Bright circular radial bloom flash at burst core (uses true radial ui-glow-round-soft, zero box edges)
+            var glow = UI.Img("bfwG", layer, "ui-glow-round-soft", new Color(col.r, col.g, col.b, 0.72f));
+            glow.type = UnityEngine.UI.Image.Type.Simple; glow.preserveAspect = true; glow.raycastTarget = false;
+            float gSz = UnityEngine.Random.Range(86f, 118f);
             UI.Place(glow.rectTransform, at, Vector2.zero, new Vector2(gSz, gSz));
-            runner.Add(glow.rectTransform, glow, Vector2.zero, col, delay, 0.56f, 0f, 0f, 0f, 0.78f, false, WinBackFxRunner.PKind.FwGlow);
+            runner.Add(glow.rectTransform, glow, Vector2.zero, col, delay, 0.56f, 0f, 0f, 0f, 0.72f, false, WinBackFxRunner.PKind.FwGlow);
 
             // Elongated radiating light needles (clearly visible firework burst on 1320x2868!)
             for (int k = 0; k < rays; k++)
@@ -3126,10 +3127,10 @@ namespace CityBlast
         public void Build(bool compactH)
         {
             var rt = (RectTransform)transform;
-            halo = UI.Img("coinHalo", rt, "ui-glow-red-soft", new Color(1f, 0.84f, 0.28f, 0.74f));
+            halo = UI.Img("coinHalo", rt, "ui-glow-round-soft", new Color(1f, 0.84f, 0.28f, 0.62f));
             halo.type = UnityEngine.UI.Image.Type.Simple; halo.raycastTarget = false;
             float hSz = compactH ? 210f : 244f;
-            UI.Place(halo.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(hSz, hSz * 0.78f));
+            UI.Place(halo.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(hSz, hSz * 0.88f));
 
             flareA = UI.Img("flareA", rt, "fx-sparkle-4pt", new Color(1f, 0.95f, 0.64f, 0.56f));
             flareA.type = UnityEngine.UI.Image.Type.Simple; flareA.preserveAspect = true; flareA.raycastTarget = false;
@@ -3156,7 +3157,7 @@ namespace CityBlast
         {
             if (Save.D != null && Save.D.rm)
             {
-                if (halo != null) halo.color = new Color(1f, 0.84f, 0.28f, 0.66f);
+                if (halo != null) halo.color = new Color(1f, 0.84f, 0.28f, 0.56f);
                 if (flareA != null) { flareA.rectTransform.localScale = Vector3.one; flareA.color = new Color(1f, 0.95f, 0.64f, 0.44f); }
                 if (flareB != null) { flareB.rectTransform.localScale = Vector3.one; flareB.color = new Color(1f, 0.86f, 0.36f, 0.34f); }
                 for (int i = 0; i < glints.Length; i++)
@@ -3172,7 +3173,7 @@ namespace CityBlast
                 float w = 0.5f + 0.5f * Mathf.Sin(t * 2.8f);
                 float sc = Mathf.Lerp(0.94f, 1.10f, w);
                 halo.rectTransform.localScale = new Vector3(sc, sc, 1f);
-                halo.color = new Color(1f, 0.85f, 0.30f, Mathf.Lerp(0.54f, 0.84f, w));
+                halo.color = new Color(1f, 0.85f, 0.30f, Mathf.Lerp(0.48f, 0.72f, w));
             }
             if (flareA != null)
             {
