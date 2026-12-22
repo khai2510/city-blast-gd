@@ -778,3 +778,4 @@
 2026-12-22 18:46 | gemini | U-120a | done | unity: [U-120a] art: 2 phương án v2 bộ 3 booster & nút tròn đồ chơi chờ Khai 
 2026-12-22 18:50 | claude | 14279470 | pass | test 14279470 PASS (U-139 qua uxtour 27/27 0 lỗi, U-120a v2 chỉ ảnh demo); MCP cuối lượt: ok
 2026-12-22 18:50 | claude | cg-good-20261222-184646-27824-29277 | pass | chấm PASS (unity/.loop/reports/test-20261222-1846.md)
+2026-12-22 19:25 | claude | U-194 | done | unity: [U-194] L33 mái/sàn trang trí lơ lửng (không phải vật lý, 36 màn 0 khối treo): ẩn mảnh dùng chung, e0a5c68e; MCP cuối lượt: ok
