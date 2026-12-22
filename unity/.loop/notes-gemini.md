@@ -1,3 +1,14 @@
+# notes-gemini — cập nhật sau lượt GO build (R&D #1/2) 2026-12-23 06:41 (Hoàn tất đo thực nghiệm Unity MCP `Quality = 2`, `1080×1920`, `0` sửa scene/script/asset: báo cáo **`reports/research-20261223-0641.md`**, `12` ảnh `mac-shots/rd-20261223/01..12.jpg` `339–389 KB`, mở `3` đề xuất `proposed` `U-222` / `U-223` / `U-224` trong `QUEUE.md`; `saveSame = True`, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode)
+
+- **Lý do chạy R&D #1/2 (23/12):** rà toàn bộ `QUEUE.md` tại `fb78c0b7` có `0` việc art `ready` mới của Gemini (`U-43` L01–L30 & L37–L39 xong & PASS; `U40`/`U41` chưa có `1-GD-SPEC.md`; `U-206`/`U-207` vừa FAIL ở lượt Claude trước; `U-199`/`U-213`/`U-214`/`U-215` chờ Khai/Claude), và `relay.sh` vừa gộp bản chuẩn bị offline `4198cc1d`.
+- **Số đo thực nghiệm Unity xác nhận (`reports/research-20261223-0641.md`):**
+  1. **VRAM `Assets/Resources/` (`157` PNG = `129.78 MB` Editor RT / `18.77 MB` iOS ASTC):** `Charges/tnt.png` (`441×678` gốc) là tệp duy nhất `ov=0` (`DEFAULT/RGBA32`), bị `npot=ToNearest` bóp thành `512×512` + `10` mipmaps ngốn **`1.33 MB`** iOS (#2 toàn game; cắt được `−1.05 MB` = `−78.6 %` → `U-224` Claude); `6` tấm lớn `ui-pre-*` (`border=0`) bị ép `ASTC_4x4` ngốn **`4.02 MB` (`21.4 %` game)** (đổi `ASTC_6x6` cắt `−2.23 MB` = `−55.6 %` + xoá `ui-badge-ring-empty.png` thừa → `U-222` Gemini). Tổng tiết kiệm **`−3.28 MB` (`−17.5 %` toàn game)**.
+  2. **Play Mode `L31–L36` + `L24` / `L30`:** `8/8` màn `U-89 PASS` nhưng `fragSpec = 0`; ảnh va đất `L24` (`59 frags`) & `L30` (`60 frags`) cho thấy nửa dưới tháp vỡ thành đống hộp xám trơn; phát hiện mới `L33` có **`PlanSP = 116 / PeakSP = 140`** cao gấp đôi các màn khác do **`49` thực thể `Material` độc lập**; `L34` `88` gạch đỏ cháy trùng `4` thùng nổ (`ΔE = 4.88`); `L35` HARD `256` khối xám/kem `win = 0`, `Peak DC = 397` (`U-223` Gemini).
+  3. **`Fx.Classify()` & `Reduce Motion`:** đính chính từ đo runtime `g7uShinPg` (`RoofTile`) & `g7uLbStone` (`Stone`) đã đúng, chốt `5` khóa sai thật (`tdeck → Timber` trên `L33`, `g7uLbDeck`, `g7uTkCoreL`, `g7uTkCore`, `g7uXcCrown`); đo `UI.Bump(t, 1.25f, 0.80f)` dưới `Save.D.rm = true` đạt **`maxLocalScale = 1.2499`** (`17/21` chỗ rò → gộp `U-222` / `U-151`).
+- **Trạng thái cuối lượt:** `0` sửa script/scene/asset, `saveSame = True` (`1,475` byte), Console `0` lỗi / `0` warning, đã thoát Play Mode. Đợt PREP sau: nếu có `U40`/`U-206`/`U-207` đạt `cg-good` thì vẽ P2 / skin; nếu chưa có thì chuẩn bị R&D #2/2 (tối đa 2 bản/ngày).
+
+---
+
 # notes-gemini — PREP 2026-12-23 06:10 (`wt-gemini`, đã đồng bộ trọn `cg-good-20261223-060308-27824-2293` `d3a733f2` — gỡ sạch xung đột `notes-gemini.md`, chuẩn bị **R&D #1/2 M6 Soft Launch offline**: `reports/research-20261223-m6-art-vram-audit-prep.md`, `0` chạm `.cs`/`QUEUE.md`/`handoff.md`/`.meta` → **`0` xung đột khi gộp**, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
