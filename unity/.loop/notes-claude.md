@@ -2312,3 +2312,7 @@
   3. Một lượt toà đổ sau quả TNT cuối (đặt hết TNT ở chân sao cho toà nghiêng chậm) → không bị xử thua oan.
   4. Một lượt toà đổ muộn đè nhà xanh (L15 hoặc L28) → OOPS ngay ở Plan.
   5. L1, L14: nhịp hết đợt không đổi (đo thời gian từ BLAST tới thẻ Win/"Hit what still stands"), bài dạy L1–L2 vẫn chạy; Console 0 lỗi.
+
+## 2026-12-22 PREP (136): không có việc ready
+- STATE: commit_awaiting_verdict none, last_good cg-good-20261222-045704-27824-13902 → merge: Already up to date.
+- QUEUE: không có việc claude ở trạng thái `ready` (còn lại awaiting test / proposed / chờ Khai / blocked / parked). U-185, U-186 code xong ở PREP 135, chờ lượt build compile + kiểm theo kế hoạch trên.
