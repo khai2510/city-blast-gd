@@ -173,7 +173,7 @@ namespace CityBlast
             UI.Stretch(coinN.rectTransform, 32f, 2f, 10f, 2f);
 
             string lvSpr = isBoss ? "ui-pill-hud-boss" : isHard ? "ui-pill-hud-hard" : "ui-pill-hud-dark";
-            string lvText = isBoss ? "BOSS · LV " + (levelIdx + 1) : isHard ? "HARD · LV " + (levelIdx + 1) : "LEVEL " + (levelIdx + 1);
+            string lvText = isBoss ? "Boss · Lv." + (levelIdx + 1) : isHard ? "Hard · Lv." + (levelIdx + 1) : "Level " + (levelIdx + 1);
             float lvW = (isBoss || isHard) ? 122f : 104f;
             var lvBg = UI.Img("lvTagBg", band, lvSpr);
             UI.Place(lvBg.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(lvW, 28), new Vector2(0.5f, 0.5f));
@@ -263,7 +263,7 @@ namespace CityBlast
             hintPill.raycastTarget = false;
             placeHintR = hintPill.rectTransform;
             UI.Place(placeHintR, new Vector2(0.5f, 0), new Vector2(0, 90f), new Vector2(194f, 24f), new Vector2(0.5f, 0));
-            var hintTxt = UI.Txt("t", placeHintR, "Tap building to place TNT", 12, Color.white, true, TextAnchor.MiddleCenter);
+            var hintTxt = UI.Txt("t", placeHintR, "Tap to place TNT", 12, Color.white, true, TextAnchor.MiddleCenter);
             hintTxt.font = UI.bodyBold; UI.Stretch(hintTxt.rectTransform, 10f, 1f, 10f, 1f);
             placeHintT = hintTxt;
 
@@ -475,22 +475,22 @@ namespace CityBlast
             bool show;
             if (chipLive.Contains("wreck"))
             {
-                show = true; txt = "Tap building to swing!"; colTxt = C.Hex("#FFE47A");
+                show = true; txt = "Tap to Swing"; colTxt = C.Hex("#FFE47A");
             }
             else if (chipLive.Contains("sky"))
             {
-                show = true; txt = "Tap building to strike!"; colTxt = C.Hex("#FFE47A");
+                show = true; txt = "Tap to Strike"; colTxt = C.Hex("#FFE47A");
             }
             else if (chipLive.Contains("net"))
             {
                 show = true;
-                txt = blastArmedVisual ? "Net armed — tap BLAST!" : "Net armed — place TNT!";
+                txt = blastArmedVisual ? "Net Ready — Tap BLAST!" : "Net Ready — Place TNT";
                 colTxt = C.Hex("#FFE47A");
             }
             else
             {
                 show = blastVisibleVisual && !blastArmedVisual;
-                txt = "Tap building to place TNT"; colTxt = Color.white;
+                txt = "Tap to place TNT"; colTxt = Color.white;
             }
             if (placeHintR.gameObject.activeSelf != show) placeHintR.gameObject.SetActive(show);
             if (show)
@@ -780,7 +780,7 @@ namespace CityBlast
             brH.childForceExpandWidth = false; brH.childForceExpandHeight = false;
             var brIc = UI.Img("ic", brRow, "ic-coin-gold"); brIc.type = UnityEngine.UI.Image.Type.Simple; brIc.preserveAspect = true; brIc.raycastTarget = false;
             var brIcLe = brIc.gameObject.AddComponent<LayoutElement>(); brIcLe.preferredWidth = 16f; brIcLe.preferredHeight = 16f;
-            var brT = UI.Txt("t", brRow, "+" + (isBoss ? Economy.WinCoinsBoss : Economy.WinCoinsHard) + " COINS", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
+            var brT = UI.Txt("t", brRow, "+" + (isBoss ? Economy.WinCoinsBoss : Economy.WinCoinsHard) + " Coins", 13, C.Hex("#FFE27A"), true, TextAnchor.MiddleCenter, banOl, 2.0f);
             brT.font = UI.bodyBold;
             brT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             brT.rectTransform.sizeDelta = new Vector2(96f, 20f);
