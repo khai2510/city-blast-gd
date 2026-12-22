@@ -2502,3 +2502,9 @@
 6. Chơi mù 10 lượt 3 vai (TESTER.md): đích Khó 3–5/10 thắng lần đầu, thua phần lớn sát. `moi` web 0/4: nếu Unity cũng ~0 → `ptnt` 4 → 3 (ghi lại).
 7. Báo Gemini: L38 cần 3 PA art (spec §3) + `2-ART.md`; H/K đang mượn mặt L29/L22.
 - Lượt PREP sau: L39 Block Party (Nghỉ, 9–12 toà 15–25 m) theo bảng README.
+
+## 2026-12-23 ~00:30 BUILD: kiểm PREP 148 (U-200 L38) sau gộp `616c6a6e`
+- Compile 0 lỗi; `L38.json.meta` sinh. Đứng yên 0; lời giải 11/11 đợt 1 TB 97.2; khung x 0.241–0.737 y 0.226–0.868.
+- **Quá dễ:** mù 11/12 (moi 4/4 với 11 TNT nhỏ giọt), hp×1.3 vẫn 12/12. Chồng ×4 ở trụ thắng đợt 1 (web 72 %); 8 TNT thép: T ngả **+x** (web −x) và thắng 2/3.
+- H/K tầng trệt 4 cột trần (trái U-211). Không sửa trong lượt (cần dựng lại web). Kế hoạch PREP sau: xem `reports/build-20261223-u200-L38.md` §"Không sửa".
+- Bench: `play.cs` + mode `C<n>` (TNT chồng ở plan[0] trên block 2) / `K<n>` (mặt x− block 1) — chỉ chạy tạm ở /tmp, chưa đưa vào tools/bench.
