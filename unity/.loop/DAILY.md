@@ -809,3 +809,4 @@
 2026-12-23 00:17 | claude | test 2f6b0c24 (U-128+U-201) | done | PASS: compile/Console sạch, PreLevel L14/L20 + Ball L9/L20 + Sky L20 + TNT X-ray đúng, ảnh mac-shots/2f6b0c24; MCP cuối lượt ok
 2026-12-23 00:17 | claude | cg-good-20261223-001214-27824-1312 | pass | chấm PASS (unity/.loop/reports/test-20261223-0012.md)
 2026-12-23 00:26 | claude | U-200 L38 | done | build: L38 vào Unity (meta), đứng yên 0, lời giải 11/11 TB 97.2, khung ok; mù 11/12 quá dễ cho Khó → QUEUE dựng lại PREP sau; MCP cuối lượt ok
+2026-12-23 00:26 | claude |  | done | loop: handoff U-200 L38 (Claude → Gemini)
