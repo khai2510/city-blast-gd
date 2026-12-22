@@ -2670,3 +2670,22 @@
 5. Khung Plan 1080×1920 (như cũ x 0.185..0.817, y 0.236..0.875). `python3 -I unity/tools/m6gate.py` exit 0.
 6. Lô này còn U-206 (L12, đã đạt ở `test-0542`, không đổi) và U-207 (L14 v4, `47c17bd8`, kế hoạch kiểm ở PREP 157 bên trên): kiểm theo kế hoạch đó. Nếu U-188 vẫn không đạt Ball sau bước 2 → `git revert 93e9048e 2a9207bd` trong lượt build để U-206/U-207 lên được (ghi rõ trong report), U-188 quay lại PREP.
 - Góp ý tester (không làm lượt này): ở góc mở màn khe 2.2 m nằm chéo, khuất → tháp trông như một khối. Muốn thấy khe ngay thì phải lật nêm (khe dọc hướng nhìn) = đổi kết cấu + lời giải → hỏi Lead/Khai trước.
+
+## 2026-12-23 PREP (159): U-209 L27 chóp vương miện (Khai 22/12 22h, ngoại lệ khoá L1–36)
+- Đầu lượt: STATE `commit_awaiting_verdict: 50b19881` (build U-206/U-207 của Claude) → KHÔNG gộp ws-unity; gộp `last_good_tag` `cg-good-20261223-060308-27824-2293` (không xung đột) → `76160c20`. Không có report FAIL mới cho việc Claude; U-206/U-207 đang chờ chấm → chọn U-209 (QUEUE: sau U-207).
+- Ảnh gốc `mac-shots/f218d883/L27-plan.png`: chóp xám tối + đai tối chìa ra mọi phía → đọc như cái nắp úp.
+- **Đổi (`f2d49e94`, chỉ levelgen + L27.json, không C#):** `g7u.js` `xchCrown` + hàm mới `xchBrackets` khi `P.brk` (U27 X: `brk: 4`). Khối `g7uXcCrown` giữ nguyên hộp/khối lượng/hp/vị trí → bài học (đỉnh nặng lệch +x) và độ khó không đổi. Chỉ decor:
+  1. Đai chân + gờ đỉnh sát mặt thân ở x−/z± (bỏ viền chìa 0.3–0.4 m mọi phía); dải tối (`crownD`) chỉ còn là soffit dưới phần đua +x.
+  2. 4 công-xon chéo bê tông (`kq` xoay quanh z) từ mặt x+ của thân (~5 m dưới chóp, có bản đế tối) lên mép phần đua, mỗi cái có dầm đỡ ngang ngay dưới chóp.
+  3. Đỉnh thu 2 bậc trên trục thân (7.8 × 8.8 rồi 5.2 × 6.2 m, gờ sáng) + 4 chóp nhỏ góc + cột tín hiệu ngắn đèn đỏ (thay hộp kỹ thuật + cột cũ). Đỉnh cao nhất ~+4.4 m trên mặt chóp (cũ ~+3.1 m): khung cao thêm ~1.3 m.
+- Màu decor dùng lại K27 `crown/crownD/lite` → skin Gemini trong `CityBackdrop.cs` (`isCrownExchange`, retint theo màu) vẫn bắt. Decor gắn vào khối chóp nên rơi theo chóp.
+- Web: exporter tái tạo L27.json cũ đúng byte trước khi đổi (cmp). Sau: 92 khối / 195 bond / links y hệt, chỉ `kd` khối 38 đổi (38 → 58 mảnh, tổng decor 571 → 591). check.js: đứng yên 0 / 0 / drift 0.028, plan 99.5, fails []. m6gate exit 0. Ảnh web `mac-shots/u209/web-L27-crown-{before,after}.png`, `web-L27-start-after.png`.
+### Kế hoạch kiểm (lượt build)
+1. refresh_unity(force) + restart Play (cache JSON). Console 0 lỗi. Không đổi C#.
+2. Ảnh L27 trước/sau góc Plan mở màn (Phone 1080×1920 + quality iPhone 1320×2868); "trước" = `mac-shots/f218d883/L27-plan.png`. Nhìn: chóp không còn viền chìa mọi phía, công-xon dưới phần đua +x thấy được ở góc mở, đỉnh bậc thu. Nếu công-xon bị skin tô sai màu (retint theo màu `crown`) → ghi việc art cho Gemini, không sửa C#.
+3. Khung: X 64 m + đỉnh bậc (cao hơn ~1.3 m) trong x 0.05–0.95, y 0.10–0.90 (CameraRig tự lấy khung).
+4. Kiểm nhanh: đứng yên 10 s 0 khối chết/rơi; không mảnh decor lơ lửng (công-xon, đỉnh bậc theo khối chóp); khi tháp đổ, công-xon đi cùng chóp (chấp nhận được: decor của chóp).
+5. Lời giải (plan) 3 lượt thắng; chơi mù 3 lượt (TESTER.md: decor-only → 3 lượt) vẫn thắng (xong-khi U-209). Đặt TNT lên đỉnh chóp: TNT nằm trên mặt nhìn thấy (`SitOnLook`), không lơ lửng trên khoảng hở giữa bậc thu và mép chóp.
+6. `python3 -I unity/tools/m6gate.py` exit 0.
+- Handoff cho Gemini: L27 chóp đổi decor (đai/gờ sát thân, soffit tối, 4 công-xon, đỉnh 2 bậc); nhờ rà skin công-xon + bậc đỉnh.
+- Lượt PREP sau: U-212 (L30 thêm toà bên, sau U-208) hoặc U-200 tiếp (L41 WIP).
