@@ -1141,5 +1141,31 @@ const U39 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['A1', 'B1', 'C1'], other: true, occInfo: 'L39 rest: the rows hide each other at some angles (turn the view)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39 };
+// U-200 L41 Harbour Hall (spec unity/levels-gd/U41; REST after the L40 boss; no lesson: "one big fall onto a low hall"; 24 TNT; no blue
+// building, no drums, nothing new). A 45 m brick harbour warehouse tower T (g7uBrickHouse, 9 storeys, walled ground storey with a mid
+// pier on every face, flat roof) at the x- end of a long low arcaded brick harbour hall H (g7uMarket, 2 storeys, arches along z+): TNT
+// on T's x+ ground piers tips it +x along the hall's length and it crushes the hall. Two brick sheds S1 / S2 (z+- of the hall) need their
+// own TNT (wave 2 mop-up). T:x+ floor 0 = the x+ pier row, z descending: [1] = the mid pier.
+const U41w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U41w2 = [['tnt', 'S1:x+', 0, 1], ['tnt', 'S2:x+', 0, 1], ['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:x-', 0, 0], ['tnt', 'H:x-', 0, 1]];   // H: skipped when gone
+const U41 = {
+  name: 'Harbour Hall', bp: 'U41', slot: 41, tier: 'R', f: 9, kind: 'scene', hero: 'T,H,S1,S2', heroId: 'U-U41', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, brick, rest: a tall brick harbour warehouse tower at the end of a long low arcaded harbour hall; two TNT on the tower\'s piers facing the hall and it falls the length of the hall and crushes it; two small sheds by the hall need their own TNT',
+  parts: [
+    { id: 'T', kind: 'g7uClockSpire', x: -12.0, z: 0, hx: 4.0, hz: 4.5, cols: 4, hs: 33, hh: 5, rh: 7, mansard: 1, bg0: 431 },
+    { id: 'H', kind: 'g7uBrickHouse', x: 3.0, z: -2.5, hx: 8.0, hz: 4.0, fh: 7.5, ns: 2, nx: 4, gn: 4, flat: 1, pc: 0xE6DEC8, brittle: 1, bg: 433, tw: 0xB85A40, awn: 0x2C6E8B, rc: 0x4A586A, rcD: 0x3A4656 },
+    { id: 'S1', kind: 'g7uBrickHouse', x: -4.0, z: -12.5, hx: 3.2, hz: 2.4, fh: 5.0, ns: 3, gn: 3, flat: 1, brittle: 0, bg: 434, tw: 0x9E4A35, pc: 0xE6DEC8, awn: 0xE5B234 },
+    { id: 'S2', kind: 'g7uBrickHouse', x: 6.0, z: -12.5, hx: 3.2, hz: 2.4, fh: 5.0, ns: 3, gn: 3, flat: 1, brittle: 0, bg: 435, tw: 0xCDBB98, pc: 0xE6DEC8, awn: 0xBA342C }
+  ],
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Drop the tower on the hall!',
+  ftip: 'Tip the tower onto the hall.',
+  sol: U41w1, solW: [U41w1, U41w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['T'], other: true, multi: { w1min: 45, w1max: 100 }, occInfo: 'L41 rest: T x- piers hide behind its x+ row' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 41: U41 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
