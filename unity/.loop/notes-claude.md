@@ -2442,3 +2442,8 @@
 3. Đo lại như `research-20261222-0105.md` (1 Ball = 2 vung, 0 TNT, góc `q0`), tối thiểu: L09 tâm mặc định ×3 (đích: **vẫn thắng** — nếu 0/3 thì nâng Drive 4500 → 6000 hoặc dmg); L14 tâm mặc định ×3 (đích 35–55 %); L20 mid ×3 + split ×3 (đích vung 1 > 0 %, split > 0 %, OOPS ít hơn 5/6). Ghi bảng trước/sau 3 màn vào report.
 4. Mục tiêu PA1: thường 50–75 % (L9 có thể 70–90 %), Khó/Boss 35–55 %. Lệch xa → chỉnh dmg/R/maxKills/Drive ngay trong lượt (ghi số).
 5. Kiểm L9 bài dạy Ball (nếu có tutorial) vẫn chạy; Console sạch.
+
+## 2026-12-22 ~22:25 BUILD: kiểm PREP 144–145 (U-173, U-161) sau gộp `c1aede6c`
+- U-173 đạt (iap OK 347, AREA COMPLETE đúng); sửa thêm: dòng món thẻ thua xuống dòng giữa món → ngắt 2 dòng xu / booster (`02966832`).
+- U-161 đạt tiêu chí QUEUE nhưng Ball yếu ở L14 (5.2 %) / L20 (2.5 %). Đã thử và bỏ: giữ tâm ở hốc vung 1 (chạm vào khoảng trống → vung bị từ chối), R 3.2/maxKills 24 (L20 OOPS 93–98 %). Ghi `U-161b` proposed. Bench `tools/bench/u161.cs` (cần `safety_checks=false` vì xoá file /tmp/cbm).
+- Lượt tới: U-203 (Khai: ưu tiên cao, trước U-200).
