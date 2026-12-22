@@ -1,3 +1,42 @@
+# notes-gemini — cập nhật PREP 2026-12-22 08:10 (`wt-gemini`, đã chuẩn bị trọn bộ **`U-183`** UX vòng 6: dấu nhận diện nhà xanh suốt pha đặt TNT + sửa toast không đè thanh %, Roslyn `TYPECHECK OK`, `0` Unity MCP, `0` chạm `Game.cs`/`Sim.cs`/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-045704-27824-13902` (`1c0e8a22`, đã có sẵn trong `wt-gemini`; theo luật 18/12 KHÔNG merge `ws-unity` trực tiếp). Kiểm tra chỉ đọc cho thấy `ws-unity` không có thay đổi nào trong `unity/CityBlastU/Assets/` kể từ `1c0e8a22` (merge sạch `0` xung đột code/asset).
+- Lead vừa mở **`U-183` (`ready`, Gemini — UX vòng 6 `ff11718c`, báo cáo `run/uxtester/ux-20261222-0700.md`)**: *"Nhà xanh phải nhận ra được suốt lúc đặt TNT; toast không đè thanh %."* (1 mã U ≤ trần 3).
+- Đã chuẩn bị trọn bộ `2/2` mục **`U-183`** chỉ trong 3 file vùng art/visual (`CityBackdrop.cs`, `Hud.cs`, `UIKit.cs`), `0` đổi `Game.cs`/`Sim.cs`/collider/vật lý/luật OOPS/vị trí nhà/`TopInsetCss` (giữ nguyên khung 3D), `0` `.meta` mới.
+- Đã kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` bằng Unity 6 Roslyn `csc.dll` (`6000.7.0f1`): **`TYPECHECK OK`** (`0` lỗi, `0` warning mới).
+
+## 2. Chi tiết đã chuẩn bị cho **`U-183`** trong `wt-gemini`
+1. **`U-183(1)` — Nhà xanh nhận ra ngay suốt pha đặt TNT (`CityBackdrop.cs` + `Hud.cs`):**
+   - **Vòng sáng xanh dưới chân + màn sáng mảnh quanh đế nhà xanh (`CityBackdrop.cs`):**
+     - Gom nhóm `keep && !anchor` (cùng thuật toán union-find slack `0.5 m` như `Game.BuildKeepGroups`, hỗ trợ cả màn 1 nhà `L15/L17/L19/L20/L26/L28/L30` và 2 nhà `L33/L35`) và gộp toàn bộ thành **1 Mesh duy nhất, 1 GameObject `KeepZoneHalo`, 1 Material `Sprites/Default` (`renderQueue = 2990`), 0 Collider, 1 Draw Call** (`0` tác động FPS; giải phóng sạch ở `RebuildForPad` & `OnDestroy`).
+     - Băng phẳng ở `y = 0.06 m` (sạch trên cát/`kbase` `y = 0.00`, dưới vòng TNT `y = 0.08 m`) viền bo góc đều theo đúng kích thước đế từng nhà, lõi sáng xanh-lơ `#B4F0FF` kẹp viền xanh `#1672F8`/`#2496FF` và mờ mềm ra `+0.95 m` (cách xa mọi toà mục tiêu kể cả màn khít nhất `L33` `1.44 m`, `L35` `1.68 m`, `L28` `2.39 m`), kèm màn sáng đứng mỏng `y = 0.06 → 0.88 m` giúp đọc rõ ở góc nhìn nghiêng `20°`.
+     - Chỉ bật khi `Game.phase == Game.Phase.Plan && sim.keepCount > 0`; tự ẩn ngay lập tức khi bấm `BLAST` (`Count`/`Boom`/`Settle`/`Booster`/`Done`) hoặc về Home; nhịp thở alpha dịu `0.84..1.00` (tĩnh `0.92` dưới `Save.D.rm`).
+     - Bổ sung chẩn đoán read-only `LastKeepZoneCount`, `KeepZoneVisible` và `FillKeepRoofWorlds(sim, list)` (0 cấp phát GC).
+   - **Khiên nhỏ trên nóc suốt pha đặt TNT (`Hud.cs`):**
+     - Nâng cấp `KeepTag` (`pct <= 0`) thành huy hiệu tròn gọn **`28×28 pt`** viền trắng sắc nét (`2.5 pt`) + nền xanh `#1E78FF` + icon khiên trắng + bóng đổ nhẹ (nổi rõ cả trên nền trời/nhà trắng-xanh ở `393 px`, `raycastTarget = false`, không che TNT); giữ nguyên pill cam `"N%"` khi bị hư hại (`pct > 0`).
+     - Thêm `Hud.LateUpdate()` (chạy sau `Game.KeepHud`): trong suốt `Phase.Plan`, giữ khiên nhỏ theo đỉnh nóc từng nhà xanh (nhấp nhô nhẹ `±1.6 pt`, tắt dưới `Save.D.rm`, không đè pill cam `pct > 0` ở đợt 2); hễ rời `Phase.Plan` (`BLAST`/`Count`/`Boom`/`Settle`/`Booster`/`Build`/`Done`), ẩn ngay lập tức mọi khiên chưa hư hại (`pct <= 0`).
+2. **`U-183(2)` — Toast lúc chơi đặt gọn dưới nhãn `85%`, không đè thanh `%` (`Hud.cs` + `UIKit.cs`):**
+   - Phát hiện gốc rễ kép của ảnh `uxtour/18-ball.jpg`: (a) `Hud.TopInsetCss + 6 = 108` vốn nằm cao hơn đáy nhãn `85%` (`y = -115` trong `col`); (b) `UI.TopSafeCss` không đọc lại `col.anchorMax.y` khi `SafeColumnFitter` dịch cột an toàn trên iPhone/`uxtour`, khiến toast rơi đè thẳng lên thanh `0%`.
+   - Giữ nguyên `Hud.TopInsetCss` (0 đổi khung hình 3D `CameraRig.cs`/`Game.cs`) và thêm **`Hud.ToastTopCss`** đọc trực tiếp `Mathf.Max(UI.TopSafeCss, (1f - col.anchorMax.y) * UI.root.rect.height) + 122f` (dưới đáy nhãn `85%` `-115f` đúng `7 pt`, khớp dải trời `tip -123` / `boostCaptionT -124`).
+   - `UI.ApplyToastPos()` dùng `-Hud.I.ToastTopCss` khi `Hud.I.Visible`, và `ToastRun` đồng bộ lại vị trí mỗi khung (0 GC) để không bao giờ trượt lên thanh `%`.
+
+## 3. Checklist kiểm trong Unity ở lượt `GO ROLE=build` kế tiếp (~15–20 phút)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` cảnh báo, `0` `.meta` mới cần commit), sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm & chụp đủ ảnh **`U-183`** vào `unity/mac-shots/u183/` (`Phone 1080×1920`, `Quality = 2`, kiểm đọc ở `393 px`):**
+   - **(1) Pha đặt TNT (`Plan`, sau `> 2.0 s` để chắc chắn vượt quá mốc `keepIntroT = 1.5 s`) trên đủ 5 màn `L15, L19, L20, L26, L28`:**
+     - Chụp ảnh sau `2.5 s` đặt vài quả TNT cạnh nhà xanh → xác nhận nhìn 1 cái chỉ ra ngay nhà xanh mà không cần đọc chữ (vòng sáng xanh dưới chân + khiên trắng-xanh trên nóc), dấu không che TNT, `KeepZoneVisible == True`, `LastKeepZoneCount == 1`.
+     - Chụp pha `BLAST`/`Boom` (`L20` hoặc `L26`) → xác nhận cả vòng sáng chân (`KeepZoneVisible == False`) lẫn khiên nóc biến mất ngay khi nổ/sập; kiểm thêm trường hợp OOPS (`pct > 0`) xác nhận pill cam `"N%"` vẫn hiện đúng.
+     - Kiểm nhanh `L33` (2 nhà xanh, `min_gap = 1.44 m`) xác nhận `LastKeepZoneCount == 2`, vòng không chạm toà mục tiêu; kiểm `Save.D.rm = true` xác nhận đứng yên không nhấp nháy.
+   - **(2) Toast lúc chơi (`L20` `"Safety Net off"` + `"Protected! Hands off."`):**
+     - Chụp ở `1080×1920` (và chạy lại `unity/tools/bench/uxtour.cs` để kiểm trực tiếp `18-ball.jpg` ở `1320×2868` có safe area `62 pt`) → đo toạ độ màn hình xác nhận mép trên toast nằm hoàn toàn **dưới** đáy thanh `%` và đáy nhãn `85%` (`overlapMeter == False`, `overlap85 == False`).
+   - **(3) Hiệu năng & hồi quy:**
+     - Đo `SP`, `DC`, `Render ms`, FPS lúc Plan & lúc sập ở `L20`/`L26`/`L28` xác nhận FPS không giảm (`+1 DC` lúc Plan, `+0 DC` lúc sập); kiểm L1–L5 P+B `5/5 WIN Đ1` + khung 5 màn `L15/L19/L20/L26/L28` vẫn `PASS`.
+3. Khôi phục `blastRush.save.v2` byte-for-byte, thoát Play Mode, ghi report `unity/.loop/reports/research-20261222-u183.md`, cập nhật `QUEUE.md` (`U-183` → `awaiting test`) & `handoff.md`, commit `unity: [U-183] art: ...`, rồi chạy `bash unity/.loop/relay.sh gemini-done`.
+   - *(Lưu ý: `U-141` Đợt 5 đã xong trên `ws-unity` ở `a4f90589`; chỉ còn Đợt 6 cuối `12` lượt sau khi Claude chấm xong `U-183`.)*
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-22 06:22 (`wt-gemini`, đã đồng bộ `cg-good-20261222-045704-27824-13902` fast-forward `0` xung đột, kiểm sổ chính xác **`U-141` Đợt 5 (`20` lượt) & Đợt 6 cuối (`12` lượt)** để khép tròn `30/30` màn, `0` Unity MCP, `0` đọc `L.sol`/spec, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
