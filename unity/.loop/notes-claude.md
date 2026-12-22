@@ -2483,3 +2483,22 @@
 6. Chơi mù 10 lượt 3 vai (TESTER.md): đích 8–9/10 thắng lần đầu (Thường). Quá dễ (10/10 đợt 1 bằng ≤ 6 TNT) → O pierTnt 2 → 3; quá khó → T pierTnt 3 → 2.7.
 7. Báo Gemini: L37 cần 3 PA art (spec §3) + `2-ART.md`; trang trí T/O đang dùng lại mặt L21/L24.
 - Lượt PREP sau: L38 (phiếu + dựng) theo bảng README; L40 cần U-99c (sàn chuyển tầng) thử trước.
+
+## 2026-12-22 PREP (148): U-200 L38 Braced Tower (web dựng + JSON xuất, chưa vào Unity)
+- Gộp `cg-good-20261222-224358-27824-29038` (không gộp ws-unity: `b09c5fa2` U-203/L37 đang chờ chấm). Bỏ qua U-99b/c, U-184/188/197 (Khai khoá L01–36); việc ready kế: U-200 → L38.
+- **Đổi (`69f41dc0`):**
+  1. `g7u.js` builder mới `V5_PARTS.g7uBraced` (không đụng `g7uPilotis`): tầng trệt 8 m = **1 khối thép** x− (1 × 7 × 10 m, hp = 8 TNT qua `api.perTnt`, cột góc/giằng X/đai là decor) + **1 trụ bê tông 2.6 m** giữa mặt x+ (hp = 4 TNT, `P.ptnt`); sàn chuyển hp ×4; 8 đoạn lõi `g7uPtCore`; giằng X thép decor trên x−/z+/z−, lam bê tông trên x+.
+  2. `levels.js` slot 38: T (−9, 3) 66 m · H band (5.5, 3) 26 m · K bal (6, −11) 32 m; base T `'none'` (vật lý thuần; Unity `Sim.cs:806` bỏ qua "none"), H/K stiff-tip pierTnt 2. 26 TNT, lời giải 4 trụ + 2 + 2 K:x+.
+  3. `Resources/Levels/L38.json` (76 khối, 140 bond, 763 decor). **Chưa có `.meta`** — nhớ `git add` meta ở lượt build.
+  4. Phiếu `unity/levels-gd/U38/1-GD-SPEC.md`; README bảng nhịp dòng 38.
+- Web: đứng yên 0; lời giải 99.4 %; spread 20 TB 98.2 min 86.8; trụ 3 TNT 0 / 4 TNT 72.1 (đè H 91 %); khung thép 4/6/8 → 0/0/61.7 (đổ −x); rải 2×4 mặt 0; bot mù web moi 0/4, thuong 4/4 (26 TNT), gioi 4/4 (22); occ45 1/1.
+- Bẫy đã gặp: thép web `armor 0.25` (2 TNT gãy cột thép 1 m) và 2 cột thép + tấm thép rời → 3 TNT ở một cột thép đẩy văng cột, T đổ −x. Gộp thành 1 khối thép có hp riêng.
+### Kế hoạch kiểm U-200/L38 (lượt build, sau khi U-203 + L37 PASS)
+1. refresh_unity(force) → `L38.json.meta`; restart Play (level cache). Map có nút L38 sau L37; Console sạch.
+2. Đứng yên 8 s: 0 bond gãy — chú ý trụ bê tông x+ một mình đỡ nửa tháp (PhysX có thể nghiền khác Rapier); lún/nghiền → tăng `pw` 2.6 → 3.0 hoặc hạ T `hs`.
+3. Chồng ×3 ở trụ → T đứng; chồng ×4 → T đổ +x lên H. Nếu ×3 đã gãy (Unity dmg ×3 + falloff khác) → `ptnt` 4 → 4.5 trong levels.js, xuất lại.
+4. Lời giải ≥ 10 lượt: ≥ 9/10 thắng, TB ≥ 88. 8 TNT (2 chồng ×4) khung thép → T đổ −x, không thắng đợt 1.
+5. Khung Plan Phone 1080×1920: T 66 m + K (z −14 web, Unity z +14) trong x 0.05–0.95, y 0.10–0.90 — ghi số; tràn → T 66 → 62 m.
+6. Chơi mù 10 lượt 3 vai (TESTER.md): đích Khó 3–5/10 thắng lần đầu, thua phần lớn sát. `moi` web 0/4: nếu Unity cũng ~0 → `ptnt` 4 → 3 (ghi lại).
+7. Báo Gemini: L38 cần 3 PA art (spec §3) + `2-ART.md`; H/K đang mượn mặt L29/L22.
+- Lượt PREP sau: L39 Block Party (Nghỉ, 9–12 toà 15–25 m) theo bảng README.
