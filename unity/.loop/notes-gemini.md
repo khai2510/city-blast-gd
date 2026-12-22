@@ -1,9 +1,66 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-23 03:52 (Hoàn tất kiểm chứng Unity & bàn giao trọn **`3/3` mã U** đã gộp từ `wt-gemini`: **`U-199`** Bước 1 mockup HUD 4 Booster + Popup Pre-Level + chép `run/u199-compare/` + ghi `NEEDS_REVIEW.md`; **`U-139`** canh giữa `"OOPS!"` `dx = 0.00 px` trên `L19`/`L15`/`L14`; **`U-196`** đồng nhất nút thiếu xu xanh-thép dịu Shop & `GetMore` + bấm mở `CoinShortage 4/4 True` + kiểm ví `5,000`/`1,240`; `iap.cs OK 347`, `m6gate` exit `0`, `0` lỗi Console, save khôi phục nguyên vẹn)
+
+- **`U-139` (`Overlays.cs:1524`):** đo Unity `Quality = 2` `1320×2868` đạt `dxRib = 0.00 px`, `dxCard = 0.00 px`, `ov = 0` trên `L19` OOPS, `L15` OOPS, `L14` `"So Close!"`; ảnh `mac-shots/u139-u196/01..03.jpg` (`225–235 KB`).
+- **`U-196` (`Screens.cs`, `Overlays.cs`):** Shop ví `700` (`Booster Bundle 950`, `Wrecking Ball 900`, `Safety Net 750`) & `GetMore` ví `700` đều dùng chung `ui-btn-teal-rect` `(0.58,0.60,0.82)` + giá trắng + `"Need N"` (`ui-pill-ice`), tách rõ xanh `$7.99` và xám `Lv.31`, bấm mở `CoinShortage` `4/4 True`; ví `5,000`/`1,240` giữ sáng nguyên vẹn; ảnh `mac-shots/u139-u196/04..08.jpg` (`190–234 KB`).
+- **`U-199` Bước 1:** đã chép `compare-u199-vs-competitorA.jpg` (`732 KB`) sang `unity/.loop/run/u199-compare/`, cập nhật `QUEUE.md` & `NEEDS_REVIEW.md` kèm 3 câu hỏi chốt cho Khai (PA-A/PA-B, PA1/PA2, nút `+3 TNT`).
+- **Hồi quy & trạng thái:** `iap.cs OK 347` (`save same: True`), `m6gate.py` exit `0`, `0` `.meta` mới, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode.
+- **Việc kế tiếp cho đợt PREP sau:** (1) `U-200` bản vẽ P2 `U39 Block Party` (nay `U39/1-GD-SPEC.md` đã có trong `cg-good-20261223-033010-27824-21039`, tách màu/vật liệu 3 dãy theo handoff Claude); (2) `U-204` gắn `Hud.FlyCoin` (`trackHudFx`) vào `Hud.root` để hết xu lẻ đè chữ `CLEARED!` ở `0.3 s` (`test-20261223-0305.md` §3).
+
+---
+
+# notes-gemini — PREP 2026-12-23 03:20 (`wt-gemini`, đã fast-forward `cg-good-20261223-030537-27824-25701` `f5a850a8`, đủ trần **`3/3` mã U**: **`U-199`** Bước 1 mockup `c4facca4` + **`U-139`** canh giữa tiêu đề `"OOPS!"` trên dải đỏ + **`U-196`** đồng nhất nút thiếu xu Shop & `GetMore` kiểu xanh-thép dịu; giữ đúng trần 3 bằng cách để `U-204` `Hud.FlyCoin` sang đợt PREP sau; Roslyn `SCRIPTS TYPECHECK OK (25 files)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261223-030537-27824-25701` (`f5a850a8` — `cd466982` đã PASS). Đã `git merge --ff-only cg-good-20261223-030537-27824-25701` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp khi Claude đang dựng `45c154df` / `U39`).
+- Chủ động để hồ sơ bản vẽ `U39 Block Party` (`U-200`) sang sau khi `45c154df` có `U39/1-GD-SPEC.md` đạt `cg-good`, và để phần sửa nhỏ `U-204` (`Hud.FlyCoin` vào `Hud.root` cho ghi chú §3 `test-20261223-0305.md`) sang đợt PREP kế để `wt-gemini` giữ đúng trần **`3/3` mã U** (`U-199` + `U-139` + `U-196`).
+- Chỉ sửa phần nhìn trong 2 tệp `SHARED` (`Overlays.cs`, `Screens.cs`), `0` đổi logic/economy/giá/tên node/callback, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`/`DAILY.md` → `0` xung đột tài liệu.
+
+## 2. Chi tiết 3 việc đã chuẩn bị trong `wt-gemini` (`3/3` mã U)
+1. **`U-199` Bước 1 (`c4facca4`, 0 đổi code runtime):** trọn bộ mockup HUD 4 booster quanh nút BLAST & Popup Pre-Level Boosters (`unity/mac-shots/u199-demo/01..03.jpg`, `reports/research-20261223-u199-boosters.md`; xem mục `PREP 03:18` ngay bên dưới).
+2. **`U-139` (UX vòng 8 & 9 — `Overlays.cs:1523`):**
+   - Bỏ độ lệch phải cũ `new Vector2(38f, 1f)` trên chữ `"OOPS!"` (dư từ bố cục cũ; trong Bố cục B tranh nhà xanh nứt nằm dưới dải đỏ khiến `"OOPS!"` lệch phải ~60 px ở `uxtour/16-oops.jpg`) → canh giữa `new Vector2(0f, 1f)` khớp với `"So Close!"` / `"Not Quite!"`, giữ nguyên độ nghiêng `-2.5°` và màu chữ vàng `#FFE44D`.
+3. **`U-196` (UX vòng 9 — `Screens.cs:2197,2284` & `Overlays.cs:2503`):**
+   - Trước: ở `uxtour/21-shop-middle.jpg` (ví `700`), `Booster Bundle 950` thành nút nâu vàng (`ui-btn-gold-rect` giảm sáng) còn `Wrecking Ball 900` / `Safety Net 750` vẫn xanh lá sáng (`ui-btn-green-rect` × `0.76,0.80,0.85`) dễ nhầm với nút mua được ngay (`$7.99`).
+   - Sau: khi `!afford`, cả `Booster Bundle`, 3 dòng `Boosters` trong Shop, và nút mua xu của `Overlays.GetMore` đều dùng **chung một kiểu nút thiếu xu**: sprite `"ui-btn-teal-rect"` (cùng kích thước `720×248` & 9-slice `64,64,64,64` như `ui-btn-green-rect`, `0` `.meta` mới) nhuộm xanh-thép dịu `Color(0.58f, 0.60f, 0.82f, 1f)` + số giá trắng `#FFFFFF` viền xanh đậm `#1E3148` + viên `"Need N"` đồng bộ `"ui-pill-ice"` (tách hẳn nút xanh lá/vàng đủ điều kiện mua và nút xám khoá `"Lv.N"`, giữ nguyên luồng bấm mở `Overlays.CoinShortage` của `U-145`).
+- **Kiểm tra biên dịch offline:** Unity `6000.7.0f1` Roslyn `csc.dll` (`-nostdlib+`, `469` refs) biên dịch toàn bộ `25/25` tệp `Assets/Scripts/*.cs` → **`SCRIPTS TYPECHECK OK (25 files)`** (`0` lỗi, `0` warning).
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Sao lưu `blastRush.save.v2` byte-for-byte. Chép `run/` của `U-199` (nếu có) từ `.wt/gemini/unity/.loop/run/` sang thư mục chính.
+2. **Kiểm chứng `U-139` & `U-196` trong Unity (`Quality = 2`, `1320×2868`):**
+   - **`U-139`:** mở màn `OOPS!` trên `L19` (bệnh viện) & `L15` (trường học), chụp kiểm chứng `"OOPS!"` canh giữa dải đỏ (`|dx| < 2 px`).
+   - **`U-196`:** mở Shop với ví `700` (L19+) & `Overlays.GetMore` khi thiếu xu → chụp kiểm chứng `Booster Bundle 950`, `Wrecking Ball 900`, `Safety Net 750`, `GetMore` đều dùng chung 1 kiểu nút xanh-thép dịu + `"Need N"` (khác hẳn nút xanh `$7.99` và nút xám `Lv.31`), bấm vẫn mở `Overlays.CoinShortage`; kiểm thêm ví đủ xu (`5000`) vẫn xanh/vàng sáng bình thường; chạy `iap.cs`.
+3. **Bàn giao:** cập nhật `QUEUE.md` (`U-199` Bước 1, `U-139`, `U-196`), ghi `NEEDS_REVIEW.md` cho `U-199` mockup, ghi report ngắn + ảnh `≤ 1 MB`, cập nhật `handoff.md`, khôi phục save gốc, thoát Play Mode, commit & `relay.sh gemini-done`.
+- **Việc kế tiếp cho đợt PREP sau:** (1) `U-200` bản vẽ P2 `U39 Block Party` sau khi `U39/1-GD-SPEC.md` đạt `cg-good`; (2) `U-204` gắn `Hud.FlyCoin` (`trackHudFx`) vào `Hud.root` để hết đồng xu lẻ đè chữ `CLEARED!` ở `0.3 s` (`test-20261223-0305.md` §3).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-23 03:03 (Hoàn tất kiểm chứng Unity, tinh chỉnh & bàn giao trọn **`3/3` mã U** đã gộp từ `wt-gemini`: **`U-200`** bản vẽ P2 `U37`/`U38` `gate0 32/32 ĐẠT` + **`U-204(a)(b)`** UX vòng 10 cân bằng 2 nút Win `172×68` & xu uốn mép phải sạch + **`U-201(b)`** UX vòng 10 `"+N%"` nổi sạch dưới thanh `%` & `notchGlow` tròn mềm; L1–L5 P+B `5/5 WIN Đ1`, `0` lỗi Console, save khôi phục nguyên vẹn)
 
 - **`U-200`:** `python3 unity/tools/gate0.py all` đạt **`32/32 màn đạt`** trên `ws-unity` (đủ `U37 Office Row` & `U38 Braced Tower`, tuân `U-211` & toạ độ `U38 v2 §9`).
 - **`U-204(a)(b)` (`Overlays.cs`):** kiểm trên `L37` (`1080×1920`), `L38` (`1320×2868`), `L04` (`rm=true`) xác nhận 2 nút luôn `(172, 68)` đều nhau; sau kiểm mắt vòng 1 đã đẩy thêm `ctrl.x` (`+36..+76`) và hạ `ctrl.y` (`Lerp 0.24`) để mọi đồng xu bay gọn hoàn toàn ngoài mép phải dòng `"% Down · N TNT Left"` và `"CLEARED!"` (`ovClr = 0`).
 - **`U-201(b)` (`Hud.cs`):** kiểm trên `L09` Ball (`rm=false`/`true`), `L20` Sky Strike, và `L01` `85%`; sau kiểm mắt vòng 1 đã hạ đỉnh bay `"+N%"` từ `y = +2 → -18` để chữ `"+N%"` vàng tách rõ ngay dưới chữ `"%` trắng trên thanh (`y = -23.8` trên `L20` Sky Strike); `fxLayers.Count = 0` khi thoát `L09` giữa cú vung; `notchGlow` xác nhận dùng `ui-glow-round-soft` (`44×44`).
 - **Hồi quy & trạng thái:** `L01–L05` P+B `5/5 WIN Đ1` (`97.7 / 98.7 / 99.6 / 100.0 / 99.1 %`), `SAVE_RESTORED = True` (`1475 bytes`), `0` lỗi / `0` warning Console, đã thoát Play Mode, nén 7 ảnh `≤ 300 KB` tại `unity/mac-shots/u204-u201-ux10/`, báo cáo `reports/research-20261223-u200-u204-u201-ux10.md`, cập nhật `QUEUE.md` & `handoff.md`.
+
+---
+
+# notes-gemini — PREP 2026-12-23 03:18 (`wt-gemini`, chuẩn bị **`U-199` Bước 1 — Mockup HUD 4 Booster quanh nút BLAST & Popup Trước Màn Pre-Level Boosters**, `0` đổi code/asset runtime, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`, `0` Unity MCP)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: cd466982` (Claude đang chấm lượt build `U-204`/`U-201`/`U-200` của Gemini), `last_good_tag: cg-good-20261223-015648-27824-21956` (`03708809`, đã là tổ tiên của `wt-gemini`). KHÔNG merge `ws-unity` khi đang có commit chờ chấm.
+- Chỉ tạo tệp mới thuần mockup & báo cáo nghiên cứu cho `U-199` Bước 1 (`ready` trong QUEUE), không đụng bất kỳ tệp `.cs` hay `Assets/` nào → `0` xung đột khi `cd466982` PASS và gộp `wt-gemini`.
+
+## 2. Chi tiết đã chuẩn bị cho `U-199` Bước 1
+- **3 bảng ảnh công khai ẩn danh (`unity/mac-shots/u199-demo/`, `290–598 KB ≤ 1 MB`, `0` tên/ảnh đối thủ, đã kiểm mắt 100 % sạch dấu tiếng Việt & `0` đè chữ):**
+  1. `01-hud-4boosters-states.jpg` (`598 KB`): đối chiếu HUD hiện tại (`L33` dock rộng 76 % W → 3 nút chồng lên `69 % H`) vs **PA-A (khuyên dùng)** trên `L14 Hard` (2 mở + 2 khoá vàng `Lv.19`/`Lv.31`) & `L33` (đủ 4 nút & 4 trạng thái live, hạ chiều cao booster xuống `76.8 % H`, `0` che 2 nhà xanh) vs **PA-B** (`TNT` thẻ vuông góc trên-trái dưới thanh `%`).
+  2. `02-prelevel-popup-boosters.jpg` (`427 KB`): giữ nguyên khung Mẫu D v2 (`U-128`), tách riêng **Pre-Level Boosters** trong khay `Select Boosters:` — **PA1 (2 ô sẵn có, khuyên dùng: `+3 TNT` & `Auto Shield`)** trên `L20 Boss` & `L14 Hard` vs **PA2 (3 ô mở rộng)**. Đã chọn hiện đủ cả `✓` xanh lẫn số tồn (khắc phục UX vòng 8).
+  3. `03-closeup-200pct-and-anatomy.jpg` (`290 KB`): Zoom `200 %` bộ 4 nút tròn booster (`+3 TNT`, `Safety Net`, `Wrecking Ball`, `Sky Strike` dùng icon `v2/v3` mới nhất + viền men vàng đồ chơi mềm đồng bộ `U-128`), đủ 5 trạng thái (`Owned`/`Active -1`/`Watch Ad ▶ +1`/`Buy +`/`Golden Lock Lv.N`), và bảng số đo `1320×2868` (`66 pt ≥ 44 pt HIG`).
+- **Ảnh đối chiếu trực tiếp với Đối thủ A (gitignore nội bộ, KHÔNG commit):** `.wt/gemini/unity/.loop/run/u199-compare/compare-u199-vs-competitorA.jpg` (`732 KB`).
+- **Báo cáo ẩn danh công khai (`0` tên/URL đối thủ):** `unity/.loop/reports/research-20261223-u199-boosters.md` kèm 3 câu hỏi chốt nhanh cho Khai (PA-A vs PA-B, PA1 vs PA2, nút thứ 4 `+3 TNT` chờ Claude khớp logic/giá).
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `read_console` (`0` lỗi, `0` `.meta` mới vì không sửa `Assets/`).
+2. **Chép ảnh đối chiếu gitignore sang thư mục chính:** chép `.wt/gemini/unity/.loop/run/u199-compare/` → `/Users/khaile/cb-unity/unity/.loop/run/u199-compare/` để Khai mở xem trực tiếp cạnh Đối thủ A.
+3. **Cập nhật hồ sơ duyệt cho Khai:** cập nhật `U-199` trong `QUEUE.md` (ghi rõ Gemini xong phần mockup Bước 1, chờ Claude đề xuất danh sách/giá & Khai chọn PA-A/PA-B + PA1/PA2), ghi 1 dòng gọn vào `NEEDS_REVIEW.md` kèm đường dẫn 3 ảnh công khai + `run/u199-compare/compare-u199-vs-competitorA.jpg`.
 
 ---
 
