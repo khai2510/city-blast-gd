@@ -68,11 +68,12 @@ namespace CityBlast.EditorTools
 
         static bool Is2xHdChrome(string fileNameNoExt, int w)
         {
-            if (fileNameNoExt == "ui-panel-clean" || fileNameNoExt == "ui-card-shop" || fileNameNoExt == "ui-card-shop-gold" || fileNameNoExt == "ui-dock-gameplay")
+            if (fileNameNoExt == "ui-panel-clean" || fileNameNoExt == "ui-panel-lose-b" || fileNameNoExt == "ui-card-shop" || fileNameNoExt == "ui-card-shop-gold" || fileNameNoExt == "ui-dock-gameplay")
                 return w >= 512;
             if (fileNameNoExt == "ui-sq-blue") return w >= 320;
             if (fileNameNoExt == "ui-btn-sq-navy") return w >= 288;
-            if (fileNameNoExt == "ui-btn-green-rect") return w >= 720;
+            if (fileNameNoExt == "ui-btn-green-rect" || fileNameNoExt == "ui-btn-teal-rect") return w >= 720;
+            if (fileNameNoExt == "ui-header-lose-red") return w >= 900;
             if (fileNameNoExt == "ui-btn-gold-rect" || fileNameNoExt == "ui-btn-red-rect") return w >= 640;
             if (fileNameNoExt == "ui-pill-area" || fileNameNoExt == "ui-pill-cream") return w >= 560;
             if (fileNameNoExt == "ui-bar-track-dark") return w >= 640;
@@ -96,8 +97,11 @@ namespace CityBlast.EditorTools
                 return new Vector4(72, 72, 72, 72);
 
             float m = Is2xHdChrome(fileNameNoExt, w) ? 2f : 1f;
-            if (fileNameNoExt == "ui-panel-clean")
+            if (fileNameNoExt == "ui-panel-clean" || fileNameNoExt == "ui-panel-lose-b")
                 return new Vector4(44 * m, 44 * m, 44 * m, 44 * m);
+
+            if (fileNameNoExt == "ui-header-lose-red")
+                return new Vector4(56, 16, 56, 56);
 
             if (fileNameNoExt == "ui-panel-hard-gold" || fileNameNoExt == "ui-panel-boss-gold")
                 return new Vector4(48 * m, 48 * m, 48 * m, 48 * m);
@@ -108,7 +112,7 @@ namespace CityBlast.EditorTools
             if (fileNameNoExt == "ui-sq-blue" || fileNameNoExt == "ui-btn-sq-navy" || fileNameNoExt == "ui-pill-ice"
                 || fileNameNoExt == "ui-tray-dark-gold"
                 || fileNameNoExt == "ui-tile-gold" || fileNameNoExt == "ui-tip-warm" || fileNameNoExt == "ui-dock-gameplay"
-                || fileNameNoExt == "ui-btn-green-rect" || fileNameNoExt == "ui-btn-gold-rect" || fileNameNoExt == "ui-btn-red-rect"
+                || fileNameNoExt == "ui-btn-green-rect" || fileNameNoExt == "ui-btn-teal-rect" || fileNameNoExt == "ui-btn-gold-rect" || fileNameNoExt == "ui-btn-red-rect"
                 || fileNameNoExt == "ui-btn-red-dim" || fileNameNoExt == "ui-btn-plus" || fileNameNoExt == "ui-btn-danger-outline"
                 || fileNameNoExt == "ui-badge-value-red" || fileNameNoExt == "ui-pill-price-amber")
                 return new Vector4(32 * m, 32 * m, 32 * m, 32 * m);
