@@ -114,6 +114,13 @@ namespace CityBlast
         public static float keepBlastF = 0.05f;    // a charge whose push falloff on a protected piece is above this marks its building
         public static float keepFragMass = 1200f;   // U-185 build 22/12: L15 fragments 200-1500 kg (median 480), whole members >= 3770 kg
         bool[] keepHit = new bool[0];
+        // U-182 (Khai 22/12): Safety Net = a dome over every protected building for the BLAST it was armed for, until the next
+        // BLAST. While up, protected members are frozen (kinematic) where they stand, take no damage, never fail, are not pushed
+        // and are not marked by hits (Push / KeepContact), so neither rubble nor a falling building can cause an OOPS.
+        // Read-only for the art (U-187 dome look): KeepShield.
+        bool keepShield;
+        readonly List<KeyValuePair<Member, CollisionDetectionMode>> shieldFrozen = new List<KeyValuePair<Member, CollisionDetectionMode>>();
+        public bool KeepShield { get { return keepShield; } }
         readonly Dictionary<Rigidbody, Member> byRb = new Dictionary<Rigidbody, Member>();   // rigidbody -> member / fragment
         public int fragCap = 4;          // U-78: max physics fragments per broken member (4 = web; 8 = finer pieces, A/B against Debris chips)
         public float SubDt { get { return (L != null ? L.dt : 1f / 60f) / Mathf.Max(1, subSteps); } }
@@ -739,6 +746,7 @@ namespace CityBlast
         public void Damage(Member b, float amount, bool pierce, string cause)
         {
             if (b.dead || amount <= 0 || b.anchor) return;
+            if (keepShield && b.keep) return;   // U-182: under the Safety Net dome
             if (L.layer7Keys != null && L.layer7Keys.Contains(b.def.key))
             {   // g7 layer7 (web g7 block, "damage = function(b, amount, pierce, cause)"): every cause (blast, impact, crush damage)
                 // is capped at l7max / n per BLAST; the armour is applied first, then the capped share goes in as pierce.
@@ -768,6 +776,7 @@ namespace CityBlast
         public void FailMember(Member b, string cause)
         {
             if (b.dead) return;
+            if (keepShield && b.keep) return;   // U-182: under the Safety Net dome (crush / impact / shatter)
             var G = b.baseG;
             // v15 BASE hinge: the far line holds for `hold` s after the tip started
             if (G != null && G.done && G.d.hold > 0 && (cause == "crush" || cause == "impact") && gameT < G.t + G.d.hold && G.far != null && G.far.Contains(b)) return;
@@ -980,6 +989,7 @@ namespace CityBlast
         void Push(Member o, Vector3 origin, float I0, float R)
         {
             if (o.rb == null) return;
+            if (keepShield && o.keep) return;   // U-182: frozen under the dome, not a hit
             var cp = NearestPoint(o, origin);
             float d = Vector3.Distance(cp, origin);
             if (d > R) return;
@@ -1121,6 +1131,37 @@ namespace CityBlast
 
         public bool KeepBuildingHit(int kg) { return kg >= 0 && kg < keepHit.Length && keepHit[kg]; }
 
+        // U-182: raise / drop the Safety Net dome (see keepShield)
+        public void SetKeepShield(bool on)
+        {
+            if (on == keepShield) return;
+            keepShield = on;
+            if (on)
+            {
+                shieldFrozen.Clear();
+                foreach (var b in blocks)
+                {
+                    if (!b.keep || b.anchor || b.dead || b.rb == null || b.rb.isKinematic) continue;
+                    var cd = b.rb.collisionDetectionMode;
+                    b.rb.linearVelocity = Vector3.zero; b.rb.angularVelocity = Vector3.zero;
+                    // a kinematic body takes only Discrete / ContinuousSpeculative (Unity warns on the others)
+                    if (cd == CollisionDetectionMode.Continuous || cd == CollisionDetectionMode.ContinuousDynamic) b.rb.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+                    b.rb.isKinematic = true;
+                    shieldFrozen.Add(new KeyValuePair<Member, CollisionDetectionMode>(b, cd));
+                }
+                return;
+            }
+            foreach (var kv in shieldFrozen)
+            {
+                var b = kv.Key;
+                if (b.rb == null) continue;
+                b.rb.isKinematic = false;
+                b.rb.collisionDetectionMode = kv.Value;
+                b.rb.WakeUp();
+            }
+            shieldFrozen.Clear();
+        }
+
         // U-185: protected members whose footprints touch (0.5 m slack) are one building (same rule as Game.BuildKeepGroups);
         // each gets a KeepSensor that marks its building when a big body hits it.
         void BuildKeepGroups()
@@ -1152,7 +1193,7 @@ namespace CityBlast
 
         public void KeepContact(Member m, Collision c)
         {
-            if (!live || m.kg < 0 || m.kg >= keepHit.Length || keepHit[m.kg]) return;
+            if (!live || keepShield || m.kg < 0 || m.kg >= keepHit.Length || keepHit[m.kg]) return;   // U-182: nothing marks it under the dome
             var orb = c.rigidbody;
             if (orb == null) return;   // ground, the Net fence, anything without a body
             Member o;
