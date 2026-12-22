@@ -329,12 +329,15 @@ namespace CityBlast
         {
             int vw = Mathf.RoundToInt(ViewW), vh = Mathf.RoundToInt(ViewH);
             int chipMask = CurrentChipMask();
-            bool insetsChanged = Mathf.Abs(topInsetPx - lastTopInsetPx) > 1f || Mathf.Abs(botInsetPx - lastBotInsetPx) > 1f;
+            float curTop = Hud.I != null ? Hud.I.TopInsetCss * UI.Scale : topInsetPx;
+            float curBot = Hud.I != null ? Hud.I.BotInsetCss * UI.Scale : botInsetPx;
+            bool insetsChanged = Mathf.Abs(curTop - lastTopInsetPx) > 1f || Mathf.Abs(curBot - lastBotInsetPx) > 1f;
             if (boxes.Count > 0 && vw > 10 && vh > 10 && (vw != lastScreenW || vh != lastScreenH || insetsChanged || chipMask != lastChipMask))
             {
                 lastScreenW = vw; lastScreenH = vh;
-                if (Hud.I != null) { topInsetPx = Hud.I.TopInsetCss * UI.Scale; botInsetPx = Hud.I.BotInsetCss * UI.Scale; }
-                lastTopInsetPx = topInsetPx; lastBotInsetPx = botInsetPx; lastChipMask = chipMask;
+                topInsetPx = lastTopInsetPx = curTop;
+                botInsetPx = lastBotInsetPx = curBot;
+                lastChipMask = chipMask;
                 dist = SolvePivotAndDist(finalYawSaved);
                 ComputeZMin();
             }
