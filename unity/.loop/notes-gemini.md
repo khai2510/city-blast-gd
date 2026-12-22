@@ -1,3 +1,37 @@
+# notes-gemini — cập nhật PREP 2026-12-22 23:05 (`wt-gemini`, đã đồng bộ `cg-good-20261222-224358-27824-29038` `3c6ac14d` gồm `U-202` PASS, chuẩn bị trọn **`2/2` mã U `ready` ≤ trần 3**: **`U-128`** triển khai Mẫu D v2 vào `Overlays.PreLevel` + **`U-201`** vệt vung/rơi & va chạm rõ cho Wrecking Ball & Sky Strike trong `Fx.cs` + `Hud.cs`; Roslyn `SCRIPTS TYPECHECK OK` & `EDITOR TYPECHECK OK` `0` lỗi/`0` warning, `0` xung đột, `0` Unity MCP, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-224358-27824-29038` (`3c6ac14d` — `U-202` đã được Claude chấm PASS). Đã `git merge cg-good-20261222-224358-27824-29038` vào `wt-gemini` (`Hud.cs` & `Overlays.cs` tự gộp sạch giữ đủ `U-202` + `U-128` + `U-201`, KHÔNG merge `ws-unity` trực tiếp).
+- Kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` và `Assets/Editor/CityBlastAssetPipeline.cs` sau gộp bằng Unity `6000.7.0f1` Roslyn `csc.dll`: **`SCRIPTS TYPECHECK OK`** + **`EDITOR TYPECHECK OK`** (`0` lỗi, `0` warning).
+
+## 2. Chi tiết 2 việc đã chuẩn bị trong `wt-gemini` (`2` mã U `ready`)
+1. **`U-128` — Triển khai Mẫu D v2 vào `Overlays.PreLevel` (Khai chốt 22/12 21h: *"Mẫu D v2 tạm ok, thay vào game"*):**
+   - Sinh trọn bộ **`12` PNG độ phân giải chuẩn iPhone `1320×2868`** (`35–940 KB`, mọi tệp `< 1 MB`, `0` tên/ảnh đối thủ) vào `unity/CityBlastU/Assets/Resources/UI/`:
+     - `ui-pre-frame-hard.png` / `ui-pre-frame-boss.png` (`1040×1170`, dáng cong phình nhẹ + đáy U bo lớn + viền men vàng ấm kiểu đồ chơi mềm `0` chrome + hoa văn công trường chìm nhẹ).
+     - `ui-pre-header-hard.png` / `ui-pre-header-boss.png` (`1200×290`, dải tiêu đề cong liền ôm rộng hơn thân, `0` khe hở, thay ruy băng vải).
+     - `ui-pre-tray-hard.png` / `ui-pre-tray-boss.png` (`990×546`, khay booster lõm thật có bóng đổ mép trên & viền sáng đáy).
+     - `ui-pre-diffpill-hard.png` / `ui-pre-diffpill-boss.png` (`680×124`, pill lõm rộng thoáng kèm **2 huy hiệu ngọn lửa đồ chơi ấm** thay tam giác cảnh báo `⚠` theo góp ý UX vòng 8).
+     - `ui-pre-bonus-tag-hard.png` / `ui-pre-bonus-tag-boss.png` (`340×398`, thẻ treo `BONUS` góc trên trái kèm **khoen móc men vàng ấm** `0` thép/chrome).
+     - `ui-pre-btn-play.png` (`780×284`, nút `Play` 3 lớp phồng bo squircle viền men vàng đồ chơi mềm, rỗng chữ để Unity vẽ chữ `Play` + `UISheenSweep` + `UIBreathe`) và `ui-pre-btn-close.png` (`188×188`, chép từ `btn-close-toy-188x188.png`).
+   - `Assets/Editor/CityBlastAssetPipeline.cs`: thêm `ui-pre-` vào `ShouldUseAstc4x4ForUI` để toàn bộ sprite mới tự import chuẩn `Simple` + `FullRect` + `ASTC_4x4` (`AuditMobileTextureSettings` sạch).
+   - `Assets/Scripts/Overlays.cs` (`Overlays.PreLevel` phần nhìn + `PreBonusTagSway`): giữ nguyên 100 % tên node (`prelevel`, `closeX`, `play`, `t-wreck`, `t-net`, `t-sky`), logic/callback/giá/số kho (đã chọn giữ cả ✓ xanh lẫn badge số `ui-badge-stock-navy` theo UX vòng 8; giữ nguyên sửa `lvPill` `92 pt` `\u00A0` của `U-202`), thêm lắc con lắc nhẹ `PreBonusTagSway` cho thẻ `BONUS` (tĩnh khi `Save.D.rm = true`).
+2. **`U-201` — Booster chạm toà phải thấy được (`Fx.cs` + `Hud.cs`, `0` đổi `Game.cs`/`Sim.cs`/sức phá):**
+   - `Assets/Scripts/Fx.cs` (`UpdateBoosterVisuals`, `DecorateBallVisual`, `DecorateSkyVisual`, `EmitBallImpactVfx`, `EmitSkyImpactVfx`, zero-GC + dọn sạch ở `Clear()`/`OnDestroy()`):
+     - **Wrecking Ball:** nâng cấp hình quả tạ sắt rèn + đai vàng công trường + móc đồng (`~3.0 m` đọc rõ từ `150 m`, `0` collider, tự huỷ theo `ball`) & cáp xích rộng `0.46 m` màu đồng sáng; vẽ **vệt vung cong màu vàng-lửa rực** theo quỹ đạo `0.55 s` và lưu mờ `0.56 s` qua khung chạm; khi chạm (`Chips` / đổi chiều Y) nổ **vòng sóng xung kích kép `16.5/22 m` + chớp sáng `core/glints` + cầu lửa hướng camera + `28` tia lửa + bụi dâng + chớp màn `Hud.I.Flash(0.22f)` & rung `SmallBoom(0.35f)`** (tôn trọng `reduceMotion`).
+     - **Sky Strike:** lúc chờ `0.30 s` chiếu **cột tia ngắm vàng cam từ trời xuống nóc** + vòng khóa mục tiêu; gắn **vỏ tên lửa/thiên thạch xanh-vàng rực cỡ lớn** (`0` collider, tự huỷ theo `bomb`) kèm đuôi lửa-tia suốt `0.45 s` rơi; khi chạm bùng **cột tia giáng dọc trắng-vàng-cam cao `+46 m` mờ dần `0.52 s` + cầu lửa 3 tầng vươn cao trên đỉnh tháp + vòng sóng kép `20/26 m` + `32` tia lửa + tàn lửa** → đọc rõ tức thì cả khi rơi giữa 2 tháp nhọn `L20`.
+   - `Assets/Scripts/Hud.cs`: rút trễ `BoostCaptionRun` từ `0.15 s → 0.02 s` (hiện `0.68 s`, pop `1.08×` ở dải trời dưới `85%`) để `"SMASH!"` / `"CLANG!"` / `"STRIKE!"` bật ngay khung chạm; trong `Hud.Meter()` bật khớp ngay `meterShownPct = meterTargetPct` + nảy số `UI.Bump(meterPct, 1.24×)` khi đang pha `Game.Phase.Booster` để **số `%` nhảy tức thì trên thanh**.
+
+## 3. Checklist kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0 (trong 10 phút đầu):** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning), chạy `AuditMobileTextureSettings` xác nhận `12` PNG `ui-pre-*.png` import chuẩn `ASTC_4x4` (`bad = 0`), **commit ngay 12 file `.meta` Unity sinh ra**! Sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng **`U-128`** trong Unity (`Phone 1080×1920` & `1320×2868`, `Quality = 2`):**
+   - Mở `PreLevel` trên **Hard (`L14`)** (có Ball, chưa chọn & đã chọn) và **Boss (`L20` / `L30`)** (có Ball + Net), chụp vào `unity/mac-shots/u128-impl/` (kèm `Save.D.rm = true/false`): xác nhận `ov = 0`, chữ `"Level 14/20/30"` canh giữa dải cong, `"Hard Level!"`/`"Boss Level!"` thoáng giữa 2 ngọn lửa, thẻ `"BONUS +50/+100"` không đè `t-wreck` và đung đưa mượt, `closeX`/`play`/`t-*` bấm đúng callback, `lvPill` `Safety Net · Lv.19` 1 dòng sạch.
+   - Đẩy `bonusTag` / `diffPill` / `playWrap` tinh chỉnh nhẹ vài `pt` nếu cần sau khi nhìn ảnh thật trong Unity.
+3. **Kiểm chứng **`U-201`** trong Unity (`L09`, `L14`, `L20` — `1080×1920` & `1320×2868`, `Quality = 2`):**
+   - Chụp chuỗi khung & GIF cho **Wrecking Ball** (đang vung `t=0.35 s`, đúng chạm `t=0.58 s`, `+0.25 s`) và **Sky Strike** (lock-on `t=0.20 s`, đang rơi `t=0.58 s`, đúng chạm `t=0.80–0.85 s`) vào `unity/mac-shots/u201/`: xác nhận thấy rõ quả tạ + cáp + vệt vung cong + sóng xung kích + `"SMASH!"` + `%` nhảy ngay; và thấy rõ cột tia Sky Strike + thiên thạch + cầu lửa vượt tháp + `"STRIKE!"` + `%` nhảy ngay; kiểm thêm `reduceMotion = true` và `DC/SP/Render ms` không tụt; kiểm `0` rò Material/Mesh khi rời màn giữa chừng.
+4. **Hồi quy & bàn giao:** `iap.cs OK 347`, L1–L5 P+B `5/5 WIN Đ1`, chạy `uxtour.cs` (`27/27`, xem thẳng `04-before-hard.jpg`, `05-before-boss.jpg`, `18-ball.jpg`, `19-strike.jpg` mới!), khôi phục `blastRush.save.v2`, thoát Play Mode; ghi report `reports/research-20261222-u128-u201.md` (hoặc ngày mới), cập nhật `QUEUE.md` (`U-202` → `done PASS`, `U-128` & `U-201` → `awaiting test`) & `handoff.md`, commit & `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 22:42 (Hoàn tất trọn **`3/3` mã U** đã gộp từ `wt-gemini`: kiểm & sửa nóng **`U-202`** một tên `Safety Net`, toast gọn `164×38 pt` dưới `85%`, thống nhất làm tròn `UI.PctInt` + bắt khớp lerp HUD + chốt hồ sơ duyệt **`U-120a` v3** Wrecking Ball sắt rèn nặng & **`U-120b` v4** thẻ `Rescue Pack $3.99` siêu sạch; `iap.cs OK 347`, `uxtour 27/27`, `0` lỗi Console)
 
 - **`U-202` (bàn giao Claude chấm):** đã refresh Unity (`0` lỗi / `0` warning `Assets/Scripts/`, `0` `.meta` mới), kiểm chứng Play Mode `1080×1920` & `uxtour 1320×2868` (`Quality = 2`), phát hiện và sửa gọn 2 lỗi ngay trong Unity:
