@@ -2220,7 +2220,7 @@ namespace CityBlast
                 {
                     int idx = rowIdx + colIdx;
                     var def = Iap.Coins[idx];
-                    bool highlight = idx == 2 || idx == 5;
+                    bool highlight = idx == 5;   // U-157(2) (Khai 22/12): no "Popular" pack until real sales say so
                     var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
 
                     var cv = UI.Node("cv", card.transform); UI.Stretch(cv, 10f, 10f, 10f, 12f);
@@ -2243,8 +2243,7 @@ namespace CityBlast
                     var pt = UI.Txt("t", buyBtn.transform, Store.Price(def.id), 17, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
                     pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f); FitPrice(pt);
 
-                    if (idx == 2) ShopBadge(card.transform, "Popular");
-                    else if (idx == 5) ShopBadge(card.transform, "Best Value");
+                    if (idx == 5) ShopBadge(card.transform, "Best Value");
                 }
             }
 
