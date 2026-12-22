@@ -2652,3 +2652,21 @@
 6. `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff cho Gemini: L14 đổi bố cục (4 nhà 2 dãy đối xứng, V cao hơn 1 đoạn thân); id/màu giữ, nhờ rà skin thân V đoạn mới (pilaster/cửa sổ tự sinh) và mái N/E.
 - Lượt PREP sau: U-209 (L27 chóp vương miện) hoặc U-212 (L30 thêm toà bên) / U-200 tiếp (L41 WIP).
+
+## 2026-12-23 PREP (158): U-188 sửa sau FAIL `test-20261223-0542` (Gemini chấm `cb0e5b3d`)
+- Đầu lượt: STATE `commit_awaiting_verdict: none`, `last_verdict: FAIL` (lô U-188 + U-206 của Claude; ws-unity trả về `cg-pre-20261223-051334-27824-7524`), `last_good_tag` = `cg-good-20261223-050654-27824-4960` đã nằm trong wt (merge `598fc334`) → không cần gộp. fails.tsv: U-188 1, U-206 1.
+- Lý do FAIL (chỉ U-188; U-206 L12 đạt hết, kể cả SitOnLook + mù 3/3): (1) Ball 1 cú vào đỉnh 1.4 %, 2 cú 2.2–3.0 % (xong-khi "Ball 1 cú vẫn phá rõ"); (2) `m6phys 9:S:W` SLIDE/WRONGSIDE 3/3 (`shoveLog "W flat share 0.11 v 2.5"`: cú đẩy sàn bệ phẳng của web). Bản sửa PhysX của lượt build (`25330f09`: wg 0.35, B z 12.2) đã mất khi ws-unity bị trả về → lấy lại tay trong wt.
+- **Chẩn đoán Ball (đọc code, không chạy):** `Game.Ball` → `Sim.CapsuleHit(dmg 600, rc 1.3, R 2.6, ry 1.3, maxKills 14, pierce)`; ô đỉnh `g7uWgHead` hp 70 × chp 8 = **560** → chỉ ô nằm trong 1.3 m quanh đường vung (f = 1) chết, ra ngoài f < 0.93 là sống → 1–4 ô. Đẩy `Drive 4500` không lay nổi mũ ~100 t, và mũ nửa trước bị nửa sau chặn (khe vuông góc hướng camera). `9:T:W` (1 TNT ở mũ) cho 99.3 % → giết được ô mũ là đủ kéo dây chuyền.
+- **Đổi (`93e9048e`, chỉ levelgen + L09.json, không C#):**
+  1. `g7u.js` `g7uWedge`: `P.wg` (như 25330f09) + `P.chpH` = hệ số hp riêng cho ô mũ (mặc định = chp). `levels.js` U9 W: `wg: 0.35, chpH: 4` → ô mũ **280 hp**: cú Ball giết mọi ô mũ trong ~2 m quanh đường vung (600·f ≥ 280 ⇔ f ≥ 0.47), tối đa 14.
+  2. U9 base W: `shoveAll: 1` (Unity-only như L17/L19/L20/L26/L30) → `Sim.Shove` mode 2 thấy mDeck = cả toà → xoay quanh hàng trụ xa (w ≈ 2.5/hc ≈ 0.15–0.2 rad/s) thay vì đẩy sàn bệ ra khỏi chân tháp. JSON: group W decks 1 → 176 (8 piers).
+  3. Nhà B `z 11 → 12.2` (như 25330f09).
+- Web: đứng yên 0 / 0 / drift 0.024; plan **94.9 %**; 1 TNT 1.2 %; wrong 14.5 %; far 17.9 / farT 17.7; check.js 0 fail. m6gate exit 0. Exporter tái tạo L09.json cũ đúng byte trước khi đổi (cmp). JSON: 239 khối / 518 bond, mũ 40 ô hp 280, lõi 120 ô hp 560.
+### Kế hoạch kiểm (lượt build)
+1. refresh_unity(force) + restart Play (cache JSON). Console 0 lỗi. Không đổi C#.
+2. **Ball (xong-khi):** qua đường người chơi (`Chip("wreck")` + `Tap`) vào mũ ở góc mở màn (như tester: (0.50, 0.77)) và vào điểm reticle: ghi số ô chết, % sau 5 s, ảnh. Đạt: 1 cú phá rõ (mũ thủng/rơi, kỳ vọng ≥ 15–20 % nếu kéo dây chuyền như `9:T`; tối thiểu một mảng mũ rõ). Nếu vẫn < 5 %: hạ `chpH` 4 → 3 (210 hp: giết tới ~2.2 m), xuất lại; nếu mũ thủng nhưng không rơi: ghi, đề xuất cho Lead (không sửa Ball chung — đổi cảm giác booster mọi màn).
+3. **`m6phys` `9:S:W` 3 lượt + `9:T:W`:** đạt = OK(tipped) cả 3 (`shoveLog` phải là `W w … hc … n …`, không còn `flat share`). Nếu vẫn SLIDE: thử `shove` W 2.5 → 4 (w tăng), ghi footSlideAt10.
+4. Hồi quy U-188 (như lượt build 0535): đứng yên 10 s 0 rơi; lời giải (plan) 3 lượt WIN đợt 1 (shoveAll đổi hướng đổ: kiểm tháp vẫn đổ +x lên A); 1 TNT mỗi trụ W (8 trụ) không thắng; chỉ nổ 2 nhà không thắng; 1 TNT ở mũ ghi số (T, chỉ ghi). Mù 3 lượt (moi/thuong/gioi) ≥ 2/3.
+5. Khung Plan 1080×1920 (như cũ x 0.185..0.817, y 0.236..0.875). `python3 -I unity/tools/m6gate.py` exit 0.
+6. Lô này còn U-206 (L12, đã đạt ở `test-0542`, không đổi) và U-207 (L14 v4, `47c17bd8`, kế hoạch kiểm ở PREP 157 bên trên): kiểm theo kế hoạch đó. Nếu U-188 vẫn không đạt Ball sau bước 2 → `git revert 93e9048e 2a9207bd` trong lượt build để U-206/U-207 lên được (ghi rõ trong report), U-188 quay lại PREP.
+- Góp ý tester (không làm lượt này): ở góc mở màn khe 2.2 m nằm chéo, khuất → tháp trông như một khối. Muốn thấy khe ngay thì phải lật nêm (khe dọc hướng nhìn) = đổi kết cấu + lời giải → hỏi Lead/Khai trước.
