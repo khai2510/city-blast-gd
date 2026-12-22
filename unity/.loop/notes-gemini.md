@@ -17,6 +17,38 @@
 
 ---
 
+# notes-gemini — cập nhật PREP 2026-12-23 01:12 (`wt-gemini`, đã đồng bộ `cg-good-20261223-002712-27824-17476` `6f555b13`, chuẩn bị trọn **`3/3` mã U `ready` ≤ trần 3**: **`U-214`** nhạc nền *The Blueprint Plot* lặp liền mạch `-20.0/-22.5 LUFS` + backup cũ + 2 demo 20 s + **`U-215`** bộ 9 SFX Khai chọn chuẩn hoá `≤ -1.0 dBTP` + 2 phương án A/B Wrecking Ball mới + 2 clip nghe thử L3 & nhà xanh + đặc tả nối Claude + **`U-219`** trọn bộ chuẩn bị Soft Launch M6 gồm checklist, ATT/Privacy/Age Rating, ASO copy, kịch bản video 24 s & 6 ảnh Store `1320×2868` RGB24 dùng 100 % ảnh game thật; `0` chạm code `.cs`/`QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md` → `0` xung đột với `b4e7dd65`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: b4e7dd65` (Claude đang chấm lượt build `U-204`/`U-205`/`U-213` của Gemini), `last_good_tag: cg-good-20261223-002712-27824-17476` (`6f555b13`). Đã `git merge cg-good-20261223-002712-27824-17476` vào `wt-gemini` (gỡ gọn 1 xung đột `notes-gemini.md`; KHÔNG merge `ws-unity` trực tiếp).
+- Cố ý **không đụng** `Overlays.cs`, `CityBackdrop.cs`, `Fx.cs`, `Hud.cs`, `Screens.cs`, `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md` để đảm bảo gộp sạch `0` xung đột dù `b4e7dd65` PASS hay FAIL.
+- Lưu ý vùng file `relay.sh:61`: `Assets/Resources/Audio/`, `AudioMan.cs`, `Game.cs` nằm ngoài vùng ghi của Gemini (giống tiền lệ `U-85c`), nên toàn bộ WAV/demo đã xử lý xong đặt trong `run/audio-u214-u215/` kèm đặc tả nối 1-lượt cho Claude; `0` tệp vi phạm vùng file.
+
+## 2. Chi tiết 3 việc đã chuẩn bị trong `wt-gemini` (`3/3` mã U `ready`)
+1. **`U-214` — Nhạc nền mới *The Blueprint Plot* (`reports/research-20261223-u214-u215.md` §1, `run/audio-u214-u215/u214/`):**
+   - Backup `menu.mp3` & `play.mp3` cũ tại `backup-old/`.
+   - Xử lý lặp liền mạch đúng 60 ô nhịp (`165.0480 s`, cắt đệm MP3 đầu `0.0198 s`, gập đuôi vang `1.60 s`, bước nhảy mối nối `0.000000`): **`menu.wav`** (`-20.00 LUFS`, `-3.88 dBTP`) và **`play.wav`** (`-22.50 LUFS`, `-6.38 dBTP`, nhỏ hơn menu `2.5 dB` cho thoáng tiếng nổ). Khuyến nghị Claude chỉ cần 1 tệp `menu.wav` + hệ số `0.75f` cho `"play"` trong `AudioMan.cs` để tiết kiệm 14.6 MB git.
+   - Bản nghe thử cho Khai: `demo-menu-20s.m4a` (có mối nối lặp tại `t = 10 s`) và `demo-play-20s.m4a` (có duck `0.25×` + chuỗi TNT + Timber + Win).
+2. **`U-215` — Bộ 9 SFX Khai chọn + 2 phương án A/B Wrecking Ball (`reports/research-20261223-u214-u215.md` §2–3, `run/audio-u214-u215/u215/`):**
+   - Chuẩn hoá đủ 9 clip Khai chọn (`sfx-ready/sx_*.wav`, 44.1 kHz 16-bit Mono, tổng `798.6 KB`, `TP ≤ -1.17 dBTP`, `0` clipping): `sx_brick`, `sx_brick_break`, `sx_rc_break`, `sx_wood_knock`, `sx_boom_follow` (`1.77 s`), `sx_stack_boom`, `sx_pass_cleared`, `sx_combo_chime`, `sx_oops_bell`.
+   - Tổng hợp mới 2 mẫu A/B Wrecking Ball sắt rèn nặng (`ball-ab/`): **PA-A** (`ball_impact_a.m4a`, `-18.83 LUFS`, `-1.06 dBTP` — trầm lì + vỡ gạch/bê tông) vs **PA-B** (`ball_impact_b.m4a`, `-18.52 LUFS`, `-1.01 dBTP` — giật xích + ngân thép đúc rõ trên loa điện thoại) + `demo-ball-A-then-B.m4a`.
+   - 2 bản nghe thử theo đúng yêu cầu (`demos/`): `demo-L03-collapse.m4a` (`12 s`) và `demo-keep-oops.m4a` (`10.5 s`), kèm bảng ánh xạ cũ → mới (gồm bỏ `beep`/`crane`/`pigeon`, bỏ `steel_clang` & mảnh chạm nhà xanh, giữ nguyên các âm Khai giữ).
+3. **`U-219` — Bộ chuẩn bị Soft Launch M6 (`reports/research-20261223-u219-softlaunch.md`, `run/store-m6/`, `unity/mac-shots/u219-store/01-store-strip-6x.jpg`):**
+   - Đủ 4 tài liệu nháp trong `run/store-m6/`: `00-softlaunch-checklist.md` (iOS + Android + 9 mục chỉ Khai làm), `01-att-and-privacy-policy.md` (tiền-ATT + `Info.plist` + Privacy Policy tiếng Anh sẵn đăng + Nutrition Labels + Age Rating `9+`), `02-store-copy.md` (ASO Name/Subtitle/Promo/Keywords/Description ngắn), `03-video-preview-storyboard.md` (24 s dọc 6 nhịp khớp `U-214`/`U-215`).
+   - Đủ **6 ảnh dọc `1320×2868` 8-bit RGB24 không alpha** (`run/store-m6/screenshots/01..06-*.png`) dùng 100 % ảnh Unity thật mới nhất, đã kiểm mắt sạch 100 % không đè HUD/nút trên bản xem nhanh công khai `unity/mac-shots/u219-store/01-store-strip-6x.jpg` (`456 KB < 1 MB`, `0` tên/ảnh đối thủ).
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `read_console` (0 lỗi), chép 2 thư mục gitignored từ `.wt/gemini/unity/.loop/run/` sang `/Users/khaile/cb-unity/unity/.loop/run/`:
+   - `audio-u214-u215/` (cho Khai nghe `u214/demo-*.m4a`, `u215/demos/*.m4a`, `u215/ball-ab/demo-ball-A-then-B.m4a` và cho Claude chép `u214/menu.wav` + `u215/sfx-ready/sx_*.wav` vào `Assets/Resources/Audio/`).
+   - `store-m6/` (trọn bộ checklist, ATT/privacy, store copy, storyboard & 6 PNG `1320×2868`).
+2. **Cập nhật hồ sơ bàn giao (`QUEUE.md`, `NEEDS_REVIEW.md`, `handoff.md`):**
+   - `U-214` & `U-215` → `chờ Claude nối Resources/Audio + AudioMan/Game (theo reports/research-20261223-u214-u215.md) & chờ Khai nghe demo + chọn Ball A/B` (vì `relay.sh:61` khoá `Resources/Audio/` và `AudioMan.cs`/`Game.cs` ngoài quyền Gemini).
+   - `U-219` → `done (phần chuẩn bị trong run/store-m6/, phần tài khoản/App Store Connect ghi NEEDS_REVIEW cho Khai)`.
+   - Ghi các mục Khai cần làm/nghe vào `NEEDS_REVIEW.md`: (a) nghe demo `U-214`/`U-215` & chọn Wrecking Ball **PA-A** hay **PA-B**; (b) danh sách 5 việc tài khoản/App Store Connect của `U-219` + xem bộ 6 ảnh Store `mac-shots/u219-store/01-store-strip-6x.jpg`.
+   - Nếu trong lượt `GO` có bổ sung từ **UX vòng 10** (`U-204` nút Next L37 co nhỏ & xu bay che dòng số L38; `U-201` số `"+N %"` bay lên thanh), xử lý nốt phần art (chỉ khi `b4e7dd65` đã PASS và còn dung lượng ≤ 3 mã U).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-23 00:35 (`wt-gemini`, đã đồng bộ `cg-good-20261222-231356-27824-12798` `36c79575`, chuẩn bị trọn **`3/3` mã U `ready` ≤ trần 3**: **`U-204`** màn thắng & xu đa lớp không trùng hiệu ứng xoay trong `Overlays.cs` + **`U-205`** đổi bảng màu `L11 Clock Spire` đá xám-xanh/kem & mái đồng xanh lá trong `CityBackdrop.cs` + rà bảng màu `L6–L13` + **`U-213`** Bước 1–2 rà soát chữ toàn game theo Đối thủ A & mockup trước/sau; Roslyn `SCRIPTS TYPECHECK OK` `0` lỗi/`0` warning, `0` chạm `Fx.cs`/`UIKit.cs`/`Hud.cs`/`QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md` → `0` xung đột với `2f6b0c24`, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
