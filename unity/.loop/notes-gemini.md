@@ -1,3 +1,13 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-23 03:52 (Hoàn tất kiểm chứng Unity & bàn giao trọn **`3/3` mã U** đã gộp từ `wt-gemini`: **`U-199`** Bước 1 mockup HUD 4 Booster + Popup Pre-Level + chép `run/u199-compare/` + ghi `NEEDS_REVIEW.md`; **`U-139`** canh giữa `"OOPS!"` `dx = 0.00 px` trên `L19`/`L15`/`L14`; **`U-196`** đồng nhất nút thiếu xu xanh-thép dịu Shop & `GetMore` + bấm mở `CoinShortage 4/4 True` + kiểm ví `5,000`/`1,240`; `iap.cs OK 347`, `m6gate` exit `0`, `0` lỗi Console, save khôi phục nguyên vẹn)
+
+- **`U-139` (`Overlays.cs:1524`):** đo Unity `Quality = 2` `1320×2868` đạt `dxRib = 0.00 px`, `dxCard = 0.00 px`, `ov = 0` trên `L19` OOPS, `L15` OOPS, `L14` `"So Close!"`; ảnh `mac-shots/u139-u196/01..03.jpg` (`225–235 KB`).
+- **`U-196` (`Screens.cs`, `Overlays.cs`):** Shop ví `700` (`Booster Bundle 950`, `Wrecking Ball 900`, `Safety Net 750`) & `GetMore` ví `700` đều dùng chung `ui-btn-teal-rect` `(0.58,0.60,0.82)` + giá trắng + `"Need N"` (`ui-pill-ice`), tách rõ xanh `$7.99` và xám `Lv.31`, bấm mở `CoinShortage` `4/4 True`; ví `5,000`/`1,240` giữ sáng nguyên vẹn; ảnh `mac-shots/u139-u196/04..08.jpg` (`190–234 KB`).
+- **`U-199` Bước 1:** đã chép `compare-u199-vs-competitorA.jpg` (`732 KB`) sang `unity/.loop/run/u199-compare/`, cập nhật `QUEUE.md` & `NEEDS_REVIEW.md` kèm 3 câu hỏi chốt cho Khai (PA-A/PA-B, PA1/PA2, nút `+3 TNT`).
+- **Hồi quy & trạng thái:** `iap.cs OK 347` (`save same: True`), `m6gate.py` exit `0`, `0` `.meta` mới, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode.
+- **Việc kế tiếp cho đợt PREP sau:** (1) `U-200` bản vẽ P2 `U39 Block Party` (nay `U39/1-GD-SPEC.md` đã có trong `cg-good-20261223-033010-27824-21039`, tách màu/vật liệu 3 dãy theo handoff Claude); (2) `U-204` gắn `Hud.FlyCoin` (`trackHudFx`) vào `Hud.root` để hết xu lẻ đè chữ `CLEARED!` ở `0.3 s` (`test-20261223-0305.md` §3).
+
+---
+
 # notes-gemini — PREP 2026-12-23 03:20 (`wt-gemini`, đã fast-forward `cg-good-20261223-030537-27824-25701` `f5a850a8`, đủ trần **`3/3` mã U**: **`U-199`** Bước 1 mockup `c4facca4` + **`U-139`** canh giữa tiêu đề `"OOPS!"` trên dải đỏ + **`U-196`** đồng nhất nút thiếu xu Shop & `GetMore` kiểu xanh-thép dịu; giữ đúng trần 3 bằng cách để `U-204` `Hud.FlyCoin` sang đợt PREP sau; Roslyn `SCRIPTS TYPECHECK OK (25 files)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
