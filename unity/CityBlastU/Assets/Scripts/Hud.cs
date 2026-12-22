@@ -1447,14 +1447,20 @@ namespace CityBlast
         public void FlyCoin(Vector2 screenFrom, RectTransform target, Action onHit)
         {
             if (target == null) { onHit?.Invoke(); return; }
-            var c = UI.Img("fly", UI.root, "ic-coin-gold");
+            bool trackHudFx = root != null && target == coinPill;
+            // U-204 (test-20261223-0305 §3): Parent HUD-bound collapse coins under Hud.root so Hud.Hide(true) hides them cleanly when CLEARED!/OOPS! opens
+            var parentRt = trackHudFx ? root : UI.root;
+            var c = UI.Img("fly", parentRt, "ic-coin-gold");
             c.type = UnityEngine.UI.Image.Type.Simple; c.preserveAspect = true; c.raycastTarget = false;
             c.rectTransform.sizeDelta = new Vector2(30, 30);
-            bool trackHudFx = root != null && target == coinPill;
-            if (trackHudFx) fxLayers.Add(c.gameObject);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, screenFrom, null, out var p0);
+            if (trackHudFx)
+            {
+                c.rectTransform.SetAsLastSibling();
+                fxLayers.Add(c.gameObject);
+            }
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRt, screenFrom, null, out var p0);
             var wTo = target.TransformPoint(target.rect.center);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(UI.root, RectTransformUtility.WorldToScreenPoint(null, wTo), null, out var p1);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRt, RectTransformUtility.WorldToScreenPoint(null, wTo), null, out var p1);
             var mid = (p0 + p1) * 0.5f + new Vector2(UnityEngine.Random.Range(-40f, 40f), 60f);
             var co = UI.Run(FlyRun(c, target, trackHudFx, p0, mid, p1, onHit));
             if (trackHudFx) fxCoros.Add(co);
