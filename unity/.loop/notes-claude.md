@@ -2620,3 +2620,19 @@
 7. `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff cho Gemini: L9 đổi kết cấu (hai nửa, khe 2.2 m), art giữ tên vật liệu nên skin như cũ; nhờ Gemini nhìn khe và nửa sau có đẹp/đủ cửa sổ (mặt -x/-z của nửa sau nay quay ra sau, bệ có cửa kính cả 4 mặt).
 - Lượt PREP sau: U-206 (L12 nhà kiểu chùa) hoặc U-200 tiếp (L41 WIP).
+
+## 2026-12-23 PREP (156): U-206 L12 nhà phụ kiểu chùa (Khai 22/12 22h, ngoại lệ khoá L1–36)
+- Đầu lượt: STATE `commit_awaiting_verdict: none` → gộp `last_good_tag` `cg-good-20261223-041807-27824-2399` (xung đột QUEUE: U-188 giữ bản wt, U-204 lấy bản tag có "UX vòng 11", bỏ dòng U-199 "proposed" trùng) → `4e0750f9`.
+- U-188 (L9 hai nửa, `2a9207bd`) vẫn chờ build; chọn U-206 (QUEUE: sau U-188).
+- **Đổi (`e6f93392`):** `g7u.js` `g7uBrickHouse` thêm `P.pg` (chỉ trang trí, bảng màu như K12 của chùa): mỗi trụ bọc hộp sơn đỏ `0x9A2E24` + đế đá + khối đấu gỗ; tường: khung + cửa song gỗ (tầng trệt mặt z+ là cửa tối, còn lại cửa sổ gỗ), dầm đầu tường, bậu đá; giữa 2 tầng: mái váy cong (`roofC` ov 0.9) + lan can; trên đỉnh: mái cong dưới (ov 1.2) + gác lửng trát kem cột đỏ + mái cong trên + bờ nóc, hai đầu hất lên, chóp vàng. `gable(..., bare)` mới: chỉ khối, không mặt ngói. 4 tấm mái gable mỗi nhà giữ nguyên kích thước/khối lượng/tầng, chỉ đổi key `g7uShin` → `g7uShinPg` (= g7uShin + `hide:true`). `levels.js` L12: H, B `pg: 1`; B thêm `tw` kem (màu tường).
+- Đối chiếu JSON cũ/mới: 93 khối, 204 bond, links giống hệt; 0 khác ngoài `kd`/`key` (8 tấm mái H/B); materials: `g7uShin` → `g7uShinPg` chỉ khác `hide`. Decor 793 → 1331 mảnh. Web: đứng yên 0, plan 95.9 %. Ảnh web `unity/mac-shots/u206/web-L12-after.png`.
+- **Lưu ý:** L12 nằm trong khoá L1–36 (Khai đang sửa ở cb-khai): khi Khai chép JSON về, L12.json đè nhau → báo Khai trong handoff/NEEDS_REVIEW (chỉ khác decor + key mái).
+### Kế hoạch kiểm (lượt build)
+1. refresh_unity(force) + restart Play (level JSON cache). Console 0 lỗi. Không đổi C#.
+2. Ảnh L12 trước/sau ở góc Plan mở màn (Phone 1080×1920 + quality iPhone 1320×2868); ảnh "trước" lấy `uxtour/` hoặc `mac-shots/` cũ có L12. Xem: 8 tấm mái ẩn thật (Sim.cs `def.hide → mr.enabled = false`), không còn bậc mái gable lộ ra dưới mái cong; skin Unity `CityBackdrop.cs` nhánh `isTieredPagoda`: tường `bkw` H/B đang `tx-brick` — nếu nhìn ra gạch mà không phải trát kem thì ghi cho Gemini (art), KHÔNG sửa CityBackdrop.
+3. Kiểm nhanh: đứng yên 10 s 0 khối chết/rơi; không mảnh decor lơ lửng (mái váy, lan can, gác lửng theo khối chủ). Lời giải (plan) 3 lượt (luật 10–3–1: decor-only nhưng mái đổi key) thắng; chơi mù 3 lượt vẫn thắng (xong-khi U-206).
+4. Đặt TNT lên mái H/B (khối ẩn): TNT phải nằm trên mặt mái cong nhìn thấy (`SitOnLook` U-110), không lơ lửng. Mảnh vỡ mái (Debris.cs, hide → lấy màu decor) không trắng/xám lạ.
+5. occ45 (check.js, chỉ ghi): web 6/8 như trước; xác nhận trụ bài học P x+ giữa / z+ giữa vẫn nhìn thấy (mái H/B nay chìa 1.2 m).
+6. `python3 -I unity/tools/m6gate.py` exit 0.
+- Handoff cho Gemini: L12 H/B nay kiểu chùa (decor), nhờ rà skin: tường H/B trát kem thay gạch, mái decor đỏ đồng bộ chùa giữa (nhánh `g7uShin` của L12 trong CityBackdrop nay không còn khớp vì khối mái ẩn).
+- Lượt PREP sau: U-207 (L14 Dome Opera) hoặc U-200 tiếp (L41 WIP).
