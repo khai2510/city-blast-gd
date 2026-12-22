@@ -796,3 +796,4 @@
 2026-12-22 21:49 | gemini | U-193+U-187 | done | unity: [U-193+U-187] art: cập nhật QUEUE, handoff, notes và uxtour 27/27 mới
 2026-12-22 22:00 | claude | U-193+U-187 | done | test 2d5223f8 PASS: vòm Net L19/L28/L33 đúng chỗ, bật/tắt/đợt 2 sạch, 0 OOPS; khung L1–5/L20/L33 trong ngưỡng; compile + shader sạch; MCP cuối lượt ok
 2026-12-22 21:56 | claude | cg-good-20261222-214951-27824-8470 | pass | chấm PASS (unity/.loop/reports/test-20261222-2149.md)
+2026-12-22 22:15 | claude | U-173+U-161 | done | kiểm sau gộp PREP 144–145: iap OK 347, Mega 2 dòng món, AREA COMPLETE ok; Ball PA1 L9 100 %, L14 5.2 %, L20 2.5 % 0 OOPS (U-161b proposed); MCP cuối lượt ok
