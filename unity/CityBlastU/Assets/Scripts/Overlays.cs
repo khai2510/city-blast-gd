@@ -107,8 +107,8 @@ namespace CityBlast
                 float flyDelay = 0.06f + i * 0.048f;
                 var ctrl = toTopRightWallet
                     ? new Vector2(
-                        Mathf.Max(pilePos.x, p1.x) + UnityEngine.Random.Range(14f, 64f),
-                        Mathf.Lerp(pilePos.y, p1.y, 0.36f) + UnityEngine.Random.Range(-22f, 22f))
+                        Mathf.Max(pilePos.x, p1.x) + UnityEngine.Random.Range(36f, 76f),
+                        Mathf.Lerp(pilePos.y, p1.y, 0.24f) + UnityEngine.Random.Range(-18f, 14f))
                     : (pilePos + p1) * 0.5f + new Vector2(
                         (fan >= 0f ? 1f : -1f) * UnityEngine.Random.Range(36f, 78f),
                         UnityEngine.Random.Range(48f, 96f));

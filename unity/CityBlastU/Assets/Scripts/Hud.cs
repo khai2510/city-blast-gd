@@ -671,7 +671,7 @@ namespace CityBlast
             pop.font = UI.bodyBold;
             pop.raycastTarget = false;
             var prt = pop.rectTransform;
-            UI.Place(prt, new Vector2(0.5f, 0.5f), new Vector2(0f, Save.D.rm ? -30f : -46f), new Vector2(96f, 28f));
+            UI.Place(prt, new Vector2(0.5f, 0.5f), new Vector2(0f, Save.D.rm ? -30f : -48f), new Vector2(96f, 28f));
             fxLayers.Add(pop.gameObject);
             var co = UI.Run(BoosterPctPopRun(pop, prt));
             if (co != null) fxCoros.Add(co);
@@ -691,11 +691,11 @@ namespace CityBlast
                 {
                     if (pop == null || prt == null) return;
                     float rise = UI.OutCubic(x);
-                    prt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-46f, 2f, rise));
+                    prt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-48f, -18f, rise));
                     float sc = x < 0.22f ? Mathf.Lerp(0.70f, 1.18f, UI.OutCubic(x / 0.22f))
                                          : Mathf.Lerp(1.18f, 0.92f, (x - 0.22f) / 0.78f);
                     prt.localScale = Vector3.one * sc;
-                    float a = x < 0.68f ? 1f : Mathf.Clamp01(1f - (x - 0.68f) / 0.32f);
+                    float a = x < 0.60f ? 1f : Mathf.Clamp01(1f - (x - 0.60f) / 0.40f);
                     pop.color = new Color(baseCol.r, baseCol.g, baseCol.b, a);
                 });
             }

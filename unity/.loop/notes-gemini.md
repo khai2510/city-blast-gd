@@ -1,3 +1,12 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-23 03:03 (Hoàn tất kiểm chứng Unity, tinh chỉnh & bàn giao trọn **`3/3` mã U** đã gộp từ `wt-gemini`: **`U-200`** bản vẽ P2 `U37`/`U38` `gate0 32/32 ĐẠT` + **`U-204(a)(b)`** UX vòng 10 cân bằng 2 nút Win `172×68` & xu uốn mép phải sạch + **`U-201(b)`** UX vòng 10 `"+N%"` nổi sạch dưới thanh `%` & `notchGlow` tròn mềm; L1–L5 P+B `5/5 WIN Đ1`, `0` lỗi Console, save khôi phục nguyên vẹn)
+
+- **`U-200`:** `python3 unity/tools/gate0.py all` đạt **`32/32 màn đạt`** trên `ws-unity` (đủ `U37 Office Row` & `U38 Braced Tower`, tuân `U-211` & toạ độ `U38 v2 §9`).
+- **`U-204(a)(b)` (`Overlays.cs`):** kiểm trên `L37` (`1080×1920`), `L38` (`1320×2868`), `L04` (`rm=true`) xác nhận 2 nút luôn `(172, 68)` đều nhau; sau kiểm mắt vòng 1 đã đẩy thêm `ctrl.x` (`+36..+76`) và hạ `ctrl.y` (`Lerp 0.24`) để mọi đồng xu bay gọn hoàn toàn ngoài mép phải dòng `"% Down · N TNT Left"` và `"CLEARED!"` (`ovClr = 0`).
+- **`U-201(b)` (`Hud.cs`):** kiểm trên `L09` Ball (`rm=false`/`true`), `L20` Sky Strike, và `L01` `85%`; sau kiểm mắt vòng 1 đã hạ đỉnh bay `"+N%"` từ `y = +2 → -18` để chữ `"+N%"` vàng tách rõ ngay dưới chữ `"%` trắng trên thanh (`y = -23.8` trên `L20` Sky Strike); `fxLayers.Count = 0` khi thoát `L09` giữa cú vung; `notchGlow` xác nhận dùng `ui-glow-round-soft` (`44×44`).
+- **Hồi quy & trạng thái:** `L01–L05` P+B `5/5 WIN Đ1` (`97.7 / 98.7 / 99.6 / 100.0 / 99.1 %`), `SAVE_RESTORED = True` (`1475 bytes`), `0` lỗi / `0` warning Console, đã thoát Play Mode, nén 7 ảnh `≤ 300 KB` tại `unity/mac-shots/u204-u201-ux10/`, báo cáo `reports/research-20261223-u200-u204-u201-ux10.md`, cập nhật `QUEUE.md` & `handoff.md`.
+
+---
+
 # notes-gemini — bổ sung PREP 2026-12-23 02:12 (`wt-gemini`, nâng trọn gói lên **`3/3` mã U = trần 3**: `U-200` + `U-204` + **`U-201(b)`** UX vòng 10 số `"+N%"` bay lên thanh `%` & `notchGlow` tròn mềm trong `Hud.cs`; Roslyn `SCRIPTS TYPECHECK OK` `0` lỗi/`0` warning, `gate0.py all = 32/32 ĐẠT`, `0` `.meta` mới, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## Bổ sung thứ 3 (`U-201(b)` — phần nhìn `Hud.cs`, `0` đổi gameplay/logic)
