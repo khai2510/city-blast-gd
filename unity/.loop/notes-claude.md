@@ -2523,3 +2523,17 @@
 3. Bảng S/T 36 màn cho QUEUE "chạy trên L1–36 ra bảng hiện trạng": chạy `1:S … 36:S` (≈ 12 s/màn) và `1:T … 36:T`; ghi vào report, không sửa màn.
 4. Nếu Unity build lỗi vì `m6phys.cs`: không thể (ngoài Assets).
 - Lượt PREP sau: L39 (build web, check/spread, xuất JSON, phiếu), rồi U-217.
+
+## 2026-12-23 PREP (150): U-200 L38 Braced Tower v2 (web dựng lại + JSON xuất, chưa vào Unity)
+- Gộp `cg-good-20261223-002712-27824-17476` (STATE `commit_awaiting_verdict: none`; xung đột chỉ ở notes này, giữ cả hai phần). Việc chọn: U-200 (QUEUE: "PREP sau dựng lại L38 … trước khi làm L39"); U-216 phần offline đã xong ở PREP 149.
+- **Đổi (`fcd6bb09`):** `g7u.js` thêm `groundWall` + cờ `P.gwall` cho `g7uPilotis` (tường/kính cửa hàng TRANG TRÍ trên cột, vật lý không đổi); `levels.js` U38: K khe 6 → 11.5 m khỏi dải đổ của T, cả cảnh dời (+2, +4.5) (T (−7, 7.5), H (7.5, 7.5), K (5, −12), pad r 18), `ftnt` 8 → 11, H/K `gwall`, ftip/dud ≤ 6 từ; `L38.json` xuất lại (76 khối, 140 bond, 817 decor; meta giữ nguyên guid). Phiếu `levels-gd/U38/1-GD-SPEC.md` §9.
+- Web: đứng yên 0; lời giải 98.2; spread 20 TB 98.0 min 86.8; trụ ×4 = 72.1 (K đứng → không thắng đợt 1); thép 10 = 0, 11 = 61.7 (−x); mù web moi 0/4, thuong 4/4 (26 TNT), gioi 4/4 (22). m6gate L38 sạch.
+### Kế hoạch kiểm U-200/L38 v2 (lượt build)
+1. refresh_unity(force) + restart Play (level cache). Console sạch. L38 mở được.
+2. Đứng yên 10 s: 0 bond gãy (K/H tường chỉ là decor: không đổi vật lý).
+3. Lời giải (4 trụ + 2 + 2 K:x+) ≥ 10 lượt: ≥ 9/10 thắng, TB ≥ 88. `play.cs` mode `C4` (chồng ×4 ở trụ, không K): **không được thắng đợt 1** — T + H ~72 %, K phải còn đứng (bản cũ K bị quét). Nếu K vẫn đổ do mảnh văng → ghi khoảng cách, đề xuất K z thêm −2 (farT sẽ vượt 17.7 → phải thu T hs).
+4. `K8` (8 TNT khung thép): T không đổ (ftnt 11). `K11`: T đổ −x, không thắng.
+5. Khung Plan Phone 1080×1920: cảnh đã dời (+2, +4.5) web = Unity (+2, −4.5); ghi x/y min–max, ngưỡng 0.05–0.95 / 0.10–0.90. Ảnh Plan: tầng trệt H/K phải đọc là tường + kính, không còn 4 chân.
+6. Chơi mù 10 lượt 3 vai (TESTER.md): đích Khó 3–5/10. Nếu vẫn ≥ 9/10 (moi nhỏ giọt): ghi số, KHÔNG bớt bom; hướng tiếp: K pierTnt 2 → 3 (phiếu §8).
+7. `python3 -I unity/tools/m6gate.py` → L38 không cột trần.
+- Lượt PREP sau: L39 Block Party (build web, check/spread, xuất JSON, phiếu U39), rồi U-217.
