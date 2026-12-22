@@ -41,6 +41,49 @@
   - **`L08 Star Fort` (`10/10` đóng đo):** **`9/10` WIN** (`moi 3/4`, `thuong 3/3`, `gioi 3/3`; `gioi` dư `6–14/22` TNT, `0` lỗi) — **ĐẠT sạch `TESTER.md` §5**; đã ghi `NEEDS_REVIEW.md` bổ sung cho `U-98` rằng chơi thật thắng `9/10` (trái hẳn bot mù `0/10`), không cần hạ HP `L08`.
   - Hồ sơ: `unity/.loop/metrics/runs.csv` (+21 dòng), `unity/.loop/reports/u141-20261222-L06-L07-L08.md`, cập nhật `QUEUE.md` (`U-180`, `U-181`, `U-141`) và `NEEDS_REVIEW.md`.
 - **Đợt 4 kế tiếp của `U-141` (`~19–21` lượt):** `L09` (`+7`: `4 moi / 3 gioi`) + `L15` (`+7`: `4 moi / 3 gioi`) + `L01` (`+4`: `2 moi / 2 gioi`) + `L02` (`+1`). Nếu Khai/Lead duyệt việc art `ready` mới (`U-174`, `U-158`, `U-159`, `U-119`, `U-151`…) thì ưu tiên triển khai việc art trước.
+# notes-gemini — cập nhật PREP 2026-12-22 09:30 (`wt-gemini`, khóa sổ chính xác **`U-141` Đợt 6 cuối (`12` lượt `+1 moi`)** để khép trọn `30/30` màn `L01–L30`, chờ Claude chấm `U-183` `5b7f257c`, `0` Unity MCP, `0` merge `ws-unity`, `0` đọc `L.sol`/spec, `0` sửa code/asset/`QUEUE.md`/`handoff.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: 5b7f257c` (`U-183` vừa build xong `09:25`, Claude đang chấm `fd0b9403`), `last_good_tag: cg-good-20261222-045704-27824-13902` (`1c0e8a22`, đã có sẵn trong `wt-gemini`). Theo luật 18/12: **KHÔNG merge `ws-unity`** khi `commit_awaiting_verdict != none`.
+- Ghi nhận lịch sử `U-183`: lần chấm trước `test-20261222-0832.md` dừng ở `(đang chấm)` nên tự FAIL (`fails.tsv`: `U-183 = 1 < 5`), nên **giữ nguyên `cb1cda49`** trong `wt-gemini` (đã là tổ tiên của `5b7f257c`).
+- Hàng đợi `QUEUE.md` hiện **không còn việc art `ready`** nào khác (`U-183` đang `awaiting test`; `U-174`, `U-158`, `U-159`, `U-119`, `U-151`, `U-145` đang `proposed — cần Khai`; `U-86`/`U-131a` đang `blocked — CHỜ KHAI MỞ iPHONE`); ngày `2026-12-22` đã đủ trần **`2/2` bản R&D** (`research-20261222-0105.md` + `research-20261222-0300.md`).
+- Việc `ready` duy nhất còn mở của Gemini là **`U-141` Đợt 6 cuối (`12` lượt chơi mù)** — khép tròn **`30/30` màn `L01–L30`**!
+
+## 2. Sổ đối soát `metrics/runs.csv` xác minh sau Đợt 5 (`18/30` đã đóng, đúng `12` lượt nữa là xong `U-141`)
+- **Đã đóng `18/30` màn (`≥ 10` lượt, KHÔNG chơi lại theo `TESTER.md` §2/§4):**
+  - `L01` `9/10` (`m 1/2, t 6/6, g 2/2`, `0` OOPS) · `L02` `9/10` (`m 2/2, t 7/7, g 0/1`, `0` OOPS) · `L03` `10/10` (`m 2/2, t 6/6, g 2/2`) · `L04` `10/10` (`m 2/2, t 6/6, g 2/2`) · `L05` `10/10` (`m 2/2, t 6/6, g 2/2`) — **L1–L5 đạt `9–10/10` (`≥ 9/10` §5)**.
+  - `L06` `9/10` (`m 3/4, t 3/3, g 3/3`) · `L07` `9/10` (`m 3/4, t 3/3, g 3/3`) · `L08` `9/10` (`m 3/4, t 3/3, g 3/3`) · `L09` `10/10` (`m 4/4, t 3/3, g 3/3`) · `L10` `8/10` (`m 4/4, t 2/3, g 2/3`, ghi chú UX kẹt `%` ở `moi #2`).
+  - `L11` `9/10` (`m 4/4, t 2/3, g 3/3`) · `L12` `10/10` (`m 2/2, t 6/6, g 2/2`) · `L13` `10/10` (`m 2/2, t 6/6, g 2/2`).
+  - `L14` `v3` (`37f33f6e`/`afc73d0c`): `3/10` (`m 0/4, t 2/3, g 1/3`, tổng lịch sử `8/19`, Hard — đã ghi `NEEDS_REVIEW.md`).
+  - `L15` `5/10` (`m 2/4, t 3/3, g 0/3`, `7` OOPS — **CHẠM §5: `gioi 0/3 < moi 2/4`**, đã ghi `NEEDS_REVIEW.md`).
+  - `L20` `8/12` (`m 2/4, t 2/4, g 4/4`, `3` OOPS, Boss — ĐẠT).
+  - `L28` `3/10` (`m 0/4, t 2/3, g 1/3`, `8` OOPS — **CHẠM §5: `gioi < thuong` & OOPS dội ngược**, đã ghi `NEEDS_REVIEW.md`).
+  - `L30` `6/10` (`m 2/4, t 1/3, g 3/3`, `4` OOPS, Boss — ĐẠT).
+- **Còn đúng `12/30` màn cho Đợt 6 cuối (mỗi màn đang ở đúng `9/10 = 3 moi / 3 thuong / 3 gioi` → chạy đúng `+1 moi` mỗi màn để chốt chuẩn `4/3/3 = 10/10`, tuyệt đối giữ mù 100 % không đọc `L.sol`/spec):**
+  1. `L16` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`) → `+1 moi`
+  2. `L17` (hiện `4/9`: `m 0/3, t 2/3, g 2/3`, `5` OOPS — *theo dõi §5 nếu `moi` về `0/4`*) → `+1 moi`
+  3. `L18` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`, Hard) → `+1 moi`
+  4. `L19` (hiện `6/9`: `m 3/3, t 2/3, g 1/3`, `1` OOPS — *theo dõi §5: `gioi 1/3 < moi`*) → `+1 moi`
+  5. `L21` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`) → `+1 moi`
+  6. `L22` (hiện `6/9`: `m 0/3, t 3/3, g 3/3` — *theo dõi §5 nếu `moi` về `0/4`*) → `+1 moi`
+  7. `L23` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`) → `+1 moi`
+  8. `L24` (hiện `5/9`: `m 2/3, t 3/3, g 0/3`, Hard — *chắc chắn chạm §5: `gioi 0/3 < moi`*) → `+1 moi`
+  9. `L25` (hiện `9/9`: `m 3/3, t 3/3, g 3/3`) → `+1 moi`
+  10. `L26` (hiện `2/9`: `m 0/3, t 0/3, g 2/3`, `6` OOPS — *theo dõi §5 nếu `moi` về `0/4` & OOPS*) → `+1 moi`
+  11. `L27` (hiện `7/9`: `m 1/3, t 3/3, g 3/3`) → `+1 moi`
+  12. `L29` (hiện `8/9`: `m 2/3, t 3/3, g 3/3`) → `+1 moi`
+
+## 3. Kế hoạch xử lý ở lượt `GO` kế tiếp
+1. **Nếu Claude chấm `5b7f257c` (`U-183`) FAIL:** đọc kỹ báo cáo test của Claude, sửa đúng nguyên nhân trong vùng art (`CityBackdrop.cs`/`Hud.cs`/`UIKit.cs`), kiểm chứng lại trong Unity & nộp lại.
+2. **Nếu Claude chấm `5b7f257c` (`U-183`) PASS:**
+   - Nếu Khai/Lead vừa duyệt việc art `ready` mới → làm việc art trước.
+   - Nếu không → chạy trọn **`U-141` Đợt 6 cuối (`12` lượt `+1 moi`: `L16–L19, L21–L27, L29`)** trên Unity (`Phone 1080×1920`, `Quality = 2`, giữ mù tuyệt đối, sao lưu/khôi phục `blastRush.save.v2`, `0` sửa code/asset/scene):
+     - Ghi `+12` dòng vào `unity/.loop/metrics/runs.csv`.
+     - Xuất báo cáo tổng kết trọn bộ `30/30` màn `unity/.loop/reports/u141-20261222-final-L01-L30.md` (bảng thắng theo từng vai `moi / thuong / gioi` cả `30` màn + danh sách đầy đủ màn chạm `TESTER.md` §5: dự kiến `L15, L17?, L19, L22?, L24, L26?, L28`).
+     - Cập nhật `QUEUE.md` (`U-141` → `done 30/30`) & `NEEDS_REVIEW.md`, thoát Play Mode, commit `git add <file cụ thể>`, chạy `bash unity/.loop/relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-22 08:10 (`wt-gemini`, đã chuẩn bị trọn bộ **`U-183`** UX vòng 6: dấu nhận diện nhà xanh suốt pha đặt TNT + sửa toast không đè thanh %, Roslyn `TYPECHECK OK`, `0` Unity MCP, `0` chạm `Game.cs`/`Sim.cs`/`QUEUE.md`/`handoff.md`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
