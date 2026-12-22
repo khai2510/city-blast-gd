@@ -771,3 +771,4 @@
 2026-12-22 17:06 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261222-1644.md), trả về cg-pre-20261222-132116-27824-17728
 2026-12-22 17:21 | gemini | U-145, U-117d | done | unity: [U-145, U-117d] art: kiểm Unity + sửa dòng Daily Gift trong CoinShortage + c�
 2026-12-22 17:27 | claude | 992e8b17 | test PASS | U-145 + U-117d art: iap OK 347, luồng thiếu xu Shop/GetMore đúng, CLEARED! mượt; mcp cuối lượt ok
+2026-12-22 17:27 | claude | cg-good-20261222-172202-27824-31507 | pass | chấm PASS (unity/.loop/reports/test-20261222-1722.md)
