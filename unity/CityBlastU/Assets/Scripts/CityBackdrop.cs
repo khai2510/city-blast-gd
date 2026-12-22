@@ -1124,7 +1124,7 @@ namespace CityBlast
             float vRoad = curLotR + 6.8f;
             float vRoadSide = Mathf.Max(curLotR + 12.5f, 27.0f);
             float roadW = 7.2f;
-            float roadLen = 360f;
+            float roadLen = Mathf.Max(360f, skyR * 2f + 16f);
             float roadHalf = roadW * 0.5f;
             Quaternion roadRot = Quaternion.LookRotation(fwd, Vector3.up);
             var roadNetMesh = BuildRoadNetworkMesh(right, fwd, vRoad, vRoadSide, roadW, roadLen, 8.75f);
@@ -1385,8 +1385,10 @@ namespace CityBlast
                         EmitProp("lamp", lp, 1.12f, false, false);
                 }
 
-                // 2 vehicles on each side/rear avenue (placed clear of intersections & central camera sightline)
-                float carU = Mathf.Clamp(vRoadSide * 0.56f, 12f, vRoadSide - 8.5f);
+                // 2 vehicles on each side/rear avenue (placed clear of intersections & q0 opening viewport edges)
+                float carU = sec == 1
+                    ? (vRoadSide + 11.5f)
+                    : Mathf.Clamp(vRoadSide * 0.56f, 12f, vRoadSide - 8.5f);
                 EmitProp(sec % 2 == 0 ? "taxi" : "van", ToSec(-carU, vRoadSide - 1.7f), 1.02f, sec != 1, false);
                 EmitProp(sec % 2 == 0 ? "van" : "taxi", ToSec( carU, vRoadSide + 1.7f), 1.02f, sec == 1, false);
 
@@ -1933,7 +1935,6 @@ namespace CityBlast
             Vector3[] secRs = { -fwd, -right,  fwd };
             Vector3[] secFs = { right, -fwd, -right };
             float vTreesSide = vRoadSide + roadW * 0.5f + 5.5f;
-            float sideInnerU = Mathf.Max(17.0f, lotR * 0.85f);
             int[] secArch1 = { 3, 0, 1, 5, 2 };
             int[] secArch2 = { 2, 4, 0, 1, 5, 3 };
             int[] secArch3 = { 4, 2, 1, 0, 5, 4 };
@@ -1960,28 +1961,29 @@ namespace CityBlast
                     return true;
                 }
 
-                // Side Row 1 (flanking streetfront outside central camera corridor)
+                // Side Row 1 (flanking streetfront outside the foreground camera pocket, matching +fwd Row 1 so no roofs intrude into bottom foreground)
                 float sv1 = vTreesSide + 13.5f;
-                for (int side = -1; side <= 1; side += 2)
+                float[] sRow1Us = { -(vRoadSide + 25.5f), -(vRoadSide + 12.0f), (vRoadSide + 12.0f), (vRoadSide + 25.5f) };
+                for (int k = 0; k < sRow1Us.Length; k++)
                 {
-                    for (int k = 0; k < 3; k++)
-                    {
-                        float su = side * (sideInnerU + k * 14.5f + nextF(-1.2f, 1.4f));
-                        float sv = sv1 + nextF(-1.5f, 3.8f);
-                        float hw = nextF(7.0f, 9.2f), hh = nextF(5.8f, 8.4f), hd = nextF(6.0f, 7.6f);
-                        if (CanPlaceSideHouse(su, sv, hw, hd, out Vector3 wp))
-                            EmitHouse(wp, sRot, hw, hh, hd, baseIdx + k + (side > 0 ? 3 : 0), secArch1[(k + sec) % secArch1.Length], true);
-                    }
+                    float su = sRow1Us[k] + nextF(-1.1f, 1.1f);
+                    float sv = sv1 + nextF(-1.5f, 3.8f);
+                    float hw = nextF(7.0f, 9.2f), hh = nextF(5.8f, 8.4f), hd = nextF(6.0f, 7.4f);
+                    if (CanPlaceSideHouse(su, sv, hw, hd, out Vector3 wp))
+                        EmitHouse(wp, sRot, hw, hh, hd, baseIdx + k, secArch1[(k + sec) % secArch1.Length], true);
                 }
 
-                // Side Row 2 (midground blocks outside central camera corridor)
+                // Side Row 2 (midground blocks across center + outer flanking blocks)
                 float sv2 = vTreesSide + 34.5f;
-                float[] sRow2Us = { -54f, -38f, -22f, 22f, 38f, 54f };
+                float[] sRow2Us = { -66f, -52f, -39f, -11.5f, 11.5f, 39f, 52f, 66f };
                 for (int k = 0; k < sRow2Us.Length; k++)
                 {
-                    float su = sRow2Us[k] + nextF(-1.6f, 1.6f);
+                    float su = sRow2Us[k] + nextF(-1.5f, 1.5f);
                     float sv = sv2 + nextF(-2.4f, 4.6f);
-                    float hw = nextF(7.8f, 10.4f), hh = nextF(7.2f, 10.6f), hd = nextF(6.4f, 8.0f);
+                    bool centerSpan = Mathf.Abs(su) < 18f;
+                    float hw = centerSpan ? nextF(7.4f, 9.2f) : nextF(7.8f, 10.4f);
+                    float hh = centerSpan ? nextF(6.8f, 9.0f) : nextF(7.2f, 10.6f);
+                    float hd = nextF(6.4f, 8.0f);
                     if (CanPlaceSideHouse(su, sv, hw, hd, out Vector3 wp))
                         EmitHouse(wp, sRot, hw, hh, hd, baseIdx + 6 + k, secArch2[(k + sec) % secArch2.Length], true);
                 }
