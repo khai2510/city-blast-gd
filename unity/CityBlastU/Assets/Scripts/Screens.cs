@@ -686,23 +686,32 @@ namespace CityBlast
 
             // ---------------- SIDE RAIL BUTTONS (Removed duplicate TASKS / fake permanent red dot! Dynamic dot ONLY on unclaimed DAILY!) ----------------
             var chestSideGo = HomeSideSquare(col, "Chest", null, new Vector2(0, 0.60f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: OnChestTap, out _);
-            // U-196(1): Soft gold glow behind Chest icon when 4/5 (1 level left to open) + compact 5-dot progress pill right under button
+            // U-196(1): Fit 5-dot progress pill cleanly INSIDE the Chest button (+4 pt height = 72x76, >= 9.8 pt clear above No Ads even on 16:9 1080x1920!)
+            ((RectTransform)chestSideGo.transform).sizeDelta = new Vector2(72f, 76f);
+            if (chestSideGo.transform.Find("t") is RectTransform chLblRt)
+            {
+                var chLbl = chLblRt.GetComponent<UnityEngine.UI.Text>();
+                if (chLbl != null) chLbl.fontSize = 11;
+                var chOl = chLblRt.GetComponent<CartoonOutline>();
+                if (chOl != null) { chOl.thickness = 2.6f; chOl.shadowDrop = 1.2f; }
+                UI.Place(chLblRt, new Vector2(0.5f, 0f), new Vector2(0f, 19f), new Vector2(70f, 15f), new Vector2(0.5f, 0f));
+            }
             homeChestGlowImg = UI.Img("chestGlow4", chestSideGo.transform, "chest-steel-glow", new Color(1f, 0.90f, 0.36f, 0.85f));
             homeChestGlowImg.type = UnityEngine.UI.Image.Type.Simple; homeChestGlowImg.preserveAspect = true; homeChestGlowImg.raycastTarget = false;
-            UI.Place(homeChestGlowImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(58f, 58f), new Vector2(0.5f, 1f));
+            UI.Place(homeChestGlowImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -1f), new Vector2(54f, 54f), new Vector2(0.5f, 1f));
             homeChestGlowImg.gameObject.SetActive(false);
 
-            homeChestView = SteelChestView.Create(chestSideGo.transform, 46f);
-            UI.Place(homeChestView.root, new Vector2(0.5f, 1f), new Vector2(0, -3), new Vector2(46, 46), new Vector2(0.5f, 1f));
+            homeChestView = SteelChestView.Create(chestSideGo.transform, 40f);
+            UI.Place(homeChestView.root, new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(40f, 40f), new Vector2(0.5f, 1f));
             homeChestView.SetState(Save.D.level % Economy.ChestEvery, Economy.ChestEvery);
 
             homeChestPillImg = UI.Img("chestProgPill", chestSideGo.transform, "ui-pill-hud-dark");
             homeChestPillImg.raycastTarget = false;
-            UI.Place(homeChestPillImg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, -3f), new Vector2(74f, 18f), new Vector2(0.5f, 1f));
+            UI.Place(homeChestPillImg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(64f, 13f), new Vector2(0.5f, 0f));
             var cDotRow = UI.Node("dots", homeChestPillImg.transform);
-            UI.Stretch(cDotRow, 6f, 1f, 6f, 1f);
+            UI.Stretch(cDotRow, 4f, 1f, 4f, 1f);
             var cDotHlg = cDotRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            cDotHlg.spacing = 4f; cDotHlg.childAlignment = TextAnchor.MiddleCenter;
+            cDotHlg.spacing = 3.5f; cDotHlg.childAlignment = TextAnchor.MiddleCenter;
             cDotHlg.childControlWidth = false; cDotHlg.childControlHeight = false;
             cDotHlg.childForceExpandWidth = false; cDotHlg.childForceExpandHeight = false;
             var dotSpr = GetHomeDotSprite();
@@ -712,7 +721,7 @@ namespace CityBlast
                 var dGo = new GameObject("d" + di, typeof(RectTransform), typeof(UnityEngine.UI.Image));
                 dGo.transform.SetParent(cDotRow, false);
                 var dRt = (RectTransform)dGo.transform;
-                dRt.sizeDelta = new Vector2(9f, 9f);
+                dRt.sizeDelta = new Vector2(8f, 8f);
                 var dImg = dGo.GetComponent<UnityEngine.UI.Image>();
                 dImg.sprite = dotSpr;
                 dImg.raycastTarget = false;

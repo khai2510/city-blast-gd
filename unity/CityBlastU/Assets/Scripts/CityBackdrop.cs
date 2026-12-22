@@ -287,6 +287,7 @@ namespace CityBlast
             LastTier3Count = 0;
             ClearSafetyNetMeshes();
             ClearKeepZoneVisuals();
+            ClearLevelRoofVisuals();
             blockMatByData.Clear();
             blockFragSpec.Clear();
             instancedDecorColor.Clear();
@@ -5565,20 +5566,22 @@ namespace CityBlast
             rt.localPosition = localPos;
 
             float hx = size.x * 0.5f, hy = size.y * 0.5f, hz = size.z * 0.5f;
-            float pW = 0.48f, pH = 0.42f;
+            float pW = 0.44f, pH = 0.22f;
             float topY = hy;
 
-            // 1) Perimeter parapet coping walls + beveled stone top cap + inner dark shadow liner
-            AddRoofBox(rt, "parapet_n", new Vector3(0f, topY + pH * 0.5f,  hz - pW * 0.5f), new Vector3(size.x, pH, pW), matL33RoofTrim);
-            AddRoofBox(rt, "parapet_s", new Vector3(0f, topY + pH * 0.5f, -hz + pW * 0.5f), new Vector3(size.x, pH, pW), matL33RoofTrim);
-            AddRoofBox(rt, "parapet_e", new Vector3( hx - pW * 0.5f, topY + pH * 0.5f, 0f), new Vector3(pW, pH, size.z - pW * 2f), matL33RoofTrim);
+            // 1) Perimeter parapet coping walls + beveled stone top cap (N/S span x in [-9.2, +4.2] & E at x=+8.98 so 0 clipping with lowest tilted shell sail at x=+7.84, y=10.93)
+            float nsLen = hx + 4.2f;
+            float nsMidX = (-hx + 4.2f) * 0.5f;
+            AddRoofBox(rt, "parapet_n", new Vector3(nsMidX, topY + pH * 0.5f,  hz - pW * 0.5f), new Vector3(nsLen, pH, pW), matL33RoofTrim);
+            AddRoofBox(rt, "parapet_s", new Vector3(nsMidX, topY + pH * 0.5f, -hz + pW * 0.5f), new Vector3(nsLen, pH, pW), matL33RoofTrim);
+            AddRoofBox(rt, "parapet_e", new Vector3( hx - pW * 0.5f, topY + pH * 0.5f, 0f), new Vector3(pW, pH, size.z), matL33RoofTrim);
             AddRoofBox(rt, "parapet_w", new Vector3(-hx + pW * 0.5f, topY + pH * 0.5f, 0f), new Vector3(pW, pH, size.z - pW * 2f), matL33RoofTrim);
 
-            float capY = topY + pH + 0.045f, capW = pW + 0.08f;
-            AddRoofBox(rt, "cap_n", new Vector3(0f, capY,  hz - pW * 0.5f), new Vector3(size.x + 0.10f, 0.09f, capW), matL33RoofCap, false);
-            AddRoofBox(rt, "cap_s", new Vector3(0f, capY, -hz + pW * 0.5f), new Vector3(size.x + 0.10f, 0.09f, capW), matL33RoofCap, false);
-            AddRoofBox(rt, "cap_e", new Vector3( hx - pW * 0.5f, capY, 0f), new Vector3(capW, 0.09f, size.z - pW * 2f + 0.08f), matL33RoofCap, false);
-            AddRoofBox(rt, "cap_w", new Vector3(-hx + pW * 0.5f, capY, 0f), new Vector3(capW, 0.09f, size.z - pW * 2f + 0.08f), matL33RoofCap, false);
+            float capY = topY + pH + 0.035f, capW = pW + 0.08f;
+            AddRoofBox(rt, "cap_n", new Vector3(nsMidX, capY,  hz - pW * 0.5f), new Vector3(nsLen + 0.08f, 0.07f, capW), matL33RoofCap, false);
+            AddRoofBox(rt, "cap_s", new Vector3(nsMidX, capY, -hz + pW * 0.5f), new Vector3(nsLen + 0.08f, 0.07f, capW), matL33RoofCap, false);
+            AddRoofBox(rt, "cap_e", new Vector3( hx - pW * 0.5f, capY, 0f), new Vector3(capW, 0.07f, size.z + 0.08f), matL33RoofCap, false);
+            AddRoofBox(rt, "cap_w", new Vector3(-hx + pW * 0.5f, capY, 0f), new Vector3(capW, 0.07f, size.z - pW * 2f + 0.08f), matL33RoofCap, false);
 
             // Subtle side drip fascia band along the outer slab thickness so edge silhouette reads sharply
             AddRoofBox(rt, "fascia_n", new Vector3(0f, -hy + 0.06f,  hz + 0.03f), new Vector3(size.x + 0.08f, 0.12f, 0.06f), matL33RoofTrim, false);
@@ -5592,7 +5595,7 @@ namespace CityBlast
             AddRoofBox(rt, "seam_x1", new Vector3( hx * 0.34f, seamY, 0f), new Vector3(0.10f, 0.03f, size.z - pW * 2.2f), matL33RoofDark, false);
             AddRoofBox(rt, "seam_z0", new Vector3(0f, seamY, 0f), new Vector3(size.x - pW * 2.2f, 0.03f, 0.10f), matL33RoofDark, false);
 
-            // 3) Rooftop HVAC / AC condenser units (2 dual-fan chillers on mounting curbs)
+            // 3) Rooftop HVAC / AC condenser units (2 dual-fan chillers on the open west half x in [-7.8, -5.4] where shell sail clears +2.4 m above roof)
             void EmitAcUnit(string tag, Vector3 basePos, float w, float h, float d)
             {
                 AddRoofBox(rt, tag + "_curb", basePos + new Vector3(0f, 0.08f, 0f), new Vector3(w + 0.22f, 0.16f, d + 0.22f), matL33RoofTrim);
@@ -5605,27 +5608,27 @@ namespace CityBlast
                 AddRoofBox(rt, tag + "_lvr",  basePos + new Vector3(0f, 0.16f + h * 0.48f, d * 0.5f + 0.02f), new Vector3(w * 0.78f, h * 0.56f, 0.04f), matL33RoofDark, false);
             }
 
-            EmitAcUnit("ac1", new Vector3(-hx + 2.4f, topY,  hz - 2.0f), 2.3f, 0.68f, 1.45f);
-            EmitAcUnit("ac2", new Vector3( hx - 2.4f, topY, -hz + 2.0f), 2.1f, 0.64f, 1.38f);
+            EmitAcUnit("ac1", new Vector3(-hx + 2.4f, topY,  hz - 2.1f), 2.3f, 0.68f, 1.45f);
+            EmitAcUnit("ac2", new Vector3(-hx + 2.6f, topY, -hz + 2.1f), 2.1f, 0.64f, 1.38f);
 
-            // 4) Galvanized rooftop ventilation duct run + brackets + riser elbows along outer service lane
-            float ductZ = -hz + 1.15f;
-            AddRoofBox(rt, "duct_main", new Vector3(-1.4f, topY + 0.36f, ductZ), new Vector3(9.6f, 0.34f, 0.38f), matL33RoofUnit);
-            AddRoofBox(rt, "duct_elbowL", new Vector3(-6.0f, topY + 0.20f, ductZ), new Vector3(0.42f, 0.40f, 0.42f), matL33RoofTrim);
-            AddRoofBox(rt, "duct_elbowR", new Vector3( 3.2f, topY + 0.20f, ductZ), new Vector3(0.42f, 0.40f, 0.42f), matL33RoofTrim);
-            for (int bi = 0; bi < 4; bi++)
-                AddRoofBox(rt, "duct_brk" + bi, new Vector3(-4.6f + bi * 2.4f, topY + 0.10f, ductZ), new Vector3(0.14f, 0.20f, 0.52f), matL33RoofDark, false);
+            // 4) Galvanized rooftop ventilation duct run + brackets + riser elbows (x in [-5.4, +0.8], >= 0.45 m below shell sail)
+            float ductZ = -hz + 1.20f;
+            AddRoofBox(rt, "duct_main", new Vector3(-2.3f, topY + 0.32f, ductZ), new Vector3(6.2f, 0.30f, 0.36f), matL33RoofUnit);
+            AddRoofBox(rt, "duct_elbowL", new Vector3(-5.3f, topY + 0.18f, ductZ), new Vector3(0.40f, 0.36f, 0.40f), matL33RoofTrim);
+            AddRoofBox(rt, "duct_elbowR", new Vector3( 0.7f, topY + 0.18f, ductZ), new Vector3(0.40f, 0.36f, 0.40f), matL33RoofTrim);
+            for (int bi = 0; bi < 3; bi++)
+                AddRoofBox(rt, "duct_brk" + bi, new Vector3(-4.1f + bi * 1.9f, topY + 0.09f, ductZ), new Vector3(0.14f, 0.18f, 0.50f), matL33RoofDark, false);
 
-            // Secondary pipe run along front-right edge
-            AddRoofBox(rt, "pipe_front", new Vector3(2.8f, topY + 0.22f, hz - 1.15f), new Vector3(6.2f, 0.22f, 0.22f), matL33RoofUnit, false);
-            AddRoofBox(rt, "pipe_end",   new Vector3(-0.3f, topY + 0.14f, hz - 1.15f), new Vector3(0.30f, 0.28f, 0.30f), matL33RoofTrim, false);
+            // Secondary pipe run along front service lane (x in [-4.8, +1.2], >= 0.55 m below shell sail)
+            AddRoofBox(rt, "pipe_front", new Vector3(-1.8f, topY + 0.20f, hz - 1.15f), new Vector3(6.0f, 0.22f, 0.22f), matL33RoofUnit, false);
+            AddRoofBox(rt, "pipe_end",   new Vector3( 1.2f, topY + 0.13f, hz - 1.15f), new Vector3(0.30f, 0.26f, 0.30f), matL33RoofTrim, false);
 
-            // 5) Service roof hatch / skylight & compact exhaust vents
-            Vector3 hatchPos = new Vector3(hx - 2.3f, topY, hz - 2.1f);
+            // 5) Service roof hatch / skylight (x = -2.2, >= 1.25 m below shell sail) & compact exhaust vent stack
+            Vector3 hatchPos = new Vector3(-2.2f, topY, hz - 2.3f);
             AddRoofBox(rt, "hatch_curb",  hatchPos + new Vector3(0f, 0.14f, 0f), new Vector3(1.85f, 0.28f, 1.35f), matL33RoofTrim);
             AddRoofBox(rt, "hatch_glass", hatchPos + new Vector3(0f, 0.29f, 0f), new Vector3(1.52f, 0.05f, 1.02f), matL33RoofGlass, false);
-            AddRoofBox(rt, "vent_nw", new Vector3(-hx + 1.5f, topY + 0.26f, -hz + 2.3f), new Vector3(0.54f, 0.52f, 0.54f), matL33RoofUnit);
-            AddRoofBox(rt, "vent_nw_cap", new Vector3(-hx + 1.5f, topY + 0.55f, -hz + 2.3f), new Vector3(0.68f, 0.08f, 0.68f), matL33RoofDark, false);
+            AddRoofBox(rt, "vent_nw", new Vector3(-hx + 1.5f, topY + 0.26f, 0.2f), new Vector3(0.54f, 0.52f, 0.54f), matL33RoofUnit);
+            AddRoofBox(rt, "vent_nw_cap", new Vector3(-hx + 1.5f, topY + 0.55f, 0.2f), new Vector3(0.68f, 0.08f, 0.68f), matL33RoofDark, false);
 
             // Sync with U-194 Sim.CheckSharedDecor (when Sim disables canopyMr, hide detail root on the same frame -> 0 floating props)
             syncedDecorVis.Add(new SyncedDecorVis { host = canopyMr, detail = rootGo });
