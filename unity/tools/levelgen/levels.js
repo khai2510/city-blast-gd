@@ -1147,18 +1147,16 @@ const U39 = {
 // on T's x+ ground piers tips it +x along the hall's length and it crushes the hall. Two brick sheds S1 / S2 (z+- of the hall) need their
 // own TNT (wave 2 mop-up). T:x+ floor 0 = the x+ pier row, z descending: [1] = the mid pier.
 const U41w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
-const U41w2 = [['tnt', 'S1:x+', 0, 1], ['tnt', 'S2:x+', 0, 1], ['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:x-', 0, 0], ['tnt', 'H:x-', 0, 1]];   // H: skipped when gone
+const U41w2 = [['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:x-', 0, 0], ['tnt', 'H:x-', 0, 1]];   // H: skipped when gone
 const U41 = {
-  name: 'Harbour Hall', bp: 'U41', slot: 41, tier: 'R', f: 9, kind: 'scene', hero: 'T,H,S1,S2', heroId: 'U-U41', teaches: '',
+  name: 'Harbour Hall', bp: 'U41', slot: 41, tier: 'R', f: 9, kind: 'scene', hero: 'T,H', heroId: 'U-U41', teaches: '',
   target: 0.85, yaw: 0, d: 1,
   base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
   pattern: 'ground, brick, rest: a tall brick harbour warehouse tower at the end of a long low arcaded harbour hall; two TNT on the tower\'s piers facing the hall and it falls the length of the hall and crushes it; two small sheds by the hall need their own TNT',
   parts: [
-    { id: 'T', kind: 'g7uClockSpire', x: -12.0, z: 0, hx: 4.0, hz: 4.5, cols: 4, hs: 33, hh: 5, rh: 7, mansard: 1, bg0: 431 },
-    { id: 'H', kind: 'g7uBrickHouse', x: 3.0, z: -2.5, hx: 8.0, hz: 4.0, fh: 7.5, ns: 2, nx: 4, gn: 4, flat: 1, pc: 0xE6DEC8, brittle: 1, bg: 433, tw: 0xB85A40, awn: 0x2C6E8B, rc: 0x4A586A, rcD: 0x3A4656 },
-    { id: 'S1', kind: 'g7uBrickHouse', x: -4.0, z: -12.5, hx: 3.2, hz: 2.4, fh: 5.0, ns: 3, gn: 3, flat: 1, brittle: 0, bg: 434, tw: 0x9E4A35, pc: 0xE6DEC8, awn: 0xE5B234 },
-    { id: 'S2', kind: 'g7uBrickHouse', x: 6.0, z: -12.5, hx: 3.2, hz: 2.4, fh: 5.0, ns: 3, gn: 3, flat: 1, brittle: 0, bg: 435, tw: 0xCDBB98, pc: 0xE6DEC8, awn: 0xBA342C }
+    { id: 'T', kind: 'g7uBrickHouse', x: -12.0, z: 0, hx: 4.0, hz: 4.5, fh: 5.0, ns: 8, gn: 3, flat: 1, brittle: 0, bg: 431, tw: 0x9A4630, pc: 0xE6DEC8, awn: 0x2C6E8B },
+    { id: 'H', kind: 'g7uBrickHouse', x: 3.0, z: -1.0, hx: 8.0, hz: 4.5, fh: 7.0, ns: 1, nx: 4, gn: 4, flat: 1, pc: 0xE6DEC8, brittle: 1, bg: 433, tw: 0xB85A40, awn: 0x2C6E8B, rc: 0x4A586A, rcD: 0x3A4656 },
   ],
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Drop the tower on the hall!',

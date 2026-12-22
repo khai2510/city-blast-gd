@@ -854,7 +854,51 @@ namespace CityBlast
                 foreach (var q in G.piers) FailRaw(q, "crush");
                 foreach (var q in G.skin) FailRaw(q, "crush");
             });
-            if (sp.shove > 0) Later(0.2f, () => { foreach (var d in G.decks) if (!d.dead && d.rb != null) d.rb.linearVelocity += new Vector3(G.dir.x * sp.shove, 0, G.dir.y * sp.shove); });
+            if (sp.shove > 0) Later(0.2f, () => Shove(G));
+        }
+
+        // U-208 (Khai 22/12, TestFlight 103: L26 / L30 "toà trượt ngang khi nổ trụ một bên"). The web's tip shove adds +shove m/s
+        // along the tip to every deck (and, with the Unity-only shoveAll, to every member above the decks): a pure translation, so
+        // the whole upper building slid off its piers on the ground (L26 H shove 8, L30 T1/T2 shove 20; m6phys S footSlideAt10
+        // L26 6.8 m, L28 5.5, L19 7.1). shoveMode 1 hands over the SAME horizontal momentum (deck mass x shove) as a rigid spin of
+        // the whole building about its far pier line (the hinge that holds for `hold` s): v = w x (P - hinge), so the top moves
+        // along the tip, the near side drops, the foot stays put and no bond is strained by the kick.
+        // w = shove * sum(deck mass) / sum(mass * height above the pier tops), capped at shoveWMax rad/s.
+        public static int shoveMode = 1;            // 0 = the web's flat push (before U-208)
+        public static float shoveWMax = 1f;         // rad/s; L1-39 need 0.1-0.85 (L28 W 7.5 uncapped: a 0.2 m high shed)
+        public static string shoveLog = "";         // last spin, for the bench: "bid w hc nBody mDeck"
+        void Shove(Group G)
+        {
+            var sp = G.d; var d3 = new Vector3(G.dir.x, 0, G.dir.y);
+            if (shoveMode == 0)
+            {
+                foreach (var d in G.decks) if (!d.dead && d.rb != null) d.rb.linearVelocity += d3 * sp.shove;
+                return;
+            }
+            // hinge: the far edge of the ground storey (along -dir), at the top of the piers
+            float yh = 0f; foreach (var q in G.piers) yh = Mathf.Max(yh, q.spawn.y + q.half.y);
+            float sh = sp.c.x * G.dir.x + sp.c.y * G.dir.y - (Mathf.Abs(G.dir.x) * sp.hh.x + Mathf.Abs(G.dir.y) * sp.hh.y);
+            var hinge = d3 * sh + Vector3.up * yh;
+            float mDeck = 0f; foreach (var d in G.decks) if (!d.dead && d.rb != null) mDeck += d.mass;
+            var body = new List<Member>(); float mh = 0f, M = 0f;
+            foreach (var m in blocks)
+            {
+                if (m.dead || m.anchor || m.prop || m.keep || m.rb == null || m.rb.isKinematic || m.d == null || m.d.bid != sp.bid) continue;
+                if (m.baseG == G) continue;   // the piers: the far line is the hinge itself
+                float h = m.P.y - yh;
+                if (h < -0.5f) continue;      // below the pier tops (ground-storey skin): not part of the falling body
+                body.Add(m); mh += m.mass * Mathf.Max(h, 0f); M += m.mass;
+            }
+            if (body.Count == 0 || mDeck <= 0f) return;
+            float w = Mathf.Min(sp.shove * mDeck / Mathf.Max(mh, M * 1f), shoveWMax);   // M * 1 m: never divide by a flat slab's ~0 height
+            var wv = Vector3.Cross(Vector3.up, d3) * w;   // (up x d) x up = d: the top moves along +dir; (up x d) x d = -up: the near side drops
+            foreach (var m in body)
+            {
+                m.rb.WakeUp();
+                m.rb.linearVelocity += Vector3.Cross(wv, m.P - hinge);
+                m.rb.angularVelocity += wv;
+            }
+            shoveLog = sp.bid + " w " + F(w, "0.00") + " hc " + F(M > 0f ? mh / M : 0f, "0.0") + " n " + body.Count + " mDeck " + F(mDeck, "0");
         }
 
         // ------------------------------------------------------------------ fragments
