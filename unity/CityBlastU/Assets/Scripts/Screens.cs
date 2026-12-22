@@ -19,10 +19,14 @@ namespace CityBlast
     {
         public static Screens I;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { I = null; shopEdgeFadeTopSpr = null; shopEdgeFadeBotSpr = null; }
+        static void ResetStatics() { I = null; shopEdgeFadeTopSpr = null; shopEdgeFadeBotSpr = null; homeDotSpr = null; }
 
         RectTransform home, map, settings, shop, iapModal, offerModal, dailyModal, chestModal, shopCoinPill;
         SteelChestView homeChestView;
+        UnityEngine.UI.Image homeChestPillImg, homeChestGlowImg;
+        UnityEngine.UI.Image[] homeChestDots;
+        int homeChestProg = -1;
+        static Sprite homeDotSpr;
         UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipLabelTxt, offerChipTimerTxt, offerModalTimerTxt;
         UnityEngine.UI.Image playImg, dailyRedDot;
         GameObject offerChipGo;
@@ -682,9 +686,48 @@ namespace CityBlast
 
             // ---------------- SIDE RAIL BUTTONS (Removed duplicate TASKS / fake permanent red dot! Dynamic dot ONLY on unclaimed DAILY!) ----------------
             var chestSideGo = HomeSideSquare(col, "Chest", null, new Vector2(0, 0.60f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: OnChestTap, out _);
-            homeChestView = SteelChestView.Create(chestSideGo.transform, 46f);
-            UI.Place(homeChestView.root, new Vector2(0.5f, 1f), new Vector2(0, -3), new Vector2(46, 46), new Vector2(0.5f, 1f));
+            // U-196(1): Fit 5-dot progress pill cleanly INSIDE the Chest button (+4 pt height = 72x76, >= 9.8 pt clear above No Ads even on 16:9 1080x1920!)
+            ((RectTransform)chestSideGo.transform).sizeDelta = new Vector2(72f, 76f);
+            if (chestSideGo.transform.Find("t") is RectTransform chLblRt)
+            {
+                var chLbl = chLblRt.GetComponent<UnityEngine.UI.Text>();
+                if (chLbl != null) chLbl.fontSize = 11;
+                var chOl = chLblRt.GetComponent<CartoonOutline>();
+                if (chOl != null) { chOl.thickness = 2.6f; chOl.shadowDrop = 1.2f; }
+                UI.Place(chLblRt, new Vector2(0.5f, 0f), new Vector2(0f, 19f), new Vector2(70f, 15f), new Vector2(0.5f, 0f));
+            }
+            homeChestGlowImg = UI.Img("chestGlow4", chestSideGo.transform, "chest-steel-glow", new Color(1f, 0.90f, 0.36f, 0.92f));
+            homeChestGlowImg.type = UnityEngine.UI.Image.Type.Simple; homeChestGlowImg.preserveAspect = true; homeChestGlowImg.raycastTarget = false;
+            UI.Place(homeChestGlowImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 5f), new Vector2(64f, 64f), new Vector2(0.5f, 1f));
+            homeChestGlowImg.gameObject.SetActive(false);
+
+            homeChestView = SteelChestView.Create(chestSideGo.transform, 40f);
+            UI.Place(homeChestView.root, new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(40f, 40f), new Vector2(0.5f, 1f));
             homeChestView.SetState(Save.D.level % Economy.ChestEvery, Economy.ChestEvery);
+
+            homeChestPillImg = UI.Img("chestProgPill", chestSideGo.transform, "ui-pill-hud-dark");
+            homeChestPillImg.raycastTarget = false;
+            UI.Place(homeChestPillImg.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(64f, 13f), new Vector2(0.5f, 0f));
+            var cDotRow = UI.Node("dots", homeChestPillImg.transform);
+            UI.Stretch(cDotRow, 4f, 1f, 4f, 1f);
+            var cDotHlg = cDotRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            cDotHlg.spacing = 3.5f; cDotHlg.childAlignment = TextAnchor.MiddleCenter;
+            cDotHlg.childControlWidth = false; cDotHlg.childControlHeight = false;
+            cDotHlg.childForceExpandWidth = false; cDotHlg.childForceExpandHeight = false;
+            var dotSpr = GetHomeDotSprite();
+            homeChestDots = new UnityEngine.UI.Image[Economy.ChestEvery];
+            for (int di = 0; di < Economy.ChestEvery; di++)
+            {
+                var dGo = new GameObject("d" + di, typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                dGo.transform.SetParent(cDotRow, false);
+                var dRt = (RectTransform)dGo.transform;
+                dRt.sizeDelta = new Vector2(8f, 8f);
+                var dImg = dGo.GetComponent<UnityEngine.UI.Image>();
+                dImg.sprite = dotSpr;
+                dImg.raycastTarget = false;
+                homeChestDots[di] = dImg;
+            }
+            SyncHomeChestProgress(Save.D.level % Economy.ChestEvery);
             // U-156(7): Home timed offer chip shows Starter art + "STARTER" label, NO red dot (red dot is for free gifts only), timer in compact pill below
             offerChipGo = HomeSideSquare(col, "Starter", "offer-starter-hero", new Vector2(0, 0.36f), new Vector2(14, 0), new Vector2(0, 0.5f), showRedDot: false, onClick: () =>
             {
@@ -775,7 +818,9 @@ namespace CityBlast
                 int inArea = (Save.D.level % 10) + 1;
                 if (areaText != null) areaText.text = "Area " + area + " · " + inArea + "/10";
                 GameClock.Read();
-                if (homeChestView != null) homeChestView.SetState(Save.D.level % Economy.ChestEvery, Economy.ChestEvery);
+                int chestProg = Save.D.level % Economy.ChestEvery;
+                if (homeChestView != null) homeChestView.SetState(chestProg, Economy.ChestEvery);
+                SyncHomeChestProgress(chestProg);
                 if (dailyRedDot != null) dailyRedDot.gameObject.SetActive(DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day));
                 if (boostsIcImg != null) boostsIcImg.sprite = UI.S(LatestUnlockedBoosterIcon());
                 if (playStreakPill != null && playStreakTxt != null)
@@ -2103,7 +2148,7 @@ namespace CityBlast
             else
             {
                 bool affordBun = Save.D.coins >= bunCost;
-                // U-145: Keep vibrant colored button when short on coins; highlight price soft-red & open CoinShortage modal
+                // U-145 / U-196(2): Keep price pure white (colorblind-safe); softly dim button & show clear "Need N" below when short
                 var bbt = UI.Btn("buyBun", bin, "ui-btn-gold-rect", null, 0, () =>
                 {
                     if (Save.D.coins < bunCost)
@@ -2118,16 +2163,29 @@ namespace CityBlast
                     AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: +" + Economy.BundleN + " of every unlocked Booster!");
                     ShowShop("bundleDeal");
                 });
-                UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 50), new Vector2(1, 0.5f));
-                var bbh = UI.Node("c", bbt.transform); UI.Stretch(bbh, 8f, 8f, 8f, 4f);
+                UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), affordBun ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, affordBun ? 50 : 42), new Vector2(1, 0.5f));
+                if (!affordBun && bbt.targetGraphic is UnityEngine.UI.Image bbtBg)
+                    bbtBg.color = new Color(0.80f, 0.80f, 0.83f, 1f);
+                var bbh = UI.Node("c", bbt.transform); UI.Stretch(bbh, 8f, affordBun ? 8f : 6f, 8f, 4f);
                 var bbl = bbh.gameObject.AddComponent<HorizontalLayoutGroup>();
                 bbl.spacing = 5f; bbl.childAlignment = TextAnchor.MiddleCenter;
                 bbl.childControlWidth = true; bbl.childControlHeight = false; bbl.childForceExpandWidth = false; bbl.childForceExpandHeight = false;
                 var bci = UI.Img("ci", bbh, "ic-coin-gold"); bci.type = UnityEngine.UI.Image.Type.Simple; bci.preserveAspect = true; bci.raycastTarget = false;
-                var bciLe = bci.gameObject.AddComponent<LayoutElement>(); bciLe.preferredWidth = 22f; bciLe.preferredHeight = 22f;
-                var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), 19, affordBun ? Color.white : C.Hex("#FFD4D4"), true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#7D3B03") : C.Hex("#8E1519"), 2.2f); bct.font = UI.bodyBold;
-                bct.resizeTextForBestFit = true; bct.resizeTextMinSize = 13; bct.resizeTextMaxSize = 19;
-                bct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bct.rectTransform.sizeDelta = new Vector2(54, 28);
+                var bciLe = bci.gameObject.AddComponent<LayoutElement>(); bciLe.preferredWidth = affordBun ? 22f : 20f; bciLe.preferredHeight = affordBun ? 22f : 20f;
+                var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), affordBun ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#7D3B03") : C.Hex("#473524"), 2.2f); bct.font = UI.bodyBold;
+                bct.resizeTextForBestFit = true; bct.resizeTextMinSize = 13; bct.resizeTextMaxSize = affordBun ? 19 : 18;
+                bct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bct.rectTransform.sizeDelta = new Vector2(54, 26);
+                if (!affordBun)
+                {
+                    int needBun = Mathf.Max(1, bunCost - Save.D.coins);
+                    var needPill = UI.Img("needPill", bin, "ui-pill-cream");
+                    needPill.raycastTarget = false;
+                    needPill.color = new Color(0.96f, 0.90f, 0.78f, 1f);
+                    UI.Place(needPill.rectTransform, new Vector2(1, 0.5f), new Vector2(0f, -24f), new Vector2(104f, 18f), new Vector2(1, 0.5f));
+                    var nt = UI.Txt("t", needPill.transform, "Need " + needBun.ToString("N0"), 11, C.Hex("#6B3706"), true, TextAnchor.MiddleCenter);
+                    nt.font = UI.bodyBold; nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 9; nt.resizeTextMaxSize = 11;
+                    UI.Stretch(nt.rectTransform, 4f, 1f, 4f, 1f);
+                }
             }
 
             // -------- SECTION 3: BOOSTERS (Coins) --------
@@ -2176,7 +2234,7 @@ namespace CityBlast
                 if (!isUnlocked) { ShopLockButton(right, def.unlockAt); continue; }   // U-129a: not sold before its level (buying one used to open it early)
 
                 bool afford = Save.D.coins >= def.packCost;
-                // U-145: Unlocked booster keeps colored button even when short on coins (soft-red price -> opens CoinShortage modal)
+                // U-145 / U-196(2): Keep price pure white (colorblind-safe); softly dim button & show clear "Need N" below when short
                 var bt = UI.Btn("buy", right, "ui-btn-green-rect", null, 0, () =>
                 {
                     if (Save.D.coins < def.packCost)
@@ -2192,16 +2250,28 @@ namespace CityBlast
                     UI.Toast("+" + def.packN + " " + def.name + "!");
                     ShowShop("bst_" + def.key);
                 });
-                UI.Place((RectTransform)bt.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(104, 50));
-                var bh = UI.Node("c", bt.transform); UI.Stretch(bh, 8f, 8f, 8f, 4f);
+                UI.Place((RectTransform)bt.transform, new Vector2(0.5f, 0.5f), afford ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, afford ? 50 : 42));
+                if (!afford && bt.targetGraphic is UnityEngine.UI.Image btBg)
+                    btBg.color = new Color(0.76f, 0.80f, 0.85f, 1f);
+                var bh = UI.Node("c", bt.transform); UI.Stretch(bh, 8f, afford ? 8f : 6f, 8f, 4f);
                 var hlg = bh.gameObject.AddComponent<HorizontalLayoutGroup>();
                 hlg.spacing = 5f; hlg.childAlignment = TextAnchor.MiddleCenter;
                 hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
                 var ci = UI.Img("ci", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
-                var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 22f; ciLe.preferredHeight = 22f;
-                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), 19, afford ? Color.white : C.Hex("#FFD4D4"), true, TextAnchor.MiddleCenter, afford ? C.Hex("#135E24") : C.Hex("#8E1519"), 2.2f); ct.font = UI.bodyBold;
-                ct.resizeTextForBestFit = true; ct.resizeTextMinSize = 13; ct.resizeTextMaxSize = 19;
-                ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(54, 28);
+                var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = afford ? 22f : 20f; ciLe.preferredHeight = afford ? 22f : 20f;
+                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), afford ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#135E24") : C.Hex("#2B3B52"), 2.2f); ct.font = UI.bodyBold;
+                ct.resizeTextForBestFit = true; ct.resizeTextMinSize = 13; ct.resizeTextMaxSize = afford ? 19 : 18;
+                ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(54, 26);
+                if (!afford)
+                {
+                    int needBst = Mathf.Max(1, def.packCost - Save.D.coins);
+                    var needPill = UI.Img("needPill", right, "ui-pill-ice");
+                    needPill.raycastTarget = false;
+                    UI.Place(needPill.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, -24f), new Vector2(104f, 18f));
+                    var nt = UI.Txt("t", needPill.transform, "Need " + needBst.ToString("N0"), 11, C.Hex("#2F466B"), true, TextAnchor.MiddleCenter);
+                    nt.font = UI.bodyBold; nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 9; nt.resizeTextMaxSize = 11;
+                    UI.Stretch(nt.rectTransform, 4f, 1f, 4f, 1f);
+                }
             }
 
             // -------- SECTION 4: COIN PACKS (2x3 Hybrid-Casual Grid matching Economy.Iap.Coins) --------
@@ -2541,6 +2611,78 @@ namespace CityBlast
                 long rem = offerModalSecs - (long)(Time.realtimeSinceStartup - offerModalRefT);
                 if (rem > 0) offerModalTimerTxt.text = "Limited Time · " + FormatCountdown(rem);
                 else { offerModalSecs = 0; offerModalTimerTxt.text = "Offer Ended"; Refresh(); }
+            }
+            // U-196(1): Warm golden pulse on Home Chest button & subtle shimmer on 5th empty dot at 4/5 (static under Reduce Motion)
+            if (home != null && home.gameObject.activeSelf && homeChestProg == Economy.ChestEvery - 1)
+            {
+                float p = Save.D.rm ? 0.72f : (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.8f));
+                if (homeChestGlowImg != null)
+                {
+                    homeChestGlowImg.color = new Color(1f, 0.91f, 0.38f, Mathf.Lerp(0.62f, 1.00f, p));
+                    float sc = Save.D.rm ? 1.04f : Mathf.Lerp(0.96f, 1.12f, p);
+                    homeChestGlowImg.rectTransform.localScale = new Vector3(sc, sc, 1f);
+                }
+                if (homeChestDots != null && homeChestDots.Length >= Economy.ChestEvery && homeChestDots[Economy.ChestEvery - 1] != null)
+                {
+                    homeChestDots[Economy.ChestEvery - 1].color = Color.Lerp(C.Hex("#2F4878"), C.Hex("#6B5B35"), p);
+                }
+            }
+        }
+
+        // U-196(1): Crisp anti-aliased circle sprite for Home Chest 5-dot progress pill
+        static Sprite GetHomeDotSprite()
+        {
+            if (homeDotSpr != null) return homeDotSpr;
+            const int S = 32;
+            var t = new Texture2D(S, S, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[S * S];
+            float c = (S - 1) * 0.5f, r = S * 0.44f;
+            for (int y = 0; y < S; y++)
+            {
+                for (int x = 0; x < S; x++)
+                {
+                    float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                    float a = Mathf.Clamp01((r - d) * 1.4f + 0.5f);
+                    px[y * S + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+            t.SetPixels(px); t.Apply();
+            homeDotSpr = Sprite.Create(t, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), 100f);
+            return homeDotSpr;
+        }
+
+        void SyncHomeChestProgress(int prog)
+        {
+            homeChestProg = prog;
+            bool almost = prog == Economy.ChestEvery - 1;
+            if (homeChestPillImg != null)
+            {
+                // Keep dark navy pill backing so 4 filled gold dots vs 1 empty dot stays unmistakable at 393 px; warm rim tint at 4/5
+                var sp = UI.S("ui-pill-hud-dark");
+                if (sp != null) homeChestPillImg.sprite = sp;
+                homeChestPillImg.color = almost ? new Color(1.0f, 0.96f, 0.86f, 1f) : Color.white;
+            }
+            if (homeChestGlowImg != null)
+            {
+                homeChestGlowImg.gameObject.SetActive(almost);
+                if (almost)
+                {
+                    homeChestGlowImg.color = new Color(1f, 0.91f, 0.38f, 0.88f);
+                    homeChestGlowImg.rectTransform.localScale = Vector3.one;
+                }
+            }
+            if (homeChestDots != null)
+            {
+                for (int i = 0; i < homeChestDots.Length; i++)
+                {
+                    if (homeChestDots[i] == null) continue;
+                    if (i < prog)
+                        homeChestDots[i].color = almost ? C.Hex("#FFE866") : C.Hex("#FFD440");
+                    else if (almost && i == Economy.ChestEvery - 1)
+                        homeChestDots[i].color = C.Hex("#50525E");
+                    else
+                        homeChestDots[i].color = C.Hex("#2F4878");
+                }
             }
         }
     }

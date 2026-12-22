@@ -1739,16 +1739,17 @@ namespace CityBlast
                 refreshRescueSlot?.Invoke();
             });
 
-            // U-139 Option B Step 2: Clean typographic coaching tip (normal lose), prominent USE SAFETY NET button (OOPS L19+), TRY AGAIN, Back to Home
+            // U-195: Plain everyday player language on Lose coaching tips (no structural jargon like "piers")
             if (!isOops && !string.IsNullOrEmpty(ftip))
             {
+                string plainTip = PlainLoseTip(ftip);
                 var tipWrap = UI.Node("tipBox", step2Group);
                 var tipHlg = tipWrap.gameObject.AddComponent<HorizontalLayoutGroup>();
                 tipHlg.padding = new RectOffset(8, 8, 0, 2);
                 tipHlg.childAlignment = TextAnchor.MiddleCenter;
                 tipHlg.childControlWidth = true; tipHlg.childControlHeight = true;
                 tipHlg.childForceExpandWidth = true; tipHlg.childForceExpandHeight = false;
-                var tip = UI.Txt("tip", tipWrap, ftip, 13, C.Hex("#5E6D86"), true, TextAnchor.MiddleCenter);
+                var tip = UI.Txt("tip", tipWrap, plainTip, 13, C.Hex("#5E6D86"), true, TextAnchor.MiddleCenter);
                 tip.font = UI.bodyBold;
                 tip.horizontalOverflow = HorizontalWrapMode.Wrap;
                 tip.verticalOverflow = VerticalWrapMode.Overflow;
@@ -1819,10 +1820,11 @@ namespace CityBlast
 
             if (replayBeaten)
             {
+                // U-195: Clear action label "Next Level ›" (preserves "skip" object name & replayBeaten/onSkip rule)
                 var sk = UI.Btn("skip", footRow, null, null, 0, onSkip);
                 ((UnityEngine.UI.Image)sk.targetGraphic).color = new Color(0, 0, 0, 0);
-                ((RectTransform)sk.transform).sizeDelta = new Vector2(64f, 32f);
-                var st = UI.Txt("t", sk.transform, "Skip", 13, C.Hex("#74849E"), true, TextAnchor.MiddleCenter); st.font = UI.bodyBold;
+                ((RectTransform)sk.transform).sizeDelta = new Vector2(106f, 32f);
+                var st = UI.Txt("t", sk.transform, "Next Level ›", 13, C.Hex("#74849E"), true, TextAnchor.MiddleCenter); st.font = UI.bodyBold;
                 UI.Stretch(st.rectTransform);
             }
 
@@ -1853,6 +1855,23 @@ namespace CityBlast
             else if (loseStage != null) loseStage.localScale = Vector3.one;
             AudioMan.I.Sting("lose"); Services.Haptics.Play(isOops ? "lose_rule" : "lose");   // U-109: web result (collateral -> lose_rule)
             return lc;
+        }
+
+        // U-195: Replace technical architectural jargon ("piers") in level coaching tips with everyday player words (visual-only)
+        public static string PlainLoseTip(string ftip)
+        {
+            if (string.IsNullOrEmpty(ftip)) return ftip;
+            if (ftip == "Turn the camera. Some piers are thinner.")
+                return "Spin the view — some legs are thinner.";
+            if (ftip == "Stone piers need two BLASTs. Hit the same side again.")
+                return "Stone legs need two BLASTs. Hit the same side again.";
+            if (ftip == "Shed first. Then the piers.")
+                return "Shed first. Then the legs.";
+            string s = System.Text.RegularExpressions.Regex.Replace(ftip, @"\bpiers\b", "legs");
+            s = System.Text.RegularExpressions.Regex.Replace(s, @"\bPiers\b", "Legs");
+            s = System.Text.RegularExpressions.Regex.Replace(s, @"\bpier\b", "leg");
+            s = System.Text.RegularExpressions.Regex.Replace(s, @"\bPier\b", "Leg");
+            return s;
         }
 
         // ---------------------------------------------------------------- Pause (unified v4 modal matching Settings!)
@@ -2168,8 +2187,8 @@ namespace CityBlast
 
             bool afford = Save.D.coins >= b.packCost;
             var buyWrap = UI.Node("buyWrap", card.transform);
-            buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 62f;
-            // U-145: Keep green button clickable when short on coins; price turns soft-red and opens CoinShortage modal
+            buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = afford ? 62f : 78f;
+            // U-145 / U-196: Keep price crisp white (colorblind-safe); soften button & add clear "Need N more coins" line when short
             var buy = UI.Btn("buy", buyWrap, "ui-btn-green-rect", null, 0, () =>
             {
                 if (Save.D.coins < b.packCost)
@@ -2186,7 +2205,9 @@ namespace CityBlast
                 Economy.TrackCoins(-b.packCost, "getmore_" + b.key);
                 UI.Toast("+" + b.packN + " " + b.name + "!"); UnityEngine.Object.Destroy(r.gameObject); bought?.Invoke();
             });
-            UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(226, 58));
+            UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), afford ? Vector2.zero : new Vector2(0f, 8f), new Vector2(226, 56));
+            if (!afford && buy.targetGraphic is UnityEngine.UI.Image buyBg)
+                buyBg.color = new Color(0.76f, 0.80f, 0.85f, 1f);
 
             var bh = UI.Node("content", buy.transform);
             UI.Stretch(bh, 12f, 8f, 12f, 4f);
@@ -2195,10 +2216,17 @@ namespace CityBlast
             hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
             var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
             var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 28f; ciLe.preferredHeight = 28f;
-            var ct = UI.Txt("cost", bh, b.packCost.ToString("N0"), 24, afford ? Color.white : C.Hex("#FFD4D4"), true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Hex("#8E1519"), 2.8f);
+            var ct = UI.Txt("cost", bh, b.packCost.ToString("N0"), 24, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Hex("#2B3B52"), 2.8f);
             ct.font = UI.bodyBold;
             ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(72, 34);
             buy.interactable = true;
+            if (!afford)
+            {
+                int needCoins = Mathf.Max(1, b.packCost - Save.D.coins);
+                var needT = UI.Txt("need", buyWrap, "Need " + needCoins.ToString("N0") + " more coins", 12, C.Hex("#475A77"), true, TextAnchor.MiddleCenter);
+                needT.font = UI.bodyBold;
+                UI.Place(needT.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 1f), new Vector2(226f, 16f), new Vector2(0.5f, 0f));
+            }
 
             // U-96f / U-102 Step (4): Rewarded +1 Free Booster (capped 1 / level / booster type; stays available even with No Ads!)
             if (MockAds.RewardedAvailable())
