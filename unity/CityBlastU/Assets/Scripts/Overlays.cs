@@ -1585,7 +1585,7 @@ namespace CityBlast
                     offerPage = Mathf.Clamp(offerPage, 0, activeOfferIds.Length - 1);
                     var fo = Iap.Get(activeOfferIds[offerPage]) ?? Iap.FailOffer;
                     bool ballOk = Boosters.Unlocked("wreck");
-                    string foItems = Iap.ItemsLine(fo);   // U-173(1): name each item ("+1,500 Coins + 2 Ball + 2 Net")
+                    string foItems = Iap.ItemsLine(fo, 40);   // U-173(1): name each item ("+1,500 Coins + 2 Ball + 2 Net"); longer than 3 boosters: "+2 each Booster"
                     string rewSummary = "+" + addTnt + " TNT for this level!" + (foItems.Length > 0 ? " " + foItems : "");
                     string priceStr = Store.Price(fo.id);
                     if (shownOfferIds.Add(fo.id))
@@ -1668,10 +1668,14 @@ namespace CityBlast
                     var foHead = UI.Txt("h", info, fo.name + " · +" + addTnt + " TNT", 14, C.Ink, true, TextAnchor.MiddleLeft);
                     foHead.font = UI.bodyBold; foHead.resizeTextForBestFit = true; foHead.resizeTextMinSize = 11; foHead.resizeTextMaxSize = 14;
                     foHead.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                    string subLine = foItems;
+                    // coins and boosters on two lines of their own, so the wrap never splits an item ("+ 2 / Net")
+                    string subLine = foItems; int coinsEnd = foItems.IndexOf(" Coins + ");
+                    if (coinsEnd > 0) subLine = foItems.Substring(0, coinsEnd + 6) + "\n+" + foItems.Substring(coinsEnd + 9);
+                    bool twoLines = subLine.IndexOf('\n') >= 0;
                     var foSub = UI.Txt("s", info, string.IsNullOrEmpty(subLine) ? "For this level!" : subLine, 12, C.Hex("#9B4B04"), true, TextAnchor.MiddleLeft);
                     foSub.font = UI.bodyBold; foSub.resizeTextForBestFit = true; foSub.resizeTextMinSize = 10; foSub.resizeTextMaxSize = 12;
-                    foSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                    if (twoLines) foSub.lineSpacing = 0.9f;
+                    foSub.gameObject.AddComponent<LayoutElement>().preferredHeight = twoLines ? 30f : 16f;
                     var foScope = UI.Txt("sc", info, "Keep playing this level!", 11, C.Hex("#4A5D82"), true, TextAnchor.MiddleLeft);
                     foScope.font = UI.bodyBold; foScope.gameObject.AddComponent<LayoutElement>().preferredHeight = 14f;
 

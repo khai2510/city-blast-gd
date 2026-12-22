@@ -120,17 +120,23 @@ namespace CityBlast
 
         // U-173(1): what a pack pays besides its TNT, item by item as Store.Grant gives it: "+1,500 Coins + 2 Ball + 2 Net"
         // (only boosters already unlocked, so never a locked one); "" when it pays nothing else
-        public static string ItemsLine(IapDef d)
+        // maxLen > 0: a line longer than that, with the same count of every unlocked booster, says "+2 each Booster" instead
+        // (all three boosters, L31+, wrapped mid-item on the Lose card banner: "+ 2 Ball + 2 / Net + 2 Strike")
+        public static string ItemsLine(IapDef d, int maxLen = 0)
         {
             var sb = new System.Text.StringBuilder();
             if (d.coins > 0) sb.Append("+").Append(d.coins.ToString("N0")).Append(" Coins");
+            int kinds = 0; bool same = true; int n0 = -1;
             foreach (var b in Boosters.All)
             {
                 if (!Boosters.Unlocked(b.key)) continue;
                 int n = d.boosterEach + (b.key == "wreck" ? d.ball : 0);
                 if (n <= 0) continue;
+                kinds++; if (n0 >= 0 && n != n0) same = false; n0 = n;
                 sb.Append(sb.Length > 0 ? " + " : "+").Append(n).Append(" ").Append(b.shortName);
             }
+            if (maxLen > 0 && sb.Length > maxLen && kinds > 1 && same)
+                return (d.coins > 0 ? "+" + d.coins.ToString("N0") + " Coins + " : "+") + n0 + " each Booster";
             return sb.ToString();
         }
     }

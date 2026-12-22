@@ -2443,6 +2443,11 @@
 4. Mục tiêu PA1: thường 50–75 % (L9 có thể 70–90 %), Khó/Boss 35–55 %. Lệch xa → chỉnh dmg/R/maxKills/Drive ngay trong lượt (ghi số).
 5. Kiểm L9 bài dạy Ball (nếu có tutorial) vẫn chạy; Console sạch.
 
+## 2026-12-22 ~22:25 BUILD: kiểm PREP 144–145 (U-173, U-161) sau gộp `c1aede6c`
+- U-173 đạt (iap OK 347, AREA COMPLETE đúng); sửa thêm: dòng món thẻ thua xuống dòng giữa món → ngắt 2 dòng xu / booster (`02966832`).
+- U-161 đạt tiêu chí QUEUE nhưng Ball yếu ở L14 (5.2 %) / L20 (2.5 %). Đã thử và bỏ: giữ tâm ở hốc vung 1 (chạm vào khoảng trống → vung bị từ chối), R 3.2/maxKills 24 (L20 OOPS 93–98 %). Ghi `U-161b` proposed. Bench `tools/bench/u161.cs` (cần `safety_checks=false` vì xoá file /tmp/cbm).
+- Lượt tới: U-203 (Khai: ưu tiên cao, trước U-200).
+
 ## 2026-12-22 PREP (146): U-203 TNT chồng cùng chỗ + nổ mạnh hơn (code xong, chưa compile)
 - Gộp `cg-good-20261222-214951-27824-8470` (không gộp ws-unity: `ec0881af` U-173/U-161 đang chờ chấm). U-203 Khai đặt ưu tiên cao, trước U-200.
 - **Đổi (`f985c934`):**
