@@ -36,6 +36,7 @@ namespace CityBlast
         public Vector3 vPrev;
         public Group baseG;
         public bool landed;
+        public int kg = -1;   // U-185: protected-building group (keep members whose footprints touch), -1 = not protected
         public float l7max = -1f, l7d; public int l7w = -1;   // U-19 layer7: full hp, damage taken this BLAST, the BLAST it was taken in
         public Vector3 P { get { return rb != null ? rb.position : (go != null ? go.transform.position : spawn); } }
         public Quaternion Q { get { return rb != null ? rb.rotation : (go != null ? go.transform.rotation : Quaternion.identity); } }
@@ -103,6 +104,16 @@ namespace CityBlast
         public static float landShatterMin = 1.6f, landShatterDv = 3f;   // longest side (m), impact velocity change (m/s)
         public static float landShatterDrop = 2f;   // ... or a panel that has dropped this far and slams onto the pile (roofs resting on rubble above 2 m)
         public int landShatters;                  // U-78 diagnostics: panels broken by landShatter since Build
+        // U-185 (Khai 22/12): small rubble does not count for OOPS. A protected building's damage counts only once a big body
+        // (longest side >= keepBigEdge, a fragment also >= keepFragMass kg, not a protected piece) has hit it at >= keepHitVel m/s relative speed, or a protected
+        // building that was already hit by a big one. Before that, pieces knocked down / moved by small rubble are not "hurt".
+        // keepSmallRubble = false: every hurt piece counts (before U-185).
+        public static bool keepSmallRubble = true;
+        public static float keepBigEdge = 1.2f, keepHitVel = 0.3f;
+        public static float keepBlastF = 0.05f;    // a charge whose push falloff on a protected piece is above this marks its building
+        public static float keepFragMass = 1200f;   // U-185 build 22/12: L15 fragments 200-1500 kg (median 480), whole members >= 3770 kg
+        bool[] keepHit = new bool[0];
+        readonly Dictionary<Rigidbody, Member> byRb = new Dictionary<Rigidbody, Member>();   // rigidbody -> member / fragment
         public int fragCap = 4;          // U-78: max physics fragments per broken member (4 = web; 8 = finer pieces, A/B against Debris chips)
         public float SubDt { get { return (L != null ? L.dt : 1f / 60f) / Mathf.Max(1, subSteps); } }
         // U-31 diagnostics: bond failures by reason, member failures by cause, since Build and within 1 s of the first blast
@@ -176,6 +187,7 @@ namespace CityBlast
                 else if (!m.anchor && !m.prop) { structuralMass += m.mass; buildingH = Mathf.Max(buildingH, bd.spawn.y + bd.h.y); targetCount++; }
                 if (IsColumn(m) && (def.bond == "concrete" || def.bond == "masonry")) m.go.AddComponent<CrushSensor>().Init(this, m, groundCol);
             }
+            BuildKeepGroups();
             kdProto.Clear();   // never clone a piece the game has re-skinned since
             msBodies = (float)swB.Elapsed.TotalMilliseconds; msDecor = (float)swDecor.Elapsed.TotalMilliseconds; swB.Restart();
             foreach (var ld in L.links) MakeBond(blocks[ld.a], blocks[ld.b], ld);
@@ -217,6 +229,7 @@ namespace CityBlast
         {
             if (root != null) { root.SetActive(false); Destroy(root); }   // inactive now: out of the physics scene this frame
             blocks.Clear(); frags.Clear(); links.Clear(); groups.Clear(); timers.Clear(); crushQueue.Clear(); firedAt.Clear();
+            byRb.Clear(); keepHit = new bool[0];
             bondBreaks.Clear(); bondBreaks1s.Clear(); memberFails.Clear(); memberFails1s.Clear(); firstBoomT = -1f; peakU = 0;
             fuelQueue = 0; fuelBooms = 0;   // U-107 (web: fuelQueue = 0 at level start)
         }
@@ -347,6 +360,7 @@ namespace CityBlast
             rb.interpolation = RigidbodyInterpolation.None;   // Simulate() writes transforms directly
             if (!fixedBody && Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 2f < 0.3f) rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             m.go = go; m.rb = rb;
+            byRb[rb] = m;   // U-185
         }
 
         // ------------------------------------------------------------------ U-32 decor (web l6KdAdd / l6KdWrite)
@@ -798,7 +812,7 @@ namespace CityBlast
             {
                 var o = new Vector3(-b.half.x + h.x * (2 * x + 1), -b.half.y + h.y * (2 * y + 1), -b.half.z + h.z * (2 * z + 1));
                 var r = Q * o; var pos = P + r;
-                var f = new Member { i = -1, d = b.d, def = b.def, frag = true, keep = b.keep, half = hs, spawn = pos, born = gameT,
+                var f = new Member { i = -1, d = b.d, def = b.def, frag = true, keep = b.keep, kg = b.kg, half = hs, spawn = pos, born = gameT,
                     mass = b.def.density * 8f * hs.x * hs.y * hs.z, color = b.color * 0.85f };
                 f.color.a = 1;
                 MakeBody(f, pos, Q, hs, false, b.def);
@@ -911,6 +925,12 @@ namespace CityBlast
             if (u.sqrMagnitude < 1e-8f) u = Vector3.up;
             u.Normalize();
             float f = (1 - d / R) * (1 - d / R);
+            // U-185 (FAIL 16:44): a charge in range pushes the protected building itself: that is a direct hit, it counts
+            if (o.keep && live && f > keepBlastF && o.kg >= 0 && o.kg < keepHit.Length && !keepHit[o.kg])
+            {
+                keepHit[o.kg] = true;
+                if (keepHitLog.Count < 200) keepHitLog.Add("t" + F(gameT, "0.00") + " kg" + o.kg + " by blast d " + F(d, "0.00") + " f " + F(f, "0.00"));
+            }
             var ul = Quaternion.Inverse(o.Q) * u;
             float area = 4f * (o.half.y * o.half.z * Mathf.Abs(ul.x) + o.half.x * o.half.z * Mathf.Abs(ul.y) + o.half.x * o.half.y * Mathf.Abs(ul.z));
             o.rb.AddForceAtPosition(u * (I0 * f * area), cp, ForceMode.Impulse);
@@ -1026,9 +1046,67 @@ namespace CityBlast
         {
             if (keepCount == 0) return 0;
             int hurt = 0;
-            foreach (var b in blocks) { if (!b.keep || b.anchor) continue; if (b.dead || Vector3.Distance(b.P, b.spawn) > 0.9f) hurt++; }
+            foreach (var b in blocks) { if (!b.keep || b.anchor) continue; if (KeepHurt(b)) hurt++; }
             return hurt / (float)Mathf.Max(1, keepCount);
         }
+
+        // U-185: a protected piece counts as hurt (dead or moved > 0.9 m) only once its building was hit by a big body.
+        public bool KeepHurt(Member b)
+        {
+            if (!(b.dead || Vector3.Distance(b.P, b.spawn) > 0.9f)) return false;
+            return !keepSmallRubble || b.kg < 0 || b.kg >= keepHit.Length || keepHit[b.kg];
+        }
+
+        public bool KeepBuildingHit(int kg) { return kg >= 0 && kg < keepHit.Length && keepHit[kg]; }
+
+        // U-185: protected members whose footprints touch (0.5 m slack) are one building (same rule as Game.BuildKeepGroups);
+        // each gets a KeepSensor that marks its building when a big body hits it.
+        void BuildKeepGroups()
+        {
+            var ks = blocks.FindAll(b => b.keep && !b.anchor);
+            var p = new int[ks.Count];
+            for (int i = 0; i < p.Length; i++) p[i] = i;
+            for (int i = 0; i < ks.Count; i++)
+                for (int j = i + 1; j < ks.Count; j++)
+                {
+                    var a = ks[i]; var b = ks[j];
+                    float ra = Mathf.Max(a.half.x, a.half.z), rb = Mathf.Max(b.half.x, b.half.z);
+                    if (Mathf.Abs(a.spawn.x - b.spawn.x) > ra + rb + 0.5f || Mathf.Abs(a.spawn.z - b.spawn.z) > ra + rb + 0.5f) continue;
+                    int fa = KgRoot(p, i), fb = KgRoot(p, j);
+                    if (fa != fb) p[fb] = fa;
+                }
+            var ids = new Dictionary<int, int>();
+            for (int i = 0; i < ks.Count; i++)
+            {
+                int r = KgRoot(p, i), id;
+                if (!ids.TryGetValue(r, out id)) { id = ids.Count; ids[r] = id; }
+                ks[i].kg = id;
+                if (ks[i].go != null) ks[i].go.AddComponent<KeepSensor>().Init(this, ks[i]);
+            }
+            keepHit = new bool[ids.Count];
+        }
+
+        static int KgRoot(int[] p, int i) { while (p[i] != i) { p[i] = p[p[i]]; i = p[i]; } return i; }
+
+        public void KeepContact(Member m, Collision c)
+        {
+            if (!live || m.kg < 0 || m.kg >= keepHit.Length || keepHit[m.kg]) return;
+            var orb = c.rigidbody;
+            if (orb == null) return;   // ground, the Net fence, anything without a body
+            Member o;
+            if (!byRb.TryGetValue(orb, out o) || o.anchor) return;
+            if (c.relativeVelocity.sqrMagnitude < keepHitVel * keepHitVel) return;
+            if (o.keep) { if (o.kg >= 0 && o.kg != m.kg && o.kg < keepHit.Length && keepHit[o.kg]) keepHit[m.kg] = true; return; }   // pushed by a building that was hit
+            // a fragment (Fragment(): <= 4 pieces, so even a wall's pieces are 1.5-3.6 m long) is rubble unless it is heavy
+            if (o.frag && o.mass < keepFragMass) return;
+            if (2f * Mathf.Max(o.half.x, Mathf.Max(o.half.y, o.half.z)) >= keepBigEdge)
+            {
+                keepHit[m.kg] = true;
+                if (keepHitLog.Count < 200) keepHitLog.Add("t" + F(gameT, "0.00") + " kg" + m.kg + " by " + (o.d != null ? o.d.bid + "/" + o.d.key : "?") + (o.frag ? " frag" : "") + (o.prop ? " prop" : "")
+                    + " edge " + F(2f * Mathf.Max(o.half.x, Mathf.Max(o.half.y, o.half.z)), "0.00") + " kg " + F(o.mass, "0") + " v " + F(c.relativeVelocity.magnitude, "0.00"));
+            }
+        }
+        public static readonly List<string> keepHitLog = new List<string>();   // U-185 diagnostics: what marked a protected building (cleared by hand)
 
         public int MovingCount()
         {
@@ -1137,6 +1215,15 @@ namespace CityBlast
         static bool Thin(Vector3 h) { return Mathf.Min(h.x, Mathf.Min(h.y, h.z)) / Mathf.Max(1e-6f, Mathf.Max(h.x, Mathf.Max(h.y, h.z))) < 0.2f; }
         static string F(float x) { return F(x, "0.##"); }
         static string F(float x, string fmt) { return x.ToString(fmt, System.Globalization.CultureInfo.InvariantCulture); }
+    }
+
+    // U-185: on each protected member; tells the Sim what hit it (see Sim.KeepContact).
+    public class KeepSensor : MonoBehaviour
+    {
+        Sim sim; Member m;
+        public void Init(Sim s, Member mem) { sim = s; m = mem; }
+        void OnCollisionEnter(Collision c) { if (sim != null && !m.dead) sim.KeepContact(m, c); }
+        void OnCollisionStay(Collision c) { if (sim != null && !m.dead) sim.KeepContact(m, c); }
     }
 
     // A column (concrete / masonry bond) also crushes when the contact force on it from another member exceeds CRUSH_N

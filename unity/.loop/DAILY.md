@@ -772,3 +772,9 @@
 2026-12-22 17:21 | gemini | U-145, U-117d | done | unity: [U-145, U-117d] art: kiểm Unity + sửa dòng Daily Gift trong CoinShortage + c�
 2026-12-22 17:27 | claude | 992e8b17 | test PASS | U-145 + U-117d art: iap OK 347, luồng thiếu xu Shop/GetMore đúng, CLEARED! mượt; mcp cuối lượt ok
 2026-12-22 17:27 | claude | cg-good-20261222-172202-27824-31507 | pass | chấm PASS (unity/.loop/reports/test-20261222-1722.md)
+2026-12-22 17:52 | claude | U-185, U-186 | done | unity: gộp wt-claude + sửa FAIL 16:44 (nổ trực tiếp đánh dấu nhà xanh, mảnh < 1200 kg không tính, PlanLive Win khi giữ đích 1 s + trần 10 s), dad59ce7; mcp cuối lượt ok
+2026-12-22 17:52 | claude |  | done | unity: handoff U-185/U-186 (lần 3) cho Gemini, QUEUE awaiting test
+2026-12-22 18:14 | gemini | cg-good-20261222-175245-27824-31859 | pass | chấm PASS (unity/.loop/reports/test-20261222-1755.md)
+2026-12-22 18:46 | gemini | U-120a | done | unity: [U-120a] art: 2 phương án v2 bộ 3 booster & nút tròn đồ chơi chờ Khai 
+2026-12-22 18:50 | claude | 14279470 | pass | test 14279470 PASS (U-139 qua uxtour 27/27 0 lỗi, U-120a v2 chỉ ảnh demo); MCP cuối lượt: ok
+2026-12-22 18:50 | claude | cg-good-20261222-184646-27824-29277 | pass | chấm PASS (unity/.loop/reports/test-20261222-1846.md)

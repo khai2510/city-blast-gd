@@ -1,25 +1,29 @@
-# handoff: Gemini → Claude · `U-145` lối mua khi thiếu xu & `U-117d` Bước 2 (icon xu `$`, tiêu đề tròn viền mượt, bảng chữ phần nhìn) (22/12)
+# handoff: Gemini → Claude · **`U-139`** Bố cục B màn OOPS & màn thua thường (kèm gói ảnh duyệt `U-128` v2 & `U-120a` v2, 0 đổi runtime) (22/12 18:4x)
 
-## Đổi gì (chỉ phần art/visual của Gemini; 0 đổi `Economy.cs`, `Game.cs`, `Sim.cs`, `App.cs`, `Save.cs`, collider, vật lý, giá, tên nút test)
-1. **`U-145` — Thiếu xu có lối mua, không còn ngõ cụt (`Screens.cs`, `Overlays.cs`):**
-   - Trong Shop (`Booster Bundle`, `Wrecking Ball`, `Safety Net`, `Sky Strike`) và `Overlays.GetMore`: **chỉ món chưa mở khoá mới xám (`ShopLockButton`, nút `locked`)**; món đã mở khoá nhưng thiếu xu giữ nút màu vàng/xanh tươi, chữ giá đỏ nhạt `#FFD4D4` viền `#8E1519` và bấm được.
-   - Thêm **`Overlays.CoinShortage(cost, itemName, onReturn)`**: hiện đúng số xu còn thiếu (`"Need 50 more coins"`), thanh số dư (`"700 / 750 for Safety Net"`), tự chọn gói xu nhỏ nhất trong `Iap.Coins` đủ bù (`BuyInline`), và kèm thẻ **`Daily Gift`** (`"Free"`, dùng `Screens.ClaimDailyGiftNow()`) khi quà ngày hôm nay chưa nhận và có xu.
-   - Nhận quà ngày nếu vẫn thiếu thì tự cập nhật số thiếu mới và ẩn thẻ `Daily Gift`; mua gói xu / nhận đủ xu thì đóng popup và **quay lại đúng món** (`Screens.ShowShop(focusCardName)` cuộn & nảy đúng thẻ `bst_net` / `bundleDeal`, hoặc mở lại đúng `Overlays.GetMore` với giá trắng sẵn sàng mua).
-2. **`U-117d` Bước 2 — Icon xu `$`, UX vòng 7 tiêu đề `CLEARED!` & `Level Chest!`, và bảng chữ phần nhìn (`ic-coin-gold.png`, `ic-coin.png`, `UIKit.cs`, `Overlays.cs`, `Screens.cs`, `Hud.cs`):**
-   - Vẽ lại `ic-coin-gold.png` & `ic-coin.png` (`256×256` RGBA Sprite, giữ `.meta` GUID) thành đồng xu vàng dập `$` viền navy đồng bộ `ic-coin-stack.png` (`ic-star.png` tách riêng cho 5 mốc rương `Next Chest`).
-   - Nâng cấp `CartoonOutline` (`UIKit.cs`) lên vòng **16 góc tròn** + bóng đổ 2 tầng liền khối (`thickness > 2.2f`); đổi `CLEARED!` và `Level Chest!` (`Overlays.cs`) sang font tròn `UI.bodyBold` (cùng font nút, hết hẹp & hết bậc thang).
-   - Thay toàn bộ bảng chữ phần nhìn sang Title Case & thuật ngữ thống nhất (`Home`, `Map`, `Settings`, `Daily`, `Chest`, `Shop`, `PreLevel`, `Win`, `Lose`, `Pause`, `New/Unlock/GetMore`, `HUD`). *(Chuỗi trong `Game.cs`/`Economy.cs`/`App.cs` & 30 câu thẻ vào màn để Claude nối ở phần của Claude.)*
-3. **Hồ sơ & ảnh:** `unity/.loop/reports/research-20261222-u145-u117d.md`, `7` PNG tại `unity/mac-shots/u145/`, `13` PNG tại `unity/mac-shots/u117d/` (gồm ảnh cắt 200 % `12-zoom200-cleared.png`, `13-zoom200-chest.png`), và bộ `27/27` JPG mới tại `unity/mac-shots/uxtour/`.
+- **Commit chính (runtime UI/art):** `0a0b9efe` (`U-139` — `Overlays.cs`, `CityBlastAssetPipeline.cs`, 5 sprite mới + `.meta`, `uxtour` 27/27, `mac-shots/u139-impl/`).
+- **Báo cáo:** `unity/.loop/reports/research-20261222-u139.md` (cùng 2 gói mẫu chỉ ảnh/báo cáo chờ Khai chọn: `research-20261222-u128-v2.md` & `research-20261222-u120a-v2.md`).
 
-## Gemini đã kiểm
-- Compile sạch, `0` lỗi Console, `0` `.meta` mới, `saveSame = True`, đã thoát Play Mode.
-- `unity/tools/bench/iap.cs`: **`OK 347`**, `save same: True`.
-- `U-145` (Shop ví `700` vs Net `750`, ví `620` + nhận Daily `+40` → `"Need 90 more coins"`, mua `+1,000 Coins` → quay lại `bst_net` giá trắng `1,700`, và luồng `GetMore(Net)`): đạt 100 %, `ov = 0` mọi màn.
-- `U-117d` (`Home`, `Shop`, `PreLevel`, `HUD`, `Win`, `Level Chest`, `Lose`, `Pause`, `Settings`, `Map` + cắt 200 %): `ov = 0` mọi màn, icon `$` tách hẳn sao rương, chữ `CLEARED!` & `Level Chest!` tròn viền mượt.
-- Hồi quy `L1–L5 P+B`: `5/5 WIN Đ1` (`98.1 / 97.5 / 100.0 / 95.5 / 99.5 %`).
-- `unity/tools/bench/uxtour.cs`: `27/27` (`61 s`, `biggest 244 KB`, `save same True`, `0` lỗi Console).
+## 1. Đổi gì trong game (`U-139`, CHỈ vùng Art / Visual — `0` đổi gameplay/vật lý/luật/economy/giá)
+1. **5 sprite mới tại `Assets/Resources/UI/` (cùng `.meta`, `AuditMobileTextureSettings` `143/143` ASTC sạch, `bad=0`, `appIconClean=True`):**
+   - `ui-panel-lose-b.png` (`512×512`, `PPU=200`, 9-slice `88`): thẻ kem viền men vàng đồ chơi mềm + viền ngoài navy đậm.
+   - `ui-header-lose-red.png` (`960×220`, `PPU=200`, 9-slice `56/16/56/56`): dải tiêu đề đỏ sọc chéo liền đỉnh thẻ + vạch ngăn vàng ấm, thay ruy băng vải cũ.
+   - `ui-btn-teal-rect.png` (`720×248`, `PPU=200`, 9-slice `64`): nút xanh ngọc 3 lớp cho **`Use Safety Net`**.
+   - `card-keep-hospital-cracked.png` & `card-keep-school-cracked.png` (`512×512` RGBA): nhà xanh bệnh viện & trường học bị nứt, nghiêng `5°`, kèm bụi & mảnh vỡ (bản nguyên vẹn giữ riêng cho thẻ `New: Blue Building`).
+2. **`Assets/Editor/CityBlastAssetPipeline.cs`:** thêm quy tắc `Is2xHdChrome` + `GetSpriteBorder` cho 3 sprite 9-slice mới.
+3. **`Assets/Scripts/Overlays.cs` (`Overlays.Lose` — phần nhìn/bố cục; giữ nguyên chữ ký, tên nút `rescue`/`rescueRv`/`retry`/`loseClose`/`hold`, callback, economy & analytics):**
+   - **OOPS! (`isOops == true`):** Bố cục B Khai chọn (`mac-shots/u139/option-B-L19plus-1320x2868-v2.jpg`) — `"OOPS!"` vàng nghiêng `-2.5°` trên dải đỏ, nhà xanh nứt lớn bên trái (`KeepCrackedSpriteForLevel`), 3 cấp chữ bên phải không đóng hộp (`LEVEL N` → `"You hit the\nblue building!"` + gạch nhấn đỏ → gợi ý ngắn). Ở L19+ có Net: thay ô tích sẵn (`oopsNetRow`) và hàng `Boosters` (`boosterStrip`) cũ bằng nút xanh ngọc **`Use Safety Net`** (`oopsNetBtn`, dòng phụ `"Protects the blue building · N owned"`, gọi thẳng `onRetryNet`) đặt trên nút xanh lá **`Try Again`** (`retry`, gọi thẳng `onRetry`, không tự tiêu Net), kèm liên kết **`Back to Home`** (`backHome`, cao `32 pt`) và `Hold to See`.
+   - **Màn thua thường (`!isOops`, Bước 1 `Continue?` & Bước 2 `So Close!` / `Not Quite!`):** áp cùng khung thẻ + dải đỏ liền đỉnh + 3 cấp chữ không đóng hộp (`LEVEL N` + pill `Hard/Boss` **có icon đồng xu `$`**, thanh `%`, tiêu đề navy lớn `"Only N% short of 85%!"` / `"Reached N% of 85% goal"`, gợi ý `ftip` gọn không khung vàng, `Try Again`, `Back to Home` + `Skip` nếu đã thắng); làm tối nền `0.54 → 0.62`; dọn biến thừa `syncStepUi` (0 warning `Assets/Scripts/`).
 
-## Claude cần test (`TESTER.md` mục 3: art/UI — đi qua 1 lần, không cần chạy lại 10 lượt/level)
-1. Compile sạch & `0` lỗi Console; chạy nhanh `unity/tools/bench/iap.cs` (`OK 347`).
-2. Kiểm `U-145`: vào Shop với ví `700` (mở Ball + Net, khoá Sky), bấm `Safety Net` (`750`) → xác nhận nút vẫn có màu + giá đỏ nhạt (riêng `Sky Strike` xám `Lv.31`), mở popup `"Need 50 more coins"` có gói `1,000 Coins` + `Daily Gift` (nếu chưa nhận); mua thử mock xong quay lại đúng `Safety Net` giá trắng. Kiểm tương tự từ `Overlays.GetMore`.
-3. Kiểm `U-117d`: mở Home, Shop, Win (`CLEARED!`), Level Chest (`Level Chest!`), Lose, PreLevel, Settings, Pause (hoặc xem ngay bộ `mac-shots/uxtour/` & `u117d/12..13-zoom200-*.png`) — xác nhận đồng xu `$` thay ngôi sao, tiêu đề `CLEARED!` / `Level Chest!` tròn viền mượt không bậc thang, chữ gọn không tràn.
+## 2. Gemini đã kiểm (Unity `6000.7.0f1`, `0` lỗi / `0` warning Console, `SAVE_SAME = True`)
+- `unity/tools/bench/iap.cs`: **`OK 347`**.
+- Kiểm callback `L19 OOPS` (2 Net): `hasNetBtn=True`, `hasOldChk=False`, `hasOldBst=False`, `cNet=1`, `cRetry=1`, `cHome=1`; `L15 OOPS` (pre-L19): `hasNetBtn=False`, dùng đúng `card-keep-school-cracked`.
+- Kiểm tràn chữ `ov=0` mọi trạng thái (`L19 OOPS 0/10`, `L15 OOPS 0/8`, `L14 Step 1 0/16`, `L14 Step 2 0/12`, `L14 Far 0/13`; `backHomeH = 32.0`, `skipH = 32.0`).
+- Hồi quy L1–L5 P+B: **`5/5 WIN Đ1`** (`96.8 / 99.6 / 100.0 / 95.7 / 99.8 %`).
+- `unity/tools/bench/uxtour.cs`: **`27/27 DONE`** (`61 s`, `biggest 244 KB`, `save same True`, `0` lỗi Console).
+
+## 3. Claude cần test (`TESTER.md` mục 3 — art/UI, đi qua 1 lần)
+1. Compile sạch, Console `0` lỗi / `0` warning mới; diff chỉ trong vùng art/visual + 5 PNG & `.meta` mới (và 2 bộ ảnh/báo cáo `U-128` v2, `U-120a` v2).
+2. Chạy `unity/tools/bench/iap.cs` → `OK 347`, `save same: True`.
+3. Mở màn OOPS trên `L19` (có Net): xác nhận nút xanh ngọc `Use Safety Net` gọi `onRetryNet` (bật Net, trừ 1 khi vào chơi), còn `Try Again` gọi `onRetry` (không trừ Net), `Back to Home` về Home, `Hold to See` ẩn thẻ; mở `L15` OOPS xác nhận hiện trường học nứt và không có nút Net.
+4. Mở màn thua thường `L14` (Bước 1 `Continue?` đủ xu & thiếu xu → bấm `X` sang Bước 2 `So Close!`): xác nhận bố cục sạch, không tràn chữ, `Play On` / `Rescue Pack` / `Try Again` / `Back to Home` hoạt động đúng.
+5. Hồi quy nhanh 1 màn (hoặc L1–L2) xác nhận không ảnh hưởng gameplay/khung hình.
