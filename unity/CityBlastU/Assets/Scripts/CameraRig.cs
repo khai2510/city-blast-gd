@@ -21,9 +21,10 @@ namespace CityBlast
         float baseYaw, yaw, yawVel, pitch = 0.36f, pitchVel;
         float dist = 30f, zoomK = 1f, zoomT = 1f, zoomVel, zOpen = 1f, zMin = 0.3f, zMax = 2.5f;
         float focusY, camFocusY, focusVel, panT, pan, panVel, tiltK, tiltVel;
-        Vector3 pivot, padPivot, heroXZ;
+        Vector3 pivot, padPivot, boxXZ, diagXZ, heroXZ;
         float lotRadius, heroTop, finalYawSaved;
-        int lastScreenW, lastScreenH;
+        int lastScreenW, lastScreenH, lastChipMask = -1;
+        float lastTopInsetPx = -1f, lastBotInsetPx = -1f;
         Vector2 shift, shiftT, shiftVel;   // lens shift in px
         // gestures
         float dragYaw0; Vector2 dragStart; bool dragH, dragV; float pan0; float pinchZ0, pinchD0;
@@ -53,9 +54,12 @@ namespace CityBlast
             var L = sim.L;
             boxes.Clear();
             var all = new Bounds(); bool has = false;
+            float solidTop = 0f;
+            float uMin = 1e9f, uMax = -1e9f, vMin = 1e9f, vMax = -1e9f;
             foreach (var m in sim.blocks)
             {
                 if (m.anchor || m.prop) continue;   // U-89: include protected (keep) buildings in Plan framing bounds
+                solidTop = Mathf.Max(solidTop, m.spawn.y + m.half.y);
                 var bb = new Bounds(m.spawn, m.half * 2f);
                 if (m.go != null)
                 {
@@ -66,19 +70,40 @@ namespace CityBlast
                 }
                 boxes.Add(bb);
                 if (!has) { all = bb; has = true; } else all.Encapsulate(bb);
+                // U-193: accumulate 45-deg rotated XZ extents (u = x + z, v = x - z) for symmetric framing on asymmetric/keep lots
+                float x0 = bb.min.x, x1 = bb.max.x, z0 = bb.min.z, z1 = bb.max.z;
+                float u00 = x0 + z0, u11 = x1 + z1, v01 = x0 - z1, v10 = x1 - z0;
+                if (u00 < uMin) uMin = u00; if (u11 > uMax) uMax = u11;
+                if (v01 < vMin) vMin = v01; if (v10 > vMax) vMax = v10;
             }
-            if (!has) { all = new Bounds(new Vector3(L.padX, 5, L.padZ), Vector3.one * 10); boxes.Add(all); }
+            if (!has)
+            {
+                all = new Bounds(new Vector3(L.padX, 5, L.padZ), Vector3.one * 10);
+                boxes.Add(all);
+                uMin = all.min.x + all.min.z; uMax = all.max.x + all.max.z;
+                vMin = all.min.x - all.max.z; vMax = all.max.x - all.min.z;
+            }
             lotRadius = new Vector2(all.extents.x, all.extents.z).magnitude;
-            heroTop = all.max.y; heroXZ = new Vector3(all.center.x, 0, all.center.z);
-            focusY = all.max.y * 0.44f;
+            heroTop = all.max.y;
+            boxXZ = new Vector3(all.center.x, 0f, all.center.z);
+            float uMid = 0.5f * (uMin + uMax), vMid = 0.5f * (vMin + vMax);
+            diagXZ = new Vector3(0.5f * (uMid + vMid), 0f, 0.5f * (uMid - vMid));
+            heroXZ = boxXZ;
+            float visualFocusY = all.max.y * 0.44f;
+            // U-193: when tall lightweight decor (e.g. L33 Shell Hall sails 23 m vs solid hall 11 m) extends well above the solid blocks,
+            // anchor focusY closer to the solid structure so buildings & blue keeps stay vertically centred both in Plan and after collapse.
+            if (solidTop > 1f && all.max.y > solidTop * 1.25f)
+                visualFocusY = Mathf.Lerp(solidTop * 0.50f, visualFocusY, 0.45f);
+            focusY = visualFocusY;
             float face = Mathf.Round(L.yawDeg * Mathf.Deg2Rad / (Mathf.PI / 2)) * (Mathf.PI / 2);
             float finalYaw = face + TURN;
             finalYawSaved = finalYaw;
-            // pivot: the pad centre, or the lot's x/z centre if that frames closer (web FIX-1237)
+            // pivot: the pad centre, AABB centre, or 45-deg diagonal centre — whichever frames closest & most centred (web FIX-1237 + U-193)
             padPivot = new Vector3(L.padX, 0, L.padZ);
             dist = SolvePivotAndDist(finalYaw);
             zOpen = 1f; zoomT = zoomK = 1f; zoomVel = 0f;
             lastScreenW = Mathf.RoundToInt(ViewW); lastScreenH = Mathf.RoundToInt(ViewH);
+            lastTopInsetPx = topInsetPx; lastBotInsetPx = botInsetPx; lastChipMask = CurrentChipMask();
             zMax = Mathf.Max(1.25f, 2.0f);
             panT = pan = 0f; panVel = 0f; tiltK = 0f; tiltVel = 0f; pitchVel = 0f; focusVel = 0f;
             trauma = 0f;
@@ -96,14 +121,55 @@ namespace CityBlast
             Apply(true);
         }
 
-        // Shared framing distance solver for both Frame() and LateUpdate() resize (web CAM-NEAR: x0.8, 0.97 guard on 45-deg yaws)
+        int CurrentChipMask()
+        {
+            if (Hud.I == null || Hud.I.chips == null) return 0;
+            int m = 0;
+            if (Hud.I.chips.ContainsKey("net")) m |= 1;
+            if (Hud.I.chips.ContainsKey("wreck")) m |= 2;
+            if (Hud.I.chips.ContainsKey("sky")) m |= 4;
+            return m;
+        }
+
+        // U-193: booster chip keep-out rects (in px relative to screen centre, +right / +up) and vertical play-band lift.
+        // Matches Hud.Build layout: SafeColumn(520), bs=64, bGap=10, lX=10 (badge +6), rX=-10, rY=92 above botSafe.
+        void GetChipMetrics(float VW, float VH, out bool hasLeft, out int rightCount, out float chipLiftPx,
+                            out float leftChipX, out float leftChipY, out float rightChipX, out float rightChipY)
+        {
+            int mask = CurrentChipMask();
+            hasLeft = (mask & 1) != 0;
+            rightCount = ((mask & 2) != 0 ? 1 : 0) + ((mask & 4) != 0 ? 1 : 0);
+            float sc = UI.Scale;
+            if (sc <= 0.01f) sc = Mathf.Min(VW / 393f, VH / 852f);
+            float botSafePx = Mathf.Max(0f, botInsetPx - 94f * sc);
+            float colW = Mathf.Min(VW / sc, 520f);
+            float colX0 = (VW - colW * sc) * 0.5f;
+            float pad = 6f * sc;
+            leftChipX = (colX0 + 80f * sc + pad) - VW * 0.5f;
+            leftChipY = (botSafePx + 156f * sc + pad) - VH * 0.5f;
+            rightChipX = (colX0 + (colW - 74f) * sc - pad) - VW * 0.5f;
+            float rightTopCss = rightCount > 0 ? (92f + rightCount * 64f + Mathf.Max(0, rightCount - 1) * 10f) : 0f;
+            rightChipY = (botSafePx + rightTopCss * sc + pad) - VH * 0.5f;
+            chipLiftPx = (rightCount >= 2 ? 28f : (hasLeft || rightCount == 1 ? 18f : 0f)) * sc;
+        }
+
+        float PlayMidPx(float VH, float chipLiftPx)
+        {
+            float effBot = botInsetPx + chipLiftPx;
+            return (effBot + (VH - topInsetPx)) * 0.5f - VH * 0.5f;   // px from screen centre, + up
+        }
+
+        // Shared framing distance solver for both Frame() and LateUpdate() resize (web CAM-NEAR: x0.8, 0.97 guard on 45-deg yaws + U-193 chip clearance)
         float SolvePivotAndDist(float finalYaw)
         {
-            float dPad = FitAll(padPivot, finalYaw), dBox = FitAll(heroXZ, finalYaw);
-            pivot = dBox < dPad ? heroXZ : padPivot;
-            float D = Mathf.Min(dPad, dBox);
+            float dPad = FitAll(padPivot, finalYaw), dBox = FitAll(boxXZ, finalYaw);
+            float dDiag = (diagXZ - boxXZ).sqrMagnitude > 0.04f ? FitAll(diagXZ, finalYaw) : dBox;
+            pivot = padPivot; float D = dPad;
+            if (dBox < D) { D = dBox; pivot = boxXZ; }
+            if (dDiag < D) { D = dDiag; pivot = diagXZ; }
+            heroXZ = dDiag < dBox ? diagXZ : boxXZ;
             float DE = 0f;
-            for (int k = 0; k < 4; k++) DE = Mathf.Max(DE, Fit(pivot, finalYaw + k * Mathf.PI / 2f, PITCH, 0.97f));
+            for (int k = 0; k < 4; k++) DE = Mathf.Max(DE, Fit(pivot, finalYaw + k * Mathf.PI / 2f, PITCH, 0.97f, true));
             return Mathf.Max(D * 0.8f, DE);
         }
 
@@ -112,19 +178,23 @@ namespace CityBlast
             float d = 0;
             for (int face = 0; face < 4; face++)
                 for (int s = 0; s < 4; s++)
-                    d = Mathf.Max(d, Fit(piv, finalYaw + face * Mathf.PI / 2 - TURN * (s / 3f), PITCH, 0.9f));
+                    d = Mathf.Max(d, Fit(piv, finalYaw + face * Mathf.PI / 2 - TURN * (s / 3f), PITCH, 0.9f, false));
             return d;
         }
 
-        // the distance at which the lot fits the play area from this yaw / pitch (lens shift centres it; strict 5-95% x, 10-90% y viewport bounds)
+        // the distance at which the lot fits the play area from this yaw / pitch (lens shift centres it; strict 5-95% x, 10-90% y viewport bounds + U-193 chip avoidance)
         // U-104b: rotate every box corner once per Fit (rotation is independent of D: q = inv * (corner - target) + (0, 0, D)), then bisect on z + D.
-        float Fit(Vector3 piv, float yw, float pt, float hFrac)
+        float Fit(Vector3 piv, float yw, float pt, float hFrac, bool checkChips)
         {
             float VH = ViewH, VW = ViewW, f = (VH / 2f) / Mathf.Tan(FOV * Mathf.Deg2Rad / 2f);
-            float playH = Mathf.Max(100f, VH - topInsetPx - botInsetPx);
-            float playMid = (botInsetPx + (VH - topInsetPx)) * 0.5f - VH * 0.5f;
+            bool hasLeft; int rightCount; float chipLiftPx, leftChipX, leftChipY, rightChipX, rightChipY;
+            GetChipMetrics(VW, VH, out hasLeft, out rightCount, out chipLiftPx, out leftChipX, out leftChipY, out rightChipX, out rightChipY);
+            float sc = UI.Scale;
+            if (sc <= 0.01f) sc = Mathf.Min(VW / 393f, VH / 852f);
+            float playH = Mathf.Max(100f, VH - topInsetPx - (botInsetPx + chipLiftPx));
+            float playMid = PlayMidPx(VH, chipLiftPx);
             float halfW = Mathf.Min(VW * 0.435f, VW * 0.5f - 16f * cssK);
-            float minSy = (0.12f - 0.5f) * VH - playMid;
+            float minSy = Mathf.Max((0.12f - 0.5f) * VH, (botInsetPx + 4f * sc) - VH * 0.5f) - playMid;
             float maxSy = (0.88f - 0.5f) * VH - playMid;
             float maxH = playH * hFrac;
 
@@ -168,6 +238,12 @@ namespace CityBlast
                     if (z < 0.5f) { ok = false; break; }
                     float sx = fitFx[j] / z, sy = fitFy[j] / z;
                     if (sx > halfW || sx < -halfW || sy < minSy || sy > maxSy) { ok = false; break; }
+                    if (checkChips)
+                    {
+                        float syScr = sy + playMid;
+                        if (hasLeft && sx < leftChipX && syScr < leftChipY) { ok = false; break; }
+                        if (rightCount > 0 && sx > rightChipX && syScr < rightChipY) { ok = false; break; }
+                    }
                     if (sy < ymin) ymin = sy;
                     if (sy > ymax) ymax = sy;
                 }
@@ -252,10 +328,16 @@ namespace CityBlast
         void LateUpdate()
         {
             int vw = Mathf.RoundToInt(ViewW), vh = Mathf.RoundToInt(ViewH);
-            if (boxes.Count > 0 && (vw != lastScreenW || vh != lastScreenH) && vw > 10 && vh > 10)
+            int chipMask = CurrentChipMask();
+            float curTop = Hud.I != null ? Hud.I.TopInsetCss * UI.Scale : topInsetPx;
+            float curBot = Hud.I != null ? Hud.I.BotInsetCss * UI.Scale : botInsetPx;
+            bool insetsChanged = Mathf.Abs(curTop - lastTopInsetPx) > 1f || Mathf.Abs(curBot - lastBotInsetPx) > 1f;
+            if (boxes.Count > 0 && vw > 10 && vh > 10 && (vw != lastScreenW || vh != lastScreenH || insetsChanged || chipMask != lastChipMask))
             {
                 lastScreenW = vw; lastScreenH = vh;
-                if (Hud.I != null) { topInsetPx = Hud.I.TopInsetCss * UI.Scale; botInsetPx = Hud.I.BotInsetCss * UI.Scale; }
+                topInsetPx = lastTopInsetPx = curTop;
+                botInsetPx = lastBotInsetPx = curBot;
+                lastChipMask = chipMask;
                 dist = SolvePivotAndDist(finalYawSaved);
                 ComputeZMin();
             }
@@ -320,8 +402,10 @@ namespace CityBlast
             cam.transform.SetPositionAndRotation(look + rot * new Vector3(0, 0, -D), rot);
             UpdateFog(D);
 
-            // lens shift: the pivot at the horizontal centre, the lot's centre at the middle of the play area
-            float playMid = (botInsetPx + (ViewH - topInsetPx)) / 2f - ViewH / 2f;   // px from screen centre, + up
+            // lens shift: the pivot at the horizontal centre, the lot's centre at the middle of the play area (above dock + booster chips)
+            bool hasLeft; int rightCount; float chipLiftPx, lcx, lcy, rcx, rcy;
+            GetChipMetrics(ViewW, ViewH, out hasLeft, out rightCount, out chipLiftPx, out lcx, out lcy, out rcx, out rcy);
+            float playMid = PlayMidPx(ViewH, chipLiftPx);
             shiftT = new Vector2(0, playMid);
             if (snap) shift = shiftT;
             else if (udt > 0f) shift = Vector2.SmoothDamp(shift, shiftT, ref shiftVel, 0.25f / 3f, Mathf.Infinity, udt);

@@ -1,3 +1,34 @@
+# notes-gemini — cập nhật PREP 2026-12-22 20:42 (`wt-gemini`, nền sạch `cg-good-20261222-203145-27824-30112` `294755d4`, chuẩn bị **`U-193`** khung camera `CameraRig.cs` cho L33 & né chip booster; Roslyn `TYPECHECK OK` 25/25 file `0` lỗi, mô phỏng số 36/36 màn × 4 góc × 2 cỡ màn `0` vượt khung & `0` đè chip, `0` Unity MCP, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `wt-gemini` nằm sạch trên `cg-good-20261222-203145-27824-30112` (`294755d4` — `U-195`, `U-196`, `U-192` đã được Claude chấm PASS).
+- Việc `ready` duy nhất không bị chặn của Gemini trong `QUEUE.md` hiện là **`U-193`** (`U-187` chờ `U-182` Claude PASS; `U-128`/`U-120a`/`U-120b` chờ Khai duyệt).
+- Chỉ sửa đúng `unity/CityBlastU/Assets/Scripts/CameraRig.cs` (giữ nguyên toàn bộ API public & các trường private `pivot`, `heroXZ`, `tiltK` mà `BotBench.cs` đọc bằng reflection). Biên dịch thử toàn bộ `25` tệp `Assets/Scripts/*.cs` bằng Unity `6000.7.0f1` Roslyn `csc.dll`: **`TYPECHECK OK`** (`0` lỗi, `0` warning). `0` `.meta` mới, `0` sửa file ngoài `.wt/gemini`.
+
+## 2. Chi tiết **`U-193`** đã chuẩn bị (`CameraRig.cs`)
+- **Chẩn đoán nguyên nhân trên ảnh iPhone `1320×2868` & số liệu `L33.json`:**
+  1. **Tâm xoay lệch trên lô không đối xứng (`diagXZ` vs AABB `boxXZ`):** `heroXZ` lấy tâm hộp AABB theo trục thế giới `(1.90, 0, -2.81)` bị nhà kho `Shed` (`z=-11.6`) kéo lệch khỏi 2 nhà xanh `School`/`Hospital` theo góc chiếu 45° → ở `q0` toàn lô dạt hẳn sang phải `X=[0.195, 0.935]` (`midX=0.565`, ép `Hospital` sát biên phải `0.935` và đẩy camera lùi xa tới `D=170.4 m` trên iPhone `1320×2868`), còn `q1/q2` lại dạt trái (`midX=0.443`).
+  2. **Mái buồm trang trí cao kéo `focusY` lên quá cao:** `L33` có thân đặc `solidTop=11.0 m` (2 nhà xanh `7.5–8.85 m`), chỉ riêng 4 cánh buồm `prism` cao `23.02 m` → `focusY = 23.02 × 0.44 = 10.13 m` cao hơn nóc cả 2 nhà xanh; khi ở `Plan` cả 2 nhà xanh bị đẩy xuống thấp, còn sau khi buồm sập (như ảnh Khai `L33-81pct-20261222.png`) toàn bộ phần còn lại nằm dưới tâm màn, nửa trên chỉ còn cỏ trống.
+  3. **`Fit()` không tránh vùng 3 chip booster & đáy dock trên iPhone cao (`1320×2868`):** `minSy` dùng cứng `0.12` (thấp hơn cả đỉnh dock `0.138` trên iPhone safe-area `34 pt`), không tránh chip `Net` góc trái (`Y ≤ 0.223`) và `Ball`/`Sky Strike` góc phải (`Y ≤ 0.309`), đồng thời `playMid` âm (`-0.019`) kéo toà tụt xuống vùng chip; `LateUpdate()` cũng chưa giải lại khi `topInsetPx`/`botInsetPx` hoặc danh sách chip `Hud.I.chips` đổi sau `Frame()`.
+- **Sửa trong `CameraRig.cs`:**
+  1. Tính thêm **tâm hộp xoay 45° `diagXZ`** (`u = x+z, v = x-z`) trong `Frame()` và cho `SolvePivotAndDist()` chọn ứng viên gần & cân nhất trong `{padPivot, boxXZ, diagXZ}` (bỏ qua gọi `FitAll(diagXZ)` khi lô đã đối xứng `sqrDist ≤ 0.04` để giữ tốc độ `U-104b`). Cập nhật `heroXZ = dDiag < dBox ? diagXZ : boxXZ` để khi người chơi zoom gần không bị trôi lệch tâm và khớp 100 % với `BotBench.LookXZ`.
+  2. Neo `focusY` gần khối thân đặc khi trang trí cao vượt `1.25× solidTop` (`visualFocusY = Lerp(solidTop * 0.50f, all.max.y * 0.44f, 0.45f)` — chỉ kích hoạt ở `L33` `10.13 → 7.58 m` & `L34` `10.34 → 9.72 m`, **`0.000 m` thay đổi ở `L01–L32` & `L35–L36`**).
+  3. Thêm `CurrentChipMask()`, `GetChipMetrics()` và `PlayMidPx()` dùng chung cho cả `Fit()` và `Apply()`: đọc trực tiếp `Hud.I.chips` (`net`/`wreck`/`sky`), giữ đáy công trình cao hơn đỉnh dock `+4 pt`, tránh trọn 2 góc chip booster (`+6 pt` đệm kể cả huy hiệu đỏ) ở cả 4 góc quay `90°`, và nâng nhẹ tâm vùng chơi `chipLiftPx` (`0 / 18 / 28 pt` theo số chip mở — `0` đổi dọc cho `L01–L08`).
+  4. `LateUpdate()` đọc trực tiếp `curTop = Hud.I.TopInsetCss * UI.Scale` / `curBot = Hud.I.BotInsetCss * UI.Scale` trước khi so `lastTopInsetPx`, `lastBotInsetPx`, `lastChipMask` để tự căn lại ngay khi safe-area iOS hoặc booster mới mở (`IntroDone(true)`) đổi sau `Frame()`.
+- **Dự báo mô phỏng chính xác 36/36 màn (`1080×1920` & `1320×2868` `safe 59/34`):**
+  - Toàn bộ **`36/36` màn** (cả tiến trình thường lẫn chơi lại đủ 3 booster): **`0` vượt khung `[0.05, 0.95] × [0.10, 0.90]`**, **`0` góc chạm chip booster** trên tất cả `36 × 4 × 2 = 288` tổ hợp (gỡ luôn lỗi cũ `L20` nhà xanh bị nút `Net` che!).
+  - **`L33 Shell Hall` trên iPhone `1320×2868`:** `dist 170.4 → 149.8 m` (`+13.8 %` to rõ hơn), `q0`: `X=[0.073, 0.935]` (`midX=0.504` chính giữa!), `Y=[0.354, 0.689]` (`PostSail Y=[0.354, 0.585]`, `midY=0.469` ở giữa màn ngay cả sau khi buồm sập!), `School X=[0.15, 0.31] Y=[0.45, 0.56]`, `Hospital X=[0.76, 0.93] Y=[0.37, 0.46]` (cao hơn đỉnh `Sky Strike` `0.309` tới `+6.1 %`); đủ cả `q1/q2/q3` (`midX = 0.499–0.506`, 2 nhà xanh trọn trong khung & sạch chip).
+
+## 3. Checklist kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới), sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng **`U-193`** trên `L33 Shell Hall` ở khổ iPhone `1320×2868` (có safe area `59/34 pt` như `uxtour.cs`, `Quality = 2` Medium, đủ 3 chip `Net`/`Ball`/`Sky Strike` mở) và `Phone 1080×1920`:**
+   - Chụp vào `unity/mac-shots/u193/`: (1) `L33` lúc đặt TNT (`Plan q0` + xoay `q1/q2/q3`), (2) `L33` sau nổ Đợt 1 / Đợt 2 (khi buồm đã sập), xác nhận: **thấy trọn cả 2 nhà xanh (không bị cắt mép, không chip nào đè lên kể cả huy hiệu đỏ), toà nằm giữa màn (không tụt xuống 1/3 dưới)**.
+   - Quét tự động khung `U-89` toàn bộ **`36/36` màn** ở `1080×1920` và `1320×2868` (`x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]`, `0` chồng lấn chip booster trên các màn `keep` `L15/L17/L19/L20/L26/L28/L30/L33/L35`).
+   - Đo nhanh thời gian nạp `L5`/`L10`/`L33` xác nhận không phá `U-104b`.
+3. **Hồi quy & bàn giao:** L1–L5 P+B `5/5 WIN Đ1`, `iap.cs OK`, chạy lại `uxtour.cs` nếu `index.md` cũ > 3 giờ, khôi phục `blastRush.save.v2`, thoát Play Mode; ghi report `reports/research-20261222-u193.md`, cập nhật `QUEUE.md` (`U-195`/`U-196`/`U-192` → `done PASS cg-good-20261222-203145-27824-30112`, `U-193` → `awaiting test`) & `handoff.md`, commit & `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 20:28 (Hoàn tất kiểm, tinh chỉnh & bàn giao trọn **`3/3` mã U** từ `wt-gemini`: **`U-195`** chữ màn thua + **`U-196`** 5 chấm Chest ở Home & giá trắng/`Need N` Shop/`GetMore` + **`U-192`** mái L33 Shell Hall vân bê tông-sỏi, parapet & HVAC đồng bộ ẩn `U-194`; `iap.cs OK 347`, `uxtour 27/27`, L1–L5 `5/5 WIN`, `0` lỗi Console)
 
 - **Phát hiện & sửa ngay trong Unity (`dd084ee9`):**
