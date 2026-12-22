@@ -2366,3 +2366,27 @@
 4. Đợt sau không bật lưới: nhà xanh hết đóng băng (rb.isKinematic false), mảnh tựa lên không gây OOPS oan (vận tốc thấp); object `"net"` biến mất.
 5. Bài dạy L19 (Net intro) vẫn chạy; OOPS → TRY AGAIN có tích → BLAST tiêu 1 lưới và bật vòm.
 6. Nhắn Gemini (handoff): U-187 đọc `sim.KeepShield` để hiện/tắt vòm; object `"net"` là dấu cũ, có thể bỏ khi có vòm.
+
+## 2026-12-22 PREP (143): U-98 L8 siết bằng kết cấu (xuất JSON xong, chưa đo Unity)
+- STATE (`ws-unity`): commit_awaiting_verdict none → merge last_good `cg-good-20261222-200140-27824-24695` (sạch). U-182 (`537b5414`) vẫn trong wt chờ build.
+- QUEUE: U-184 cần đo Unity → để lượt build; U-182 xong ở PREP 142; làm **U-98** (Khai 22/12: "siết L8 bằng kết cấu, giữ số bom; thêm vài chỗ cứng hơn ở mặt trước và sau toà").
+- Chẩn đoán (`reports/u141-20261222-L06-L07-L08.md`): người mù thắng 9/10 vì dồn 6–10 TNT vào mặt hướng sân (z+) của tháp giữ T → T 45 m đổ kéo cả pháo đài. Bot mù web (`blind.js`) 0/10 như Unity → không dùng làm thước.
+- **Đổi (`46200f7f`):** `g7uFortTower` nhận `hard: { rows: 'z', k: 2 }`: hàng trụ trệt mặt trước (z+) và sau (z−) của T, cả góc (6/8 trụ) **ốp đá sáng cả chiều cao + 2 vạch** (nhìn thấy là cứng) và hp ×2 (798 → 1596 ≈ 8 TNT/trụ). Hai trụ giữa x+ / x− giữ gạch 4 TNT → lời giải `T:x+` giữa vẫn đổ T đè B. hp nhân ở `build.js` (thẻ `b.hpK`, sau luật đế `pierTnt`) nên vào JSON; Unity đọc `hp` từng khối, **không đổi C#**. Diff JSON: 6 khối T đổi hp + 18 mảnh trang trí (kd 441 → 459), số khối/bond/group không đổi. 22 TNT giữ nguyên.
+- Web 22/12 (probe, vật lý web — chỉ để so trước/sau):
+
+| Cách đặt | Trước | Sau |
+|---|---:|---:|
+| Lời giải 20 TNT | 90.4 % | 90.4 % |
+| 6 TNT góc/giữa mặt sân T + 2 D (giống `gioi #1`) | 45.7 / 46.6 % (T đổ) | 0.5 / 0.6 % |
+| 10 TNT rải mặt trước T + 2 C (`moi #2`) | 45.8 % | 0.6 % |
+| 3 giữa trước + 3 góc trước x+ (`gioi #3`) | 52 % | 0.6 % |
+| 4 / 5 TNT trụ giữa x+ | 49.5 / 51.2 % | như cũ |
+| 8 TNT một trụ mặt trước | 55.9 % | 44.9 % (vẫn đổ được) |
+  check.js: stand 0/0, plan 90.4, fails []. Đường "3 TNT mỗi tháp góc" (`moi #3`) không đụng (web không đổ tháp góc với 3 quả; Unity người thật đổ được).
+### Kế hoạch kiểm U-98 (lượt build, Unity)
+1. refresh_unity(force) + restart Play (JSON level cache). Compile 0 lỗi (không đổi C#).
+2. L8 đứng yên 8 s: 0 bond mất / 0 khối chết. Ảnh góc mở màn: trụ ốp đá ở mặt trước T nhìn rõ khác trụ gạch giữa x+; khung trong x 0.05–0.95, y 0.10–0.90.
+3. BotBench P (lời giải `L.sol`) ≥ 85 % đợt 1 (cũ 10/10, TB 97.5 %). Rồi `StartBlind("8", 10, "u98-stone")` ghi `bots-runs.csv`.
+4. TESTER.md: sửa kết cấu → **3 lượt chơi mù** (moi/thuong/gioi). Đích U-98: mù 30–50 % (≈1/3 trong 3 lượt OK), giỏi ≥ thường ≥ mới, không lỗi che/chạm.
+5. Nếu quá khó (0/3 và không ai tìm ra trụ gạch x+): hạ `k` 2 → 1.6 trong `levels.js` (T.hard.k), build lại theo lệnh notes cũ, xuất `L08.json`. Nếu vẫn dễ (3/3 thắng đợt 1): thêm `hard` cho mặt sân tháp góc C/D. Quá 2 thử không đạt → trả bản cũ (`git show 46200f7f^:…/L08.json`), ghi đề xuất.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u8h.html 8`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u8h.html 8`; `EXPORT_OUT=/tmp/exp8h … node unity/tools/export-levels.js /tmp/game-u8h.html 8`; probe kịch bản `/tmp/p143/sc.js` qua `/tmp/cbprobe25/probe.js`.
