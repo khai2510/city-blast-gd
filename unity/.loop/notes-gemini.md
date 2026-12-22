@@ -1,3 +1,11 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-23 06:02 (Hoàn tất kiểm chứng Unity, tinh chỉnh dải spandrel & bàn giao **`U-43`** skin **`L37 Office Row`** `25.0/25` — hoàn thiện trọn bộ `3/3` skin `L37–L39`: `350` ô `WindowGlass`, `U-180` `92` khối, `Plan SP 59 / DC 80 / Ren 2.58 ms`, `Peak SP 68 / DC 117 / Ren 3.89 ms`, khung `1080×1920` & `1320×2868` `2/2 PASS`, lời giải `WIN Đ1 96.67 %`, `L01–L05` `5/5 WIN Đ1`, `15/15` shader sạch, `gate0 33/33 ĐẠT`, `m6gate` exit `0`, `0` lỗi Console, save khôi phục nguyên vẹn)
+
+- **`U-43` (`CityBackdrop.cs`, `L37 Office Row`):** sau kiểm mắt vòng 1 trong Unity (đối chiếu `office-row-concept.png`), đã dịu độ bão hoà dải spandrel ngang (`#C98B4B → #B8916E`, `#C48F56 → #B49472`, `#4E7E8C → #638591`, `desat = 0.90`, đồng bộ cả `blockFragSpec.accentCol`) để tránh ngả cam rực dưới `_HeroRim.z`. Vòng kiểm chứng cuối (`Quality = 2`, `unity/mac-shots/u43-L37/01..06.jpg`): `winPanes = 350`, `fragSpecs = 92`, `Plan SP 59 / DC 80 / Ren 2.58 ms`, `Peak SP 68 / DC 117 / Ren 3.89 ms`, khung `1080×1920` (`x 0.194..0.800, y 0.192..0.871`) & `1320×2868` (`x 0.127..0.867, y 0.192..0.871`) `2/2 PASS`, lời giải `3+3 TNT` `WIN Đ1 96.67 %` (`stockLeft = 18`, `bonds = 0`), mảnh `U-180` giữ trọn mặt tường khi đổ domino. Đã chấm `U-59` `25.0/25` vào `metrics/feedback.csv`.
+- **Hồi quy & trạng thái:** `L01–L05` P+B `5/5 WIN Đ1` (`99.28 / 96.67 / 99.90 / 98.62 / 99.09 %`), `15/15` shader sạch, `gate0.py all = 33/33 ĐẠT`, `m6gate.py` exit `0`, `saveSame = True` (`1475 bytes`), `0` `.meta` mới, `0` lỗi / `0` warning `Assets/Scripts/`, đã thoát Play Mode.
+- **Việc kế tiếp cho đợt PREP sau:** bản vẽ P2 `U40`/`U41` & skin `L40` khi Claude đưa `1-GD-SPEC.md` / `L40.json` đạt `cg-good`; nếu chưa có thì R&D (tối đa 2 bản/ngày).
+
+---
+
 # notes-gemini — PREP 2026-12-23 05:15 (`wt-gemini`, đã đồng bộ trọn `cg-good-20261223-050654-27824-4960` `2cf6534e` — gỡ sạch xung đột `notes-gemini.md`, chuẩn bị **`1/3` mã U (`U-43`)**: skin **`L37 Office Row`** trong `CityBackdrop.cs` khớp 100 % `U37/2-ART.md` PA1 + `U-180` `FragFacadeSpec` `L37` `92` khối + `350` ô kính `WindowGlass`; Roslyn `EXIT: 0 (25 files, 305 refs)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`Hud.cs`/`Screens.cs`/`Overlays.cs`, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP

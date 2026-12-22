@@ -5311,13 +5311,13 @@ namespace CityBlast
                         else if (isOfficeRow)
                         {
                             if (k == "g7uPtCore" && bid == "T")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_T", style = 1, winScale = 0.96f, ledgeScale = 1.05f, accent = 1.0f, winCol = Hex32(0x36, 0x62, 0x80), ledgeCol = Hex32(0xF1, 0xF5, 0xF9), accentCol = Hex32(0xC9, 0x8B, 0x4B) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_T", style = 1, winScale = 0.96f, ledgeScale = 1.05f, accent = 1.0f, winCol = Hex32(0x36, 0x62, 0x80), ledgeCol = Hex32(0xF1, 0xF5, 0xF9), accentCol = Hex32(0xB8, 0x91, 0x6E) };
                             else if (k == "g7uPtCore" && bid == "O1")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_O1", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x34, 0x51, 0x6A), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0xC9, 0x8B, 0x4B) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_O1", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x34, 0x51, 0x6A), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0xB8, 0x91, 0x6E) };
                             else if (k == "g7uPtCore" && bid == "O2")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_O2", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x36, 0x62, 0x80), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0x4E, 0x7E, 0x8C) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_O2", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x36, 0x62, 0x80), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0x63, 0x85, 0x91) };
                             else if (k == "g7uPtCore" && bid == "O3")
-                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_O3", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x34, 0x51, 0x6A), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0xC4, 0x8F, 0x56) };
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_O3", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x34, 0x51, 0x6A), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0xB4, 0x94, 0x72) };
                             else if (k == "a1mdC" || k == "concrete")
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2E, 0x47, 0x5C), ledgeCol = Hex32(0xE6, 0xEA, 0xEF), accentCol = Hex32(0x5A, 0x67, 0x74) };
                         }
@@ -5630,9 +5630,9 @@ namespace CityBlast
                 : bid == "O2" ? Hex32(0xD6, 0xDD, 0xE5)
                 : bid == "O3" ? Hex32(0xD8, 0xDF, 0xD6)
                 : Hex32(0xE2, 0xE6, 0xEC);
-            Color spandrelCol = bid == "O2" ? Hex32(0x4E, 0x7E, 0x8C)
-                : bid == "O3" ? Hex32(0xC4, 0x8F, 0x56)
-                : Hex32(0xC9, 0x8B, 0x4B);
+            Color spandrelCol = bid == "O2" ? Hex32(0x63, 0x85, 0x91)
+                : bid == "O3" ? Hex32(0xB4, 0x94, 0x72)
+                : Hex32(0xB8, 0x91, 0x6E);
             Color glassCol = (isTower || bid == "O2") ? Hex32(0x36, 0x62, 0x80) : Hex32(0x34, 0x51, 0x6A);
             Color parapetCol = bid == "O1" ? Hex32(0xC5, 0xBF, 0xB3)
                 : bid == "O2" ? Hex32(0xB4, 0xC0, 0xCC)
@@ -5656,7 +5656,7 @@ namespace CityBlast
                     {
                         bool isSpandrel = ls.y <= 0.50f && mx >= 4.0f;
                         r.sharedMaterial = isSpandrel
-                            ? GetSkinMat("tx-concrete", spandrelCol, 0.84f, 0.56f, 0.06f)
+                            ? GetSkinMat("tx-concrete", spandrelCol, 0.90f, 0.56f, 0.05f)
                             : GetSkinMat("tx-concrete", wallCol, 0.90f, 0.56f, 0.04f);
                     }
                     else if (ColorDiff(c, Hex32(0xF4, 0xF1, 0xED)) <= 0.04f)
@@ -5681,7 +5681,7 @@ namespace CityBlast
                     {
                         bool isSpandrel = ls.y <= 0.50f && mx >= 4.0f;
                         r.sharedMaterial = isSpandrel
-                            ? GetSkinMat("tx-concrete", spandrelCol, 0.84f, 0.56f, 0.06f)
+                            ? GetSkinMat("tx-concrete", spandrelCol, 0.90f, 0.56f, 0.05f)
                             : GetSkinMat("tx-concrete", wallCol, 0.88f, 0.56f, 0.04f);
                     }
                     else if (ColorDiff(c, Hex32(0xEC, 0xEF, 0xF2)) <= 0.04f)
