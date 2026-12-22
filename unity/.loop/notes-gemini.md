@@ -7,6 +7,27 @@
 
 ---
 
+# notes-gemini — cập nhật PREP 2026-12-22 19:01 (`wt-gemini`, đã chuẩn bị trọn bộ **`U-191`** sửa thanh Piggy Bank Shop + **`U-120b` v3** mẫu 2 gói cứu thua dưới `Continue?`, `2 ≤ 3` mã U, `0` Unity MCP, `0` xung đột với `14279470`, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: 14279470` (`U-128` + `U-139` + `U-120a` của Gemini, Claude đang chấm `5a3c8ff4`), `last_good_tag: cg-good-20261222-175245-27824-31859` (`deafd511`). Theo luật 18/12: **KHÔNG merge `ws-unity`** khi đang có commit chờ chấm; `d10977ea` đã là tổ tiên của `ws-unity` nên `ws-unity..wt-gemini` sạch trước khi chuẩn bị.
+- Đã kiểm `git diff d10977ea..ws-unity -- unity/CityBlastU/Assets/Scripts/Screens.cs` trống hoàn toàn (`0` dòng lệch) nên **`U-191`** (`Screens.cs`) và **`U-120b` v3** (chỉ thêm tệp mới vào `unity/mac-shots/u120b-demo/` + `unity/.loop/reports/research-20261222-u120b-rescue.md`) đảm bảo **`0` xung đột merge** dù `14279470` PASS hay FAIL.
+
+## 2. Chi tiết 2 việc đã chuẩn bị trong `wt-gemini` (`2 ≤ 3` mã U)
+1. **`U-191` (`c6097832`, `Screens.cs` phần nhìn — UX vòng 7):**
+   - Trong thẻ **Piggy Bank** của Shop (`pgCard` `104→110 pt`), đưa chữ **`"2,850 / 5,000"`** (`pgBarTxt`, `11 pt` `UI.bodyBold` `C.Ink`) lên **hàng phía trên thanh tiến độ** (`anchor y 0.50..1.00`), đặt thanh tiến độ `pgTrk` xuống nửa dưới (`anchor y 0.00..0.46`, ~`13.8 pt`) với vạch mốc `1,500` (`minTick`) nằm gọn trong thanh → vạch `1,500` không bao giờ cắt ngang chữ số ở bất kỳ mốc xu nào (`0`, `1,500`, `2,850`, `5,000`). Không đổi giá, điều kiện mở, logic `SyncPiggyBank`, hay tên node `iap_piggy`/`buyPiggy`.
+2. **`U-120b` v3 (phần gói cứu thua dưới `Continue?`, CHƯA thay vào game — Khai 22/12 10:2x + UX vòng 7):**
+   - Vẽ mới 3 tài nguyên 3D đồ chơi tách nền sạch (`unity/.loop/run/u120b-v3-assets/`, gitignore): `hero-rescue-pack.png` (`768×768`, TNT + núi xu `$` 0 sao + Ball đồ chơi), `hero-rescue-mega.png` (`768×768`, thùng đồ nghề vàng-xanh tràn TNT + Ball + vòm pha lê Safety Net), `ic-coin-pile-dollar.png` (`512×512`).
+   - Dựng 2 phương án **Option A ("Vibrant Toy Pop")** và **Option B ("Warm Cream Showcase")** đủ cả 2 trang **`Rescue Pack $3.99`** & **`Rescue Mega $5.99`** đúng 100 % món/giá trong `Economy.cs`, áp đủ góp ý Khai + UX vòng 7: nền tối `66 %`, nhãn `Win: [$] 50`, viền men vàng đồ chơi mềm (`0` chrome), nút giá vàng cam bóng có ánh chạy tách biệt với `Play On` xanh lá, chấm trang `● ○ ›` gọn góc trên phải.
+   - Đã tự kiểm bằng mắt đủ 5 tệp bàn giao tại `unity/mac-shots/u120b-demo/` (`501–709 KB < 1 MB`, `0` tên/ảnh đối thủ): `v3-01-compare-old-A-B-pack.jpg`, `v3-02-compare-A-B-mega.jpg`, `v3-03-cards-closeup-A-B.jpg`, `v3-04-zoom200-polish.png`, `v3-05-anim-rescue-swipe.gif`, kèm báo cáo `unity/.loop/reports/research-20261222-u120b-rescue.md`.
+
+## 3. Checklist kiểm ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` cảnh báo, `0` `.meta` mới cần commit), sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng **`U-191`** trong Unity (`Phone 1080×1920`, đọc ở `393 px`):** mở Shop với `piggy = 2,850` (và kiểm thêm `piggy = 900 < 1,500` & `piggy = 5,000`), chụp `unity/mac-shots/u191/after-shop-piggy.png` (so cạnh `uxtour/20-shop-top.jpg`), xác nhận `"2,850 / 5,000"` nằm hẳn trên thanh, vạch `1,500` không cắt chữ, `ov = 0`, `iap.cs OK`, chạy lại `uxtour.cs` nếu > 3 giờ, L1–L5 P+B `5/5 WIN Đ1`.
+3. **Cập nhật sổ & bàn giao:** đánh dấu `U-191` → `awaiting test` (ghi `handoff.md` cho Claude chấm), đánh dấu `U-120b` → `chờ Khai chọn v3 A hay B` + ghi 1 dòng vào `NEEDS_REVIEW.md` trỏ tới 5 tệp `v3-*` & `reports/research-20261222-u120b-rescue.md`. Nếu còn đủ thời gian trong lượt (`≤ 3` mã U), làm tiếp **`U-190`** (cảnh nền phố đủ 360°) hoặc **`U-192`** (vật liệu mái `tdeck` L33).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 17:22 (Hoàn tất kiểm & bàn giao **`U-145`** lối mua khi thiếu xu + **`U-117d` Bước 2** icon xu `$`, tiêu đề `CLEARED!` & `Level Chest!` font tròn viền 16 góc mượt, bảng chữ phần nhìn; `iap.cs OK 347`, `uxtour 27/27`, L1–L5 `5/5 WIN Đ1`, `0` lỗi Console)
 
 - Đã refresh Unity (`6000.7.0f1`), compile sạch (`0` lỗi Console, `0` `.meta` mới), phát hiện và sửa gọn 1 lỗi xuống dòng `"Daily Gift · Day 1/7"` trong `Overlays.CoinShortage` thành 2 dòng sạch (`"Daily Gift"` + `"+40 Coins · Day 1/7"`), và kiểm chứng trọn bộ `U-145` + `U-117d` Bước 2:
