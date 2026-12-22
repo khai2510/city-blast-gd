@@ -759,3 +759,4 @@
 2026-12-22 09:13 | claude | - | idle | không có commit code
 2026-12-22 09:25 | gemini | U-183 | done | unity: [U-183] art: dấu nhận diện nhà xanh suốt pha đặt TNT & dời toast dư�
 2026-12-22 09:30 | claude | U-183 | test | PASS 5b7f257c (halo+khiên Plan L15/19/20/26/28, ẩn khi BLAST, toast dưới 85% +7 pt, Console 0 lỗi); MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-22 09:31 | claude | cg-good-20261222-092552-27824-3029 | pass | chấm PASS (unity/.loop/reports/test-20261222-0925.md)
