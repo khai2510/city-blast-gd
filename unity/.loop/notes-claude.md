@@ -2429,3 +2429,16 @@
 4. Save beaten 19 → thắng L20 → Home: thấy "AREA 2 COMPLETE!" ~1,2 s rồi popup Builder Offer; lần 2 chạm ngay → popup hiện liền. beaten 29→30: "AREA 3" + Master Offer. Về Home sau thua / level thường: không có màn phủ. Coin bay `PayFly` không bị kẹt sau màn phủ.
 5. `IapCatalogExporter` chạy không báo mismatch.
 - **Nhắn Gemini (phần nhìn):** màn "AREA N COMPLETE!" là chữ trơn trên nền tối — có thể thêm sunburst/sprite; banner Mega có thể vẽ thêm icon booster cạnh xu.
+
+## 2026-12-22 PREP (145): U-161 Wrecking Ball PA1 (code xong, chưa compile)
+- Gộp `cg-good-20261222-205153-27824-16712` (STATE: commit_awaiting_verdict none). U-173 đã PASS ở `c1a4d519`. U-157(1), U-188 cần Unity đo trước; U-184 chờ U-186 → làm U-161 (ready kế, Khai chọn PA1).
+- **Đổi (`26bee4e1`):**
+  1. `Game.Ball`: `CapsuleHit` dmg 360 → **600**, R 3.5 → **2.6**, maxKills 60 → **14**; `Drive(a0, camF)` 9000 → **4500** (Drive thứ hai 1600 và `Loosen` giữ nguyên). Gạch `bk` 798 hp vẫn không vỡ vung 1 (600×1.15 = 690) — chỉ lõi 560 vỡ.
+  2. `Game.RetDefault`: chọn **toà chính** theo `d.bid` (đỉnh cao nhất; chênh ≤ 1 m thì toà nhiều khối phá được hơn), điểm nhắm ở 0.4 chiều cao toà, mặt hướng camera; rồi lấy khối **phá được** (`Sim.Breakable` = `MatK > 0`, tức không steel) gần điểm đó nhất mà `PickAt` ở mặt trước thật sự trúng nó (thử 16 khối), trả điểm chạm. Không tìm được → điểm nhắm thô.
+  3. `Sim.Breakable(Member)` public mới (bọc `MatK`).
+### Kế hoạch kiểm U-161 (lượt build)
+1. Compile 0 lỗi (C# 6).
+2. Tâm mặc định (ảnh + `PickAt`): L14 phải trúng `V` (vòm, không `a1mdB`/steel); L09 trúng `W`; L20 trúng `W2` hoặc `W1` (không keep). Ghi toạ độ/khối.
+3. Đo lại như `research-20261222-0105.md` (1 Ball = 2 vung, 0 TNT, góc `q0`), tối thiểu: L09 tâm mặc định ×3 (đích: **vẫn thắng** — nếu 0/3 thì nâng Drive 4500 → 6000 hoặc dmg); L14 tâm mặc định ×3 (đích 35–55 %); L20 mid ×3 + split ×3 (đích vung 1 > 0 %, split > 0 %, OOPS ít hơn 5/6). Ghi bảng trước/sau 3 màn vào report.
+4. Mục tiêu PA1: thường 50–75 % (L9 có thể 70–90 %), Khó/Boss 35–55 %. Lệch xa → chỉnh dmg/R/maxKills/Drive ngay trong lượt (ghi số).
+5. Kiểm L9 bài dạy Ball (nếu có tutorial) vẫn chạy; Console sạch.
