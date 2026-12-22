@@ -19,6 +19,10 @@
 //            kept): printed for reference, never a fail. Both print lean10 (mass-weighted x of the upper members' up axis when the
 //            body reaches 10 deg: > 0 = leaning +x) and topDx / footDx (end shift of the top half / the foot): the ladder case reads
 //            topDx > 0 with footDx < 0. WRONGSIDE (S) = end dx < -0.5 OR lean10 < 0.
+//            v4 (build 23/12 03:2x): S alone still gave WRONGSIDE on L39 A1 (1 of 3) and B2 with lean10 > 0 and topDx 0.00: the whole top
+//            half had broken into debris (dead), so the end centre was the surviving foot only, which kicks back -x. The end shift is
+//            now dxAll = mass centre of ALL upper members, a dead one at its last live position (where it broke). WRONGSIDE (S) =
+//            dxAll < -0.5 OR lean10 < 0. dx (live members only, the v3 number) and dead n/N are still printed.
 //   test T = "TNT in the top third": n TNT (default 1) on the +x face of the member of the tallest building nearest 5/6 of its height,
 //            BLAST, wait for the wave end (or 25 s) + 3 s. lowKeep = share of the mass of that building's members whose spawn centre is in
 //            its lower 2/3 that still stands (Sim.Standing). U-210 is parked: the number is reported only (no fail).
@@ -35,7 +39,7 @@ var jobs = new List<string>(System.IO.File.ReadAllText(jf).Split(new[]{' ','\n'}
 int k = 0, stage = 0; double t0 = 0; bool doneW = false;
 System.Func<double> now = () => EditorApplication.timeSinceStartup;
 string bid = ""; float groundTop = 0, H = 0, lean10 = 0, tiltAt10 = -1, shiftAt10 = -1, maxTilt = 0, slideAt10 = -1, slideMax = 0, hf = 0, hxF = 0, hc = 0; Vector3 c0 = Vector3.zero, f0 = Vector3.zero, t0c = Vector3.zero; int lost = 0, removed = 0;
-var upper = new List<CityBlast.Member>(); var top = new List<CityBlast.Member>(); var lower = new List<CityBlast.Member>(); var foot = new List<CityBlast.Member>();
+var lastP = new Dictionary<CityBlast.Member, Vector3>(); var upper = new List<CityBlast.Member>(); var top = new List<CityBlast.Member>(); var lower = new List<CityBlast.Member>(); var foot = new List<CityBlast.Member>();
 System.Func<CityBlast.Member, bool> live = (m) => !m.anchor && !m.keep && !m.prop && m.d != null && !string.IsNullOrEmpty(m.d.bid);
 System.Func<CityBlast.Game, string, string> pickBid = (g, want) => {
   if (want != "") return want;
@@ -45,6 +49,9 @@ System.Func<CityBlast.Game, string, string> pickBid = (g, want) => {
   return best; };
 System.Func<List<CityBlast.Member>, Vector3> centre = (list) => {
   Vector3 s = Vector3.zero; float w = 0; foreach (var m in list) { if (m.dead) continue; s += m.P * m.mass; w += m.mass; }
+  return w > 0 ? s / w : Vector3.zero; };
+System.Func<List<CityBlast.Member>, Vector3> centreAll = (list) => {   // v4: dead members count at their last live position
+  Vector3 s = Vector3.zero; float w = 0; foreach (var m in list) { Vector3 q; if (!m.dead) q = m.P; else if (!lastP.TryGetValue(m, out q)) continue; s += q * m.mass; w += m.mass; }
   return w > 0 ? s / w : Vector3.zero; };
 System.Func<List<CityBlast.Member>, float> tilt = (list) => {
   float s = 0, w = 0; foreach (var m in list) { if (m.dead) continue; s += Vector3.Angle(m.Q * Vector3.up, Vector3.up) * m.mass; w += m.mass; }
@@ -66,7 +73,7 @@ cb = () => {
   if (stage == 1) {
     if (g.phase != CityBlast.Game.Phase.Plan || now()-t0 < 2.5) { if (now()-t0 > 60) { System.IO.File.AppendAllText(outp, jobs[k]+" NOPLAN\n"); k++; stage = 0; } return; }
     if (mEnd != null) mEnd.Invoke(g, null);
-    bid = pickBid(g, want); upper.Clear(); lower.Clear(); foot.Clear(); lost = 0; tiltAt10 = -1; shiftAt10 = -1; maxTilt = 0; slideAt10 = -1; slideMax = 0; top.Clear(); lean10 = 0; removed = 0;
+    bid = pickBid(g, want); upper.Clear(); lower.Clear(); foot.Clear(); lost = 0; tiltAt10 = -1; shiftAt10 = -1; maxTilt = 0; slideAt10 = -1; slideMax = 0; top.Clear(); lean10 = 0; removed = 0; lastP.Clear();
     var mine = new List<CityBlast.Member>(); foreach (var m in g.sim.blocks) if (live(m) && m.d.bid == bid) mine.Add(m);
     if (mine.Count == 0) { System.IO.File.AppendAllText(outp, jobs[k]+" NOBID " + bid + "\n"); k++; stage = 0; return; }
     float bot = 1e9f, xmin = 1e9f, xmax = -1e9f; H = 0;
@@ -102,6 +109,7 @@ cb = () => {
     if (placed == 0) { stage = 4; t0 = now(); return; }
     mBlast.Invoke(g, null); t0 = now(); stage = 3; return; }
   if (stage == 2) {   // test S: watch 8 s
+    foreach (var m in upper) if (!m.dead) lastP[m] = m.P;
     float tl = tilt(upper); var c = centre(upper); var sh = c - c0; sh.y = 0; maxTilt = Mathf.Max(maxTilt, tl);
     bool fAlive = false; foreach (var m in foot) if (!m.dead) { fAlive = true; break; }   // all foot members gone: no foot to read (slide 0)
     float tf = tilt(foot); var fs = fAlive ? centre(foot) - f0 : Vector3.zero; fs.y = 0;
@@ -109,17 +117,17 @@ cb = () => {
     if (tiltAt10 < 0) slideMax = Mathf.Max(slideMax, slide);
     if (tiltAt10 < 0 && tl >= 10f) { tiltAt10 = (float)(now() - t0); shiftAt10 = sh.magnitude; slideAt10 = slide; lean10 = leanX(upper); }
     if (now() - t0 < 8) return;
-    float shift = sh.magnitude; float drop = c0.y - c.y;
+    float shift = sh.magnitude; float drop = c0.y - c.y; float dxAll = centreAll(upper).x - c0.x; int nDead = 0; foreach (var m in upper) if (m.dead) nDead++;
     bool tAlive = false; foreach (var m in top) if (!m.dead) { tAlive = true; break; }
     float topDx = tAlive ? centre(top).x - t0c.x : 0, footDx = fAlive ? centre(foot).x - f0.x : 0;
     string verdict;
     if (tiltAt10 < 0) verdict = slideMax > 1.5f ? "SLIDE" : "OK(stood)";
     else if (slideAt10 > 1.5f) verdict = "SLIDE";
-    else verdict = sh.x < -0.5f || lean10 < 0f ? "WRONGSIDE" : "OK(tipped)";
+    else verdict = dxAll < -0.5f || lean10 < 0f ? "WRONGSIDE" : "OK(tipped)";
     if (test == "Sn") verdict = "ref-" + verdict;   // with neighbours: reference only (not a fail)
     System.IO.File.AppendAllText(outp, jobs[k] + " " + test + " " + verdict + " lean10 " + lean10.ToString("0.00") + " topDx " + topDx.ToString("0.00") + " footDx " + footDx.ToString("0.00") + " maxTilt " + maxTilt.ToString("0") + " t10 " + (tiltAt10 < 0 ? "-" : tiltAt10.ToString("0.00")) +
       " footSlideAt10 " + (slideAt10 < 0 ? "-" : slideAt10.ToString("0.00")) + " footSlideMax " + slideMax.ToString("0.00") + " foot " + foot.Count + " hf " + hf.ToString("0.0") +
-      " comAt10 " + (shiftAt10 < 0 ? "-" : shiftAt10.ToString("0.00")) + " rigidAt10 " + (Mathf.Abs(hc) * Mathf.Sin(10f * Mathf.Deg2Rad) + hxF * (1f - Mathf.Cos(10f * Mathf.Deg2Rad))).ToString("0.00") + " shift " + shift.ToString("0.00") + " dx " + sh.x.ToString("0.00") + " dz " + sh.z.ToString("0.00") + " drop " + drop.ToString("0.0") + "\n");
+      " comAt10 " + (shiftAt10 < 0 ? "-" : shiftAt10.ToString("0.00")) + " rigidAt10 " + (Mathf.Abs(hc) * Mathf.Sin(10f * Mathf.Deg2Rad) + hxF * (1f - Mathf.Cos(10f * Mathf.Deg2Rad))).ToString("0.00") + " shift " + shift.ToString("0.00") + " dxAll " + dxAll.ToString("0.00") + " dead " + nDead + "/" + upper.Count + " dx " + sh.x.ToString("0.00") + " dz " + sh.z.ToString("0.00") + " drop " + drop.ToString("0.0") + "\n");
     stage = 4; t0 = now(); return; }
   if (stage == 3) {   // test T: wave end + 3 s
     bool end = now()-t0 > 4 && (g.phase == CityBlast.Game.Phase.Plan || g.phase == CityBlast.Game.Phase.Done);
