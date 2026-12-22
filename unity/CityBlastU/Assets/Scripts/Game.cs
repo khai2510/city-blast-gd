@@ -321,7 +321,7 @@ namespace CityBlast
                 if (txt)
                 {
                     int h = 0;
-                    foreach (var o in g.list) if (o.dead || Vector3.Distance(o.P, o.spawn) > 0.9f) h++;
+                    foreach (var o in g.list) if (sim.KeepHurt(o)) h++;   // U-185: small rubble alone does not count
                     g.pct = Mathf.RoundToInt(100f * h / Mathf.Max(1, g.list.Count));
                 }
                 bool on = vis && (g.pct > 0 || introShield);
