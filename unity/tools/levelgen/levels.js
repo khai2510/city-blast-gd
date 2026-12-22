@@ -1088,16 +1088,19 @@ const U37 = {
 // tipped T +x); H / K ground storeys walled (P.gwall decor: shop glass on z+, H also x+; U-211 no four bare legs). Web: stand 0;
 // plan 98.2; spread 20 avg 98.0 min 86.8; pier x4 72.1 (T+H, K stands); steel 10 = 0, 11 = 61.7 (-x); K:z+ x4 15.2; blind moi 0/4,
 // thuong 4/4 (26 TNT), gioi 4/4 (22, none in wave 1).
-const U38w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1]];
+// v3 (build 23/12 01:1x, Unity): K pierTnt 2 -> 3 (plan 4 pier + 3 + 3 K:x+, 10/26 TNT), ftnt 11 -> 14. Unity: stand 0; plan 10/10 wave 1
+// avg 96.9; pier x4 2/3 lose (K stands); steel 8/11/14 still tips T +x (stack shove, not the steel breaking) and wins 1-in-2; blind 12/12
+// (none in wave 1). Web plan 98.9.
+const U38w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 0], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1], ['tnt', 'K:x+', 0, 1]];
 const U38 = {
   name: 'Braced Tower', bp: 'U38', slot: 38, tier: 'H', f: 9, kind: 'scene', hero: 'T,H,K', heroId: 'U-U38', teaches: '', hard: true,
   target: 0.85, yaw: 0, d: 1,
-  base: { T: 'none', H: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 }, K: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
+  base: { T: 'none', H: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 }, K: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
   pattern: 'ground, concrete + steel, hard: a 66 m glass office tower braced with steel on three sides stands on a steel frame at the back and one thick concrete pier at the front; a pile of TNT on the pier drops it onto the low exchange block in front; the hotel apart needs its own TNT',
   parts: [
-    { id: 'T', kind: 'g7uBraced', x: -7.0, z: 7.5, hx: 5.0, hz: 5.0, gh: 8.0, hs: 66.0, ns: 8, pw: 2.6, ptnt: 4, ftnt: 11, bg0: 401 },
+    { id: 'T', kind: 'g7uBraced', x: -7.0, z: 7.5, hx: 5.0, hz: 5.0, gh: 8.0, hs: 66.0, ns: 8, pw: 2.6, ptnt: 4, ftnt: 14, bg0: 401 },
     { id: 'H', kind: 'g7uPilotis', x: 7.5, z: 7.5, hx: 4.0, hz: 4.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, gwall: { shop: ['z+', 'x+'] }, bg0: 406 },
     { id: 'K', kind: 'g7uPilotis', x: 5.0, z: -12.0, hx: 3.5, hz: 3.0, gh: 5.0, hs: 32.0, ns: 4, gx: 2, gz: 2, pw: 1.2, bal: 1, gwall: { shop: ['z+'] }, bg0: 411 }
   ],
