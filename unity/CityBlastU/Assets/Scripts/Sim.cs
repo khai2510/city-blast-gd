@@ -111,7 +111,7 @@ namespace CityBlast
         public static bool keepSmallRubble = true;
         public static float keepBigEdge = 1.2f, keepHitVel = 0.3f;
         bool[] keepHit = new bool[0];
-        readonly Dictionary<int, Member> byRb = new Dictionary<int, Member>();   // rigidbody instance id -> member / fragment
+        readonly Dictionary<Rigidbody, Member> byRb = new Dictionary<Rigidbody, Member>();   // rigidbody -> member / fragment
         public int fragCap = 4;          // U-78: max physics fragments per broken member (4 = web; 8 = finer pieces, A/B against Debris chips)
         public float SubDt { get { return (L != null ? L.dt : 1f / 60f) / Mathf.Max(1, subSteps); } }
         // U-31 diagnostics: bond failures by reason, member failures by cause, since Build and within 1 s of the first blast
@@ -358,7 +358,7 @@ namespace CityBlast
             rb.interpolation = RigidbodyInterpolation.None;   // Simulate() writes transforms directly
             if (!fixedBody && Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 2f < 0.3f) rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             m.go = go; m.rb = rb;
-            byRb[rb.GetInstanceID()] = m;   // U-185
+            byRb[rb] = m;   // U-185
         }
 
         // ------------------------------------------------------------------ U-32 decor (web l6KdAdd / l6KdWrite)
@@ -1086,7 +1086,7 @@ namespace CityBlast
             var orb = c.rigidbody;
             if (orb == null) return;   // ground, the Net fence, anything without a body
             Member o;
-            if (!byRb.TryGetValue(orb.GetInstanceID(), out o) || o.anchor) return;
+            if (!byRb.TryGetValue(orb, out o) || o.anchor) return;
             if (c.relativeVelocity.sqrMagnitude < keepHitVel * keepHitVel) return;
             if (o.keep) { if (o.kg >= 0 && o.kg != m.kg && o.kg < keepHit.Length && keepHit[o.kg]) keepHit[m.kg] = true; return; }   // pushed by a building that was hit
             if (2f * Mathf.Max(o.half.x, Mathf.Max(o.half.y, o.half.z)) >= keepBigEdge) keepHit[m.kg] = true;
