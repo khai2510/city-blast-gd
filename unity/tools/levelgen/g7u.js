@@ -507,10 +507,11 @@
   V5_PARTS.g7uBrickHouse = function(P){
     var n0 = blocks.length, hx = P.hx || 3.5, hz = P.hz || 4.0, y = 0, fh = P.fh || 5.0, ns = P.ns || 2;
     addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
+    // U-200 (L39): P.gn = piers per side on the ground storey only (3: a mid pier on every face, so a TNT on a wall's middle hits a pier)
     // U-83 (L12): P.open = an open ground storey (4 piers, no panels: a bell pavilion), P.bell = a bronze bell (decor) under its deck,
     // P.rc / P.rcD = roof colours, P.tw = wall colour (defaults = the old house)
     var sts = [];
-    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:P.nx || 2, nz:P.nz || 2, pw:P.pw || 0.9, mw:0.7, fl:f, split:P.split, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:P.tp || K4.brickD, td:P.tp || K4.brickD, tw:P.tw || K4.brick });
+    for(var f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:(f === 0 && P.gn) || P.nx || 2, nz:(f === 0 && P.gn) || P.nz || 2, pw:P.pw || 0.9, mw:0.7, fl:f, split:P.split, MT:P.brittle ? Object.assign({}, api.mat("brick"), { pier:"g7uGwPier" }) : api.mat("brick"), deck:"mdB", skin:(P.open && f === 0) ? "open" : "wall", mat:"brick", wall:P.brittle ? "g7uGwWall" : "bkw", dk:0.4, tp:P.tp || K4.brickD, td:P.tp || K4.brickD, tw:P.tw || K4.brick });
       if(P.bell && f === 0 && st.decks.length){ var dk0 = st.decks[0];
         kd(dk0, "icyl", 0x5C3A22, 0, y + fh - 0.9, 0, 0.3, 1.0, 0.3); kd(dk0, "cone", 0x8C6A30, 0, y + fh - 2.2, 0, 2.0, 2.0, 2.0);
         kd(dk0, "icyl", 0xC49A3E, 0, y + fh - 3.25, 0, 2.2, 0.2, 2.2); }

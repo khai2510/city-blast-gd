@@ -1101,5 +1101,33 @@ const U38 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], other: true, occInfo: 'L38: T has one concrete pier (x+); its x- frame is steel' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38 };
+// U-200 L39 Block Party (spec unity/levels-gd/U39; REST after the L38 hard; no lesson, "phá đã tay": many buildings, chains; 26 TNT;
+// no blue building, no drums, nothing new). Nine brick apartment blocks 15-25 m on a 3 x 3 city block (two streets each way), every one
+// ON THE GROUND (walled brick ground storey with shop fronts: Khai 22/12 "no four-leg stilts"), flat roofs, brittle brick (many pieces).
+// Each row of three steps down along +x: two TNT on the x+ piers of a row's tall end block and it falls +x onto the next, that one onto
+// the last (domino). Rows A (z -9), B (0), C (+9); in a row [1] x -9, [2] x 0, [3] x +9. X:x+ floor 0 = the x+ pier row, z descending.
+const U39r = (id) => [['tnt', id + ':x+', 0, 1]];
+const U39w1 = U39r('A1').concat(U39r('B1'), U39r('C1'));
+const U39w2 = [].concat(...['A2', 'A3', 'B2', 'B3', 'C2', 'C3'].map(U39r));
+const U39h = (id, x, z, ns, fh, tw, awn, bg, extra) => Object.assign({ id: id, kind: 'g7uBrickHouse', x: x, z: z, hx: 3.0, hz: 3.2, fh: fh, ns: ns, gn: 3, flat: 1, brittle: 0,
+  bg: bg, tw: tw, pc: 0xE6DEC8, awn: awn }, extra || {});
+const U39 = {
+  name: 'Block Party', bp: 'U39', slot: 39, tier: 'R', f: 9, kind: 'scene', hero: 'A1,A2,A3,B1,B2,B3,C1,C2,C3', heroId: 'U-U39', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, brick, rest: nine brick apartment blocks of a city block, two streets each way, every row stepping down; two TNT on the tall end of a row and the row falls block onto block',
+  parts: [
+    U39h('A1', -9.5, -9, 5, 5.0, 0xB85A40, 0x2C8B8A, 421), U39h('A2', 0, -9, 4, 5.0, 0xD8C9A8, 0xC8684A, 422), U39h('A3', 9.5, -9, 4, 4.0, 0x9E4A35, 0xE5B234, 423),
+    U39h('B1', -9.5, 0, 5, 4.6, 0xCDBB98, 0xBA342C, 424), U39h('B2', 0, 0, 4, 4.6, 0xB85A40, 0x2C8B8A, 425), U39h('B3', 9.5, 0, 3, 5.0, 0xA7A39A, 0xC8684A, 426),
+    U39h('C1', -9.5, 9, 4, 5.0, 0x9E4A35, 0xE5B234, 427), U39h('C2', 0, 9, 4, 4.6, 0xD8C9A8, 0x2C8B8A, 428), U39h('C3', 9.5, 9, 3, 5.0, 0xB85A40, 0xBA342C, 429)
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Knock them into each other!',
+  ftip: 'Tip the tall end of a row.',
+  sol: U39w1.concat(U39w2), solW: [U39w1, U39w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['A1', 'B1', 'C1'], other: true, multi: { w1min: 25, w1max: 100 }, occInfo: 'L39 rest: the rows hide each other at some angles (turn the view)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
