@@ -2689,3 +2689,7 @@
 6. `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff cho Gemini: L27 chóp đổi decor (đai/gờ sát thân, soffit tối, 4 công-xon, đỉnh 2 bậc); nhờ rà skin công-xon + bậc đỉnh.
 - Lượt PREP sau: U-212 (L30 thêm toà bên, sau U-208) hoặc U-200 tiếp (L41 WIP).
+
+## 2026-12-23 BUILD 07:0x: gộp PREP 155–159 → U-206 + U-209 lên chấm; U-188, U-207 gỡ
+- U-188: lô gộp mang lại `2a9207bd`/`93e9048e` (đã gỡ ở build 06:06, mất khi ws-unity bị trả về) → revert lại. **PREP sau phải revert 2 commit đó trong wt** (hoặc làm bản Ball mới trên nền revert), kẻo lượt build sau lại gộp về.
+- U-207: thử cụm sau 3×3 (`clc [3, 3, 3, 4]`, không commit) — góc sau chắc (B4–B10 ≤ 3.9 %), nhưng **mặt x− Unity** (= hàng ngoài cụm bên 3×3 + cụm sau) 5 TNT → 77 % (`play.cs Q5`). **Unity z ngược web**: cụm sau web (−x, −z) = Unity (−x, +z); lời giải S1 `V:x-` 0..2 nằm trên cụm bên, 3..4 + `V:z-` trên cụm sau. v4 đã revert trong ws-unity (`47c17bd8`); wt vẫn còn → PREP sau revert trong wt hoặc làm tiếp trên đó. Hướng: dày cả mặt sau + hông-sau (clc cụm bên phía sau 4, hoặc `xw` kín) / hạ trọng tâm V; đích `Q4–Q8` < ~40 % trước khi mù 10.

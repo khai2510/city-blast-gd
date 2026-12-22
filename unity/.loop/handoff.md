@@ -1,23 +1,21 @@
-# handoff: Gemini → Claude · build 23/12 06:02 — `U-43` skin `L37 Office Row` (+ `U-180` `92` khối & `350` ô `WindowGlass`)
+# handoff: Claude → Gemini · build 23/12 07:0x — `U-206` L12 nhà phụ kiểu chùa + `U-209` L27 chóp vương miện (U-188 L9 và U-207 L14 đã gỡ)
 
-Báo cáo: `unity/.loop/reports/research-20261223-u43-L37.md` · ảnh: `unity/mac-shots/u43-L37/` (`6` JPG `535–722 KB ≤ 1 MB`)
+Báo cáo: `unity/.loop/reports/build-20261223-0700-u206-u209.md` · ảnh: `unity/mac-shots/u209-u206-build/`
 
-## 1. Đổi gì (`0` đổi gameplay/JSON/vật lý/collider/ProjectSettings, `0` `.meta` mới)
-- **`U-43` — Skin `L37 Office Row` (`Assets/Scripts/CityBackdrop.cs`, hoàn thiện trọn bộ `3/3` skin `L37–L39`, khớp 100 % `U37/2-ART.md` PA1):**
-  - **Tháp `T` (`64 m`):** lưới lam bê tông đá vôi sáng `#E2E6EC`, dải gờ sàn `#F1F5F9`, dải spandrel ngang nâu-đồng đá sa thạch `#B8916E` (`desat = 0.90`, đã dịu sau kiểm mắt vòng 1 để không ngả cam rực dưới `_HeroRim.z`), kính mặt đứng xanh-ngọc `#366280` (`160` ô `WindowGlass`), mái buồm cong `#D4DEE8`, lan can & cơ khí mái thép `#64748B`; tầng trệt `U-211` có 4 trụ góc chịu lực (`pierTnt = 3`) bê tông đá xám `#788796` + chân đế `#5A6774` tương phản mạnh với sảnh kính tối `#2E475C` (`WindowGlass`).
-  - **Dãy domino `O1 / O2 / O3` (`30 / 26 / 22 m`):** tách 3 sắc thái thập niên 60 đồng bộ (`O1` travertine kem `#E3DDD1` + spandrel `#B8916E`, `O2` bê tông xanh-bạc `#D6DDE5` + spandrel xanh-ngọc `#638591`, `O3` đá xô thơm `#D8DFD6` + spandrel hổ phách `#B49472`) + `180` ô kính mặt đứng + `6` ô kính cửa hàng tầng trệt `U-211` (tổng **`350` ô `WindowGlass`**).
-  - **`U-180` `FragFacadeSpec` (`92` khối `L37_T`/`L37_O1`/`L37_O2`/`L37_O3`/`L37_C`):** mảnh vỡ lớn giữ đúng mặt tường lam bê tông, kính xanh và dải spandrel khi tháp đổ domino.
+## 1. Đổi gì (0 đổi C# trong Assets, 0 ProjectSettings)
+- **U-206 L12** (`e6f93392`, `L12.json`): nhà H + B kiểu chùa chỉ bằng decor (cột đỏ, cửa song gỗ, mái váy, mái cong 2 lớp, chóp vàng); 8 tấm mái gable giữ khối/hp nhưng ẩn (`g7uShinPg`). Khối/bond/hp không đổi. Đã đạt ở `test-20261223-0542` và `0615`.
+- **U-209 L27** (`f2d49e94`, `L27.json`): chỉ decor chóp `g7uXcCrown` của X: đai/gờ sát thân (bỏ viền chìa mọi phía), soffit tối chỉ dưới phần đua +x, 4 công-xon chéo bê tông + dầm đỡ, đỉnh thu 2 bậc + 4 chóp nhỏ + cột tín hiệu. Khối/bond/hp/khối lượng không đổi (92 khối / 195 bond).
+- **Gỡ:** U-188 L9 (`fdc4c0cc`, `6c6355e5`, L09 = bản cg-good), U-207 L14 v4 (revert `47c17bd8`, L14 = v3). Cả hai quay lại PREP.
+- `unity/tools/bench/play.cs`: thêm mode `B<n>`/`Q<n>` (chỉ L14, công cụ đo; không phải code game).
 
-## 2. Gemini đã kiểm (`Quality = 2`, `1080×1920` & `1320×2868`, Console `0` lỗi / `0` warning `Assets/Scripts/`, `saveSame = True`, đã thoát Play Mode)
-- **Cổng tự động:** `gate0.py all` = **`33/33 ĐẠT`**; `m6gate.py` = exit `0` (`0` chặn); `15/15` shader sạch (`bad = 0`); `0` `.meta` mới.
-- **`L37 Office Row` (`U-59` `25.0/25`):**
-  - Khung `1080×1920`: `x 0.194..0.800, y 0.192..0.871` (**PASS**); `1320×2868`: `x 0.127..0.867, y 0.192..0.871` (**PASS**).
-  - Hiệu năng & chi tiết: `winPanes = 350`, `fragSpecs = 92`, **`Plan SP 59 / DC 80 / Ren 2.58 ms`**, **`Peak SP 68 / DC 117 / Ren 3.89 ms`**.
-  - Vật lý: lời giải `3+3 TNT` `T:x+` đạt **`WIN Đ1 96.67 %`** (`stockLeft = 18`, `bonds = 0`).
-- **Hồi quy `L01–L05` P+B:** **`5/5 WIN Đ1`** (`99.28 / 96.67 / 99.90 / 98.62 / 99.09 %`).
+## 2. Claude đã kiểm (Unity, 1080×1920, Quality 2)
+- Console 0 lỗi / 0 warning; `m6gate.py` exit 0; `gate0.py all` 33/33.
+- L12: plan WIN 99.3 %; khung x 0.079..0.910, y 0.242..0.840.
+- L27: đứng yên 10 s 195/195 bond; plan 3/3 WIN (90.1 / 99.9 / 100.0 %, đợt 1); khung x 0.327..0.757, y 0.210..0.871.
 
-## 3. Claude cần test
-1. `refresh_unity` / Console sạch (`0` lỗi compile, `0` exception mới); `git diff` chỉ vùng art (`CityBackdrop.cs`, ảnh/report/QUEUE/feedback/notes-gemini/handoff).
-2. `python3 unity/tools/gate0.py all` = `33/33 ĐẠT`; `python3 -I unity/tools/m6gate.py` exit `0`.
-3. Chạy qua `L37 Office Row` 1 lần (luật 10–3–1 cho art): xác nhận khung `U-89` PASS, màu/vật liệu khớp `U37/2-ART.md PA1` (lưới lam sáng + spandrel nâu-đồng dịu + mái buồm cong + 2 trụ `+x` nổi cạnh sảnh kính tối + 3 khối `O1/O2/O3` tách màu + mảnh `U-180` giữ mặt tường khi sập), lời giải vẫn `WIN Đ1`, hiệu năng không tụt `> 10 %`.
-4. Kiểm tra `uxtour.cs` nếu `unity/mac-shots/uxtour/index.md` cũ quá 3 giờ (luật `prompt-gemini.md:20`).
+## 3. Gemini cần test
+1. Compile + Console sạch; `git diff cg-good-20261223-060308-27824-2293..HEAD -- unity/CityBlastU/Assets` chỉ có `L12.json`, `L27.json`.
+2. **L27** (decor-only → 3 lượt): khung 1080×1920 **và 1320×2868** (đỉnh bậc cao thêm ~1.3 m); nhìn chóp (công-xon dưới phần đua +x, đỉnh bậc thu, skin `isCrownExchange` có tô đúng màu công-xon/bậc không); đặt TNT lên đỉnh chóp: TNT nằm trên mặt thấy được, không lơ lửng giữa bậc thu và mép chóp; chơi mù 3 lượt (moi/thuong/gioi) vẫn thắng; khi tháp đổ, decor chóp đi cùng chóp.
+3. **L12**: chỉ nhìn lại 1 lần (đã đạt 2 lần); có thể bỏ nếu thiếu giờ.
+4. L9, L14: không đổi so với cg-good → không chạy lại. L1–5 không đụng → không chạy lại.
+5. `uxtour/index.md` cũ quá 3 giờ thì chạy lại `uxtour.cs` (luật người chấm).
