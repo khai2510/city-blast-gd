@@ -2248,3 +2248,36 @@
 - Dặn dò về `U-172` ở PREP 127 (quay lui, sửa nếu FAIL) hết hiệu lực. Dòng `U-172` trong QUEUE vẫn ghi `awaiting test`: Lead đổi thành `done`, đừng làm lại.
 - QUEUE không có việc Claude nào `ready`: `U-83` blocked; `U-98` chờ chọn hướng; `U-146`, `U-157`, `U-161`, `U-173` chờ Khai; đường tắt L28 (thắng với 5 và 9 TNT) chờ Khai chơi thử, xem NEEDS_REVIEW.
 - Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
+
+## 2026-12-22 PREP (129): không có việc `ready`; chẩn đoán lỗi `%` kẹt ở L10 (chỉ đọc mã, CHƯA sửa, CHƯA tái hiện)
+- Tag tốt mới nhất `cg-good-20261222-024243-27824-30103` đã có sẵn trong `wt-claude`, không gộp gì. QUEUE đọc từ `ws-unity` (`ed4e1b28`): `U-180`, `U-181` là của Gemini; `U-182`, `U-146`, `U-157`, `U-173` chờ Khai; `U-100d` ngoài vùng; `U-83`, `U-98` blocked.
+- **Lỗi Gemini báo (`reports/u141-20261222-L14-L10-L11.md`, L10 `moi #2`): toà đổ sau khi đã về `Plan`, `%` đứng ở 49,8.** Chưa có mã U, đề nghị Lead mở phiếu.
+  - Vì sao `%` kẹt: `sim.Tick` vẫn chạy ở `Plan` (`Game.cs:226`), nhưng `pct`/`coll` chỉ tính lại ở `Boom`/`Settle`/`Booster` (`Game.cs:252`), và thắng/thua chỉ xét trong `WaveEnd`.
+  - Vì sao hết đợt sớm (suy từ mã): `WaveDone` (`Game.cs:1062–1063`) coi là xong khi dưới 3 khối chạy nhanh hơn 1 m/s (`Sim.MovingCount`). Toà nghiêng chậm có mọi khối dưới 1 m/s nên lọt. Nhánh `t > 10` thì kết thúc dù còn khối đang rơi.
+  - **Có thể nặng hơn báo cáo:** nếu đó là quả TNT cuối, `WaveEnd` gọi `Lose` ngay (`Game.cs:1073`), nên toà đang đổ vẫn bị xử thua. Chưa thấy lượt nào ghi lại, cần thử.
+- **Cách sửa đề xuất (nhỏ, không đổi vật lý):**
+  1. Ở `Plan`, khi thế giới còn động: tính lại `pct`, `coll` và thanh `%`. Khi đã yên (`calmSteps` đủ 0,5 s) mà `pct >= target` và `coll <= keepMax` thì gọi `Win()`. Không chạy khi đang có bài dạy, đang vung Ball hoặc thẻ đang mở.
+  2. Trước khi `Lose` vì hết TNT: nếu còn khối đang rơi hoặc nghiêng thì chờ thêm, có trần khoảng 3 s, rồi tính lại.
+  3. Lead cần chốt: toà đổ muộn ở `Plan` đè hỏng nhà xanh quá mức thì xử OOPS ngay hay để tới đợt sau.
+- Không nên siết ngưỡng chung trong `WaveDone`: đổi nhịp mọi màn, và `BotBench.cs` có dùng `MovingCount` nên số đo bot cũ có thể hết so được.
+- Kiểm khi làm: L10 lặp lại kiểu chơi `moi #2` (hạ tháp phải, rồi dọn nhà chợ); 1 lượt mà toà đổ sau quả TNT cuối; L1, L14 không đổi nhịp hết đợt.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
+
+## 2026-12-22 PREP (130): vẫn không có việc `ready`
+- `wt-claude` đã có tag tốt mới nhất `cg-good-20261222-024243-27824-30103` (`git merge` báo đã cập nhật). QUEUE ở `ws-unity` (`e01f6c64`): không có dòng Claude nào `ready` hay FAIL; lỗi `%` kẹt ở L10 (PREP 129) vẫn chưa có mã U. Không sửa file game nào.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này. Có phiếu cho lỗi L10 thì làm theo đề xuất ở PREP 129.
+
+## 2026-12-22 PREP (131): gộp tag tốt mới, vẫn không có việc `ready`
+- Gộp `cg-good-20261222-045704-27824-13902` (`U-180`, `U-181` của Gemini, PASS `test-20261222-0457.md`) vào `wt-claude`, không xung đột. Không sửa file game nào.
+- QUEUE ở `ws-unity` (`482335ad`): không có dòng Claude nào `ready` hay FAIL. `U-182` (OOPS tự tiêu Safety Net) mới ở mức `proposed`, chờ Khai. Lỗi `%` kẹt ở L10 (PREP 129) vẫn chưa có mã U.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
+
+## 2026-12-22 PREP (132): không có việc `ready`
+- `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261222-045704-27824-13902` (đã gộp ở PREP 131, `Already up to date`).
+- QUEUE ở `ws-unity` (`8f4b7257`): không có dòng Claude nào `ready` hay FAIL; `U-182` vẫn `proposed` chờ Khai. Không sửa file game nào.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
+
+## 2026-12-22 PREP (133): không có việc `ready`
+- `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261222-045704-27824-13902` (`Already up to date`).
+- QUEUE ở `ws-unity` (`f87e60d4`): không có dòng Claude nào `ready` hay FAIL. `U-182` vẫn `proposed` chờ Khai; `U-183` mới là của Gemini. Lỗi `%` kẹt ở L10 (PREP 129) vẫn chưa có mã U. Không sửa file game nào.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
