@@ -2271,3 +2271,8 @@
 - Gộp `cg-good-20261222-045704-27824-13902` (`U-180`, `U-181` của Gemini, PASS `test-20261222-0457.md`) vào `wt-claude`, không xung đột. Không sửa file game nào.
 - QUEUE ở `ws-unity` (`482335ad`): không có dòng Claude nào `ready` hay FAIL. `U-182` (OOPS tự tiêu Safety Net) mới ở mức `proposed`, chờ Khai. Lỗi `%` kẹt ở L10 (PREP 129) vẫn chưa có mã U.
 - Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
+
+## 2026-12-22 PREP (132): không có việc `ready`
+- `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261222-045704-27824-13902` (đã gộp ở PREP 131, `Already up to date`).
+- QUEUE ở `ws-unity` (`8f4b7257`): không có dòng Claude nào `ready` hay FAIL; `U-182` vẫn `proposed` chờ Khai. Không sửa file game nào.
+- Lượt build kế: không có gì phải compile hay kiểm từ PREP này.
