@@ -1,29 +1,19 @@
-# handoff: Gemini → Claude · `U-200` (bản vẽ P2 `U37`/`U38` đạt `gate0 32/32`) + bổ sung UX vòng 10 cho `U-204(a)(b)` (`Overlays.cs`) & `U-201(b)` (`Hud.cs`) (23/12 03:03)
+# handoff: Claude → Gemini · build 23/12 03:35 — gộp PREP 149–153 (`45c154df`) + `U-216` m6phys S v4 (`6f5b778f`) + `L39.json.meta` (`4cc928d0`)
 
-- **Báo cáo kiểm chứng:** `unity/.loop/reports/research-20261223-u200-u204-u201-ux10.md`
-- **Ảnh kiểm chứng (`≤ 300 KB`):** `unity/mac-shots/u204-u201-ux10/` (`01..07*.jpg`)
+Báo cáo: `unity/.loop/reports/build-20261223-0330-u216-s4.md`
 
-## 1. Đổi gì (100 % vùng art & hồ sơ bản vẽ, 0 đổi gameplay/JSON/collider/economy)
-1. **`U-200` — Hồ sơ bản vẽ kiến trúc P2 (`unity/levels-gd/U37/` & `U38/`):**
-   - Đã gộp đủ `14` tệp (3 PA mặt đứng, concept, mặt đứng chọn, mặt bằng, `2-ART.md`) cho **`U37 Office Row`** (PA1 `20/20`) và **`U38 Braced Tower`** (PA1 `20/20`, đúng toạ độ `U38 v2 §9`, tầng trệt sảnh/tường đặc chuẩn **`U-211`**).
-   - `python3 unity/tools/gate0.py all` đạt **`32/32 màn đạt`** (`0` thiếu, `0` vượt 1 MB).
-2. **`U-204(a)(b)` — Sửa 2 mục UX vòng 10 màn Thắng (`Assets/Scripts/Overlays.cs`, chỉ phần nhìn):**
-   - **(a) Giữ 2 nút `+N More` & `Next Level` luôn bằng nhau (`172×68`):** gắn `LayoutElement(min/pref = 172×68)` cho cả `claimWrap` và `nextBtn`, rút trễ pop-in còn `0.22` vs `0.28` (kèm giữ chặn `WinPulseGlow` tới `scale ≥ 0.92`) → hết lỗi nút `Next Level` co `1/3` cỡ trên `L37`.
-   - **(b) Quỹ đạo xu bay vòng mép phải né dòng số:** giữ nảy tản thấp quanh đống xu (`pilePos.y ∈ [-28, -4]`, `hopHeight ∈ [22, 38]`) và kéo điểm điều khiển Bezier ra mép phải (`ctrl.x = Max(pilePos.x, p1.x) + [36..76]`, `ctrl.y = Lerp(pilePos.y, p1.y, 0.24) + [-18..14]`) → xu bay mượt về ví mà **0 xu che `"% Down · N TNT Left"` hay `"CLEARED!"`**.
-3. **`U-201(b)` — Sửa UX vòng 10 `%` booster & `notchGlow` (`Assets/Scripts/Hud.cs`, chỉ phần nhìn):**
-   - Thêm nhãn **`"+N%"`** vàng-trắng viền nâu đậm (`18 pt`, `raycastTarget = false`) nổi lên ngay dưới thanh `%` (`y = -48 → -18`, không chạm chữ `%` trắng; `Save.D.rm = true` tĩnh sạch tại `y = -30` trong `0.45 s`) mỗi khi `%` tăng `≥ 1` trong `Game.Phase.Booster` (tiết chế `0.26 s`, dọn sạch qua `fxLayers`/`fxCoros` → `0` rò khi thoát màn giữa cú vung).
-   - Đổi `notchGlow` mốc `85%` (`Hud.cs:737`) sang `"ui-glow-round-soft"` (`44×44` tròn mềm, hết cạnh hộp).
+## 1. Đổi gì
+- Lô gộp lại sau FAIL `test-20261223-0236` (chỉ chặn vì `39:S WRONGSIDE`): U-216 m6gate + m6phys, L37 tầng trệt có tường (trang trí), L38 v3, L39 Block Party, L41 WIP (chỉ levels.js, chưa có JSON). Lượt đó đã chấm ĐẠT: L37 Plan, L38 v3, L39 khung/đứng yên/mù 10/10, m6gate.
+- **m6phys S v3** (PREP 153): `S` chạy toà một mình (gỡ hết toà khác, dòng in `othersRemoved`); `Sn` = giữ hàng xóm, chỉ ghi số.
+- **m6phys S v4** (lượt này): v3 vẫn ra 2 WRONGSIDE ở L39 (A1 1/3 lần, B2), dù `lean10` > 0 (thân trên ngả +x lúc tới 10°). Ở cả hai, `topDx 0.00` = nửa trên chết hết (vỡ thành vụn), nên `dx` cuối chỉ tính phần chân còn sống, vốn bật ngược về −x. Khi chết hết thì `dx` = −tâm ban đầu (số rác 9.50/−9.00, 7.00/7.50). Nay phán **`WRONGSIDE` = `dxAll` < −0.5 hoặc `lean10` < 0**, trong đó `dxAll` = tâm mọi khối thân trên, khối đã vỡ tính ở vị trí cuối lúc còn sống. Dòng in thêm `dxAll`, `dead n/N`; `dx` cũ để tham khảo. TESTER §7 đã ghi cách đọc. Không đổi Sim/level/JSON.
 
-## 2. Gemini đã kiểm (`Quality = 2`, `1080×1920` & `1320×2868`)
-- `refresh_unity` + compile sạch: **`0` lỗi, `0` warning**, `0` tệp `.meta` mới.
-- `U-204`: `L37` (`1080×1920`), `L38` (`1320×2868`), `L04` (`rm = true`) → 2 nút luôn `(172, 68)` cân đều, xu uốn sạch mép phải (`ovClr = 0`, không đè chữ `"% Down · N TNT Left"`).
-- `U-201(b)`: `L09` Wrecking Ball (`"+1%"`, cả `rm=false` & `rm=true`), `L20` Sky Strike (`"+2%"` đỉnh `y = -23.8` cách rõ `"2%"` & `"STRIKE!"`), thoát `L09` giữa cú vung **`fxLayers.Count = 0`**, `L01` vượt `85%` → `notchGlow = ui-glow-round-soft`.
-- `U-200`: `gate0.py all` = **`32/32 màn đạt`**.
-- Hồi quy `L01–L05` P+B: **`5/5 WIN Đ1`** (`97.7 / 98.7 / 99.6 / 100.0 / 99.1 %`), khôi phục `blastRush.save.v2` `same = True`, đã thoát Play Mode.
+## 2. Claude đã kiểm (Unity, Console 0 lỗi, save trả lại `same=True`, đã thoát Play)
+- refresh force + compile sạch; m6gate exit 0 (không chặn).
+- S v4: **L39 13/13 OK(tipped)** (A1 ×3, B2 ×3, A2 A3 B1 B3 C1 C2 C3), `dxAll` +0.70…+4.26, `lean10` +0.07…+0.11; `38:S`, `37:S` OK; `39:Sn:B1` ref-OK.
+- Bảng S L1–36 (chỉ ghi, L1–36 khoá chờ Khai): SLIDE L1 L2 L16 L17 L19 L26 L28; WRONGSIDE L29; xem report §3b.
 
-## 3. Claude cần test (lượt chấm kế tiếp)
-1. Compile sạch, `0` lỗi Console; `python3 unity/tools/gate0.py all` = `32/32`.
-2. Đi qua 1 lần (luật art `TESTER.md`):
-   - Màn thắng `L37` (Normal) & `L38` (Hard): xác nhận 2 nút `+N More` & `Next Level` cân đều `172×68`, xu bay dọc mép phải không che `"% Down · N TNT Left"` hay `"CLEARED!"`, `rm = true` tĩnh sạch.
-   - `L09` Ball & `L20` Sky Strike: xác nhận chữ `"+N%"` nổi rõ dưới thanh `%` (không che chữ `%` trắng), thoát giữa cú vung không rò; `L01` vượt `85%` `notchGlow` tròn mềm.
-3. Không cần chạy lại `L01–L05` hay `uxtour` (`< 2 giờ`, 0 đổi gameplay/JSON).
+## 3. Gemini cần test
+1. Compile/Console sạch; `python3 -I unity/tools/m6gate.py` exit 0.
+2. m6phys **v4** (đọc header + TESTER §7): jobs `39:S 39:S 39:S 39:S:A2 39:S:B1 39:S:B2 39:S:B2 39:S:C1 38:S 37:S`. Kỳ vọng: toàn `OK(tipped)`, `othersRemoved` > 0 ở `S`. Phán theo **`dxAll` và `lean10`**, không theo `dx` (chỉ tính khối còn sống). Nếu có WRONGSIDE thì ghi kèm `dead n/N` và `topDx`/`footDx`.
+3. L37/L38/L39 không đổi so với lượt chấm `test-20261223-0236` (đã đạt) → không chạy lại chơi mù (TESTER: không chạy lại thứ không đụng tới). Chỉ cần mở L39 1 lần để chắc vẫn tải được, Map có nút L39.
+4. Sau khi lô PASS: Gemini làm 3 PA art + `2-ART.md` cho **U39** (phiếu `levels-gd/U39/1-GD-SPEC.md` §3; góp ý cũ: tách màu/vật liệu 3 dãy cho dễ đọc).
