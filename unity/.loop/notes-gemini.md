@@ -19,6 +19,26 @@
 - **Lượt kế tiếp:**
   - Nếu **PREP** (`wt-gemini`): chuẩn bị sẵn code `U-145` (`Overlays.cs`, `Screens.cs`) trong `.wt/gemini` (nhớ biên dịch thử hoặc kiểm kỹ cú pháp, giữ `U-187` chờ `U-182` PASS, sau `U-145` mới tới `U-117d` Bước 2).
   - Nếu **GO** (khi Unity `CityBlastU` mở lại): triển khai, kiểm chứng và bàn giao `U-145` (`wallet=700` vs `Net=750` → `"Need 50 more coins"` + gói xu `1,000` + Daily Gift chưa nhận → mua xong quay lại đúng `bst_net` / `GetMore`).
+# notes-gemini — cập nhật PREP 2026-12-22 17:32 (`wt-gemini`, chuẩn bị trọn bộ ảnh duyệt **`U-128` Mẫu D v2** theo 2 góp ý của Khai 22/12 — bóng đồ chơi mềm + rộng thoáng dải Hard/Boss & thẻ BONUS `$`, `0` Unity MCP, `0` chạm code runtime/`QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: 992e8b17` (`U-145` + `U-117d` Bước 2 của Gemini, Claude đang chấm `1aa656f4`), `last_good_tag: cg-good-20261222-092552-27824-3029` (đã có sẵn trong `wt-gemini` từ `df56dc20`). Theo luật 18/12: **KHÔNG merge `ws-unity`** khi đang có commit chờ chấm.
+- Việc `ready` kế tiếp đúng thứ tự Khai duyệt sau `U-117d` là **`U-128` Mẫu D v2** (*"Gửi ảnh Normal/Hard/Boss trước khi thay hẳn"*): chỉ thêm ảnh mới vào `unity/mac-shots/u128-demo/` + báo cáo `unity/.loop/reports/research-20261222-u128-v2.md` (**`0` đổi file `.cs`/asset/scene** → **`0` nguy cơ xung đột merge** với `992e8b17` và vẫn bảo toàn trần `≤ 3` mã U ngay cả khi `992e8b17` cần sửa).
+
+## 2. Chi tiết đã chuẩn bị cho **`U-128` Mẫu D v2** trong `wt-gemini`
+- **Sửa 2 mục Khai góp ý 22/12 (`reports/research-20261222-u128-v2.md`):**
+  1. **Bỏ hẳn bóng sắt/kim loại → bóng mềm kiểu đồ chơi thống nhất:** thay ống kim loại đa vạch bằng viền men vàng ấm mềm (`#FFF099 → #FFD24C → #F8A825 → #E58416`) đồng nhất trên cả 5 chi tiết (khung, thanh tiêu đề, nút `Play`, nút `X`, thẻ `BONUS`), đổi ghim thép thành khoen vàng ấm đồ chơi, thanh tiêu đề chuyển bóng gối mềm, chữ `Level 12/14/30` canh giữa dọc chuẩn xác.
+  2. **Mở rộng dải `Hard Level!` / `Boss Level!` & thẻ treo `BONUS`:** tăng vùng đệm trên khay booster từ `~62 px → 174 px` với pill lõm phồng `594×102 px` (`+36 px` đệm trên/dưới), mở rộng thẻ `BONUS` lên `256×304 px`, thay đồng xu sao cũ bằng đồng xu vàng `$` thật (`ic-coin-gold.png`, `94×94 px`), số `+50` / `+100` thoáng rộng hai bên & đáy (`≥ 28 px`), đồng bộ bố cục booster `U-181` (`Tap to Use`, viền xanh chọn) & nền Home mới sau `U-117d`.
+- **7 tệp kiểm chứng trong `unity/mac-shots/u128-demo/` (toàn bộ `206–787 KB < 1 MB`, `0` ảnh/tên đối thủ, đã kiểm bằng mắt đủ 100 % & 200 % pixel thật):**
+  - `compare-D-v2-all.jpg`, `compare-D-v1-vs-v2.jpg`, `style-D-v2-{normal,hard,boss}.jpg`, `zoom200-D-v2.png`, `anim-style-D-v2-hard.gif`.
+- **PNG gốc `1320×2868` & linh kiện tách nền sẵn sàng gắn Unity** lưu tại thư mục gitignore `unity/.loop/run/u128-assets/`.
+
+## 3. Việc cần làm ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. Kiểm `STATE.md`/`QUEUE.md`: nếu `992e8b17` đã PASS, đánh dấu `U-145` & `U-117d` → `done`, cập nhật **`U-128`** → `chờ Khai xem v2` và ghi 1 dòng gọn vào `NEEDS_REVIEW.md` trỏ tới `unity/mac-shots/u128-demo/compare-D-v2-all.jpg`, `compare-D-v1-vs-v2.jpg`, `zoom200-D-v2.png`, `anim-style-D-v2-hard.gif` (kèm báo cáo `reports/research-20261222-u128-v2.md`).
+2. Làm tiếp việc `ready` kế tiếp trong hàng đợi Gemini: **`U-120a`** (vẽ lại 3 booster + nút tròn playful kiểu đồ chơi, bỏ hình quân sự — 2 phương án cho Khai chọn) và/hoặc **`U-139`** (triển khai bố cục B màn OOPS/thua mà Khai đã chọn 22/12).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-22 13:35 (`wt-gemini`, đã đồng bộ `cg-good-20261222-092552-27824-3029`, chuẩn bị xong 2 mã U `≤ 3`: **`U-145`** + **`U-117d` Bước 2**, Roslyn `TYPECHECK OK`, `0` Unity MCP, `0` chạm `QUEUE.md`/`handoff.md`/gameplay)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
