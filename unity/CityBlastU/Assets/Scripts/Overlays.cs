@@ -2338,10 +2338,11 @@ namespace CityBlast
                 dVlg.spacing = 3f; dVlg.childAlignment = TextAnchor.MiddleLeft;
                 dVlg.childControlWidth = true; dVlg.childControlHeight = true;
                 dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
-                var dHead = UI.Txt("nm", dInfo, "Daily Gift · Day " + dailyStep + "/7", 14, C.Ink, true, TextAnchor.MiddleLeft);
+                var dHead = UI.Txt("nm", dInfo, "Daily Gift", 15, C.Ink, true, TextAnchor.MiddleLeft);
                 dHead.font = UI.bodyBold; dHead.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                var dSub = UI.Txt("sub", dInfo, "+" + dailyPrev.coins.ToString("N0") + " Coins free!", 12, C.Hex("#135E24"), true, TextAnchor.MiddleLeft);
-                dSub.font = UI.bodyBold; dSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+                var dSub = UI.Txt("sub", dInfo, "+" + dailyPrev.coins.ToString("N0") + " Coins · Day " + dailyStep + "/7", 12, C.Hex("#135E24"), true, TextAnchor.MiddleLeft);
+                dSub.font = UI.bodyBold; dSub.resizeTextForBestFit = true; dSub.resizeTextMinSize = 10; dSub.resizeTextMaxSize = 12;
+                dSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
                 var dBtn = UI.Btn("claimDailyShortage", din, "ui-btn-green-rect", null, 0, () =>
                 {

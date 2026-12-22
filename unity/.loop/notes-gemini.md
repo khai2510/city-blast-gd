@@ -1,3 +1,13 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 17:22 (Hoàn tất kiểm & bàn giao **`U-145`** lối mua khi thiếu xu + **`U-117d` Bước 2** icon xu `$`, tiêu đề `CLEARED!` & `Level Chest!` font tròn viền 16 góc mượt, bảng chữ phần nhìn; `iap.cs OK 347`, `uxtour 27/27`, L1–L5 `5/5 WIN Đ1`, `0` lỗi Console)
+
+- Đã refresh Unity (`6000.7.0f1`), compile sạch (`0` lỗi Console, `0` `.meta` mới), phát hiện và sửa gọn 1 lỗi xuống dòng `"Daily Gift · Day 1/7"` trong `Overlays.CoinShortage` thành 2 dòng sạch (`"Daily Gift"` + `"+40 Coins · Day 1/7"`), và kiểm chứng trọn bộ `U-145` + `U-117d` Bước 2:
+  - **`U-145`:** `7` ảnh tại `unity/mac-shots/u145/` (`593–944 KB`), kiểm đủ: Shop ví `700` vs Net `750` (nút màu tươi, giá `#FFD4D4`, chỉ `Sky Strike` Lv.31 xám `locked`), popup `"Need 50 more coins"` có `+1,000 Coins` + `Daily Gift` (`ov = 0/76`), nhận Daily ví `620→660` tự cập nhật `"Need 90 more coins"` & ẩn Daily (`ov = 0/74`), mua mock `+1,000 Coins` (`simBuy`) tự đóng và quay lại đúng `bst_net` (`1,700`, giá `#FFFFFF`, `scrollY = 0.375`), và luồng `GetMore(Net)` quay lại đúng `GetMore` giá trắng (`ov = 0/19`).
+  - **`U-117d` Bước 2:** `13` ảnh tại `unity/mac-shots/u117d/` (`134–912 KB`, gồm 2 ảnh cắt phóng 200 % `12-zoom200-cleared.png` & `13-zoom200-chest.png`), `ov = 0` mọi màn (`Home`, `Shop`, `PreLevel`, `HUD`, `Win`, `Level Chest`, `Lose`, `Pause`, `Settings`, `Map`); đồng xu vàng `$` tách biệt hẳn `ic-star.png` rương; tiêu đề `CLEARED!` & `Level Chest!` font tròn viền 16 góc mượt không bậc thang.
+  - **Hồi quy & hồ sơ:** `iap.cs OK 347` (`save same: True`), L1–L5 P+B `5/5 WIN Đ1` (`98.1 / 97.5 / 100.0 / 95.5 / 99.5 %`), `uxtour.cs 27/27` (`61 s`, `biggest 244 KB`, `save same True`, `0` lỗi Console), đã ghi `reports/research-20261222-u145-u117d.md`, cập nhật `QUEUE.md` & `handoff.md`, đã thoát Play Mode.
+- **Lượt kế tiếp:** chờ Claude chấm `U-145` + `U-117d`. Sau khi PASS, thứ tự việc `ready` tiếp theo của Gemini: `U-128` (sửa 2 chỗ mẫu D: giảm bóng kim loại sang đồ chơi mềm & nới dải Hard/Boss + thẻ BONUS, gửi ảnh Normal/Hard/Boss) → `U-120a` (vẽ lại 3 booster + nút theo phong cách đồ chơi Đối thủ A, gửi 2 PA); `U-187` chờ `U-182` Claude PASS.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-22 10:03 (Hoàn tất **`U-141` Đợt 6 cuối (`12` lượt `+1 moi`) — đóng tròn `30/30` màn `L01–L30`** `ce77009d`, đánh dấu `U-183` `done PASS`; tạm lùi `U-145` sạch vì Unity Editor tắt lúc `09:55`)
 
 - **Đã hoàn tất & commit `U-141` (`ce77009d`):**
