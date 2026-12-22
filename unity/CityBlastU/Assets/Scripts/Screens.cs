@@ -1967,8 +1967,8 @@ namespace CityBlast
                 int piggy = SyncPiggyBank();
                 bool canBreak = piggy >= Economy.PiggyMin;
                 var pgCard = UI.Img("iap_piggy", content, "ui-card-shop-gold");
-                pgCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 104f;
-                var pgIn = UI.Node("inner", pgCard.transform); UI.Stretch(pgIn, 14f, 12f, 14f, 12f);
+                pgCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 110f;
+                var pgIn = UI.Node("inner", pgCard.transform); UI.Stretch(pgIn, 14f, 10f, 14f, 10f);
 
                 var pgTile = UI.Img("tile", pgIn, "ui-tile-gold");
                 UI.Place(pgTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(66, 66), new Vector2(0, 0.5f));
@@ -1976,24 +1976,36 @@ namespace CityBlast
                 var pgIc = UI.Img("ic", pgTile.transform, "ic-piggy"); pgIc.type = UnityEngine.UI.Image.Type.Simple; pgIc.preserveAspect = true; pgIc.raycastTarget = false;
                 UI.Stretch(pgIc.rectTransform, 4f, 4f, 4f, 4f);
 
-                var pgInfo = UI.Node("info", pgIn); UI.Stretch(pgInfo, 76f, 6f, 112f, 6f);
+                var pgInfo = UI.Node("info", pgIn); UI.Stretch(pgInfo, 76f, 4f, 112f, 4f);
                 var pgV = pgInfo.gameObject.AddComponent<VerticalLayoutGroup>();
-                pgV.spacing = 4f; pgV.childAlignment = TextAnchor.MiddleLeft;
+                pgV.spacing = 2f; pgV.childAlignment = TextAnchor.MiddleLeft;
                 pgV.childControlWidth = true; pgV.childControlHeight = true; pgV.childForceExpandWidth = true; pgV.childForceExpandHeight = false;
                 var pgTitle = UI.Txt("nm", pgInfo, "Piggy Bank", 16, C.Ink, true, TextAnchor.MiddleLeft); pgTitle.font = UI.bodyBold; pgTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
                 // U-144(5): State exact coins received on break ("Break it: get 2,850 coins"); FULL! only at 5,000
                 string pgLine = canBreak ? ("Break it: get " + piggy.ToString("N0") + " coins") : (piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0") + " Coins saved");
                 var pgSub = UI.Txt("sub", pgInfo, pgLine, 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); pgSub.font = UI.bodyBold; pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
-                // U-181(1): Show "2,850 / 5,000" inside the bar, add 1,500 unlock threshold tick, and use "OPEN NOW" badge instead of "READY"
+                // U-181(1) / U-191: Place "2,850 / 5,000" cleanly above the progress bar so the 1,500 unlock threshold tick never crosses the digits
                 var pgBarWrap = UI.Node("barWrap", pgInfo);
-                pgBarWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                var pgTrk = UI.Img("trk", pgBarWrap, "ui-bar-track-dark"); UI.Stretch(pgTrk.rectTransform);
+                pgBarWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
+
+                var pgBarTxt = UI.Txt("barTxt", pgBarWrap, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), 11, C.Ink, true, TextAnchor.MiddleCenter);
+                pgBarTxt.font = UI.bodyBold;
+                pgBarTxt.raycastTarget = false;
+                pgBarTxt.resizeTextForBestFit = true; pgBarTxt.resizeTextMinSize = 9; pgBarTxt.resizeTextMaxSize = 11;
+                var pgBtR = pgBarTxt.rectTransform;
+                pgBtR.anchorMin = new Vector2(0f, 0.50f); pgBtR.anchorMax = new Vector2(1f, 1f);
+                pgBtR.offsetMin = new Vector2(2f, 0f); pgBtR.offsetMax = new Vector2(-2f, 0f);
+
+                var pgTrk = UI.Img("trk", pgBarWrap, "ui-bar-track-dark");
+                var pgTrkR = pgTrk.rectTransform;
+                pgTrkR.anchorMin = new Vector2(0f, 0f); pgTrkR.anchorMax = new Vector2(1f, 0.46f);
+                pgTrkR.offsetMin = Vector2.zero; pgTrkR.offsetMax = Vector2.zero;
                 var pgFill = UI.Img("fl", pgTrk.transform, "ui-bar-fill-white", canBreak ? C.Hex("#26E09B") : C.Gold);
                 var pgFr = pgFill.rectTransform; pgFr.anchorMin = Vector2.zero; pgFr.anchorMax = new Vector2(Mathf.Clamp01((float)piggy / Economy.PiggyCap), 1f);
-                pgFr.offsetMin = new Vector2(3, 3); pgFr.offsetMax = new Vector2(-3, -3);
+                pgFr.offsetMin = new Vector2(2.5f, 2.5f); pgFr.offsetMax = new Vector2(-2.5f, -2.5f);
 
-                // Vertical threshold tick at Economy.PiggyMin (1,500 / 5,000 = 30%)
+                // Vertical threshold tick at Economy.PiggyMin (1,500 / 5,000 = 30%), completely below the text row
                 float minFrac = Mathf.Clamp01((float)Economy.PiggyMin / Economy.PiggyCap);
                 var tickShadow = UI.Rect("minTickSh", pgTrk.transform, new Color(0.06f, 0.10f, 0.18f, 0.72f));
                 tickShadow.raycastTarget = false;
@@ -2005,12 +2017,6 @@ namespace CityBlast
                 var tlR = tickLine.rectTransform;
                 tlR.anchorMin = new Vector2(minFrac, 0f); tlR.anchorMax = new Vector2(minFrac, 1f);
                 tlR.pivot = new Vector2(0.5f, 0.5f); tlR.sizeDelta = new Vector2(2f, -4f); tlR.anchoredPosition = Vector2.zero;
-
-                var pgBarTxt = UI.Txt("barTxt", pgTrk.transform, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), 11, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#141E30"), 1.8f);
-                pgBarTxt.font = UI.bodyBold;
-                pgBarTxt.raycastTarget = false;
-                pgBarTxt.resizeTextForBestFit = true; pgBarTxt.resizeTextMinSize = 9; pgBarTxt.resizeTextMaxSize = 11;
-                UI.Stretch(pgBarTxt.rectTransform, 6f, 1f, 6f, 1f);
 
                 if (canBreak)
                 {

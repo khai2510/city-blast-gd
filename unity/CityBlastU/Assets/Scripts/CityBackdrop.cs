@@ -150,6 +150,7 @@ namespace CityBlast
 
         // Public diagnostic counts (U-56 props, U-95 upgraded glass windows, U-23/L19 Safety Net 3D fences, U-99a structural tiers)
         public int PropCount { get; private set; }
+        public int BackdropHouseCount { get; private set; }
         public int LastWindowPaneCount { get; private set; }
         public int LastWindowBlockCount { get; private set; }
         public int LastSafetyNetCount { get; private set; }
@@ -1117,20 +1118,69 @@ namespace CityBlast
             if (matSandPad.HasProperty("_ShadowRadius")) matSandPad.SetFloat("_ShadowRadius", Mathf.Max(6f, curFootR * 0.92f));
             AddMesh("OrganicSandPad", padMesh, new Vector3(0f, 0.008f, 0f), Vector3.one, matSandPad, false, true);
 
-            // 3) Two-lane paved asphalt road + concrete sidewalks behind the lot
+            // 3) U-190: 360-deg two-lane asphalt road grid + concrete sidewalks around the lot
+            //    +fwd keeps exact original vRoad so opening frame q0 stays 100% unchanged;
+            //    sides (+/-right) and -fwd sit slightly wider so q0 foreground grass stays clean while 90/180/270-deg views show full city streetscape.
             float vRoad = curLotR + 6.8f;
+            float vRoadSide = Mathf.Max(curLotR + 12.5f, 27.0f);
             float roadW = 7.2f;
-            float roadLen = 360f;
+            float roadLen = Mathf.Max(360f, skyR * 2f + 16f);
+            float roadHalf = roadW * 0.5f;
             Quaternion roadRot = Quaternion.LookRotation(fwd, Vector3.up);
-            var roadMesh = BuildRoadStrip(roadLen, 8.75f);
-            var roadGo = AddMesh("BackRoad", roadMesh, fwd * vRoad + Vector3.up * 0.016f, new Vector3(roadLen, 0.04f, roadW), matRoad, false, true);
-            roadGo.transform.localRotation = roadRot;
+            var roadNetMesh = BuildRoadNetworkMesh(right, fwd, vRoad, vRoadSide, roadW, roadLen, 8.75f);
+            AddMesh("BackRoad", roadNetMesh, Vector3.up * 0.016f, Vector3.one, matRoad, false, true);
 
-            // Concrete sidewalks flanking the road (front curb + back spectator promenade)
-            var swNear = AddBox("SidewalkNear", fwd * (vRoad - roadW * 0.5f - 0.95f) + Vector3.up * 0.03f, new Vector3(roadLen, 0.08f, 1.9f), matSidewalk, false, true);
-            swNear.transform.localRotation = roadRot;
-            var swFar = AddBox("SidewalkFar", fwd * (vRoad + roadW * 0.5f + 1.15f) + Vector3.up * 0.03f, new Vector3(roadLen, 0.08f, 2.3f), matSidewalk, false, true);
-            swFar.transform.localRotation = roadRot;
+            // Concrete sidewalks flanking all 4 roads (single batched mesh, zero z-fighting at intersections)
+            var swBatch = new BatchMesh();
+            swBatch.CurCol = new Color32(255, 255, 255, 255);
+            void AddSidewalkStrip(Vector3 dirR, Vector3 dirF, float u0, float u1, float vCenter, float width)
+            {
+                if (u1 - u0 < 0.5f) return;
+                Vector3 center = dirR * ((u0 + u1) * 0.5f) + dirF * vCenter + Vector3.up * 0.03f;
+                swBatch.AddBox(center, Quaternion.LookRotation(dirF, Vector3.up), Vector3.zero, new Vector3(u1 - u0, 0.08f, width), true);
+            }
+            float halfLen = roadLen * 0.5f;
+            float swNearW = 1.9f, swFarW = 2.3f;
+            // Horizontal roads (+fwd at +vRoad, -fwd at -vRoadSide): split cleanly around +/-vRoadSide vertical roads
+            float hSeg1A = -halfLen, hSeg1B = -vRoadSide - roadHalf;
+            float hSeg2A = -vRoadSide + roadHalf, hSeg2B = vRoadSide - roadHalf;
+            float hSeg3A = vRoadSide + roadHalf, hSeg3B = halfLen;
+            float[] hAs = { hSeg1A, hSeg2A, hSeg3A }, hBs = { hSeg1B, hSeg2B, hSeg3B };
+            for (int si = 0; si < 3; si++)
+            {
+                AddSidewalkStrip(right, fwd, hAs[si], hBs[si],  vRoad     - roadHalf - swNearW * 0.5f, swNearW);
+                AddSidewalkStrip(right, fwd, hAs[si], hBs[si],  vRoad     + roadHalf + swFarW  * 0.5f, swFarW);
+                AddSidewalkStrip(right, fwd, hAs[si], hBs[si], -vRoadSide + roadHalf + swNearW * 0.5f, swNearW);
+                AddSidewalkStrip(right, fwd, hAs[si], hBs[si], -vRoadSide - roadHalf - swFarW  * 0.5f, swFarW);
+            }
+            // Vertical roads (+/-right at +/-vRoadSide): split cleanly around -vRoadSide and +vRoad horizontal roads
+            float vSeg1A = -halfLen, vSeg1B = -vRoadSide - roadHalf - swFarW;
+            float vSeg2A = -vRoadSide + roadHalf + swNearW, vSeg2B = vRoad - roadHalf - swNearW;
+            float vSeg3A =  vRoad     + roadHalf + swFarW,  vSeg3B = halfLen;
+            float[] vAs = { vSeg1A, vSeg2A, vSeg3A }, vBs = { vSeg1B, vSeg2B, vSeg3B };
+            for (int si = 0; si < 3; si++)
+            {
+                AddSidewalkStrip(fwd, -right, vAs[si], vBs[si],  vRoadSide - roadHalf - swNearW * 0.5f, swNearW);
+                AddSidewalkStrip(fwd, -right, vAs[si], vBs[si],  vRoadSide + roadHalf + swFarW  * 0.5f, swFarW);
+                AddSidewalkStrip(fwd, -right, vAs[si], vBs[si], -vRoadSide + roadHalf + swNearW * 0.5f, swNearW);
+                AddSidewalkStrip(fwd, -right, vAs[si], vBs[si], -vRoadSide - roadHalf - swFarW  * 0.5f, swFarW);
+            }
+            var swMesh = swBatch.ToMesh("CitySidewalksBatch", false);
+            if (swMesh != null)
+            {
+                ownedMeshes.Add(swMesh);
+                AddMesh("SidewalkNetwork", swMesh, Vector3.zero, Vector3.one, matSidewalk, false, true);
+            }
+
+            bool IsOnRoadCorridor(Vector3 wp, float margin)
+            {
+                float u = Vector3.Dot(wp, right);
+                float v = Vector3.Dot(wp, fwd);
+                float band = roadHalf + margin;
+                if (Mathf.Abs(v - vRoad) < band || Mathf.Abs(v + vRoadSide) < band) return true;
+                if (Mathf.Abs(u - vRoadSide) < band || Mathf.Abs(u + vRoadSide) < band) return true;
+                return false;
+            }
 
             // 4) Collect all hand-painted atlas props (1 batched draw call + 1 shadow blob draw call)
             var sprV = new List<Vector3>();
@@ -1309,16 +1359,80 @@ namespace CityBlast
                 string tk = (rng.NextDouble() < 0.55) ? "tree1" : "tree2";
                 EmitProp(tk, ToWorld(u, vMidGrove5 + NextF(-6.0f, 12.0f)), NextF(2.65f, 3.45f), rng.NextDouble() < 0.5, false);
             }
-            // Distant 360-deg perimeter park belt outside the +fwd arc so rotating camera (L16+) never sees an empty horizon strip
-            float perimR = Mathf.Max(142f, curLotR * 4.5f);
+            // U-190: 360-deg street furniture, vehicles, fences, lamps & park groves across the 3 remaining sectors (+right, -fwd, -right)
+            //        Batched into the exact same AtlasProps + AtlasPropShadows meshes (+0 draw calls) while keeping q0 foreground untouched.
+            Vector3[] sideRs = { -fwd, -right,  fwd };
+            Vector3[] sideFs = { right, -fwd, -right };
+            float vFenceSide = vRoadSide + roadW * 0.5f + 2.5f;
+            float vTreesSide = vFenceSide + 3.0f;
+            float fenceSpanSide = Mathf.Max(46f, curLotR * 1.85f);
+            for (int sec = 0; sec < 3; sec++)
+            {
+                Vector3 sR = sideRs[sec], sF = sideFs[sec];
+                Vector3 ToSec(float su, float sv) => sR * su + sF * sv;
+
+                // Perimeter fence & street lamps behind outer sidewalk (skipping road intersections cleanly)
+                for (float su = -fenceSpanSide; su <= fenceSpanSide; su += 2.65f)
+                {
+                    Vector3 fp = ToSec(su, vFenceSide);
+                    if (!IsOnRoadCorridor(fp, 1.6f))
+                        EmitProp("fence", fp, 1.0f, false, false);
+                }
+                for (float su = -fenceSpanSide + 5f; su <= fenceSpanSide - 5f; su += 14.0f)
+                {
+                    Vector3 lp = ToSec(su, vFenceSide - 1.25f);
+                    if (!IsOnRoadCorridor(lp, 1.2f))
+                        EmitProp("lamp", lp, 1.12f, false, false);
+                }
+
+                // 2 vehicles on each side/rear avenue (placed clear of intersections & q0 opening viewport edges)
+                float carU = sec == 1
+                    ? (vRoadSide + 11.5f)
+                    : Mathf.Clamp(vRoadSide * 0.56f, 12f, vRoadSide - 8.5f);
+                EmitProp(sec % 2 == 0 ? "taxi" : "van", ToSec(-carU, vRoadSide - 1.7f), 1.02f, sec != 1, false);
+                EmitProp(sec % 2 == 0 ? "van" : "taxi", ToSec( carU, vRoadSide + 1.7f), 1.02f, sec == 1, false);
+
+                // Near tree belt behind the fence (same 1 batched draw call)
+                for (float su = -fenceSpanSide * 1.05f; su <= fenceSpanSide * 1.05f; su += NextF(6.2f, 8.8f))
+                {
+                    Vector3 tp = ToSec(su, vTreesSide + NextF(0f, 3.6f));
+                    if (IsOnRoadCorridor(tp, 2.2f)) continue;
+                    string tk = (rng.NextDouble() < 0.45) ? "tree1" : ((rng.NextDouble() < 0.75) ? "tree2" : "tree3");
+                    EmitProp(tk, tp, NextF(1.12f, 1.52f), rng.NextDouble() < 0.5, false);
+                }
+
+                // Midground & far park tree belts bridging the 360-deg neighborhood rows straight to the skyline
+                float[] gOffs = { 25.0f, 50.0f, 80.0f, 118.0f };
+                float[] gSpans = { 1.15f, 1.40f, 1.65f, 1.95f };
+                float[] gSteps = { 10.5f, 13.0f, 16.0f, 18.5f };
+                float[] gScMin = { 1.40f, 1.70f, 2.00f, 2.35f };
+                float[] gScMax = { 1.85f, 2.25f, 2.60f, 3.05f };
+                for (int gi = 0; gi < gOffs.Length; gi++)
+                {
+                    float gv = vTreesSide + gOffs[gi];
+                    float span = Mathf.Min(fenceSpanSide * gSpans[gi], gv * 0.96f);
+                    for (float su = -span; su <= span; su += NextF(gSteps[gi] * 0.85f, gSteps[gi] * 1.15f))
+                    {
+                        Vector3 tp = ToSec(su, gv + NextF(-3.0f, 6.5f));
+                        float vFwd = Vector3.Dot(tp, fwd);
+                        if (vFwd > vTrees + 4f && Mathf.Abs(Vector3.Dot(tp, right)) < fenceSpan * 1.65f) continue;
+                        if (IsOnRoadCorridor(tp, 2.8f)) continue;
+                        string tk = (rng.NextDouble() < 0.48) ? "tree1" : ((rng.NextDouble() < 0.82) ? "tree2" : "tree3");
+                        EmitProp(tk, tp, NextF(gScMin[gi], gScMax[gi]), rng.NextDouble() < 0.5, false);
+                    }
+                }
+            }
+
+            // Distant 360-deg perimeter park belt outside the +fwd arc so horizon stays lush at every angle
+            float perimR = Mathf.Max(148f, curLotR * 4.7f);
             for (int i = 0; i < 36; i++)
             {
                 float relAng = (i / 36f) * Mathf.PI * 2f;
-                // Skip the +fwd cone already densely filled by Rows 1-4 & Groves 1-5
                 if (relAng < 0.85f || relAng > Mathf.PI * 2f - 0.85f) continue;
                 float a = curYaw + relAng;
-                float rr = perimR + NextF(-10f, 24f);
+                float rr = perimR + NextF(-8f, 22f);
                 Vector3 tp = new Vector3(Mathf.Sin(a) * rr, 0f, Mathf.Cos(a) * rr);
+                if (IsOnRoadCorridor(tp, 3.2f)) continue;
                 EmitProp((i % 2 == 0) ? "tree1" : "tree2", tp, NextF(2.2f, 3.0f), (i % 3) == 0, false);
             }
             // 2) Low park shrubs softening the grass between back fence trees and distant house row 1
@@ -1366,8 +1480,8 @@ namespace CityBlast
                 AddMesh("AtlasPropShadows", blobMesh, Vector3.zero, Vector3.one, matBlob, false, false);
             }
 
-            // 5) + 6) U-36b / U-105: Single vertex-colored neighborhood & spectator batch (0 backdrop shadow casters, 1 Material, -70% window/trim tris!)
-            BuildNeighborhoodBatches(ToWorld, roadRot, vFence, vTrees, curLotR, curFootR, NextF);
+            // 5) + 6) U-36b / U-105 / U-190: Single vertex-colored 360-deg neighborhood & spectator batch (0 backdrop shadow casters, 1 Material)
+            BuildNeighborhoodBatches(ToWorld, right, fwd, roadRot, vRoad, vRoadSide, roadW, vFence, vTrees, curLotR, curFootR, NextF, IsOnRoadCorridor);
             // U-101: 3D flying icosphere clouds removed; painted clouds remain cleanly inside distant CitySkyBand.
         }
 
@@ -1532,8 +1646,12 @@ namespace CityBlast
             }
         }
 
-        void BuildNeighborhoodBatches(System.Func<float, float, Vector3> toWorld, Quaternion roadRot, float vFence, float vTrees, float lotR, float footR, System.Func<float, float, float> nextF)
+        void BuildNeighborhoodBatches(
+            System.Func<float, float, Vector3> toWorld, Vector3 right, Vector3 fwd, Quaternion roadRot,
+            float vRoad, float vRoadSide, float roadW, float vFence, float vTrees, float lotR, float footR,
+            System.Func<float, float, float> nextF, System.Func<Vector3, float, bool> isOnRoadCorridor)
         {
+            BackdropHouseCount = 0;
             // U-105: Collapse 31 untextured house/spectator materials into 2 vertex-colored batches sharing 1 Material (0 backdrop shadow casters)
             var townRecv = new BatchMesh();
             var townFar  = new BatchMesh();
@@ -1584,6 +1702,7 @@ namespace CityBlast
 
             void EmitHouse(Vector3 pos, Quaternion rot, float w, float h, float d, int idx, int arch, bool farRow)
             {
+                BackdropHouseCount++;
                 BatchMesh wb = farRow ? townFar : townRecv;
                 BatchMesh rb = townFar;
                 BatchMesh tb = farRow ? townFar : townRecv;
@@ -1807,6 +1926,97 @@ namespace CityBlast
                 float hh = centerSpan ? nextF(9.0f, 12.2f) : nextF(11.5f, 16.5f);
                 float hd = nextF(8.0f, 10.0f);
                 EmitHouse(toWorld(hu, hv), roadRot, hw, hh, hd, 34 + k, row4Arch[k % row4Arch.Length], true);
+            }
+
+            // U-190: Complete 360-deg city neighborhood on the remaining 3 sectors (+right, -fwd, -right)
+            //        All houses face inward toward the lot, stay clear of the 4-way road grid and the opening +fwd block,
+            //        preserve a clean central park corridor on Rows 1-2 so camera orbit at D=40..95 m is never occluded,
+            //        and batch into the exact same CityTownFarBatch + CityWinBatch (+0 draw calls, 0 shadow casters).
+            Vector3[] secRs = { -fwd, -right,  fwd };
+            Vector3[] secFs = { right, -fwd, -right };
+            float vTreesSide = vRoadSide + roadW * 0.5f + 5.5f;
+            int[] secArch1 = { 3, 0, 1, 5, 2 };
+            int[] secArch2 = { 2, 4, 0, 1, 5, 3 };
+            int[] secArch3 = { 4, 2, 1, 0, 5, 4 };
+            int[] secArch4 = { 4, 2, 4, 1, 0, 2 };
+
+            for (int sec = 0; sec < 3; sec++)
+            {
+                Vector3 sR = secRs[sec], sF = secFs[sec];
+                Quaternion sRot = Quaternion.LookRotation(sF, Vector3.up);
+                int baseIdx = 48 + sec * 24;
+
+                bool CanPlaceSideHouse(float su, float sv, float hw, float hd, out Vector3 wp)
+                {
+                    wp = sR * su + sF * sv;
+                    // Strictly partition into non-overlapping 90-deg quadrants so adjacent sectors never overlap at 45-deg diagonals
+                    if (Mathf.Abs(su) > sv * 0.94f) return false;
+                    // Never overlap the original +fwd neighborhood rows
+                    float vFwd = Vector3.Dot(wp, fwd);
+                    float uFwd = Vector3.Dot(wp, right);
+                    if (vFwd > vTrees + 6.0f && Mathf.Abs(uFwd) < 134.0f) return false;
+                    // Never sit on any road or sidewalk strip
+                    float rad = Mathf.Max(hw, hd) * 0.5f + 3.4f;
+                    if (isOnRoadCorridor(wp, rad)) return false;
+                    return true;
+                }
+
+                // Side Row 1 (flanking streetfront outside the foreground camera pocket, matching +fwd Row 1 so no roofs intrude into bottom foreground)
+                float sv1 = vTreesSide + 13.5f;
+                float[] sRow1Us = { -(vRoadSide + 25.5f), -(vRoadSide + 12.0f), (vRoadSide + 12.0f), (vRoadSide + 25.5f) };
+                for (int k = 0; k < sRow1Us.Length; k++)
+                {
+                    float su = sRow1Us[k] + nextF(-1.1f, 1.1f);
+                    float sv = sv1 + nextF(-1.5f, 3.8f);
+                    float hw = nextF(7.0f, 9.2f), hh = nextF(5.8f, 8.4f), hd = nextF(6.0f, 7.4f);
+                    if (CanPlaceSideHouse(su, sv, hw, hd, out Vector3 wp))
+                        EmitHouse(wp, sRot, hw, hh, hd, baseIdx + k, secArch1[(k + sec) % secArch1.Length], true);
+                }
+
+                // Side Row 2 (midground blocks across center + outer flanking blocks)
+                float sv2 = vTreesSide + 34.5f;
+                float[] sRow2Us = { -66f, -52f, -39f, -11.5f, 11.5f, 39f, 52f, 66f };
+                for (int k = 0; k < sRow2Us.Length; k++)
+                {
+                    float su = sRow2Us[k] + nextF(-1.5f, 1.5f);
+                    float sv = sv2 + nextF(-2.4f, 4.6f);
+                    bool centerSpan = Mathf.Abs(su) < 18f;
+                    float hw = centerSpan ? nextF(7.4f, 9.2f) : nextF(7.8f, 10.4f);
+                    float hh = centerSpan ? nextF(6.8f, 9.0f) : nextF(7.2f, 10.6f);
+                    float hd = nextF(6.4f, 8.0f);
+                    if (CanPlaceSideHouse(su, sv, hw, hd, out Vector3 wp))
+                        EmitHouse(wp, sRot, hw, hh, hd, baseIdx + 6 + k, secArch2[(k + sec) % secArch2.Length], true);
+                }
+
+                // Side Row 3 (continuous pastel mid-rise across the full sector width including center!)
+                float sv3 = vTreesSide + 59.0f;
+                float[] sRow3Us = { -78f, -60f, -42f, -24f, -8f, 8f, 24f, 42f, 60f, 78f };
+                for (int k = 0; k < sRow3Us.Length; k++)
+                {
+                    float su = sRow3Us[k] + nextF(-2.0f, 2.0f);
+                    float sv = sv3 + nextF(-3.0f, 5.5f);
+                    bool centerSpan = Mathf.Abs(su) < 22f;
+                    float hw = nextF(8.6f, 11.6f);
+                    float hh = centerSpan ? nextF(7.4f, 9.6f) : nextF(9.0f, 13.0f);
+                    float hd = nextF(7.0f, 8.8f);
+                    if (CanPlaceSideHouse(su, sv, hw, hd, out Vector3 wp))
+                        EmitHouse(wp, sRot, hw, hh, hd, baseIdx + 12 + k, secArch3[(k + sec) % secArch3.Length], true);
+                }
+
+                // Side Row 4 (atmospheric far skyline belt bridging directly into HorizonMeadowRing & SkylineBand)
+                float sv4 = vTreesSide + 91.0f;
+                float[] sRow4Us = { -102f, -80f, -58f, -36f, -16f, 6f, 26f, 48f, 70f, 92f };
+                for (int k = 0; k < sRow4Us.Length; k++)
+                {
+                    float su = sRow4Us[k] + nextF(-2.6f, 2.6f);
+                    float sv = sv4 + nextF(-4.0f, 7.0f);
+                    bool centerSpan = Mathf.Abs(su) < 24f;
+                    float hw = nextF(10.0f, 13.6f);
+                    float hh = centerSpan ? nextF(9.0f, 11.8f) : nextF(11.2f, 15.8f);
+                    float hd = nextF(7.8f, 9.6f);
+                    if (CanPlaceSideHouse(su, sv, hw, hd, out Vector3 wp))
+                        EmitHouse(wp, sRot, hw, hh, hd, baseIdx + 22 + k, secArch4[(k + sec) % secArch4.Length], true);
+                }
             }
 
             // Commit 3 batched meshes total (2 sharing matBackdropVC + 1 matHouseWin; 0 backdrop shadow casters!)
@@ -4963,6 +5173,67 @@ namespace CityBlast
             m.normals = new[] { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
             m.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) };
             m.triangles = new[] { 0, 2, 1, 1, 2, 3 };
+            m.RecalculateBounds();
+            ownedMeshes.Add(m);
+            return m;
+        }
+
+        Mesh BuildRoadNetworkMesh(Vector3 right, Vector3 fwd, float vRoad, float vRoadSide, float roadW, float roadLen, float tileLen)
+        {
+            var verts = new List<Vector3>(32);
+            var norms = new List<Vector3>(32);
+            var uvs = new List<Vector2>(32);
+            var tris = new List<int>(48);
+            float halfLen = roadLen * 0.5f;
+            float halfW = roadW * 0.5f;
+            float invTile = 1f / Mathf.Max(1f, tileLen);
+
+            void AddStrip(Vector3 dirLong, Vector3 dirAcross, float a0, float a1, float crossCenter)
+            {
+                float len = a1 - a0;
+                if (len < 0.25f) return;
+                float repV = len * invTile;
+                Vector3 c0 = dirLong * a0 + dirAcross * (crossCenter - halfW);
+                Vector3 c1 = dirLong * a1 + dirAcross * (crossCenter - halfW);
+                Vector3 c2 = dirLong * a0 + dirAcross * (crossCenter + halfW);
+                Vector3 c3 = dirLong * a1 + dirAcross * (crossCenter + halfW);
+                int b = verts.Count;
+                verts.Add(c0); verts.Add(c1); verts.Add(c2); verts.Add(c3);
+                norms.Add(Vector3.up); norms.Add(Vector3.up); norms.Add(Vector3.up); norms.Add(Vector3.up);
+                // tx-road.png has yellow lines along U=0/1 and white dashes along V
+                uvs.Add(new Vector2(0f, 0f)); uvs.Add(new Vector2(0f, repV));
+                uvs.Add(new Vector2(1f, 0f)); uvs.Add(new Vector2(1f, repV));
+                // Ensure upward-facing winding regardless of axis handedness
+                if (Vector3.Dot(Vector3.Cross(c2 - c0, c1 - c0), Vector3.up) >= 0f)
+                {
+                    tris.Add(b); tris.Add(b + 2); tris.Add(b + 1);
+                    tris.Add(b + 1); tris.Add(b + 2); tris.Add(b + 3);
+                }
+                else
+                {
+                    tris.Add(b); tris.Add(b + 1); tris.Add(b + 2);
+                    tris.Add(b + 1); tris.Add(b + 3); tris.Add(b + 2);
+                }
+            }
+
+            // 1) Original back avenue (+fwd) and rear avenue (-fwd), unbroken across the full span
+            AddStrip(right, fwd, -halfLen, halfLen,  vRoad);
+            AddStrip(right, fwd, -halfLen, halfLen, -vRoadSide);
+
+            // 2) Left & right cross-avenues (+/-right), neatly segmented around the 2 horizontal roads (zero z-fighting)
+            float[] segA = { -halfLen, -vRoadSide + halfW, vRoad + halfW };
+            float[] segB = { -vRoadSide - halfW, vRoad - halfW, halfLen };
+            for (int i = 0; i < 3; i++)
+            {
+                AddStrip(fwd, -right, segA[i], segB[i],  vRoadSide);
+                AddStrip(fwd, -right, segA[i], segB[i], -vRoadSide);
+            }
+
+            var m = new Mesh { name = "AsphaltRoadNetwork360" };
+            m.SetVertices(verts);
+            m.SetNormals(norms);
+            m.SetUVs(0, uvs);
+            m.SetTriangles(tris, 0);
             m.RecalculateBounds();
             ownedMeshes.Add(m);
             return m;

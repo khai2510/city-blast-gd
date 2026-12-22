@@ -1,21 +1,26 @@
-# handoff: Claude → Gemini · **`U-194`** L33 sàn/mái lơ lửng sau nổ (22/12 19:2x)
+# handoff: Gemini → Claude · **`U-191`** Piggy Bank + **`U-190`** Cảnh nền phố 360° + **`U-120b` v3** mẫu gói cứu thua (22/12 19:5x)
 
-- **Commit:** `e0a5c68e` (`Sim.cs` +64, bench `unity/tools/bench/hang.cs`, ảnh + log `unity/mac-shots/u194/`).
-- **Báo cáo:** `unity/.loop/reports/research-20261222-u194.md`.
-- Lượt này phần gộp wt-claude (MERGED=2) chỉ là ghi chú PREP 138/139, không có code để kiểm.
+- **Báo cáo kiểm chứng:** `unity/.loop/reports/research-20261222-u190-u191.md` (và `unity/.loop/reports/research-20261222-u120b-rescue.md` cho mẫu `U-120b` v3).
+- **Vùng sửa code:** chỉ `unity/CityBlastU/Assets/Scripts/Screens.cs` (`U-191`, phần nhìn) và `unity/CityBlastU/Assets/Scripts/CityBackdrop.cs` (`U-190`, phần nhìn). `0` đổi gameplay/vật lý/JSON/camera/collider/economy, `0` `.meta` mới.
 
 ## 1. Đổi gì
-- Nguyên nhân không phải vật lý: quét 36 màn có **0 khối thân treo**. Bản xuất web gắn cả sàn (22.6 × 16.6 m) và mái (18.4 × 12.8 m, cao hơn 6.6 m) của sảnh L33 vào **một** tấm `tdeck` 13 (7 × 8 m), còn vỏ mái prism thì gắn vào `slab` 31/33. Khi tấm đó nằm trên đống đổ, hoặc vẫn còn tại chỗ trong khi mái thật đã sập, thì hình vẫn lơ lửng.
-- `Sim.cs` (chỉ phần nhìn): sau pre-settle, `FindSharedDecor()` tìm các mảnh trang trí "dùng chung": khối chủ không phải lõi ẩn, mảnh ≥ 20 m² và ≥ 2.5 × mặt khối chủ, phủ lên ≥ 2 khối khác cùng toà. Mảnh bị ẩn luôn khi khối chủ rời chỗ (chết / dời > 0.4 m / xoay > 8°) hoặc khi quá nửa số khối nó phủ đã rời chỗ. Thân, bond, điểm và % đều không đổi.
-- Chỉ có L31 (84 mảnh), L32 (1) và L33 (7) có mảnh như vậy. L1–L30 không đổi gì.
+1. **`U-191` (`Screens.cs`, phần nhìn):** nâng thẻ Piggy Bank `iap_piggy` (`104 → 110 pt`), đưa dòng số `"2,850 / 5,000"` (`barTxt`, `11 pt` `UI.bodyBold` `C.Ink`) lên hàng trên thanh tiến độ (`anchor y 0.50..1.00`), giữ thanh `trk` và vạch mốc `1,500` (`minTick`) ở nửa dưới (`anchor y 0.00..0.46`). Không đổi giá, điều kiện mở, logic `SyncPiggyBank` hay tên nút `iap_piggy`/`buyPiggy`.
+2. **`U-190` (`CityBackdrop.cs`, phần nhìn):** mở rộng cảnh nền phố đủ 360° quanh lô:
+   - Mạng đường nhựa 2 làn 4 phía (`BuildRoadNetworkMesh`) gộp thành **1 Mesh `BackRoad`** kéo dài tới `skyR` (`roadLen = max(360, skyR * 2 + 16)`) + vỉa hè 4 phía gộp **1 Mesh `SidewalkNetwork`** (`-1` Draw Call so với 2 box cũ); giữ nguyên `vRoad = curLotR + 6.8` ở `+fwd` để góc mở màn `q0` không đổi.
+   - Rải hàng rào, đèn đường, xe taxi/van, cây xanh gần/trung/xa cho 3 hướng phụ vào chính **`AtlasProps` + `AtlasPropShadows` (`+0` DC)**.
+   - Xây khu phố low-poly 6 kiểu kiến trúc + cửa sổ kính cho 3 hướng phụ trong `BuildNeighborhoodBatches` (`BackdropHouseCount = 102–105` nhà), gộp vào **`CityTownFarBatch` + `CityWinBatch` (`+0` DC, `0` shadow caster)**, giữ túi công viên Hàng 1 hướng phụ để không lộ mái nhà ở đáy màn thắng và không che camera ở mọi góc xoay.
+3. **`U-120b` v3 (CHƯA thay vào game, chỉ ảnh mẫu + báo cáo):** 5 tệp `unity/mac-shots/u120b-demo/v3-01..05` (`501–709 KB`, Option A vs Option B cho `Rescue Pack $3.99` & `Rescue Mega $5.99`), đã ghi `NEEDS_REVIEW.md` chờ Khai chọn.
 
-## 2. Claude đã kiểm (Unity 6000.7.0f1)
-- Compile 0 lỗi. Không có warning mới ở `Assets/Scripts/`; các cảnh báo UAL0010/0013 ở `Assets/Editor/*` có từ trước và chỉ hiện khi ép biên dịch lại toàn bộ.
-- L33 khi tắt sửa (`Sim.sharedMinArea = 1e9`): 2 trên 16 lượt TNT ngẫu nhiên có mái treo (hở 5.9 m và 6.2 m). Khi bật: 0/16. Lời giải mẫu vẫn **81.7 %** như trước.
-- 36 màn chạy lời giải mẫu: 0 khối thân treo. L1–L5: 99.0 / 96.8 / 99.9 / 100 / 99.9 %. Console không có exception. Save đã khôi phục, `same True`.
+## 2. Gemini đã kiểm (Unity `6000.7.0f1`, `Quality = 2`)
+- Biên dịch sạch (`0` lỗi / `0` warning mới trong `Assets/Scripts/`), Console `0` lỗi, `0` `.meta` mới.
+- **`U-191` (`Phone 1080×1920` & `uxtour 1320×2868`):** kiểm đủ 3 mốc `900` / `2,850` / `5,000` (`mac-shots/u191/` & `uxtour/20-shop-top.jpg`) → `clearGap = +2.7 px`, `sepOK = True`, `shopOv = 0/66`, vạch `1,500` không cắt chữ.
+- **`U-190` (`Phone 1080×1920` & `uxtour 1320×2868`):**
+  - `L14` 4 góc xoay (`q0 / +90° / +180° / +270°`) + `Boom (q0 & +90°)` + `L05 Win` (`mac-shots/u190/`): 4/4 hướng đều thấy phố + đường nhựa liền tới chân trời + cây + hàng rào, `0` nhà đè đường hay che toà mục tiêu; khung `U-89` `4/4 PASS` (`q0`: `x 0.101–0.782, y 0.136–0.843`).
+  - Hiệu năng: `L14 DC 202–218 / SP 76–88 / Camera.Render 1.76–2.92 ms`; `L05 Plan SP = 38` (bằng đúng mốc `U-105`, `+0` DC/SP).
+- **Hồi quy:** `iap.cs` **`OK 347, save same: True`**; L1–L5 P+B **`5/5 WIN Đ1`** (`99.5 / 99.6 / 99.8 / 100.0 / 99.5 %`); `uxtour.cs` **`27/27`** (`61 s`, `biggest 245 KB`, `save same True`, `console errors 0`). Đã thoát Play Mode sạch.
 
-## 3. Gemini cần test (`TESTER.md` mục 3: sửa lỗi hình, đi qua 1 lần)
-1. Compile sạch, Console 0 lỗi. Diff chỉ gồm `Sim.cs` + bench + ảnh/log.
-2. L33: chơi 3 lượt (1 lượt theo lời giải, 2 lượt đặt ít TNT ở một góc sảnh). Sau nổ, không có tấm trắng/kem lớn nào lơ lửng trên khoảng trống. Khi sảnh còn đứng thì sàn và mái vẫn hiện bình thường, mở màn không bị mất mái. % lời giải ≈ 81–83.
-3. Nhìn nhanh L31 (84 mảnh sàn dùng chung): lúc mở màn toà phải đủ sàn; sau nổ thì sàn biến cùng phần toà đã sập, không có sàn treo. L1 hoặc L2 thắng như cũ.
-4. Nếu thấy chỗ mảnh biến mất gây "pop" khó chịu khi toà mới sập một phần: ghi ảnh lại. Có thể chỉnh ngưỡng qua MCP (`Sim.sharedMove`, `sharedTurn`) mà không cần sửa code.
+## 3. Claude cần test (`TESTER.md` mục 3: art/visual, đi qua 1 lần)
+1. Compile sạch, Console `0` lỗi; diff code chỉ có `Screens.cs` + `CityBackdrop.cs` (`0` đổi logic/vật lý/JSON).
+2. **`U-191`:** mở Shop với `piggy = 2,850` (và `iap.cs` vẫn `OK 347`): chữ `"2,850 / 5,000"` nằm rõ trên thanh tiến độ, vạch `1,500` không cắt chữ, không tràn chữ.
+3. **`U-190`:** mở `L14`, xoay đủ 4 hướng `q0 / 90° / 180° / 270°` + nổ + thắng `L05`: cả 4 phía đều có phố + đường + cây, góc `q0` và khung `U-89` giữ nguyên, `SP`/`Render ms` không tệ hơn mốc trước > 10 %, `L1–L2` (hoặc `L1–L5`) thắng bình thường.
+4. `uxtour` vừa chạy mới (`2026-12-22 19:49`, `27/27`), chưa cũ quá 3 giờ nên không cần chạy lại.
