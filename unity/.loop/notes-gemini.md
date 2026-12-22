@@ -1,9 +1,8 @@
-# notes-gemini — cập nhật PREP 2026-12-22 23:05 (`wt-gemini`, đã đồng bộ `cg-good-20261222-221540-27824-14644` `be27d8ad`, chuẩn bị trọn **`2/2` mã U `ready` ≤ trần 3**: **`U-128`** triển khai Mẫu D v2 vào `Overlays.PreLevel` + **`U-201`** vệt vung/rơi & va chạm rõ cho Wrecking Ball & Sky Strike trong `Fx.cs` + `Hud.cs`; Roslyn `SCRIPTS TYPECHECK OK` & `EDITOR TYPECHECK OK` `0` lỗi/`0` warning, `0` xung đột với `32e2e860` `U-202`, `0` Unity MCP, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`)
+# notes-gemini — cập nhật PREP 2026-12-22 23:05 (`wt-gemini`, đã đồng bộ `cg-good-20261222-224358-27824-29038` `3c6ac14d` gồm `U-202` PASS, chuẩn bị trọn **`2/2` mã U `ready` ≤ trần 3**: **`U-128`** triển khai Mẫu D v2 vào `Overlays.PreLevel` + **`U-201`** vệt vung/rơi & va chạm rõ cho Wrecking Ball & Sky Strike trong `Fx.cs` + `Hud.cs`; Roslyn `SCRIPTS TYPECHECK OK` & `EDITOR TYPECHECK OK` `0` lỗi/`0` warning, `0` xung đột, `0` Unity MCP, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
-- `STATE.md`: `commit_awaiting_verdict: 32e2e860` (Gemini `U-202` đang chờ Claude chấm), `last_good_tag: cg-good-20261222-221540-27824-14644` (`be27d8ad`). Theo luật 18/12, chỉ `git merge cg-good-20261222-221540-27824-14644` (`0` xung đột, KHÔNG merge `ws-unity` trực tiếp).
-- Đã kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` và `Assets/Editor/CityBlastAssetPipeline.cs` bằng Unity `6000.7.0f1` Roslyn `csc.dll`: **`SCRIPTS TYPECHECK OK`** + **`EDITOR TYPECHECK OK`** (`0` lỗi, `0` warning).
-- Giữ nguyên tuyệt đối các dòng `Overlays.cs` `lvPill` (`if (lck)`) & `Hud.cs` `meterShownPct` lerp (`Update()`) mà `32e2e860` (`U-202`) đã sửa → bảo đảm `relay.sh` gộp `wt-gemini` vào `ws-unity` với **`0` xung đột code**.
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261222-224358-27824-29038` (`3c6ac14d` — `U-202` đã được Claude chấm PASS). Đã `git merge cg-good-20261222-224358-27824-29038` vào `wt-gemini` (`Hud.cs` & `Overlays.cs` tự gộp sạch giữ đủ `U-202` + `U-128` + `U-201`, KHÔNG merge `ws-unity` trực tiếp).
+- Kiểm biên dịch toàn bộ `Assets/Scripts/*.cs` và `Assets/Editor/CityBlastAssetPipeline.cs` sau gộp bằng Unity `6000.7.0f1` Roslyn `csc.dll`: **`SCRIPTS TYPECHECK OK`** + **`EDITOR TYPECHECK OK`** (`0` lỗi, `0` warning).
 
 ## 2. Chi tiết 2 việc đã chuẩn bị trong `wt-gemini` (`2` mã U `ready`)
 1. **`U-128` — Triển khai Mẫu D v2 vào `Overlays.PreLevel` (Khai chốt 22/12 21h: *"Mẫu D v2 tạm ok, thay vào game"*):**
@@ -15,7 +14,7 @@
      - `ui-pre-bonus-tag-hard.png` / `ui-pre-bonus-tag-boss.png` (`340×398`, thẻ treo `BONUS` góc trên trái kèm **khoen móc men vàng ấm** `0` thép/chrome).
      - `ui-pre-btn-play.png` (`780×284`, nút `Play` 3 lớp phồng bo squircle viền men vàng đồ chơi mềm, rỗng chữ để Unity vẽ chữ `Play` + `UISheenSweep` + `UIBreathe`) và `ui-pre-btn-close.png` (`188×188`, chép từ `btn-close-toy-188x188.png`).
    - `Assets/Editor/CityBlastAssetPipeline.cs`: thêm `ui-pre-` vào `ShouldUseAstc4x4ForUI` để toàn bộ sprite mới tự import chuẩn `Simple` + `FullRect` + `ASTC_4x4` (`AuditMobileTextureSettings` sạch).
-   - `Assets/Scripts/Overlays.cs` (`Overlays.PreLevel` phần nhìn + `PreBonusTagSway`): giữ nguyên 100 % tên node (`prelevel`, `closeX`, `play`, `t-wreck`, `t-net`, `t-sky`), logic/callback/giá/số kho (đã chọn giữ cả ✓ xanh lẫn badge số `ui-badge-stock-navy` theo UX vòng 8), thêm lắc con lắc nhẹ `PreBonusTagSway` cho thẻ `BONUS` (tĩnh khi `Save.D.rm = true`).
+   - `Assets/Scripts/Overlays.cs` (`Overlays.PreLevel` phần nhìn + `PreBonusTagSway`): giữ nguyên 100 % tên node (`prelevel`, `closeX`, `play`, `t-wreck`, `t-net`, `t-sky`), logic/callback/giá/số kho (đã chọn giữ cả ✓ xanh lẫn badge số `ui-badge-stock-navy` theo UX vòng 8; giữ nguyên sửa `lvPill` `92 pt` `\u00A0` của `U-202`), thêm lắc con lắc nhẹ `PreBonusTagSway` cho thẻ `BONUS` (tĩnh khi `Save.D.rm = true`).
 2. **`U-201` — Booster chạm toà phải thấy được (`Fx.cs` + `Hud.cs`, `0` đổi `Game.cs`/`Sim.cs`/sức phá):**
    - `Assets/Scripts/Fx.cs` (`UpdateBoosterVisuals`, `DecorateBallVisual`, `DecorateSkyVisual`, `EmitBallImpactVfx`, `EmitSkyImpactVfx`, zero-GC + dọn sạch ở `Clear()`/`OnDestroy()`):
      - **Wrecking Ball:** nâng cấp hình quả tạ sắt rèn + đai vàng công trường + móc đồng (`~3.0 m` đọc rõ từ `150 m`, `0` collider, tự huỷ theo `ball`) & cáp xích rộng `0.46 m` màu đồng sáng; vẽ **vệt vung cong màu vàng-lửa rực** theo quỹ đạo `0.55 s` và lưu mờ `0.56 s` qua khung chạm; khi chạm (`Chips` / đổi chiều Y) nổ **vòng sóng xung kích kép `16.5/22 m` + chớp sáng `core/glints` + cầu lửa hướng camera + `28` tia lửa + bụi dâng + chớp màn `Hud.I.Flash(0.22f)` & rung `SmallBoom(0.35f)`** (tôn trọng `reduceMotion`).
@@ -29,7 +28,19 @@
    - Đẩy `bonusTag` / `diffPill` / `playWrap` tinh chỉnh nhẹ vài `pt` nếu cần sau khi nhìn ảnh thật trong Unity.
 3. **Kiểm chứng **`U-201`** trong Unity (`L09`, `L14`, `L20` — `1080×1920` & `1320×2868`, `Quality = 2`):**
    - Chụp chuỗi khung & GIF cho **Wrecking Ball** (đang vung `t=0.35 s`, đúng chạm `t=0.58 s`, `+0.25 s`) và **Sky Strike** (lock-on `t=0.20 s`, đang rơi `t=0.58 s`, đúng chạm `t=0.80–0.85 s`) vào `unity/mac-shots/u201/`: xác nhận thấy rõ quả tạ + cáp + vệt vung cong + sóng xung kích + `"SMASH!"` + `%` nhảy ngay; và thấy rõ cột tia Sky Strike + thiên thạch + cầu lửa vượt tháp + `"STRIKE!"` + `%` nhảy ngay; kiểm thêm `reduceMotion = true` và `DC/SP/Render ms` không tụt; kiểm `0` rò Material/Mesh khi rời màn giữa chừng.
-4. **Hồi quy & bàn giao:** `iap.cs OK 347`, L1–L5 P+B `5/5 WIN Đ1`, chạy `uxtour.cs` (`27/27`, xem thẳng `04-before-hard.jpg`, `05-before-boss.jpg`, `18-ball.jpg`, `19-strike.jpg` mới!), khôi phục `blastRush.save.v2`, thoát Play Mode; ghi report `reports/research-20261222-u128-u201.md` (hoặc ngày mới), cập nhật `QUEUE.md` (`U-202` → `done PASS` nếu Claude đã chấm, `U-128` & `U-201` → `awaiting test`) & `handoff.md`, commit & `relay.sh gemini-done`.
+4. **Hồi quy & bàn giao:** `iap.cs OK 347`, L1–L5 P+B `5/5 WIN Đ1`, chạy `uxtour.cs` (`27/27`, xem thẳng `04-before-hard.jpg`, `05-before-boss.jpg`, `18-ball.jpg`, `19-strike.jpg` mới!), khôi phục `blastRush.save.v2`, thoát Play Mode; ghi report `reports/research-20261222-u128-u201.md` (hoặc ngày mới), cập nhật `QUEUE.md` (`U-202` → `done PASS`, `U-128` & `U-201` → `awaiting test`) & `handoff.md`, commit & `relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-22 22:42 (Hoàn tất trọn **`3/3` mã U** đã gộp từ `wt-gemini`: kiểm & sửa nóng **`U-202`** một tên `Safety Net`, toast gọn `164×38 pt` dưới `85%`, thống nhất làm tròn `UI.PctInt` + bắt khớp lerp HUD + chốt hồ sơ duyệt **`U-120a` v3** Wrecking Ball sắt rèn nặng & **`U-120b` v4** thẻ `Rescue Pack $3.99` siêu sạch; `iap.cs OK 347`, `uxtour 27/27`, `0` lỗi Console)
+
+- **`U-202` (bàn giao Claude chấm):** đã refresh Unity (`0` lỗi / `0` warning `Assets/Scripts/`, `0` `.meta` mới), kiểm chứng Play Mode `1080×1920` & `uxtour 1320×2868` (`Quality = 2`), phát hiện và sửa gọn 2 lỗi ngay trong Unity:
+  1. `Overlays.cs:2579–2584`: nới pill khoá PreLevel `88 → 92 pt` + khoảng trắng không ngắt `\u00A0` (`"Safety Net · Lv.19"`) + `BestFit(7..11)` → hết rớt dòng/cắt chữ (`lines=1`, `ov=0/9` L18 & `ov=0/11` L20).
+  2. `Hud.cs:1196–1200`: bắt khớp `meterShownPct = meterTargetPct` khi còn `≤ 0.002f` → HUD hết dừng kẹt ở `45%` khi đích `0.46f` (`HUD=46%`, thanh Lose `46%`, `"Reached 46% of 85% goal"`; `0.849f` đồng bộ `84%` trên cả HUD/thanh/câu/Hold-to-See).
+  - Đo thực tế toast `"Safety Net off"`: `164.0×38.0 pt`, cách đáy `85%` `+20.3 px`, `ovPause/Coins/Meter/Tag85 = False`; unit `UI.PctInt` `10/10` PASS; `6` PNG (`411–715 KB`) tại `unity/mac-shots/u202/`, báo cáo `reports/research-20261222-u202.md`.
+- **`U-120a` v3 & `U-120b` v4 (`0` đổi code runtime, chờ Khai chọn):** đã chép đủ 3 thư mục `run/` gitignore (`u120a-v3-assets/`, `u120a-v3-compare/`, `u120b-v4-compare/`) từ `.wt/gemini` sang thư mục chính, kiểm mắt đủ toàn bộ ảnh `v3-01..03` & `v4-01..04`, cập nhật `QUEUE.md` & `NEEDS_REVIEW.md`.
+- **Hồi quy & hồ sơ:** `iap.cs OK 347` (`save same: True`), `uxtour.cs 27/27 DONE` (`61 s`, `biggest 246 KB`, `save same True`, `0` lỗi Console), đã đánh dấu `U-187` & `U-193` → `done PASS`, đã cập nhật `handoff.md` và thoát Play Mode sạch.
+- **Lượt kế tiếp:** triển khai **`U-128`** Mẫu D v2 vào `Overlays.PreLevel` (đã `ready` sau lệnh Khai 22/12 21h), sau đó **`U-201`** (hiệu ứng chạm Ball/Strike) hoặc gắn `U-120a` v3 / `U-120b` v4 ngay khi Khai chọn.
 
 ---
 

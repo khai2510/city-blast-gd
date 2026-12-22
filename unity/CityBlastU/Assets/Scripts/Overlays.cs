@@ -2590,11 +2590,12 @@ namespace CityBlast
                         UI.Place(miniLock.rectTransform, new Vector2(1f, 1f), new Vector2(4f, 4f), new Vector2(28f, 28f), new Vector2(1f, 1f));
                         var lvPill = UI.Img("lvPill", tile.transform, "ui-pill-node-label");
                         lvPill.raycastTarget = false;
-                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(88, 22), new Vector2(0.5f, 1f));
+                        UI.Place(lvPill.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, -4f), new Vector2(92, 22), new Vector2(0.5f, 1f));
                         UI.FitSlice(lvPill);
-                        var lv = UI.Txt("lv", lvPill.transform, shortNm + " · Lv." + b.unlockAt, 11, C.Hex("#3A4A68"), true, TextAnchor.MiddleCenter);
+                        var lv = UI.Txt("lv", lvPill.transform, shortNm.Replace(" ", "\u00A0") + "\u00A0·\u00A0Lv." + b.unlockAt, 11, C.Hex("#3A4A68"), true, TextAnchor.MiddleCenter);
                         lv.font = UI.bodyBold;
-                        lv.resizeTextForBestFit = true; lv.resizeTextMinSize = 8; lv.resizeTextMaxSize = 11;
+                        lv.resizeTextForBestFit = true; lv.resizeTextMinSize = 7; lv.resizeTextMaxSize = 11;
+                        lv.verticalOverflow = VerticalWrapMode.Truncate;
                         UI.Stretch(lv.rectTransform, 4f, 1f, 4f, 1f);
                         continue;
                     }

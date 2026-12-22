@@ -1202,9 +1202,10 @@ namespace CityBlast
                 float pul = Save.D.rm || retShakeT >= 0f ? 0f : 0.04f * (1f - Mathf.Cos(Time.unscaledTime * Mathf.PI * 2f / 1.2f));
                 retR.localScale = Vector3.one * (1f + pul);
             }
-            if (meter != null && meter.gameObject.activeSelf && Mathf.Abs(meterTargetPct - meterShownPct) > 0.0005f)
+            if (meter != null && meter.gameObject.activeSelf && meterShownPct != meterTargetPct)
             {
-                meterShownPct = Mathf.Lerp(meterShownPct, meterTargetPct, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+                if (Mathf.Abs(meterTargetPct - meterShownPct) <= 0.002f) meterShownPct = meterTargetPct;
+                else meterShownPct = Mathf.Lerp(meterShownPct, meterTargetPct, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
                 ApplyMeterVisual(meterShownPct);
             }
             // U-61 / U-73 / U-77a: inviting heartbeat scale + pulsing outer warm halo on armed BLAST! button (respects Reduce motion)
