@@ -2502,3 +2502,18 @@
 6. Chơi mù 10 lượt 3 vai (TESTER.md): đích Khó 3–5/10 thắng lần đầu, thua phần lớn sát. `moi` web 0/4: nếu Unity cũng ~0 → `ptnt` 4 → 3 (ghi lại).
 7. Báo Gemini: L38 cần 3 PA art (spec §3) + `2-ART.md`; H/K đang mượn mặt L29/L22.
 - Lượt PREP sau: L39 Block Party (Nghỉ, 9–12 toà 15–25 m) theo bảng README.
+
+## 2026-12-23 PREP (149): U-216 cổng M6 (offline xong; phần vật lý cần Unity) + L39 WIP
+- Gộp `cg-good-20261223-001214-27824-1312` (không gộp ws-unity: `a552d4b1` U-200/L38 đang chờ chấm). Việc ready: U-216 ("làm ngay sau U-203, trước U-200 tiếp"); U-188/206–209/212 bỏ qua (L1–36, Khai đang sửa ở cb-khai).
+- **Đổi (`47e49997`):**
+  1. `unity/tools/m6gate.py` (mới, Python, không cần Unity): mỗi `Resources/Levels/L*.json` → (a) **cột trần**: tầng chạm đất ≤ 8 khối và < 30 % chu vi có tường ở tầng trệt (tấm mỏng khối hoặc decor box/ibox); luật U-211 cửa sổ 5 màn từ L7 ≤ 1 màn toà chính như vậy; (b) khối **rời** (không gì đỡ, không bond) / **treo** (có bond); (c) **lệch** bố cục (trọng tâm toà phụ so với toà chính / bán kính cảnh, ⚠ > 0.7); (d) **chữ**: mọi `UI.Toast(...)` + hint/ftip > 6 từ. Exit 1 khi màn ≥ 37 vi phạm (cột trần / khối rời). `--md` ghi bảng.
+  2. `unity/tools/bench/m6phys.cs` (MCP execute_code, giống `hang.cs`): job `lv:S[:bid]` — ở Plan cho mọi khối tầng trệt phía +x (40 % ngoài) của toà nặng nhất `FailMember("blast")`, xem 8 s: `SLIDE` (dịch > 1.5 m trước khi nghiêng 10°) / `WRONGSIDE` (đổ về −x) / `OK`; job `lv:T[:bid][:n]` — n TNT mặt +x khối gần 5/6 cao, BLAST, `lowKeep` % khối lượng 2/3 dưới còn đứng.
+  3. `TESTER.md` §7: tester chạy m6gate mỗi lượt đụng level/chữ; m6phys khi đổi Sim.cs hoặc toà mới.
+- **Hiện trạng (m6gate, chưa sửa màn):** toà chính trên cột trần: L1, L21, L22, L23, L25, L26, L27, L28, L29, L32, L37 (T + O1–O3) → từ L21 tới L29 vi phạm liên tục (đưa vào phần rà L7–36 của U-211). Khối rời: 0 ở mọi màn. Toast > 6 từ: 2 (`Screens.cs:2208` bundle, `Store.cs:257`); ftip > 6 từ: gần hết L1–38 (chờ U-213). L38 T (khung thép + trụ) độ phủ 41 % → không tính cột trần.
+- **L39 WIP (`4b54be53`)**: slot 39 `levels.js` + `g7uBrickHouse P.gn` (từ PREP trước, chưa commit). Chưa build web / check / xuất JSON / phiếu U39. ftip/dud rút ≤ 6 từ.
+### Kế hoạch kiểm U-216 (lượt build)
+1. Không đổi code game → không cần compile lại vì U-216; chạy `python3 -I unity/tools/m6gate.py --md unity/.loop/reports/<report>-m6gate.md`, so bảng với ghi chú trên.
+2. Unity Play, backup save, ghi `/tmp/cbm/m6phys-jobs.txt` = `5:S 21:S 29:S 37:S 38:S 14:T 21:T 28:T 37:T\n`, chạy `m6phys.cs`, đợi DONE. Kỳ vọng: S ở toà 4 chân (L21/L29/L37) nghiêng/đổ về +x, không SLIDE; nếu `NOSIDE` → nới 0.6 hx; nếu SLIDE nhiều ở toà cột trần → ghi U-216 kết quả + đề xuất (không sửa Sim).
+3. Bảng S/T 36 màn cho QUEUE "chạy trên L1–36 ra bảng hiện trạng": chạy `1:S … 36:S` (≈ 12 s/màn) và `1:T … 36:T`; ghi vào report, không sửa màn.
+4. Nếu Unity build lỗi vì `m6phys.cs`: không thể (ngoài Assets).
+- Lượt PREP sau: L39 (build web, check/spread, xuất JSON, phiếu), rồi U-217.
