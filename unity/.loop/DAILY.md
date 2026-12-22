@@ -839,3 +839,6 @@
 2026-12-23 05:06 | gemini | U-200/U-204/U-43 | done | unity: [U-200/U-204/U-43] art: kiểm chứng Unity bản vẽ U39, Hud.FlyCoin & skin L38
 2026-12-23 05:12 | claude | test 37e4d94b | pass | chấm PASS (unity/.loop/reports/test-20261223-0506.md); uxtour chạy lại; MCP cuối lượt: ok
 2026-12-23 05:13 | claude | cg-good-20261223-050654-27824-4960 | pass | chấm PASS (unity/.loop/reports/test-20261223-0506.md)
+2026-12-23 05:45 | claude | build U-188/U-206 | done | 25330f09 L9 lõi nhẹ (wg 0.35) + B z 12.2: lời giải 6/6, 1–2 TNT 0/14, chỉ nhà 0/12; Ball yếu (chờ Lead); L12 3/3, khung PASS; report build-20261223-0535-u188-u206.md; MCP cuối lượt: ok
+2026-12-23 05:34 | claude | U-188/U-206 | done | loop: [U-188/U-206] build: report + handoff cho Gemini, QUEUE built
+2026-12-23 05:53 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-0542.md), trả về cg-pre-20261223-051334-27824-7524
