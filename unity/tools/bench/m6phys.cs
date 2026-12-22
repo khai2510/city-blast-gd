@@ -1,0 +1,102 @@
+// U-216 (M6 gate, physics part): the BODY of an MCP execute_code call (Play mode). Not in Assets, Unity never compiles it.
+// Jobs: /tmp/cbm/m6phys-jobs.txt "<level>:<test>[:<bid>][:<n>]" separated by spaces, newline at the end.
+//   test S = "lose one side": in Plan (sim live, bonds on), every ground-storey member of the building on its +x side (centre in the outer
+//            40 % of the half width) fails at once (FailMember "blast": the v15 BASE rule fires as for a real hit). Then 8 s of watching the
+//            members above the ground storey: mass-weighted tilt (deg) and the horizontal shift of their mass centre.
+//            SLIDE = the upper body moved > 1.5 m sideways before it tilted 10 deg (or never tilted 10 deg and still moved > 1.5 m);
+//            WRONGSIDE = it went over (tilt >= 10 deg) with its centre moving to -x (away from the lost side). OK otherwise.
+//   test T = "TNT in the top third": n TNT (default 1) on the +x face of the member of the tallest building nearest 5/6 of its height,
+//            BLAST, wait for the wave end (or 25 s) + 3 s. lowKeep = share of the mass of that building's members whose spawn centre is in
+//            its lower 2/3 that still stands (Sim.Standing). U-210 is parked: the number is reported only (no fail).
+// <bid> = the building (default: the heaviest building, not keep / prop). Results /tmp/cbm/m6phys-out.txt, DONE at the end.
+// Back up the save first (blastRush.save.v2); close any open level when done. C# 6, no tuples.
+Application.runInBackground = true;
+var BF = System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public;
+var tG = typeof(CityBlast.Game);
+var fGame = typeof(CityBlast.App).GetField("game", BF);
+var mBlast = tG.GetMethod("Blast", BF); var mPlace = tG.GetMethod("Place", BF); var mEnd = tG.GetMethod("EndTutor", BF);
+string outp = "/tmp/cbm/m6phys-out.txt"; string jf = "/tmp/cbm/m6phys-jobs.txt"; System.IO.File.WriteAllText(outp, "");
+var jobs = new List<string>(System.IO.File.ReadAllText(jf).Split(new[]{' ','\n'}, System.StringSplitOptions.RemoveEmptyEntries));
+int k = 0, stage = 0; double t0 = 0; bool doneW = false;
+System.Func<double> now = () => EditorApplication.timeSinceStartup;
+string bid = ""; float groundTop = 0, H = 0, tiltAt10 = -1, shiftAt10 = -1, maxTilt = 0; Vector3 c0 = Vector3.zero; int lost = 0;
+var upper = new List<CityBlast.Member>(); var lower = new List<CityBlast.Member>();
+System.Func<CityBlast.Member, bool> live = (m) => !m.anchor && !m.keep && !m.prop && m.d != null && !string.IsNullOrEmpty(m.d.bid);
+System.Func<CityBlast.Game, string, string> pickBid = (g, want) => {
+  if (want != "") return want;
+  var tot = new Dictionary<string, float>();
+  foreach (var m in g.sim.blocks) if (live(m)) { float v; tot.TryGetValue(m.d.bid, out v); tot[m.d.bid] = v + m.mass; }
+  string best = ""; float bm = -1; foreach (var kv in tot) if (kv.Value > bm) { bm = kv.Value; best = kv.Key; }
+  return best; };
+System.Func<List<CityBlast.Member>, Vector3> centre = (list) => {
+  Vector3 s = Vector3.zero; float w = 0; foreach (var m in list) { if (m.dead) continue; s += m.P * m.mass; w += m.mass; }
+  return w > 0 ? s / w : Vector3.zero; };
+System.Func<List<CityBlast.Member>, float> tilt = (list) => {
+  float s = 0, w = 0; foreach (var m in list) { if (m.dead) continue; s += Vector3.Angle(m.Q * Vector3.up, Vector3.up) * m.mass; w += m.mass; }
+  return w > 0 ? s / w : 0; };
+EditorApplication.CallbackFunction cb = null;
+cb = () => {
+  try {
+  if (!EditorApplication.isPlaying) { EditorApplication.update -= cb; return; }
+  EditorApplication.isPaused = false; EditorApplication.QueuePlayerLoopUpdate();
+  if (k >= jobs.Count) { if (!doneW) { doneW = true; System.IO.File.AppendAllText(outp, "DONE\n"); EditorApplication.update -= cb; } return; }
+  var pr = jobs[k].Split(':'); int lv = int.Parse(pr[0]); string test = pr.Length > 1 ? pr[1] : "S";
+  string want = pr.Length > 2 ? pr[2] : ""; int nT = pr.Length > 3 ? int.Parse(pr[3]) : 1;
+  if (stage == 0) { CityBlast.App.I.PlayLevel(lv-1, true, true); t0 = now(); stage = 1; return; }
+  var g = fGame.GetValue(CityBlast.App.I) as CityBlast.Game;
+  if (g == null || g.levelIdx != lv-1 || g.L == null) { if (now()-t0 > 60) { System.IO.File.AppendAllText(outp, jobs[k]+" NOLOAD\n"); k++; stage = 0; } return; }
+  if (stage == 1) {
+    if (g.phase != CityBlast.Game.Phase.Plan || now()-t0 < 2.5) { if (now()-t0 > 60) { System.IO.File.AppendAllText(outp, jobs[k]+" NOPLAN\n"); k++; stage = 0; } return; }
+    if (mEnd != null) mEnd.Invoke(g, null);
+    bid = pickBid(g, want); upper.Clear(); lower.Clear(); lost = 0; tiltAt10 = -1; shiftAt10 = -1; maxTilt = 0;
+    var mine = new List<CityBlast.Member>(); foreach (var m in g.sim.blocks) if (live(m) && m.d.bid == bid) mine.Add(m);
+    if (mine.Count == 0) { System.IO.File.AppendAllText(outp, jobs[k]+" NOBID " + bid + "\n"); k++; stage = 0; return; }
+    float bot = 1e9f, xmin = 1e9f, xmax = -1e9f; H = 0;
+    foreach (var m in mine) { bot = Mathf.Min(bot, m.spawn.y - m.half.y); H = Mathf.Max(H, m.spawn.y + m.half.y); xmin = Mathf.Min(xmin, m.spawn.x - m.half.x); xmax = Mathf.Max(xmax, m.spawn.x + m.half.x); }
+    var ground = new List<CityBlast.Member>(); groundTop = bot;
+    foreach (var m in mine) if (m.spawn.y - m.half.y < bot + 0.3f) { ground.Add(m); groundTop = Mathf.Max(groundTop, m.spawn.y + m.half.y); }
+    float cx = (xmin + xmax) * 0.5f, hx = (xmax - xmin) * 0.5f;
+    if (test == "S") {
+      foreach (var m in mine) if (m.spawn.y - m.half.y >= groundTop - 0.3f) upper.Add(m);
+      c0 = centre(upper);
+      foreach (var m in ground) if (m.spawn.x > cx + 0.6f * hx) { g.sim.FailMember(m, "blast"); lost++; }
+      System.IO.File.AppendAllText(outp, jobs[k] + " S bid " + bid + " H " + H.ToString("0.0") + " ground " + ground.Count + " lost(+x) " + lost + " upper " + upper.Count + "\n");
+      if (lost == 0) { System.IO.File.AppendAllText(outp, jobs[k] + " S NOSIDE (no ground member in the +x outer 40 %)\n"); stage = 4; t0 = now(); return; }
+      t0 = now(); stage = 2; return; }
+    // test T
+    foreach (var m in mine) if (m.spawn.y < bot + (H - bot) * 2f / 3f) lower.Add(m);
+    CityBlast.Member host = null; float bd = 1e9f, aim = bot + (H - bot) * 5f / 6f;
+    foreach (var m in mine) { float d = Mathf.Abs(m.spawn.y - aim) + 0.3f * (xmax - (m.spawn.x + m.half.x)); if (d < bd) { bd = d; host = m; } }
+    int placed = 0;
+    for (int i = 0; i < nT && host != null; i++) {
+      var pw = host.P + host.Q * new Vector3(host.half.x, 0, 0);
+      if ((bool)mPlace.Invoke(g, new object[]{ host, pw, (host.Q * Vector3.right).normalized })) placed++; }
+    System.IO.File.AppendAllText(outp, jobs[k] + " T bid " + bid + " H " + H.ToString("0.0") + " host " + (host != null ? host.i + host.d.key + "@" + host.spawn.y.ToString("0.0") : "none") + " placed " + placed + " lower " + lower.Count + "\n");
+    if (placed == 0) { stage = 4; t0 = now(); return; }
+    mBlast.Invoke(g, null); t0 = now(); stage = 3; return; }
+  if (stage == 2) {   // test S: watch 8 s
+    float tl = tilt(upper); var c = centre(upper); var sh = c - c0; sh.y = 0; maxTilt = Mathf.Max(maxTilt, tl);
+    if (tiltAt10 < 0 && tl >= 10f) { tiltAt10 = (float)(now() - t0); shiftAt10 = sh.magnitude; }
+    if (now() - t0 < 8) return;
+    float shift = sh.magnitude; float drop = c0.y - c.y;
+    string verdict;
+    if (tiltAt10 < 0) verdict = shift > 1.5f ? "SLIDE" : "OK(stood)";
+    else if (shiftAt10 > 1.5f) verdict = "SLIDE";
+    else verdict = sh.x < -0.5f ? "WRONGSIDE" : "OK(tipped)";
+    System.IO.File.AppendAllText(outp, jobs[k] + " S " + verdict + " maxTilt " + maxTilt.ToString("0") + " t10 " + (tiltAt10 < 0 ? "-" : tiltAt10.ToString("0.00")) +
+      " shiftAt10 " + (shiftAt10 < 0 ? "-" : shiftAt10.ToString("0.00")) + " shift " + shift.ToString("0.00") + " dx " + sh.x.ToString("0.00") + " dz " + sh.z.ToString("0.00") + " drop " + drop.ToString("0.0") + "\n");
+    stage = 4; t0 = now(); return; }
+  if (stage == 3) {   // test T: wave end + 3 s
+    bool end = now()-t0 > 4 && (g.phase == CityBlast.Game.Phase.Plan || g.phase == CityBlast.Game.Phase.Done);
+    if (!end && now()-t0 < 25) return;
+    t0 = now(); stage = 5; return; }
+  if (stage == 5) {
+    if (now()-t0 < 3) return;
+    float keep = 0, tot = 0; foreach (var m in lower) { tot += m.mass; if (g.sim.Standing(m)) keep += m.mass; }
+    System.IO.File.AppendAllText(outp, jobs[k] + " T lowKeep " + (tot > 0 ? keep / tot * 100 : 0).ToString("0.0") + " score " + (g.sim.Score()*100).ToString("0.0") + "\n");
+    stage = 4; t0 = now(); return; }
+  if (stage == 4 && now()-t0 > 0.7) { k++; stage = 0; }
+  } catch (System.Exception e) { System.IO.File.AppendAllText(outp, "ERR "+e+"\n"); EditorApplication.update -= cb; }
+};
+EditorApplication.update += cb;
+return "on " + jobs.Count + " save " + PlayerPrefs.GetString("blastRush.save.v2","").Length;

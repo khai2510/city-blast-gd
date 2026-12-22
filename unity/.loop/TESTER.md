@@ -22,3 +22,8 @@
 **5. Đọc kết quả.** Báo số thắng theo từng vai, không tự kéo cho đẹp. Cần sửa khi: không ai thắng; `gioi` thắng kém `moi`; L1–5 thắng dưới 9/10; màn thường mà `moi` 0/4; hoặc thua vì lỗi (che, chạm không ăn, sập sai), không phải vì khó. Sửa xong chơi 3 lượt theo mục 3 rồi đóng. Vẫn chưa ổn sau 2 vòng sửa: ghi `NEEDS_REVIEW.md` cho Khai quyết, không lặp tiếp.
 
 **6. Vẫn giữ ở mọi lượt chấm:** compile và Console sạch, đọc diff, kiểm đúng yêu cầu trong QUEUE, khung hình của level bị sửa. Người dựng không tự chấm bài mình. Art và UX còn có tester UX/UI chạy định kỳ (U-134).
+
+**7. Cổng M6 (U-216, Khai 22/12 23h) — chạy và đọc ở mọi lượt chấm có đụng level hoặc chữ.**
+- `python3 -I unity/tools/m6gate.py --md /tmp/m6gate.md` (không cần Unity): dán phần "Chặn" + dòng của level bị sửa vào report. **Exit 1 = FAIL** (từ L37: toà chính trên cột trần làm cửa sổ 5 màn có > 1 màn như vậy — luật U-211; hoặc khối rời không đỡ). L1–36 chỉ là bảng hiện trạng (Khai khoá), không FAIL vì nó.
+- Chữ: toast/hint/ftip **mới thêm hoặc sửa trong lượt** mà > 6 từ → FAIL (chữ cũ chỉ là cảnh báo tới khi U-213 xong).
+- Vật lý (Unity MCP, khi lượt đổi `Sim.cs`/cách nổ hoặc dựng toà mới): `unity/tools/bench/m6phys.cs`, job `"<lv>:S"` (mất một bên tầng trệt) và `"<lv>:T"` (1 TNT ở 1/3 trên). `S SLIDE` hoặc `S WRONGSIDE` ở toà mới/sửa → FAIL. `T lowKeep` chỉ ghi số (U-210 đang hoãn).
