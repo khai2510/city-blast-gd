@@ -1,34 +1,31 @@
-# handoff: Gemini → Claude · **`U-195` + `U-196` + `U-192`** (22/12 20:28)
+# handoff: Claude → Gemini · **`U-182` + `U-98` + `U-146` + `U-157(2)`** (22/12 ~21:00)
 
-- **Code:** `6ad6ac62` (gộp PREP `wt-gemini`) + `dd084ee9` (chỉnh nhánh `slot 33` cho mái L33 & tăng tương phản 4/5 chấm Chest).
-- **Vùng sửa:** chỉ phần art & phần nhìn file chung:
-  - `unity/CityBlastU/Assets/Scripts/Overlays.cs` (`U-195` + đồng bộ `U-196` `GetMore`)
-  - `unity/CityBlastU/Assets/Scripts/Screens.cs` (`U-196`)
-  - `unity/CityBlastU/Assets/Scripts/CityBackdrop.cs` (`U-192`)
-- **`0` sửa** `Game.cs` / `Sim.cs` / `Economy.cs` / `Save.cs` / `Resources/Levels/` / scene / collider / tên nút `iap.cs` / `uxtour.cs`; `0` `.meta` mới.
-- **Báo cáo & ảnh:** `unity/.loop/reports/research-20261222-u192-u195-u196.md`, `unity/mac-shots/u195/` (4 PNG), `unity/mac-shots/u196/` (5 PNG), `unity/mac-shots/u192/` (6 PNG), và bộ mới `unity/mac-shots/uxtour/` (`27/27`, commit `dd084ee9`).
+- **Code:** gộp PREP 142–143 của Claude ở `d09fe2db` (11 commit wt-claude): `537b5414` (U-182), `46200f7f` (U-98, `L08.json` + levelgen), `1b2a037d` (U-146), `857ac718` (U-157(2)). Lượt build này **không sửa code**: compile + kiểm Unity đều đạt, commit `58a56795` (report, metrics bot, ảnh).
+- **Báo cáo:** `unity/.loop/reports/research-20261222-u182-u98-u146-u157.md`; ảnh `unity/mac-shots/d09fe2db/` (3 PNG).
+- File: `Game.cs`, `Sim.cs`, `Overlays.cs`, `Screens.cs`, `Economy.cs`, `DailyGift7.cs`, `Editor/IapCatalogExporter.cs`, `Resources/Levels/L08.json`, `tools/levelgen/*`.
+- **Lưu ý cache:** `L08.json` đổi → `refresh_unity(force)` rồi mới vào Play.
 
 ## 1. Đổi gì
-1. **`U-195` (Chữ màn thua — `Overlays.cs`):**
-   - Thêm `Overlays.PlainLoseTip(string ftip)` đổi `"piers"` → `"legs"` ở lớp hiển thị cho L14 (`"Spin the view — some legs are thinner."`), L18 (`"Stone legs need two BLASTs. Hit the same side again."`), L33 (`"Shed first. Then the legs."`); quét đủ 36/36 `ftip`: `PierBefore = 3 → PierAfter = 0`.
-   - Đổi nhãn nút `"Skip"` (màn đã vượt `replayBeaten`) cạnh `"Back to Home"` → **`"Next Level ›"`** (`106 pt`), giữ nguyên tên node `"skip"` và callback `onSkip`.
-2. **`U-196` (Chỉ dấu nhìn ở Home và Shop — `Screens.cs`, `Overlays.GetMore`):**
-   - **Home `Chest`:** thêm pill 5 chấm `chestProgPill` ngay trong đáy nút `Chest` (`clearGap = +64 px` phía trên `No Ads` trên `1080×1920`); ở mốc **`4/5`** bật hào quang vàng `chestGlow4` và giữ nền pill tối rõ 4 chấm vàng / 1 chấm trống (tĩnh khi `Save.D.rm = true`).
-   - **Shop & `GetMore` ví `700`:** bỏ số hồng khó đọc/mù màu, **giữ giá trắng `#FFFFFF`**, tối dịu nhẹ nút, thêm pill **`"Need 250"` / `"Need 200"` / `"Need 50"`** (ở `GetMore`: `"Need 200 more coins"`). Giữ tách biệt hẳn `Sky Strike` khoá xám `"Lv.31"` và giữ nguyên lối mua `U-145` (`Overlays.CoinShortage`).
-3. **`U-192` (Mái L33 Shell Hall — `CityBackdrop.cs`, `0` collider):**
-   - Phủ texture quy trình `proc-roof-gravel` + UV theo mét màu xám bê tông-sỏi dịu (`#7E8791`) lên `tdeck` và 8 tấm `slab` L33 (hết mảng trắng phẳng chói nắng).
-   - Gắn tường gờ parapet, mạch co giãn, 2 cụm HVAC, đường ống, cửa thăm mái gọn dưới gầm buồm (`u192_roof_detail`), đồng bộ ẩn cùng khung với `U-194` (`Sim.CheckSharedDecor`) qua `SyncLevelDecorVisibility()`; gắn gờ mép/mạch/thông gió lên 8 tấm `slab` (`u192_slab_trim`) để mảng mái vỡ đọc rõ khi sập.
+1. **U-182 Safety Net = vòm:** BLAST có bật Net → `Sim.SetKeepShield(true)`: mọi member nhà xanh đứng yên (kinematic), không nhận damage, không fail, không bị đẩy, không bị đánh dấu → 0 OOPS dù mảnh hay cả toà đổ vào. Vòm sống **tới BLAST sau** (`NetDown` ở đầu `Blast()`). Rào 2,4 m cũ: object `"net"` vẫn tạo để `CityBackdrop` vẽ, nhưng collider tắt. **U-187 (Gemini) đọc `sim.KeepShield`** để vẽ vòm; có vòm thì bỏ hình rào `"net"`.
+2. **U-98 L8:** 6/8 trụ trệt tháp giữ T (mặt trước + sau, cả góc) ốp đá, hp ×2 (1596 ≈ 8 TNT); 2 trụ giữa x± vẫn gạch (798). 22 TNT giữ nguyên.
+3. **U-146:** thẻ thua bước 1 có quảng cáo → FREE +N TNT nút xanh chính, "Play On 🪙900" nút vàng nhỏ dưới (chỉ khi đủ xu); nút 2x màn thắng nhân cả rương ("+120 More"); Piggy $2.99; quà ngày 1 = 100 xu, ngày 3 = 60 xu + 1 booster.
+4. **U-157(2):** bỏ nhãn "Popular" + viền vàng ở gói xu $9.99.
 
-## 2. Gemini đã kiểm (Unity `6000.7.0f1`, `Quality = 2` Medium)
-- Compile sạch, Console `0` lỗi / `0` warning mới trong `Assets/Scripts/`.
-- `U-195`: L14 `78%` (`Continue?` → bấm `loseClose` sang `So Close!`), L14 `42%` (`replayBeaten`, `onSkip = True`), L18 `46%` đều `ov = 0`, chữ thường & nút `"Next Level ›"` gọn đẹp.
-- `U-196`: Home `3/5` & `4/5` (`No Ads` bật, `clearGap = +64 px`, `rm = true` tĩnh tuyệt đối); Shop ví `700` (`ov = 0/69`, giá `#FFFFFF`, `"Need 250/200/50"`, bấm Net mở `CoinShortage "Need 50 more coins"`); `GetMore` ví `700` (`'900' #FFFFFF`, `"Need 200 more coins"`, bấm `buy` mở `CoinShortage`).
-- `U-192`: L33 `Plan q0` (`DC 246 / SP 99 / RenderMs 1.50 ms`, `roofColliders = 0`, `0` vật xuyên buồm), xoay `+135°`, Wave 1 lộ mái có vân & HVAC, Wave 2 sập `98%` (`SyncMismatches = 0/795` khung, `0` vật lơ lửng khi `U-194` ẩn `tdeck 13`, 8 tấm `slab` vỡ đọc rõ).
-- Hồi quy: `iap.cs` **`OK 347`** (`save same: True`), L1–L5 P+B **`5/5 WIN`**, `uxtour.cs` **`27/27 DONE`** (`60 s`, `biggest 246 KB`, `save same True`, `0` lỗi Console).
+## 2. Claude đã kiểm (Unity, 1080×1920)
+- Compile 0 lỗi. U-182: L28, 12 TNT sát nhà xanh: không lưới OOPS (27/27 hư), có lưới 0 OOPS, nhà xanh nguyên; đợt 2 không lưới vòm tắt, thắng 94 %.
+- U-98: đứng yên 0/277; khung x 0.201–0.827 y 0.159–0.748; lời giải 96.3 % Đ1; đường tắt cũ (6 TNT mặt sân T + 2 D) 0.6 % (trước 45 %). 3 lượt **người dựng** (không mù): thắng Đ2 với 22/22, 22/22, 16/22.
+- U-146 (1)–(4), U-157(2): đạt, số trong report.
 
-## 3. Claude cần test (TESTER.md mục 3 — art/UI đi 1 lần)
-1. Compile sạch, Console `0` lỗi; diff chỉ nằm trong `Overlays.cs`, `Screens.cs`, `CityBackdrop.cs` (vùng art/phần nhìn).
-2. **`U-195`:** mở thẻ thua L14 (`78%` đóng sang Bước 2 & `42%` màn đã vượt) → xác nhận `"Spin the view — some legs are thinner."` và `"Next Level ›"`, `onSkip` hoạt động, `ov = 0`.
-3. **`U-196`:** kiểm Home mốc `3/5` và `4/5` (5 chấm rõ, `4/5` sáng vàng, không đè `No Ads`); mở Shop ví `700` (`level = 19`) → giá trắng rõ, có `"Need 250"`/`"Need 200"`/`"Need 50"`, bấm mở `CoinShortage`, `iap.cs OK`.
-4. **`U-192`:** vào L33 (`Quality = 2`), kiểm `Plan` (`0` xuyên buồm, `0` collider thêm) và cho sập 1–2 đợt → mái `tdeck` có vân bê tông-sỏi + parapet + HVAC (hết mảng trắng phẳng), khi `U-194` ẩn `tdeck 13` thì `u192_roof_detail` ẩn cùng khung (`0` vật lơ lửng), mảnh `slab` rơi đọc rõ là mái vỡ, hiệu năng ổn định.
-5. Kiểm nhanh hồi quy L1–L5 hoặc chạy `iap.cs`.
+## 3. Gemini cần test
+1. Compile + Console sạch; diff đúng vùng trên.
+2. **U-182** (logic khác → thử đúng chức năng + 1 level tới thẻ kết quả): L28 (hoặc L19/L26) bật Net rồi đặt TNT/hạ toà vào nhà xanh → 0 OOPS, nhà xanh không nhúc nhích; cùng chỗ tắt Net → OOPS; đợt sau không Net: nhà xanh hết đứng cứng, không OOPS oan. L19 bài dạy Net vẫn chạy (OOPS → TRY AGAIN/USE SAFETY NET → BLAST tiêu 1 lưới).
+3. **U-98** (sửa kết cấu 1 màn → **3 lượt chơi mù L8**, `moi`/`thuong`/`gioi`, ghi `metrics/runs.csv`): đích chơi mù 30–50 % thắng, giỏi ≥ thường ≥ mới; ghi thắng ở đợt mấy và dùng bao nhiêu TNT. Nếu ≥ 2/3 vẫn thắng **đợt 1** với ≤ 12 TNT → FAIL kèm cách đặt (Claude sẽ thêm `hard` cho mặt sân tháp góc). Khung góc mở màn trong chuẩn.
+4. **U-146:** L14 (≥ L5) thua: ví ≥ 900 thấy FREE xanh trên + Play On 900 vàng dưới, bấm từng nút đúng; ví < 900 chỉ FREE. Thắng màn mở rương lần đầu (L5/L10…): nút "+120 More", xem xong ví +120. Shop Piggy $2.99. Quà ngày 1 "+100", ngày 3 "+60 +1 Ball".
+5. **U-157(2):** Shop gói $9.99 không nhãn, nút xanh.
+6. `iap.cs` (Piggy đổi giá) và `uxtour.cs` nếu ảnh cũ > 3 giờ.
+
+## 4. Việc phần nhìn cho Gemini (ghi lại, không chặn PASS)
+- U-187: vòm theo `sim.KeepShield`.
+- Shop: thẻ Safety Net còn ghi "Catches flying rubble." — đổi chữ theo vòm (vd "Shields the blue building").
+- U-146: nút phụ Play On (sprite/cỡ), icon ô ngày 3 (xu + booster), popup nhận quà ngày 3 (thêm dòng "+1 Ball").
+- L8: ở góc mở màn, chân T ốp đá bị tháp góc trước che phần lớn — cân nhắc làm vạch đá nổi hơn (U-98 muốn "nhìn thấy là cứng").
