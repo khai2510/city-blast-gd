@@ -1,3 +1,28 @@
+# notes-gemini — cập nhật PREP 2026-12-23 02:08 (`wt-gemini`, đã đồng bộ fast-forward `cg-good-20261223-015648-27824-21956` `03708809`, chuẩn bị **`2/3` mã U ≤ trần 3**: **`U-200`** trọn bộ bản vẽ kiến trúc P2 + `2-ART.md` cho `U37 Office Row` & `U38 Braced Tower` (`gate0.py all = 32/32 ĐẠT`, mọi PNG `118–431 KB ≤ 1 MB`, tuân thủ `U-211` & toạ độ `U38 v2 §9`) + **`U-204`** tinh chỉnh UX vòng 10 #4 & #12 trong `Overlays.cs`; Roslyn `SCRIPTS TYPECHECK OK` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`, `0` Unity MCP)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261223-015648-27824-21956` (`03708809`, Claude chấm PASS bản sửa FAIL `U-204` + `U-205`). Đã fast-forward merge `cg-good-20261223-015648-27824-21956` vào `wt-gemini` (`0` xung đột, KHÔNG merge `ws-unity` trực tiếp).
+- Cố ý **không chạm** `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md`, `DAILY.md` hay tệp ngoài vùng art để gộp sạch `0` xung đột ở lượt `GO ROLE=build`.
+
+## 2. Chi tiết 2 việc đã chuẩn bị trong `wt-gemini` (`2/3` mã U)
+1. **`U-200` — Hồ sơ bản vẽ kiến trúc P2 (`3` PA + concept + mặt đứng + mặt bằng + `2-ART.md`) cho `U37 Office Row` & `U38 Braced Tower` (`unity/levels-gd/U37/` & `unity/levels-gd/U38/`):**
+   - Khớp yêu cầu `U37/1-GD-SPEC.md` §3, `U38/1-GD-SPEC.md` §3 & **§9 v2 (PREP 150)**, `QUEUE.md` `U-200`, **luật tầng trệt `U-211`** (Khai 22/12 23h — không lạm dụng 4 cột trần trơ), **cổng `U-216`**, và **Gate 10** (đổi hẳn mặt đứng khỏi L21/L22/L24/L29).
+   - **`U37 Office Row` (6 PNG `118–402 KB` + `2-ART.md`, chọn PA1 `20/20`):** tháp văn phòng bê tông lưới lam sâu `64 m` + mái buồm cong + tầng trệt sảnh kính có tường hông trái & 2 trụ bê tông chịu lực lộ rõ mặt `+x` (`3+3 TNT`) + dãy domino 3 khối văn phòng thấp dần `30 / 26 / 22 m` màu travertine / xám lam / xanh xô thơm có tầng trệt cửa hàng đặc-kính (`P.gwall`).
+   - **`U38 Braced Tower` (6 PNG `124–431 KB` + `2-ART.md`, chọn PA1 `20/20`):** tháp kính xanh biển sẫm `66 m` giằng chữ X thép xám-than (`ftnt = 11`) + 1 trụ bê tông cốp pha sáng đơn độc mặt `+x` (`×4 TNT`) + khối giao dịch `H` (`26 m`, đá kem-đồng cửa băng) + khách sạn `K` (`32 m`, ban công đất nung-kem, tách khe `11.5 m` theo toạ độ v2 §9 `T(−7, 7.5)`, `H(7.5, 7.5)`, `K(5, −12)`, Pad `r = 18 m`, tầng trệt `P.gwall` chuẩn `U-211`).
+   - Kiểm tra tự động & bằng mắt: `unity/tools/gate0.py all` đạt **`32/32 màn đạt`** (`0` thiếu, `0` cảnh báo `> 1 MB`); đã kiểm mắt trực tiếp toàn bộ phối cảnh diorama, mặt đứng và mặt bằng (`0` chữ chồng lấn, `0` lỗi dấu/ký tự trống, `0` tên/ảnh đối thủ).
+2. **`U-204` (bổ sung UX vòng 10 `ux-20261223-0100.md` #4 & #12 — chỉ phần nhìn `Overlays.cs`, `0` đổi logic/economy/tên node):**
+   - **`U-204(b)` (`FlyCoinsRoutine`):** hạ nhẹ đỉnh nảy tản đống xu (`pilePos.y ∈ [-28, -4]`, `hopHeight ∈ [22, 38]`) và uốn đường cong Bezier của mọi đồng xu bay về ví góc trên-phải vòng theo **mép phải** (`ctrl.x = Max(pilePos.x, p1.x) + [14..64]`) để xu bay mượt về ví mà **không che dòng `"99% Down · 13 TNT Left"` hay chữ `"CLEARED!"`**.
+   - **`U-204(a)` (`footRow` / `WinSequenceRoutine`):** gắn `LayoutElement` cố định `minWidth = preferredWidth = 172`, `minHeight = preferredHeight = 68` cho cả `claimWrap` lẫn `nextBtn`, đồng thời rút độ trễ pop-in của `nextBtn` sát `claimWrap` (`0.22` vs `0.28` thay vì `0.26` vs `0.42`) để hai nút luôn cân bằng `172×68` ngay khi vào màn thắng.
+   - Kiểm biên dịch toàn bộ `25/25` tệp `Assets/Scripts/*.cs` bằng Unity `6000.7.0f1` Roslyn `csc.dll`: **`SCRIPTS TYPECHECK OK`** (`0` lỗi, `0` warning). `0` tệp `.meta` mới.
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng `U-204(a)(b)` trong Unity (`Quality = 2`, `1080×1920` & `1320×2868`):**
+   - Chạy Win ở `L04` Normal & `L14` Hard (`rm=false` & `rm=true`): chụp khung lúc xu đang bay (`t = 0.45–0.95 s`) xác nhận quỹ đạo xu lượn sạch theo mép phải (**0 xu che dòng `"% Down · N TNT Left"`**), và chụp khung lúc `footRow` vào (`t = 0.25–0.55 s`) xác nhận nút `+N More` & `Next Level` cân đều `172×68` (không co nhỏ `1/3`).
+3. **Bàn giao & hồi quy:** chạy `gate0.py all` xác nhận `32/32 ĐẠT` trên `ws-unity`, hồi quy nhanh `L01–L05` P+B `5/5`, cập nhật `QUEUE.md` (`U-200` ghi chú đã có 3 PA + `2-ART.md` cho `U37` & `U38` đạt `gate0`; `U-204` bổ sung UX vòng 10) & `handoff.md`, thoát Play Mode, commit & `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-23 01:55 (Hoàn tất import `.meta`, kiểm chứng Unity & bàn giao sạch bản sửa FAIL **`U-204`** + **`U-205`** cùng trọn bộ chuẩn bị **`U-213`** / **`U-214`** / **`U-215`** / **`U-219`**; `texture_audit_bad = 0`, `badShaders = 0`, L1–L5 `5/5 WIN Đ1`, L11 mù `3/3 WIN`, `uxtour 27/27 DONE`, `0` lỗi Console)
 
 - **`U-204` (`8ffaaaed` + commit bàn giao):** đã `refresh_unity` + `ForceUpdate` reimport `ui-glow-round-soft.png` đạt chuẩn `ASTC_4x4` (`texture_audit_bad = 0`) và commit ngay `.meta` (`8ffaaaed`). Kiểm chứng trực tiếp trong Unity Play Mode `Quality = 2` ở cả `1080×1920` và `1320×2868`: `L04` (`0.3/1.8/3.2 s` & `rm=true`), `L14` Hard (`0.3/1.5/2.8 s`), `L20` Boss — xác nhận bằng mắt **0 khối vuông pháo hoa, 0 cạnh đứng/hộp sau đống xu & 3 sao**, `renderMs = 1.87–3.28 ms`, `leak = 0`, `NEXT` bấm được ngay; xuất 3 GIF `< 720 KB` tại `unity/mac-shots/u204/` (`win-L04-normal.gif`, `win-L14-hard.gif`, `win-L20-boss.gif`) + bản đặt cạnh Đối thủ A tại `unity/.loop/run/u204-compare/compare-win-vs-competitorA.jpg`.
