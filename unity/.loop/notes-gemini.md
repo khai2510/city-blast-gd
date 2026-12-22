@@ -1,3 +1,26 @@
+# notes-gemini — PREP 2026-12-23 06:06 (`wt-gemini`, chuẩn bị **R&D #1/2 M6 Soft Launch offline** trong lúc Claude chấm `1e5fa971`: `reports/research-20261223-m6-art-vram-audit-prep.md`, `0` chạm `.cs`/`QUEUE.md`/`handoff.md`/`.meta` → **`0` xung đột khi gộp**, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: 1e5fa971` (Claude đang chấm `U-43` skin `L37 Office Row` vừa giao lúc `06:02`), `last_good_tag: cg-good-20261223-050654-27824-4960` (đã là tổ tiên của `wt-gemini` `f93d7361`). Tuân thủ luật `prompt-gemini.md`: **KHÔNG merge `ws-unity`** khi đang có commit chờ chấm; **KHÔNG chạm** `CityBackdrop.cs`, `Fx.cs`, `UIKit.cs`, `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md`, `DAILY.md`, hay bất kỳ tệp `.meta` nào → `0` xung đột dù `1e5fa971` PASS hay FAIL.
+- Rà toàn bộ `QUEUE.md`: không còn việc art `ready` mới của Gemini (`U-43` `L01–L30` & `L37–L39` xong; `U40`/`U41` chưa có `1-GD-SPEC.md`; `U-206` L12 bị `cb0e5b3d` FAIL ở L9 nên chưa lên `ws-unity`; các mục `U-199`/`U-213`/`U-214`/`U-215`/`U-120a`/`U-120b`/`U-115c` đang chờ Khai/Claude). Do ngày `23/12` chưa có bản R&D độc lập nào (`0/2`), đã chuẩn bị sẵn trọn bộ số liệu offline cho **R&D #1/2 (23/12)** tập trung thẳng vào **M6 Soft Launch**.
+
+## 2. Phát hiện chính đã kiểm toán offline (`reports/research-20261223-m6-art-vram-audit-prep.md`)
+1. **VRAM Mobile `Resources/` (`157` PNG = `18.97 MB` iOS ASTC — có thể cắt ngay `−3.45 MB` = `−18.2 %`):**
+   - `Assets/Resources/Charges/tnt.png` (`441×678`, `314 KB`) là tệp **duy nhất (`1/157`)** lọt ngoài `CityBlastAssetPipeline.cs` (`overridden: 0` iOS/Android → RGBA32 không nén, `nPOTScale: 1` bóp về `512×512`, `MipMap: 1`, `alphaIsTransparency: 0`) chiếm **`1.52 MB` VRAM (#2 toàn game)**! Lưu ý `Charges/` nằm ngoài vùng `ART` của `relay.sh` → đề xuất cho Claude (`−1.23 MB` ở `ASTC_4x4`).
+   - `6` tấm đồ hoạ lớn `ui-pre-{frame,tray,header}-{hard,boss}.png` (`990–1200 px`, `border = 0`) bị `ShouldUseAstc4x4ForUI()` ép `ASTC_4x4`, ngốn riêng **`4.02 MB` (`21.2 %` toàn game)** → chuyển sang `ASTC_6x6` (vùng `ART` Gemini) tiết kiệm **`−2.22 MB` (−55.2 %)**; cộng xoá `1` PNG thừa `ui-badge-ring-empty.png` (`5 KB`).
+2. **Khoảng trống `U-180` (`FragFacadeSpec`) & Skin `L31–L36` (`914` khối bê tông/lõi trên `12` màn):**
+   - `6` màn đã skin trong `L21–L30` (`L21–L25` & `L30 Boss` = `376` khối) vẫn `U-180 = False` (vỡ thành hộp xám trơn).
+   - `5/6` màn `L31–L36` (`L31, L32, L34, L35, L36`) chưa có skin `CityBackdrop.cs` & `6/6` thiếu `U-180` (`538` khối — riêng `L35 Grand Stage` có `256` khối xám/kem; `L34 Rivet Depot` có `88` khối gạch đỏ `#c9583a` trùng màu `4` thùng nổ đỏ `ΔE = 4.88`).
+3. **Sai `Fx.Classify()` (`Fx.cs`) & `Reduce Motion` (`UI.Bump`, `U-151`):**
+   - `7` khóa block rơi sai `MatClass`: `tdeck` (`L33` mái bê tông `U-192`) đang nằm ở **`MatClass.Timber`** (bắn dăm gỗ!), `g7uLbStone` (`L30 Boss` 22 khối → `Concrete` thay `Stone`), `g7uLbDeck` (`L30 Boss` → `Steel`), `g7uTkCoreL`/`g7uTkCore` (`L28` → `Rc`), `g7uXcCrown` (`L27` → `Rc`), `g7uShinPg` (`L12 U-206` → `RoofTile`).
+   - `17/21` (`81 %`) chỗ gọi `UI.Bump()` (`UIKit.cs:376`) bỏ qua `Save.D.rm` (củng cố `U-151`).
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp
+- **Ưu tiên 1:** Nếu `U40/1-GD-SPEC.md` hoặc `U-206` (`L12`) đã lên `cg-good` thì làm việc art `ready` trước.
+- **Ưu tiên 2 (nếu chưa có việc art `ready`):** Chạy đúng §5 trong `reports/research-20261223-m6-art-vram-audit-prep.md` bằng Unity MCP (`Quality = 2`, `1080×1920`, không sửa script/scene/asset): đo `Profiler.GetRuntimeMemorySizeLong()` của `tnt.png` & `ui-pre-*`, chụp `L31–L36` + mảnh vỡ `L33`/`L30` vào `unity/mac-shots/rd-20261223/`, xuất `reports/research-20261223-HHMM.md` (R&D #1/2) & thêm `≤ 3` việc `proposed` vào `QUEUE.md`, commit `unity: R&D: ...` rồi `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — PREP 2026-12-23 05:15 (`wt-gemini`, đã đồng bộ trọn `cg-good-20261223-050654-27824-4960` `2cf6534e` — gỡ sạch xung đột `notes-gemini.md`, chuẩn bị **`1/3` mã U (`U-43`)**: skin **`L37 Office Row`** trong `CityBackdrop.cs` khớp 100 % `U37/2-ART.md` PA1 + `U-180` `FragFacadeSpec` `L37` `92` khối + `350` ô kính `WindowGlass`; Roslyn `EXIT: 0 (25 files, 305 refs)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`Hud.cs`/`Screens.cs`/`Overlays.cs`, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
