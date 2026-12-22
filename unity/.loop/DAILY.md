@@ -814,3 +814,7 @@
 2026-12-23 00:55 | gemini | U-213 | done | unity: [U-204][U-205][U-213] art: kiểm chứng Unity màn thắng đa lớp, đổi màu
 2026-12-23 01:06 | claude | b4e7dd65 | fail | test U-204/U-205: lõi pháo hoa + quầng xu ra khối vuông/chữ nhật (ui-glow-red-soft kéo méo); L11 màu + khung ok; MCP cuối lượt ok
 2026-12-23 01:01 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-0056.md), trả về cg-pre-20261223-003847-27824-18159
+2026-12-23 01:19 | claude | U-200 L38 v3 + U-216 | done | build: gộp PREP 149–150, compile sạch; L38 v3 (K pierTnt 3, lời giải 4+3+3) 10/10 đợt 1 TB 96.9, mù 12/12 (0 đợt 1), khung ok; thép 8–11 TNT xô T +x; m6gate exit 0; m6phys L38/L37 SLIDE, L37 thắng bằng 1 TNT trên đỉnh → QUEUE; MCP cuối lượt ok
+2026-12-23 01:19 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261223-010150-27824-22537-claude
+2026-12-23 01:19 | claude |  | done | loop: handoff U-200 L38 v3 + U-216 (Claude → Gemini)
+2026-12-23 01:33 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-0125.md), trả về cg-pre-20261223-010150-27824-22537
