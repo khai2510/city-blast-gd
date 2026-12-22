@@ -2399,6 +2399,7 @@ namespace CityBlast
             bool isCarParkTower = slot == 29 && lvlName.IndexOf("Car Park", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isLiftBridge = slot == 30 && lvlName.IndexOf("Lift", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isShellHall33 = slot == 33 && lvlName.IndexOf("Shell", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isOfficeRow = slot == 37 && lvlName.IndexOf("Office Row", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBracedTower = slot == 38 && lvlName.IndexOf("Braced", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBlockParty = slot == 39 && lvlName.IndexOf("Block Party", System.StringComparison.OrdinalIgnoreCase) >= 0;
             if (isShellHall33) PrepareL33RoofMaterials();
@@ -3141,6 +3142,18 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xF2, 0xF5, 0xF8), 0.04f, Hex32(0xD4, 0xDD, 0xE6), -1f, 0.22f);
                     }
                 }
+                else if (isOfficeRow && m.def.hide && k == "g7uPtCore")
+                {
+                    // L37 Office Row (U-43, U37/2-ART.md PA1): T bright limestone brise-soleil + warm amber spandrel + teal glass + curved sail roof; O1-O3 3-step modernist domino palette
+                    string bid = m.d != null ? (m.d.bid ?? "") : "";
+                    Color coreCol = bid == "O1" ? Hex32(0xE3, 0xDD, 0xD1)
+                        : bid == "O2" ? Hex32(0xD6, 0xDD, 0xE5)
+                        : bid == "O3" ? Hex32(0xD8, 0xDF, 0xD6)
+                        : Hex32(0xDF, 0xE3, 0xE8);
+                    m.mr.sharedMaterial = GetSkinMat("tx-concrete", coreCol, 0.88f, 0.56f, 0.04f);
+                    if (m.go != null)
+                        RetintOfficeRowCore(m.go, m.mr, bid);
+                }
                 else if (isBracedTower && m.def.hide && k == "g7uPtCore")
                 {
                     // L38 Braced Tower (U-43, U38/2-ART.md PA1): T dark charcoal X-braced steel + marine glass; H warm cream limestone + bronze ribbon; K muted terracotta + cream balconies
@@ -3186,7 +3199,7 @@ namespace CityBlast
                         }
                     }
                 }
-                else if (((slot >= 1 && slot <= 30) || isShellHall33 || isBracedTower || isBlockParty) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (((slot >= 1 && slot <= 30) || isShellHall33 || isOfficeRow || isBracedTower || isBlockParty) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -5064,6 +5077,53 @@ namespace CityBlast
                     {
                         SkinShellHall33Block(m, k, ref skin);
                     }
+                    else if (isOfficeRow) // L37 Office Row ground floors (U-43, U37/2-ART.md PA1 + U-211): T slate-concrete target piers vs deep teal lobby glass; O1-O3 matching shopfronts
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xD8, 0xD0, 0xC2), 0.92f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xC0, 0xBB), 0.05f, Hex32(0xC8, 0xC2, 0xB6), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.05f, Hex32(0xC8, 0xC2, 0xB6), -1f, 0.04f);
+                            }
+                        }
+                        else if (bid == "T")
+                        {
+                            if (k == "concrete")
+                            {
+                                // Structural target piers (+x 3+3 TNT) in medium slate-concrete so they read immediately against light tower fins and dark glass lobby
+                                skin = GetSkinMat("tx-concrete", Hex32(0x78, 0x87, 0x96), 0.86f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                    RetintOfficeRowGround(m.go, m.mr, bid);
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xE6, 0xEA, 0xEF), 0.90f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xF1, 0xED), 0.04f, Hex32(0xEE, 0xF2, 0xF6), 0.56f, 0.04f, "tx-concrete", 0.92f);
+                            }
+                        }
+                        else
+                        {
+                            if (k == "concrete")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0x7D, 0x8B, 0x99), 0.86f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                    RetintOfficeRowGround(m.go, m.mr, bid);
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-concrete", Hex32(0xE4, 0xE8, 0xEE), 0.90f, 0.56f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEF, 0xF2), 0.04f, Hex32(0xEE, 0xF2, 0xF6), 0.56f, 0.04f, "tx-concrete", 0.92f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x8A, 0x9C), 0.04f, Hex32(0x3A, 0x4D, 0x5E), 0.56f, 0.06f, "tx-concrete", 0.86f);
+                                }
+                            }
+                        }
+                    }
                     else if (isBracedTower) // L38 Braced Tower ground floors (U-43, U38/2-ART.md PA1): T dark gunmetal steel vs 1 bright formwork concrete target pier; H stone-bronze shopfront; K cream-stone hotel plinth
                     {
                         string bid = m.d != null ? (m.d.bid ?? "") : "";
@@ -5247,6 +5307,19 @@ namespace CityBlast
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L20_H", style = 5, winScale = 0.92f, ledgeScale = 0.95f, accent = 1.0f, winCol = Hex32(0x4A, 0x47, 0x43), ledgeCol = Hex32(0xEE, 0xE6, 0xD4), accentCol = Hex32(0x46, 0x54, 0x66) };
                             else if (k == "a1mdC" || k == "concrete")
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L20_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2B, 0x50, 0x7A), ledgeCol = Hex32(0xE8, 0xDF, 0xCB), accentCol = Hex32(0x52, 0x4E, 0x46) };
+                        }
+                        else if (isOfficeRow)
+                        {
+                            if (k == "g7uPtCore" && bid == "T")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_T", style = 1, winScale = 0.96f, ledgeScale = 1.05f, accent = 1.0f, winCol = Hex32(0x36, 0x62, 0x80), ledgeCol = Hex32(0xF1, 0xF5, 0xF9), accentCol = Hex32(0xC9, 0x8B, 0x4B) };
+                            else if (k == "g7uPtCore" && bid == "O1")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_O1", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x34, 0x51, 0x6A), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0xC9, 0x8B, 0x4B) };
+                            else if (k == "g7uPtCore" && bid == "O2")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_O2", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x36, 0x62, 0x80), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0x4E, 0x7E, 0x8C) };
+                            else if (k == "g7uPtCore" && bid == "O3")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_O3", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 1.0f, winCol = Hex32(0x34, 0x51, 0x6A), ledgeCol = Hex32(0xF0, 0xF4, 0xF8), accentCol = Hex32(0xC4, 0x8F, 0x56) };
+                            else if (k == "a1mdC" || k == "concrete")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L37_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2E, 0x47, 0x5C), ledgeCol = Hex32(0xE6, 0xEA, 0xEF), accentCol = Hex32(0x5A, 0x67, 0x74) };
                         }
                         else if (isBracedTower)
                         {
@@ -5547,6 +5620,133 @@ namespace CityBlast
                     tr.localPosition = new Vector3(lp.x, lp.y, Mathf.Sign(lp.z) * (h.z + t * 0.5f));
                 }
             }
+        }
+
+        void RetintOfficeRowCore(GameObject blockGo, MeshRenderer mainMr, string bid)
+        {
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            bool isTower = bid == "T";
+            Color wallCol = bid == "O1" ? Hex32(0xE3, 0xDD, 0xD1)
+                : bid == "O2" ? Hex32(0xD6, 0xDD, 0xE5)
+                : bid == "O3" ? Hex32(0xD8, 0xDF, 0xD6)
+                : Hex32(0xE2, 0xE6, 0xEC);
+            Color spandrelCol = bid == "O2" ? Hex32(0x4E, 0x7E, 0x8C)
+                : bid == "O3" ? Hex32(0xC4, 0x8F, 0x56)
+                : Hex32(0xC9, 0x8B, 0x4B);
+            Color glassCol = (isTower || bid == "O2") ? Hex32(0x36, 0x62, 0x80) : Hex32(0x34, 0x51, 0x6A);
+            Color parapetCol = bid == "O1" ? Hex32(0xC5, 0xBF, 0xB3)
+                : bid == "O2" ? Hex32(0xB4, 0xC0, 0xCC)
+                : Hex32(0xB8, 0xC2, 0xB5);
+
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                Vector3 ls = r.transform.localScale;
+                float mx = Mathf.Max(ls.x, Mathf.Max(ls.y, ls.z));
+                float mn = Mathf.Min(ls.x, Mathf.Min(ls.y, ls.z));
+                string n = r.gameObject.name;
+
+                if (isTower)
+                {
+                    if (ColorDiff(c, Hex32(0x8E, 0xAF, 0xC4)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat(null, glassCol, 0f, -1f, 0.22f);
+                    else if (ColorDiff(c, Hex32(0xE9, 0xE7, 0xE2)) <= 0.04f)
+                    {
+                        bool isSpandrel = ls.y <= 0.50f && mx >= 4.0f;
+                        r.sharedMaterial = isSpandrel
+                            ? GetSkinMat("tx-concrete", spandrelCol, 0.84f, 0.56f, 0.06f)
+                            : GetSkinMat("tx-concrete", wallCol, 0.90f, 0.56f, 0.04f);
+                    }
+                    else if (ColorDiff(c, Hex32(0xF4, 0xF1, 0xED)) <= 0.04f)
+                    {
+                        if (n == "kd cyl")
+                            r.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xD4, 0xDE, 0xE8), 0.88f, 0.56f, 0.10f);
+                        else if (n == "kd ibox" || mn <= 0.16f)
+                            r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x64, 0x74, 0x8B), 0.82f, 0.56f, 0.18f);
+                        else
+                            r.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xF1, 0xF5, 0xF9), 0.92f, 0.56f, 0.04f);
+                    }
+                    else if (ColorDiff(c, Hex32(0xDF, 0xDD, 0xD7)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xCB, 0xD5, 0xE1), 0.88f, 0.56f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xC5, 0xC2, 0xBC)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x64, 0x74, 0x8B), 0.82f, 0.56f, 0.16f);
+                }
+                else
+                {
+                    if (ColorDiff(c, Hex32(0x90, 0x9C, 0xAC)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat(null, glassCol, 0f, -1f, 0.22f);
+                    else if (ColorDiff(c, Hex32(0xDE, 0xE3, 0xE8)) <= 0.04f)
+                    {
+                        bool isSpandrel = ls.y <= 0.50f && mx >= 4.0f;
+                        r.sharedMaterial = isSpandrel
+                            ? GetSkinMat("tx-concrete", spandrelCol, 0.84f, 0.56f, 0.06f)
+                            : GetSkinMat("tx-concrete", wallCol, 0.88f, 0.56f, 0.04f);
+                    }
+                    else if (ColorDiff(c, Hex32(0xEC, 0xEF, 0xF2)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0xF0, 0xF4, 0xF8), 0.92f, 0.56f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xCC, 0xD2, 0xD9)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-concrete", parapetCol, 0.88f, 0.56f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xC4, 0xCA, 0xD0)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-concrete", Hex32(0x98, 0xA3, 0xAF), 0.88f, 0.56f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xE3, 0xE7, 0xEB)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-concrete", wallCol, 0.88f, 0.56f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xA8, 0xB4, 0xC3)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x64, 0x74, 0x8B), 0.82f, 0.56f, 0.16f);
+                }
+            }
+        }
+
+        void RetintOfficeRowGround(GameObject blockGo, MeshRenderer mainMr, string bid)
+        {
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            bool isTower = bid == "T";
+            Color wallCol = bid == "O1" ? Hex32(0xE3, 0xDD, 0xD1)
+                : bid == "O2" ? Hex32(0xD6, 0xDD, 0xE5)
+                : bid == "O3" ? Hex32(0xD8, 0xDF, 0xD6)
+                : Hex32(0xD4, 0xD9, 0xE0);
+            Color baseTrim = isTower ? Hex32(0x5A, 0x67, 0x74) : Hex32(0x5D, 0x6B, 0x78);
+
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                string n = r.gameObject.name;
+
+                if (isTower)
+                {
+                    if (ColorDiff(c, Hex32(0x8E, 0xAF, 0xC4)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat(null, Hex32(0x2E, 0x47, 0x5C), 0f, -1f, 0.22f);
+                    else if (ColorDiff(c, Hex32(0xC4, 0xC0, 0xBB)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-concrete", baseTrim, 0.86f, 0.56f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xDF, 0xDD, 0xD7)) <= 0.04f)
+                    {
+                        r.sharedMaterial = n == "kd ibox"
+                            ? GetSkinMat("tx-steel", Hex32(0x52, 0x62, 0x73), 0.82f, 0.56f, 0.18f)
+                            : GetSkinMat("tx-concrete", wallCol, 0.88f, 0.56f, 0.04f);
+                    }
+                }
+                else
+                {
+                    if (ColorDiff(c, Hex32(0x90, 0x9C, 0xAC)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat(null, Hex32(0x2E, 0x47, 0x5C), 0f, -1f, 0.22f);
+                    else if (ColorDiff(c, Hex32(0xC4, 0xCA, 0xD0)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-concrete", baseTrim, 0.86f, 0.56f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xE3, 0xE7, 0xEB)) <= 0.04f)
+                    {
+                        r.sharedMaterial = n == "kd ibox"
+                            ? GetSkinMat("tx-steel", Hex32(0x52, 0x62, 0x73), 0.82f, 0.56f, 0.18f)
+                            : GetSkinMat("tx-concrete", wallCol, 0.88f, 0.56f, 0.04f);
+                    }
+                }
+            }
+        }
+
+        static float ColorDiff(Color a, Color b)
+        {
+            return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b);
         }
 
         void RetintKdMatches(GameObject blockGo, MeshRenderer mainMr, Color fromCol, float tol, Color toCol, float hemiOverride = -1f, float specOverride = -1f, string texName = null, float texDesat = 0f)

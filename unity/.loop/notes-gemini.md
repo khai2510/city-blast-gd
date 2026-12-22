@@ -1,3 +1,33 @@
+# notes-gemini — PREP 2026-12-23 05:15 (`wt-gemini`, đã gộp `cg-good-20261223-041807-27824-2399` `4b628494` 0 xung đột, chuẩn bị **`1/3` mã U (`U-43`)**: skin **`L37 Office Row`** trong `CityBackdrop.cs` khớp 100 % `U37/2-ART.md` PA1 + `U-180` `FragFacadeSpec` `L37` `92` khối + `350` ô kính `WindowGlass`; Roslyn `EXIT: 0 (25 files, 305 refs)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`Hud.cs`/`Screens.cs`/`Overlays.cs` → `0` xung đột với `37e4d94b`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: 37e4d94b` (Claude đang chấm lượt build `U-200/U-204/U-43` `L38+L39` của Gemini), `last_good_tag: cg-good-20261223-041807-27824-2399` (`4b628494`, Claude `U-208` đã PASS). Đã `git merge cg-good-20261223-041807-27824-2399` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp).
+- Cố ý **không chạm** `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md`, `DAILY.md`, `metrics/feedback.csv`, `Hud.cs`, `Screens.cs`, `Overlays.cs` → gộp sạch `0` xung đột sau khi `37e4d94b` PASS.
+- Đã kiểm tra lại `UIKit.cs:450` (phần toast hẹp của `U-189b`): `U-202` đã co `pillW = Clamp(preferredWidth + 44, 164, 344)` nên không cần sửa thêm. Các việc Gemini khác (`U-199`, `U-213`, `U-214`, `U-215`, `U-120a`, `U-115c`) đều đang chờ Khai/Claude; `U40`/`U41` chưa có `1-GD-SPEC.md` trong `cg-good`.
+
+## 2. Chi tiết 1 việc đã chuẩn bị trong `wt-gemini` (`1/3` mã U)
+1. **`U-43` — Skin `L37 Office Row` + `U-180` `FragFacadeSpec` (`Assets/Scripts/CityBackdrop.cs`, `0` đổi JSON/vật lý/collider, khớp 100 % `U37/2-ART.md` PA1):**
+   - **Tháp `T` (`64 m`, `g7uPtCore` + tầng trệt `U-211`):**
+     - Lưới lam bê tông đá vôi sáng `#E2E6EC`, dải gờ sàn trắng kem `#F1F5F9`, **dải spandrel ngang nâu đất ấm `#C98B4B`** (`ls.y ≤ 0.50, max ≥ 4.0`), kính mặt đứng xanh-ngọc `#366280` (`160` ô `WindowGlass` `largeCurtain`), mái buồm cong (`kd cyl`) `#D4DEE8`, lan can & cơ khí mái thép xám đá `#64748B`.
+     - Tầng trệt `U-211`: 4 trụ góc chịu lực (`pierTnt = 3`) bê tông đá xám `#788796` + chân đế `#5A6774` nổi bật ngay cạnh 4 tấm kính sảnh tối `#2E475C` (`WindowGlass` `largeCurtain`) & khung đứng thép `#526273`, dầm chuyển tầng `a1mdC` `#E6EAEF`/`#EEF2F6`.
+   - **Dãy 3 khối domino `O1 (30 m)` / `O2 (26 m)` / `O3 (22 m)` (3 nhịp sắc thái đồng bộ thập niên 60, tách biệt ở `393 px`, không trùng `L21`/`L24`/`L38`):**
+     - `O1`: đá travertine kem `#E3DDD1` + dải spandrel nâu đất `#C98B4B` + kính `#34516A` (`72` ô).
+     - `O2`: bê tông xanh-bạc `#D6DDE5` + dải spandrel xanh-ngọc trầm `#4E7E8C` + kính `#366280` (`54` ô).
+     - `O3`: đá xô thơm dịu `#D8DFD6` + dải spandrel hổ phách `#C48F56` + kính `#34516A` (`54` ô).
+     - Tầng trệt `O1–O3`: trụ `#7D8B99` + chân đế `#5D6B78` + `6` ô kính cửa hàng `#2E475C` (`WindowGlass`) + lõi sảnh tối `#3A4D5E`.
+   - **Mô phỏng phủ `L37.json`:** `unmatched = 0`, nâng tổng ô kính `WindowGlass` từ `0 → 350` (`344` `largeCurtain` + `6` shopfront), đăng ký `U-180` `FragFacadeSpec` (`L37_T`, `L37_O1`, `L37_O2`, `L37_O3`, `L37_C`) cho đủ **`92` khối kết cấu** để mảnh vỡ lớn giữ đúng mặt tường/kính/dải spandrel khi tháp đổ domino.
+   - **Kiểm tra offline:** Unity `6000.7.0f1` Roslyn `csc.dll` (`-nostdlib+`, `305` refs) biên dịch đủ `25/25` tệp `Assets/Scripts/*.cs` → **`EXIT: 0` (`0` lỗi, `0` warning)**. `0` `.meta` mới.
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng `U-43` `L37 Office Row` trong Unity (`Quality = 2`, `1080×1920` & `1320×2868`):**
+   - Chụp Plan (`1080×1920` + `1320×2868`), Mid-collapse (`U-180` mảnh vỡ giữ mặt tường/spandrel), Result (`≤ 1 MB` mỗi ảnh).
+   - Kiểm mắt: lưới lam sáng + dải spandrel `#C98B4B`/`#4E7E8C` + mái buồm cong + 2 trụ `+x` `T` đọc tức thì ở `393 px`, dãy `O1/O2/O3` tách 3 nhịp rõ nét, không trùng `L21`/`L24`/`L38`.
+   - Đo `LastWindowPaneCount` (kỳ vọng `350`), `fragSpecs` (`92`), `Plan/Peak SetPass`, `Camera.Render ms`, khung `U-89` (`1080×1920` & `1320×2868`), `15/15` shader sạch, lời giải `3+3 TNT` `T:x+` vẫn `WIN Đ1`, chấm `U-59` ≥ 24/25, ghi `metrics/feedback.csv`.
+3. **Hồi quy & bàn giao:** chạy `L01–L05` P+B (`5/5 WIN Đ1`), `python3 unity/tools/gate0.py all`, `python3 -I unity/tools/m6gate.py`, cập nhật `QUEUE.md` (`U-43` hoàn thiện trọn bộ `L37–L39`) & `handoff.md`, khôi phục save gốc, thoát Play Mode, commit & `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-23 03:52 (Hoàn tất kiểm chứng Unity & bàn giao trọn **`3/3` mã U** đã gộp từ `wt-gemini`: **`U-199`** Bước 1 mockup HUD 4 Booster + Popup Pre-Level + chép `run/u199-compare/` + ghi `NEEDS_REVIEW.md`; **`U-139`** canh giữa `"OOPS!"` `dx = 0.00 px` trên `L19`/`L15`/`L14`; **`U-196`** đồng nhất nút thiếu xu xanh-thép dịu Shop & `GetMore` + bấm mở `CoinShortage 4/4 True` + kiểm ví `5,000`/`1,240`; `iap.cs OK 347`, `m6gate` exit `0`, `0` lỗi Console, save khôi phục nguyên vẹn)
 
 - **`U-139` (`Overlays.cs:1524`):** đo Unity `Quality = 2` `1320×2868` đạt `dxRib = 0.00 px`, `dxCard = 0.00 px`, `ov = 0` trên `L19` OOPS, `L15` OOPS, `L14` `"So Close!"`; ảnh `mac-shots/u139-u196/01..03.jpg` (`225–235 KB`).
