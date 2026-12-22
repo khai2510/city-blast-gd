@@ -375,6 +375,15 @@ namespace CityBlast
             return new Vector3(c.x, Mathf.Max(1.4f, sim.buildingH * 0.3f), c.z) - f * front;
         }
 
+        // U-189: BLAST clears the toast on screen (UIKit's own pill, a direct child of UI.root named "toast"; UIKit is art's file,
+        // so it is hidden from here). Its fade coroutine runs on and only turns it off again; the next UI.Toast shows it as usual.
+        static void HideToast()
+        {
+            if (UI.root == null) return;
+            var t = UI.root.Find("toast");
+            if (t != null) t.gameObject.SetActive(false);
+        }
+
         // web bstTap: a miss (or a refused hit) moves the reticle there, red, with a shake; a miss also says so
         void RetRefuse(Vector2 screen, bool miss)
         {
@@ -838,6 +847,7 @@ namespace CityBlast
         IEnumerator Fire(List<Charge> wv)
         {
             phase = Phase.Count; stableT = 0; dudChecked = false;
+            HideToast();   // U-189: a toast left from Plan (e.g. "Protected! Hands off.") would cover the 3-2-1 digit
             AudioMan.I.Sfx("press"); Services.Haptics.Play("blast_press");
             keepWarned = false;
             // U-109 (web glue wave): new wave for the per-wave caps; stack groups = union of the charges within 1.5 m
@@ -849,6 +859,7 @@ namespace CityBlast
             rig.collapseMode = true;
             // 3-2-1 (150 ms apart) with the fuse sparkling; U-61a: the digit shows (web startCountdown: cd.textContent = 3 - i)
             for (int i = 0; i < 3; i++) { Hud.I.CountDigit(3 - i); AudioMan.I.Sfx(i == 2 ? "tickHi" : "tick"); foreach (var c in wv) if (Shown(c)) Fx.I.Fuse(FuseAt(c)); yield return new WaitForSecondsRealtime(0.15f); }
+            HideToast();   // U-189: nor one that came up during the count
             Hud.I.CountDigit(0);   // timing kept as before (the web adds a 50 ms gap here; not ported, bench timing unchanged)
             waveStart.Clear(); foreach (var m in sim.blocks) if (m.rb != null && !m.anchor) waveStart[m] = m.P;
             sim.WakeTarget();
