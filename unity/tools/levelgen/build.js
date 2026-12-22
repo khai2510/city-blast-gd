@@ -28,7 +28,11 @@ const data = '\n// ---- unity/tools/levelgen/build.js (U-42): the remade slots '
   // web page so check.js / spread.js measure it and export-levels.js writes the scaled numbers (Unity reads them, no C# change).
   // Needs ?debug=1 (window.__blastI), as every levelgen tool runs.
   'try{ (function hook(){ var t = window.__blast && window.__blast.test, I = window.__blastI; if(!t || !I) return setTimeout(hook, 30); if(t.__u70) return; t.__u70 = 1;\n' +
-  '  var p0 = t.play; t.play = function(){ var r = p0.apply(this, arguments), L = t.level(), u = L && L.u70; if(!u) return r;\n' +
+  // U-98 (22/12): a builder may tag a member b.hpK (a visibly harder pier, e.g. the stone-faced keep piers of L8): its hp is scaled
+  // here, AFTER the base rule (v15-base pierTnt) has set the pier hp at level start, so the tag survives into the export.
+  '  var p0 = t.play; t.play = function(){ var r = p0.apply(this, arguments), L = t.level(), u = L && L.u70, nk = 0;\n' +
+  '    I.blocks().forEach(function(b){ if(!b.hpK || b.anchor || !(b.hp < 1e8)) return; b.hp *= b.hpK; if(b.hp0 != null) b.hp0 *= b.hpK; b.hpK = 0; nk++; });\n' +
+  '    window.__u98 = nk; if(!u) return r;\n' +
   '    var h = u.hp || 1, k = u.bond || 1, nb = 0, nl = 0;\n' +
   '    if(h !== 1) I.blocks().forEach(function(b){ if(b.anchor || b.prop || !(b.hp < 1e8)) return; b.hp *= h; if(b.hp0 != null) b.hp0 *= h; nb++; });\n' +
   '    if(k !== 1) I.links().forEach(function(l){ if(!l.cap) return; l.cap.t *= k; l.cap.s *= k; l.cap.m *= k; l.cap.c *= k; nl++; });\n' +

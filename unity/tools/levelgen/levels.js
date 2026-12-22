@@ -281,6 +281,10 @@ const U7 = {
 // lesson pier); C2 falls +z along the right wall onto C4. No back wall (it would sit against C1's x+ face). Lesson: 4 TNT on one tower.
 // sol (web 18/12 PREP): 4 TNT each on A z+, C x+, B z+, T x+, D z+ = 20 of 22 -> 90.4 % wave 1, every building ~100 % down; the rest
 // of the score is rubble lying above 1.5 m (thick cores, counted half) + the keep pile (5.5 m). Narrower cores (cols 3/4) did not help.
+// U-98 (Khai 22/12: blind players won 9/10 by stacking 6-10 TNT on the keep's yard face; "harder spots on the front and back"): the keep's
+// front (z+) and back (z-) pier rows, corners included, are stone-clad and take 2x hp (8 TNT on one). Its x+ / x- mid piers stay brick
+// (4 TNT): the sol pier T:x+ mid still tips it onto B. Web 22/12: sol 90.4 % (same); 6 TNT on the yard corner / mid + 2 on D 46 -> 0.6 %;
+// 10 spread on the front 46 -> 0.6 %; 3 front-mid + 3 x+ front corner 52 -> 0.6 %; 4 on T:x+ mid 49.5 % (same); 8 on one front pier 45 %.
 const U8 = {
   name: 'Star Fort', bp: 'U8', slot: 8, tier: 'H', f: 9, kind: 'scene', hero: 'A,T,B,C,D', heroId: 'U-U8', teaches: 'stack',
   target: 0.85, yaw: 0, d: 1,
@@ -291,7 +295,7 @@ const U8 = {
   sf: [],
   pattern: 'ground, brick, many bombs, hard: a brick fort, four round corner towers and a tall keep in the back line, curtain walls; four TNT on one corner tower and it falls along the wall onto the keep or the next tower',
   parts: [
-    { id: 'T', kind: 'g7uFortTower', x: 2, z: -8, hx: 3.5, gh: 6.0, h: 45, ns: 6, cols: 3, core: 'g7uBkCore', bg0: 131 },
+    { id: 'T', kind: 'g7uFortTower', x: 2, z: -8, hx: 3.5, gh: 6.0, h: 45, ns: 6, cols: 3, core: 'g7uBkCore', bg0: 131, hard: { rows: 'z', k: 2 } },
     { id: 'A', kind: 'g7uFortTower', x: -10, z: -8, hx: 2.5, h: 22, D: 5.4, ns: 3, round: 1, bg0: 132 },
     { id: 'B', kind: 'g7uFortTower', x: 10.5, z: -8, hx: 2.5, h: 22, D: 5.4, ns: 3, round: 1, bg0: 133 },
     { id: 'C', kind: 'g7uFortTower', x: -10, z: 7, hx: 2.5, h: 22, D: 5.4, ns: 3, round: 1, bg0: 134 },

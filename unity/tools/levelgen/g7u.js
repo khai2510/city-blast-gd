@@ -823,6 +823,15 @@
     var g = H.boxSt({ y0:0, h:gh, hx:hx, hz:hx, nx:3, nz:3, pw:1.0, mw:0.7, fl:0, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
       split:[1, 1], dk:0.5, tp:K8.brickD, td:K8.brickD, tw:K8.brick });
     g.piers.forEach(function(p){ kd(p, "box", K8.stone, p.spawn.x, 0.35, p.spawn.z, 2*p.half[0] + 0.3, 0.7, 2*p.half[2] + 0.3); });            // plinth
+    // U-98 (Khai 22/12: "harder spots on the front and back"): P.hard = { rows: "z" | "x", k } -> every ground pier on the two rows across
+    // that axis (both corners of each row too) is clad in pale stone, full height, and takes k x the hp (b.hpK, applied by build.js after
+    // the base rule). The two mid piers of the other faces stay brick: the only place where 4 TNT on one pier still tips the tower.
+    if(P.hard){ var hcx = 0, hcz = 0; g.piers.forEach(function(p){ hcx += p.spawn.x; hcz += p.spawn.z; }); hcx /= g.piers.length; hcz /= g.piers.length;
+      g.piers.forEach(function(p){ var off = P.hard.rows === "x" ? p.spawn.x - hcx : p.spawn.z - hcz; if(Math.abs(off) < 0.5*hx) return;
+        p.hpK = P.hard.k || 2;
+        kd(p, "box", K8.stone, p.spawn.x, gh/2, p.spawn.z, 2*p.half[0] + 0.24, gh - 0.1, 2*p.half[2] + 0.24);                                  // stone cladding
+        kd(p, "box", K8.stoneD, p.spawn.x, gh*0.42, p.spawn.z, 2*p.half[0] + 0.32, 0.22, 2*p.half[2] + 0.32);                               // band
+        kd(p, "box", K8.stoneD, p.spawn.x, gh - 0.6, p.spawn.z, 2*p.half[0] + 0.32, 0.22, 2*p.half[2] + 0.32); }); }
     g.walls.forEach(function(w){ var hh = 2*w.half[1];
       onF(w, "box", K8.stoneD, 0, hh*0.42, 2*Math.max(w.half[0], w.half[2]), 0.3, 0.08);                                                     // string course
       if(w.a1face === "z+") { onF(w, "box", K8.slit, 0, -hh*0.2, 1.2, hh*0.5, 0.1); onF(w, "cyl", K8.slit, 0, hh*0.05, 1.2, 0.1, 1.2); } });   // door
