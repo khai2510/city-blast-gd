@@ -2300,3 +2300,15 @@
   3. L19, L28, L30: bot 10 lượt `keepSmallRubble=false` rồi `true`, ghi số OOPS trước/sau; ghi ngưỡng 1.2 m / 0.3 m/s vào report `reports/research-20261222-u185.md`.
   4. Rủi ro cần nhìn: (a) toà lớn nghiêng chậm (< 0.3 m/s) đẩy nhà xanh → không đánh dấu (khó xảy ra, xem log nếu có); (b) khối lớn chạm sẵn nhà xanh từ lúc dựng mà rung nhẹ khi nổ → đánh dấu sớm (= hành vi cũ, không tệ hơn); (c) mảnh 1.2–1.5 m (mảnh của tường lớn) vẫn tính là lớn — nếu L15/L28 còn OOPS oan vì loại này thì nâng `keepBigEdge` (đổi qua MCP, không cần sửa code).
   5. L1, L14 không có nhà xanh / nhịp không đổi; Console 0 lỗi.
+
+## 2026-12-22 PREP (135, tiếp): U-186 toà đổ muộn (code xong, chưa compile)
+- Đổi (`Game.cs` hết): 
+  1. `WaveEnd` về `Plan` thì bật `planLive`; mỗi khung ở `Plan` (không vung Ball, không volley) `PlanLive()` tính lại `pct`/`coll`, thanh %, `rig.standingH`. `coll > keepMax` → `Lose("OOPS!")` ngay (Khai chốt). Yên (calmSteps ≥ 0.5 s, hoặc > 3 s từ lúc về Plan và < 3 khối nhanh như `WaveDone`) → tắt `planLive`; đạt đích thì `Win()` (chờ nếu thẻ bài dạy `tutor` đang mở).
+  2. `WaveEnd` khi hết TNT/hết đợt mà thế giới chưa yên (calmSteps < 0.5 s): ở lại Settle chờ, trần 3 s tính từ lần gọi đầu sau BLAST cuối (`loseWaitT`), rồi xét lại (có thể thành Win).
+  - Không đổi `WaveDone`, `MovingCount`, vật lý; BotBench không đi qua đường này.
+- Lượt build kiểm:
+  1. Compile 0 lỗi.
+  2. L10 lặp kiểu `moi #2` (`reports/u141-20261222-L14-L10-L11.md`: hạ tháp phải, rồi dọn nhà chợ) → % chạy tiếp >85 % và thắng không cần đợt mới.
+  3. Một lượt toà đổ sau quả TNT cuối (đặt hết TNT ở chân sao cho toà nghiêng chậm) → không bị xử thua oan.
+  4. Một lượt toà đổ muộn đè nhà xanh (L15 hoặc L28) → OOPS ngay ở Plan.
+  5. L1, L14: nhịp hết đợt không đổi (đo thời gian từ BLAST tới thẻ Win/"Hit what still stands"), bài dạy L1–L2 vẫn chạy; Console 0 lỗi.

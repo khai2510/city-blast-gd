@@ -40,6 +40,7 @@ namespace CityBlast
         int stock, wave;
         float pct, lastBlastT, firstBlastT = -1f, stableT, coll, slowLeft, slowRamp, hitStop, passT = -1f, ffT = -1f, slowPassLeft, buildT, timberT = -1f;
         bool keepWarned;   // U-109
+        bool planLive; float planLiveT0, loseWaitT = -1f;   // U-186: a wave ended while things may still be coming down
         bool dudChecked, timberDone, timberDue, groanDone, stamped, rescued, paused, passCrossed, ffOn;
         readonly List<Charge> charges = new List<Charge>();
         readonly Dictionary<GameObject, Member> byGo = new Dictionary<GameObject, Member>();
@@ -127,6 +128,7 @@ namespace CityBlast
             lesson2 = idx == 1 && Save.D.Intro("t2l2").f == 0;
             lesson2WaitSwipe = false;
             forceT = 0; forcing = false; forceBlocked = 0; missN = 0; rvBoosterUsed = false;
+            planLive = false; loseWaitT = -1f;   // U-186
             FindForced();
             swipeDef = Intros.MomentDue(idx + 1, L.hard || L.boss, "swipe"); stepDef = null; momDef = null; momWait = 0; turnCheckT = -1f;
             Services.Analytics.Event("level_start", new Dictionary<string, object> { { "level", idx + 1 }, { "retry", retry } });
@@ -262,6 +264,7 @@ namespace CityBlast
             // toasted "Hit what still stands." mid-swing); Ball resets stableT when it is back up
             LostCharges();   // U-124
             if ((phase == Phase.Settle || phase == Phase.Booster) && !swinging && !Volleying && WaveDone()) WaveEnd();
+            if (phase == Phase.Plan && planLive && !swinging && !Volleying) PlanLive();
             if (phase == Phase.Plan) { Lessons(udt); ForcedUse(udt); }
             Moments(udt);
             KeepHud();
@@ -1070,7 +1073,16 @@ namespace CityBlast
             ffT = -1f; ffOn = false; Hud.I.FastBadge(false);   // U-61a
             if (ok) { Win(); return; }
             // U-124: out of TNT = none in stock AND none still on the building (a booster used after placing the last one lost the level)
-            if (coll > L.keepMax || (stock == 0 && !charges.Exists(c => !c.fired)) || wave >= L.maxWaves) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
+            bool outOf = (stock == 0 && !charges.Exists(c => !c.fired)) || wave >= L.maxWaves;
+            // U-186: out of TNT / waves while something is still coming down (WaveDone lets a slow lean or the t > 10 s cap
+            // through): wait until the world is calm, at most 3 s after the first such call, then judge again (stays Settle)
+            if (outOf && coll <= L.keepMax && sim.calmSteps * L.dt < 0.5f)
+            {
+                if (loseWaitT < lastBlastT) loseWaitT = sim.gameT;   // a stamp from before the last blast is stale
+                if (sim.gameT - loseWaitT < 3f) return;
+            }
+            if (coll > L.keepMax || outOf) { Lose(coll > L.keepMax ? "OOPS!" : null); return; }
+            planLive = true; planLiveT0 = sim.gameT;   // U-186: keep scoring in Plan until the world is calm
             wave++; phase = Phase.Plan; rig.collapseMode = false;
             Fx.I.SettleCloud(new Vector3(L.padX, 0, L.padZ), 4f);
             AudioMan.I.Sfx("dust", 0.6f); Services.Haptics.Play("wave_ready");   // U-109: web hg("play", "wave_ready")
@@ -1079,6 +1091,22 @@ namespace CityBlast
             stepDef = charges.Exists(c => c.fired) && (stock > 0 || charges.Exists(c => !c.fired)) ? Intros.MomentDue(levelIdx + 1, L.hard || L.boss, "wave") : null;
             momWait = 0;
             if (stepDef == null && charges.Exists(c => c.fired)) UI.Toast("Hit what still stands.");
+        }
+
+        // U-186 (Khai 22/12): a building that comes down after the wave ended (back in Plan) still counts: the meter runs on,
+        // a late fall onto a protected building over the allowance is OOPS at once, and once the world is calm (0.5 s, or
+        // 3 s with fewer than 3 fast bodies, as WaveDone) reaching the target wins without another wave.
+        void PlanLive()
+        {
+            pct = sim.Score(); coll = sim.Collateral();
+            Hud.I.Meter(pct, true);
+            rig.standingH = sim.StandingH();
+            if (coll > L.keepMax) { planLive = false; Lose("OOPS!"); return; }
+            bool calm = sim.calmSteps * L.dt >= 0.5f || (sim.gameT - planLiveT0 > 3f && sim.MovingCount() < 3);
+            if (!calm) return;
+            if (pct >= L.target && tutor != null) return;   // a lesson card is up: judge when it is gone
+            planLive = false;
+            if (pct >= L.target) Win();
         }
 
         void HideOrphanCharges()
