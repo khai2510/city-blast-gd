@@ -696,9 +696,9 @@ namespace CityBlast
                 if (chOl != null) { chOl.thickness = 2.6f; chOl.shadowDrop = 1.2f; }
                 UI.Place(chLblRt, new Vector2(0.5f, 0f), new Vector2(0f, 19f), new Vector2(70f, 15f), new Vector2(0.5f, 0f));
             }
-            homeChestGlowImg = UI.Img("chestGlow4", chestSideGo.transform, "chest-steel-glow", new Color(1f, 0.90f, 0.36f, 0.85f));
+            homeChestGlowImg = UI.Img("chestGlow4", chestSideGo.transform, "chest-steel-glow", new Color(1f, 0.90f, 0.36f, 0.92f));
             homeChestGlowImg.type = UnityEngine.UI.Image.Type.Simple; homeChestGlowImg.preserveAspect = true; homeChestGlowImg.raycastTarget = false;
-            UI.Place(homeChestGlowImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -1f), new Vector2(54f, 54f), new Vector2(0.5f, 1f));
+            UI.Place(homeChestGlowImg.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 5f), new Vector2(64f, 64f), new Vector2(0.5f, 1f));
             homeChestGlowImg.gameObject.SetActive(false);
 
             homeChestView = SteelChestView.Create(chestSideGo.transform, 40f);
@@ -2605,19 +2605,19 @@ namespace CityBlast
                 if (rem > 0) offerModalTimerTxt.text = "Limited Time · " + FormatCountdown(rem);
                 else { offerModalSecs = 0; offerModalTimerTxt.text = "Offer Ended"; Refresh(); }
             }
-            // U-196(1): Warm golden pulse on Home Chest button & 5th progress dot at 4/5 (static glow under Reduce Motion)
+            // U-196(1): Warm golden pulse on Home Chest button & subtle shimmer on 5th empty dot at 4/5 (static under Reduce Motion)
             if (home != null && home.gameObject.activeSelf && homeChestProg == Economy.ChestEvery - 1)
             {
-                float p = Save.D.rm ? 0.65f : (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.8f));
+                float p = Save.D.rm ? 0.72f : (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.8f));
                 if (homeChestGlowImg != null)
                 {
-                    homeChestGlowImg.color = new Color(1f, 0.90f, 0.36f, Mathf.Lerp(0.52f, 0.96f, p));
-                    float sc = Save.D.rm ? 1.0f : Mathf.Lerp(0.96f, 1.08f, p);
+                    homeChestGlowImg.color = new Color(1f, 0.91f, 0.38f, Mathf.Lerp(0.62f, 1.00f, p));
+                    float sc = Save.D.rm ? 1.04f : Mathf.Lerp(0.96f, 1.12f, p);
                     homeChestGlowImg.rectTransform.localScale = new Vector3(sc, sc, 1f);
                 }
                 if (homeChestDots != null && homeChestDots.Length >= Economy.ChestEvery && homeChestDots[Economy.ChestEvery - 1] != null)
                 {
-                    homeChestDots[Economy.ChestEvery - 1].color = Color.Lerp(C.Hex("#7D5C1E"), C.Hex("#FFF094"), p);
+                    homeChestDots[Economy.ChestEvery - 1].color = Color.Lerp(C.Hex("#2F4878"), C.Hex("#6B5B35"), p);
                 }
             }
         }
@@ -2650,15 +2650,17 @@ namespace CityBlast
             bool almost = prog == Economy.ChestEvery - 1;
             if (homeChestPillImg != null)
             {
-                var sp = UI.S(almost ? "ui-pill-hud-boss" : "ui-pill-hud-dark");
+                // Keep dark navy pill backing so 4 filled gold dots vs 1 empty dot stays unmistakable at 393 px; warm rim tint at 4/5
+                var sp = UI.S("ui-pill-hud-dark");
                 if (sp != null) homeChestPillImg.sprite = sp;
+                homeChestPillImg.color = almost ? new Color(1.0f, 0.96f, 0.86f, 1f) : Color.white;
             }
             if (homeChestGlowImg != null)
             {
                 homeChestGlowImg.gameObject.SetActive(almost);
                 if (almost)
                 {
-                    homeChestGlowImg.color = new Color(1f, 0.90f, 0.36f, 0.80f);
+                    homeChestGlowImg.color = new Color(1f, 0.91f, 0.38f, 0.88f);
                     homeChestGlowImg.rectTransform.localScale = Vector3.one;
                 }
             }
@@ -2668,9 +2670,9 @@ namespace CityBlast
                 {
                     if (homeChestDots[i] == null) continue;
                     if (i < prog)
-                        homeChestDots[i].color = almost ? C.Hex("#FFE66D") : C.Hex("#FFD440");
+                        homeChestDots[i].color = almost ? C.Hex("#FFE866") : C.Hex("#FFD440");
                     else if (almost && i == Economy.ChestEvery - 1)
-                        homeChestDots[i].color = C.Hex("#C99E3A");
+                        homeChestDots[i].color = C.Hex("#50525E");
                     else
                         homeChestDots[i].color = C.Hex("#2F4878");
                 }

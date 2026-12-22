@@ -2869,7 +2869,7 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xF2, 0xF5, 0xF8), 0.04f, Hex32(0xD4, 0xDD, 0xE6), -1f, 0.22f);
                     }
                 }
-                else if (slot >= 1 && slot <= 30 && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (((slot >= 1 && slot <= 30) || isShellHall33) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
