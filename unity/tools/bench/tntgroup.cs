@@ -1,5 +1,5 @@
 // U-135(6) check: the BODY of an MCP execute_code call (Play mode, plan phase, TNT already placed). Read only: places nothing, saves nothing.
-// Every unfired TNT counts in exactly one shown picture; two pictures are never under 24 pt apart. Call it one frame or more after the last TNT.
+// Every unfired TNT counts in exactly one shown picture (U-203: one picture per stack on one spot; pictures of two spots may sit close). Call it one frame or more after the last TNT.
 var BF = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
 var tG = typeof(CityBlast.Game); var g = UnityEngine.Object.FindAnyObjectByType<CityBlast.Game>();
 if (g == null) return "no level open";
@@ -15,4 +15,4 @@ foreach (var c in (System.Collections.IEnumerable)tG.GetField("charges", BF).Get
 }
 float min = float.MaxValue;
 for (int i = 0; i < at.Count; i++) for (int j = i + 1; j < at.Count; j++) min = Mathf.Min(min, Vector2.Distance(at[i], at[j]) / CityBlast.UI.Scale);
-return "L" + (g.levelIdx + 1) + ": " + unfired + " TNT, " + at.Count + " pictures (" + line + "), sum " + sum + (sum == unfired ? " OK" : " WRONG") + ", closest pair " + (at.Count > 1 ? min.ToString("0.0") + " pt" + (min >= 23.9f ? " OK" : " WRONG") : "-");
+return "L" + (g.levelIdx + 1) + ": " + unfired + " TNT, " + at.Count + " pictures (" + line + "), sum " + sum + (sum == unfired ? " OK" : " WRONG") + ", closest pair " + (at.Count > 1 ? min.ToString("0.0") + " pt" + " (U-203: two spots may sit close, not a check any more)" : "-");

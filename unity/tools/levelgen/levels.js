@@ -1045,5 +1045,36 @@ const U30 = {
   pad: { dx: -0.15, dz: 0.1, r: 20 },
   u42: { legs: ['T1'], other: true, multi: { w1min: 15, w1max: 50 }, occInfo: 'L30: the x- columns of T1 hide behind its x+ row; T2 is not a legs part (its bare x- row is hidden by design: turn the view)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30 };
+// U-200 L37 Office Row (spec unity/levels-gd/U37; NORMAL, opens the L37-45 run after the L36 rest; catalog U-99 #08 light "the tall
+// tower falls and sweeps the row", lesson L2 sweep; 24 TNT; no blue building, no drums, nothing new). A 64 m concrete office tower T
+// (g7uPilotis, the L21 brise-soleil faces, 9 x 9 m on 2 x 2 bare columns 8 m high, pierTnt 2) at the x- end of a row of three
+// concrete office slabs O1-O3 (g7uPilotis P.office, 5 m thick along x, 10 m deep, 30 / 26 / 22 m on 2 x 2 columns) standing 2.5 m
+// apart: three TNT on each x+ column of T (pierTnt 3: two only chip the concrete) and it falls +x onto O1, O1 onto O2, O2 onto O3
+// (the domino). T:x+ floor 0 = its x+ column row, z descending: [0] z+, [1] z-. The row sits 6.5 m -z of T's axis (3 m overlap):
+// on T's axis O1 hid T's x+ z- column at the opening 45° view (occ45 web 2/4; -5.5 still 3/4 with the perspective eye).
+// Web: stand 0 bonds; plan 88.2 (T 100, O 83/89/87); spread 20 avg 92.9 min 88.2; 2-5 TNT on T:x+ <= 1.1 %; 12 on the row first 19.7
+// then the plan 95.6. pierTnt 2 won with 4 TNT (93 %): too easy right after the L36 rest.
+const U37w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U37 = {
+  name: 'Office Row', bp: 'U37', slot: 37, tier: 'N', f: 9, kind: 'scene', hero: 'T,O1,O2,O3', heroId: 'U-U37', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 3 },
+    O1: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 }, O2: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
+    O3: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 }, '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete, normal: a 64 m concrete office tower with a deep fin grid at the end of a row of three slim office slabs, each lower than the last; two TNT on each column facing the row and the tower knocks the slabs down one after another',
+  parts: [
+    { id: 'T', kind: 'g7uPilotis', x: -10.5, z: 3.5, hx: 4.5, hz: 4.5, gh: 8.0, hs: 64.0, ns: 8, gx: 2, gz: 2, pw: 2.0, bg0: 381 },
+    { id: 'O1', kind: 'g7uPilotis', x: -1.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 30.0, ns: 4, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 386 },
+    { id: 'O2', kind: 'g7uPilotis', x: 6.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 26.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 391 },
+    { id: 'O3', kind: 'g7uPilotis', x: 13.0, z: -3.0, hx: 2.5, hz: 5.0, gh: 5.0, hs: 22.0, ns: 3, gx: 2, gz: 2, pw: 1.2, office: 1, bg0: 396 }
+  ],
+  charges: { tnt: 24 }, tntStart: 24,
+  tip: '', dud: 'Not yet. Knock the tower into the row!',
+  ftip: 'Tip the tall tower into the row. Let them fall in turn.',
+  sol: U37w1, solW: [U37w1],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['T'], other: true, occInfo: 'L37: the x- columns of T hide behind its x+ row (by design: the lesson pair x+ shows)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };

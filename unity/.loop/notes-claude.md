@@ -2447,3 +2447,39 @@
 - U-173 đạt (iap OK 347, AREA COMPLETE đúng); sửa thêm: dòng món thẻ thua xuống dòng giữa món → ngắt 2 dòng xu / booster (`02966832`).
 - U-161 đạt tiêu chí QUEUE nhưng Ball yếu ở L14 (5.2 %) / L20 (2.5 %). Đã thử và bỏ: giữ tâm ở hốc vung 1 (chạm vào khoảng trống → vung bị từ chối), R 3.2/maxKills 24 (L20 OOPS 93–98 %). Ghi `U-161b` proposed. Bench `tools/bench/u161.cs` (cần `safety_checks=false` vì xoá file /tmp/cbm).
 - Lượt tới: U-203 (Khai: ưu tiên cao, trước U-200).
+
+## 2026-12-22 PREP (146): U-203 TNT chồng cùng chỗ + nổ mạnh hơn (code xong, chưa compile)
+- Gộp `cg-good-20261222-214951-27824-8470` (không gộp ws-unity: `ec0881af` U-173/U-161 đang chờ chấm). U-203 Khai đặt ưu tiên cao, trước U-200.
+- **Đổi (`f985c934`):**
+  1. `Game.Charge.stack` mới = TNT đầu của chồng. `Place`: chồng khi **cùng khối chủ + cách < 0.6 m** (đúng tiêu chí `stacked` cũ xếp hình); haptic `place_stack`/`place_stack3` theo số quả của chồng (bỏ "bất kỳ quả nào trong 1.5 m"). Chồng chỉ có **1 vòng đất** (ở quả đầu), bán kính `tntRadius × Sim.StackR(N)`, phóng to mỗi lần thêm; `Fx.PlaceRing` theo bán kính mới.
+  2. `GroupTnt` (U-135(6)): bỏ gộp theo khoảng cách màn hình 24 pt. Chỉ quả của một chồng ẩn vào hình quả đầu với nhãn ×N; hai chỗ khác nhau luôn 2 hình (có thể nằm sát nhau khi xoay — Khai chọn vậy).
+  3. `Fire`/`LostCharges` → `Stacks(wv)`; `StartVolley(List<List<Charge>>)`: **1 lượt Volley = 1 chồng**, nổ 1 vụ `Sim.Blast(tâm trung bình, N)`. `Fx.Blast` R × StackR (Fx tự to theo R), `rig.Boom` × StackR, âm boom ×StackR (trần 1). `big` (≥4) giờ đếm số chồng, không đếm quả.
+  4. `Sim.Blast(origin, n)`: R × N^0.34 (×2 **1.27**, ×3 **1.45**), lực × N^0.85 (×2 **1.80**, ×3 **2.54**), dmg × N (trong R cũ không yếu hơn N vụ cũ về sát thương); N trần `STACK_MAX` 6. `Blast(origin)` = n 1 (Ball/RuleBench không đổi). Cố ý lệch vật lý web (Khai quyết).
+  5. `Volley.stack` (static, mặc định true): false = N vụ riêng như trước → để bench A/B. BotBench `Place`/`FireWave` theo đúng luật mới.
+  6. `tools/bench/u203.cs` (mới, khung runner của u135): L14 ×2/×3 cùng chỗ, hai mặt đối nhau của 1 khối, xoay 90/180; rồi L3 và L14 "chồng 3 ở plan[0] + 1 quả mỗi chỗ plan khác" với stack ON vs OFF → %. `tntgroup.cs`: bỏ kiểm cặp gần nhất 24 pt (không còn là luật). `u135.cs`/`u172*.cs` cũ vẫn in "closest pair WRONG" — bỏ qua dòng đó.
+### Kế hoạch kiểm U-203 (lượt build)
+1. Compile 0 lỗi (C# 6) — chú ý `Game.cs` lambda trong `StartVolley` (biến `s`, `at`, `kr`), `BotBench.FireWave` (`all`/`wv` list lồng).
+2. Chạy `tools/bench/u203.cs`: (a) ×2 → "1 put on a stack, pictures x2, ring R ≈ 1.27×tntRadius"; ×3 → x3, R ≈ 1.45×; (b) hai mặt: 0 put on a stack, 2 hình x1 (nếu khối mỏng < 0.6 m thì bench in khoảng cách — chọn khối khác); xoay vẫn 2 hình; (c) % L3/L14 ON ≥ OFF; ghi bảng vào report, ảnh `a-x2`/`b-x3`/`f-L14-boom` vs `-off` làm ảnh ×1 vs ×2.
+3. Nếu chồng làm OOPS nhà xanh / văng quá xa ở L3 (L1–5 phải PHÊ, không bắn tung keep): hạ mũ lực 0.85 → 0.75 hoặc giữ, ghi số cuối vào handoff + QUEUE.
+4. L1–L5 chơi mù nhanh 3 lượt/màn (luật QUEUE U-203) — thắng như cũ; L1 bài dạy (`lesson1` không cho chồng) không đổi.
+5. BotBench nhanh 1 màn có bot `gioi` chồng 4 quả/chân (vd L8 hoặc L14) để thấy độ khó lệch bao nhiêu so với `metrics/` cũ; lệch lớn → ghi NEEDS_REVIEW (không sửa JSON L01–L36, Khai đang khoá).
+6. uxtour 27/27 không đụng (không kiểm 24 pt).
+
+## 2026-12-22 PREP (147): U-200 L37 Office Row (web dựng + JSON xuất, chưa vào Unity)
+- Gộp `cg-good-20261222-221540-27824-14644` (STATE: commit_awaiting_verdict none); xung đột chỉ ở notes-claude.md (giữ cả hai đoạn). U-203 đã code ở PREP 146 (chờ lượt build). Việc ready kế: U-200.
+- **Đổi:**
+  1. `unity/levels-gd/README.md`: bảng nhịp L37–45 (N H R B R N N H R, bài học/catalog U-99 từng màn, TNT kho) — đề xuất, Lead/Khai xem.
+  2. `unity/levels-gd/U37/1-GD-SPEC.md`: phiếu L37 (bài L2 quét/domino; #08 nhẹ + #01 cột bê tông 3 quả). **Chưa có 2-ART.md** (P2/P3 cổng 0): dựng trước phần gameplay để lượt build đo được; Gemini vẽ 3 PA rồi builder đổi trang trí.
+  3. `unity/tools/levelgen/levels.js` U37 (slot 37): tháp T 64 m (`g7uPilotis` K21, 2×2 cột, pierTnt 3) + dãy O1–O3 (`P.office`, 30/26/22 m, pierTnt 2) lệch z −6.5 m. 24 TNT, 3 đợt, lời giải 3+3 ở T:x+.
+  4. `Resources/Levels/L37.json` (xuất bằng `export-levels.js`, 96 khối, 176 bond, 1026 decor). **Chưa có `.meta`** — Unity tạo khi refresh; nhớ `git add` file meta ở lượt build. `LevelData.Slots` tự thấy L37 (không đổi code); hết L37 → "More levels soon" như cũ.
+- Web: đứng yên 0 bond; lời giải 88.2 % đợt 1; spread 20 TB 92.9 min 88.2; 2–5 TNT ở T:x+ ≤ 1.1 %; 12 TNT dãy trước 19.7 → lời giải 95.6; occ45 web 4/4; far 18.4 / farT 17.4.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u37.html 37`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/{check.js,spread.js} /tmp/game-u37.html 37 [20]`; probe `/tmp/cbprobe37/q1.js` qua `/tmp/cbprobe25/probe.js`; `EXPORT_OUT=/tmp/exp37 … export-levels.js /tmp/game-u37.html 37`.
+### Kế hoạch kiểm U-200/L37 (lượt build, sau U-203 vì chồng TNT đổi sức nổ)
+1. refresh_unity(force) → `L37.json.meta` sinh ra; restart Play (level cache). Map/Home có nút L37 sau L36; Console sạch.
+2. Đứng yên 8 s: 0 bond gãy.
+3. Lời giải 3 + 3 ở hai cột x+ của T (Unity: mỗi cột 1 chồng ×3 theo U-203) ≥ 10 lượt: ≥ 9/10 thắng, TB ≥ 88 %; ghi O1/O2/O3 % đổ. Nếu **một** chồng ×3 gãy cả hai cột (R 1.45×, cột tâm–tâm 7 m) → ghi lại, không sửa trong lượt (bài vẫn ổn cho Thường).
+4. 2 + 2 ở T:x+ → T không đổ (bê tông cần 3). Mặt z+ 3 + 3 → T đổ ra bãi trống, dãy còn (đợt 2 thắng được).
+5. Khung Plan Phone 1080×1920: T 64 m + O3 (x 13 web, mép 15.5) trong x 0.05–0.95, y 0.10–0.90 — ghi số. Tràn → hạ T 64 → 60 m trước, không đổi bố cục.
+6. Chơi mù 10 lượt 3 vai (TESTER.md): đích 8–9/10 thắng lần đầu (Thường). Quá dễ (10/10 đợt 1 bằng ≤ 6 TNT) → O pierTnt 2 → 3; quá khó → T pierTnt 3 → 2.7.
+7. Báo Gemini: L37 cần 3 PA art (spec §3) + `2-ART.md`; trang trí T/O đang dùng lại mặt L21/L24.
+- Lượt PREP sau: L38 (phiếu + dựng) theo bảng README; L40 cần U-99c (sàn chuyển tầng) thử trước.

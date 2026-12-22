@@ -17,6 +17,7 @@ namespace CityBlast
     {
         public static char plan = 'A';      // 'A' | 'B' | '0' (before U-126)
         public static bool chain = true;    // false = before U-124
+        public static bool stack = true;    // U-203: a stack (same block, same spot) goes off as ONE bigger blast; false = N blasts as before
         const int PER_STEP = 2, SMALL = 6;
         const float CHAIN_GAP = 0.05f, CHAIN_MAX = 0.1f, TAIL = 0.5f;
 

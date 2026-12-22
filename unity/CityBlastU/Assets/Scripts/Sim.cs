@@ -938,12 +938,23 @@ namespace CityBlast
             return o.Q * lp + o.P;
         }
 
-        public void Blast(Vector3 origin)
+        public void Blast(Vector3 origin) { Blast(origin, 1); }
+
+        // U-203 (Khai 22/12, on purpose off the web physics): N TNT stacked on ONE spot (Game.Place / BotBench.Place: same block,
+        // tapped again within 0.6 m) go off as ONE blast: radius x N^0.34 (x2 1.27, x3 1.45), push x N^0.85 (x2 1.80, x3 2.54),
+        // damage x N (inside the old radius never less than the N separate blasts it replaces). N counts up to STACK_MAX.
+        public const int STACK_MAX = 6;
+        public static float StackR(int n) { return n <= 1 ? 1f : Mathf.Pow(Mathf.Min(n, STACK_MAX), 0.34f); }
+        public static float StackI(int n) { return n <= 1 ? 1f : Mathf.Pow(Mathf.Min(n, STACK_MAX), 0.85f); }
+
+        public void Blast(Vector3 origin, int n)
         {   // U-82: no Blast Power upgrade (was powerMul() d / p / r)
+            n = Mathf.Clamp(n, 1, STACK_MAX);
             firedAt.Add(origin);
             if (firstBoomT < 0) firstBoomT = gameT;   // U-31 diagnostics
-            Boom(origin, L.tntDmg, L.tntImp, L.tntRadius);
-            onBoom?.Invoke(origin, L.tntRadius);
+            float R = L.tntRadius * StackR(n);
+            Boom(origin, L.tntDmg * n, L.tntImp * StackI(n), R);
+            onBoom?.Invoke(origin, R);
         }
 
         // ------------------------------------------------------------------ U-107 fuel barrels (web failMember + cookOff, base-1811)
