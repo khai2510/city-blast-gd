@@ -18,7 +18,8 @@ namespace CityBlast
         public enum Phase { Build, Plan, Count, Boom, Settle, Done, Booster }
 
         class Charge { public Member host; public Vector3 local, world; public GameObject go; public GameObject ringGo; public bool fired; public float fallV; public Transform art, tip;
-            public Charge lead; public int n = 1, tag = -1; public Vector2 scr; public float depth; }   // U-135(6): whose picture stands for this one (itself when shown), how many it stands for
+            public Charge lead; public int n = 1, tag = -1; public Vector2 scr; public float depth;   // U-135(6): whose picture stands for this one (itself when shown), how many it stands for
+            public Charge stack; }   // U-203: the first TNT of the stack this one was put on (same block, same spot); null = it is the first
 
         // U-61c: the TNT is the web's Figma picture (FD_IMG "tnt", Resources/Charges/tnt.png made by unity/tools/u61c_tnt.py with
         // main/look.js's white rim baked in) on a camera-facing quad, sized like web fdChargeModel: area = 1.5 x the front box of
@@ -659,7 +660,8 @@ namespace CityBlast
         {
             if (stock <= 0 || m.dead || m.anchor || m.go == null) return false;
             if (m.keep) { UI.Toast("Protected! Hands off."); AudioMan.I.Sfx("protected"); Services.Haptics.Play("protected_tap"); return false; }   // U-109: web snd("protected_hit") -> protected_tap
-            int stacked = 0; foreach (var c in charges) if (!c.fired && c.host == m && Vector3.Distance(c.world, point) < 0.6f) stacked++;
+            int stacked = 0; Charge head = null;
+            foreach (var c in charges) if (!c.fired && c.host == m && Vector3.Distance(c.world, point) < 0.6f) { stacked++; if (head == null) head = c.stack ?? c; }
             stock--;
             Transform art, tip;
             var g = CreateTntBundle(out art, out tip);
@@ -668,16 +670,18 @@ namespace CityBlast
             g.transform.rotation = Quaternion.LookRotation(normal.sqrMagnitude > 0.01f ? normal : Vector3.forward, Vector3.up);
             g.transform.localScale = Vector3.one * 0.35f;
             UI.Run(UI.Tween(0.18f, x => { if (g != null) g.transform.localScale = Vector3.one * UI.PopIn(x); }));
-            float blastR = L.tntRadius;
-            var ringGo = CreateGroundBlastRing(w, blastR);
-            var ch = new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, ringGo = ringGo, art = art, tip = tip };
+            // U-203: a stack has ONE ground ring, on its first TNT, sized for the stack's blast (Sim.StackR)
+            int sn = 1; if (head != null) foreach (var c in charges) if (!c.fired && (c == head || c.stack == head)) sn++;
+            float blastR = L.tntRadius * Sim.StackR(sn);
+            var ringGo = head == null ? CreateGroundBlastRing(w, blastR) : null;
+            if (head != null && head.ringGo != null) head.ringGo.transform.localScale = Vector3.one * (blastR * 2.0f);
+            var ch = new Charge { host = m, local = m.go.transform.InverseTransformPoint(w), world = w, go = g, ringGo = ringGo, art = art, tip = tip, stack = head };
             charges.Add(ch);
             FitArt(ch);
-            if (Fx.I != null) Fx.I.PlaceRing(w, blastR);
+            if (Fx.I != null) Fx.I.PlaceRing(head != null ? head.world : w, blastR);
             Hud.I.SetTnt(stock); Hud.I.Tip(null);
-            // U-109 (web glue place): the 2nd TNT within 1.5 m of an unfired one is a stack, the 3rd a stack3 (any member)
-            int near = 0; foreach (var c in charges) if (c != ch && !c.fired && Vector3.Distance(c.world, w) < 1.5f) near++;
-            AudioMan.I.Sfx("place"); Services.Haptics.Play(near >= 2 ? "place_stack3" : near == 1 ? "place_stack" : "place_tnt");
+            // U-109 (web glue place) + U-203: the 2nd TNT of one stack is a stack, the 3rd+ a stack3; two TNT on two spots are two
+            AudioMan.I.Sfx("place"); Services.Haptics.Play(sn >= 3 ? "place_stack3" : sn == 2 ? "place_stack" : "place_tnt");
             Hud.I.ShowBlast(true, true);
             return true;
         }
@@ -815,45 +819,34 @@ namespace CityBlast
             c.art.localScale = new Vector3(TNT_W * k * f, TNT_H * k * f, 1f);
         }
 
-        // U-135(6): TNT whose points are under 24 pt apart on screen show ONE picture with "xN" (20 on L14 read as 8). Every frame,
-        // since turning the view parts them again. The one nearest the camera stands for the others, so a TNT in plain view is never
-        // hidden behind the ghost of one at the back. Two pictures are never under 24 pt apart; one already joined parts at 28 pt,
-        // so it does not flicker at the edge. Picture only: stock, charge points, ground rings and the volley know nothing of it.
-        const float GROUP_PT = 24f, GROUP_OFF_PT = 28f;
-        readonly List<Charge> grpOrder = new List<Charge>(), grpLeads = new List<Charge>();
+        // U-135(6) -> U-203 (Khai 22/12): ONE picture with "xN" only for a real stack (TNT tapped on the same spot of the same
+        // block, Charge.stack): its first TNT stands for the others. Two TNT on two spots always show two pictures, even when
+        // the view lines them up (the old rule joined any two under 24 pt apart on screen and counted them x2). Picture only:
+        // stock, charge points and the volley read Charge.stack themselves.
+        readonly List<Charge> grpOrder = new List<Charge>();
         int tagNext;
         static bool Shown(Charge c) { return c.lead == null || c.lead == c; }
+
+        static bool Live(Charge c) { return !c.fired && c.go != null && c.art != null && c.go.activeSelf; }
 
         void GroupTnt()
         {
             if (cam == null || Hud.I == null || charges.Count == 0) return;
-            grpOrder.Clear(); grpLeads.Clear();
-            foreach (var c in charges)
+            grpOrder.Clear();
+            foreach (var c in charges) c.n = 1;
+            foreach (var c in charges)   // placing order: a stack's first TNT comes before the ones put on it
             {
-                if (c.fired || c.go == null || c.art == null || !c.go.activeSelf)
+                if (!Live(c))
                 {
                     if (c.tag >= 0) Hud.I.TntCount(c.tag, false, Vector2.zero, 0);
                     continue;
                 }
                 var s = cam.WorldToScreenPoint(c.go.transform.position);
-                c.scr = new Vector2(s.x, s.y);
-                c.depth = s.z - (c.lead == c ? 0.3f : 0f);   // a shown one keeps its place against one about as near
-                int i = grpOrder.Count; grpOrder.Add(c);
-                for (; i > 0 && grpOrder[i - 1].depth > c.depth; i--) grpOrder[i] = grpOrder[i - 1];
-                grpOrder[i] = c;
-            }
-            float on = GROUP_PT * UI.Scale, off = GROUP_OFF_PT * UI.Scale;
-            foreach (var c in grpOrder)
-            {
-                Charge to = null; float best = float.MaxValue;
-                foreach (var l in grpLeads)
-                {
-                    float d = Vector2.Distance(l.scr, c.scr);
-                    if (d < best && d < (c.lead == l ? off : on)) { best = d; to = l; }
-                }
-                c.n = 1;
-                if (to != null) { to.n++; c.lead = to; }
-                else { c.lead = c; grpLeads.Add(c); }
+                c.scr = new Vector2(s.x, s.y); c.depth = s.z;
+                var h = c.stack;
+                if (h != null && h != c && Live(h) && h.lead == h) { c.lead = h; h.n++; }
+                else c.lead = c;
+                grpOrder.Add(c);
             }
             foreach (var c in grpOrder)
             {
@@ -894,11 +887,9 @@ namespace CityBlast
             HideToast();   // U-189: a toast left from Plan (e.g. "Protected! Hands off.") would cover the 3-2-1 digit
             AudioMan.I.Sfx("press"); Services.Haptics.Play("blast_press");
             keepWarned = false;
-            // U-109 (web glue wave): new wave for the per-wave caps; stack groups = union of the charges within 1.5 m
+            // U-109 (web glue wave): new wave for the per-wave caps. U-203: a stack (Charge.stack) goes off as one blast
             Services.Haptics.NewWave();
-            var grp = new int[wv.Count]; for (int g = 0; g < grp.Length; g++) grp[g] = g;
-            for (int a = 0; a < wv.Count; a++) for (int b = a + 1; b < wv.Count; b++) if (Vector3.Distance(wv[a].world, wv[b].world) < 1.5f) grp[Root(grp, b)] = Root(grp, a);
-            var grpN = new Dictionary<int, int>(); for (int g = 0; g < grp.Length; g++) { int r = Root(grp, g), q; grpN.TryGetValue(r, out q); grpN[r] = q + 1; }
+            var st = Stacks(wv);
             Hud.I.Meter(pct, true); Hud.I.Coins(Save.D.coins, true);
             rig.collapseMode = true;
             // 3-2-1 (150 ms apart) with the fuse sparkling; U-61a: the digit shows (web startCountdown: cd.textContent = 3 - i)
@@ -910,33 +901,57 @@ namespace CityBlast
             phase = Phase.Boom; sim.wave = wave;   // U-19 layer7: damage of this volley counts against this wave
             AudioMan.I.Duck(2f);
             if (firstBlastT < 0) firstBlastT = sim.gameT;
-            StartVolley(wv, grp, grpN);
+            StartVolley(st);
+        }
+
+        // U-203: the charges of one volley by stack, in placing order of each stack's first TNT. A stack whose first TNT is not in
+        // `wv` (never the case: a stack shares one block and fires whole) is a stack of its own.
+        static List<List<Charge>> Stacks(List<Charge> wv)
+        {
+            var all = new List<List<Charge>>(); var of = new Dictionary<Charge, List<Charge>>();
+            foreach (var c in wv)
+            {
+                var h = Volley.stack ? (c.stack ?? c) : c; List<Charge> s;
+                if (!of.TryGetValue(h, out s)) { s = new List<Charge>(); of[h] = s; all.Add(s); }
+                s.Add(c);
+            }
+            return all;
+        }
+
+        static Vector3 StackAt(List<Charge> s)
+        {
+            var p = Vector3.zero; foreach (var c in s) p += c.world; return p / s.Count;
         }
 
         // U-124 / U-126: the TNT of one BLAST go off in Volley's rhythm (Volley.cs; BotBench plays the same one). In a long volley
         // (4+) the freeze, the flash and the strongest shake / sound / rumble come on the LAST one, and nothing slows time before it.
+        // U-203: one volley shot = one stack (1 TNT or N on one spot): one blast, Sim.Blast(at, N) bigger and stronger.
         Volley volley;
         bool Volleying { get { return volley != null && !volley.Done; } }
 
-        void StartVolley(List<Charge> wv, int[] grp, Dictionary<int, int> grpN)
+        void StartVolley(List<List<Charge>> st)
         {
-            var grpFired = new HashSet<int>();
-            int n = wv.Count, k = 0; float lastHap = -9f; bool big = n > 3 && Volley.plan != '0';
-            volley = new Volley(sim, n, i => wv[i].host.go == null, i =>
+            int n = st.Count, k = 0; float lastHap = -9f; bool big = n > 3 && Volley.plan != '0';
+            volley = new Volley(sim, n, i => st[i][0].host.go == null, i =>
             {
-                var c = wv[i]; bool first = k == 0, last = big && volley.Done;
-                c.fired = true;
-                if (c.go != null) Destroy(c.go);
-                if (c.ringGo != null) Destroy(c.ringGo);
+                var s = st[i]; int sn = s.Count; bool first = k == 0, last = big && volley.Done;
+                var at = StackAt(s);
+                foreach (var c in s)
+                {
+                    c.fired = true;
+                    if (c.go != null) Destroy(c.go);
+                    if (c.ringGo != null) Destroy(c.ringGo);
+                }
                 lastBlastT = sim.gameT;
-                sim.Blast(c.world);
-                Fx.I.Blast(c.world, L.tntRadius, n, C.Hex("#E8CFA6"));
-                rig.Boom(last ? Mathf.Sqrt(n) : 1f, n);   // Boom divides by sqrt(n): the last one shakes like a single TNT
+                sim.Blast(at, sn);
+                float kr = Sim.StackR(sn);
+                Fx.I.Blast(at, L.tntRadius * kr, n, C.Hex("#E8CFA6"));   // Fx sizes by R
+                rig.Boom((last ? Mathf.Sqrt(n) : 1f) * kr, n);   // Boom divides by sqrt(n): the last one shakes like a single TNT (a stack a bit more)
                 if (big ? last : first) hitStop = Mathf.Max(hitStop, 0.06f);   // U-75b: one freeze per volley, not one per TNT
-                // U-109 (web glue boom): the 1st boom is the signature (+25 ms, the SFX inhale; stack head when it is part of a
-                // stack), the first of each other stack a stack boom, the rest followers (M, L from the 4th). U-126: in a long volley
+                // U-109 (web glue boom): the 1st boom is the signature (+25 ms, the SFX inhale; stack head when it is a stack),
+                // each other stack a stack boom, the rest followers (M, L from the 4th). U-126: in a long volley
                 // the hits after the first are at least 90 ms apart (a fast run is felt as one roll), the last one is a full hit.
-                int root = Root(grp, i); bool stack = grpN[root] > 1, head = grpFired.Add(root) && stack;
+                bool stack = sn > 1, head = stack;
                 float now = Time.unscaledTime;
                 if (first) { Services.Haptics.Play(stack ? "boom_stack_head" : "boom_first", null, 25f); lastHap = now; }
                 else if (last) Services.Haptics.Play("boom_stack_head");
@@ -947,8 +962,8 @@ namespace CityBlast
                 }
                 if (first) Hud.I.Flash(0.35f); else AudioMan.I.Duck(1.5f);
                 if (last) Hud.I.Flash(0.25f);
-                if (!big) AudioMan.I.Sfx("boom", first ? 1f : 0.7f, c.world, false);
-                else AudioMan.I.Boom(c.world, first || last ? 1f : 0.55f, last ? 0.94f : 1f + Mathf.Min(0.2f, 0.015f * k));   // the run climbs a little, the last one is deep
+                if (!big) AudioMan.I.Sfx("boom", Mathf.Min(1f, (first ? 1f : 0.7f) * kr), at, false);
+                else AudioMan.I.Boom(at, first || last ? 1f : Mathf.Min(1f, 0.55f * kr), last ? 0.94f : 1f + Mathf.Min(0.2f, 0.015f * k));   // the run climbs a little, the last one is deep
                 k++;
             },
             () => sim.Later(0.5f, () => { if (phase == Phase.Boom) { phase = Phase.Settle; stableT = 0; } }));
@@ -964,9 +979,7 @@ namespace CityBlast
             if (phase == Phase.Plan) { phase = Phase.Booster; stableT = 0; dudChecked = true; }
             sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT;
             lastBlastT = sim.gameT;
-            var grp = new int[wv.Count]; var grpN = new Dictionary<int, int>();
-            for (int g = 0; g < grp.Length; g++) { grp[g] = g; grpN[g] = 1; }
-            StartVolley(wv, grp, grpN);
+            StartVolley(Stacks(wv));   // U-203: a stack on the lost block still goes off as one (its TNT share that block)
         }
 
         // ------------------------------------------------------------------ feel

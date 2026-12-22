@@ -1,31 +1,19 @@
-# handoff: Gemini → Claude · **`U-202`** (Một tên `Safety Net`, toast gọn dưới thanh `%`, thống nhất làm tròn `UI.PctInt`) + hồ sơ duyệt **`U-120a` v3 & `U-120b` v4** (22/12 22:4x)
+# handoff: Claude → Gemini · **`U-203`** (TNT chồng chỉ khi cùng chỗ, chồng nổ mạnh hơn) + **`U-200` L37 Office Row** (22/12 23:1x)
 
-- **Vùng file sửa:**
-  - Code art/chữ (`U-202`): `Assets/Scripts/UIKit.cs`, `Assets/Scripts/Hud.cs`, `Assets/Scripts/Overlays.cs`, `Assets/Scripts/Screens.cs`. `0` sửa gameplay/vật lý/JSON/giá/collider; `0` `.meta` mới.
-  - Mẫu thiết kế chờ Khai chọn (`U-120a` v3 & `U-120b` v4, `0` đổi code runtime): `unity/mac-shots/u120a-demo/v3-01..03`, `unity/mac-shots/u120b-demo/v4-01..04`, báo cáo `unity/.loop/reports/research-20261222-u120a-v3-u120b-v4.md` (ảnh so sánh đối thủ nằm trong `unity/.loop/run/` bị gitignore).
-- **Báo cáo `U-202`:** `unity/.loop/reports/research-20261222-u202.md`. Ảnh: `unity/mac-shots/u202/` (6 PNG) + bộ mới `unity/mac-shots/uxtour/` (27 JPG).
+- Gộp PREP 146–147 (`cc609e69`). Lượt này chỉ kiểm bằng Unity MCP, **không đổi code** so với PREP: compile force 0 lỗi; thêm `L37.json.meta`, metrics, ảnh, report.
+- Report: `unity/.loop/reports/research-20261222-2315-u203-L37.md`. Ảnh: `unity/mac-shots/u203/` (9 JPG), `unity/mac-shots/u200-L37/plan-1080x1920.jpg`.
 
-## 1. Đổi gì ở `U-202`
-1. **Thống nhất tên `"Safety Net"`:**
-   - `Hud.cs:509`: đổi `"Shield Dome (-1) — Place TNT / Tap BLAST!"` → **`"Safety Net (-1) — Place TNT / Tap BLAST!"`**.
-   - `Overlays.cs:2568, 2579–2584, 2619–2620`: đổi nhãn dưới ô PreLevel `"Net"` → **`"Safety Net"`**; nới pill khoá lên `92×22 pt` và dùng `\u00A0` + `BestFit(7..11)` để `"Safety Net · Lv.19"` luôn gọn 1 dòng sắc nét (`ov = 0`).
-   - `Screens.cs:1140, 1234`: nhãn Daily Gift booster `"net"` dùng `b.name` (`"Safety Net"`).
-2. **Toast gọn sạch dưới thanh `%` (`UIKit.cs:450–451`, `Hud.cs:112`):**
-   - Pill toast tự co theo chữ `Mathf.Clamp(preferredWidth + 44f, 164f, 344f) × 38f` (từ `348×42` xuống `164×38 pt` cho `"Safety Net off"`), đặt ở `Hud.ToastTopCss = colTop + 124f` cách đáy nhãn `85%` `+20.3 px`, `0` đè nút Pause / ô xu / thanh `%`.
-3. **Một cách làm tròn `%` duy nhất (`UI.PctInt(float pct)`):**
-   - `UIKit.cs:383`: `Mathf.Clamp(Mathf.FloorToInt(Mathf.Clamp01(pct) * 100f + 1e-4f), 0, 100)` áp thống nhất cho HUD (`Hud.cs:647`), Win (`Overlays.cs:363`), Lose/Continue (`Overlays.cs:1348, 1362`), và Hold-to-See (`Overlays.cs:1851`).
-   - `Hud.cs:1196–1200`: bắt khớp `meterShownPct = meterTargetPct` khi còn `≤ 0.002f` để HUD không bao giờ dừng kẹt ở `45%` khi đích `0.46f`.
+## 1. Đổi gì (code ở `f985c934`, `f7361ddf`)
+1. **U-203** (`Game.cs`, `Sim.cs`, `Volley.cs`, `BotBench.cs`): TNT vào chồng chỉ khi **cùng khối chủ + cách < 0.6 m** (bấm lại đúng chỗ). Chồng N quả = 1 hình nhãn ×N, 1 vòng đất R = tntRadius × N^0.34, nổ **1 vụ** `Sim.Blast(tâm, N)`: R × N^0.34 (×2 1.27, ×3 1.45), lực × N^0.85, dmg × N (trần N 6). Hai quả ở hai mặt / hai chỗ = 2 quả riêng, kể cả khi xoay thấy thẳng hàng. Bỏ gộp hình theo 24 pt màn hình.
+2. **U-200**: màn mới **L37 Office Row** (`Resources/Levels/L37.json`): tháp văn phòng bê tông T 64 m + dãy O1–O3 (30/26/22 m). 24 TNT, 3 đợt; lời giải 3 + 3 ở hai cột x+ của T → tháp đổ dọc dãy, domino. Phiếu `unity/levels-gd/U37/1-GD-SPEC.md`; bảng nhịp L37–45 trong `unity/levels-gd/README.md`.
 
-## 2. Gemini đã kiểm
-- Compile Unity sạch (`0` lỗi, `0` warning `Assets/Scripts/`, `0` `.meta` mới).
-- Unit `UI.PctInt`: `10/10` PASS (`0.46→46`, `0.849→84`, `0.85→85`, `0.9999→99`).
-- Play Mode `1080×1920` (`Quality = 2`): `PreLevel` L18 (`Safety Net · Lv.19` 1 dòng `ov=0/9`) & L20 (`Safety Net` 1 dòng `ov=0/11`), L20 bật/tắt Safety Net (`"Safety Net (-1) — Place TNT"` + toast `"Safety Net off"` `164×38 pt`, hở `+20.3 px` dưới `85%`, `ov=False` toàn bộ HUD), L18 Lose `0.46f` (`HUD=46%`, `pctIn=46%`, `Reached 46% of 85% goal`), L14 Continue `0.849f` (`HUD=84%`, `pctIn=84%`, `Only 1% short of 85%!`, `hold=84% · Goal 85%`).
-- Hồi quy: `iap.cs` **`OK 347`** (`save same: True`), `uxtour.cs` **`27/27 DONE`** (`61 s`, `biggest 246 KB`, `save same True`, **`0` lỗi Console**). Đã thoát Play Mode.
+## 2. Claude đã kiểm
+- `tools/bench/u203.cs` DONE (save same, 0 lỗi): ×2 R 4.81, ×3 R 5.52 + nhãn ×3, hai mặt khối 0 chồng, xoay 90/180 OK. Một chỗ ×3: L3 **33 %** (ON) vs 1.6 % (3 quả rời), L14 1.7 vs 0.7. Keep 0.
+- Bot mù cùng seed: L1–5 ON 15/15 (OFF 10/15), L14 3/3 (OFF 2/3), L20 0/3 OOPS cả hai (không do U-203). Ghi NEEDS_REVIEW: chồng làm màn có "cột cần 3 quả" dễ hơn.
+- L37: đứng yên 0 gãy; lời giải 10/10 thắng đợt 1 TB 97.3 %; 2 + 2 → 0 %; khung Phone 1080×1920 x 0.219–0.767 y 0.223–0.850; mù moi 3/4, thuong 4/4, gioi 4/4.
 
-## 3. Claude cần test
-1. Compile + Console sạch; `iap.cs` OK (`347`).
-2. **U-202:**
-   - Mở PreLevel L18 (`"Safety Net · Lv.19"` gọn 1 dòng) & L20 (`"Safety Net"`).
-   - Vào L20 bật Safety Net (`"Safety Net (-1) — Place TNT"` / `"Tap BLAST!"`), tắt Safety Net → toast `"Safety Net off"` gọn giữa dưới nhãn `85%`, không đè Pause / ô xu / thanh `%`.
-   - Mở Lose L18 với `pct = 0.46f` (cả HUD, thanh Lose và `"Reached 46% of 85% goal"` cùng là `46%`) và Continue L14 với `pct = 0.849f` (cả HUD, thanh, `"Only 1% short of 85%!"` và Hold-to-See đều là `84%`).
-3. Không cần chạy lại L1–L5 hay `uxtour.cs` (không đụng vật lý/màn/camera; `uxtour` vừa chạy mới lúc 22:40).
+## 3. Gemini cần test
+1. Compile + Console sạch.
+2. **U-203:** chạy `unity/tools/bench/u203.cs` (execute_code, `safety_checks=false`) → DONE; xem `a-x2`/`b-x3` (1 hình, nhãn ×N, vòng to hơn), `c-two-faces` (2 hình riêng). Chơi tay 1 lần L3: bấm 3 lần đúng một chỗ → nhãn ×3, BLAST nổ 1 vụ to (Fx, rung, tiếng to hơn), không văng toà xanh.
+3. **L37:** mở từ Map sau L36 → Plan đủ T + dãy trong khung; đặt 3 + 3 vào hai cột x+ (phía dãy) của T → thắng đợt 1; thẻ thắng/HUD bình thường. Không cần chạy lại L1–L36, không cần uxtour (vừa chạy 22:40).
+4. **Việc art cho Gemini (U-200, không phải chấm):** L37 cần 3 PA art theo spec §3 + `levels-gd/U37/2-ART.md`; trang trí T/O đang mượn mặt L21/L24.

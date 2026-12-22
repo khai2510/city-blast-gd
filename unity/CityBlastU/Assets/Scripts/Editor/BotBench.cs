@@ -337,7 +337,7 @@ namespace CityBlast.Bench
         static string Ids(List<int> l) { return string.Join(" ", l.Select(i => i.ToString()).ToArray()); }
 
         // ------------------------------------------------------------------ one world (Game's state for one attempt)
-        class Ch { public Member host; public Vector3 local, world; public bool fired; }
+        class Ch { public Member host; public Vector3 local, world; public bool fired; public Ch stack; }   // U-203: stack = Game.Charge.stack
         class W
         {
             public LevelData L; public int stock, wave = 1;
@@ -365,10 +365,11 @@ namespace CityBlast.Bench
         static bool Place(W w, Member m, Vector3 point, Vector3 normal)
         {
             if (w.stock <= 0 || m.dead || m.anchor || m.go == null || m.keep) return false;
-            int stacked = 0; foreach (var c in w.live) if (c.host == m && Vector3.Distance(c.world, point) < 0.6f) stacked++;
+            int stacked = 0; Ch head = null;
+            foreach (var c in w.live) if (c.host == m && Vector3.Distance(c.world, point) < 0.6f) { stacked++; if (head == null) head = c.stack ?? c; }
             w.stock--;
             var at = point + normal * 0.18f + Vector3.up * 0.22f * stacked;
-            w.live.Add(new Ch { host = m, local = Quaternion.Inverse(m.Q) * (at - m.P), world = at });
+            w.live.Add(new Ch { host = m, local = Quaternion.Inverse(m.Q) * (at - m.P), world = at, stack = head });
             return true;
         }
 
@@ -414,18 +415,26 @@ namespace CityBlast.Bench
         // Game.Fire + Game.WaveDone: one volley and the world until the wave ends
         static IEnumerator FireWave(W w)
         {
-            var wv = new List<Ch>(w.live); w.live.Clear(); int n = wv.Count;
-            for (int s = 0; s < 27; s++) { Track(wv); Step1(); yield return null; }   // 3-2-1, 150 ms apart
+            var all = new List<Ch>(w.live); w.live.Clear();
+            // U-203 (Game.Stacks): one volley shot = one stack, one blast Sim.Blast(mean point, N)
+            var wv = new List<List<Ch>>(); var of = new Dictionary<Ch, List<Ch>>();
+            foreach (var c in all) { var h = Volley.stack ? (c.stack ?? c) : c; List<Ch> sk; if (!of.TryGetValue(h, out sk)) { sk = new List<Ch>(); of[h] = sk; wv.Add(sk); } sk.Add(c); }
+            int n = wv.Count;
+            for (int s = 0; s < 27; s++) { Track(all); Step1(); yield return null; }   // 3-2-1, 150 ms apart
             var start = new Dictionary<Member, Vector3>(); foreach (var m in sim.blocks) if (m.rb != null && !m.anchor) start[m] = m.P;
             sim.WakeTarget(); sim.wave = w.wave;
             if (w.firstBlastT < 0) w.firstBlastT = sim.gameT;
             float t0 = sim.gameT; w.lastBlastT = t0; w.dud = false;
             // U-124 / U-126: the game's own rhythm and chain rule
-            var vol = new Volley(sim, n, i => wv[i].host.rb == null, i => { wv[i].fired = true; w.lastBlastT = sim.gameT; sim.Blast(wv[i].world); }, null);
+            var vol = new Volley(sim, n, i => wv[i][0].host.rb == null, i =>
+            {
+                var at = Vector3.zero; foreach (var c in wv[i]) { c.fired = true; at += c.world; }
+                w.lastBlastT = sim.gameT; sim.Blast(at / wv[i].Count, wv[i].Count);
+            }, null);
             float stableT = 0f; bool dudChecked = false;
             for (int guard = 0; guard < 60 * 40; guard++)
             {
-                Track(wv); Step1(); yield return null;
+                Track(all); Step1(); yield return null;
                 CheckTimber(w, vol);
                 if (!vol.Done || sim.gameT < vol.SettleAt) continue;
                 float t = sim.gameT - w.lastBlastT; int moving = sim.MovingCount();
