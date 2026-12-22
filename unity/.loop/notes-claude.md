@@ -2411,3 +2411,7 @@
 4. Shop: Piggy hiện $2.99 (Sandbox).
 5. Quà ngày: save mới → ô ngày 1 "+100", ngày 3 "+60 +1 Ball" khi đã mở Ball (L9+), claim ngày 3 cộng 60 xu + 1 Ball.
 - **Nhắn Gemini (handoff, phần nhìn):** nút phụ Play On (sprite/cỡ), icon ô ngày 3 (đang là xu, nên ghép xu + booster), popup nhận quà ngày 3 (số lớn chỉ "+60", nên thêm dòng "+1 Ball").
+
+## 2026-12-22 PREP (143, tiếp): U-157
+- **(2) xong (`Screens.cs` lưới gói xu):** bỏ `ShopBadge "Popular"` và viền/nút vàng ở gói idx 2 ($9.99); chỉ gói idx 5 giữ "Best Value" (đúng theo xu/$). Kiểm lượt build: compile, Shop → gói $9.99 thẻ thường, nút xanh, không nhãn.
+- **(1) chưa làm:** Khai duyệt nhưng mục này phải **đo trước** (bot thua ở 40 / 60 / 78 % + 3 TNT thì thắng bao nhiêu) rồi mới chọn (a) thêm TNT theo độ thiếu hay (b) thiếu > ~25 % thì TRY AGAIN là nút chính, ẩn gói tiền thật. Lượt build đo bằng BotBench, ghi report, rồi code theo số.
