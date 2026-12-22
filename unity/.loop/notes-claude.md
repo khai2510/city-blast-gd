@@ -2603,3 +2603,20 @@
 6. `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff cho Gemini: nói rõ đây là đổi vật lý chung (cú xô tip = xoay quanh bản lề, không tịnh tiến), A/B bằng `Sim.shoveMode`.
 - Lượt PREP sau: U-188 (L9 hai nửa), rồi U-200 tiếp (L41 WIP: sửa chú thích/pattern sau khi bỏ S1/S2, build web + JSON).
+
+## 2026-12-23 PREP (155): U-188 L9 Wedge Tower hai nửa (Khai 22/12 22h, ngoại lệ khoá L1–36)
+- Đầu lượt: STATE `commit_awaiting_verdict: c069d83b` (U-208 build của Claude) → KHÔNG gộp ws-unity; gộp `last_good_tag` `cg-good-20261223-035224-27824-6009` (xung đột QUEUE: U-200 giữ bản wt, U-199 lấy bản tag) → `6ddf9dff`.
+- Chọn U-188 (QUEUE: sau U-203, trước U-200; U-208 đã build chờ chấm).
+- **Đổi (`2a9207bd`):** `g7u.js` `g7uWedge` thêm `P.twin` (m): nửa sau = chính cái nêm xoay 180° quanh tâm bệ (ảnh đối xứng điểm: mọi x, z → −Lp − v), hai cạnh huyền song song cách 2.2 m = khe nhìn xuyên (vỏ lưng/phào lưng mỏng hơn khi twin). Bệ vuông Lp = L + g/√2 = 13.2 m, 3×3 trụ, `pw` 1.0 → 1.2. Ô lõi trên đường chéo (trước đây nửa ô thò ra sau cạnh huyền) → hộp 1/4 ô ở góc trong, để không có collider ẩn trong khe. Hai thân dính bệ (bg 141), mỗi mái rời một nhóm (141+1 = 142 nửa trước, `bgB` 145 nửa sau). Tỉ trọng lõi `g7uWgCore/Head` ×0.57 khi twin (tổng ≈ nêm cũ; giữ tên vật liệu vì `CityBackdrop.cs`/`Fx.cs` dò đúng tên). Tâm khối = tâm bệ (nêm cũ lệch về mũi → 1 TNT mũi hoặc nổ 2 nhà là đổ, U-141). Cả cảnh dời (+2, +2) để nửa sau nằm trong vòng 17.7 m. `levels.js` U9: lời giải 4 TNT trụ giữa x+ + 3 B + **2 A:z+ trụ giữa** (tháp rộng hơn rơi hụt nửa xa của A: A 71 %).
+- Web (Rapier): đứng yên 0; lời giải 94.3 %, spread 10 lượt TB 93.4 min 92.6; 1 TNT mũi 1 %, 2 TNT mũi 1 %, 3 TNT trụ giữa 1 %; 4 TNT trụ giữa x+ đổ cả tháp 73.8 % (A 100 %); 4 TNT trụ giữa z+ 71.6 %; chỉ nổ 2 nhà 15.6 % (cũ trên Unity 99.8 %); wrong 11.3 %. check.js 0 fail. m6gate exit 0. L09.json xuất lại (exporter tái tạo bản cũ đúng byte trước khi đổi — đã cmp).
+- **Lưu ý Khai:** Khai đang sửa L1–36 ở bản Unity riêng (cb-khai). L09.json ở đây đổi hẳn (239 khối, 518 bond); khi Khai chép JSON về ws-unity thì L09 của Khai sẽ đè/xung đột → báo Khai trong handoff/NEEDS_REVIEW.
+### Kế hoạch kiểm (lượt build)
+1. refresh_unity(force) + restart Play (level JSON cache). Console 0 lỗi. Không đổi C#.
+2. **Ảnh trước/sau cho Khai** (xong-khi của U-188): Plan mở màn L9 (Phone 1080×1920 và 1320×2868 quality iPhone), + 1 ảnh xoay q1/q2 cho thấy khe nhìn xuyên giữa hai nửa; ảnh "trước" lấy `uxtour`/`mac-shots` cũ của L9. Kiểm khe nhìn xuyên thật (không có mảng che: phào lưng, mái attic). Khung: toà + 2 nhà trong x 0.05–0.95, y 0.10–0.90 (cảnh dời +2,+2 và toà sâu hơn — CameraRig tự lấy khung, đo số).
+3. Đứng yên 10 s: 0 khối chết/rơi (tháp nặng gấp đôi trên bệ; nếu trụ/sàn bệ nứt → tăng `pierTnt` W hoặc hạ `TWIN_WG` 0.57 → 0.5 trong g7u.js, xuất lại).
+4. Lời giải (bot `plan` của JSON) 3 lượt: thắng đợt 1 (≥ 85 %). Nếu PhysX không đổ tháp với 4 TNT trụ giữa: ghi % và thử `W.shove` 2.5 → 3 (levels.js base) trước, không bớt cấu trúc.
+5. Mục tiêu U-188: **1 TNT ở chân mũi không còn thắng** (thử 1 TNT trụ mũi x+, 1 TNT trụ mũi z+, 1 TNT góc mũi), **chỉ nổ 2 nhà không thắng**, **Ball 1 cú vào mái vẫn phá rõ** (ảnh, % sau cú). Chơi mù 3 lượt (1 moi, 1 thuong, 1 gioi theo TESTER.md) ≥ 2/3 thắng — màn giới thiệu Ball phải dễ.
+6. Nếu U-208 (cú xô xoay, `Sim.shoveMode`) đã PASS và nằm trong bản: đo với mode mặc định; nếu chưa: đo cả hai mode cho chắc.
+7. `python3 -I unity/tools/m6gate.py` exit 0.
+- Handoff cho Gemini: L9 đổi kết cấu (hai nửa, khe 2.2 m), art giữ tên vật liệu nên skin như cũ; nhờ Gemini nhìn khe và nửa sau có đẹp/đủ cửa sổ (mặt -x/-z của nửa sau nay quay ra sau, bệ có cửa kính cả 4 mặt).
+- Lượt PREP sau: U-206 (L12 nhà kiểu chùa) hoặc U-200 tiếp (L41 WIP).
