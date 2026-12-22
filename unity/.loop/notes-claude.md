@@ -2553,3 +2553,21 @@
 5. `python3 -I unity/tools/m6gate.py` exit 0; m6phys `39:S` (toà mới): không SLIDE/WRONGSIDE.
 6. Báo Gemini: L39 cần 3 PA art (phiếu §3) + `2-ART.md`.
 - Lượt PREP sau: L38 (a)(b) trên bản v3 (khi 81671acf có kết quả), rồi L40 (cần U-99c thử trước).
+
+## 2026-12-23 PREP (152): sửa FAIL `test-20261223-0125` (81671acf: L38 v3 + U-216, chặn vì `38:S SLIDE`)
+- Không gộp gì: STATE `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261223-002712…` đã có trong wt. ws-unity bị trả về `cg-pre-20261223-010150` → mất lô build (86414b32 gộp PREP 149–150, 802ae727 L38 v3, 0ef4e7d4 report). wt vẫn giữ PREP 149–151; lượt này lấy lại phần v3.
+- **Đổi:**
+  1. `749157e6` [U-200]: `levels.js` U38 v3 (K pierTnt 3, ftnt 14, lời giải 4 + 3 + 3), `L38.json` xuất lại (cmp = byte của `802ae727`), metrics, `mac-shots/u200-L38v3/plan.jpg`, report build 01:05 + bảng m6gate.
+  2. `15d8c52e` [U-216]: **`m6phys.cs` S v2.** Gốc FAIL là thước đo sai: luật cũ "tâm thân trên dịch > 1.5 m trước khi nghiêng 10°" — toà cao đổ CỨNG quanh mép chân thì tâm đã dịch hc·sin10° + hx(1−cos10°): L38 T **5.11 m**, L37 4.93, L21 4.51, L29 4.32, L5 2.49 (tính từ JSON). Gemini đo L38 2.72 m < 5.11 → số đó không chứng minh trượt; L21/L29 "OK" cũ chỉ vì toà vụn ra (góc từng khối lên nhanh). Nay: **chân** = khối thân trên có đáy trong max(1.5, 10 % chiều cao thân trên) từ đỉnh tầng trệt (L38: sàn + đốt 1, 5 khối, hf 3.7 m); slide = dịch ngang tâm chân − hf·sin(t) − hxF(1−cos t) (t = góc chân). SLIDE khi slide > 1.5 m lúc thân trên tới 10° (hoặc không tới 10° mà slideMax > 1.5). In thêm `footSlideAt10 footSlideMax foot hf comAt10 rigidAt10`. Bỏ `QueuePlayerLoopUpdate` (Gemini: gây lỗi "PlayerLoop gọi lồng"; chỉ `runInBackground` là chạy). TESTER §7 ghi cách đọc mới.
+- L39 ftip đã là "Topple the tallest block first." (5 từ) từ PREP 151 (góp ý §5.4 của report đã xong). ftip L37/L38/L39 = 6/6/5 từ. m6gate exit 0.
+### Kế hoạch kiểm (lượt build) — làm theo thứ tự
+1. refresh_unity(force) → `L39.json.meta` (git add); restart Play (level cache). Console sạch. Map: L38, L39 mở được.
+2. **m6phys v2** (backup save trước): jobs `5:S 21:S 29:S 37:S 38:S 39:S`. Kỳ vọng L38: `rigidAt10` ≈ 5.1, `comAt10` cỡ 2.7–6, `footSlideAt10` < 1.5 → OK(tipped). Console phải 0 lỗi (không còn PlayerLoop). Ghi bảng cũ/mới vào report.
+   - **Nếu L38 `footSlideAt10` > 1.5 (chân trượt thật khỏi đầu khung thép):** sửa kết cấu trong lượt: `g7uBraced` thêm `P.np` = 2 trụ bê tông ở hai góc x+ (z ±(hz − pw/2)), mỗi trụ hp theo `ptnt`; lời giải đổi 2 + 2 trụ; xuất lại L38, chạy lại 38:S + lời giải 3 lượt (luật 10–3–1).
+   - Nếu L5/L37 SLIDE theo đo mới: chỉ ghi (L5 khoá, L37 sửa ở PREP sau cùng lỗ "1 TNT đỉnh").
+3. L38 v3 (đã đo ở build 01:05, không đổi vật lý ngoài v3): chỉ 1 lượt lời giải 4 + 3 + 3 xác nhận còn thắng đợt 1; khung Plan như cũ.
+4. L37 (tường trang trí tầng trệt, PREP 151): ảnh Plan + 1–2 lượt lời giải. L39: theo kế hoạch PREP 151 (đứng yên, lời giải ≥ 9/10, khung, mù 10 lượt 3 vai đích ≥ 8/10).
+5. Bảng S/T L1–36 (xong-khi của U-216): `1:S … 36:S`, `1:T … 36:T` → report, không sửa màn.
+6. `python3 -I unity/tools/m6gate.py --md …` exit 0.
+- Handoff cho Gemini phải nói rõ: thước đo S đã đổi (lý do + số rigidAt10) để bên chấm không đọc theo luật cũ.
+- Lượt PREP sau: L38 (a) chồng TNT xô tháp ở mặt thép (đề xuất thép sang mặt z), L37 lỗ "1 TNT ở 5/6 cao", rồi L40.
