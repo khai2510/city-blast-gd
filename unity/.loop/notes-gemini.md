@@ -7,6 +7,27 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-23 03:18 (`wt-gemini`, chuẩn bị **`U-199` Bước 1 — Mockup HUD 4 Booster quanh nút BLAST & Popup Trước Màn Pre-Level Boosters**, `0` đổi code/asset runtime, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`, `0` Unity MCP)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: cd466982` (Claude đang chấm lượt build `U-204`/`U-201`/`U-200` của Gemini), `last_good_tag: cg-good-20261223-015648-27824-21956` (`03708809`, đã là tổ tiên của `wt-gemini`). KHÔNG merge `ws-unity` khi đang có commit chờ chấm.
+- Chỉ tạo tệp mới thuần mockup & báo cáo nghiên cứu cho `U-199` Bước 1 (`ready` trong QUEUE), không đụng bất kỳ tệp `.cs` hay `Assets/` nào → `0` xung đột khi `cd466982` PASS và gộp `wt-gemini`.
+
+## 2. Chi tiết đã chuẩn bị cho `U-199` Bước 1
+- **3 bảng ảnh công khai ẩn danh (`unity/mac-shots/u199-demo/`, `290–598 KB ≤ 1 MB`, `0` tên/ảnh đối thủ, đã kiểm mắt 100 % sạch dấu tiếng Việt & `0` đè chữ):**
+  1. `01-hud-4boosters-states.jpg` (`598 KB`): đối chiếu HUD hiện tại (`L33` dock rộng 76 % W → 3 nút chồng lên `69 % H`) vs **PA-A (khuyên dùng)** trên `L14 Hard` (2 mở + 2 khoá vàng `Lv.19`/`Lv.31`) & `L33` (đủ 4 nút & 4 trạng thái live, hạ chiều cao booster xuống `76.8 % H`, `0` che 2 nhà xanh) vs **PA-B** (`TNT` thẻ vuông góc trên-trái dưới thanh `%`).
+  2. `02-prelevel-popup-boosters.jpg` (`427 KB`): giữ nguyên khung Mẫu D v2 (`U-128`), tách riêng **Pre-Level Boosters** trong khay `Select Boosters:` — **PA1 (2 ô sẵn có, khuyên dùng: `+3 TNT` & `Auto Shield`)** trên `L20 Boss` & `L14 Hard` vs **PA2 (3 ô mở rộng)**. Đã chọn hiện đủ cả `✓` xanh lẫn số tồn (khắc phục UX vòng 8).
+  3. `03-closeup-200pct-and-anatomy.jpg` (`290 KB`): Zoom `200 %` bộ 4 nút tròn booster (`+3 TNT`, `Safety Net`, `Wrecking Ball`, `Sky Strike` dùng icon `v2/v3` mới nhất + viền men vàng đồ chơi mềm đồng bộ `U-128`), đủ 5 trạng thái (`Owned`/`Active -1`/`Watch Ad ▶ +1`/`Buy +`/`Golden Lock Lv.N`), và bảng số đo `1320×2868` (`66 pt ≥ 44 pt HIG`).
+- **Ảnh đối chiếu trực tiếp với Đối thủ A (gitignore nội bộ, KHÔNG commit):** `.wt/gemini/unity/.loop/run/u199-compare/compare-u199-vs-competitorA.jpg` (`732 KB`).
+- **Báo cáo ẩn danh công khai (`0` tên/URL đối thủ):** `unity/.loop/reports/research-20261223-u199-boosters.md` kèm 3 câu hỏi chốt nhanh cho Khai (PA-A vs PA-B, PA1 vs PA2, nút thứ 4 `+3 TNT` chờ Claude khớp logic/giá).
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `read_console` (`0` lỗi, `0` `.meta` mới vì không sửa `Assets/`).
+2. **Chép ảnh đối chiếu gitignore sang thư mục chính:** chép `.wt/gemini/unity/.loop/run/u199-compare/` → `/Users/khaile/cb-unity/unity/.loop/run/u199-compare/` để Khai mở xem trực tiếp cạnh Đối thủ A.
+3. **Cập nhật hồ sơ duyệt cho Khai:** cập nhật `U-199` trong `QUEUE.md` (ghi rõ Gemini xong phần mockup Bước 1, chờ Claude đề xuất danh sách/giá & Khai chọn PA-A/PA-B + PA1/PA2), ghi 1 dòng gọn vào `NEEDS_REVIEW.md` kèm đường dẫn 3 ảnh công khai + `run/u199-compare/compare-u199-vs-competitorA.jpg`.
+
+---
+
 # notes-gemini — bổ sung PREP 2026-12-23 02:12 (`wt-gemini`, nâng trọn gói lên **`3/3` mã U = trần 3**: `U-200` + `U-204` + **`U-201(b)`** UX vòng 10 số `"+N%"` bay lên thanh `%` & `notchGlow` tròn mềm trong `Hud.cs`; Roslyn `SCRIPTS TYPECHECK OK` `0` lỗi/`0` warning, `gate0.py all = 32/32 ĐẠT`, `0` `.meta` mới, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## Bổ sung thứ 3 (`U-201(b)` — phần nhìn `Hud.cs`, `0` đổi gameplay/logic)
