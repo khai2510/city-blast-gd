@@ -71,7 +71,7 @@ namespace CityBlast
         readonly Dictionary<string, UnityEngine.UI.Image> chipGlow = new Dictionary<string, UnityEngine.UI.Image>();
         readonly HashSet<string> chipLive = new HashSet<string>();
         float flashV, targetPct = Config.PASS;
-        float meterTargetPct, meterShownPct;
+        float meterTargetPct, meterShownPct, meterBumpT = -9f;
         bool meterWasPast, blastVisibleVisual, blastArmedVisual, blastPopActive;
         Game activeGame;
         CanvasGroup cg;
@@ -632,9 +632,18 @@ namespace CityBlast
             if (meter == null) return;
             // Always keep progress bar visible in gameplay (matching Demo v2!)
             meter.gameObject.SetActive(true);
+            float prevTarget = meterTargetPct;
             meterTargetPct = Mathf.Clamp01(pct);
-            if (Mathf.Abs(meterTargetPct - meterShownPct) < 0.002f) meterShownPct = meterTargetPct;
+            bool boosterJump = activeGame != null && activeGame.phase == Game.Phase.Booster && (meterTargetPct - prevTarget) >= 0.005f;
+            if (boosterJump || Mathf.Abs(meterTargetPct - meterShownPct) < 0.002f)
+                meterShownPct = meterTargetPct;
             ApplyMeterVisual(meterShownPct);
+            // U-201: instant tactile % readout pop when a booster strikes and shifts destruction %
+            if (boosterJump && !Save.D.rm && meterPct != null && Time.unscaledTime - meterBumpT >= 0.24f)
+            {
+                meterBumpT = Time.unscaledTime;
+                UI.Bump(meterPct.rectTransform, 1.24f, 0.22f);
+            }
         }
 
         void ApplyMeterVisual(float pct)
@@ -1138,19 +1147,19 @@ namespace CityBlast
             if (captionT != null) UI.Run(CaptionRun(s));
         }
 
-        // U-171(3): wait 0.15 s after booster hit so the impact point stays clear, then show for 0.60 s in the sky band under 85%
+        // U-171(3) / U-201: appear right on booster impact (0.02 s) in the clear sky band under 85% so players see "SMASH!" / "STRIKE!" immediately
         IEnumerator BoostCaptionRun(string s)
         {
             var ct = boostCaptionT;
             if (ct == null) yield break;
             ct.text = "";
-            yield return new WaitForSecondsRealtime(0.15f);
+            yield return new WaitForSecondsRealtime(0.02f);
             if (ct == null) yield break;
             ct.text = s; ct.color = C.Timber;
-            yield return UI.Tween(0.60f, x =>
+            yield return UI.Tween(0.68f, x =>
             {
                 if (ct == null) return;
-                float p = UI.PopIn(Mathf.Min(1f, x / 0.22f));
+                float p = UI.PopIn(Mathf.Min(1f, x / 0.20f)) * 1.08f;
                 ct.transform.localScale = Vector3.one * p;
                 ct.transform.localRotation = Quaternion.Euler(0, 0, Save.D.rm ? 0f : -2.2f * (1f - x));
                 ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, x < 0.72f ? 1f : 1f - (x - 0.72f) / 0.28f);
