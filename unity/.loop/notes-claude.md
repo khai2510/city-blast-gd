@@ -2390,3 +2390,9 @@
 4. TESTER.md: sửa kết cấu → **3 lượt chơi mù** (moi/thuong/gioi). Đích U-98: mù 30–50 % (≈1/3 trong 3 lượt OK), giỏi ≥ thường ≥ mới, không lỗi che/chạm.
 5. Nếu quá khó (0/3 và không ai tìm ra trụ gạch x+): hạ `k` 2 → 1.6 trong `levels.js` (T.hard.k), build lại theo lệnh notes cũ, xuất `L08.json`. Nếu vẫn dễ (3/3 thắng đợt 1): thêm `hard` cho mặt sân tháp góc C/D. Quá 2 thử không đạt → trả bản cũ (`git show 46200f7f^:…/L08.json`), ghi đề xuất.
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u8h.html 8`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u8h.html 8`; `EXPORT_OUT=/tmp/exp8h … node unity/tools/export-levels.js /tmp/game-u8h.html 8`; probe kịch bản `/tmp/p143/sc.js` qua `/tmp/cbprobe25/probe.js`.
+
+### U-188 (L9) — chỉ dò web ở PREP 143, không sửa
+- Web (`/tmp/p143/sc9.js`): lời giải 94.2 %; 1 TNT mũi nêm (x+ / z+) 0.8 %, 2 TNT 0.8 %, 1–2 TNT trụ giữa 0.8 %, 4 TNT trụ giữa 72.6 %; chỉ 8 TNT vào 2 nhà 14.7 % (tháp W 0 % đổ). Trụ nêm 798 hp (≈ 4 TNT).
+  → Trên web nêm **không** mong manh. Báo cáo người chơi (1 TNT chân mũi → 100 %, chỉ nổ 2 nhà → 99.8 %) là chuyện **vật lý Unity**: lượt build cần dò trên Unity trước khi sửa màn
+  (đứng yên lâu hơn 8 s có tự nghiêng không? 1 TNT mũi: trụ nào chết, có phải luật tip `n 1` của nhóm W bắn do trụ chết vì va chạm/crush chứ không phải TNT? bond thân/vương miện có gãy dây chuyền?).
+  Dò ra nguyên nhân rồi mới chọn: tăng hp trụ mũi (thẻ `hpK` như U-98) hay sửa luật/kết cấu.
