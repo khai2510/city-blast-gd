@@ -55,7 +55,8 @@ namespace CityBlast
         Texture2D blobTex;
         Material matBase, matSkyBand, matHorizonMeadow, matSandPad, matRoad, matSidewalk, matAtlas, matBlob;
         Material matBackdropVC, matHouseWin;
-        Material matNetMesh, matNetPost, matNetCap, matNetBar, matKeepZone;
+        Material matNetMesh, matNetPost, matNetCap, matNetBar, matKeepZone, matKeepDome;
+        Mesh keepDomeMesh;
         Texture2D netMeshTex;
         Shader windowGlassShader;
         // U-105: Exact pre-U-117a neighborhood & spectator RGB palettes baked into vertex colors (1 shared Material instead of 31!)
@@ -132,8 +133,34 @@ namespace CityBlast
         {
             public readonly List<Member> members = new List<Member>();
             public Vector3 homeRoof;
-            public float cx, cz, hx, hz;
+            public float cx, cz, hx, hz, topY;
         }
+        // U-187: translucent glowing cyan protective dome per blue building (0 colliders, 1 shared mesh + 1 shared material)
+        class KeepDomeSlot
+        {
+            public GameObject go;
+            public MeshRenderer mr;
+            public MaterialPropertyBlock mpb;
+            public float cx, cz, rx, ry, rz;
+            public float open, activeK, flashBoost, lastHitTime;
+            public readonly Vector4[] imp = new Vector4[]
+            {
+                new Vector4(0f, 1f, 0f, -1f),
+                new Vector4(0f, 1f, 0f, -1f),
+                new Vector4(0f, 1f, 0f, -1f),
+                new Vector4(0f, 1f, 0f, -1f)
+            };
+            public int impNext;
+        }
+        static readonly int PropDomeOpen = Shader.PropertyToID("_Open");
+        static readonly int PropDomeActiveK = Shader.PropertyToID("_ActiveK");
+        static readonly int PropDomeFlash = Shader.PropertyToID("_FlashBoost");
+        static readonly int PropDomeRM = Shader.PropertyToID("_ReduceMotion");
+        static readonly int PropDomeImp0 = Shader.PropertyToID("_Imp0");
+        static readonly int PropDomeImp1 = Shader.PropertyToID("_Imp1");
+        static readonly int PropDomeImp2 = Shader.PropertyToID("_Imp2");
+        static readonly int PropDomeImp3 = Shader.PropertyToID("_Imp3");
+        readonly List<KeepDomeSlot> keepDomes = new List<KeepDomeSlot>();
         readonly List<KeepZoneGroup> keepZones = new List<KeepZoneGroup>();
         GameObject keepZoneGo;
         Mesh keepZoneMesh;
@@ -160,6 +187,8 @@ namespace CityBlast
         public int LastWindowPaneCount { get; private set; }
         public int LastWindowBlockCount { get; private set; }
         public int LastSafetyNetCount { get; private set; }
+        public int ActiveKeepDomeCount { get; private set; }
+        public int DomeRippleCount { get; private set; }
         public int LastKeepZoneCount { get; private set; }
         public bool KeepZoneVisible { get { return keepZoneGo != null && keepZoneGo.activeSelf; } }
         public int LastTier1Count { get; private set; }
@@ -253,6 +282,10 @@ namespace CityBlast
             netMeshTex = BuildSafetyNetTex();
             matNetMesh = new Material(Shader.Find("Sprites/Default")) { mainTexture = netMeshTex, color = Color.white, renderQueue = 3020 };
             matKeepZone = new Material(Shader.Find("Sprites/Default")) { mainTexture = Texture2D.whiteTexture, color = Color.white, renderQueue = 2990 };
+            var domeSh = Shader.Find("CityBlast/KeepShieldDome");
+            if (domeSh != null) matKeepDome = new Material(domeSh);
+            else matKeepDome = new Material(Shader.Find("Sprites/Default")) { mainTexture = Texture2D.whiteTexture, color = new Color(0.28f, 0.90f, 1f, 0.34f), renderQueue = 3005 };
+            keepDomeMesh = BuildKeepDomeMesh();
 
             // Refresh Lawn tiling slightly so wildflowers look lush and crisp at phone scale
             var lawnTr = transform.Find("Lawn");
@@ -374,38 +407,37 @@ namespace CityBlast
                 SyncStructuralDamage(activeSim);
                 SyncSafetyNetVisuals(activeSim);
                 SyncKeepZoneVisuals();
+                SyncKeepDomeVisuals(activeSim);
                 SyncLevelDecorVisibility();
             }
-            else if (keepZoneGo != null && keepZoneGo.activeSelf)
+            else
             {
-                keepZoneGo.SetActive(false);
+                if (keepZoneGo != null && keepZoneGo.activeSelf) keepZoneGo.SetActive(false);
+                HideKeepDomesImmediate();
             }
         }
 
         public void RebuildSafetyNetVisuals(Sim sim)
         {
-            if (sim == null || matNetPost == null || matNetMesh == null) return;
+            // U-187: old 2.4 m orange fence visuals are retired in favor of the protective dome around each blue building.
+            if (sim == null) return;
             var tr = sim.transform;
             int cc = tr.childCount;
-            LastSafetyNetCount = 0;
             for (int i = 0; i < cc; i++)
             {
                 var ch = tr.GetChild(i);
                 if (ch == null || ch.name != "net") continue;
                 var oldVis = ch.Find("net_vis");
                 if (oldVis != null) DestroyImmediate(oldVis.gameObject);
-                var bc = ch.GetComponent<BoxCollider>();
-                if (bc == null) continue;
-                BuildSafetyNetVisual(ch, bc.size);
-                LastSafetyNetCount++;
             }
             lastSimChildCount = cc;
             lastSimTail = cc > 0 ? tr.GetChild(cc - 1) : null;
+            LastSafetyNetCount = ActiveKeepDomeCount;
         }
 
         void SyncSafetyNetVisuals(Sim sim)
         {
-            if (matNetPost == null || matNetMesh == null) return;
+            if (sim == null) return;
             var tr = sim.transform;
             int cc = tr.childCount;
             Transform tail = cc > 0 ? tr.GetChild(cc - 1) : null;
@@ -416,12 +448,10 @@ namespace CityBlast
             {
                 var ch = tr.GetChild(i);
                 if (ch == null || ch.name != "net") continue;
-                if (ch.Find("net_vis") != null) continue;
-                var bc = ch.GetComponent<BoxCollider>();
-                if (bc == null) continue;
-                BuildSafetyNetVisual(ch, bc.size);
-                LastSafetyNetCount++;
+                var oldVis = ch.Find("net_vis");
+                if (oldVis != null) Destroy(oldVis.gameObject);
             }
+            LastSafetyNetCount = ActiveKeepDomeCount;
         }
 
         void BuildSafetyNetVisual(Transform netTr, Vector3 size)
@@ -640,6 +670,29 @@ namespace CityBlast
             LastKeepZoneCount = 0;
             if (keepZoneGo != null) { Destroy(keepZoneGo); keepZoneGo = null; }
             if (keepZoneMesh != null) { Destroy(keepZoneMesh); keepZoneMesh = null; }
+            ClearKeepDomeVisuals();
+        }
+
+        void ClearKeepDomeVisuals()
+        {
+            for (int i = 0; i < keepDomes.Count; i++)
+                if (keepDomes[i].go != null) Destroy(keepDomes[i].go);
+            keepDomes.Clear();
+            ActiveKeepDomeCount = 0;
+            DomeRippleCount = 0;
+            LastSafetyNetCount = 0;
+        }
+
+        void HideKeepDomesImmediate()
+        {
+            for (int i = 0; i < keepDomes.Count; i++)
+            {
+                var d = keepDomes[i];
+                d.open = 0f; d.activeK = 0f; d.flashBoost = 0f;
+                if (d.go != null && d.go.activeSelf) d.go.SetActive(false);
+            }
+            ActiveKeepDomeCount = 0;
+            LastSafetyNetCount = 0;
         }
 
         static int KeepRoot(int[] p, int i) { while (p[i] != i) { p[i] = p[p[i]]; i = p[i]; } return i; }
@@ -704,6 +757,7 @@ namespace CityBlast
                 g.cz = 0.5f * (minZ + maxZ);
                 g.hx = Mathf.Max(0.5f, 0.5f * (maxX - minX));
                 g.hz = Mathf.Max(0.5f, 0.5f * (maxZ - minZ));
+                g.topY = Mathf.Max(2.2f, topY);
                 g.homeRoof = new Vector3(cSum.x, topY + 1.05f, cSum.z);
 
                 AppendKeepZoneHalo(verts, cols, uvs, tris, g.cx, g.cz, g.hx, g.hz);
@@ -726,6 +780,220 @@ namespace CityBlast
             mr.receiveShadows = false;
             keepZoneGo.SetActive(false);
             LastKeepZoneCount = keepZones.Count;
+            BuildKeepDomeVisuals();
+        }
+
+        static Mesh BuildKeepDomeMesh()
+        {
+            const int SEG_U = 32;
+            const int SEG_V = 14;
+            const float POW_XZ = 0.72f;
+            const float POW_Y = 0.74f;
+            int ringVerts = SEG_U + 1;
+            var verts = new Vector3[ringVerts * (SEG_V + 1)];
+            var norms = new Vector3[verts.Length];
+            var uvs = new Vector2[verts.Length];
+            var tris = new int[SEG_U * SEG_V * 6];
+
+            for (int iv = 0; iv <= SEG_V; iv++)
+            {
+                float vf = (float)iv / SEG_V;
+                float elev = vf * Mathf.PI * 0.5f;
+                float rVert = Mathf.Pow(Mathf.Max(0f, Mathf.Cos(elev)), POW_Y);
+                float y = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(elev)), POW_Y);
+                for (int iu = 0; iu <= SEG_U; iu++)
+                {
+                    float uf = (float)iu / SEG_U;
+                    float ang = uf * Mathf.PI * 2f;
+                    float ca = Mathf.Cos(ang), sa = Mathf.Sin(ang);
+                    float sx = Mathf.Sign(ca) * Mathf.Pow(Mathf.Abs(ca), POW_XZ);
+                    float sz = Mathf.Sign(sa) * Mathf.Pow(Mathf.Abs(sa), POW_XZ);
+                    int idx = iv * ringVerts + iu;
+                    Vector3 p = new Vector3(sx * rVert, y, sz * rVert);
+                    verts[idx] = p;
+                    // Smooth outward dome normal (pole points straight up)
+                    Vector3 n = iv == SEG_V ? Vector3.up : new Vector3(ca * Mathf.Cos(elev), Mathf.Sin(elev) + 0.08f, sa * Mathf.Cos(elev)).normalized;
+                    norms[idx] = n;
+                    uvs[idx] = new Vector2(uf, vf);
+                }
+            }
+            int ti = 0;
+            for (int iv = 0; iv < SEG_V; iv++)
+            {
+                for (int iu = 0; iu < SEG_U; iu++)
+                {
+                    int a = iv * ringVerts + iu;
+                    int b = a + 1;
+                    int c = a + ringVerts;
+                    int d = c + 1;
+                    tris[ti++] = a; tris[ti++] = c; tris[ti++] = b;
+                    tris[ti++] = b; tris[ti++] = c; tris[ti++] = d;
+                }
+            }
+            var mesh = new Mesh { name = "KeepShieldDomeMesh" };
+            mesh.vertices = verts;
+            mesh.normals = norms;
+            mesh.uv = uvs;
+            mesh.triangles = tris;
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        void BuildKeepDomeVisuals()
+        {
+            ClearKeepDomeVisuals();
+            if (keepDomeMesh == null || matKeepDome == null || keepZones.Count == 0) return;
+            for (int i = 0; i < keepZones.Count; i++)
+            {
+                var g = keepZones[i];
+                // Compact superellipsoid dome hugging each blue building (encloses roof corners with ~0.5 m margin, never covers nearby TNT/target legs)
+                float rx = g.hx * 1.36f + 0.85f;
+                float rz = g.hz * 1.36f + 0.85f;
+                float ry = Mathf.Max(g.topY * 1.24f + 1.35f, Mathf.Max(rx, rz) * 0.78f);
+
+                var go = new GameObject("KeepShieldDome_" + i);
+                go.transform.SetParent(transform, false);
+                go.transform.position = new Vector3(g.cx, 0.02f, g.cz);
+                go.transform.localScale = new Vector3(rx, ry, rz);
+                go.AddComponent<MeshFilter>().sharedMesh = keepDomeMesh;
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = matKeepDome;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+                go.SetActive(false);
+
+                keepDomes.Add(new KeepDomeSlot
+                {
+                    go = go, mr = mr, mpb = new MaterialPropertyBlock(),
+                    cx = g.cx, cz = g.cz, rx = rx, ry = ry, rz = rz,
+                    lastHitTime = -9f
+                });
+            }
+        }
+
+        void TriggerDomeImpact(KeepDomeSlot d, Vector3 worldPos, float now)
+        {
+            if (now - d.lastHitTime < 0.085f) return;
+            d.lastHitTime = now;
+            Vector3 dir = new Vector3(
+                (worldPos.x - d.cx) / Mathf.Max(0.5f, d.rx),
+                Mathf.Max(0.05f, worldPos.y / Mathf.Max(0.5f, d.ry)),
+                (worldPos.z - d.cz) / Mathf.Max(0.5f, d.rz)
+            ).normalized;
+            d.imp[d.impNext] = new Vector4(dir.x, dir.y, dir.z, 0f);
+            d.impNext = (d.impNext + 1) & 3;
+            d.flashBoost = Mathf.Min(1f, d.flashBoost + 0.55f);
+            DomeRippleCount++;
+        }
+
+        void SyncKeepDomeVisuals(Sim sim)
+        {
+            if (keepDomes.Count == 0 || sim == null)
+            {
+                ActiveKeepDomeCount = 0;
+                LastSafetyNetCount = 0;
+                return;
+            }
+            if (activeGame == null) activeGame = sim.GetComponent<Game>();
+            bool inPlan = activeGame != null && activeGame.phase == Game.Phase.Plan;
+            bool wantArmed = inPlan && Hud.I != null && Hud.I.NetArmedVisual;
+            bool wantShield = sim.KeepShield;
+            bool wantOn = (wantArmed || wantShield) && sim.keepCount > 0;
+            bool rm = Save.D != null && Save.D.rm;
+            float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
+            float openSpeed = rm ? 16f : (wantOn ? 3.8f : 4.2f);
+            float now = Time.unscaledTime;
+
+            int activeCnt = 0;
+            for (int i = 0; i < keepDomes.Count; i++)
+            {
+                var d = keepDomes[i];
+                if (d.go == null || d.mr == null) continue;
+                d.open = Mathf.MoveTowards(d.open, wantOn ? 1f : 0f, openSpeed * dt);
+                d.activeK = Mathf.MoveTowards(d.activeK, wantShield ? 1f : 0f, 5f * dt);
+                d.flashBoost = Mathf.MoveTowards(d.flashBoost, 0f, 2.2f * dt);
+
+                bool vis = d.open > 0.005f;
+                if (d.go.activeSelf != vis) d.go.SetActive(vis);
+                if (!vis)
+                {
+                    for (int k = 0; k < 4; k++) d.imp[k].w = -1f;
+                    continue;
+                }
+                activeCnt++;
+
+                // Advance active ripple waves
+                for (int k = 0; k < 4; k++)
+                {
+                    if (d.imp[k].w >= 0f)
+                    {
+                        d.imp[k].w += dt;
+                        if (d.imp[k].w > 0.70f) d.imp[k].w = -1f;
+                    }
+                }
+
+                // Purely visual impact detection when shield is live during collapse (0 physics/colliders)
+                if (wantShield && !rm)
+                {
+                    float invRx = 1f / Mathf.Max(0.5f, d.rx);
+                    float invRy = 1f / Mathf.Max(0.5f, d.ry);
+                    float invRz = 1f / Mathf.Max(0.5f, d.rz);
+                    if (now - d.lastHitTime >= 0.085f)
+                    {
+                        var blocks = sim.blocks;
+                        for (int bi = 0; bi < blocks.Count; bi++)
+                        {
+                            var m = blocks[bi];
+                            if (m == null || m.keep || m.anchor || m.prop || m.dead || m.rb == null) continue;
+                            if (m.rb.linearVelocity.sqrMagnitude < 3.5f) continue;
+                            Vector3 p = m.P;
+                            float nx = (p.x - d.cx) * invRx;
+                            if (nx > 1.28f || nx < -1.28f) continue;
+                            float nz = (p.z - d.cz) * invRz;
+                            if (nz > 1.28f || nz < -1.28f) continue;
+                            float ny = Mathf.Max(0f, p.y) * invRy;
+                            if (nx * nx + ny * ny + nz * nz <= 1.38f)
+                            {
+                                TriggerDomeImpact(d, p, now);
+                                break;
+                            }
+                        }
+                    }
+                    if (now - d.lastHitTime >= 0.085f && sim.frags != null)
+                    {
+                        var frags = sim.frags;
+                        for (int fi = 0; fi < frags.Count; fi++)
+                        {
+                            var fr = frags[fi];
+                            if (fr == null || fr.rb == null) continue;
+                            if (fr.rb.linearVelocity.sqrMagnitude < 5.0f) continue;
+                            Vector3 p = fr.rb.position;
+                            float nx = (p.x - d.cx) * invRx;
+                            if (nx > 1.24f || nx < -1.24f) continue;
+                            float nz = (p.z - d.cz) * invRz;
+                            if (nz > 1.24f || nz < -1.24f) continue;
+                            float ny = Mathf.Max(0f, p.y) * invRy;
+                            if (nx * nx + ny * ny + nz * nz <= 1.32f)
+                            {
+                                TriggerDomeImpact(d, p, now);
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                d.mpb.SetFloat(PropDomeOpen, d.open);
+                d.mpb.SetFloat(PropDomeActiveK, d.activeK);
+                d.mpb.SetFloat(PropDomeFlash, d.flashBoost);
+                d.mpb.SetFloat(PropDomeRM, rm ? 1f : 0f);
+                d.mpb.SetVector(PropDomeImp0, d.imp[0]);
+                d.mpb.SetVector(PropDomeImp1, d.imp[1]);
+                d.mpb.SetVector(PropDomeImp2, d.imp[2]);
+                d.mpb.SetVector(PropDomeImp3, d.imp[3]);
+                d.mr.SetPropertyBlock(d.mpb);
+            }
+            ActiveKeepDomeCount = activeCnt;
+            LastSafetyNetCount = activeCnt;
         }
 
         static void AppendKeepZoneHalo(List<Vector3> verts, List<Color32> cols, List<Vector2> uvs, List<int> tris,
@@ -1096,6 +1364,8 @@ namespace CityBlast
             if (matNetCap != null) { Destroy(matNetCap); matNetCap = null; }
             if (matNetBar != null) { Destroy(matNetBar); matNetBar = null; }
             if (matKeepZone != null) { Destroy(matKeepZone); matKeepZone = null; }
+            if (matKeepDome != null) { Destroy(matKeepDome); matKeepDome = null; }
+            if (keepDomeMesh != null) { Destroy(keepDomeMesh); keepDomeMesh = null; }
             if (netMeshTex != null) { Destroy(netMeshTex); netMeshTex = null; }
         }
 

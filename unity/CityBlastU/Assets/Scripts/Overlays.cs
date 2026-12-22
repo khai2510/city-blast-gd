@@ -2092,7 +2092,8 @@ namespace CityBlast
 
             var linePill = UI.Img("lineBox", card.transform, "ui-pill-ice");
             linePill.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
-            var line = UI.Txt("l", linePill.transform, b.line, 15, C.Ink, true, TextAnchor.MiddleCenter);
+            string bLine = b.key == "net" ? "Shields the blue building." : b.line;
+            var line = UI.Txt("l", linePill.transform, bLine, 15, C.Ink, true, TextAnchor.MiddleCenter);
             line.font = UI.bodyBold;
             UI.Stretch(line.rectTransform, 12f, 4f, 12f, 4f);
 
@@ -2175,11 +2176,12 @@ namespace CityBlast
             UI.Place(x3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(56, 0), new Vector2(80, 50));
 
             // U-144(7): 1-line booster utility description directly below the icon in Get More popup
-            if (!string.IsNullOrEmpty(b.line))
+            string bDesc = b.key == "net" ? "Shields the blue building." : b.line;
+            if (!string.IsNullOrEmpty(bDesc))
             {
                 var descPill = UI.Img("descPill", card.transform, "ui-pill-ice");
                 descPill.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
-                var descT = UI.Txt("t", descPill.transform, b.line, 13, C.Ink, true, TextAnchor.MiddleCenter);
+                var descT = UI.Txt("t", descPill.transform, bDesc, 13, C.Ink, true, TextAnchor.MiddleCenter);
                 descT.font = UI.bodyBold;
                 descT.resizeTextForBestFit = true; descT.resizeTextMinSize = 11; descT.resizeTextMaxSize = 13;
                 UI.Stretch(descT.rectTransform, 10f, 2f, 10f, 2f);
