@@ -324,3 +324,6 @@ Ngày,Level,Build,Người thử,Lần thử thứ,Kết quả,Điểm %,TNT đ�
 2026-12-22,L37 (Office Row),b09c5fa2 (U-200 mù),Gemini-gioi,1,WIN,100.0,6,1,12.2,0.0,"W1 q1 6 TNT","Xoay q1 (+90°) thấy rõ 4 cột bê tông T: chồng 3×+3× hai cột phía dãy kéo T đổ domino trọn dãy O1-O3 ngay Đ1 đạt 100.0%, dư 18/24 TNT"
 2026-12-22,L37 (Office Row),b09c5fa2 (U-200 mù),Gemini-gioi,2,WIN,99.8,24,2,18.6,0.0,"W1 q0 6 TNT; W2 q0 18 TNT","Góc q0 cột trong sau của T bị O1 che một phần nên Đ1 lệch hướng đổ; Đ2 dọn sạch đạt 99.8%"
 2026-12-22,L37 (Office Row),b09c5fa2 (U-200 mù),Gemini-gioi,3,WIN,99.8,24,2,14.3,0.0,"W1 q3 3 TNT; W2 q3 21 TNT","Xoay q3 (-90°) góc sau khuất 1 cột trong (Đ1 chỉ đặt 3 TNT); Đ2 dọn sạch đạt 99.8%"
+2026-12-23,L11 (Clock Spire),09aea252 (U-205 mù),Gemini-moi,1,WIN,91.0,14,2,13.0,0.0,"W1 q0 12 TNT; W2 q0 2 TNT","U-205 kiểm màu mới: không xoay (q0), rải mặt trước 2 đợt thắng gọn ~91%, dư 8/22 TNT, 0 đổi vật lý"
+2026-12-23,L11 (Clock Spire),09aea252 (U-205 mù),Gemini-thuong,1,WIN,100.0,19,2,15.0,0.0,"W1 q0 12 TNT; W2 q0 7 TNT","U-205 kiểm màu mới: nhắm chân tháp đá xám xanh + 2 nhà phụ, Đ2 dọn sạch 100%, dư 3/22 TNT"
+2026-12-23,L11 (Clock Spire),09aea252 (U-205 mù),Gemini-gioi,1,WIN,100.0,22,2,13.0,0.0,"W1 q1 9 TNT; W2 q1 13 TNT","U-205 kiểm màu mới: xoay q1 (+90°) nhìn rõ chân tháp đá xám xanh & 3 nhà màu vàng/rêu/cát, 2 đợt đạt 100%"

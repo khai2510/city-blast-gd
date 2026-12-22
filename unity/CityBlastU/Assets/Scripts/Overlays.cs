@@ -366,14 +366,15 @@ namespace CityBlast
                 letterRts[ci] = lt.rectTransform;
             }
 
-            // U-204: Diagonal glossy golden sheen sweeping periodically across CLEARED! letters (clipped cleanly to lettersRow)
+            // U-204: Soft glossy golden shimmer sweeping periodically across CLEARED! letters (soft radial glow, zero hard box edges)
             var titleSheenClip = UI.Node("titleSheenClip", heroHeader);
-            UI.Place(titleSheenClip, new Vector2(0.5f, 0f), new Vector2(0, 4f), new Vector2(356, 78), new Vector2(0.5f, 0f));
+            UI.Place(titleSheenClip, new Vector2(0.5f, 0f), new Vector2(0, 14f), new Vector2(346, 56), new Vector2(0.5f, 0f));
             titleSheenClip.gameObject.AddComponent<RectMask2D>();
-            var titleSheenBar = UI.Rect("sheen", titleSheenClip, new Color(1f, 0.99f, 0.84f, 0f));
+            var titleSheenBar = UI.Img("sheen", titleSheenClip, "ui-glow-red-soft", new Color(1f, 0.99f, 0.86f, 0f));
+            titleSheenBar.type = UnityEngine.UI.Image.Type.Simple;
             titleSheenBar.raycastTarget = false;
-            UI.Place(titleSheenBar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-240f, 0f), new Vector2(46f, 128f));
-            titleSheenBar.rectTransform.localEulerAngles = new Vector3(0f, 0f, -20f);
+            UI.Place(titleSheenBar.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(-240f, 0f), new Vector2(84f, 64f));
+            titleSheenBar.rectTransform.localEulerAngles = new Vector3(0f, 0f, -18f);
             var titleSheen = titleSheenBar.gameObject.AddComponent<WinTitleSheen>();
             titleSheen.bar = titleSheenBar.rectTransform;
             titleSheen.img = titleSheenBar;
@@ -3105,7 +3106,7 @@ namespace CityBlast
             {
                 float u = cycle / 0.58f;
                 bar.anchoredPosition = new Vector2(Mathf.Lerp(-220f, 220f, u), 0f);
-                img.color = new Color(1f, 0.99f, 0.86f, 0.44f * Mathf.Sin(u * Mathf.PI));
+                img.color = new Color(1f, 0.99f, 0.86f, 0.56f * Mathf.Sin(u * Mathf.PI));
             }
             else img.color = new Color(1f, 0.99f, 0.86f, 0f);
         }
