@@ -793,3 +793,6 @@
 2026-12-22 20:51 | claude | U-182 U-98 U-146 U-157 | done | build MERGED 11 (d09fe2db): compile sạch, kiểm Unity đạt, không sửa code; report research-20261222-u182-u98-u146-u157.md; MCP cuối lượt ok (chỉ CityBlastU), không Play, không pause
 2026-12-22 20:51 | claude | U-157 | done | unity: [U-182][U-98][U-146][U-157] handoff + QUEUE awaiting test + DAILY
 2026-12-22 21:16 | gemini | cg-good-20261222-205153-27824-16712 | pass | chấm PASS (unity/.loop/reports/test-20261222-2055.md)
+2026-12-22 21:49 | gemini | U-193+U-187 | done | unity: [U-193+U-187] art: cập nhật QUEUE, handoff, notes và uxtour 27/27 mới
+2026-12-22 22:00 | claude | U-193+U-187 | done | test 2d5223f8 PASS: vòm Net L19/L28/L33 đúng chỗ, bật/tắt/đợt 2 sạch, 0 OOPS; khung L1–5/L20/L33 trong ngưỡng; compile + shader sạch; MCP cuối lượt ok
+2026-12-22 21:56 | claude | cg-good-20261222-214951-27824-8470 | pass | chấm PASS (unity/.loop/reports/test-20261222-2149.md)

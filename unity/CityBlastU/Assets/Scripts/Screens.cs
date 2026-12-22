@@ -2265,7 +2265,8 @@ namespace CityBlast
 
                 var nm = UI.Txt("nm", info, def.name, 16, C.Ink, true, TextAnchor.MiddleLeft);
                 nm.font = UI.bodyBold; nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                var ln = UI.Txt("ln", info, def.line, 12, C.Body, false, TextAnchor.MiddleLeft);
+                string bLine = def.key == "net" ? "Shields the blue building." : def.line;
+                var ln = UI.Txt("ln", info, bLine, 12, C.Body, false, TextAnchor.MiddleLeft);
                 ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
                 var ownPill = UI.Img("ownPill", info, "ui-pill-ice");

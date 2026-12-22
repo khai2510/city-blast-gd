@@ -80,8 +80,26 @@ namespace CityBlast
 
         void Awake() { I = this; }
 
-        public float TopInsetCss { get { return 102f + UI.TopSafeCss; } }
-        public float BotInsetCss { get { return 94f + UI.BotSafeCss; } }
+        public float TopInsetCss
+        {
+            get
+            {
+                float colTop = UI.TopSafeCss;
+                if (col != null && UI.root != null && UI.root.rect.height > 1f)
+                    colTop = Mathf.Max(colTop, (1f - col.anchorMax.y) * UI.root.rect.height);
+                return 102f + colTop;
+            }
+        }
+        public float BotInsetCss
+        {
+            get
+            {
+                float colBot = UI.BotSafeCss;
+                if (col != null && UI.root != null && UI.root.rect.height > 1f)
+                    colBot = Mathf.Max(colBot, col.anchorMin.y * UI.root.rect.height);
+                return 94f + colBot;
+            }
+        }
         // U-183(2): exact y offset (in UI.root logical units from top) cleanly below the 85% target pill (bottom y=-115 inside col),
         // reading col.anchorMax.y directly so it stays aligned under both real Screen.safeArea and SafeColumnFitter overrides.
         public float ToastTopCss
@@ -95,6 +113,7 @@ namespace CityBlast
             }
         }
         public bool Visible { get { return root != null && root.gameObject.activeInHierarchy && (cg == null || cg.alpha > 0.5f); } }
+        public bool NetArmedVisual { get { return chipLive.Contains("net"); } }
 
         public void Build(LevelData L, int levelIdx)
         {
@@ -431,15 +450,17 @@ namespace CityBlast
             bool wasLive = chipLive.Contains(key);
             int prevN = chipPrevStock.TryGetValue(key, out var pn) ? pn : n;
             chipPrevStock[key] = n;
-            t.text = n > 0 ? n.ToString() : (showRv ? "▶+1" : "+");
+            bool netArmed = key == "net" && live && n > 0;
+            t.text = netArmed ? "-1" : (n > 0 ? n.ToString() : (showRv ? "▶+1" : "+"));
             t.resizeTextForBestFit = n <= 0 && showRv;
             if (n <= 0 && showRv) { t.resizeTextMinSize = 8; t.resizeTextMaxSize = 11; }
             var bOl = t.GetComponent<CartoonOutline>();
-            if (bOl != null) bOl.outlineColor = n > 0 ? C.Hex("#5A0A0A") : C.BtnOl;
+            if (bOl != null) bOl.outlineColor = netArmed ? C.Hex("#064952") : (n > 0 ? C.Hex("#5A0A0A") : C.BtnOl);
             if (chipBadgeBg.TryGetValue(key, out var bg) && bg != null)
             {
-                bg.sprite = UI.S(n > 0 ? "ui-dot-red" : "ui-badge-stock-green");
-                if (n != prevN && !Save.D.rm) UI.Bump(bg.rectTransform, 1.32f, 0.20f);
+                bg.sprite = UI.S(netArmed ? "ui-badge-stock-green" : (n > 0 ? "ui-dot-red" : "ui-badge-stock-green"));
+                bg.color = netArmed ? C.Hex("#16C4D4") : Color.white;
+                if ((n != prevN || (key == "net" && wasLive != live)) && !Save.D.rm) UI.Bump(bg.rectTransform, 1.32f, 0.20f);
             }
             if (live) chipLive.Add(key); else chipLive.Remove(key);
             if (chipFrame.TryGetValue(key, out var frame) && frame != null)
@@ -456,6 +477,7 @@ namespace CityBlast
             if (chipGlow.TryGetValue(key, out var glow) && glow != null)
             {
                 glow.gameObject.SetActive(live);
+                glow.color = netArmed ? new Color(0.32f, 0.94f, 1f, 0.85f) : new Color(1f, 0.86f, 0.30f, 0.78f);
                 if (!live) glow.rectTransform.localScale = Vector3.one;
             }
             RefreshPlaceHint();
@@ -484,8 +506,8 @@ namespace CityBlast
             else if (chipLive.Contains("net"))
             {
                 show = true;
-                txt = blastArmedVisual ? "Net Ready — Tap BLAST!" : "Net Ready — Place TNT";
-                colTxt = C.Hex("#FFE47A");
+                txt = blastArmedVisual ? "Shield Dome (-1) — Tap BLAST!" : "Shield Dome (-1) — Place TNT";
+                colTxt = C.Hex("#8EF6FF");
             }
             else
             {
