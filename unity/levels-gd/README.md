@@ -31,7 +31,7 @@ Khu 4 tiếp L31–36 (N N R N H R) → Boss L40; khu 5 mở L41. Sau Khó/Boss 
 | Slot | Mã | Tên (tạm) | Bậc | Bài học / catalog U-99 | Ý chính | TNT kho | Trạng thái |
 |---|---|---|---|---|---|---|---|
 | 37 | U37 | Office Row | N | L2 quét · #08 nhẹ + #01 | tháp 64 m đổ dọc dãy 3 toà văn phòng thấp dần (domino); cột bê tông cần 3 quả | 24 | **dựng web + JSON (PREP 147)**, chờ Unity + art |
-| 38 | U38 | Braced Tower | H | L6 dồn bom · #10 khung giằng thép + #01 | tháp khung giằng chéo thép một phía: chỉ mặt không giằng đổ được, chồng ×3 (U-203) ở 1 chân | 26 | phiếu |
+| 38 | U38 | Braced Tower | H | L6 dồn bom · #10 khung giằng thép + #01 | tháp kính 66 m: x− đứng trên 1 khối thép giằng X (8 TNT), x+ trên **1 trụ bê tông** (4 TNT = 1 chồng ×4, U-203) → đổ úp lên H; K riêng phía z− | 26 | **dựng web + JSON (PREP 148)**, chờ Unity + art |
 | 39 | U39 | Block Party | R | không (phá đã tay) | 9–12 toà 15–25 m một khu phố, đổ chùm | 26 | phiếu |
 | 40 | U40 | Twin Stage | B | L4 phá trên · #13 sàn chuyển tầng (U-99c) + #05 nhà xanh | toà 2 chặng: đánh sàn chuyển giữa thân, phần trên rơi đè phần dưới; nhà xanh chắn hướng đổ dễ | 32 | phiếu (cần U-99c thử trước) |
 | 41 | U41 | Harbour Hall | R | không | sau Boss: một cú đổ lớn lên hội trường thấp | 24 | phiếu |

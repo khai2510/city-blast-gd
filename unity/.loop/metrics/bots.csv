@@ -183,3 +183,5 @@ Ngay,Level,Ten,Build,BacSpec,BacDo,ThangLanDau,TNTDung,PctTungLuot,Cong1,Cong2,C
 2026-12-22 22:59,14,"Dome Opera",u203-off,H,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""
 2026-12-22 22:59,20,"Twin Spire Minster",u203-off,SH,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""
 2026-12-22 22:59,37,"Office Row",u200-L37,N,?,-1,67,"","PASS 0.0% dead 0","PASS best 0% fall 0% @concrete@O3:f0","","","","FAIL 67% band 70-80","PASS","PASS 10/10","10/10 WIN:6v03=0 6v03=91 WIN:6v03=0 6v03=24 4v01=99 WIN:6v03=0 6v03=18 6v0312=26 2v01=26 2v01=100 WIN:6v03=0 6v03=24 3v01=25 2v01=25 2v01=97 WIN:6v03=0 6v03=24 5v031=99 WIN:6v03=0 6v03=23 4v013=94 WIN:6v03=0 6v03=25 3v01=26 2v01=26 2v01=100 WIN:6v03=0 6v03=95 WIN:6v03=0 6v03=96 WIN:6v03=0 6v03=25 3v01=99","100% EASY",""
+2026-12-23 00:25,38,"Braced Tower",u200-L38,H,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""
+2026-12-23 00:25,38,"Braced Tower",u200-L38-hp1.3,H,?,-1,-1,"","PASS 0.0% dead 0","","","","","","PASS","","","",""

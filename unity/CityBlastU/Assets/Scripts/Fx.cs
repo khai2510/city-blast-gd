@@ -191,17 +191,18 @@ namespace CityBlast
         Game gameRef;
 
         // U-201: Visual-only Wrecking Ball & Sky Strike trajectory / impact feedback (zero gameplay/physics edits)
-        Transform trackedBall, trackedSky;
+        Transform trackedBall, trackedBallXray, trackedSky;
         LineRenderer trackedChain;
         bool ballImpacted;
-        float ballTrailFade, ballSparkAcc, ballLastY;
+        float ballElapsed, ballTrailFade, ballSparkAcc, ballLastY;
         const int MaxBallTrailPts = 28;
         readonly List<Vector3> ballTrailPts = new List<Vector3>(MaxBallTrailPts);
         GameObject ballTrailGo, skyBeamGo;
         Mesh ballTrailMesh, skyBeamMesh;
         MeshRenderer ballTrailMr, skyBeamMr;
-        Material boosterRibbonMat, boosterBeamMat, ballIronMat, ballGoldMat, skyBlueMat, skyGlowMat;
+        Material boosterRibbonMat, boosterBeamMat, ballIronMat, ballGoldMat, skyBlueMat, skyGlowMat, ballXrayMat, ballChainMat;
         readonly Vector3[] ballRibbonVerts = new Vector3[MaxBallTrailPts * 2];
+        readonly Vector2[] ballRibbonUvs = new Vector2[MaxBallTrailPts * 2];
         readonly Color32[] ballRibbonCols = new Color32[MaxBallTrailPts * 2];
         readonly int[] ballRibbonTris = new int[(MaxBallTrailPts - 1) * 6];
         readonly Vector3[] skyBeamVerts = new Vector3[8];
@@ -1119,9 +1120,44 @@ namespace CityBlast
         {
             if (boosterRibbonMat == null)
             {
-                var sh = Shader.Find("Sprites/Default");
-                boosterRibbonMat = new Material(sh) { renderQueue = 3022 };
-                boosterBeamMat = new Material(sh) { renderQueue = 3023 };
+                var sprSh = Shader.Find("Sprites/Default");
+                var xraySh = FindShader("CityBlast/TntXray", "TntXray");
+                if (xraySh != null)
+                {
+                    boosterRibbonMat = new Material(xraySh) { mainTexture = Texture2D.whiteTexture, renderQueue = 3048 };
+                    boosterRibbonMat.SetColor("_Color", Color.white);
+                    boosterRibbonMat.SetColor("_XrayColor", new Color(1.0f, 0.36f, 0.06f, 0.78f));
+                    boosterRibbonMat.SetColor("_XrayRimColor", new Color(1.0f, 0.88f, 0.25f, 0.96f));
+                    boosterRibbonMat.SetFloat("_DetailMix", 0f);
+                    boosterRibbonMat.SetFloat("_XrayStrength", 1f);
+                    boosterRibbonMat.SetFloat("_VisibleStrength", 1f);
+                    boosterRibbonMat.SetFloat("_IgnoreSuppress", 1f);
+
+                    ballChainMat = new Material(xraySh) { mainTexture = Texture2D.whiteTexture, renderQueue = 3047 };
+                    ballChainMat.SetColor("_Color", Color.white);
+                    ballChainMat.SetColor("_XrayColor", new Color(0.95f, 0.42f, 0.08f, 0.78f));
+                    ballChainMat.SetColor("_XrayRimColor", new Color(1.0f, 0.90f, 0.35f, 0.95f));
+                    ballChainMat.SetFloat("_DetailMix", 0f);
+                    ballChainMat.SetFloat("_XrayStrength", 1f);
+                    ballChainMat.SetFloat("_VisibleStrength", 1f);
+                    ballChainMat.SetFloat("_IgnoreSuppress", 1f);
+
+                    var ballTex = Resources.Load<Texture2D>("UI/ic-ball");
+                    ballXrayMat = new Material(xraySh) { mainTexture = ballTex != null ? ballTex : softTex, renderQueue = 3052 };
+                    ballXrayMat.SetColor("_Color", Color.white);
+                    ballXrayMat.SetColor("_XrayColor", new Color(0.14f, 0.20f, 0.32f, 0.84f));
+                    ballXrayMat.SetColor("_XrayRimColor", new Color(1.0f, 0.56f, 0.08f, 1.0f));
+                    ballXrayMat.SetFloat("_XrayRimPx", 4.2f);
+                    ballXrayMat.SetFloat("_DetailMix", 0.55f);
+                    ballXrayMat.SetFloat("_XrayStrength", 1f);
+                    ballXrayMat.SetFloat("_VisibleStrength", 0f);
+                    ballXrayMat.SetFloat("_IgnoreSuppress", 1f);
+                }
+                else
+                {
+                    boosterRibbonMat = new Material(sprSh) { renderQueue = 3022 };
+                }
+                boosterBeamMat = new Material(sprSh) { renderQueue = 3023 };
             }
             if (ballIronMat == null)
             {
@@ -1196,9 +1232,15 @@ namespace CityBlast
                 AddVisualPart(PrimitiveType.Cylinder, "hazardBand", vis, Vector3.zero, new Vector3(1.64f, 0.24f, 1.64f), ballGoldMat);
                 AddVisualPart(PrimitiveType.Cylinder, "shackle", vis, new Vector3(0f, 0.86f, 0f), new Vector3(0.46f, 0.26f, 0.46f), ballGoldMat);
                 AddVisualPart(PrimitiveType.Sphere, "rimCap", vis, new Vector3(0f, 1.06f, 0f), new Vector3(0.36f, 0.36f, 0.36f), ballGoldMat);
+                if (ballXrayMat != null)
+                {
+                    var xGo = AddVisualPart(PrimitiveType.Quad, "u201_ball_xray", vis, Vector3.zero, Vector3.one * 4.8f, ballXrayMat);
+                    trackedBallXray = xGo.transform;
+                }
             }
             if (chain != null)
             {
+                if (ballChainMat != null) chain.sharedMaterial = ballChainMat;
                 chain.startWidth = 0.46f;
                 chain.endWidth = 0.42f;
                 chain.startColor = new Color32(0xE6, 0xC1, 0x5A, 255);
@@ -1222,23 +1264,81 @@ namespace CityBlast
             AddVisualPart(PrimitiveType.Cube, "finZ", vis, new Vector3(0f, 1.45f, 0f), new Vector3(0.35f, 1.4f, 4.2f), ballGoldMat);
         }
 
+        bool FindOccludedFacadeFront(Vector3 camPos, Vector3 hit, out Vector3 facadeFront)
+        {
+            facadeFront = hit;
+            if (simRef == null || simRef.blocks == null) return false;
+            Vector3 seg = hit - camPos;
+            float hitDist = seg.magnitude;
+            if (hitDist < 4f) return false;
+            Vector3 dir = seg / hitDist;
+            Ray ray = new Ray(camPos, dir);
+            float nearestT = hitDist;
+            bool occluded = false;
+            var blocks = simRef.blocks;
+            for (int i = 0; i < blocks.Count; i++)
+            {
+                var b = blocks[i];
+                if (b == null || b.dead) continue;
+                Bounds bnd = (b.mr != null && b.mr.enabled)
+                    ? b.mr.bounds
+                    : new Bounds(b.P, b.half * 2.2f);
+                bnd.Expand(0.8f);
+                if (bnd.IntersectRay(ray, out float d) && d > 2f && d < hitDist - 2.0f && d < nearestT)
+                {
+                    nearestT = d;
+                    occluded = true;
+                }
+            }
+            if (!occluded) return false;
+            facadeFront = camPos + dir * Mathf.Max(2f, nearestT - 3.6f);
+            return true;
+        }
+
         void EmitBallImpactVfx(Vector3 hit)
         {
             if (ballImpacted) return;
             ballImpacted = true;
-            ballTrailFade = 0.56f;
+            ballTrailFade = 0.62f;
             RefreshSceneRefs();
             var cam = Camera.main;
-            Vector3 toCam = cam != null ? (cam.transform.position - hit).normalized : Vector3.back;
+            Vector3 camPos = cam != null ? cam.transform.position : hit + Vector3.back * 50f;
+            Vector3 toCam = (camPos - hit).normalized;
             Vector3 front = hit + toCam * 1.4f + Vector3.up * 0.9f;
 
             // Bold high-visibility impact flash + starburst + double golden shockwave rings readable even around tower facades
-            Emit(core, front, Vector3.zero, 11.0f, 0.24f, FireHot);
-            Emit(glints, front + Vector3.up * 0.6f, Vector3.zero, 12.0f, 0.22f, FireHot);
-            Emit(fire, front, Vector3.up * 2.2f, 7.2f, 0.36f, Color.white);
-            Emit(ring, front, Vector3.zero, 16.5f, 0.42f, new Color(FireHot.r, FireHot.g, FireHot.b, 0.95f));
-            Emit(ring, front + Vector3.up * 1.2f, Vector3.zero, 22.0f, 0.48f, new Color(FireGold.r, FireGold.g, FireGold.b, 0.85f));
-            Emit(groundRing, new Vector3(hit.x, Mathf.Max(0.10f, hit.y * 0.2f), hit.z), Vector3.zero, 15.0f, 0.46f, new Color(DustRingCol.r, DustRingCol.g, DustRingCol.b, 0.82f));
+            Emit(core, front, Vector3.zero, 11.0f, 0.26f, FireHot);
+            Emit(glints, front + Vector3.up * 0.6f, Vector3.zero, 12.5f, 0.24f, FireHot);
+            Emit(fire, front, Vector3.up * 2.2f, 7.6f, 0.40f, Color.white);
+            Emit(ring, front, Vector3.zero, 17.5f, 0.46f, new Color(FireHot.r, FireHot.g, FireHot.b, 0.95f));
+            Emit(ring, front + Vector3.up * 1.2f, Vector3.zero, 23.0f, 0.52f, new Color(FireGold.r, FireGold.g, FireGold.b, 0.85f));
+            Emit(groundRing, new Vector3(hit.x, Mathf.Max(0.10f, hit.y * 0.2f), hit.z), Vector3.zero, 15.5f, 0.48f, new Color(DustRingCol.r, DustRingCol.g, DustRingCol.b, 0.82f));
+
+            // If impact is behind a tall foreground facade (e.g. L20 twin stone towers), project a shock-transfer burst onto the front facade so impact force is unmistakable
+            if (FindOccludedFacadeFront(camPos, hit, out Vector3 facadeP))
+            {
+                Vector3 fp = facadeP + Vector3.up * 0.8f;
+                Emit(core, fp, Vector3.zero, 9.2f, 0.26f, FireHot);
+                Emit(glints, fp + Vector3.up * 0.4f, Vector3.zero, 11.5f, 0.25f, FireHot);
+                Emit(fire, fp, Vector3.up * 1.6f, 6.4f, 0.38f, Color.white);
+                Emit(ring, fp, Vector3.zero, 19.5f, 0.46f, new Color(FireHot.r, FireHot.g, FireHot.b, 0.96f));
+                Emit(ring, fp + Vector3.up * 0.8f, Vector3.zero, 26.5f, 0.54f, new Color(FireGold.r, FireGold.g, FireGold.b, 0.86f));
+                int fSp = N(20);
+                for (int i = 0; i < fSp; i++)
+                {
+                    var d = Random.onUnitSphere;
+                    d.y = Mathf.Abs(d.y) * 0.7f + 0.15f;
+                    Emit(sparks, fp + Random.insideUnitSphere * 0.6f, (d.normalized + toCam * 0.45f).normalized * Random.Range(11f, 22f),
+                        Random.Range(0.24f, 0.40f), Random.Range(0.32f, 0.56f), Color.Lerp(FireHot, FireOrange, Random.value));
+                }
+                int fDust = N(8);
+                for (int i = 0; i < fDust; i++)
+                {
+                    var dc = Color.Lerp(SmokeWarm, DustA, Random.value * 0.6f); dc.a = 0.78f;
+                    Emit(smoke, fp + Random.insideUnitSphere * 1.1f, new Vector3(Random.Range(-3.4f, 3.4f), Random.Range(2.0f, 5.2f), Random.Range(-3.4f, 3.4f)),
+                        Random.Range(3.2f, 5.2f), Random.Range(0.70f, 1.15f), dc);
+                }
+            }
 
             int spN = N(28);
             for (int i = 0; i < spN; i++)
@@ -1266,31 +1366,31 @@ namespace CityBlast
         {
             if (skyImpactTriggered) return;
             skyImpactTriggered = true;
-            skyImpactFade = 0.52f;
+            skyImpactFade = 0.72f;
             skyTargetPos = top;
             EnsureBoosterVisualAssets();
 
             // Multi-tier towering fireball & shockwaves rising above roof/spires so Sky Strike is unmistakable on tall buildings (e.g. L20)
-            Emit(core, top + Vector3.up * 2.5f, Vector3.zero, 15.0f, 0.28f, FireHot);
-            Emit(glints, top + Vector3.up * 4.0f, Vector3.zero, 16.0f, 0.26f, FireHot);
-            for (int k = 0; k < 3; k++)
+            Emit(core, top + Vector3.up * 3.8f, Vector3.zero, 17.5f, 0.34f, FireHot);
+            Emit(glints, top + Vector3.up * 5.6f, Vector3.zero, 19.0f, 0.32f, FireHot);
+            for (int k = 0; k < 4; k++)
             {
-                float yOff = 1.8f + k * 3.4f;
-                Emit(fire, top + Vector3.up * yOff, Vector3.up * (2.6f + k * 1.2f), 9.6f - k * 1.4f, 0.44f + k * 0.06f, Color.white);
+                float yOff = 2.0f + k * 3.5f;
+                Emit(fire, top + Vector3.up * yOff, Vector3.up * (3.0f + k * 1.4f), 11.2f - k * 1.3f, 0.50f + k * 0.06f, Color.white);
             }
-            Emit(ring, top + Vector3.up * 3.2f, Vector3.zero, 20.0f, 0.45f, new Color(FireHot.r, FireHot.g, FireHot.b, 0.96f));
-            Emit(ring, top + Vector3.up * 5.2f, Vector3.zero, 26.0f, 0.52f, new Color(FireOrange.r, FireOrange.g, FireOrange.b, 0.86f));
-            Emit(groundRing, top + Vector3.up * 0.8f, Vector3.zero, 21.0f, 0.48f, new Color(FireGold.r, FireGold.g, FireGold.b, 0.82f));
+            Emit(ring, top + Vector3.up * 4.2f, Vector3.zero, 23.0f, 0.52f, new Color(FireHot.r, FireHot.g, FireHot.b, 0.96f));
+            Emit(ring, top + Vector3.up * 7.2f, Vector3.zero, 30.0f, 0.58f, new Color(FireOrange.r, FireOrange.g, FireOrange.b, 0.88f));
+            Emit(groundRing, top + Vector3.up * 0.8f, Vector3.zero, 22.0f, 0.52f, new Color(FireGold.r, FireGold.g, FireGold.b, 0.84f));
 
-            int spN = N(32);
+            int spN = N(36);
             for (int i = 0; i < spN; i++)
             {
                 var d = Random.onUnitSphere;
-                d.y = Mathf.Abs(d.y) * 0.9f + 0.45f;
-                Emit(sparks, top + Vector3.up * Random.Range(0.5f, 5.5f) + Random.insideUnitSphere * 1.2f, d.normalized * Random.Range(14f, 28f),
-                    Random.Range(0.24f, 0.42f), Random.Range(0.38f, 0.68f), Color.Lerp(FireHot, FireOrange, Random.value));
+                d.y = Mathf.Abs(d.y) * 0.9f + 0.52f;
+                Emit(sparks, top + Vector3.up * Random.Range(1.0f, 7.5f) + Random.insideUnitSphere * 1.4f, d.normalized * Random.Range(15f, 30f),
+                    Random.Range(0.26f, 0.44f), Random.Range(0.42f, 0.72f), Color.Lerp(FireHot, FireOrange, Random.value));
             }
-            EmitEmbersBurst(top + Vector3.up * 3.0f, 4.8f, 1.5f, N(18));
+            EmitEmbersBurst(top + Vector3.up * 4.5f, 5.2f, 1.6f, N(22));
         }
 
         void UpdateBallTrailMesh(float alphaMul)
@@ -1311,12 +1411,14 @@ namespace CityBlast
                 if (side.sqrMagnitude < 1e-6f) side = Vector3.right;
                 side.Normalize();
 
-                float halfW = Mathf.Lerp(0.25f, 2.05f, u * u) * (reduceMotion ? 0.72f : 1.0f);
+                float halfW = Mathf.Lerp(0.30f, 2.25f, u * u) * (reduceMotion ? 0.72f : 1.0f);
                 ballRibbonVerts[vi] = p + side * halfW;
                 ballRibbonVerts[vi + 1] = p - side * halfW;
+                ballRibbonUvs[vi] = new Vector2(u, 0f);
+                ballRibbonUvs[vi + 1] = new Vector2(u, 1f);
 
                 Color c = Color.Lerp(FireOrange, FireHot, Mathf.Pow(u, 1.5f));
-                byte a = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(u, 0.85f) * alphaMul * 230f), 0, 255);
+                byte a = (byte)Mathf.Clamp(Mathf.RoundToInt(Mathf.Pow(u, 0.85f) * alphaMul * 235f), 0, 255);
                 var c32 = new Color32((byte)Mathf.RoundToInt(c.r * 255f), (byte)Mathf.RoundToInt(c.g * 255f), (byte)Mathf.RoundToInt(c.b * 255f), a);
                 ballRibbonCols[vi] = c32;
                 ballRibbonCols[vi + 1] = c32;
@@ -1331,6 +1433,7 @@ namespace CityBlast
             }
             ballTrailMesh.Clear();
             ballTrailMesh.SetVertices(ballRibbonVerts, 0, vi);
+            ballTrailMesh.SetUVs(0, ballRibbonUvs, 0, vi);
             ballTrailMesh.SetColors(ballRibbonCols, 0, vi);
             ballTrailMesh.SetTriangles(ballRibbonTris, 0, ti, 0);
             ballTrailMesh.RecalculateBounds();
@@ -1402,11 +1505,12 @@ namespace CityBlast
                     trackedBall = foundBall;
                     trackedChain = foundChain != null ? foundChain.GetComponent<LineRenderer>() : null;
                     ballImpacted = false;
+                    ballElapsed = 0f;
                     ballTrailFade = 0f;
                     ballSparkAcc = 0f;
                     ballLastY = foundBall.position.y;
                     ballTrailPts.Clear();
-                    ballTrailPts.Add(foundBall.position);
+                    if (foundBall.position.sqrMagnitude > 0.01f) ballTrailPts.Add(foundBall.position);
                     DecorateBallVisual(trackedBall, trackedChain);
                 }
                 if (foundSky != null && foundSky != trackedSky)
@@ -1423,40 +1527,43 @@ namespace CityBlast
                 }
             }
 
-            // 1) Update Wrecking Ball trail & impact detection
+            // 1) Update Wrecking Ball trail, occluded X-ray billboard & impact detection
             if (trackedBall != null)
             {
+                ballElapsed += dt;
                 Vector3 bp = trackedBall.position;
+                if (trackedBallXray != null && Camera.main != null)
+                    trackedBallXray.rotation = Camera.main.transform.rotation;
                 if (!ballImpacted)
                 {
-                    if (ballTrailPts.Count == 0 || (bp - ballTrailPts[ballTrailPts.Count - 1]).sqrMagnitude > 0.16f)
+                    if (bp.sqrMagnitude > 0.01f && (ballTrailPts.Count == 0 || (bp - ballTrailPts[ballTrailPts.Count - 1]).sqrMagnitude > 0.16f))
                     {
                         if (ballTrailPts.Count >= MaxBallTrailPts) ballTrailPts.RemoveAt(0);
                         ballTrailPts.Add(bp);
                     }
                     ballSparkAcc += dt;
-                    if (ballSparkAcc >= 0.025f)
+                    if (ballSparkAcc >= 0.025f && bp.sqrMagnitude > 0.01f)
                     {
                         ballSparkAcc = 0f;
                         Emit(sparks, bp + Random.insideUnitSphere * 0.6f, Vector3.up * Random.Range(1f, 3f) + Random.insideUnitSphere * 2.5f,
                             Random.Range(0.18f, 0.30f), Random.Range(0.22f, 0.38f), Color.Lerp(FireHot, FireGold, Random.value));
                     }
-                    // Backup impact detection if ball starts retracting upward after swinging down
-                    if (ballTrailPts.Count >= 4 && bp.y > ballLastY + 0.15f)
+                    // Backup impact detection only after nominal swing duration (0.48 s) if ball starts retracting upward
+                    if (ballElapsed >= 0.48f && ballTrailPts.Count >= 4 && bp.y > ballLastY + 0.15f)
                         EmitBallImpactVfx(bp);
-                    ballLastY = bp.y;
+                    if (bp.sqrMagnitude > 0.01f) ballLastY = bp.y;
                     UpdateBallTrailMesh(0.95f);
                 }
                 else
                 {
                     ballTrailFade = Mathf.Max(0f, ballTrailFade - dt);
-                    UpdateBallTrailMesh(ballTrailFade / 0.56f);
+                    UpdateBallTrailMesh(ballTrailFade / 0.62f);
                 }
             }
             else if (ballTrailFade > 0f)
             {
                 ballTrailFade = Mathf.Max(0f, ballTrailFade - dt);
-                UpdateBallTrailMesh(ballTrailFade / 0.56f);
+                UpdateBallTrailMesh(ballTrailFade / 0.62f);
                 if (ballTrailFade <= 0f) ballTrailPts.Clear();
             }
 
@@ -1490,9 +1597,9 @@ namespace CityBlast
                 {
                     if (!skyImpactTriggered) EmitSkyImpactVfx(skyTargetPos);
                     skyImpactFade = Mathf.Max(0f, skyImpactFade - dt);
-                    float u = skyImpactFade / 0.52f;
-                    float ease = u * u;
-                    UpdateSkyBeamMesh(skyTargetPos, 46f, Mathf.Lerp(0.35f, 2.4f, ease), Mathf.Lerp(0.95f, 6.2f, ease), u);
+                    float u = skyImpactFade / 0.72f;
+                    float ease = Mathf.Pow(u, 0.75f);
+                    UpdateSkyBeamMesh(skyTargetPos, 48f, Mathf.Lerp(0.45f, 3.0f, ease), Mathf.Lerp(1.1f, 7.4f, ease), Mathf.Pow(u, 0.65f));
                     if (skyImpactFade <= 0f) { skyActive = false; if (skyBeamGo != null) skyBeamGo.SetActive(false); }
                 }
             }
@@ -2304,9 +2411,11 @@ namespace CityBlast
             rigRef = null;
             gameRef = null;
             trackedBall = null;
+            trackedBallXray = null;
             trackedChain = null;
             trackedSky = null;
             ballImpacted = false;
+            ballElapsed = 0f;
             ballTrailFade = 0f;
             ballTrailPts.Clear();
             skyActive = false;
@@ -2328,7 +2437,7 @@ namespace CityBlast
             if (tntXrayGhostMat != null) { Destroy(tntXrayGhostMat); tntXrayGhostMat = null; }
             if (ballTrailMesh != null) Destroy(ballTrailMesh);
             if (skyBeamMesh != null) Destroy(skyBeamMesh);
-            foreach (var m in new[] { boosterRibbonMat, boosterBeamMat, ballIronMat, ballGoldMat, skyBlueMat, skyGlowMat })
+            foreach (var m in new[] { boosterRibbonMat, boosterBeamMat, ballIronMat, ballGoldMat, skyBlueMat, skyGlowMat, ballXrayMat, ballChainMat })
                 if (m != null) Destroy(m);
             LiveTntRoots.Clear();
         }

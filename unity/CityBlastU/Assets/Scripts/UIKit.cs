@@ -461,6 +461,12 @@ namespace CityBlast
             toastC = Run(ToastRun(cg));
         }
 
+        public static void HideToast()
+        {
+            if (toastC != null) { Stop(toastC); toastC = null; }
+            if (toastBg != null) toastBg.gameObject.SetActive(false);
+        }
+
         static IEnumerator ToastRun(CanvasGroup cg)
         {
             if (cg == null) yield break;

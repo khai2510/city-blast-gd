@@ -805,3 +805,9 @@
 2026-12-22 23:13 | claude | U-203 U-200 | done | build: kiểm PREP 146–147 trên Unity (chồng TNT đúng, L3 ×3 33 % vs 1.6 %; L37 lời giải 10/10 đợt 1 TB 97.3 %, mù 11/12, khung đạt); MCP cuối lượt ok
 2026-12-22 23:13 | claude | U-200 | done | unity: [U-203][U-200] handoff + DAILY
 2026-12-22 23:35 | gemini | cg-good-20261222-231356-27824-12798 | pass | chấm PASS (unity/.loop/reports/test-20261222-2318.md)
+2026-12-23 00:11 | gemini | U-201 | done | unity: [U-128][U-201] art: báo cáo kiểm chứng Unity, ảnh u128-impl/u201/uxtour 27/
+2026-12-23 00:17 | claude | test 2f6b0c24 (U-128+U-201) | done | PASS: compile/Console sạch, PreLevel L14/L20 + Ball L9/L20 + Sky L20 + TNT X-ray đúng, ảnh mac-shots/2f6b0c24; MCP cuối lượt ok
+2026-12-23 00:17 | claude | cg-good-20261223-001214-27824-1312 | pass | chấm PASS (unity/.loop/reports/test-20261223-0012.md)
+2026-12-23 00:26 | claude | U-200 L38 | done | build: L38 vào Unity (meta), đứng yên 0, lời giải 11/11 TB 97.2, khung ok; mù 11/12 quá dễ cho Khó → QUEUE dựng lại PREP sau; MCP cuối lượt ok
+2026-12-23 00:26 | claude |  | done | loop: handoff U-200 L38 (Claude → Gemini)
+2026-12-23 00:38 | gemini | cg-good-20261223-002712-27824-17476 | pass | chấm PASS (unity/.loop/reports/test-20261223-0030.md)

@@ -38,6 +38,15 @@
 
 ---
 
+# notes-gemini — cập nhật sau lượt GO build 2026-12-23 00:08 (Hoàn tất kiểm chứng, nâng cấp & bàn giao trọn **`2/2` mã U** đã gộp từ `wt-gemini`: **`U-128`** Popup Trước màn Mẫu D v2 + **`U-201`** hiệu ứng vệt vung/rơi & chạm rõ cho Wrecking Ball và Sky Strike; `12/12` PNG `ASTC_4x4`, `15/15` shader sạch, `iap.cs OK 347`, L1–L5 `5/5 WIN Đ1`, `uxtour 27/27`, `0` lỗi Console)
+
+- **`U-128` (`2e0e6a2a` + `f4e3b149`, bàn giao Claude chấm):** đã refresh Unity (`force`), reimport trọn `12/12` sprite `ui-pre-*.png` đạt `ASTC_4x4` (`bad = 0`) và commit ngay 12 `.meta` (`f4e3b149`). Kiểm chứng Play Mode `Quality = 2` trên `L14` (Hard) & `L20`/`L30` (Boss) ở cả `1080×1920` và `1320×2868` (`62/34 pt`): `ov = 0`, `rewardBadge` `0` đè `t-wreck`/`diffPill`, `lvPill` `"Safety Net · Lv.19"` & `"Strike · Lv.31"` 1 dòng sạch, `PreBonusTagSway` lắc `Δ = 2.06°` (`rm=false`) và tĩnh `Δ = 0.00°` (`rm=true`), callback `t-wreck`/`t-net`/`closeX`/`play` hoạt động 100 %; `6` PNG (`457–693 KB`) tại `unity/mac-shots/u128-impl/` + `uxtour/04-before-hard.jpg`, `05-before-boss.jpg`.
+- **`U-201` (`2e0e6a2a` + `ebf0a3cd` + `ca657d14`, bàn giao Claude chấm):** kiểm mắt `L09`/`L14`/`L20` phát hiện trên `L20` quả tạ vung sau thân 2 tháp đá nên bị che và toast `"Safety Net off"` đè chữ `"SMASH!"` → đã sửa ngay trong lượt (100 % phần nhìn): (a) thêm `_IgnoreSuppress` vào `TntXray.shader` (TNT giữ `0`, chỉ Ball X-ray `UI/ic-ball` bật `1`) + `FindOccludedFacadeFront()` chiếu sóng chấn động ra mặt tiền khi điểm chạm bị chắn + chặn kích hoạt sớm `ballImpacted < 0.48 s`; (b) kéo `skyImpactFade` `0.52 → 0.72 s` + cầu lửa 4 tầng vượt đỉnh 2 tháp `L20`; (c) thêm `UIKit.HideToast()` gọi khi bật `SMASH!/CLANG!/STRIKE!`. Kết quả: `L09`/`L14`/`L20` thấy rõ vật + vệt + lực + `%` nhảy ngay, `Reduce Motion` sạch, rời màn giữa cú vung `0` rò (`ballTrailActive=False`, `skyBeamActive=False`), `15/15` shader sạch (`bad=0`); `10` PNG (`635–746 KB`) tại `unity/mac-shots/u201/` + `uxtour/18-ball.jpg`, `19-strike.jpg`.
+- **Hồi quy & hồ sơ:** `iap.cs OK 347` (`save same True`), L1–L5 P+B `5/5 WIN Đ1` (`98.5 / 100.0 / 100.0 / 100.0 / 99.2 %`), `uxtour.cs 27/27 DONE` (`61 s`, `biggest 246 KB`, `save same True`, `0` lỗi Console, commit `ca657d14`), báo cáo `reports/research-20261223-u128-u201.md`, đã cập nhật `QUEUE.md` (`U-202` → `done PASS`, `U-128` & `U-201` → `awaiting test`) & `handoff.md`, đã thoát Play Mode sạch.
+- **Lượt kế tiếp:** (1) chấm build Claude nếu có; (2) việc art cho `U-200` (`L37 Office Row`: 3 PA art theo spec §3 + `unity/levels-gd/U37/2-ART.md`) và các việc Khai chọn mới (`U-120a` v3 / `U-120b` v4).
+
+---
+
 # notes-gemini — cập nhật PREP 2026-12-22 23:05 (`wt-gemini`, đã đồng bộ `cg-good-20261222-224358-27824-29038` `3c6ac14d` gồm `U-202` PASS, chuẩn bị trọn **`2/2` mã U `ready` ≤ trần 3**: **`U-128`** triển khai Mẫu D v2 vào `Overlays.PreLevel` + **`U-201`** vệt vung/rơi & va chạm rõ cho Wrecking Ball & Sky Strike trong `Fx.cs` + `Hud.cs`; Roslyn `SCRIPTS TYPECHECK OK` & `EDITOR TYPECHECK OK` `0` lỗi/`0` warning, `0` xung đột, `0` Unity MCP, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP

@@ -2059,4 +2059,69 @@
     bgSet(n1, P.bgB || 366);
     return { w:w + 1, d:L + 1 };
   };
+  // ==================================================================================================================
+  // U38 · Braced Tower (slot 38, U-200 lô L37-45: on the ground, concrete + steel, HARD, lesson L6 "pile the bombs on the hard spot",
+  // catalog U-99 #10 steel braced frame + #01 a hard pier): a 66 m glass office tower on an open 8 m ground storey with NO grid of
+  // columns: its x- side stands on a STEEL braced frame (two steel columns + a steel panel, X braces drawn on it: TNT only clangs on
+  // steel), its x+ side on ONE fat concrete pier (P.pw, visibly thick; hp x P.pk via hpK, see build.js U-98) in the middle of the face,
+  // the x+ corners cantilevered. Lose the pier and the tower hangs on the steel frame only: its bonds give and it falls +x. The upper
+  // faces carry steel X bracing on x- / z+ / z- (the "braced" read) and plain concrete fins on x+ (the face that gives).
+  // Physics only (no base rule: the ground storey is mostly steel, BASE setup skips it). Spec unity/levels-gd/U38. No real names.
+  // ==================================================================================================================
+  var K38 = { steel:0x5E6B7D, steelL:0x8A99AD, steelD:0x46505E, conc:0xA7A39A, concT:0xBDB8AE, concD:0x8C877E, body:0xB9C0C8,
+    lite:0xDDE2E8, glass:0x35506A, glassL:0x4F7393, lobby:0x26323F };
+  V5_PARTS.g7uBraced = function(P){
+    var n0 = blocks.length, hx = P.hx || 5, hz = P.hz || 5, gh = P.gh || 8, H0 = P.hs || 66, ns = P.ns || 8, bg0 = P.bg0 || 401, K = K38;
+    var sx = 2*hx, sz = 2*hz, cx = sx/2, cz = sz/2, sh = (H0 - gh)/ns, chp = P.chp || 8, dk = 1.0, ch = gh - dk, sw = P.sw || 1.0, pw = P.pw || 2.6, pt = P.pt || 0.4;
+    var MT = api.mat("concrete"), dKey = MEMBERS.a1mdC ? "a1mdC" : MT.deck, i, k;
+    var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", K.concD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
+    // x-: the steel frame, ONE steel member the full width of the face (a single heavy body: a blast only clangs on it and cannot shove
+    // a lone column off its bonds, as two steel columns + a panel did on the web: 3 TNT on a corner column dropped T -x). The corner
+    // columns, the X braces, the chords and the rivet bands are decor on it.
+    var fx = -hx + sw/2, zl = hz - 0.02, fr = mem("steel", fx, ch/2, 0, sw, ch - 0.04, 2*zl, 0), perS = api.perTnt(fr);
+    fr.hp = fr.hp0 = Math.max(fr.hp, perS*((P.ftnt || 8) - 1) + perS*0.6);   // steel is not immune (RULES): P.ftnt TNT in one blast, twice the pier
+   
+    [-1, 1].forEach(function(s){ var cz2 = s*(hz - 0.5);
+      kd(fr, "box", K.steel, fx, ch/2, cz2, sw + 0.2, ch, 1.0); kd(fr, "box", K.steelL, fx, ch - 0.3, cz2, sw + 0.4, 0.4, 1.3); kd(fr, "box", K.steelL, fx, 0.3, cz2, sw + 0.4, 0.6, 1.3);
+      var ox = fx + s*(sw/2 + 0.1);
+      bar(fr, K.steelL, ox, 0.5, -zl + 1.0, ox, ch - 0.5, zl - 1.0, 0.36); bar(fr, K.steelL, ox, 0.5, zl - 1.0, ox, ch - 0.5, -zl + 1.0, 0.36);
+      kd(fr, "box", K.steelL, ox, ch/2, 0, 0.12, 0.5, 2*zl - 1.6); kd(fr, "box", K.steelL, ox, ch - 0.4, 0, 0.12, 0.5, 2*zl - 1.6);
+      kd(fr, "box", K.steelD, ox, ch/2, 0, 0.14, 1.0, 1.0); });
+    kd(fr, "box", K.steelD, fx, ch/2, 0, sw - 0.1, ch - 1.6, 2*zl - 2.2);   // the dark web between the chords (reads as an open truss)
+    // x+: the one concrete pier, middle of the face (thick on purpose: "this one takes a pile"), a wider head and foot
+    var pr = mem(MT.pier, hx - pw/2, ch/2, 0, pw, ch, pw, 0), per = api.perTnt(pr); pr.hp = pr.hp0 = Math.max(1, per*((P.ptnt || 4) - 1) + per*0.6);   // P.ptnt TNT in one blast
+    kd(pr, "box", K.concT, hx - pw/2, ch - 0.4, 0, pw + 0.5, 0.8, pw + 0.5); kd(pr, "box", K.concD, hx - pw/2, 0.3, 0, pw + 0.3, 0.6, pw + 0.3);
+    for(i = 0; i < 3; i++) kd(pr, "box", K.concD, hx - pw/2, 1.6 + i*1.7, 0, pw + 0.06, 0.12, pw + 0.06);   // board lines: a cast pier
+    var d = mem(dKey, 0, ch + dk/2, 0, sx - 0.06, dk, sz - 0.06, 0); d.tint = K.concT; d.hp = d.hp0 = d.hp*4;
+    kd(d, "box", K.lite, 0, gh - 0.5, 0, sx + 0.4, 1.0, sz + 0.4);
+    kd(d, "box", K.lobby, -0.6, (gh - 1.2)/2 + 0.1, 0, sx - 6.2, gh - 1.3, sz - 4.0);                                 // a dark glass lobby set back
+    kd(d, "box", K.steelD, -0.6, gh - 1.2, 0, sx - 6.0, 0.15, sz - 3.8);
+    // the core sections (hidden concrete, 2 x 2 per section) and the faces
+    var y = gh, secs = [];
+    for(k = 0; k < ns; k++){ var cs = [];
+      for(i = 0; i < 2; i++) for(var j = 0; j < 2; j++){ var q = mem("g7uPtCore", (i - 0.5)*cx, y + sh/2, (j - 0.5)*cz, cx - 0.02, sh - 0.02, cz - 0.02, 1 + k);
+        q.hp = q.hp0 = q.hp*chp; cs.push(q); }
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, sg = X ? f[0] : f[1], brace = !(X && f[0] > 0);
+        var at = function(u){ return H.near(cs, X ? f[0]*sx/2 : u, X ? u : f[1]*sz/2); };
+        var P3 = function(u, o){ return X ? [sg*(e + o), u] : [u, sg*(e + o)]; };
+        for(var c = 0; c < 4; c++){ var u = -L/2 + (c + 0.5)*L/4, p = P3(u, 0.03);
+          kd(at(u), "box", c % 2 ? K.glass : K.glassL, p[0], y + sh/2, p[1], X ? 0.06 : L/4 - 0.06, sh - 0.06, X ? L/4 - 0.06 : 0.06); }
+        var nf = Math.max(1, Math.round(sh/3.6));
+        for(var fl = 0; fl < nf; fl++){ var fy = y + fl*sh/nf + 0.2, pb = P3(0, 0.12);
+          kd(at(0), "box", K.lite, pb[0], fy, pb[1], X ? 0.24 : L + 0.2, 0.4, X ? L + 0.2 : 0.24); }
+        if(brace){ var pa = P3(-L/2 + 0.4, 0.35), pz = P3(L/2 - 0.4, 0.35), y0 = y + 0.4, y1 = y + sh - 0.2;
+          bar(at(0), K.steel, pa[0], y0, pa[1], pz[0], y1, pz[1], 0.45); bar(at(0), K.steel, pz[0], y0, pz[1], pa[0], y1, pa[1], 0.45);
+          var pm = P3(0, 0.3); kd(at(0), "box", K.steelD, pm[0], y + sh/2, pm[1], X ? 0.3 : 1.0, 1.0, X ? 1.0 : 0.3); }               // gusset plate
+        else for(var m2 = 1; m2 < 8; m2++){ var um = -L/2 + m2*L/8, pf = P3(um, 0.3);
+          kd(at(um), "box", K.body, pf[0], y + sh/2, pf[1], X ? 0.6 : 0.24, sh, X ? 0.24 : 0.6); }                                // x+: concrete fins
+        [-1, 1].forEach(function(s2){ var pc = P3(s2*(L/2 - 0.15), 0.2); kd(at(s2*L/2), "box", K.steel, pc[0], y + sh/2, pc[1], X ? 0.4 : 0.5, sh, X ? 0.5 : 0.4); }); });
+      secs.push(cs); y += sh; }
+    var rf = secs[ns - 1], top = H.near(rf, 0, 0);
+    kd(top, "box", K.lite, 0, y + 0.15, 0, sx + 0.8, 0.3, sz + 0.8); railRect(rf, 0, 0, y + 0.3, hx + 0.2, hz + 0.2, 2.0, K.steelL);
+    kd(top, "box", K.steelD, -1.5, y + 1.3, 0, 4.5, 2.4, 6.0);                                                                    // plant room
+    kd(H.near(rf, -hx, 0), "box", K.steel, -hx + 1.2, y + 4.0, 0, 0.5, 8.0, 0.5); kd(H.near(rf, -hx, 0), "lit", 0xFF6B5B, -hx + 1.2, y + 8.2, 0, 0.4, 0.4, 0.4);   // mast + warning lamp
+    bar(H.near(rf, -hx, 0), K.steelL, -hx + 1.2, y + 0.3, -2.5, -hx + 1.2, y + 7.0, 0, 0.18); bar(H.near(rf, -hx, 0), K.steelL, -hx + 1.2, y + 0.3, 2.5, -hx + 1.2, y + 7.0, 0, 0.18);
+    bgSet(n0, bg0);
+    return { w:sx + 2, d:sz + 2 };
+  };
 })();
