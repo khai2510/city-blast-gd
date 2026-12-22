@@ -2112,12 +2112,22 @@ namespace CityBlast
             bool afford = Save.D.coins >= b.packCost;
             var buyWrap = UI.Node("buyWrap", card.transform);
             buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 62f;
-            var buy = UI.Btn("buy", buyWrap, afford ? "ui-btn-green-rect" : "ui-btn-red-dim", null, 0, () =>
+            // U-145: Keep green button clickable when short on coins; price turns soft-red and opens CoinShortage modal
+            var buy = UI.Btn("buy", buyWrap, "ui-btn-green-rect", null, 0, () =>
             {
-                if (Save.D.coins < b.packCost) return;
+                if (Save.D.coins < b.packCost)
+                {
+                    AudioMan.I.Sfx("tap", 0.6f);
+                    CoinShortage(b.packCost, b.name, () =>
+                    {
+                        if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                        GetMore(b, bought);
+                    });
+                    return;
+                }
                 Save.D.coins -= b.packCost; Boosters.Add(b.key, b.packN);
                 Economy.TrackCoins(-b.packCost, "getmore_" + b.key);
-                UI.Toast("+" + b.packN + " " + b.name); UnityEngine.Object.Destroy(r.gameObject); bought?.Invoke();
+                UI.Toast("+" + b.packN + " " + b.name + "!"); UnityEngine.Object.Destroy(r.gameObject); bought?.Invoke();
             });
             UI.Place((RectTransform)buy.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(226, 58));
 
@@ -2128,10 +2138,10 @@ namespace CityBlast
             hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
             var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
             var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 28f; ciLe.preferredHeight = 28f;
-            var ct = UI.Txt("cost", bh, b.packCost.ToString("N0"), 24, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Body, 2.8f);
+            var ct = UI.Txt("cost", bh, b.packCost.ToString("N0"), 24, afford ? Color.white : C.Hex("#FFD4D4"), true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Hex("#8E1519"), 2.8f);
             ct.font = UI.bodyBold;
             ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(72, 34);
-            buy.interactable = afford;
+            buy.interactable = true;
 
             // U-96f / U-102 Step (4): Rewarded +1 Free Booster (capped 1 / level / booster type; stays available even with No Ads!)
             if (MockAds.RewardedAvailable())
@@ -2185,6 +2195,172 @@ namespace CityBlast
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
             close.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
             var ct2 = UI.Txt("t", close.transform, "Not now", 15, C.Hex("#526485"), true); ct2.font = UI.bodyBold; UI.Stretch(ct2.rectTransform);
+        }
+
+        // ---------------------------------------------------------------- U-145: Coin Shortage modal ("Need N more coins" -> smallest coin pack + claimable Daily Gift -> return to item)
+        public static void CoinShortage(int cost, string itemName, Action onReturn)
+        {
+            if (UI.root == null) return;
+            var prev = UI.root.Find("coinShortage");
+            if (prev != null) { prev.name = "_oldShortage"; prev.gameObject.SetActive(false); UnityEngine.Object.Destroy(prev.gameObject); }
+
+            int shortfall = Mathf.Max(1, cost - Save.D.coins);
+            IapDef pickPack = Iap.Coins[Iap.Coins.Length - 1];
+            int pickIdx = Iap.Coins.Length - 1;
+            for (int i = 0; i < Iap.Coins.Length; i++)
+            {
+                if (Iap.Coins[i].coins >= shortfall) { pickPack = Iap.Coins[i]; pickIdx = i; break; }
+            }
+
+            GameClock.Read();
+            bool dailyReady = DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day);
+            int dailyStep = DailyGift7.NextStep(Save.D.shop.gift);
+            var dailyPrev = DailyGift7.Preview(dailyStep, Screens.PickDailyBoosterPublic());
+            bool showDaily = dailyReady && dailyPrev.coins > 0;
+
+            Economy.TrackOfferView(pickPack.id, "coin_shortage");
+
+            var r = UI.Full("coinShortage", UI.root); r.SetAsLastSibling();
+            UI.Blocker(r, new Color(0.05f, 0.09f, 0.19f, 0.62f));
+            var col = UI.SafeColumn("col", r, UI.MaxContentWidth);
+
+            var card = UI.Img("panel", col, "ui-panel-clean");
+            UI.Place(card.rectTransform, new Vector2(0.5f, 0.50f), Vector2.zero, new Vector2(332, 320));
+
+            var vlg = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            vlg.padding = new RectOffset(20, 20, 54, 20);
+            vlg.spacing = 10f;
+            vlg.childAlignment = TextAnchor.UpperCenter;
+            vlg.childControlWidth = true; vlg.childControlHeight = true;
+            vlg.childForceExpandWidth = true; vlg.childForceExpandHeight = false;
+
+            var csf = card.gameObject.AddComponent<ContentSizeFitter>();
+            csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            var rib = Screens.Ribbon(card.transform, "Need More Coins", Vector2.zero, 274f, 70f);
+            rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
+            rib.pivot = new Vector2(0.5f, 0.5f);
+            rib.anchoredPosition = new Vector2(0, 6f);
+
+            var closeBg = UI.Img("closeX", card.transform, "ui-btn-close-red");
+            closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
+            closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(40, 40), new Vector2(1, 1));
+            var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
+            closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); UnityEngine.Object.Destroy(r.gameObject); });
+            var closeIc = UI.Img("ic", closeBg.transform, "ui-ic-white-x");
+            closeIc.type = UnityEngine.UI.Image.Type.Simple; closeIc.preserveAspect = true; closeIc.raycastTarget = false;
+            UI.Stretch(closeIc.rectTransform, 10f, 10f, 10f, 10f);
+
+            // Headline: exact shortfall ("Need 50 more coins") + current balance vs target item
+            var head = UI.Txt("shortfall", card.transform, "Need " + shortfall.ToString("N0") + " more coins", 20, C.Hex("#B81D24"), true, TextAnchor.MiddleCenter);
+            head.font = UI.bodyBold;
+            head.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+
+            var balPill = UI.Img("balPill", card.transform, "ui-pill-ice");
+            balPill.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
+            var balRow = UI.Node("row", balPill.transform); UI.Stretch(balRow, 10f, 2f, 10f, 2f);
+            var balH = balRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            balH.spacing = 5f; balH.childAlignment = TextAnchor.MiddleCenter;
+            balH.childControlWidth = true; balH.childControlHeight = false;
+            balH.childForceExpandWidth = false; balH.childForceExpandHeight = false;
+            var balIc = UI.Img("ic", balRow, "ic-coin-gold"); balIc.type = UnityEngine.UI.Image.Type.Simple; balIc.preserveAspect = true; balIc.raycastTarget = false;
+            var balIcLe = balIc.gameObject.AddComponent<LayoutElement>(); balIcLe.preferredWidth = 18f; balIcLe.preferredHeight = 18f;
+            string balStr = Save.D.coins.ToString("N0") + " / " + cost.ToString("N0") + (string.IsNullOrEmpty(itemName) ? "" : (" for " + itemName));
+            var balTxt = UI.Txt("t", balRow, balStr, 12, C.Ink, true, TextAnchor.MiddleCenter);
+            balTxt.font = UI.bodyBold;
+            balTxt.resizeTextForBestFit = true; balTxt.resizeTextMinSize = 10; balTxt.resizeTextMaxSize = 12;
+            balTxt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            balTxt.rectTransform.sizeDelta = new Vector2(210f, 22f);
+
+            // Option 1: Smallest Coin Pack covering the shortfall
+            if (Store.CanSell)
+            {
+                var packCard = UI.Img("shortagePack", card.transform, "ui-card-shop-gold");
+                packCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 90f;
+                var pin = UI.Node("in", packCard.transform); UI.Stretch(pin, 12f, 10f, 12f, 10f);
+
+                var pTile = UI.Img("tile", pin, "ui-tile-gold");
+                UI.Place(pTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(60, 60), new Vector2(0, 0.5f));
+                var pIc = UI.Img("ic", pTile.transform, pickIdx >= 1 ? "ic-coin-stack" : "ic-coin-gold");
+                pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
+                UI.Stretch(pIc.rectTransform, 6f, 6f, 6f, 6f);
+
+                var pInfo = UI.Node("info", pin); UI.Stretch(pInfo, 68f, 4f, 96f, 4f);
+                var pVlg = pInfo.gameObject.AddComponent<VerticalLayoutGroup>();
+                pVlg.spacing = 3f; pVlg.childAlignment = TextAnchor.MiddleLeft;
+                pVlg.childControlWidth = true; pVlg.childControlHeight = true;
+                pVlg.childForceExpandWidth = true; pVlg.childForceExpandHeight = false;
+                var pAmt = UI.Txt("amt", pInfo, "+" + pickPack.coins.ToString("N0") + " Coins", 17, C.Ink, true, TextAnchor.MiddleLeft);
+                pAmt.font = UI.bodyBold; pAmt.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
+                var pSub = UI.Txt("sub", pInfo, pickPack.name, 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft);
+                pSub.font = UI.bodyBold; pSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+
+                string rewSummary = "+" + pickPack.coins.ToString("N0") + " Coins";
+                var buyBtn = UI.Btn("buyCoinPack", pin, "ui-btn-green-rect", null, 0, () =>
+                {
+                    AudioMan.I.Sfx("tap", 0.6f);
+                    BuyInline(r, pickPack.id, pickPack.name, rewSummary, () =>
+                    {
+                        AudioMan.I.Sfx("coin", 0.9f); Services.Haptics.Play("upgrade");
+                        UI.Toast((Store.Live ? "" : "[Mock] ") + "+" + pickPack.coins.ToString("N0") + " Coins!");
+                        if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                        onReturn?.Invoke();
+                    });
+                });
+                UI.Place((RectTransform)buyBtn.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(90, 46), new Vector2(1, 0.5f));
+                var bt = UI.Txt("t", buyBtn.transform, Store.Price(pickPack.id), 16, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 2.2f);
+                bt.font = UI.bodyBold; UI.Stretch(bt.rectTransform, 4f, 6f, 4f, 3f); Screens.FitPrice(bt);
+                UISheenSweep.Attach(buyBtn.transform, 4f, 28f, 80f);
+            }
+
+            // Option 2 (conditional): Unclaimed Daily Gift if it grants coins today
+            if (showDaily)
+            {
+                var dCard = UI.Img("shortageDaily", card.transform, "ui-card-shop");
+                dCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 84f;
+                var din = UI.Node("in", dCard.transform); UI.Stretch(din, 12f, 10f, 12f, 10f);
+
+                var dTile = UI.Img("tile", din, "ui-tile-gold");
+                UI.Place(dTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(56, 56), new Vector2(0, 0.5f));
+                var dIc = UI.Img("ic", dTile.transform, "ic-daily");
+                dIc.type = UnityEngine.UI.Image.Type.Simple; dIc.preserveAspect = true; dIc.raycastTarget = false;
+                UI.Stretch(dIc.rectTransform, 5f, 5f, 5f, 5f);
+
+                var dInfo = UI.Node("info", din); UI.Stretch(dInfo, 64f, 4f, 96f, 4f);
+                var dVlg = dInfo.gameObject.AddComponent<VerticalLayoutGroup>();
+                dVlg.spacing = 3f; dVlg.childAlignment = TextAnchor.MiddleLeft;
+                dVlg.childControlWidth = true; dVlg.childControlHeight = true;
+                dVlg.childForceExpandWidth = true; dVlg.childForceExpandHeight = false;
+                var dHead = UI.Txt("nm", dInfo, "Daily Gift · Day " + dailyStep + "/7", 14, C.Ink, true, TextAnchor.MiddleLeft);
+                dHead.font = UI.bodyBold; dHead.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
+                var dSub = UI.Txt("sub", dInfo, "+" + dailyPrev.coins.ToString("N0") + " Coins free!", 12, C.Hex("#135E24"), true, TextAnchor.MiddleLeft);
+                dSub.font = UI.bodyBold; dSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+
+                var dBtn = UI.Btn("claimDailyShortage", din, "ui-btn-green-rect", null, 0, () =>
+                {
+                    var got = Screens.ClaimDailyGiftNow();
+                    if (!got.Any) { UI.Toast("Claimed today — see you tomorrow!"); return; }
+                    UI.Toast("Daily Gift: +" + got.coins.ToString("N0") + " Coins!");
+                    if (r != null) UnityEngine.Object.Destroy(r.gameObject);
+                    if (Save.D.coins >= cost) onReturn?.Invoke();
+                    else CoinShortage(cost, itemName, onReturn);
+                });
+                UI.Place((RectTransform)dBtn.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(90, 44), new Vector2(1, 0.5f));
+                var dt = UI.Txt("t", dBtn.transform, "Free", 17, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 2.2f);
+                dt.font = UI.bodyBold; UI.Stretch(dt.rectTransform, 6f, 6f, 6f, 3f);
+            }
+
+            var close = UI.Btn("close", card.transform, null, null, 0, () => { AudioMan.I.Sfx("tap", 0.5f); UnityEngine.Object.Destroy(r.gameObject); });
+            ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
+            close.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
+            var ct3 = UI.Txt("t", close.transform, "Not Now", 15, C.Hex("#526485"), true); ct3.font = UI.bodyBold; UI.Stretch(ct3.rectTransform);
+
+            if (!Save.D.rm)
+                UI.Run(UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, Motion.OutBack(x)); }));
         }
 
         // ---------------------------------------------------------------- pre-level booster pick (U-23a, web main/prelevel.js)

@@ -1024,6 +1024,24 @@ namespace CityBlast
             return DailyGift7.PickBooster(list);
         }
 
+        internal static string PickDailyBoosterPublic() { return PickDailyBooster(); }
+
+        // U-145: Shared atomic daily gift claim (used by Daily modal and CoinShortage quick-claim)
+        internal static Gift ClaimDailyGiftNow()
+        {
+            GameClock.Read();
+            var got = DailyGift7.Claim(ref Save.D.shop.gift, GameClock.Day, PickDailyBooster());
+            if (!got.Any) return got;
+            if (got.coins > 0) Save.D.coins += got.coins;
+            if (got.booster != null && got.boosterN > 0) SaveData.Set(Save.D.bst, got.booster, Boosters.Stock(got.booster) + got.boosterN);
+            Save.Write();
+            if (got.coins > 0) Economy.TrackCoins(got.coins, "daily_gift");
+            if (Services.Analytics != null) Services.Analytics.Event("gift_claim", new Dictionary<string, object> { { "step", got.step }, { "coins", got.coins }, { "booster", got.booster ?? "" } });
+            AudioMan.I.Sfx("coin", 0.8f); Services.Haptics.Play("upgrade");
+            if (I != null) I.Refresh();
+            return got;
+        }
+
         static string DailyRewardLabel(Gift g)
         {
             if (g.booster != null) { var b = Boosters.Get(g.booster); return "+" + g.boosterN + " " + (b != null ? b.shortName : g.booster); }
@@ -1804,7 +1822,9 @@ namespace CityBlast
         }
 
         // ---------------------------------------------------------------- Shop (U-102 Step 5: Unity IAP Catalog + Special Offers + Bundles + Boosters + 2x3 Coin Packs + Restore!)
-        public void ShowShop()
+        public void ShowShop() { ShowShop(null); }
+
+        public void ShowShop(string focusCardName)
         {
             bool shopWasOpen = shop != null && shop.gameObject.activeSelf;
             string prevShownOffer = shopWasOpen ? shopShownOfferId : null;
@@ -1829,7 +1849,7 @@ namespace CityBlast
 
             var listHost = UI.Node("listHost", col);
             UI.Stretch(listHost, 0, 96, 0, 102);
-            UI.ScrollList("scroll", listHost, out var content, 12f, new RectOffset(14, 14, 12, 26));
+            var shopScroll = UI.ScrollList("scroll", listHost, out var content, 12f, new RectOffset(14, 14, 12, 26));
             // U-144(3): Soft top & bottom scroll edge fades so scrolling cards fade smoothly instead of hard-clipping labels
             AddScrollEdgeFade(listHost, topEdge: true, 16f, C.Hex("#6AC5FA"));
             AddScrollEdgeFade(listHost, topEdge: false, 24f, C.Hex("#CEE9FF"));
@@ -2061,27 +2081,40 @@ namespace CityBlast
 
             ShopBadge(bunCard.transform, "COIN DEAL");
             int bunCost = Economy.BundlePrice(Mathf.Max(1, unlockedBoosterCount));   // U-137: 500 / 950 / 1,450 by 1 / 2 / 3 unlocked boosters
-            bool affordBun = unlockedBoosterCount > 0 && Save.D.coins >= bunCost;
-            var bbt = UI.Btn("buyBun", bin, affordBun ? "ui-btn-gold-rect" : "ui-btn-red-dim", null, 0, () =>
+            if (unlockedBoosterCount == 0)
             {
-                if (unlockedBoosterCount == 0) { UI.Toast("Unlocks at Level " + Boosters.All[0].unlockAt); return; }
-                if (Save.D.coins < bunCost) { UI.Toast("Not enough coins"); return; }
-                Save.D.coins -= bunCost;
-                foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, Economy.BundleN);
-                Economy.TrackCoins(-bunCost, "booster_bundle");
-                AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: +" + Economy.BundleN + " of every unlocked Booster!");
-                ShowShop();
-            });
-            UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 50), new Vector2(1, 0.5f));
-            var bbh = UI.Node("c", bbt.transform); UI.Stretch(bbh, 8f, 8f, 8f, 4f);
-            var bbl = bbh.gameObject.AddComponent<HorizontalLayoutGroup>();
-            bbl.spacing = 5f; bbl.childAlignment = TextAnchor.MiddleCenter;
-            bbl.childControlWidth = true; bbl.childControlHeight = false; bbl.childForceExpandWidth = false; bbl.childForceExpandHeight = false;
-            var bci = UI.Img("ci", bbh, "ic-coin-gold"); bci.type = UnityEngine.UI.Image.Type.Simple; bci.preserveAspect = true; bci.raycastTarget = false;
-            var bciLe = bci.gameObject.AddComponent<LayoutElement>(); bciLe.preferredWidth = 22f; bciLe.preferredHeight = 22f;
-            var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), 19, Color.white, true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#7D3B03") : C.Hex("#242E40"), 2.2f); bct.font = UI.bodyBold;
-            bct.resizeTextForBestFit = true; bct.resizeTextMinSize = 13; bct.resizeTextMaxSize = 19;
-            bct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bct.rectTransform.sizeDelta = new Vector2(54, 28);
+                // U-145: Only locked items use grey button
+                ShopLockButton(bin, Boosters.All[0].unlockAt);
+            }
+            else
+            {
+                bool affordBun = Save.D.coins >= bunCost;
+                // U-145: Keep vibrant colored button when short on coins; highlight price soft-red & open CoinShortage modal
+                var bbt = UI.Btn("buyBun", bin, "ui-btn-gold-rect", null, 0, () =>
+                {
+                    if (Save.D.coins < bunCost)
+                    {
+                        AudioMan.I.Sfx("tap", 0.6f);
+                        Overlays.CoinShortage(bunCost, "Booster Bundle", () => ShowShop("bundleDeal"));
+                        return;
+                    }
+                    Save.D.coins -= bunCost;
+                    foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, Economy.BundleN);
+                    Economy.TrackCoins(-bunCost, "booster_bundle");
+                    AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: +" + Economy.BundleN + " of every unlocked Booster!");
+                    ShowShop("bundleDeal");
+                });
+                UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(104, 50), new Vector2(1, 0.5f));
+                var bbh = UI.Node("c", bbt.transform); UI.Stretch(bbh, 8f, 8f, 8f, 4f);
+                var bbl = bbh.gameObject.AddComponent<HorizontalLayoutGroup>();
+                bbl.spacing = 5f; bbl.childAlignment = TextAnchor.MiddleCenter;
+                bbl.childControlWidth = true; bbl.childControlHeight = false; bbl.childForceExpandWidth = false; bbl.childForceExpandHeight = false;
+                var bci = UI.Img("ci", bbh, "ic-coin-gold"); bci.type = UnityEngine.UI.Image.Type.Simple; bci.preserveAspect = true; bci.raycastTarget = false;
+                var bciLe = bci.gameObject.AddComponent<LayoutElement>(); bciLe.preferredWidth = 22f; bciLe.preferredHeight = 22f;
+                var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), 19, affordBun ? Color.white : C.Hex("#FFD4D4"), true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#7D3B03") : C.Hex("#8E1519"), 2.2f); bct.font = UI.bodyBold;
+                bct.resizeTextForBestFit = true; bct.resizeTextMinSize = 13; bct.resizeTextMaxSize = 19;
+                bct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bct.rectTransform.sizeDelta = new Vector2(54, 28);
+            }
 
             // -------- SECTION 3: BOOSTERS (Coins) --------
             ShopSectionHeader(content, "BOOSTERS");
@@ -2129,15 +2162,21 @@ namespace CityBlast
                 if (!isUnlocked) { ShopLockButton(right, def.unlockAt); continue; }   // U-129a: not sold before its level (buying one used to open it early)
 
                 bool afford = Save.D.coins >= def.packCost;
-                var bt = UI.Btn("buy", right, afford ? "ui-btn-green-rect" : "ui-btn-red-dim", null, 0, () =>
+                // U-145: Unlocked booster keeps colored button even when short on coins (soft-red price -> opens CoinShortage modal)
+                var bt = UI.Btn("buy", right, "ui-btn-green-rect", null, 0, () =>
                 {
-                    if (Save.D.coins < def.packCost) { UI.Toast("Not enough coins"); return; }
+                    if (Save.D.coins < def.packCost)
+                    {
+                        AudioMan.I.Sfx("tap", 0.6f);
+                        Overlays.CoinShortage(def.packCost, def.name, () => ShowShop("bst_" + def.key));
+                        return;
+                    }
                     Save.D.coins -= def.packCost;
                     Boosters.Add(def.key, def.packN);
                     Economy.TrackCoins(-def.packCost, "booster_" + def.key);
                     AudioMan.I.Sfx("upgrade"); Services.Haptics.Play("upgrade");
                     UI.Toast("+" + def.packN + " " + def.name + "!");
-                    ShowShop();
+                    ShowShop("bst_" + def.key);
                 });
                 UI.Place((RectTransform)bt.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(104, 50));
                 var bh = UI.Node("c", bt.transform); UI.Stretch(bh, 8f, 8f, 8f, 4f);
@@ -2146,7 +2185,7 @@ namespace CityBlast
                 hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
                 var ci = UI.Img("ci", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
                 var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 22f; ciLe.preferredHeight = 22f;
-                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), 19, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#135E24") : C.Hex("#242E40"), 2.2f); ct.font = UI.bodyBold;
+                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), 19, afford ? Color.white : C.Hex("#FFD4D4"), true, TextAnchor.MiddleCenter, afford ? C.Hex("#135E24") : C.Hex("#8E1519"), 2.2f); ct.font = UI.bodyBold;
                 ct.resizeTextForBestFit = true; ct.resizeTextMinSize = 13; ct.resizeTextMaxSize = 19;
                 ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(54, 28);
             }
@@ -2211,6 +2250,30 @@ namespace CityBlast
             var fnLe = footNote.gameObject.AddComponent<LayoutElement>(); fnLe.preferredWidth = 320f; fnLe.preferredHeight = 20f;
 
             TabBar(shop, 0);
+
+            if (!string.IsNullOrEmpty(focusCardName))
+                UI.Run(FocusShopCardRoutine(shopScroll, content, focusCardName));
+        }
+
+        // U-145: Return to & highlight the exact Shop card the player tried to buy after topping up coins
+        static IEnumerator FocusShopCardRoutine(ScrollRect sr, RectTransform content, string cardName)
+        {
+            yield return null;
+            if (sr == null || content == null) yield break;
+            Canvas.ForceUpdateCanvases();
+            var target = content.Find(cardName) as RectTransform;
+            if (target == null) yield break;
+            var vp = sr.viewport != null ? sr.viewport : (RectTransform)sr.transform;
+            float contentH = content.rect.height;
+            float vpH = vp.rect.height;
+            float maxScroll = Mathf.Max(0f, contentH - vpH);
+            if (maxScroll > 1f)
+            {
+                float cardCenterFromTop = -target.anchoredPosition.y + (target.pivot.y - 0.5f) * target.rect.height;
+                float desiredTop = Mathf.Clamp(cardCenterFromTop - vpH * 0.5f, 0f, maxScroll);
+                sr.verticalNormalizedPosition = Mathf.Clamp01(1f - desiredTop / maxScroll);
+            }
+            if (!Save.D.rm) UI.Bump(target, 1.045f, 0.26f);
         }
 
         static Sprite shopEdgeFadeTopSpr, shopEdgeFadeBotSpr;
