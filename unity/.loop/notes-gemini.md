@@ -1,8 +1,8 @@
-# notes-gemini — PREP 2026-12-23 05:15 (`wt-gemini`, đã gộp `cg-good-20261223-041807-27824-2399` `4b628494` 0 xung đột, chuẩn bị **`1/3` mã U (`U-43`)**: skin **`L37 Office Row`** trong `CityBackdrop.cs` khớp 100 % `U37/2-ART.md` PA1 + `U-180` `FragFacadeSpec` `L37` `92` khối + `350` ô kính `WindowGlass`; Roslyn `EXIT: 0 (25 files, 305 refs)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`Hud.cs`/`Screens.cs`/`Overlays.cs` → `0` xung đột với `37e4d94b`, `0` Unity MCP — DỪNG PREP chờ gộp)
+# notes-gemini — PREP 2026-12-23 05:15 (`wt-gemini`, đã đồng bộ trọn `cg-good-20261223-050654-27824-4960` `2cf6534e` — gỡ sạch xung đột `notes-gemini.md`, chuẩn bị **`1/3` mã U (`U-43`)**: skin **`L37 Office Row`** trong `CityBackdrop.cs` khớp 100 % `U37/2-ART.md` PA1 + `U-180` `FragFacadeSpec` `L37` `92` khối + `350` ô kính `WindowGlass`; Roslyn `EXIT: 0 (25 files, 305 refs)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`Hud.cs`/`Screens.cs`/`Overlays.cs`, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
-- `STATE.md`: `commit_awaiting_verdict: 37e4d94b` (Claude đang chấm lượt build `U-200/U-204/U-43` `L38+L39` của Gemini), `last_good_tag: cg-good-20261223-041807-27824-2399` (`4b628494`, Claude `U-208` đã PASS). Đã `git merge cg-good-20261223-041807-27824-2399` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp).
-- Cố ý **không chạm** `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md`, `DAILY.md`, `metrics/feedback.csv`, `Hud.cs`, `Screens.cs`, `Overlays.cs` → gộp sạch `0` xung đột sau khi `37e4d94b` PASS.
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261223-050654-27824-4960` (`2cf6534e`, Claude đã chấm PASS `37e4d94b`). Đã `git merge cg-good-20261223-050654-27824-4960` vào `wt-gemini` và gỡ gọn xung đột duy nhất ở `notes-gemini.md` (`0` xung đột `CityBackdrop.cs`; KHÔNG merge `ws-unity` trực tiếp).
+- Cố ý **không chạm** `QUEUE.md`, `handoff.md`, `NEEDS_REVIEW.md`, `DAILY.md`, `metrics/feedback.csv`, `Hud.cs`, `Screens.cs`, `Overlays.cs` → gộp sạch `0` xung đột ở lượt `GO ROLE=build` kế tiếp.
 - Đã kiểm tra lại `UIKit.cs:450` (phần toast hẹp của `U-189b`): `U-202` đã co `pillW = Clamp(preferredWidth + 44, 164, 344)` nên không cần sửa thêm. Các việc Gemini khác (`U-199`, `U-213`, `U-214`, `U-215`, `U-120a`, `U-115c`) đều đang chờ Khai/Claude; `U40`/`U41` chưa có `1-GD-SPEC.md` trong `cg-good`.
 
 ## 2. Chi tiết 1 việc đã chuẩn bị trong `wt-gemini` (`1/3` mã U)
@@ -25,6 +25,16 @@
    - Kiểm mắt: lưới lam sáng + dải spandrel `#C98B4B`/`#4E7E8C` + mái buồm cong + 2 trụ `+x` `T` đọc tức thì ở `393 px`, dãy `O1/O2/O3` tách 3 nhịp rõ nét, không trùng `L21`/`L24`/`L38`.
    - Đo `LastWindowPaneCount` (kỳ vọng `350`), `fragSpecs` (`92`), `Plan/Peak SetPass`, `Camera.Render ms`, khung `U-89` (`1080×1920` & `1320×2868`), `15/15` shader sạch, lời giải `3+3 TNT` `T:x+` vẫn `WIN Đ1`, chấm `U-59` ≥ 24/25, ghi `metrics/feedback.csv`.
 3. **Hồi quy & bàn giao:** chạy `L01–L05` P+B (`5/5 WIN Đ1`), `python3 unity/tools/gate0.py all`, `python3 -I unity/tools/m6gate.py`, cập nhật `QUEUE.md` (`U-43` hoàn thiện trọn bộ `L37–L39`) & `handoff.md`, khôi phục save gốc, thoát Play Mode, commit & `relay.sh gemini-done`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-23 05:05 (Hoàn tất kiểm chứng Unity & bàn giao trọn **`3/3` mã U** đã gộp từ `wt-gemini`: **`U-200`** bản vẽ P2 `U39 Block Party` `gate0.py all = 33/33 ĐẠT`; **`U-43`** skin gộp `L38 Braced Tower` `25.0/25` (`194` `WindowGlass`, `U-180` `73` khối, `Plan SP 80 / PeakSP 95 / Ren 2.50–2.69 ms`, `WIN Đ1 100 %`) & `L39 Block Party` `25.0/25` (9 sắc gạch di sản + mái hiên sọc + `184` `WindowGlass`, `Plan SP 70 / PeakSP 96 / Ren 3.02–3.11 ms`, `WIN 90.14 %`), khung `1080×1920` & `1320×2868` `4/4 PASS`; **`U-204`** `Hud.FlyCoin` → `Hud.root` kiểm trên `L37`/`L39` `0.25–0.40 s` + stress test đạt `hudAlpha = 0.00 / uiRootFly = 0 / fxLayers = 0`; hồi quy `L01–L05` `5/5 WIN Đ1`, `15/15` shader sạch, `m6gate` exit `0`, `0` lỗi Console, save khôi phục nguyên vẹn)
+
+- **`U-200` (`unity/levels-gd/U39/`):** `python3 unity/tools/gate0.py all` đạt **`33/33 màn đạt`** trên `ws-unity`; `m6gate.py` exit `0` (`0` chặn).
+- **`U-43` (`CityBackdrop.cs`, `L38` & `L39`):** kiểm mắt trực tiếp cả `1080×1920` và `1320×2868` (`Quality = 2`, `unity/mac-shots/u43-L38-L39-u204/01..09.jpg`) — `L38` trụ bê tông sáng `+x` bật cực mạnh cạnh khung thép giằng X tối & kính biển, mảnh `U-180` giữ mặt tường `T`/`H`/`K`; `L39` 9 sắc gạch di sản ấm + đá góc kem + mái hiên sọc tách bạch hoàn toàn từng toà & hàng domino. Ghi nhận 2 dòng `U-59`/`U-51` (`25.0/25`) vào `metrics/feedback.csv`.
+- **`U-204` (`Hud.cs:1447`):** kiểm `L37` & `L39` lúc mở `CLEARED!` (`0.25–0.40 s`, gồm stress test bắn `Hud.I.FlyCoin` ngay vùng chữ `"D"`): `hudAlpha = 0.00`, `uiRootFly = 0`, `hudRootFly = 1` (ẩn sạch dưới `Hud.root`), ví cộng chuẩn `1000 → 1020`, `GoHome fxLayers = 0`. Đã mở đề xuất `U-221` (`proposed` cho Claude) cho lỗi `Screens.SyncPiggyBank()` backfill `+5000` (UX vòng 11 #3).
+- **Hồi quy & trạng thái:** `L01–L05` P+B `5/5 WIN Đ1` (`94.90 / 99.94 / 100.00 / 99.69 / 99.73 %`), `15/15` shader sạch, `saveSame = True` (`1475 bytes`), `0` `.meta` mới, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode.
+- **Việc kế tiếp cho đợt PREP sau:** (1) `U-43` skin `L37 Office Row` (theo `U37/2-ART.md` PA1) + `L40` khi Claude dựng xong & đạt `cg-good`; (2) bản vẽ P2 `U40`/`U41` khi có `1-GD-SPEC.md` đạt `cg-good`.
 
 ---
 
