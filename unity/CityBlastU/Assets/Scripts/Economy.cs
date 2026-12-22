@@ -104,7 +104,8 @@ namespace CityBlast
         public static readonly IapDef FailOffer = new IapDef { id = "fail_offer", name = "Rescue Pack", usd = 4.99f, coins = 1500, tnt = 3, ball = 1 };
         // U-132: Lose 2-page rescue offers + Post-Boss Progress Offers (48 h each, once per lifetime)
         public static readonly IapDef RescuePack = new IapDef { id = "rescue_pack", name = "Rescue Pack", usd = 3.99f, coins = 1000, tnt = 3, ball = 1 };
-        public static readonly IapDef RescueMega = new IapDef { id = "rescue_mega", name = "Rescue Mega", usd = 5.99f, coins = 0, tnt = 3, boosterEach = 2 };
+        // U-173(1) Khai 22/12: +1,500 coins; it paid less than the $3.99 Rescue Pack in Shop value (600-1,700 coins vs 1,300)
+        public static readonly IapDef RescueMega = new IapDef { id = "rescue_mega", name = "Rescue Mega", usd = 5.99f, coins = 1500, tnt = 3, boosterEach = 2 };
         public static readonly IapDef Progress1 = new IapDef { id = "progress_1", name = "Builder Offer", usd = 1.99f, coins = 1200, boosterEach = 1, fromLevel = Economy.Progress1AfterLevel + 1, hours = Economy.TimedOfferHours };
         public static readonly IapDef Progress2 = new IapDef { id = "progress_2", name = "Master Offer", usd = 2.99f, coins = 1800, boosterEach = 2, fromLevel = Economy.Progress2AfterLevel + 1, hours = Economy.TimedOfferHours };
         public static readonly IapDef NoAds = new IapDef { id = "no_ads", name = "Remove Ads", usd = 7.99f, noAds = true };
@@ -116,6 +117,22 @@ namespace CityBlast
 
         public static readonly List<IapDef> All = new List<IapDef>(Coins) { Starter, FailOffer, RescuePack, RescueMega, Progress1, Progress2, NoAds, Piggy, BundleSmall, BundleMega };
         public static IapDef Get(string id) { return All.Find(d => d.id == id); }
+
+        // U-173(1): what a pack pays besides its TNT, item by item as Store.Grant gives it: "+1,500 Coins + 2 Ball + 2 Net"
+        // (only boosters already unlocked, so never a locked one); "" when it pays nothing else
+        public static string ItemsLine(IapDef d)
+        {
+            var sb = new System.Text.StringBuilder();
+            if (d.coins > 0) sb.Append("+").Append(d.coins.ToString("N0")).Append(" Coins");
+            foreach (var b in Boosters.All)
+            {
+                if (!Boosters.Unlocked(b.key)) continue;
+                int n = d.boosterEach + (b.key == "wreck" ? d.ball : 0);
+                if (n <= 0) continue;
+                sb.Append(sb.Length > 0 ? " + " : "+").Append(n).Append(" ").Append(b.shortName);
+            }
+            return sb.ToString();
+        }
     }
 
     public class LevelInfo { public int slot; public string name; public bool hard, boss; }

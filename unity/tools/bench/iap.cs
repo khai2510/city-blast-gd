@@ -20,12 +20,12 @@ Func<string> state = () => { var d = CityBlast.Save.D; return "c" + d.coins + " 
   + " open" + CityBlast.SaveData.Get(d.bseen, "wreck") + CityBlast.SaveData.Get(d.bseen, "net") + CityBlast.SaveData.Get(d.bseen, "sky") + (d.shop.noAds ? " noads" : "") + (d.shop.starter ? " starter" : "") + " pig" + d.shop.pk[0]; };
 Action<string, string, string> check = (name, got, want) => { all++; bool ok = got == want; if (!ok) bad++; outp.Append((ok ? "ok   " : "FAIL ") + name + " | " + got + (ok ? "" : " | want " + want) + "\n"); };
 try {
-  // what one delivery must leave, from "c700 b110 open110 pig2000" (Ball + Net opened). fail_offer: 1500 + 900 (the price of one rescue, spent by the open Lose card)
+  // what one delivery must leave, from "c700 b110 open110 pig2000" (Ball + Net opened). fail_offer: 1500 + 900 (the price of one rescue, spent by the open Lose card); rescue_mega 1500 + 900 since U-173
   var want = new Dictionary<string, string> {
     { "coins_1", "c1700 b110 open110 pig2000" }, { "coins_2", "c3500 b110 open110 pig2000" }, { "coins_3", "c6900 b110 open110 pig2000" },
     { "coins_4", "c14700 b110 open110 pig2000" }, { "coins_5", "c40700 b110 open110 pig2000" }, { "coins_6", "c100700 b110 open110 pig2000" },
     { "starter", "c2200 b330 open110 starter pig2000" }, { "fail_offer", "c3100 b210 open110 pig2000" },
-    { "rescue_pack", "c2600 b210 open110 pig2000" }, { "rescue_mega", "c1600 b330 open110 pig2000" },
+    { "rescue_pack", "c2600 b210 open110 pig2000" }, { "rescue_mega", "c3100 b330 open110 pig2000" },
     { "progress_1", "c1900 b220 open110 pig2000" }, { "progress_2", "c2500 b330 open110 pig2000" },
     { "no_ads", "c700 b110 open110 noads pig2000" },
     { "piggy_bank", "c2700 b110 open110 pig0" }, { "bundle_small", "c3200 b330 open110 pig2000" }, { "bundle_mega", "c5200 b440 open110 pig2000" } };
