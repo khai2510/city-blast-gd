@@ -642,6 +642,13 @@ namespace CityBlast
         {
             shopShownOfferId = null;
             if (chestModal != null) { chestModal.gameObject.SetActive(false); Destroy(chestModal.gameObject); chestModal = null; }   // never left open over the next screen
+            // U-222: the Home cards (pack offer, its "AREA N COMPLETE!" lead-in, daily gift) live on UI.root, not under Home, so a
+            // screen change used to leave them up behind the level and its lose / OOPS card. Leaving Home drops them (= their ✕);
+            // the offer stays on the Home chip / in the Shop. Offer timing is not changed (U-220h).
+            if (offerModal != null) { offerModal.name = "_oldOffer"; offerModal.gameObject.SetActive(false); Destroy(offerModal.gameObject); offerModal = null; }
+            offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
+            if (areaDone != null) { areaDone.gameObject.SetActive(false); Destroy(areaDone.gameObject); areaDone = null; }
+            if (dailyModal != null) { dailyModal.name = "_oldDaily"; dailyModal.gameObject.SetActive(false); Destroy(dailyModal.gameObject); dailyModal = null; }
             foreach (var r in new[] { home, map, settings, shop })
                 if (r != null) r.gameObject.SetActive(false);
         }

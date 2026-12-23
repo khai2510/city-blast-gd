@@ -2762,3 +2762,13 @@
 4. GIF/ảnh trước/sau L24 + L37 cho QUEUE. Không cần chơi mù (không đổi màn); Sky mở Lv.31 nên L21–30 chỉ khi chơi lại.
 5. `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff Gemini: Sky trên bê tông giờ phá cột rộng ~3.5 m sâu ~17–20 m; VFX `EmitSkyImpactVfx` vẫn ở đỉnh (việc art Đề xuất 3 của audit, nếu muốn cột bụi theo chiều sâu).
+
+## 2026-12-23 PREP (164): U-222 Starter chồng sau thẻ thua/OOPS
+- Đầu lượt: STATE `commit_awaiting_verdict: 18a68462` (U-224) → KHÔNG gộp ws-unity; gộp `cg-good-20261223-132935-27824-25902` (35 commit, xung đột chỉ notes-claude.md, giữ cả hai phần). U-224 đang chờ chấm, không FAIL mới. Việc ready kế: U-99b/c gộp với L31–36, U-184 sau U-186 (chưa chấm), U-188 cần Unity, U-211 sau U-210 (parked), U-216 cần Unity → **U-222**.
+- **Điều tra (đọc code):** `offerModal`, `areaDone` ("AREA N COMPLETE!"), `dailyModal` nằm trên `UI.root`, không dưới `home`; `Screens.HideAll()` (gọi từ `App.PlayRun`, ShowMap, ShowShop, ShowHome) chỉ đóng `chestModal` + ẩn 4 màn → thẻ chào ở lại suốt màn chơi. Luồng thật: `ShowOfferModal` chỉ gọi từ Home (CheckHomeOffer sau GoHome/App.Start, chip Home), có blocker toàn màn → người chơi không bấm Play được khi thẻ đang mở ⇒ luồng thật **không** ra ảnh này; ảnh 06/07 là do bộ chấm (`test-20261223-0352` §18 tự ghi: save tạm `starter=false`, không đóng `offerModal` như uxtour). Vẫn chặn cho chắc: thẻ chào không được sống qua chuyển màn.
+- **Đổi (`Screens.cs` `HideAll`):** đóng `offerModal` (+ xoá timer offerModal*), `areaDone`, `dailyModal` như bấm ✕. Gói vẫn ở chip Home / Shop; không đổi thời điểm/điều kiện chào (U-220h). `AreaCompleteThenOffer` tự `yield break` khi `ov` bị huỷ.
+### Kế hoạch kiểm (lượt build)
+1. Compile + Console 0 lỗi.
+2. Save thật vừa thắng L9 (starter chưa hiện): GoHome → Starter tự mở → ✕ → Play L10 → thua: thẻ thua sạch. Lặp lại kiểu bộ chấm: để Starter mở, gọi `App.I.PlayLevel(13)` từ execute_code → `UI.root.Find("offerModal") == null` sau 1 khung, thẻ thua/OOPS L14/L15 không còn ruy băng Starter phía sau (chụp như `mac-shots/a7a87218/06,07`).
+3. Thắng L10 (Area 1 Boss) có gói theo giờ: "AREA 1 COMPLETE!" 1.2 s rồi gói mở (không đổi); chip Home + Shop còn gói; Daily gift mở/✕/claim vẫn như cũ.
+4. uxtour chạy lại 0 lỗi (nó `drop("offerModal")` sẵn, không cần sửa).
