@@ -2511,8 +2511,8 @@ namespace CityBlast
             bool afford = Save.D.coins >= b.packCost;
             var buyWrap = UI.Node("buyWrap", card.transform);
             buyWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = afford ? 62f : 78f;
-            // U-145 / U-196 (UX v9): Keep price crisp white (colorblind-safe); use one unified muted slate-blue button + "Need N more coins" when short
-            var buy = UI.Btn("buy", buyWrap, afford ? "ui-btn-green-rect" : "ui-btn-teal-rect", null, 0, () =>
+            // U-145 / U-196 / U-227 (UX v13 #3): Unified blue coin-purchase button family (vibrant blue when affordable, muted slate-blue + "Need N" when short; matches Shop)
+            var buy = UI.Btn("buy", buyWrap, afford ? "ui-sq-blue" : "ui-btn-teal-rect", null, 0, () =>
             {
                 if (Save.D.coins < b.packCost)
                 {
@@ -2539,7 +2539,7 @@ namespace CityBlast
             hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
             var ci = UI.Img("c", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
             var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = 28f; ciLe.preferredHeight = 28f;
-            var ct = UI.Txt("cost", bh, b.packCost.ToString("N0"), 24, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#114D16") : C.Hex("#1E3148"), 2.8f);
+            var ct = UI.Txt("cost", bh, b.packCost.ToString("N0"), 24, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#0E3268") : C.Hex("#1E3148"), 2.8f);
             ct.font = UI.bodyBold;
             ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(72, 34);
             buy.interactable = true;
