@@ -1760,7 +1760,12 @@ namespace CityBlast
                 else if (ballChainGo != null) ballChainGo.SetActive(false);
 
                 if (trackedBallXray != null && Camera.main != null)
-                    trackedBallXray.rotation = Camera.main.transform.rotation;
+                {
+                    // U-223: Offset X-ray quad just in front of the sphere's near cap so ironShell never self-occludes ZTest Greater in open air
+                    var camT = Camera.main.transform;
+                    trackedBallXray.position = bp - camT.forward * (ballWorldRadius + 0.28f);
+                    trackedBallXray.rotation = camT.rotation;
+                }
 
                 if (!ballRetracting)
                 {
