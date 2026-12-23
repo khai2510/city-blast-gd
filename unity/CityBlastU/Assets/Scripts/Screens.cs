@@ -2356,6 +2356,8 @@ namespace CityBlast
                     var def = Iap.Coins[idx];
                     bool highlight = idx == Iap.Coins.Length - 1;   // U-157(2) (Khai 22/12): no "Popular" pack until real sales say so; U-198: Best Value = last (most coins per $)
                     var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
+                    // U-198: equal cells, the sprite's own size must not widen a card next to the blank pad
+                    var cle = card.GetComponent<LayoutElement>() ?? card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
 
                     var cv = UI.Node("cv", card.transform); UI.Stretch(cv, 10f, 10f, 10f, 12f);
                     var cvl = cv.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -2380,7 +2382,7 @@ namespace CityBlast
                     if (highlight) ShopBadge(card.transform, "Best Value");
                 }
                 // U-198: 7 packs, the last row has one card; a blank cell keeps it half width like the rest of the grid
-                if (rowIdx + 1 >= Iap.Coins.Length) UI.Node("coinPad", gridRow);
+                if (rowIdx + 1 >= Iap.Coins.Length) { var pad = UI.Node("coinPad", gridRow).gameObject.AddComponent<LayoutElement>(); pad.minWidth = 0f; pad.preferredWidth = 0f; pad.flexibleWidth = 1f; }
             }
 
             // -------- SECTION 5: RESTORE PURCHASES (Apple Guideline 3.1.1) & SANDBOX STATUS --------
