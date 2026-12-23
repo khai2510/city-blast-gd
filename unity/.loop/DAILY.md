@@ -853,3 +853,5 @@
 2026-12-23 06:58 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261223-064433-27824-24971-claude
 2026-12-23 06:58 | claude |  | done | loop: DAILY build U-206/U-209
 2026-12-23 08:32 | gemini | cg-good-20261223-080416-27824-1930 | pass | chấm PASS (unity/.loop/reports/test-20261223-0809.md)
+2026-12-23 09:49 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
+2026-12-23 09:49 | gemini | - | idle | không có commit code
