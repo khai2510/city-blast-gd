@@ -1471,6 +1471,7 @@ namespace CityBlast
         // U-223: ball size and strength. BallScale stays inside the 1.925 +- 0.2 that Fx.cs uses to find the ball (art, Gemini)
         const float BallScale = 2.1f, BallLen = 14f, BallRc = 2.2f, BallR = 3.4f, BallDmg = 650f, BallDrive = 4500f; const int BallMaxKills = 40;
         public int lastBallKills; public float lastBallEnergy;   // read by the bench (unity/tools/bench/ball.cs)
+        public int lastSkyKills; public float lastSkyDmg, lastSkyDepth, lastSkyRc;   // U-224: the last Sky Strike, for the bench
 
         IEnumerator Ball(Vector3 hit, float s)
         {
@@ -1540,8 +1541,28 @@ namespace CityBlast
         {
             if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
-            float roof = 0; foreach (var b in sim.blocks) if (!b.dead && !b.anchor && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f) roof = Mathf.Max(roof, b.P.y + b.half.y);
+            // U-224: the roof is the top of the target column (the protected building and props are not a roof to land on)
+            float roof = 0; Member roofB = m;
+            foreach (var b in sim.blocks)
+                if (!b.dead && !b.anchor && !b.keep && !b.prop && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f && b.P.y + b.half.y > roof) { roof = b.P.y + b.half.y; roofB = b; }
+            if (roof <= 0) roof = m.P.y + m.half.y;
             var top = new Vector3(m.P.x, roof, m.P.z);
+            // U-224: the web strike (780 dmg, core 1.4 m, 7.5 m deep) was made for web-size blocks; on the concrete towers
+            // (g7uPtCore 1040 hp, 4-5 m blocks, 52-66 m tall) it broke nothing. When the column holds a block harder than 780,
+            // the strike scales to it: dmg 1.1 x that hp, core radius 1.5 x the roof block's half width (1.4..3.6 m), depth
+            // 0.3 x the building's height. Softer columns (L1-20 masonry, L31-36) keep the web numbers.
+            float depth = 7.5f * s, rc = 1.4f, R = 3.2f, dmg = 780f;
+            float hard = sim.HardestNear(top, top - Vector3.up * depth, rc);
+            if (hard > dmg)
+            {
+                string bid = m.d != null ? m.d.bid : null; float baseY = roof;
+                foreach (var b in sim.blocks)
+                    if (!b.dead && !b.anchor && !b.keep && !b.prop && b.d != null && !string.IsNullOrEmpty(bid) && b.d.bid == bid) baseY = Mathf.Min(baseY, b.P.y - b.half.y);
+                if (baseY >= roof) baseY = Mathf.Min(roof, m.P.y - m.half.y);
+                depth = Mathf.Max(depth, 0.3f * (roof - baseY));
+                rc = Mathf.Clamp(1.5f * Mathf.Max(roofB.half.x, roofB.half.z), 1.4f, 3.6f); R = rc + 1.8f;
+                dmg = 1.1f * Mathf.Max(hard, sim.HardestNear(top, top - Vector3.up * depth, rc));
+            }
             var bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule); DestroyImmediate(bomb.GetComponent<Collider>()); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
             bomb.transform.SetParent(transform, true);   // U-103: goes with the level
             bomb.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
@@ -1551,7 +1572,8 @@ namespace CityBlast
             yield return UI.Tween(0.45f, x => bomb.transform.position = top + Vector3.up * 28f * (1 - x * x));
             Destroy(bomb);
             bool clang;
-            sim.CapsuleHit(top, top - Vector3.up * 7.5f * s, 780f, 1.4f, 3.2f, 1f, 80, 9000f, out clang);
+            lastSkyKills = sim.CapsuleHit(top, top - Vector3.up * depth, dmg, rc, R, 1f, 80, 9000f, out clang);
+            lastSkyDmg = dmg; lastSkyDepth = depth; lastSkyRc = rc;
             sim.Blast(top);   // the burst, on the TNT model (web: r 4.4, dmg 300, imp 9000)
             sim.Loosen(top, 7f, 0.55f); sim.Drive(top + Vector3.up, Vector3.down, 11000f, 7f);
             Fx.I.Blast(top, 4.4f, 1, C.Hex("#E8CFA6")); rig.Boom(1f, 1); Hud.I.Flash(0.35f);

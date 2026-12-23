@@ -1122,6 +1122,21 @@ namespace CityBlast
             return kills;
         }
 
+        // U-224: the full (starting) hp of the hardest breakable target member within r of the segment a -> b (0 = none).
+        // Game.Sky reads it to scale the strike to the material it lands on (concrete cores g7uPtCore 1040 > the web's 780).
+        public float HardestNear(Vector3 a, Vector3 b, float r)
+        {
+            float hp = 0f;
+            foreach (var m in blocks)
+            {
+                if (m.dead || m.anchor || m.keep || m.prop || m.rb == null || MatK(m) == 0f) continue;
+                var c = NearestOnSeg(a, b, m.P);
+                if (Vector3.Distance(NearestPoint(m, c), c) > r) continue;
+                hp = Mathf.Max(hp, m.d != null ? m.d.hp : m.hp);
+            }
+            return hp;
+        }
+
         // U-223 (Khai 23/12): one step of the Wrecking Ball's arc, a -> b. Every member is struck once per swing, at its closest
         // approach to the ball's path (near = closest distance so far; struck once the ball moves away again, or at the end with
         // flush). The ball does not stop at the first block: each block it breaks or dents takes some of its energy (harder =
