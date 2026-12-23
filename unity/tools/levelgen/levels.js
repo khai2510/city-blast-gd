@@ -1024,7 +1024,13 @@ const U29 = {
 // Web with these: plan 24.8 -> 92.2, spread 20 avg 93.5 min 88.4.
 // 21/12 13:4x build turn: wave 2 still hit B in Play (1/20 OOPS, k 18.5): T2 had the same fault, shove 8 let its core and stone burst
 // towards B. Headless, both waves, debris within 0.5 m of B: shove 8 -> 7/60 runs, 14 -> 3/60, 20 -> 1/210 (210/210 wins, B 0 %).
-const U30w1 = [['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1], ['tnt', 'T1:x+', 0, 1]];
+// U-212 (Khai 22/12 22h, exception to the L1-36 lock): only Y stood beside the towers (screen right, in front of T1's columns) and
+// the scene read lopsided. P = a small brick shop (blue awning on z+, 4.5 x 3.5 m, 2 storeys, walls on the ground storey: U-211) on the
+// other side, in front of T2's z+ stone (0.75 m gap): at the opening view (Unity) it stands front-left, mirroring Y and hiding the foot of
+// T2 as Y hides T1's. Out of every fall band (T1 +x, T2 -x, T2 +z wrong way misses B 6 m off); far corner 17.3 m (< 17.7). Its own job:
+// weak-tip, 4 TNT on its z+ face drop it (2 TNT: 16 %), in wave 1 with T1. Plan 14 / 30 TNT (was 10). Web: stand 0 / 0 / drift 0.012,
+// plan 25.3 -> 92.0, jitter 10 avg 93.6 min 88.9 (old 93.5 / 88.4); P alone 2.6 % of the mass.
+const U30w1 = [['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1], ['tnt', 'T1:x+', 0, 1], ['tnt', 'P:z+', 0, 0], ['tnt', 'P:z+', 0, 0], ['tnt', 'P:z+', 0, 1], ['tnt', 'P:z+', 0, 1]];
 const U30w2 = [['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2]];
 const U30 = {
   name: 'Lift Bridge', bp: 'U30', slot: 30, tier: 'B', boss: true, f: 9, kind: 'scene', hero: 'T1,T2,Y,Q', heroId: 'U-U30', teaches: '',
@@ -1032,9 +1038,10 @@ const U30 = {
   wslv: 1,   // the web has an old level named "Lift Bridge" (main/wslv.js tunes it by name): skip that tune, as L22 / L25 / L26
   base: { T1: { preset: 'stiff-tip', reach: 1.1, shove: 20, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.1, shove: 20, shoveAll: 1, pierTnt: 2.7 },
     Y: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, Q: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
+    P: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
-  pattern: 'ground, concrete and stone, red drums, a blue building, boss: two 62 m concrete lift towers with red-roofed machine rooms and counterweight wheels, a road span and a top girder between them; red drums by the near tower\'s columns, the far tower clad in stone on the faces you see, a blue control house behind it; light the drums, then turn the view and drop the far tower the other way',
+  pattern: 'ground, concrete and stone, red drums, a blue building, boss: two 62 m concrete lift towers with red-roofed machine rooms and counterweight wheels, a road span and a top girder between them; red drums by the near tower\'s columns, the far tower clad in stone on the faces you see, a blue control house behind it, a small brick shop in front of its stone; light the drums, drop the shop, then turn the view and drop the far tower the other way',
   parts: [
     { id: 'T1', kind: 'g7uPilotis', x: -4, z: -8, hx: 4.0, hz: 4.0, gh: 9.0, hs: 56.0, ns: 5, gx: 2, gz: 2, pw: 2.0, lift: 1, bg0: 361,
       girder: [-3.0, 2.0, 4.0, 9.5, 50.0, 52.5],
@@ -1043,7 +1050,8 @@ const U30 = {
       clad: ['x+', 'z+'], ct: 3.0 },
     { id: 'S', kind: 'g7uLiftSpan', x: -4.5, z: -1.25, L: 5.5, w: 6.0, y: 14.0, t: 1.2, gap: 1.0, cl: 2.0, bgA: 361, bgB: 366 },
     { id: 'Y', kind: 'g7uBrickHouse', brittle: 1, x: 9.4, z: -9.0, hx: 3.0, hz: 3.0, fh: 4.5, ns: 3, saw: 2, sawH: 2.5, bg: 376, tw: 0xBA4F37 },
-    { id: 'Q', kind: 'g7uPilotis', x: -13.75, z: 4.6, hx: 2.25, hz: 3.0, gh: 4.5, hs: 19.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 377 }
+    { id: 'Q', kind: 'g7uPilotis', x: -13.75, z: 4.6, hx: 2.25, hz: 3.0, gh: 4.5, hs: 19.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 377 },
+    { id: 'P', kind: 'g7uBrickHouse', x: -2.5, z: 15.0, hx: 2.25, hz: 1.75, fh: 4.5, ns: 2, bg: 390, awn: 0x2F5E8E }
   ],
   keeps: [{ kind: 'keep6', x: 9.3, z: 13.3, floors: 2, cx: 3, cz: 2, name: 'the control house', role: 'school', type: 'school', fixType: 'school' }],
   keep: { name: 'the control house', sides: [], type: 'school', role: 'school', full: 1 },
