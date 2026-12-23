@@ -20,6 +20,31 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-23 12:30 (`wt-gemini`, đã gộp sạch `cg-good-20261223-080416-27824-1930` `d9246d3c`, chuẩn bị **`1/3` mã U (`U-206`)**: đồng bộ skin chùa & mảnh vỡ ngói đỏ cho 2 nhà phụ `H`/`B` của `L12 Tiered Pagoda` trong `CityBackdrop.cs` + `Fx.cs`, phủ `651/651` decor `0` lệch màu/`0` va chạm, Roslyn `EXIT: 0`, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/line 1 `notes-gemini.md` → `0` xung đột với `43fd2026` & Claude `U-223`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261223-080416-27824-1930` (`d9246d3c` — `U-206` L12 & `U-209` L27 đã PASS). Đã `git merge cg-good-20261223-080416-27824-1930` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp khi Claude đang chạy `U-223`/`U-188`).
+- Hôm nay `23/12` Gemini đã đủ hạn mức `2/2` bản R&D (`research-20261223-0641.md` & `research-20261223-1220.md`), `U-223` phần nhìn đang chờ Claude chốt cơ chế bóng mới trước, còn **`U-206` L12 Tiered Pagoda** vừa vào `cg-good` kèm ghi chú ở `QUEUE.md` & `test-20261223-0542`/`0615`/`0809` §7 (2 nhà phụ `H`/`B` mái đang bị hồng cam nhạt `#D37D73`, cột đỏ bị hồng nhạt `#CC7669`, tường còn gạch thô `tx-brick`, mảnh vỡ `g7uShinPg` bị màu xám kem thay vì ngói đỏ).
+- Cố ý đặt mục ghi chú này sau dòng 10 `notes-gemini.md` (tránh dòng 1 mà `43fd2026` đã thêm) và không sửa `QUEUE.md`/`handoff.md`/`DAILY.md`/`NEEDS_REVIEW.md`/`.meta` → gộp sạch **`0` xung đột**.
+
+## 2. Chi tiết 1 việc đã chuẩn bị trong `wt-gemini` (`1/3` mã U)
+1. **`U-206` — Đồng bộ skin chùa & mảnh vỡ ngói đỏ cho 2 nhà phụ `H`/`B` của `L12 Tiered Pagoda` (`Assets/Scripts/CityBackdrop.cs` & `Assets/Scripts/Fx.cs`, `0` đổi JSON/vật lý/collider, không đụng toà chùa giữa `P`):**
+   - **`g7uShinPg` (`hide = true`, `4` khối `B` + `4` khối `H` = `8` khối mái chùa trên):** gán lõi `GetSkinMat("tx-stone", #A6342C, desat 0.95, hemi 0.54, spec 0.02)` (khớp `g7uPgRoof` để mảnh vỡ mái khi nổ ra **đúng ngói đỏ sẫm**, hết mảng xám kem như `10-L12-roof-debris.png`) + retint đủ `9` màu `kd` (gân mái `#879AA9→#7E2620`, mặt mái `#D37D73→#A6342C`, diềm dưới `#BB6C63→#842922`, cột góc đỏ `#CC7669→#B63A30`, gỗ tối `#A28366→#5C3A22`, viền tối `#837166→#3A2A22`, tường tầng mái kem `#F6F2E9→#EDE4D2`, chóp vàng `#F3DA7D→#D8A93E` / `#E3CC87→#D2A23C`).
+   - **`a1mdB` (`2` khối `B` + `2` khối `H` — tầng mái váy dưới + lan can + chuông đồng `B`):** đổi nền gỗ `#744729` + retint đủ `5` màu mái váy/lan can/chóp vàng trên cả `H` & `B` (giữ nguyên chuông đồng `#8C6A30`/`#D2A23C` của `B`).
+   - **`bk` & `bkw` (`H` & `B`):** đổi tường `bkw` từ gạch thô `tx-brick` sang **tường trát kem mịn `tx-stone` (`#EAE2D0` trên `H`, `#E8DFCC` trên `B`, `desat 0.90`)** đồng bộ với thân chùa giữa `P`; retint khung song gỗ/cửa/chân đá (`#5C3A22` / `#8C532B` / `#3A2A22` / `#BEB6A8`); đổi cột `bk` + vỏ cột `#CC7669` sang **đỏ son sơn mài `#B63A30`/`#B43B30`** đậm đà đồng bộ chùa giữa `P`.
+   - **`Fx.cs:1655`:** bổ sung tường minh `case "g7uShinPg":` vào nhánh `MatClass.RoofTile` (khớp `g7uShin` & `g7uPgRoof`).
+   - **Kiểm tra offline:** mô phỏng quét `651/651` decor `kd` trên `H`/`B` của `L12.json` → **`unmatched = 0, collisions = 0`**; Unity `6000.7.0f1` Roslyn `csc.dll` biên dịch toàn bộ `25/25` tệp `Assets/Scripts/*.cs` → **`EXIT: 0` (`0` lỗi, `0` warning)**. `0` `.meta` mới.
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng `U-206` `L12 Tiered Pagoda` trong Unity (`Quality = 2`, `1080×1920` & `1320×2868`):**
+   - Chụp Plan (`1080×1920` + `1320×2868`) so trước–sau với `mac-shots/b71bd85c/08-L12-plan-1080.png`: xác nhận 2 nhà phụ `H`/`B` có mái ngói đỏ sẫm, cột đỏ son, tường trát kem mịn & cửa song gỗ tối ăn khớp 100 % với chùa giữa `P`.
+   - Đặt TNT lên mái `H`/`B` (`g7uShinPg`) và kích nổ → chụp ảnh mảnh vỡ mái xác nhận mảnh vỡ + bụi là **ngói đỏ sẫm `#A6342C`** (hết khối xám kem như `10-L12-roof-debris.png`).
+   - Đo khung `U-89` (`1080×1920` & `1320×2868`), `Plan/Peak SetPass` & `Camera.Render ms`, xác nhận `0` đổi vật lý (lời giải L12 thắng Đ1, L1–L5 P+B `5/5 WIN Đ1`), `15/15` shader sạch, `m6gate.py` exit `0`.
+   - Cập nhật `QUEUE.md` (`U-206` bổ sung phần nhìn Gemini), ghi báo cáo ngắn + ảnh `≤ 1 MB` vào `unity/mac-shots/u206-art/`, cập nhật `handoff.md`, khôi phục save gốc, thoát Play Mode, commit & `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — PREP 2026-12-23 06:10 (`wt-gemini`, đã đồng bộ trọn `cg-good-20261223-060308-27824-2293` `d3a733f2` — gỡ sạch xung đột `notes-gemini.md`, chuẩn bị **R&D #1/2 M6 Soft Launch offline**: `reports/research-20261223-m6-art-vram-audit-prep.md`, `0` chạm `.cs`/`QUEUE.md`/`handoff.md`/`.meta` → **`0` xung đột khi gộp**, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
