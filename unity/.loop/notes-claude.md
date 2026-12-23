@@ -2833,3 +2833,17 @@
 3. Editor (Sandbox) không đổi: Shop đủ Starter/Remove Ads/Piggy/Bundles/7 Coin Packs + Restore + dòng Sandbox; Settings có Restore Purchases, Reset Progress không bị đẩy tràn panel (1320×2868). Chụp.
 4. Giả lập Release: execute_code `CityBlast.Store.asRelease = true;` rồi mở Shop, Settings, thua L12 với 0 xu và 900 xu, Get More (bấm booster khi thiếu xu), Home sau L15 → chụp: không thẻ giá "—", không Remove Ads, không chân Shop, không "+" ví thẻ thua, thẻ thua có Try Again rõ (0 xu) / Play On 900 (900 xu), nút canh giữa; Get More còn X + Not Now. Xong trả `asRelease = false`.
 5. L1–5 không đụng (không chơi lại).
+
+## 2026-12-23 PREP (168): U-228(6) lỗi logic U-227 C4/C7/C8 — `75ffdf29`, chưa compile
+- Đầu lượt: STATE `commit_awaiting_verdict: 7598de07` (build U-228 + U-157(1)) → KHÔNG gộp ws-unity; gộp `cg-good-20261223-152027-27824-21923` sạch. Việc chọn: U-228 mục (6) "sửa các lỗi logic U-227 chuyển sang" (`reports/research-20261223-u227-release-qa.md` §4) — C1/C2/C3/C5(Restore)/C6 đã nằm trong `2d0cbfbe`; còn C4, C7, C8, C9.
+- **Đổi (`App.cs`, `Screens.cs`):**
+  - C4: `App.InLevel` (= `busy || game != null`). `Screens.CheckHomeOffer` thoát sớm (chỉ `Refresh`) khi `!HomeVisible || InLevel` — KHÔNG gọi `OfferTiming.OnHome`, nên lượt chào không bị tiêu, chờ lần về Home sau. `ShowHomePick` cũng chặn (sau "AREA N COMPLETE!"). U-222 `HideAll` vẫn đóng thẻ khi rời Home. Không đổi thời điểm/điều kiện chào.
+  - C8: `App.PreWants` = false khi chưa booster nào `Unlocked` (L8 Hard: không còn thẻ 3 ô khoá).
+  - C7: `Screens.PastLast` (`Save.D.level >= levels.Count`): nút Play Home "More Soon" (thay "Level 40"), CTA Map "More Soon", nút rương "More Levels Soon". Bấm vẫn như cũ (App.PlayLevel → Map + toast "More levels soon").
+  - C9(a) không đổi: HUD chỉ vẽ booster `Unlocked` (bseen) — luồng thật chỉ bật ở L9/L19/L31 hoặc QuietGrants; save dựng tay có bseen mới ra ảnh. C9(b) thua xa mời +3 TNT: chờ Khai (U-157 (a)/(b), U-220(a)). C5 Privacy Policy: cần URL của Khai. C10 kinh tế: chờ Khai.
+### Kế hoạch kiểm (lượt build)
+1. Compile 0 lỗi (C# 6).
+2. C4: save có quà ngày chưa nhận: vào Play rồi gọi `App.I.PlayLevel(0)` ngay trong lúc studio card (execute_code trước khi Studio xong) → khi vào màn không có `dailyModal`/`offerModal` trên `UI.root`; về Home → quà ngày tự mở như cũ. Luồng thường: thua/thắng về Home vẫn mở Starter/quà ngày như trước (không đổi OfferTiming).
+3. C8: save level 7 (chưa Ball): Play L8 Hard → vào thẳng màn, không PreLevel. Save level 9+ (Ball mở): L14/L20 → PreLevel như cũ (lần đầu, và từ lần 3 sau 2 thua).
+4. C7: save `level = 39` (build 39 màn): Home nút "More Soon" vừa nút (1320×2868 + 1080×1920), Map CTA "More Soon" không tràn (ContentSizeFitter, nút 246), bấm → Map + toast. Pill "Area 4 · 9/10" (U-225).
+5. Bench iap chạy lại → OK (không đụng Store).
