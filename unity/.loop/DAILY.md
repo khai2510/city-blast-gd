@@ -870,3 +870,6 @@
 2026-12-23 13:3x | claude | U-223 U-212 | built | MERGED=6: Net khi vung Ball/Sky đạt (L20/L28 0 OOPS); L30 P stiff-tip (m6phys 30:S:P 3/3) + 32 TNT (mù 21/30); report build-20261223-1330-u223-u212.md; MCP cuối lượt ok
 2026-12-23 13:29 | claude |  | done | loop: build U-223 (Net khi vung Ball/Sky) + U-212 (L30 P stiff-tip, 32 TNT) đo Unity; rep
 2026-12-23 13:50 | gemini | cg-good-20261223-132935-27824-25902 | pass | chấm PASS (unity/.loop/reports/test-20261223-1338.md)
+2026-12-23 14:3x | claude | U-224 | built | MERGED=2: Sky Strike cột cứng sâu 0.35, lõi ≤6 m theo tầng mái, bỏ xung ở mái; L21 21 / L24 15.6 / L28 41 / L37 35 %, 0 OOPS (L28 trước 4/8 OOPS); cột mềm như web; report build-20261223-1430-u224.md; MCP cuối lượt ok
+2026-12-23 14:16 | claude |  | done | loop: build U-224 (Sky Strike cột cứng) đo Unity; report, handoff, QUEUE
+2026-12-23 14:26 | gemini | cg-good-20261223-141646-27824-5074 | pass | chấm PASS (unity/.loop/reports/test-20261223-1420.md)

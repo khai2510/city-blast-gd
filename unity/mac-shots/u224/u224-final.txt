@@ -1,0 +1,83 @@
+L21-top-r0 start 0.0
+  aim top P/g7uPtCore hp 1040 y 58.2
+  strike kills 16 dmg 1144 depth 20.4 rc 6.0
+  1.5s 21.1
+  settled 21.1 Plan keep 0.0
+L21-plan-r1 start 0.0
+  aim plan P/concrete hp 394 y 2.1
+  strike kills 13 dmg 1144 depth 20.4 rc 6.0
+  1.5s 17.1
+  settled 17.1 Plan keep 0.0
+L24-top-r2 start 0.0
+  aim top C/g7uPtCore hp 1040 y 57.0
+  strike kills 28 dmg 1144 depth 19.9 rc 6.0
+  1.5s 15.6
+  settled 15.6 Plan keep 0.0
+L24-plan-r3 start 0.0
+  aim plan C/concrete hp 640 y 2.1
+  strike kills 33 dmg 1144 depth 19.9 rc 6.0
+  1.5s 18.4
+  settled 18.4 Plan keep 0.0
+L28-top-r4 start 0.0
+  aim top P/g7uPtCore hp 1040 y 62.0
+  strike kills 15 dmg 1144 depth 21.7 rc 6.0
+  1.5s 41.0
+  settled 41.0 Plan keep 0.0
+L28-plan-r5 start 0.0
+  aim plan W/bk hp 355 y 1.6
+  strike kills 4 dmg 780 depth 7.5 rc 1.4
+  1.5s 0.7
+  settled 0.7 Plan keep 0.0
+L28-top-r6 start 0.0
+  aim top P/g7uPtCore hp 1040 y 62.0
+  strike kills 15 dmg 1144 depth 21.7 rc 6.0
+  1.5s 41.0
+  settled 41.0 Plan keep 0.0
+L30-top-r7 start 0.0
+  aim top T1/g7uPtCore hp 1040 y 56.0
+  strike kills 12 dmg 1144 depth 19.6 rc 6.0
+  1.5s 10.1
+  settled 10.1 Plan keep 0.0
+L30-plan-r8 start 0.0
+  aim plan T1/concrete hp 566 y 2.8
+  strike kills 12 dmg 1144 depth 19.6 rc 6.0
+  1.5s 10.1
+  settled 10.1 Plan keep 0.0
+L37-top-r9 start 0.0
+  aim top T/g7uPtCore hp 1040 y 64.0
+  strike kills 19 dmg 1144 depth 22.4 rc 6.0
+  1.5s 34.9
+  settled 34.9 Plan keep 0.0
+L37-plan-r10 start 0.0
+  aim plan T/concrete hp 640 y 2.4
+  strike kills 17 dmg 1144 depth 22.4 rc 6.0
+  1.5s 33.1
+  settled 33.1 Plan keep 0.0
+L38-top-r11 start 0.0
+  aim top T/g7uPtCore hp 1040 y 66.0
+  strike kills 17 dmg 1144 depth 23.1 rc 6.0
+  1.5s 34.8
+  settled 34.8 Plan keep 0.0
+L38-plan-r12 start 0.0
+  aim plan T/concrete hp 886 y 2.4
+  strike kills 0 dmg 1144 depth 7.5 rc 6.0
+  1.5s 0.0
+  settled 0.0 Plan keep 0.0
+L20-top-r13 start 0.0
+  aim top W2/g7uCsHead hp 560 y 38.0
+  strike kills 8 dmg 780 depth 7.5 rc 1.4
+  1.5s 3.6
+  settled 3.6 Plan keep 0.0
+L31-top-r14 start 0.0
+  aim top D/g7roofL hp 15 y 19.2
+  strike kills 13 dmg 780 depth 7.5 rc 1.4
+  1.5s 7.2
+  settled 7.2 Plan keep 0.0
+L35-top-r15 start 0.0
+  aim top A/a1lite hp 600 y 22.2
+  strike kills 3 dmg 780 depth 7.5 rc 1.4
+  1.5s 9.8
+  settled 9.8 Plan keep 0.0
+save same True, console errors 0
+148 s
+DONE

@@ -1471,6 +1471,12 @@ namespace CityBlast
         // U-223: ball size and strength. BallScale stays inside the 1.925 +- 0.2 that Fx.cs uses to find the ball (art, Gemini)
         const float BallScale = 2.1f, BallLen = 14f, BallRc = 2.2f, BallR = 3.4f, BallDmg = 650f, BallDrive = 4500f; const int BallMaxKills = 40;
         public int lastBallKills; public float lastBallEnergy;   // read by the bench (unity/tools/bench/ball.cs)
+        public int lastSkyKills; public float lastSkyDmg, lastSkyDepth, lastSkyRc;   // U-224: the last Sky Strike, for the bench
+        // U-224: the hard-column strike (see Sky). Static so the bench (unity/tools/bench/u224.cs) can sweep them without a compile
+        // (build 23/12: depth 0.35 x height; core = the larger of 1.5 x the roof block's half width and the top floor's reach, <= 6 m;
+        // no burst: L24 top 15.6 %, L21 21, L28 41 (0 OOPS in 4), L37 35)
+        public static float SkyDepthK = 0.35f, SkyRcK = 1.5f, SkyFloorK = 1f, SkyRcMax = 6f, SkyDmgK = 1.1f;
+        public static int SkyHardBurst = 0;   // hard column: 2 = burst at the roof (web), 1 = at the bottom of the cut, 0 = none
 
         IEnumerator Ball(Vector3 hit, float s)
         {
@@ -1540,8 +1546,34 @@ namespace CityBlast
         {
             if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
-            float roof = 0; foreach (var b in sim.blocks) if (!b.dead && !b.anchor && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f) roof = Mathf.Max(roof, b.P.y + b.half.y);
+            // U-224: the roof is the top of the target column (the protected building and props are not a roof to land on)
+            float roof = 0; Member roofB = m;
+            foreach (var b in sim.blocks)
+                if (!b.dead && !b.anchor && !b.keep && !b.prop && Mathf.Abs(b.P.x - m.P.x) < 2f && Mathf.Abs(b.P.z - m.P.z) < 2f && b.P.y + b.half.y > roof) { roof = b.P.y + b.half.y; roofB = b; }
+            if (roof <= 0) roof = m.P.y + m.half.y;
             var top = new Vector3(m.P.x, roof, m.P.z);
+            // U-224: the web strike (780 dmg, core 1.4 m, 7.5 m deep) was made for web-size blocks; on the concrete towers
+            // (g7uPtCore 1040 hp, 4-5 m blocks, 52-66 m tall) it broke nothing. When the column holds a block harder than 780,
+            // the strike scales to it: dmg 1.1 x that hp, core radius the larger of 1.5 x the roof block's half width and the
+            // top floor's reach from the hit (1.4..6 m: a part-cut floor overhangs and tips sideways), depth 0.35 x the building's
+            // height (Sky* statics). Softer columns (L1-20 masonry, L31-36) keep the web numbers.
+            float depth = 7.5f * s, rc = 1.4f, R = 3.2f, dmg = 780f;
+            float hard = sim.HardestNear(top, top - Vector3.up * depth, rc);
+            if (hard > dmg)
+            {
+                string bid = m.d != null ? m.d.bid : null; float baseY = roof, floorHalf = 0f;
+                foreach (var b in sim.blocks)
+                    if (!b.dead && !b.anchor && !b.keep && !b.prop && b.d != null && !string.IsNullOrEmpty(bid) && b.d.bid == bid)
+                    {
+                        baseY = Mathf.Min(baseY, b.P.y - b.half.y);
+                        if (b.P.y + b.half.y > roof - 1.5f)   // the top floor: how far it reaches from the strike point
+                            floorHalf = Mathf.Max(floorHalf, Mathf.Max(Mathf.Abs(b.P.x - top.x) + b.half.x, Mathf.Abs(b.P.z - top.z) + b.half.z));
+                    }
+                if (baseY >= roof) baseY = Mathf.Min(roof, m.P.y - m.half.y);
+                depth = Mathf.Max(depth, SkyDepthK * (roof - baseY));
+                rc = Mathf.Clamp(Mathf.Max(SkyRcK * Mathf.Max(roofB.half.x, roofB.half.z), SkyFloorK * floorHalf), 1.4f, SkyRcMax); R = rc + 1.8f;
+                dmg = SkyDmgK * Mathf.Max(hard, sim.HardestNear(top, top - Vector3.up * depth, rc));
+            }
             var bomb = GameObject.CreatePrimitive(PrimitiveType.Capsule); DestroyImmediate(bomb.GetComponent<Collider>()); bomb.transform.localScale = new Vector3(0.8f, 1.2f, 0.8f);
             bomb.transform.SetParent(transform, true);   // U-103: goes with the level
             bomb.GetComponent<MeshRenderer>().sharedMaterial = chargeMat;
@@ -1551,8 +1583,13 @@ namespace CityBlast
             yield return UI.Tween(0.45f, x => bomb.transform.position = top + Vector3.up * 28f * (1 - x * x));
             Destroy(bomb);
             bool clang;
-            sim.CapsuleHit(top, top - Vector3.up * 7.5f * s, 780f, 1.4f, 3.2f, 1f, 80, 9000f, out clang);
-            sim.Blast(top);   // the burst, on the TNT model (web: r 4.4, dmg 300, imp 9000)
+            lastSkyKills = sim.CapsuleHit(top, top - Vector3.up * depth, dmg, rc, R, 1f, 80, 9000f, out clang);
+            lastSkyDmg = dmg; lastSkyDepth = depth; lastSkyRc = rc;
+            // the burst, on the TNT model (web: r 4.4, dmg 300, imp 9000). U-224: on a hard column it goes off at the bottom of the
+            // cut (SkyHardBurst 1) or not at all (0): at the roof it threw the heavy core fragments sideways from 40+ m onto the
+            // protected building (L28 OOPS in 4 of 8 runs)
+            if (!(dmg > 780f) || SkyHardBurst == 2) sim.Blast(top);
+            else if (SkyHardBurst == 1) sim.Blast(top - Vector3.up * depth);
             sim.Loosen(top, 7f, 0.55f); sim.Drive(top + Vector3.up, Vector3.down, 11000f, 7f);
             Fx.I.Blast(top, 4.4f, 1, C.Hex("#E8CFA6")); rig.Boom(1f, 1); Hud.I.Flash(0.35f);
             Hud.I.Caption("STRIKE!"); AudioMan.I.Sfx("boom"); Services.Haptics.Play("sky_impact");   // U-109
