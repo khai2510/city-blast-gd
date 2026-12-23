@@ -2772,3 +2772,16 @@
 2. Save thật vừa thắng L9 (starter chưa hiện): GoHome → Starter tự mở → ✕ → Play L10 → thua: thẻ thua sạch. Lặp lại kiểu bộ chấm: để Starter mở, gọi `App.I.PlayLevel(13)` từ execute_code → `UI.root.Find("offerModal") == null` sau 1 khung, thẻ thua/OOPS L14/L15 không còn ruy băng Starter phía sau (chụp như `mac-shots/a7a87218/06,07`).
 3. Thắng L10 (Area 1 Boss) có gói theo giờ: "AREA 1 COMPLETE!" 1.2 s rồi gói mở (không đổi); chip Home + Shop còn gói; Daily gift mở/✕/claim vẫn như cũ.
 4. uxtour chạy lại 0 lỗi (nó `drop("offerModal")` sẵn, không cần sửa).
+
+## 2026-12-23 PREP (164b): U-225 "AREA N COMPLETE!" tách khỏi gói + pill Area kẹp màn cuối
+- **Đổi:**
+  - `Game.Win`: thắng lần đầu L10/20/30/40 (`(idx+1) % 10 == 0`, `firstWin`) → `Screens.I.areaPending = (idx+1)/10`.
+  - `Screens.CheckHomeOffer`: `!afterLoss && areaPending > 0` → `AreaCompleteThen(area, pick)` (đổi tên từ `AreaCompleteThenOffer`) rồi `ShowHomePick(pick)` (gói Timed/Piggy hoặc quà ngày, như cũ; không có gì thì chỉ ăn mừng). `areaPending` xoá sau khi dùng và trong `App.PlayRun` (Win > Next đi thẳng L11: không hiện muộn ở lần về Home sau). Không lưu save (mở lại app không hiện lại). `OfferTiming` không đổi.
+  - Dòng phụ: màn cuối của build (area*10 ≥ levels.Count) → "More levels soon" thay "Area N+1 is open".
+  - Pill Home: `pillLv = min(Save.D.level, levels.Count − 1)` → hết 39 màn hiện "Area 4 · 9/10" (L39) thay "10/10". Nhãn nút Play / CTA Map "Level 40" chưa đụng (thuộc U-226, chờ Khai).
+### Kế hoạch kiểm (lượt build)
+1. Compile 0 lỗi (C# 6).
+2. Save level 9, `starter` đã hiện (không có gói nào chờ): thắng L10 → Home: "AREA 1 COMPLETE!" 1.2 s (bấm tắt được), sau đó không thẻ nào; pill "Area 2 · 1/10". Lặp với save mới tinh (Starter chưa hiện): ăn mừng rồi Starter (giữ U-173(2)).
+3. Thắng L20 (Builder Offer) / L30 (Master): ăn mừng rồi gói, như trước. Thắng L10 rồi Next → L11 → Home: KHÔNG ăn mừng. Thua về Home: không ăn mừng. Chơi lại L10 đã qua → Home: không ăn mừng.
+4. Save level 39 (đủ 39 màn): pill "Area 4 · 9/10"; nếu có L40 trong build thì thắng L40 → "AREA 4 COMPLETE!" + "More levels soon".
+5. Kết hợp U-222: trong lúc ăn mừng không vào màn được (blocker); `HideAll` huỷ `areaDone` → coroutine dừng, không mở gói đè lên màn.

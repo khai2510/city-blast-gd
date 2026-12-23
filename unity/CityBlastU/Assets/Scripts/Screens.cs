@@ -104,15 +104,22 @@ namespace CityBlast
             var pick = OfferTiming.OnHome(ref Save.D.shop.offer, ctx);
             Save.Write();
             Refresh();
+            // U-225: "AREA N COMPLETE!" comes on the first Home arrival after a first win of an area's Boss (L10/20/30/40), with or
+            // without a pack to sell (U-173(2) tied it to OfferKind.Timed, so L10/L40 and packless areas had none); the card picked
+            // by OfferTiming (unchanged) opens after it.
+            int area = afterLoss ? 0 : areaPending;
+            areaPending = 0;
+            if (area > 0) StartCoroutine(AreaCompleteThen(area, pick));
+            else ShowHomePick(pick);
+        }
+
+        // U-225: set by Game.Win on the first win of a level 10k; cleared when the next level starts (Win card > Next skips Home)
+        public int areaPending;
+
+        void ShowHomePick(OfferPick pick)
+        {
             if (pick.kind == OfferKind.Timed || pick.kind == OfferKind.Piggy)
-            {
-                // U-173(2): a pack that opens right after an area's Boss (L10/L20/L30 beaten) waits behind 1.2 s of "AREA N COMPLETE!"
-                int beaten = Save.D.level;
-                if (pick.kind == OfferKind.Timed && !afterLoss && beaten > 0 && beaten % 10 == 0)
-                    StartCoroutine(AreaCompleteThenOffer(beaten / 10, pick));
-                else
-                    ShowOfferModal(pick, "home");
-            }
+                ShowOfferModal(pick, "home");
             else if (pick.kind == OfferKind.DailyGift)
             {
                 if (Services.Analytics != null) Services.Analytics.Event("gift_show", new Dictionary<string, object> { { "step", DailyGift7.NextStep(Save.D.shop.gift) } });
@@ -123,8 +130,8 @@ namespace CityBlast
         public const float AreaCompleteSecs = 1.2f;
         RectTransform areaDone;
 
-        // U-173(2): full-screen "AREA N COMPLETE!" for AreaCompleteSecs (a tap ends it), then the pack
-        IEnumerator AreaCompleteThenOffer(int area, OfferPick pick)
+        // U-173(2) / U-225: full-screen "AREA N COMPLETE!" for AreaCompleteSecs (a tap ends it), then the Home card (if any)
+        IEnumerator AreaCompleteThen(int area, OfferPick pick)
         {
             if (areaDone != null) { Destroy(areaDone.gameObject); areaDone = null; }
             var ov = UI.Full("areaComplete", UI.root);
@@ -140,7 +147,8 @@ namespace CityBlast
             var head = UI.Txt("h", col, "AREA " + area + " COMPLETE!", 40, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 5f);
             head.raycastTarget = false;
             UI.Place(head.rectTransform, new Vector2(0.5f, 0.55f), Vector2.zero, new Vector2(360f, 120f));
-            var sub = UI.Txt("s", col, "Area " + (area + 1) + " is open", 18, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 3f);
+            bool nextOpen = App.I == null || area * 10 < App.I.levels.Count;   // U-225: the last area of the build has no next one
+            var sub = UI.Txt("s", col, nextOpen ? "Area " + (area + 1) + " is open" : "More levels soon", 18, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 3f);
             sub.raycastTarget = false;
             UI.Place(sub.rectTransform, new Vector2(0.5f, 0.55f), new Vector2(0f, -70f), new Vector2(360f, 40f));
             if (Services.Haptics != null) Services.Haptics.Play("ui_tap");
@@ -156,8 +164,8 @@ namespace CityBlast
             }
             if (ov != null) Destroy(ov.gameObject);
             if (areaDone == ov) areaDone = null;
-            if (ov == null) yield break;   // Home was torn down meanwhile: the pack waits for the chip / Shop
-            ShowOfferModal(pick, "home");
+            if (ov == null) yield break;   // Home was left meanwhile (HideAll): the pack waits for the chip / Shop
+            ShowHomePick(pick);
         }
 
         void ShowOfferModal(OfferPick pick, string trigger)
@@ -866,8 +874,11 @@ namespace CityBlast
             {
                 homeCoins.text = Save.D.coins.ToString("N0");
                 int n = Save.D.level + 1;
-                int area = (Save.D.level / 10) + 1;
-                int inArea = (Save.D.level % 10) + 1;
+                // U-225: after the last level of the build the pill stays on that level (was one step past it: "Area 4 · 10/10" of 39)
+                int pillLv = Save.D.level;
+                if (App.I != null && App.I.levels.Count > 0) pillLv = Mathf.Min(pillLv, App.I.levels.Count - 1);
+                int area = (pillLv / 10) + 1;
+                int inArea = (pillLv % 10) + 1;
                 if (areaText != null) areaText.text = "Area " + area + " · " + inArea + "/10";
                 GameClock.Read();
                 int chestProg = Save.D.level % Economy.ChestEvery;
