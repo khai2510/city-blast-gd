@@ -22,7 +22,11 @@ namespace CityBlast
         public RectTransform root;
         RectTransform col;
         UnityEngine.UI.Text tntN, meterPct, coinN, tipT, captionT, boostCaptionT, targetTxt, placeHintT;
+        CanvasGroup boostCaptionCg;
         Coroutine boostCaptionCo;
+        UnityEngine.UI.Text activeBoostPop;
+        int activeBoostPopTotal;
+        Coroutine activeBoostPopCo;
         RectTransform tntCard, tntIconR, meter, meterFill, notch, coinPill, tip, blastR, pauseR, placeHintR, dockR;
         UISheenSweep blastSheen;
         static readonly int PropTntXraySuppress = Shader.PropertyToID("_TntXraySuppress");
@@ -372,12 +376,14 @@ namespace CityBlast
             captionT.raycastTarget = false;
             UI.Place(captionT.rectTransform, new Vector2(0.5f, 0.72f), Vector2.zero, new Vector2(368, 92));
 
-            // U-171(3): Booster impact callout (CLANG!/SMASH!/STRIKE!) in sky strip under 85% tag, ~40% smaller than TIMBER!
+            // U-171(3) / U-227: Booster impact callout (CLANG!/SMASH!/STRIKE!) with CanvasGroup fade so gold fill never darkens over navy outline
             boostCaptionT = UI.Txt("boostCaption", band, "", 40, C.Timber, true, TextAnchor.MiddleCenter, C.Ink, 4.5f);
             boostCaptionT.raycastTarget = false;
             boostCaptionT.horizontalOverflow = HorizontalWrapMode.Overflow;
             boostCaptionT.verticalOverflow = VerticalWrapMode.Overflow;
-            UI.Place(boostCaptionT.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -124f), new Vector2(280f, 50f), new Vector2(0.5f, 1f));
+            boostCaptionCg = boostCaptionT.gameObject.AddComponent<CanvasGroup>();
+            boostCaptionCg.blocksRaycasts = false; boostCaptionCg.interactable = false;
+            UI.Place(boostCaptionT.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -128f), new Vector2(280f, 50f), new Vector2(0.5f, 1f));
         }
 
         // U-105: Static cached vignette Texture2D + Sprite (0 native texture leaks across level loads)
@@ -455,7 +461,8 @@ namespace CityBlast
             int prevN = chipPrevStock.TryGetValue(key, out var pn) ? pn : n;
             chipPrevStock[key] = n;
             bool netArmed = key == "net" && live && n > 0;
-            t.text = netArmed ? "-1" : (n > 0 ? n.ToString() : (showRv ? "▶+1" : "+"));
+            // U-227: Clean checkmark on active Safety Net badge instead of technical "-1"
+            t.text = netArmed ? "✓" : (n > 0 ? n.ToString() : (showRv ? "▶+1" : "+"));
             t.resizeTextForBestFit = n <= 0 && showRv;
             if (n <= 0 && showRv) { t.resizeTextMinSize = 8; t.resizeTextMaxSize = 11; }
             var bOl = t.GetComponent<CartoonOutline>();
@@ -491,7 +498,8 @@ namespace CityBlast
         {
             if (placeHintR == null || placeHintT == null) return;
             bool inPlan = activeGame == null || activeGame.phase == Game.Phase.Plan;
-            if (!inPlan || Moment.ActiveDockHint)
+            bool tutorUp = UI.root != null && UI.root.Find("tutor") != null;
+            if (!inPlan || Moment.ActiveDockHint || tutorUp)
             {
                 if (placeHintR.gameObject.activeSelf) placeHintR.gameObject.SetActive(false);
                 return;
@@ -510,7 +518,8 @@ namespace CityBlast
             else if (chipLive.Contains("net"))
             {
                 show = true;
-                txt = blastArmedVisual ? "Safety Net (-1) — Tap BLAST!" : "Safety Net (-1) — Place TNT";
+                // U-227: Friendly player copy without technical "(-1)"
+                txt = blastArmedVisual ? "Net is up! Tap BLAST!" : "Net is up! Place TNT";
                 colTxt = C.Hex("#8EF6FF");
             }
             else
@@ -586,7 +595,8 @@ namespace CityBlast
             var lbl = blastBtn.GetComponentInChildren<UnityEngine.UI.Text>();
             if (lbl != null)
             {
-                lbl.text = armed ? "BLAST!" : "BLAST";
+                // U-227: Keep button text consistent across dim/armed states (only sprite/color changes)
+                lbl.text = "BLAST!";
                 lbl.color = armed ? Color.white : new Color(1f, 1f, 1f, 0.68f);
             }
             var co = blastBtn.GetComponentInChildren<CartoonOutline>();
@@ -663,44 +673,59 @@ namespace CityBlast
             }
         }
 
-        // U-201(b): crisp "+N%" rising from just below the meter into the % readout on booster damage (0 leaks via fxLayers/fxCoros)
+        // U-201(b) / U-227: Coalesced "+N%" readout below the meter on booster damage (never stacks duplicate "+1%" labels!)
         void SpawnBoosterPctPop(int gain)
         {
             if (meter == null || gain <= 0) return;
-            var pop = UI.Txt("boostPctPop", meter, "+" + gain + "%", 18, C.Hex("#FFF36B"), true, TextAnchor.MiddleCenter, C.Hex("#5E2200"), 2.8f);
+            if (activeBoostPop != null)
+            {
+                activeBoostPopTotal += gain;
+                activeBoostPop.text = "+" + activeBoostPopTotal + "%";
+                if (activeBoostPopCo != null) { UI.Stop(activeBoostPopCo); fxCoros.Remove(activeBoostPopCo); activeBoostPopCo = null; }
+                activeBoostPopCo = UI.Run(BoosterPctPopRun(activeBoostPop, activeBoostPop.rectTransform));
+                if (activeBoostPopCo != null) fxCoros.Add(activeBoostPopCo);
+                return;
+            }
+            activeBoostPopTotal = gain;
+            var pop = UI.Txt("boostPctPop", meter, "+" + activeBoostPopTotal + "%", 18, C.Hex("#FFF36B"), true, TextAnchor.MiddleCenter, C.Hex("#5E2200"), 2.8f);
             pop.font = UI.bodyBold;
             pop.raycastTarget = false;
+            var popCg = pop.gameObject.AddComponent<CanvasGroup>();
+            popCg.blocksRaycasts = false; popCg.interactable = false;
             var prt = pop.rectTransform;
-            UI.Place(prt, new Vector2(0.5f, 0.5f), new Vector2(0f, Save.D.rm ? -30f : -48f), new Vector2(96f, 28f));
+            UI.Place(prt, new Vector2(0.5f, 0.5f), new Vector2(0f, -34f), new Vector2(96f, 28f));
+            activeBoostPop = pop;
             fxLayers.Add(pop.gameObject);
-            var co = UI.Run(BoosterPctPopRun(pop, prt));
-            if (co != null) fxCoros.Add(co);
+            activeBoostPopCo = UI.Run(BoosterPctPopRun(pop, prt));
+            if (activeBoostPopCo != null) fxCoros.Add(activeBoostPopCo);
         }
 
         IEnumerator BoosterPctPopRun(UnityEngine.UI.Text pop, RectTransform prt)
         {
             if (pop == null || prt == null) yield break;
-            Color baseCol = pop.color;
+            var popCg = pop.GetComponent<CanvasGroup>();
+            if (popCg != null) popCg.alpha = 1f;
             if (Save.D.rm)
             {
                 yield return new WaitForSecondsRealtime(0.45f);
             }
             else
             {
-                yield return UI.Tween(0.56f, x =>
+                yield return UI.Tween(0.60f, x =>
                 {
                     if (pop == null || prt == null) return;
                     float rise = UI.OutCubic(x);
-                    prt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-48f, -18f, rise));
-                    float sc = x < 0.22f ? Mathf.Lerp(0.70f, 1.18f, UI.OutCubic(x / 0.22f))
-                                         : Mathf.Lerp(1.18f, 0.92f, (x - 0.22f) / 0.78f);
+                    prt.anchoredPosition = new Vector2(0f, Mathf.Lerp(-44f, -28f, rise));
+                    float sc = x < 0.22f ? Mathf.Lerp(0.75f, 1.20f, UI.OutCubic(x / 0.22f))
+                                         : Mathf.Lerp(1.20f, 0.94f, (x - 0.22f) / 0.78f);
                     prt.localScale = Vector3.one * sc;
-                    float a = x < 0.60f ? 1f : Mathf.Clamp01(1f - (x - 0.60f) / 0.40f);
-                    pop.color = new Color(baseCol.r, baseCol.g, baseCol.b, a);
+                    float a = x < 0.65f ? 1f : Mathf.Clamp01(1f - (x - 0.65f) / 0.35f);
+                    if (popCg != null) popCg.alpha = a;
                 });
             }
             if (pop != null)
             {
+                if (activeBoostPop == pop) { activeBoostPop = null; activeBoostPopTotal = 0; activeBoostPopCo = null; }
                 fxLayers.Remove(pop.gameObject);
                 Destroy(pop.gameObject);
             }
@@ -1217,15 +1242,19 @@ namespace CityBlast
             if (ct == null) yield break;
             UI.HideToast();
             ct.text = s; ct.color = C.Timber;
-            yield return UI.Tween(0.68f, x =>
+            if (boostCaptionCg != null) boostCaptionCg.alpha = 1f;
+            yield return UI.Tween(0.72f, x =>
             {
                 if (ct == null) return;
                 float p = UI.PopIn(Mathf.Min(1f, x / 0.20f)) * 1.08f;
                 ct.transform.localScale = Vector3.one * p;
                 ct.transform.localRotation = Quaternion.Euler(0, 0, Save.D.rm ? 0f : -2.2f * (1f - x));
-                ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, x < 0.72f ? 1f : 1f - (x - 0.72f) / 0.28f);
+                float a = x < 0.74f ? 1f : Mathf.Clamp01(1f - (x - 0.74f) / 0.26f);
+                if (boostCaptionCg != null) boostCaptionCg.alpha = a;
+                else ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, a);
             });
             if (ct != null) { ct.text = ""; ct.transform.localScale = Vector3.one; ct.transform.localRotation = Quaternion.identity; }
+            if (boostCaptionCg != null) boostCaptionCg.alpha = 1f;
             boostCaptionCo = null;
         }
         IEnumerator CaptionRun(string s)
@@ -1373,6 +1402,8 @@ namespace CityBlast
         public void ClearFx()
         {
             if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }
+            if (activeBoostPopCo != null) { UI.Stop(activeBoostPopCo); activeBoostPopCo = null; }
+            activeBoostPop = null; activeBoostPopTotal = 0;
             for (int i = 0; i < fxCoros.Count; i++) UI.Stop(fxCoros[i]);
             fxCoros.Clear();
             for (int i = 0; i < fxLayers.Count; i++)
