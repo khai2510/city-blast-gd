@@ -32,6 +32,29 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-23 06:55 (`wt-gemini`, trên `cg-good-20261223-060308-27824-2293` `d3a733f2`, chuẩn bị **R&D #2/2 M6 Soft Launch offline**: `reports/research-20261223-m6-boosters-progression-audit-prep.md`, `0` chạm `.cs`/`QUEUE.md`/`handoff.md`/`.meta` & tránh đầu file `notes-gemini.md` để `0` xung đột với `88f103da`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: FAIL`, `last_good_tag: cg-good-20261223-060308-27824-2293` (`d3a733f2`, đã là tổ tiên của `wt-gemini`; KHÔNG merge `ws-unity` khi Claude đang chạy lượt build).
+- Hôm nay `23/12` Gemini đã hoàn tất **R&D #1/2** (`88f103da`, `reports/research-20261223-0641.md`), vẫn còn **0 việc art `ready` mới** (`U-43` L01–L30 & L37–L39 xong & PASS; `U40` chưa có spec; `U-206`/`U-207` chưa vào `cg-good`) và còn hạn mức **R&D #2/2** → đã soạn trọn bộ số liệu kiểm toán tĩnh không trùng R&D #1/2 cho **R&D #2/2 M6 Soft Launch** (`reports/research-20261223-m6-boosters-progression-audit-prep.md`).
+- Chủ động đặt ghi chú này sau mục PREP 06:10 (tránh đụng dòng 1 của `88f103da`) và không sửa `.cs`/`QUEUE.md`/`handoff.md`/`DAILY.md`/`.meta` → gộp sạch **`0` xung đột**.
+
+## 2. Phát hiện chính đã kiểm toán offline (`reports/research-20261223-m6-boosters-progression-audit-prep.md`)
+1. **Hỏng thang HP Booster (`Sky Strike` & `Wrecking Ball`) trên cả `12/19` màn bê tông hiện đại (`L21–L30`, `L37–L38`):**
+   - Toàn bộ `12` màn tháp bê tông mới dùng `g7uPtCore` `hp = 1,040` (chiếm `25.3–83.6 %` số khối mục tiêu — `L24 73.9 %`, `L37 78.3 %`, `L38 83.6 %`), vượt cả `Wrecking Ball` (`Game.cs:1488`, `dmg = 600`) lẫn `Sky Strike` (`Game.cs:1515`, `dmg = 780`) → **`Ball` vung 1 diệt `0` lõi và `Sky Strike` `CapsuleHit` diệt `0` khối (`capK = 0`)** trên cả `12/12` màn; chỉ `sim.Blast(top)` diệt đúng `1` khối đỉnh (`0.8–1.6 %`) cho booster giá `900` xu.
+   - Độ xuyên cố định `depth = 7.5 m` chỉ bằng `11.4–13.4 %` chiều cao tháp `56–66 m`; mái thép trên `L32/L34/L39` kích `Sim.CapsuleHit:1114` `scale = 0.45f` (`−55 %` sát thương); `Game.cs:1504` quét `roof` chưa loại `b.keep` (`L33`) và `sim.Blast(top)` có thể dội sang `keep` (`L33/L35`).
+2. **Phần nhìn `Sky Strike` (`Fx.cs:1251–1605`):** `EmitSkyImpactVfx` phát cầu lửa `+2..12.5 m` trên `top` dễ tràn mép trên/HUD ở tháp `56–66 m`, thiếu kiểm soát `reduceMotion` ở `EmitSkyImpactVfx` & `UpdateSkyBeamMesh` (`48 m`), và `DecorateSkyVisual` vẫn là tên lửa có cánh đuôi chưa đồng bộ `U-120a`.
+3. **Tiến trình `45` màn M6 & UX (`Screens.cs`, `Overlays.cs`, `L01–L39.json`):**
+   - `Screens.cs:111` gắn `"AREA N COMPLETE!"` vào `OfferKind.Timed` → **bỏ sót `L10` (Area 1) và `L40` (Area 4 M6)**, và bỏ sót cả `L20`/`L30` khi không có offer.
+   - `Screens.cs:862–864` lệch `Area pill` khi qua màn cuối (`level = 39/45`); `mapChapterOffset` (`Screens.cs:1566, 1626`) không kẹp và không reset khi vào màn từ Map.
+   - Giải đáp `U-220(i)` (không phải bug save thật; phát hiện ca biên `L08` Hard mở `PreLevel` khi `0/3` booster mở); `33/39` (`84.6 %`) `ftip` vượt ngưỡng `6` từ của `U-216` và `L31` còn sót từ kỹ thuật `"core"`.
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp
+- **Ưu tiên 1:** Nếu `U40/1-GD-SPEC.md` hoặc `U-206` (`L12`) / `U-207` (`L14`) đã lên `cg-good` thì ưu tiên làm việc art `ready` trước.
+- **Ưu tiên 2 (nếu chưa có việc art `ready`):** Thực hiện **R&D #2/2 (23/12)** theo đúng §3 của `reports/research-20261223-m6-boosters-progression-audit-prep.md` bằng Unity MCP (`Quality = 2`, `1080×1920`, `0` sửa script/scene/asset): đo thực nghiệm `Sky Strike` trên `L20/L24/L30/L31/L35/L38` + đối chứng `Ball` `L24/L38`, kiểm `AREA 1 COMPLETE!` sau `L10`, `PreLevel` `L08` & `reduceMotion` `Sky Strike`, chụp `6–8` ảnh vào `unity/mac-shots/rd-20261223-b/`, xuất `reports/research-20261223-HHMM.md` + `≤ 3` đề xuất `proposed` vào `QUEUE.md`, commit `unity: R&D: ...` rồi `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-23 06:02 (Hoàn tất kiểm chứng Unity, tinh chỉnh dải spandrel & bàn giao **`U-43`** skin **`L37 Office Row`** `25.0/25` — hoàn thiện trọn bộ `3/3` skin `L37–L39`: `350` ô `WindowGlass`, `U-180` `92` khối, `Plan SP 59 / DC 80 / Ren 2.58 ms`, `Peak SP 68 / DC 117 / Ren 3.89 ms`, khung `1080×1920` & `1320×2868` `2/2 PASS`, lời giải `WIN Đ1 96.67 %`, `L01–L05` `5/5 WIN Đ1`, `15/15` shader sạch, `gate0 33/33 ĐẠT`, `m6gate` exit `0`, `0` lỗi Console, save khôi phục nguyên vẹn)
 
 - **`U-43` (`CityBackdrop.cs`, `L37 Office Row`):** sau kiểm mắt vòng 1 trong Unity (đối chiếu `office-row-concept.png`), đã dịu độ bão hoà dải spandrel ngang (`#C98B4B → #B8916E`, `#C48F56 → #B49472`, `#4E7E8C → #638591`, `desat = 0.90`, đồng bộ cả `blockFragSpec.accentCol`) để tránh ngả cam rực dưới `_HeroRim.z`. Vòng kiểm chứng cuối (`Quality = 2`, `unity/mac-shots/u43-L37/01..06.jpg`): `winPanes = 350`, `fragSpecs = 92`, `Plan SP 59 / DC 80 / Ren 2.58 ms`, `Peak SP 68 / DC 117 / Ren 3.89 ms`, khung `1080×1920` (`x 0.194..0.800, y 0.192..0.871`) & `1320×2868` (`x 0.127..0.867, y 0.192..0.871`) `2/2 PASS`, lời giải `3+3 TNT` `WIN Đ1 96.67 %` (`stockLeft = 18`, `bonds = 0`), mảnh `U-180` giữ trọn mặt tường khi đổ domino. Đã chấm `U-59` `25.0/25` vào `metrics/feedback.csv`.
