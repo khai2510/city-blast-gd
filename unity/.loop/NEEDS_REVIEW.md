@@ -121,3 +121,4 @@
 - 2026-12-23 17:0x | claude | **U-216 bảng T (U-210 vẫn hoãn, chỉ đo):** 1 TNT ở mặt +x gần 5/6 chiều cao toà cao nhất làm đổ CẢ toà ở 12/36 màn (L5, 6, 8, 9, 11, 12, 13, 16, 19, 25, 26, 30); **thắng luôn bằng 1 TNT ở L8 (96 %), L9 (99 %), L13 (100 %), L25 (93 %)**, L26/L30 sát 85 %. Đã kiểm lại L13 theo thời gian: thật, không phải lỗi đo. Khuyến nghị: gọi lại U-210 (cơ chế đổ cả toà từ đỉnh) trước soft launch, ưu tiên L8/L13 (đường tắt rẻ nhất). Report `reports/build-20261223-1702-u216-t.md`.
 - 2026-12-23 21:59 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
 - 2026-12-23 22:01 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
+- 2026-12-23 22:18 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
