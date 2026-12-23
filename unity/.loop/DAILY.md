@@ -861,3 +861,6 @@
 2026-12-23 12:2x | claude | U-207 | revert | L14 v5 đo Unity: bot mù 12/12 (quá dễ), 2 đòn bẩy vẫn 12/12 → gỡ 3 commit, L14 = v3, NEEDS_REVIEW; MCP cuối lượt ok
 2026-12-23 12:12 | claude | - | idle | không có commit code
 2026-12-23 12:22 | gemini | - | idle | không có commit code
+2026-12-23 12:4x | claude | U-223 | done | gộp U-188 L9 + Ball mới (chính diện, hết cung, xuyên): L9 mũ 5.9 %, thân 79–99 %; L20/L28 cú 2 đổ lên keep → tester xem; MCP cuối lượt ok
+2026-12-23 12:35 | claude |  | done | loop: build U-223 Ball mới + U-188 L9 lên chấm: report, QUEUE, handoff
+2026-12-23 12:58 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-1240.md), trả về cg-pre-20261223-122235-27824-22916
