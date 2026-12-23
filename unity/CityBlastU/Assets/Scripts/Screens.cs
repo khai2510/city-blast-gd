@@ -56,8 +56,9 @@ namespace CityBlast
                 case "coins_2":      return IapBundlePrefix + "coins.2800";
                 case "coins_3":      return IapBundlePrefix + "coins.6200";
                 case "coins_4":      return IapBundlePrefix + "coins.14000";
-                case "coins_5":      return IapBundlePrefix + "coins.40000";
-                case "coins_6":      return IapBundlePrefix + "coins.100000";
+                case "coins_5":      return IapBundlePrefix + "coins.24000";
+                case "coins_6":      return IapBundlePrefix + "coins.48000";
+                case "coins_7":      return IapBundlePrefix + "coins.100000";
                 default:             return IapBundlePrefix + (internalId ?? "item");
             }
         }
@@ -2353,7 +2354,7 @@ namespace CityBlast
                 {
                     int idx = rowIdx + colIdx;
                     var def = Iap.Coins[idx];
-                    bool highlight = idx == 5;   // U-157(2) (Khai 22/12): no "Popular" pack until real sales say so
+                    bool highlight = idx == Iap.Coins.Length - 1;   // U-157(2) (Khai 22/12): no "Popular" pack until real sales say so; U-198: Best Value = last (most coins per $)
                     var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
 
                     var cv = UI.Node("cv", card.transform); UI.Stretch(cv, 10f, 10f, 10f, 12f);
@@ -2376,8 +2377,10 @@ namespace CityBlast
                     var pt = UI.Txt("t", buyBtn.transform, Store.Price(def.id), 17, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
                     pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f); FitPrice(pt);
 
-                    if (idx == 5) ShopBadge(card.transform, "Best Value");
+                    if (highlight) ShopBadge(card.transform, "Best Value");
                 }
+                // U-198: 7 packs, the last row has one card; a blank cell keeps it half width like the rest of the grid
+                if (rowIdx + 1 >= Iap.Coins.Length) UI.Node("coinPad", gridRow);
             }
 
             // -------- SECTION 5: RESTORE PURCHASES (Apple Guideline 3.1.1) & SANDBOX STATUS --------

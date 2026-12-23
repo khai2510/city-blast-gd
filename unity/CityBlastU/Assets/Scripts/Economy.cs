@@ -95,8 +95,11 @@ namespace CityBlast
             new IapDef { id = "coins_2", name = "Small Coin Pack",  usd = 4.99f,  coins = 2800 },
             new IapDef { id = "coins_3", name = "Medium Coin Pack", usd = 9.99f,  coins = 6200 },
             new IapDef { id = "coins_4", name = "Big Coin Pack",    usd = 19.99f, coins = 14000 },
-            new IapDef { id = "coins_5", name = "Super Coin Pack",  usd = 49.99f, coins = 40000 },
-            new IapDef { id = "coins_6", name = "Mega Coin Pack",   usd = 99.99f, coins = 100000 },
+            // U-198 (Khai 22/12 B1, top 3 tiers like Competitor A): $29.99 / $54.99 / $99.99, coins per $ keep rising 700 -> 800 -> 873 -> 1000.
+            // $49.99 (40,000) dropped: one step below $54.99. Kept sorted by price: Overlays picks the first pack covering a shortfall, Shop badges the last
+            new IapDef { id = "coins_5", name = "Super Coin Pack",  usd = 29.99f, coins = 24000 },
+            new IapDef { id = "coins_6", name = "Giant Coin Pack",  usd = 54.99f, coins = 48000 },
+            new IapDef { id = "coins_7", name = "Mega Coin Pack",   usd = 99.99f, coins = 100000 },
         };
         // Starter: after L9 (from L10), 48 h; 1,500 coins + 2 of each unlocked booster
         public static readonly IapDef Starter = new IapDef { id = "starter", name = "Starter Pack", usd = 2.99f, coins = 1500, boosterEach = 2, fromLevel = Economy.StarterAfterLevel + 1, hours = Economy.TimedOfferHours };

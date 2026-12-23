@@ -108,12 +108,17 @@ namespace CityBlast.EditorTools
                     Usd = 19.99f, ApplePriceTier = 20, Coins = 14000, Notes = "Standard coin pack"
                 },
                 new SkuSpec {
-                    InternalId = "coins_5", StoreSku = BundleId + ".coins.40000", UnityProductType = 0,
-                    Title = "Super Coin Pack", Description = "40,000 Coins.",
-                    Usd = 49.99f, ApplePriceTier = 50, Coins = 40000, Notes = "High-tier coin pack"
+                    InternalId = "coins_5", StoreSku = BundleId + ".coins.24000", UnityProductType = 0,
+                    Title = "Super Coin Pack", Description = "24,000 Coins.",
+                    Usd = 29.99f, ApplePriceTier = 30, Coins = 24000, Notes = "High-tier coin pack (U-198)"
                 },
                 new SkuSpec {
-                    InternalId = "coins_6", StoreSku = BundleId + ".coins.100000", UnityProductType = 0,
+                    InternalId = "coins_6", StoreSku = BundleId + ".coins.48000", UnityProductType = 0,
+                    Title = "Giant Coin Pack", Description = "48,000 Coins.",
+                    Usd = 54.99f, ApplePriceTier = 51, Coins = 48000, Notes = "High-tier coin pack (U-198; Apple Price Point USD 54.99)"
+                },
+                new SkuSpec {
+                    InternalId = "coins_7", StoreSku = BundleId + ".coins.100000", UnityProductType = 0,
                     Title = "Mega Coin Pack", Description = "100,000 Coins (Best Value).",
                     Usd = 99.99f, ApplePriceTier = 87, Coins = 100000, Notes = "Best Value badge (Apple Price Point USD 99.99)"
                 },
