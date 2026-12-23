@@ -2801,3 +2801,13 @@
 3. Mua giả $54.99 → +48,000 xu, toast đúng. Coin shortage (thiếu > 48,000) gợi ý gói $99.99; thiếu 20,000 gợi ý $29.99.
 4. Bench `unity/tools/bench/iap.cs` (execute_code) → "OK n", 0 FAIL (số sản phẩm 17).
 5. Menu CityBlast/Export Unity IAP Catalog (U-102) → 0 lỗi "Economy.Iap mismatch".
+
+## 2026-12-23 PREP (166): U-157(1) đo trước "+3 TNT khi còn thiếu nhiều" (bench, không đổi game)
+- Đầu lượt: STATE `commit_awaiting_verdict: d8a768e7` (build U-198) → KHÔNG gộp ws-unity; `last_good_tag` `cg-good-20261223-141646-27824-5074` đã có trong wt. Không có report FAIL mới cho việc của Claude (FAIL `a66bb391` là Claude chấm việc Gemini).
+- Chọn việc: U-200 bước kế là L40 Twin Stage = cần U-99c (sàn chuyển tầng, PhysX) thử trên Unity trước, L41 đứng sau L40 → không làm được ở PREP; U-217/U-218 xếp sau U-216 (còn bảng T L1–36 cần Unity); U-197 sau U-184 (sau U-186 chưa chấm); U-211(2) sau U-210 (hoãn) → **U-157 (1)**: "đo trước bằng bot mức 40/60/78 % thêm 3 TNT thì thắng bao nhiêu, rồi chọn (a)/(b)". Chưa chọn (a)/(b): cần số Unity rồi Khai/Lead chọn.
+- **Đổi (`a897e328`, chỉ `Editor/BotBench.cs`, không đổi game):** `BotBench.rescueTnt` (0 = tắt; −1 = `Economy.RescueTnt`, +3 từ L3). Trong `BlindRun`: hết TNT hoặc hết đợt mà không OOPS (đúng `Game.Lose canRescue`) → 1 lần Play On như `Game.DoRescue`: stock += 3, wave++, chơi tiếp; log thêm token `+3`. `r.rescAt` = % lúc thua; `r.used`/`r.B` tính cả 3 quả thêm. `bots-runs.csv` GhiChu thêm `resc <%> -> <% cuối> W|L`; `bots-blind.csv` KQ token thêm `r`; summary thêm dòng `rescue <50 a/b 50-70 c/d 70-85 e/f (no rescue: n)` mỗi vai. `Stop()` reset; `Start` giữ biến thể như tntOverride.
+### Kế hoạch kiểm (lượt build)
+1. Compile 0 lỗi (C# 6; biến mới `extra`, `add`, `rr/rSb/rLo/rHi/rNm/rBin/k` không trùng tên trong phạm vi).
+2. Hồi quy: `BotBench.StartBlind("9", 2, "u157-off")` không đặt rescueTnt → KQ không có `r`, GhiChu không có `resc` (y như trước).
+3. Đo (Play, `EditorApplication.isPaused` được): `CityBlast.Bench.BotBench.rescueTnt = -1; return CityBlast.Bench.BotBench.StartBlind("8,14,18,20,24,26,28,30,38", 10, "u157-resc");` rồi `Tick(20)` tới DONE. Build tag `u157-resc` để tách khỏi số mù chuẩn trong bots-blind.csv. Nhiều màn thắng ngay (Nghỉ) thì ít lượt được cứu → thêm màn Khó/Boss nếu nhóm nào < 5 lượt.
+4. Report: bảng theo nhóm % lúc thua (<50 ≈ mức 40, 50–70 ≈ 60, 70–85 ≈ 78) → tỉ lệ thắng sau +3, tách moi/thuong/gioi; ví dụ vài dòng `resc`. Đề xuất (a) cho nhiều TNT hơn khi thiếu nhiều, hay (b) thiếu > ~25 % thì TRY AGAIN là nút chính, không hiện gói tiền thật — **để Khai/Lead chọn**, không sửa Overlays/Game trong lượt này.
