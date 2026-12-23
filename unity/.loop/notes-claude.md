@@ -2710,3 +2710,7 @@
   8. Nhìn: vòm trắng các ô cửa khớp cụm (không chồng lên gạch), 4 nhà weak-tip đổ gọn; `python3 -I unity/tools/m6gate.py` exit 0.
 - Lưu ý Khai: L14 trong khoá L1–36 (cb-khai) → L14.json đè nhau khi Khai chép về; ghi NEEDS_REVIEW ở lượt build.
 - QUEUE chưa ghi (đang có commit chờ chấm); lượt build ghi U-207 = built.
+
+## 2026-12-23 BUILD 12:0x: U-207 v5 đo Unity → gỡ (revert 1099b861 e1c62de9 05b3c45d), blocked chờ Khai
+- Đạt: đứng yên 939/939, khung x 0.159..0.841 y 0.212..0.860, `14:S` 3/3 WIN 87–98, `Q4/6/8` 5/9/12 %, `B4/6/8` ≤ 2 %. Không đạt: BotBench mù 4×3 = 12/12 (moi 12.8 TNT qua 4 đợt chỉ ở góc mở màn): hư hại dồn nhiều đợt hạ V. `clc [3,4,4,4]` 12/12; nhà `none` 12/12 (nhưng dùng 18–20 TNT).
+- PREP sau: wt-claude còn `1099b861` → gộp `last_good_tag` (sau khi lượt này PASS) sẽ gỡ nó; KHÔNG làm U-207 tới khi Khai gỡ blocked (NEEDS_REVIEW 23/12 12:2x).
