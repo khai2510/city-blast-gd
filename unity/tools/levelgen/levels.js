@@ -1038,7 +1038,7 @@ const U30 = {
   wslv: 1,   // the web has an old level named "Lift Bridge" (main/wslv.js tunes it by name): skip that tune, as L22 / L25 / L26
   base: { T1: { preset: 'stiff-tip', reach: 1.1, shove: 20, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.1, shove: 20, shoveAll: 1, pierTnt: 2.7 },
     Y: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, Q: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
-    P: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    P: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },   // U-212 build: was weak-tip (m6phys S fell -x / crumbled)
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
   pattern: 'ground, concrete and stone, red drums, a blue building, boss: two 62 m concrete lift towers with red-roofed machine rooms and counterweight wheels, a road span and a top girder between them; red drums by the near tower\'s columns, the far tower clad in stone on the faces you see, a blue control house behind it, a small brick shop in front of its stone; light the drums, drop the shop, then turn the view and drop the far tower the other way',
@@ -1055,7 +1055,7 @@ const U30 = {
   ],
   keeps: [{ kind: 'keep6', x: 9.3, z: 13.3, floors: 2, cx: 3, cz: 2, name: 'the control house', role: 'school', type: 'school', fixType: 'school' }],
   keep: { name: 'the control house', sides: [], type: 'school', role: 'school', full: 1 },
-  charges: { tnt: 30 }, tntStart: 30,
+  charges: { tnt: 32 }, tntStart: 32,   // U-212 build 23/12: P stiff-tip (m6phys 30:S:P WRONGSIDE 2/3 as weak-tip), blind 30 TNT 16/30 -> 32 TNT 21/30
   tip: '', dud: 'Not yet. Each tower needs its own way down!',
   ftip: 'Blast the red drums. Then hit the stone tower from behind.',
   sol: U30w1.concat(U30w2), solW: [U30w1, U30w2],
