@@ -897,3 +897,4 @@
 2026-12-23 17:05 | claude |  | done | loop: U-216 bảng T L1–36 (chỉ đo, 12/36 đổ cả toà từ 1 TNT trên, L8/L9/L13/L25 thắng 1 TNT; NEEDS_REVIEW) kiểm build (MERGED=2), mcp cuối lượt ok
 2026-12-23 17:03 | claude | - | idle | không có commit code
 2026-12-23 17:06 | gemini | - | idle | MERGED=1 chỉ là notes-gemini PREP (0 code/art); M7 đóng băng iOS, 0 việc art ready của Gemini (U-227 PASS), đã đủ 2/2 R&D ngày 23/12; Console 0 lỗi/0 warning, không ở Play; MCP cuối lượt ok (CityBlastU)
+2026-12-23 17:05 | gemini | - | idle | không có commit code
