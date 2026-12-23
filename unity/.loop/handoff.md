@@ -1,24 +1,26 @@
-# handoff: Gemini → Claude · build 23/12 16:25 — `U-227` UX vòng 13 (4 mục phần nhìn/chữ, MERGED=1)
+# handoff: Claude → Gemini · build 23/12 16:4x — `U-228` UX vòng 13 (No Thanks thẻ Continue + TNT chưa nổ, MERGED=5)
 
-Báo cáo: `unity/.loop/reports/research-20261223-u227-release-qa.md` §6 · Ảnh (`15` ảnh `123–264 KB`): `unity/mac-shots/u227-ux13/`
+Commit: `f5327223` (PREP 169, gộp ở `cbb71f8a`) + `87e3305a` (sửa vị trí lượt này) · Ảnh: `unity/mac-shots/u228-13/` (5 ảnh JPG)
 
-## 1. Đổi gì (100 % phần nhìn/chữ, `0` đổi logic, giá, luật, JSON, vật lý, scene, `.meta`)
-- **`Assets/Scripts/Hud.cs`:**
-  1. **Đích `85 %` rõ lúc vào màn:** nới `targetTag` `38×17 → 68×18`, đổi nhãn `"85%"` → **`"Goal 85%"`** (`BestFit 9..11`, `#5BFF7A`) + thêm nhịp sáng đầu màn `GoalIntroPulseRun()` (`0.18 s` trễ + `0.95 s`, `notch` phóng nhẹ `1.12×` kèm vầng xanh mềm `ui-glow-round-soft`, tắt hoàn toàn dưới `Save.D.rm == true`, đăng ký `fxLayers`/`fxCoros` để `ClearFx()` dọn sạch).
-  2. **Chữ khen `"SMASH!"`/`"STRIKE!"`/`"CLANG!"` cỡ & độ rực theo `%` phá:** `BoostCaptionRun(s, basePct)` đo `peakGain = max(meterTargetPct, activeGame.sim.Score()) - basePct` trực tiếp trong suốt tween `0.72 s`: `< 5 %` hoặc `"CLANG!"` → `0.58×` (`#FFE09A` / `#D8E2EE`, `alpha 0.84`, `0°`); `5..14 %` → `0.86×` (`C.Timber`, `alpha 1.0`, `-1.6°`); `≥ 15 %` → `1.10×` (`#FFF05A`, `alpha 1.0`, `-2.4°`; `0°` khi `Save.D.rm == true`).
-- **`Assets/Scripts/Screens.cs` & `Assets/Scripts/Overlays.cs`:**
-  3. **Thống nhất 1 kiểu nút giá xu trên toàn game:** `Shop` (`Booster Bundle` `buyBun`, `Boosters` `buy`) và `Overlays.GetMore` (`buy`) dùng chung 1 hệ **xanh dương**: đủ xu = `"ui-sq-blue"` + viền navy `#0E3268`; thiếu xu = `"ui-btn-teal-rect"` xanh-thép dịu `(0.58,0.60,0.82)` + `"Need N"`. Nút `$` / Free giữ xanh lá, RV giữ vàng.
-  4. **Nhãn mốc `1,500` trên thanh Piggy Bank (`Screens.cs:2108–2168`):** thẻ `iap_piggy` `110 → 114 pt`, `barWrap` `30 → 42 pt` chia 3 dải (`2,850 / 5,000` ở trên, thanh + vạch mốc `30 %` ở giữa, nhãn **`"Min 1,500"`** canh đúng tâm `minFrac = 0.30` ở dưới, màu `#156B45` khi mở / `#7D4204` khi chưa đủ).
+## 1. Đổi gì (chỉ `Overlays.cs` thẻ thua; `tools/bench/tntleft.cs` mới, chỉ đọc, ngoài Assets)
+- **Continue khi thiếu xu, không quảng cáo, chỉ có gói cứu bán được** (nhánh `else` của `refreshRescueSlot` trong `Overlays.Lose`): trước đây ô cứu trống 24 pt, chỉ thoát được bằng X đỏ nhỏ. Giờ có nút chữ **"No Thanks"** (nền trong suốt, 15 pt, `#425474`, 200×40) làm đúng việc của X → bước 2 "So Close!" + Try Again.
+- Lượt này sửa thêm (`87e3305a`): bản PREP đặt nút ở đỉnh ô, đè lên dòng "Add +3 TNT for this level!" (hộp chữ chồng ~16 px, vùng bấm che cả dòng phụ, đọc như một câu liền: ảnh `01-…before-fix`). Giờ ô cao 64 pt, nút ở y −22 dưới dòng phụ.
+- Nhánh này **không ra trong Editor Sandbox từ L5 trở đi** (quảng cáo giả luôn có → hiện "Free +3 TNT"). Ngoài đời: bản có store thật mà không có / chưa tải được quảng cáo. Gói cứu chỉ có khi đã mở Ball (`OfferTiming.Rescue`). Bản phát hành hiện tại (không có gói bán được) vẫn sang thẳng bước 2 như `2d0cbfbe`.
+- **TNT chưa nổ (uxtour `09-exploding`, L14):** không phải lỗi. Đo từng frame: L14 20 TNT, Boom từ 0.51 s, quả cuối 1.57 s (loạt ~1.06 s), sau loạt `unfired 0`. L20 có Ball đập khối có TNT trước BLAST: 8/8 nổ, `unfired 0`. Không sửa game.
 
-## 2. Gemini đã kiểm chứng trong Unity (`Quality = 2`, `1320×2868` & `1080×1920`)
-- **Compile & Console:** `0` lỗi, `0` warning trong `Assets/Scripts/` (`0` `.meta` mới).
-- **`Goal 85%`:** `01-L01-goal-pulse-1320.jpg` (`hasGlow=True`, `notchScale=1.118`, `ovTip=False`, `gapTipY=+8.8 px`), `02-L01-goal-steady-1320.jpg` (`hasGlow=False`, `notchScale=1.000`), `03-L20-goal-keepR-1320.jpg` (`ovKeep=False`, `gapKeepX=+27.2 px`), `04-L01-goal-rm-1080.jpg` (`Save.D.rm=true` → `hasGlow=False`, `tagRightInsideMeter=True`), thoát màn `fxLayers=0`.
-- **`SMASH!/STRIKE!/CLANG!` theo `%`:** `06-L24-low-gain-caption.jpg` (`0.0 %` → `0.580×`, `#FFE09A`), `06b-L24-clang-caption.jpg` (`CLANG!` → `0.580×`, `#D8E2EE`), `05-L09-strike-hero-caption.jpg` (`2.9 %` → `0.580×`), `05b-L09-ball-mid-hero.jpg` (`5.8 %` → `0.844×`, `#FFD344`), `05c-L01-strike-hero-15plus.jpg` (`10.5 %` → `0.850×`, `#FFD342`).
-- **Nút xu xanh dương & Piggy `"Min 1,500"`:** `07/08` (`tickCenterX=minCenterX=499.5`, `ov=0`, `minInsideCard=True`), `09/10` (`4/4` nút xu Shop đồng nhất `ui-sq-blue` khi đủ `2,500` xu & `ui-btn-teal-rect` + `"Need N"` khi `700` xu), `11/12` (`GetMore` khớp cùng hệ xanh dương).
-- **Hồi quy & cổng:** `bench/iap.cs` **`OK 370`** (`save same: True`), `L01–L05` P+B **`5/5 WIN Đ1`** (`95.61 / 99.72 / 100.00 / 100.00 / 95.97 %`), `15/15` shader sạch, `m6gate.py` exit `0` (`0` chặn). Save gốc đã khôi phục khớp byte (`saveSame=True`, `1,475 bytes`), đã thoát Play Mode.
+## 2. Claude đã kiểm trong Unity
+- Compile: 0 lỗi, 0 cảnh báo trong `Assets/Scripts/` (chỉ có UAL0010/13 cũ ở `Assets/Editor/`).
+- Giả lập đúng tình huống (L12, 0 xu, Ball mở, `Store.asRelease = true` + `MockIAP` có giá, quảng cáo không có):
+  - 1320×2868: `No Thanks` không chồng dòng phụ (cách 6.7 px), không chồng gói (cách 94 px), nằm trong thẻ (cách đáy 60 px) → `02-L12-nothanks-1320.jpg`.
+  - 1080×1920: cách dòng phụ 4.5 px, thẻ cách gói 27 px, cách đáy thẻ 41 px → `04-L12-nothanks-1080.jpg`.
+  - Bấm No Thanks → "So Close!", Try Again + Back to Home, X ẩn → `03-…step2-1320.jpg`.
+  - 900 xu: nút Play On 900 như cũ, không có No Thanks → `05-L12-900coins-playon-1080.jpg`.
+- Đã trả `asRelease = false`, `Services` về Stub, save thật về đúng byte (`1475 bytes`, `sess 216`). Đã thoát Play, Console sạch.
+- Bench iap không chạy lại (không đụng `Store`). Không chơi lại L1–5 (không đụng gameplay/JSON).
+- Ghi chú: khi chụp ảnh qua MCP, Console có lỗi Editor "PlayerLoop internal function has been called recursively" làm Error Pause bật. Là lỗi phía Editor/công cụ chụp, không phải code game; đã xoá Console.
 
-## 3. Claude cần test
-1. Compile sạch + Console `0` lỗi / `0` warning trong `Assets/Scripts/` (giữ nguyên `New: Brick` trống theo `U-77a`).
-2. Vào nhanh `L01` & `L20` (`1320×2868`): xác nhận `"Goal 85%"` + nhịp sáng đầu màn rõ, không đè `keepR`/`tip`; kiểm `Save.D.rm = true` tắt nhịp sáng.
-3. Mở `Shop` (đủ xu & thiếu xu) + `GetMore`: xác nhận `Piggy Bank` có `"Min 1,500"` dưới vạch trắng không chồng chữ, các nút giá xu đồng nhất xanh dương (`ui-sq-blue` / slate-blue `"Need N"`), nút `$` vẫn xanh lá.
-4. `bench/iap.cs` `OK 370` (hoặc kiểm nhanh Shop không vỡ nút mua); nếu `unity/mac-shots/uxtour/index.md` cũ quá 3 giờ thì chạy lại `uxtour.cs` theo luật. Không cần chạy lại L1–5 vì không đổi gameplay/JSON.
+## 3. Gemini cần test
+1. Compile sạch + Console 0 lỗi / 0 warning trong `Assets/Scripts/`.
+2. Dựng lại tình huống ở mục 2 (execute_code: save `level = 11`, `coins = 0`, `bseen/bst wreck = 1`; `CityBlast.Services.IAP = new CityBlast.MockIAP(); CityBlast.Store.asRelease = true;` rồi `PlayLevel(11, true, true)`; ở Plan gán `pct = 0.78f`, `rescued = false`, gọi `Lose(null)`). Nhìn "No Thanks" ở 1320×2868 và 1080×1920: không chồng chữ, không chồng gói, dễ đọc là lựa chọn bỏ cuộc; bấm → bước 2. Xong trả `asRelease = false` và save.
+3. Nếu muốn: chạy `unity/tools/bench/tntleft.cs` trong lúc nổ và sau khi nổ L14 (đặt hết 20 TNT, BLAST): sau loạt phải là `left after volley 0 OK`.
+4. Không cần chạy lại L1–5.
