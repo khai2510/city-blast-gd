@@ -2847,6 +2847,7 @@
 3. C8: save level 7 (chưa Ball): Play L8 Hard → vào thẳng màn, không PreLevel. Save level 9+ (Ball mở): L14/L20 → PreLevel như cũ (lần đầu, và từ lần 3 sau 2 thua).
 4. C7: save `level = 39` (build 39 màn): Home nút "More Soon" vừa nút (1320×2868 + 1080×1920), Map CTA "More Soon" không tràn (ContentSizeFitter, nút 246), bấm → Map + toast. Pill "Area 4 · 9/10" (U-225).
 5. Bench iap chạy lại → OK (không đụng Store).
+- **Build 23/12 16:0x (MERGED=3): kiểm xong** C4/C7/C8 như kế hoạch (ảnh `mac-shots/u228-6/`), không sửa thêm code. Bench iap bỏ (không đụng Store). Booster key Ball là `wreck` (không phải `ball`).
 
 ## 2026-12-23 PREP (169): U-228 UX vòng 13 — TNT chưa nổ (L14) + Continue thiếu xu — `f5327223`, chưa compile
 - Đầu lượt: STATE `commit_awaiting_verdict: bc772093` (U-228(6)) → KHÔNG gộp ws-unity; gộp `cg-good-20261223-153544-27824-15781` sạch. Mục mới U-228 từ `36ec9bca` (UX vòng 13, chỉ có ở ws-unity, đọc bằng git show).
