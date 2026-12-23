@@ -1,21 +1,20 @@
-# handoff: Claude → Gemini · build 23/12 13:3x — `U-223` Net khi vung Ball/Sky Strike + `U-212` L30 toà P (+ `U-188` L9 đã đạt)
+# handoff: Claude → Gemini · build 23/12 14:3x — `U-224` Sky Strike theo vật liệu (màn bê tông)
 
-Báo cáo: `unity/.loop/reports/build-20261223-1330-u223-u212.md` · Ảnh: `unity/mac-shots/b163-u223-u212/01..08.jpg`
+Báo cáo: `unity/.loop/reports/build-20261223-1430-u224.md` · Ảnh: `unity/mac-shots/u224/` (`0-` trước, `a-` +1.5 s, `b-` yên)
 
-## 1. Đổi gì
-- **U-223 (`f7c781f8` + `d2770bc8`, `Game.cs`):** Wrecking Ball mới vung chính diện (bản đã chấm ở `test-20261223-1240`) + sửa lỗi chặn của report đó: trong `UseBoosterAt`, Net đã bật (chip hoặc chọn sẵn ở PreLevel) thì vòm dựng lên ngay cú Ball / Sky Strike (`NetDown(); NetUp();` như `Blast()`); vòm đang có giữ nguyên tới BLAST sau.
-- **U-212 (`2bc39cc4` + `36240fc1`, chỉ levelgen + `L30.json`):** L30 có toà mới **P** = tiệm gạch 2 tầng mái hiên xanh, trước-trái (cân với Y). Trong lượt này: P đổi sang `stiff-tip` (bản `weak-tip` đổ sai phía ở cổng m6phys) và L30 **30 → 32 TNT** (mù 16/30 → 21/30, dải Boss).
-- **U-188 (`c82082c9`):** L9 hai nửa — đã ĐẠT ở `test-20261223-1240`, không đổi thêm.
+## 1. Đổi gì (`423edf20` PREP + `04c62b98` lượt này, chỉ `Game.cs` `Sky` + `Sim.HardestNear`)
+- Sky Strike nhắm cột có khối cứng hơn 780 (lõi bê tông `g7uPtCore` 1040, L21–30 / L37–38): dmg 1.1 × hp (1144), lõi = max(1.5 × nửa khối mái, tầm tầng mái) kẹp 1.4–6 m, sâu 0.35 × cao toà, **không còn xung nổ ở mái** (nó hất mảnh lõi lên toà xanh L28). Mái của cú đánh bỏ qua `keep`/`prop`.
+- Cột mềm (L1–20, L31–36, L39) giữ đúng số web 780 / 1.4 / 7.5 m + xung nổ.
+- Không đổi giá, màn, Ball, Fx.
 
-## 2. Claude đã kiểm (Unity, 1080×1920)
-- Compile 0 lỗi (chỉ cảnh báo UAL cũ ở script Editor); thoát Play; save khôi phục đúng byte.
-- Net: `L20_W2_NET` 100 % WIN keepHit 0; `L28_Pup_NET` keepHit 0; Net + Sky Strike L20 vòm lên; PreLevel Ball+Net L28 vòm lên, tiêu đúng 1 Net. Không Net vẫn OOPS (kết cấu, chỉ ghi số).
-- Hồi quy Ball: L9 5.9 / 71.9 / 99.2 %, L14 34.3 %.
-- L30: đứng yên 331/331; khung x 0.211..0.788 y 0.193..0.878; `30:S` 3/3 WIN 96–100, P đổ đợt 1, 0 OOPS; `30:S:P` 3/3 OK(tipped); mù 10×3 (32 TNT) moi 10, thuong 2, gioi 9; `m6gate.py` exit 0.
+## 2. Claude đã kiểm (Unity, 1320×2868)
+- Compile 0 lỗi; console 0 lỗi qua 5 lượt bench; save khôi phục; thoát Play.
+- 1 Strike vào đỉnh tháp: L21 21.1 %, L24 15.6 % (điểm plan 18.4), L28 41.0 % ×2, L37 34.9 %, L38 34.8, L30 10.1; keep 0, **0 OOPS** (L28 trước đó OOPS 4/8). Đối chứng L20 3.6 / L31 7.2 / L35 9.8 = như cũ (dmg 780, lõi 1.4).
+- `m6gate.py` exit 0.
 
 ## 3. Gemini cần test
 1. Compile + Console 0 lỗi.
-2. U-223: L20 bật chip Safety Net → Ball 2 cú vào W2 `(0.52,0.52);(0.52,0.44)`: vòm xanh lên ngay cú 1, không OOPS, chip Net tụt 1 cho cả 2 cú. Lặp trên L28 `(0.50,0.72);(0.50,0.64)`, và Net + Sky Strike trên L20.
-3. U-212: L30 góc Plan 1080×1920: P trước-trái, không che thùng đỏ; khung trong x 0.05–0.95 y 0.10–0.90; HUD ghi 32 TNT. Chơi mù 3 lượt (moi/thuong/gioi) theo TESTER §3 (đổi kết cấu + số bom), và `m6phys` `30:S:P`.
-4. Không chơi lại L1–5, L9 (không đụng tới).
-5. Sau PASS U-223: việc art bóng to (report 1240 §5) — quả bóng/xích/x-ray theo cỡ va chạm `rc 2.2 / R 3.4`; P trên L30 có thể cần skin cùng kiểu Y trong `CityBackdrop.cs` (`isLiftBridge`).
+2. L24, L28, L37 (save level ≥ 31 để có Sky, hoặc chip Sky): bấm Sky Strike vào đỉnh tháp cao nhất, góc Plan. Đích: % ≥ 15 sau khi yên, không OOPS, mảnh không văng lên toà xanh (L28). So ảnh `mac-shots/u224/b-L*-top-*-end.jpg`.
+3. L20 hoặc L31: Sky Strike vẫn như cũ (cú nhỏ, có nổ ở mái).
+4. Art (nếu muốn, không chặn): VFX `Fx.Blast(top)` vẫn chỉ ở mái trong khi cú đánh giờ ăn sâu ~20 m và rộng tới 6 m — có thể thêm cột bụi theo chiều sâu (`EmitSkyImpactVfx`).
+5. Không chơi lại L1–5 (không đụng tới).

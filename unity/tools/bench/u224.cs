@@ -57,10 +57,14 @@ Func<bool> still = () => !(bool)tG.GetField("swinging", F).GetValue(game()) && (
 var A = new List<Action>(); var C = new List<Func<bool>>(); var T = new List<float>(); var N = new List<string>();
 Action<Action, Func<bool>, float, string> S = (a, c, t, n) => { A.Add(a); C.Add(c); T.Add(t); N.Add(n); };
 S(null, () => CityBlast.App.I != null && CityBlast.Screens.I != null && CityBlast.Screens.I.HomeVisible && !up("studio"), 0.8f, null);
+// a run: "level aim [depthK rcK floorK rcMax hardBurst]" (Game.Sky* statics; missing = the defaults in Game.cs)
+float[] K0 = { CityBlast.Game.SkyDepthK, CityBlast.Game.SkyRcK, CityBlast.Game.SkyFloorK, CityBlast.Game.SkyRcMax, CityBlast.Game.SkyHardBurst };
 foreach (var run in new[] { "21 top", "21 plan", "24 top", "24 plan", "28 top", "28 plan", "30 top", "30 plan", "37 top", "37 plan", "38 top", "38 plan", "20 top", "31 top", "35 top" }) {
-  var pr = run.Split(' '); int l1 = int.Parse(pr[0]); string at = pr[1], tag = "L" + l1 + "-" + at;
+  var pr = run.Split(' '); int l1 = int.Parse(pr[0]); string at = pr[1], tag = "L" + l1 + "-" + at + (pr.Length > 2 ? "-" + string.Join("_", pr, 2, pr.Length - 2) : "");
+  var k = (float[])K0.Clone(); for (int j = 2; j < pr.Length && j < 7; j++) k[j - 2] = float.Parse(pr[j], System.Globalization.CultureInfo.InvariantCulture);
   S(() => { drop("cleared"); drop("lose"); drop("offerModal"); use(mk(Mathf.Max(l1 - 1, 31), 640, 2, "wreck net sky", null)); level(l1); }, plan, 1.8f, null);
-  S(() => { say(tag + " start " + score().ToString("0.0") + " target " + (game().L.target * 100).ToString("0")); sky(at); }, null, 1.0f, null);
+  S(() => { CityBlast.Game.SkyDepthK = k[0]; CityBlast.Game.SkyRcK = k[1]; CityBlast.Game.SkyFloorK = k[2]; CityBlast.Game.SkyRcMax = k[3]; CityBlast.Game.SkyHardBurst = (int)k[4];
+    say(tag + " start " + score().ToString("0.0") + " target " + (game().L.target * 100).ToString("0")); sky(at); }, null, 1.0f, null);
   S(() => { var g = game(); say("  strike kills " + g.lastSkyKills + " dmg " + g.lastSkyDmg.ToString("0") + " depth " + g.lastSkyDepth.ToString("0.0") + " rc " + g.lastSkyRc.ToString("0.0")); }, null, 1.5f, "a-" + tag + "-1s5");
   S(() => say("  1.5s " + score().ToString("0.0")), still, 2.0f, "b-" + tag + "-end");
   S(() => say("  settled " + score().ToString("0.0") + " " + game().phase + " keep " + (game().sim.Collateral() * 100).ToString("0.0") + (up("lose") ? " LOSE-UP" : "") + " stock " + CityBlast.SaveData.Get(CityBlast.Save.D.bst, "sky")), null, 0f, null);
@@ -71,6 +75,7 @@ Func<double> now = () => EditorApplication.timeSinceStartup;
 Application.LogCallback onLog = (m, s, ty) => { if (ty == LogType.Error || ty == LogType.Exception || ty == LogType.Assert) { errs++; if (errTxt.Length < 1500) errTxt += m + "\n"; } };
 EditorApplication.CallbackFunction cb = null;
 Action finish = () => {   // back in Edit mode: first the save, then everything else
+  CityBlast.Game.SkyDepthK = K0[0]; CityBlast.Game.SkyRcK = K0[1]; CityBlast.Game.SkyFloorK = K0[2]; CityBlast.Game.SkyRcMax = K0[3]; CityBlast.Game.SkyHardBurst = (int)K0[4];
   if (had) PlayerPrefs.SetString(KEY, orig); else PlayerPrefs.DeleteKey(KEY); PlayerPrefs.Save();
   bool same = PlayerPrefs.GetString(KEY, "") == orig; if (same) System.IO.File.Delete(bak);
   Application.logMessageReceived -= onLog; EditorApplication.update -= cb; QualitySettings.SetQualityLevel(q0, false); pSel.SetValue(gv, gi0, null); Application.runInBackground = bg0;
