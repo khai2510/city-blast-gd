@@ -1481,7 +1481,8 @@ namespace CityBlast
                     refreshRescueSlot?.Invoke();
                 });
             };
-            loseCoinTxt = Screens.BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-14, 0), out loseCoinRt, showPlus: true, onPlus: openQuickCoins);
+            bool quickOk = Store.Sellable(Iap.Coins[0].id);   // U-228: no "+" on the wallet when the store can't sell coins
+            loseCoinTxt = Screens.BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-14, 0), out loseCoinRt, showPlus: quickOk, onPlus: quickOk ? openQuickCoins : null);
 
             // U-117c / U-139 Option B: two-step lose flow stage (card + optional separate IAP banner below, both hidden together by HoldToSee)
             var loseStage = UI.Node("loseStage", col);
@@ -1696,7 +1697,7 @@ namespace CityBlast
             }
 
             // U-117c / U-147.3: Step 1 ("Continue?") vs Step 2 ("Try Again") containers
-            string[] activeOfferIds = rescuePackIds != null ? rescuePackIds : new[] { Iap.FailOffer.id };
+            string[] activeOfferIds = Store.SellableOnly(rescuePackIds != null ? rescuePackIds : new[] { Iap.FailOffer.id });   // U-228
             int rescueSeq0 = Store.RescueDeliverySeq;
             Func<bool> rescueOfferHidden = () =>
             {
@@ -2684,7 +2685,7 @@ namespace CityBlast
             balTxt.rectTransform.sizeDelta = new Vector2(210f, 22f);
 
             // Option 1: Smallest Coin Pack covering the shortfall
-            if (Store.CanSell)
+            if (Store.Sellable(pickPack.id))   // U-228: not when the store can't sell it (release build without IAP)
             {
                 var packCard = UI.Img("shortagePack", card.transform, "ui-card-shop-gold");
                 packCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 90f;
@@ -3870,7 +3871,7 @@ namespace CityBlast
             if (contBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text ct) { ct.font = UI.bodyBold; UI.Stretch(ct.rectTransform, 8f, 6f, 8f, 3f); }
             UI.Place((RectTransform)contBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(262, 52));
 
-            if (!Save.D.shop.noAds)
+            if (Store.NoAdsForSale)   // U-228
             {
                 var naDef = Iap.NoAds;
                 string pStr = Store.Price(naDef.id);

@@ -79,8 +79,17 @@ try {
   // the Shop: a closed booster and the packs before the first booster are not for sale
   Func<string> shop = () => { CityBlast.Screens.I.ShowShop(); var r = (RectTransform)typeof(CityBlast.Screens).GetField("shop", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(CityBlast.Screens.I);
     string s = ""; foreach (var n in new[] { "iap_bundle_small", "iap_bundle_mega", "bst_wreck", "bst_net", "bst_sky" }) foreach (var t in r.GetComponentsInChildren<RectTransform>(true)) if (t.name == n) { foreach (var b in t.GetComponentsInChildren<UnityEngine.UI.Button>(true)) { if (b.name == "locked") { s += "L"; b.onClick.Invoke(); } else s += "$"; } } return s; };
+  CityBlast.Store.asRelease = false;   // U-228: the booster/bundle table is the Editor (sandbox) Shop; the release Shop is checked below
   fresh(3, false, false); check("shop at level 4", shop() + " " + state(), "LLLLL c700 b000 open000 pig2000");
   fresh(10, true, false); check("shop at level 11", shop() + " " + state(), "$$$LL c700 b100 open100 pig2000");
+  // U-228: release build without store package / ad SDK: no pack card (iap_*), no Remove Ads, no Restore, no store status line, no wallet "+"
+  CityBlast.Store.asRelease = true;
+  Func<string> iapCards = () => { CityBlast.Screens.I.ShowShop(); var r = (RectTransform)typeof(CityBlast.Screens).GetField("shop", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(CityBlast.Screens.I);
+    int k = 0; foreach (var t in r.GetComponentsInChildren<RectTransform>(true)) if (t.name.StartsWith("iap_") || t.name == "shopFooter" || t.name == "footNote") k++; return "iap " + k; };
+  fresh(10, true, false); check("release shop at level 11", iapCards() + " " + shop() + " " + state(), "iap 0 $LL c700 b100 open100 pig2000");
+  check("release flags", "sell " + CityBlast.Store.Sellable("coins_1") + " noads " + CityBlast.Store.NoAdsForSale + " restore " + CityBlast.Store.CanRestore + " rescue " + CityBlast.Store.SellableOnly(new[] { "rescue_pack", "rescue_mega" }).Length, "sell False noads False restore False rescue 0");
+  CityBlast.Store.asRelease = false; fresh(10, true, false);
+  check("sandbox flags", "sell " + CityBlast.Store.Sellable("coins_1") + " noads " + CityBlast.Store.NoAdsForSale + " restore " + CityBlast.Store.CanRestore, "sell True noads True restore True");
 } catch (Exception e) { bad++; outp.Append("ERR " + e + "\n"); }
 finally {
   CityBlast.Services.IAP = iap0; CityBlast.Services.Ads = ads0; relaunch(); CityBlast.Save.D = D0; PlayerPrefs.SetString(KEY, orig); PlayerPrefs.Save();
