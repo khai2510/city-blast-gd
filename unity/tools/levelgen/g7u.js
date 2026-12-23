@@ -1889,12 +1889,8 @@
       skin:cl ? "open" : "wall", mat:"brick", wall:"bkw", inner:inner, split:[2, 2], dk:0.5, tp:K14.pier, td:K14.pierD, tw:K14.cream });
     g.piers.forEach(function(p){ kd(p, "box", K14.whiteD, p.spawn.x, 0.5, p.spawn.z, 2*p.half[0] + (cl ? 0.04 : 0.3), 1.0, 2*p.half[2] + (cl ? 0.04 : 0.3));   // plinth
       for(var c = 0; c < 5; c++) kd(p, "ibox", K14.pierD, p.spawn.x, 1.6 + c*1.2, p.spawn.z, 2*p.half[0] + 0.12, 0.35, 2*p.half[2] + 0.12); });     // rustication
-    // U-207 (23/12): with P.clc the clusters at the two ends of a face differ, so the opening (and its arch head) is sized and centred
-    // between them; without P.clc every cluster is cl and this is the old 2*h - 2*cl*cs centred at 0.
-    var nOfC = function(sx, sz){ if(!P.clc) return cl; var o = P.clo || [[1, 1], [1, -1], [-1, 1], [-1, -1]]; for(var q = 0; q < 4; q++) if(o[q][0] === sx && o[q][1] === sz) return P.clc[q]; return cl; };
-    if(cl) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], h2 = X ? hz : hx,
-        oa = -(h2 - (X ? nOfC(f[0], -1) : nOfC(-1, f[1]))*cs), ob = h2 - (X ? nOfC(f[0], 1) : nOfC(1, f[1]))*cs, ow = ob - oa, oc = P.clc ? (oa + ob)/2 : 0;   // a white arch head over each opening (decor on a deck)
-      kd(H.near(g.decks, X ? f[0]*hx : oc, X ? oc : f[1]*hz), "box", K14.white, X ? f[0]*(hx - 0.2) : oc, gh - 1.1, X ? oc : f[1]*(hz - 0.2), X ? 0.5 : ow + 0.2, 1.2, X ? ow + 0.2 : 0.5); });
+    if(cl) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], ow = 2*(X ? hz : hx) - 2*cl*cs;   // a white arch head over each opening (decor on a deck)
+      kd(H.near(g.decks, f[0]*hx, f[1]*hz), "box", K14.white, f[0]*(hx - 0.2), gh - 1.1, f[1]*(hz - 0.2), X ? 0.5 : ow + 0.2, 1.2, X ? ow + 0.2 : 0.5); });
     g.walls.forEach(function(w){ var hgt = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]), aw = Math.min(L*0.62, 2.8);
       onF(w, "box", K14.white, 0, -hgt*0.1, aw + 0.4, hgt*0.62, 0.08); onF(w, "box", w.a1face === "z+" ? K14.shade : K14.glass, 0, -hgt*0.12, aw, hgt*0.56, 0.1);
       onF(w, "cyl", K14.white, 0, hgt*0.18, aw + 0.4, 0.1, aw + 0.4);                                                                              // the arch head

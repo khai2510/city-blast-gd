@@ -2573,6 +2573,23 @@ namespace CityBlast
                         RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xAD, 0x78), 0.06f, Hex32(0x8C, 0x6A, 0x30), -1f, 0.14f);
                     }
                 }
+                else if (isTieredPagoda && m.def.hide && k == "g7uShinPg")
+                {
+                    // U-206 / U-43: L12 Tiered Pagoda side pavilions (H & B, 8 pagoda-style curved roofs): deep crimson tile core for shattered debris + retint ribs/slopes/vermilion posts/timber/cream clerestory/gold finials to match central pagoda P
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xA6, 0x34, 0x2C), 0.95f, 0.54f, 0.02f);
+                    if (m.go != null)
+                    {
+                        RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x9A, 0xA9), 0.06f, Hex32(0x7E, 0x26, 0x20), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xD3, 0x7D, 0x73), 0.06f, Hex32(0xA6, 0x34, 0x2C), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x6C, 0x63), 0.06f, Hex32(0x84, 0x29, 0x22), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x76, 0x69), 0.06f, Hex32(0xB6, 0x3A, 0x30), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x71, 0x66), 0.06f, Hex32(0x3A, 0x2A, 0x22), -1f, 0.03f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xE9), 0.06f, Hex32(0xED, 0xE4, 0xD2), -1f, 0.04f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xDA, 0x7D), 0.06f, Hex32(0xD8, 0xA9, 0x3E), -1f, 0.16f);
+                        RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD2, 0xA2, 0x3C), -1f, 0.18f);
+                    }
+                }
                 else if (isDecoSteps && m.def.hide && (k == "g7uDcCore" || k == "g7uDcCoreL"))
                 {
                     // L13 Deco Steps 3 stepped Art Deco towers (A/B/C): 3 distinct early-20th-century brick tones for shattered debris + deep vertical glass strips, spandrels, cream limestone courses & sunburst gold crown
@@ -3547,17 +3564,31 @@ namespace CityBlast
                             }
                             else if (bid == "B")
                             {
-                                skin = GetSkinMat("tx-wood", Hex32(0x78, 0x4A, 0x2A), 0.55f);
+                                // U-206: Bell pavilion B lower curved skirt roof, dark timber railing & bronze bell
+                                skin = GetSkinMat("tx-wood", Hex32(0x74, 0x47, 0x29), 0.58f);
                                 if (m.go != null)
                                 {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x9A, 0xA9), 0.06f, Hex32(0x7E, 0x26, 0x20), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD3, 0x7D, 0x73), 0.06f, Hex32(0xA6, 0x34, 0x2C), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x6C, 0x63), 0.06f, Hex32(0x84, 0x29, 0x22), -1f, 0.03f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xDA, 0x7D), 0.06f, Hex32(0xD8, 0xA9, 0x3E), -1f, 0.16f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xAD, 0x78), 0.06f, Hex32(0x8C, 0x6A, 0x30), -1f, 0.14f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xE3, 0xCC, 0x87), 0.06f, Hex32(0xD2, 0xA2, 0x3C), -1f, 0.18f);
                                 }
                             }
                             else
                             {
-                                skin = GetSkinMat("tx-stone", Hex32(0xDF, 0xD5, 0xC2), 0.92f);
+                                // U-206: Shrine hall H lower curved skirt roof & dark timber balcony railing
+                                skin = GetSkinMat("tx-wood", Hex32(0x74, 0x47, 0x29), 0.58f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x87, 0x9A, 0xA9), 0.06f, Hex32(0x7E, 0x26, 0x20), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD3, 0x7D, 0x73), 0.06f, Hex32(0xA6, 0x34, 0x2C), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x6C, 0x63), 0.06f, Hex32(0x84, 0x29, 0x22), -1f, 0.03f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xDA, 0x7D), 0.06f, Hex32(0xD8, 0xA9, 0x3E), -1f, 0.16f);
+                                }
                             }
                         }
                         else if (k == "bk" || k == "bkw")
@@ -3579,24 +3610,47 @@ namespace CityBlast
                             }
                             else if (bid == "H")
                             {
+                                // U-206: Shrine hall H — vermilion-lacquer pagoda columns (bk) & smooth warm cream plaster walls (bkw) matching central pagoda P
                                 skin = k == "bk"
-                                    ? GetSkinMat("tx-brick", Hex32(0xE2, 0xB6, 0x9E), 0.24f)
-                                    : GetSkinMat("tx-brick", Hex32(0xED, 0xE3, 0xD0), 0.85f);
-                                if (m.go != null && k == "bkw")
+                                    ? GetSkinMat("tx-stone", Hex32(0xB4, 0x3B, 0x30), 0.90f)
+                                    : GetSkinMat("tx-stone", Hex32(0xEA, 0xE2, 0xD0), 0.90f);
+                                if (m.go != null)
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x54, 0x7F, 0x9C), -1f, 0.14f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.06f, Hex32(0xE6, 0xDE, 0xC8), -1f, 0.04f);
+                                    if (k == "bk")
+                                    {
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x76, 0x69), 0.06f, Hex32(0xB6, 0x3A, 0x30), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDB, 0xD3), 0.06f, Hex32(0xBE, 0xB6, 0xA8), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
+                                    }
+                                    else
+                                    {
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x9B, 0x72), 0.06f, Hex32(0x8C, 0x53, 0x2B), -1f, 0.05f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0x83, 0x71, 0x66), 0.06f, Hex32(0x3A, 0x2A, 0x22), -1f, 0.03f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDB, 0xD3), 0.06f, Hex32(0xBE, 0xB6, 0xA8), -1f, 0.04f);
+                                    }
                                 }
                             }
                             else
                             {
+                                // U-206: Bell pavilion B — vermilion-lacquer pavilion columns (bk) & warm cream upper plaster walls (bkw) matching central pagoda P
                                 skin = k == "bk"
-                                    ? GetSkinMat("tx-brick", Hex32(0xE4, 0x9E, 0x86), 0.10f)
-                                    : GetSkinMat("tx-brick", Hex32(0xEA, 0xDC, 0xC8), 0.72f);
-                                if (m.go != null && k == "bkw")
+                                    ? GetSkinMat("tx-stone", Hex32(0xB4, 0x3B, 0x30), 0.90f)
+                                    : GetSkinMat("tx-stone", Hex32(0xE8, 0xDF, 0xCC), 0.90f);
+                                if (m.go != null)
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.06f, Hex32(0x54, 0x7F, 0x9C), -1f, 0.14f);
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.06f, Hex32(0xE6, 0xDE, 0xC8), -1f, 0.04f);
+                                    if (k == "bk")
+                                    {
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xCC, 0x76, 0x69), 0.06f, Hex32(0xB6, 0x3A, 0x30), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDB, 0xD3), 0.06f, Hex32(0xBE, 0xB6, 0xA8), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
+                                    }
+                                    else
+                                    {
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xA2, 0x83, 0x66), 0.06f, Hex32(0x5C, 0x3A, 0x22), -1f, 0.04f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x9B, 0x72), 0.06f, Hex32(0x8C, 0x53, 0x2B), -1f, 0.05f);
+                                        RetintKdMatches(m.go, m.mr, Hex32(0xDF, 0xDB, 0xD3), 0.06f, Hex32(0xBE, 0xB6, 0xA8), -1f, 0.04f);
+                                    }
                                 }
                             }
                         }

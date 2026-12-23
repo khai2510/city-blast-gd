@@ -2711,6 +2711,9 @@
 - Lưu ý Khai: L14 trong khoá L1–36 (cb-khai) → L14.json đè nhau khi Khai chép về; ghi NEEDS_REVIEW ở lượt build.
 - QUEUE chưa ghi (đang có commit chờ chấm); lượt build ghi U-207 = built.
 
+## 2026-12-23 BUILD 12:0x: U-207 v5 đo Unity → gỡ (revert 1099b861 e1c62de9 05b3c45d), blocked chờ Khai
+- Đạt: đứng yên 939/939, khung x 0.159..0.841 y 0.212..0.860, `14:S` 3/3 WIN 87–98, `Q4/6/8` 5/9/12 %, `B4/6/8` ≤ 2 %. Không đạt: BotBench mù 4×3 = 12/12 (moi 12.8 TNT qua 4 đợt chỉ ở góc mở màn): hư hại dồn nhiều đợt hạ V. `clc [3,4,4,4]` 12/12; nhà `none` 12/12 (nhưng dùng 18–20 TNT).
+- PREP sau: wt-claude còn `1099b861` → gộp `last_good_tag` (sau khi lượt này PASS) sẽ gỡ nó; KHÔNG làm U-207 tới khi Khai gỡ blocked (NEEDS_REVIEW 23/12 12:2x).
 ## 2026-12-23 PREP (161): U-212 L30 thêm toà bên (Khai 22/12 22h, ngoại lệ khoá L1–36)
 - Đầu lượt: STATE `commit_awaiting_verdict: cce747a6` (build U-223 + U-188) → KHÔNG gộp; wt không có commit nào ngoài ws-unity (không có U-207 để revert). Cây còn sửa dở chưa commit của một PREP U-188 trước (mũ L9 `hs 4 / hh 2.25 / bkH 0.03`, `build.js` b.bondK) — đã bị U-223 (Ball mới) thay → **không đưa vào**: cất thành `unity/tools/bench/u188-crown-bkH.patch` (chỉ levelgen; `git apply` rồi xuất lại L09 nếu Ball U-223 vẫn không phá mũ), cây trả về HEAD.
 - Việc: U-212 (U-211 là luật, phần rà L7–36 chờ U-210 parked; U-208 đã built nên U-212 làm được).
@@ -2738,6 +2741,10 @@
 4. Không Net: ghi lại `L20_W2_noNet`, `L20_ctr_noNet`, `L28_Pup_noNet` (đợt trước OOPS 77–91 %: bóng không chạm nhà xanh, tháp đổ về nó). Coi là hệ quả kết cấu (L20 ftip: "Drop both towers back onto the red hall") như TNT đặt sai mặt — chỉ ghi số. Nếu Lead/Gemini đòi 0 OOPS cả khi không Net: thử `BallDrive` 4500 → 6500 (đẩy mạnh hơn theo `camF` = về phía sau) rồi đo lại 3 kịch bản; không đổi cơ chế khác.
 5. Hồi quy U-223 như report trước (L9 SC0/SC1/SC2, L14 dome) + U-188 L9 (đã đạt, không chơi mù lại: không đổi level). `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff Gemini: U-223 cơ chế + Net; sau PASS là phần art bóng to (report §5).
+## 2026-12-23 BUILD 13:3x: U-223 Net + U-212 L30 + U-188 (MERGED=6)
+- U-223 Net đạt (chip, PreLevel, Sky) — L20/L28 0 OOPS, tiêu 1 Net; không Net vẫn OOPS (chỉ ghi số). Hồi quy L9/L14 khớp.
+- U-212: P `weak-tip` trượt cổng `30:S:P` (WRONGSIDE 2/3, vỡ vụn, chân văng −x) → `stiff-tip` 3/3 OK; mù 30 TNT 16/30 → 32 TNT 21/30 (moi 10, thuong 2, gioi 9). `thuong` thua y như trước U-212 (OOPS đợt 2 sau xoay).
+- Bench Net dùng bản /tmp của `ball.cs` (thêm trường job thứ 4 `net`); chưa đưa vào repo.
 
 ## 2026-12-23 PREP (163): U-224 Sky Strike theo vật liệu (màn bê tông)
 - Đầu lượt: STATE `commit_awaiting_verdict: 2f6cab06` (build U-223 + U-212) → KHÔNG gộp; wt không có commit ngoài ws-unity. Report FAIL mới nhất (U-223, test-1240) đã sửa ở PREP 162 và đang chờ chấm. Việc ready đầu tiên làm được không cần Unity: U-224 (U-99b/c gộp với L31–36, U-184 sau U-186, U-188 đã đạt, U-216 còn bảng T cần Unity, U-222 cần kiểm save thật).

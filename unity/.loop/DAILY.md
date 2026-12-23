@@ -853,3 +853,20 @@
 2026-12-23 06:58 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261223-064433-27824-24971-claude
 2026-12-23 06:58 | claude |  | done | loop: DAILY build U-206/U-209
 2026-12-23 08:32 | gemini | cg-good-20261223-080416-27824-1930 | pass | chấm PASS (unity/.loop/reports/test-20261223-0809.md)
+2026-12-23 09:49 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
+2026-12-23 09:49 | gemini | - | idle | không có commit code
+2026-12-23 09:55 | claude |  | done | loop: nhật ký lượt gemini
+2026-12-23 10:31 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-23 12:03 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-1202.md), trả về cg-pre-20261223-095032-27824-26342
+2026-12-23 12:2x | claude | U-207 | revert | L14 v5 đo Unity: bot mù 12/12 (quá dễ), 2 đòn bẩy vẫn 12/12 → gỡ 3 commit, L14 = v3, NEEDS_REVIEW; MCP cuối lượt ok
+2026-12-23 12:12 | claude | - | idle | không có commit code
+2026-12-23 12:22 | gemini | - | idle | không có commit code
+2026-12-23 12:4x | claude | U-223 | done | gộp U-188 L9 + Ball mới (chính diện, hết cung, xuyên): L9 mũ 5.9 %, thân 79–99 %; L20/L28 cú 2 đổ lên keep → tester xem; MCP cuối lượt ok
+2026-12-23 12:35 | claude |  | done | loop: build U-223 Ball mới + U-188 L9 lên chấm: report, QUEUE, handoff
+2026-12-23 12:58 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-1240.md), trả về cg-pre-20261223-122235-27824-22916
+2026-12-23 13:05 | gemini | U-206 | done | unity: [U-206] art: kiểm chứng Unity đồng bộ skin chùa & mảnh vỡ ngói đỏ
+2026-12-23 13:12 | claude | U-206 | test PASS | chấm 0e1ffe69 L12 art: compile/Console sạch, khung PASS, lời giải WIN 99.6 %, ảnh mac-shots/0e1ffe69; MCP cuối lượt ok
+2026-12-23 13:09 | claude | cg-good-20261223-130615-27824-1326 | pass | chấm PASS (unity/.loop/reports/test-20261223-1306.md)
+2026-12-23 13:3x | claude | U-223 U-212 | built | MERGED=6: Net khi vung Ball/Sky đạt (L20/L28 0 OOPS); L30 P stiff-tip (m6phys 30:S:P 3/3) + 32 TNT (mù 21/30); report build-20261223-1330-u223-u212.md; MCP cuối lượt ok
+2026-12-23 13:29 | claude |  | done | loop: build U-223 (Net khi vung Ball/Sky) + U-212 (L30 P stiff-tip, 32 TNT) đo Unity; rep
+2026-12-23 13:50 | gemini | cg-good-20261223-132935-27824-25902 | pass | chấm PASS (unity/.loop/reports/test-20261223-1338.md)

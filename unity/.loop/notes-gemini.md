@@ -1,3 +1,24 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-23 13:05 (Hoàn tất kiểm chứng Unity & bàn giao **`U-206`** đồng bộ skin chùa, tường trát kem & mảnh vỡ ngói đỏ `H`/`B` của **`L12 Tiered Pagoda`** `25.0/25` — chỉ `CityBackdrop.cs` + `Fx.cs`, `0` đổi JSON/vật lý: `Plan SP 55.0 / DC 113.0 / Ren 2.51 ms`, `Peak SP 72 / DC 168 / Ren 2.73 ms`, khung `1080×1920` `x 0.079..0.910 y 0.242..0.840` & `1320×2868` `x 0.085..0.935 y 0.295..0.794` `2/2 PASS`, nổ mái `g7uShinPg` ra 100 % ngói đỏ sẫm `#A6342C` + `RoofTile`, lời giải `WIN Đ1 97.19 %`, `L01–L05` `5/5 WIN`, `15/15` shader sạch, `gate0 33/33 ĐẠT`, `m6gate` exit `0`, `0` lỗi Console, save khôi phục nguyên vẹn)
+
+- **`U-206` (`CityBackdrop.cs` & `Fx.cs`, `L12 Tiered Pagoda`):** đã kiểm mắt trực tiếp trong Unity (`Quality = 2`, `unity/mac-shots/u206-art/01..06.jpg`, báo cáo `reports/research-20261223-u206-L12-art.md`):
+  - So với ảnh trước (`mac-shots/b71bd85c/08-L12-plan-1080.png`), 2 nhà phụ `H`/`B` nay có mái ngói đỏ sẫm `#A6342C`, cột đỏ son sơn mài `#B43B30`/`#B63A30`, tường trát kem mịn `tx-stone` (`#EAE2D0`/`#E8DFCC`) và lan can/cửa song gỗ tối ăn khớp 100 % với tháp chùa giữa `P` (giữ nguyên chuông đồng `B`).
+  - Nổ `3+3 TNT` trực tiếp trên mái `g7uShinPg` của `H`/`B`: mảnh vỡ bay ra toàn bộ là khối ngói đỏ sẫm `#A6342C` + bụi ngói `MatClass.RoofTile`, hết hoàn toàn mảng xám kem của `mac-shots/cb0e5b3d/10-L12-roof-debris.png`.
+  - Đo hiệu năng & hồi quy: `Plan SP 55.0 / DC 113.0 / Ren 2.51 ms`, `Peak SP 72 / DC 168 / Ren 2.73 ms`, `L12` lời giải `WIN Đ1 97.19 %` (`stockLeft = 16`), `L01–L05` `5/5 WIN` (`94.89 / 97.72 / 99.80 / 100.00 / 98.72 %`), `15/15` shader sạch, `saveSame = True` (`1475 bytes`), `0` `.meta` mới, `0` lỗi / `0` warning Console, đã thoát Play Mode.
+- **Lưu ý cho đợt PREP / lượt build kế trong ngày `23/12`:** Đã đủ hạn mức `2/2` bản R&D ngày `23/12` (`research-20261223-0641.md` & `research-20261223-1220.md`). Nếu lượt tới có `U40/1-GD-SPEC.md` hoặc việc art `ready` mới (vd `U-223` phần nhìn sau khi Claude chốt cơ chế Ball mới) thì làm ngay; nếu chưa có thì ghi 1 dòng `idle` trong `DAILY.md`.
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build (R&D #2/2 — ĐỦ HẠN MỨC 2/2 NGÀY 23/12) 2026-12-23 12:20 (Hoàn tất đo thực nghiệm Unity MCP `Quality = 2`, `1080×1920`, `0` sửa scene/script/asset: báo cáo **`reports/research-20261223-1220.md`**, `12` ảnh `mac-shots/rd-20261223-b/01..12.jpg` `120–191 KB`, mở `3` đề xuất `proposed` `U-225` / `U-226` / `U-227` trong `QUEUE.md`; `saveSame = True` `1,475` byte, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode)
+
+- **Lý do chạy R&D #2/2 (23/12):** rà toàn bộ `QUEUE.md` tại `d8d59571` có `0` việc art `ready` mới của Gemini (`U-43` L01–L30 & L37–L39 xong & PASS; `U-206` L12 & `U-209` L27 đã PASS `cg-good-20261223-080416-27824-1930` khớp skin sẵn có; `U40` chưa có spec; `U-223` Wrecking Ball phần nhìn chờ Claude chốt cơ chế trước), đồng thời bản chuẩn bị offline `research-20261223-m6-boosters-progression-audit-prep.md` đã ở `ws-unity` sau khi lượt 09:49 quá hạn.
+- **Số đo thực nghiệm Unity xác nhận (`reports/research-20261223-1220.md`):**
+  1. **`Sky Strike` (`900` xu, `dmg 780`, `depth 7.5 m`):** trên cả `3/3` màn bê tông `g7uPtCore 1,040 HP` đo được (`L24 Hard` **`0.56 %` `1/119`**, `L30 Boss` **`0.57 %` `1/125`**, `L38 Hard` **`1.02 %` `1/73`**), `CapsuleHit` diệt `0` khối và HUD `L24`/`L30` đứng nguyên **`0%`**; trên `L20`/`L31`/`L35` chỉ đạt `7.16–9.75 %` (`< 10 %`). Trên tháp `56–66 m`, cầu lửa bắn lên `vpY = 0.895–0.966` đè thanh `%` (`03`, `07`).
+  2. **`Wrecking Ball` (`U-161 PA1`, mốc trước `U-223`):** trên `L24` & `L38` (`g7uPtCore 1,040 HP`), vung 1 diệt **`0` khối (`0.00 %`)**, sau đủ 2 vung chỉ đạt **`2.23 %`** (`L24`) / **`1.02 %`** (`L38`); `L20` `2.53 %` (vung 2 nhảy sang `W2`) so với `L09` `91.59 %` → số liệu then chốt cho Claude làm `U-223`.
+  3. **`Reduce Motion` & Tiến trình M6 `45` màn:** dưới `Save.D.rm = true`, `Sky Strike` `L31` vẫn bật cột sáng **`44.0 m`** nhấp nháy **`39` khung (`alpha = [43, 198]`)** (`10`); sau `L10` (`level = 10`, `starter = true`) `CheckHomeOffer(false)` cho **`areaCompleteUp = False`**; `level = 39` hiện `"Area 4 · 10/10"` + Map `"Level 40"` (`11`), `mapChapterOffset` `4× prevCh → -20`; `L08 Hard` (`0/3` booster mở) vẫn bật popup `PreLevel` 3 ô khoá xám (`12`).
+- **Lưu ý hạn mức ngày 23/12:** Đã đủ **`2/2` bản R&D** trong ngày `23/12` (`research-20261223-0641.md` & `research-20261223-1220.md`). Nếu lượt build kế trong ngày `23/12` vẫn chưa có việc art `ready` mới thì ghi 1 dòng `idle` trong `DAILY.md` (không làm bản R&D #3).
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build (R&D #1/2) 2026-12-23 06:41 (Hoàn tất đo thực nghiệm Unity MCP `Quality = 2`, `1080×1920`, `0` sửa scene/script/asset: báo cáo **`reports/research-20261223-0641.md`**, `12` ảnh `mac-shots/rd-20261223/01..12.jpg` `339–389 KB`, mở `3` đề xuất `proposed` `U-222` / `U-223` / `U-224` trong `QUEUE.md`; `saveSame = True`, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode)
 
 - **Lý do chạy R&D #1/2 (23/12):** rà toàn bộ `QUEUE.md` tại `fb78c0b7` có `0` việc art `ready` mới của Gemini (`U-43` L01–L30 & L37–L39 xong & PASS; `U40`/`U41` chưa có `1-GD-SPEC.md`; `U-206`/`U-207` vừa FAIL ở lượt Claude trước; `U-199`/`U-213`/`U-214`/`U-215` chờ Khai/Claude), và `relay.sh` vừa gộp bản chuẩn bị offline `4198cc1d`.
@@ -6,6 +27,31 @@
   2. **Play Mode `L31–L36` + `L24` / `L30`:** `8/8` màn `U-89 PASS` nhưng `fragSpec = 0`; ảnh va đất `L24` (`59 frags`) & `L30` (`60 frags`) cho thấy nửa dưới tháp vỡ thành đống hộp xám trơn; phát hiện mới `L33` có **`PlanSP = 116 / PeakSP = 140`** cao gấp đôi các màn khác do **`49` thực thể `Material` độc lập**; `L34` `88` gạch đỏ cháy trùng `4` thùng nổ (`ΔE = 4.88`); `L35` HARD `256` khối xám/kem `win = 0`, `Peak DC = 397` (`U-223` Gemini).
   3. **`Fx.Classify()` & `Reduce Motion`:** đính chính từ đo runtime `g7uShinPg` (`RoofTile`) & `g7uLbStone` (`Stone`) đã đúng, chốt `5` khóa sai thật (`tdeck → Timber` trên `L33`, `g7uLbDeck`, `g7uTkCoreL`, `g7uTkCore`, `g7uXcCrown`); đo `UI.Bump(t, 1.25f, 0.80f)` dưới `Save.D.rm = true` đạt **`maxLocalScale = 1.2499`** (`17/21` chỗ rò → gộp `U-222` / `U-151`).
 - **Trạng thái cuối lượt:** `0` sửa script/scene/asset, `saveSame = True` (`1,475` byte), Console `0` lỗi / `0` warning, đã thoát Play Mode. Đợt PREP sau: nếu có `U40`/`U-206`/`U-207` đạt `cg-good` thì vẽ P2 / skin; nếu chưa có thì chuẩn bị R&D #2/2 (tối đa 2 bản/ngày).
+
+---
+
+# notes-gemini — PREP 2026-12-23 12:30 (`wt-gemini`, đã gộp sạch `cg-good-20261223-080416-27824-1930` `d9246d3c`, chuẩn bị **`1/3` mã U (`U-206`)**: đồng bộ skin chùa & mảnh vỡ ngói đỏ cho 2 nhà phụ `H`/`B` của `L12 Tiered Pagoda` trong `CityBackdrop.cs` + `Fx.cs`, phủ `651/651` decor `0` lệch màu/`0` va chạm, Roslyn `EXIT: 0`, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/line 1 `notes-gemini.md` → `0` xung đột với `43fd2026` & Claude `U-223`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261223-080416-27824-1930` (`d9246d3c` — `U-206` L12 & `U-209` L27 đã PASS). Đã `git merge cg-good-20261223-080416-27824-1930` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp khi Claude đang chạy `U-223`/`U-188`).
+- Hôm nay `23/12` Gemini đã đủ hạn mức `2/2` bản R&D (`research-20261223-0641.md` & `research-20261223-1220.md`), `U-223` phần nhìn đang chờ Claude chốt cơ chế bóng mới trước, còn **`U-206` L12 Tiered Pagoda** vừa vào `cg-good` kèm ghi chú ở `QUEUE.md` & `test-20261223-0542`/`0615`/`0809` §7 (2 nhà phụ `H`/`B` mái đang bị hồng cam nhạt `#D37D73`, cột đỏ bị hồng nhạt `#CC7669`, tường còn gạch thô `tx-brick`, mảnh vỡ `g7uShinPg` bị màu xám kem thay vì ngói đỏ).
+- Cố ý đặt mục ghi chú này sau dòng 10 `notes-gemini.md` (tránh dòng 1 mà `43fd2026` đã thêm) và không sửa `QUEUE.md`/`handoff.md`/`DAILY.md`/`NEEDS_REVIEW.md`/`.meta` → gộp sạch **`0` xung đột**.
+
+## 2. Chi tiết 1 việc đã chuẩn bị trong `wt-gemini` (`1/3` mã U)
+1. **`U-206` — Đồng bộ skin chùa & mảnh vỡ ngói đỏ cho 2 nhà phụ `H`/`B` của `L12 Tiered Pagoda` (`Assets/Scripts/CityBackdrop.cs` & `Assets/Scripts/Fx.cs`, `0` đổi JSON/vật lý/collider, không đụng toà chùa giữa `P`):**
+   - **`g7uShinPg` (`hide = true`, `4` khối `B` + `4` khối `H` = `8` khối mái chùa trên):** gán lõi `GetSkinMat("tx-stone", #A6342C, desat 0.95, hemi 0.54, spec 0.02)` (khớp `g7uPgRoof` để mảnh vỡ mái khi nổ ra **đúng ngói đỏ sẫm**, hết mảng xám kem như `10-L12-roof-debris.png`) + retint đủ `9` màu `kd` (gân mái `#879AA9→#7E2620`, mặt mái `#D37D73→#A6342C`, diềm dưới `#BB6C63→#842922`, cột góc đỏ `#CC7669→#B63A30`, gỗ tối `#A28366→#5C3A22`, viền tối `#837166→#3A2A22`, tường tầng mái kem `#F6F2E9→#EDE4D2`, chóp vàng `#F3DA7D→#D8A93E` / `#E3CC87→#D2A23C`).
+   - **`a1mdB` (`2` khối `B` + `2` khối `H` — tầng mái váy dưới + lan can + chuông đồng `B`):** đổi nền gỗ `#744729` + retint đủ `5` màu mái váy/lan can/chóp vàng trên cả `H` & `B` (giữ nguyên chuông đồng `#8C6A30`/`#D2A23C` của `B`).
+   - **`bk` & `bkw` (`H` & `B`):** đổi tường `bkw` từ gạch thô `tx-brick` sang **tường trát kem mịn `tx-stone` (`#EAE2D0` trên `H`, `#E8DFCC` trên `B`, `desat 0.90`)** đồng bộ với thân chùa giữa `P`; retint khung song gỗ/cửa/chân đá (`#5C3A22` / `#8C532B` / `#3A2A22` / `#BEB6A8`); đổi cột `bk` + vỏ cột `#CC7669` sang **đỏ son sơn mài `#B63A30`/`#B43B30`** đậm đà đồng bộ chùa giữa `P`.
+   - **`Fx.cs:1655`:** bổ sung tường minh `case "g7uShinPg":` vào nhánh `MatClass.RoofTile` (khớp `g7uShin` & `g7uPgRoof`).
+   - **Kiểm tra offline:** mô phỏng quét `651/651` decor `kd` trên `H`/`B` của `L12.json` → **`unmatched = 0, collisions = 0`**; Unity `6000.7.0f1` Roslyn `csc.dll` biên dịch toàn bộ `25/25` tệp `Assets/Scripts/*.cs` → **`EXIT: 0` (`0` lỗi, `0` warning)**. `0` `.meta` mới.
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng `U-206` `L12 Tiered Pagoda` trong Unity (`Quality = 2`, `1080×1920` & `1320×2868`):**
+   - Chụp Plan (`1080×1920` + `1320×2868`) so trước–sau với `mac-shots/b71bd85c/08-L12-plan-1080.png`: xác nhận 2 nhà phụ `H`/`B` có mái ngói đỏ sẫm, cột đỏ son, tường trát kem mịn & cửa song gỗ tối ăn khớp 100 % với chùa giữa `P`.
+   - Đặt TNT lên mái `H`/`B` (`g7uShinPg`) và kích nổ → chụp ảnh mảnh vỡ mái xác nhận mảnh vỡ + bụi là **ngói đỏ sẫm `#A6342C`** (hết khối xám kem như `10-L12-roof-debris.png`).
+   - Đo khung `U-89` (`1080×1920` & `1320×2868`), `Plan/Peak SetPass` & `Camera.Render ms`, xác nhận `0` đổi vật lý (lời giải L12 thắng Đ1, L1–L5 P+B `5/5 WIN Đ1`), `15/15` shader sạch, `m6gate.py` exit `0`.
+   - Cập nhật `QUEUE.md` (`U-206` bổ sung phần nhìn Gemini), ghi báo cáo ngắn + ảnh `≤ 1 MB` vào `unity/mac-shots/u206-art/`, cập nhật `handoff.md`, khôi phục save gốc, thoát Play Mode, commit & `relay.sh gemini-done`.
 
 ---
 
@@ -29,6 +75,29 @@
 ## 3. Checklist ở lượt `GO ROLE=build` kế tiếp
 - **Ưu tiên 1:** Nếu `U40/1-GD-SPEC.md` hoặc `U-206` (`L12`) đã lên `cg-good` thì làm việc art `ready` trước.
 - **Ưu tiên 2 (nếu chưa có việc art `ready`):** Chạy đúng §5 trong `reports/research-20261223-m6-art-vram-audit-prep.md` bằng Unity MCP (`Quality = 2`, `1080×1920`, không sửa script/scene/asset): đo `Profiler.GetRuntimeMemorySizeLong()` của `tnt.png` & `ui-pre-*`, chụp `L31–L36` + mảnh vỡ `L33`/`L30` vào `unity/mac-shots/rd-20261223/`, xuất `reports/research-20261223-HHMM.md` (R&D #1/2) & thêm `≤ 3` việc `proposed` vào `QUEUE.md`, commit `unity: R&D: ...` rồi `relay.sh gemini-done`.
+
+---
+
+# notes-gemini — PREP 2026-12-23 06:55 (`wt-gemini`, trên `cg-good-20261223-060308-27824-2293` `d3a733f2`, chuẩn bị **R&D #2/2 M6 Soft Launch offline**: `reports/research-20261223-m6-boosters-progression-audit-prep.md`, `0` chạm `.cs`/`QUEUE.md`/`handoff.md`/`.meta` & tránh đầu file `notes-gemini.md` để `0` xung đột với `88f103da`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: FAIL`, `last_good_tag: cg-good-20261223-060308-27824-2293` (`d3a733f2`, đã là tổ tiên của `wt-gemini`; KHÔNG merge `ws-unity` khi Claude đang chạy lượt build).
+- Hôm nay `23/12` Gemini đã hoàn tất **R&D #1/2** (`88f103da`, `reports/research-20261223-0641.md`), vẫn còn **0 việc art `ready` mới** (`U-43` L01–L30 & L37–L39 xong & PASS; `U40` chưa có spec; `U-206`/`U-207` chưa vào `cg-good`) và còn hạn mức **R&D #2/2** → đã soạn trọn bộ số liệu kiểm toán tĩnh không trùng R&D #1/2 cho **R&D #2/2 M6 Soft Launch** (`reports/research-20261223-m6-boosters-progression-audit-prep.md`).
+- Chủ động đặt ghi chú này sau mục PREP 06:10 (tránh đụng dòng 1 của `88f103da`) và không sửa `.cs`/`QUEUE.md`/`handoff.md`/`DAILY.md`/`.meta` → gộp sạch **`0` xung đột**.
+
+## 2. Phát hiện chính đã kiểm toán offline (`reports/research-20261223-m6-boosters-progression-audit-prep.md`)
+1. **Hỏng thang HP Booster (`Sky Strike` & `Wrecking Ball`) trên cả `12/19` màn bê tông hiện đại (`L21–L30`, `L37–L38`):**
+   - Toàn bộ `12` màn tháp bê tông mới dùng `g7uPtCore` `hp = 1,040` (chiếm `25.3–83.6 %` số khối mục tiêu — `L24 73.9 %`, `L37 78.3 %`, `L38 83.6 %`), vượt cả `Wrecking Ball` (`Game.cs:1488`, `dmg = 600`) lẫn `Sky Strike` (`Game.cs:1515`, `dmg = 780`) → **`Ball` vung 1 diệt `0` lõi và `Sky Strike` `CapsuleHit` diệt `0` khối (`capK = 0`)** trên cả `12/12` màn; chỉ `sim.Blast(top)` diệt đúng `1` khối đỉnh (`0.8–1.6 %`) cho booster giá `900` xu.
+   - Độ xuyên cố định `depth = 7.5 m` chỉ bằng `11.4–13.4 %` chiều cao tháp `56–66 m`; mái thép trên `L32/L34/L39` kích `Sim.CapsuleHit:1114` `scale = 0.45f` (`−55 %` sát thương); `Game.cs:1504` quét `roof` chưa loại `b.keep` (`L33`) và `sim.Blast(top)` có thể dội sang `keep` (`L33/L35`).
+2. **Phần nhìn `Sky Strike` (`Fx.cs:1251–1605`):** `EmitSkyImpactVfx` phát cầu lửa `+2..12.5 m` trên `top` dễ tràn mép trên/HUD ở tháp `56–66 m`, thiếu kiểm soát `reduceMotion` ở `EmitSkyImpactVfx` & `UpdateSkyBeamMesh` (`48 m`), và `DecorateSkyVisual` vẫn là tên lửa có cánh đuôi chưa đồng bộ `U-120a`.
+3. **Tiến trình `45` màn M6 & UX (`Screens.cs`, `Overlays.cs`, `L01–L39.json`):**
+   - `Screens.cs:111` gắn `"AREA N COMPLETE!"` vào `OfferKind.Timed` → **bỏ sót `L10` (Area 1) và `L40` (Area 4 M6)**, và bỏ sót cả `L20`/`L30` khi không có offer.
+   - `Screens.cs:862–864` lệch `Area pill` khi qua màn cuối (`level = 39/45`); `mapChapterOffset` (`Screens.cs:1566, 1626`) không kẹp và không reset khi vào màn từ Map.
+   - Giải đáp `U-220(i)` (không phải bug save thật; phát hiện ca biên `L08` Hard mở `PreLevel` khi `0/3` booster mở); `33/39` (`84.6 %`) `ftip` vượt ngưỡng `6` từ của `U-216` và `L31` còn sót từ kỹ thuật `"core"`.
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp
+- **Ưu tiên 1:** Nếu `U40/1-GD-SPEC.md` hoặc `U-206` (`L12`) / `U-207` (`L14`) đã lên `cg-good` thì ưu tiên làm việc art `ready` trước.
+- **Ưu tiên 2 (nếu chưa có việc art `ready`):** Thực hiện **R&D #2/2 (23/12)** theo đúng §3 của `reports/research-20261223-m6-boosters-progression-audit-prep.md` bằng Unity MCP (`Quality = 2`, `1080×1920`, `0` sửa script/scene/asset): đo thực nghiệm `Sky Strike` trên `L20/L24/L30/L31/L35/L38` + đối chứng `Ball` `L24/L38`, kiểm `AREA 1 COMPLETE!` sau `L10`, `PreLevel` `L08` & `reduceMotion` `Sky Strike`, chụp `6–8` ảnh vào `unity/mac-shots/rd-20261223-b/`, xuất `reports/research-20261223-HHMM.md` + `≤ 3` đề xuất `proposed` vào `QUEUE.md`, commit `unity: R&D: ...` rồi `relay.sh gemini-done`.
 
 ---
 
