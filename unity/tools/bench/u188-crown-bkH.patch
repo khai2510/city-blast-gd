@@ -1,0 +1,67 @@
+diff --git a/unity/tools/levelgen/build.js b/unity/tools/levelgen/build.js
+index eb059eb4..67ca4755 100644
+--- a/unity/tools/levelgen/build.js
++++ b/unity/tools/levelgen/build.js
+@@ -32,7 +32,12 @@ const data = '\n// ---- unity/tools/levelgen/build.js (U-42): the remade slots '
+   // here, AFTER the base rule (v15-base pierTnt) has set the pier hp at level start, so the tag survives into the export.
+   '  var p0 = t.play; t.play = function(){ var r = p0.apply(this, arguments), L = t.level(), u = L && L.u70, nk = 0;\n' +
+   '    I.blocks().forEach(function(b){ if(!b.hpK || b.anchor || !(b.hp < 1e8)) return; b.hp *= b.hpK; if(b.hp0 != null) b.hp0 *= b.hpK; b.hpK = 0; nk++; });\n' +
+-  '    window.__u98 = nk; if(!u) return r;\n' +
++  '    window.__u98 = nk;\n' +
++  // U-188 (23/12): a builder may tag a member b.bondK (< 1): every bond touching it has its capacities (t / s / m / c, not the
++  // stiffness) scaled by the smaller bondK of its two ends (L9's crown cells: a Ball pocket leaves the cells over it hanging on weak
++  // bonds, so they drop). The links are new on every build; l.bondKd keeps a replay from scaling twice. The export writes the caps.
++  '    var nbk = 0; I.links().forEach(function(l){ if(!l.cap || l.bondKd) return; var ka = l.a && l.a.bondK || 1, kb = l.b && l.b.bondK || 1, kq = Math.min(ka, kb); if(!(kq < 1)) return;\n' +
++  '      l.cap.t *= kq; l.cap.s *= kq; l.cap.m *= kq; l.cap.c *= kq; l.bondKd = 1; nbk++; }); window.__u188bk = nbk; if(!u) return r;\n' +
+   '    var h = u.hp || 1, k = u.bond || 1, nb = 0, nl = 0;\n' +
+   '    if(h !== 1) I.blocks().forEach(function(b){ if(b.anchor || b.prop || !(b.hp < 1e8)) return; b.hp *= h; if(b.hp0 != null) b.hp0 *= h; nb++; });\n' +
+   '    if(k !== 1) I.links().forEach(function(l){ if(!l.cap) return; l.cap.t *= k; l.cap.s *= k; l.cap.m *= k; l.cap.c *= k; nl++; });\n' +
+diff --git a/unity/tools/levelgen/g7u.js b/unity/tools/levelgen/g7u.js
+index 2d2cf3d3..31a9ebc1 100644
+--- a/unity/tools/levelgen/g7u.js
++++ b/unity/tools/levelgen/g7u.js
+@@ -973,6 +973,10 @@
+     // Ball's swing (Game.Ball: CapsuleHit dmg 600, full within 1.3 m of its line, falling off to 0 at 2.6 m) only killed the 1-4 cells right
+     // on its line (Unity: 1 swing 1.4 %); at chpH 4 (280 hp) it kills every crown cell within ~2 m of the line (600 f >= 280: f >= 0.47)
+     var chpH = P.chpH || chp;
++    // P.bkH (U-188 after the build 23/12 06:1x: Ball 1 swing 1.4-2.9 %, 4-8 cells): the crown cells' bond factor (build.js b.bondK). The
++    // swing is a short horizontal capsule (Game.Ball: full damage within 1.3 m of the line, vertical distance / 1.3, at most 14 kills):
++    // a 4.4 m crown row put only one row in reach. With P.hs 4 / P.hh 2.25 (same crown height and mass) the line kills ~3 rows of the
++    // front corner, and the cells left over the pocket hang on bkH-weak bonds and drop into it
+     for(i = 0; i < n; i++) for(j = 0; j < n; j++) if(i + j <= n - 1){
+       if(tw && i + j === n - 1) cells.push([-i*cw - cw/4, -j*cw - cw/4, i, j, 1]);   // twin: the diagonal cell's inner quarter
+       else cells.push([-(i + 0.5)*cw, -(j + 0.5)*cw, i, j, 0]); }
+@@ -1000,14 +1004,14 @@
+       var y = gh, nS = blocks.length;
+       function section(y0, h, key, fl, col){ var cs = []; cells.forEach(function(c){ var e = c[4] ? cw/2 : cw;
+         var q = mem(key, R(c[0]), y0 + h/2, R(c[1]), e - 0.02, h - 0.02, e - 0.02, fl, c[2], c[3], col);
+-        q.hp = q.hp0 = q.hp*(key === "g7uWgHead" ? chpH : chp); cs.push(q); }); return cs; }
++        q.hp = q.hp0 = q.hp*(key === "g7uWgHead" ? chpH : chp); if(key === "g7uWgHead" && P.bkH) q.bondK = P.bkH; cs.push(q); }); return cs; }
+       // the skin of one section (decor on the column under each piece): the two faces cell by cell, the hypotenuse as slanted slabs, the round nose
+       // (kq yaw +PI/4 turns a box's long x axis onto the hypotenuse direction (1, 0, -1): the line x + z = -L, from (0, -L) to (-L, 0))
+       function skin(cs, y0, h, rows, crown){ var wall = crown ? K9.cream : K9.brick;
+         for(var t = 0; t < n; t++){ var u = -(t + 0.5)*cw, hX = nr(cs, -cw/2, u), hZ = nr(cs, u, -cw/2), hx = u, hz = -Lg - u, hH = nr(cs, hx, hz);
+           D(hX, "box", wall, 0.12, y0 + h/2, u, 0.24, h, cw + 0.01); D(hZ, "box", wall, u, y0 + h/2, 0.12, cw + 0.01, h, 0.24);
+           kq(hH, "box", wall, R(hx - hb), y0 + h/2, R(hz - hb), hl + 0.05, h, 0.24, hyp);                                               // the back (hypotenuse)
+-          for(var r = 0; r < rows; r++){ var wy = y0 + (r + 0.55)*h/rows, lt = (t + r + Math.round(y0) + 2*m) % 4 === 0, wh = crown ? h/rows*0.62 : h/rows*0.56;
++          for(var r = 0; r < rows; r++){ var wy = y0 + (r + 0.55)*h/rows, lt = (t + r + Math.round(y0) + 2*m) % 4 === 0, wh = crown ? h/rows*(h/rows < 3 ? 0.4 : 0.62) : h/rows*0.56;   // a low crown row (U-188 hh 2.25): the window head stays inside it
+             D(hX, "box", K9.cream, 0.26, wy, u, 0.06, wh + 0.3, cw*0.55 + 0.3); D(hX, lt ? "lit" : "box", lt ? K9.lit : K9.glass, 0.3, wy, u, 0.06, wh, cw*0.55);
+             D(hZ, "box", K9.cream, u, wy, 0.26, cw*0.55 + 0.3, wh + 0.3, 0.06); D(hZ, lt ? "lit" : "box", lt ? K9.lit : K9.glass, u, wy, 0.3, cw*0.55, wh, 0.06);
+             if(crown){ D(hX, "box", K9.cream, 0.28, wy + wh/2 + 0.35, u, 0.08, 0.4, cw*0.55 + 0.5); D(hZ, "box", K9.cream, u, wy + wh/2 + 0.35, 0.28, cw*0.55 + 0.5, 0.4, 0.08); } }   // window heads
+diff --git a/unity/tools/levelgen/levels.js b/unity/tools/levelgen/levels.js
+index ac62b8fe..319b74bf 100644
+--- a/unity/tools/levelgen/levels.js
++++ b/unity/tools/levelgen/levels.js
+@@ -334,9 +334,11 @@ const U9 = {
+   parts: [
+     // U-188 (Khai 22/12): twin = the other half (the same wedge turned 180 deg), a 2.2 m see-through slot between the two backs (g7u.js U9);
+     // the scene moved (+2, +2) so the back half stays inside the 17.7 m target circle; podium piers 1.0 -> 1.2 m (web wrong lesson 92.6 -> 11.6 %)
+-    { id: 'W', kind: 'g7uWedge', x: 0, z: 4, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141, twin: 2.2, bgB: 145, pw: 1.2, wg: 0.35, chpH: 4 },
++    { id: 'W', kind: 'g7uWedge', x: 0, z: 4, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 4, hh: 2.25, bg0: 141, twin: 2.2, bgB: 145, pw: 1.2, wg: 0.35, chpH: 4, bkH: 0.03 },
+     // wg 0.35 (U-188 build, 25330f09): the shafts lighter (pier load 1.43e6 -> 1.0e6 N, a third of PhysX crushN): 1 TNT / houses-only no
+     // longer crushed a pier. chpH 4 (after FAIL 0542): crown cells 560 -> 280 hp so one Ball swing breaks a pocket of the crown (it was 1.4 %)
++    // hs 4 / hh 2.25 + bkH 0.03 (after the build 06:1x: still 1.4-2.9 %, the swing reached one 4.4 m row): 4 low crown rows (web 8 -> 12-14
++    // kills a swing mid-crown, 8 at the top row); crown bonds ~2x a cell weight, so the cells left over a pocket drop (Unity removes the dead)
+     { id: 'A', kind: 'g7uBrickHouse', x: 8.5, z: -1.5, hx: 3.5, hz: 3.5, fh: 5.5, ns: 2, bg: 143, awn: 0x2F5E8E },
+     { id: 'B', kind: 'g7uBrickHouse', x: -5.5, z: 12.2, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }   // z 11 -> 12.2 (U-188 build: B's rubble crushed the z+ mid pier, houses-only won 5/8)
+   ],

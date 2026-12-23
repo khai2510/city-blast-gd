@@ -324,21 +324,30 @@ const U8 = {
 const U9 = {
   name: 'Wedge Tower', bp: 'U9', slot: 9, tier: 'R', f: 9, kind: 'scene', hero: 'W,A,B', heroId: 'U-U9', teaches: 'ball',
   target: 0.85, yaw: 0, d: 1,
-  base: { W: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 4 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+  // U-188 after FAIL test-20261223-0542 (m6phys 9:S:W SLIDE / WRONGSIDE 3/3, 'W flat share 0.11 v 2.5'): W shoveAll (Unity only, as
+  // L17/L19/L20/L26/L30): the tip kick is handed to the whole tower as a spin about the far pier line (Sim.Shove, shoveMode 2) instead of
+  // pushing the podium decks (11 % of the body) out from under it. The web never reads shoveAll.
+  base: { W: { preset: 'stiff-tip', n: 1, shove: 2.5, shoveAll: 1, pierTnt: 4 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 } },
   sf: [],
-  pattern: 'ground, brick, many bombs, rest: a tall brick wedge on a corner plot, the nose to the camera, a heavy crown with a dome; four TNT on a mid pier of one face and it falls on the house on that side',
+  pattern: 'ground, brick, many bombs, rest: a tall brick wedge on a corner plot, the nose to the camera, a heavy crown with a dome; U-188: twin halves with a see-through slot, centred on the podium; four TNT on a mid pier of one face and it falls on the house on that side',
   parts: [
-    { id: 'W', kind: 'g7uWedge', x: -2, z: 2, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141 },
-    { id: 'A', kind: 'g7uBrickHouse', x: 6.5, z: -3.5, hx: 3.5, hz: 3.5, fh: 5.5, ns: 2, bg: 143, awn: 0x2F5E8E },
-    { id: 'B', kind: 'g7uBrickHouse', x: -7.5, z: 9, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }
+    // U-188 (Khai 22/12): twin = the other half (the same wedge turned 180 deg), a 2.2 m see-through slot between the two backs (g7u.js U9);
+    // the scene moved (+2, +2) so the back half stays inside the 17.7 m target circle; podium piers 1.0 -> 1.2 m (web wrong lesson 92.6 -> 11.6 %)
+    { id: 'W', kind: 'g7uWedge', x: 0, z: 4, L: 11.6, n: 4, gh: 6.0, ns: 6, sh: 5.0, hs: 2, hh: 4.5, bg0: 141, twin: 2.2, bgB: 145, pw: 1.2, wg: 0.35, chpH: 4 },
+    // wg 0.35 (U-188 build, 25330f09): the shafts lighter (pier load 1.43e6 -> 1.0e6 N, a third of PhysX crushN): 1 TNT / houses-only no
+    // longer crushed a pier. chpH 4 (after FAIL 0542): crown cells 560 -> 280 hp so one Ball swing breaks a pocket of the crown (it was 1.4 %)
+    { id: 'A', kind: 'g7uBrickHouse', x: 8.5, z: -1.5, hx: 3.5, hz: 3.5, fh: 5.5, ns: 2, bg: 143, awn: 0x2F5E8E },
+    { id: 'B', kind: 'g7uBrickHouse', x: -5.5, z: 12.2, hx: 3.5, hz: 3.0, fh: 5.5, ns: 2, bg: 144, awn: 0xC63E30, chimney: 1.2 }   // z 11 -> 12.2 (U-188 build: B's rubble crushed the z+ mid pier, houses-only won 5/8)
   ],
   charges: { tnt: 20 }, tntStart: 20,
   tip: '', dud: 'Not yet. Drop the tower on a house!',
   ftip: 'Swing the Ball at the heavy top.',
   // W:x+ floor 0 = the x+ face piers, z descending: [0] nose, [1] mid, [2] back; B:z+ = its front piers, x ascending: [1] right corner
   sol: [['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1], ['tnt', 'W:x+', 0, 1],
-    ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1]],
+    ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1],
+    // U-188 twin: the wider tower lands short of A's far half (web A 71 % down, plan 87 %): 2 TNT on A's front mid pier -> 93.4 %
+    ['tnt', 'A:z+', 0, 1], ['tnt', 'A:z+', 0, 1]],
   pad: { dx: 0, dz: 0, r: 18 },
   u42: { legs: ['W', 'B'], wrong: ['W', 'A', 'B'], other: true, occInfo: 'L9: only the wedge back corner pier / the houses\' back piers can be blocked; the sol piers (W x+ mid, B z+ right corner) show' }
 };
@@ -1015,7 +1024,13 @@ const U29 = {
 // Web with these: plan 24.8 -> 92.2, spread 20 avg 93.5 min 88.4.
 // 21/12 13:4x build turn: wave 2 still hit B in Play (1/20 OOPS, k 18.5): T2 had the same fault, shove 8 let its core and stone burst
 // towards B. Headless, both waves, debris within 0.5 m of B: shove 8 -> 7/60 runs, 14 -> 3/60, 20 -> 1/210 (210/210 wins, B 0 %).
-const U30w1 = [['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1], ['tnt', 'T1:x+', 0, 1]];
+// U-212 (Khai 22/12 22h, exception to the L1-36 lock): only Y stood beside the towers (screen right, in front of T1's columns) and
+// the scene read lopsided. P = a small brick shop (blue awning on z+, 4.5 x 3.5 m, 2 storeys, walls on the ground storey: U-211) on the
+// other side, in front of T2's z+ stone (0.75 m gap): at the opening view (Unity) it stands front-left, mirroring Y and hiding the foot of
+// T2 as Y hides T1's. Out of every fall band (T1 +x, T2 -x, T2 +z wrong way misses B 6 m off); far corner 17.3 m (< 17.7). Its own job:
+// weak-tip, 4 TNT on its z+ face drop it (2 TNT: 16 %), in wave 1 with T1. Plan 14 / 30 TNT (was 10). Web: stand 0 / 0 / drift 0.012,
+// plan 25.3 -> 92.0, jitter 10 avg 93.6 min 88.9 (old 93.5 / 88.4); P alone 2.6 % of the mass.
+const U30w1 = [['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1], ['tnt', 'T1:x+', 0, 1], ['tnt', 'P:z+', 0, 0], ['tnt', 'P:z+', 0, 0], ['tnt', 'P:z+', 0, 1], ['tnt', 'P:z+', 0, 1]];
 const U30w2 = [['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 1], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2], ['tnt', 'T2:x-', 0, 2]];
 const U30 = {
   name: 'Lift Bridge', bp: 'U30', slot: 30, tier: 'B', boss: true, f: 9, kind: 'scene', hero: 'T1,T2,Y,Q', heroId: 'U-U30', teaches: '',
@@ -1023,9 +1038,10 @@ const U30 = {
   wslv: 1,   // the web has an old level named "Lift Bridge" (main/wslv.js tunes it by name): skip that tune, as L22 / L25 / L26
   base: { T1: { preset: 'stiff-tip', reach: 1.1, shove: 20, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.1, shove: 20, shoveAll: 1, pierTnt: 2.7 },
     Y: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, Q: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
+    P: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
-  pattern: 'ground, concrete and stone, red drums, a blue building, boss: two 62 m concrete lift towers with red-roofed machine rooms and counterweight wheels, a road span and a top girder between them; red drums by the near tower\'s columns, the far tower clad in stone on the faces you see, a blue control house behind it; light the drums, then turn the view and drop the far tower the other way',
+  pattern: 'ground, concrete and stone, red drums, a blue building, boss: two 62 m concrete lift towers with red-roofed machine rooms and counterweight wheels, a road span and a top girder between them; red drums by the near tower\'s columns, the far tower clad in stone on the faces you see, a blue control house behind it, a small brick shop in front of its stone; light the drums, drop the shop, then turn the view and drop the far tower the other way',
   parts: [
     { id: 'T1', kind: 'g7uPilotis', x: -4, z: -8, hx: 4.0, hz: 4.0, gh: 9.0, hs: 56.0, ns: 5, gx: 2, gz: 2, pw: 2.0, lift: 1, bg0: 361,
       girder: [-3.0, 2.0, 4.0, 9.5, 50.0, 52.5],
@@ -1034,7 +1050,8 @@ const U30 = {
       clad: ['x+', 'z+'], ct: 3.0 },
     { id: 'S', kind: 'g7uLiftSpan', x: -4.5, z: -1.25, L: 5.5, w: 6.0, y: 14.0, t: 1.2, gap: 1.0, cl: 2.0, bgA: 361, bgB: 366 },
     { id: 'Y', kind: 'g7uBrickHouse', brittle: 1, x: 9.4, z: -9.0, hx: 3.0, hz: 3.0, fh: 4.5, ns: 3, saw: 2, sawH: 2.5, bg: 376, tw: 0xBA4F37 },
-    { id: 'Q', kind: 'g7uPilotis', x: -13.75, z: 4.6, hx: 2.25, hz: 3.0, gh: 4.5, hs: 19.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 377 }
+    { id: 'Q', kind: 'g7uPilotis', x: -13.75, z: 4.6, hx: 2.25, hz: 3.0, gh: 4.5, hs: 19.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, bg0: 377 },
+    { id: 'P', kind: 'g7uBrickHouse', x: -2.5, z: 15.0, hx: 2.25, hz: 1.75, fh: 4.5, ns: 2, bg: 390, awn: 0x2F5E8E }
   ],
   keeps: [{ kind: 'keep6', x: 9.3, z: 13.3, floors: 2, cx: 3, cz: 2, name: 'the control house', role: 'school', type: 'school', fixType: 'school' }],
   keep: { name: 'the control house', sides: [], type: 'school', role: 'school', full: 1 },

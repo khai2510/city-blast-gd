@@ -44,7 +44,7 @@ cb = () => {
       if (mEnd != null) mEnd.Invoke(g, null);
       int placed = 0; char mc = mode[0];
       if (mc == 'S' || mc == 'P' || mc == 'Q') {
-        int[][] W = lv == 30 ? new[]{ new[]{0,1,2,3}, new[]{4,5,6,7,8,9} } : lv == 28 ? new[]{ new[]{0,1,2}, new[]{3,4}, new[]{5,6,7,8,9,10} } : lv == 14 ? new[]{ new[]{0,1,2,3,4,5,6,7,8,9,10,11}, new[]{12,13,14,15,16,17,18,19} } : new int[0][];
+        int[][] W = lv == 30 ? new[]{ new[]{0,1,2,3,4,5,6,7}, new[]{8,9,10,11,12,13} } : lv == 28 ? new[]{ new[]{0,1,2}, new[]{3,4}, new[]{5,6,7,8,9,10} } : lv == 14 ? new[]{ new[]{0,1,2,3,4,5,6,7,8,9,10,11}, new[]{12,13,14,15,16,17,18,19} } : new int[0][];
         if (mc == 'Q') { int qn = int.Parse(mode.Substring(1)); var al = new List<int>(); for (int i = 12; i < 12 + qn && i < g.L.plan.Count; i++) al.Add(i); W = new[]{ al.ToArray() }; }
         if (mc == 'P') { var al = new List<int>(); for (int i=0;i<g.L.plan.Count;i++) al.Add(i); W = new[]{ al.ToArray() }; }
         if (w > W.Length) { stage = 2; return; }

@@ -1122,6 +1122,51 @@ namespace CityBlast
             return kills;
         }
 
+        // U-223 (Khai 23/12): one step of the Wrecking Ball's arc, a -> b. Every member is struck once per swing, at its closest
+        // approach to the ball's path (near = closest distance so far; struck once the ball moves away again, or at the end with
+        // flush). The ball does not stop at the first block: each block it breaks or dents takes some of its energy (harder =
+        // more), the damage of later blocks scales with what is left, never below eMin. Steel never breaks: shoved, clang, x0.6.
+        public int SweepHit(Vector3 a, Vector3 b, float dmg, float rc, float R, Dictionary<Member, float> near, HashSet<Member> done,
+            ref int kills, int maxKills, ref float energy, float eMin, float shoveSteel, ref bool clang, bool flush)
+        {
+            foreach (var m in blocks)
+            {
+                if (m.dead || m.anchor || m.keep || m.rb == null || done.Contains(m)) continue;
+                var c = NearestOnSeg(a, b, m.P); float dist = Vector3.Distance(NearestPoint(m, c), c);
+                float best; bool seen = near.TryGetValue(m, out best);
+                if (dist <= R && (!seen || dist < best)) near[m] = dist;
+            }
+            var go = new List<KeyValuePair<float, Member>>();
+            foreach (var kv in near)
+            {
+                var m = kv.Key; if (done.Contains(m)) continue;
+                if (m.dead) { done.Add(m); continue; }
+                float now = Vector3.Distance(NearestPoint(m, b), b);
+                if (flush || now > kv.Value + 0.25f) go.Add(new KeyValuePair<float, Member>(kv.Value, m));
+            }
+            go.Sort((x, y) => x.Key.CompareTo(y.Key));
+            int n = 0;
+            foreach (var h in go)
+            {
+                var m = h.Value; done.Add(m); if (m.dead) continue; n++;
+                float dist = h.Key;
+                float f = dist <= rc ? 1f : Mathf.Pow(Mathf.Clamp01(1f - (dist - rc) / (R - rc)), 0.9f);
+                float k = MatK(m);
+                if (k == 0f)
+                {
+                    if (dist < rc + 1f && m.rb != null) m.rb.AddForce((m.P - b).normalized * shoveSteel * energy, ForceMode.Impulse);
+                    clang = true; energy = Mathf.Max(eMin, energy * 0.6f);
+                    continue;
+                }
+                if (IsRC(m) && dist > rc) continue;
+                if (kills >= maxKills) continue;
+                Damage(m, dmg * f * k * energy, true, "blast");
+                if (m.dead) { kills++; energy = Mathf.Max(eMin, energy - 0.012f / k); }
+                else if (f > 0.5f) energy = Mathf.Max(eMin, energy - 0.05f / k);
+            }
+            return n;
+        }
+
         static Vector3 NearestOnSeg(Vector3 a, Vector3 b, Vector3 p) { var ab = b - a; float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude)); return a + ab * t; }
 
         public void Loosen(Vector3 c, float r, float mul)

@@ -1447,6 +1447,10 @@ namespace CityBlast
         {
             if (m.keep) { UI.Toast("Protected! Hands off."); Services.Haptics.Play("protected_tap"); if (armed == "wreck") RetRefuse(screen, false); return; }
             float s = Mathf.Clamp(L.tnt / 8f, 0.4f, 1f);
+            // U-223 (FAIL test-20261223-1240): an armed Net goes up on a Ball swing / Sky Strike as on a BLAST (it was raised only
+            // in Blast(), so the dome showed but did not guard). A dome already up (an earlier BLAST, or the Ball's first swing)
+            // stays: only an armed Net replaces it, as Blast() does.
+            if ((armed == "wreck" || armed == "sky") && netOn) { NetDown(); NetUp(); }
             if (armed == "wreck")
             {
                 if (ballSwings == 2) Spend("wreck");
@@ -1464,16 +1468,20 @@ namespace CityBlast
 
         readonly List<Material> ballMats = new List<Material>();   // U-103: of a swing still running (OnDestroy frees them)
 
+        // U-223: ball size and strength. BallScale stays inside the 1.925 +- 0.2 that Fx.cs uses to find the ball (art, Gemini)
+        const float BallScale = 2.1f, BallLen = 14f, BallRc = 2.2f, BallR = 3.4f, BallDmg = 650f, BallDrive = 4500f; const int BallMaxKills = 40;
+        public int lastBallKills; public float lastBallEnergy;   // read by the bench (unity/tools/bench/ball.cs)
+
         IEnumerator Ball(Vector3 hit, float s)
         {
             if (Streak.Used(ref Save.D.shop.streak, levelIdx + 1, levelIdx >= Save.D.level)) Save.Write();   // U-133
             phase = Phase.Booster; sim.wave = wave; if (firstBlastT < 0) firstBlastT = sim.gameT; swinging = true;
             var camF = cam.transform.forward; camF.y = 0; camF.Normalize();
-            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * 1.925f;
+            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); DestroyImmediate(ball.GetComponent<Collider>()); ball.transform.localScale = Vector3.one * BallScale;
             // U-103: child of the level, so leaving the level in mid-swing takes the ball with it; its two materials go in OnDestroy
             ball.transform.SetParent(transform, true);
             var ballMat = new Material(chargeMat) { color = C.Hex("#3A3D45") }; ballMats.Add(ballMat); ball.GetComponent<MeshRenderer>().sharedMaterial = ballMat;
-            var pivot = hit + Vector3.up * 13f; var axis = Vector3.Cross(Vector3.up, camF);
+            var pivot = hit + Vector3.up * BallLen;
             // U-77d: the chain from the pivot to the ball (a dark line, redrawn every frame of the swing)
             var chainGo = new GameObject("BallChain"); chainGo.transform.SetParent(transform, false); var chain = chainGo.AddComponent<LineRenderer>();
             chain.positionCount = 2; chain.useWorldSpace = true; chain.startWidth = chain.endWidth = 0.16f;
@@ -1481,18 +1489,49 @@ namespace CityBlast
             var chainMat = new Material(Shader.Find("Sprites/Default")); ballMats.Add(chainMat); chain.sharedMaterial = chainMat; chain.startColor = chain.endColor = C.Hex("#2A2C31");
             System.Action drawChain = () => { if (chain != null && ball != null) { chain.SetPosition(0, pivot); chain.SetPosition(1, ball.transform.position); } };
             Services.Haptics.Play("ball_swing");   // U-109
-            yield return UI.Tween(0.55f, x => { float a = Mathf.Lerp(0.75f, 0f, x * x); ball.transform.position = pivot + Quaternion.AngleAxis(-a * Mathf.Rad2Deg, axis) * Vector3.down * 13f; drawChain(); });
-            bool clang; var a0 = hit - camF * 1.6f;
-            // U-161 PA1 (Khai 22/12): the first swing already breaks a pocket (dmg 600 > the 560 hp cores) but a small one
-            // (R 3.5 -> 2.6, at most 14 kills); the shove halves (9000 -> 4500), so a swing that breaks nothing no longer tips a tower
-            sim.CapsuleHit(a0, hit + camF * 4f * s, 600f, 1.3f, 2.6f, 1.3f, 14, 14000f, out clang);
-            sim.Loosen(hit, 7.5f, 0.55f); sim.Drive(a0, camF, 4500f, 4.4f); sim.Drive(hit, Vector3.up * 0.2f + camF, 1600f, 7.5f);
-            sim.WakeTarget(); lastBlastT = sim.gameT; hitStop = 0.12f; slowPassLeft = Mathf.Max(slowPassLeft, 0.32f);
-            Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx(clang ? "clang" : "boom", 0.8f); rig.Boom(0.8f, 1);
-            Services.Haptics.Play(clang ? "ball_impact_steel" : "ball_impact");   // U-109
-            if (Fx.I != null) { Fx.I.Chips(hit, C.Hex("#E8CFA6"), 1.6f); Fx.I.SettleCloud(hit, 2.5f); }   // U-77d: chips + dust at the hit
+            // U-223 (Khai 23/12): the ball comes from the player's side (camera side of the hit), swings through the bottom at the
+            // aimed point and on up the far side: the whole arc, it is not stopped by the first block. Along the way every block
+            // it meets is struck once (Sim.SweepHit); harder blocks take more of its energy and slow it, never below EMIN.
+            const float TH0 = 70f * Mathf.Deg2Rad, TH1 = 70f * Mathf.Deg2Rad, EMIN = 0.3f;
+            System.Func<float, Vector3> arc = th => pivot + (camF * Mathf.Sin(th) - Vector3.up * Mathf.Cos(th)) * BallLen;
+            var done = new HashSet<Member>(); var near = new Dictionary<Member, float>(); int kills = 0; float energy = 1f; bool clang = false, contact = false; float chipT = 0f;
+            float th = -TH0, wt = 0f; var prev = arc(th); ball.transform.position = prev; drawChain();
+            while (th < TH1)
+            {
+                if (ball == null) yield break;
+                float dt = hitStop > 0 ? 0f : Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
+                float dth;
+                if (th < 0f) { wt += dt; float x = Mathf.Clamp01(wt / 0.42f); float nth = -TH0 * (1f - x * x); dth = nth - th; }   // falls in, speeding up
+                else dth = dt * (TH1 / 0.42f) * (0.35f + 0.65f * energy);                                                         // slowed by what it smashes
+                th = Mathf.Min(TH1, th + dth);
+                var pos = arc(th); var vdir = (pos - prev); float step = vdir.magnitude;
+                if (step > 1e-4f)
+                {
+                    vdir /= step; float e0 = energy;
+                    int n = sim.SweepHit(prev, pos, BallDmg, BallRc, BallR, near, done, ref kills, BallMaxKills, ref energy, EMIN, 14000f, ref clang, th >= TH1);
+                    if (near.Count > 0) sim.Drive(pos, vdir + Vector3.up * 0.1f, BallDrive * e0 * (dth / TH1), BallR + 0.8f);
+                    if (n > 0 && !contact)
+                    {   // the first block: the feel of the old single hit (caption, sound, shake, chips)
+                        contact = true; sim.Loosen(pos, 7.5f, 0.55f); sim.WakeTarget(); lastBlastT = sim.gameT;
+                        hitStop = 0.08f; slowPassLeft = Mathf.Max(slowPassLeft, 0.32f);
+                        Hud.I.Caption(clang ? "CLANG!" : "SMASH!"); AudioMan.I.Sfx(clang ? "clang" : "boom", 0.8f); rig.Boom(0.8f, 1);
+                        Services.Haptics.Play(clang ? "ball_impact_steel" : "ball_impact");   // U-109
+                        if (Fx.I != null) { Fx.I.Chips(pos, C.Hex("#E8CFA6"), 1.6f); Fx.I.SettleCloud(pos, 2.5f); }
+                        chipT = 0f;
+                    }
+                    else if (n > 0)
+                    {
+                        chipT += dt; lastBlastT = sim.gameT;
+                        if (chipT > 0.12f && Fx.I != null) { chipT = 0f; Fx.I.Chips(pos, C.Hex("#E8CFA6"), 0.9f); }
+                    }
+                }
+                prev = pos; ball.transform.position = pos; drawChain();
+                yield return null;
+            }
+            if (!contact) { sim.WakeTarget(); lastBlastT = sim.gameT; }
+            lastBallKills = kills; lastBallEnergy = energy;
             var p0 = ball.transform.position;
-            yield return UI.Tween(1.2f, x => { ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f - camF * 6f, x); drawChain(); });
+            yield return UI.Tween(0.7f, x => { ball.transform.position = Vector3.Lerp(p0, pivot + Vector3.up * 2f, x); drawChain(); });
             Destroy(ball); Destroy(chainGo); Destroy(ballMat); Destroy(chainMat); ballMats.Remove(ballMat); ballMats.Remove(chainMat); swinging = false;
             stableT = 0; dudChecked = true;
         }
