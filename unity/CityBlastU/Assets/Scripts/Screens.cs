@@ -172,7 +172,7 @@ namespace CityBlast
         void ShowOfferModal(OfferPick pick, string trigger)
         {
             var d = Iap.Get(pick.id);
-            if (d == null) return;
+            if (d == null || !Store.Sellable(d.id)) return;   // U-228: no pack card the store can't sell
             if (offerModal != null) { offerModal.name = "_oldOffer"; offerModal.gameObject.SetActive(false); Destroy(offerModal.gameObject); offerModal = null; }
             offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
             if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", d.id }, { "trigger", trigger }, { "level", Save.D.level + 1 }, { "secs_left", pick.secsLeft } });
@@ -896,11 +896,11 @@ namespace CityBlast
                     if (stShown > 0)
                         playStreakTxt.text = stNext > 0 ? ("Win Streak " + stShown + " · Chest at " + stNext) : ("Win Streak " + stShown);
                 }
-                if (noAdsGo != null) noAdsGo.SetActive(Save.D.level >= MockAds.InterstitialFromLevel - 1 && !Save.D.shop.noAds);
+                if (noAdsGo != null) noAdsGo.SetActive(Save.D.level >= MockAds.InterstitialFromLevel - 1 && Store.NoAdsForSale);   // U-228: no Remove Ads without ads / store
                 if (offerChipGo != null)
                 {
                     var live = OfferTiming.Live(ref Save.D.shop.offer, OfferNow(false));
-                    bool showChip = live.kind == OfferKind.Timed && live.secsLeft > 0;
+                    bool showChip = live.kind == OfferKind.Timed && live.secsLeft > 0 && Store.Sellable(live.id);   // U-228
                     offerChipGo.SetActive(showChip);
                     liveOfferId = showChip ? live.id : null;
                     liveOfferSecs = showChip ? live.secsLeft : 0;
@@ -1858,6 +1858,16 @@ namespace CityBlast
             var div = UI.Rect("div", panel.transform, new Color(0.75f, 0.78f, 0.85f, 0.55f));
             div.gameObject.AddComponent<LayoutElement>().preferredHeight = 1.5f;
 
+            // U-228 (Apple 3.1.1): Restore Purchases in Settings too, wherever a store can answer it
+            if (Store.CanRestore)
+            {
+                var restWrap = UI.Node("restoreWrap", panel.transform);
+                restWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+                var rest = UI.Btn("restorePurchases", restWrap, "ui-pill-ice", "Restore Purchases", 14, () => { AudioMan.I.Sfx("tap", 0.6f); Store.Restore(); }, C.Ink, Color.clear);
+                if (rest.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text restT) restT.font = UI.bodyBold;
+                UI.Place((RectTransform)rest.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 40));
+            }
+
             // Optically dead-center [Reset Icon + "Restart from Level 1"] using ContentSizeFitter!
             var restartWrap = UI.Node("restartWrap", panel.transform);
             restartWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
@@ -2004,7 +2014,7 @@ namespace CityBlast
             // 1b) ACTIVE TIMED OFFER (U-132: Starter after L9, Builder Offer after L20, Master Offer after L30 — 48 h real timer)
             var shopOffer = OfferTiming.Open(ref Save.D.shop.offer, OfferNow(false));
             Save.Write();
-            if (shopOffer.kind == OfferKind.Timed && shopOffer.secsLeft > 0)
+            if (shopOffer.kind == OfferKind.Timed && shopOffer.secsLeft > 0 && Store.Sellable(shopOffer.id))   // U-228
             {
                 var od = Iap.Get(shopOffer.id);
                 if (od != null)
@@ -2047,7 +2057,8 @@ namespace CityBlast
                 }
             }
 
-            // 1c) REMOVE ADS ($7.99 Non-Consumable)
+            // 1c) REMOVE ADS ($7.99 Non-Consumable); U-228: only with ads to remove and a store that sells it (or already owned)
+            if (Save.D.shop.noAds || Store.NoAdsForSale)
             {
                 bool ownedNoAds = Save.D.shop.noAds;
                 var naCard = UI.Img("iap_noads", content, "ui-card-shop");
@@ -2079,7 +2090,8 @@ namespace CityBlast
                 }
             }
 
-            // 1d) PIGGY BANK ($2.99, U-146 — passive coin savings from cleared levels, no fake discount)
+            // 1d) PIGGY BANK ($2.99, U-146 — passive coin savings from cleared levels, no fake discount); U-228: only if sellable
+            if (Store.Sellable(Iap.Piggy.id))
             {
                 int piggy = SyncPiggyBank();
                 bool canBreak = piggy >= Economy.PiggyMin;
@@ -2339,9 +2351,12 @@ namespace CityBlast
             }
 
             // -------- SECTION 4: COIN PACKS (2x3 Hybrid-Casual Grid matching Economy.Iap.Coins) --------
-            ShopSectionHeader(content, "Coin Packs");
+            // U-228: only the packs the store can sell (none in a release build without IAP: no header, no "—" prices)
+            var coinIdx = new List<int>();
+            for (int i = 0; i < Iap.Coins.Length; i++) if (Store.Sellable(Iap.Coins[i].id)) coinIdx.Add(i);
+            if (coinIdx.Count > 0) ShopSectionHeader(content, "Coin Packs");
 
-            for (int rowIdx = 0; rowIdx < Iap.Coins.Length; rowIdx += 2)
+            for (int rowIdx = 0; rowIdx < coinIdx.Count; rowIdx += 2)
             {
                 var gridRow = UI.Node("coinRow_" + rowIdx, content);
                 gridRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 148f;
@@ -2350,9 +2365,9 @@ namespace CityBlast
                 gh.childControlWidth = true; gh.childControlHeight = true;
                 gh.childForceExpandWidth = true; gh.childForceExpandHeight = true;
 
-                for (int colIdx = 0; colIdx < 2 && rowIdx + colIdx < Iap.Coins.Length; colIdx++)
+                for (int colIdx = 0; colIdx < 2 && rowIdx + colIdx < coinIdx.Count; colIdx++)
                 {
-                    int idx = rowIdx + colIdx;
+                    int idx = coinIdx[rowIdx + colIdx];
                     var def = Iap.Coins[idx];
                     bool highlight = idx == Iap.Coins.Length - 1;   // U-157(2) (Khai 22/12): no "Popular" pack until real sales say so; U-198: Best Value = last (most coins per $)
                     var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
@@ -2382,10 +2397,14 @@ namespace CityBlast
                     if (highlight) ShopBadge(card.transform, "Best Value");
                 }
                 // U-198: 7 packs, the last row has one card; a blank cell keeps it half width like the rest of the grid
-                if (rowIdx + 1 >= Iap.Coins.Length) { var pad = UI.Node("coinPad", gridRow).gameObject.AddComponent<LayoutElement>(); pad.minWidth = 0f; pad.preferredWidth = 0f; pad.flexibleWidth = 1f; }
+                if (rowIdx + 1 >= coinIdx.Count) { var pad = UI.Node("coinPad", gridRow).gameObject.AddComponent<LayoutElement>(); pad.minWidth = 0f; pad.preferredWidth = 0f; pad.flexibleWidth = 1f; }
             }
 
             // -------- SECTION 5: RESTORE PURCHASES (Apple Guideline 3.1.1) & SANDBOX STATUS --------
+            // U-228: Restore only where a store can answer; the status line only in the Editor / TEST build (never "Sandbox Mock IAP"
+            // or "Store not connected" in a release build)
+            if (Store.CanRestore)
+            {
             var footWrap = UI.Node("shopFooter", content);
             footWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
             var fv = footWrap.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -2396,9 +2415,13 @@ namespace CityBlast
             if (restBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rbt) rbt.font = UI.bodyBold;
             var rLe = restBtn.gameObject.AddComponent<LayoutElement>(); rLe.preferredWidth = 210f; rLe.preferredHeight = 36f;
 
-            var footNote = UI.Txt("footNote", footWrap, Store.Live ? "Store connected · Secure purchase" : Store.Sandbox ? "Sandbox Mock IAP · No real charge" : "Store not connected", 12, new Color(1f, 1f, 1f, 0.90f), true, TextAnchor.MiddleCenter);
-            footNote.font = UI.bodyBold;
-            var fnLe = footNote.gameObject.AddComponent<LayoutElement>(); fnLe.preferredWidth = 320f; fnLe.preferredHeight = 20f;
+            if (Store.Sandbox && !Store.Live)
+            {
+                var footNote = UI.Txt("footNote", footWrap, "Sandbox Mock IAP · No real charge", 12, new Color(1f, 1f, 1f, 0.90f), true, TextAnchor.MiddleCenter);
+                footNote.font = UI.bodyBold;
+                var fnLe = footNote.gameObject.AddComponent<LayoutElement>(); fnLe.preferredWidth = 320f; fnLe.preferredHeight = 20f;
+            }
+            }
 
             TabBar(shop, 0);
 
@@ -2501,6 +2524,7 @@ namespace CityBlast
 
         void BuildIapBundleRow(Transform content, IapDef d, string title, int unlockedCount, string badge)
         {
+            if (!Store.Sellable(d.id)) return;   // U-228
             string internalId = d.id;
             string summary = d.coins.ToString("N0") + " Coins + " + d.boosterEach + "× unlocked Boosters";
             var card = UI.Img("iap_" + internalId, content, "ui-card-shop");

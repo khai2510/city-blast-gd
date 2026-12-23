@@ -1254,7 +1254,7 @@ namespace CityBlast
             bool canRescue = !rescued && reason == null && placeable;   // U-132: rescue offered every time TNT runs out (no 15% cap)
             bool beaten = levelIdx < Save.D.level;
             int idx = levelIdx;
-            string[] rescuePacks = OfferTiming.Rescue(idx + 1, reason != null, placeable, Store.CanSell, Boosters.Unlocked("wreck"));
+            string[] rescuePacks = Store.SellableOnly(OfferTiming.Rescue(idx + 1, reason != null, placeable, Store.CanSell, Boosters.Unlocked("wreck")));   // U-228: no pack the store can't sell
             string streakLine = Streak.LoseLine(Save.D.shop.streak, idx + 1, !beaten);
             System.Action onGiveUp = () =>
             {

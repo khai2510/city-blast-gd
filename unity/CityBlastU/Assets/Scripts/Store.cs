@@ -49,6 +49,28 @@ namespace CityBlast
         public static bool Live { get { return Services.IAP != null && Services.IAP.Ready; } }
         public static bool CanSell { get { return Live || Sandbox; } }
 
+        // U-228 (iOS release): a pack is drawn only when it can really be bought: the live store knows it and has a price for it
+        // (a product missing or rejected on App Store Connect has none), or the fake store of the Editor / CB_TEST_STORE build.
+        // A release build without the store package shows no pack, no "—" price, no "Store not connected".
+        public static bool Sellable(string id)
+        {
+            if (Iap.Get(id) == null) return false;
+            if (Live) return !string.IsNullOrEmpty(Services.IAP.PriceLabel(Screens.StoreSku(id)));
+            return Sandbox;
+        }
+        // U-228: Remove Ads is sold only when there are ads to remove: a real ad SDK, or the fake ads of the Editor / TEST build
+        public static bool AdsToRemove { get { return MockAds.UsingRealAdsSdk() || MockAds.AllowMockAds; } }
+        public static bool NoAdsForSale { get { return !Save.D.shop.noAds && AdsToRemove && Sellable(Iap.NoAds.id); } }
+        // U-228: Restore Purchases (Apple 3.1.1) wherever a store can answer it
+        public static bool CanRestore { get { return Live || Sandbox; } }
+        public static string[] SellableOnly(string[] ids)
+        {
+            if (ids == null) return null;
+            var keep = new List<string>();
+            foreach (var id in ids) if (Sellable(id)) keep.Add(id);
+            return keep.Count == ids.Length ? ids : keep.ToArray();
+        }
+
         // App start, after Save.Load: purchases left open by the last session may arrive from now on
         public static void Init() { PruneWaiting(true); BindProvider(Services.IAP); }
         internal static void BindProvider(IIAP p)
