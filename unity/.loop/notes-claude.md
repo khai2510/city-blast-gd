@@ -2858,3 +2858,9 @@
 2. Bench `unity/tools/bench/tntleft.cs` (execute_code, Play): L14 save có 20 TNT, đặt hết (như uxtour `place(99, true)`), `Blast` → gọi lúc 0.5 s: `volley True waiting > 0 | in volley (normal)`; gọi lại khi phase Settle/Plan/Done: `left after volley 0 OK` (unfired 0). Lặp 1 lần L20 (TNT + Ball cướp khối có TNT: `LostCharges`).
 3. Thua L12 với 0 xu ở Sandbox (gói cứu bán được): bước 1 có gói dưới thẻ + "No Thanks" giữa thẻ (không chồng lên gói, không tràn) ở 1320×2868 và 1080×1920; bấm → bước 2 Try Again, 1 tiếng tap. 900 xu: vẫn nút Play On như cũ (không có No Thanks). Chụp `mac-shots/u228-13/`.
 4. Bench iap chạy lại → OK (không đụng Store). Không chơi L1–5.
+
+## 2026-12-23 PREP (170): không có việc mới làm được ngoài Unity
+- Đầu lượt: STATE `commit_awaiting_verdict: none` → gộp `cg-good-20261223-155433-27824-17674` (U-228(6) PASS, `test-20261223-1601`); xung đột chỉ notes-claude.md, giữ cả hai phần (dòng "Build 23/12 16:0x" về PREP 168, PREP 169 sau đó) → `e2df394a`.
+- wt còn 2 commit chưa vào ws-unity: `f5327223` + `5df96793` (U-228 UX vòng 13: No Thanks thẻ Continue + bench `tntleft.cs`) — kế hoạch kiểm ở PREP 169, giữ nguyên.
+- Rà QUEUE việc Claude: U-228 các mục (1)–(7) đã PREP/kiểm xong (chỉ còn vòng 13 chờ build); U-222/U-225 đã làm (`940c1c06`/`7dff298e`, dòng QUEUE chưa cập nhật); U-184/U-197 sau U-186 (chưa chấm) và Khai đang khoá L1–36; U-188/U-216 bảng T cần Unity; U-200 L40 cần thử U-99c trên Unity; U-211(2) sau U-210 (hoãn); U-217/U-218 sau U-216; U-99b/c gộp L31–36 (khoá); U-220/U-226/U-161b/U-221 proposed chờ Khai/Lead. → Dừng PREP.
+- Lượt build kế: kiểm PREP 169 (U-228 vòng 13), rồi U-216 bảng T L1–36 nếu còn giờ.
