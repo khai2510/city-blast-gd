@@ -859,3 +859,4 @@
 2026-12-23 10:31 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
 2026-12-23 12:03 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-1202.md), trả về cg-pre-20261223-095032-27824-26342
 2026-12-23 12:2x | claude | U-207 | revert | L14 v5 đo Unity: bot mù 12/12 (quá dễ), 2 đòn bẩy vẫn 12/12 → gỡ 3 commit, L14 = v3, NEEDS_REVIEW; MCP cuối lượt ok
+2026-12-23 12:12 | claude | - | idle | không có commit code
