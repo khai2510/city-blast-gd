@@ -2874,3 +2874,8 @@
 - Đầu lượt: STATE `commit_awaiting_verdict: none` → gộp `cg-good-20261223-164111-27824-4306` sạch (U-228 vòng 13 PASS, `test-20261223-1645`) → `6dede2c7`. wt không còn commit ngoài ws-unity.
 - QUEUE từ PREP 171 chỉ đổi dòng U-228 (awaiting test, build 16:4x). Rà lại việc Claude như PREP 170/171: không có việc ready làm được mà không cần Unity; M7 đang đóng băng tính năng. → Dừng PREP.
 - Lượt build kế: kiểm U-227 theo handoff của Gemini nếu còn chờ, rồi U-216 bảng T L1–36 nếu còn giờ.
+
+## 2026-12-23 PREP (173): không có việc mới làm được ngoài Unity
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261223-164111-27824-4306` — đã gộp ở PREP 172, không có tag mới. wt không còn commit ngoài ws-unity.
+- QUEUE trên ws-unity từ PREP 172 chỉ đổi dòng U-216 (build 17:0x bảng T L1–36, chỉ đo, `reports/build-20261223-1702-u216-t.md`; phần (2)/(3) còn lại cần Unity và chờ Khai xem NEEDS_REVIEW). U-217/U-218 là khung mới, M7 đóng băng tính năng → để sau phát hành. Việc khác như PREP 170–172. → Dừng PREP.
+- Lượt build kế: kiểm U-227 theo handoff của Gemini nếu còn chờ; U-216 phần (2) chỉ khi Khai đã trả lời NEEDS_REVIEW.
