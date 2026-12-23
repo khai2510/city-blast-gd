@@ -1896,8 +1896,19 @@ namespace CityBlast
                 }
                 else
                 {
-                    rbWrapLe.preferredHeight = 24f;
+                    // U-228(7): only the pack below can save the level (short of coins, no ad): a plain "No Thanks" here, not just
+                    // the small red X; same as the X (Step 2 = Try Again)
+                    rbWrapLe.preferredHeight = 44f;
                     lc.rescue = null;
+                    var noBtn = UI.Btn("rescueNo", rbWrap, null, null, 0, () =>
+                    {   // the X's own steps (closeXBtn listener) without its second tap sound
+                        inStep2 = true; step2PlayOn = false; lastWalletCoins = Save.D.coins;
+                        onDecline?.Invoke();
+                        refreshRescueSlot?.Invoke();
+                    });
+                    ((UnityEngine.UI.Image)noBtn.targetGraphic).color = new Color(0, 0, 0, 0);
+                    UI.Place((RectTransform)noBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(200f, 44f), new Vector2(0.5f, 1f));
+                    var noTxt = UI.Txt("t", noBtn.transform, "No Thanks", 15, C.Hex("#425474"), true); noTxt.font = UI.bodyBold; UI.Stretch(noTxt.rectTransform);
                 }
 
                 // Separate illustrated Special Offer IAP Banner below the card (U-117c; supports 1 or 2 paged offers for U-132)
