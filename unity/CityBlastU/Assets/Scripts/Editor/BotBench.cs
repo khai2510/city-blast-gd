@@ -27,6 +27,8 @@
 // on the lowest hard members of the tallest standing building, looks around every wave, keeps >= 3 TNT in reserve, avoids the
 // blue building). The old expert (knows building A) is now "loigiai": a solvability gate only, not a player win rate.
 //   return CityBlast.Bench.BotBench.StartBlind("1-15", 10, null);   // 10 runs x 3 blind profiles per level, no casual/gates
+// U-157(1): BotBench.rescueTnt = -1 (the game's +3 / +1) before StartBlind: an "out of TNT" loss takes Play On once and plays on
+// (KQ token gets "r", GhiChu "resc <pct at loss> -> <final> W|L", the summary bins rescued runs <50 / 50-70 / 70-85 %). Stop() resets it.
 // Each bot row's GhiChu carries "tg <s>": game time from entering the level to the result (physics + 1.5 s a tap + 1 s a quarter turn).
 // Output: unity/.loop/metrics/bots.csv (one row per level), unity/.loop/metrics/bots-runs.csv (one row per bot / gate run),
 // unity/.loop/metrics/bots-blind.csv (U-97: one row per level x blind profile).
@@ -58,6 +60,10 @@ namespace CityBlast.Bench
         static int levelsDone;
         static readonly StringBuilder summary = new StringBuilder();
         public static int tntOverride = 0; public static float hpMul = 1f, bondMul = 1f;   // U-70 variants
+        // U-157(1) (research only): a blind run lost by "out of TNT" or waves (not OOPS: Game.Lose canRescue) takes the Lose card's Play On once, as
+        // Game.DoRescue: stock += rescueTnt (-1 = Economy.RescueTnt, the game's +3 / +1 at L1-2), wave++, then plays on. 0 = off.
+        // The run row's GhiChu gets "resc <pct at the loss> -> <final pct> W|L"; the summary bins the rescued runs by the % at the loss.
+        public static int rescueTnt = 0;
         // U-112: bench a trial level file in its slot (e.g. levelRes = "Levels/L14b", levelResSlot = 14); the caller also puts the
         // same LevelData in App's cache so PlayLevel (opening camera) shows it. Stop() resets it.
         public static string levelRes = null; public static int levelResSlot = 0;
@@ -102,9 +108,9 @@ namespace CityBlast.Bench
         public static string Start(string levels, int casualRuns, int expertRuns, bool withGates, int randomPlans, int halfPlans, int pairCap, string buildTag, int blindRuns)
         {
             if (!EditorApplication.isPlaying || App.I == null) return "enter Play mode first (App.I is null)";
-            int vT = tntOverride, vR = rotFrom; float vH = hpMul, vB = bondMul; string vL = levelRes; int vS = levelResSlot;   // Stop() resets the variant: keep the one set for this run
+            int vT = tntOverride, vR = rotFrom, vRe = rescueTnt; float vH = hpMul, vB = bondMul; string vL = levelRes; int vS = levelResSlot;   // Stop() resets the variant: keep the one set for this run
             Stop();
-            tntOverride = vT; hpMul = vH; bondMul = vB; rotFrom = vR; levelRes = vL; levelResSlot = vS;   // U-127b: the trial file was lost here (the 20/12 "L14v2" run played the old L14: stock 26, not 20)
+            tntOverride = vT; hpMul = vH; bondMul = vB; rotFrom = vR; levelRes = vL; levelResSlot = vS; rescueTnt = vRe;   // U-127b: the trial file was lost here (the 20/12 "L14v2" run played the old L14: stock 26, not 20)
             nCasual = casualRuns; nExpert = expertRuns; gates = withGates; nRandom = randomPlans; nHalf = halfPlans; maxPairs = pairCap; nBlind = Mathf.Max(0, blindRuns);
             build = string.IsNullOrEmpty(buildTag) ? GitHead() : buildTag;
             int n = App.I.levels.Count;
@@ -130,7 +136,7 @@ namespace CityBlast.Bench
 
         public static string Stop()
         {
-            job = null; cur = null; queue.Clear(); stage = ""; tntOverride = 0; hpMul = 1f; bondMul = 1f; rotFrom = 16; levelRes = null; levelResSlot = 0;
+            job = null; cur = null; queue.Clear(); stage = ""; tntOverride = 0; hpMul = 1f; bondMul = 1f; rotFrom = 16; levelRes = null; levelResSlot = 0; rescueTnt = 0;
             if (simGo != null) UnityEngine.Object.Destroy(simGo); simGo = null; sim = null;
             for (int v = 0; v < 4; v++) { if (camGos[v] != null) UnityEngine.Object.Destroy(camGos[v]); camGos[v] = null; cams[v] = null; }
             camGo = null; cam = null;
@@ -191,7 +197,7 @@ namespace CityBlast.Bench
             }
         }
 
-        class RunRes { public string bot; public int seed; public bool win, rot; public float pct, keep, tCollapse, msStep, tGame; public int used, B, waves, down; public string log = "", res = ""; }
+        class RunRes { public string bot; public int seed; public bool win, rot; public float pct, keep, tCollapse, msStep, tGame; public int used, B, waves, down; public string log = "", res = ""; public float rescAt = -1f; }   // rescAt: U-157 % at the "out of TNT" loss that took the rescue
 
         class Mem { public Member m; public Vector2 s; public Vector3 p; public bool on, pick; public float anchorY, dk; public int d, hd, view; }
 
@@ -775,7 +781,7 @@ namespace CityBlast.Bench
             for (int s = 0; s < 30; s++) { Step1(); yield return null; }
             var swR = System.Diagnostics.Stopwatch.StartNew(); float g0 = sim.gameT;
             var log = new List<string>(); int stuck = 0, wi = 0, taps = 0, turns = 0; bool over = false, win = false; string code = "";
-            int view = 0; bool lookAround = false; float w1 = -1f;
+            int view = 0, extra = 0; bool lookAround = false; float w1 = -1f;
             var tried = new HashSet<Member>();
             for (int q = 0; q < 30 && !over && w.stock > 0; q++)
             {
@@ -843,6 +849,11 @@ namespace CityBlast.Bench
                 wi++;
                 // Game.WaveEnd
                 if (w.pct >= w.L.target && w.coll <= w.L.keepMax) { over = true; win = true; code = "WIN"; }
+                else if (w.coll <= w.L.keepMax && (w.stock == 0 || w.wave >= w.L.maxWaves) && rescueTnt != 0 && r.rescAt < 0f)
+                {   // U-157(1): the Lose card's Play On (Game.Lose canRescue: not OOPS, once per try) -> Game.DoRescue
+                    int add = rescueTnt > 0 ? rescueTnt : Economy.RescueTnt(lv.idx + 1);
+                    r.rescAt = w.pct * 100f; w.stock += add; extra += add; w.wave++; log.Add("+" + add);
+                }
                 else if (w.coll > w.L.keepMax || w.stock == 0 || w.wave >= w.L.maxWaves) { over = true; code = "LOSE " + (w.coll > w.L.keepMax ? "OOPS" : w.stock == 0 ? "TNT" : "waves"); }
                 else w.wave++;
             }
@@ -850,7 +861,7 @@ namespace CityBlast.Bench
             r.down = sim.blocks.Count(b => Tgt(b) && (b.dead || b.spawn.y - b.P.y > 1.5f));
             int nSteps = Mathf.Max(1, Mathf.RoundToInt((sim.gameT - g0) / lv.L.dt)); r.msStep = (float)swR.Elapsed.TotalMilliseconds / nSteps;
             r.tGame = (sim.gameT - g0) + TAP_S * taps + TURN_S * turns;
-            r.win = win; r.pct = w.pct * 100f; r.keep = w.coll; r.used = B - w.stock; r.waves = wi; r.log = string.Join(" ", log.ToArray());
+            r.win = win; r.pct = w.pct * 100f; r.keep = w.coll; r.used = B + extra - w.stock; r.B = B + extra; r.waves = wi; r.log = string.Join(" ", log.ToArray());
             r.res = win ? "WIN" : (code.StartsWith("LOSE") ? code : "LOSE " + (code == "" ? "end" : code));
         }
 
@@ -864,7 +875,8 @@ namespace CityBlast.Bench
         static void LogRun(Lv lv, RunRes r)
         {
             Append("bots-runs.csv", "Ngay,Level,Ten,Build,Bot,Seed,KQ,Pct,Used,B,Waves,Log,Keep,GhiChu",
-                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + r.bot + "," + r.seed + "," + r.res + "," + r.pct.ToString("0.0") + "," + r.used + "," + r.B + "," + r.waves + "," + Q(r.log) + "," + (r.keep * 100f).ToString("0.0") + "," + Q("t " + r.tCollapse.ToString("0.0") + " fall " + r.down + " ms " + r.msStep.ToString("0.00") + " tg " + r.tGame.ToString("0") + (r.rot ? " rot" : "")));
+                Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + r.bot + "," + r.seed + "," + r.res + "," + r.pct.ToString("0.0") + "," + r.used + "," + r.B + "," + r.waves + "," + Q(r.log) + "," + (r.keep * 100f).ToString("0.0") + "," + Q("t " + r.tCollapse.ToString("0.0") + " fall " + r.down + " ms " + r.msStep.ToString("0.00") + " tg " + r.tGame.ToString("0") + (r.rot ? " rot" : "") +
+                (r.rescAt >= 0f ? " resc " + r.rescAt.ToString("0") + " -> " + r.pct.ToString("0") + " " + (r.win ? "W" : "L") : "")));
         }
 
         static void WriteLevel(Lv lv)
@@ -903,8 +915,15 @@ namespace CityBlast.Bench
                     Now() + "," + (lv.idx + 1) + "," + Q(lv.L.name) + "," + build + "," + lv.specTier + "," + kv.Key + "," + l.Count + "," + nw + "," + (l.Count - nw) + "," +
                     Mathf.RoundToInt(100f * nw / l.Count) + "," + nw1 + "," + l.Average(x => x.pct).ToString("0.0") + "," + l.Average(x => (float)x.used).ToString("0.0") + "," +
                     l.Average(x => (float)(x.B - x.used)).ToString("0.0") + "," + l.Average(x => (float)x.waves).ToString("0.0") + "," + l.Average(x => x.tGame).ToString("0") + "," +
-                    Q(string.Join(" ", l.Select(x => x.res == "WIN" ? "W" + x.waves : x.res.Replace("LOSE ", "L-")).ToArray())));
+                    Q(string.Join(" ", l.Select(x => (x.res == "WIN" ? "W" + x.waves : x.res.Replace("LOSE ", "L-")) + (x.rescAt >= 0f ? "r" : "")).ToArray())));
                 summary.AppendLine("  " + kv.Key + " " + nw + "/" + l.Count + " (dot1 " + nw1 + ") pct " + l.Average(x => x.pct).ToString("0") + " tnt " + l.Average(x => (float)x.used).ToString("0.0") + "/" + l[0].B + " tg " + l.Average(x => x.tGame).ToString("0") + " s");
+                if (rescueTnt != 0)
+                {   // U-157(1): rescued runs (won after the Play On / all rescued) by the % at the "out of TNT" loss
+                    var rr = l.Where(x => x.rescAt >= 0f).ToList(); var rSb = new StringBuilder("    rescue");
+                    float[] rLo = { 0f, 50f, 70f }, rHi = { 50f, 70f, 85f }; string[] rNm = { "<50", "50-70", "70-85" };
+                    for (int k = 0; k < 3; k++) { var rBin = rr.Where(x => x.rescAt >= rLo[k] && x.rescAt < rHi[k]).ToList(); rSb.Append(" " + rNm[k] + " " + rBin.Count(x => x.win) + "/" + rBin.Count); }
+                    summary.AppendLine(rSb.ToString() + " (no rescue: " + (l.Count - rr.Count) + ")");
+                }
             }
         }
 
