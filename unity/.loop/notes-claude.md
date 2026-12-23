@@ -2738,3 +2738,20 @@
 4. Không Net: ghi lại `L20_W2_noNet`, `L20_ctr_noNet`, `L28_Pup_noNet` (đợt trước OOPS 77–91 %: bóng không chạm nhà xanh, tháp đổ về nó). Coi là hệ quả kết cấu (L20 ftip: "Drop both towers back onto the red hall") như TNT đặt sai mặt — chỉ ghi số. Nếu Lead/Gemini đòi 0 OOPS cả khi không Net: thử `BallDrive` 4500 → 6500 (đẩy mạnh hơn theo `camF` = về phía sau) rồi đo lại 3 kịch bản; không đổi cơ chế khác.
 5. Hồi quy U-223 như report trước (L9 SC0/SC1/SC2, L14 dome) + U-188 L9 (đã đạt, không chơi mù lại: không đổi level). `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff Gemini: U-223 cơ chế + Net; sau PASS là phần art bóng to (report §5).
+
+## 2026-12-23 PREP (163): U-224 Sky Strike theo vật liệu (màn bê tông)
+- Đầu lượt: STATE `commit_awaiting_verdict: 2f6cab06` (build U-223 + U-212) → KHÔNG gộp; wt không có commit ngoài ws-unity. Report FAIL mới nhất (U-223, test-1240) đã sửa ở PREP 162 và đang chờ chấm. Việc ready đầu tiên làm được không cần Unity: U-224 (U-99b/c gộp với L31–36, U-184 sau U-186, U-188 đã đạt, U-216 còn bảng T cần Unity, U-222 cần kiểm save thật).
+- **Đổi (`Game.cs` `Sky`, `Sim.cs` `HardestNear` mới, không đổi giá/Fx):**
+  - roof = đỉnh cột đích, bỏ `keep`/`prop` (audit: L33 keep chiếm roof).
+  - `HardestNear(top, top − 7.5s, 1.4)` = hp gốc (`d.hp`) lớn nhất của khối phá được (không thép/keep/prop) trong lõi cú cũ. **> 780** (lõi bê tông `g7uPtCore` 1040, L21–30/L37–38) → dmg = 1.1 × hp (1144), lõi `rc` = 1.5 × nửa bề ngang khối mái (kẹp 1.4–3.6 m), `R = rc + 1.8`, sâu = max(7.5s, 0.3 × cao toà `bid` của khối bấm). **≤ 780** → giữ đúng số web (780 / 1.4 / 3.2 / 7.5s): L1–20, L31–36, L39 không đổi.
+  - `Game.lastSkyKills/Dmg/Depth/Rc` cho bench. Phạt thép 0.45 (`clang`) giữ nguyên (mái thép chỉ ở L32/L34/L39, khối mềm).
+- Ước tĩnh (không vật lý, `unity/tools/bench/u224-static.py 0.3 1.5 1.1`, bấm đỉnh khối cao nhất): cũ 0 % mọi màn bê tông → mới L21 15.8, L24 6.7 (bấm tốt nhất 15.0), L28 36.3, L30 6.7 (tốt nhất 10.1), L37 26.8, L38 28.4, L25–29 24–47 %. Chưa tính phần trên sập/Loosen/Drive.
+### Kế hoạch kiểm (lượt build)
+1. Compile + Console 0 lỗi (C# 6; `HardestNear` dùng `MatK`/`NearestPoint`/`NearestOnSeg` private static cùng lớp).
+2. Bench `unity/tools/bench/u224.cs` (execute_code, Edit mode, như u161): L21/24/28/30/37/38 × {top, plan} + đối chứng L20/L31/L35 top. Ghi kills/dmg/depth/rc, % sau 1.5 s và khi yên, keep %, OOPS. Kết quả `/tmp/cbm/u224.txt`, ảnh `/tmp/cbm/u224/` → chép vào `mac-shots/u224/`.
+3. Đích (QUEUE): 1 Strike trên L21/L24/L28/L37 ≥ 15 % (ít nhất 1 trong 2 điểm nhắm), 0 OOPS do Strike. L20/L31/L35 phải y như trước (lastSkyDmg 780, rc 1.4).
+   - Thiếu (L24/L30 rộng 3×3): tăng sâu 0.3 → 0.35 hoặc trần rc 3.6 → 4.2, đo lại; **không** đụng giá.
+   - Thừa (> 45 % hay thắng thẳng màn 1 cú) hoặc OOPS: hạ 0.3 → 0.25.
+4. GIF/ảnh trước/sau L24 + L37 cho QUEUE. Không cần chơi mù (không đổi màn); Sky mở Lv.31 nên L21–30 chỉ khi chơi lại.
+5. `python3 -I unity/tools/m6gate.py` exit 0.
+- Handoff Gemini: Sky trên bê tông giờ phá cột rộng ~3.5 m sâu ~17–20 m; VFX `EmitSkyImpactVfx` vẫn ở đỉnh (việc art Đề xuất 3 của audit, nếu muốn cột bụi theo chiều sâu).
