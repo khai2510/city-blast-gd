@@ -864,3 +864,4 @@
 2026-12-23 12:4x | claude | U-223 | done | gộp U-188 L9 + Ball mới (chính diện, hết cung, xuyên): L9 mũ 5.9 %, thân 79–99 %; L20/L28 cú 2 đổ lên keep → tester xem; MCP cuối lượt ok
 2026-12-23 12:35 | claude |  | done | loop: build U-223 Ball mới + U-188 L9 lên chấm: report, QUEUE, handoff
 2026-12-23 12:58 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-1240.md), trả về cg-pre-20261223-122235-27824-22916
+2026-12-23 13:05 | gemini | U-206 | done | unity: [U-206] art: kiểm chứng Unity đồng bộ skin chùa & mảnh vỡ ngói đỏ
