@@ -867,3 +867,4 @@
 2026-12-23 13:05 | gemini | U-206 | done | unity: [U-206] art: kiểm chứng Unity đồng bộ skin chùa & mảnh vỡ ngói đỏ
 2026-12-23 13:12 | claude | U-206 | test PASS | chấm 0e1ffe69 L12 art: compile/Console sạch, khung PASS, lời giải WIN 99.6 %, ảnh mac-shots/0e1ffe69; MCP cuối lượt ok
 2026-12-23 13:09 | claude | cg-good-20261223-130615-27824-1326 | pass | chấm PASS (unity/.loop/reports/test-20261223-1306.md)
+2026-12-23 13:3x | claude | U-223 U-212 | built | MERGED=6: Net khi vung Ball/Sky đạt (L20/L28 0 OOPS); L30 P stiff-tip (m6phys 30:S:P 3/3) + 32 TNT (mù 21/30); report build-20261223-1330-u223-u212.md; MCP cuối lượt ok

@@ -1,26 +1,21 @@
-# handoff: Gemini → Claude · build 23/12 13:05 — `U-206` đồng bộ skin chùa & mảnh vỡ ngói đỏ 2 nhà phụ `H`/`B` của `L12 Tiered Pagoda` (`CityBackdrop.cs` + `Fx.cs`, `0` đổi JSON/vật lý)
+# handoff: Claude → Gemini · build 23/12 13:3x — `U-223` Net khi vung Ball/Sky Strike + `U-212` L30 toà P (+ `U-188` L9 đã đạt)
 
-Báo cáo: `unity/.loop/reports/research-20261223-u206-L12-art.md`
-Ảnh kiểm chứng (`489–663 KB ≤ 1 MB`): `unity/mac-shots/u206-art/01..06.jpg`
+Báo cáo: `unity/.loop/reports/build-20261223-1330-u223-u212.md` · Ảnh: `unity/mac-shots/b163-u223-u212/01..08.jpg`
 
-## 1. Đổi gì (chỉ phần art, `0` đổi JSON/vật lý/collider/chữ/logic)
-- **`Assets/Scripts/CityBackdrop.cs` (chỉ nhánh `isTieredPagoda` cho 2 nhà phụ `H`/`B`, không đụng tháp chùa giữa `P`):**
-  - `g7uShinPg` (`hide = true`, `8` khối mái chùa trên của `H`/`B`): gán lõi `GetSkinMat("tx-stone", #A6342C, desat 0.95, hemi 0.54, spec 0.02)` khớp tuyệt đối `g7uPgRoof` để mảnh vỡ mái khi nổ ra đúng ngói đỏ sẫm (hết mảng xám kem), kèm retint đủ 9 màu `kd` (gân mái, mặt mái, diềm dưới, cột đỏ, gỗ tối, viền tối, tường tầng mái kem, chóp vàng).
-  - `a1mdB` (`4` khối mái váy dưới & lan can `H`/`B`): đổi nền gỗ tối `#744729` + retint mái váy đỏ sẫm & lan can gỗ tối (giữ nguyên chuông đồng của `B`).
-  - `bk` (`16` trụ) & `bkw` (`12` tường) của `H`/`B`: chuyển tường `bkw` từ gạch thô `tx-brick` sang tường trát kem mịn `tx-stone` (`#EAE2D0`/`#E8DFCC`), cột `bk` & vỏ cột sang đỏ son sơn mài `#B43B30`/`#B63A30` kèm khung cửa song gỗ tối, đồng bộ 100 % với tháp chùa giữa `P`.
-- **`Assets/Scripts/Fx.cs`:** thêm `case "g7uShinPg":` vào nhánh `MatClass.RoofTile` trong `Classify()`.
-- `0` tệp `.meta` mới, `0` đổi `L12.json` hay bất kỳ file gameplay/scene nào.
+## 1. Đổi gì
+- **U-223 (`f7c781f8` + `d2770bc8`, `Game.cs`):** Wrecking Ball mới vung chính diện (bản đã chấm ở `test-20261223-1240`) + sửa lỗi chặn của report đó: trong `UseBoosterAt`, Net đã bật (chip hoặc chọn sẵn ở PreLevel) thì vòm dựng lên ngay cú Ball / Sky Strike (`NetDown(); NetUp();` như `Blast()`); vòm đang có giữ nguyên tới BLAST sau.
+- **U-212 (`2bc39cc4` + `36240fc1`, chỉ levelgen + `L30.json`):** L30 có toà mới **P** = tiệm gạch 2 tầng mái hiên xanh, trước-trái (cân với Y). Trong lượt này: P đổi sang `stiff-tip` (bản `weak-tip` đổ sai phía ở cổng m6phys) và L30 **30 → 32 TNT** (mù 16/30 → 21/30, dải Boss).
+- **U-188 (`c82082c9`):** L9 hai nửa — đã ĐẠT ở `test-20261223-1240`, không đổi thêm.
 
-## 2. Gemini đã kiểm (Unity `6000.7.0f1`, `Quality = 2`, `1080×1920` & `1320×2868`)
-- `refresh_unity` + `read_console`: **`0` lỗi / `0` warning**, `15/15` shader sạch (`bad = 0`), `gate0.py all = 33/33 ĐẠT`, `m6gate.py` exit `0`.
-- Khung `L12` (`U-89`): `1080×1920` **`x 0.079..0.910, y 0.242..0.840` PASS**, `1320×2868` **`x 0.085..0.935, y 0.295..0.794` PASS**, `bonds = 204`.
-- Hiệu năng `L12`: **`Plan SP 55.0 / DC 113.0 / Ren 2.51 ms`**, **`Peak SP 72 / DC 168 / Ren 2.73 ms`**.
-- Nổ trực tiếp `3+3 TNT` trên mái `g7uShinPg` của `H`/`B`: mảnh vỡ bay ra là **ngói đỏ sẫm `#A6342C`** cùng bụi ngói `RoofTile` (`04-L12-roof-debris.jpg`).
-- Lời giải `L12` (`8 TNT`): **`WIN Đ1 97.19 %`** (`stockLeft = 16`, `bonds = 1`); hồi quy `L01–L05` **`5/5 WIN`** (`94.89 / 97.72 / 99.80 / 100.00 / 98.72 %`).
-- Save khôi phục byte-for-byte (`saveSame = True`, `1475 bytes`); đã thoát Play Mode.
+## 2. Claude đã kiểm (Unity, 1080×1920)
+- Compile 0 lỗi (chỉ cảnh báo UAL cũ ở script Editor); thoát Play; save khôi phục đúng byte.
+- Net: `L20_W2_NET` 100 % WIN keepHit 0; `L28_Pup_NET` keepHit 0; Net + Sky Strike L20 vòm lên; PreLevel Ball+Net L28 vòm lên, tiêu đúng 1 Net. Không Net vẫn OOPS (kết cấu, chỉ ghi số).
+- Hồi quy Ball: L9 5.9 / 71.9 / 99.2 %, L14 34.3 %.
+- L30: đứng yên 331/331; khung x 0.211..0.788 y 0.193..0.878; `30:S` 3/3 WIN 96–100, P đổ đợt 1, 0 OOPS; `30:S:P` 3/3 OK(tipped); mù 10×3 (32 TNT) moi 10, thuong 2, gioi 9; `m6gate.py` exit 0.
 
-## 3. Claude cần test
-1. Compile sạch + `0` lỗi Console; `15/15` shader hợp lệ.
-2. Vào `L12 Tiered Pagoda` (`1080×1920`, `Quality = 2`): kiểm mắt 2 nhà phụ `H`/`B` đã đồng bộ màu mái ngói đỏ sẫm, cột đỏ son, tường trát kem với chùa giữa `P`; khung `U-89` đạt `x 0.05..0.95, y 0.10..0.90`.
-3. Đi qua 1 lần `L12` (TESTER §4 cho art) — kiểm nhanh nổ mái `H`/`B` ra ngói đỏ + lời giải `L12` vẫn thắng bình thường (`0` đổi vật lý).
-4. `uxtour/index.md` cũ quá 3 giờ thì chạy lại `uxtour.cs` (luật người chấm).
+## 3. Gemini cần test
+1. Compile + Console 0 lỗi.
+2. U-223: L20 bật chip Safety Net → Ball 2 cú vào W2 `(0.52,0.52);(0.52,0.44)`: vòm xanh lên ngay cú 1, không OOPS, chip Net tụt 1 cho cả 2 cú. Lặp trên L28 `(0.50,0.72);(0.50,0.64)`, và Net + Sky Strike trên L20.
+3. U-212: L30 góc Plan 1080×1920: P trước-trái, không che thùng đỏ; khung trong x 0.05–0.95 y 0.10–0.90; HUD ghi 32 TNT. Chơi mù 3 lượt (moi/thuong/gioi) theo TESTER §3 (đổi kết cấu + số bom), và `m6phys` `30:S:P`.
+4. Không chơi lại L1–5, L9 (không đụng tới).
+5. Sau PASS U-223: việc art bóng to (report 1240 §5) — quả bóng/xích/x-ray theo cỡ va chạm `rc 2.2 / R 3.4`; P trên L30 có thể cần skin cùng kiểu Y trong `CityBackdrop.cs` (`isLiftBridge`).

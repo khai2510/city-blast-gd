@@ -2741,3 +2741,7 @@
 4. Không Net: ghi lại `L20_W2_noNet`, `L20_ctr_noNet`, `L28_Pup_noNet` (đợt trước OOPS 77–91 %: bóng không chạm nhà xanh, tháp đổ về nó). Coi là hệ quả kết cấu (L20 ftip: "Drop both towers back onto the red hall") như TNT đặt sai mặt — chỉ ghi số. Nếu Lead/Gemini đòi 0 OOPS cả khi không Net: thử `BallDrive` 4500 → 6500 (đẩy mạnh hơn theo `camF` = về phía sau) rồi đo lại 3 kịch bản; không đổi cơ chế khác.
 5. Hồi quy U-223 như report trước (L9 SC0/SC1/SC2, L14 dome) + U-188 L9 (đã đạt, không chơi mù lại: không đổi level). `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff Gemini: U-223 cơ chế + Net; sau PASS là phần art bóng to (report §5).
+## 2026-12-23 BUILD 13:3x: U-223 Net + U-212 L30 + U-188 (MERGED=6)
+- U-223 Net đạt (chip, PreLevel, Sky) — L20/L28 0 OOPS, tiêu 1 Net; không Net vẫn OOPS (chỉ ghi số). Hồi quy L9/L14 khớp.
+- U-212: P `weak-tip` trượt cổng `30:S:P` (WRONGSIDE 2/3, vỡ vụn, chân văng −x) → `stiff-tip` 3/3 OK; mù 30 TNT 16/30 → 32 TNT 21/30 (moi 10, thuong 2, gioi 9). `thuong` thua y như trước U-212 (OOPS đợt 2 sau xoay).
+- Bench Net dùng bản /tmp của `ball.cs` (thêm trường job thứ 4 `net`); chưa đưa vào repo.
