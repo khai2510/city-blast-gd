@@ -3,7 +3,7 @@
 - **Ngày đo:** 2026-12-23 · **Nhánh:** `ws-unity` · **Chất lượng:** Quality Level 2 (iPhone)
 - **Khung hình kiểm:** `1320×2868` (iPhone 16 Pro Max, safe top `62 pt` / bottom `34 pt`), `1179×2556` (iPhone 16 / 15 Pro, safe top `59 pt` / bottom `34 pt`), và đối chứng `1080×1920`.
 - **Save:** đã sao lưu `blastRush.save.v2` trước mỗi lượt, chạy từ save mới trắng + save mẫu từng chặng, và khôi phục khớp byte (`saveSame = True` cả 4 lượt). **Console:** `0` lỗi / `0` exception / `0` warning trong `Assets/Scripts/`. **Shader:** `15/15` sạch.
-- **Ảnh bằng chứng:** `unity/mac-shots/u227/` (`01..06, 08..14`, `150–334 KB ≤ 1 MB`) + `unity/mac-shots/u223-u212-art/` (`01..07`, `305–353 KB`).
+- **Ảnh bằng chứng:** `unity/mac-shots/u227/` (`01..15`, `127–334 KB ≤ 1 MB`, gồm `07-L04-new-brick-clean.jpg` xác nhận `New: Brick` trống theo `U-77a` và `15-shop-coins-u198-after-1320.jpg` xác nhận `Shop` sau gộp `U-198` 7 gói xu) + `unity/mac-shots/u223-u212-art/` (`01..07`, `305–353 KB`).
 
 ---
 
@@ -26,7 +26,7 @@
 ### 2.1 Hành trình người chơi mới & biên lỗi kỹ thuật
 - **Mở app → Studio Splash → Home (`L01`) → Daily Gift → Settings → City Map → Shop → L01–L05 liền mạch:** chạy trơn, `0` màn hình đen/trống, `0` exception, `0` lỗi Console.
 - **Khởi động lại app giữa màn (`MidLevelRestart` trên `L19` sau khi đặt TNT):** đọc lại dữ liệu trên đĩa (`PlayerPrefs`) cho `coinsSame = True`, `ballSame = True` — không mất xu, không trừ booster oan hay nhân đôi phần thưởng.
-- **Hồi quy `L01–L05` P+B (sau toàn bộ bản sửa):** `5/5 WIN Đ1` (`L01 97.0 %`, `L02 100.0 %`, `L03 99.9 %`, `L04 99.7 %`, `L05 98.8 %`).
+- **Hồi quy `L01–L05` P+B (sau toàn bộ bản sửa & gộp `U-198`):** `5/5 WIN Đ1` (`L01 97.73 %`, `L02 99.94 %`, `L03 99.92 %`, `L04 100.00 %`, `L05 99.40 %`).
 
 ### 2.2 Bảng đo 18 màn mẫu (`1320×2868` & `1179×2556`, `Quality = 2`)
 
@@ -60,13 +60,13 @@
 
 | # | Mức | Màn hình | Ảnh sau sửa (`mac-shots/u227/`) | Thay đổi đã kiểm chứng |
 |---|---:|---|---|---|
-| G1 | **3** | Shop (`1320×2868`, `1179×2556`) | `02-shop-safe-after-1320.jpg`, `14-shop-after-1179.jpg` | `Screens.cs:1949`: kéo `listHost` sát mép trên `TabBar` (`bottom = 88`) và bỏ dải mờ trắng `#CEE9FF` 24 pt cắt ngang thẻ `"Bundles"`. |
+| G1 | **3** | Shop (`1320×2868`, `1179×2556`) | `02-shop-safe-after-1320.jpg`, `14-shop-after-1179.jpg`, `15-shop-coins-u198-after-1320.jpg` | `Screens.cs:1949`: kéo `listHost` sát mép trên `TabBar` (`bottom = 88`) và bỏ dải mờ trắng `#CEE9FF` 24 pt cắt ngang thẻ `"Bundles"`; tương thích sạch với `U-198` 7 gói xu (`$1.99..$99.99 Best Value`, nút mua `44 pt`). |
 | G2 | **3** | Home / Shop / Map (`TabBar`) | `01-home-safe-after-1320.jpg`, `02-shop-safe-after-1320.jpg` | `Screens.cs`: thêm `TabBarSafeFitter` kéo nền xanh đậm xuống hết đáy màn hình nhưng nâng icon + chữ `"Shop / Home / Map"` lên trên vùng Home Indicator `34 pt` (`barH = 118.4 pt`, `innerOffMinY = 30.4 pt`, `labelMinY_px = 142.3 px > 102 px` — **`PASS = True`**, `botZoneTxt = 0`). |
 | G3 | **2** | HUD Safety Net (`L19`/`L20`) | `11-L19-net-hud-after.jpg` | `Hud.cs:458, 513`: đổi chữ kỹ thuật `"Safety Net (-1) — Place TNT / Tap BLAST!"` → `"Net is up! Place TNT / Tap BLAST!"`, huy hiệu xanh ngọc `"-1"` → `"✓"`. |
 | G4 | **2** | HUD Booster Impact (`SMASH!` + `+%`) | `u223-u212-art/02-u223-L09-ball-impact.jpg`, `05-u223-L20-ball-net.jpg` | `Hud.cs:376, 667, 1211`: gắn `CanvasGroup` cho `boostCaptionT` để `"SMASH!"` / `"CLANG!"` / `"STRIKE!"` luôn giữ màu vàng sáng đồng nhất khi mờ dần (hết ngả ô-liu tối); gộp các `"+1%"` liên tiếp thành một số cộng dồn duy nhất (`activeBoostPopTotal`). |
 | G5 | **2** | Win `5/5` Chest (`L05`) | `08-L05-chest-opened-after.jpg` | `Overlays.cs:749, 1084, 1161`: sau khi rương mở xong, đổi nhãn `"Chest Ready! +100"` → `"Chest Opened! +100"` màu xanh lá tươi. |
 | G6 | **2** | OOPS / Lose / GetMore / CoinShortage | `12-oops-after-1320.jpg` | `Overlays.cs:1531, 2119, 2219, 2593, 2757` & `Screens.cs:1807, 1846, 2211, 2298, 2357`: nới vùng chạm `"Back to Home"`, `"Next Level ›"`, `"Not Now"`, nút đóng X & nút mua trong Shop lên **`≥ 44 pt`** (iOS HIG) và làm đậm chữ phụ (`#4A5B7A` / `#425474`). |
-| G7 | — | Thẻ `New: Brick` (`L04`) | *(giữ nguyên `U-77a`)* | `Overlays.cs:2283`: **giữ nguyên `return null;` theo chốt Khai `U-77a` (18/12)** — không thêm dòng gợi ý trên thẻ `New: Brick` để người chơi tự trải nghiệm (đã xác nhận sửa theo `test-20261223-1454.md`). |
+| G7 | — | Thẻ `New: Brick` (`L04`) | `07-L04-new-brick-clean.jpg` | `Overlays.cs:2283`: **giữ nguyên `return null;` theo chốt Khai `U-77a` (18/12)** — không thêm dòng gợi ý trên thẻ `New: Brick` (`hasHint=False`, chỉ hiện `"New: Brick"` + `"Got It"`, đã xác nhận sửa theo `test-20261223-1454.md`). |
 | G8 | **2** | PreLevel (`L14`) & đồng nhất tên ngắn | `10-L14-prelevel-after.jpg` | `Overlays.cs:2891`: dùng thống nhất `b.shortName` (`Ball / Net / Strike`) dưới các ô `80 pt` (`"Net · Lv.19"` thoáng mép, hết chạm viền pill). |
 | G9 | **1** | City Map / L01 Onboarding / HUD `BLAST!` | `05-map-ribbon-after-1320.jpg`, `11-L19-net-hud-after.jpg` | `Screens.cs:1712` dịch ribbon `"City Map"` sang trái tránh chạm ô xu; `Hud.cs:494` ẩn `"Tap to place TNT"` khi đang hiện spotlight `"tutor"` ở `L01`; `Hud.cs:589` giữ cố định chữ `"BLAST!"` ở cả hai trạng thái. |
 
