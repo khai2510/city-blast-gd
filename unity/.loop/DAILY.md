@@ -855,3 +855,6 @@
 2026-12-23 08:32 | gemini | cg-good-20261223-080416-27824-1930 | pass | chấm PASS (unity/.loop/reports/test-20261223-0809.md)
 2026-12-23 09:49 | gemini | - | note | quá hạn 75 phút, chấm phần đã commit
 2026-12-23 09:49 | gemini | - | idle | không có commit code
+2026-12-23 09:55 | claude |  | done | loop: nhật ký lượt gemini
+2026-12-23 10:31 | gemini | - | skip | Antigravity không nhận vé trong 35 phút (app tắt / máy ngủ / automation tắt?)
+2026-12-23 12:03 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-1202.md), trả về cg-pre-20261223-095032-27824-26342
