@@ -2710,3 +2710,18 @@
   8. Nhìn: vòm trắng các ô cửa khớp cụm (không chồng lên gạch), 4 nhà weak-tip đổ gọn; `python3 -I unity/tools/m6gate.py` exit 0.
 - Lưu ý Khai: L14 trong khoá L1–36 (cb-khai) → L14.json đè nhau khi Khai chép về; ghi NEEDS_REVIEW ở lượt build.
 - QUEUE chưa ghi (đang có commit chờ chấm); lượt build ghi U-207 = built.
+
+## 2026-12-23 PREP (161): U-212 L30 thêm toà bên (Khai 22/12 22h, ngoại lệ khoá L1–36)
+- Đầu lượt: STATE `commit_awaiting_verdict: cce747a6` (build U-223 + U-188) → KHÔNG gộp; wt không có commit nào ngoài ws-unity (không có U-207 để revert). Cây còn sửa dở chưa commit của một PREP U-188 trước (mũ L9 `hs 4 / hh 2.25 / bkH 0.03`, `build.js` b.bondK) — đã bị U-223 (Ball mới) thay → **không đưa vào**: cất thành `unity/tools/bench/u188-crown-bkH.patch` (chỉ levelgen; `git apply` rồi xuất lại L09 nếu Ball U-223 vẫn không phá mũ), cây trả về HEAD.
+- Việc: U-212 (U-211 là luật, phần rà L7–36 chờ U-210 parked; U-208 đã built nên U-212 làm được).
+- **Đổi (chỉ levelgen + L30.json + bench play.cs, không C# Assets):** thêm toà **P** = tiệm gạch nhỏ 2 tầng (`g7uBrickHouse` hx 2.25 hz 1.75 fh 4.5, mái gable, mái hiên sọc xanh mặt z+, tầng trệt tường thật — đúng U-211) ở web (−2.5, 15.0), trước mặt đá z+ của T2 (khe 0.75 m). Ở góc mở màn Unity (z ngược): P đứng **trước-trái** (lateral −12.4, Y +13) → đối xứng với Y, che chân T2 như Y che chân T1. Ngoài mọi vệt đổ (T1 +x, T2 −x; T2 đổ sai +z không tới B, cách 6 m); góc xa 17.3 m (< 17.7). `weak-tip`, pierTnt 2: 4 TNT mặt z+ đổ hẳn (2 TNT 16 %). Lời giải 14/30 TNT: đợt 1 = 4 T1 + 4 P, đợt 2 = 6 T2 (cũ 10).
+- Web: đứng yên 0 / 0 / drift 0.012; plan 25.3 → **92.0**; nhiễu 10 lượt TB **93.6** min 88.9 (cũ 93.5 / 88.4); T2 không đổ theo đợt 1 (10/10); 0 OOPS; check.js fails []; m6gate exit 0. 184 khối / 331 bond / 689 decor (cũ 161 / 287 / 623). P = 2.6 % khối lượng. Ảnh web (camera web dấu khác Unity: P nằm giữa) `unity/mac-shots/u212/web-L30-start-{before,after}.png`.
+- `unity/tools/bench/play.cs`: đợt L30 `[0..7] [8..13]` (cũ `[0..3] [4..9]`).
+### Kế hoạch kiểm (lượt build)
+1. refresh_unity(force) + restart Play (cache JSON). Console 0 lỗi.
+2. Ảnh L30 trước/sau góc Plan mở màn (Phone 1080×1920 + 1320×2868); "trước" = `mac-shots/u43-L28-L30/L30-after-plan.png`. Nhìn: P trước-trái, cân với Y, không che hết thùng đỏ/cột x+ T1. Khung: mọi khối tính điểm (cả P) trong x 0.05–0.95, y 0.10–0.90. Nếu P lệch xấu (quá gần camera, che cả đáy T2): dời z 15 → 14.5 hoặc x −2.5 → −3.5 rồi xuất lại.
+3. Đứng yên 10 s 0 rơi (P cách đá 0.75 m).
+4. `play.cs` `30:S` 3 lượt: thắng ≥ 85 ở đợt 2, P đổ ở đợt 1, mảnh P không vào hộp B (không OOPS). Nếu 4 TNT không đổ P trên PhysX: ghi số, thử pierTnt 2 → 1.5.
+5. Chơi mù 10 lượt 3 vai (TESTER.md, đổi kết cấu): dải Boss 6–8/10, người giỏi thắng nhiều nhất. Lệch khó: thêm TNT 30 → 32 (không bớt bom).
+6. `python3 -I unity/tools/m6gate.py` exit 0. Ghi NEEDS_REVIEW: L30.json trong khoá L1–36 (cb-khai) đổi theo U-212.
+- Handoff Gemini: L30 có toà mới P (gạch mặc định K4 + mái hiên xanh); `CityBackdrop.cs` `isLiftBridge` có thể cần skin P cùng kiểu Y.
