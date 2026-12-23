@@ -1447,6 +1447,10 @@ namespace CityBlast
         {
             if (m.keep) { UI.Toast("Protected! Hands off."); Services.Haptics.Play("protected_tap"); if (armed == "wreck") RetRefuse(screen, false); return; }
             float s = Mathf.Clamp(L.tnt / 8f, 0.4f, 1f);
+            // U-223 (FAIL test-20261223-1240): an armed Net goes up on a Ball swing / Sky Strike as on a BLAST (it was raised only
+            // in Blast(), so the dome showed but did not guard). A dome already up (an earlier BLAST, or the Ball's first swing)
+            // stays: only an armed Net replaces it, as Blast() does.
+            if ((armed == "wreck" || armed == "sky") && netOn) { NetDown(); NetUp(); }
             if (armed == "wreck")
             {
                 if (ballSwings == 2) Spend("wreck");
