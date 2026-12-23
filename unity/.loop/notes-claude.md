@@ -2884,3 +2884,8 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261223-164111-27824-4306` (đã gộp ở PREP 172). Không có tag mới, wt không có commit ngoài ws-unity.
 - QUEUE trên ws-unity không đổi so với PREP 173 (chỉ dòng U-216 built 17:0x, đã ghi). Việc Claude ready còn lại đều cần Unity, đang chờ việc trước, chờ Khai (NEEDS_REVIEW U-216), hoặc là khung mới (U-217/U-218, M7 đóng băng tính năng). → Dừng PREP.
 - Lượt build kế: như PREP 173 (U-227 theo handoff Gemini nếu còn chờ; U-216 phần (2) chỉ khi Khai đã trả lời NEEDS_REVIEW).
+
+## 2026-12-23 PREP (175): không có tag mới, không có việc làm được ngoài Unity
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261223-164111-27824-4306` (`git merge` → Already up to date). wt không có commit ngoài ws-unity.
+- QUEUE/handoff trên ws-unity không đổi so với PREP 174 (U-216 built 17:0x bảng T, chỉ đo; NEEDS_REVIEW chờ Khai). → Dừng PREP.
+- Lượt build kế: như PREP 173–174.
