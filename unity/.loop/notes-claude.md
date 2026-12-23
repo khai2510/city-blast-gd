@@ -2725,3 +2725,16 @@
 5. Chơi mù 10 lượt 3 vai (TESTER.md, đổi kết cấu): dải Boss 6–8/10, người giỏi thắng nhiều nhất. Lệch khó: thêm TNT 30 → 32 (không bớt bom).
 6. `python3 -I unity/tools/m6gate.py` exit 0. Ghi NEEDS_REVIEW: L30.json trong khoá L1–36 (cb-khai) đổi theo U-212.
 - Handoff Gemini: L30 có toà mới P (gạch mặc định K4 + mái hiên xanh); `CityBackdrop.cs` `isLiftBridge` có thể cần skin P cùng kiểu Y.
+
+## 2026-12-23 PREP (162): U-223 sửa sau FAIL `test-20261223-1240` (Net không bật khi vung Ball)
+- Đầu lượt: STATE `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261223-080416-27824-1930` đã trong wt (merge: already up to date). Report FAIL mới nhất là U-223 (U-188 L9 hai nửa ĐẠT trong cùng report) → sửa U-223 trước.
+- ws-unity bị trả về `cg-pre-20261223-122235`, nên U-223 (`64a42d4e`) không còn ở đâu: áp lại vào wt bằng `git show 64a42d4e | git apply` → `f7c781f8` (y hệt). U-188 `c82082c9` vẫn trong wt (đã đạt).
+- **Sửa (`d2770bc8`, Game.cs `UseBoosterAt`):** `if ((armed == "wreck" || armed == "sky") && netOn) { NetDown(); NetUp(); }` trước khi chạy Ball/Sky. Giống `Blast()`: Net đã bật thì bị tiêu 1 và dựng vòm (`sim.SetKeepShield(true)`) ngay cú Ball/Strike; vòm đang có (BLAST trước, hay cú Ball 1 → cú 2) giữ nguyên, chỉ hạ ở BLAST sau (như cũ). Ball + Net chọn sẵn ở PreLevel (`PrePaid` đặt `netOn`) cũng chạy qua đây.
+- Không đổi: lực/hướng Ball (`BallDrive`), lõi `g7uPtCore` 1040 HP > `BallDmg` 650 (L28 nhắm giữa `P` 0 % — đó là việc U-224/U-225 theo vật liệu, không làm ở đây).
+### Kế hoạch kiểm (lượt build)
+1. Compile + Console 0 lỗi/warning.
+2. Đúng kịch bản FAIL: `L20_W2_NET` (bật chip Net, Ball 2 cú `(0.52,0.52);(0.52,0.44)`) và `L28_Pup_NET` (`(0.50,0.72);(0.50,0.64)`): kỳ vọng `sim.KeepShield == true` ngay sau cú 1, `keepHit` 0 %, không OOPS; chip Net tụt 1 (đúng 1 lần cho cả 2 cú). Thêm: Net + Sky Strike trên L20 → vòm lên, 0 OOPS.
+3. Net chọn sẵn ở PreLevel (Hard/Boss: L28) + Ball → cùng kết quả, `paid["net"]` tiêu đúng 1.
+4. Không Net: ghi lại `L20_W2_noNet`, `L20_ctr_noNet`, `L28_Pup_noNet` (đợt trước OOPS 77–91 %: bóng không chạm nhà xanh, tháp đổ về nó). Coi là hệ quả kết cấu (L20 ftip: "Drop both towers back onto the red hall") như TNT đặt sai mặt — chỉ ghi số. Nếu Lead/Gemini đòi 0 OOPS cả khi không Net: thử `BallDrive` 4500 → 6500 (đẩy mạnh hơn theo `camF` = về phía sau) rồi đo lại 3 kịch bản; không đổi cơ chế khác.
+5. Hồi quy U-223 như report trước (L9 SC0/SC1/SC2, L14 dome) + U-188 L9 (đã đạt, không chơi mù lại: không đổi level). `python3 -I unity/tools/m6gate.py` exit 0.
+- Handoff Gemini: U-223 cơ chế + Net; sau PASS là phần art bóng to (report §5).
