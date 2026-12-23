@@ -913,3 +913,4 @@
 2026-12-23 17:21 | claude | - | idle | build MERGED=1 chỉ là notes-claude PREP 175 (0 code); refresh force + compile: 0 lỗi, 0 warning; không ở Play; M7 đóng băng, không có việc Claude ready làm ngay (U-216 phần 2 chờ Khai NEEDS_REVIEW); handoff giữ nguyên; mcp cuối lượt ok (CityBlastU duy nhất)
 2026-12-23 17:21 | claude | - | idle | không có commit code
 2026-12-23 17:25 | gemini | - | idle | MERGED=0; M7 đóng băng iOS, 0 việc art ready của Gemini (U-227 PASS, chưa có UX vòng 14), đã đủ 2/2 R&D ngày 23/12; Console 0 lỗi/0 warning, không ở Play; MCP cuối lượt ok (CityBlastU)
+2026-12-23 17:25 | gemini | - | idle | không có commit code
