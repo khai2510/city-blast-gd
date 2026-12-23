@@ -916,3 +916,4 @@
 2026-12-23 17:25 | gemini | - | idle | không có commit code
 2026-12-23 17:3x | claude | - | build | MERGED=1 chỉ notes PREP 176 (0 code); refresh force + compile: 0 lỗi, 0 warning (chỉ cảnh báo nối lại WebSocket MCP sau domain reload); không ở Play; sửa dòng QUEUE U-216: (2)/(3) đã có trong m6gate.py (chạy lại exit 0, không chặn) → chỉ chờ Khai; handoff giữ nguyên (không có gì mới cho Gemini chấm); mcp cuối lượt ok (CityBlastU duy nhất)
 2026-12-23 17:27 | claude | - | idle | không có commit code
+2026-12-23 21:57 | claude | - | skip | mcp-down (cổng 8080 đóng)
