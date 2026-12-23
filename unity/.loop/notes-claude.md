@@ -2889,3 +2889,8 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261223-164111-27824-4306` (`git merge` → Already up to date). wt không có commit ngoài ws-unity.
 - QUEUE/handoff trên ws-unity không đổi so với PREP 174 (U-216 built 17:0x bảng T, chỉ đo; NEEDS_REVIEW chờ Khai). → Dừng PREP.
 - Lượt build kế: như PREP 173–174.
+
+## 2026-12-23 PREP (176): không có tag mới; U-216 phần (2)/(3) thật ra đã có (m6gate.py)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261223-164111-27824-4306` (đã có trong wt). ws-unity từ PREP 175 chỉ thêm nhật ký lượt (idle). wt không có commit ngoài ws-unity.
+- Dòng QUEUE U-216 ghi "phần (2) màn/(3) chữ chưa làm" là **cũ**: `unity/tools/m6gate.py` đã làm cả hai (cột trần U-211 + cửa sổ 5 màn, rời/treo, lệch bố cục; toast/ftip > 6 từ) và tester chạy nó từ `test-20261223-0236`. Chạy lại ở PREP: exit 0, chặn: không có. Hiện trạng L1–36 (không chặn vì khoá): cửa sổ cột trần vi phạm L21–29 + L32 (toà chính trên 4–8 chân trần ở L21/22/23/25/26/27/28/29/32); lệch > 0.7 ở L1 (0.73), L24 (0.75); 33 ftip > 6 từ; 5 toast > 6 từ (Screens.cs:2258, Store.cs:171/190/197/279).
+- → Lượt build kế: cập nhật dòng QUEUE U-216 thành "(1) bảng S/T xong, (2)/(3) = m6gate.py đã chạy trong test; chỉ còn chờ Khai (NEEDS_REVIEW U-210, U-213 chuẩn chữ)"; dán bảng m6gate L1–36 vào report nếu Lead cần. Không có code mới để compile.
