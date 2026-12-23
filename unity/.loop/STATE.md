@@ -3,7 +3,7 @@
 - commit_awaiting_verdict: none   
 - last_verdict: FAIL   
 - last_good_tag: cg-good-20261223-080416-27824-1930   
-- consecutive_fails: 0   
+- consecutive_fails: 1   
 - reset_to: none   # Khai ghi tag cg-good-* để quay ws-unity về đó
 - awaiting_author: none   
 - awaiting_pre: none   
