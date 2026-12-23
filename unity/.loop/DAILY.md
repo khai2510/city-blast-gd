@@ -885,3 +885,4 @@
 2026-12-23 15:35 | claude | U-228 | done | build MERGED=5: U-228 kiểm Release (iap OK 370, ảnh u228) + U-157(1) đo rescue 19/35; 0 sửa code; MCP ok
 2026-12-23 15:35 | claude |  | done | loop: handoff U-228 + U-157(1) build (MERGED=5)
 2026-12-23 15:50 | gemini | cg-good-20261223-153544-27824-15781 | pass | chấm PASS (unity/.loop/reports/test-20261223-1539.md)
+2026-12-23 15:54 | claude | U-228 | done | build MERGED=3: U-228(6) C4/C7/C8 kiểm OK (ảnh u228-6), 0 sửa code; MCP ok
