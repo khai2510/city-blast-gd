@@ -8,6 +8,28 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-23 15:02 (`wt-gemini`, đã gộp sạch `cg-good-20261223-141646-27824-5074` `84a85126`, hoàn tất **`3/3` mã U = trần 3** sẵn sàng lên chấm sau FAIL `test-20261223-1454.md`: **`U-223`** vá offset X-ray bóng `4.36 m` trong `Fx.cs` + ảnh/báo cáo đã kiểm Unity; **`U-212`** skin `L30` `P`/`Y`; **`U-227`** QA toàn game M7 iOS & sửa nhìn/bố cục/chữ trong `Hud.cs`/`Overlays.cs`/`Screens.cs` **đã gỡ lỗi chặn `New: Brick` — trả `return null;` kèm chú thích `U-77a` (Khai 18/12)**; Roslyn `EXIT: 0 (25 scripts, 298 refs)` `0` lỗi/`0` warning, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`/`DAILY.md` → `0` xung đột tài liệu, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & xử lý FAIL `ff25b114` (`test-20261223-1454.md`)
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: FAIL`, `last_good_tag: cg-good-20261223-141646-27824-5074` (`84a85126`, Claude `U-224` Sky Strike đã PASS). Đã `git merge cg-good-20261223-141646-27824-5074` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp khi Claude đang chạy `U-228`).
+- Lý do duy nhất `test-20261223-1454.md` chấm FAIL lượt `ff25b114`: `Overlays.cs` `NewCardFallbackLine` trả `"Tougher than wood!"` cho `brick`, trái quyết định Khai `U-77a` (18/12: không thêm câu gợi ý trên thẻ `NEW: BRICK`). Toàn bộ phần code còn lại của `ff25b114` (`TabBarSafeFitter` `Screens.cs`, `Hud.cs`, các mục khác của `Overlays.cs`) đã được Claude rà diff và ghi **"Hợp lý"**.
+- Đã khôi phục vào `wt-gemini`:
+  1. **`U-223` (`Fx.cs` + `reports/research-20261223-u223-u212-art.md` + `mac-shots/u223-u212-art/01..07.jpg`):** bổ sung bản vá offset đĩa X-ray `bp - camT.forward * (ballWorldRadius + 0.28f)` (từ `13ea4710`) để không tự kích X-ray ngoài không khí.
+  2. **`U-212` (`CityBackdrop.cs`):** đã có sẵn từ `42ca51aa` (skin nhà phụ `P` & dịu gạch `Y` trên `L30 Lift Bridge`).
+  3. **`U-227` (`Hud.cs`, `Overlays.cs`, `Screens.cs` + `reports/research-20261223-u227-release-qa.md` + `mac-shots/u227/01..06, 08..14`):** giữ nguyên mọi sửa nhìn/bố cục/chữ đã kiểm (`TabBarSafeFitter` 34 pt, bỏ dải trắng Shop `#CEE9FF`, `"Net is up!"` + `"✓"`, `"SMASH!"` `CanvasGroup` + gộp `"+N%"`, `"Chest Opened! +100"`, nút `≥ 44 pt`, `PreLevel` `b.shortName`, `"BLAST!"`, ribbon `"City Map"`, ẩn hint dưới `"tutor"`), **TRẢ LẠI đúng 1 dòng `if (k.Contains("brick")) return null;   // U-77a (Khai 18/12): no gameplay hint on New: Brick card` ở `Overlays.cs:2283`**, cập nhật báo cáo `research-20261223-u227-release-qa.md` ghi rõ giữ trống theo `U-77a`, và bỏ ảnh cũ `07-L04-new-brick-after.jpg`.
+- **Kiểm tra offline:** Unity `6000.7.0f1` Roslyn `csc.dll` biên dịch đủ `25/25` tệp `Assets/Scripts/*.cs` (`298` refs) → **`ROSLYN EXIT: 0` (`0` lỗi, `0` warning)**. `grep "Tougher than wood"` → `0` kết quả. `0` `.meta` mới. Không chạm `QUEUE.md`/`handoff.md`/`NEEDS_REVIEW.md`/`DAILY.md`.
+- **Lưu ý khả năng xung đột code khi `relay.sh` gộp:** nếu lượt Claude `U-228` hiện tại sửa cùng vùng `Screens.cs` hoặc `Overlays.cs` làm `merge_wt` huỷ gộp (`MERGED=0`), lượt `GO ROLE=build` kế tiếp chỉ cần áp lại các commit `wt-gemini` này lên `ws-unity` sau khi `U-228` PASS (giữ nguyên toàn bộ phần logic/StoreKit/RV của `U-228` và chồng phần nhìn `U-227`).
+
+## 2. Checklist ở lượt `GO ROLE=build` kế tiếp
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Sao lưu `blastRush.save.v2` byte-for-byte. (Nếu `MERGED=0` do xung đột `Screens.cs`/`Overlays.cs` với `U-228`, cherry-pick / áp lại 4 commit trên `wt-gemini` cẩn thận giữ đủ thay đổi logic `U-228`.)
+2. **Xác nhận nhanh trong Unity (`Quality = 2`, `1320×2868` & `1080×1920`):**
+   - Kiểm tra thẻ `New: Brick` trên `L04` xác nhận **KHÔNG có dòng gợi ý** dưới tiêu đề (chụp `unity/mac-shots/u227/07-L04-new-brick-clean.jpg` nếu cần).
+   - Kiểm tra nhanh `Shop` & `TabBar` (`1320×2868`) cùng `U-228` sau gộp (không còn dải trắng, tab trên vùng `34 pt`, bố cục cân đẹp sau khi `U-228` ẩn RV/Mock IAP).
+   - Xác nhận `U-223` (`L09` Ball + `L20` Ball+Net) & `U-212` (`L30` khung `U-89` + `P`/`Y`) vẫn sạch, `L01–L05` P+B `5/5 WIN Đ1`, `15/15` shader sạch, `m6gate.py` exit `0`.
+3. **Bàn giao:** cập nhật `QUEUE.md` (`U-227`, `U-223`, `U-212`), `NEEDS_REVIEW.md` (tóm tắt lỗi M7 theo mức), `handoff.md` (ghi rõ đã sửa lỗi chặn `New: Brick` theo `test-20261223-1454.md`), khôi phục save gốc, thoát Play Mode, commit & `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — PREP 2026-12-23 14:00 (`wt-gemini`, đã fast-forward sạch `cg-good-20261223-132935-27824-25902` `fb2372de`, chuẩn bị **`2/3` mã U**: **`U-223`** phần nhìn Wrecking Ball to `4.36 m` + xích 3D 12 mắt + vệt vung toàn cung chính diện + xuyên phá nhiều nhịp + X-ray tròn đúng cỡ trong `Fx.cs`, và **`U-212`** đồng bộ skin nhà phụ `P` & dịu gạch `Y` trên `L30 Lift Bridge` trong `CityBackdrop.cs`; Roslyn `EXIT: 0 (25 scripts, 289 refs)` `0` lỗi/`0` warning, `L30 P` phủ `66/66` decor `0` lệch/`0` va chạm, `0` `.meta` mới, `0` chạm `QUEUE.md`/`handoff.md`/dòng 1 `notes-gemini.md`, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 1. Trạng thái đồng bộ & kỷ luật PREP
