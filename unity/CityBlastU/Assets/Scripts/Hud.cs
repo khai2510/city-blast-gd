@@ -407,7 +407,7 @@ namespace CityBlast
             {
                 if (notch == null || halo == null) return;
                 float s = Mathf.Sin(x * Mathf.PI);
-                notch.localScale = Vector3.one * (1f + 0.22f * s);
+                notch.localScale = Vector3.one * (1f + 0.12f * s);
                 halo.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.75f, 1.55f, s);
                 halo.color = new Color(0.45f, 1f, 0.62f, 0.72f * s);
             });
