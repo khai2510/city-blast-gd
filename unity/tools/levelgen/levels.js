@@ -1167,5 +1167,3 @@ const U41 = {
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 41: U41 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
-// U-207 (23/12 PREP 160): slot 14 = L14 v5 (levels-v3.js: v4 + side clusters 4 x 4, the four houses weak-tip); way back: VARIANT=L14v4 / L14v3.
-module.exports[14] = require('./levels-v3.js').U14v5;
