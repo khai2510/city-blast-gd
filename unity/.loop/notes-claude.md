@@ -2869,3 +2869,8 @@
 - Đầu lượt: STATE `commit_awaiting_verdict: 8fdc4136` (build U-228 vòng 13 + U-227 Gemini) → KHÔNG gộp ws-unity; gộp `cg-good-20261223-162712-27824-9489` sạch → `955c2e83`. wt không còn commit ngoài ws-unity.
 - QUEUE từ PREP 170 chỉ đổi dòng U-227/U-228 (awaiting test). Rà lại việc Claude như PREP 170: không có việc ready làm được không cần Unity; M7 đóng băng tính năng (U-217/U-218 là khung mới, để sau phát hành). → Dừng PREP.
 - Lượt build kế: kiểm U-227 theo handoff §3 (Goal 85 %, chữ khen theo %, nút xu xanh dương, Piggy "Min 1,500", bench iap), rồi U-216 bảng T L1–36 nếu còn giờ.
+
+## 2026-12-23 PREP (172): không có việc mới làm được ngoài Unity
+- Đầu lượt: STATE `commit_awaiting_verdict: none` → gộp `cg-good-20261223-164111-27824-4306` sạch (U-228 vòng 13 PASS, `test-20261223-1645`) → `6dede2c7`. wt không còn commit ngoài ws-unity.
+- QUEUE từ PREP 171 chỉ đổi dòng U-228 (awaiting test, build 16:4x). Rà lại việc Claude như PREP 170/171: không có việc ready làm được mà không cần Unity; M7 đang đóng băng tính năng. → Dừng PREP.
+- Lượt build kế: kiểm U-227 theo handoff của Gemini nếu còn chờ, rồi U-216 bảng T L1–36 nếu còn giờ.
