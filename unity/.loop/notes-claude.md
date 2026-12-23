@@ -2847,3 +2847,13 @@
 3. C8: save level 7 (chưa Ball): Play L8 Hard → vào thẳng màn, không PreLevel. Save level 9+ (Ball mở): L14/L20 → PreLevel như cũ (lần đầu, và từ lần 3 sau 2 thua).
 4. C7: save `level = 39` (build 39 màn): Home nút "More Soon" vừa nút (1320×2868 + 1080×1920), Map CTA "More Soon" không tràn (ContentSizeFitter, nút 246), bấm → Map + toast. Pill "Area 4 · 9/10" (U-225).
 5. Bench iap chạy lại → OK (không đụng Store).
+
+## 2026-12-23 PREP (169): U-228 UX vòng 13 — TNT chưa nổ (L14) + Continue thiếu xu — `f5327223`, chưa compile
+- Đầu lượt: STATE `commit_awaiting_verdict: bc772093` (U-228(6)) → KHÔNG gộp ws-unity; gộp `cg-good-20261223-153544-27824-15781` sạch. Mục mới U-228 từ `36ec9bca` (UX vòng 13, chỉ có ở ws-unity, đọc bằng git show).
+- **TNT chưa nổ khi BLAST xám (`uxtour/09-exploding.jpg`, L14):** đọc code, KHÔNG có đường bỏ sót. `Blast` đưa mọi TNT chưa nổ vào một `Volley`; `Volley.Step` bắn mỗi quả đúng 1 lần (`done[]`, `left`), tự hẹn lại qua `sim.Later` tới khi `left == 0`. Win/Lose chỉ gọi từ `WaveEnd` / `PlanLive`, cả hai chặn khi `Volleying`; `HideOrphanCharges` chỉ ẩn ở Done (sau loạt). L14 có 20 TNT → Volley A: 0.12, 0.12 rồi ×0.72 tới sàn 0.045 ≈ 1.1 s cả loạt; ảnh chụp 0.55 s sau Boom (uxtour.cs:65) nên ~12 quả còn chờ lượt = đúng nhịp U-126. Không sửa game.
+- **Continue thiếu xu (`uxtour/15-continue-pack.jpg`):** bước 1 khi không đủ 900 xu, không quảng cáo, chỉ có gói → ô cứu trống 24 pt, thoát chỉ bằng X đỏ. Đổi (`Overlays.Lose`, nhánh `else` của `refreshRescueSlot`): ô 44 pt có nút chữ "No Thanks" (kiểu "Not Now" của Get More, 200×44, nền trong suốt) làm đúng việc của X (bước 2 Try Again, `onDecline`). Bản Release (không gói bán được) vẫn tự sang bước 2 như `2d0cbfbe`.
+### Kế hoạch kiểm (lượt build)
+1. Compile 0 lỗi (C# 6; `noBtn` dùng biến cục bộ `inStep2/step2PlayOn/lastWalletCoins/onDecline/refreshRescueSlot` có sẵn trong `Lose`).
+2. Bench `unity/tools/bench/tntleft.cs` (execute_code, Play): L14 save có 20 TNT, đặt hết (như uxtour `place(99, true)`), `Blast` → gọi lúc 0.5 s: `volley True waiting > 0 | in volley (normal)`; gọi lại khi phase Settle/Plan/Done: `left after volley 0 OK` (unfired 0). Lặp 1 lần L20 (TNT + Ball cướp khối có TNT: `LostCharges`).
+3. Thua L12 với 0 xu ở Sandbox (gói cứu bán được): bước 1 có gói dưới thẻ + "No Thanks" giữa thẻ (không chồng lên gói, không tràn) ở 1320×2868 và 1080×1920; bấm → bước 2 Try Again, 1 tiếng tap. 900 xu: vẫn nút Play On như cũ (không có No Thanks). Chụp `mac-shots/u228-13/`.
+4. Bench iap chạy lại → OK (không đụng Store). Không chơi L1–5.
