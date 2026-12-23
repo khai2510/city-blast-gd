@@ -747,12 +747,20 @@ namespace CityBlast
                 if (homeBg != null) homeBg.gameObject.SetActive(vis);
             };
 
+            // U-227: Update label once the 5/5 chest has opened so Win never reads "Chest Ready! +100" after coins already arrived
+            Action markChestOpened = () =>
+            {
+                if (cLblLeft == null || !chestOpen || chestReplay) return;
+                cLblLeft.text = "Chest Opened! +" + Economy.ChestCoins;
+                cLblLeft.color = C.Hex("#7DFF8E");
+            };
+
             UI.Run(WinSequenceRoutine(
                 r, dim, targetDimA, backFxLayer, heroHeader, headerCg, letterRts, tierScale, headerSlamY, headerRestY,
                 p2Cg, coinStage, card.rectTransform, coinHero.rectTransform, claimWrap, (RectTransform)nextBtn.transform,
                 cn, () => claimed2x ? totalCoins * 2 : totalCoins, totalCoins, walletRt, addShownWallet,
                 chestOpen, chestPay, chestView, chestReplay || chestTo < 1 ? null : notchImgs[chestTo - 1].rectTransform, setChest,
-                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, starRts, celebStars));
+                isHard, isBoss, () => skipAnim, streakChestCoins, streakChestRt, setWinBackdropVisible, starRts, celebStars, markChestOpened));
             return r;
         }
 
@@ -1001,7 +1009,7 @@ namespace CityBlast
             RectTransform newNotch, Action<bool> setChest,
             bool isHard, bool isBoss, Func<bool> isSkip,
             int streakChestCoins = 0, RectTransform streakChestRt = null, Action<bool> setWinBackdropVisible = null,
-            RectTransform[] starRts = null, int celebStars = 0)
+            RectTransform[] starRts = null, int celebStars = 0, Action markChestOpened = null)
         {
             // Phase 1 (<= 0.78 s, skippable on tap): Tight per-letter "CLEARED!" slam (controlled overshoot, ! never 2x) -> glide up!
             if (headerRt != null && headerCg != null && !Save.D.rm && (isSkip == null || !isSkip()))
@@ -1081,6 +1089,7 @@ namespace CityBlast
                 if (cn != null) cn.text = "+" + (getDisplayedTotal != null ? getDisplayedTotal() : totalCoins);
                 addShownWallet?.Invoke(totalCoins + chestPay + streakChestCoins);
                 if (setChest != null) setChest(true);
+                if (chestOpen && chestPay > 0) markChestOpened?.Invoke();
                 yield break;
             }
 
@@ -1158,6 +1167,7 @@ namespace CityBlast
                 yield return new WaitForSecondsRealtime(0.18f);
                 if (r == null) yield break;
                 yield return ChestOpenCeremonyRoutine(r, chestView, chestPay, walletRt, addShownWallet, setWinBackdropVisible);
+                markChestOpened?.Invoke();
             }
             if (streakChestCoins > 0)
             {
@@ -1529,7 +1539,7 @@ namespace CityBlast
             var closeXBg = UI.Img("loseClose", card.transform, "ui-btn-close-red");
             closeXBg.type = UnityEngine.UI.Image.Type.Simple; closeXBg.preserveAspect = true;
             closeXBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeXBg.rectTransform, new Vector2(1f, 1f), new Vector2(8f, 8f), new Vector2(40f, 40f), new Vector2(1f, 1f));
+            UI.Place(closeXBg.rectTransform, new Vector2(1f, 1f), new Vector2(8f, 8f), new Vector2(44f, 44f), new Vector2(1f, 1f));
             var closeXBtn = closeXBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeXBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             var closeXIc = UI.Img("x", closeXBg.transform, "ui-ic-white-x");
@@ -2115,27 +2125,27 @@ namespace CityBlast
             UI.Place((RectTransform)retry.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(292, 56));
             UISheenSweep.Attach(retry.transform, 5f, 38f, 170f);
 
-            // U-139 Option B: Clean "Back to Home" text link (+ optional "Skip" for beaten levels) with generous tap height
+            // U-139 Option B / U-227: Clean "Back to Home" text link (+ optional "Next Level ›") with >= 44pt iOS tap height & readable contrast
             var footRow = UI.Node("footLinks", step2Group);
-            footRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+            footRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
             var fHlg = footRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            fHlg.spacing = 24f; fHlg.childAlignment = TextAnchor.MiddleCenter;
+            fHlg.spacing = 20f; fHlg.childAlignment = TextAnchor.MiddleCenter;
             fHlg.childControlWidth = false; fHlg.childControlHeight = false;
             fHlg.childForceExpandWidth = false; fHlg.childForceExpandHeight = false;
 
             var bh = UI.Btn("backHome", footRow, null, null, 0, () => { AudioMan.I.Sfx("tap", 0.5f); onHome?.Invoke(); });
             ((UnityEngine.UI.Image)bh.targetGraphic).color = new Color(0, 0, 0, 0);
-            ((RectTransform)bh.transform).sizeDelta = new Vector2(128f, 32f);
-            var bht = UI.Txt("t", bh.transform, "Back to Home", 13, C.Hex("#74849E"), true, TextAnchor.MiddleCenter);
+            ((RectTransform)bh.transform).sizeDelta = new Vector2(148f, 44f);
+            var bht = UI.Txt("t", bh.transform, "Back to Home", 14, C.Hex("#4A5B7A"), true, TextAnchor.MiddleCenter);
             bht.font = UI.bodyBold; UI.Stretch(bht.rectTransform);
 
             if (replayBeaten)
             {
-                // U-195: Clear action label "Next Level ›" (preserves "skip" object name & replayBeaten/onSkip rule)
+                // U-195 / U-227: Clear action label "Next Level ›" with >= 44pt iOS tap height
                 var sk = UI.Btn("skip", footRow, null, null, 0, onSkip);
                 ((UnityEngine.UI.Image)sk.targetGraphic).color = new Color(0, 0, 0, 0);
-                ((RectTransform)sk.transform).sizeDelta = new Vector2(106f, 32f);
-                var st = UI.Txt("t", sk.transform, "Next Level ›", 13, C.Hex("#74849E"), true, TextAnchor.MiddleCenter); st.font = UI.bodyBold;
+                ((RectTransform)sk.transform).sizeDelta = new Vector2(130f, 44f);
+                var st = UI.Txt("t", sk.transform, "Next Level ›", 14, C.Hex("#4A5B7A"), true, TextAnchor.MiddleCenter); st.font = UI.bodyBold;
                 UI.Stretch(st.rectTransform);
             }
 
@@ -2217,7 +2227,7 @@ namespace CityBlast
             var closeBg = UI.Img("closeX", p.transform, "ui-btn-close-red");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(42, 42), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); onResume?.Invoke(); });
@@ -2591,8 +2601,8 @@ namespace CityBlast
 
             var close = UI.Btn("close", card.transform, null, null, 0, () => UnityEngine.Object.Destroy(r.gameObject));
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
-            close.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
-            var ct2 = UI.Txt("t", close.transform, "Not Now", 15, C.Hex("#526485"), true); ct2.font = UI.bodyBold; UI.Stretch(ct2.rectTransform);
+            close.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+            var ct2 = UI.Txt("t", close.transform, "Not Now", 15, C.Hex("#425474"), true); ct2.font = UI.bodyBold; UI.Stretch(ct2.rectTransform);
         }
 
         // ---------------------------------------------------------------- U-145: Coin Shortage modal ("Need N more coins" -> smallest coin pack + claimable Daily Gift -> return to item)
@@ -2755,8 +2765,8 @@ namespace CityBlast
 
             var close = UI.Btn("close", card.transform, null, null, 0, () => { AudioMan.I.Sfx("tap", 0.5f); UnityEngine.Object.Destroy(r.gameObject); });
             ((UnityEngine.UI.Image)close.targetGraphic).color = new Color(0, 0, 0, 0);
-            close.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
-            var ct3 = UI.Txt("t", close.transform, "Not Now", 15, C.Hex("#526485"), true); ct3.font = UI.bodyBold; UI.Stretch(ct3.rectTransform);
+            close.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+            var ct3 = UI.Txt("t", close.transform, "Not Now", 15, C.Hex("#425474"), true); ct3.font = UI.bodyBold; UI.Stretch(ct3.rectTransform);
 
             if (!Save.D.rm)
                 UI.Run(UI.Tween(Motion.PopIn, x => { if (card != null) card.transform.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, Motion.OutBack(x)); }));
@@ -2888,8 +2898,8 @@ namespace CityBlast
                     }, bgSp);
                     UI.Place((RectTransform)tile.transform, new Vector2(0.5f, 1f), new Vector2((i - 1) * 96f, tileY), new Vector2(80, 80), new Vector2(0.5f, 0.5f));
                     var bg = tile.targetGraphic as UnityEngine.UI.Image;
-                    // U-136(7) / U-202: Consistent booster label under every PreLevel tile (Ball / Safety Net / Strike)
-                    string shortNm = k == "wreck" ? "Ball" : k == "net" ? "Safety Net" : k == "sky" ? "Strike" : k;
+                    // U-136(7) / U-227: Consistent short booster label under every PreLevel tile (Ball / Net / Strike) so locked pills never crowd edges
+                    string shortNm = !string.IsNullOrEmpty(b.shortName) ? b.shortName : (k == "wreck" ? "Ball" : k == "net" ? "Net" : k == "sky" ? "Strike" : k);
                     if (lck)
                     {
                         if (bg != null) bg.color = new Color(0.84f, 0.87f, 0.94f, 0.92f);
@@ -2904,9 +2914,9 @@ namespace CityBlast
                         UI.FitSlice(lvPill);
                         var lv = UI.Txt("lv", lvPill.transform, shortNm.Replace(" ", "\u00A0") + "\u00A0·\u00A0Lv." + b.unlockAt, 11, C.Hex("#3A4A68"), true, TextAnchor.MiddleCenter);
                         lv.font = UI.bodyBold;
-                        lv.resizeTextForBestFit = true; lv.resizeTextMinSize = 7; lv.resizeTextMaxSize = 11;
+                        lv.resizeTextForBestFit = true; lv.resizeTextMinSize = 8; lv.resizeTextMaxSize = 11;
                         lv.verticalOverflow = VerticalWrapMode.Truncate;
-                        UI.Stretch(lv.rectTransform, 4f, 1f, 4f, 1f);
+                        UI.Stretch(lv.rectTransform, 6f, 1f, 6f, 1f);
                         continue;
                     }
                     // U-181(3): Unselected drops ambiguous empty ring & shows "TAP TO USE" under name; selected wraps entire tile in green border + large green checkmark

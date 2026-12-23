@@ -5101,16 +5101,16 @@ namespace CityBlast
                             }
                             else if (k == "g7uGwPier")
                             {
-                                // Warm earthy industrial terracotta brick matching L25/L26 so nearby #FF3B30 red barrels pop clearly
-                                skin = GetSkinMat("tx-brick", Hex32(0xCE, 0x84, 0x6A), 0.14f, 0.56f, 0.05f);
-                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xD0, 0xC3, 0xB0), -1f, 0.05f);
+                                // U-212 art: weathered harbour kiln-brick (desat 0.82 -> earthy terracotta near #B65C44) so nearby #FF3B30 red barrels pop cleanly
+                                skin = GetSkinMat("tx-brick", Hex32(0xB6, 0x5C, 0x44), 0.82f, 0.56f, 0.05f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDF, 0xD4, 0xC2), 0.56f, 0.05f, "tx-stone", 0.90f);
                             }
                             else if (k == "g7uGwWall")
                             {
-                                skin = GetSkinMat("tx-brick", Hex32(0xD8, 0x90, 0x76), 0.14f, 0.56f, 0.05f);
+                                skin = GetSkinMat("tx-brick", Hex32(0xC4, 0x68, 0x4E), 0.82f, 0.56f, 0.05f);
                                 if (m.go != null)
                                 {
-                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xD0, 0xC3, 0xB0), -1f, 0.05f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xDF, 0xD4, 0xC2), 0.56f, 0.05f, "tx-stone", 0.90f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0x72, 0x72, 0x78), 0.05f, Hex32(0x4E, 0x5A, 0x68), 0.56f, 0.22f, "tx-steel", 0.80f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.05f, Hex32(0x34, 0x51, 0x6A), -1f, 0.22f);
                                 }
@@ -5123,6 +5123,43 @@ namespace CityBlast
                                     RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0x7D, 0x69), 0.05f, Hex32(0x5E, 0x54, 0x50), 0.56f, 0.05f, "tx-stone", 0.80f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xB8, 0x76, 0x63), 0.05f, Hex32(0x4E, 0x46, 0x43), 0.56f, 0.05f, "tx-stone", 0.80f);
                                     RetintKdMatches(m.go, m.mr, Hex32(0xBA, 0xEB, 0xFE), 0.05f, Hex32(0x4A, 0x82, 0xA6), -1f, 0.22f);
+                                }
+                            }
+                        }
+                        else if (bid == "P") // U-212: front-left harbour brick shop balancing Y — earthy terracotta brick + sandstone gable roof (clear contrast vs T2 grey ashlar stone) + maritime awning
+                        {
+                            if (k == "base")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xAE, 0x9F, 0x92), 0.80f, 0.56f, 0.05f);
+                            }
+                            else if (k == "bk")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xB4, 0x5E, 0x46), 0.82f, 0.56f, 0.05f);
+                                if (m.go != null) RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE4, 0xDA, 0xC9), 0.56f, 0.05f, "tx-stone", 0.90f);
+                            }
+                            else if (k == "bkw")
+                            {
+                                skin = GetSkinMat("tx-brick", Hex32(0xC2, 0x6A, 0x50), 0.82f, 0.56f, 0.05f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE9, 0xE2), 0.05f, Hex32(0xE4, 0xDA, 0xC9), 0.56f, 0.05f, "tx-stone", 0.90f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAE, 0xCA, 0xD7), 0.05f, Hex32(0x34, 0x51, 0x6A), -1f, 0.22f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x77, 0xA3, 0xC5), 0.05f, Hex32(0x3E, 0x76, 0x94), -1f, 0.06f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xFB, 0xF8, 0xF3), 0.05f, Hex32(0xF5, 0xEF, 0xE4), -1f, 0.05f);
+                                }
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xD2, 0xC8, 0xB8), 0.88f, 0.56f, 0.05f);
+                            }
+                            else if (k == "g7uShin")
+                            {
+                                // Warm coastal sandstone shingle roof preserving high contrast in front of T2's dark ashlar base
+                                skin = GetSkinMat("tx-stone", Hex32(0xC6, 0xB0, 0x8E), 0.86f, 0.54f, 0.05f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x96, 0x6A, 0x58), 0.05f, Hex32(0x5E, 0x47, 0x3C), 0.56f, 0.05f, "tx-stone", 0.84f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xD4, 0xB5, 0x91), 0.05f, Hex32(0xD8, 0xC7, 0xAB), 0.56f, 0.05f, "tx-stone", 0.88f);
                                 }
                             }
                         }

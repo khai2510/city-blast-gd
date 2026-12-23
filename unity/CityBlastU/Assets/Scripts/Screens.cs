@@ -1481,7 +1481,7 @@ namespace CityBlast
             }
         }
 
-        // Compact sleek edge-to-edge dark-navy dock (~88px w/ iOS Home Indicator safe clearance!)
+        // Compact sleek edge-to-edge dark-navy dock (~88px + iOS Home Indicator safe clearance via TabBarSafeFitter — U-227!)
         void TabBar(RectTransform parent, int active)
         {
             var bar = UI.Img("tabbar", parent, "ui-tabbar-flat");
@@ -1493,9 +1493,11 @@ namespace CityBlast
 
             var inner = UI.Node("inner", bar.transform);
             UI.Stretch(inner);
-            var col = inner.gameObject.AddComponent<SafeColumnFitter>();
-            col.maxWidth = UI.MaxContentWidth;
-            col.ApplyNow();
+            var tabFit = bar.gameObject.AddComponent<TabBarSafeFitter>();
+            tabFit.inner = inner;
+            tabFit.baseHeight = 88f;
+            tabFit.maxWidth = UI.MaxContentWidth;
+            tabFit.ApplyNow();
 
             string[] icons = { "ic-shop-stall", "ic-home-v3", "tab-map" };
             string[] names = { "Shop", "Home", "Map" };
@@ -1728,7 +1730,7 @@ namespace CityBlast
             backIc.type = UnityEngine.UI.Image.Type.Simple; backIc.preserveAspect = true; backIc.raycastTarget = false;
             UI.Stretch(backIc.rectTransform, 10f, 10f, 12f, 10f);
 
-            Ribbon(top, "City Map", new Vector2(0, 2), 184f, 64f);
+            Ribbon(top, "City Map", new Vector2(-24f, 2f), 168f, 60f);
 
             mapCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-12, 0), out _, showPlus: false, onPlus: null);
 
@@ -1823,7 +1825,7 @@ namespace CityBlast
             var closeBg = UI.Img("closeX", panel.transform, "ui-btn-close-red");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(42, 42), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); Destroy(settings.gameObject); settings = null; Save.Write(); onClose?.Invoke(); Refresh(); });
@@ -1870,9 +1872,9 @@ namespace CityBlast
 
             // Optically dead-center [Reset Icon + "Restart from Level 1"] using ContentSizeFitter!
             var restartWrap = UI.Node("restartWrap", panel.transform);
-            restartWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
+            restartWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
             var restart = UI.Btn("restartAll", restartWrap, "ui-btn-danger-outline", null, 0, () => ConfirmRestart(panel.transform));
-            UI.Place((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 42));
+            UI.Place((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 44));
             var rh = UI.Node("h", restart.transform); UI.Stretch(rh, 12f, 2f, 12f, 2f);
             var rl = rh.gameObject.AddComponent<HorizontalLayoutGroup>();
             rl.spacing = 7f; rl.childAlignment = TextAnchor.MiddleCenter;
@@ -1975,11 +1977,10 @@ namespace CityBlast
             shopCoins = BuildCleanCoinPill(top, new Vector2(1, 0.5f), new Vector2(-12, 0), out shopCoinPill, showPlus: false, onPlus: null);
 
             var listHost = UI.Node("listHost", col);
-            UI.Stretch(listHost, 0, 96, 0, 102);
-            var shopScroll = UI.ScrollList("scroll", listHost, out var content, 12f, new RectOffset(14, 14, 12, 26));
-            // U-144(3): Soft top & bottom scroll edge fades so scrolling cards fade smoothly instead of hard-clipping labels
+            // U-227: Flush to TabBar top edge (88 pt above safe bottom) & drop pale white bottom strip that cut across cards
+            UI.Stretch(listHost, 0, 88, 0, 102);
+            var shopScroll = UI.ScrollList("scroll", listHost, out var content, 12f, new RectOffset(14, 14, 12, 22));
             AddScrollEdgeFade(listHost, topEdge: true, 16f, C.Hex("#6AC5FA"));
-            AddScrollEdgeFade(listHost, topEdge: false, 24f, C.Hex("#CEE9FF"));
 
             // -------- SECTION 1: DAILY & SPECIAL OFFERS --------
             ShopSectionHeader(content, "Special Offers");
@@ -2239,7 +2240,7 @@ namespace CityBlast
                     AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: +" + Economy.BundleN + " of every unlocked Booster!");
                     ShowShop("bundleDeal");
                 });
-                UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), affordBun ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, affordBun ? 50 : 42), new Vector2(1, 0.5f));
+                UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), affordBun ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, affordBun ? 50 : 44), new Vector2(1, 0.5f));
                 if (!affordBun && bbt.targetGraphic is UnityEngine.UI.Image bbtBg)
                     bbtBg.color = new Color(0.58f, 0.60f, 0.82f, 1f);
                 var bbh = UI.Node("c", bbt.transform); UI.Stretch(bbh, 8f, affordBun ? 8f : 6f, 8f, 4f);
@@ -2326,7 +2327,7 @@ namespace CityBlast
                     UI.Toast("+" + def.packN + " " + def.name + "!");
                     ShowShop("bst_" + def.key);
                 });
-                UI.Place((RectTransform)bt.transform, new Vector2(0.5f, 0.5f), afford ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, afford ? 50 : 42));
+                UI.Place((RectTransform)bt.transform, new Vector2(0.5f, 0.5f), afford ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, afford ? 50 : 44));
                 if (!afford && bt.targetGraphic is UnityEngine.UI.Image btBg)
                     btBg.color = new Color(0.58f, 0.60f, 0.82f, 1f);
                 var bh = UI.Node("c", bt.transform); UI.Stretch(bh, 8f, afford ? 8f : 6f, 8f, 4f);
@@ -2388,9 +2389,9 @@ namespace CityBlast
                     var amt = UI.Txt("amt", cv, def.coins.ToString("N0"), 22, C.Ink, true, TextAnchor.MiddleCenter);
                     amt.font = UI.bodyBold; amt.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
 
-                    var btnWrap = UI.Node("bw", cv); btnWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
+                    var btnWrap = UI.Node("bw", cv); btnWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
                     var buyBtn = UI.Btn("buy", btnWrap, highlight ? "ui-btn-gold-rect" : "ui-btn-green-rect", null, 0, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
-                    UI.Place((RectTransform)buyBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(126, 40));
+                    UI.Place((RectTransform)buyBtn.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(126, 44));
                     var pt = UI.Txt("t", buyBtn.transform, Store.Price(def.id), 17, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
                     pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f); FitPrice(pt);
 
@@ -3228,6 +3229,50 @@ namespace CityBlast
             if (!init) { basePos = r.anchoredPosition; init = true; }
             float inset = Screen.safeArea.yMin / Mathf.Max(0.01f, UI.Scale);
             r.anchoredPosition = basePos + new Vector2(0, inset + extra);
+        }
+    }
+
+    // U-227: Extends bottom TabBar backdrop into iOS Home Indicator zone while lifting tab icons/labels cleanly above 34 pt safe inset
+    public class TabBarSafeFitter : MonoBehaviour
+    {
+        public RectTransform inner;
+        public float baseHeight = 88f;
+        public float maxWidth = UI.MaxContentWidth;
+        float lastBot = -1f, lastW = -1f;
+
+        void OnEnable() { ApplyNow(); }
+        void LateUpdate() { ApplyNow(); }
+
+        public void ApplyNow()
+        {
+            if (inner == null) return;
+            var bar = (RectTransform)transform;
+            var parent = bar.parent as RectTransform;
+            if (parent == null || Screen.height <= 0) return;
+
+            float scale = Mathf.Max(0.01f, UI.Scale);
+            float botInset = Screen.safeArea.yMin / scale;
+            // Also mirror simulated SafeColumnFitter bottom inset (e.g. Editor iPhone safe-area QA/uxtour)
+            if (botInset < 0.5f)
+            {
+                var sib = parent.Find("col") as RectTransform;
+                if (sib != null && sib.anchorMin.y > 0.001f)
+                {
+                    float ph = parent.rect.height > 1f ? parent.rect.height : UI.Size.y;
+                    botInset = sib.anchorMin.y * ph;
+                }
+            }
+            float pw = parent.rect.width > 1f ? parent.rect.width : UI.Size.x;
+            if (Mathf.Abs(botInset - lastBot) < 0.25f && Mathf.Abs(pw - lastW) < 0.5f) return;
+            lastBot = botInset;
+            lastW = pw;
+
+            bar.sizeDelta = new Vector2(0f, baseHeight + botInset);
+            float xInset = pw > maxWidth ? (pw - maxWidth) * 0.5f : 0f;
+            inner.anchorMin = Vector2.zero;
+            inner.anchorMax = Vector2.one;
+            inner.offsetMin = new Vector2(xInset, botInset);
+            inner.offsetMax = new Vector2(-xInset, 0f);
         }
     }
 }
