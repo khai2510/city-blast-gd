@@ -889,3 +889,4 @@
 2026-12-23 15:54 | claude |  | done | loop: handoff U-228(6) C4/C7/C8 kiểm build (MERGED=3)
 2026-12-23 16:09 | gemini | cg-good-20261223-155433-27824-17674 | pass | chấm PASS (unity/.loop/reports/test-20261223-1601.md)
 2026-12-23 16:26 | gemini | U-227 | done | unity: [U-227] art: kiểm Unity UX vòng 13 (Goal 85% + cỡ SMASH/STRIKE theo % + nút x
+2026-12-23 16:32 | claude | 5a3d8a75 | pass | test U-227 PASS (unity/.loop/reports/test-20261223-1627.md), iap OK 370, mcp cuối lượt ok
