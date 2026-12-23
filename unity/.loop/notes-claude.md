@@ -2811,3 +2811,25 @@
 2. Hồi quy: `BotBench.StartBlind("9", 2, "u157-off")` không đặt rescueTnt → KQ không có `r`, GhiChu không có `resc` (y như trước).
 3. Đo (Play, `EditorApplication.isPaused` được): `CityBlast.Bench.BotBench.rescueTnt = -1; return CityBlast.Bench.BotBench.StartBlind("8,14,18,20,24,26,28,30,38", 10, "u157-resc");` rồi `Tick(20)` tới DONE. Build tag `u157-resc` để tách khỏi số mù chuẩn trong bots-blind.csv. Nhiều màn thắng ngay (Nghỉ) thì ít lượt được cứu → thêm màn Khó/Boss nếu nhóm nào < 5 lượt.
 4. Report: bảng theo nhóm % lúc thua (<50 ≈ mức 40, 50–70 ≈ 60, 70–85 ≈ 78) → tỉ lệ thắng sau +3, tách moi/thuong/gioi; ví dụ vài dòng `resc`. Đề xuất (a) cho nhiều TNT hơn khi thiếu nhiều, hay (b) thiếu > ~25 % thì TRY AGAIN là nút chính, không hiện gói tiền thật — **để Khai/Lead chọn**, không sửa Overlays/Game trong lượt này.
+
+## 2026-12-23 PREP (167): U-228 chặn phát hành iOS (logic) — `2d0cbfbe`, chưa compile
+- Đầu lượt: STATE `commit_awaiting_verdict: none` → gộp `cg-good-20261223-150128-27824-4184` sạch. U-157(1) (`a897e328`/`1c9d1d6c`) vẫn chờ lượt build (chưa vào ws-unity). Việc chọn: **U-228** (M7, ưu tiên 1).
+- **Phát hiện chính:** repo KHÔNG có `com.unity.purchasing` (Packages/manifest.json) → `UNITY_PURCHASING` không định nghĩa → bản Release: `Store.Live = false`, `Sandbox = false` (không `CB_TEST_STORE`, `scriptingDefineSymbols: {}`). Trước sửa: Shop vẫn vẽ mọi gói IAP với giá "—", bấm thì "Store unavailable", chân Shop "Store not connected", Remove Ads/Starter vẫn hiện. Quảng cáo: `Services.Ads = StubAds` → `RewardedAvailable() = false` → nút ▶ (x2, Free +TNT, ▶+1 chip, booster miễn phí) ĐÃ ẩn sẵn, interstitial mock không chạy (`AllowMockAds = Sandbox`). Thẻ thua không có gì để cứu thì tự sang bước 2 (Try Again); Get More có X + "Not Now".
+- **Đổi (`Store.cs`, `Screens.cs`, `Overlays.cs`, `Game.cs`, `tools/bench/iap.cs`):**
+  - `Store.Sellable(id)`: Live → store có giá (`PriceLabel` khác rỗng; SKU thiếu/bị từ chối trên ASC thì ẩn); không Live → `Sandbox`. `Store.AdsToRemove` (SDK quảng cáo thật hoặc mock), `NoAdsForSale` (= chưa mua && AdsToRemove && Sellable), `CanRestore` (Live || Sandbox), `SellableOnly(ids)`.
+  - Shop: thẻ offer theo giờ, Remove Ads (trừ khi đã sở hữu), Piggy, Bundle IAP (`BuildIapBundleRow`), Coin Packs (lọc theo Sellable, không còn gói nào thì bỏ cả tiêu đề) — chỉ vẽ khi bán được. Booster Bundle bằng xu + Booster xu + Daily Gift giữ nguyên. Chân Shop: chỉ khi `CanRestore`; dòng "Sandbox Mock IAP" chỉ khi Sandbox && !Live; bỏ "Store connected"/"Store not connected".
+  - Home: chip Starter/Builder/Master + `ShowOfferModal` chặn khi không Sellable; ô No Ads chỉ khi `NoAdsForSale`. Mock interstitial: nút REMOVE ADS chỉ khi `NoAdsForSale`.
+  - Thẻ thua: gói cứu lọc `SellableOnly` (cả ở `Game.Lose` và `Overlays.Lose`); "+" ở ví thẻ thua chỉ khi gói xu nhỏ nhất bán được. Get More: thẻ gói xu chỉ khi Sellable.
+  - Settings: thêm nút "Restore Purchases" (giữa vạch chia và Reset Progress) khi `CanRestore`.
+  - Không đổi giá, luật, nhịp offer (OfferTiming không đụng).
+- **Ngoài vùng Claude / cần Lead–Khai (ghi vào report lượt build):**
+  - (3) Muốn BÁN thật trên bản phát hành: phải thêm `com.unity.purchasing` 4.x (Packages/ — cấm agent) + sản phẩm trên App Store Connect. Không thêm thì bản phát hành = không IAP, không quảng cáo (luồng vẫn chơi được: chỉ xu trong game).
+  - (4) Tên app/version/build: `/Users/khaile/cb-tf/.../Editor/TFBuild.cs` đặt `productName = "City Blast!"`, `bundleVersion = "1.0.0"`; build number qua `TF_BUILD` → lần tới ≥ **104**. Repo vẫn `productName: CityBlastU` (ProjectSettings, cấm agent) — chỉ ảnh hưởng nếu build không qua TFBuild.
+  - Privacy Policy trong Settings: cần URL từ Khai (chưa làm, không tự bịa link).
+  - (5) Khởi động lại giữa mua: đã có `Store.Deliver` theo txn + `waitingAt` (U-129a/U-147), bench iap mục killed/late/twice phủ; bản không store thì không có mua.
+### Kế hoạch kiểm (lượt build, Unity MCP)
+1. Compile 0 lỗi, Console 0 lỗi.
+2. Bench `unity/tools/bench/iap.cs` (execute_code, Play, ở Home) → "OK n", 0 FAIL, save same: True. Mục mới: `release shop at level 11` = `iap 0 $LL …`, `release flags` = `sell False noads False restore False rescue 0`, `sandbox flags` = `sell True noads True restore True`. Bảng "shop at level 4/11" giờ chạy ở sandbox (asRelease=false) — số mong đợi cũ giữ.
+3. Editor (Sandbox) không đổi: Shop đủ Starter/Remove Ads/Piggy/Bundles/7 Coin Packs + Restore + dòng Sandbox; Settings có Restore Purchases, Reset Progress không bị đẩy tràn panel (1320×2868). Chụp.
+4. Giả lập Release: execute_code `CityBlast.Store.asRelease = true;` rồi mở Shop, Settings, thua L12 với 0 xu và 900 xu, Get More (bấm booster khi thiếu xu), Home sau L15 → chụp: không thẻ giá "—", không Remove Ads, không chân Shop, không "+" ví thẻ thua, thẻ thua có Try Again rõ (0 xu) / Play On 900 (900 xu), nút canh giữa; Get More còn X + Not Now. Xong trả `asRelease = false`.
+5. L1–5 không đụng (không chơi lại).
