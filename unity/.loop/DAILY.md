@@ -873,3 +873,6 @@
 2026-12-23 14:3x | claude | U-224 | built | MERGED=2: Sky Strike cột cứng sâu 0.35, lõi ≤6 m theo tầng mái, bỏ xung ở mái; L21 21 / L24 15.6 / L28 41 / L37 35 %, 0 OOPS (L28 trước 4/8 OOPS); cột mềm như web; report build-20261223-1430-u224.md; MCP cuối lượt ok
 2026-12-23 14:16 | claude |  | done | loop: build U-224 (Sky Strike cột cứng) đo Unity; report, handoff, QUEUE
 2026-12-23 14:26 | gemini | cg-good-20261223-141646-27824-5074 | pass | chấm PASS (unity/.loop/reports/test-20261223-1420.md)
+2026-12-23 14:54 | gemini | U-227 | done | unity: [U-227] art: QA toàn game M7 iOS & sửa lỗi nhìn/bố cục/chữ (TabBar 34pt
+2026-12-23 14:56 | claude | U-227 | test | chấm ff25b114 FAIL: thẻ New: Brick thêm "Tougher than wood!" trái chốt Khai 18/12 (U-77a, không gợi ý); compile/Console sạch; MCP cuối lượt: ok
+2026-12-23 14:56 | claude | - | revert | chấm FAIL (unity/.loop/reports/test-20261223-1454.md), trả về cg-pre-20261223-142650-27824-7910
