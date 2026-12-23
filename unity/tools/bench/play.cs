@@ -1,7 +1,7 @@
 // Real-Play bench driver: the BODY of an MCP execute_code call (Play mode). Not in Assets, Unity never compiles it. Ran 21/12 on L30.
 // Jobs: /tmp/cbm/jobs.txt "<level>:<mode>[:shot]" separated by spaces, newline at the end. F = stand 10 s, S = sample plan wave by wave
 // (L14, L28, L30), P = whole plan in one BLAST, R<n> = n random taps from the opening view, X<n> / Z<n> = n TNT on the T2 stone (L30), T<n> = WT
-// drums side (L28), B<n> = n TNT on V's back pier cluster (Unity x-, z+ = web x-, z-), nearest the corner first (L14, U-207), Q<n> = L14 plan entries 12.. (the bare back faces) only, one wave, houses untouched. Results /tmp/cbm/out.txt, last line DONE. Back up the save first; close any open level when done.
+// drums side (L28), B<n> = n TNT on V's back pier cluster (Unity x-, z+ = web x-, z-), nearest the corner first (L14, U-207), Q<n> = L14 plan entries 4.. (v5: the bare back face x-) only, one wave, houses untouched. Results /tmp/cbm/out.txt, last line DONE. Back up the save first; close any open level when done.
 Application.runInBackground = true;
 var BF = System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public;
 var tG = typeof(CityBlast.Game);
@@ -44,11 +44,21 @@ cb = () => {
       if (mEnd != null) mEnd.Invoke(g, null);
       int placed = 0; char mc = mode[0];
       if (mc == 'S' || mc == 'P' || mc == 'Q') {
-        int[][] W = lv == 30 ? new[]{ new[]{0,1,2,3}, new[]{4,5,6,7,8,9} } : lv == 28 ? new[]{ new[]{0,1,2}, new[]{3,4}, new[]{5,6,7,8,9,10} } : lv == 14 ? new[]{ new[]{0,1,2,3,4,5,6,7,8,9,10,11}, new[]{12,13,14,15,16,17,18,19} } : new int[0][];
-        if (mc == 'Q') { int qn = int.Parse(mode.Substring(1)); var al = new List<int>(); for (int i = 12; i < 12 + qn && i < g.L.plan.Count; i++) al.Add(i); W = new[]{ al.ToArray() }; }
+        int[][] W = lv == 30 ? new[]{ new[]{0,1,2,3}, new[]{4,5,6,7,8,9} } : lv == 28 ? new[]{ new[]{0,1,2}, new[]{3,4}, new[]{5,6,7,8,9,10} } : lv == 14 ? new[]{ new[]{0,1,2,3}, new[]{4,5,6,7,8,9}, new[]{10,11,12,13}, new[]{14,15,16,17,18,19} } : new int[0][];   // L14 v5 (U-207 PREP 160): H4, back x- 6, 4, 6
+        if (mc == 'Q') { int qn = int.Parse(mode.Substring(1)); var al = new List<int>(); for (int i = 4; i < 4 + qn && i < g.L.plan.Count; i++) al.Add(i); W = new[]{ al.ToArray() }; }
         if (mc == 'P') { var al = new List<int>(); for (int i=0;i<g.L.plan.Count;i++) al.Add(i); W = new[]{ al.ToArray() }; }
         if (w > W.Length) { stage = 2; return; }
-        foreach (int i in W[w-1]) { var kv = g.L.plan[i]; var m = g.sim.blocks[kv.Key]; if (m.dead || m.rb == null) continue;
+        var usedW = new HashSet<CityBlast.Member>();
+        foreach (int i in W[w-1]) { var kv = g.L.plan[i]; var m = g.sim.blocks[kv.Key];
+          // U-207: the web re-selects "V:x- 0 i" after each blast (the next row in); the JSON plan keeps the block of level start. In S mode a
+          // dead plan block is replaced by the nearest live upright of the same building at the same height (unused in this wave first).
+          if ((m.dead || m.rb == null) && mc == 'S' && m.d != null) { var n0 = kv.Value - m.spawn; n0.y = 0; CityBlast.Member best = null; float bd = 1e9f;
+            foreach (var cm in g.sim.blocks) { if (cm.dead || cm.rb == null || cm.anchor || cm.keep || cm.prop || cm.d == null || cm.d.bid != m.d.bid || cm.half.y < 1f || Mathf.Abs(cm.P.y - m.spawn.y) > 1f) continue;
+              var dv = cm.P - m.spawn; dv.y = 0; float dd = dv.magnitude + (usedW.Contains(cm) ? 50f : 0f); if (dd < bd) { bd = dd; best = cm; } }
+            if (best == null || n0.sqrMagnitude < 1e-6f) continue; n0.Normalize(); usedW.Add(best);
+            var pb = best.P + n0 * (Mathf.Abs(n0.x)*best.half.x + Mathf.Abs(n0.z)*best.half.z) + Vector3.up * (kv.Value.y - m.spawn.y);
+            if ((bool)mPlace.Invoke(g, new object[]{ best, pb, n0 })) placed++; continue; }
+          if (m.dead || m.rb == null) continue; usedW.Add(m);
           var pw = m.P + m.Q * (Quaternion.Inverse(m.d.q) * (kv.Value - m.d.p)); var n = pw - m.P; n.y = 0;
           if ((bool)mPlace.Invoke(g, new object[]{ m, pw, n.sqrMagnitude > 1e-6f ? n.normalized : Vector3.forward })) placed++; }
       } else {
