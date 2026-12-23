@@ -2105,7 +2105,7 @@ namespace CityBlast
                 int piggy = SyncPiggyBank();
                 bool canBreak = piggy >= Economy.PiggyMin;
                 var pgCard = UI.Img("iap_piggy", content, "ui-card-shop-gold");
-                pgCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 110f;
+                pgCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 114f;
                 var pgIn = UI.Node("inner", pgCard.transform); UI.Stretch(pgIn, 14f, 10f, 14f, 10f);
 
                 var pgTile = UI.Img("tile", pgIn, "ui-tile-gold");
@@ -2123,21 +2123,21 @@ namespace CityBlast
                 string pgLine = canBreak ? ("Break it: get " + piggy.ToString("N0") + " coins") : (piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0") + " Coins saved");
                 var pgSub = UI.Txt("sub", pgInfo, pgLine, 12, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); pgSub.font = UI.bodyBold; pgSub.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
 
-                // U-181(1) / U-191: Place "2,850 / 5,000" cleanly above the progress bar so the 1,500 unlock threshold tick never crosses the digits
+                // U-181(1) / U-191 / U-227 (UX v13 #4): "2,850 / 5,000" above the bar, white 30% tick inside the bar, and crisp "Min 1,500" label directly under the tick
                 var pgBarWrap = UI.Node("barWrap", pgInfo);
-                pgBarWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 30f;
+                pgBarWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
 
                 var pgBarTxt = UI.Txt("barTxt", pgBarWrap, piggy.ToString("N0") + " / " + Economy.PiggyCap.ToString("N0"), 11, C.Ink, true, TextAnchor.MiddleCenter);
                 pgBarTxt.font = UI.bodyBold;
                 pgBarTxt.raycastTarget = false;
                 pgBarTxt.resizeTextForBestFit = true; pgBarTxt.resizeTextMinSize = 9; pgBarTxt.resizeTextMaxSize = 11;
                 var pgBtR = pgBarTxt.rectTransform;
-                pgBtR.anchorMin = new Vector2(0f, 0.50f); pgBtR.anchorMax = new Vector2(1f, 1f);
+                pgBtR.anchorMin = new Vector2(0f, 0.64f); pgBtR.anchorMax = new Vector2(1f, 1f);
                 pgBtR.offsetMin = new Vector2(2f, 0f); pgBtR.offsetMax = new Vector2(-2f, 0f);
 
                 var pgTrk = UI.Img("trk", pgBarWrap, "ui-bar-track-dark");
                 var pgTrkR = pgTrk.rectTransform;
-                pgTrkR.anchorMin = new Vector2(0f, 0f); pgTrkR.anchorMax = new Vector2(1f, 0.46f);
+                pgTrkR.anchorMin = new Vector2(0f, 0.30f); pgTrkR.anchorMax = new Vector2(1f, 0.62f);
                 pgTrkR.offsetMin = Vector2.zero; pgTrkR.offsetMax = Vector2.zero;
                 var pgFill = UI.Img("fl", pgTrk.transform, "ui-bar-fill-white", canBreak ? C.Hex("#26E09B") : C.Gold);
                 var pgFr = pgFill.rectTransform; pgFr.anchorMin = Vector2.zero; pgFr.anchorMax = new Vector2(Mathf.Clamp01((float)piggy / Economy.PiggyCap), 1f);
@@ -2155,6 +2155,16 @@ namespace CityBlast
                 var tlR = tickLine.rectTransform;
                 tlR.anchorMin = new Vector2(minFrac, 0f); tlR.anchorMax = new Vector2(minFrac, 1f);
                 tlR.pivot = new Vector2(0.5f, 0.5f); tlR.sizeDelta = new Vector2(2f, -4f); tlR.anchoredPosition = Vector2.zero;
+
+                var minLbl = UI.Txt("minTickLbl", pgBarWrap, "Min " + Economy.PiggyMin.ToString("N0"), 9, canBreak ? C.Hex("#156B45") : C.Hex("#7D4204"), true, TextAnchor.MiddleCenter);
+                minLbl.font = UI.bodyBold;
+                minLbl.raycastTarget = false;
+                minLbl.horizontalOverflow = HorizontalWrapMode.Overflow;
+                var mlR = minLbl.rectTransform;
+                mlR.anchorMin = new Vector2(minFrac, 0f); mlR.anchorMax = new Vector2(minFrac, 0.30f);
+                mlR.pivot = new Vector2(0.5f, 0.5f);
+                mlR.sizeDelta = new Vector2(64f, 0f);
+                mlR.anchoredPosition = Vector2.zero;
 
                 if (canBreak)
                 {
@@ -2233,8 +2243,8 @@ namespace CityBlast
             else
             {
                 bool affordBun = Save.D.coins >= bunCost;
-                // U-145 / U-196(2) (UX v9): Unified muted slate-blue coin button + pure white price + "Need N" pill when short (distinct from green affordable & grey locked)
-                var bbt = UI.Btn("buyBun", bin, affordBun ? "ui-btn-gold-rect" : "ui-btn-teal-rect", null, 0, () =>
+                // U-145 / U-196(2) / U-227 (UX v13 #3): Unified blue coin-purchase button (bright blue when affordable, muted slate-blue + "Need N" when short; green reserved for $ IAP / Play)
+                var bbt = UI.Btn("buyBun", bin, affordBun ? "ui-sq-blue" : "ui-btn-teal-rect", null, 0, () =>
                 {
                     if (Save.D.coins < bunCost)
                     {
@@ -2257,7 +2267,7 @@ namespace CityBlast
                 bbl.childControlWidth = true; bbl.childControlHeight = false; bbl.childForceExpandWidth = false; bbl.childForceExpandHeight = false;
                 var bci = UI.Img("ci", bbh, "ic-coin-gold"); bci.type = UnityEngine.UI.Image.Type.Simple; bci.preserveAspect = true; bci.raycastTarget = false;
                 var bciLe = bci.gameObject.AddComponent<LayoutElement>(); bciLe.preferredWidth = affordBun ? 22f : 20f; bciLe.preferredHeight = affordBun ? 22f : 20f;
-                var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), affordBun ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#7D3B03") : C.Hex("#1E3148"), 2.2f); bct.font = UI.bodyBold;
+                var bct = UI.Txt("ct", bbh, bunCost.ToString("N0"), affordBun ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, affordBun ? C.Hex("#0E3268") : C.Hex("#1E3148"), 2.2f); bct.font = UI.bodyBold;
                 bct.resizeTextForBestFit = true; bct.resizeTextMinSize = 13; bct.resizeTextMaxSize = affordBun ? 19 : 18;
                 bct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bct.rectTransform.sizeDelta = new Vector2(54, 26);
                 if (!affordBun)
@@ -2319,8 +2329,8 @@ namespace CityBlast
                 if (!isUnlocked) { ShopLockButton(right, def.unlockAt); continue; }   // U-129a: not sold before its level (buying one used to open it early)
 
                 bool afford = Save.D.coins >= def.packCost;
-                // U-145 / U-196(2) (UX v9): Unified muted slate-blue coin button + pure white price + "Need N" pill when short (matches Booster Bundle & GetMore)
-                var bt = UI.Btn("buy", right, afford ? "ui-btn-green-rect" : "ui-btn-teal-rect", null, 0, () =>
+                // U-145 / U-196(2) / U-227 (UX v13 #3): Unified blue coin-purchase button (bright blue when affordable, muted slate-blue + "Need N" when short; matches Booster Bundle & GetMore)
+                var bt = UI.Btn("buy", right, afford ? "ui-sq-blue" : "ui-btn-teal-rect", null, 0, () =>
                 {
                     if (Save.D.coins < def.packCost)
                     {
@@ -2344,7 +2354,7 @@ namespace CityBlast
                 hlg.childControlWidth = true; hlg.childControlHeight = false; hlg.childForceExpandWidth = false; hlg.childForceExpandHeight = false;
                 var ci = UI.Img("ci", bh, "ic-coin-gold"); ci.type = UnityEngine.UI.Image.Type.Simple; ci.preserveAspect = true; ci.raycastTarget = false;
                 var ciLe = ci.gameObject.AddComponent<LayoutElement>(); ciLe.preferredWidth = afford ? 22f : 20f; ciLe.preferredHeight = afford ? 22f : 20f;
-                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), afford ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#135E24") : C.Hex("#1E3148"), 2.2f); ct.font = UI.bodyBold;
+                var ct = UI.Txt("ct", bh, def.packCost.ToString("N0"), afford ? 19 : 18, Color.white, true, TextAnchor.MiddleCenter, afford ? C.Hex("#0E3268") : C.Hex("#1E3148"), 2.2f); ct.font = UI.bodyBold;
                 ct.resizeTextForBestFit = true; ct.resizeTextMinSize = 13; ct.resizeTextMaxSize = afford ? 19 : 18;
                 ct.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; ct.rectTransform.sizeDelta = new Vector2(54, 26);
                 if (!afford)
