@@ -2,6 +2,40 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-23 16:00 (`wt-gemini`, đã fast-forward sạch `cg-good-20261223-153544-27824-15781` `ace01f58`, chuẩn bị **`1/3` mã U (`U-227` UX vòng 13 — 4 mục phần nhìn/chữ)**: `Hud.cs` `"Goal 85%"` + nhịp sáng vạch đích đầu màn + cỡ/độ rực `"SMASH!"`/`"STRIKE!"` theo `%` phá, `Screens.cs` + `Overlays.cs` thống nhất 1 kiểu nút giá xu xanh dương `"ui-sq-blue"` khi đủ xu / xanh-thép dịu + `"Need N"` khi thiếu & thêm nhãn `"Min 1,500"` dưới vạch trắng thanh Piggy; Roslyn `EXIT: 0 (25 scripts, 366 refs)` `0` lỗi/`0` warning, `m6gate.py` exit `0`, `0` `.meta` mới, `0` xung đột với Claude `bc772093`, `0` chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`NEEDS_REVIEW.md`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 1. Trạng thái đồng bộ & kỷ luật PREP
+- `STATE.md`: `commit_awaiting_verdict: bc772093` (Claude `U-228(6)`), `last_verdict: PASS`, `last_good_tag: cg-good-20261223-153544-27824-15781` (`ace01f58`, gồm `U-227`/`U-223`/`U-212` và `U-228`/`U-157(1)` đều đã PASS). Đã `git merge --ff-only cg-good-20261223-153544-27824-15781` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp khi `bc772093` đang chờ chấm).
+- Kiểm diff `bc772093` trên `Screens.cs` (dòng `101, 120, 669, 920, 1121, 1756`): hoàn toàn tách biệt với vùng sửa của chúng ta (`Screens.cs:2099–2350`, `Hud.cs`, `Overlays.cs:2514–2545`) → **`0` xung đột khi gộp**.
+- Giữ nguyên thẻ `New: Brick` trống theo `U-77a` (Khai 18/12), không thêm tính năng/logic/giá mới. Không sửa `QUEUE.md`/`handoff.md`/`DAILY.md`/`NEEDS_REVIEW.md`/`.meta`.
+
+## 2. Chi tiết 4 mục `U-227` UX vòng 13 đã chuẩn bị trong `wt-gemini` (`1/3` mã U)
+1. **Đích 85 % rõ ngay lúc vào màn (`Assets/Scripts/Hud.cs:231–239, 389–416`):**
+   - Nới rộng `targetTag` (`38×17 → 68×18`, vẫn lọt trong mép phải thanh `meter` `+2.6 pt`, cách `keepR` `+8.1 pt`, cách `tip` `+7 pt` & `ToastTopCss` `+8 pt`) và đổi nhãn thành **`"Goal " + Mathf.RoundToInt(targetPct * 100) + "%"`** (`"Goal 85%"`, `BestFit 9..11`, xanh `#5BFF7A`).
+   - Thêm nhịp sáng mở màn `GoalIntroPulseRun()` (`0.18 s` trễ + `0.95 s` nhịp phóng nhẹ `1.22×` & vầng xanh mềm `ui-glow-round-soft` 38 px, đăng ký vào `fxLayers`/`fxCoros` để `ClearFx()` dọn sạch; tắt hoàn toàn khi `Save.D.rm == true`).
+2. **Chữ khen `"SMASH!"`/`"STRIKE!"`/`"CLANG!"` cỡ & độ rực theo `%` phá (`Assets/Scripts/Hud.cs:1252–1316`):**
+   - `Caption(string s)` chụp mốc `meterTargetPct` trước cú chạm; `BoostCaptionRun(s, basePct)` đo `peakGain = max(meterTargetPct, activeGame.sim.Score()) - basePct` trực tiếp trong suốt tween `0.72 s` (chờ `0.05 s` để `CapsuleHit`/`SweepHit` cập nhật xong) và chia 3 tầng mượt:
+     - **`< 5%` hoặc `"CLANG!"`:** gọn nhẹ `0.58×` (`~23 pt`), vàng kem dịu `#FFE09A` (hoặc thép sáng `#D8E2EE` cho `"CLANG!"`), alpha đỉnh `0.84`, góc `0°` (không gào to khi chỉ `+2%`).
+     - **`5%..14%`:** cỡ vừa `0.86×` (`~34 pt`), vàng `C.Timber`, alpha `1.0`, nghiêng `-1.6°`.
+     - **`≥ 15%`:** cỡ hero `1.10×` (`~44 pt`), vàng rực `#FFF05A`, alpha `1.0`, nghiêng `-2.4°` (`0°` khi `Save.D.rm == true`).
+3. **Thống nhất 1 kiểu nút giá xu trên toàn game (`Assets/Scripts/Screens.cs:2238, 2262, 2324, 2349` & `Assets/Scripts/Overlays.cs:2515, 2542`):**
+   - Mọi nút mua bằng xu (`Shop` `Booster Bundle`, `Shop` các nút `Boosters`, `Overlays.GetMore`) dùng chung 1 hệ **xanh dương**: khi đủ xu (`afford == true`) dùng `"ui-sq-blue"` bóng đẹp + chữ trắng viền navy `#0E3268`; khi thiếu xu (`afford == false`) giữ xanh-thép dịu `"ui-btn-teal-rect"` `(0.58,0.60,0.82)` + chữ trắng viền `#1E3148` + `"Need N"` (`U-196`).
+   - Giữ xanh lá (`ui-btn-green-rect`) riêng cho tiền thật `$` / Play / Continue / Free; vàng (`ui-btn-gold-rect`) cho RV; xám cho khóa `Lv.31`.
+4. **Nhãn mốc `1,500` trên thanh Piggy Bank (`Assets/Scripts/Screens.cs:2099–2162`):**
+   - Nâng nhẹ thẻ `iap_piggy` (`110 → 114 pt`) và `barWrap` (`30 → 42 pt`) chia 3 dải sạch không chồng: trên `"2,850 / 5,000"` (`0.64..1.00`), giữa thanh + vạch mốc `30 %` (`0.30..0.62`), dưới thêm nhãn **`"Min " + Economy.PiggyMin.ToString("N0")`** (`"Min 1,500"`, `9 pt` `bodyBold`, canh đúng tâm `minFrac = 0.30`, màu `#156B45` khi mở / `#7D4204` khi chưa đủ).
+- **Kiểm tra offline:** Unity `6000.7.0f1` Roslyn `csc.dll` biên dịch đủ `25/25` tệp `Assets/Scripts/*.cs` (`366` refs) → **`ROSLYN EXIT: 0` (`0` lỗi, `0` warning)**; `python3 -I unity/tools/m6gate.py` → **`EXIT: 0` (`0` chặn)**; `0` `.meta` mới.
+
+## 3. Checklist ở lượt `GO ROLE=build` kế tiếp (sau khi `wt-gemini` được gộp)
+1. **Bước 0:** `set_active_instance` → `CityBlastU`, `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning, `0` `.meta` mới). Sao lưu `blastRush.save.v2` byte-for-byte.
+2. **Kiểm chứng trực tiếp trong Unity (`Quality = 2`, `1320×2868` & `1080×1920`):**
+   - **(1) Đích `Goal 85%`:** vào `L01` & `L14` & `L20` (có `keepR`), chụp khung mở màn `0.4 s` (lúc nhịp sáng) và `1.5 s` (tĩnh) — xác nhận chữ `"Goal 85%"` đọc sắc nét, `0` đè `keepR`/`tip`, và kiểm `Save.D.rm = true` xác nhận `0` nhịp sáng.
+   - **(2) `"SMASH!"`/`"STRIKE!"` theo `%`:** chạy Ball trên `L09` (`≥ 15%`, cỡ hero to rực) vs Ball/Strike trên ca `< 5%` (vd góc yếu/tháp cứng hoặc `CLANG!`, cỡ gọn `0.58×` dịu) — chụp trước/sau so cỡ chữ, xác nhận `0` rò `fxLayers` khi thoát màn.
+   - **(3) Nút giá xu xanh dương thống nhất:** chụp `Shop` (ví `1,240` đủ xu `Booster Bundle 950` / `Ball 900` / `Net 750` và ví `700` thiếu xu) + `GetMore` (ví `1,240` đủ xu & ví `700` thiếu xu) — xác nhận tất cả nút xu cùng tông xanh dương (`ui-sq-blue` đủ / slate-blue `"Need N"` thiếu), tách biệt rõ với nút `$` xanh lá và nút RV vàng; chạy `bench/iap.cs` xác nhận `OK`.
+   - **(4) Thanh Piggy `"Min 1,500"`:** chụp thẻ `Piggy Bank` ở cả trạng thái `2,850 / 5,000` (`Open Now`) lẫn `800 / 5,000` (`Min 1,500`) — xác nhận `ov = 0`, nhãn `"Min 1,500"` nằm gọn đúng dưới vạch trắng 30 %, không đè số `2,850 / 5,000` hay viền thẻ.
+3. **Hồi quy & bàn giao:** chạy `L01–L05` P+B (`5/5 WIN Đ1`), `15/15` shader sạch, `m6gate.py` exit `0`, lưu ảnh vào `unity/mac-shots/u227-ux13/`, cập nhật `reports/research-20261223-u227-release-qa.md` (hoặc báo cáo phụ UX v13), `QUEUE.md`, `handoff.md`, khôi phục save gốc, thoát Play Mode, commit & `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-23 13:05 (Hoàn tất kiểm chứng Unity & bàn giao **`U-206`** đồng bộ skin chùa, tường trát kem & mảnh vỡ ngói đỏ `H`/`B` của **`L12 Tiered Pagoda`** `25.0/25` — chỉ `CityBackdrop.cs` + `Fx.cs`, `0` đổi JSON/vật lý: `Plan SP 55.0 / DC 113.0 / Ren 2.51 ms`, `Peak SP 72 / DC 168 / Ren 2.73 ms`, khung `1080×1920` `x 0.079..0.910 y 0.242..0.840` & `1320×2868` `x 0.085..0.935 y 0.295..0.794` `2/2 PASS`, nổ mái `g7uShinPg` ra 100 % ngói đỏ sẫm `#A6342C` + `RoofTile`, lời giải `WIN Đ1 97.19 %`, `L01–L05` `5/5 WIN`, `15/15` shader sạch, `gate0 33/33 ĐẠT`, `m6gate` exit `0`, `0` lỗi Console, save khôi phục nguyên vẹn)
 
 - **`U-206` (`CityBackdrop.cs` & `Fx.cs`, `L12 Tiered Pagoda`):** đã kiểm mắt trực tiếp trong Unity (`Quality = 2`, `unity/mac-shots/u206-art/01..06.jpg`, báo cáo `reports/research-20261223-u206-L12-art.md`):

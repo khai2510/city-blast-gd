@@ -230,10 +230,12 @@ namespace CityBlast
 
             var tTag = UI.Img("targetTag", notch, "ui-pill-dark-trans");
             tTag.raycastTarget = false;
-            UI.Place(tTag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -3), new Vector2(38, 17), new Vector2(0.5f, 1));
-            targetTxt = UI.Txt("targetLbl", tTag.transform, Mathf.RoundToInt(targetPct * 100) + "%", 11, C.Hex("#5BFF7A"), true, TextAnchor.MiddleCenter);
+            // U-227 (UX v13 #1): Show explicit "Goal 85%" right on level entry so first-time players see the win target before losing (cleanly inside meter right edge & 8 pt clear of keepR/tip)
+            UI.Place(tTag.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -3), new Vector2(68, 18), new Vector2(0.5f, 1));
+            targetTxt = UI.Txt("targetLbl", tTag.transform, "Goal " + Mathf.RoundToInt(targetPct * 100) + "%", 11, C.Hex("#5BFF7A"), true, TextAnchor.MiddleCenter);
             targetTxt.font = UI.bodyBold;
-            UI.Stretch(targetTxt.rectTransform, 2f, 1f, 2f, 1f);
+            targetTxt.resizeTextForBestFit = true; targetTxt.resizeTextMinSize = 9; targetTxt.resizeTextMaxSize = 11;
+            UI.Stretch(targetTxt.rectTransform, 4f, 1f, 4f, 1f);
 
             meterPct = UI.Txt("pct", meter, "0%", 15, Color.white, true, TextAnchor.MiddleCenter);
             meterPct.font = UI.bodyBold;
@@ -384,6 +386,33 @@ namespace CityBlast
             boostCaptionCg = boostCaptionT.gameObject.AddComponent<CanvasGroup>();
             boostCaptionCg.blocksRaycasts = false; boostCaptionCg.interactable = false;
             UI.Place(boostCaptionT.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -128f), new Vector2(280f, 50f), new Vector2(0.5f, 1f));
+
+            // U-227 (UX v13 #1): Brief opening highlight pulse on the 85% goal notch so the win line catches the eye at level start (off under Reduce Motion)
+            if (!Save.D.rm && notch != null)
+            {
+                var introCo = UI.Run(GoalIntroPulseRun());
+                if (introCo != null) fxCoros.Add(introCo);
+            }
+        }
+
+        IEnumerator GoalIntroPulseRun()
+        {
+            if (notch == null) yield break;
+            var halo = UI.Img("goalIntroGlow", notch, "ui-glow-round-soft", new Color(0.45f, 1f, 0.62f, 0f));
+            halo.type = UnityEngine.UI.Image.Type.Simple; halo.raycastTarget = false;
+            UI.Place(halo.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(38f, 38f));
+            fxLayers.Add(halo.gameObject);
+            yield return new WaitForSecondsRealtime(0.18f);
+            yield return UI.Tween(0.95f, x =>
+            {
+                if (notch == null || halo == null) return;
+                float s = Mathf.Sin(x * Mathf.PI);
+                notch.localScale = Vector3.one * (1f + 0.22f * s);
+                halo.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.75f, 1.55f, s);
+                halo.color = new Color(0.45f, 1f, 0.62f, 0.72f * s);
+            });
+            if (notch != null) notch.localScale = Vector3.one;
+            if (halo != null) { fxLayers.Remove(halo.gameObject); Destroy(halo.gameObject); }
         }
 
         // U-105: Static cached vignette Texture2D + Sprite (0 native texture leaks across level loads)
@@ -1226,32 +1255,61 @@ namespace CityBlast
             {
                 if (boostCaptionT == null) return;
                 if (boostCaptionCo != null) { UI.Stop(boostCaptionCo); boostCaptionCo = null; }
-                boostCaptionCo = UI.Run(BoostCaptionRun(s));
+                boostCaptionCo = UI.Run(BoostCaptionRun(s, meterTargetPct));
                 return;
             }
             if (captionT != null) UI.Run(CaptionRun(s));
         }
 
-        // U-171(3) / U-201: appear right on booster impact (0.02 s) in the clear sky band under 85% so players see "SMASH!" / "STRIKE!" immediately
-        IEnumerator BoostCaptionRun(string s)
+        // U-171(3) / U-201 / U-227 (UX v13 #2): Scale booster callout ("SMASH!" / "STRIKE!" / "CLANG!") size & intensity by actual % dealt
+        // (<5% stays compact & restrained; 5-14% medium; >=15% full vivid gold hero callout)
+        IEnumerator BoostCaptionRun(string s, float basePct)
         {
             var ct = boostCaptionT;
             if (ct == null) yield break;
             ct.text = "";
-            yield return new WaitForSecondsRealtime(0.02f);
+            yield return new WaitForSecondsRealtime(0.05f);
             if (ct == null) yield break;
             UI.HideToast();
-            ct.text = s; ct.color = C.Timber;
-            if (boostCaptionCg != null) boostCaptionCg.alpha = 1f;
+            bool isClang = s == "CLANG!";
+            float peakGain = 0f;
+            {
+                float live = meterTargetPct;
+                if (activeGame != null && activeGame.sim != null) live = Mathf.Max(live, activeGame.sim.Score());
+                peakGain = Mathf.Max(0f, (live - basePct) * 100f);
+            }
+            float curScale = (isClang || peakGain < 5f) ? 0.58f : (peakGain < 15f ? 0.86f : 1.10f);
+            float curAlphaPeak = (isClang || peakGain < 5f) ? 0.84f : 1f;
+            Color curCol = isClang ? C.Hex("#D8E2EE") : (peakGain < 5f ? C.Hex("#FFE09A") : (peakGain < 15f ? C.Timber : C.Hex("#FFF05A")));
+            float curTilt = Save.D.rm ? 0f : ((isClang || peakGain < 5f) ? 0f : (peakGain < 15f ? -1.6f : -2.4f));
+
+            ct.text = s; ct.color = curCol;
+            if (boostCaptionCg != null) boostCaptionCg.alpha = curAlphaPeak;
             yield return UI.Tween(0.72f, x =>
             {
                 if (ct == null) return;
-                float p = UI.PopIn(Mathf.Min(1f, x / 0.20f)) * 1.08f;
+                float live = meterTargetPct;
+                if (activeGame != null && activeGame.sim != null) live = Mathf.Max(live, activeGame.sim.Score());
+                float g = Mathf.Max(0f, (live - basePct) * 100f);
+                if (g > peakGain) peakGain = g;
+
+                float tScale = (isClang || peakGain < 5f) ? 0.58f : (peakGain < 15f ? 0.86f : 1.10f);
+                float tAlpha = (isClang || peakGain < 5f) ? 0.84f : 1f;
+                Color tCol = isClang ? C.Hex("#D8E2EE") : (peakGain < 5f ? C.Hex("#FFE09A") : (peakGain < 15f ? C.Timber : C.Hex("#FFF05A")));
+                float tTilt = Save.D.rm ? 0f : ((isClang || peakGain < 5f) ? 0f : (peakGain < 15f ? -1.6f : -2.4f));
+
+                float k = 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime);
+                curScale = Mathf.Lerp(curScale, tScale, k);
+                curAlphaPeak = Mathf.Lerp(curAlphaPeak, tAlpha, k);
+                curCol = Color.Lerp(curCol, tCol, k);
+                curTilt = Mathf.Lerp(curTilt, tTilt, k);
+
+                float p = UI.PopIn(Mathf.Min(1f, x / 0.20f)) * curScale;
                 ct.transform.localScale = Vector3.one * p;
-                ct.transform.localRotation = Quaternion.Euler(0, 0, Save.D.rm ? 0f : -2.2f * (1f - x));
-                float a = x < 0.74f ? 1f : Mathf.Clamp01(1f - (x - 0.74f) / 0.26f);
+                ct.transform.localRotation = Quaternion.Euler(0, 0, curTilt * (1f - x));
+                float a = (x < 0.74f ? 1f : Mathf.Clamp01(1f - (x - 0.74f) / 0.26f)) * curAlphaPeak;
+                ct.color = boostCaptionCg != null ? curCol : new Color(curCol.r, curCol.g, curCol.b, a);
                 if (boostCaptionCg != null) boostCaptionCg.alpha = a;
-                else ct.color = new Color(C.Timber.r, C.Timber.g, C.Timber.b, a);
             });
             if (ct != null) { ct.text = ""; ct.transform.localScale = Vector3.one; ct.transform.localRotation = Quaternion.identity; }
             if (boostCaptionCg != null) boostCaptionCg.alpha = 1f;
