@@ -1,7 +1,7 @@
 // Real-Play bench driver: the BODY of an MCP execute_code call (Play mode). Not in Assets, Unity never compiles it. Ran 21/12 on L30.
 // Jobs: /tmp/cbm/jobs.txt "<level>:<mode>[:shot]" separated by spaces, newline at the end. F = stand 10 s, S = sample plan wave by wave
 // (L14, L28, L30), P = whole plan in one BLAST, R<n> = n random taps from the opening view, X<n> / Z<n> = n TNT on the T2 stone (L30), T<n> = WT
-// drums side (L28). Results /tmp/cbm/out.txt, last line DONE. Back up the save first; close any open level when done.
+// drums side (L28), B<n> = n TNT on V's back pier cluster (Unity x-, z+ = web x-, z-), nearest the corner first (L14, U-207), Q<n> = L14 plan entries 12.. (the bare back faces) only, one wave, houses untouched. Results /tmp/cbm/out.txt, last line DONE. Back up the save first; close any open level when done.
 Application.runInBackground = true;
 var BF = System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Public;
 var tG = typeof(CityBlast.Game);
@@ -43,8 +43,9 @@ cb = () => {
       if (w > 1) log += " | W"+(w-1)+"="+(g.sim.Score()*100).ToString("0.0")+"/k"+(g.sim.Collateral()*100).ToString("0.0")+"/f"+g.sim.fuelBooms+bld(g);
       if (mEnd != null) mEnd.Invoke(g, null);
       int placed = 0; char mc = mode[0];
-      if (mc == 'S' || mc == 'P') {
+      if (mc == 'S' || mc == 'P' || mc == 'Q') {
         int[][] W = lv == 30 ? new[]{ new[]{0,1,2,3}, new[]{4,5,6,7,8,9} } : lv == 28 ? new[]{ new[]{0,1,2}, new[]{3,4}, new[]{5,6,7,8,9,10} } : lv == 14 ? new[]{ new[]{0,1,2,3,4,5,6,7,8,9,10,11}, new[]{12,13,14,15,16,17,18,19} } : new int[0][];
+        if (mc == 'Q') { int qn = int.Parse(mode.Substring(1)); var al = new List<int>(); for (int i = 12; i < 12 + qn && i < g.L.plan.Count; i++) al.Add(i); W = new[]{ al.ToArray() }; }
         if (mc == 'P') { var al = new List<int>(); for (int i=0;i<g.L.plan.Count;i++) al.Add(i); W = new[]{ al.ToArray() }; }
         if (w > W.Length) { stage = 2; return; }
         foreach (int i in W[w-1]) { var kv = g.L.plan[i]; var m = g.sim.blocks[kv.Key]; if (m.dead || m.rb == null) continue;
@@ -55,9 +56,9 @@ cb = () => {
         int N = int.Parse(mode.Substring(1));
         if (mc == 'R') { for (int tr = 0; tr < 6000 && placed < N; tr++) { RaycastHit h; if (!Physics.Raycast(Camera.main.ScreenPointToRay(new Vector3((float)rnd.NextDouble()*1080f, (float)rnd.NextDouble()*1920f, 0)), out h, 500f)) continue; if (h.point.y > 9f) continue;
             foreach (var m in g.sim.blocks) if (m.rb != null && m.rb == h.collider.attachedRigidbody) { if (!m.anchor && !m.keep && !m.prop && (bool)mPlace.Invoke(g, new object[]{ m, h.point, h.normal })) placed++; break; } } }
-        else { string bid = mc == 'T' ? "WT" : "T2"; var dir = mc == 'X' ? Vector3.right : mc == 'Z' ? Vector3.back : Vector3.left;
-          var c = new List<CityBlast.Member>(); float ext = -999; foreach (var m in g.sim.blocks) { if (m.anchor || m.keep || m.prop || m.d == null || m.d.bid != bid || m.P.y > 5f) continue; if (mc != 'T' && m.d.key != "g7uLbStone") continue; ext = Mathf.Max(ext, Vector3.Dot(m.P, dir)); c.Add(m); }
-          c = c.FindAll(m => Vector3.Dot(m.P, dir) > ext - 0.6f);
+        else { string bid = mc == 'T' ? "WT" : mc == 'B' ? "V" : "T2"; var dir = mc == 'X' ? Vector3.right : mc == 'Z' ? Vector3.back : mc == 'B' ? new Vector3(-1, 0, 1).normalized : Vector3.left;
+          var c = new List<CityBlast.Member>(); float ext = -999; foreach (var m in g.sim.blocks) { if (m.anchor || m.keep || m.prop || m.d == null || m.d.bid != bid || m.P.y > 5f) continue; if (mc != 'T' && mc != 'B' && m.d.key != "g7uLbStone") continue; ext = Mathf.Max(ext, Vector3.Dot(m.P, dir)); c.Add(m); }
+          c = c.FindAll(m => Vector3.Dot(m.P, dir) > ext - (mc == 'B' ? 2.0f : 0.6f)); if (mc == 'B') c.Sort((p1, p2) => Vector3.Dot(p2.P, dir).CompareTo(Vector3.Dot(p1.P, dir)));
           for (int i = 0; i < N && c.Count > 0; i++) { var m = c[i % c.Count]; var pw = m.P + dir * Mathf.Abs(Vector3.Dot(m.half, new Vector3(Mathf.Abs(dir.x), 0, Mathf.Abs(dir.z)))) + Vector3.up * 0.3f * (i / c.Count); if ((bool)mPlace.Invoke(g, new object[]{ m, pw, dir })) placed++; } } }
       log += " p"+placed; if (placed == 0) { stage = 2; return; }
       mBlast.Invoke(g, null); lastW = w; t0 = now(); mid = false; return;
