@@ -915,3 +915,4 @@
 2026-12-23 17:25 | gemini | - | idle | MERGED=0; M7 đóng băng iOS, 0 việc art ready của Gemini (U-227 PASS, chưa có UX vòng 14), đã đủ 2/2 R&D ngày 23/12; Console 0 lỗi/0 warning, không ở Play; MCP cuối lượt ok (CityBlastU)
 2026-12-23 17:25 | gemini | - | idle | không có commit code
 2026-12-23 17:3x | claude | - | build | MERGED=1 chỉ notes PREP 176 (0 code); refresh force + compile: 0 lỗi, 0 warning (chỉ cảnh báo nối lại WebSocket MCP sau domain reload); không ở Play; sửa dòng QUEUE U-216: (2)/(3) đã có trong m6gate.py (chạy lại exit 0, không chặn) → chỉ chờ Khai; handoff giữ nguyên (không có gì mới cho Gemini chấm); mcp cuối lượt ok (CityBlastU duy nhất)
+2026-12-23 17:27 | claude | - | idle | không có commit code
