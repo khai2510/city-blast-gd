@@ -2864,3 +2864,8 @@
 - wt còn 2 commit chưa vào ws-unity: `f5327223` + `5df96793` (U-228 UX vòng 13: No Thanks thẻ Continue + bench `tntleft.cs`) — kế hoạch kiểm ở PREP 169, giữ nguyên.
 - Rà QUEUE việc Claude: U-228 các mục (1)–(7) đã PREP/kiểm xong (chỉ còn vòng 13 chờ build); U-222/U-225 đã làm (`940c1c06`/`7dff298e`, dòng QUEUE chưa cập nhật); U-184/U-197 sau U-186 (chưa chấm) và Khai đang khoá L1–36; U-188/U-216 bảng T cần Unity; U-200 L40 cần thử U-99c trên Unity; U-211(2) sau U-210 (hoãn); U-217/U-218 sau U-216; U-99b/c gộp L31–36 (khoá); U-220/U-226/U-161b/U-221 proposed chờ Khai/Lead. → Dừng PREP.
 - Lượt build kế: kiểm PREP 169 (U-228 vòng 13), rồi U-216 bảng T L1–36 nếu còn giờ.
+
+## 2026-12-23 PREP (171): không có việc mới làm được ngoài Unity
+- Đầu lượt: STATE `commit_awaiting_verdict: 8fdc4136` (build U-228 vòng 13 + U-227 Gemini) → KHÔNG gộp ws-unity; gộp `cg-good-20261223-162712-27824-9489` sạch → `955c2e83`. wt không còn commit ngoài ws-unity.
+- QUEUE từ PREP 170 chỉ đổi dòng U-227/U-228 (awaiting test). Rà lại việc Claude như PREP 170: không có việc ready làm được không cần Unity; M7 đóng băng tính năng (U-217/U-218 là khung mới, để sau phát hành). → Dừng PREP.
+- Lượt build kế: kiểm U-227 theo handoff §3 (Goal 85 %, chữ khen theo %, nút xu xanh dương, Piggy "Min 1,500", bench iap), rồi U-216 bảng T L1–36 nếu còn giờ.
