@@ -26,6 +26,10 @@ namespace CityBlast
         bool PreWants(int idx, LevelInfo li)
         {
             if (li == null || !(li.hard || li.boss)) return false;
+            // U-228(6) / U-227 C8: no pick card of three locked tiles (L8 Hard before the Ball opens at L9)
+            bool anyOpen = false;
+            foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) { anyOpen = true; break; }
+            if (!anyOpen) return false;
             int f; failN.TryGetValue(idx, out f);
             return f == 0 || f >= 2;
         }
@@ -127,6 +131,7 @@ namespace CityBlast
 
         public void WalletChanged() { if (game != null) game.WalletChanged(); }   // U-129a
         public bool LoseCardOpen { get { return game != null && game.LoseOpen; } }   // U-147.8
+        public bool InLevel { get { return busy || game != null; } }   // U-228(6): a level is starting (pick card, build) or on
 
         public LevelInfo Info(int idx) { return idx >= 0 && idx < levels.Count ? levels[idx] : null; }
 

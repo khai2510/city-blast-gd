@@ -101,6 +101,9 @@ namespace CityBlast
 
         public void CheckHomeOffer(bool afterLoss)
         {
+            // U-228(6) / U-227 C4: the auto cards are for a player on Home; a level already starting (App.Start after the studio
+            // card, a quick Play) keeps them for the next Home arrival (the pick is not taken, OfferTiming unchanged)
+            if (!AutoCardOk) { Refresh(); return; }
             var ctx = OfferNow(afterLoss);
             var pick = OfferTiming.OnHome(ref Save.D.shop.offer, ctx);
             Save.Write();
@@ -117,8 +120,11 @@ namespace CityBlast
         // U-225: set by Game.Win on the first win of a level 10k; cleared when the next level starts (Win card > Next skips Home)
         public int areaPending;
 
+        bool AutoCardOk { get { return HomeVisible && (App.I == null || !App.I.InLevel); } }
+
         void ShowHomePick(OfferPick pick)
         {
+            if (!AutoCardOk) return;   // U-228(6): Home was left while "AREA N COMPLETE!" ran; the pack waits on the chip / in the Shop
             if (pick.kind == OfferKind.Timed || pick.kind == OfferKind.Piggy)
                 ShowOfferModal(pick, "home");
             else if (pick.kind == OfferKind.DailyGift)
@@ -663,6 +669,8 @@ namespace CityBlast
         }
 
         public bool HomeVisible { get { return home != null && home.gameObject.activeSelf; } }
+        // U-228(6): every level of the build won; Play then goes to the Map with "More levels soon" (App.PlayLevel)
+        static bool PastLast { get { return App.I != null && App.I.levels.Count > 0 && Save.D.level >= App.I.levels.Count; } }
         public RectTransform HomeCoinPill;
 
         void BuildHome()
@@ -912,7 +920,7 @@ namespace CityBlast
                 var li = App.I.Info(Save.D.level);
                 bool isBoss = li != null && li.boss;
                 bool isHard = li != null && li.hard && !isBoss;
-                playLevelTxt.text = "Level " + n;
+                playLevelTxt.text = PastLast ? "More Soon" : "Level " + n;   // U-228(6) / U-227 C7: no "Level 40" of a 39-level build
                 playTabTxt.text = isBoss ? "Boss" : isHard ? "Hard" : "Play";
                 playTabTxt.color = isBoss ? C.BossOl : isHard ? C.HardOl : C.Hex("#5E3104");
                 playImg.sprite = UI.S(isBoss ? "btn-boss" : isHard ? "btn-hard" : "ui-btn-play-green");
@@ -1113,7 +1121,7 @@ namespace CityBlast
 
             var playWrap = UI.Node("playWrap", panel.transform);
             playWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
-            var playBtn = UI.Btn("playChest", playWrap, "ui-btn-green-rect", "Play Level " + nextLv, 22, () =>
+            var playBtn = UI.Btn("playChest", playWrap, "ui-btn-green-rect", PastLast ? "More Levels Soon" : "Play Level " + nextLv, 22, () =>
             {
                 if (chestModal != null) { Destroy(chestModal.gameObject); chestModal = null; }
                 Motion.FlashTransition();
@@ -1748,7 +1756,7 @@ namespace CityBlast
             pl2.childControlWidth = true; pl2.childControlHeight = false; pl2.childForceExpandWidth = false; pl2.childForceExpandHeight = false;
             var pTri = UI.Img("tri", ph2, "ui-ic-white-playtri"); pTri.type = UnityEngine.UI.Image.Type.Simple; pTri.preserveAspect = true; pTri.raycastTarget = false;
             var pTriLe = pTri.gameObject.AddComponent<LayoutElement>(); pTriLe.preferredWidth = 22f; pTriLe.preferredHeight = 24f;
-            var playT = UI.Txt("t", ph2, "Level " + (nx + 1), 30, Color.white, true, TextAnchor.MiddleCenter,
+            var playT = UI.Txt("t", ph2, PastLast ? "More Soon" : "Level " + (nx + 1), 30, Color.white, true, TextAnchor.MiddleCenter,
                 nxBoss ? C.BossOl : nxHard ? C.HardOl : C.Hex("#135E24"), 3.6f);
             playT.font = UI.bodyBold;
             playT.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
