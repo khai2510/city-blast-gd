@@ -2762,3 +2762,42 @@
 4. GIF/ảnh trước/sau L24 + L37 cho QUEUE. Không cần chơi mù (không đổi màn); Sky mở Lv.31 nên L21–30 chỉ khi chơi lại.
 5. `python3 -I unity/tools/m6gate.py` exit 0.
 - Handoff Gemini: Sky trên bê tông giờ phá cột rộng ~3.5 m sâu ~17–20 m; VFX `EmitSkyImpactVfx` vẫn ở đỉnh (việc art Đề xuất 3 của audit, nếu muốn cột bụi theo chiều sâu).
+
+## 2026-12-23 PREP (164): U-222 Starter chồng sau thẻ thua/OOPS
+- Đầu lượt: STATE `commit_awaiting_verdict: 18a68462` (U-224) → KHÔNG gộp ws-unity; gộp `cg-good-20261223-132935-27824-25902` (35 commit, xung đột chỉ notes-claude.md, giữ cả hai phần). U-224 đang chờ chấm, không FAIL mới. Việc ready kế: U-99b/c gộp với L31–36, U-184 sau U-186 (chưa chấm), U-188 cần Unity, U-211 sau U-210 (parked), U-216 cần Unity → **U-222**.
+- **Điều tra (đọc code):** `offerModal`, `areaDone` ("AREA N COMPLETE!"), `dailyModal` nằm trên `UI.root`, không dưới `home`; `Screens.HideAll()` (gọi từ `App.PlayRun`, ShowMap, ShowShop, ShowHome) chỉ đóng `chestModal` + ẩn 4 màn → thẻ chào ở lại suốt màn chơi. Luồng thật: `ShowOfferModal` chỉ gọi từ Home (CheckHomeOffer sau GoHome/App.Start, chip Home), có blocker toàn màn → người chơi không bấm Play được khi thẻ đang mở ⇒ luồng thật **không** ra ảnh này; ảnh 06/07 là do bộ chấm (`test-20261223-0352` §18 tự ghi: save tạm `starter=false`, không đóng `offerModal` như uxtour). Vẫn chặn cho chắc: thẻ chào không được sống qua chuyển màn.
+- **Đổi (`Screens.cs` `HideAll`):** đóng `offerModal` (+ xoá timer offerModal*), `areaDone`, `dailyModal` như bấm ✕. Gói vẫn ở chip Home / Shop; không đổi thời điểm/điều kiện chào (U-220h). `AreaCompleteThenOffer` tự `yield break` khi `ov` bị huỷ.
+### Kế hoạch kiểm (lượt build)
+1. Compile + Console 0 lỗi.
+2. Save thật vừa thắng L9 (starter chưa hiện): GoHome → Starter tự mở → ✕ → Play L10 → thua: thẻ thua sạch. Lặp lại kiểu bộ chấm: để Starter mở, gọi `App.I.PlayLevel(13)` từ execute_code → `UI.root.Find("offerModal") == null` sau 1 khung, thẻ thua/OOPS L14/L15 không còn ruy băng Starter phía sau (chụp như `mac-shots/a7a87218/06,07`).
+3. Thắng L10 (Area 1 Boss) có gói theo giờ: "AREA 1 COMPLETE!" 1.2 s rồi gói mở (không đổi); chip Home + Shop còn gói; Daily gift mở/✕/claim vẫn như cũ.
+4. uxtour chạy lại 0 lỗi (nó `drop("offerModal")` sẵn, không cần sửa).
+
+## 2026-12-23 PREP (164b): U-225 "AREA N COMPLETE!" tách khỏi gói + pill Area kẹp màn cuối
+- **Đổi:**
+  - `Game.Win`: thắng lần đầu L10/20/30/40 (`(idx+1) % 10 == 0`, `firstWin`) → `Screens.I.areaPending = (idx+1)/10`.
+  - `Screens.CheckHomeOffer`: `!afterLoss && areaPending > 0` → `AreaCompleteThen(area, pick)` (đổi tên từ `AreaCompleteThenOffer`) rồi `ShowHomePick(pick)` (gói Timed/Piggy hoặc quà ngày, như cũ; không có gì thì chỉ ăn mừng). `areaPending` xoá sau khi dùng và trong `App.PlayRun` (Win > Next đi thẳng L11: không hiện muộn ở lần về Home sau). Không lưu save (mở lại app không hiện lại). `OfferTiming` không đổi.
+  - Dòng phụ: màn cuối của build (area*10 ≥ levels.Count) → "More levels soon" thay "Area N+1 is open".
+  - Pill Home: `pillLv = min(Save.D.level, levels.Count − 1)` → hết 39 màn hiện "Area 4 · 9/10" (L39) thay "10/10". Nhãn nút Play / CTA Map "Level 40" chưa đụng (thuộc U-226, chờ Khai).
+### Kế hoạch kiểm (lượt build)
+1. Compile 0 lỗi (C# 6).
+2. Save level 9, `starter` đã hiện (không có gói nào chờ): thắng L10 → Home: "AREA 1 COMPLETE!" 1.2 s (bấm tắt được), sau đó không thẻ nào; pill "Area 2 · 1/10". Lặp với save mới tinh (Starter chưa hiện): ăn mừng rồi Starter (giữ U-173(2)).
+3. Thắng L20 (Builder Offer) / L30 (Master): ăn mừng rồi gói, như trước. Thắng L10 rồi Next → L11 → Home: KHÔNG ăn mừng. Thua về Home: không ăn mừng. Chơi lại L10 đã qua → Home: không ăn mừng.
+4. Save level 39 (đủ 39 màn): pill "Area 4 · 9/10"; nếu có L40 trong build thì thắng L40 → "AREA 4 COMPLETE!" + "More levels soon".
+5. Kết hợp U-222: trong lúc ăn mừng không vào màn được (blocker); `HideAll` huỷ `areaDone` → coroutine dừng, không mở gói đè lên màn.
+
+## 2026-12-23 PREP (165): U-198 gói xu lớn
+- Đầu lượt: STATE `commit_awaiting_verdict: none`, gộp `cg-good-20261223-141646-27824-5074` (xung đột chỉ notes-claude.md, giữ phần PREP 164/164b). Việc ready kế sau U-222/U-225 (đã PREP): U-99b/c (gộp L31–36), U-184 sau U-186, U-188/U-216 cần Unity, U-211 sau U-210 (parked), U-217 sau U-216 → **U-198**.
+- Code cũ đã có $49.99/40,000 và $99.99/100,000 từ U-82, nên "thêm 3 gói lớn $29.99/$54.99/$99.99" = thêm 2 bậc, bỏ $49.99 (sát $54.99).
+- **Đổi:**
+  - `Economy.cs` `Iap.Coins` (7, theo giá tăng dần): coins_1..4 như cũ; `coins_5` Super $29.99 / 24,000; `coins_6` Giant $54.99 / 48,000; `coins_7` Mega $99.99 / 100,000. Xu/$ 503 → 561 → 621 → 700 → 800 → 873 → 1000.
+  - `Screens.StoreSku`: coins_5 → `.coins.24000`, coins_6 → `.coins.48000`, coins_7 → `.coins.100000` (SKU $99.99 không đổi).
+  - Shop lưới gói xu: viền vàng + "Best Value" = gói cuối (`Iap.Coins.Length - 1`, trước đây cứng `idx == 5`); hàng cuối 1 thẻ thêm ô trống `coinPad` để thẻ giữ nửa bề rộng.
+  - `Editor/IapCatalogExporter.cs`: 2 SkuSpec mới khớp Economy (tier 30 / 51). `tools/bench/iap.cs`: số mong đợi coins_5 c24700, coins_6 c48700, coins_7 c100700.
+  - NEEDS_REVIEW: Product ID mới cho Lead/Khai.
+### Kế hoạch kiểm (lượt build)
+1. Compile 0 lỗi (C# 6).
+2. Shop (Sandbox): mục Coin Packs 4 hàng: 1,000 $1.99 | 2,800 $4.99 / 6,200 $9.99 | 14,000 $19.99 / 24,000 $29.99 | 48,000 $54.99 / **100,000 $99.99 thẻ vàng + Best Value**, thẻ cuối nửa bề rộng, bên phải trống. Giá vừa nút (`FitPrice`), không tràn. Chụp 1320×2868.
+3. Mua giả $54.99 → +48,000 xu, toast đúng. Coin shortage (thiếu > 48,000) gợi ý gói $99.99; thiếu 20,000 gợi ý $29.99.
+4. Bench `unity/tools/bench/iap.cs` (execute_code) → "OK n", 0 FAIL (số sản phẩm 17).
+5. Menu CityBlast/Export Unity IAP Catalog (U-102) → 0 lỗi "Economy.Iap mismatch".

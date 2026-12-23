@@ -160,6 +160,7 @@ namespace CityBlast
             }
             EndLevel();
             Screens.I.HideAll();
+            Screens.I.areaPending = 0;   // U-225: Win card > Next went past Home; no "AREA N COMPLETE!" later over another level
             // U-94a (Khai 19/12): the level is built first and seen for 0.6 s, then its intro cards come up over it (web INTROFIRST
             // showed them before the build). Never on Hard / Boss levels (Intros.Due), so never together with picks.
             var cards = retry ? new List<IntroDef>() : Intros.Due(idx + 1, li.hard || li.boss);

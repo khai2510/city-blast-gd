@@ -56,8 +56,9 @@ namespace CityBlast
                 case "coins_2":      return IapBundlePrefix + "coins.2800";
                 case "coins_3":      return IapBundlePrefix + "coins.6200";
                 case "coins_4":      return IapBundlePrefix + "coins.14000";
-                case "coins_5":      return IapBundlePrefix + "coins.40000";
-                case "coins_6":      return IapBundlePrefix + "coins.100000";
+                case "coins_5":      return IapBundlePrefix + "coins.24000";
+                case "coins_6":      return IapBundlePrefix + "coins.48000";
+                case "coins_7":      return IapBundlePrefix + "coins.100000";
                 default:             return IapBundlePrefix + (internalId ?? "item");
             }
         }
@@ -104,15 +105,22 @@ namespace CityBlast
             var pick = OfferTiming.OnHome(ref Save.D.shop.offer, ctx);
             Save.Write();
             Refresh();
+            // U-225: "AREA N COMPLETE!" comes on the first Home arrival after a first win of an area's Boss (L10/20/30/40), with or
+            // without a pack to sell (U-173(2) tied it to OfferKind.Timed, so L10/L40 and packless areas had none); the card picked
+            // by OfferTiming (unchanged) opens after it.
+            int area = afterLoss ? 0 : areaPending;
+            areaPending = 0;
+            if (area > 0) StartCoroutine(AreaCompleteThen(area, pick));
+            else ShowHomePick(pick);
+        }
+
+        // U-225: set by Game.Win on the first win of a level 10k; cleared when the next level starts (Win card > Next skips Home)
+        public int areaPending;
+
+        void ShowHomePick(OfferPick pick)
+        {
             if (pick.kind == OfferKind.Timed || pick.kind == OfferKind.Piggy)
-            {
-                // U-173(2): a pack that opens right after an area's Boss (L10/L20/L30 beaten) waits behind 1.2 s of "AREA N COMPLETE!"
-                int beaten = Save.D.level;
-                if (pick.kind == OfferKind.Timed && !afterLoss && beaten > 0 && beaten % 10 == 0)
-                    StartCoroutine(AreaCompleteThenOffer(beaten / 10, pick));
-                else
-                    ShowOfferModal(pick, "home");
-            }
+                ShowOfferModal(pick, "home");
             else if (pick.kind == OfferKind.DailyGift)
             {
                 if (Services.Analytics != null) Services.Analytics.Event("gift_show", new Dictionary<string, object> { { "step", DailyGift7.NextStep(Save.D.shop.gift) } });
@@ -123,8 +131,8 @@ namespace CityBlast
         public const float AreaCompleteSecs = 1.2f;
         RectTransform areaDone;
 
-        // U-173(2): full-screen "AREA N COMPLETE!" for AreaCompleteSecs (a tap ends it), then the pack
-        IEnumerator AreaCompleteThenOffer(int area, OfferPick pick)
+        // U-173(2) / U-225: full-screen "AREA N COMPLETE!" for AreaCompleteSecs (a tap ends it), then the Home card (if any)
+        IEnumerator AreaCompleteThen(int area, OfferPick pick)
         {
             if (areaDone != null) { Destroy(areaDone.gameObject); areaDone = null; }
             var ov = UI.Full("areaComplete", UI.root);
@@ -140,7 +148,8 @@ namespace CityBlast
             var head = UI.Txt("h", col, "AREA " + area + " COMPLETE!", 40, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 5f);
             head.raycastTarget = false;
             UI.Place(head.rectTransform, new Vector2(0.5f, 0.55f), Vector2.zero, new Vector2(360f, 120f));
-            var sub = UI.Txt("s", col, "Area " + (area + 1) + " is open", 18, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 3f);
+            bool nextOpen = App.I == null || area * 10 < App.I.levels.Count;   // U-225: the last area of the build has no next one
+            var sub = UI.Txt("s", col, nextOpen ? "Area " + (area + 1) + " is open" : "More levels soon", 18, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 3f);
             sub.raycastTarget = false;
             UI.Place(sub.rectTransform, new Vector2(0.5f, 0.55f), new Vector2(0f, -70f), new Vector2(360f, 40f));
             if (Services.Haptics != null) Services.Haptics.Play("ui_tap");
@@ -156,8 +165,8 @@ namespace CityBlast
             }
             if (ov != null) Destroy(ov.gameObject);
             if (areaDone == ov) areaDone = null;
-            if (ov == null) yield break;   // Home was torn down meanwhile: the pack waits for the chip / Shop
-            ShowOfferModal(pick, "home");
+            if (ov == null) yield break;   // Home was left meanwhile (HideAll): the pack waits for the chip / Shop
+            ShowHomePick(pick);
         }
 
         void ShowOfferModal(OfferPick pick, string trigger)
@@ -642,6 +651,13 @@ namespace CityBlast
         {
             shopShownOfferId = null;
             if (chestModal != null) { chestModal.gameObject.SetActive(false); Destroy(chestModal.gameObject); chestModal = null; }   // never left open over the next screen
+            // U-222: the Home cards (pack offer, its "AREA N COMPLETE!" lead-in, daily gift) live on UI.root, not under Home, so a
+            // screen change used to leave them up behind the level and its lose / OOPS card. Leaving Home drops them (= their ✕);
+            // the offer stays on the Home chip / in the Shop. Offer timing is not changed (U-220h).
+            if (offerModal != null) { offerModal.name = "_oldOffer"; offerModal.gameObject.SetActive(false); Destroy(offerModal.gameObject); offerModal = null; }
+            offerModalTimerTxt = null; offerModalId = null; offerModalSecs = 0;
+            if (areaDone != null) { areaDone.gameObject.SetActive(false); Destroy(areaDone.gameObject); areaDone = null; }
+            if (dailyModal != null) { dailyModal.name = "_oldDaily"; dailyModal.gameObject.SetActive(false); Destroy(dailyModal.gameObject); dailyModal = null; }
             foreach (var r in new[] { home, map, settings, shop })
                 if (r != null) r.gameObject.SetActive(false);
         }
@@ -859,8 +875,11 @@ namespace CityBlast
             {
                 homeCoins.text = Save.D.coins.ToString("N0");
                 int n = Save.D.level + 1;
-                int area = (Save.D.level / 10) + 1;
-                int inArea = (Save.D.level % 10) + 1;
+                // U-225: after the last level of the build the pill stays on that level (was one step past it: "Area 4 · 10/10" of 39)
+                int pillLv = Save.D.level;
+                if (App.I != null && App.I.levels.Count > 0) pillLv = Mathf.Min(pillLv, App.I.levels.Count - 1);
+                int area = (pillLv / 10) + 1;
+                int inArea = (pillLv % 10) + 1;
                 if (areaText != null) areaText.text = "Area " + area + " · " + inArea + "/10";
                 GameClock.Read();
                 int chestProg = Save.D.level % Economy.ChestEvery;
@@ -2335,7 +2354,7 @@ namespace CityBlast
                 {
                     int idx = rowIdx + colIdx;
                     var def = Iap.Coins[idx];
-                    bool highlight = idx == 5;   // U-157(2) (Khai 22/12): no "Popular" pack until real sales say so
+                    bool highlight = idx == Iap.Coins.Length - 1;   // U-157(2) (Khai 22/12): no "Popular" pack until real sales say so; U-198: Best Value = last (most coins per $)
                     var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
 
                     var cv = UI.Node("cv", card.transform); UI.Stretch(cv, 10f, 10f, 10f, 12f);
@@ -2358,8 +2377,10 @@ namespace CityBlast
                     var pt = UI.Txt("t", buyBtn.transform, Store.Price(def.id), 17, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
                     pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f); FitPrice(pt);
 
-                    if (idx == 5) ShopBadge(card.transform, "Best Value");
+                    if (highlight) ShopBadge(card.transform, "Best Value");
                 }
+                // U-198: 7 packs, the last row has one card; a blank cell keeps it half width like the rest of the grid
+                if (rowIdx + 1 >= Iap.Coins.Length) UI.Node("coinPad", gridRow);
             }
 
             // -------- SECTION 5: RESTORE PURCHASES (Apple Guideline 3.1.1) & SANDBOX STATUS --------
