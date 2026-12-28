@@ -386,3 +386,4 @@
 - 2026-12-28 15:13 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
 - 2026-12-28 15:15 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
 - 2026-12-28 15:50 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
+- 2026-12-28 15:53 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
