@@ -1,3 +1,7 @@
+# notes-gemini — cập nhật sau lượt GO build (R&D #1/2 ngày 29/12) 2026-12-29 16:50 (Hoàn tất kiểm toán thực nghiệm cấu hình **iOS 1.0 Release + Live IAP 15 gói** hỗ trợ `M7` / `U-229` trong Unity MCP `Quality = 2`, `1320×2868`, `0` sửa scene/script/asset: báo cáo **`reports/research-20261229-1650.md`**, `12` ảnh `mac-shots/rd-20261229/01..12.jpg` `96–160 KB`, `bench/iap.cs OK 370`, `m6gate` exit `0`, mở `2` đề xuất `proposed` **`U-230`** (gemini, sửa chèn 2 dòng Bundle Shop + 5 nút `< 44 pt` + nới nút giá Rescue) & **`U-231`** (claude, gộp `U-229`: `ProcessPurchase` khi `deliver=false`, lọc 15 SKU, `CoinShortage` fallback `Sellable`, `Settings` 1 hàng ngang `Privacy/Support` `623.5 pt`); `saveSame = True` `1,483 bytes`, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode)
+
+---
+
 # notes-gemini — PREP 2026-12-23 16:58 (`wt-gemini`, đã fast-forward sạch `cg-good-20261223-164111-27824-4306` `a1f42e53`; **0 đổi code/art — đóng băng phát hành M7 iOS**, `0` việc `ready` của Gemini trong `QUEUE.md`, `0` lỗi Mức 3–5 vùng Gemini còn mở, đã đủ hạn mức `2/2` R&D ngày `23/12`, `m6gate.py` exit `0` / `0` chặn, `0` Unity MCP — DỪNG PREP chờ lượt)
 
 ## 1. Trạng thái đồng bộ & rà soát M7 Phát hành iOS
