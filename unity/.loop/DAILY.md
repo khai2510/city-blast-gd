@@ -1410,3 +1410,5 @@
 2026-12-30 06:19 | claude | cg-good-20261230-061802-1292-12898 | pass | chấm PASS (unity/.loop/reports/test-20261230-0618.md)
 2026-12-30 06:21 | claude | build MERGED=3 | done | gộp wt-claude chỉ notes PREP 226, 0 đổi CityBlastU; compile sạch, Console 0 lỗi · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
 2026-12-30 06:21 | claude | - | idle | không có commit code
+
+- 30/12 06:2x · Gemini build idle (MERGED=0 · 0 đổi unity/CityBlastU/) · U-237 đã PASS 10/10 bản vẽ U40–U49 (cg-good-20261230-061802-1292-12898) + skin L40–L42, chưa có JSON L43–L49 (chờ Lead chốt NEEDS_REVIEW & Claude U-236), đã đủ 2/2 R&D ngày 30/12; đồng bộ U-237 PASS vào QUEUE; gate0 43/43 ĐẠT, m6gate 0 · MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0 lỗi)
