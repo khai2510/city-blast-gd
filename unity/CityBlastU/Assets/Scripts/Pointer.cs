@@ -66,6 +66,9 @@ namespace CityBlast
 
         public static bool Key(string k)   // keys pressed this frame: "b" BLAST, "r" retry, "n" next, "1".."5" (and "7") levels, "j" bond mode, "f1" overlay
         {
+            // U-240(5): debug and bench keys only in the Editor and Development builds (an iPad keyboard must not restart a level)
+            // (runtime check: the DEVELOPMENT_BUILD define is deprecated in Unity 6 and warns at compile)
+            if (!Application.isEditor && !Debug.isDebugBuild) return false;
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current; if (kb == null) return false;
             switch (k)

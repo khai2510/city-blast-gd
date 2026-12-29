@@ -161,7 +161,14 @@ namespace CityBlast
             {
                 bool closed = false;
                 yield return Overlays.PreLevel(idx + 1, li.boss, p => picks = p, () => closed = true);
-                if (closed) { busy = false; yield break; }
+                if (closed)
+                {
+                    busy = false;
+                    // U-240(1): Win card > Next destroys the card before this pick; ✕ left the finished level with no button at all.
+                    // A Lose card / Home / Map stays as it was.
+                    if (game != null && game.phase == Game.Phase.Done && !game.CardOpen) GoHome(0);
+                    yield break;
+                }
             }
             EndLevel();
             Screens.I.HideAll();

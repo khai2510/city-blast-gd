@@ -3030,3 +3030,100 @@
 ## 2026-12-29 PREP (203): không đổi so với PREP 202, không có việc mới
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-192209-1292-27370` → đã có trong wt (merge "Already up to date"). ws-unity sau PREP 202 chỉ có sổ sách loop (DAILY, QUEUE, notes-gemini).
 - U-235 vẫn proposed — cần Khai; việc Claude ready khác (U-99b/c, U-184, U-188, U-197, U-200, U-211, U-217/218) cần đo trong Unity / chờ việc trước / vướng M7 đóng băng. → Dừng PREP. Lượt build kế: không có code mới để compile.
+
+## 2026-12-29 PREP (204): U-236 L40 Twin Stage — dựng web + L40.json (`722dfa27`)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: 6c0975eb` → KHÔNG merge. wt có bản nháp L40 chưa commit (21:12–21:16, viết trước phiếu `c3bee342`, bố cục lệch phiếu) → viết lại theo phiếu `levels-gd/U40/1-GD-SPEC.md` (chỉ có trên ws-unity, đọc bằng `git show c3bee342:…`; KHÔNG thêm phiếu vào wt để tránh xung đột add/add).
+- **Đổi gì:** `g7u.js` `g7uPilotis` thêm `P.xfer = { k, y, h, dk, pw, tnt, inset, uh, col, colL, frame }` (không có `xfer` thì giống hệt cũ: L21/L30 xuất lại 67/184 khối khớp từng khối). `levels.js` U40 theo phiếu §4: T (−4, −2) 12×12, tầng trệt 6 m 4 trụ góc 2.4 m tường trang trí (`gwall` shop z+/x+), đế 6–24 m = **khung cột mảnh 3×3/tầng** (`xfer.frame`, nửa rộng 0.55 < 0.6 → luật crush), tầng kỹ thuật 24–28 m **4 trụ 1.4 m lùi 1 m** (2 TNT/trụ, floor 4: `T:x+`/`T:x-` 4 i), sàn chuyển 28–31 m (hp ×4, băng đồng đua 0.5 m: decor), nửa trên 9×9 31–64 m (4 đoạn, floor 5–8). S (−4, 11) 11×6 20 m `band`. K keep6 (10, −2) loại school "the library", cao 12.4 m (phiếu ghi 9). Base T `stiff-tip pierTnt 4` (phiếu ghi 3, nhưng §7.2 muốn 3 TNT không gãy trụ: pierTnt 3 thì 3+3 z+ thắng 93.8 % một đợt). `L40.json` 109 bodies / 189 bonds / 711 decor, chưa có `.meta` (Unity tạo khi import: commit nó lúc build).
+- **Lệch phiếu:** (1) bỏ lõi 2×2 ở tầng kỹ thuật (lõi đỡ sàn chuyển thì #13 không xảy ra); (2) đế là khung thay cho lõi đặc: lõi đặc thì nửa trên rơi lên đế rồi trượt +x qua K, rơi khỏi pad (50 %, phase done); khung thì nửa trên đè nát đế từng tầng (đúng "wow" phiếu §6); (3) đế pierTnt 4; (4) chưa có bản vẽ Gemini (U-237): màu tạm K21 + băng đồng `#7B5D3F`/`#C8B08E`.
+- **Số web** (`check.js` exit 0): đứng yên 0 bond / 0 chết / trôi 0.013; đợt 1 (2 TNT × 4 trụ tầng kỹ thuật) 63.6 % → đợt 2 (4+4 T chân z+, 2+2 S z−) **94.6 %**, 20/32 TNT; K nguyên. Probe (`/tmp/p40/s4.js`, mất khi khởi động lại): chân x+ 3+3 = 0 % (đế lì); **x+ 4+4 = OOPS, K hỏng 81 %**; z+ 4+4 = 94.1 % một đợt (đường thắng thứ hai: ngã lên S); chỉ cặp trụ kỹ thuật x+ = 60.5 % ngã +x (K 2 %); cặp z+ = 80 %; 1 TNT/trụ = 0 %. Exporter: cả 20 TNT lời giải trong MỘT đợt = 93 % (không phải cổng, lưu ý cho dải Boss). Bot mù web (`blind.js`, gần như không đổi giữa seed): pierTnt 4 → moi 0/10, thường 10/10, giỏi 10/10 (26 TNT dồn chân đế ở góc 180°); pierTnt 5 → 0/30. Web chỉ để so sánh, TESTER.md quyết.
+- **Lượt build cần kiểm trong Unity (phiếu §7):**
+  1. Compile 0 lỗi (không đổi C#). refresh_unity(force) + restart Play (JSON cache). L40 hiện trong danh sách (Slots tự quét); Map/Home: hết L39 → L40, hết L40 → "More Soon".
+  2. Đứng yên 8 s: 0 vỡ — chú ý khung cột 1.1 m của đế trên PhysX (có thể sụt dưới 33 m nửa trên: nếu sụt thì tăng `frame.pw` 1.1→1.15, vẫn < 1.2 để crush).
+  3. #13 trên PhysX: 8 TNT ở 4 trụ tầng kỹ thuật → nửa trên rơi thẳng (xoay < 15°), đè vỡ đế; đo 5 lượt. Trượt +x qua K / đế không vỡ (< 30 %) → phương án dự phòng README (#01 + #05 + #06), ghi NEEDS_REVIEW.
+  4. 1 TNT không gãy trụ kỹ thuật, 2 gãy; 3 TNT không gãy trụ góc chân đế; x+ 4+4 → OOPS ≥ 8/10.
+  5. Khung Plan 1080×1920: T 64 m + K + S trong x 0.05–0.95, y 0.10–0.90.
+  6. Lời giải ≥ 9/10; chơi mù 10 lượt 3 vai: Boss 3–4/10 — lệch thì sửa kết cấu (pierTnt đế 4↔5, khe T–K), không bớt bom; `m6gate` exit 0; Console 0 lỗi; ảnh `mac-shots/`, `runs.csv`.
+- Lệnh: `PATH=/tmp/cbu-py/bin:$PATH node src/tools/build-main.js /tmp/game.html`; `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u40.html 40`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u40.html 40`; `… node unity/tools/export-levels.js /tmp/game-u40.html 40`.
+- Kế (PREP sau): phiếu L41 (U-236 thứ tự 40 → 49; L41 Harbour Hall đã có builder U41 trong levels.js nhưng chưa có phiếu theo lô mới).
+
+## 2026-12-29 PREP (205): U-236 L41 Harbour Hall — phiếu (`70864738`) + dựng web + L41.json (`7aba76c4`)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-212021-1292-29387` → `git merge <tag>` (`c90ee2fd`: gồm 6c0975eb PASS + U-237 tham khảo Gemini).
+- **Phiếu** `levels-gd/U41/1-GD-SPEC.md` theo thẻ README L40–49 + `u237` §3.2 (PA1): Nghỉ, 24 TNT, tháp cảng 60 m (tầng trệt có tường, U-211) đổ +x dọc đại sảnh vòm thấp; thay builder U41 cũ của U-200 (tháp gạch 45 m).
+- **Đổi gì (builder):** `g7u.js` `g7uMarket` thêm `P.open` (vòm mở: không khối tường, diềm vòm/góc vòm/bó vỉa là trang trí trên trụ) + `P.vault` (mỗi khoang một tấm mái `g7uRoofK` + vòm `cyl` xoay 90° quanh x + sườn); `g7uMarket` nhận `P.tw/P.tp`; `g7uPilotis` `P.pal` (ghi đè màu bảng, `BANDK` cho `bandF/bandCrown`). Không cờ → như cũ: **L10/L29/L40 xuất lại khớp từng byte** (git status sạch sau export).
+- **L41:** T `g7uPilotis band` 9×9, 2×2 trụ 2.0 m cao 6 m, `gwall shop x+/z+`, bảng gạch–kem–đồng ngọc, (−11, 0); H `g7uMarket` 19×10, 1 tầng 9 m, 5×2 trụ, 4 khoang, mái 1.6 m, (6.8, 0). `L41.json` 61 bodies / 116 bonds / 424 decor, chưa có `.meta` (Unity tạo khi import: commit nó lúc build).
+- **Lệch phiếu (do đo, ghi trong phiếu §5):** H 1 tầng 9 m (2 tầng: tầng trên đứng, 84.7 %); H vòm mở + 4 khoang + 19 m ở x 6.8 (tường kín / 5 khoang: tường hay trụ H chắn đường nhìn 45° tới trụ T x+ z−, occ45 web 3/4); mái 1.6 m (sai hướng 82.5 → 77.3 %).
+- **Số web** (`check.js` exit 0): đứng yên 0 bond; occ45 web 4/4 + unity-old 4/4; lời giải 2+2 T x+ **94.9 %** một đợt; spread 20: TB 95.5 min 89.2; 3 TNT 1.2 %; T z+ 2+2 77.3 → dọn H 94.1; đánh H trước 12.4 → T 92.3. Bot mù web: mới 0/10 (TB 15.2; mốc L29 mới 0/10 TB 0.6), thường 10/10, giỏi 10/10.
+- **Lượt build cần kiểm trong Unity:**
+  1. Compile 0 lỗi (không đổi C#). refresh_unity(force) + restart Play (JSON cache). L41 hiện trong danh sách; hết L40 → L41, hết L41 → "More Soon".
+  2. Đứng yên 8 s: 0 vỡ — chú ý H vòm mở chỉ có 10 trụ gạch 0.7–0.9 m đỡ 4 tấm mái 1.6 m nặng (nếu sụt trên PhysX: mái 1.6 → 1.2, hoặc trụ `mw` 0.7 → 0.9).
+  3. Lời giải 10 lượt P+B: 10/10 thắng, TB ≥ 90, ≥ 7/10 đợt 1; 4/4 khoang sập ≤ 3 s sau va chạm. 1 TNT/trụ T không gãy.
+  4. Nhìn: vòm `cyl` xoay đúng (trục theo z, nửa dưới chìm trong tấm mái/không lòi vào lòng sảnh quá xấu); 2 trụ x+ T thấy qua vòm mở ở góc Plan; màu `P.pal` (gạch `#C9785B`, kem, mái đồng ngọc) không lẫn màu nhà xanh.
+  5. Khung Plan 1080×1920: T 60 m + H (mép x+ 16.3) trong x 0.05–0.95, y 0.10–0.90.
+  6. Chơi mù 10 lượt 3 vai (Nghỉ 8–9/10); `m6gate` exit 0; Console 0 lỗi; ảnh `mac-shots/`, `runs.csv`.
+- Chưa có bản vẽ Gemini (U-237: `2-ART.md` 3 PA U41) — `gate0.py U41` sẽ chưa qua; dựng trước theo luật QUEUE "khi chờ bản vẽ thì dựng web màn kế", art chỉ đổi trang trí.
+- Kế (PREP sau): phiếu L42 Back Court (Thường, #04 + #03, màn duy nhất có cột trần mặt sau).
+
+## 2026-12-29 PREP (206): U-236 sửa L41 `41:S` (`4eadec00`) + L40 dự phòng #01 + #05 + #06 (`175e0643`)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: c5141121` (handoff build U-236, dự kiến FAIL đúng luật: L40 3/10, `41:S`) → KHÔNG merge ws-unity; `git merge cg-good-20261229-215005-1292-32491` (U-237 bản vẽ U40 của Gemini). NEEDS_REVIEW L40 đã có trên ws-unity (dòng 22:2x), wt không sửa NEEDS_REVIEW để tránh xung đột.
+- **L41:** T `shove 3 → 6 + shoveAll` (lỗi L26/L28/L30: shove 3 không shoveAll → thân vỡ vụn tại chỗ). JSON: nhóm T decks 37 (cả thân). Web: đứng yên 0, lời giải 96.5 % một đợt, occ45 4/4. Không đổi khối/bố cục.
+- **L40 (dự phòng, phiếu `U40/1-GD-SPEC.md` §8):** bỏ `xfer`. T (−1, −4) 12×12×64 `pierTnt 4` + `shove 6 shoveAll`; S (−12.5, 2) 6×10×24 `pierTnt 3` = cụm riêng (#06) phía x− của T, cách dải đổ +z 2.5 m; K (12.5, −4) mặt x+ (#05). ftip "Pile bombs on one side." JSON 89 bodies / 157 bonds; `.meta` L40 giữ (cùng tên file).
+  Web: lời giải T z+ 4+4 → 76.9 % → S z+ 4+4 → 99.7 % (16/32); T x+ 4+4 → OOPS (K 67 %); 3+3 / 2+2×2 → 0 %; chỉ S 7.7 %; xoay T x− 4+4 → 91.2 % một đợt (đè S, lối tắt). Bot mù web mới 0/10, thường 10/10, giỏi 10/10 (chỉ so sánh).
+- **Lượt build cần kiểm trong Unity:**
+  1. Compile 0 lỗi (không đổi C#). refresh_unity(force) + restart Play (JSON cache).
+  2. `m6phys 41:S` ≥ 3 lượt: OK(tipped) mọi lượt; L41 lời giải lại 5 lượt (≥ 90 %, đợt 1). Nếu vẫn vỡ vụn: shove 6 → 8 (như L30 T2).
+  3. L40 đứng yên 10 s: 0 bond vỡ. Khung Plan 1080×1920: T 64 m + S (mép x −15.5) + K (mép x 15.5) trong x 0.05–0.95, y 0.10–0.90 — S/K dời ra xa hơn bản cũ, đo kỹ.
+  4. L40 lời giải 10 lượt: T z+ 4+4 đổ +z không quệt S (S còn ≥ 90 %) và K 0 %; đợt 2 S z+ 4+4 → ≥ 85 %. ≥ 9/10 thắng.
+  5. L40 bẫy: T x+ 4+4 → OOPS ≥ 8/10 (K bị thân tháp đè); 3 TNT/trụ T không gãy; `40:S` OK(tipped) (shoveAll); `40:T` (1 TNT trên cao) phải < 85 (lần trước 70 % ở bản #13).
+  6. Chơi mù 10 lượt 3 vai (TESTER.md): Boss 3–4/10. Dễ quá → T `pierTnt` 4 → 5; khó quá → S `pierTnt` 3 → 2. Không bớt bom.
+  7. `m6gate` exit 0, Console 0 lỗi, ảnh `mac-shots/`, `runs.csv`; Map hết L39 → L40 → L41 → "More Soon".
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u40.html 40`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u40.html 40`; probe `/tmp/p40/probe.js <html> 40 /tmp/p40/plans.json` (mất khi khởi động lại).
+- Kế (PREP sau): phiếu L42 Back Court (Thường, #04 + #03, màn duy nhất có cột trần mặt sau).
+
+## 2026-12-29 PREP (207): U-240 sửa trước iOS 105 (`51bbe7f0`, CHỈ `Assets/Scripts`)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-215005-1292-32491` → đã có trong wt (`0aebc1d6`), không merge thêm. QUEUE: U-240 ready, ƯU TIÊN 1 trước U-236 → làm U-240.
+- **Commit riêng** `51bbe7f0` (6 file Scripts: App, Game, Overlays, Pointer, Screens, Store; 0 level/art/ProjectSettings). Thử `git merge-tree --merge-base 51bbe7f0~1 cg-good-20261229-192209-1292-27370 51bbe7f0` → sạch (supervisor cherry-pick sang tag 104 dựng 105 được). Lưu ý: U-238 (Gemini) sửa `Overlays.cs:1412`, khác chỗ.
+- **Đổi gì:**
+  1. `App.PlayRun`: ✕ ở bảng booster → nếu `game` đang `Phase.Done` và `!game.CardOpen` (thẻ thắng đã huỷ bởi Next) thì `GoHome(0)`. `Game.CardOpen = LoseOpen || clearR || pauseR`. Thẻ thua (không tự huỷ khi Retry/Skip), Home, Map: như cũ. Get More / thiếu xu là lớp chồng trên bảng, không huỷ bảng.
+  2. Settings bỏ hàng "Confirm Boosters" (`Save.D.bconf` giữ field cho save cũ).
+  3. `lastLv = levelN >= levels.Count` trong `Overlays.Cleared`: nút "Home" + icon `ui-ic-white-home`, bấm gọi `onHome` (qua interstitial như cũ); không "1 more to open!". Home: `PastLast` → popup rương "More levels soon", nhãn tiến độ chỉ "4/5", vàng/nhấp nháy 4/5 tắt (`SyncHomeChestProgress` + `LateUpdate`).
+  4. `Store.Waiting = !Sandbox && IAP thật (không StubIAP)`: Shop không có gói xu nào bán được → tiêu đề "Coin Packs" + dòng `storeWait` "Store is loading. Check your connection."; thẻ thiếu xu cũng có dòng đó thay chỗ gói. Store trả lời (`OnInitialized`) thì Shop tự vẽ lại (`WalletChanged`). Buy/Restore live: toast "Contacting the App Store..." ngay khi bấm. Bản không SDK (StubIAP) giữ đúng U-228: không dòng trạng thái (bench `release shop` `iap 0` không đổi).
+  5. `Pointer.Key` trả false ngoài `UNITY_EDITOR || DEVELOPMENT_BUILD`.
+- **Lượt build cần kiểm trong Unity (ảnh từng đường, `mac-shots/u240/`):**
+  1. Compile 0 lỗi, Console 0 lỗi.
+  2. (1) Save level 13, thắng L13 (lời giải hoặc bench) → Next Level → bảng Hard L14 → ✕ → về Home (không kẹt); lặp từ thẻ thua L14 (thua 2 lần để bảng hiện lại) → Retry → ✕ → thẻ thua còn; Home Play → ✕ → ở Home; Map → ✕ → ở Map. Đường Get More (booster hết) → thiếu xu → ✕ hai lớp → bảng còn, Play chạy.
+  3. (2) Settings: không còn "Confirm Boosters", khung không hở.
+  4. (3) Save level = số màn − 1 (hiện 41 với L40/L41 trong build; 104/105 là 39), thắng màn cuối: nút "Home" có icon nhà → Home; rương 4/5: không "1 more to open!". Home: rương không nhấp nháy, popup "More levels soon", nút "More Levels Soon".
+  5. (4) Editor: `Store.asRelease = true` + `Services.IAP = new MockIAP { online = false }` → Shop có "Coin Packs" + dòng loading, thẻ thiếu xu có dòng loading; `online = true` → gói hiện lại, bấm mua thấy toast "Contacting the App Store...". Trả `asRelease`/IAP về như cũ sau khi đo.
+  6. `bench/iap.cs` OK (số check không đổi), `m6gate` exit 0.
+- Kế (PREP sau): U-236 phiếu L42 Back Court.
+
+## 2026-12-29 PREP (208): U-236 L42 Back Court — phiếu + dựng web + `L42.json` (`c99a9aa3`)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: c28d1dc7` (handoff U-240 + U-236 L40/L41 của Claude, chờ Gemini chấm) → KHÔNG merge ws-unity; `git merge cg-good-20261229-224746-1292-11981` (U-238/U-239/U-237 U41 của Gemini). U-240 đã làm (PREP 207, đang chờ chấm) → làm tiếp U-236 L42.
+- **L42 (Thường, #04 + #03, màn cột trần duy nhất của L40–49):** T toà lưu trữ 10 × 8 × 59 m (+ mái) ở (0, 1.5), 2 × 2 cột bê tông `gh 9`, tường trang trí chỉ mặt x+ / z+ (`gwall.faces`, mới), `stiff-tip pierTnt 2 shove 6 shoveAll`; F nhà gác 9 × 4 × 10 m ở z 11 (chắn hàng z+); W1 / W2 cánh 7 × 9 m (20 / 18 m) ở (∓4.5, −10), ngõ 2 m thẳng tâm. ftip "The weak side is behind.", dud "Not yet. Turn the view!".
+  Web: đứng yên 0; lời giải 2 + 2 ở `T:z-` [0] / [1] **93.2 %** một đợt (spread 20: TB 92.5, min 88.5); sai hướng x+ 64.8 / z+ 64.1 / x− 66.2 %; 1 TNT/cột 0 %. Bot mù web mới 0/10, thường 10/10, giỏi 10/10 (chỉ so). `m6gate` exit 0 (T: 4 chân, 28 % → cột trần; cửa sổ ok). Builder `o.faces`: L24/L37/L40/L41 xuất lại khớp từng byte.
+- **Lượt build cần kiểm trong Unity:**
+  1. Compile 0 lỗi (không đổi C#). `refresh_unity(force)` + restart Play (JSON cache). Unity tự tạo `L42.json.meta` → commit kèm.
+  2. L42 đứng yên 10 s: 0 bond vỡ. `m6phys 42:S` ≥ 3 lượt OK(tipped) (T đã shoveAll như L41).
+  3. Khung Plan 1080×1920: T 62 m + F (mép z 13) + W1/W2 (mép z −14.5, x ±8) trong x 0.05–0.95, y 0.10–0.90.
+  4. Lời giải 10 lượt (xoay ½ vòng, 2 + 2 ở 2 cột z−): ≥ 9/10 thắng, TB ≥ 90, ≥ 7/10 đợt 1. Hay trượt một cánh (web: lệch về W1) → dời W1/W2 về z −9.5 hoặc tháp hx 5 → 5.5; không bớt bom.
+  5. Sai hướng x+ / z+ 2 + 2 (3 lượt mỗi hướng): < 80 % đợt 1.
+  6. Chơi mù 10 lượt 3 vai (TESTER.md): Thường ≥ 8/10. Mặt sau phải nhìn thấy khi xoay (ngõ 2 m giữa W1/W2 cho thấy lõi; cột góc thấy ở góc ±90°): chụp ảnh 4 góc.
+  7. `m6gate` exit 0, Console 0 lỗi, ảnh `mac-shots/`, `runs.csv`; Map hết L41 → L42 → "More levels soon" (U-240 nút Home màn cuối).
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u42.html 42`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u42.html 42`; probe `/tmp/p42/probe.js <html> 42 /tmp/p42/plans.json`, biến thể `/tmp/p42/vs.sh` (mất khi khởi động lại).
+- Kế (PREP sau): phiếu L43 Fuel Yard (Thường, #09 thùng đỏ lõi, tầng trệt có tường).
+
+## 2026-12-29 PREP (209): U-236 sửa FAIL `test-20261229-2314` (L40 `40:S` WRONGSIDE 2/3, L41 `41:S` SLIDE 2/3 + WRONGSIDE 1/3) — `077feef3`
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_verdict: FAIL`, `last_good_tag: cg-good-20261229-224746-1292-11981` → đã có trong wt (`57294afa`), không merge thêm. `fails.tsv`: U-236 = 2, U-240 = 1 (U-240 tự nó ĐẠT 5/5, bị FAIL vì đi chung lô). Các commit U-240 / L40 / L41 / L42 vẫn nằm trong wt (ws-unity đã trả về cg-pre), lượt build gộp lại.
+- **Gốc (đọc số):** tháp nào qua `S` với shoveAll cũng có trụ tầng trệt MẢNH (rộng / cao: L17 0.20, L22 0.28, L26 0.26, L28 0.29, L30 T1 0.25); hai tháp trượt có trụ to và thấp (L40 2.4 / 5 = 0.48, L41 2.0 / 5 = 0.40). Cap uốn mối nối thân / tải tĩnh thì như nhau (~4–6 ở mọi tháp) nên không phải thân yếu. Giả thuyết: trụ to thấp → mảnh vụn trụ +x (60 % cỡ) chất cao dưới phía gần, sàn rơi ngắn rồi đập lên đống vụn (lõi `g7uPtCore` shatter 3.5 m/s) → 1/3 dưới vỡ bung (ảnh Gemini `L41-mid.png`), thân bật ngược −x (`lean10 −0.17`, `maxTilt 17–22`). Chưa chứng minh trên PhysX: lượt build phải đo.
+- **Đổi (`077feef3`):** L40 T `gh 6 → 8`, `pw 2.4 → 2.0` (trụ 7 m, 0.29 = L28 P); L41 T `gh 6 → 8`, `ns 9 → 7` (đoạn lõi 5.7 → 7.0 m, ít mối nối hơn). Không đổi bố cục, TNT, pierTnt, shove, toà khác. JSON: L40 89 bodies / 157 bonds; L41 53 / 100 (trước 61 / 116). Web `check.js` exit 0: đứng yên 0; L40 lời giải 76.7 → 96.6 % (trước 76.9 → 99.7); L41 95.3 % một đợt, occ45 4/4. `m6gate` exit 0. L42 (trụ 8 m / 2.0 = 0.25) không đổi.
+- **Lượt build cần kiểm trong Unity (theo thứ tự, dừng sớm nếu hỏng):**
+  1. Compile 0 lỗi (không đổi C#). `refresh_unity(force)` + restart Play (JSON cache). L42.json.meta Unity tạo → commit kèm.
+  2. **`m6phys 40:S` ×3, `41:S` ×3, `42:S` ×3** (ngay sau compile, trước khi chơi). Đạt = 3/3 `OK(tipped)` mỗi màn. Ghi `dead n/N`, `maxTilt`, `lean10`, `footSlideAt10`, shoveLog.
+     - Vẫn WRONGSIDE / SLIDE: chụp 0.5 / 1.0 / 1.5 s để xem thân vỡ ở đâu. Nếu đúng là vụn trụ đỡ phía gần → thử tiếp gh 8 → 9 (L42 9 đang thế nào thì so); nếu vỡ ở giữa thân → ns L40 7 → 6; nếu chân trượt khi thân còn nguyên → shove 6 → 4 (L41 w 0.24 cao nhất nhóm). Mỗi lần đổi: `levels.js` → build.js → export-levels.js → refresh + restart → 3 lượt S. Tối đa 2 vòng/màn; không đạt thì GỠ màn đó khỏi lô (revert JSON về `cg-good`/bỏ L4x khỏi build) để U-240 + màn còn lại đi được, ghi NEEDS_REVIEW.
+  3. Đứng yên 10 s: 0 bond vỡ (L40 trụ mảnh hơn 2.4 → 2.0 đỡ 3.3 kt: để ý sụt). Khung Plan 1080×1920 đủ T / S / K / H trong x 0.05–0.95, y 0.10–0.90.
+  4. L40 lời giải 3 lượt (luật 10–3–1, sửa kết cấu): T z+ 4+4 đổ +z không quệt S, K 0 %; đợt 2 S. Bẫy x+ 4+4 vẫn OOPS. 4 TNT/trụ vẫn gãy (trụ nhỏ hơn: hp theo pierTnt nên không đổi, nhưng kiểm).
+  5. L41 lời giải 3 lượt: 2+2 T x+ đợt 1 ≥ 90 %.
+  6. Chơi mù: L40 10 lượt 3 vai (Khó 3–5/10, lần trước 2/10 do lật ngược ngẫu nhiên — nếu S ổn mà vẫn < 3 thì S `pierTnt 3 → 2`; không bớt bom); L41 3 lượt (Nghỉ, lần trước 10/10); L42 10 lượt (Thường ≥ 8/10, màn mới).
+  7. U-240 (`51bbe7f0` + `0b6c4d46`) đã ĐẠT 5/5 ở `test-20261229-2314`: không cần kiểm lại ngoài compile + `bench/iap.cs`. Handoff nói rõ U-240 commit riêng cho cherry-pick iOS 105 (Gemini gợi ý tách lượt). Nếu L40/L41 không kịp đạt: đưa U-240 vào ws-unity trước, tách L4x ra (xem bước 2).
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u40.html 40`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u40.html 40`; `… node unity/tools/export-levels.js /tmp/game-u40.html 40` (thay 41/42).
+- Kế (PREP sau, chỉ khi lô này PASS): phiếu L43 Fuel Yard.
