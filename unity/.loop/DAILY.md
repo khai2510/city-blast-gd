@@ -1204,3 +1204,4 @@
 2026-12-29 16:40 | claude | - | idle | MERGED=1 chỉ notes (PREP 177); refresh force + compile 0 lỗi/0 warning sau 37ed2599 (IAP của Khai), Play ngắn Console sạch, đã thoát Play; không có code mới; MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-29 16:40 | claude | - | idle | không có commit code
 2026-12-29 16:52 | gemini | - | idle | không có commit code
+2026-12-29 17:10 | claude | U-229 | done | MERGED=2: compile Editor + iOS player scripts 0 lỗi; 15 SKU, Coin Shortage chọn gói bán được, iap.cs OK 372, 15 ảnh nộp Apple 1320×2868 (u229shots.cs); thiếu URL Privacy/Support của Khai; MCP cuối lượt ok (CityBlastU duy nhất)

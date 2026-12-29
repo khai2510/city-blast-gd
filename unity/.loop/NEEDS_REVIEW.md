@@ -403,3 +403,4 @@
 - 2026-12-29 05:20 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
 - 2026-12-29 16:21 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
 - 2026-12-29 16:24 relay: MCP CityBlastU rớt sau lượt claude, McpWatchdog không tự nối lại được (connected): mở cửa sổ MCP for Unity bấm Connect
+- 2026-12-29 17:10 (claude, U-229): cần Khai gửi URL Privacy Policy (Apple bắt buộc) + Support → điền 2 hằng `Screens.PrivacyPolicyUrl` / `SupportUrl` (Screens.cs); `PlayerSettings iOS.buildNumber` đang 0 (cần > 103); `Assets/Resources/BillingMode.json` do Unity Purchasing tạo, chưa track — khuyến nghị commit cùng Packages. 15 ảnh nộp Apple: `unity/mac-shots/u229-iap/` (chụp trước U-230, nên chụp lại sau khi U-230 PASS).
