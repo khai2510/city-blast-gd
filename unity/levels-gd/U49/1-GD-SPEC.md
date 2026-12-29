@@ -4,7 +4,7 @@ Chặng: **bê tông + đá** (khu 5). Bậc: **Nghỉ (R)**: màn chốt lô, s
 Không bài học (thẻ README), không thẻ mới, không cơ chế mới, không toà xanh, không thùng. Dùng các kiểu đã có: `weak-tip pierTnt / shove` (nhà, như L39/L46) và `stiff-tip reach / pierTnt / shove / shoveAll` (tháp, như L41/L48 B).
 Dải Nghỉ (RULES §2): chơi mù thắng lần đầu **8–9/10**. Luật L3+: lời giải 10/10 thắng, TB ≥ 90 %, ≥ 7/10 thắng ngay đợt 1.
 
-**Trạng thái (30/12 build 05:4x): chỉ có phiếu, có NEEDS_REVIEW (§0).** Chưa có `2-ART.md` (Gemini U-237 vẽ theo `u237` §3.10 PA1 và **bố cục §4 của phiếu này**), chưa dựng web, chưa xuất JSON. L43 còn NEEDS_REVIEW nên `L49.json` chỉ xuất sau L43–L48.
+**Trạng thái (30/12 build 06:0x): đã dựng web** theo phương án (a) 5 toà (`levels.js` U49, `g7uPilotis P.lant`; số ở §9). §0 vẫn NEEDS_REVIEW. **Lời giải đổi 5 → 8/26**: tháp phải cặp trụ x+ 3 + 3 (§9). Chưa có `2-ART.md` (Gemini U-237 vẽ theo `u237` §3.10 PA1 và **bố cục §4 của phiếu này**), chưa xuất JSON. L43 còn NEEDS_REVIEW nên `L49.json` chỉ xuất sau L43–L48.
 
 ## 0. Thẻ README không dựng đúng được: hai chỗ lệch, cần Lead
 Thẻ: "8–9 toà xoắn ốc, thấp ở ngoài, tháp 60 m ở tâm; **đẩy toà ngoài cùng là cả chuỗi chạy vào tâm**; tháp tâm ngã cuối".
@@ -21,7 +21,7 @@ Phương án khác cho Lead: (b) 7 toà, thêm 2 nhà thấp 12 m ở đuôi xo�
 | Cảm giác | "Bốn ngôi nhà phố leo cao dần quanh một tháp đá vôi 60 m đội chóp đèn lồng xanh ngọc. Nhà thấp nhất ở xa bên trái, nhà nào cũng cao hơn nhà trước, tất cả quay vào tháp." |
 | Ấn tượng (wow) | Hai quả đặt ở hai nhà thấp nhất, hai quả kia ở chân tháp. Hai làn nhà đổ dồn vào lưng tháp từ hai phía, tháp đang nghiêng vì mất trụ thì bị đẩy thêm và đổ chéo ra quảng trường trước mặt sau cùng, đá vôi và chóp ngọc văng khắp sân |
 | Lần thử đầu thất bại vì | hiếm (Nghỉ). Đánh tháp trước (toà to, rõ nhất): tháp đổ, 4 nhà còn nguyên ≈ 45–55 %, đợt 2 đánh 2 nhà đầu cánh là thắng. Đánh nhà cao W2/S2 trước: nhà đổ vào tháp nhưng không đẩy đổ được tháp, còn W1/S1 đứng thì đợt 2 dọn |
-| Bom | **26 TNT** (thẻ README). Lời giải mẫu **5** ở đợt 1: W1 ×1, S1 ×1, T ×3 |
+| Bom | **26 TNT** (thẻ README). Lời giải mẫu **8** ở đợt 1: W1 ×1, S1 ×1, T cặp trụ x+ 3 + 3 (web §9; bản phiếu cũ 5 với T ×3 một trụ góc: tháp không đổ) |
 | Mới | không |
 TNT dùng khi thắng (5 / 26 ≈ 19 %) thấp hơn dải RULES: theo luật "nhiều bom, không bớt bom" (như L46 4 / 26), ghi để Lead biết.
 
@@ -65,7 +65,7 @@ Trang trí quanh lô (ngoài bãi, không vật lý): hàng cây thấp dọc m�
 - Hướng sai thường gặp: (1) đánh trụ x+ của tháp thì tháp ngã +x (phải màn hình) ra bãi trống, vẫn đổ trọn; (2) đánh mặt quay ra ngoài của W1 (z+) thì W1 ngã ra sân trống, W2 đứng, đợt 2 đánh W2.
 
 ## 6. Chuỗi wow (lời giải mẫu, 1 đợt)
-Đợt 1: 1 TNT trụ góc x+ [0] của W1, 1 TNT trụ góc z+ [x+] của S1, 3 TNT trụ góc +x+z của T. Nổ → tháp bắt đầu nghiêng chậm về quảng trường. W1 ngã đè W2, S1 ngã đè S2, hai nhà trong ngã vào lưng tháp đang nghiêng. Tháp đổ chéo về phía camera sau cùng, chóp ngọc văng xa nhất. ≥ 90 % ngay đợt 1 (≥ 7/10 lượt).
+Đợt 1 (sửa theo web §9): 1 TNT trụ góc x+ [0] của W1, 1 TNT trụ góc x+ của mặt z+ của S1 ([0]), 3 + 3 TNT cặp trụ x+ của T. Nổ → tháp bắt đầu nghiêng chậm sang phải ra quảng trường. W1 ngã đè W2, S1 ngã đè S2, hai nhà trong ngã vào lưng tháp đang nghiêng. Tháp đổ chéo về phía camera sau cùng, chóp ngọc văng xa nhất. ≥ 90 % ngay đợt 1 (≥ 7/10 lượt).
 
 ## 7. Tester / cổng (Unity)
 | # | Bài | Ngưỡng |
@@ -82,3 +82,25 @@ Lệch dải: sửa kết cấu (shove, cao nhà, khe) trước, không bớt bo
 ## 8. Điểm mở
 - §0 chờ Lead (5 toà / 2 mồi thay vì 8–9 toà / 1 mồi). Lead chọn (b) thì thêm 2 nhà đuôi 12 m ở §4 và cập nhật khối lượng; chọn (c) thì cần Khai.
 - Bot mù web hay dồn bom vào toà to nhất (tháp): ở L49 thế cũng không sao, tháp đổ trọn chỉ với 1 trụ góc. Đợt 2 còn 4 nhà lộ cả, nên mù 8/10 là dễ đạt. Nếu Unity mù > 9/10 (quá dễ cho slot 49) thì vẫn giữ: Nghỉ, kết lô.
+
+## 9. Số web (build 30/12 06:0x, `check.js 49` + probe `/tmp/p49`)
+- `check.js 49` exit 0, `fails []`: 273 bodies / 596 links; cao T 51 (+ chóp đèn lồng 9 m decor = 60) / W1 16 / S1 22 / W2 28 / S2 36; đứng yên 0 (drift 0.027); `far 16.9` / `farT 16.6` (padR 19). Lời giải 1 đợt **98.3 %**. occ45 web 24/36 khối bị che (chỉ ghi: trụ của nhà trong nằm sau nhà ngoài dọc cánh); đo lại ở Unity.
+- Spread 20 (lời giải): TB **97.7**, min **91.6** (20/20 ≥ 85).
+- Phần khối: T 50 %, W1 8, W2 14, S1 11, S2 18 (§4 ước T 50 / W 20 / S 30: khớp).
+- **Lệch phiếu, đã sửa:**
+  1. T ×3 (hay ×4) ở một trụ góc: tháp **đứng** (7 %). 2 × 2 trụ `stiff-tip` mất một trụ không đổ. Cặp x+ 3 + 3 → T đổ 100 % ngã **+x** (dời trọng tâm +17–19 m) ra sân trống, cặp z+ 3 + 3 → ngã +z. Cặp 2 + 2 đứng. Lời giải dùng cặp x+ (8/26 ≈ 31 %), tháp ngã sang phải màn hình, không chéo như §6.
+  2. Trụ góc x+ của mặt z+ ở S1 là chỉ số **[0]** (thứ tự x giảm dần), không phải [2]: [2] chỉ 12 %.
+  3. Chuỗi thấp → cao (rủi ro §5): `shove 1.5` ở W2 / S2 thì nổ đủ lời giải W2 vẫn đứng (5 %). Sửa (a) của §5: `shove 2.5` cho **W2, S2** → lời giải đổ 5/5 toà (T 100, W1 100, W2 98, S1 100, S2 100).
+| Bài | Kết quả web |
+|---|---|
+| lời giải 1 đợt | 98.3 % (5/5 toà đổ) |
+| chỉ T cặp x+ | 41.6 % (gần ước 46 % của §4) |
+| T trước, đợt 2 chỉ W1 + S1 | 41.6 → 48.3 %: khi tháp đổ trước, nhà ngoài **không** đẩy đổ được nhà trong (W2 5 %, S2 2 %) |
+| T trước, đợt 2 cả 4 nhà (W2/S2 2 quả, W1/S1 1 quả) | 41.6 → **98.1 %** (thắng, 14/26) |
+| hai cánh trước (W1 + S1), đợt 2 T | 13.1 → 68.7 %: không có lưng tháp, W2 đứng |
+| W1 mặt z+ (ra sân) | W1 đổ ra ngoài, W2 đứng, 4.7 % |
+| nhà trong trước (1 hoặc 2 quả ở mỗi W2 / S2) | 1.7 / 2 %: nhà trong đứng |
+| T 3 ở một trụ góc | 2 % (tháp đứng) |
+- **Rủi ro cho dải Nghỉ (8–9/10 mù):** thứ tự "tháp trước" là hướng tự nhiên của người mù (§1). Đợt 2 thắng được, nhưng phải đánh cả 4 nhà (nhà trong cần ≥ 2 quả, đứng một mình với 1). Kho 26 đủ. Nếu chơi mù Unity < 8/10 thì sửa kết cấu nhà trong (núm (c) §5: `pierTnt 1` + `brittle 1`, hay `gn 2` để 1–2 quả ở trụ góc đủ lật), không bớt bom.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u49.html 49`; check/spread với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; probe `/tmp/p49/probe.js <html> 49 /tmp/p49/plans*.json` (mất khi khởi động lại).
+- Khi xuất JSON (sau L43–L48): Unity `m6phys 49:S` (T `shoveAll`), đứng yên S2 4 × 36 m, chuỗi hai cánh ≥ 9/10, khung Plan (tháp 60 m mép trên; W1 / S1 mép trái / phải), chơi mù 10 lượt 3 vai.
