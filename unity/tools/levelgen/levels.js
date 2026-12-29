@@ -1181,14 +1181,15 @@ const U40g = (b, f, n) => [0, 1].reduce((a, i) => a.concat(Array(n).fill(['tnt',
 const U40w1 = U40g('T', 'z+', 4);
 const U40w2 = U40g('S', 'z+', 4);
 const U40 = {
-  name: 'Twin Stage', bp: 'U40', slot: 40, tier: 'B', f: 9, kind: 'scene', hero: 'T,S', heroId: 'U-U40', teaches: '', hard: true,
+  name: 'Twin Stage', bp: 'U40', slot: 40, tier: 'B', boss: true, f: 9, kind: 'scene', hero: 'T,S', heroId: 'U-U40', teaches: '',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
   base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 4 }, S: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
   pattern: 'ground, concrete, boss, blue building: a 64 m concrete office tower on four tough corner piers with a blue library right on its easy side and a conference hall standing apart; pile the bombs on one side to drop the tower clear of the library, and keep enough for the hall',
   parts: [
-    { id: 'T', kind: 'g7uPilotis', x: -1.0, z: -4.0, hx: 6.0, hz: 6.0, gh: 8.0, hs: 64.0, ns: 7, gx: 2, gz: 2, pw: 2.0, gwall: { shop: ['z+', 'x+'] }, bg0: 441 },
+    // PREP 213: gh 8 -> 10 (Unity 40:S gh 8 3/8, gh 9 5/6, gh 10 8/8; build 30/12 01:1x) and boss: true (the card says Boss, the HUD said Hard).
+    { id: 'T', kind: 'g7uPilotis', x: -1.0, z: -4.0, hx: 6.0, hz: 6.0, gh: 10.0, hs: 64.0, ns: 7, gx: 2, gz: 2, pw: 2.0, gwall: { shop: ['z+', 'x+'] }, bg0: 441 },
     { id: 'S', kind: 'g7uPilotis', x: -12.5, z: 2.0, hx: 3.0, hz: 5.0, gh: 5.0, hs: 24.0, ns: 3, gx: 2, gz: 2, pw: 1.4, band: 1, gwall: { shop: ['z+'] }, bg0: 446 }
   ],
   keeps: [{ kind: 'keep6', x: 12.5, z: -4.0, floors: 3, cx: 3, cz: 3, name: 'the library', role: 'school', type: 'school', fixType: 'school' }],
@@ -1220,11 +1221,12 @@ const U41 = {
   // PREP 209 (FAIL test-20261229-2314: 41:S SLIDE 2/3 footSlideAt10 1.68-1.71 + WRONGSIDE 1/3, dead 36-37/37, Gemini: the lower third
   // bursts sideways before 10 deg): gh 6 -> 8 (piers 7 m, width / height 0.40 -> 0.29 as L28 P) and ns 9 -> 7 (core sections 5.7 -> 7.0 m,
   // fewer joints in the shaft; L22 / L28 / L30 run 8.8-9.4 m). Web: stand 0, plan 95.3 % one wave, occ45 4/4.
+  // PREP 213 (FAIL test-20261230-0122: 41:S WRONGSIDE 1/6, lean10 -0.18, maxTilt 31, dead 29/29): gh 8 -> 10 as L40 (40:S gh 8 3/8 -> gh 10 8/8).
   base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
   pattern: 'ground, concrete, rest: a 60 m brick harbour tower on a walled ground storey at the end of a long low harbour hall with five barrel-vault roof bays; two TNT on each tower column facing the hall and it lies down along the hall, the bays drop one after another',
   parts: [
-    { id: 'T', kind: 'g7uPilotis', x: -11.0, z: 0, hx: 4.5, hz: 4.5, gh: 8.0, hs: 57.0, ns: 7, gx: 2, gz: 2, pw: 2.0, band: 1, gwall: { shop: ['x+', 'z+'] },
+    { id: 'T', kind: 'g7uPilotis', x: -11.0, z: 0, hx: 4.5, hz: 4.5, gh: 10.0, hs: 57.0, ns: 7, gx: 2, gz: 2, pw: 2.0, band: 1, gwall: { shop: ['x+', 'z+'] },
       pal: { col: 0xA35A44, colD: 0x7E4434, colT: 0xEFE7D8, body: 0xC9785B, lite: 0xEFE7D8, band: 0x2F4A52, glass: 0x2F4A52, roof: 0x4A8C7D }, bg0: 451 },
     { id: 'H', kind: 'g7uMarket', x: 6.8, z: 0, hx: 9.5, hz: 5.0, fh: 9.0, ns: 1, nx: 5, open: 1, tw: 0xF2ECE0, tp: 0xD8CDB8,
       vault: { th: 1.6, rise: 1.8, col: 0x528E82, colD: 0x3E6F65, rib: 0xD8CDB8 }, bg: 456 }
@@ -1250,7 +1252,9 @@ const U42w2 = [['tnt', 'F:z+', 0, 0], ['tnt', 'F:z+', 0, 1]];   // F: skipped wh
 const U42 = {
   name: 'Back Court', bp: 'U42', slot: 42, tier: 'N', f: 9, kind: 'scene', hero: 'T,W1,W2', heroId: 'U-U42', teaches: '',
   target: 0.85, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2 }, W1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+  // PREP 213 (FAIL test-20261230-0122: 42:S SLIDE 1/6, footSlideAt10 1.54 m, footSlideMax 1.39-1.54 m with the shaft whole, lean10 +0.17):
+  // T shove 6 -> 5 (Unity only; gh 9 -> 10 / 11 dropped the web plan 93.2 -> 66.7 %, so the columns stay 9 m).
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 5, shoveAll: 1, pierTnt: 2 }, W1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     W2: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
   pattern: 'ground, concrete and stone, normal, weak side hidden: a 62 m granite archive tower walled on the faces you see, a stone gate lodge in front; its back stands on bare columns over a back court between two sandstone wings; turn round, two TNT on each back column and it lies back over both wings',

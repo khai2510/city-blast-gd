@@ -3153,3 +3153,18 @@
 - Việc: Gemini (QUEUE U-237) chờ Claude gộp `2-ART.md` vào phiếu U41/U42/U43. Đã ghi PA1 đã chọn ở §3 + dòng "Trạng thái PREP 212" (U40 chỉ đổi tiêu đề §3). So hex `2-ART.md` PA1 với `P.pal` trong `levels.js` L41/L42/L43: **đã khớp**, không đổi `levels.js`, không xuất lại JSON. `gate0 all` 37/37.
 - **Lượt build cần kiểm trong Unity:** không có gì mới (chỉ đổi .md). Giữ kế hoạch handoff `b08bd218` (chơi mù L40/L42, L41 3 lượt).
 - Kế (PREP sau): nếu lô L40–L42 PASS và Lead chưa trả lời L43 → phiếu L44 Arcade Front. Lô đang chờ chấm nên PREP này chưa mở L44 (tránh dồn việc khi lô có thể FAIL).
+
+## 2026-12-30 PREP (213): U-236 sửa FAIL `test-20261230-0122` (L41 `41:S` WRONGSIDE 1/6, L42 `42:S` SLIDE 1/6)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_verdict: FAIL`, `last_good_tag: cg-good-20261230-005754-1292-7478` (đã có trong wt, merge "Already up to date"). `fails.tsv` U-236 = **3** (còn 2 lần trước khi blocked).
+- Bản sửa L40 `gh 8 → 10` (`5010ce5e`, làm trong lượt build, đã đo 40:S 8/8) **mất khỏi ws-unity khi trả về cg-pre** và chưa từng có trong wt → áp lại trong wt (JSON khớp `5010ce5e` từng khoá trừ `hard/boss`), kèm 3 `.meta` L40–L42 lấy từ `5010ce5e` (giữ GUID).
+- **Đổi gì (`levels.js` → build.js → export-levels.js):**
+  1. L40: T `gh 10`; cờ `boss: true` thay `hard: true` (phiếu ghi Boss; HUD/Map trước hiện "Hard"; Economy boss = WinCoinsBoss). JSON `"hard":false,"boss":true`.
+  2. L41: T `gh 8 → 10` (như L40). Web: đứng yên 0, lời giải 98.7 % một đợt, occ45 4/4. 53 bodies / 100 bonds.
+  3. L42: T `shove 6 → 5` (chỉ Unity). Đã thử `gh 9 → 10 / 11`: web lời giải tụt 93.2 → 66.7 % → bỏ, giữ cột 9 m. Web 93.2 % không đổi.
+  - `check.js` 40/41/42 exit 0, `m6gate` exit 0.
+- **Lượt build cần kiểm trong Unity (dừng sớm nếu hỏng):**
+  1. `refresh_unity(force)` + restart Play; Console 0 lỗi; `levels.Count = 42`; `.meta` L40–L42 không bị Unity đổi GUID.
+  2. `m6phys 41:S` ×6 và `42:S` ×6: mọi lượt OK(tipped) (luật §7). Nếu L42 vẫn SLIDE: thử `shove 4`; nếu chuyển sang WRONGSIDE/vỡ tại chỗ → trả về 6 và thử `reach 1.25 → 1.1` (KHÔNG đổi gh: hỏng lời giải web). Nếu L41 vẫn WRONGSIDE: thử `ns 7 → 6`.
+  3. `40:S` ×3 (chỉ xác nhận, vật lý không đổi) + HUD L40 hiện "Boss · Lv.40".
+  4. Đứng yên 10 s 0 bond vỡ cả 3 màn; khung Plan 1080×1920 trong 0.05–0.95 / 0.10–0.90 (L41 tháp T thấp hơn đỉnh? hs giữ 57 nên không đổi khung).
+  5. Chơi mù: L41, L42 là sửa kết cấu → 3 lượt mỗi màn (TESTER 10–3–1); L40 vật lý giống bản đã chơi 3/10 → không chạy lại 10 lượt.
