@@ -568,7 +568,10 @@
       st.piers.forEach(function(q){ for(var c = 0; c < nq; c++) kd(q, "ibox", K4.stone, q.spawn.x, y + 0.6 + c*(fh - 0.2)/nq, q.spawn.z, 2*q.half[0] + 0.1, 0.5, 2*q.half[2] + 0.1); });   // stone quoins
       st.walls.forEach(function(w){ onF(w, "box", K4.stone, 0, 0.5, 1.3, 1.9, 0.08); onF(w, "box", 0x6C97AE, 0, 0.5, 1.0, 1.6, 0.1); onF(w, "cyl", K4.stone, 0, 1.45, 1.3, 0.1, 1.3);
         if(P.awn && f === 0 && w.a1face === "z+"){ var L = 2*Math.max(w.half[0], w.half[2]);   // the shop front: a striped awning over the window
-          for(var s = 0; s < 5; s++) kq(w, "box", s % 2 ? 0xF5F0E4 : P.awn, w.spawn.x + (s - 2)*L/5, w.spawn.y + 1.75, w.spawn.z + w.half[2] + 0.55, L/5, 0.12, 1.2, -0.35, 0, 0); } });
+          for(var s = 0; s < 5; s++) kq(w, "box", s % 2 ? 0xF5F0E4 : P.awn, w.spawn.x + (s - 2)*L/5, w.spawn.y + 1.75, w.spawn.z + w.half[2] + 0.55, L/5, 0.12, 1.2, -0.35, 0, 0); }
+        // U-236 L46: P.awnX = the same awning on the x+ ground walls too (decor only; unset = z+ only, as L6-L10 / L39)
+        if(P.awn && P.awnX && f === 0 && w.a1face === "x+"){ var LX = 2*Math.max(w.half[0], w.half[2]);
+          for(var sx = 0; sx < 5; sx++) kq(w, "box", sx % 2 ? 0xF5F0E4 : P.awn, w.spawn.x + w.half[0] + 0.55, w.spawn.y + 1.75, w.spawn.z + (sx - 2)*LX/5, 1.2, 0.12, LX/5, 0, 0, 0.35); } });
       sts.push(st); y += fh; }
     // U-83 L20 (nave, P.nave): the ridge runs along z (P.rh high), and flying buttresses (decor) down both x sides: a cream stone
     // buttress pier on the ground storey, a pinnacle on it, an arch bar up to the top storey's wall (they fall with the walls they ride)

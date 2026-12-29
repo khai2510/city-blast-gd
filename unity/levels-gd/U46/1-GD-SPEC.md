@@ -15,7 +15,7 @@ Dải Nghỉ (RULES §2): chơi mù thắng lần đầu **8–9/10**; luật L3
 
 **Vì sao không là cung tròn thật:** toà ngã theo trục (mất trụ x+ → ngã +x, mất trụ z+ → ngã +z; camera chỉ thấy mặt x+ / z+). Toà bị đẩy ngã theo hướng bị đẩy, không rẽ. Trên cung tròn R ≈ 11 m, dây cung đổi hướng ~30°/toà → sau 2 toà, toà kế lệch ngang > nửa bề rộng hai toà và dây chuyền đứt. Nên cung = **hai cánh gần thẳng theo trục** (+x và +z) **nối bằng góc bo** ở đỉnh, mỗi cánh cong nhẹ vào trong (lệch ngang giữa hai toà kề ≤ 0.9 m, < 2 m dung sai chạm) → ở góc 45° đọc như vòng cung, vật lý vẫn là domino thẳng.
 
-**Trạng thái (30/12 PREP 219): chỉ phiếu.** Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.7 PA1), chưa dựng web, chưa JSON, chưa Unity. L43 còn NEEDS_REVIEW, L44/L45 chưa JSON: `L46.json` chỉ xuất sau các slot trước.
+**Trạng thái (30/12 PREP 220): đã dựng web, chưa JSON — NEEDS_REVIEW 9 → 7 gian.** Dựng 9 gian khe 1.0–1.8 m (§4) thì dây chuyền đứt sau 1 gian (gian bị đẩy vỡ tại chỗ, không ngã tiếp: lời giải 27.7 %; `shove 2.5` không đỡ) → dùng dự phòng (b) của §5: **7 gian (C0 + B1–B3 + L1–L3), khe 3.0 m**, xem **§4c** (thay §4 / lời giải §5 / số gian §3, §7). Gemini U-237 vẽ theo §4c (7 gian). Chưa `2-ART.md`. L43 còn NEEDS_REVIEW, L44/L45 chưa JSON: `L46.json` chỉ xuất sau.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -58,6 +58,20 @@ Khe theo cánh: C0–B1 1.8 m, B1–B2 1.5, B2–B3 1.3, B3–B4 1.0 (L đối x
 Khối lượng ước: C0 ~13 %, mỗi cánh ~43 %. Thiếu cả một cánh ≈ 55 % → phải chạy cả hai nhánh mới qua 85 % (nhánh đứt giữa chừng thì đợt 2 dọn).
 Góc mở 45°: quảng trường ở giữa camera và cung → không toà nào trên đường nhìn tới trụ x+/z+ của toà khác (builder chạy `occ45.py`, ghi số; mục tiêu: trụ góc x+ z+ của mọi gian lộ). Trụ giữa mặt z+ của B (mặt quay vào cánh kế) có thể bị gian kế che một phần — chấp nhận (không phải trụ của lời giải).
 Trang trí quanh lô (ngoài bãi, không vật lý): xe đẩy hàng rong, ô dù, dây đèn ngoài mép pad, mấy gian lều thấp ở mũi cung phía camera (≤ 3 m, không che C0).
+
+## 4c. Bản dựng web (PREP 220, `levels.js` U46 — thay §4)
+| Toà | x | z | Mặt bằng (x × z) | Tầng × fh + mái | Cao |
+|---|---|---|---|---|---|
+| C0 | −9.2 | −9.2 | 4.4 × 4.4 | 4 × 5.0 + 4.5 | 24.5 |
+| B1 | −2.0 | −9.0 | 4.0 × 4.4 | 4 × 5.5 + 4.0 | 26 |
+| B2 | 5.0 | −8.6 | 4.0 × 4.4 | 4 × 4.75 + 4.0 | 23 |
+| B3 | 12.0 | −7.8 | 4.0 × 4.4 | 4 × 4.0 + 4.0 | 20 |
+| L1–L3 | đối xứng B qua x = z: (−9.0, −2.0), (−8.6, 5.0), (−7.8, 12.0) | | 4.4 × 4.0 | như B | 26 / 23 / 20 |
+- Khe giữa hai gian kề **3.0 m** (như L39 4.3 m: khe hẹp thì gian sau bị tì sớm và vỡ tại chỗ). Cánh cong vào 0.2 / 0.6 / 1.4 m.
+- **C0 (24.5 m) thấp hơn B1/L1 (26 m)** — đọc là "gian góc rộng mái cao", không còn "cao nhất". Đã thử C0 `fh 5.5` (26.5 m): spread tệ đi (TB 92.2, 12/20 ≥ 90) → giữ. Gian mũi 3 tầng (19 m): spread min 81.5 → 4 tầng.
+- **Lời giải mẫu 4 / 26 TNT, 1 đợt:** trụ góc [0] (đầu gần camera) của `C0:x+`, `L1:z+`, `B2:x+`, `L2:z+`. Trụ giữa [1] của C0 làm C0 ngã lệch −z (vô dụng). 2 quả (C0 + L1) có lúc dọn cả hai cánh (đợt 1 96 % ở lượt thường) nhưng hay đứt một gian (spread 20 đợt 1: TB 66, min 49) → mẫu đặt thêm 1 quả giữa mỗi cánh.
+- Số web: `check.js 46` exit 0, fails []; 343 bodies / 728 bonds; đứng yên 0 (drift 0.004); far 17.5 / farT 17.2; plan đợt 1 95.7 %; spread 20 (chỉ đợt 1) TB 95.9 min 88.7, 19/20 ≥ 90; 1 TNT bất kỳ tốt nhất 33.4 % (C0); hướng sai 4 TNT 10.5 %. occ45 web 49/64 lộ; cả 4 trụ lời giải lộ (C0:8, L1:204, B2:106, L2:253); khuất là trụ mặt dọc cánh sau gian kế (info).
+- Builder: `P.awnX` (mái hiên cả mặt x+ tầng trệt, cho C0 + cánh L; chỉ decor, không truyền thì như cũ chỉ z+).
 
 ## 5. Kết cấu
 - Mọi gian: `weak-tip pierTnt 1 shove 1.5` (như L39, `brittle 0` — L39 `brittle 1` tệ hơn). 1 TNT ở trụ x+ → gian ngã +x; ở trụ z+ → ngã +z.
