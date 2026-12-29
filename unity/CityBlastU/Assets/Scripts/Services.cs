@@ -116,7 +116,7 @@ namespace CityBlast
     }
 
 #if UNITY_PURCHASING
-    // U-129b / U-147.6: ready-to-wire Unity IAP 4.x adapter (com.unity.purchasing 4.9–4.12.x; compiled only when UNITY_PURCHASING is defined).
+    // U-129b / U-147.6: ready-to-wire Unity IAP 4.x adapter (com.unity.purchasing 4.9–4.15.x, 4.15.1 installed 29/12; compiled only when UNITY_PURCHASING is defined).
     // No keys or store secrets live in repo; product IDs come directly from Economy.Iap + Screens.StoreSku.
     public class UnityIapProvider : IIAP, UnityEngine.Purchasing.IDetailedStoreListener
     {
@@ -177,6 +177,9 @@ namespace CityBlast
         public void Purchase(string productId, Action<BuyResult, string> done)
         {
             if (ctrl == null) { Initialize(); done?.Invoke(BuyResult.Fail, "Store not ready. Please try again later."); return; }
+            // U-229: a product App Store Connect does not list (or rejected) is answered here, before the store sheet
+            var p = ctrl.products.WithID(productId);
+            if (p == null || !p.availableToPurchase) { Services.Log("unity_iap_unavailable:" + productId); done?.Invoke(BuyResult.Fail, "This item is currently unavailable."); return; }
             activeSku = productId; activeDone = done;
             ctrl.InitiatePurchase(productId);
         }
@@ -248,7 +251,11 @@ namespace CityBlast
                 }
             }
 #endif
+            // U-229: Complete only once the goods are in the save; false keeps the transaction open (Pending) so the store hands it
+            // over again at the next launch. The checkout still ends as Ok: Store.Buy shows "on the way" (never "thanks") when
+            // nothing was delivered, and marks the pack as waiting
             bool ok = deliver != null && deliver(sku, txn);
+            if (!ok) Services.Log("unity_iap_kept_open:" + sku);
             if (sku == activeSku) CompleteCheckout(BuyResult.Ok, null);
             return ok ? UnityEngine.Purchasing.PurchaseProcessingResult.Complete : UnityEngine.Purchasing.PurchaseProcessingResult.Pending;
         }
@@ -306,7 +313,8 @@ namespace CityBlast
         public Func<string, string, bool> Deliver { set { deliver = value; } }
         public Action<string, string> Reject { set { reject = value; } }
         public bool Ready { get { return online; } }
-        public string PriceLabel(string productId) { return "1.234.000 ₫"; }
+        public readonly HashSet<string> unlisted = new HashSet<string>();   // U-229: store skus App Store Connect would not return
+        public string PriceLabel(string productId) { return unlisted.Contains(productId) ? null : "1.234.000 ₫"; }
 
         public void Expire(string productId, string reason = "expired")
         {
