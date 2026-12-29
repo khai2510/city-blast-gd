@@ -2406,6 +2406,9 @@ namespace CityBlast
             bool isOfficeRow = slot == 37 && lvlName.IndexOf("Office Row", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBracedTower = slot == 38 && lvlName.IndexOf("Braced", System.StringComparison.OrdinalIgnoreCase) >= 0;
             bool isBlockParty = slot == 39 && lvlName.IndexOf("Block Party", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isTwinStage = slot == 40 && lvlName.IndexOf("Twin Stage", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isHarbourHall = slot == 41 && lvlName.IndexOf("Harbour Hall", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            bool isBackCourt = slot == 42 && lvlName.IndexOf("Back Court", System.StringComparison.OrdinalIgnoreCase) >= 0;
             if (isShellHall33) PrepareL33RoofMaterials();
 
             for (int i = 0; i < sim.blocks.Count; i++)
@@ -3220,7 +3223,40 @@ namespace CityBlast
                         }
                     }
                 }
-                else if (((slot >= 1 && slot <= 30) || isShellHall33 || isOfficeRow || isBracedTower || isBlockParty) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
+                else if (isTwinStage && m.def.hide && k == "g7uPtCore")
+                {
+                    // L40 Twin Stage (U-237, U40/2-ART.md PA1 + §8): warm travertine cream + burnished bronze belts + deep moss-teal glass (0 blue conflict with keep K)
+                    string bid = m.d != null ? (m.d.bid ?? "") : "";
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", bid == "S" ? Hex32(0xE2, 0xD6, 0xC2) : Hex32(0xDF, 0xD2, 0xBC), 0.90f, 0.56f, 0.04f);
+                    if (m.go != null)
+                        RetintTwinStageCore(m, bid);
+                }
+                else if (isHarbourHall && m.def.hide && k == "g7uPtCore")
+                {
+                    // L41 Harbour Hall (U-237, U41/2-ART.md PA1): warm heritage terracotta tower + limestone belt courses + sea-slate glass + verdigris lantern crown
+                    m.mr.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xBA, 0x6F, 0x54), 0.90f, 0.66f, 0.04f);
+                    if (m.go != null)
+                        RetintHarbourHallCore(m);
+                }
+                else if (isHarbourHall && m.def.hide && k == "g7uRoofK")
+                {
+                    // L41 Harbour Hall (U-237, U41/2-ART.md PA1): 4 verdigris patina copper vaults + concrete arch ribs + dark crevice shadow seams (0 colliders)
+                    m.mr.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x3B, 0x6D, 0x64), 0.80f, 0.66f, 0.22f);
+                    if (m.go != null)
+                        SkinHarbourHallVaultBay(m);
+                }
+                else if (isBackCourt && m.def.hide && k == "g7uPtCore")
+                {
+                    // L42 Back Court (U-237, U42/2-ART.md PA1): cool dark fluted granite front (+X/-Z Unity) & F vs warm sunlit sandstone rear (-X/+Z Unity) & W1/W2
+                    string bid = m.d != null ? (m.d.bid ?? "") : "";
+                    Color coreCol = bid == "F" ? Hex32(0x78, 0x7C, 0x82)
+                        : (bid == "W1" || bid == "W2") ? Hex32(0xE2, 0xD2, 0xB4)
+                        : Hex32(0x9E, 0x99, 0x90);
+                    m.mr.sharedMaterial = GetSkinMat("tx-stone", coreCol, 0.90f, 0.56f, 0.04f);
+                    if (m.go != null)
+                        RetintBackCourtCore(m, bid);
+                }
+                else if (((slot >= 1 && slot <= 30) || isShellHall33 || isOfficeRow || isBracedTower || isBlockParty || isTwinStage || isHarbourHall || isBackCourt) && !m.keep && !m.prop && !m.def.glass && !m.def.hide)
                 {
                     Material skin = null;
 
@@ -5340,6 +5376,170 @@ namespace CityBlast
                         }
                     }
 
+                    else if (isTwinStage) // L40 Twin Stage ground floors (U-237, U40/2-ART.md PA1 + §8): travertine piers + dark bronze podium cap & mullions + moss-teal lobby glass (0 blue)
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xD6, 0xC8, 0xB2), 0.92f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xC0, 0xBB), 0.05f, Hex32(0xB8, 0xA5, 0x8B), -1f, 0.04f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0xC0, 0xC7), 0.05f, Hex32(0xB8, 0xA5, 0x8B), -1f, 0.04f);
+                            }
+                        }
+                        else if (bid == "T")
+                        {
+                            if (k == "concrete")
+                            {
+                                // 4 target ground piers (4+4 TNT): crisp luminous honed travertine framed by bronze trim
+                                skin = GetSkinMat("tx-concrete", Hex32(0xF6, 0xEE, 0xDF), 0.90f, 0.68f, 0.04f);
+                                if (m.go != null)
+                                    RetintTwinStageGround(m.go, m.mr, true);
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                // Burnished bronze podium cornice separating the 9m target lobby from the tower shaft
+                                skin = GetSkinMat("tx-steel", Hex32(0x88, 0x68, 0x47), 0.82f, 0.66f, 0.22f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF4, 0xF1, 0xED), 0.05f, Hex32(0x88, 0x68, 0x47), 0.66f, 0.22f, "tx-steel", 0.82f);
+                            }
+                        }
+                        else if (bid == "S")
+                        {
+                            if (k == "concrete")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xF2, 0xE8, 0xD6), 0.92f, 0.68f, 0.04f);
+                                if (m.go != null)
+                                    RetintTwinStageGround(m.go, m.mr, false);
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-steel", Hex32(0x88, 0x68, 0x47), 0.82f, 0.66f, 0.20f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF7, 0xF9, 0xFB), 0.05f, Hex32(0x96, 0x76, 0x54), 0.66f, 0.20f, "tx-steel", 0.84f);
+                            }
+                        }
+                    }
+                    else if (isHarbourHall) // L41 Harbour Hall (U-237, U41/2-ART.md PA1): T limestone piers + timber-glass lobby; H muted heritage brick piers + cream arches + 4 verdigris patina copper vaults
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            skin = GetSkinMat("tx-stone", Hex32(0xE6, 0xDC, 0xCA), 0.92f, 0.66f);
+                            if (m.go != null)
+                                RetintKdMatches(m.go, m.mr, Hex32(0xBB, 0x8D, 0x7D), 0.05f, Hex32(0xB8, 0x8B, 0x72), 0.66f, 0.04f, "tx-stone", 0.90f);
+                        }
+                        else if (bid == "T")
+                        {
+                            if (k == "concrete")
+                            {
+                                // 4 target ground piers (2+2 TNT on +X): bright honed limestone piers with terracotta kerb & timber-glass shopfront
+                                skin = GetSkinMat("tx-concrete", Hex32(0xF5, 0xEE, 0xDF), 0.90f, 0.68f, 0.04f);
+                                if (m.go != null)
+                                    RetintHarbourHallGround(m.go, m.mr);
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xF6, 0xEF, 0xE2), 0.92f, 0.68f, 0.04f);
+                                if (m.go != null)
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF8, 0xF4, 0xED), 0.05f, Hex32(0xF6, 0xEF, 0xE2), 0.68f, 0.04f, "tx-stone", 0.92f);
+                            }
+                        }
+                        else if (bid == "H")
+                        {
+                            if (k == "bk")
+                            {
+                                // Warm muted heritage harbour brick piers (desat 0.90 removes harsh neon orange) + sunlit cream limestone arches
+                                skin = GetSkinMat("tx-brick", Hex32(0xB4, 0x62, 0x4A), 0.90f, 0.66f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF9, 0xF6, 0xF1), 0.04f, Hex32(0xF8, 0xF2, 0xE6), 0.68f, 0.04f, "tx-stone", 0.92f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xED, 0xE8, 0xDD), 0.04f, Hex32(0xEF, 0xE6, 0xD6), 0.68f, 0.04f, "tx-stone", 0.92f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF6, 0xF2, 0xEA), 0.04f, Hex32(0xF4, 0xEC, 0xDC), 0.68f, 0.04f, "tx-stone", 0.92f);
+                                }
+                            }
+                            else if (k == "a1mdB")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xEC, 0xE4, 0xD4), 0.92f, 0.68f, 0.04f);
+                            }
+                            else if (k == "g7uRoofK")
+                            {
+                                skin = GetSkinMat("tx-steel", Hex32(0x3B, 0x6D, 0x64), 0.80f, 0.66f, 0.22f);
+                                if (m.go != null)
+                                    SkinHarbourHallVaultBay(m);
+                            }
+                        }
+                    }
+                    else if (isBackCourt) // L42 Back Court (U-237, U42/2-ART.md PA1): T dark granite front vs bright rear concrete piers + recessed amber atrium; F dark granite; W1/W2 sunlit sandstone
+                    {
+                        string bid = m.d != null ? (m.d.bid ?? "") : "";
+                        if (k == "base")
+                        {
+                            Color bCol = (bid == "W1" || bid == "W2") ? Hex32(0xEE, 0xE0, 0xC6)
+                                : bid == "F" ? Hex32(0x7C, 0x81, 0x88)
+                                : Hex32(0xB4, 0xAF, 0xA6);
+                            skin = GetSkinMat("tx-stone", bCol, 0.92f, (bid == "W1" || bid == "W2") ? 0.74f : 0.64f);
+                            if (m.go != null)
+                            {
+                                RetintKdMatches(m.go, m.mr, Hex32(0xB0, 0xB3, 0xB6), 0.05f, bid == "F" ? Hex32(0x6E, 0x73, 0x7A) : Hex32(0x90, 0x94, 0x9A), 0.64f, 0.04f, "tx-stone", 0.90f);
+                                RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xC5, 0xB5), 0.05f, Hex32(0xE8, 0xDA, 0xBE), 0.74f, 0.04f, "tx-stone", 0.92f);
+                            }
+                        }
+                        else if (bid == "T")
+                        {
+                            if (k == "concrete")
+                            {
+                                // Rear courtyard target piers (Unity z > 0) in bright sunlit concrete (#F4ECE0, hemi 0.78) vs dark granite front piers (#7C8188)
+                                bool isRearPier = m.spawn.z > 0f;
+                                skin = isRearPier
+                                    ? GetSkinMat("tx-concrete", Hex32(0xF4, 0xEC, 0xE0), 0.92f, 0.78f, 0.04f)
+                                    : GetSkinMat("tx-stone", Hex32(0x7C, 0x81, 0x88), 0.90f, 0.62f, 0.05f);
+                                if (m.go != null)
+                                    RetintBackCourtTowerGround(m, isRearPier);
+                            }
+                            else if (k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xB4, 0xAE, 0xA2), 0.90f, 0.66f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xEC, 0xDD), 0.05f, Hex32(0xD8, 0xCE, 0xBC), 0.70f, 0.04f, "tx-stone", 0.92f);
+                                    BuildBackCourtAmberAtrium(m);
+                                }
+                            }
+                        }
+                        else if (bid == "F")
+                        {
+                            if (k == "concrete" || k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0x76, 0x7B, 0x82), 0.90f, 0.62f, 0.05f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xB0, 0xB3, 0xB6), 0.05f, Hex32(0x6C, 0x72, 0x79), 0.62f, 0.05f, "tx-stone", 0.90f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xC3, 0xC0), 0.05f, Hex32(0x8A, 0x8F, 0x96), 0.64f, 0.05f, "tx-stone", 0.90f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xC4, 0xCA, 0xD0), 0.05f, Hex32(0x80, 0x85, 0x8C), 0.62f, 0.05f, "tx-stone", 0.90f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xE2, 0xDC, 0xD1), 0.05f, Hex32(0xA4, 0xA8, 0xAE), 0.64f, 0.05f, "tx-stone", 0.92f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xEC, 0xEF, 0xF2), 0.05f, Hex32(0xA8, 0xAC, 0xB2), 0.64f, 0.05f, "tx-stone", 0.92f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0x7C, 0x8A, 0x9C), 0.05f, Hex32(0x36, 0x42, 0x4E), -1f, 0.22f);
+                                }
+                            }
+                        }
+                        else if (bid == "W1" || bid == "W2")
+                        {
+                            if (k == "concrete" || k == "a1mdC")
+                            {
+                                skin = GetSkinMat("tx-stone", Hex32(0xF5, 0xEA, 0xD4), 0.94f, 0.78f, 0.04f);
+                                if (m.go != null)
+                                {
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xCD, 0xC5, 0xB5), 0.05f, Hex32(0xE8, 0xDA, 0xBE), 0.76f, 0.04f, "tx-stone", 0.94f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF3, 0xEC, 0xDD), 0.05f, Hex32(0xFA, 0xF1, 0xDF), 0.80f, 0.04f, "tx-stone", 0.94f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xF9, 0xF6, 0xF1), 0.05f, Hex32(0xFC, 0xF6, 0xEA), 0.80f, 0.04f, "tx-stone", 0.94f);
+                                    RetintKdMatches(m.go, m.mr, Hex32(0xAD, 0xA0, 0x8D), 0.05f, Hex32(0x6C, 0x5A, 0x45), 0.66f, 0.26f);
+                                }
+                            }
+                        }
+                    }
+
                     if (skin != null)
                         m.mr.sharedMaterial = skin;
                 }
@@ -5426,6 +5626,33 @@ namespace CityBlast
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L38_K", style = 1, winScale = 1.0f, ledgeScale = 1.1f, accent = 0f, winCol = Hex32(0x34, 0x51, 0x6A), ledgeCol = Hex32(0xF1, 0xE9, 0xDC), accentCol = Hex32(0x4A, 0x3F, 0x38) };
                             else if (k == "a1mdC" || k == "concrete" || k == "steel")
                                 blockFragSpec[m.d] = new FragFacadeSpec { key = "L38_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2E, 0x47, 0x5C), ledgeCol = Hex32(0xE8, 0xE2, 0xD6), accentCol = Hex32(0x47, 0x55, 0x69) };
+                        }
+                        else if (isTwinStage)
+                        {
+                            if (k == "g7uPtCore" && bid == "T")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L40_T", style = 1, winScale = 0.96f, ledgeScale = 1.04f, accent = 1.0f, winCol = Hex32(0x2D, 0x5A, 0x68), ledgeCol = Hex32(0xD8, 0xC3, 0xA0), accentCol = Hex32(0x7B, 0x5D, 0x3F) };
+                            else if (k == "g7uPtCore" && bid == "S")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L40_S", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2D, 0x5A, 0x68), ledgeCol = Hex32(0xE4, 0xD8, 0xC4), accentCol = Hex32(0x7B, 0x5D, 0x3F) };
+                            else if (k == "a1mdC" || k == "concrete")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L40_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x28, 0x50, 0x5C), ledgeCol = Hex32(0xE4, 0xD8, 0xC4), accentCol = Hex32(0x7B, 0x5D, 0x3F) };
+                        }
+                        else if (isHarbourHall)
+                        {
+                            if (k == "g7uPtCore" && bid == "T")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L41_T", style = 2, winScale = 1.0f, ledgeScale = 1.04f, accent = 1.0f, winCol = Hex32(0x2E, 0x4A, 0x52), ledgeCol = Hex32(0xEF, 0xE7, 0xD8), accentCol = Hex32(0x4A, 0x8C, 0x7D) };
+                            else if (k == "a1mdC" || k == "concrete" || k == "bk" || k == "a1mdB")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L41_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x2E, 0x4A, 0x52), ledgeCol = Hex32(0xEF, 0xE7, 0xD8), accentCol = Hex32(0xB8, 0x60, 0x44) };
+                        }
+                        else if (isBackCourt)
+                        {
+                            if (k == "g7uPtCore" && bid == "T")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L42_T", style = 1, winScale = 0.96f, ledgeScale = 1.02f, accent = 1.0f, winCol = Hex32(0x5E, 0x4F, 0x3D), ledgeCol = Hex32(0xD8, 0xCA, 0xB0), accentCol = Hex32(0x6F, 0x73, 0x78) };
+                            else if (k == "g7uPtCore" && (bid == "W1" || bid == "W2"))
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L42_W", style = 2, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x5E, 0x4F, 0x3D), ledgeCol = Hex32(0xE5, 0xD5, 0xB8), accentCol = Hex32(0x8A, 0x75, 0x5A) };
+                            else if (k == "g7uPtCore" && bid == "F")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L42_F", style = 1, winScale = 0.95f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x36, 0x42, 0x4E), ledgeCol = Hex32(0x8D, 0x8B, 0x86), accentCol = Hex32(0x6F, 0x73, 0x78) };
+                            else if (k == "a1mdC" || k == "concrete")
+                                blockFragSpec[m.d] = new FragFacadeSpec { key = "L42_C", style = 6, winScale = 1.0f, ledgeScale = 1.0f, accent = 0f, winCol = Hex32(0x5E, 0x4F, 0x3D), ledgeCol = Hex32(0xD6, 0xC7, 0xAE), accentCol = Hex32(0x6F, 0x73, 0x78) };
                         }
                     }
                 }
@@ -5523,7 +5750,9 @@ namespace CityBlast
             new Color32(0x4A, 0x82, 0xA6, 255), new Color32(0x36, 0x62, 0x80, 255), new Color32(0x3A, 0x5E, 0x78, 255),
             new Color32(0x28, 0x8E, 0xC8, 255), new Color32(0x34, 0x51, 0x6A, 255), new Color32(0x26, 0x3B, 0x4F, 255),
             new Color32(0x2C, 0x9A, 0xD4, 255), new Color32(0x3E, 0x59, 0x70, 255),
-            new Color32(0x2E, 0x47, 0x5C, 255), new Color32(0x38, 0x98, 0xCE, 255)
+            new Color32(0x2E, 0x47, 0x5C, 255), new Color32(0x38, 0x98, 0xCE, 255),
+            new Color32(0x2D, 0x5A, 0x68, 255), new Color32(0x28, 0x50, 0x5C, 255),
+            new Color32(0x2E, 0x4A, 0x52, 255), new Color32(0x36, 0x42, 0x4E, 255)
         };
 
         static bool IsWindowGlassColor(Color c)
@@ -5605,7 +5834,10 @@ namespace CityBlast
                             || (Mathf.Abs(c.r - 0x3E / 255f) + Mathf.Abs(c.g - 0x59 / 255f) + Mathf.Abs(c.b - 0x70 / 255f)) <= 0.015f
                             || (Mathf.Abs(c.r - 0x38 / 255f) + Mathf.Abs(c.g - 0x50 / 255f) + Mathf.Abs(c.b - 0x68 / 255f)) <= 0.015f))
                         || (mx >= 4.0f && mid >= 1.2f
-                            && (Mathf.Abs(c.r - 0x2E / 255f) + Mathf.Abs(c.g - 0x47 / 255f) + Mathf.Abs(c.b - 0x5C / 255f)) <= 0.015f)
+                            && ((Mathf.Abs(c.r - 0x2E / 255f) + Mathf.Abs(c.g - 0x47 / 255f) + Mathf.Abs(c.b - 0x5C / 255f)) <= 0.015f
+                                || (Mathf.Abs(c.r - 0x2D / 255f) + Mathf.Abs(c.g - 0x5A / 255f) + Mathf.Abs(c.b - 0x68 / 255f)) <= 0.015f
+                                || (Mathf.Abs(c.r - 0x28 / 255f) + Mathf.Abs(c.g - 0x50 / 255f) + Mathf.Abs(c.b - 0x5C / 255f)) <= 0.015f
+                                || (Mathf.Abs(c.r - 0x2E / 255f) + Mathf.Abs(c.g - 0x4A / 255f) + Mathf.Abs(c.b - 0x52 / 255f)) <= 0.015f))
                         || (n == "kd ibox" && mx >= 4.0f);
                     bool largeCurtain = isCabGlass || isTallShaftRibbon || (mx >= 4.0f && mid >= 2.0f);
                     kr.sharedMaterial = GetWindowGlassMat(c, largeCurtain);
@@ -5837,6 +6069,349 @@ namespace CityBlast
                     }
                 }
             }
+        }
+
+        // U-237: L40 Twin Stage upper shaft & conference hall S (PA1 luminous travertine + burnished bronze + moss-teal glass, 0 blue)
+        void RetintTwinStageCore(Member m, string bid)
+        {
+            var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+            bool isTower = bid == "T";
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                string n = r.gameObject.name;
+                Vector3 ls = r.transform.localScale;
+                float wy = r.transform.position.y;
+
+                if (isTower)
+                {
+                    if (ColorDiff(c, Hex32(0x8E, 0xAF, 0xC4)) <= 0.04f)
+                    {
+                        // Deep moss-teal architectural curtain glass (0 blue clash with keep library K)
+                        r.sharedMaterial = GetSkinMat(null, Hex32(0x2D, 0x5A, 0x68), 0f, -1f, 0.24f);
+                    }
+                    else if (ColorDiff(c, Hex32(0xE9, 0xE7, 0xE2)) <= 0.04f)
+                    {
+                        // Luminous sunlit champagne-travertine vertical fins & warm travertine mid-tier belts
+                        r.sharedMaterial = ls.y > 2.0f
+                            ? GetSkinMat("tx-stone", Hex32(0xF2, 0xE6, 0xD0), 0.92f, 0.70f, 0.08f)
+                            : GetSkinMat("tx-stone", Hex32(0xF7, 0xEF, 0xDF), 0.94f, 0.70f, 0.04f);
+                    }
+                    else if (ColorDiff(c, Hex32(0xF4, 0xF1, 0xED)) <= 0.04f)
+                    {
+                        if (n == "kd cyl" || wy > 63.6f)
+                            r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x63, 0x4D, 0x38), 0.82f, 0.64f, 0.22f); // bronze penthouse drum
+                        else if (n == "kd ibox" || wy > 62.5f)
+                            r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0xE2, 0xCD, 0xA8), 0.88f, 0.70f, 0.14f); // champagne parapet rail
+                        else
+                            r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x8B, 0x6A, 0x47), 0.82f, 0.66f, 0.20f); // burnished bronze floor spandrel belts
+                    }
+                    else if (ColorDiff(c, Hex32(0xDF, 0xDD, 0xD7)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xE4, 0xD6, 0xBC), 0.92f, 0.70f, 0.06f);
+                    else if (ColorDiff(c, Hex32(0xC5, 0xC2, 0xBC)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x74, 0x5A, 0x3E), 0.82f, 0.64f, 0.22f);
+                }
+                else
+                {
+                    if (ColorDiff(c, Hex32(0x7C, 0x8A, 0x9C)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat(null, Hex32(0x2D, 0x5A, 0x68), 0f, -1f, 0.24f);
+                    else if (ColorDiff(c, Hex32(0xF2, 0xF5, 0xF8)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xF6, 0xEE, 0xDD), 0.94f, 0.72f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xF7, 0xF9, 0xFB)) <= 0.04f)
+                        r.sharedMaterial = n == "kd ibox"
+                            ? GetSkinMat("tx-stone", Hex32(0xDF, 0xCE, 0xB2), 0.90f, 0.70f, 0.06f)
+                            : GetSkinMat("tx-stone", Hex32(0xFB, 0xF6, 0xEA), 0.94f, 0.72f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xC8, 0xD1, 0xDD)) <= 0.04f || ColorDiff(c, Hex32(0xA8, 0xB4, 0xC3)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x88, 0x68, 0x47), 0.82f, 0.66f, 0.20f);
+                    else if (ColorDiff(c, Hex32(0xBB, 0xC0, 0xC7)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x74, 0x5A, 0x40), 0.84f, 0.66f, 0.18f);
+                }
+            }
+        }
+
+        void RetintTwinStageGround(GameObject blockGo, MeshRenderer mainMr, bool isTower)
+        {
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                string n = r.gameObject.name;
+
+                if (isTower)
+                {
+                    if (ColorDiff(c, Hex32(0x8E, 0xAF, 0xC4)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat(null, Hex32(0x28, 0x50, 0x5C), 0f, -1f, 0.24f);
+                    else if (ColorDiff(c, Hex32(0xC4, 0xC0, 0xBB)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x88, 0x68, 0x47), 0.82f, 0.66f, 0.20f);
+                    else if (ColorDiff(c, Hex32(0xDF, 0xDD, 0xD7)) <= 0.04f)
+                    {
+                        r.sharedMaterial = n == "kd ibox"
+                            ? GetSkinMat("tx-steel", Hex32(0x63, 0x4D, 0x38), 0.82f, 0.64f, 0.22f)
+                            : GetSkinMat("tx-stone", Hex32(0xF0, 0xE5, 0xD1), 0.92f, 0.70f, 0.04f);
+                    }
+                }
+                else
+                {
+                    if (ColorDiff(c, Hex32(0x7C, 0x8A, 0x9C)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat(null, Hex32(0x28, 0x50, 0x5C), 0f, -1f, 0.24f);
+                    else if (ColorDiff(c, Hex32(0xBB, 0xC0, 0xC7)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x76, 0x5B, 0x40), 0.82f, 0.66f, 0.18f);
+                    else if (ColorDiff(c, Hex32(0xD4, 0xD8, 0xDE)) <= 0.04f)
+                    {
+                        r.sharedMaterial = n == "kd ibox"
+                            ? GetSkinMat("tx-steel", Hex32(0x63, 0x4D, 0x38), 0.82f, 0.64f, 0.20f)
+                            : GetSkinMat("tx-stone", Hex32(0xF2, 0xE8, 0xD6), 0.92f, 0.70f, 0.04f);
+                    }
+                }
+            }
+        }
+
+        // U-237: L41 Harbour Hall tower shaft & ground floor (PA1 muted heritage terracotta brick + sunlit limestone belts + sea-slate glass + verdigris crown)
+        void RetintHarbourHallCore(Member m)
+        {
+            var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                string n = r.gameObject.name;
+
+                if (ColorDiff(c, Hex32(0xE6, 0xB6, 0xA1)) <= 0.04f)
+                    r.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xC2, 0x76, 0x5A), 0.90f, 0.68f, 0.04f);
+                else if (ColorDiff(c, Hex32(0x77, 0x93, 0x9A)) <= 0.04f)
+                    r.sharedMaterial = GetSkinMat(null, Hex32(0x2E, 0x4A, 0x52), 0f, -1f, 0.24f);
+                else if (ColorDiff(c, Hex32(0xF8, 0xF4, 0xED)) <= 0.04f)
+                    r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xF8, 0xF2, 0xE4), 0.94f, 0.70f, 0.04f);
+                else if (ColorDiff(c, Hex32(0x93, 0xC4, 0xBA)) <= 0.04f)
+                    r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x4E, 0x92, 0x84), 0.80f, 0.68f, 0.24f);
+                else if (ColorDiff(c, Hex32(0xD1, 0xA0, 0x8D)) <= 0.04f)
+                    r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x98, 0x6A, 0x4E), 0.82f, 0.66f, 0.22f);
+                else if (ColorDiff(c, Hex32(0xBB, 0x8D, 0x7D)) <= 0.04f)
+                    r.sharedMaterial = n == "kd icyl"
+                        ? GetSkinMat("tx-stone", Hex32(0xD4, 0xC6, 0xB4), 0.90f, 0.68f, 0.06f)
+                        : GetSkinMat("tx-brick", Hex32(0xB4, 0x66, 0x4C), 0.90f, 0.66f, 0.04f);
+            }
+        }
+
+        void RetintHarbourHallGround(GameObject blockGo, MeshRenderer mainMr)
+        {
+            var mrs = blockGo.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == mainMr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                string n = r.gameObject.name;
+
+                if (ColorDiff(c, Hex32(0x77, 0x93, 0x9A)) <= 0.04f)
+                    r.sharedMaterial = GetSkinMat(null, Hex32(0x2E, 0x4A, 0x52), 0f, -1f, 0.24f);
+                else if (ColorDiff(c, Hex32(0xBB, 0x8D, 0x7D)) <= 0.04f)
+                    r.sharedMaterial = GetSkinMat("tx-brick", Hex32(0xB4, 0x66, 0x4C), 0.90f, 0.66f, 0.04f);
+                else if (ColorDiff(c, Hex32(0xF8, 0xF4, 0xED)) <= 0.04f)
+                {
+                    r.sharedMaterial = n == "kd ibox"
+                        ? GetSkinMat("tx-wood", Hex32(0x88, 0x5A, 0x3D), 0.72f, 0.66f, 0.08f)
+                        : GetSkinMat("tx-stone", Hex32(0xF7, 0xF0, 0xE2), 0.94f, 0.70f, 0.04f);
+                }
+            }
+        }
+
+        void SkinHarbourHallVaultBay(Member m)
+        {
+            var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                string n = r.gameObject.name;
+                if (n == "kd cyl" || ColorDiff(c, Hex32(0x9A, 0xC5, 0xBD)) <= 0.05f)
+                    r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x52, 0x96, 0x88), 0.80f, 0.68f, 0.24f);
+                else if (ColorDiff(c, Hex32(0xED, 0xE8, 0xDD)) <= 0.05f)
+                {
+                    bool isSideRib = Mathf.Abs(r.transform.localPosition.x) > 1.5f;
+                    r.sharedMaterial = isSideRib
+                        ? GetSkinMat("tx-concrete", Hex32(0xF2, 0xEB, 0xDE), 0.92f, 0.70f, 0.04f)
+                        : GetSkinMat("tx-stone", Hex32(0xF7, 0xF0, 0xE2), 0.94f, 0.70f, 0.04f);
+                }
+            }
+
+            // Visual-only architectural vault details (0 colliders): dark bay crevice seams + limestone ridge spine
+            if (m.go.transform.Find("u237_vault_trim") != null) return;
+            var root = new GameObject("u237_vault_trim");
+            var rt = root.transform;
+            rt.SetParent(m.go.transform, false);
+            var matCrevice = GetSkinMat("tx-steel", Hex32(0x21, 0x42, 0x3E), 0.84f, 0.56f, 0.14f);
+            var matRidge = GetSkinMat("tx-concrete", Hex32(0xEE, 0xE6, 0xD8), 0.92f, 0.70f, 0.06f);
+            AddRoofBox(rt, "seam_w", new Vector3(-2.345f, 1.62f, 0f), new Vector3(0.07f, 1.68f, 10.54f), matCrevice, false);
+            AddRoofBox(rt, "seam_e", new Vector3( 2.345f, 1.62f, 0f), new Vector3(0.07f, 1.68f, 10.54f), matCrevice, false);
+            AddRoofBox(rt, "ridge_spine", new Vector3(0f, 2.61f, 0f), new Vector3(0.24f, 0.12f, 10.34f), matRidge, false);
+            AddRoofBox(rt, "ridge_cap_n", new Vector3(0f, 2.55f,  5.14f), new Vector3(0.46f, 0.24f, 0.14f), matRidge, false);
+            AddRoofBox(rt, "ridge_cap_s", new Vector3(0f, 2.55f, -5.14f), new Vector3(0.46f, 0.24f, 0.14f), matRidge, false);
+            // Note: g7uRoofK has hide=true (m.mr is disabled while intact), so parent m.go activation cleanly hides root on break
+        }
+
+        // U-237: L42 Back Court two-faced archive tower T (cool fluted granite front +X/-Z Unity vs bright sunlit sandstone rear -X/+Z Unity) + gatehouse F + sunlit sandstone wings W1/W2
+        void RetintBackCourtCore(Member m, string bid)
+        {
+            var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                string n = r.gameObject.name;
+
+                if (bid == "T")
+                {
+                    Vector3 wp = r.transform.position;
+                    Vector3 ls = r.transform.localScale;
+                    bool isFrontFace = wp.x > 4.2f || wp.z < -4.7f;
+                    bool isRoofCrown = wp.y > 57.8f;
+
+                    if (isRoofCrown)
+                    {
+                        if (n == "kd cyl" || ColorDiff(c, Hex32(0xC5, 0xC2, 0xBC)) <= 0.04f)
+                            r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x6D, 0x73, 0x7A), 0.90f, 0.64f, 0.06f);
+                        else
+                            r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xBC, 0xB8, 0xB0), 0.92f, 0.66f, 0.04f);
+                    }
+                    else if (ColorDiff(c, Hex32(0xEE, 0xCD, 0x8C)) <= 0.04f)
+                    {
+                        // Front (+X/-Z): cool fluted granite recessed panels (#636972); Rear (-X/+Z): luminous sunlit cream-sandstone (#FBF2DF, hemi 0.82 so shadow side stays bright & warm)
+                        r.sharedMaterial = isFrontFace
+                            ? GetSkinMat("tx-stone", Hex32(0x63, 0x69, 0x72), 0.90f, 0.62f, 0.06f)
+                            : GetSkinMat("tx-stone", Hex32(0xFB, 0xF2, 0xDF), 0.94f, 0.82f, 0.04f);
+                    }
+                    else if (ColorDiff(c, Hex32(0xC4, 0xC3, 0xC0)) <= 0.04f)
+                    {
+                        if (isFrontFace)
+                        {
+                            r.sharedMaterial = ls.y > 2.0f
+                                ? GetSkinMat("tx-stone", Hex32(0x96, 0x99, 0x9E), 0.90f, 0.64f, 0.05f)
+                                : GetSkinMat("tx-stone", Hex32(0x80, 0x84, 0x8A), 0.90f, 0.62f, 0.05f);
+                        }
+                        else
+                        {
+                            r.sharedMaterial = ls.y > 2.0f
+                                ? GetSkinMat("tx-stone", Hex32(0xEC, 0xDF, 0xC5), 0.94f, 0.80f, 0.04f)
+                                : GetSkinMat("tx-stone", Hex32(0xF5, 0xEA, 0xD4), 0.94f, 0.80f, 0.04f);
+                        }
+                    }
+                    else if (ColorDiff(c, Hex32(0xF3, 0xEC, 0xDD)) <= 0.04f || ColorDiff(c, Hex32(0xF4, 0xF1, 0xED)) <= 0.04f)
+                    {
+                        r.sharedMaterial = isFrontFace
+                            ? GetSkinMat("tx-stone", Hex32(0xAE, 0xB0, 0xB3), 0.92f, 0.64f, 0.04f)
+                            : GetSkinMat("tx-stone", Hex32(0xFC, 0xF5, 0xE6), 0.94f, 0.82f, 0.04f);
+                    }
+                }
+                else if (bid == "F")
+                {
+                    if (ColorDiff(c, Hex32(0x90, 0x9C, 0xAC)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat(null, Hex32(0x36, 0x42, 0x4E), 0f, -1f, 0.22f);
+                    else if (ColorDiff(c, Hex32(0xC4, 0xC3, 0xC0)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x8A, 0x8F, 0x96), 0.90f, 0.64f, 0.05f);
+                    else if (ColorDiff(c, Hex32(0xE2, 0xDC, 0xD1)) <= 0.04f || ColorDiff(c, Hex32(0xEC, 0xEF, 0xF2)) <= 0.04f || ColorDiff(c, Hex32(0xE3, 0xE7, 0xEB)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xA6, 0xAA, 0xB0), 0.92f, 0.64f, 0.05f);
+                    else
+                        r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0x74, 0x79, 0x80), 0.90f, 0.62f, 0.05f);
+                }
+                else if (bid == "W1" || bid == "W2")
+                {
+                    if (ColorDiff(c, Hex32(0xAD, 0xA0, 0x8D)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat(null, Hex32(0x6E, 0x5B, 0x44), 0f, 0.66f, 0.26f); // warm bronze horizontal window bands (0 blue)
+                    else if (ColorDiff(c, Hex32(0xF3, 0xEC, 0xDD)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xFA, 0xF1, 0xDF), 0.94f, 0.80f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xF9, 0xF6, 0xF1)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xFC, 0xF6, 0xEA), 0.94f, 0.82f, 0.04f);
+                    else if (ColorDiff(c, Hex32(0xE2, 0xDC, 0xD1)) <= 0.04f)
+                        r.sharedMaterial = GetSkinMat("tx-stone", Hex32(0xEB, 0xDD, 0xC2), 0.94f, 0.78f, 0.04f);
+                    else
+                        r.sharedMaterial = GetSkinMat("tx-steel", Hex32(0x8E, 0x78, 0x5C), 0.84f, 0.70f, 0.16f);
+                }
+            }
+        }
+
+        void RetintBackCourtTowerGround(Member m, bool isRearPier)
+        {
+            var mrs = m.go.GetComponentsInChildren<MeshRenderer>(true);
+            for (int i = 0; i < mrs.Length; i++)
+            {
+                var r = mrs[i];
+                if (r == null || r == m.mr || r.sharedMaterial == null) continue;
+                Color c = r.sharedMaterial.color;
+                Vector3 wp = r.transform.position;
+                bool isWallPanel = wp.x > 4.2f || wp.z < -4.7f;
+
+                if (isWallPanel)
+                {
+                    // Solid front street granite walls (faces +X and -Z Unity)
+                    r.sharedMaterial = ColorDiff(c, Hex32(0xB0, 0xB3, 0xB6)) <= 0.04f
+                        ? GetSkinMat("tx-stone", Hex32(0x69, 0x6F, 0x76), 0.90f, 0.62f, 0.05f)
+                        : GetSkinMat("tx-stone", Hex32(0x86, 0x8B, 0x91), 0.90f, 0.64f, 0.05f);
+                }
+                else if (isRearPier)
+                {
+                    // Bright sunlit concrete base/capital collars on the 2 open rear target piers
+                    r.sharedMaterial = ColorDiff(c, Hex32(0xB0, 0xB3, 0xB6)) <= 0.04f
+                        ? GetSkinMat("tx-concrete", Hex32(0xDA, 0xCE, 0xBA), 0.92f, 0.76f, 0.04f)
+                        : GetSkinMat("tx-concrete", Hex32(0xF8, 0xF1, 0xE3), 0.94f, 0.80f, 0.04f);
+                }
+                else
+                {
+                    r.sharedMaterial = ColorDiff(c, Hex32(0xB0, 0xB3, 0xB6)) <= 0.04f
+                        ? GetSkinMat("tx-stone", Hex32(0x6C, 0x72, 0x79), 0.90f, 0.62f, 0.05f)
+                        : GetSkinMat("tx-stone", Hex32(0x8A, 0x8F, 0x96), 0.90f, 0.64f, 0.05f);
+                }
+            }
+        }
+
+        // Visual-only recessed warm amber glass atrium core framed by the 2 rear target piers (0 colliders, glows warmly on BOTH +Z and -X rear open sides, 100% hidden behind front granite gwall at q0)
+        void BuildBackCourtAmberAtrium(Member m)
+        {
+            if (m == null || m.go == null || m.go.transform.Find("u237_amber_atrium") != null) return;
+            var root = new GameObject("u237_amber_atrium");
+            var rt = root.transform;
+            rt.SetParent(m.go.transform, false);
+            // a1mdC sits at Unity (0, 8.5, -1.5); rear piers sit at (+-4, 4, +1.5) (inner edges x=+-3.0); place recessed atrium cleanly inside x_world [-2.8..+2.8], z_world [-2.95..+1.25]
+            rt.localPosition = new Vector3(0f, -4.40f, 0.65f);
+
+            var matAmberGlass = GetSkinMat(null, Hex32(0xF4, 0xAD, 0x42), 0f, 0.94f, 0.30f);
+            var matAmberGlow = GetSkinMat(null, Hex32(0xFF, 0xC9, 0x66), 0f, 0.98f, 0.24f);
+            var matBronze = GetSkinMat("tx-steel", Hex32(0x6B, 0x44, 0x23), 0.80f, 0.66f, 0.22f);
+            var matLintel = GetSkinMat("tx-stone", Hex32(0xFA, 0xF1, 0xDF), 0.94f, 0.80f, 0.04f);
+
+            // Recessed glowing amber glass atrium core (5.6m x 7.6m x 4.2m — 0.2m clear of both rear piers and hidden inside front granite walls)
+            AddRoofBox(rt, "atrium_core", Vector3.zero, new Vector3(5.60f, 7.60f, 4.20f), matAmberGlass, false);
+            AddRoofBox(rt, "atrium_glow_z", new Vector3(0f, -0.05f, 1.98f), new Vector3(5.00f, 6.80f, 0.30f), matAmberGlow, false);
+            AddRoofBox(rt, "atrium_glow_x", new Vector3(-2.68f, -0.05f, 0f), new Vector3(0.30f, 6.80f, 3.60f), matAmberGlow, false);
+
+            // Bronze curtain mullions on +Z_unity rear courtyard face
+            for (int mi = -2; mi <= 2; mi++)
+                AddRoofBox(rt, "mul_zv" + mi, new Vector3(mi * 1.32f, 0f, 2.16f), new Vector3(0.15f, 7.72f, 0.14f), matBronze, false);
+            AddRoofBox(rt, "mul_zh0", new Vector3(0f, -3.75f, 2.16f), new Vector3(5.72f, 0.26f, 0.18f), matBronze, false);
+            AddRoofBox(rt, "mul_zh1", new Vector3(0f, -0.95f, 2.16f), new Vector3(5.72f, 0.16f, 0.16f), matBronze, false);
+            AddRoofBox(rt, "mul_zh2", new Vector3(0f,  1.65f, 2.16f), new Vector3(5.72f, 0.16f, 0.16f), matBronze, false);
+            AddRoofBox(rt, "mul_zh3", new Vector3(0f,  3.78f, 2.16f), new Vector3(5.72f, 0.26f, 0.18f), matBronze, false);
+
+            // Bronze curtain mullions on -X open side face (clearly visible from q2!)
+            for (int mi = -1; mi <= 1; mi++)
+                AddRoofBox(rt, "mul_xv" + mi, new Vector3(-2.86f, 0f, mi * 1.32f), new Vector3(0.14f, 7.72f, 0.15f), matBronze, false);
+            AddRoofBox(rt, "mul_xh0", new Vector3(-2.86f, -3.75f, 0f), new Vector3(0.18f, 0.26f, 4.32f), matBronze, false);
+            AddRoofBox(rt, "mul_xh1", new Vector3(-2.86f, -0.95f, 0f), new Vector3(0.16f, 0.16f, 4.32f), matBronze, false);
+            AddRoofBox(rt, "mul_xh2", new Vector3(-2.86f,  1.65f, 0f), new Vector3(0.16f, 0.16f, 4.32f), matBronze, false);
+            AddRoofBox(rt, "mul_xh3", new Vector3(-2.86f,  3.78f, 0f), new Vector3(0.18f, 0.26f, 4.32f), matBronze, false);
+
+            // Warm sunlit sandstone portico header lintel bridging the two rear piers just below a1mdC
+            AddRoofBox(rt, "rear_lintel_z", new Vector3(0f, 3.85f, 3.15f), new Vector3(6.20f, 0.44f, 0.56f), matLintel, false);
+            AddRoofBox(rt, "rear_lintel_x", new Vector3(-4.00f, 3.85f, -0.65f), new Vector3(0.56f, 0.44f, 4.00f), matLintel, false);
+
+            syncedDecorVis.Add(new SyncedDecorVis { host = m.mr, detail = root });
         }
 
         static float ColorDiff(Color a, Color b)

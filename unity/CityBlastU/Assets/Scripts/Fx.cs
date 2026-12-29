@@ -1868,11 +1868,14 @@ namespace CityBlast
             if (m.def != null)
             {
                 string dk = m.def.key ?? "";
-                if (dk == "g7uBkCore" || dk == "g7uCsCore" || dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "bk" || dk == "bkw" || dk == "a1mdB")
+                if (dk == "g7uBkCore" || dk == "g7uCsCore" || dk == "g7uGwPier" || dk == "g7uGwWall" || dk == "bk" || dk == "bkw" || dk == "a1mdB" || dk == "g7uPtCore")
                 {
                     if (simRef == null) RefreshSceneRefs();
                     if (simRef != null && simRef.L != null && simRef.L.name != null)
                     {
+                        if (dk == "g7uPtCore" && simRef.L.slot == 41
+                            && simRef.L.name.IndexOf("Harbour Hall", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                            return MatClass.Brick;
                         if (dk == "g7uBkCore" && simRef.L.slot == 8
                             && simRef.L.name.IndexOf("Star", System.StringComparison.OrdinalIgnoreCase) >= 0)
                             return MatClass.Brick;

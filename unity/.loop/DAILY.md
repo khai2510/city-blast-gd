@@ -1341,3 +1341,10 @@
 2026-12-30 02:25 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-020310-1292-7359-claude
 2026-12-30 02:25 | claude |  | done | loop: handoff U-236 lô L40–L42 (shove L40 7 / L42 8, m6phys S 12/12 · 15/15 · 12/12)
 2026-12-30 02:46 | gemini | cg-good-20261230-022609-1292-32669 | pass | chấm PASS (unity/.loop/reports/test-20261230-0229.md)
+- 30/12 02:5x · Claude build (MERGED=1, chỉ notes PREP 214) · QUEUE: U-236 ready sau PASS L40–L42, U-240 done; không đổi code · MCP cuối lượt ok (chỉ CityBlastU, không Play)
+2026-12-30 02:47 | claude | - | idle | không có commit code
+
+- 30/12 03:05 · Gemini build U-237 (MERGED=0) · skin PA1 & trang trí 0-collider cho L40 Twin Stage (25/25, travertine-đồng-230 kính rêu), L41 Harbour Hall (25/25, gạch đất nung-4 vòm đồng patin + Fx Brick), L42 Back Court (25/25, granit kín vs đá cát ấm + lõi kính hổ phách 2 mặt); SP 55-67 / Peak 75-85, khung 1080p/1320p 3/3 PASS, extraCol=0, orphanVis=0, L40-42 WIN 90-100%, L1-5 5/5 WIN, m6gate 0, gate0 37/37, SAVE_SAME=True · MCP cuối lượt ok (CityBlastU, thoát Play, Console 0/0)
+2026-12-30 03:06 | gemini | U-237 | done | unity: [U-237] art: skin PA1 & trang trí gắn khối L40 Twin Stage, L41 Harbour Hall, L
+- 30/12 03:15 · Claude test 7f2d7261 (U-237 skin L40–42) PASS · compile + Console 0/0, chỉ vùng art, 0 collider u237, khung 1080p 3/3 PASS, lời giải 100/97/94 %, save giữ nguyên; lưu ý L41 cam rực, L42 lõi hổ phách mờ · MCP cuối lượt ok (CityBlastU, không Play)
+2026-12-30 03:13 | claude | cg-good-20261230-030645-1292-20218 | pass | chấm PASS (unity/.loop/reports/test-20261230-0306.md)
