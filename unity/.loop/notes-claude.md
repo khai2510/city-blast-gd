@@ -3195,3 +3195,10 @@
 - **KHÔNG xuất `L44.json`**: L43 còn NEEDS_REVIEW, slot theo thứ tự. Lượt build: không có gì cần compile (JS tool + .md); không đụng Unity.
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u44.html 44`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u44.html 44`; probe `/tmp/p44/probe.js <html> 44 /tmp/p44/plans.json` (mất khi khởi động lại).
 - Kế: khi Lead chốt L43 (hoặc cho L44 vào slot 43) → xuất JSON L44, Unity `m6phys 44:S` ×6 (T shove 7 + shoveAll, gh 10 như L40), khung Plan, chơi mù 10 lượt. Song song: phiếu L45 Glass Keep (Khó).
+
+## 2026-12-30 PREP (217): phiếu L45 Glass Keep (U-236), chỉ phiếu
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261230-031437-1292-14621` → `git merge` tag đó (xung đột `notes-claude.md`: giữ phía wt, bỏ bản PREP 214 trùng). Không merge ws-unity. L43 vẫn NEEDS_REVIEW (Lead chưa trả lời); `1baaecbe` (web L44) còn trong wt, chưa vào ws-unity.
+- Việc: `unity/levels-gd/U45/1-GD-SPEC.md` (Khó, L7 lái tránh). **#05 + #07, không `layer7`** (lỗi L18: rải bom tầng trệt lách `layer7`, curve-review 16–20 §3.3; README cho dự phòng #07). G tháp kính 64 m `g7uPilotis P.curt gx 3 gz 2` (15 × 9, 6 trụ, `reach 1.1 pierTnt 3`, `gh 10 pw 2.0`, gwall x+/z+, Unity `shove 7 + shoveAll`) ở (−4, −6); K nhà xanh 6 × 6 × 6 m sát mặt x+ (khe 3 m, nằm trọn dải đổ +x); A văn phòng thấp 15 m trước nửa x− (dải +z); B toà góc 15 m ở (8, 10.5) ngoài cả hai dải (thiếu B ≈ 82 % thua sát). Bẫy: trụ góc x+ z+ gần camera + trụ kề mặt x+ → OOPS; cặp đúng: z+ giữa + z+ góc. Lời giải ≈ 6 + 4 / 30.
+- `gate0 U45` TRƯỢT chỉ vì chưa có `2-ART.md` + 3 ảnh (Gemini U-237 theo u237 §3.6 PA1) — như U44 lúc PREP 215.
+- **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
+- Kế (PREP sau): dựng web L45 (`levels.js` U45), đo §5.1–5.9 (occ45 trụ x+ z− phải lộ một phần; cặp bẫy ≥ 5/5 OOPS; rải 1 quả/trụ không đổ). Chưa xuất `L44/L45.json` khi L43 còn NEEDS_REVIEW. Song song: phiếu L46 Night Market (Nghỉ).
