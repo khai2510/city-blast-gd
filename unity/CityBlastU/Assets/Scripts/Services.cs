@@ -142,6 +142,7 @@ namespace CityBlast
             if (retryCo != null) { UI.Stop(retryCo); retryCo = null; }
             var b = UnityEngine.Purchasing.ConfigurationBuilder.Instance(UnityEngine.Purchasing.StandardPurchasingModule.Instance());
             foreach (var d in Iap.All)
+                if (!Store.NotSoldLive(d.id))   // U-229: 1.0 lists 15 products on App Store Connect (no noads / failoffer)
                 b.AddProduct(Screens.StoreSku(d.id), d.noAds ? UnityEngine.Purchasing.ProductType.NonConsumable : UnityEngine.Purchasing.ProductType.Consumable);
 #if UNITY_ANDROID
             b.Configure<UnityEngine.Purchasing.IGooglePlayConfiguration>().SetDeferredPurchaseListener(p =>
@@ -314,7 +315,8 @@ namespace CityBlast
         public Action<string, string> Reject { set { reject = value; } }
         public bool Ready { get { return online; } }
         public readonly HashSet<string> unlisted = new HashSet<string>();   // U-229: store skus App Store Connect would not return
-        public string PriceLabel(string productId) { return unlisted.Contains(productId) ? null : "1.234.000 ₫"; }
+        public Func<string, string> label;   // U-229 bench (review screenshots): a price per store sku; null = the long default
+        public string PriceLabel(string productId) { return unlisted.Contains(productId) ? null : label != null ? label(productId) : "1.234.000 ₫"; }
 
         public void Expire(string productId, string reason = "expired")
         {

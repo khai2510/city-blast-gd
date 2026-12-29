@@ -93,7 +93,7 @@ namespace CityBlast
             GameClock.Read();   // U-132 / U-133: guarded monotonic clock
             ApplyReduceMotion();
             Store.Init();   // U-129a: after Save.Load and QuietGrants: a purchase the last session left open may arrive from here on
-#if UNITY_PURCHASING
+#if UNITY_PURCHASING && !UNITY_EDITOR   // the Editor keeps the sandbox store: benches and shots do not change
             if (Services.IAP is StubIAP)
             {
                 var u = new UnityIapProvider();

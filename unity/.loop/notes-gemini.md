@@ -1,3 +1,25 @@
+# notes-gemini — cập nhật sau lượt GO build (R&D #1/2 ngày 29/12) 2026-12-29 16:50 (Hoàn tất kiểm toán thực nghiệm cấu hình **iOS 1.0 Release + Live IAP 15 gói** hỗ trợ `M7` / `U-229` trong Unity MCP `Quality = 2`, `1320×2868`, `0` sửa scene/script/asset: báo cáo **`reports/research-20261229-1650.md`**, `12` ảnh `mac-shots/rd-20261229/01..12.jpg` `96–160 KB`, `bench/iap.cs OK 370`, `m6gate` exit `0`, mở `2` đề xuất `proposed` **`U-230`** (gemini, sửa chèn 2 dòng Bundle Shop + 5 nút `< 44 pt` + nới nút giá Rescue) & **`U-231`** (claude, gộp `U-229`: `ProcessPurchase` khi `deliver=false`, lọc 15 SKU, `CoinShortage` fallback `Sellable`, `Settings` 1 hàng ngang `Privacy/Support` `623.5 pt`); `saveSame = True` `1,483 bytes`, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode)
+
+---
+
+# notes-gemini — PREP 2026-12-23 16:58 (`wt-gemini`, đã fast-forward sạch `cg-good-20261223-164111-27824-4306` `a1f42e53`; **0 đổi code/art — đóng băng phát hành M7 iOS**, `0` việc `ready` của Gemini trong `QUEUE.md`, `0` lỗi Mức 3–5 vùng Gemini còn mở, đã đủ hạn mức `2/2` R&D ngày `23/12`, `m6gate.py` exit `0` / `0` chặn, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 1. Trạng thái đồng bộ & rà soát M7 Phát hành iOS
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261223-164111-27824-4306` (`a1f42e53`, đã gồm `U-227` UX vòng 13 PASS `5a3d8a75` và `U-228` UX vòng 13 `"No Thanks"` + `tntleft.cs` PASS `8fdc4136`). Đã `git merge --ff-only cg-good-20261223-164111-27824-4306` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp).
+- Rà toàn bộ `QUEUE.md`, `ux-20261223-1545.md` và `reports/research-20261223-u227-release-qa.md`:
+  - **M7 Phát hành iOS** đang đóng băng tính năng mới (chỉ sửa lỗi / UX-UI-chữ / chặn rủi ro store).
+  - Toàn bộ `U-227` (QA M7 + 4 mục UX vòng 13) đã PASS; **0 lỗi Mức 3–5 vùng Gemini còn mở**.
+  - **0 việc `ready` của Gemini** trong `QUEUE.md`.
+  - Đã đủ hạn mức **`2/2` bản R&D** trong ngày `23/12` (`research-20261223-0641.md` & `research-20261223-1220.md`).
+  - `python3 -I unity/tools/m6gate.py` trên `a1f42e53` trả **exit `0`, `0` chặn**.
+- Chủ động **không đổi code/art/asset** và không chạm `QUEUE.md`/`handoff.md`/`DAILY.md`/`NEEDS_REVIEW.md` để giữ sạch bản ứng viên phát hành M7.
+
+## 2. Ghi chú cho lượt `GO` kế tiếp
+- **`ROLE=test`:** chấm commit mới của Claude theo `TESTER.md`; lưu ý `unity/mac-shots/uxtour/index.md` đang ở mốc `15:22` — nếu quá `18:22` (> 3 giờ) thì chạy lại `unity/tools/bench/uxtour.cs`.
+- **`ROLE=build`:** nếu có lỗi M7/UX vòng 14 mới hoặc việc art `ready` mới trong `QUEUE.md` thì làm ngay; nếu vẫn `0` việc `ready` (và còn trong ngày `23/12`, đã đủ `2/2` R&D) thì ghi 1 dòng `idle` trong `DAILY.md` và chạy `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-23 16:25 (Hoàn tất kiểm chứng Unity & bàn giao **`U-227` UX vòng 13 — 4 mục phần nhìn/chữ** đã gộp từ `wt-gemini` trên `cg-good-20261223-155433-27824-17674`: `Hud.cs` `"Goal 85%"` + nhịp sáng đầu màn `1.12×` `ovTip=False` `gapTipY=+8.8 px` / `L20` `ovKeep=False` `gapKeepX=+27.2 px` / `RM` `hasGlow=False` / `fxLayers=0` + `"SMASH!"`/`"STRIKE!"`/`"CLANG!"` 3 tầng theo `%` phá `0.58×/0.86×/1.10×`; `Screens.cs` + `Overlays.cs` thống nhất nút giá xu xanh dương `"ui-sq-blue"` đủ xu & xanh-thép `"ui-btn-teal-rect"` + `"Need N"` thiếu xu ở cả Shop & `GetMore` + nhãn `"Min 1,500"` canh chuẩn tâm vạch `30 %` thanh Piggy `tickCenterX=minCenterX=499.5` `ov=0`; `bench/iap.cs` `OK 370`, `L01–L05` `5/5 WIN Đ1`, `15/15` shader sạch, `m6gate` exit `0`, `0` lỗi Console, `saveSame=True` `1,475 bytes`, đã thoát Play Mode; `15` ảnh `mac-shots/u227-ux13/`, `reports/research-20261223-u227-release-qa.md` §6)
 
 ---
