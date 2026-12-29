@@ -3287,3 +3287,8 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-061802-1292-12898` → `git merge` tag đó (`e03b8a9a`, không xung đột; có art U49 của Gemini, gate0 43/43).
 - U-236: vẫn chờ Lead chốt L43 (NEEDS_REVIEW 30/12 01:xx) và L46 (04:3x) mới xuất được JSON L43–L49 theo thứ tự. Việc Claude khác vẫn đóng băng theo M7.
 - **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (228): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-061802-1292-12898` — đã gộp ở PREP 227 (`git merge` → Already up to date).
+- U-236: NEEDS_REVIEW chưa có quyết định mới cho L43 (01:xx) và L46 (04:3x) → chưa xuất JSON L43–L49. Việc Claude khác vẫn đóng băng theo M7.
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
