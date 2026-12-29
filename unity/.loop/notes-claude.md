@@ -3271,3 +3271,14 @@
 - Rủi ro: tháp trước → nhà ngoài không còn đẩy đổ nhà trong; đợt 2 cả 4 nhà thì 98.1 %. Nhà trong đứng với 1–2 quả một mình. Đo mù Unity rồi mới chỉnh (`brittle 1` / `gn 2` nhà trong).
 - **Lượt build cần kiểm trong Unity:** không có gì (JS tool + .md). Không cần compile.
 - Kế: lô L40–L49 đủ phiếu + web (trừ L43 chờ Lead). Chờ Lead chốt L43 → xuất JSON L43–L49 theo thứ tự, Unity `m6phys` từng màn.
+
+## 2026-12-30 PREP (225): không có việc chuẩn bị được
+- Đầu lượt: wt có bản nháp L49 web chưa commit (`levels.js` U49 + `g7u.js` `bandCrown P.lant`), cũ hơn bản đã vào ws-unity (`bf5330cb`/`2f381abe`, lời giải 8/26) → lưu `/tmp/wt-claude-l49-draft-stale.patch`, gỡ khỏi wt (tránh xung đột khi relay gộp).
+- STATE (ws-unity) `commit_awaiting_verdict: 4774840f` → không merge ws-unity; `git merge cg-good-20261230-054727-1292-7546` (không xung đột, có phiếu U49).
+- U-236: đủ 10/10 phiếu, web L40–L49 xong; bước kế (xuất JSON L43–L49 + Unity) chờ Lead chốt L43 (NEEDS_REVIEW 30/12 01:xx) và L46 (7 gian). Việc Claude khác: đóng băng M7 / khoá L1–36.
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (226): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-055921-1292-2049` → `git merge` tag đó; xung đột chỉ ở `notes-claude.md` (giữ cả hai mục), commit `0bf01c78`.
+- U-236: web L40–L49 + phiếu xong; bước kế (xuất JSON L43–L49 + Unity `m6phys`) vẫn chờ Lead chốt L43 (NEEDS_REVIEW 30/12 01:xx) và L46 (7 gian, 04:3x). Việc Claude khác: đóng băng M7.
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
