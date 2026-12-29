@@ -1892,7 +1892,32 @@ namespace CityBlast
             var rt = UI.Txt("t", rh, "Reset Progress", 14, C.Hex("#C42420"), true, TextAnchor.MiddleCenter); rt.font = UI.bodyBold;
             rt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             rt.rectTransform.sizeDelta = new Vector2(140, 24);
+
+            // U-229 (App Store 1.0): Privacy Policy / Support links; a link whose URL is still empty is not drawn
+            bool hasPrivacy = !string.IsNullOrEmpty(PrivacyPolicyUrl), hasSupport = !string.IsNullOrEmpty(SupportUrl);
+            if (hasPrivacy || hasSupport)
+            {
+                var linkWrap = UI.Node("linksWrap", panel.transform);
+                linkWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+                bool both = hasPrivacy && hasSupport;
+                if (hasPrivacy)
+                {
+                    var pb = UI.Btn("privacyPolicy", linkWrap, "ui-pill-ice", "Privacy Policy", 13, () => Application.OpenURL(PrivacyPolicyUrl), C.Ink, Color.clear);
+                    var pt = pb.GetComponentInChildren<UnityEngine.UI.Text>(); if (pt != null) pt.font = UI.bodyBold;
+                    UI.Place((RectTransform)pb.transform, new Vector2(0.5f, 0.5f), new Vector2(both ? -61f : 0f, 0f), new Vector2(both ? 114f : 236f, 40f));
+                }
+                if (hasSupport)
+                {
+                    var sb = UI.Btn("support", linkWrap, "ui-pill-ice", "Support", 13, () => Application.OpenURL(SupportUrl), C.Ink, Color.clear);
+                    var st = sb.GetComponentInChildren<UnityEngine.UI.Text>(); if (st != null) st.font = UI.bodyBold;
+                    UI.Place((RectTransform)sb.transform, new Vector2(0.5f, 0.5f), new Vector2(both ? 61f : 0f, 0f), new Vector2(both ? 114f : 236f, 40f));
+                }
+            }
         }
+
+        // U-229: Khai sends the URLs later; "" = the button is hidden (Settings)
+        public const string PrivacyPolicyUrl = "";
+        public const string SupportUrl = "";
 
         public static void ToggleRowLayout(Transform parent, string label, Func<bool> get, Action<bool> set, string iconName = null)
         {

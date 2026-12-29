@@ -90,6 +90,9 @@ try {
   check("release flags", "sell " + CityBlast.Store.Sellable("coins_1") + " noads " + CityBlast.Store.NoAdsForSale + " restore " + CityBlast.Store.CanRestore + " rescue " + CityBlast.Store.SellableOnly(new[] { "rescue_pack", "rescue_mega" }).Length, "sell False noads False restore False rescue 0");
   CityBlast.Store.asRelease = false; fresh(10, true, false);
   check("sandbox flags", "sell " + CityBlast.Store.Sellable("coins_1") + " noads " + CityBlast.Store.NoAdsForSale + " restore " + CityBlast.Store.CanRestore, "sell True noads True restore True");
+  // U-229: the live store (iOS 1.0): a pack without a store price is hidden; Remove Ads and the old Fail Offer are never sold live
+  { var m = new CityBlast.MockIAP(); m.unlisted.Add(CityBlast.Screens.StoreSku("coins_7")); CityBlast.Services.IAP = m; relaunch(); fresh(19, true, true);
+    check("live 1.0 sellable", "c1 " + CityBlast.Store.Sellable("coins_1") + " c7 " + CityBlast.Store.Sellable("coins_7") + " noads " + CityBlast.Store.Sellable("no_ads") + " fail " + CityBlast.Store.Sellable("fail_offer") + " noadsSale " + CityBlast.Store.NoAdsForSale + " restore " + CityBlast.Store.CanRestore, "c1 True c7 False noads False fail False noadsSale False restore True"); }
 } catch (Exception e) { bad++; outp.Append("ERR " + e + "\n"); }
 finally {
   CityBlast.Services.IAP = iap0; CityBlast.Services.Ads = ads0; relaunch(); CityBlast.Save.D = D0; PlayerPrefs.SetString(KEY, orig); PlayerPrefs.Save();

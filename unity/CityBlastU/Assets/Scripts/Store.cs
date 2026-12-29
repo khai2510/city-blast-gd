@@ -55,9 +55,12 @@ namespace CityBlast
         public static bool Sellable(string id)
         {
             if (Iap.Get(id) == null) return false;
-            if (Live) return !string.IsNullOrEmpty(Services.IAP.PriceLabel(Screens.StoreSku(id)));
+            if (Live) return !NotSoldLive(id) && !string.IsNullOrEmpty(Services.IAP.PriceLabel(Screens.StoreSku(id)));
             return Sandbox;
         }
+        // U-229 (iOS 1.0, Khai 29/12): never sold by the live store even if App Store Connect ever lists them: Remove Ads (1.0 has
+        // no ads) and the old Fail Offer (kept in Iap.All only so an old open transaction would still deliver)
+        public static bool NotSoldLive(string id) { return id == Iap.NoAds.id || id == Iap.FailOffer.id; }
         // U-228: Remove Ads is sold only when there are ads to remove: a real ad SDK, or the fake ads of the Editor / TEST build
         public static bool AdsToRemove { get { return MockAds.UsingRealAdsSdk() || MockAds.AllowMockAds; } }
         public static bool NoAdsForSale { get { return !Save.D.shop.noAds && AdsToRemove && Sellable(Iap.NoAds.id); } }
