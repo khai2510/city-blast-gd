@@ -1371,3 +1371,4 @@
 - 30/12 04:4x · Claude test a53e829e (U-237 + U-246) PASS · compile/Console 0/0, m6gate 0, gate0 39/39; L40 khung [0.272–0.733]×[0.231–0.811], plan+Net 100% WIN, mảnh vỡ kem/kính; L42 khung [0.267–0.729]×[0.217–0.805]; nhãn TNT L40 5 cụm 1080p & L41 6 cụm 1320p overlaps 0 (minGap 3.1/3.0 pt); Level Chest cuối 'View Map' mở Map; saveSame; 7 ảnh mac-shots/a53e829e/ · MCP cuối lượt ok
 2026-12-30 04:31 | claude | cg-good-20261230-042612-1292-15583 | pass | chấm PASS (unity/.loop/reports/test-20261230-0426.md)
 - 30/12 04:3x · Claude build MERGED=8 (U-236 chỉ JS/.md: L45 chữ ≤6 từ sửa FAIL 0359, phiếu U46 + web L46 7 gian NEEDS_REVIEW 9→7; chưa xuất L44–46.json) · compile 0/0, m6gate 0, gate0 39/40 (U46 chờ art Gemini) · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-30 04:33 | claude | U-236 | done | unity: [U-236] handoff build: L45 chữ + web L46 7 gian (chỉ JS/.md), NEEDS_REVIEW L46 
