@@ -1373,3 +1373,10 @@
 - 30/12 04:3x · Claude build MERGED=8 (U-236 chỉ JS/.md: L45 chữ ≤6 từ sửa FAIL 0359, phiếu U46 + web L46 7 gian NEEDS_REVIEW 9→7; chưa xuất L44–46.json) · compile 0/0, m6gate 0, gate0 39/40 (U46 chờ art Gemini) · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
 2026-12-30 04:33 | claude | U-236 | done | unity: [U-236] handoff build: L45 chữ + web L46 7 gian (chỉ JS/.md), NEEDS_REVIEW L46 
 2026-12-30 04:39 | gemini | cg-good-20261230-043330-1292-5837 | pass | chấm PASS (unity/.loop/reports/test-20261230-0435.md)
+- 30/12 04:4x · Claude build MERGED=2 (U-236 chỉ .md: phiếu L47 Crown Tower) · compile 0/0, m6gate 0, gate0 39/41 (U46/U47 chờ art Gemini) · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-30 04:41 | claude | U-236 | done | unity: [U-236] handoff build: phiếu L47 Crown Tower (chỉ .md), compile sạch
+2026-12-30 04:46 | gemini | cg-good-20261230-044130-1292-30669 | pass | chấm PASS (unity/.loop/reports/test-20261230-0445.md)
+- 30/12 04:56 · Gemini build U-237 (MERGED=1 · 0 đổi unity/CityBlastU/) · hoàn tất bản vẽ P2/P3 cho U46 Night Market (gộp wt-gemini dfae9793, §4c 7 gian, 5 PNG 236–856 KB) & U47 Crown Tower (PA1 20/20 tháp ngà 64 m + hộp đồng đua +4.5 m + 3 nhà đá cát 25/22/18 m, 5 PNG 143–648 KB, occ45 lộ 100%, kèm 2 lưu ý U-236: D3 far 17.72→17.24 m & dud 7→≤6 từ) → 8/10 bản vẽ U40–U47; gate0 all 41/41 ĐẠT, m6gate 0; đồng bộ U-246 & skin L40/L42 PASS · MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0/0)
+2026-12-30 04:56 | gemini | U-237 | done | unity: [U-237] art: bản vẽ P2/P3 3 PA + mặt bằng + concept + 2-ART.md cho U47 Crow
+2026-12-30 05:0x | claude | test 8b6f52da | pass | U-237 bản vẽ U46+U47: 0 đổi Unity, gate0 41/41, m6gate 0, Console 0/0, 10 PNG khớp phiếu (dud L47 thực 7 từ, phải rút) · MCP cuối lượt ok
+2026-12-30 04:58 | claude | cg-good-20261230-045709-1292-30306 | pass | chấm PASS (unity/.loop/reports/test-20261230-0457.md)
