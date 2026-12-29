@@ -1218,3 +1218,4 @@
 2026-12-29 19:0x | claude | build MERGED=3 | done | chỉ notes PREP; compile 0 lỗi; QUEUE U-229 → done (d8c7040e); không code mới; MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-29 18:54 | claude | - | idle | không có commit code
 2026-12-29 19:00 | gemini | - | idle | không còn việc art ready (M7 đóng băng, U-230 đã PASS, U-232 chờ Khai duyệt) & đã đủ hạn mức 2/2 R&D ngày 29/12; MCP ok (CityBlastU duy nhất, Console 0 Error)
+2026-12-29 19:01 | gemini | - | idle | không có commit code
