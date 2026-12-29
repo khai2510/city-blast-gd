@@ -69,17 +69,3 @@ Chưa dựng. Lượt kế: builder `levels.js` (bắt đầu từ `g7uBraced` L
 5. Màn cuối build: L40 thành màn cuối → kiểm hết L39 → L40 và hết L40 → "More Soon" (`Screens.cs:893,930` dùng `PastLast`, không hard-code 39; vẫn chạy thử).
 6. Chơi mù 10 lượt 3 vai (luật 10–3–1): Boss 3–4/10; lời giải mẫu ≥ 9/10; `m6gate` exit 0; Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.
 7. Lệch dải: sửa kết cấu (độ dày chân đế, khe T–K, hp sàn) trước, không bớt bom (luật 19/12).
-
-## 8. Phương án dự phòng (PREP 206, 29/12 — đang dùng; NEEDS_REVIEW)
-Lý do: build 29/12 22:2x đo #13 trên PhysX không ổn (lời giải 3/10, 7/10 OOPS; `40:S` WRONGSIDE 49/49 vỡ; `40:T` 1 TNT trên cao 70 %) → §7.1: bỏ sàn chuyển, dùng **#01 + #05 + #06**.
-| Toà | x | z | Mặt bằng | Cao | Kết cấu |
-|---|---|---|---|---|---|
-| T | −1.0 | −4.0 | 12 × 12 | 64 | `g7uPilotis` 4 trụ góc 2.4 m, tầng trệt có tường (`gwall` z+/x+), 7 đoạn thân; `stiff-tip pierTnt 4` (#01: 4 quả/trụ), `shove 6 + shoveAll` (Unity) |
-| S | −12.5 | 2.0 | 6 × 10 | 24 | `g7uPilotis band`, tường tầng trệt z+, `pierTnt 3`; **cụm riêng** (#06), cách dải đổ +z của T 2.5 m |
-| K (keep) | 12.5 | −4.0 | 6 × 6 | 12.4 | ngay mặt x+ của T (#05), khe 4.5 m |
-- Lời giải: đợt 1 T z+ 4 + 4 → T đổ +z ra đất trống (76.9 %, chưa thắng: S còn đứng 24 m); đợt 2 S z+ 4 + 4 → 99.7 %. 16/32 TNT.
-- Bẫy (web): T x+ 4 + 4 → OOPS (K hỏng 67 %); 3 + 3 hoặc 2 + 2 hai đợt ở T → 0 %; chỉ S → 7.7 %. Lối tắt khi xoay camera: T x− 4 + 4 → T đè S, 91.2 % một đợt.
-- Bot mù web (chỉ so sánh): mới 0/10, thường 10/10, giỏi 10/10 (26 TNT). Dải Boss 3–4/10 do chơi mù Unity quyết; lệch thì `pierTnt` T 4 ↔ 5, S 3 ↔ 4, không bớt bom.
-- ftip đổi thành **"Pile bombs on one side."** (5 từ; bài học #13 "phá trên" không còn). dud giữ.
-- Bài học RULES 4.1c: không còn L4 "phá trên" → L40 thành **L6 dồn bom + chia quỹ** (L39 / L41 không bài: không trùng). Khai xem nếu muốn giữ #13 (cần đổi luật vật lý, đang đóng băng M7).
-- Gemini (U-237): bố cục đổi (T dời (−1, −4), S dời sang x− và quay 6 × 10 m, cao 24 m), bản vẽ P2 cũ còn dùng được bảng màu PA1; bỏ băng đồng sàn chuyển.
