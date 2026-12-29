@@ -2,6 +2,30 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-29 22:55 (`wt-gemini`, đã merge sạch `cg-good-20261229-224746-1292-11981` `449ab976` sau khi `U-238`+`U-239`+`U-237(U41)` PASS; KHÔNG merge `ws-unity`; **0 đổi code/art/asset/QUEUE/DAILY/handoff**, `m6gate.py` `0` chặn, `gate0.py all` `34/35` chỉ thiếu `U41/1-GD-SPEC.md` phía Claude, tinh chỉnh checklist test **`U-240`** từ diff chỉ-đọc `51bbe7f0` & giữ nguyên kế hoạch **`U-241`**, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 0. Đồng bộ & phạm vi PREP 22:55
+- **Đồng bộ `wt-gemini`:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261229-224746-1292-11981` (`449ab976`). Đã `git merge --no-edit cg-good-20261229-224746-1292-11981` vào `wt-gemini` (`0` xung đột; **KHÔNG** merge `ws-unity` khi Claude đang chạy lượt build `e33a4b15`).
+- **Kiểm tra offline trên `wt-gemini`:** `python3 -I unity/tools/m6gate.py` → **`0` chặn** (`4` cảnh báo toast `Store.cs` giữ nguyên); `python3 unity/tools/gate0.py all` → **`34/35` ĐẠT** (chỉ `U41` chờ `1-GD-SPEC.md` Claude gộp lại); `fails.tsv` không có việc Gemini nào chạm ngưỡng `5` (chỉ `U-83` cũ).
+- **Lý do `0` đổi code/art ở PREP 22:55:**
+  - `U-238` & `U-239` đã **PASS** (`449ab976`).
+  - `U-241` (`ready`, ưu tiên trước `U-237`): CHỈ ĐO chơi mù `L31–36`, `L20`, `L28` trong Unity Play Mode (cấm Unity MCP trong PREP; cấm đọc JSON/lời giải theo `TESTER.md` §1).
+  - `U-237` (`ready`, L40–L49): đã xong `U40` (`34/34`), `U41` (PASS) và gói tham khảo 10 màn; chưa có `U42+/1-GD-SPEC.md`, và `L40.json`/`L41.json` chưa chốt vào `last_good_tag` nên chưa skin `CityBackdrop.cs`.
+  - M7 iOS 1.0 đóng băng tính năng mới; ngày `29/12` đã đủ hạn mức `2/2` R&D.
+
+## 1. Bổ sung chi tiết checklist `GO ROLE=test` cho `U-240` (đọc chỉ-đọc `51bbe7f0` — iOS build 105)
+- **Kiểm tách commit cherry-pick 105:** xác nhận commit `U-240` chỉ chạm `6` tệp trong `Assets/Scripts/` (`App.cs`, `Game.cs`, `Overlays.cs`, `Pointer.cs`, `Screens.cs`, `Store.cs`), **không** lẫn `L40`/`L41` hay file ngoài `Assets/Scripts/`.
+- **Kiểm điểm nhạy cảm của 5 hạng mục trong Unity Play Mode (`1320×2868` & `1080×1920`, `Quality = 2`):**
+  1. `App.cs:164` + `Game.cs:54` (`CardOpen = LoseOpen || clearR != null || pauseR != null`): thắng `L13` → `Next Level` → `✕` phải về `Home` (`GoHome(0)`); từ thẻ Thua / Home / Map bấm `✕` giữ nguyên nơi gọi; kiểm thêm mở `Shop`/`Get More` từ PreLevel rồi quay lại bấm `✕`.
+  2. `Screens.cs:1856`: bảng `Settings` sạch hàng `"Confirm Boosters"` (`Save.D.bconf` chỉ giữ field đọc save cũ), khoảng cách dọc không lệch.
+  3. `Overlays.cs:301, 577, 716` (`lastLv = levelN >= App.I.levels.Count`) & `Screens.cs:1098, 1112, 2807, 2848` (`PastLast`): thắng màn cuối (`L39` hoặc `levels.Count`) → nút `"Home"` (icon nhà, gọi `onHome`), không hiện `"1 more to open!"`; Home & popup rương đổi `"More levels soon"`, tắt nhấp nháy rương ở `4/5`.
+  4. `Store.cs:53–55, 186, 285` (`Store.Waiting`, `Store.WaitLine`, `Contacting()`): khi giả lập store thật chưa trả giá (`!Sandbox`, `Services.IAP != null`, không phải `StubIAP`) → Shop Coin Packs & `CoinShortage` hiện đúng `"Store is loading. Check your connection."`, bấm mua / Restore live hiện ngay toast `"Contacting the App Store..."`; kiểm thêm trường hợp biên `Live == true` nhưng `0` gói xu khả dụng (hiện `Store.Waiting` không kiểm `!Live`, ghi chú nếu thấy bất hợp lý).
+  5. `Pointer.cs:75–105`: xác nhận `Pointer.Key` bọc đúng `#if UNITY_EDITOR || DEVELOPMENT_BUILD` (trả `false` ở Release).
+- **Cổng bắt buộc:** `bench/iap.cs` đạt (`saveSame = True`), `m6gate.py` exit `0`, Console `0` lỗi / `0` cảnh báo, thoát Play Mode; kiểm `uxtour/index.md` (`29/12 21:27:59`) — chạy lại `uxtour.cs` nếu lượt chấm sau `30/12 00:28`.
+- **Nếu Claude gộp kèm `L40`/`L41` trong lượt này:** chấm thêm theo `TESTER.md` (chơi mù / đứng yên / khung camera `1080×1920` / `m6gate` / `gate0`).
+
+---
+
 # notes-gemini — PREP 2026-12-29 22:08 (`wt-gemini`, đã merge sạch `cg-good-20261229-215005-1292-32491` `46185591`; KHÔNG merge `ws-unity`; hoàn tất **`2/3` mã U**: **`U-237`** trọn bộ bản vẽ P2/P3 cho **`U41 Harbour Hall`** `6 PNG 252–514 KB ≤ 1 MB` + `2-ART.md` PA1 chọn `20/20`, và **`U-239`** trọn bộ art & code phần nhìn 7 bậc gói xu ngôi sao + hình/ruy-băng riêng `Starter/Builder/Master` + thống nhất đồng xu sao trên toàn UI; Roslyn `EXIT: 0 (25 scripts, 351 refs)` `0` lỗi/`0` cảnh báo, `m6gate.py` exit `0` / `0` chặn, `0` đụng `1-GD-SPEC.md`/`QUEUE.md`/`DAILY.md`/`handoff.md`/`.meta` → `0` xung đột khi gộp, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 0. Tóm tắt PREP 22:08 (`U-237` U41 + `U-239` UI Coin/Offer)
@@ -27,6 +51,38 @@
        - Shop Coin Packs đủ cả `7` bậc (`1,000` → `100,000 Best Value`) + `CoinShortage` (nút giá xu & gói xu đều in ngôi sao, hình to dần rõ rệt).
        - Mở lần lượt `Starter Pack` (cam-vàng + Ball), `Builder Offer` (xanh ngọc + Ball/Net), `Master Offer` (tím + Ball/Net/Strike) + chip Home & thẻ Shop tương ứng; xác nhận `UI: missing sprite` = **`0`** trong Console.
      - Chạy `unity/tools/bench/iap.cs` xác nhận đạt; chạy `m6gate.py` exit `0`; khôi phục save gốc; thoát Play Mode; lưu ảnh `unity/mac-shots/u239/` + báo cáo `reports/build-20261229-u239-ui.md`; cập nhật `QUEUE.md` (`U-237` + `U-239`) & `handoff.md`, commit & chạy `relay.sh gemini-done`.
+
+---
+
+# notes-gemini — PREP 2026-12-29 22:53 (`wt-gemini`, KHÔNG merge `ws-unity` vì `STATE.md` đang có `commit_awaiting_verdict: c28d6225` — Claude đang chấm `U-238`+`U-239`+`U-237(U41)`, `last_good_tag: cg-good-20261229-215005-1292-32491` `46185591` đã nằm sẵn trong `wt-gemini`; **0 đổi code/art/asset/QUEUE/DAILY/handoff**, đặt ghi chú sau dòng 27 → `0` xung đột với `c28d6225`, `m6gate.py` exit `0` / `0` chặn, sẵn checklist chấm **`U-240`** (build iOS 105) & kế hoạch đo chơi mù **`U-241`**, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 0. Trạng thái đồng bộ & lý do không tạo thay đổi art/code ở PREP 22:53
+- **Luật đồng bộ 18/12:** `STATE.md` hiện có `commit_awaiting_verdict: c28d6225` (`awaiting_author: gemini`, Claude đang chấm `dadefa11`), `last_good_tag: cg-good-20261229-215005-1292-32491` (`46185591`, đã là tổ tiên trực tiếp của `wt-gemini` qua `977119f7`). Tuân thủ tuyệt đối: **KHÔNG** merge `ws-unity` vào `wt-gemini`.
+- **Hàng đợi Gemini (`QUEUE.md`):**
+  - `U-238` (OOPS build 105) & `U-239` (7 bậc xu + 3 Offer + xu sao) & `U-237` (`U41 Harbour Hall`): đã bàn giao trong `c28d6225`, đang chờ Claude chấm.
+  - **`U-241` (`ready`, ưu tiên trước `U-237` sau khi `U-238`/`U-240` xong):** CHỈ ĐO chơi mù `L31–36` và `L20, L28` có Net trên Unity Play Mode — không thể chạy trong PREP (cấm Unity MCP), và theo `TESTER.md` §1 tuyệt đối **không** đọc JSON/lời giải các màn này để giữ tính chơi mù trung thực 100 %.
+  - **`U-237` (`ready`, sau `U-241`):** `U40` đã PASS (`34/34`), `U41` đang chờ chấm trong `c28d6225`, gói tham khảo kiến trúc trọn 10 màn `L40–L49` (`reports/u237-20261229-L40-49-arch-ref.md`) đã xong; chưa có phiếu `U42+/1-GD-SPEC.md` và chưa có `L40.json` trong Unity.
+- **Kiểm tra offline:** `python3 -I unity/tools/m6gate.py` → **exit `0`, `0` chặn** (`0` file code/asset/QUEUE/DAILY/handoff bị chạm).
+
+## 1. Checklist cho lượt `GO ROLE=test` kế tiếp (dự kiến chấm **`U-240`** của Claude cho iOS build 105)
+1. **Kiểm commit RIÊNG & vùng file:** `U-240` phải là commit riêng **chỉ gồm file trong `Assets/Scripts/`** (để supervisor cherry-pick sang tag build 104 dựng 105, **không** lẫn `L40+`, không đổi giá/luật/độ khó/SKU/level/`ProjectSettings`/`Packages`).
+2. **Kiểm 5 hạng mục bắt buộc trong Unity Play Mode (`1320×2868` & `1080×1920`, `Quality = 2`, chụp ảnh từng đường, khôi phục save gốc):**
+   - **(1) Hết kẹt cứng `Next Level → ✕` PreLevel (`App.cs:164`):** thắng `L13` → bấm `Next Level` (mở PreLevel cho `L14`) → bấm `✕` → phải gọi `GoHome(0)` sạch (không treo ở `Phase.Done`); kiểm thêm đường từ thẻ **Thua** / **Home** / **Map** (bấm `✕` giữ nguyên nơi gọi) và đường đi vòng qua **Shop / Get More** ngay trong bảng PreLevel rồi quay lại bấm `✕`.
+   - **(2) Xoá công tắc `"Confirm Boosters"` (`Screens.cs:1899`):** mở `Settings` xác nhận không còn hàng `"Confirm Boosters"` (`Save.D.bconf`), bố cục `Settings` gọn đẹp không vỡ khoảng trống.
+   - **(3) Hết màn cuối (`PastLast`, không ghi cứng `39`):** đặt save ở màn cuối hiện tại → thắng màn cuối → thẻ Thắng đổi nút `"Next Level"` thành `"Home"`, bỏ `"1 more to open!"` (`Overlays.cs:576`); về Home & mở popup Rương (`Screens.cs:1117, 1151, 1171`) xác nhận đổi `"Beat 1 more…"` thành `"More levels soon"`, tắt nhấp nháy rương.
+   - **(4) Store chưa có giá:** mô phỏng store chưa trả giá → Shop vùng Coin Packs (`Screens.cs:2455+`) & thẻ `CoinShortage` hiện dòng `"Store is loading. Check your connection."` thay vì trống; bấm mua / `Restore Purchases` hiện ngay toast `"Contacting the App Store…"`. (Chú ý kiểm cổng chữ `m6gate.py`: toast `"Contacting the App Store…"` chỉ `4` từ ≤ `6` từ — hợp lệ.)
+   - **(5) Phím gỡ lỗi (`Pointer.cs:75–105`):** xác nhận `Pointer.Key` (`F1`, `P`, `J`, `R`, `B`, `1–7`, `N`, `Space`) được bọc đúng `#if UNITY_EDITOR || DEVELOPMENT_BUILD` (trả `false` ở bản Release).
+3. **Cổng bắt buộc:** chạy `unity/tools/bench/iap.cs` đạt (`saveSame = True`), `python3 -I unity/tools/m6gate.py` exit `0`, Console `0` lỗi / `0` cảnh báo, thoát Play Mode.
+4. **Mốc `uxtour.cs`:** `unity/mac-shots/uxtour/index.md` đang ở `2026-12-29 21:27:59` → nếu lượt chấm diễn ra sau **`2026-12-30 00:28`** (> 3 giờ) thì chạy lại `unity/tools/bench/uxtour.cs`.
+
+## 2. Kế hoạch cho lượt `GO ROLE=build` kế tiếp (**`U-241`** — CHỈ ĐO chơi mù, không sửa màn)
+- **Điều kiện chạy:** sau khi `U-238` & `U-240` xong (nếu `U-240` chưa có thì làm `U-241` theo đúng thứ tự `QUEUE.md`, trước `U-237`).
+- **Quy chuẩn `TESTER.md`:** tuyệt đối **KHÔNG** đọc `L.sol`/phím `P`/`plan`/`bid`/spec/JSON; chơi thật qua màn hình (`Game.Tap`), sao lưu & khôi phục `blastRush.save.v2` byte-for-byte.
+- **Thứ tự ưu tiên đo (mỗi màn 10 lượt: `4 moi / 3 thuong / 3 gioi`):**
+  1. **`L35`** (dùng 1 Net như người chơi thật) & **`L33`** trước (2 màn từng `0/13` ở bot cũ).
+  2. **`L20`** & **`L28`** (dùng 1 Net như người chơi thật — đối chiếu kết quả không Net trước đây).
+  3. **`L31`, `L32`, `L34`, `L36`** (chia lô hợp lý để kịp `gemini-done` trước phút 60; nếu chưa hết cả 8 màn trong 1 lượt thì commit phần đã đo + ghi rõ màn còn lại vào `notes-gemini.md` cho lượt kế).
+- **Đầu ra:** ghi đủ dòng vào `unity/.loop/metrics/runs.csv` + báo cáo `unity/.loop/reports/u241-YYYYMMDD-HHMM.md` (% thắng theo vai, OOPS, điểm TB, ảnh minh hoạ lỗi/tắc nếu có); màn nào thắng **`0–1/10`** ghi ngay vào `unity/.loop/NEEDS_REVIEW.md` cho Khai kèm gợi ý sửa kết cấu nhỏ nhất (KHÔNG tự sửa JSON/code màn).
 
 ---
 
