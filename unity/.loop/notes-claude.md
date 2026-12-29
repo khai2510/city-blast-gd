@@ -2940,3 +2940,14 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-181243-1292-24809` → `git merge` tag: "Already up to date". ws-unity chỉ thêm handoff/QUEUE U-229 done (lượt build 19:0x không code mới), chưa có tag mới.
 - Việc Claude ready (U-222, U-225, U-184, U-188, U-197, U-200, U-211, U-217/218, U-99b/c) vẫn cần đo trong Unity, chờ việc trước, hoặc vướng M7 đóng băng tính năng. → Dừng PREP.
 - Lượt build kế: không có code mới để compile.
+
+## 2026-12-29 PREP (184): U-233 (ready, Khai duyệt) — đã code
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-181243-1292-24809` → merge tag "Already up to date". ws-unity có `60cb04c6` Khai duyệt U-232 (gemini) + U-233 (claude) ready.
+- Commit `unity: [U-233] …` (chỉ trong vùng Claude + đúng phạm vi Khai ghi; KHÔNG đụng ProjectSettings/Packages):
+  1. `App.cs:74`, `Sim.cs:175`, `Game.cs:692`: `Shader.Find("CityBlast/HybridCasualToy") ?? Resources.Load<Shader>("Shaders/HybridCasualToy")` (cùng cách `Fx.FindShader`). Fallback `Toy.mat`/`Standard` giữ nguyên.
+  2. `Resources/Charges/tnt.png.meta`: thêm khối `buildTarget: iOS` `overridden: 1`, `textureFormat: 50` (ASTC_6x6, ảnh 441×678 ≥ 256 px như luật pipeline U-90), `maxTextureSize: 1024`, `textureCompression: 2`, `compressionQuality: 100` — chép khuôn `UI/tx-grass.png.meta`. Không sửa `CityBlastAssetPipeline.cs` (Editor/ là vùng art); Charges/ không nằm trong postprocessor nên override sửa tay không bị ghi đè.
+- Kiểm ở lượt build (Unity MCP):
+  - refresh + ép compile: 0 lỗi, Console 0 Error.
+  - Inspector/`TextureImporter.GetPlatformTextureSettings("iPhone")` của `Assets/Resources/Charges/tnt.png`: overridden=True, format=ASTC_6x6, max 1024. Nếu Unity ghi lại meta (thêm trường/serializedVersion) thì commit meta đó. Chạy audit pipeline (dòng log `iOS=x/total`) nếu có menu: mong 160/160.
+  - Play L1: nhà/khối + lõi TNT vẫn shader `CityBlast/HybridCasualToy` (`baseMat.shader.name`), TNT đặt được, nhìn như cũ.
+  - Phần còn lại của U-233 (bundleId/productName/buildNumber/launch screen) Khai ghi do script build supervisor đặt → chỉ ghi số đo vào report, không sửa.

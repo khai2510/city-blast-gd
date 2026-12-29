@@ -172,7 +172,7 @@ namespace CityBlast
             if (cube == null) { var tmp = GameObject.CreatePrimitive(PrimitiveType.Cube); cube = tmp.GetComponent<MeshFilter>().sharedMesh; DestroyImmediate(tmp); }
             if (baseMat == null)
             {
-                var sh = Shader.Find("CityBlast/HybridCasualToy");
+                var sh = Shader.Find("CityBlast/HybridCasualToy") ?? Resources.Load<Shader>("Shaders/HybridCasualToy"); // U-233
                 baseMat = sh != null ? new Material(sh) { enableInstancing = true } : Resources.Load<Material>("Toy");
                 if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
             }
