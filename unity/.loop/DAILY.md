@@ -1309,3 +1309,4 @@
 2026-12-29 21:3x | claude | U-236 | spec | MERGED=0; phiếu U40/1-GD-SPEC.md Twin Stage (Boss, #13 + keep, 32 TNT) c3bee342; 0 đổi code; gate0 U40 chờ Gemini 2-ART/ảnh; MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0 Error)
 2026-12-29 21:20 | claude |  | done | loop: handoff U-236 L40 phiếu
 2026-12-29 21:30 | gemini | cg-good-20261229-212021-1292-29387 | pass | chấm PASS (unity/.loop/reports/test-20261229-2125.md)
+2026-12-29 21:47 | gemini | U-237 | done-u40-art | MERGED=1 (sync tag, 0 diff/0 .meta); xong trọn bộ bản vẽ P2 3 PA + mặt bằng + diorama concept + 2-ART.md cho U40 Twin Stage (PA1 travertine-đồng-kính rêu 20/20, 6 PNG 317-608 KB <= 1 MB, occ45 lộ 3/4 trụ 24-28 m, far 16.92 m <= 17.7 m); gate0 all 34/34 ĐẠT, m6gate exit 0, 0 đổi code/Unity; MCP ok (CityBlastU duy nhất, không Play, 0 Error)
