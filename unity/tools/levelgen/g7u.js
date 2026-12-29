@@ -1302,9 +1302,40 @@
     if(P.civic) civicGround(g, sx, sz, gh, P);   // U-83 L24: walled z+ / z- / x+ ground faces (decor), the dark recessed lobby behind the bare x- row, the stone steps S
     if(P.office) officeLobby(g, sx, sz, gh);
     if(P.gwall) groundWall(g, KP, gh, P.gwall);   // U-200 / U-211: walled ground storey (decor on the columns)
-    var y = gh, secs = [];
+    var y = gh, secs = [], XF = P.xfer, sx0 = sx, sz0 = sz;
+    // U-236 L40 (P.xfer = { k, y, h, dk, pw, tnt, inset, uh, frame }): the lower stage is sections 0..k-1 from gh to XF.y, the upper
+    // stage sections k..ns-1 from XF.y + XF.h to H0 (each stage its own section height)
+    if(XF) sh = (XF.y - gh)/XF.k;
     for(k = 0; k < ns; k++){ var cs = [];
-      for(var i = 0; i < nxc; i++) for(var j = 0; j < nzc; j++){ var q = mem("g7uPtCore", (i - (nxc - 1)/2)*cx, y + sh/2, (j - (nzc - 1)/2)*cz, cx - 0.02, sh - 0.02, cz - 0.02, 1 + k, null, null, KP.body);
+      // U-236 L40: catalog U-99 #13, a concrete TRANSFER storey between the two stages of the shaft: before section k, a plant storey of
+      // 2 x 2 bare concrete columns (XF.pw, set XF.inset in from the lower stage's faces, each XF.tnt TNT in one blast, api.perTnt as the
+      // base rule's pierTnt) under a thick transfer deck (XF.dk, hp x4, a bronze band 0.5 m proud of the faces: decor). All four gone: the
+      // upper stage drops straight onto the lower one; two on one side: it tips that way. Columns + deck are floor 1 + k (selector
+      // "T:x+", 1 + k, i); the upper sections go on from 2 + k. The upper stage is XF.uh x XF.uh half size (narrower than the lower one).
+      if(XF && k === XF.k){ var xpw = XF.pw || 1.4, xin = XF.inset || 1.0, xdk = XF.dk || 3.0, xhx = hx - xin, xhz = hz - xin;
+        var xg = H.boxSt({ y0:y, h:XF.h, hx:xhx, hz:xhz, nx:2, nz:2, pw:xpw, mw:xpw, fl:1 + k, MT:api.mat("concrete"), mat:"concrete",
+          skin:"open", dk:xdk, tp:KP.col, td:KP.colT });
+        xg.piers.forEach(function(p){ var per = api.perTnt ? api.perTnt(p) : 0; if(per > 0) p.hp = p.hp0 = Math.max(1, per*((XF.tnt || 2) - 1) + per*0.6); p.u236x = 1;
+          kd(p, "box", KP.colT, p.spawn.x, y + XF.h - xdk - 0.3, p.spawn.z, 2*p.half[0] + 0.3, 0.6, 2*p.half[2] + 0.3);                          // column head
+          kd(p, "box", KP.colD, p.spawn.x, y + 0.2, p.spawn.z, 2*p.half[0] + 0.2, 0.4, 2*p.half[2] + 0.2); });                                    // foot
+        xg.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*4;
+          kd(d, "box", XF.col || KP.lite, 0, y + XF.h - xdk/2, 0, sx + 1.0, xdk - 0.1, sz + 1.0);                                              // the thick band, proud of the faces
+          kd(d, "box", XF.colL || KP.colT, 0, y + XF.h - 0.1, 0, sx + 1.3, 0.2, sz + 1.3); kd(d, "box", XF.colL || KP.colT, 0, y + XF.h - xdk + 0.1, 0, sx + 1.3, 0.2, sz + 1.3); });
+        var lt = H.near(secs[k - 1], 0, 0);   // the dark louvred plant room between the columns (decor on the lower stage's top section: it stays when the upper stage falls)
+        kd(lt, "box", KP.colD, 0, y + (XF.h - xdk)/2, 0, 2*xhx - 2*xpw - 0.4, XF.h - xdk - 0.2, 2*xhz - 2*xpw - 0.4);
+        for(var lv = 0; lv < 3; lv++) kd(lt, "box", KP.hole || KP.colT, 0, y + 0.6 + lv*(XF.h - xdk - 1.0)/2, 0, 2*xhx - 2*xpw - 0.2, 0.12, 2*xhz - 2*xpw - 0.2);
+        kd(lt, "box", KP.lite, 0, y + 0.1, 0, sx + 0.5, 0.2, sz + 0.5);
+        y += XF.h;
+        if(XF.uh){ hx = hz = XF.uh; sx = sz = 2*XF.uh; cx = sx/nxc; cz = sz/nzc; }
+        sh = (H0 - y)/(ns - XF.k); }
+      var flk = XF && k >= XF.k ? 2 + k : 1 + k;
+      // U-236 L40 (XF.frame = { n, pw, mw, dk }): the LOWER stage is a frame of slim concrete columns (n x n per storey, half width < 0.6 m:
+      // the engine's crush rule takes them when a heavy body lands on them) under one floor cassette per storey, instead of the solid core
+      // sections: the falling upper stage pancakes it storey by storey. Faces: the same fins and glass (decor on the columns / deck).
+      if(XF && XF.frame && k < XF.k){ var fo = XF.frame, fg = H.boxSt({ y0:y, h:sh, hx:hx, hz:hz, nx:fo.n || 3, nz:fo.n || 3, pw:fo.pw || 1.1, mw:fo.mw || 1.0, fl:flk,
+          MT:api.mat("concrete"), mat:"concrete", skin:"open", dk:fo.dk || 0.6, tp:KP.col, td:KP.colT });
+        fg.piers.concat(fg.decks).forEach(function(m){ cs.push(m); }); }
+      else for(var i = 0; i < nxc; i++) for(var j = 0; j < nzc; j++){ var q = mem("g7uPtCore", (i - (nxc - 1)/2)*cx, y + sh/2, (j - (nzc - 1)/2)*cz, cx - 0.02, sh - 0.02, cz - 0.02, flk, null, null, KP.body);
         q.hp = q.hp0 = q.hp*chp; cs.push(q); }
       // U-83 L22 (P.bal, the hotel slab): continuous balcony bands instead of the fin grid, see balF below
       if(P.bal){ balF(cs, y, sh, sx, sz); secs.push(cs); y += sh; continue; }
@@ -1347,7 +1378,7 @@
     kd(top, "cyl", K21.lite, 0, y + 1.3, -0.8, 4.6, 7.6, 2.4, Math.PI/2, 0, 0);                                                                   // curved "sail" roof
     kd(top, "box", K21.hole, 2.2, y + 0.8, 3.6, 1.2, 1.0, 1.2);                                                                                   // vent
     bgSet(n0, bg0);
-    return { w:sx + 2, d:sz + 2 };
+    return { w:Math.max(sx, sx0) + 2, d:Math.max(sz, sz0) + 2 };
   };
 
   // ==================================================================================================================
