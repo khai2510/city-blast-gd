@@ -1,84 +1,85 @@
 # U44 · Arcade Front (Slot 44 · L44 · THƯỜNG · KHU 5) — Hồ sơ bản vẽ kiến trúc (P2 · U-59 · U-236 · U-237 · U-211)
 
-Nguồn spec: `unity/levels-gd/U44/1-GD-SPEC.md` (bậc **Thường (N)**, Khu 5 chặng **bê tông + đá**, ngay sau Thường `L43 Fuel Yard` và trước Khó `L45 Glass Keep`; bài học **L3 phá trước, mở sau** · catalog U-99 **#03 lớp chắn trước** — dãy thương xá 2 tầng đứng chắn hoàn toàn chân tháp ở góc mở; `28 TNT`, lời giải mẫu ≈ `7 TNT` trong `2` đợt: Đợt 1 ≈ `3 TNT` dọn dãy trước, Đợt 2 = `4 TNT` hạ tháp `62 m`; `0` nhà xanh `keep`, `0` thùng đỏ, `0` thẻ mới).
-Bãi vàng §4: tâm `(0, 0)`, bán kính `r = 19 m` (`T` `8×8 m` tại `(−7.0, −6.5)` → góc xa nhất `(−11.0, −10.5)` cách tâm **`15.21 m ≤ 17.7 m`**; `A` `25×7 m` tại `(+0.5, +3.5)` → góc xa nhất `(+13.0, +7.0)` cách tâm **`14.76 m ≤ 17.7 m`**; khe `T–A = 2.5 m` (`z: −2.5 → 0.0`); phố trống hạ cánh `+Z` `x: −12…+15 m`, `z: +7…+18 m` chỉ chứa nền lát và vài cột đèn thấp `kd ≤ 1 m` — **100 % sạch bãi U-52**).
-Tuân thủ **luật `U-211` (`0` cột trần)**: cả `T` lẫn `A` đều dùng tầng trệt **có tường** (`T` sảnh vòm kính cao `gwall { shop: ['x+', 'z+'] }`; `A` mặt tiền 2 tầng cửa hàng tường kín `g7uMarket`, **KHÔNG `open`**) vì `L42 Back Court` đã dùng suất cột trần duy nhất (`1/10`) của lô `L40–L49`.
-Tuân thủ **khế ước màu `STYLE-GUIDE §0`** (`0` sơn/kính xanh dương sáng của nhà `keep`, `0` tên thật/chữ/logo, tách biệt sọc đỏ-trắng cũ để không rối mắt gần TNT) và **Gate 10 chống lặp hình** (chuyển sắc ấm áp hoàn toàn từ công nghiệp lạnh–vàng `L43 Fuel Yard` sang thương xá di sản vôi vàng–xanh rừng & tháp Art Deco kem–đồng `L44 Arcade Front`, trước khi sang tháp kính bạch kim lạnh `L45 Glass Keep`).
+Nguồn spec: `unity/levels-gd/U44/1-GD-SPEC.md` (bậc **Thường (N)**, Khu 5 chặng **bê tông + đá**, ngay sau Thường `L43 Fuel Yard` và trước Khó `L45 Glass Keep`; bài học **L3 phá trước, mở sau** · kết cấu U-99 **#03 lớp chắn trước** — dãy thương xá 2 tầng kín che hoàn toàn chân tháp bách hoá `62 m` ở góc mở; `28 TNT`, lời giải mẫu ≈ `7 TNT` `2` đợt, `0` nhà xanh `keep`, `0` thùng nổ, không thẻ mới).
+Bãi vàng §4: tâm `(0, 0)`, bán kính `r = 19 m` (`T` `8×8 m` tại `(−7.0, −6.5)` → góc xa nhất `(−11.0, −10.5)` cách tâm **`15.21 m ≤ 17.7 m`**; `A` `25×7 m` tại `(+0.5, +3.5)` → góc xa nhất `(+13.0, +7.0)` cách tâm **`14.76 m ≤ 17.7 m`** và `(−12.0, +7.0)` cách tâm **`13.89 m ≤ 17.7 m`**; khe `T–A = 2.5 m` (`z: −2.5…0.0`); phố trống hạ cánh `+Z` `x: −12…+15 m`, `z: +7…+18 m` chỉ chứa đá lát và vài cột đèn thấp `kd ≤ 1 m` — **100 % sạch bãi U-52**).
+Tuân thủ **luật `U-211` (`0` cột trần)**: cả `T` (tầng trệt sảnh vòm cao `10 m` có tường kính cửa hàng `gwall { shop: ['x+', 'z+'] }`) lẫn `A` (dãy cửa hàng 2 tầng mặt tiền kín, **không** `P.open` để không hở tia nhìn tới chân tháp) đều có tường tầng trệt thật vì `L42 Back Court` đã dùng suất cột trần duy nhất (`1/10`) của lô `L40–L49`.
+Tuân thủ **khế ước màu `STYLE-GUIDE §0`** (**0** sơn/kính xanh dương bảo vệ `keep`, **0** gạch đỏ/thùng nổ, **0** tên thật/logo) và **Gate 10 chống lặp hình** (chuyển nhịp hoàn toàn từ công nghiệp bê tông lạnh–vàng `L43 Fuel Yard` sang thương xá di sản vôi vàng–mái hiên xanh rừng & tháp Art Deco kem–đồng `L44 Arcade Front`, trước tháp kính bạch kim–ngọc lam `L45 Glass Keep`).
 
-## 1. Bộ ảnh bản vẽ (mặt đứng `1 m = 10.5 px`, mặt bằng `1 m = 14.0 px`, mỗi ảnh `< 1 MB`)
+## 1. Bộ ảnh bản vẽ (mặt đứng `1 m = 10.5 px`, mặt bằng `1 m = 14.0 px`, mỗi ảnh `≤ 703 KB < 1 MB`)
 | File | Nội dung |
 |---|---|
-| `arcade-front-concept.png` | Phối cảnh diorama 3/4 nắng sáng (`≤ 1 MB`): dãy thương xá 2 tầng vòm cổ điển đá vôi vàng rơm `#DFC697`, tường kín `6` gian không nhìn xuyên, mái hiên xanh rừng `#2F6E56` mặt `+Z`, mái ngói đá phiến `#5A636E` đứng chắn trọn tầng trệt của tháp bách hoá Art Deco `62 m` đá kem `#F0E8D8` + trụ ốp gờ đồng `#B3874C` + cửa kính xanh trầm `#2B4D60` + giật bậc 2 lần + chóp đèn lồng; phố lát trống phía trước có cột đèn thấp `≤ 1 m`, `0` chữ/logo, `0` nhà xanh, `0` thùng đỏ |
-| `arcade-front-elevation.png` | **Mặt đứng phương án chọn (PA1)** (`1800×1120`, `1 m = 10.5 px`): mặt cắt đứng dọc trục `−Z → +Z` thể hiện đầy đủ `T` (`62 m`, `gh 10 m`, `pw 2.0 m`), khe `2.5 m`, `A` (`15 m` tường 2 tầng + `3 m` mái dốc = `18 m`), tia camera mở `20.6°` bị tường `A` chặn kín `0/4` trụ `T`, phố trống `z +7…+18 m`, khung minh hoạ mặt tiền `+Z` `6` gian kín với mái hiên xanh rừng và sơ đồ nhịp 2 đợt (`Đ1 dọn A` → `Đ2 hạ T ≥ 90 %`) |
-| `arcade-front-elevation-opt1.png` | Mặt đứng PA1 (**CHỌN**, `20/20`): thương xá vòm cổ điển vôi vàng `#DFC697` + mái hiên xanh rừng `#2F6E56` + ngói đá phiến `#5A636E` & tháp bách hoá Art Deco `62 m` kem `#F0E8D8` + gờ đồng `#B3874C` |
-| `arcade-front-elevation-opt2.png` | Mặt đứng PA2 (so sánh P2, `14/20`): trung tâm thương mại hộp bê tông phẳng `16 m` `#C2CAD3` & tháp hộp trơn `62 m` `#CFD5DC` — hai khối hộp đồng màu xám dính liền thành 1 khối ở góc `45°` (`393 px`), thiếu mái hiên dẫn hướng `+Z` và trùng bảng màu xám lạnh giữa `L43` và `L45` |
-| `arcade-front-elevation-opt3.png` | Mặt đứng PA3 (không chọn P2, `13/20`): phố gạch đỏ `16 m` mái hiên sọc đỏ-trắng `#D1684A` & tháp đồng hồ gạch đỏ `56 m` `#C45A3F` — trùng lặp nặng ngôn ngữ Khu 1–2 (`L6/L10/L11`), lệch chặng Khu 5 bê tông + đá, tháp hụt chuẩn `60 m` (`56 m`) và tường thấp `13.5 m` làm yếu độ che chân `T` |
-| `arcade-front-plan.png` | Mặt bằng tỷ lệ `1 m = 14.0 px` theo **toạ độ §4**: `T (−7.0, −6.5)` `8×8 m` (`4` trụ góc `2×2 m`), khe `2.5 m`, `A (+0.5, +3.5)` `25×7 m` (`6` gian, `7` trụ mặt tiền `z+`, `3` điểm TNT Đợt 1), phố trống `z +7…+18 m`, Pad `(0, 0) r = 19 m`, tia camera `45° (+X, +Z)` chứng minh cánh `A` kéo tới `x = +13 m` chặn kín `0/4` trụ `T` và hướng đổ 2 đợt `+Z` kèm đường tắt xoay cam vai giỏi (`−X/−Z`) |
+| `arcade-front-concept.png` | Phối cảnh diorama 3/4 nắng sáng (`768×768`, `703 KB`): dãy thương xá 2 tầng `A` (`25×7×18 m`, `6` khoang vòm đá vôi vàng rơm `#DFC697`, `6` mái hiên dốc xanh lá rừng `#2F6E56`, mái ngói đá phiến `#5A636E`) chạy ngang tiền cảnh, che kín hoàn toàn chân tháp bách hoá Art Deco `T` (`8×8×62 m`, đá kem `#F0E8D8`, trụ ốp gờ đồng dọc `#B3874C`, kính xanh teal trầm `#2B4D60`, giật bậc 2 cấp + chóp đèn lồng đồng–kính) vươn cao phía sau; phía trước là phố lát đá trống rộng (`+Z`) chỉ có vài cọc đèn thấp `≤ 1 m`; `0` xanh dương, `0` gạch đỏ, `0` chữ/logo |
+| `arcade-front-elevation.png` | **Mặt đứng phương án chọn (PA1)** (`1800×1120`, `1 m = 10.5 px`, `446 KB`): mặt cắt đứng dọc trục `−Z → +Z` thể hiện đầy đủ `T` (`62 m`, sảnh vòm `gh 10 m`), khe `2.5 m`, `A` (`15 m` thân + `3 m` mái dốc = `18 m`, mái hiên xanh rừng mặt `+Z`), phố trống hạ cánh `z +7…+18 m`, tia nhìn camera mở `(+X, +Z · 20.6°)` chứng minh `0/4` trụ `T` lộ, khung mặt đứng tiền cảnh `6` khoang và sơ đồ nhịp phá `2` đợt (`Đ1` dọn `A` `3 TNT` → `Đ2` đẩy `T` `2+2 TNT` ≥ `90 %`) |
+| `arcade-front-elevation-opt1.png` | Mặt đứng PA1 (**CHỌN**, `20/20`, `446 KB`): thương xá vòm cổ điển đá vôi vàng `#DFC697` + mái hiên xanh rừng `#2F6E56` + ngói `#5A636E` che chân tháp Art Deco đá kem `#F0E8D8` + gờ đồng `#B3874C` |
+| `arcade-front-elevation-opt2.png` | Mặt đứng PA2 (so sánh P2, `14/20`, `274 KB`): trung tâm thương mại hộp phẳng `15 m` & tháp khối bê tông trơn `62 m` đồng tông xám `#CBD5E1/#94A3B8` — dính thành 1 khối ở góc 45° tại `393 px`, khó đọc ranh giới 2 lớp `#03`, dáng hộp đồ chơi (`RULES §4`) và lặp tông lạnh `L43`/`L45` |
+| `arcade-front-elevation-opt3.png` | Mặt đứng PA3 (không chọn P2, `13/20`, `287 KB`): phố gạch đỏ `#C2563C` mái hiên đỏ–trắng cũ & tháp đồng hồ gạch `#B85038` đỉnh chóp nhọn — trùng lặp mạnh hình bóng/màu với `L3`/`L10`/`L11`/`L41`, lệch chặng bê tông + đá Khu 5 và bỏ phí mái hiên xanh rừng `P.awn` |
+| `arcade-front-plan.png` | Mặt bằng tỷ lệ `1 m = 14.0 px` theo **toạ độ §4** (`383 KB`): `T (−7.0, −6.5)` `8×8 m` (`4` trụ góc `2.0×2.0 m`, sảnh kính `x+/z+`), khe `2.5 m`, `A (+0.5, +3.5)` `25×7 m` (`nx = 6` khoang kín, dải mái hiên xanh rừng `z+`, kéo dài tới `x = +13` vượt mép `x+` của `T` `16 m`), phố trống `+Z`, tia nhìn `45°` cắt `A` tại `x ≈ +5.5` (`h` che `10.5 m > gh 10 m`), hướng đổ `Đ1`/`Đ2` cùng đường tắt xoay camera vai giỏi |
 
 ## Phương án chọn
 
-**Chọn: Phương án 1 (PA1 — Thương Xá Vòm Cổ Điển Vôi Vàng–Xanh Rừng `18 m` Che Kín Chân Tháp Bách Hoá Art Deco Kem–Đồng `62 m`, `20/20`).**
+**Chọn: Phương án 1 (PA1 — Thương Xá Vòm Cổ Điển 2 Tầng Đá Vôi Vàng–Mái Hiên Xanh Rừng `18 m` Che Chân Tháp Bách Hoá Art Deco Đá Kem–Gờ Đồng `62 m`, `20/20`).**
 
 | Phương án | Cảm hứng kiến trúc | Cấu trúc bài học | Vật liệu đúng chặng | Đồ sộ theo chiều cao | Hợp cảm giác thẻ | Tổng | Kết quả |
 |---|---|---|---|---|---|---|---|
-| **PA1 (`-opt1.png`) · Thương xá vôi vàng + mái hiên xanh rừng & Tháp Art Deco kem–đồng 62 m** | **Tách 2 lớp tiền–hậu cảnh trong 1 giây ở `393 px`; tương phản hình dáng (vòm thấp dài vs tháp giật bậc + chóp đèn lồng) & bảng màu ấm–rừng tách biệt `L43` và `L45`** | **5** | **5** | **5** | **5** | **20/20** | **CHỌN** |
-| PA2 (`-opt2.png`) · Thương mại hộp phẳng & tháp hộp trơn xám-bạc | Hộp mái bằng đồng sắc xám dính liền thành 1 khối ở góc `45°`, thiếu cá tính `RULES §4` và trùng tông lạnh `L43`/`L45` | 3 | 3 | 3 | 2 | **14/20** | So sánh |
-| PA3 (`-opt3.png`) · Phố gạch đỏ sọc đỏ-trắng & tháp đồng hồ 56 m | Lặp nặng `L6/L10/L11`, sai chặng Khu 5 bê tông + đá, hụt chiều cao chuẩn `≥ 60 m` (`56 m`) và tường thấp làm yếu che chân `T` | 3 | 2 | 2 | 3 | **13/20** | Không chọn |
+| **PA1 (`-opt1.png`) · Thương xá vòm cổ điển + mái hiên xanh rừng & tháp Art Deco kem–đồng** | **Tách tiền/hậu cảnh sắc nét ở `393 px` bằng dải mái hiên `#2F6E56` + mái ngói `#5A636E`; 6 khoang vòm gợi ý đặt 3 TNT Đ1; tháp Art Deco giật bậc + chóp đèn lồng giàu bản sắc** | **5** | **5** | **5** | **5** | **20/20** | **CHỌN** |
+| PA2 (`-opt2.png`) · Trung tâm thương mại hộp phẳng & tháp hộp bê tông trơn | Cả hai khối cùng xám phẳng `#CBD5E1/#94A3B8` dễ dính làm 1 khối ở góc 45°, thiếu giật bậc/mái dốc, lặp tông lạnh giữa `L43` & `L45` | 3 | 4 | 4 | 3 | **14/20** | So sánh |
+| PA3 (`-opt3.png`) · Phố gạch đỏ mái hiên đỏ & tháp đồng hồ đỉnh nhọn | Trùng lặp hình bóng & bảng màu `L3`/`L10`/`L11`/`L41`, lệch chặng bê tông + đá Khu 5, bỏ phí mái hiên xanh rừng `P.awn` | 4 | 2 | 4 | 3 | **13/20** | Không chọn |
 
 **Lý do chọn PA1:**
-1. **Đọc bài học `L3` (*"phá trước, mở sau"*) trong 1 giây ở `393 px`:** Hàng mái hiên xanh rừng `#2F6E56` chạy ngang mặt tiền đá vôi vàng `#DFC697` cùng mái ngói đá phiến `#5A636E` khoá chặt dãy `A` thành một bức màn thấp, dài, đặc ở tiền cảnh. Phía sau nó, thân tháp Art Deco kem sáng `#F0E8D8` có gờ đồng `#B3874C` vươn cao gấp `3.4×` nhưng mất hút phần chân sau mái ngói — người chơi đánh thử thân trên bị vỡ vụn nhẹ (`3–8 %`) là hiểu ngay phải dọn dãy thương xá trước.
-2. **Đạt tuyệt đối `occ45` (`0/4` trụ `T` lộ ở `q0`), `U-211` (`0` cột trần) & thông số vật lý `U-236`:** Tường `A` cao `15 m` (`2 × 7.5 m`) cộng mái `3 m`, kéo dài tới `x = +13 m` chặn kín `100 %` tia nhìn góc mở `45°` tới cả `4/4` trụ `T` (kể cả trụ `x+ z−` ở `y = 9 m`). Cả 2 toà đều có tầng trệt có tường kín/sảnh kính thật; tỷ lệ trụ `T` `pw/gh = 2.0/10.0 = 0.20` bám đúng bài học `L40/L41` cho `m6phys 44:S` đạt `6/6 OK(tipped)`.
-3. **Nhịp chuyển sắc Gate 10 hoàn hảo giữa `L43` và `L45`:** Tạo khoảng thở di sản ấm áp–xanh lá rừng ngay giữa hai màn tông lạnh (`L43` bê tông lạnh–thép và `L45` kính bạc–ngọc lam).
+1. **Đọc ngay cơ chế `#03` (lớp chắn trước) & nhịp `2` đợt trong 1 giây ở `393 px`:** Hàng mái hiên xanh lá rừng `#2F6E56` + mái ngói đá phiến `#5A636E` tạo đường cắt ngang dứt khoát giữa dãy thương xá vàng rơm thấp dài (`18 m`) ở tiền cảnh và tháp bách hoá Art Deco kem sáng (`62 m`) vươn cao phía sau. Người chơi lập tức hiểu chân tháp nằm sau dãy cửa hàng, phải dọn `A` trước (`Đợt 1`) rồi mới hạ `T` (`Đợt 2`).
+2. **Đạt tuyệt đối `U-211` (`0` cột trần) & thông số vật lý `U-236`:** `T` dùng sảnh vòm cao `10 m` (`gwall { shop: ['x+', 'z+'] }`, trụ góc `pw 2.0`, `gh 10`, `pw/gh = 0.20` đảm bảo `m6phys 44:S` đạt `OK(tipped) 6/6`); `A` dùng `g7uMarket` `2` tầng tường kín (`ns 2`, `fh 7.5`, `nx 6`, **không** `open`) để tia nhìn góc mở không lọt tới chân `T`, và `6` khoang mặt tiền đều nhau gợi ý trực giác `3` vị trí đặt TNT (hai đầu + giữa).
+3. **Tách biệt Gate 10 toàn lô `L40–L49`:** Sắc vôi vàng + xanh rừng + kem đồng tạo khoảng nghỉ ấm-tươi độc nhất trên toàn lô (không màn nào khác dùng mái hiên xanh lá rừng), tách biệt hoàn toàn giữa `L43 Fuel Yard` (bê tông lạnh–thép–vàng) và `L45 Glass Keep` (kính bạch kim–ngọc lam).
 
 ## 2. Kích thước dựng hình (mét) khớp 100 % `U44/1-GD-SPEC.md` (§2, §4)
 
 ### T · Tháp bách hoá Art Deco — Tâm `(−7.0, −6.5)`, `8.0 (x) × 8.0 (z) m`, cao **62.0 m**, ~60–65 % khối lượng
 | Bộ phận | `y0 → y1` (m) | Kích thước X × Z (m) | Vật liệu & vai |
 |---|---|---|---|
-| **Tầng trệt sảnh vòm cao** | `0.0 → 10.0` | `8.0 × 8.0` (`2×2` trụ góc `pw 2.0`, `gh 10.0 m`) | `g7uPilotis`, `stiff-tip pierTnt 2`, `gwall { shop: ['x+', 'z+'] }` sảnh vòm cửa kính trầm (`0` cột trần `U-211`), Unity `reach 1.25, shove 7 + shoveAll`. 4 trụ góc tại `(−10, −9.5)`, `(−4, −9.5)`, `(−10, −3.5)`, `(−4, −3.5)`. |
-| **Thân tháp chính Art Deco** | `10.0 → 42.0` | `8.0 × 8.0` (`ns 7`) | Đá kem `#F0E8D8`, trụ ốp gờ đồng cổ `#B3874C` chạy đứng liên tục, ô cửa kính xanh trầm `#2B4D60`. |
-| **Giật bậc 1 & 2** | `42.0 → 57.0` | `6.4 × 6.4` (`42→52 m`) · `4.6 × 4.6` (`52→57 m`) | Giật bậc 2 lần đặc trưng Art Deco, viền phào đồng `#B3874C` tại mỗi cấp giật. |
-| **Chóp đèn lồng đỉnh** | `57.0 → 62.0` | `2.6 × 2.6` (`kd` trang trí gắn đỉnh) | Lồng kính hổ phách ấm `#E6C27A` bọc sườn đồng `#B3874C`, tạo khoảnh khắc wow văng tới cuối phố khi tháp ngã `+Z`. |
+| **Sảnh vòm tầng trệt (bị che ở q0)** | `0.0 → 10.0` | `8.0 × 8.0` (`2×2` trụ góc `pw 2.0`, `gh 10.0 m`) | `g7uPilotis` `stiff-tip pierTnt 2`, `ns 7`, Unity `reach 1.25`, `shove 7 + shoveAll`; `gwall { shop: ['x+', 'z+'] }` cửa kính vòm cao (`0` cột trần `U-211`). Tâm 4 trụ góc: `(−10.0, −9.5)`, `(−10.0, −3.5)`, `(−4.0, −9.5)`, `(−4.0, −3.5)`. |
+| **Thân tháp Art Deco** | `10.0 → 44.0` | `8.0 × 8.0` | Đá kem sáng `#F0E8D8`, hệ trụ ốp gờ đồng cổ `#B3874C` chạy đứng liên tục suốt thân, cửa sổ kính xanh teal trầm `#2B4D60` (`0` xanh dương `keep`), đai ngang đồng ở `y = 10 m` & `44 m`. |
+| **Giật bậc 2 cấp & chóp đèn lồng** | `44.0 → 62.0` | Bậc 1 `6.4×6.4` (`44–52 m`), Bậc 2 `4.6×4.6` (`52–57 m`), Chóp `2.4×2.4` (`57–62 m`) | Giật bậc Art Deco cân xứng viền đồng `#B3874C`, đỉnh đội chóp đèn lồng đồng–kính văng dài tới cuối phố `+Z` khi tháp ngã ở Đợt 2. |
 
-### A · Dãy thương xá 2 tầng — Tâm `(+0.5, +3.5)`, `25.0 (x) × 7.0 (z) m`, cao **18.0 m**, ~35–40 % khối lượng
+### A · Dãy thương xá vòm 2 tầng — Tâm `(+0.5, +3.5)`, `25.0 (x) × 7.0 (z) m`, cao **18.0 m** (`15 m` thân + `3 m` mái), ~35–40 % khối lượng
 | Bộ phận | `y0 → y1` (m) | Kích thước X × Z (m) | Vật liệu & vai |
 |---|---|---|---|
-| **Tầng 1 & 2 mặt tiền cửa hàng** | `0.0 → 15.0` | `25.0 × 7.0` (`ns 2`, `fh 7.5 m`, `nx 6` gian ≈ `4.17 m`) | `g7uMarket`, **KHÔNG `open`** (tường kín có vòm cuốn trang trí trên từng ô, tuyệt đối không tạo lỗ hở nhìn xuyên chân `T`), `weak-tip pierTnt 1`. Đá vôi vàng rơm `#DFC697`, kính cửa hàng tối kín `#233540`. |
-| **Hàng mái hiên mặt `+Z`** | `4.5 → 6.5` | Dài `25.0 m`, đua `+1.5 m` về `+Z` (`kd`) | Xanh lá rừng `#2F6E56` (nhấn sọc `#235441`/viền kem). Builder thêm tham số `P.awn` vào `g7uMarket` (mặc định sọc đỏ/trắng giữ nguyên cho `L6–L10`). |
-| **Mái dốc ngói đá phiến** | `15.0 → 18.0` | `25.0 × 7.0`, `gable rh 3.0 m` dọc trục `X` | Ngói đá phiến `#5A636E`, bổ sung `3 m` che đỉnh tầng trệt `T` và tạo cảnh mái ngói đổ dồn ra phố ở Đợt 1. |
+| **Tầng 1 mặt tiền cửa hàng & mái hiên** | `0.0 → 7.5` | `25.0 × 7.0` (`x: −12…+13`, `z: 0…+7`, `nx = 6` khoang ≈ `4.17 m`) | `g7uMarket` `ns 2`, `fh 7.5`, `nx 6`, **không** `open`, `weak-tip pierTnt 1`; tường đá vôi vàng rơm `#DFC697`, `7` trụ mặt tiền `z+` (`x = −12.0, −7.83, −3.67, +0.50, +4.67, +8.83, +13.0`), `6` mái hiên dốc xanh lá rừng `#2F6E56` (cần tham số `P.awn` trong builder web). |
+| **Tầng 2 hàng vòm cuốn** | `7.5 → 15.0` | `25.0 × 7.0` | Tường kín đá vôi vàng rơm `#DFC697`, vòm cuốn trang trí đôi trên mỗi khoang tường, gờ chỉ phân tầng `#BFA373`. Cao độ `15.0 m` chắn hoàn toàn tia nhìn `45°` xuống sảnh `10 m` của `T`. Mặt sau `z−` đơn giản (không cần chi tiết nặng). |
+| **Mái dốc ngói đá phiến** | `15.0 → 18.0` | `25.0 × 7.0`, sống mái dọc `X` (`rh 3.0 m`) | Mái `gable` ngói đá phiến `#5A636E`, đổ dồn ra phố `+Z` ở Đợt 1 (`ROOF_MK` nặng về `+Z` riêng cho `A` nếu cần chống văng ngược `−Z`). |
 
-### Phố trống `+Z` — `x: −12.0…+15.0 m`, `z: +7.0…+18.0 m`, cao **≤ 1.0 m** (`0 %` khối lượng)
-- Nền lát đá sáng `#DDD7CC`, bó vỉa `#B8B1A4`, vài cột đèn trang trí thấp (`kd ≤ 1 m`, không collider/không khối vật lý) để giữ vùng hạ cánh sạch cho cả `A` (Đợt 1) lẫn `T` (Đợt 2).
+### Khe cách ly & Phố hạ cánh `+Z` (`0 %` khối lượng)
+- **Khe `T–A` (`z: −2.5 → 0.0`, rộng `2.5 m`):** Lớn hơn tầm nổ bê tông (`1.8 m`) để Đợt 1 dọn `A` giữ `0` bond `T` vỡ và không vùi trụ `z+` của `T`.
+- **Phố trống `+Z` (`x: −12…+15 m`, `z: +7…+18 m`, cao `≤ 1.0 m`):** Nền lát đá sáng sạch sẽ + vài cột đèn/cọc phố thấp `≤ 1 m` (`kd` trang trí, `0` collider/vật lý) tạo vùng hạ cánh thoáng đãng cho cả `A` (Đợt 1) lẫn `T` `62 m` (Đợt 2).
 
 ## 3. Kiểm toán che khuất `occ45` & Bãi vàng (`U-52`)
 - **Bãi vàng (`Pad (0, 0)`, `r = 19 m`, biên an toàn `≤ 17.7 m`):**
   - `T (−7.0, −6.5)` `8×8 m` (`x: −11…−3, z: −10.5…−2.5`): góc xa nhất `(−11.0, −10.5)` cách tâm bãi **`15.21 m ≤ 17.7 m`** (đạt).
-  - `A (+0.5, +3.5)` `25×7 m` (`x: −12…+13, z: 0…+7`): góc xa nhất `(+13.0, +7.0)` cách tâm bãi **`14.76 m ≤ 17.7 m`** (đạt).
-  - Khe `T–A = 2.5 m` (`z: −2.5 → 0.0`, lớn hơn tầm nổ bê tông `1.8 m` để Đợt 1 không làm gãy bond `T`).
-- **Kiểm toán che khuất `occ45.py` (pitch `0.36 rad`, `D = ∞, 60, 90, 130 m`):**
-  - **Trước Đợt 1 (`q0 +X, +Z`):** `T` lộ **`0/4` trụ** (`0.0 %` tại mọi `D`, kể cả kiểm mở rộng ở `y = 1.0, 5.0, 9.0 m` — tất cả bị `A:body` `15 m` chặn hoàn toàn đúng thiết kế L3); `A` lộ **`7/7` trụ mặt tiền `z+`** (`100 %` đặt bom ngay không cần xoay).
-  - **Sau Đợt 1 (`A` đổ `+Z` xuống đống mảnh `≤ 1.5 m`):** `2/2` trụ `z+` của `T` (`(−10, −3.5)` & `(−4, −3.5)`) lộ **`100 %`** tại `y = 2.5, 5.0, 8.0 m` ở mọi `D`.
-  - **Khi xoay camera (`−X, +Z`):** `2/4` trụ `x−` của `T` lộ ra, khớp §5.6 cho phép vai giỏi đánh `1` đợt (`2+2` trụ `x−` của `T` + `3` trụ `A`).
+  - `A (+0.5, +3.5)` `25×7 m` (`x: −12…+13, z: 0…+7`): góc xa nhất `(+13.0, +7.0)` cách tâm bãi **`14.76 m ≤ 17.7 m`**; góc `(−12.0, +7.0)` cách tâm **`13.89 m ≤ 17.7 m`** (đạt).
+- **Kiểm toán che khuất `occ45.py` ở góc mở `(+X, +Z, pitch = 0.36 rad ≈ 20.6°, D = ∞/60/90/130 m)`:**
+  - **Trụ `T` ở mở màn `q0`:** **`0/4` trụ `T` lộ** (kiểm cả chuẩn `y = 0.6/1.0/1.6 m` lẫn toàn bộ chiều cao sảnh `y = 1.0, 3.0, 5.0, 8.0, 9.5 m` — mọi mẫu đều bị `A:body` `15 m` che kín 100 %!). Nhờ `A` kéo dài tới `x = +13` (vượt mép `x+` của `T` `16 m`), tia nhìn `45°` từ trụ xa nhất phía phải `(−4.0, −9.5)` cắt mặt sau `A` (`z = 0`) tại `x ≈ +5.5`, tường `15 m` che tới `h ≈ 10.5 m > gh 10 m`. *(Khi chạy `occ45` nhớ ghi `u42.legs: ['A']` theo `U44/1-GD-SPEC §5.1`.)*
+  - **Trụ mặt tiền `A` ở mở màn `q0`:** **`7/7` trụ mặt tiền `z+` của `A` lộ 100 %** ở mọi khoảng cách `D` (đặt ngay `3` TNT ở hai đầu + giữa mà không cần xoay camera).
+  - **Sau Đợt 1 (`A` đổ ngả `+Z` thành đống `h ≤ 1.5 m`):** **`2/2` trụ `z+` của `T`** `(−10.0, −3.5)` & `(−4.0, −3.5)` **LỘ 100 %** từ `y = 2.0 → 8.0 m` ở mọi `D` (`∞/60/90/130 m`), sẵn sàng đặt `2 + 2 TNT` cho Đợt 2.
+  - **Đường tắt xoay camera (`−X / −Z`):** mặt lưng của `T` lộ khi xoay camera — vai Giỏi có thể đánh `T` ngả ra sau cùng lúc với `A` trong `1` đợt (cho phép như `L42`).
 
-## 4. Bảng màu & vật liệu (sRGB, chặng bê tông + đá Khu 5, tương thích `CityBackdrop.cs`)
+## 4. Bảng màu & vật liệu (sRGB, chặng bê tông + đá, tương thích `CityBackdrop.cs`)
 | Bộ phận | Key / phần tử | Texture sẵn có | Mã màu sRGB | Ghi chú |
 |---|---|---|---|---|
-| Tường thương xá `A` (2 tầng) | Mặt tiền đá vôi 6 gian | `tx-stone` / `tx-concrete` | `#DFC697` · vòm `#C4A56E` | Ấm, nổi bật tiền cảnh, tách biệt hoàn toàn với `T` |
-| Mái hiên mặt `+Z` của `A` | Tham số `P.awn` mới | `tx-wood` / `tx-concrete` | `#2F6E56` · nhấn `#235441` | Xanh lá rừng sang trọng, không trùng đỏ TNT hay xanh dương `keep` |
-| Mái dốc ngói `A` | Mái `gable` dọc `X` | `tx-stone` / `tx-concrete` | `#5A636E` | Ngói đá phiến trung tính, tạo đường chân trời gọn giữa `A` và `T` |
-| Thân tháp Art Deco `T` | Tường đá kem + 2 cấp giật | `tx-concrete` / `tx-stone` | `#F0E8D8` · trụ trệt `#D6C7AB` | Sáng, uy nghi, tách rõ phía sau mái ngói `#5A636E` |
-| Gờ đứng, phào giật bậc & chóp `T` | Trang trí Art Deco `kd` | `tx-steel` / `tx-pier` | `#B3874C` · đèn lồng `#E6C27A` | Nhấn chiều cao `62 m` ở `393 px`, `0` chói gắt |
-| Cửa kính `T` & kính cửa hàng `A` | `WindowGlass` / kính tối | `tx-glass` | `T` `#2B4D60` · `A` `#233540` | Xanh trầm sẫm, cách xa tuyệt đối sắc xanh dương bảo vệ `keep` |
+| Tường dãy thương xá `A` (2 tầng) | Mặt tiền thương xá vòm | `tx-stone` | `#DFC697` · gờ `#BFA373` | Vôi vàng rơm ấm, nổi bật ở tiền cảnh |
+| Mái hiên tầng 1 `A` (mặt `+Z`) | Mái hiên cửa hàng (`P.awn`) | `tx-wood` / `tx-stone` | `#2F6E56` · viền `#1E4D3B` | Xanh lá rừng độc nhất lô L40–49 (cần `P.awn` web) |
+| Mái dốc ngói `A` (`rh 3 m`) | Mái `gable` đá phiến | `tx-stone` / `tx-concrete` | `#5A636E` | Cắt ranh giới ngang sắc giữa `A` & `T` |
+| Thân tháp `T` (`62 m`, giật bậc) | Đá bách hoá Art Deco | `tx-concrete` / `tx-stone` | `#F0E8D8` · đế `#E6DAC4` | Sáng kem thanh lịch, tách khỏi vàng rơm `A` |
+| Trụ ốp dọc, đai tầng & chóp đèn lồng `T` | Chi tiết đồng cổ | `tx-steel` / `tx-pier` | `#B3874C` | Tạo trục đứng Art Deco rõ ở `393 px` |
+| Cửa sổ kính `T` & `A` | Mặt kính cửa hàng & tháp | `tx-glass` (`WindowGlass`) | `#2B4D60` | Xanh teal trầm — **0** xanh dương bảo vệ `keep` |
 
 ## 5. Lưu ý phối hợp cho builder & skin Unity (`U-236` / `U-237`)
-1. **Dựng web (`U-236`):** Thêm tham số màu mái hiên `P.awn` vào `g7uMarket` (chỉ trang trí, mặc định giữ nguyên sọc đỏ/trắng cho `L6–L10`), ghi `u42.legs: ['A']` và `occInfo: 'L44: T piers hidden behind the shop row A by design (L3)'`. Nếu Đợt 1 mảnh `A` văng ngược `−Z` vùi chân `T`, dùng `ROOF_MK` dồn nặng mái về `+Z` hoặc `nx 6 → 5`.
-2. **Skin `U-237` trong `CityBackdrop.cs` (sau khi Claude chốt `L44.json` PASS):** Tách sạch skin `A` (vôi vàng `#DFC697` + mái hiên xanh rừng `#2F6E56` + ngói đá phiến `#5A636E`) và `T` (kem `#F0E8D8` + trụ ốp gờ đồng `#B3874C` + kính trầm `#2B4D60` + đèn lồng đỉnh `kd` `0 collider`), giữ `0` đổi vật lý/JSON.
+1. **Tham số màu mái hiên `P.awn` trên `g7uMarket` (`U44/1-GD-SPEC §2`):** Builder web cần thêm tham số tuỳ chọn `P.awn` (chỉ trang trí; mặc định giữ sọc đỏ/trắng `K10.awnR/awnW` để **không** đổi hình `L6–L10`), truyền `#2F6E56` (xanh lá rừng) cho `L44`.
+2. **Tinh chỉnh kết cấu khi đo web/Unity (§5.1–§5.2):** Nếu thử nghiệm lộ `≥ 1` trụ `T` ở `q0` → nâng `fh 7.5 → 8` hoặc giảm khe `2.5 → 2.0 m` (không hạ `gh 10 m`); nếu `A` vỡ văng ngược `−Z` vào chân `T` → bật `ROOF_MK` nặng về `+Z` riêng cho `A` hoặc thử `nx 6 → 5`. Ngôn ngữ kiến trúc & bảng màu PA1 giữ nguyên 100 % với mọi tinh chỉnh này.
+3. **Skin `U-237` trong `CityBackdrop.cs` + `Fx.cs` (sau khi Claude chốt `L44.json` PASS):** Phủ đúng bảng màu vôi vàng `#DFC697` + mái hiên xanh rừng `#2F6E56` + ngói `#5A636E` cho `A`, đá kem `#F0E8D8` + gờ đồng đứng `#B3874C` + kính `#2B4D60` cho `T`, cộng dải lát phố/cột đèn thấp `≤ 1 m` (`0` collider, `0` đổi vật lý/JSON).
 
 ## 6. Chấm kiến trúc bản vẽ (U-59 · RULES §4)
 | Tiêu chí RULES §4 | Điểm | Nhận xét |
 |---|---|---|
-| Đọc được ở cỡ điện thoại (393 px) | **5/5** | Phân tầng tiền–hậu cảnh tức thì: dãy thương xá vôi vàng–mái hiên xanh rừng chắn kín chân tháp Art Deco kem–đồng `62 m` phía sau |
-| Chi tiết đặc trưng (≥ 3) | **5/5** | 6 gian vòm cuốn + hàng mái hiên xanh rừng + mái ngói đá phiến trên `A`; trụ ốp gờ đồng chạy dọc + 2 cấp giật bậc + chóp đèn lồng + sảnh vòm cao trên `T`; cột đèn thấp phố `+Z` |
-| Tỷ lệ & đồ sộ theo chiều cao | **5/5** | Tháp `62 m` vươn gấp `3.4×` dãy `18 m`, chuẩn đồ sộ Khu 5 (`≥ 60 m`), tạo cao trào mạnh khi đổ đè lên đống thương xá |
-| Không phải đồ chơi / hộp xếp | **5/5** | Ngôn ngữ kiến trúc thương xá châu Âu thế kỷ 19 + Art Deco 1930 mạch lạc, tuân tuyệt đối `U-211` (`0` cột trần), `0` tên thật/logo |
+| Đọc được ở cỡ điện thoại (393 px) | **5/5** | Phân tầng tiền cảnh (`A` vôi vàng + mái hiên xanh rừng + ngói xám) và hậu cảnh (`T` Art Deco kem–đồng `62 m`) đọc ra ngay cơ chế `#03` trong 1 giây, không cần chữ |
+| Chi tiết đặc trưng (≥ 3) | **5/5** | 6 khoang vòm cuốn + 6 mái hiên xanh rừng + mái dốc ngói đá phiến trên `A`; trụ gờ đồng dọc suốt thân + giật bậc 2 cấp + chóp đèn lồng đồng–kính + sảnh vòm cao `10 m` trên `T` |
+| Tỷ lệ & đồ sộ theo chiều cao | **5/5** | Tháp `62 m` cao gấp `3.44×` dãy thương xá `18 m` (đạt chuẩn `≥ 60 m` Khu 5), tạo khoảnh khắc Đợt 2 đổ trùm dài ra cuối phố `+Z` đầy uy lực |
+| Không phải đồ chơi / hộp xếp | **5/5** | Ngôn ngữ thương xá châu Âu cổ điển đối diện bách hoá Art Deco mạch lạc, tuân tuyệt đối `U-211` (`0` cột trần), `0` tên thật/logo, `0` màu xanh dương `keep` |
 | Ảnh game khớp bản vẽ | *Chờ U-236* | Chấm sau khi Claude dựng, kiểm & chốt `L44.json` trên Unity |
