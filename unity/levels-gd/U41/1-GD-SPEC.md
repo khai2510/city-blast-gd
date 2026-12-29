@@ -7,6 +7,8 @@ Thay builder `U41` cũ trong `levels.js` (U-200: tháp gạch 45 m, chưa có ph
 
 **Trạng thái (29/12 PREP 205):** phiếu xong, **đã dựng web + `L41.json`** (§5, lệch phiếu ghi ở §5), chưa `2-ART.md`, chưa Unity. Gemini vẽ 3 PA (§3) theo `reports/u237-20261229-L40-49-arch-ref.md` §3.2 (PA1 tháp cảng gạch–đá kem + đại sảnh vòm sườn đồng ngọc đã đề xuất).
 
+**Trạng thái (30/12 PREP 212):** `2-ART.md` có (Gemini U-237, **PA1** tháp gạch–đá kem + đại sảnh vòm đồng ngọc, 20/20). Bảng màu `P.pal` trong `levels.js` L41 đã khớp PA1 (`#C9785B` / `#EFE7D8` / `#4A8C7D`, vòm `#528E82`) → không xuất lại JSON. `gate0` ĐẠT.
+
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
@@ -26,7 +28,7 @@ Thay builder `U41` cũ trong `levels.js` (U-200: tháp gạch 45 m, chưa có ph
 Không tên thật, không chữ, không logo. Hai màn kề: L40 một đại tháp đá–đồng trầm → L41 bến cảng sáng tươi, tháp đứng – sảnh nằm ngang (ma trận chống lặp Gemini §2).
 Khác L29 (Car Park Tower, cùng ý "tháp nằm lên khối thấp"): tầng trệt có tường (L29 cột trần), sảnh mái vòm theo khoang (L29 sàn hở chồng lớp), bảng màu gạch–kem–đồng ngọc (L29 bê tông xám).
 
-## 3. Phương án vẽ (Gemini, P2 — chưa làm; gợi ý sẵn ở `u237` §3.2)
+## 3. Phương án vẽ (Gemini, P2 — **đã chọn PA1** 20/20, `2-ART.md`; gợi ý gốc `u237` §3.2)
 PA1 tháp cảng gạch `#C9785B` viền đá kem `#EFE7D8`, lồng đỉnh `#4A8C7D`; sảnh đá kem `#F2ECE0`, mái vòm đồng ngọc `#528E82` sườn bê tông (đề xuất) ·
 PA2 xưởng phà bê tông xám + tháp kho tròn (lưu ý: xám nặng sau Boss) · PA3 bến du thuyền kính xanh + tháp trắng (lưu ý: lẫn màu nhà xanh `keep`).
 Mọi PA: **4 khoang mái đọc được ở 393 px** (sườn nổi, khe tối giữa khoang — báo trước cảnh sập gợn sóng); 2 trụ góc x+ của tháp thấy rõ ở góc mở; không sơn xanh dương trên T/H (không màn nào có toà xanh ở đây nhưng giữ ngôn ngữ màu).

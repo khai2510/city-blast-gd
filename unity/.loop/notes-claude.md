@@ -3147,3 +3147,9 @@
   3. U-240 đã PASS ở `cg-good-20261230-002646`, không cần kiểm lại ngoài compile + `bench/iap.cs`.
   4. iOS 105 dựng từ tag riêng; lô này không đụng bản phát hành.
 - Kế (PREP sau): nếu lô L40–L42 PASS và Lead chưa trả lời về L43 → phiếu L44 Arcade Front (Thường, L3 phá trước mở sau), không chờ.
+
+## 2026-12-30 PREP (212): gộp cg-good U-237 (bản vẽ U42/U43), ghi PA1 vào phiếu U40–U43
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: b08bd218` (build U-236 lô L40–L42 của Claude, chờ Gemini chấm) → KHÔNG merge ws-unity; `git merge cg-good-20261230-005754-1292-7478` (chỉ art U-237 U42/U43 của Gemini). `fails.tsv` không đổi.
+- Việc: Gemini (QUEUE U-237) chờ Claude gộp `2-ART.md` vào phiếu U41/U42/U43. Đã ghi PA1 đã chọn ở §3 + dòng "Trạng thái PREP 212" (U40 chỉ đổi tiêu đề §3). So hex `2-ART.md` PA1 với `P.pal` trong `levels.js` L41/L42/L43: **đã khớp**, không đổi `levels.js`, không xuất lại JSON. `gate0 all` 37/37.
+- **Lượt build cần kiểm trong Unity:** không có gì mới (chỉ đổi .md). Giữ kế hoạch handoff `b08bd218` (chơi mù L40/L42, L41 3 lượt).
+- Kế (PREP sau): nếu lô L40–L42 PASS và Lead chưa trả lời L43 → phiếu L44 Arcade Front. Lô đang chờ chấm nên PREP này chưa mở L44 (tránh dồn việc khi lô có thể FAIL).

@@ -8,6 +8,8 @@ Khác L24 Civic Steps (cùng #04 + #03, Khó, 6 TNT lời giải, mặt sau x−
 
 **Trạng thái (29/12 PREP 208):** phiếu + **dựng web + `L42.json`** (§5), chưa `2-ART.md` (Gemini U-237, gợi ý ở `reports/u237-20261229-L40-49-arch-ref.md` §3.3), chưa Unity.
 
+**Trạng thái (30/12 PREP 212):** `2-ART.md` có (Gemini U-237, **PA1** granit kín + sân sau cột trần lõi hổ phách + cánh đá cát, 20/20). Bảng màu `P.pal` L42 đã khớp PA1 (`#8D8B86` / `#6F7378` / `#E5D5B8` / `#D99B43` / `#6A5A44`) → không xuất lại JSON. `gate0` ĐẠT.
+
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
@@ -27,7 +29,7 @@ Khác L24 Civic Steps (cùng #04 + #03, Khó, 6 TNT lời giải, mặt sau x−
 | W1 / W2 hai cánh sân sau | khối đá cát sáng, dải cửa sổ ngang, mặt z+ (nhìn ra sân) kính tầng trệt | mỗi cánh 7 × 9 m, 20 m / 18 m | `g7uPilotis band`, 2 × 2 trụ, tường tầng trệt, `weak-tip pierTnt 2` |
 Không tên thật, không chữ, không logo. Màu đề xuất (`P.pal`, chỉ trang trí): T granit `#8D8B86` / `#6F7378`, viền đá cát `#E5D5B8`, lõi kính `#D99B43`; cánh đá cát `#E5D5B8` dải `#6A5A44`.
 
-## 3. Phương án vẽ (Gemini, P2 — chưa làm; `u237` §3.3 PA1 đề xuất)
+## 3. Phương án vẽ (Gemini, P2 — **đã chọn PA1** 20/20, `2-ART.md`; gợi ý gốc `u237` §3.3)
 Mọi PA: tương phản tối đa **mặt trước kín – tối lạnh** với **mặt sau mở – sáng ấm**; 2 cột trần z− và lõi hổ phách đọc được ở 393 px khi xoay ½ vòng; nhà gác thấp, trầm, không cao quá 10 m (không che thân tháp ở góc mở); không xanh dương trên T/F/W.
 
 ## 4. Bố cục (toạ độ web, Unity lật z)

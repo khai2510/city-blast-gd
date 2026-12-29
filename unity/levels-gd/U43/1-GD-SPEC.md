@@ -14,6 +14,8 @@ Dải Thường (RULES §2): chơi mù 10 lượt 3 vai ≥ 8/10 thắng (QUEUE 
 - **Sai thứ tự (T1 trước): 90.8 % thắng đợt 1**: T1 đè nát T2 (T2 xuống 78 %), không tựa vào nó. Hai vòng đòn bẩy §5.1, không biến thể nào xuống dưới 88 %: T2 `shove 1.5 / 0.5`, khe 1.5 m, T2 cao 38 / 44 m, rộng 10 × 8, 9 × 10, lõi `chp 16`, kết hợp (88.6–94.5 %).
 - Theo §5.1, nếu không đạt thì giữ màn là Thường "chuỗi thùng". Hướng cho Lead: (a) giữ như vậy (màn nghỉ có thùng, thứ tự nào cũng thắng; thứ tự đúng cho cú đổ sạch hơn: 100 so với 90.8); (b) đổi bài học L43 sang thẻ khác trong README; (c) bẫy kiểu khác: T1 đổ trước thì đè lên toà xanh hoặc vùi hàng thùng T2 (cần thiết kế lại).
 
+**Trạng thái (30/12 PREP 212):** `2-ART.md` có (Gemini U-237, **PA1** tháp năng lượng BT sáng–thép chì + tháp bồn, thùng `#FF3B30`, bãi vạch vàng, 20/20). Bảng màu web L43 đã khớp PA1 (`#D4DAE0` / `#556270` / `#E5B23A`). `gate0` ĐẠT. Vẫn NEEDS_REVIEW (bẫy thứ tự), chưa JSON.
+
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
@@ -36,7 +38,7 @@ Thùng đỏ (prop `tank` như L25/L28, `dd 1.6`, `dh 2.4`, toạ độ trong kh
 - Một TNT ở bất kỳ thùng nào trên hàng → cả hàng nổ (chạy từ quả gần TNT ra hai đầu) → gãy cả hai trụ x+ → toà ngả +x.
 Không tên thật, không chữ, không logo. Màu (`P.pal`, chỉ trang trí, theo u237 §2): bê tông `#D4DAE0`, khung thép `#556270`, viền ban công / vạch bãi `#E5B23A`, thùng `#FF3B30`. **0 gạch đỏ / cam** quanh thùng.
 
-## 3. Phương án vẽ (Gemini, P2 — chưa làm; u237 §3.4 PA1 đề xuất)
+## 3. Phương án vẽ (Gemini, P2 — **đã chọn PA1** 20/20, `2-ART.md`; gợi ý gốc u237 §3.4)
 Mọi PA: thùng đỏ đọc được ở 393 px qua kính tầng trệt **ở góc mở**, cả hai hàng; T1 phải đọc là "to và nặng", T2 là "thấp, chắc, đứng ngay trên đường đổ của T1". Bãi trống +x phải đọc là chỗ hạ cánh: nền bê tông sơn ô vàng, vài ống nằm thấp (trang trí `kd`, không khối vật lý), không vật gì cao quá 1 m.
 
 ## 4. Bố cục (toạ độ web, Unity lật z)

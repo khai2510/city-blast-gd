@@ -36,7 +36,7 @@ Dải Boss: thắng lần đầu **3–4/10** chơi mù, phần lớn thua là t
 | K nhà xanh | thư viện nhỏ (màu keep có sẵn, khiên vàng) | 6 × 6 m, **9 m** | khối `keep: true`, `keepMax` 5 % mặc định |
 Không tên thật, không chữ, không logo. Hai màn kề: L39 gạch đa sắc thấp → L40 một đại tháp đá–đồng (Gemini §2 ma trận chống lặp).
 
-## 3. Phương án vẽ (Gemini, P2 — chưa làm; gợi ý sẵn ở `u237` §3.1)
+## 3. Phương án vẽ (Gemini, P2 — **đã chọn PA1**, `2-ART.md`; gợi ý gốc `u237` §3.1)
 PA1 cao ốc bệ chuyển tầng travertine `#E4D8C4` + sàn đồng `#7B5D3F` gờ `#C8B08E` + kính rêu `#2D5A68` vây `#D4B57E` (đề xuất) ·
 PA2 tầng chuyển giàn thép (lưu ý trùng ngôn ngữ L38) · PA3 tháp bậc đá xám (lưu ý #13 khó đọc ở 393 px).
 Mọi PA: **sàn chuyển đọc được trong 1 giây** (dày, đua, khác màu), **4 trụ tầng kỹ thuật thấy rõ ở góc mở**, nhà xanh K không bị nhầm với toà mục tiêu
