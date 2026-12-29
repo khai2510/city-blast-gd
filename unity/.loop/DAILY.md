@@ -1201,3 +1201,4 @@
 2026-12-29 05:17 | claude | - | skip | mcp-down (cổng 8080 đóng)
 2026-12-29 16:19 | claude | - | skip | mcp-down (cổng 8080 đóng)
 2026-12-29 16:22 | claude | - | skip | mcp-down (cổng 8080 đóng)
+2026-12-29 16:40 | claude | - | idle | MERGED=1 chỉ notes (PREP 177); refresh force + compile 0 lỗi/0 warning sau 37ed2599 (IAP của Khai), Play ngắn Console sạch, đã thoát Play; không có code mới; MCP cuối lượt ok (CityBlastU duy nhất)
