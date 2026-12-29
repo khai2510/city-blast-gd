@@ -3169,6 +3169,12 @@
   4. Đứng yên 10 s 0 bond vỡ cả 3 màn; khung Plan 1080×1920 trong 0.05–0.95 / 0.10–0.90 (L41 tháp T thấp hơn đỉnh? hs giữ 57 nên không đổi khung).
   5. Chơi mù: L41, L42 là sửa kết cấu → 3 lượt mỗi màn (TESTER 10–3–1); L40 vật lý giống bản đã chơi 3/10 → không chạy lại 10 lượt.
 
+## 2026-12-30 PREP (214): không có việc chuẩn bị — dừng
+- STATE (ws-unity) `commit_awaiting_verdict: 427e9e78` (build U-236 lô L40–L42 sau sửa shove, chờ Gemini chấm) → KHÔNG merge. `ws-unity..wt-claude` rỗng (PREP 210–213 đã gộp hết). `fails.tsv` U-236 = 3.
+- Việc `ready` khác của Claude (U-184/188/197/211/217/218) đều thuộc diện đóng băng M7 (chỉ U-236/U-237 được làm). L44 chưa mở: như PREP 212, chờ lô L40–L42 qua chấm (tránh dồn việc nếu FAIL lần 4).
+- Lượt build: không có gì mới từ PREP này; theo handoff `427e9e78`.
+- Kế: lô PASS → phiếu L44 Arcade Front (L43 vẫn chờ Lead, NEEDS_REVIEW). Lô FAIL → sửa theo report trước, lưu ý U-236 sẽ = 4 (FAIL thêm lần nữa là blocked).
+
 ## 2026-12-30 BUILD 02:3x (MERGED=8): U-236 L40–L42 sửa shove sau FAIL `test-20261230-0122`
 - Bản PREP 213 trên Unity: `41:S` 12/12 OK (gh 10 đạt). `42:S` shove 5 **WRONGSIDE 3/12** (tệ hơn shove 6). `40:S` SLIDE 1/6 (1.99 m) dù vật lý y bản 8/8 → số trượt L40 sát ngưỡng, phải có biên.
 - Quét trên Unity bằng ghi đè `GroupData.shove/reach` trong bộ nhớ (biến thể m6phys, job `42:S:::sh8:re1.1`): 42 sh7 6/6, sh8 6/6 (trượt ≤ 0.57), sh6+re1.1 6/6 (trượt 1.37–1.49, bỏ); 40 sh7 6/6. Quy luật: vòng quay `w ≥ 0.26` thì tháp shoveAll cao 57–64 m đổ chắc (L41 0.26, L40 0.26, L42 0.32).
@@ -3179,3 +3185,10 @@
 - Việc `ready` khác của Claude (U-184/188/197/211/217/218) đều thuộc diện đóng băng M7 (chỉ U-236/U-237 được làm). L44 chưa mở: như PREP 212, chờ lô L40–L42 qua chấm (tránh dồn việc nếu FAIL lần 4).
 - Lượt build: không có gì mới từ PREP này; theo handoff `427e9e78`.
 - Kế: lô PASS → phiếu L44 Arcade Front (L43 vẫn chờ Lead, NEEDS_REVIEW). Lô FAIL → sửa theo report trước, lưu ý U-236 sẽ = 4 (FAIL thêm lần nữa là blocked).
+
+## 2026-12-30 PREP (215): phiếu L44 Arcade Front (U-236), chỉ phiếu
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261230-022609-1292-32669` → `git merge` tag đó (xung đột `notes-claude.md`: giữ cả PREP 214 và BUILD 02:3x). Lô L40–L42 PASS (`test-20261230-0229`). `fc936d6a` (gỡ U-236 của lượt U-240) đã nằm trong lịch sử nhưng L40–L42.json vẫn có ở HEAD (bản sửa sau đã đưa lại) → không cần `git revert`.
+- Việc: `unity/levels-gd/U44/1-GD-SPEC.md` (Thường, L3 phá trước mở sau, #03). T tháp bách hoá Art Deco 62 m 8 × 8 (`g7uPilotis gh 10 pw 2.0`, tường tầng trệt, `shove 7 + shoveAll` như L40) ở (−7, −6.5); A dãy thương xá **hai tầng có tường** 25 × 7 × 15 m (+ mái 3) ở (0.5, 3.5), khe 2.5 m, dài vượt T về +x để che cả mặt x+ của T ở góc 45° (tính ở §4: trụ x+ z− khuất tới h ≈ 10.5 > gh 10). 28 TNT, lời giải ≈ 3 + 4 (2 đợt). Cần `P.awn` (màu mái hiên) cho `g7uMarket` khi dựng web.
+- `gate0 all` 37/38: U44 TRƯỢT chỉ vì chưa có `2-ART.md` + ảnh (Gemini U-237 vẽ theo u237 §3.5 PA1) — như U43 lúc PREP 210.
+- **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
+- Kế (PREP sau): dựng web L44 (`levels.js` U44 + `P.awn`), đo §5.1–5.4 (occ45 0/4 trụ T lộ, đợt 1 dọn A ngả +z, đợt 2 T ≥ 90 %); CHƯA xuất `L44.json` khi L43 còn NEEDS_REVIEW (slot theo thứ tự). Phiếu L45 Glass Keep (Khó) có thể viết song song.
