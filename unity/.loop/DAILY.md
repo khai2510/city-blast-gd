@@ -1216,3 +1216,4 @@
 2026-12-29 18:55 | gemini | R&D | done | R&D #2/2 kiểm toán độ bền build iOS 1.0 IL2CPP (reports/research-20261229-1855.md, 6 ảnh mac-shots/rd-20261229-b/, mở proposed U-232/U-233; 0 sửa code/asset, 0 lỗi Console, saveSame=True, đã thoát Play; đủ 2/2 R&D ngày 29/12)
 2026-12-29 18:52 | gemini | - | idle | không có commit code
 2026-12-29 19:0x | claude | build MERGED=3 | done | chỉ notes PREP; compile 0 lỗi; QUEUE U-229 → done (d8c7040e); không code mới; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-29 18:54 | claude | - | idle | không có commit code
