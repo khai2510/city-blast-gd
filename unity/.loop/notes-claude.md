@@ -3062,3 +3062,19 @@
   6. Chơi mù 10 lượt 3 vai (Nghỉ 8–9/10); `m6gate` exit 0; Console 0 lỗi; ảnh `mac-shots/`, `runs.csv`.
 - Chưa có bản vẽ Gemini (U-237: `2-ART.md` 3 PA U41) — `gate0.py U41` sẽ chưa qua; dựng trước theo luật QUEUE "khi chờ bản vẽ thì dựng web màn kế", art chỉ đổi trang trí.
 - Kế (PREP sau): phiếu L42 Back Court (Thường, #04 + #03, màn duy nhất có cột trần mặt sau).
+
+## 2026-12-29 PREP (206): U-236 sửa L41 `41:S` (`4eadec00`) + L40 dự phòng #01 + #05 + #06 (`175e0643`)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: c5141121` (handoff build U-236, dự kiến FAIL đúng luật: L40 3/10, `41:S`) → KHÔNG merge ws-unity; `git merge cg-good-20261229-215005-1292-32491` (U-237 bản vẽ U40 của Gemini). NEEDS_REVIEW L40 đã có trên ws-unity (dòng 22:2x), wt không sửa NEEDS_REVIEW để tránh xung đột.
+- **L41:** T `shove 3 → 6 + shoveAll` (lỗi L26/L28/L30: shove 3 không shoveAll → thân vỡ vụn tại chỗ). JSON: nhóm T decks 37 (cả thân). Web: đứng yên 0, lời giải 96.5 % một đợt, occ45 4/4. Không đổi khối/bố cục.
+- **L40 (dự phòng, phiếu `U40/1-GD-SPEC.md` §8):** bỏ `xfer`. T (−1, −4) 12×12×64 `pierTnt 4` + `shove 6 shoveAll`; S (−12.5, 2) 6×10×24 `pierTnt 3` = cụm riêng (#06) phía x− của T, cách dải đổ +z 2.5 m; K (12.5, −4) mặt x+ (#05). ftip "Pile bombs on one side." JSON 89 bodies / 157 bonds; `.meta` L40 giữ (cùng tên file).
+  Web: lời giải T z+ 4+4 → 76.9 % → S z+ 4+4 → 99.7 % (16/32); T x+ 4+4 → OOPS (K 67 %); 3+3 / 2+2×2 → 0 %; chỉ S 7.7 %; xoay T x− 4+4 → 91.2 % một đợt (đè S, lối tắt). Bot mù web mới 0/10, thường 10/10, giỏi 10/10 (chỉ so sánh).
+- **Lượt build cần kiểm trong Unity:**
+  1. Compile 0 lỗi (không đổi C#). refresh_unity(force) + restart Play (JSON cache).
+  2. `m6phys 41:S` ≥ 3 lượt: OK(tipped) mọi lượt; L41 lời giải lại 5 lượt (≥ 90 %, đợt 1). Nếu vẫn vỡ vụn: shove 6 → 8 (như L30 T2).
+  3. L40 đứng yên 10 s: 0 bond vỡ. Khung Plan 1080×1920: T 64 m + S (mép x −15.5) + K (mép x 15.5) trong x 0.05–0.95, y 0.10–0.90 — S/K dời ra xa hơn bản cũ, đo kỹ.
+  4. L40 lời giải 10 lượt: T z+ 4+4 đổ +z không quệt S (S còn ≥ 90 %) và K 0 %; đợt 2 S z+ 4+4 → ≥ 85 %. ≥ 9/10 thắng.
+  5. L40 bẫy: T x+ 4+4 → OOPS ≥ 8/10 (K bị thân tháp đè); 3 TNT/trụ T không gãy; `40:S` OK(tipped) (shoveAll); `40:T` (1 TNT trên cao) phải < 85 (lần trước 70 % ở bản #13).
+  6. Chơi mù 10 lượt 3 vai (TESTER.md): Boss 3–4/10. Dễ quá → T `pierTnt` 4 → 5; khó quá → S `pierTnt` 3 → 2. Không bớt bom.
+  7. `m6gate` exit 0, Console 0 lỗi, ảnh `mac-shots/`, `runs.csv`; Map hết L39 → L40 → L41 → "More Soon".
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u40.html 40`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u40.html 40`; probe `/tmp/p40/probe.js <html> 40 /tmp/p40/plans.json` (mất khi khởi động lại).
+- Kế (PREP sau): phiếu L42 Back Court (Thường, #04 + #03, màn duy nhất có cột trần mặt sau).
