@@ -1341,5 +1341,73 @@ const U44 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], other: true, multi: { w1min: 20, w1max: 70 }, occInfo: 'L44: T piers hidden behind the shop row A by design (L3)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44 };
+// U-236 L45 Glass Keep (spec unity/levels-gd/U45; HARD, lesson L7 "steer it clear" + catalog U-99 #05 "a blue building blocks the easy
+// way" + #07 "wide base, break two neighbour columns of one face together"; 30 TNT; nothing new, no layer7). A 64 m silver glass office
+// tower G (g7uPilotis P.curt as L23: 15 x 9 m on 3 x 2 slim concrete columns 10 m, walled ground storey x+ / z+) with a small blue clinic
+// K 3 m off its x+ face (in the +x fall band), a low office row A in front of its x- half (+z band) and a corner block B outside both.
+// Two neighbour z+ columns ([middle] + [x+]) and G lies down +z over A, 3 m clear of K; the x+ pair tips it onto K (OOPS).
+// G:z+ floor 0 = the z+ column row; G:x+ floor 0 = the x+ column row. PREP 218: web only, no L45.json (L43 NEEDS_REVIEW, slots in order).
+const U45w1 = [['tnt', 'G:z+', 0, 1], ['tnt', 'G:z+', 0, 1], ['tnt', 'G:z+', 0, 1], ['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 2]];
+const U45w2 = [['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1]];   // B: skipped when gone
+const U45 = {
+  name: 'Glass Keep', bp: 'U45', slot: 45, tier: 'H', f: 9, kind: 'scene', hero: 'G,A,B', heroId: 'U-U45', teaches: '',
+  target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
+  base: { G: { preset: 'stiff-tip', reach: 1.1, shove: 7, shoveAll: 1, pierTnt: 3 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, concrete and glass, hard, blue building: a 64 m silver glass office tower on a wide row of slim concrete columns, a small blue clinic right beside it, a low office row in front and a corner block; two neighbour front columns and it lies down over the offices, clear of the clinic',
+  parts: [
+    { id: 'G', kind: 'g7uPilotis', x: -4.0, z: -6.0, hx: 7.5, hz: 4.5, gh: 10.0, hs: 61.0, ns: 7, gx: 3, gz: 2, pw: 2.0, curt: 1, crown: 3.0,
+      gwall: { shop: ['x+', 'z+'] }, bg0: 501 },
+    { id: 'A', kind: 'g7uBrickHouse', x: -7.0, z: 5.5, hx: 4.5, hz: 3.0, fh: 5.0, ns: 3, flat: 1, brittle: 1, bg: 506, tw: 0xD9D2C4, pc: 0xEDE8DE, awn: 0x9C8E76 },
+    { id: 'B', kind: 'g7uBrickHouse', x: -14.0, z: 4.0, hx: 2.0, hz: 2.0, fh: 5.5, ns: 4, flat: 1, brittle: 1, bg: 507, tw: 0xC8A27A, pc: 0xEDE8DE, awn: 0x6A5A44 }
+  ],
+  keeps: [{ kind: 'keep6', x: 9.5, z: -7.0, floors: 3, cx: 3, cz: 3, name: 'the clinic', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keep: { name: 'the clinic', sides: [], type: 'hospital', role: 'hospital', full: 1 },
+  charges: { tnt: 30 }, tntStart: 30,
+  tip: '', dud: 'Not yet. Two legs together!',
+  ftip: 'Tip away from the blue house.',
+  sol: U45w1.concat(U45w2), solW: [U45w1, U45w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['G'], wrong: ['G'], other: true, occInfo: 'L45: G z+ [x-] hides behind A and the x+ z- column partly behind the clinic K (by design: the lesson pair z+ middle / x+ and the trap x+ pair show)' }
+};
+// U-236 L46 Night Market (spec unity/levels-gd/U46; REST after the L45 hard, "phá đã tay" as L39 but one arc instead of a 3 x 3 grid;
+// 26 TNT; no lesson, no blue building, no drums, nothing new). Seven slim market houses 20-26 m (g7uBrickHouse, gable roofs, walled shop
+// ground storey: U-211) on a rounded L that wraps an open square, opening toward the camera (web +X+Z): the wide corner house C0 at the
+// far corner, the back arm B1-B3 running +x and the left arm L1-L3 running +z (mirror across x = z), stepping down toward the tips, each
+// arm bowing in 0.2 / 0.6 / 1.4 m (reads as an arc at 45°; physics stays a straight domino: a house only falls along an axis). One TNT on
+// C0's x+ corner pier [0] drops it onto B1, one on L1's z+ corner pier [0] starts the left arm, one more on B2 x+ / L2 z+ [0] restarts
+// each arm halfway (4 / 26 TNT). X:x+ / X:z+ floor 0 = that face's piers.
+// PREP 220 (spec §5 fallback b, NEEDS_REVIEW 9 -> 7 houses): PREP 219's nine houses with 1.0-1.8 m gaps broke the chain after one house
+// (a pushed house crumbled in place: plan 27.7 %; shove 2.5 no help) -> 7 houses, 3.0 m gaps, tips 4 storeys (3 storeys: spread min 81).
+// The middle pier [1] tips C0 the wrong way (-z): the corner pier [0] is the one. 2 TNT (C0 + L1) can clear both arms (wave 1 96 % in
+// the plain run) but the chain often stops one house short (wave-1 spread 20: avg 66, min 49) -> the sample plan restarts each arm at
+// house 2 (wave-1 spread 20: avg 95.9, min 88.7). Web only, no L46.json (L43 NEEDS_REVIEW, slots in order).
+const U46h = (id, x, z, hx, hz, ns, fh, rh, tw, awn, bg, extra) => Object.assign({ id: id, kind: 'g7uBrickHouse', x: x, z: z, hx: hx, hz: hz,
+  fh: fh, ns: ns, rh: rh, gn: 3, brittle: 0, bg: bg, tw: tw, rc: 0x4E5563, rcD: 0x3A3F4A, awn: awn }, extra || {});
+const U46w1 = [['tnt', 'C0:x+', 0, 0], ['tnt', 'L1:z+', 0, 0], ['tnt', 'B2:x+', 0, 0], ['tnt', 'L2:z+', 0, 0]];
+const U46w2 = ['B1', 'B2', 'B3'].map(id => ['tnt', id + ':x+', 0, 0]).concat(['L1', 'L2', 'L3'].map(id => ['tnt', id + ':z+', 0, 0]));   // mop-up (skipped when gone)
+const U46 = {
+  name: 'Night Market', bp: 'U46', slot: 46, tier: 'R', f: 9, kind: 'scene', hero: 'C0,B1,B2,B3,L1,L2,L3', heroId: 'U-U46', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, brick, rest: seven slim market houses with tiled gable roofs on one arc around an open square, a wide corner house at the far corner, both arms stepping down toward you; a TNT at the head and the middle of each arm and both arms fall house onto house',
+  parts: [
+    U46h('C0', -9.2, -9.2, 2.2, 2.2, 4, 5.0, 4.5, 0xB5614A, 0xF5B83D, 461, { awnX: 1 }),
+    U46h('B1', -2.0, -9.0, 2.0, 2.2, 4, 5.50, 4.0, 0xEFE3CE, 0x6E4932, 462),
+    U46h('B2', 5.0, -8.6, 2.0, 2.2, 4, 4.75, 4.0, 0xB5614A, 0xF5B83D, 463),
+    U46h('B3', 12.0, -7.8, 2.0, 2.2, 4, 4.00, 4.0, 0xEFE3CE, 0x6E4932, 464),
+    U46h('L1', -9.0, -2.0, 2.2, 2.0, 4, 5.50, 4.0, 0xEFE3CE, 0x6E4932, 466, { awnX: 1 }),
+    U46h('L2', -8.6, 5.0, 2.2, 2.0, 4, 4.75, 4.0, 0xB5614A, 0xF5B83D, 467, { awnX: 1 }),
+    U46h('L3', -7.8, 12.0, 2.2, 2.0, 4, 4.00, 4.0, 0xEFE3CE, 0x6E4932, 468, { awnX: 1 })
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Make them fall into each other!',
+  ftip: 'Start at the tall corner.',
+  sol: U46w1, solW: [U46w1, U46w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['C0', 'L1', 'B2', 'L2'], other: true, occInfo: 'L46 rest: some piers facing along an arm sit behind the next house at 45° (the solution corner piers show)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };

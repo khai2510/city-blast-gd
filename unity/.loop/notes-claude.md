@@ -3202,3 +3202,29 @@
 - `gate0 U45` TRƯỢT chỉ vì chưa có `2-ART.md` + 3 ảnh (Gemini U-237 theo u237 §3.6 PA1) — như U44 lúc PREP 215.
 - **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
 - Kế (PREP sau): dựng web L45 (`levels.js` U45), đo §5.1–5.9 (occ45 trụ x+ z− phải lộ một phần; cặp bẫy ≥ 5/5 OOPS; rải 1 quả/trụ không đổ). Chưa xuất `L44/L45.json` khi L43 còn NEEDS_REVIEW. Song song: phiếu L46 Night Market (Nghỉ).
+
+## 2026-12-30 PREP (218): dựng web L45 Glass Keep (U-236), chưa JSON
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-032938-1292-19286` (gộp sau commit này). Không merge ws-unity. L43 vẫn NEEDS_REVIEW.
+- Đổi gì (chỉ `unity/tools/levelgen/levels.js`, web): thêm `U45` (slot 45, Khó). So với phiếu: **B dời (8, 10.5) 5×5 → (−14, 4) 4×4** (ở chỗ cũ B che trụ z+ [giữa]/[x+] ở góc mở, occ45 2/6 → 4/6). K giữ `floors 3` (thử `floors 2`: bẫy x+ hết OOPS).
+- Số web (`check.js 45` exit 0, fails []): 147 bodies / 296 bonds; đứng yên 0; far 17.3; lời giải đợt 1 81.8 % → đợt 2 99.9 %; spread 20 TB 95.9 min 90.4; bẫy x+ K hỏng 59 % (OOPS); rải 1 quả/trụ G 0 %; cặp không kề 2.8 %. Số ghi ở phiếu §4b.
+- **KHÔNG xuất `L45.json`** (L43 NEEDS_REVIEW, slot theo thứ tự). Lượt build: không có gì cần compile (JS tool + .md).
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u45.html 45`; check/spread với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; probe `/tmp/p45/probe2.js <html> 45 /tmp/p45/plans6.json` (mất khi khởi động lại). Lưu ý `/tmp/p45/sweep.py` chép `levels.base.js` đè lên `levels.js` khi chạy xong.
+- Khi xuất JSON (sau khi Lead chốt L43): Unity `m6phys 45:S` ×6 (G shove 7 + shoveAll, nhịp x 7.5 m), bẫy x+ ×5 OOPS, khung Plan (B ở x− xa: far 17.3), chơi mù 10 lượt.
+- Kế: phiếu L46 Night Market (Nghỉ).
+
+## 2026-12-30 PREP (219): phiếu L46 Night Market (U-236), chỉ phiếu
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: 438f2676` (handoff U-236 web L45, chỉ JS/.md), `last_good_tag: cg-good-20261230-035236-1292-12904` → `git merge` tag đó (không xung đột). Không merge ws-unity. L43 vẫn NEEDS_REVIEW. QUEUE không ghi (đang có commit chờ chấm).
+- Việc: `unity/levels-gd/U46/1-GD-SPEC.md` (Nghỉ, phá đã tay, 26 TNT). Vòng cung = **chữ L bo tròn** ôm quảng trường, mở về camera: gian góc C0 25 m ở (−9.2, −9.2), cánh sau B1–B4 (dọc +x, 22/20/17/15 m) và cánh trái L1–L4 (dọc +z, đối xứng), gian 4 × 4.4 m mái dốc `g7uBrickHouse gn 3 weak-tip pierTnt 1 shove 1.5`, khe 1.0–1.8 m, cánh cong vào ≤ 0.9 m/gian. Lời giải 2 TNT: C0 trụ x+ góc → cánh B; L1 trụ z+ góc → cánh L. Lý do không cung tròn thật: toà ngã theo trục, cung R 11 m đổi hướng ~30°/gian → dây chuyền đứt sau 2 gian (ghi ở phiếu).
+- Builder cần: `P.awnFace` (mái hiên mặt x+ cho cánh L; mặc định z+ giữ byte L6–L10/L39).
+- `gate0 U46` TRƯỢT chỉ vì chưa có `2-ART.md` + ảnh (Gemini U-237 theo u237 §3.7 PA1) — như U44/U45 lúc viết phiếu.
+- **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
+- Kế (PREP sau): dựng web L46 (`levels.js` U46, chạy `check.js 46` + spread 20 + occ45); rủi ro chính: khe hẹp làm gian **tựa** mà không đổ (sửa theo §5: shove 2.5 → nới khe/7 gian → NEEDS_REVIEW). Chưa xuất `L44–L46.json` khi L43 còn NEEDS_REVIEW. Song song: phiếu L47 Crown Tower (Thường, #11).
+
+## 2026-12-30 PREP (220): sửa FAIL U45 chữ + dựng web L46 Night Market (U-236), chưa JSON
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_verdict: FAIL` (`test-20261230-0359`, Gemini chấm `438f2676`), `last_good_tag: cg-good-20261230-035236-1292-12904` (đã có trong wt). wt không sạch (L46 web dở của PREP 219) → **không merge**. `run/fails.tsv`: **U-236 = 4** — thêm 1 FAIL nữa là blocked, lượt build phải sạch.
+- `64043bbc` (sửa FAIL): `levels.js` U45 `ftip` → "Tip away from the blue house." (6 từ), `dud` → "Not yet. Two legs together!" (5 từ). Rà máy mọi `tip/dud/ftip/hint` L40–L46: tất cả ≤ 6 từ. Phiếu U45 §1/§2/§4 đồng bộ theo báo cáo §4: B 4 × 4 × 22 m, K `floors 3` 10.5 m, tia 45° G:5 chỉ lộ ngọn trụ ~1.1–1.6 m (cần đo ở 393 px khi lên Unity).
+- `c575d94e` (L46 web): 9 gian khe 1.0–1.8 m → dây chuyền đứt sau 1 gian (27.7 %; shove 2.5 không đỡ) → dự phòng (b) phiếu §5: **7 gian, khe 3.0 m, mũi cánh 4 tầng**, **NEEDS_REVIEW 9 → 7 gian** (thẻ README 9–12). Lời giải 4 / 26 ở trụ góc [0] của C0:x+, L1:z+, B2:x+, L2:z+ (2 quả: spread đợt 1 TB 66 min 49 — không dùng). `check.js 46` exit 0, fails []; plan 95.7; spread 20 (đợt 1) TB 95.9 min 88.7; đứng yên 0; far 17.5 / farT 17.2; occ45 4/4 trụ lời giải lộ. C0 24.5 m thấp hơn B1/L1 26 m (C0 cao hơn làm spread tệ đi) — ghi phiếu §4c. `g7u.js` `P.awnX` (mái hiên mặt x+, decor, chỉ U46 dùng).
+- `gate0 all` 39/40: U46 TRƯỢT chỉ vì chưa có `2-ART.md` + ảnh (Gemini U-237, vẽ theo **§4c 7 gian**) — như U44/U45 lúc mới có phiếu. `m6gate` exit 0.
+- **Lượt build cần kiểm trong Unity:** không có gì (JS tool + .md, 0 đổi `unity/CityBlastU/`). Không cần compile.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u46.html 46`; check/spread với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; spread chỉ đợt 1: `/tmp/p46/lg1/spread1.js` (spread.js có tính cả đợt dọn của solW); probe `/tmp/p46/probe.js` (mất khi khởi động lại).
+- Kế: khi Lead chốt L43 → xuất JSON L44/L45/L46 theo thứ tự, Unity `m6phys` từng màn; L46 Unity cần đo kỹ dây chuyền (PhysX khác web, spread web min 88.7 là sát). Song song: phiếu L47 Crown Tower (Thường, #11).
