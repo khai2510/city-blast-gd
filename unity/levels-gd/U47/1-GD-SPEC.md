@@ -1,0 +1,85 @@
+# Màn 47 · Crown Tower · phiếu (U-236 lô L40–L49)
+
+Chặng: **bê tông + kính** (khu 5). Bậc: **Thường (N)** — sau L46 Nghỉ (Night Market), trước L48 Khó (Steel Exchange). Slot: 47.
+Bài học (thẻ README): **L2 quét** — tháp nặng ngã đè cả dãy. Catalog U-99: **#11 đỉnh nặng lệch** (khối đỉnh đua hẫng về một phía kéo tháp ngã về phía đó).
+Không thẻ mới, không cơ chế mới, không toà xanh (L45 vừa dùng), không thùng đỏ. Chỉ `stiff-tip reach / pierTnt / shove`, `weak-tip`, `P.xch` (vương miện đua, L27) đã có. Tầng trệt tháp **có tường** (U-211: đá + sảnh kính giữa các trụ, trụ vẫn đọc rõ là trụ).
+Dải Thường (RULES §2): chơi mù thắng lần đầu **8/10** (D ≈ 20: màn ngay trước Khó L48 ở đỉnh dải Thường). Luật L3+: lời giải 10/10 thắng, TB ≥ 90 %.
+
+**Khác L27 Crown Exchange** (cùng #11; L27 ở khu 3, cách 20 màn — vẫn phải khác rõ để không thấy lặp):
+| | L27 | L47 |
+|---|---|---|
+| Đích đổ | **một** sảnh kính thấp 12 m sát chân tháp (khe 2.5 m), vương miện đua ngay trên sảnh | **ba** nhà trưng bày 25 / 22 / 18 m, đứng **cách tháp 11 m**, xếp **chéo** (mỗi nhà lệch 2.5 m về +z) thấp dần theo hướng đổ |
+| Cảm giác đổ | gập ngắn, đập dọc một mái | **quét dài**: thân tháp đè D1, trượt tiếp lên D2, vương miện rời ra lăn tới D3 |
+| Tháp | 9 × 10 m, `gx 2 gz 3` (trụ x+ cách 3.3 m, một trụ khuất sau sảnh) | **mảnh hơn 7 × 9 m**, `gx 2 gz 2` (4 trụ, nhịp z 9 m ≥ 5): cả hai trụ x+ lộ ở góc mở (không gì đứng trước mặt x+ trong 11 m) |
+| Màu | xám-xanh bê tông, vương miện xám | thân **ngà trắng**, vương miện **đồng-nâu sẫm viền vàng** (u237 §3.8 PA1) |
+
+**Trạng thái (30/12 PREP 221): chỉ phiếu.** Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.8 PA1), chưa dựng web, chưa JSON, chưa Unity. L43 còn NEEDS_REVIEW (chờ Lead), L44–L46 chưa JSON: slot đi theo thứ tự, `L47.json` chỉ xuất sau L43–L46.
+
+## 1. Thẻ màn
+| Mục | Nội dung |
+|---|---|
+| ftip (thua) | **Blast under the heavy top.** (5 từ, chỉ hiện khi thua — không nói trước) |
+| dud | "Not yet. The top pulls one way!" (6 từ; không trùng câu L27) |
+| Cảm giác | "Tháp ngà mảnh 64 m đội một hộp đồng nâu chìa hẳn ra một bên như đang nghiêng người. Phía bên đó, ba nhà trưng bày đá cát đứng chéo nhau, thấp dần ra xa." |
+| Ấn tượng (wow) | 2 trụ phía hộp đồng gãy → tháp ngả nhanh (hộp đồng kéo), thân tháp đè sập D1, trượt tiếp nghiền D2; hộp đồng **rời khỏi thân**, lăn/đập qua D3 ở cuối dãy — một đường quét chéo dài trên màn hình |
+| Lần thử đầu thất bại vì | (a) đánh mặt **z+** (mặt to nhất quay về camera, trống trước mặt) → tháp ngã ra bãi trống, ba nhà còn nguyên ≈ 84 % (thua sát), phải tốn 2 + 2 + 2 cho từng nhà; (b) đánh mặt **x−** (phía nhẹ, phải xoay) → tháp nghiêng rồi bị hộp đồng ghì lại, đứng chênh vênh 40–60 %; (c) rải bom vào ba nhà sáng màu gần camera trước → nhà sập, tháp đứng ≈ 40 % |
+| Bom | **26 TNT** (thẻ README). Lời giải mẫu **6** (3 + 3 ở hai trụ x+), + 2 dọn D3 nếu vương miện chỉ sượt |
+| Mới | không |
+
+TNT dùng khi thắng (6–8 / 26 ≈ 25–30 %) thấp hơn dải RULES 70–80 %: theo luật Khai 18/12 "nhiều bom" + "khó bằng kết cấu, không bớt bom" (như L45 10 / 30); ghi để Lead biết, không bớt bom.
+
+## 2. Kiến trúc
+| Toà | Dáng | Kích thước | Kết cấu (khối) |
+|---|---|---|---|
+| T tháp vương miện | thân bê tông ngà gân ngang mảnh, cửa sổ băng; tầng trệt tường đá + sảnh kính giữa 4 trụ; trên đỉnh **hộp quan sát đồng-nâu đua hẫng 4.5 m về +x**, có công-xon xiên đỡ (U-209: đọc "đầu tháp nặng một bên", không phải nắp úp) | 7 (x) × 9 (z) m, thân 54 m + hộp 10 m = **64 m** | `g7uPilotis P.xch` `hx 3.5 hz 4.5 gh 9 hs 54 ns 6 gx 2 gz 2 pw 2.0 ov 4.5 ch 10 brk 3`, `gwall { shop: ['x+', 'z+'] }`, `stiff-tip reach 1.25 pierTnt 3 shove 3` (L27: `reach 1.25 shove 3 pierTnt 2`; khu 5 trụ chắc hơn) |
+| D1 nhà trưng bày lớn | khối đá cát mái phẳng, ô kính đứng cao, mái đua mỏng | 4 (x) × 5 (z) m, **25 m** | `g7uBrickHouse flat brittle` `fh 5 ns 5`, `weak-tip pierTnt 2` — vai: **đích quét đầu** (tháp chạm trước nhất) |
+| D2 nhà trưng bày vừa | như D1 | 4 × 5 m, **22 m** | `fh 5.5 ns 4`, như D1 — vai: đích quét giữa |
+| D3 nhà trưng bày nhỏ | như D1, mái hiên tầng trệt | 4 × 5 m, **18 m** | `fh 4.5 ns 4`, như D1 — vai: **đích của vương miện** (mép dải đổ): sượt thì 2 TNT dọn |
+Không tên thật, không chữ, không logo. Màu (`P.pal`, chỉ trang trí, chờ `2-ART.md`): thân ngà `#EAE6DE`, hộp đồng-nâu `#5C4638` viền vàng `#D4A34A`, kính quan sát `#2C4759`, nhà trưng bày đá cát `#D7C8B2`. **Không xanh dương đậm** trên T/D (dành cho nhà xanh).
+**Builder (khi dựng web):** `xchCrown` đang lấy màu cứng `K27` (không đọc `P.pal`) → cần cho vương miện đọc `P.pal` (chỉ trang trí, không truyền thì giữ `K27`: `L27.json` khớp byte). Hướng đua chỉ +x (đủ cho L47, không cần xoay).
+
+## 3. Phương án vẽ (Gemini, P2)
+Gợi ý gốc u237 §3.8: **PA1** tháp ngà + hộp quan sát đồng-nâu đua hẫng + cụm nhà trưng bày đá cát chéo (đề xuất). Gemini vẽ thêm 2 PA để chấm (ví dụ: PA2 khách sạn tháp có bể bơi treo đua một phía; PA3 toà báo chí đỉnh đua hai bậc) — **mọi PA giữ hình khối §2** (chỉ đổi vỏ / màu).
+Mọi PA phải đọc được ở 393 px, **ở góc mở**: (1) phần đua **lệch rõ về +x** (bóng dưới phần đua đậm, công-xon xiên thấy được); (2) **2 trụ x+** của T đọc rõ là trụ (đá tầng trệt lùi vào giữa trụ); (3) ba nhà D thấp hẳn, **xếp chéo, thấp dần** ra xa tháp, rõ là "dãy để đè". Mặt x− / z− của T không cần chi tiết riêng.
+
+## 4. Bố cục (toạ độ web, Unity lật z)
+Trục đổ đúng **+x** (phía hộp đồng). Dãy D nằm trọn trong **dải đổ +x** của T (z −7.5 … 1.5), mỗi nhà lệch +2.5 m về z (chéo về phía camera) và thấp dần.
+| Toà | x | z | Mặt bằng | Cao |
+|---|---|---|---|---|
+| T | −10.0 | −3.0 | 7 × 9 (x −13.5 … −6.5, z −7.5 … 1.5); hộp đỉnh tới x −2 | 64 |
+| D1 | 6.5 | −5.0 | 4 × 5 (x 4.5 … 8.5, z −7.5 … −2.5) | 25 |
+| D2 | 12.5 | −2.5 | 4 × 5 (x 10.5 … 14.5, z −5 … 0) | 22 |
+| D3 | 18.0 | −0.5 | 4 × 5 (x 16 … 20, z −3 … 2) | 18 |
+Pad (3.0, −3.0) r 19. Góc xa: T (−13.5, −7.5) 17.1 m; D3 (20, 2) 17.7 (= trần 17.7, sát: nếu `far` > 17.7 thì thu khe D–D 2 → 1.5 m trước, không đổi chiều cao).
+- **Khe T–D1 11 m** (không 2.5 m như L27): để không gì đứng trước mặt x+ ở góc mở (xem dưới) và để cú quét dài. Tháp 64 m ngã +x: D1 25 m ở 11–15 m (chạm ở góc ≈ 66°), D2 22 m ở 17–21 m, D3 18 m ở 22.5–26.5 m — cả ba dưới thân tháp (thân dài 54 m), vương miện rơi ở cuối dải.
+- **D3 lệch mép dải** (z −3 … 2, dải tới 1.5): 90 % mặt bằng trong dải → thân/vương miện **thường** đè D3; khi chỉ sượt thì cần 2 TNT dọn (thua sát nếu quên, §4b ước).
+- **Che ở góc mở +X+Z (45°):** tia từ trụ x+ z− (−6.5, −7.5) theo z = x − 1 ra khỏi dải ở x 2.5 (z 1.5); D1 bắt đầu ở x 4.5 với z ≤ −2.5 < 3.5 → không che ✓. Tia trụ x+ z+ (−6.5, 1.5) theo z = x + 8 → luôn trên mọi D ✓. Trụ z+ x− (−13.5, 1.5): tia z = x + 15, không có gì ✓. Hai trụ x− (−13.5, *) khuất sau thân T (bình thường, mặt x− là phía nhẹ, cần xoay).
+- Mặt z+ của T nhìn ra bãi trống (z 1.5 … 16): ngã +z không chạm gì → bẫy (a) "thua sát" đúng ý.
+Khối lượng ước (chưa đo): T ≈ 60 %, D1 ≈ 15 %, D2 ≈ 13 %, D3 ≈ 12 %. T + D1 + D2 đổ, D3 đứng: ≈ 0.6 × 0.88 + 0.4 × (1 − 18 / 64) ≈ 82 % → thua sát, phải dọn D3. T ngã +z (ba D đứng): ≈ 0.6 + 0.4 × (1 − 25 / 64) ≈ 84 % → thua sát. Chỉ ba D: ≈ 40 %.
+
+## 5. Cần kiểm tra (web trước, Unity sau)
+1. **Đứng yên 10 s:** 0 bond vỡ — vương miện đua 4.5 m trên tháp mảnh 7 m **không tự kéo đổ** (rủi ro chính: trọng tâm hộp đỉnh ở x ≈ −7.75, còn trong đế x ≥ −13.5 … −6.5 ✓, nhưng tháp mảnh hơn L27). Lệch: `ov 4.5 → 4.0`, không đổi khe.
+2. **Cặp đúng:** 3 + 3 TNT ở T:x+ [0] + [1] → T ngã +x, D1 ≥ 90 %, D2 ≥ 80 %, D3 bị chạm (vương miện hoặc thân). Đợt 1 ≥ 85 % ở phần lớn lượt; nếu D3 sót thì 2 TNT đợt 2 → ≥ 90 %.
+3. **Mặt z+ (bẫy a):** 3 + 3 ở T:z+ [0] + [1] → T ngã ra bãi (hoặc xoắn về +x vì vương miện): ghi %; mục tiêu **thua sát 75–85 %**, không ≥ 85 % ở đợt 1. Nếu xoắn về +x và thắng luôn: dời dãy D `z −1` (xa hướng xoắn) rồi đo lại.
+4. **Mặt x− (bẫy b):** 3 + 3 ở T:x− → T không đổ hẳn về −x ≥ 4/5 lượt (đứng / ngả ngược), như L27 bài 3.
+5. **1 quả / trụ** (rải 4): `pierTnt 3` → không trụ nào gãy, T đứng.
+6. **Quét đủ dài:** T ngã +x phải **chạm D3** ở ≥ 7/10 lượt (đây là "quét 3 toà" của thẻ). Không đạt: khe D–D 2 → 1.5 m (kéo dãy về gần tháp), hoặc D3 `z −0.5 → −1` (vào sâu dải). Không tăng `shove` trước (L27/L37: shove lớn làm tháp văng xa, mảnh rơi ngoài pad).
+7. **Vương miện rời:** khối `g7uXcCrown` tách khỏi thân khi chạm đất ở phần lớn lượt (bond vỡ) — chỉ là hình, không chặn nếu không tách.
+8. `occ45` (web + trực giao, D 60/90/130): 2 trụ x+ và 2 trụ z+ của T lộ. Ghi `u42.legs ['T']`, `wrong ['T']`, `occInfo` (hai trụ x− khuất sau thân T).
+9. Spread 20 lượt lời giải (đợt 1 + dọn): TB ≥ 90, min ≥ 85. `check.js 47` exit 0.
+10. `m6gate`: T có tường tầng trệt, toà chính ≥ 60 m, ≤ 450 khối (T ≈ 120–150, mỗi D ≈ 30–45). `m6phys 47:S` OK(tipped) 6/6 (khung U-236 L40/L41: `gh 9` + trụ `pw 2.0`; nếu T chỉ ngồi xuống không lật: `shove 3 → 5` + `shoveAll`).
+
+## 6. Chuỗi wow (lời giải mẫu)
+Đợt 1: 3 TNT chồng ở trụ x+ gần camera, 3 ở trụ x+ còn lại → hai trụ gãy, hộp đồng kéo tháp ngả nhanh về phía dãy, thân tháp đè D1 rồi trượt nghiền D2; hộp đồng văng khỏi đỉnh, lăn/đập qua D3 cuối dãy. (Nếu D3 còn: đợt 2 thêm 2 TNT ở chân D3.) Phố còn lại một vệt đổ chéo dài.
+
+## 7. Tester / cổng (Unity)
+| # | Bài | Ngưỡng |
+|---|---|---|
+| 1 | đứng yên 10 s | 0 bond gãy (vương miện lệch không tự kéo đổ) |
+| 2 | lời giải mẫu 10 lượt P+B | 10/10 thắng, TB ≥ 90 % |
+| 3 | mặt z+ (5 lượt) / mặt x− (5 lượt) | z+: 75–85 %, không thắng đợt 1 ≥ 4/5; x−: T không đổ hẳn ≥ 4/5 |
+| 4 | quét: T chạm D3 | ≥ 7/10 lượt cặp đúng |
+| 5 | chơi mù 10 lượt 3 vai (TESTER.md 10–3–1) | Thường: thắng lần đầu ≈ 8/10; thua là thua sát (bãi trống / quên D3) |
+| 6 | khung Plan Phone 1080×1920 | T 64 m + hộp đồng + D1–D3 trọn trong x 0.05–0.95, y 0.10–0.90 (dãy dài theo x: rủi ro chạm mép x; tràn thì thu khe D–D trước, không hạ tháp) |
+| 7 | `m6gate` / perf | exit 0; ≤ 450 khối; `m6phys 47:S` OK(tipped) 6/6 |
+Lệch dải: dễ quá (mù 10/10, đánh z+ vẫn thắng) → dời dãy D `z −1` hoặc `pierTnt 3 → 4` (cặp = 8), **không bớt bom**; khó quá (mù ≤ 6/10) → khe T–D1 11 → 9 m nếu vẫn không che trụ x+ (đo `occ45`), hoặc D3 vào sâu dải. Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.

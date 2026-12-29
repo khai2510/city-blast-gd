@@ -3228,3 +3228,11 @@
 - **Lượt build cần kiểm trong Unity:** không có gì (JS tool + .md, 0 đổi `unity/CityBlastU/`). Không cần compile.
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u46.html 46`; check/spread với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; spread chỉ đợt 1: `/tmp/p46/lg1/spread1.js` (spread.js có tính cả đợt dọn của solW); probe `/tmp/p46/probe.js` (mất khi khởi động lại).
 - Kế: khi Lead chốt L43 → xuất JSON L44/L45/L46 theo thứ tự, Unity `m6phys` từng màn; L46 Unity cần đo kỹ dây chuyền (PhysX khác web, spread web min 88.7 là sát). Song song: phiếu L47 Crown Tower (Thường, #11).
+
+## 2026-12-30 PREP (221): phiếu L47 Crown Tower (U-236), chỉ phiếu
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: 404e57a1`, `last_verdict: PASS`, `last_good_tag: cg-good-20261230-042612-1292-15583` → `git merge` tag đó (không xung đột). Không merge ws-unity. L43 vẫn NEEDS_REVIEW. QUEUE không ghi (đang có commit chờ chấm). `fails.tsv` U-236 = 4: lượt build phải sạch.
+- Việc: `unity/levels-gd/U47/1-GD-SPEC.md` (Thường, L2 quét, #11). Tháp T 7 × 9 × 64 m (`g7uPilotis P.xch` 2 × 2 trụ `pierTnt 3`, hộp đỉnh đua +x 4.5 m) ở (−10, −3); ba nhà trưng bày D1–D3 25/22/18 m cách tháp **11 m**, xếp chéo (+2.5 m z mỗi nhà) trong dải đổ +x. Khác L27: 3 đích xa thay 1 sảnh sát chân; khe 11 m để cả 2 trụ x+ lộ ở góc mở. Lời giải 6 (+2 dọn D3) / 26. Bẫy: mặt z+ ra bãi trống ≈ 84 % (thua sát), mặt x− bị vương miện ghì.
+- Builder cần (khi dựng web): `xchCrown` đọc `P.pal` (decor, mặc định `K27` giữ byte L27).
+- `gate0 U47` TRƯỢT chỉ vì chưa `2-ART.md` + ảnh (Gemini U-237 theo u237 §3.8 PA1). `m6gate` exit 0.
+- **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
+- Kế (PREP sau): dựng web L47 (`levels.js` U47, `check.js 47`, spread 20, occ45); rủi ro: đứng yên (tháp mảnh + đua 4.5 m), quét chạm D3 ≥ 7/10, `far` sát 17.7. Chưa xuất JSON L44–L47 khi L43 NEEDS_REVIEW. Song song: phiếu L48 Steel Exchange (Khó).
