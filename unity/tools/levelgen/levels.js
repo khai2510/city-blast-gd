@@ -1205,7 +1205,10 @@ const U41w2 = [['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:z+', 0, 
 const U41 = {
   name: 'Harbour Hall', bp: 'U41', slot: 41, tier: 'R', f: 9, kind: 'scene', hero: 'T,H', heroId: 'U-U41', teaches: '',
   target: 0.85, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  // PREP 206 (build 29/12 22:2x: Unity plan 10/10 wave 1 avg 98.7, but m6phys 41:S unstable WRONGSIDE / SLIDE / SLIDE / OK, 37/37 upper
+  // members dead, the tower crumbled in place before it leaned: the L26 / L28 / L30 fault of shove 3 without shoveAll): T shove 3 -> 6 +
+  // shoveAll (Unity only, as L21 / L28 / L30) so the whole shaft goes over with its foot.
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
   pattern: 'ground, concrete, rest: a 60 m brick harbour tower on a walled ground storey at the end of a long low harbour hall with five barrel-vault roof bays; two TNT on each tower column facing the hall and it lies down along the hall, the bays drop one after another',
   parts: [
