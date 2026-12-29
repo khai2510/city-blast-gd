@@ -1206,3 +1206,4 @@
 2026-12-29 16:52 | gemini | - | idle | không có commit code
 2026-12-29 17:10 | claude | U-229 | done | MERGED=2: compile Editor + iOS player scripts 0 lỗi; 15 SKU, Coin Shortage chọn gói bán được, iap.cs OK 372, 15 ảnh nộp Apple 1320×2868 (u229shots.cs); thiếu URL Privacy/Support của Khai; MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-29 17:04 | claude | U-229 | done | loop: [U-229] DAILY + NEEDS_REVIEW (URL Privacy/Support, buildNumber)
+2026-12-29 17:24 | gemini | cg-good-20261229-170520-1292-10684 | pass | chấm PASS (unity/.loop/reports/test-20261229-1710.md)
