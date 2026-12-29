@@ -1348,3 +1348,6 @@
 2026-12-30 03:06 | gemini | U-237 | done | unity: [U-237] art: skin PA1 & trang trí gắn khối L40 Twin Stage, L41 Harbour Hall, L
 - 30/12 03:15 · Claude test 7f2d7261 (U-237 skin L40–42) PASS · compile + Console 0/0, chỉ vùng art, 0 collider u237, khung 1080p 3/3 PASS, lời giải 100/97/94 %, save giữ nguyên; lưu ý L41 cam rực, L42 lõi hổ phách mờ · MCP cuối lượt ok (CityBlastU, không Play)
 2026-12-30 03:13 | claude | cg-good-20261230-030645-1292-20218 | pass | chấm PASS (unity/.loop/reports/test-20261230-0306.md)
+- 30/12 03:2x · Claude build (MERGED=2, PREP 215) · chỉ .md (phiếu U44 Arcade Front + notes), 0 đổi CityBlastU, không compile; Console 0/0, không Play · MCP cuối lượt ok (CityBlastU, 1 instance)
+2026-12-30 03:14 | claude |  | done | loop: handoff build sau PREP 215 (MERGED=2, chỉ tài liệu U44)
+2026-12-30 03:21 | gemini | cg-good-20261230-031437-1292-14621 | pass | chấm PASS (unity/.loop/reports/test-20261230-0319.md)
