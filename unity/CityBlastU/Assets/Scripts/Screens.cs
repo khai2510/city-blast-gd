@@ -1915,9 +1915,9 @@ namespace CityBlast
             }
         }
 
-        // U-229: Khai sends the URLs later; "" = the button is hidden (Settings)
-        public const string PrivacyPolicyUrl = "";
-        public const string SupportUrl = "";
+        // U-229: URLs chốt bởi Khai 29/12; "" = the button is hidden (Settings)
+        public const string PrivacyPolicyUrl = "https://floormen.tech/cityblast/privacy";
+        public const string SupportUrl = "https://floormen.tech/cityblast/support";
 
         public static void ToggleRowLayout(Transform parent, string label, Func<bool> get, Action<bool> set, string iconName = null)
         {
