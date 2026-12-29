@@ -3211,3 +3211,11 @@
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u45.html 45`; check/spread với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; probe `/tmp/p45/probe2.js <html> 45 /tmp/p45/plans6.json` (mất khi khởi động lại). Lưu ý `/tmp/p45/sweep.py` chép `levels.base.js` đè lên `levels.js` khi chạy xong.
 - Khi xuất JSON (sau khi Lead chốt L43): Unity `m6phys 45:S` ×6 (G shove 7 + shoveAll, nhịp x 7.5 m), bẫy x+ ×5 OOPS, khung Plan (B ở x− xa: far 17.3), chơi mù 10 lượt.
 - Kế: phiếu L46 Night Market (Nghỉ).
+
+## 2026-12-30 PREP (219): phiếu L46 Night Market (U-236), chỉ phiếu
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: 438f2676` (handoff U-236 web L45, chỉ JS/.md), `last_good_tag: cg-good-20261230-035236-1292-12904` → `git merge` tag đó (không xung đột). Không merge ws-unity. L43 vẫn NEEDS_REVIEW. QUEUE không ghi (đang có commit chờ chấm).
+- Việc: `unity/levels-gd/U46/1-GD-SPEC.md` (Nghỉ, phá đã tay, 26 TNT). Vòng cung = **chữ L bo tròn** ôm quảng trường, mở về camera: gian góc C0 25 m ở (−9.2, −9.2), cánh sau B1–B4 (dọc +x, 22/20/17/15 m) và cánh trái L1–L4 (dọc +z, đối xứng), gian 4 × 4.4 m mái dốc `g7uBrickHouse gn 3 weak-tip pierTnt 1 shove 1.5`, khe 1.0–1.8 m, cánh cong vào ≤ 0.9 m/gian. Lời giải 2 TNT: C0 trụ x+ góc → cánh B; L1 trụ z+ góc → cánh L. Lý do không cung tròn thật: toà ngã theo trục, cung R 11 m đổi hướng ~30°/gian → dây chuyền đứt sau 2 gian (ghi ở phiếu).
+- Builder cần: `P.awnFace` (mái hiên mặt x+ cho cánh L; mặc định z+ giữ byte L6–L10/L39).
+- `gate0 U46` TRƯỢT chỉ vì chưa có `2-ART.md` + ảnh (Gemini U-237 theo u237 §3.7 PA1) — như U44/U45 lúc viết phiếu.
+- **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
+- Kế (PREP sau): dựng web L46 (`levels.js` U46, chạy `check.js 46` + spread 20 + occ45); rủi ro chính: khe hẹp làm gian **tựa** mà không đổ (sửa theo §5: shove 2.5 → nới khe/7 gian → NEEDS_REVIEW). Chưa xuất `L44–L46.json` khi L43 còn NEEDS_REVIEW. Song song: phiếu L47 Crown Tower (Thường, #11).
