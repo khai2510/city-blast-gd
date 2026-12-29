@@ -1173,6 +1173,10 @@ const U39 = {
 // (S keeps standing at 24 m: mass ~87 % + height term), so the stock must cover both. T shove 6 + shoveAll (Unity only, as L21 / L28 /
 // L30 / L41: the 40:S crumble). Turn the camera and T can go -x onto S (both in one wave, the hidden-face shortcut).
 // T:z+ floor 0 = T's z+ ground piers, x descending ([0] x+, [1] x-). S:z+ floor 0 likewise.
+// PREP 209 (FAIL test-20261229-2314: 40:S WRONGSIDE 2/3, dead 28-29/29, maxTilt 17, lean10 -0.18; blind 2/10, gioi 2 OOPS and gioi 3 WIN on
+// the SAME 7 TNT): T ground storey gh 6 -> 8, piers pw 2.4 -> 2.0 (piers 7 m tall, width / height 0.29). Every tower that passed S with
+// shoveAll has slim piers (L17 0.20, L22 0.28, L26 0.26, L28 0.29, L30 T1 0.25); both that fail have short fat ones (L40 0.48, L41 0.40):
+// the near side lands on its own pier rubble after a short drop and the shaft bursts / kicks back -x. Web: stand 0; plan 76.7 -> 96.6.
 const U40g = (b, f, n) => [0, 1].reduce((a, i) => a.concat(Array(n).fill(['tnt', b + ':' + f, 0, i])), []);
 const U40w1 = U40g('T', 'z+', 4);
 const U40w2 = U40g('S', 'z+', 4);
@@ -1184,7 +1188,7 @@ const U40 = {
   sf: [],
   pattern: 'ground, concrete, boss, blue building: a 64 m concrete office tower on four tough corner piers with a blue library right on its easy side and a conference hall standing apart; pile the bombs on one side to drop the tower clear of the library, and keep enough for the hall',
   parts: [
-    { id: 'T', kind: 'g7uPilotis', x: -1.0, z: -4.0, hx: 6.0, hz: 6.0, gh: 6.0, hs: 64.0, ns: 7, gx: 2, gz: 2, pw: 2.4, gwall: { shop: ['z+', 'x+'] }, bg0: 441 },
+    { id: 'T', kind: 'g7uPilotis', x: -1.0, z: -4.0, hx: 6.0, hz: 6.0, gh: 8.0, hs: 64.0, ns: 7, gx: 2, gz: 2, pw: 2.0, gwall: { shop: ['z+', 'x+'] }, bg0: 441 },
     { id: 'S', kind: 'g7uPilotis', x: -12.5, z: 2.0, hx: 3.0, hz: 5.0, gh: 5.0, hs: 24.0, ns: 3, gx: 2, gz: 2, pw: 1.4, band: 1, gwall: { shop: ['z+'] }, bg0: 446 }
   ],
   keeps: [{ kind: 'keep6', x: 12.5, z: -4.0, floors: 3, cx: 3, cz: 3, name: 'the library', role: 'school', type: 'school', fixType: 'school' }],
@@ -1213,11 +1217,14 @@ const U41 = {
   // PREP 206 (build 29/12 22:2x: Unity plan 10/10 wave 1 avg 98.7, but m6phys 41:S unstable WRONGSIDE / SLIDE / SLIDE / OK, 37/37 upper
   // members dead, the tower crumbled in place before it leaned: the L26 / L28 / L30 fault of shove 3 without shoveAll): T shove 3 -> 6 +
   // shoveAll (Unity only, as L21 / L28 / L30) so the whole shaft goes over with its foot.
+  // PREP 209 (FAIL test-20261229-2314: 41:S SLIDE 2/3 footSlideAt10 1.68-1.71 + WRONGSIDE 1/3, dead 36-37/37, Gemini: the lower third
+  // bursts sideways before 10 deg): gh 6 -> 8 (piers 7 m, width / height 0.40 -> 0.29 as L28 P) and ns 9 -> 7 (core sections 5.7 -> 7.0 m,
+  // fewer joints in the shaft; L22 / L28 / L30 run 8.8-9.4 m). Web: stand 0, plan 95.3 % one wave, occ45 4/4.
   base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
   pattern: 'ground, concrete, rest: a 60 m brick harbour tower on a walled ground storey at the end of a long low harbour hall with five barrel-vault roof bays; two TNT on each tower column facing the hall and it lies down along the hall, the bays drop one after another',
   parts: [
-    { id: 'T', kind: 'g7uPilotis', x: -11.0, z: 0, hx: 4.5, hz: 4.5, gh: 6.0, hs: 57.0, ns: 9, gx: 2, gz: 2, pw: 2.0, band: 1, gwall: { shop: ['x+', 'z+'] },
+    { id: 'T', kind: 'g7uPilotis', x: -11.0, z: 0, hx: 4.5, hz: 4.5, gh: 8.0, hs: 57.0, ns: 7, gx: 2, gz: 2, pw: 2.0, band: 1, gwall: { shop: ['x+', 'z+'] },
       pal: { col: 0xA35A44, colD: 0x7E4434, colT: 0xEFE7D8, body: 0xC9785B, lite: 0xEFE7D8, band: 0x2F4A52, glass: 0x2F4A52, roof: 0x4A8C7D }, bg0: 451 },
     { id: 'H', kind: 'g7uMarket', x: 6.8, z: 0, hx: 9.5, hz: 5.0, fh: 9.0, ns: 1, nx: 5, open: 1, tw: 0xF2ECE0, tp: 0xD8CDB8,
       vault: { th: 1.6, rise: 1.8, col: 0x528E82, colD: 0x3E6F65, rib: 0xD8CDB8 }, bg: 456 }
