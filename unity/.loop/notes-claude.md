@@ -2951,3 +2951,13 @@
   - Inspector/`TextureImporter.GetPlatformTextureSettings("iPhone")` của `Assets/Resources/Charges/tnt.png`: overridden=True, format=ASTC_6x6, max 1024. Nếu Unity ghi lại meta (thêm trường/serializedVersion) thì commit meta đó. Chạy audit pipeline (dòng log `iOS=x/total`) nếu có menu: mong 160/160.
   - Play L1: nhà/khối + lõi TNT vẫn shader `CityBlast/HybridCasualToy` (`baseMat.shader.name`), TNT đặt được, nhìn như cũ.
   - Phần còn lại của U-233 (bundleId/productName/buildNumber/launch screen) Khai ghi do script build supervisor đặt → chỉ ghi số đo vào report, không sửa.
+
+## 2026-12-29 PREP (185): đang chờ chấm U-233, không merge, không có việc mới
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: 9922da4d` (U-233 build, đã kiểm Unity MCP ở `84665e40`) → theo luật KHÔNG gộp ws-unity/tag vào wt. `last_good_tag: cg-good-20261229-191545-1292-28457` (U-232/U-234 Gemini) chưa có trong wt, relay sẽ gộp. 2 commit PREP 184 đã vào ws-unity (`1162a1a4`).
+- Việc Claude ready khác (U-222, U-225, U-184, U-197, U-99b/c…) vẫn cần đo trong Unity hoặc vướng M7 đóng băng tính năng. → Dừng PREP.
+- Lượt build kế: U-233 FAIL thì sửa theo report; PASS thì cập nhật dòng QUEUE U-233 (phần bundleId/buildNumber do script build supervisor). Không có code mới để compile.
+
+## 2026-12-29 PREP (186): U-233 PASS, đã gộp tag, không có việc mới
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-192209-1292-27370` (PASS `9922da4d` U-233) → đã `git merge` tag vào wt (không xung đột; kèm U-232/U-234 Gemini).
+- U-235 (claude) mới ở QUEUE nhưng là proposed — cần Khai (đổi luồng bán/quà) → không làm. Việc ready khác (U-222, U-225, U-184, U-188, U-197, U-200, U-211, U-217/218, U-99b/c) vẫn cần đo trong Unity, chờ việc trước, hoặc vướng M7 đóng băng tính năng. → Dừng PREP.
+- Lượt build kế: cập nhật dòng QUEUE U-233 → "done (PASS `cg-good-20261229-192209-1292-27370`)"; bundleId/productName/buildNumber do script build supervisor. Không có code mới để compile.
