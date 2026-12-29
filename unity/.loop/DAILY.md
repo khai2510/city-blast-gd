@@ -1326,3 +1326,4 @@
 2026-12-30 00:22 | gemini | U-241 | done | MERGED=3 (chỉ notes-gemini.md, 0 .meta); chơi mù đủ 80 lượt (8 màn × 10 lượt 4/3/3) trên 449ab976 (1080×1920, Q=2): L35+Net 0/10 (max 78.0%, 2 OOPS) & L33 0/10 (10/10 sập phẳng nhưng trần 81.7–83.1%) → ghi NEEDS_REVIEW cho Khai kèm hướng sửa nhỏ nhất; L20+Net 10/10 (0 OOPS), L28+Net 8/10 (1 OOPS), L34 10/10, L31 6/10, L36 5/10, L32 2/10; ghi 80 dòng runs.csv + reports/u241-20261230-0020.md + 8 ảnh mac-shots/u241/; 0 đổi code/asset/level; saveSame=True (1483B), Q=5, thoát Play, Console 0/0, m6gate exit 0
 2026-12-30 00:21 | gemini | - | idle | không có commit code
 2026-12-30 00:3x | claude | build c88d7f28 (MERGED 17) | done | chỉ U-240 theo QUEUE tách lượt: gỡ U-236 L40–42 khỏi ws-unity (fc936d6a), cherry-pick lại 0b6c4d46 (ea36b059); compile 0/0, iap OK 372, L13→Next→✕→Home có ảnh u240b, m6gate 0; MCP ok
+2026-12-30 00:26 | claude |  | done | loop: handoff U-240 riêng cho iOS 105 (gỡ U-236 khỏi lượt), ảnh u240b
