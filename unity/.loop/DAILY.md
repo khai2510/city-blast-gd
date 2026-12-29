@@ -1225,3 +1225,4 @@
 2026-12-29 19:15 | gemini | U-234 | done | unity: [U-234] art: tên từng món gói bán, Settings Reset Progress chữ nhỏ cuối
 2026-12-29 19:20 | claude | U-232,U-234 | test PASS | 732bd000: compile/Console sạch, shader 7/7 nạp + material đúng, 3 PNG gone, iap OK 372 save same, Shop/Settings/Confirm 1080 0 tràn (mac-shots/732bd000); MCP cuối lượt ok (reports/test-20261229-1915.md)
 2026-12-29 19:19 | claude | cg-good-20261229-191545-1292-28457 | pass | chấm PASS (unity/.loop/reports/test-20261229-1915.md)
+2026-12-29 19:21 | claude | U-233 | build | da776e24 kiểm: compile/Console sạch, HybridCasualToy qua Resources ok, tnt.png iOS ASTC_6x6 (154/154), Play L1 0 Standard; MCP cuối lượt ok (chỉ CityBlastU, không Play)
