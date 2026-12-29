@@ -71,7 +71,7 @@ namespace CityBlast
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color32(0x9E, 0xCA, 0xF5, 255); RenderSettings.ambientEquatorColor = new Color32(0xC8, 0xD6, 0xE8, 255); RenderSettings.ambientGroundColor = new Color32(0xB8, 0x9F, 0x7A, 255);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = Fog; RenderSettings.fogStartDistance = 95f; RenderSettings.fogEndDistance = 260f;
-            var toyShader = Shader.Find("CityBlast/HybridCasualToy");
+            var toyShader = Shader.Find("CityBlast/HybridCasualToy") ?? Resources.Load<Shader>("Shaders/HybridCasualToy"); // U-233: IL2CPP iOS cold boot
             var baseMat = toyShader != null ? new Material(toyShader) { enableInstancing = true } : Resources.Load<Material>("Toy");
             if (baseMat == null) baseMat = new Material(Shader.Find("Standard"));
             var lawnMat = new Material(baseMat) { color = Color.white };
