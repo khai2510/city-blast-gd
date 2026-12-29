@@ -3255,3 +3255,12 @@
 - `gate0 U48` TRƯỢT chỉ vì chưa `2-ART.md` + ảnh (Gemini U-237 theo u237 §3.9 PA1). `m6gate` exit 0.
 - **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
 - Kế (PREP sau): dựng web L48 (`levels.js` U48, `check.js 48`, spread 20, occ45, các bài §5). Chưa xuất JSON L44–L48 khi L43 NEEDS_REVIEW. Song song: phiếu L49 Spiral Row (Nghỉ).
+
+## 2026-12-30 PREP (224): dựng web L48 Steel Exchange (U-236), chưa JSON
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261230-050102-1292-12921` → `git merge` tag đó (`e41145a4`, không xung đột). Không merge ws-unity. L43 vẫn NEEDS_REVIEW.
+- `2e5139dd`: `levels.js` U48 (slot 48, Khó, 32 TNT, lời giải 12 một đợt: A:x+ ×4 + B:z+ [x+] ×4 + [giữa] ×4); `g7u.js` `g7uBraced` đọc `P.pal` (+ `K.beam` dầm sàn vàng) và `P.chev` (giằng chữ K, gusset lên đỉnh) — decor; không có `P.pal`/`P.chev` thì y như cũ (L38 giữ K38, L38.json không xuất lại). Phiếu U48 §9 ghi số.
+- Số web: check exit 0, fails []; 80 bodies; đứng yên 0; lời giải 100 %; spread 20 TB 99.0 min 89.1; far 18.5 / farT 17.5; occ45 web 7/7. Bài §5 đều đúng phiếu: A ×3 đứng / ×4 ngã +x; B 3+3 đứng, cặp không kề đứng, 1 quả/trụ đứng; bỏ một cụm 29–33 %; 2 đợt 29.4 → 100. **Lệch:** thép A ×14 làm A ngã **−x** (không chạm B, 27.9 %) — như L38 web; đo lại trên Unity.
+- `gate0 U48` TRƯỢT chỉ vì chưa `2-ART.md` + ảnh (Gemini U-237). `gate0 all` 41/42, `m6gate` exit 0.
+- **Lượt build cần kiểm trong Unity:** không có gì (JS tool + .md, 0 đổi `unity/CityBlastU/`). Không cần compile.
+- Khi xuất JSON (sau L43–L47): Unity `m6phys 48:S` ×6 cho B (shove 7 + shoveAll, nhịp x 6.2 m, trụ pw 2.6: xem `w ≥ 0.26`), A pier ×4 / ×3, thép 8/11/14 (hướng ngã), khung Plan (hai tháp 62 + 58 m; tràn y thì `hs 58 → 55` B), chơi mù 10 lượt (dải Khó 3–5/10; đếm thua do bỏ một cụm).
+- Kế: phiếu L49 Spiral Row (Nghỉ).
