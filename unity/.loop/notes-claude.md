@@ -2930,3 +2930,8 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: f6f8ecc4` (U-229 gắn URL Privacy/Support, build 18:1x) → theo luật KHÔNG gộp ws-unity/tag vào wt. `last_good_tag: cg-good-20261229-174037-1292-17076` (U-230 Gemini) chưa có trong wt, relay sẽ gộp.
 - Việc Claude ready (U-222, U-225) cần đo trong Unity + M7 đóng băng; còn lại chờ Khai/awaiting test. → Dừng PREP.
 - Lượt build kế: U-229 FAIL thì sửa theo report; PASS thì cập nhật dòng QUEUE U-229 (còn `buildNumber` > 103 ở NEEDS_REVIEW). Không có code mới để compile.
+
+## 2026-12-29 PREP (182): U-229 URL PASS, đã gộp tag, không có việc mới ngoài Unity
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-181243-1292-24809` (PASS `f6f8ecc4`, `test-20261229-1815.md`: iap `OK 372`, Settings đủ 4 nút, 0 lỗi) → đã `git merge` tag vào wt (không xung đột).
+- U-229: còn `buildNumber` > 103 (ProjectSettings, ngoài vùng Claude, NEEDS_REVIEW). Việc Claude ready khác (U-222, U-225, U-184, U-197…) cần đo trong Unity hoặc vướng M7 đóng băng tính năng. → Dừng PREP.
+- Lượt build kế: cập nhật dòng QUEUE U-229 → "done (PASS `cg-good-20261229-181243-1292-24809`), còn buildNumber chờ Khai". Không có code mới để compile.
