@@ -3127,3 +3127,12 @@
   7. U-240 (`51bbe7f0` + `0b6c4d46`) đã ĐẠT 5/5 ở `test-20261229-2314`: không cần kiểm lại ngoài compile + `bench/iap.cs`. Handoff nói rõ U-240 commit riêng cho cherry-pick iOS 105 (Gemini gợi ý tách lượt). Nếu L40/L41 không kịp đạt: đưa U-240 vào ws-unity trước, tách L4x ra (xem bước 2).
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u40.html 40`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u40.html 40`; `… node unity/tools/export-levels.js /tmp/game-u40.html 40` (thay 41/42).
 - Kế (PREP sau, chỉ khi lô này PASS): phiếu L43 Fuel Yard.
+
+## 2026-12-30 PREP (210): U-236 phiếu L43 Fuel Yard (chỉ phiếu, chưa dựng web / JSON)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: e359df5a` (lượt tách U-240 cho iOS 105, chờ Gemini chấm) → KHÔNG merge. `last_good_tag` cg-good-20261229-224746 đã có trong wt. U-240 awaiting test → việc ready của Claude: U-236.
+- L40/L41 (sửa trụ `077feef3`) + L42 vẫn nằm trong wt, chưa build lại (ws-unity đã gỡ ở `fc936d6a`). **Khi cg-good có `fc936d6a` vào wt: `git revert fc936d6a` để giữ U-236** (QUEUE U-240).
+- **Phiếu `unity/levels-gd/U43/1-GD-SPEC.md`:** Thường, L5 thứ tự + #09. T1 tháp năng lượng 62 m (10 × 10, pierTnt 2.7, shoveAll, 7 thùng một hàng dọc mặt x+ trong kính) → khe 2 m → T2 tháp bồn 36 m (9 × 8, 5 thùng) → bãi trống +x. Đúng: T2 trước rồi T1 (2 TNT). Sai: T1 trước → tựa vào T2, đứng chống (mục tiêu < 75 %). Cơ chế thùng (Sim.cs U-107): hp 16 × dmg 2.6, nổ phụ 200 / r 3.0, trễ 0.12 + 0.11 × hàng → khe mép–mép 0.5 m nổ chắc.
+- gate0 U43: phần phiếu đủ, chỉ thiếu `2-ART.md` + ảnh (Gemini U-237).
+- **Rủi ro chính cần đo khi dựng web:** T1 đẩy đổ luôn T2 (domino) → sai thứ tự vẫn thắng. Đòn bẩy trong phiếu §5.1; không đạt 2 vòng → ghi NEEDS_REVIEW.
+- **Lượt build:** không có gì của L43 để kiểm (không JSON). Ưu tiên vẫn là kế hoạch PREP 209 (L40/L41 `m6phys S`, L42).
+- Kế (PREP sau, chỉ khi lô L40–L42 qua chấm): dựng web L43 (`levels.js` U43, `drums` trên `g7uPilotis` + `gwall`; kiểm `ind` + `gwall` đi chung được), đo bẫy thứ tự trước tiên.
