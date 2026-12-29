@@ -1409,5 +1409,38 @@ const U46 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['C0', 'L1', 'B2', 'L2'], other: true, occInfo: 'L46 rest: some piers facing along an arm sit behind the next house at 45° (the solution corner piers show)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46 };
+// U-236 L47 Crown Tower (spec unity/levels-gd/U47; NORMAL, lesson L2 "the sweep: a heavy tower lies down over a whole row" + catalog
+// U-99 #11 "a heavy top off centre"; 26 TNT; nothing new, no blue building, no drums). A slim 64 m ivory tower T (g7uPilotis P.xch as
+// L27: 7 x 9 m on 2 x 2 concrete columns 9 m, walled ground storey x+ / z+, a solid bronze-brown crown 10 m overhanging 4.5 m on +x on
+// brackets) and three sandstone show houses D1-D3 (25 / 22 / 18 m) 11 m off its x+ face, each 2.5 m further +z and lower, all in the +x
+// fall band: the x+ pair (3 + 3 TNT) lays T over D1 and D2 and the crown rolls on to D3; wave 2 clears D3 when it was only clipped.
+// Spec layout shifted by (-3, +3) so the targets fit the 17.7 m circle round the origin (spec pad (3, -3) = here (0, 0)).
+// T:x+ floor 0 = T's x+ column row, z descending: [0] z+, [1] z-. PREP 222: web only, no L47.json (L43 NEEDS_REVIEW, slots in order).
+const U47w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U47w2 = [['tnt', 'D3:z+', 0, 0], ['tnt', 'D3:z+', 0, 0], ['tnt', 'D3:z+', 0, 1], ['tnt', 'D3:z+', 0, 1]];   // D3 when only clipped: skipped when gone
+const U47d = (id, x, z, fh, ns, bg, extra) => Object.assign({ id: id, kind: 'g7uBrickHouse', x: x, z: z, hx: 2.0, hz: 2.5, fh: fh, ns: ns,
+  flat: 1, brittle: 1, bg: bg, tw: 0xD7C8B2, pc: 0xEDE6D8 }, extra || {});
+const U47 = {
+  name: 'Crown Tower', bp: 'U47', slot: 47, tier: 'N', f: 9, kind: 'scene', hero: 'T,D1,D2,D3', heroId: 'U-U47', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 3 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete and stone, normal: a slim 64 m ivory tower with a heavy bronze top jutting out one side, three sandstone show houses in a slanting row on that side, each lower than the last; blast the legs under the heavy side and it sweeps the whole row',
+  parts: [
+    { id: 'T', kind: 'g7uPilotis', x: -13.0, z: 0.0, hx: 3.5, hz: 4.5, gh: 9.0, hs: 54.0, ns: 6, gx: 2, gz: 2, pw: 2.0, xch: 1, ov: 4.5, ch: 10.0, brk: 3,
+      gwall: { shop: ['x+', 'z+'] }, bg0: 511,
+      pal: { col: 0xDCD6CA, colD: 0x8A8172, colT: 0xE4DED2, body: 0xEAE6DE, lite: 0xF2EFE8, hole: 0x5C4638, glass: 0x4A6470,
+        crown: 0x5C4638, crownD: 0x3E2E24, crownL: 0xD4A34A, slit: 0x2C4759 } },
+    U47d('D1', 3.5, -2.0, 5.0, 5, 516),
+    U47d('D2', 9.3, 0.5, 5.5, 4, 517),
+    U47d('D3', 14.8, 2.5, 4.5, 4, 518, { awn: 0x8A6A4A })
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Not yet. Watch the heavy top!',
+  ftip: 'Blast under the heavy top.',
+  sol: U47w1.concat(U47w2), solW: [U47w1, U47w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L47: the two x- columns of T hide behind its own shaft (by design: the light side, the lesson pair x+ shows)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46, 47: U47 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
