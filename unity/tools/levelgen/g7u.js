@@ -1561,9 +1561,11 @@
   // a blast on a wall still hits the column behind it). Faces in P.gwall.shop (default ["z+"]) are glass shop fronts (a dark pane, mullions,
   // a knee band), the others plain concrete walls with a plinth and a reveal under the deck.
   function groundWall(g, KP, gh, o){
-    var hh = gh - 1.05, shop = (o && o.shop) || ["z+"], P = g.piers, e2 = 0.05;
+    var hh = gh - 1.05, shop = (o && o.shop) || ["z+"], P = g.piers, e2 = 0.05, only = o && o.faces;
     var xs = P.map(function(p){ return p.spawn.x; }), zs = P.map(function(p){ return p.spawn.z; });
+    // U-236 L42 (o.faces): wall only those ground faces (the rest stay bare columns: the one bare back court of L40-49, U-211)
     [["z+", Math.max.apply(null, zs), 1], ["z-", Math.min.apply(null, zs), -1], ["x+", Math.max.apply(null, xs), 1], ["x-", Math.min.apply(null, xs), -1]].forEach(function(f){
+      if(only && only.indexOf(f[0]) < 0) return;
       var ax = f[0].charAt(0) === "z", line = P.filter(function(p){ return Math.abs((ax ? p.spawn.z : p.spawn.x) - f[1]) < 0.01; })
         .sort(function(a, b){ return ax ? a.spawn.x - b.spawn.x : a.spawn.z - b.spawn.z; }), gl = shop.indexOf(f[0]) >= 0;
       for(var i = 0; i + 1 < line.length; i++){ var a = line[i], b = line[i + 1], ha = ax ? a.half[2] : a.half[0];

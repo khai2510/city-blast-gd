@@ -1229,5 +1229,40 @@ const U41 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], other: true, occInfo: 'L41 rest: T x- columns hide behind its x+ row (by design: the x+ pair shows)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41 };
+// U-236 L42 Back Court (spec unity/levels-gd/U42; NORMAL, catalog U-99 #04 "weak side hidden, turn the camera" + #03 "a shield in
+// front"; 26 TNT). A 62 m granite archive tower T (g7uPilotis, 8 x 8 m on 2 x 2 concrete corner columns 9 m high): its two faces the
+// opening view shows (x+, z+) are walled to the ground (P.gwall.faces), its back (x-, z-) stands on the BARE columns (the one bare back
+// court of L40-49, U-211). A low stone gate lodge F stands 3 m in front of its z+ face (the shield). Behind it, round a back court, two
+// sandstone wings W1 / W2 with a 2 m alley between them lined up with T's middle. Two TNT on each z- column and T lies back over both
+// wings; the faces you see at the start drop it on the empty street (x+) or on the lodge (z+): a big part stands.
+// T:z- floor 0 = the z- column row, x ascending: [0] x-, [1] x+. F:z+ floor 0 = the lodge's front row.
+// Web (PREP 208): stand 0 bonds; plan 93.2 % one wave (spread 20: avg 92.5, min 88.5); wrong 2 + 2 x+ 64.8 / z+ 64.1 / x- 66.2 %.
+// Tried: wings at z -11 (T only clipped W1, avg ~77), a 1 m alley (79.0), 8 m wings (77.9), 14 / 13 m wings (82.4), an 8 m wide T (85.9, min 69.8).
+const U42w1 = [['tnt', 'T:z-', 0, 0], ['tnt', 'T:z-', 0, 0], ['tnt', 'T:z-', 0, 1], ['tnt', 'T:z-', 0, 1]];
+const U42w2 = [['tnt', 'F:z+', 0, 0], ['tnt', 'F:z+', 0, 1]];   // F: skipped when gone
+const U42 = {
+  name: 'Back Court', bp: 'U42', slot: 42, tier: 'N', f: 9, kind: 'scene', hero: 'T,W1,W2', heroId: 'U-U42', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2 }, W1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    W2: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, concrete and stone, normal, weak side hidden: a 62 m granite archive tower walled on the faces you see, a stone gate lodge in front; its back stands on bare columns over a back court between two sandstone wings; turn round, two TNT on each back column and it lies back over both wings',
+  parts: [
+    { id: 'T', kind: 'g7uPilotis', x: 0, z: 1.5, hx: 5.0, hz: 4.0, gh: 9.0, hs: 59.0, ns: 8, gx: 2, gz: 2, pw: 2.0, gwall: { shop: [], faces: ['x+', 'z+'] },
+      pal: { col: 0xC2B7A3, colD: 0x6F7378, colT: 0x8D8B86, body: 0x8D8B86, lite: 0xE5D5B8, glass: 0xD99B43 }, bg0: 461 },
+    { id: 'F', kind: 'g7uPilotis', x: 0, z: 11.0, hx: 4.5, hz: 2.0, gh: 4.0, hs: 10.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, gwall: { shop: [] },
+      pal: { col: 0x8D8B86, colD: 0x6F7378, colT: 0x8D8B86, body: 0x8D8B86, lite: 0xC2B7A3 }, bg0: 466 },
+    { id: 'W1', kind: 'g7uPilotis', x: -4.5, z: -10.0, hx: 3.5, hz: 4.5, gh: 5.0, hs: 20.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, gwall: { shop: ['z+'] },
+      pal: { col: 0xC2B7A3, colD: 0x9C8E76, colT: 0xE5D5B8, body: 0xE5D5B8, lite: 0xF2ECE0, band: 0x6A5A44, glass: 0x6A5A44 }, bg0: 471 },
+    { id: 'W2', kind: 'g7uPilotis', x: 4.5, z: -10.0, hx: 3.5, hz: 4.5, gh: 5.0, hs: 18.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, gwall: { shop: ['z+'] },
+      pal: { col: 0xC2B7A3, colD: 0x9C8E76, colT: 0xE5D5B8, body: 0xE5D5B8, lite: 0xF2ECE0, band: 0x6A5A44, glass: 0x6A5A44 }, bg0: 476 }
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Not yet. Turn the view!',
+  ftip: 'The weak side is behind.',
+  sol: U42w1.concat(U42w2), solW: [U42w1, U42w2],
+  pad: { dx: 0, dz: -1, r: 19 },
+  u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L42: the lesson columns are on the hidden z- back (turn the view, by design); the z+ row hides behind the lodge F' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
