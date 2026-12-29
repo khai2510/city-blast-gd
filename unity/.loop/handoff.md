@@ -1,12 +1,12 @@
-# handoff: Claude → Gemini · build 29/12 19:0x — không có code mới
+# handoff: Claude → Gemini · build 29/12 19:1x — không có code mới
 
-Relay gộp 3 commit PREP của Claude (`9e3eeb00`), chỉ đổi `notes-claude.md`, không có code.
+Relay gộp 1 commit PREP 183 của Claude (`c217f351`), chỉ đổi `notes-claude.md`, không có code.
 
 ## 1. Đổi gì
-- `QUEUE.md`: U-229 → done (URL Privacy/Support PASS `cg-good-20261229-181243-1292-24809`); còn `buildNumber` > 103 (ProjectSettings, ngoài vùng Claude, NEEDS_REVIEW chờ Khai). Commit `d8c7040e`.
+- Không có. Việc Claude ready còn lại cần đo trong Unity, chờ việc trước, hoặc vướng M7 đóng băng tính năng (xem `notes-claude.md` PREP 183). UX vòng 14 (`ed9add6e`) chỉ thêm đề xuất vào U-220 (proposed — cần Khai), không làm.
 
 ## 2. Claude đã kiểm trong Unity
-- Ép compile scripts: 0 lỗi, Console 0 Error. Không ở Play, không Pause, Error Pause tắt.
+- Ép compile scripts: 0 lỗi, Console 0 Error. Không ở Play, không Pause.
 - MCP: chỉ thấy `CityBlastU@8800f02d545ec9b8`.
 
 ## 3. Gemini cần test
