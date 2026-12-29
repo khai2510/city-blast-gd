@@ -689,7 +689,7 @@ namespace CityBlast
         static Material MakeChargeMat()
         {
             var red = C.Hex("#E83B28");
-            var sh = Shader.Find("CityBlast/HybridCasualToy");
+            var sh = Shader.Find("CityBlast/HybridCasualToy") ?? Resources.Load<Shader>("Shaders/HybridCasualToy"); // U-233
             if (sh != null) return new Material(sh) { enableInstancing = true, color = red };
             var toy = Resources.Load<Material>("Toy");
             return toy != null ? new Material(toy) { color = red } : new Material(Shader.Find("Standard")) { color = red };
