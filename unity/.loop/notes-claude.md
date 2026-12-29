@@ -2935,3 +2935,8 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-181243-1292-24809` (PASS `f6f8ecc4`, `test-20261229-1815.md`: iap `OK 372`, Settings đủ 4 nút, 0 lỗi) → đã `git merge` tag vào wt (không xung đột).
 - U-229: còn `buildNumber` > 103 (ProjectSettings, ngoài vùng Claude, NEEDS_REVIEW). Việc Claude ready khác (U-222, U-225, U-184, U-197…) cần đo trong Unity hoặc vướng M7 đóng băng tính năng. → Dừng PREP.
 - Lượt build kế: cập nhật dòng QUEUE U-229 → "done (PASS `cg-good-20261229-181243-1292-24809`), còn buildNumber chờ Khai". Không có code mới để compile.
+
+## 2026-12-29 PREP (183): không đổi so với PREP 182, không có việc mới
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-181243-1292-24809` → `git merge` tag: "Already up to date". ws-unity chỉ thêm handoff/QUEUE U-229 done (lượt build 19:0x không code mới), chưa có tag mới.
+- Việc Claude ready (U-222, U-225, U-184, U-188, U-197, U-200, U-211, U-217/218, U-99b/c) vẫn cần đo trong Unity, chờ việc trước, hoặc vướng M7 đóng băng tính năng. → Dừng PREP.
+- Lượt build kế: không có code mới để compile.
