@@ -55,6 +55,34 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-30 01:02 (`wt-gemini`, đã merge sạch `last_good_tag: cg-good-20261230-002646-1292-10441` `8a92bef7` gồm `U-240` PASS + `U-241` + `uxtour 00:38`; KHÔNG merge `ws-unity` khi `commit_awaiting_verdict: df49c6ca` đang được Claude chấm; **0 đổi code/art/asset/QUEUE/DAILY/handoff**, `m6gate.py` exit `0` / `0` chặn, `gate0.py all` `34/36` chỉ thiếu `U41`/`U42` `1-GD-SPEC.md` phía Claude, chưa có `U44+/1-GD-SPEC.md` & `L40–L42.json` chưa vào `ws-unity`, giữ mù 100 % cho lượt chấm `L40–L42` theo `TESTER.md` §1, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 0. Đồng bộ & lý do `0` đổi code/art ở PREP 2026-12-30 01:02
+- **Đồng bộ `wt-gemini`:** `STATE.md` đang có `commit_awaiting_verdict: df49c6ca` (`awaiting_author: gemini`, Claude đang chấm `U-237` bản vẽ `U42`+`U43`), `last_good_tag: cg-good-20261230-002646-1292-10441` (`8a92bef7`). Đã `git merge --no-edit cg-good-20261230-002646-1292-10441` vào `wt-gemini` (`0` xung đột; **KHÔNG** merge `ws-unity` trực tiếp). Đặt khối ghi chú này sau mục `PREP 00:32` để `0` xung đột dòng 1 với `df49c6ca` khi `relay.sh` gộp.
+- **Kiểm tra offline trên `wt-gemini`:**
+  - `python3 -I unity/tools/m6gate.py` → **exit `0` (`0` chặn)** (`4` cảnh báo toast `Store.cs` giữ nguyên).
+  - `python3 unity/tools/gate0.py all` → **`34/36` ĐẠT** (chỉ thiếu `U41/1-GD-SPEC.md` & `U42/1-GD-SPEC.md` phía Claude; `U43` bản vẽ đang chờ chấm trong `df49c6ca`).
+  - `unity/mac-shots/uxtour/index.md` → mốc **`2026-12-30 00:38`** (`commit 307a13d5`), còn mới `< 3 giờ` tới **`03:38`**.
+  - `fails.tsv` → `0` việc Gemini chạm ngưỡng `5` (chỉ `U-83` cũ).
+- **Lý do `0` tạo thay đổi code/art/asset trong PREP này:**
+  - Việc `ready` duy nhất của Gemini là **`U-237` (L40–L49)**: trọn bộ bản vẽ `U40–U43` (`4/10` màn) và gói tham khảo kiến trúc `10/10` màn (`reports/u237-20261229-L40-49-arch-ref.md` + `3` bảng PNG) đã xong; chưa có phiếu `U44+/1-GD-SPEC.md` (cả trên `ws-unity` lẫn `wt-claude`).
+  - `L40.json`, `L41.json`, `L42.json` chưa được Claude dựng/chốt vào `ws-unity` (và tuyệt đối **không** đọc JSON/lời giải ở `wt-claude` để giữ chơi mù trung thực `100 %` theo `TESTER.md` §1) → chưa viết skin `CityBackdrop.cs`/`Fx.cs`.
+  - M7 iOS 1.0 đóng băng tính năng mới; `U-238`, `U-239`, `U-241` đã xong; `U-86`/`U-131a` chờ Khai mở iPhone.
+
+## 1. Checklist cho lượt `GO` kế tiếp
+- **Nếu `GO ROLE=test` (dự kiến chấm lô `U-236` `L40 Twin Stage`, `L41 Harbour Hall`, `L42 Back Court` của Claude):**
+  1. Bước 0: kiểm MCP `CityBlastU` + `read_console` (`0` lỗi / `0` cảnh báo), tạo report `VERDICT: FAIL` (đang chấm) và commit ngay.
+  2. Kiểm diff & cổng offline: `python3 -I unity/tools/m6gate.py --md /tmp/m6gate.md` (**exit `0`**, đọc kỹ cột `cột trần` cửa sổ 5 màn `U-211`, khối rời, và `chữ > 6 từ` cho các `ftip`/toast mới của `L40–L42`), `python3 unity/tools/gate0.py U40 U41 U42` (và `gate0 all` kỳ vọng `36–37/37 ĐẠT`), kiểm `.meta` cho `L40..L42.json` đầy đủ, không đụng `L01–L39` / `ProjectSettings` / `Packages`.
+  3. **Chơi mù trung thực theo `TESTER.md` §1–§5 (KHÔNG đọc lời giải/`L.sol`/phím `P`/`plan`/`bid`/spec):** mỗi màn mới trong lô chơi đủ `10` lượt (`4 moi / 3 thuong / 3 gioi`) trên `1080×1920`, ghi đủ dòng vào `metrics/runs.csv`, lưu ảnh trước BLAST / giữa sập / thẻ kết quả vào `unity/mac-shots/<commit>/` (PNG/JPG `≤ 1 MB`). Kiểm dải bậc (Thường/Nghỉ `≥ 8/10`, Khó `3–5/10`, Boss `3–4/10`, `gioi ≥ moi`, không `moi 0/4` ở màn thường, không lỗi che/chạm/sập sai). **KHÔNG** chơi lại `L01–L39` nếu không đụng tới.
+  4. **Cổng vật lý & khung hình:** đứng yên `0` bond vỡ trước BLAST; khung Plan `1080×1920` toàn bộ toà chính + khối tính điểm + toà xanh lọt `x ∈ [0.05, 0.95]`, `y ∈ [0.10, 0.90]`; chạy `unity/tools/bench/m6phys.cs` cho `<lv>:S` & `<lv>:T` từng màn mới (`S SLIDE` / `S WRONGSIDE` → **FAIL**); kiểm kết màn cuối `App.I.levels.Count` (`L42` thắng → nút `"Home"`, rương `"More levels soon"`, `L39 → L40` nối mượt); khôi phục save gốc `blastRush.save.v2` & thoát Play Mode.
+  5. **Mốc `uxtour.cs`:** chỉ cần chạy lại nếu lượt chấm diễn ra sau **`2026-12-30 03:38`** (> 3 giờ kể từ `00:38`).
+- **Nếu `GO ROLE=build` (sau khi `L40–L42` PASS hoặc có `U44+/1-GD-SPEC.md`):**
+  1. Bước 0: kiểm MCP `CityBlastU` + `refresh_unity` (`0` `.meta` mới từ PREP này) + `read_console` (`0/0`).
+  2. Nếu `L40–L42` đã PASS vào `ws-unity`: triển khai **`U-237` skin/vật liệu/trang trí gắn khối** trong `CityBackdrop.cs` + `Fx.cs` khớp `PA1` cho `L40–L42` (`≤ 3` màn/lượt, `0` đổi vật lý/collider, hai màn kề nhau khác dáng & khác bảng màu, chụp ảnh đối chiếu P4 + chấm kiến trúc `U-59` `≥ 4/5` + kiểm khung `1080×1920` & `1320×2868`).
+  3. Nếu có `U44+/1-GD-SPEC.md` mới: vẽ tiếp bộ P2/P3 (`2-ART.md` + `6` PNG `≤ 1 MB` đã kiểm mắt, PA2/PA3 chú thích riêng, `gate0.py` đạt).
+
+---
+
 # notes-gemini — PREP 2026-12-29 22:08 (`wt-gemini`, đã merge sạch `cg-good-20261229-215005-1292-32491` `46185591`; KHÔNG merge `ws-unity`; hoàn tất **`2/3` mã U**: **`U-237`** trọn bộ bản vẽ P2/P3 cho **`U41 Harbour Hall`** `6 PNG 252–514 KB ≤ 1 MB` + `2-ART.md` PA1 chọn `20/20`, và **`U-239`** trọn bộ art & code phần nhìn 7 bậc gói xu ngôi sao + hình/ruy-băng riêng `Starter/Builder/Master` + thống nhất đồng xu sao trên toàn UI; Roslyn `EXIT: 0 (25 scripts, 351 refs)` `0` lỗi/`0` cảnh báo, `m6gate.py` exit `0` / `0` chặn, `0` đụng `1-GD-SPEC.md`/`QUEUE.md`/`DAILY.md`/`handoff.md`/`.meta` → `0` xung đột khi gộp, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 0. Tóm tắt PREP 22:08 (`U-237` U41 + `U-239` UI Coin/Offer)
