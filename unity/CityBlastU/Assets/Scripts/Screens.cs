@@ -2454,7 +2454,7 @@ namespace CityBlast
             else if (Store.Waiting)   // U-240(4): the store has no prices yet: one line, not an empty Shop (redrawn when it answers)
             {
                 ShopSectionHeader(content, "Coin Packs");
-                var wait = UI.Txt("storeWait", content, Store.WaitLine, 14, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.0f);
+                var wait = UI.Txt("storeWait", content, Store.WaitLine, 15, C.Ink, true, TextAnchor.MiddleCenter);   // no outline: it squeezed the spaces at 14 px
                 wait.font = UI.bodyBold; wait.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
             }
 
