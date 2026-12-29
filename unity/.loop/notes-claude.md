@@ -3180,3 +3180,10 @@
 - Quét trên Unity bằng ghi đè `GroupData.shove/reach` trong bộ nhớ (biến thể m6phys, job `42:S:::sh8:re1.1`): 42 sh7 6/6, sh8 6/6 (trượt ≤ 0.57), sh6+re1.1 6/6 (trượt 1.37–1.49, bỏ); 40 sh7 6/6. Quy luật: vòng quay `w ≥ 0.26` thì tháp shoveAll cao 57–64 m đổ chắc (L41 0.26, L40 0.26, L42 0.32).
 - Chốt `a3a53fcf`: L40 T shove 7, L42 T shove 8 (levels.js + export, chỉ `groups[T].shove` đổi). Xác nhận sau export: 42:S 6/6, 40:S 6/6, 41:S 3/3.
 - PREP sau: nếu lô PASS và Lead chưa trả lời L43 → phiếu L44 Arcade Front (như PREP 211). Nếu FAIL ở m6phys lần nữa (fails U-236 sẽ = 4): tăng biên tiếp (L40 shove 8) thay vì đổi gh.
+
+## 2026-12-30 PREP (215): phiếu L44 Arcade Front (U-236), chỉ phiếu
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261230-022609-1292-32669` → `git merge` tag đó (xung đột `notes-claude.md`: giữ cả PREP 214 và BUILD 02:3x). Lô L40–L42 PASS (`test-20261230-0229`). `fc936d6a` (gỡ U-236 của lượt U-240) đã nằm trong lịch sử nhưng L40–L42.json vẫn có ở HEAD (bản sửa sau đã đưa lại) → không cần `git revert`.
+- Việc: `unity/levels-gd/U44/1-GD-SPEC.md` (Thường, L3 phá trước mở sau, #03). T tháp bách hoá Art Deco 62 m 8 × 8 (`g7uPilotis gh 10 pw 2.0`, tường tầng trệt, `shove 7 + shoveAll` như L40) ở (−7, −6.5); A dãy thương xá **hai tầng có tường** 25 × 7 × 15 m (+ mái 3) ở (0.5, 3.5), khe 2.5 m, dài vượt T về +x để che cả mặt x+ của T ở góc 45° (tính ở §4: trụ x+ z− khuất tới h ≈ 10.5 > gh 10). 28 TNT, lời giải ≈ 3 + 4 (2 đợt). Cần `P.awn` (màu mái hiên) cho `g7uMarket` khi dựng web.
+- `gate0 all` 37/38: U44 TRƯỢT chỉ vì chưa có `2-ART.md` + ảnh (Gemini U-237 vẽ theo u237 §3.5 PA1) — như U43 lúc PREP 210.
+- **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
+- Kế (PREP sau): dựng web L44 (`levels.js` U44 + `P.awn`), đo §5.1–5.4 (occ45 0/4 trụ T lộ, đợt 1 dọn A ngả +z, đợt 2 T ≥ 90 %); CHƯA xuất `L44.json` khi L43 còn NEEDS_REVIEW (slot theo thứ tự). Phiếu L45 Glass Keep (Khó) có thể viết song song.
