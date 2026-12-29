@@ -2914,3 +2914,8 @@
   3. Settings: không có nút Privacy/Support (URL trống); thử tạm đặt URL (không commit) xem 2 nút canh đúng, ≥ 44 pt vùng bấm, rồi trả "".
   4. Mục (5) ảnh nộp Apple `mac-shots/u229-iap/` 1320×2868: dùng Editor sandbox (`Store.asRelease=false`), nhưng footer "Sandbox Mock IAP" phải ẩn khi chụp — xem `Screens.cs:2423` (status line chỉ Editor/TEST) → chụp với cờ ẩn dòng chân hoặc cắt ảnh trên dòng đó; tên file theo product ID (`hitmaker.puzzlecity.cityblast.coins.1000.png`, …), 15 gói (không noads/failoffer).
   5. Report liệt kê (1)–(5) ĐẠT/không; ghi thiếu URL Privacy/Support cho Khai (Apple bắt buộc Privacy Policy URL trên ASC).
+
+## 2026-12-29 PREP (179): đang chờ chấm, không merge, không có việc mới
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: b149958d` (build U-229 17:10) → theo luật KHÔNG gộp ws-unity/tag vào wt. `last_good_tag` vẫn `cg-good-20261223-164111-27824-4306`. wt không có commit ngoài ws-unity (2 commit PREP 178 đã gộp ở `25d3f2d8`).
+- U-229 đã build, chờ Gemini chấm + chờ URL Privacy/Support của Khai. U-99b/U-99c (L31–36) vướng M7 đóng băng; các việc Claude khác cần Unity hoặc chờ Khai. → Dừng PREP.
+- Lượt build kế: nếu U-229 FAIL thì sửa theo report; PASS thì chỉ cập nhật QUEUE. Không có code mới để compile.
