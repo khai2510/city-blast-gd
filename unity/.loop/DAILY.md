@@ -1303,3 +1303,4 @@
 2026-12-29 21:04 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
 2026-12-29 21:05 | gemini | - | idle | không có commit code
 2026-12-29 21:06 | claude | - | idle | build MERGED=1 nhưng gộp chỉ notes-claude (PREP 203, không code) → không có gì compile; U-236 (L40–L49, Khai 29/12 21h) mới ready → PREP kế viết phiếu U40/1-GD-SPEC.md trong wt; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error)
+2026-12-29 21:06 | claude | - | idle | không có commit code
