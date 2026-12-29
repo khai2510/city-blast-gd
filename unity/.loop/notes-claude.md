@@ -3202,3 +3202,12 @@
 - `gate0 U45` TRƯỢT chỉ vì chưa có `2-ART.md` + 3 ảnh (Gemini U-237 theo u237 §3.6 PA1) — như U44 lúc PREP 215.
 - **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
 - Kế (PREP sau): dựng web L45 (`levels.js` U45), đo §5.1–5.9 (occ45 trụ x+ z− phải lộ một phần; cặp bẫy ≥ 5/5 OOPS; rải 1 quả/trụ không đổ). Chưa xuất `L44/L45.json` khi L43 còn NEEDS_REVIEW. Song song: phiếu L46 Night Market (Nghỉ).
+
+## 2026-12-30 PREP (218): dựng web L45 Glass Keep (U-236), chưa JSON
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-032938-1292-19286` (gộp sau commit này). Không merge ws-unity. L43 vẫn NEEDS_REVIEW.
+- Đổi gì (chỉ `unity/tools/levelgen/levels.js`, web): thêm `U45` (slot 45, Khó). So với phiếu: **B dời (8, 10.5) 5×5 → (−14, 4) 4×4** (ở chỗ cũ B che trụ z+ [giữa]/[x+] ở góc mở, occ45 2/6 → 4/6). K giữ `floors 3` (thử `floors 2`: bẫy x+ hết OOPS).
+- Số web (`check.js 45` exit 0, fails []): 147 bodies / 296 bonds; đứng yên 0; far 17.3; lời giải đợt 1 81.8 % → đợt 2 99.9 %; spread 20 TB 95.9 min 90.4; bẫy x+ K hỏng 59 % (OOPS); rải 1 quả/trụ G 0 %; cặp không kề 2.8 %. Số ghi ở phiếu §4b.
+- **KHÔNG xuất `L45.json`** (L43 NEEDS_REVIEW, slot theo thứ tự). Lượt build: không có gì cần compile (JS tool + .md).
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u45.html 45`; check/spread với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; probe `/tmp/p45/probe2.js <html> 45 /tmp/p45/plans6.json` (mất khi khởi động lại). Lưu ý `/tmp/p45/sweep.py` chép `levels.base.js` đè lên `levels.js` khi chạy xong.
+- Khi xuất JSON (sau khi Lead chốt L43): Unity `m6phys 45:S` ×6 (G shove 7 + shoveAll, nhịp x 7.5 m), bẫy x+ ×5 OOPS, khung Plan (B ở x− xa: far 17.3), chơi mù 10 lượt.
+- Kế: phiếu L46 Night Market (Nghỉ).

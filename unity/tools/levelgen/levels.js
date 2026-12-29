@@ -1341,5 +1341,35 @@ const U44 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], other: true, multi: { w1min: 20, w1max: 70 }, occInfo: 'L44: T piers hidden behind the shop row A by design (L3)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44 };
+// U-236 L45 Glass Keep (spec unity/levels-gd/U45; HARD, lesson L7 "steer it clear" + catalog U-99 #05 "a blue building blocks the easy
+// way" + #07 "wide base, break two neighbour columns of one face together"; 30 TNT; nothing new, no layer7). A 64 m silver glass office
+// tower G (g7uPilotis P.curt as L23: 15 x 9 m on 3 x 2 slim concrete columns 10 m, walled ground storey x+ / z+) with a small blue clinic
+// K 3 m off its x+ face (in the +x fall band), a low office row A in front of its x- half (+z band) and a corner block B outside both.
+// Two neighbour z+ columns ([middle] + [x+]) and G lies down +z over A, 3 m clear of K; the x+ pair tips it onto K (OOPS).
+// G:z+ floor 0 = the z+ column row; G:x+ floor 0 = the x+ column row. PREP 218: web only, no L45.json (L43 NEEDS_REVIEW, slots in order).
+const U45w1 = [['tnt', 'G:z+', 0, 1], ['tnt', 'G:z+', 0, 1], ['tnt', 'G:z+', 0, 1], ['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 2], ['tnt', 'G:z+', 0, 2]];
+const U45w2 = [['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 0], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1]];   // B: skipped when gone
+const U45 = {
+  name: 'Glass Keep', bp: 'U45', slot: 45, tier: 'H', f: 9, kind: 'scene', hero: 'G,A,B', heroId: 'U-U45', teaches: '',
+  target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
+  base: { G: { preset: 'stiff-tip', reach: 1.1, shove: 7, shoveAll: 1, pierTnt: 3 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    B: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, concrete and glass, hard, blue building: a 64 m silver glass office tower on a wide row of slim concrete columns, a small blue clinic right beside it, a low office row in front and a corner block; two neighbour front columns and it lies down over the offices, clear of the clinic',
+  parts: [
+    { id: 'G', kind: 'g7uPilotis', x: -4.0, z: -6.0, hx: 7.5, hz: 4.5, gh: 10.0, hs: 61.0, ns: 7, gx: 3, gz: 2, pw: 2.0, curt: 1, crown: 3.0,
+      gwall: { shop: ['x+', 'z+'] }, bg0: 501 },
+    { id: 'A', kind: 'g7uBrickHouse', x: -7.0, z: 5.5, hx: 4.5, hz: 3.0, fh: 5.0, ns: 3, flat: 1, brittle: 1, bg: 506, tw: 0xD9D2C4, pc: 0xEDE8DE, awn: 0x9C8E76 },
+    { id: 'B', kind: 'g7uBrickHouse', x: -14.0, z: 4.0, hx: 2.0, hz: 2.0, fh: 5.5, ns: 4, flat: 1, brittle: 1, bg: 507, tw: 0xC8A27A, pc: 0xEDE8DE, awn: 0x6A5A44 }
+  ],
+  keeps: [{ kind: 'keep6', x: 9.5, z: -7.0, floors: 3, cx: 3, cz: 3, name: 'the clinic', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
+  keep: { name: 'the clinic', sides: [], type: 'hospital', role: 'hospital', full: 1 },
+  charges: { tnt: 30 }, tntStart: 30,
+  tip: '', dud: 'Not yet. Two legs side by side!',
+  ftip: 'Tip it away from the blue house.',
+  sol: U45w1.concat(U45w2), solW: [U45w1, U45w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['G'], wrong: ['G'], other: true, occInfo: 'L45: G z+ [x-] hides behind A and the x+ z- column partly behind the clinic K (by design: the lesson pair z+ middle / x+ and the trap x+ pair show)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };

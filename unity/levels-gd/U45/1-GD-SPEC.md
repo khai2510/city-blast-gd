@@ -37,18 +37,21 @@ Mọi PA phải đọc được ở 393 px, **ở góc mở**: (1) **6 trụ t�
 Ghi phối hợp (u237 §3.6): key vật liệu vỏ kính riêng để `Fx` bật mảnh kính lúc tháp ngả (đợt 1), lõi bê tông lộ ra khi gãy. Chỉ trang trí, không đổi khối vật lý.
 
 ## 4. Bố cục (toạ độ web, Unity lật z)
-Hai trục: G ngã **+z** (đúng) lên A; **+x** (sai) lên K. B ở góc +x +z, ngoài cả hai dải đổ.
+Hai trục: G ngã **+z** (đúng) lên A; **+x** (sai) lên K. B ở góc −x (sau A về phía x−), ngoài cả hai dải đổ (PREP 218: dời từ (8, 10.5), ở đó B che trụ z+ [giữa] / [x+] ở góc mở).
 | Toà | x | z | Mặt bằng | Cao |
 |---|---|---|---|---|
 | G | −4.0 | −6.0 | 15 × 9 (x −11.5 … 3.5, z −10.5 … −1.5) | 64 |
 | A | −7.0 | 5.5 | 9 × 6 (x −11.5 … −2.5, z 2.5 … 8.5) | 15 |
-| B | 8.0 | 10.5 | 5 × 5 (x 5.5 … 10.5, z 8 … 13) | 15 |
+| B | −14.0 | 4.0 | 4 × 4 (x −16 … −12, z 2 … 6) | 22 (fh 5.5 × 4) |
 | K (keep) | 9.5 | −7.0 | 6 × 6 (x 6.5 … 12.5, z −10 … −4) | 6 |
-Pad (0, 0) r 19. Góc xa: G (−11.5, −10.5) 15.6 m; A (−11.5, 8.5) 14.3; B (10.5, 13) 16.7; K (12.5, −10) 16.0 (≤ 17.7).
+Pad (0, 0) r 19. Góc xa: G (−11.5, −10.5) 15.6 m; A (−11.5, 8.5) 14.3; B (−16, 6) 17.1; K (12.5, −10) 16.0 (≤ 17.7).
 - **Dải đổ +x** của G: z −10.5 … −1.5 → chứa trọn K (z −10 … −4), khe G–K 3 m → ngã +x là OOPS chắc.
-- **Dải đổ +z** của G: x −11.5 … 3.5 → K (x ≥ 6.5) nằm ngoài **3 m** ("sượt qua nhà xanh"); A nằm trọn trong dải (khe G–A 4 m); B (x ≥ 5.5) ngoài dải 2 m.
+- **Dải đổ +z** của G: x −11.5 … 3.5 → K (x ≥ 6.5) nằm ngoài **3 m** ("sượt qua nhà xanh"); A nằm trọn trong dải (khe G–A 4 m); B (x ≤ −12) ngoài dải 0.5 m (web: G ngã +z không chạm B, B 0 % sau đợt 1).
 - **Che ở góc mở +X+Z (pitch 0.36):** tia từ trụ x+ z+ (3.5, −1.5) đi theo z = x − 5 → qua B ở x 10.5 tại z 5.5 < 8: không chạm B ✓; trụ z+ giữa (−4, −1.5): tia z = x + 2.5 đi về +x, xa A ✓. Trụ z+ x− (−11.5, −1.5) khuất sau A (chấp nhận, như L23: cặp bài học là giữa + góc x+). Trụ x+ z− (3.5, −10.5): tia z = x − 14 vào K ở x 6.5 (cao ≈ 1.6 m) → K 6 m che chân trụ tới ≈ 4.4 m, **phần trên trụ (4.4 → 10 m) vẫn thấy và chạm được** — cố ý: bẫy phải với tới được ở góc mở. Nếu `occ45` báo trụ này khuất hẳn: hạ K → `floors 1` không được (K phải đọc rõ) → dời K `x +1` (khe 4 m) và đo lại OOPS hướng sai.
 Khối lượng ước (chưa đo): G ≈ 62 %, A ≈ 24 %, B ≈ 14 %. G + A đổ, B đứng: ≈ 0.6 × 0.86 + 0.4 × (1 − 15 / 64) ≈ 82 % → **thua sát, phải hạ B**. Chỉ A + B: ≈ 25 %.
+
+## 4b. Số web (PREP 218, `check.js 45` exit 0, fails [])
+147 bodies / 296 bonds; đứng yên 0 (drift 0.003); far 17.3 (≤ 17.7). Lời giải 2 đợt: đợt 1 81.8 % (thua sát nếu quên B ✓), đợt 2 99.9 %; spread 20 TB 95.9 min 90.4. Cặp z+ [x−]+[giữa] + B: 97.8 %. Bẫy x+ [z−]+[z+]: K hỏng 59 % → collateral (OOPS) ✓. Rải 1 quả × 5 trụ: G 0 % ✓. Cặp không kề z+ [x−]+[x+]: G 5 %, 2.8 % ✓. occ45 web 4/6 lộ: khuất G:2 (z+ [x−] sau A, chấp nhận) và G:5 (sau K, một phần — `occInfo` info). Thử K `floors 2`: bẫy hết OOPS (K hỏng 3 %) → giữ `floors 3`.
 
 ## 5. Cần kiểm tra (web trước, Unity sau)
 1. **Đứng yên 10 s:** 0 bond vỡ (G 6 trụ mảnh `pw 2.0`, `gh 10`).
