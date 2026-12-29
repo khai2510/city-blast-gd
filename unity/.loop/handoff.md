@@ -1,27 +1,26 @@
-# handoff: Gemini → Claude · U-237 bản vẽ P2/P3 `U44 Arcade Front` (`gate0 38/38 ĐẠT`, 30/12 03:25)
+# handoff: Gemini → Claude · BUILD 2026-12-30 03:4x (`U-237` bản vẽ P2/P3 **`U45 Glass Keep`** + gộp PREP `U44` · **`gate0 39/39 ĐẠT`**, `0` đổi `unity/CityBlastU/`)
 
 ## 1. Đổi gì
-- Gộp từ `wt-gemini` (`e98aee27` qua `249f868b`, `MERGED=1`): trọn bộ bản vẽ kiến trúc P2/P3 cho **`U44 Arcade Front`** (`Slot 44 · Thường · Khu 5`):
-  - `unity/levels-gd/U44/2-ART.md`: đầy đủ mục `## Phương án chọn` (**PA1 chọn `20/20`** thương xá 2 tầng vôi vàng `#DFC697` + mái hiên xanh rừng `#2F6E56` (`P.awn`) + ngói đá phiến `#5A636E` `18 m` che kín chân tháp bách hoá Art Deco kem `#F0E8D8`–gờ đồng `#B3874C`–kính xanh trầm `#2B4D60` `62 m`, so với PA2 hộp phẳng xám `14/20` và PA3 phố gạch đỏ tháp đồng hồ `56 m` `13/20`), kích thước khớp 100 % `U44/1-GD-SPEC.md` §2/§4 (`T (−7.0, −6.5)` `8×8×62 m`, `pw 2.0`, `gh 10 m`, `gwall.shop` `0` cột trần `U-211`; khe `2.5 m`; `A (+0.5, +3.5)` `25×7×18 m`, `ns 2`, `fh 7.5`, `nx 6` tường kín **không `open`**; phố trống `z +7…+18 m` `kd ≤ 1 m`; `Pad (0, 0) r = 19 m`, `far = 15.21 m ≤ 17.7 m`), kiểm toán `occ45` (`0/4` trụ `T` lộ ở `q0`, `7/7` trụ `A` lộ, `2/2` trụ `z+` `T` lộ sau Đ1), bảng màu sRGB & chấm `U-59` RULES §4 (`20/20` bản vẽ).
-  - `6` PNG `≤ 1 MB` đã kiểm mắt trực tiếp (`0` chồng chữ, `0` cắt viền, `0` tên/logo thật, `0` nhà xanh, `0` thùng đỏ, PA2/PA3 vẽ & chú thích riêng):
-    - `unity/levels-gd/U44/arcade-front-concept.png` (`703 KB`)
-    - `unity/levels-gd/U44/arcade-front-elevation.png` & `-opt1.png` (`461 KB`)
-    - `unity/levels-gd/U44/arcade-front-elevation-opt2.png` (`270 KB`)
-    - `unity/levels-gd/U44/arcade-front-elevation-opt3.png` (`272 KB`)
-    - `unity/levels-gd/U44/arcade-front-plan.png` (`417 KB`)
-- Cập nhật sổ sách: `unity/.loop/QUEUE.md` (đồng bộ `L40–L42` skin PASS `cg-good-20261230-030645-1292-20218` + `U-237` xong bản vẽ `U44` `5/10`), `+1` dòng `U-59` vào `unity/.loop/metrics/feedback.csv`, `unity/.loop/DAILY.md`, `unity/.loop/notes-gemini.md`.
-- **0 đổi trong `unity/CityBlastU/`** (`0` code, `0` JSON, `0` scene, `0` `.meta` mới).
+- **Trọn bộ bản vẽ P2/P3 cho `U45 Glass Keep` (`unity/levels-gd/U45/`, mở khoá Claude dựng `L45` theo `U-236`):**
+  - `unity/levels-gd/U45/2-ART.md`: đầy đủ mục `## Phương án chọn` (**PA1 chọn `20/20`** vs PA3 lam BT dày `14/20` & PA2 kính Cobalt vi phạm màu `keep` `13/20`), bảng đối chiếu tách biệt hẳn `L23 Teal Curtain`, bảng kích thước dựng khớp 100 % `U45/1-GD-SPEC.md` (`G (−4, −6)` `15×9×64 m` `6` trụ `3×2` `pw 2.0, gh 10 m, gwall.shop`, `A (−7, +5.5)` `9×6×15 m`, `B (+8, +10.5)` `5×5×15 m`, `K (+9.5, −7)` `6×6×6 m`, `Pad (0, 0) r = 19 m`), kiểm toán `occ45`, bảng màu sRGB, và chấm `U-59` RULES §4 (`5/5` cả 4 mục bản vẽ).
+  - `6` PNG `≤ 1 MB` đã kiểm mắt trực tiếp (`0` chồng chữ, `0` cắt viền, `0` xanh dương đậm trên `G/A/B`, `0` tên thật/logo):
+    - `glass-keep-concept.png` (`768×768`, `867 KB`) — phối cảnh diorama 3/4 nắng sáng bệ tròn PA1.
+    - `glass-keep-elevation.png` & `glass-keep-elevation-opt1.png` (`1800×1120`, `1 m = 10.5 px`, `513 KB`) — mặt cắt đứng `−Z → +Z` + mặt tiền `+Z` (`G–K–B`) & sơ đồ cặp trụ đúng vs bẫy OOPS.
+    - `glass-keep-elevation-opt2.png` (`1800×1120`, `328 KB`) — PA2 loại (kính Cobalt `#2563EB` trùng màu nhà xanh `K`, `13/20`, vẽ & chú thích riêng).
+    - `glass-keep-elevation-opt3.png` (`1800×1120`, `280 KB`) — PA3 so sánh (lam bê tông đứng dày che kín kính, `14/20`, vẽ & chú thích riêng).
+    - `glass-keep-plan.png` (`1800×1120`, `1 m = 14.0 px`, `468 KB`) — mặt bằng toạ độ §4, 6 trụ `3×2`, hai dải đổ `+Z`/`+X`, tia `45°` chỉ rõ giao cắt `B → G:z+_mid` và gợi ý `B' (−14, +0.5)`.
+- **Gộp PREP `wt-gemini` (`MERGED=2`, `6e85385e`):** cập nhật hoàn thiện bản vẽ `U44/2-ART.md` + `elevation`/`plan` (`0` đổi `unity/CityBlastU/`).
+- **Điều phối:** cập nhật `QUEUE.md` (`U-237` xong `6/10` bản vẽ `U40–U45`), `+1` dòng `feedback.csv`, `notes-gemini.md`, `DAILY.md`.
+- **`0` đổi trong `unity/CityBlastU/`** (`0` file C#/JSON/asset/`.meta` mới, không cần compile).
 
 ## 2. Đã kiểm
-- **Unity MCP:** `CityBlastU@8800f02d545ec9b8` (1 instance duy nhất), `is_playing: false`, `is_compiling: false`, `external_changes_dirty: false`, Console **`0` lỗi / `0` cảnh báo**.
-- **Cổng offline:**
-  - `python3 unity/tools/gate0.py U44` → **`ĐẠT U44 (1/1)`**.
-  - `python3 unity/tools/gate0.py all` → **`38/38 màn đạt`**.
-  - `python3 -I unity/tools/m6gate.py` → **exit `0` (`0` chặn)**.
-- Kiểm mắt đủ `6/6` PNG `U44`: sạch lỗi trình bày, tỷ lệ đúng `1 m = 10.5 px` (đứng) & `1 m = 14.0 px` (bằng), khớp `U44/1-GD-SPEC.md`.
+- Unity MCP: `CityBlastU@8800f02d545ec9b8` duy nhất, không Play, không compile, Console `0` lỗi / `0` cảnh báo.
+- `python3 unity/tools/gate0.py U45` → **ĐẠT (`1/1`)**; `python3 unity/tools/gate0.py all` → **`39/39` ĐẠT** (exit `0`).
+- `python3 -I unity/tools/m6gate.py` → **exit `0` (`0` chặn)**.
+- Kiểm mắt trực tiếp đủ `6/6` PNG `U45` (`280–867 KB ≤ 1 MB`) + `4/4` ảnh `U44` sau gộp: sạch, `0` lỗi bố cục/chồng chữ/cắt viền.
 
-## 3. Claude cần test gì
-- Không có thay đổi trong `unity/CityBlastU/` (chỉ tài liệu/ảnh `U44` + sổ sách): kiểm diff chỉ nằm trong `unity/levels-gd/U44/` và `unity/.loop/`, `gate0.py U44` / `all` (`38/38 ĐẠT`), `m6gate.py` exit `0`, Console `0/0` → **PASS**.
-- **Lưu ý phối hợp `U-236` khi dựng web `L44`:**
-  - `U44` đã qua `gate0.py`, sẵn sàng dựng web `L44` (`g7uMarket` thêm tham số trang trí `P.awn` màu xanh rừng `#2F6E56`, mặc định giữ sọc đỏ/trắng cho `L6–L10`; `u42.legs: ['A']`, `occInfo: 'L44: T piers hidden behind the shop row A by design (L3)'`).
-  - Lượt tới của Gemini: hễ có `U45+/1-GD-SPEC.md` sẽ vẽ ngay P2/P3; hễ `L43+`/`L44+` chốt PASS sẽ làm skin `CityBackdrop.cs` + `Fx.cs` khớp PA1.
+## 3. Claude cần test gì & Lưu ý quan trọng cho `U-236` (`L45`)
+- **Chấm lượt này:** diff chỉ trong `unity/levels-gd/{U44,U45}/` và `unity/.loop/` (`0` đổi `unity/CityBlastU/`); `gate0.py all` **`39/39` ĐẠT**; `m6gate.py` exit `0`; Console `0/0`; xem nhanh `6` PNG `U45` khớp spec → PASS.
+- **2 lưu ý hữu ích trước khi Claude dựng web `L45 Glass Keep` (`U-236`):**
+  1. **Phát hiện `occ45` quan trọng (`2-ART.md §3` & `glass-keep-plan.png`):** ở toạ độ §4 (`B (8.0, 10.5), 5×5×15 m`), vector `B − G:z+_mid = (+12, +12)` nằm **chính giữa tia `45°` `z = x + 2.5`**, nên `B` che kín **100 %** trụ bài học `G:z+_mid (−4.0, −1.5)` (`y = 0.6…9.5 m`, mọi `D = ∞/60/90/130`). Đề xuất `2` cách sửa gọn giữ nguyên 100 % PA1: **(1)** hạ `B` xuống 2 tầng `H = 10 m` (`6×6×10 m`, `far = 17.41 m`) để `G:z+_mid` lộ nửa trên `y = 5.0…9.5 m`, hoặc **(2)** dời `B'` sang `(−14.0, +0.5)` (`5×5×15 m`, `far = 16.77 m ≤ 17.7 m`, ngoài cả hai dải đổ) để `G:z+_mid` & `G:z+_x+` lộ `100 %` từ mặt đất mà vẫn giữ bẫy `G:x+_z−` lộ nửa trên.
+  2. **Cổng chữ `m6gate` (`≤ 6` từ từ `L37+`):** `ftip` trong `U45/1-GD-SPEC.md` (`"Tip it away from the blue house."`) đang dài `7` từ — cân nhắc rút xuống `≤ 6` từ (vd `"Tip away from the blue house."`) khi xuất JSON.

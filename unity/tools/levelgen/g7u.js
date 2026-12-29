@@ -1113,6 +1113,8 @@
   MEMBERS.g7uRoofK = Object.assign({}, MEMBERS.g7uRoof, { hide:true, density:bkD*ROOF_MK }); MATS.g7uRoofK = MATS.g7uRoof;
   V5_PARTS.g7uMarket = function(P){
     var n0 = blocks.length, hx = P.hx || 6.5, hz = P.hz || 3.5, fh = P.fh || 5.25, ns = P.ns || 2, nx = P.nx || 5, y = 0, f, st;
+    // U-236 L44: P.awn = [stripe A, stripe B] awning colours, P.roof = [tiles, ridge] (decor only; default the L6-L10 red / white, timber)
+    var AW = P.awn || [K10.awnR, K10.awnW], RF = P.roof || [K10.roof, K10.roofD];
     addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
     for(f = 0; f < ns; f++){ st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:nx, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:P.open ? "open" : "wall", mat:"brick", wall:"bkw",
         split:[nx - 1, 1], dk:0.4, tp:P.tp || K10.mktD, td:P.tp || K10.mktD, tw:P.tw || K10.mkt });
@@ -1122,10 +1124,10 @@
         onF(w, "box", K10.shade, 0, -hh*0.12, aw, hh*0.56, 0.08); onF(w, "cyl", K10.shade, 0, hh*0.16, aw, 0.08, aw);                       // round arch
         onF(w, "box", K10.cream, 0, hh*0.16 + aw*0.5 + 0.1, aw*0.4, 0.3, 0.1);                                                               // keystone
         onF(w, "box", K10.mktD, 0, -hh*0.47, L, 0.3, 0.1);
-        if(f === 0 && w.a1face === "z+"){ for(var s2 = 0; s2 < 5; s2++) kq(w, "box", s2 % 2 ? K10.awnW : K10.awnR, w.spawn.x + (s2 - 2)*L/5, w.spawn.y + 1.6, w.spawn.z + w.half[2] + 0.55, L/5, 0.12, 1.2, -0.35, 0, 0); } });
+        if(f === 0 && w.a1face === "z+"){ for(var s2 = 0; s2 < 5; s2++) kq(w, "box", s2 % 2 ? AW[1] : AW[0], w.spawn.x + (s2 - 2)*L/5, w.spawn.y + 1.6, w.spawn.z + w.half[2] + 0.55, L/5, 0.12, 1.2, -0.35, 0, 0); } });
       st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*(P.dhp || 2); });
       y += fh; }
-    if(P.vault) marketVaults(st, y, hz, P.vault, ns); else gable(y, 2*hx, 2*hz, P.rh || 3.5, 3, false, ns, K10.roof, K10.roofD, "g7uRoofK");
+    if(P.vault) marketVaults(st, y, hz, P.vault, ns); else gable(y, 2*hx, 2*hz, P.rh || 3.5, 3, false, ns, RF[0], RF[1], "g7uRoofK");
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };

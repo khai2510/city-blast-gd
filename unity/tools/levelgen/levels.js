@@ -1312,5 +1312,34 @@ const U43 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T1', 'T2'], wrong: ['T1'], other: true, occInfo: 'L43: the T1 x+ z- column hides behind T2 (by design: the drum row joins it to the x+ z+ column that shows)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43 };
+// U-236 L44 Arcade Front (spec unity/levels-gd/U44; NORMAL, lesson L3 "clear the front, then blast again" + catalog U-99 #03 "a shield in
+// front"; 28 TNT; nothing new). One axis along +z: a 62 m cream Art Deco store tower T (g7uPilotis, 8 x 8 m on 2 x 2 concrete corner
+// columns 10 m, walled ground storey x+ / z+) -> a 2.5 m gap -> a long two-storey walled shop row A (g7uMarket 25 x 7 m, 2 x 7.5 m + a
+// 3 m slate gable, green awnings P.awn) -> an empty street. At the opening view A hides all four T columns; wave 1 tips A onto the street
+// (one TNT on its front piers: both ends + the middle), wave 2 lays T over the rubble (two TNT on each z+ column).
+// A:z+ floor 0 = A's front piers, x ascending: [0] x- end. T:z+ floor 0 = T's z+ columns, x descending: [0] x+, [1] x-.
+// PREP 216: web only, no L44.json (L43 still NEEDS_REVIEW, slots go in order).
+const U44w1 = [['tnt', 'A:z+', 0, 0], ['tnt', 'A:z+', 0, 3], ['tnt', 'A:z+', 0, 5]];
+const U44w2 = [['tnt', 'T:z+', 0, 0], ['tnt', 'T:z+', 0, 0], ['tnt', 'T:z+', 0, 1], ['tnt', 'T:z+', 0, 1]];
+const U44 = {
+  name: 'Arcade Front', bp: 'U44', slot: 44, tier: 'N', f: 9, kind: 'scene', hero: 'T,A', heroId: 'U-U44', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 7, shoveAll: 1, pierTnt: 2 }, A: { preset: 'weak-tip', shove: 1.5, pierTnt: 1 },
+    '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, concrete and stone, normal, clear the front first: a long two-storey shop row with green awnings stands right in front of a 62 m cream Art Deco store tower and hides its feet; drop the shops onto the street, then blast again and the tower lies down over them',
+  parts: [
+    { id: 'T', kind: 'g7uPilotis', x: -7.0, z: -6.5, hx: 4.0, hz: 4.0, gh: 10.0, hs: 59.0, ns: 7, gx: 2, gz: 2, pw: 2.0, band: 1, gwall: { shop: ['x+', 'z+'] },
+      pal: { col: 0xE6DCC8, colD: 0x8C6A3E, colT: 0xF0E8D8, body: 0xF0E8D8, lite: 0xF6F0E4, band: 0xB3874C, glass: 0x2B4D60 }, bg0: 491 },
+    { id: 'A', kind: 'g7uMarket', x: 0.5, z: 3.5, hx: 12.5, hz: 3.5, fh: 7.5, ns: 2, nx: 6, rh: 3.0, tw: 0xDFC697, tp: 0xC2A672,
+      awn: [0x2F6E56, 0x3C8068], roof: [0x5A636E, 0x474E57], bg: 496 }
+  ],
+  charges: { tnt: 28 }, tntStart: 28,
+  tip: '', dud: 'Not yet. The shops hide it!',
+  ftip: 'Clear the shops first.',
+  sol: U44w1.concat(U44w2), solW: [U44w1, U44w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['T'], other: true, multi: { w1min: 20, w1max: 70 }, occInfo: 'L44: T piers hidden behind the shop row A by design (L3)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };

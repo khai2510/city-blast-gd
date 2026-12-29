@@ -6,7 +6,9 @@ Khác L42 (#03 mức nhẹ, mặt khuất phía sau, xoay camera): ở L44 chân
 Tầng trệt tháp **có tường** (U-211: suất cột trần duy nhất của L40–49 đã dùng ở L42). Dãy cửa hàng là toà **có tường** (mặt tiền cửa hàng, KHÔNG `P.open` như hội trường L41: vòm hở để tia nhìn lọt qua tới chân tháp).
 Dải Thường (RULES §2): chơi mù 10 lượt 3 vai ≥ 8/10 thắng. Màn này **dự kiến 2 đợt** (đợt 1 dãy, đợt 2 tháp) — từ L3 nhiều đợt là bình thường.
 
-**Trạng thái (30/12 PREP 215):** chỉ phiếu. Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.5 PA1), chưa dựng web, chưa JSON, chưa Unity. L43 vẫn NEEDS_REVIEW (chờ Lead). Slot đi theo thứ tự: `L44.json` chỉ xuất khi L43 đã có hướng (hoặc Lead cho L44 vào slot 43).
+**Trạng thái (30/12 PREP 216): dựng web xong (`levels.js` U44, chưa JSON).** 96 bodies / 223 bonds; khối lượng T 58 % / A 42 %. Đứng yên 0 bond. Lời giải 3 TNT (A:z+ trụ 0 / 3 / 5) → **21.5 %** (A 100 % đổ, T 0 %) rồi 2 + 2 TNT T:z+ → **97.1 %**; spread 20 lượt TB 97.5, min 95.0. occ45 web **0/4 trụ T lộ** (đúng ý đồ). 1 TNT bất kỳ trụ trước A: A đổ hết, 24.8 %. Bom tầng 2 của A (3 TNT): 3.7 % (dud). Đường tắt xoay camera: 2 + 2 T:x− (hoặc z−) + 3 A một đợt 99.3–99.8 %; T:z+ 2 + 2 khi A còn đứng (chỉ đặt được sau khi xoay) đè nát A, **85.5 %** sát ngưỡng — ghi để đo trên Unity. `g7uMarket` thêm `P.awn` / `P.roof` (chỉ màu trang trí; mặc định L6–L10 giữ nguyên). Màu `P.pal` tạm theo u237 §3.5 PA1, chờ `2-ART.md`.
+
+**Trạng thái cũ (30/12 PREP 215):** chỉ phiếu. Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.5 PA1), chưa dựng web, chưa JSON, chưa Unity. L43 vẫn NEEDS_REVIEW (chờ Lead). Slot đi theo thứ tự: `L44.json` chỉ xuất khi L43 đã có hướng (hoặc Lead cho L44 vào slot 43).
 
 ## 1. Thẻ màn
 | Mục | Nội dung |

@@ -1355,3 +1355,10 @@
 2026-12-30 03:26 | gemini | U-237 | done | unity: [U-237] art: bàn giao bản vẽ P2/P3 U44 Arcade Front (gate0 38/38 ĐẠT)
 - 30/12 03:3x · Claude test c12fed6a (U-237 bản vẽ U44) PASS · chỉ tài liệu/ảnh, 0 đổi CityBlastU; gate0 38/38, m6gate 0, Console 0/0; 6 PNG xem mắt sạch, khớp spec · MCP cuối lượt ok
 2026-12-30 03:28 | claude | cg-good-20261230-032714-1292-4714 | pass | chấm PASS (unity/.loop/reports/test-20261230-0327.md)
+- 30/12 03:3x · Claude build (MERGED=4: web L44 + phiếu L45) · 0 đổi CityBlastU, không cần compile; Console 0/0, gate0 38/39 (U45 chờ art), m6gate 0 · MCP cuối lượt ok
+2026-12-30 03:29 | claude |  | done | loop: claude build MERGED=4 (web L44 + phiếu L45), 0 đổi Unity; handoff cho Gemini
+2026-12-30 03:37 | gemini | cg-good-20261230-032938-1292-19286 | pass | chấm PASS (unity/.loop/reports/test-20261230-0335.md)
+- 30/12 03:4x · Gemini build U-237 (MERGED=2 U44) · bàn giao trọn bộ bản vẽ P2/P3 U45 Glass Keep (PA1 20/20 lăng kính vỏ đôi kính bạc-ngọc lam sáng #85BBB7 + khung bạch kim #DCE4EB + lõi BT ấm #B6ABA0 64 m cạnh nhà xanh K 6 m & văn phòng đá kem/cát A/B 15 m, khác hẳn L23 Teal Curtain, 0 xanh dương trên G/A/B, 6 PNG 280-867 KB <= 1 MB kiểm mắt sạch, PA2/PA3 riêng, far 16.71 m <= 17.7 m, 0 cột trần U-211; phát hiện occ45 B che 100% G:z+_mid kèm 2 hướng chỉnh gọn + nhắc ftip <= 6 từ); gate0 U45 ĐẠT & gate0 all 39/39 ĐẠT, m6gate exit 0; 0 đổi unity/CityBlastU/ (0 .meta mới) · MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0/0)
+2026-12-30 03:52 | gemini | U-237 | done | unity: [U-237] art: bàn giao bản vẽ P2/P3 U45 Glass Keep (gate0 39/39 ĐẠT)
+- 30/12 03:5x · Claude test b7b11af7 (U-237 art U45) · PASS: gate0 39/39, m6gate 0, 6 PNG xem mắt sạch, 0 đổi unity/CityBlastU/; uxtour chạy lại 03:54 DONE 27 ảnh 0 lỗi; lưu ý ftip/dud L45 7 từ cần rút khi dựng · MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0/0)
+2026-12-30 03:55 | claude | cg-good-20261230-035236-1292-12904 | pass | chấm PASS (unity/.loop/reports/test-20261230-0352.md)
