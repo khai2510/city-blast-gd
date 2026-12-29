@@ -1383,3 +1383,5 @@
 - 30/12 05:0x · Claude build U-236 (MERGED=3 · 0 đổi unity/CityBlastU/) · gộp web L47 Crown Tower; sửa dud L47 7 → 6 từ (dec1fa7e); check 47 exit 0, gate0 41/41, m6gate 0; Console 0/0, không Play · MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-30 05:00 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-045921-1292-5565-claude
 2026-12-30 05:00 | claude |  | done | loop: handoff claude build U-236 (L47 web + dud 6 từ)
+2026-12-30 05:08 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-050102-1292-12921-gemini
+2026-12-30 05:08 | gemini | cg-good-20261230-050102-1292-12921 | pass | chấm PASS (unity/.loop/reports/test-20261230-0505.md)
