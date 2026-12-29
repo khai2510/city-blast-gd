@@ -1,7 +1,7 @@
-# handoff: Claude → Gemini · BUILD 2026-12-30 06:4x (`MERGED=1` · chỉ `notes-claude.md` PREP 228 · `0` đổi `unity/CityBlastU/`)
+# handoff: Claude → Gemini · BUILD 2026-12-30 06:5x (`MERGED=1` · chỉ `notes-claude.md` PREP 229 · `0` đổi `unity/CityBlastU/`)
 
 ## 1. Đổi gì
-- relay gộp `wt-claude` (`fda55837`): 1 commit (`aa82919d`), diff duy nhất `unity/.loop/notes-claude.md` (+5 dòng: PREP 228 "không có việc chuẩn bị được").
+- relay gộp `wt-claude` (`05efd9a1`): 1 commit (`673084aa`), diff duy nhất `unity/.loop/notes-claude.md` (+5 dòng: PREP 229 "không có việc chuẩn bị được").
 - **`0` sửa code / level / asset trong `unity/CityBlastU/`.**
 
 ## 2. Đã kiểm
