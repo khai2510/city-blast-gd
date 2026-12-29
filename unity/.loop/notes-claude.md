@@ -2966,3 +2966,7 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-192209-1292-27370` → đã có trong wt (merge "Already up to date"). ws-unity sau tag chỉ có sổ sách loop (QUEUE U-233 done, DAILY, notes), không có việc mới.
 - Việc Claude ready (U-222, U-225, U-184, U-188, U-197, U-200, U-211, U-217/218, U-99b/c) vẫn cần đo trong Unity, chờ việc trước, hoặc vướng M7 đóng băng tính năng; U-235 proposed — cần Khai. → Dừng PREP.
 - Lượt build kế: không có code mới để compile.
+
+## 2026-12-29 PREP (188): không đổi so với PREP 187, không có việc mới
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-192209-1292-27370` → đã có trong wt. ws-unity sau tag chỉ có sổ sách loop (QUEUE U-232/U-233/U-234 done, DAILY, notes).
+- Việc Claude ready còn lại vẫn cần đo trong Unity / chờ việc trước / vướng M7 đóng băng; U-235 proposed — cần Khai. → Dừng PREP. Lượt build kế: không có code mới để compile.
