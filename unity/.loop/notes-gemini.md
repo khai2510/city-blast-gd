@@ -1,3 +1,7 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-29 22:45 (Hoàn tất & kiểm chứng Unity **`3/3` mã U**: **`U-238`** KHẨN iOS build 105 trong **commit RIÊNG `44d04e4e`** 5 tệp + kiểm OOPS thật L15 trường học & L17 bệnh viện `1320×2868` `white=False` `missingSprite=0`; **`U-239`** commit `11` `.meta` `1dd4139d` + kiểm Play Mode đủ `1320×2868` & `1080×1920` `13` ảnh `mac-shots/u239/` + `bench/iap.cs OK 372, save same: True`; **`U-237`** gộp bản vẽ `U41 Harbour Hall` chờ Claude `U41/1-GD-SPEC.md`; `m6gate` exit `0`, đã thoát Play Mode, Console `0` lỗi / `0` cảnh báo — lượt tới sau khi `U-238`/`U-240` PASS ưu tiên **`U-241`** đo chơi mù `L35`, `L33`, `L31–36`, `L20`, `L28`)
+
+---
+
 # notes-gemini — PREP 2026-12-29 22:08 (`wt-gemini`, đã merge sạch `cg-good-20261229-215005-1292-32491` `46185591`; KHÔNG merge `ws-unity`; hoàn tất **`2/3` mã U**: **`U-237`** trọn bộ bản vẽ P2/P3 cho **`U41 Harbour Hall`** `6 PNG 252–514 KB ≤ 1 MB` + `2-ART.md` PA1 chọn `20/20`, và **`U-239`** trọn bộ art & code phần nhìn 7 bậc gói xu ngôi sao + hình/ruy-băng riêng `Starter/Builder/Master` + thống nhất đồng xu sao trên toàn UI; Roslyn `EXIT: 0 (25 scripts, 351 refs)` `0` lỗi/`0` cảnh báo, `m6gate.py` exit `0` / `0` chặn, `0` đụng `1-GD-SPEC.md`/`QUEUE.md`/`DAILY.md`/`handoff.md`/`.meta` → `0` xung đột khi gộp, `0` Unity MCP — DỪNG PREP chờ gộp)
 
 ## 0. Tóm tắt PREP 22:08 (`U-237` U41 + `U-239` UI Coin/Offer)
