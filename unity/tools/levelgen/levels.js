@@ -1158,29 +1158,156 @@ const U39 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['A1', 'B1', 'C1'], other: true, occInfo: 'L39 rest: the rows hide each other at some angles (turn the view)' }
 };
-// U-200 L41 Harbour Hall (spec unity/levels-gd/U41; REST after the L40 boss; no lesson: "one big fall onto a low hall"; 24 TNT; no blue
-// building, no drums, nothing new). A 45 m brick harbour warehouse tower T (g7uBrickHouse, 9 storeys, walled ground storey with a mid
-// pier on every face, flat roof) at the x- end of a long low arcaded brick harbour hall H (g7uMarket, 2 storeys, arches along z+): TNT
-// on T's x+ ground piers tips it +x along the hall's length and it crushes the hall. Two brick sheds S1 / S2 (z+- of the hall) need their
-// own TNT (wave 2 mop-up). T:x+ floor 0 = the x+ pier row, z descending: [1] = the mid pier.
-const U41w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
-const U41w2 = [['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:x-', 0, 0], ['tnt', 'H:x-', 0, 1]];   // H: skipped when gone
+// U-236 L40 Twin Stage (spec unity/levels-gd/U40/1-GD-SPEC.md; BOSS after the L39 rest; lesson L4 "break above, it crushes below",
+// catalog U-99 #13 transfer storey (U-99c trial) + #05 blue building on the easy side; 32 TNT; nothing new). v1 (PREP 204, OFF since PREP 206): a 64 m concrete
+// office tower T in two stages (g7uPilotis P.xfer): a 12 x 12 m lower stage 0-24 m (walled ground storey on 4 corner piers, 3 core sections), a plant
+// storey 24-28 m of four bare 1.4 m concrete columns set 1 m in, a 3 m transfer deck 28-31 m, a 9 x 9 m upper stage to 64 m. The lower
+// stage is a frame of slim columns (xfer.frame): the falling upper stage pancakes it (solid core sections: it landed and slid +x onto K). A low
+// conference hall S on +z (the right way to fall), a blue library K on +x (the easy way: TNT on T's x+ ground piers tips it onto K: OOPS).
+// T:x+ floor 4 = the plant-storey columns of the x+ side, z descending (x- the other pair).
+// PREP 206 FALLBACK (spec §7.1, card README "dự phòng #01 + #05 + #06"; NEEDS_REVIEW): build 29/12 22:2x Unity measured #13 unstable
+// on PhysX (plan 3/10 win, 7/10 OOPS: the upper stage crushed the frame base, tipped and flung base pieces onto K; K moved to x 13.5 / 16,
+// shove 0, x- first: <= 4/10; 40:S WRONGSIDE 49/49 dead; 40:T one high TNT 70 %). So: no transfer storey. T is one 64 m tower on four
+// stiff corner piers (#01 pierTnt 4: stack four on each pier of one side), the blue library K right on its x+ side (#05: the face that shows
+// best drops T on K = OOPS), and the hall S is now a SEPARATE job (#06) on T's x- side, 2.5 m off T's +z fall band: T down alone is < 85 %
+// (S keeps standing at 24 m: mass ~87 % + height term), so the stock must cover both. T shove 6 + shoveAll (Unity only, as L21 / L28 /
+// L30 / L41: the 40:S crumble). Turn the camera and T can go -x onto S (both in one wave, the hidden-face shortcut).
+// T:z+ floor 0 = T's z+ ground piers, x descending ([0] x+, [1] x-). S:z+ floor 0 likewise.
+// PREP 209 (FAIL test-20261229-2314: 40:S WRONGSIDE 2/3, dead 28-29/29, maxTilt 17, lean10 -0.18; blind 2/10, gioi 2 OOPS and gioi 3 WIN on
+// the SAME 7 TNT): T ground storey gh 6 -> 8, piers pw 2.4 -> 2.0 (piers 7 m tall, width / height 0.29). Every tower that passed S with
+// shoveAll has slim piers (L17 0.20, L22 0.28, L26 0.26, L28 0.29, L30 T1 0.25); both that fail have short fat ones (L40 0.48, L41 0.40):
+// the near side lands on its own pier rubble after a short drop and the shaft bursts / kicks back -x. Web: stand 0; plan 76.7 -> 96.6.
+const U40g = (b, f, n) => [0, 1].reduce((a, i) => a.concat(Array(n).fill(['tnt', b + ':' + f, 0, i])), []);
+const U40w1 = U40g('T', 'z+', 4);
+const U40w2 = U40g('S', 'z+', 4);
+const U40 = {
+  name: 'Twin Stage', bp: 'U40', slot: 40, tier: 'B', boss: true, f: 9, kind: 'scene', hero: 'T,S', heroId: 'U-U40', teaches: '',
+  target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 4 }, S: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
+    '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
+  sf: [],
+  pattern: 'ground, concrete, boss, blue building: a 64 m concrete office tower on four tough corner piers with a blue library right on its easy side and a conference hall standing apart; pile the bombs on one side to drop the tower clear of the library, and keep enough for the hall',
+  parts: [
+    // PREP 213: gh 8 -> 10 (Unity 40:S gh 8 3/8, gh 9 5/6, gh 10 8/8; build 30/12 01:1x) and boss: true (the card says Boss, the HUD said Hard).
+    { id: 'T', kind: 'g7uPilotis', x: -1.0, z: -4.0, hx: 6.0, hz: 6.0, gh: 10.0, hs: 64.0, ns: 7, gx: 2, gz: 2, pw: 2.0, gwall: { shop: ['z+', 'x+'] }, bg0: 441 },
+    { id: 'S', kind: 'g7uPilotis', x: -12.5, z: 2.0, hx: 3.0, hz: 5.0, gh: 5.0, hs: 24.0, ns: 3, gx: 2, gz: 2, pw: 1.4, band: 1, gwall: { shop: ['z+'] }, bg0: 446 }
+  ],
+  keeps: [{ kind: 'keep6', x: 12.5, z: -4.0, floors: 3, cx: 3, cz: 3, name: 'the library', role: 'school', type: 'school', fixType: 'school' }],
+  keep: { name: 'the library', sides: [], type: 'school', role: 'school', full: 1 },
+  charges: { tnt: 32 }, tntStart: 32,
+  tip: '', dud: 'The base is too tough!',
+  ftip: 'Pile bombs on one side.',
+  sol: U40w1.concat(U40w2), solW: [U40w1, U40w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['T'], other: true, multi: { w1min: 40, w1max: 84 }, occInfo: 'L40 boss: T x+ z- pier hides behind the library K (the trap side)' }
+};
+// U-236 L41 Harbour Hall (spec unity/levels-gd/U41; REST after the L40 boss; no lesson: "one big fall onto a long low hall"; 24 TNT;
+// no blue building, no drums, nothing new; replaces the U-200 45 m brick draft). A 60 m harbour tower T (g7uPilotis P.band in a brick /
+// cream / teal palette P.pal, 9 x 9 m on 2 x 2 concrete corner columns 6 m high with a WALLED ground storey P.gwall: U-211, no bare
+// stilts) at the x- end of a long low harbour hall H (g7uMarket: ONE tall open arcade storey 9 m on 5 x 2 brick piers, P.open: no wall
+// members, P.vault: four barrel-vault roof bays, one heavy roof slab per bay). Two TNT on each x+ column of T and it lies down along H,
+// the bays drop one after another. T:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-.
+// Off the spec (PREP 205, web): H one storey 9 m (2 x 5 m: the upper storey stood, H 54 % down, plan 84.7 %); H open + 4 bays + 19 m at
+// x 6.8 (walled, or 5 bays, a hall wall / pier stood in the 45 deg sight line of the T x+ z- column: occ45 web 3/4); roof slab 1.6 m (mass:
+// wrong way +z 82.5 -> 77.3 %). Web: stand 0 bonds; plan 94.9 % (T 96, H 100); 3 TNT on T x+ 1.2 %; T z+ 2 + 2 77.3 % (H 0).
+const U41w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U41w2 = [['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:z+', 0, 4], ['tnt', 'H:z-', 0, 4]];   // H: skipped when gone
 const U41 = {
   name: 'Harbour Hall', bp: 'U41', slot: 41, tier: 'R', f: 9, kind: 'scene', hero: 'T,H', heroId: 'U-U41', teaches: '',
   target: 0.85, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  // PREP 206 (build 29/12 22:2x: Unity plan 10/10 wave 1 avg 98.7, but m6phys 41:S unstable WRONGSIDE / SLIDE / SLIDE / OK, 37/37 upper
+  // members dead, the tower crumbled in place before it leaned: the L26 / L28 / L30 fault of shove 3 without shoveAll): T shove 3 -> 6 +
+  // shoveAll (Unity only, as L21 / L28 / L30) so the whole shaft goes over with its foot.
+  // PREP 209 (FAIL test-20261229-2314: 41:S SLIDE 2/3 footSlideAt10 1.68-1.71 + WRONGSIDE 1/3, dead 36-37/37, Gemini: the lower third
+  // bursts sideways before 10 deg): gh 6 -> 8 (piers 7 m, width / height 0.40 -> 0.29 as L28 P) and ns 9 -> 7 (core sections 5.7 -> 7.0 m,
+  // fewer joints in the shaft; L22 / L28 / L30 run 8.8-9.4 m). Web: stand 0, plan 95.3 % one wave, occ45 4/4.
+  // PREP 213 (FAIL test-20261230-0122: 41:S WRONGSIDE 1/6, lean10 -0.18, maxTilt 31, dead 29/29): gh 8 -> 10 as L40 (40:S gh 8 3/8 -> gh 10 8/8).
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
-  pattern: 'ground, brick, rest: a tall brick harbour warehouse tower at the end of a long low arcaded harbour hall; two TNT on the tower\'s piers facing the hall and it falls the length of the hall and crushes it; two small sheds by the hall need their own TNT',
+  pattern: 'ground, concrete, rest: a 60 m brick harbour tower on a walled ground storey at the end of a long low harbour hall with five barrel-vault roof bays; two TNT on each tower column facing the hall and it lies down along the hall, the bays drop one after another',
   parts: [
-    { id: 'T', kind: 'g7uBrickHouse', x: -12.0, z: 0, hx: 4.0, hz: 4.5, fh: 5.0, ns: 8, gn: 3, flat: 1, brittle: 0, bg: 431, tw: 0x9A4630, pc: 0xE6DEC8, awn: 0x2C6E8B },
-    { id: 'H', kind: 'g7uBrickHouse', x: 3.0, z: -1.0, hx: 8.0, hz: 4.5, fh: 7.0, ns: 1, nx: 4, gn: 4, flat: 1, pc: 0xE6DEC8, brittle: 1, bg: 433, tw: 0xB85A40, awn: 0x2C6E8B, rc: 0x4A586A, rcD: 0x3A4656 },
+    { id: 'T', kind: 'g7uPilotis', x: -11.0, z: 0, hx: 4.5, hz: 4.5, gh: 10.0, hs: 57.0, ns: 7, gx: 2, gz: 2, pw: 2.0, band: 1, gwall: { shop: ['x+', 'z+'] },
+      pal: { col: 0xA35A44, colD: 0x7E4434, colT: 0xEFE7D8, body: 0xC9785B, lite: 0xEFE7D8, band: 0x2F4A52, glass: 0x2F4A52, roof: 0x4A8C7D }, bg0: 451 },
+    { id: 'H', kind: 'g7uMarket', x: 6.8, z: 0, hx: 9.5, hz: 5.0, fh: 9.0, ns: 1, nx: 5, open: 1, tw: 0xF2ECE0, tp: 0xD8CDB8,
+      vault: { th: 1.6, rise: 1.8, col: 0x528E82, colD: 0x3E6F65, rib: 0xD8CDB8 }, bg: 456 }
   ],
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Drop the tower on the hall!',
   ftip: 'Tip the tower onto the hall.',
   sol: U41w1, solW: [U41w1, U41w2],
   pad: { dx: 0, dz: 0, r: 19 },
-  u42: { legs: ['T'], other: true, multi: { w1min: 45, w1max: 100 }, occInfo: 'L41 rest: T x- piers hide behind its x+ row' }
+  u42: { legs: ['T'], other: true, occInfo: 'L41 rest: T x- columns hide behind its x+ row (by design: the x+ pair shows)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 41: U41 };
+// U-236 L42 Back Court (spec unity/levels-gd/U42; NORMAL, catalog U-99 #04 "weak side hidden, turn the camera" + #03 "a shield in
+// front"; 26 TNT). A 62 m granite archive tower T (g7uPilotis, 8 x 8 m on 2 x 2 concrete corner columns 9 m high): its two faces the
+// opening view shows (x+, z+) are walled to the ground (P.gwall.faces), its back (x-, z-) stands on the BARE columns (the one bare back
+// court of L40-49, U-211). A low stone gate lodge F stands 3 m in front of its z+ face (the shield). Behind it, round a back court, two
+// sandstone wings W1 / W2 with a 2 m alley between them lined up with T's middle. Two TNT on each z- column and T lies back over both
+// wings; the faces you see at the start drop it on the empty street (x+) or on the lodge (z+): a big part stands.
+// T:z- floor 0 = the z- column row, x ascending: [0] x-, [1] x+. F:z+ floor 0 = the lodge's front row.
+// Web (PREP 208): stand 0 bonds; plan 93.2 % one wave (spread 20: avg 92.5, min 88.5); wrong 2 + 2 x+ 64.8 / z+ 64.1 / x- 66.2 %.
+// Tried: wings at z -11 (T only clipped W1, avg ~77), a 1 m alley (79.0), 8 m wings (77.9), 14 / 13 m wings (82.4), an 8 m wide T (85.9, min 69.8).
+const U42w1 = [['tnt', 'T:z-', 0, 0], ['tnt', 'T:z-', 0, 0], ['tnt', 'T:z-', 0, 1], ['tnt', 'T:z-', 0, 1]];
+const U42w2 = [['tnt', 'F:z+', 0, 0], ['tnt', 'F:z+', 0, 1]];   // F: skipped when gone
+const U42 = {
+  name: 'Back Court', bp: 'U42', slot: 42, tier: 'N', f: 9, kind: 'scene', hero: 'T,W1,W2', heroId: 'U-U42', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  // PREP 213 (FAIL test-20261230-0122: 42:S SLIDE 1/6, footSlideAt10 1.54 m, footSlideMax 1.39-1.54 m with the shaft whole, lean10 +0.17):
+  // T shove 6 -> 5 (Unity only; gh 9 -> 10 / 11 dropped the web plan 93.2 -> 66.7 %, so the columns stay 9 m).
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 5, shoveAll: 1, pierTnt: 2 }, W1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+    W2: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, concrete and stone, normal, weak side hidden: a 62 m granite archive tower walled on the faces you see, a stone gate lodge in front; its back stands on bare columns over a back court between two sandstone wings; turn round, two TNT on each back column and it lies back over both wings',
+  parts: [
+    { id: 'T', kind: 'g7uPilotis', x: 0, z: 1.5, hx: 5.0, hz: 4.0, gh: 9.0, hs: 59.0, ns: 8, gx: 2, gz: 2, pw: 2.0, gwall: { shop: [], faces: ['x+', 'z+'] },
+      pal: { col: 0xC2B7A3, colD: 0x6F7378, colT: 0x8D8B86, body: 0x8D8B86, lite: 0xE5D5B8, glass: 0xD99B43 }, bg0: 461 },
+    { id: 'F', kind: 'g7uPilotis', x: 0, z: 11.0, hx: 4.5, hz: 2.0, gh: 4.0, hs: 10.0, ns: 2, gx: 2, gz: 2, pw: 1.0, office: 1, gwall: { shop: [] },
+      pal: { col: 0x8D8B86, colD: 0x6F7378, colT: 0x8D8B86, body: 0x8D8B86, lite: 0xC2B7A3 }, bg0: 466 },
+    { id: 'W1', kind: 'g7uPilotis', x: -4.5, z: -10.0, hx: 3.5, hz: 4.5, gh: 5.0, hs: 20.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, gwall: { shop: ['z+'] },
+      pal: { col: 0xC2B7A3, colD: 0x9C8E76, colT: 0xE5D5B8, body: 0xE5D5B8, lite: 0xF2ECE0, band: 0x6A5A44, glass: 0x6A5A44 }, bg0: 471 },
+    { id: 'W2', kind: 'g7uPilotis', x: 4.5, z: -10.0, hx: 3.5, hz: 4.5, gh: 5.0, hs: 18.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, gwall: { shop: ['z+'] },
+      pal: { col: 0xC2B7A3, colD: 0x9C8E76, colT: 0xE5D5B8, body: 0xE5D5B8, lite: 0xF2ECE0, band: 0x6A5A44, glass: 0x6A5A44 }, bg0: 476 }
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Not yet. Turn the view!',
+  ftip: 'The weak side is behind.',
+  sol: U42w1.concat(U42w2), solW: [U42w1, U42w2],
+  pad: { dx: 0, dz: -1, r: 19 },
+  u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L42: the lesson columns are on the hidden z- back (turn the view, by design); the z+ row hides behind the lodge F' }
+};
+// U-236 L43 Fuel Yard (spec unity/levels-gd/U43; NORMAL, lesson L5 "the order of the falls" + catalog U-99 #09 "red drums inside the
+// core"; 26 TNT; nothing new: the L25 / L28 drums). In one row along +x: a 62 m concrete power tower T1 (g7uPilotis P.ind, 10 x 10 m on
+// 2 x 2 corner columns 8 m, glass ground storey x+ / z+ P.gwall) -> a 2 m gap -> a 36 m tank tower T2 (9 x 8 m, columns 6 m) -> an
+// empty yard. Behind the glass a row of red drums joins the two x+ columns of each tower (T1 7, T2 4): one TNT by a drum sets the row
+// off and both x+ columns go. Right order: T2 first (it folds onto the yard), then T1 lies down over it. T1 first: it leans on T2.
+// T1:x+ / T2:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-. PREP 211: web only, no L43.json yet (lot L40-L42 first).
+// Off the spec (PREP 211, web): a drum does 130-200 hp to a column 1.9 m off (a TNT ~210): the drums alone never break a 2.7 column
+// (1 TNT on one row: 1 of 4 x+ columns, 1.2 %), so the sample is L28's one TNT by each x+ column (4) and the drums finish it; T2 pierTnt
+// 2.7 -> 2 (2 drums a column, not 3). Stand 0 bonds; plan 100 % one wave; T2 then T1 in two waves 17.6 -> 97.3.
+// THE ORDER TRAP IS NOT THERE (NEEDS_REVIEW 30/12): T1 first crushes T2 (78-88 % of T2 down) and wins in wave 1: 90.8 %. Two rounds, no
+// variant under 88: T2 shove 1.5 / 0.5, gap 1.5, T2 38 / 44 m, 10 x 8, 9 x 10, core chp 16, combos (88.6-94.5 %).
+const U43w1 = [['tnt', 'T2:x+', 0, 0], ['tnt', 'T2:x+', 0, 1], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1]];
+const U43 = {
+  name: 'Fuel Yard', bp: 'U43', slot: 43, tier: 'N', f: 9, kind: 'scene', hero: 'T1,T2', heroId: 'U-U43', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T1: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 2 },
+    '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, concrete and red drums, normal, the order of the falls: a 62 m concrete power tower and a 36 m tank tower stand close in a row facing an empty fuel yard, a line of red drums behind the glass ground storey of each; drop the short tower first, then the tall one lies down over it',
+  parts: [
+    { id: 'T1', kind: 'g7uPilotis', x: -9.0, z: -1.0, hx: 5.0, hz: 5.0, gh: 8.0, hs: 59.0, ns: 7, gx: 2, gz: 2, pw: 2.0, ind: 1, gwall: { shop: ['x+', 'z+'] },
+      pal: { col: 0xD4DAE0, colT: 0xD4DAE0, colD: 0x556270, lite: 0xE5B23A }, bg0: 481,
+      drums: [[4.0, 2.1], [4.0, 0], [4.0, -2.1], [2.1, 4.0], [2.25, 2.25], [2.1, -4.0], [2.25, -2.25]], dd: 1.6, dh: 2.4 },
+    { id: 'T2', kind: 'g7uPilotis', x: 2.5, z: -2.0, hx: 4.5, hz: 4.0, gh: 6.0, hs: 33.0, ns: 4, gx: 2, gz: 2, pw: 1.8, ind: 1, gwall: { shop: ['x+', 'z+'] },
+      pal: { col: 0xD4DAE0, colT: 0xD4DAE0, colD: 0x556270, lite: 0xE5B23A }, bg0: 486,
+      drums: [[3.6, 1.3], [3.6, -1.3], [1.8, 3.0], [1.8, -3.0]], dd: 1.6, dh: 2.4 }
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Not yet. Clear its landing!',
+  ftip: 'Drop the short tower first.',
+  sol: U43w1, solW: [U43w1],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['T1', 'T2'], wrong: ['T1'], other: true, occInfo: 'L43: the T1 x+ z- column hides behind T2 (by design: the drum row joins it to the x+ z+ column that shows)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
