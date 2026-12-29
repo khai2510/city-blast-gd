@@ -1898,7 +1898,7 @@ namespace CityBlast
                 {
                     // U-228(7): only the pack below can save the level (short of coins, no ad): a plain "No Thanks" here, not just
                     // the small red X; same as the X (Step 2 = Try Again)
-                    rbWrapLe.preferredHeight = 64f;   // 20 pt "Add +N TNT" prompt at the top, then the 40 pt button under it (not over it)
+                    rbWrapLe.preferredHeight = 68f;   // U-230: 22 pt "Add +N TNT" prompt at top + 44 pt HIG button below (zero overlap)
                     lc.rescue = null;
                     var noBtn = UI.Btn("rescueNo", rbWrap, null, null, 0, () =>
                     {   // the X's own steps (closeXBtn listener) without its second tap sound
@@ -1907,7 +1907,7 @@ namespace CityBlast
                         refreshRescueSlot?.Invoke();
                     });
                     ((UnityEngine.UI.Image)noBtn.targetGraphic).color = new Color(0, 0, 0, 0);
-                    UI.Place((RectTransform)noBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(200f, 40f), new Vector2(0.5f, 1f));
+                    UI.Place((RectTransform)noBtn.transform, new Vector2(0.5f, 1f), new Vector2(0f, -22f), new Vector2(200f, 44f), new Vector2(0.5f, 1f));
                     var noTxt = UI.Txt("t", noBtn.transform, "No Thanks", 15, C.Hex("#425474"), true); noTxt.font = UI.bodyBold; UI.Stretch(noTxt.rectTransform);
                 }
 
@@ -1926,24 +1926,24 @@ namespace CityBlast
                         if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", fo.id }, { "trigger", "lose" }, { "level", levelN }, { "pct", pct } });
                     }
 
-                    var bIn = UI.Node("bIn", offerBanner.transform); UI.Stretch(bIn, 10f, 8f, 10f, 8f);
+                    var bIn = UI.Node("bIn", offerBanner.transform); UI.Stretch(bIn, 8f, 8f, 8f, 8f);   // U-230: keeps 144 pt info width beside 92 pt price button
                     // U-144 / U-156(1): Draw only the items this rescue pack actually grants (RescuePack: TNT+Coins+Ball; RescueMega since U-173: TNT + Coins + unlocked boosters, drawn as TNT + coins)
                     var artTile = UI.Img("art", bIn, "ui-tile-gold"); artTile.raycastTarget = false;
-                    UI.Place(artTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(84, 84), new Vector2(0, 0.5f));
+                    UI.Place(artTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(76, 76), new Vector2(0, 0.5f));
                     var aGlow = UI.Img("gl", artTile.transform, "fx-sunburst-rays", new Color(1f, 0.90f, 0.44f, 0.65f));
                     aGlow.type = UnityEngine.UI.Image.Type.Simple; aGlow.preserveAspect = true; aGlow.raycastTarget = false;
-                    UI.Place(aGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(106f, 106f));
+                    UI.Place(aGlow.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(98f, 98f));
                     if (fo.coins > 0 && (fo.ball == 0 || ballOk) && fo.boosterEach == 0)
                     {
                         var aHero = UI.Img("hero", artTile.transform, "offer-rescue-hero");
                         aHero.type = UnityEngine.UI.Image.Type.Simple; aHero.preserveAspect = true; aHero.raycastTarget = false;
-                        UI.Place(aHero.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(82f, 82f));
+                        UI.Place(aHero.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), new Vector2(74f, 74f));
                         var aFloat = aHero.gameObject.AddComponent<UIIdleFloat>(); aFloat.amplitude = 2.4f; aFloat.period = 2.8f;
                     }
                     else
                     {
                         var heroGroup = UI.Node("hero", artTile.transform);
-                        UI.Place(heroGroup, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80f, 80f));
+                        UI.Place(heroGroup, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(74f, 74f));
                         var aFloat = heroGroup.gameObject.AddComponent<UIIdleFloat>(); aFloat.amplitude = 2.4f; aFloat.period = 2.8f;
                         if (fo.coins > 0)
                         {
@@ -1992,13 +1992,14 @@ namespace CityBlast
                         }
                     }
 
-                    var info = UI.Node("info", bIn); UI.Stretch(info, 92f, 2f, 88f, 2f);
+                    var info = UI.Node("info", bIn); UI.Stretch(info, 82f, 2f, 96f, 2f);   // U-230: restores 144 pt info width beside 92 pt price button
                     var iVlg = info.gameObject.AddComponent<VerticalLayoutGroup>();
                     iVlg.spacing = 2f; iVlg.childAlignment = TextAnchor.MiddleLeft;
                     iVlg.childControlWidth = true; iVlg.childControlHeight = true;
                     iVlg.childForceExpandWidth = true; iVlg.childForceExpandHeight = false;
                     var foHead = UI.Txt("h", info, fo.name + " · +" + addTnt + " TNT", 14, C.Ink, true, TextAnchor.MiddleLeft);
                     foHead.font = UI.bodyBold; foHead.resizeTextForBestFit = true; foHead.resizeTextMinSize = 11; foHead.resizeTextMaxSize = 14;
+                    foHead.verticalOverflow = VerticalWrapMode.Truncate;
                     foHead.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
                     // coins and boosters on two lines of their own, so the wrap never splits an item ("+ 2 / Net")
                     string subLine = foItems; int coinsEnd = foItems.IndexOf(" Coins + ");
@@ -2020,7 +2021,7 @@ namespace CityBlast
                             onRescue?.Invoke();
                         });
                     });
-                    UI.Place((RectTransform)foBtn.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(84, 44), new Vector2(1, 0.5f));
+                    UI.Place((RectTransform)foBtn.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(92, 44), new Vector2(1, 0.5f));   // U-230: +8 pt for long localized prices
                     var pTxt = UI.Txt("pt", foBtn.transform, priceStr, 15, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 2.2f);
                     pTxt.font = UI.bodyBold; UI.Stretch(pTxt.rectTransform, 4f, 4f, 4f, 2f); Screens.FitPrice(pTxt);
                     if (lc.rescue == null) lc.rescue = foBtn;
@@ -2484,7 +2485,7 @@ namespace CityBlast
             var closeBg = UI.Img("closeX", card.transform, "ui-btn-close-red");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(40, 40), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));   // U-230: Apple HIG >= 44 pt
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); UnityEngine.Object.Destroy(r.gameObject); });
@@ -2671,7 +2672,7 @@ namespace CityBlast
             var closeBg = UI.Img("closeX", card.transform, "ui-btn-close-red");
             closeBg.type = UnityEngine.UI.Image.Type.Simple; closeBg.preserveAspect = true;
             closeBg.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(40, 40), new Vector2(1, 1));
+            UI.Place(closeBg.rectTransform, new Vector2(1, 1), new Vector2(12, 12), new Vector2(44, 44), new Vector2(1, 1));   // U-230: Apple HIG >= 44 pt
             var closeBtn = closeBg.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() => { AudioMan.I.Sfx("tap", 0.6f); UnityEngine.Object.Destroy(r.gameObject); });
