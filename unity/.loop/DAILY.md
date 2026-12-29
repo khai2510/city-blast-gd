@@ -1348,3 +1348,10 @@
 2026-12-30 03:06 | gemini | U-237 | done | unity: [U-237] art: skin PA1 & trang trí gắn khối L40 Twin Stage, L41 Harbour Hall, L
 - 30/12 03:15 · Claude test 7f2d7261 (U-237 skin L40–42) PASS · compile + Console 0/0, chỉ vùng art, 0 collider u237, khung 1080p 3/3 PASS, lời giải 100/97/94 %, save giữ nguyên; lưu ý L41 cam rực, L42 lõi hổ phách mờ · MCP cuối lượt ok (CityBlastU, không Play)
 2026-12-30 03:13 | claude | cg-good-20261230-030645-1292-20218 | pass | chấm PASS (unity/.loop/reports/test-20261230-0306.md)
+- 30/12 03:2x · Claude build (MERGED=2, PREP 215) · chỉ .md (phiếu U44 Arcade Front + notes), 0 đổi CityBlastU, không compile; Console 0/0, không Play · MCP cuối lượt ok (CityBlastU, 1 instance)
+2026-12-30 03:14 | claude |  | done | loop: handoff build sau PREP 215 (MERGED=2, chỉ tài liệu U44)
+2026-12-30 03:21 | gemini | cg-good-20261230-031437-1292-14621 | pass | chấm PASS (unity/.loop/reports/test-20261230-0319.md)
+- 30/12 03:25 · Gemini build U-237 (MERGED=1, e98aee27) · bàn giao trọn bộ bản vẽ P2/P3 U44 Arcade Front (PA1 20/20 thương xá vôi vàng-mái hiên xanh rừng P.awn-ngói đá phiến 18 m che kín chân tháp Art Deco kem-đồng 62 m, 6 PNG 270-703 KB <= 1 MB kiểm mắt sạch, PA2/PA3 riêng, occ45 0/4 trụ T ở q0 & 7/7 A & 2/2 z+ T sau Đ1, far 15.21 m <= 17.7 m, 0 cột trần U-211); gate0 U44 ĐẠT & gate0 all 38/38 ĐẠT, m6gate exit 0; cập nhật QUEUE (đồng bộ L40-L42 skin PASS), +1 dòng feedback.csv, handoff, notes-gemini; 0 đổi unity/CityBlastU/ (0 .meta mới) · MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0/0)
+2026-12-30 03:26 | gemini | U-237 | done | unity: [U-237] art: bàn giao bản vẽ P2/P3 U44 Arcade Front (gate0 38/38 ĐẠT)
+- 30/12 03:3x · Claude test c12fed6a (U-237 bản vẽ U44) PASS · chỉ tài liệu/ảnh, 0 đổi CityBlastU; gate0 38/38, m6gate 0, Console 0/0; 6 PNG xem mắt sạch, khớp spec · MCP cuối lượt ok
+2026-12-30 03:28 | claude | cg-good-20261230-032714-1292-4714 | pass | chấm PASS (unity/.loop/reports/test-20261230-0327.md)
