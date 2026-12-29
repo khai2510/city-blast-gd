@@ -1183,7 +1183,8 @@ const U40w2 = U40g('S', 'z+', 4);
 const U40 = {
   name: 'Twin Stage', bp: 'U40', slot: 40, tier: 'B', boss: true, f: 9, kind: 'scene', hero: 'T,S', heroId: 'U-U40', teaches: '',
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 4 }, S: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
+  // build 30/12 02:xx (Unity 40:S shove 6 SLIDE 1/6 footSlideAt10 1.99; shove 7 6/6 OK, spin w 0.22 -> 0.26 as L41 12/12): T shove 6 -> 7.
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 7, shoveAll: 1, pierTnt: 4 }, S: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
   pattern: 'ground, concrete, boss, blue building: a 64 m concrete office tower on four tough corner piers with a blue library right on its easy side and a conference hall standing apart; pile the bombs on one side to drop the tower clear of the library, and keep enough for the hall',
@@ -1254,7 +1255,9 @@ const U42 = {
   target: 0.85, yaw: 0, d: 1,
   // PREP 213 (FAIL test-20261230-0122: 42:S SLIDE 1/6, footSlideAt10 1.54 m, footSlideMax 1.39-1.54 m with the shaft whole, lean10 +0.17):
   // T shove 6 -> 5 (Unity only; gh 9 -> 10 / 11 dropped the web plan 93.2 -> 66.7 %, so the columns stay 9 m).
-  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 5, shoveAll: 1, pierTnt: 2 }, W1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
+  // build 30/12 02:xx (Unity 42:S shove 5 WRONGSIDE 3/12, lean10 -0.19, maxTilt 31: the slow spin w 0.20 let the shaft rock back -x;
+  // shove 7 6/6, shove 8 6/6 with footSlideMax <= 0.57, shove 6 + reach 1.1 6/6 but slide 1.37-1.49): T shove 5 -> 8 (w 0.32).
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 8, shoveAll: 1, pierTnt: 2 }, W1: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 },
     W2: { preset: 'weak-tip', shove: 1.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
   pattern: 'ground, concrete and stone, normal, weak side hidden: a 62 m granite archive tower walled on the faces you see, a stone gate lodge in front; its back stands on bare columns over a back court between two sandstone wings; turn round, two TNT on each back column and it lies back over both wings',
