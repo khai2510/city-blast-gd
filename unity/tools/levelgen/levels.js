@@ -1365,8 +1365,8 @@ const U45 = {
   keeps: [{ kind: 'keep6', x: 9.5, z: -7.0, floors: 3, cx: 3, cz: 3, name: 'the clinic', role: 'hospital', type: 'hospital', fixType: 'hospital' }],
   keep: { name: 'the clinic', sides: [], type: 'hospital', role: 'hospital', full: 1 },
   charges: { tnt: 30 }, tntStart: 30,
-  tip: '', dud: 'Not yet. Two legs side by side!',
-  ftip: 'Tip it away from the blue house.',
+  tip: '', dud: 'Not yet. Two legs together!',
+  ftip: 'Tip away from the blue house.',
   sol: U45w1.concat(U45w2), solW: [U45w1, U45w2],
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['G'], wrong: ['G'], other: true, occInfo: 'L45: G z+ [x-] hides behind A and the x+ z- column partly behind the clinic K (by design: the lesson pair z+ middle / x+ and the trap x+ pair show)' }

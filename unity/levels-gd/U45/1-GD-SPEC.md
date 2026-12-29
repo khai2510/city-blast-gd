@@ -14,8 +14,8 @@ Khác các màn nhà xanh trước: L26 (2 × 2 trụ, nhà xanh sau tháp, sai 
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
-| ftip (thua) | **Tip it away from the blue house.** (7 từ, chỉ hiện khi thua — không nói trước) |
-| dud | "Not yet. Two legs side by side!" (6 từ) |
+| ftip (thua) | **Tip away from the blue house.** (6 từ, chỉ hiện khi thua — không nói trước; PREP 220 rút từ 7 từ sau FAIL `test-20261230-0359`) |
+| dud | "Not yet. Two legs together!" (5 từ; bản cũ "Not yet. Two legs side by side!" là 7 từ) |
 | Cảm giác | "Tháp văn phòng kính bạc–ngọc lam 64 m đứng trên một hàng trụ rộng, lõi bê tông ấm thấy mờ sau lớp kính. Ngay sát bên phải là ngôi nhà xanh nhỏ; trước mặt là dãy văn phòng thấp và một toà nhỏ ở góc phố." |
 | Ấn tượng (wow) | 2 trụ mặt trước gãy → lớp kính mặt dựng vỡ tung trước, tháp ngả chậm ra phố, sượt qua nhà xanh 3 m, đè nát dãy văn phòng thấp; nhà xanh còn nguyên giữa đám bụi kính |
 | Lần thử đầu thất bại vì | (a) đánh trụ góc gần nhất (x+ z+) và trụ kề nó ở mặt **x+** (mặt sát nhà xanh) → tháp ngã +x đè nhà xanh → **OOPS**; (b) rải 1 quả mỗi trụ / hai trụ cách nhau → trụ vỡ lẻ, tháp đứng trên các trụ còn lại (`reach 1.1`: chỉ cặp kề mới kích đổ), tốn bom; (c) chỉ hạ tháp + dãy, quên toà góc B → thua sát ≈ 83 % |
@@ -27,8 +27,8 @@ Khác các màn nhà xanh trước: L26 (2 × 2 trụ, nhà xanh sau tháp, sai 
 |---|---|---|---|
 | G tháp kính | lăng kính văn phòng, **vỏ kính ngoài** chia mô-đun khung bạch kim, lõi bê tông ấm thấy mờ sau kính, vát góc ở đỉnh; tầng trệt sảnh kính cao giữa các trụ bê tông | 15 (x) × 9 (z) m, 64 m (gồm vát đỉnh) | `g7uPilotis P.curt` (như L23) `gx 3, gz 2` (6 trụ, nhịp x 7.5 m, z 9 m ≥ 5.5), `gh 10`, `pw 2.0` (trụ mảnh: bài học `m6phys S` L40/L41), `gwall { shop: ['x+', 'z+'] }`, `ns 7`, `stiff-tip reach 1.1 pierTnt 3`, Unity `shove 7 + shoveAll` (như L40 / L44) |
 | A dãy văn phòng thấp | khối 3 tầng mái bằng, cửa sổ băng ngang, mặt tiền đá sáng | 9 × 6 m, 15 m | `g7uBrickHouse flat brittle` `fh 5 ns 3` (như A/B L23), `weak-tip pierTnt 2` — vai: **chỗ tháp ngã đúng** (bị đè là có điểm) |
-| B toà góc phố | khối 3 tầng nhỏ, mái hiên tầng trệt | 5 × 5 m, 15 m | `g7uBrickHouse flat brittle` `fh 5 ns 3`, `weak-tip pierTnt 2` — vai: **việc riêng** ngoài dải đổ của G (#06 nhẹ): thiếu B thì thua sát |
-| K nhà xanh | văn phòng nhỏ 2 tầng (màu keep có sẵn, khiên) | 6 × 6 m, 6 m (`floors 2`) | `keep6 cx 3 cz 3 floors 2`, `keepMax 0.05` — vai: **cấm chạm**, đứng ngay hướng đổ +x |
+| B toà góc phố | khối 4 tầng nhỏ, mái hiên tầng trệt | 4 × 4 m, 22 m (PREP 218, xem §4) | `g7uBrickHouse flat brittle` `fh 5.5 ns 4`, `weak-tip pierTnt 2` — vai: **việc riêng** ngoài dải đổ của G (#06 nhẹ): thiếu B thì thua sát |
+| K nhà xanh | văn phòng nhỏ 3 tầng (màu keep có sẵn, khiên) | 6 × 6 m, 10.5 m (`floors 3`, PREP 218: `floors 2` làm bẫy hết OOPS) | `keep6 cx 3 cz 3 floors 3`, `keepMax 0.05` — vai: **cấm chạm**, đứng ngay hướng đổ +x |
 Không tên thật, không chữ, không logo. Màu (`P.pal`, chỉ trang trí, chờ `2-ART.md`): kính bạc–ngọc lam `#85BBB7 / #9CC7C4`, khung bạch kim `#DCE4EB`, lõi bê tông ấm `#B6ABA0`. **Không xanh dương đậm** trên G/A/B (nhà xanh là màu duy nhất xanh dương). Kính phải khác hẳn L23 Teal Curtain (ngọc lam đậm, lõi tối): ở L45 kính sáng, bạc, khung dày nổi — Gemini đối chiếu khi vẽ.
 
 ## 3. Phương án vẽ (Gemini, P2)
@@ -43,11 +43,11 @@ Hai trục: G ngã **+z** (đúng) lên A; **+x** (sai) lên K. B ở góc −x 
 | G | −4.0 | −6.0 | 15 × 9 (x −11.5 … 3.5, z −10.5 … −1.5) | 64 |
 | A | −7.0 | 5.5 | 9 × 6 (x −11.5 … −2.5, z 2.5 … 8.5) | 15 |
 | B | −14.0 | 4.0 | 4 × 4 (x −16 … −12, z 2 … 6) | 22 (fh 5.5 × 4) |
-| K (keep) | 9.5 | −7.0 | 6 × 6 (x 6.5 … 12.5, z −10 … −4) | 6 |
+| K (keep) | 9.5 | −7.0 | 6 × 6 (x 6.5 … 12.5, z −10 … −4) | 10.5 (floors 3) |
 Pad (0, 0) r 19. Góc xa: G (−11.5, −10.5) 15.6 m; A (−11.5, 8.5) 14.3; B (−16, 6) 17.1; K (12.5, −10) 16.0 (≤ 17.7).
 - **Dải đổ +x** của G: z −10.5 … −1.5 → chứa trọn K (z −10 … −4), khe G–K 3 m → ngã +x là OOPS chắc.
 - **Dải đổ +z** của G: x −11.5 … 3.5 → K (x ≥ 6.5) nằm ngoài **3 m** ("sượt qua nhà xanh"); A nằm trọn trong dải (khe G–A 4 m); B (x ≤ −12) ngoài dải 0.5 m (web: G ngã +z không chạm B, B 0 % sau đợt 1).
-- **Che ở góc mở +X+Z (pitch 0.36):** tia từ trụ x+ z+ (3.5, −1.5) đi theo z = x − 5 → qua B ở x 10.5 tại z 5.5 < 8: không chạm B ✓; trụ z+ giữa (−4, −1.5): tia z = x + 2.5 đi về +x, xa A ✓. Trụ z+ x− (−11.5, −1.5) khuất sau A (chấp nhận, như L23: cặp bài học là giữa + góc x+). Trụ x+ z− (3.5, −10.5): tia z = x − 14 vào K ở x 6.5 (cao ≈ 1.6 m) → K 6 m che chân trụ tới ≈ 4.4 m, **phần trên trụ (4.4 → 10 m) vẫn thấy và chạm được** — cố ý: bẫy phải với tới được ở góc mở. Nếu `occ45` báo trụ này khuất hẳn: hạ K → `floors 1` không được (K phải đọc rõ) → dời K `x +1` (khe 4 m) và đo lại OOPS hướng sai.
+- **Che ở góc mở +X+Z (pitch 0.36):** tia từ trụ x+ z+ (3.5, −1.5) đi theo z = x − 5 về +x, B ở x ≤ −12 (sau lưng): không chạm B ✓; trụ z+ giữa (−4, −1.5): tia z = x + 2.5 đi về +x, xa A ✓. Trụ z+ x− (−11.5, −1.5) khuất sau A (chấp nhận, như L23: cặp bài học là giữa + góc x+). Trụ x+ z− (3.5, −10.5): ~~K 6 m che tới ≈ 4.4 m~~ — **K nay 10.5 m (`floors 3`)**: theo `test-20261230-0359` §4.2, tia 45° từ tâm G:5 (2.5, −9.5) gặp mặt x− của K tại (6.5, −5.5) (ngang 5.66 m, nâng +2.13 m) → K che G:5 tới y ≈ 8.4 m (mép trước tới ≈ 8.9 m), **chỉ lộ ngọn trụ ~1.1–1.6 m** dưới gh 10. Bẫy vẫn với tới được ở phía trên (và khi xoay camera) — cần đo ở 393 px khi lên Unity; nếu quá khó chạm thì đó là bẫy yếu, không phải lỗi (cặp bẫy vẫn OOPS ở web). Nếu `occ45` báo trụ này khuất hẳn: hạ K → `floors 1` không được (K phải đọc rõ) → dời K `x +1` (khe 4 m) và đo lại OOPS hướng sai.
 Khối lượng ước (chưa đo): G ≈ 62 %, A ≈ 24 %, B ≈ 14 %. G + A đổ, B đứng: ≈ 0.6 × 0.86 + 0.4 × (1 − 15 / 64) ≈ 82 % → **thua sát, phải hạ B**. Chỉ A + B: ≈ 25 %.
 
 ## 4b. Số web (PREP 218, `check.js 45` exit 0, fails [])
