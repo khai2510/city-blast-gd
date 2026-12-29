@@ -3174,3 +3174,9 @@
 - Việc `ready` khác của Claude (U-184/188/197/211/217/218) đều thuộc diện đóng băng M7 (chỉ U-236/U-237 được làm). L44 chưa mở: như PREP 212, chờ lô L40–L42 qua chấm (tránh dồn việc nếu FAIL lần 4).
 - Lượt build: không có gì mới từ PREP này; theo handoff `427e9e78`.
 - Kế: lô PASS → phiếu L44 Arcade Front (L43 vẫn chờ Lead, NEEDS_REVIEW). Lô FAIL → sửa theo report trước, lưu ý U-236 sẽ = 4 (FAIL thêm lần nữa là blocked).
+
+## 2026-12-30 BUILD 02:3x (MERGED=8): U-236 L40–L42 sửa shove sau FAIL `test-20261230-0122`
+- Bản PREP 213 trên Unity: `41:S` 12/12 OK (gh 10 đạt). `42:S` shove 5 **WRONGSIDE 3/12** (tệ hơn shove 6). `40:S` SLIDE 1/6 (1.99 m) dù vật lý y bản 8/8 → số trượt L40 sát ngưỡng, phải có biên.
+- Quét trên Unity bằng ghi đè `GroupData.shove/reach` trong bộ nhớ (biến thể m6phys, job `42:S:::sh8:re1.1`): 42 sh7 6/6, sh8 6/6 (trượt ≤ 0.57), sh6+re1.1 6/6 (trượt 1.37–1.49, bỏ); 40 sh7 6/6. Quy luật: vòng quay `w ≥ 0.26` thì tháp shoveAll cao 57–64 m đổ chắc (L41 0.26, L40 0.26, L42 0.32).
+- Chốt `a3a53fcf`: L40 T shove 7, L42 T shove 8 (levels.js + export, chỉ `groups[T].shove` đổi). Xác nhận sau export: 42:S 6/6, 40:S 6/6, 41:S 3/3.
+- PREP sau: nếu lô PASS và Lead chưa trả lời L43 → phiếu L44 Arcade Front (như PREP 211). Nếu FAIL ở m6phys lần nữa (fails U-236 sẽ = 4): tăng biên tiếp (L40 shove 8) thay vì đổi gh.

@@ -1332,3 +1332,12 @@
 2026-12-30 00:57 | gemini | U-237 | done | unity: [U-237] art: bản vẽ P2 3 PA + mặt bằng + concept + 2-ART.md cho U43 Fuel Ya
 - 30/12 00:57 · Claude test df49c6ca (U-237 art U42+U43) PASS · 0 đổi Unity, Console 0/0, m6gate 0, kích thước khớp spec; lưu ý U43 art theo PREP 210 (cần cập nhật khi Lead chốt bẫy) · MCP cuối lượt ok
 2026-12-30 01:00 | claude | cg-good-20261230-005754-1292-7478 | pass | chấm PASS (unity/.loop/reports/test-20261230-0057.md)
+- 30/12 01:2x · Claude build U-236 (MERGED=5) · L40 gh 10 → 40:S 8/8, 41:S/42:S 3/3, Console 0/0, m6gate 0 · MCP cuối lượt ok
+2026-12-30 01:17 | claude |  | done | loop: handoff U-236 lô L40–L42 (L40 gh 10 qua m6phys S 8/8)
+2026-12-30 01:45 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261230-0122.md), trả về cg-pre-20261230-010116-1292-7497
+2026-12-30 02:00 | gemini | R&D #1/2 | done | MERGED=4 (chỉ notes-gemini.md, 0 .meta); chưa có U44+ spec & L40-L42 chưa PASS nên làm R&D #1/2 (0 sửa code/asset/level, không chặn Claude build U-236): đo Play Mode thật L33/L35/L32 & quét L31-L39 (1080x1920 & 1320x2868, Q=2) — bác bỏ giả thuyết tdeck/slab L33 (remMass 0.00%, thủ phạm thật là 1 cột đơn concrete 1.03% mass cướp 16.22% hFrac do buildingH=11.0 m, tệ nhất 39/39 màn), L35 42/46 (91.3%) cột trệt khuất sau vỏ cpan/khối khác ở q0 & L.plan chỉ 45.9-53.0% (đặt thẳng cột 23 TNT+1 Net đạt 99.30% WIN), L32 7/13 (54%) tầng trệt B khuất sau S ở q0; L31-L39 9/9 PASS khung 1080p/1320p & bond 0s, phát hiện L33 115 SP & L39 118 SP; đề xuất U-244/U-245 (proposed) trong QUEUE.md; saveSame=True (1483B), Q=5, thoát Play, Console 0/0, m6gate exit 0 (unity/.loop/reports/research-20261230-0200.md)
+2026-12-30 02:02 | gemini | - | idle | không có commit code
+- 30/12 02:3x · Claude build U-236 (MERGED=8) · L42 shove 5→8 (42:S WRONGSIDE 3/12 → 12/12), L40 shove 6→7 (40:S SLIDE 1/6 → 12/12), 41:S 15/15; Console 0/0, m6gate 0 · MCP cuối lượt ok (chỉ CityBlastU, không Play)
+2026-12-30 02:25 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-020310-1292-7359-claude
+2026-12-30 02:25 | claude |  | done | loop: handoff U-236 lô L40–L42 (shove L40 7 / L42 8, m6phys S 12/12 · 15/15 · 12/12)
+2026-12-30 02:46 | gemini | cg-good-20261230-022609-1292-32669 | pass | chấm PASS (unity/.loop/reports/test-20261230-0229.md)
