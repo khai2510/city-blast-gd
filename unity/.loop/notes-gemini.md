@@ -1,3 +1,31 @@
+# notes-gemini — PREP 2026-12-29 22:08 (`wt-gemini`, đã merge sạch `cg-good-20261229-215005-1292-32491` `46185591`; KHÔNG merge `ws-unity`; hoàn tất **`2/3` mã U**: **`U-237`** trọn bộ bản vẽ P2/P3 cho **`U41 Harbour Hall`** `6 PNG 252–514 KB ≤ 1 MB` + `2-ART.md` PA1 chọn `20/20`, và **`U-239`** trọn bộ art & code phần nhìn 7 bậc gói xu ngôi sao + hình/ruy-băng riêng `Starter/Builder/Master` + thống nhất đồng xu sao trên toàn UI; Roslyn `EXIT: 0 (25 scripts, 351 refs)` `0` lỗi/`0` cảnh báo, `m6gate.py` exit `0` / `0` chặn, `0` đụng `1-GD-SPEC.md`/`QUEUE.md`/`DAILY.md`/`handoff.md`/`.meta` → `0` xung đột khi gộp, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 0. Tóm tắt PREP 22:08 (`U-237` U41 + `U-239` UI Coin/Offer)
+- **Đồng bộ `wt-gemini`:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261229-215005-1292-32491` (`46185591`, đã gồm `U-237` U40 PASS). Đã `git merge -X theirs cg-good-20261229-215005-1292-32491` vào `wt-gemini` để chốt bản PASS của `U40` (KHÔNG merge `ws-unity`).
+- **Việc 1/2 — `U-237` Bản vẽ P2/P3 cho `U41 Harbour Hall` (`unity/levels-gd/U41/`, KHÔNG tạo `1-GD-SPEC.md` vì Claude đã đẩy trên `ws-unity`):**
+  1. `unity/levels-gd/U41/2-ART.md` (`11.6 KB`): có mục `## Phương án chọn` (`PA1` chọn `20/20` vs `PA2 15/20` & `PA3 14/20`), kích thước dựng khớp 100 % `U41/1-GD-SPEC.md` (`T (−11, 0)` `9×9×60 m` `gwall` 0 cột trần `U-211`, `H (+6.8, 0)` `19×10×12.4 m` vòm mở `P.open` 4 khoang mái vòm `P.vault`, khe `3.8 m`, `far = 17.05 m ≤ 17.7 m`, `occ45 = 4/4`), bảng màu sRGB & chấm `U-59` RULES §4 (`5/5` cả 4 mục bản vẽ).
+  2. Bộ `6` PNG `≤ 1 MB` đã kiểm mắt trực tiếp (`0` chồng chữ, `0` cắt viền, `0` tên/logo thật, `0` nhà xanh):
+     - `harbour-hall-concept.png` (`1024×1024`, `514.2 KB`) — phối cảnh diorama 3/4 cảng nắng sáng PA1.
+     - `harbour-hall-elevation.png` & `harbour-hall-elevation-opt1.png` (`1800×1120`, `1 m = 10.5 px`, `257.9 KB`) — mặt đứng PA1 chọn.
+     - `harbour-hall-elevation-opt2.png` (`253.0 KB`) & `harbour-hall-elevation-opt3.png` (`256.8 KB`) — mặt đứng PA2/PA3 so sánh P2.
+     - `harbour-hall-plan.png` (`1800×1120`, `1 m = 14.0 px`, `252.1 KB`) — mặt bằng toạ độ §4, hướng đổ `+X` quét 4 khoang, hướng sai `+Z`, tia camera 45° xuyên vòm mở.
+- **Việc 2/2 — `U-239` Hình gói xu, gói Offer & thống nhất đồng xu ngôi sao (100 % vùng art/nhìn, `0` đổi giá/số xu/SKU/luồng bán):**
+  1. **7 bậc gói xu ngôi sao (`Assets/Resources/UI/ic-coins-pack-1..7.png`, `256×256` RGBA sạch alpha `0` viền trắng, `48–100 KB`):** vài đồng (`1`) → chồng đôi (`2`) → túi vải (`3`) → thùng gỗ (`4`) → rương thép (`5`) → xe rùa vàng (`6`) → xe mỏ đầy núi xu (`7`); nối qua `Screens.CoinPackSprite(idx)` tại Shop (lưới 2 cột + thẻ ngang `100,000 Best Value`) và `Overlays.CoinShortage`.
+  2. **3 gói Offer khác hình & khác màu ruy-băng:** giữ `offer-starter-hero.png` (Xu + Ball, ruy-băng cam-vàng `ui-ribbon-wide`); thêm `offer-builder-hero.png` (`512×512`, Xu + Ball + Safety Net) + ruy-băng ngọc `ui-ribbon-builder-teal.png` (`640×176`); thêm `offer-master-hero.png` (`512×512`, Xu + Ball + Safety Net + Sky Strike) + ruy-băng tím hoàng gia `ui-ribbon-master-purple.png` (`640×176`). Nối trong `Screens.cs` cho `ShowOfferModal` (hình + ruy-băng + viền chữ + tia sunburst), chip Home `offerChipGo`, và thẻ Timed Offer trong Shop.
+  3. **Thống nhất 1 kiểu đồng xu ngôi sao trên toàn game (bỏ hẳn `$`):** thay `ic-coin-gold.png`, `ic-coin.png`, `ic-coin-stack.png` và biển đồng xu trên mái `ic-shop-stall.png` thành xu **ngôi sao 5 cánh** đồng bộ với `ic-piggy.png` / `chest-steel-coins.png` / `offer-*-hero.png`.
+- **Kiểm tra offline:** Unity `6000.7.0f1` Roslyn `csc.dll` biên dịch đủ `25/25` tệp `Assets/Scripts/*.cs` (`351` refs) → **`ROSLYN EXIT: 0` (`0` lỗi, `0` warning)**; `python3 -I unity/tools/m6gate.py` → **exit `0` (`0` chặn)**; `17/17` tên sprite kiểm tồn tại đầy đủ; đã kiểm mắt toàn bộ `16` sprite trên bảng nền kem + xanh đậm (`0` halo, `0` `$`).
+- **Checklist cho lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`):**
+  1. **Trong 10 phút đầu:** `set_active_instance` → `CityBlastU`, gọi `refresh_unity`, kiểm `read_console` (`0` lỗi / `0` warning) và **commit ngay `11` tệp `.meta`** Unity sinh ra cho `ic-coins-pack-1..7.png`, `offer-builder-hero.png`, `offer-master-hero.png`, `ui-ribbon-builder-teal.png`, `ui-ribbon-master-purple.png` (kiểm `TextureImporter` là `Sprite (2D and UI)` đúng chuẩn `CityBlastAssetPipeline`).
+  2. **Kiểm `U-237` U41:** chạy `python3 unity/tools/gate0.py U41` và `python3 unity/tools/gate0.py all` xác nhận **`35/35` ĐẠT**. (Nếu `L40.json` đã chốt gameplay PASS, có thể xem thêm skin `L40` sau nếu còn thời gian, vẫn giữ `≤ 3` mã U/lượt.)
+  3. **Kiểm `U-239` trong Unity Play Mode (`1320×2868` & `1080×1920`, `Quality = 2`):**
+     - Chụp **trước/sau** (so với `mac-shots/uxtour/00-home-offer.jpg`, `01-home.jpg`, `20..23-shop-*.jpg`):
+       - Home ví xu + tab Shop (`ic-coin-gold` & `ic-shop-stall` đều in ngôi sao, `0` `$`).
+       - Shop Coin Packs đủ cả `7` bậc (`1,000` → `100,000 Best Value`) + `CoinShortage` (nút giá xu & gói xu đều in ngôi sao, hình to dần rõ rệt).
+       - Mở lần lượt `Starter Pack` (cam-vàng + Ball), `Builder Offer` (xanh ngọc + Ball/Net), `Master Offer` (tím + Ball/Net/Strike) + chip Home & thẻ Shop tương ứng; xác nhận `UI: missing sprite` = **`0`** trong Console.
+     - Chạy `unity/tools/bench/iap.cs` xác nhận đạt; chạy `m6gate.py` exit `0`; khôi phục save gốc; thoát Play Mode; lưu ảnh `unity/mac-shots/u239/` + báo cáo `reports/build-20261229-u239-ui.md`; cập nhật `QUEUE.md` (`U-237` + `U-239`) & `handoff.md`, commit & chạy `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-29 21:47 (Hoàn tất trọn bộ bản vẽ P2 3 PA + mặt bằng + diorama concept + `2-ART.md` cho **`U-237` / `U40 Twin Stage`** trong `unity/levels-gd/U40/`, `0` đổi code/Unity: PA1 travertine–đồng–kính rêu `20/20`, 6 PNG `317–608 KB ≤ 1 MB` đã kiểm mắt sạch 0 chồng chữ/0 cắt viền, `occ45` tầng `24–28 m` lộ `3/4` trụ ở cả 2 dấu, `far = 16.92 m ≤ 17.7 m`, `gate0.py all = 34/34 ĐẠT`, `m6gate.py` exit `0`, MCP `CityBlastU` `0` lỗi Console — mở khoá builder Claude `U-236` dựng `L40.json`)
 
 ## 0. Tóm tắt lượt `GO build` 21:47 (`U-237` — `U40 Twin Stage`)

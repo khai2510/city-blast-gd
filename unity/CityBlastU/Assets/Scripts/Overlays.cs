@@ -2710,7 +2710,7 @@ namespace CityBlast
 
                 var pTile = UI.Img("tile", pin, "ui-tile-gold");
                 UI.Place(pTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(60, 60), new Vector2(0, 0.5f));
-                var pIc = UI.Img("ic", pTile.transform, pickIdx >= 1 ? "ic-coin-stack" : "ic-coin-gold");
+                var pIc = UI.Img("ic", pTile.transform, Screens.CoinPackSprite(pickIdx));   // U-239(1): escalating star-coin tier art
                 pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
                 UI.Stretch(pIc.rectTransform, 6f, 6f, 6f, 6f);
 
