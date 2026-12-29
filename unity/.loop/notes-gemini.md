@@ -3717,3 +3717,12 @@ Rà mã nguồn `App.cs`, `Game.cs`, `Economy.cs`, `Overlays.cs`, `Screens.cs` q
   1. `refresh_unity(force, all, compile=request)` → `0` lỗi / `0` warning `Assets/Scripts/`, `0` `.meta` mới.
   2. Kiểm chứng `U-202` trong Play Mode (`1080×1920`, `Quality = 2`): bật/tắt Safety Net ở L20 (`"Safety Net (-1)"` + toast `"Safety Net off"` gọn dưới thanh `%` + `85%`), mở PreLevel L18/L20 (`"Safety Net"` / `"Safety Net · Lv.19"` `ov = 0`), mở thẻ thua L18 với `pct = 0.46f` / `0.849f` (thanh % và `"Reached N%"` khớp 100 %), chụp bằng chứng vào `unity/mac-shots/u202/`, chạy hồi quy `iap.cs` + `uxtour.cs`.
   3. Cập nhật `QUEUE.md`, `handoff.md`, `DAILY.md` cho trọn bộ 3 mã (`U-120a` v3, `U-120b` v4, `U-202`). Hàng đợi tiếp theo: `U-128`, rồi `U-201` sau khi Khai chọn `U-120a`.
+
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-29 19:15 (`U-232` + `U-234`)
+- Đã hoàn tất 2 việc `ready` M7 iOS 1.0 (0 đổi gameplay/vật lý/giá/luật/SKU):
+  1. **`U-232` (`bb9c4d72`):** thêm `Resources.Load<Shader>("Shaders/...")` + fallback `Sprites/Default` cho 5 chỗ `Shader.Find` (`CityBackdrop.cs:212,229,250,285`, `Fx.cs:2158` + phòng vệ `:337,1260`) & xoá 3 PNG thừa (`card-keep-hospital-cracked`, `card-keep-school-cracked`, `ui-badge-ring-empty` + `.meta`). Kiểm Unity: `15/15` shader sạch, `deletedNull=3/3`, Play Mode `7/7` material shader đúng.
+  2. **`U-234` (`Screens.cs`):** gói bán dùng `Iap.ItemsLine` ghi tên từng món (`PackItemsLine` + `Booster Bundle`), `Settings` đưa `Privacy/Support` lên trên & đổi `Reset Progress` thành chữ nhỏ cuối thẻ `200×44 pt` không khung đỏ + thêm câu cảnh báo mất hàng đã mua trong `ConfirmRestart`, kéo thẻ `100,000` full-width bỏ `coinPad`.
+- Kiểm hồi quy: `bench/iap.cs` **`OK 372, save same: True`**, đo layout `1320×2868` & `1080×1920` với `"1.234.000 ₫"` `0` đè/tràn/cắt (`mac-shots/u234/01..10.jpg`), chạy lại `u229shots.cs` **`DONE` (`15/15` ảnh `u229-iap/`)**, `m6gate.py` exit `0`, Console `0` lỗi, đã thoát Play Mode.

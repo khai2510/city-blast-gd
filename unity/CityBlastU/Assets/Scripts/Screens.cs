@@ -237,10 +237,10 @@ namespace CityBlast
             UI.Place(heroArt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(138f, 134f));
             var hFloat = heroArt.gameObject.AddComponent<UIIdleFloat>(); hFloat.amplitude = 3.0f; hFloat.period = 2.8f;
 
-            int open = 0; foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) open++;
+            // U-234(1): name each granted item using Iap.ItemsLine so copy always matches Store.Grant
             string summary = d.id == Iap.Piggy.id
                 ? "Break your full Piggy Bank for +" + SyncPiggyBank().ToString("N0") + " Coins!"
-                : (d.coins.ToString("N0") + " Coins" + (d.boosterEach > 0 && open > 0 ? " + " + d.boosterEach + "× each unlocked Booster" : ""));
+                : PackItemsLine(d);
 
             var box = UI.Img("box", panel.transform, "ui-tip-warm");
             box.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
@@ -269,6 +269,13 @@ namespace CityBlast
             UISheenSweep.Attach(buy.transform, 5f, 38f, 175f);
             if (!Save.D.rm)
                 UI.Run(UI.Tween(Motion.PopIn, x => { if (panel != null) panel.transform.localScale = Vector3.one * Mathf.Lerp(0.82f, 1f, Motion.OutBack(x)); }));
+        }
+
+        // U-234(1): list exact granted items like Lose card ("1,500 Coins + 2 Ball + 2 Net") via Iap.ItemsLine
+        static string PackItemsLine(IapDef d)
+        {
+            string s = Iap.ItemsLine(d);
+            return s.StartsWith("+") ? s.Substring(1) : s;
         }
 
         static string FormatCountdown(long secs)
@@ -1811,7 +1818,7 @@ namespace CityBlast
             UI.Place(panel.rectTransform, new Vector2(0.5f, 0.48f), Vector2.zero, new Vector2(336, 360));
 
             var vlg = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-            vlg.padding = new RectOffset(22, 22, 54, 24);
+            vlg.padding = new RectOffset(22, 22, 54, 14);
             vlg.spacing = 10f;
             vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.childControlWidth = true;
@@ -1878,22 +1885,7 @@ namespace CityBlast
                 UI.Place((RectTransform)rest.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 44));   // U-230: Apple HIG >= 44 pt
             }
 
-            // Optically dead-center [Reset Icon + "Restart from Level 1"] using ContentSizeFitter!
-            var restartWrap = UI.Node("restartWrap", panel.transform);
-            restartWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 48f;
-            var restart = UI.Btn("restartAll", restartWrap, "ui-btn-danger-outline", null, 0, () => ConfirmRestart(panel.transform));
-            UI.Place((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 44));
-            var rh = UI.Node("h", restart.transform); UI.Stretch(rh, 12f, 2f, 12f, 2f);
-            var rl = rh.gameObject.AddComponent<HorizontalLayoutGroup>();
-            rl.spacing = 7f; rl.childAlignment = TextAnchor.MiddleCenter;
-            rl.childControlWidth = true; rl.childControlHeight = false; rl.childForceExpandWidth = false; rl.childForceExpandHeight = false;
-            var rIc = UI.Img("ic", rh, "ui-ic-white-reset", C.Hex("#D6302B")); rIc.type = UnityEngine.UI.Image.Type.Simple; rIc.preserveAspect = true; rIc.raycastTarget = false;
-            var rIcLe = rIc.gameObject.AddComponent<LayoutElement>(); rIcLe.preferredWidth = 16f; rIcLe.preferredHeight = 16f;
-            var rt = UI.Txt("t", rh, "Reset Progress", 14, C.Hex("#C42420"), true, TextAnchor.MiddleCenter); rt.font = UI.bodyBold;
-            rt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-            rt.rectTransform.sizeDelta = new Vector2(140, 24);
-
-            // U-229 (App Store 1.0): Privacy Policy / Support links; a link whose URL is still empty is not drawn
+            // U-229 (App Store 1.0): Privacy Policy / Support links; placed above Reset Progress so Reset sits separated at the bottom
             bool hasPrivacy = !string.IsNullOrEmpty(PrivacyPolicyUrl), hasSupport = !string.IsNullOrEmpty(SupportUrl);
             if (hasPrivacy || hasSupport)
             {
@@ -1913,6 +1905,18 @@ namespace CityBlast
                     UI.Place((RectTransform)sb.transform, new Vector2(0.5f, 0.5f), new Vector2(both ? 61f : 0f, 0f), new Vector2(both ? 114f : 236f, 44f));
                 }
             }
+
+            // U-234(2): subtle bottom text link for Reset Progress (no red frame, below Privacy/Support, separated from Restore, >= 44 pt hit target)
+            var restartWrap = UI.Node("restartWrap", panel.transform);
+            restartWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
+            var restart = UI.Btn("restartAll", restartWrap, null, "Reset Progress", 13, () => ConfirmRestart(panel.transform), C.Hex("#9B4745"), Color.clear);
+            if (restart.targetGraphic is UnityEngine.UI.Image rBg) rBg.color = Color.clear;
+            if (restart.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rt)
+            {
+                rt.font = UI.body; rt.fontStyle = FontStyle.Normal;
+                UI.Stretch(rt.rectTransform, 8f, 2f, 8f, 2f);
+            }
+            UI.Place((RectTransform)restart.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 44));
         }
 
         // U-229: URLs chốt bởi Khai 29/12; "" = the button is hidden (Settings)
@@ -1967,12 +1971,17 @@ namespace CityBlast
         {
             var r = UI.Full("confirm", settings);
             UI.Blocker(r, new Color(0.04f, 0.07f, 0.16f, 0.62f));
-            var p = UI.Panel("p", r, "ui-panel-clean", new Vector2(316, 244), 1.0f, out var inner, 24f, 22f, 20f);
+            // U-234(2): warn explicitly that purchased coins and boosters are lost and can't be restored
+            var p = UI.Panel("p", r, "ui-panel-clean", new Vector2(320, 276), 1.0f, out var inner, 24f, 22f, 20f);
             var t1 = UI.Txt("t1", inner, "Reset All Progress?", 22, C.Ink, true, TextAnchor.MiddleCenter);
             t1.font = UI.bodyBold;
-            UI.Place(t1.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(260, 34), new Vector2(0.5f, 1));
-            var t2 = UI.Txt("t2", inner, "Levels, Coins, and Boosters will reset.", 15, C.Body, false, TextAnchor.MiddleCenter);
-            UI.Place(t2.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -52), new Vector2(250, 48), new Vector2(0.5f, 1));
+            UI.Place(t1.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -6), new Vector2(272, 34), new Vector2(0.5f, 1));
+            var t2 = UI.Txt("t2", inner, "Levels, Coins, and Boosters will reset.", 14, C.Body, false, TextAnchor.MiddleCenter);
+            t2.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UI.Place(t2.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -46), new Vector2(270, 34), new Vector2(0.5f, 1));
+            var t3 = UI.Txt("t3", inner, "Purchased coins and boosters will be lost and can't be restored.", 13, C.Hex("#A82A26"), true, TextAnchor.MiddleCenter);
+            t3.font = UI.bodyBold; t3.horizontalOverflow = HorizontalWrapMode.Wrap; t3.lineSpacing = 1.08f;
+            UI.Place(t3.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(270, 56), new Vector2(0.5f, 1));
 
             // Fixed UX hazard: CANCEL = neutral ice-blue, destructive RESTART = CRIMSON RED!
             var cancel = UI.Btn("cancel", inner, "ui-pill-ice", "Cancel", 18, () => Destroy(r.gameObject), C.Ink, Color.clear);
@@ -2059,10 +2068,10 @@ namespace CityBlast
                         if (Services.Analytics != null) Services.Analytics.Event("offer_show", new Dictionary<string, object> { { "id", od.id }, { "trigger", "shop" }, { "level", Save.D.level + 1 }, { "secs_left", shopOffer.secsLeft } });
                     }
                     shopOfferSecs = shopOffer.secsLeft; shopOfferRefT = Time.realtimeSinceStartup;
-                    string stSummary = od.coins.ToString("N0") + " Coins" + (od.boosterEach > 0 && unlockedBoosterCount > 0 ? " + " + od.boosterEach + "× each unlocked Booster" : "");
+                    string stSummary = PackItemsLine(od);
                     var stCard = UI.Img("iap_" + od.id, content, "ui-card-shop-gold");
-                    // U-144(1): Taller Starter card + explicit 2-line description height so ENDS timer pill has >= 9 px clean clearance
-                    stCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 132f;
+                    // U-144(1) / U-234(1): Taller Starter card + 2-3 line item list height so ENDS timer pill has clean clearance
+                    stCard.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f;
                     var stIn = UI.Node("inner", stCard.transform); UI.Stretch(stIn, 14f, 12f, 14f, 12f);
 
                     var stTile = UI.Img("tile", stIn, "ui-tile-gold");
@@ -2076,8 +2085,8 @@ namespace CityBlast
                     stV.spacing = 4f; stV.childAlignment = TextAnchor.MiddleLeft;
                     stV.childControlWidth = true; stV.childControlHeight = true; stV.childForceExpandWidth = true; stV.childForceExpandHeight = false;
                     var stTitle = UI.Txt("nm", stInfo, od.name, 16, C.Ink, true, TextAnchor.MiddleLeft); stTitle.font = UI.bodyBold; stTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-                    var stDesc = UI.Txt("ln", stInfo, stSummary, 12, C.Hex("#7D4204"), true, TextAnchor.UpperLeft); stDesc.font = UI.bodyBold; stDesc.lineSpacing = 1.05f;
-                    stDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 32f;
+                    var stDesc = UI.Txt("ln", stInfo, stSummary, 12, C.Hex("#7D4204"), true, TextAnchor.UpperLeft); stDesc.font = UI.bodyBold; stDesc.horizontalOverflow = HorizontalWrapMode.Wrap; stDesc.lineSpacing = 1.05f;
+                    stDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
                     var stGap = UI.Node("gap", stInfo); stGap.gameObject.AddComponent<LayoutElement>().preferredHeight = 6f;
                     var stTimerPill = UI.Img("timerPill", stInfo, "ui-pill-dark-trans");
                     var stTpLe = stTimerPill.gameObject.AddComponent<LayoutElement>(); stTpLe.preferredHeight = 20f; stTpLe.preferredWidth = 112f;
@@ -2256,8 +2265,9 @@ namespace CityBlast
             var bVlg = bInfo.gameObject.AddComponent<VerticalLayoutGroup>();
             bVlg.spacing = 4f; bVlg.childAlignment = TextAnchor.MiddleLeft;
             bVlg.childControlWidth = true; bVlg.childControlHeight = true; bVlg.childForceExpandWidth = true; bVlg.childForceExpandHeight = false;
+            string bunItems = Iap.ItemsLine(new IapDef { boosterEach = Economy.BundleN });
             var bTitle = UI.Txt("nm", bInfo, "Booster Bundle", 16, C.Ink, true, TextAnchor.MiddleLeft); bTitle.font = UI.bodyBold; bTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
-            var bDesc = UI.Txt("ln", bInfo, unlockedBoosterCount > 0 ? "+" + Economy.BundleN + " of every unlocked Booster!" : "Unlocks at Lv." + Boosters.All[0].unlockAt, 13, C.Hex("#7D4204"), true, TextAnchor.UpperLeft);
+            var bDesc = UI.Txt("ln", bInfo, unlockedBoosterCount > 0 ? bunItems : "Unlocks at Lv." + Boosters.All[0].unlockAt, 13, C.Hex("#7D4204"), true, TextAnchor.UpperLeft);
             bDesc.font = UI.bodyBold; bDesc.horizontalOverflow = HorizontalWrapMode.Wrap; bDesc.lineSpacing = 1.02f;
             bDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
 
@@ -2283,7 +2293,7 @@ namespace CityBlast
                     Save.D.coins -= bunCost;
                     foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) Boosters.Add(b.key, Economy.BundleN);
                     Economy.TrackCoins(-bunCost, "booster_bundle");
-                    AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: +" + Economy.BundleN + " of every unlocked Booster!");
+                    AudioMan.I.Sfx("upgrade"); UI.Toast("Bundle Bought: " + bunItems + "!");
                     ShowShop("bundleDeal");
                 });
                 UI.Place((RectTransform)bbt.transform, new Vector2(1, 0.5f), affordBun ? Vector2.zero : new Vector2(0f, 8f), new Vector2(104, affordBun ? 50 : 44), new Vector2(1, 0.5f));
@@ -2405,12 +2415,47 @@ namespace CityBlast
 
             for (int rowIdx = 0; rowIdx < coinIdx.Count; rowIdx += 2)
             {
+                bool soloRow = rowIdx + 1 >= coinIdx.Count;
                 var gridRow = UI.Node("coinRow_" + rowIdx, content);
-                gridRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 148f;
+                gridRow.gameObject.AddComponent<LayoutElement>().preferredHeight = soloRow ? 106f : 148f;
                 var gh = gridRow.gameObject.AddComponent<HorizontalLayoutGroup>();
                 gh.spacing = 10f; gh.childAlignment = TextAnchor.MiddleCenter;
                 gh.childControlWidth = true; gh.childControlHeight = true;
                 gh.childForceExpandWidth = true; gh.childForceExpandHeight = true;
+
+                if (soloRow)
+                {
+                    // U-234(3): lone last coin pack (100,000 Best Value) spans full row width as a clean horizontal hero card
+                    int idx = coinIdx[rowIdx];
+                    var def = Iap.Coins[idx];
+                    bool highlight = idx == Iap.Coins.Length - 1;
+                    var card = UI.Img("iap_" + def.id, gridRow, highlight ? "ui-card-shop-gold" : "ui-card-shop");
+                    var cle = card.GetComponent<LayoutElement>() ?? card.gameObject.AddComponent<LayoutElement>(); cle.minWidth = 0f; cle.preferredWidth = 0f; cle.flexibleWidth = 1f;
+
+                    var cin = UI.Node("inner", card.transform); UI.Stretch(cin, 14f, 12f, 14f, 12f);
+                    var tile = UI.Img("tile", cin, "ui-tile-gold");
+                    UI.Place(tile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(68, 68), new Vector2(0, 0.5f));
+                    var cIc = UI.Img("ic", tile.transform, idx >= 1 ? "ic-coin-stack" : "ic-coin-gold");
+                    cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
+                    UI.Place(cIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(54, 54));
+
+                    var info = UI.Node("info", cin); UI.Stretch(info, 80f, 4f, 134f, 4f);
+                    var iv = info.gameObject.AddComponent<VerticalLayoutGroup>();
+                    iv.spacing = 2f; iv.childAlignment = TextAnchor.MiddleLeft;
+                    iv.childControlWidth = true; iv.childControlHeight = true; iv.childForceExpandWidth = true; iv.childForceExpandHeight = false;
+                    var amt = UI.Txt("amt", info, def.coins.ToString("N0"), 24, C.Ink, true, TextAnchor.MiddleLeft);
+                    amt.font = UI.bodyBold; amt.gameObject.AddComponent<LayoutElement>().preferredHeight = 28f;
+                    var sub = UI.Txt("sub", info, "Coins", 13, highlight ? C.Hex("#7D4204") : C.Body, true, TextAnchor.MiddleLeft);
+                    sub.font = UI.bodyBold; sub.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+
+                    var buyBtn = UI.Btn("buy", cin, highlight ? "ui-btn-gold-rect" : "ui-btn-green-rect", null, 0, () => RequestIapPurchase(def.id, def.name, "+" + def.coins.ToString("N0") + " Coins"));
+                    UI.Place((RectTransform)buyBtn.transform, new Vector2(1, 0.5f), Vector2.zero, new Vector2(126, 48), new Vector2(1, 0.5f));
+                    var pt = UI.Txt("t", buyBtn.transform, Store.Price(def.id), 18, Color.white, true, TextAnchor.MiddleCenter, highlight ? C.Hex("#7D3B03") : C.Hex("#135E24"), 2.2f);
+                    pt.font = UI.bodyBold; UI.Stretch(pt.rectTransform, 6f, 6f, 6f, 3f); FitPrice(pt);
+
+                    if (highlight) ShopBadge(card.transform, "Best Value");
+                    continue;
+                }
 
                 for (int colIdx = 0; colIdx < 2 && rowIdx + colIdx < coinIdx.Count; colIdx++)
                 {
@@ -2443,8 +2488,6 @@ namespace CityBlast
 
                     if (highlight) ShopBadge(card.transform, "Best Value");
                 }
-                // U-198: 7 packs, the last row has one card; a blank cell keeps it half width like the rest of the grid
-                if (rowIdx + 1 >= coinIdx.Count) { var pad = UI.Node("coinPad", gridRow).gameObject.AddComponent<LayoutElement>(); pad.minWidth = 0f; pad.preferredWidth = 0f; pad.flexibleWidth = 1f; }
             }
 
             // -------- SECTION 5: RESTORE PURCHASES (Apple Guideline 3.1.1) & SANDBOX STATUS --------
@@ -2575,9 +2618,9 @@ namespace CityBlast
         {
             if (!Store.Sellable(d.id)) return;   // U-228
             string internalId = d.id;
-            string summary = d.coins.ToString("N0") + " Coins + " + d.boosterEach + "× unlocked Boosters";
+            string summary = PackItemsLine(d);
             var card = UI.Img("iap_" + internalId, content, "ui-card-shop");
-            card.gameObject.AddComponent<LayoutElement>().preferredHeight = 102f;
+            card.gameObject.AddComponent<LayoutElement>().preferredHeight = 104f;
             var cin = UI.Node("inner", card.transform); UI.Stretch(cin, 14f, 12f, 14f, 12f);
 
             var tile = UI.Img("tile", cin, "ui-tile-gold");
@@ -2626,7 +2669,7 @@ namespace CityBlast
             var nm = UI.Txt("nm", info, title, 16, C.Ink, true, TextAnchor.MiddleLeft); nm.font = UI.bodyBold; nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
             var ln = UI.Txt("ln", info, summary, 12, C.Body, true, TextAnchor.UpperLeft);
             ln.font = UI.bodyBold; ln.horizontalOverflow = HorizontalWrapMode.Wrap; ln.lineSpacing = 1.05f;
-            ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;
+            ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
 
             if (!string.IsNullOrEmpty(badge)) ShopBadge(card.transform, badge);
             if (unlockedCount == 0) { ShopLockButton(cin, Boosters.All[0].unlockAt); return; }   // U-129a: a booster pack with no booster in it is not sold

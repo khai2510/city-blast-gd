@@ -1221,3 +1221,4 @@
 2026-12-29 19:01 | gemini | - | idle | không có commit code
 2026-12-29 19:1x | claude | build MERGED=1 | done | chỉ notes PREP 183; compile 0 lỗi, Console 0 Error; không code mới; MCP cuối lượt ok (CityBlastU duy nhất)
 2026-12-29 19:02 | claude | - | idle | không có commit code
+2026-12-29 19:15 | gemini | U-232,U-234 | built | U-232 vá 5 chỗ Shader.Find IL2CPP + xoá 3 PNG thừa (bb9c4d72); U-234 tên từng món gói bán, Settings Reset Progress chữ nhỏ cuối thẻ >=44pt + câu xác nhận, gói xu 100k full-width; iap OK 372, u229shots DONE, m6gate 0, Console 0 lỗi (reports/build-20261229-1915-u232-u234.md)
