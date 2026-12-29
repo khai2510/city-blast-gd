@@ -1305,3 +1305,4 @@
 2026-12-29 21:06 | claude | - | idle | build MERGED=1 nhưng gộp chỉ notes-claude (PREP 203, không code) → không có gì compile; U-236 (L40–L49, Khai 29/12 21h) mới ready → PREP kế viết phiếu U40/1-GD-SPEC.md trong wt; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error)
 2026-12-29 21:06 | claude | - | idle | không có commit code
 2026-12-29 21:16 | gemini | U-237 | done-ref | MERGED=0; xong gói tham khảo kiến trúc + chuỗi hình bóng & bảng màu chống lặp L40-L49 (chưa chốt toạ độ, chờ Claude U40/1-GD-SPEC.md): reports/u237-20261229-L40-49-arch-ref.md + 3 bảng PNG mac-shots/u237-ref/ (502-650 KB); gate0 33/33, m6gate exit 0, MCP ok (CityBlastU duy nhất, 0 Error/Warning)
+2026-12-29 21:16 | gemini | - | idle | không có commit code
