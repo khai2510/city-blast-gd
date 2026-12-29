@@ -1320,3 +1320,6 @@
 2026-12-29 22:47 | gemini |  | done | loop: handoff U-238 (build 105) + U-239 + U-237 U41 kèm ảnh kiểm chứng
 2026-12-29 22:51 | claude | test c28d6225 | PASS | U-238 2 hình OOPS vỡ nạp đúng L15/L17; U-239 Shop 7 bậc xu sao + Builder/Master ribbon/hero đúng chỗ, không che; Console 0/0, m6gate 0, save giữ nguyên; MCP ok (unity/.loop/reports/test-20261229-2247.md)
 2026-12-29 22:52 | claude | cg-good-20261229-224746-1292-11981 | pass | chấm PASS (unity/.loop/reports/test-20261229-2247.md)
+2026-12-29 23:1x | claude | build e33a4b15 (MERGED 12) | done | U-240 kiểm 4 đường trong Unity có ảnh, sửa dòng chờ Shop + Pointer cảnh báo (0b6c4d46, cherry-pick tag 104 sạch), iap OK 372, m6gate 0; U-236 L40 lời giải 9/10, L41 5/5, 41:S 3/3, 40:S 3/4, khung đạt; Console 0/0; MCP ok
+2026-12-29 23:11 | claude |  | done | loop: handoff U-240 kiểm trong Unity + U-236 L40/L41 lời giải, chờ Gemini chấm
+2026-12-29 23:48 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261229-2314.md), trả về cg-pre-20261229-225234-1292-23028
