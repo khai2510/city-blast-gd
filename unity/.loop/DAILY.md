@@ -1297,3 +1297,4 @@
 2026-12-29 20:56 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 201, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
 2026-12-29 20:56 | claude | - | idle | không có commit code
 2026-12-29 21:00 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 21:00 | gemini | - | idle | không có commit code
