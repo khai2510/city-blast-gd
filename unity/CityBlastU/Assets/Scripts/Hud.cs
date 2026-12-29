@@ -54,6 +54,16 @@ namespace CityBlast
         readonly List<UnityEngine.UI.Image> tntTagBg = new List<UnityEngine.UI.Image>();   // U-181(2)
         readonly List<UnityEngine.UI.Text> tntTagT = new List<UnityEngine.UI.Text>();
         readonly List<int> tntTagN = new List<int>();
+        readonly List<Vector2> tntTagRaw = new List<Vector2>();            // U-246(1): raw corner in tagLayer space
+        readonly List<Vector2> tntTagPrevRaw = new List<Vector2>();        // U-246(1): previous frame raw corner for lag-free orbit tracking
+        readonly List<Vector2> tntTagPlaced = new List<Vector2>();         // U-246(1): resolved non-overlapping anchoredPosition
+        readonly List<bool> tntTagHasPlaced = new List<bool>();
+        readonly List<bool> tntTagActive = new List<bool>();
+        readonly List<int> tntTagTouch = new List<int>();                  // U-246(1): recency sequence so last-tapped badge stays on top
+        readonly List<int> tntActiveOrder = new List<int>(16);
+        readonly List<int> tntActiveSorted = new List<int>(16);
+        readonly List<Vector2> tntSolveCenter = new List<Vector2>(16);
+        int tntTouchSeq;
         readonly List<UnityEngine.UI.Text> keepTagN = new List<UnityEngine.UI.Text>();
         readonly List<UnityEngine.UI.Image> keepTagBg = new List<UnityEngine.UI.Image>();
         readonly List<UnityEngine.UI.Image> keepTagCore = new List<UnityEngine.UI.Image>();   // U-183(1)
@@ -876,6 +886,8 @@ namespace CityBlast
         void BuildU61b(RectTransform band, bool isHard, bool isBoss)
         {
             tntTags.Clear(); tntTagBg.Clear(); tntTagT.Clear(); tntTagN.Clear();
+            tntTagRaw.Clear(); tntTagPrevRaw.Clear(); tntTagPlaced.Clear(); tntTagHasPlaced.Clear(); tntTagActive.Clear(); tntTagTouch.Clear();
+            tntTouchSeq = 0;
             keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagCore.Clear(); keepTagIc.Clear(); keepTagPct.Clear(); retLines.Clear();
             keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
@@ -1106,14 +1118,30 @@ namespace CityBlast
                 UI.Stretch(t.rectTransform);
                 bg.gameObject.SetActive(false);
                 tntTags.Add(bg.rectTransform); tntTagBg.Add(bg); tntTagT.Add(t); tntTagN.Add(0);
+                tntTagRaw.Add(Vector2.zero); tntTagPrevRaw.Add(Vector2.zero); tntTagPlaced.Add(Vector2.zero);
+                tntTagHasPlaced.Add(false); tntTagActive.Add(false); tntTagTouch.Add(0);
             }
             var tag = tntTags[i];
             if (tag == null) return;
             if (tag.gameObject.activeSelf != on) tag.gameObject.SetActive(on);
-            if (!on) { tntTagN[i] = 0; return; }
+            if (!on)
+            {
+                tntTagN[i] = 0;
+                tntTagActive[i] = false;
+                tntTagHasPlaced[i] = false;
+                return;
+            }
             Vector2 p;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(tagLayer, screen, null, out p);
-            tag.anchoredPosition = p;
+            bool newlyShown = !tntTagActive[i];
+            tntTagActive[i] = true;
+            if (newlyShown)
+            {
+                tntTagPrevRaw[i] = p;
+                tntTagTouch[i] = ++tntTouchSeq;
+            }
+            tntTagRaw[i] = p;
+            if (!tntTagHasPlaced[i]) tag.anchoredPosition = p;
             if (tntTagBg[i] != null)
             {
                 bool occ = IsTntClusterFullyOccluded(screen);
@@ -1122,9 +1150,214 @@ namespace CityBlast
             }
             if (tntTagN[i] == n) return;
             // one more on the pile: its own picture is not seen, so the count answers the tap
+            tntTagTouch[i] = ++tntTouchSeq;
             if (n > tntTagN[i] && !Save.D.rm) UI.Bump(tag, 1.25f, 0.18f);
             tntTagN[i] = n;
+            tag.sizeDelta = n >= 10 ? new Vector2(32f, 19f) : new Vector2(28f, 19f);
             tntTagT[i].text = "×" + n;
+        }
+
+        // U-246(1): Spread overlapping "xN" badges laterally/cleanly without covering TNT sprites, keeping last-tapped badge on top and zero frame-to-frame hopping
+        void LayoutTntTags()
+        {
+            if (tagLayer == null || tntTags.Count == 0) return;
+            tntActiveOrder.Clear();
+            for (int i = 0; i < tntTags.Count; i++)
+            {
+                if (tntTagActive[i] && tntTags[i] != null && tntTags[i].gameObject.activeSelf)
+                    tntActiveOrder.Add(i);
+            }
+            int count = tntActiveOrder.Count;
+            if (count == 0) return;
+
+            // Sort draw order by recency (last tapped / incremented draws on top)
+            tntActiveSorted.Clear();
+            for (int m = 0; m < count; m++) tntActiveSorted.Add(tntActiveOrder[m]);
+            for (int a = 1; a < count; a++)
+            {
+                int key = tntActiveSorted[a];
+                int keyTouch = tntTagTouch[key];
+                int b = a - 1;
+                while (b >= 0 && (tntTagTouch[tntActiveSorted[b]] > keyTouch || (tntTagTouch[tntActiveSorted[b]] == keyTouch && tntActiveSorted[b] > key)))
+                {
+                    tntActiveSorted[b + 1] = tntActiveSorted[b];
+                    b--;
+                }
+                tntActiveSorted[b + 1] = key;
+            }
+            for (int m = 0; m < count; m++)
+                tntTags[tntActiveSorted[m]].SetAsLastSibling();
+
+            Rect bounds = tagLayer.rect;
+            float minX = bounds.xMin + 12f, maxX = bounds.xMax - 12f;
+            float minY = bounds.yMin + 92f, maxY = bounds.yMax - 76f;
+
+            // Initialize solver centers in deterministic index order (tntActiveOrder is ascending by tag index)
+            tntSolveCenter.Clear();
+            for (int m = 0; m < count; m++)
+            {
+                int idx = tntActiveOrder[m];
+                Vector2 sz = tntTags[idx].sizeDelta;
+                Vector2 cOff = new Vector2(sz.x * 0.3f, sz.y * 0.3f);
+                tntSolveCenter.Add(tntTagRaw[idx] + cOff);
+            }
+
+            if (count >= 2)
+            {
+                const int Iterations = 16;
+                for (int it = 0; it < Iterations; it++)
+                {
+                    // 1) Badge-vs-badge separation: push laterally when close so every number stays legible
+                    for (int a = 0; a < count; a++)
+                    {
+                        int idxA = tntActiveOrder[a];
+                        Vector2 szA = tntTags[idxA].sizeDelta;
+                        Vector2 rawA = tntTagRaw[idxA];
+                        for (int b = a + 1; b < count; b++)
+                        {
+                            int idxB = tntActiveOrder[b];
+                            Vector2 szB = tntTags[idxB].sizeDelta;
+                            Vector2 rawB = tntTagRaw[idxB];
+                            float minDx = (szA.x + szB.x) * 0.5f + 3.5f;
+                            float minDy = (szA.y + szB.y) * 0.5f + 3.0f;
+                            Vector2 d = tntSolveCenter[b] - tntSolveCenter[a];
+                            float ox = minDx - Mathf.Abs(d.x);
+                            float oy = minDy - Mathf.Abs(d.y);
+                            if (ox <= 0f || oy <= 0f) continue;
+
+                            float rawDx = rawB.x - rawA.x;
+                            float rawDy = rawB.y - rawA.y;
+                            float sx;
+                            if (Mathf.Abs(rawDx) > 3.5f) sx = rawDx >= 0f ? 1f : -1f;
+                            else if (tntTagHasPlaced[idxA] && tntTagHasPlaced[idxB] && Mathf.Abs(tntTagPlaced[idxB].x - tntTagPlaced[idxA].x) > 3.0f)
+                                sx = (tntTagPlaced[idxB].x - tntTagPlaced[idxA].x) >= 0f ? 1f : -1f;
+                            else if (Mathf.Abs(rawDy) > 2.0f) sx = rawDy >= 0f ? 1f : -1f;
+                            else sx = 1f;
+
+                            float sy = Mathf.Abs(rawDy) > 2.0f ? (rawDy >= 0f ? 1f : -1f) : (Mathf.Abs(d.y) > 0.5f ? (d.y >= 0f ? 1f : -1f) : 1f);
+
+                            // Prefer lateral spread so stacked / clustered bombs fan out left & right cleanly
+                            if (ox * 0.80f <= oy || (Mathf.Abs(rawDx) < 18f && Mathf.Abs(rawDy) < 22f && it < 6))
+                            {
+                                float push = ox * 0.52f;
+                                Vector2 ca = tntSolveCenter[a]; ca.x -= sx * push; tntSolveCenter[a] = ca;
+                                Vector2 cb = tntSolveCenter[b]; cb.x += sx * push; tntSolveCenter[b] = cb;
+                            }
+                            else
+                            {
+                                float push = oy * 0.52f;
+                                Vector2 ca = tntSolveCenter[a]; ca.y -= sy * push; tntSolveCenter[a] = ca;
+                                Vector2 cb = tntSolveCenter[b]; cb.y += sy * push; tntSolveCenter[b] = cb;
+                            }
+                        }
+                    }
+
+                    // 2) Keep badges clear of TNT bomb icons (push outward sideways or upward, never downward over a bomb)
+                    for (int a = 0; a < count; a++)
+                    {
+                        int idxA = tntActiveOrder[a];
+                        Vector2 szA = tntTags[idxA].sizeDelta;
+                        Vector2 ca = tntSolveCenter[a];
+                        for (int k = 0; k < count; k++)
+                        {
+                            int idxK = tntActiveOrder[k];
+                            Vector2 bc = tntTagRaw[idxK] + new Vector2(-10f, -13f);
+                            float reqX = szA.x * 0.5f + 10.5f;
+                            float reqY = szA.y * 0.5f + 13.5f;
+                            float dx = ca.x - bc.x;
+                            float dy = ca.y - bc.y;
+                            float ox = reqX - Mathf.Abs(dx);
+                            float oy = reqY - Mathf.Abs(dy);
+                            if (ox <= 0f || oy <= 0f) continue;
+
+                            if (ox <= oy * 1.15f)
+                            {
+                                float s = Mathf.Abs(dx) > 1.5f ? (dx >= 0f ? 1f : -1f) : (ca.x >= tntTagRaw[idxA].x ? 1f : -1f);
+                                ca.x += s * ox * 0.65f;
+                            }
+                            else
+                            {
+                                ca.y += oy * 0.65f;
+                            }
+                        }
+
+                        // 3) Gentle tether back toward own bomb during early iterations only; final 6 iterations enforce hard separation
+                        Vector2 anchorC = tntTagRaw[idxA] + new Vector2(szA.x * 0.3f, szA.y * 0.3f);
+                        if (it < 10)
+                            ca = Vector2.Lerp(ca, anchorC, 0.08f);
+                        Vector2 off = ca - anchorC;
+                        if (off.sqrMagnitude > 68f * 68f)
+                            ca = anchorC + off.normalized * 68f;
+                        ca.x = Mathf.Clamp(ca.x, minX + szA.x * 0.5f, maxX - szA.x * 0.5f);
+                        ca.y = Mathf.Clamp(ca.y, minY + szA.y * 0.5f, maxY - szA.y * 0.5f);
+                        tntSolveCenter[a] = ca;
+                    }
+                }
+
+                // 4) Final hard badge-vs-badge pass after bomb clearance so dense clusters (6+ stacks) still guarantee 0 overlaps
+                for (int pass = 0; pass < 4; pass++)
+                {
+                    for (int a = 0; a < count; a++)
+                    {
+                        int idxA = tntActiveOrder[a];
+                        Vector2 szA = tntTags[idxA].sizeDelta;
+                        for (int b = a + 1; b < count; b++)
+                        {
+                            int idxB = tntActiveOrder[b];
+                            Vector2 szB = tntTags[idxB].sizeDelta;
+                            float minDx = (szA.x + szB.x) * 0.5f + 3.0f;
+                            float minDy = (szA.y + szB.y) * 0.5f + 2.5f;
+                            Vector2 d = tntSolveCenter[b] - tntSolveCenter[a];
+                            float ox = minDx - Mathf.Abs(d.x);
+                            float oy = minDy - Mathf.Abs(d.y);
+                            if (ox <= 0f || oy <= 0f) continue;
+                            if (ox <= oy)
+                            {
+                                float sx = d.x >= 0f ? 1f : -1f;
+                                float push = ox * 0.52f;
+                                Vector2 ca = tntSolveCenter[a]; ca.x = Mathf.Clamp(ca.x - sx * push, minX + szA.x * 0.5f, maxX - szA.x * 0.5f); tntSolveCenter[a] = ca;
+                                Vector2 cb = tntSolveCenter[b]; cb.x = Mathf.Clamp(cb.x + sx * push, minX + szB.x * 0.5f, maxX - szB.x * 0.5f); tntSolveCenter[b] = cb;
+                            }
+                            else
+                            {
+                                float sy = d.y >= 0f ? 1f : -1f;
+                                float push = oy * 0.52f;
+                                Vector2 ca = tntSolveCenter[a]; ca.y = Mathf.Clamp(ca.y - sy * push, minY + szA.y * 0.5f, maxY - szA.y * 0.5f); tntSolveCenter[a] = ca;
+                                Vector2 cb = tntSolveCenter[b]; cb.y = Mathf.Clamp(cb.y + sy * push, minY + szB.y * 0.5f, maxY - szB.y * 0.5f); tntSolveCenter[b] = cb;
+                            }
+                        }
+                    }
+                }
+            }
+
+            bool instant = Save.D != null && Save.D.rm;
+            float smooth = 1f - Mathf.Exp(-24f * Mathf.Min(0.05f, Time.unscaledDeltaTime));
+            for (int m = 0; m < count; m++)
+            {
+                int idx = tntActiveOrder[m];
+                Vector2 sz = tntTags[idx].sizeDelta;
+                Vector2 cOff = new Vector2(sz.x * 0.3f, sz.y * 0.3f);
+                Vector2 center = tntSolveCenter[m];
+                center.x = Mathf.Clamp(center.x, minX + sz.x * 0.5f, maxX - sz.x * 0.5f);
+                center.y = Mathf.Clamp(center.y, minY + sz.y * 0.5f, maxY - sz.y * 0.5f);
+                Vector2 target = center - cOff;
+                Vector2 rawDelta = tntTagRaw[idx] - tntTagPrevRaw[idx];
+                tntTagPrevRaw[idx] = tntTagRaw[idx];
+
+                if (!tntTagHasPlaced[idx] || instant)
+                {
+                    tntTagPlaced[idx] = target;
+                    tntTagHasPlaced[idx] = true;
+                }
+                else
+                {
+                    // Carry raw camera motion immediately without lag, then ease separation delta with deadband so steady frames have 0 jitter
+                    Vector2 cur = tntTagPlaced[idx] + rawDelta;
+                    Vector2 diff = target - cur;
+                    tntTagPlaced[idx] = diff.sqrMagnitude <= 0.16f ? cur : cur + diff * smooth;
+                }
+                tntTags[idx].anchoredPosition = tntTagPlaced[idx];
+            }
         }
 
         // U-181(2): True iff every live TNT in the screen cluster at tagScreen is occluded behind building colliders
@@ -1414,6 +1647,7 @@ namespace CityBlast
         void LateUpdate()
         {
             if (root == null || tagLayer == null || activeGame == null || activeGame.sim == null) return;
+            LayoutTntTags();
             if (activeGame.sim.keepCount == 0) return;
 
             bool inPlan = activeGame.phase == Game.Phase.Plan && Visible;
