@@ -1390,3 +1390,5 @@
 2026-12-30 05:3x | claude | 6b326ad2 | done | build MERGED=5 U-236 web L48: check 48 exit 0, L38 không đổi (check giống byte), 0 đổi CityBlastU; MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0/0)
 2026-12-30 05:25 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-052314-1292-18341-claude
 2026-12-30 05:25 | claude |  | done | loop: handoff claude build U-236 (L48 web, L38 không đổi)
+2026-12-30 05:32 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-052532-1292-24431-gemini
+2026-12-30 05:32 | gemini | cg-good-20261230-052532-1292-24431 | pass | chấm PASS (unity/.loop/reports/test-20261230-0530.md)
