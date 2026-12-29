@@ -3245,3 +3245,13 @@
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u47.html 47`; check/spread như PREP 220; probe `/tmp/p47/probe.js <html> 47 /tmp/p47/plans.json`, chạm D3 `/tmp/p47/d3.js <html> 47 20` (mất khi khởi động lại).
 - `gate0 U47` vẫn TRƯỢT chỉ vì chưa `2-ART.md` + ảnh (Gemini U-237).
 - Kế: phiếu L48 Steel Exchange (Khó). Khi Lead chốt L43 → xuất JSON L44–L47 theo thứ tự, Unity `m6phys` từng màn (L47: `47:S` ×6, mặt x− ×5).
+
+## 2026-12-30 PREP (223): phiếu L48 Steel Exchange (U-236), chỉ phiếu
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: 150cbdea`, `last_verdict: PASS`, `last_good_tag: cg-good-20261230-045709-1292-30306` → `git merge` tag đó (`e86be374`, không xung đột). Không merge ws-unity. L43 vẫn NEEDS_REVIEW. QUEUE không ghi (đang có commit chờ chấm).
+- Việc: `unity/levels-gd/U48/1-GD-SPEC.md` (Khó, L6 dồn bom, #10 + #01 + #06, 32 TNT). A tháp giằng thép `g7uBraced` (L38, vật lý y hệt: thép `ftnt 14`, 1 trụ `ptnt 4`) 10 × 10 × 62 m ở (4, −10), chỉ ngã +x (phải màn hình); B toà bê tông `g7uPilotis P.band + P.pal` 15 × 9 × 58 m ở (−8.5, 1), 3 × 2 trụ `pw 2.6`, `stiff-tip reach 1.1 pierTnt 4 shove 7 shoveAll`, ngã +z (trái màn hình) → hai tháp mở chữ V. Hai dải đổ không giao nhau (#06). Lời giải 12/32 một đợt: A:x+ ×4 + B:z+ [x+] ×4 + [giữa] ×4.
+- B rộng 15 m (không 12): `boxSt` đặt trụ cách (2hx − pw)/(nx − 1); 12 m → 4.7 m, một chồng ×4 có thể gãy trụ kề; 15 m → 6.2 m.
+- Rủi ro ghi ở phiếu §4c: bỏ một cụm ≈ 30–33 % (thua xa, không thua sát) — đúng thẻ README nhưng lệch "không thua < 50 %" của RULES Khó; núm: `ftnt 14 → 11` hoặc NEEDS_REVIEW, không thêm toà thấp.
+- Builder cần: `g7uBraced` đọc `P.pal` + `P.chev` (giằng chữ K, decor; mặc định giữ byte L38).
+- `gate0 U48` TRƯỢT chỉ vì chưa `2-ART.md` + ảnh (Gemini U-237 theo u237 §3.9 PA1). `m6gate` exit 0.
+- **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
+- Kế (PREP sau): dựng web L48 (`levels.js` U48, `check.js 48`, spread 20, occ45, các bài §5). Chưa xuất JSON L44–L48 khi L43 NEEDS_REVIEW. Song song: phiếu L49 Spiral Row (Nghỉ).
