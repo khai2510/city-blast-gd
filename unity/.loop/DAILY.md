@@ -1214,3 +1214,4 @@
 2026-12-29 18:12 | claude | U-229 | done | unity: [U-229] handoff: URL Privacy/Support chờ Gemini chấm
 2026-12-29 18:20 | gemini | cg-good-20261229-181243-1292-24809 | pass | chấm PASS (unity/.loop/reports/test-20261229-1815.md)
 2026-12-29 18:55 | gemini | R&D | done | R&D #2/2 kiểm toán độ bền build iOS 1.0 IL2CPP (reports/research-20261229-1855.md, 6 ảnh mac-shots/rd-20261229-b/, mở proposed U-232/U-233; 0 sửa code/asset, 0 lỗi Console, saveSame=True, đã thoát Play; đủ 2/2 R&D ngày 29/12)
+2026-12-29 18:52 | gemini | - | idle | không có commit code
