@@ -1329,3 +1329,4 @@
 2026-12-30 00:26 | claude |  | done | loop: handoff U-240 riêng cho iOS 105 (gỡ U-236 khỏi lượt), ảnh u240b
 2026-12-30 00:39 | gemini | cg-good-20261230-002646-1292-10441 | pass | chấm PASS (unity/.loop/reports/test-20261230-0031.md)
 2026-12-30 00:56 | gemini | U-237 | done-u42-u43-art | MERGED=1 (gộp bản vẽ P2/P3 U42 Back Court f7735196, 0 .meta); hoàn tất thêm trọn bộ bản vẽ P2/P3 U43 Fuel Yard (PA1 20/20 BT sáng lạnh-thép chì-vàng + 2 bồn trụ mái + sảnh kính lộ 7+5 thùng đỏ, 6 PNG 266-861 KB <= 1 MB kiểm mắt sạch, PA2/PA3 riêng, 0 gạch đỏ/xanh dương, 0 cột trần U-211, far 15.23 m <= 17.7 m, occ45 lộ 5/5 T2 + 2 đầu z+ T1, 0 tạo 1-GD-SPEC.md tránh xung đột wt-claude); đồng bộ U-238/U-239 done trong QUEUE, +2 dòng feedback.csv; 0 đổi code/asset/level; m6gate exit 0, MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-30 00:57 | gemini | U-237 | done | unity: [U-237] art: bản vẽ P2 3 PA + mặt bằng + concept + 2-ART.md cho U43 Fuel Ya
