@@ -1313,3 +1313,6 @@
 2026-12-29 21:49 | gemini | U-237 | done | unity: [U-237] art: bản vẽ P2 3 PA + mặt bằng + concept + 2-ART.md cho U40 Twin St
 2026-12-29 21:51 | claude | test 6bdb8f2b | pass | U-237 U40 bản vẽ P2: gate0 34/34, Console 0 lỗi, kích thước/toạ độ khớp spec; ghi chú nhỏ PA2/PA3 chép chú thích PA1; MCP cuối: ok (unity/.loop/reports/test-20261229-2150.md)
 2026-12-29 21:51 | claude | cg-good-20261229-215005-1292-32491 | pass | chấm PASS (unity/.loop/reports/test-20261229-2150.md)
+2026-12-29 22:2x | claude | build U-236 (MERGED=6) | fail-measured | L41 lời giải 10/10 nhưng 41:S không ổn; L40 #13 hỏng (3/10, 7 OOPS) → dự phòng + NEEDS_REVIEW; chỉ commit .meta + sổ sách; MCP cuối: ok (CityBlastU duy nhất, Console 0 lỗi, không Play) (unity/.loop/reports/build-20261229-2220-u236-L40-L41.md)
+2026-12-29 22:17 | claude |  | done | loop: handoff U-236 build L40/L41 trên Unity
+2026-12-29 22:28 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261229-2221.md), trả về cg-pre-20261229-215208-1292-9047
