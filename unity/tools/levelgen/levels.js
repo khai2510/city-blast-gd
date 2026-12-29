@@ -1442,5 +1442,36 @@ const U47 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L47: the two x- columns of T hide behind its own shaft (by design: the light side, the lesson pair x+ shows)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46, 47: U47 };
+// U-236 L48 Steel Exchange (spec unity/levels-gd/U48; HARD after the L47 normal; lesson L6 "pile the bombs on the hard spot" + catalog
+// U-99 #10 steel braced frame + #01 thick piers + #06 two clusters share one stock; 32 TNT; no blue building, no drums, nothing new). Two
+// towers across an open square: A a 62 m smoked-glass steel-braced tower (g7uBraced as L38, same physics: steel frame ftnt 14 on x-, ONE
+// concrete pier ptnt 4 on x+; P.chev K braces + P.pal decor) that can only fall +x (right of the screen); B a 58 m sand concrete exchange
+// (g7uPilotis P.band + P.pal) on 3 x 2 thick piers pw 2.6 (pierTnt 4, reach 1.1: two NEIGHBOUR piers of one face) that falls +z (left).
+// Neither fall band holds the other tower: one blast cannot drop both, the stock must be shared. A:x+ floor 0 [0] = the pier; B:z+ floor
+// 0 = the z+ pier row ([1] middle, [2] x+). PREP 224: web only, no L48.json (L43 NEEDS_REVIEW, slots in order).
+const U48w1 = [['tnt', 'A:x+', 0, 0], ['tnt', 'A:x+', 0, 0], ['tnt', 'A:x+', 0, 0], ['tnt', 'A:x+', 0, 0],
+  ['tnt', 'B:z+', 0, 2], ['tnt', 'B:z+', 0, 2], ['tnt', 'B:z+', 0, 2], ['tnt', 'B:z+', 0, 2],
+  ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1], ['tnt', 'B:z+', 0, 1]];
+const U48 = {
+  name: 'Steel Exchange', bp: 'U48', slot: 48, tier: 'H', f: 9, kind: 'scene', hero: 'A,B', heroId: 'U-U48', teaches: '', hard: true,
+  target: 0.85, yaw: 0, d: 1,
+  base: { A: 'none', B: { preset: 'stiff-tip', reach: 1.1, shove: 7, shoveAll: 1, pierTnt: 4 },
+    '*': { preset: 'stiff-tip', reach: 1.1, shove: 7, shoveAll: 1, pierTnt: 4 } },
+  sf: [],
+  pattern: 'ground, concrete + steel, hard, two clusters: a 62 m smoked-glass tower braced with steel stands on a steel frame and one thick concrete pier; across the square a 58 m sand concrete exchange stands on six thick piers; pile TNT on the one pier and on two neighbour piers, and save enough for both towers',
+  parts: [
+    { id: 'A', kind: 'g7uBraced', x: 4.0, z: -10.0, hx: 5.0, hz: 5.0, gh: 8.0, hs: 62.0, ns: 8, pw: 2.6, ptnt: 4, ftnt: 14, chev: 1,
+      pal: { steel: 0x475569, steelL: 0x64748B, steelD: 0x334155, glass: 0x324A5C, glassL: 0x3E5A6E, lobby: 0x1E2933, beam: 0xE2A832 }, bg0: 521 },
+    { id: 'B', kind: 'g7uPilotis', x: -8.5, z: 1.0, hx: 7.5, hz: 4.5, gh: 10.0, hs: 58.0, ns: 6, gx: 3, gz: 2, pw: 2.6, band: 1,
+      gwall: { shop: ['z+', 'x+'] },
+      pal: { col: 0x9E8F7A, colD: 0x7E715F, colT: 0xC9BBA2, body: 0xD8C9B0, lite: 0xE8DCC8, band: 0x3A4048, glass: 0x3A4048, roof: 0x8C7E68 }, bg0: 531 }
+  ],
+  charges: { tnt: 32 }, tntStart: 32,
+  tip: '', dud: 'Not yet. Pile them up!',
+  ftip: 'Save TNT for both towers.',
+  sol: U48w1, solW: [U48w1],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['A', 'B'], wrong: ['A', 'B'], other: true, occInfo: 'L48: A x+ pier and B z+ / x+ piers show; A x- is the steel frame (by design)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46, 47: U47, 48: U48 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
