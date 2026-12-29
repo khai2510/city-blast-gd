@@ -48,6 +48,11 @@ namespace CityBlast
         }
         public static bool Live { get { return Services.IAP != null && Services.IAP.Ready; } }
         public static bool CanSell { get { return Live || Sandbox; } }
+        // U-240(4): a real store is set up (the release build's Unity IAP) but has not answered yet (offline, App Store slow):
+        // the Shop and the Coin Shortage card say so instead of showing nothing. Never in the Editor / TEST sandbox.
+        public static bool Waiting { get { return !Sandbox && Services.IAP != null && !(Services.IAP is StubIAP); } }
+        public const string WaitLine = "Store is loading. Check your connection.";
+        static void Contacting() { UI.Toast("Contacting the App Store..."); }
 
         // U-228 (iOS release): a pack is drawn only when it can really be bought: the live store knows it and has a price for it
         // (a product missing or rejected on App Store Connect has none), or the fake store of the Editor / CB_TEST_STORE build.
@@ -178,6 +183,7 @@ namespace CityBlast
             if (Live)
             {
                 Init();   // the provider may have been set after App start
+                Contacting();   // U-240(4): the App Store sheet can take seconds to come up; the tap is answered now
                 var o = new Order { id = id }; cur = o; curT = Time.realtimeSinceStartup;
                 bool answered = false;
                 Services.IAP.Purchase(sku, (res, err) =>
@@ -276,6 +282,7 @@ namespace CityBlast
             if (Time.realtimeSinceStartup - restoreT < 60f) return;   // already asking
             restoreT = Time.realtimeSinceStartup;
             Init();
+            Contacting();   // U-240(4)
             Services.IAP.Restore((ok, owned) =>
             {
                 restoreT = -999f;

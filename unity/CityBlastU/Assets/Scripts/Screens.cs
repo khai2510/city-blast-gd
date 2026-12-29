@@ -1114,7 +1114,8 @@ namespace CityBlast
             var cIc = UI.Img("x", closeX.transform, "ui-ic-white-x"); cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
             UI.Stretch(cIc.rectTransform, 10f, 10f, 10f, 10f);
 
-            string subStr = need == 1 ? "Beat 1 more new level to unlock!" : ("Beat " + need + " more new levels to unlock!");
+            // U-240(3): past the build's last level no new level can fill the chest
+            string subStr = PastLast ? "More levels soon" : need == 1 ? "Beat 1 more new level to unlock!" : ("Beat " + need + " more new levels to unlock!");
             var sub = UI.Txt("sub", panel.transform, subStr, 15, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.4f);
             sub.font = UI.bodyBold;
             sub.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
@@ -1148,8 +1149,8 @@ namespace CityBlast
                 UI.Stretch(st.rectTransform, 4f, 4f, 4f, 4f);
             }
 
-            string progLabel = prog + "/" + Economy.ChestEvery + (need == 1 ? " · 1 more to open!" : (" · " + need + " more to open"));
-            var pTxt = UI.Txt("progTxt", tray.transform, progLabel, 13, need == 1 ? C.Hex("#FFE27A") : Color.white, true, TextAnchor.MiddleCenter);
+            string progLabel = prog + "/" + Economy.ChestEvery + (PastLast ? "" : need == 1 ? " · 1 more to open!" : (" · " + need + " more to open"));
+            var pTxt = UI.Txt("progTxt", tray.transform, progLabel, 13, need == 1 && !PastLast ? C.Hex("#FFE27A") : Color.white, true, TextAnchor.MiddleCenter);
             pTxt.font = UI.bodyBold; pTxt.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
 
             var rewPill = UI.Img("rewardPill", panel.transform, "ui-pill-cream");
@@ -1893,10 +1894,7 @@ namespace CityBlast
             ToggleRowLayout(panel.transform, "Music", () => Save.D.music, v => Save.D.music = v, "ui-ic-white-music");
             if (Application.isMobilePlatform)
                 ToggleRowLayout(panel.transform, "Vibration", () => Save.D.vib, v => { Save.D.vib = v; if (v) Services.Haptics.Play("toggle_on"); else Services.Haptics.Cancel(null); }, "ui-ic-white-motion");   // U-109
-            bool anyBooster = false;
-            foreach (var b in Boosters.All) if (Boosters.Unlocked(b.key)) anyBooster = true;
-            if (anyBooster)
-                ToggleRowLayout(panel.transform, "Confirm Boosters", () => Save.D.bconf, v => Save.D.bconf = v, "ui-ic-white-shield");
+            // U-240(2): no "Confirm Boosters" row — nothing ever read Save.D.bconf (the field stays so old saves load)
             ToggleRowLayout(panel.transform, "Reduce Motion", () => Save.D.rm, v => { Save.D.rm = v; App.I.ApplyReduceMotion(); }, "ui-ic-white-motion");
 
             // Primary glossy DONE button cleanly positioned first with +3px optical label lift!
@@ -2453,6 +2451,12 @@ namespace CityBlast
             var coinIdx = new List<int>();
             for (int i = 0; i < Iap.Coins.Length; i++) if (Store.Sellable(Iap.Coins[i].id)) coinIdx.Add(i);
             if (coinIdx.Count > 0) ShopSectionHeader(content, "Coin Packs");
+            else if (Store.Waiting)   // U-240(4): the store has no prices yet: one line, not an empty Shop (redrawn when it answers)
+            {
+                ShopSectionHeader(content, "Coin Packs");
+                var wait = UI.Txt("storeWait", content, Store.WaitLine, 14, Color.white, true, TextAnchor.MiddleCenter, C.Ink, 2.0f);
+                wait.font = UI.bodyBold; wait.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+            }
 
             for (int rowIdx = 0; rowIdx < coinIdx.Count; rowIdx += 2)
             {
@@ -2841,7 +2845,7 @@ namespace CityBlast
                 else { offerModalSecs = 0; offerModalTimerTxt.text = "Offer Ended"; Refresh(); }
             }
             // U-196(1): Warm golden pulse on Home Chest button & subtle shimmer on 5th empty dot at 4/5 (static under Reduce Motion)
-            if (home != null && home.gameObject.activeSelf && homeChestProg == Economy.ChestEvery - 1)
+            if (home != null && home.gameObject.activeSelf && homeChestProg == Economy.ChestEvery - 1 && !PastLast)   // U-240(3): no pulse past the last level
             {
                 float p = Save.D.rm ? 0.72f : (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 3.8f));
                 if (homeChestGlowImg != null)
@@ -2882,7 +2886,7 @@ namespace CityBlast
         void SyncHomeChestProgress(int prog)
         {
             homeChestProg = prog;
-            bool almost = prog == Economy.ChestEvery - 1;
+            bool almost = prog == Economy.ChestEvery - 1 && !PastLast;   // U-240(3)
             if (homeChestPillImg != null)
             {
                 // Keep dark navy pill backing so 4 filled gold dots vs 1 empty dot stays unmistakable at 393 px; warm rim tint at 4/5
