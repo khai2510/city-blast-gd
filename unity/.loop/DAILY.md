@@ -1401,3 +1401,5 @@
 2026-12-30 05:51 | gemini | cg-good-20261230-054727-1292-7546 | pass | chấm PASS (unity/.loop/reports/test-20261230-0550.md)
 - 30/12 06:0x · Claude build U-236 (MERGED=0 · JS tool + .md) · web L49 Spiral Row: check 0, lời giải 98.3 %, spread TB 97.7 min 91.6, lời giải 8/26 (tháp cặp x+ 3+3), W2/S2 shove 2.5; Console 0/0, m6gate 0, gate0 42/43 (U49 chờ art)
 2026-12-30 05:58 | claude |  | done | loop: DAILY lượt build claude (MCP cuối lượt ok: chỉ CityBlastU, không Play, Console 0/0)
+2026-12-30 05:59 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-055124-1292-7250-claude
+2026-12-30 05:59 | claude |  | done | loop: DAILY lượt build claude (MCP ok)
