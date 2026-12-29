@@ -2626,10 +2626,15 @@ namespace CityBlast
             int shortfall = Mathf.Max(1, cost - Save.D.coins);
             IapDef pickPack = Iap.Coins[Iap.Coins.Length - 1];
             int pickIdx = Iap.Coins.Length - 1;
+            // U-229: smallest pack the store can sell that covers the shortfall, else the biggest sellable one
+            int lastSellable = -1;
             for (int i = 0; i < Iap.Coins.Length; i++)
             {
-                if (Iap.Coins[i].coins >= shortfall) { pickPack = Iap.Coins[i]; pickIdx = i; break; }
+                if (!Store.Sellable(Iap.Coins[i].id)) continue;
+                lastSellable = i;
+                if (Iap.Coins[i].coins >= shortfall) { pickPack = Iap.Coins[i]; pickIdx = i; lastSellable = -2; break; }
             }
+            if (lastSellable >= 0) { pickPack = Iap.Coins[lastSellable]; pickIdx = lastSellable; }
 
             GameClock.Read();
             bool dailyReady = DailyGift7.CanClaim(ref Save.D.shop.gift, GameClock.Day);

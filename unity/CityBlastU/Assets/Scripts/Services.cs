@@ -142,6 +142,7 @@ namespace CityBlast
             if (retryCo != null) { UI.Stop(retryCo); retryCo = null; }
             var b = UnityEngine.Purchasing.ConfigurationBuilder.Instance(UnityEngine.Purchasing.StandardPurchasingModule.Instance());
             foreach (var d in Iap.All)
+                if (!Store.NotSoldLive(d.id))   // U-229: 1.0 lists 15 products on App Store Connect (no noads / failoffer)
                 b.AddProduct(Screens.StoreSku(d.id), d.noAds ? UnityEngine.Purchasing.ProductType.NonConsumable : UnityEngine.Purchasing.ProductType.Consumable);
 #if UNITY_ANDROID
             b.Configure<UnityEngine.Purchasing.IGooglePlayConfiguration>().SetDeferredPurchaseListener(p =>
