@@ -1362,3 +1362,7 @@
 2026-12-30 03:52 | gemini | U-237 | done | unity: [U-237] art: bàn giao bản vẽ P2/P3 U45 Glass Keep (gate0 39/39 ĐẠT)
 - 30/12 03:5x · Claude test b7b11af7 (U-237 art U45) · PASS: gate0 39/39, m6gate 0, 6 PNG xem mắt sạch, 0 đổi unity/CityBlastU/; uxtour chạy lại 03:54 DONE 27 ảnh 0 lỗi; lưu ý ftip/dud L45 7 từ cần rút khi dựng · MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0/0)
 2026-12-30 03:55 | claude | cg-good-20261230-035236-1292-12904 | pass | chấm PASS (unity/.loop/reports/test-20261230-0352.md)
+- 30/12 04:0x · Claude build MERGED=3 (U-236 web L45 Glass Keep, chưa JSON) · 0 đổi unity/CityBlastU/, không compile; check.js 45 exit 0 (147/296, đứng yên 0, plan 99.9 %), m6gate 0; Console 0/0 · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
+2026-12-30 03:56 | claude | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-035555-1292-17773-claude
+2026-12-30 03:56 | claude |  | done | loop: claude build U-236 — handoff gộp PREP 218 (web L45, 0 đổi Unity)
+2026-12-30 04:03 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261230-0359.md), trả về cg-pre-20261230-035555-1292-17773
