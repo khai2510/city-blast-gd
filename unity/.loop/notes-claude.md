@@ -3096,3 +3096,18 @@
   5. (4) Editor: `Store.asRelease = true` + `Services.IAP = new MockIAP { online = false }` → Shop có "Coin Packs" + dòng loading, thẻ thiếu xu có dòng loading; `online = true` → gói hiện lại, bấm mua thấy toast "Contacting the App Store...". Trả `asRelease`/IAP về như cũ sau khi đo.
   6. `bench/iap.cs` OK (số check không đổi), `m6gate` exit 0.
 - Kế (PREP sau): U-236 phiếu L42 Back Court.
+
+## 2026-12-29 PREP (208): U-236 L42 Back Court — phiếu + dựng web + `L42.json` (`c99a9aa3`)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: c28d1dc7` (handoff U-240 + U-236 L40/L41 của Claude, chờ Gemini chấm) → KHÔNG merge ws-unity; `git merge cg-good-20261229-224746-1292-11981` (U-238/U-239/U-237 U41 của Gemini). U-240 đã làm (PREP 207, đang chờ chấm) → làm tiếp U-236 L42.
+- **L42 (Thường, #04 + #03, màn cột trần duy nhất của L40–49):** T toà lưu trữ 10 × 8 × 59 m (+ mái) ở (0, 1.5), 2 × 2 cột bê tông `gh 9`, tường trang trí chỉ mặt x+ / z+ (`gwall.faces`, mới), `stiff-tip pierTnt 2 shove 6 shoveAll`; F nhà gác 9 × 4 × 10 m ở z 11 (chắn hàng z+); W1 / W2 cánh 7 × 9 m (20 / 18 m) ở (∓4.5, −10), ngõ 2 m thẳng tâm. ftip "The weak side is behind.", dud "Not yet. Turn the view!".
+  Web: đứng yên 0; lời giải 2 + 2 ở `T:z-` [0] / [1] **93.2 %** một đợt (spread 20: TB 92.5, min 88.5); sai hướng x+ 64.8 / z+ 64.1 / x− 66.2 %; 1 TNT/cột 0 %. Bot mù web mới 0/10, thường 10/10, giỏi 10/10 (chỉ so). `m6gate` exit 0 (T: 4 chân, 28 % → cột trần; cửa sổ ok). Builder `o.faces`: L24/L37/L40/L41 xuất lại khớp từng byte.
+- **Lượt build cần kiểm trong Unity:**
+  1. Compile 0 lỗi (không đổi C#). `refresh_unity(force)` + restart Play (JSON cache). Unity tự tạo `L42.json.meta` → commit kèm.
+  2. L42 đứng yên 10 s: 0 bond vỡ. `m6phys 42:S` ≥ 3 lượt OK(tipped) (T đã shoveAll như L41).
+  3. Khung Plan 1080×1920: T 62 m + F (mép z 13) + W1/W2 (mép z −14.5, x ±8) trong x 0.05–0.95, y 0.10–0.90.
+  4. Lời giải 10 lượt (xoay ½ vòng, 2 + 2 ở 2 cột z−): ≥ 9/10 thắng, TB ≥ 90, ≥ 7/10 đợt 1. Hay trượt một cánh (web: lệch về W1) → dời W1/W2 về z −9.5 hoặc tháp hx 5 → 5.5; không bớt bom.
+  5. Sai hướng x+ / z+ 2 + 2 (3 lượt mỗi hướng): < 80 % đợt 1.
+  6. Chơi mù 10 lượt 3 vai (TESTER.md): Thường ≥ 8/10. Mặt sau phải nhìn thấy khi xoay (ngõ 2 m giữa W1/W2 cho thấy lõi; cột góc thấy ở góc ±90°): chụp ảnh 4 góc.
+  7. `m6gate` exit 0, Console 0 lỗi, ảnh `mac-shots/`, `runs.csv`; Map hết L41 → L42 → "More levels soon" (U-240 nút Home màn cuối).
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u42.html 42`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u42.html 42`; probe `/tmp/p42/probe.js <html> 42 /tmp/p42/plans.json`, biến thể `/tmp/p42/vs.sh` (mất khi khởi động lại).
+- Kế (PREP sau): phiếu L43 Fuel Yard (Thường, #09 thùng đỏ lõi, tầng trệt có tường).
