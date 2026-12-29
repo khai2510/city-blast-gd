@@ -210,7 +210,8 @@ namespace CityBlast
                 skyTex.anisoLevel = 4;
             }
             var skySh = Shader.Find("CityBlast/CitySkyBand");
-            matSkyBand = new Material(skySh != null ? skySh : Shader.Find("Unlit/Transparent"));
+            if (skySh == null) skySh = Resources.Load<Shader>("Shaders/CitySkyBand");
+            matSkyBand = new Material(skySh != null ? skySh : Shader.Find("Sprites/Default"));
             if (skyTex != null) matSkyBand.mainTexture = skyTex;
             if (skySh != null)
             {
@@ -227,6 +228,7 @@ namespace CityBlast
             if (sandTex == null) sandTex = Resources.Load<Texture2D>("UI/tx-dirt");
             if (sandTex != null) { sandTex.wrapMode = TextureWrapMode.Repeat; sandTex.anisoLevel = 4; }
             var padSh = Shader.Find("CityBlast/SoftSandPad");
+            if (padSh == null) padSh = Resources.Load<Shader>("Shaders/SoftSandPad");
             matSandPad = padSh != null
                 ? new Material(padSh)
                 : MakeMat(new Color32(0xF0, 0xD2, 0x98, 255), "UI/tx-dirt", new Vector2(4f, 4f));
@@ -248,7 +250,8 @@ namespace CityBlast
             var atlasTex = Resources.Load<Texture2D>("UI/la-atlas");
             if (atlasTex != null) { atlasTex.wrapMode = TextureWrapMode.Clamp; atlasTex.anisoLevel = 4; }
             var propSh = Shader.Find("CityBlast/BackdropPropSprite");
-            matAtlas = new Material(propSh != null ? propSh : Shader.Find("Unlit/Transparent Cutout"));
+            if (propSh == null) propSh = Resources.Load<Shader>("Shaders/BackdropPropSprite");
+            matAtlas = new Material(propSh != null ? propSh : Shader.Find("Sprites/Default"));
             if (atlasTex != null) matAtlas.mainTexture = atlasTex;
 
             matBlob = new Material(Shader.Find("Sprites/Default"));
@@ -283,6 +286,7 @@ namespace CityBlast
             matNetMesh = new Material(Shader.Find("Sprites/Default")) { mainTexture = netMeshTex, color = Color.white, renderQueue = 3020 };
             matKeepZone = new Material(Shader.Find("Sprites/Default")) { mainTexture = Texture2D.whiteTexture, color = Color.white, renderQueue = 2990 };
             var domeSh = Shader.Find("CityBlast/KeepShieldDome");
+            if (domeSh == null) domeSh = Resources.Load<Shader>("Shaders/KeepShieldDome");
             if (domeSh != null) matKeepDome = new Material(domeSh);
             else matKeepDome = new Material(Shader.Find("Sprites/Default")) { mainTexture = Texture2D.whiteTexture, color = new Color(0.28f, 0.90f, 1f, 0.34f), renderQueue = 3005 };
             keepDomeMesh = BuildKeepDomeMesh();

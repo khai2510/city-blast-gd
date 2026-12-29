@@ -334,7 +334,7 @@ namespace CityBlast
 
             var sh = FindShader("CityBlast/DebrisChunk", "DebrisChunk");
             if (sh == null) sh = FindShader("CityBlast/HybridCasualToy", "HybridCasualToy");
-            if (sh == null) sh = Shader.Find("Standard");
+            if (sh == null) sh = Shader.Find("Standard") ?? Shader.Find("Sprites/Default");
             debrisMat = new Material(sh) { color = Color.white, enableInstancing = true };
         }
 
@@ -1257,7 +1257,7 @@ namespace CityBlast
             if (ballIronMat == null)
             {
                 var sh = FindShader("CityBlast/HybridCasualToy", "HybridCasualToy");
-                if (sh == null) sh = Shader.Find("Standard");
+                if (sh == null) sh = Shader.Find("Standard") ?? Shader.Find("Sprites/Default");
                 ballIronMat = new Material(sh) { color = new Color32(0x2D, 0x36, 0x44, 255) };
                 if (ballIronMat.HasProperty("_SpecInt")) ballIronMat.SetFloat("_SpecInt", 0.28f);
                 if (ballIronMat.HasProperty("_Hemi")) ballIronMat.SetFloat("_Hemi", 0.50f);
@@ -2155,7 +2155,7 @@ namespace CityBlast
         {
             if (tntXrayGhostMat == null)
             {
-                var sh = Shader.Find("CityBlast/TntXray");
+                var sh = FindShader("CityBlast/TntXray", "TntXray");
                 var tex = Resources.Load<Texture2D>("Charges/tnt");
                 if (sh != null && tex != null)
                 {
