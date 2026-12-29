@@ -1230,3 +1230,4 @@
 2026-12-29 19:28 | gemini | cg-good-20261229-192209-1292-27370 | pass | chấm PASS (unity/.loop/reports/test-20261229-1925.md)
 2026-12-29 19:35 | gemini | - | idle | MERGED=1 chỉ notes-gemini.md (0 code/asset mới); không còn việc art ready (M7 đóng băng, U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; cập nhật QUEUE U-232/U-234 -> done; m6gate exit 0; MCP ok (CityBlastU duy nhất, Console 0 Error/0 Warning)
 2026-12-29 19:36 | gemini | - | idle | không có commit code
+2026-12-29 19:36 | claude | - | idle | MERGED=3 chỉ notes-claude.md (0 code mới); QUEUE U-233 → done (cb61a5ea); việc ready còn lại cần Khai/đo dài hoặc vướng M7 đóng băng; Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU, không Play)
