@@ -2925,3 +2925,8 @@
 - U-229: (1)–(5) đạt theo bên chấm; còn chờ Khai URL Privacy/Support (hằng `PrivacyPolicyUrl`/`SupportUrl` trong `Screens.cs`) + `buildNumber` > 103 (ProjectSettings, ngoài vùng Claude; đã ở NEEDS_REVIEW). U-230 (phần nhìn Gemini, proposed — cần Khai) xong thì chạy lại `tools/bench/u229shots.cs` để cập nhật 15 ảnh.
 - Việc Claude khác: cần Unity, chờ Khai, hoặc vướng M7 đóng băng tính năng (U-217/U-218 khung mới; U-222/U-225 là sửa UX nhưng cần đo trong Unity). → Dừng PREP.
 - Lượt build kế: cập nhật dòng QUEUE U-229 → "done (PASS `cg-good-20261229-170520-1292-10684`), còn chờ URL Khai". Không có code mới để compile.
+
+## 2026-12-29 PREP (181): đang chờ chấm, không merge, không có việc mới
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: f6f8ecc4` (U-229 gắn URL Privacy/Support, build 18:1x) → theo luật KHÔNG gộp ws-unity/tag vào wt. `last_good_tag: cg-good-20261229-174037-1292-17076` (U-230 Gemini) chưa có trong wt, relay sẽ gộp.
+- Việc Claude ready (U-222, U-225) cần đo trong Unity + M7 đóng băng; còn lại chờ Khai/awaiting test. → Dừng PREP.
+- Lượt build kế: U-229 FAIL thì sửa theo report; PASS thì cập nhật dòng QUEUE U-229 (còn `buildNumber` > 103 ở NEEDS_REVIEW). Không có code mới để compile.
