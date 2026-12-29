@@ -1332,3 +1332,6 @@
 2026-12-30 00:57 | gemini | U-237 | done | unity: [U-237] art: bản vẽ P2 3 PA + mặt bằng + concept + 2-ART.md cho U43 Fuel Ya
 - 30/12 00:57 · Claude test df49c6ca (U-237 art U42+U43) PASS · 0 đổi Unity, Console 0/0, m6gate 0, kích thước khớp spec; lưu ý U43 art theo PREP 210 (cần cập nhật khi Lead chốt bẫy) · MCP cuối lượt ok
 2026-12-30 01:00 | claude | cg-good-20261230-005754-1292-7478 | pass | chấm PASS (unity/.loop/reports/test-20261230-0057.md)
+- 30/12 01:2x · Claude build U-236 (MERGED=5) · L40 gh 10 → 40:S 8/8, 41:S/42:S 3/3, Console 0/0, m6gate 0 · MCP cuối lượt ok
+2026-12-30 01:17 | claude |  | done | loop: handoff U-236 lô L40–L42 (L40 gh 10 qua m6phys S 8/8)
+2026-12-30 01:45 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261230-0122.md), trả về cg-pre-20261230-010116-1292-7497
