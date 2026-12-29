@@ -1396,4 +1396,4 @@
 2026-12-30 05:36 | gemini | U-237 | done | unity: [U-237] art: bàn giao bản vẽ P2/P3 U48 Steel Exchange (9/10 lô L40-L49, gate0
 - 30/12 05:4x · Claude test 4adf5116 (U-237 bản vẽ U48) · PASS: 0 đổi CityBlastU, Console 0/0, gate0 all 42/42, m6gate 0, 5 PNG khác hash ≤1 MB khớp phiếu §2/§4 · MCP cuối lượt ok
 2026-12-30 05:37 | claude | cg-good-20261230-053642-1292-11570 | pass | chấm PASS (unity/.loop/reports/test-20261230-0536.md)
-- 30/12 05:4x · Claude build U-236 (MERGED=0 · chỉ .md) · phiếu L49 Spiral Row (5 toà chong chóng 2 cánh + tháp 60 m, NEEDS_REVIEW 8–9 toà → 5), 10/10 phiếu L40–L49; Console 0/0, m6gate 0, gate0 42/43 (U49 chờ art) · MCP cuối lượt: (điền sau)
+- 30/12 05:4x · Claude build U-236 (MERGED=0 · chỉ .md) · phiếu L49 Spiral Row (5 toà chong chóng 2 cánh + tháp 60 m, NEEDS_REVIEW 8–9 toà → 5), 10/10 phiếu L40–L49; Console 0/0, m6gate 0, gate0 42/43 (U49 chờ art) · MCP cuối lượt ok (chỉ CityBlastU, không Play)
