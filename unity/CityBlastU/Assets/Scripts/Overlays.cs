@@ -1404,12 +1404,12 @@ namespace CityBlast
             return "card-keep-hospital";
         }
 
-        // U-139: Cracked/tilted blue-building illustration for OOPS! Option B (graceful fallback to intact sprite)
+        // U-139 + U-238: Cracked/tilted blue-building illustration for OOPS! Option B (graceful fallback to intact sprite)
         static string KeepCrackedSpriteForLevel(int levelN)
         {
             string baseName = KeepSpriteForLevel(levelN);
             string cracked = baseName + "-cracked";
-            return UI.S(cracked) != null ? cracked : baseName;
+            return Resources.Load<Sprite>("UI/" + cracked) != null ? cracked : baseName;
         }
 
         // ---------------------------------------------------------------- U-102 + U-139 Option B: Lose / OOPS! / Live Fail Offer
