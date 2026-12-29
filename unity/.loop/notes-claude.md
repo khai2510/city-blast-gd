@@ -3045,3 +3045,20 @@
   6. Lời giải ≥ 9/10; chơi mù 10 lượt 3 vai: Boss 3–4/10 — lệch thì sửa kết cấu (pierTnt đế 4↔5, khe T–K), không bớt bom; `m6gate` exit 0; Console 0 lỗi; ảnh `mac-shots/`, `runs.csv`.
 - Lệnh: `PATH=/tmp/cbu-py/bin:$PATH node src/tools/build-main.js /tmp/game.html`; `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u40.html 40`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u40.html 40`; `… node unity/tools/export-levels.js /tmp/game-u40.html 40`.
 - Kế (PREP sau): phiếu L41 (U-236 thứ tự 40 → 49; L41 Harbour Hall đã có builder U41 trong levels.js nhưng chưa có phiếu theo lô mới).
+
+## 2026-12-29 PREP (205): U-236 L41 Harbour Hall — phiếu (`70864738`) + dựng web + L41.json (`7aba76c4`)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-212021-1292-29387` → `git merge <tag>` (`c90ee2fd`: gồm 6c0975eb PASS + U-237 tham khảo Gemini).
+- **Phiếu** `levels-gd/U41/1-GD-SPEC.md` theo thẻ README L40–49 + `u237` §3.2 (PA1): Nghỉ, 24 TNT, tháp cảng 60 m (tầng trệt có tường, U-211) đổ +x dọc đại sảnh vòm thấp; thay builder U41 cũ của U-200 (tháp gạch 45 m).
+- **Đổi gì (builder):** `g7u.js` `g7uMarket` thêm `P.open` (vòm mở: không khối tường, diềm vòm/góc vòm/bó vỉa là trang trí trên trụ) + `P.vault` (mỗi khoang một tấm mái `g7uRoofK` + vòm `cyl` xoay 90° quanh x + sườn); `g7uMarket` nhận `P.tw/P.tp`; `g7uPilotis` `P.pal` (ghi đè màu bảng, `BANDK` cho `bandF/bandCrown`). Không cờ → như cũ: **L10/L29/L40 xuất lại khớp từng byte** (git status sạch sau export).
+- **L41:** T `g7uPilotis band` 9×9, 2×2 trụ 2.0 m cao 6 m, `gwall shop x+/z+`, bảng gạch–kem–đồng ngọc, (−11, 0); H `g7uMarket` 19×10, 1 tầng 9 m, 5×2 trụ, 4 khoang, mái 1.6 m, (6.8, 0). `L41.json` 61 bodies / 116 bonds / 424 decor, chưa có `.meta` (Unity tạo khi import: commit nó lúc build).
+- **Lệch phiếu (do đo, ghi trong phiếu §5):** H 1 tầng 9 m (2 tầng: tầng trên đứng, 84.7 %); H vòm mở + 4 khoang + 19 m ở x 6.8 (tường kín / 5 khoang: tường hay trụ H chắn đường nhìn 45° tới trụ T x+ z−, occ45 web 3/4); mái 1.6 m (sai hướng 82.5 → 77.3 %).
+- **Số web** (`check.js` exit 0): đứng yên 0 bond; occ45 web 4/4 + unity-old 4/4; lời giải 2+2 T x+ **94.9 %** một đợt; spread 20: TB 95.5 min 89.2; 3 TNT 1.2 %; T z+ 2+2 77.3 → dọn H 94.1; đánh H trước 12.4 → T 92.3. Bot mù web: mới 0/10 (TB 15.2; mốc L29 mới 0/10 TB 0.6), thường 10/10, giỏi 10/10.
+- **Lượt build cần kiểm trong Unity:**
+  1. Compile 0 lỗi (không đổi C#). refresh_unity(force) + restart Play (JSON cache). L41 hiện trong danh sách; hết L40 → L41, hết L41 → "More Soon".
+  2. Đứng yên 8 s: 0 vỡ — chú ý H vòm mở chỉ có 10 trụ gạch 0.7–0.9 m đỡ 4 tấm mái 1.6 m nặng (nếu sụt trên PhysX: mái 1.6 → 1.2, hoặc trụ `mw` 0.7 → 0.9).
+  3. Lời giải 10 lượt P+B: 10/10 thắng, TB ≥ 90, ≥ 7/10 đợt 1; 4/4 khoang sập ≤ 3 s sau va chạm. 1 TNT/trụ T không gãy.
+  4. Nhìn: vòm `cyl` xoay đúng (trục theo z, nửa dưới chìm trong tấm mái/không lòi vào lòng sảnh quá xấu); 2 trụ x+ T thấy qua vòm mở ở góc Plan; màu `P.pal` (gạch `#C9785B`, kem, mái đồng ngọc) không lẫn màu nhà xanh.
+  5. Khung Plan 1080×1920: T 60 m + H (mép x+ 16.3) trong x 0.05–0.95, y 0.10–0.90.
+  6. Chơi mù 10 lượt 3 vai (Nghỉ 8–9/10); `m6gate` exit 0; Console 0 lỗi; ảnh `mac-shots/`, `runs.csv`.
+- Chưa có bản vẽ Gemini (U-237: `2-ART.md` 3 PA U41) — `gate0.py U41` sẽ chưa qua; dựng trước theo luật QUEUE "khi chờ bản vẽ thì dựng web màn kế", art chỉ đổi trang trí.
+- Kế (PREP sau): phiếu L42 Back Court (Thường, #04 + #03, màn duy nhất có cột trần mặt sau).
