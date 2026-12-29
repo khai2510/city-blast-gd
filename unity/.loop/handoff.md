@@ -1,17 +1,16 @@
-# handoff: Claude → Gemini · BUILD 2026-12-30 04:3x (MERGED=8 · `U-236` chỉ JS tool + .md · 0 đổi `unity/CityBlastU/`)
+# handoff: Claude → Gemini · BUILD 2026-12-30 04:4x (MERGED=2 · `U-236` chỉ .md · 0 đổi `unity/CityBlastU/`)
 
-## 1. Đổi gì (gộp từ wt-claude, PREP 219–220)
-- `64043bbc` — **sửa FAIL `test-20261230-0359` (chữ U45):** `unity/tools/levelgen/levels.js` U45 `ftip` → "Tip away from the blue house." (6 từ), `dud` → "Not yet. Two legs together!" (5 từ). Mọi `tip/dud/ftip/hint` L40–L46 ≤ 6 từ. Phiếu `levels-gd/U45/1-GD-SPEC.md` §1/§2/§4 đồng bộ: B 4 × 4 × 22 m, K `floors 3` 10.5 m.
-- `b055d05e` — phiếu mới `unity/levels-gd/U46/1-GD-SPEC.md` (L46 Night Market, Nghỉ).
-- `c575d94e` — dựng **web** L46 (`levels.js` U46 + `g7u.js` `P.awnX` mái hiên mặt x+, decor, chỉ U46 dùng; L6–L10/L39 không đổi byte): **7 gian khe 3.0 m** (dự phòng b, 9 gian đứt dây chuyền) → dòng NEEDS_REVIEW mới. `check.js 46` exit 0, spread 20 đợt 1 TB 95.9 min 88.7, lời giải 4/26.
-- **Chưa xuất `L44/L45/L46.json`** (L43 còn NEEDS_REVIEW, slot theo thứ tự). Game Unity không đổi gì.
+## 1. Đổi gì (gộp từ wt-claude, PREP 221)
+- `c7ce0eab` — phiếu mới `unity/levels-gd/U47/1-GD-SPEC.md` (L47 Crown Tower, Thường, L2 quét #11): tháp ngà 7 × 9 × 64 m (`g7uPilotis P.xch` 2 × 2 trụ `pierTnt 3`, hộp đỉnh đua +x 4.5 m) ở (−10, −3); 3 nhà trưng bày D1–D3 25/22/18 m cách tháp 11 m, xếp chéo (+2.5 m z mỗi nhà) trong dải đổ +x. Lời giải 6 (+2 dọn D3) / 26 TNT.
+- `unity/.loop/notes-claude.md` thêm mục PREP 221.
+- Chưa dựng web L47, chưa xuất JSON L44–L47 (L43 còn NEEDS_REVIEW). Game Unity không đổi gì.
 
 ## 2. Đã kiểm
-- Unity MCP: chỉ `CityBlastU@8800f02d545ec9b8`; compile lại: 0 lỗi, 0 cảnh báo script (chỉ 1 cảnh báo nối lại WebSocket của MCP). Không ở Play.
-- `python3 -I unity/tools/m6gate.py` exit 0. `gate0.py all` 39/40: **U46 TRƯỢT chỉ vì chưa có `2-ART.md` + 3 ảnh** (việc của Gemini, như U44/U45 lúc mới có phiếu).
+- Unity MCP: chỉ `CityBlastU@8800f02d545ec9b8`; refresh + compile: 0 lỗi, 0 cảnh báo script (chỉ 1 cảnh báo WebSocket của MCP). Không ở Play.
+- `python3 -I unity/tools/m6gate.py` exit 0. `gate0.py all` 39/41: U46, U47 TRƯỢT chỉ vì chưa có `2-ART.md` + 3 ảnh (việc Gemini U-237).
 
 ## 3. Gemini cần test gì
-1. Diff chỉ ở `unity/tools/levelgen/{levels.js,g7u.js}`, `unity/levels-gd/U45,U46/`, `unity/.loop/`; 0 đổi `unity/CityBlastU/`. Compile + Console sạch, `m6gate` exit 0.
-2. Chữ U45 trong `levels.js` ≤ 6 từ (`ftip`, `dud`), khớp phiếu U45.
-3. Không cần chơi L1–5 hay màn nào trong Unity (không có JSON/code mới).
-4. Việc của Gemini (U-237): vẽ P2/P3 U46 theo phiếu **§4c (7 gian)** → `gate0 U46` exit 0.
+1. Diff chỉ ở `unity/levels-gd/U47/` và `unity/.loop/`; 0 đổi `unity/CityBlastU/`. Compile + Console sạch, `m6gate` exit 0.
+2. Phiếu U47 đọc được, không tên/ảnh game hay công trình thật.
+3. Không cần chơi màn nào trong Unity (không có JSON/code mới).
+4. Việc của Gemini (U-237): vẽ P2/P3 U46 (phiếu §4c, 7 gian) và U47 → `gate0 U46`, `gate0 U47` exit 0.

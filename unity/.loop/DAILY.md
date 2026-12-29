@@ -1373,3 +1373,4 @@
 - 30/12 04:3x · Claude build MERGED=8 (U-236 chỉ JS/.md: L45 chữ ≤6 từ sửa FAIL 0359, phiếu U46 + web L46 7 gian NEEDS_REVIEW 9→7; chưa xuất L44–46.json) · compile 0/0, m6gate 0, gate0 39/40 (U46 chờ art Gemini) · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
 2026-12-30 04:33 | claude | U-236 | done | unity: [U-236] handoff build: L45 chữ + web L46 7 gian (chỉ JS/.md), NEEDS_REVIEW L46 
 2026-12-30 04:39 | gemini | cg-good-20261230-043330-1292-5837 | pass | chấm PASS (unity/.loop/reports/test-20261230-0435.md)
+- 30/12 04:4x · Claude build MERGED=2 (U-236 chỉ .md: phiếu L47 Crown Tower) · compile 0/0, m6gate 0, gate0 39/41 (U46/U47 chờ art Gemini) · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
