@@ -19,7 +19,7 @@ Dải Thường (RULES §2): chơi mù thắng lần đầu **8/10** (D ≈ 20: 
 | Mục | Nội dung |
 |---|---|
 | ftip (thua) | **Blast under the heavy top.** (5 từ, chỉ hiện khi thua — không nói trước) |
-| dud | "Not yet. The top pulls one way!" (6 từ; không trùng câu L27) |
+| dud | "Not yet. Watch the heavy top!" (6 từ; không trùng câu L27; sửa BUILD 30/12 05:0x, bản cũ 7 từ) |
 | Cảm giác | "Tháp ngà mảnh 64 m đội một hộp đồng nâu chìa hẳn ra một bên như đang nghiêng người. Phía bên đó, ba nhà trưng bày đá cát đứng chéo nhau, thấp dần ra xa." |
 | Ấn tượng (wow) | 2 trụ phía hộp đồng gãy → tháp ngả nhanh (hộp đồng kéo), thân tháp đè sập D1, trượt tiếp nghiền D2; hộp đồng **rời khỏi thân**, lăn/đập qua D3 ở cuối dãy — một đường quét chéo dài trên màn hình |
 | Lần thử đầu thất bại vì | (a) đánh mặt **z+** (mặt to nhất quay về camera, trống trước mặt) → tháp ngã ra bãi trống, ba nhà còn nguyên ≈ 84 % (thua sát), phải tốn 2 + 2 + 2 cho từng nhà; (b) đánh mặt **x−** (phía nhẹ, phải xoay) → tháp nghiêng rồi bị hộp đồng ghì lại, đứng chênh vênh 40–60 %; (c) rải bom vào ba nhà sáng màu gần camera trước → nhà sập, tháp đứng ≈ 40 % |

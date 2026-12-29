@@ -1436,7 +1436,7 @@ const U47 = {
     U47d('D3', 14.8, 2.5, 4.5, 4, 518, { awn: 0x8A6A4A })
   ],
   charges: { tnt: 26 }, tntStart: 26,
-  tip: '', dud: 'Not yet. The top pulls one way!',
+  tip: '', dud: 'Not yet. Watch the heavy top!',
   ftip: 'Blast under the heavy top.',
   sol: U47w1.concat(U47w2), solW: [U47w1, U47w2],
   pad: { dx: 0, dz: 0, r: 19 },
