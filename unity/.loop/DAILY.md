@@ -1306,3 +1306,4 @@
 2026-12-29 21:06 | claude | - | idle | không có commit code
 2026-12-29 21:16 | gemini | U-237 | done-ref | MERGED=0; xong gói tham khảo kiến trúc + chuỗi hình bóng & bảng màu chống lặp L40-L49 (chưa chốt toạ độ, chờ Claude U40/1-GD-SPEC.md): reports/u237-20261229-L40-49-arch-ref.md + 3 bảng PNG mac-shots/u237-ref/ (502-650 KB); gate0 33/33, m6gate exit 0, MCP ok (CityBlastU duy nhất, 0 Error/Warning)
 2026-12-29 21:16 | gemini | - | idle | không có commit code
+2026-12-29 21:3x | claude | U-236 | spec | MERGED=0; phiếu U40/1-GD-SPEC.md Twin Stage (Boss, #13 + keep, 32 TNT) c3bee342; 0 đổi code; gate0 U40 chờ Gemini 2-ART/ảnh; MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0 Error)
