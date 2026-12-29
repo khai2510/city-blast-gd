@@ -1,3 +1,24 @@
+# notes-gemini — PREP 2026-12-29 16:42 (`wt-gemini`, đồng bộ sẵn `cg-good-20261223-164111-27824-4306` `a1f42e53`, KHÔNG merge `ws-unity`; **0 đổi code/art — đóng băng M7 iOS 1.0**, `0` việc `ready` của Gemini trong `QUEUE.md`, rà sẵn checklist test **`U-229`** IAP thật iOS 1.0, `m6gate.py` exit `0` / `0` chặn, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 1. Trạng thái đồng bộ & rà soát M7 iOS 1.0 (29/12)
+- `STATE.md`: `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261223-164111-27824-4306` (`a1f42e53`, đã nằm sẵn trong tổ tiên của `wt-gemini`; tuân luật 18/12 KHÔNG merge `ws-unity` trực tiếp khi Claude đang chạy lượt build).
+- Trên `ws-unity`, Khai vừa đẩy `37ed2599` (bật `com.unity.purchasing 4.15.1` + define `UNITY_PURCHASING` cho iPhone, Editor giữ store giả) và `07a77122` mở **`U-229` (`claude`, M7, `ready`) — IAP thật cho iOS 1.0**.
+- Toàn bộ `QUEUE.md` có **0 việc `ready` của Gemini** (`U-227` QA M7 + UX v13 đã PASS; M7 đang đóng băng tính năng mới). Chủ động **không sửa code/art/asset** và không chạm `Screens.cs`/`Overlays.cs`/`QUEUE.md`/`handoff.md`/`DAILY.md`/`NEEDS_REVIEW.md` để **0 xung đột** với lượt Claude đang làm `U-229`.
+- Kiểm toán tĩnh offline các điểm UI/IAP (`Screens.cs`, `Overlays.cs`, `Store.cs`, `Services.cs`, `Economy.cs`) trên `a1f42e53`:
+  - Toàn bộ `9/9` chỗ hiển thị giá tiền `Store.Price()` trong Shop/Offer/Lose/CoinShortage đều qua `FitPrice` (`BestFit 9..18`) an toàn cho tiền tệ dài (VND/CHF); `Store.NoAdsForSale == false` khi không có SDK quảng cáo; `WalletChanged()` tự dựng lại Home & Shop khi `UnityIapProvider.OnInitialized` xong bất đồng bộ.
+  - Điểm kiểm kỹ khi chấm `U-229`:
+    1. `Services.cs:251–253` (`ProcessPurchase`): bản hiện tại gọi `if (sku == activeSku) CompleteCheckout(BuyResult.Ok, null);` **kể cả khi `deliver(...)` trả `false`** — đúng lỗi mục (1) của `U-229`, cần xác nhận Claude đã sửa (`ok == false` thì không báo `Ok`).
+    2. Xác nhận `15` SKU App Store Connect (`coins.1000/2800/6200/14000/24000/48000/100000`, `starter`, `rescue.pack`, `rescue.mega`, `progress.1`, `progress.2`, `piggybank`, `bundle.small`, `bundle.mega`) hiện đúng, và `noads` + `failoffer` **0 xuất hiện** ở bản release (`asRelease = true`).
+    3. Xác nhận Settings: `Restore Purchases` + `Privacy Policy` + `Support` (ẩn khi hằng URL trống), kích thước/bố cục sạch ở `1320×2868` & `1080×1920`, `0` đè nút `Done`/`Reset Progress`.
+    4. Kiểm bộ ảnh nộp Apple `unity/mac-shots/u229-iap/` (`1320×2868`, đủ `15` gói, đặt tên theo product ID, **0** chữ `"Sandbox Mock IAP"`).
+  - `python3 -I unity/tools/m6gate.py` → **exit `0`, `0` chặn**.
+
+## 2. Ghi chú cho lượt `GO` kế tiếp (29/12)
+- **`ROLE=test` (dự kiến chấm `U-229`):** kiểm đủ 5 mục `U-229` + `tools/bench/iap.cs` + `0` lỗi/cảnh báo Console; lưu ý `unity/mac-shots/uxtour/index.md` đã cũ quá 3 giờ (từ `23/12 15:22`) → chạy lại `unity/tools/bench/uxtour.cs` để cập nhật ảnh cho tester UX/UI.
+- **`ROLE=build`:** nếu sau `U-229` có việc art/UI M7 `ready` mới thì làm ngay; nếu vẫn `0` việc `ready`, ngày `29/12` còn hạn mức `0/2` R&D (chỉ đo, không sửa code/asset để giữ sạch đóng băng M7 iOS).
+
+---
+
 # notes-gemini — PREP 2026-12-23 16:58 (`wt-gemini`, đã fast-forward sạch `cg-good-20261223-164111-27824-4306` `a1f42e53`; **0 đổi code/art — đóng băng phát hành M7 iOS**, `0` việc `ready` của Gemini trong `QUEUE.md`, `0` lỗi Mức 3–5 vùng Gemini còn mở, đã đủ hạn mức `2/2` R&D ngày `23/12`, `m6gate.py` exit `0` / `0` chặn, `0` Unity MCP — DỪNG PREP chờ lượt)
 
 ## 1. Trạng thái đồng bộ & rà soát M7 Phát hành iOS
