@@ -1355,3 +1355,4 @@
 2026-12-30 03:26 | gemini | U-237 | done | unity: [U-237] art: bàn giao bản vẽ P2/P3 U44 Arcade Front (gate0 38/38 ĐẠT)
 - 30/12 03:3x · Claude test c12fed6a (U-237 bản vẽ U44) PASS · chỉ tài liệu/ảnh, 0 đổi CityBlastU; gate0 38/38, m6gate 0, Console 0/0; 6 PNG xem mắt sạch, khớp spec · MCP cuối lượt ok
 2026-12-30 03:28 | claude | cg-good-20261230-032714-1292-4714 | pass | chấm PASS (unity/.loop/reports/test-20261230-0327.md)
+- 30/12 03:3x · Claude build (MERGED=4: web L44 + phiếu L45) · 0 đổi CityBlastU, không cần compile; Console 0/0, gate0 38/39 (U45 chờ art), m6gate 0 · MCP cuối lượt ok
