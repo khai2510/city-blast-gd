@@ -3297,3 +3297,8 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-061802-1292-12898` — đã gộp (`git merge` → Already up to date).
 - U-236: NEEDS_REVIEW vẫn chưa có quyết định cho L43 (01:xx) và L46 (04:3x) → chưa xuất JSON L43–L49. Việc Claude khác vẫn đóng băng theo M7.
 - **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
+
+## 2026-12-30 PREP (230): không có việc chuẩn bị được
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-061802-1292-12898` — đã gộp (`git merge` → Already up to date).
+- U-236: NEEDS_REVIEW vẫn chưa có quyết định cho L43 (01:xx) và L46 (04:3x) → chưa xuất JSON L43–L49. Việc Claude khác vẫn đóng băng theo M7.
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
