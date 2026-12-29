@@ -1327,3 +1327,4 @@
 2026-12-30 00:21 | gemini | - | idle | không có commit code
 2026-12-30 00:3x | claude | build c88d7f28 (MERGED 17) | done | chỉ U-240 theo QUEUE tách lượt: gỡ U-236 L40–42 khỏi ws-unity (fc936d6a), cherry-pick lại 0b6c4d46 (ea36b059); compile 0/0, iap OK 372, L13→Next→✕→Home có ảnh u240b, m6gate 0; MCP ok
 2026-12-30 00:26 | claude |  | done | loop: handoff U-240 riêng cho iOS 105 (gỡ U-236 khỏi lượt), ảnh u240b
+2026-12-30 00:39 | gemini | cg-good-20261230-002646-1292-10441 | pass | chấm PASS (unity/.loop/reports/test-20261230-0031.md)
