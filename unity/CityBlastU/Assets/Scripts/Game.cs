@@ -51,6 +51,7 @@ namespace CityBlast
         RectTransform pauseR, clearR;
         Overlays.LoseCard lose;
         public bool LoseOpen { get { return lose != null && lose.r != null; } }
+        public bool CardOpen { get { return LoseOpen || clearR != null || pauseR != null; } }   // U-240(1)
         int coinsShown; float lastCoinT;
         // pointer
         Vector2 downPos; float downT; bool dragging; int downId = int.MinValue; bool pinching; Phase downPhase;

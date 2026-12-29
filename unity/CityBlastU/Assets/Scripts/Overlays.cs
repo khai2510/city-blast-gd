@@ -298,6 +298,7 @@ namespace CityBlast
             bool isHard = li != null && li.hard && !isBoss;
             bool claimed2x = false, watchedRvThisWin = false, rvBusy = false;
             bool useRvFor2x = levelN >= MockAds.RewardedFromLevel && MockAds.RewardedAvailable();
+            bool lastLv = App.I != null && App.I.levels.Count > 0 && levelN >= App.I.levels.Count;   // U-240(3): the build's last level, no next one
             MockAds.RecordWin();
 
             if (Hud.I != null) Hud.I.Hide(true);
@@ -573,7 +574,7 @@ namespace CityBlast
                 if (chestView != null) chestView.SetState(n, Economy.ChestEvery, openBurst: after && chestOpen && (Save.D.rm || skipAnim));
                 if (!after || chestReplay) return;
                 if (chestOpen) cLblLeft.text = "Chest Ready! +" + Economy.ChestCoins;
-                else if (n == Economy.ChestEvery - 1) cLblLeft.text = "1 more to open!";
+                else if (n == Economy.ChestEvery - 1 && !lastLv) cLblLeft.text = "1 more to open!";
                 else return;
                 cLblLeft.color = C.Hex("#FFD84D");
             };
@@ -712,7 +713,7 @@ namespace CityBlast
             var nextBtn = UI.Btn("next", footRow, "ui-btn-green-rect", null, 0, () =>
             {
                 UnityEngine.Object.Destroy(r.gameObject);
-                MockAds.TryShowPostWinInterstitial(levelN, "win_next", watchedRvThisWin, onNext);
+                MockAds.TryShowPostWinInterstitial(levelN, "win_next", watchedRvThisWin, lastLv ? onHome : onNext);
             });
             ((RectTransform)nextBtn.transform).sizeDelta = new Vector2(172, 68);
             var nextLe = nextBtn.gameObject.AddComponent<LayoutElement>();
@@ -722,10 +723,10 @@ namespace CityBlast
             var nl = nh.gameObject.AddComponent<HorizontalLayoutGroup>();
             nl.spacing = 5f; nl.childAlignment = TextAnchor.MiddleCenter;
             nl.childControlWidth = true; nl.childControlHeight = false; nl.childForceExpandWidth = false; nl.childForceExpandHeight = false;
-            var nt = UI.Txt("t", nh, "Next Level", 19, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#114D16"), 3.2f); nt.font = UI.bodyBold;
+            var nt = UI.Txt("t", nh, lastLv ? "Home" : "Next Level", 19, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#114D16"), 3.2f); nt.font = UI.bodyBold;
             nt.resizeTextForBestFit = true; nt.resizeTextMinSize = 14; nt.resizeTextMaxSize = 19;
             nt.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize; nt.rectTransform.sizeDelta = new Vector2(118, 36);
-            var nCh = UI.Img("ch", nh, "ui-ic-white-chevron"); nCh.type = UnityEngine.UI.Image.Type.Simple; nCh.preserveAspect = true; nCh.raycastTarget = false;
+            var nCh = UI.Img("ch", nh, lastLv ? "ui-ic-white-home" : "ui-ic-white-chevron"); nCh.type = UnityEngine.UI.Image.Type.Simple; nCh.preserveAspect = true; nCh.raycastTarget = false;
             var nChLe = nCh.gameObject.AddComponent<LayoutElement>(); nChLe.preferredWidth = 18f; nChLe.preferredHeight = 20f;
 
             // U-131b(d) / U-204: Full-screen fluttering confetti, streaking fireworks & continuous celebration behind CLEARED!
@@ -2740,6 +2741,11 @@ namespace CityBlast
                 var bt = UI.Txt("t", buyBtn.transform, Store.Price(pickPack.id), 16, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#135E24"), 2.2f);
                 bt.font = UI.bodyBold; UI.Stretch(bt.rectTransform, 4f, 6f, 4f, 3f); Screens.FitPrice(bt);
                 UISheenSweep.Attach(buyBtn.transform, 4f, 28f, 80f);
+            }
+            else if (Store.Waiting)   // U-240(4): the store has no prices yet: one line, not an empty gap
+            {
+                var wait = UI.Txt("storeWait", card.transform, Store.WaitLine, 13, C.Ink, true, TextAnchor.MiddleCenter);
+                wait.font = UI.bodyBold; wait.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
             }
 
             // Option 2 (conditional): Unclaimed Daily Gift if it grants coins today
