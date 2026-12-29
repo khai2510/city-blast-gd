@@ -3264,3 +3264,10 @@
 - **Lượt build cần kiểm trong Unity:** không có gì (JS tool + .md, 0 đổi `unity/CityBlastU/`). Không cần compile.
 - Khi xuất JSON (sau L43–L47): Unity `m6phys 48:S` ×6 cho B (shove 7 + shoveAll, nhịp x 6.2 m, trụ pw 2.6: xem `w ≥ 0.26`), A pier ×4 / ×3, thép 8/11/14 (hướng ngã), khung Plan (hai tháp 62 + 58 m; tràn y thì `hs 58 → 55` B), chơi mù 10 lượt (dải Khó 3–5/10; đếm thua do bỏ một cụm).
 - Kế: phiếu L49 Spiral Row (Nghỉ).
+
+## 2026-12-30 BUILD 06:0x (MERGED=0): dựng web L49 Spiral Row (U-236), chưa JSON
+- `bf5330cb`: `levels.js` U49 (slot 49, Nghỉ, 26 TNT, 5 toà theo phương án (a) của phiếu §0); `g7u.js` `lantCrown` cho `g7uPilotis P.band + P.lant` (decor; không có `P.lant` thì `bandCrown` như cũ: L29/L41/L48 không đổi).
+- Số web (phiếu U49 §9): check exit 0, 273 bodies, đứng yên 0, far 16.9; lời giải 98.3 %; spread 20 TB 97.7 min 91.6. Lệch phiếu đã sửa: tháp cần cặp trụ x+ 3+3 (8/26, không phải 5); S1 trụ góc x+ là `[0]`; W2/S2 `shove 2.5` (1.5 thì W2 đứng 5 %).
+- Rủi ro: tháp trước → nhà ngoài không còn đẩy đổ nhà trong; đợt 2 cả 4 nhà thì 98.1 %. Nhà trong đứng với 1–2 quả một mình. Đo mù Unity rồi mới chỉnh (`brittle 1` / `gn 2` nhà trong).
+- **Lượt build cần kiểm trong Unity:** không có gì (JS tool + .md). Không cần compile.
+- Kế: lô L40–L49 đủ phiếu + web (trừ L43 chờ Lead). Chờ Lead chốt L43 → xuất JSON L43–L49 theo thứ tự, Unity `m6phys` từng màn.
