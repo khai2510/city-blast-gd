@@ -2899,3 +2899,18 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261223-164111-27824-4306` (đã có trong wt). wt không có commit ngoài ws-unity.
 - ws-unity từ PREP 176 chỉ thêm `112324e9` (dòng QUEUE U-216 đã sửa theo PREP 176: chỉ chờ Khai) + nhật ký lượt. Việc Claude còn lại như PREP 170–176 (cần Unity / chờ Khai / khung mới M7 đóng băng). → Dừng PREP.
 - Lượt build kế: không có code mới để compile; chờ Khai trả lời NEEDS_REVIEW (U-210, U-213).
+
+## 2026-12-29 PREP (178): U-229 IAP thật iOS 1.0 — phần làm được ngoài Unity
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag` vẫn `cg-good-20261223-164111-27824-4306` (Already up to date). ws-unity có thêm `37ed2599` (Khai: cài `com.unity.purchasing` 4.15.1, define `UNITY_PURCHASING`, `App.cs` `#if UNITY_PURCHASING && !UNITY_EDITOR`) + `07a77122` (dòng QUEUE U-229) — chưa nằm trong tag nên KHÔNG gộp; relay gộp khi tới lượt.
+- Commit `f641ab14`:
+  - `Services.cs` `UnityIapProvider.Purchase`: sản phẩm `WithID` null / `!availableToPurchase` → Fail "This item is currently unavailable." ngay, không mở sheet; `ProcessPurchase`: deliver false → log `unity_iap_kept_open`, vẫn trả `Pending` (giao lại lần mở sau); checkout vẫn Ok → Store.Buy hiện "Payment received. Your items are on the way." + MarkWaiting, không "thanks". Comment phiên bản 4.15.
+  - `Store.cs`: `NotSoldLive(id)` = `no_ads` / `fail_offer`; `Sellable` khi Live luôn false cho 2 gói này (dù ASC có trả giá). Sandbox Editor không đổi.
+  - `Screens.cs` Settings: hằng `PrivacyPolicyUrl` / `SupportUrl` = "" (Khai gửi sau); có URL thì hiện pill "Privacy Policy"/"Support" (2 nút 114×40 cạnh nhau, 1 nút 236×40) dưới "Reset Progress", `Application.OpenURL`. Trống = không vẽ gì (Settings y như cũ).
+  - `MockIAP.unlisted` (HashSet sku không có giá) + bench `iap.cs` thêm 1 check "live 1.0 sellable" → mong `OK 371`.
+- Rà API (không có package ở wt để đọc, cần xác nhận khi compile): `IDetailedStoreListener`, `PurchaseFailureDescription(string, reason, string)`, `IAppleExtensions.RestoreTransactions(Action<bool,string>)`, `RegisterPurchaseDeferredListener` đều có trong 4.x tới 4.15. KHÔNG thêm `UnityServices.InitializeAsync` (4.x chỉ cảnh báo khi chưa init UGS; thêm vào có thể treo init nếu project chưa link) — nếu log iPhone báo lỗi thật (không chỉ warning) thì thêm sau.
+- Kế hoạch kiểm lượt build (sau khi relay gộp, có `37ed2599`):
+  1. Compile Editor sạch (0 lỗi/cảnh báo mới). Đổi Build Target iOS **chỉ để compile-check** nếu được (code `UnityIapProvider` chỉ compile khi `UNITY_PURCHASING && !UNITY_EDITOR` ở App.cs, nhưng class trong Services.cs compile cả Editor vì define có ở Standalone) → xem Console có lỗi API 4.15 không.
+  2. `tools/bench/iap.cs` → `OK 371`, save same True.
+  3. Settings: không có nút Privacy/Support (URL trống); thử tạm đặt URL (không commit) xem 2 nút canh đúng, ≥ 44 pt vùng bấm, rồi trả "".
+  4. Mục (5) ảnh nộp Apple `mac-shots/u229-iap/` 1320×2868: dùng Editor sandbox (`Store.asRelease=false`), nhưng footer "Sandbox Mock IAP" phải ẩn khi chụp — xem `Screens.cs:2423` (status line chỉ Editor/TEST) → chụp với cờ ẩn dòng chân hoặc cắt ảnh trên dòng đó; tên file theo product ID (`hitmaker.puzzlecity.cityblast.coins.1000.png`, …), 15 gói (không noads/failoffer).
+  5. Report liệt kê (1)–(5) ĐẠT/không; ghi thiếu URL Privacy/Support cho Khai (Apple bắt buộc Privacy Policy URL trên ASC).
