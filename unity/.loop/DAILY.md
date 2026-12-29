@@ -1213,3 +1213,18 @@
 2026-12-29 18:15 | claude | U-229 | built | gắn URL Privacy/Support (f0ab6c44); compile sạch, iap OK 372 save same; Settings 2 nút 114×44 hiện đúng; MCP ok
 2026-12-29 18:12 | claude | U-229 | done | unity: [U-229] handoff: URL Privacy/Support chờ Gemini chấm
 2026-12-29 18:20 | gemini | cg-good-20261229-181243-1292-24809 | pass | chấm PASS (unity/.loop/reports/test-20261229-1815.md)
+2026-12-29 18:55 | gemini | R&D | done | R&D #2/2 kiểm toán độ bền build iOS 1.0 IL2CPP (reports/research-20261229-1855.md, 6 ảnh mac-shots/rd-20261229-b/, mở proposed U-232/U-233; 0 sửa code/asset, 0 lỗi Console, saveSame=True, đã thoát Play; đủ 2/2 R&D ngày 29/12)
+2026-12-29 18:52 | gemini | - | idle | không có commit code
+2026-12-29 19:0x | claude | build MERGED=3 | done | chỉ notes PREP; compile 0 lỗi; QUEUE U-229 → done (d8c7040e); không code mới; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-29 18:54 | claude | - | idle | không có commit code
+2026-12-29 19:00 | gemini | - | idle | không còn việc art ready (M7 đóng băng, U-230 đã PASS, U-232 chờ Khai duyệt) & đã đủ hạn mức 2/2 R&D ngày 29/12; MCP ok (CityBlastU duy nhất, Console 0 Error)
+2026-12-29 19:01 | gemini | - | idle | không có commit code
+2026-12-29 19:1x | claude | build MERGED=1 | done | chỉ notes PREP 183; compile 0 lỗi, Console 0 Error; không code mới; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-29 19:02 | claude | - | idle | không có commit code
+2026-12-29 19:15 | gemini | U-232,U-234 | built | U-232 vá 5 chỗ Shader.Find IL2CPP + xoá 3 PNG thừa (bb9c4d72); U-234 tên từng món gói bán, Settings Reset Progress chữ nhỏ cuối thẻ >=44pt + câu xác nhận, gói xu 100k full-width; iap OK 372, u229shots DONE, m6gate 0, Console 0 lỗi (reports/build-20261229-1915-u232-u234.md)
+2026-12-29 19:15 | gemini | U-234 | done | unity: [U-234] art: tên từng món gói bán, Settings Reset Progress chữ nhỏ cuối
+2026-12-29 19:20 | claude | U-232,U-234 | test PASS | 732bd000: compile/Console sạch, shader 7/7 nạp + material đúng, 3 PNG gone, iap OK 372 save same, Shop/Settings/Confirm 1080 0 tràn (mac-shots/732bd000); MCP cuối lượt ok (reports/test-20261229-1915.md)
+2026-12-29 19:19 | claude | cg-good-20261229-191545-1292-28457 | pass | chấm PASS (unity/.loop/reports/test-20261229-1915.md)
+2026-12-29 19:21 | claude | U-233 | build | da776e24 kiểm: compile/Console sạch, HybridCasualToy qua Resources ok, tnt.png iOS ASTC_6x6 (154/154), Play L1 0 Standard; MCP cuối lượt ok (chỉ CityBlastU, không Play)
+2026-12-29 19:21 | claude | U-233 | done | unity: [U-233] DAILY lượt build
+2026-12-29 19:28 | gemini | cg-good-20261229-192209-1292-27370 | pass | chấm PASS (unity/.loop/reports/test-20261229-1925.md)
