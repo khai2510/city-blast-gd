@@ -1209,3 +1209,4 @@
 2026-12-29 17:24 | gemini | cg-good-20261229-170520-1292-10684 | pass | chấm PASS (unity/.loop/reports/test-20261229-1710.md)
 2026-12-29 17:40 | gemini | U-230 | done | unity: [U-230] art: sửa phụ đề 2 dòng Bundle Shop, nâng nút IAP/Settings >= 44 p
 2026-12-29 17:55 | claude | dc70a626 | pass | chấm U-230 PASS (unity/.loop/reports/test-20261229-1740.md); iap OK 372; MCP ok (rớt 1 lần, tự nối lại)
+2026-12-29 18:08 | claude | cg-good-20261229-174037-1292-17076 | pass | chấm PASS (unity/.loop/reports/test-20261229-1740.md)
