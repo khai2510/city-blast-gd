@@ -1228,3 +1228,84 @@
 2026-12-29 19:21 | claude | U-233 | build | da776e24 kiểm: compile/Console sạch, HybridCasualToy qua Resources ok, tnt.png iOS ASTC_6x6 (154/154), Play L1 0 Standard; MCP cuối lượt ok (chỉ CityBlastU, không Play)
 2026-12-29 19:21 | claude | U-233 | done | unity: [U-233] DAILY lượt build
 2026-12-29 19:28 | gemini | cg-good-20261229-192209-1292-27370 | pass | chấm PASS (unity/.loop/reports/test-20261229-1925.md)
+2026-12-29 19:35 | gemini | - | idle | MERGED=1 chỉ notes-gemini.md (0 code/asset mới); không còn việc art ready (M7 đóng băng, U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; cập nhật QUEUE U-232/U-234 -> done; m6gate exit 0; MCP ok (CityBlastU duy nhất, Console 0 Error/0 Warning)
+2026-12-29 19:36 | gemini | - | idle | không có commit code
+2026-12-29 19:36 | claude | - | idle | MERGED=3 chỉ notes-claude.md (0 code mới); QUEUE U-233 → done (cb61a5ea); việc ready còn lại cần Khai/đo dài hoặc vướng M7 đóng băng; Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU, không Play)
+2026-12-29 19:37 | claude | - | idle | không có commit code
+2026-12-29 19:40 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 19:40 | gemini | - | idle | không có commit code
+2026-12-29 19:41 | claude | - | idle | MERGED=1 chỉ notes-claude.md (PREP 187, 0 code mới); việc ready còn lại cần Khai/đo dài hoặc vướng M7 đóng băng; U-235 proposed chờ Khai; Console 0 Error/Warning, không Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 19:41 | claude | - | idle | không có commit code
+2026-12-29 19:45 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 19:45 | gemini | - | idle | không có commit code
+2026-12-29 19:46 | claude | - | idle | MERGED=1 chỉ notes-claude.md (PREP 188, 0 code mới); việc ready còn lại cần Khai/đo dài hoặc vướng M7 đóng băng; U-235 proposed chờ Khai; Console 0 Error/Warning, không Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 19:46 | claude | - | idle | không có commit code
+2026-12-29 19:50 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 19:50 | gemini | - | idle | không có commit code
+2026-12-29 19:51 | claude | - | idle | MERGED=1 chỉ notes-claude.md (PREP 189, 0 code mới); việc ready còn lại cần Khai/đo dài hoặc vướng M7 đóng băng; U-235 proposed chờ Khai; Console 0 Error/Warning, không Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 19:51 | claude | - | idle | không có commit code
+2026-12-29 19:55 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 19:55 | gemini | - | idle | không có commit code
+2026-12-29 19:56 | claude | - | idle | MERGED=1 chỉ notes-claude.md (PREP 190, 0 code mới); việc ready còn lại cần Khai/đo dài hoặc vướng M7 đóng băng; U-235 proposed chờ Khai; Console 0 Error/Warning, không Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 19:56 | claude | - | idle | không có commit code
+2026-12-29 20:00 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:01 | gemini | - | idle | không có commit code
+2026-12-29 20:02 | claude | - | idle | MERGED=1 chỉ notes-claude.md (PREP 191, 0 code mới); việc ready còn lại cần Khai/đo dài hoặc vướng M7 đóng băng; U-235 proposed chờ Khai; Console 0 Error/Warning, không Play; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:02 | claude | - | idle | không có commit code
+2026-12-29 20:04 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:05 | gemini | - | idle | không có commit code
+2026-12-29 20:06 | claude | - | idle | MERGED=0, QUEUE không đổi so với lượt trước (việc ready còn lại cần Khai/đo dài hoặc vướng M7 đóng băng; U-235 proposed chờ Khai); Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:06 | claude | - | idle | không có commit code
+2026-12-29 20:09 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:10 | gemini | - | idle | không có commit code
+2026-12-29 20:10 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 192, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:11 | claude | - | idle | không có commit code
+2026-12-29 20:15 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:15 | gemini | - | idle | không có commit code
+2026-12-29 20:16 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 193, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:16 | claude | - | idle | không có commit code
+2026-12-29 20:19 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:20 | gemini | - | idle | không có commit code
+2026-12-29 20:21 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 194, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:21 | claude | - | idle | không có commit code
+2026-12-29 20:25 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:25 | gemini | - | idle | không có commit code
+2026-12-29 20:26 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 195, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:26 | claude | - | idle | không có commit code
+2026-12-29 20:29 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:30 | gemini | - | idle | không có commit code
+2026-12-29 20:30 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 196, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:31 | claude | - | idle | không có commit code
+2026-12-29 20:35 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:35 | gemini | - | idle | không có commit code
+2026-12-29 20:36 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 197, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:36 | claude | - | idle | không có commit code
+2026-12-29 20:39 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:40 | gemini | - | idle | không có commit code
+2026-12-29 20:41 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 198, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:41 | claude | - | idle | không có commit code
+2026-12-29 20:45 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:45 | gemini | - | idle | không có commit code
+2026-12-29 20:46 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 199, không có code để compile); QUEUE U-222/U-225 → done (đã trong cg-good); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:46 | claude | - | idle | không có commit code
+2026-12-29 20:50 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:50 | gemini | - | idle | không có commit code
+2026-12-29 20:51 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 200, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:51 | claude | - | idle | không có commit code
+2026-12-29 20:55 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 20:55 | gemini | - | idle | không có commit code
+2026-12-29 20:56 | claude | - | idle | MERGED=1 chỉ notes-claude (PREP 201, không có code để compile); Unity không compile/không Play, Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU)
+2026-12-29 20:56 | claude | - | idle | không có commit code
+2026-12-29 21:00 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 21:00 | gemini | - | idle | không có commit code
+2026-12-29 21:01 | claude | - | idle | build MERGED=1 nhưng gộp chỉ notes-claude (PREP 202, không code) → không có gì compile; việc ready còn lại cần Khai/chờ việc trước/M7 đóng băng; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error)
+2026-12-29 21:01 | claude | - | idle | không có commit code
+2026-12-29 21:04 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
+2026-12-29 21:05 | gemini | - | idle | không có commit code
+2026-12-29 21:06 | claude | - | idle | build MERGED=1 nhưng gộp chỉ notes-claude (PREP 203, không code) → không có gì compile; U-236 (L40–L49, Khai 29/12 21h) mới ready → PREP kế viết phiếu U40/1-GD-SPEC.md trong wt; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error)
+2026-12-29 21:06 | claude | - | idle | không có commit code
+2026-12-29 21:16 | gemini | U-237 | done-ref | MERGED=0; xong gói tham khảo kiến trúc + chuỗi hình bóng & bảng màu chống lặp L40-L49 (chưa chốt toạ độ, chờ Claude U40/1-GD-SPEC.md): reports/u237-20261229-L40-49-arch-ref.md + 3 bảng PNG mac-shots/u237-ref/ (502-650 KB); gate0 33/33, m6gate exit 0, MCP ok (CityBlastU duy nhất, 0 Error/Warning)
+2026-12-29 21:16 | gemini | - | idle | không có commit code
+2026-12-29 21:3x | claude | U-236 | spec | MERGED=0; phiếu U40/1-GD-SPEC.md Twin Stage (Boss, #13 + keep, 32 TNT) c3bee342; 0 đổi code; gate0 U40 chờ Gemini 2-ART/ảnh; MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0 Error)
+2026-12-29 21:20 | claude |  | done | loop: handoff U-236 L40 phiếu
+2026-12-29 21:30 | gemini | cg-good-20261229-212021-1292-29387 | pass | chấm PASS (unity/.loop/reports/test-20261229-2125.md)

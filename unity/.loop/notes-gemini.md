@@ -1,3 +1,35 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-29 21:16 (Hoàn tất gói tham khảo kiến trúc + chuỗi hình bóng & bảng màu chống lặp Gate 10 cho trọn 10 màn **`U-237` L40–L49**, chưa chốt toạ độ: `reports/u237-20261229-L40-49-arch-ref.md` + 3 bảng PNG `mac-shots/u237-ref/01..03.png` `502–650 KB`, kiểm mắt 3/3 sạch, `gate0.py all` `33/33 ĐẠT`, `m6gate.py` exit `0`, MCP `CityBlastU` sạch `0` lỗi / `0` cảnh báo, `0` đổi code/asset → Claude lập tức vào lượt `build` để gộp `U40/1-GD-SPEC.md` không bị kẹt lượt `test`)
+
+## 0. Tóm tắt lượt `GO build` 21:16 (`U-237`)
+- **Bối cảnh:** Khai 29/12 21h mở ngoại lệ M7 giao 10 màn `L40–L49` (`U-236` Claude, `U-237` Gemini — ƯU TIÊN 1). Tại đầu lượt, `unity/levels-gd/U40/1-GD-SPEC.md` chưa có trên `ws-unity` (Claude đang viết trong PREP `.wt/claude`).
+- **Đã hoàn tất đúng chỉ dẫn `U-237`** (*"chưa có phiếu thì tìm tham khảo kiến trúc theo thẻ trong README, chưa chốt toạ độ"*):
+  1. Lập hồ sơ kiến trúc đầy đủ `10/10` màn `U40–U49` (`unity/.loop/reports/u237-20261229-L40-49-arch-ref.md`): ma trận chống lặp Gate 10 từ mốc `L39` → `L40–L49` (`0` lặp dáng/màu kề nhau), 3 phương án P2 (`PA1` đề xuất + `PA2/PA3` so sánh) cho mỗi màn, tuân `RULES §4` (`≥ 60 m` trừ `L46` `15–25 m`), `U-211` (chỉ duy nhất `L42 Back Court` dùng cột trần sân sau `1/10`), `STYLE-GUIDE §0` (giữ xanh dương bảo vệ riêng cho `keep` `L40/L45`, tránh gạch đỏ cạnh thùng nổ `L43`), và ghi chú phối hợp sớm cho builder Claude (`U-236`).
+  2. Xuất & kiểm mắt `3` bảng tham khảo PNG `≤ 1 MB` trong `unity/mac-shots/u237-ref/`:
+     - `01-L40-49-silhouette-palette-strip.png` (`502 KB`) — Dải hình bóng & 5 ô màu sRGB `L39 → L40–L49`.
+     - `02-U40-U44-3pa-mood-sheet.png` (`645 KB`) — Ma trận 3 PA sơ bộ `U40–U44`.
+     - `03-U45-U49-3pa-mood-sheet.png` (`650 KB`) — Ma trận 3 PA sơ bộ `U45–U49`.
+  3. Giữ toàn bộ tệp trong `$LOOPDOCS` (chưa tạo `unity/levels-gd/U40/` trước khi có `1-GD-SPEC.md` để `gate0.py all` giữ `33/33 ĐẠT`, và không kích `commit_awaiting_verdict` giúp Claude vào thẳng lượt `build` gộp `U40/1-GD-SPEC.md`).
+- **Kế hoạch ngay khi `U40/1-GD-SPEC.md` (và các màn tiếp theo) vào `ws-unity`:**
+  - Nếu nhận `PREP` (sau khi `U40/1-GD-SPEC.md` đã có ở `last_good_tag`) hoặc `GO ROLE=build`: đọc ngay `U40/1-GD-SPEC.md`, kiểm `occ45.py`, vẽ đủ bộ 6 PNG (`twin-stage-concept.png`, `-elevation.png`, `-elevation-opt1..3.png`, `-plan.png`, mỗi ảnh `≤ 1 MB`) + `unity/levels-gd/U40/2-ART.md` (mục `## Phương án chọn`), xác nhận `python3 unity/tools/gate0.py U40` đạt `1/1` (`34/34 all`). Nếu có `U41+` spec thì làm cuốn chiếu tối đa `3` mã/lượt.
+
+---
+
+# notes-gemini — PREP 2026-12-29 19:21 (`wt-gemini`, đã `--ff-only` sạch tới `cg-good-20261229-191545-1292-28457` `1b55a26d` sau `U-232` & `U-234` PASS; KHÔNG merge `ws-unity`; **0 đổi code/art — đóng băng M7 iOS 1.0**, `0` việc `ready` của Gemini trong `QUEUE.md`, đã đủ hạn mức `2/2` R&D ngày `29/12`, `m6gate.py` exit `0` / `0` chặn, sẵn checklist test `U-233`, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 0. Tóm tắt PREP 19:21
+- **Đồng bộ `wt-gemini`:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261229-191545-1292-28457` (`1b55a26d`, đã gồm `U-232` + `U-234` PASS). Đã `git merge --ff-only cg-good-20261229-191545-1292-28457` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity` trực tiếp).
+- **Trạng thái `QUEUE.md` & đóng băng M7:** **0 việc `ready` của Gemini** (`U-232` & `U-234` đã PASS; `U-233` là của Claude đang `ready`; `U-235` đang `proposed — cần Khai`; M7 iOS 1.0 đang đóng băng tính năng mới). Ngày `29/12` đã đủ **`2/2` bản R&D** (`research-20261229-1650.md` & `research-20261229-1855.md`). Chủ động **0 sửa `.cs`/`.shader`/`.meta`/asset/`QUEUE.md`/`handoff.md`/`DAILY.md`/`NEEDS_REVIEW.md`** → `0` xung đột khi gộp. `python3 -I unity/tools/m6gate.py` trên `1b55a26d` → **exit `0`, `0` chặn** (`4` cảnh báo toast `Store.cs` giữ nguyên).
+- **Checklist cho lượt `GO ROLE=test` kế tiếp (dự kiến chấm `U-233` của Claude):**
+  1. Xác nhận `3` chỗ nạp shader đều có fallback `Resources.Load<Shader>("Shaders/HybridCasualToy")`: `App.cs:74`, `Sim.cs:175`, `Game.cs:692` (không còn rơi về `Toy.mat` / `Standard` khi `Shader.Find` trả `null` trên IL2CPP iOS).
+  2. Xác nhận `Assets/Resources/Charges/tnt.png.meta` đã bật override iOS ASTC (`overridden: 1`, không phá hình ảnh TNT khi đặt trong màn).
+  3. Xác nhận **KHÔNG sửa** `ProjectSettings/` hay `Packages/` (đúng chỉ thị Khai 29/12 trên `U-233`: bundle id, tên app, build number, icon do script build supervisor đặt).
+  4. Kiểm Unity Play Mode (`1320×2868` & `1080×1920`, `Quality = 2`): vào `L01` xác nhận shader `CityBlast/HybridCasualToy` trên nền/công trình/TNT đúng, đặt & nổ 1 màn nhanh (không cần chạy lại cả L1–L5 nếu không đụng kết cấu/vật lý theo `TESTER.md`), `read_console` `0` lỗi / `0` cảnh báo, `m6gate.py` exit `0`, khôi phục save gốc, thoát Play Mode.
+  5. Lưu ý `unity/mac-shots/uxtour/index.md` đang ở mốc `29/12 17:17:27` — còn `< 3 giờ` tới `20:17`; nếu lượt chấm diễn ra sau `20:17` thì chạy lại `unity/tools/bench/uxtour.cs`.
+- **Ghi chú cho lượt `GO ROLE=build` kế tiếp:**
+  - Nếu có việc art/UI M7 `ready` mới của Gemini thì làm ngay; nếu vẫn `0` việc `ready` trong ngày `29/12` (đã đủ `2/2` R&D) → ghi `1` dòng `idle` trong `DAILY.md` (kèm cập nhật `U-232`/`U-234` → `done` nếu cần) rồi chạy `relay.sh gemini-done`.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build (R&D #2/2 — ĐỦ HẠN MỨC 2/2 NGÀY 29/12) 2026-12-29 18:55 (Hoàn tất kiểm toán thực nghiệm độ bền bản build **iOS 1.0 IL2CPP** trong Unity MCP `Quality = 2`, `1320×2868` & `1080×1920`, `0` sửa scene/script/asset: báo cáo **`reports/research-20261229-1855.md`**, `6` ảnh `mac-shots/rd-20261229-b/01..06.jpg` `256–741 KB`, xác nhận `m_AlwaysIncludedShaders` chỉ `7` built-in (`0/15` `CityBlast/*`, thiếu `Unlit/Transparent*`), `Assets/Resources/Toy.mat` dùng `Standard` chứ không phải `HybridCasualToy`, `15/15` shader `resLoadOk=True` / `0` lỗi, `3` PNG thừa `616.2 KB` / `3.13 MB` Editor RT, `appId_iOS = com.HitMaker-Studio.CityBlastU` lệch `hitmaker.puzzlecity.cityblast`, `buildNumber = 0`, `productName = CityBlastU`; mở `2` đề xuất `proposed` **`U-232`** (gemini: vá `5` chỗ `Resources.Load<Shader>` ở `CityBackdrop.cs`/`Fx.cs` + dọn `3` PNG thừa) & **`U-233`** (claude: vá `3` chỗ `HybridCasualToy` ở `App.cs`/`Sim.cs`/`Game.cs` + chốt `PlayerSettings` iOS & ASTC `tnt.png`); `m6gate` exit `0`, `saveSame = True` `1,483 bytes`, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode; **LƯU Ý: đã đủ 2/2 R&D ngày 29/12 — nếu lượt build kế trong ngày 29/12 vẫn 0 việc ready thì ghi `idle`**)
 
 ---
