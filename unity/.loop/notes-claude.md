@@ -3078,3 +3078,21 @@
   7. `m6gate` exit 0, Console 0 lỗi, ảnh `mac-shots/`, `runs.csv`; Map hết L39 → L40 → L41 → "More Soon".
 - Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u40.html 40`; `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib node unity/tools/levelgen/check.js /tmp/game-u40.html 40`; probe `/tmp/p40/probe.js <html> 40 /tmp/p40/plans.json` (mất khi khởi động lại).
 - Kế (PREP sau): phiếu L42 Back Court (Thường, #04 + #03, màn duy nhất có cột trần mặt sau).
+
+## 2026-12-29 PREP (207): U-240 sửa trước iOS 105 (`51bbe7f0`, CHỈ `Assets/Scripts`)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-215005-1292-32491` → đã có trong wt (`0aebc1d6`), không merge thêm. QUEUE: U-240 ready, ƯU TIÊN 1 trước U-236 → làm U-240.
+- **Commit riêng** `51bbe7f0` (6 file Scripts: App, Game, Overlays, Pointer, Screens, Store; 0 level/art/ProjectSettings). Thử `git merge-tree --merge-base 51bbe7f0~1 cg-good-20261229-192209-1292-27370 51bbe7f0` → sạch (supervisor cherry-pick sang tag 104 dựng 105 được). Lưu ý: U-238 (Gemini) sửa `Overlays.cs:1412`, khác chỗ.
+- **Đổi gì:**
+  1. `App.PlayRun`: ✕ ở bảng booster → nếu `game` đang `Phase.Done` và `!game.CardOpen` (thẻ thắng đã huỷ bởi Next) thì `GoHome(0)`. `Game.CardOpen = LoseOpen || clearR || pauseR`. Thẻ thua (không tự huỷ khi Retry/Skip), Home, Map: như cũ. Get More / thiếu xu là lớp chồng trên bảng, không huỷ bảng.
+  2. Settings bỏ hàng "Confirm Boosters" (`Save.D.bconf` giữ field cho save cũ).
+  3. `lastLv = levelN >= levels.Count` trong `Overlays.Cleared`: nút "Home" + icon `ui-ic-white-home`, bấm gọi `onHome` (qua interstitial như cũ); không "1 more to open!". Home: `PastLast` → popup rương "More levels soon", nhãn tiến độ chỉ "4/5", vàng/nhấp nháy 4/5 tắt (`SyncHomeChestProgress` + `LateUpdate`).
+  4. `Store.Waiting = !Sandbox && IAP thật (không StubIAP)`: Shop không có gói xu nào bán được → tiêu đề "Coin Packs" + dòng `storeWait` "Store is loading. Check your connection."; thẻ thiếu xu cũng có dòng đó thay chỗ gói. Store trả lời (`OnInitialized`) thì Shop tự vẽ lại (`WalletChanged`). Buy/Restore live: toast "Contacting the App Store..." ngay khi bấm. Bản không SDK (StubIAP) giữ đúng U-228: không dòng trạng thái (bench `release shop` `iap 0` không đổi).
+  5. `Pointer.Key` trả false ngoài `UNITY_EDITOR || DEVELOPMENT_BUILD`.
+- **Lượt build cần kiểm trong Unity (ảnh từng đường, `mac-shots/u240/`):**
+  1. Compile 0 lỗi, Console 0 lỗi.
+  2. (1) Save level 13, thắng L13 (lời giải hoặc bench) → Next Level → bảng Hard L14 → ✕ → về Home (không kẹt); lặp từ thẻ thua L14 (thua 2 lần để bảng hiện lại) → Retry → ✕ → thẻ thua còn; Home Play → ✕ → ở Home; Map → ✕ → ở Map. Đường Get More (booster hết) → thiếu xu → ✕ hai lớp → bảng còn, Play chạy.
+  3. (2) Settings: không còn "Confirm Boosters", khung không hở.
+  4. (3) Save level = số màn − 1 (hiện 41 với L40/L41 trong build; 104/105 là 39), thắng màn cuối: nút "Home" có icon nhà → Home; rương 4/5: không "1 more to open!". Home: rương không nhấp nháy, popup "More levels soon", nút "More Levels Soon".
+  5. (4) Editor: `Store.asRelease = true` + `Services.IAP = new MockIAP { online = false }` → Shop có "Coin Packs" + dòng loading, thẻ thiếu xu có dòng loading; `online = true` → gói hiện lại, bấm mua thấy toast "Contacting the App Store...". Trả `asRelease`/IAP về như cũ sau khi đo.
+  6. `bench/iap.cs` OK (số check không đổi), `m6gate` exit 0.
+- Kế (PREP sau): U-236 phiếu L42 Back Court.
