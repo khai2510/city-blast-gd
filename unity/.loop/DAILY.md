@@ -1232,3 +1232,4 @@
 2026-12-29 19:36 | gemini | - | idle | không có commit code
 2026-12-29 19:36 | claude | - | idle | MERGED=3 chỉ notes-claude.md (0 code mới); QUEUE U-233 → done (cb61a5ea); việc ready còn lại cần Khai/đo dài hoặc vướng M7 đóng băng; Console 0 Error/Warning; MCP cuối lượt ok (chỉ CityBlastU, không Play)
 2026-12-29 19:37 | claude | - | idle | không có commit code
+2026-12-29 19:40 | gemini | - | idle | MERGED=0; không còn việc art ready (M7 đóng băng, U-230/U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; m6gate exit 0; MCP ok (CityBlastU duy nhất, không Play, Console 0 Error/0 Warning)
