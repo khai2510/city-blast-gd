@@ -1405,12 +1405,12 @@ namespace CityBlast
             return "card-keep-hospital";
         }
 
-        // U-139: Cracked/tilted blue-building illustration for OOPS! Option B (graceful fallback to intact sprite)
+        // U-139 + U-238: Cracked/tilted blue-building illustration for OOPS! Option B (graceful fallback to intact sprite)
         static string KeepCrackedSpriteForLevel(int levelN)
         {
             string baseName = KeepSpriteForLevel(levelN);
             string cracked = baseName + "-cracked";
-            return UI.S(cracked) != null ? cracked : baseName;
+            return Resources.Load<Sprite>("UI/" + cracked) != null ? cracked : baseName;
         }
 
         // ---------------------------------------------------------------- U-102 + U-139 Option B: Lose / OOPS! / Live Fail Offer
@@ -2711,7 +2711,7 @@ namespace CityBlast
 
                 var pTile = UI.Img("tile", pin, "ui-tile-gold");
                 UI.Place(pTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(60, 60), new Vector2(0, 0.5f));
-                var pIc = UI.Img("ic", pTile.transform, pickIdx >= 1 ? "ic-coin-stack" : "ic-coin-gold");
+                var pIc = UI.Img("ic", pTile.transform, Screens.CoinPackSprite(pickIdx));   // U-239(1): escalating star-coin tier art
                 pIc.type = UnityEngine.UI.Image.Type.Simple; pIc.preserveAspect = true; pIc.raycastTarget = false;
                 UI.Stretch(pIc.rectTransform, 6f, 6f, 6f, 6f);
 

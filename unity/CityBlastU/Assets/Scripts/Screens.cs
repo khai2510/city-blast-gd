@@ -28,7 +28,7 @@ namespace CityBlast
         int homeChestProg = -1;
         static Sprite homeDotSpr;
         UnityEngine.UI.Text homeCoins, playLevelTxt, mapCoins, shopCoins, areaText, starterTimerTxt, offerChipLabelTxt, offerChipTimerTxt, offerModalTimerTxt;
-        UnityEngine.UI.Image playImg, dailyRedDot;
+        UnityEngine.UI.Image playImg, dailyRedDot, offerChipIconImg;
         GameObject offerChipGo;
         string liveOfferId, shopShownOfferId, offerModalId;
         long liveOfferSecs, shopOfferSecs, offerModalSecs;
@@ -201,7 +201,7 @@ namespace CityBlast
             csf.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             csf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rib = Ribbon(panel.transform, d.name, Vector2.zero, 256f, 68f);
+            var rib = Ribbon(panel.transform, d.name, Vector2.zero, 256f, 68f, false, OfferRibbonSprite(d.id), OfferRibbonOutline(d.id));
             rib.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             rib.anchorMin = rib.anchorMax = new Vector2(0.5f, 1f);
             rib.pivot = new Vector2(0.5f, 0.5f);
@@ -224,14 +224,14 @@ namespace CityBlast
             cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
             UI.Stretch(cIc.rectTransform, 10f, 10f, 10f, 10f);
 
-            // U-144 / U-120b Style A: Large illustrated hero art inside Starter / Timed / Piggy offer modal
+            // U-144 / U-120b Style A / U-239(2): Distinct illustrated hero art & ribbon color for Starter / Builder / Master / Piggy offers
             var heroWrap = UI.Node("offerHero", panel.transform);
             heroWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 136f;
-            var rays = UI.Img("rays", heroWrap, "fx-sunburst-rays", new Color(1f, 0.90f, 0.44f, 0.90f));
+            var rays = UI.Img("rays", heroWrap, "fx-sunburst-rays", OfferRayTint(d.id));
             rays.type = UnityEngine.UI.Image.Type.Simple; rays.preserveAspect = true; rays.raycastTarget = false;
             UI.Place(rays.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(210f, 210f));
             rays.gameObject.AddComponent<SlowSpin>();
-            string heroSpr = d.id == Iap.Piggy.id ? "ic-piggy" : "offer-starter-hero";
+            string heroSpr = OfferHeroSprite(d.id);
             var heroArt = UI.Img("heroArt", heroWrap, heroSpr);
             heroArt.type = UnityEngine.UI.Image.Type.Simple; heroArt.preserveAspect = true; heroArt.raycastTarget = false;
             UI.Place(heroArt.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), new Vector2(138f, 134f));
@@ -276,6 +276,43 @@ namespace CityBlast
         {
             string s = Iap.ItemsLine(d);
             return s.StartsWith("+") ? s.Substring(1) : s;
+        }
+
+        // U-239(1): 7 escalating star-coin pack icons matching Iap.Coins[0..6] (cluster -> stack -> pouch -> crate -> chest -> wheelbarrow -> minecart)
+        public static string CoinPackSprite(int idx)
+        {
+            int tier = Mathf.Clamp(idx + 1, 1, 7);
+            return "ic-coins-pack-" + tier;
+        }
+
+        // U-239(2): Distinct hero art, ribbon sprite, outline & sunburst tint for Starter / Builder / Master / Piggy offers
+        static string OfferHeroSprite(string id)
+        {
+            if (id == Iap.Piggy.id) return "ic-piggy";
+            if (id == Iap.Progress1.id) return "offer-builder-hero";
+            if (id == Iap.Progress2.id) return "offer-master-hero";
+            return "offer-starter-hero";
+        }
+
+        static string OfferRibbonSprite(string id)
+        {
+            if (id == Iap.Progress1.id) return "ui-ribbon-builder-teal";
+            if (id == Iap.Progress2.id) return "ui-ribbon-master-purple";
+            return "ui-ribbon-wide";
+        }
+
+        static Color OfferRibbonOutline(string id)
+        {
+            if (id == Iap.Progress1.id) return C.Hex("#0B4F4A");
+            if (id == Iap.Progress2.id) return C.Hex("#3E126B");
+            return C.Hex("#6E2D04");
+        }
+
+        static Color OfferRayTint(string id)
+        {
+            if (id == Iap.Progress1.id) return new Color(0.52f, 0.96f, 0.92f, 0.90f);
+            if (id == Iap.Progress2.id) return new Color(0.86f, 0.62f, 1.00f, 0.90f);
+            return new Color(1f, 0.90f, 0.44f, 0.90f);
         }
 
         static string FormatCountdown(long secs)
@@ -813,6 +850,7 @@ namespace CityBlast
                 ShowOfferModal(live, "chip");
             }, out _);
             offerChipLabelTxt = offerChipGo.transform.Find("t")?.GetComponent<UnityEngine.UI.Text>();
+            offerChipIconImg = offerChipGo.transform.Find("ic")?.GetComponent<UnityEngine.UI.Image>();
             if (offerChipGo.transform.Find("ic") is RectTransform ocIcRt)
                 UI.Place(ocIcRt, new Vector2(0.5f, 1f), new Vector2(0, -3), new Vector2(46, 46), new Vector2(0.5f, 1f));
             var ocTimerPill = UI.Img("timerPill", offerChipGo.transform, "ui-pill-hud-dark");
@@ -922,6 +960,8 @@ namespace CityBlast
                     liveOfferRefT = Time.realtimeSinceStartup;
                     if (showChip && offerChipLabelTxt != null)
                         offerChipLabelTxt.text = live.id == Iap.Progress1.id ? "Builder" : live.id == Iap.Progress2.id ? "Master" : "Starter";
+                    if (showChip && offerChipIconImg != null)
+                        offerChipIconImg.sprite = UI.S(OfferHeroSprite(live.id));
                     if (showChip && offerChipTimerTxt != null) offerChipTimerTxt.text = FormatCountdown(liveOfferSecs);
                 }
                 var li = App.I.Info(Save.D.level);
@@ -1774,16 +1814,17 @@ namespace CityBlast
             TabBar(map, 2);
         }
 
-        // Tall, wide curved golden-orange ribbon so single-line titles ALWAYS fit inside the ribbon folds (U-77e)
-        public static RectTransform Ribbon(Transform parent, string title, Vector2 pos, float w, float h = 68f, bool hard = false)
+        // Tall, wide curved ribbon so single-line titles ALWAYS fit inside the ribbon folds (U-77e, U-239(2) custom offer ribbon tint/sprite)
+        public static RectTransform Ribbon(Transform parent, string title, Vector2 pos, float w, float h = 68f, bool hard = false, string spriteOverride = null, Color? outlineOverride = null)
         {
-            var r = UI.Img("ribbon", parent, hard ? "ribbon-hard" : "ui-ribbon-wide");
+            string sprName = !string.IsNullOrEmpty(spriteOverride) ? spriteOverride : (hard ? "ribbon-hard" : "ui-ribbon-wide");
+            var r = UI.Img("ribbon", parent, sprName);
             r.type = UnityEngine.UI.Image.Type.Simple;
             r.preserveAspect = false;
             UI.Place(r.rectTransform, new Vector2(0.5f, 0.5f), pos, new Vector2(w, h));
             int maxSz = Mathf.RoundToInt(Mathf.Clamp(h * 0.40f, 20f, 28f));
             const int minSz = 14;
-            var t = UI.Txt("t", r.transform, title, maxSz, Color.white, true, TextAnchor.MiddleCenter, C.Hex("#6E2D04"), 3.4f);
+            var t = UI.Txt("t", r.transform, title, maxSz, Color.white, true, TextAnchor.MiddleCenter, outlineOverride ?? C.Hex("#6E2D04"), 3.4f);
             t.font = UI.bodyBold;
             t.resizeTextForBestFit = false;
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -2074,7 +2115,7 @@ namespace CityBlast
 
                     var stTile = UI.Img("tile", stIn, "ui-tile-gold");
                     UI.Place(stTile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(74, 74), new Vector2(0, 0.5f));
-                    var stHero = UI.Img("hero", stTile.transform, "offer-starter-hero"); stHero.type = UnityEngine.UI.Image.Type.Simple; stHero.preserveAspect = true; stHero.raycastTarget = false;
+                    var stHero = UI.Img("hero", stTile.transform, OfferHeroSprite(od.id)); stHero.type = UnityEngine.UI.Image.Type.Simple; stHero.preserveAspect = true; stHero.raycastTarget = false;
                     UI.Stretch(stHero.rectTransform, 3f, 3f, 3f, 3f);
                     var stFloat = stHero.gameObject.AddComponent<UIIdleFloat>(); stFloat.amplitude = 2.4f; stFloat.period = 2.8f;
 
@@ -2438,12 +2479,12 @@ namespace CityBlast
 
                     var cin = UI.Node("inner", card.transform); UI.Stretch(cin, 14f, 12f, 14f, 12f);
                     var tile = UI.Img("tile", cin, "ui-tile-gold");
-                    UI.Place(tile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(68, 68), new Vector2(0, 0.5f));
-                    var cIc = UI.Img("ic", tile.transform, idx >= 1 ? "ic-coin-stack" : "ic-coin-gold");
+                    UI.Place(tile.rectTransform, new Vector2(0, 0.5f), Vector2.zero, new Vector2(72, 72), new Vector2(0, 0.5f));
+                    var cIc = UI.Img("ic", tile.transform, CoinPackSprite(idx));   // U-239(1): escalating star-coin tier art
                     cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
-                    UI.Place(cIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(54, 54));
+                    UI.Place(cIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(62, 62));
 
-                    var info = UI.Node("info", cin); UI.Stretch(info, 80f, 4f, 134f, 4f);
+                    var info = UI.Node("info", cin); UI.Stretch(info, 84f, 4f, 134f, 4f);
                     var iv = info.gameObject.AddComponent<VerticalLayoutGroup>();
                     iv.spacing = 2f; iv.childAlignment = TextAnchor.MiddleLeft;
                     iv.childControlWidth = true; iv.childControlHeight = true; iv.childForceExpandWidth = true; iv.childForceExpandHeight = false;
@@ -2475,10 +2516,10 @@ namespace CityBlast
                     cvl.spacing = 4f; cvl.childAlignment = TextAnchor.UpperCenter;
                     cvl.childControlWidth = true; cvl.childControlHeight = true; cvl.childForceExpandWidth = true; cvl.childForceExpandHeight = false;
 
-                    var iconWrap = UI.Node("iw", cv); iconWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 46f;
-                    var cIc = UI.Img("ic", iconWrap, idx >= 1 ? "ic-coin-stack" : "ic-coin-gold");
+                    var iconWrap = UI.Node("iw", cv); iconWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 52f;
+                    var cIc = UI.Img("ic", iconWrap, CoinPackSprite(idx));   // U-239(1): escalating star-coin pack art (7 tiers)
                     cIc.type = UnityEngine.UI.Image.Type.Simple; cIc.preserveAspect = true; cIc.raycastTarget = false;
-                    float icSz = idx == 0 ? 40f : Mathf.Min(54f, 44f + idx * 2f);
+                    float icSz = Mathf.Min(60f, 46f + idx * 2.5f);
                     UI.Place(cIc.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(icSz, icSz));
 
                     var amt = UI.Txt("amt", cv, def.coins.ToString("N0"), 22, C.Ink, true, TextAnchor.MiddleCenter);
