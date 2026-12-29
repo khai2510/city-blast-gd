@@ -3136,3 +3136,14 @@
 - **Rủi ro chính cần đo khi dựng web:** T1 đẩy đổ luôn T2 (domino) → sai thứ tự vẫn thắng. Đòn bẩy trong phiếu §5.1; không đạt 2 vòng → ghi NEEDS_REVIEW.
 - **Lượt build:** không có gì của L43 để kiểm (không JSON). Ưu tiên vẫn là kế hoạch PREP 209 (L40/L41 `m6phys S`, L42).
 - Kế (PREP sau, chỉ khi lô L40–L42 qua chấm): dựng web L43 (`levels.js` U43, `drums` trên `g7uPilotis` + `gwall`; kiểm `ind` + `gwall` đi chung được), đo bẫy thứ tự trước tiên.
+
+## 2026-12-30 PREP (211): gộp cg-good U-240, revert `fc936d6a`, L43 dựng web (chưa JSON)
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_verdict: PASS` (U-240 riêng iOS 105, `test-20261230-0031`), `last_good_tag: cg-good-20261230-002646-1292-10441` → `git merge` tag (`12d341b4`).
+- **`3f7f115e` = revert `fc936d6a`** (theo QUEUE U-240): wt có lại `L40/L41/L42.json`, phiếu U40–U42, `g7u.js` / `levels.js` U-236. Đã so: các đường này khớp từng byte với wt trước merge (`5de2b382`), tức L40/L41 là bản sửa trụ PREP 209 (`077feef3`). `gate0` U40 / U41 ĐẠT (U41 35/35 trở lại); U42 còn thiếu art (Gemini U-237). `m6gate` exit 0.
+- **L43 (`120bca55`, chỉ web, KHÔNG JSON, không vào build):** thùng một mình không gãy trụ (1 thùng 130–200 hp so với 1 TNT ≈ 210) → lời giải mẫu là 1 TNT cạnh mỗi trụ x+ (4), như L28. Web: đứng yên 0, lời giải 100 % đợt 1. **Bẫy thứ tự không có:** T1 trước thì đè nát T2, 90.8 % thắng; hai vòng đòn bẩy cho 88.6–94.5 %. Đã ghi NEEDS_REVIEW (a/b/c) và phiếu U43 "Trạng thái PREP 211". **Không làm tiếp L43 tới khi Lead chọn hướng.** Probe: `/tmp/p43/probe.js <html> 43 /tmp/p43/pl2.json`, biến thể `/tmp/p43/var.py <tên>` (ghi đè levels.js, nhớ chép lại `/tmp/p43/levels.base.js`).
+- **Lượt build cần kiểm trong Unity:** đúng như kế hoạch PREP 209 (L40 / L41 `m6phys S` ×3 trước tiên, rồi L42), không có gì thêm. Lưu ý:
+  1. Sau khi relay gộp, ws-unity có lại `L40/L41/L42.json` (đã bị gỡ ở `fc936d6a`): `refresh_unity(force)` + restart Play; Unity tạo `.meta` cho 3 JSON → commit kèm. `App.I.levels.Count` phải bằng 42.
+  2. Màn cuối là L42: thắng L42 → nút Home (U-240), rương "More levels soon".
+  3. U-240 đã PASS ở `cg-good-20261230-002646`, không cần kiểm lại ngoài compile + `bench/iap.cs`.
+  4. iOS 105 dựng từ tag riêng; lô này không đụng bản phát hành.
+- Kế (PREP sau): nếu lô L40–L42 PASS và Lead chưa trả lời về L43 → phiếu L44 Arcade Front (Thường, L3 phá trước mở sau), không chờ.
