@@ -210,7 +210,7 @@ namespace CityBlast
             var closeX = UI.Img("close", panel.transform, "ui-btn-close-red");
             closeX.type = UnityEngine.UI.Image.Type.Simple; closeX.preserveAspect = true;
             closeX.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UI.Place(closeX.rectTransform, new Vector2(1f, 1f), new Vector2(8f, 8f), new Vector2(40f, 40f), new Vector2(1f, 1f));
+            UI.Place(closeX.rectTransform, new Vector2(1f, 1f), new Vector2(10f, 10f), new Vector2(44f, 44f), new Vector2(1f, 1f));   // U-230: Apple HIG >= 44 pt
             var closeBtn = closeX.gameObject.AddComponent<UnityEngine.UI.Button>();
             closeBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             closeBtn.onClick.AddListener(() =>
@@ -1875,7 +1875,7 @@ namespace CityBlast
                 restWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
                 var rest = UI.Btn("restorePurchases", restWrap, "ui-pill-ice", "Restore Purchases", 14, () => { AudioMan.I.Sfx("tap", 0.6f); Store.Restore(); }, C.Ink, Color.clear);
                 if (rest.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text restT) restT.font = UI.bodyBold;
-                UI.Place((RectTransform)rest.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 40));
+                UI.Place((RectTransform)rest.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 44));   // U-230: Apple HIG >= 44 pt
             }
 
             // Optically dead-center [Reset Icon + "Restart from Level 1"] using ContentSizeFitter!
@@ -1904,13 +1904,13 @@ namespace CityBlast
                 {
                     var pb = UI.Btn("privacyPolicy", linkWrap, "ui-pill-ice", "Privacy Policy", 13, () => Application.OpenURL(PrivacyPolicyUrl), C.Ink, Color.clear);
                     var pt = pb.GetComponentInChildren<UnityEngine.UI.Text>(); if (pt != null) pt.font = UI.bodyBold;
-                    UI.Place((RectTransform)pb.transform, new Vector2(0.5f, 0.5f), new Vector2(both ? -61f : 0f, 0f), new Vector2(both ? 114f : 236f, 40f));
+                    UI.Place((RectTransform)pb.transform, new Vector2(0.5f, 0.5f), new Vector2(both ? -61f : 0f, 0f), new Vector2(both ? 114f : 236f, 44f));
                 }
                 if (hasSupport)
                 {
                     var sb = UI.Btn("support", linkWrap, "ui-pill-ice", "Support", 13, () => Application.OpenURL(SupportUrl), C.Ink, Color.clear);
                     var st = sb.GetComponentInChildren<UnityEngine.UI.Text>(); if (st != null) st.font = UI.bodyBold;
-                    UI.Place((RectTransform)sb.transform, new Vector2(0.5f, 0.5f), new Vector2(both ? 61f : 0f, 0f), new Vector2(both ? 114f : 236f, 40f));
+                    UI.Place((RectTransform)sb.transform, new Vector2(0.5f, 0.5f), new Vector2(both ? 61f : 0f, 0f), new Vector2(both ? 114f : 236f, 44f));
                 }
             }
         }
@@ -2251,12 +2251,15 @@ namespace CityBlast
                 }
             }
 
-            var bInfo = UI.Node("bInfo", bin); UI.Stretch(bInfo, 78f, 12f, 110f, 12f);
+            // U-230: give 2-line bundle subtitle dedicated vertical room so it never touches the title
+            var bInfo = UI.Node("bInfo", bin); UI.Stretch(bInfo, 78f, 4f, 110f, 4f);
             var bVlg = bInfo.gameObject.AddComponent<VerticalLayoutGroup>();
             bVlg.spacing = 4f; bVlg.childAlignment = TextAnchor.MiddleLeft;
             bVlg.childControlWidth = true; bVlg.childControlHeight = true; bVlg.childForceExpandWidth = true; bVlg.childForceExpandHeight = false;
             var bTitle = UI.Txt("nm", bInfo, "Booster Bundle", 16, C.Ink, true, TextAnchor.MiddleLeft); bTitle.font = UI.bodyBold; bTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 22f;
-            var bDesc = UI.Txt("ln", bInfo, unlockedBoosterCount > 0 ? "+" + Economy.BundleN + " of every unlocked Booster!" : "Unlocks at Lv." + Boosters.All[0].unlockAt, 13, C.Hex("#7D4204"), true, TextAnchor.MiddleLeft); bDesc.font = UI.bodyBold; bDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 18f;
+            var bDesc = UI.Txt("ln", bInfo, unlockedBoosterCount > 0 ? "+" + Economy.BundleN + " of every unlocked Booster!" : "Unlocks at Lv." + Boosters.All[0].unlockAt, 13, C.Hex("#7D4204"), true, TextAnchor.UpperLeft);
+            bDesc.font = UI.bodyBold; bDesc.horizontalOverflow = HorizontalWrapMode.Wrap; bDesc.lineSpacing = 1.02f;
+            bDesc.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
 
             ShopBadge(bunCard.transform, "Coin Deal");
             int bunCost = Economy.BundlePrice(Mathf.Max(1, unlockedBoosterCount));   // U-137: 500 / 950 / 1,450 by 1 / 2 / 3 unlocked boosters
@@ -2449,17 +2452,19 @@ namespace CityBlast
             // or "Store not connected" in a release build)
             if (Store.CanRestore)
             {
+            // U-230: Apple HIG >= 44 pt restore button + compact footer when sandbox footNote is hidden
+            bool showFootNote = Store.Sandbox && !Store.Live;
             var footWrap = UI.Node("shopFooter", content);
-            footWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 72f;
+            footWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = showFootNote ? 74f : 52f;
             var fv = footWrap.gameObject.AddComponent<VerticalLayoutGroup>();
-            fv.spacing = 6f; fv.childAlignment = TextAnchor.UpperCenter;
+            fv.spacing = 6f; fv.childAlignment = showFootNote ? TextAnchor.UpperCenter : TextAnchor.MiddleCenter;
             fv.childControlWidth = true; fv.childControlHeight = true; fv.childForceExpandWidth = false; fv.childForceExpandHeight = false;
 
-            var restBtn = UI.Btn("restoreBtn", footWrap, "ui-pill-ice", "Restore Purchases", 13, () => { AudioMan.I.Sfx("tap", 0.6f); Store.Restore(); }, C.Ink, Color.clear);
+            var restBtn = UI.Btn("restoreBtn", footWrap, "ui-pill-ice", "Restore Purchases", 14, () => { AudioMan.I.Sfx("tap", 0.6f); Store.Restore(); }, C.Ink, Color.clear);
             if (restBtn.GetComponentInChildren<UnityEngine.UI.Text>() is UnityEngine.UI.Text rbt) rbt.font = UI.bodyBold;
-            var rLe = restBtn.gameObject.AddComponent<LayoutElement>(); rLe.preferredWidth = 210f; rLe.preferredHeight = 36f;
+            var rLe = restBtn.gameObject.AddComponent<LayoutElement>(); rLe.preferredWidth = 220f; rLe.preferredHeight = 44f;
 
-            if (Store.Sandbox && !Store.Live)
+            if (showFootNote)
             {
                 var footNote = UI.Txt("footNote", footWrap, "Sandbox Mock IAP · No real charge", 12, new Color(1f, 1f, 1f, 0.90f), true, TextAnchor.MiddleCenter);
                 footNote.font = UI.bodyBold;
@@ -2613,12 +2618,15 @@ namespace CityBlast
                 UI.Place(ic4.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(13, 13), new Vector2(30, 30));
             }
 
-            var info = UI.Node("info", cin); UI.Stretch(info, 76f, 8f, 112f, 8f);
+            // U-230: give 2-line IAP bundle subtitle dedicated height so wrapped line 1 stays clear of title descenders
+            var info = UI.Node("info", cin); UI.Stretch(info, 76f, 4f, 112f, 4f);
             var iv = info.gameObject.AddComponent<VerticalLayoutGroup>();
             iv.spacing = 4f; iv.childAlignment = TextAnchor.MiddleLeft;
             iv.childControlWidth = true; iv.childControlHeight = true; iv.childForceExpandWidth = true; iv.childForceExpandHeight = false;
             var nm = UI.Txt("nm", info, title, 16, C.Ink, true, TextAnchor.MiddleLeft); nm.font = UI.bodyBold; nm.gameObject.AddComponent<LayoutElement>().preferredHeight = 20f;
-            var ln = UI.Txt("ln", info, summary, 12, C.Body, true, TextAnchor.MiddleLeft); ln.font = UI.bodyBold; ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 16f;
+            var ln = UI.Txt("ln", info, summary, 12, C.Body, true, TextAnchor.UpperLeft);
+            ln.font = UI.bodyBold; ln.horizontalOverflow = HorizontalWrapMode.Wrap; ln.lineSpacing = 1.05f;
+            ln.gameObject.AddComponent<LayoutElement>().preferredHeight = 34f;
 
             if (!string.IsNullOrEmpty(badge)) ShopBadge(card.transform, badge);
             if (unlockedCount == 0) { ShopLockButton(cin, Boosters.All[0].unlockAt); return; }   // U-129a: a booster pack with no booster in it is not sold
