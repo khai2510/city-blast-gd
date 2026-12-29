@@ -14,6 +14,26 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-29 21:25 (`wt-gemini`, đã merge sạch `cg-good-20261229-192209-1292-27370` `433a8661`; KHÔNG merge `ws-unity`; hoàn tất **`1/3` mã U (`U-237` bản vẽ P2/P3 cho `U40 Twin Stage` Boss #13)** theo `U40/1-GD-SPEC.md` `c3bee342`: 6 PNG `174–364 KB` + `2-ART.md` PA1 chọn `20/20`, kiểm mắt `5/5` sạch, `occ45` lộ `3/4` trụ cả 2 dấu, `far = 16.92 m ≤ 17.7 m`, `0` đụng `1-GD-SPEC.md`/`QUEUE.md`/`DAILY.md`/`handoff.md`/code → `0` xung đột khi gộp, `m6gate.py` exit `0`, `0` Unity MCP — DỪNG PREP chờ gộp)
+
+## 0. Tóm tắt PREP 21:25 (`U-237` — `U40 Twin Stage`)
+- **Đồng bộ `wt-gemini`:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261229-192209-1292-27370` (`433a8661`, đã gồm `U-233` PASS). Đã `git merge --no-edit cg-good-20261229-192209-1292-27370` vào `wt-gemini` (`0` xung đột; KHÔNG merge `ws-unity`). Đặt mục này sau dòng 14 để `0` xung đột dòng 1 với commit `2541349b` trên `ws-unity`.
+- **Đã hoàn tất trọn bộ bản vẽ `U40 Twin Stage` (`unity/levels-gd/U40/` — KHÔNG tạo `1-GD-SPEC.md` trong `wt-gemini` vì Claude đã đẩy `c3bee342` lên `ws-unity`):**
+  1. `unity/levels-gd/U40/2-ART.md` (`12.2 KB`): có mục `## Phương án chọn` (`PA1` chọn `20/20` vs `PA2 16/20` & `PA3 14/20`), bảng kích thước dựng hình từng tầng (`T` 64 m: đế `0–24 m`, tầng kỹ thuật `24–28 m` 4 trụ `1.4 m`, sàn chuyển `28–31 m` `13×13 m`, nửa trên `31–64 m`; `S` 20 m; `K` 9 m), bảng màu sRGB + đề xuất tách key `lower`/`mech`/`slab`/`upper` cho `CityBackdrop.cs`, bảng kiểm `occ45`, và bảng chấm `U-59` RULES §4 (`5/5` cả 4 mục bản vẽ).
+  2. Bộ `6` PNG `≤ 1 MB` đã kiểm mắt trực tiếp (`0` lỗi chồng chữ, `0` sai tỷ lệ, `0` tên/logo thật):
+     - `twin-stage-concept.png` (`1024×1024`, `363.7 KB`) — phối cảnh diorama 3/4 nắng sáng PA1.
+     - `twin-stage-elevation.png` & `twin-stage-elevation-opt1.png` (`1600×1000`, `1 m = 10.5 px`, `218.0 KB`) — mặt đứng PA1 chọn.
+     - `twin-stage-elevation-opt2.png` (`175.8 KB`) & `twin-stage-elevation-opt3.png` (`174.1 KB`) — mặt đứng PA2/PA3 so sánh P2.
+     - `twin-stage-plan.png` (`1600×1000`, `1 m = 14.0 px`, `197.7 KB`) — mặt bằng toạ độ web §4, hướng đổ Đ1/Đ2, bẫy OOPS `+X`, tia camera 45°.
+- **Kiểm tra offline:** `occ45` xác nhận `far = 16.92 m ≤ 17.7 m` (`100 %` sạch bãi `r = 19 m`), lộ **`3/4` trụ tầng kỹ thuật** ở cả `+X+Z` lẫn `−X+Z` (`0` bị `S`/`K` che); mô phỏng `gate0.py U40` khi gộp với `U40/1-GD-SPEC.md` của `ws-unity` đạt `100 %` (`0` cảnh báo dung lượng); `python3 -I unity/tools/m6gate.py` → exit `0`, `0` chặn.
+- **Checklist cho lượt `GO ROLE=build` kế tiếp (sau khi `relay.sh` gộp `wt-gemini`):**
+  1. Bước 0: kiểm MCP `CityBlastU` + `read_console` (`0` lỗi / `0` cảnh báo). Không có asset trong `Assets/` nên `0` `.meta` mới cần commit.
+  2. Chạy `python3 unity/tools/gate0.py U40` và `python3 unity/tools/gate0.py all` xác nhận **`ĐẠT U40` (`34/34`)**.
+  3. Kiểm xem Claude đã đẩy thêm `U41/1-GD-SPEC.md` (hoặc `U42+`) chưa: nếu có, vẽ tiếp tối đa thêm `2` màn (tổng `≤ 3` màn/lượt) để `gate0.py` PASS luôn; nếu chưa có spec mới, cập nhật dòng `U-237` trong `QUEUE.md` (ghi rõ đã xong `U40` `gate0 34/34 ĐẠT`, mở khoá Claude dựng web/JSON `U40`) + `DAILY.md`, commit & chạy `relay.sh gemini-done` (lưu ý: chỉ đổi `unity/levels-gd/U40/` + `QUEUE.md`/`DAILY.md`, giữ sạch `commit_awaiting_verdict` để Claude vào thẳng lượt `build` dựng `L40`!).
+- **Checklist nếu lượt tới là `GO ROLE=test`:** kiểm `read_console`, chấm đúng `SUBJECT` theo `TESTER.md`; lưu ý `unity/mac-shots/uxtour/index.md` mốc `29/12 17:17:27` đã **quá 3 giờ** (sau `20:17`) → nhớ chạy lại `unity/tools/bench/uxtour.cs` nếu lượt chấm có đụng màn/UI.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build (R&D #2/2 — ĐỦ HẠN MỨC 2/2 NGÀY 29/12) 2026-12-29 18:55 (Hoàn tất kiểm toán thực nghiệm độ bền bản build **iOS 1.0 IL2CPP** trong Unity MCP `Quality = 2`, `1320×2868` & `1080×1920`, `0` sửa scene/script/asset: báo cáo **`reports/research-20261229-1855.md`**, `6` ảnh `mac-shots/rd-20261229-b/01..06.jpg` `256–741 KB`, xác nhận `m_AlwaysIncludedShaders` chỉ `7` built-in (`0/15` `CityBlast/*`, thiếu `Unlit/Transparent*`), `Assets/Resources/Toy.mat` dùng `Standard` chứ không phải `HybridCasualToy`, `15/15` shader `resLoadOk=True` / `0` lỗi, `3` PNG thừa `616.2 KB` / `3.13 MB` Editor RT, `appId_iOS = com.HitMaker-Studio.CityBlastU` lệch `hitmaker.puzzlecity.cityblast`, `buildNumber = 0`, `productName = CityBlastU`; mở `2` đề xuất `proposed` **`U-232`** (gemini: vá `5` chỗ `Resources.Load<Shader>` ở `CityBackdrop.cs`/`Fx.cs` + dọn `3` PNG thừa) & **`U-233`** (claude: vá `3` chỗ `HybridCasualToy` ở `App.cs`/`Sim.cs`/`Game.cs` + chốt `PlayerSettings` iOS & ASTC `tnt.png`); `m6gate` exit `0`, `saveSame = True` `1,483 bytes`, `0` lỗi / `0` cảnh báo Console, đã thoát Play Mode; **LƯU Ý: đã đủ 2/2 R&D ngày 29/12 — nếu lượt build kế trong ngày 29/12 vẫn 0 việc ready thì ghi `idle`**)
 
 ---
