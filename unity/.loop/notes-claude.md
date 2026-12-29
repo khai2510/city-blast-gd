@@ -2961,3 +2961,8 @@
 - Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-192209-1292-27370` (PASS `9922da4d` U-233) → đã `git merge` tag vào wt (không xung đột; kèm U-232/U-234 Gemini).
 - U-235 (claude) mới ở QUEUE nhưng là proposed — cần Khai (đổi luồng bán/quà) → không làm. Việc ready khác (U-222, U-225, U-184, U-188, U-197, U-200, U-211, U-217/218, U-99b/c) vẫn cần đo trong Unity, chờ việc trước, hoặc vướng M7 đóng băng tính năng. → Dừng PREP.
 - Lượt build kế: cập nhật dòng QUEUE U-233 → "done (PASS `cg-good-20261229-192209-1292-27370`)"; bundleId/productName/buildNumber do script build supervisor. Không có code mới để compile.
+
+## 2026-12-29 PREP (187): không đổi so với PREP 186, không có việc mới
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-192209-1292-27370` → đã có trong wt (merge "Already up to date"). ws-unity sau tag chỉ có sổ sách loop (QUEUE U-233 done, DAILY, notes), không có việc mới.
+- Việc Claude ready (U-222, U-225, U-184, U-188, U-197, U-200, U-211, U-217/218, U-99b/c) vẫn cần đo trong Unity, chờ việc trước, hoặc vướng M7 đóng băng tính năng; U-235 proposed — cần Khai. → Dừng PREP.
+- Lượt build kế: không có code mới để compile.
