@@ -3168,3 +3168,9 @@
   3. `40:S` ×3 (chỉ xác nhận, vật lý không đổi) + HUD L40 hiện "Boss · Lv.40".
   4. Đứng yên 10 s 0 bond vỡ cả 3 màn; khung Plan 1080×1920 trong 0.05–0.95 / 0.10–0.90 (L41 tháp T thấp hơn đỉnh? hs giữ 57 nên không đổi khung).
   5. Chơi mù: L41, L42 là sửa kết cấu → 3 lượt mỗi màn (TESTER 10–3–1); L40 vật lý giống bản đã chơi 3/10 → không chạy lại 10 lượt.
+
+## 2026-12-30 PREP (214): không có việc chuẩn bị — dừng
+- STATE (ws-unity) `commit_awaiting_verdict: 427e9e78` (build U-236 lô L40–L42 sau sửa shove, chờ Gemini chấm) → KHÔNG merge. `ws-unity..wt-claude` rỗng (PREP 210–213 đã gộp hết). `fails.tsv` U-236 = 3.
+- Việc `ready` khác của Claude (U-184/188/197/211/217/218) đều thuộc diện đóng băng M7 (chỉ U-236/U-237 được làm). L44 chưa mở: như PREP 212, chờ lô L40–L42 qua chấm (tránh dồn việc nếu FAIL lần 4).
+- Lượt build: không có gì mới từ PREP này; theo handoff `427e9e78`.
+- Kế: lô PASS → phiếu L44 Arcade Front (L43 vẫn chờ Lead, NEEDS_REVIEW). Lô FAIL → sửa theo report trước, lưu ý U-236 sẽ = 4 (FAIL thêm lần nữa là blocked).
