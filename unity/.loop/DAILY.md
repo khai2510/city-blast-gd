@@ -1228,3 +1228,4 @@
 2026-12-29 19:21 | claude | U-233 | build | da776e24 kiểm: compile/Console sạch, HybridCasualToy qua Resources ok, tnt.png iOS ASTC_6x6 (154/154), Play L1 0 Standard; MCP cuối lượt ok (chỉ CityBlastU, không Play)
 2026-12-29 19:21 | claude | U-233 | done | unity: [U-233] DAILY lượt build
 2026-12-29 19:28 | gemini | cg-good-20261229-192209-1292-27370 | pass | chấm PASS (unity/.loop/reports/test-20261229-1925.md)
+2026-12-29 19:35 | gemini | - | idle | MERGED=1 chỉ notes-gemini.md (0 code/asset mới); không còn việc art ready (M7 đóng băng, U-232/U-234/U-233 đã PASS) & đã đủ hạn mức 2/2 R&D ngày 29/12; cập nhật QUEUE U-232/U-234 -> done; m6gate exit 0; MCP ok (CityBlastU duy nhất, Console 0 Error/0 Warning)
