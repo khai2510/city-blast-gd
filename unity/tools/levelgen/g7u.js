@@ -2271,7 +2271,7 @@
   var K38 = { steel:0x5E6B7D, steelL:0x8A99AD, steelD:0x46505E, conc:0xA7A39A, concT:0xBDB8AE, concD:0x8C877E, body:0xB9C0C8,
     lite:0xDDE2E8, glass:0x35506A, glassL:0x4F7393, lobby:0x26323F };
   V5_PARTS.g7uBraced = function(P){
-    var n0 = blocks.length, hx = P.hx || 5, hz = P.hz || 5, gh = P.gh || 8, H0 = P.hs || 66, ns = P.ns || 8, bg0 = P.bg0 || 401, K = K38;
+    var n0 = blocks.length, hx = P.hx || 5, hz = P.hz || 5, gh = P.gh || 8, H0 = P.hs || 66, ns = P.ns || 8, bg0 = P.bg0 || 401, K = P.pal ? Object.assign({}, K38, P.pal) : K38;   // U-236 L48 (P.pal): decor colours; no P.pal keeps K38 (L38)
     var sx = 2*hx, sz = 2*hz, cx = sx/2, cz = sz/2, sh = (H0 - gh)/ns, chp = P.chp || 8, dk = 1.0, ch = gh - dk, sw = P.sw || 1.0, pw = P.pw || 2.6, pt = P.pt || 0.4;
     var MT = api.mat("concrete"), dKey = MEMBERS.a1mdC ? "a1mdC" : MT.deck, i, k;
     var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", K.concD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
@@ -2308,10 +2308,12 @@
           kd(at(u), "box", c % 2 ? K.glass : K.glassL, p[0], y + sh/2, p[1], X ? 0.06 : L/4 - 0.06, sh - 0.06, X ? L/4 - 0.06 : 0.06); }
         var nf = Math.max(1, Math.round(sh/3.6));
         for(var fl = 0; fl < nf; fl++){ var fy = y + fl*sh/nf + 0.2, pb = P3(0, 0.12);
-          kd(at(0), "box", K.lite, pb[0], fy, pb[1], X ? 0.24 : L + 0.2, 0.4, X ? L + 0.2 : 0.24); }
+          kd(at(0), "box", K.beam || K.lite, pb[0], fy, pb[1], X ? 0.24 : L + 0.2, 0.4, X ? L + 0.2 : 0.24); }   // K.beam: L48 gold floor beams
         if(brace){ var pa = P3(-L/2 + 0.4, 0.35), pz = P3(L/2 - 0.4, 0.35), y0 = y + 0.4, y1 = y + sh - 0.2;
-          bar(at(0), K.steel, pa[0], y0, pa[1], pz[0], y1, pz[1], 0.45); bar(at(0), K.steel, pz[0], y0, pz[1], pa[0], y1, pa[1], 0.45);
-          var pm = P3(0, 0.3); kd(at(0), "box", K.steelD, pm[0], y + sh/2, pm[1], X ? 0.3 : 1.0, 1.0, X ? 1.0 : 0.3); }               // gusset plate
+          if(P.chev){ var pt2 = P3(0, 0.35);   // U-236 L48 (P.chev): chevron / K brace, both bottom corners up to the top middle (decor)
+            bar(at(0), K.steel, pa[0], y0, pa[1], pt2[0], y1, pt2[1], 0.45); bar(at(0), K.steel, pz[0], y0, pz[1], pt2[0], y1, pt2[1], 0.45); }
+          else { bar(at(0), K.steel, pa[0], y0, pa[1], pz[0], y1, pz[1], 0.45); bar(at(0), K.steel, pz[0], y0, pz[1], pa[0], y1, pa[1], 0.45); }
+          var pm = P3(0, 0.3); kd(at(0), "box", K.steelD, pm[0], P.chev ? y1 - 0.4 : y + sh/2, pm[1], X ? 0.3 : 1.0, 1.0, X ? 1.0 : 0.3); }               // gusset plate
         else for(var m2 = 1; m2 < 8; m2++){ var um = -L/2 + m2*L/8, pf = P3(um, 0.3);
           kd(at(um), "box", K.body, pf[0], y + sh/2, pf[1], X ? 0.6 : 0.24, sh, X ? 0.24 : 0.6); }                                // x+: concrete fins
         [-1, 1].forEach(function(s2){ var pc = P3(s2*(L/2 - 0.15), 0.2); kd(at(s2*L/2), "box", K.steel, pc[0], y + sh/2, pc[1], X ? 0.4 : 0.5, sh, X ? 0.5 : 0.4); }); });

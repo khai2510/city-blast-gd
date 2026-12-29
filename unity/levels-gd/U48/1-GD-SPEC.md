@@ -8,7 +8,7 @@ Dải Khó (RULES §2): chơi mù thắng lần đầu **30–50 %**. Luật L3+
 
 Khác L38 (cùng bài L6 và #10 + #01, cách 10 màn): L38 là **một** tháp, một trụ, các toà thấp chỉ là chỗ để đè. L48 có **hai tháp cao ngang nhau**, hai kiểu chỗ cứng khác hẳn (một trụ bê tông đơn độc của A; **cặp** trụ dày kề nhau của B), và hai hướng ngã khác nhau. Khác L45 (cũng đế 3 × 2 trụ): L45 là cặp kề + nhà xanh (lái tránh), L48 không có nhà xanh; cái khó là trụ dày hơn (`pierTnt 4`, cặp = 8 quả) và phải giữ bom cho tháp kia.
 
-**Trạng thái (30/12 PREP 223): chỉ phiếu.** Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.9 PA1), chưa dựng web, chưa JSON, chưa Unity. L43 còn NEEDS_REVIEW (chờ Lead), L44–L47 chưa JSON: slot đi theo thứ tự, `L48.json` chỉ xuất sau L43–L47.
+**Trạng thái (30/12 PREP 224): đã dựng web** (`levels.js` U48, `g7uBraced` đọc `P.pal` + `P.chev`; số ở §9). Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.9 PA1), chưa JSON, chưa Unity. L43 còn NEEDS_REVIEW (chờ Lead), L44–L47 chưa JSON: slot đi theo thứ tự, `L48.json` chỉ xuất sau L43–L47.
 
 ## 1. Thẻ màn
 | Mục | Nội dung |
@@ -85,3 +85,18 @@ Lệch dải: dễ quá (mù ≥ 6/10) → `pierTnt 4 → 5` ở B **và** `pw 2
 - `g7uBraced`: đọc `P.pal` (màu, mặc định `K38` giữ byte L38) và `P.chev` (giằng chữ K: hai thanh từ hai góc dưới gặp nhau ở giữa cạnh trên, thay cặp X; decor). Không đổi khối vật lý; L38.json không xuất lại.
 - `g7uPilotis P.band + P.pal`: đã có (L41). Vòm tầng trệt B: dùng `gwall` sẵn có; vòm thật là việc skin của Gemini (decor).
 - `levels.js` U48: `base: { A: 'none', B: { preset: 'stiff-tip', reach: 1.1, shove: 7, shoveAll: 1, pierTnt: 4 }, '*': … }`, `charges { tnt: 32 }`, `sol` = A:x+ ×4 + B:z+ [x+] ×4 + B:z+ [giữa] ×4.
+
+## 9. Số web (PREP 224, `check.js 48` + probe `/tmp/p48`)
+- `check.js 48` exit 0, `fails []`: 80 bodies / 158 links; cao A 62 / B 58; đứng yên 0 (drift 0.013); lời giải 1 đợt **100 %**; `far 18.5` / `farT 17.5` (padR 19); occ45 web 7/7 (dấu Unity cũ 6/7: A:2 sau B, chỉ ghi). `wrong` không đo được (tầng trệt mở, chỉ ghi).
+- Spread 20 (lời giải): TB **99.0**, min **89.1**.
+- Phần khối: A 45 %, B 55 % (đúng §4c).
+| Bài §5 | Kết quả web |
+|---|---|
+| 2. A trụ ×3 / ×4 | 0 % (đứng) / A đổ 100 %, ngã **+x** (dời trọng tâm +17.9 m), B 0 % → 29.4 % |
+| 3. A thép 8 / 11 / 14 | 0 / 0 / A đổ 96 % nhưng ngã **−x** (−22.6 m, ra sau trái, không chạm B) → 27.9 %. Lệch phiếu "A chỉ ngã +x" giống L38 web (thép 11 → −x); đo lại trên Unity (L38 Unity: chồng trên thép đẩy +x) |
+| 4. B cặp z+ [giữa]+[x+] / [x−]+[giữa] / x+ cặp | B đổ 100 % (+z 21.8 / +z 20.7 / +x 19.9), A 0 % → 32.7 / 32.9 / 33.2 % |
+| 5. B 3+3 / 4 + 0 / 1 quả × 6 trụ | 0 / 1.4 / 0 % — B đứng |
+| 6. B không kề z+ [x−]+[x+] / z+ [x−]+x+ [z−] | 2.8 / 2.8 % — B đứng (`reach 1.1` đủ) |
+| 7. 2 đợt (A 4, rồi B 8) | 29.4 → **100 %** |
+- Mảnh B (cặp x+) không làm A đổ ✓ (#06 giữ). Bỏ một cụm ≈ 29–33 % (thua xa) đúng §4c: chờ chơi mù Unity để chốt dải Khó.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u48.html 48`; check/spread với `NODE_PATH=/tmp/cbu-node/node_modules BLAST_LIBS=/tmp/cb-libs/lib`; probe `/tmp/p48/probe.js <html> 48 /tmp/p48/plans.json` (mất khi khởi động lại).
