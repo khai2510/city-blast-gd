@@ -1271,5 +1271,39 @@ const U42 = {
   pad: { dx: 0, dz: -1, r: 19 },
   u42: { legs: ['T'], wrong: ['T'], other: true, occInfo: 'L42: the lesson columns are on the hidden z- back (turn the view, by design); the z+ row hides behind the lodge F' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42 };
+// U-236 L43 Fuel Yard (spec unity/levels-gd/U43; NORMAL, lesson L5 "the order of the falls" + catalog U-99 #09 "red drums inside the
+// core"; 26 TNT; nothing new: the L25 / L28 drums). In one row along +x: a 62 m concrete power tower T1 (g7uPilotis P.ind, 10 x 10 m on
+// 2 x 2 corner columns 8 m, glass ground storey x+ / z+ P.gwall) -> a 2 m gap -> a 36 m tank tower T2 (9 x 8 m, columns 6 m) -> an
+// empty yard. Behind the glass a row of red drums joins the two x+ columns of each tower (T1 7, T2 4): one TNT by a drum sets the row
+// off and both x+ columns go. Right order: T2 first (it folds onto the yard), then T1 lies down over it. T1 first: it leans on T2.
+// T1:x+ / T2:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-. PREP 211: web only, no L43.json yet (lot L40-L42 first).
+// Off the spec (PREP 211, web): a drum does 130-200 hp to a column 1.9 m off (a TNT ~210): the drums alone never break a 2.7 column
+// (1 TNT on one row: 1 of 4 x+ columns, 1.2 %), so the sample is L28's one TNT by each x+ column (4) and the drums finish it; T2 pierTnt
+// 2.7 -> 2 (2 drums a column, not 3). Stand 0 bonds; plan 100 % one wave; T2 then T1 in two waves 17.6 -> 97.3.
+// THE ORDER TRAP IS NOT THERE (NEEDS_REVIEW 30/12): T1 first crushes T2 (78-88 % of T2 down) and wins in wave 1: 90.8 %. Two rounds, no
+// variant under 88: T2 shove 1.5 / 0.5, gap 1.5, T2 38 / 44 m, 10 x 8, 9 x 10, core chp 16, combos (88.6-94.5 %).
+const U43w1 = [['tnt', 'T2:x+', 0, 0], ['tnt', 'T2:x+', 0, 1], ['tnt', 'T1:x+', 0, 0], ['tnt', 'T1:x+', 0, 1]];
+const U43 = {
+  name: 'Fuel Yard', bp: 'U43', slot: 43, tier: 'N', f: 9, kind: 'scene', hero: 'T1,T2', heroId: 'U-U43', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T1: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 2.7 }, T2: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 2 },
+    '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, concrete and red drums, normal, the order of the falls: a 62 m concrete power tower and a 36 m tank tower stand close in a row facing an empty fuel yard, a line of red drums behind the glass ground storey of each; drop the short tower first, then the tall one lies down over it',
+  parts: [
+    { id: 'T1', kind: 'g7uPilotis', x: -9.0, z: -1.0, hx: 5.0, hz: 5.0, gh: 8.0, hs: 59.0, ns: 7, gx: 2, gz: 2, pw: 2.0, ind: 1, gwall: { shop: ['x+', 'z+'] },
+      pal: { col: 0xD4DAE0, colT: 0xD4DAE0, colD: 0x556270, lite: 0xE5B23A }, bg0: 481,
+      drums: [[4.0, 2.1], [4.0, 0], [4.0, -2.1], [2.1, 4.0], [2.25, 2.25], [2.1, -4.0], [2.25, -2.25]], dd: 1.6, dh: 2.4 },
+    { id: 'T2', kind: 'g7uPilotis', x: 2.5, z: -2.0, hx: 4.5, hz: 4.0, gh: 6.0, hs: 33.0, ns: 4, gx: 2, gz: 2, pw: 1.8, ind: 1, gwall: { shop: ['x+', 'z+'] },
+      pal: { col: 0xD4DAE0, colT: 0xD4DAE0, colD: 0x556270, lite: 0xE5B23A }, bg0: 486,
+      drums: [[3.6, 1.3], [3.6, -1.3], [1.8, 3.0], [1.8, -3.0]], dd: 1.6, dh: 2.4 }
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Not yet. Clear its landing!',
+  ftip: 'Drop the short tower first.',
+  sol: U43w1, solW: [U43w1],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['T1', 'T2'], wrong: ['T1'], other: true, occInfo: 'L43: the T1 x+ z- column hides behind T2 (by design: the drum row joins it to the x+ z+ column that shows)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };

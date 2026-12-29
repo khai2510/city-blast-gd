@@ -8,6 +8,12 @@ Dải Thường (RULES §2): chơi mù 10 lượt 3 vai ≥ 8/10 thắng (QUEUE 
 
 **Trạng thái (30/12 PREP 210):** chỉ phiếu. Chưa `2-ART.md` (Gemini U-237, gợi ý `reports/u237-20261229-L40-49-arch-ref.md` §3.4 PA1), chưa dựng web, chưa JSON, chưa Unity. Dựng web chỉ sau khi lô L40–L42 qua chấm (PREP 209).
 
+**Trạng thái (30/12 PREP 211): đã dựng web (`levels.js` U43), CHƯA JSON. Bẫy thứ tự KHÔNG có trên web → NEEDS_REVIEW, chờ Lead chọn hướng.**
+- Thùng: mỗi thùng gây 130–200 hp lên trụ cách 1.9 m (1 TNT ≈ 210). Chỉ thùng thì không gãy trụ `pierTnt 2.7` (1 TNT vào một hàng: 1/4 trụ x+ gãy, 1.2 %). Lời giải mẫu đổi theo L28: **1 TNT cạnh mỗi trụ x+ (4 TNT)**, thùng làm nốt; T2 `pierTnt 2.7 → 2` (2 thùng/trụ, không phải 3; hàng T2 còn 4 thùng vì 9 × 8 m không đủ chỗ cho 5 mà giữ khe với trụ).
+- Đo: đứng yên 0 bond; lời giải 1 đợt **100 %**; T2 rồi T1 (2 đợt) 17.6 → 97.3 %.
+- **Sai thứ tự (T1 trước): 90.8 % thắng đợt 1**: T1 đè nát T2 (T2 xuống 78 %), không tựa vào nó. Hai vòng đòn bẩy §5.1, không biến thể nào xuống dưới 88 %: T2 `shove 1.5 / 0.5`, khe 1.5 m, T2 cao 38 / 44 m, rộng 10 × 8, 9 × 10, lõi `chp 16`, kết hợp (88.6–94.5 %).
+- Theo §5.1, nếu không đạt thì giữ màn là Thường "chuỗi thùng". Hướng cho Lead: (a) giữ như vậy (màn nghỉ có thùng, thứ tự nào cũng thắng; thứ tự đúng cho cú đổ sạch hơn: 100 so với 90.8); (b) đổi bài học L43 sang thẻ khác trong README; (c) bẫy kiểu khác: T1 đổ trước thì đè lên toà xanh hoặc vùi hàng thùng T2 (cần thiết kế lại).
+
 ## 1. Thẻ màn
 | Mục | Nội dung |
 |---|---|
