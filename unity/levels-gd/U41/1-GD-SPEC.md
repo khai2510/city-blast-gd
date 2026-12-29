@@ -71,3 +71,7 @@ Trang trí quanh lô (R10, ngoài bãi, không vật lý): cần cẩu cảng, c
 | 6 | phê | 4/4 khoang mái sập trong ≤ 3 s sau va chạm, ≥ 9/10 lượt lời giải |
 | 7 | màn cuối build | L41 thành màn cuối: hết L40 → L41, hết L41 → "More Soon" |
 Lệch dải: sửa kết cấu (khe T–H, pierTnt H, bond khoang) trước, không bớt bom (luật 19/12). Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.
+
+
+## PREP 206 (29/12): sửa cổng `m6phys 41:S`
+Build 22:2x: lời giải 10/10 đợt 1 TB 98.7 % nhưng `41:S` dao động (WRONGSIDE / SLIDE / SLIDE / OK, 37/37 khối thân vỡ, tháp vỡ vụn tại chỗ). Lỗi giống L26/L28/L30 (shove 3, không shoveAll) → T `shove 6 + shoveAll` (Unity). Web: đứng yên 0, lời giải 96.5 % một đợt (trước 94.9), occ45 4/4. Không đổi bố cục/khối.

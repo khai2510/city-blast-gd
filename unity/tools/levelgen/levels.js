@@ -1159,37 +1159,42 @@ const U39 = {
   u42: { legs: ['A1', 'B1', 'C1'], other: true, occInfo: 'L39 rest: the rows hide each other at some angles (turn the view)' }
 };
 // U-236 L40 Twin Stage (spec unity/levels-gd/U40/1-GD-SPEC.md; BOSS after the L39 rest; lesson L4 "break above, it crushes below",
-// catalog U-99 #13 transfer storey (U-99c trial) + #05 blue building on the easy side; 32 TNT; nothing new). A 64 m concrete office tower
-// T in two stages (g7uPilotis P.xfer): a 12 x 12 m lower stage 0-24 m (walled ground storey on 4 corner piers, 3 core sections), a plant
+// catalog U-99 #13 transfer storey (U-99c trial) + #05 blue building on the easy side; 32 TNT; nothing new). v1 (PREP 204, OFF since PREP 206): a 64 m concrete
+// office tower T in two stages (g7uPilotis P.xfer): a 12 x 12 m lower stage 0-24 m (walled ground storey on 4 corner piers, 3 core sections), a plant
 // storey 24-28 m of four bare 1.4 m concrete columns set 1 m in, a 3 m transfer deck 28-31 m, a 9 x 9 m upper stage to 64 m. The lower
 // stage is a frame of slim columns (xfer.frame): the falling upper stage pancakes it (solid core sections: it landed and slid +x onto K). A low
 // conference hall S on +z (the right way to fall), a blue library K on +x (the easy way: TNT on T's x+ ground piers tips it onto K: OOPS).
 // T:x+ floor 4 = the plant-storey columns of the x+ side, z descending (x- the other pair).
-const U40x = (n) => [['tnt', 'T:x+', 4, 0], ['tnt', 'T:x+', 4, 1], ['tnt', 'T:x-', 4, 0], ['tnt', 'T:x-', 4, 1]].reduce((a, t) => a.concat(Array(n).fill(t)), []);
-const U40w1 = U40x(2);
-const U40g = (f, n) => [0, 1].reduce((a, i) => a.concat(Array(n).fill(['tnt', 'T:' + f, 0, i])), []);
-const U40w2 = U40g('z+', 4).concat([['tnt', 'S:z-', 0, 0], ['tnt', 'S:z-', 0, 0], ['tnt', 'S:z-', 0, 1], ['tnt', 'S:z-', 0, 1]]);
+// PREP 206 FALLBACK (spec §7.1, card README "dự phòng #01 + #05 + #06"; NEEDS_REVIEW): build 29/12 22:2x Unity measured #13 unstable
+// on PhysX (plan 3/10 win, 7/10 OOPS: the upper stage crushed the frame base, tipped and flung base pieces onto K; K moved to x 13.5 / 16,
+// shove 0, x- first: <= 4/10; 40:S WRONGSIDE 49/49 dead; 40:T one high TNT 70 %). So: no transfer storey. T is one 64 m tower on four
+// stiff corner piers (#01 pierTnt 4: stack four on each pier of one side), the blue library K right on its x+ side (#05: the face that shows
+// best drops T on K = OOPS), and the hall S is now a SEPARATE job (#06) on T's x- side, 2.5 m off T's +z fall band: T down alone is < 85 %
+// (S keeps standing at 24 m: mass ~87 % + height term), so the stock must cover both. T shove 6 + shoveAll (Unity only, as L21 / L28 /
+// L30 / L41: the 40:S crumble). Turn the camera and T can go -x onto S (both in one wave, the hidden-face shortcut).
+// T:z+ floor 0 = T's z+ ground piers, x descending ([0] x+, [1] x-). S:z+ floor 0 likewise.
+const U40g = (b, f, n) => [0, 1].reduce((a, i) => a.concat(Array(n).fill(['tnt', b + ':' + f, 0, i])), []);
+const U40w1 = U40g('T', 'z+', 4);
+const U40w2 = U40g('S', 'z+', 4);
 const U40 = {
   name: 'Twin Stage', bp: 'U40', slot: 40, tier: 'B', f: 9, kind: 'scene', hero: 'T,S', heroId: 'U-U40', teaches: '', hard: true,
   target: 0.85, keepMax: 0.05, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 4 }, S: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 },
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 6, shoveAll: 1, pierTnt: 4 }, S: { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 3 },
     '*': { preset: 'stiff-tip', reach: 1.6, shove: 1.5, pierTnt: 2 } },
   sf: [],
-  pattern: 'ground, concrete, boss, blue building: a 64 m concrete office tower in two stages with a thick transfer floor over a slim plant storey of four columns; a blue library on the easy side; break the four columns and the top drops onto the bottom',
+  pattern: 'ground, concrete, boss, blue building: a 64 m concrete office tower on four tough corner piers with a blue library right on its easy side and a conference hall standing apart; pile the bombs on one side to drop the tower clear of the library, and keep enough for the hall',
   parts: [
-    { id: 'T', kind: 'g7uPilotis', x: -4.0, z: -2.0, hx: 6.0, hz: 6.0, gh: 6.0, hs: 64.0, ns: 7, gx: 2, gz: 2, pw: 2.4, gwall: { shop: ['z+', 'x+'] },
-      xfer: { k: 3, y: 24.0, h: 7.0, dk: 3.0, pw: 1.4, tnt: 2, inset: 1.0, uh: 4.5, col: 0x7B5D3F, colL: 0xC8B08E,
-        frame: { n: 3, pw: 1.1, mw: 1.0 } }, bg0: 441 },
-    { id: 'S', kind: 'g7uPilotis', x: -4.0, z: 11.0, hx: 5.5, hz: 3.0, gh: 5.0, hs: 20.0, ns: 3, gx: 2, gz: 2, pw: 1.2, band: 1, gwall: { shop: ['z+'] }, bg0: 446 }
+    { id: 'T', kind: 'g7uPilotis', x: -1.0, z: -4.0, hx: 6.0, hz: 6.0, gh: 6.0, hs: 64.0, ns: 7, gx: 2, gz: 2, pw: 2.4, gwall: { shop: ['z+', 'x+'] }, bg0: 441 },
+    { id: 'S', kind: 'g7uPilotis', x: -12.5, z: 2.0, hx: 3.0, hz: 5.0, gh: 5.0, hs: 24.0, ns: 3, gx: 2, gz: 2, pw: 1.4, band: 1, gwall: { shop: ['z+'] }, bg0: 446 }
   ],
-  keeps: [{ kind: 'keep6', x: 10.0, z: -2.0, floors: 3, cx: 3, cz: 3, name: 'the library', role: 'school', type: 'school', fixType: 'school' }],
+  keeps: [{ kind: 'keep6', x: 12.5, z: -4.0, floors: 3, cx: 3, cz: 3, name: 'the library', role: 'school', type: 'school', fixType: 'school' }],
   keep: { name: 'the library', sides: [], type: 'school', role: 'school', full: 1 },
   charges: { tnt: 32 }, tntStart: 32,
   tip: '', dud: 'The base is too tough!',
-  ftip: 'Break it above the thick floor.',
+  ftip: 'Pile bombs on one side.',
   sol: U40w1.concat(U40w2), solW: [U40w1, U40w2],
   pad: { dx: 0, dz: 0, r: 19 },
-  u42: { legs: ['T'], other: true, multi: { w1min: 40, w1max: 80 }, occInfo: 'L40 boss: the plant-storey columns of x- hide behind the x+ pair' }
+  u42: { legs: ['T'], other: true, multi: { w1min: 40, w1max: 84 }, occInfo: 'L40 boss: T x+ z- pier hides behind the library K (the trap side)' }
 };
 // U-236 L41 Harbour Hall (spec unity/levels-gd/U41; REST after the L40 boss; no lesson: "one big fall onto a long low hall"; 24 TNT;
 // no blue building, no drums, nothing new; replaces the U-200 45 m brick draft). A 60 m harbour tower T (g7uPilotis P.band in a brick /
