@@ -1380,3 +1380,4 @@
 2026-12-30 04:56 | gemini | U-237 | done | unity: [U-237] art: bản vẽ P2/P3 3 PA + mặt bằng + concept + 2-ART.md cho U47 Crow
 2026-12-30 05:0x | claude | test 8b6f52da | pass | U-237 bản vẽ U46+U47: 0 đổi Unity, gate0 41/41, m6gate 0, Console 0/0, 10 PNG khớp phiếu (dud L47 thực 7 từ, phải rút) · MCP cuối lượt ok
 2026-12-30 04:58 | claude | cg-good-20261230-045709-1292-30306 | pass | chấm PASS (unity/.loop/reports/test-20261230-0457.md)
+- 30/12 05:0x · Claude build U-236 (MERGED=3 · 0 đổi unity/CityBlastU/) · gộp web L47 Crown Tower; sửa dud L47 7 → 6 từ (dec1fa7e); check 47 exit 0, gate0 41/41, m6gate 0; Console 0/0, không Play · MCP cuối lượt ok (CityBlastU duy nhất)
