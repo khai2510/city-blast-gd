@@ -83,3 +83,12 @@ Khối lượng ước (chưa đo): T ≈ 60 %, D1 ≈ 15 %, D2 ≈ 13 %, D3 ≈
 | 6 | khung Plan Phone 1080×1920 | T 64 m + hộp đồng + D1–D3 trọn trong x 0.05–0.95, y 0.10–0.90 (dãy dài theo x: rủi ro chạm mép x; tràn thì thu khe D–D trước, không hạ tháp) |
 | 7 | `m6gate` / perf | exit 0; ≤ 450 khối; `m6phys 47:S` OK(tipped) 6/6 |
 Lệch dải: dễ quá (mù 10/10, đánh z+ vẫn thắng) → dời dãy D `z −1` hoặc `pierTnt 3 → 4` (cặp = 8), **không bớt bom**; khó quá (mù ≤ 6/10) → khe T–D1 11 → 9 m nếu vẫn không che trụ x+ (đo `occ45`), hoặc D3 vào sâu dải. Console 0 lỗi; ảnh `mac-shots/`, dòng `runs.csv`.
+
+## 8. Số web (PREP 222, `26314193`)
+- Dựng: toạ độ phiếu dời (−3, +3) để đích nằm trong vòng 17.7 m quanh gốc (T ở (−13, 0); D1 (3.5, −2), D2 (9.3, 0.5), D3 (14.8, 2.5)); T `pal` ngà + hộp đồng + gờ vàng (`crownL`), D sa thạch. 151 bodies / 320 bonds; share T 76 / D1 9 / D2 8 / D3 7 %. `far` 18.0 / `farT` 17.5.
+- §5.1 đứng yên: 0 vỡ, drift 0.012 ✓. §5.5 1 quả/trụ (4): 0 %, T đứng ✓. §5.8 occ45 web 4/4, unity-old 4/4 ✓.
+- §5.2 cặp đúng (đợt 1, tất định): 88.5 % thắng; T 100 / D1 90 / D2 75 / D3 65 % đổ ✓.
+- §5.6 quét chạm D3 (spread 20 đợt 1, D3 đổ ≥ 9 %): 16/20 ✓ (4 lượt D3 sót 0–3 % → đợt 2 dọn).
+- §5.9 spread 20: đợt 1 TB 90.6 min 81.4 (16/20 ≥ 85); đợt 1 + dọn D3 TB 93.5 min 85.9 (20/20 ≥ 85) ✓. `check.js 47` exit 0, fails [] (warn info: mặt lesson T không có tường — tường tầng trệt ở x+/z+ là shop, info).
+- §5.3 mặt z+: 69.8 % (T đổ ra bãi, D 0 %) — thua, nhưng **dưới dải 75–85 %** (thua xa hơn phiếu muốn); thêm dọn D3 → 73.4 %. Chấp nhận cho Thường: còn 20 TNT để phá D bằng tay.
+- §5.4 mặt x−: **T đổ hẳn về −x** (lệch tâm −31 m), 69.8 % thua — **lệch phiếu** (phiếu muốn vương miện ghì lại như L27 bài 3). Bẫy vẫn thua; không sửa ở web (đổi shove/ov sẽ đụng §5.2). Đo lại trên Unity (PhysX); nếu cần ghì: thử `ov 4.5 → 5.0` trước.
