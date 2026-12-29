@@ -1404,7 +1404,7 @@
     if(P.tram){ tramCrown(rf, y, sx, sz, P.tank || [6.2, 8.0]); bgSet(n0, bg0); drums(P); return { w:sx + 2, d:sz + 2 }; }   // U-83 L25
     if(P.xch){ xchCrown(rf, y, sx, sz, P, ns + 1); bgSet(n0, bg0); return { w:sx + (P.ov != null ? P.ov : 5.0) + 2, d:sz + 2 }; }   // U-83 L27
     if(P.harb){ harbCrown(rf, y, sx, sz, P.cab || [1.5, 5.5]); bgSet(n0, bg0); return { w:sx + 2 + 2*(P.cab ? P.cab[0] : 1.5), d:sz + 2 + 2*(P.cab ? P.cab[0] : 1.5) }; }   // U-83 L26
-    if(P.band){ bandCrown(rf, y, sx, sz); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }   // U-83 L29
+    if(P.band){ if(P.lant) lantCrown(rf, y, sx, sz, P); else bandCrown(rf, y, sx, sz); bgSet(n0, bg0); return { w:sx + 2, d:sz + 2 }; }   // U-83 L29; U-236 L49 P.lant
     if(P.lift){ liftCrown(rf, y, sx, sz, P); if(P.girder) liftGirder(secs, P.girder, sh, gh); bgSet(n0, bg0);   // U-83 L30: the machine room, the top girder (decor)
       if(P.clad) liftClad(P, hx, hz, gh, bg0 + 5); drums(P); var ct = P.clad ? 2*(P.ct || 1.5) : 0; return { w:sx + 2 + ct, d:sz + 2 + ct }; }
     if(P.ind){ indDress(secs, sx, sz, gh, sh, y); drums(P); }   // U-83 L28: standpipes, grating platforms, the drums in the column bay
@@ -2136,6 +2136,17 @@
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ kd(top, "box", K.band, f[0]*2.92, y + 1.8, f[1]*2.92, f[0] ? 0.06 : 4.2, 1.6, f[0] ? 4.2 : 0.06); });   // louvres
     kd(top, "icyl", K.colD, sx*0.3, y + 0.8, -sz*0.3, 1.0, 1.0, 1.0); kd(top, "icyl", K.colD, -sx*0.3, y + 0.8, sz*0.32, 1.0, 1.0, 1.0);
     kd(top, "box", K.col, 1.6, y + 5.5, 1.6, 0.14, 4.0, 0.14); }
+  // U-236 L49 (P.lant, with P.band): a lantern crown instead of the plant box (decor only, 9 m over the roof): slab + parapet, a plinth,
+  // four corner posts round a glass core, a ring beam and a pointed roof in P.lant (default verdigris 0x499488). Unset = bandCrown.
+  function lantCrown(rf, y, sx, sz, P){ var K = BANDK || K29, top = H.near(rf, 0, 0), c = typeof P.lant === "number" && P.lant > 1 ? P.lant : 0x499488, cD = P.lantD || 0x2F6B61;
+    kd(top, "box", K.lite, 0, y + 0.15, 0, sx + 0.7, 0.3, sz + 0.7);
+    railRect(rf, 0, 0, y + 0.3, sx/2 + 0.2, sz/2 + 0.2, 2.0, K.lite);
+    kd(top, "box", K.lite, 0, y + 0.6, 0, 6.2, 0.6, 6.2);                                                                                     // plinth
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function(q){ kd(H.near(rf, q[0]*sx/4, q[1]*sz/4), "box", c, q[0]*2.5, y + 3.2, q[1]*2.5, 0.5, 4.6, 0.5); });   // posts
+    kd(top, "box", K.glass, 0, y + 3.2, 0, 4.4, 4.2, 4.4);                                                                                    // glass core
+    kd(top, "box", cD, 0, y + 5.75, 0, 6.0, 0.5, 6.0);                                                                                        // ring beam
+    kd(top, "cone", c, 0, y + 7.5, 0, 6.4, 3.0, 6.4);                                                                                         // pointed roof (top y + 9)
+  }
   // C: P.ns open decks P.fh apart (H.boxSt skin "open": P.nx x P.nz perimeter columns P.cw, decks split P.split, concrete), no walls; decor:
   // a round skin on every column, low parapets on the deck edges, white bay lines, toy cars (decor: they fly with their deck), and a
   // round ramp at the x+ end (P.ramp = radius, decor riding the x+ end decks)

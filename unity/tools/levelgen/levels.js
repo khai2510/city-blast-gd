@@ -1473,5 +1473,39 @@ const U48 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['A', 'B'], wrong: ['A', 'B'], other: true, occInfo: 'L48: A x+ pier and B z+ / x+ piers show; A x- is the steel frame (by design)' }
 };
-module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46, 47: U47, 48: U48 };
+// U-236 L49 Spiral Row (spec unity/levels-gd/U49, §0 default (a) "pinwheel": 5 buildings; REST after the L48 hard, closes the L40-L49
+// batch; no lesson, no blue building, no drums, nothing new). A 60 m limestone lantern tower T (g7uPilotis P.band + P.pal + P.lant: 7 x 7
+// m on 2 x 2 columns pw 2.0, walled ground storey x+ / z+, a 9 m verdigris lantern crown, decor) at the centre and two arms of terraced
+// houses (g7uBrickHouse P.flat, weak-tip) climbing toward its back: W1 16 m -> W2 28 m on z = 0 (fall +x into T's x- face), S1 22 m ->
+// S2 36 m on x = 0 (fall +z into T's z- face). One TNT at each arm's outer house, 3 + 3 on T's x+ column pair (one corner column, 3 or 4 TNT, does
+// not drop T: web 7 %); T falls +x onto the open square. W:x+ [0] = the z+ corner; S:z+ [0] = the x+ corner. PREP 225: web only.
+const U49h = (id, x, z, hx, hz, ns, fh, tw, awn, bg, extra) => Object.assign({ id: id, kind: 'g7uBrickHouse', x: x, z: z, hx: hx, hz: hz,
+  fh: fh, ns: ns, flat: 1, gn: 3, brittle: 0, bg: bg, tw: tw, pc: 0xF2EDE2, awn: awn }, extra || {});
+const U49w1 = [['tnt', 'W1:x+', 0, 0], ['tnt', 'S1:z+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0],
+  ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U49w2 = [['tnt', 'W2:x+', 0, 0], ['tnt', 'S2:z+', 0, 0], ['tnt', 'W1:x+', 0, 0], ['tnt', 'S1:z+', 0, 0]];   // mop-up (skipped when gone)
+const U49 = {
+  name: 'Spiral Row', bp: 'U49', slot: 49, tier: 'R', f: 9, kind: 'scene', hero: 'T,W1,W2,S1,S2', heroId: 'U-U49', teaches: '',
+  target: 0.85, yaw: 0, d: 1,
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 3, shoveAll: 1, pierTnt: 3 }, W2: { preset: 'weak-tip', shove: 2.5, pierTnt: 1 },
+    S2: { preset: 'weak-tip', shove: 2.5, pierTnt: 1 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  sf: [],
+  pattern: 'ground, concrete and stone, rest: four terraced houses climbing round a 60 m limestone tower with a green lantern top, two arms each lower outside and taller inside, all facing the tower; tip the smallest house of each arm and blast the tower corner, the arms fall house onto house into its back',
+  parts: [
+    { id: 'T', kind: 'g7uPilotis', x: 0.0, z: 0.0, hx: 3.5, hz: 3.5, gh: 9.0, hs: 51.0, ns: 6, gx: 2, gz: 2, pw: 2.0, band: 1, lant: 0x499488,
+      gwall: { shop: ['x+', 'z+'] },
+      pal: { col: 0xD9D2C3, colD: 0xA79F8F, colT: 0xE6E0D3, body: 0xF2EDE2, lite: 0xFAF7F0, band: 0x4A5A60, glass: 0x4A5A60, roof: 0xBDB5A5 }, bg0: 551 },
+    U49h('W2', -8.0, 0.0, 2.0, 2.2, 6, 4.67, 0xE3B463, 0xC0504D, 557, { awnX: 1 }),
+    U49h('W1', -14.5, 0.0, 2.0, 2.2, 4, 4.0, 0xCE7E5E, 0xF5B83D, 556, { awnX: 1 }),
+    U49h('S2', 0.0, -8.0, 2.2, 2.0, 8, 4.5, 0xEAD8B7, 0x499488, 559),
+    U49h('S1', 0.0, -14.5, 2.2, 2.0, 5, 4.4, 0xE8C890, 0xC0504D, 558)
+  ],
+  charges: { tnt: 26 }, tntStart: 26,
+  tip: '', dud: 'Let them knock each other!',
+  ftip: 'Start from the smallest house.',
+  sol: U49w1, solW: [U49w1, U49w2],
+  pad: { dx: 0, dz: 0, r: 19 },
+  u42: { legs: ['W1', 'S1', 'T'], other: true, occInfo: 'L49 rest: inner-house piers along an arm sit behind the next house at 45 deg (the solution corner piers show)' }
+};
+module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41, 42: U42, 43: U43, 44: U44, 45: U45, 46: U46, 47: U47, 48: U48, 49: U49 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
