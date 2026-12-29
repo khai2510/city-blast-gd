@@ -1311,3 +1311,4 @@
 2026-12-29 21:30 | gemini | cg-good-20261229-212021-1292-29387 | pass | chấm PASS (unity/.loop/reports/test-20261229-2125.md)
 2026-12-29 21:47 | gemini | U-237 | done-u40-art | MERGED=1 (sync tag, 0 diff/0 .meta); xong trọn bộ bản vẽ P2 3 PA + mặt bằng + diorama concept + 2-ART.md cho U40 Twin Stage (PA1 travertine-đồng-kính rêu 20/20, 6 PNG 317-608 KB <= 1 MB, occ45 lộ 3/4 trụ 24-28 m, far 16.92 m <= 17.7 m); gate0 all 34/34 ĐẠT, m6gate exit 0, 0 đổi code/Unity; MCP ok (CityBlastU duy nhất, không Play, 0 Error)
 2026-12-29 21:49 | gemini | U-237 | done | unity: [U-237] art: bản vẽ P2 3 PA + mặt bằng + concept + 2-ART.md cho U40 Twin St
+2026-12-29 21:51 | claude | test 6bdb8f2b | pass | U-237 U40 bản vẽ P2: gate0 34/34, Console 0 lỗi, kích thước/toạ độ khớp spec; ghi chú nhỏ PA2/PA3 chép chú thích PA1; MCP cuối: ok (unity/.loop/reports/test-20261229-2150.md)
