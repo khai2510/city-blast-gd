@@ -3264,3 +3264,9 @@
 - **Lượt build cần kiểm trong Unity:** không có gì (JS tool + .md, 0 đổi `unity/CityBlastU/`). Không cần compile.
 - Khi xuất JSON (sau L43–L47): Unity `m6phys 48:S` ×6 cho B (shove 7 + shoveAll, nhịp x 6.2 m, trụ pw 2.6: xem `w ≥ 0.26`), A pier ×4 / ×3, thép 8/11/14 (hướng ngã), khung Plan (hai tháp 62 + 58 m; tràn y thì `hs 58 → 55` B), chơi mù 10 lượt (dải Khó 3–5/10; đếm thua do bỏ một cụm).
 - Kế: phiếu L49 Spiral Row (Nghỉ).
+
+## 2026-12-30 PREP (225): không có việc chuẩn bị được
+- Đầu lượt: wt có bản nháp L49 web chưa commit (`levels.js` U49 + `g7u.js` `bandCrown P.lant`), cũ hơn bản đã vào ws-unity (`bf5330cb`/`2f381abe`, lời giải 8/26) → lưu `/tmp/wt-claude-l49-draft-stale.patch`, gỡ khỏi wt (tránh xung đột khi relay gộp).
+- STATE (ws-unity) `commit_awaiting_verdict: 4774840f` → không merge ws-unity; `git merge cg-good-20261230-054727-1292-7546` (không xung đột, có phiếu U49).
+- U-236: đủ 10/10 phiếu, web L40–L49 xong; bước kế (xuất JSON L43–L49 + Unity) chờ Lead chốt L43 (NEEDS_REVIEW 30/12 01:xx) và L46 (7 gian). Việc Claude khác: đóng băng M7 / khoá L1–36.
+- **Lượt build cần kiểm trong Unity:** không có gì (wt không đổi code).
