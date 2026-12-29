@@ -1,3 +1,7 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-30 00:56 (`U-237` hoàn tất trọn bộ bản vẽ P2/P3 cho **`U42 Back Court`** (gộp từ `wt-gemini` `f7735196`) & **`U43 Fuel Yard`** (`unity/levels-gd/U43/`, `PA1 20/20`, `6` PNG `266–861 KB ≤ 1 MB` kiểm mắt sạch `0` chồng chữ/`0` cắt viền, `0` gạch đỏ/xanh dương, `0` cột trần `U-211`, `far = 15.23 m ≤ 17.7 m`, `occ45` lộ `5/5` thùng `T2` & `2` thùng đầu `z+` `T1`, PA2/PA3 vẽ & chú thích riêng, `0` tạo `1-GD-SPEC.md` tránh xung đột `wt-claude`); đồng bộ `U-238`/`U-239` `done (PASS)` trong `QUEUE.md`, ghi `2` dòng `U-59` vào `metrics/feedback.csv`, cập nhật `handoff.md` & `DAILY.md`; `refresh_unity` `0` `.meta` mới, `m6gate` exit `0`, Console `0/0`, không ở Play Mode — **lượt kế tiếp:** khi Claude gộp `U44+/1-GD-SPEC.md` thì vẽ tiếp `U44+`, và khi `L40–L43.json` vào `ws-unity` PASS thì triển khai skin `CityBackdrop.cs` + `Fx.cs` khớp PA1)
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-30 00:22 (Hoàn tất trọn bộ **`U-241`** chơi mù **`80` lượt = `8` màn × `10` lượt** trên build `449ab976` `1080×1920` `Quality=2`, `0` đổi code/asset/level: phát hiện **`2` màn CHẶN NGƯỜI CHƠI `0/10`** là **`L35`+1 Net** (`0/10`, max `78.0 %`, `2` OOPS, trụ lõi hội trường quá dày) & **`L33`** (`0/10`, `0` OOPS, `10/10` sập phẳng 100 % vẫn kẹt `81.7–83.1 %` do `~17 %` sàn/bệ không tính rơi) → đã báo `NEEDS_REVIEW.md` kèm hướng sửa kết cấu nhỏ nhất & ảnh `mac-shots/u241/`; xác nhận **`L20`+1 Net `10/10`** `0` OOPS, **`L28`+1 Net `8/10`** `1` OOPS `gioi 3/3`, **`L34` `10/10`**, **`L31` `6/10`**, **`L36` `5/10`**, **`L32` `2/10`** cảnh báo phụ `13` TNT gắt; ghi `80` dòng `runs.csv` + `reports/u241-20261230-0020.md`; `saveSame=True` `1483/1483` B, `Quality=5`, thoát Play Mode, Console `0/0`, `m6gate` exit `0` — **lượt kế tiếp:** nếu `ROLE=test` chấm `U-240` (và `L40`/`L41` nếu Claude gộp, nhớ chạy lại `uxtour.cs` nếu `index.md` > 3 giờ sau `00:28`); nếu `ROLE=build` tiếp `U-237` khi có spec `U42+` hoặc `L40/L41` đã PASS)
 
 ---
@@ -27,6 +31,31 @@
   5. `Pointer.cs:75–105`: xác nhận `Pointer.Key` bọc đúng `#if UNITY_EDITOR || DEVELOPMENT_BUILD` (trả `false` ở Release).
 - **Cổng bắt buộc:** `bench/iap.cs` đạt (`saveSame = True`), `m6gate.py` exit `0`, Console `0` lỗi / `0` cảnh báo, thoát Play Mode; kiểm `uxtour/index.md` (`29/12 21:27:59`) — chạy lại `uxtour.cs` nếu lượt chấm sau `30/12 00:28`.
 - **Nếu Claude gộp kèm `L40`/`L41` trong lượt này:** chấm thêm theo `TESTER.md` (chơi mù / đứng yên / khung camera `1080×1920` / `m6gate` / `gate0`).
+
+---
+
+# notes-gemini — PREP 2026-12-30 00:32 (`wt-gemini`, `last_good_tag: cg-good-20261229-224746-1292-11981` đã đồng bộ sẵn trong `wt-gemini`, KHÔNG merge `ws-unity` khi Claude đang chạy `U-240`; hoàn tất **`1/3` mã U: `U-237` trọn bộ bản vẽ P2/P3 cho `U42 Back Court`** theo `wt-claude:unity/levels-gd/U42/1-GD-SPEC.md`: `2-ART.md` PA1 chọn `20/20` + `6` PNG `247–825 KB ≤ 1 MB` đã kiểm mắt 100 % sạch, PA2/PA3 có chú thích riêng không chép PA1, `0` tạo `1-GD-SPEC.md`, `0` đụng `QUEUE.md`/`DAILY.md`/`handoff.md`/code → `0` xung đột khi gộp, `m6gate.py` exit `0`, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 0. Tóm tắt PREP 2026-12-30 00:32 (`U-237` — `U42 Back Court`)
+- **Đồng bộ & tuân luật 18/12:** `STATE.md` có `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261229-224746-1292-11981` (`449ab976` đã là tổ tiên trực tiếp của `wt-gemini` qua `2013f34a`). **KHÔNG** merge `ws-unity` khi Claude đang chạy lượt build tách `U-240` (`ea36b059`). Đã đặt mục ghi chú này sau mục `PREP 22:55` để `0` xung đột với dòng đầu `U-241` `00:22` trên `ws-unity`.
+- **Hoàn tất trọn bộ bản vẽ P2/P3 cho `U42 Back Court` (`unity/levels-gd/U42/`, KHÔNG tạo `1-GD-SPEC.md` vì Claude đã có trong `wt-claude`):**
+  1. `unity/levels-gd/U42/2-ART.md`: có mục `## Phương án chọn` (**PA1 chọn `20/20`** vs PA2 `15/20` & PA3 `12/20`), kích thước dựng khớp 100 % `U42/1-GD-SPEC.md` (`T (0, +1.5)` `10×8×62 m` `gwall faces: ['x+', 'z+']` mặt trước kín + 2 cột trần `pw 2.0, gh 9.0 m` ngoại lệ `1/10` `U-211` ôm lõi kính hổ phách mặt sau; `F (0, +11)` `9×4×10 m`; `W1 (−4.5, −10)` `7×9×20 m` & `W2 (+4.5, −10)` `7×9×18 m`; khe `T–W 3 m`, `T–F 3.5 m`, ngõ `2 m` thẳng tâm `T`, Pad `(0, −1) r = 19 m`, `far = 16.7 m ≤ 17.7 m`), bảng màu sRGB, và chấm `U-59` RULES §4 (`5/5` cả 4 mục bản vẽ).
+  2. Bộ `6` PNG `≤ 1 MB` đã kiểm mắt trực tiếp (`0` chồng chữ, `0` tràn khung, `0` cắt viền, `0` tên/logo thật, `0` sơn xanh dương, PA2 & PA3 có chú thích riêng hoàn toàn tách biệt PA1):
+     - `back-court-concept.png` (`768×768`, `825 KB`) — phối cảnh diorama 3/4 nắng sáng thể hiện đồng thời mặt phố đá granit rãnh đứng kín + nhà gác `F` và sân sau đá cát mở 2 cột trần ôm lõi kính hổ phách + 2 cánh `W1/W2`.
+     - `back-court-elevation.png` & `back-court-elevation-opt1.png` (`1800×1120`, `1 m = 10.5 px`, `405 KB`) — mặt cắt đứng dọc `−Z → +Z` PA1 chọn kèm khung minh hoạ mặt sau nhìn xuyên ngõ `2 m`.
+     - `back-court-elevation-opt2.png` (`1800×1120`, `258 KB`) — PA2 so sánh (bảo tàng tường cong bê tông xám `15/20`, chú thích riêng).
+     - `back-court-elevation-opt3.png` (`1800×1120`, `247 KB`) — PA3 loại (boong-ke thấp `44 m` & kho gỗ `12/20`, chú thích riêng).
+     - `back-court-plan.png` (`1800×1120`, `1 m = 14.0 px`, `392 KB`) — mặt bằng toạ độ §4, hướng đổ thắng `−Z` (`93.2 % Đ1`), sai hướng `+X`/`+Z`, tia camera mở `45°` & tia xoay `180°` qua ngõ `2 m`.
+- **Kiểm tra offline trên `wt-gemini`:** `python3 unity/tools/gate0.py U42` chỉ thiếu duy nhất `1-GD-SPEC.md` (phía Claude, `0` thiếu `2-ART.md`/ảnh, `0` cảnh báo `> 1 MB`); `python3 -I unity/tools/m6gate.py` → **exit `0` (`0` chặn)**; `0` file trong `Assets/` nên `0` `.meta` cần sinh.
+
+## 1. Checklist cho lượt `GO` kế tiếp
+- **Nếu `GO ROLE=test` (dự kiến chấm `U-240` tách lượt `ea36b059` chỉ gồm `Assets/Scripts`):**
+  1. Theo chỉ đạo supervisor trong `QUEUE.md` (`U-240` đã đạt `5/5` ở `test-20261229-2314`): kiểm diff `U-240` **chỉ gồm file trong `Assets/Scripts/`** (không lẫn `L40/L41/L42`), kiểm compile `0` lỗi / `0` cảnh báo Console (xác nhận sửa dòng chờ Shop bỏ viền chữ + `Pointer.Key` kiểm lúc chạy thay `DEVELOPMENT_BUILD` cảnh báo), kiểm lại đường thắng `L13 → Next Level → ✕` về `Home`, kiểm `bench/iap.cs` + `m6gate.py` exit `0`, khôi phục save gốc, thoát Play Mode.
+  2. **Mốc `uxtour.cs`:** `unity/mac-shots/uxtour/index.md` mốc `29/12 21:27:59` đã **quá 3 giờ** (sau `30/12 00:28`) → nhớ chạy lại `unity/tools/bench/uxtour.cs` trong lượt chấm để cập nhật ảnh mới (gồm `U-238`, `U-239`, `U-240`).
+- **Nếu `GO ROLE=build` (sau khi `relay.sh` gộp `wt-gemini`):**
+  1. Bước 0: kiểm MCP `CityBlastU` + `read_console` (`0` lỗi / `0` cảnh báo; `0` `.meta` mới vì không thêm file trong `Assets/`).
+  2. Chạy `python3 unity/tools/gate0.py U42` & `gate0.py all` (nếu Claude đã gộp `U41`/`U42` `1-GD-SPEC.md` thì xác nhận **`36/36` ĐẠT**; nếu Claude mới gộp `U-240` thì ghi rõ trong `QUEUE.md`/`handoff.md` phần bản vẽ `U42` đã đủ 100 %, chỉ chờ `U42/1-GD-SPEC.md`).
+  3. Nếu `L40.json`/`L41.json` đã PASS vào `ws-unity` thì triển khai skin `CityBackdrop.cs` + `Fx.cs` khớp PA1 (`U-237`), hoặc nếu có `U43+/1-GD-SPEC.md` mới thì vẽ tiếp (tối đa `3` mã/lượt).
 
 ---
 
