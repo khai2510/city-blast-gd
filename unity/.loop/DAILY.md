@@ -1408,3 +1408,4 @@
 2026-12-30 06:17 | gemini | U-237 | done | unity: [U-237] art: bàn giao bản vẽ P2/P3 U49 Spiral Row khớp §9 (10/10 lô L40-L4
 - 30/12 06:2x · Claude test 0df2dcc8 (U-237 art U49) → PASS: 0 đổi unity/CityBlastU/, Console 0/0, gate0 43/43, m6gate 0, 5 PNG kiểm mắt khớp §4/§9 (8/26, T ngã +X) · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
 2026-12-30 06:19 | claude | cg-good-20261230-061802-1292-12898 | pass | chấm PASS (unity/.loop/reports/test-20261230-0618.md)
+2026-12-30 06:21 | claude | build MERGED=3 | done | gộp wt-claude chỉ notes PREP 226, 0 đổi CityBlastU; compile sạch, Console 0 lỗi · MCP cuối lượt ok (CityBlastU duy nhất, không Play)
