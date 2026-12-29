@@ -1112,10 +1112,11 @@
   var ROOF_MK = 0.8;
   MEMBERS.g7uRoofK = Object.assign({}, MEMBERS.g7uRoof, { hide:true, density:bkD*ROOF_MK }); MATS.g7uRoofK = MATS.g7uRoof;
   V5_PARTS.g7uMarket = function(P){
-    var n0 = blocks.length, hx = P.hx || 6.5, hz = P.hz || 3.5, fh = P.fh || 5.25, ns = P.ns || 2, nx = P.nx || 5, y = 0, f;
+    var n0 = blocks.length, hx = P.hx || 6.5, hz = P.hz || 3.5, fh = P.fh || 5.25, ns = P.ns || 2, nx = P.nx || 5, y = 0, f, st;
     addBlock(0, -0.25, 0, 2*hx + 0.4, 0.5, 2*hz + 0.4, "base", {anchor:true});
-    for(f = 0; f < ns; f++){ var st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:nx, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:"wall", mat:"brick", wall:"bkw",
-        split:[nx - 1, 1], dk:0.4, tp:K10.mktD, td:K10.mktD, tw:K10.mkt });
+    for(f = 0; f < ns; f++){ st = H.boxSt({ y0:y, h:fh, hx:hx, hz:hz, nx:nx, nz:2, pw:0.9, mw:0.7, fl:f, MT:api.mat("brick"), deck:"mdB", skin:P.open ? "open" : "wall", mat:"brick", wall:"bkw",
+        split:[nx - 1, 1], dk:0.4, tp:P.tp || K10.mktD, td:P.tp || K10.mktD, tw:P.tw || K10.mkt });
+      if(P.open) marketArcade(st, y, fh - 0.4, P.tw || K10.mkt, P.tp || K10.mktD);
       st.piers.forEach(function(q){ kd(q, "box", K10.cream, q.spawn.x, y + fh - 0.3, q.spawn.z, 2*q.half[0] + 0.2, 0.4, 2*q.half[2] + 0.2); });     // impost
       st.walls.forEach(function(w){ var hh = 2*w.half[1], L = 2*Math.max(w.half[0], w.half[2]); if(L < 1.5) return; var aw = Math.min(L*0.7, 2.4);
         onF(w, "box", K10.shade, 0, -hh*0.12, aw, hh*0.56, 0.08); onF(w, "cyl", K10.shade, 0, hh*0.16, aw, 0.08, aw);                       // round arch
@@ -1124,10 +1125,38 @@
         if(f === 0 && w.a1face === "z+"){ for(var s2 = 0; s2 < 5; s2++) kq(w, "box", s2 % 2 ? K10.awnW : K10.awnR, w.spawn.x + (s2 - 2)*L/5, w.spawn.y + 1.6, w.spawn.z + w.half[2] + 0.55, L/5, 0.12, 1.2, -0.35, 0, 0); } });
       st.decks.forEach(function(d){ d.hp = d.hp0 = d.hp*(P.dhp || 2); });
       y += fh; }
-    gable(y, 2*hx, 2*hz, P.rh || 3.5, 3, false, ns, K10.roof, K10.roofD, "g7uRoofK");
+    if(P.vault) marketVaults(st, y, hz, P.vault, ns); else gable(y, 2*hx, 2*hz, P.rh || 3.5, 3, false, ns, K10.roof, K10.roofD, "g7uRoofK");
     if(P.bg) bgSet(n0, P.bg);
     return { w:2*hx + 2, d:2*hz + 2 };
   };
+  // U-236 L41 (P.open): an OPEN arcade (no wall members: the piers carry the roof; the lesson columns of the tower behind it show through
+  // the arches at the 45 deg opening view, as the open decks of L29). Decor per bay and face, riding the nearer pier: a spandrel band
+  // over the opening, two 45 deg haunches at its upper corners (the arch read) and a low kerb
+  function marketArcade(st, y0, hh, col, colD){
+    var P = st.piers, xs = P.map(function(p){ return p.spawn.x; }), zs = P.map(function(p){ return p.spawn.z; });
+    [["z", Math.max.apply(null, zs), 1], ["z", Math.min.apply(null, zs), -1], ["x", Math.max.apply(null, xs), 1], ["x", Math.min.apply(null, xs), -1]].forEach(function(f){
+      var ax = f[0] === "z", line = P.filter(function(p){ return Math.abs((ax ? p.spawn.z : p.spawn.x) - f[1]) < 0.01; })
+        .sort(function(a, b){ return ax ? a.spawn.x - b.spawn.x : a.spawn.z - b.spawn.z; });
+      for(var i = 0; i + 1 < line.length; i++){ var a = line[i], b = line[i + 1], ha = ax ? a.half[2] : a.half[0];
+        var u0 = ax ? a.spawn.x + a.half[0] : a.spawn.z + a.half[2], u1 = ax ? b.spawn.x - b.half[0] : b.spawn.z - b.half[2], L = u1 - u0, uc = (u0 + u1)/2;
+        var w = f[1] + f[2]*(ha - 0.15), host = i % 2 ? b : a, sb = Math.min(hh*0.24, 2.2), yt = y0 + hh - sb, hs = Math.min(L*0.22, 1.4);
+        var B = function(c, u, yy, lu, ly, t){ kd(host, "box", c, ax ? u : w, yy, ax ? w : u, ax ? lu : t, ly, ax ? t : lu); };
+        B(col, uc, yt + sb/2, L, sb, 0.4);                                                                                       // spandrel
+        B(colD, uc, yt + 0.12, L, 0.24, 0.46);                                                                                   // arch soffit line
+        B(colD, uc, y0 + 0.2, L, 0.4, 0.3);                                                                                      // kerb
+        [[u0 + hs*0.5, 1], [u1 - hs*0.5, -1]].forEach(function(q){ var r = q[1]*f[2]*Math.PI/4;
+          kq(host, "box", col, ax ? q[0] : w, yt - hs*0.2, ax ? w : q[0], ax ? hs : 0.36, hs, ax ? 0.36 : hs, 0, ax ? 0 : r, ax ? r : 0); }); } });   // haunches
+  }
+  // U-236 L41 (P.vault = { th, rise, col, colD, rib }): the roof as one heavy slab per bay (g7uRoofK, on the bay's top deck: the bays
+  // drop one by one when the tower lands) dressed as a barrel vault across z (a half-buried cylinder, decor) with concrete ribs at the
+  // bay ends and an eave course; replaces the one gable along x
+  function marketVaults(st, y, hz, V, fl){ var th = V.th || 0.6, rise = V.rise || 1.8, L = 2*hz;
+    st.decks.forEach(function(d){ var w = 2*d.half[0], x = d.spawn.x;
+      var r = mem("g7uRoofK", x, y + th/2, 0, w - 0.02, th, L, fl, null, null, V.colD);
+      kq(r, "cyl", V.col, x, y + th, 0, w - 0.3, L + 0.3, 2*rise, 0, Math.PI/2, 0);                                             // the vault
+      [-1, 1].forEach(function(s){ kd(r, "box", V.rib, x + s*(w/2 - 0.15), y + th + rise*0.45, 0, 0.3, rise*0.9, L + 0.5); });   // ribs
+      kd(r, "box", V.rib, x, y + 0.15, 0, w, 0.3, L + 0.5); });                                                                  // eave
+  }
 
   // ==================================================================================================================
   // U11 · Clock Spire (slot 11, U-83 / U-76: on the ground, brick, rest level after L10): a square Gothic brick clock tower (cream stone
@@ -1290,6 +1319,8 @@
   MATS.g7uPtCore = MATS.concrete || MATS.bk;
   V5_PARTS.g7uPilotis = function(P){
     var n0 = blocks.length, hx = P.hx || 4.5, hz = P.hz || 7.0, gh = P.gh || 7.0, H0 = P.hs || 58.2, ns = P.ns || 6, bg0 = P.bg0 || 261, k, KP = P.lift ? K30 : P.band ? K29 : P.ind ? K28 : P.xch ? K27 : P.tram ? K25 : P.civic ? K24 : P.office ? K24o : P.curt ? K23 : P.bal ? K22 : K21;
+    // U-236 L41 (P.pal): colour override of the style palette (decor only; the P.band dress and crown read it through BANDK)
+    if(P.pal) KP = Object.assign({}, KP, P.pal); BANDK = P.pal && P.band ? KP : null;
     // U-83 L23 (P.curt): P.gx x P.gz ground columns (default 2 x 3), the same grid of core columns per section, deck split P.split
     var nxc = P.gx || 2, nzc = P.gz || 3, sx = 2*hx, sz = 2*hz, cx = sx/nxc, cz = sz/nzc, sh = (H0 - gh)/ns, chp = P.chp || 8;
     var base = addBlock(0, -0.25, 0, sx + 1.4, 0.5, sz + 1.4, "base", {anchor:true}); kd(base, "box", KP.colD, 0, 0.1, 0, sx + 1.2, 0.2, sz + 1.2);
@@ -2078,7 +2109,8 @@
   var K29 = { col:0x94A3B8, colD:0x7F8792, colT:0xA8B0BA, body:0xE2E8F0, lite:0xEEF2F6, band:0x334155, glass:0x334155, roof:0x64748B,
     deck:0xCBD5E1, deckD:0xA8B3C1, line:0xF8FAFC, ramp:0xB8C2CF, cars:[0xEF4444, 0xF59E0B, 0x3B82F6, 0x10B981, 0xEC4899] };
   // P.band dress of one hidden-core section (cs, y .. y + sh): per floor (~3.3 m) a dark ribbon window band over a light spandrel band
-  function bandF(cs, y, sh, sx, sz){ var K = K29, nf = Math.max(1, Math.round(sh/3.3)), fh = sh/nf;
+  var BANDK = null;   // U-236 L41: K29 with the P.pal override of the g7uPilotis part being built (null = K29)
+  function bandF(cs, y, sh, sx, sz){ var K = BANDK || K29, nf = Math.max(1, Math.round(sh/3.3)), fh = sh/nf;
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function(f){ var X = !!f[0], e = (X ? sx : sz)/2, L = X ? sz : sx, h = H.near(cs, f[0]*sx/2, f[1]*sz/2);
       for(var q = 0; q < nf; q++){ var fy = y + q*fh;
         kd(h, "box", K.body, X ? f[0]*(e + 0.12) : 0, fy + fh*0.25, X ? 0 : f[1]*(e + 0.12), X ? 0.24 : L + 0.24, fh*0.5, X ? L + 0.24 : 0.24);   // spandrel
@@ -2088,7 +2120,7 @@
         X ? f[0]*(e + 0.06) : s2*(L/2 - 0.35), y + sh/2, X ? s2*(L/2 - 0.35) : f[1]*(e + 0.06), X ? 0.12 : 0.7, sh, X ? 0.7 : 0.12); }); });   // corner strips
   }
   // the roof of O: a slab edge, a parapet, a dark plant box (5.8 x 3 x 5.8 m), vents and a mast (decor)
-  function bandCrown(rf, y, sx, sz){ var K = K29, top = H.near(rf, 0, 0);
+  function bandCrown(rf, y, sx, sz){ var K = BANDK || K29, top = H.near(rf, 0, 0);
     kd(top, "box", K.lite, 0, y + 0.15, 0, sx + 0.7, 0.3, sz + 0.7);
     railRect(rf, 0, 0, y + 0.3, sx/2 + 0.2, sz/2 + 0.2, 2.0, K.lite);
     kd(top, "box", K.roof, 0, y + 1.8, 0, 5.8, 3.0, 5.8); kd(top, "box", K.col, 0, y + 3.4, 0, 6.1, 0.2, 6.1);

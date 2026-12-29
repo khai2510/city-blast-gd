@@ -1191,29 +1191,35 @@ const U40 = {
   pad: { dx: 0, dz: 0, r: 19 },
   u42: { legs: ['T'], other: true, multi: { w1min: 40, w1max: 80 }, occInfo: 'L40 boss: the plant-storey columns of x- hide behind the x+ pair' }
 };
-// U-200 L41 Harbour Hall (spec unity/levels-gd/U41; REST after the L40 boss; no lesson: "one big fall onto a low hall"; 24 TNT; no blue
-// building, no drums, nothing new). A 45 m brick harbour warehouse tower T (g7uBrickHouse, 9 storeys, walled ground storey with a mid
-// pier on every face, flat roof) at the x- end of a long low arcaded brick harbour hall H (g7uMarket, 2 storeys, arches along z+): TNT
-// on T's x+ ground piers tips it +x along the hall's length and it crushes the hall. Two brick sheds S1 / S2 (z+- of the hall) need their
-// own TNT (wave 2 mop-up). T:x+ floor 0 = the x+ pier row, z descending: [1] = the mid pier.
-const U41w1 = [['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
-const U41w2 = [['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:x-', 0, 0], ['tnt', 'H:x-', 0, 1]];   // H: skipped when gone
+// U-236 L41 Harbour Hall (spec unity/levels-gd/U41; REST after the L40 boss; no lesson: "one big fall onto a long low hall"; 24 TNT;
+// no blue building, no drums, nothing new; replaces the U-200 45 m brick draft). A 60 m harbour tower T (g7uPilotis P.band in a brick /
+// cream / teal palette P.pal, 9 x 9 m on 2 x 2 concrete corner columns 6 m high with a WALLED ground storey P.gwall: U-211, no bare
+// stilts) at the x- end of a long low harbour hall H (g7uMarket: ONE tall open arcade storey 9 m on 5 x 2 brick piers, P.open: no wall
+// members, P.vault: four barrel-vault roof bays, one heavy roof slab per bay). Two TNT on each x+ column of T and it lies down along H,
+// the bays drop one after another. T:x+ floor 0 = the x+ column row, z descending: [0] z+, [1] z-.
+// Off the spec (PREP 205, web): H one storey 9 m (2 x 5 m: the upper storey stood, H 54 % down, plan 84.7 %); H open + 4 bays + 19 m at
+// x 6.8 (walled, or 5 bays, a hall wall / pier stood in the 45 deg sight line of the T x+ z- column: occ45 web 3/4); roof slab 1.6 m (mass:
+// wrong way +z 82.5 -> 77.3 %). Web: stand 0 bonds; plan 94.9 % (T 96, H 100); 3 TNT on T x+ 1.2 %; T z+ 2 + 2 77.3 % (H 0).
+const U41w1 = [['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 0], ['tnt', 'T:x+', 0, 1], ['tnt', 'T:x+', 0, 1]];
+const U41w2 = [['tnt', 'H:x+', 0, 0], ['tnt', 'H:x+', 0, 1], ['tnt', 'H:z+', 0, 4], ['tnt', 'H:z-', 0, 4]];   // H: skipped when gone
 const U41 = {
   name: 'Harbour Hall', bp: 'U41', slot: 41, tier: 'R', f: 9, kind: 'scene', hero: 'T,H', heroId: 'U-U41', teaches: '',
   target: 0.85, yaw: 0, d: 1,
-  base: { T: { preset: 'stiff-tip', n: 1, shove: 2.5, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
+  base: { T: { preset: 'stiff-tip', reach: 1.25, shove: 3, pierTnt: 2 }, '*': { preset: 'weak-tip', shove: 1.5, pierTnt: 1 } },
   sf: [],
-  pattern: 'ground, brick, rest: a tall brick harbour warehouse tower at the end of a long low arcaded harbour hall; two TNT on the tower\'s piers facing the hall and it falls the length of the hall and crushes it; two small sheds by the hall need their own TNT',
+  pattern: 'ground, concrete, rest: a 60 m brick harbour tower on a walled ground storey at the end of a long low harbour hall with five barrel-vault roof bays; two TNT on each tower column facing the hall and it lies down along the hall, the bays drop one after another',
   parts: [
-    { id: 'T', kind: 'g7uBrickHouse', x: -12.0, z: 0, hx: 4.0, hz: 4.5, fh: 5.0, ns: 8, gn: 3, flat: 1, brittle: 0, bg: 431, tw: 0x9A4630, pc: 0xE6DEC8, awn: 0x2C6E8B },
-    { id: 'H', kind: 'g7uBrickHouse', x: 3.0, z: -1.0, hx: 8.0, hz: 4.5, fh: 7.0, ns: 1, nx: 4, gn: 4, flat: 1, pc: 0xE6DEC8, brittle: 1, bg: 433, tw: 0xB85A40, awn: 0x2C6E8B, rc: 0x4A586A, rcD: 0x3A4656 },
+    { id: 'T', kind: 'g7uPilotis', x: -11.0, z: 0, hx: 4.5, hz: 4.5, gh: 6.0, hs: 57.0, ns: 9, gx: 2, gz: 2, pw: 2.0, band: 1, gwall: { shop: ['x+', 'z+'] },
+      pal: { col: 0xA35A44, colD: 0x7E4434, colT: 0xEFE7D8, body: 0xC9785B, lite: 0xEFE7D8, band: 0x2F4A52, glass: 0x2F4A52, roof: 0x4A8C7D }, bg0: 451 },
+    { id: 'H', kind: 'g7uMarket', x: 6.8, z: 0, hx: 9.5, hz: 5.0, fh: 9.0, ns: 1, nx: 5, open: 1, tw: 0xF2ECE0, tp: 0xD8CDB8,
+      vault: { th: 1.6, rise: 1.8, col: 0x528E82, colD: 0x3E6F65, rib: 0xD8CDB8 }, bg: 456 }
   ],
   charges: { tnt: 24 }, tntStart: 24,
   tip: '', dud: 'Drop the tower on the hall!',
   ftip: 'Tip the tower onto the hall.',
   sol: U41w1, solW: [U41w1, U41w2],
   pad: { dx: 0, dz: 0, r: 19 },
-  u42: { legs: ['T'], other: true, multi: { w1min: 45, w1max: 100 }, occInfo: 'L41 rest: T x- piers hide behind its x+ row' }
+  u42: { legs: ['T'], other: true, occInfo: 'L41 rest: T x- columns hide behind its x+ row (by design: the x+ pair shows)' }
 };
 module.exports = { 1: U1, 2: U2, 3: U3, 4: U4, 5: U5, 6: U6, 7: U7, 8: U8, 9: U9, 10: U10, 11: U11, 12: U12, 13: U13, 14: require('./levels-v2.js').U14v3, 15: U15, 16: U16, 17: U17, 18: U18, 19: U19, 20: U20, 21: U21, 22: U22, 23: U23, 24: U24, 25: U25, 26: U26, 27: U27, 28: U28, 29: U29, 30: U30, 37: U37, 38: U38, 39: U39, 40: U40, 41: U41 };
 require('./levels-v2.js').VARIANTS.L14v1 = { 14: U14 };
