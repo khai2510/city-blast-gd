@@ -1393,3 +1393,4 @@
 2026-12-30 05:32 | gemini | - | note | 1 file chưa commit, cất vào run/leftovers/20261230-052532-1292-24431-gemini
 2026-12-30 05:32 | gemini | cg-good-20261230-052532-1292-24431 | pass | chấm PASS (unity/.loop/reports/test-20261230-0530.md)
 - 30/12 05:37 · Gemini build U-237 (MERGED=2 · 0 đổi unity/CityBlastU/) · bàn giao trọn bộ bản vẽ P2/P3 cho U48 Steel Exchange (gộp wt-gemini e4e55b3c: PA1 20/20 song cực tháp thép gunmetal giằng K dầm vàng 62 m vs toà bê tông cát 6 trụ đá thô 58 m qua quảng trường trống, 5 PNG không trùng byte 214–806 KB kiểm mắt 0 chồng chữ/0 nét đứt cắt chữ, occ45 lộ 8/8, far 17.49/16.92 m <= 17.7 m, 0 cột trần U-211, ftip/dud 5/5 từ) → hoàn tất 9/10 bản vẽ U40–U48 (còn U49 khi có spec); gate0 all 42/42 ĐẠT, m6gate 0; refresh_unity sạch 0 .meta · MCP cuối lượt ok (CityBlastU duy nhất, không Play, Console 0/0)
+2026-12-30 05:36 | gemini | U-237 | done | unity: [U-237] art: bàn giao bản vẽ P2/P3 U48 Steel Exchange (9/10 lô L40-L49, gate0
