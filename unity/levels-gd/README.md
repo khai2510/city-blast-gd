@@ -42,6 +42,22 @@ Khu 4 tiếp L31–36 (N N R N H R) → Boss L40; khu 5 mở L41. Sau Khó/Boss 
 Mỗi màn: phiếu `U<n>/1-GD-SPEC.md` → Gemini 3 PA (`2-ART.md`) → builder `levels.js` → `check.js`/`spread.js` → `export-levels.js` → Unity (khung, chơi mù 10–3–1).
 Một màn một lúc (RULES §10). Tên tạm, không tên thật.
 
+### L40–49 (U-236, Khai 29/12 "Tạo tiếp 10 level"; thay các dòng 40–45 của bảng trên)
+Bậc theo Sheet "Kế hoạch 100 màn" (nguồn duy nhất): 40 Boss · 41 Nghỉ · 42–44 Thường · 45 Khó · 46 Nghỉ · 47 Thường · 48 Khó · 49 Nghỉ (bảng U-200 cũ để 44 Khó / 45 Nghỉ: Glass Keep dời sang 45, Night Market sang 46). Bê tông + thép, toà chính ≥ 60 m trừ màn "phá đã tay" (15–25 m). Không cơ chế mới.
+| Slot | Mã | Tên (tạm) | Bậc | Bài học · catalog U-99 | Ý chính | Khoảnh khắc wow | TNT kho |
+|---|---|---|---|---|---|---|---|
+| 40 | U40 | Twin Stage | **Boss** | L4 phá trên · #13 sàn chuyển tầng (U-99c) + #05 | toà 2 chặng: đánh sàn chuyển giữa thân, phần trên rơi đè phần dưới; nhà xanh chắn hướng đổ dễ. Dự phòng nếu #13 không ổn: #01 + #05 + #06 | nửa trên rơi thẳng, đè nát nửa dưới | 32 |
+| 41 | U41 | Harbour Hall | Nghỉ | không | một tháp 60 m đổ dọc lên hội trường thấp dài | mái hội trường sập nối nhau theo chiều tháp ngã | 24 |
+| 42 | U42 | Back Court | Thường | L1 ngắm hướng · #04 + #03 | mặt cứng hướng camera, mặt yếu ở sân sau (màn duy nhất được dùng cột trần), xoay camera | tháp ngã về phía sân sau, lộ lõi | 26 |
+| 43 | U43 | Fuel Yard | Thường | L5 thứ tự · #09 | thùng đỏ trong lõi; nổ đúng thứ tự thì toà đổ ra bãi trống | chuỗi thùng chạy dọc lõi rồi toà gập | 26 |
+| 44 | U44 | Arcade Front | Thường | L3 phá trước, mở sau · #03 | dãy cửa hàng vòm thấp che chân tháp 62 m; đợt 1 dọn dãy trước, đợt 2 vào chân tháp | dãy trước sập, lộ sảnh tháp, đợt sau tháp ngã lên đống đổ | 28 |
+| 45 | U45 | Glass Keep | **Khó** | L7 lái tránh · #05 + #02 | nhà xanh ngay hướng đổ thuận; vỏ 2 lớp. `layer7` từng lỗi ở L18: đo trước, không ổn thì thay bằng #07 | vỏ kính vỡ trước, tháp ngã sát bên nhà xanh | 30 |
+| 46 | U46 | Night Market | Nghỉ | không (phá đã tay) | 9–12 toà 15–25 m, vòng cung quanh quảng trường (khác lưới 3 × 3 của L39) | dây chuyền chạy theo vòng cung | 26 |
+| 47 | U47 | Crown Tower | Thường | L2 quét · #11 đỉnh nặng lệch | tháp 64 m có khối đỉnh đua lệch, ngã theo phía nặng, quét 3 toà 18–25 m xếp chéo | khối đỉnh rời ra, lăn qua dãy | 26 |
+| 48 | U48 | Steel Exchange | **Khó** | L6 dồn bom · #10 + #01 + #06 | hai cụm tách rời: tháp khung giằng thép (dồn bom một phía) + toà bê tông trụ dày; phải chia bom đúng, bỏ một cụm thì không đủ 85 % | hai tháp ngã ngược hướng nhau | 32 |
+| 49 | U49 | Spiral Row | Nghỉ | không | 8–9 toà xếp xoắn ốc, thấp ở ngoài, tháp 60 m ở tâm; đẩy toà ngoài cùng là cả chuỗi chạy vào tâm | domino xoắn vào giữa, tháp tâm ngã cuối | 26 |
+Số TNT là mức khởi đầu; lệch dải thì sửa kết cấu trước, không bớt bom. L50 (Boss) để lô sau.
+
 Chung cho cả 5 màn (L1–5):
 - Pad tâm (0, 0), mọi góc toà ≤ 17.7 m; khe giữa toà ≥ 2.5 m; ≤ 450 khối / màn; toà cao nhất ≥ 30 m (chặng gỗ), toà khác ≥ 12 m (gạch ≥ 15 m).
 - Chân / cột cách nhau ≥ 5.5 m ở chỗ bài học cần "mỗi quả một chân" (tầm 1 TNT 3.8 m: < 5 m thì gãy theo cặp). U1 cố ý 4.6 m theo hàng (L1: 1 quả gãy 2 cột), 6.2 m giữa hai hàng.

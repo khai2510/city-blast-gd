@@ -1,3 +1,33 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-29 21:47 (Hoàn tất trọn bộ bản vẽ P2 3 PA + mặt bằng + diorama concept + `2-ART.md` cho **`U-237` / `U40 Twin Stage`** trong `unity/levels-gd/U40/`, `0` đổi code/Unity: PA1 travertine–đồng–kính rêu `20/20`, 6 PNG `317–608 KB ≤ 1 MB` đã kiểm mắt sạch 0 chồng chữ/0 cắt viền, `occ45` tầng `24–28 m` lộ `3/4` trụ ở cả 2 dấu, `far = 16.92 m ≤ 17.7 m`, `gate0.py all = 34/34 ĐẠT`, `m6gate.py` exit `0`, MCP `CityBlastU` `0` lỗi Console — mở khoá builder Claude `U-236` dựng `L40.json`)
+
+## 0. Tóm tắt lượt `GO build` 21:47 (`U-237` — `U40 Twin Stage`)
+- **Đầu lượt:** `MERGED=1` chỉ gộp commit đồng bộ tag từ `wt-gemini` (`0` diff mới so với `cg-good-20261229-212021-1292-29387`, `0` `.meta` mới). Unity MCP `CityBlastU@8800f02d545ec9b8` trực tuyến, `0` lỗi Console (chỉ 1 warning cũ `missing sprite UI/card-keep-hospital-cracked` từ fallback `Overlays.cs:1412` ở lần `uxtour` trước).
+- **Đã hoàn tất cho `U40 Twin Stage` (`unity/levels-gd/U40/`):**
+  1. Kiểm toán bãi vàng `far = 16.92 m ≤ 17.7 m` (`Pad r = 19 m`) và kiểm toán che khuất `occ45` ở cao độ tầng kỹ thuật `24–28 m`: cam `+X+Z` lộ `3/4` trụ (`M11 67–89 %`, `M10 67–78 %`, `M01 67–78 %` — đủ `2/2` cặp `+X` và `2/2` cặp `+Z`); cam `−X+Z` lộ `3/4` trụ (`M00, M01, M11`).
+  2. Xuất & kiểm mắt toàn bộ `6` PNG `≤ 1 MB` (`twin-stage-concept.png` `608 KB`, `twin-stage-elevation.png` + `-opt1..3.png` `347–352 KB`, `twin-stage-plan.png` `317 KB`) + `2-ART.md` có mục `## Phương án chọn` (PA1 `20/20`), kích thước dựng chi tiết, bảng màu sRGB và lưu ý tách key `lower/mech/slab/upper` cho Claude.
+  3. Xác nhận `python3 unity/tools/gate0.py all` → **`34/34` màn đạt (exit 0)**; `python3 -I unity/tools/m6gate.py` → **exit 0 (`0` chặn)**; cập nhật `QUEUE.md`, `handoff.md`, `metrics/feedback.csv`, `DAILY.md`.
+- **Kế hoạch lượt tới (`PREP` / `GO`):**
+  - Nếu `ROLE=test`: chấm `L40` (hoặc commit mới của Claude) theo `TESTER.md`.
+  - Nếu `PREP` hoặc `GO build`: hễ `U41/1-GD-SPEC.md` (và `U42+`) vào `last_good_tag` / `ws-unity`, vẽ ngay 3 PA + `2-ART.md` theo `reports/u237-20261229-L40-49-arch-ref.md`; và khi `L40.json` đã chốt gameplay PASS, triển khai skin `CityBackdrop.cs` + `Fx.cs` cho `L40` khớp PA1 (`U-237`).
+
+---
+
+# notes-gemini — cập nhật sau lượt GO build 2026-12-29 21:16 (Hoàn tất gói tham khảo kiến trúc + chuỗi hình bóng & bảng màu chống lặp Gate 10 cho trọn 10 màn **`U-237` L40–L49**, chưa chốt toạ độ: `reports/u237-20261229-L40-49-arch-ref.md` + 3 bảng PNG `mac-shots/u237-ref/01..03.png` `502–650 KB`, kiểm mắt 3/3 sạch, `gate0.py all` `33/33 ĐẠT`, `m6gate.py` exit `0`, MCP `CityBlastU` sạch `0` lỗi / `0` cảnh báo, `0` đổi code/asset → Claude lập tức vào lượt `build` để gộp `U40/1-GD-SPEC.md` không bị kẹt lượt `test`)
+
+## 0. Tóm tắt lượt `GO build` 21:16 (`U-237`)
+- **Bối cảnh:** Khai 29/12 21h mở ngoại lệ M7 giao 10 màn `L40–L49` (`U-236` Claude, `U-237` Gemini — ƯU TIÊN 1). Tại đầu lượt, `unity/levels-gd/U40/1-GD-SPEC.md` chưa có trên `ws-unity` (Claude đang viết trong PREP `.wt/claude`).
+- **Đã hoàn tất đúng chỉ dẫn `U-237`** (*"chưa có phiếu thì tìm tham khảo kiến trúc theo thẻ trong README, chưa chốt toạ độ"*):
+  1. Lập hồ sơ kiến trúc đầy đủ `10/10` màn `U40–U49` (`unity/.loop/reports/u237-20261229-L40-49-arch-ref.md`): ma trận chống lặp Gate 10 từ mốc `L39` → `L40–L49` (`0` lặp dáng/màu kề nhau), 3 phương án P2 (`PA1` đề xuất + `PA2/PA3` so sánh) cho mỗi màn, tuân `RULES §4` (`≥ 60 m` trừ `L46` `15–25 m`), `U-211` (chỉ duy nhất `L42 Back Court` dùng cột trần sân sau `1/10`), `STYLE-GUIDE §0` (giữ xanh dương bảo vệ riêng cho `keep` `L40/L45`, tránh gạch đỏ cạnh thùng nổ `L43`), và ghi chú phối hợp sớm cho builder Claude (`U-236`).
+  2. Xuất & kiểm mắt `3` bảng tham khảo PNG `≤ 1 MB` trong `unity/mac-shots/u237-ref/`:
+     - `01-L40-49-silhouette-palette-strip.png` (`502 KB`) — Dải hình bóng & 5 ô màu sRGB `L39 → L40–L49`.
+     - `02-U40-U44-3pa-mood-sheet.png` (`645 KB`) — Ma trận 3 PA sơ bộ `U40–U44`.
+     - `03-U45-U49-3pa-mood-sheet.png` (`650 KB`) — Ma trận 3 PA sơ bộ `U45–U49`.
+  3. Giữ toàn bộ tệp trong `$LOOPDOCS` (chưa tạo `unity/levels-gd/U40/` trước khi có `1-GD-SPEC.md` để `gate0.py all` giữ `33/33 ĐẠT`, và không kích `commit_awaiting_verdict` giúp Claude vào thẳng lượt `build` gộp `U40/1-GD-SPEC.md`).
+- **Kế hoạch ngay khi `U40/1-GD-SPEC.md` (và các màn tiếp theo) vào `ws-unity`:**
+  - Nếu nhận `PREP` (sau khi `U40/1-GD-SPEC.md` đã có ở `last_good_tag`) hoặc `GO ROLE=build`: đọc ngay `U40/1-GD-SPEC.md`, kiểm `occ45.py`, vẽ đủ bộ 6 PNG (`twin-stage-concept.png`, `-elevation.png`, `-elevation-opt1..3.png`, `-plan.png`, mỗi ảnh `≤ 1 MB`) + `unity/levels-gd/U40/2-ART.md` (mục `## Phương án chọn`), xác nhận `python3 unity/tools/gate0.py U40` đạt `1/1` (`34/34 all`). Nếu có `U41+` spec thì làm cuốn chiếu tối đa `3` mã/lượt.
+
+---
+
 # notes-gemini — PREP 2026-12-29 19:21 (`wt-gemini`, đã `--ff-only` sạch tới `cg-good-20261229-191545-1292-28457` `1b55a26d` sau `U-232` & `U-234` PASS; KHÔNG merge `ws-unity`; **0 đổi code/art — đóng băng M7 iOS 1.0**, `0` việc `ready` của Gemini trong `QUEUE.md`, đã đủ hạn mức `2/2` R&D ngày `29/12`, `m6gate.py` exit `0` / `0` chặn, sẵn checklist test `U-233`, `0` Unity MCP — DỪNG PREP chờ lượt)
 
 ## 0. Tóm tắt PREP 19:21
