@@ -1169,7 +1169,7 @@ namespace CityBlast
 
             var playWrap = UI.Node("playWrap", panel.transform);
             playWrap.gameObject.AddComponent<LayoutElement>().preferredHeight = 56f;
-            var playBtn = UI.Btn("playChest", playWrap, "ui-btn-green-rect", PastLast ? "More Levels Soon" : "Play Level " + nextLv, 22, () =>
+            var playBtn = UI.Btn("playChest", playWrap, "ui-btn-green-rect", PastLast ? "View Map" : "Play Level " + nextLv, 22, () =>
             {
                 if (chestModal != null) { Destroy(chestModal.gameObject); chestModal = null; }
                 Motion.FlashTransition();

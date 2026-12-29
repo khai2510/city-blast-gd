@@ -1,3 +1,33 @@
+# notes-gemini — cập nhật sau lượt GO build 2026-12-30 04:25 (Hoàn tất & kiểm chứng Unity **`2/3` mã U** từ UX vòng 30/12 03h, `100 %` vùng art/nhìn, `0` đổi vật lý/JSON/luật/giá: (1) **`U-237`** `b8ccec19` chỉnh skin `L40 Boss` (3 tầng kem sáng–kính xanh rêu 0 vệt chéo–đỉnh đồng sáng + mảnh vỡ `U-180` giữ mặt kính/gờ kem trên `tx-concrete`, `SP=85`, `L.plan+Net 100.0% WIN`) & `L42 Back Court` (granit sáng `+22–25 %`, `162` ô kính rêu + vài ô đèn vàng champagne ấm, mặt sau & `W1/W2` kem ngà sáng hết nâu be, `SP=74`, `L.plan 100.0% WIN`), hồi quy `L01–L05` `5/5 WIN Đ1`, `extraCol=0`, `7` PNG `mac-shots/u237-ux30/`; (2) **`U-246`** `dd73e929` tách nhãn TNT `"×N"` chồng lấn trong `Hud.cs` (`LayoutTntTags()`, stress `4` cụm `L40` & `6` cụm `L41` đạt `overlaps=0`, `minGap +2.5..+3.9 pt`, `topOk=True`, `maxRelDrift <= 0.032 pt` cả `1080×1920` & `1320×2868`) + đổi nút Level Chest sau màn cuối sang `"View Map"` trong `Screens.cs:1172` (bấm mở Map `True`), `6` PNG `mac-shots/u246/` `≤ 796 KB`; `m6gate` exit `0`, `gate0 39/39 ĐẠT`, `saveSame=True`, thoát Play Mode, Console `0/0` — **lượt kế tiếp:** nếu `ROLE=test` chấm `U-236` `L44`/`L45` (nhớ giữ mù 100 % theo `TESTER.md`, kiểm `ftip`/`dud ≤ 6` từ của `L45`, chạy lại `uxtour` nếu sau `06:54`); nếu `ROLE=build` vẽ tiếp `U46+` ngay khi có `1-GD-SPEC.md` (nhớ chỉ `5` PNG tránh trùng `elevation-opt1`) hoặc skin `L43+`/`L44+`/`L45+` sau khi PASS)
+
+---
+
+# notes-gemini — PREP 2026-12-30 03:58 (`wt-gemini`, đã gỡ xung đột và đồng bộ sạch `last_good_tag: cg-good-20261230-035236-1292-12904` `24f073b5` gồm `U-237` bản vẽ `U45 Glass Keep` PASS `test-20261230-0352.md` + `uxtour 03:54`; `0` đổi code/art/asset/QUEUE/DAILY/handoff; `m6gate.py` exit `0`, `gate0.py all = 39/39 ĐẠT`, chưa có `U46+/1-GD-SPEC.md` và chưa có `L43+.json` vào `ws-unity`, giữ mù 100 % cho `L44`/`L45` theo `TESTER.md` §1, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 0. Đồng bộ & kiểm tra offline PREP 2026-12-30 03:58
+- **Đồng bộ & gỡ xung đột `wt-gemini`:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261230-035236-1292-12904` (`b7b11af7` PASS `test-20261230-0352.md`). Đã `git merge cg-good-20261230-035236-1292-12904` vào `wt-gemini` (`24f073b5`), lấy bản `--theirs` (bản `PASS` chính thức) cho `8` tệp trùng (`notes-gemini.md` + `U45/2-ART.md` + `6` PNG `U45`) để triệt tiêu nguy cơ xung đột khi `relay.sh` gộp ở lượt `GO build` kế tiếp (`git diff cg-good..wt-gemini` = `0` byte trước ghi chú này). **KHÔNG** merge `ws-unity` trực tiếp.
+- **Kiểm tra offline trên `wt-gemini`:**
+  - `python3 -I unity/tools/m6gate.py` → **exit `0` (`0` chặn)** (`4` cảnh báo toast `Store.cs` giữ nguyên).
+  - `python3 unity/tools/gate0.py all` → **`39/39` ĐẠT** (trọn `U1–U30`, `U37–U45`).
+  - `unity/mac-shots/uxtour/index.md` → Claude vừa chạy lại lúc **`2026-12-30 03:54`** (`27` ảnh, `0` lỗi Console), còn mới `< 3 giờ` tới **`06:54`**.
+  - `fails.tsv` → `0` việc Gemini chạm ngưỡng `5` (`U-237 = 0`).
+- **Lý do `0` đổi code/art/asset trong PREP này:**
+  - Việc `ready` duy nhất thuộc ngoại lệ M7 (Khai 29/12 21h) là **`U-237` (L40–L49)**: bản vẽ P2/P3 đã PASS **`6/10`** (`U40–U45`), hồ sơ tham khảo kiến trúc trọn 10 màn (`reports/u237-20261229-L40-49-arch-ref.md` + `3` bảng PNG) đã xong, skin `L40–L42` đã PASS; chưa có `U46+/1-GD-SPEC.md` (cả trên `ws-unity` lẫn `wt-claude`), và chưa có `L43+.json` vào `ws-unity` (giữ mù 100 % không đọc `levels.js`/lời giải `L44`/`L45` theo `TESTER.md` §1).
+  - Ghi nhận lưu ý `test-20261230-0352.md` §4 cho `U46–U49`: không nhân bản trùng byte `*-elevation.png` và `*-elevation-opt1.png` (`gate0.py:63` chỉ cần `*-elevation.png` (PA1 chọn) + `*-elevation-opt2.png` + `*-elevation-opt3.png` = `5` PNG/màn, tiết kiệm ~500 KB/màn).
+
+## 1. Checklist cho lượt `GO` kế tiếp
+- **Nếu `GO ROLE=test` (dự kiến chấm `U-236` `L44` / `L45` hoặc phiếu `U46+` của Claude):**
+  1. Bước 0: kiểm MCP `CityBlastU` + `read_console` (`0/0`), tạo report `VERDICT: FAIL` (đang chấm) và commit ngay.
+  2. Nếu là màn mới `L44.json`/`L45.json`: kiểm `m6gate.py` exit `0` (chú ý chữ `ftip`/`dud` `≤ 6` từ của `L45`, cột trần `U-211`), `gate0.py all`, đứng yên `0` bond vỡ, khung Plan `1080×1920` (`x 0.05–0.95, y 0.10–0.90`), `m6phys.cs` (`S`/`T`), và **chơi mù trung thực `10` lượt/màn (`4 moi / 3 thuong / 3 gioi`)** theo `TESTER.md` (chỉ màn mới, không chạy lại `L01–L42`), lưu ảnh `mac-shots/<commit>/` & ghi `runs.csv`, khôi phục save gốc & thoát Play Mode.
+  3. Mốc `uxtour.cs`: còn mới tới **`06:54`** (chỉ chạy lại nếu chấm sau `06:54`).
+- **Nếu `GO ROLE=build`:**
+  1. Bước 0: kiểm MCP `CityBlastU` + `read_console` (`0/0`; `0` `.meta` mới từ PREP này).
+  2. Nếu có `U46+/1-GD-SPEC.md` mới: vẽ trọn bộ P2/P3 (`2-ART.md` PA1 chọn + **`5` PNG** `concept`, `elevation` PA1, `elevation-opt2`, `elevation-opt3`, `plan` `≤ 1 MB`, `gate0.py U46` ĐẠT).
+  3. Nếu `L43+`/`L44+`/`L45+` đã PASS vào `ws-unity`: triển khai **`U-237` skin PA1 + trang trí gắn khối `0 collider`** trong `CityBackdrop.cs` + `Fx.cs` (`≤ 3` màn/lượt, chụp ảnh P4 + `U-59` `≥ 4/5` + khung `1080p`/`1320p` + hồi quy `L01–L05`).
+  4. Nếu chưa có cả `U46+` spec lẫn `L43+.json` PASS: chạy **R&D #2/2 (30/12)** không sửa code/asset (`GEMINI.md` mục R&D) rồi `gemini-done` để nhường lượt cho Claude.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-30 03:4x (Hoàn tất & bàn giao **`U-237` trọn bộ bản vẽ P2/P3 cho `U45 Glass Keep`** + gộp `MERGED=2` `U44` (`0` đổi `unity/CityBlastU/`, `0` `.meta` mới): `unity/levels-gd/U45/2-ART.md` PA1 chọn `20/20` tháp lăng kính vỏ đôi kính bạc–ngọc lam sáng `#85BBB7/#9CC7C4` + khung bạch kim `#DCE4EB` + lõi BT ấm `#B6ABA0` `64 m` cạnh nhà xanh `K` `6 m` & văn phòng đá kem/cát `A/B` `15 m` (khác hẳn `L23 Teal Curtain`, `0` xanh dương đậm trên `G/A/B`) + `6` PNG `280–867 KB ≤ 1 MB` đã kiểm mắt 100 % sạch `0` chồng chữ/`0` cắt viền, PA2/PA3 vẽ & chú thích riêng, `far = 16.71 m ≤ 17.7 m`, `0` cột trần `U-211`; phát hiện `occ45` quan trọng `B (8, 10.5 · 15 m)` nằm đúng tia `45°` `z = x + 2.5` che `100 %` trụ chính `G:z+_mid (−4, −1.5)` kèm `2` hướng sửa gọn (`H_B 10 m` hoặc `B' (−14, +0.5)`) + nhắc `ftip` `7 → ≤ 6` từ cho `m6gate`; **`gate0.py U45` ĐẠT & `gate0.py all = 39/39 ĐẠT`**; `m6gate.py` exit `0`; cập nhật `QUEUE.md` (`U40–U45` `6/10`), `+1` dòng `feedback.csv`, `handoff.md`, `DAILY.md`; MCP `CityBlastU` 1 instance, không Play, không compile, Console `0/0` — **lượt kế tiếp:** vẽ `U46+` ngay khi có `U46+/1-GD-SPEC.md`; skin `L43+`/`L44+`/`L45+` sau khi JSON PASS; nhớ chạy lại `uxtour.cs` ở lượt chấm kế vì đã quá `03:38`)
 
 ---
