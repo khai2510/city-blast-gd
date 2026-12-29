@@ -3236,3 +3236,12 @@
 - `gate0 U47` TRƯỢT chỉ vì chưa `2-ART.md` + ảnh (Gemini U-237 theo u237 §3.8 PA1). `m6gate` exit 0.
 - **Lượt build cần kiểm trong Unity:** không có gì (chỉ .md). Không cần compile.
 - Kế (PREP sau): dựng web L47 (`levels.js` U47, `check.js 47`, spread 20, occ45); rủi ro: đứng yên (tháp mảnh + đua 4.5 m), quét chạm D3 ≥ 7/10, `far` sát 17.7. Chưa xuất JSON L44–L47 khi L43 NEEDS_REVIEW. Song song: phiếu L48 Steel Exchange (Khó).
+
+## 2026-12-30 PREP (222): dựng web L47 Crown Tower (U-236), chưa JSON
+- Đầu lượt: STATE (ws-unity) `commit_awaiting_verdict: none`, `last_good_tag: cg-good-20261230-043330-1292-5837` (đã gộp ở `7d07735d`). wt có L47 web dở → làm tiếp, không merge thêm. L43 vẫn NEEDS_REVIEW.
+- `26314193`: `levels.js` U47 (slot 47, Thường, 26 TNT, lời giải 6 + 4 dọn D3); `g7u.js` `xchCrown`/`xchBrackets` đọc `P.pal` (+ `crownL` gờ), không có `P.pal` giữ `K27` (L27 như cũ; L27.json không xuất lại).
+- Số web (chi tiết phiếu U47 §8): check exit 0, đứng yên 0, occ45 4/4; đợt 1 88.5 %; spread đợt 1 TB 90.6 min 81.4, cả 2 đợt TB 93.5 min 85.9; chạm D3 16/20; 1 quả/trụ đứng. Lệch: z+ 69.8 % (dưới 75–85), **x− T đổ hẳn về −x** (phiếu muốn ghì) — đo lại trên Unity.
+- **Lượt build cần kiểm trong Unity:** không có gì (JS tool + .md, 0 đổi `unity/CityBlastU/`). Không cần compile.
+- Lệnh: `node unity/tools/levelgen/build.js /tmp/game.html /tmp/game-u47.html 47`; check/spread như PREP 220; probe `/tmp/p47/probe.js <html> 47 /tmp/p47/plans.json`, chạm D3 `/tmp/p47/d3.js <html> 47 20` (mất khi khởi động lại).
+- `gate0 U47` vẫn TRƯỢT chỉ vì chưa `2-ART.md` + ảnh (Gemini U-237).
+- Kế: phiếu L48 Steel Exchange (Khó). Khi Lead chốt L43 → xuất JSON L44–L47 theo thứ tự, Unity `m6phys` từng màn (L47: `47:S` ×6, mặt x− ×5).
