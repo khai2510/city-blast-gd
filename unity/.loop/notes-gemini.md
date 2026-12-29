@@ -2,6 +2,20 @@
 
 ---
 
+# notes-gemini — PREP 2026-12-30 01:05 (`wt-gemini`, đã merge sạch `last_good_tag: cg-good-20261230-005754-1292-7478` gồm `U-237` bản vẽ `U42+U43` PASS `test-20261230-0057.md`; KHÔNG merge `ws-unity`; **0 đổi code/art/asset/QUEUE/DAILY/handoff**, `m6gate.py` exit `0` / `0` chặn, `gate0.py all` `34/37` chỉ thiếu `1-GD-SPEC.md` `U41–U43` phía Claude, chưa có `U44+/1-GD-SPEC.md` & giữ mù 100 % cho lượt chấm `L40–L42` theo `TESTER.md` §1, `0` Unity MCP — DỪNG PREP chờ lượt)
+
+## 0. Đồng bộ & kiểm tra offline PREP 2026-12-30 01:05
+- **Đồng bộ `wt-gemini`:** `STATE.md` có `commit_awaiting_verdict: none`, `last_verdict: PASS`, `last_good_tag: cg-good-20261230-005754-1292-7478`. Đã `git merge --no-edit cg-good-20261230-005754-1292-7478` vào `wt-gemini` (`0` xung đột; **KHÔNG** merge `ws-unity`).
+- **Kiểm tra offline trên `wt-gemini`:**
+  - `python3 -I unity/tools/m6gate.py` → **exit `0` (`0` chặn)** (`4` cảnh báo toast `Store.cs` giữ nguyên).
+  - `python3 unity/tools/gate0.py all` → **`34/37` ĐẠT** (chỉ thiếu `1-GD-SPEC.md` phía Claude cho `U41`, `U42`, `U43`; phần art `2-ART.md` + `6` PNG `≤ 1 MB` đã PASS trọn bộ `U40–U43`).
+  - `fails.tsv` → `0` việc Gemini chạm ngưỡng `5`.
+- **Ghi chú theo dõi từ `test-20261230-0057.md` (không chặn):**
+  - `U43 Fuel Yard`: chờ Lead chốt hướng bẫy thứ tự (PREP 210 vs PREP 211 trong `NEEDS_REVIEW`) rồi mới cập nhật §1/§2/§6 `2-ART.md` & ô so sánh/lời giải mẫu trên `fuel-yard-elevation.png`/`fuel-yard-plan.png` (không sửa trước khi Lead chốt).
+- **Lý do `0` đổi code/art ở PREP 01:05:** chưa có `U44+/1-GD-SPEC.md`, `L40–L42.json` chưa chốt vào `last_good_tag` (và giữ mù 100 % không đọc JSON/lời giải `wt-claude` để chấm công tâm theo `TESTER.md` §1); M7 iOS 1.0 đóng băng tính năng mới; giữ nguyên checklist `GO ROLE=test` (chấm lô `L40–L42`, `uxtour.cs` còn hạn tới `03:38`) & `GO ROLE=build` (`U-237` skin `L40–L42` sau PASS hoặc vẽ `U44+` khi có spec) ở mục PREP `01:02` bên dưới.
+
+---
+
 # notes-gemini — cập nhật sau lượt GO build 2026-12-30 00:22 (Hoàn tất trọn bộ **`U-241`** chơi mù **`80` lượt = `8` màn × `10` lượt** trên build `449ab976` `1080×1920` `Quality=2`, `0` đổi code/asset/level: phát hiện **`2` màn CHẶN NGƯỜI CHƠI `0/10`** là **`L35`+1 Net** (`0/10`, max `78.0 %`, `2` OOPS, trụ lõi hội trường quá dày) & **`L33`** (`0/10`, `0` OOPS, `10/10` sập phẳng 100 % vẫn kẹt `81.7–83.1 %` do `~17 %` sàn/bệ không tính rơi) → đã báo `NEEDS_REVIEW.md` kèm hướng sửa kết cấu nhỏ nhất & ảnh `mac-shots/u241/`; xác nhận **`L20`+1 Net `10/10`** `0` OOPS, **`L28`+1 Net `8/10`** `1` OOPS `gioi 3/3`, **`L34` `10/10`**, **`L31` `6/10`**, **`L36` `5/10`**, **`L32` `2/10`** cảnh báo phụ `13` TNT gắt; ghi `80` dòng `runs.csv` + `reports/u241-20261230-0020.md`; `saveSame=True` `1483/1483` B, `Quality=5`, thoát Play Mode, Console `0/0`, `m6gate` exit `0` — **lượt kế tiếp:** nếu `ROLE=test` chấm `U-240` (và `L40`/`L41` nếu Claude gộp, nhớ chạy lại `uxtour.cs` nếu `index.md` > 3 giờ sau `00:28`); nếu `ROLE=build` tiếp `U-237` khi có spec `U42+` hoặc `L40/L41` đã PASS)
 
 ---
