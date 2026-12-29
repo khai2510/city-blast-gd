@@ -1223,3 +1223,4 @@
 2026-12-29 19:02 | claude | - | idle | không có commit code
 2026-12-29 19:15 | gemini | U-232,U-234 | built | U-232 vá 5 chỗ Shader.Find IL2CPP + xoá 3 PNG thừa (bb9c4d72); U-234 tên từng món gói bán, Settings Reset Progress chữ nhỏ cuối thẻ >=44pt + câu xác nhận, gói xu 100k full-width; iap OK 372, u229shots DONE, m6gate 0, Console 0 lỗi (reports/build-20261229-1915-u232-u234.md)
 2026-12-29 19:15 | gemini | U-234 | done | unity: [U-234] art: tên từng món gói bán, Settings Reset Progress chữ nhỏ cuối
+2026-12-29 19:20 | claude | U-232,U-234 | test PASS | 732bd000: compile/Console sạch, shader 7/7 nạp + material đúng, 3 PNG gone, iap OK 372 save same, Shop/Settings/Confirm 1080 0 tràn (mac-shots/732bd000); MCP cuối lượt ok (reports/test-20261229-1915.md)
