@@ -304,6 +304,7 @@ gemini_poll(){   # chạy bởi automation Antigravity
       echo "PREP WORKTREE=$WT/gemini BRANCH=wt-gemini"
       echo "Chưa tới lượt bạn (Claude đang dùng Unity và repo). Làm CHUẨN BỊ theo mục PREP trong unity/.loop/prompt-gemini.md:"
       echo "chỉ làm trong $WT/gemini, commit vào nhánh wt-gemini, KHÔNG gọi Unity MCP, KHÔNG sửa /Users/khaile/cb-unity ngoài .wt/gemini."
+      echo "Xong hoặc hết việc chuẩn bị: chơi City Blast trên máy ảo theo $LOOP/EMU-PLAY.md (ngoại lệ được phép)."
       echo "Tới lượt bạn, relay.sh tự gộp wt-gemini vào ws-unity. Xong chuẩn bị thì dừng (không cần gemini-done)."
       return 0
     fi
