@@ -3526,3 +3526,4 @@
   2. Lời giải mẫu `plan` (3 TNT) + sập phẳng: điểm ≥ 85 % (research: 98.9 % mass → WIN); in `Score` trước/sau để ghi số. Đứng yên 10 s 0 bond; khung Plan đủ.
   3. 10 lượt mù 3 vai (TESTER): cần ≥ 85 % thắng, không vai nào 0 thắng. TNT hiển thị bắt đầu 15.
   4. Nếu hard7 làm màn quá dễ (thắng ở đợt 1 với ≤ 5 TNT ở mọi vai): vẫn đúng bậc Nghỉ ở vị trí 34 (`plan-3010` report dòng 163, dải 85–95 %), ghi số, không tự hạ TNT.
+- Máy ảo (PREP 273): L24 gioi WIN 100 % đợt 2 (đợt 1 TNT trên tầng kính thấp → 0 %, không vỡ gì), dư 12/24 — Hard thắng lượt đầu dư 50 %; L25 moi WIN đúng 85 % (nhà gạch phải còn khung cột + mái), near-loss. Không lỗi mới. Kế tiếp L26 vai thuong. Đã trả máy.
