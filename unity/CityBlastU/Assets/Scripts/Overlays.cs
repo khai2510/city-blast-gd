@@ -2426,9 +2426,10 @@ namespace CityBlast
 
             var linePill = UI.Img("lineBox", card.transform, "ui-pill-ice");
             linePill.gameObject.AddComponent<LayoutElement>().preferredHeight = 42f;
-            string bLine = b.key == "net" ? "Shields the blue building." : b.line;
+            string bLine = UI.BoosterLine(b);
             var line = UI.Txt("l", linePill.transform, bLine, 15, C.Ink, true, TextAnchor.MiddleCenter);
             line.font = UI.bodyBold;
+            line.resizeTextForBestFit = true; line.resizeTextMinSize = 12; line.resizeTextMaxSize = 15;
             UI.Stretch(line.rectTransform, 12f, 4f, 12f, 4f);
 
             var okWrap = UI.Node("okWrap", card.transform);
@@ -2509,8 +2510,8 @@ namespace CityBlast
             x3.font = UI.bodyBold;
             UI.Place(x3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(56, 0), new Vector2(80, 50));
 
-            // U-144(7): 1-line booster utility description directly below the icon in Get More popup
-            string bDesc = b.key == "net" ? "Shields the blue building." : b.line;
+            // U-144(7) / U-251(3): 1-line booster utility description directly below the icon in Get More popup
+            string bDesc = UI.BoosterLine(b);
             if (!string.IsNullOrEmpty(bDesc))
             {
                 var descPill = UI.Img("descPill", card.transform, "ui-pill-ice");

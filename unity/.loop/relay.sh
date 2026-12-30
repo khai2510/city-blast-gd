@@ -540,9 +540,20 @@ case "${1:-}" in
   gemini-done)  gemini_done; exit 0 ;;
 esac
 trap 'stop_claude_prep; unlock; exit 0' TERM INT
-skips=0
+# Supervisor 30/12: hai lượt build liền không có code (hết việc ready, chờ Khai) → nghỉ tối đa 60 phút,
+# dậy ngay khi QUEUE.md đổi (có việc mới / gỡ chặn). Để không đốt token vào lượt rỗng.
+idle_rest(){
+  local q i; q=$(cksum < "$LOOP/QUEUE.md"); log "hai lượt liền không có việc, nghỉ tối đa 60 phút (dậy khi QUEUE đổi)"
+  for ((i=0; i<${RELAY_IDLE_MIN:-60}; i++)); do
+    sleep "${RELAY_IDLE_STEP:-60}"
+    [ "$(cksum < "$LOOP/QUEUE.md")" = "$q" ] || { log "QUEUE đổi, chạy lại"; return 0; }
+  done
+}
+skips=0; idles=0
 while true; do
   LAST_RESULT=""; one; r=$?
+  if [ "$LAST_RESULT" = idle ]; then idles=$((idles+1)); elif [ $r -eq 0 ]; then idles=0; fi
+  if [ $idles -ge 2 ]; then idle_rest; idles=0; continue; fi
   if [ "$LAST_RESULT" = skip ]; then skips=$((skips+1)); else skips=0; fi
   if [ $skips -ge 2 ]; then log "hai bên cùng bỏ lượt, nghỉ 15 phút"; sleep 900; skips=0; continue; fi
   case $r in 2) sleep 300;; 3) sleep 300;; 4) sleep 60;; *) sleep 20;; esac

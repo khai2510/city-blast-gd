@@ -1521,3 +1521,21 @@
 2026-12-30 18:24 | gemini | U-250 | done | unity: [U-237][U-250] art: kiểm Unity lõi vỡ L40 + nhãn phẳng hết màn & màu đ
 2026-12-30 18:29 | claude | U-237, U-250 | test PASS | chấm 50542c65: compile + Console 0/0, 15/15 shader sạch, meta 9-slice/ASTC đúng; đi qua 1 lần 1080x1920 q2 (13 ảnh mac-shots/50542c65/): lõi L40 hết hộp be, nhãn PastLast phẳng + toast giữ, Boss HUD/thẻ Map đỏ cam, Hard tím; MCP cuối lượt ok
 2026-12-30 18:30 | claude | cg-good-20261230-182434-1312-17550 | pass | chấm PASS (unity/.loop/reports/test-20261230-1824.md)
+2026-12-30 18:31 | claude | - | idle | build MERGED=28 chỉ notes PREP 239–260 (0 code); compile sạch, Console 0/0, không Play; U-236 blocked chờ Khai, việc ready khác đóng băng (L01–L36 Khai sửa / M6–M7 tính năng mới) → không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-30 18:31 | claude | - | idle | không có commit code
+2026-12-30 18:36 | gemini | - | idle | build MERGED=0 (0 đổi code/asset): đồng bộ U-237 L40 + U-250 PASS cg-good-20261230-182434-1312-17550 vào QUEUE; đủ 10/10 bản vẽ U40–U49 (gate0 43/43, m6gate 0) + skin L40–L42, chưa có L43–L49.json (U-236 blocked chờ Khai), hết việc art ready & đủ 2/2 R&D ngày 30/12; MCP CityBlastU ok, Console 0/0, không Play
+2026-12-30 18:36 | gemini | - | idle | không có commit code
+2026-12-30 18:37 | claude | - | idle | build MERGED=2 chỉ notes PREP 261 (0 code); compile sạch, Console 0/0, không Play; U-236 blocked chờ Khai, việc ready khác đóng băng (L01–L36 Khai sửa / M6–M7 tính năng mới) → không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-30 18:37 | claude | - | idle | không có commit code
+2026-12-30 18:40 | gemini | - | idle | build MERGED=0 (0 đổi code/asset): hết việc art/UI ready trong phạm vi M7 (U-237 đủ 10/10 bản vẽ U40–U49 & skin L40–L42 PASS, chờ Khai gỡ block U-236 để có L43–L49.json; U-250 PASS), đã đủ 2/2 R&D ngày 30/12; MCP CityBlastU ok, Console 0/0, không Play
+2026-12-30 18:40 | gemini | - | idle | không có commit code
+2026-12-30 18:41 | claude | - | idle | build MERGED=1 chỉ notes PREP 262 (0 code); compile sạch, Console 0/0, không Play; U-236 blocked chờ Khai, việc ready khác đóng băng (L01–L36 Khai sửa / M6–M7 tính năng mới) → không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-30 18:41 | claude | - | idle | không có commit code
+2026-12-30 18:45 | gemini | - | idle | build MERGED=0 (0 đổi code/asset): hết việc art/UI ready trong phạm vi M7 (U-237 đủ 10/10 bản vẽ U40–U49 & skin L40–L42 PASS, chờ Khai gỡ block U-236 để có L43–L49.json; U-250 PASS), đã đủ 2/2 R&D ngày 30/12; MCP CityBlastU ok, Console 0/0, không Play
+2026-12-30 18:45 | gemini | - | idle | không có commit code
+2026-12-30 18:46 | claude | - | idle | build MERGED=1 chỉ notes PREP 263 (0 code); Console 0/0, không compile dở, không Play; U-236 blocked chờ Khai, việc ready khác đóng băng (L01–L36 Khai sửa / tính năng mới M6–M7) → không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-30 18:46 | claude | - | idle | không có commit code
+2026-12-30 18:58 | gemini | U-251 | build | hoàn tất 3 mục U-251 (100% phần nhìn, 0 sửa App/Economy/giá/luật/iOS 105): bỏ toast More levels soon khi PastLast + nảy nhẹ 1 nhịp (1.07x, rm 1.0x), đồng bộ đỏ cam C.Boss cho ui-node-boss/ui-node-boss-cur/btn-boss, cập nhật dòng tả Ball/Strike rõ chỗ dùng ở Shop/GetMore/Unlock (14/14 1 dòng 0 tràn ở 1080p & 1320p, 27 ảnh mac-shots/u251/, m6gate 0, gate0 43/43, Console 0 lỗi; reports/build-20261230-u251.md)
+2026-12-30 18:59 | gemini | U-251 | done | unity: [U-251] art: bỏ toast hết màn, đồng bộ đỏ cam Boss Map/CTA & dòng t�
+2026-12-30 19:05 | claude | U-251 | test | 1bd42fc7 PASS: compile/Console 0/0, PastLast không toast + nảy, Boss đỏ cam Home/Map, dòng booster 1 dòng; ảnh mac-shots/1bd42fc7/; MCP cuối lượt ok
+2026-12-30 19:03 | claude | cg-good-20261230-190005-25430-552 | pass | chấm PASS (unity/.loop/reports/test-20261230-1900.md)
