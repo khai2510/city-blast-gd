@@ -3456,3 +3456,9 @@
 - STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261230-182434-1312-17550` đã có trong wt (merge: Already up to date).
 - QUEUE: U-236 vẫn "blocked — cần Khai review"; việc ready khác của Claude thuộc L01–L36 (Khai tự sửa) hoặc tính năng mới (đóng băng M7) → không làm.
 - **Khi Khai gỡ U-236:** như PREP 260.
+
+## 2026-12-30 PREP (265): gộp cg-good 19:00, U-236 vẫn bị chặn, không có việc chuẩn bị được
+- STATE (ws-unity): `commit_awaiting_verdict: none`, `last_good_tag` `cg-good-20261230-190005-25430-552` → đã gộp vào wt (`f29a326c`, art U-251 của Gemini, không xung đột).
+- QUEUE: U-236 vẫn "blocked — cần Khai review"; U-252 "proposed — cần Khai" (luồng mới). Việc ready khác của Claude thuộc L01–L36 (Khai tự sửa) hoặc tính năng mới (đóng băng M7) → không làm.
+- **Lượt Claude kế:** chấm U-251 theo handoff §3 (compile/Console 0 lỗi, diff chỉ art/nhìn, đi qua 1 lần PastLast/Boss L20–L40/Unlock-GetMore-Shop ở 1080×1920 & 1320×2868).
+- **Khi Khai gỡ U-236:** như PREP 260.
