@@ -68,6 +68,7 @@ namespace CityBlast
         readonly List<UnityEngine.UI.Image> keepTagBg = new List<UnityEngine.UI.Image>();
         readonly List<UnityEngine.UI.Image> keepTagCore = new List<UnityEngine.UI.Image>();   // U-183(1)
         readonly List<UnityEngine.UI.Image> keepTagIc = new List<UnityEngine.UI.Image>();
+        readonly List<CanvasGroup> keepTagCg = new List<CanvasGroup>();   // U-267(b)
         readonly List<int> keepTagPct = new List<int>();   // U-183(1)
         readonly List<Vector3> keepRoofWorlds = new List<Vector3>(4);   // U-183(1)
         CityBackdrop cityBackdrop;
@@ -888,7 +889,7 @@ namespace CityBlast
             tntTags.Clear(); tntTagBg.Clear(); tntTagT.Clear(); tntTagN.Clear();
             tntTagRaw.Clear(); tntTagPrevRaw.Clear(); tntTagPlaced.Clear(); tntTagHasPlaced.Clear(); tntTagActive.Clear(); tntTagTouch.Clear();
             tntTouchSeq = 0;
-            keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagCore.Clear(); keepTagIc.Clear(); keepTagPct.Clear(); retLines.Clear();
+            keepTags.Clear(); keepTagN.Clear(); keepTagBg.Clear(); keepTagCore.Clear(); keepTagIc.Clear(); keepTagCg.Clear(); keepTagPct.Clear(); retLines.Clear();
             keepTxt = null; keepBadNow = false; retBadNow = false; retShakeT = -1f;
             if (banCo != null) { UI.Stop(banCo); banCo = null; }
 
@@ -1075,8 +1076,10 @@ namespace CityBlast
                 ic.type = UnityEngine.UI.Image.Type.Simple; ic.preserveAspect = true; ic.raycastTarget = false;
                 UI.Stretch(ic.rectTransform, 4.5f, 4.5f, 4.5f, 4.5f);
                 ic.enabled = false;
+                var cgTag = bg.gameObject.AddComponent<CanvasGroup>();
+                cgTag.blocksRaycasts = false; cgTag.interactable = false;
                 r.gameObject.SetActive(false);
-                keepTags.Add(r); keepTagN.Add(t); keepTagBg.Add(bg); keepTagCore.Add(core); keepTagIc.Add(ic); keepTagPct.Add(0);
+                keepTags.Add(r); keepTagN.Add(t); keepTagBg.Add(bg); keepTagCore.Add(core); keepTagIc.Add(ic); keepTagCg.Add(cgTag); keepTagPct.Add(0);
             }
             keepTagPct[i] = pct;
             var tag = keepTags[i];
@@ -1089,8 +1092,9 @@ namespace CityBlast
             // U-135 / U-183(1): pct <= 0 renders the compact white-rimmed blue shield over the roof during Plan; pct > 0 renders the orange damage % pill
             bool intro = pct <= 0;
             if (keepTagBg[i] != null) keepTagBg[i].color = intro ? Color.white : C.Orange;
-            if (keepTagCore[i] != null) keepTagCore[i].enabled = intro;
+            if (keepTagCore[i] != null) { keepTagCore[i].enabled = intro; if (intro) keepTagCore[i].color = C.Hex("#1E78FF"); }
             tag.sizeDelta = intro ? new Vector2(28f, 28f) : new Vector2(48f, 24f);
+            if (!intro) { tag.localScale = Vector3.one; if (i < keepTagCg.Count && keepTagCg[i] != null) keepTagCg[i].alpha = 1f; }
             if (keepTagIc[i] != null) keepTagIc[i].enabled = intro;
             if (keepTagN[i] != null)
             {
@@ -1673,10 +1677,20 @@ namespace CityBlast
                         if (s.z > 0f)
                         {
                             KeepTag(i, true, new Vector2(s.x, s.y), 0);
-                            if (!rm && i < keepTags.Count && keepTags[i] != null)
+                            if (i < keepTags.Count && keepTags[i] != null)
                             {
-                                float bob = 1.6f * Mathf.Sin(Time.unscaledTime * 2.8f + i * 0.9f);
-                                keepTags[i].anchoredPosition += new Vector2(0f, bob);
+                                // U-267(b): dim shield badge when the blue building is hidden behind a foreground tower so it does not look pasted onto the tower
+                                bool occ = cityBackdrop.IsKeepZoneOccluded(i, cam);
+                                if (i < keepTagCg.Count && keepTagCg[i] != null)
+                                    keepTagCg[i].alpha = occ ? 0.42f : 1f;
+                                if (i < keepTagCore.Count && keepTagCore[i] != null)
+                                    keepTagCore[i].color = occ ? C.Hex("#68B4FF") : C.Hex("#1E78FF");
+                                keepTags[i].localScale = occ ? Vector3.one * 0.88f : Vector3.one;
+                                if (!rm && !occ)
+                                {
+                                    float bob = 1.6f * Mathf.Sin(Time.unscaledTime * 2.8f + i * 0.9f);
+                                    keepTags[i].anchoredPosition += new Vector2(0f, bob);
+                                }
                             }
                         }
                         else if (i < keepTags.Count && keepTags[i] != null && keepTags[i].gameObject.activeSelf)
