@@ -1522,3 +1522,4 @@
 2026-12-30 18:29 | claude | U-237, U-250 | test PASS | chấm 50542c65: compile + Console 0/0, 15/15 shader sạch, meta 9-slice/ASTC đúng; đi qua 1 lần 1080x1920 q2 (13 ảnh mac-shots/50542c65/): lõi L40 hết hộp be, nhãn PastLast phẳng + toast giữ, Boss HUD/thẻ Map đỏ cam, Hard tím; MCP cuối lượt ok
 2026-12-30 18:30 | claude | cg-good-20261230-182434-1312-17550 | pass | chấm PASS (unity/.loop/reports/test-20261230-1824.md)
 2026-12-30 18:31 | claude | - | idle | build MERGED=28 chỉ notes PREP 239–260 (0 code); compile sạch, Console 0/0, không Play; U-236 blocked chờ Khai, việc ready khác đóng băng (L01–L36 Khai sửa / M6–M7 tính năng mới) → không commit code; MCP cuối lượt ok (CityBlastU duy nhất)
+2026-12-30 18:31 | claude | - | idle | không có commit code
