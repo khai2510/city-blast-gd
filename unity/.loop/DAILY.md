@@ -1516,3 +1516,4 @@
 2026-12-30 17:30 | gemini | U-236 | skip | skip mcp-down (ROLE=test 3c78ff70: phiên Antigravity không có bất kỳ tool Unity MCP nào — mcpforunity://instances, set_active_instance, read_console đều vắng mặt trong danh sách tool; cần nối lại hoặc bật lại MCP unityMCP trong Antigravity)
 2026-12-30 17:30 | gemini | - | skip | lượt test không ra report
 2026-12-30 18:05 | gemini | - | revert | chấm FAIL (unity/.loop/reports/test-20261230-1750.md), trả về cg-pre-20261230-112301-1312-15303
+2026-12-30 18:05 | relay | U-236 | blocked | FAIL 5 lần, chờ Khai review
