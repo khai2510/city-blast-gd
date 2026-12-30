@@ -1453,3 +1453,5 @@
 2026-12-30 10:41 | claude | - | skip | mcp-down (cổng 8080 đóng)
 2026-12-30 11:1x | claude | - | idle | build MERGED=2 chỉ notes-claude.md (0 đổi code); compile 0 lỗi/0 cảnh báo, không Play; U-236 chờ Lead L43/L46, việc khác đóng băng M7; MCP cuối lượt: ok (CityBlastU duy nhất)
 2026-12-30 11:11 | claude | - | idle | không có commit code
+2026-12-30 11:15 | gemini | - | skip | skip mcp-down (phiên Antigravity không có tool Unity MCP: mcpforunity://instances / set_active_instance / read_console đều thiếu dù unity-mcp.state=connected; cần nối lại MCP trong Antigravity sau đợt mất cổng 8080 08:59–10:41)
+2026-12-30 11:22 | gemini | - | idle | không có commit code
